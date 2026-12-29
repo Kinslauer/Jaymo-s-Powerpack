@@ -14,8 +14,29 @@ import net.minecraft.world.phys.Vec3;
  * What a game test leaves behind it. The realms and people of one that is done live on beside every test after it: a realm
  * digs mines, sends carts and thieves and steals rulers, and its people get into the others' way.
  */
-final class Leftovers {
+public final class Leftovers {
 	private Leftovers() {
+	}
+
+	/**
+	 * Nothing of the tests before is left: every realm falls, every player goes home and every other entity is gone. Only
+	 * between two batches ({@code EmptyBatchMixin}), when no test is running.
+	 */
+	public static void everything(final MinecraftServer server) {
+		for (final net.minecraft.server.level.ServerPlayer player : java.util.List.copyOf(server.getPlayerList().getPlayers())) {
+			server.getPlayerList().remove(player);
+		}
+		for (final Faction f : Factions.all(server)) {
+			if (!f.fallen()) {
+				Factions.update(server, f.id(), x -> x.withFallen(true).withLeader(Optional.empty()));
+			}
+		}
+		server.overworld().setAttached(CastleCourts.COURTS, Map.of());
+		for (final net.minecraft.server.level.ServerLevel level : server.getAllLevels()) {
+			final java.util.List<Entity> left = new java.util.ArrayList<>();
+			level.getAllEntities().forEach(left::add);
+			left.forEach(Entity::discard);
+		}
 	}
 
 	/** Every realm seated in this test falls, and everyone in it but players is gone. */

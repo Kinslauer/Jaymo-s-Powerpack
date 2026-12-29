@@ -872,9 +872,39 @@ public final class PeopleFightTests {
 		}
 	}
 
+	/** One asked to a duel while they see to someone downed leaves them to it, and isn't fetched back while it lasts. */
+	@GameTest(environment = "jaymoskingdoms-test:people_bouts", maxTicks = 200)
+	public void aDuellistIsNotCalledToTheDowned(GameTestHelper helper) throws ReflectiveOperationException {
+		pen(helper, 8);
+		ServerLevel level = helper.getLevel();
+		ServerPlayer player = realPlayer(helper, new Vec3(4.5, 1, 5.0));
+		Villager duellist = guard(helper, 4.5, 2.45, 0, new ItemStack(Items.IRON_SWORD));
+		Villager body = guard(helper, 1.5, 6.5, 0, ItemStack.EMPTY);
+		body.setNoAi(true);
+		body.addTag(Downed.DOWNED_TAG);
+		Method tend = Downed.class.getDeclaredMethod("tendBy", ServerLevel.class, LivingEntity.class, Villager.class, ServerPlayer.class);
+		tend.setAccessible(true);
+		tend.invoke(null, level, body, duellist, null);
+		helper.runAfterDelay(3, () -> {
+			check(helper, Downed.helping(duellist), "someone idle goes to the downed");
+			check(helper, Duels.bout(level, player, duellist, 1.0F, 30, result -> {}), "a duel begins");
+		});
+		for (int at = 6; at <= 80; at++) {
+			helper.runAfterDelay(at, () -> check(helper, Duels.busy(duellist.getUUID()) && !Downed.helping(duellist), "a duellist minds the duel"));
+		}
+		helper.runAfterDelay(81, () -> {
+			body.discard();
+			duellist.discard();
+			removePlayer(helper, player);
+			helper.succeed();
+		});
+	}
+
 	private static final class Bout {
 		static final List<String> KINDS = List.of("duel", "parries", "spar", "lesson");
 		static final int GIVE_UP = 340, WANTED = 3, DRILL_GIVE_UP = 800;
+		/** How near (blocks) the veteran of Ten Parries steps in to strike. */
+		static final double PARRY_GAP = 1.54;
 		/** The most the hardest difficulty makes of a mob's blow. */
 		static final float HARDEST = 1.5F;
 		final GameTestHelper helper;
@@ -952,6 +982,16 @@ public final class PeopleFightTests {
 			this.player.setDeltaMovement(Vec3.ZERO);
 		}
 
+		/** Keeps the veteran before the shield, on the ground: from a step nearer, or a hop, his blade comes round it or over it. */
+		private void stand() {
+			Vec3 at = this.helper.absoluteVec(new Vec3(4.5, 1, 5.0 - PARRY_GAP));
+			Vec3 now = this.partner.position();
+			if (Math.abs(now.x - at.x) > 0.01 || now.y > at.y + 0.01 || now.z > at.z) {
+				this.partner.setPos(at.x, at.y, Math.min(now.z, at.z));
+				this.partner.setDeltaMovement(Vec3.ZERO);
+			}
+		}
+
 		private int parries() throws ReflectiveOperationException {
 			Field runs = com.jaymoskingdoms.forms.GuardDrills.class.getDeclaredField("RUNS");
 			runs.setAccessible(true);
@@ -981,6 +1021,9 @@ public final class PeopleFightTests {
 			// (nobody's client sends this player's ticks: a shield raised has to be held a moment)
 			this.player.doTick();
 			boolean parry = this.kind.equals("parries");
+			if (parry) {
+				this.stand();
+			}
 			int turnedNow = parry ? this.parries() : 0;
 			this.turned = Math.max(this.turned, turnedNow);
 			// (one blow of the drill, after the second parry, is taken unguarded: it stings, and no more)

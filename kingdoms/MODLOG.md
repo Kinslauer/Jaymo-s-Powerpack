@@ -32046,3 +32046,12 @@ Built; not played.
   of the snow. The one Ochre Avarice robs stands close and faces who robs them, and a failure there says who saw what.
 - The smith's round at the smeltery runs in a batch of its own, clear of other tests' people and blocks, and says which step it stuck at if it
   ever runs out of time.
+
+## 0.27.5 (2026-12-29): a duellist minds the duel, and tests that failed now and then (#4369)
+
+- **A duel no longer stalls when someone lies downed nearby.** Whoever you fought (an honour duel, a drill, a lesson or a spar)
+  could be called over to tend them, and stopped striking while the bout went on. They mind the bout now, and somebody else
+  goes (`Downed`, `ValorFolk`).
+- Tests: every batch begins with nothing left of the one before, realms, players or anyone else (`EmptyBatchMixin`,
+  `Leftovers.everything`); the veteran of Ten Parries keeps to his ground.
+- Tested in game tests (`aDuellistIsNotCalledToTheDowned`); not played.
