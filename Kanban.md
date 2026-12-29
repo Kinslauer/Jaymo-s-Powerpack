@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-29 17:37). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-29 18:17). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -16,7 +16,6 @@ kanban-plugin: board
 
 ## Being built
 
-- [ ] [[Agents/divided-land|divided-land]] · 💻 Odysseus · running
 
 
 ## In review
@@ -34,6 +33,7 @@ kanban-plugin: board
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · blocked
 - [ ] [[Agents/codex-cr6-strings|codex-cr6-strings]] · 💻 Odysseus · stalled
+- [ ] [[Agents/divided-land|divided-land]] · 💻 Odysseus · stalled
 
 
 ## Done
