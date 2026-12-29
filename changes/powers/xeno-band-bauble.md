@@ -1,4 +1,4 @@
-### Xeno-Band as a wearable wrist bauble
+# Xeno-Band as a wearable wrist bauble
 - Both the Xeno-Band and the Rival Band are now wrist baubles (`jaymospowers:baubles/wrist`) you can put on and take off freely, by right-clicking in hand or placing them in the worn panel's wrist slot.
 - Someone without a power gets all of the band (full charge, mastery, ascension and Ultimates), and taking it off remembers their Xenoform progress for when they put it back on.
 - Someone who already has another power can now wear the band too, at half its charge and without Ultimates; taking it off returns their own power with its mastery and fate untouched.
