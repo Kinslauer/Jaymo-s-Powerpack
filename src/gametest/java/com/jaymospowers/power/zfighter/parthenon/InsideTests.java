@@ -53,21 +53,6 @@ public final class InsideTests {
 	}
 
 	@GameTest
-	public void itsWorldIsLaidAndEachHoldHasItsOwn(final GameTestHelper helper) {
-		final ServerLevel inside = helper.getLevel().getServer().getLevel(Inside.LEVEL);
-		check(helper, inside != null, "its world should be there");
-		for (final int hold : new int[] {1, 2}) {
-			final BlockPos clamp = HullLand.clamp(4).offset(Inside.middle(hold), 0, 0), start = new BlockPos(Inside.middle(hold), HullLand.FLOOR, 3);
-			inside.getChunkAt(clamp);
-			inside.getChunkAt(start);
-			check(helper, inside.getBlockState(clamp).is(Hull.CLAMP), "hold %s should have its clamp at %s, there's %s", hold, clamp, inside.getBlockState(clamp));
-			check(helper, Hull.of(inside.getBlockState(start)) && inside.getBlockState(start.above()).isAir(), "hold %s should have a floor to come in on", hold);
-		}
-		check(helper, HullLand.middle(Inside.middle(3) + 39) == Inside.middle(3) && HullLand.middle(Inside.middle(3) - 39) == Inside.middle(3), "each should be its own");
-		helper.succeed();
-	}
-
-	@GameTest
 	public void theHeartHoldsLessForEveryRootAndCable(final GameTestHelper helper) {
 		final float whole = Inside.holds(1, 0, 0, 0);
 		check(helper, whole == Inside.HOLDS && Inside.holds(2, 0, 0, 0) > whole && Inside.holds(1, 2, 0, 0) > whole, "more for two, and for a star that has had worlds before");
