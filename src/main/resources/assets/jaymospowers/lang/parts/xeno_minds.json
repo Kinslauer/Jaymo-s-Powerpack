@@ -16,6 +16,7 @@
 	"message.jaymospowers.xenoform.mirage.no_face": "Look at a creature or a player to take their face.",
 	"message.jaymospowers.xenoform.wisp.hand": "One hand slips out of the world. Your next blow goes through the chest.",
 	"message.jaymospowers.xenoform.wisp.thin": "You thin out.",
+	"message.jaymospowers.xenoform.cortex.shut": "That mind is shut.",
 	"message.jaymospowers.xenoform.cortex.too_great": "That mind is too great to fill with visions.",
 	"xenoform_minds.hud.stare": "Staring",
 	"xenoform_minds.hud.after": "after %1$s",

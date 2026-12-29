@@ -21404,3 +21404,21 @@ Once four worlds have been lost, the next incursion targeting the Overworld befo
 - **How:** `past/PastAges` notes which land there was from which day; copies and what's been found count only for days with the same land, and land that isn't there now is read where it lies
   on the disk (`PangaeaDisk.read`).
 - Built and game-tested; not played.
+
+## 0.40.53 (2026-12-29): the shut eye - a charm that keeps other minds out of yours (#4433)
+
+- **The Shut Eye** (charm slot, `baubles/MindWard`): a spider eye, two copper ingots, string and an amethyst shard. It needs a
+  rest spent with it, like any strong bauble. While it's on, Cortex can't read you or fill your eyes with visions: they're told
+  your mind is shut, and you both see a glint at your brow. Its push, lift and lightning still land.
+- First of the divided land's small things that work at home (docs/Divided-Land-Plan.md).
+- Built and game-tested (`MindWardTests`); not played.
+
+## 0.40.54 (2026-12-29): The Parthenon: a star of wrecks that takes hold of a world (#4432)
+
+- Andy's machine-star picks (2026-12-29), first part of five. Ten days of play after somebody settles Rustfall, freed or taken, a ball of welded wrecks comes in over Rustfall, Glacia, Cinder or the Verdant World and takes hold of it for twenty days. It's in that world's sky (not Cinder's, which has a roof), in deep space with its roots down to the world, on the star map and on the flight marks. Then it lets go and takes another, bigger each time, till it has had all four; then it's gone for forty days.
+- **The cry for help**: any pod or ship out by our sun hears one from the world it holds, and a mark shows where from. Whoever sent it is adrift there, to be taken aboard.
+- **Grey land**: the open ground goes to Spent Ground (new block) in patches that spread, plants and leaves go, lava cools, and from day 14 nothing grows. Nothing built is touched, nor the ground within two blocks of it. Once it has gone the land grows back just as it was over four days.
+- No other world falls while it has hold of one, and it never comes while one is falling.
+- For now its hull can't be broken into: it throws flyers and ships off. The roots, what guards them, the copy, the inside and the heart come next.
+- Classes: `power/zfighter/parthenon/` (`Parthenon`, `GreyLand`, `ParthenonCommand`), `ParthenonBarrenMixin`, client `ParthenonSky`; `SpaceSignals.cry`, `Comings.quiet`. Art: `tools/gen_parthenon.py`. Op test: `/parthenon start <world>`, `/parthenon day <1-20>`, `leave`, `stop`, `reset`, `status`.
+- Built and game-tested; not played: how it looks in the sky and in deep space hasn't been seen.
