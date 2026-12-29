@@ -50,6 +50,8 @@ Written against `origin/master` at 640ec75367 (Powers 0.40.6, Kingdoms 0.27.6, K
 - **Star metal knuckles:** a sixth pair in `Knuckles`, forged at the Smithing Anvil from `Molten.STAR_METAL`.
 
 ## Patch 6: The lake oath (Kingdoms): mw-lake
+- **Andy, 2026-12-28: "the monster wardens additions should go to the hunter class".** So the oath, its quest and the sword are the
+  Hunter class's own (`Classes.PlayerClass.HUNTER`), not the Hunter job's (`Careers.Job.HUNTER`), nor anyone's who isn't a Hunter.
 - For a Hunter of Glassmere. A short quest to a cold lake, an oath said there, and a named silver sword to finish. It counts as
   silver (`HunterBlades.silver`). One each; no strength, speed and toughness burst as in the mod.
 
