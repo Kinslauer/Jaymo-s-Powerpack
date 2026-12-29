@@ -88,6 +88,8 @@ public final class RunMovesClient {
 	private static int keepSprint;
 	/** Sneak is held still on the ground: the jump bar is up and Jump charges it. The charge so far (ticks), and where its orange peak starts. */
 	private static boolean armed;
+	/** The bar is the Solmeri's launch ({@code SuperJumpClient}), with no orange in it. */
+	private static boolean launches;
 	private static int charge;
 	private static float peak;
 	/** A trick flip waiting to be asked for at this tick, and which. */
@@ -194,6 +196,7 @@ public final class RunMovesClient {
 				}
 			}
 			tickCharge(player, now, sneak, jump, onGround);
+			SuperJumpClient.tick(player);
 			tickSkyDive(player, jumpPressed);
 			tickSwim(player, now, sprintPressed, jumpPressed);
 			tickFastSwim(player, now);
@@ -315,11 +318,12 @@ public final class RunMovesClient {
 	private static void tickCharge(LocalPlayer player, long now, boolean sneak, boolean jump, boolean onGround) {
 		Input input = player.input.keyPresses;
 		boolean bothLetGo = charge > 0 && !jump && !sneak && sneakWas;
+		launches = KingdomsCompat.canTakeOff(player);
 		boolean still = onGround && (sneak && sneakHeld > ChargeJump.START_TICKS || bothLetGo) && !doubleTap && !input.forward() && !input.backward()
 			&& !input.left() && !input.right() && player.getDeltaMovement().horizontalDistance() < ChargeJump.MOVE_CANCEL
-			&& (!player.isInWater() || player.getFluidHeight(FluidTags.WATER) <= WADING && KingdomsCompat.canTakeOff(player)) && ChargeJump.allowed(player);
-		armed = still && sneak && (!com.jaymospowers.client.jump.BulletJumpClient.chordReady(player) || KingdomsCompat.canTakeOff(player));
-		if (!armed && !(still && bothLetGo && KingdomsCompat.canTakeOff(player))) {
+			&& (!player.isInWater() || player.getFluidHeight(FluidTags.WATER) <= WADING && launches) && ChargeJump.allowed(player);
+		armed = still && sneak && (!com.jaymospowers.client.jump.BulletJumpClient.chordReady(player) || launches);
+		if (!armed && !(still && bothLetGo && launches)) {
 			charge = 0;
 			return;
 		}
@@ -327,8 +331,8 @@ public final class RunMovesClient {
 			if (charge == 0) {
 				peak = ChargeJump.peak(player, player.getRandom());
 			}
-			// (past full it sinks back, ChargeJump#fill)
-			charge = Math.min(ChargeJump.FULL_TICKS + ChargeJump.OVERCHARGE_TICKS, charge + 1);
+			// (past full it sinks back, ChargeJump#fill; a launch stays full)
+			charge = Math.min(ChargeJump.FULL_TICKS + (launches ? 0 : ChargeJump.OVERCHARGE_TICKS), charge + 1);
 			return;
 		}
 		if (charge == 0) {
@@ -337,8 +341,8 @@ public final class RunMovesClient {
 		// let go of Jump: leap at the charge the bar shows (a short one is a plain jump)
 		int ticks = charge;
 		charge = 0;
-		if (ticks >= ChargeJump.MIN_TICKS && ChargeJump.share(fill(ticks), peak) >= 1.0F && KingdomsCompat.takeOff(player)) {
-			// in the orange, and they fly: the launch, not the leap (nor its feathers)
+		if (ticks >= ChargeJump.MIN_TICKS && launches && SuperJumpClient.start(player, fill(ticks))) {
+			// they fly: the launch, not the leap (nor its feathers)
 			sprintJumpAt = Long.MIN_VALUE / 2;
 			return;
 		}
@@ -586,9 +590,10 @@ public final class RunMovesClient {
 		sneakWas = jumpWas = sprintWas = wasOnGround = breaching = leapt = airRolled = false;
 		sprintJumpAt = swimJumpAt = Long.MIN_VALUE / 2;
 		sneakHeld = charge = skyCheck = hideTicks = keepSprint = 0;
-		skyDiving = longJumped = doubleTap = armed = false;
+		skyDiving = longJumped = doubleTap = armed = launches = false;
 		trickAt = -1L;
 		fall = 0.0;
+		SuperJumpClient.stop();
 	}
 
 	/** The charge (or Web's slingshot draw), on a horse's jump bar in the XP bar's place, its orange peak drawn over it. False when there's none to draw. */
@@ -598,7 +603,7 @@ public final class RunMovesClient {
 		}
 		com.jaymospowers.client.power.web.WebSwing swing = com.jaymospowers.client.power.web.WebPowerClient.INSTANCE.swing;
 		if (armed) {
-			drawJumpBar(graphics, fill(charge), peak, charge > 0);
+			drawJumpBar(graphics, fill(charge), peak, charge > 0 && !launches);
 		} else {
 			drawJumpBar(graphics, swing.slingDrawn(), swing.slingPeak(), swing.slingDrawn() > 0.0F);
 		}

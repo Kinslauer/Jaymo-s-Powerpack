@@ -188,6 +188,7 @@ public final class GravitasKit {
 		ChargedPunch.init();
 		Pursuit.init();
 		Boulders.init();
+		SuperJump.init();
 		NeckGrab.init();
 		Waking.init();
 		Lodestones.init();
@@ -262,6 +263,11 @@ public final class GravitasKit {
 	/** Whether {@code user}'s {@code move} is practised to the full, which gives it something more (Andy's picks, 2026-12-26). Either side. */
 	public static boolean perfected(LivingEntity user, GravitasMove move) {
 		return user instanceof Player player && of(player).skill().getOrDefault(move.id(), 0) >= FULL;
+	}
+
+	/** How far {@code player} has practised {@code move}, 0 to 1 (either side). */
+	public static float skill(Player player, GravitasMove move) {
+		return Mth.clamp(of(player).skill().getOrDefault(move.id(), 0) / (float)FULL, 0.0F, 1.0F);
 	}
 
 	/** The first move not known yet whatever the gold says, or null when all are. */

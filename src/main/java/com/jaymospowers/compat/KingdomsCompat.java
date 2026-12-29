@@ -757,16 +757,16 @@ public final class KingdomsCompat {
 	}
 
 	/**
-	 * Client: whether a charge jump let go in the orange now would launch {@code player} into the Solmeri's flight ({@code GravitasClient}).
+	 * Client: whether {@code player} could launch now as the Solmeri do, and fly from it ({@code GravitasClient}).
 	 * False without Kingdoms.
 	 */
 	public static boolean canTakeOff(Player player) {
 		return Boolean.TRUE.equals(call("client.GravitasClient", "canTakeOff", new Class<?>[] {Player.class}, null, player));
 	}
 
-	/** Client: a charge jump let go in the orange launches {@code player} into the Solmeri's flight. False if they can't: it stays a leap. */
-	public static boolean takeOff(Player player) {
-		return Boolean.TRUE.equals(call("client.GravitasClient", "takeOff", new Class<?>[] {Player.class}, null, player));
+	/** Client: {@code player} launches ({@code mortal.gravitas.SuperJump}), held {@code share} (0 to 1) of the way; one tap of Jump in the air then flies. False if they can't: it stays a leap. */
+	public static boolean launch(Player player, float share) {
+		return Boolean.TRUE.equals(call("client.GravitasClient", "launch", new Class<?>[] {Player.class, float.class}, null, player, share));
 	}
 
 	/** How much keener fish are for {@code player}'s bait: Kingdoms' Saltblood heritage path. 1 without Kingdoms. */

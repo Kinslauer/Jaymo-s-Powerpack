@@ -53,7 +53,9 @@ public final class RunMoves {
 		/** The bullet jump off the ground (the arg: which air jump it spent, {@link BulletJump#source}). */
 		BULLET_JUMP = 17,
 		/** Andy's movement picks (2026-12-14): a glide's feather while a bow is drawn in the air ({@link AimGlide}), a hang on a wall with one ({@link WallHang}: the arg, the wall's side). */
-		AIM_GLIDE = 18, WALL_HANG = 19;
+		AIM_GLIDE = 18, WALL_HANG = 19,
+		/** The Solmeri's launch in the charge jump's place (the arg packs it, {@link com.jaymospowers.mortal.gravitas.SuperJump#pack}). */
+		SUPER_JUMP = 20;
 
 	/**
 	 * A short whole-body move everyone draws ({@code RunMovesPose}): the kind ({@link #LONG_JUMP}, {@link #SAFETY_TAP},
@@ -120,6 +122,7 @@ public final class RunMoves {
 			case BULLET_JUMP -> BulletJump.launched(player, ask.arg());
 			case AIM_GLIDE -> AimGlide.glided(player);
 			case WALL_HANG -> WallHang.hung(player, (int)ask.arg());
+			case SUPER_JUMP -> com.jaymospowers.mortal.gravitas.SuperJump.launched(player, ask.arg());
 			default -> {
 			}
 		}

@@ -546,19 +546,22 @@ public final class SolmeriTests {
 		Heritage.set(player, Heritage.Kind.SOLMERI);
 		check(helper, SolmeriFlight.ground(player, 8.0) < 0.1, "the ground is %s off", SolmeriFlight.ground(player, 8.0));
 		final Zombie near = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(4, 1, 2));
-		player.setOnGround(false);
-		GravitasPlayers.toggle(player);
-		player.setOnGround(true);
-		check(helper, !SolmeriFlight.slam(player, 1.5F), "it landed hard unasked");
-		player.setAttached(SolmeriFlight.STATE, 120 | SolmeriFlight.HERO);
-		check(helper, SolmeriFlight.hero(player) && !SolmeriFlight.ghosts(player, 1.0F), "coming down hard they'd still go through the ground");
-		check(helper, SolmeriFlight.slam(player, 1.5F), "it didn't land");
-		check(helper, !GravitasPlayers.flying(player) && player.getAttachedOrElse(SolmeriFlight.STATE, 0) == 0, "down, and still flying");
-		check(helper, near.getHealth() < near.getMaxHealth() && near.getDeltaMovement().x > 0.1 && near.getDeltaMovement().y > 0.1, "whoever is near isn't thrown: %s, %s", near.getHealth(),
-			near.getDeltaMovement());
-		near.discard();
-		helper.getLevel().getServer().getPlayerList().remove(player);
-		helper.succeed();
+		// (whoever has just come into the world isn't found yet)
+		helper.runAfterDelay(5, () -> {
+			player.setOnGround(false);
+			GravitasPlayers.toggle(player);
+			player.setOnGround(true);
+			check(helper, !SolmeriFlight.slam(player, 1.5F), "it landed hard unasked");
+			player.setAttached(SolmeriFlight.STATE, 120 | SolmeriFlight.HERO);
+			check(helper, SolmeriFlight.hero(player) && !SolmeriFlight.ghosts(player, 1.0F), "coming down hard they'd still go through the ground");
+			check(helper, SolmeriFlight.slam(player, 1.5F), "it didn't land");
+			check(helper, !GravitasPlayers.flying(player) && player.getAttachedOrElse(SolmeriFlight.STATE, 0) == 0, "down, and still flying");
+			check(helper, near.getHealth() < near.getMaxHealth() && near.getDeltaMovement().x > 0.1 && near.getDeltaMovement().y > 0.1, "whoever is near isn't thrown: %s, %s, %s off", near.getHealth(),
+				near.getDeltaMovement(), near.position().subtract(player.position()));
+			near.discard();
+			helper.getLevel().getServer().getPlayerList().remove(player);
+			helper.succeed();
+		});
 	}
 
 	/** Double-tapped Jump takes one with the gold up from the water, a dive back in ends the flight, and out at sea the next may still begin. */

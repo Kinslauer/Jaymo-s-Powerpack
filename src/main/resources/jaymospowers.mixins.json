@@ -17,6 +17,8 @@
 		"AbilityPowerEffectMixin",
 		"CrossbowBoltsMixin",
 		"ChunkTidyMixin",
+		"past.LevelChunkPastMixin",
+		"past.BlockEntityPastMixin",
 		"BonfirePlaceMixin",
 		"FurnaceSyncMixin",
 		"ShieldBlockEventMixin",
