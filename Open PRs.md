@@ -1,14 +1,14 @@
 ---
-updated: 2026-12-29 12:16
+updated: 2026-12-29 12:18
 ---
 # Open PRs
 
-8 open, as of 2026-12-29 12:16. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+7 open, as of 2026-12-29 12:18. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4380](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4380) What they do back: a charge for the star gun, and one who got out
 - **Branch:** `claude/what-they-do-back` · **Updated:** 2026-12-29 (today)
-- **Checks:** ⏳ 2 of 9 running
+- **Checks:** ⏳ 1 of 9 running
 - **Agent:** [[what-they-do-back]]
 
 ## [#4384](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4384) Relics to find: storm compass, gaze lens, rift shard and tide diadem (draft)
@@ -18,13 +18,8 @@ Andy merges only on "merge", one at a time.
 
 ## [#4386](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4386) A bomb you can build: star-metal world-breaking bomb for a falling world's heart
 - **Branch:** `claude/incursion-bomb` · **Updated:** 2026-12-29 (today)
-- **Checks:** ⏳ 2 of 9 running
+- **Checks:** ⏳ 1 of 9 running
 - **Agent:** [[incursion-bomb]]
-
-## [#4387](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4387) Sigil wreath flight: gears, sonic boom, hero landings and craters (step 5) (draft)
-- **Branch:** `gemini/wreath-flight` · **Updated:** 2026-12-29 (today)
-- **Checks:** ✅ 9 passed
-- **Agent:** [[wreath-flight]]
 
 ## [#4395](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4395) Incursions step 8: Big power footprints bring the next incursion nearer
 - **Branch:** `claude/incursion-footprints` · **Updated:** 2026-12-29 (today)
@@ -38,12 +33,12 @@ Andy merges only on "merge", one at a time.
 
 ## [#4398](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4398) Continents that build their own way, Cascades worlds, and patrons whose death calls an incursion (draft)
 - **Branch:** `codex/patron-incursion` · **Updated:** 2026-12-29 (today)
-- **Checks:** ⏳ 2 of 9 running
+- **Checks:** ⏳ 1 of 9 running
 - **Agent:** no agent note
 
 ## [#4399](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4399) Space: land at any level, no heat or cold for the ki attuned and the Solmeri
 - **Branch:** `claude/free-landings-space-weather` · **Updated:** 2026-12-29 (today)
-- **Checks:** ⏳ 6 of 7 running
+- **Checks:** ⏳ 3 of 7 running
 - **Agent:** no agent note
 
 ## Work with no PR
