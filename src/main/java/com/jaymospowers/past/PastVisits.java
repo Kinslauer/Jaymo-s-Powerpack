@@ -297,6 +297,7 @@ public final class PastVisits {
 			to.alone = 0;
 			to.closing = false;
 			to.day = day;
+			PastFigures.open(server, slot, day);
 		}
 		return slot;
 	}
@@ -448,6 +449,9 @@ public final class PastVisits {
 			ServerLevel level = server.getLevel(LEVELS.get(i));
 			int number = i;
 			boolean empty = level == null || level.players().isEmpty() && GOING.values().stream().noneMatch(going -> going.slot == number) && GATES.stream().noneMatch(gate -> gate.slot == number);
+			if (level != null && !level.players().isEmpty()) {
+				PastFigures.tick(level, i, PastLand.shift(server.overworld()));
+			}
 			slot.alone = empty ? slot.alone + 1 : 0;
 			slot.used |= level != null && !level.players().isEmpty();
 			if (slot.alone == 1 && slot.used) {
@@ -463,6 +467,7 @@ public final class PastVisits {
 				slot.doors.clear();
 				PastLand.forget(i);
 				PastChanges.forget(i);
+				PastFigures.forget(i);
 			}
 		}
 	}
