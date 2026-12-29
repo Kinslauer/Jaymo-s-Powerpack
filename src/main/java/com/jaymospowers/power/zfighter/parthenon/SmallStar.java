@@ -20,6 +20,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.Prediction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.LivingEntity;
@@ -98,13 +99,13 @@ public final class SmallStar {
 			if (player.isSpectator() || !player.isAlive()) {
 				continue;
 			}
-			player.getInventory().placeItemBackInInventory(new ItemStack(Tinkering.ingot(Molten.MENDSTEEL), LEAVES + MORE * visits));
+			player.getInventory().placeItemBackInInventory(new ItemStack(Tinkering.ingot(Molten.MENDSTEEL), LEAVES + MORE * visits), Prediction.SERVER_ONLY);
 			if (nearest == null || player.distanceToSqr(centre) < nearest.distanceToSqr(centre)) {
 				nearest = player;
 			}
 		}
 		if (nearest != null) {
-			nearest.getInventory().placeItemBackInInventory(new ItemStack(PART));
+			nearest.getInventory().placeItemBackInInventory(new ItemStack(PART), Prediction.SERVER_ONLY);
 		}
 	}
 
