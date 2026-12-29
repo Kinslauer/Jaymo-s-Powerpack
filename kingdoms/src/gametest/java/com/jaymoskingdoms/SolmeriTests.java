@@ -1239,7 +1239,7 @@ public final class SolmeriTests {
 				if (met.contains(p)) {
 					continue;
 				}
-				check(helper, (boolean)powers(CHILD_FELL, "carries", p), "she isn't with them");
+				check(helper, (boolean)powers(CHILD_FELL, "carries", p), "she isn't with %s: %s", p == home ? "home" : "gate", whyNot(p, him));
 				final PathfinderMob tavi = (PathfinderMob)((Map<?, ?>)field(CHILD_FELL, "BODIES")).get(p.getUUID());
 				check(helper, tavi != null && tavi.getVehicle() == p && tavi.isBaby(), "she isn't on their back");
 				check(helper, tavi.getName().getString().equals("Tavi"), "she is called %s", tavi.getName().getString());
@@ -1259,6 +1259,24 @@ public final class SolmeriTests {
 			home.discard();
 			gate.discard();
 		});
+	}
+
+	/** What Tavi being taken up waits on, for {@code p}. */
+	private static String whyNot(final ServerPlayer p, final VillagerEntityMCA him) {
+		final ServerLevel level = p.level();
+		final Tales.Run run = Tales.runOf(p, HayYard.TALE);
+		if (run == null) {
+			return "no run, alive " + p.isAlive();
+		}
+		final BlockPos home = BlockPos.of(run.home);
+		final net.minecraft.world.entity.Entity tavi = TaleScenes.who(level, p, run, "tavi");
+		return "step " + run.step + ", taken " + run.taken + ", scratch " + run.scratch + ", cast " + run.cast + ", alive " + p.isAlive() + " health " + p.getHealth()
+			+ ", removed " + p.isRemoved() + ", spectator " + p.isSpectator() + ", sleeping " + p.isSleeping()
+			+ ", carried " + powers("com.jaymospowers.core.Carry", "isCarried", p) + ", vehicle " + p.getVehicle()
+			+ ", in players " + level.players().contains(p) + ", world " + (level == Factions.level(level.getServer()))
+			+ ", from farm " + p.position().distanceTo(Vec3.atCenterOf(home)) + ", yard " + HayYard.of(level, home)
+			+ ", ticking " + level.isPositionEntityTicking(home) + ", farmer " + him.isAlive() + " at " + him.blockPosition() + ", home " + home
+			+ ", tavi " + tavi + (tavi == null ? "" : " alive " + tavi.isAlive() + " off " + tavi.distanceTo(p));
 	}
 
 	/** The warriors come, and she lifts one of them over her head. */
