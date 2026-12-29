@@ -258,7 +258,7 @@ public final class Wars {
 			army += Company.strength(server, f);
 		}
 		// (0.7.224) and the sellswords in its war chests
-		return army + GreatWars.mercs(server, principal);
+		return RealmLaws.army(server, principal, army) + GreatWars.mercs(server, principal);
 	}
 
 	/** A member of lord rank of any realm on {@code principal}'s side. */

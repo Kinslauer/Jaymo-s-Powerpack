@@ -117,7 +117,7 @@ public final class GiftedFolk {
 		}
 		mob.addTag(ROLLED);
 		String parentPower = parentGift(level, mob);
-		float odds = 1.0F / AWAKEN_ODDS * (parentPower != null ? PARENT_FACTOR : 1.0F);
+		float odds = 1.0F / AWAKEN_ODDS * (parentPower != null ? PARENT_FACTOR : 1.0F) * RealmLaws.odds(level, mob);
 		if (level.getRandom().nextFloat() < odds) {
 			awaken(level, mob, pick(mob, parentPower, level.getRandom()));
 		}
@@ -238,7 +238,7 @@ public final class GiftedFolk {
 		if (guard && style == PowersCompat.WARY) {
 			style = PowersCompat.STEADY;
 		}
-		if (!PowersCompat.give(mob, power, style, master, guard || open(mob, master, level.getRandom()))) {
+		if (!PowersCompat.give(mob, power, style, master, guard || RealmLaws.openly(level, mob) || open(mob, master, level.getRandom()))) {
 			return false;
 		}
 		mob.addTag(ROLLED);

@@ -45,6 +45,10 @@ final class ZFighterSpaceArt {
 			case ZFighterSpace.CULLET -> new Look(0xFFE2D6B0, 0xFF9FE8EC, 34, 0xFF3A3A40);
 			case ZFighterSpace.LONGBONE -> new Look(0xFF7A4E3A, 0xFFE8DEC4, 24, 0xFF26120E);
 			case ZFighterSpace.WORKS -> new Look(0xFF3A3638, 0xFFE07A2C, 16, 0xFF0C0A0C);
+			// the other Overworlds: our own, gone another way
+			case ZFighterSpace.HUSH -> new Look(0xFF2F7FA8, 0xFF3F8A34, 52, 0xFF0C2430);
+			case ZFighterSpace.WROTH -> new Look(0xFF6E1418, 0xFF4A4044, 44, 0xFF1A0608);
+			case ZFighterSpace.SPARED -> new Look(0xFF2A66A4, 0xFF6A8242, 42, 0xFF0E1E3A);
 			default -> new Look(0xFF606060, 0xFF404040, 20, 0xFF101010);
 		};
 	}

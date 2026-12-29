@@ -69,3 +69,10 @@ Then the four later worlds. Spark is asked for after the first world, before the
   door asks for 25 chunks at each end while it stands. On screen, about 40 faces a door.
 - **Not done:** the Latchlight in your hand lights nothing yet (LambDynamicLights); dungeons that are features and not
   structures may still turn up under the Hush.
+
+## 2. Suns and tears, as built
+- `power/zfighter/others/OtherSun`: a sun, its one world and the two ends of its tear for the Hush, the Wroth and the Spared, each in a stretch
+  of deep space of its own. `FarShore.sun`, `toward` and `way` know them, so pods and the star map do too. Client `OtherSky`.
+- The tears are marked from the start for anybody who can see marks out there. A world is on the star map once you've stood on it.
+- **Placed:** each world is as big as home out there and you come down over the same part of it that you came in over, as at home. A pod landing
+  by itself in the Wroth goes to its middle. The Spared still has pieces of the world that fell on it going round it.

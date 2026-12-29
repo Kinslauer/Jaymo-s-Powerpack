@@ -317,7 +317,7 @@ public final class SigilWreaths {
 	 */
 	public static ItemStack worn(Player player, SigilWreath wreath) {
 		SigilWreathItem item = item(wreath);
-		if (item == null || player.isSpectator()) {
+		if (item == null || player.isSpectator() || com.jaymospowers.core.Silence.is(player)) {
 			return ItemStack.EMPTY;
 		}
 		ItemStack stack = Baubles.wornStack(player, item);
