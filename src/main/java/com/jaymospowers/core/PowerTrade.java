@@ -72,7 +72,7 @@ public final class PowerTrade {
 	/** {@code player} sneak-used a Bonding Earring: a yes to trading powers with the one they face. */
 	public static void offer(ServerPlayer player, Item earring) {
 		long now = player.level().getGameTime();
-		Power mine = Powers.of(player);
+		Power mine = Powers.own(player);
 		if (mine == null) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.trade.no_power").withStyle(ChatFormatting.GRAY));
 			return;
@@ -82,7 +82,7 @@ public final class PowerTrade {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.trade.face").withStyle(ChatFormatting.GRAY));
 			return;
 		}
-		if (Powers.of(other) == null) {
+		if (Powers.own(other) == null) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.trade.them", other.getDisplayName()).withStyle(ChatFormatting.GRAY));
 			return;
 		}
@@ -110,11 +110,11 @@ public final class PowerTrade {
 	}
 
 	/** Both said yes twice: the earrings crack and the powers change hands, each starting again from its first ability. */
-	private static void trade(ServerPlayer a, ServerPlayer b, Item earring) {
+	static void trade(ServerPlayer a, ServerPlayer b, Item earring) {
 		OFFERS.remove(a.getUUID());
 		OFFERS.remove(b.getUUID());
 		InteractionHand ha = holding(a, earring), hb = holding(b, earring);
-		Power pa = Powers.of(a), pb = Powers.of(b);
+		Power pa = Powers.own(a), pb = Powers.own(b);
 		// (nor can one born to a blood that takes no power take the other's: HeavyBlood)
 		if (ha == null || hb == null || pa == null || pb == null || pa == pb || HeavyBlood.refusesTold(a, pb) || HeavyBlood.refusesTold(b, pa)) {
 			for (ServerPlayer one : new ServerPlayer[] {a, b}) {
@@ -128,12 +128,13 @@ public final class PowerTrade {
 		if (!b.isCreative()) {
 			b.getItemInHand(hb).shrink(1);
 		}
-		Powers.set(a, null);
-		Powers.set(b, null);
-		Powers.set(a, pb);
-		Powers.set(b, pa);
+		// (straight from one to the other: a power taken away takes a worn Xeno-Band off with it, and the trade is of their own powers)
+		OneHolder.bypassed(() -> {
+			Powers.set(a, pb);
+			Powers.set(b, pa);
+		});
 		for (ServerPlayer one : new ServerPlayer[] {a, b}) {
-			Power now = Powers.of(one);
+			Power now = Powers.own(one);
 			if (now == null) {
 				continue;
 			}

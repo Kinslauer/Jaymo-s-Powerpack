@@ -113,7 +113,8 @@ public final class Affinity {
 	 * power, nothing is handed down (the child's own wait starts over all the same).
 	 */
 	public static void passDown(ServerPlayer player) {
-		Power power = Powers.of(player);
+		// (their own: a worn Xeno-Band isn't in the blood, and is left in the pack)
+		Power power = Powers.own(player);
 		Powers.set(player, null);
 		player.removeAttached(Powers.AWAKEN_IN);
 		player.removeAttached(Powers.AWAKEN_SLOW);

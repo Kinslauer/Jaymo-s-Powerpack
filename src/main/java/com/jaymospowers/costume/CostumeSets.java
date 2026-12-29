@@ -42,7 +42,7 @@ public final class CostumeSets {
 
 	/** Whether {@code player} may sew a piece of {@code power}'s set (null: anyone's piece). Either side. */
 	public static boolean has(Player player, @Nullable String power) {
-		return power == null || JaymosPowers.id(power).equals(player.getAttached(Powers.POWER));
+		return power == null || JaymosPowers.id(power).equals(Powers.activeId(player));
 	}
 
 	/** Whether every piece of {@code design} is one {@code player} may sew. */

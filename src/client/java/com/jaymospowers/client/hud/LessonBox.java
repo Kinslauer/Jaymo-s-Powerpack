@@ -230,7 +230,7 @@ public final class LessonBox {
 		}
 		if (com.jaymospowers.core.wounds.Downed.isDowned(player)) {
 			once(player, Lesson.DOWN);
-		} else if (player.getAttached(Powers.POWER) != null) {
+		} else if (Powers.activeId(player) != null) {
 			once(player, Lesson.POWER);
 		}
 		if (minecraft.gui.screen() instanceof com.jaymospowers.client.wounds.BodyScreen) {

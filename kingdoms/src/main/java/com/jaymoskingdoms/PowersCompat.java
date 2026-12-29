@@ -18,6 +18,8 @@ import org.jspecify.annotations.Nullable;
 public final class PowersCompat {
 	private static boolean looked;
 	private static @Nullable AttachmentType<Identifier> power;
+	/** Powers' {@code XenoBands.WEARING}: whether they wear a Xeno-Band, whose power is then the one in use. */
+	private static @Nullable AttachmentType<Boolean> bandWorn;
 	/** (0.7.184) Powers' {@code Affinity.passDown(ServerPlayer)}. */
 	private static java.lang.invoke.@Nullable MethodHandle passDown;
 	/** (0.7.140) Powers' {@code Fate.isCorrupted(Player)}. */
@@ -4469,9 +4471,12 @@ public final class PowersCompat {
 		}
 	}
 
-	/** The id path of {@code player}'s power ("cryo", "wind", ...), or null without one (or without Powers). */
+	/** The id path of {@code player}'s power ("cryo", "wind", ...; "xenoform" while they wear a Xeno-Band), or null without one (or without Powers). */
 	public static @Nullable String power(Player player) {
 		AttachmentType<Identifier> type = type();
+		if (bandWorn != null && Boolean.TRUE.equals(player.getAttached(bandWorn))) {
+			return "xenoform";
+		}
 		Identifier id = type == null ? null : player.getAttached(type);
 		return id == null ? null : id.getPath();
 	}
@@ -6025,6 +6030,11 @@ public final class PowersCompat {
 						java.lang.invoke.MethodType.methodType(boolean.class, Player.class));
 				} catch (ReflectiveOperationException | ClassCastException | LinkageError e) {
 					JaymosKingdoms.LOGGER.warn("Couldn't read Jaymo's Powers' power attachment", e);
+				}
+				try {
+					bandWorn = (AttachmentType<Boolean>)Class.forName("com.jaymospowers.power.xenoform.XenoBands").getField("WEARING").get(null);
+				} catch (ReflectiveOperationException | ClassCastException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Jaymo's Powers doesn't say who wears a Xeno-Band (older Powers?)", e);
 				}
 				try {
 					passDown = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.Affinity"), "passDown",

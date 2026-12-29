@@ -57,7 +57,7 @@ public final class PowerTips {
 		if (player == null || player.tickCount % EVERY != 0) {
 			return;
 		}
-		Identifier id = player.getAttached(Powers.POWER);
+		Identifier id = Powers.activeId(player);
 		if (id == null || !POWERS.contains(id.getPath()) || "true".equals(ZFighterClientConfig.get(flag(player, id.getPath()), "false"))) {
 			return;
 		}

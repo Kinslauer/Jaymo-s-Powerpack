@@ -1882,6 +1882,7 @@ public final class Mortality {
 		Breaks.clearAll(player);
 		Wounds.healAll(player);
 		player.removeAttached(Lodged.LODGED);
+		com.jaymospowers.power.xenoform.XenoBands.lifeOver(player);
 		if (Powers.of(player) != null) {
 			Powers.set(player, null);
 		}
@@ -1923,9 +1924,12 @@ public final class Mortality {
 		Breaks.clearAll(player);
 		Wounds.healAll(player);
 		player.removeAttached(Lodged.LODGED);
-		com.jaymospowers.api.Power lost = Powers.of(player);
+		// (the power that was the body's own; a worn Xeno-Band only comes off, into the pack)
+		com.jaymospowers.api.Power lost = Powers.own(player);
 		if (lost != null) {
 			com.jaymospowers.core.Affinity.keepLeaning(player, lost);
+		}
+		if (Powers.of(player) != null) {
 			Powers.set(player, null);
 		}
 		player.removeAttached(Powers.AWAKEN_IN);

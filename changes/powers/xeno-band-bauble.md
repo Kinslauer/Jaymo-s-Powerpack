@@ -1,0 +1,9 @@
+# Xeno-Band as a wearable wrist bauble
+- Both the Xeno-Band and the Rival Band are now wrist baubles (`jaymospowers:baubles/wrist`) you put on by right-clicking in hand or placing them in the worn panel's wrist slot.
+- Once on, a band stays on until you've mastered it (all four abilities learned), or the star smith, an Ocellan, takes it off: a new free choice in the smith's talk, which puts the band in your pack. Beside another power the band teaches nothing, so there only the smith can take it off. The band's tooltip says so before you put it on, and pulling at one that's stuck says what would free it. Not in creative.
+- The Draught of Release no longer takes off a band you haven't mastered. Trading powers with Bonding Earrings leaves a worn band where it is.
+- As with other baubles, the band is still left with your things when you die, and another player can still tear it off you while you're down.
+- Someone without a power gets all of the band (full charge, mastery, ascension and Ultimates), and taking it off remembers their Xenoform progress for when they put it back on.
+- Someone who already has another power can now wear the band too, at half its charge and without Ultimates; taking it off returns their own power with its mastery and fate untouched.
+- Aliens, reforges, modules, skills and looks are kept on the band item itself as they change, so taking the band off, swapping it, dropping it on death or tearing it off a downed wearer always keeps everything the band learned. Existing wearers from older saves are moved into the wrist slot on join.
+- Whoever wears the band counts as having its power everywhere: the Xenoform costume, tips, dodges and the Tuning Fork ask `Powers.activeId`. A power that comes to someone while they wear it no longer loses what the band had learned.
