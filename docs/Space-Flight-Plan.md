@@ -51,6 +51,7 @@ It has no experience gate. Flight is implied only because you have to get up to 
 
 - **Experience:** vanilla XP levels, a threshold per world: nearer worlds need less, farther ones more. Suggested, not yet
   confirmed: the Pale Moon 15, Rustfall and Glacia 25, the Verdant world 30, Cinder 35, the Maw 40.
+  Taken out again (Andy, 2026-12-29: "remove the level required to touch down on planets"): any level lands anywhere.
 - **Flight:** anything airborne counts, mounts and elytras included.
 - **Charts:** a chart isn't needed first. Every far world can be flown to, and arriving counts as reading its chart.
 - **Pod:** keep both. The pod trip stays alongside flying out.
