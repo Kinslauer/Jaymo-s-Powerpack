@@ -173,7 +173,7 @@ final class WorldsBurst {
 		List<World> worlds = new ArrayList<>();
 		worlds.add(home(middle, radius));
 		if (!now.back()) {
-			worlds.add(FallingWorldClient.picture(Incursion.Kind.values()[Mth.clamp(now.kind(), 0, 2)], middle.add(side.scale(radius * apart)), radius));
+			worlds.add(FallingWorldClient.picture(Incursion.Kind.values()[Mth.clamp(now.kind(), 0, Incursion.Kind.values().length - 1)], middle.add(side.scale(radius * apart)), radius));
 			World third = now.third() == Incursion.NONE ? null : world(now.third(), middle.add(side.scale(-radius * apart * 0.8)).add(up.scale(radius * apart * 0.6)), radius);
 			if (third != null) {
 				worlds.add(third);

@@ -122,10 +122,13 @@ public final class Raids {
 		RandomSource random = server.overworld().getRandom();
 		Integer next = NEXT.get(state.target());
 		if (next == null) {
-			// (the first comes soon after it starts to close in)
-			NEXT.put(state.target(), now + LEAST / 4 + random.nextInt(LEAST / 4));
+			// (the first comes soon after it starts to close in; raiders on a stripped world are already eyeing us)
+			int delay = state.what() == Incursion.Kind.STRIPPED ? LEAST / 8 : LEAST / 4;
+			NEXT.put(state.target(), now + delay + random.nextInt(delay));
 		} else if (now >= next) {
-			NEXT.put(state.target(), now + LEAST + random.nextInt(MOST - LEAST));
+			int span = state.what() == Incursion.Kind.STRIPPED ? (MOST - LEAST) * 3 / 4 : MOST - LEAST;
+			int min = state.what() == Incursion.Kind.STRIPPED ? LEAST * 3 / 4 : LEAST;
+			NEXT.put(state.target(), now + min + random.nextInt(span));
 			ServerLevel level = Incursion.level(server, state.target());
 			List<ServerPlayer> there = level == null ? List.of() : level.players().stream().filter(p -> p.isAlive() && !p.isSpectator()).toList();
 			if (!there.isEmpty()) {

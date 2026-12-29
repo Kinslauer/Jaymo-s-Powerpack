@@ -40,8 +40,8 @@ final class Comings {
 	private static final int DREAD = 3;
 	/** A world somebody has been to is this many times as likely. */
 	private static final int KNOWN = 3;
-	/** One in this many is the Wroth. */
-	private static final int WROTH = 20;
+	/** One in this many is the Wroth; of the rest, one in {@link #STRIPPED} is a world already stripped bare. */
+	private static final int WROTH = 20, STRIPPED = 5;
 	private static final int[] PLANETS = {ZFighterSpace.MOON, ZFighterSpace.RUSTFALL, ZFighterSpace.GLACIA, ZFighterSpace.CINDER, ZFighterSpace.VERDANT};
 
 	/** How long till the next (ticks somebody plays); not there until somebody has been to another planet. */
@@ -126,7 +126,9 @@ final class Comings {
 		int target = worlds.get(random.nextInt(worlds.size()));
 		// (there's only the one Wroth)
 		boolean wroth = random.nextInt(WROTH) == 0 && worlds != shore && Incursion.all(server).stream().noneMatch(s -> s.what() == Incursion.Kind.WROTH);
-		if (!Incursion.begin(server, target, wroth ? Incursion.Kind.WROTH : random.nextBoolean() ? Incursion.Kind.LIVING : Incursion.Kind.DEAD)) {
+		Incursion.Kind kind = wroth ? Incursion.Kind.WROTH : random.nextInt(STRIPPED) == 0 ? Incursion.Kind.STRIPPED
+			: random.nextBoolean() ? Incursion.Kind.LIVING : Incursion.Kind.DEAD;
+		if (!Incursion.begin(server, target, kind)) {
 			return Incursion.NONE;
 		}
 		Pace.came(server);

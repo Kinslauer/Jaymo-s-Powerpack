@@ -87,7 +87,9 @@ public final class Incursion {
 		/** A dead world with a tyrant's army on it. */
 		DEAD,
 		/** Our own world's burnt double ({@code wroth.Wroth}), now and then. */
-		WROTH;
+		WROTH,
+		/** A silent world already stripped bare by raiders who ride incursions from world to world. */
+		STRIPPED;
 
 		static Kind of(int index) {
 			return index >= 0 && index < values().length ? values()[index] : LIVING;

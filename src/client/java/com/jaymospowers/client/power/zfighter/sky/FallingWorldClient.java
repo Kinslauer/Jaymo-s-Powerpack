@@ -63,8 +63,8 @@ public final class FallingWorldClient {
 	static final double OFF = 0.35;
 	/** Broken, it comes apart over the land as if it were this far off (blocks). */
 	private static final double AWAY = 1000.0;
-	/** The three pictures' middles across, and half of one's width. */
-	private static final float LIVING = 1.0F / 8.0F, DEAD = 3.0F / 8.0F, CRACKS = 5.0F / 8.0F, WROTH = 7.0F / 8.0F, HALF_CELL = 1.0F / 8.0F;
+	/** The five pictures' middles across, and half of one's width. */
+	private static final float LIVING = 1.0F / 10.0F, DEAD = 3.0F / 10.0F, CRACKS = 5.0F / 10.0F, WROTH = 7.0F / 10.0F, STRIPPED = 9.0F / 10.0F, HALF_CELL = 1.0F / 10.0F;
 
 	static final Identifier PICTURE = JaymosPowers.id("textures/environment/falling_world.png");
 
@@ -148,6 +148,7 @@ public final class FallingWorldClient {
 			case LIVING -> LIVING;
 			case DEAD -> DEAD;
 			case WROTH -> WROTH;
+			case STRIPPED -> STRIPPED;
 		};
 	}
 

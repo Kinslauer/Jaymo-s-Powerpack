@@ -83,9 +83,10 @@ public final class Endings {
 		Answer.over(server, state.target(), false, !deeds.isEmpty(), true);
 		Aftermath.write(server, state, Aftermath.PUSHED, deeds.keySet());
 		com.jaymospowers.power.zfighter.others.DoorThings.spared(server, state, deeds.keySet());
-		boolean living = state.what() == Incursion.Kind.LIVING;
+		boolean living = state.what() == Incursion.Kind.LIVING, stripped = state.what() == Incursion.Kind.STRIPPED;
 		Pace.stopped(server);
-		over(server, state, false, deeds, deeds, living ? SAVED : STOPPED, living ? "message.jaymospowers.incursion.pushed" : "message.jaymospowers.incursion.pushed_dead");
+		String line = living ? "message.jaymospowers.incursion.pushed" : stripped ? "message.jaymospowers.incursion.pushed_stripped" : "message.jaymospowers.incursion.pushed_dead";
+		over(server, state, false, deeds, deeds, living ? SAVED : STOPPED, line);
 	}
 
 	/** In pieces. */
@@ -93,13 +94,14 @@ public final class Endings {
 		Map<UUID, Float> deeds = Falls.deeds(server, state.target());
 		Answer.over(server, state.target(), false, !deeds.isEmpty(), false);
 		Aftermath.write(server, state, Aftermath.BROKEN, Aftermath.breakers(server, state.target()));
-		boolean living = state.what() == Incursion.Kind.LIVING;
+		boolean living = state.what() == Incursion.Kind.LIVING, stripped = state.what() == Incursion.Kind.STRIPPED;
 		Pace.stopped(server);
 		if (living) {
 			Survivor.broken(server, state);
 			Pace.broken(server);
 		}
-		over(server, state, true, deeds, living ? Aftermath.breaking(server, state.target()) : deeds, living ? KILLED * Ferry.left(server, state.target()) : STOPPED, living ? "message.jaymospowers.incursion.broken" : "message.jaymospowers.incursion.broken_dead");
+		String line = living ? "message.jaymospowers.incursion.broken" : stripped ? "message.jaymospowers.incursion.broken_stripped" : "message.jaymospowers.incursion.broken_dead";
+		over(server, state, true, deeds, living ? Aftermath.breaking(server, state.target()) : deeds, living ? KILLED * Ferry.left(server, state.target()) : STOPPED, line);
 		HeartShard.drop(server, deeds.keySet());
 		RAINS.put(state.target(), RAIN_TICKS);
 	}
