@@ -51,6 +51,16 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
+## [#4391](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4391) Incursions step 7a: Heart Shard trail and Gatekeeper's defence
+- **Branch:** `claude/incursion-trail` · **Updated:** 2026-12-29 (today)
+- **Checks:** ✅ 9 passed
+- **Agent:** [[incursion-trail]]
+
+## [#4392](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4392) Sigil wreath beacons, Citadel Core, Wayfarer's Conduit Staff and Solmeri Gilding (step 8) (draft)
+- **Branch:** `gemini/wreath-blocks` · **Updated:** 2026-12-29 (today)
+- **Checks:** ✅ 9 passed
+- **Agent:** [[wreath-blocks]]
+
 ## Work with no PR
 
 None.

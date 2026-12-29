@@ -1899,3 +1899,31 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-27 hollow-mercy-elven: The original tales and Elven heritage were split.
 - 2026-12-27 hollow-mercy-elven: Kingdoms build and game test compilation passed.
 - 2026-12-27 hollow-mercy-elven: One hundred twelve tale and scene files were checked.
+- 2026-12-29 claude-guild-name: Andy approved the merge of the lore "A name in the guild" on 2026-12-28.
+- 2026-12-29 claude-guild-name: PR #4376 was merged into master on 2026-12-29 and moved to the Agents/Done folder.
+- 2026-12-29 claude-guild-name: The agent now owns various guild assets and edits multiple game modules including Adventurers and Quests.
+- 2026-12-29 claude-relics-to-find: The agent owns the main Java source, test classes, and specific JSON data files.
+- 2026-12-29 claude-relics-to-find: It edits existing Baubles, KingdomsCompat, and Storms modules while adding one new look.
+- 2026-12-29 claude-relics-to-find: It waits on Andy for the "Four things worth finding" lore and the pending merge.
+- 2026-12-29 claude-three-houses: Patch 1 of Picklists/RpgPorts-Plan.md is merged into master.
+- 2026-12-29 claude-three-houses: Eight tiers now have a pair of banners by the door.
+- 2026-12-29 claude-three-houses: The draft PR included houses, banners, standing, and the ledger page.
+- 2026-12-29 farwatch-eight-wreaths: Five hundred seventy-eight game tests pass for the eight wreaths.
+- 2026-12-29 farwatch-eight-wreaths: The team waits on Andy to merge the code and lore.
+- 2026-12-29 farwatch-pair: Andy split the Farwatch pair from the four villains.
+- 2026-12-29 farwatch-pair: The druid and mage lore was approved and merged.
+- 2026-12-29 farwatch-pair: Step 4b for the villains is now pending.
+- 2026-12-29 farwatch-ring-hope: A sigil wreath was bonded to the amulet slot, adding four powers and its suit to the skill bar.
+- 2026-12-29 farwatch-ring-hope: The item touches multiple blocks and merges nine suits, though it is not yet visible in the game.
+- 2026-12-29 farwatch-ring-hope: It remains blocked on Andy to add the lore paragraph "The nine wreaths" after the recent merge.
+- 2026-12-29 farwatch-rings-draft: Nine star-iron rings were drafted, one for each element.
+- 2026-12-29 farwatch-rings-draft: The first step uses the Azure Hope ring to reach the skill bar.
+- 2026-12-29 farwatch-rings-draft: Step seven waits on the Gatekeeper's own plan.
+- 2026-12-29 fight-craft: Switches in fight.properties added coaching, drill_lessons, and blade_binds while keeping ripostes as existing chains.
+- 2026-12-29 fight-craft: Kingdoms talk to Powers only through DrillBridge, whereas partners train with armed_people off.
+- 2026-12-29 fight-craft: Lesson steps save by their place in LessonLadder.Step, with new steps going last.
+- 2026-12-29 Hollow mercy tales and Elven heritage: Added HeritagePhysiology with impact ratings, diets, and specific wake bonuses for various races.
+- 2026-12-29 Hollow mercy tales and Elven heritage: Fixed morning bonuses, Nightborn healing, Verdant water tags, and sentinels' bow in PR #4291.
+- 2026-12-29 Hollow mercy tales and Elven heritage: Packaged JAR verification passed, but in-game playtesting remains open for final confirmation.
+- 2026-12-29 incursion-bomb: The task is now in progress for the single-use star-metal world-breaking bomb.
+- 2026-12-29 incursion-bomb: It costs the same karma on a living world and works only at a falling world's heart.
