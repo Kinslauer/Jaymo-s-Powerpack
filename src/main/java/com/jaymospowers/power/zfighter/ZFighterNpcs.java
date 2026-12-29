@@ -233,6 +233,14 @@ public final class ZFighterNpcs {
 				// one of Lastlight's, on the Far Shore
 				return true;
 			}
+			if (com.jaymospowers.past.TinkererYears.talk(player, npc)) {
+				// somebody in the Tinkerer's city, or him
+				return true;
+			}
+			if (com.jaymospowers.past.Candlehall.talk(player, npc)) {
+				// the old Oskar, at the end of time
+				return true;
+			}
 			if (com.jaymospowers.power.zfighter.farwatch.Farwatch.who(npc) != null) {
 				// one of the Farwatch
 				com.jaymospowers.power.zfighter.farwatch.FarwatchTalk.talk(player, npc);

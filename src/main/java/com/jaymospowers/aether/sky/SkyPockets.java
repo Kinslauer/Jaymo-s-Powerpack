@@ -165,7 +165,7 @@ public final class SkyPockets {
 	}
 
 	/** Puts the modifier {@code id} on (or, at 0, takes it off). */
-	static void set(LivingEntity sp, Holder<Attribute> attribute, Identifier id, double amount, AttributeModifier.Operation op) {
+	public static void set(LivingEntity sp, Holder<Attribute> attribute, Identifier id, double amount, AttributeModifier.Operation op) {
 		AttributeInstance inst = sp.getAttribute(attribute);
 		if (inst == null) {
 			return;

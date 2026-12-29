@@ -7,8 +7,10 @@
 	"entrypoints": {
 		"fabric-gametest": [
 			"com.jaymospowers.test.PlotGroundTests",
+			"com.jaymospowers.past.PastDaysTests",
 			"com.jaymospowers.test.FollowUpHitTests",
 			"com.jaymospowers.power.zfighter.CraftTests",
+			"com.jaymospowers.power.zfighter.parthenon.ParthenonTests",
 			"com.jaymospowers.power.chrono.future.StrikePodTests",
 			"com.jaymospowers.power.xenoform.forms.ultimate.TitanShotTests",
 			"com.jaymospowers.power.chrono.ChronoGlimpseTests",
@@ -97,6 +99,7 @@
 			"com.jaymospowers.power.zfighter.incursion.IncursionTests",
 			"com.jaymospowers.power.zfighter.farwatch.FarwatchTests",
 			"com.jaymospowers.baubles.rings.PowerRingTests",
+			"com.jaymospowers.baubles.MindWardTests",
 			"com.jaymospowers.wreaths.HopeWreathTests",
 			"com.jaymospowers.wreaths.EightWreathTests",
 			"com.jaymospowers.wreaths.WreathCallsTests",

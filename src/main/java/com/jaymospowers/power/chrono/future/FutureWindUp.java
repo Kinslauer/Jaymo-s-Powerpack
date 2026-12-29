@@ -1,6 +1,8 @@
 package com.jaymospowers.power.chrono.future;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.past.PastDays;
+import com.jaymospowers.past.PastVisits;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.power.chrono.ChronoFx;
 import java.util.ArrayList;
@@ -13,7 +15,13 @@ import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -36,6 +44,9 @@ import net.minecraft.world.phys.Vec3;
  * villagers, animals, monsters) leaps with them, forward into the future or, from it, home; each lands round the
  * Chrono in the same spread it stood in. Sneak+B again lets it go: nothing leaps and no recharge is spent. Everyone near
  * sees the motes and hears the rewind, so they can step in or run out. The Overclock wormhole's leap is unchanged.
+ * <p>
+ * (Andy, 2026-12-29: "A Chrono can choose a day with the leap they already have".) While it winds, the mouse wheel turns it to a day gone by
+ * ({@link Turn}, {@code past.PastVisits}): the players inside leap there. Left alone, it's the future as ever. From a past day it brings you home.
  * Andy's answers: https://claude.ai/artifact/1ndbdNkNSXz9KVvfKFf5gx.
  */
 public final class FutureWindUp {
@@ -65,13 +76,87 @@ public final class FutureWindUp {
 		final List<Vec3> motes = new ArrayList<>();
 		int age;
 		double owed;
+		/** The day it's turned to ({@link #FUTURE}: none), when the wheel last turned, and how many turns came close together. */
+		int day = FUTURE, turned, streak;
 
 		Wind(ResourceKey<Level> dimension) {
 			this.dimension = dimension;
 		}
 	}
 
+	private static final int FUTURE = Integer.MIN_VALUE;
+	/** Once the wheel has turned, it winds at least this much longer; and turns this close together go faster, up to so many days at once. */
+	private static final int LONGER = 30, CLOSE = 5, FASTEST = 10;
+
+	/** Server to client: your leap is winding up, and the wheel turns it. */
+	public record Winds(boolean on) implements CustomPacketPayload {
+		public static final Type<Winds> TYPE = new Type<>(JaymosPowers.id("chrono_winds"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Winds> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, Winds::on, Winds::new);
+
+		@Override
+		public Type<Winds> type() {
+			return TYPE;
+		}
+	}
+
+	/** Client to server: the wheel turned, {@code later} or earlier. */
+	public record Turn(boolean later) implements CustomPacketPayload {
+		public static final Type<Turn> TYPE = new Type<>(JaymosPowers.id("chrono_turn"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Turn> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, Turn::later, Turn::new);
+
+		@Override
+		public Type<Turn> type() {
+			return TYPE;
+		}
+	}
+
 	private FutureWindUp() {
+	}
+
+	static void init() {
+		PayloadTypeRegistry.clientboundPlay().register(Winds.TYPE, Winds.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Turn.TYPE, Turn.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Turn.TYPE, (payload, ctx) -> turn(ctx.player(), payload.later()));
+	}
+
+	private static boolean turns(ServerPlayer player) {
+		int[] days = PastVisits.days(player);
+		return player.level().dimension() != Future.FUTURE && days[0] <= days[1];
+	}
+
+	private static void turn(ServerPlayer player, boolean later) {
+		Wind wind = WINDS.get(player.getUUID());
+		if (wind == null || !turns(player)) {
+			return;
+		}
+		int[] days = PastVisits.days(player);
+		int now = player.level().getServer().getTickCount();
+		wind.streak = now - wind.turned < CLOSE ? wind.streak + 1 : 0;
+		wind.turned = now;
+		int day = nextDay(wind.day, later, Math.min(FASTEST, 1 + wind.streak / 4), days[0], days[1]);
+		if (day != FUTURE && PastDays.near(day) != day) {
+			// (thinned out: on to the next that's there)
+			day = PastDays.near(later ? day + PastDays.THINNED - 1 : day);
+		}
+		wind.age = Math.min(wind.age, WIND_TICKS - LONGER);
+		wind.day = day;
+		player.sendOverlayMessage((day == FUTURE ? Component.translatable("message.jaymospowers.past.future")
+			: Component.translatable("message.jaymospowers.past.turned", day, PastDays.today() - day)).withStyle(ChatFormatting.GOLD));
+		player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.3F, later ? 1.6F : 1.3F);
+	}
+
+	/** Which day it's turned to next: {@code step} earlier or later, none earlier than {@code first}; later than {@code last} is the future. */
+	static int nextDay(int day, boolean later, int step, int first, int last) {
+		if (day == FUTURE) {
+			return later ? FUTURE : last;
+		}
+		return later ? day == last ? FUTURE : Math.min(last, day + step) : Math.max(first, day - step);
+	}
+
+	private static void tell(ServerPlayer player, boolean on) {
+		if (ServerPlayNetworking.canSend(player, Winds.TYPE)) {
+			ServerPlayNetworking.send(player, new Winds(on));
+		}
 	}
 
 	static void clear() {
@@ -88,7 +173,9 @@ public final class FutureWindUp {
 		WINDS.put(player.getUUID(), new Wind(player.level().dimension()));
 		ServerLevel level = player.level();
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), REWIND, SoundSource.PLAYERS, 1.0F, 1.0F);
-		player.sendOverlayMessage(Component.translatable("message.jaymospowers.future.winding").withStyle(ChatFormatting.GOLD));
+		boolean turns = turns(player);
+		tell(player, turns);
+		player.sendOverlayMessage(Component.translatable(turns ? "message.jaymospowers.past.winding" : "message.jaymospowers.future.winding").withStyle(ChatFormatting.GOLD));
 	}
 
 	/** Sneak+B again: let it go. Nothing leaps, no recharge. */
@@ -97,6 +184,7 @@ public final class FutureWindUp {
 		if (wind == null) {
 			return;
 		}
+		tell(player, false);
 		ServerLevel level = player.level();
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.7F, 0.6F);
 		player.sendOverlayMessage(Component.translatable("message.jaymospowers.future.let_go").withStyle(ChatFormatting.GOLD));
@@ -126,6 +214,7 @@ public final class FutureWindUp {
 			if (player == null || !player.isAlive() || player.isSpectator() || player.level().dimension() != wind.dimension
 				|| com.jaymospowers.core.wounds.Downed.isDowned(player)) {
 				if (player != null) {
+					tell(player, false);
 					stopRewind(player.level(), player.position());
 				}
 				it.remove();
@@ -211,6 +300,29 @@ public final class FutureWindUp {
 
 	private static void leap(ServerPlayer leader, Wind wind) {
 		List<LivingEntity> going = inside(leader, wind);
+		tell(leader, false);
+		if (wind.day != FUTURE || PastVisits.in(leader)) {
+			// (players only: whatever else went would be gone with the day)
+			boolean back = PastVisits.in(leader), went = false;
+			for (LivingEntity e : going) {
+				if (e instanceof ServerPlayer p) {
+					if (back) {
+						Future.burst(p.level(), p.position());
+						PastVisits.back(p, false);
+						went = true;
+					} else if (PastVisits.go(p, wind.day)) {
+						Future.burst(p.level(), p.position());
+						went = true;
+					}
+				}
+			}
+			if (went) {
+				Future.recharge(leader, leader.level().getServer().getTickCount());
+			} else {
+				leader.sendOverlayMessage(Component.translatable("message.jaymospowers.past.busy").withStyle(ChatFormatting.GOLD));
+			}
+			return;
+		}
 		Vec3 from = leader.position();
 		boolean home = leader.level().dimension() == Future.FUTURE;
 		ServerLevel origin = leader.level();

@@ -5,11 +5,18 @@ import com.jaymospowers.compat.Stacked;
 import com.jaymospowers.core.Loaded;
 import com.jaymospowers.core.Powers;
 import com.jaymospowers.core.fx.MagicFx;
+import com.jaymospowers.past.Candlehall;
+import com.jaymospowers.past.Cases;
+import com.jaymospowers.past.PastDays;
+import com.jaymospowers.past.PastVisits;
 import com.jaymospowers.power.arsenal.ArsenalPlaces;
 import com.jaymospowers.power.arsenal.ArsenalPower;
 import com.jaymospowers.power.arsenal.ArsenalStanding;
+import com.jaymospowers.power.chrono.future.Future;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
+import com.jaymospowers.power.zfighter.farwatch.FarwatchJoining;
+import com.jaymospowers.power.zfighter.farwatch.FarwatchRecovers;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
 import com.jaymospowers.power.zfighter.incursion.LostWorlds;
@@ -89,7 +96,7 @@ public final class WorldDoors {
 
 	/** Where no door goes: rooms outside the world, the dark between worlds, a falling one, a trial, and other times. */
 	private static final Set<String> SHUT = Set.of("jaymospowers:arsenal_pocket", "jaymospowers:time_chamber", "jaymospowers:deep_space", "jaymospowers:falling_world",
-		"jaymospowers:pangaea_trial", "jaymospowers:future", "jaymospowers:high_sky", "jaymoskingdoms:pocket", "jaymoskingdoms:proving_grounds");
+		"jaymospowers:pangaea_trial", "jaymospowers:future", "jaymospowers:past", "jaymospowers:past_too", "jaymospowers:guttering", "jaymospowers:tinkerer_years", "jaymoskingdoms:long_defence", "jaymospowers:high_sky", "jaymoskingdoms:pocket", "jaymoskingdoms:proving_grounds");
 
 	/** On a player: every world they've stood in, by its id, and where they last did. Kept through death. */
 	public static final AttachmentType<Map<String, Vec3>> STOOD = AttachmentRegistry.create(JaymosPowers.id("world_stood"),
@@ -100,12 +107,16 @@ public final class WorldDoors {
 	/** On whoever came to the Wroth by a door: it doesn't put them out ({@link Wroth#stays}). Gone once they leave. */
 	public static final AttachmentType<Boolean> VISITS = AttachmentRegistry.create(JaymosPowers.id("wroth_by_door"), b -> b.persistent(Codec.BOOL).copyOnDeath());
 
-	/** Server → client: choose a world, for a door opened {@code how}. */
-	public record Menu(int how, List<String> worlds) implements CustomPacketPayload {
+	/** Server → client: choose a world, for a door opened {@code how}; or, on a Waydial with a second ring, a day from {@code first} to {@code last} (none if that's before it; those before {@code thin} are thinned: {@link PastDays#near}), or one of the {@code times} outside those ({@link #TIME}). */
+	public record Menu(int how, List<String> worlds, int first, int last, int thin, List<String> times) implements CustomPacketPayload {
 		public static final Type<Menu> TYPE = new Type<>(JaymosPowers.id("world_door_menu"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Menu> CODEC = StreamCodec.composite(
 			ByteBufCodecs.VAR_INT, Menu::how,
 			ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), Menu::worlds,
+			ByteBufCodecs.VAR_INT, Menu::first,
+			ByteBufCodecs.VAR_INT, Menu::last,
+			ByteBufCodecs.INT, Menu::thin,
+			ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), Menu::times,
 			Menu::new);
 
 		@Override
@@ -114,7 +125,12 @@ public final class WorldDoors {
 		}
 	}
 
-	/** Client → server: a door to {@code world}; with none, an Arsenal asks for the menu. */
+	/** A Waydial turned to a day has this before its number, in place of a world. */
+	public static final String DAY = "day ";
+	/** And one turned to a time outside the days that are kept has this before what it's called ({@link PastVisits#TIMES}, {@link #CITY}, {@link #BACK}). */
+	public static final String TIME = "time ", CITY = "city", BACK = "back";
+
+	/** Client → server: a door to {@code world} (or a day: {@link #DAY}); with none, an Arsenal asks for the menu. */
 	public record Pick(int how, String world) implements CustomPacketPayload {
 		public static final Type<Pick> TYPE = new Type<>(JaymosPowers.id("world_door_pick"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Pick> CODEC = StreamCodec.composite(
@@ -219,6 +235,12 @@ public final class WorldDoors {
 
 	/** A world's name, wherever it's shown (both sides). */
 	public static Component name(String id) {
+		if (id.startsWith(DAY)) {
+			return Component.translatable("world_door.jaymospowers.day", id.substring(DAY.length()));
+		}
+		if (id.startsWith(TIME)) {
+			return Component.translatable("world_door.jaymospowers.time." + id.substring(TIME.length()));
+		}
 		String key = "world_door.jaymospowers." + id.replace(':', '.').replace('/', '.');
 		String path = id.substring(id.indexOf(':') + 1).replace('_', ' ').replace('/', ' ');
 		return Component.translatableWithFallback(key, path.isEmpty() ? id : Character.toUpperCase(path.charAt(0)) + path.substring(1));
@@ -233,8 +255,14 @@ public final class WorldDoors {
 			case "minecraft:the_nether" -> 0xFF7A3A;
 			case "minecraft:the_end" -> 0xC9A9F0;
 			case "jaymospowers:aether" -> 0xFFF0C0;
+			case "jaymospowers:candlehall" -> 0xFFC46A;
 			default -> 0xCFD8E8;
 		};
+	}
+
+	/** Whether {@code realm} is a world, and none of the {@link #SHUT}. */
+	public static boolean outside(ResourceKey<Level> realm) {
+		return !SHUT.contains(realm.identifier().toString());
 	}
 
 	/** Whether a door can go to {@code realm}: it's there, it isn't one of the {@link #SHUT}, and nothing has become of it. */
@@ -251,7 +279,7 @@ public final class WorldDoors {
 	}
 
 	/** Every world {@code player} can open a door to from here: those of our own land first. */
-	static List<ResourceKey<Level>> worlds(ServerPlayer player) {
+	public static List<ResourceKey<Level>> worlds(ServerPlayer player) {
 		MinecraftServer server = player.level().getServer();
 		Set<String> stood = player.getAttachedOrElse(STOOD, Map.of()).keySet();
 		Set<ResourceKey<Level>> all = new LinkedHashSet<>();
@@ -261,6 +289,9 @@ public final class WorldDoors {
 			}
 		}
 		stood.stream().sorted().map(WorldDoors::realm).forEach(all::add);
+		if (Candlehall.opens(player)) {
+			all.add(Candlehall.LEVEL);
+		}
 		ResourceKey<Level> here = Stacked.realm(player);
 		all.removeIf(realm -> realm == here || !open(server, realm));
 		return List.copyOf(all);
@@ -284,6 +315,11 @@ public final class WorldDoors {
 			now.put(id, player.position());
 			player.setAttached(STOOD, Map.copyOf(now));
 		}
+	}
+
+	/** Where {@code player} last stood in {@code realm}, or, never having been, where a door there would come out. */
+	public static Vec3 stood(ServerPlayer player, ResourceKey<Level> realm) {
+		return want(player.level().getServer(), player, Stacked.realm(player), realm);
 	}
 
 	/** Whether {@code player} came to the Wroth by a door. */
@@ -310,6 +346,12 @@ public final class WorldDoors {
 			ask(player, pick.how());
 			return;
 		}
+		if (pick.world().startsWith(DAY) || pick.world().startsWith(TIME)) {
+			if (pick.how() == DIAL) {
+				day(player, pick.world());
+			}
+			return;
+		}
 		for (ResourceKey<Level> realm : worlds(player)) {
 			if (realm.identifier().toString().equals(pick.world())) {
 				if (pick.how() == DIAL) {
@@ -327,11 +369,89 @@ public final class WorldDoors {
 			return;
 		}
 		List<ResourceKey<Level>> worlds = worlds(player);
-		if (worlds.isEmpty()) {
+		int[] days = how == DIAL ? days(player) : new int[] {1, 0};
+		List<String> times = how == DIAL ? times(player) : List.of();
+		if (worlds.isEmpty() && days[1] < days[0] && times.isEmpty()) {
 			say(player, Component.translatable("message.jaymospowers.world_door.none"));
 		} else if (ServerPlayNetworking.canSend(player, Menu.TYPE)) {
-			ServerPlayNetworking.send(player, new Menu(how, worlds.stream().map(w -> w.identifier().toString()).toList()));
+			ServerPlayNetworking.send(player, new Menu(how, worlds.stream().map(w -> w.identifier().toString()).toList(), days[0], days[1], PastDays.thin(), times));
 		}
+	}
+
+	/** The times outside the days that are kept that the second ring turns to as well; in the ruined city, only the way back from it. */
+	private static List<String> times(ServerPlayer player) {
+		if (!FarwatchJoining.joined(player) || FarwatchRecovers.barred(player)) {
+			return List.of();
+		}
+		if (player.level().dimension() == Future.FUTURE) {
+			return List.of(TIME + BACK);
+		}
+		if (SHUT.contains(Stacked.realm(player).identifier().toString())) {
+			return List.of();
+		}
+		List<String> times = new ArrayList<>(PastVisits.times(player.level().getServer()));
+		// (the city after its people, and the oldest last)
+		times.add(times.contains("tink") ? 1 : 0, CITY);
+		return times.stream().map(TIME::concat).toList();
+	}
+
+	/** The first and last day the second ring of {@code player}'s Waydial turns to (none, the last before the first): the Farwatch fit one for their own, and it turns further as they're promoted. */
+	private static int[] days(ServerPlayer player) {
+		if (!FarwatchJoining.joined(player) || FarwatchRecovers.barred(player) || SHUT.contains(Stacked.realm(player).identifier().toString())) {
+			return new int[] {1, 0};
+		}
+		int[] all = PastVisits.days(player);
+		int reach = Cases.reach(player);
+		return reach == 0 || all[1] < all[0] ? all : new int[] {Math.max(all[0], all[1] + 1 - reach), all[1]};
+	}
+
+	/** A gate to a day gone by, or to another of the {@link #times}, in front of {@code player}. False if there's none such for them (any other reason, they're told). */
+	static boolean day(ServerPlayer player, String which) {
+		String key = which.startsWith(TIME) ? which.substring(TIME.length()) : null;
+		int[] days = days(player);
+		int day = 0;
+		if (key != null) {
+			if (!times(player).contains(which)) {
+				return false;
+			}
+			PastVisits.Time time = PastVisits.time(key);
+			day = time == null ? 0 : time.day();
+		} else {
+			try {
+				day = Integer.parseInt(which.substring(DAY.length()));
+			} catch (NumberFormatException e) {
+				return false;
+			}
+			if (day < days[0] || day > days[1]) {
+				return false;
+			}
+			day = PastDays.near(day);
+		}
+		if (resting(player)) {
+			return true;
+		}
+		ArsenalStanding.End near = ArsenalStanding.near(player);
+		boolean city = CITY.equals(key) || BACK.equals(key);
+		if (near == null) {
+			say(player, Component.translatable("message.jaymospowers.world_door.no_room"));
+			return true;
+		}
+		if (city) {
+			if (CITY.equals(key) && !Future.stands(player)) {
+				return true;
+			}
+			PastVisits.city(player, near);
+		} else if (!PastVisits.gate(player, near, day)) {
+			say(player, Component.translatable("message.jaymospowers.past.busy"));
+			return true;
+		}
+		DoorThings.set(player, which);
+		READY.put(player.getUUID(), player.level().getServer().getTickCount() + REST);
+		DoorThings.wait(player, REST);
+		player.level().playSound(null, near.pos().x, near.pos().y, near.pos().z, SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 1.0F, 0.6F);
+		player.level().playSound(null, near.pos().x, near.pos().y, near.pos().z, SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 1.0F, 0.6F);
+		say(player, key == null ? Component.translatable("message.jaymospowers.past.opens", day) : Component.translatable("message.jaymospowers.past.opens." + (BACK.equals(key) ? BACK : "time"), name(which)));
+		return true;
 	}
 
 	/** Whether {@code player} must still wait for their next door (and they're told how long). */
@@ -352,7 +472,7 @@ public final class WorldDoors {
 	}
 
 	/** A door to {@code to}, in front of {@code player}. False when none opened (and they're told why). */
-	static boolean open(ServerPlayer player, ResourceKey<Level> to, int how) {
+	public static boolean open(ServerPlayer player, ResourceKey<Level> to, int how) {
 		MinecraftServer server = player.level().getServer();
 		if (resting(player)) {
 			return false;
@@ -379,6 +499,9 @@ public final class WorldDoors {
 
 	/** The spot in {@code to}, in that level's own heights, that a door from where {@code player} stands should come out by. */
 	private static Vec3 want(MinecraftServer server, ServerPlayer player, ResourceKey<Level> from, ResourceKey<Level> to) {
+		if (to == Candlehall.LEVEL) {
+			return Candlehall.DOOR;
+		}
 		Map<String, Vec3> stood = player.getAttachedOrElse(STOOD, Map.of());
 		if (Others.sameLand(to)) {
 			if (Others.sameLand(from)) {
@@ -412,7 +535,7 @@ public final class WorldDoors {
 		if (now % REST == 0) {
 			READY.values().removeIf(at -> at <= now);
 		}
-		if (DOORS.isEmpty() && TOLD.isEmpty()) {
+		if (DOORS.isEmpty() && TOLD.isEmpty() && !PastVisits.any()) {
 			return;
 		}
 		for (Door door : List.copyOf(DOORS)) {
@@ -420,7 +543,7 @@ public final class WorldDoors {
 				DOORS.remove(door);
 			}
 		}
-		if (now % TELLS == 0 || DOORS.isEmpty()) {
+		if (now % TELLS == 0 || DOORS.isEmpty() && !PastVisits.any()) {
 			tell(server, now);
 		}
 	}
@@ -551,6 +674,7 @@ public final class WorldDoors {
 					see(player, door.far, door.how, light(door.from), time + door.shuts - now - OPEN, shuts, seen);
 				}
 			}
+			PastVisits.doors(player, time, seen);
 			boolean told = TOLD.remove(player.getUUID());
 			if (!seen.isEmpty()) {
 				TOLD.add(player.getUUID());
@@ -559,7 +683,7 @@ public final class WorldDoors {
 				ServerPlayNetworking.send(player, new Near(seen));
 			}
 		}
-		if (DOORS.isEmpty()) {
+		if (DOORS.isEmpty() && !PastVisits.any()) {
 			// (whoever left before they could be told)
 			TOLD.clear();
 		}

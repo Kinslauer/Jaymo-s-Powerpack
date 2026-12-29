@@ -26,7 +26,7 @@ def main():
         if who.startswith("_"):
             continue
         img = wayfarers.draw(look["outfit"])
-        for x, y, colour in PIN:
+        for x, y, colour in PIN if look["outfit"].get("pin", True) else ():
             img.putpixel((x0 + x, y0 + y), wayfarers.rgb(colour) + (255,))
         img.save(OUT.format(who))
         print("drew", who)

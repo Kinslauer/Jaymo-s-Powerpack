@@ -45,7 +45,7 @@ import org.jspecify.annotations.Nullable;
  * hands to the shoulder ({@link #STEPS}), fewer against the strong. With help a win counts for little.</li>
  * <li><b>It slips</b> a step for a day when you go down or run from a fight, and a step at a time once you have been away from
  * heavy ground for long ({@link #AWAY}); never below the hands, and heavy ground puts that right.</li>
- * <li><b>Flight</b>: jump double-tapped in the air, or a charge jump let go in the orange. Short at first, then you must land; free once the plates cover the forearm.</li>
+ * <li><b>Flight</b>: jump double-tapped in the air, held in a fall, or tapped once on the way up in a launch ({@link SolmeriFlight}). Short at first, then you must land; free once the plates cover the forearm.</li>
  * <li><b>The body</b>: on ordinary ground you jump two blocks and fall from twice as high unhurt; whoever you land on takes the
  * fall for you; you mend once a fight is over; fighting makes you hungry.</li>
  * <li><b>All of It</b> (the heritage wheel): ten seconds of the whole of it, when nothing throws you back; then a minute of none.</li>
@@ -127,8 +127,6 @@ public final class GravitasPlayers {
 	private static final class Live {
 		/** The last blow given or taken, the end of the cushion under a landing, All of It's end and when it may be again (game time). */
 		long blow = Long.MIN_VALUE / 2, cushion, all, ready;
-		/** Till when a take-off keeps the ground from landing them (game time; {@link SolmeriFlight}). */
-		long lift;
 		boolean flying, tired, down;
 		int flown, grounded;
 		@Nullable LivingEntity striker;
@@ -546,29 +544,6 @@ public final class GravitasPlayers {
 			&& !player.isFallFlying() && !player.getAbilities().mayfly && !Downed.isDowned(player);
 	}
 
-	/**
-	 * A take-off from the ground ({@link SolmeriFlight}: the charge jump let go in the orange): flying, as {@link #toggle} starts it
-	 * from the air, with {@code grace} ticks before the ground can land them. False if they can't fly now. (One tired of flying only
-	 * has to touch the ground, and they stand on it.)
-	 */
-	static boolean takeoff(ServerPlayer player, int grace) {
-		if (!mayTakeOff(player)) {
-			return false;
-		}
-		Live live = live(player);
-		if (live.flying) {
-			return false;
-		}
-		WaterTakeOff.begin(player);
-		live.flying = true;
-		live.tired = false;
-		live.flown = 0;
-		live.grounded = 0;
-		live.lift = player.level().getGameTime() + grace;
-		Gravitas.set(player, Gravitas.FLIES, true);
-		return true;
-	}
-
 	/** Whether {@code player} is in a talk or a scene: a short flight doesn't run out in the middle of one. */
 	private static boolean talking(ServerPlayer player) {
 		return Conversations.busy(player) || StoryScenes.playing(player) || Menus.asking(player);
@@ -585,7 +560,7 @@ public final class GravitasPlayers {
 			land(player, live, false);
 		} else if (limit > 0.0F && !talking(player) && ++live.flown >= limit) {
 			land(player, live, true);
-		} else if (!player.onGround() || player.level().getGameTime() < live.lift) {
+		} else if (!player.onGround()) {
 			live.grounded = 0;
 		} else if (++live.grounded >= LANDED) {
 			land(player, live, false);

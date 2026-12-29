@@ -509,7 +509,7 @@ public final class MageSchools {
 	/** Seer's Sight: every creature near is outlined through walls a while. */
 	private static boolean sight(ServerLevel level, Player player) {
 		int n = 0;
-		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(SIGHT_RANGE), x -> x != player && x.isAlive())) {
+		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(SIGHT_RANGE), x -> x != player && x.isAlive() && !PowersCompat.mindClosed(x))) {
 			if (n++ >= SIGHT_MOST) {
 				break;
 			}
@@ -572,6 +572,11 @@ public final class MageSchools {
 		LivingEntity target = Arcana.sighted(player);
 		if (target == null || target.distanceTo(player) > READ_REACH) {
 			return false;
+		}
+		if (PowersCompat.mindClosed(target)) {
+			PowersCompat.mindRefused(level, target);
+			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.school.read_shut").withColor(DIVINE_COLOUR));
+			return true;
 		}
 		target.addEffect(new MobEffectInstance(MobEffects.GLOWING, READ_TICKS, 0, false, false));
 		target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, READ_TICKS, 0, false, true));
