@@ -20938,3 +20938,11 @@ Built, and its test passes; not seen in play. The name may still change (`lang/p
 - It plays out at the round table as an acted scene. Who did it and why are Andy's: Ondric, so that Karrow wouldn't have to.
 - After it the Farwatch is split for 20 days (8 if she waited): two sides who won't stand together at a fall, and when you call, only those on the side you took come, and those who took none. Vesna goes away, for 6 days if you stood up with her, 20 if you didn't, 60 if you told him. The three of them have something to say about it afterwards.
 - Try it: `/farwatch bread will`, then sit down at the station's table. Not seen in the game itself.
+
+## 0.40.4 (2026-12-29): the dead man's bargain - a quest between two holds on Pangaea (#4364)
+
+- **The Dead Man's Bargain** (Andy's comic story picks, first batch): a lord on the joined land asks you to bring his brother home from the next hold, and sends a man, Jory, who knows the way. Talk to him on the road, and listen to what he says about the brother.
+- At the other hold it plays out as an acted scene: hear their lord out, or cut them down. Then there's the one who sent you: say it in front of all their people, settle it between the two of you, or strike.
+- What changes: a hold can get a new lord, fall to the one who sent you, or make peace with its neighbour (they don't raid each other any more). Both holds have something to say to you about it from then on.
+- One at a time, once for each hold, and never the Wroth's.
+- Try it: `/pangaea walk glacia`, stand by its lord, `/pangaea bargain`. Not seen in the game itself.

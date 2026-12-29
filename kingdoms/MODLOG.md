@@ -32032,3 +32032,7 @@ Built; not played.
 ## 0.27.2 (2026-12-29): pass the bread - the scenes at the round table (#4363)
 
 - Two acted scenes for Jaymo's Powers' Pass the Bread (`bread_table`, `bread_warned`), and `StoryScenes.playFor`, which Powers plays them through.
+
+## 0.27.3 (2026-12-29): the dead man's bargain - its scenes (#4364)
+
+- Two acted scenes for Jaymo's Powers' The Dead Man's Bargain (`bargain_grave`, `bargain_hall`), and `JoinedFolk.truth`, which writes what was done with a truth in a player's story.
