@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.barrow;
 
 import com.jaymoskingdoms.Fx;
+import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.beasts.ActingMonster;
 import com.jaymoskingdoms.beasts.Beasts;
 import net.minecraft.core.BlockPos;
@@ -224,6 +225,15 @@ public class Revenant extends ActingMonster {
 				level.broadcastEntityEvent(this, (byte) 60);
 				this.remove(RemovalReason.KILLED);
 			}
+		}
+	}
+
+	/** One of the nine dead kings' rings may be on his hand, for the player who fells him. */
+	@Override
+	protected void dropAllDeathLoot(ServerLevel level, DamageSource source) {
+		super.dropAllDeathLoot(level, source);
+		if (source.getEntity() instanceof Player || this.getKillCredit() instanceof Player) {
+			PowersCompat.ringFalls(level, this.position(), "barrow");
 		}
 	}
 

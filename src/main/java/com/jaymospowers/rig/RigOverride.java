@@ -83,7 +83,7 @@ public final class RigOverride {
         Vec3 end = eye.add(look.scale(RANGE));
 
         // the beam from the visor
-        com.jaymospowers.core.fx.MagicFx.beam(level, eye, end, 0.1F, OVERRIDE_COLOR, 10);
+        com.jaymospowers.core.fx.MagicFx.beam(level, eye, end, 0.1F, RigFinish.fx(player, OVERRIDE_COLOR), 10);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.7F, 1.8F);
         com.jaymospowers.core.Shakes.send(player, 0.3F, end);
 
@@ -98,7 +98,7 @@ public final class RigOverride {
         });
         for (LivingEntity golem : golems) {
             if (golem.distanceToSqr(player) <= RANGE * RANGE) {
-                freezeGolem(golem, level);
+                freezeGolem(player, golem, level);
             }
         }
 
@@ -112,7 +112,7 @@ public final class RigOverride {
         });
         for (LivingEntity entity : tech) {
             if (entity.distanceToSqr(player) <= RANGE * RANGE) {
-                stutter(entity, level);
+                stutter(player, entity, level);
             }
         }
 
@@ -120,10 +120,10 @@ public final class RigOverride {
     }
 
     /** Freeze a golem: give it a long slowness and disable its AI briefly. */
-    private static void freezeGolem(LivingEntity golem, ServerLevel level) {
+    private static void freezeGolem(ServerPlayer player, LivingEntity golem, ServerLevel level) {
         golem.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, GOLEM_FREEZE_TICKS, 255, false, false, true));
         // a visual burst
-        com.jaymospowers.core.fx.MagicFx.blast(level, golem.position().add(0.0, golem.getBbHeight() * 0.5, 0.0), 1.2F, OVERRIDE_COLOR);
+        com.jaymospowers.core.fx.MagicFx.blast(level, golem.position().add(0.0, golem.getBbHeight() * 0.5, 0.0), 1.2F, RigFinish.fx(player, OVERRIDE_COLOR));
         level.playSound(null, golem.getX(), golem.getY(), golem.getZ(), SoundEvents.IRON_GOLEM_HURT, SoundSource.HOSTILE, 0.6F, 0.8F);
     }
 
@@ -139,7 +139,7 @@ public final class RigOverride {
                 if (look.dot(Vec3.atCenterOf(pos).subtract(eye).normalize()) > 0.7) {
                     level.setBlockAndUpdate(pos, state.setValue(DoorBlock.OPEN, true));
                     level.playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 0.5F, 1.2F);
-                    com.jaymospowers.core.fx.MagicFx.blast(level, Vec3.atCenterOf(pos), 0.6F, OVERRIDE_COLOR);
+                    com.jaymospowers.core.fx.MagicFx.blast(level, Vec3.atCenterOf(pos), 0.6F, RigFinish.fx(player, OVERRIDE_COLOR));
                     // close again after a while
                     scheduleDoorClose(level, pos, DOOR_HOLD_TICKS);
                 }
@@ -147,7 +147,7 @@ public final class RigOverride {
                 if (look.dot(Vec3.atCenterOf(pos).subtract(eye).normalize()) > 0.7) {
                     level.setBlockAndUpdate(pos, state.setValue(net.minecraft.world.level.block.TrapDoorBlock.OPEN, true));
                     level.playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.5F, 1.2F);
-                    com.jaymospowers.core.fx.MagicFx.blast(level, Vec3.atCenterOf(pos), 0.6F, OVERRIDE_COLOR);
+                    com.jaymospowers.core.fx.MagicFx.blast(level, Vec3.atCenterOf(pos), 0.6F, RigFinish.fx(player, OVERRIDE_COLOR));
                     scheduleDoorClose(level, pos, DOOR_HOLD_TICKS);
                 }
             }
@@ -180,10 +180,10 @@ public final class RigOverride {
     }
 
     /** Stutter an android/mech: brief paralysis and visual glitch. */
-    private static void stutter(LivingEntity entity, ServerLevel level) {
+    private static void stutter(ServerPlayer player, LivingEntity entity, ServerLevel level) {
         entity.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, 40, 10, false, false, true));
         entity.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MINING_FATIGUE, 40, 5, false, false, true));
-        com.jaymospowers.core.fx.MagicFx.blast(level, entity.position().add(0.0, entity.getBbHeight() * 0.5, 0.0), 0.8F, OVERRIDE_COLOR);
+        com.jaymospowers.core.fx.MagicFx.blast(level, entity.position().add(0.0, entity.getBbHeight() * 0.5, 0.0), 0.8F, RigFinish.fx(player, OVERRIDE_COLOR));
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, entity.getX(), entity.getY() + entity.getBbHeight() * 0.5, entity.getZ(), 12, 0.4, 0.4, 0.4, 0.02);
         level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.HOSTILE, 0.4F, 1.5F);
     }

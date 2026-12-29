@@ -406,14 +406,17 @@ public final class IncursionTests {
 		final Boolean gone = home.getAttached(Orchestrator.GONE), seen = home.getAttached(Orchestrator.SEEN);
 		final Aftermath.Last last = home.getAttached(Aftermath.LAST), ours = home.getAttached(Aftermath.OURS);
 		final Integer second = home.getAttached(Comings.SECOND);
+		final Footprint.State foot = home.getAttached(Footprint.STATE);
 		Incursion.end(server);
 		try {
+			home.removeAttached(Survivor.GRUDGES);
 			home.removeAttached(Pace.COUNT);
 			home.removeAttached(LostWorlds.LOST);
 			home.removeAttached(Orchestrator.GONE);
 			home.removeAttached(Orchestrator.SEEN);
 			home.removeAttached(Aftermath.OURS);
 			home.removeAttached(Comings.SECOND);
+			home.removeAttached(Footprint.STATE);
 			test.run();
 		} finally {
 			Incursion.end(server);
@@ -425,6 +428,7 @@ public final class IncursionTests {
 			back(home, Aftermath.LAST, last);
 			back(home, Aftermath.OURS, ours);
 			back(home, Comings.SECOND, second);
+			back(home, Footprint.STATE, foot);
 		}
 	}
 
@@ -779,6 +783,316 @@ public final class IncursionTests {
 			check(helper, Incursion.all(server).size() == 1, "once");
 		});
 		back(home, Landing.SITE, was);
+		helper.succeed();
+	}
+
+	/** Realms' help pushes or weakens without counting as player action; a hard ruler breaking a living world costs no player karma. */
+	@GameTest
+	public void aRulerBreakingItCostsNoPlayerKarma(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		final net.minecraft.server.level.ServerPlayer player = com.jaymospowers.fight.MonsterBlowTests.real(helper);
+		try {
+			keeping(server, () -> {
+				Incursion.begin(server, SpaceFlight.HOME, Incursion.Kind.DEAD);
+				check(helper, !Endings.rulerBreaks(server), "a dead world isn't broken through the living-world button");
+				Incursion.end(server);
+
+				Incursion.begin(server, SpaceFlight.HOME, Incursion.Kind.LIVING);
+				check(helper, !Aftermath.acted(server), "nobody has acted yet");
+				check(helper, Blows.rulerHelp(server, false, 120.0F), "realms' people can lend a push");
+				check(helper, Incursion.state(server, SpaceFlight.HOME).pushed() > 0.0F && !Aftermath.acted(server), "realms' help shouldn't count as a player acting");
+				check(helper, Blows.rulerHelp(server, true, Blows.BREAK * Blows.among(server) * 2.0F), "realms' people can weaken a living world");
+				final Incursion.State weakened = Incursion.state(server, SpaceFlight.HOME);
+				check(helper, weakened.on() && weakened.cracked() <= 0.851F && !Aftermath.acted(server), "cracking help should cap short of silently breaking a living world: %s", weakened);
+
+				// even if a player poked at it, a ruler pushing the button puts zero karma and zero blame on the player
+				final float before = com.jaymospowers.core.wounds.Karma.of(player);
+				Blows.crack(server, SpaceFlight.HOME, player, Blows.BREAK * Blows.among(server) * 0.1F);
+				check(helper, Aftermath.acted(server), "a player cracking it counts as acting");
+				check(helper, Endings.rulerBreaks(server), "the ruler should break the living world");
+				check(helper, !Incursion.state(server, SpaceFlight.HOME).on(), "the falling world should be gone");
+				check(helper, Pace.out(server) == 1, "a broken living world should still put out its stars, %s are out", Pace.out(server));
+				check(helper, com.jaymospowers.core.wounds.Karma.of(player) == before, "no player should pay karma for a ruler's act: was %s, is %s", before, com.jaymospowers.core.wounds.Karma.of(player));
+				check(helper, !Aftermath.hand(server, player.getUUID()), "no player should be blamed in Aftermath for a ruler's act");
+			});
+		} finally {
+			player.discard();
+		}
+		helper.succeed();
+	}
+
+	/** Breaking a falling world while the Gatekeeper lives drops a heart shard, which points by bearing and goes quiet once he is dead. */
+	@GameTest
+	public void aHeartShardDropsFromBrokenWorldsAndGoesQuietWhenHesDead(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		final net.minecraft.server.level.ServerPlayer breaker = com.jaymospowers.fight.MonsterBlowTests.real(helper);
+		try {
+			check(helper, HeartShard.ITEM != null, "the heart shard item should be registered");
+			final net.minecraft.core.BlockPos o = net.minecraft.core.BlockPos.ZERO;
+			check(helper, "north".equals(HeartShard.bearing(o, new net.minecraft.core.BlockPos(0, 0, -50))), "bearing north");
+			check(helper, "east".equals(HeartShard.bearing(o, new net.minecraft.core.BlockPos(50, 0, 0))), "bearing east");
+			check(helper, "south".equals(HeartShard.bearing(o, new net.minecraft.core.BlockPos(0, 0, 50))), "bearing south");
+			check(helper, "southwest".equals(HeartShard.bearing(o, new net.minecraft.core.BlockPos(-50, 0, 50))), "bearing southwest");
+			keeping(server, () -> {
+				Incursion.begin(server, ZFighterSpace.GLACIA, Incursion.Kind.DEAD);
+				Blows.crack(server, ZFighterSpace.GLACIA, breaker, Blows.BREAK * Blows.among(server) * 1.1F);
+				check(helper, HeartShard.has(breaker), "breaking a falling world while he lives should leave a heart shard");
+				breaker.getInventory().clearContent();
+				server.overworld().setAttached(Orchestrator.GONE, true);
+				check(helper, HeartShard.target(server.overworld(), o) == null, "once he is dead the shard should have no target");
+				Incursion.begin(server, ZFighterSpace.GLACIA, Incursion.Kind.DEAD);
+				Blows.crack(server, ZFighterSpace.GLACIA, breaker, Blows.BREAK * Blows.among(server) * 1.1F);
+				check(helper, !HeartShard.has(breaker), "breaking a world after he is dead should not drop another shard");
+			});
+		} finally {
+			server.getPlayerList().remove(breaker);
+		}
+		helper.succeed();
+	}
+
+	/** Big powers (future wormholes, World Breaking, World Making) pull the next incursion nearer up to the per-wait cap, and the Farwatch warns once. */
+	@GameTest
+	public void bigPowerFootprintsBringItSoonerUpToTheCap(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		final net.minecraft.server.level.ServerPlayer player = com.jaymospowers.fight.MonsterBlowTests.real(helper);
+		try {
+			keeping(server, () -> {
+				server.overworld().setAttached(Comings.DUE, 400_000);
+				check(helper, !Footprint.seen(server) && Footprint.warn(player) == null, "no footprint to begin with");
+				final int first = Footprint.leave(player, Footprint.Kind.WORMHOLE);
+				check(helper, first == Footprint.STEP && Incursion.due(server) == 400_000 - Footprint.STEP && Footprint.seen(server) && !Footprint.atCap(server),
+					"one big use should trim half a day: cut=%s due=%s", first, Incursion.due(server));
+				for (int i = 0; i < 25; i++) {
+					Footprint.leave(player, i % 2 == 0 ? Footprint.Kind.BREAKING : Footprint.Kind.MAKING);
+				}
+				check(helper, Footprint.atCap(server) && Footprint.used(server) == Footprint.CAP && Incursion.due(server) == 400_000 - Footprint.CAP,
+					"however many uses, the cap holds at 5 days: used=%s due=%s", Footprint.used(server), Incursion.due(server));
+				check(helper, Footprint.leave(player, Footprint.Kind.WORMHOLE) == 0, "past the cap, another use trims nothing");
+				check(helper, "both".equals(Footprint.warn(player)) && Footprint.warn(player) == null, "Farwatch warns once about both kinds");
+				Footprint.reset(server);
+				check(helper, !Footprint.atCap(server) && Footprint.used(server) == 0 && Footprint.seen(server), "reset clears the wait cap but remembers seen");
+				server.overworld().setAttached(Comings.DUE, Footprint.FLOOR + 4_000);
+				final int clipped = Footprint.leave(player, Footprint.Kind.MAKING);
+				check(helper, clipped == 4_000 && Incursion.due(server) == Footprint.FLOOR, "never trims below the one-day floor: clipped=%s due=%s", clipped, Incursion.due(server));
+				check(helper, Footprint.leave(player, Footprint.Kind.BREAKING) == 0 && Incursion.due(server) == Footprint.FLOOR, "at the floor, trims nothing");
+			});
+		} finally {
+			server.getPlayerList().remove(player);
+		}
+		helper.succeed();
+	}
+
+	/** A living world on its last day over {@code world}, with a gun that has fired once; and where it was before that. */
+	private static double lastDay(final MinecraftServer server, final int world, final net.minecraft.core.BlockPos gun) {
+		Incursion.begin(server, world, Incursion.Kind.LIVING);
+		Incursion.set(server, Incursion.state(server, world).at(Incursion.FAR * 0.2));
+		StarGun.set(server, world, new StarGun.Gun(gun, 0, StarGun.WHOLE, java.util.Optional.empty(), false));
+		final double before = Incursion.state(server, world).gap();
+		StarGun.pushes(server, world, null, Blows.PUSH * Blows.among(server) * 0.1F);
+		return before;
+	}
+
+	/** One of theirs comes for the gun on the last day. Left alone it goes off, and the gun and the time it bought are gone; killed, beaten or talked round, it doesn't. */
+	@GameTest
+	public void theirChargeGoesOffOrIsStopped(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		final int world = ZFighterSpace.GLACIA;
+		final net.minecraft.server.level.ServerPlayer player = com.jaymospowers.fight.MonsterBlowTests.real(helper);
+		// (high over the other tests, as it does go off)
+		final Vec3 at = helper.absoluteVec(new Vec3(3.0, 40.0, 3.0));
+		final net.minecraft.core.BlockPos gun = net.minecraft.core.BlockPos.containing(at);
+		final java.util.List<net.minecraft.world.entity.Entity> made = new java.util.ArrayList<>();
+		final java.util.function.Supplier<net.minecraft.world.entity.PathfinderMob> comes = () -> {
+			final net.minecraft.world.entity.PathfinderMob champion = Landing.champion(helper.getLevel(), Incursion.state(server, world), 0, at);
+			check(helper, champion != null, "there should be a champion");
+			made.add(champion);
+			Charge.begin(server, world, 0, champion, gun);
+			check(helper, Charge.away(world, 0) && !Charge.away(world, 1), "that one should be away from their own world, and only that one");
+			Charge.step(server, world);
+			return champion;
+		};
+		try {
+			keeping(server, () -> {
+				Incursion.begin(server, world, Incursion.Kind.LIVING);
+				check(helper, !Charge.due(Falls.on(server, world)), "nobody should come on the first day");
+				Incursion.end(server);
+				Incursion.begin(server, world, Incursion.Kind.DEAD);
+				Incursion.set(server, Incursion.state(server, world).at(Incursion.FAR * 0.2));
+				check(helper, !Charge.due(Falls.on(server, world)), "nor ever from a dead world");
+				Incursion.end(server);
+
+				// left alone
+				final double before = lastDay(server, world, gun);
+				check(helper, Incursion.state(server, world).gap() > before + 1.0, "the gun should have won some time");
+				check(helper, Charge.due(Falls.on(server, world)), "one should come on a living world's last day");
+				comes.get();
+				Charge.step(server, world);
+				check(helper, Charge.left(world) > 0 && Charge.left(world) < Charge.FUSE, "it should be burning, has %s left", Charge.left(world));
+				Charge.burn(world, Charge.FUSE);
+				Charge.step(server, world);
+				check(helper, Charge.left(world) == -1 && StarGun.of(server, world).lost() && !StarGun.of(server, world).fires(), "it should have gone off, and the gun with it: %s", StarGun.of(server, world));
+				check(helper, Math.abs(Incursion.state(server, world).gap() - before) < 0.01, "the time it won should be gone, and no more: %s, was %s", Incursion.state(server, world).gap(), before);
+				check(helper, !Charge.due(Falls.on(server, world)), "only one should come in a fall");
+				Incursion.end(server);
+				check(helper, StarGun.of(server, world) == null, "the next one that falls should have a gun set up again");
+
+				// killed
+				lastDay(server, world, gun);
+				double won = Incursion.state(server, world).gap();
+				comes.get().setHealth(0.0F);
+				Charge.step(server, world);
+				check(helper, Charge.left(world) == -1 && !StarGun.of(server, world).lost() && Incursion.state(server, world).gap() == won, "with them dead the gun should stand, and what it won");
+				check(helper, Falls.on(server, world).site().fallen() == 1 && !Charge.due(Falls.on(server, world)), "and their world should have one fewer: %s", Falls.on(server, world).site());
+				Incursion.end(server);
+
+				// beaten
+				lastDay(server, world, gun);
+				final net.minecraft.world.entity.PathfinderMob beaten = comes.get();
+				beaten.setHealth(beaten.getMaxHealth() * 0.2F);
+				Charge.step(server, world);
+				Charge.burn(world, Charge.FUSE);
+				for (int i = 0; i < 40; i++) {
+					Charge.step(server, world);
+				}
+				check(helper, Charge.left(world) == -1 && beaten.isRemoved() && !StarGun.of(server, world).lost() && Falls.on(server, world).site().fallen() == 0, "beaten, they should put it out and go home alive");
+				Incursion.end(server);
+
+				// talked round
+				lastDay(server, world, gun);
+				comes.get();
+				Parley.agree(server, world, Parley.FIGHT);
+				check(helper, !Charge.argued(player, world, false), "with a fight on up there they shouldn't believe you");
+				Falls.change(server, world, f -> f.lift(player.getUUID()));
+				check(helper, Charge.argued(player, world, false), "having carried people off it, they should");
+				Incursion.end(server);
+				Charge.step(server, world);
+				lastDay(server, world, gun);
+				comes.get();
+				check(helper, Charge.argued(player, world, true) && Falls.on(server, world).talks().deal() == Parley.TOGETHER, "with nobody breaking it, they should agree to push together");
+				final Falls.Fall fall = Falls.on(server, world);
+				check(helper, fall.talks().sent() && !Charge.due(fall), "and nobody else should come");
+				Falls.change(server, world, f -> f.lift(player.getUUID()));
+				final Falls.Fall kept = Falls.on(server, world);
+				final Falls.Fall read = Falls.Fall.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, Falls.Fall.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, kept).getOrThrow()).getOrThrow();
+				check(helper, read.talks().sent() && read.ferried().equals(kept.ferried()) && read.ferried().get(player.getUUID()) == 1.0F, "it should all be there after a save: %s", read);
+			});
+		} finally {
+			Charge.step(server, world);
+			StarGun.set(server, world, null);
+			made.forEach(net.minecraft.world.entity.Entity::discard);
+			Charge.step(server, world);
+			player.discard();
+		}
+		helper.succeed();
+	}
+
+	/** One gets out only when a living world was broken, by somebody, with one of them still standing; and never from one that was pushed away. */
+	@GameTest
+	public void oneGetsOutOfALivingWorldYouBreak(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		final int world = ZFighterSpace.GLACIA;
+		final net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(5L);
+		final net.minecraft.server.level.ServerPlayer player = com.jaymospowers.fight.MonsterBlowTests.real(helper);
+		try {
+			keeping(server, () -> {
+				final float half = Blows.BREAK * Blows.among(server) * 0.5F;
+				for (final Incursion.Kind kind : new Incursion.Kind[] {Incursion.Kind.DEAD, Incursion.Kind.WROTH}) {
+					Incursion.begin(server, world, kind);
+					Blows.crack(server, world, player, half);
+					check(helper, !Survivor.out(server, Incursion.state(server, world), random), "nobody should get out of a %s world", kind);
+					Incursion.end(server);
+				}
+				Incursion.begin(server, world, Incursion.Kind.LIVING);
+				check(helper, !Survivor.out(server, Incursion.state(server, world), random), "nobody broke it, so nobody should be blamed");
+				for (int i = 0; i < 20; i++) {
+					Incursion.begin(server, world, Incursion.Kind.LIVING);
+					Blows.crack(server, world, player, half);
+					Endings.pushedAway(server, Incursion.state(server, world));
+				}
+				check(helper, Survivor.all(server).isEmpty(), "pushed away, nobody has anything to settle");
+
+				Incursion.begin(server, world, Incursion.Kind.LIVING);
+				Blows.crack(server, world, player, half);
+				for (int i = 0; i < Landing.CHAMPIONS; i++) {
+					Landing.fallen(server, world, i);
+				}
+				check(helper, !Survivor.out(server, Incursion.state(server, world), random), "with all three dead there's nobody to get out");
+				Incursion.end(server);
+
+				for (int i = 0; i < 60 && Survivor.all(server).isEmpty(); i++) {
+					Incursion.begin(server, world, Incursion.Kind.LIVING);
+					Falls.change(server, world, f -> f.lift(player.getUUID()).lift(player.getUUID()));
+					Blows.crack(server, world, player, half * 2.0F);
+				}
+				check(helper, Survivor.all(server).size() == 1, "broken often enough, one should get out");
+				final Survivor.Grudge grudge = Survivor.all(server).getFirst();
+				final long wait = grudge.due() - server.overworld().getGameTime();
+				check(helper, grudge.player().equals(player.getUUID()) && grudge.carried() == 2, "they should want whoever broke it, and know who was carried off: %s", grudge);
+				check(helper, wait >= Survivor.LEAST && wait <= Survivor.LEAST + Survivor.SPREAD, "weeks later, not %s ticks", wait);
+			});
+		} finally {
+			player.discard();
+		}
+		helper.succeed();
+	}
+
+	/** They can be talked down by the people you carried off or by being just, and by nothing else; and it's settled once. */
+	@GameTest
+	public void aSurvivorCanBeTalkedDown(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		final int world = ZFighterSpace.GLACIA;
+		final net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(6L);
+		final net.minecraft.server.level.ServerPlayer player = com.jaymospowers.fight.MonsterBlowTests.real(helper);
+		final java.util.List<net.minecraft.world.entity.Entity> made = new java.util.ArrayList<>();
+		final java.util.function.IntFunction<net.minecraft.world.entity.PathfinderMob> comes = carried -> {
+			Incursion.begin(server, world, Incursion.Kind.LIVING);
+			for (int i = 0; i < carried; i++) {
+				Falls.change(server, world, f -> f.lift(player.getUUID()));
+			}
+			Blows.crack(server, world, player, Blows.BREAK * Blows.among(server) * 0.5F);
+			final net.minecraft.world.entity.PathfinderMob mob = Landing.champion(helper.getLevel(), Incursion.state(server, world), 1, player.position().add(2.0, 0.0, 0.0));
+			check(helper, mob != null && Survivor.out(server, Incursion.state(server, world), random), "one should get out");
+			made.add(mob);
+			Incursion.end(server);
+			Survivor.meet(Survivor.all(server).getFirst(), mob);
+			Survivor.step(player);
+			check(helper, !Survivor.fighting(player), "they should speak first");
+			return mob;
+		};
+		final Runnable leaves = () -> {
+			check(helper, Survivor.all(server).isEmpty(), "it should be settled");
+			for (int i = 0; i < 40; i++) {
+				Survivor.step(player);
+			}
+			check(helper, made.getLast().isRemoved(), "and they should go");
+		};
+		try {
+			keeping(server, () -> {
+				comes.apply(2);
+				check(helper, Survivor.answered(player, true) && !Survivor.fighting(player), "the people you carried off should turn them back");
+				leaves.run();
+
+				com.jaymospowers.core.wounds.Karma.add(player, -com.jaymospowers.core.wounds.Karma.of(player));
+				final net.minecraft.world.entity.PathfinderMob angry = comes.apply(0);
+				check(helper, com.jaymospowers.core.wounds.Karma.guilt(angry) == 0.0F, "till they draw they're as innocent as anybody");
+				check(helper, !Survivor.answered(player, false) && Survivor.fighting(player), "sorry shouldn't do it by itself");
+				check(helper, com.jaymospowers.core.wounds.Karma.guilt(angry) > 0.0F, "and defending yourself is no murder");
+				angry.setHealth(angry.getMaxHealth() * 0.2F);
+				Survivor.step(player);
+				check(helper, !Survivor.fighting(player) && com.jaymospowers.core.wounds.Karma.guilt(angry) == 0.0F, "beaten, they should stop, and killing them then is on you");
+				leaves.run();
+
+				comes.apply(0);
+				com.jaymospowers.core.wounds.Karma.add(player, 80.0F - com.jaymospowers.core.wounds.Karma.of(player));
+				check(helper, com.jaymospowers.core.wounds.Karma.of(player) >= com.jaymospowers.core.wounds.Karma.JUST, "80 should be just, has %s", com.jaymospowers.core.wounds.Karma.of(player));
+				check(helper, Survivor.answered(player, false), "being just should");
+				leaves.run();
+			});
+		} finally {
+			made.forEach(net.minecraft.world.entity.Entity::discard);
+			Survivor.step(player);
+			player.discard();
+		}
 		helper.succeed();
 	}
 

@@ -82,6 +82,7 @@ public final class Endings {
 		Map<UUID, Float> deeds = Falls.deeds(server, state.target());
 		Answer.over(server, state.target(), false, !deeds.isEmpty(), true);
 		Aftermath.write(server, state, Aftermath.PUSHED, deeds.keySet());
+		com.jaymospowers.power.zfighter.others.DoorThings.spared(server, state, deeds.keySet());
 		boolean living = state.what() == Incursion.Kind.LIVING;
 		Pace.stopped(server);
 		over(server, state, false, deeds, deeds, living ? SAVED : STOPPED, living ? "message.jaymospowers.incursion.pushed" : "message.jaymospowers.incursion.pushed_dead");
@@ -95,10 +96,36 @@ public final class Endings {
 		boolean living = state.what() == Incursion.Kind.LIVING;
 		Pace.stopped(server);
 		if (living) {
+			Survivor.broken(server, state);
 			Pace.broken(server);
 		}
 		over(server, state, true, deeds, living ? Aftermath.breaking(server, state.target()) : deeds, living ? KILLED * Ferry.left(server, state.target()) : STOPPED, living ? "message.jaymospowers.incursion.broken" : "message.jaymospowers.incursion.broken_dead");
+		HeartShard.drop(server, deeds.keySet());
 		RAINS.put(state.target(), RAIN_TICKS);
+	}
+
+	/**
+	 * (Jaymo's Kingdoms, by name) A hard ruler breaks the living world falling on the Overworld: our world is saved, star metal
+	 * rains down and its stars go out, while no player pays karma or is blamed for it.
+	 */
+	public static boolean rulerBreaks(MinecraftServer server) {
+		Incursion.State state = Incursion.state(server, SpaceFlight.HOME);
+		if (!state.on() || state.what() != Incursion.Kind.LIVING) {
+			return false;
+		}
+		Map<UUID, Float> deeds = Falls.deeds(server, state.target());
+		Answer.over(server, state.target(), false, !deeds.isEmpty(), false);
+		Aftermath.write(server, state, Aftermath.BROKEN, List.of());
+		Pace.stopped(server);
+		Pace.broken(server);
+		over(server, state, true, deeds, Map.of(), 0.0F, "message.jaymospowers.incursion.broken_ruler");
+		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			if (!deeds.containsKey(player.getUUID()) && (player.level().dimension() == SpaceFlight.DEEP_SPACE || player.level() == Incursion.level(server, state.target()))) {
+				player.sendOverlayMessage(Component.translatable("message.jaymospowers.incursion.broken_ruler"));
+			}
+		}
+		RAINS.put(state.target(), RAIN_TICKS);
+		return true;
 	}
 
 	/** It landed. Both are broken, and nobody has earned anything. */

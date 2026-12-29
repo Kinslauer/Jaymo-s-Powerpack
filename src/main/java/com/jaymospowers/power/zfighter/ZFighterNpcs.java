@@ -216,8 +216,9 @@ public final class ZFighterNpcs {
 				// one of the Solmeri
 				return com.jaymospowers.power.zfighter.solmere.SolmereTalk.talk(player, npc);
 			}
-			if (com.jaymospowers.power.zfighter.incursion.Parley.talk(player, npc)) {
-				// one of a falling world's champions
+			if (com.jaymospowers.power.zfighter.incursion.Parley.talk(player, npc) || com.jaymospowers.power.zfighter.incursion.Charge.talk(player, npc)
+				|| com.jaymospowers.power.zfighter.incursion.Survivor.talk(player, npc)) {
+				// one of a falling world's champions, there or down here
 				return true;
 			}
 			if (com.jaymospowers.power.zfighter.wroth.WrothTalk.talk(player, npc)) {
@@ -264,6 +265,11 @@ public final class ZFighterNpcs {
 			default -> ZFighterAfterlife.talk(player, npc, tag);
 		}
 		return true;
+	}
+
+	/** Called by Kingdoms (reflection): whether {@code npc} has come to see {@code player} about something, so their talk opens on it. */
+	public static boolean visits(ServerPlayer player, LivingEntity npc) {
+		return com.jaymospowers.power.zfighter.solmere.SolmereTesters.visits(player, npc) || com.jaymospowers.power.zfighter.solmere.SolmereCampaign.visits(player, npc);
 	}
 
 	/** (0.19.33) Whether the talk screen is there (Kingdoms and MCA), so a choice can be put to a player. */

@@ -173,7 +173,7 @@ public final class RigBack {
 			s.cut.add(e.getUUID());
 			e.hurtServer(level, level.damageSources().playerAttack(player), SLASH_DAMAGE * RigActives.levelDamage(player));
 			Vec3 mid = e.getBoundingBox().getCenter();
-			MagicFx.stroke(level, mid.subtract(s.dir), mid.add(s.dir), 0.15F, RigForgeBlock.FX_COLOR);
+			MagicFx.stroke(level, mid.subtract(s.dir), mid.add(s.dir), 0.15F, RigFinish.fx(player, RigForgeBlock.FX_COLOR));
 		}
 		s.left--;
 	}
@@ -190,7 +190,7 @@ public final class RigBack {
 				e.push(0.0, SPEAR_LIFT, 0.0);
 				e.syncVelocity = true;
 			}
-			MagicFx.ring(level, player.position().add(0.0, 1.0, 0.0), (float)SPEAR_RANGE, RigForgeBlock.FX_COLOR);
+			MagicFx.ring(level, player.position().add(0.0, 1.0, 0.0), (float)SPEAR_RANGE, RigFinish.fx(player, RigForgeBlock.FX_COLOR));
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TRIDENT_HIT, SoundSource.PLAYERS, 1.0F, 0.7F);
 		});
 	}
@@ -256,16 +256,16 @@ public final class RigBack {
 			Vec3 pull = eye.subtract(caught.position()).normalize().scale(GRAPPLE_PULL);
 			caught.setDeltaMovement(pull.x, Math.max(0.3, pull.y), pull.z);
 			caught.syncVelocity = true;
-			MagicFx.beam(level, eye.subtract(0.0, 0.3, 0.0), caught.getBoundingBox().getCenter(), 0.03F, RigForgeBlock.FX_COLOR, 8);
+			MagicFx.beam(level, eye.subtract(0.0, 0.3, 0.0), caught.getBoundingBox().getCenter(), 0.03F, RigFinish.fx(player, RigForgeBlock.FX_COLOR), 8);
 		} else if (block.getType() != HitResult.Type.MISS) {
 			// a wall: you're pulled there
 			Vec3 pull = block.getLocation().subtract(player.position()).normalize().scale(GRAPPLE_PULL);
 			player.setDeltaMovement(pull.x, Math.max(0.35, pull.y + 0.2), pull.z);
 			player.syncVelocity = true;
 			player.resetFallDistance();
-			MagicFx.beam(level, eye.subtract(0.0, 0.3, 0.0), block.getLocation(), 0.03F, RigForgeBlock.FX_COLOR, 8);
+			MagicFx.beam(level, eye.subtract(0.0, 0.3, 0.0), block.getLocation(), 0.03F, RigFinish.fx(player, RigForgeBlock.FX_COLOR), 8);
 		} else {
-			MagicFx.beam(level, eye.subtract(0.0, 0.3, 0.0), end, 0.03F, RigForgeBlock.FX_COLOR, 4);
+			MagicFx.beam(level, eye.subtract(0.0, 0.3, 0.0), end, 0.03F, RigFinish.fx(player, RigForgeBlock.FX_COLOR), 4);
 		}
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CROSSBOW_SHOOT, SoundSource.PLAYERS, 1.0F, 0.8F);
 	}
@@ -282,8 +282,8 @@ public final class RigBack {
 		LivingEntity next = nearestFoe(level, player, from, ARC_FIRST, struck);
 		while (next != null && struck.size() < ARCS) {
 			Vec3 to = next.getBoundingBox().getCenter();
-			MagicFx.beam(level, from, to, 0.05F, ARC_COLOR, 6);
-			MagicFx.blast(level, to, 0.4F, ARC_COLOR);
+			MagicFx.beam(level, from, to, 0.05F, RigFinish.fx(player, ARC_COLOR), 6);
+			MagicFx.blast(level, to, 0.4F, RigFinish.fx(player, ARC_COLOR));
 			next.hurtServer(level, level.damageSources().lightningBolt(), damage);
 			struck.add(next);
 			from = to;

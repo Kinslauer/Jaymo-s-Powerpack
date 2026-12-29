@@ -226,6 +226,7 @@ public final class FutureWindUp {
 			// the leap didn't go (the future isn't there): nobody else moves
 			return;
 		}
+		com.jaymospowers.power.zfighter.incursion.Footprint.leave(leader, com.jaymospowers.power.zfighter.incursion.Footprint.Kind.WORMHOLE);
 		ServerLevel to = leader.level();
 		Vec3 land = leader.position();
 		for (int i = 1; i < going.size(); i++) {

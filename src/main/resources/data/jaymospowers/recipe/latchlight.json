@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " G ",
+    "SLS",
+    "GMG"
+  ],
+  "key": {
+    "G": "jaymospowers:gearbrass_ingot",
+    "S": "jaymospowers:star_metal_ingot",
+    "L": "jaymospowers:spared_light",
+    "M": "minecraft:lantern"
+  },
+  "result": {
+    "id": "jaymospowers:latchlight"
+  }
+}

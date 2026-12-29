@@ -183,6 +183,7 @@ public class GreatNecromancer extends Monster implements Sorcery.Caster {
 		}
 		super.dropAllDeathLoot(level, source);
 		this.spawnAtLocation(level, new ItemStack(Arcana.BONE_STAFF));
+		PowersCompat.ringFalls(level, this.position(), "necromancer");
 	}
 
 	@Override

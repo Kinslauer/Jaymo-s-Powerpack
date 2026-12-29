@@ -893,6 +893,15 @@ public final class KingdomsCompat {
 		}
 	}
 
+	/**
+	 * The middle of the thunderstorm nearest (x, z) in {@code level} (Kingdoms' storm cells), at sea level; null when there is
+	 * none about, or without Kingdoms. The storm compass's needle reads this.
+	 */
+	public static net.minecraft.core.@Nullable BlockPos nearestThunder(net.minecraft.world.level.Level level, double x, double z) {
+		return call("disasters.Storms", "nearestThunder", new Class<?>[] {net.minecraft.world.level.Level.class, double.class, double.class}, null, level, x, z)
+			instanceof net.minecraft.core.BlockPos pos ? pos : null;
+	}
+
 	/** Honey or wild garlic taken: some of Kingdoms' blight sickness comes off. Nothing without Kingdoms. */
 	public static void easeBlight(net.minecraft.server.level.ServerPlayer player) {
 		if (!LOADED) {

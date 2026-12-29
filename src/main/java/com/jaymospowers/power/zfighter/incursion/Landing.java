@@ -149,6 +149,8 @@ public final class Landing {
 			.lightLevel(s -> s.getValue(HeartBlock.SEALED) ? 6 : 15).noLootTable().sound(SoundType.SCULK_SHRIEKER).setId(key)));
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, JaymosPowers.id("falling_world"), FallingWorldFeature.CODEC);
 		Parley.init();
+		Charge.init();
+		Survivor.init();
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> fell(entity, source.getEntity()));
 		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
 			if (state.is(HEART) && player instanceof ServerPlayer breaker) {
@@ -441,7 +443,7 @@ public final class Landing {
 		int floor = floor(server, state);
 		for (int i = 0; i < CHAMPIONS; i++) {
 			int bit = 1 << i;
-			if ((site.fallen() & bit) != 0) {
+			if ((site.fallen() & bit) != 0 || Charge.away(state.target(), i)) {
 				continue;
 			}
 			// (the crossing at the corner of that chunk)
@@ -485,18 +487,36 @@ public final class Landing {
 		level.playSound(null, x, y, z, SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 4.0F, 0.7F);
 	}
 
+	private static int name(Falls.Fall fall, int index) {
+		return Math.floorMod(fall.site().stretch() * CHAMPIONS + index, NAMES);
+	}
+
+	/** What champion {@code index} of {@code fall} is called, if they're nobody's other. */
+	static Component called(Falls.Fall fall, int index) {
+		return Component.translatable("entity.jaymospowers.falling_world." + switch (fall.state().what()) {
+			case WROTH -> "wroth.";
+			case LIVING -> "champion.";
+			case DEAD -> "tyrant.";
+		} + name(fall, index));
+	}
+
+	/** The power champion {@code index} of {@code fall} has. */
+	static String gift(Falls.Fall fall, int index) {
+		return GIFTS[Math.floorMod(name(fall, index) + index, GIFTS.length)];
+	}
+
+	/** Champion {@code index} of the one falling on {@code world} is dead, wherever it was. */
+	static void fallen(MinecraftServer server, int world, int index) {
+		Falls.change(server, world, f -> f.with(new Site(f.site().stretch(), f.site().heart(), f.site().shown(), f.site().fallen() | 1 << index)));
+	}
+
 	/** Champion {@code index} of {@code state}'s world, stood at {@code at}: a person on a living one ({@link Parley#person}), else a fighter. */
 	static @Nullable PathfinderMob champion(ServerLevel level, Incursion.State state, int index, Vec3 at) {
 		Falls.Fall fall = Falls.on(level.getServer(), state.target());
 		if (fall == null) {
 			return null;
 		}
-		int name = Math.floorMod(fall.site().stretch() * CHAMPIONS + index, NAMES);
-		Component called = Component.translatable("entity.jaymospowers.falling_world." + switch (state.what()) {
-			case WROTH -> "wroth.";
-			case LIVING -> "champion.";
-			case DEAD -> "tyrant.";
-		} + name);
+		Component called = called(fall, index);
 		PathfinderMob person = state.what() == Incursion.Kind.LIVING ? Parley.person(level, fall, index, at, called) : null;
 		PathfinderMob champion = person != null ? person : ZFighterRogue.foe(level, at, called);
 		if (champion == null) {
@@ -506,7 +526,7 @@ public final class Landing {
 		champion.addTag(CHAMPION + index);
 		Parley.mark(champion, fall);
 		if (state.what() != Incursion.Kind.DEAD) {
-			Gifted.give(champion, GIFTS[Math.floorMod(name + index, GIFTS.length)], Gifted.BOLD, true, true);
+			Gifted.give(champion, gift(fall, index), Gifted.BOLD, true, true);
 		}
 		if (person == null) {
 			level.addFreshEntity(champion);

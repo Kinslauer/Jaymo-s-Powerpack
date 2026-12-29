@@ -215,7 +215,7 @@ public final class RigSuitUp {
 			case 2 -> {
 				// the chest opens off the reactor
 				level.playSound(null, at.x, at.y + 1.2, at.z, SoundEvents.IRON_DOOR_OPEN, SoundSource.PLAYERS, 0.8F, 1.1F);
-				MagicFx.blast(level, at.add(0.0, 1.2, 0.0), 0.5F, RigActives.FLAME_COLOR);
+				MagicFx.blast(level, at.add(0.0, 1.2, 0.0), 0.5F, RigFinish.fx(player, RigActives.FLAME_COLOR));
 			}
 			default -> {
 				// the gauntlets ratchet off past the hands
@@ -259,21 +259,21 @@ public final class RigSuitUp {
 		switch (style) {
 			case SLAM -> {
 				dust(level, player.position(), 14);
-				MagicFx.ring(level, player.position().add(0.0, 0.1, 0.0), 1.6F + index * 0.3F, RigActives.FLAME_COLOR);
+				MagicFx.ring(level, player.position().add(0.0, 0.1, 0.0), 1.6F + index * 0.3F, RigFinish.fx(player, RigActives.FLAME_COLOR));
 				level.playSound(null, at.x, at.y, at.z, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.8F, 0.55F + index * 0.1F);
 				Shakes.around(level, player.position(), 12.0, 0.5F);
 				if (index == 3) {
 					// the last plate: a ring of force (harmless) and the suit is on
-					MagicFx.ring(level, player.position().add(0.0, 0.1, 0.0), 4.0F, RigActives.FLAME_HOT);
-					MagicFx.blast(level, player.position().add(0.0, 0.4, 0.0), 1.4F, RigActives.FLAME_HOT);
+					MagicFx.ring(level, player.position().add(0.0, 0.1, 0.0), 4.0F, RigFinish.fx(player, RigActives.FLAME_HOT));
+					MagicFx.blast(level, player.position().add(0.0, 0.4, 0.0), 1.4F, RigFinish.fx(player, RigActives.FLAME_HOT));
 					level.playSound(null, at.x, at.y, at.z, SoundEvents.MACE_SMASH_GROUND_HEAVY, SoundSource.PLAYERS, 1.0F, 0.8F);
 				}
 			}
 			case STEP -> {
-				MagicFx.blast(level, at, 0.7F, RigActives.FLAME_HOT);
+				MagicFx.blast(level, at, 0.7F, RigFinish.fx(player, RigActives.FLAME_HOT));
 				level.playSound(null, at.x, at.y, at.z, SoundEvents.IRON_DOOR_CLOSE, SoundSource.PLAYERS, 0.7F, 0.9F + index * 0.12F);
 				if (index == 3) {
-					MagicFx.ring(level, player.position().add(0.0, 1.0, 0.0), null, 1.8F, RigActives.FLAME_HOT, 10);
+					MagicFx.ring(level, player.position().add(0.0, 1.0, 0.0), null, 1.8F, RigFinish.fx(player, RigActives.FLAME_HOT), 10);
 				}
 			}
 			case WRAP -> {
@@ -284,7 +284,7 @@ public final class RigSuitUp {
 						float yaw = player.yBodyRot * net.minecraft.util.Mth.DEG_TO_RAD;
 						double sx = net.minecraft.util.Mth.cos(yaw), sz = net.minecraft.util.Mth.sin(yaw);
 						for (int side = -1; side <= 1; side += 2) {
-							level.sendParticles(MagicFx.spark(RigActives.FLAME_HOT, 0.8F), player.getX() + sx * 1.2 * side, player.getY() + 1.4,
+							level.sendParticles(MagicFx.spark(RigFinish.fx(player, RigActives.FLAME_HOT), 0.8F), player.getX() + sx * 1.2 * side, player.getY() + 1.4,
 								player.getZ() + sz * 1.2 * side, 5, 0.1, 0.05, 0.1, 0.08);
 						}
 						level.playSound(null, at.x, at.y, at.z, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.PLAYERS, 0.7F, 1.6F);
@@ -292,7 +292,7 @@ public final class RigSuitUp {
 					}
 					case 0 -> {
 						// the chest closes over the reactor, and it lights
-						MagicFx.blast(level, player.position().add(0.0, 1.2, 0.0), 0.7F, RigActives.FLAME_HOT);
+						MagicFx.blast(level, player.position().add(0.0, 1.2, 0.0), 0.7F, RigFinish.fx(player, RigActives.FLAME_HOT));
 						level.playSound(null, at.x, at.y, at.z, SoundEvents.IRON_DOOR_CLOSE, SoundSource.PLAYERS, 0.8F, 1.1F);
 						level.playSound(null, at.x, at.y, at.z, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.5F, 1.8F);
 					}
@@ -301,18 +301,18 @@ public final class RigSuitUp {
 						// the helm folds over, the faceplate drops, the eyes come on
 						level.playSound(null, at.x, at.y, at.z, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.PLAYERS, 0.9F, 0.8F);
 						level.playSound(null, at.x, at.y, at.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.6F, 2.0F);
-						MagicFx.ring(level, player.position().add(0.0, 1.0, 0.0), null, 1.6F, RigActives.FLAME_HOT, 10);
+						MagicFx.ring(level, player.position().add(0.0, 1.0, 0.0), null, 1.6F, RigFinish.fx(player, RigActives.FLAME_HOT), 10);
 					}
 				}
 			}
 			case FLIGHT -> {
-				MagicFx.blast(level, at, 0.8F, RigActives.FLAME_COLOR);
+				MagicFx.blast(level, at, 0.8F, RigFinish.fx(player, RigActives.FLAME_COLOR));
 				level.playSound(null, at.x, at.y, at.z, SoundEvents.PISTON_EXTEND, SoundSource.PLAYERS, 0.8F, 1.4F + index * 0.1F);
 			}
 			default -> {
 				// falling: each piece locks on the wind
-				MagicFx.blast(level, at, 0.9F, RigActives.FLAME_HOT);
-				level.sendParticles(MagicFx.spark(RigActives.FLAME_HOT, 1.0F), at.x, at.y, at.z, 8, 0.3, 0.2, 0.3, 0.2);
+				MagicFx.blast(level, at, 0.9F, RigFinish.fx(player, RigActives.FLAME_HOT));
+				level.sendParticles(MagicFx.spark(RigFinish.fx(player, RigActives.FLAME_HOT), 1.0F), at.x, at.y, at.z, 8, 0.3, 0.2, 0.3, 0.2);
 				level.playSound(null, at.x, at.y, at.z, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.PLAYERS, 0.9F, 1.1F + index * 0.1F);
 			}
 		}
@@ -439,10 +439,10 @@ public final class RigSuitUp {
 		player.syncVelocity = true;
 		player.resetFallDistance();
 		Vec3 feet = player.position();
-		level.sendParticles(MagicFx.spark(RigActives.FLAME_HOT, 1.1F), feet.x, feet.y + 0.1, feet.z, 3, 0.2, 0.05, 0.2, 0.25);
+		level.sendParticles(MagicFx.spark(RigFinish.fx(player, RigActives.FLAME_HOT), 1.1F), feet.x, feet.y + 0.1, feet.z, 3, 0.2, 0.05, 0.2, 0.25);
 		level.sendParticles(ParticleTypes.FLAME, feet.x, feet.y + 0.2, feet.z, 2, 0.15, 0.05, 0.15, 0.08);
 		if ((now - fall.since) % 3 == 0) {
-			MagicFx.blast(level, feet.add(0.0, 0.2, 0.0), 0.6F, RigActives.FLAME_COLOR);
+			MagicFx.blast(level, feet.add(0.0, 0.2, 0.0), 0.6F, RigFinish.fx(player, RigActives.FLAME_COLOR));
 		}
 	}
 
@@ -468,7 +468,7 @@ public final class RigSuitUp {
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, 1.2F, 0.5F);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.5F, 1.6F);
 		Shakes.send(player, 1.0F, player.position());
-		MagicFx.ring(level, player.position().add(0.0, 0.2, 0.0), 2.4F, RigActives.FLAME_COLOR);
+		MagicFx.ring(level, player.position().add(0.0, 0.2, 0.0), 2.4F, RigFinish.fx(player, RigActives.FLAME_COLOR));
 	}
 
 	/** The thrusters have set you down: a burst of force round you (it throws, it does not hurt) and the one-knee landing. */
@@ -477,9 +477,9 @@ public final class RigSuitUp {
 		Vec3 at = player.position();
 		fall.graceUntil = now + LAND_GRACE;
 		RigMoves.start(player, RigMoves.KNEE);
-		MagicFx.ring(level, at.add(0.0, 0.1, 0.0), 5.0F, RigActives.FLAME_COLOR);
-		MagicFx.ring(level, at.add(0.0, 0.1, 0.0), 3.0F, RigActives.FLAME_HOT);
-		MagicFx.blast(level, at.add(0.0, 0.3, 0.0), 1.8F, RigActives.FLAME_HOT);
+		MagicFx.ring(level, at.add(0.0, 0.1, 0.0), 5.0F, RigFinish.fx(player, RigActives.FLAME_COLOR));
+		MagicFx.ring(level, at.add(0.0, 0.1, 0.0), 3.0F, RigFinish.fx(player, RigActives.FLAME_HOT));
+		MagicFx.blast(level, at.add(0.0, 0.3, 0.0), 1.8F, RigFinish.fx(player, RigActives.FLAME_HOT));
 		BlockState ground = level.getBlockState(BlockPos.containing(at.x, at.y - 0.5, at.z));
 		if (!ground.isAir()) {
 			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), at.x, at.y + 0.1, at.z, 40, 1.8, 0.1, 1.8, 0.15);

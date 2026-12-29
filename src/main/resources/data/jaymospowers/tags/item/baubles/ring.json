@@ -8,6 +8,26 @@
       "id": "#spell_engine:spell_ring",
       "required": false
     },
-    "jaymospowers:gluttons_ring"
+    "jaymospowers:gluttons_ring",
+    "jaymospowers:unseen_band",
+    "jaymospowers:emberheart_ring",
+    "jaymospowers:calm_sea_ring",
+    "jaymospowers:high_wind_ring",
+    "jaymospowers:hearthkeepers_ring",
+    "jaymospowers:anvil_fathers_ring",
+    "jaymospowers:deep_mothers_ring",
+    "jaymospowers:green_huntsmans_ring",
+    "jaymospowers:lantern_wardens_ring",
+    "jaymospowers:crowned_suns_ring",
+    "jaymospowers:ash_whisperers_ring",
+    "jaymospowers:ring_of_the_first_king",
+    "jaymospowers:ring_of_the_frost_king",
+    "jaymospowers:ring_of_the_blind_king",
+    "jaymospowers:ring_of_the_red_queen",
+    "jaymospowers:ring_of_the_plague_king",
+    "jaymospowers:ring_of_the_shadow_king",
+    "jaymospowers:ring_of_the_horse_king",
+    "jaymospowers:ring_of_the_mad_king",
+    "jaymospowers:ring_of_the_hound_king"
   ]
 }

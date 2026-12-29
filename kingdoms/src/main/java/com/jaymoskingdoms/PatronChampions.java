@@ -396,6 +396,9 @@ public final class PatronChampions {
 		clearAdds(level, c);
 		Fx.burst(level, c.getX(), c.getY() + 1.2, c.getZ(), p.colour & 0xFFFFFF, 2.0F, 80, 0.6, 1.2, 0.6);
 		c.speak("fall");
+		if (!c.hitters().isEmpty()) {
+			PowersCompat.ringFalls(level, c.position(), p.key);
+		}
 		if (c.hunting()) {
 			HUNTERS.values().removeIf(h -> h == c);
 			ServerPlayer quarry = c.quarry() == null ? null : server.getPlayerList().getPlayer(c.quarry());

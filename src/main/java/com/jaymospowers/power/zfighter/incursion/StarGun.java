@@ -74,25 +74,36 @@ public final class StarGun {
 	/** How far up its shot is drawn (blocks). */
 	private static final int STREAK = 60, FLASH = 0xFFBA92E8;
 
-	/** One world's gun: where it stands, how much star metal is in it, its hull, who loaded it last, and whether it's slow for want of hands. */
-	record Gun(BlockPos at, int loaded, float hull, Optional<UUID> by, boolean slow) {
+	/** One world's gun: where it stands, how much star metal is in it, its hull, who loaded it last, whether it's slow for want of hands, how
+	 * far it has thrown the one that's falling back (blocks), and whether it's been blown up for the rest of this fall ({@link Charge}). */
+	record Gun(BlockPos at, int loaded, float hull, Optional<UUID> by, boolean slow, double bought, boolean lost) {
 		static final Codec<Gun> CODEC = RecordCodecBuilder.create(i -> i.group(
 			BlockPos.CODEC.fieldOf("at").forGetter(Gun::at),
 			Codec.INT.optionalFieldOf("loaded", 0).forGetter(Gun::loaded),
 			Codec.FLOAT.optionalFieldOf("hull", WHOLE).forGetter(Gun::hull),
 			UUIDUtil.CODEC.optionalFieldOf("by").forGetter(Gun::by),
-			Codec.BOOL.optionalFieldOf("slow", false).forGetter(Gun::slow)).apply(i, Gun::new));
+			Codec.BOOL.optionalFieldOf("slow", false).forGetter(Gun::slow),
+			Codec.DOUBLE.optionalFieldOf("bought", 0.0).forGetter(Gun::bought),
+			Codec.BOOL.optionalFieldOf("lost", false).forGetter(Gun::lost)).apply(i, Gun::new));
+
+		Gun(BlockPos at, int loaded, float hull, Optional<UUID> by, boolean slow) {
+			this(at, loaded, hull, by, slow, 0.0, false);
+		}
 
 		Gun hurt(float by) {
-			return new Gun(this.at, this.loaded, Math.clamp(this.hull - by, 0.0F, WHOLE), this.by, this.slow);
+			return new Gun(this.at, this.loaded, Math.clamp(this.hull - by, 0.0F, WHOLE), this.by, this.slow, this.bought, this.lost);
 		}
 
 		Gun load(int more, UUID who) {
-			return new Gun(this.at, this.loaded + more, this.hull, Optional.of(who), this.slow);
+			return new Gun(this.at, this.loaded + more, this.hull, Optional.of(who), this.slow, this.bought, this.lost);
 		}
 
 		Gun shot() {
-			return new Gun(this.at, this.loaded - 1, this.hull, this.by, this.slow);
+			return new Gun(this.at, this.loaded - 1, this.hull, this.by, this.slow, this.bought, this.lost);
+		}
+
+		Gun buys(double more) {
+			return new Gun(this.at, this.loaded, this.hull, this.by, this.slow, this.bought + Math.max(0.0, more), this.lost);
 		}
 
 		boolean fires() {
@@ -121,7 +132,7 @@ public final class StarGun {
 		return server.overworld().getAttachedOrElse(GUNS, Map.of()).get(Integer.toString(world));
 	}
 
-	private static void set(MinecraftServer server, int world, @Nullable Gun gun) {
+	static void set(MinecraftServer server, int world, @Nullable Gun gun) {
 		Map<String, Gun> guns = new HashMap<>(server.overworld().getAttachedOrElse(GUNS, Map.of()));
 		if (gun == null) {
 			guns.remove(Integer.toString(world));
@@ -157,7 +168,7 @@ public final class StarGun {
 			}
 			return;
 		}
-		if (!level.isLoaded(gun.at())) {
+		if (gun.lost() || !level.isLoaded(gun.at())) {
 			return;
 		}
 		BlockState there = level.getBlockState(gun.at());
@@ -178,7 +189,12 @@ public final class StarGun {
 	static void rest(MinecraftServer server, int world) {
 		ServerLevel level = Incursion.level(server, world);
 		Gun gun = of(server, world);
-		if (gun != null && gun.slow()) {
+		if (gun != null && gun.lost()) {
+			// (the next one that falls has another set up)
+			set(server, world, null);
+			return;
+		}
+		if (gun != null && (gun.slow() || gun.bought() > 0.0)) {
 			gun = new Gun(gun.at(), gun.loaded(), gun.hull(), gun.by(), false);
 			set(server, world, gun);
 		}
@@ -256,7 +272,7 @@ public final class StarGun {
 			level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, true, false, from.x, from.y, from.z, 1, 0.0, 0.0, 0.0, 0.0);
 			level.playSound(null, from.x, from.y, from.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 8.0F, 0.5F);
 		}
-		Blows.push(server, state.target(), by, GREAT);
+		pushes(server, state.target(), by, GREAT);
 	}
 
 	/** One of the two who work it is dead: slower for the rest of this fall. */
@@ -264,14 +280,45 @@ public final class StarGun {
 		Incursion.State state = Incursion.state(server, SpaceFlight.HOME);
 		Gun gun = state.on() ? of(server, state.target()) : null;
 		if (gun != null) {
-			set(server, state.target(), new Gun(gun.at(), gun.loaded(), gun.hull(), gun.by(), true));
+			set(server, state.target(), new Gun(gun.at(), gun.loaded(), gun.hull(), gun.by(), true, gun.bought(), gun.lost()));
 		}
 	}
 
 	private static void fire(MinecraftServer server, ServerLevel level, Incursion.State state, Gun gun) {
 		set(server, state.target(), gun.shot());
 		streak(level, state, gun, 2, 1.3F);
-		Blows.push(server, state.target(), gun.by().map(id -> server.getPlayerList().getPlayer(id)).orElse(null), SHOT);
+		pushes(server, state.target(), gun.by().map(id -> server.getPlayerList().getPlayer(id)).orElse(null), SHOT);
+	}
+
+	/** One shot's worth at the one falling on {@code world}, and how far back that threw it is remembered. */
+	static void pushes(MinecraftServer server, int world, @Nullable ServerPlayer by, float weight) {
+		double before = Incursion.state(server, world).gap();
+		Blows.push(server, world, by, weight);
+		Incursion.State now = Incursion.state(server, world);
+		Gun gun = of(server, world);
+		if (now.on() && gun != null) {
+			set(server, world, gun.buys(now.gap() - before));
+		}
+	}
+
+	/** {@code world}'s gun is blown up, and none is set up again till this one's over. Returns how far it had thrown it back (blocks). */
+	static double lost(MinecraftServer server, int world) {
+		Gun gun = of(server, world);
+		if (gun == null || gun.lost()) {
+			return 0.0;
+		}
+		set(server, world, new Gun(gun.at(), 0, 0.0F, gun.by(), gun.slow(), 0.0, true));
+		ServerLevel level = Incursion.level(server, world);
+		if (level != null && level.isLoaded(gun.at()) && level.getBlockState(gun.at()).is(BLOCK)) {
+			level.removeBlock(gun.at(), false);
+			Lifts.leave(level, gun.at());
+			for (ServerPlayer player : level.players()) {
+				if (player.position().distanceTo(Vec3.atCenterOf(gun.at())) < DRAWS) {
+					player.sendOverlayMessage(Component.translatable("message.jaymospowers.star_gun.lost"));
+				}
+			}
+		}
+		return gun.bought();
 	}
 
 	/** Its shot, drawn up the sky {@code thick} sparks to the block. Returns its mouth. */

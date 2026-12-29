@@ -121,7 +121,7 @@ public final class RigEvac {
 		player.syncVelocity = true;
 		player.resetFallDistance();
 		player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, SLOW_FALL_TICKS, 0), player);
-		MagicFx.ring(level, player.position().add(0.0, 0.1, 0.0), 1.6F, RigForgeBlock.FX_COLOR);
+		MagicFx.ring(level, player.position().add(0.0, 0.1, 0.0), 1.6F, RigFinish.fx(player, RigForgeBlock.FX_COLOR));
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, SoundSource.PLAYERS, 1.0F, 0.6F);
 	}
 
@@ -144,8 +144,8 @@ public final class RigEvac {
 		}
 		ServerLevel level = player.level();
 		Vec3 from = player.position().add(0.0, 0.5, 0.0), to = foe.getBoundingBox().getCenter();
-		MagicFx.beam(level, from, to, 0.08F, RigForgeBlock.FX_COLOR, 5);
-		MagicFx.blast(level, to, 0.5F, RigForgeBlock.FX_COLOR);
+		MagicFx.beam(level, from, to, 0.08F, RigFinish.fx(player, RigForgeBlock.FX_COLOR), 5);
+		MagicFx.blast(level, to, 0.5F, RigFinish.fx(player, RigForgeBlock.FX_COLOR));
 		foe.hurtServer(level, level.damageSources().playerAttack(player), RigActives.PALM_DAMAGE * RigActives.levelDamage(player));
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.8F, 1.9F);
 		RigMind.say(player, "downed", 0.8F);
