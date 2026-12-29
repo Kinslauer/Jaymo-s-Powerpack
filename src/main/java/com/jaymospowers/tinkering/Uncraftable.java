@@ -1,8 +1,11 @@
 package com.jaymospowers.tinkering;
 
+import com.jaymospowers.armory.RetiredGear;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeType;
 import org.jspecify.annotations.Nullable;
@@ -153,16 +156,33 @@ public final class Uncraftable {
 	 */
 	static final Set<String> STRUCK_NOT_MADE = Set.of("minecraft:flint_and_steel");
 
-	/** No diamond swords anywhere ({@code armory/RetiredGear}), so nothing makes one, whoever's recipe it is. */
-	static final Set<String> RETIRED = Set.of("minecraft:diamond_sword");
+	/**
+	 * No diamond blades anywhere ({@link RetiredGear}): nothing makes one, and the netherite blades other mods smithed from
+	 * them start from the iron one instead (ours: data/jaymospowers/recipe/blades). The last three were built from a diamond sword.
+	 * By id, as tags aren't in yet here.
+	 */
+	static final Set<String> FROM_DIAMOND_BLADES = Set.of("weaponmod:katana.netherite", "weaponmod:knife.netherite",
+		"rogues:netherite_dagger_smithing", "rogues:netherite_glaive_smithing", "paladins:netherite_claymore_smithing",
+		"vanillaconstructs:netherite_dagger_smithing", "magistuarmory:netherite_bastardsword_smithing",
+		"magistuarmory:netherite_claymore_smithing", "magistuarmory:netherite_estoc_smithing",
+		"magistuarmory:netherite_flamebladedsword_smithing", "magistuarmory:netherite_katzbalger_smithing",
+		"magistuarmory:netherite_shortsword_smithing", "magistuarmory:netherite_stylet_smithing",
+		"magistuarmory:netherite_zweihander_smithing",
+		"magistuarmory:diamond_guisarme", "magistuarmory:diamond_ranseur", "vanillaconstructs:diamond_multitool");
+
+	/** Asked of what a recipe makes, and of its id: {@link #result} reads only grid recipes, and Epic Knights smiths its diamond flame-bladed sword. */
+	private static boolean retired(@Nullable String made) {
+		return made != null && BuiltInRegistries.ITEM.getOptional(Identifier.parse(made)).filter(RetiredGear::retired).isPresent();
+	}
 
 	public static boolean keeps(Holder.Reference<Recipe<?>> recipe) {
 		String id = recipe.key().identifier().toString();
 		String made = result(recipe.value());
-		if (made != null && (ToolBuilds.MADE.contains(made) || STRUCK_NOT_MADE.contains(made) || RETIRED.contains(made))) {
+		if (made != null && (ToolBuilds.MADE.contains(made) || STRUCK_NOT_MADE.contains(made))
+			|| retired(made) || retired(id)) {
 			return false;
 		}
-		return !planks(recipe) && !RECIPES.contains(id) && !FORGED.contains(id) && !WOODEN.contains(id) && !FORGED_TOOLS.contains(id) && !TANNED.contains(id) && !HORSEMAN.contains(id) && !ICYS_HORSES.contains(id) && !FUTURE_ONLY.contains(id) && !AIRCRAFT_CUT.contains(id) && !TACZ.contains(id) && !RPG_SERIES.contains(id) && PREFIXES.stream().noneMatch(id::startsWith)
+		return !planks(recipe) && !FROM_DIAMOND_BLADES.contains(id) && !RECIPES.contains(id) && !FORGED.contains(id) && !WOODEN.contains(id) && !FORGED_TOOLS.contains(id) && !TANNED.contains(id) && !HORSEMAN.contains(id) && !ICYS_HORSES.contains(id) && !FUTURE_ONLY.contains(id) && !AIRCRAFT_CUT.contains(id) && !TACZ.contains(id) && !RPG_SERIES.contains(id) && PREFIXES.stream().noneMatch(id::startsWith)
 			&& !com.jaymospowers.compat.ButterfingersFuture.factionOnly(id);
 	}
 }

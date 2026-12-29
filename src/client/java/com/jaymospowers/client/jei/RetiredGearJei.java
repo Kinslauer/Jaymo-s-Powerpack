@@ -10,7 +10,7 @@ import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
-/** Knight Armor and Weapons' retired armour and the diamond sword aren't listed in JEI (the creative tabs are {@link RetiredGear}). */
+/** Knight Armor and Weapons' retired armour and diamond blades aren't listed in JEI (the creative tabs are {@link RetiredGear}). */
 public final class RetiredGearJei implements IModPlugin {
 	@Override
 	public Identifier getPluginUid() {

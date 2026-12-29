@@ -1,5 +1,6 @@
 package com.jaymospowers.tinkering.smithing;
 
+import com.jaymospowers.armory.RetiredGear;
 import java.util.Optional;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
@@ -19,7 +20,8 @@ import net.minecraft.world.item.trading.MerchantOffers;
  * gear was already uncraftable; this takes it out of what the world hands out. Any diamond armour, tool or weapon (vanilla's,
  * the Armory's, WeaponMod's) that comes out of a loot table (chests, mob drops, bartering) or is on a villager's or
  * trader's offers becomes its plainer kin: armour the Armory's steel plate (Jaymo's Kingdoms) or iron without it, the rest
- * the iron one of the same kind. Enchantments, names and the rest of the stack come along. Pieces already in a world stay.
+ * the iron one of the same kind. Enchantments, names, the share of wear and the rest of the stack come along. Pieces already in
+ * a world stay, but for blades ({@code armory/RetiredGear}).
  */
 public final class NoDiamondGear {
 	private NoDiamondGear() {
@@ -37,13 +39,14 @@ public final class NoDiamondGear {
 	}
 
 	/** Every offer that sells diamond gear sells its steel or iron kin instead (same price, uses and the rest). */
-	private static void swap(MerchantOffers offers) {
+	public static void swap(MerchantOffers offers) {
 		for (int i = 0; i < offers.size(); i++) {
 			MerchantOffer o = offers.get(i);
 			ItemStack kin = swap(o.getResult());
 			if (kin != o.getResult()) {
 				MerchantOffer n = new MerchantOffer(o.getItemCostA(), o.getItemCostB(), kin, o.getUses(), o.getMaxUses(), o.getXp(),
 					o.getPriceMultiplier(), o.getDemand());
+				n.setSpecialPriceDiff(o.getSpecialPriceDiff());
 				offers.set(i, n);
 			}
 		}
@@ -60,7 +63,7 @@ public final class NoDiamondGear {
 			return stack;
 		}
 		String iron = path.replaceFirst("diamond", "iron");
-		Optional<Item> kin = Optional.empty();
+		Optional<Item> kin = Optional.ofNullable(RetiredGear.replaced().get(stack.getItem()));
 		for (String piece : new String[] {"helmet", "chestplate", "leggings", "boots"}) {
 			if (path.equals("diamond_" + piece)) {
 				kin = item("jaymoskingdoms", "steel_plate_" + piece);
@@ -69,7 +72,7 @@ public final class NoDiamondGear {
 		if (kin.isEmpty()) {
 			kin = item(id.getNamespace(), iron).or(() -> item("minecraft", iron));
 		}
-		return kin.map(stack::transmuteCopy).orElse(stack);
+		return kin.map(k -> RetiredGear.become(stack, k)).orElse(stack);
 	}
 
 	private static Optional<Item> item(String namespace, String path) {

@@ -529,7 +529,7 @@ public final class Melting {
 			return false;
 		}
 		String path = BuiltInRegistries.ITEM.getKey(item).getPath();
-		if (path.startsWith("netherite_") || RAISED.contains(BuiltInRegistries.ITEM.getKey(item).toString())) {
+		if (path.startsWith("netherite_") || path.endsWith(".netherite") || RAISED.contains(BuiltInRegistries.ITEM.getKey(item).toString())) {
 			return false;
 		}
 		if (path.endsWith("_ingot") || path.endsWith("_nugget") || path.startsWith("raw_")) {

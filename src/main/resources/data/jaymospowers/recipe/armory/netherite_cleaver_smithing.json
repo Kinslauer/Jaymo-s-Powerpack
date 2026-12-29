@@ -1,7 +1,7 @@
 {
   "type": "minecraft:smithing_transform",
   "addition": "#minecraft:netherite_tool_materials",
-  "base": "jaymospowers:diamond_cleaver",
+  "base": "jaymospowers:iron_cleaver",
   "result": {
     "id": "jaymospowers:netherite_cleaver"
   },

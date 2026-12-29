@@ -27,8 +27,10 @@ TIERS = [
     ("iron", "iron", "Iron", "#minecraft:iron_tool_materials"),
     ("golden", "gold", "Golden", "#minecraft:gold_tool_materials"),
     ("diamond", "diamond", "Diamond", "#minecraft:diamond_tool_materials"),
-    ("netherite", "netherite", "Netherite", None),  # smithing: diamond one + netherite ingot
+    ("netherite", "netherite", "Netherite", None),  # smithing: iron or diamond one (RETIRED_BLADES) + netherite ingot
 ]
+# their diamond ones are out of the pack (armory/RetiredGear), so their netherite ones smith from iron
+RETIRED_BLADES = {"dagger", "skewer", "longsword", "glaive", "broadsword", "claymore", "cleaver", "ninjato", "saber", "machete"}
 
 KEYS = {"S": "minecraft:stick", "L": "minecraft:leather", "C": "minecraft:string", "B": "minecraft:bone",
         "F": "minecraft:flint", "I": "minecraft:iron_ingot", "N": "minecraft:iron_nugget", "W": "#minecraft:logs"}
@@ -288,7 +290,7 @@ def main(aow):
             if tag:
                 tags[tag].append(f"{NS}:{item}")
             if tier == "diamond":
-                pass  # (0.8.124) Andy: no craftable diamond weapons; the netherite ones still smith from loot
+                pass  # (0.8.124) Andy: no craftable diamond weapons
             elif tier in FORGED_TIERS and weapon != "round_shield":
                 pass  # (0.11.77) Andy: all weapons are forged at the Tool Station (tinkering/WeaponParts)
             elif tier == "wooden" and weapon != "round_shield":
@@ -298,7 +300,7 @@ def main(aow):
             else:
                 write(os.path.join(DATA, "recipe", "armory", item + "_smithing.json"), {
                     "type": "minecraft:smithing_transform", "addition": "#minecraft:netherite_tool_materials",
-                    "base": f"{NS}:diamond_{weapon}", "result": {"id": f"{NS}:{item}"},
+                    "base": f"{NS}:{'iron' if weapon in RETIRED_BLADES else 'diamond'}_{weapon}", "result": {"id": f"{NS}:{item}"},
                     "template": "minecraft:netherite_upgrade_smithing_template"})
     for item, name, src, preset, tag, pattern, count in SINGLES:
         lang[f"item.{NS}.{item}"] = name

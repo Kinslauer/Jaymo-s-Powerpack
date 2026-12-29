@@ -1,6 +1,7 @@
 package com.jaymospowers.power.arsenal;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.armory.RetiredGear;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -103,7 +104,7 @@ public final class ArsenalPool {
 		weaponIds.sort(null);
 		for (Identifier id : weaponIds) {
 			Item item = BuiltInRegistries.ITEM.getValue(id);
-			if (item == null || item == Items.AIR) {
+			if (item == null || item == Items.AIR || RetiredGear.retired(item)) {
 				continue;
 			}
 			String path = id.getPath().toLowerCase(Locale.ROOT);

@@ -208,7 +208,7 @@ final class WonHolds {
 		String tag = "jaymoskingdoms.star_isle";
 		if (mob.addTag(tag)) {
 			Outfits.ronin(mob, captain ? DyeColor.RED : DyeColor.BLACK);
-			mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(SwordSchool.katana(captain ? "diamond" : "iron")));
+			mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(SwordSchool.katana("iron")));
 		}
 		AttributeInstance health = mob.getAttribute(Attributes.MAX_HEALTH), damage = mob.getAttribute(Attributes.ATTACK_DAMAGE);
 		if (captain && health != null && !health.hasModifier(JaymosKingdoms.id("star_captain"))) {

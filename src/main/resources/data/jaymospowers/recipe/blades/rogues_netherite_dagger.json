@@ -1,0 +1,17 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "rogues"
+      ]
+    }
+  ],
+  "type": "minecraft:smithing_transform",
+  "addition": "#minecraft:netherite_tool_materials",
+  "base": "rogues:iron_dagger",
+  "result": {
+    "id": "rogues:netherite_dagger"
+  },
+  "template": "minecraft:netherite_upgrade_smithing_template"
+}

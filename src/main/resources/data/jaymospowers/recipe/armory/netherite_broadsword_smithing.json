@@ -1,7 +1,7 @@
 {
   "type": "minecraft:smithing_transform",
   "addition": "#minecraft:netherite_tool_materials",
-  "base": "jaymospowers:diamond_broadsword",
+  "base": "jaymospowers:iron_broadsword",
   "result": {
     "id": "jaymospowers:netherite_broadsword"
   },

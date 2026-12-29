@@ -70,7 +70,7 @@ final class SwordSchool implements FarSites.Keeper {
 	/** {@code v} is the {@code rank}th master. */
 	static void arm(Villager v, int rank) {
 		FarRealms.hardy(v, HEALTH[rank]);
-		hold(v, new ItemStack(katana(rank == MASTERS - 1 ? "netherite" : rank == 1 ? "diamond" : "iron")));
+		hold(v, new ItemStack(katana(rank == MASTERS - 1 ? "netherite" : "iron")));
 	}
 
 	private static void hold(Villager v, ItemStack stack) {

@@ -1,12 +1,12 @@
 package com.jaymospowers.armory;
 
-import java.util.LinkedHashMap;
+import java.util.IdentityHashMap;
 import java.util.Map;
+import java.util.Optional;
+import java.util.regex.Pattern;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.event.player.UseEntityCallback;
-import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -14,19 +14,15 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.trading.MerchantOffer;
-import net.minecraft.world.item.trading.MerchantOffers;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -42,25 +38,30 @@ import org.jspecify.annotations.Nullable;
  * player opens, worn or held by any mob or villager when it loads or comes near a player, and lying on the ground.</li>
  * </ul>
  *
- * <p>Andy, 2026-12-29: "remove all diamond swords everywhere". Vanilla's diamond sword goes the same way: out of the creative
- * tabs and JEI, and any that turns up (another mod's or vanilla's loot, a trade, a mob's hand, an item frame, an old save) becomes
- * an iron sword with its enchantments, name and share of wear. No recipe makes one ({@code tinkering/Uncraftable}); what was
- * smithed from it (the netherite sword, the Sealing Sword, the Bloomreaver) starts from an iron sword.
+ * <p>Andy, 2026-12-29: "remove all diamond swords everywhere", then "remove those blades too". Every diamond blade in the pack
+ * ({@link #BLADES}: swords, daggers and glaives, vanilla's, ours and other mods') goes the same way: out of the creative tabs and
+ * JEI, and one that's still somewhere becomes the iron one of its kind. Loot and trades were already kept clear of diamond gear
+ * ({@code tinkering/smithing/NoDiamondGear}); no recipe makes one ({@code tinkering/Uncraftable}), and what was smithed from one
+ * (the netherite blades, the Sealing Sword, the Bloomreaver) starts from the iron one instead.
  */
 public final class RetiredGear {
 	/** Knight Armor and Weapons' mod id (and item namespace). */
 	public static final String MOD = "knightarmorweapons";
 	static final boolean LOADED = FabricLoader.getInstance().isModLoaded(MOD);
 
-	/** The retired pieces (by path in the mod's namespace) and what each becomes. */
-	private static final Map<String, Item> REPLACED = new LinkedHashMap<>();
+	/** The retired Knight pieces (by path in the mod's namespace) and what each becomes. */
+	private static final Map<String, Item> KNIGHT = Map.of("knight_helmet", Items.IRON_HELMET, "knight_chestplate", Items.IRON_CHESTPLATE,
+		"knight_leggings", Items.IRON_LEGGINGS, "knight_boots", Items.IRON_BOOTS);
 
-	static {
-		REPLACED.put("knight_helmet", Items.IRON_HELMET);
-		REPLACED.put("knight_chestplate", Items.IRON_CHESTPLATE);
-		REPLACED.put("knight_leggings", Items.IRON_LEGGINGS);
-		REPLACED.put("knight_boots", Items.IRON_BOOTS);
-	}
+	/**
+	 * What a diamond blade is called: {@code diamond_katana}, or WeaponMod's {@code katana.diamond}. Diamond spears, axes, maces,
+	 * scythes, tools and the kitchen's knife aren't blades to fight with, and Sora's Dagger keeps its diamond stage.
+	 */
+	private static final Pattern BLADES = Pattern.compile("diamond_(\\w*sword|katana|katana_blade|tachi|odachi|wakizashi|ninjato|jian|dao|dadao|sai"
+		+ "|scimitar|saber|rapier|claymore|machete|cleaver|skewer|estoc|katzbalger|stylet|zweihander|dagger|glaive|naginata)|(katana|knife)\\.diamond");
+
+	/** Every retired item and what it becomes; filled the first time it's asked for, when every mod's items are in. */
+	private static @Nullable Map<Item, Item> replaced;
 
 	/** The mod's creative tab, whose icon was the Knight Helmet, and the piece shown on it instead. */
 	static final Identifier TAB = Identifier.fromNamespaceAndPath(MOD, "knight_armor_weapons_tab");
@@ -95,17 +96,6 @@ public final class RetiredGear {
 				}
 			}
 		});
-		// what a chest, a mob or anything else is about to give
-		LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> drops.replaceAll(stack -> {
-			ItemStack instead = replacement(stack);
-			return instead == null ? stack : instead;
-		}));
-		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
-			if (!level.isClientSide() && entity instanceof AbstractVillager trader) {
-				replaceSold(trader.getOffers());
-			}
-			return InteractionResult.PASS;
-		});
 		ServerTickEvents.END_SERVER_TICK.register(RetiredGear::sweep);
 	}
 
@@ -120,40 +110,54 @@ public final class RetiredGear {
 		return tabIcon;
 	}
 
-	/** Whether {@code stack} is one of the retired Knight armour pieces, or a diamond sword. */
+	/** Whether {@code stack} is one of the retired Knight armour pieces, or a diamond blade. */
 	public static boolean retired(ItemStack stack) {
-		return replacementItem(stack) != null;
+		return !stack.isEmpty() && retired(stack.getItem());
 	}
 
-	private static @Nullable Item replacementItem(ItemStack stack) {
-		if (stack.isEmpty()) {
-			return null;
-		}
-		if (stack.is(Items.DIAMOND_SWORD)) {
-			return Items.IRON_SWORD;
-		}
-		if (!LOADED) {
-			return null;
-		}
-		Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());
-		return MOD.equals(id.getNamespace()) ? REPLACED.get(id.getPath()) : null;
+	public static boolean retired(Item item) {
+		return replaced().containsKey(item);
 	}
 
-	/**
-	 * The iron piece {@code stack} becomes (its components carried over, its wear rescaled to the iron piece's
-	 * durability), or null if it isn't a retired piece.
-	 */
+	/** Every retired item and what it becomes. */
+	public static Map<Item, Item> replaced() {
+		Map<Item, Item> all = replaced;
+		if (all == null) {
+			all = new IdentityHashMap<>();
+			for (Item item : BuiltInRegistries.ITEM) {
+				Identifier id = BuiltInRegistries.ITEM.getKey(item);
+				if (LOADED && id.getNamespace().equals(MOD) && KNIGHT.containsKey(id.getPath())) {
+					all.put(item, KNIGHT.get(id.getPath()));
+				} else if (BLADES.matcher(id.getPath()).matches()) {
+					// the saw sword's plain one has no metal in its name
+					all.put(item, kin(id, "iron").or(() -> kin(id, "")).orElse(Items.IRON_SWORD));
+				}
+			}
+			replaced = all;
+		}
+		return all;
+	}
+
+	private static Optional<Item> kin(Identifier id, String metal) {
+		String path = metal.isEmpty() ? id.getPath().replaceFirst("diamond_|\\.diamond", "") : id.getPath().replaceFirst("diamond", metal);
+		return BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath(id.getNamespace(), path));
+	}
+
+	/** The iron piece {@code stack} becomes, or null if it isn't a retired piece. */
 	public static @Nullable ItemStack replacement(ItemStack stack) {
-		Item instead = replacementItem(stack);
-		if (instead == null) {
-			return null;
-		}
+		Item instead = stack.isEmpty() ? null : replaced().get(stack.getItem());
+		return instead == null ? null : become(stack, instead);
+	}
+
+	/** {@code stack} as {@code instead}: its components carried over, its wear kept as a share of the new piece's durability. */
+	public static ItemStack become(ItemStack stack, Item instead) {
 		int oldMax = stack.getMaxDamage(), oldDamage = stack.getDamageValue();
 		ItemStack out = stack.transmuteCopy(instead);
-		// the knight piece's own durability doesn't carry over as a component patch, but its wear does: keep the share
 		int newMax = out.getMaxDamage();
 		if (newMax > 0) {
-			out.setDamageValue(oldMax > 0 && oldDamage > 0 ? Mth.clamp(Math.round((float) oldDamage / oldMax * newMax), 1, newMax) : 0);
+			// never so worn that the next blow must break it, unless it was already
+			int most = oldDamage >= oldMax - 1 ? newMax : newMax - 1;
+			out.setDamageValue(oldMax > 0 && oldDamage > 0 ? Mth.clamp(Math.round((float) oldDamage / oldMax * newMax), 1, most) : 0);
 		}
 		return out;
 	}
@@ -164,20 +168,6 @@ public final class RetiredGear {
 			ItemStack instead = replacement(living.getItemBySlot(slot));
 			if (instead != null) {
 				living.setItemSlot(slot, instead);
-			}
-		}
-	}
-
-	/** Offers that sell a retired piece sell what it becomes instead, at the same price and with the same uses left. */
-	public static void replaceSold(MerchantOffers offers) {
-		for (int i = 0; i < offers.size(); i++) {
-			MerchantOffer old = offers.get(i);
-			ItemStack instead = replacement(old.getResult());
-			if (instead != null) {
-				MerchantOffer offer = new MerchantOffer(old.getItemCostA(), old.getItemCostB(), instead, old.getUses(), old.getMaxUses(), old.getXp(),
-					old.getPriceMultiplier(), old.getDemand());
-				offer.setSpecialPriceDiff(old.getSpecialPriceDiff());
-				offers.set(i, offer);
 			}
 		}
 	}
