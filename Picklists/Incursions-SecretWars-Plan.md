@@ -1,6 +1,6 @@
 # Incursions, closer to the comics: build plan
 
-Status: **approved by Andy 2026-12-28** ("start building, go with your suggestions"). Step 1 is merged (#4366). Step 2 is merged (#4372). Step 3 is merged (#4375). Step 4 is open (#4380, branch claude/what-they-do-back, green, waiting on Andy's review/merge). Step 5 is open (#4382, branch claude/incursion-rulers, green, waiting on Andy's review/merge). Step 6 is open (#4386, branch claude/incursion-bomb, green, waiting on Andy's review/merge). Step 7a is open (#4391, branch claude/incursion-trail, green, waiting on Andy's review/merge); Step 7b (the women in black) awaits Andy's approval on name, look, and lore. Step 8 is open (#4395, branch claude/incursion-footprints, CI running). Steps 12 and 13 were added on 2026-12-28.
+Status: **approved by Andy 2026-12-28** ("start building, go with your suggestions"). Steps 1–3, 5, and 7a are merged (#4366, #4372, #4375, #4382, #4391). Step 4 (#4380, claude/what-they-do-back), Step 6 (#4386, claude/incursion-bomb), and Step 8 (#4395, claude/incursion-footprints) are open in the merge train. Step 7b (the women in black) awaits Andy's approval on name, look, and lore. Steps 12 and 13 were added on 2026-12-28.
 Picks: all 19 rows and 3 answers, 2026-12-28, in `Incursions-SecretWars pick-list.md`.
 Checked against `origin/master` at dc5316f3e5 (Kingdoms 0.26.93), by reading the code. Nothing was played.
 
