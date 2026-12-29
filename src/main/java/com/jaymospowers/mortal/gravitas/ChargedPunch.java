@@ -119,7 +119,7 @@ public final class ChargedPunch {
 	static final float PRACTISED = 1.5F;
 	/** The whole gold's: this many times as fast again. Its last punch draws itself in this long (ticks), breaks and throws this much wider, and keeps this share at the far end. */
 	static final float GOLDEN = 2.0F, LAST_WIDE = 1.6F, LAST_FAR = 0.5F;
-	static final int LAST_DRAWS = 8;
+	static final int LAST_DRAWS = 8, NPC_LAST_DRAWS = 20;
 	/** The Seacarver: how far up the arm the gold must be, the ticks at which the feet lock and it's ready, and its wait after. */
 	static final int ARM = 3, LOCKS = 40, CARVES = 72, CARVE_WAIT = 200;
 	/** Its harm to everyone in the trench: 30 hearts at full strength. */
@@ -268,10 +268,13 @@ public final class ChargedPunch {
 			return false;
 		}
 		LIVE.get(user).last = harm;
-		long drawn = level.getGameTime() - (FULL - LAST_DRAWS);
-		int take = take(user);
+		int draws = user instanceof Mob ? NPC_LAST_DRAWS : LAST_DRAWS, take = take(user);
+		long drawn = level.getGameTime() - (FULL - draws);
 		user.setAttached(WIND, new Wind(drawn, take, take, drawn, -1L, 0, 1.0F));
 		sound(level, user.getEyePosition(), SoundEvents.WARDEN_SONIC_CHARGE, 1.2F, 1.4F);
+		if (user instanceof Mob) {
+			AttackTells.yellow(level, fist(user, take), draws);
+		}
 		return true;
 	}
 

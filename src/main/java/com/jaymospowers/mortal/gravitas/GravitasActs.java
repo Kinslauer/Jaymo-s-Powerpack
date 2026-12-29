@@ -269,7 +269,8 @@ public final class GravitasActs {
 			}
 			return;
 		}
-		if (mob.getRandom().nextInt(NPC_EVERY) != 0) {
+		if (mob.getRandom().nextInt(WholeGold.on(mob) ? Math.max(1, NPC_EVERY / 2) : NPC_EVERY) != 0) {
+			// (twice as often with the gold over the whole of them)
 			return;
 		}
 		int reach = SolmereArms.reach(mob);
