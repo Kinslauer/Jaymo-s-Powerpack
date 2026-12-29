@@ -58,8 +58,14 @@ public final class Comings {
 	private Comings() {
 	}
 
-	/** A temple victory brings the next fall forward, with its full warning and no second world. */
+	/**
+	 * A temple victory brings the next fall forward, with its full warning and no second world. {@code ended} once the last incursion is
+	 * over ({@link LastIncursion}): nothing falls for it any more, and nothing is taken, but a patron can be fought and killed all the same.
+	 */
 	public static String offering(MinecraftServer server, String cause) {
+		if (LastIncursion.over(server)) {
+			return "ended";
+		}
 		if (Incursion.falling(server) || ShoreCradle.stayed(server) || !quiet(server)) {
 			return "busy";
 		}
@@ -96,7 +102,7 @@ public final class Comings {
 	}
 
 	static void tick(MinecraftServer server) {
-		if (server.getTickCount() % COUNT != 0 || ShoreCradle.stayed(server) || server.getPlayerList().getPlayers().isEmpty()) {
+		if (server.getTickCount() % COUNT != 0 || ShoreCradle.stayed(server) || LastIncursion.over(server) || server.getPlayerList().getPlayers().isEmpty()) {
 			return;
 		}
 		ServerLevel home = server.overworld();
@@ -131,7 +137,7 @@ public final class Comings {
 			if (sudden) {
 				Incursion.unwarned(server, target);
 			}
-			if (Pace.two(server, random)) {
+			if (!LastIncursion.active(server) && Pace.two(server, random)) {
 				home.setAttached(SECOND, SECOND_LEAST + random.nextInt(SECOND_MORE));
 			}
 		}
@@ -140,6 +146,10 @@ public final class Comings {
 	/** With one falling: on toward the second, if there's to be one. */
 	static void second(MinecraftServer server, RandomSource random) {
 		ServerLevel home = server.overworld();
+		if (LastIncursion.active(server)) {
+			home.removeAttached(SECOND);
+			return;
+		}
 		Integer in = home.getAttached(SECOND);
 		if (in == null) {
 			return;
@@ -154,7 +164,16 @@ public final class Comings {
 
 	/** One comes, over one of those it may that nothing falls on yet. Returns which, or {@link Incursion#NONE}. */
 	private static int comes(MinecraftServer server, RandomSource random) {
-		List<Integer> worlds = worlds(server), shore = shore(server);
+		return comes(server, random, worlds(server), shore(server));
+	}
+
+	/** As {@link #comes(MinecraftServer, RandomSource)}, over one of {@code worlds} or of {@code shore}'s. */
+	static int comes(MinecraftServer server, RandomSource random, List<Integer> worlds, List<Integer> shore) {
+		// (the last one comes alone: it waits for what's falling now, and nothing else takes its place over the Overworld meanwhile)
+		boolean last = LastIncursion.due(server);
+		if (last && Incursion.falling(server)) {
+			worlds.removeIf(w -> w == SpaceFlight.HOME);
+		}
 		worlds.removeIf(w -> Incursion.state(server, w).on());
 		shore.removeIf(w -> Incursion.state(server, w).on());
 		// (one clock for both, and half of them out there once somebody's been)
@@ -165,6 +184,14 @@ public final class Comings {
 			return Incursion.NONE;
 		}
 		int target = worlds.get(random.nextInt(worlds.size()));
+		if (last && target == SpaceFlight.HOME) {
+			if (!Incursion.begin(server, target, Incursion.Kind.LIVING)) {
+				return Incursion.NONE;
+			}
+			LastIncursion.begin(server);
+			Pace.came(server);
+			return target;
+		}
 		// (there's only the one Wroth)
 		boolean wroth = random.nextInt(WROTH) == 0 && worlds != shore && Incursion.all(server).stream().noneMatch(s -> s.what() == Incursion.Kind.WROTH);
 		if (!Incursion.begin(server, target, wroth ? Incursion.Kind.WROTH : random.nextBoolean() ? Incursion.Kind.LIVING : Incursion.Kind.DEAD)) {

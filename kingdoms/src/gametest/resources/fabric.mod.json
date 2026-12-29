@@ -87,10 +87,11 @@
 			"com.jaymoskingdoms.blossomland.PyreKeeperTests",
 			"com.jaymoskingdoms.seas.BloodScentTests",
 			"com.jaymoskingdoms.TimeWalkTests",
+			"com.jaymoskingdoms.longdefence.LongDefenceTests",
 			"com.jaymoskingdoms.TailorTests",
 			"com.jaymoskingdoms.GuildHousesTests",
 			"com.jaymoskingdoms.GuildNameTests",
-			"com.jaymoskingdoms.longdefence.LongDefenceTests"
+			"com.jaymoskingdoms.colossus.DivineDuelTests"
 		]
 	},
 	"mixins": [
