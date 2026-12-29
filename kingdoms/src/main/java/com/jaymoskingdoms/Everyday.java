@@ -24,6 +24,9 @@ import net.minecraft.world.item.ItemStack;
  * screen when it falls (Jaymo's Kitchen's). Plate stays where Lore.md puts it ("Plate belongs to knights and to those who can
  * pay for it"). Who is dressed, and in what, is worked out from the person's own id, so the same person always wears the
  * same, whenever they are looked at.
+ * <p>
+ * Nor anyone who comes with clothes of their own from another time or world ({@link #ownClothes}: the future's survivors, the
+ * Maw's holdouts, a planet's people in uniform). Any of them once dressed here by mistake has these pieces taken off again.
  */
 final class Everyday {
 	/** The share of people who dress in the harness at all ("most"). */
@@ -40,6 +43,9 @@ final class Everyday {
 	private static final List<String> SHIRTS = List.of("linen_shirt", "wool_tunic", "cloth_vest"), HOT_SHIRTS = List.of("linen_shirt", "cloth_vest"),
 		COLD_SHIRTS = List.of("wool_tunic", "linen_shirt"), HOSE = List.of("breeches", "linen_hose", "joined_hose"),
 		HOT_HOSE = List.of("shorts", "breeches", "linen_hose"), COLD_HOSE = List.of("joined_hose", "breeches", "linen_hose");
+
+	/** Every piece this dress is made of. */
+	private static final Set<String> PIECES = Set.of("linen_shirt", "wool_tunic", "cloth_vest", "breeches", "linen_hose", "joined_hose", "shorts", "hood", "cloak");
 
 	private Everyday() {
 	}
@@ -77,13 +83,17 @@ final class Everyday {
 	private static void sweep(ServerLevel level) {
 		List<Villager> seen = new ArrayList<>();
 		for (ServerPlayer player : level.players()) {
-			for (Villager v : level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(SWEEP_RANGE), Everyday::undecided)) {
+			for (Villager v : level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(SWEEP_RANGE), v -> undecided(v) || mistaken(v))) {
 				if (!seen.contains(v)) {
 					seen.add(v);
 				}
 			}
 		}
 		for (Villager v : seen) {
+			if (mistaken(v)) {
+				undress(v);
+				continue;
+			}
 			v.addTag(TAG);
 			dress(v, Climate.at(level, v.blockPosition()));
 		}
@@ -92,7 +102,29 @@ final class Everyday {
 	/** A grown villager no one has dressed or armed: not a guard (a kit's), not already in harness, not a ruler or someone downed. */
 	private static boolean undecided(Villager v) {
 		return v.isAlive() && !v.isBaby() && !v.entityTags().contains(TAG) && !v.hasAttached(Harness.WORN) && !Downed.isGuard(v) && !Downed.isDowned(v)
-			&& !Rulers.is(v) && !fighterOrCamp(v) && v.getAttached(com.jaymoskingdoms.dragons.Disguises.DISGUISE) == null;
+			&& !Rulers.is(v) && !fighterOrCamp(v) && !ownClothes(v) && v.getAttached(com.jaymoskingdoms.dragons.Disguises.DISGUISE) == null;
+	}
+
+	/** One of the Z Fighter's people with outfits of ours (a survivor's crew clothes, a planet's uniform): shirts and hose of this age don't go over them. */
+	static boolean ownClothes(Villager v) {
+		List<String> outfits = ZFighterFolk.outfits(v);
+		return outfits != null && !outfits.isEmpty();
+	}
+
+	/** Dressed here though they have clothes of their own. */
+	private static boolean mistaken(Villager v) {
+		return v.entityTags().contains(TAG) && ownClothes(v);
+	}
+
+	/** This dress comes off {@code v}; anything else in their harness stays. */
+	private static void undress(Villager v) {
+		v.removeTag(TAG);
+		for (Harness.Slot slot : Harness.Slot.values()) {
+			ItemStack worn = Harness.get(v, slot);
+			if (!worn.isEmpty() && PIECES.stream().anyMatch(name -> worn.is(HeraldryArmour.stack(name).getItem()))) {
+				Harness.set(v, slot, ItemStack.EMPTY);
+			}
+		}
 	}
 
 	/** Puts {@code mob}'s everyday dress on it, if it is one of the {@link #SHARE}: a shirt, hose, and for some a hood and a cloak. */

@@ -42,8 +42,9 @@ BLOCKS = [
     (re.compile(r'"minecraft:water\[level=0\]"'), '"minecraft:air"'),
 ]
 REF = re.compile(r'"pomkotsmechs:([a-z0-9_/]+)')
-# the districts the Maw draws (Pomkot's own weights; Lost Cities' standard city as one more district)
-CITYSTYLES = [("factory", 9), ("base", 9), ("quarry", 9), ("megasolar", 9), ("standard", 9),
+# the districts the Maw draws (Lost Cities' standard city as one more; towns the most, and few of the quarries and solar
+# farms, which are mostly bare ground)
+CITYSTYLES = [("factory", 9), ("base", 9), ("quarry", 1), ("megasolar", 3), ("standard", 14),
               ("standard2", 1), ("weatheredcity", 1)]
 
 
@@ -78,7 +79,7 @@ def main(repo):
     style = json.loads(open(os.path.join(src, "worldstyles", "pomkotsworld.json"), encoding="utf-8").read())
     style.pop("citybiomemultipliers")
     style["citystyles"] = [{"citystyle": "pomkotsmechs:" + c, "factor": f} for c, f in CITYSTYLES]
-    style["citystyles"].append({"citystyle": "citystyle_standard", "factor": 9})
+    style["citystyles"].append({"citystyle": "citystyle_standard", "factor": 14})
     # Lost Cities' own oil rig stands in sea too
     style["scattered"]["list"] = [s for s in style["scattered"]["list"]
                                   if s["name"] != "oilrig" and not LEFT_OUT.search(s["name"].split(":")[-1])]

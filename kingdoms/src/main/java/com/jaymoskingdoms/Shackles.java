@@ -53,10 +53,16 @@ import net.minecraft.world.level.block.state.BlockState;
  * captive has acted up ({@link CaptiveConduct#actUp}). Through, they're free and hunted as from a picked lock. A knife
  * (Andy, 2026-12-03: lifted off a captor leaning over a captive faking sick, {@link FeignSick}) saws a chain as well, as
  * many strokes as the slams but quiet: only a captor watching may see it.
+ * <p>
+ * The post itself is a way out too. A captive can break it down with their hands or a tool ({@link #POST_BREAKS} times
+ * through, each as loud as a slam), and a post that is gone for any other reason (burnt with the camp, blown up, broken by
+ * someone else) holds nobody: {@link StoryHard} lets them go as soon as it sees the post isn't {@link #standing}.
  */
 public final class Shackles {
 	/** Slams a chain takes to break (a rock), and strokes a rope takes to saw through; the time (ticks) between each. */
 	static final int CHAIN_SLAMS = 24, ROPE_STROKES = 16, SLAM_COOLDOWN = 10, STROKE_COOLDOWN = 8;
+	/** How many times a captive has to break through their own post before it comes down. */
+	static final int POST_BREAKS = 3;
 	/** A slam's chance to crack a flint or a rock in the hand. */
 	static final float ROCK_CRACK = 0.08F;
 	/** How far (blocks) a slam carries to a captor, and the chance one hears each; a saw stroke's chance to be seen. */
@@ -119,9 +125,12 @@ public final class Shackles {
 			return InteractionResult.PASS;
 		});
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, be) -> {
-			// (the stake doesn't come up while someone is tied to it)
 			Tether tether = player.getAttached(TETHER);
-			return tether == null || !tether.stake().equals(pos);
+			if (tether == null || !tether.stake().equals(pos)) {
+				return true;
+			}
+			// (one tied there some other way, by a lead, can't take the post down; one in a camp's shackle can, blow by blow)
+			return player instanceof ServerPlayer sp && StoryHard.shackled(sp) && crack(sp, tether, state);
 		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> WORN.clear());
 	}
@@ -131,13 +140,41 @@ public final class Shackles {
 		ServerLevel level = player.level();
 		boolean rope = random.nextFloat() < ROPE_CHANCE;
 		BlockPos stake = stakeSpot(level, at);
-		if (stake == null) {
+		if (stake == null && standing(level, at.below())) {
 			stake = at.below();
 		} else {
+			if (stake == null) {
+				// (no room beside them and nothing under them: the post goes in at their feet, so there's always one to hold them)
+				stake = at.below();
+			}
 			level.setBlock(stake, rope ? Blocks.SPRUCE_FENCE.defaultBlockState() : Blocks.COBBLESTONE_WALL.defaultBlockState(), 3);
 		}
 		player.setAttached(TETHER, new Tether(stake, rope));
 		WORN.remove(player.getUUID());
+	}
+
+	/** Whether there's still something at {@code post} to be tied to. One that isn't loaded counts as standing. */
+	static boolean standing(ServerLevel level, BlockPos post) {
+		if (!Loaded.made(level, post)) {
+			return true;
+		}
+		BlockState there = level.getBlockState(post);
+		return !there.isAir() && !there.canBeReplaced();
+	}
+
+	/**
+	 * {@code player} has broken through their own post once: it splits, as loud as a slam on the chain, and holds until the
+	 * wear is enough ({@link #advance}). True once it comes down, and they're loose.
+	 */
+	private static boolean crack(ServerPlayer player, Tether tether, BlockState post) {
+		ServerLevel level = player.level();
+		BlockPos at = tether.stake();
+		level.playSound(null, at, post.getSoundType().getBreakSound(), SoundSource.BLOCKS, 1.2F, 0.7F + player.getRandom().nextFloat() * 0.2F);
+		if (caught(player, false)) {
+			CaptiveConduct.actUp(player, "slam");
+		}
+		int need = (tether.rope() ? ROPE_STROKES : CHAIN_SLAMS) * STROKE;
+		return advance(player, tether, (need + POST_BREAKS - 1) / POST_BREAKS, "breaking", "post");
 	}
 
 	/** Called by Powers (reflection): {@code player} is collared or roped to a stake (their nanites can't come apart). */
