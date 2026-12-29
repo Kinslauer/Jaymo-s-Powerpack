@@ -1,0 +1,11 @@
+# the Gatekeeper's first spells
+- **Five spells** in his real fight (Andy's picks, from his own the-gatekeeper mod), and whoever he's fighting reads each one's name as he begins it:
+  - **Blast:** he levels a palm, a thin line shows where it'll go, and half a second later the ray goes down it. Step out of the line.
+  - **Mystic Volley:** six bolts, one after another, that go out wide and close on where you were standing. Keep moving.
+  - **Eldritch Storm:** seven strikes of lightning, each where you stood, and each place marked nearly a second before. It goes on while he does other things.
+  - **Force Field:** for five and a half seconds nothing reaches him. Every blow wears it, and it goes from green to red; at 50 damage it breaks and he reels. Leave it and it bursts, five blocks round him.
+  - **Decree:** he tells you to go. Heard within ten blocks it hurts, weakens and slows you, and every lesser creature within 22 blocks runs from him for five seconds (yours too).
+- **Three he had already** go by Andy's names in that fight, and look the part: Gripping Bands (his seizing), Passage (his blink), Earthbreaker (his leap).
+- **Never untouchable for long:** his Force Field and his Power Absorber can't come within twelve seconds of each other, and the Kingslayer has neither.
+- **Where they came from:** ask him about the patrons he killed, then what he took from them.
+- `TheGatekeeper` (`BLAST`, `VOLLEY`, `STORM`, `FIELD`, `REEL`, `DECREE`), `MysticBolt`, poses in `TheGatekeeperModel`. A game test for each: it hits what it shows, and it ends. Not played.

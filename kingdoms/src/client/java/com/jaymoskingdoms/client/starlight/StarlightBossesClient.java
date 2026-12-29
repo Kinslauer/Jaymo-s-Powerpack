@@ -16,6 +16,7 @@ public final class StarlightBossesClient {
 		EntityRenderers.register(StarlightBosses.THE_GATEKEEPER, TheGatekeeperRenderer::new);
 		EntityRenderers.register(StarlightBosses.FALSE_GATEKEEPER, TheGatekeeperRenderer::new);
 		EntityRenderers.register(StarlightBosses.GAUNTLET_MISSILE, context -> new ThrownItemRenderer<>(context, 0.55F, true));
+		EntityRenderers.register(StarlightBosses.MYSTIC_BOLT, context -> new ThrownItemRenderer<>(context, 0.7F, true));
 		EntityRenderers.register(StarlightBosses.GATEKEEPER_FIREBALL, context -> new ThrownItemRenderer<>(context, 2.0F, true));
 		ClientPlayNetworking.registerGlobalReceiver(GatekeeperTalk.Open.TYPE, (payload, context) ->
 			context.client().gui.setScreen(new GatekeeperScreen(payload)));
