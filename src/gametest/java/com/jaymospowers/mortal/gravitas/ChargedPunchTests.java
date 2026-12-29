@@ -269,12 +269,14 @@ public final class ChargedPunchTests {
 		});
 		helper.runAfterDelay(2 * ChargedPunch.FULL + 10, () -> {
 			user.setXRot(-90.0F);
-			ChargedPunch.release(helper.getLevel(), user);
+			check(helper, ChargedPunch.release(helper.getLevel(), user), "it goes again");
 		});
 		helper.runAfterDelay(2 * ChargedPunch.FULL + 10 + ChargedPunch.HIT + 1, () -> {
 			ChargedPunch.TEST_CARVERS.remove(user);
 			final float full = GravitasActs.BASE * ChargedPunch.FULL_HARM;
-			check(helper, lost(foe) > full * ChargedPunch.FAR && lost(foe) < full * ChargedPunch.WAVE, "30 blocks off it takes %s of %s", lost(foe), full);
+			check(helper, lost(foe) > full * ChargedPunch.FAR && lost(foe) < full * ChargedPunch.WAVE, "30 blocks off it takes %s of %s: they are %s from the fist, seen %s, alive %s, the land made %s; it went %s, stage %s",
+				lost(foe), full, foe.position().subtract(user.position()), user.hasLineOfSight(foe), foe.isAlive() && !foe.isRemoved(),
+				com.jaymospowers.core.Loaded.made(helper.getLevel(), user.blockPosition()), user.getLookAngle(), user.hasAttached(ChargedPunch.WIND) ? user.getAttached(ChargedPunch.WIND).stage() : -1);
 			check(helper, ChargedPunch.share(ChargedPunch.FAR_REACH) == ChargedPunch.FAR && ChargedPunch.share(5.0) == ChargedPunch.WAVE, "a quarter at the far end, half close by");
 			foe.discard();
 			helper.succeed();
