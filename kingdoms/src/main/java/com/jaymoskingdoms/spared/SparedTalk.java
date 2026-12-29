@@ -54,6 +54,8 @@ public final class SparedTalk {
 			case SEER -> tell(level, player, speaker, "seer");
 			case BUYER, SELLER -> trade(level, player, speaker, now, post.side());
 			case ROBBER -> robber(level, player, speaker);
+			case FOREMAN -> foreman(level, player, speaker, now, post);
+			case BOSS -> tell(level, player, speaker, SparedFoundry.free(level) ? "boss.free" : "boss");
 			case CLERK -> clerk(level, player, speaker, now);
 			case LORD -> lord(level, player, speaker, now);
 			case HEAD -> head(level, player, speaker, now);
@@ -124,6 +126,26 @@ public final class SparedTalk {
 			tell(level, player, speaker, "robber.goes");
 			SparedRoad.gone(level, level.getGameTime());
 		})));
+	}
+
+	/** Work at the foundry under a name that isn't yours, and what it's worth at the end of the day. */
+	private static void foreman(ServerLevel level, ServerPlayer player, LivingEntity speaker, Standing now, Post post) {
+		if (!SparedFoundry.named(player, now)) {
+			menu(player, speaker, words("foreman"), List.of(new Answer(you("false_name"), () -> {
+				SparedFoundry.hire(player);
+				tell(level, player, speaker, "foreman.hired", SparedFoundry.LOADS);
+			}), new Answer(you("bye"), () -> line(level, player, speaker, post))));
+			return;
+		}
+		int done = SparedFoundry.loads(now);
+		if (done >= SparedFoundry.LOADS) {
+			SparedFoundry.wage(player);
+			tell(level, player, speaker, "foreman.paid");
+		} else if (done < 0) {
+			tell(level, player, speaker, "foreman.tomorrow");
+		} else {
+			tell(level, player, speaker, "foreman.left", SparedFoundry.LOADS - done);
+		}
 	}
 
 	private static void trade(ServerLevel level, ServerPlayer player, LivingEntity speaker, Standing now, Side side) {
@@ -224,6 +246,18 @@ public final class SparedTalk {
 	private static void job(ServerLevel level, ServerPlayer player, LivingEntity speaker, Standing now, Side side, @org.jspecify.annotations.Nullable Answer more) {
 		String who = side == Side.EAST ? "clerk" : "head";
 		if (!now.job.isEmpty()) {
+			if (now.job.equals("foundry")) {
+				if (SparedFoundry.parts(player) >= SparedFoundry.WANTS) {
+					SparedFoundry.hand(player);
+					SparedLaw.done(player, side);
+					tell(level, player, speaker, "head.foundry.paid");
+				} else {
+					menu(player, speaker, words("head.foundry.left", SparedFoundry.WANTS - SparedFoundry.parts(player)), List.of(new Answer(you("band"), () ->
+						tell(level, player, speaker, SparedFoundry.band(level, player) ? "head.foundry.band" : "head.foundry.nobody")), new Answer(you("bye"), () -> {
+						})));
+				}
+				return;
+			}
 			boolean bread = now.job.equals("bread");
 			if (bread ? count(player) >= LOAVES : SparedLaw.left(now) == 0) {
 				if (bread) {
@@ -246,6 +280,12 @@ public final class SparedTalk {
 				answers.add(new Answer(you("bread"), () -> {
 					SparedLaw.take(player, "bread");
 					tell(level, player, speaker, "head.bread", LOAVES);
+				}));
+				answers.add(new Answer(you("foundry"), () -> {
+					SparedLaw.take(player, "foundry");
+					menu(player, speaker, words("head.foundry", SparedFoundry.WANTS), List.of(new Answer(you("band"), () ->
+						tell(level, player, speaker, SparedFoundry.band(level, player) ? "head.foundry.band" : "head.foundry.nobody")),
+						new Answer(you("alone"), () -> tell(level, player, speaker, "head.foundry.alone"))));
 				}));
 			}
 		}

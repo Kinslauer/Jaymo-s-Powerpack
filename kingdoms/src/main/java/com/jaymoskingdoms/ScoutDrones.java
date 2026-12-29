@@ -65,6 +65,8 @@ public final class ScoutDrones {
 	static final int GUARDS_MOST = 4, WORD_EVERY = 200;
 	/** How hard the core is thrown (blocks a tick). */
 	static final double THROW = 0.9;
+	/** Sent by the east of the Spared ({@code spared.SparedFoundry}), which is no realm of ours. */
+	public static final int SPARED = -77;
 	private static final String REALM = "scout_realm", SENDER = "scout_sender";
 
 	public static EntityType<ScoutDrone> DRONE;
@@ -119,12 +121,15 @@ public final class ScoutDrones {
 
 	/** Whether {@code who} is still on the land of whoever sent the drone ({@code realm}), as a stranger. */
 	static boolean over(ServerLevel level, int realm, ServerPlayer who) {
+		if (realm == SPARED) {
+			return com.jaymoskingdoms.spared.SparedFoundry.follows(who);
+		}
 		Faction land = strange(level, who), from = Factions.get(level.getServer(), realm);
 		return land != null && from != null && Wars.warTop(level.getServer(), land).id() == Wars.warTop(level.getServer(), from).id();
 	}
 
 	/** Whether {@code realm} has had a drone thrown back by {@code who} and still minds it. */
-	static boolean warned(ServerPlayer who, int realm) {
+	public static boolean warned(ServerPlayer who, int realm) {
 		return who.getAttachedOrElse(WARNED, Map.of()).getOrDefault(Integer.toString(realm), 0L) > Factions.level(who.level().getServer()).getGameTime();
 	}
 
@@ -175,13 +180,22 @@ public final class ScoutDrones {
 
 	/** One of {@code realm}'s, at {@code at}, after {@code prey}. */
 	static @Nullable ScoutDrone loose(ServerLevel level, Vec3 at, Faction realm, @Nullable UUID prey) {
+		return loose(level, at, realm.id(), realm.name(), prey);
+	}
+
+	/** One of the Spared's, at {@code at}, after {@code prey}. */
+	public static @Nullable ScoutDrone spared(ServerLevel level, Vec3 at, @Nullable UUID prey) {
+		return loose(level, at, SPARED, Component.translatable("entity.jaymoskingdoms.spared_drone").getString(), prey);
+	}
+
+	private static @Nullable ScoutDrone loose(ServerLevel level, Vec3 at, int realm, String sender, @Nullable UUID prey) {
 		ScoutDrone drone = DRONE.create(level, EntitySpawnReason.TRIGGERED);
 		if (drone == null) {
 			return null;
 		}
 		drone.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
-		drone.realm = realm.id();
-		drone.sender = realm.name();
+		drone.realm = realm;
+		drone.sender = sender;
 		drone.prey = prey;
 		level.addFreshEntity(drone);
 		return drone;
@@ -192,6 +206,10 @@ public final class ScoutDrones {
 	/** It has had a good look at {@code who}: word goes out, and the bell rings if they are of the other side. */
 	static void saw(ServerLevel level, ScoutDrone drone, ServerPlayer who) {
 		level.playSound(null, drone.getX(), drone.getY(), drone.getZ(), SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.NEUTRAL, 1.0F, 1.6F);
+		if (drone.realm == SPARED) {
+			com.jaymoskingdoms.spared.SparedFoundry.saw(level, who);
+			return;
+		}
 		MinecraftServer server = level.getServer();
 		Faction land = Factions.at(server, level, who.blockPosition()), theirs = Factions.of(server, who.getUUID());
 		if (land != null && theirs != null && level.isPositionEntityTicking(land.seat())
@@ -244,12 +262,14 @@ public final class ScoutDrones {
 
 	/** {@code who} throws {@code core} back: it rights itself, goes home, and its realm lets them be a while. Null if it won't fly. */
 	static @Nullable ScoutDrone throwBack(ServerLevel level, ServerPlayer who, ItemStack core) {
-		Faction from = Factions.get(level.getServer(), realm(core));
-		if (from == null || from.fallen() || level != Factions.level(level.getServer())) {
+		boolean spared = realm(core) == SPARED;
+		Faction from = spared ? null : Factions.get(level.getServer(), realm(core));
+		if (spared ? !com.jaymoskingdoms.spared.Spared.in(level) : from == null || from.fallen() || level != Factions.level(level.getServer())) {
 			return null;
 		}
 		Vec3 look = who.getLookAngle();
-		ScoutDrone drone = loose(level, who.getEyePosition().add(look.scale(0.8)).add(0.0, -0.3, 0.0), from, null);
+		Vec3 at = who.getEyePosition().add(look.scale(0.8)).add(0.0, -0.3, 0.0);
+		ScoutDrone drone = from == null ? spared(level, at, null) : loose(level, at, from, null);
 		if (drone == null) {
 			return null;
 		}
@@ -258,7 +278,7 @@ public final class ScoutDrones {
 		Map<String, Long> warned = new HashMap<>(who.getAttachedOrElse(WARNED, Map.of()));
 		long now = level.getGameTime();
 		warned.values().removeIf(until -> until <= now);
-		warned.put(Integer.toString(Wars.warTop(level.getServer(), from).id()), now + WARNED_TICKS);
+		warned.put(Integer.toString(from == null ? SPARED : Wars.warTop(level.getServer(), from).id()), now + WARNED_TICKS);
 		who.setAttached(WARNED, Map.copyOf(warned));
 		level.playSound(null, who.getX(), who.getY(), who.getZ(), SoundEvents.COPPER_BULB_TURN_ON, SoundSource.PLAYERS, 1.0F, 1.2F);
 		return drone;
