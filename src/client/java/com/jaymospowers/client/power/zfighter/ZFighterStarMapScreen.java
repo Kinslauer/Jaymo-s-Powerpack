@@ -435,9 +435,12 @@ public class ZFighterStarMapScreen extends Screen {
 		}
 	}
 
-	/** The world an incursion is falling on, ringed in red, and the other world coming in at it from its own side. */
+	/** Each world an incursion is falling on, ringed in red, and the other world coming in at it from its own side. */
 	private void falling(GuiGraphicsExtractor graphics) {
-		Incursion.State state = Incursion.seen();
+		Incursion.seen().forEach(state -> falling(graphics, state));
+	}
+
+	private void falling(GuiGraphicsExtractor graphics, Incursion.State state) {
 		Vec3 from = Incursion.centre(state), to = state.on() ? SpaceFlight.centre(state.target()) : null;
 		if (from == null || to == null || !shown(state.target()) || com.jaymospowers.power.zfighter.farshore.ShoreWorld.is(state.target()) != this.shore) {
 			return;

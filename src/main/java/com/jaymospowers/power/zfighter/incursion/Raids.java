@@ -2,7 +2,9 @@ package com.jaymospowers.power.zfighter.incursion;
 
 import com.jaymospowers.JaymosPowers;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
@@ -56,12 +58,12 @@ public final class Raids {
 	public static EntityType<RaidBomber> BOMBER;
 	public static EntityType<RaidBomb> BOMB;
 
-	private record Coming(UUID over, int at, boolean bombs) {
+	private record Coming(UUID over, int world, int at, boolean bombs) {
 	}
 
 	private static final List<Coming> COMING = new ArrayList<>();
-	/** The next raid, by the server's ticks; 0 until it's closing in. */
-	private static int next;
+	/** The next raid on each world that one's closing in on, by the server's ticks. */
+	private static final Map<Integer, Integer> NEXT = new HashMap<>();
 
 	private Raids() {
 	}
@@ -79,22 +81,20 @@ public final class Raids {
 
 	static void forget() {
 		COMING.clear();
-		next = 0;
+		NEXT.clear();
 	}
 
 	static void tick(MinecraftServer server) {
-		Incursion.State state = Incursion.state(server);
-		if (!state.on()) {
-			if (next != 0 || !COMING.isEmpty()) {
-				forget();
-			}
+		if (!Incursion.falling(server)) {
+			forget();
 			return;
 		}
-		StarGun.tick(server, state);
 		int now = server.getTickCount();
+		NEXT.keySet().removeIf(world -> !Incursion.state(server, world).on());
 		for (Coming raid : List.copyOf(COMING)) {
 			ServerPlayer over = server.getPlayerList().getPlayer(raid.over());
-			if (over == null || !over.isAlive() || over.level() != Incursion.level(server, state.target())) {
+			Incursion.State state = Incursion.state(server, raid.world());
+			if (!state.on() || over == null || !over.isAlive() || over.level() != Incursion.level(server, raid.world())) {
 				COMING.remove(raid);
 			} else if (now >= raid.at()) {
 				COMING.remove(raid);
@@ -108,15 +108,24 @@ public final class Raids {
 				horns(over);
 			}
 		}
-		if (!state.closing()) {
-			return;
+		for (Incursion.State state : Incursion.all(server)) {
+			StarGun.tick(server, state);
+			// (its last shot may have ended it)
+			if (state.closing() && Incursion.state(server, state.target()).on()) {
+				sends(server, state, now);
+			}
 		}
+	}
+
+	/** On toward the next raid on the world {@code state} is falling on. */
+	private static void sends(MinecraftServer server, Incursion.State state, int now) {
 		RandomSource random = server.overworld().getRandom();
-		if (next == 0) {
+		Integer next = NEXT.get(state.target());
+		if (next == null) {
 			// (the first comes soon after it starts to close in)
-			next = now + LEAST / 4 + random.nextInt(LEAST / 4);
+			NEXT.put(state.target(), now + LEAST / 4 + random.nextInt(LEAST / 4));
 		} else if (now >= next) {
-			next = now + LEAST + random.nextInt(MOST - LEAST);
+			NEXT.put(state.target(), now + LEAST + random.nextInt(MOST - LEAST));
 			ServerLevel level = Incursion.level(server, state.target());
 			List<ServerPlayer> there = level == null ? List.of() : level.players().stream().filter(p -> p.isAlive() && !p.isSpectator()).toList();
 			if (!there.isEmpty()) {
@@ -127,7 +136,7 @@ public final class Raids {
 
 	/** Sounds the horns over {@code player}: bombers, or a landing party. */
 	static void begin(ServerPlayer player, boolean bombs) {
-		COMING.add(new Coming(player.getUUID(), player.level().getServer().getTickCount() + WARNING, bombs));
+		COMING.add(new Coming(player.getUUID(), Incursion.on(player.level()).target(), player.level().getServer().getTickCount() + WARNING, bombs));
 		horns(player);
 	}
 

@@ -27,8 +27,8 @@ public final class FallingSky {
 		if (!level.isClientSide()) {
 			return 0.0F;
 		}
-		Incursion.State state = Incursion.seen();
-		if (!state.closing() || !on(level, state.target())) {
+		Incursion.State state = Incursion.seen(level);
+		if (!state.closing()) {
 			return 0.0F;
 		}
 		return (float) Mth.clamp(1.0 - state.gap() / Incursion.CLOSING, 0.0, 1.0);

@@ -1,6 +1,7 @@
 package com.jaymospowers.power.zfighter.farwatch;
 
 import com.jaymospowers.core.gifted.Gifted;
+import com.jaymospowers.power.zfighter.SpaceFlight;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
@@ -38,12 +39,13 @@ public final class FarwatchTests {
 		final Farwatch.Roll was = Farwatch.roll(server);
 		try {
 			Farwatch.set(server, Farwatch.Roll.FULL);
-			FarwatchMeetings.come(server, java.util.List.of("dunna", "ondric", "oskar"));
-			final double slowed = FarwatchMeetings.pace(server, 0.6F, 20);
+			FarwatchMeetings.come(server, SpaceFlight.HOME, java.util.List.of("dunna", "ondric", "oskar"));
+			check(helper, FarwatchMeetings.pace(server, com.jaymospowers.power.zfighter.ZFighterSpace.GLACIA, 0.6F, 20) == 1.0, "the other one falling shouldn't be slowed by them");
+			final double slowed = FarwatchMeetings.pace(server, SpaceFlight.HOME, 0.6F, 20);
 			check(helper, slowed > 0.8 && slowed < 0.9, "Dunna should slow it, to %s", slowed);
-			check(helper, FarwatchMeetings.woundBack(server, 0.8F) > 0.0, "Oskar should wind it back when it's near");
-			check(helper, FarwatchMeetings.woundBack(server, 0.8F) == 0.0, "but only once");
-			check(helper, FarwatchMeetings.pace(server, 0.95F, 20) == 0.0 && FarwatchMeetings.pace(server, 0.95F, 20) == 0.0, "Ondric should hold it");
+			check(helper, FarwatchMeetings.woundBack(server, SpaceFlight.HOME, 0.8F) > 0.0, "Oskar should wind it back when it's near");
+			check(helper, FarwatchMeetings.woundBack(server, SpaceFlight.HOME, 0.8F) == 0.0, "but only once");
+			check(helper, FarwatchMeetings.pace(server, SpaceFlight.HOME, 0.95F, 20) == 0.0 && FarwatchMeetings.pace(server, SpaceFlight.HOME, 0.95F, 20) == 0.0, "Ondric should hold it");
 			check(helper, !Farwatch.roll(server).gone(Farwatch.Who.ONDRIC), "the first time shouldn't kill him");
 		} finally {
 			server.overworld().removeAttached(FarwatchMeetings.FALL);

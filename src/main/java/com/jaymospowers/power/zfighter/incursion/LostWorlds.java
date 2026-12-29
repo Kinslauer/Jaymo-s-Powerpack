@@ -85,7 +85,7 @@ public final class LostWorlds {
 	static void mend(MinecraftServer server) {
 		int lost = all(server);
 		server.overworld().setAttached(LOST, lost & lost - 1);
-		Incursion.set(server, Incursion.state(server));
+		Incursion.tell(server);
 	}
 
 	/** (An operator's) it's whole again. */

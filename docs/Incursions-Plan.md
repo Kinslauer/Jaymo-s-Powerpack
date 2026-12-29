@@ -129,5 +129,8 @@ chat. No player commands; operators have `/incursion`. Reason only (Vanilla+ has
    - Built: the pace (`Pace`): a landing brings the next one sooner, one stopped wins some of it back, half as often with the Gatekeeper dead,
      about one in eight with no warning; stars go out for worlds lost, and for worlds broken with people on them (Kingdoms `StarsOut`); town bells
      count down the last day (Kingdoms `SkyBells`); only whoever broke a living world answers for its people.
+   - Built: two at once (`Falls`, `Comings#second`, `Pace#two`). Never with the first three, then about one in six has a second over another of our worlds, a few
+     hours to a day after the first. Each has its own clock, ground, raids, gun, prize and end. The Farwatch can only be at one of them, and four
+     of the gifted at most go up altogether. How the Overworld's own ended is kept apart, as the lands join by it.
    - Invented along the way, for Andy to change: a tenth of the stars for each world, a mended world has its stars back, and the
      constellations' own stars never go; twelve strokes at first, one fewer every two hours; what people say of his death.

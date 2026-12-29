@@ -845,7 +845,7 @@ public final class ZFighterKi {
 		if (bolt.kind == SPIRIT && ++bolt.age < SPIRIT_FALL_LIMIT) {
 			if (bolt.age == SPIRIT_FALL_AFTER && Blows.aimedAt(level, to, bolt.velocity)) {
 				// thrown at the other world in the sky: on out to it
-				Blows.fromGround(owner, bolt.burst * bolt.burst * SPIRIT_SKY_SHARE);
+				Blows.fromGround(level, owner, bolt.burst * bolt.burst * SPIRIT_SKY_SHARE);
 				burst(owner, bolt, to);
 				return false;
 			}

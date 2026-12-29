@@ -9,7 +9,9 @@ import com.jaymospowers.power.zfighter.wroth.Wroth;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -61,7 +63,8 @@ import org.jspecify.annotations.Nullable;
  * stilled, which takes {@link #STILL} ticks at its side with everyone left coming for you, and sends the world back whole.
  * <p>
  * It is one dimension, kept for all of them: each incursion comes down on fresh ground of it ({@link #APART} chunks along), a
- * living world on one side and a dead one on the other. Nobody sleeps there, and when it's over everyone on it is out in the
+ * living world on one side and a dead one on the other. Two that fall at once have a stretch of it each, and which of them
+ * somebody is on goes by where they stand ({@link #at}). Nobody sleeps there, and when it's over everyone on it is out in the
  * dark again.
  */
 public final class Landing {
@@ -83,7 +86,7 @@ public final class Landing {
 	/** Soldiers: how often more come (ticks), how many round each of you at most, and from how near and far (blocks). */
 	private static final int SOLDIERS_EVERY = 100, SOLDIERS_MOST = 7;
 	private static final double SOLDIERS_NEAR = 14.0, SOLDIERS_FAR = 26.0;
-	/** What it counts for toward the prize ({@link Blows#DEEDS}): a champion beaten, the heart, and being there as it's broken. */
+	/** What it counts for toward the prize ({@link Falls.Fall#deeds}): a champion beaten, the heart, and being there as it's broken. */
 	private static final float CHAMPION_DEED = 0.15F, HEART_DEED = 0.4F, THERE_DEED = 0.1F;
 	/** How often it's looked over (ticks). */
 	private static final int EVERY = 5;
@@ -114,15 +117,20 @@ public final class Landing {
 		}
 	}
 
+	/** The last ground given out, so the next is further along. (A save from when only one could fall has all of that one's here.) */
 	public static final AttachmentType<Site> SITE = AttachmentRegistry.create(JaymosPowers.id("falling_world_site"), b -> b.persistent(Site.CODEC));
 
 	static Block HEART;
 
-	/** Who is stilling the heart, and for how long they have (ticks). */
-	private static @Nullable UUID stiller;
-	private static int stilled;
-	/** Where the last one hung, for whoever is still on it when it's over. */
-	private static @Nullable Vec3 beside;
+	/** Somebody stilling a heart, and for how long they have (ticks). */
+	private record Stilling(UUID by, int ticks) {
+	}
+
+	/** Whoever is stilling each heart, by the world it's falling on. */
+	private static final Map<Integer, Stilling> STILLING = new HashMap<>();
+	/** Where each hung, by its stretch (the Wroth's own world: {@link #OWN}), for whoever is still on it when it's over. */
+	private static final Map<Integer, Vec3> BESIDE = new HashMap<>();
+	private static final int OWN = -1;
 
 	private Landing() {
 	}
@@ -135,32 +143,58 @@ public final class Landing {
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> fell(entity, source.getEntity()));
 		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
 			if (state.is(HEART) && player instanceof ServerPlayer breaker) {
-				Blows.remember(breaker.level().getServer(), breaker, HEART_DEED);
-				Aftermath.breaks(breaker.level().getServer(), breaker.getUUID(), 1.0F);
+				MinecraftServer server = breaker.level().getServer();
+				int world = at(breaker.level(), Vec3.atCenterOf(pos)).target();
+				Blows.remember(server, world, breaker, HEART_DEED);
+				Aftermath.breaks(server, world, breaker.getUUID(), 1.0F);
 			}
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
-			stiller = null;
-			stilled = 0;
-			beside = null;
+			STILLING.clear();
+			BESIDE.clear();
 		});
 	}
 
 	// ---------------------------------------------------------------- where things are
 
-	static Site site(MinecraftServer server) {
-		return server.overworld().getAttachedOrElse(SITE, Site.FIRST);
+	/** The ground of the one falling on {@code world}. */
+	static Site site(MinecraftServer server, int world) {
+		Falls.Fall fall = Falls.on(server, world);
+		return fall == null ? Site.FIRST : fall.site();
 	}
 
-	private static void set(MinecraftServer server, Site site) {
-		server.overworld().setAttached(SITE, site);
+	private static void set(MinecraftServer server, int world, Site site) {
+		Falls.change(server, world, f -> f.with(site));
 	}
 
 	/** Fresh ground, for one that's just begun. */
-	static void fresh(MinecraftServer server) {
-		set(server, new Site(site(server).stretch() + 1, false, 0, 0));
-		stiller = null;
-		stilled = 0;
+	static Site fresh(MinecraftServer server) {
+		Site next = new Site(server.overworld().getAttachedOrElse(SITE, Site.FIRST).stretch() + 1, false, 0, 0);
+		server.overworld().setAttached(SITE, next);
+		return next;
+	}
+
+	/** Which stretch of the dimension {@code at} is on. */
+	static int stretch(ServerLevel level, Vec3 at) {
+		return level.dimension() == Wroth.LEVEL ? OWN : Math.round(Mth.floor(at.x / 16.0) / (float) APART);
+	}
+
+	/** The one that's falling with {@code at} in {@code level} on it, or {@link Incursion.State#QUIET}: that ground's own is over, or was never one. */
+	public static Incursion.State at(ServerLevel level, Vec3 at) {
+		if (on(level)) {
+			int stretch = stretch(level, at);
+			for (Falls.Fall fall : Falls.all(level.getServer())) {
+				if (stretch == (fall.state().what() == Incursion.Kind.WROTH ? OWN : fall.site().stretch())) {
+					return fall.state();
+				}
+			}
+		}
+		return Incursion.State.QUIET;
+	}
+
+	/** Everyone who's on {@code state}'s world. */
+	public static List<ServerPlayer> there(ServerLevel level, Incursion.State state) {
+		return level.players().stream().filter(p -> state.on() && at(level, p.position()).target() == state.target()).toList();
 	}
 
 	/** The middle of its city (chunk x, z). */
@@ -168,9 +202,9 @@ public final class Landing {
 		return new int[] {site.stretch() * APART, kind == Incursion.Kind.DEAD ? APART : 0};
 	}
 
-	/** The world that's falling, to stand on: the Wroth's own if it's that one, else {@link #WORLD}. */
-	public static @Nullable ServerLevel level(MinecraftServer server) {
-		return server.getLevel(Incursion.state(server).what() == Incursion.Kind.WROTH ? Wroth.LEVEL : WORLD);
+	/** {@code state}'s world, to stand on: the Wroth's own if it's that one, else {@link #WORLD}. */
+	public static @Nullable ServerLevel level(MinecraftServer server, Incursion.State state) {
+		return server.getLevel(state.what() == Incursion.Kind.WROTH ? Wroth.LEVEL : WORLD);
 	}
 
 	/** Whether {@code level} is one that falls. */
@@ -192,20 +226,19 @@ public final class Landing {
 		if (state.what() == Incursion.Kind.WROTH) {
 			return Wroth.middle(server).atY(floor(server, state) + 4);
 		}
-		int[] city = city(site(server), state.what());
+		int[] city = city(site(server, state.target()), state.what());
 		return heart(city[0], city[1]);
 	}
 
-	/** Where you come into its air from space, by the way you were heading: in the top of the Wroth's sky, which is as deep as ours. */
-	public static Vec3 arrival(MinecraftServer server, Vec3 heading) {
-		Vec3 low = over(server, heading);
-		ServerLevel wroth = Incursion.state(server).what() == Incursion.Kind.WROTH ? Wroth.level(server) : null;
+	/** Where you come into {@code state}'s air from space, by the way you were heading: in the top of the Wroth's sky, which is as deep as ours. */
+	public static Vec3 arrival(MinecraftServer server, Incursion.State state, Vec3 heading) {
+		Vec3 low = over(server, state, heading);
+		ServerLevel wroth = state.what() == Incursion.Kind.WROTH ? Wroth.level(server) : null;
 		return wroth == null ? low : new Vec3(low.x, SpaceFlight.exitY(wroth) - SpaceFlight.HOME_BELOW_GATE, low.z);
 	}
 
 	/** In its air not far over its streets, by the way you were heading. */
-	private static Vec3 over(MinecraftServer server, Vec3 heading) {
-		Incursion.State state = Incursion.state(server);
+	private static Vec3 over(MinecraftServer server, Incursion.State state, Vec3 heading) {
 		Vec3 heart = Vec3.atCenterOf(heart(server, state));
 		Vec3 flat = new Vec3(heading.x, 0.0, heading.z);
 		flat = flat.lengthSqr() < 1.0E-4 ? new Vec3(1.0, 0.0, 0.0) : flat.normalize();
@@ -213,8 +246,8 @@ public final class Landing {
 	}
 
 	/** Flat open ground near its city for a ship to be set down on, by the way in. */
-	public static @Nullable BlockPos ground(MinecraftServer server, ServerLevel level) {
-		Vec3 heart = Vec3.atCenterOf(heart(server, Incursion.state(server)));
+	public static @Nullable BlockPos ground(MinecraftServer server, ServerLevel level, Incursion.State state) {
+		Vec3 heart = Vec3.atCenterOf(heart(server, state));
 		RandomSource random = level.getRandom();
 		for (int i = 0; i < 40; i++) {
 			double a = random.nextDouble() * Math.PI * 2.0, r = 50.0 + random.nextDouble() * 60.0;
@@ -233,20 +266,20 @@ public final class Landing {
 		player.removeAttached(Lifts.WAY);
 	}
 
-	/** Where you come out into deep space, up out of its air. */
-	public static Vec3 out(MinecraftServer server) {
-		Vec3 now = Incursion.beside(Incursion.state(server));
-		return now != null ? now : beside != null ? beside : SpaceFlight.homeExit(0.0, 0.0);
+	/** Where you come out into deep space, up out of the air over {@code from} in {@code level}. */
+	public static Vec3 out(ServerLevel level, Vec3 from) {
+		Vec3 now = Incursion.beside(at(level, from));
+		return now != null ? now : BESIDE.getOrDefault(stretch(level, from), SpaceFlight.homeExit(0.0, 0.0));
 	}
 
-	/** Puts {@code player} in its air (operators' {@code /incursion land}). False if nothing's falling. */
-	static boolean drop(ServerPlayer player) {
+	/** Puts {@code player} in {@code state}'s air (operators' {@code /incursion land} too). False if it isn't falling. */
+	static boolean drop(ServerPlayer player, Incursion.State state) {
 		MinecraftServer server = player.level().getServer();
-		ServerLevel level = level(server);
-		if (level == null || !Incursion.state(server).on()) {
+		ServerLevel level = level(server, state);
+		if (level == null || !state.on()) {
 			return false;
 		}
-		Vec3 at = over(server, player.getLookAngle());
+		Vec3 at = over(server, state, player.getLookAngle());
 		player.stopRiding();
 		player.teleportTo(level, at.x, at.y, at.z, Set.of(), player.getYRot(), player.getXRot(), true);
 		player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 400, 0, false, false, true));
@@ -259,29 +292,37 @@ public final class Landing {
 		if (server.getTickCount() % EVERY != 0) {
 			return;
 		}
-		Incursion.State state = Incursion.state(server);
-		ServerLevel level = state.on() ? level(server) : null;
-		for (ServerLevel other : new ServerLevel[] {server.getLevel(WORLD), Wroth.level(server)}) {
-			if (other != null && other != level) {
-				clear(server, other);
+		for (ServerLevel level : new ServerLevel[] {server.getLevel(WORLD), Wroth.level(server)}) {
+			if (level != null && !level.players().isEmpty()) {
+				clear(server, level);
 			}
 		}
-		if (level == null) {
-			return;
+		for (Falls.Fall fall : Falls.all(server)) {
+			ServerLevel level = level(server, fall.state());
+			if (level != null) {
+				tick(server, level, fall.state(), fall.site());
+			}
 		}
-		beside = Incursion.beside(state);
-		if (level.players().isEmpty()) {
-			stiller = null;
-			stilled = 0;
+	}
+
+	/** One of them, with whoever is on it. */
+	private static void tick(MinecraftServer server, ServerLevel level, Incursion.State state, Site site) {
+		Vec3 beside = Incursion.beside(state);
+		if (beside != null) {
+			BESIDE.put(state.what() == Incursion.Kind.WROTH ? OWN : site.stretch(), beside);
+		}
+		List<ServerPlayer> there = there(level, state);
+		if (there.isEmpty()) {
+			STILLING.remove(state.target());
 			return;
 		}
 		if (!heart(server, level, state)) {
 			return;
 		}
-		champions(server, level, state);
+		champions(server, level, state, there);
 		if (server.getTickCount() % SOLDIERS_EVERY == 0) {
-			for (ServerPlayer player : List.copyOf(level.players())) {
-				soldiers(level, player, state.what());
+			for (ServerPlayer player : there) {
+				soldiers(level, player, state);
 			}
 		}
 		still(server, level, state);
@@ -291,20 +332,21 @@ public final class Landing {
 		return player.level().dimension() == Wroth.LEVEL && Wroth.stays(player);
 	}
 
-	/** It's over: whoever was on it is out in the dark where it hung, and its fighters are gone. */
+	/** Any that's over: whoever was on it is out in the dark where it hung, and its fighters are gone. */
 	private static void clear(MinecraftServer server, ServerLevel level) {
-		if (level.players().stream().allMatch(Landing::stays)) {
+		List<ServerPlayer> left = level.players().stream().filter(p -> !at(level, p.position()).on()).toList();
+		if (left.stream().allMatch(Landing::stays)) {
 			return;
 		}
 		List<Entity> fighters = new ArrayList<>();
 		for (Entity entity : level.getAllEntities()) {
-			if (entity.entityTags().contains(TAG)) {
+			if (entity.entityTags().contains(TAG) && !at(level, entity.position()).on()) {
 				fighters.add(entity);
 			}
 		}
 		fighters.forEach(Entity::discard);
-		Vec3 at = out(server);
-		for (ServerPlayer player : List.copyOf(level.players())) {
+		for (ServerPlayer player : left) {
+			Vec3 at = out(level, player.position());
 			if (!stays(player)) {
 				Wroth.forgetBed(player);
 			}
@@ -321,14 +363,14 @@ public final class Landing {
 		if (!level.isLoaded(at)) {
 			return true;
 		}
-		Site site = site(server);
+		Site site = site(server, state.target());
 		BlockState now = level.getBlockState(at);
 		if (site.heart() && site.open() && !now.is(HEART)) {
 			level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, true, false, at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, 4, 2.0, 2.0, 2.0, 0.0);
 			// (whoever stood on it as it went had a hand in it, blast or pick)
-			level.players().forEach(player -> {
-				Blows.remember(server, player, THERE_DEED);
-				FarwatchJoining.heart(player);
+			there(level, state).forEach(player -> {
+				Blows.remember(server, state.target(), player, THERE_DEED);
+				FarwatchJoining.heart(player, state.target());
 			});
 			Endings.broken(server, state);
 			return false;
@@ -357,7 +399,7 @@ public final class Landing {
 			level.setBlockAndUpdate(at, wanted);
 		}
 		if (!site.heart()) {
-			set(server, new Site(site.stretch(), true, site.shown(), site.fallen()));
+			set(server, state.target(), new Site(site.stretch(), true, site.shown(), site.fallen()));
 		}
 		return true;
 	}
@@ -369,8 +411,8 @@ public final class Landing {
 		return entity.entityTags().stream().anyMatch(tag -> tag.startsWith(CHAMPION));
 	}
 
-	private static void champions(MinecraftServer server, ServerLevel level, Incursion.State state) {
-		Site site = site(server);
+	private static void champions(MinecraftServer server, ServerLevel level, Incursion.State state, List<ServerPlayer> there) {
+		Site site = site(server, state.target());
 		BlockPos heart = heart(server, state);
 		int[] city = {heart.getX() >> 4, heart.getZ() >> 4};
 		int floor = floor(server, state);
@@ -382,7 +424,7 @@ public final class Landing {
 			// (the crossing at the corner of that chunk)
 			int x = (city[0] + STANDS[i][0]) * 16 + 2, z = (city[1] + STANDS[i][1]) * 16 + 2;
 			ServerPlayer near = null;
-			for (ServerPlayer player : level.players()) {
+			for (ServerPlayer player : there) {
 				if (!player.isSpectator() && Math.hypot(player.getX() - x, player.getZ() - z) < SHOWS && Math.abs(player.getY() - floor) < SHOWS) {
 					near = player;
 				}
@@ -395,7 +437,7 @@ public final class Landing {
 			}
 			show(level, state, i, x, z);
 			site = new Site(site.stretch(), site.heart(), site.shown() | bit, site.fallen());
-			set(server, site);
+			set(server, state.target(), site);
 		}
 	}
 
@@ -408,7 +450,7 @@ public final class Landing {
 	private static void show(ServerLevel level, Incursion.State state, int index, int x, int z) {
 		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
 		boolean living = state.what() != Incursion.Kind.DEAD;
-		int name = Math.floorMod(site(level.getServer()).stretch() * CHAMPIONS + index, NAMES);
+		int name = Math.floorMod(site(level.getServer(), state.target()).stretch() * CHAMPIONS + index, NAMES);
 		ZFighterRogue champion = ZFighterRogue.foe(level, new Vec3(x + 0.5, y, z + 0.5),
 			Component.translatable("entity.jaymospowers.falling_world." + (state.what() == Incursion.Kind.WROTH ? "wroth." : living ? "champion." : "tyrant.") + name));
 		if (champion == null) {
@@ -425,8 +467,8 @@ public final class Landing {
 	}
 
 	/** A few more of its soldiers for {@code player}, out of the streets round them. */
-	private static void soldiers(ServerLevel level, ServerPlayer player, Incursion.Kind kind) {
-		if (player.isSpectator() || player.isCreative() || player.getY() > floor(level.getServer(), Incursion.state(level.getServer())) + 40) {
+	private static void soldiers(ServerLevel level, ServerPlayer player, Incursion.State state) {
+		if (player.isSpectator() || player.isCreative() || player.getY() > floor(level.getServer(), state) + 40) {
 			return;
 		}
 		int here = level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(SOLDIERS_FAR * 2.0), e -> e.isAlive() && e.entityTags().contains(TAG)).size();
@@ -442,7 +484,7 @@ public final class Landing {
 			if (Math.abs(y - player.getY()) > 12.0) {
 				continue;
 			}
-			Mob soldier = soldier(level, kind, x + 0.5, y, z + 0.5);
+			Mob soldier = soldier(level, state.what(), x + 0.5, y, z + 0.5);
 			if (soldier != null) {
 				soldier.addTag(TAG);
 				soldier.setTarget(player);
@@ -477,15 +519,19 @@ public final class Landing {
 			return;
 		}
 		MinecraftServer server = level.getServer();
-		Site site = site(server);
+		Incursion.State state = at(level, dead.position());
+		if (!state.on()) {
+			return;
+		}
+		Site site = site(server, state.target());
 		for (int i = 0; i < CHAMPIONS; i++) {
 			if (dead.entityTags().contains(CHAMPION + i)) {
-				set(server, new Site(site.stretch(), site.heart(), site.shown(), site.fallen() | 1 << i));
-				Blows.remember(server, by instanceof ServerPlayer player ? player : null, CHAMPION_DEED);
+				set(server, state.target(), new Site(site.stretch(), site.heart(), site.shown(), site.fallen() | 1 << i));
+				Blows.remember(server, state.target(), by instanceof ServerPlayer player ? player : null, CHAMPION_DEED);
 			}
 		}
-		if (site(server).open()) {
-			for (ServerPlayer player : level.players()) {
+		if (site(server, state.target()).open()) {
+			for (ServerPlayer player : there(level, state)) {
 				player.sendOverlayMessage(Component.translatable("message.jaymospowers.incursion.heart_open"));
 				level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.AMBIENT, 4.0F, 0.6F);
 			}
@@ -496,30 +542,31 @@ public final class Landing {
 
 	/** {@code player} lays a hand on the heart. */
 	static void touched(ServerPlayer player, boolean sealed) {
+		int world = at(player.level(), player.position()).target();
 		if (sealed) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.incursion.heart_sealed"));
-		} else if (stiller == null) {
-			stiller = player.getUUID();
-			stilled = 0;
+		} else if (world != Incursion.NONE && !STILLING.containsKey(world)) {
+			STILLING.put(world, new Stilling(player.getUUID(), 0));
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.incursion.heart_stilling"));
 		}
 	}
 
 	private static void still(MinecraftServer server, ServerLevel level, Incursion.State state) {
-		if (stiller == null) {
+		Stilling stilling = STILLING.get(state.target());
+		if (stilling == null) {
 			return;
 		}
 		Vec3 heart = Vec3.atCenterOf(heart(server, state));
-		ServerPlayer player = server.getPlayerList().getPlayer(stiller);
+		ServerPlayer player = server.getPlayerList().getPlayer(stilling.by());
 		if (player == null || !player.isAlive() || player.level() != level || player.position().distanceTo(heart) > STILL_NEAR + 2.0) {
 			if (player != null) {
 				player.sendOverlayMessage(Component.translatable("message.jaymospowers.incursion.heart_left"));
 			}
-			stiller = null;
-			stilled = 0;
+			STILLING.remove(state.target());
 			return;
 		}
-		stilled += EVERY;
+		int stilled = stilling.ticks() + EVERY;
+		STILLING.put(state.target(), new Stilling(stilling.by(), stilled));
 		if (stilled % 20 == 0) {
 			// it beats slower and slower
 			level.playSound(null, heart.x, heart.y, heart.z, SoundEvents.WARDEN_HEARTBEAT, SoundSource.BLOCKS, 3.0F, Mth.lerp(stilled / (float) STILL, 1.4F, 0.5F));
@@ -527,13 +574,12 @@ public final class Landing {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.incursion.heart_still", stilled * 100 / STILL));
 		}
 		if (stilled % 60 == 0) {
-			soldiers(level, player, state.what());
+			soldiers(level, player, state);
 		}
 		if (stilled >= STILL) {
-			stiller = null;
-			stilled = 0;
-			Blows.remember(server, player, HEART_DEED);
-			FarwatchJoining.heart(player);
+			STILLING.remove(state.target());
+			Blows.remember(server, state.target(), player, HEART_DEED);
+			FarwatchJoining.heart(player, state.target());
 			Endings.pushedAway(server, state);
 		}
 	}

@@ -59,9 +59,16 @@ final class Crossing {
 
 	/** Every tick: whoever has fallen far enough up is across, and the line is seen by anyone near it. {@code turned}: whose weight is turned over. */
 	static void tick(MinecraftServer server, Predicate<ServerPlayer> turned) {
-		Incursion.State state = Incursion.state(server);
-		ServerLevel level = state.on() ? Incursion.level(server, state.target()) : null;
-		Pull pull = level == null ? null : Upfall.on(level);
+		for (Incursion.State state : Incursion.all(server)) {
+			ServerLevel level = Incursion.level(server, state.target());
+			if (level != null) {
+				tick(server, level, turned);
+			}
+		}
+	}
+
+	private static void tick(MinecraftServer server, ServerLevel level, Predicate<ServerPlayer> turned) {
+		Pull pull = Upfall.on(level);
 		if (pull == null || !pull.has(Stage.FOLK)) {
 			return;
 		}

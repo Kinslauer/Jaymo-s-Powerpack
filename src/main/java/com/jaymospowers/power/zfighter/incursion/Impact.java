@@ -4,6 +4,7 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.Shakes;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import java.util.List;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.particles.ParticleTypes;
@@ -54,9 +55,12 @@ public final class Impact {
 		}
 	}
 
-	/** The world that was struck last, which way the other came from, and how long ago (ticks); -1 once it's over. */
-	private static int on = Incursion.NONE, since = -1;
-	private static Vec3 from = new Vec3(0.0, 1.0, 0.0);
+	/** A world that was struck, which way the other came from, and how long ago (ticks). */
+	private record Blow(int on, Vec3 from, int since) {
+	}
+
+	/** Those still being felt. */
+	private static List<Blow> blows = List.of();
 
 	private Impact() {
 	}
@@ -66,7 +70,7 @@ public final class Impact {
 	}
 
 	static void forget() {
-		since = -1;
+		blows = List.of();
 	}
 
 	/** Tells {@code player} where the joining is. */
@@ -78,16 +82,19 @@ public final class Impact {
 
 	/** It's here. */
 	static void struck(Incursion.State state) {
-		on = state.target();
-		from = Incursion.sky(state);
-		since = 0;
+		blows = Stream.concat(blows.stream(), Stream.of(new Blow(state.target(), Incursion.sky(state), 0))).toList();
 	}
 
 	static void tick(MinecraftServer server) {
-		if (since < 0) {
-			return;
+		if (!blows.isEmpty()) {
+			blows.forEach(blow -> felt(server, blow));
+			blows = blows.stream().map(b -> new Blow(b.on(), b.from(), b.since() + 1)).filter(b -> b.since() < SHAKES * SHAKE_TICKS).toList();
 		}
-		ServerLevel level = Incursion.level(server, on);
+	}
+
+	private static void felt(MinecraftServer server, Blow blow) {
+		int since = blow.since();
+		ServerLevel level = Incursion.level(server, blow.on());
 		if (since % SHAKE_TICKS == 0) {
 			float strength = SHAKE * (1.0F - since / (float) (SHAKES * SHAKE_TICKS));
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
@@ -98,15 +105,12 @@ public final class Impact {
 			}
 		}
 		if (since == WAVE && level != null) {
-			wave(level);
-		}
-		if (++since >= SHAKES * SHAKE_TICKS) {
-			since = -1;
+			wave(level, blow.from());
 		}
 	}
 
 	/** The wall of air: everyone in the open is thrown away from where the other world hung. */
-	private static void wave(ServerLevel level) {
+	private static void wave(ServerLevel level, Vec3 from) {
 		Vec3 flat = new Vec3(-from.x, 0.0, -from.z);
 		Vec3 push = (flat.lengthSqr() < 1.0E-4 ? new Vec3(1.0, 0.0, 0.0) : flat.normalize()).scale(THROW).add(0.0, THROW_UP, 0.0);
 		java.util.Set<LivingEntity> thrown = new java.util.HashSet<>();

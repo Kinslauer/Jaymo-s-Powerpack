@@ -423,9 +423,9 @@ public final class ZFighterWaveBeam {
 		wave.onWorld = skin != null;
 		if (skin != null) {
 			reach = wave.start.distanceTo(skin);
-			Blows.push(player, power(player));
+			Blows.push(level, skin, player, power(player));
 		} else if (reach >= spec.range() - 1.0E-3 && Blows.aimedAt(level, wave.start, wave.dir)) {
-			Blows.pushFromGround(player, power(player));
+			Blows.pushFromGround(level, player, power(player));
 		}
 		wave.length = reach;
 		Vec3 head = wave.head();

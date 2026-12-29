@@ -18,6 +18,7 @@ import net.minecraft.util.RandomSource;
  * each one that's stopped, however it's stopped, gives one such step back.</li>
  * <li><b>With the {@link Orchestrator Gatekeeper} dead</b> it's twice as long.</li>
  * <li><b>One in {@link #SUDDEN}</b> is only seen when it's closing in already; never the first there is.</li>
+ * <li><b>One in {@link #PAIRS}</b> isn't alone, once {@link #ALONE} have come: another falls on another of our worlds before it ends.</li>
  * <li><b>Stars go out</b> for every world lost ({@link LostWorlds}) and every world broken with people on it. A world made whole
  * again has its stars back; the broken ones' stay out.</li>
  * </ul>
@@ -33,6 +34,8 @@ public final class Pace {
 	static final int WITHOUT_HIM = 2;
 	/** One in this many comes with no warning. */
 	static final int SUDDEN = 8;
+	/** One in this many has a second with it, but never this many of the first. */
+	static final int PAIRS = 6, ALONE = 3;
 	/** The share of the stars each world takes with it, and the most that ever go. */
 	private static final float STARS = 0.1F, MOST_STARS = 0.95F;
 
@@ -114,6 +117,11 @@ public final class Pace {
 	static boolean sudden(MinecraftServer server, RandomSource random) {
 		boolean first = count(server).come() == 0 && !server.overworld().getAttachedOrElse(Orchestrator.SEEN, false);
 		return !first && random.nextInt(SUDDEN) == 0;
+	}
+
+	/** Whether the one that has just come ({@link #came}) will have a second with it. */
+	static boolean two(MinecraftServer server, RandomSource random) {
+		return count(server).come() > ALONE && random.nextInt(PAIRS) == 0;
 	}
 
 	// ---------------------------------------------------------------- the stars

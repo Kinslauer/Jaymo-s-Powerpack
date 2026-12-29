@@ -159,16 +159,14 @@ final class FarShoreSky {
 	/** What's left of one that's gone. */
 	private static final int CINDER = 0x2A2220, NIGHT = 0x140C10;
 
-	/** How far out each of theirs is laid (the nearer, the nearer), and last whatever is falling on one: as {@link HighSkyClient} lays ours. */
+	/** How far out each of theirs is laid (the nearer, the nearer), and last whatever is falling on them: as {@link HighSkyClient} lays ours. */
 	static float[] shells(Vec3 camera) {
 		ShoreWorld[] all = ShoreWorld.values();
-		double[] far = new double[all.length + 1];
+		double[] far = new double[all.length + FallingWorldClient.AT_ONCE];
 		for (int i = 0; i < all.length; i++) {
 			far[i] = all[i].centre().distanceToSqr(camera) - all[i].radius() * all[i].radius();
 		}
-		Incursion.State falling = FallingWorldClient.falling();
-		Vec3 stranger = falling == null ? null : Incursion.centre(falling);
-		far[all.length] = stranger == null ? Double.MAX_VALUE : stranger.distanceToSqr(camera) - falling.radius() * falling.radius();
+		FallingWorldClient.far(camera, far, all.length);
 		// (the sun's own face is at BODY_R: one behind it is hidden by it)
 		double sun = FarShore.SUN.distanceToSqr(camera) - FarShore.SUN_RADIUS * FarShore.SUN_RADIUS;
 		float[] out = new float[far.length];
