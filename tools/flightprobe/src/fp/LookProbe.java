@@ -47,7 +47,7 @@ public final class LookProbe implements ModInitializer {
 		if (o instanceof ClientboundBundlePacket b) for (var p : b.subPackets()) one(p);
 		else if (o instanceof ClientboundChunkBatchFinishedPacket) player.connection.chunkSender.onChunkBatchReceivedByClient(20);
 		else if (o instanceof ClientboundKeepAlivePacket k) player.connection.handleKeepAlive(new ServerboundKeepAlivePacket(k.getId()));
-		else if (o instanceof ClientboundPlayerPositionPacket p) player.connection.handleAcceptTeleportPacket(new ServerboundAcceptTeleportationPacket(p.id(), player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot(), true, false));
+		else if (o instanceof ClientboundPlayerPositionPacket p) player.connection.handleAcceptTeleportPacket(new ServerboundAcceptTeleportationPacket(p.id(), player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot()));
 		else if (o instanceof ClientboundDisconnectPacket d) say("KICKED " + d.reason().getString());
 	}
 	static Object ask(String cls, String name, Class<?>[] types, Object on, Object... args) throws Throwable { var m = Class.forName(cls).getDeclaredMethod(name, types); m.setAccessible(true); return m.invoke(on, args); }
