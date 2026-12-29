@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-29 05:47
+updated: 2026-12-29 05:51
 ---
 # Open PRs
 
-3 open, as of 2026-12-29 05:47. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+4 open, as of 2026-12-29 05:51. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4380](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4380) What they do back: a charge for the star gun, and one who got out
@@ -11,15 +11,20 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ✅ 9 passed
 - **Agent:** [[what-they-do-back]]
 
-## [#4381](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4381) Gatekeeper Rig finish (Set 5) and Servo-Guard GeckoLib 5 model (Set 6)
+## [#4381](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4381) The Servo-Guard's model, textures and moves
 - **Branch:** `gemini/gatekeeper-remaining-looks` · **Updated:** 2026-12-29 (today)
-- **Checks:** ✅ 9 passed
+- **Checks:** ⏳ 7 of 7 running
 - **Agent:** no agent note
 
 ## [#4382](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4382) The rulers: emergency council vote, somebody else pushing the button, and the adviser made to forget
 - **Branch:** `claude/incursion-rulers` · **Updated:** 2026-12-29 (today)
 - **Checks:** no checks
 - **Agent:** [[incursion-rulers]]
+
+## [#4383](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4383) The four villains' wreaths call players once free, and Eclipse may raise you in hardcore (draft)
+- **Branch:** `claude/wreath-villain-calls` · **Updated:** 2026-12-29 (today)
+- **Checks:** ⏳ 7 of 7 running
+- **Agent:** no agent note
 
 ## Work with no PR
 
