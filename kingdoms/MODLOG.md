@@ -32339,3 +32339,23 @@ Townsfolk on the Overworld now recognize when four worlds have been lost and the
 - Whoever wears Jaymo's Powers' **Shut Eye** can't be charmed, commanded, scried on, sung to by a harpy or taken over by a blade
   with a will (`Saves#chance`), a mage's Seer's Sight passes over them and Read the Weakness finds nothing.
 - Built and game-tested (`ShutMindTests`); not played.
+
+## 0.27.46 (2026-12-29): the last shot breaks a shackle or a cell's lock (#4435)
+
+- Jaymo's Powers' **Last Shot**, fired with nobody in its way, breaks a camp's shackle, or the lock of the cell you're kept in if
+  you fire at its door. Out that way you're a fugitive, as if you had picked it (`StoryHard#shotLoose`).
+- Built and game-tested for the shackle (`LastShotTests`); the cell door isn't tested, and none of it is played.
+
+## 0.27.47 (2026-12-29): scout drones - a realm at war sends one after you (#4434)
+
+- **Cross the border of a realm at war** as a stranger (not of its side, nor of a realm it has a treaty with) and about five
+  seconds later a **Scout Drone** comes in from out of sight and hangs behind you: brass, one glass eye, two rotors. It never
+  fires. Once it has had three seconds' look at you, up to four of that realm's guards within 56 blocks come to see, and if
+  you're of the other side in the war the bell rings the alarm. Break its sight for 20 seconds, go back over the border or wait
+  four minutes and it goes home. Not another for ten minutes. It isn't sent after you underground.
+- **A blade breaks it** into copper scrap. **Frost, lightning or a thunderstorm brings it down whole**, and its core says who sent
+  it. Use the core to **throw it back**: it flies home, and that realm sends no more after you for three days.
+- `ScoutDrone`, `ScoutDrones`, client `ScoutDroneModel` and `ScoutDroneRenderer`; art from `tools/gen_scout_drone.py`. Costs a look at
+  each player's chunk once a second while there's a war, and one flyer per player at most. Never saved.
+- Second of the divided land's small things that work at home (docs/Divided-Land-Plan.md).
+- Built and game-tested (`ScoutDroneTests`); not played, and its look in the game hasn't been seen.

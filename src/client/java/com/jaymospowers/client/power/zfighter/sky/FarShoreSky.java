@@ -5,6 +5,7 @@ import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.farshore.ShoreSky;
 import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
+import com.jaymospowers.power.zfighter.hollow.Hollow;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.jaymospowers.power.zfighter.incursion.LostWorlds;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -348,6 +349,10 @@ final class FarShoreSky {
 			return;
 		}
 		Vec3 camera = context.levelState().cameraRenderState.pos;
+		if (Hollow.over(camera)) {
+			// (it's not in the Reef's dark)
+			return;
+		}
 		Vec3 end = FarShore.end(camera), rel = end.subtract(camera);
 		double far = rel.length();
 		if (far < 1.0 || hidden(camera, end, far)) {
@@ -398,8 +403,11 @@ final class FarShoreSky {
 		return (h >>> 16 & 0xFFFF) / 65535.0F;
 	}
 
-	/** Whether a world, or the sun over there, stands in front of it. */
-	private static boolean hidden(Vec3 camera, Vec3 end, double far) {
+	/** Whether a world, or the sun over there, stands in front of something at {@code end}. */
+	static boolean hidden(Vec3 camera, Vec3 end, double far) {
+		if (Hollow.over(camera)) {
+			return covers(Hollow.REEF, Hollow.REEF_RADIUS, camera, end, far);
+		}
 		if (FarShore.over(camera)) {
 			if (covers(FarShore.SUN, FarShore.SUN_RADIUS, camera, end, far)) {
 				return true;

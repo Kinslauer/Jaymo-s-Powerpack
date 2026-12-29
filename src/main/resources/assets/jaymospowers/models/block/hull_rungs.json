@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/ladder",
+  "textures": {
+    "particle": "jaymospowers:block/hull_rungs",
+    "texture": "jaymospowers:block/hull_rungs"
+  }
+}

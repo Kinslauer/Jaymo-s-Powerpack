@@ -3,6 +3,7 @@ package com.jaymospowers.power.zfighter.farshore;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.power.zfighter.SpaceFlight;
+import com.jaymospowers.power.zfighter.hollow.Hollow;
 import com.mojang.serialization.Codec;
 import java.util.List;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -112,9 +113,16 @@ public final class FarShore {
 		return ShoreWorld.of(entity.level()) != null || entity.level().dimension() == SpaceFlight.DEEP_SPACE && over(entity.position());
 	}
 
-	/** The sun {@code at} is by, how big it is, and how near its middle it burns. */
+	/** The three galaxies of deep space: ours, this one, and the Black Reef's, which has no sun ({@link Hollow}). */
+	private static final int OURS = 0, SHORE = 1, REEF = 2;
+
+	private static int galaxy(Vec3 at) {
+		return over(at) ? SHORE : Hollow.over(at) ? REEF : OURS;
+	}
+
+	/** The sun {@code at} is by (in the Reef's galaxy, one too far off to matter), how big it is, and how near its middle it burns. */
 	public static Vec3 sun(Vec3 at) {
-		return over(at) ? SUN : SpaceFlight.SUN;
+		return over(at) ? SUN : Hollow.over(at) ? Hollow.NO_SUN : SpaceFlight.SUN;
 	}
 
 	public static double sunRadius(Vec3 at) {
@@ -125,9 +133,9 @@ public final class FarShore {
 		return over(at) ? SUN_HEAT : SpaceFlight.SUN_HEAT;
 	}
 
-	/** Whether {@code a} and {@code b} are by the same sun. */
+	/** Whether {@code a} and {@code b} are in the same galaxy. */
 	public static boolean together(Vec3 a, Vec3 b) {
-		return over(a) == over(b);
+		return galaxy(a) == galaxy(b);
 	}
 
 	/** The end of the tear on {@code at}'s side. */
@@ -135,14 +143,23 @@ public final class FarShore {
 		return over(at) ? FAR : NEAR;
 	}
 
-	/** Where to head for from {@code from}, bound for {@code to}: there, or this side's end of the tear when it's on the other. */
+	/** Where to head for from {@code from}, bound for {@code to}: there, or what leads there when it's in another galaxy (this side's end of the tear, or the Hollow's). */
 	public static Vec3 toward(Vec3 from, Vec3 to) {
-		return together(from, to) ? to : end(from);
+		if (together(from, to)) {
+			return to;
+		}
+		return over(from) ? FAR : Hollow.over(from) ? Hollow.FAR : over(to) ? NEAR : Hollow.NEAR;
 	}
 
-	/** How far it is from {@code from} to {@code to}, by the tear if need be (blocks). */
+	/** How far it is from {@code from} to {@code to}, by the tear and the Hollow if need be (blocks). */
 	public static double way(Vec3 from, Vec3 to) {
-		return together(from, to) ? from.distanceTo(to) : from.distanceTo(end(from)) + end(to).distanceTo(to);
+		double far = 0.0;
+		while (!together(from, to)) {
+			Vec3 gate = toward(from, to);
+			far += from.distanceTo(gate);
+			from = gate == FAR ? NEAR : gate == NEAR ? FAR : gate == Hollow.FAR ? Hollow.NEAR : Hollow.FAR;
+		}
+		return far + from.distanceTo(to);
 	}
 
 	// ---------------------------------------------------------------- through it

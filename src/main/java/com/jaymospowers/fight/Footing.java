@@ -52,6 +52,10 @@ public final class Footing {
 	/** The share of falls left to {@code player} by what they are (1 for an ordinary body). Works on both sides. */
 	public static float share(Player player) {
 		int reach = reach(player);
+		if (com.jaymospowers.mortal.gravitas.WholeGold.on(player)) {
+			// (the Solmeri's gold over the whole body: nothing throws them)
+			return 0.0F;
+		}
 		return share(KingdomsCompat.might(player), reach);
 	}
 

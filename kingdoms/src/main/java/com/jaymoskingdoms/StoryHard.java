@@ -737,6 +737,30 @@ public final class StoryHard {
 		Breakouts.slipped(level, player, f, jail != null ? jail : new Busts.Jail(f.id(), player.blockPosition(), jailUntil), "picked");
 	}
 
+	/** How near the cell's door the shot must land (blocks) to break its lock. */
+	static final double SHOT_DOOR = 2.0;
+
+	/**
+	 * The last shot (Powers' {@code gear.LastShot}, a barrel no jailer finds) fired by {@code player} with nobody in its way,
+	 * {@code struck} the block it hit: a shackle breaks, or the lock of the cell they are kept in if that is where it went.
+	 */
+	static boolean shotLoose(ServerPlayer player, @Nullable BlockPos struck) {
+		if (shackled(player)) {
+			free(player, "broken");
+			return true;
+		}
+		Busts.Jail jail = player.getAttached(Busts.JAILED);
+		ServerLevel level = Factions.level(player.level().getServer());
+		Faction f = jail == null ? null : Factions.get(level.getServer(), jail.realm());
+		if (f == null || struck == null || player.level() != level
+			|| Vec3.atCenterOf(struck).distanceTo(Vec3.atBottomCenterOf(Gaols.door(level, jail.cell()).above())) > SHOT_DOOR) {
+			return false;
+		}
+		level.playSound(null, struck, SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, 1.0F, 0.7F);
+		breakOut(player, f, jail.until());
+		return true;
+	}
+
 	/**
 	 * (0.7.571) The cell door swings open and the prisoner walks out up the jailer's stair ({@link Speakeasy#passage});
 	 * they used to be set down by the seat, in front of the guards.

@@ -10,6 +10,7 @@ import com.jaymospowers.mortal.gravitas.GravitasKit;
 import com.jaymospowers.mortal.gravitas.GravitasMove;
 import com.jaymospowers.mortal.gravitas.LodeMove;
 import com.jaymospowers.mortal.gravitas.Lodestones;
+import com.jaymospowers.mortal.gravitas.WholeGold;
 import com.jaymospowers.net.PowerPayloads;
 import com.jaymospowers.power.chrono.ChronoDirectives;
 import com.jaymospowers.power.chrono.ChronoPower;
@@ -1094,7 +1095,12 @@ public class PowerScreen extends Screen {
 		int learned = kit.learned();
 		int[] at = GravitasKit.LEARN_AT;
 		if (waiting == null) {
-			line(graphics, Component.translatable("screen.jaymospowers.gravitas.all"), x, y, w, COLOR_GOLD);
+			// (one thing is left then, and it comes the way they did)
+			boolean asleep = !WholeGold.has(player);
+			line(graphics, !asleep ? Component.translatable("screen.jaymospowers.gravitas.all")
+				: WholeGold.waking(player) ? Component.translatable("screen.jaymospowers.gravitas.waking", WholeGold.name(), Component.translatable("gravitas.jaymospowers.whole_gold.wakes"))
+				: Component.translatable("screen.jaymospowers.gravitas.wait", WholeGold.name(), Component.translatable("screen.jaymospowers.heavy_blood.reach.4")), x, y, w,
+				asleep && !WholeGold.waking(player) ? COLOR_DIM : COLOR_GOLD);
 			bar(graphics, x, y + 10, w, 1.0F, COLOR_GOLD);
 		} else if (learned < at.length) {
 			float from = learned == 0 ? 0 : at[learned - 1], to = at[learned];
@@ -1189,9 +1195,19 @@ public class PowerScreen extends Screen {
 				hover.add(Component.translatable("screen.jaymospowers.gravitas.click"));
 			}
 		}
+		int py = gravitasY(3) + SLOT + 6;
+		if (WholeGold.has(player) && py + 9 <= cy() + canvasH()) {
+			// C: All of It (a lodestone holds it)
+			line(graphics, Component.translatable(lodestone ? "screen.jaymospowers.gravitas.whole_held" : "screen.jaymospowers.gravitas.whole",
+				JaymosPowersClient.ultimateKey().getTranslatedKeyMessage(), WholeGold.name()), x, py, w, COLOR_GOLD);
+			if (over(mouseX, mouseY, x, py - 1, w, 11)) {
+				hoverTitle = WholeGold.name();
+				hover.add(Component.translatable("gravitas.jaymospowers.whole_gold.desc"));
+			}
+			py += 11;
+		}
 		if (lodestone) {
 			// C: Lodestar's pole, once the gold is over the shoulder
-			int py = gravitasY(3) + SLOT + 6;
 			if (py + 9 <= cy() + canvasH()) {
 				line(graphics, Component.translatable(grown ? "screen.jaymospowers.gravitas.pole" : "screen.jaymospowers.gravitas.pole_waits",
 					JaymosPowersClient.ultimateKey().getTranslatedKeyMessage()), x, py, w, grown ? LODE_COLOR : COLOR_DIM);

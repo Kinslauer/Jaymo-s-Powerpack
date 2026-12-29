@@ -672,8 +672,9 @@ public class JaymosPowersClient implements ClientModInitializer {
 		boolean ultimateHeld = com.jaymospowers.client.power.zfighter.ZFighterFormMenu.filter(minecraft, player, ultimateKey.isDown(),
 			seized || minecraft.gui.screen() != null);
 		// (Andy's nanite mob pick u2) Back + C as the scout swarm, and C as The Unbound, are the nanites'
-		// (Andy's picks, 2026-12-24) a lodestone of the Solmeri blood, with no power: C is Lodestar's pole
-		boolean ultimate = (power != null && power.ultimateAnswers(player) || power == null && com.jaymospowers.mortal.gravitas.Lodestones.has(player))
+		// (Andy's picks, 2026-12-24) the Solmeri blood, with no power: C is All of It once it has woken or as it wakes, and a lodestone's is Lodestar's pole
+		boolean ultimate = (power != null && power.ultimateAnswers(player) || power == null && (com.jaymospowers.mortal.gravitas.Lodestones.has(player)
+			|| com.jaymospowers.mortal.gravitas.WholeGold.has(player) || WakingClient.ultimate()))
 			&& !com.jaymospowers.client.power.nanite.unbound.UnboundClient.takes(player) && !seized && minecraft.gui.screen() == null && (ultimateHeld || tapped[TAP_ULTIMATE] > 0);
 		if (ultimate != ultimateWasDown) {
 			ultimateWasDown = ultimate;

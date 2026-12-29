@@ -6,6 +6,7 @@ import com.google.gson.JsonParser;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.brawl.Brawl;
 import com.jaymospowers.mortal.gravitas.ChargedPunch;
+import com.jaymospowers.mortal.gravitas.WholeGold;
 import com.jaymospowers.power.zfighter.ZFighterKingdoms;
 import com.jaymospowers.power.zfighter.ZFighterStrings;
 import com.mojang.serialization.Codec;
@@ -67,7 +68,8 @@ import org.jspecify.annotations.Nullable;
  * empty until a child is born to it ({@link #BIRTH_EVERY}), who grows up there.</li>
  * <li><b>Golden arms.</b> Every one of them has Gravitas, some more of it than others ({@link SolmereArms}, Kingdoms' {@code Gravitas}).</li>
  * <li><b>The Gravitas moves</b> (Andy's picks, 2026-12-24): in a fight, now and then one of the moves their gold has reached
- * (Powers' {@code mortal.gravitas.GravitasActs#npc}): an ordinary one knows a few, a warrior more, the ruler all of them. A
+ * (Powers' {@code mortal.gravitas.GravitasActs#npc}): an ordinary one knows a few, a warrior more, the ruler all of them, and
+ * {@link WholeGold} once in a fight. A
  * lodestone among them (one in twenty, dark red bands through the gold) fights with Polestar's kit too ({@code mortal.gravitas.Lodestones}).</li>
  * <li><b>Polearms, javelins and rocks</b> (Andy's picks, 2026-12-26): what each carries and wears is {@link SolmereGear}, how they
  * throw it {@link SolmereThrows}.</li>
@@ -647,6 +649,10 @@ public final class Solmeri {
 		int standing = standing(mob);
 		mob.setTarget(foe);
 		mob.getLookControl().setLookAt(foe, 30.0F, 30.0F);
+		// (Andy's picks, 2026-12-29) the ruler, below half: their arms glow, and then the gold covers them
+		if (!ZFighterStrings.rushing(mob) && !ZFighterStrings.engaged(mob) && WholeGold.npc(level, mob, foe, standing)) {
+			return;
+		}
 		// (Andy's picks, 2026-12-26: the elite) an arm drawn back for a charged punch: nothing else till it has gone
 		if ((ChargedPunch.busy(mob) || !ZFighterStrings.rushing(mob) && !ZFighterStrings.engaged(mob)) && ChargedPunch.npc(level, mob, foe, standing)) {
 			return;

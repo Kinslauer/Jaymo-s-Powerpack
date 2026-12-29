@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": "minecraft:iron_nugget",
+    "G": "minecraft:gunpowder",
+    "C": "minecraft:copper_nugget",
+    "R": "minecraft:redstone"
+  },
+  "pattern": [
+    "  I",
+    "IG ",
+    "CR "
+  ],
+  "result": {
+    "id": "jaymospowers:last_shot",
+    "count": 1
+  }
+}

@@ -48,14 +48,14 @@ import net.minecraft.world.phys.Vec3;
 /**
  * The Black Reef (Black Panther port, row B7: after the Black Panther Mod's Klyntar, CC0 1.0, {@code licenses/black-panther-mod/};
  * its land's shape, the bone block's and blade's pictures, the drake's model and the rebreather's picture are ported, the rest is
- * ours): the black symbiote's own world, a ninth place on the pod's star map ({@link ZFighterSpace#REEF}), out past the Hollow and
- * with no air ({@code Breath.AIRLESS}).
+ * ours): the black symbiote's own world, a place on the pod's star map ({@link ZFighterSpace#REEF}), alone in a galaxy with no star
+ * (it ate it; Andy, 2026-12-29), reached through the Hollow ({@code zfighter.hollow.Hollow}), and with no air ({@code Breath.AIRLESS}).
  * <ul>
  * <li><b>The land</b> (data: {@code dimension/black_reef.json} and its noise settings, material rule and biome): rolling hills of
  * the hive's living stone ({@link WebHive#STONE}) with bone showing through, and {@link Bones} grown on it: ribcages arched over
  * the ground and spires.</li>
  * <li><b>Its chart</b>: nobody reads it off a chart. A player near a hive's red one when it is beaten ({@link #chartAround}) finds
- * the Reef on the star map from then on ({@link #CHARTED}, kept through death).</li>
+ * the Reef on the star map from then on ({@link #CHARTED}, kept through death), and the Hollow lets them through to it.</li>
  * <li><b>The throne</b>: built {@link #THRONE_AWAY} blocks north of the landing pad the first time the pad is made; the
  * {@link ReefKing} rises on it when a player comes within {@link #RISE_RANGE}, and again {@link #KING_REST} after it is beaten.</li>
  * <li><b>Its drakes</b> ({@link ReefDrake}): up to {@link #DRAKES} near each player on the Reef.</li>
@@ -216,6 +216,10 @@ public final class ReefWorld {
 		}
 		long now = level.getGameTime();
 		if (now % 20 == 0) {
+			if (!level.hasAttached(THRONE)) {
+				// (somebody flew here with no pod, so no pad was ever made)
+				build(level, level.players().getFirst().blockPosition());
+			}
 			rise(level, now);
 		}
 		if (now % DRAKE_EVERY == 0) {
