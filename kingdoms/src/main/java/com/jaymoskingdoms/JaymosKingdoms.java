@@ -1047,6 +1047,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		JungleCities.register();
 		HighCitadels.register();
 		CastleCourts.register();
+		CourtWitch.register();
 		PinkCastle.register();
 		// the far places: their people, the seven realms in them, the rulers' meeting, and the ways there
 		FarFolk.register();
@@ -1517,7 +1518,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		PlayerTemperaments.register();
 		// (0.7.509) the eight patrons, favour and blessings
 		LOGGER.debug("patron attachment: {}", Patrons.STATE);
-		LOGGER.debug("castle court attachments: {} {}", CastleCourts.COURTS, CastleCourts.COURTIER);
+		LOGGER.debug("castle court attachments: {} {} {}", CastleCourts.COURTS, CastleCourts.COURTIER, CourtWitch.HERE);
 		LOGGER.debug("far places' attachments: {} {} {} {} {} {} {} {} {} {} {}", FarFolk.ROLE, FarFolk.STOCKED, FarSites.SITES, FarPlaces.KNOWN, Council.STATE,
 			SkyCouncil.STATE, SwordSchool.BESTED, QuietPlaces.VISITED, QuietPlaces.BATHED, Academy.STUDY, Agnoia.SHUT);
 		LOGGER.debug("honor city attachments: {} {} {} {}", HonorCity.STATE, HonorCity.SQUIRE, HonorCity.KNIGHT, HonorHints.HEARD);

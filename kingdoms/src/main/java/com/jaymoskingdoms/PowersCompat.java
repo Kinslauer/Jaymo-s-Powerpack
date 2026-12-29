@@ -544,6 +544,63 @@ public final class PowersCompat {
 		}
 	}
 
+	/** Powers' {@code wreaths.WreathKeepers}, by method, looked up once each (empty: it isn't there). */
+	private static final java.util.Map<String, java.util.Optional<java.lang.reflect.Method>> WREATH_KEEPERS = new java.util.HashMap<>();
+
+	private static @Nullable Object wreathKeepers(String name, @Nullable Object none, Object... with) {
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return none;
+		}
+		java.lang.reflect.Method method = WREATH_KEEPERS.computeIfAbsent(name, n -> {
+			try {
+				return java.util.Arrays.stream(Class.forName("com.jaymospowers.wreaths.WreathKeepers").getMethods()).filter(m -> m.getName().equals(n)).findFirst();
+			} catch (ReflectiveOperationException | LinkageError e) {
+				JaymosKingdoms.LOGGER.warn("Jaymo's Powers' wreath keepers aren't there (older Powers?)", e);
+				return java.util.Optional.empty();
+			}
+		}).orElse(null);
+		if (method == null) {
+			return none;
+		}
+		try {
+			return method.invoke(null, with);
+		} catch (ReflectiveOperationException | IllegalArgumentException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Jaymo's Powers' wreath keepers wouldn't answer ({})", name, e);
+			return none;
+		}
+	}
+
+	/** One of Powers' sigil wreaths by its name there ("AVARICE"), or null. */
+	private static @Nullable Object sigilWreath(String wreath) {
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return null;
+		}
+		try {
+			return Class.forName("com.jaymospowers.wreaths.SigilWreath").getField(wreath).get(null);
+		} catch (ReflectiveOperationException | LinkageError e) {
+			return null;
+		}
+	}
+
+	/** Whether whoever has {@code wreath} to begin with still has it (Powers' {@code WreathKeepers#has}); false without Powers. */
+	public static boolean wreathKept(net.minecraft.server.MinecraftServer server, String wreath) {
+		Object which = sigilWreath(wreath);
+		return which != null && Boolean.TRUE.equals(wreathKeepers("has", false, server, which));
+	}
+
+	/** {@code mob} puts on {@code wreath}, theirs to begin with. */
+	public static void wreathOn(net.minecraft.world.entity.PathfinderMob mob, String wreath) {
+		Object which = sigilWreath(wreath);
+		if (which != null) {
+			wreathKeepers("wear", null, mob, which);
+		}
+	}
+
+	/** {@code mob}, a villain with a wreath on, is fighting {@code foe}. */
+	public static void wreathAgainst(net.minecraft.world.entity.PathfinderMob mob, LivingEntity foe) {
+		wreathKeepers("against", null, mob, foe);
+	}
+
 	/** Asks Powers' {@code wreaths.SigilWreaths} something of the black wreath, Ashen Eclipse; {@code none} without Powers. */
 	private static @Nullable Object eclipse(String method, net.minecraft.server.MinecraftServer server, @Nullable Object none) {
 		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {

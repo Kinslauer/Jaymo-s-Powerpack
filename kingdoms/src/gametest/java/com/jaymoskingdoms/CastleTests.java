@@ -261,6 +261,78 @@ public final class CastleTests {
 		});
 	}
 
+	/**
+	 * The blood witch at the haunted castle's court: one of her, with Ochre Avarice on, on no roster; killed by a player it's theirs and nobody
+	 * comes after her, killed by anybody else another does.
+	 */
+	@GameTest(maxTicks = 100, environment = "jaymoskingdoms-test:court")
+	public void theCourtsBloodWitch(final GameTestHelper helper) throws ReflectiveOperationException {
+		if (!McaCompat.LOADED || !net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			helper.succeed();
+			return;
+		}
+		floor(helper);
+		final ServerLevel level = helper.getLevel(), home = level.getServer().overworld();
+		final MinecraftServer server = level.getServer();
+		final String wreaths = "com.jaymospowers.wreaths.";
+		final var wears = (net.fabricmc.fabric.api.attachment.v1.AttachmentType<?>) Class.forName(wreaths + "WreathKeepers").getField("WEARS").get(null);
+		home.removeAttached((net.fabricmc.fabric.api.attachment.v1.AttachmentType<?>) Class.forName(wreaths + "SigilWreaths").getField("OUT").get(null));
+		home.removeAttached((net.fabricmc.fabric.api.attachment.v1.AttachmentType<?>) Class.forName(wreaths + "WreathKeepers").getField("PARTED").get(null));
+		home.removeAttached(CourtWitch.HERE);
+		final BlockPos seat = helper.absolutePos(new BlockPos(3, 1, 3));
+		final Villager ruler = villager(helper, new Vec3(3.5, 1.0, 3.5), Heritage.Kind.HEARTLANDER);
+		final Faction f = realm(server, "Grimhold", seat, ruler, CastleCourts.HAUNTED, new BoundingBox(seat).inflatedBy(20));
+		final ServerPlayer player = SolmeriTests.visitor(helper, new Vec3(6.5, 1.0, 6.5));
+		player.setPermanentlyInvulnerable(true);
+		final java.util.function.Supplier<List<Villager>> about = () -> level.getEntitiesOfClass(Villager.class, new net.minecraft.world.phys.AABB(seat).inflate(16.0),
+			v -> v.isAlive() && CourtWitch.is(v));
+		try {
+			check(helper, PowersCompat.wreathKept(server, "AVARICE"), "Avarice should be hers still");
+			CourtWitch.tend(level, f);
+			CourtWitch.tend(level, f);
+			check(helper, about.get().size() == 1, "one witch should be there, not %s", about.get().size());
+			final Villager first = about.get().getFirst();
+			check(helper, ((Worker)first).role() == Sorcery.BLOOD_WITCH && ((Worker)first).factionId() == f.id(), "she should be a blood witch of the court's: %s of %s", ((Worker)first).role(), ((Worker)first).factionId());
+			check(helper, first.hasAttached(wears) && first.getMaxHealth() >= 200.0F, "with the wreath on: %s, %s", first.hasAttached(wears), first.getMaxHealth());
+			check(helper, first.getY() < seat.getY() + 2.0, "on the floor by the throne, not at %s, the seat being %s", first.position(), seat);
+			first.hurtServer(level, level.damageSources().generic(), 100000.0F);
+			first.discard();
+			check(helper, PowersCompat.wreathKept(server, "AVARICE"), "it's still theirs to have");
+			for (int i = 0; i < 6; i++) {
+				CourtWitch.tend(level, f);
+			}
+			check(helper, about.get().size() == 1 && about.get().getFirst() != first, "another should come: %s", about.get().size());
+			final Villager next = about.get().getFirst();
+			check(helper, next.hasAttached(wears), "and she has it on");
+			next.kill(level);
+			check(helper, PowersCompat.wreathKept(server, "AVARICE"), "nobody has won it yet");
+			for (int i = 0; i < 6; i++) {
+				CourtWitch.tend(level, f);
+			}
+			final Villager last = about.get().getFirst();
+			KingdomEvents.workerDied(level, (Worker)last, level.damageSources().playerAttack(player));
+			final var holdings = Factions.get(server, f.id()).holdings();
+			check(helper, holdings.count(Sorcery.BLOOD_WITCH) == 0 && holdings.vacancies().getOrDefault(Folk.roleName(Sorcery.BLOOD_WITCH), 0) == 0, "nobody should be hired in her place");
+			net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.invoker().afterDeath(last, level.damageSources().playerAttack(player));
+			last.discard();
+			check(helper, !PowersCompat.wreathKept(server, "AVARICE"), "a player beat her: it's out in the world");
+			final var lies = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(seat).inflate(16.0),
+				i -> BuiltInRegistries.ITEM.getKey(i.getItem().getItem()).getPath().equals("ochre_avarice"));
+			check(helper, lies.size() == 1, "and lies where she stood: %s", lies.size());
+			lies.forEach(Entity::discard);
+			for (int i = 0; i < 6; i++) {
+				CourtWitch.tend(level, f);
+			}
+			check(helper, about.get().isEmpty(), "nobody comes after her");
+		} finally {
+			about.get().forEach(Entity::discard);
+			home.removeAttached(CourtWitch.HERE);
+			server.getPlayerList().remove(player);
+			Leftovers.clear(helper);
+		}
+		helper.succeed();
+	}
+
 	/** The high elves: five times the price, no work or crown for an outsider; three deeds bring the price down, the crown stays theirs. */
 	@GameTest(maxTicks = 100, environment = "jaymoskingdoms-test:castles")
 	public void theHighElves(final GameTestHelper helper) {

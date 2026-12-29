@@ -281,7 +281,8 @@ public final class EightWreathTests {
 		on.check(on.cast(AvariceWreath.PLUNDER) && hurt(husk) && husk.getMainHandItem().isEmpty() && on.player.getInventory().contains(new ItemStack(Items.IRON_SWORD)), "Plunder should hurt it and take its sword");
 		husk.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STONE_SWORD));
 		whole(husk);
-		on.check(on.cast(AvariceWreath.PLUNDER) && !husk.getMainHandItem().isEmpty(), "but only once");
+		// (the blow may knock it out of its hand, as any can: it just isn't the player's)
+		on.check(on.cast(AvariceWreath.PLUNDER) && !on.player.getInventory().contains(new ItemStack(Items.STONE_SWORD)), "but only once");
 		whole(husk);
 		on.check(on.cast(AvariceWreath.GRASP) && husk.getDeltaMovement().z < -0.5, "Grasp should haul it in: %s", husk.getDeltaMovement());
 		on.check(on.cast(AvariceWreath.HOARD) && WreathAllies.count(on.player, SigilWreath.AVARICE) == 2, "two echoes should come");

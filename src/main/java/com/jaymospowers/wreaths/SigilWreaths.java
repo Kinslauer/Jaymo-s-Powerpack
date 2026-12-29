@@ -112,6 +112,7 @@ public final class SigilWreaths {
 		WreathHolds.init();
 		WreathAllies.init();
 		WreathCalls.init();
+		WreathKeepers.init();
 		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> !(entity instanceof ServerPlayer player && DawnWreath.saves(player, source)));
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			HopeWreath.tick(server);

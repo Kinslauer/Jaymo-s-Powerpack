@@ -49,8 +49,9 @@ public final class WreathKeepersTests {
 	public void theirsTillItsOutInTheWorld(final GameTestHelper helper) {
 		final MinecraftServer server = helper.getLevel().getServer();
 		fresh(helper, () -> {
+			final List<SigilWreath> theirs = List.of(SigilWreath.RESOLVE, SigilWreath.HOPE, SigilWreath.WRATH, SigilWreath.DREAD, SigilWreath.AVARICE);
 			for (final SigilWreath wreath : SigilWreath.values()) {
-				check(helper, WreathKeepers.keeps(server, wreath) == (wreath == SigilWreath.RESOLVE || wreath == SigilWreath.HOPE), "%s: only Resolve and Hope are the Farwatch's", wreath);
+				check(helper, WreathKeepers.keeps(server, wreath) == theirs.contains(wreath), "%s: only the Farwatch's two and the villains' three are anybody's", wreath);
 			}
 			SigilWreaths.remember(server, SigilWreath.RESOLVE, UUID.randomUUID());
 			check(helper, !WreathKeepers.keeps(server, SigilWreath.RESOLVE) && WreathKeepers.keeps(server, SigilWreath.HOPE), "somebody has Resolve, so Bryony hasn't");

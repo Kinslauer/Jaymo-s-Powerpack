@@ -48,7 +48,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Left lying.</b> Whoever last carried it and stays away {@link #DAYS_AWAY} days (of the server running) loses it: it's back among the
  * stars, and the one they had is gone when next anybody carries it.</li>
  * </ul>
- * The villains' four call nobody ({@link #CALLERS}), nor does one that somebody of the Farwatch still has ({@link WreathKeepers}).
+ * The villains' four call nobody ({@link #CALLERS}), nor does one that somebody of the Farwatch, or a villain, still has ({@link WreathKeepers}).
  */
 public final class WreathCalls {
 	// ---- tuning ----

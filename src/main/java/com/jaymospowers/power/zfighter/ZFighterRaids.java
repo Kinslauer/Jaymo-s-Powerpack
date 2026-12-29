@@ -3,6 +3,8 @@ package com.jaymospowers.power.zfighter;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.KingdomsMoney;
 import com.jaymospowers.core.Powers;
+import com.jaymospowers.wreaths.SigilWreath;
+import com.jaymospowers.wreaths.WreathKeepers;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.List;
@@ -153,6 +155,7 @@ public final class ZFighterRaids {
 		tyrant.kingdom = kingdom;
 		ZFighterRival.asTyrant(level, seat, tyrant, NEAR);
 		level.addFreshEntity(tyrant);
+		wreathed(tyrant);
 		ZFighterPatrol.showdown(level, at, tyrant.getUUID(), null);
 		LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
 		if (bolt != null) {
@@ -164,6 +167,13 @@ public final class ZFighterRaids {
 		com.jaymospowers.core.InWorld.news(level.getServer(), Component.translatable("message.jaymospowers.zfighter_raid",
 			tyrant.getDisplayName(), kingdom).withStyle(ChatFormatting.RED));
 		return true;
+	}
+
+	/** Crimson Wrath is on whichever tyrant leads a raid, till a player beats one for it: never on Hask, whose road is another. */
+	static void wreathed(ZFighterRogue tyrant) {
+		if ((tyrant.look() & ZFighterRogue.LOOK_HASK) == 0) {
+			WreathKeepers.wear(tyrant, SigilWreath.WRATH);
+		}
 	}
 
 	/** He's beaten: everyone who hurt him shares the prize, by how much they hurt him. */

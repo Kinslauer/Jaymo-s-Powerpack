@@ -19,8 +19,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * A sigil wreath, and its suit, on somebody of the Farwatch ({@link WreathKeepers}): {@link WreathLayer}'s own drawing, on a villager's body.
- * There are two of them in the world at most; for everybody else it's one look at what they carry.
+ * A sigil wreath, and its suit, on somebody of the Farwatch or a villain ({@link WreathKeepers}): {@link WreathLayer}'s own drawing, on a
+ * villager's body or a tyrant's. There are five of them in the world at most; for everybody else it's one look at what they carry.
  */
 final class KeeperWreathLayer<S extends HumanoidRenderState> extends RenderLayer<S, HumanoidModel<S>> {
 	/** The wreath over their chest and the suit's (ordinals, -1 for none), the suit's clock (seconds, under 0 without one), and the time. */
@@ -77,14 +77,14 @@ final class KeeperWreathLayer<S extends HumanoidRenderState> extends RenderLayer
 				}
 				poseStack.pushPose();
 				WreathLayer.part(model, bone).translateAndRotate(poseStack);
-				WreathLayer.suitOn(poseStack, collector, shown.suit, bone, shown.clock, shown.time, lightCoords);
+				WreathLayer.suitOn(poseStack, collector, shown.suit, bone, shown.clock, shown.time, lightCoords, WreathLayer.over(state, bone));
 				poseStack.popPose();
 			}
 		}
 		if (shown.wreath >= 0 && shown.wreath < SigilWreath.values().length) {
 			model.body.translateAndRotate(poseStack);
 			poseStack.translate(0.0F, 0.0F, -OUT);
-			WreathLayer.hangOn(poseStack, collector, shown.wreath, shown.clock, shown.time);
+			WreathLayer.hangOn(poseStack, collector, shown.wreath, shown.clock, shown.time, WreathLayer.chest(state));
 		}
 		poseStack.popPose();
 	}

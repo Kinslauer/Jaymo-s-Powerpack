@@ -27,6 +27,7 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -160,7 +161,6 @@ public final class WreathLayer extends RenderLayer<AvatarRenderState, PlayerMode
 		PlayerModel model = this.getParentModel();
 		boolean slim = BodyFit.slim(model, state);
 		int gone = BloodCoatLayer.gone(state);
-		float chest = state.chestEquipment.isEmpty() ? 0.0F : OVER_ARMOUR, leggings = state.legsEquipment.isEmpty() ? 0.0F : OVER_LEGGINGS;
 		poseStack.pushPose();
 		model.root().translateAndRotate(poseStack);
 		if (shown.suit != null) {
@@ -168,8 +168,7 @@ public final class WreathLayer extends RenderLayer<AvatarRenderState, PlayerMode
 				if ((gone & limb(bone)) != 0) {
 					continue;
 				}
-				boolean leg = bone >= WreathSuitMesh.RIGHT_LEG;
-				float over = leg ? state.feetEquipment.isEmpty() ? leggings : OVER_ARMOUR : Math.max(chest, bone == WreathSuitMesh.BODY ? leggings : 0.0F);
+				float over = over(state, bone);
 				poseStack.pushPose();
 				part(model, bone).translateAndRotate(poseStack);
 				bone(poseStack, collector, shown, bone, slim, over, lightCoords);
@@ -178,10 +177,21 @@ public final class WreathLayer extends RenderLayer<AvatarRenderState, PlayerMode
 		}
 		if (shown.wreath != null) {
 			model.body.translateAndRotate(poseStack);
-			float out = chest + plate(shown);
+			float out = chest(state) + plate(shown);
 			collector.submitCustomGeometry(poseStack, TYPE, (pose, to) -> sigil(to, pose, shown, out));
 		}
 		poseStack.popPose();
+	}
+
+	/** How far out (pixels) a bone of the suit goes to clear the armour under it. */
+	static float over(HumanoidRenderState state, int bone) {
+		float leggings = state.legsEquipment.isEmpty() ? 0.0F : OVER_LEGGINGS;
+		return bone >= WreathSuitMesh.RIGHT_LEG ? state.feetEquipment.isEmpty() ? leggings : OVER_ARMOUR : Math.max(chest(state), bone == WreathSuitMesh.BODY ? leggings : 0.0F);
+	}
+
+	/** And how far the wreath does, over a chestplate. */
+	static float chest(HumanoidRenderState state) {
+		return state.chestEquipment.isEmpty() ? 0.0F : OVER_ARMOUR;
 	}
 
 	/** How much further out (pixels) the wreath hangs over a suit's breastplate, as that comes together. */
@@ -197,14 +207,24 @@ public final class WreathLayer extends RenderLayer<AvatarRenderState, PlayerMode
 	 * its forming, with the pose at that bone's pivot ({@link WreathSuitMesh#PIVOTS}: the body's is the neck).
 	 */
 	public static void suitOn(PoseStack poseStack, SubmitNodeCollector collector, int wreath, int bone, float clock, float time, int lightCoords) {
-		bone(poseStack, collector, new Shown(null, 0.0F, SigilWreath.values()[wreath], clock, time), bone, false, 0.0F, lightCoords);
+		suitOn(poseStack, collector, wreath, bone, clock, time, lightCoords, 0.0F);
+	}
+
+	/** As above, {@code over} pixels out, for one with armour on under it. */
+	static void suitOn(PoseStack poseStack, SubmitNodeCollector collector, int wreath, int bone, float clock, float time, int lightCoords, float over) {
+		bone(poseStack, collector, new Shown(null, 0.0F, SigilWreath.values()[wreath], clock, time), bone, false, over, lightCoords);
 	}
 
 	/** The wreath itself over the chest, with the pose at the neck; {@code clock} as for {@link #suitOn}, or under 0 with no suit. */
 	public static void hangOn(PoseStack poseStack, SubmitNodeCollector collector, int wreath, float clock, float time) {
+		hangOn(poseStack, collector, wreath, clock, time, 0.0F);
+	}
+
+	/** As above, {@code over} pixels out, for one with armour on under it. */
+	static void hangOn(PoseStack poseStack, SubmitNodeCollector collector, int wreath, float clock, float time, float over) {
 		SigilWreath which = SigilWreath.values()[wreath];
 		Shown shown = new Shown(which, 60.0F, clock < 0.0F ? null : which, clock, time);
-		float out = plate(shown);
+		float out = over + plate(shown);
 		collector.submitCustomGeometry(poseStack, TYPE, (pose, to) -> sigil(to, pose, shown, out));
 	}
 
