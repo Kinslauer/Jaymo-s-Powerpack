@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-29 12:27
+updated: 2026-12-29 12:30
 ---
 # Open PRs
 
-7 open, as of 2026-12-29 12:27. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+7 open, as of 2026-12-29 12:30. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4380](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4380) What they do back: a charge for the star gun, and one who got out
@@ -13,7 +13,7 @@ Andy merges only on "merge", one at a time.
 
 ## [#4384](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4384) Relics to find: storm compass, gaze lens, rift shard and tide diadem (draft)
 - **Branch:** `claude/relics-to-find` · **Updated:** 2026-12-29 (today)
-- **Checks:** ⏳ 1 of 9 running
+- **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
 ## [#4386](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4386) A bomb you can build: star-metal world-breaking bomb for a falling world's heart
@@ -38,7 +38,7 @@ Andy merges only on "merge", one at a time.
 
 ## [#4399](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4399) Space: land at any level, no heat or cold for the ki attuned and the Solmeri
 - **Branch:** `claude/free-landings-space-weather` · **Updated:** 2026-12-29 (today)
-- **Checks:** ⏳ 1 of 9 running
+- **Checks:** ⏳ 7 of 7 running
 - **Agent:** no agent note
 
 ## Work with no PR
