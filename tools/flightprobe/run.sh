@@ -9,7 +9,7 @@ fly() { # name legs view sim extra
 rep() { for f in fp/$1; do [ -f "$f" ] || continue; echo "----- $f"; python3 -I $P/report.py $f ${2:-1.5} ${3:-tree} $4; done; }
 nproc; free -g | head -2
 logs() { grep -a -E "Can't keep up|\[functions\]|Executor Parallelism|Paused Chunky|Country ?Roads" run-$1.log | cut -c1-400 | head -${2:-25}; grep -a -A40 "\[stall\]" run-$1.log | cut -c1-200 | head -${3:-90}; }
-T=2700 fly town "stand,0,31000,0,0,1" 12 8 "-Dfp.settle=9000 -Dfp.village=true -Dfp.sprint=true -Dfp.y=110"
+T=2700 fly town "stand,0,11000,0,0,1" 12 8 "-Dfp.settle=9000 -Dfp.village=true -Dfp.sprint=true -Dfp.y=110"
 grep -a -E "is kept|chunks found|past" run-town.log | cut -c1-400 | tail -60
 du -sh world/jaymospowers/past world/region world/dimensions/minecraft/overworld/region 2>/dev/null; find world/jaymospowers/past -type f -size +0 | xargs ls -la | head -40
 rep "town-stand-server.txt" 1 flat 70 | grep -iE "past|frames|mod" | head

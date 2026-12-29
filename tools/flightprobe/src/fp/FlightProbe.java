@@ -129,8 +129,11 @@ public final class FlightProbe implements ModInitializer {
 		t++;
 		// (the days wait for whoever hasn't chosen a life; and the land has to be known from the day before)
 		level.dimensionType().defaultClock().ifPresent(c -> { if (server.clockManager().getInstance(c).isPaused()) server.clockManager().setPaused(c, false); if (t == 400) server.clockManager().addTicks(c, 24000 - (int) (level.getOverworldClockTime() % 24000L)); });
+		if (t == 300) try { var find = Class.forName("com.jaymospowers.past.PastDays").getDeclaredMethod("find", long.class, int.class); find.setAccessible(true); var today = Class.forName("com.jaymospowers.past.PastDays").getDeclaredMethod("today"); today.setAccessible(true); int n = 0, cx = net.minecraft.util.Mth.floor(px) >> 4, cz = net.minecraft.util.Mth.floor(pz) >> 4;
+			for (int x = -12; x <= 12; x++) for (int z = -12; z <= 12; z++) if (x * x + z * z <= 144 && level.getChunkSource().getChunkNow(cx + x, cz + z) != null) { find.invoke(null, net.minecraft.world.level.ChunkPos.pack(cx + x, cz + z), (int) today.invoke(null)); n++; }
+			say("found " + n); } catch (ReflectiveOperationException x) { say("find " + x + " " + x.getCause()); }
 		if (t == 400) say("next day");
-		if (t % 6000 == 0) { say("tick " + t + " at " + server.getAverageTickTimeNanos() / 1000000 + " ms"); server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "past"); samples.clear(); ticks.clear(); workTimes.clear(); }
+		if (t % 2000 == 0) { say("tick " + t + " at " + server.getAverageTickTimeNanos() / 1000000 + " ms"); server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "past"); samples.clear(); ticks.clear(); workTimes.clear(); }
 		if (t % 10 == 0) { int[] v = view(level); viewSum += v[0]; aheadSum += v[1]; viewN++; if (v[2] == 0) noGround++; }
 		if (t >= l.ticks) { end(server, l); next(server); }
 	}
