@@ -281,7 +281,7 @@ final class TaleCast {
 
 	// ---- setting out -----------------------------------------------------------------------------------------------------
 
-	private static @Nullable VillagerProfession profession(String job) {
+	static @Nullable VillagerProfession profession(String job) {
 		for (String namespace : List.of("minecraft", "mca")) {
 			Identifier id = Identifier.tryParse(namespace + ":" + job);
 			VillagerProfession p = id == null ? null : BuiltInRegistries.VILLAGER_PROFESSION.getOptional(id).orElse(null);
