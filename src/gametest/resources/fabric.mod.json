@@ -127,7 +127,8 @@
 			"com.jaymospowers.power.zfighter.others.OthersTests",
 			"com.jaymospowers.power.zfighter.others.OtherSunTests",
 			"com.jaymospowers.power.zfighter.pangaea.PangaeaTests",
-			"com.jaymospowers.power.zfighter.pangaea.PangaeaJoinTests"
+			"com.jaymospowers.power.zfighter.pangaea.PangaeaJoinTests",
+			"com.jaymospowers.core.SilenceTests"
 		],
 		"fabric-client-gametest": [
 			"com.jaymospowers.test.SwingShots",
