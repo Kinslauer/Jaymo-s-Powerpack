@@ -153,7 +153,7 @@ final class SpaceSignals {
 		boolean ours = false;
 		for (PodSpace ship : this.field.ships) {
 			Vec3 by = ship.shipPos();
-			if (FarShore.over(by)) {
+			if (FarShore.over(by) || com.jaymospowers.power.zfighter.others.OtherSun.at(by) != null) {
 				continue;
 			}
 			ours = true;

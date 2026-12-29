@@ -1,0 +1,6 @@
+{
+  "item.jaymospowers.waking_draught": "Waking Draught",
+  "effect.jaymospowers.silenced": "Silenced",
+  "message.jaymospowers.silenced": "Your gift has gone quiet. It won't wake by itself",
+  "message.jaymospowers.unsilenced": "Your gift is awake again"
+}

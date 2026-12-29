@@ -6,6 +6,7 @@ import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.farshore.ShoreSky;
 import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
 import com.jaymospowers.power.zfighter.hollow.Hollow;
+import com.jaymospowers.power.zfighter.others.OtherSun;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.jaymospowers.power.zfighter.incursion.LostWorlds;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -345,7 +346,7 @@ final class FarShoreSky {
 	/** This side's end of it: a tall jagged split, white along its lips, with the light of the other side in it. */
 	private static void tear(LevelRenderContext context) {
 		Minecraft minecraft = Minecraft.getInstance();
-		if (minecraft.level == null || minecraft.level.dimension() != SpaceFlight.DEEP_SPACE || !FarShore.seenOpen()) {
+		if (minecraft.level == null || minecraft.level.dimension() != SpaceFlight.DEEP_SPACE) {
 			return;
 		}
 		Vec3 camera = context.levelState().cameraRenderState.pos;
@@ -353,7 +354,26 @@ final class FarShoreSky {
 			// (it's not in the Reef's dark)
 			return;
 		}
-		Vec3 end = FarShore.end(camera), rel = end.subtract(camera);
+		OtherSun by = OtherSun.at(camera);
+		if (by != null) {
+			tear(context, minecraft, camera, by.far, 0x4A8CFF, 0x0E2A66);
+			return;
+		}
+		if (FarShore.seenOpen()) {
+			boolean over = FarShore.over(camera);
+			tear(context, minecraft, camera, FarShore.end(camera), over ? 0x4A8CFF : 0xFF4A22, over ? 0x0E2A66 : 0xA81E10);
+		}
+		if (!FarShore.over(camera)) {
+			// (and one for each of the other Overworlds, in the light of its own sun)
+			for (OtherSun other : OtherSun.values()) {
+				tear(context, minecraft, camera, other.near, other.rgb(), HighSkyClient.mix(other.rgb(), 0x000000, 0.65F));
+			}
+		}
+	}
+
+	/** One end of a tear, at {@code end}: its lips lit {@code light}, and {@code deep} between them. */
+	private static void tear(LevelRenderContext context, Minecraft minecraft, Vec3 camera, Vec3 end, int light, int deep) {
+		Vec3 rel = end.subtract(camera);
 		double far = rel.length();
 		if (far < 1.0 || hidden(camera, end, far)) {
 			return;
@@ -365,10 +385,8 @@ final class FarShoreSky {
 		Vec3 flat = new Vec3(rel.x, 0.0, rel.z);
 		Vec3 side = flat.lengthSqr() < 1.0 ? new Vec3(1.0, 0.0, 0.0) : new Vec3(-flat.z, 0.0, flat.x).normalize();
 		Vec3 back = rel.scale(1.0 / far);
-		boolean over = FarShore.over(camera);
 		float time = minecraft.level.getGameTime() + minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		float beat = 1.0F + 0.08F * Mth.sin(time * 0.07F);
-		int light = over ? 0x4A8CFF : 0xFF4A22, deep = over ? 0x0E2A66 : 0xA81E10;
 		PoseStack poseStack = context.poseStack();
 		context.submitNodeCollector().submitCustomGeometry(poseStack, RenderTypes.entityTranslucentEmissive(WHITE), (pose, buffer) -> {
 			// (each a little nearer than the last: the glow, the lips, then what shows between them)
@@ -407,6 +425,10 @@ final class FarShoreSky {
 	static boolean hidden(Vec3 camera, Vec3 end, double far) {
 		if (Hollow.over(camera)) {
 			return covers(Hollow.REEF, Hollow.REEF_RADIUS, camera, end, far);
+		}
+		OtherSun by = OtherSun.at(camera);
+		if (by != null) {
+			return covers(by.sun, by.sunRadius(), camera, end, far) || covers(by.centre, OtherSun.RADIUS, camera, end, far);
 		}
 		if (FarShore.over(camera)) {
 			if (covers(FarShore.SUN, FarShore.SUN_RADIUS, camera, end, far)) {
