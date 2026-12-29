@@ -64,6 +64,9 @@ public final class FlightProbe implements ModInitializer {
 		Connection connection = new Connection(PacketFlow.SERVERBOUND);
 		channel = new EmbeddedChannel(connection);
 		server.getPlayerList().placeNewPlayer(connection, player, cookie);
+		try { var info = player.clientInformation(); var parts = info.getClass().getRecordComponents(); Class<?>[] types = new Class<?>[parts.length]; Object[] vals = new Object[parts.length]; boolean first = true;
+			for (int i = 0; i < parts.length; i++) { types[i] = parts[i].getType(); var get = parts[i].getAccessor(); get.setAccessible(true); vals[i] = get.invoke(info); if (types[i] == int.class && first) { vals[i] = 12; first = false; } }
+			var make = info.getClass().getDeclaredConstructor(types); make.setAccessible(true); player.updateOptions((ClientInformation) make.newInstance(vals)); say("sees " + player.requestedViewDistance()); } catch (ReflectiveOperationException x) { say("info " + x); }
 		server.getConnection().getConnections().add(connection);
 		try {
 			for (var f : Class.forName("fuzs.forgeconfigapiport.fabric.impl.network.ConfigSync").getDeclaredFields()) if (java.lang.reflect.Modifier.isStatic(f.getModifiers()) && Map.class.isAssignableFrom(f.getType())) { f.setAccessible(true); @SuppressWarnings("unchecked") Map<Object, Object> all = (Map<Object, Object>) f.get(null); boolean set = f.getGenericType().toString().replaceFirst(".*?<", "").contains("java.util.Set"); for (Object key : new Object[] {player, connection, player.connection, player.getUUID()}) all.put(key, set ? new java.util.HashSet<>() : new java.util.LinkedHashMap<>()); say("config sync " + f.getName() + " " + f.getGenericType()); }
@@ -124,6 +127,9 @@ public final class FlightProbe implements ModInitializer {
 			return;
 		}
 		t++;
+		// (the days wait for whoever hasn't chosen a life; and the land has to be known from the day before)
+		level.dimensionType().defaultClock().ifPresent(c -> { if (server.clockManager().getInstance(c).isPaused()) server.clockManager().setPaused(c, false); if (t == 400) server.clockManager().addTicks(c, 24000 - (int) (level.getOverworldClockTime() % 24000L)); });
+		if (t == 400) say("next day");
 		if (t % 6000 == 0) { say("tick " + t + " at " + server.getAverageTickTimeNanos() / 1000000 + " ms"); server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "past"); samples.clear(); ticks.clear(); workTimes.clear(); }
 		if (t % 10 == 0) { int[] v = view(level); viewSum += v[0]; aheadSum += v[1]; viewN++; if (v[2] == 0) noGround++; }
 		if (t >= l.ticks) { end(server, l); next(server); }
