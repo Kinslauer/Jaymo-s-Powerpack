@@ -21,7 +21,8 @@ import net.minecraft.world.entity.player.Player;
  * {@link #PEAK_SKILLED}; without it, it lands somewhere new on every charge. Held on past full, the bar sinks back as a horse's
  * does ({@link #OVERCHARGE_TICKS}, down to {@link #OVERCHARGE_FLOOR}: Player Charge Jump's overcharge, CC0), so holding on
  * for ever is no sure leap. Moving lets the charge go.
- * A web slinger keeps Web's own charged leap ({@code WebSwing#tickChargeJump}) and never gets this one.
+ * A web slinger keeps Web's own charged leap ({@code WebSwing#tickChargeJump}) and never gets this one. Whoever flies by the
+ * Solmeri's gold launches instead ({@link com.jaymospowers.mortal.gravitas.SuperJump}): the same keys and bar, with no orange to hit.
  * <p>The client jumps ({@code RunMovesClient}); here it pays: {@link #COST_MIN} feathers for a short wind-up, up to
  * {@link #COST_MAX} for a full one.
  */
