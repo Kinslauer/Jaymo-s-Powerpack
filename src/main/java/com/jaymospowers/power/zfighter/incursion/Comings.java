@@ -9,6 +9,7 @@ import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.farshore.ShoreCradle;
 import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
+import com.jaymospowers.power.zfighter.parthenon.Parthenon;
 import com.jaymospowers.power.zfighter.solmere.Solmere;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
@@ -221,8 +222,9 @@ public final class Comings {
 		return level != null && level.hasAttached(ZFighterSpace.PAD);
 	}
 
-	private static boolean quiet(MinecraftServer server) {
-		return !ZFighterInvasions.about(server)
+	/** Whether nothing else is on that they'd come over: a siege, a conquest, the world's ending, or the Parthenon with hold of a world ({@code parthenon.Parthenon}). */
+	public static boolean quiet(MinecraftServer server) {
+		return !ZFighterInvasions.about(server) && !Parthenon.holding(server)
 			&& !(KingdomsCompat.call("StarMuster", "trouble", new Class<?>[] {MinecraftServer.class}, false, server) instanceof Boolean trouble && trouble);
 	}
 

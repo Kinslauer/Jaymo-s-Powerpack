@@ -201,8 +201,8 @@ public final class Cases {
 		int last = PastDays.today() - 1, reach = reach(player), first = Math.max(PastDays.first(), reach == 0 ? Integer.MIN_VALUE : last + 1 - reach);
 		List<CompletableFuture<@Nullable Case>> all = new ArrayList<>();
 		if (first <= last) {
-			all.add(walked(player, Kind.HIDES, random.nextIntBetweenInclusive(first, last), random.nextInt()));
-			all.add(walked(player, Kind.LEFT, random.nextIntBetweenInclusive(first, last), random.nextInt()));
+			all.add(walked(player, Kind.HIDES, PastDays.near(random.nextIntBetweenInclusive(first, last)), random.nextInt()));
+			all.add(walked(player, Kind.LEFT, PastDays.near(random.nextIntBetweenInclusive(first, last)), random.nextInt()));
 			if (rank(player) > 0) {
 				all.add(house(player, first));
 			}
@@ -252,7 +252,7 @@ public final class Cases {
 		boolean now = player.level().getServer().overworld().getChunkSource().getChunkNow(bed.getX() >> 4, bed.getZ() >> 4) instanceof LevelChunk here && here.getBlockState(bed).is(BlockTags.BEDS);
 		return CompletableFuture.supplyAsync(() -> {
 			for (int day = first; day <= last; day++) {
-				if (PastDays.found(chunk, day)) {
+				if (PastDays.near(day) == day && PastDays.found(chunk, day)) {
 					PastSection then = PastDays.stood(chunk, bed.getY() >> 4, day).join();
 					if (then == null ? now : then.at(bed.getX(), bed.getY(), bed.getZ()).is(BlockTags.BEDS)) {
 						return new Case(Kind.SELF, day, "minecraft:overworld", bed);
@@ -633,7 +633,7 @@ public final class Cases {
 	static CompletableFuture<@Nullable Case> put(ServerPlayer player, Kind kind) {
 		int last = PastDays.today() - 1, first = PastDays.first();
 		CompletableFuture<@Nullable Case> one = switch (kind) {
-			case HIDES, LEFT -> first > last ? CompletableFuture.completedFuture(null) : walked(player, kind, player.getRandom().nextIntBetweenInclusive(first, last), player.getRandom().nextInt());
+			case HIDES, LEFT -> first > last ? CompletableFuture.completedFuture(null) : walked(player, kind, PastDays.near(player.getRandom().nextIntBetweenInclusive(first, last)), player.getRandom().nextInt());
 			case WORLDS -> CompletableFuture.completedFuture(elsewhere(player, player.getRandom()));
 			case SELF -> house(player, first);
 		};
