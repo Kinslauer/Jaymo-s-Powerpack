@@ -189,6 +189,41 @@ public final class CutsceneTests {
 		helper.succeed();
 	}
 
+	/** Every acted scene in the game, played with nobody of its own there, down every road a choice can take, to an end. */
+	@GameTest(maxTicks = 200)
+	public void everySceneGetsToItsEnd(final GameTestHelper helper) {
+		floor(helper);
+		int acted = 0;
+		for (final StoryScenes.Scene scene : StoryScenes.scenes().values()) {
+			if (!scene.acted()) {
+				continue;
+			}
+			acted++;
+			for (final StoryScenes.Node choice : scene.nodes().values()) {
+				for (int pick = 0; pick < Math.max(1, choice.replies().size()); pick++) {
+					through(helper, scene, choice.id(), pick);
+				}
+			}
+		}
+		check(helper, acted > 0, "no acted scene was read");
+		helper.succeed();
+	}
+
+	private static void through(final GameTestHelper helper, final StoryScenes.Scene scene, final String at, final int pick) {
+		final ServerPlayer you = player(helper, 4, 4);
+		final Out out = new Out();
+		check(helper, StoryScenes.begin(scene, List.of(you), middle(helper), 0.0F, Map.of(), out), "%s begins", scene.id());
+		for (int n = 0; n < 40 && StoryScenes.playing(you); n++) {
+			final StoryScenes.Playing now = StoryScenes.now(you);
+			final StoryScenes.Node node = scene.nodes().get(now.node);
+			final int choice = now.stage != null && now.stage.playing() ? StoryScenes.SKIP
+				: !node.replies().isEmpty() ? node.id().equals(at) ? pick : 0 : node.ask() != null ? StoryScenes.YES : node.rite() != null ? StoryScenes.SAID : StoryScenes.GO_ON;
+			StoryScenes.answer(you, new StoryScenes.Answer(now.id(), now.node, choice));
+		}
+		check(helper, out.finished, "%s never ends by choice %s of %s", scene.id(), pick, at);
+		helper.getLevel().getServer().getPlayerList().remove(you);
+	}
+
 	private static Vec3 at(final SceneTrack.Place place) {
 		return new Vec3(place.x(), place.y(), place.z());
 	}
