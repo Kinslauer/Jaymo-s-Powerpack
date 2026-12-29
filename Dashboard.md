@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-29 18:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-29 18:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -25,6 +25,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4439 the Spared: a door to it (Powers, Kingdoms, 2026-12-29)
 - [ ] #4438 the Black Reef's own galaxy, through the Hollow (Powers, 2026-12-29)
 - [ ] #4435 the last shot - one shot hidden on you (Powers, Kingdoms, 2026-12-29)
 - [ ] #4434 scout drones - a realm at war sends one after you (Kingdoms, 2026-12-29)
@@ -84,8 +85,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4355 The false Gatekeepers: in earnest, it wasn't him (Kingdoms, 2026-12-28)
 - [ ] #4354 The other eight sigil wreaths and their powers (Powers, Kingdoms, 2026-12-28)
 - [ ] #4353 Azure Hope, the first of the nine sigil wreaths (Powers, Kingdoms, 2026-12-28)
-- [ ] #4352 Naturalist animals at work: crab soldiers, races, specialities, companions and wild shapes (Kingdoms, 2026-12-28)
-- …and 1637 older ones.
+- …and 1638 older ones.
 
 ## Health
 
