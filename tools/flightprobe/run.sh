@@ -14,3 +14,5 @@ grep -a -E "is kept|chunks found|past" run-town.log | cut -c1-400 | tail -60
 du -sh world/jaymospowers/past world/region world/dimensions/minecraft/overworld/region 2>/dev/null; ls -la world/jaymospowers/past world/jaymospowers/past/land | head -40
 rep "town-stand-server.txt" 1 flat 70 | grep -iE "past|frames|mod" | head
 tail -5 run-town.log | cut -c1-300
+echo "##### what went wrong"; grep -a -n -E "Caused by|Exception|/ERROR|/FATAL|Stopping|crash" run-town.log | cut -c1-300 | head -60
+for f in crash-reports/*.txt; do [ -f "$f" ] && head -60 "$f" | cut -c1-240; done
