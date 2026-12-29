@@ -130,6 +130,8 @@ public final class Baubles {
 	public static final int BELT_SLOT = 3;
 	/** The back slot (a weapon or tool carried on the back). */
 	public static final int BACK_SLOT = 9;
+	/** The two ring slots. */
+	public static final int[] RING_SLOTS = {1, 2};
 	static final int BODY_SLOT = 5;
 
 	public static MenuType<BaublesMenu> MENU;
@@ -181,6 +183,8 @@ public final class Baubles {
 		// belt charms against the heat and the cold, counted in Kitchen's body heat when it is loaded
 		ClimateCharms.init();
 		com.jaymospowers.compat.KitchenBodyHeat.init();
+		// the twenty rings of power, one of each in the world
+		com.jaymospowers.baubles.rings.PowerRings.init();
 		// what the thing under the wreck leaves: a charm that saves its wearer from the water once, and a tooth
 		ClingingCoil.init();
 		// the boots of long strides and the cloak of the depths
@@ -300,7 +304,7 @@ public final class Baubles {
 	}
 
 	/** The live stack in {@code slot}, as {@link #live} has it, without building the list (it is asked often), or empty. */
-	static ItemStack at(Player player, int slot) {
+	public static ItemStack at(Player player, int slot) {
 		if (!player.level().isClientSide()) {
 			return BaublesTrinkets.get(player, slot);
 		}
