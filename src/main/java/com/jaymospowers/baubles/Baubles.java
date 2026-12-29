@@ -185,6 +185,8 @@ public final class Baubles {
 		ClingingCoil.init();
 		// the boots of long strides and the cloak of the depths
 		Wondrous.init();
+		// four relics to find (the tide-caller's diadem among them is a bauble)
+		com.jaymospowers.foundrelics.FoundRelics.init();
 		// the Farwatch's sigil wreaths (before the dead drop their baubles, below: a death costs a wreath charge)
 		com.jaymospowers.wreaths.SigilWreaths.init();
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> ITEMS.forEach(output::accept));

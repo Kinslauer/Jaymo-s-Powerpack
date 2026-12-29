@@ -125,6 +125,14 @@ look('divers_circlet', dict(gold='e3b33c', gem='4fd4c4'),
      hat_part([box((-4, -7.2, -4), (8, 1, 8), 'gold', 'metal', inflate=0.45),
                box((-0.5, -7.8, -4.9), (1, 1, 1), 'gem', 'gem')]))
 
+look('tide_callers_diadem', dict(gold='c98f26', weed='3f8a5a', pearl='7fe6da'),
+     hat_part([box((-4, -7.0, -4), (8, 1, 8), 'gold', 'metal', inflate=0.45),
+               box((-1, -9.4, -4.9), (2, 2, 1), 'pearl', 'gem'),
+               box((-0.5, -7.6, -4.9), (1, 1, 1), 'gold', 'metal'),
+               box((-4.4, -8.6, -4.8), (1, 2, 1), 'gold', 'metal'),
+               box((3.4, -8.6, -4.8), (1, 2, 1), 'gold', 'metal'),
+               box((-4, -6.4, -4), (8, 1, 8), 'weed', 'leather', inflate=0.4)]))
+
 look('scouter_eyepiece', dict(steel='8d9299', brass='d6a846', red='d83834', lens='48d474'),
      hat_part([box((4.0, -6.0, -2.0), (1, 3, 3), 'steel', 'metal', inflate=0.15),
                box((4.2, -6.5, -1.5), (1, 1, 2), 'brass', 'metal'),
