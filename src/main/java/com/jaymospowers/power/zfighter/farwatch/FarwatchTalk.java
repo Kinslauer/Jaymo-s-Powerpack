@@ -8,6 +8,7 @@ import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.farshore.ShoreCradle;
 import com.jaymospowers.power.zfighter.incursion.Footprint;
+import com.jaymospowers.power.zfighter.incursion.LastIncursion;
 import com.jaymospowers.power.zfighter.incursion.LostWorlds;
 import com.jaymospowers.power.zfighter.incursion.WorldPower;
 import com.jaymospowers.power.zfighter.pod.SpacePlaces;
@@ -103,7 +104,9 @@ public final class FarwatchTalk {
 				() -> menu(player, npc, who, Component.translatable(ANY + "home." + FarwatchStation.bearing(player.level().getServer())))));
 		}
 		options.add(ZFighterNpcs.Option.of(SHORE + "opt.tear", true, () -> tear(player, npc, who)));
-		if (Footprint.seen(player.level().getServer()) || WorldPower.has(player) || Powers.has(player, ChronoPower.INSTANCE)) {
+		// (with the last one over there's no next for a footprint to bring nearer)
+		if (!LastIncursion.over(player.level().getServer())
+			&& (Footprint.seen(player.level().getServer()) || WorldPower.has(player) || Powers.has(player, ChronoPower.INSTANCE))) {
 			options.add(ZFighterNpcs.Option.of(ANY + "opt.footprint", true, () -> menu(player, npc, who, footprintAnswer(player.level().getServer()))));
 		}
 		if (who == Farwatch.Who.OSKAR) {

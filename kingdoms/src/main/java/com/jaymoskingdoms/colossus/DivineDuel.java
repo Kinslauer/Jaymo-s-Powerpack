@@ -16,14 +16,20 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.phys.Vec3;
 
-/** One challenger. Dodge the marked ground and strike the exposed foot before the next stamp. */
+/**
+ * One challenger. Dodge the marked ground and strike the exposed foot before the next stamp. Killing a patron brings a world down, till
+ * Powers' last incursion is over: from then on they can still be killed, and nothing falls for it.
+ */
 public final class DivineDuel {
 	private static final String KEY = "message.jaymoskingdoms.order.";
 	private static final int WINDUP = PatronColossus.LIFT_TICKS + PatronColossus.FALL_TICKS;
-	private static DivineDuel active;
-	private final PatronColossus giant;
+	/** What Powers answers once the last incursion is over ({@code incursion.Comings#offering}). */
+	private static final String ENDED = "ended";
+	static DivineDuel active;
+	final PatronColossus giant;
 	private final UUID challenger;
-	private int life = 160, age, windup = -1, next = 50, lastHit = -20;
+	int life = 160, age, windup = -1;
+	private int next = 50, lastHit = -20;
 	private Vec3 mark = Vec3.ZERO;
 
 	private DivineDuel(PatronColossus giant, ServerPlayer sp) {
@@ -46,7 +52,8 @@ public final class DivineDuel {
 			return;
 		}
 		if (sp.getOffhandItem().getItem() != net.minecraft.world.item.Items.OBSIDIAN) {
-			sp.sendSystemMessage(Component.translatable(KEY + "warning", p.named()));
+			boolean ended = ENDED.equals(PowersCompat.patronOffering(sp.level().getServer(), "challenge"));
+			sp.sendSystemMessage(Component.translatable(KEY + (ended ? "warning_ended" : "warning"), p.named()));
 			return;
 		}
 		if (active != null || PowersCompat.worldFalling(sp.level().getServer())) {
@@ -54,7 +61,7 @@ public final class DivineDuel {
 			return;
 		}
 		String ready = PowersCompat.patronOffering(sp.level().getServer(), "challenge");
-		if (!"ready".equals(ready)) {
+		if (!"ready".equals(ready) && !ENDED.equals(ready)) {
 			sp.sendSystemMessage(Component.translatable("message.jaymoskingdoms.patron_fall." + ready, p.named()));
 			return;
 		}
@@ -122,8 +129,8 @@ public final class DivineDuel {
 		active = null;
 		c.discard();
 		String result = PowersCompat.patronOffering(sp.level().getServer(), "deity");
-		if ("called".equals(result)) {
-			Orders.fallen(sp, c.patron());
+		if ("called".equals(result) || ENDED.equals(result)) {
+			Orders.fallen(sp, c.patron(), !ENDED.equals(result));
 		} else {
 			sp.sendSystemMessage(Component.translatable("message.jaymoskingdoms.patron_fall." + result, c.patron().named()));
 			sp.sendSystemMessage(Component.translatable(KEY + "spared"));
