@@ -94,7 +94,7 @@ public final class RigHex {
 			Entity shooter = p.getOwner();
 			Vec3 at = p.position();
 			RigOcto.reflect(player, p);
-			MagicFx.sigil(level, at, shooter == null ? null : shooter.position().subtract(at), 0.6F, COLOR, 8);
+			MagicFx.sigil(level, at, shooter == null ? null : shooter.position().subtract(at), 0.6F, RigFinish.fx(player, COLOR), 8);
 		}
 	}
 
@@ -107,7 +107,7 @@ public final class RigHex {
 
 	/** The lattice shows for a moment round the wearer. */
 	private static void shimmer(ServerPlayer player) {
-		MagicFx.ring(player.level(), player.position().add(0.0, 1.0, 0.0), null, 0.9F, COLOR, 10);
+		MagicFx.ring(player.level(), player.position().add(0.0, 1.0, 0.0), null, 0.9F, RigFinish.fx(player, COLOR), 10);
 	}
 
 	/** Out of charge: the guard drops. */

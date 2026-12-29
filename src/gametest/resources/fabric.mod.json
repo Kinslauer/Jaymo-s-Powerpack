@@ -98,6 +98,7 @@
 			"com.jaymospowers.wreaths.WreathCallsTests",
 			"com.jaymospowers.wreaths.WreathKeepersTests",
 			"com.jaymospowers.wreaths.VillainWreathsTests",
+			"com.jaymospowers.wreaths.WreathBeamTests",
 			"com.jaymospowers.power.zfighter.farshore.FarShoreTests",
 			"com.jaymospowers.power.zfighter.farshore.ShoreWorldTests",
 			"com.jaymospowers.power.zfighter.farshore.town.ShoreTongueTests",
@@ -107,6 +108,7 @@
 			"com.jaymospowers.power.zfighter.perrito.PerritoTests",
 			"com.jaymospowers.power.zfighter.solmere.SolmereThrowTests",
 			"com.jaymospowers.power.zfighter.wroth.WrothTests",
+			"com.jaymospowers.power.zfighter.others.OthersTests",
 			"com.jaymospowers.power.zfighter.pangaea.PangaeaTests",
 			"com.jaymospowers.power.zfighter.pangaea.PangaeaJoinTests"
 		],

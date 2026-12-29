@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.npc.villager.Villager;
@@ -222,6 +223,160 @@ public final class PlayerStoryTests {
 			was = SkyBells.strokes(left);
 		}
 		check(helper, was == 1 && SkyBells.strokes(1) == 1, "the last should be one stroke");
+		helper.succeed();
+	}
+
+	private static Faction kingdomWithTemper(final MinecraftServer server, final String name, final BlockPos seat, final Tempers.Temper wanted) {
+		final Faction base = Faction.create(Factions.nextId(server), FactionType.KINGDOM, name, net.minecraft.world.item.DyeColor.RED, seat, java.util.List.of());
+		for (long i = 1; i < 5000; i++) {
+			final java.util.UUID leader = new java.util.UUID(i * 31L, i * 97L + name.hashCode());
+			final Faction f = base.withLeader(java.util.Optional.of(leader));
+			if (Tempers.of(f) == wanted) {
+				Factions.put(server, f);
+				return f;
+			}
+		}
+		throw new IllegalStateException("No UUID found for temper " + wanted);
+	}
+
+	/** Emergency sitting & vote: does not touch the 30-day Council schedule, and a player can lose the vote. */
+	@GameTest
+	public void rulersVoteWithoutTouchingTheUsualCouncil(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		final MinecraftServer server = level.getServer();
+		final ServerLevel over = server.overworld();
+		final java.util.List<Faction> hadFactions = over.getAttached(Factions.ALL);
+		final Council.State hadCouncil = over.getAttached(Council.STATE);
+		final SkyCouncil.State hadSky = over.getAttached(SkyCouncil.STATE);
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		try {
+			final BlockPos at = helper.absolutePos(new BlockPos(3, 1, 3));
+			final Faction tyrant1 = kingdomWithTemper(server, "Ironhold", at, Tempers.Temper.TYRANT);
+			final Faction tyrant2 = kingdomWithTemper(server, "Dreadwall", at.offset(8, 0, 0), Tempers.Temper.PARANOID);
+			final Faction noble = kingdomWithTemper(server, "Fairvale", at.offset(16, 0, 0), Tempers.Temper.NOBLE);
+			check(helper, SkyCouncil.leansBreak(tyrant1, true) && SkyCouncil.leansBreak(tyrant2, true) && !SkyCouncil.leansBreak(noble, true),
+				"hard rulers should lean break and noble rulers should lean push on a living world");
+			check(helper, SkyCouncil.leansBreak(noble, false), "every ruler should lean break on a dead world");
+
+			final boolean regularBefore = Council.regularSitting(server);
+			final Council.State councilBefore = Council.state(server);
+			SkyCouncil.set(server, new SkyCouncil.State(true, SkyCouncil.NONE, 0, 0, java.util.List.of(), -1, 0L, false, false, -1, -1L));
+			check(helper, SkyCouncil.sitting(server) && Council.sitting(server), "emergency sitting should open the hall");
+			check(helper, Council.regularSitting(server) == regularBefore && Council.state(server).equals(councilBefore),
+				"emergency sitting must not alter the 30-day Council state");
+
+			// player speaks for pushing, with poor reputation against two staunch tyrants -> loses the vote
+			Reputation.change(player, tyrant1, -200);
+			Reputation.change(player, tyrant2, -200);
+			final SkyCouncil.Tally tally = SkyCouncil.tally(server, java.util.List.of(tyrant1, tyrant2, noble), player, false, true, net.minecraft.util.RandomSource.create(9L));
+			check(helper, tally.verdict() == SkyCouncil.BREAK && tally.forBreak() > tally.forPush(),
+				"player should be able to lose the vote against hard rulers, got %s", tally);
+		} finally {
+			player.discard();
+			if (hadFactions == null) over.removeAttached(Factions.ALL); else over.setAttached(Factions.ALL, hadFactions);
+			if (hadCouncil == null) over.removeAttached(Council.STATE); else over.setAttached(Council.STATE, hadCouncil);
+			if (hadSky == null) over.removeAttached(SkyCouncil.STATE); else over.setAttached(SkyCouncil.STATE, hadSky);
+		}
+		helper.succeed();
+	}
+
+	/** Hard ruler warns before breaking a living world, can be talked down, and other realms turn on them if they go through with it. */
+	@GameTest
+	public void aHardRulerWarnsBeforeBreakingAndRealmsTurnOnThem(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		final MinecraftServer server = level.getServer();
+		final ServerLevel over = server.overworld();
+		final java.util.List<Faction> hadFactions = over.getAttached(Factions.ALL);
+		final SkyCouncil.State hadSky = over.getAttached(SkyCouncil.STATE);
+		final Treaties.Book hadTreaties = over.getAttached(Treaties.TREATIES);
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		final Villager rulerMob = (Villager)helper.spawn(EntitiesMCA.MALE_VILLAGER, new BlockPos(3, 1, 3));
+		try {
+			final BlockPos at = helper.absolutePos(new BlockPos(3, 1, 3));
+			final Faction tyrant = kingdomWithTemper(server, "Redspire", at, Tempers.Temper.TYRANT);
+			final Faction ally = kingdomWithTemper(server, "Sunreach", at.offset(12, 0, 0), Tempers.Temper.NOBLE);
+			final Faction neutral = kingdomWithTemper(server, "Oakhaven", at.offset(24, 0, 0), Tempers.Temper.REVELER);
+			Relations.set(server, tyrant.id(), ally.id(), Relation.ALLIED);
+			Treaties.sign(server, tyrant, ally, Treaties.Kind.AID, tyrant.id());
+			check(helper, Treaties.any(server, tyrant, ally), "treaty should be signed first");
+
+			final Faction picked = SkyCouncil.hardRuler(server);
+			check(helper, picked != null && picked.id() == tyrant.id(), "hardRuler should pick the tyrant, picked %s", picked);
+
+			final SkyCouncil.State armed = SkyCouncil.armButton(server, level, SkyCouncil.State.QUIET, tyrant);
+			check(helper, SkyCouncil.arming(server, tyrant) && armed.buttonAt() == level.getGameTime() + SkyCouncil.BUTTON_DELAY,
+				"button should arm with a warning delay, got %s", armed);
+
+			// confronting with good standing makes them stand down
+			Reputation.change(player, tyrant, 50);
+			SkyCouncil.confront(player, rulerMob, tyrant);
+			check(helper, !SkyCouncil.arming(server, tyrant) && SkyCouncil.state(server).buttonStopped(),
+				"confronting the ruler should make them stand down");
+
+			// if they go through with it, other realms tear up treaties, turn rival, and raise tension
+			SkyCouncil.turnOn(server, tyrant);
+			check(helper, !Treaties.any(server, tyrant, ally), "treaties with the culprit should be torn up");
+			check(helper, Relations.between(server, ally.id(), tyrant.id()) == Relation.RIVAL && Relations.between(server, neutral.id(), tyrant.id()) == Relation.RIVAL,
+				"other realms should turn rival against the culprit");
+			check(helper, GreatWars.tension(server, ally.id(), tyrant.id()) >= SkyCouncil.BUTTON_TENSION,
+				"tension toward the culprit should jump, is %s", GreatWars.tension(server, ally.id(), tyrant.id()));
+		} finally {
+			player.discard();
+			rulerMob.discard();
+			if (hadFactions == null) over.removeAttached(Factions.ALL); else over.setAttached(Factions.ALL, hadFactions);
+			if (hadSky == null) over.removeAttached(SkyCouncil.STATE); else over.setAttached(SkyCouncil.STATE, hadSky);
+			if (hadTreaties == null) over.removeAttached(Treaties.TREATIES); else over.setAttached(Treaties.TREATIES, hadTreaties);
+		}
+		helper.succeed();
+	}
+
+	/** After a vote, an adviser forgets the sitting; finding the caster and bringing a Soul Lantern restores their memory. */
+	@GameTest
+	public void theAdviserWhoSaidNoIsMadeToForgetAndRestored(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		final MinecraftServer server = level.getServer();
+		final ServerLevel over = server.overworld();
+		final java.util.List<Faction> hadFactions = over.getAttached(Factions.ALL);
+		final ForgottenAdviser.Case hadCase = over.getAttached(ForgottenAdviser.STATE);
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		final Villager ruler = (Villager)helper.spawn(EntitiesMCA.MALE_VILLAGER, new BlockPos(2, 1, 2));
+		final Villager wizard = (Villager)helper.spawn(EntitiesMCA.MALE_VILLAGER, new BlockPos(4, 1, 2));
+		final Villager adviser = (Villager)helper.spawn(EntitiesMCA.FEMALE_VILLAGER, new BlockPos(3, 1, 4));
+		try {
+			wizard.setVillagerData(wizard.getVillagerData().withProfession(wizard.registryAccess(),
+				net.minecraft.core.registries.BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.WIZARD).orElseThrow()));
+			final BlockPos seat = helper.absolutePos(new BlockPos(3, 1, 3));
+			final Faction realm = Faction.create(Factions.nextId(server), FactionType.KINGDOM, "Greystone", net.minecraft.world.item.DyeColor.BLUE, seat, java.util.List.of())
+				.withLeader(java.util.Optional.of(ruler.getUUID()));
+			Factions.put(server, realm);
+			ForgottenAdviser.set(server, ForgottenAdviser.Case.EMPTY);
+
+			check(helper, ForgottenAdviser.afterVote(server, java.util.List.of(realm), true, true), "a case should open after a living-world vote");
+			final ForgottenAdviser.Case opened = ForgottenAdviser.state(server);
+			check(helper, opened.stage().equals(ForgottenAdviser.OPEN) && opened.adviser().equals(adviser.getStringUUID()) && opened.caster().equals(wizard.getStringUUID()),
+				"adviser and court wizard should be bound, got %s", opened);
+
+			ForgottenAdviser.speakAdviser(player, adviser);
+			check(helper, ForgottenAdviser.state(server).stage().equals(ForgottenAdviser.SPOKEN), "talking to the adviser should advance to spoken");
+
+			ForgottenAdviser.confrontCaster(player, wizard, realm);
+			check(helper, ForgottenAdviser.state(server).stage().equals(ForgottenAdviser.FOUND) && !ForgottenAdviser.state(server).hasWord(),
+				"confronting the caster should reveal who did it");
+			check(helper, !ForgottenAdviser.restore(player, adviser, realm), "cannot restore without the counter-word or a Soul Lantern");
+
+			player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SOUL_LANTERN));
+			final int trustBefore = Recollections.bearingOf(adviser, player).trust();
+			check(helper, ForgottenAdviser.restore(player, adviser, realm), "a Soul Lantern should restore the adviser's memory");
+			check(helper, ForgottenAdviser.state(server).stage().equals(ForgottenAdviser.RESTORED), "case should be marked restored");
+			check(helper, Recollections.bearingOf(adviser, player).trust() > trustBefore, "adviser should trust the player more after restoration");
+		} finally {
+			player.discard();
+			ruler.discard();
+			wizard.discard();
+			adviser.discard();
+			if (hadFactions == null) over.removeAttached(Factions.ALL); else over.setAttached(Factions.ALL, hadFactions);
+			if (hadCase == null) over.removeAttached(ForgottenAdviser.STATE); else over.setAttached(ForgottenAdviser.STATE, hadCase);
+		}
 		helper.succeed();
 	}
 

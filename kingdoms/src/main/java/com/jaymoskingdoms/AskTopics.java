@@ -143,6 +143,7 @@ public final class AskTopics {
 		if (SkyDoubles.met(player, v)) {
 			choices.add(Menus.Choice.of(Component.translatable("talk.jaymoskingdoms.sky.double.offer"), p -> SkyDoubles.open(p, v)));
 		}
+		ForgottenAdviser.offer(player, v, choices);
 		int follow = Math.min(FOLLOW_UPS, next.size());
 		for (int i = 0; i < follow; i++) {
 			ChatTalk.Topic t = next.get(i);
