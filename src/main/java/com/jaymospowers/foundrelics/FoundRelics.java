@@ -18,6 +18,7 @@ import java.util.function.Predicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.ChatFormatting;
@@ -102,19 +103,26 @@ public final class FoundRelics {
 				drops.add(new ItemStack(RIFT_SHARD));
 			}
 			if (lies(DIADEM_HOMES, key, context.getRandom().nextFloat())) {
+				if (key.equals(OCEAN_RUIN_COLD_ARCHAEOLOGY) || key.equals(OCEAN_RUIN_WARM_ARCHAEOLOGY)) {
+					// a brush turns up one thing, the first: this in place of what lay there
+					drops.clear();
+				}
 				// (a bauble, so it may carry a curse as any found one may)
 				drops.add(Wondrous.dress(new ItemStack(TIDE_DIADEM), context.getRandom()));
 			}
 		});
-		// whoever comes back sees on the hotbar what is still left of each wait
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
-			for (Item relic : new Item[] {STORM_COMPASS, GAZE_LENS, RIFT_SHARD}) {
-				int left = left(handler.player, relic);
-				if (left > 0) {
-					handler.player.getCooldowns().addCooldown(new ItemStack(relic), left);
-				}
+		// whoever comes back, to the game or to life, sees on the hotbar what is still left of each wait
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> show(handler.player));
+		ServerPlayerEvents.AFTER_RESPAWN.register((old, player, alive) -> show(player));
+	}
+
+	private static void show(ServerPlayer player) {
+		for (Item relic : new Item[] {STORM_COMPASS, GAZE_LENS, RIFT_SHARD}) {
+			int left = left(player, relic);
+			if (left > 0) {
+				player.getCooldowns().addCooldown(new ItemStack(relic), left);
 			}
-		});
+		}
 	}
 
 	private static <T extends Item> T item(String id, Function<Item.Properties, T> make) {
@@ -187,13 +195,13 @@ public final class FoundRelics {
 		return player.level().clip(new ClipContext(eye, eye.add(player.getLookAngle().scale(reach)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
 	}
 
-	/** The nearest body {@code wanted} that {@code player}'s crosshair is on within {@code reach}, with no block before it; or null. */
+	/** The nearest body {@code wanted} that {@code player}'s crosshair is on within {@code reach}, with no block before it; or null. Their own mount is passed over. */
 	static @Nullable LivingEntity sighted(ServerPlayer player, double reach, Predicate<LivingEntity> wanted) {
 		Vec3 eye = player.getEyePosition();
 		Vec3 end = wall(player, reach).getLocation();
 		LivingEntity best = null;
 		double nearest = Double.MAX_VALUE;
-		for (LivingEntity body : player.level().getEntitiesOfClass(LivingEntity.class, new AABB(eye, end).inflate(1.0), e -> e != player && e.isPickable() && wanted.test(e))) {
+		for (LivingEntity body : player.level().getEntitiesOfClass(LivingEntity.class, new AABB(eye, end).inflate(1.0), e -> e.getRootVehicle() != player.getRootVehicle() && e.isPickable() && wanted.test(e))) {
 			Vec3 at = body.getBoundingBox().inflate(0.3).clip(eye, end).orElse(null);
 			if (at != null && at.distanceToSqr(eye) < nearest) {
 				nearest = at.distanceToSqr(eye);

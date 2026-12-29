@@ -42,8 +42,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * The storm compass, from old wrecks. Its needle turns to the nearest thunderstorm (Kingdoms' storm cells; it wanders when
  * there is none, or without Kingdoms, where a storm is everywhere at once). Lightning that strikes within
- * {@link #DRAW} blocks of someone carrying an empty one goes into it: that bolt burns and hurts nobody, and the compass
- * hums, full. It holds one. Used full, it lets the strike go where its holder looks, on whoever is there, them too.
+ * {@link #DRAW} blocks of someone carrying an empty one fills it, and the compass
+ * hums; the bolt still strikes as any does. It holds one. Used full, it lets the strike go where its holder looks, on whoever is there, them too.
  */
 public final class StormCompass extends Item {
 	/** How near lightning must strike to fill it, and how far it throws a strike (blocks). */
@@ -90,7 +90,10 @@ public final class StormCompass extends Item {
 
 	// ---- filling it --------------------------------------------------------------------------------------------------
 
-	/** A bolt has come down: the nearest carrier of an empty compass takes it in. */
+	/**
+	 * A bolt has come down: the nearest carrier's empty compass drinks from it. The bolt itself still does all it came for,
+	 * whoever sent it (a trident, a god's smiting, a storm waking what lies under a rod).
+	 */
 	private static void struck(ServerLevel level, LightningBolt bolt) {
 		if (bolt.entityTags().contains(OURS) || ((LightningBoltAccess)bolt).jaymospowers$isVisualOnly()) {
 			return;
@@ -98,14 +101,11 @@ public final class StormCompass extends Item {
 		ServerPlayer nearest = null;
 		ItemStack empty = ItemStack.EMPTY;
 		double best = DRAW * DRAW;
-		boolean grounded = false;
 		for (ServerPlayer player : level.players()) {
 			double away = player.distanceToSqr(bolt);
 			if (away > DRAW * DRAW || player.isSpectator() || !player.isAlive()) {
 				continue;
 			}
-			// (a bolt that came for the rod inside a nanite host is theirs)
-			grounded |= away <= WIDE * WIDE && LightningRodServer.grounds(player);
 			ItemStack stack = away <= best ? empty(player) : ItemStack.EMPTY;
 			if (!stack.isEmpty()) {
 				best = away;
@@ -117,10 +117,6 @@ public final class StormCompass extends Item {
 			return;
 		}
 		fill(empty, true);
-		if (!grounded && bolt.getCause() == null) {
-			// the sky's own bolt goes into the compass (one somebody called down still does what they called it for)
-			bolt.setVisualOnly(true);
-		}
 		MagicFx.bolt(level, bolt.position(), nearest.position().add(0.0, nearest.getBbHeight() * 0.6, 0.0), 0.12F, COLOR, 10);
 		level.sendParticles(MagicFx.CRACKLE, nearest.getX(), nearest.getY(0.6), nearest.getZ(), 12, 0.3, 0.4, 0.3, 0.05);
 		level.playSound(null, nearest.getX(), nearest.getY(), nearest.getZ(), SoundEvents.LODESTONE_COMPASS_LOCK, SoundSource.PLAYERS, 1.0F, 0.7F);
@@ -195,7 +191,11 @@ public final class StormCompass extends Item {
 		return InteractionResult.SUCCESS;
 	}
 
-	/** The one strike: a true bolt at {@code at}, and its harm laid to whoever threw it. It spares nobody standing in it. */
+	/**
+	 * The one strike at {@code at}, its harm laid to whoever threw it. It spares nobody standing in it, the thrower too, but
+	 * for a player they may not fight. The bolt itself is only for show, as its own harm has no owner and would ask no such
+	 * leave: what lightning does to a body is done here, and it sets no blocks alight.
+	 */
 	private static void strike(ServerLevel level, ServerPlayer holder, Vec3 at) {
 		LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
 		if (bolt == null) {
@@ -203,15 +203,21 @@ public final class StormCompass extends Item {
 		}
 		bolt.addTag(OURS);
 		bolt.setCause(holder);
+		bolt.setVisualOnly(true);
 		bolt.snapTo(at);
 		MagicFx.bolt(level, FoundRelics.held(holder), at, 0.16F, COLOR, 10);
 		level.addFreshEntity(bolt);
 		DamageSource source = level.damageSources().source(DamageTypes.LIGHTNING_BOLT, bolt, holder);
 		AABB caught = new AABB(at.x - WIDE, at.y - WIDE, at.z - WIDE, at.x + WIDE, at.y + HIGH, at.z + WIDE);
 		for (LivingEntity body : level.getEntitiesOfClass(LivingEntity.class, caught, LivingEntity::isAlive)) {
+			if (body instanceof Player player && player != holder && !holder.canHarmPlayer(player)) {
+				continue;
+			}
 			if (!(body instanceof ServerPlayer player && LightningRodServer.grounds(player))) {
 				body.hurtServer(level, source, HARM);
 			}
+			// (alight, a creeper charged, a rod inside a nanite host fed)
+			body.thunderHit(level, bolt);
 		}
 	}
 

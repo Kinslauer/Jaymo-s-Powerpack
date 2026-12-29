@@ -1,5 +1,6 @@
 package com.jaymospowers.foundrelics;
 
+import com.jaymospowers.alchemy.bomb.BombStatus;
 import com.jaymospowers.baubles.Baubles;
 import com.jaymospowers.baubles.Bonds;
 import com.mojang.authlib.GameProfile;
@@ -13,6 +14,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LightningBolt;
@@ -90,6 +92,37 @@ public final class FoundRelicsTests {
 		done(helper, player);
 	}
 
+	/** Carpet and slabs are floors as good as any, and a snuffed holder goes nowhere. */
+	@GameTest
+	public void shardStandsOnCarpetAndIsSnuffed(final GameTestHelper helper) {
+		final ServerPlayer player = someone(helper);
+		for (int z = 0; z < 8; z++) {
+			for (int x = 5; x < 8; x++) {
+				helper.setBlock(new BlockPos(x, 2, z), Blocks.MOSS_CARPET);
+			}
+		}
+		final ItemStack shard = hold(player, new ItemStack(FoundRelics.RIFT_SHARD));
+		final Vec3 from = player.position();
+		look(helper, player, new Vec3(6.5, 2.0625, 4.5));
+		player.addEffect(new MobEffectInstance(BombStatus.SNUFFED, 200));
+		shard.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+		check(helper, player.position().equals(from) && shard.getDamageValue() == 0, "snuffed, it should go nowhere and cost nothing");
+		player.removeEffect(BombStatus.SNUFFED);
+		shard.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+		check(helper, player.position().distanceTo(helper.absoluteVec(new Vec3(6.5, 2.0625, 4.5))) < 0.5, "it should stand on the carpet looked at, not at " + player.position());
+		player.removeAttached(FoundRelics.READY);
+		player.setPos(from);
+		for (int z = 0; z < 8; z++) {
+			for (int x = 3; x < 6; x++) {
+				helper.setBlock(new BlockPos(x, 2, z), Blocks.STONE_SLAB);
+			}
+		}
+		look(helper, player, new Vec3(4.5, 2.5, 4.5));
+		shard.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+		check(helper, player.position().distanceTo(helper.absoluteVec(new Vec3(4.5, 2.5, 4.5))) < 0.5, "it should stand on the slab looked at, not at " + player.position());
+		done(helper, player);
+	}
+
 	@GameTest
 	public void shardStopsShortOfAWallAndNeverInIt(final GameTestHelper helper) {
 		final ServerPlayer player = someone(helper);
@@ -156,7 +189,7 @@ public final class FoundRelicsTests {
 		final LightningBolt sky = bolt(helper, new Vec3(4.5, 2.0, 1.5));
 		level.addFreshEntity(sky);
 		check(helper, StormCompass.full(compass), "lightning striking near should fill it");
-		check(helper, ((com.jaymospowers.mixin.LightningBoltAccess)sky).jaymospowers$isVisualOnly(), "the bolt it took should harm nobody");
+		check(helper, !((com.jaymospowers.mixin.LightningBoltAccess)sky).jaymospowers$isVisualOnly(), "the bolt should still strike as any does");
 		sky.discard();
 		look(helper, player, new Vec3(6.5, 3.4, 4.5));
 		compass.use(level, player, InteractionHand.MAIN_HAND);
@@ -234,10 +267,18 @@ public final class FoundRelicsTests {
 		wolf.setHealth(wolf.getMaxHealth() * 0.3F);
 		final float hurt = wolf.getHealth();
 		check(helper, TideDiadem.look(player), "a badly hurt friend should call the tide");
-		check(helper, wolf.getHealth() > hurt, "the tide should mend them");
+		final float dry = wolf.getHealth() - hurt;
+		check(helper, dry > TideDiadem.DRY * 0.9F, "the tide should mend them by " + TideDiadem.DRY + ", not " + dry);
 		check(helper, foe.getHealth() == 10.0F, "the tide should pass by whoever isn't a friend");
 		wolf.setHealth(hurt);
 		check(helper, !TideDiadem.look(player), "a long wait should follow");
+		player.removeAttached(FoundRelics.READY);
+		helper.setBlock(new BlockPos(1, 2, 4), Blocks.WATER);
+		player.baseTick();
+		check(helper, player.isInWater(), "the wearer should be standing in water");
+		check(helper, TideDiadem.look(player), "the wait over, the tide should come again");
+		check(helper, wolf.getHealth() - hurt > dry * 1.5F, "from water it should mend more, not " + (wolf.getHealth() - hurt));
+		check(helper, foe.getHealth() == 10.0F, "and still pass by whoever isn't a friend");
 		wolf.discard();
 		foe.discard();
 		done(helper, player);

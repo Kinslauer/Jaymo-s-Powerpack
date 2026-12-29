@@ -1,5 +1,6 @@
 package com.jaymospowers.foundrelics;
 
+import com.jaymospowers.alchemy.bomb.BombStatus;
 import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.power.arsenal.ArsenalBlinks;
 import java.util.Set;
@@ -25,8 +26,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -41,6 +42,8 @@ public final class RiftShard extends Item {
 	/** How far it steps, the least that counts as a step, and how far under the look it feels for a floor (blocks). */
 	static final double REACH = 16.0, LEAST = 2.0;
 	static final int FLOOR = 3;
+	/** How high over a place looked at its floor may be (blocks): a step. */
+	static final double STEP_UP = 0.6;
 	/** How close together it tries places along the look (blocks). */
 	static final double TRY = 0.5;
 	/** Steps before it is worn away, and the wait after each (ticks). */
@@ -58,8 +61,8 @@ public final class RiftShard extends Item {
 		if (FoundRelics.left(holder, this) > 0) {
 			return InteractionResult.FAIL;
 		}
-		// (tied up, or in something's grip: a shard is no way out of that)
-		Vec3 to = KingdomsCompat.bound(holder) || KingdomsCompat.grabbed(holder) ? null : place(server, holder);
+		// (tied up, in something's grip or snuffed: a shard is no way out of that)
+		Vec3 to = KingdomsCompat.bound(holder) || KingdomsCompat.grabbed(holder) || BombStatus.snuffed(holder) ? null : place(server, holder);
 		if (to == null) {
 			FoundRelics.nothing(holder, "shard.nowhere");
 			return InteractionResult.FAIL;
@@ -101,18 +104,16 @@ public final class RiftShard extends Item {
 
 	/** Where {@code holder} would stand at {@code at}, or on the first floor within {@link #FLOOR} blocks under it; null if that isn't safe or seen. */
 	private static @Nullable Vec3 stand(ServerLevel level, ServerPlayer holder, Vec3 at) {
-		for (int down = 0; down <= FLOOR; down++) {
-			BlockPos feet = BlockPos.containing(at).below(down);
-			if (!level.isLoaded(feet) || !level.getWorldBorder().isWithinBounds(feet)) {
-				return null;
-			}
-			if (level.getBlockState(feet.below()).getCollisionShape(level, feet.below()).isEmpty()) {
-				continue;
-			}
-			Vec3 spot = new Vec3(at.x, WalkNodeEvaluator.getFloorLevel(level, feet), at.z);
-			return safe(level, holder, spot) && seen(level, holder, spot) ? spot : null;
+		if (!level.isLoaded(BlockPos.containing(at)) || !level.getWorldBorder().isWithinBounds(at)) {
+			return null;
 		}
-		return null;
+		// (from a step up, so a carpet, a slab or a stair that is itself looked at is the floor)
+		BlockHitResult floor = level.clip(new ClipContext(at.add(0.0, STEP_UP, 0.0), at.subtract(0.0, FLOOR, 0.0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, holder));
+		if (floor.getType() == HitResult.Type.MISS || floor.isInside()) {
+			return null;
+		}
+		Vec3 spot = floor.getLocation();
+		return safe(level, holder, spot) && seen(level, holder, spot) ? spot : null;
 	}
 
 	/** Room to stand up in, a floor right under, and nothing in or under it that hurts, drowns or carries off. */
@@ -129,7 +130,8 @@ public final class RiftShard extends Item {
 				return false;
 			}
 		}
-		return true;
+		// (nor into a place where nothing teleports)
+		return !BombStatus.zone(level, BlockPos.containing(spot));
 	}
 
 	private static boolean harmful(BlockState state) {

@@ -81,7 +81,14 @@ public final class TideDiadem extends BaubleItem {
 	}
 
 	private static boolean mend(ServerLevel level, LivingEntity body, float amount) {
-		if (Mending.mend(body, amount) <= 0.0F) {
+		float before = body.getHealth();
+		// the hurt parts first; those give back few hearts for what they take, so the hearts get whatever is still short
+		boolean took = Mending.mend(body, amount) > 0.0F;
+		float left = amount - (body.getHealth() - before);
+		if (left > 0.0F) {
+			body.heal(left);
+		}
+		if (!took && body.getHealth() <= before) {
 			return false;
 		}
 		level.sendParticles(MagicFx.mote(COLOR, 0.8F), body.getX(), body.getY(0.6), body.getZ(), 8, 0.3, 0.4, 0.3, 0.02);
