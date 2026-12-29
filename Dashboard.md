@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-28 23:21). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-28 23:28). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -25,6 +25,8 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
 - [ ] #4379 the ground no longer stutters for the planet map (Powers, Kingdoms, 2026-12-29)
+- [ ] #4377 no diamond blades, anywhere (Powers, Kingdoms, 2026-12-29)
+- [ ] #4376 your own name in the guild - a rank, a mark that shows it, a horn for your company, and the houses' seals (Kingdoms, 2026-12-29)
 - [ ] #4375 Their champions will talk (Powers, Kingdoms, 2026-12-29)
 - [ ] #4374 the three houses - every guild tavern flies one's colours, and each has its own opinion of you (Kingdoms, 2026-12-29)
 - [ ] #4373 the druid and the mage of the Farwatch - Bryony, Cael and their wreaths (Powers, Kingdoms, 2026-12-29)
@@ -82,9 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4297 a Solmeri's grab no longer crashes the game; the narrator's hotkey stays off (Powers, Kingdoms, Kitchen, 2026-12-27)
 - [ ] #4296 Solmeri take off with the charge jump (Powers, Kingdoms, 2026-12-27)
 - [ ] #4294 the Pyre Keeper no longer crashes the game on joining (Kingdoms, 2026-12-27)
-- [ ] #4290 Going down, being saved and finishing people, rebuilt (Powers, Kingdoms, 2026-12-27)
-- [ ] #4288 finished land out to 1,000 blocks is sent for Distant Horizons to draw (Powers, 2026-12-27)
-- …and 1631 older ones.
+- …and 1633 older ones.
 
 ## Health
 
