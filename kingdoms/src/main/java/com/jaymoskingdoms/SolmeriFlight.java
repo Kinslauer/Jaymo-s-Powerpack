@@ -48,8 +48,9 @@ import net.minecraft.world.phys.Vec3;
  * of the top speed ({@link #TOP}, by how far the plates reach); from {@link #SONIC_AT} on you are at sonic speed.</li>
  * <li><b>Speed lock.</b> Sneak while cruising holds the throttle where it is, Sneak again lets it go.</li>
  * <li><b>The boom.</b> Crossing {@link #BOOM_AT} cracks the air.</li>
- * <li><b>Take-off.</b> The charge jump (Powers: stand still, hold Sneak, hold Jump) let go in the orange of its bar: you shoot up
- * and the ground round you breaks up and flies. Let go anywhere else it is only a leap.</li>
+ * <li><b>Take-off.</b> One launch does both the super jump and the take-off (their pick, 2026-12-29): stand still, hold Sneak, hold
+ * Jump, and let go whenever you like. Powers' {@code SuperJump} shoots you where you look, farther the longer it was held; the ground
+ * round you breaks up and flies ({@link #tear}). Jump tapped once on the way and you fly; without it you come down.</li>
  * <li><b>Through walls.</b> From {@link #DRILL_AT} on, what's ahead of you is smashed out of the way ({@link #drill}), and you
  * fly on through it; anything too hard to break stops you, as the ground does at any speed (you drop to a hover).</li>
  * </ul>
@@ -80,12 +81,8 @@ public final class SolmeriFlight {
 	public static final float LOCK_FROM = 0.2F;
 	/** Top speed, blocks a tick, by how far the plates reach (hands to shoulder). Viltrumite Flight's 9 is the shoulder's. */
 	public static final float[] TOP = {1.5F, 2.5F, 4.0F, 6.0F, 9.0F};
-	/** Take-off: this many ticks of this lift (blocks a tick), and the ground broken up this far round. */
-	public static final int TAKEOFF_TICKS = 5;
-	public static final double TAKEOFF_LIFT = 2.8;
+	/** A launch breaks the ground up this far round, held to the full. */
 	static final int TAKEOFF_RADIUS = 3;
-	/** The take-off's grace: the ground doesn't land you this long after it (ticks). */
-	static final int TAKEOFF_GRACE = 20;
 	/** What's ahead is smashed out of the way in a tube this wide (radius), this far ahead at full throttle, from this far behind. */
 	static final double DRILL_RADIUS = 3.0, DRILL_LENGTH = 15.0, DRILL_BEHIND = 4.0;
 	/** The most blocks one flyer breaks in a tick (Viltrumite Flight's 500 is far too many for our server); also out of the
@@ -117,10 +114,11 @@ public final class SolmeriFlight {
 		}
 	}
 
-	/** Client to server: a charge jump let go in the orange of its bar. */
-	public record Takeoff() implements CustomPacketPayload {
+	/** Client to server: a launch, held {@code share} (0 to 1) of the way. */
+	public record Takeoff(float share) implements CustomPacketPayload {
 		public static final Type<Takeoff> TYPE = new Type<>(JaymosKingdoms.id("solmeri_takeoff"));
-		public static final StreamCodec<RegistryFriendlyByteBuf, Takeoff> CODEC = StreamCodec.unit(new Takeoff());
+		public static final StreamCodec<RegistryFriendlyByteBuf, Takeoff> CODEC = CustomPacketPayload.codec(
+			(p, buf) -> buf.writeFloat(p.share), buf -> new Takeoff(buf.readFloat()));
 
 		@Override
 		public Type<Takeoff> type() {
@@ -146,7 +144,7 @@ public final class SolmeriFlight {
 		PayloadTypeRegistry.serverboundPlay().register(Throttle.TYPE, Throttle.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Takeoff.TYPE, Takeoff.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Throttle.TYPE, (payload, context) -> set(context.player(), payload.packed()));
-		ServerPlayNetworking.registerGlobalReceiver(Takeoff.TYPE, (payload, context) -> takeoff(context.player()));
+		ServerPlayNetworking.registerGlobalReceiver(Takeoff.TYPE, (payload, context) -> launch(context.player(), payload.share()));
 		ServerTickEvents.END_SERVER_TICK.register(SolmeriFlight::tick);
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> WAS.remove(handler.player.getUUID()));
 	}
@@ -306,21 +304,30 @@ public final class SolmeriFlight {
 		}
 	}
 
-	/** A charge jump let go in the orange: up, and the ground round you torn up. */
-	private static void takeoff(ServerPlayer player) {
-		if (!GravitasPlayers.takeoff(player, TAKEOFF_GRACE)) {
-			return;
+	/** {@code player} launches off the ground, held {@code share} (0 to 1) of the way: heard, and the ground round them torn up. False if they couldn't. */
+	static boolean launch(ServerPlayer player, float share) {
+		if (!GravitasPlayers.mayTakeOff(player) || GravitasPlayers.flying(player) || Float.isNaN(share)) {
+			return false;
 		}
+		share = Mth.clamp(share, 0.0F, 1.0F);
 		ServerLevel level = player.level();
 		double x = player.getX(), y = player.getY(), z = player.getZ();
-		level.sendParticles(ParticleTypes.CLOUD, x, y, z, 40, 0.5, 0.2, 0.5, 0.15);
-		level.sendParticles(ParticleTypes.EXPLOSION, x, y, z, 20, 0.4, 0.1, 0.4, 0.1);
-		level.playSound(null, x, y, z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.5F, 1.2F);
-		level.playSound(null, x, y, z, TAKEOFF, SoundSource.PLAYERS, 1.8F, 1.2F);
-		BlockPos feet = player.blockPosition();
-		for (int dx = -TAKEOFF_RADIUS; dx <= TAKEOFF_RADIUS; dx++) {
-			for (int dz = -TAKEOFF_RADIUS; dz <= TAKEOFF_RADIUS; dz++) {
-				if (dx * dx + dz * dz > TAKEOFF_RADIUS * TAKEOFF_RADIUS) {
+		level.sendParticles(ParticleTypes.CLOUD, x, y, z, Math.round(10 + 30 * share), 0.5, 0.2, 0.5, 0.15);
+		level.sendParticles(ParticleTypes.EXPLOSION, x, y, z, Math.round(2 + 18 * share), 0.4, 0.1, 0.4, 0.1);
+		level.playSound(null, x, y, z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.5F + share, 1.2F);
+		level.playSound(null, x, y, z, TAKEOFF, SoundSource.PLAYERS, 0.8F + share, 1.2F);
+		tear(level, player.blockPosition(), Math.round(TAKEOFF_RADIUS * share));
+		return true;
+	}
+
+	/** The ground within {@code radius} of {@code feet} breaks up and flies (nothing for a radius of 0; nothing that holds items). */
+	static void tear(ServerLevel level, BlockPos feet, int radius) {
+		if (radius <= 0) {
+			return;
+		}
+		for (int dx = -radius; dx <= radius; dx++) {
+			for (int dz = -radius; dz <= radius; dz++) {
+				if (dx * dx + dz * dz > radius * radius) {
 					continue;
 				}
 				// the top solid block of each column near the feet flies up and out
@@ -336,7 +343,7 @@ public final class SolmeriFlight {
 						level.removeBlock(at, false);
 						continue;
 					}
-					if (hardness > 0.0F && hardness < HARD && !state.is(Disasters.STORM_PROOF) && BlockBudget.spend(BlockBudget.Of.FLIGHT)) {
+					if (hardness > 0.0F && hardness < HARD && !state.hasBlockEntity() && !state.is(Disasters.STORM_PROOF) && BlockBudget.spend(BlockBudget.Of.FLIGHT)) {
 						FallingBlockEntity debris = FallingBlockEntity.fall(level, at, state);
 						debris.dropItem = false;
 						double dist = Math.sqrt(dx * dx + dz * dz), ox = dist > 0.0 ? dx / dist : 0.0, oz = dist > 0.0 ? dz / dist : 0.0;
