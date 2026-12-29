@@ -5,6 +5,7 @@ import com.jaymospowers.client.WornPose;
 import com.jaymospowers.client.backpack.BackpackClient;
 import com.jaymospowers.client.baubles.WornLooks;
 import com.jaymospowers.client.costume.ClothCape;
+import com.jaymospowers.client.power.nanite.cloud.CloudRegistry;
 import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.rig.Rig;
 import com.jaymospowers.rig.RigFinish;
@@ -129,7 +130,7 @@ final class RigKeeperCloak {
 			super.setupAnim(state);
 			WornPose.fit(this, state);
 			float[] cloth = state.getData(CLOTH);
-			boolean pack = BackpackClient.worn(state) || WornLooks.capes(state);
+			boolean pack = BackpackClient.worn(state) || WornLooks.capes(state) || state.getData(CloudRegistry.CAPE) != null;
 			boolean cloaked = cloth != null && cloth[0] > 0.02F && !pack, up = cloth != null && cloth[2] > 0.5F;
 			this.cloak.visible = this.yoke.visible = cloaked;
 			this.down.visible = cloaked && !up;
