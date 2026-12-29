@@ -11,6 +11,7 @@ import com.jaymospowers.power.arsenal.ArsenalPower;
 import com.jaymospowers.power.arsenal.ArsenalStanding;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
+import com.jaymospowers.power.zfighter.farwatch.FarwatchJoining;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
 import com.jaymospowers.power.zfighter.incursion.LostWorlds;
@@ -101,12 +102,14 @@ public final class WorldDoors {
 	/** On whoever came to the Wroth by a door: it doesn't put them out ({@link Wroth#stays}). Gone once they leave. */
 	public static final AttachmentType<Boolean> VISITS = AttachmentRegistry.create(JaymosPowers.id("wroth_by_door"), b -> b.persistent(Codec.BOOL).copyOnDeath());
 
-	/** Server → client: choose a world, for a door opened {@code how}. */
-	public record Menu(int how, List<String> worlds) implements CustomPacketPayload {
+	/** Server → client: choose a world, for a door opened {@code how}; or, on a Waydial with a second ring, a day from {@code first} to {@code last} (none if that's before it). */
+	public record Menu(int how, List<String> worlds, int first, int last) implements CustomPacketPayload {
 		public static final Type<Menu> TYPE = new Type<>(JaymosPowers.id("world_door_menu"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Menu> CODEC = StreamCodec.composite(
 			ByteBufCodecs.VAR_INT, Menu::how,
 			ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), Menu::worlds,
+			ByteBufCodecs.VAR_INT, Menu::first,
+			ByteBufCodecs.VAR_INT, Menu::last,
 			Menu::new);
 
 		@Override
@@ -115,7 +118,10 @@ public final class WorldDoors {
 		}
 	}
 
-	/** Client → server: a door to {@code world}; with none, an Arsenal asks for the menu. */
+	/** A Waydial turned to a day has this before its number, in place of a world. */
+	public static final String DAY = "day ";
+
+	/** Client → server: a door to {@code world} (or a day: {@link #DAY}); with none, an Arsenal asks for the menu. */
 	public record Pick(int how, String world) implements CustomPacketPayload {
 		public static final Type<Pick> TYPE = new Type<>(JaymosPowers.id("world_door_pick"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Pick> CODEC = StreamCodec.composite(
@@ -220,6 +226,9 @@ public final class WorldDoors {
 
 	/** A world's name, wherever it's shown (both sides). */
 	public static Component name(String id) {
+		if (id.startsWith(DAY)) {
+			return Component.translatable("world_door.jaymospowers.day", id.substring(DAY.length()));
+		}
 		String key = "world_door.jaymospowers." + id.replace(':', '.').replace('/', '.');
 		String path = id.substring(id.indexOf(':') + 1).replace('_', ' ').replace('/', ' ');
 		return Component.translatableWithFallback(key, path.isEmpty() ? id : Character.toUpperCase(path.charAt(0)) + path.substring(1));
@@ -311,6 +320,12 @@ public final class WorldDoors {
 			ask(player, pick.how());
 			return;
 		}
+		if (pick.world().startsWith(DAY)) {
+			if (pick.how() == DIAL) {
+				day(player, pick.world());
+			}
+			return;
+		}
 		for (ResourceKey<Level> realm : worlds(player)) {
 			if (realm.identifier().toString().equals(pick.world())) {
 				if (pick.how() == DIAL) {
@@ -328,11 +343,48 @@ public final class WorldDoors {
 			return;
 		}
 		List<ResourceKey<Level>> worlds = worlds(player);
-		if (worlds.isEmpty()) {
+		int[] days = how == DIAL ? days(player) : new int[] {1, 0};
+		if (worlds.isEmpty() && days[1] < days[0]) {
 			say(player, Component.translatable("message.jaymospowers.world_door.none"));
 		} else if (ServerPlayNetworking.canSend(player, Menu.TYPE)) {
-			ServerPlayNetworking.send(player, new Menu(how, worlds.stream().map(w -> w.identifier().toString()).toList()));
+			ServerPlayNetworking.send(player, new Menu(how, worlds.stream().map(w -> w.identifier().toString()).toList(), days[0], days[1]));
 		}
+	}
+
+	/** The first and last day the second ring of {@code player}'s Waydial turns to (none, the last before the first): the Farwatch fit one for their own. */
+	private static int[] days(ServerPlayer player) {
+		return FarwatchJoining.joined(player) && !SHUT.contains(Stacked.realm(player).identifier().toString()) ? PastVisits.days(player) : new int[] {1, 0};
+	}
+
+	/** A gate to a day gone by, in front of {@code player}. False if there's no such day for them (any other reason, they're told). */
+	static boolean day(ServerPlayer player, String which) {
+		int[] days = days(player);
+		int day;
+		try {
+			day = Integer.parseInt(which.substring(DAY.length()));
+		} catch (NumberFormatException e) {
+			return false;
+		}
+		if (day < days[0] || day > days[1]) {
+			return false;
+		}
+		if (resting(player)) {
+			return true;
+		}
+		ArsenalStanding.End near = ArsenalStanding.near(player);
+		if (near == null) {
+			say(player, Component.translatable("message.jaymospowers.world_door.no_room"));
+		} else if (!PastVisits.gate(player, near, day)) {
+			say(player, Component.translatable("message.jaymospowers.past.busy"));
+		} else {
+			DoorThings.set(player, which);
+			READY.put(player.getUUID(), player.level().getServer().getTickCount() + REST);
+			DoorThings.wait(player, REST);
+			player.level().playSound(null, near.pos().x, near.pos().y, near.pos().z, SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 1.0F, 0.6F);
+			player.level().playSound(null, near.pos().x, near.pos().y, near.pos().z, SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 1.0F, 0.6F);
+			say(player, Component.translatable("message.jaymospowers.past.opens", day));
+		}
+		return true;
 	}
 
 	/** Whether {@code player} must still wait for their next door (and they're told how long). */

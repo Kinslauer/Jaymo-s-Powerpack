@@ -1,6 +1,7 @@
 package com.jaymospowers.power.chrono.future;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.past.PastVisits;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.serialization.Codec;
@@ -154,6 +155,7 @@ public final class Future {
 		ServerTickEvents.END_SERVER_TICK.register(FutureWindUp::tick);
 		ServerTickEvents.END_SERVER_TICK.register(Future::waiting);
 		ServerTickEvents.END_SERVER_TICK.register(FutureStart::tick);
+		FutureWindUp.init();
 		FutureGuns.init();
 		FutureItems.init();
 		FutureFlashlights.init();
@@ -205,7 +207,7 @@ public final class Future {
 	 * you home), or with their echo slain. The wormhole only tears open for someone who can ({@code ChronoWormhole}).
 	 */
 	public static boolean mayLeap(ServerPlayer player) {
-		return player.level().dimension() == FUTURE || Boolean.TRUE.equals(player.getAttached(ECHO_SLAIN));
+		return player.level().dimension() == FUTURE || Boolean.TRUE.equals(player.getAttached(ECHO_SLAIN)) && !PastVisits.in(player);
 	}
 
 	/**
