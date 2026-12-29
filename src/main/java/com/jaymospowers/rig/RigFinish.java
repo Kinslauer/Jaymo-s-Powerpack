@@ -29,9 +29,9 @@ import net.minecraft.world.item.ItemStack;
  * ({@link Rig#FINISH}). Looks only: a finish changes nothing the suit does.
  */
 public final class RigFinish {
-	public static final int NONE = 0, DEEPWALKER = 1, SKYBREAKER = 2, LAST_STAND = 3, COUNT = 4;
+	public static final int NONE = 0, DEEPWALKER = 1, SKYBREAKER = 2, LAST_STAND = 3, GATEKEEPER = 4, COUNT = 5;
 	/** Their names, for lang keys and textures. */
-	public static final String[] NAMES = {"none", "deepwalker", "skybreaker", "last_stand"};
+	public static final String[] NAMES = {"none", "deepwalker", "skybreaker", "last_stand", "gatekeeper"};
 	/** Skybreaker: the height the air has to be cracked at or over. */
 	static final int SKY_HEIGHT = 192;
 	/** The Forge has to be this near to put a finish on (blocks). */
@@ -63,7 +63,7 @@ public final class RigFinish {
 		return finish == null || finish <= NONE || finish >= COUNT ? NONE : finish;
 	}
 
-	static void earn(ServerPlayer player, int finish) {
+	public static void earn(ServerPlayer player, int finish) {
 		int earned = player.getAttachedOrElse(EARNED, 0);
 		if ((earned & 1 << finish) != 0) {
 			return;

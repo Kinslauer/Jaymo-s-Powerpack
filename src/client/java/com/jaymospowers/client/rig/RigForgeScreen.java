@@ -56,7 +56,7 @@ public class RigForgeScreen extends Screen {
 	private static final int OK = 0xFF7CD67C, SHORT = 0xFFE06060;
 	/** The finish chips: their height, and each one's colour (plain first). */
 	private static final int FINISH_H = 14;
-	private static final int[] FINISH_CHIPS = {0xFF8A8F98, 0xFF29DFEB, 0xFFB4D6F6, 0xFF3A302B};
+	private static final int[] FINISH_CHIPS = {0xFF8A8F98, 0xFF29DFEB, 0xFFB4D6F6, 0xFF3A302B, 0xFF4B5A70};
 	/** A paint pick that is bare metal (or, for the lights, the frame's own glow). */
 	private static final int BARE = -1;
 	/** The paint tabs (two rows of two), and the mixer's bars: height, and the gap under each. */
