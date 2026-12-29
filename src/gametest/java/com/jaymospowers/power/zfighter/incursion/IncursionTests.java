@@ -312,7 +312,7 @@ public final class IncursionTests {
 			Aftermath.breaks(server, SpaceFlight.HOME, pushed, 0.01F);
 			Endings.broken(server, Incursion.state(server));
 			final int[] word = Aftermath.word(server);
-			check(helper, word.length == 13 && word[4] == Aftermath.BROKEN && word[5] == SpaceFlight.HOME && word[6] == 0 && word[7] == 0 && word[12] == 0,
+			check(helper, word.length == 14 && word[4] == Aftermath.BROKEN && word[5] == SpaceFlight.HOME && word[6] == 0 && word[7] == 0 && word[12] == 0 && word[13] == 0,
 				"it should say a living world was broken over the Overworld just now, says %s", java.util.Arrays.toString(word));
 			check(helper, Aftermath.hand(server, broke) && !Aftermath.hand(server, pushed), "whoever broke it had a hand in it, and somebody who barely scratched it didn't");
 		});
@@ -1201,7 +1201,7 @@ public final class IncursionTests {
 			check(helper, LastIncursion.due(server), "4 lost worlds should make the last incursion due");
 			LostWorlds.mend(server);
 			check(helper, !LastIncursion.due(server), "mending a world back below 4 should step back from the threshold");
-			LostWorlds.strike(server, ZFighterSpace.CINDER);
+			LostWorlds.strike(server, ZFighterSpace.SOLMERE);
 			check(helper, LastIncursion.due(server), "4 lost worlds again should make it due");
 
 			// start the last incursion: active, solo (no paired second), tougher to push/break, Aftermath word reports 1
