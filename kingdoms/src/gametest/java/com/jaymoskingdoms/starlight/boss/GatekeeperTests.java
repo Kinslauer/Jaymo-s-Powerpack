@@ -2,8 +2,10 @@ package com.jaymoskingdoms.starlight.boss;
 
 import com.jaymoskingdoms.BossBars;
 import com.jaymoskingdoms.SolmeriTests;
+import com.jaymoskingdoms.WreathTests;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
@@ -282,6 +284,122 @@ public final class GatekeeperTests {
 			m.discard();
 			g.discard();
 		});
+	}
+
+	/** Stepped out, fighting {@code player} in earnest, with his Power Absorber begun. */
+	private static void absorbs(final TheGatekeeper g, final ServerPlayer player) {
+		means(g, player);
+		g.unmasked = true;
+		g.setTarget(player);
+		g.behaviors().start(TheGatekeeper.ABSORB);
+	}
+
+	/** How far into it he is (ticks since it opened); 1000 once he's doing something else. */
+	private static int into(final TheGatekeeper g) {
+		return g.behaviorState() == TheGatekeeper.ABSORB ? g.behaviorTicks() - TheGatekeeper.ABSORB_OPEN : 1000;
+	}
+
+	@GameTest(maxTicks = 300)
+	public void takesInBlowsAndLetsThemOut(final GameTestHelper helper) {
+		final TheGatekeeper g = keeper(helper);
+		final ServerPlayer player = player(helper);
+		absorbs(g, player);
+		final float[] seen = {-1.0F, -1.0F, -1.0F};
+		final String[] how = {""};
+		helper.onEachTick(() -> {
+			final int into = into(g);
+			if (into == 20 && seen[0] < 0.0F) {
+				fells(helper, g, player);
+				seen[0] = g.absorbed;
+				check(helper, g.absorbing() && g.getHealth() == g.getMaxHealth(), "nothing should hurt him while it's open (%s left)", g.getHealth());
+			} else if (into == TheGatekeeper.ABSORB_TICKS - 2) {
+				player.setHealth(player.getMaxHealth());
+			} else if (into > TheGatekeeper.ABSORB_TICKS + 2 && into < 1000 && seen[1] < 0.0F) {
+				seen[1] = player.getHealth() / player.getMaxHealth();
+				final float left = g.getHealth();
+				g.damageCooldownTime = 0;
+				// (whoever fed him may be down now: a friend steps in)
+				final ServerPlayer friend = SolmeriTests.visitor(helper, new Vec3(6.5, 1.0, 2.5));
+				final boolean hurt = g.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(friend), 8.0F);
+				seen[2] = left - g.getHealth();
+				how[0] = hurt + ", after " + g.getTarget() + ", " + left + " left, them " + player.entityTags() + ", " + player.getHealth();
+			}
+		});
+		helper.succeedWhen(() -> {
+			check(helper, seen[1] >= 0.0F, "wait for it (%s ticks in, doing %s)", into(g), g.behaviorState());
+			check(helper, seen[0] == TheGatekeeper.ABSORB_MOST, "one huge blow should fill him, and no more than that: %s", seen[0]);
+			check(helper, seen[1] < 1.0F && seen[1] > 0.0F, "what he lets out should hurt whoever fed him, and not kill them: %s of them left", seen[1]);
+			check(helper, seen[2] > 0.0F, "and then, spent, he should be hurt by a blow (%s)", how[0]);
+			g.discard();
+		});
+	}
+
+	@GameTest(maxTicks = 300)
+	public void letsNothingOutUnfed(final GameTestHelper helper) {
+		final TheGatekeeper g = keeper(helper);
+		final ServerPlayer player = player(helper);
+		absorbs(g, player);
+		final boolean[] hurt = new boolean[1];
+		helper.onEachTick(() -> {
+			final int into = into(g);
+			if (into == TheGatekeeper.ABSORB_TICKS - 2) {
+				player.setHealth(player.getMaxHealth());
+			} else if (into > TheGatekeeper.ABSORB_TICKS - 2 && into < TheGatekeeper.ABSORB_TICKS + 5) {
+				hurt[0] |= player.getHealth() < player.getMaxHealth();
+			}
+		});
+		helper.succeedWhen(() -> {
+			check(helper, into(g) == 1000, "wait for it");
+			check(helper, !hurt[0], "left alone, he should have nothing to let out");
+			g.discard();
+		});
+	}
+
+	/** (Off by themselves: he'd draw on any other test's wreath near.) */
+	@GameTest(maxTicks = 300, environment = "jaymoskingdoms-test:absorber")
+	public void drainsWreathsNear(final GameTestHelper helper) throws ReflectiveOperationException {
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			helper.succeed();
+			return;
+		}
+		final TheGatekeeper g = keeper(helper);
+		check(helper, !g.behaviors().get(TheGatekeeper.ABSORB).canStart(g, true), "he shouldn't use it with nobody to fight");
+		// (neither is one WreathTests wears: there's one of each in a world, and a second does nothing)
+		final ServerPlayer near = WreathTests.wearer(helper, new Vec3(5.5, 1.0, 5.5), "indigo_mercy");
+		final BlockPos off = helper.absolutePos(new BlockPos(2, 0, 21));
+		helper.getLevel().setBlockAndUpdate(off, Blocks.STONE.defaultBlockState());
+		final ServerPlayer far = WreathTests.wearer(helper, new Vec3(2.5, 1.0, 21.5), "ashen_eclipse");
+		absorbs(g, near);
+		final int[] charge = {WreathTests.charge(near), WreathTests.charge(far)};
+		helper.succeedWhen(() -> {
+			near.setHealth(near.getMaxHealth());
+			check(helper, into(g) >= TheGatekeeper.ABSORB_TICKS, "wait for it");
+			final int lost = charge[0] - WreathTests.charge(near), lostFar = charge[1] - WreathTests.charge(far);
+			check(helper, lost >= 8 * TheGatekeeper.ABSORB_DRAINS && lost < 9 * TheGatekeeper.ABSORB_DRAINS, "eight seconds should take 64%% of a wreath, not %s of 1000", lost);
+			check(helper, lostFar < 20, "and nothing of one %s blocks off, not %s", far.distanceTo(g), lostFar);
+			helper.getLevel().setBlockAndUpdate(off, Blocks.AIR.defaultBlockState());
+			helper.getLevel().getServer().getPlayerList().remove(near);
+			helper.getLevel().getServer().getPlayerList().remove(far);
+			g.discard();
+		});
+	}
+
+	@GameTest
+	public void onlyTheRealOneAbsorbs(final GameTestHelper helper) {
+		final TheGatekeeper g = keeper(helper);
+		final ServerPlayer player = player(helper);
+		sets(g, player, TheGatekeeper.BOW);
+		g.setOnGround(true);
+		final Behaviors.Phase<TheGatekeeper> absorb = g.behaviors().get(TheGatekeeper.ABSORB);
+		check(helper, !absorb.canStart(g, true), "not in his usual trial");
+		g.setEarnest(true);
+		check(helper, !absorb.canStart(g, true), "nor while it's a machine they fight");
+		g.unmasked = true;
+		check(helper, absorb.canStart(g, true) && !absorb.canStart(g, false), "only once he's stepped out himself, and rested");
+		check(helper, g.falseSelf(helper.getLevel(), helper.absoluteVec(new Vec3(6.5, 1.0, 2.5)), true).moves().get(TheGatekeeper.ABSORB) == null, "and never a machine");
+		machines(helper, g, false).forEach(Entity::discard);
+		g.discard();
+		helper.succeed();
 	}
 
 	@GameTest

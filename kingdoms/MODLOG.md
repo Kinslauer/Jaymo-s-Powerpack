@@ -31946,3 +31946,25 @@ Built; not played.
   killed outright, with no choice of what's done with him. Now he yields at once.
 - Drawn: `SplitHood` and the seam in `TheGatekeeperRenderer`, pictures from `tools/gen_false_gatekeeper.py`. Gemini's model can take their place later.
 - Step 1 of `docs/Gatekeeper-Plan.md`. Not played.
+
+## 0.26.94 (2026-12-28): the Gatekeeper wears sculpted armour (#4359)
+
+- **The Gatekeeper**, and his false selves, wear Fantasy Armor's Redeemer in white and pale grey under his own hood and cloak, where that mod is
+  loaded. Without it he looks as he did.
+- Three more looks are ready for later steps and nothing puts them on him yet: dark steel and silver, red, white and gold, and purple mage's robes.
+- Code: `client/starlight/GatekeeperOutfits` (`Look`), drawn by `TheGatekeeperRenderer`. Nothing of Fantasy Armor is copied: it's read as the game
+  has it loaded and recoloured in memory.
+- Cost: two draws a bone at most and 132 quads, for him and each false one in view.
+- The plates and colours were drawn outside the game from the built classes and looked at from three sides. Not played: his moves in it, the split
+  hood over it, shaders and low-end mode haven't been seen.
+
+## 0.26.95 (2026-12-29): The Gatekeeper's Power Absorber (#4357)
+
+- Once the real Gatekeeper has stepped out, he can plant his feet and open a dark ring 8 blocks wide round him for 8 seconds (`TheGatekeeper.ABSORB`).
+  Nothing hurts him in that time: every blow goes into him, and he lets it all out at the end at whoever is still in the ring.
+- Leave him alone and nothing comes. Out of the ring, or behind something, it doesn't reach you. It takes 16 damage at the most, and never more
+  than 70% of your whole health, so nobody is killed outright by their own power.
+- Sigil wreaths within 16 blocks lose 8% of their charge a second to him while it's open.
+- Afterwards he's spent for two seconds and doesn't parry. 45 seconds from one to the next.
+- Never in his usual trial, and never a false Gatekeeper: it's one way to tell the real one.
+- Step 2 of `docs/Gatekeeper-Plan.md`. Not played.

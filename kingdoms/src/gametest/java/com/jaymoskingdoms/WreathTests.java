@@ -44,7 +44,7 @@ public final class WreathTests {
 	}
 
 	/** Somebody at {@code at} wearing {@code wreath}, bonded. */
-	private static ServerPlayer wearer(final GameTestHelper helper, final Vec3 at, final String wreath) throws ReflectiveOperationException {
+	public static ServerPlayer wearer(final GameTestHelper helper, final Vec3 at, final String wreath) throws ReflectiveOperationException {
 		final ServerPlayer player = SolmeriTests.visitor(helper, at);
 		final List<ItemStack> on = new ArrayList<>(worn(player));
 		on.set(0, new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("jaymospowers", wreath))));
@@ -52,6 +52,15 @@ public final class WreathTests {
 		check(helper, (int) method("baubles.Bonds", "rest", ServerPlayer.class).invoke(null, player) == 1, "%s should bond", wreath);
 		beat(player);
 		return player;
+	}
+
+	/** What's in the wreath {@code player} wears (of 1000). */
+	public static int charge(final ServerPlayer player) {
+		try {
+			return (int) method("wreaths.SigilWreaths", "charge", ItemStack.class).invoke(null, worn(player).get(0));
+		} catch (final ReflectiveOperationException e) {
+			throw new IllegalStateException(e);
+		}
 	}
 
 	private static void leave(final GameTestHelper helper, final ServerPlayer player) {

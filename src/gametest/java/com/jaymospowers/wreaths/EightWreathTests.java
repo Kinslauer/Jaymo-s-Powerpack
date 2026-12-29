@@ -456,6 +456,22 @@ public final class EightWreathTests {
 	}
 
 	@GameTest
+	public void theyCanBeDrainedDry(final GameTestHelper helper) {
+		final Stage on = new Stage(helper, 10, SigilWreath.ECLIPSE);
+		final Vec3 to = on.middle.add(0.0, 1.0, 6.0);
+		on.check(SigilWreaths.drained(on.player, 80, to) == 80 && on.charge() == SigilWreaths.CAPACITY - 80, "80 should go out of it, to %s", on.charge());
+		on.spend(on.charge() - 90);
+		on.check(on.cast(WreathSuit.MOVE) && WreathSuit.on(on.player) && on.charge() == 90 - WreathSuit.CALL_COST, "its suit should come");
+		on.check(SigilWreaths.drained(on.player, 40, to) == 40 && WreathSuit.on(on.player), "and stay while there's charge");
+		on.check(SigilWreaths.drained(on.player, 80, to) == 30 && on.charge() == 0 && !WreathSuit.on(on.player), "and go back as it runs dry");
+		on.check(SigilWreaths.drained(on.player, 80, to) == 0, "with nothing more to take");
+		on.spend(-SigilWreaths.CAPACITY);
+		on.player.setGameMode(GameType.CREATIVE);
+		on.check(SigilWreaths.drained(on.player, 80, to) == 0 && on.charge() == SigilWreaths.CAPACITY, "nor anything from a creative player");
+		on.done();
+	}
+
+	@GameTest
 	public void theyKnowTheirWearersAndEachOther(final GameTestHelper helper) {
 		final Stage on = new Stage(helper, 9, SigilWreath.ECLIPSE);
 		on.check(WreathRanks.rank(on.player, SigilWreath.ECLIPSE) == 0 && SigilWreaths.strength(on.player) == 1.0F, "new, it should be plain");

@@ -5,8 +5,10 @@ import com.jaymoskingdoms.client.starlight.geo.TheGatekeeperGeometry;
 import com.jaymoskingdoms.starlight.boss.FalseGatekeeper;
 import com.jaymoskingdoms.starlight.boss.TheGatekeeper;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
@@ -18,8 +20,8 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 
 /**
- * Draws the Gatekeeper: Eternal Starlight's own skin and clothes in white, his cloak ({@link GatekeeperCloak}), and his weapon in hand. His
- * false selves are drawn the same, with a lit seam down the hood that splits open when one breaks ({@link SplitHood}).
+ * Draws the Gatekeeper: Eternal Starlight's own skin and hood in white, his armour ({@link GatekeeperOutfits}), his cloak ({@link GatekeeperCloak}),
+ * and his weapon in hand. His false selves are drawn the same, with a lit seam down the hood that splits open when one breaks ({@link SplitHood}).
  */
 final class TheGatekeeperRenderer extends MobRenderer<TheGatekeeper, GatekeeperState, TheGatekeeperModel> {
 	private static final Identifier SKIN = JaymosKingdoms.id("textures/entity/starlight/the_gatekeeper.png");
@@ -92,9 +94,11 @@ final class TheGatekeeperRenderer extends MobRenderer<TheGatekeeper, GatekeeperS
 		}
 	}
 
-	/** His clothes, on the same model a little larger. */
+	/** What he has on: a set of {@link GatekeeperOutfits} with his own hood over it, or without Fantasy Armor his clothes, on the same model a little larger. */
 	private static final class Clothes extends RenderLayer<GatekeeperState, TheGatekeeperModel> {
 		private final TheGatekeeperModel model = new TheGatekeeperModel(TheGatekeeperGeometry.createBodyLayer(false, 0.5F).bakeRoot());
+
+		private final TheGatekeeperModel hood = hood();
 
 		Clothes(RenderLayerParent<GatekeeperState, TheGatekeeperModel> parent) {
 			super(parent);
@@ -102,9 +106,24 @@ final class TheGatekeeperRenderer extends MobRenderer<TheGatekeeper, GatekeeperS
 
 		@Override
 		public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, GatekeeperState state, float yRot, float xRot) {
-			if (!state.isInvisible) {
-				coloredCutoutModelCopyLayerRender(this.model, CLOTHES, poseStack, collector, lightCoords, state, -1, 1);
+			if (state.isInvisible) {
+				return;
 			}
+			boolean dressed = GatekeeperOutfits.render(poseStack, collector, this.getParentModel(), GatekeeperOutfits.Look.WHITE, lightCoords,
+				LivingEntityRenderer.getOverlayCoords(state, 0.0F));
+			coloredCutoutModelCopyLayerRender(dressed ? this.hood : this.model, CLOTHES, poseStack, collector, lightCoords, state, -1, 1);
+		}
+
+		/** His clothes' model with only the head's part of it drawn. */
+		private static TheGatekeeperModel hood() {
+			ModelPart mesh = TheGatekeeperGeometry.createBodyLayer(false, 0.5F).bakeRoot(), root = mesh.getChild("root"), body = root.getChild("body");
+			body.skipDraw = true;
+			for (String part : new String[] {"jacket", "left_arm", "right_arm"}) {
+				body.getChild(part).visible = false;
+			}
+			root.getChild("left_leg").visible = false;
+			root.getChild("right_leg").visible = false;
+			return new TheGatekeeperModel(mesh);
 		}
 	}
 }
