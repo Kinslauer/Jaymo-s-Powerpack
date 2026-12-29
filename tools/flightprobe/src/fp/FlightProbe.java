@@ -66,7 +66,7 @@ public final class FlightProbe implements ModInitializer {
 		server.getPlayerList().placeNewPlayer(connection, player, cookie);
 		server.getConnection().getConnections().add(connection);
 		try {
-			for (var f : Class.forName("fuzs.forgeconfigapiport.fabric.impl.network.ConfigSync").getDeclaredFields()) if (java.lang.reflect.Modifier.isStatic(f.getModifiers()) && Map.class.isAssignableFrom(f.getType())) { f.setAccessible(true); @SuppressWarnings("unchecked") Map<Object, Object> all = (Map<Object, Object>) f.get(null); all.put(player, new java.util.HashSet<>()); all.put(connection, new java.util.HashSet<>()); say("config sync " + f.getName()); }
+			for (var f : Class.forName("fuzs.forgeconfigapiport.fabric.impl.network.ConfigSync").getDeclaredFields()) if (java.lang.reflect.Modifier.isStatic(f.getModifiers()) && Map.class.isAssignableFrom(f.getType())) { f.setAccessible(true); @SuppressWarnings("unchecked") Map<Object, Object> all = (Map<Object, Object>) f.get(null); boolean set = f.getGenericType().toString().replaceFirst(".*?<", "").contains("java.util.Set"); for (Object key : new Object[] {player, connection, player.connection, player.getUUID()}) all.put(key, set ? new java.util.HashSet<>() : new java.util.LinkedHashMap<>()); say("config sync " + f.getName() + " " + f.getGenericType()); }
 		} catch (ClassNotFoundException none) { say("no config sync"); }
 		player.setGameMode(GameType.CREATIVE);
 		player.getAbilities().flying = true;
