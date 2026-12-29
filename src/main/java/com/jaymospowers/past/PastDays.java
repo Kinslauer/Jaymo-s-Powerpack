@@ -16,6 +16,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -51,6 +52,8 @@ import org.jspecify.annotations.Nullable;
  * till then ({@link PastSection}). What has never changed since is still there to be read.</li>
  * <li><b>Where players went</b>, twice a second, and townspeople near them ({@link PastFigures}).</li>
  * </ul>
+ * When the Overworld's lands join and most of it is another land, the days before still have the old one ({@link PastAges}).
+ * When it all takes more than {@link #MOST}, the older days are thinned to one in {@link #THINNED} ({@link #thins}).
  * Only copying is done on the server's own thread; packing and writing are {@link PastStore}'s. Growing, melting and flowing
  * don't count as changes ({@link #weather}), or every wood and river would be copied every day.
  */
@@ -60,6 +63,9 @@ public final class PastDays {
 	private static final long MOST = 5L << 30, LEAST_LEFT = 15L << 30;
 	/** How often it's looked at whether there's room, players' views are gone through, and their steps are written down (ticks). */
 	private static final int ROOM_EVERY = 1200, LOOKS_EVERY = 20, STEP_EVERY = 10;
+	/** When it's all full, days up to half way from the last time that was so to now are thinned to one in this many, but never the last few. */
+	public static final int THINNED = 5;
+	private static final int WHOLE = 10;
 	/** Steps held before they're written. */
 	private static final int STEPS = 120;
 	/** A step shorter than this isn't one (blocks). */
@@ -72,10 +78,14 @@ public final class PastDays {
 	private static Path folder = Path.of(".");
 	/** The day it is, and the first there is (both counted as the game counts days); a clock turned back doesn't bring a day back. */
 	private static int today, first;
-	/** The day each chunk was found. Asked on the chunk threads too ({@link PastLand}). */
-	private static volatile Long2IntMap found = Long2IntMaps.synchronize(new Long2IntOpenHashMap());
-	private static Long2IntOpenHashMap fresh = new Long2IntOpenHashMap();
+	/** The day each chunk was found, for each land there has been there ({@link PastAges}). Asked on the chunk threads too ({@link PastLand}). */
+	private static final Map<Integer, Long2IntMap> FOUND = new ConcurrentHashMap<>();
+	private static final Map<Integer, Long2IntOpenHashMap> FRESH = new HashMap<>();
 	private static final Map<UUID, List<PastStore.Step>> STEPPED = new HashMap<>();
+	/** Days before this one are thinned: only one in {@link #THINNED} is still there. */
+	private static int thin;
+	/** They're being thinned now. */
+	private static boolean thinning;
 	/** No room for more. */
 	static boolean full;
 	/** What today has cost so far: copies, the server's time (ns), and bytes written. */
@@ -106,7 +116,7 @@ public final class PastDays {
 		CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> dispatcher.register(Commands.literal("past")
 			.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(c -> {
 				c.getSource().sendSuccess(() -> Component.literal(store == null ? "Past days aren't being kept." : "Day " + today + ", kept since day " + first + ". "
-					+ found.size() + " chunks found. " + cost() + ", " + megabytes(store.size()) + " in all" + (full ? "; no room for more." : ".")), false);
+					+ FOUND.values().stream().mapToInt(Map::size).sum() + " chunks found. " + cost() + ", " + megabytes(store.size()) + " in all" + (thin > first ? ", days before " + thin + " thinned to one in " + THINNED : "") + (full ? "; no room for more." : ".")), false);
 				return 1;
 			}).then(Commands.literal("go").then(Commands.argument("day", IntegerArgumentType.integer(0)).executes(c -> {
 				int day = IntegerArgumentType.getInteger(c, "day");
@@ -131,7 +141,8 @@ public final class PastDays {
 		Path about = folder.resolve("days.txt");
 		int now = clock(server);
 		today = first = now;
-		full = false;
+		full = thinning = false;
+		thin = Integer.MIN_VALUE;
 		boolean looked = false;
 		try {
 			PastStore opened = PastStore.open(folder);
@@ -142,6 +153,7 @@ public final class PastDays {
 						switch (words[0]) {
 							case "first" -> first = Integer.parseInt(words[1]);
 							case "last" -> today = Math.max(now, Integer.parseInt(words[1]));
+							case "thin" -> thin = Integer.parseInt(words[1]);
 							case "looked" -> looked = true;
 							default -> {
 							}
@@ -149,7 +161,12 @@ public final class PastDays {
 					}
 				}
 			}
-			found = Long2IntMaps.synchronize(opened.found());
+			PastAges.open(folder, today);
+			FOUND.clear();
+			for (PastAges.Age age : PastAges.all()) {
+				FOUND.put(age.round(), Long2IntMaps.synchronize(opened.found(age.round())));
+			}
+			FOUND.computeIfAbsent(0, land -> Long2IntMaps.synchronize(new Long2IntOpenHashMap()));
 			store = opened;
 			PastChanges.open();
 			note(looked);
@@ -179,8 +196,8 @@ public final class PastDays {
 			store.close();
 			store = null;
 		}
-		found = Long2IntMaps.synchronize(new Long2IntOpenHashMap());
-		fresh = new Long2IntOpenHashMap();
+		FOUND.clear();
+		FRESH.clear();
 		STEPPED.clear();
 	}
 
@@ -188,6 +205,9 @@ public final class PastDays {
 	private static void note(boolean looked) {
 		try {
 			List<String> lines = new ArrayList<>(List.of("first " + first, "last " + today));
+			if (thin > first) {
+				lines.add("thin " + thin);
+			}
 			if (looked || Files.isRegularFile(folder.resolve("days.txt")) && Files.readString(folder.resolve("days.txt")).contains("looked")) {
 				lines.add("looked 1");
 			}
@@ -203,12 +223,34 @@ public final class PastDays {
 
 	/** What's been found and walked goes to the disk. */
 	private static void flush() {
-		if (!fresh.isEmpty()) {
-			store.find(fresh);
-			fresh = new Long2IntOpenHashMap();
-		}
+		finds();
 		STEPPED.forEach((player, steps) -> store.walked(today, player, steps));
 		STEPPED.clear();
+	}
+
+	private static void finds() {
+		FRESH.forEach((land, chunks) -> store.find(land, chunks));
+		FRESH.clear();
+	}
+
+	/** The day {@code chunk}, as the land it was on {@code day}, was found; never: far off. */
+	private static int foundOn(long chunk, int day) {
+		Long2IntMap found = FOUND.get(PastAges.land(chunk, day));
+		return found == null ? Integer.MAX_VALUE : found.getOrDefault(chunk, Integer.MAX_VALUE);
+	}
+
+	/** The Overworld's lands have joined, or been put back: from today on it's another land. */
+	public static void joined() {
+		if (store == null) {
+			return;
+		}
+		try {
+			finds();
+			PastAges.turned(folder, today);
+			FOUND.computeIfAbsent(PastAges.all().getLast().round(), land -> Long2IntMaps.synchronize(new Long2IntOpenHashMap()));
+		} catch (IOException e) {
+			JaymosPowers.LOGGER.error("The days before the lands changed can't be told from those after", e);
+		}
 	}
 
 	// ---------------------------------------------------------------- the day
@@ -234,13 +276,13 @@ public final class PastDays {
 				note(false);
 			}
 			server.getPlayerList().getPlayers().forEach(PastDays::look);
-			if (!fresh.isEmpty()) {
-				store.find(fresh);
-				fresh = new Long2IntOpenHashMap();
-			}
+			finds();
 		}
 		if (now % ROOM_EVERY == 0) {
 			boolean was = full;
+			if (!thinning && store.size() >= MOST) {
+				thins(server);
+			}
 			full = !room();
 			if (full && !was) {
 				JaymosPowers.LOGGER.warn("No room for more past days: {} kept, and the disk needs {} GB left over", megabytes(store.size()), LEAST_LEFT >> 30);
@@ -254,6 +296,55 @@ public final class PastDays {
 		copies = 0;
 		nanos = worst = 0L;
 		BYTES.set(0L);
+	}
+
+	/** Where days are thinned up to next: half way from {@code from}, or the {@code first}, to {@code today}, on a day that stays; no later than {@link #WHOLE} days ago. */
+	static int thinTo(int from, int first, int today) {
+		int start = Math.max(from, first), to = start + Math.max(THINNED, (today - start) / 2);
+		return Math.floorDiv(Math.min(to, today - WHOLE), THINNED) * THINNED;
+	}
+
+	/** Older days are thinned to make room, a file at a time. */
+	private static void thins(MinecraftServer server) {
+		int to = thinTo(thin, first, today), start = first;
+		if (to <= Math.max(thin, first)) {
+			return;
+		}
+		thin = to;
+		thinning = true;
+		note(false);
+		long before = store.size();
+		PastStore of = store;
+		of.thin(day -> has(day, start, to), to).whenCompleteAsync((done, failed) -> {
+			if (store != of) {
+				return;
+			}
+			thinning = false;
+			if (failed != null) {
+				JaymosPowers.LOGGER.warn("Couldn't thin the past days up to day {}", to, failed);
+			} else {
+				JaymosPowers.LOGGER.info("Past days up to day {} are thinned to one in {}: {} is {} now", to, THINNED, megabytes(before), megabytes(of.size()));
+			}
+		}, server);
+	}
+
+	private static boolean has(int day, int first, int thin) {
+		return day >= thin || Math.floorMod(day, THINNED) == 0 || day == first;
+	}
+
+	/** {@code day}, or the last one before it that's still there, if older days have been thinned up to {@code thin}. */
+	public static int near(int day, int first, int thin) {
+		return has(day, first, thin) ? day : Math.max(first, Math.floorDiv(day, THINNED) * THINNED);
+	}
+
+	/** {@code day}, or the last one before it that's still there. */
+	public static int near(int day) {
+		return near(day, first, thin);
+	}
+
+	/** The first day none before which are all there. */
+	public static int thin() {
+		return thin;
 	}
 
 	private static boolean room() {
@@ -282,7 +373,7 @@ public final class PastDays {
 		for (int dx = -reach; dx <= reach; dx++) {
 			for (int dz = -reach; dz <= reach; dz++) {
 				long chunk = ChunkPos.pack(at.x() + dx, at.z() + dz);
-				if (dx * dx + dz * dz <= reach * reach && !found.containsKey(chunk) && player.level().getChunkSource().getChunkNow(at.x() + dx, at.z() + dz) != null) {
+				if (dx * dx + dz * dz <= reach * reach && foundOn(chunk, today) == Integer.MAX_VALUE && player.level().getChunkSource().getChunkNow(at.x() + dx, at.z() + dz) != null) {
 					find(chunk, today);
 				}
 			}
@@ -290,9 +381,9 @@ public final class PastDays {
 	}
 
 	static void find(long chunk, int day) {
-		if (!found.containsKey(chunk)) {
-			found.put(chunk, day);
-			fresh.put(chunk, day);
+		int land = PastAges.land(chunk, today);
+		if (FOUND.computeIfAbsent(land, any -> Long2IntMaps.synchronize(new Long2IntOpenHashMap())).putIfAbsent(chunk, day) == 0) {
+			FRESH.computeIfAbsent(land, any -> new Long2IntOpenHashMap()).put(chunk, day);
 		}
 	}
 
@@ -339,9 +430,13 @@ public final class PastDays {
 		}
 	}
 
-	/** {@link PastStore#change}, up to yesterday. */
+	/** {@link PastStore#change}, up to yesterday, or the last day that had the same land. */
 	static CompletableFuture<List<PastStore.Change>> change(long chunk, int section, int day, List<PastStore.Change> changes) {
-		return store == null ? CompletableFuture.completedFuture(List.of()) : store.change(chunk, section, day, today - 1, changes);
+		if (store == null) {
+			return CompletableFuture.completedFuture(List.of());
+		}
+		int last = PastAges.last(chunk, day, today);
+		return store.change(chunk, section, day, last, changes).thenApply(left -> last == today - 1 ? left : List.of());
 	}
 
 	/** Everybody who was about on {@code day}. */
@@ -367,11 +462,12 @@ public final class PastDays {
 		}
 	}
 
-	/** Whether that section needs no copy today: it has one, or nobody had found this chunk before today. */
+	/** Whether that section needs no copy today: it has one, or nobody had found this chunk before today, or it was another land. */
 	private static boolean kept(LevelChunk chunk, int index) {
 		PastMark mark = (PastMark) chunk;
 		if (mark.jaymospowers$pastDay() != today) {
-			mark.jaymospowers$pastTurn(today, found.getOrDefault(chunk.getPos().pack(), Integer.MAX_VALUE) >= today);
+			long pos = chunk.getPos().pack();
+			mark.jaymospowers$pastTurn(today, foundOn(pos, today) >= today || PastAges.fresh(pos, today));
 		}
 		return mark.jaymospowers$pastKept(index);
 	}
@@ -437,7 +533,7 @@ public final class PastDays {
 
 	/** Whether {@code chunk} had been found by the end of {@code day}. */
 	public static boolean found(long chunk, int day) {
-		return found.getOrDefault(chunk, Integer.MAX_VALUE) <= day;
+		return foundOn(chunk, day) <= day;
 	}
 
 	/** No chunk at all. */
@@ -450,12 +546,14 @@ public final class PastDays {
 		}
 		long best = NOWHERE;
 		double least = Double.MAX_VALUE;
-		synchronized (found) {
-			for (Long2IntMap.Entry one : found.long2IntEntrySet()) {
-				double far = Math.hypot(ChunkPos.getX(one.getLongKey()) - ChunkPos.getX(chunk), ChunkPos.getZ(one.getLongKey()) - ChunkPos.getZ(chunk));
-				if (one.getIntValue() <= day && far < least) {
-					least = far;
-					best = one.getLongKey();
+		for (Map.Entry<Integer, Long2IntMap> land : FOUND.entrySet()) {
+			synchronized (land.getValue()) {
+				for (Long2IntMap.Entry one : land.getValue().long2IntEntrySet()) {
+					double far = Math.hypot(ChunkPos.getX(one.getLongKey()) - ChunkPos.getX(chunk), ChunkPos.getZ(one.getLongKey()) - ChunkPos.getZ(chunk));
+					if (one.getIntValue() <= day && far < least && PastAges.land(one.getLongKey(), day) == land.getKey()) {
+						least = far;
+						best = one.getLongKey();
+					}
 				}
 			}
 		}

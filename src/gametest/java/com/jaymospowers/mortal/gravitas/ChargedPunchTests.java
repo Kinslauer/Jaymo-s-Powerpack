@@ -250,4 +250,36 @@ public final class ChargedPunchTests {
 			helper.succeed();
 		});
 	}
+
+	/** Straight up at somebody 30 blocks off: a player's full one gets there, weaker than the shockwave; a Solmeri warrior's doesn't. */
+	@GameTest(maxTicks = 90, padding = 16, skyAccess = true)
+	public void aPlayersFullOneReachesFar(final GameTestHelper helper) {
+		floor(helper);
+		final Mob user = flier(helper, 2.0, 2.5, -90.0F), foe = flier(helper, 32.0, 2.5, 0.0F);
+		ChargedPunch.start(helper.getLevel(), user, 1.0F);
+		helper.runAfterDelay(ChargedPunch.FULL + 2, () -> {
+			user.setXRot(-90.0F);
+			ChargedPunch.release(helper.getLevel(), user);
+		});
+		helper.runAfterDelay(ChargedPunch.FULL + 8, () -> {
+			check(helper, lost(foe) == 0.0F, "a warrior's stops short: it took %s", lost(foe));
+			ChargedPunch.stop(user);
+			ChargedPunch.TEST_CARVERS.add(user);
+			check(helper, ChargedPunch.start(helper.getLevel(), user, 1.0F), "the arm goes back again");
+		});
+		helper.runAfterDelay(2 * ChargedPunch.FULL + 10, () -> {
+			user.setXRot(-90.0F);
+			check(helper, ChargedPunch.release(helper.getLevel(), user), "it goes again");
+		});
+		helper.runAfterDelay(2 * ChargedPunch.FULL + 10 + ChargedPunch.HIT + 1, () -> {
+			ChargedPunch.TEST_CARVERS.remove(user);
+			final float full = GravitasActs.BASE * ChargedPunch.FULL_HARM;
+			check(helper, lost(foe) > full * ChargedPunch.FAR && lost(foe) < full * ChargedPunch.WAVE, "30 blocks off it takes %s of %s: they are %s from the fist, seen %s, alive %s, the land made %s; it went %s, stage %s",
+				lost(foe), full, foe.position().subtract(user.position()), user.hasLineOfSight(foe), foe.isAlive() && !foe.isRemoved(),
+				com.jaymospowers.core.Loaded.made(helper.getLevel(), user.blockPosition()), user.getLookAngle(), user.hasAttached(ChargedPunch.WIND) ? user.getAttached(ChargedPunch.WIND).stage() : -1);
+			check(helper, ChargedPunch.share(ChargedPunch.FAR_REACH) == ChargedPunch.FAR && ChargedPunch.share(5.0) == ChargedPunch.WAVE, "a quarter at the far end, half close by");
+			foe.discard();
+			helper.succeed();
+		});
+	}
 }
