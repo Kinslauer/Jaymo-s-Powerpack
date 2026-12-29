@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-28 22:11). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-28 22:22). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4374 the three houses - every guild tavern flies one's colours, and each has its own opinion of you (Kingdoms, 2026-12-29)
 - [ ] #4373 the druid and the mage of the Farwatch - Bryony, Cael and their wreaths (Powers, Kingdoms, 2026-12-29)
 - [ ] #4372 Two worlds can fall at once (Powers, Kingdoms, 2026-12-29)
 - [ ] #4371 How a sigil wreath finds you (Powers, 2026-12-29)
@@ -83,8 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4288 finished land out to 1,000 blocks is sent for Distant Horizons to draw (Powers, 2026-12-27)
 - [ ] #4287 a thin bar under the crosshair while you wait at the edge of finished land (Powers, 2026-12-27)
 - [ ] #4286 land is made ahead round where you're staying first, then out to 6,000 blocks from spawn (Kingdoms, 2026-12-27)
-- [ ] #4285 flying fast into new land gets you about half as far again (Powers, 2026-12-27)
-- …and 1628 older ones.
+- …and 1629 older ones.
 
 ## Health
 
