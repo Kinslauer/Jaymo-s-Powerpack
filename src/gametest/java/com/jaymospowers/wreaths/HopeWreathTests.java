@@ -106,10 +106,11 @@ public final class HopeWreathTests {
 		return player;
 	}
 
-	/** The powers on {@code player}'s bar from the wreath, its suit left out. */
+	/** The powers on {@code player}'s bar from the wreath, its suit and beam left out. */
 	private static List<String> moves(final ServerPlayer player) {
 		final List<String> moves = new ArrayList<>(SigilWreaths.moves(player));
 		moves.remove(WreathSuit.MOVE);
+		moves.remove(WreathBeam.MOVE);
 		return moves;
 	}
 

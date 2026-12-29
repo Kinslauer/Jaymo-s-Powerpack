@@ -197,6 +197,7 @@ public final class Incursion {
 		Endings.init();
 		Upfall.init();
 		Landing.init();
+		HeartShard.init();
 		Footprint.init();
 		Ferry.init();
 		StarGun.init();
@@ -204,6 +205,7 @@ public final class Incursion {
 		Answer.init();
 		Lifts.init();
 		Wroth.init();
+		com.jaymospowers.power.zfighter.others.Others.init();
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ServerPlayNetworking.send(handler.player, new Sync(all(server), LostWorlds.all(server), Pace.out(server))));
 		ServerLifecycleEvents.SERVER_STARTED.register(Falls::old);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
