@@ -11080,6 +11080,40 @@ public final class PowersCompat {
 		}
 	}
 
+	// ---- the Solmeri's hard landing ({@link SolmeriFlight#slam}) ------------------------------------------------------------
+
+	private static java.lang.invoke.@Nullable MethodHandle slamImpact, slamPose;
+	private static boolean lookedForSlam;
+	/** Powers' {@code RunMoves.SAFETY_TAP}: a landing in a crouch. */
+	private static final int CROUCHED = 4;
+
+	/** {@code player} came down hard, {@code power} (0 to 1): the ground's cracks, dust and shake, and the crouch everyone sees. Nothing without Powers. */
+	static void slammed(net.minecraft.server.level.ServerPlayer player, float power) {
+		if (!lookedForSlam) {
+			lookedForSlam = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					slamImpact = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.brawl.Spectacle"), "impact",
+						java.lang.invoke.MethodType.methodType(void.class, net.minecraft.server.level.ServerLevel.class, net.minecraft.world.phys.Vec3.class, float.class));
+					slamPose = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.freerun.moves.RunMoves"), "pose",
+						java.lang.invoke.MethodType.methodType(void.class, net.minecraft.server.level.ServerPlayer.class, int.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' landings (older Powers?)", e);
+				}
+			}
+		}
+		try {
+			if (slamImpact != null) {
+				slamImpact.invoke(player.level(), player.position(), power);
+			}
+			if (slamPose != null) {
+				slamPose.invoke(player, CROUCHED);
+			}
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.debug("Powers' landings failed: {}", e.toString());
+		}
+	}
+
 	// ---- the shut eye ------------------------------------------------------------------------------------------------------
 
 	private static java.lang.invoke.@Nullable MethodHandle mindClosed, mindRefused;

@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "jaymospowers:block/reef/reef_hide"
+      },
+      {
+        "model": "jaymospowers:block/reef/reef_hide",
+        "y": 90
+      },
+      {
+        "model": "jaymospowers:block/reef/reef_hide",
+        "y": 180
+      },
+      {
+        "model": "jaymospowers:block/reef/reef_hide",
+        "y": 270
+      }
+    ]
+  }
+}

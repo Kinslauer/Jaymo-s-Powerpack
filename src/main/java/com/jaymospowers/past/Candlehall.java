@@ -61,7 +61,7 @@ public final class Candlehall {
 	/** The worlds with a candle, in the order they stand; any other that's found comes after. */
 	private static final List<String> WORLDS = List.of("minecraft:overworld", "jaymospowers:hush", "jaymospowers:wroth", "jaymospowers:aether", "jaymospowers:cloud_sea",
 		"minecraft:the_nether", "minecraft:the_end", "jaymospowers:the_beneath", "jaymospowers:moon", "jaymospowers:rustfall", "jaymospowers:glacia", "jaymospowers:cinder",
-		"jaymospowers:maw", "jaymospowers:verdant_world", "jaymospowers:giant_ring", "jaymospowers:black_reef", "jaymospowers:solmere", "jaymospowers:halfday", "jaymospowers:fathom",
+		"jaymospowers:maw", "jaymospowers:verdant_world", "jaymospowers:giant_ring", "jaymospowers:deep_reef", "jaymospowers:solmere", "jaymospowers:halfday", "jaymospowers:fathom",
 		"jaymospowers:twain", "jaymospowers:cullet", "jaymospowers:longbone", "jaymospowers:works");
 	private static final DyeColor[] WAX = {DyeColor.GREEN, DyeColor.LIME, DyeColor.RED, DyeColor.YELLOW, DyeColor.LIGHT_BLUE, DyeColor.ORANGE, DyeColor.PURPLE, DyeColor.MAGENTA, DyeColor.WHITE,
 		DyeColor.BROWN, DyeColor.CYAN, DyeColor.ORANGE, DyeColor.BLACK, DyeColor.GREEN, DyeColor.BLUE, DyeColor.GRAY, DyeColor.YELLOW, DyeColor.PINK, DyeColor.BLUE, DyeColor.LIME, DyeColor.LIGHT_GRAY,

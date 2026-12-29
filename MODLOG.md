@@ -21475,3 +21475,32 @@ Climb the last root and you're inside: ships welded into ships, one winding hall
 Beaten down by one of its own, you may wake wired to the heart instead. Heave yourself off the wires; your things are in crates in the room down the hall.
 The heart hangs on six cables. Break their clamps one by one from the two walks round it, or give it more power than it can hold: any power, spell, lightning or ultimate counts, blades and fists don't. Every root and cable gone and it holds less. Over half full it flares, so watch for it drawing in.
 When it stops, every soldier and copy drops where it stands and you have two minutes to get out before the whole thing goes, and anyone still in the cells goes with it.
+
+## 0.40.62 (2026-12-29): the Spared: a door to it (#4439)
+
+- The Latchlight and the Waydial open on **the Spared** (Jaymo's Kingdoms) once you've stood there, on the very spot you're on, as with
+  the Wroth. The way to get there first, by its own sun, is the next part.
+- Op test: `/otherworld spared`.
+- Built; not played.
+
+## 0.40.63 (2026-12-29): The Parthenon, part 5: what you keep (#4442)
+
+When its heart stops, everybody inside comes away with ingots of mendsteel, the metal its works are held together with, and its soldiers and copies sometimes drop one. It melts, casts and forges like any metal. A tool or a piece of armour with any of it in mends itself slowly, worn or carried, as long as you're not in a fight, even once it's broken.
+Whoever's nearest the heart also comes away with the one small part it all grew from. In a chest it does nothing. Set it down with four blocks of scrap metal by it (iron, copper, raw metal or old anvils) and it starts to grow again: a block of scrap a minute, up to a hull a dozen blocks across. It only takes scrap and never touches what you've built, but by night it sends out soldiers of its own. Full grown, it turns each block of scrap into an ingot of mendsteel.
+To stop it, dig in and take the part out.
+And the people you free from the cells can tell you what it has to do with the Black Reef: nothing.
+
+## 0.40.64 (2026-12-29): the Black Reef's new land, its beating light and the star in its belly (#4443)
+
+- **The Black Reef has new ground**, made fresh (whatever was built on the old one is gone). Black ridged hide with ridges up to about 170 high and canyons, red veins, and patches of the hive's living stone.
+- **It's dark there.** No sky light at all: you see by what you carry. Every half minute its heart beats, you hear it, and red light climbs from the bottom of the world to the top and shows the whole land for a few seconds.
+- **The bones of what it ate**: whole skeletons with ribs 70 blocks high. Each skull has two rooms in it and a chest.
+- **The Throats**: round shafts going down in the dark, lined with rows of teeth, each with a small room at the bottom where a splinter of the star glows.
+- **Pools of the living black** lie in the low ground. They hold and bite whoever steps in, and eat what's dropped in. Fire drives them off. Whoever wears the black walks through.
+- **The star it swallowed still burns in its belly**, under the middle of the land. The ground over it is split and red light comes up. Five great Throats wind down to it and go on round the wall as ledges to the floor, where the throne now stands. It's as hot as Cinder in there.
+- **Star Pieces**: chip the star (diamond pickaxe) and each piece fills a pod's tank with grade 3 fuel. Standing on it burns.
+- **It eats what's left on it.** A block put down there sinks in within a day (a chest spits out what it held), and dropped things go in a few minutes. Ships, pods and the dead stay.
+- You come down a few hundred blocks from the middle.
+- With a shader pack on, the beat is told to it as seeing in the dark (`ReefIrisLightMixin`); how it looks there is the first thing to check.
+- Classes: `power/web/reef/` (`ReefShape` the land in plain numbers, `ReefLand`, `ReefGenerator`, `ReefBlocks`, `LivingBlack`, `SwallowedStar`, `ReefHunger`, `ReefSky`), client `ReefLight`; dimension `deep_reef`; pictures from `tools/gen_reef_land.py`; tests `ReefLandTests`.
+- Built; not played.

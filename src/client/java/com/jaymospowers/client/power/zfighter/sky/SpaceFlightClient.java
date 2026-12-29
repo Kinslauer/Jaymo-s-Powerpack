@@ -80,6 +80,7 @@ public final class SpaceFlightClient {
 		FallingWorldClient.init();
 		ParthenonSky.init();
 		FarShoreSky.init();
+		com.jaymospowers.client.power.web.ReefLight.init();
 		HollowSky.init();
 		com.jaymospowers.client.power.zfighter.farshore.ShoreBeastRenderer.init();
 		com.jaymospowers.client.power.zfighter.wroth.WrothTakenClient.register();
