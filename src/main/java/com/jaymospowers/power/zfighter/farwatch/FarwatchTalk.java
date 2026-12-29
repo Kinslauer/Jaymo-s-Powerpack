@@ -17,14 +17,14 @@ import net.minecraft.world.entity.LivingEntity;
 /** Talking to one of the {@link Farwatch}: who they are, why they do it, and, once they know you, what's wrong. */
 public final class FarwatchTalk {
 	/** They'll say what's on their mind from this many meetings. */
-	private static final int TRUSTED = 2;
+	static final int TRUSTED = 2;
 	private static final String ANY = "talk.jaymospowers.farwatch.", SHORE = ANY + "shore.";
 	private static final int HELLOS = 2, BARKS = 2, COLOR = 0xFFEEDCFF;
 
 	private FarwatchTalk() {
 	}
 
-	private static String key(Farwatch.Who who, String what) {
+	static String key(Farwatch.Who who, String what) {
 		return "talk.jaymospowers.farwatch." + who.key() + "." + what;
 	}
 
@@ -55,7 +55,7 @@ public final class FarwatchTalk {
 		return Component.translatable(first(player, who) ? key(who, "spoken") : ANY + "spoken");
 	}
 
-	private static void menu(ServerPlayer player, LivingEntity npc, Farwatch.Who who, Component words) {
+	static void menu(ServerPlayer player, LivingEntity npc, Farwatch.Who who, Component words) {
 		List<ZFighterNpcs.Option> options = new ArrayList<>();
 		// (whoever took a fallen one's place has said all they have to say)
 		if (first(player, who)) {
@@ -97,6 +97,7 @@ public final class FarwatchTalk {
 			String says = LostWorlds.is(server, ZFighterSpace.WORKS) ? "cradle.dark" : stopped ? "cradle.stopped" : "cradle";
 			options.addFirst(ZFighterNpcs.Option.of(key(who, stopped ? "cradle.stopped.opt" : "cradle.opt"), true, () -> menu(player, npc, who, Component.translatable(key(who, says)))));
 		}
+		options.addAll(0, PassTheBread.options(player, npc, who));
 		ZFighterNpcs.ask(player, npc, words, options);
 	}
 

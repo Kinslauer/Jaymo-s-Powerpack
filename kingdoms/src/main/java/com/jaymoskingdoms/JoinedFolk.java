@@ -52,6 +52,11 @@ public final class JoinedFolk {
 		};
 	}
 
+	/** Called by Powers (by name): {@code player} told people a truth that cost them something, or found one out and kept it ({@code about}: what story it was in). */
+	public static void truth(net.minecraft.server.level.ServerPlayer player, String about, boolean told) {
+		PlayerStory.add(player, told ? PlayerStory.Kind.TRUTH_TOLD : PlayerStory.Kind.TRUTH_KEPT, about, null);
+	}
+
 	/**
 	 * Called by Powers (by name): one of {@code world}'s people at {@code at} facing {@code yaw}, a woman if {@code female}, its lord if
 	 * {@code lord}; with the name and look they were given before ({@link ZFighterFolk#look}), or new ones for an empty {@code name}.

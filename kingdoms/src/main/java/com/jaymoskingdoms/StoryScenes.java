@@ -223,6 +223,11 @@ public final class StoryScenes {
 	}
 
 	private static Map<String, Scene> all = Map.of();
+
+	/** Every scene there is, by its id (for the game tests). */
+	static Map<String, Scene> scenes() {
+		return all;
+	}
 	private static final Map<String, Outcome> OUTCOMES = new HashMap<>();
 	private static final Map<UUID, Playing> PLAYING = new HashMap<>();
 
@@ -316,6 +321,12 @@ public final class StoryScenes {
 			return false;
 		}
 		return begin(scene, fit, middle, ahead, cast, ended);
+	}
+
+	/** The same for Jaymo's Powers, which asks by name: {@code ended} is told how it came out, and whether it was played to its end. */
+	public static boolean playFor(List<ServerPlayer> watching, String id, Vec3 middle, float ahead, Map<String, net.minecraft.world.entity.LivingEntity> cast,
+		java.util.function.BiConsumer<String, Boolean> ended) {
+		return play(watching, id, middle, ahead, cast, (player, result, finished) -> ended.accept(result, finished));
 	}
 
 	/** Whether {@code p} can be put in an acted scene now: up, on their own feet, and with a game that can show it. */

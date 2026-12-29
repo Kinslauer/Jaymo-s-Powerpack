@@ -31998,3 +31998,41 @@ Built; not played.
 - A boxer's guard shows for 2 seconds after a punch, a move or a cover, then they stand and walk as usual. Needs the matching Powers, which draws it.
 - `FightPit.recentBoxer` tells Powers which style's guard to show, or none.
 - Built, and the timing checked outside the game. Not played.
+
+## 0.26.99 (2026-12-29): what came over the hill - the first comic story quest (#4361)
+
+- **What Came Over The Hill** (Andy's comic story picks, first batch): two villages at feud for thirty years are friends since goblins killed three people, and in five days they march to burn the goblins out. You're asked to read the ground first, and the ground is wrong. A farmer, shepherd, mason, fletcher, butcher or leatherworker asks, where a goblin village and another settlement are near enough.
+- Tell everyone, say nothing, or get the goblins away and lie for good. If you do nothing, they march without you. The two towns become allies or rivals by it, and the goblin village stands, burns or empties. Letters come weeks later.
+- Two acted scenes (`hill_truth`, `hill_told`), on the cutscene engine.
+- **What you do with a truth is part of your story now**: villagers speak of it if you told one that cost people something. If you kept it, nobody ever knows but you.
+- For tales: a `goblins` place, the conditions `near:goblins` and `near:other_town`, and `effects` and `story` on endings (`TaleWorld`, docs/StoryQuests-Plan.md).
+- Not seen in the game itself.
+
+## 0.27.0 (2026-12-29): the Gatekeeper's first spells (#4367)
+
+- **Five spells** in his real fight (Andy's picks, from his own the-gatekeeper mod), and whoever he's fighting reads each one's name as he begins it:
+  - **Blast:** he levels a palm, a thin line shows where it'll go, and half a second later the ray goes down it. Step out of the line.
+  - **Mystic Volley:** six bolts, one after another, that go out wide and close on where you were standing. Keep moving.
+  - **Eldritch Storm:** seven strikes of lightning, each where you stood, and each place marked nearly a second before. It goes on while he does other things.
+  - **Force Field:** for five and a half seconds nothing reaches him. Every blow wears it, and it goes from green to red; at 50 damage it breaks and he reels. Leave it and it bursts, five blocks round him.
+  - **Decree:** he tells you to go. Heard within ten blocks it hurts, weakens and slows you, and every lesser creature within 22 blocks runs from him for five seconds (yours too).
+- **Three he had already** go by Andy's names in that fight, and look the part: Gripping Bands (his seizing), Passage (his blink), Earthbreaker (his leap).
+- **Never untouchable for long:** his Force Field and his Power Absorber can't come within twelve seconds of each other, and the Kingslayer has neither.
+- **Where they came from:** ask him about the patrons he killed, then what he took from them.
+- `TheGatekeeper` (`BLAST`, `VOLLEY`, `STORM`, `FIELD`, `REEL`, `DECREE`), `MysticBolt`, poses in `TheGatekeeperModel`. A game test for each: it hits what it shows, and it ends. Not played.
+
+## 0.27.1 (2026-12-29): the last hour - two old friends at the great gun (#4362)
+
+- **The Last Hour** (Andy's comic story picks, first batch): near the end of any fall on the Overworld, the smith who built the great gun and the captain who guards it are fighting in front of it. They've been friends since they were six, and the smith has known for days that the gun wasn't enough. Come near and it plays out as an acted scene.
+- Get the smith to say it, and the two go to the gun together for one great shot (about a quarter of the push it takes). Take a side or walk past, and one of them is dead and the gun fires half as often for the rest of the fall. If nobody comes, that happens by itself.
+- Whoever is left lives on in the town, and remembers if you walked past, or that you made them stop.
+- With two players both must pick the same, or the captain has something to say about it.
+- Try it: `/incursion` on the Overworld, `/incursion near 90`, and go to the great gun. Not seen in the game itself.
+
+## 0.27.2 (2026-12-29): pass the bread - the scenes at the round table (#4363)
+
+- Two acted scenes for Jaymo's Powers' Pass the Bread (`bread_table`, `bread_warned`), and `StoryScenes.playFor`, which Powers plays them through.
+
+## 0.27.3 (2026-12-29): the dead man's bargain - its scenes (#4364)
+
+- Two acted scenes for Jaymo's Powers' The Dead Man's Bargain (`bargain_grave`, `bargain_hall`), and `JoinedFolk.truth`, which writes what was done with a truth in a player's story.

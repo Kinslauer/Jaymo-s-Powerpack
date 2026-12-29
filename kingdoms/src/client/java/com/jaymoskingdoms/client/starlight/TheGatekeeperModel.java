@@ -20,7 +20,7 @@ import net.minecraft.world.entity.HumanoidArm;
 class TheGatekeeperModel extends EntityModel<GatekeeperState> implements ArmedModel<GatekeeperState> {
 	private final ModelPart root, body, head, leftArm, rightArm, leftHand, rightHand, leftLeg, rightLeg;
 	private final KeyframeAnimation sit, stand, talk, run, block;
-	private final KeyframeAnimation[] moves = new KeyframeAnimation[28];
+	private final KeyframeAnimation[] moves = new KeyframeAnimation[34];
 
 	TheGatekeeperModel(ModelPart mesh) {
 		super(mesh);
@@ -54,6 +54,7 @@ class TheGatekeeperModel extends EntityModel<GatekeeperState> implements ArmedMo
 		this.moves[TheGatekeeper.BURST] = bake(TheGatekeeperAnimation.MAGIC);
 		this.moves[TheGatekeeper.CALL] = bake(TheGatekeeperAnimation.MAGIC);
 		this.moves[TheGatekeeper.LONG_DARK] = bake(TheGatekeeperAnimation.MAGIC);
+		this.moves[TheGatekeeper.VOLLEY] = bake(TheGatekeeperAnimation.MAGIC);
 		this.moves[FalseGatekeeper.SONIC] = bake(TheGatekeeperAnimation.MAGIC);
 		this.moves[FalseGatekeeper.MISSILES] = bake(TheGatekeeperAnimation.MAGIC);
 		this.moves[TheGatekeeper.EAT] = bake(TheGatekeeperAnimation.EAT);
@@ -101,6 +102,16 @@ class TheGatekeeperModel extends EntityModel<GatekeeperState> implements ArmedMo
 				this.palms(state.ageInTicks - g.moveAt);
 			} else if (move == TheGatekeeper.ABSORB) {
 				this.absorbs(state.ageInTicks - g.moveAt, state.ageInTicks);
+			} else if (move == TheGatekeeper.BLAST) {
+				this.aims(state.ageInTicks - g.moveAt, state.ageInTicks);
+			} else if (move == TheGatekeeper.STORM) {
+				this.storms(state.ageInTicks - g.moveAt, state.ageInTicks);
+			} else if (move == TheGatekeeper.FIELD) {
+				this.wards(state.ageInTicks - g.moveAt);
+			} else if (move == TheGatekeeper.REEL) {
+				this.reels(state.ageInTicks - g.moveAt, state.ageInTicks);
+			} else if (move == TheGatekeeper.DECREE) {
+				this.decrees(state.ageInTicks - g.moveAt);
 			} else if (move == TheGatekeeper.WREATHE) {
 				this.wreathes(state.ageInTicks - g.moveAt, state.ageInTicks);
 			} else if (move == TheGatekeeper.CROWN) {
@@ -132,6 +143,78 @@ class TheGatekeeperModel extends EntityModel<GatekeeperState> implements ArmedMo
 		this.body.xRot += (out * 0.2F - (up - thrown) * 0.45F + thrown * 0.3F) * left;
 		this.leftLeg.xRot -= (0.3F * out + 0.2F * thrown) * left;
 		this.rightLeg.xRot += (0.35F * out + 0.15F * thrown) * left;
+	}
+
+	/** Blast: his right palm levelled at them, his left hand to that wrist, and the kick of it. */
+	private void aims(float t, float age) {
+		float left = 1.0F - ease(TheGatekeeper.BLAST_OUT + 7.0F, TheGatekeeper.BLAST_OUT + 16.0F, t), up = ease(0.0F, 10.0F, t) * left;
+		float kick = (ease(TheGatekeeper.BLAST_OUT - 1.0F, TheGatekeeper.BLAST_OUT + 1.0F, t) - ease(TheGatekeeper.BLAST_OUT + 2.0F, TheGatekeeper.BLAST_OUT + 9.0F, t)) * left;
+		float shakes = t < TheGatekeeper.BLAST_OUT ? Mth.sin(age * 2.3F) * 0.03F * up * Mth.clamp(t / TheGatekeeper.BLAST_OUT, 0.0F, 1.0F) : 0.0F;
+		this.rightArm.xRot -= up * 1.5F + kick * 0.4F - shakes;
+		this.rightArm.yRot -= up * 0.1F;
+		this.leftArm.xRot -= up * 1.3F + kick * 0.3F - shakes;
+		this.leftArm.yRot += up * 0.65F;
+		this.body.xRot += up * 0.1F - kick * 0.25F;
+		this.leftLeg.xRot -= up * 0.35F;
+		this.rightLeg.xRot += up * 0.4F;
+	}
+
+	/** Eldritch Storm: both arms raised to it, then brought down. */
+	private void storms(float t, float age) {
+		float end = TheGatekeeper.STORM_OUT + 20.0F, down = ease(TheGatekeeper.STORM_OUT - 2.0F, TheGatekeeper.STORM_OUT + 3.0F, t), left = 1.0F - ease(end - 9.0F, end, t);
+		float up = ease(0.0F, 10.0F, t) * (1.0F - down), shakes = Mth.sin(age * 1.7F) * 0.04F * up;
+		this.rightArm.xRot -= (up * 2.75F + down * 0.9F) * left + shakes;
+		this.leftArm.xRot -= (up * 2.75F + down * 0.9F) * left - shakes;
+		// (raised past the shoulder, an arm turns the other way to go outward)
+		this.rightArm.zRot += (down * 0.45F - up * 0.4F) * left;
+		this.leftArm.zRot -= (down * 0.45F - up * 0.4F) * left;
+		this.body.xRot += (-up * 0.2F + down * 0.25F) * left;
+		this.head.xRot += (-up * 0.35F + down * 0.1F) * left;
+	}
+
+	/** Force Field: his forearms crossed before him while it stands, flung out as it bursts, and hanging once it's gone. */
+	private void wards(float t) {
+		float end = TheGatekeeper.FIELD_UP + TheGatekeeper.FIELD_TICKS, gone = 1.0F - ease(end + TheGatekeeper.FIELD_SPENT - 10.0F, end + TheGatekeeper.FIELD_SPENT, t);
+		float out = ease(end - 2.0F, end + 2.0F, t) - ease(end + 7.0F, end + 15.0F, t), spent = ease(end + 7.0F, end + 15.0F, t) * gone;
+		float crossed = ease(0.0F, TheGatekeeper.FIELD_UP, t) * (1.0F - ease(end - 2.0F, end + 2.0F, t));
+		this.rightArm.xRot -= crossed * 1.55F + out * 0.3F - spent * 0.1F;
+		this.leftArm.xRot -= crossed * 1.4F + out * 0.3F - spent * 0.1F;
+		this.rightArm.yRot -= crossed * 0.75F;
+		this.leftArm.yRot += crossed * 0.75F;
+		this.rightArm.zRot += out * 1.4F;
+		this.leftArm.zRot -= out * 1.4F;
+		this.body.xRot += crossed * 0.08F - out * 0.2F + spent * 0.4F;
+		this.head.xRot += spent * 0.35F;
+		this.leftLeg.zRot -= crossed * 0.15F;
+		this.rightLeg.zRot += crossed * 0.15F;
+	}
+
+	/** His Force Field broken: thrown back, then bent over and swaying. */
+	private void reels(float t, float age) {
+		float left = 1.0F - ease(TheGatekeeper.REELING - 9.0F, TheGatekeeper.REELING, t), back = ease(0.0F, 3.0F, t) - ease(6.0F, 14.0F, t);
+		float bent = ease(6.0F, 14.0F, t) * left, sways = Mth.sin(age * 0.35F) * 0.08F * bent;
+		this.body.xRot += bent * 0.5F - back * 0.4F;
+		this.body.zRot += sways;
+		this.head.xRot += bent * 0.4F - back * 0.4F;
+		this.head.zRot += sways;
+		this.rightArm.xRot += -bent * 0.35F - back * 0.6F;
+		this.leftArm.xRot += -bent * 1.1F - back * 0.6F;
+		this.leftArm.yRot += bent * 0.6F;
+		this.rightArm.zRot += back * 1.1F;
+		this.leftArm.zRot -= back * 1.1F;
+		this.leftLeg.xRot -= bent * 0.2F;
+		this.rightLeg.xRot += bent * 0.25F + back * 0.3F;
+	}
+
+	/** Decree: one hand raised, then thrown out toward whoever's to go. */
+	private void decrees(float t) {
+		float said = ease(TheGatekeeper.DECREE_SAID - 3.0F, TheGatekeeper.DECREE_SAID + 1.0F, t), left = 1.0F - ease(TheGatekeeper.DECREE_SAID + 9.0F, TheGatekeeper.DECREE_SAID + 18.0F, t);
+		float up = ease(0.0F, 12.0F, t) * (1.0F - said);
+		this.rightArm.xRot -= (up * 2.6F + said * 1.5F) * left;
+		this.rightArm.zRot += (said * 0.35F - up * 0.35F) * left;
+		this.leftArm.xRot += (up + said) * 0.25F * left;
+		this.body.yRot += (-up * 0.2F + said * 0.2F) * left;
+		this.head.xRot -= (up * 0.2F - said * 0.1F) * left;
 	}
 
 	/** His Power Absorber: feet apart and arms spread low, palms open to it; then he folds round what he's taken, throws it out, and hangs there spent. */

@@ -1,0 +1,677 @@
+{
+  "speaker": "story.jaymoskingdoms.last_hour.captain",
+  "color": "E0A070",
+  "start": "open",
+  "marks": {
+    "here": {
+      "ahead": -8,
+      "side": 0,
+      "face": 0
+    },
+    "near": {
+      "ahead": -2.6,
+      "side": 0,
+      "face": 0
+    },
+    "second": {
+      "ahead": -4.2,
+      "side": -1.6,
+      "face": 0
+    },
+    "between": {
+      "ahead": 0,
+      "side": 0,
+      "face": 0
+    },
+    "left": {
+      "ahead": 0,
+      "side": -1.5,
+      "face": 90
+    },
+    "right": {
+      "ahead": 0,
+      "side": 1.5,
+      "face": -90
+    },
+    "past": {
+      "ahead": 7,
+      "side": -3.5,
+      "face": 0
+    },
+    "gun": {
+      "ahead": 8,
+      "side": 3,
+      "face": 0
+    },
+    "gun2": {
+      "ahead": 8,
+      "side": 1.6,
+      "face": 0
+    },
+    "off": {
+      "ahead": -7,
+      "side": 7,
+      "face": 45
+    }
+  },
+  "cast": {
+    "you": {
+      "at": "here"
+    },
+    "ally": {
+      "at": "second",
+      "maybe": true
+    },
+    "smith": {
+      "at": "left",
+      "name": "story.jaymoskingdoms.last_hour.smith",
+      "holds": "minecraft:mace"
+    },
+    "captain": {
+      "at": "right",
+      "name": "story.jaymoskingdoms.last_hour.captain",
+      "holds": "minecraft:iron_sword"
+    }
+  },
+  "nodes": {
+    "open": {
+      "play": [
+        {
+          "do": "hold",
+          "who": "smith",
+          "item": "minecraft:mace"
+        },
+        {
+          "do": "hold",
+          "who": "captain",
+          "item": "minecraft:iron_sword"
+        },
+        {
+          "do": "shot",
+          "kind": "low",
+          "on": "captain",
+          "with": "smith"
+        },
+        {
+          "do": "strike",
+          "who": "captain",
+          "at": "smith",
+          "guarded": true
+        },
+        {
+          "do": "say",
+          "who": "captain",
+          "line": "story.jaymoskingdoms.last_hour.say_it",
+          "gesture": "point"
+        },
+        {
+          "do": "shot",
+          "kind": "over",
+          "on": "smith",
+          "with": "captain"
+        },
+        {
+          "do": "strike",
+          "who": "smith",
+          "at": "captain",
+          "guarded": true
+        },
+        {
+          "do": "say",
+          "who": "smith",
+          "line": "story.jaymoskingdoms.last_hour.made_it"
+        },
+        {
+          "do": "shot",
+          "kind": "track",
+          "on": "you"
+        },
+        {
+          "do": "walk",
+          "who": "you",
+          "to": "near",
+          "pace": "run",
+          "face": "captain"
+        },
+        {
+          "do": "shot",
+          "kind": "two",
+          "on": "captain",
+          "with": "smith"
+        },
+        {
+          "do": "strike",
+          "who": "captain",
+          "at": "smith"
+        },
+        {
+          "do": "act",
+          "who": "smith",
+          "pose": "stagger",
+          "wait": -8
+        },
+        {
+          "do": "shot",
+          "kind": "over",
+          "on": "captain",
+          "with": "you"
+        },
+        {
+          "do": "face",
+          "who": "captain",
+          "at": "you"
+        },
+        {
+          "do": "say",
+          "who": "captain",
+          "line": "story.jaymoskingdoms.last_hour.ask_him",
+          "gesture": "point"
+        }
+      ],
+      "by": "captain",
+      "say": "story.jaymoskingdoms.last_hour.knew",
+      "shot": "shoulder",
+      "replies": [
+        {
+          "text": "story.jaymoskingdoms.last_hour.r.ask",
+          "to": "ask"
+        },
+        {
+          "text": "story.jaymoskingdoms.last_hour.r.smith",
+          "to": "smith"
+        },
+        {
+          "text": "story.jaymoskingdoms.last_hour.r.captain",
+          "to": "captain"
+        },
+        {
+          "text": "story.jaymoskingdoms.last_hour.r.walk",
+          "to": "walk"
+        }
+      ],
+      "both": true,
+      "torn": "torn"
+    },
+    "torn": {
+      "by": "captain",
+      "say": "story.jaymoskingdoms.last_hour.torn",
+      "shot": "shoulder",
+      "replies": [
+        {
+          "text": "story.jaymoskingdoms.last_hour.r.ask",
+          "to": "ask"
+        },
+        {
+          "text": "story.jaymoskingdoms.last_hour.r.smith",
+          "to": "smith"
+        },
+        {
+          "text": "story.jaymoskingdoms.last_hour.r.captain",
+          "to": "captain"
+        },
+        {
+          "text": "story.jaymoskingdoms.last_hour.r.walk",
+          "to": "walk"
+        }
+      ],
+      "both": true,
+      "torn": "torn"
+    },
+    "ask": {
+      "play": [
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "smith",
+          "with": "you"
+        },
+        {
+          "do": "face",
+          "who": "smith",
+          "at": "you"
+        }
+      ],
+      "by": "smith",
+      "say": "story.jaymoskingdoms.last_hour.nothing",
+      "shot": "shoulder",
+      "replies": [
+        {
+          "text": "story.jaymoskingdoms.last_hour.r.truth",
+          "to": "both"
+        },
+        {
+          "text": "story.jaymoskingdoms.last_hour.r.no_time",
+          "to": "walk"
+        }
+      ],
+      "both": true,
+      "torn": "torn"
+    },
+    "both": {
+      "result": "both",
+      "play": [
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "smith",
+          "with": "captain"
+        },
+        {
+          "do": "act",
+          "who": "smith",
+          "pose": "hang_head"
+        },
+        {
+          "do": "pause",
+          "ticks": 24
+        },
+        {
+          "do": "say",
+          "who": "smith",
+          "line": "story.jaymoskingdoms.last_hour.not_enough",
+          "still": true
+        },
+        {
+          "do": "rest",
+          "who": "smith"
+        },
+        {
+          "do": "face",
+          "who": "smith",
+          "at": "captain"
+        },
+        {
+          "do": "shot",
+          "kind": "over",
+          "on": "captain",
+          "with": "smith"
+        },
+        {
+          "do": "say",
+          "who": "captain",
+          "line": "story.jaymoskingdoms.last_hour.four_days",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "smith",
+          "with": "captain"
+        },
+        {
+          "do": "say",
+          "who": "smith",
+          "line": "story.jaymoskingdoms.last_hour.slept",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "captain",
+          "with": "smith"
+        },
+        {
+          "do": "pause",
+          "ticks": 20
+        },
+        {
+          "do": "hold",
+          "who": "captain",
+          "item": "none"
+        },
+        {
+          "do": "sound",
+          "sound": "minecraft:item.trident.hit_ground",
+          "at": "captain",
+          "volume": 0.6,
+          "pitch": 1.2
+        },
+        {
+          "do": "say",
+          "who": "captain",
+          "line": "story.jaymoskingdoms.last_hour.anyway",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "two",
+          "on": "smith",
+          "with": "captain"
+        },
+        {
+          "do": "walk",
+          "who": "captain",
+          "to": "smith",
+          "near": 1.2
+        },
+        {
+          "do": "act",
+          "who": "captain",
+          "pose": "hand_on_shoulder"
+        },
+        {
+          "do": "pause",
+          "ticks": 20
+        },
+        {
+          "do": "say",
+          "who": "smith",
+          "line": "story.jaymoskingdoms.last_hour.one_thing"
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "captain",
+          "with": "smith"
+        },
+        {
+          "do": "say",
+          "who": "captain",
+          "line": "story.jaymoskingdoms.last_hour.which",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "smith",
+          "with": "captain"
+        },
+        {
+          "do": "say",
+          "who": "smith",
+          "line": "story.jaymoskingdoms.last_hour.guess",
+          "still": true
+        },
+        {
+          "do": "rest",
+          "who": "captain"
+        },
+        {
+          "do": "shot",
+          "kind": "wide",
+          "on": "you",
+          "with": "smith"
+        },
+        {
+          "do": "walk",
+          "who": "smith",
+          "to": "gun",
+          "pace": "run"
+        },
+        {
+          "do": "walk",
+          "who": "captain",
+          "to": "gun2",
+          "pace": "run",
+          "together": true
+        },
+        {
+          "do": "pause",
+          "ticks": 10
+        }
+      ],
+      "end": true
+    },
+    "smith": {
+      "result": "smith",
+      "play": [
+        {
+          "do": "shot",
+          "kind": "two",
+          "on": "you",
+          "with": "captain"
+        },
+        {
+          "do": "walk",
+          "who": "you",
+          "to": "between",
+          "pace": "run",
+          "face": "captain"
+        },
+        {
+          "do": "act",
+          "who": "you",
+          "pose": "push"
+        },
+        {
+          "do": "act",
+          "who": "captain",
+          "pose": "stagger",
+          "wait": -10
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "captain",
+          "with": "you"
+        },
+        {
+          "do": "say",
+          "who": "captain",
+          "line": "story.jaymoskingdoms.last_hour.stand_with"
+        },
+        {
+          "do": "shot",
+          "kind": "low",
+          "on": "smith",
+          "with": "captain"
+        },
+        {
+          "do": "face",
+          "who": "captain",
+          "at": "you"
+        },
+        {
+          "do": "walk",
+          "who": "smith",
+          "to": "captain",
+          "near": 1.5,
+          "pace": "run"
+        },
+        {
+          "do": "strike",
+          "who": "smith",
+          "at": "captain"
+        },
+        {
+          "do": "act",
+          "who": "captain",
+          "pose": "fall",
+          "wait": -10
+        },
+        {
+          "do": "pause",
+          "ticks": 30
+        },
+        {
+          "do": "shot",
+          "kind": "high",
+          "on": "captain",
+          "with": "smith"
+        },
+        {
+          "do": "act",
+          "who": "smith",
+          "pose": "kneel"
+        },
+        {
+          "do": "say",
+          "who": "smith",
+          "line": "story.jaymoskingdoms.last_hour.get_up",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "you",
+          "with": "smith"
+        },
+        {
+          "do": "act",
+          "who": "you",
+          "pose": "hang_head"
+        },
+        {
+          "do": "pause",
+          "ticks": 20
+        },
+        {
+          "do": "dark",
+          "ticks": 24
+        }
+      ],
+      "end": true
+    },
+    "captain": {
+      "result": "captain",
+      "play": [
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "smith",
+          "with": "you"
+        },
+        {
+          "do": "say",
+          "who": "smith",
+          "line": "story.jaymoskingdoms.last_hour.please",
+          "gesture": "plead"
+        },
+        {
+          "do": "shot",
+          "kind": "two",
+          "on": "captain",
+          "with": "smith"
+        },
+        {
+          "do": "strike",
+          "who": "captain",
+          "at": "smith"
+        },
+        {
+          "do": "act",
+          "who": "smith",
+          "pose": "fall",
+          "wait": -10
+        },
+        {
+          "do": "pause",
+          "ticks": 30
+        },
+        {
+          "do": "shot",
+          "kind": "high",
+          "on": "smith",
+          "with": "captain"
+        },
+        {
+          "do": "hold",
+          "who": "captain",
+          "item": "none"
+        },
+        {
+          "do": "act",
+          "who": "captain",
+          "pose": "kneel"
+        },
+        {
+          "do": "say",
+          "who": "captain",
+          "line": "story.jaymoskingdoms.last_hour.listening",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "back",
+          "on": "you"
+        },
+        {
+          "do": "act",
+          "who": "you",
+          "pose": "hang_head"
+        },
+        {
+          "do": "pause",
+          "ticks": 20
+        },
+        {
+          "do": "dark",
+          "ticks": 24
+        }
+      ],
+      "end": true
+    },
+    "walk": {
+      "result": "walk",
+      "play": [
+        {
+          "do": "shot",
+          "kind": "track",
+          "on": "you"
+        },
+        {
+          "do": "walk",
+          "who": "you",
+          "to": "past",
+          "face": "away"
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "captain",
+          "with": "smith",
+          "wait": -20
+        },
+        {
+          "do": "say",
+          "who": "captain",
+          "line": "story.jaymoskingdoms.last_hour.dont_walk"
+        },
+        {
+          "do": "shot",
+          "kind": "low",
+          "on": "smith",
+          "with": "captain"
+        },
+        {
+          "do": "face",
+          "who": "captain",
+          "at": "smith"
+        },
+        {
+          "do": "strike",
+          "who": "smith",
+          "at": "captain",
+          "guarded": true
+        },
+        {
+          "do": "strike",
+          "who": "captain",
+          "at": "smith",
+          "guarded": true
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "you"
+        },
+        {
+          "do": "pause",
+          "ticks": 24
+        },
+        {
+          "do": "sound",
+          "sound": "minecraft:block.anvil.land",
+          "at": "captain",
+          "volume": 0.5,
+          "pitch": 0.7
+        },
+        {
+          "do": "dark",
+          "ticks": 30
+        }
+      ],
+      "end": true
+    }
+  }
+}

@@ -297,6 +297,12 @@ public final class BloodScentTests {
 		return folk;
 	}
 
+	/** How {@code folk} is, for a failure's words. */
+	private static String how(Folk folk) {
+		return (folk.isAlive() ? folk.getHealth() + " health" : "dead") + (folk.isInWater() ? "" : " out of the water") + (BloodScent.isTideborn(folk) ? "" : " not Tideborn")
+			+ (folk.isRemoved() ? " gone " + folk.getRemovalReason() : "") + " at " + folk.position();
+	}
+
 	/** Step 5: a lone Tideborn is hunted when wounded in water, but once three swim together the shark leaves them alone. */
 	@GameTest(maxTicks = 400, environment = "jaymoskingdoms-test:sharks_tideborn")
 	public void aLoneTidebornIsHuntedButThreeAreLeftAlone(final GameTestHelper helper) {
@@ -320,7 +326,7 @@ public final class BloodScentTests {
 				mates[0] = tideborn(helper, new BlockPos(4, 2, 5));
 				mates[1] = tideborn(helper, new BlockPos(5, 2, 4));
 			}
-			check(helper, BloodScent.inTidebornPack(lone), "three Tideborn in water form a pack");
+			check(helper, BloodScent.inTidebornPack(lone), "three Tideborn in water form a pack: " + how(lone) + ", " + how(mates[0]) + ", " + how(mates[1]));
 			check(helper, BloodScent.rankOf(lone) == Rank.NONE, "a Tideborn pack of three is left alone");
 			check(helper, BloodScent.inTidebornPack(mates[0]) && BloodScent.inTidebornPack(mates[1]), "packmates are safe too");
 			check(helper, !BloodScent.hunting(shark, lone) && shark.getTarget() == null, "shark should back off once three Tideborn are together");

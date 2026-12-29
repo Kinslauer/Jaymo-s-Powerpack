@@ -1,7 +1,7 @@
 # The Gatekeeper: his real fight, his false selves and his power
 
-Status: **approved by Andy 2026-12-28** ("Start building", then his picks: all twelve steps, and section 0's changes). Steps 1 and 2 are in the game
-(PRs #4355 and #4357) and step 3 is built (branch `claude/gatekeeper-stages`); the rest isn't.
+Status: **approved by Andy 2026-12-28** ("Start building", then his picks: all twelve steps, and section 0's changes). Steps 1 to 3 are in the game
+(PRs #4355, #4357 and #4365) and step 4 is built (branch `claude/gatekeeper-spells`); the rest isn't.
 Picks: `Picklists/Gatekeeper.picks.txt` on `vault-live` (2026-12-28) and rows `gk-drain`, `gk-wears`, `gk-hunt` and `gk-swap` of the Farwatch list.
 Checked against `origin/master` at 52ab87c77 (Powers 0.39.95, Kingdoms 0.26.90).
 
@@ -109,12 +109,16 @@ Each is its own pull request, and each waits for Andy's "merge". Numbers such as
 
 ### Step 4: His spells, first stage
 
-*Can start now.*
+*Built.* From the start of his real fight, and his foe reads each one's name as he begins it:
 
-**In play:** Blast, Mystic Volley, Eldritch Storm, Force Field and Decree join the sword, bow and tendrils he has.
-
-- Gripping Bands, Passage and Earthbreaker are already in his hands: his Seize, his teleport and his leap. They get your names and a stronger look, not a second copy.
-- New lore to approve: each spell belonged to a patron he fooled or killed.
+- **Blast:** his line is drawn for half a second before the ray goes down it. 12 damage, 28 blocks, stops at the first block, breaks nothing.
+- **Mystic Volley:** six bolts of 5 that close on where his foe was when each was loosed. They never follow.
+- **Eldritch Storm:** seven strikes of 8, two blocks wide, each marked 0.9 seconds before. It goes on while he fights.
+- **Force Field:** up for 5.5 seconds, and broken by 50 damage. Broken, he reels for 2.5 seconds; left alone, it bursts for 10 within five blocks, and he's spent for 1.7.
+- **Decree:** ten blocks and in sight of him: 5 damage, Weakness, Slowness II for six seconds. Every lesser creature within 22 blocks runs.
+- His Force Field and his Power Absorber keep twelve seconds apart, and the Kingslayer has neither.
+- Gripping Bands, Passage and Earthbreaker are his Seize, his teleport and his leap, with the names and a stronger look in that fight.
+- His talk says the five came from the patrons he killed, whose names nobody has now (question 9). The seven he fooled gave him what PR #4350 says.
 
 *Check:* One test per spell: it hits what it shows, and it ends.
 
