@@ -11,6 +11,8 @@
 		{ "id": "jaymospowers:star_probe", "required": false },
 		{ "id": "jaymospowers:raid_bomber", "required": false },
 		{ "id": "jaymoskingdoms:clockwork_golem", "required": false },
-		{ "id": "jaymoskingdoms:war_barrel", "required": false }
+		{ "id": "jaymoskingdoms:war_barrel", "required": false },
+		{ "id": "jaymospowers:iron_copy", "required": false },
+		{ "id": "jaymospowers:lamp_soldier", "required": false }
 	]
 }

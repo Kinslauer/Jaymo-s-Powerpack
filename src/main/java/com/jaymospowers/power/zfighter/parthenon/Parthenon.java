@@ -185,6 +185,7 @@ public final class Parthenon {
 		PayloadTypeRegistry.clientboundPlay().register(Sync.TYPE, Sync.CODEC);
 		GreyLand.init();
 		Roots.init();
+		Copies.init();
 		ServerTickEvents.END_SERVER_TICK.register(Parthenon::tick);
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ServerPlayNetworking.send(handler.player, new Sync(at(server))));
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> live = at(server));
@@ -193,6 +194,7 @@ public final class Parthenon {
 			live = Star.QUIET;
 			GreyLand.forget();
 			Roots.forget();
+			Copies.forget();
 		});
 		CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> ParthenonCommand.register(dispatcher));
 	}
