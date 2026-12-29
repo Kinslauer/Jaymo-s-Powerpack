@@ -183,12 +183,12 @@ public final class Baubles {
 		// belt charms against the heat and the cold, counted in Kitchen's body heat when it is loaded
 		ClimateCharms.init();
 		com.jaymospowers.compat.KitchenBodyHeat.init();
+		// the twenty rings of power, one of each in the world
+		com.jaymospowers.baubles.rings.PowerRings.init();
 		// what the thing under the wreck leaves: a charm that saves its wearer from the water once, and a tooth
 		ClingingCoil.init();
 		// the boots of long strides and the cloak of the depths
 		Wondrous.init();
-		// the twenty rings of power, one of each in the world
-		com.jaymospowers.baubles.rings.PowerRings.init();
 		// the Farwatch's sigil wreaths (before the dead drop their baubles, below: a death costs a wreath charge)
 		com.jaymospowers.wreaths.SigilWreaths.init();
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> ITEMS.forEach(output::accept));
