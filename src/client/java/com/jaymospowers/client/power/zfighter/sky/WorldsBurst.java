@@ -129,7 +129,7 @@ final class WorldsBurst {
 
 	static World home(Vec3 centre, double radius) {
 		if (HomeMapClient.ready()) {
-			return new World(centre, radius, HomeMapClient.ID, 0.5F, 0.5F, 0.5F, 0.5F, true);
+			return new World(centre, radius, HomeMapClient.sheet(), 0.5F, 0.5F, 0.5F, 0.5F, true);
 		}
 		return cell(centre, radius, HighSkyClient.HOME_CELL);
 	}

@@ -53,6 +53,8 @@ public final class SkyClient {
 	static final float SETTLEMENT_RADIUS = 96.0F;
 	/** Angular radius (degrees) within which looking at a star discovers it. */
 	static final double LOOK_DEG = 2.5;
+	/** How much wider the first, rough look for stars near where the player looks is (degrees). */
+	private static final double LOOK_SLACK_DEG = 0.1;
 	/** The horizon profile: directions round the compass, first and last sample distance, step (blocks), how often (ticks). */
 	static final int HORIZON_BINS = 64, HORIZON_FROM = 16, HORIZON_STEP = 8, HORIZON_EVERY = 10;
 	/** Light pollution is looked for this often (ticks). */
@@ -164,15 +166,19 @@ public final class SkyClient {
 			for (int i = 0, n = stars.size(); i < n; i++) {
 				double x = xyz[i * 3], y = xyz[i * 3 + 1], z = xyz[i * 3 + 2];
 				double depth = x * forward.x + y * forward.y + z * forward.z;
-				if (depth <= 0.05 || !clear(x, y, z)) {
-					continue; // behind the camera, below the horizon or behind the land
+				if (depth <= 0.05 || y <= 0.0) {
+					continue; // behind the camera or below the horizon
 				}
-				Star star = stars.get(i);
 				double nx = -(x * left.x + y * left.y + z * left.z) / depth / (fovTan * aspect);
 				double ny = (x * up.x + y * up.y + z * up.z) / depth / fovTan;
 				if (Math.abs(nx) > 1.05 || Math.abs(ny) > 1.05) {
 					continue; // outside the field of view
 				}
+				// (the skyline last: it takes an atan2, and most stars are already ruled out by here)
+				if (!clear(x, y, z)) {
+					continue; // behind the land
+				}
+				Star star = stars.get(i);
 				float brightness = starBrightness(star.mag()) * night * scale * twinkle(star.hip()) * StarsOut.left(i);
 				int alpha = Math.round(255.0F * brightness);
 				if (alpha < 6) {
@@ -265,9 +271,19 @@ public final class SkyClient {
 		Vec3 forward = vec(minecraft.gameRenderer.mainCamera().forwardVector());
 		double lookCos = Math.cos(Math.toRadians(LOOK_DEG));
 		List<Star> stars = StarCatalog.stars();
+		// a star within LOOK_DEG of where the player looks is within LOOK_DEG of it in declination too, so nearly all of the
+		// catalog's 8,870 are passed over on one stored number (Andy's spark profile of 2026-12-28 had this loop, run every
+		// night tick, as our heaviest tick); the bit over allows for rounding
+		double lookDec = Math.asin(SkyMath.declinationSine(forward)), reach = Math.toRadians(LOOK_DEG + LOOK_SLACK_DEG);
+		double south = Math.sin(Math.max(lookDec - reach, -Math.PI / 2.0)), north = Math.sin(Math.min(lookDec + reach, Math.PI / 2.0));
+		double[] decSines = SkyMath.declinationSines(stars);
 		double lst = com.jaymoskingdoms.astronomy.Celestial.lstDeg(time, 0.0F, lonDeg, days);
 		for (int i = 0, n = stars.size(); i < n; i++) {
 			Star star = stars.get(i);
+			if (decSines[i] < south || decSines[i] > north) {
+				discovery.stopLook(star.hip()); // (nothing is ever counted for a discovered star)
+				continue;
+			}
 			if (discovery.isDiscovered(star.hip())) {
 				continue;
 			}
