@@ -113,6 +113,8 @@ public final class HouseOrders {
 		long fee, paid, travel, goods, delivered;
 		int blocks;
 		boolean laid;
+		/** A guild tavern's owner has picked its house once (the next time costs them: {@link GuildHouses#fly}). */
+		boolean picked;
 		/** The day it was finished (for the wait), the key its doors answer. */
 		long done, key;
 		int news;
@@ -175,6 +177,7 @@ public final class HouseOrders {
 			t.putLong("delivered", this.delivered);
 			t.putInt("blocks", this.blocks);
 			t.putBoolean("laid", this.laid);
+			t.putBoolean("picked", this.picked);
 			t.putLong("done", this.done);
 			t.putLong("key", this.key);
 			t.putInt("news", this.news);
@@ -224,6 +227,7 @@ public final class HouseOrders {
 			o.delivered = t.getLongOr("delivered", 0L);
 			o.blocks = t.getIntOr("blocks", 0);
 			o.laid = t.getBooleanOr("laid", false);
+			o.picked = t.getBooleanOr("picked", false);
 			o.done = t.getLongOr("done", 0L);
 			o.key = t.getLongOr("key", 0L);
 			o.news = t.getIntOr("news", 0);
@@ -827,6 +831,9 @@ public final class HouseOrders {
 					long mend = (long)missing * perBlock(server, f, player);
 					choices.add(Menus.Choice.of(t("one.mend", missing, Money.text(f, mend)), missing > 0 && refusal(server, player, f, false) == null
 						&& Money.canPay(player, f, mend), p -> mendTerms(level, p, speaker, f, id)));
+					if (guild(o)) {
+						choices.add(Menus.Choice.of(t("one.house", GuildTaverns.houseOf(level, f, o.variant).title()), p -> houses(level, p, speaker, f, id)));
+					}
 					if (guild(o) && GuildTaverns.tierOf(o.variant) < GuildTaverns.TIERS) {
 						choices.add(Menus.Choice.of(t("one.grow", GuildTaverns.tierOf(o.variant) + 1), refusal(server, player, f, false) == null,
 							p -> growTerms(level, p, speaker, f, id)));
@@ -837,6 +844,29 @@ public final class HouseOrders {
 		}
 		choices.add(Menus.Choice.of(t("back"), p -> mine(level, p, speaker, f, 0)));
 		Menus.ask(player, speaker, words, choices);
+	}
+
+	/** Which of the guild's three houses {@code player}'s tavern flies for: the first pick is free, a change costs standing. */
+	private static void houses(ServerLevel level, ServerPlayer player, LivingEntity speaker, Faction f, String id) {
+		Order o = get(level.getServer(), id);
+		if (o == null || !o.owner.equals(player.getUUID()) || o.stage != HANDED || !guild(o)) {
+			mine(level, player, speaker, f, 0);
+			return;
+		}
+		GuildHouses.House now = GuildTaverns.houseOf(level, f, o.variant);
+		List<Menus.Choice> choices = new ArrayList<>();
+		for (GuildHouses.House h : GuildHouses.House.values()) {
+			choices.add(Menus.Choice.of(t("house." + (h == now ? "keep" : "pick"), h.title(), GuildHouses.word(GuildHouses.step(player, h))), h != now || !o.picked, p -> {
+				Order still = get(level.getServer(), id);
+				if (still != o || !o.owner.equals(p.getUUID()) || o.stage != HANDED) {
+					return;
+				}
+				GuildHouses.fly(level, p, f, o, h);
+				say(level, speaker, p, "house.done." + h.key);
+			}));
+		}
+		choices.add(Menus.Choice.of(t("back"), p -> one(level, p, speaker, f, id)));
+		Menus.ask(player, speaker, o.picked ? t("house.change", now.title()) : t("house.first", now.title()), choices);
 	}
 
 	// ---- setting the plan -------------------------------------------------------------------------------------------
@@ -1313,7 +1343,7 @@ public final class HouseOrders {
 		if (!guild(house) || tier >= GuildTaverns.TIERS) {
 			return null;
 		}
-		Blueprint small = blueprint(level, f, house.entry, house.variant), big = blueprint(level, f, house.entry, GuildTaverns.variant(tier + 1));
+		Blueprint small = blueprint(level, f, house.entry, house.variant), big = blueprint(level, f, house.entry, bigger(level, f, house));
 		if (small == null || big == null || small.blocks().isEmpty()) {
 			return null;
 		}
@@ -1324,6 +1354,11 @@ public final class HouseOrders {
 		// (the same block of both, where it stands now and where the bigger one has it: the bigger one's corner follows)
 		BlockPos origin = house.origin.offset(Planner.turn(small, p, r)).subtract(Planner.turn(big, q, r));
 		return Planner.layout(level, f, house.entry, big, origin, r, false, false);
+	}
+
+	/** The variant of the tier after {@code house}'s, in the same house's colours. */
+	private static long bigger(ServerLevel level, Faction f, Order house) {
+		return GuildTaverns.withHouse(GuildTaverns.variant(GuildTaverns.tierOf(house.variant) + 1), GuildTaverns.houseOf(level, f, house.variant));
 	}
 
 	/** What growing costs: the blocks to lay (those not already right) and their materials, as {@link #mend} counts them. */
@@ -1402,7 +1437,7 @@ public final class HouseOrders {
 		o.owner = player.getUUID();
 		o.ownerName = player.getGameProfile().name();
 		o.entry = house.entry;
-		o.variant = GuildTaverns.variant(GuildTaverns.tierOf(house.variant) + 1);
+		o.variant = bigger(level, f, house);
 		o.kind = GROW;
 		o.parent = house.id;
 		o.buy = buy;
@@ -1433,7 +1468,8 @@ public final class HouseOrders {
 		Order house = get(server, o.parent);
 		if (house != null) {
 			BlockPos oldMin = house.min, oldMax = house.max;
-			house.variant = o.variant;
+			// (its colours may have been changed while the crew were at it)
+			house.variant = GuildTaverns.withHouse(o.variant, GuildTaverns.houseOf(level, f, house.variant));
 			house.origin = o.origin;
 			house.min = o.min;
 			house.max = o.max;

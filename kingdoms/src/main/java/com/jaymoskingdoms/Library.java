@@ -427,7 +427,11 @@ final class Library {
 
 	/** {@code bp} with every banner in {@code f}'s own colour (an outpost's ominous banner is a white banner with patterns). */
 	static Blueprint banners(MinecraftServer server, Faction f, Blueprint bp) {
-		String colour = f.styleColor(server).getName();
+		return banners(f.styleColor(server).getName(), bp);
+	}
+
+	/** {@code bp} with every banner in {@code colour} (a dye's name). */
+	static Blueprint banners(String colour, Blueprint bp) {
 		Optional<Block> standing = BuiltInRegistries.BLOCK.getOptional(Identifier.withDefaultNamespace(colour + "_banner"));
 		Optional<Block> wall = BuiltInRegistries.BLOCK.getOptional(Identifier.withDefaultNamespace(colour + "_wall_banner"));
 		if (standing.isEmpty() || wall.isEmpty()) {

@@ -81,7 +81,8 @@
 			"com.jaymoskingdoms.blossomland.PyreKeeperTests",
 			"com.jaymoskingdoms.seas.BloodScentTests",
 			"com.jaymoskingdoms.TimeWalkTests",
-			"com.jaymoskingdoms.TailorTests"
+			"com.jaymoskingdoms.TailorTests",
+			"com.jaymoskingdoms.GuildHousesTests"
 		]
 	},
 	"mixins": [
