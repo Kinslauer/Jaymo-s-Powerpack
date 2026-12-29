@@ -90,7 +90,8 @@ public final class FlightRolls {
 		}
 		return ZFighterFlightClient.pose() > 0 || SmokeFlightClient.flying() || XenoformState.flight(player) != XenoformState.FLY_NONE
 			// (0.11.87) the Rig's thrusters, hovering or in full flight
-			|| com.jaymospowers.client.rig.RigClient.flying(player);
+			|| com.jaymospowers.client.rig.RigClient.flying(player)
+			|| com.jaymospowers.client.wreaths.WreathFlightClient.flying(player);
 	}
 
 	private static void start(LocalPlayer player, boolean right, long now) {
