@@ -331,6 +331,47 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.reflect.@Nullable Method skyDouble, skyDoubleTold;
+	private static boolean lookedForDoubles;
+
+	private static void lookForDoubles() {
+		if (lookedForDoubles) {
+			return;
+		}
+		lookedForDoubles = true;
+		if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			try {
+				Class<?> parley = Class.forName("com.jaymospowers.power.zfighter.incursion.Parley");
+				skyDouble = parley.getMethod("fate", net.minecraft.server.MinecraftServer.class, java.util.UUID.class, java.util.UUID.class);
+				skyDoubleTold = parley.getMethod("told", net.minecraft.server.MinecraftServer.class, java.util.UUID.class, java.util.UUID.class);
+			} catch (ReflectiveOperationException | LinkageError e) {
+				JaymosKingdoms.LOGGER.warn("Jaymo's Powers' falling worlds have nobody's other on them (older Powers?)", e);
+			}
+		}
+	}
+
+	/** What {@code player} could tell {@code villager} of the other one of them, met on a falling world (Powers' {@code incursion.Parley#fate}); empty for nothing. */
+	public static String skyDouble(net.minecraft.server.MinecraftServer server, java.util.UUID villager, java.util.UUID player) {
+		lookForDoubles();
+		try {
+			return skyDouble != null && skyDouble.invoke(null, server, villager, player) instanceof String fate ? fate : "";
+		} catch (ReflectiveOperationException e) {
+			return "";
+		}
+	}
+
+	/** {@code player} has told {@code villager} of it. */
+	public static void skyDoubleTold(net.minecraft.server.MinecraftServer server, java.util.UUID villager, java.util.UUID player) {
+		lookForDoubles();
+		try {
+			if (skyDoubleTold != null) {
+				skyDoubleTold.invoke(null, server, villager, player);
+			}
+		} catch (ReflectiveOperationException e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't have it that they were told", e);
+		}
+	}
+
 	/** The world that struck the Overworld has had its three days: Powers' {@code pangaea.Pangaea#fall} joins the lands. False without Powers, or if they have joined before. */
 	public static boolean landsJoin(net.minecraft.server.MinecraftServer server) {
 		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {

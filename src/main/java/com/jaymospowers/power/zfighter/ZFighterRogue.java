@@ -260,7 +260,9 @@ public class ZFighterRogue extends Monster {
 			// (the Galactic Patrol) a wanted man before the bust or on the run, a framed one, a road bandit talking his lure
 			|| PatrolCases.holds(this, target) || ZFighterPatrolBeats.holds(this, target)
 			// (the side raids) an unaware soldier, a crashed pilot and his hunters
-			|| ZFighterGapBeats.holds(this, target)) ? null : target);
+			|| ZFighterGapBeats.holds(this, target)
+			// a living falling world's champion nobody has struck
+			|| com.jaymospowers.power.zfighter.incursion.Parley.holds(this)) ? null : target);
 	}
 
 	@Override
@@ -464,6 +466,9 @@ public class ZFighterRogue extends Monster {
 			if (player instanceof ServerPlayer server) {
 				ZFighterChamberWorn.talk(server, this);
 			}
+			return net.minecraft.world.InteractionResult.SUCCESS;
+		}
+		if (hand == net.minecraft.world.InteractionHand.MAIN_HAND && player instanceof ServerPlayer talker && com.jaymospowers.power.zfighter.incursion.Parley.talk(talker, this)) {
 			return net.minecraft.world.InteractionResult.SUCCESS;
 		}
 		return super.mobInteract(player, hand);

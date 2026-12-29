@@ -587,6 +587,134 @@ public final class IncursionTests {
 		helper.succeed();
 	}
 
+	/** A living world's champions, and what each deal with them does. The other worlds have nobody to talk to. */
+	@GameTest
+	public void theirChampionsKeepToADeal(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		final int world = ZFighterSpace.GLACIA;
+		keeping(server, () -> {
+			Incursion.begin(server, world, Incursion.Kind.DEAD);
+			check(helper, !Parley.quiet(server, world) && !Parley.agree(server, world, Parley.TOGETHER), "nobody on a dead world should talk");
+			Incursion.end(server);
+			Incursion.begin(server, world, Incursion.Kind.LIVING);
+			check(helper, Parley.quiet(server, world) && Parley.help(server, world) == 1.0F, "a living one should hold off, and nobody be helping yet");
+			final float weight = Blows.PUSH * Blows.among(server) * 0.1F;
+			Blows.push(server, world, null, weight);
+			final float alone = Incursion.state(server, world).pushed();
+			check(helper, Parley.agree(server, world, Parley.TOGETHER), "they should agree to push together");
+			Blows.push(server, world, null, weight);
+			final float with = Incursion.state(server, world).pushed() - alone;
+			check(helper, with > alone * 1.7F && with < alone * 1.8F, "with all three at it a push should count for three quarters more, was %s and then %s", alone, with);
+
+			check(helper, Parley.agree(server, world, Parley.LEAVE) && Parley.help(server, world) == 1.0F, "time to leave should take the place of it");
+			Parley.leaving(server, world, Parley.LEAVING / 2);
+			check(helper, Falls.on(server, world).lifted() == Ferry.ALL / 2 && !Falls.on(server, world).site().open(), "half way, half of them should be off and the heart still held, %s are", Falls.on(server, world).lifted());
+			Parley.leaving(server, world, Parley.LEAVING);
+			check(helper, Falls.on(server, world).lifted() == Ferry.ALL && Falls.on(server, world).site().open() && Falls.on(server, world).talks().deal() == Parley.GONE, "then all of them, and the heart open: %s", Falls.on(server, world));
+			check(helper, !Parley.agree(server, world, Parley.FIGHT) && Parley.quiet(server, world), "there's nobody left to fight");
+			Incursion.end(server);
+
+			Incursion.begin(server, world, Incursion.Kind.LIVING);
+			check(helper, Parley.agree(server, world, Parley.FIGHT) && !Parley.quiet(server, world), "asked to fight, they should");
+			check(helper, !Parley.agree(server, world, Parley.TOGETHER), "and there's no talking after that");
+		});
+		helper.succeed();
+	}
+
+	/** Hitting one ends whatever was agreed, and a great blast into their world does. */
+	@GameTest
+	public void strikingOneEndsTheDeal(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		final int world = ZFighterSpace.GLACIA;
+		final net.minecraft.server.level.ServerPlayer player = com.jaymospowers.fight.MonsterBlowTests.real(helper);
+		final java.util.List<net.minecraft.world.entity.Entity> made = new java.util.ArrayList<>();
+		try {
+			keeping(server, () -> {
+				for (final int deal : new int[] {Parley.QUIET, Parley.TOGETHER, Parley.LEAVE}) {
+					Incursion.begin(server, world, Incursion.Kind.LIVING);
+					final net.minecraft.world.entity.PathfinderMob champion = Landing.champion(helper.getLevel(), Incursion.state(server, world), 0, helper.absoluteVec(new Vec3(3.0, 1.0, 3.0)));
+					check(helper, champion != null, "there should be a champion");
+					made.add(champion);
+					if (deal != Parley.QUIET) {
+						check(helper, Parley.agree(server, world, deal), "deal %s should be agreed", deal);
+					}
+					check(helper, Parley.holds(champion) && !Landing.foe(champion), "they should be nobody's foe");
+					champion.setTarget(player);
+					if (champion instanceof com.jaymospowers.power.zfighter.ZFighterRogue) {
+						check(helper, champion.getTarget() == null, "they should take nobody on");
+					}
+					check(helper, champion.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(player), 4.0F), "the blow should land");
+					check(helper, !Parley.holds(champion) && Falls.on(server, world).talks().deal() == Parley.FIGHT, "struck, no deal %s should stand", deal);
+					champion.setTarget(player);
+					check(helper, champion.getTarget() == player, "and they should fight back");
+					Incursion.end(server);
+					check(helper, !Parley.holds(champion), "with it over they're nobody's champion");
+				}
+				Incursion.begin(server, world, Incursion.Kind.LIVING);
+				Parley.agree(server, world, Parley.TOGETHER);
+				Blows.crack(server, world, player, 1.0F);
+				check(helper, Parley.quiet(server, world), "a stray spark shouldn't end it");
+				Blows.crack(server, world, player, Parley.MEANT);
+				check(helper, !Parley.quiet(server, world), "a great blast should");
+			});
+		} finally {
+			made.forEach(net.minecraft.world.entity.Entity::discard);
+			player.discard();
+		}
+		helper.succeed();
+	}
+
+	/** They're others of people at home, whom you know before whom you don't; and the one at home is told once. */
+	@GameTest
+	public void theyAreOthersOfPeopleAtHome(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		final net.minecraft.server.level.ServerLevel home = server.overworld();
+		final int world = ZFighterSpace.GLACIA;
+		final java.util.List<Parley.Past> was = home.getAttached(Parley.PAST);
+		final net.minecraft.server.level.ServerPlayer player = com.jaymospowers.fight.MonsterBlowTests.real(helper);
+		final java.util.UUID[] who = new java.util.UUID[4];
+		final java.util.List<net.minecraft.world.entity.Entity> made = new java.util.ArrayList<>();
+		try {
+			keeping(server, () -> {
+				home.removeAttached(Parley.PAST);
+				Incursion.begin(server, world, Incursion.Kind.LIVING);
+				for (int i = 0; i < who.length; i++) {
+					who[i] = java.util.UUID.randomUUID();
+					Parley.settle(server, world, who[i].toString(), "Somebody " + i, new net.minecraft.nbt.CompoundTag(), i == 3);
+				}
+				final java.util.List<java.util.UUID> others = Falls.on(server, world).talks().doubles().stream().map(Parley.Other::id).toList();
+				check(helper, others.equals(java.util.List.of(who[3], who[1], who[2])), "whoever you know should take a stranger's place: %s", others);
+				Incursion.begin(server, ZFighterSpace.RUSTFALL, Incursion.Kind.LIVING);
+				Parley.settle(server, ZFighterSpace.RUSTFALL, who[3].toString(), "Somebody", new net.minecraft.nbt.CompoundTag(), true);
+				check(helper, Falls.on(server, ZFighterSpace.RUSTFALL).talks().doubles().isEmpty(), "nobody should be on both worlds");
+
+				final net.minecraft.world.entity.PathfinderMob champion = Landing.champion(helper.getLevel(), Incursion.state(server, world), 0, helper.absoluteVec(new Vec3(3.0, 1.0, 3.0)));
+				made.add(champion);
+				check(helper, Parley.fate(server, who[3], player.getUUID()).isEmpty(), "there's nothing to tell before you've met");
+				Parley.met(player, champion);
+				check(helper, Parley.fate(server, who[3], player.getUUID()).equals("met") && Parley.fate(server, who[1], player.getUUID()).isEmpty(), "you've met the one, and not the other");
+				Parley.agree(server, world, Parley.TOGETHER);
+				Endings.pushedAway(server, Incursion.state(server, world));
+				check(helper, Parley.fate(server, who[3], player.getUUID()).equals("together"), "pushed away, they helped: %s", Parley.fate(server, who[3], player.getUUID()));
+				Parley.told(server, who[3], player.getUUID());
+				check(helper, Parley.fate(server, who[3], player.getUUID()).isEmpty() && !home.hasAttached(Parley.PAST), "once told, that's that");
+
+				Incursion.begin(server, world, Incursion.Kind.LIVING);
+				Parley.settle(server, world, who[0].toString(), "Somebody", new net.minecraft.nbt.CompoundTag(), true);
+				final net.minecraft.world.entity.PathfinderMob struck = Landing.champion(helper.getLevel(), Incursion.state(server, world), 0, helper.absoluteVec(new Vec3(5.0, 1.0, 5.0)));
+				made.add(struck);
+				Parley.struck(struck, player);
+				Endings.broken(server, Incursion.state(server, world));
+				check(helper, Parley.fate(server, who[0], player.getUUID()).equals("gone"), "struck without a word, you've met them all the same, and they went with their world: %s", Parley.fate(server, who[0], player.getUUID()));
+			});
+		} finally {
+			made.forEach(net.minecraft.world.entity.Entity::discard);
+			player.discard();
+			back(home, Parley.PAST, was);
+		}
+		helper.succeed();
+	}
+
 	/** Never with the first three, and then with about one in six; and it comes over another world. */
 	@GameTest
 	public void aSecondComesNowAndThen(final GameTestHelper helper) {

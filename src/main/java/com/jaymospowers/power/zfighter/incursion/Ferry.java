@@ -53,7 +53,7 @@ public final class Ferry {
 	private static final double WALK = 0.75;
 
 	/** On those running for a ship. */
-	private static final String TAG = "jaymospowers_falling_refugee";
+	static final String TAG = "jaymospowers_falling_refugee";
 
 	private Ferry() {
 	}
