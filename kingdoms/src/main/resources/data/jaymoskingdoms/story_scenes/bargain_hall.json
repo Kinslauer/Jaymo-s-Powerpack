@@ -1,0 +1,498 @@
+{
+  "speaker": "story.jaymoskingdoms.bargain.lord",
+  "color": "E0D0B0",
+  "start": "open",
+  "marks": {
+    "here": {
+      "ahead": -8,
+      "side": 0,
+      "face": 0
+    },
+    "guides": {
+      "ahead": -8.5,
+      "side": -2,
+      "face": 0
+    },
+    "second": {
+      "ahead": -4,
+      "side": 1.8,
+      "face": 0
+    },
+    "near": {
+      "ahead": -2.2,
+      "side": 0,
+      "face": 0
+    },
+    "guides2": {
+      "ahead": -3,
+      "side": -2,
+      "face": 10
+    },
+    "lords": {
+      "ahead": 0,
+      "side": 0,
+      "face": 180
+    },
+    "aside": {
+      "ahead": 3.5,
+      "side": -6,
+      "face": -60
+    },
+    "aside2": {
+      "ahead": 2.2,
+      "side": -7.6,
+      "face": 60
+    },
+    "off": {
+      "ahead": 10,
+      "side": 5,
+      "face": 0
+    },
+    "up": {
+      "ahead": -5,
+      "side": 6,
+      "face": 0
+    },
+    "left": {
+      "ahead": 1.2,
+      "side": -4,
+      "face": 120
+    },
+    "right": {
+      "ahead": 1.2,
+      "side": 4,
+      "face": -120
+    }
+  },
+  "cast": {
+    "you": {
+      "at": "here"
+    },
+    "ally": {
+      "at": "second",
+      "maybe": true
+    },
+    "lord": {
+      "at": "lords",
+      "name": "story.jaymoskingdoms.bargain.lord"
+    },
+    "guide": {
+      "at": "guides",
+      "name": "story.jaymoskingdoms.bargain.guide",
+      "maybe": true
+    },
+    "one": {
+      "at": "left",
+      "name": "story.jaymoskingdoms.bargain.one",
+      "female": true
+    },
+    "two": {
+      "at": "right",
+      "name": "story.jaymoskingdoms.bargain.two"
+    }
+  },
+  "nodes": {
+    "open": {
+      "play": [
+        {
+          "do": "shot",
+          "kind": "wide",
+          "on": "lord",
+          "with": "you"
+        },
+        {
+          "do": "walk",
+          "who": "you",
+          "to": "near",
+          "face": "lord"
+        },
+        {
+          "do": "walk",
+          "who": "guide",
+          "to": "guides2",
+          "together": true
+        },
+        {
+          "do": "shot",
+          "kind": "over",
+          "on": "lord",
+          "with": "you"
+        },
+        {
+          "do": "say",
+          "who": "lord",
+          "line": "story.jaymoskingdoms.bargain.where_is_he"
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "you",
+          "with": "lord"
+        },
+        {
+          "do": "say",
+          "who": "you",
+          "line": "story.jaymoskingdoms.bargain.by_the_road",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "one",
+          "with": "lord"
+        },
+        {
+          "do": "face",
+          "who": "one",
+          "at": "lord"
+        },
+        {
+          "do": "face",
+          "who": "two",
+          "at": "lord",
+          "together": true
+        },
+        {
+          "do": "pause",
+          "ticks": 26
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "lord",
+          "with": "you"
+        }
+      ],
+      "by": "lord",
+      "say": "story.jaymoskingdoms.bargain.voice_down",
+      "shot": "shoulder",
+      "replies": [
+        {
+          "text": "story.jaymoskingdoms.bargain.r.public",
+          "to": "public"
+        },
+        {
+          "text": "story.jaymoskingdoms.bargain.r.private",
+          "to": "private"
+        },
+        {
+          "text": "story.jaymoskingdoms.bargain.r.slain",
+          "to": "slain"
+        }
+      ],
+      "both": true,
+      "torn": "torn"
+    },
+    "torn": {
+      "by": "lord",
+      "say": "story.jaymoskingdoms.bargain.torn2",
+      "shot": "shoulder",
+      "replies": [
+        {
+          "text": "story.jaymoskingdoms.bargain.r.public",
+          "to": "public"
+        },
+        {
+          "text": "story.jaymoskingdoms.bargain.r.private",
+          "to": "private"
+        },
+        {
+          "text": "story.jaymoskingdoms.bargain.r.slain",
+          "to": "slain"
+        }
+      ],
+      "both": true,
+      "torn": "torn"
+    },
+    "public": {
+      "result": "public",
+      "play": [
+        {
+          "do": "shot",
+          "kind": "low",
+          "on": "you",
+          "with": "lord"
+        },
+        {
+          "do": "say",
+          "who": "you",
+          "line": "story.jaymoskingdoms.bargain.ask_him",
+          "gesture": "point"
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "two",
+          "with": "lord"
+        },
+        {
+          "do": "say",
+          "who": "two",
+          "line": "story.jaymoskingdoms.bargain.what_letter"
+        },
+        {
+          "do": "shot",
+          "kind": "over",
+          "on": "guide",
+          "with": "lord"
+        },
+        {
+          "do": "say",
+          "who": "guide",
+          "line": "story.jaymoskingdoms.bargain.ring",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "one",
+          "with": "lord"
+        },
+        {
+          "do": "say",
+          "who": "one",
+          "line": "story.jaymoskingdoms.bargain.a_place",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "lord",
+          "with": "one"
+        },
+        {
+          "do": "say",
+          "who": "lord",
+          "line": "story.jaymoskingdoms.bargain.for_the_hold"
+        },
+        {
+          "do": "shot",
+          "kind": "wide",
+          "on": "lord",
+          "with": "one"
+        },
+        {
+          "do": "face",
+          "who": "one",
+          "at": "away"
+        },
+        {
+          "do": "face",
+          "who": "two",
+          "at": "away",
+          "wait": 12
+        },
+        {
+          "do": "face",
+          "who": "guide",
+          "at": "away",
+          "wait": 12
+        },
+        {
+          "do": "pause",
+          "ticks": 30
+        },
+        {
+          "do": "shot",
+          "kind": "still",
+          "on": "lord",
+          "from": "up",
+          "up": 2.5
+        },
+        {
+          "do": "act",
+          "who": "lord",
+          "pose": "hang_head"
+        },
+        {
+          "do": "pause",
+          "ticks": 20
+        },
+        {
+          "do": "rest",
+          "who": "lord"
+        },
+        {
+          "do": "leave",
+          "who": "lord",
+          "to": "off"
+        },
+        {
+          "do": "dark",
+          "ticks": 24
+        }
+      ],
+      "end": true
+    },
+    "private": {
+      "result": "private",
+      "play": [
+        {
+          "do": "shot",
+          "kind": "track",
+          "on": "you"
+        },
+        {
+          "do": "walk",
+          "who": "lord",
+          "to": "aside",
+          "face": "you"
+        },
+        {
+          "do": "walk",
+          "who": "you",
+          "to": "aside2",
+          "face": "lord",
+          "together": true,
+          "wait": 10
+        },
+        {
+          "do": "pause",
+          "ticks": 8,
+          "after_all": true
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "lord",
+          "with": "you"
+        },
+        {
+          "do": "say",
+          "who": "lord",
+          "line": "story.jaymoskingdoms.bargain.laughed",
+          "still": true
+        },
+        {
+          "do": "pause",
+          "ticks": 16
+        },
+        {
+          "do": "say",
+          "who": "lord",
+          "line": "story.jaymoskingdoms.bargain.never_asked",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "over",
+          "on": "you",
+          "with": "lord"
+        },
+        {
+          "do": "say",
+          "who": "you",
+          "line": "story.jaymoskingdoms.bargain.ask_for_it",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "lord",
+          "with": "you"
+        },
+        {
+          "do": "act",
+          "who": "lord",
+          "pose": "bow"
+        },
+        {
+          "do": "pause",
+          "ticks": 24
+        },
+        {
+          "do": "dark",
+          "ticks": 24
+        }
+      ],
+      "end": true
+    },
+    "slain": {
+      "result": "slain",
+      "play": [
+        {
+          "do": "shot",
+          "kind": "two",
+          "on": "you",
+          "with": "lord"
+        },
+        {
+          "do": "walk",
+          "who": "you",
+          "to": "lord",
+          "near": 1.4,
+          "pace": "run"
+        },
+        {
+          "do": "strike",
+          "who": "you",
+          "at": "lord"
+        },
+        {
+          "do": "act",
+          "who": "lord",
+          "pose": "fall",
+          "wait": -10
+        },
+        {
+          "do": "pause",
+          "ticks": 30
+        },
+        {
+          "do": "shot",
+          "kind": "high",
+          "on": "lord",
+          "with": "one"
+        },
+        {
+          "do": "walk",
+          "who": "one",
+          "to": "lord",
+          "near": 1.2,
+          "pace": "run"
+        },
+        {
+          "do": "act",
+          "who": "one",
+          "pose": "kneel"
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "one",
+          "with": "you"
+        },
+        {
+          "do": "face",
+          "who": "one",
+          "at": "you"
+        },
+        {
+          "do": "say",
+          "who": "one",
+          "line": "story.jaymoskingdoms.bargain.what_for"
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "you",
+          "with": "one"
+        },
+        {
+          "do": "act",
+          "who": "you",
+          "pose": "hang_head"
+        },
+        {
+          "do": "pause",
+          "ticks": 24
+        },
+        {
+          "do": "dark",
+          "ticks": 24
+        }
+      ],
+      "end": true
+    }
+  }
+}

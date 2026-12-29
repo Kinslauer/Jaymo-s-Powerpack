@@ -57,6 +57,7 @@ public final class Pangaea {
 		});
 		PangaeaSwitch.init();
 		PangaeaHolds.init();
+		DeadMansBargain.init();
 		PangaeaLanding.init();
 		PangaeaCuts.init();
 		PangaeaSky.init();
