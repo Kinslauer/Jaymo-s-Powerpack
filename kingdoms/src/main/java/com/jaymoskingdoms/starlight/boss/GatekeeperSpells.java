@@ -49,6 +49,8 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>Four of them hold whoever they catch, and so do his tendrils. A hold lasts {@link #HELD} ticks, there's never a second while one's on, and none
  * for {@link #HOLD_REST} after it ({@link #mayHold}). Held, they can still strike, guard and eat.
+ *
+ * <p>The seven he keeps for his last stages are in {@link GatekeeperLastSpells}: they're drawn, and hold somebody, by the same rules.
  */
 public final class GatekeeperSpells {
 	static final int IMAGES = TheGatekeeper.IMAGES, KNEEL = TheGatekeeper.KNEEL, SHACKLES = TheGatekeeper.SHACKLES, CAGE = TheGatekeeper.CAGE, VORTEX = TheGatekeeper.VORTEX,
@@ -56,10 +58,15 @@ public final class GatekeeperSpells {
 	/** Those that hold somebody, of which he has two, and the rest, of which he has three. */
 	static final List<Integer> HOLDS = List.of(KNEEL, SHACKLES, CAGE, LEVITATE), OTHERS = List.of(IMAGES, VORTEX, SIPHON, HELLFIRE, TEMPEST, DOMINATE);
 	private static final int HOLDS_DRAWN = 2, OTHERS_DRAWN = 3;
+	/** From the black wreath's suit on: one of the three that stop somebody, and these two. As the Kingslayer, two more. */
+	static final List<Integer> STOPS = List.of(TheGatekeeper.STASIS, TheGatekeeper.EDICT, TheGatekeeper.PETRIFY), LASTS = List.of(TheGatekeeper.RAY, TheGatekeeper.UNMAKE),
+		KINGS = List.of(TheGatekeeper.GODSUN, TheGatekeeper.ASCEND);
+	/** How long after one of those seven till there can be another (ticks). */
+	static final int LAST_REST = 140;
 	/** How long anything holds somebody, and how long after it till something may again (ticks). */
 	static final int HELD = 30, HOLD_REST = 200;
-	private static final Identifier HOLD_ID = JaymosKingdoms.id("gatekeeper_hold");
-	private static final TagKey<EntityType<?>> BOSSES = TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("c", "bosses"));
+	private static final Identifier HOLD_ID = JaymosKingdoms.id("gatekeeper_hold"), GROWN_ID = JaymosKingdoms.id("gatekeeper_ascension");
+	static final TagKey<EntityType<?>> BOSSES = TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("c", "bosses"));
 	private static final int GOLD = 0xE8C76A, IRON = 0x8A90A8, CAGED = 0x7FB4FF, LIFTS = 0xC9A8FF, WHIRLS = 0x5A3FB8, BLOOD = 0xD8324A, SOULFIRE = 0x4FE0E8, TEMPESTS = 0xC47BFF;
 
 	private final TheGatekeeper g;
@@ -79,6 +86,11 @@ public final class GatekeeperSpells {
 	private int turnedUntil;
 	/** Whether a blow has reached him since he began to siphon. */
 	boolean struck;
+	/** How long till he may cast another of his last seven. */
+	int lastRest;
+	/** Since when he's been grown (his age then; negative: he isn't), and how far he is just now (0 to 1). */
+	private int grownAt = -1;
+	private double grown;
 
 	GatekeeperSpells(TheGatekeeper g) {
 		this.g = g;
@@ -106,6 +118,13 @@ public final class GatekeeperSpells {
 		this.drawn = 0;
 		this.draws(random, HOLDS, HOLDS_DRAWN);
 		this.draws(random, OTHERS, OTHERS_DRAWN);
+		this.drawsLast(random);
+	}
+
+	private void drawsLast(RandomSource random) {
+		this.draws(random, STOPS, 1);
+		LASTS.forEach(spell -> this.drawn |= bit(spell));
+		KINGS.forEach(spell -> this.drawn |= bit(spell));
 	}
 
 	private void draws(RandomSource random, List<Integer> from, int count) {
@@ -121,11 +140,15 @@ public final class GatekeeperSpells {
 
 	/** Whether he can cast {@code spell} at all in this fight: only in earnest, and once it's himself. */
 	boolean has(int spell) {
-		if (!this.g.earnest() || !this.g.unmasked || this.g.stage() < TheGatekeeper.SECOND) {
+		int from = KINGS.contains(spell) ? TheGatekeeper.KING : spell >= TheGatekeeper.RAY ? TheGatekeeper.THIRD : TheGatekeeper.SECOND;
+		if (!this.g.earnest() || !this.g.unmasked || this.g.stage() < from) {
 			return false;
 		}
 		if (this.drawn == 0) {
 			this.draws(this.g.getRandom());
+		} else if ((this.drawn & bit(TheGatekeeper.RAY)) == 0) {
+			// (a fight begun before he had these)
+			this.drawsLast(this.g.getRandom());
 		}
 		return (this.drawn & bit(spell)) != 0;
 	}
@@ -141,7 +164,7 @@ public final class GatekeeperSpells {
 		this.holdRest = Math.max(this.holdRest, ticks + HOLD_REST);
 	}
 
-	private void hold(LivingEntity who, int kind) {
+	void hold(LivingEntity who, int kind) {
 		if (!who.isAlive() || this.held.stream().anyMatch(h -> h.who() == who)) {
 			return;
 		}
@@ -194,6 +217,8 @@ public final class GatekeeperSpells {
 			Fx.blast(level, who.getBoundingBox().getCenter(), 1.6F, CAGED);
 			this.hurts(level, who, 6.0F);
 			sound(level, who.position(), SoundEvents.GLASS_BREAK, 1.2F, 0.7F);
+		} else {
+			GatekeeperLastSpells.lets(this, level, who, hold.kind());
 		}
 	}
 
@@ -221,6 +246,8 @@ public final class GatekeeperSpells {
 					chains(level, at, 11);
 				} else if (hold.kind() == CAGE) {
 					cage(level, at, 12);
+				} else if (hold.kind() >= TheGatekeeper.RAY) {
+					GatekeeperLastSpells.held(level, who, hold.kind());
 				} else {
 					Fx.ring(level, who.getBoundingBox().getCenter(), 1.1F, hold.kind() == KNEEL ? GOLD : LIFTS);
 				}
@@ -255,6 +282,10 @@ public final class GatekeeperSpells {
 			this.calms(level);
 			return;
 		}
+		if (this.lastRest > 0) {
+			this.lastRest--;
+		}
+		this.grows();
 		this.held(level);
 		if (this.tempestLeft > 0 && this.g.tickCount % Tempest.EVERY == 0) {
 			this.tempestLeft--;
@@ -277,8 +308,10 @@ public final class GatekeeperSpells {
 			}
 			if (ground.kind() == HELLFIRE) {
 				this.burns(level, ground);
-			} else {
+			} else if (ground.kind() == VORTEX) {
 				this.whirls(level, ground);
+			} else {
+				GatekeeperLastSpells.goesOn(this.g, level, ground);
 			}
 		}
 		this.images.removeIf(i -> i.isRemoved() || !i.isAlive());
@@ -294,6 +327,7 @@ public final class GatekeeperSpells {
 		this.images.forEach(i -> i.shatters(level));
 		this.images.clear();
 		this.frees();
+		this.shrinks();
 	}
 
 	/** Everybody he holds goes free, and no worse for it. */
@@ -310,17 +344,66 @@ public final class GatekeeperSpells {
 		this.calms(level);
 		this.drawn = 0;
 		this.holdRest = 0;
+		this.lastRest = 0;
 	}
 
-	private boolean hurts(ServerLevel level, LivingEntity who, float amount) {
+	// ---- grown ----
+
+	/** Whether his Ascension is on him: then he can't turn a blow aside. */
+	boolean ascended() {
+		return this.grownAt >= 0;
+	}
+
+	void ascends() {
+		this.grownAt = this.g.tickCount;
+	}
+
+	/** Up to his height, and back down as it ends. */
+	private void grows() {
+		if (this.grownAt < 0) {
+			return;
+		}
+		int been = this.g.tickCount - this.grownAt, left = GatekeeperLastSpells.GROWN - been;
+		if (left <= 0) {
+			this.shrinks();
+			return;
+		}
+		double to = Math.min(1.0, Math.min((been + 1) / (double) GatekeeperLastSpells.GROWS, left / (double) GatekeeperLastSpells.GROWS));
+		if (to != this.grown) {
+			this.grown = to;
+			this.sizes(Attributes.SCALE, GatekeeperLastSpells.TALLER * to);
+			this.sizes(Attributes.ATTACK_DAMAGE, GatekeeperLastSpells.HARDER * to);
+		}
+	}
+
+	private void shrinks() {
+		if (this.grownAt >= 0) {
+			this.grownAt = -1;
+			this.grown = 0.0;
+			this.sizes(Attributes.SCALE, 0.0);
+			this.sizes(Attributes.ATTACK_DAMAGE, 0.0);
+		}
+	}
+
+	private void sizes(Holder<Attribute> attribute, double by) {
+		AttributeInstance instance = this.g.getAttribute(attribute);
+		if (instance != null) {
+			instance.removeModifier(GROWN_ID);
+			if (by > 0.0) {
+				instance.addTransientModifier(new AttributeModifier(GROWN_ID, by, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+			}
+		}
+	}
+
+	boolean hurts(ServerLevel level, LivingEntity who, float amount) {
 		return who.hurtServer(level, level.damageSources().mobAttack(this.g), amount);
 	}
 
-	private List<LivingEntity> within(ServerLevel level, Vec3 at, double radius) {
+	List<LivingEntity> within(ServerLevel level, Vec3 at, double radius) {
 		return this.g.foes(level, new AABB(at, at).inflate(radius, 2.6, radius)).stream().filter(e -> e.position().subtract(at).horizontalDistance() <= radius).toList();
 	}
 
-	private static void sound(ServerLevel level, Vec3 at, SoundEvent sound, float volume, float pitch) {
+	static void sound(ServerLevel level, Vec3 at, SoundEvent sound, float volume, float pitch) {
 		level.playSound(null, at.x, at.y, at.z, sound, SoundSource.HOSTILE, volume, pitch);
 	}
 
@@ -446,19 +529,19 @@ public final class GatekeeperSpells {
 
 	// ---- the spells ----
 
-	/** One of the ten: only in a fight he has it for, with his hands empty and its name told. */
+	/** One of his spells: only in a fight he has it for, with his hands empty and its name told. His last seven come before anything else he could do, but never close together. */
 	abstract static class Spell extends TheGatekeeper.Move {
 		private final String name;
 
 		Spell(int id, String name, int duration, int cooldown) {
-			super(id, 1, duration, cooldown);
+			super(id, id >= TheGatekeeper.RAY ? 0 : 1, duration, cooldown);
 			this.name = name;
 		}
 
 		@Override
 		public final boolean canStart(TheGatekeeper g, boolean rested) {
 			LivingEntity target = g.getTarget();
-			return rested && target != null && g.spells.has(this.id) && this.may(g, target);
+			return rested && target != null && g.spells.has(this.id) && (this.id < TheGatekeeper.RAY || g.spells.lastRest <= 0) && this.may(g, target);
 		}
 
 		abstract boolean may(TheGatekeeper g, LivingEntity target);
@@ -467,6 +550,9 @@ public final class GatekeeperSpells {
 		public void onStart(TheGatekeeper g) {
 			g.hold(ItemStack.EMPTY, ItemStack.EMPTY);
 			g.names(this.name);
+			if (this.id >= TheGatekeeper.RAY) {
+				g.spells.lastRest = this.duration + LAST_REST;
+			}
 			if (g.level() instanceof ServerLevel level) {
 				this.begins(g, level);
 			}
@@ -477,10 +563,17 @@ public final class GatekeeperSpells {
 
 		@Override
 		public final void tick(TheGatekeeper g) {
-			face(g);
+			if (this.follows(g.behaviorTicks())) {
+				face(g);
+			}
 			if (g.level() instanceof ServerLevel level) {
 				this.casts(g, level, g.behaviorTicks());
 			}
+		}
+
+		/** Whether he still turns to his foe, {@code t} ticks into it. */
+		boolean follows(int t) {
+			return true;
 		}
 
 		abstract void casts(TheGatekeeper g, ServerLevel level, int t);
@@ -496,7 +589,7 @@ public final class GatekeeperSpells {
 
 		@Override
 		boolean may(TheGatekeeper g, LivingEntity target) {
-			return g.spells.images.isEmpty() && g.onGround() && g.reaches(16) && g.hasLineOfSight(target);
+			return g.spells.images.isEmpty() && !g.spells.ascended() && g.onGround() && g.reaches(16) && g.hasLineOfSight(target);
 		}
 
 		@Override
@@ -589,15 +682,21 @@ public final class GatekeeperSpells {
 	}
 
 	/** A spell that marks where somebody stands, and a moment later takes whoever is still there. */
-	private abstract static class Snare extends Spell {
+	abstract static class Snare extends Spell {
 		static final int OUT = 14, WARNS = 16;
 		private final double radius;
-		private final int color;
+		private final int color, warns;
 
 		Snare(int id, String name, int cooldown, double radius, int color) {
-			super(id, name, OUT + WARNS + 6, cooldown);
+			this(id, name, cooldown, radius, color, WARNS);
+		}
+
+		/** One that's shown for {@code warns} ticks. */
+		Snare(int id, String name, int cooldown, double radius, int color, int warns) {
+			super(id, name, OUT + warns + 6, cooldown);
 			this.radius = radius;
 			this.color = color;
+			this.warns = warns;
 		}
 
 		@Override
@@ -618,13 +717,13 @@ public final class GatekeeperSpells {
 			}
 			for (LivingEntity e : this.under(g, level)) {
 				Vec3 at = TheGatekeeper.under(level, e);
-				Fx.sigil(level, at.add(0.0, 0.06, 0.0), (float) this.radius, this.color, WARNS);
+				Fx.sigil(level, at.add(0.0, 0.06, 0.0), (float) this.radius, this.color, this.warns);
 				sound(level, at, SoundEvents.EVOKER_PREPARE_ATTACK, 1.0F, 1.2F);
-				g.spells.marks.add(new Mark(at, this.radius, g.tickCount + WARNS, (l, mark) -> this.comes(g, l, mark)));
+				g.spells.marks.add(new Mark(at, this.radius, g.tickCount + this.warns, (l, mark) -> this.comes(g, l, mark)));
 			}
 		}
 
-		private void comes(TheGatekeeper g, ServerLevel level, Mark mark) {
+		void comes(TheGatekeeper g, ServerLevel level, Mark mark) {
 			this.shows(level, mark.at());
 			for (LivingEntity e : g.spells.within(level, mark.at(), mark.radius())) {
 				this.takes(g, level, e);
@@ -763,11 +862,7 @@ public final class GatekeeperSpells {
 			Fx.beam(level, chest, g.chest(), 0.07F, BLOOD, EVERY + 1);
 			level.sendParticles(Fx.mote(BLOOD, 1.0F), chest.x, chest.y, chest.z, 5, 0.2, 0.3, 0.2, 0.02);
 			if (t > FROM && g.spells.hurts(level, target, TAKES)) {
-				// (never back over what a stage began at)
-				float most = g.getMaxHealth() * (g.stage() == TheGatekeeper.SECOND ? TheGatekeeper.UNMASKS : g.stage() == TheGatekeeper.THIRD ? TheGatekeeper.WREATHES : TheGatekeeper.KING_HEALTH);
-				if (g.getHealth() < most) {
-					g.setHealth(Math.min(most, g.getHealth() + GIVES));
-				}
+				g.mends(GIVES);
 			}
 		}
 	}

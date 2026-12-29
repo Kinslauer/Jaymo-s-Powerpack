@@ -23,6 +23,7 @@
 			"com.jaymoskingdoms.CrouchOverlayTests",
 			"com.jaymoskingdoms.starlight.boss.GatekeeperTests",
 			"com.jaymoskingdoms.starlight.boss.GatekeeperSpellTests",
+			"com.jaymoskingdoms.starlight.boss.GatekeeperLastSpellTests",
 			"com.jaymoskingdoms.BoatCompanionTests",
 			"com.jaymoskingdoms.HomeTrapTests",
 			"com.jaymoskingdoms.StreetLifeTests",

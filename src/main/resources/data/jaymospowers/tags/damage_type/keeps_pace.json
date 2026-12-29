@@ -10,6 +10,7 @@
     {"id": "jaymoskitchen:dehydration", "required": false},
     {"id": "jaymoskitchen:heatstroke", "required": false},
     {"id": "jaymoskitchen:parasite", "required": false},
-    {"id": "jaymoskingdoms:old_age", "required": false}
+    {"id": "jaymoskingdoms:old_age", "required": false},
+    {"id": "jaymoskingdoms:disintegration", "required": false}
   ]
 }
