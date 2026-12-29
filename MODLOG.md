@@ -21129,3 +21129,7 @@ Built, and its test passes; not seen in play. The name may still change (`lang/p
 - **Merged beam**: sneaking while your wreath suit (`WreathSuit`) is up channels the chest sigil into the shoulder beam for a wider, stronger beam (`1.35x` damage, `1.5x` drain); two allied wreath bearers within 10 blocks firing along roughly the same aim lock their beams into a thicker twin-coloured merged beam (`1.65x` damage). Merged beams can dismember on direct core contact (`Dismember.laser`).
 - **Beam clashes**: registered with `BeamClash` so meeting an opposing beam head-on starts a beam struggle; pressing the skill-bar slot while clashing pushes the knot.
 - Built and tested (`WreathBeamTests`); not played in game yet.
+
+## 0.40.22 (2026-12-29): Heart Shard trail to the Gatekeeper (#4391)
+
+Breaking a falling world while the Gatekeeper still lives now leaves a Heart Shard (`jaymospowers:heart_shard`) in your pack. Used on the Overworld, it hums, streams motes, and pulls toward his gate on the joined land or his nearest ruined portal, and goes cold and silent once he's dead.
