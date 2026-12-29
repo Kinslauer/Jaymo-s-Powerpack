@@ -20904,3 +20904,9 @@ Built, and its test passes; not seen in play. The name may still change (`lang/p
 - Cost: two draws a bone and at most 198 quads each time over, for a wearer alone.
 - The plates and colours were drawn outside the game from the built classes and looked at from three sides. Not played: the coming together, first
   person, slim arms, over worn armour, shaders and low-end mode haven't been seen.
+
+## 0.39.99 (2026-12-29): Sigil wreaths can be drained (#4357)
+
+- `SigilWreaths.drained` takes charge out of every wreath somebody wears, seen as a stroke in its colour going to who takes it. Kingdoms' Gatekeeper
+  uses it for his Power Absorber.
+- A suit goes back at once when its wreath runs dry that way.
