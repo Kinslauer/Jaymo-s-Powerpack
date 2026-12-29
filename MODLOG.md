@@ -21512,3 +21512,20 @@ And the people you free from the cells can tell you what it has to do with the B
 - Once you've stood on one it's on the star map, on a page of its own, and a pod can set course for it.
 - The Hush is green from end to end, the Wroth's seas are red, and the Spared has a burnt line down it with pieces of the world that fell on it still going round.
 - Built and checked by game tests; not played. Reason only.
+
+## 0.40.66 (2026-12-29): what lives on the Black Reef, and what it makes of a symbiote's wearer (#4445)
+
+- **More of its creatures**: up to four drakes near you (it was two), and Xenophages come in pairs.
+- **The great drake**: one drake fifty blocks long, going round far off and high up. Lay out too much light near you (three torches or so, for ten seconds) and it roars, turns and sweeps down over you, breaking the lamps. It comes for whoever hurts it too. Kill it and there's another after a day.
+- **The lost**: people the Reef took long ago walk about in the black and fight for it. They can't be killed in it: beat one down and the black lets go. They rest, give up what they had on them, and the Farwatch takes them home.
+- **In the black symbiote** you breathe there, your wounds close, and the drakes leave you alone until you hit something of the Reef's (then for five minutes you're anybody). **In the red** they keep away from you. **In the white** everything comes for you, from twice as far.
+- Operators: `/powerdebug xenoform reef great`, `lost`, and `belly` (on the Reef: down by the throne).
+- Classes: `power/web/GreatDrake`, `Taken`, `ReefHosts`, `ReefWorld`, `ReefDrake`, `Xenophage`, client `GreatDrakeRenderer`; tests `ReefLifeTests`.
+- Built; not played.
+
+## 0.40.67 (2026-12-29): Silence: a gift gone quiet until somebody cures it (#4453)
+
+- Whoever's silenced has no power, no wreath and no spells, for good: it doesn't wear off, and death and milk don't end it. A gifted villager's gift goes quiet the same way. The Xeno-Band, nanites, the Tinkerer's gear and a Solmeri's strength and flight aren't gifts, and go on working. A great foe shrugs most of it off.
+- Cured by a Verdant Z Fighter's healing (Sneak+B), by asking a grown Verdant villager with an empty hand, or by a new Waking Draught (honey, an open eyeblossom, an echo shard and glow berries).
+- Nothing in the world does it yet: the one thing that can is coming with the Spared.
+- Built and checked by the test server; not played.
