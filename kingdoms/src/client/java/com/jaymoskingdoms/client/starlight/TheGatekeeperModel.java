@@ -165,8 +165,9 @@ class TheGatekeeperModel extends EntityModel<GatekeeperState> implements ArmedMo
 		float up = ease(0.0F, 10.0F, t) * (1.0F - down), shakes = Mth.sin(age * 1.7F) * 0.04F * up;
 		this.rightArm.xRot -= (up * 2.75F + down * 0.9F) * left + shakes;
 		this.leftArm.xRot -= (up * 2.75F + down * 0.9F) * left - shakes;
-		this.rightArm.zRot += (up * 0.35F + down * 0.45F) * left;
-		this.leftArm.zRot -= (up * 0.35F + down * 0.45F) * left;
+		// (raised past the shoulder, an arm turns the other way to go outward)
+		this.rightArm.zRot += (down * 0.45F - up * 0.4F) * left;
+		this.leftArm.zRot -= (down * 0.45F - up * 0.4F) * left;
 		this.body.xRot += (-up * 0.2F + down * 0.25F) * left;
 		this.head.xRot += (-up * 0.35F + down * 0.1F) * left;
 	}
@@ -210,7 +211,7 @@ class TheGatekeeperModel extends EntityModel<GatekeeperState> implements ArmedMo
 		float said = ease(TheGatekeeper.DECREE_SAID - 3.0F, TheGatekeeper.DECREE_SAID + 1.0F, t), left = 1.0F - ease(TheGatekeeper.DECREE_SAID + 9.0F, TheGatekeeper.DECREE_SAID + 18.0F, t);
 		float up = ease(0.0F, 12.0F, t) * (1.0F - said);
 		this.rightArm.xRot -= (up * 2.6F + said * 1.5F) * left;
-		this.rightArm.zRot += (up * 0.2F + said * 0.35F) * left;
+		this.rightArm.zRot += (said * 0.35F - up * 0.35F) * left;
 		this.leftArm.xRot += (up + said) * 0.25F * left;
 		this.body.yRot += (-up * 0.2F + said * 0.2F) * left;
 		this.head.xRot -= (up * 0.2F - said * 0.1F) * left;
