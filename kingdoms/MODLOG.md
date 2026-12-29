@@ -32212,3 +32212,7 @@ Built; not played.
 
 - Added `move_wreath_beam` spell, icon (`move_wreath_beam.png`), `#jaymoskingdoms:weapon_forms` tag entry and lang entries (`wreath_moves.json`) for Jaymo's Powers' sigil wreath Shoulder Beam.
 - Built; not played in game yet.
+
+## 0.27.26 (2026-12-29): The Gatekeeper's gates and defence (#4391)
+
+Added a `portal_ruins` structure tag and zero-chunk-gen nearest-gate lookup (`GatekeeperGate#nearest`) for the Heart Shard trail. When accused of causing the incursions, you can now hear his claim that he did it to stop something worse, and press him on whether he's lying.
