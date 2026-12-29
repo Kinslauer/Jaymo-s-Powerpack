@@ -1096,6 +1096,93 @@ public final class IncursionTests {
 		helper.succeed();
 	}
 
+	/** A patron's hunts bring the next one nearer out of the same cap as the big powers, not one of their own. */
+	@GameTest
+	public void aPatronsHuntsShareTheFootprintsCap(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		keeping(server, () -> {
+			server.overworld().setAttached(Comings.DUE, 400_000);
+			check(helper, Footprint.nudge(server, Footprint.CAP - Footprint.STEP) == Footprint.CAP - Footprint.STEP, "the big powers should use up most of the cap");
+			final boolean seen = Footprint.seen(server);
+			check(helper, Footprint.hasten(server, Footprint.STEP * 2) == Footprint.STEP && Footprint.atCap(server) && Incursion.due(server) == 400_000 - Footprint.CAP,
+				"a hunt should take only what's left of the cap: used=%s due=%s", Footprint.used(server), Incursion.due(server));
+			check(helper, Footprint.hasten(server, Footprint.STEP * 2) == 0 && Incursion.due(server) == 400_000 - Footprint.CAP && Footprint.seen(server) == seen,
+				"another hunt should bring it no nearer: due=%s", Incursion.due(server));
+		});
+		helper.succeed();
+	}
+
+	/** The star-metal bomb does nothing off a falling world, is single-use, primes before detonating at the heart, and costs the same karma on a living world. */
+	@GameTest
+	public void aWorldBombOnlyWorksOnAFallingWorldAndCostsTheSameKarma(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		final int world = ZFighterSpace.GLACIA;
+		final net.minecraft.server.level.ServerPlayer bomber = com.jaymospowers.fight.MonsterBlowTests.real(helper);
+		final net.minecraft.server.level.ServerPlayer cracker = com.jaymospowers.fight.MonsterBlowTests.real(helper);
+		try {
+			keeping(server, () -> {
+				check(helper, WorldBomb.ITEM != null, "world bomb item should be registered");
+				final net.minecraft.world.item.ItemStack bomb = new net.minecraft.world.item.ItemStack(WorldBomb.ITEM);
+				bomber.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, bomb);
+				check(helper, WorldBomb.carrying(bomber) && !WorldBomb.carrying(cracker), "carrying should detect a bomb in hand or pack");
+
+				Incursion.begin(server, world, Incursion.Kind.LIVING);
+				// off a falling world (on the Overworld): does nothing, doesn't consume, doesn't prime
+				check(helper, !WorldBomb.tryUse(bomber, bomb), "bomb must do nothing off a falling world");
+				check(helper, bomb.getCount() == 1 && !WorldBomb.primed(bomber) && Incursion.state(server, world).on(),
+					"bomb should stay unconsumed and the world untouched off a falling world");
+
+				// breaking a living world with the bomb costs the exact same karma as breaking it any other way
+				final float beforeBomb = com.jaymospowers.core.wounds.Karma.of(bomber);
+				final Incursion.State living = Incursion.state(server, world);
+				check(helper, WorldBomb.detonate(bomber, bomb, living, Landing.heart(server, living)), "detonating the bomb should break the falling world");
+				check(helper, bomb.isEmpty(), "bomb should be single use");
+				check(helper, !Incursion.state(server, world).on() && Pace.out(server) == 1, "world should be broken and its stars out");
+				check(helper, Aftermath.hand(server, bomber.getUUID()), "breaking with the bomb should be recorded through Aftermath.breaks");
+				final float bombLoss = beforeBomb - com.jaymospowers.core.wounds.Karma.of(bomber);
+				check(helper, bombLoss > 0.0F, "breaking a living world with the bomb should cost karma, lost %s", bombLoss);
+
+				Incursion.begin(server, world, Incursion.Kind.LIVING);
+				final float beforeCrack = com.jaymospowers.core.wounds.Karma.of(cracker);
+				Blows.crack(server, world, cracker, Blows.BREAK * Blows.among(server));
+				final float crackLoss = beforeCrack - com.jaymospowers.core.wounds.Karma.of(cracker);
+				check(helper, Math.abs(bombLoss - crackLoss) < 0.01F,
+					"bomb should cost the same karma as breaking any other way: bomb %s vs crack %s", bombLoss, crackLoss);
+
+				// on a falling world: away from heart does nothing; at heart first click primes, second click detonates
+				final net.minecraft.server.level.ServerLevel falling = server.getLevel(Landing.WORLD);
+				if (falling != null) {
+					Incursion.begin(server, world, Incursion.Kind.DEAD);
+					final Incursion.State dead = Incursion.state(server, world);
+					final net.minecraft.core.BlockPos heart = Landing.heart(server, dead);
+					final net.minecraft.world.item.ItemStack second = new net.minecraft.world.item.ItemStack(WorldBomb.ITEM);
+					bomber.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, second);
+					bomber.teleportTo(falling, heart.getX() + 40.5, heart.getY(), heart.getZ() + 0.5, java.util.Set.of(), 0.0F, 0.0F, true);
+					check(helper, !WorldBomb.tryUse(bomber, second) && second.getCount() == 1 && !WorldBomb.primed(bomber),
+						"bomb away from the heart should not prime or consume");
+					bomber.teleportTo(falling, heart.getX() + 1.5, heart.getY(), heart.getZ() + 0.5, java.util.Set.of(), 0.0F, 0.0F, true);
+					check(helper, WorldBomb.tryUse(bomber, second) && WorldBomb.primed(bomber) && second.getCount() == 1,
+						"first use at the heart should prime without consuming");
+					// (the button held down uses it again every 4 ticks, right up to when it would disarm)
+					final long now = server.overworld().getGameTime();
+					long held = now;
+					while (held + 4L < now + WorldBomb.CONFIRM_TICKS - WorldBomb.LET_GO) {
+						held += 4L;
+						WorldBomb.tryUse(bomber, second, held);
+						check(helper, WorldBomb.primed(bomber) && second.getCount() == 1 && Incursion.state(server, world).on(),
+							"holding the button down shouldn't set it off, %s ticks after priming", held - now);
+					}
+					check(helper, WorldBomb.tryUse(bomber, second, held + WorldBomb.LET_GO) && !WorldBomb.primed(bomber) && second.isEmpty() && !Incursion.state(server, world).on(),
+						"second use while primed should detonate, consume the bomb, and break the world");
+				}
+			});
+		} finally {
+			bomber.discard();
+			cracker.discard();
+		}
+		helper.succeed();
+	}
+
 	/** A stripped world sits on its own ground with a raiders' camp, its own armoured crew, no parley, and no innocent karma or stars lost when broken. */
 	@GameTest
 	public void aStrippedWorldHasACampItsOwnCrewAndCostsNoInnocentKarma(final GameTestHelper helper) {

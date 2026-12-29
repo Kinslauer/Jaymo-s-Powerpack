@@ -217,6 +217,9 @@ public final class CloudDecks {
 			float gapChance = GAP_FAIR * (1.0F - heavy);
 			BASE[deck] = base;
 			DEPTH[deck] = (slices + bumps) * SLICE_GAP;
+			if (!low && deck == 0 && !Storms.CLIENT.isEmpty()) {
+				towers(context, poseStack, camera, base, light, partial);
+			}
 			DENSITY[deck] = wisp ? HIGH_ALPHA : Mth.lerp(cover, 0.55F, 1.0F) * (1.0F - gapChance * 0.5F);
 			if (cover < 1.0F) {
 				deck(context, poseStack, LIGHT, camera, base, dx, dz, slices, bumps, bumpChance, gapChance, light, glow, alpha * (1.0F - cover), deck, wisp);
@@ -278,6 +281,44 @@ public final class CloudDecks {
 				}
 			}
 		});
+	}
+
+	/** Stacked storm cores drift with the server cells. The rising crown spreads into a downwind anvil.
+	 * At most three nearby cells, eight layers each, cut through the middle to preserve a hurricane eye. */
+	private static void towers(LevelRenderContext context, PoseStack stack, Vec3 camera, float base, float light, float partial) {
+		int left = 3;
+		for (var storm : Storms.CLIENT) {
+			float strength = storm.strength();
+			float x = (float)(storm.x + partial * storm.vx - camera.x);
+			float z = (float)(storm.z + partial * storm.vz - camera.z);
+			float radius = Math.min(storm.radius, 140.0F);
+			float reach = REACH * CELL + radius;
+			if (strength < 0.02F || x * x + z * z > reach * reach) continue;
+			float depth = (storm.kind == com.jaymoskingdoms.disasters.Storm.SUPERCELL ? 48 : storm.kind == com.jaymoskingdoms.disasters.Storm.THUNDER ? 33 : 16) * strength;
+			float eye = Math.min(radius * 0.6F, storm.eye);
+			float windX = Mth.cos(Storms.clientWindAngle) * depth * 0.55F;
+			float windZ = Mth.sin(Storms.clientWindAngle) * depth * 0.55F;
+			context.submitNodeCollector().submitCustomGeometry(stack, RenderTypes.entityShadow(HEAVY), (pose, buffer) -> {
+				for (int layer = 0; layer < 8; layer++) {
+					float t = layer / 7.0F;
+					float r = radius * (0.94F - 0.38F * t + 0.5F * t * t * t * t);
+					float cx = x + windX * t * t, cz = z + windZ * t * t;
+					float y = base - (float)camera.y + (t - 0.18F) * depth;
+					float shade = light * (0.42F + 0.58F * t);
+					int colour = ARGB.colorFromFloat(strength * (0.32F - 0.13F * t), shade, shade, Math.min(1.0F, shade * 1.04F));
+					if (eye < 1) {
+						flat(buffer, pose, cx-r, cz-r, cx+r, cz+r, y, colour, 0, 0, 1, 1);
+					} else {
+						float uv = 0.5F * (1 - eye / r);
+						flat(buffer, pose, cx-r, cz-r, cx+r, cz-eye, y, colour, 0, 0, 1, uv);
+						flat(buffer, pose, cx-r, cz+eye, cx+r, cz+r, y, colour, 0, 1-uv, 1, 1);
+						flat(buffer, pose, cx-r, cz-eye, cx-eye, cz+eye, y, colour, 0, uv, uv, 1-uv);
+						flat(buffer, pose, cx+eye, cz-eye, cx+r, cz+eye, y, colour, 1-uv, uv, 1, 1-uv);
+					}
+				}
+			});
+			if (--left == 0) break;
+		}
 	}
 
 	/** How much of a square shows (0 cleared, 1 whole) in the gap pattern rolled for a day. */

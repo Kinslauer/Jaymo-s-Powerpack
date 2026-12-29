@@ -21197,3 +21197,28 @@ Chrono leaps to the future (or the Wroth), World Breaking, and World Making now 
 - **Why it was hard to hit**: Trinkets' hidden slot group beside the helmet answered "not this slot" before our own check ran. The whole check is wrapped now, so ours comes first (`WornSlotHoverMixin`).
 - **The Maw**: city nearly everywhere (an eighth of it was bare), more buildings to a district, more towns, and few quarries and solar farms (`MawCities`, the `maw` world style). Only newly made ground changes: Maw chunks already visited stay as they are.
 - Built; not played.
+
+## 0.40.30 (2026-12-29): A world-breaking bomb built from star metal (#4386)
+
+- Added the **World-Breaking Bomb** (`jaymospowers:world_bomb`, `WorldBomb`), crafted from 4 star metal ingots, 2 crying obsidian, 2 TNT, and an iron block.
+- Carrying one in your pack or hands weighs you down with Slowness II.
+- Does nothing off a falling world (`Landing.at`). Carry it down to a falling world's heart: using it once primes it for 10 seconds so you can choose whether to pull the trigger or step back; using it again while primed consumes it (single use), counts the breaking through `Aftermath.breaks`, and shatters the world through `Endings.broken`.
+- On a living world it costs the exact same karma as breaking it any other way.
+- Holding the use button down only primes it: let go for a second, then use it again to set it off.
+- Built; not played.
+
+## 0.40.31 (2026-12-29): Xeno-Band as a wearable wrist bauble (#4396)
+
+- Both the Xeno-Band and the Rival Band are now wrist baubles (`jaymospowers:baubles/wrist`) you put on by right-clicking in hand or placing them in the worn panel's wrist slot.
+- Once on, a band stays on until you've mastered it (all four abilities learned), or the star smith, an Ocellan, takes it off: a new free choice in the smith's talk, which puts the band in your pack. Beside another power the band teaches nothing, so there only the smith can take it off. The band's tooltip says so before you put it on, and pulling at one that's stuck says what would free it. Not in creative.
+- The Draught of Release no longer takes off a band you haven't mastered. Trading powers with Bonding Earrings leaves a worn band where it is.
+- As with other baubles, the band is still left with your things when you die, and another player can still tear it off you while you're down.
+- Someone without a power gets all of the band (full charge, mastery, ascension and Ultimates), and taking it off remembers their Xenoform progress for when they put it back on.
+- Someone who already has another power can now wear the band too, at half its charge and without Ultimates; taking it off returns their own power with its mastery and fate untouched.
+- Aliens, reforges, modules, skills and looks are kept on the band item itself as they change, so taking the band off, swapping it, dropping it on death or tearing it off a downed wearer always keeps everything the band learned. Existing wearers from older saves are moved into the wrist slot on join.
+- Whoever wears the band counts as having its power everywhere: the Xenoform costume, tips, dodges and the Tuning Fork ask `Powers.activeId`. A power that comes to someone while they wear it no longer loses what the band had learned.
+
+## 0.40.32 (2026-12-29): Incursions called at a shrine or on the hunt (#4398)
+
+- Comings brings the next fall forward on a temple offering or a patron's death. A hunt brings it a day nearer, out of the same five days as the big powers' footprints. A stamp can skip the warning. One triggered incursion between natural falls, subject to the travel, world and crisis checks.
+- Not played.

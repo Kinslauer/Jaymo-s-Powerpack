@@ -128,6 +128,9 @@ LEVEL=$(grep '^level-name=' server.properties | cut -d= -f2); LEVEL=${LEVEL:-wor
 mv "$LEVEL" "world-backup-$(date +%Y-%m-%d-%H%M)"
 ```
 
+Asked for a Cascades world: set `level-type=jaymoskingdoms\:cascades` in `server.properties` first (`minecraft\:normal`
+for our own land again). Only a new world reads it, and `mods/` must hold `jaymos-cascades-*.jar`.
+
 ## 5. Start
 
 Start it in a Konsole window on the Deck's desktop, where Andy can see and type into its console (Andy, 2026-11-22:

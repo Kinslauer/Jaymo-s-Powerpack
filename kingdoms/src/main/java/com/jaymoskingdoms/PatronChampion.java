@@ -476,6 +476,11 @@ public class PatronChampion extends Monster {
 	@Override
 	protected void customServerAiStep(ServerLevel level) {
 		super.customServerAiStep(level);
+		if (this.tickCount % 20 == 0 && Orders.dead(level.getServer(), this.patron())) {
+			this.clearMoves();
+			this.discard();
+			return;
+		}
 		this.stepTick = this.tickCount;
 		if (!this.armed) {
 			this.armed = true;

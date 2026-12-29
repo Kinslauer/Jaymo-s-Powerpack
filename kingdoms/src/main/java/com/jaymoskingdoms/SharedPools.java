@@ -16,7 +16,7 @@ import net.minecraft.world.level.levelgen.structure.StructureSet;
  * mod places its own villages through its own structure set (vanilla's villages, which Epic Structures redraws; Towns
  * and Towers'; any other), so each mod filled its own spots. Here every set made only of villages becomes one set (all
  * their entries, at vanilla's village spacing), and every set made only of pillager outposts another: each village spot
- * draws any village that suits its biome, from whichever mod. Done on the world's structure placement in code
+ * draws any village that suits its biome, from whichever mod, by the continent it's on ({@link RegionalStyles}). Done on the world's structure placement in code
  * ({@code ChunkGeneratorStructureStateMixin}), as {@link AtiCompounds} is, so no mod's files are overridden.
  */
 public final class SharedPools {
@@ -25,6 +25,8 @@ public final class SharedPools {
 
 	/** Overhauled Village's and Towns and Towers' namespaces. */
 	static final String CTOV = "ctov", TOWNS_AND_TOWERS = "towns_and_towers";
+
+	static final Identifier TOWN_HALL = Identifier.fromNamespaceAndPath("nova_structures", "dappled_townhall");
 
 	/** A set that keeps its own placement: the villages on the islands of Mohknee's crossing stand at exact places ({@code IslandStructure}'s only_at). */
 	static final Identifier OWN_PLACES = JaymosKingdoms.id("crossing_isle_villages");
@@ -40,8 +42,13 @@ public final class SharedPools {
 	}
 
 	public static List<Holder<StructureSet>> merge(List<Holder<StructureSet>> sets) {
-		List<Holder<StructureSet>> out = pool(withoutRemoved(sets), VILLAGES, SharedPools::village);
+		List<Holder<StructureSet>> out = pool(withoutRemoved(sets), VILLAGES, SharedPools::settlement);
 		return pool(out, OUTPOSTS, SharedPools::outpost);
+	}
+
+	/** Whether {@code entries} are one of the shared pools' own: all villages or all outposts. */
+	static boolean pooled(List<StructureSet.StructureSelectionEntry> entries) {
+		return entries.stream().allMatch(e -> settlement(e.structure())) || entries.stream().allMatch(e -> outpost(e.structure()));
 	}
 
 	/**
@@ -93,6 +100,11 @@ public final class SharedPools {
 	 */
 	static boolean village(Holder<Structure> s) {
 		return Seats.village(s) || s.unwrapKey().map(k -> k.identifier().getPath().toLowerCase(Locale.ROOT).contains("village")).orElse(false);
+	}
+
+	/** A village, or Dungeons and Taverns' dappled town hall, which shares its villages' set and kept all of them out of the pool. */
+	static boolean settlement(Holder<Structure> s) {
+		return village(s) || s.unwrapKey().map(k -> k.identifier().equals(TOWN_HALL)).orElse(false);
 	}
 
 	/** One of the five Epic towns, which outweigh every other village in the pool ({@link EpicTowns#POOL_WEIGHT}). */

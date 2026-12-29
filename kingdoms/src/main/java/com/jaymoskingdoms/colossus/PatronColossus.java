@@ -42,7 +42,7 @@ public final class PatronColossus extends Entity {
 	/** How tall it stands (blocks): the Aether's Giants are 30.6, the biggest of them twice that. */
 	public static final float HEIGHT = 80.0F;
 	/** What it is doing. */
-	public static final int STRIKE = 0, OMEN = 1, HUNT = 2;
+	public static final int STRIKE = 0, OMEN = 1, HUNT = 2, DUEL = 3;
 	/** The stamp: ticks the foot takes to rise, and to come down. */
 	public static final int LIFT_TICKS = 30, FALL_TICKS = 6;
 	/** Ticks it takes to come and to go. */
@@ -122,6 +122,11 @@ public final class PatronColossus extends Entity {
 		}
 	}
 
+	void resetStamp() {
+		this.stamp = -1;
+		this.entityData.set(STAMPING, false);
+	}
+
 	boolean stamping() {
 		return this.stamp >= 0;
 	}
@@ -163,8 +168,8 @@ public final class PatronColossus extends Entity {
 			return;
 		}
 		long now = this.level().getGameTime();
-		if (STAMPING.equals(accessor) && this.entityData.get(STAMPING) && this.stampAt < 0) {
-			this.stampAt = now;
+		if (STAMPING.equals(accessor)) {
+			this.stampAt = this.entityData.get(STAMPING) ? now : -1L;
 		}
 		if (LEAVING.equals(accessor) && this.entityData.get(LEAVING) && this.goneAt < 0) {
 			this.goneAt = now;
@@ -176,7 +181,7 @@ public final class PatronColossus extends Entity {
 	@Override
 	public boolean broadcastToPlayer(ServerPlayer player) {
 		// a strike is seen by all; a punishment only by the pious
-		return this.mode() == STRIKE || Patrons.of(player) != null;
+		return this.mode() == STRIKE || this.mode() == DUEL || Patrons.of(player) != null;
 	}
 
 	@Override
@@ -205,12 +210,12 @@ public final class PatronColossus extends Entity {
 
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-		return false;
+		return this.mode() == DUEL && DivineDuel.hit(this, source, amount);
 	}
 
 	@Override
 	public boolean isPickable() {
-		return false;
+		return this.mode() == DUEL;
 	}
 
 	@Override
@@ -225,6 +230,6 @@ public final class PatronColossus extends Entity {
 
 	@Override
 	public boolean isAttackable() {
-		return false;
+		return this.mode() == DUEL;
 	}
 }

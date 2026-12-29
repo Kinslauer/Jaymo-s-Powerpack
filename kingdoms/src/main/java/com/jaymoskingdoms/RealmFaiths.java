@@ -67,10 +67,15 @@ public final class RealmFaiths {
 			// (Andy's noble tyrant, q13) he keeps The Truth, whatever his realm's creed
 			return Patron.TRUTH;
 		}
+		Patron dedication = Orders.dedication(server, f);
+		if (dedication != null) {
+			return dedication;
+		}
 		Patron stored = Patron.byKey(holdings(server).patrons().get(Integer.toString(f.id())));
 		// (Andy, 2026-11-26: "Realms should have their own ... patrons") only a Faith realm holds The Truth as a realm; a count
 		// kept from before, when most realms did, gives way to the realm's own
-		return stored != null && stored != Patron.TRUTH ? stored : fallback(server, f);
+		Patron chosen = stored != null && stored != Patron.TRUTH ? stored : fallback(server, f);
+		return Orders.dead(server, chosen) ? null : chosen;
 	}
 
 	/**

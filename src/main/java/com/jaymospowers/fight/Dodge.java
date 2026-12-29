@@ -255,7 +255,7 @@ public final class Dodge {
 
 	/** Whether {@code player} steps with the acrobatic evades: Web and Wind holders, and the Agility that gives the backflip. */
 	public static boolean acrobatic(Player player) {
-		Identifier power = player.getAttached(Powers.POWER);
+		Identifier power = Powers.activeId(player);
 		return power != null && ACROBATIC_POWERS.contains(power.getPath()) || Agility.points(player) >= Acrobatics.BACKFLIP_AGILITY;
 	}
 

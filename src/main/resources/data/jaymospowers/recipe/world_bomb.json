@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "*O*",
+    "TCT",
+    "*O*"
+  ],
+  "key": {
+    "*": "jaymospowers:star_metal_ingot",
+    "O": "minecraft:crying_obsidian",
+    "T": "minecraft:tnt",
+    "C": "minecraft:iron_block"
+  },
+  "result": {
+    "id": "jaymospowers:world_bomb",
+    "count": 1
+  }
+}

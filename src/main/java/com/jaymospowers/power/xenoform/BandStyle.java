@@ -125,6 +125,7 @@ public final class BandStyle {
 			return false;
 		}
 		player.setAttached(STYLE, next);
+		XenoBands.saveWorn(player);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SMITHING_TABLE_USE, SoundSource.PLAYERS, 0.4F, 1.6F);
 		return true;
 	}

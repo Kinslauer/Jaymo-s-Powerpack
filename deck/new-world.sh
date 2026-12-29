@@ -1,19 +1,43 @@
 #!/bin/bash
 # The extra step of "Build and Deploy to Deck (New World).bat", run on the Deck just before deploy.sh:
-#   bash ~/jaymos-server/new-world.sh <pack version>
+#   bash ~/jaymos-server/new-world.sh <pack version> [normal|cascades]
 # Warns anyone on, stops the server (it saves the world), and renames the world folder to <world>-old-<date>-<time>, so
 # the server makes a new one when deploy.sh starts it. Never deletes a world, and leaves the configs, whitelist, ops and
 # sign-in passwords alone.
 set -u
-PACK="${1:?usage: new-world.sh <pack version>}"
+PACK="${1:?usage: new-world.sh <pack version> [normal|cascades]}"
+LAND="${2:-normal}"
 SRV="${SRV:-$HOME/jaymos-server}"
 cd "$SRV" || { echo "No $SRV on this Deck."; exit 1; }
 # checked before the world moves: deploy.sh must have something to start afterwards
 TARBALL="Deck-mods-$PACK.tar.gz"
-tar -tzf "$TARBALL" > /dev/null || { echo "$TARBALL is missing or damaged. Nothing was changed."; exit 1; }
+MODS=$(tar -tzf "$TARBALL") || { echo "$TARBALL is missing or damaged. Nothing was changed."; exit 1; }
+# without the jar the game would quietly make an ordinary world
+if [ "$LAND" = cascades ] && ! grep -q "jaymos-cascades-" <<< "$MODS"; then
+	echo "$TARBALL has no Cascades jar. Nothing was changed."
+	exit 1
+fi
 [ -f server.properties ] || { echo "No server.properties in $SRV. Nothing was changed."; exit 1; }
 LEVEL=$(grep '^level-name=' server.properties | cut -d= -f2- | tr -d '\r')
 LEVEL=${LEVEL:-world}
+
+# "cascades" makes the new world of the Cascades type (tools/cascades.py); a world made after it goes back to ours
+level_type() {
+	local now want=
+	now=$(grep '^level-type=' server.properties | cut -d= -f2- | tr -d '\r\\')
+	if [ "$LAND" = cascades ]; then
+		want='jaymoskingdoms:cascades'
+	elif [ "$now" = 'jaymoskingdoms:cascades' ]; then
+		want='minecraft:normal'
+	fi
+	if [ -n "$want" ] && [ "$now" != "$want" ]; then
+		sed -i '/^level-type=/d' server.properties
+		[ -z "$(tail -c1 server.properties)" ] || echo >> server.properties
+		echo "level-type=${want/:/\\:}" >> server.properties
+		now=$want
+	fi
+	echo "World type of the new world: ${now:-minecraft:normal}"
+}
 
 running() { ss -ltn | grep -q ':25565 '; }
 java_up() { pgrep -f fabric-server-launch.jar > /dev/null; }
@@ -54,6 +78,7 @@ if [ -d "$LEVEL" ]; then
 else
 	echo "There was no world folder '$LEVEL' to keep."
 fi
+level_type
 if grep -qE '^level-seed=.*[^[:space:]]' server.properties; then
 	echo "Note: server.properties has a fixed level-seed, so the new world uses that same seed."
 fi

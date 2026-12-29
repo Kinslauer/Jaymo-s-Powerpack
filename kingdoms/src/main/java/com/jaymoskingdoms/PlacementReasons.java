@@ -147,6 +147,7 @@ public final class PlacementReasons {
 	 * Never placed at all: Hearthstead's full villages, towns and walled towns in the five lands Epic Structures' villages
 	 * already fill (plains, desert, savanna, taiga, snowy), where only its hamlets stand (Andy's picks, 2026-12-02). Its
 	 * structure set then falls through to the hamlet at that spot. Not counted as anyone's neighbour either.
+	 * They do stand on a distant continent built Hearthstead's way ({@link RegionalStyles#allows}).
 	 */
 	public static final TagKey<Structure> NEVER = tag("never_placed");
 

@@ -303,7 +303,7 @@ public final class TownWakes {
 				}
 			}
 		}
-		return state.getLevelSeed() + " " + level.getRespawnData().pos().toShortString() + " " + RINGS + " " + parts.hashCode();
+		return state.getLevelSeed() + " " + level.getRespawnData().pos().toShortString() + " " + RINGS + " " + RegionalStyles.DRAW + " " + parts.hashCode();
 	}
 
 	/** What's kept with the world, or an empty one if its draw isn't today's. */
