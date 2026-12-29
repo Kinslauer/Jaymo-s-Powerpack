@@ -2,6 +2,9 @@ package com.jaymospowers.past;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.power.zfighter.pangaea.PangaeaLived;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import it.unimi.dsi.fastutil.longs.Long2IntMap;
+import it.unimi.dsi.fastutil.longs.Long2IntMaps;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -65,12 +68,12 @@ public final class PastDays {
 	/** What a step was ({@link PastStore.Step#how}). */
 	static final int SNEAKS = 1, SPRINTS = 2, SWIMS = 4, GLIDES = 8, RIDES = 16, GROUND = 32;
 
-	private static @Nullable PastStore store;
+	private static volatile @Nullable PastStore store;
 	private static Path folder = Path.of(".");
 	/** The day it is, and the first there is (both counted as the game counts days); a clock turned back doesn't bring a day back. */
 	private static int today, first;
-	/** The day each chunk was found. */
-	private static Long2IntOpenHashMap found = new Long2IntOpenHashMap();
+	/** The day each chunk was found. Asked on the chunk threads too ({@link PastLand}). */
+	private static volatile Long2IntMap found = Long2IntMaps.synchronize(new Long2IntOpenHashMap());
 	private static Long2IntOpenHashMap fresh = new Long2IntOpenHashMap();
 	private static final Map<UUID, List<PastStore.Step>> STEPPED = new HashMap<>();
 	/** No room for more. */
@@ -84,6 +87,7 @@ public final class PastDays {
 	}
 
 	public static void init() {
+		PastVisits.init();
 		ServerLifecycleEvents.SERVER_STARTED.register(PastDays::open);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> shut());
 		ServerTickEvents.END_SERVER_TICK.register(PastDays::tick);
@@ -102,7 +106,20 @@ public final class PastDays {
 				c.getSource().sendSuccess(() -> Component.literal(store == null ? "Past days aren't being kept." : "Day " + today + ", kept since day " + first + ". "
 					+ found.size() + " chunks found. " + cost() + ", " + megabytes(store.size()) + " in all" + (full ? "; no room for more." : ".")), false);
 				return 1;
-			})));
+			}).then(Commands.literal("go").then(Commands.argument("day", IntegerArgumentType.integer(0)).executes(c -> {
+				int day = IntegerArgumentType.getInteger(c, "day");
+				if (!PastVisits.go(c.getSource().getPlayerOrException(), day)) {
+					c.getSource().sendFailure(Component.literal("Not to day " + day + ": there's day " + first + " to day " + (today - 1) + ", no more than two at once, and none from inside another."));
+					return 0;
+				}
+				return 1;
+			}))).then(Commands.literal("home").executes(c -> {
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				if (PastVisits.in(player)) {
+					PastVisits.back(player, false);
+				}
+				return 1;
+			}))));
 	}
 
 	// ---------------------------------------------------------------- opening and shutting
@@ -130,7 +147,7 @@ public final class PastDays {
 					}
 				}
 			}
-			found = opened.found();
+			found = Long2IntMaps.synchronize(opened.found());
 			store = opened;
 			note(looked);
 		} catch (IOException e) {
@@ -157,7 +174,7 @@ public final class PastDays {
 			store.close();
 			store = null;
 		}
-		found = new Long2IntOpenHashMap();
+		found = Long2IntMaps.synchronize(new Long2IntOpenHashMap());
 		fresh = new Long2IntOpenHashMap();
 		STEPPED.clear();
 	}
@@ -390,8 +407,31 @@ public final class PastDays {
 		return found.getOrDefault(chunk, Integer.MAX_VALUE) <= day;
 	}
 
+	/** No chunk at all. */
+	static final long NOWHERE = Long.MIN_VALUE;
+
+	/** The chunk nearest {@code chunk} that had been found by the end of {@code day}, or {@link #NOWHERE}. */
+	static long nearest(long chunk, int day) {
+		if (found(chunk, day)) {
+			return chunk;
+		}
+		long best = NOWHERE;
+		double least = Double.MAX_VALUE;
+		synchronized (found) {
+			for (Long2IntMap.Entry one : found.long2IntEntrySet()) {
+				double far = Math.hypot(ChunkPos.getX(one.getLongKey()) - ChunkPos.getX(chunk), ChunkPos.getZ(one.getLongKey()) - ChunkPos.getZ(chunk));
+				if (one.getIntValue() <= day && far < least) {
+					least = far;
+					best = one.getLongKey();
+				}
+			}
+		}
+		return best;
+	}
+
 	/** How {@code section} (counted from height 0) of {@code chunk} stood at the end of {@code day}; null: as it stands now. */
 	public static CompletableFuture<@Nullable PastSection> stood(long chunk, int section, int day) {
-		return store == null ? CompletableFuture.completedFuture(null) : store.stood(chunk, section, day);
+		PastStore from = store;
+		return from == null ? CompletableFuture.completedFuture(null) : from.stood(chunk, section, day);
 	}
 }

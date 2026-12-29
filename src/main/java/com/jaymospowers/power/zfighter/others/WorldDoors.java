@@ -5,6 +5,7 @@ import com.jaymospowers.compat.Stacked;
 import com.jaymospowers.core.Loaded;
 import com.jaymospowers.core.Powers;
 import com.jaymospowers.core.fx.MagicFx;
+import com.jaymospowers.past.PastVisits;
 import com.jaymospowers.power.arsenal.ArsenalPlaces;
 import com.jaymospowers.power.arsenal.ArsenalPower;
 import com.jaymospowers.power.arsenal.ArsenalStanding;
@@ -89,7 +90,7 @@ public final class WorldDoors {
 
 	/** Where no door goes: rooms outside the world, the dark between worlds, a falling one, a trial, and other times. */
 	private static final Set<String> SHUT = Set.of("jaymospowers:arsenal_pocket", "jaymospowers:time_chamber", "jaymospowers:deep_space", "jaymospowers:falling_world",
-		"jaymospowers:pangaea_trial", "jaymospowers:future", "jaymospowers:high_sky", "jaymoskingdoms:pocket", "jaymoskingdoms:proving_grounds");
+		"jaymospowers:pangaea_trial", "jaymospowers:future", "jaymospowers:past", "jaymospowers:past_too", "jaymospowers:high_sky", "jaymoskingdoms:pocket", "jaymoskingdoms:proving_grounds");
 
 	/** On a player: every world they've stood in, by its id, and where they last did. Kept through death. */
 	public static final AttachmentType<Map<String, Vec3>> STOOD = AttachmentRegistry.create(JaymosPowers.id("world_stood"),
@@ -412,7 +413,7 @@ public final class WorldDoors {
 		if (now % REST == 0) {
 			READY.values().removeIf(at -> at <= now);
 		}
-		if (DOORS.isEmpty() && TOLD.isEmpty()) {
+		if (DOORS.isEmpty() && TOLD.isEmpty() && !PastVisits.any()) {
 			return;
 		}
 		for (Door door : List.copyOf(DOORS)) {
@@ -420,7 +421,7 @@ public final class WorldDoors {
 				DOORS.remove(door);
 			}
 		}
-		if (now % TELLS == 0 || DOORS.isEmpty()) {
+		if (now % TELLS == 0 || DOORS.isEmpty() && !PastVisits.any()) {
 			tell(server, now);
 		}
 	}
@@ -551,6 +552,7 @@ public final class WorldDoors {
 					see(player, door.far, door.how, light(door.from), time + door.shuts - now - OPEN, shuts, seen);
 				}
 			}
+			PastVisits.doors(player, time, seen);
 			boolean told = TOLD.remove(player.getUUID());
 			if (!seen.isEmpty()) {
 				TOLD.add(player.getUUID());
@@ -559,7 +561,7 @@ public final class WorldDoors {
 				ServerPlayNetworking.send(player, new Near(seen));
 			}
 		}
-		if (DOORS.isEmpty()) {
+		if (DOORS.isEmpty() && !PastVisits.any()) {
 			// (whoever left before they could be told)
 			TOLD.clear();
 		}
