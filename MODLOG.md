@@ -21133,3 +21133,11 @@ Built, and its test passes; not seen in play. The name may still change (`lang/p
 ## 0.40.22 (2026-12-29): Heart Shard trail to the Gatekeeper (#4391)
 
 Breaking a falling world while the Gatekeeper still lives now leaves a Heart Shard (`jaymospowers:heart_shard`) in your pack. Used on the Overworld, it hums, streams motes, and pulls toward his gate on the joined land or his nearest ruined portal, and goes cold and silent once he's dead.
+
+## 0.40.23 (2026-12-29): sigil wreath beacons, Star-Iron Citadel Core, Wayfarer's Conduit Staff and Solmeri Gilding (#4392)
+
+- **Nine wreath beacons** (`wreaths/WreathBeaconBlock`, `WreathBlocks`): knee-high star-iron braziers with floating elemental cores (crafted from `star_metal_ingot`, `amethyst_shard`, and an elemental focus). Standing within 8 blocks refills the matching wreath in ~5 seconds; Indigo Mercy refills at any colour of beacon.
+- **Star-Iron Citadel Core** (`wreaths/CitadelCoreBlock`): star-iron and gold cage holding a glowing starlight heart (crafted from `meteoric_iron`, `star_metal_ingot`, and a `nether_star`, and set in the centre of the Farwatch Station's round table). Recharges any worn sigil wreath within 16 blocks and empowers nearby wreath beacons so any wreath draws from them (double rate for matching beacons).
+- **Wayfarer's Conduit Staff** (`wreaths/WayfarerStaffItem`): crafted from `star_metal_ingot`, `meteoric_iron`, `breeze_rod`, and `amethyst_shard`. Use to Blink, Sneak + use for Solace, or use on a creature for Exchange (sparing bosses). Carries its own charge (refilled near any lit beacon or Citadel Core), or draws at half cost from a worn Indigo Mercy wreath.
+- **Solmeri Gilding** (`solmeri_gilding`): carved gold-and-star-stone architectural building block, crafted from gold ingots and a star metal ingot (8 per craft).
+- Built with 16px Reason-style art (`tools/gen_wreath_blocks.py`, passes `art_audit.py`) and tested (`WreathBlocksTests`); not played in game yet.
