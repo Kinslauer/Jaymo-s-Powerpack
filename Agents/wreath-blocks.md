@@ -1,5 +1,6 @@
 ---
-status: in-progress
+status: in-review
+pr: 4392
 task: Wreaths step 8, Beacons, Citadel Core, Wayfarer's Conduit Staff, and Solmeri Gilding
 branch: gemini/wreath-blocks
 mods: powers
