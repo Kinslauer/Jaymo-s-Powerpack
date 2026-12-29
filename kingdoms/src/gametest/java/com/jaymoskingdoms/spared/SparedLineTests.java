@@ -107,8 +107,8 @@ public final class SparedLineTests {
 		arms.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
 		arms.setYBodyRot(0.0F);
 		helper.getLevel().addFreshEntity(arms);
-		final var front = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.PIG, new net.minecraft.world.phys.Vec3(4.5, 1.0, 5.0));
-		final var behind = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.PIG, new net.minecraft.world.phys.Vec3(4.5, 1.0, 0.5));
+		final var front = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.PIG, new net.minecraft.world.phys.Vec3(4.5, 1.0, 5.0));
+		final var behind = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.PIG, new net.minecraft.world.phys.Vec3(4.5, 1.0, 0.5));
 		arms.setYBodyRot(net.minecraft.util.Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-(front.getX() - arms.getX()), front.getZ() - arms.getZ()))));
 		arms.swing(helper.getLevel());
 		check(helper, front.getHealth() < front.getMaxHealth(), "whoever's in front should be hit");
