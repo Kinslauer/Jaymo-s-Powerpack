@@ -134,6 +134,10 @@ public final class FutureWindUp {
 		wind.streak = now - wind.turned < CLOSE ? wind.streak + 1 : 0;
 		wind.turned = now;
 		int day = nextDay(wind.day, later, Math.min(FASTEST, 1 + wind.streak / 4), days[0], days[1]);
+		if (day != FUTURE && PastDays.near(day) != day) {
+			// (thinned out: on to the next that's there)
+			day = PastDays.near(later ? day + PastDays.THINNED - 1 : day);
+		}
 		wind.age = Math.min(wind.age, WIND_TICKS - LONGER);
 		wind.day = day;
 		player.sendOverlayMessage((day == FUTURE ? Component.translatable("message.jaymospowers.past.future")

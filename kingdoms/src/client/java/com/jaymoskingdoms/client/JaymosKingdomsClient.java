@@ -177,6 +177,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		// (0.7.310) a Bio-built's buds, small copies of their maker
 		BioBudRenderer.register();
 		RisenOrcRenderer.register();
+		LongDefenceFighterRenderer.register();
 		// (Awakening pick) the Cordon
 		CordonRenderer.register();
 		CampSkins.register();

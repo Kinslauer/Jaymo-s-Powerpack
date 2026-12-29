@@ -5,7 +5,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.component.DataComponents;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import com.mojang.authlib.GameProfile;
+import com.jaymospowers.power.zfighter.pangaea.PangaeaDisk;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongSet;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -20,16 +23,20 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtIo;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.storage.RegionFile;
+import net.minecraft.world.level.chunk.storage.RegionStorageInfo;
 
 /** The Overworld's days are kept as they were ({@link PastDays}, {@link PastStore}, {@link PastSection}). */
 public final class PastDaysTests {
@@ -74,7 +81,7 @@ public final class PastDaysTests {
 			store.keep(chunk, 5, 1, () -> of(Blocks.GOLD_BLOCK.defaultBlockState()));
 			Long2IntOpenHashMap found = new Long2IntOpenHashMap();
 			found.put(chunk, 2);
-			store.find(found);
+			store.find(0, found);
 			store.walked(4, player, List.of(new PastStore.Step(80, 1.5F, 64.0F, -2.0F, (byte) -90, (byte) 4, (byte) PastDays.SNEAKS)));
 		}
 		Path land;
@@ -84,7 +91,7 @@ public final class PastDaysTests {
 		Files.write(land, new byte[] {0, 0, 1, 0, 0, 0, 0, 9, 1}, StandardOpenOption.APPEND);
 		Files.write(folder.resolve("found.dat"), new byte[] {1, 2, 3}, StandardOpenOption.APPEND);
 		try (PastStore store = PastStore.open(folder)) {
-			helper.assertTrue(store.found().get(chunk) == 2 && store.found().size() == 1, "found: " + store.found());
+			helper.assertTrue(store.found(0).get(chunk) == 2 && store.found(0).size() == 1, "found: " + store.found(0));
 			store.keep(chunk, -4, 9, () -> of(Blocks.STONE.defaultBlockState()));
 			Block[] want = {Blocks.DIRT, Blocks.DIRT, Blocks.DIRT, Blocks.DIRT, Blocks.OAK_PLANKS, Blocks.OAK_PLANKS, Blocks.OAK_PLANKS, Blocks.OAK_PLANKS, Blocks.STONE, Blocks.STONE, null};
 			for (int day = 0; day < want.length; day++) {
@@ -96,6 +103,78 @@ public final class PastDaysTests {
 			List<PastStore.Step> walk = store.walk(4, player).join();
 			helper.assertTrue(walk.size() == 1 && walk.getFirst().x() == 1.5F && walk.getFirst().yaw() == -90, "walked: " + walk);
 		}
+		helper.succeed();
+	}
+
+	/** The lands join on day 1005: the days before keep the old land, what's lying on the disk is still read, and a change made there goes no further. */
+	@GameTest
+	public void daysBeforeAJoiningKeepTheirLand(GameTestHelper helper) throws IOException {
+		Path folder = Files.createTempDirectory("past-joined");
+		long gone = ChunkPos.pack(40, -7), kept = ChunkPos.pack(41, -7);
+		List<PastAges.Age> before = PastAges.all();
+		PastAges.set(List.of(new PastAges.Age(Integer.MIN_VALUE, 0, LongSet.of()), new PastAges.Age(1005, 1, new LongOpenHashSet(new long[] {kept}))));
+		try (PastStore store = PastStore.open(folder)) {
+			for (long chunk : new long[] {gone, kept}) {
+				store.keep(chunk, 4, 1002, () -> of(Blocks.OAK_PLANKS.defaultBlockState())).join();
+				store.keep(chunk, 4, 1008, () -> of(Blocks.STONE.defaultBlockState())).join();
+			}
+			helper.assertTrue(store.stood(gone, 4, 1001).join().at(0, 0, 0).is(Blocks.OAK_PLANKS), "the old land's copy is gone");
+			helper.assertTrue(store.stood(gone, 4, 1003).join() == null, "the joined land's copy stands in for the old");
+			helper.assertTrue(store.stood(gone, 4, 1006).join().at(0, 0, 0).is(Blocks.STONE), "the joined land has no copy");
+			helper.assertTrue(store.stood(kept, 4, 1003).join().at(0, 0, 0).is(Blocks.STONE), "land that was kept lost its copy");
+			helper.assertTrue(PastAges.last(gone, 1003, 1010) == 1004 && PastAges.last(kept, 1003, 1010) == 1009 && PastAges.last(gone, 1006, 1010) == 1009, "it lasts up to the wrong day");
+			helper.assertTrue(PastAges.fresh(gone, 1005) && !PastAges.fresh(gone, 1006) && !PastAges.fresh(kept, 1005), "it's new on the wrong day");
+			store.thin(day -> PastDays.near(day, 1000, 1010) == day, 1010).join();
+			helper.assertTrue(store.stood(gone, 4, 1000).join().at(0, 0, 0).is(Blocks.OAK_PLANKS) && store.stood(gone, 4, 1005).join().at(0, 0, 0).is(Blocks.STONE), "thinning mixed the lands up");
+		} finally {
+			PastAges.set(before);
+		}
+		Path region = Files.createDirectories(folder.resolve("region"));
+		ChunkPos pos = new ChunkPos(-33, 5);
+		CompoundTag tag = new CompoundTag();
+		tag.putString("Status", "minecraft:full");
+		try (RegionFile file = new RegionFile(new RegionStorageInfo("test", Level.OVERWORLD, "chunk"), region.resolve("r.-2.0.mca"), region, false); var out = file.getChunkDataOutputStream(pos)) {
+			NbtIo.write(tag, out);
+		}
+		helper.assertTrue(tag.equals(PangaeaDisk.read(region, pos)) && PangaeaDisk.read(region, new ChunkPos(-32, 5)) == null && PangaeaDisk.read(region, new ChunkPos(5, 5)) == null,
+			"land lying on the disk isn't read as it was written: " + PangaeaDisk.read(region, pos));
+		helper.succeed();
+	}
+
+	/** When there's no more room the older days are thinned: every fifth is as it was, and it takes less room. */
+	@GameTest
+	public void olderDaysAreThinned(GameTestHelper helper) throws IOException {
+		Path folder = Files.createTempDirectory("past-thin");
+		List<Block> each = List.of(Blocks.STONE, Blocks.DIRT, Blocks.OAK_PLANKS, Blocks.GLASS, Blocks.BRICKS, Blocks.SAND, Blocks.CLAY);
+		long chunk = ChunkPos.pack(-3, 70), quiet = ChunkPos.pack(-4, 70);
+		long before;
+		try (PastStore store = PastStore.open(folder)) {
+			for (int day = 1; day <= 40; day++) {
+				store.keep(chunk, 4, day, () -> of(Blocks.AIR.defaultBlockState())).join();
+				int now = day;
+				store.keep(chunk, 5, day, () -> of(each.get(now % each.size()).defaultBlockState())).join();
+				store.walked(day, new UUID(1L, 2L), List.of(new PastStore.Step(day * 24000, 0.0F, 64.0F, 0.0F, (byte) 0, (byte) 0, (byte) 0)));
+			}
+			store.keep(quiet, 5, 17, () -> of(Blocks.GOLD_BLOCK.defaultBlockState())).join();
+			store.settled().join();
+			before = store.size();
+			store.thin(day -> PastDays.near(day, 2, 30) == day, 30).join();
+			helper.assertTrue(store.size() < before * 2 / 3, "it takes " + store.size() + " of " + before + " bytes still");
+		}
+		try (PastStore store = PastStore.open(folder)) {
+			for (int day = 2; day <= 40; day++) {
+				if (PastDays.near(day, 2, 30) == day) {
+					PastSection then = store.stood(chunk, 5, day).join();
+					helper.assertTrue(then != null && then.at(0, 0, 0).is(each.get(day % each.size())), "day " + day + " isn't as it was");
+					helper.assertTrue(store.walk(day, new UUID(1L, 2L)).join().size() == 1, "nobody walked on day " + day);
+				} else {
+					helper.assertTrue(store.walk(day, new UUID(1L, 2L)).join().isEmpty(), "somebody's still about on day " + day);
+				}
+			}
+			helper.assertTrue(store.stood(quiet, 5, 10).join().at(0, 0, 0).is(Blocks.GOLD_BLOCK), "a copy that a day still there needs is gone");
+		}
+		helper.assertTrue(PastDays.near(13, 2, 30) == 10 && PastDays.near(4, 2, 30) == 2 && PastDays.near(31, 2, 30) == 31, "a thinned day leads to the wrong one");
+		helper.assertTrue(PastDays.thinTo(Integer.MIN_VALUE, 3, 100) == 50 && PastDays.thinTo(50, 3, 100) == 75 && PastDays.thinTo(90, 3, 100) == 90, "they're thinned up to the wrong day");
 		helper.succeed();
 	}
 
