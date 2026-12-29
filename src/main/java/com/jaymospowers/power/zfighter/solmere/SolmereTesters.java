@@ -38,7 +38,7 @@ import org.jspecify.annotations.Nullable;
  * fight"): their name and face, what came of it and how much they have trained for it are kept on the player ({@link Rival}).</li>
  * </ul>
  */
-final class SolmereTesters {
+public final class SolmereTesters {
 	/** Between two of them (ticks), give or take a quarter; how long being turned away is talked about; how soon one who was missed tries again. */
 	static final long EVERY = 20 * 24000L, TALKED_OF = 10 * 24000L, MISSED = 24000L;
 	/** How long one looks for you, and how long they wait for an answer (ticks). */
@@ -122,6 +122,11 @@ final class SolmereTesters {
 			}
 		}
 		return null;
+	}
+
+	/** Whether {@code npc} has come to test {@code player}. */
+	public static boolean visits(ServerPlayer player, LivingEntity npc) {
+		return player.getUUID().equals(whose(npc));
 	}
 
 	/** Whether they still talk of {@code player} having turned one away. */
@@ -243,6 +248,8 @@ final class SolmereTesters {
 			t.since = level.getGameTime();
 			SolmereArms.show(mob, SolmereArms.OUT);
 			Solmeri.say(mob, greets(player, mob));
+		} else if (Solmeri.aloft(player)) {
+			Solmeri.beside(mob, player);
 		} else if (!Brawl.flying(mob)) {
 			mob.getNavigation().stop();
 		}
@@ -291,6 +298,8 @@ final class SolmereTesters {
 		List<Option> options = new ArrayList<>();
 		boolean theirs = id.equals(player.getUUID());
 		if (theirs) {
+			options.add(Option.of("talk.jaymospowers.solmeri.ask.test_why", true, () -> ZFighterNpcs.ask(player, npc, Solmeri.line(npc, "test.why", 3),
+				List.of(Option.of("talk.jaymospowers.zfighter.back", true, () -> talk(player, npc))))));
 			options.add(Option.of("talk.jaymospowers.solmeri.ask.test_yes", !SolmereDuel.dueling(npc), () -> accept(player, npc)));
 			options.add(Option.of("talk.jaymospowers.solmeri.ask.test_no", !SolmereDuel.dueling(npc), () -> refuse(player, npc)));
 		}

@@ -106,6 +106,9 @@ final class Crossroads {
 	private static final long WAIT = 20L * 90, LEAVE = 20L * 25;
 	private static final long AGAIN = 6000L;
 	private static final double TALK = 4.0;
+	/** They stop this far ahead of you (blocks), and give up getting round in front of you after this many steps (half seconds) beside you. */
+	private static final double AHEAD = 2.5;
+	private static final int ROUND = 8;
 	private static final int REPUTATION = -3;
 	static final String TAG = "jaymoskingdoms.crossroads";
 
@@ -138,6 +141,8 @@ final class Crossroads {
 		final UUID who;
 		final long until;
 		boolean met, chosen;
+		/** Steps spent near the player but not yet in front of them. */
+		int beside;
 
 		Live(Road road, @Nullable Due due, ServerLevel level, UUID who, long until) {
 			this.road = road;
@@ -199,6 +204,13 @@ final class Crossroads {
 
 	private static void tick(MinecraftServer server) {
 		int tick = server.getTickCount();
+		for (Map.Entry<UUID, Live> e : LIVE.entrySet()) {
+			// (their own mind would walk them off again: they stand and face you till the scene is over)
+			ServerPlayer player = e.getValue().met ? server.getPlayerList().getPlayer(e.getKey()) : null;
+			if (player != null && player.level() == e.getValue().level && e.getValue().level.getEntity(e.getValue().who) instanceof Villager v) {
+				Conversations.still(v, player);
+			}
+		}
 		if (tick % 10 == 0 && !LIVE.isEmpty()) {
 			for (UUID id : List.copyOf(LIVE.keySet())) {
 				step(server.getPlayerList().getPlayer(id), id, LIVE.get(id));
@@ -222,6 +234,9 @@ final class Crossroads {
 		Entity e = live.level.getEntity(live.who);
 		if (player == null || player.level() != live.level || !(e instanceof Villager v) || !v.isAlive() || Downed.isDowned(v)) {
 			LIVE.remove(id);
+			if (e instanceof Villager v) {
+				Conversations.hold(v, false);
+			}
 			LEAVING.add(new Leaving(live.level, live.who, live.level.getGameTime() + LEAVE));
 			return;
 		}
@@ -236,14 +251,19 @@ final class Crossroads {
 			return;
 		}
 		if (v.distanceTo(player) > TALK || !v.hasLineOfSight(player)) {
-			TaleScenes.walkTo(v, player.position(), 0.75F);
+			live.beside = 0;
+			TaleScenes.walkTo(v, ahead(player), 0.75F);
 			return;
 		}
-		v.getNavigation().stop();
-		v.getLookControl().setLookAt(player);
+		if (!before(player, v) && live.beside++ < ROUND) {
+			TaleScenes.walkTo(v, ahead(player), 0.75F);
+			return;
+		}
+		Conversations.still(v, player);
 		String scene = "cross_" + live.road.key() + (live.due == null ? "" : live.due.kind() ? "_back_kind" : "_back_cruel");
 		if (StoryScenes.play(player, scene, v.getEyePosition())) {
 			live.met = true;
+			Conversations.hold(v, true);
 			Past past = player.getAttachedOrElse(PAST, Past.NONE);
 			List<String> met = new ArrayList<>(past.met());
 			if (live.due == null) {
@@ -253,9 +273,27 @@ final class Crossroads {
 		}
 	}
 
+	/** Which way {@code player} faces, level. */
+	private static Vec3 facing(ServerPlayer player) {
+		return Vec3.directionFromRotation(0.0F, player.getYRot());
+	}
+
+	/** The spot in front of {@code player} to come and stand on, or theirs if something is in the way of it. */
+	private static Vec3 ahead(ServerPlayer player) {
+		Vec3 to = facing(player).scale(AHEAD);
+		return player.level().noCollision(player, player.getBoundingBox().move(to.x, 0.5, to.z)) ? player.position().add(to) : player.position();
+	}
+
+	/** Whether {@code v} is in front of {@code player}, where they'd see them. */
+	static boolean before(ServerPlayer player, Entity v) {
+		Vec3 to = v.position().subtract(player.position()).horizontal();
+		return to.lengthSqr() < 0.01 || to.normalize().dot(facing(player)) > 0.5;
+	}
+
 	/** They walk off, and are gone a little after. */
 	private static void leave(ServerPlayer player, Live live, Villager v) {
 		LIVE.remove(player.getUUID());
+		Conversations.hold(v, false);
 		LEAVING.add(new Leaving(live.level, live.who, live.level.getGameTime() + LEAVE));
 		if (!live.met && live.due != null) {
 			// (never got to say it: tried again a while later)

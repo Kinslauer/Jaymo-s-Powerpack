@@ -442,6 +442,37 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle ringFallen;
+	private static boolean lookedForRings;
+
+	/**
+	 * One who may have had a ring of power has fallen at {@code at} by a player's hand: a patron's champion ({@link Patron#key}), a barrow's lord
+	 * ({@code "barrow"}) or the great necromancer, for good ({@code "necromancer"}). Powers' {@code baubles.rings.PowerRings} says whether one is
+	 * left there; false without Powers.
+	 */
+	public static boolean ringFalls(net.minecraft.server.level.ServerLevel level, net.minecraft.world.phys.Vec3 at, String who) {
+		if (!lookedForRings) {
+			lookedForRings = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					ringFallen = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.baubles.rings.PowerRings"), "fallen",
+						java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.server.level.ServerLevel.class, net.minecraft.world.phys.Vec3.class, String.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Jaymo's Powers' rings of power aren't there (older Powers?)", e);
+				}
+			}
+		}
+		if (ringFallen == null) {
+			return false;
+		}
+		try {
+			return (boolean)ringFallen.invokeExact(level, at, who);
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.warn("Jaymo's Powers couldn't leave a ring of power ({})", who, e);
+			return false;
+		}
+	}
+
 	private static java.lang.invoke.@Nullable MethodHandle wreathWorn;
 	private static Object @Nullable [] wreaths;
 	private static boolean lookedForWreaths;
@@ -618,6 +649,18 @@ public final class PowersCompat {
 	/** {@code by} killed him for good. */
 	public static void orchestratorSlain(net.minecraft.server.level.ServerPlayer by) {
 		orchestrator("slain", net.minecraft.server.level.ServerPlayer.class, by, null);
+	}
+
+	/** {@code by} has beaten the Gatekeeper in earnest: his finish is theirs at Powers' Rig Forge ({@code rig.RigFinish}). */
+	public static void gatekeeperBeaten(net.minecraft.server.level.ServerPlayer by) {
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Class.forName("com.jaymospowers.rig.RigFinish").getMethod("beatGatekeeper", net.minecraft.server.level.ServerPlayer.class).invoke(null, by);
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't give the Gatekeeper's Rig finish (older Powers?)", e);
+		}
 	}
 
 	/** Whether it's undone; if not, whose yes it still waits for. */
@@ -6515,6 +6558,33 @@ public final class PowersCompat {
 			return (boolean)zfighterTalk.invoke(player, speaker);
 		} catch (Throwable e) {
 			JaymosKingdoms.LOGGER.warn("Couldn't talk with {}", speaker.getName().getString(), e);
+			return false;
+		}
+	}
+
+	private static java.lang.invoke.@Nullable MethodHandle zfighterVisits;
+	private static boolean lookedForZFighterVisits;
+
+	/** Whether {@code speaker} has come to see {@code player} about something (Powers' {@code ZFighterNpcs.visits}). False without Powers. */
+	public static boolean zfighterVisits(net.minecraft.server.level.ServerPlayer player, LivingEntity speaker) {
+		if (!lookedForZFighterVisits) {
+			lookedForZFighterVisits = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					zfighterVisits = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.power.zfighter.ZFighterNpcs"), "visits",
+						java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.server.level.ServerPlayer.class, LivingEntity.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' Z Fighter visits (older Powers?)", e);
+				}
+			}
+		}
+		if (zfighterVisits == null) {
+			return false;
+		}
+		try {
+			return (boolean)zfighterVisits.invoke(player, speaker);
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't ask what {} came for", speaker.getName().getString(), e);
 			return false;
 		}
 	}

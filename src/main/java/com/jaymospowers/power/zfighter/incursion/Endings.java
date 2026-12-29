@@ -82,6 +82,7 @@ public final class Endings {
 		Map<UUID, Float> deeds = Falls.deeds(server, state.target());
 		Answer.over(server, state.target(), false, !deeds.isEmpty(), true);
 		Aftermath.write(server, state, Aftermath.PUSHED, deeds.keySet());
+		com.jaymospowers.power.zfighter.others.DoorThings.spared(server, state, deeds.keySet());
 		boolean living = state.what() == Incursion.Kind.LIVING;
 		Pace.stopped(server);
 		over(server, state, false, deeds, deeds, living ? SAVED : STOPPED, living ? "message.jaymospowers.incursion.pushed" : "message.jaymospowers.incursion.pushed_dead");

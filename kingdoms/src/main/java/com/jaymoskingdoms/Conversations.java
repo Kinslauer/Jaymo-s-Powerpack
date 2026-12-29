@@ -910,7 +910,8 @@ public final class Conversations {
 	static void still(Mob mob, ServerPlayer player) {
 		mob.getNavigation().stop();
 		Vec3 motion = mob.getDeltaMovement();
-		mob.setDeltaMovement(0.0, Math.min(motion.y, 0.0), 0.0);
+		// (one hovering beside a flyer stays at that height)
+		mob.setDeltaMovement(0.0, mob.isNoGravity() ? 0.0 : Math.min(motion.y, 0.0), 0.0);
 		if (mob.getBrain().checkMemory(MemoryModuleType.WALK_TARGET, MemoryStatus.REGISTERED)) {
 			mob.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
 		}
@@ -928,7 +929,7 @@ public final class Conversations {
 	}
 
 	/** Held still (no walking, no jumping) while the talk runs, or let go. */
-	private static void hold(LivingEntity entity, boolean on) {
+	static void hold(LivingEntity entity, boolean on) {
 		for (AttributeInstance a : new AttributeInstance[] {entity.getAttribute(Attributes.MOVEMENT_SPEED), entity.getAttribute(Attributes.JUMP_STRENGTH)}) {
 			if (a == null) {
 				continue;

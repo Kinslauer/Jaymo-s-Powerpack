@@ -109,7 +109,7 @@ public final class RigCloak {
         ServerLevel level = player.level();
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.5F, 1.8F);
         // initial shimmer
-        MagicFx.ring(level, player.position().add(0.0, 0.1, 0.0), SHIMMER_RING, CLOAK_COLOR);
+        MagicFx.ring(level, player.position().add(0.0, 0.1, 0.0), SHIMMER_RING, RigFinish.fx(player, CLOAK_COLOR));
         RigMind.say(player, "cloak_on", 1.2F);
         // mobs on you lose you
         for (net.minecraft.world.entity.Mob mob : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, player.getBoundingBox().inflate(LOSE_RANGE),
@@ -142,7 +142,7 @@ public final class RigCloak {
         // the hit lands with the ambush multiplier
         target.hurtServer(level, source, baseDamage * AMBUSH_MULTIPLIER);
         level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 0.8F, 1.4F);
-        MagicFx.blast(level, target.position().add(0.0, target.getBbHeight() * 0.5, 0.0), 0.7F, CLOAK_COLOR);
+        MagicFx.blast(level, target.position().add(0.0, target.getBbHeight() * 0.5, 0.0), 0.7F, RigFinish.fx(player, CLOAK_COLOR));
         RigMind.say(player, "ambush", 1.6F);
         return true;
     }
@@ -170,8 +170,8 @@ public final class RigCloak {
         if (++state.shimmerTicks >= SHIMMER_EVERY) {
             state.shimmerTicks = 0;
             ServerLevel level = player.level();
-            MagicFx.ring(level, player.position().add(0.0, 0.1, 0.0), SHIMMER_RING, CLOAK_COLOR);
-            level.sendParticles(MagicFx.miasma(CLOAK_COLOR, 0.5F), player.getX(), player.getY() + 1.0, player.getZ(), 8, 0.3, 0.3, 0.3, 0.01);
+            MagicFx.ring(level, player.position().add(0.0, 0.1, 0.0), SHIMMER_RING, RigFinish.fx(player, CLOAK_COLOR));
+            level.sendParticles(MagicFx.miasma(RigFinish.fx(player, CLOAK_COLOR), 0.5F), player.getX(), player.getY() + 1.0, player.getZ(), 8, 0.3, 0.3, 0.3, 0.01);
         }
     }
 

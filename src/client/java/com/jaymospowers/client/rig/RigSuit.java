@@ -201,8 +201,13 @@ public final class RigSuit {
 		JaymosPowers.id("textures/entity/rig/suit_glow_woven.png")};
 	/** A finish's painted layer ({@link RigFinish}'s order; none for the first), and which of them are drawn lit. */
 	static final Identifier[] FINISH_TEXTURES = {null, JaymosPowers.id("textures/entity/rig/finish_deepwalker.png"),
-		JaymosPowers.id("textures/entity/rig/finish_skybreaker.png"), JaymosPowers.id("textures/entity/rig/finish_last_stand.png")};
-	static final boolean[] FINISH_LIT = {false, true, false, false};
+		JaymosPowers.id("textures/entity/rig/finish_skybreaker.png"), JaymosPowers.id("textures/entity/rig/finish_last_stand.png"),
+		JaymosPowers.id("textures/entity/rig/finish_gatekeeper.png")};
+	static final boolean[] FINISH_LIT = {false, true, false, false, false};
+	/** The Gatekeeper's finish covers the whole suit, so it has its own lights, in greys for the lights' colour to tint (white, unless the Forge gave it others). */
+	static final Identifier KEEPER_LIGHTS = JaymosPowers.id("textures/entity/rig/finish_gatekeeper_lights.png");
+	/** The order its lights are drawn in: over the finish, which is over the second colour. */
+	private static final int LIGHTS_OVER = 3;
 	static final Identifier TRIM_TEXTURE = JaymosPowers.id("textures/entity/rig/suit_trim.png");
 	/**
 	 * The paintable sheets ({@code tools/gen_rig_paint.py}): each frame's plates in light greys for a plates paint to tint
@@ -531,6 +536,12 @@ public final class RigSuit {
 			state.feetEquipment = ItemStack.EMPTY;
 		}
 		boolean preview = previewFrame != null && player == net.minecraft.client.Minecraft.getInstance().player;
+		// the Gatekeeper's finish: white lights, unless the Forge gave it others (a strapped or implanted Core's too)
+		int keeper = preview ? -1 : RigFinish.lights(player);
+		if (lights < 0) {
+			lights = finish == RigFinish.GATEKEEPER && keeper < 0 ? RigFinish.KEEPER_LIGHTS : keeper;
+		}
+		state.setData(RigBackClient.LIT, finish == RigFinish.GATEKEEPER || keeper >= 0 ? lights : null);
 		// an Octo Core under a chestplate (strapped on in the back slot, or a chestplate built into it): the reactor shows on
 		// the front, over the chestplate; built in, the chestplate is drawn in the Core's plates' place
 		boolean through = !preview && !state.isInvisible && RigOctoClient.throughChest(player);
@@ -568,6 +579,8 @@ public final class RigSuit {
 		state.setData(GLOW, ages == null ? null : woven(frame, player, RigOctoClient.powerLight(player, (float)time, glow(reactor ? HAND_AGE : ages[Rig.Piece.CORE.ordinal()], (float)time))));
 		state.setData(CHARGE, ages == null ? null : charge(player, (float)time));
 		if (ages != null) {
+			// the Gatekeeper's cowl and cloak, in his finish (RigKeeperCloak)
+			RigKeeperCloak.extract(player, state);
 			// the back rig's vanes, legs and pincers (RigBackClient)
 			RigBackClient.extract(player, state, partialTicks);
 			// the Octo Core's four arms (RigOctoClient)
@@ -791,23 +804,26 @@ public final class RigSuit {
 				tint(under & 0xFFFFFF));
 		}
 		Integer lights = stack.get(Rig.LIGHTS);
-		Identifier glowSheet = lights == null ? GLOW_TEXTURES[frame] : LIGHTS_TEXTURE;
-		int glowFull = woven(RigFrame.of(stack), player, lights == null ? 0xFFFFFFFF : tint(lights & 0xFFFFFF));
 		int finish = RigFinish.of(stack);
+		boolean keeper = finish == RigFinish.GATEKEEPER;
+		Identifier glowSheet = keeper ? KEEPER_LIGHTS : lights == null ? GLOW_TEXTURES[frame] : LIGHTS_TEXTURE;
+		int glowFull = woven(RigFrame.of(stack), player, lights == null ? 0xFFFFFFFF : tint(lights & 0xFFFFFF));
+		// (his covers the whole arm, so it goes over the second colour, and the lights over it)
+		var over = keeper ? collector.order(LIGHTS_OVER) : collector;
 		if (finish != RigFinish.NONE) {
-			collector.submitModelPart(sleeve, poseStack, FINISH_LIT[finish] ? RenderTypes.eyes(FINISH_TEXTURES[finish])
+			(keeper ? collector.order(2) : collector).submitModelPart(sleeve, poseStack, FINISH_LIT[finish] ? RenderTypes.eyes(FINISH_TEXTURES[finish])
 				: RenderTypes.entityCutout(FINISH_TEXTURES[finish]), light, OverlayTexture.NO_OVERLAY, null, 0xFFFFFFFF);
 		}
-		collector.submitModelPart(sleeve, poseStack, RenderTypes.eyes(glowSheet), light, OverlayTexture.NO_OVERLAY, null, glowFull);
+		over.submitModelPart(sleeve, poseStack, RenderTypes.eyes(glowSheet), light, OverlayTexture.NO_OVERLAY, null, glowFull);
 		float time = player.level().getGameTime() + minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		float[] charge = charge(player, time);
 		if (charge != null && (int)charge[0] == Rig.Piece.ARMS.ordinal()) {
 			if (charge[1] > 0.02F) {
-				collector.submitModelPart(sleeve, poseStack, RenderTypes.eyes(glowSheet), light, OverlayTexture.NO_OVERLAY, null,
+				over.submitModelPart(sleeve, poseStack, RenderTypes.eyes(glowSheet), light, OverlayTexture.NO_OVERLAY, null,
 					lit(glowFull, grey(charge[1])));
 			}
 			if (charge[2] > 0.02F) {
-				collector.submitModelPart(sleeve, poseStack, RenderTypes.eyes(TEXTURES[frame]), light, OverlayTexture.NO_OVERLAY, null, grey(charge[2]));
+				over.submitModelPart(sleeve, poseStack, RenderTypes.eyes(TEXTURES[frame]), light, OverlayTexture.NO_OVERLAY, null, grey(charge[2]));
 			}
 		}
 	}
@@ -869,30 +885,34 @@ public final class RigSuit {
 			}
 			Integer glow = state.getData(GLOW);
 			Integer lights = state.getData(LIGHTS);
+			// (the Gatekeeper's finish covers the whole suit: his own lights, and all of them over it)
+			boolean keeper = finish != null && finish == RigFinish.GATEKEEPER;
+			int over = keeper ? LIGHTS_OVER : 1;
 			// the lights: the frame's own glow, or every light in the colour the Forge gave them
-			Identifier glowSheet = lights == null ? GLOW_TEXTURES[frame] : nano != null ? nano.lights() : LIGHTS_TEXTURE;
+			Identifier glowSheet = keeper ? KEEPER_LIGHTS : lights == null ? GLOW_TEXTURES[frame] : nano != null ? nano.lights() : LIGHTS_TEXTURE;
 			int glowFull = lights == null ? 0xFFFFFFFF : tint(lights);
-			collector.order(1).submitModel(suit, state, poseStack, RenderTypes.eyes(glowSheet), lightCoords, OverlayTexture.NO_OVERLAY,
+			collector.order(over).submitModel(suit, state, poseStack, RenderTypes.eyes(glowSheet), lightCoords, OverlayTexture.NO_OVERLAY,
 				glow == null ? glowFull : lit(glowFull, glow), null, 0);
 			float[] charge = state.getData(CHARGE);
 			if (charge != null) {
 				// the piece that charges burns brighter over its own lights, and its plates flash white as the shot leaves
 				Suit piece = (slimArms ? this.slimParts : this.wideParts)[Mth.clamp((int)charge[0], 0, PIECES.length - 1)];
 				if (charge[1] > 0.02F) {
-					collector.order(1).submitModel(piece, state, poseStack, RenderTypes.eyes(glowSheet), lightCoords, OverlayTexture.NO_OVERLAY,
+					collector.order(over).submitModel(piece, state, poseStack, RenderTypes.eyes(glowSheet), lightCoords, OverlayTexture.NO_OVERLAY,
 						lit(glowFull, grey(charge[1])), null, 0);
 				}
 				if (charge[2] > 0.02F) {
-					collector.order(1).submitModel(charge[3] > 0.5F ? suit : piece, state, poseStack, RenderTypes.eyes(TEXTURES[frame]), lightCoords,
+					collector.order(over).submitModel(charge[3] > 0.5F ? suit : piece, state, poseStack, RenderTypes.eyes(TEXTURES[frame]), lightCoords,
 						OverlayTexture.NO_OVERLAY, grey(charge[2]), null, 0);
 				}
 			}
 			Integer trim = state.getData(TRIM);
 			if (trim != null) {
 				// the trim, painted: its plates alone, in the trim colour, lit
-				collector.order(1).submitModel(suit, state, poseStack, RenderTypes.eyes(TRIM_TEXTURE), lightCoords, OverlayTexture.NO_OVERLAY,
+				collector.order(over).submitModel(suit, state, poseStack, RenderTypes.eyes(TRIM_TEXTURE), lightCoords, OverlayTexture.NO_OVERLAY,
 					0xFF000000 | trim, null, 0);
 			}
+			RigKeeperCloak.submit(poseStack, collector, lightCoords, state);
 			RigBackClient.submit(poseStack, collector, lightCoords, state, parent);
 			RigOctoClient.submit(poseStack, collector, lightCoords, state, parent);
 		}

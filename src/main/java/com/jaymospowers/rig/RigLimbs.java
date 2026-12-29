@@ -167,7 +167,7 @@ public final class RigLimbs {
 		Vec3 right = new Vec3(-Math.cos(yaw), 0.0, -Math.sin(yaw));
 		double side = part == Dismember.LEFT_ARM ? -1.0 : 1.0;
 		Vec3 from = eye.add(look.scale(PALM_AHEAD)).add(right.scale(side * PALM_OUT)).add(0.0, -PALM_DOWN, 0.0);
-		int color = color(frame);
+		int color = RigFinish.fx(player, color(frame));
 		MagicFx.beam(level, from, end, frame == RigFrame.SIEGE ? 0.14F : 0.07F, color, 5);
 		MagicFx.blast(level, end, 0.45F, color);
 		if (frame != RigFrame.SHADE) {
@@ -209,7 +209,7 @@ public final class RigLimbs {
 		ServerLevel level = player.level();
 		Vec3 flat = flatLook(player);
 		Vec3 feet = player.position();
-		int color = color(frame);
+		int color = RigFinish.fx(player, color(frame));
 		double up = HOP_UP * (frame == RigFrame.SCRAP ? SCRAP_HOP : 1.0);
 		Vec3 push = flat.scale(HOP_FORWARD);
 		player.setDeltaMovement(push.x, up, push.z);
@@ -233,7 +233,7 @@ public final class RigLimbs {
 			ServerLevel level = player.level();
 			Vec3 flat = flatLook(player);
 			Vec3 look = player.getLookAngle();
-			int color = color(frame);
+			int color = RigFinish.fx(player, color(frame));
 			// the flick carries the body after the heel: a step on the ground, a lunge in the air
 			double forward = player.onGround() ? KICK_STEP : KICK_FORWARD;
 			player.setDeltaMovement(flat.x * forward, Math.max(player.getDeltaMovement().y, player.onGround() ? 0.0 : 0.1), flat.z * forward);
@@ -274,7 +274,7 @@ public final class RigLimbs {
 	private static void roundhouse(ServerPlayer player, RigFrame frame) {
 		RigMoves.start(player, RigMoves.ROUNDHOUSE);
 		RigActives.stateOf(player);
-		int color = color(frame);
+		int color = RigFinish.fx(player, color(frame));
 		int fire = RigMoves.ROUNDHOUSE_FIRE;
 		// the turn, a tick at a time: the glowing heel's trail round the wearer and steam off the leg
 		for (int i = 1; i <= fire + 2; i++) {

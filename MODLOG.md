@@ -21053,3 +21053,65 @@ Built, and its test passes; not seen in play. The name may still change (`lang/p
 - The lord and the witch are harder to kill with it on (240 and 200 health). A tyrant saved with the world has his on again after a restart.
 - A wreath and suit on somebody in armour are drawn over the armour, on a mob as on a player.
 - Tested in game tests (`VillainWreathsTests`, `WrothTests`); not played.
+
+## 0.40.14 (2026-12-29): The four wreaths villains had first can call you too (#4383)
+
+- **Crimson Wrath, Amber Dread, Ochre Avarice and Ashen Eclipse** come to somebody by what they've done, as the other five do, but only once
+  they're free: not while their villain, the Gatekeeper or a player has them. Without Kingdoms (and MCA for two of them) they're free from the start.
+- **What draws them** (`WreathDeeds`; never told to anybody): fire for Wrath, lightning and storms for Dread, blood for Avarice, death and the
+  deep dark for Eclipse. Four or five kinds each beside the lightning Dread shares with Mercy, and no one kind can do it in under three days.
+- **Eclipse calls only those who have died in the deep dark**, or been left for dead there.
+- **In a hardcore world**, a death that would have been your last has an even chance of being answered by Eclipse (`WreathCalls.raises`, from
+  `Mortality`): you get up where you fell, whole, at half your health, with it on and bonded (unless three
+  other things you wear or hold are bonded already: then you let one go first, as ever). Only while nobody has it, never to somebody who
+  carries another wreath, and never from an execution, lava, the void or a beheading. What was in the amulet slot goes to the pack.
+- It heals whatever was killing you too: a body cut in two, venom, wet lungs, withering. A weapon stuck in you falls at your feet.
+- Tested in game tests (`WreathCallsTests`); not played, and never tried in a real hardcore world.
+
+## 0.40.15 (2026-12-29): twenty rings of power (#4388)
+
+- **Twenty rings** after Hummel009's The Rings of Power (GPL v3, its pictures, our names): baubles for either ring slot, epic, found and never made, and nothing till a rest bonds them. There is one of each in the world: while it's out no other is found, and one destroyed can be found again.
+- The **Unseen Band** hides you, the **Emberheart Ring** keeps fire off and the **High Wind Ring** gives Speed II and Jump Boost II, as in the mod. The **Calm Sea Ring** breathes under water and heals slowly in it.
+- **Seven patrons' rings**: dig a tenth faster, a little less hurt, and something of the patron's own (slower hunger, half the wear, less hurt while wet, harder arrows, less from the undead, healing under the sun, half from blasts).
+- **Nine dead kings' rings**: hit half a heart harder and something of the king's own (weakness, cold, an outline on whoever hurts you, harder below half health, poison, unnoticed in the dark, harder from the saddle, a great fifth hit, harder wolves). Always cursed as they're found; the Unseen Band always clings.
+- **Every ring wakes** when you're hurt to below a quarter health: four more hearts and quick healing for 10 seconds, once a Minecraft day.
+- Emberheart in bastion treasure, Calm Sea in sunken palaces and buried treasure, High Wind in harpy nests and End city treasure (1 chest in 12); the rest come with Jaymo's Kingdoms.
+- `baubles/rings/` (PowerRing, PowerRingItem, PowerRings, RingEffects, three mixins), `Baubles.RING_SLOTS`; docs/Power-Rings.md; credits screen, LICENSE and pack page. Game tests in `PowerRingTests`. Not played: the look on the hand, the chest rates and the balance are unseen.
+
+## 0.40.16 (2026-12-29): the Gatekeeper's ray on a body (#4390)
+
+- His Disintegration Ray (Kingdoms) takes its share of the whole body and no one part, and isn't halved for players: it's a share of their life already. Tags `jaymospowers:spreads` and `keeps_pace`.
+
+## 0.40.17 (2026-12-29): The Gatekeeper's Rig finish, with his cowl and cloak (#4385)
+
+- **A fifth finish at the Rig Forge, "Gatekeeper"** (`rig/RigFinish.GATEKEEPER`): dark gunmetal over the whole suit, thin white seams along the plates' lower edges, two white slits for eyes, white jets and no light on the chest. It's yours once you've beaten the Gatekeeper when he fights in earnest (Kingdoms calls `RigFinish.beatGatekeeper`), whatever you wore; everything in creative.
+- **His cowl and cloak come with it** (client `rig/RigKeeperCloak`): the cloak hangs from the Core as cloth (`ClothCape`) and the cowl stands over the Helm. They come down once their piece is built. Raise the faceplate, or take the Helm off, and the cowl drops onto the shoulders. A worn backpack or another cape takes the cloak's place.
+- **All it does is white too**, as if you'd picked white lights at the Forge (`RigFinish.fx`): beams, bolts, thruster flames and trails, rings, drones, the Woven suit's shockwave, the back rig (`back_lights.png`) and the Octo arms. An Octo Core strapped on the back or a Reactor Implant in this finish counts. Pick another lights' colour at the Forge and they all take that. Every other finish looks as it did.
+- Not changed by it: overcharge and absorb gold, the helmet's display, Minecraft's own flames and sparks, the HD flash at the Unibeam's mouth (the beam is white already) and the HD thruster and missile bursts (their colours are baked in), and the Forge, stand and implant machines.
+- It covers the plates and the second colour, so those paints don't show under it. A lights' colour and a trim paint do.
+- Painted by `tools/gen_rig_finishes.py` (`finish_gatekeeper*.png`, `gatekeeper_cloak.png`), all our own.
+- Built, and the real boxes and textures drawn outside the game (`art/gatekeeper_rig_finish-render.png`). Not seen in the game.
+
+## 0.40.18 (2026-12-29): the Solmeri say why they came, and space by eye (#4397)
+
+- **Space with nothing to read it by** has no brackets, names, levels or distances. Those need a pod or ship round you, the Rig's Helm, a nanite suit's visor, a scouter or the brass eyepiece (no other implant counts).
+- Without one, **home seen from near by in deep space stays the planet of the high sky**, sliding on from where it was, instead of swapping to a brown, clouded ball as you cross. It turns into the ball with its real land from about 265 to 480 blocks out.
+- **A Solmeri who came to duel you** can be asked "Why did you come here?", and hovers beside you if you're in the air. So does the one who comes to warn you.
+- `SpaceInstruments` (looked at once a tick), `SpaceFlightClient`, `HighSkyClient` (`keptPlanet`: the same few hundred quads as the high sky's planet, only near home and in place of its land and clouds there), `ZFighterNpcs.visits`, `SolmereTesters`, `SolmereCampaign`, `Solmeri.beside`. Not seen in game.
+
+## 0.40.19 (2026-12-29): other Overworlds - the Hush, the Latchlight and the Waydial (#4393)
+
+- **The Hush** (`jaymospowers:hush`): your own hills and rivers, from the same seed, where people never came. No structure of
+  any mod's starts there, the woods have giant old trees with moss round them, the nights are quiet (monsters come out only
+  where there's no light at all), and it doesn't stack with the Aether or the Nether.
+- **Doors between worlds** (`WorldDoors`, `WayOut`): a door opens at once two blocks in front of you, even in a fight, stands
+  20 seconds from when the far side is ready, and your next is five minutes off. Anybody and anything goes through both ways
+  but bosses and whoever's riding. It reaches any world you've stood in, and the Hush. Between worlds of the same land it
+  comes out at the very spot you're standing on, else where you last stood there, always on the nearest open solid ground; if
+  that spot is sea, on the nearest shore.
+- **Spared Light**: given to everyone who helped send a living falling world home whole, or dropped by one of its champions if a
+  player kills them. With star metal, gearbrass and a lantern it makes the **Latchlight**, which asks which world; with a clock,
+  the **Waydial**, which is turned to one world (sneak and use) and opens there with nothing to choose.
+- An **Arsenal** who has gone through three doors of their own can open one with bare hands, from the Travel wheel (hold Z).
+- Whoever goes to the Wroth by a door isn't thrown out of it.
+- To look (operators): `/otherworld light`, `/otherworld hush`. Built; not played.

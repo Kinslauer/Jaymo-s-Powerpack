@@ -19,14 +19,14 @@ import net.minecraft.world.phys.Vec3;
 
 /** The ten spells the Gatekeeper has once it's himself ({@link GatekeeperSpells}): each does what it shows, and ends, and nobody's held for long or twice running. */
 public final class GatekeeperSpellTests {
-	private static void check(final GameTestHelper helper, final boolean ok, final String what, final Object... args) {
+	static void check(final GameTestHelper helper, final boolean ok, final String what, final Object... args) {
 		if (!ok) {
 			throw helper.assertionException(what, args);
 		}
 	}
 
 	/** Him at {@code x}, {@code z} on a floor of his own, in his second stage against {@code player}, with every spell. */
-	private static TheGatekeeper keeper(final GameTestHelper helper, final ServerPlayer player, final double x, final double z) {
+	static TheGatekeeper keeper(final GameTestHelper helper, final ServerPlayer player, final double x, final double z) {
 		for (int bx = 0; bx < 8; bx++) {
 			for (int bz = 0; bz < 8; bz++) {
 				helper.setBlock(new BlockPos(bx, 0, bz), Blocks.STONE);
@@ -47,7 +47,7 @@ public final class GatekeeperSpellTests {
 		return g;
 	}
 
-	private static ServerPlayer visitor(final GameTestHelper helper, final double x, final double z) {
+	static ServerPlayer visitor(final GameTestHelper helper, final double x, final double z) {
 		final ServerPlayer player = SolmeriTests.visitor(helper, new Vec3(x, 1.0, z));
 		loaded(player);
 		return player;
@@ -59,7 +59,7 @@ public final class GatekeeperSpellTests {
 	}
 
 	/** One spell begun; once it's done he only stands there. */
-	private static void casts(final GameTestHelper helper, final TheGatekeeper g, final int spell) {
+	static void casts(final GameTestHelper helper, final TheGatekeeper g, final int spell) {
 		g.behaviors().start(spell);
 		helper.onEachTick(() -> {
 			if (!g.isRemoved() && g.behaviorState() != spell) {
@@ -70,7 +70,7 @@ public final class GatekeeperSpellTests {
 	}
 
 	/** Whether {@code player} has been hurt since last asked; they're whole again after, and can be hurt again at once. */
-	private static boolean struck(final ServerPlayer player) {
+	static boolean struck(final ServerPlayer player) {
 		final boolean hurt = player.getHealth() < player.getMaxHealth();
 		player.setHealth(player.getMaxHealth());
 		player.damageCooldownTime = 0;

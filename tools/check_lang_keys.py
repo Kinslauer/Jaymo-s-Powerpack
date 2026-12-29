@@ -41,6 +41,8 @@ TEMPERS = 'kingdoms/src/main/java/com/jaymoskingdoms/Tempers.java'
 # (key with {0}, {1}... for the glued values, one list of values for each). Tempers.say: every temper whose round calls
 # it (purist and noble tyrant speak their own lines), nextInt(4).
 FAMILIES = [
+	# GatekeeperCombinations.Combination
+	('combination.jaymoskingdoms.gatekeeper.{0}', [['storm_lance', 'judgement', 'thunder_passage', 'dread_arrival', 'storm_field', 'lightning_bands', 'legion_volley', 'wrath_of_the_realm', 'sovereign_field', 'reckoning', 'conquest', 'hellstorm', 'siegebreaker', 'shatterpoint', 'iron_tempest', 'gravewell', 'missile_storm', 'ruin_beam', 'tyrants_grasp', 'total_dominion', 'event_horizon', 'thunderhead', 'life_thief', 'sonic_boom', 'shackled_storm', 'blink_strike', 'gatekeeper_wrath']]),
 	# SkyTalk: what's said of the pace (nextInt(REMARKS = 2)) and of the Gatekeeper's death (nextInt(LINES = 3))
 	('talk.jaymoskingdoms.sky.again.sooner.{0}', [['0', '1']]),
 	('talk.jaymoskingdoms.sky.gone.{0}.{1}', [['first', 'hood', 'why'], ['0', '1', '2']]),

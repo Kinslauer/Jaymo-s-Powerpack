@@ -78,6 +78,15 @@ public final class Behaviors<T extends StarlightBoss> {
 		}
 	}
 
+	/** Goes straight from the running move into another, whether or not that one has rested. */
+	public void follow(int id) {
+		Phase<T> active = this.get(this.boss.behaviorState());
+		if (active != null) {
+			active.onStop(this.boss);
+		}
+		this.start(id);
+	}
+
 	/** Starts a move by its id if it has rested; else it stands idle. */
 	public void startIfReady(int id) {
 		if (id != 0 && this.ready(id)) {
