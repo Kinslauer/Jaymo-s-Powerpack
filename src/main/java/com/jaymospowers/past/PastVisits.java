@@ -259,7 +259,7 @@ public final class PastVisits {
 			return false;
 		}
 		Vec3 want = want(player, day);
-		int slot = want == null ? -1 : open(server, day);
+		int slot = want == null ? -1 : open(server, there(day));
 		if (slot < 0) {
 			return false;
 		}
@@ -273,13 +273,18 @@ public final class PastVisits {
 	public static boolean gate(ServerPlayer player, ArsenalStanding.End near, int day) {
 		MinecraftServer server = player.level().getServer();
 		Vec3 want = want(player, day);
-		int slot = want == null ? -1 : open(server, day);
+		int slot = want == null ? -1 : open(server, there(day));
 		if (slot < 0) {
 			return false;
 		}
 		GATES.add(new Gate(slot, server.getTickCount(), server.overworld().getGameTime(), near, want, player.getYRot()));
 		keep(server.getLevel(ALL.get(slot)), want);
 		return true;
+	}
+
+	/** {@code day} itself, if it's one of the {@link #TIMES}; or, if it has been thinned out, the last before it that's still there. */
+	private static int there(int day) {
+		return time(day) == null ? PastDays.near(day) : day;
 	}
 
 	/** The days {@code player} could go to from here: the first and the last, or the last before the first if there are none. */
@@ -300,7 +305,7 @@ public final class PastVisits {
 		Vec3 want = player.level().dimension() == Level.OVERWORLD ? player.position() : Vec3.atBottomCenterOf(server.overworld().getRespawnData().pos());
 		// (heights are the Overworld's own there)
 		want = want.add(0.0, -16.0 * PastLand.shift(server.overworld()), 0.0);
-		long near = PastDays.nearest(ChunkPos.pack(Mth.floor(want.x) >> 4, Mth.floor(want.z) >> 4), day);
+		long near = PastDays.nearest(ChunkPos.pack(Mth.floor(want.x) >> 4, Mth.floor(want.z) >> 4), there(day));
 		if (near == PastDays.NOWHERE) {
 			return null;
 		}

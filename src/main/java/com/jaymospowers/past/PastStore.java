@@ -26,6 +26,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.function.IntPredicate;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
@@ -51,7 +52,7 @@ import org.jspecify.annotations.Nullable;
  * <li>{@code walks/DAY/PLAYER}: where each player went.</li>
  * <li>{@code folk/DAY}: where townspeople went, and {@code faces.dat}: what each looked like, from which day.</li>
  * </ul>
- * Files are only ever added to. One cut short by a crash is mended as it's next opened: whatever is whole stays.
+ * Files are only ever added to, but for {@link #thin}, which writes each anew beside it and puts it in its place. One cut short by a crash is mended as it's next opened: whatever is whole stays.
  */
 final class PastStore implements AutoCloseable {
 	private static final int FOUND_SIZE = Long.BYTES + Integer.BYTES, HEAD = 4 + 4 + 2 + 2, OPEN_AT_ONCE = 16;
@@ -354,6 +355,123 @@ final class PastStore implements AutoCloseable {
 				throw new UncheckedIOException(e);
 			}
 		}, this.thread);
+	}
+
+	/**
+	 * Of the days before {@code until}, only those that {@code stay} are still wanted: what stood and who was about on none of them goes. A file at a
+	 * time, so that whoever's asking for a day meanwhile is let in between.
+	 */
+	CompletableFuture<Void> thin(IntPredicate stay, int until) {
+		CompletableFuture<Void> done = new CompletableFuture<>();
+		this.thread.execute(() -> {
+			try {
+				List<Path> land;
+				try (Stream<Path> files = Files.list(this.folder.resolve("land"))) {
+					land = files.filter(file -> file.getFileName().toString().matches("r\\.-?\\d+\\.-?\\d+\\.past")).toList();
+				}
+				for (String kind : new String[] {"walks", "folk"}) {
+					if (Files.isDirectory(this.folder.resolve(kind))) {
+						List<Path> days;
+						try (Stream<Path> files = Files.list(this.folder.resolve(kind))) {
+							days = files.filter(file -> file.getFileName().toString().matches("-?\\d{1,9}")).toList();
+						}
+						for (Path day : days) {
+							int number = Integer.parseInt(day.getFileName().toString());
+							if (number < until && !stay.test(number)) {
+								this.drop(day);
+							}
+						}
+					}
+				}
+				this.thin(land, 0, stay, until, done);
+			} catch (IOException e) {
+				done.completeExceptionally(e);
+			}
+		});
+		return done;
+	}
+
+	/** One day's walks (files in a folder), or one day's townspeople (a file). */
+	private void drop(Path day) throws IOException {
+		List<Path> files = List.of(day);
+		if (Files.isDirectory(day)) {
+			try (Stream<Path> in = Files.list(day)) {
+				files = in.toList();
+			}
+		}
+		for (Path file : files) {
+			this.size -= Files.size(file);
+			Files.delete(file);
+		}
+		Files.deleteIfExists(day);
+	}
+
+	private void thin(List<Path> land, int next, IntPredicate stay, int until, CompletableFuture<Void> done) {
+		if (next >= land.size()) {
+			done.complete(null);
+			return;
+		}
+		try {
+			String[] name = land.get(next).getFileName().toString().split("\\.");
+			this.thin(Integer.parseInt(name[1]), Integer.parseInt(name[2]), stay, until);
+			this.thread.execute(() -> this.thin(land, next + 1, stay, until, done));
+		} catch (IOException e) {
+			done.completeExceptionally(e);
+		} catch (java.util.concurrent.RejectedExecutionException e) {
+			// (the server's stopping: the rest is thinned with the next)
+			done.complete(null);
+		}
+	}
+
+	/** One file of copies, written anew without those that no day that stays needs. */
+	private void thin(int x, int z, IntPredicate stay, int until) throws IOException {
+		Region region = this.region(ChunkPos.pack(x << 5, z << 5));
+		List<Map.Entry<Integer, Copy>> kept = new ArrayList<>();
+		int dropped = 0;
+		for (var one : region.copies.int2ObjectEntrySet()) {
+			List<Copy> copies = new ArrayList<>(one.getValue());
+			// (of two for one day the first is right, and a sort keeps them in order)
+			copies.sort(java.util.Comparator.comparingInt(Copy::through));
+			int before = Integer.MIN_VALUE;
+			for (Copy copy : copies) {
+				if (copy.through >= until && copy.through != before || copy.through != before && wanted(before, copy.through, stay)) {
+					kept.add(Map.entry(one.getIntKey(), copy));
+				} else {
+					dropped++;
+				}
+				before = copy.through;
+			}
+		}
+		if (dropped == 0) {
+			return;
+		}
+		Path file = this.folder.resolve("land").resolve("r." + x + "." + z + ".past"), fresh = file.resolveSibling(file.getFileName() + ".new");
+		kept.sort(java.util.Comparator.comparingLong(one -> one.getValue().at));
+		try (DataOutputStream out = new DataOutputStream(new BufferedOutputStream(Files.newOutputStream(fresh)))) {
+			for (var one : kept) {
+				Copy copy = one.getValue();
+				byte[] bytes = new byte[HEAD + copy.length];
+				region.file.seek(copy.at - HEAD);
+				region.file.readFully(bytes);
+				out.write(bytes);
+			}
+		}
+		long was = region.end;
+		this.regions.remove(ChunkPos.pack(x, z));
+		shut(region);
+		Files.move(fresh, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+		this.size += Files.size(file) - was;
+	}
+
+	/** Whether any day after {@code before} up to {@code through} stays. */
+	private static boolean wanted(int before, int through, IntPredicate stay) {
+		// (no further back than a few: one in that many always does)
+		for (int day = through; day > before && day > through - PastDays.THINNED; day--) {
+			if (stay.test(day)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private static @Nullable Copy copy(Region region, int key, int day) {
