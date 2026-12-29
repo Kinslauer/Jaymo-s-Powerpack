@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-29 11:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-29 11:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -30,6 +30,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4390 the Gatekeeper's ray on a body (Powers, Kingdoms, 2026-12-29)
 - [ ] #4388 twenty rings of power (Powers, Kingdoms, 2026-12-29)
 - [ ] #4383 The four wreaths villains had first can call you too (Powers, 2026-12-29)
+- [ ] #4382 Hooks for the rulers' vote and hard rulers breaking a living world (Powers, Kingdoms, 2026-12-29)
 - [ ] #4379 the ground no longer stutters for the planet map (Powers, Kingdoms, 2026-12-29)
 - [ ] #4378 Three villains have the red, the yellow and the orange wreath (Powers, Kingdoms, 2026-12-29)
 - [ ] #4377 no diamond blades, anywhere (Powers, Kingdoms, 2026-12-29)
@@ -83,12 +84,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4305 Cinderwing - Smoke's god-tier ultimate (Powers, 2026-12-27)
 - [ ] #4304 The Whole Sky - Wind Control's god-tier ultimate (Powers, 2026-12-27)
 - [ ] #4303 Deadwater and the Red Harvest - two more god-tier ultimates (Powers, 2026-12-27)
-- [ ] #4302 Stillwinter - Cryokinesis' god-tier ultimate (Powers, 2026-12-27)
-- …and 1604 older ones.
+- …and 1605 older ones.
 
 ## Health
 
-20 problems in the notes: [[Health]].
+19 problems in the notes: [[Health]].
 
 ## Last week
 
