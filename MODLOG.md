@@ -21167,3 +21167,13 @@ Breaking a falling world while the Gatekeeper still lives now leaves a Heart Sha
 ## 0.40.26 (2026-12-29): Big powers leave a footprint (#4395)
 
 Chrono leaps to the future (or the Wroth), World Breaking, and World Making now pull the next incursion about half a day nearer per use, capped at five days between two incursions (and never below one day left). Short wormhole hops in the same world do not count. The Farwatch notices and warns you about the footprint, and can be asked about it in conversation.
+
+## 0.40.27 (2026-12-29): What they do back: a charge for the star gun, and one who got out (#4380)
+
+- **They have the same plan as you.** On the last day of a living world's fall, one of its champions comes down by the star gun while you're near it, walks up and sets a charge: three minutes, shown to everybody near (`Charge`). They fight nobody who leaves them be. Kill them and it goes out, but their world has one fewer. Beat them to a quarter of their health and they give up and go home. Or talk: they'll believe you if nobody has been breaking their world, if you've carried people off it, or if your karma is good; "push it away together" makes the deal there and then.
+- If it goes off, the gun is gone for the rest of that fall, and the time its shots had won is gone too (never leaving less than about five minutes). The world itself isn't touched. The next fall has a new gun.
+- It comes once a fall, and never from a world you have a deal with.
+- **One who won't forgive you.** Break a living world with a champion still standing and, half the time, that one gets off it (`Survivor`). Two to three weeks later they walk up to whoever did most of the breaking, by name. They wait about half a minute for an answer. The people you carried off that world, or good karma, turn them back; "sorry" by itself doesn't. Otherwise they fight till one of you is beaten, and it's settled either way. Get away and they try again three days later.
+- Killing the survivor while they're fighting you costs no innocent's karma. Killing them once they've stopped does.
+- `/incursion charge` and `/incursion survivor` bring each on, for testing. Neither comes without Kingdoms and MCA.
+- Built; not played.
