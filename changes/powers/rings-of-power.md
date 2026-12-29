@@ -1,0 +1,8 @@
+# twenty rings of power
+- **Twenty rings** after Hummel009's The Rings of Power (GPL v3, its pictures, our names): baubles for either ring slot, epic, found and never made, and nothing till a rest bonds them. There is one of each in the world: while it's out no other is found, and one destroyed can be found again.
+- The **Unseen Band** hides you, the **Emberheart Ring** keeps fire off and the **High Wind Ring** gives Speed II and Jump Boost II, as in the mod. The **Calm Sea Ring** breathes under water and heals slowly in it.
+- **Seven patrons' rings**: dig a tenth faster, a little less hurt, and something of the patron's own (slower hunger, half the wear, less hurt while wet, harder arrows, less from the undead, healing under the sun, half from blasts).
+- **Nine dead kings' rings**: hit half a heart harder and something of the king's own (weakness, cold, an outline on whoever hurts you, harder below half health, poison, unnoticed in the dark, harder from the saddle, a great fifth hit, harder wolves). Always cursed as they're found; the Unseen Band always clings.
+- **Every ring wakes** when you're hurt to below a quarter health: four more hearts and quick healing for 10 seconds, once a Minecraft day.
+- Emberheart in bastion treasure, Calm Sea in sunken palaces and buried treasure, High Wind in harpy nests and End city treasure (1 chest in 12); the rest come with Jaymo's Kingdoms.
+- `baubles/rings/` (PowerRing, PowerRingItem, PowerRings, RingEffects, three mixins), `Baubles.RING_SLOTS`; docs/Power-Rings.md; credits screen, LICENSE and pack page. Game tests in `PowerRingTests`. Not played: the look on the hand, the chest rates and the balance are unseen.

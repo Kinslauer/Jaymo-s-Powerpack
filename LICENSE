@@ -50,6 +50,9 @@ These keep their own licences, which ship beside them. Nothing in this notice li
 - Jaymo's Powers (src/main/java/com/jaymospowers/core/handicap/, src/client/java/com/jaymospowers/client/handicap/,
   src/main/resources/licenses/LICENSE_limb_by_limb): the movement handicaps of missing limbs (hopping on one leg, no
   movement with no limbs), ported from sh4de0's Limb by Limb (LGPL v3 only). Each ported file names what was changed.
+- Jaymo's Powers (src/main/resources/licenses/rings-of-power/): the pictures of the twenty rings of power
+  (src/main/resources/assets/jaymospowers/textures/item/bauble/power_rings/), used unchanged from Hummel009's The Rings
+  of Power (GPL v3 only; its page credits its textures to Hummel009 and Iliamakar/Kenddie). The code is our own.
 - Jaymo's Kitchen (kitchen/src/main/java/com/jaymoskitchen/handicap/, LICENSE_limb_by_limb): a mob's handicaps on lost
   limbs (half speed on one leg, a crawl on none, a bow only in two hands), ported from sh4de0's Limb by Limb (LGPL v3
   only). Each ported file names what was changed; the code that calls it is our own.
