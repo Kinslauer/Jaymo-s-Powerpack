@@ -7,6 +7,7 @@ import com.jaymospowers.core.Powers;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.past.Candlehall;
 import com.jaymospowers.past.Cases;
+import com.jaymospowers.past.PastDays;
 import com.jaymospowers.past.PastVisits;
 import com.jaymospowers.power.arsenal.ArsenalPlaces;
 import com.jaymospowers.power.arsenal.ArsenalPower;
@@ -106,14 +107,15 @@ public final class WorldDoors {
 	/** On whoever came to the Wroth by a door: it doesn't put them out ({@link Wroth#stays}). Gone once they leave. */
 	public static final AttachmentType<Boolean> VISITS = AttachmentRegistry.create(JaymosPowers.id("wroth_by_door"), b -> b.persistent(Codec.BOOL).copyOnDeath());
 
-	/** Server → client: choose a world, for a door opened {@code how}; or, on a Waydial with a second ring, a day from {@code first} to {@code last} (none if that's before it), or one of the {@code times} outside those ({@link #TIME}). */
-	public record Menu(int how, List<String> worlds, int first, int last, List<String> times) implements CustomPacketPayload {
+	/** Server → client: choose a world, for a door opened {@code how}; or, on a Waydial with a second ring, a day from {@code first} to {@code last} (none if that's before it; those before {@code thin} are thinned: {@link PastDays#near}), or one of the {@code times} outside those ({@link #TIME}). */
+	public record Menu(int how, List<String> worlds, int first, int last, int thin, List<String> times) implements CustomPacketPayload {
 		public static final Type<Menu> TYPE = new Type<>(JaymosPowers.id("world_door_menu"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Menu> CODEC = StreamCodec.composite(
 			ByteBufCodecs.VAR_INT, Menu::how,
 			ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), Menu::worlds,
 			ByteBufCodecs.VAR_INT, Menu::first,
 			ByteBufCodecs.VAR_INT, Menu::last,
+			ByteBufCodecs.INT, Menu::thin,
 			ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), Menu::times,
 			Menu::new);
 
@@ -372,7 +374,7 @@ public final class WorldDoors {
 		if (worlds.isEmpty() && days[1] < days[0] && times.isEmpty()) {
 			say(player, Component.translatable("message.jaymospowers.world_door.none"));
 		} else if (ServerPlayNetworking.canSend(player, Menu.TYPE)) {
-			ServerPlayNetworking.send(player, new Menu(how, worlds.stream().map(w -> w.identifier().toString()).toList(), days[0], days[1], times));
+			ServerPlayNetworking.send(player, new Menu(how, worlds.stream().map(w -> w.identifier().toString()).toList(), days[0], days[1], PastDays.thin(), times));
 		}
 	}
 
@@ -423,6 +425,7 @@ public final class WorldDoors {
 			if (day < days[0] || day > days[1]) {
 				return false;
 			}
+			day = PastDays.near(day);
 		}
 		if (resting(player)) {
 			return true;

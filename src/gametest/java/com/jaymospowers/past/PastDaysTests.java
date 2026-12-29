@@ -99,6 +99,43 @@ public final class PastDaysTests {
 		helper.succeed();
 	}
 
+	/** When there's no more room the older days are thinned: every fifth is as it was, and it takes less room. */
+	@GameTest
+	public void olderDaysAreThinned(GameTestHelper helper) throws IOException {
+		Path folder = Files.createTempDirectory("past-thin");
+		List<Block> each = List.of(Blocks.STONE, Blocks.DIRT, Blocks.OAK_PLANKS, Blocks.GLASS, Blocks.BRICKS, Blocks.SAND, Blocks.CLAY);
+		long chunk = ChunkPos.pack(-3, 70), quiet = ChunkPos.pack(-4, 70);
+		long before;
+		try (PastStore store = PastStore.open(folder)) {
+			for (int day = 1; day <= 40; day++) {
+				store.keep(chunk, 4, day, () -> of(Blocks.AIR.defaultBlockState())).join();
+				int now = day;
+				store.keep(chunk, 5, day, () -> of(each.get(now % each.size()).defaultBlockState())).join();
+				store.walked(day, new UUID(1L, 2L), List.of(new PastStore.Step(day * 24000, 0.0F, 64.0F, 0.0F, (byte) 0, (byte) 0, (byte) 0)));
+			}
+			store.keep(quiet, 5, 17, () -> of(Blocks.GOLD_BLOCK.defaultBlockState())).join();
+			store.settled().join();
+			before = store.size();
+			store.thin(day -> PastDays.near(day, 2, 30) == day, 30).join();
+			helper.assertTrue(store.size() < before * 2 / 3, "it takes " + store.size() + " of " + before + " bytes still");
+		}
+		try (PastStore store = PastStore.open(folder)) {
+			for (int day = 2; day <= 40; day++) {
+				if (PastDays.near(day, 2, 30) == day) {
+					PastSection then = store.stood(chunk, 5, day).join();
+					helper.assertTrue(then != null && then.at(0, 0, 0).is(each.get(day % each.size())), "day " + day + " isn't as it was");
+					helper.assertTrue(store.walk(day, new UUID(1L, 2L)).join().size() == 1, "nobody walked on day " + day);
+				} else {
+					helper.assertTrue(store.walk(day, new UUID(1L, 2L)).join().isEmpty(), "somebody's still about on day " + day);
+				}
+			}
+			helper.assertTrue(store.stood(quiet, 5, 10).join().at(0, 0, 0).is(Blocks.GOLD_BLOCK), "a copy that a day still there needs is gone");
+		}
+		helper.assertTrue(PastDays.near(13, 2, 30) == 10 && PastDays.near(4, 2, 30) == 2 && PastDays.near(31, 2, 30) == 31, "a thinned day leads to the wrong one");
+		helper.assertTrue(PastDays.thinTo(Integer.MIN_VALUE, 3, 100) == 50 && PastDays.thinTo(50, 3, 100) == 75 && PastDays.thinTo(90, 3, 100) == 90, "they're thinned up to the wrong day");
+		helper.succeed();
+	}
+
 	/** Growing and flowing aren't changes, building is. */
 	@GameTest
 	public void weatherIsNoChange(GameTestHelper helper) {

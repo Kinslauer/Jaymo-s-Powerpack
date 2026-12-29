@@ -2,6 +2,7 @@ package com.jaymospowers.client.power.zfighter.others;
 
 import com.jaymospowers.client.UiStyle;
 import com.jaymospowers.power.zfighter.others.DoorThings;
+import com.jaymospowers.past.PastDays;
 import com.jaymospowers.power.zfighter.others.WorldDoors;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -32,7 +33,7 @@ final class WorldDoorScreen extends Screen {
 
 	private final int how;
 	private final List<String> worlds;
-	private final int first, last;
+	private final int first, last, thin;
 	/** The times outside the days, and which the pointer's on (-1: none). */
 	private final List<String> times;
 	private int time = -1;
@@ -46,6 +47,7 @@ final class WorldDoorScreen extends Screen {
 		this.worlds = menu.worlds();
 		this.first = menu.first();
 		this.last = menu.last();
+		this.thin = menu.thin();
 		this.times = menu.times();
 	}
 
@@ -244,7 +246,7 @@ final class WorldDoorScreen extends Screen {
 		int at = (int) ((round - from()) / (to() - from()) * many) + this.turned;
 		int now = Math.clamp(at, 0, many - 1);
 		this.turned -= at - now;
-		this.day = this.first + now;
+		this.day = PastDays.near(this.first + now, this.first, this.thin);
 		if (this.day != before) {
 			tick(1.3F);
 		}

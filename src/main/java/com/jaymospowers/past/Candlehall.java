@@ -144,7 +144,7 @@ public final class Candlehall {
 				break;
 			}
 			if (near(level, at)) {
-				set(level, at, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 1 + Math.floorMod(i * 7, 3)).setValue(CandleBlock.LIT, true));
+				set(level, at, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 1 + Math.floorMod(i * 7, 3)).setValue(CandleBlock.LIT, PastDays.near(PastDays.first() + i) == PastDays.first() + i));
 			}
 		}
 		keeps(level);
@@ -187,6 +187,10 @@ public final class Candlehall {
 			return;
 		}
 		int which = PastDays.first() + day;
+		if (PastDays.near(which) != which) {
+			say(player, Component.translatable("message.jaymospowers.candlehall.burnt"));
+			return;
+		}
 		ArsenalStanding.End near = ArsenalStanding.near(player);
 		if (near == null) {
 			say(player, Component.translatable("message.jaymospowers.world_door.no_room"));
