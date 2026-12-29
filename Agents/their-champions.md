@@ -1,9 +1,9 @@
 ---
-status: in-review
+status: merged
 task: 
 branch: claude/their-champions
 with: 
-pr: 
+pr: 4375
 mods: powers, kingdoms
 versions: 
 started: 2026-12-28

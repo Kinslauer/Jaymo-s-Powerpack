@@ -1,6 +1,6 @@
 # Incursions, closer to the comics: build plan
 
-Status: **approved by Andy 2026-12-28** ("start building, go with your suggestions"). Step 1 is merged (#4366). Step 2 is merged (#4372). Step 3 is built and in review (branch claude/their-champions). Step 4 on hasn't been asked for.
+Status: **approved by Andy 2026-12-28** ("start building, go with your suggestions"). Step 1 is merged (#4366). Step 2 is merged (#4372). Step 3 is merged (#4375). Step 4 is being built (branch claude/what-they-do-back). Step 5 on hasn't been asked for. Steps 12 and 13 were added on 2026-12-28.
 Picks: all 19 rows and 3 answers, 2026-12-28, in `Incursions-SecretWars pick-list.md`.
 Checked against `origin/master` at dc5316f3e5 (Kingdoms 0.26.93), by reading the code. Nothing was played.
 
@@ -85,6 +85,19 @@ Rows: the shard, something worse, the women in black. Two pull requests: the sha
 ### Step 11: The last incursion `L`
 - Last because it uses all the rest: two champions' worth of talk, the vote, the bomb and the stars.
 - Losing it closes both ways back, Oskar's and the Gatekeeper's.
+
+### Step 12: An angry patron `S`
+Andy, 2026-12-28: "another cause for incursion should be upsetting a patron".
+- Hangs on what's there already: at seven broken commandments the patron's colossus comes hunting (`colossus/Colossi`). As it comes, the next incursion comes sooner. If it reaches you, one starts with no warning.
+- It shares step 8's cap, so one player can't bring them down on everybody again and again. Never a third while two are falling.
+- Townsfolk say whose patron was angered.
+- *Check:* game tests on the hunt starting, on the stamp, and on the cap.
+
+### Step 13: Kill a patron `L`
+Andy, 2026-12-28: "or even killing one like the gatekeeper". Today only their champions can be fought: the colossus and the shade take no damage.
+- *Suggested:* beat its champion first, then the colossus itself can be broken, one patron at a time. A world starts falling at once. That patron's blessings stop for everybody, and its shrines go blank like the forgotten ones'. Whoever killed it has its portion of power.
+- *Suggested:* the Truth can't be killed. The Gatekeeper couldn't fool it either ("The man who knelt").
+- For Andy before it's built: how the fight goes, what each portion does, what becomes of the sworn, and the new lore. Several pull requests.
 
 ## Not checked
 
