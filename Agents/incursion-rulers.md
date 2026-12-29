@@ -3,7 +3,7 @@ status: in-progress
 task: 
 branch: claude/incursion-rulers
 with: 
-pr: 
+pr: 4382
 mods: powers, kingdoms
 versions: 
 started: 2026-12-29
