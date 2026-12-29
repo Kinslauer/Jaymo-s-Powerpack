@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-29 06:52). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-29 07:14). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4388 twenty rings of power (Powers, Kingdoms, 2026-12-29)
 - [ ] #4383 The four wreaths villains had first can call you too (Powers, 2026-12-29)
 - [ ] #4379 the ground no longer stutters for the planet map (Powers, Kingdoms, 2026-12-29)
 - [ ] #4378 Three villains have the red, the yellow and the orange wreath (Powers, Kingdoms, 2026-12-29)
@@ -83,8 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4300 the Dying Star - Gravity's god-tier ultimate (Powers, 2026-12-27)
 - [ ] #4299 Heaven's Armoury - a Divine-born Arsenal user's ultimate (Powers, 2026-12-27)
 - [ ] #4298 Corpses lie still: no more spinning, dancing or creeping bodies (Kitchen, 2026-12-27)
-- [ ] #4297 a Solmeri's grab no longer crashes the game; the narrator's hotkey stays off (Powers, Kingdoms, Kitchen, 2026-12-27)
-- …and 1599 older ones.
+- …and 1600 older ones.
 
 ## Health
 
