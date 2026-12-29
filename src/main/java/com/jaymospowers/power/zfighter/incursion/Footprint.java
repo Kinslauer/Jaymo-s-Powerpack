@@ -80,7 +80,7 @@ public final class Footprint {
 	}
 
 	private static int nudge(MinecraftServer server, int ticks, int uses) {
-		if (ticks <= 0 || ShoreCradle.stayed(server)) {
+		if (ticks <= 0 || ShoreCradle.stayed(server) || LastIncursion.over(server)) {
 			return 0;
 		}
 		ServerLevel home = server.overworld();
@@ -130,7 +130,8 @@ public final class Footprint {
 	 */
 	public static @Nullable String warn(ServerPlayer player) {
 		int bits = player.getAttachedOrElse(LEFT, 0);
-		if (bits == 0 || player.getAttachedOrElse(WARNED, false)) {
+		// (with the last one over there's no next to bring nearer)
+		if (bits == 0 || player.getAttachedOrElse(WARNED, false) || LastIncursion.over(player.level().getServer())) {
 			return null;
 		}
 		player.setAttached(WARNED, true);

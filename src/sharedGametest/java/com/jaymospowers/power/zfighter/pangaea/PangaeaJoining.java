@@ -1,6 +1,7 @@
 package com.jaymospowers.power.zfighter.pangaea;
 
 import com.jaymospowers.compat.Stacked;
+import com.jaymospowers.power.zfighter.incursion.SealedLand;
 import com.jaymospowers.power.zfighter.pangaea.PangaeaPlan.World;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -78,6 +79,7 @@ public final class PangaeaJoining {
 						for (String world : lords) {
 							check(helper, PangaeaWay.nearest(level, wild, world) != null, "he should know where %s's nearest piece is", world);
 						}
+						SealedLand.check(helper);
 						level.setBlockAndUpdate(wild.above(9), Blocks.EMERALD_BLOCK.defaultBlockState());
 						made.markUnsaved();
 						step[0]++;
