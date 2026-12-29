@@ -89,7 +89,8 @@ public final class Landing {
 	private static final int SOLDIERS_EVERY = 100, SOLDIERS_MOST = 7;
 	private static final double SOLDIERS_NEAR = 14.0, SOLDIERS_FAR = 26.0;
 	/** What it counts for toward the prize ({@link Falls.Fall#deeds}): a champion beaten, the heart, and being there as it's broken. */
-	private static final float CHAMPION_DEED = 0.15F, HEART_DEED = 0.4F, THERE_DEED = 0.1F;
+	static final float HEART_DEED = 0.4F;
+	private static final float CHAMPION_DEED = 0.15F, THERE_DEED = 0.1F;
 	/** How often it's looked over (ticks). */
 	private static final int EVERY = 5;
 	/** The powers its champions may have. */
@@ -232,7 +233,7 @@ public final class Landing {
 		return new BlockPos(cityX * 16 + 10, FLOOR + 4, cityZ * 16 + 10);
 	}
 
-	private static BlockPos heart(MinecraftServer server, Incursion.State state) {
+	static BlockPos heart(MinecraftServer server, Incursion.State state) {
 		if (state.what() == Incursion.Kind.WROTH) {
 			return Wroth.middle(server).atY(floor(server, state) + 4);
 		}

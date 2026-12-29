@@ -33,7 +33,7 @@ import org.jspecify.annotations.Nullable;
  * that could have been caught and stopped early".
  * <ul>
  * <li><b>Spotting.</b> Any of the townsfolk (villagers, MCA's too, and the settlement's own folk, a mine's diggers among
- * them) who can see a watched fire ({@link Firefighting}) within {@link #SPOT}, or smells its smoke within {@link #SMELL}
+ * them; a camp's raiders and chief at home too) who can see a watched fire ({@link Firefighting}) within {@link #SPOT}, or smells its smoke within {@link #SMELL}
  * through any wall, cries "Fire!" (a fire with stone overhead is "fire in the mine"). A sleeper who smells it wakes.</li>
  * <li><b>Passing it on.</b> Everyone within {@link #SHOUT} of someone crying it hears it, wakes if asleep, and a moment
  * later ({@link #PASS_MIN} to {@link #PASS_MAX}) cries it on in turn, so the word runs from house to house. The
@@ -170,13 +170,13 @@ public final class FireAlarm {
 		Vec3 at = Vec3.atCenterOf(fire);
 		LivingEntity best = null;
 		double bestD = Double.MAX_VALUE;
-		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(fire).inflate(SPOT), e -> e.isAlive() && !(e instanceof IronGolem) && townsfolk(e))) {
+		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(fire).inflate(SPOT), e -> e.isAlive() && !(e instanceof IronGolem) && cries(e))) {
 			double d = e.distanceToSqr(at);
 			if (d >= bestD || d > SPOT * SPOT) {
 				continue;
 			}
 			// a sleeper smells it close by, and wakes; one awake sees it (or smells it through the wall)
-			if (d <= SMELL * SMELL || !e.isSleeping() && sees(level, e, fire)) {
+			if (d <= SMELL * SMELL || !e.isSleeping() && !CampNights.asleep(e) && sees(level, e, fire)) {
 				best = e;
 				bestD = d;
 			}
@@ -210,6 +210,10 @@ public final class FireAlarm {
 		WORD.put(who.getUUID(), new Word(front, now + PASS_MIN + level.getRandom().nextInt(PASS_MAX - PASS_MIN + 1), now + WORD_TICKS));
 		if (who.isSleeping()) {
 			who.stopSleeping();
+		}
+		if (who instanceof Mob m && who instanceof Worker w && CampNights.asleep(who)) {
+			// (one of a camp's sleepers, lying by its fire: up, and not down again for a while)
+			CampNights.rouse(m, w.factionId());
 		}
 		if (who instanceof IronGolem) {
 			return;
@@ -250,7 +254,7 @@ public final class FireAlarm {
 	private static int hear(ServerLevel level, Vec3 at, double range, Front front, long now, int most) {
 		int raised = 0;
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(range),
-			e -> e.isAlive() && !WORD.containsKey(e.getUUID()) && e.distanceToSqr(at) <= range * range && (e instanceof IronGolem || townsfolk(e)))) {
+			e -> e.isAlive() && !WORD.containsKey(e.getUUID()) && e.distanceToSqr(at) <= range * range && (e instanceof IronGolem || cries(e)))) {
 			if (raised >= most) {
 				break;
 			}
@@ -258,6 +262,11 @@ public final class FireAlarm {
 			raised++;
 		}
 		return raised;
+	}
+
+	/** {@code e} would cry a fire: one of the townsfolk, or a barbarian or chief who isn't out on a raid (their camp is a home too). */
+	private static boolean cries(LivingEntity e) {
+		return townsfolk(e) || e instanceof Folk folk && Barbarians.isRaider(folk) && !Assault.attacker(folk) && !Downed.isDowned(e) && !Theft.rioting(e);
 	}
 
 	/** {@code e} is one of a settlement's people who'd cry a fire: a villager (MCA's too) or our folk, not an attacker. */

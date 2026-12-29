@@ -135,6 +135,12 @@ public final class CaptiveLeads {
 			}
 			boolean bound = Lasso.hogtied(body) || StoryHard.shackled(body);
 			boolean standing = body.level().getBlockState(post).is(BlockTags.FENCES) || body.level().getBlockState(post).is(BlockTags.WALLS);
+			if (!standing && body instanceof ServerPlayer p && StoryHard.shackled(p)) {
+				// (a camp's captive whose post is gone is loose, not left on a chain nobody can see)
+				POSTED.remove(e.getKey());
+				StoryHard.free(p, "post");
+				continue;
+			}
 			if (!bound || !standing) {
 				// (they worked free, or the post is gone: the rope drops)
 				untie(body);

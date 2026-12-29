@@ -221,15 +221,15 @@
     },
     {
       "citystyle": "jaymospowers:maw/quarry",
-      "factor": 9
+      "factor": 1
     },
     {
       "citystyle": "jaymospowers:maw/megasolar",
-      "factor": 9
+      "factor": 3
     },
     {
       "citystyle": "jaymospowers:maw/standard",
-      "factor": 9
+      "factor": 14
     },
     {
       "citystyle": "jaymospowers:maw/roadside",
@@ -245,7 +245,7 @@
     },
     {
       "citystyle": "citystyle_standard",
-      "factor": 9
+      "factor": 14
     }
   ],
   "parts": {

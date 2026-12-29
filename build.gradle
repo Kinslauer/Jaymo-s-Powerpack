@@ -1385,6 +1385,9 @@ dependencies {
 	// (Trinkets Updated) compiled against to keep the bauble slots in its slots; touched only via baubles/BaublesTrinkets.
 	// Its events run on Yumi, which it carries inside its jar, so Yumi is on the compile path too.
 	compileOnly "maven.modrinth:trinkets-updated:GjCPLWaf"
+	// (Trash Slot) compiled against to draw its slot as one of our inventory tabs and to take a drop anywhere on it; touched
+	// only via client/trashslot (its own optional mixin config)
+	compileOnly "maven.modrinth:trashslot:26.3.0.2+fabric-26.3"
 	compileOnly "dev.yumi.mc.core:yumi-mc-foundation:1.1.3+26.2"
 	// its spell power result is in Spell Engine's custom impact handlers (compat/SpellEngineCompat's leg wound)
 	compileOnly "maven.modrinth:spell-power:YdRPWTj8"

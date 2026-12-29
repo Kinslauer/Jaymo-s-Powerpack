@@ -1,26 +1,40 @@
 package com.jaymospowers.client.baubles.trinkets;
 
 import com.jaymospowers.client.baubles.BaublesScreen;
+import com.jaymospowers.client.trashslot.TrashReach;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Trinkets rejects unrelated slots while its helmet popup is open. Trash Slot calls this same slot
- * test through Balm. Use the screen's own rectangle test before the popup can veto either panel. */
-@Mixin(value = AbstractContainerScreen.class, priority = 1100)
+/**
+ * Trinkets rejects unrelated slots while one of its groups is open, in this slot test. Trash Slot calls the same test
+ * through Balm. The whole test is wrapped, Trinkets' own check inside it included, so that check can't answer first for
+ * either panel (as an inject at the head of the method it ran after Trinkets' and never got a say). With something in hand
+ * all of Trash Slot's frame counts ({@link TrashReach}); empty-handed only its slot does, so the rim can still be dragged.
+ */
+@Mixin(AbstractContainerScreen.class)
 abstract class WornSlotHoverMixin {
 	@Shadow
 	protected abstract boolean isHovering(int left, int top, int width, int height, double x, double y);
 
-	@Inject(method = "isHovering(Lnet/minecraft/world/inventory/Slot;DD)Z", at = @At("HEAD"), cancellable = true)
-	private void jaymospowers$panelSlot(Slot slot, double x, double y, CallbackInfoReturnable<Boolean> cir) {
-		if (slot != null && ((Object)this instanceof BaublesScreen
-			|| slot.getClass().getName().equals("net.blay09.mods.trashslot.client.TrashSlotSlot"))) {
-			cir.setReturnValue(this.isHovering(slot.x, slot.y, 16, 16, x, y));
+	@Shadow
+	@Final
+	protected AbstractContainerMenu menu;
+
+	@WrapMethod(method = "isHovering(Lnet/minecraft/world/inventory/Slot;DD)Z")
+	private boolean jaymospowers$panelSlot(Slot slot, double x, double y, Operation<Boolean> original) {
+		boolean trash = TrashReach.is(slot);
+		if (trash && !this.menu.getCarried().isEmpty()) {
+			return TrashReach.onFrame(x, y);
 		}
+		if (trash || slot != null && (Object)this instanceof BaublesScreen) {
+			return this.isHovering(slot.x, slot.y, 16, 16, x, y);
+		}
+		return original.call(slot, x, y);
 	}
 }

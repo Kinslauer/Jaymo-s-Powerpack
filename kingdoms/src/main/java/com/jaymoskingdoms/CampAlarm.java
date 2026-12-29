@@ -52,6 +52,9 @@ import org.jspecify.annotations.Nullable;
  * go for the nearest foe in the camp's ground: whoever struck any of the camp, and any monster that walks in. With no foe
  * in sight they patrol, each walking to a fresh spot round the fire's ring every {@link #PATROL_EVERY} ticks. The rest
  * (builders, the timid) stop work and keep to the fire ({@link Frights#shelter}).</li>
+ * <li><b>Fire.</b> A camp alight fights the flames too: everyone with no foe within {@link #FIRE_CLEAR} leaves the patrol or
+ * the shelter and puts out the nearest fire on the camp's ground ({@link Firefighting#fight}), and goes back to the alert
+ * once it's out.</li>
  * <li><b>Standing down.</b> Once no foe has been on the camp's ground for {@link #CALM_TICKS} (and the alert has run
  * {@link #MIN_ALERT}), someone says so, the patrols end and the camp goes back to its day. (Andy's stealth pick h2: three
  * minutes quiet, five at the least; meanwhile the fighters carry lights at night and two hold the palisade on the side the
@@ -81,6 +84,8 @@ public final class CampAlarm {
 	/** A patroller picks a fresh spot this often (ticks); patrol spots lie this far from the fire (fractions of the palisade). */
 	static final long PATROL_EVERY = 20L * 8;
 	static final double PATROL_NEAR = 0.6, PATROL_FAR = 1.3;
+	/** With a foe this near (blocks), or nearer than the fire is, one of the camp sees to the foe and not the fire. */
+	static final double FIRE_CLEAR = 12.0;
 	/** How often the camps on alert are kept (ticks). */
 	static final int STEP_EVERY = 5;
 	/** Lines each (lang {@code talk.jaymoskingdoms.camp_alarm.<key>.<n>}). */
@@ -512,6 +517,7 @@ public final class CampAlarm {
 		boolean lights = level.isDarkOutside() && now % LIGHTS_EVERY < STEP_EVERY;
 		List<Mob> holders = foes.isEmpty() ? holders(people, fire, wall, a) : List.of();
 		List<Mob> drummers = new ArrayList<>();
+		List<BlockPos> burning = Firefighting.burning(fire, area);
 		for (Mob m : people) {
 			if (HORNS.containsKey(m)) {
 				continue;
@@ -523,6 +529,15 @@ public final class CampAlarm {
 			}
 			if (lights && fighter(m) && m instanceof PathfinderMob pm) {
 				NightLights.lightUp(level, pm);
+			}
+			BlockPos blaze = blaze(m, burning, foes);
+			if (blaze != null) {
+				PATROL_NEXT.remove(m);
+				// (one still running for shelter isn't sent there again: they turn to the fire in a moment)
+				if (!Frights.afraid(m.getUUID()) && (now + m.getId()) % Firefighting.EVERY < STEP_EVERY) {
+					Firefighting.fight(level, m, blaze, now);
+				}
+				continue;
 			}
 			if (holders.contains(m)) {
 				hold(m, fire, wall, a);
@@ -569,6 +584,27 @@ public final class CampAlarm {
 			return false;
 		}
 		return !(e instanceof Folk folk && Barbarians.isBarbarian(folk));
+	}
+
+	/** The fire {@code m} should be putting out: the nearest of {@code burning}, unless it's in a fight or a foe is close or nearer. */
+	private static @Nullable BlockPos blaze(Mob m, List<BlockPos> burning, List<LivingEntity> foes) {
+		if (burning.isEmpty()) {
+			return null;
+		}
+		BlockPos best = null;
+		double bestD = Double.MAX_VALUE;
+		for (BlockPos f : burning) {
+			double d = m.distanceToSqr(Vec3.atCenterOf(f));
+			if (d < bestD) {
+				bestD = d;
+				best = f;
+			}
+		}
+		LivingEntity foe = nearest(m, foes);
+		if (foe != null && foe.distanceToSqr(m) < Math.max(FIRE_CLEAR * FIRE_CLEAR, bestD)) {
+			return null;
+		}
+		return best;
 	}
 
 	private static @Nullable LivingEntity nearest(Mob m, List<LivingEntity> foes) {
