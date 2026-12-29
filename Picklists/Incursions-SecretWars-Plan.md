@@ -83,8 +83,7 @@ Rows: the shard, something worse, the women in black. Two pull requests: the sha
 - Waits for the cutscene engine, pull request 4358, still open today.
 
 ### Step 11: The last incursion `L`
-- Last because it uses all the rest: two champions' worth of talk, the vote, the bomb and the stars.
-- Losing it closes both ways back, Oskar's and the Gatekeeper's.
+- Built in PR #4407 (`claude/incursion-last`, open for review): triggers after 4 lost worlds on the next Overworld fall (or `/incursion start home last`), runs solo with tougher resistance/champions/defenders and faster combined last-day raids, ends all future incursions on win, and seals both Oskar's and the Gatekeeper's/World Making's ways back on loss. Townsfolk recognize it in `SkyTalk`.
 
 ### Step 12: An angry patron `S`
 Andy, 2026-12-28: "another cause for incursion should be upsetting a patron".
