@@ -3,6 +3,7 @@ package com.jaymospowers.power.zfighter.incursion;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.gifted.Gifted;
 import com.jaymospowers.power.zfighter.SpaceFlight;
+import com.jaymospowers.power.zfighter.ZFighterKingdoms;
 import com.jaymospowers.power.zfighter.ZFighterRogue;
 import com.jaymospowers.power.zfighter.farwatch.FarwatchJoining;
 import com.jaymospowers.power.zfighter.wroth.Wroth;
@@ -43,6 +44,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -461,7 +464,8 @@ public final class Landing {
 				Parley.about(Falls.on(server, state.target()), i, mob);
 				continue;
 			}
-			show(level, state, i, x, z);
+			boolean first = site.shown() == 0;
+			show(level, state, i, x, z, first);
 			site = new Site(site.stretch(), site.heart(), site.shown() | bit, site.fallen());
 			set(server, state.target(), site);
 		}
@@ -473,10 +477,18 @@ public final class Landing {
 		return found.isEmpty() ? null : found.getFirst();
 	}
 
-	private static void show(ServerLevel level, Incursion.State state, int index, int x, int z) {
+	private static void show(ServerLevel level, Incursion.State state, int index, int x, int z, boolean first) {
 		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-		if (champion(level, state, index, new Vec3(x + 0.5, y, z + 0.5)) == null) {
+		PathfinderMob mob = champion(level, state, index, new Vec3(x + 0.5, y, z + 0.5));
+		if (mob == null) {
 			return;
+		}
+		if (first && LastIncursion.active(level.getServer(), state.target())) {
+			Component line = Component.translatable("talk.jaymospowers.incursion.last.champion");
+			ZFighterKingdoms.say(mob, line, 0xFFFFD8A8, 64.0);
+			for (ServerPlayer player : there(level, state)) {
+				player.sendOverlayMessage(line);
+			}
 		}
 		if (Parley.quiet(level.getServer(), state.target())) {
 			// (they walk out to meet you)
@@ -528,6 +540,13 @@ public final class Landing {
 		if (state.what() != Incursion.Kind.DEAD) {
 			Gifted.give(champion, gift(fall, index), Gifted.BOLD, true, true);
 		}
+		if (LastIncursion.active(level.getServer(), state.target())) {
+			AttributeInstance maxHealth = champion.getAttribute(Attributes.MAX_HEALTH);
+			if (maxHealth != null) {
+				maxHealth.setBaseValue(maxHealth.getBaseValue() * LastIncursion.CHAMPION_HEALTH);
+				champion.setHealth(champion.getMaxHealth());
+			}
+		}
 		if (person == null) {
 			level.addFreshEntity(champion);
 		}
@@ -541,8 +560,9 @@ public final class Landing {
 			return;
 		}
 		int here = level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(SOLDIERS_FAR * 2.0), e -> e.isAlive() && e.entityTags().contains(TAG)).size();
+		int most = SOLDIERS_MOST + (LastIncursion.active(level.getServer(), state.target()) ? 3 : 0);
 		RandomSource random = level.getRandom();
-		for (int i = 0; i < 2 && here + i < SOLDIERS_MOST; i++) {
+		for (int i = 0; i < 2 && here + i < most; i++) {
 			double a = random.nextDouble() * Math.PI * 2.0, r = Mth.lerp(random.nextDouble(), SOLDIERS_NEAR, SOLDIERS_FAR);
 			int x = Mth.floor(player.getX() + Math.cos(a) * r), z = Mth.floor(player.getZ() + Math.sin(a) * r);
 			if (!level.hasChunk(x >> 4, z >> 4)) {

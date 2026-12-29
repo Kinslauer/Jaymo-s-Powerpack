@@ -105,11 +105,12 @@ public final class Aftermath {
 		int joined = com.jaymospowers.power.zfighter.pangaea.Pangaea.joined() ? 1 : 0;
 		int left = s.on() ? (int) (s.gap() / Incursion.PACE) : 0, step = Pace.count(server).step();
 		int gone = Orchestrator.gone(server) && !com.jaymospowers.power.zfighter.farshore.ShoreCradle.stayed(server) ? 1 : 0;
+		int lastOne = LastIncursion.active(server) ? 1 : LastIncursion.won(server) ? 2 : LastIncursion.sealed(server) ? 3 : 0;
 		if (last == null) {
-			return new int[] {stage, s.target(), s.kind(), lost, 0, Incursion.NONE, 0, 0, joined, left, step, gone, many};
+			return new int[] {stage, s.target(), s.kind(), lost, 0, Incursion.NONE, 0, 0, joined, left, step, gone, many, lastOne};
 		}
 		long since = Math.clamp(server.overworld().getGameTime() - last.at(), 0L, (long) Integer.MAX_VALUE);
-		return new int[] {stage, s.target(), s.kind(), lost, last.how(), last.target(), last.kind(), (int) since, joined, left, step, gone, many};
+		return new int[] {stage, s.target(), s.kind(), lost, last.how(), last.target(), last.kind(), (int) since, joined, left, step, gone, many, lastOne};
 	}
 
 	/** Whether the last one to end over the Overworld struck it: the lands join three days after. */

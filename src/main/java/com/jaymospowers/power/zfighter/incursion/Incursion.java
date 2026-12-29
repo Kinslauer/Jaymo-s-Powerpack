@@ -197,6 +197,7 @@ public final class Incursion {
 		Endings.init();
 		Upfall.init();
 		Landing.init();
+		LastIncursion.init();
 		HeartShard.init();
 		Footprint.init();
 		WorldBomb.init();
@@ -417,7 +418,7 @@ public final class Incursion {
 	/** One comes, over {@code target} (a pod destination, or {@link SpaceFlight#HOME}). False when one falls there already or there's no such world, when there are {@link Falls#MOST}, or for a second Wroth: there's only the one. */
 	public static boolean begin(MinecraftServer server, int target, Kind kind) {
 		List<State> all = all(server);
-		if (all.size() >= Falls.MOST || state(server, target).on() || SpaceFlight.centre(target) == null || LostWorlds.is(server, target)
+		if (all.size() >= Falls.MOST || LastIncursion.active(server) || state(server, target).on() || SpaceFlight.centre(target) == null || LostWorlds.is(server, target)
 			|| kind == Kind.WROTH && all.stream().anyMatch(s -> s.what() == Kind.WROTH)) {
 			return false;
 		}
@@ -456,6 +457,9 @@ public final class Incursion {
 		}
 		com.jaymospowers.power.zfighter.wroth.WrothWorlds.over(server, target, false, state.what() == Kind.WROTH);
 		Falls.remove(server, target);
+		if (target == SpaceFlight.HOME) {
+			LastIncursion.clearActive(server);
+		}
 		tell(server);
 		StarGun.rest(server, target);
 	}
