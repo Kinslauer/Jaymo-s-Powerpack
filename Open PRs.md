@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-28 18:58
+updated: 2026-12-28 19:06
 ---
 # Open PRs
 
-4 open, as of 2026-12-28 18:58. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+4 open, as of 2026-12-28 19:06. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4357](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4357) The Gatekeeper's Power Absorber (draft)
@@ -13,15 +13,15 @@ Andy merges only on "merge", one at a time.
 
 ## [#4358](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4358) The cutscene engine: story scenes that act you out (draft)
 - **Branch:** `claude/cutscene-engine` · **Updated:** 2026-12-28 (today)
-- **Checks:** ⏳ 2 of 9 running
-- **Agent:** no agent note
-
-## [#4359](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4359) Wreath suits and the Gatekeeper in recoloured Fantasy Armor sets
-- **Branch:** `gemini/wreath-suits-rework` · **Updated:** 2026-12-28 (today)
-- **Checks:** ✅ 9 passed
+- **Checks:** ❌ failing: Kingdoms game tests
 - **Agent:** no agent note
 
 ## [#4360](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4360) Relax boxing and bare-hand poses two seconds after combat actions
 - **Branch:** `codex/relax-fist-stance` · **Updated:** 2026-12-28 (today)
-- **Checks:** ⏳ 3 of 7 running
+- **Checks:** ❌ failing: Kingdoms game tests
+- **Agent:** no agent note
+
+## [#4361](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4361) What Came Over The Hill: the first comic story quest (draft)
+- **Branch:** `claude/over-the-hill` · **Updated:** 2026-12-29 (today)
+- **Checks:** ⏳ 2 of 9 running
 - **Agent:** no agent note
