@@ -472,23 +472,29 @@ public final class SolmeriTests {
 		helper.succeed();
 	}
 
-	/** The launch at the end of a charge jump: only for one with the gold, who stands on the ground and isn't flying already. */
+	/** The launch: only for one with the gold, who stands on the ground and isn't flying already; it tears the ground up, and they fly once they say so. */
 	@GameTest
 	public void theChargeJumpLaunchesOnlyWhoCanFly(final GameTestHelper helper) {
 		floor(helper);
 		final ServerPlayer player = visitor(helper, new Vec3(2.5, 1.0, 2.5));
 		player.setOnGround(true);
-		check(helper, !GravitasPlayers.mayTakeOff(player) && !GravitasPlayers.takeoff(player, SolmeriFlight.TAKEOFF_GRACE), "a stranger took off");
+		check(helper, !GravitasPlayers.mayTakeOff(player) && !SolmeriFlight.launch(player, 1.0F), "a stranger took off");
 		Heritage.set(player, Heritage.Kind.SOLMERI);
 		player.setOnGround(false);
-		check(helper, !GravitasPlayers.takeoff(player, SolmeriFlight.TAKEOFF_GRACE), "took off from the air");
+		check(helper, !SolmeriFlight.launch(player, 1.0F), "took off from the air");
 		player.setOnGround(true);
 		player.setAttached(Scourge.FAILS, helper.getLevel().getGameTime() + 100L);
-		check(helper, !GravitasPlayers.takeoff(player, SolmeriFlight.TAKEOFF_GRACE), "took off with the gold failing");
+		check(helper, !SolmeriFlight.launch(player, 1.0F), "took off with the gold failing");
+		helper.assertBlockPresent(Blocks.STONE, new BlockPos(3, 0, 2));
 		player.removeAttached(Scourge.FAILS);
-		check(helper, GravitasPlayers.mayTakeOff(player) && !player.isShiftKeyDown() && GravitasPlayers.takeoff(player, SolmeriFlight.TAKEOFF_GRACE), "a new Solmeri can't take off");
-		check(helper, GravitasPlayers.flying(player), "took off, and doesn't fly");
-		check(helper, !GravitasPlayers.takeoff(player, SolmeriFlight.TAKEOFF_GRACE), "took off twice");
+		check(helper, GravitasPlayers.mayTakeOff(player) && !player.isShiftKeyDown() && SolmeriFlight.launch(player, 0.34F), "a new Solmeri can't take off");
+		helper.assertBlockPresent(Blocks.AIR, new BlockPos(3, 0, 2));
+		check(helper, !GravitasPlayers.flying(player), "they fly without saying so");
+		player.setOnGround(false);
+		GravitasPlayers.toggle(player);
+		check(helper, GravitasPlayers.flying(player), "launched, they can't fly");
+		player.setOnGround(true);
+		check(helper, !SolmeriFlight.launch(player, 1.0F), "took off twice");
 		helper.getLevel().getServer().getPlayerList().remove(player);
 		helper.succeed();
 	}
@@ -992,8 +998,9 @@ public final class SolmeriTests {
 			for (final boolean flying : new boolean[] {false, true}) {
 				if (flying) {
 					GravitasPlayers.wake(player);
-					player.setOnGround(true);
-					check(helper, GravitasPlayers.takeoff(player, SolmeriFlight.TAKEOFF_GRACE), "can't fly");
+					player.setOnGround(false);
+					GravitasPlayers.toggle(player);
+					check(helper, GravitasPlayers.flying(player), "can't fly");
 					player.setAttached(SolmeriFlight.STATE, 255);
 				}
 				for (final Vec3 seat : com.jaymoskingdoms.sailing.Fleet.stations(ship).deck()) {
