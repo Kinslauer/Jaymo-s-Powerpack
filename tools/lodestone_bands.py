@@ -1,6 +1,6 @@
 """Draws the lodestones' gold (Andy's pick, 2026-12-24: "dark red bands through their gold").
 
-Reads the Solmeri's Gravitas textures (the arm coats solmeri_0-4 and veins, and the three plate shapes) and writes a
+Reads the Solmeri's Gravitas textures (the arm coats solmeri_0-4 and veins, the whole body's, and the three plate shapes) and writes a
 lodestone copy of each beside it (solmeri_lode_<n>.png, solmeri_lode_veins_<n>.png, plate_solmeri_<shape>_lode.png):
 every BAND_EVERY-th row of gold, BAND_ROWS rows deep, turned a dark iron red with the gold's own shading kept.
 The glow masks are left as they are. Run from the repo root: python3 tools/lodestone_bands.py
@@ -34,6 +34,7 @@ def main() -> None:
     for n in range(5):
         band(DIR / f"solmeri_{n}.png", DIR / f"solmeri_lode_{n}.png")
         band(DIR / f"solmeri_veins_{n}.png", DIR / f"solmeri_lode_veins_{n}.png")
+    band(DIR / "solmeri_whole.png", DIR / "solmeri_lode_whole.png")
     for shape in ("bands", "scales", "long"):
         band(DIR / f"plate_solmeri_{shape}.png", DIR / f"plate_solmeri_{shape}_lode.png")
 
