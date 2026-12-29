@@ -211,10 +211,6 @@ public class FalseGatekeeper extends TheGatekeeper {
 		}
 	}
 
-	private static boolean fair(Player player) {
-		return player.isAlive() && !player.isSpectator() && !player.isCreative();
-	}
-
 	/** Who it goes for next, of those near its master that it may strike: one who's down, or otherwise spared, would only leave it standing idle. */
 	private @Nullable ServerPlayer finds(ServerLevel level, TheGatekeeper master) {
 		List<ServerPlayer> near = level.players().stream().filter(p -> fair(p) && p.distanceTo(master) <= SEEKS && this.canAttack(p)).toList();
@@ -232,7 +228,7 @@ public class FalseGatekeeper extends TheGatekeeper {
 	@Override
 	public List<LivingEntity> strikeable(double range, boolean others, float maxAngle) {
 		List<LivingEntity> out = super.strikeable(range, others, maxAngle);
-		for (Player player : this.level().getEntitiesOfClass(Player.class, this.getBoundingBox().inflate(range), FalseGatekeeper::fair)) {
+		for (Player player : this.level().getEntitiesOfClass(Player.class, this.getBoundingBox().inflate(range), TheGatekeeper::fair)) {
 			if (!out.contains(player) && this.faces(player, maxAngle)) {
 				out.add(player);
 			}

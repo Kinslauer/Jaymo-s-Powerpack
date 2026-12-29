@@ -87,7 +87,7 @@ public final class IncursionTests {
 
 	@GameTest
 	public void starGunWearsAndMends(final GameTestHelper helper) {
-		final StarGun.Gun gun = new StarGun.Gun(net.minecraft.core.BlockPos.ZERO, 1, StarGun.WHOLE, java.util.Optional.empty());
+		final StarGun.Gun gun = new StarGun.Gun(net.minecraft.core.BlockPos.ZERO, 1, StarGun.WHOLE, java.util.Optional.empty(), false);
 		check(helper, gun.fires() && !gun.shot().fires(), "it should fire what's in it and then stop");
 		check(helper, !gun.hurt(500.0F).fires(), "a broken gun shouldn't fire");
 		check(helper, gun.hurt(500.0F).hurt(-500.0F).hull() == StarGun.WHOLE, "it should mend to whole and no further");

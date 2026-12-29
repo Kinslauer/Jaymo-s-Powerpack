@@ -175,11 +175,16 @@ final class EclipseWreath implements WreathKit {
 			WreathWork.give(body, player, MobEffects.DARKNESS, ticks, 0);
 			WreathWork.motes(level, body, MagicFx.miasma(0x16121C, 1.4F), 6);
 		}
-		WreathShapes.at(level, WreathShapes.DARK, at, DARK_RADIUS, 0.0, COLOR, ticks);
-		MagicFx.pool(level, at.add(0.0, 0.05, 0.0), (float) DARK_RADIUS, 0x16121C, ticks);
-		MagicFx.ring(level, at.add(0.0, 0.1, 0.0), null, (float) DARK_RADIUS, SOUL, 24);
+		falls(level, at, DARK_RADIUS, ticks);
+		return true;
+	}
+
+	/** The dark itself, as it's seen and heard: over {@code radius} blocks round {@code at}, for {@code ticks}. */
+	static void falls(ServerLevel level, Vec3 at, double radius, int ticks) {
+		WreathShapes.at(level, WreathShapes.DARK, at, radius, 0.0, COLOR, ticks);
+		MagicFx.pool(level, at.add(0.0, 0.05, 0.0), (float) radius, 0x16121C, ticks);
+		MagicFx.ring(level, at.add(0.0, 0.1, 0.0), null, (float) radius, SOUL, 24);
 		WreathWork.sound(level, at, SoundEvents.WARDEN_SONIC_CHARGE, 1.6F, 0.5F);
 		WreathWork.sound(level, at, SoundEvents.WITHER_SPAWN, 0.4F, 0.6F);
-		return true;
 	}
 }

@@ -240,7 +240,10 @@ public final class FarwatchMeetings {
 		List<Farwatch.Who> free = Farwatch.free(server);
 		int many = 1 + random.nextInt(MOST);
 		for (int i = 0; i < 24 && there.size() < many && !free.isEmpty(); i++) {
-			there.add(free.get(random.nextInt(free.size())).key());
+			Farwatch.Who one = free.get(random.nextInt(free.size()));
+			if (PassTheBread.together(server, one, there)) {
+				there.add(one.key());
+			}
 		}
 		come(server, List.copyOf(there));
 	}

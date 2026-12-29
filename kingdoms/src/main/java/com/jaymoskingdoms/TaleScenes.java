@@ -555,7 +555,7 @@ final class TaleScenes {
 		return key == null ? Items.PAPER : BuiltInRegistries.ITEM.getOptional(key).orElse(Items.PAPER);
 	}
 
-	private static void particles(ServerLevel level, String kind, Vec3 at, int count) {
+	static void particles(ServerLevel level, String kind, Vec3 at, int count) {
 		ParticleOptions p = switch (kind) {
 			case "ash" -> ParticleTypes.ASH;
 			case "crows" -> ParticleTypes.SQUID_INK;

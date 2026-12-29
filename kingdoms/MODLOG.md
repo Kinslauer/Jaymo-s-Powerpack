@@ -31968,3 +31968,63 @@ Built; not played.
 - Afterwards he's spent for two seconds and doesn't parry. 45 seconds from one to the next.
 - Never in his usual trial, and never a false Gatekeeper: it's one way to tell the real one.
 - Step 2 of `docs/Gatekeeper-Plan.md`. Not played.
+
+## 0.26.96 (2026-12-29): the Gatekeeper in three stages, the black wreath on him, and Gatekeeper Kingslayer (#4365)
+
+- **His colours** (Andy: "the red white and gold is the most powerful, he discards the wreath for it, so make that kingslayer suit the final one"): black with silver trim at his gates, in his trial
+  and till his hood splits, then white. Each has its own hood, cloak and Fantasy Armor set.
+- **The black wreath** hangs over his chest from the start of his real fight. With a third of him left he goes down on a knee, everything slows, and Ashen Eclipse's suit closes over him. In it he
+  calls **the Long Dark**: fourteen blocks round where he stood the sky goes out for ten seconds, and whoever stays in it withers. Step out of it.
+- **Gatekeeper Kingslayer:** the blow that would have beaten him breaks that suit. He tears the wreath off, throws it away, and gets up in red, white and gold with a fresh bar (120 health): harder,
+  quicker, with less rest between moves, and with no machines, no Power Absorber and no carrots.
+- **The wreath** lies where he threw it, and can be taken once he's beaten. If somebody has Ashen Eclipse already, his is only its shadow.
+- **His bar** in the real fight is in three parts, with the stage's name.
+- **Fixed:** brought down on a knee, he still parried, so the riposte that's for could never land. It does now, in his trial too.
+- `TheGatekeeper` (`stage`, `WREATHE`, `CROWN`, `LONG_DARK`), client `GatekeeperWreath`, `TheGatekeeperRenderer.Dress`, `tools/gatekeeper_looks.py`. Game tests: the stages in order, the Long Dark, saved
+  and loaded as the Kingslayer. Not played.
+
+## 0.26.97 (2026-12-29): cutscenes that act you out - the cutscene engine (#4358)
+
+- **Cutscenes** (Andy: "a reliable in game cutscene engine ... so your character can act things out without your direct input"): a story scene can now be acted out. Your own body walks, turns, kneels, strikes and speaks in it with everyone else, the camera cuts between them, and your choices come up in between. `/kingdom scene rehearsal` plays a short one about two brothers and an axe.
+- **They play the same every time**: every walk is worked out before the scene begins and runs on one clock; the cast do nothing of their own; someone who's missing is played by a stand-in; nothing can hurt you or them; monsters and passers-by in the way of the camera aren't drawn.
+- **Skipping** (Esc or Backspace) ends a piece where it would have ended, so nothing is missed. With films set to none, only the choices come up.
+- **Two players** can be in one scene, and a choice can need both to agree.
+- Tales have a `cutscene` step; docs/Cutscenes.md has the format, and `tools/story_scene_check.py` checks every scene file (`Staging`, `SceneRoute`, `SceneTrack`, `SceneActs`, `StageClient`, `SceneCamera`, `ScenePose`). The older story scenes play as before.
+- The raider who begs for his life no longer has a long dash in his last line.
+- Game-tested on a server; not seen in the game itself: the poses and the camera need Andy's eye.
+
+## 0.26.98 (2026-12-29): Pit and street boxers lower their guard between exchanges (#4360)
+
+- A boxer's guard shows for 2 seconds after a punch, a move or a cover, then they stand and walk as usual. Needs the matching Powers, which draws it.
+- `FightPit.recentBoxer` tells Powers which style's guard to show, or none.
+- Built, and the timing checked outside the game. Not played.
+
+## 0.26.99 (2026-12-29): what came over the hill - the first comic story quest (#4361)
+
+- **What Came Over The Hill** (Andy's comic story picks, first batch): two villages at feud for thirty years are friends since goblins killed three people, and in five days they march to burn the goblins out. You're asked to read the ground first, and the ground is wrong. A farmer, shepherd, mason, fletcher, butcher or leatherworker asks, where a goblin village and another settlement are near enough.
+- Tell everyone, say nothing, or get the goblins away and lie for good. If you do nothing, they march without you. The two towns become allies or rivals by it, and the goblin village stands, burns or empties. Letters come weeks later.
+- Two acted scenes (`hill_truth`, `hill_told`), on the cutscene engine.
+- **What you do with a truth is part of your story now**: villagers speak of it if you told one that cost people something. If you kept it, nobody ever knows but you.
+- For tales: a `goblins` place, the conditions `near:goblins` and `near:other_town`, and `effects` and `story` on endings (`TaleWorld`, docs/StoryQuests-Plan.md).
+- Not seen in the game itself.
+
+## 0.27.0 (2026-12-29): the Gatekeeper's first spells (#4367)
+
+- **Five spells** in his real fight (Andy's picks, from his own the-gatekeeper mod), and whoever he's fighting reads each one's name as he begins it:
+  - **Blast:** he levels a palm, a thin line shows where it'll go, and half a second later the ray goes down it. Step out of the line.
+  - **Mystic Volley:** six bolts, one after another, that go out wide and close on where you were standing. Keep moving.
+  - **Eldritch Storm:** seven strikes of lightning, each where you stood, and each place marked nearly a second before. It goes on while he does other things.
+  - **Force Field:** for five and a half seconds nothing reaches him. Every blow wears it, and it goes from green to red; at 50 damage it breaks and he reels. Leave it and it bursts, five blocks round him.
+  - **Decree:** he tells you to go. Heard within ten blocks it hurts, weakens and slows you, and every lesser creature within 22 blocks runs from him for five seconds (yours too).
+- **Three he had already** go by Andy's names in that fight, and look the part: Gripping Bands (his seizing), Passage (his blink), Earthbreaker (his leap).
+- **Never untouchable for long:** his Force Field and his Power Absorber can't come within twelve seconds of each other, and the Kingslayer has neither.
+- **Where they came from:** ask him about the patrons he killed, then what he took from them.
+- `TheGatekeeper` (`BLAST`, `VOLLEY`, `STORM`, `FIELD`, `REEL`, `DECREE`), `MysticBolt`, poses in `TheGatekeeperModel`. A game test for each: it hits what it shows, and it ends. Not played.
+
+## 0.27.1 (2026-12-29): the last hour - two old friends at the great gun (#4362)
+
+- **The Last Hour** (Andy's comic story picks, first batch): near the end of any fall on the Overworld, the smith who built the great gun and the captain who guards it are fighting in front of it. They've been friends since they were six, and the smith has known for days that the gun wasn't enough. Come near and it plays out as an acted scene.
+- Get the smith to say it, and the two go to the gun together for one great shot (about a quarter of the push it takes). Take a side or walk past, and one of them is dead and the gun fires half as often for the rest of the fall. If nobody comes, that happens by itself.
+- Whoever is left lives on in the town, and remembers if you walked past, or that you made them stop.
+- With two players both must pick the same, or the captain has something to say about it.
+- Try it: `/incursion` on the Overworld, `/incursion near 90`, and go to the great gun. Not seen in the game itself.

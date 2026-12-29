@@ -250,8 +250,8 @@ public final class FangGauntletsClient {
 
 	/** Whether the arms are up in the guard: a gauntlet in the main hand, or one worn over an empty hand by a boxer or with the guard raised. */
 	private static boolean up(Player player) {
-		if (!com.jaymospowers.fight.FightMode.on(player) && !player.isUsingItem()) {
-			// (out of combat mode the arms hang: no stance)
+		if (!com.jaymospowers.client.fight.SwingAnim.fistsUp(player) && !player.isUsingItem()) {
+			// Keep the gear on the wrists while the normal walk takes over.
 			return false;
 		}
 		if (com.jaymospowers.boxing.BoxingKit.wornHeld(player, player.getMainHandItem()) || player.getMainHandItem().isEmpty() && !HandPlace.hidden(player)

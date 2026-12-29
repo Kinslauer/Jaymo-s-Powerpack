@@ -806,6 +806,11 @@ public final class Camps {
 
 	/** A live handover also breaks the camp, without awarding a slain chief's trophies (with no {@code chief} about: a raid won unseen). */
 	static void clearCamp(ServerLevel level, @Nullable LivingEntity chief, int campId, @Nullable ServerPlayer killer) {
+		clearCamp(level, chief, campId, killer, null);
+	}
+
+	/** ({@link TaleWorld}) the same, with {@code word} said of it everywhere in place of its being cleared (its name goes in it): it was burned, or its people walked away. */
+	static void clearCamp(ServerLevel level, @Nullable LivingEntity chief, int campId, @Nullable ServerPlayer killer, @Nullable String word) {
 		MinecraftServer server = level.getServer();
 		Faction camp = Factions.get(server, campId);
 		if (camp == null || camp.fallen() || camp.type() != FactionType.BARBARIAN) {
@@ -815,7 +820,7 @@ public final class Camps {
 		boolean pirates = pirate(server, camp.id()), sky = SkyPirates.KIND.equals(kind(server, camp.id()));
 		String site = IllagerSites.clearedKey(server, camp.id());
 		String cleared = site != null ? site : sky ? "sky_cove" : pirates ? "pirate_cove" : orcs ? "orc_camp" : goblins ? "goblin_village" : illagers ? "illager_camp" : "camp";
-		KingdomEvents.announce(server, Component.translatable("message.jaymoskingdoms." + cleared + ".cleared",
+		KingdomEvents.announce(server, word != null ? Component.translatable(word, camp.name()).withStyle(ChatFormatting.GOLD) : Component.translatable("message.jaymoskingdoms." + cleared + ".cleared",
 			camp.name(),
 			killer == null ? Component.translatable("message.jaymoskingdoms.someone") : killer.getDisplayName()).withStyle(ChatFormatting.GOLD));
 		if (killer != null) {

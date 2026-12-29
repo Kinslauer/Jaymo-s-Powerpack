@@ -528,6 +528,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		OwnWord.register();
 		SkyTalk.register();
 		SkyBells.register();
+		LastHour.register();
 		RaisedHands.register();
 		PastLives.register();
 		LastWords.register();

@@ -67,6 +67,7 @@ public abstract class ThrallTargetMixin {
 			|| com.jaymoskingdoms.forms.Lasso.pinned((LivingEntity)(Object)this)
 			|| com.jaymoskingdoms.CampPosts.dozing((LivingEntity)(Object)this)
 			|| com.jaymoskingdoms.CampNights.asleep((LivingEntity)(Object)this)
+			|| com.jaymoskingdoms.Staging.spares((LivingEntity)(Object)this, target)
 			|| com.jaymoskingdoms.Wakeups.spares((LivingEntity)(Object)this, target)
 			|| com.jaymoskingdoms.SparedMemory.spares((LivingEntity)(Object)this, target)
 			|| com.jaymoskingdoms.Unlit.spares((LivingEntity)(Object)this, target)) {

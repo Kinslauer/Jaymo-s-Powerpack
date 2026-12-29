@@ -119,7 +119,8 @@ Each step is a PR of its own. "Check" is what proves it.
    already stops fast flyers outrunning the world. Craters use `GravityMeteorCrater` and leave towns' ground alone.
 6. **The Starlight Harness and the Shoulder Beam**, with the merged beam. Needs Gemini's model (section 6).
 7. **The Gatekeeper's ring.** He wears one when he fights in earnest, his Power Absorber drains yours, his false Gatekeepers go for ring
-   bearers first, and the swap key. **Waits on the Gatekeeper's own plan**, since Power Absorber and the false Gatekeepers aren't in the game yet.
+   bearers first, and the swap key. **Built in steps 1 to 3 of `docs/Gatekeeper-Plan.md`**, all but the swap key, which comes with his power in its step 9.
+   He has Ashen Eclipse till somebody beats him for it, and no star holds it while he lives.
 8. **Beacons, the Citadel Core, the staff and the gilding**, each with a way to get it.
 9. **The Xeno-Band as something you put on and take off** (its own PR; see question 1).
 

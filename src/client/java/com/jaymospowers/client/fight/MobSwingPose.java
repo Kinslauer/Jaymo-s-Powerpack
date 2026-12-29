@@ -1,5 +1,7 @@
 package com.jaymospowers.client.fight;
 
+import com.jaymospowers.fight.FightMode;
+import com.jaymospowers.fight.FightModules;
 import com.jaymospowers.fight.Guard;
 import com.jaymospowers.fight.GuardStance;
 import com.jaymospowers.fight.School;
@@ -16,6 +18,7 @@ public final class MobSwingPose {
 	private record Stroke(Swing.Phase phase, int start) {
 	}
 
+	private static final Map<Mob, Integer> FISTS_UNTIL = new MapMaker().weakKeys().makeMap();
 	private static final Map<Mob, Stroke> STROKES = new MapMaker().weakKeys().makeMap();
 
 	private static final Map<Mob, GuardStance> GUARDS = new MapMaker().weakKeys().makeMap();
@@ -30,7 +33,9 @@ public final class MobSwingPose {
 				SHIELD_GUARDS.remove(body);
 			}
 		} else {
-			GUARDS.remove(body);
+			if (GUARDS.remove(body) != null && body.getMainHandItem().isEmpty()) {
+				FISTS_UNTIL.put(body, body.tickCount + FightMode.FIST_TICKS);
+			}
 			SHIELD_GUARDS.remove(body);
 		}
 	}
@@ -41,7 +46,10 @@ public final class MobSwingPose {
 
 	static void phase(Mob body, Swing.Phase phase) {
 		if (phase.state() == 0) {
-			STROKES.remove(body);
+			Stroke ended = STROKES.remove(body);
+			if (ended != null && ended.phase.style() == Style.FIST.ordinal()) {
+				FISTS_UNTIL.put(body, body.tickCount + FightMode.FIST_TICKS);
+			}
 		} else {
 			STROKES.put(body, new Stroke(phase, body.tickCount - phase.elapsed()));
 		}
@@ -50,13 +58,37 @@ public final class MobSwingPose {
 	public static void extract(Mob entity, HumanoidRenderState state, float partial) {
 		state.setData(SwingPose.KEY, null);
 		Stroke stroke = STROKES.get(entity);
-		if ((stroke != null || GUARDS.containsKey(entity)) && !(entity instanceof com.jaymospowers.core.within.WithinShadow)
+		GuardStance stance = GUARDS.get(entity);
+		boolean fists = FightModules.FISTS && (entity.getMainHandItem().isEmpty()
+			|| com.jaymospowers.boxing.BoxingKit.wornHeld(entity, entity.getMainHandItem()));
+		int boxer = fists && FightModules.BOXING ? com.jaymospowers.compat.KingdomsCompat.recentBoxer(entity, FightMode.FIST_TICKS) : -1;
+		int until = fists ? FISTS_UNTIL.getOrDefault(entity, 0) : 0;
+		boolean recent = boxer >= 0 || entity.tickCount < until;
+		boolean acting = fists && (stance != null || stroke != null && stroke.phase.style() == Style.FIST.ordinal()
+			|| SwingAnim.usingHands(entity)
+			|| entity.isSwinging() && FightMode.fighting(entity) && !(entity instanceof net.minecraft.world.entity.monster.zombie.Zombie));
+		if ((stroke != null || stance != null || acting || recent) && !(entity instanceof com.jaymospowers.core.within.WithinShadow)
 			&& com.jaymospowers.fight.ArmedHumanoids.disabled(entity)) {
 			return;
 		}
+		if (acting && until != entity.tickCount + FightMode.FIST_TICKS) {
+			FISTS_UNTIL.put(entity, entity.tickCount + FightMode.FIST_TICKS);
+		}
 		if (stroke == null) {
-			GuardStance stance = GUARDS.get(entity);
-			Style held = stance == null ? null : Style.of(entity.getMainHandItem());
+			if (stance == null && recent && !entity.isSwinging() && !entity.isUsingItem() && !entity.isPassenger()) {
+				// FightPit's Arrow Slit, Long Guard and Bastion use the same guards as a player.
+				GuardStance guard = switch (boxer) {
+					case 0 -> GuardStance.HIGH;
+					case 1 -> GuardStance.MIDDLE;
+					case 2 -> GuardStance.LOW;
+					default -> null;
+				};
+				float[] idle = guard == null ? com.jaymospowers.fight.Wield.rest(Style.FIST, new float[BodyClips.CHANNELS])
+					: guard.pose(com.jaymospowers.fight.anim.BodyRig.Grip.FISTS).clone();
+				pose(entity, state, Style.FIST, idle, null);
+				return;
+			}
+			Style held = stance == null ? null : fists ? Style.FIST : Style.of(entity.getMainHandItem());
 			if (held != null) {
 				float[] pose = stance.pose(School.grip(entity, held)).clone();
 				pose(entity, state, held, pose, com.jaymospowers.fight.Wield.pair(entity) ? pose.clone() : null);
@@ -87,6 +119,7 @@ public final class MobSwingPose {
 	}
 
 	static void clear() {
+		FISTS_UNTIL.clear();
 		STROKES.clear();
 		GUARDS.clear();
 		SHIELD_GUARDS.clear();

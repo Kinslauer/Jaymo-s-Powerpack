@@ -105,7 +105,8 @@ final class GatekeeperScreen extends Screen {
 		this.show(say(key), List.of(
 			new Choice("how", () -> this.taken("how_answer")),
 			new Choice("portions", () -> this.portions("portions_answer")),
-			new Choice("killed", () -> this.taken("killed_answer")),
+			// (once he's told of those he killed, what he had from them)
+			key.equals("killed_answer") ? new Choice("theirs", () -> this.taken("theirs_answer")) : new Choice("killed", () -> this.taken("killed_answer")),
 			new Choice("know", () -> this.taken("know_answer")),
 			new Choice("fight", () -> this.close(TheGatekeeper.ACCUSE)),
 			new Choice("not_yet", this::intro)));
