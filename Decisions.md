@@ -1633,3 +1633,6 @@ Start with a complete beach town. All picks accepted except compulsory druid tea
 - 2026-12-28 (Andy, incursions closer to the comics, T3 Code): "I think another cause for incursion should be upsetting a patron or even killing one like the gatekeeper", then "add both patron causes to the plan, then start step 4". So: steps 12 (an angry patron) and 13 (kill a patron) are in Picklists/Incursions-SecretWars-Plan.md; the details there marked Suggested are Claude's, for Andy to approve before they're built. Step 4 (what they do back) is being built. Merging it has not been said yet.
 
 - 2026-12-29 (Andy, T3 Code): Runic Gods revisit, a way to start an incursion with a patron fight or kill. The temple offering is a proposed implementation. Permanent death of a patron remains undecided.
+- 2026-12-29 (Andy, RPG ports, T3 Code): "Go". So patch 3 of Picklists/RpgPorts-Plan.md, the four relics to find, is being built. The lore paragraph "Four things worth finding" waits for his approval; merging has not been said.
+
+- 2026-12-29 (Andy, T3 Code) Go ahead with the Runic Gods expansion, killing patrons and playable MCA Conversations activities. Also check Hybrid Beta. Separate fresh-world test planned because the pack overlaps Kingdoms terrain and village definitions.
