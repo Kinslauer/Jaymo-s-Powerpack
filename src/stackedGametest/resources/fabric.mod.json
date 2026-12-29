@@ -14,7 +14,8 @@
 			"com.jaymospowers.stacktest.PangaeaStackTests",
 			"com.jaymospowers.power.zfighter.pangaea.PangaeaWalkTests",
 			"com.jaymospowers.power.zfighter.pangaea.PangaeaCutTests",
-			"com.jaymospowers.power.zfighter.perrito.PerritoLaidTests"
+			"com.jaymospowers.power.zfighter.perrito.PerritoLaidTests",
+			"com.jaymospowers.power.zfighter.parthenon.InsideWorldTests"
 		]
 	},
 	"depends": {

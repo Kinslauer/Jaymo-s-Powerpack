@@ -32345,3 +32345,30 @@ Townsfolk on the Overworld now recognize when four worlds have been lost and the
 - Jaymo's Powers' **Last Shot**, fired with nobody in its way, breaks a camp's shackle, or the lock of the cell you're kept in if
   you fire at its door. Out that way you're a fugitive, as if you had picked it (`StoryHard#shotLoose`).
 - Built and game-tested for the shackle (`LastShotTests`); the cell door isn't tested, and none of it is played.
+
+## 0.27.47 (2026-12-29): scout drones - a realm at war sends one after you (#4434)
+
+- **Cross the border of a realm at war** as a stranger (not of its side, nor of a realm it has a treaty with) and about five
+  seconds later a **Scout Drone** comes in from out of sight and hangs behind you: brass, one glass eye, two rotors. It never
+  fires. Once it has had three seconds' look at you, up to four of that realm's guards within 56 blocks come to see, and if
+  you're of the other side in the war the bell rings the alarm. Break its sight for 20 seconds, go back over the border or wait
+  four minutes and it goes home. Not another for ten minutes. It isn't sent after you underground.
+- **A blade breaks it** into copper scrap. **Frost, lightning or a thunderstorm brings it down whole**, and its core says who sent
+  it. Use the core to **throw it back**: it flies home, and that realm sends no more after you for three days.
+- `ScoutDrone`, `ScoutDrones`, client `ScoutDroneModel` and `ScoutDroneRenderer`; art from `tools/gen_scout_drone.py`. Costs a look at
+  each player's chunk once a second while there's a war, and one flyer per player at most. Never saved.
+- Second of the divided land's small things that work at home (docs/Divided-Land-Plan.md).
+- Built and game-tested (`ScoutDroneTests`); not played, and its look in the game hasn't been seen.
+
+## 0.27.48 (2026-12-29): the Spared, part 1: the land and what stands on it (#4439)
+
+- **The Spared** is another Overworld (`jaymoskingdoms:spared`): your own hills and rivers, where a falling world was broken overhead
+  and what was left of it came down in a line from north to south. It's made only where you go, and nothing of ours runs while it's empty.
+- **The Fall Line**: craters one into the next, the other world's grey rock, nothing growing, and now and then a piece of its country
+  lying where it fell, upside down.
+- **Seven places** round one middle, near where your own world begins, on dry and fairly level ground: a walled city with one gate to the
+  east, a foundry south of it, a free town with no wall to the west, a field on the line itself for talks, rocks over it, the gate to a
+  prison, and a stair down to a hall under the line. A road runs along the line and another from the free town to the city.
+- Nobody lives there yet: that's the next part.
+- `spared/` (`SparedPlan` where it all is, `SparedLine` the craters and roads, `SparedSites` and `SparedDraw` what's built).
+- Built and tested (`SparedPlanTests`, and drawn on a test server); not played. Op test: `/otherworld spared`.

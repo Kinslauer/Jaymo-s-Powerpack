@@ -1,0 +1,11 @@
+{
+  "structures": [
+    {
+      "structure": "jaymoskingdoms:spared_place",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "jaymoskingdoms:spared_place"
+  }
+}

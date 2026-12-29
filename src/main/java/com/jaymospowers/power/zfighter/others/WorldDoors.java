@@ -95,7 +95,7 @@ public final class WorldDoors {
 	public static final int LATCH = 0, DIAL = 1, HANDS = 2;
 
 	/** Where no door goes: rooms outside the world, the dark between worlds, a falling one, a trial, and other times. */
-	private static final Set<String> SHUT = Set.of("jaymospowers:arsenal_pocket", "jaymospowers:time_chamber", "jaymospowers:deep_space", "jaymospowers:falling_world",
+	private static final Set<String> SHUT = Set.of("jaymospowers:arsenal_pocket", "jaymospowers:time_chamber", "jaymospowers:deep_space", "jaymospowers:falling_world", "jaymospowers:parthenon",
 		"jaymospowers:pangaea_trial", "jaymospowers:future", "jaymospowers:past", "jaymospowers:past_too", "jaymospowers:guttering", "jaymospowers:tinkerer_years", "jaymoskingdoms:long_defence", "jaymospowers:high_sky", "jaymoskingdoms:pocket", "jaymoskingdoms:proving_grounds");
 
 	/** On a player: every world they've stood in, by its id, and where they last did. Kept through death. */
@@ -252,6 +252,7 @@ public final class WorldDoors {
 			case "minecraft:overworld" -> 0xBFE3FF;
 			case "jaymospowers:hush" -> 0xA9E6B4;
 			case "jaymospowers:wroth" -> 0xE0503A;
+			case "jaymoskingdoms:spared" -> 0xE8D9A8;
 			case "minecraft:the_nether" -> 0xFF7A3A;
 			case "minecraft:the_end" -> 0xC9A9F0;
 			case "jaymospowers:aether" -> 0xFFF0C0;
@@ -508,7 +509,7 @@ public final class WorldDoors {
 				return player.position();
 			}
 			// (from somewhere else: where you last stood there, or on any of this land)
-			for (ResourceKey<Level> realm : List.of(to, Level.OVERWORLD, Others.HUSH, Wroth.LEVEL)) {
+			for (ResourceKey<Level> realm : List.of(to, Level.OVERWORLD, Others.HUSH, Others.SPARED, Wroth.LEVEL)) {
 				Vec3 last = stood.get(realm.identifier().toString());
 				if (last != null) {
 					return last;
