@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-29 18:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-29 18:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -13,7 +13,6 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 - [[Agents/codex-cr6-strings|codex-cr6-strings]]: still `stalled`, but its task `cr-6-strings-within` is in Inbox/Done/.
 - [[Agents/combat-rebuild-cleave-air|combat-rebuild-cleave-air]]: still `in-review`, but its task `cleave-port` is in Inbox/Done/.
-- [[Agents/divided-land|divided-land]]: stalled, last change 2026-12-29. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/gemini-ck-4|gemini-ck-4]]: still `in-review`, but its task `ck-4-land-blocks-animals` is in Inbox/Done/.
 - [[Agents/gemini-ck-5|gemini-ck-5]]: still `in-review`, but its task `ck-5-places` is in Inbox/Done/.
 
@@ -25,7 +24,15 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4453 Silence: a gift gone quiet until somebody cures it (Powers, 2026-12-29)
+- [ ] #4451 The Spared: the talks, the shot and the trail (Kingdoms, 2026-12-29)
+- [ ] #4449 A ruler at home can take up either of the Spared's laws (Kingdoms, 2026-12-29)
+- [ ] #4448 The Spared: the foundry, the raid on it and the east's drones (Kingdoms, 2026-12-29)
+- [ ] #4446 Flying to the other Overworlds' suns (Powers, 2026-12-29)
+- [ ] #4445 what lives on the Black Reef, and what it makes of a symbiote's wearer (Powers, 2026-12-29)
+- [ ] #4444 The Fall Line: the gate, the road, the robber and the hunters (Kingdoms, 2026-12-29)
 - [ ] #4443 the Black Reef's new land, its beating light and the star in its belly (Powers, 2026-12-29)
+- [ ] #4441 The Spared, part 2: its people and its two laws (Kingdoms, 2026-12-29)
 - [ ] #4439 the Spared: a door to it (Powers, Kingdoms, 2026-12-29)
 - [ ] #4438 the Black Reef's own galaxy, through the Hollow (Powers, 2026-12-29)
 - [ ] #4435 the last shot - one shot hidden on you (Powers, Kingdoms, 2026-12-29)
@@ -77,15 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4371 How a sigil wreath finds you (Powers, 2026-12-29)
 - [ ] #4370 the Gatekeeper's spells once it's himself (Kingdoms, 2026-12-29)
 - [ ] #4369 a duellist minds the duel, and tests that failed now and then (Kingdoms, 2026-12-29)
-- [ ] #4367 the Gatekeeper's first spells (Kingdoms, 2026-12-29)
-- [ ] #4366 Incursions keep a pace, and the stars go out (Powers, Kingdoms, 2026-12-29)
-- [ ] #4365 Ashen Eclipse is the Gatekeeper's (Powers, Kingdoms, 2026-12-29)
-- [ ] #4360 Boxing and bare-hand stances relax two seconds after a fight's last action (Powers, Kingdoms, 2026-12-29)
-- [ ] #4357 Sigil wreaths can be drained (Powers, Kingdoms, 2026-12-29)
-- [ ] #4359 the sigil wreaths' suits are real armour (Powers, Kingdoms, 2026-12-28)
-- [ ] #4355 The false Gatekeepers: in earnest, it wasn't him (Kingdoms, 2026-12-28)
-- [ ] #4354 The other eight sigil wreaths and their powers (Powers, Kingdoms, 2026-12-28)
-- …and 1639 older ones.
+- …and 1647 older ones.
 
 ## Health
 
