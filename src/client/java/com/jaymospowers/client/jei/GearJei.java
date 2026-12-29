@@ -53,6 +53,7 @@ public final class GearJei implements IModPlugin {
 		SimpleCategory.addRecipes(registration, FITTING, recipes);
 		registration.addIngredientInfo(GearPicks.LEATHER_BELT, Component.translatable("jei.jaymospowers.thrower_belt"));
 		registration.addIngredientInfo(GearPicks.IRON_BELT, Component.translatable("jei.jaymospowers.thrower_belt"));
+		registration.addIngredientInfo(com.jaymospowers.gear.LastShot.ITEM, Component.translatable("jei.jaymospowers.last_shot"));
 		registration.addIngredientInfo(com.jaymospowers.baubles.TickingCharm.CHARM, Component.translatable("jei.jaymospowers.ticking_charm"));
 		registration.addIngredientInfo(com.jaymospowers.baubles.MindWard.CHARM, Component.translatable("jei.jaymospowers.shut_eye"));
 		registration.addIngredientInfo(com.jaymospowers.baubles.ClingingCoil.COIL, Component.translatable("jei.jaymospowers.clinging_coil"));
