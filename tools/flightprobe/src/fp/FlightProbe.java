@@ -65,6 +65,9 @@ public final class FlightProbe implements ModInitializer {
 		channel = new EmbeddedChannel(connection);
 		server.getPlayerList().placeNewPlayer(connection, player, cookie);
 		server.getConnection().getConnections().add(connection);
+		try {
+			for (var f : Class.forName("fuzs.forgeconfigapiport.fabric.impl.network.ConfigSync").getDeclaredFields()) if (java.lang.reflect.Modifier.isStatic(f.getModifiers()) && Map.class.isAssignableFrom(f.getType())) { f.setAccessible(true); @SuppressWarnings("unchecked") Map<Object, Object> all = (Map<Object, Object>) f.get(null); all.put(player, new java.util.LinkedHashMap<>()); say("config sync " + f.getName()); }
+		} catch (ClassNotFoundException none) { say("no config sync"); }
 		player.setGameMode(GameType.CREATIVE);
 		player.getAbilities().flying = true;
 		player.setNoGravity(true);
