@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-29 06:33
+updated: 2026-12-29 06:36
 ---
 # Open PRs
 
-4 open, as of 2026-12-29 06:33. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+4 open, as of 2026-12-29 06:36. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4380](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4380) What they do back: a charge for the star gun, and one who got out
@@ -23,7 +23,7 @@ Andy merges only on "merge", one at a time.
 
 ## [#4385](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4385) The Gatekeeper's Rig finish, with his cowl and cloak (draft)
 - **Branch:** `claude/gatekeeper-rig-finish` · **Updated:** 2026-12-29 (today)
-- **Checks:** ⏳ 5 of 7 running
+- **Checks:** ⏳ 2 of 9 running
 - **Agent:** no agent note
 
 ## Work with no PR
