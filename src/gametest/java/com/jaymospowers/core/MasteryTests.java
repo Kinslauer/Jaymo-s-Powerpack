@@ -1,13 +1,21 @@
 package com.jaymospowers.core;
 
 import com.jaymospowers.api.PowerKey;
+import com.jaymospowers.baubles.Baubles;
 import com.jaymospowers.power.cryo.CryoPower;
+import com.jaymospowers.power.wind.WindPower;
+import com.jaymospowers.power.xenoform.XenoBandItem;
+import com.jaymospowers.power.xenoform.XenoBands;
 import com.mojang.authlib.GameProfile;
+import java.util.List;
 import java.util.UUID;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 
 /** Choosing which ability opens next: what opens by itself, what waits for the pick, and that nothing earned is lost. */
@@ -62,6 +70,36 @@ public final class MasteryTests {
 		Mastery.setLevel(player, 2);
 		check(helper, Mastery.isUnlocked(player, usual[0]) && Mastery.isUnlocked(player, usual[1]) && !Mastery.isUnlocked(player, usual[2]),
 			"a set level should be the power's own order again");
+		helper.succeed();
+	}
+
+	/** Bonding Earrings trade the powers two people have of their own: a Xeno-Band one of them wears stays on and learns nothing by it. */
+	@GameTest
+	public void aTradeLeavesAWornBandOn(final GameTestHelper helper) {
+		final var world = helper.getLevel().getServer().overworld();
+		final XenoBands.Count was = world.getAttached(XenoBands.COUNT);
+		final ServerPlayer one = fresh(helper), two = fresh(helper);
+		try {
+			OneHolder.bypassed(() -> Powers.set(two, WindPower.INSTANCE));
+			final List<ItemStack> worn = Baubles.worn(one);
+			worn.set(Baubles.WRIST_SLOT, new ItemStack(XenoBandItem.BAND));
+			Baubles.setWorn(one, worn);
+			one.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
+			two.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
+			PowerTrade.trade(one, two, Items.STICK);
+			check(helper, Powers.own(one) == WindPower.INSTANCE && Powers.own(two) == CryoPower.INSTANCE, "the powers should have changed hands");
+			check(helper, Mastery.unlocked(one) == 0 && Mastery.unlocked(two) == 0, "each starts again from the first ability");
+			check(helper, XenoBands.wearing(one) && XenoBands.stuck(one) && Baubles.at(one, Baubles.WRIST_SLOT).is(XenoBandItem.BAND), "the band should still be on, and stuck");
+			check(helper, one.getMainHandItem().isEmpty() && two.getMainHandItem().isEmpty(), "both earrings crack");
+		} finally {
+			Powers.set(one, null);
+			Powers.set(two, null);
+			if (was == null) {
+				world.removeAttached(XenoBands.COUNT);
+			} else {
+				world.setAttached(XenoBands.COUNT, was);
+			}
+		}
 		helper.succeed();
 	}
 }

@@ -44,12 +44,16 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The world's Xeno-Band (and the rival band): who wears each, how many band items are loose, and the wrist bauble
- * lifecycle that lets a band be put on and taken off freely.
+ * lifecycle that puts a band on and takes it off.
  * <ul>
  * <li>Put on in the wrist bauble slot ({@link Baubles#WRIST_SLOT}): Xenoform takes over as the wearer's active power
  * ({@link Powers#of}), carrying the band's aliens, upgrades and style. Someone without a power gets all of it; someone
  * with another power wears it at {@link #BESIDE_CHARGE} charge and without Ultimates, and gets their own power back
  * intact when they take it off.</li>
+ * <li>Once on it stays on ({@link #stuck}; Andy, 2026-12-29: "should not be able to be taken off until mastered or with
+ * the galvan", who are our Ocellan): until all four of its abilities are learned, or the star smith, an Ocellan, takes it
+ * off ({@link #freed}). Beside another power it teaches nothing, so there it is the smith or nothing. It still drops with
+ * the other baubles at the wearer's death, and can still be torn off a downed one.</li>
  * <li>Aliens, upgrades and style are mirrored back onto the worn band item as they change, so taking the band off,
  * swapping it, dropping it on death or having it torn off while downed always keeps everything the band learned.</li>
  * <li>A downed wearer: another player taps them (the body menu) and tears the band off their wrist.</li>
@@ -91,9 +95,9 @@ public final class XenoBands {
 	/** The id of the band item currently worn in the wrist slot, so direct swaps in the slot are detected. */
 	public static final AttachmentType<UUID> WORN_ID = AttachmentRegistry.create(JaymosPowers.id("xeno_band_worn_id"),
 		builder -> builder.persistent(UUIDUtil.CODEC).copyOnDeath());
-	/** Saved Xenoform mastery and fate for a powerless player who took their band off. */
+	/** Saved Xenoform mastery and fate of a player whose band is off, or worn beside another power (their client is told, for {@link #stuck}). */
 	public static final AttachmentType<Progress> PROGRESS = AttachmentRegistry.create(JaymosPowers.id("xeno_band_progress"),
-		builder -> builder.persistent(Progress.CODEC).copyOnDeath());
+		builder -> builder.persistent(Progress.CODEC).copyOnDeath().syncWith(ByteBufCodecs.fromCodec(Progress.CODEC), AttachmentSyncPredicate.targetOnly()));
 
 	private static final String UPGRADES_KEY = "xeno_upgrades", STYLE_KEY = "xeno_style", ALIENS_KEY = "xeno_aliens", BAND_ID_KEY = "xeno_band_id";
 	private static final Set<UUID> SYNCING = new HashSet<>();
@@ -141,6 +145,39 @@ public final class XenoBands {
 		}
 		Power own = Powers.own(player);
 		return own != null && own != XenoformPower.INSTANCE;
+	}
+
+	/**
+	 * Whether {@code player} has mastered the band: every ability of it learned. Beside another power {@link Mastery} is that
+	 * power's, so what counts is what the band alone had taught them ({@link #PROGRESS}). Both sides, for the player's own client.
+	 */
+	public static boolean mastered(Player player) {
+		if (!besidePower(player)) {
+			return Mastery.unlocked(player) >= Mastery.ALL;
+		}
+		Progress alone = player.getAttached(PROGRESS);
+		return alone != null && (alone.unlocked() < 0 || alone.unlocked() >= Mastery.ALL);
+	}
+
+	/** Whether the band {@code player} wears won't come off by their own hand: not mastered yet, and they aren't in creative. Both sides. */
+	public static boolean stuck(Player player) {
+		return wearing(player) && !player.isCreative() && !mastered(player);
+	}
+
+	/** {@code player} pulled at a band that is {@link #stuck}: it says what would get it off. */
+	public static void holdsFast(ServerPlayer player) {
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CHAIN_HIT, SoundSource.PLAYERS, 0.7F, 0.7F);
+		player.sendOverlayMessage(Component.translatable(besidePower(player) ? "message.jaymospowers.xenoform.band_stuck_beside"
+			: "message.jaymospowers.xenoform.band_stuck").withStyle(ChatFormatting.GRAY));
+	}
+
+	/** The star smith takes {@code player}'s band off, mastered or not: it goes into their pack. False if they wear none. */
+	static boolean freed(ServerPlayer player) {
+		if (!wearing(player)) {
+			return false;
+		}
+		unequip(player, true);
+		return true;
 	}
 
 	/** Keeps {@code player}'s active Xeno-Band state in step with their wrist bauble slot (called from {@link Baubles#refresh}). */
@@ -245,10 +282,8 @@ public final class XenoBands {
 		saveToStack(player, stack);
 		worn(player, true);
 		Training.applyPerks(player);
-		boolean beside = own != null;
-		String msg = rival
-			? (beside ? "message.jaymospowers.xenoform.rival_closes_beside" : "message.jaymospowers.xenoform.rival_closes")
-			: (beside ? "message.jaymospowers.xenoform.band_closes_beside" : "message.jaymospowers.xenoform.band_closes");
+		String msg = "message.jaymospowers.xenoform." + (rival ? "rival_closes" : "band_closes")
+			+ (own == null ? "" : stuck(player) ? "_beside_stuck" : "_beside");
 		player.sendSystemMessage(Component.translatable(msg).withStyle(rival ? ChatFormatting.DARK_RED : ChatFormatting.GREEN));
 		ServerLevel level = player.level();
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 1.0F, 0.8F);
@@ -285,14 +320,38 @@ public final class XenoBands {
 		}
 	}
 
-	/** Removes a worn band from the wrist slot back into {@code player}'s pack (for {@code /power clear}). */
+	/** Removes a worn band from the wrist slot back into {@code player}'s pack, stuck or not (for {@code /power clear}). */
 	public static void unequipToInventory(ServerPlayer player) {
+		unequip(player, false);
+	}
+
+	/** An open worn panel holds its own list of what is worn and writes it back as it closes: closed before a band is taken from under it. */
+	private static void closePanel(ServerPlayer player) {
+		if (player.containerMenu instanceof com.jaymospowers.baubles.BaublesMenu) {
+			player.closeContainer();
+		}
+	}
+
+	/** The life {@code player} led is over and all they had goes with it: a band still on their wrist goes back to the stars. */
+	public static void lifeOver(ServerPlayer player) {
 		if (!wearing(player)) {
 			return;
 		}
+		closePanel(player);
+		takeOff(player, false, false);
+		List<ItemStack> worn = Baubles.worn(player);
+		worn.set(Baubles.WRIST_SLOT, ItemStack.EMPTY);
+		Baubles.setWorn(player, worn);
+	}
+
+	private static void unequip(ServerPlayer player, boolean notify) {
+		if (!wearing(player)) {
+			return;
+		}
+		closePanel(player);
 		saveWorn(player);
 		ItemStack stack = Baubles.at(player, Baubles.WRIST_SLOT).copy();
-		takeOff(player, true, false);
+		takeOff(player, true, notify);
 		List<ItemStack> worn = Baubles.worn(player);
 		worn.set(Baubles.WRIST_SLOT, ItemStack.EMPTY);
 		Baubles.setWorn(player, worn);
@@ -491,6 +550,7 @@ public final class XenoBands {
 	static void takenBy(ServerPlayer player, ServerPlayer killer) {
 		ItemStack taken;
 		if (wearing(player)) {
+			closePanel(player);
 			saveWorn(player);
 			taken = Baubles.at(player, Baubles.WRIST_SLOT).copy();
 			takeOff(player, true, false);
@@ -520,6 +580,7 @@ public final class XenoBands {
 	 */
 	public static ItemStack surrender(ServerPlayer player) {
 		if (wearing(player)) {
+			closePanel(player);
 			saveWorn(player);
 			ItemStack stack = Baubles.at(player, Baubles.WRIST_SLOT).copy();
 			takeOff(player, true, false);

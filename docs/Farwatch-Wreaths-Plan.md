@@ -157,7 +157,7 @@ Each step is a PR of its own. "Check" is what proves it.
    - Solmeri Gilding crafted from gold ingots and star metal (8 per craft), in 16px Reason-style art.
 9. **The Xeno-Band as something you put on and take off** (its own PR; see question 1).
    **Built** (`XenoBandItem`, `XenoBands`, `XenoformPower`, `Powers`, `Baubles`). As built:
-   - Both the Xeno-Band and the Rival Band are wrist baubles (`Baubles.Kind.WRIST`, no bond required) you can slip on and take off freely; existing wearers from older saves are migrated into the wrist slot on join.
+   - Both the Xeno-Band and the Rival Band are wrist baubles (`Baubles.Kind.WRIST`, no bond required). Once on, a band stays on until it's mastered (all four abilities learned), or the star smith, an Ocellan, takes it off (Andy, 2026-12-29); beside another power it teaches nothing, so there only the smith can. Existing wearers from older saves are migrated into the wrist slot on join.
    - Someone with no power gets the full band (full charge, mastery, ascension, Ultimates), with their Xenoform mastery and fate remembered across taking it off and putting it back on.
    - Someone who already holds another power can wear the band at half charge (`XenoBands.BESIDE_CHARGE`) and without Ultimates; their own power, mastery and fate stay untouched and return the moment the band comes off.
    - Aliens, reforges, modules, skills and looks are mirrored onto the worn band stack as they change, so removing, swapping, dropping on death or tearing off a downed wearer preserves everything without duplicating the band.
@@ -239,6 +239,7 @@ So each *Suggested* below is what we build, and the Avarice witch lives in a vam
 
 1. **The Xeno-Band beside a power.** Should somebody with a power be able to wear it? *Suggested: yes, at half its charge and without
    Ultimates. Taking it off gives your own power back. Somebody with no power gets all of it.* This changes your older rule that it never opens again.
+   *Since then (Andy, 2026-12-29): it stays on until it's mastered, or the star smith takes it off.*
 2. **The druid and the mage.** New members, or do two of the fourteen change? *Suggested: two new members, Bryony the druid and Cael the mage,
    making sixteen places at the table.* The names are mine to start with.
 3. **When do their rings call a player?** *Suggested: when they die, or when they've come to trust you enough to hand it on.*

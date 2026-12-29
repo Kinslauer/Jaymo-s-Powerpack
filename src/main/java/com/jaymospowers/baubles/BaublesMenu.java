@@ -1,5 +1,7 @@
 package com.jaymospowers.baubles;
 
+import com.jaymospowers.power.xenoform.XenoBandItem;
+import com.jaymospowers.power.xenoform.XenoBands;
 import java.util.List;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -10,6 +12,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ArmorSlot;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.ResultSlot;
@@ -56,7 +59,8 @@ public class BaublesMenu extends AbstractContainerMenu {
 
 				@Override
 				public boolean mayPickup(Player player) {
-					return !Bonds.clinging(player, this.getItem());
+					return !Bonds.clinging(player, this.getItem())
+						&& !(slot == Baubles.WRIST_SLOT && XenoBandItem.isBand(this.getItem()) && XenoBands.stuck(player));
 				}
 
 				@Override
@@ -149,6 +153,15 @@ public class BaublesMenu extends AbstractContainerMenu {
 
 	public int first(int which) {
 		return which == 0 ? 0 : Baubles.SIZE;
+	}
+
+	/** A band that won't come off yet says why ({@link XenoBands#stuck}; the slot itself doesn't let it go). */
+	@Override
+	public void clicked(int slot, int button, ContainerInput input, Player player) {
+		if (slot == Baubles.WRIST_SLOT && player instanceof ServerPlayer server && XenoBands.stuck(server)) {
+			XenoBands.holdsFast(server);
+		}
+		super.clicked(slot, button, input, player);
 	}
 
 	/** A slot's square: {@code id} is the slot's menu index (the baubles, then the wing). */
