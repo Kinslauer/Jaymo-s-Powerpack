@@ -252,6 +252,7 @@ public final class WorldDoors {
 			case "minecraft:overworld" -> 0xBFE3FF;
 			case "jaymospowers:hush" -> 0xA9E6B4;
 			case "jaymospowers:wroth" -> 0xE0503A;
+			case "jaymoskingdoms:spared" -> 0xE8D9A8;
 			case "minecraft:the_nether" -> 0xFF7A3A;
 			case "minecraft:the_end" -> 0xC9A9F0;
 			case "jaymospowers:aether" -> 0xFFF0C0;
@@ -513,7 +514,7 @@ public final class WorldDoors {
 				return player.position();
 			}
 			// (from somewhere else: where you last stood there, or on any of this land)
-			for (ResourceKey<Level> realm : List.of(to, Level.OVERWORLD, Others.HUSH, Wroth.LEVEL)) {
+			for (ResourceKey<Level> realm : List.of(to, Level.OVERWORLD, Others.HUSH, Others.SPARED, Wroth.LEVEL)) {
 				Vec3 last = stood.get(realm.identifier().toString());
 				if (last != null) {
 					return last;

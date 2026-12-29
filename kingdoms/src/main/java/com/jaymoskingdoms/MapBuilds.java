@@ -662,6 +662,11 @@ public final class MapBuilds {
 		}
 	}
 
+	/** One ready-made building at {@code corner} with its ground at {@code ground}, for a structure of somebody else's making ({@code spared.SparedSites}). */
+	public static StructurePiece tile(StructureTemplateManager manager, Identifier id, BlockPos corner, Rotation turn, int ground) {
+		return new Piece(manager, id, corner, turn, ground, 0, false, Blocks.STONE, null, null);
+	}
+
 	/** One tile of a build: its template as cut, on the build's ground. */
 	public static final class Piece extends TemplateStructurePiece {
 		/** The build's ground (its top block's height). */
