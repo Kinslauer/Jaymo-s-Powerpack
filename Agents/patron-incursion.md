@@ -1,5 +1,5 @@
 ---
-status: running
+status: done
 task: Patron champion incursion offering and mod review
 branch: codex/patron-incursion
 started: 2026-12-29
