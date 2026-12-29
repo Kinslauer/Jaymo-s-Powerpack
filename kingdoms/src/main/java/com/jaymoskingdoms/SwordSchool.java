@@ -70,7 +70,7 @@ final class SwordSchool implements FarSites.Keeper {
 	/** {@code v} is the {@code rank}th master. */
 	static void arm(Villager v, int rank) {
 		FarRealms.hardy(v, HEALTH[rank]);
-		hold(v, new ItemStack(katana(rank == MASTERS - 1 ? "netherite" : rank == 1 ? "diamond" : "iron")));
+		hold(v, new ItemStack(katana(rank == MASTERS - 1 ? "netherite" : "iron")));
 	}
 
 	private static void hold(Villager v, ItemStack stack) {
@@ -81,7 +81,7 @@ final class SwordSchool implements FarSites.Keeper {
 	/** A katana of {@code metal} where the pack has them, or a sword. */
 	static Item katana(String metal) {
 		return BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath("weaponmod", "katana." + metal))
-			.orElse(metal.equals("netherite") ? Items.NETHERITE_SWORD : metal.equals("diamond") ? Items.DIAMOND_SWORD : Items.IRON_SWORD);
+			.orElse(metal.equals("netherite") ? Items.NETHERITE_SWORD : Items.IRON_SWORD);
 	}
 
 	static int bested(ServerPlayer p, String school) {

@@ -11,7 +11,7 @@ import net.minecraft.world.item.ItemStack;
 /**
  * (Smithing) Knight Armor and Weapons' metal pieces, hammered out here when it is in (its pieces are found by id;
  * without it there is nothing to forge). Its grid recipes are switched off in data (data/knightarmorweapons/recipe).
- * Its armour is out of the pack ({@code armory/RetiredKnightArmour}: hidden, and any piece left becomes iron; Jaymo's
+ * Its armour is out of the pack ({@code armory/RetiredGear}: hidden, and any piece left becomes iron; Jaymo's
  * Kingdoms' heraldry harness is the pack's knight armour), so only the weapons are forged.
  */
 public final class KnightArmorForging {

@@ -651,7 +651,7 @@ public final class VigilanteTrials {
 		mask.set(DataComponents.DYED_COLOR, new DyedItemColor(0x101010));
 		master.setItemSlot(EquipmentSlot.HEAD, mask);
 		master.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
-		master.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.DIAMOND_SWORD));
+		master.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
 		for (EquipmentSlot slot : EquipmentSlot.values()) {
 			master.setDropChance(slot, 0.0F);
 		}

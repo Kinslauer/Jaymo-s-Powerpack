@@ -650,7 +650,7 @@ public final class Lockpicking {
 		Map.entry(Items.GOLDEN_APPLE, 4.0F), Map.entry(Items.ENCHANTED_GOLDEN_APPLE, 10.0F), Map.entry(Items.NAME_TAG, 2.0F),
 		Map.entry(Items.SADDLE, 1.0F), Map.entry(Items.DIAMOND_HORSE_ARMOR, 4.0F), Map.entry(Items.GOLDEN_HORSE_ARMOR, 2.0F),
 		Map.entry(Items.DIAMOND_BLOCK, 36.0F), Map.entry(Items.GOLD_BLOCK, 9.0F), Map.entry(Items.EMERALD_BLOCK, 13.5F),
-		Map.entry(Items.DIAMOND_SWORD, 6.0F), Map.entry(Items.DIAMOND_PICKAXE, 8.0F), Map.entry(Items.DIAMOND_CHESTPLATE, 10.0F),
+		Map.entry(Items.DIAMOND_PICKAXE, 8.0F), Map.entry(Items.DIAMOND_CHESTPLATE, 10.0F),
 		Map.entry(Items.TOTEM_OF_UNDYING, 10.0F));
 
 	/** Lootr's chests and barrels, by reflection (it's optional, and we don't compile against it). */

@@ -580,7 +580,7 @@ def looks(a):
            NS + ":wraithbane", category="equipment")
     shaped("glimmerfang", ("#", "#", "X"), {"#": NS + ":verglas", "X": rods}, NS + ":glimmerfang", category="equipment")
     shaped("heap_of_raw_iron", (" # ", "###", "#X#"), {"#": "minecraft:iron_block", "X": rods}, NS + ":heap_of_raw_iron", category="equipment")
-    for base, result in ((NS + ":bloodletter", "ruinblade"), (NS + ":glimmerfang", "hallowed_moon_sword"), ("minecraft:diamond_sword", "sealing_sword")):
+    for base, result in ((NS + ":bloodletter", "ruinblade"), (NS + ":glimmerfang", "hallowed_moon_sword"), ("minecraft:iron_sword", "sealing_sword")):
         recipe(result, {"type": "minecraft:smithing_transform", "template": "minecraft:netherite_upgrade_smithing_template",
                         "base": base, "addition": s, "result": {"id": NS + ":" + result}}, ())
     vt = os.path.join(DATA, "minecraft", "tags", "item")

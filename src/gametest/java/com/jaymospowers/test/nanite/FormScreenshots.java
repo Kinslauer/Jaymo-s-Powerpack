@@ -48,7 +48,7 @@ public class FormScreenshots implements FabricClientGameTest {
 
 	private static void blockForms(final ClientGameTestContext context, final TestServerContext server) {
 		server.runCommand("execute as @a at @s run tp @s ~ ~ ~ 30 0");
-		server.runCommand("item replace entity @a weapon.mainhand with minecraft:diamond_sword");
+		server.runCommand("item replace entity @a weapon.mainhand with minecraft:netherite_sword");
 		context.waitTicks(5);
 		// A crafting table two blocks to the player's left, then look at it.
 		final BlockPos table = context.computeOnClient(client -> {

@@ -48,7 +48,7 @@ public final class NanoTools {
 				new ItemStack(Items.DIAMOND_AXE),
 				new ItemStack(Items.DIAMOND_SHOVEL),
 				new ItemStack(Items.DIAMOND_HOE),
-				new ItemStack(Items.DIAMOND_SWORD)
+				new ItemStack(Items.IRON_SWORD)
 			};
 		}
 		return diamond;

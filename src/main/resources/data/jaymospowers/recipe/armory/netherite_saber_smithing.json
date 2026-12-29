@@ -1,7 +1,7 @@
 {
   "type": "minecraft:smithing_transform",
   "addition": "#minecraft:netherite_tool_materials",
-  "base": "jaymospowers:diamond_saber",
+  "base": "jaymospowers:iron_saber",
   "result": {
     "id": "jaymospowers:netherite_saber"
   },

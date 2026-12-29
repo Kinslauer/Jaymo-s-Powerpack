@@ -1,0 +1,17 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "magistuarmory"
+      ]
+    }
+  ],
+  "type": "minecraft:smithing_transform",
+  "addition": "minecraft:netherite_ingot",
+  "base": "magistuarmory:iron_flamebladedsword",
+  "result": {
+    "id": "magistuarmory:netherite_flamebladedsword"
+  },
+  "template": "minecraft:netherite_upgrade_smithing_template"
+}

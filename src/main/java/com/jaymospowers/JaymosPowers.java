@@ -254,7 +254,7 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.armory.TaczGuns.init();
 		com.jaymospowers.armory.LeadShot.init();
 		com.jaymospowers.armory.TaczFlintlocks.init();
-		com.jaymospowers.armory.RetiredKnightArmour.init();
+		com.jaymospowers.armory.RetiredGear.init();
 		com.jaymospowers.core.ImmersiveArmorsRules.init();
 		com.jaymospowers.armory.GunLasers.init();
 		com.jaymospowers.armory.FlintlockDraw.init();

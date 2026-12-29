@@ -303,7 +303,7 @@ public class TheGatekeeper extends StarlightBoss {
 	/** Those of his spells he only has once it's himself, and what they leave behind. */
 	final GatekeeperSpells spells = new GatekeeperSpells(this);
 	private final Behaviors<TheGatekeeper> behaviors = new Behaviors<>(this, moves(new StepBack(), new JumpStart(), new JumpTransition(), new JumpEnd(),
-		new Melee(SWORD, 41, 80, 2, SWORD_TAG, Items.IRON_SWORD, 0.3, 0.6, 13, 27), new Melee(GREATSWORD, 50, 100, 3, GREATSWORD_TAG, Items.DIAMOND_SWORD,
+		new Melee(SWORD, 41, 80, 2, SWORD_TAG, Items.IRON_SWORD, 0.3, 0.6, 13, 27), new Melee(GREATSWORD, 50, 100, 3, GREATSWORD_TAG, Items.IRON_SWORD,
 			0.6, 0.8, 15, 33), new Hammer(), new Dash(), new GreatswordCombo(), new Bow(), new BowCombo(), new CastFireball(), new Teleport(), new Eat(),
 		new EatFail(), new Seize(), new Stalk(), new Burst(), new Unmask(), new Call(), new Absorb(), new Wreathe(), new Crown(), new LongDark(),
 		new Blast(), new Volley(), new Storm(), new Field(), new Reel(), new Decree()));
@@ -1491,7 +1491,7 @@ public class TheGatekeeper extends StarlightBoss {
 
 		@Override
 		public void onStart(TheGatekeeper g) {
-			g.hold(g.getRandom().nextBoolean() ? weapon(GREATSWORD_TAG, Items.DIAMOND_SWORD) : weapon(HAMMER_TAG, Items.MACE), ItemStack.EMPTY);
+			g.hold(g.getRandom().nextBoolean() ? weapon(GREATSWORD_TAG, Items.IRON_SWORD) : weapon(HAMMER_TAG, Items.MACE), ItemStack.EMPTY);
 			g.names("earthbreaker");
 		}
 
@@ -1711,7 +1711,7 @@ public class TheGatekeeper extends StarlightBoss {
 
 		@Override
 		public void onStart(TheGatekeeper g) {
-			g.hold(weapon(GREATSWORD_TAG, Items.DIAMOND_SWORD), ItemStack.EMPTY);
+			g.hold(weapon(GREATSWORD_TAG, Items.IRON_SWORD), ItemStack.EMPTY);
 		}
 
 		@Override

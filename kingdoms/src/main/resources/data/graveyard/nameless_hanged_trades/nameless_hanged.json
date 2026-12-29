@@ -682,7 +682,7 @@
             "trade": {
               "type": "villagertradingplus:sell_enchanted_tool",
               "sell": {
-                "item": "diamond_sword",
+                "item": "iron_sword",
                 "count": 1
               },
               "basePriceIn": {
