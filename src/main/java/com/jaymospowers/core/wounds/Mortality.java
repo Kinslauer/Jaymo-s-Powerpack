@@ -993,7 +993,10 @@ public final class Mortality {
 		}
 		Dismember.unhalve(player);
 		Afflictions.clear(player);
-		player.removeAttached(Lodged.LODGED);
+		// (what was stuck in them falls at their feet, as it would off a body: it's somebody's weapon)
+		for (Lodged.Pulled pulled : Lodged.takeAll(player)) {
+			player.spawnAtLocation(player.level(), pulled.stack());
+		}
 		if (Downed.isDowned(player)) {
 			Downed.undo(player.level(), player);
 		}

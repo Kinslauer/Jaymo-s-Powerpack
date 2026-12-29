@@ -8,5 +8,5 @@
   `Mortality`): you get up where you fell, whole, at half your health, with it on and bonded (unless three
   other things you wear or hold are bonded already: then you let one go first, as ever). Only while nobody has it, never to somebody who
   carries another wreath, and never from an execution, lava, the void or a beheading. What was in the amulet slot goes to the pack.
-- It heals whatever was killing you too: a body cut in two, venom, wet lungs, withering.
+- It heals whatever was killing you too: a body cut in two, venom, wet lungs, withering. A weapon stuck in you falls at your feet.
 - Tested in game tests (`WreathCallsTests`); not played, and never tried in a real hardcore world.

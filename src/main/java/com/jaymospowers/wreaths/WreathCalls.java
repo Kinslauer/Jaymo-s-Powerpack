@@ -376,13 +376,15 @@ public final class WreathCalls {
 
 	// ---- left lying ---------------------------------------------------------------------------------------------------
 
-	/** Every wreath {@code player} carries or wears (the live stacks). */
+	/** Every wreath {@code player} carries or wears, or has in hand on an open screen (the live stacks). */
 	private static List<ItemStack> wreathsOf(ServerPlayer player) {
 		List<ItemStack> all = new ArrayList<>();
 		for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
 			all.add(player.getInventory().getItem(i));
 		}
 		all.addAll(Baubles.worn(player));
+		all.add(player.containerMenu.getCarried());
+		all.addAll(player.inventoryMenu.getCraftSlots().getItems());
 		all.removeIf(stack -> !(stack.getItem() instanceof SigilWreathItem));
 		return all;
 	}

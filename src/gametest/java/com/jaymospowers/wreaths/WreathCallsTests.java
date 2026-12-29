@@ -1,5 +1,6 @@
 package com.jaymospowers.wreaths;
 
+import com.jaymospowers.armory.Lodged;
 import com.jaymospowers.baubles.BaubleItem;
 import com.jaymospowers.baubles.Baubles;
 import com.jaymospowers.baubles.Bonds;
@@ -41,6 +42,7 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.bee.Bee;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
@@ -242,6 +244,9 @@ public final class WreathCallsTests {
 			player.getInventory().setItem(3, new ItemStack(SigilWreaths.item(SigilWreath.MERCY)));
 			check(helper, !WreathCalls.raises(player), "nor somebody who carries another");
 			player.getInventory().clearContent();
+			player.containerMenu.setCarried(new ItemStack(SigilWreaths.item(SigilWreath.MERCY)));
+			check(helper, !WreathCalls.raises(player), "nor somebody moving another about on a screen");
+			player.containerMenu.setCarried(ItemStack.EMPTY);
 
 			// an injury still open since they were last left for dead: this death is the end, whatever dealt it
 			player.setAttached(Mortality.SURVIVOR, true);
@@ -277,11 +282,14 @@ public final class WreathCallsTests {
 			player.setAttached(Bonds.BONDS, List.copyOf(bonds));
 			player.setAttached(WreathCalls.DREAMT, SigilWreath.MERCY.id);
 			Dismember.halvedDown(player, blow);
+			check(helper, Lodged.lodge(player, new ItemStack(Items.TRIDENT)), "the test should have a trident in them");
 			player.openMenu(new SimpleMenuProvider((id, pack, who) -> ChestMenu.threeRows(id, pack), Component.literal("open")));
 			player.setHealth(1.0F);
 			check(helper, !(boolean) lets.invoke(null, player, blow), "they shouldn't die");
 			check(helper, player.containerMenu == player.inventoryMenu, "whatever they had open should close");
 			check(helper, !Dismember.halved(player), "they shouldn't bleed out of it after all");
+			check(helper, Lodged.stuck(player).isEmpty() && !helper.getLevel().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(2.0), e -> e.getItem().is(Items.TRIDENT)).isEmpty(),
+				"the trident that was in them should lie at their feet");
 			check(helper, !player.hasAttached(WreathCalls.DREAMT), "Mercy shouldn't come to them now");
 			check(helper, player.getInventory().contains(new ItemStack(amulet.getItem())) || player.getInventory().hasAnyMatching(s -> s.is(amulet.getItem())), "the amulet should be in their pack");
 			check(helper, Bonds.bonds(player).size() == Bonds.MOST, "with three bonds still, not %s", Bonds.bonds(player).size());
