@@ -344,6 +344,37 @@ public final class PowersCompat {
 		}
 	}
 
+	/** Where the Overworld's great gun stands while a world is falling on it, and how near that is (0-1): x, y, z, near; null without one. */
+	static double @Nullable [] gunHour(net.minecraft.server.MinecraftServer server) {
+		return starGun("hour", new Class<?>[] {net.minecraft.server.MinecraftServer.class}, server) instanceof double[] hour ? hour : null;
+	}
+
+	/** The great gun's one great shot, laid to {@code by}. */
+	static void gunGreat(net.minecraft.server.MinecraftServer server, net.minecraft.server.level.@Nullable ServerPlayer by) {
+		starGun("great", new Class<?>[] {net.minecraft.server.MinecraftServer.class, net.minecraft.server.level.ServerPlayer.class}, server, by);
+	}
+
+	/** One of the two who work the great gun is dead. */
+	static void gunSlowed(net.minecraft.server.MinecraftServer server) {
+		starGun("slowed", new Class<?>[] {net.minecraft.server.MinecraftServer.class}, server);
+	}
+
+	private static boolean noStarGun;
+
+	/** Asks Powers' {@code incursion.StarGun}; null without Powers. */
+	private static @Nullable Object starGun(String method, Class<?>[] types, @Nullable Object... with) {
+		if (noStarGun || !FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return null;
+		}
+		try {
+			return Class.forName("com.jaymospowers.power.zfighter.incursion.StarGun").getMethod(method, types).invoke(null, with);
+		} catch (ReflectiveOperationException | LinkageError e) {
+			noStarGun = true;
+			JaymosKingdoms.LOGGER.warn("The great gun couldn't be asked ({}; older Powers?)", method, e);
+			return null;
+		}
+	}
+
 	/** Asks Powers' {@code incursion.Orchestrator}; {@code none} without Powers. */
 	private static @Nullable Object orchestrator(String method, Class<?> type, Object with, @Nullable Object none) {
 		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
