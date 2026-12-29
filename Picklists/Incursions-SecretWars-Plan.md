@@ -1,6 +1,6 @@
 # Incursions, closer to the comics: build plan
 
-Status: **approved by Andy 2026-12-28** ("start building, go with your suggestions"). Steps 1–5, 7a, and 8 are merged (#4366, #4372, #4375, #4380, #4382, #4391, #4395). Step 6 (#4386, claude/incursion-bomb) and Step 12 (#4398, codex/patron-incursion) are open. Step 9 is open (#4403, branch claude/incursion-stripped, CI running). Step 7b (the women in black) awaits Andy's approval on name, look, and lore. Steps 12 and 13 were added on 2026-12-28.
+Status: **approved by Andy 2026-12-28** ("start building, go with your suggestions"). Steps 1–6, 7a, 8, and 12 are merged (#4366, #4372, #4375, #4380, #4382, #4386, #4391, #4395, #4398). Step 9 is open (#4403, branch claude/incursion-stripped; 8/9 green, Kingdoms hit pre-existing `solmeri_tests_the_child_who_fell_goes_home` flake). Remaining: Step 7b (awaits approval on name/look/lore), Step 10 (waits for cutscene engine #4358), Step 11 (The last incursion), and Step 13 (Kill a patron — awaits Andy's design decisions).
 Picks: all 19 rows and 3 answers, 2026-12-28, in `Incursions-SecretWars pick-list.md`.
 Checked against `origin/master` at dc5316f3e5 (Kingdoms 0.26.93), by reading the code. Nothing was played.
 
