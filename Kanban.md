@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-29 10:16). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-29 10:30). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -30,6 +30,7 @@ kanban-plugin: board
 - [ ] [[Agents/wreath-beam|wreath-beam]] · 💻 Odysseus · #4389 · in-review
 - [ ] [[Agents/wreath-blocks|wreath-blocks]] · 💻 Odysseus · #4392 · in-review
 - [ ] [[Agents/wreath-flight|wreath-flight]] · 💻 Odysseus · #4387 · in-review
+- [ ] [[Agents/xeno-band-bauble|xeno-band-bauble]] · 💻 Odysseus · #4396 · in-review
 
 
 ## Needs Andy
