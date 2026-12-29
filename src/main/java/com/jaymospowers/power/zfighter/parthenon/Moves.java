@@ -53,12 +53,12 @@ public final class Moves {
 		if (last != null && (Powers.actor() == player || Powers.of(player) == null && Math.abs(player.tickCount - last.at) <= LINGERS)) {
 			return last.move;
 		}
-		ItemStack held = player.getMainHandItem();
-		if (source.is(DamageTypeTags.IS_PLAYER_ATTACK) || last == null) {
+		if (source.is(DamageTypeTags.IS_PLAYER_ATTACK)) {
+			ItemStack held = player.getMainHandItem();
 			return held.isEmpty() ? "fists" : "hand:" + BuiltInRegistries.ITEM.getKey(held.getItem());
 		}
-		// (a power's harm that lands after its key: still the last one pressed)
-		return Powers.of(player) != null ? last.move : "kind:" + source.getMsgId();
+		// (a power's harm that lands after its key is still the last one pressed; a spell's goes by its own name)
+		return last != null && Powers.of(player) != null ? last.move : "kind:" + source.getMsgId();
 	}
 
 	/** What to call {@code move}, to them who made it. */

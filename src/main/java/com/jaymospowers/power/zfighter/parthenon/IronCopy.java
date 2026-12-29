@@ -322,7 +322,7 @@ public class IronCopy extends ZFighterRogue {
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.5F, 0.7F);
 		foe.hurtServer(level, this.damageSources().mobAttack(this), (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE) * MEETS);
 		foe.setDeltaMovement(side.scale(-THROWS).add(0.0, 0.45, 0.0));
-		foe.hurtMarked = true;
+		foe.syncVelocity = true;
 		Shakes.around(level, at, 16.0, 1.2F);
 	}
 
