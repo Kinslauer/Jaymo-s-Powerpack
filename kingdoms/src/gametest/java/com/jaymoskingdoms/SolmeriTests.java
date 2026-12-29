@@ -550,6 +550,9 @@ public final class SolmeriTests {
 		helper.runAfterDelay(5, () -> {
 			final Vec3 back = helper.absoluteVec(new Vec3(2.5, 1.0, 2.5));
 			player.snapTo(back.x, back.y, back.z, 0.0F, 0.0F);
+			// (nor does a zombie stay where it's put beside one: found on the lid of the test's box)
+			near.snapTo(back.x + 2.0, back.y, back.z, 0.0F, 0.0F);
+			near.setDeltaMovement(Vec3.ZERO);
 			player.setOnGround(false);
 			GravitasPlayers.toggle(player);
 			player.setOnGround(true);
@@ -558,8 +561,8 @@ public final class SolmeriTests {
 			check(helper, SolmeriFlight.hero(player) && !SolmeriFlight.ghosts(player, 1.0F), "coming down hard they'd still go through the ground");
 			check(helper, SolmeriFlight.slam(player, 1.5F), "it didn't land");
 			check(helper, !GravitasPlayers.flying(player) && player.getAttachedOrElse(SolmeriFlight.STATE, 0) == 0, "down, and still flying");
-			check(helper, near.getHealth() < near.getMaxHealth() && near.getDeltaMovement().x > 0.1 && near.getDeltaMovement().y > 0.1, "whoever is near isn't thrown: %s, %s, %s off", near.getHealth(),
-				near.getDeltaMovement(), near.position().subtract(player.position()));
+			check(helper, near.getHealth() < near.getMaxHealth() && near.getDeltaMovement().x > 0.1 && near.getDeltaMovement().y > 0.1, "whoever is near isn't thrown: %s, %s, at %s, they at %s", near.getHealth(),
+				near.getDeltaMovement(), helper.relativeVec(near.position()), helper.relativeVec(player.position()));
 			near.discard();
 			helper.getLevel().getServer().getPlayerList().remove(player);
 			helper.succeed();
