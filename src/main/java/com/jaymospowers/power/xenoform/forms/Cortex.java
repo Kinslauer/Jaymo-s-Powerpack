@@ -188,6 +188,10 @@ public final class Cortex extends XenoForm {
 		if (seen == null) {
 			return;
 		}
+		if (com.jaymospowers.baubles.MindWard.closed(seen)) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.xenoform.cortex.shut").withStyle(ChatFormatting.GRAY));
+			return;
+		}
 		MutableComponent line = Component.translatable("message.jaymospowers.xenoform.cortex.read", seen.getDisplayName(),
 			Math.round(seen.getHealth()), Math.round(seen.getMaxHealth())).withStyle(ChatFormatting.AQUA);
 		String temper = temper(seen);

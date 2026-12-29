@@ -1,5 +1,6 @@
 package com.jaymospowers.power.xenoform.minds;
 
+import com.jaymospowers.baubles.MindWard;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.power.xenoform.GreatFoes;
 import com.jaymospowers.power.xenoform.XenoMinds;
@@ -126,6 +127,14 @@ public final class CortexMind {
 			return;
 		}
 		ServerLevel level = player.level();
+		if (MindWard.closed(target)) {
+			// (the shut eye) the thought is spent on a mind that isn't open
+			MagicFx.beam(level, player.getEyePosition(), target.getEyePosition(), 0.1F, VISION_COLOR, 8);
+			MindWard.refused(level, target);
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.xenoform.cortex.shut").withStyle(ChatFormatting.GRAY));
+			XenoMinds.cool(player, "cortex_vision", VISION_COOLDOWN);
+			return;
+		}
 		if (target instanceof ServerPlayer victim) {
 			MindsKit.vignette(victim, VISION_COLOR, VISION_PLAYER_TICKS);
 			victim.addEffect(new MobEffectInstance(MobEffects.NAUSEA, VISION_PLAYER_TICKS, 0), player);
@@ -277,7 +286,7 @@ public final class CortexMind {
 	private static void read(ServerPlayer player, ServerLevel level, State s) {
 		long now = level.getGameTime();
 		Entity found = s.foe < 0 || now - s.foeAt > FOE_TICKS ? null : level.getEntity(s.foe);
-		if (!(found instanceof LivingEntity foe) || !foe.isAlive()) {
+		if (!(found instanceof LivingEntity foe) || !foe.isAlive() || MindWard.closed(foe)) {
 			XenoMinds.put(player, XenoMinds.FOE, s.staring ? new XenoMinds.FoeHud("", 0.0F, 0.0F, "", "", true) : null);
 			return;
 		}
