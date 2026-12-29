@@ -20,7 +20,3 @@ Andy merges only on "merge", one at a time.
 - **Branch:** `claude/gatekeeper-second-spells` · **Updated:** 2026-12-29 (today)
 - **Checks:** ❌ failing: Nanite game tests
 - **Agent:** no agent note
-
-## Work with no PR
-
-- `claude/zealous-wright-qp4p7v`, **no PR**, 1 commit, last under an hour ago by Claude: The Gatekeeper: white tendrils with his white suit, and no diamond sword
