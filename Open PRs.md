@@ -9,7 +9,7 @@ Andy merges only on "merge", one at a time.
 ## [#4380](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4380) What they do back: a charge for the star gun, and one who got out
 - **Branch:** `claude/what-they-do-back` · **Updated:** 2026-12-29 (today)
 - **Checks:** ✅ 9 passed
-- **Agent:** [[what-they-do-back]]
+- **Agent:** no agent note
 
 ## [#4381](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4381) The Servo-Guard's model, textures and moves
 - **Branch:** `gemini/gatekeeper-remaining-looks` · **Updated:** 2026-12-29 (today)
@@ -19,7 +19,7 @@ Andy merges only on "merge", one at a time.
 ## [#4382](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4382) The rulers: emergency council vote, somebody else pushing the button, and the adviser made to forget
 - **Branch:** `claude/incursion-rulers` · **Updated:** 2026-12-29 (today)
 - **Checks:** no checks
-- **Agent:** [[incursion-rulers]]
+- **Agent:** no agent note
 
 ## [#4383](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4383) The four villains' wreaths call players once free, and Eclipse may raise you in hardcore (draft)
 - **Branch:** `claude/wreath-villain-calls` · **Updated:** 2026-12-29 (today)

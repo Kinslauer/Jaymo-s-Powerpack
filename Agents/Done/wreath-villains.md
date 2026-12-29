@@ -16,4 +16,4 @@ owns:
 - Left for a PR of its own: the villains' deeds, Eclipse's deep-dark call, hardcore rising.
 
 ## Notes
-- 2026-12-29 05:17 PR #4378 is merged into master; moved to Agents/Done.
+- 2026-12-29 10:49 PR #4378 is merged into master; moved to Agents/Done.
