@@ -435,7 +435,7 @@ public final class ShellNights {
 		double most = 0.0;
 		for (Mob mob : home.getEntitiesOfClass(Mob.class, AABB.ofSize(at, LOOKS * 2.0, 60.0, LOOKS * 2.0), ShellNights::takeable)) {
 			double strong = mob.getMaxHealth() + mob.getArmorValue() * 2.0
-				+ (mob.getAttribute(Attributes.ATTACK_DAMAGE) != null ? mob.getAttributeValue(Attributes.ATTACK_DAMAGE) * 5.0 : 0.0) + (Downed.isGuard(mob) ? 20.0 : 0.0);
+				+ (mob.getAttribute(Attributes.ATTACK_DAMAGE) != null ? mob.getAttributeValue(Attributes.ATTACK_DAMAGE) * 5.0 : 0.0);
 			if (strong > most) {
 				best = mob;
 				most = strong;
