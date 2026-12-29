@@ -128,5 +128,7 @@
   "screen.jaymospowers.past.time.city": "Far ahead, after everything fell. Click and the gate opens.",
   "screen.jaymospowers.past.time.back": "Where you came from. Click and the gate opens.",
   "past.jaymospowers.time.long": "the night of the long defence",
-  "past.jaymospowers.time.tink": "the Tinkerer's long years"
+  "past.jaymospowers.time.tink": "the Tinkerer's long years",
+  "world_door.jaymospowers.time.long": "The night of the long defence",
+  "screen.jaymospowers.past.time.long": "Before there were days to count. Bring a sword."
 }
