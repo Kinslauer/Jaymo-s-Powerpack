@@ -1631,3 +1631,5 @@ Start with a complete beach town. All picks accepted except compulsory druid tea
 - 2026-12-28 (Andy, RPG ports, T3 Code): "merge approved". So PR #4376 (patch 2, your own name in the guild) merges once its checks pass. The lore paragraph "A name in the guild" has not been answered yet, and patch 3 has not been asked for.
 - 2026-12-28 (Andy, RPG ports, T3 Code): "yes" to the lore paragraph "A name in the guild". It stands in Lore.md.
 - 2026-12-28 (Andy, incursions closer to the comics, T3 Code): "I think another cause for incursion should be upsetting a patron or even killing one like the gatekeeper", then "add both patron causes to the plan, then start step 4". So: steps 12 (an angry patron) and 13 (kill a patron) are in Picklists/Incursions-SecretWars-Plan.md; the details there marked Suggested are Claude's, for Andy to approve before they're built. Step 4 (what they do back) is being built. Merging it has not been said yet.
+
+- 2026-12-29 (Andy, T3 Code): Runic Gods revisit, a way to start an incursion with a patron fight or kill. The temple offering is a proposed implementation. Permanent death of a patron remains undecided.
