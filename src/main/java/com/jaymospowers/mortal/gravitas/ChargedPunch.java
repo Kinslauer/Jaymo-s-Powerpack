@@ -3,6 +3,7 @@ package com.jaymospowers.mortal.gravitas;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.combat.AttackTells;
 import com.jaymospowers.core.Carry;
+import com.jaymospowers.core.Loaded;
 import com.jaymospowers.core.Shakes;
 import com.jaymospowers.core.TerrainReturn;
 import com.jaymospowers.core.brawl.Spectacle;
@@ -67,8 +68,9 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Rising</b>, crouched: up from beside the knee, and they go up for a blow in the air.</li>
  * </ul>
  * All three land where the crosshair is (Andy, 2026-12-29: "should cause the impact where the player's crosshair is"), on the ground
- * or in flight, up, down or level: in whoever is there, or in the ground or wall as far off as the shockwave goes ({@link #WAVE_REACH}),
- * which breaks there and throws whoever stands by it ({@link #BURST}).
+ * or in flight, up, down or level: in whoever is there, or in the ground or wall there, which breaks and throws whoever stands by it
+ * ({@link #BURST}). A full one of a player's goes on to {@link #FAR_REACH} blocks off (their pick, 2026-12-29), weaker the farther it
+ * goes ({@link #share}); the Solmeri's own only as far as the shockwave ({@link #WAVE_REACH}).
  * <p>
  * Half drawn ({@link #TAP} ticks on) it is as hard as Sonic Punch; full ({@link #FULL}) twice that, violet (no held guard stops it; a
  * parry or a dodge does), and it lets Sonic Punch's shockwave go behind it. A full one that lands holds for a beat with the fist in
@@ -98,6 +100,9 @@ public final class ChargedPunch {
 	static final float WAVE = 0.5F;
 	/** How far off the fist itself lands, half and full; the shockwave's length. */
 	static final double REACH = 3.6, FULL_REACH = 4.6, WAVE_REACH = 9.0;
+	/** How far off a player's full one still lands where they aim, and what is left of its harm there. */
+	static final double FAR_REACH = 64.0;
+	static final float FAR = 0.25F;
 	/** How far round where a full one breaks the ground or a wall it throws people, at full strength, and how hard: out, and up. */
 	static final double BURST = 3.0, BURST_OUT = 0.9, BURST_UP = 0.6;
 	/** In the air, looking up more than this (the look's rise) it's the straight one; back over the top once it's under the second. */
@@ -601,7 +606,18 @@ public final class ChargedPunch {
 			}
 		}
 		LivingEntity seen = first == null && full ? nearest(level, user, from, way, WAVE_REACH) : first;
-		BlockHitResult hit = seen == null ? met(level, user, from, way, full ? WAVE_REACH : FULL_REACH) : null;
+		BlockHitResult hit = null;
+		if (seen == null) {
+			double far = !full ? FULL_REACH : aimsFar(user) ? made(level, from, way) : WAVE_REACH;
+			hit = met(level, user, from, way, far);
+			if (far > WAVE_REACH) {
+				// (nobody past where the look ends)
+				seen = nearest(level, user, from, way, hit.getLocation().distanceTo(from) + 0.5);
+			}
+			if (seen != null) {
+				hit = null;
+			}
+		}
 		boolean wall = hit != null && hit.getType() == HitResult.Type.BLOCK;
 		boolean landed = false;
 		if (first != null) {
@@ -628,6 +644,8 @@ public final class ChargedPunch {
 		}
 		Vec3 fist = from.add(way.scale(1.6)), at = seen != null ? seen.getBoundingBox().getCenter() : wall ? hit.getLocation() : fist;
 		if (full) {
+			double off = at.distanceTo(from);
+			float share = share(off);
 			Set<LivingEntity> behind = new LinkedHashSet<>(GravitasActs.cone(level, user, from, way, WAVE_REACH * grown, 1.0));
 			if (seen != null) {
 				behind.add(seen);
@@ -635,17 +653,18 @@ public final class ChargedPunch {
 			behind.remove(first);
 			Vec3 on = throwing(live, way, grown).scale(0.7);
 			for (LivingEntity other : behind) {
-				if (VioletBlow.strike(level, user, other, harm * WAVE, false) == VioletBlow.Met.LANDED) {
+				float hard = harm * (other == seen ? share : WAVE);
+				if (VioletBlow.strike(level, user, other, hard, false) == VioletBlow.Met.LANDED) {
 					landed = true;
-					send(user, other, on, harm * WAVE);
+					send(user, other, on, hard);
 				}
 			}
 			if (wall) {
-				landed |= burst(level, user, at.add(hit.getDirection().getUnitVec3().scale(0.3)), harm * WAVE, grown, behind);
+				landed |= burst(level, user, at.add(hit.getDirection().getUnitVec3().scale(0.3)), harm * share, grown, behind);
 				BlockState struck = level.getBlockState(hit.getBlockPos());
 				level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, struck), true, false, at.x, at.y, at.z, 40, 0.6, 0.6, 0.6, 0.3);
 				// (it breaks from there on in: a block back, since the first of a cone is a block on)
-				GravitasActs.breakCone(level, user, at.subtract(way), way, WAVE_REACH * 0.5 * grown, live.strength);
+				GravitasActs.breakCone(level, user, at.subtract(way), way, WAVE_REACH * (0.25 + 0.5 * share) * grown, live.strength);
 				Spectacle.impact(level, at, 0.4F + 0.5F * live.strength);
 			} else {
 				GravitasActs.breakCone(level, user, from, way, WAVE_REACH * 0.5 * grown, live.strength);
@@ -656,6 +675,12 @@ public final class ChargedPunch {
 			if (at.distanceToSqr(fist) > 4.0) {
 				// (the air it drives there, from the fist on)
 				AirFx.rush(level, at, fist);
+			}
+			for (double d = 8.0; d < off - 4.0; d += 10.0) {
+				AirFx.ring(level, from.add(way.scale(d)), way, (float)(0.8 + grown));
+			}
+			if (off > WAVE_REACH) {
+				sound(level, from, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.4F, 0.5F);
 			}
 			AirFx.blast(level, at, (float)(1.2 + 1.4 * grown));
 			AirFx.ring(level, wall ? at.subtract(way.scale(0.5)) : at.add(way.scale(1.5)), way, (float)(1.5 + 2.5 * grown));
@@ -683,6 +708,27 @@ public final class ChargedPunch {
 			send(user, target, (flat.lengthSqr() < 0.01 ? Vec3.ZERO : flat.normalize().scale(BURST_OUT)).add(0.0, BURST_UP, 0.0).scale(grown), harm);
 		}
 		return landed;
+	}
+
+	/** What is left of a full one's harm {@code off} blocks away, past the fist itself: the shockwave's, then less and less to {@link #FAR}. */
+	static float share(double off) {
+		return (float)Mth.clampedMap(off, WAVE_REACH, FAR_REACH, WAVE, FAR);
+	}
+
+	/** {@code user}'s full punch goes as far as they can aim it: a player's does. */
+	private static boolean aimsFar(LivingEntity user) {
+		return user instanceof Player || TEST_CARVERS.contains(user);
+	}
+
+	/** How far along {@code way} the land is made and loaded, {@link #FAR_REACH} at most (a look across land that isn't would wait for it). */
+	private static double made(ServerLevel level, Vec3 from, Vec3 way) {
+		for (double d = 4.0; d < FAR_REACH + 4.0; d += 4.0) {
+			Vec3 at = from.add(way.scale(Math.min(d, FAR_REACH)));
+			if (!Loaded.made(level, Mth.floor(at.x), Mth.floor(at.z))) {
+				return Math.max(FULL_REACH, d - 8.0);
+			}
+		}
+		return FAR_REACH;
 	}
 
 	/** What {@code user}'s look meets first of the ground and walls, {@code reach} along {@code way} from {@code from}. */
