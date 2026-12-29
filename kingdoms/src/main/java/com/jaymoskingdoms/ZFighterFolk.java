@@ -502,6 +502,16 @@ public final class ZFighterFolk {
 		return kind != null && SMALL_TALKERS.contains(kind) && SMALL_TALK.contains(answer);
 	}
 
+	/**
+	 * Whether {@code speaker}'s own talk ({@link #talk}) opens at once for {@code player}, not MCA's menu with that talk under "work":
+	 * one who came to see them about something, and any Solmeri met away from Solmere (they can be asked there what they are doing
+	 * here), but for one the player may court, who keeps the whole menu.
+	 */
+	static boolean opensTalk(ServerPlayer player, LivingEntity speaker) {
+		return PowersCompat.zfighterVisits(player, speaker)
+			|| SOLMERI_KIND.equals(kind(speaker)) && !player.level().dimension().equals(GoldenHand.SOLMERE) && !SolmeriKin.courts(player, speaker);
+	}
+
 	/** "Talk about work" with one of them: Powers' talk (the Judge's rebirth and writs, the Keeper's blessing...). */
 	public static void talk(ServerPlayer player, LivingEntity speaker) {
 		// (Z Fighter beat sheet Z1) a saga told as a tale, with something for the two of them to say, says it first
