@@ -737,8 +737,16 @@ public final class GatekeeperSpells {
 
 	/** Chains come up under his foe, and under anybody else near him. */
 	private static final class Shackles extends Snare {
+		/** Whether they hold, or only bite: his tendrils had somebody a moment ago, and that was hold enough. */
+		private boolean grips;
+
 		Shackles() {
 			super(SHACKLES, "shackles", 440, 1.6, IRON);
+		}
+
+		@Override
+		void begins(TheGatekeeper g, ServerLevel level) {
+			this.grips = g.spells.mayHold();
 		}
 
 		@Override
@@ -754,7 +762,7 @@ public final class GatekeeperSpells {
 
 		@Override
 		void takes(TheGatekeeper g, ServerLevel level, LivingEntity e) {
-			if (g.spells.hurts(level, e, 5.0F)) {
+			if (g.spells.hurts(level, e, 5.0F) && this.grips) {
 				g.spells.hold(e, SHACKLES);
 			}
 		}
