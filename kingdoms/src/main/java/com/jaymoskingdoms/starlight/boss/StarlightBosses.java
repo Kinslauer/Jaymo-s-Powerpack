@@ -29,6 +29,7 @@ public final class StarlightBosses {
 	public static EntityType<FalseGatekeeper> FALSE_GATEKEEPER;
 	public static EntityType<GatekeeperFireball> GATEKEEPER_FIREBALL;
 	public static EntityType<GauntletMissile> GAUNTLET_MISSILE;
+	public static EntityType<MysticBolt> MYSTIC_BOLT;
 	public static BossSpawnerBlock GATEKEEPER_SPAWNER;
 	public static BlockEntityType<BossSpawnerBlock.Spawner> SPAWNER_ENTITY;
 	public static SoundEvent GATEKEEPER_PARRY;
@@ -46,6 +47,8 @@ public final class StarlightBosses {
 			.clientTrackingRange(10));
 		FabricDefaultAttributeRegistry.register(FALSE_GATEKEEPER, FalseGatekeeper.createAttributes());
 		GAUNTLET_MISSILE = type("gauntlet_missile", EntityType.Builder.<GauntletMissile>of(GauntletMissile::new, MobCategory.MISC).sized(0.3F, 0.3F)
+			.noSave().clientTrackingRange(4).updateInterval(1));
+		MYSTIC_BOLT = type("mystic_bolt", EntityType.Builder.<MysticBolt>of(MysticBolt::new, MobCategory.MISC).sized(0.3F, 0.3F)
 			.noSave().clientTrackingRange(4).updateInterval(1));
 		GATEKEEPER_SPAWNER = spawner("the_gatekeeper_spawner", () -> THE_GATEKEEPER, WorldTiers.Tier.HEARTH);
 		SPAWNER_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, JaymosKingdoms.id("starlight_boss_spawner"),

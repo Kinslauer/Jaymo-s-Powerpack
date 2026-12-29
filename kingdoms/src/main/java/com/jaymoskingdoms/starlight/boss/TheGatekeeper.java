@@ -50,6 +50,8 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -59,6 +61,7 @@ import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
@@ -110,11 +113,15 @@ import org.jspecify.annotations.Nullable;
  * his chest all along ({@link #WREATHE}), and its Long Dark with it ({@link #LONG_DARK}). "The red white and gold is the most powerful, he discards the
  * wreath for it": the blow that would have beaten him breaks that suit, he throws the wreath from him, draws on the Patron Portion, and gets up as
  * Gatekeeper Kingslayer ({@link #CROWN}). The wreath lies where it fell, and is theirs once he's beaten.
+ *
+ * <p>All through that fight he has the spells of the patrons he killed (Andy's picks; the numbers began as those of his own the-gatekeeper mod): {@link #BLAST},
+ * {@link #VOLLEY}, {@link #STORM}, {@link #FIELD} and {@link #DECREE}. His foe reads each one's name as he begins it. Three moves he had already go by the names
+ * Andy gave them: his seizing is Gripping Bands, his blink Passage, and his leap Earthbreaker. Nothing keeps him from harm twice running ({@link #GUARD_REST}).
  */
 public class TheGatekeeper extends StarlightBoss {
 	public static final int STEP_BACK = 1, JUMP_START = 2, JUMP_TRANSITION = 3, JUMP_END = 4, SWORD = 5, GREATSWORD = 6, HAMMER = 7,
 		DASH = 8, GREATSWORD_COMBO = 9, BOW = 10, BOW_COMBO = 11, CAST_FIREBALL = 12, TELEPORT = 13, EAT = 14, EAT_FAIL = 15, SEIZE = 16, STALK = 17, BURST = 18,
-		UNMASK = 19, CALL = 20, ABSORB = 24, WREATHE = 25, CROWN = 26, LONG_DARK = 27;
+		UNMASK = 19, CALL = 20, ABSORB = 24, WREATHE = 25, CROWN = 26, LONG_DARK = 27, BLAST = 28, VOLLEY = 29, STORM = 30, FIELD = 31, DECREE = 32, REEL = 33;
 	/** How far his real fight has got: in black, in white, in the black wreath's suit, and as the Kingslayer. */
 	public static final int FIRST = 0, SECOND = 1, THIRD = 2, KING = 3;
 	public static final byte EVENT_TALK = 100, EVENT_BLOCK = 101, EVENT_LASH = 102;
@@ -183,6 +190,45 @@ public class TheGatekeeper extends StarlightBoss {
 	static final int DARK_TICKS = 200;
 	private static final int DARK_REST = 900;
 	private static final int DARK_COLOR = 0x16121C, KING_COLOR = 0xF0C04A;
+	private static final int SPELL_COLOR = 0x9C6BFF, STORM_COLOR = 0x8FA8FF, FIELD_COLOR = 0x58E0A8, FIELD_WORN = 0xE0584A, DECREE_COLOR = 0xD8D2F0;
+	/**
+	 * Blast: when he stops following his foe (ticks into it: from then on they can step out of its line), when it goes, how far, how wide of its middle
+	 * it still catches somebody, and what it does.
+	 */
+	public static final int BLAST_AIMED = 20, BLAST_OUT = 30;
+	static final double BLAST_RANGE = 28.0;
+	private static final double BLAST_WIDE = 0.45;
+	private static final float BLAST_HURTS = 12.0F;
+	/** Mystic Volley: when the first of its bolts goes (ticks), how long between them, and how many. */
+	public static final int VOLLEY_OUT = 12;
+	private static final int VOLLEY_EVERY = 5;
+	static final int BOLTS = 6;
+	/**
+	 * Eldritch Storm: when it begins (ticks into the move), how many times it strikes, how long between, how long each place is marked before it's struck,
+	 * how far round that it hurts, and what it does. He's done calling it long before it's done.
+	 */
+	public static final int STORM_OUT = 16;
+	static final int STRIKES = 7, STORM_EVERY = 12, STORM_WARNS = 18;
+	static final double STORM_RADIUS = 2.0;
+	private static final float STORM_HURTS = 8.0F;
+	/**
+	 * Force Field: when it's up (ticks into the move), how long it stands, how long he's spent once it has burst; how far round him it is and how far
+	 * the burst goes; what breaks it (the blows' own damage, all told), and what touching it and its burst do.
+	 */
+	public static final int FIELD_UP = 12, FIELD_TICKS = 110, FIELD_SPENT = 34;
+	static final double FIELD_RADIUS = 2.2, FIELD_BURST = 5.0;
+	static final float FIELD_STRENGTH = 50.0F;
+	private static final float FIELD_STINGS = 3.0F, FIELD_HURTS = 10.0F;
+	/** How long he reels when it's broken. */
+	public static final int REELING = 50;
+	/** How long after one thing that kept him from harm (his Power Absorber, his Force Field) till there can be another (ticks). */
+	static final int GUARD_REST = 240;
+	/** Decree: when he says it (ticks), how far it carries, what it does and for how long; how far off lesser beings run from it, and for how long. */
+	public static final int DECREE_SAID = 28;
+	static final double DECREE_RANGE = 10.0;
+	private static final float DECREE_HURTS = 5.0F;
+	private static final int DECREE_TICKS = 120, FLEES = 100;
+	private static final double FLEES_WITHIN = 22.0;
 	/** Each stage's colour on his bar. */
 	private static final int[] BAR = {0x9AA6C4, 0xF2EFE6, 0x9A6CF5, KING_COLOR};
 	/** On the wreath as it lies there and can't be taken yet. */
@@ -190,6 +236,7 @@ public class TheGatekeeper extends StarlightBoss {
 	/** The weapons he takes up for each move: Powers fills these with Eternal Starlight's glistering arms. */
 	public static final TagKey<Item> SWORD_TAG = tag("starlight/gatekeeper_sword"), GREATSWORD_TAG = tag("starlight/gatekeeper_greatsword"),
 		HAMMER_TAG = tag("starlight/gatekeeper_hammer"), BOW_TAG = tag("starlight/gatekeeper_bow");
+	private static final TagKey<EntityType<?>> BOSSES = TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("c", "bosses"));
 	/** The advancement of passing his trial (or of having slain the dragon), which lets one trade with him. */
 	static final String PERMITTED = "starlight/challenge_gatekeeper";
 	private static final EntityDataAccessor<Integer> STAND = SynchedEntityData.defineId(TheGatekeeper.class, EntityDataSerializers.INT);
@@ -228,6 +275,16 @@ public class TheGatekeeper extends StarlightBoss {
 	/** What his Power Absorber has taken in (the damage it'll do), and the tick a blow was last seen going into it. */
 	float absorbed;
 	private int absorbedAt;
+	/** Where his storm will strike next, how many times more it's still to choose a place, and how long till it does. */
+	final List<Strike> strikes = new ArrayList<>();
+	int stormLeft;
+	private int stormWait;
+	/** What his Force Field can still take, and how long till something may keep him from harm again. */
+	float field;
+	int guardRest;
+	/** Who runs from his word, and till when (his age then). */
+	final List<PathfinderMob> cowed = new ArrayList<>();
+	private int cowedUntil;
 	/** (Client) when his {@link #stage} last changed before our eyes (his age then). */
 	public float stageAt = -1000.0F;
 	/** Where the wreath he threw away lies (null: he has it, or there's none to be had), and what's seen of it there. */
@@ -244,7 +301,8 @@ public class TheGatekeeper extends StarlightBoss {
 	private final Behaviors<TheGatekeeper> behaviors = new Behaviors<>(this, new StepBack(), new JumpStart(), new JumpTransition(), new JumpEnd(),
 		new Melee(SWORD, 41, 80, 2, SWORD_TAG, Items.IRON_SWORD, 0.3, 0.6, 13, 27), new Melee(GREATSWORD, 50, 100, 3, GREATSWORD_TAG, Items.DIAMOND_SWORD,
 			0.6, 0.8, 15, 33), new Hammer(), new Dash(), new GreatswordCombo(), new Bow(), new BowCombo(), new CastFireball(), new Teleport(), new Eat(),
-		new EatFail(), new Seize(), new Stalk(), new Burst(), new Unmask(), new Call(), new Absorb(), new Wreathe(), new Crown(), new LongDark());
+		new EatFail(), new Seize(), new Stalk(), new Burst(), new Unmask(), new Call(), new Absorb(), new Wreathe(), new Crown(), new LongDark(),
+		new Blast(), new Volley(), new Storm(), new Field(), new Reel(), new Decree());
 	private @Nullable UUID foe;
 	private int noTarget, healCount, healInterruptedCount, restock;
 	boolean healInterrupted, healInterruptedIndirect;
@@ -608,6 +666,10 @@ public class TheGatekeeper extends StarlightBoss {
 				this.absorbs(level, source, amount);
 				return false;
 			}
+			if (this.fielded()) {
+				this.fieldTakes(level, source, amount);
+				return false;
+			}
 			if (this.parries(source)) {
 				if (this.activated()) {
 					if (this.behaviorState() == 0 && source.getEntity() != null) {
@@ -639,11 +701,12 @@ public class TheGatekeeper extends StarlightBoss {
 	}
 
 	/**
-	 * Between moves (or not fighting) he parries everything; planted for his Power Absorber or spent after it he can't, though whoever he fought is down.
+	 * Between moves (or not fighting) he parries everything; planted for his Power Absorber or his Force Field, or spent after either, he can't, though whoever he fought is down.
 	 * Nor when he's been brought to a knee ({@link BossPosture}): that's what it's for.
 	 */
 	protected boolean parries(DamageSource source) {
-		if (this.behaviorState() == ABSORB || BossPosture.kneeling(this)) {
+		int move = this.behaviorState();
+		if (move == ABSORB || move == FIELD || move == REEL || BossPosture.kneeling(this)) {
 			return source.getEntity() == null;
 		}
 		return source.getEntity() == null || this.getTarget() == null || this.behaviorState() == 0;
@@ -671,6 +734,58 @@ public class TheGatekeeper extends StarlightBoss {
 
 	private void feeds(float power) {
 		this.absorbed = Math.min(ABSORB_MOST, this.absorbed + power);
+	}
+
+	/** Whether his Force Field is up round him (brought to a knee, it isn't). */
+	public boolean fielded() {
+		return this.behaviorState() == FIELD && this.behaviorTicks() >= FIELD_UP && this.behaviorTicks() < FIELD_UP + FIELD_TICKS && !BossPosture.kneeling(this);
+	}
+
+	/** A blow on his Force Field: it's turned aside, and wears it down till it breaks and leaves him reeling. */
+	private void fieldTakes(ServerLevel level, DamageSource source, float amount) {
+		if (source.getEntity() == null || amount <= 0.0F) {
+			return;
+		}
+		this.field -= amount;
+		Vec3 middle = this.position().add(0.0, 1.0, 0.0), from = source.getSourcePosition() == null ? source.getEntity().getEyePosition() : source.getSourcePosition();
+		Vec3 at = middle.add(from.subtract(middle).normalize().scale(FIELD_RADIUS));
+		if (this.field > 0.0F) {
+			level.sendParticles(Fx.spark(this.fieldColor(), 1.0F), at.x, at.y, at.z, 8, 0.2, 0.2, 0.2, 0.1);
+			this.playSound(SoundEvents.AMETHYST_BLOCK_HIT, 1.4F, 0.6F + 0.8F * this.field / FIELD_STRENGTH);
+			return;
+		}
+		Fx.shardBurst(level, middle, 14, (float) FIELD_RADIUS, 0.35F, FIELD_WORN, 30);
+		this.playSound(SoundEvents.GLASS_BREAK, 1.6F, 0.6F);
+		this.playSound(SoundEvents.BEACON_DEACTIVATE, 1.4F, 1.2F);
+		this.behaviors.start(REEL);
+	}
+
+	/** Its colour, the redder the less it can still take. */
+	private int fieldColor() {
+		float worn = 1.0F - Mth.clamp(this.field / FIELD_STRENGTH, 0.0F, 1.0F);
+		int color = 0;
+		for (int shift = 16; shift >= 0; shift -= 8) {
+			color |= Math.round(Mth.lerp(worn, FIELD_COLOR >> shift & 255, FIELD_WORN >> shift & 255)) << shift;
+		}
+		return color;
+	}
+
+	/** Whether something may keep him from harm: only in his real fight, never as the Kingslayer, and never twice running. */
+	private boolean mayGuard() {
+		return this.earnest() && this.stage() < KING && this.guardRest <= 0;
+	}
+
+	/** In his real fight, whoever he's fighting reads what he's about to do. */
+	private void names(String spell) {
+		if (this.earnest() && this.getTarget() instanceof ServerPlayer player) {
+			player.sendOverlayMessage(Component.translatable("spell.jaymoskingdoms.gatekeeper." + spell));
+		}
+	}
+
+	/** Those in {@code box} his spells can hurt: any player in the way of them, and whatever is set on him. */
+	private List<LivingEntity> foes(ServerLevel level, AABB box) {
+		return level.getEntitiesOfClass(LivingEntity.class, box, e -> e != this && e.isAlive()
+			&& (e instanceof Player player ? fair(player) : e == this.getTarget() || e instanceof Mob mob && mob.getTarget() == this));
 	}
 
 	private Vec3 chest() {
@@ -845,6 +960,85 @@ public class TheGatekeeper extends StarlightBoss {
 		}
 	}
 
+	// ---- his storm, and who runs from his word ----
+
+	/** A place his storm will strike, and when (his age then). */
+	record Strike(Vec3 at, int when) {
+	}
+
+	/** Each tick of his storm: a new place marked under his foe, and those whose time has come struck. */
+	private void storms(ServerLevel level) {
+		int move = this.behaviorState();
+		if (move == UNMASK || move == WREATHE || move == CROWN) {
+			this.calms();
+			return;
+		}
+		LivingEntity target = this.getTarget();
+		if (this.stormLeft > 0 && --this.stormWait <= 0) {
+			this.stormLeft--;
+			this.stormWait = STORM_EVERY;
+			if (target != null) {
+				Vec3 at = under(level, target);
+				this.strikes.add(new Strike(at, this.tickCount + STORM_WARNS));
+				Fx.sigil(level, at.add(0.0, 0.06, 0.0), (float) STORM_RADIUS, STORM_COLOR, STORM_WARNS);
+				level.playSound(null, at.x, at.y, at.z, SoundEvents.TRIDENT_RETURN, SoundSource.HOSTILE, 0.9F, 0.6F);
+			}
+		}
+		for (Strike strike : List.copyOf(this.strikes)) {
+			if (this.tickCount >= strike.when()) {
+				this.strikes.remove(strike);
+				this.strikes(level, strike.at());
+			}
+		}
+	}
+
+	private void strikes(ServerLevel level, Vec3 at) {
+		Fx.bolt(level, at.add(this.getRandom().nextGaussian() * 1.5, 14.0, this.getRandom().nextGaussian() * 1.5), at, 0.5F, STORM_COLOR, 8);
+		Fx.blast(level, at.add(0.0, 0.3, 0.0), (float) STORM_RADIUS, STORM_COLOR);
+		Fx.scorch(level, at.add(0.0, 0.03, 0.0), null, (float) STORM_RADIUS * 0.7F, STORM_COLOR, 0x15121C, 60);
+		level.playSound(null, at.x, at.y, at.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.HOSTILE, 1.0F, 1.2F);
+		for (LivingEntity e : this.foes(level, new AABB(at, at).inflate(STORM_RADIUS, 2.5, STORM_RADIUS))) {
+			if (e.position().subtract(at).horizontalDistance() <= STORM_RADIUS) {
+				e.hurtServer(level, level.damageSources().mobAttack(this), STORM_HURTS);
+			}
+		}
+	}
+
+	/** The ground under {@code e}, or where they are if that's far below. */
+	private static Vec3 under(ServerLevel level, LivingEntity e) {
+		Vec3 from = e.position().add(0.0, 0.2, 0.0);
+		BlockHitResult hit = level.clip(new ClipContext(from, from.subtract(0.0, 5.0, 0.0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, e));
+		return hit.getType() == HitResult.Type.MISS ? e.position() : hit.getLocation();
+	}
+
+	private void calms() {
+		this.stormLeft = 0;
+		this.strikes.clear();
+	}
+
+	/** Lesser beings that heard him keep running from him for a while. */
+	private void cows() {
+		if (this.cowed.isEmpty() || this.tickCount % 10 != 0) {
+			return;
+		}
+		this.cowed.removeIf(m -> !m.isAlive() || m.level() != this.level());
+		if (this.tickCount >= this.cowedUntil) {
+			this.cowed.clear();
+			return;
+		}
+		for (PathfinderMob mob : this.cowed) {
+			if (mob.getTarget() == this) {
+				mob.setTarget(null);
+			}
+			if (mob.getNavigation().isDone()) {
+				Vec3 to = DefaultRandomPos.getPosAway(mob, 14, 6, this.position());
+				if (to != null) {
+					mob.getNavigation().moveTo(to.x, to.y, to.z, 1.4);
+				}
+			}
+		}
+	}
+
 	// ---- his bar and his name ----
 
 	@Override
@@ -1014,6 +1208,9 @@ public class TheGatekeeper extends StarlightBoss {
 		this.traded = 0;
 		this.callRest = 0;
 		this.absorbed = 0.0F;
+		this.guardRest = 0;
+		this.calms();
+		this.cowed.clear();
 		this.hold(ItemStack.EMPTY, ItemStack.EMPTY);
 		this.recent.clear();
 	}
@@ -1098,6 +1295,14 @@ public class TheGatekeeper extends StarlightBoss {
 				this.lashes(level);
 				this.lies(level);
 				this.withers(level);
+				this.storms(level);
+				this.cows();
+				int move = this.behaviorState();
+				if (move == ABSORB || move == FIELD || move == REEL) {
+					this.guardRest = GUARD_REST;
+				} else if (this.guardRest > 0) {
+					this.guardRest--;
+				}
 				if (this.stage() == KING) {
 					this.behaviors.rest();
 				}
@@ -1258,6 +1463,7 @@ public class TheGatekeeper extends StarlightBoss {
 		@Override
 		public void onStart(TheGatekeeper g) {
 			g.hold(g.getRandom().nextBoolean() ? weapon(GREATSWORD_TAG, Items.DIAMOND_SWORD) : weapon(HAMMER_TAG, Items.MACE), ItemStack.EMPTY);
+			g.names("earthbreaker");
 		}
 
 		@Override
@@ -1331,6 +1537,10 @@ public class TheGatekeeper extends StarlightBoss {
 				level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(g.getOnPos())), g.getX(), g.getY(), g.getZ(),
 					hammer ? 150 : 80, hammer ? 1.5 : 0.5, 0.5, hammer ? 1.5 : 0.5, 0.15);
 				level.sendParticles(ParticleTypes.EXPLOSION, g.getX(), g.getY() + 0.2, g.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
+				if (g.earnest()) {
+					Fx.ring(level, g.position().add(0.0, 0.1, 0.0), hammer ? 4.0F : 3.0F, SPELL_COLOR);
+					Fx.shardBurst(level, g.position().add(0.0, 0.1, 0.0), hammer ? 12 : 8, hammer ? 3.0F : 2.2F, 0.5F, DARK_COLOR, 26);
+				}
 				g.strike(level, hammer ? 3 : 2, true, 180.0F, e -> StarlightBoss.shove(e, away(g, e).multiply(1.25, 0.5, 1.25)));
 			}
 		}
@@ -1600,6 +1810,14 @@ public class TheGatekeeper extends StarlightBoss {
 		}
 
 		@Override
+		public void onStart(TheGatekeeper g) {
+			g.names("passage");
+			if (g.earnest() && g.level() instanceof ServerLevel level) {
+				Fx.sigil(level, g.position().add(0.0, 0.06, 0.0), 1.6F, SPELL_COLOR, 20);
+			}
+		}
+
+		@Override
 		public void tick(TheGatekeeper g) {
 			LivingEntity target = g.getTarget();
 			if (g.behaviorTicks() == 17 && target != null && g.level() instanceof ServerLevel level) {
@@ -1608,6 +1826,9 @@ public class TheGatekeeper extends StarlightBoss {
 					g.teleportTo(target.getX(), target.getY(), target.getZ());
 				}
 				g.playSound(SoundEvents.ENDERMAN_TELEPORT, 1.0F, 1.0F);
+				if (g.earnest()) {
+					Fx.sigil(level, g.position().add(0.0, 0.06, 0.0), 1.6F, SPELL_COLOR, 20);
+				}
 				level.sendParticles(ParticleTypes.REVERSE_PORTAL, g.getX(), g.getY() + 1.0, g.getZ(), 30, 0.4, 0.8, 0.4, 0.05);
 			}
 		}
@@ -1711,6 +1932,7 @@ public class TheGatekeeper extends StarlightBoss {
 		@Override
 		public void onStart(TheGatekeeper g) {
 			g.playSound(SoundEvents.WARDEN_TENDRIL_CLICKS, 2.0F, 0.6F);
+			g.names("gripping_bands");
 		}
 
 		@Override
@@ -1742,6 +1964,9 @@ public class TheGatekeeper extends StarlightBoss {
 				return;
 			}
 			held.resetFallDistance();
+			if (g.earnest() && t % 6 == 0) {
+				Fx.ring(level, held.getBoundingBox().getCenter(), 1.1F, SPELL_COLOR);
+			}
 			if (t >= SEIZE_THROW) {
 				g.letGo();
 				held.setDeltaMovement(this.ahead.scale(g.earnest() ? EARNEST_THROWS : THROWS).add(0.0, 0.45, 0.0));
@@ -1967,7 +2192,7 @@ public class TheGatekeeper extends StarlightBoss {
 		@Override
 		public boolean canStart(TheGatekeeper g, boolean rested) {
 			LivingEntity target = g.getTarget();
-			return rested && g.earnest() && g.unmasked && g.stage() < KING && target != null && g.onGround() && g.reaches(ABSORB_RING - 1.0) && g.hasLineOfSight(target);
+			return rested && g.mayGuard() && g.unmasked && target != null && g.onGround() && g.reaches(ABSORB_RING - 1.0) && g.hasLineOfSight(target);
 		}
 
 		@Override
@@ -2272,6 +2497,289 @@ public class TheGatekeeper extends StarlightBoss {
 		@Override
 		public boolean stillValid(Player player) {
 			return this.keeper.isAlive() && !this.keeper.activated() && this.trading == player && player.distanceTo(this.keeper) <= 16.0F;
+		}
+	}
+
+	// ---- the spells of the patrons he killed ----
+
+	/** A ray from his palm. He stops following them a little before it goes, and its line is drawn on the air. */
+	private static final class Blast extends Move {
+		private Vec3 aimed = Vec3.ZERO;
+
+		Blast() {
+			super(BLAST, 1, BLAST_OUT + 16, 240);
+		}
+
+		private static Vec3 palm(TheGatekeeper g) {
+			float yaw = g.yBodyRot * Mth.DEG_TO_RAD;
+			Vec3 ahead = new Vec3(-Mth.sin(yaw), 0.0, Mth.cos(yaw)), right = new Vec3(-Mth.cos(yaw), 0.0, -Mth.sin(yaw));
+			return g.position().add(ahead.scale(0.75)).add(right.scale(0.3)).add(0.0, 1.35, 0.0);
+		}
+
+		@Override
+		public boolean canStart(TheGatekeeper g, boolean rested) {
+			LivingEntity target = g.getTarget();
+			return rested && g.earnest() && target != null && g.reaches(BLAST_RANGE - 4.0) && !g.reaches(4) && g.hasLineOfSight(target);
+		}
+
+		@Override
+		public void onStart(TheGatekeeper g) {
+			g.hold(ItemStack.EMPTY, ItemStack.EMPTY);
+			g.names("blast");
+			g.playSound(SoundEvents.BEACON_POWER_SELECT, 1.2F, 1.4F);
+		}
+
+		@Override
+		public void tick(TheGatekeeper g) {
+			if (!(g.level() instanceof ServerLevel level)) {
+				return;
+			}
+			int t = g.behaviorTicks();
+			if (t < BLAST_AIMED) {
+				face(g);
+			}
+			Vec3 palm = palm(g);
+			if (t < BLAST_OUT && t % 5 == 0) {
+				Fx.orb(level, palm, 0.12F + 0.25F * t / BLAST_OUT, SPELL_COLOR, 7);
+			}
+			if (t == BLAST_AIMED) {
+				LivingEntity target = g.getTarget();
+				this.aimed = (target == null ? g.getLookAngle() : target.getBoundingBox().getCenter().subtract(palm)).normalize();
+				Fx.beam(level, palm, this.ends(g, level, palm), 0.03F, SPELL_COLOR, BLAST_OUT - BLAST_AIMED);
+				g.playSound(SoundEvents.WARDEN_SONIC_CHARGE, 1.0F, 1.8F);
+			} else if (t == BLAST_OUT) {
+				this.fires(g, level, palm);
+			}
+		}
+
+		/** Where it stops: at the first block in its way, or as far as it goes. */
+		private Vec3 ends(TheGatekeeper g, ServerLevel level, Vec3 palm) {
+			return level.clip(new ClipContext(palm, palm.add(this.aimed.scale(BLAST_RANGE)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, g)).getLocation();
+		}
+
+		private void fires(TheGatekeeper g, ServerLevel level, Vec3 palm) {
+			Vec3 end = this.ends(g, level, palm);
+			Fx.beam(level, palm, end, (float) BLAST_WIDE, SPELL_COLOR, 9);
+			Fx.blast(level, end, 1.2F, SPELL_COLOR);
+			g.playSound(SoundEvents.WARDEN_SONIC_BOOM, 1.2F, 1.3F);
+			for (LivingEntity e : g.foes(level, new AABB(palm, end).inflate(1.0))) {
+				AABB box = e.getBoundingBox().inflate(BLAST_WIDE);
+				if ((box.contains(palm) || box.clip(palm, end).isPresent()) && e.hurtServer(level, level.damageSources().mobAttack(g), BLAST_HURTS)) {
+					StarlightBoss.shove(e, new Vec3(this.aimed.x, 0.0, this.aimed.z).scale(0.9).add(0.0, 0.3, 0.0));
+					e.syncVelocity = true;
+				}
+			}
+		}
+	}
+
+	/** Six bolts, one after another, that go out wide and close on where his foe was when each was loosed ({@link MysticBolt}). */
+	private static final class Volley extends Move {
+		Volley() {
+			super(VOLLEY, 1, VOLLEY_OUT + VOLLEY_EVERY * BOLTS + 6, 220);
+		}
+
+		@Override
+		public boolean canStart(TheGatekeeper g, boolean rested) {
+			LivingEntity target = g.getTarget();
+			return rested && g.earnest() && target != null && g.reaches(24) && !g.reaches(6) && g.hasLineOfSight(target);
+		}
+
+		@Override
+		public void onStart(TheGatekeeper g) {
+			g.hold(ItemStack.EMPTY, ItemStack.EMPTY);
+			g.names("mystic_volley");
+		}
+
+		@Override
+		public void tick(TheGatekeeper g) {
+			face(g);
+			int t = g.behaviorTicks() - VOLLEY_OUT;
+			LivingEntity target = g.getTarget();
+			if (t >= 0 && t % VOLLEY_EVERY == 0 && t / VOLLEY_EVERY < BOLTS && target != null && g.level() instanceof ServerLevel level) {
+				level.addFreshEntity(new MysticBolt(level, g, target.getBoundingBox().getCenter(), t / VOLLEY_EVERY));
+				g.playSound(SoundEvents.EVOKER_CAST_SPELL, 0.8F, 1.3F + 0.08F * t / VOLLEY_EVERY);
+			}
+		}
+	}
+
+	/** Lightning that comes down where his foe stands, again and again, each place marked before it's struck. */
+	private static final class Storm extends Move {
+		Storm() {
+			super(STORM, 1, STORM_OUT + 20, 560);
+		}
+
+		@Override
+		public boolean canStart(TheGatekeeper g, boolean rested) {
+			return rested && g.earnest() && g.stormLeft <= 0 && g.getTarget() != null && g.reaches(32);
+		}
+
+		@Override
+		public void onStart(TheGatekeeper g) {
+			g.hold(ItemStack.EMPTY, ItemStack.EMPTY);
+			g.names("eldritch_storm");
+			g.playSound(SoundEvents.TRIDENT_THUNDER.value(), 1.0F, 0.7F);
+		}
+
+		@Override
+		public void tick(TheGatekeeper g) {
+			face(g);
+			if (g.behaviorTicks() == STORM_OUT) {
+				g.stormLeft = STRIKES;
+				g.stormWait = 0;
+			}
+		}
+	}
+
+	/** He stands in a ring of marks that turns every blow aside. Break it and he reels; leave it, and it bursts. */
+	private static final class Field extends Move {
+		Field() {
+			super(FIELD, 1, FIELD_UP + FIELD_TICKS + FIELD_SPENT, 800);
+		}
+
+		@Override
+		public boolean canStart(TheGatekeeper g, boolean rested) {
+			return rested && g.mayGuard() && g.getTarget() != null && g.onGround() && g.reaches(6);
+		}
+
+		@Override
+		public void onStart(TheGatekeeper g) {
+			g.field = FIELD_STRENGTH;
+			g.hold(ItemStack.EMPTY, ItemStack.EMPTY);
+			g.names("force_field");
+			g.playSound(SoundEvents.RESPAWN_ANCHOR_CHARGE, 1.2F, 1.5F);
+		}
+
+		@Override
+		public void tick(TheGatekeeper g) {
+			if (!(g.level() instanceof ServerLevel level)) {
+				return;
+			}
+			int up = g.behaviorTicks() - FIELD_UP;
+			g.setDeltaMovement(0.0, Math.min(0.0, g.getDeltaMovement().y), 0.0);
+			if (up < FIELD_TICKS) {
+				face(g);
+			}
+			if (up == 0) {
+				g.playSound(SoundEvents.BEACON_ACTIVATE, 1.4F, 1.6F);
+			}
+			if (up >= 0 && up < FIELD_TICKS) {
+				if (up % 10 == 0) {
+					this.stands(g, level, up);
+					this.stings(g, level);
+				}
+				if (up == FIELD_TICKS - 20) {
+					// (it's about to burst: this far)
+					Fx.sigil(level, g.position().add(0.0, 0.06, 0.0), (float) FIELD_BURST, g.fieldColor(), 20);
+					g.playSound(SoundEvents.WARDEN_SONIC_CHARGE, 1.2F, 1.5F);
+				}
+			} else if (up == FIELD_TICKS) {
+				this.bursts(g, level);
+			}
+		}
+
+		/** Six circles of marks standing round him, turning a little each time they're drawn. */
+		private void stands(TheGatekeeper g, ServerLevel level, int up) {
+			for (int i = 0; i < 6; i++) {
+				double turn = (i * 60.0 + up * 1.5) * Mth.DEG_TO_RAD;
+				Vec3 out = new Vec3(Math.cos(turn), 0.0, Math.sin(turn));
+				Vec3 at = g.position().add(out.scale(FIELD_RADIUS)).add(0.0, 1.1, 0.0);
+				Fx.shape(level, Fx.SIGIL, at, out, 1.1F, g.fieldColor(), 13);
+				level.sendParticles(Fx.mote(g.fieldColor(), 0.8F), at.x, at.y, at.z, 1, 0.3, 0.6, 0.3, 0.0);
+			}
+		}
+
+		/** Whoever's against it is pushed off. */
+		private void stings(TheGatekeeper g, ServerLevel level) {
+			for (LivingEntity e : g.foes(level, g.getBoundingBox().inflate(FIELD_RADIUS))) {
+				if (g.distanceTo(e) <= FIELD_RADIUS && e.hurtServer(level, level.damageSources().mobAttack(g), FIELD_STINGS)) {
+					pushes(g, e, 0.7);
+				}
+			}
+		}
+
+		private static void pushes(TheGatekeeper g, LivingEntity e, double hard) {
+			Vec3 out = away(g, e);
+			StarlightBoss.shove(e, new Vec3(out.x, 0.0, out.z).normalize().scale(hard).add(0.0, 0.3, 0.0));
+			e.syncVelocity = true;
+		}
+
+		private void bursts(TheGatekeeper g, ServerLevel level) {
+			Fx.blast(level, g.chest(), 3.0F, FIELD_COLOR);
+			Fx.ring(level, g.position().add(0.0, 0.1, 0.0), (float) FIELD_BURST, FIELD_COLOR);
+			g.playSound(SoundEvents.WARDEN_SONIC_BOOM, 1.2F, 1.2F);
+			for (LivingEntity e : g.foes(level, g.getBoundingBox().inflate(FIELD_BURST))) {
+				if (g.distanceTo(e) <= FIELD_BURST && g.hasLineOfSight(e) && e.hurtServer(level, level.damageSources().mobAttack(g), FIELD_HURTS)) {
+					pushes(g, e, 1.1);
+				}
+			}
+		}
+	}
+
+	/** His Force Field broken: he stands there reeling, and any blow lands. */
+	private static final class Reel extends Move {
+		Reel() {
+			super(REEL, 1, REELING, 0);
+		}
+
+		@Override
+		public boolean canStart(TheGatekeeper g, boolean rested) {
+			return false;
+		}
+
+		@Override
+		public void tick(TheGatekeeper g) {
+			g.setDeltaMovement(0.0, Math.min(0.0, g.getDeltaMovement().y), 0.0);
+		}
+	}
+
+	/** He tells them to go. Whoever hears it near him is hurt and weakened by it, and lesser beings run. */
+	private static final class Decree extends Move {
+		Decree() {
+			super(DECREE, 1, DECREE_SAID + 18, 620);
+		}
+
+		@Override
+		public boolean canStart(TheGatekeeper g, boolean rested) {
+			LivingEntity target = g.getTarget();
+			return rested && g.earnest() && target != null && g.reaches(DECREE_RANGE - 2.0) && g.hasLineOfSight(target);
+		}
+
+		@Override
+		public void onStart(TheGatekeeper g) {
+			g.hold(ItemStack.EMPTY, ItemStack.EMPTY);
+			g.names("decree");
+			g.playSound(SoundEvents.BELL_RESONATE, 1.4F, 0.6F);
+			if (g.level() instanceof ServerLevel level) {
+				Fx.sigil(level, g.position().add(0.0, 0.06, 0.0), (float) DECREE_RANGE, DECREE_COLOR, DECREE_SAID);
+			}
+		}
+
+		@Override
+		public void tick(TheGatekeeper g) {
+			face(g);
+			if (g.behaviorTicks() == DECREE_SAID && g.level() instanceof ServerLevel level) {
+				this.says(g, level);
+			}
+		}
+
+		private void says(TheGatekeeper g, ServerLevel level) {
+			Fx.ring(level, g.position().add(0.0, 0.1, 0.0), (float) DECREE_RANGE, DECREE_COLOR);
+			g.playSound(SoundEvents.RAID_HORN.value(), 1.4F, 0.6F);
+			g.playSound(SoundEvents.BELL_BLOCK, 1.6F, 0.5F);
+			for (LivingEntity e : g.foes(level, g.getBoundingBox().inflate(DECREE_RANGE))) {
+				if (g.distanceTo(e) <= DECREE_RANGE && g.hasLineOfSight(e) && e.hurtServer(level, level.damageSources().mobAttack(g), DECREE_HURTS)) {
+					e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, DECREE_TICKS, 0, false, false, true), g);
+					e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, DECREE_TICKS, 1, false, false, true), g);
+					if (e instanceof ServerPlayer player) {
+						player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.gatekeeper.decree"));
+					}
+				}
+			}
+			g.cowed.clear();
+			g.cowed.addAll(level.getEntitiesOfClass(PathfinderMob.class, g.getBoundingBox().inflate(FLEES_WITHIN), m -> m.isAlive() && !(m instanceof StarlightBoss)
+				&& !m.is(BOSSES) && g.distanceTo(m) <= FLEES_WITHIN));
+			g.cowed.forEach(m -> m.getNavigation().stop());
+			g.cowedUntil = g.tickCount + FLEES;
 		}
 	}
 }
