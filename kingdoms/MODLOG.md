@@ -32125,3 +32125,17 @@ Built; not played.
 - Costs one look at each player's bauble slots a second; nothing per frame.
 - **The Gatekeeper's Domination**: a monster he has turned goes for nobody but his foe. It could pick somebody else, a villager beside it say, for up to half a second at a time (`GatekeeperSpells.spares`).
 - Game tests: `GuildNameTests`. Built; not played.
+
+## 0.27.14 (2026-12-29): the Gatekeeper: white tendrils, no diamond sword (#4377)
+
+- **His tendrils** are white like the rest of his white suit, as the Quiet One's are in the Long Defence film: the ones his cloak comes apart into, the cords he lashes and seizes with, the four that carry him, and his burst (`the_gatekeeper_cloak.png`, drawn by `tools/recolour_gatekeeper.py`).
+- **No diamond sword.** His greatsword moves used one as a stand-in, as nothing fills `starlight/gatekeeper_greatsword`. He holds his iron sword for them now. What they do is the same.
+- Built; not played.
+
+## 0.27.15 (2026-12-29): no diamond blades, anywhere (#4377)
+
+- **Who held one:** an old foe back for the third time carries a netherite sword; the master of the vigilante trials, the second master of the sword school and the star isle's captain, iron.
+- **Loot and trades:** the graveyard's crypts and the Nameless Hanged give iron swords.
+- **The Bloomreaver** is made from an iron sword.
+- Diamond katanas, tachi, odachi, wakizashi, ninjato, jian, dao, dadao, sai, scimitars, arming swords and naginata become iron ones (Powers' `armory/RetiredGear`).
+- Built; not played.
