@@ -143,14 +143,14 @@ public final class ChargedPunchTests {
 		final Mob user = husk(helper, 1.0, 0.0F), foe = husk(helper, 5.0, 180.0F);
 		user.snapTo(user.getX(), user.getY() + 1.0, user.getZ(), 0.0F, 0.0F);
 		foe.snapTo(foe.getX(), foe.getY() + 1.0, foe.getZ(), 180.0F, 0.0F);
-		ChargedPunch.testCarver = true;
+		ChargedPunch.TEST_CARVERS.add(user);
 		ChargedPunch.start(helper.getLevel(), user, 1.0F, ChargedPunch.CARVES);
 		final double off = foe.getZ() - user.getZ();
 		helper.runAfterDelay(ChargedPunch.CARVES + 3, () -> {
 			check(helper, foe.getZ() - user.getZ() < off - 0.5, "the air should have dragged them in: %s off, %s before", foe.getZ() - user.getZ(), off);
 			check(helper, ChargedPunch.release(helper.getLevel(), user), "it goes");
 			check(helper, user.getAttached(ChargedPunch.WIND).stage() == 2, "as the Seacarver");
-			ChargedPunch.testCarver = false;
+			ChargedPunch.TEST_CARVERS.remove(user);
 		});
 		helper.runAfterDelay(ChargedPunch.CARVES + 25, () -> {
 			check(helper, lost(foe) > 55.0F, "it takes %s", lost(foe));
@@ -160,6 +160,84 @@ public final class ChargedPunchTests {
 			helper.assertBlockPresent(Blocks.CHEST, new BlockPos(4, 1, 6));
 			check(helper, GravitasActs.waiting(user, GravitasMove.SONIC_PUNCH) > 100L, "and it waits longer after");
 			foe.discard();
+			helper.succeed();
+		});
+	}
+
+	/** In the air, looking {@code pitch} down (up is less than 0): over the test's floor, where it won't fall. */
+	private static Mob flier(final GameTestHelper helper, final double y, final double z, final float pitch) {
+		final Mob flier = husk(helper, z, 0.0F);
+		flier.setNoGravity(true);
+		flier.snapTo(flier.getX(), flier.getY() + y - 1.0, flier.getZ(), 0.0F, pitch);
+		flier.setYHeadRot(0.0F);
+		flier.setOnGround(false);
+		return flier;
+	}
+
+	private static void dirt(final GameTestHelper helper) {
+		floor(helper);
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 8; z++) {
+				helper.setBlock(new BlockPos(x, 1, z), Blocks.DIRT);
+			}
+		}
+	}
+
+	/** From the air, aimed at the ground well past the fist, by one still new to it: the ground breaks there, not in front of them. */
+	@GameTest(maxTicks = 80)
+	public void fromTheAirItLandsWhereItIsAimed(final GameTestHelper helper) {
+		dirt(helper);
+		final Mob user = flier(helper, 5.0, 1.5, 45.0F), near = husk(helper, 6.2, 180.0F);
+		near.snapTo(near.getX() + 1.5, near.getY() + 1.0, near.getZ(), 180.0F, 0.0F);
+		check(helper, ChargedPunch.take(user) == ChargedPunch.OVERHAND, "aimed down from the air it goes over the top, not %s", ChargedPunch.take(user));
+		ChargedPunch.start(helper.getLevel(), user, 0.3F);
+		helper.runAfterDelay(ChargedPunch.FULL + 2, () -> check(helper, ChargedPunch.release(helper.getLevel(), user), "it goes"));
+		helper.runAfterDelay(ChargedPunch.FULL + 2 + ChargedPunch.HIT + 2, () -> {
+			helper.assertBlockPresent(Blocks.AIR, new BlockPos(4, 1, 6));
+			helper.assertBlockPresent(Blocks.DIRT, new BlockPos(4, 1, 2));
+			check(helper, lost(near) > 3.0F, "whoever stands by it is hurt, by %s", lost(near));
+			near.discard();
+			helper.succeed();
+		});
+	}
+
+	/** From the air, aimed up at somebody overhead: thrown straight, and they go up. */
+	@GameTest(maxTicks = 90)
+	public void aimedUpItSendsThemUp(final GameTestHelper helper) {
+		floor(helper);
+		final Mob user = flier(helper, 2.0, 1.5, -60.0F), foe = flier(helper, 5.4, 3.0, 0.0F);
+		check(helper, ChargedPunch.take(user) == ChargedPunch.COIL, "aimed up from the air it's the straight one, not %s", ChargedPunch.take(user));
+		ChargedPunch.start(helper.getLevel(), user, 1.0F);
+		final double low = foe.getY();
+		final double[] top = {low};
+		helper.onEachTick(() -> top[0] = Math.max(top[0], foe.getY()));
+		helper.runAfterDelay(ChargedPunch.FULL + 2, () -> ChargedPunch.release(helper.getLevel(), user));
+		helper.runAfterDelay(ChargedPunch.FULL + 2 + ChargedPunch.HIT + 1, () -> check(helper,
+			Math.abs(lost(foe) - GravitasActs.BASE * ChargedPunch.FULL_HARM) < 1.5F, "it lands in full: %s", lost(foe)));
+		helper.runAfterDelay(ChargedPunch.FULL + 24, () -> {
+			check(helper, top[0] - low > 1.5, "they only went up %s", top[0] - low);
+			foe.discard();
+			helper.succeed();
+		});
+	}
+
+	/** The Seacarver from the air: the trench starts where it is aimed at the ground, not under whoever throws it. */
+	@GameTest(maxTicks = 140, padding = 16)
+	public void theSeacarverStartsWhereItIsAimed(final GameTestHelper helper) {
+		dirt(helper);
+		final Mob user = flier(helper, 4.0, 1.5, 45.0F);
+		ChargedPunch.TEST_CARVERS.add(user);
+		ChargedPunch.start(helper.getLevel(), user, 1.0F, ChargedPunch.CARVES);
+		helper.runAfterDelay(ChargedPunch.CARVES + 3, () -> {
+			check(helper, ChargedPunch.release(helper.getLevel(), user), "it goes");
+			check(helper, user.getAttached(ChargedPunch.WIND).stage() == 2, "as the Seacarver");
+			ChargedPunch.TEST_CARVERS.remove(user);
+		});
+		helper.runAfterDelay(ChargedPunch.CARVES + 25, () -> {
+			helper.assertBlockPresent(Blocks.AIR, new BlockPos(4, 1, 6));
+			helper.assertBlockPresent(Blocks.AIR, new BlockPos(4, 1, 7));
+			helper.assertBlockPresent(Blocks.DIRT, new BlockPos(4, 1, 2));
+			helper.assertBlockPresent(Blocks.DIRT, new BlockPos(4, 1, 3));
 			helper.succeed();
 		});
 	}
