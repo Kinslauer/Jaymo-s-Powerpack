@@ -21122,3 +21122,10 @@ Built, and its test passes; not seen in play. The name may still change (`lang/p
 - Added `Endings.rulerBreaks` so a hard ruler can shatter a living world falling on the Overworld: the Overworld is saved, star metal rains down and its stars go out, while no player pays karma or is blamed in `Aftermath`.
 - Added `Aftermath.acted` so Kingdoms knows whether any player has acted on the Overworld's falling world.
 - Built; not played.
+
+## 0.40.21 (2026-12-29): sigil wreath shoulder beam and merged beam (#4389)
+
+- **Shoulder Beam** (`wreaths/WreathBeam`, on the skill bar as `wreath_beam`): toggles a 48-block beam of the worn wreath's own light (`MagicFx.beam`) from the wearer's shoulder, draining charge while it runs (about 25 seconds from full). Pierces and pushes foes, spares friends, gives each element its own touch (Wrath ignites, Dread weakens, Devotion slows, Eclipse withers, Dawn deals extra damage to undead, Resolve pushes harder, Hope extinguishes burning allies), and scorches soft ground through `BeamScars`.
+- **Merged beam**: sneaking while your wreath suit (`WreathSuit`) is up channels the chest sigil into the shoulder beam for a wider, stronger beam (`1.35x` damage, `1.5x` drain); two allied wreath bearers within 10 blocks firing along roughly the same aim lock their beams into a thicker twin-coloured merged beam (`1.65x` damage). Merged beams can dismember on direct core contact (`Dismember.laser`).
+- **Beam clashes**: registered with `BeamClash` so meeting an opposing beam head-on starts a beam struggle; pressing the skill-bar slot while clashing pushes the knot.
+- Built and tested (`WreathBeamTests`); not played in game yet.
