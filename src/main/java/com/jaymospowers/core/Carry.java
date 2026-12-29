@@ -1699,6 +1699,7 @@ public final class Carry {
 		target.setAttached(CARRIED_BY, carrier.getId());
 		target.removeAttached(THROWN);
 		target.stopRiding();
+		com.jaymospowers.wreaths.WreathDeeds.caught(carrier, target, target.fallDistance);
 		target.resetFallDistance();
 		if (target instanceof ServerPlayer player) {
 			player.stopUsingItem();

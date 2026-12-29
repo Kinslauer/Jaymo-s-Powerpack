@@ -63,6 +63,8 @@ public final class DreamCall {
 	public static final int NONE = 0, DREAM = 1, NIGHTMARE = 2;
 	/** The ancestral dream, called by a spirit bloom ({@link AncestralDream}): the view lifts as for a dream. */
 	public static final int ANCESTRAL = 3;
+	/** A sigil wreath's dream ({@link com.jaymospowers.wreaths.WreathCalls}): this and the wreath's place among the nine. */
+	public static final int WREATH = 4;
 	/** The parts of a call: the view lifting, then the dream itself. */
 	public static final int PAN = 0, INSIDE = 1;
 
@@ -132,6 +134,16 @@ public final class DreamCall {
 		});
 	}
 
+	/** {@code player} dreams of something else tonight: no call comes. */
+	public static void skipTonight(ServerPlayer player) {
+		ROLLED.put(player.getUUID(), player.level().getOverworldClockTime() / 24000L);
+	}
+
+	/** Whether a call has {@code player} now. */
+	public static boolean called(ServerPlayer player) {
+		return CALLS.containsKey(player.getUUID());
+	}
+
 	private static boolean owned(net.minecraft.world.entity.Entity e) {
 		for (Call c : CALLS.values()) {
 			if (c.phantoms.contains(e)) {
@@ -161,6 +173,7 @@ public final class DreamCall {
 			}
 			if (!player.isSleepingLongEnough() || Powers.of(player) != null || player.isCreative() || player.isSpectator()
 				|| AncestralDream.dreaming(player) || AncestralDream.readied(player)
+				|| com.jaymospowers.wreaths.WreathCalls.calls(player) != null
 				|| player.getAttached(DREAMT) != null || com.jaymospowers.alchemy.picks.GivingUp.settled(player) || HeavyBlood.is(player)) {
 				continue;
 			}
