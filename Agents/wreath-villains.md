@@ -1,7 +1,8 @@
 ---
-status: in-progress
+status: in-review
 task: Wreaths step 4b, the villains (Wrath on a raid's tyrant, Dread on the Wroth's strongest lord, Avarice on a blood witch at a haunted castle)
 branch: claude/wreath-villains
+pr: 4378
 mods: powers, kingdoms
 started: 2026-12-28
 owns:
