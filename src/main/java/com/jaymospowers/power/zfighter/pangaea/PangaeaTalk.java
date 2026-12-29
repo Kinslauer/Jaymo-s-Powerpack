@@ -41,6 +41,9 @@ public final class PangaeaTalk {
 
 	/** {@code player} talks to {@code npc}. False if they aren't one of a hold's. */
 	public static boolean talk(ServerPlayer player, LivingEntity npc) {
+		if (DeadMansBargain.talk(player, npc)) {
+			return true;
+		}
 		Hold hold = PangaeaHolds.of(npc);
 		if (hold == null) {
 			return false;
@@ -54,13 +57,17 @@ public final class PangaeaTalk {
 	}
 
 	private static Component first(LivingEntity npc, Hold hold) {
+		Component word = DeadMansBargain.word(npc, hold);
+		if (word != null) {
+			return word;
+		}
 		if (PangaeaHolds.lord(npc)) {
 			return line(npc, "lord.first", LINES, PangaeaHolds.name(hold.world()));
 		}
 		return line(npc, "folk." + hold.world().name().toLowerCase(Locale.ROOT), OWN);
 	}
 
-	private static void menu(ServerPlayer player, LivingEntity npc, Component words) {
+	static void menu(ServerPlayer player, LivingEntity npc, Component words) {
 		Hold hold = PangaeaHolds.of(npc);
 		if (hold == null || !npc.isAlive()) {
 			return;
@@ -77,6 +84,9 @@ public final class PangaeaTalk {
 		int owed = hold.standing().getOrDefault(player.getStringUUID(), 0);
 		if (lord && owed > 0) {
 			options.add(ZFighterNpcs.Option.of(KEY + "opt.owed", true, () -> owed(player, npc)));
+		}
+		if (lord) {
+			options.addAll(0, DeadMansBargain.options(player, npc, hold));
 		}
 		ZFighterNpcs.ask(player, npc, words, options);
 	}

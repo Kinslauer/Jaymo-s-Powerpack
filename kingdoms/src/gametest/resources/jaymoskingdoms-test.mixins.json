@@ -3,9 +3,12 @@
 	"package": "com.jaymoskingdoms.testmixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
+		"EmptyBatchMixin",
 		"EveryWorldMixin",
 		"GrownDeadMixin",
-		"PlainDeadMixin"
+		"PlainDeadMixin",
+		"PlotGroundMixin",
+		"PlotWaitMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

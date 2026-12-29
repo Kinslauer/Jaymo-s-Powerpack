@@ -218,6 +218,7 @@ public final class PangaeaHolds {
 		SUSPENSE.clear();
 		nextRaid = 0L;
 		PangaeaCamps.clear();
+		DeadMansBargain.clear();
 	}
 
 	static List<Hold> all(ServerLevel level) {
@@ -246,6 +247,30 @@ public final class PangaeaHolds {
 		return one != null && one.lord;
 	}
 
+	/** Those of the hold {@code key} who are about and at home, its lord first (if they're out). */
+	static List<PathfinderMob> home(ServerLevel level, String key) {
+		return ABOUT.entrySet().stream().filter(e -> e.getValue().level == level && e.getValue().raid == null && e.getValue().hold.equals(key) && e.getKey().isAlive())
+			.sorted(java.util.Comparator.comparing(e -> !e.getValue().lord)).map(Map.Entry::getKey).toList();
+	}
+
+	/** Somebody of {@code world}'s to walk with a player ({@link DeadMansBargain}): of no hold here, and gone with the server. */
+	static @Nullable PathfinderMob walker(ServerLevel level, World world, String name, CompoundTag look, BlockPos by) {
+		return body(level, world, false, false, name, look, beside(level, by, 4));
+	}
+
+	/** {@code name}, who looks like {@code look}, has the hold {@code key} from now on, and whoever had it has gone. */
+	static void crowned(ServerLevel level, String key, String name, CompoundTag look) {
+		Hold hold = of(level, key);
+		if (hold == null) {
+			return;
+		}
+		home(level, key).stream().filter(PangaeaHolds::lord).forEach(mob -> {
+			ABOUT.remove(mob);
+			mob.discard();
+		});
+		put(level, new Hold(hold.world(), hold.cellX(), hold.cellZ(), hold.at(), name, false, look, false, hold.men(), hold.under(), hold.built(), hold.grew(), hold.standing()));
+	}
+
 	/** Whether the Wroth of {@code hold} have turned on {@code player}. */
 	private static boolean turned(ServerPlayer player, String hold) {
 		int[] s = SUSPENSE.get(player.getStringUUID() + "|" + hold);
@@ -259,7 +284,7 @@ public final class PangaeaHolds {
 			return;
 		}
 		STALE.removeIf(e -> {
-			if (!ABOUT.containsKey(e) && !e.isRemoved()) {
+			if (!ABOUT.containsKey(e) && !DeadMansBargain.guide(e) && !e.isRemoved()) {
 				e.discard();
 			}
 			return true;
@@ -296,6 +321,7 @@ public final class PangaeaHolds {
 			raids(level, time);
 		}
 		PangaeaCamps.tick(level);
+		DeadMansBargain.tick(level, land.plan(), now);
 		for (Raid raid : List.copyOf(RAIDS)) {
 			if (raid.level == level) {
 				raid(raid, now);
@@ -304,7 +330,7 @@ public final class PangaeaHolds {
 		for (Map.Entry<PathfinderMob, One> one : List.copyOf(ABOUT.entrySet())) {
 			if (one.getKey().isRemoved()) {
 				ABOUT.remove(one.getKey());
-			} else if (one.getValue().level == level) {
+			} else if (one.getValue().level == level && !DeadMansBargain.acting(level, one.getKey())) {
 				think(level, one.getKey(), one.getValue(), now, time);
 			}
 		}
@@ -572,7 +598,7 @@ public final class PangaeaHolds {
 		for (Map.Entry<Long, World> piece : plan.pieces().entrySet()) {
 			int cellX = (int) (piece.getKey() >> 32), cellZ = (int) (long) piece.getKey();
 			World world = piece.getValue();
-			if (!world.peopled() || world == target.world()) {
+			if (!world.peopled() || world == target.world() || DeadMansBargain.peace(level, cellX + "," + cellZ, target.key())) {
 				continue;
 			}
 			double[] heart = plan.heart(cellX, cellZ);

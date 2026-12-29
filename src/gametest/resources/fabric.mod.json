@@ -6,6 +6,7 @@
 	"environment": "*",
 	"entrypoints": {
 		"fabric-gametest": [
+			"com.jaymospowers.test.PlotGroundTests",
 			"com.jaymospowers.test.FollowUpHitTests",
 			"com.jaymospowers.power.zfighter.CraftTests",
 			"com.jaymospowers.power.chrono.future.StrikePodTests",
