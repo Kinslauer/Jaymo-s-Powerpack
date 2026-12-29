@@ -23,6 +23,11 @@ public final class SparedLaw {
 	private static final int PAY = 12, CLEARS = 6;
 	/** The west's hunters let it go after this many jobs done for the free town. */
 	private static final int FORGIVEN = 3;
+	/** Somebody gifted who won't sign, or is in the city unsigned, has this long before they're wanted for it (ticks). */
+	private static final int GRACE = 900;
+	/** Nobody's struck this near the clerk's desk or the hall's table (blocks), unless they've just struck somebody. */
+	private static final double PARLEY = 5.0;
+	private static final String REFUSED = "refused";
 
 	private SparedLaw() {
 	}
@@ -35,7 +40,44 @@ public final class SparedLaw {
 	/** Whether {@code side} goes for {@code player} on sight. */
 	static boolean wants(Side side, ServerPlayer player) {
 		Standing now = SparedBook.of(player);
-		return side == Side.EAST ? now.wanted : now.hunted;
+		if (side == Side.WEST ? !now.hunted : !now.wanted && !late(player, now)) {
+			return false;
+		}
+		LivingEntity asks = SparedFolk.about(side == Side.EAST ? "clerk" : SparedFolk.HEAD);
+		return asks == null || asks.level() != player.level() || asks.distanceToSqr(player) > PARLEY * PARLEY;
+	}
+
+	/** Whether they were told to sign and it's been too long since. */
+	private static boolean late(ServerPlayer player, Standing now) {
+		long told = now.rest().getLongOr(REFUSED, 0L);
+		return told > 0L && player.level().getGameTime() - told > GRACE && gifted(player);
+	}
+
+	/** {@code player} won't sign: a head start, and then they're wanted. */
+	static void refuse(ServerPlayer player) {
+		Standing now = SparedBook.of(player);
+		if (!now.rest().contains(REFUSED)) {
+			now.rest().putLong(REFUSED, Math.max(1L, player.level().getGameTime()));
+			now.save(player);
+		}
+	}
+
+	/** Once a second: whoever's gifted and inside the city's wall unsigned is told to sign, once. */
+	static void tick(ServerLevel level, SparedPlan.Country land) {
+		if (level.getGameTime() % 20L != 7L) {
+			return;
+		}
+		net.minecraft.core.BlockPos city = land.at(SparedPlan.Place.CITY);
+		for (ServerPlayer player : level.players()) {
+			double x = player.getX() - city.getX(), z = player.getZ() - city.getZ();
+			if (Math.abs(x) < SparedDraw.WALL_X && z > SparedDraw.WALL_N && z < SparedDraw.WALL_S && !player.isCreative() && !player.isSpectator()) {
+				Standing now = SparedBook.of(player);
+				if (!now.signed && !now.wanted && !now.rest().contains(REFUSED) && gifted(player)) {
+					refuse(player);
+					say(player, "noticed", ChatFormatting.YELLOW);
+				}
+			}
+		}
 	}
 
 	/** {@code player} puts their name on the Roll. */
@@ -43,6 +85,7 @@ public final class SparedLaw {
 		Standing now = SparedBook.of(player);
 		now.signed = true;
 		now.wanted = false;
+		now.rest().remove(REFUSED);
 		now.side = Side.EAST;
 		now.save(player);
 		SparedFolk.anger(Side.EAST, player, 0L);

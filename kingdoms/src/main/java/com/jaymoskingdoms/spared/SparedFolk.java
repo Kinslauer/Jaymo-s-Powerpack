@@ -199,7 +199,7 @@ public final class SparedFolk {
 		int i = 0;
 		for (Map.Entry<String, PathfinderMob> e : List.copyOf(ABOUT.entrySet())) {
 			PathfinderMob mob = e.getValue();
-			if (mob.isAlive() && (time + i++) % THINKS == 0L && !com.jaymoskingdoms.SparedPeople.held(mob)) {
+			if (mob.isAlive() && (time + i++) % THINKS == 0L && !SparedPeople.held(mob)) {
 				think(level, land, WHO.get(e.getKey()), mob, time);
 			}
 		}
@@ -313,7 +313,7 @@ public final class SparedFolk {
 		BlockPos middle = land.at(post.place()).atY(ground(level, land, post.place()));
 		for (int i = 0; i < 12; i++) {
 			int wide = post.roams() == 0 ? i / 4 : Math.max(1, post.roams());
-			BlockPos feet = floor(level, middle.offset(post.x() + (wide == 0 ? 0 : random.nextInt(wide * 2 + 1) - wide), 1, post.z() + (wide == 0 ? 0 : random.nextInt(wide * 2 + 1) - wide)), 5);
+			BlockPos feet = floor(level, middle.offset(post.x() + (wide == 0 ? 0 : random.nextInt(wide * 2 + 1) - wide), 1, post.z() + (wide == 0 ? 0 : random.nextInt(wide * 2 + 1) - wide)), 3);
 			if (feet != null) {
 				return feet;
 			}
@@ -406,7 +406,7 @@ public final class SparedFolk {
 		if (post != null) {
 			return post.side() != side && post.role().fights();
 		}
-		return e instanceof Enemy && e instanceof Mob mob && !(mob instanceof net.minecraft.world.entity.monster.Creeper) && !mob.isPersistenceRequired();
+		return e instanceof Enemy && e instanceof Mob mob && !(mob instanceof net.minecraft.world.entity.monster.Creeper);
 	}
 
 	static boolean angry(Side side, ServerPlayer player, long time) {
@@ -434,15 +434,13 @@ public final class SparedFolk {
 			return;
 		}
 		ABOUT.remove(post.id(), dead);
-		if (post.role() != Role.OTHER) {
-			CompoundTag who = SparedBook.person(level, post.id()).copy();
-			if (post.role().one()) {
-				who.putBoolean("dead", true);
-			} else {
-				who.putLong("back", level.getGameTime() + REPLACED);
-			}
-			SparedBook.person(level, post.id(), who);
+		CompoundTag who = SparedBook.person(level, post.id()).copy();
+		if (post.role().one()) {
+			who.putBoolean("dead", true);
+		} else {
+			who.putLong("back", level.getGameTime() + REPLACED);
 		}
+		SparedBook.person(level, post.id(), who);
 		if (source.getEntity() instanceof ServerPlayer player) {
 			SparedLaw.killed(level, player, dead, post);
 		}

@@ -60,6 +60,11 @@ public final class SparedPeople {
 		return McaCompat.LOADED ? McaBridge.twin(player, level, at, TAG) : null;
 	}
 
+	/** Whether they're in the middle of a scene, and mustn't be moved about. */
+	public static boolean held(Entity e) {
+		return SceneMood.held(e);
+	}
+
 	/** How {@code e} looks, to be worn again. */
 	public static CompoundTag look(Entity e) {
 		return ZFighterFolk.look(e);

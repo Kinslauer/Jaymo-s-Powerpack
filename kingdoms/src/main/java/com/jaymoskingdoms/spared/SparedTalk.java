@@ -84,8 +84,13 @@ public final class SparedTalk {
 				new Answer(you("sign"), () -> {
 					SparedLaw.sign(player);
 					tell(level, player, speaker, "clerk.signed", player.getDisplayName());
-				}), new Answer(you("no_sign"), () -> tell(level, player, speaker, "clerk.refused"))))),
-			new Answer(you("no_sign"), () -> tell(level, player, speaker, "clerk.refused"))));
+				}), new Answer(you("no_sign"), () -> refuse(level, player, speaker))))),
+			new Answer(you("no_sign"), () -> refuse(level, player, speaker))));
+	}
+
+	private static void refuse(ServerLevel level, ServerPlayer player, LivingEntity speaker) {
+		SparedLaw.refuse(player);
+		tell(level, player, speaker, "clerk.refused");
 	}
 
 	private static void lord(ServerLevel level, ServerPlayer player, LivingEntity speaker, Standing now) {

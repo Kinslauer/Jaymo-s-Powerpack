@@ -63,6 +63,7 @@ public final class Spared {
 		SparedPlan.Country land = SparedPlan.now();
 		if (land != null) {
 			SparedFolk.tick(level, land);
+			SparedLaw.tick(level, land);
 		}
 	}
 
