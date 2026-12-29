@@ -48,7 +48,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Left lying.</b> Whoever last carried it and stays away {@link #DAYS_AWAY} days (of the server running) loses it: it's back among the
  * stars, and the one they had is gone when next anybody carries it.</li>
  * </ul>
- * The villains' four call nobody ({@link #CALLERS}).
+ * The villains' four call nobody ({@link #CALLERS}), nor does one that somebody of the Farwatch still has ({@link WreathKeepers}).
  */
 public final class WreathCalls {
 	// ---- tuning ----
@@ -157,7 +157,7 @@ public final class WreathCalls {
 		SigilWreath best = null;
 		for (SigilWreath wreath : CALLERS) {
 			if (WreathDeeds.count(player, wreath) >= WreathDeeds.ENOUGH && (best == null || WreathDeeds.count(player, wreath) > WreathDeeds.count(player, best))
-				&& SigilWreaths.available(server, wreath) && !onItsWay(server, wreath) && !SigilWreaths.refused(player, wreath)
+				&& SigilWreaths.available(server, wreath) && !onItsWay(server, wreath) && !WreathKeepers.has(server, wreath) && !SigilWreaths.refused(player, wreath)
 				&& (wreath == SigilWreath.DAWN || !carriesAny(player))) {
 				best = wreath;
 			}
@@ -318,7 +318,7 @@ public final class WreathCalls {
 	}
 
 	/** Whether {@code player} has a wreath on them that isn't a copy. */
-	private static boolean carriesAny(ServerPlayer player) {
+	static boolean carriesAny(ServerPlayer player) {
 		return wreathsOf(player).stream().anyMatch(stack -> !Bonds.has(stack, SigilWreaths.SPARE));
 	}
 

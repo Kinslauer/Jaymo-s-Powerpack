@@ -39,6 +39,7 @@
 			"com.jaymoskingdoms.BlossomClansTests",
 			"com.jaymoskingdoms.ClanPatrolsTests",
 			"com.jaymoskingdoms.RoadFolkTests",
+			"com.jaymoskingdoms.FarwatchFolkTests",
 			"com.jaymoskingdoms.GolemGearTests",
 			"com.jaymoskingdoms.ShoreSpawnTests",
 			"com.jaymoskingdoms.seas.NurseryTests",
@@ -80,7 +81,8 @@
 			"com.jaymoskingdoms.blossomland.PyreKeeperTests",
 			"com.jaymoskingdoms.seas.BloodScentTests",
 			"com.jaymoskingdoms.TimeWalkTests",
-			"com.jaymoskingdoms.TailorTests"
+			"com.jaymoskingdoms.TailorTests",
+			"com.jaymoskingdoms.GuildHousesTests"
 		]
 	},
 	"mixins": [

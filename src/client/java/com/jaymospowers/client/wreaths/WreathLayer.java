@@ -27,6 +27,7 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -35,6 +36,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Avatar;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
 
@@ -80,6 +82,7 @@ public final class WreathLayer extends RenderLayer<AvatarRenderState, PlayerMode
 			}
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(WreathLayer::tick);
+		KeeperWreathLayer.init();
 		WreathShapesClient.init();
 		WreathFantasyArmor.init();
 	}
@@ -111,6 +114,11 @@ public final class WreathLayer extends RenderLayer<AvatarRenderState, PlayerMode
 		return BuiltInRegistries.ITEM.getValue(looks.get(AMULET_SLOT)) instanceof SigilWreathItem item ? item.wreath : null;
 	}
 
+	/** From the living renderer's extractRenderState: what somebody who isn't a player wears ({@link KeeperWreathLayer}). */
+	public static void extractKeeper(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
+		KeeperWreathLayer.extract(entity, state, partialTicks);
+	}
+
 	/** From the avatar renderer's extractRenderState. */
 	public static void extract(Avatar entity, AvatarRenderState state, float partialTicks) {
 		state.setData(KEY, null);
@@ -135,7 +143,7 @@ public final class WreathLayer extends RenderLayer<AvatarRenderState, PlayerMode
 	}
 
 	/** How far into its forming (seconds, on past {@link #UP} while it's up) the suit is, or under 0 once it's gone back. */
-	private static float clock(WreathSuit.State suit, double time) {
+	static float clock(WreathSuit.State suit, double time) {
 		double since = Math.max(0.0, time - suit.at());
 		if (suit.on()) {
 			return (float) (since / 20.0);
@@ -200,7 +208,7 @@ public final class WreathLayer extends RenderLayer<AvatarRenderState, PlayerMode
 		collector.submitCustomGeometry(poseStack, TYPE, (pose, to) -> sigil(to, pose, shown, out));
 	}
 
-	private static ModelPart part(HumanoidModel<?> model, int bone) {
+	static ModelPart part(HumanoidModel<?> model, int bone) {
 		return switch (bone) {
 			case WreathSuitMesh.RIGHT_ARM -> model.rightArm;
 			case WreathSuitMesh.LEFT_ARM -> model.leftArm;
@@ -210,7 +218,7 @@ public final class WreathLayer extends RenderLayer<AvatarRenderState, PlayerMode
 		};
 	}
 
-	private static int limb(int bone) {
+	static int limb(int bone) {
 		return switch (bone) {
 			case WreathSuitMesh.RIGHT_ARM -> Dismember.RIGHT_ARM;
 			case WreathSuitMesh.LEFT_ARM -> Dismember.LEFT_ARM;

@@ -3,12 +3,12 @@ package com.jaymospowers.wreaths;
 import com.jaymospowers.core.fx.MagicFx;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -25,15 +25,15 @@ final class WreathFx {
 	}
 
 	/** Over the breastbone, a little in front. */
-	private static Vec3 chest(ServerPlayer player) {
+	private static Vec3 chest(LivingEntity player) {
 		return player.position().add(0.0, player.getBbHeight() * 0.7, 0.0).add(front(player).scale(0.35));
 	}
 
-	private static Vec3 front(ServerPlayer player) {
+	private static Vec3 front(LivingEntity player) {
 		return Vec3.directionFromRotation(0.0F, player.yBodyRot);
 	}
 
-	static void called(ServerLevel level, ServerPlayer player, SigilWreath wreath) {
+	static void called(ServerLevel level, LivingEntity player, SigilWreath wreath) {
 		MagicFx.ring(level, chest(player), front(player), 1.4F, wreath.color, 10);
 		sound(level, player, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F, 0.8F);
 		sound(level, player, switch (wreath) {
@@ -49,18 +49,18 @@ final class WreathFx {
 		}, wreath == SigilWreath.DREAD ? 0.25F : 0.7F, 1.0F);
 	}
 
-	static void closed(ServerLevel level, ServerPlayer player, SigilWreath wreath) {
+	static void closed(ServerLevel level, LivingEntity player, SigilWreath wreath) {
 		MagicFx.ring(level, player.position().add(0.0, 0.1, 0.0), 1.8F, wreath.color);
 		sound(level, player, SoundEvents.BEACON_ACTIVATE, 0.5F, 1.6F);
 	}
 
-	static void gone(ServerLevel level, ServerPlayer player, SigilWreath wreath) {
+	static void gone(ServerLevel level, LivingEntity player, SigilWreath wreath) {
 		motes(level, MagicFx.wisp(wreath.color, 0.8F), chest(player), 6, 0.3);
 		sound(level, player, SoundEvents.BEACON_DEACTIVATE, 0.5F, 1.6F);
 	}
 
 	/** {@code tick} ticks into the forming. */
-	static void forming(ServerLevel level, ServerPlayer player, SigilWreath wreath, int tick) {
+	static void forming(ServerLevel level, LivingEntity player, SigilWreath wreath, int tick) {
 		RandomSource random = level.getRandom();
 		Vec3 feet = player.position();
 		int color = wreath.color;
@@ -111,7 +111,7 @@ final class WreathFx {
 	}
 
 	/** Lightning from the wreath to the {@code i}th place it strikes. */
-	private static void strike(ServerLevel level, ServerPlayer player, int i, int color) {
+	private static void strike(ServerLevel level, LivingEntity player, int i, int color) {
 		Vec3 front = front(player), side = new Vec3(-front.z, 0.0, front.x), feet = player.position();
 		Vec3 to = switch (i) {
 			case 0 -> feet.add(0.0, 0.8, 0.0);
@@ -128,7 +128,7 @@ final class WreathFx {
 		level.sendParticles(what, at.x, at.y, at.z, count, spread, spread * 0.8, spread, 0.02);
 	}
 
-	private static void sound(ServerLevel level, ServerPlayer player, SoundEvent sound, float volume, float pitch) {
+	private static void sound(ServerLevel level, LivingEntity player, SoundEvent sound, float volume, float pitch) {
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, volume, pitch);
 	}
 }

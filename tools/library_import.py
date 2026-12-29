@@ -849,7 +849,22 @@ def ta_swap(blocks):
     there = out.get(at, ("minecraft:dirt_path", {}, None))
     fin = there[0] + ("[" + ",".join("%s=%s" % kv for kv in sorted(there[1].items())) + "]" if there[1] else "")
     out[at] = ("minecraft:jigsaw", {"orientation": "east_up"}, {"name": "minecraft:building_entrance", "final_state": fin})
+    ta_banners(out)
     return out
+
+
+def ta_banners(out):
+    """A banner on the wall either side of the hall's double door, over a guest's head: every tier has the same door, and
+    only the larger ones had banners of their own. (Red as drawn: the game turns them to the tavern's house, GuildHouses.)"""
+    halls = [p for p, (n, pr, _) in out.items() if n.endswith("_door") and pr.get("half") == "lower" and pr.get("facing") == "west"
+             and out.get((p[0], p[1], p[2] + 1), ("",))[0].endswith("_door")]
+    low = min(p[1] for p in halls)
+    x, y, z = min((p for p in halls if p[1] == low), key=lambda p: p[2])
+    for side in (z - 1, z + 2):
+        at, wall = (x + 1, y + 3, side), out.get((x, y + 3, side), ("",))[0]
+        if not wall.endswith(("_planks", "_wood")) or at in out or (at[0], at[1] - 1, at[2]) in out:
+            raise SystemExit("no wall for a banner by the hall's door at %s" % (at,))
+        out[at] = ("minecraft:red_wall_banner", {"facing": "east"}, None)
 
 
 def to_tag(blocks, dv, swap=False, keep_jigsaws=False):

@@ -121,6 +121,12 @@ Each step is a PR of its own. "Check" is what proves it.
      the deep dark and `sys-hardcore` come with step 4. Those four still fall in stars.
 4. **Who has them to begin with.** The druid and mage of the Farwatch (Bryony and Cael, both new), and the four villains. The blood witch
    with Avarice spawns in one of the vampire holds: the haunted castle (`CastleCourts`) or the hill palace (`HiddenCourt`).
+   **Built: the druid and the mage** (`WreathKeepers`). As built:
+   - Nobody else can have Resolve or Hope while Bryony and Cael live and have them. One a player has, or has had, never goes back to them.
+   - They hand it on after four meetings, to somebody who has helped to stop a world as one of the Farwatch or has the wreath's own deeds in them.
+     Never to one who carries a wreath, nor to the Solmeri's blood.
+   - They wear the wreath and its suit, and fight with Ground Slam and Mend.
+   - **Still to come: the four villains**, then their deeds, Eclipse's call from the deep dark and `sys-hardcore`.
 5. **Flight.** Gears, the boom, landings and craters. **Top gears open only in deep space.** Near ground it stays under `TerrainAhead`, which
    already stops fast flyers outrunning the world. Craters use `GravityMeteorCrater` and leave towns' ground alone.
 6. **The Starlight Harness and the Shoulder Beam**, with the merged beam. Needs Gemini's model (section 6).

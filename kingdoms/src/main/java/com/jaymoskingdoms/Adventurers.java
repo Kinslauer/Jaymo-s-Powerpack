@@ -470,6 +470,9 @@ public final class Adventurers {
 						boolean lodge = structures.wrapAsHolder(start.getStructure()).is(TavernLodges.TAG);
 						String key = (lodge ? "g" : "s") + start.getChunkPos().x() + "," + start.getChunkPos().z();
 						if (start.isValid() && done.add(key) && !start.getPieces().isEmpty()) {
+							if (lodge) {
+								GuildHouses.hangLodge(level, start);
+							}
 							// (the tavern itself, its first pieces: not the pens and the trees about it)
 							fill(level, key, house(start), lodge ? LODGE + Math.floorMod(key.hashCode(), LODGE_MORE + 1)
 								: MANY + Math.floorMod(key.hashCode(), MANY_MORE + 1), lodge);
@@ -482,6 +485,7 @@ public final class Adventurers {
 				if (f != null && !f.fallen() && f.type() != FactionType.BARBARIAN) {
 					for (Meals.Eatery e : Meals.eateries(level, f)) {
 						if (e.tavern() && e.counter().closerThan(player.blockPosition(), NEAR) && done.add("t" + e.counter().asLong())) {
+							GuildHouses.hang(level, f, e.built());
 							fill(level, "t" + e.counter().asLong(), BoundingBox.fromCorners(e.built().min(), e.built().top()), FEW, true);
 						}
 					}
@@ -759,23 +763,36 @@ public final class Adventurers {
 		int talks = talks(v, player);
 		Component words = Component.translatable("adventurer.jaymoskingdoms.greet." + (talks >= KNOWN ? "friend" : talks > 0 ? "known" : "new." + v.getRandom().nextInt(4)),
 			kind == null ? Component.empty() : heritage(kind));
+		// (the tavern's house, and what it makes of them: GuildHouses; one of their own guild greets them for themselves)
+		boolean own = TavernMembers.of(v, player);
+		GuildHouses.House house = v.level() instanceof ServerLevel at && v.getAttached(PLACE) instanceof Place place ? GuildHouses.here(at, place.seat()) : null;
+		// (a friend comes for nothing, but one sitting in a house that's cold to you has to ask the usual, and says why)
+		boolean cold = !own && house != null && GuildHouses.step(player, house) == GuildHouses.COLD;
+		Component forHouse = own ? null : talks < KNOWN ? GuildHouses.greeting(player, v, house)
+			: cold ? Component.translatable("adventurer.jaymoskingdoms.house.cold.friend", house.title()) : null;
+		if (forHouse != null) {
+			words = forHouse;
+		}
 		Classes.PlayerClass cls = AdventurerClasses.of(v);
 		if (cls != null) {
 			words = TavernMembers.card(v, Component.translatable("adventurer.jaymoskingdoms.card", words, AdventurerClasses.level(v),
 				Component.translatable("class.jaymoskingdoms." + cls.key())));
 		}
-		if (TavernMembers.of(v, player) && v.getAttached(TavernMembers.MEMBER) instanceof TavernMembers.Member m) {
+		if (own && v.getAttached(TavernMembers.MEMBER) instanceof TavernMembers.Member m) {
 			// (the guild's name, as it stands: TavernGuild)
 			words = Component.translatable("adventurer.jaymoskingdoms.guild.card", words, TavernGuild.title(player.level().getServer(), m.order()));
+		}
+		if (house != null) {
+			words = Component.translatable("adventurer.jaymoskingdoms.house.card", words, house.title(), GuildHouses.word(GuildHouses.step(player, house)));
 		}
 		long today = v.level().getOverworldClockTime() / 24000L;
 		Map<String, Long> all = v.getAttachedOrElse(TALKED, Map.of());
 		long had = all.getOrDefault(player.getStringUUID(), 0L);
 		boolean fresh = had == 0L || had % 100000L != today % 100000L;
-		int price = AdventurerClasses.price(v);
+		int usual = AdventurerClasses.price(v), price = GuildHouses.price(player, house, usual);
 		List<Menus.Choice> choices = new ArrayList<>();
 		choices.add(Menus.Choice.of(Component.translatable("adventurer.jaymoskingdoms.ask.story"), fresh, p -> story(p, v, today)));
-		if (TavernMembers.of(v, player)) {
+		if (own) {
 			// (one of your guild's: they live here; what you lent them, and letting them go: TavernMembers)
 			choices.add(Menus.Choice.of(Component.translatable("adventurer.jaymoskingdoms.member.ask.back"),
 				!v.getAttachedOrElse(TavernMembers.LENT, Map.<String, net.minecraft.world.item.ItemStack>of()).isEmpty(), p -> TavernMembers.giveBack(p, v)));
@@ -789,16 +806,17 @@ public final class Adventurers {
 			}
 			choices.add(Menus.Choice.of(Component.translatable("adventurer.jaymoskingdoms.member.ask.dismiss"), p -> TavernMembers.dismiss(p, v)));
 		} else if (!TavernMembers.is(v)) {
-			if (talks >= KNOWN) {
+			int hire = talks < KNOWN ? price : cold ? usual : 0;
+			if (hire == 0) {
 				choices.add(Menus.Choice.of(Component.translatable("adventurer.jaymoskingdoms.ask.friend"), p -> join(p, v, 0)));
 			} else {
-				choices.add(Menus.Choice.of(Component.translatable("adventurer.jaymoskingdoms.ask.hire", Money.text(player, Money.worth(price))),
-					Money.canPay(player, Money.worth(price)), p -> join(p, v, price)));
+				choices.add(Menus.Choice.of(Component.translatable("adventurer.jaymoskingdoms.ask.hire", Money.text(player, Money.worth(hire))),
+					Money.canPay(player, Money.worth(hire)), p -> join(p, v, hire)));
 			}
 			// (Andy's Taverns & Adventurers pick g3: in your own guild tavern, sign them on to live here)
 			HouseOrders.Order mine = TavernMembers.tavernFor(player, v);
 			if (mine != null) {
-				int sign = talks >= KNOWN ? 0 : price;
+				int sign = hire;
 				int members = TavernMembers.members(player.level().getServer(), mine), places = TavernMembers.places(mine);
 				choices.add(Menus.Choice.of(sign == 0 ? Component.translatable("adventurer.jaymoskingdoms.member.ask.sign_free", members, places)
 					: Component.translatable("adventurer.jaymoskingdoms.member.ask.sign", Money.text(player, Money.worth(sign)), members, places),

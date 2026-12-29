@@ -13,7 +13,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -58,7 +60,7 @@ public final class WreathSuit {
 		}
 	}
 
-	/** On a player, sent to everyone who sees them: their suit; none when it's put away. Not saved: a suit doesn't outlast a session. */
+	/** On a player (or one of the Farwatch, {@link WreathKeepers}), sent to everyone who sees them: their suit; none when it's put away. Not saved: a suit doesn't outlast a session. */
 	public static final AttachmentType<State> STATE = AttachmentRegistry.create(JaymosPowers.id("wreath_suit"),
 		builder -> builder.syncWith(State.CODEC, AttachmentSyncPredicate.all()));
 
@@ -84,25 +86,52 @@ public final class WreathSuit {
 			}
 			SigilWreaths.addCharge(stack, -CALL_COST);
 		}
-		long now = player.level().getGameTime();
-		State was = player.getAttached(STATE);
-		// (one still going back turns round from where it had got to)
-		long at = was == null || was.wreath != wreath.ordinal() ? now : now - Math.round(was.formed(now) * UP_TICKS);
-		player.setAttached(STATE, new State(wreath.ordinal(), at, true));
-		WreathFx.called(player.level(), player, wreath);
+		call(player, wreath);
 		return true;
 	}
 
-	/** Sends the suit back into the wreath from wherever it had got to; nothing if it isn't up. */
-	static void putAway(ServerPlayer player) {
+	/** The suit of {@code wreath} forms over {@code player}, or anybody else who wears one ({@link WreathKeepers}); nothing if it's on. */
+	static void call(LivingEntity player, SigilWreath wreath) {
 		State was = player.getAttached(STATE);
-		if (was == null || !was.on) {
+		if (was != null && was.on || !(player.level() instanceof ServerLevel level)) {
 			return;
 		}
-		long now = player.level().getGameTime();
+		long now = level.getGameTime();
+		// (one still going back turns round from where it had got to)
+		long at = was == null || was.wreath != wreath.ordinal() ? now : now - Math.round(was.formed(now) * UP_TICKS);
+		player.setAttached(STATE, new State(wreath.ordinal(), at, true));
+		WreathFx.called(level, player, wreath);
+	}
+
+	/** Sends the suit back into the wreath from wherever it had got to; nothing if it isn't up. */
+	static void putAway(LivingEntity player) {
+		State was = player.getAttached(STATE);
+		if (was == null || !was.on || !(player.level() instanceof ServerLevel level)) {
+			return;
+		}
+		long now = level.getGameTime();
 		player.setAttached(STATE, new State(was.wreath, now - Math.round((1.0F - was.formed(now)) * DOWN_TICKS), false));
 		protect(player, 0.0F);
-		WreathFx.gone(player.level(), player, wreath(was));
+		WreathFx.gone(level, player, wreath(was));
+	}
+
+	/** Every tick for somebody who isn't a player and has one up: it forms, closes and goes back as a player's does, and drains nothing. */
+	static void follow(LivingEntity wearer) {
+		State state = wearer.getAttached(STATE);
+		if (state == null || !(wearer.level() instanceof ServerLevel level)) {
+			return;
+		}
+		long since = level.getGameTime() - state.at;
+		if (!state.on) {
+			if (since >= DOWN_TICKS) {
+				wearer.removeAttached(STATE);
+			}
+		} else if (since < UP_TICKS) {
+			WreathFx.forming(level, wearer, wreath(state), (int) since);
+		} else if (since == UP_TICKS) {
+			protect(wearer, 1.0F);
+			WreathFx.closed(level, wearer, wreath(state));
+		}
 	}
 
 	private static SigilWreath wreath(State state) {
@@ -151,7 +180,7 @@ public final class WreathSuit {
 	}
 
 	/** Puts {@code strength} of the suit's protection on {@code player}, or takes it off (0). */
-	private static void protect(ServerPlayer player, float strength) {
+	private static void protect(LivingEntity player, float strength) {
 		for (Holder<Attribute> attribute : GIVES) {
 			@Nullable AttributeInstance has = player.getAttribute(attribute);
 			if (has == null) {
