@@ -32194,3 +32194,9 @@ Built; not played.
 - **A Solmeri who came to see you opens with why.** So does any Solmeri you meet away from Solmere, whom you can ask what they are doing here. One you may court keeps the usual menu, unless they came to see you.
 - **Flying with golden arms, you hover** with no key held: you used to sink about 3.5 blocks a second. A talk or scene stops a cruise in a hover, and a short flight's time doesn't run out during one.
 - `Crossroads`, `Conversations.still` and `hold` (each tick only for someone in a road scene), `McaBridge.visitOpening`, `ZFighterFolk.opensTalk`, `GravitasClient`, `GravitasPlayers`, `SolmeriFlight.unweighed`. Game tests in `SolmeriTests`. Not played.
+
+## 0.27.23 (2026-12-29): the Hush's animals (#4393)
+
+- In the Hush (Powers' other Overworld where people never came) nothing undead and nobody who lives as people do spawns by
+  itself, and its deer don't run from you until a player hurts one (`wild/Hush`, `ShyDeer.trusts`). Whatever you bring through a
+  door is let be. Built; not played.
