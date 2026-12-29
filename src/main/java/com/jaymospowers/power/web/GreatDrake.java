@@ -293,7 +293,7 @@ public class GreatDrake extends Monster implements GeoEntity {
 			return;
 		}
 		int put = 0;
-		for (BlockPos pos : BlockPos.withinManhattan(this.blockPosition().below(3), LAMPS_NEAR, 5, LAMPS_NEAR)) {
+		for (BlockPos pos : BlockPos.betweenClosed(this.blockPosition().offset(-LAMPS_NEAR, -8, -LAMPS_NEAR), this.blockPosition().offset(LAMPS_NEAR, 2, LAMPS_NEAR))) {
 			BlockState state = level.getBlockState(pos);
 			if (state.getLightEmission() >= LAMP && state.getDestroySpeed(level, pos) >= 0.0F && ReefHunger.laidAt(level, pos)) {
 				level.destroyBlock(pos.immutable(), true, this);

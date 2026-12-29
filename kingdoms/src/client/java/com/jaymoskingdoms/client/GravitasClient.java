@@ -24,7 +24,8 @@ import net.minecraft.world.phys.Vec3;
  * ({@link #running}); held in a fall it catches you ({@link #FALLING}). Off the ground Powers' {@code SuperJump} launches
  * you ({@link #launch}), and one tap of Jump on the way is enough. At no throttle you hover: WASD where you look, Jump climbs, Sneak
  * sinks. Sprint opens the throttle and you cruise where you look, faster and faster to sonic speed; let go and it eases off
- * back to a hover. With no key held you stay where you are, and talking to someone stops you in a hover too. Sneak while cruising holds the speed. The ground, or a wall too hard to break, drops you to a hover. The
+ * back to a hover. With no key held you stay where you are, and talking to someone stops you in a hover too. Sneak while cruising holds the speed,
+ * and in a fast dive makes it a hard landing ({@link SolmeriFlight#slam}). Sprint let go near the ground on the way down flares. The ground, or a wall too hard to break, drops you to a hover. The
  * server says whether you fly, and for how long ({@link GravitasPlayers}).
  */
 public final class GravitasClient {
@@ -55,6 +56,8 @@ public final class GravitasClient {
 	/** Took off from a run: Forward keeps the throttle open as Sprint does, until it's let go. Since when (tick), and it waits for the server's word. */
 	private static boolean running, runs;
 	private static int ranAt = -100;
+	/** Coming down onto their feet by themselves; coming down for a hard landing. */
+	private static boolean flaring, hero;
 	private static final SolmeriSteering STEERING = new SolmeriSteering();
 
 	private GravitasClient() {
@@ -139,15 +142,29 @@ public final class GravitasClient {
 			// (talking to someone in the air: you stop and hover, whatever speed was held)
 			throttle = 0.0F;
 			locked = false;
-			running = false;
+			running = flaring = hero = false;
 			sneakPressed = false;
 		}
-		// the throttle: Sprint opens it, letting go eases it off; Sneak above a crawl holds it
-		if (sneakPressed && throttle > SolmeriFlight.LOCK_FROM) {
+		Vec3 look = player.getLookAngle();
+		if (hero) {
+			if (land(player, look, jump || sneakPressed)) {
+				return;
+			}
+			sneakPressed = false;
+		}
+		boolean opens = minecraft.options.keySprint.isDown() || running;
+		if (flare(player, look, opens || locked || jump || hero)) {
+			return;
+		}
+		// the throttle: Sprint opens it, letting go eases it off; Sneak above a crawl holds it, and in a fast dive it's a hard landing
+		if (sneakPressed && !hero && SolmeriFlight.diving(throttle, look) && SolmeriFlight.along(player, look, SolmeriFlight.DIVE_SEES) < SolmeriFlight.DIVE_SEES) {
+			hero = true;
+			locked = false;
+		} else if (sneakPressed && throttle > SolmeriFlight.LOCK_FROM) {
 			locked = !locked;
 		}
-		if (!locked) {
-			boolean opening = (minecraft.options.keySprint.isDown() || running) && !player.horizontalCollision;
+		if (!locked && !hero) {
+			boolean opening = opens && !player.horizontalCollision;
 			float was = throttle, most = running ? Math.min(SolmeriFlight.most(player), Math.max(throttle, RUN_MOST)) : SolmeriFlight.most(player);
 			throttle = opening ? Math.min(most, throttle + SolmeriFlight.THROTTLE_UP) : Math.max(0.0F, throttle - SolmeriFlight.THROTTLE_DOWN);
 			if (was < SolmeriFlight.BOOM_AT && throttle >= SolmeriFlight.BOOM_AT) {
@@ -158,14 +175,15 @@ public final class GravitasClient {
 		// the ground, or a wall that didn't give: back to a hover
 		if (throttle > 0.0F && (player.onGround() || player.horizontalCollision) && !SolmeriFlight.ghosts(player, throttle)) {
 			throttle = 0.0F;
-			locked = running = false;
+			locked = running = hero = false;
 		}
 		SolmeriFlight.localThrottle = throttle;
+		SolmeriFlight.localHero = hero;
 		send();
 		WorldLoop.keep("solmeri_wind", SolmeriFlight.WIND, SoundSource.PLAYERS,
 			() -> throttle > SolmeriFlight.LOCK_FROM ? (throttle - SolmeriFlight.LOCK_FROM) * 1.25 : 0.0, () -> 1.1 + throttle * 0.7);
 		if (throttle > 0.0F) {
-			Vec3 v = STEERING.velocity(player.getLookAngle(), throttle * SolmeriFlight.top(player), throttle, player.tickCount);
+			Vec3 v = STEERING.velocity(look, throttle * SolmeriFlight.top(player), throttle, player.tickCount);
 			since = player.tickCount - ranAt;
 			player.setDeltaMovement(since >= 0 && since < RUN_RISES && v.y < RUN_RISE ? new Vec3(v.x, RUN_RISE, v.z) : v);
 			return;
@@ -177,13 +195,53 @@ public final class GravitasClient {
 		Vec2 move = player.input.getMoveVector();
 		float speed = GravitasPlayers.SPEED[Mth.clamp(Gravitas.steady(player), 0, GravitasPlayers.SPEED.length - 1)] * HeritagePaths.sails(player);
 		float yaw = player.getYRot() * Mth.DEG_TO_RAD;
-		Vec3 want = player.getLookAngle().scale(move.y).add(new Vec3(Mth.cos(yaw), 0.0, Mth.sin(yaw)).scale(move.x));
+		Vec3 want = look.scale(move.y).add(new Vec3(Mth.cos(yaw), 0.0, Mth.sin(yaw)).scale(move.x));
 		if (want.lengthSqr() > 1.0) {
 			want = want.normalize();
 		}
-		want = want.scale(speed).add(0.0, jump || rising && !sneak ? GravitasPlayers.CLIMB : sneak ? -GravitasPlayers.CLIMB : 0.0, 0.0);
+		want = want.scale(speed).add(0.0, jump || rising && !sneak ? GravitasPlayers.CLIMB : sneak ? -SolmeriFlight.sink(SolmeriFlight.ground(player, SolmeriFlight.FLARE_FROM)) : 0.0, 0.0);
 		Vec3 now = player.getDeltaMovement();
 		player.setDeltaMovement(new Vec3(now.x, SolmeriFlight.unweighed(now.y, player.getGravity()), now.z).lerp(want, ValorClient.FLY_EASE));
+	}
+
+	/** On the way down to a hard landing: true once they're down. {@code out}, or looking away from the ground, and it's off. */
+	private static boolean land(LocalPlayer player, Vec3 look, boolean out) {
+		if (player.onGround()) {
+			float speed = throttle * SolmeriFlight.top(player);
+			hero = locked = running = false;
+			if (ClientPlayNetworking.canSend(SolmeriFlight.Hero.TYPE)) {
+				ClientPlayNetworking.send(new SolmeriFlight.Hero(speed));
+			}
+			throttle = 0.0F;
+			SolmeriFlight.localThrottle = 0.0F;
+			SolmeriFlight.localHero = false;
+			send();
+			player.setDeltaMovement(Vec3.ZERO);
+			SolmeriView.kick(0.9F);
+			return true;
+		}
+		hero = !out && !player.horizontalCollision && look.y <= -SolmeriFlight.DIVE_DOWN * 0.5;
+		return false;
+	}
+
+	/** Coming down with Sprint let go ({@code held}: something still flies them): near the ground they slow by themselves, onto their feet. True while they do. */
+	private static boolean flare(LocalPlayer player, Vec3 look, boolean held) {
+		double left = held || player.onGround() ? SolmeriFlight.FLARE_FROM : SolmeriFlight.ground(player, SolmeriFlight.FLARE_FROM + 1.0);
+		if (!flaring) {
+			flaring = left < SolmeriFlight.FLARE_FROM && throttle > 0.0F && look.y <= -SolmeriFlight.FLARE_DOWN;
+		} else if (left >= SolmeriFlight.FLARE_FROM || player.isInWater()) {
+			flaring = false;
+		}
+		if (!flaring) {
+			return false;
+		}
+		throttle = 0.0F;
+		SolmeriFlight.localThrottle = 0.0F;
+		SolmeriFlight.localHero = false;
+		send();
+		Vec3 v = player.getDeltaMovement();
+		player.setDeltaMovement(v.x * 0.6, -Math.min(SolmeriFlight.flare(left), Math.max(left, SolmeriFlight.FLARE_LEAST)), v.z * 0.6);
+		return true;
 	}
 
 	/** Asks the server to fly, or to stop; {@code flying}: as they are now. */
@@ -200,8 +258,9 @@ public final class GravitasClient {
 	/** Out of the air: the throttle shut, the lock off. */
 	private static void stop() {
 		throttle = 0.0F;
-		locked = running = false;
+		locked = running = flaring = hero = false;
 		SolmeriFlight.localThrottle = 0.0F;
+		SolmeriFlight.localHero = false;
 		if (sent != 0) {
 			send();
 		}
@@ -209,7 +268,7 @@ public final class GravitasClient {
 
 	/** Tells the server the throttle and the lock when they change. */
 	private static void send() {
-		int packed = Mth.clamp(Math.round(throttle * 255.0F), 0, 255) | (locked ? SolmeriFlight.LOCKED : 0);
+		int packed = Mth.clamp(Math.round(throttle * 255.0F), 0, 255) | (locked ? SolmeriFlight.LOCKED : 0) | (hero ? SolmeriFlight.HERO : 0);
 		if (packed != sent && ClientPlayNetworking.canSend(SolmeriFlight.Throttle.TYPE)) {
 			ClientPlayNetworking.send(new SolmeriFlight.Throttle(packed));
 			sent = packed;
