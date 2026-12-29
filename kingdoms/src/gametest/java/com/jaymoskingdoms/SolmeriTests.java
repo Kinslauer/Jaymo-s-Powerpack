@@ -102,10 +102,17 @@ public final class SolmeriTests {
 		WorldTiers.set(player, in ? WorldTiers.Tier.HEARTH : WorldTiers.Tier.BORDERLANDS);
 	}
 
+	/** How many visitors there have been: a name for each. */
+	private static final java.util.concurrent.atomic.AtomicInteger VISITORS = new java.util.concurrent.atomic.AtomicInteger();
+
+	/**
+	 * A player in survival at {@code at}, under a name nobody else has. A party is kept by its members' names, so when they were all called
+	 * the same, one test's party had every visitor after it in it: whoever of them stood near was given another test's tale too.
+	 */
 	public static ServerPlayer visitor(final GameTestHelper helper, final Vec3 at) {
 		// (the helper's own mock players are always in creative, whom the Solmeri leave alone)
 		final ServerLevel level = helper.getLevel();
-		final CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "visitor"), false);
+		final CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "visitor" + VISITORS.incrementAndGet()), false);
 		final ServerPlayer player = new ServerPlayer(level.getServer(), level, cookie.gameProfile(), cookie.clientInformation());
 		final Connection connection = new Connection(PacketFlow.SERVERBOUND);
 		new EmbeddedChannel(connection);
@@ -1213,6 +1220,20 @@ public final class SolmeriTests {
 		check(helper, blocked.isEmpty(), "nobody could stand at: %s", blocked);
 		check(helper, ridge, "there is no ridge to sit on");
 		check(helper, coat, "there is no coat on the wall");
+		helper.succeed();
+	}
+
+	/** Two of the tests' visitors in a party leave the rest of them out of it. */
+	@GameTest
+	public void aVisitorIsInNobodyElsesParty(final GameTestHelper helper) {
+		floor(helper);
+		final ServerPlayer host = visitor(helper, new Vec3(1.5, 1.0, 1.5)), mate = visitor(helper, new Vec3(3.5, 1.0, 1.5)), other = visitor(helper, new Vec3(5.5, 1.0, 1.5));
+		powers("com.jaymoskingdoms.Parties", "join", host, mate);
+		check(helper, Parties.allied(host, mate), "the two are in no party");
+		check(helper, !Parties.allied(host, other) && Parties.members(other).size() == 1, "a visitor is in the others' party");
+		for (final ServerPlayer p : List.of(host, mate, other)) {
+			helper.getLevel().getServer().getPlayerList().remove(p);
+		}
 		helper.succeed();
 	}
 
