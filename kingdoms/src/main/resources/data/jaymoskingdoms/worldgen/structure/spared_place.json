@@ -1,0 +1,7 @@
+{
+  "type": "jaymoskingdoms:spared_place",
+  "biomes": "#minecraft:is_overworld",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_box",
+  "spawn_overrides": {}
+}
