@@ -21226,3 +21226,14 @@ Chrono leaps to the future (or the Wroth), World Breaking, and World Making now 
 ## 0.40.33 (2026-12-29): The last incursion (#4407)
 
 Once four worlds have been lost, the next incursion targeting the Overworld before the lands join becomes the last incursion (`LastIncursion`; operators can also start it with `/incursion start home last`). It only begins with nothing else falling, no paired second incursion runs beside it, and its people know it is the last too: the world is tougher to push or break (1.4×), its champions have 1.6× health and call out on sight, more soldiers turn out in the streets, and raids come twice as fast with bombers and landing parties arriving together on the last day. Winning (pushing it away, breaking it, or stilling its heart) ends incursions for good. Losing seals the joined land permanently, closing both Oskar's way back and the Gatekeeper's / World Making's way back for that ending; World Making still raises hills there, and both still mend a lost world. Its beginning and its two endings come up as a title on the screen, not in chat. Once it's over, `Comings.offering` answers `ended`: a patron can still be fought and killed, and nothing falls for it. `/incursion restore` also lets others come again after an ending.
+
+## 0.40.34 (2026-12-29): Whoever can fly can take off from the water (#4419)
+
+- **The same press works in the water**: treading it, swimming, or right under. A flight used to end the moment its flyer went into the water, and that same rule refused one begun there. A flight begun in the water now lasts till you've been out of it for half a second (`WaterTakeOff`); after that, diving back in ends it as ever.
+- **From under water too**: Wind (R), the Z Fighter's ki flight (Z + scroll), the wreaths (double-tap Jump), Pyre's Flame Jet (G; water still burns it), and Smoke's Vapour Form (with it switched on, press Sprint; the sprint you dive in with doesn't throw you back out).
+- **Refused anywhere in water before**: the nanites' thrusters (and the limb thrusters), Arsenal's ridden blade, the Storm Hammer's flight, the symbiote's wings (spread them in the water, then flap with your head out).
+- **Jump held at the surface** now lifts Talon, Keen, a scattered Hive, and a gliding Wisp or Revenant out of the water.
+- **Flight like creative's** (Nadir, a Druid's hawk): the double tap works while you swim too; vanilla only took it from someone treading water.
+- **The Solmeri's jump bar** comes up in water you can wade in (with the Kingdoms change of the same day).
+- Swim burst, breach and fast swim stay out of the way while you fly out. The nanites' scout swarm and the Flame Avatar's fire feet are still stopped by water, as their own rules say.
+- Tests: `WaterTakeOffTests`. Built; not played.

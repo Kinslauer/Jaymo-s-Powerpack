@@ -100,9 +100,10 @@ public final class WebSymbioteWings {
 			WebSymbiote.whisper(player, "wings.locked");
 			return;
 		}
-		if (player.isPassenger() || player.isInWater()) {
+		if (player.isPassenger()) {
 			return;
 		}
+		com.jaymospowers.core.WaterTakeOff.begin(player);
 		WebSymbiote.set(player, state.withFlag(WebSymbioteState.WINGS, true));
 		LIVE.put(player.getUUID(), new int[] {0, 0});
 		RECHARGED.put(player.getUUID(), player.level().getGameTime());
@@ -132,7 +133,7 @@ public final class WebSymbioteWings {
 	/** A strong flap, from the client: paid for in satiety, and counted. */
 	private static void flap(ServerPlayer player) {
 		int[] live = LIVE.get(player.getUUID());
-		if (live == null || !out(player) || !player.isAlive() || player.onGround() || player.isInWater() || WebSymbiote.driving(player)) {
+		if (live == null || !out(player) || !player.isAlive() || player.onGround() || WebSymbiote.driving(player)) {
 			return;
 		}
 		recharge(player, live);
@@ -169,7 +170,7 @@ public final class WebSymbioteWings {
 		if (!WebSymbiote.state(player).has(WebSymbioteState.WINGS)) {
 			return;
 		}
-		if (!out(player) || !player.isAlive() || player.isSpectator() || player.isPassenger() || player.isInWater() || WebSymbiote.driving(player)
+		if (!out(player) || !player.isAlive() || player.isSpectator() || player.isPassenger() || com.jaymospowers.core.WaterTakeOff.ends(player) || WebSymbiote.driving(player)
 			|| !available(player)) {
 			fold(player, false);
 			return;

@@ -185,7 +185,7 @@ public final class Wisp extends XenoForm {
 				endPhase(player, live, true);
 			}
 		}
-		if ((live.glide || live.phase) && !player.isInWater() && player.getVehicle() == null && (!player.onGround() || player.getLastClientInput().jump())) {
+		if ((live.glide || live.phase) && !waterHolds(player) && player.getVehicle() == null && (!player.onGround() || player.getLastClientInput().jump())) {
 			floatUpright(player);
 			if (player.tickCount % 3 == 0) {
 				level.sendParticles(ParticleTypes.SCULK_SOUL, player.getX(), player.getY() + 0.5, player.getZ(), 1, 0.2, 0.2, 0.2, 0.0);
@@ -257,8 +257,13 @@ public final class Wisp extends XenoForm {
 
 	@Override
 	public int flight(ServerPlayer player, XenoformPower.Live live) {
-		return (live.glide || live.phase) && !player.onGround() && !player.isInWater() && player.getVehicle() == null
+		return (live.glide || live.phase) && !player.onGround() && !waterHolds(player) && player.getVehicle() == null
 			? XenoformState.FLY_FLOAT : XenoformState.FLY_NONE;
+	}
+
+	/** Whether the water {@code player} is in keeps a ghost from floating: it swims in it, until jump is held with its head out. */
+	public static boolean waterHolds(ServerPlayer player) {
+		return player.isInWater() && (player.isUnderWater() || !player.getLastClientInput().jump());
 	}
 
 	/**
