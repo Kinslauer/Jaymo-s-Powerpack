@@ -127,7 +127,7 @@ public final class Blind {
 
 	/** Whether striking a Tuning Fork now would awaken {@code player} to Resonance. */
 	public static boolean forkAwakens(ServerPlayer player) {
-		if (player.getAttached(Powers.POWER) != null || player.isCreative() || player.isSpectator()) {
+		if (Powers.activeId(player) != null || player.isCreative() || player.isSpectator()) {
 			return false;
 		}
 		return blind(player) || BlindnessDevotion.vigilKept(player);

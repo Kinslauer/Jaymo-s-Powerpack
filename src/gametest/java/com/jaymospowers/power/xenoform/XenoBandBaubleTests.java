@@ -4,6 +4,9 @@ import com.jaymospowers.baubles.Baubles;
 import com.jaymospowers.core.Fate;
 import com.jaymospowers.core.Mastery;
 import com.jaymospowers.core.Powers;
+import com.jaymospowers.core.wounds.Scars;
+import com.jaymospowers.costume.CostumeSets;
+import com.jaymospowers.power.blindness.Blind;
 import com.jaymospowers.power.wind.WindPower;
 import com.mojang.authlib.GameProfile;
 import java.util.ArrayList;
@@ -207,6 +210,41 @@ public final class XenoBandBaubleTests {
 			check(helper, takerHasRival, "taker received the torn-off rival band");
 			check(helper, XenoBands.count(server, true).wearers().isEmpty() && XenoBands.count(server, true).loose() == 1,
 				"rival count stays 0 wearers / 1 loose after tear-off");
+		} finally {
+			restoreCounts(server, wasBand, wasRival);
+		}
+		done(helper);
+	}
+
+	/** Whoever wears the band counts as having its power everywhere, and a power that comes to them meanwhile costs the band's own learning nothing. */
+	@GameTest
+	public void aWearerIsPoweredAndKeepsWhatTheBandLearned(GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		XenoBands.Count wasBand = XenoBands.count(server, false);
+		XenoBands.Count wasRival = XenoBands.count(server, true);
+		try {
+			XenoBands.reset(server);
+			XenoBands.loosed(server, false);
+			ServerPlayer player = someone(helper, "seen");
+			check(helper, Powers.activeId(player) == null && !CostumeSets.has(player, "xenoform"), "no power before the band goes on");
+
+			equipWrist(player, new ItemStack(XenoBandItem.BAND));
+			check(helper, XenoformPower.ID.equals(Powers.activeId(player)), "the band's power is the one in use, got %s", Powers.activeId(player));
+			check(helper, CostumeSets.has(player, "xenoform"), "a wearer may sew the Carapace");
+			Scars.add(player, Scars.Kind.CARVED_EYES);
+			check(helper, !Blind.forkAwakens(player), "a Tuning Fork shouldn't awaken a wearer to Resonance");
+
+			player.setAttached(Mastery.UNLOCKED, 2);
+			player.setAttached(Mastery.POINTS, 150);
+			Fate.set(player, new Fate.State(true, false, false, 0));
+			Powers.set(player, WindPower.INSTANCE);
+			check(helper, Powers.own(player) == WindPower.INSTANCE && XenoBands.besidePower(player), "a power came to them with the band on");
+			equipWrist(player, ItemStack.EMPTY);
+			check(helper, "wind".equals(Powers.activeId(player).getPath()), "Wind is the one in use with the band off");
+			Powers.set(player, null);
+			equipWrist(player, new ItemStack(XenoBandItem.BAND));
+			check(helper, Mastery.unlocked(player) == 2 && Mastery.points(player) == 150 && Fate.isAscended(player),
+				"what the band had learned should be back: unlocked=%s points=%s ascended=%s", Mastery.unlocked(player), Mastery.points(player), Fate.isAscended(player));
 		} finally {
 			restoreCounts(server, wasBand, wasRival);
 		}

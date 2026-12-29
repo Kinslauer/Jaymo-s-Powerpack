@@ -301,6 +301,13 @@ public final class XenoBands {
 		}
 	}
 
+	/** {@code power} is about to be {@code player}'s own, who had none: what the band alone had learned is kept for when it is alone again. */
+	public static void ownComes(ServerPlayer player, Power power) {
+		if (wearing(player) && power != XenoformPower.INSTANCE) {
+			saveProgress(player);
+		}
+	}
+
 	private static void saveProgress(ServerPlayer player) {
 		Integer unlocked = player.getAttached(Mastery.UNLOCKED);
 		int points = Mastery.points(player);

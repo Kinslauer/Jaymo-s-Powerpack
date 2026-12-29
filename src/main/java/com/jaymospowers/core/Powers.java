@@ -35,7 +35,7 @@ import org.jspecify.annotations.Nullable;
 public final class Powers {
 	private static final Map<Identifier, Power> ALL = new LinkedHashMap<>();
 
-	/** The player's power, if they have one. Saved, kept through death, and synced to every client (so others can see it). */
+	/** The player's own power, if they have one; ask {@link #of} or {@link #activeId} for the one in use, as a worn Xeno-Band isn't here. Saved, kept through death, and synced to every client (so others can see it). */
 	public static final AttachmentType<Identifier> POWER = AttachmentRegistry.create(JaymosPowers.id("power"),
 		builder -> builder.persistent(Identifier.CODEC).copyOnDeath().syncWith(Identifier.STREAM_CODEC, AttachmentSyncPredicate.all()));
 
@@ -145,6 +145,11 @@ public final class Powers {
 		return own(player);
 	}
 
+	/** The id of the player's active power ({@link #of}), even one this version doesn't know; null without one. Works on both sides. */
+	public static @Nullable Identifier activeId(Player player) {
+		return com.jaymospowers.power.xenoform.XenoBands.wearing(player) ? com.jaymospowers.power.xenoform.XenoformPower.ID : player.getAttached(POWER);
+	}
+
 	/** Whether {@code player} has {@code power}: their own, or one a Rubber-folk swallowed ({@link SwallowedPower}). */
 	public static boolean has(Player player, Power power) {
 		return of(player) == power || power != null && player.hasAttached(SwallowedPower.SWALLOWED) && SwallowedPower.swallowed(player) == power;
@@ -169,6 +174,8 @@ public final class Powers {
 		}
 		if (old != null) {
 			old.onLost(player);
+		} else if (power != null) {
+			com.jaymospowers.power.xenoform.XenoBands.ownComes(player, power);
 		}
 		// a power given by hand (creative, /power set) comes complete; awaken() narrows it back to one ability
 		Mastery.unlockAll(player);
