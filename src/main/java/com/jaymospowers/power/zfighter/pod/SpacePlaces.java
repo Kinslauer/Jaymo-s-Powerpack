@@ -15,6 +15,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -22,7 +23,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * The places out in deep space that stay put (Andy's pick: "rock belts, wrecks, a raider hideout, trade stops that stay put"), in the
  * gaps between the worlds' ways round the sun, so none is ever swept up by one: rock belts holding one world's ores, two old
- * hulks to strip, the raiders' rock with its guard, and two trade stops ({@link SpaceStops}). What is taken from one stays taken for {@link #BACK_DAYS} days
+ * hulks to strip, the raiders' rock with its guard, and two trade stops ({@link SpaceStops}); and round the Black Reef, four worlds it
+ * has put out, broken and dead, their insides there to be mined. What is taken from one stays taken for {@link #BACK_DAYS} days
  * ({@link #SPENT}, kept on deep space itself). A pilot who has been near one has it marked on the glass from then on
  * ({@link #KNOWN}), and can set course for it as for a world ({@link #COURSE} and its number).
  */
@@ -46,6 +48,10 @@ public final class SpacePlaces {
 	static final int GUARDS = 4, LOOTERS = 2;
 	static final double GUARD_OFF = 110.0;
 
+	/** The pieces of a dead world: how many, and how far out from its middle they hang (times its own size), nearest and farthest. */
+	static final int SHARDS = 42;
+	static final double SHARDS_FROM = 1.35, SHARDS_TO = 2.7;
+
 	/** What kind of place. */
 	public enum Kind {
 		BELT, HULK, HIDEOUT, STOP,
@@ -55,6 +61,8 @@ public final class SpacePlaces {
 		TEAR,
 		/** An end of the Hollow ({@code hollow.Hollow}), the way to the Black Reef's galaxy and back: flown into. */
 		HOLLOW,
+		/** One of the worlds the Black Reef put out: a grey, broken ball with its pieces hanging round it, to be mined from a ship. */
+		DEAD,
 		/** The Farwatch's post at the Far Shore: a stop of theirs, in a lump of rock ({@link SpaceStops}). */
 		WATCH
 	}
@@ -106,7 +114,11 @@ public final class SpacePlaces {
 		new Place(Kind.TEAR, "shore_tear", 270.0, FarShore.SUN.x - FarShore.FAR.x, FarShore.FAR.y, 0.0, ZFighterSpace.HOME_INDEX, FarShore.SUN),
 		new Place(Kind.WATCH, "shore_watch", 262.0, 3180.0, 60.0, 28.0, ZFighterSpace.HOME_INDEX, FarShore.SUN),
 		Place.at(Kind.HOLLOW, "hollow", Hollow.NEAR, Vec3.ZERO),
-		Place.at(Kind.HOLLOW, "hollow_home", Hollow.FAR, Hollow.REEF));
+		Place.at(Kind.HOLLOW, "hollow_home", Hollow.FAR, Hollow.REEF),
+		new Place(Kind.DEAD, "dead_ember", 35.0, 3900.0, 260.0, 120.0, ZFighterSpace.CINDER, Hollow.REEF),
+		new Place(Kind.DEAD, "dead_rust", 118.0, 4700.0, -420.0, 150.0, ZFighterSpace.RUSTFALL, Hollow.REEF),
+		new Place(Kind.DEAD, "dead_frost", 196.0, 5400.0, 340.0, 105.0, ZFighterSpace.GLACIA, Hollow.REEF),
+		new Place(Kind.DEAD, "dead_twin", 318.0, 4300.0, -180.0, 135.0, ZFighterSpace.MOON, Hollow.REEF));
 	/** Which of them the tear's two ends are, the post at the Far Shore, and the Hollow's two ends. */
 	public static final int TEAR = 9, SHORE_TEAR = 10, SHORE_WATCH = 11, HOLLOW = 12, HOLLOW_HOME = 13;
 
@@ -243,6 +255,19 @@ public final class SpacePlaces {
 					}
 					Vec3 at = centre.add(round.scale(along)).add(out.scale(across - along * along / (2.0 * place.off()))).add(0.0, up, 0.0);
 					SpaceBody rock = field.rock(at, r, place.ore());
+					rock.place = index;
+					rock.slot = i;
+				}
+			}
+			case DEAD -> {
+				for (int i = 0; i < SHARDS; i++) {
+					// (all round it, most of them near, flung off the side it broke open on)
+					double turn = random.nextDouble() * Math.PI * 2.0, up = random.nextDouble() * 1.6 - 0.8, out = Mth.lerp(random.nextDouble() * random.nextDouble(), SHARDS_FROM, SHARDS_TO) * place.r();
+					double r = PodSpace.ROCK_R_MIN + Math.pow(random.nextDouble(), 1.6) * (PodSpace.ROCK_R_MAX * 1.9 - PodSpace.ROCK_R_MIN), flat = Math.sqrt(1.0 - up * up);
+					if (gone.contains(i)) {
+						continue;
+					}
+					SpaceBody rock = field.rock(centre.add(Math.cos(turn) * flat * out, up * out, Math.sin(turn) * flat * out), r, place.ore());
 					rock.place = index;
 					rock.slot = i;
 				}
