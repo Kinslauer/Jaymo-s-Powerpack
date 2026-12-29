@@ -489,7 +489,7 @@ public final class FarwatchMeetings {
 		}
 		Mob foe = null;
 		if (who.fights()) {
-			for (Mob other : city.getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(LOOKS), e -> e.isAlive() && e.entityTags().contains(Landing.TAG))) {
+			for (Mob other : city.getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(LOOKS), e -> e.isAlive() && Landing.foe(e))) {
 				if (foe == null || other.distanceToSqr(mob) < foe.distanceToSqr(mob)) {
 					foe = other;
 				}

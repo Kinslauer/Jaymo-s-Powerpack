@@ -47,6 +47,14 @@ FAMILIES = [
 	('talk.jaymoskingdoms.sky.q.still{0}', [['', '.i_say']]),
 	('talk.jaymoskingdoms.sky.q.two{0}', [['', '.i_say']]),
 	('talk.jaymoskingdoms.sky.two.{0}', [['0', '1', '2']]),
+	# SkyDoubles (LINES = 3, LIVES = 6) and Powers' Parley, whose champions the others are (the same)
+	('talk.jaymoskingdoms.sky.double.{0}.{1}', [['asks', 'met', 'together', 'left', 'gone', 'killed'], ['0', '1', '2']]),
+	('talk.jaymoskingdoms.sky.double.life.{0}{1}', [['0', '1', '2', '3', '4', '5'], ['', '.i_say']]),
+	('talk.jaymoskingdoms.sky.double.offer{0}', [['', '.i_say']]),
+	('talk.jaymospowers.parley.{0}.{1}', [['hail', 'first', 'known', 'together', 'leaving', 'busy', 'fights', 'struck', 'betrayed', 'goes', 'agreed.push', 'agreed.leave'], ['0', '1', '2']]),
+	('talk.jaymospowers.parley.life.{0}', [['0', '1', '2', '3', '4', '5']]),
+	('dialogue.chat.jaymoskingdoms.zfighter_opening.falling_champion.{0}', [['0', '1', '2']]),
+	('zfighter.jaymoskingdoms.{0}.falling_champion', [['part', 'bearing']]),
 	# PlayerStory.wordings: each Kind's lines for who was there, who heard it with your name and who heard it without (3 each)
 	('story.jaymoskingdoms.told.{0}.{1}.{2}', [['raid', 'siege', 'rescue', 'escape', 'rescuer', 'outlaw', 'broke_out', 'ate_dead', 'pit', 'aim', 'truth_told'], ['there', 'heard', 'far'], ['0', '1', '2']]),
 	('story.jaymoskingdoms.told.aim_broken.{0}.{1}', [['heard', 'far'], ['0', '1', '2']]),

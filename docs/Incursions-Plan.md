@@ -132,5 +132,11 @@ chat. No player commands; operators have `/incursion`. Reason only (Vanilla+ has
    - Built: two at once (`Falls`, `Comings#second`, `Pace#two`). Never with the first three, then about one in six has a second over another of our worlds, a few
      hours to a day after the first. Each has its own clock, ground, raids, gun, prize and end. The Farwatch can only be at one of them, and four
      of the gifted at most go up altogether. How the Overworld's own ended is kept apart, as the lands join by it.
+   - Built: their champions are people (`Parley`; Kingdoms `FallingFolk`, `SkyDoubles`). On a living world nobody attacks until you strike one of the
+     champions, put a great blast into it, or ask for a fight. One deal goes for all three: push together, or a day for their people to leave,
+     after which they stand aside. They have the names and faces of townsfolk your players have been near while it was on its way, those they
+     know first, and the one at home can be told. Without Kingdoms and MCA they're the old fighters, who hold off but can't be talked round.
+   - Invented along the way, for Andy to change: each champion standing makes a push count for a quarter more; all the people are away in a day of
+     play, and it still comes nearer meanwhile; the soldiers hold off as long as the champions do; the six lives they may have led.
    - Invented along the way, for Andy to change: a tenth of the stars for each world, a mended world has its stars back, and the
      constellations' own stars never go; twelve strokes at first, one fewer every two hours; what people say of his death.
