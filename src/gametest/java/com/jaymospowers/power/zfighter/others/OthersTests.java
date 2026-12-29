@@ -53,11 +53,13 @@ public final class OthersTests {
 			}
 		}
 		final Vec3 want = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(4, 2, 4)));
-		final ArsenalStanding.End end = WayOut.find(level, level.getMinY(), level.getMaxY() + 1, false, want, 0.0F);
+		// (a test's plot is boxed in with barriers, roof and all: only what's under that roof is looked at)
+		final int top = helper.absolutePos(new BlockPos(0, 7, 0)).getY();
+		final ArsenalStanding.End end = WayOut.find(level, level.getMinY(), top, false, want, 0.0F);
 		check(helper, end != null, "there should be somewhere to come out");
 		final BlockPos feet = BlockPos.containing(end.pos());
 		check(helper, level.getBlockState(feet).getFluidState().isEmpty() && level.getBlockState(feet.below()).isSolidRender(), "it should be on solid ground, not %s", level.getBlockState(feet.below()));
-		for (int up = 0; up < 12; up++) {
+		for (int up = 0; feet.getY() + up < top; up++) {
 			check(helper, level.getBlockState(feet.above(up)).isAir(), "nothing should be over it, but there's %s", level.getBlockState(feet.above(up)));
 		}
 		check(helper, end.pos().distanceTo(want) < 24.0, "it should be near the spot, not %s away", end.pos().distanceTo(want));
