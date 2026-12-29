@@ -39,12 +39,16 @@ public final class Spared {
 		SparedSites.register();
 		SparedBook.init();
 		SparedFolk.register();
+		SparedGate.register();
+		SparedRoad.register();
 		ServerLivingEntityEvents.AFTER_DEATH.register(SparedLaw::slew);
 		ServerLifecycleEvents.SERVER_STARTED.register(SparedPlan::begin);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			SparedPlan.end();
 			SparedLine.clear();
 			SparedFolk.clear();
+			SparedGate.clear();
+			SparedRoad.clear();
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Spared::tick);
 	}
@@ -57,6 +61,7 @@ public final class Spared {
 		SparedKnown.tick(server);
 		if (level.players().isEmpty()) {
 			SparedFolk.home();
+			SparedGate.home();
 			return;
 		}
 		SparedPlan.keep(level);
@@ -64,6 +69,8 @@ public final class Spared {
 		if (land != null) {
 			SparedFolk.tick(level, land);
 			SparedLaw.tick(level, land);
+			SparedGate.tick(level, land);
+			SparedRoad.tick(level, land);
 		}
 	}
 

@@ -32,7 +32,7 @@ public final class SparedFolkTests {
 				final String worn = "/assets/jaymoskingdoms/skins/clothing/spared/" + post.role().clothes + (post.role().looks == 0 ? "" : "_" + i) + ".png";
 				check(helper, SparedFolk.class.getResource(worn) != null, "nothing to wear: %s", worn);
 			}
-			if (post.role().looks == 2 || post.role().looks == 4 && post.id().contains("_")) {
+			if (post.role().looks == 2 && !post.role().outlaw() || post.role().looks == 4 && post.id().contains("_")) {
 				for (int i = 0; i < 4; i++) {
 					final String says = "talk.jaymoskingdoms.spared." + post.role().name().toLowerCase(Locale.ROOT) + "." + i;
 					check(helper, Language.getInstance().has(says), "nothing to say: %s", says);

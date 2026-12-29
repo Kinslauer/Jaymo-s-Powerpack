@@ -50,7 +50,7 @@ public final class SparedLaw {
 	/** Whether they were told to sign and it's been too long since. */
 	private static boolean late(ServerPlayer player, Standing now) {
 		long told = now.rest().getLongOr(REFUSED, 0L);
-		return told > 0L && player.level().getGameTime() - told > GRACE && gifted(player);
+		return told > 0L && player.level().getGameTime() - told > GRACE && !SparedGate.papers(player, now);
 	}
 
 	/** {@code player} won't sign: a head start, and then they're wanted. */
@@ -62,17 +62,20 @@ public final class SparedLaw {
 		}
 	}
 
+	/** They needn't sign after all. */
+	static void forgive(Standing now) {
+		now.rest().remove(REFUSED);
+	}
+
 	/** Once a second: whoever's gifted and inside the city's wall unsigned is told to sign, once. */
 	static void tick(ServerLevel level, SparedPlan.Country land) {
 		if (level.getGameTime() % 20L != 7L) {
 			return;
 		}
-		net.minecraft.core.BlockPos city = land.at(SparedPlan.Place.CITY);
 		for (ServerPlayer player : level.players()) {
-			double x = player.getX() - city.getX(), z = player.getZ() - city.getZ();
-			if (Math.abs(x) < SparedDraw.WALL_X && z > SparedDraw.WALL_N && z < SparedDraw.WALL_S && !player.isCreative() && !player.isSpectator()) {
+			if (SparedGate.inside(land, player.getX(), player.getZ()) && !player.isCreative() && !player.isSpectator()) {
 				Standing now = SparedBook.of(player);
-				if (!now.signed && !now.wanted && !now.rest().contains(REFUSED) && gifted(player)) {
+				if (!now.wanted && !now.rest().contains(REFUSED) && !SparedGate.papers(player, now)) {
 					refuse(player);
 					say(player, "noticed", ChatFormatting.YELLOW);
 				}
@@ -96,6 +99,7 @@ public final class SparedLaw {
 	static void strike(ServerPlayer player) {
 		Standing now = SparedBook.of(player);
 		now.signed = false;
+		SparedGate.tear(now);
 		now.wanted = true;
 		now.side = now.side == Side.EAST ? null : now.side;
 		now.job = "";
@@ -171,6 +175,7 @@ public final class SparedLaw {
 		if (post.side() == Side.EAST) {
 			now.wanted = true;
 			now.signed = false;
+			SparedGate.tear(now);
 		}
 		if (gifted(player) && PowersCompat.gift(dead) == null) {
 			now.blood++;
