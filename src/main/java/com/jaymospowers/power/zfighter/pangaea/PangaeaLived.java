@@ -33,7 +33,7 @@ import net.minecraft.world.level.storage.LevelResource;
  * {@link #LIVED} ticks near, all told, every town with its fields, and round every bed. The chunks on the disk are looked
  * through a few at a time on the game's own reading thread, and none is loaded.
  */
-final class PangaeaLived {
+public final class PangaeaLived {
 	/** Ten minutes: the game counts, for every chunk, how long somebody's been near it. */
 	static final long LIVED = 12000L;
 	/** How far round a bed is kept, and round a town by its size (a camp, a village, a fiefdom, a kingdom), in chunks. */
@@ -63,7 +63,14 @@ final class PangaeaLived {
 		}
 		Path folder = DimensionType.getStorageFolder(Level.OVERWORLD, server.getWorldPath(LevelResource.ROOT)).resolve("region");
 		ChunkScanAccess scanner = level.getChunkSource().chunkScanner();
-		return CompletableFuture.supplyAsync(() -> onDisk(folder), Util.ioPool()).thenCompose(all -> look(scanner, all, 0, known));
+		return CompletableFuture.supplyAsync(() -> onDisk(folder), Util.ioPool()).thenCompose(all -> look(scanner, all, 0, known, LIVED));
+	}
+
+	/** Every chunk of the Overworld anybody's been near for {@code least} ticks, all told. */
+	public static CompletableFuture<LongOpenHashSet> visited(MinecraftServer server, long least) {
+		Path folder = DimensionType.getStorageFolder(Level.OVERWORLD, server.getWorldPath(LevelResource.ROOT)).resolve("region");
+		ChunkScanAccess scanner = server.overworld().getChunkSource().chunkScanner();
+		return CompletableFuture.supplyAsync(() -> onDisk(folder), Util.ioPool()).thenCompose(all -> look(scanner, all, 0, new LongOpenHashSet(), least));
 	}
 
 	static void round(LongSet out, int x, int z, int by) {
@@ -77,7 +84,7 @@ final class PangaeaLived {
 	}
 
 	/** A few chunks' counts at a time, and then the next few. */
-	private static CompletableFuture<LongOpenHashSet> look(ChunkScanAccess scanner, LongArrayList all, int from, LongOpenHashSet out) {
+	private static CompletableFuture<LongOpenHashSet> look(ChunkScanAccess scanner, LongArrayList all, int from, LongOpenHashSet out, long least) {
 		if (from >= all.size()) {
 			return CompletableFuture.completedFuture(out);
 		}
@@ -91,12 +98,12 @@ final class PangaeaLived {
 		return CompletableFuture.allOf(asked).handleAsync((done, failed) -> {
 			for (int i = from; i < to; i++) {
 				// (one that couldn't be read is kept, to be safe)
-				if (asked[i - from].isCompletedExceptionally() || read[i - from].getResult() instanceof CompoundTag tag && tag.getLongOr("InhabitedTime", 0L) >= LIVED) {
+				if (asked[i - from].isCompletedExceptionally() || read[i - from].getResult() instanceof CompoundTag tag && tag.getLongOr("InhabitedTime", 0L) >= least) {
 					out.add(all.getLong(i));
 				}
 			}
 			return out;
-		}, Util.ioPool()).thenCompose(same -> look(scanner, all, to, out));
+		}, Util.ioPool()).thenCompose(same -> look(scanner, all, to, out, least));
 	}
 
 	/** Every chunk that's on the disk, from the tables at the head of the region files. */
