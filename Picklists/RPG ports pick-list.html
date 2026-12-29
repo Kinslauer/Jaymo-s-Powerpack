@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RPG ports pick-list</title>
+<style>
+:root{--bg:#f3f5f4;--panel:#fff;--fg:#1b2422;--muted:#5d6b67;--line:#d9e0dd;--accent:#1f6f5c;--accent-soft:#e1efea;
+--on-accent:#fff;--font:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#121816;--panel:#1a2220;--fg:#e4ebe8;--muted:#97a6a1;--line:#2d3936;
+--accent:#5cc3a6;--accent-soft:#1f3630;--on-accent:#0d1f1a;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--font)}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 0 10px}
+h1{font-size:1.35rem;margin:0}.sub{color:var(--muted);font-size:.85rem;margin:2px 0 0}
+.count{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:10px}
+.search{flex:1 1 200px;min-width:0;font:inherit;font-size:.9rem;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+.btn{font:inherit;font-size:.88rem;font-weight:600;padding:7px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+main{padding:18px 0 60px;display:flex;flex-direction:column;gap:14px}
+.intro{color:var(--muted);margin:0;max-width:68ch}
+h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:12px 0 0}
+.text{color:var(--muted);font-size:.9rem;margin:0;max-width:68ch}
+.group{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ghead{padding:12px 16px;border-bottom:1px solid var(--line)}.ghead b{font-size:1rem}
+.ghead p{margin:4px 0 0;color:var(--muted);font-size:.85rem}
+.row{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:12px 16px;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}.row.on{background:var(--accent-soft)}
+.row input[type=checkbox]{width:18px;height:18px;margin-top:3px;accent-color:var(--accent)}
+.rb{display:flex;flex-direction:column;gap:4px;min-width:0}
+.rt{font-weight:600}.size{font-size:.7rem;font-weight:600;border:1px solid var(--line);border-radius:4px;padding:0 5px;color:var(--muted);margin-left:6px}
+.rd{margin:0;font-size:.9rem}.rf{margin:0;font-size:.82rem;color:var(--muted)}
+.linkbtn{font:inherit;font-size:.8rem;background:none;border:0;color:var(--accent);cursor:pointer;padding:2px 0;align-self:flex-start}
+textarea{width:100%;font:inherit;font-size:.9rem;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:2.6em;resize:vertical}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card h3{margin:0;font-size:1.05rem}
+.opt{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.opt:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.opt input{margin-top:4px;accent-color:var(--accent)}.opt .oc{grid-column:2;color:var(--muted);font-size:.85rem}
+.rec{font-size:.7rem;font-weight:700;color:var(--accent);margin-left:6px}
+a{color:var(--accent)}code{font-size:.85em}
+#out{display:none;min-height:10em}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style></head><body>
+<header><div class="wrap">
+ <div class="top"><div><h1 id="title"></h1><p class="sub" id="sub"></p></div><span class="count" id="count"></span></div>
+ <div class="bar">
+  <input class="search" id="q" type="search" placeholder="Find a row" aria-label="Find a row">
+  <button class="btn ghost" id="only" type="button" aria-pressed="false">Show ticked only</button>
+  <button class="btn" id="copy" type="button">Copy picks</button>
+  <button class="btn ghost" id="save" type="button">Save picks</button>
+ </div>
+</div></header>
+<main class="wrap" id="main"></main>
+<div class="wrap"><p class="intro" id="msg">Your ticks stay in this browser. When you're done, press <b>Copy picks</b> and paste it to the assistant, or <b>Save picks</b> and tell it the file is in Downloads.</p>
+<textarea id="out" readonly aria-label="Your picks as text"></textarea></div>
+<script type="application/json" id="data">{"meta": {"type": "picklist", "source": "rpg-ports-26.3, the folder of eight small RPG mods in Reference Mods", "url": "Andy's folder (no page)", "licence": "MIT written in each fabric.mod.json, author \"Jaymo's Powerpack Port\", no licence file · verdict: ideas only, built on our own classes", "status": "picked", "created": "2026-12-28", "tags": "[inbox, picklist, rpg, guilds, relics]", "picked": "2026-12-28"}, "title": "RPG ports pick-list", "intro": ["Eight small mods for our version (26.3 Fabric): Runeknights, Iron Palm, Three Guilds, Monster Wardens, Relics, Skill Trees, Artificers and Guild Contracts. **I wouldn't add the jars.** They are one mod copied eight times with different names: 64 items, each casting one of 51 listed moves when you right-click, and those moves share 21 simple effects.", "**Most of it is already in our pack, and deeper.** You picked these same ideas on 2026-12-02 (RPG classes) and 2026-12-18 (Taverns & Adventurers). What's below is only what I couldn't find in our latest code. The best of it is the three rival guilds.", "I read all the code and compared it with our newest master. I haven't run the mods in the game. Anything you don't tick stays out."], "blocks": [{"kind": "info", "head": "Questions", "level": 2, "part": "Questions", "text": [], "rows": [], "opts": []}, {"kind": "question", "head": "Where did this folder come from?", "level": 3, "part": "Questions", "text": ["Each mod says \"clean-room\" and MIT, but the folder has no notes on what it was made from. Several of the mods it resembles are All Rights Reserved."], "rows": [], "opts": [{"id": "rp-ideas", "t": "Not sure, so use the ideas only", "suggested": true, "chosen": false, "d": ["We write our own code, names and art. We'd do that anyway, so it costs nothing."]}, {"id": "rp-ours", "t": "An AI wrote it from nothing for us", "suggested": false, "chosen": true, "d": ["Its names can be kept too. The code still isn't worth keeping."]}, {"id": "rp-from", "t": "It was made from other mods", "suggested": false, "chosen": false, "d": ["Name them in the note and I'll check their licences."]}], "id": "rp-origin", "answer": "rp-ours"}, {"kind": "question", "head": "How do three rival guilds fit with the guilds we have?", "level": 3, "part": "Questions", "text": ["Our lore has the adventurers' guild in its taverns, the hunters' guild, the four hunter lodges and the assassins' guild. This only matters if you tick a guild row."], "rows": [], "opts": [{"id": "rp-houses", "t": "Three houses inside the adventurers' guild", "suggested": true, "chosen": true, "d": ["Every guild tavern flies one house's colours, and yours picks one. Nothing in the lore has to change."]}, {"id": "rp-new", "t": "Three new guilds of their own", "suggested": false, "chosen": false, "d": ["They compete with the adventurers' guild. Bigger, and needs more lore."]}, {"id": "rp-existing", "t": "Use the guilds we have as the rivals", "suggested": false, "chosen": false, "d": ["Adventurers, hunters and assassins. No new names, but those three don't do the same work."]}], "id": "rp-guilds", "answer": "rp-houses"}, {"kind": "info", "head": "Three Guilds", "level": 2, "part": "Three Guilds", "text": ["In the mod a guild is only an item: the Gilded Compass, Ashborne Watch and Thornward Syndicate seals each cast one move. Its description promises reputation, but no code does it."], "rows": [], "opts": []}, {"kind": "rows", "head": "Rival guilds", "level": 3, "part": "Three Guilds", "text": [], "rows": [{"id": "rg-three", "t": "Three rival guilds you can side with", "s": "L", "on": true, "d": ["The Compass for explorers and traders, the Watch for fighters, the Syndicate for spies and thieves."], "f": "guild taverns, their boards, member trips and renown are built, so the guilds would sit on top of those. The names would be ours.", "note": ""}, {"id": "rg-standing", "t": "Helping one guild costs you with the others", "s": "M", "on": true, "d": ["Not in the mod's code, only its description."], "f": "realms already keep a reputation for each player. This adds the same for guilds, shown by how people greet you and what they charge. Needs the row above.", "note": ""}, {"id": "rg-seal", "t": "A guild seal you wear", "s": "M", "on": true, "d": ["In the mod: speed and strength (Compass), a ring of fire (Watch), or a blink and invisibility (Syndicate)."], "f": "a bauble earned by standing, with a small everyday gift such as better prices, sturdier company or quieter steps. The mod puts it in the amulet slot, where your wreaths go, so I'd use another slot.", "note": ""}], "opts": []}, {"kind": "info", "head": "Guild Contracts", "level": 2, "part": "Guild Contracts", "text": ["In the mod, right-clicking a scroll says \"contract logged\" and counts it as done. There is no job to do."], "rows": [], "opts": []}, {"kind": "rows", "head": "Your own name in the guild", "level": 3, "part": "Guild Contracts", "text": [], "rows": [{"id": "ga-rank", "t": "Your own adventurer's rank", "s": "M", "on": true, "d": ["Five ranks, one for every three contracts. Each makes that mod's moves 8% stronger."], "f": "today renown belongs to a tavern, not to you. Yours would grow from real board work and trips, and open harder jobs and better hires instead of adding damage.", "note": ""}, {"id": "ga-mark", "t": "A guild mark that shows your rank", "s": "S", "on": true, "d": ["A gold token. In the mod it heals everyone near you."], "f": "a token that changes with your rank, so guild folk know you on sight. Needs the row above.", "note": ""}, {"id": "ga-horn", "t": "A wayfarer's horn for your company", "s": "S", "on": true, "d": ["Heals those around you by 6 health."], "f": "a horn that calls the guild members travelling with you to your side and steadies them. The guild bell only works in the tavern, and goat horn calls are for lords and hunters.", "note": ""}], "opts": []}, {"kind": "info", "head": "Frontier Relics", "level": 2, "part": "Frontier Relics", "text": ["Weapon arts belong to the Arsenal's sword stance by your ruling, so these would be trinkets anyone can use. Each would be a rare find in a place that suits it, with a long wait between uses."], "rows": [], "opts": []}, {"kind": "rows", "head": "Relics to find", "level": 3, "part": "Frontier Relics", "text": [], "rows": [{"id": "fr-storm", "t": "Storm compass", "s": "M", "on": true, "d": ["A blast where you look, up to 10 blocks away, that throws foes up."], "f": "it points toward storms, soaks up lightning, and lets one strike go where you aim.", "note": ""}, {"id": "fr-lens", "t": "Guardian's gaze lens", "s": "M", "on": true, "d": ["A blast where you look, up to 26 blocks away."], "f": "a guardian's eye from an ocean monument. Hold it steady on a foe and the beam builds, as a guardian's does.", "note": ""}, {"id": "fr-shard", "t": "Void-rift shard", "s": "M", "on": true, "d": ["Jumps you up to 22 blocks to where you look and hides you for 3 seconds. The mod can put you inside a wall."], "f": "a blink for people without a power, found in the End, that always lands somewhere safe and wears out.", "note": ""}, {"id": "fr-tide", "t": "Tide-caller's diadem", "s": "M", "on": true, "d": ["Heals everyone near you who isn't a monster by 6 health."], "f": "a circlet from ocean ruins that mends your friends, stronger in rain or water.", "note": ""}, {"id": "fr-wine", "t": "Hearthwine flask", "s": "S", "on": true, "d": ["The same heal as the diadem."], "f": "a Kitchen drink. Pass it round a campfire and everyone who shares it is warm and mends slowly for a while.", "note": ""}], "opts": []}, {"kind": "info", "head": "Runeknights", "level": 2, "part": "Runeknights", "text": ["Our grave knight has the rest. These two moves reach further than anything on that road now, except Grave Grasp."], "rows": [], "opts": []}, {"kind": "rows", "head": "Grave knight moves", "level": 3, "part": "Runeknights", "text": [], "rows": [{"id": "dk-chains", "t": "Rime Chains, for the frost path", "s": "S", "on": true, "d": ["Holds a foe nearly still for 7 seconds from up to 18 blocks away."], "f": "chains of ice from the ground. A Grit save can break them, and great foes are only slowed. Rime Blow has to be struck up close.", "note": ""}, {"id": "dk-coil", "t": "Ruin Coil, for the plague path", "s": "S", "on": true, "d": ["A bolt of death up to 22 blocks that heals you for 40% of the harm."], "f": "it hits harder for each sickness on the foe. The Sorcerer's Soul Siphon is close to this, so skip it if that's enough.", "note": ""}], "opts": []}, {"kind": "info", "head": "Iron Palm and Monster Wardens", "level": 2, "part": "Iron Palm and Monster Wardens", "text": [], "rows": [], "opts": []}, {"kind": "rows", "head": "Gear", "level": 3, "part": "Iron Palm and Monster Wardens", "text": [], "rows": [{"id": "ip-star", "t": "Star metal knuckles", "s": "S", "on": true, "d": ["One of the mod's five knuckles."], "f": "star metal is already smelted for our tools, but our knuckles stop at netherite. Forged at the anvil like the steel ones.", "note": ""}, {"id": "mw-lake", "t": "A silver sword sworn at a lake", "s": "M", "on": true, "d": ["The mod's Lake-Oath blade is a plain item that gives strength, speed and toughness for about 10 seconds."], "f": "a short quest for a Hunter of Glassmere, the lodge by the cold lake, ending in a named silver sword. We have an Excalibur, but it isn't tied to a lake.", "note": ""}], "opts": []}, {"kind": "info", "head": "Already ours", "level": 2, "part": "Already ours", "text": ["- **Runeknights:** the grave knight's blood, frost and plague paths, rune-carved blades, grave plate, and a pull like Ashen Grasp.", "- **Iron Palm:** the Monk's Way of Force (Great Palm, Force Sphere, Stone Fists), knuckles, hand wraps and a sashed jacket.", "- **Monster Wardens:** the Hunter's five signs and their strong forms, silver and steel swords, four lodges with medallions, reflexes, draughts and the bestiary.", "- **Artificers:** traps, mines, powder bombs, the pocket mortar, the box crossbow, flintlocks and the spring-back shot. Nothing new here.", "- **Skill Trees:** class trees and the Orb of Forgetting. The mod's \"tree\" is a list of six buttons, and its points can't be spent. Nothing new here.", "- **Guild Contracts:** town boards, bounties, monster contracts, guild trips and the journal.", "- **Three Guilds and Relics:** fire and ice staves, rumours, and relic weapons that steal life, burn or freeze."], "rows": [], "opts": []}, {"kind": "info", "head": "Leave out whatever you pick", "level": 2, "part": "Leave out whatever you pick", "text": ["- **The jars.** Nothing in them can be crafted or found; items come from creative or a command. The swords have no attack damage, and the cast keys work with empty hands.", "- **The eight cast keys** (J, K, M, N, O, P, U, Y). Our pack already uses every one.", "- **The commands.** One is `/skills`, which we already have.", "- **The art.** 64 pictures drawn from seven shapes in different colours. The crossbows and staves are the sword picture."], "rows": [], "opts": []}], "file": "RPG ports pick-list.md", "key": "pick-page:RPG ports pick-list:2026-12-28"}</script>
+<script>
+(function(){
+const P=JSON.parse(document.getElementById('data').textContent);
+const $=id=>document.getElementById(id);
+let S={rows:{},answers:{},note:''};
+try{const v=JSON.parse(localStorage.getItem(P.key)||'null');if(v)S=Object.assign(S,v);}catch(e){}
+P.blocks.forEach(b=>b.rows.forEach(r=>{if(r.on&&!(r.id in S.rows))S.rows[r.id]={on:true,note:r.note||''};else if(r.note&&!(r.id in S.rows))S.rows[r.id]={on:false,note:r.note};}));
+function keep(){try{localStorage.setItem(P.key,JSON.stringify(S));}catch(e){}count();}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function md(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>')
+  .replace(/\[([^\]]+)\]\((https:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>')
+  .replace(/(^|\s)(https:\/\/[^\s<]+)/g,'$1<a href="$2" target="_blank" rel="noopener">$2</a>')
+  .replace(/\[\[([^\]|]+\|)?([^\]]+)\]\]/g,'$2');}
+function el(t,cls,h){const e=document.createElement(t);if(cls)e.className=cls;if(h!=null)e.innerHTML=h;return e;}
+$('title').textContent=P.title||P.file;document.title=P.title||P.file;
+$('sub').textContent=[P.meta.source,P.meta.licence].filter(Boolean).join(' · ');
+function count(){let n=0,t=0;P.blocks.forEach(b=>b.rows.forEach(r=>{n++;if(S.rows[r.id]&&S.rows[r.id].on)t++;}));
+  const q=P.blocks.filter(b=>b.kind==='question').length;$('count').textContent=t+' of '+n+' ticked'+(q?' · '+q+' question'+(q>1?'s':''):'');}
+function row(r){const st=S.rows[r.id]||{};const d=el('div','row'+(st.on?' on':''));
+  const cb=el('input');cb.type='checkbox';cb.id='cb-'+r.id;cb.checked=!!st.on;
+  const b=el('div','rb');b.appendChild(el('label','rt',md(r.t)+(r.s?'<span class="size" title="Size of the job">'+esc(r.s)+'</span>':''))).htmlFor=cb.id;
+  r.d.forEach(x=>b.appendChild(el('p','rd',md(x))));if(r.f)b.appendChild(el('p','rf','For us: '+md(r.f)));
+  const nb=el('button','linkbtn',st.note?'Edit note':'Add note');nb.type='button';b.appendChild(nb);
+  const ta=el('textarea');ta.placeholder='Your note on this row';ta.value=st.note||'';ta.hidden=!st.note;b.appendChild(ta);
+  nb.onclick=()=>{ta.hidden=false;ta.focus();};
+  ta.oninput=()=>{S.rows[r.id]=Object.assign({},S.rows[r.id],{note:ta.value});keep();};
+  cb.onchange=()=>{S.rows[r.id]=Object.assign({},S.rows[r.id],{on:cb.checked});d.classList.toggle('on',cb.checked);keep();};
+  d.appendChild(cb);d.appendChild(b);return d;}
+function question(b){const c=el('div','card');c.appendChild(el('h3',null,md(b.head)));
+  b.text.forEach(x=>c.appendChild(el('p','text',md(x))));
+  const cur=(S.answers[b.id]||{}).opt||((b.opts.find(o=>o.chosen)||b.opts.find(o=>o.suggested)||{}).id);
+  b.opts.forEach(o=>{const l=el('label','opt');const i=el('input');i.type='radio';i.name='q-'+b.id;i.checked=cur===o.id;
+    i.onchange=()=>{S.answers[b.id]=Object.assign({},S.answers[b.id],{opt:o.id});keep();};
+    l.appendChild(i);l.appendChild(el('span',null,md(o.t)+(o.suggested?'<span class="rec">SUGGESTED</span>':'')));
+    if(o.d.length)l.appendChild(el('span','oc',md(o.d.join(' '))));c.appendChild(l);});
+  const ta=el('textarea');ta.placeholder='Anything else, or your own answer';ta.value=(S.answers[b.id]||{}).note||'';
+  ta.oninput=()=>{S.answers[b.id]=Object.assign({opt:cur},S.answers[b.id],{note:ta.value});keep();};c.appendChild(ta);return c;}
+function render(){const m=$('main');m.textContent='';const term=$('q').value.toLowerCase();const only=$('only').getAttribute('aria-pressed')==='true';
+  if(!term&&!only)P.intro.forEach(x=>m.appendChild(el('p','intro',md(x))));
+  P.blocks.forEach(b=>{
+    if(b.kind==='question'){if(!only&&(!term||b.head.toLowerCase().includes(term)))m.appendChild(question(b));return;}
+    if(!b.rows.length){if(term||only)return;m.appendChild(el(b.level===2?'h2':'div',b.level===2?null:'text',b.level===2?esc(b.head):'<b>'+md(b.head)+'</b>'));
+      b.text.forEach(x=>m.appendChild(el('p','text',md(x))));return;}
+    const rows=b.rows.filter(r=>(!only||(S.rows[r.id]||{}).on)&&(!term||(b.head+' '+r.t+' '+r.d.join(' ')).toLowerCase().includes(term)));
+    if(!rows.length)return;const g=el('div','group');const h=el('div','ghead','<b>'+md(b.head)+'</b>');
+    b.text.forEach(x=>h.appendChild(el('p',null,md(x))));g.appendChild(h);rows.forEach(r=>g.appendChild(row(r)));m.appendChild(g);});
+  const c=el('div','card');c.appendChild(el('h3',null,'Anything else?'));const ta=el('textarea');ta.placeholder='A note on the whole list';ta.value=S.note||'';
+  ta.oninput=()=>{S.note=ta.value;keep();};c.appendChild(ta);if(!term&&!only)m.appendChild(c);count();}
+function text(){const L=['PICKS v1 · '+P.file,''];
+  P.blocks.forEach(b=>{b.rows.forEach(r=>{const s=S.rows[r.id];if(s&&(s.on||s.note)){L.push('['+(s.on?'x':' ')+'] '+r.id+' · '+r.t);if(s.note)L.push('    note: '+s.note.replace(/\s+/g,' '));}});
+    if(b.kind==='question'){const a=S.answers[b.id]||{};const opt=a.opt||((b.opts.find(o=>o.chosen)||b.opts.find(o=>o.suggested)||{}).id);
+      if(opt){const o=b.opts.find(x=>x.id===opt);L.push('Q '+b.id+' = '+opt+' · '+(o?o.t:''));if(a.note)L.push('    note: '+a.note.replace(/\s+/g,' '));}}});
+  if(S.note)L.push('NOTE: '+S.note.replace(/\s+/g,' '));return L.join('\n')+'\n';}
+$('copy').onclick=()=>{const t=text();const o=$('out');o.value=t;const fb=()=>{o.style.display='block';o.focus();o.select();$('msg').textContent='Copy the text below (Ctrl+C) and paste it to the assistant.';};
+  try{navigator.clipboard.writeText(t).then(()=>{$('msg').textContent='Copied. Paste it to the assistant.';},fb);}catch(e){fb();}};
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text()],{type:'text/plain'}));
+  a.download=P.file.replace(/\.md$/,'')+'.picks.txt';document.body.appendChild(a);a.click();a.remove();
+  $('msg').textContent='Saved as '+a.download+' in your Downloads. Tell the assistant it is there.';};
+$('q').oninput=render;
+$('only').onclick=e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));b.textContent=b.getAttribute('aria-pressed')==='true'?'Show all':'Show ticked only';render();};
+render();
+})();
+</script></body></html>

@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-29 01:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-28 21:45). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,7 +24,11 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4371 How a sigil wreath finds you (Powers, 2026-12-29)
+- [ ] #4370 the Gatekeeper's spells once it's himself (Kingdoms, 2026-12-29)
+- [ ] #4369 a duellist minds the duel, and tests that failed now and then (Kingdoms, 2026-12-29)
 - [ ] #4367 the Gatekeeper's first spells (Kingdoms, 2026-12-29)
+- [ ] #4366 Incursions keep a pace, and the stars go out (Powers, Kingdoms, 2026-12-29)
 - [ ] #4365 Ashen Eclipse is the Gatekeeper's (Powers, Kingdoms, 2026-12-29)
 - [ ] #4360 Boxing and bare-hand stances relax two seconds after a fight's last action (Powers, Kingdoms, 2026-12-29)
 - [ ] #4357 Sigil wreaths can be drained (Powers, Kingdoms, 2026-12-29)
@@ -80,15 +84,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4285 flying fast into new land gets you about half as far again (Powers, 2026-12-27)
 - [ ] #4284 a new world's first castle no longer stops the server while its ground is looked for (Kingdoms, 2026-12-27)
 - [ ] #4283 flying over saved land no longer stops the server to ask which structure you're in (Powers, 2026-12-27)
-- [ ] #4282 the bedrock under the land is laid once, not 46 times over (Powers, 2026-12-27)
-- [ ] #4281 new chunks cost the server far less when they first come to life (Powers, 2026-12-27)
-- [ ] #4280 trees' leaves know how far their trunk is from the start (Kingdoms, 2026-12-27)
-- [ ] #4279 flying over saved land no longer freezes the server on a structure (Powers, 2026-12-27)
-- …and 1586 older ones.
+- …and 1626 older ones.
 
 ## Health
 
-16 problems in the notes: [[Health]].
+17 problems in the notes: [[Health]].
 
 ## Last week
 
