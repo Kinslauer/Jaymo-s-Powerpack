@@ -32402,3 +32402,18 @@ Townsfolk on the Overworld now recognize when four worlds have been lost and the
 - A gifted robber has the crossroads. Beaten, they give up: walk them to the clerk (worth more alive than dead), to the free town's hall, or let them go.
 - The west's hunters now come for you wherever you are in that land, if you've killed somebody with no gift.
 - Built and checked by game tests; not played. Reason only.
+
+## 0.27.53 (2026-12-29): The Spared: the foundry, the raid on it and the east's drones (#4448)
+
+- The free town will ask you for four pieces of what the east's machines are made of. They're in the foundry's barrels. Go with three of the west's hunters behind you, or take a day's work there under a false name: nobody looks twice at you, unless one of theirs is near enough to see your hand in a barrel. Bring them back and the east's drones stay on the ground for three days.
+- The day's work is real work and pays: four loads of iron from the heap in the yard to the fires in the hall.
+- Whoever runs the foundry has a dead inventor's arms bolted to his back, and they carry him about. They swing at whoever's in front of them and every third time one shoots out and throws you. Break them and he's free of them, and the drones stay down for a week.
+- The east's drones follow anybody who slips over the line without papers. A good look at you brings two of the watch. The core of one says who sent it, and you can throw it back, as at home.
+- Built and checked by game tests; not played. Reason only.
+
+## 0.27.54 (2026-12-29): A ruler at home can take up either of the Spared's laws (#4449)
+
+- Once you've set foot on the Spared, a ruler's town business has "About the gifted here...": tell them about the Roll or the two rules. They take up the one that suits their temper (the gifted never like a list), or either on your word if they think well of you. If you wear the crown, you choose, with anybody of your own realm.
+- Under the Roll the watch asks a gifted stranger's name for the list, the realm's army is a tenth bigger with its gifted called up, and fewer of its people are gifted. Under the two rules more are, and they live openly; a gifted player who kills one of its people who had no gift loses a lot of standing.
+- Realms that take different laws grow tenser every day and can go to war over it. Realms nearby may take one up by themselves.
+- Built and checked by the test server; not played.

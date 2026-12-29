@@ -21504,3 +21504,11 @@ And the people you free from the cells can tell you what it has to do with the B
 - With a shader pack on, the beat is told to it as seeing in the dark (`ReefIrisLightMixin`); how it looks there is the first thing to check.
 - Classes: `power/web/reef/` (`ReefShape` the land in plain numbers, `ReefLand`, `ReefGenerator`, `ReefBlocks`, `LivingBlack`, `SwallowedStar`, `ReefHunger`, `ReefSky`), client `ReefLight`; dimension `deep_reef`; pictures from `tools/gen_reef_land.py`; tests `ReefLandTests`.
 - Built; not played.
+
+## 0.40.65 (2026-12-29): Flying to the other Overworlds' suns (#4446)
+
+- The Hush, the Wroth and the Spared each go by a sun of their own now, each through its own tear out past the last of our orbits. The three tears are marked from the start. Fly into one, on your own or in anything that flies, and you come out by that world's sun.
+- Each world is as big as home out there, and you come down over the same part of it that you came in over. Fly up off one and you're back out in deep space beside it.
+- Once you've stood on one it's on the star map, on a page of its own, and a pod can set course for it.
+- The Hush is green from end to end, the Wroth's seas are red, and the Spared has a burnt line down it with pieces of the world that fell on it still going round.
+- Built and checked by game tests; not played. Reason only.
