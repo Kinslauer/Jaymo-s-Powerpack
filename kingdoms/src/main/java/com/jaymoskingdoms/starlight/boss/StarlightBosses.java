@@ -30,6 +30,7 @@ public final class StarlightBosses {
 	public static EntityType<GatekeeperFireball> GATEKEEPER_FIREBALL;
 	public static EntityType<GauntletMissile> GAUNTLET_MISSILE;
 	public static EntityType<MysticBolt> MYSTIC_BOLT;
+	public static EntityType<GatekeeperImage> GATEKEEPER_IMAGE;
 	public static BossSpawnerBlock GATEKEEPER_SPAWNER;
 	public static BlockEntityType<BossSpawnerBlock.Spawner> SPAWNER_ENTITY;
 	public static SoundEvent GATEKEEPER_PARRY;
@@ -46,6 +47,9 @@ public final class StarlightBosses {
 		FALSE_GATEKEEPER = type("false_gatekeeper", EntityType.Builder.of(FalseGatekeeper::new, MobCategory.MONSTER).sized(0.6F, 1.8F).noSave().noLootTable()
 			.clientTrackingRange(10));
 		FabricDefaultAttributeRegistry.register(FALSE_GATEKEEPER, FalseGatekeeper.createAttributes());
+		GATEKEEPER_IMAGE = type("gatekeeper_image", EntityType.Builder.of(GatekeeperImage::new, MobCategory.MONSTER).sized(0.6F, 1.8F).noSave().noLootTable()
+			.clientTrackingRange(10));
+		FabricDefaultAttributeRegistry.register(GATEKEEPER_IMAGE, GatekeeperImage.createAttributes());
 		GAUNTLET_MISSILE = type("gauntlet_missile", EntityType.Builder.<GauntletMissile>of(GauntletMissile::new, MobCategory.MISC).sized(0.3F, 0.3F)
 			.noSave().clientTrackingRange(4).updateInterval(1));
 		MYSTIC_BOLT = type("mystic_bolt", EntityType.Builder.<MysticBolt>of(MysticBolt::new, MobCategory.MISC).sized(0.3F, 0.3F)
