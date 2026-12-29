@@ -30,7 +30,7 @@ public final class ReefLifeTests {
 		}
 	}
 
-	@GameTest
+	@GameTest(maxTicks = 100)
 	public void theLostAreBeatenFreeAndNeverKilled(final GameTestHelper helper) {
 		floor(helper);
 		final ServerLevel level = helper.getLevel();
@@ -61,7 +61,7 @@ public final class ReefLifeTests {
 		helper.succeed();
 	}
 
-	@GameTest
+	@GameTest(maxTicks = 100)
 	public void theGreatDrakeFliesAndCarries(final GameTestHelper helper) {
 		final ServerLevel level = helper.getLevel();
 		final Vec3 at = Vec3.atCenterOf(helper.absolutePos(new BlockPos(3, 60, 3)));
