@@ -33,6 +33,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.Vec3;
@@ -483,6 +484,56 @@ public final class SolmeriTests {
 		check(helper, !GravitasPlayers.takeoff(player, SolmeriFlight.TAKEOFF_GRACE), "took off twice");
 		helper.getLevel().getServer().getPlayerList().remove(player);
 		helper.succeed();
+	}
+
+	/** Double-tapped Jump takes one with the gold up from the water, a dive back in ends the flight, and out at sea the next may still begin. */
+	@GameTest(maxTicks = 100)
+	public void theyTakeOffFromTheWater(final GameTestHelper helper) {
+		floor(helper);
+		final Vec3 under = new Vec3(4.5, 1.0, 4.5), over = new Vec3(4.5, 5.5, 4.5);
+		tank(helper, Blocks.GLASS, Blocks.WATER);
+		final ServerPlayer player = visitor(helper, under);
+		Heritage.set(player, Heritage.Kind.SOLMERI);
+		wet(helper, player, under, 1);
+		check(helper, player.isInWater() && !GravitasPlayers.flying(player), "in the water, on nothing");
+		GravitasPlayers.toggle(player);
+		check(helper, GravitasPlayers.flying(player), "they can't take off under water");
+		helper.runAfterDelay(4L, () -> {
+			check(helper, GravitasPlayers.flying(player), "the water ended a flight begun in it");
+			wet(helper, player, over, WaterTakeOff.DRY_TICKS + 1);
+		});
+		helper.runAfterDelay(8L, () -> {
+			check(helper, GravitasPlayers.flying(player) && !player.isInWater(), "out of the water they stopped flying");
+			wet(helper, player, under, 1);
+		});
+		helper.runAfterDelay(12L, () -> {
+			check(helper, player.isInWater() && !GravitasPlayers.flying(player), "a dive didn't end the flight");
+			GravitasPlayers.toggle(player);
+			check(helper, GravitasPlayers.flying(player), "come down on the water, they can't take off again");
+			tank(helper, Blocks.AIR, Blocks.AIR);
+			helper.getLevel().getServer().getPlayerList().remove(player);
+			helper.succeed();
+		});
+	}
+
+	/** A glass tank, three blocks deep in {@code fill}, or gone. */
+	private static void tank(final GameTestHelper helper, final Block wall, final Block fill) {
+		for (int x = 3; x <= 5; x++) {
+			for (int z = 3; z <= 5; z++) {
+				for (int y = 1; y <= 3; y++) {
+					helper.setBlock(new BlockPos(x, y, z), x == 4 && z == 4 ? fill : wall);
+				}
+			}
+		}
+	}
+
+	/** {@code player} is at {@code at}, {@code ticks} later, and knows whether that's in the water. */
+	private static void wet(final GameTestHelper helper, final ServerPlayer player, final Vec3 at, final int ticks) {
+		final Vec3 to = helper.absoluteVec(at);
+		player.setPos(to.x, to.y, to.z);
+		player.setOnGround(false);
+		player.tickCount += ticks;
+		player.baseTick();
 	}
 
 	/** One who comes to test a player's arms: turned away it is talked about, beaten it is worth a win, and losing costs a step for a day. */
