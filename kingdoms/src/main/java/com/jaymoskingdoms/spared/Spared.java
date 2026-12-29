@@ -57,6 +57,7 @@ public final class Spared {
 			SparedFoundry.clear();
 			SparedParley.clear();
 			SparedFaces.clear();
+			SparedEnd.clear();
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Spared::tick);
 	}
@@ -83,7 +84,10 @@ public final class Spared {
 			SparedRoad.tick(level, land);
 			SparedFoundry.tick(level, land);
 			SparedParley.tick(level, land);
-			SparedRoll.tick(level, land);
+			if (!SparedEnd.open(level)) {
+				SparedRoll.tick(level, land);
+			}
+			SparedEnd.tick(level, land);
 		}
 	}
 

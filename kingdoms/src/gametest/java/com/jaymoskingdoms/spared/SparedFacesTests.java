@@ -69,4 +69,42 @@ public final class SparedFacesTests {
 		}
 		helper.succeed();
 	}
+
+	@GameTest
+	public void howItEnds(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		final CompoundTag had = SparedBook.read(level).copy();
+		final ServerPlayer one = helper.makeMockServerPlayerInLevel(), two = helper.makeMockServerPlayerInLevel();
+		one.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+		try {
+			SparedBook.write(level, book -> List.copyOf(book.keySet()).forEach(book::remove));
+			check(helper, com.jaymoskingdoms.StoryScenes.exists(SparedEnd.SCENE), "there's no scene for it");
+			SparedEnd.hand(one);
+			SparedEnd.hand(two);
+			check(helper, SparedEnd.missing(level, List.of(one)) != null, "it takes everybody who had a hand in it");
+			check(helper, SparedEnd.missing(level, List.of(one, two)) == null, "and they're both here");
+			SparedEnd.decide(level, "", List.of(one));
+			check(helper, !SparedEnd.over(level), "nothing's been decided");
+			final Standing now = SparedBook.of(one);
+			now.wanted = true;
+			now.save(one);
+			SparedEnd.decide(level, SparedEnd.WESTS, List.of(one, two));
+			check(helper, SparedEnd.end(level).equals(SparedEnd.WESTS) && SparedEnd.open(level) && !SparedBook.of(one).wanted, "with the west's law nobody's wanted for a list");
+			SparedEnd.decide(level, SparedEnd.EASTS, List.of(one, two));
+			check(helper, SparedEnd.end(level).equals(SparedEnd.WESTS), "and it's only decided once");
+			for (final String end : List.of(SparedEnd.ONE, SparedEnd.EASTS, SparedEnd.WESTS, SparedEnd.SPLIT)) {
+				for (final String who : List.of("lord", "head")) {
+					check(helper, Language.getInstance().has("talk.jaymoskingdoms.spared." + who + ".end." + end), "%s has nothing to say about it: %s", who, end);
+				}
+			}
+		} finally {
+			SparedBook.write(level, book -> {
+				List.copyOf(book.keySet()).forEach(book::remove);
+				book.merge(had);
+			});
+			one.discard();
+			two.discard();
+		}
+		helper.succeed();
+	}
 }

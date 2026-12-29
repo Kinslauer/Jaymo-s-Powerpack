@@ -71,7 +71,7 @@ public final class SparedGate {
 
 	/** Whether {@code player} is in order there: no gift that shows, on the Roll, or forged papers that held. */
 	static boolean papers(ServerPlayer player, Standing now) {
-		return now.signed || now.rest().getLongOr(PAPERS, 0L) > player.level().getGameTime() || !SparedLaw.gifted(player);
+		return now.signed || now.rest().getLongOr(PAPERS, 0L) > player.level().getGameTime() || !SparedLaw.gifted(player) || SparedEnd.open(player.level());
 	}
 
 	/** {@code player} hands {@code guard} a forged pass. True if it held. */
