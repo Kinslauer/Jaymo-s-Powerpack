@@ -21197,3 +21197,12 @@ Chrono leaps to the future (or the Wroth), World Breaking, and World Making now 
 - **Why it was hard to hit**: Trinkets' hidden slot group beside the helmet answered "not this slot" before our own check ran. The whole check is wrapped now, so ours comes first (`WornSlotHoverMixin`).
 - **The Maw**: city nearly everywhere (an eighth of it was bare), more buildings to a district, more towns, and few quarries and solar farms (`MawCities`, the `maw` world style). Only newly made ground changes: Maw chunks already visited stay as they are.
 - Built; not played.
+
+## 0.40.30 (2026-12-29): A world-breaking bomb built from star metal (#4386)
+
+- Added the **World-Breaking Bomb** (`jaymospowers:world_bomb`, `WorldBomb`), crafted from 4 star metal ingots, 2 crying obsidian, 2 TNT, and an iron block.
+- Carrying one in your pack or hands weighs you down with Slowness II.
+- Does nothing off a falling world (`Landing.at`). Carry it down to a falling world's heart: using it once primes it for 10 seconds so you can choose whether to pull the trigger or step back; using it again while primed consumes it (single use), counts the breaking through `Aftermath.breaks`, and shatters the world through `Endings.broken`.
+- On a living world it costs the exact same karma as breaking it any other way.
+- Holding the use button down only primes it: let go for a second, then use it again to set it off.
+- Built; not played.
