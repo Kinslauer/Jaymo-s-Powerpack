@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-29 13:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-29 13:38). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -27,6 +27,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4401 The trash tab matches the powers tab and takes a drop anywhere on it, and the Maw is city (Powers, Kingdoms, 2026-12-29)
 - [ ] #4399 space - land at any level, and no heat or cold for the ki attuned and the Solmeri (Powers, Kingdoms, 2026-12-29)
 - [ ] #4397 the Solmeri say why they came, and space by eye (Powers, Kingdoms, 2026-12-29)
+- [ ] #4396 Xeno-Band as a wearable wrist bauble (Powers, Kingdoms, 2026-12-29)
 - [ ] #4394 the Gatekeeper's combinations (Kingdoms, 2026-12-29)
 - [ ] #4393 other Overworlds - the Hush, the Latchlight and the Waydial (Powers, Kingdoms, 2026-12-29)
 - [ ] #4392 sigil wreath beacons, Star-Iron Citadel Core, Wayfarer's Conduit Staff and Solmeri Gilding (Powers, 2026-12-29)
@@ -34,6 +35,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4389 sigil wreath shoulder beam and merged beam (Powers, Kingdoms, 2026-12-29)
 - [ ] #4388 twenty rings of power (Powers, Kingdoms, 2026-12-29)
 - [ ] #4387 sigil wreath flight - gears, sonic boom, hero landings and craters (Powers, 2026-12-29)
+- [ ] #4386 A world-breaking bomb built from star metal (Powers, 2026-12-29)
 - [ ] #4384 Four relics to find: storm compass, gaze lens, rift shard, tide diadem (Powers, Kingdoms, 2026-12-29)
 - [ ] #4383 The four wreaths villains had first can call you too (Powers, 2026-12-29)
 - [ ] #4382 Hooks for the rulers' vote and hard rulers breaking a living world (Powers, Kingdoms, 2026-12-29)
@@ -82,13 +84,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4315 stronger guards, and players keep their feet (Powers, Kingdoms, Kitchen, 2026-12-27)
 - [ ] #4314 drink from a corpse's wounds, and eat a severed limb (Powers, Kingdoms, 2026-12-27)
 - [ ] #4312 the wroth stacked - our world's double, all the way up and down (Powers, Kingdoms, 2026-12-27)
-- [ ] #4311 deep space - worlds that hold still, no end to it, breath and burnt clothes (Powers, Kingdoms, Kitchen, 2026-12-27)
-- [ ] #4310 Stonewings - the Sylvan's god-tier Gravity ultimate (Powers, Kingdoms, 2026-12-27)
-- …and 1612 older ones.
+- …and 1614 older ones.
 
 ## Health
 
-16 problems in the notes: [[Health]].
+15 problems in the notes: [[Health]].
 
 ## Last week
 
