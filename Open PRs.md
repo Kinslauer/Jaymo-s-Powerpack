@@ -1,22 +1,14 @@
 ---
-updated: 2026-12-29 01:57
+updated: 2026-12-29 02:46
 ---
 # Open PRs
 
-3 open, as of 2026-12-29 01:57. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+0 open, as of 2026-12-29 02:46. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
-## [#4366](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4366) Incursions keep a pace, stars go out, and bells count down the last day
-- **Branch:** `claude/incursion-pace` · **Updated:** 2026-12-29 (today)
-- **Checks:** ❌ failing: Change notes, libs jars, item models
-- **Agent:** [[incursion-pace]]
+Nothing open.
 
-## [#4369](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4369) A duellist minds the duel, and two tests that failed now and then
-- **Branch:** `claude/random-tests` · **Updated:** 2026-12-29 (today)
-- **Checks:** ✅ 9 passed
-- **Agent:** [[kingdoms-random-tests]]
+## Work with no PR
 
-## [#4370](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4370) The Gatekeeper's second-stage spells (draft)
-- **Branch:** `claude/gatekeeper-second-spells` · **Updated:** 2026-12-29 (today)
-- **Checks:** ❌ failing: Nanite game tests
-- **Agent:** no agent note
+- `claude/zealous-wright-qp4p7v`, **no PR**, 3 commits, last under an hour ago by Claude: No diamond swords anywhere: loot, trades, recipes, mobs' hands, the Arsenal and old saves
+- `claude/soak-three`, **no PR**, 4 commits, last under an hour ago by Apollo (hermes-a): Throwaway: the same without the emptied batches, to compare
