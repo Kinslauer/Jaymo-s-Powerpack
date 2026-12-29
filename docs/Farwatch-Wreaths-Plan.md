@@ -139,6 +139,11 @@ Each step is a PR of its own. "Check" is what proves it.
      after one, so an execution, lava, the void or a beheading is still the end.
 5. **Flight.** Gears, the boom, landings and craters. **Top gears open only in deep space.** Near ground it stays under `TerrainAhead`, which
    already stops fast flyers outrunning the world. Craters use `GravityMeteorCrater` and leave towns' ground alone.
+   **Built** (`WreathFlight`, `WreathFlightClient`). As built:
+   - Double-tap Jump in mid-air to hover (gear 0); Sprint to cruise (gear 1); Sprint + scroll to shift gears (1-3 in air, 4-5 only in `DEEP_SPACE`).
+   - Breaks the sound barrier on gear 3 in atmosphere with Wind's sonic boom and `Shakes.heavy` (silent in deep space's vacuum).
+   - Hard landings throw nearby foes back (sparing friends and bosses); full-speed crashes dig a crater via `GravityMeteorCrater` (leaving towns and claimed land alone).
+   - A charged wreath also keeps its wearer breathing in deep space, and `TerrainAhead` skips its 20-tick render-section throttle in deep space so top gears can open up.
 6. **The Starlight Harness and the Shoulder Beam**, with the merged beam. Needs Gemini's model (section 6).
 7. **The Gatekeeper's ring.** He wears one when he fights in earnest, his Power Absorber drains yours, his false Gatekeepers go for ring
    bearers first, and the swap key. **Built in steps 1 to 3 of `docs/Gatekeeper-Plan.md`**, all but the swap key, which comes with his power in its step 9.
