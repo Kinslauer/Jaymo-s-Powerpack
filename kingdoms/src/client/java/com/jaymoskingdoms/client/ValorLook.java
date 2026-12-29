@@ -273,13 +273,15 @@ public final class ValorLook {
 			}
 			float out = armoured ? ValorPlates.OUT_ARMOURED : ValorPlates.OUT_BARE;
 			int glow = coat.rims(state.ageInTicks);
+			// (MCA's arms are always the wide ones)
+			boolean slimArms = slim && mca == null;
 			// (a lost arm hidden, a severed one at rest)
 			try (LostParts.Held held = LostParts.settle(posed, state)) {
 				if (posed.rightArm.visible) {
-					ValorPlates.submit(poseStack, collector, lightCoords, posed.rightArm, true, slim, coat, out, glow);
+					ValorPlates.submit(poseStack, collector, lightCoords, posed.rightArm, true, slimArms, coat, out, glow);
 				}
 				if (posed.leftArm.visible) {
-					ValorPlates.submit(poseStack, collector, lightCoords, posed.leftArm, false, slim, coat, out, glow);
+					ValorPlates.submit(poseStack, collector, lightCoords, posed.leftArm, false, slimArms, coat, out, glow);
 				}
 			}
 		}
