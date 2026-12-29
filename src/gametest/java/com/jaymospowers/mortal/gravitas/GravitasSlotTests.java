@@ -41,6 +41,8 @@ public final class GravitasSlotTests {
 		final GravitasKit.Kit all = GravitasKit.of(unlocked);
 		check(helper, all.slots().equals(GravitasKit.defaults(all, false)), "/unlockall fills %s, the defaults are %s", all.slots(), GravitasKit.defaults(all, false));
 
+		check(helper, unlocked.getAttachedOrElse(WholeGold.WOKE, false), "/unlockall leaves the ultimate asleep");
+
 		final ServerPlayer newborn = someone(helper);
 		final GravitasKit.Kit born = GravitasKit.start(newborn);
 		check(helper, born.slots().equals(List.of(PUNCH, GRAB, "", "", "", "", "", "")) && born.learned() == 2, "a Solmeri starts with %s", born.slots());
