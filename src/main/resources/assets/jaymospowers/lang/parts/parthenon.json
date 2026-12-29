@@ -1,0 +1,9 @@
+{
+  "block.jaymospowers.spent_ground": "Spent Ground",
+  "space.jaymospowers.parthenon": "The Parthenon",
+  "message.jaymospowers.parthenon.hull": "Its hull is a hundred ships thick here. There's no way in.",
+  "hud.jaymospowers.parthenon.coming": "Coming in over %s",
+  "hud.jaymospowers.parthenon.holds": "Has hold of %1$s, day %2$s of %3$s",
+  "screen.jaymospowers.zfighter_space.parthenon": "The Parthenon has it: day %1$s of %2$s",
+  "screen.jaymospowers.zfighter_space.parthenon_coming": "The Parthenon is coming in"
+}
