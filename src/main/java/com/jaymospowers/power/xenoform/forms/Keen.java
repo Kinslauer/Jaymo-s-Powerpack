@@ -138,8 +138,9 @@ public final class Keen extends XenoForm {
 		}
 	}
 
+	/** Whether it beats its wings this tick: in the air, or with its head out of the water, jump held. */
 	private static boolean flapping(ServerPlayer player, XenoformPower.Live live) {
-		return !live.perched && !player.onGround() && player.getLastClientInput().jump() && !player.isInWater();
+		return !live.perched && !player.onGround() && player.getLastClientInput().jump() && !player.isUnderWater();
 	}
 
 	private static boolean gliding(ServerPlayer player, XenoformPower.Live live) {

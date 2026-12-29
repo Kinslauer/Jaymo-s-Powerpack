@@ -10,7 +10,9 @@ import com.jaymospowers.costume.Costume;
 import com.jaymospowers.power.wind.WindFlight;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -110,6 +112,8 @@ public final class SmokeVapour {
 	/** Each flier's last position and ticks on the ground. */
 	private static final Map<UUID, Vec3> LAST = new HashMap<>();
 	private static final Map<UUID, Integer> GROUNDED = new HashMap<>();
+	/** Those with the mode on who were sprinting a tick ago. */
+	private static final Set<UUID> SPRINTED = new HashSet<>();
 	/** Which armour slots each flier had filled last tick: a slot that fills up while in vapour is handed back. */
 	private static final Map<UUID, EnumSet<EquipmentSlot>> WORN = new HashMap<>();
 	private static final EquipmentSlot[] ARMOUR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
@@ -222,9 +226,10 @@ public final class SmokeVapour {
 	}
 
 	static void start(ServerPlayer player) {
-		if (!WindFlight.canFly(player) || player.isFallFlying() || spent(player)) {
+		if (!WindFlight.canTakeOff(player) || player.isFallFlying() || spent(player)) {
 			return;
 		}
+		com.jaymospowers.core.WaterTakeOff.begin(player);
 		ServerLevel level = player.level();
 		SmokePower.set(player, SmokePower.state(player).withVapour(level.getGameTime()));
 		player.setAttached(FORM, true);
@@ -245,8 +250,13 @@ public final class SmokeVapour {
 
 	static void tick(ServerPlayer player) {
 		if (player.getAttached(FORM) == null) {
-			// switched on: breaking into a sprint takes off (the client goes straight into a cruise)
-			if (player.getAttached(ARMED) != null && player.isSprinting() && SmokePower.ready(player, SmokeState.VAPOUR)) {
+			// switched on: breaking into a sprint takes off (the client goes straight into a cruise). Under water only a sprint
+			// begun there does, or a flier who dived in would be thrown straight back out
+			boolean sprinting = player.getAttached(ARMED) != null && player.isSprinting();
+			boolean fresh = sprinting && SPRINTED.add(player.getUUID());
+			if (!sprinting) {
+				SPRINTED.remove(player.getUUID());
+			} else if ((fresh || !player.isEyeInFluid(net.minecraft.tags.FluidTags.WATER)) && SmokePower.ready(player, SmokeState.VAPOUR)) {
 				start(player);
 			}
 			return;
@@ -376,6 +386,8 @@ public final class SmokeVapour {
 			return;
 		}
 		player.removeAttached(FORM);
+		// (the sprint they come down in isn't a new one)
+		SPRINTED.add(player.getUUID());
 		SmokePower.set(player, SmokePower.state(player).withVapour(-1L));
 		SmokePower.cooldown(player, SmokeState.VAPOUR, SmokePower.VAPOUR_COOLDOWN);
 		Vec3 at = player.position().add(0.0, 0.4, 0.0);
@@ -387,5 +399,6 @@ public final class SmokeVapour {
 		LAST.clear();
 		GROUNDED.clear();
 		WORN.clear();
+		SPRINTED.clear();
 	}
 }

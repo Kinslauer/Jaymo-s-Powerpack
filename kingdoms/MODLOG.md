@@ -32284,3 +32284,25 @@ Added a `portal_ruins` structure tag and zero-chunk-gen nearest-gate lookup (`Ga
 ## 0.27.36 (2026-12-29): Talk of the last incursion (#4407)
 
 Townsfolk on the Overworld now recognize when four worlds have been lost and the last incursion is hanging overhead (`SkyTalk`), with a new question during the fall, a new answer when asked if more will come after winning it, and a new answer on the joined land when losing it has sealed the seam for good. After either ending a patron can still be challenged and killed at a shrine (`DivineDuel`): no world falls for it, and the warning, the news of the kill and a refused star metal offering say so.
+
+## 0.27.37 (2026-12-29): The game tests' players have names of their own (#4422)
+
+- Nothing changes in the game. The tests' stand-in players were all called the same, and a party is kept by its members' names, so one
+  test's party took in every one of them after it, and the test of The Child Who Fell failed about one run in three.
+
+## 0.27.38 (2026-12-29): The Solmeri, and the rest who fly here, take off from the water (#4420)
+
+- **Solmeri**: double-tap Jump in the water, treading it or right under, and you rise out of it and fly; before, both ways of taking off were refused anywhere in water. In water you can wade in, the jump bar's orange launches you too (`GravitasPlayers`, `GravitasClient`).
+- **Short flights at sea**: one still learning, whose flight runs out, had to touch the ground before the next one. Coming down on the water counts now.
+- **A Skyward Valor's wings** and **the Mage's hanging mantle** take off from the water by the same double tap (`ValorWings`, `MageMantle`).
+- **Thessaly's mana wings** lift you out as you spread them, or by Jump once your head is out (`ManaWings`).
+- A flight begun in the water lasts till you've been out of it for half a second (`WaterTakeOff`); after that, going back in ends it as ever.
+- Tests: `SolmeriTests.theyTakeOffFromTheWater`. Built; not played.
+
+## 0.27.39 (2026-12-29): past days - townspeople as they were (#4410)
+
+- `PastFolk`: what somebody looks like, and a figure of them with their face, clothes and name and nothing else of them, for Jaymo's Powers' past days. Game-tested; not played.
+
+## 0.27.40 (2026-12-29): past days - the old Oskar's look (#4413)
+
+- `farwatch_looks.json` has a seventeenth: `oskar_old`, who keeps the Candlehall at the end of time (Powers `past/Candlehall`). His clothes are drawn by `tools/gen_farwatch_looks.py`.

@@ -2,6 +2,7 @@ package com.jaymoskingdoms.client.spirits;
 
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.Mana;
+import com.jaymoskingdoms.WaterTakeOff;
 import com.jaymoskingdoms.client.ManaClient;
 import com.jaymoskingdoms.client.ManaClient.Glow;
 import com.jaymoskingdoms.spirits.SpiritState;
@@ -121,7 +122,7 @@ public final class ManaWings {
 	private static final Map<Integer, Track> TRACKS = new HashMap<>();
 
 	/** The local player's hover: whether it's holding them up, its velocity, and whether the wings were spread last tick. */
-	private static boolean localHovering, wasSpread;
+	private static boolean localHovering, wasSpread, wereOut;
 	private static Vec3 velocity = Vec3.ZERO;
 	private static int ticks;
 
@@ -138,7 +139,7 @@ public final class ManaWings {
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			TRACKS.clear();
 			localHovering = false;
-			wasSpread = false;
+			wasSpread = wereOut = false;
 			velocity = Vec3.ZERO;
 		});
 	}
@@ -218,7 +219,18 @@ public final class ManaWings {
 	private static void fly(LocalPlayer player) {
 		SpiritState state = Spirits.state(player);
 		boolean spread = state != null && ThessalyWings.spread(state) && !player.isSpectator() && !player.getAbilities().flying
-			&& !player.isFallFlying() && !player.isPassenger() && !player.isInWater() && !player.isInLava();
+			&& !player.isFallFlying() && !player.isPassenger() && !player.isInLava();
+		if (spread && player.isInWater()) {
+			// spread, they lift you out of the water: as they open, or by Jump with your head out of it
+			if (!WaterTakeOff.rising(player) && (!wereOut || !player.isUnderWater() && player.input.keyPresses.jump())) {
+				WaterTakeOff.begin(player);
+				velocity = new Vec3(player.getDeltaMovement().x, LIFT, player.getDeltaMovement().z);
+				player.setDeltaMovement(velocity);
+				localHovering = true;
+			}
+		}
+		wereOut = spread;
+		spread &= !WaterTakeOff.ends(player);
 		if (spread && !wasSpread && player.onGround()) {
 			// spread on the ground, they lift you off it
 			velocity = new Vec3(player.getDeltaMovement().x, LIFT, player.getDeltaMovement().z);
@@ -255,6 +267,9 @@ public final class ManaWings {
 		}
 		if (wishY == 0.0 && wishX * wishX + wishZ * wishZ < 1.0E-4) {
 			wishY = Math.cos(ticks * 0.1) * BOB;
+		}
+		if (player.isInWater() && !input.shift()) {
+			wishY = rise;
 		}
 		// no higher than the wings can hold above the ground (over a drop, they settle down to it)
 		double above = above(player, height + 2.0);

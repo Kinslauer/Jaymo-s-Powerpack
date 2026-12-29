@@ -764,12 +764,17 @@ public final class WindPower implements Power {
 		}
 		State s = this.state(player);
 		// (0.15.54) lying limp, only a Wind user who has mastered enough gets back into the air (see WindFall)
-		if (next.flying() && (!WindFlight.canFly(player) || !s.flight.flying() && !WindFall.canTakeOff(player))) {
+		// (a take-off is always into a hover; it may be from under water)
+		boolean takingOff = next == WindFlight.HOVER && !s.flight.flying();
+		if (next.flying() && (!(takingOff ? WindFlight.canTakeOff(player) : WindFlight.canFly(player)) || !s.flight.flying() && !WindFall.canTakeOff(player))) {
 			this.setFlight(player, s, WindFlight.NONE, false);
 			this.sendStatus(player, s, 0.0F, true);
 			return;
 		}
 		WindFlight previous = s.flight;
+		if (takingOff) {
+			com.jaymospowers.core.WaterTakeOff.begin(player);
+		}
 		this.setFlight(player, s, next, next.fast() && payload.locked());
 		if (payload.braking() && next.flying()) {
 			if (player.getAttached(BRAKING) == null) {

@@ -157,6 +157,7 @@ public final class MageMantle {
 			ServerPlayNetworking.send(player, Fade.INSTANCE);
 			return;
 		}
+		WaterTakeOff.begin(player);
 		player.setAttached(ALOFT, true);
 		player.resetFallDistance();
 		ServerLevel level = player.level();
@@ -169,7 +170,7 @@ public final class MageMantle {
 			if (!aloft(player)) {
 				continue;
 			}
-			if (!holds(player) || player.isPassenger() || player.getAbilities().flying || player.isInWater() || player.isInLava()) {
+			if (!holds(player) || player.isPassenger() || player.getAbilities().flying || WaterTakeOff.ends(player) || player.isInLava()) {
 				player.removeAttached(ALOFT);
 				continue;
 			}

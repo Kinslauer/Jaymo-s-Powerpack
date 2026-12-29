@@ -157,7 +157,7 @@ public final class Hive extends XenoForm {
 	}
 
 	private static boolean lifting(ServerPlayer player, XenoformPower.Live live) {
-		return live.scatter > 0 && player.getLastClientInput().jump() && !player.isInWater();
+		return live.scatter > 0 && player.getLastClientInput().jump() && !player.isUnderWater();
 	}
 
 	@Override
