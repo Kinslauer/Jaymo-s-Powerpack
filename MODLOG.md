@@ -20946,3 +20946,10 @@ Built, and its test passes; not seen in play. The name may still change (`lang/p
 - What changes: a hold can get a new lord, fall to the one who sent you, or make peace with its neighbour (they don't raid each other any more). Both holds have something to say to you about it from then on.
 - One at a time, once for each hold, and never the Wroth's.
 - Try it: `/pangaea walk glacia`, stand by its lord, `/pangaea bargain`. Not seen in the game itself.
+
+## 0.40.5 (2026-12-29): Game tests no longer pass or fail by where they land (#4368)
+
+- Nothing changes in the game: this is only the tests that run on every pull request.
+- A test's plot lands anywhere in its chunk, and only the plot's own chunks were kept awake. Whoever stepped a few blocks over the edge could be in
+  a sleeping one, frozen or not to be found. Now the ground a chunk out is awake before a test begins (`PlotGroundMixin`, `PlotWaitMixin`), and
+  `PlotGroundTests` fails if it ever isn't. This is the likely cause of the Mercy wreath's Exchange failing now and then.
