@@ -25,7 +25,6 @@ import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.phys.Vec3;
 
 /** The Overworld's days are kept as they were ({@link PastDays}, {@link PastStore}, {@link PastSection}). */
 public final class PastDaysTests {
