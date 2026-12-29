@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "jaymospowers:block/case_board"
+    },
+    "facing=east": {
+      "model": "jaymospowers:block/case_board",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "jaymospowers:block/case_board",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "jaymospowers:block/case_board",
+      "y": 270
+    }
+  }
+}

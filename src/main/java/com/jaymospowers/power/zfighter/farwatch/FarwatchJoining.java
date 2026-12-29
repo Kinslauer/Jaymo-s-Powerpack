@@ -267,6 +267,11 @@ public final class FarwatchJoining {
 
 	/** {@code who} comes down out of the sky near {@code player}. False if they can't now. */
 	private static boolean visit(ServerPlayer player, Farwatch.Who who, boolean fights) {
+		return visit(player, who, fights, fights ? Component.translatable("talk.jaymospowers.farwatch.called." + player.getRandom().nextInt(CALLED)) : FarwatchTalk.spoken(player, who));
+	}
+
+	/** The same, saying {@code words} as they come. */
+	static boolean visit(ServerPlayer player, Farwatch.Who who, boolean fights, Component words) {
 		ServerLevel level = player.level();
 		if (level.dimension() == SpaceFlight.DEEP_SPACE && !FarwatchStation.inside(player) || !player.isAlive() || player.isSpectator()) {
 			return false;
@@ -292,14 +297,15 @@ public final class FarwatchJoining {
 		}
 		level.sendParticles(ParticleTypes.CLOUD, at.x, at.y + 0.2, at.z, 24, 0.7, 0.1, 0.7, 0.06);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.NEUTRAL, 2.0F, 0.6F);
-		if (fights) {
-			ZFighterKingdoms.say(mob, Component.translatable("talk.jaymospowers.farwatch.called." + player.getRandom().nextInt(CALLED)), COLOR, 32.0);
-		} else {
-			ZFighterKingdoms.say(mob, FarwatchTalk.spoken(player, who), COLOR, 32.0);
-		}
+		ZFighterKingdoms.say(mob, words, COLOR, 32.0);
 		Farwatch.meet(player, who);
 		VISITS.add(new Visit(player.getUUID(), who, level.getServer().getTickCount() + (fights ? HELPS : WAITS), fights));
 		return true;
+	}
+
+	/** {@code who} isn't here to see anybody any more. */
+	static void leaves(Farwatch.Who who) {
+		VISITS.removeIf(visit -> visit.who() == who);
 	}
 
 	private static void visits(MinecraftServer server, int now) {

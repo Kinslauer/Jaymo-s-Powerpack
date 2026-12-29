@@ -1,6 +1,7 @@
 package com.jaymospowers.power.zfighter.farwatch;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.past.CaseRoom;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.mojang.serialization.Codec;
@@ -167,6 +168,7 @@ public final class FarwatchStation {
 	private static void in(ServerLevel space, BlockPos centre) {
 		MinecraftServer server = space.getServer();
 		HOME.removeIf(who -> !Farwatch.ABOUT.containsKey(who));
+		CaseRoom.tick(space, centre.above(FLOOR));
 		for (Farwatch.Who who : Farwatch.Who.values()) {
 			boolean gone = Farwatch.roll(server).gone(who);
 			lamp(space, centre, who, !gone);
