@@ -95,7 +95,7 @@ public final class ArsenalStanding {
 			.apply(i, End::new));
 
 		/** The unit vector the portal faces. */
-		Vec3 normal() {
+		public Vec3 normal() {
 			double rad = Math.toRadians(yaw);
 			return new Vec3(-Math.sin(rad), 0.0, Math.cos(rad));
 		}
