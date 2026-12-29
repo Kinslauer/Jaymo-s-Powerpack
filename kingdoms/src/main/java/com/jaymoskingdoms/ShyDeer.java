@@ -511,9 +511,10 @@ public final class ShyDeer {
 				&& deer.hasLineOfSight(e)).stream().min(Comparator.comparingDouble(e -> e.distanceToSqr(deer))).orElse(null);
 	}
 
-	/** Whether {@code deer} has been won over with an apple. */
+	/** Whether {@code deer} has been won over with an apple, or was born where people never came and hasn't been given cause ({@code wild.Hush}). */
 	public static boolean trusts(Mob deer) {
-		return deer.getAttachedOrElse(TRUST, false);
+		Boolean trust = deer.getAttached(TRUST);
+		return trust != null ? trust : com.jaymoskingdoms.wild.Hush.in(deer.level());
 	}
 
 	public static void trust(Mob deer) {
@@ -542,7 +543,12 @@ public final class ShyDeer {
 			return;
 		}
 		if (by instanceof Player) {
-			deer.removeAttached(TRUST);
+			if (com.jaymoskingdoms.wild.Hush.in(level)) {
+				// (it has learned what people are)
+				deer.setAttached(TRUST, false);
+			} else {
+				deer.removeAttached(TRUST);
+			}
 		}
 		// (two stags' shoving is their own affair)
 		if (by.getType() != deer.getType()) {

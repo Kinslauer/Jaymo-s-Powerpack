@@ -107,6 +107,7 @@
 			"com.jaymospowers.power.zfighter.perrito.PerritoTests",
 			"com.jaymospowers.power.zfighter.solmere.SolmereThrowTests",
 			"com.jaymospowers.power.zfighter.wroth.WrothTests",
+			"com.jaymospowers.power.zfighter.others.OthersTests",
 			"com.jaymospowers.power.zfighter.pangaea.PangaeaTests",
 			"com.jaymospowers.power.zfighter.pangaea.PangaeaJoinTests"
 		],
