@@ -8,4 +8,4 @@ Page: https://claude.ai/artifact/8WBpdtqfjWnhbUCcdTY2QY (the twenty rings of Hum
 - **Curses:** heavy: the Unseen Band always clings, and each dead king's ring always has one of the four.
 - **Burst:** every ring wakes by itself below a quarter health, once a Minecraft day. **Night vision:** none.
 
-Built in PR #4388 (`docs/Power-Rings.md`), merged 2026-12-29, not played. The drop rates are Claude's guesses. The lore paragraph "The twenty rings" waits for his approval.
+Built in PR #4388 (`docs/Power-Rings.md`), merged 2026-12-29, not played. The drop rates are Claude's guesses. The lore paragraph "The twenty rings" was approved the same day.
