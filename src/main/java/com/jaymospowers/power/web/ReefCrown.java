@@ -143,9 +143,7 @@ public final class ReefCrown {
 	}
 
 	private static void hand(ServerPlayer player, ItemStack stack) {
-		if (!player.getInventory().add(stack)) {
-			player.drop(stack, false);
-		}
+		player.getInventory().placeItemBackInInventory(stack, net.minecraft.util.Prediction.SERVER_ONLY);
 	}
 
 	static void lose(ServerPlayer player) {
