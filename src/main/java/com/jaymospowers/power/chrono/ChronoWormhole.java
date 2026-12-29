@@ -583,6 +583,7 @@ public final class ChronoWormhole {
 				Set.of(), runner.getYRot(), runner.getXRot(), true)) return;
 			runner.setAttached(Wroth.WORMHOLE_HOME, trip.departure);
 			runner.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 300, 0, false, false, true));
+			com.jaymospowers.power.zfighter.incursion.Footprint.leave(runner, com.jaymospowers.power.zfighter.incursion.Footprint.Kind.WORMHOLE);
 		}
 		runner.resetFallDistance();
 		MagicFx.blast(runner.level(), runner.position().add(0, 1, 0), 1.6F, GOLD);

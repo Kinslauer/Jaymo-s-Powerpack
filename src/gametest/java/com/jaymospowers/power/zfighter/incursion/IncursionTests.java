@@ -406,6 +406,7 @@ public final class IncursionTests {
 		final Boolean gone = home.getAttached(Orchestrator.GONE), seen = home.getAttached(Orchestrator.SEEN);
 		final Aftermath.Last last = home.getAttached(Aftermath.LAST), ours = home.getAttached(Aftermath.OURS);
 		final Integer second = home.getAttached(Comings.SECOND);
+		final Footprint.State foot = home.getAttached(Footprint.STATE);
 		Incursion.end(server);
 		try {
 			home.removeAttached(Pace.COUNT);
@@ -414,6 +415,7 @@ public final class IncursionTests {
 			home.removeAttached(Orchestrator.SEEN);
 			home.removeAttached(Aftermath.OURS);
 			home.removeAttached(Comings.SECOND);
+			home.removeAttached(Footprint.STATE);
 			test.run();
 		} finally {
 			Incursion.end(server);
@@ -425,6 +427,7 @@ public final class IncursionTests {
 			back(home, Aftermath.LAST, last);
 			back(home, Aftermath.OURS, ours);
 			back(home, Comings.SECOND, second);
+			back(home, Footprint.STATE, foot);
 		}
 	}
 
@@ -779,6 +782,38 @@ public final class IncursionTests {
 			check(helper, Incursion.all(server).size() == 1, "once");
 		});
 		back(home, Landing.SITE, was);
+		helper.succeed();
+	}
+
+	/** Big powers (future wormholes, World Breaking, World Making) pull the next incursion nearer up to the per-wait cap, and the Farwatch warns once. */
+	@GameTest
+	public void bigPowerFootprintsBringItSoonerUpToTheCap(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		final net.minecraft.server.level.ServerPlayer player = com.jaymospowers.fight.MonsterBlowTests.real(helper);
+		try {
+			keeping(server, () -> {
+				server.overworld().setAttached(Comings.DUE, 400_000);
+				check(helper, !Footprint.seen(server) && Footprint.warn(player) == null, "no footprint to begin with");
+				final int first = Footprint.leave(player, Footprint.Kind.WORMHOLE);
+				check(helper, first == Footprint.STEP && Incursion.due(server) == 400_000 - Footprint.STEP && Footprint.seen(server) && !Footprint.atCap(server),
+					"one big use should trim half a day: cut=%s due=%s", first, Incursion.due(server));
+				for (int i = 0; i < 25; i++) {
+					Footprint.leave(player, i % 2 == 0 ? Footprint.Kind.BREAKING : Footprint.Kind.MAKING);
+				}
+				check(helper, Footprint.atCap(server) && Footprint.used(server) == Footprint.CAP && Incursion.due(server) == 400_000 - Footprint.CAP,
+					"however many uses, the cap holds at 5 days: used=%s due=%s", Footprint.used(server), Incursion.due(server));
+				check(helper, Footprint.leave(player, Footprint.Kind.WORMHOLE) == 0, "past the cap, another use trims nothing");
+				check(helper, "both".equals(Footprint.warn(player)) && Footprint.warn(player) == null, "Farwatch warns once about both kinds");
+				Footprint.reset(server);
+				check(helper, !Footprint.atCap(server) && Footprint.used(server) == 0 && Footprint.seen(server), "reset clears the wait cap but remembers seen");
+				server.overworld().setAttached(Comings.DUE, Footprint.FLOOR + 4_000);
+				final int clipped = Footprint.leave(player, Footprint.Kind.MAKING);
+				check(helper, clipped == 4_000 && Incursion.due(server) == Footprint.FLOOR, "never trims below the one-day floor: clipped=%s due=%s", clipped, Incursion.due(server));
+				check(helper, Footprint.leave(player, Footprint.Kind.BREAKING) == 0 && Incursion.due(server) == Footprint.FLOOR, "at the floor, trims nothing");
+			});
+		} finally {
+			server.getPlayerList().remove(player);
+		}
 		helper.succeed();
 	}
 }
