@@ -11,8 +11,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The people of the Farwatch, who fight falling worlds (Andy's fourteen, 2026-12-26), as MCA villagers for Jaymo's Powers
- * ({@code farwatch.Farwatch}), which moves, fights and talks for them. Each of the first fourteen has a fixed look of their own
+ * The people of the Farwatch, who fight falling worlds (Andy's fourteen, 2026-12-26, and a druid and a mage), as MCA villagers for Jaymo's Powers
+ * ({@code farwatch.Farwatch}), which moves, fights and talks for them. Each of the first of them has a fixed look of their own
  * ({@code data/jaymoskingdoms/farwatch_looks.json}, as the {@link WayfarerLooks wayfarers} have); whoever takes a fallen one's place
  * has a face of MCA's. They're hurt and killed like anyone.
  */
@@ -35,7 +35,7 @@ public final class FarwatchFolk {
 		return looks;
 	}
 
-	/** The fixed look of {@code e} if it's one of the first fourteen, or null. */
+	/** The fixed look of {@code e} if it's one of the first of them, or null. */
 	static WayfarerLooks.@Nullable Look of(Entity e) {
 		for (String tag : e.entityTags()) {
 			// (Powers puts tags of its own on them that begin the same)

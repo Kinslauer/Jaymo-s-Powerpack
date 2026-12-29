@@ -45,7 +45,7 @@ public final class WreathCallsTests {
 	}
 
 	/** Somebody really here (in the server's list, as the wreaths look for them), on a floor of stone. */
-	private static ServerPlayer visitor(final GameTestHelper helper, final Vec3 at) {
+	static ServerPlayer visitor(final GameTestHelper helper, final Vec3 at) {
 		for (int x = 0; x < 8; x++) {
 			for (int z = 0; z < 8; z++) {
 				helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
@@ -65,7 +65,7 @@ public final class WreathCallsTests {
 		return player;
 	}
 
-	private static void leave(final ServerPlayer player) {
+	static void leave(final ServerPlayer player) {
 		player.level().getServer().getPlayerList().remove(player);
 	}
 

@@ -111,18 +111,34 @@ final class HopeWreath implements WreathKit {
 
 	private static boolean mend(ServerLevel level, ServerPlayer player, float strength) {
 		List<LivingEntity> hurt = WreathWork.friends(level, player, player.position(), MEND_RADIUS);
-		hurt.removeIf(e -> e.getHealth() >= e.getMaxHealth());
-		if (hurt.isEmpty()) {
-			return false;
+		return mends(level, hurt, player.position(), strength);
+	}
+
+	/** Heals those of {@code near} who are hurt, from {@code at}; false if none are. */
+	static boolean mends(ServerLevel level, List<LivingEntity> near, Vec3 at, float strength) {
+		boolean any = false;
+		for (LivingEntity body : near) {
+			if (WreathWork.heal(body, MEND_HEAL * strength)) {
+				any = true;
+				motes(level, body, 10);
+			}
 		}
-		for (LivingEntity body : hurt) {
-			body.heal(MEND_HEAL * strength);
-			motes(level, body, 10);
+		if (any) {
+			MagicFx.ring(level, at.add(0.0, 0.1, 0.0), (float) MEND_RADIUS, SigilWreath.HOPE.color);
+			WreathWork.sound(level, at, SoundEvents.AMETHYST_BLOCK_CHIME, 1.2F, 1.2F);
+			WreathWork.sound(level, at, SoundEvents.PLAYER_SPLASH, 0.4F, 1.5F);
 		}
-		MagicFx.ring(level, player.position().add(0.0, 0.1, 0.0), (float) MEND_RADIUS, SigilWreath.HOPE.color);
-		sound(level, player, SoundEvents.AMETHYST_BLOCK_CHIME, 1.2F, 1.2F);
-		sound(level, player, SoundEvents.PLAYER_SPLASH, 0.4F, 1.5F);
-		return true;
+		return any;
+	}
+
+	/** Puts {@code body} out and washes off what's bad on it; whether there was anything. */
+	static boolean wash(LivingEntity body) {
+		boolean washed = body.isOnFire();
+		body.clearFire();
+		for (Holder<MobEffect> effect : WASHED) {
+			washed |= body.removeEffect(effect);
+		}
+		return washed;
 	}
 
 	private static boolean sanctuary(ServerLevel level, ServerPlayer player, float strength) {
@@ -147,12 +163,7 @@ final class HopeWreath implements WreathKit {
 		double radius = CLEANSE_RADIUS * strength;
 		boolean any = false;
 		for (LivingEntity body : WreathWork.friends(level, player, player.position(), radius)) {
-			boolean washed = body.isOnFire();
-			body.clearFire();
-			for (Holder<MobEffect> effect : WASHED) {
-				washed |= body.removeEffect(effect);
-			}
-			if (washed) {
+			if (wash(body)) {
 				any = true;
 				motes(level, body, 10);
 			}

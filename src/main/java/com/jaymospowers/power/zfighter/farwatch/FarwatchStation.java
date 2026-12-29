@@ -6,6 +6,7 @@ import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.BlockPos;
@@ -27,10 +28,10 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Where the {@link Farwatch} live when they're not hunting (Andy's pick: hidden, out in deep space): a lump of black rock high over
  * the sun, hollow, with air and weight of its own inside. A lit doorway is the only thing to see of it, the one light out there
- * that doesn't twinkle. There's a round table with fourteen places, and on the wall behind each a lamp, which burns while whoever
+ * that doesn't twinkle. There's a round table with a place for each, and on the wall behind each a lamp, which burns while whoever
  * has that place lives. Most of them are in when you call; some are out looking.
  * <p>
- * It's raised the first time somebody comes near, and never touched again but for its lamps.
+ * It's raised the first time somebody comes near, and never touched again but for its lamps, and to set a place for anybody new ({@link #reset}).
  */
 public final class FarwatchStation {
 	// ---- tuning ----
@@ -49,6 +50,12 @@ public final class FarwatchStation {
 
 	/** On deep space: whether it's there. */
 	public static final AttachmentType<Boolean> RAISED = AttachmentRegistry.create(JaymosPowers.id("farwatch_station"), b -> b.persistent(Codec.BOOL));
+
+	/** On deep space: how many places it has (the fourteen it began with, where it says nothing). */
+	public static final AttachmentType<Integer> PLACES = AttachmentRegistry.create(JaymosPowers.id("farwatch_places"), b -> b.persistent(Codec.INT));
+	private static final int BEGAN_WITH = 14;
+	/** What the rock's made of. */
+	private static final Set<Block> ROCKS = Set.of(Blocks.BASALT, Blocks.SMOOTH_BASALT, Blocks.TUFF, Blocks.COBBLED_DEEPSLATE, Blocks.BLACKSTONE);
 
 	/** Those who are in just now. */
 	private static final List<Farwatch.Who> HOME = new ArrayList<>();
@@ -89,7 +96,11 @@ public final class FarwatchStation {
 
 	/** Which way {@code who}'s place at the table looks out from the middle (radians); the doorway is between the first and the last. */
 	private static double place(Farwatch.Who who) {
-		return Math.PI * 2.0 * (who.ordinal() + 0.5) / Farwatch.Who.values().length;
+		return place(who.ordinal(), Farwatch.Who.values().length);
+	}
+
+	private static double place(int index, int places) {
+		return Math.PI * 2.0 * (index + 0.5) / places;
 	}
 
 	// ---------------------------------------------------------------- its tick
@@ -115,6 +126,10 @@ public final class FarwatchStation {
 		if (near < RAISES && !space.getAttachedOrElse(RAISED, false)) {
 			raise(space, centre);
 			space.setAttached(RAISED, true);
+			space.setAttached(PLACES, Farwatch.Who.values().length);
+		} else if (near < RAISES && space.getAttachedOrElse(PLACES, BEGAN_WITH) != Farwatch.Who.values().length) {
+			reset(space, centre, space.getAttachedOrElse(PLACES, BEGAN_WITH), Farwatch.Who.values().length);
+			space.setAttached(PLACES, Farwatch.Who.values().length);
 		}
 		if (near < IN && !Incursion.falling(server)) {
 			in(space, centre);
@@ -180,8 +195,7 @@ public final class FarwatchStation {
 	}
 
 	private static void lamp(ServerLevel space, BlockPos centre, Farwatch.Who who, boolean lit) {
-		double a = place(who);
-		BlockPos at = centre.offset(Mth.floor(Math.sin(a) * (HALL - 1.5) + 0.5), FLOOR + 4, Mth.floor(-Math.cos(a) * (HALL - 1.5) + 0.5));
+		BlockPos at = pillar(centre, place(who), FLOOR + 4);
 		BlockState now = space.getBlockState(at);
 		// (only ever one of the two: whatever else somebody has put there stays)
 		if (lit && now.is(Blocks.COAL_BLOCK) || !lit && now.is(Blocks.SHROOMLIGHT)) {
@@ -204,7 +218,7 @@ public final class FarwatchStation {
 					if (in(x, y, z, ROCK, ROCK_HIGH) + bumps >= 1.0) {
 						continue;
 					}
-					boolean hall = y > FLOOR && in(x, y - FLOOR, z, HALL, HALL_HIGH + 2) < 1.0;
+					boolean hall = hall(x, y, z);
 					boolean door = z < 0 && Math.abs(x) <= DOOR && y > FLOOR && y <= FLOOR + DOOR_HIGH;
 					if (hall || door) {
 						continue;
@@ -233,17 +247,7 @@ public final class FarwatchStation {
 		for (int y = FLOOR + 7; y < ROCK_HIGH && level.getBlockState(c.offset(0, y, 0)).isAir(); y++) {
 			set(level, c.offset(0, y, 0), (y == FLOOR + 7 ? Blocks.SHROOMLIGHT : Blocks.POLISHED_BLACKSTONE_WALL).defaultBlockState());
 		}
-		// a seat for each, with its lamp in a pillar on the wall behind
-		for (Farwatch.Who who : Farwatch.Who.values()) {
-			double a = place(who), sin = Math.sin(a), cos = -Math.cos(a);
-			BlockPos seat = c.offset(Mth.floor(sin * SEATS_OFF + 0.5), FLOOR + 1, Mth.floor(cos * SEATS_OFF + 0.5));
-			Direction out = Direction.getApproximateNearest(sin, 0.0, cos);
-			set(level, seat, Blocks.DEEPSLATE_TILE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, out));
-			for (int y = FLOOR + 1; y <= FLOOR + 5; y++) {
-				set(level, c.offset(Mth.floor(sin * (HALL - 1.5) + 0.5), y, Mth.floor(cos * (HALL - 1.5) + 0.5)),
-					(y == FLOOR + 4 ? Blocks.SHROOMLIGHT : Blocks.POLISHED_BLACKSTONE_BRICKS).defaultBlockState());
-			}
-		}
+		places(level, c, Farwatch.Who.values().length);
 		// what they've brought home: a forge, books, somewhere to sleep it off, and a garden for whoever wants the quiet
 		thing(level, c, 9, 3, Blocks.BLAST_FURNACE.defaultBlockState());
 		thing(level, c, 9, 4, Blocks.SMITHING_TABLE.defaultBlockState());
@@ -273,6 +277,56 @@ public final class FarwatchStation {
 				set(level, c.offset(x, FLOOR, z), floor);
 			}
 		}
+	}
+
+	/** Whether that's in the hollow of the hall. */
+	private static boolean hall(int x, int y, int z) {
+		return y > FLOOR && in(x, y - FLOOR, z, HALL, HALL_HIGH + 2) < 1.0;
+	}
+
+	private static BlockPos seat(BlockPos c, double a) {
+		return c.offset(Mth.floor(Math.sin(a) * SEATS_OFF + 0.5), FLOOR + 1, Mth.floor(-Math.cos(a) * SEATS_OFF + 0.5));
+	}
+
+	private static BlockPos pillar(BlockPos c, double a, int y) {
+		return c.offset(Mth.floor(Math.sin(a) * (HALL - 1.5) + 0.5), y, Mth.floor(-Math.cos(a) * (HALL - 1.5) + 0.5));
+	}
+
+	/** {@code many} seats round the table, each with its lamp in a pillar on the wall behind; what somebody else has put there stays. */
+	private static void places(ServerLevel level, BlockPos c, int many) {
+		for (int i = 0; i < many; i++) {
+			double a = place(i, many);
+			BlockPos seat = seat(c, a);
+			if (level.getBlockState(seat).isAir()) {
+				Direction out = Direction.getApproximateNearest(Math.sin(a), 0.0, -Math.cos(a));
+				set(level, seat, Blocks.DEEPSLATE_TILE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, out));
+			}
+			for (int y = FLOOR + 1; y <= FLOOR + 5; y++) {
+				BlockPos at = pillar(c, a, y);
+				BlockState now = level.getBlockState(at);
+				if (now.isAir() || ROCKS.contains(now.getBlock())) {
+					set(level, at, (y == FLOOR + 4 ? Blocks.SHROOMLIGHT : Blocks.POLISHED_BLACKSTONE_BRICKS).defaultBlockState());
+				}
+			}
+		}
+	}
+
+	/** There were {@code before} places, and now there are {@code many}: the old seats and pillars go, where they're still as they were, and everyone moves up. */
+	static void reset(ServerLevel level, BlockPos c, int before, int many) {
+		for (int i = 0; i < before; i++) {
+			double a = place(i, before);
+			if (level.getBlockState(seat(c, a)).is(Blocks.DEEPSLATE_TILE_STAIRS)) {
+				set(level, seat(c, a), Blocks.AIR.defaultBlockState());
+			}
+			for (int y = FLOOR + 1; y <= FLOOR + 5; y++) {
+				BlockPos at = pillar(c, a, y);
+				BlockState now = level.getBlockState(at);
+				if (now.is(Blocks.POLISHED_BLACKSTONE_BRICKS) || now.is(Blocks.SHROOMLIGHT) || now.is(Blocks.COAL_BLOCK)) {
+					set(level, at, (hall(at.getX() - c.getX(), y, at.getZ() - c.getZ()) ? Blocks.AIR : Blocks.BLACKSTONE).defaultBlockState());
+				}
+			}
+		}
+		places(level, c, many);
 	}
 
 	/** {@code state} on the hall's floor. */

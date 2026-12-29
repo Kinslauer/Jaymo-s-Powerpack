@@ -11,6 +11,7 @@ import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.jaymospowers.power.zfighter.incursion.Landing;
 import com.jaymospowers.power.zfighter.incursion.Raids;
 import com.jaymospowers.power.zfighter.solmere.Solmeri;
+import com.jaymospowers.wreaths.WreathKeepers;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -44,7 +45,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * Being one of the {@link Farwatch} (Andy's picks: you can't ask, somebody has to speak for you).
  * <ul>
- * <li><b>What they see.</b> While a world's falling, what each player does about it is kept ({@link Work}). Each of the fourteen
+ * <li><b>What they see.</b> While a world's falling, what each player does about it is kept ({@link Work}). Each of them
  * warms to something of their own ({@link #won}): Karrow to one great blow, Tobin, Ondric and Idris to somebody saved, Vesna
  * only to a world pushed away whole.</li>
  * <li><b>They speak for you.</b> If one who was there saw it, they come and find you afterwards, a day at a time until you
@@ -163,11 +164,12 @@ public final class FarwatchJoining {
 	static boolean won(Farwatch.Who who, Work work, boolean whole) {
 		return switch (who) {
 			case SERRAT, HALLA, SISSEL -> work.champions() > 0;
-			case ONDRIC, TOBIN, IDRIS -> work.saves() >= SAVES;
+			case ONDRIC, TOBIN, IDRIS, CAEL -> work.saves() >= SAVES;
 			case TARROW, NERIN, PELL -> work.kills() >= KILLS;
 			case KARROW -> work.hard() >= HARD;
 			case DUNNA -> work.pushed() >= PUSHED;
 			case LOWEN, OSKAR -> work.heart();
+			case BRYONY -> whole && work.pushed() >= PUSHED;
 			case VESNA -> whole && (work.pushed() >= PUSHED || work.heart());
 		};
 	}
@@ -326,6 +328,7 @@ public final class FarwatchJoining {
 
 	/** One of them for a moment at {@code player}'s side: at {@code foe}, or keeping near. */
 	static void beside(ServerLevel level, ServerPlayer player, Farwatch.Who who, PathfinderMob mob, @Nullable Mob foe, double keeps, double lost) {
+		WreathKeepers.beside(level, player, mob, foe);
 		if (foe != null) {
 			if (who.solmeri()) {
 				Solmeri.champion(level, mob, foe);

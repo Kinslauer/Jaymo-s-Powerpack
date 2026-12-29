@@ -8,6 +8,7 @@ import com.jaymospowers.power.zfighter.incursion.Blows;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.jaymospowers.power.zfighter.incursion.Landing;
 import com.jaymospowers.power.zfighter.incursion.Upfall;
+import com.jaymospowers.wreaths.WreathKeepers;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -432,6 +433,7 @@ public final class FarwatchMeetings {
 			}
 		}
 		if (who.fights() && now % STRIKES_EVERY == 0) {
+			WreathKeepers.fights(mob);
 			Vec3 eye = mob.getEyePosition(), face = centre.add(at.subtract(centre).normalize().scale(state.radius())), step = face.subtract(eye);
 			for (int n = 1; n <= 16; n++) {
 				Vec3 p = eye.add(step.scale(n / 16.0));
