@@ -205,7 +205,7 @@ public final class Charge {
 		mob.addTag(TAG);
 		Falls.Fall fall = Falls.on(server, world);
 		if (fall != null) {
-			Parley.away(fall, index);
+			Parley.away(fall, index, mob);
 		}
 		RUNS.put(world, new Run(world, index, mob, gun));
 	}

@@ -432,10 +432,10 @@ public final class Parley {
 		return found;
 	}
 
-	/** Champion {@code index} of {@code fall} has gone from it for a while. */
-	static void away(Falls.Fall fall, int index) {
+	/** Champion {@code index} of {@code fall} has gone from it for a while: any body of theirs up there (not {@code keep}) is taken off. */
+	static void away(Falls.Fall fall, int index, @Nullable PathfinderMob keep) {
 		PathfinderMob mob = BODIES.remove(fall.site().stretch() + "|" + index);
-		if (mob != null && !mob.isRemoved()) {
+		if (mob != null && mob != keep && !mob.isRemoved()) {
 			off(mob);
 		}
 	}
