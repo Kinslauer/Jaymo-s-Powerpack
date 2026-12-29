@@ -20910,3 +20910,9 @@ Built, and its test passes; not seen in play. The name may still change (`lang/p
 - `SigilWreaths.drained` takes charge out of every wreath somebody wears, seen as a stroke in its colour going to who takes it. Kingdoms' Gatekeeper
   uses it for his Power Absorber.
 - A suit goes back at once when its wreath runs dry that way.
+
+## 0.40.0 (2026-12-29): Ashen Eclipse is the Gatekeeper's (#4365)
+
+- With Jaymo's Kingdoms, no star holds the black wreath while the Gatekeeper lives. He wears it in his real fight, and it's there to be won from him.
+- `WreathLayer.suitOn` and `hangOn` draw a wreath and its suit on somebody who's no player, and `SigilWreaths.darkens` shows the Long Dark for him.
+- Not played.
