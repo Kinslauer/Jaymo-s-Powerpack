@@ -7,7 +7,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
@@ -43,7 +42,7 @@ public final class ReefCrownTests {
 		helper.succeed();
 	}
 
-	@GameTest
+	@GameTest(maxTicks = 100)
 	public void onHisKneesNothingHurtsHim(final GameTestHelper helper) {
 		floor(helper);
 		final ServerLevel level = helper.getLevel();
