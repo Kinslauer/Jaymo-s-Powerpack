@@ -141,6 +141,53 @@ def parts():
     return img
 
 
+LETTER = [
+    "................",
+    "................",
+    "...pppppppppp...",
+    "..pPPPPPPPPPPq..",
+    "..pPiiiiPiiPPq..",
+    "..pPPPPPPPPPPq..",
+    "..pPiiPiiiiPPq..",
+    "..qPPPPPPPPPPq..",
+    "..qqPPPPPPPPqq..",
+    "..pPqqPrrPqqPq..",
+    "..pPPPrRRrPPPq..",
+    "..pPPPrRgrPPPq..",
+    "..pPPPPrrPPPPq..",
+    "..qqqqqqqqqqqq..",
+    "................",
+    "................",
+]
+CASE = [
+    "................",
+    "................",
+    "...........kk...",
+    "..........kBbk..",
+    ".........kBBbck.",
+    "........kBBbck..",
+    ".......kBBbck...",
+    "......kBBbck....",
+    ".....kBBbck.....",
+    "....kBBbck......",
+    "...kbBbck.......",
+    "..kcbbck........",
+    "..kecck.........",
+    "...kkk..........",
+    "................",
+    "................",
+]
+
+
+def drawn(rows, ink):
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y, row in enumerate(rows):
+        for x, c in enumerate(row):
+            if c != ".":
+                img.putpixel((x, y), ink[c])
+    return img
+
+
 def crate(ramp, cloth, mark):
     """A slatted crate from a little above, corded, with something of its own side's showing under the lid."""
     img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
@@ -183,7 +230,9 @@ def main():
     arms().save(os.path.join(ASSETS, "textures", "entity", "spared_arms.png"))
     crates = {"spared_east_crate": crate(WOOD_E, (rgb("9fd6e0"), rgb("4d5866")), [(7, 8), (8, 8), (7, 9), (8, 9), (7, 10), (8, 10)]),
               "spared_west_crate": crate(WOOD_W, (rgb("ece4d0"), rgb("7f8f56")), [(7, 9), (8, 8), (7, 8), (8, 10), (8, 9)]),
-              "spared_parts": parts()}
+              "spared_parts": parts(),
+              "spared_letter": drawn(LETTER, {"p": rgb("f3e9cf"), "P": rgb("e3d5b1"), "q": rgb("b8a47c"), "i": rgb("6a5a48"), "r": rgb("7c1f24"), "R": rgb("b53a38"), "g": rgb("e08a72")}),
+              "spared_case": drawn(CASE, {"k": rgb("3a2413"), "B": BRASS[0], "b": BRASS[1], "c": BRASS[2], "e": BRASS[4]})}
     for name, img in crates.items():
         img.save(os.path.join(ASSETS, "textures", "item", name + ".png"))
         write(os.path.join(ASSETS, "models", "item", name + ".json"), {"parent": "minecraft:item/generated", "textures": {"layer0": "jaymoskingdoms:item/" + name}})

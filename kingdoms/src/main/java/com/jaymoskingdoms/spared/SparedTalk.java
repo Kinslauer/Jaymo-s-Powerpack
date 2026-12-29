@@ -71,6 +71,8 @@ public final class SparedTalk {
 					tell(level, player, speaker, "healer");
 				}
 			}
+			case MOURNER -> tell(level, player, speaker, SparedParley.stage(level) >= SparedParley.SHOTS ? "mourner.saved" : "mourner");
+			case SHOOTER -> shooter(level, player, speaker);
 			case OTHER -> other(level, player, speaker, now);
 			default -> line(level, player, speaker, post);
 		}
@@ -197,8 +199,52 @@ public final class SparedTalk {
 		tell(level, player, speaker, "clerk.refused");
 	}
 
+	/** What either leader can be asked about the talks: to come to them, or to look at who was paid to end them. */
+	private static void parley(ServerLevel level, ServerPlayer player, LivingEntity speaker, Standing now, Side side, List<Answer> answers) {
+		String who = side == Side.EAST ? "lord" : "head", other = side == Side.EAST ? SparedFolk.HEAD : SparedFolk.LORD;
+		if (SparedParley.may(level, now)) {
+			answers.add(new Answer(you("talks", name(level, other)), () -> {
+				SparedParley.ask(level);
+				tell(level, player, speaker, who + ".talks", name(level, other));
+			}));
+		} else if (SparedParley.stage(level) == SparedParley.SET) {
+			answers.add(new Answer(you("talks_when"), () -> tell(level, player, speaker, "talks_when")));
+		}
+		if (SparedParley.tells(level, player, side)) {
+			answers.add(new Answer(you("letter", name(level, other)), () -> {
+				if (SparedParley.tells(level, player, side)) {
+					SparedParley.shown(level, player, side);
+					tell(level, player, speaker, who + ".letter", name(level, other));
+				}
+			}));
+		}
+	}
+
+	/** In the middle of the talks, both of them look at whoever got them there. */
+	static void term(ServerPlayer player, LivingEntity speaker) {
+		ServerLevel level = player.level();
+		List<Answer> answers = new ArrayList<>();
+		for (int i = 1; i <= 3; i++) {
+			int n = i;
+			answers.add(new Answer(you("term." + i), () -> SparedParley.term(level, n)));
+		}
+		menu(player, speaker, words("talks.term"), answers);
+	}
+
+	private static void shooter(ServerLevel level, ServerPlayer player, LivingEntity speaker) {
+		if (!SparedParley.yielded(level)) {
+			return;
+		}
+		menu(player, speaker, words("shooter"), List.of(new Answer(you("shooter_who"), () -> menu(player, speaker, words("shooter.who", name(level, SparedFolk.LORD)), List.of(
+			new Answer(you("shooter_letter"), () -> {
+				SparedParley.letter(level, player);
+				tell(level, player, speaker, "shooter.letter");
+			}))))));
+	}
+
 	private static void lord(ServerLevel level, ServerPlayer player, LivingEntity speaker, Standing now) {
 		List<Answer> answers = new ArrayList<>();
+		parley(level, player, speaker, now, Side.EAST, answers);
 		answers.add(new Answer(you("why_roll"), () -> tell(level, player, speaker, "lord.why")));
 		answers.add(new Answer(you("about", name(level, SparedFolk.HEAD)), () -> tell(level, player, speaker, "lord.head", name(level, SparedFolk.HEAD))));
 		if (home(level, SparedFolk.LORD)) {
@@ -210,6 +256,18 @@ public final class SparedTalk {
 	// ---------------------------------------------------------------- the west
 
 	private static void head(ServerLevel level, ServerPlayer player, LivingEntity speaker, Standing now) {
+		List<Answer> talks = new ArrayList<>();
+		parley(level, player, speaker, now, Side.WEST, talks);
+		if (!talks.isEmpty() && !now.hunted) {
+			// (what matters most first, and whatever they came for after it)
+			talks.add(new Answer(you("something_else"), () -> town(level, player, speaker, SparedBook.of(player))));
+			menu(player, speaker, words("head.talks"), talks);
+			return;
+		}
+		town(level, player, speaker, now);
+	}
+
+	private static void town(ServerLevel level, ServerPlayer player, LivingEntity speaker, Standing now) {
 		if (now.side == Side.WEST) {
 			job(level, player, speaker, now, Side.WEST, new Answer(you("about", name(level, SparedFolk.LORD)), () -> tell(level, player, speaker, "head.lord", name(level, SparedFolk.LORD))));
 			return;

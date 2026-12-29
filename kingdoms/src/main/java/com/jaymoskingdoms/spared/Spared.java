@@ -42,6 +42,7 @@ public final class Spared {
 		SparedGate.register();
 		SparedRoad.register();
 		SparedFoundry.register();
+		SparedParley.register();
 		ServerLivingEntityEvents.AFTER_DEATH.register(SparedLaw::slew);
 		ServerLifecycleEvents.SERVER_STARTED.register(SparedPlan::begin);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
@@ -51,6 +52,7 @@ public final class Spared {
 			SparedGate.clear();
 			SparedRoad.clear();
 			SparedFoundry.clear();
+			SparedParley.clear();
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Spared::tick);
 	}
@@ -76,6 +78,7 @@ public final class Spared {
 			SparedGate.tick(level, land);
 			SparedRoad.tick(level, land);
 			SparedFoundry.tick(level, land);
+			SparedParley.tick(level, land);
 		}
 	}
 
