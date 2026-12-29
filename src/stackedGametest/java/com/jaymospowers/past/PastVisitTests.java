@@ -85,6 +85,33 @@ public class PastVisitTests {
 		}).thenSucceed();
 	}
 
+	/** What a snuffer puts out goes to the Guttering, whose land is there to wake on and to walk to the candle over. */
+	@GameTest(maxTicks = 4000)
+	public void theGutteringHoldsWhatsPutOut(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel(), there = level.getServer().getLevel(Guttering.LEVEL);
+		helper.assertTrue(there != null, "there's no Guttering");
+		var zombie = helper.spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
+		var cow = helper.spawn(net.minecraft.world.entity.EntityTypes.COW, new BlockPos(3, 2, 1));
+		int before = there.getAttachedOrElse(Guttering.PUT_OUT, List.of()).size();
+		ItemStack snuffer = new ItemStack(Snuffer.ITEM), taken = new ItemStack(Snuffer.TAKEN);
+		snuffer.getItem().hurtEnemy(snuffer, zombie, cow);
+		helper.assertTrue(zombie.isRemoved() && there.getAttachedOrElse(Guttering.PUT_OUT, List.of()).size() == Math.min(40, before + 1), "the zombie wasn't put out: spared " + Snuffer.spared(zombie, cow) + ", small " + Snuffer.small(zombie)
+			+ ", removed " + zombie.isRemoved() + ", " + zombie.getHealth() + " of " + zombie.getMaxHealth() + ", name " + zombie.getCustomName() + ", tags " + zombie.entityTags());
+		taken.getItem().hurtEnemy(taken, cow, cow);
+		helper.assertTrue(cow.isRemoved() && there.getAttachedOrElse(Guttering.PUT_OUT, List.of()).size() == Math.min(40, before + 1), "a taken snuffer puts things out for good, and nowhere else");
+		BlockPos wake = GutterLand.near(700 * Guttering.PIECE, 0);
+		helper.onEachTick(() -> {
+			if (level.getGameTime() % 20 == 0) {
+				PastVisits.keep(there, Vec3.atCenterOf(wake));
+			}
+		});
+		helper.succeedWhen(() -> {
+			LevelChunk chunk = there.getChunkSource().getChunkNow(wake.getX() >> 4, wake.getZ() >> 4);
+			helper.assertTrue(chunk != null, "not laid yet");
+			helper.assertTrue(!chunk.getBlockState(wake.below()).isAir() && chunk.getBlockState(wake).isAir() && chunk.getBlockState(wake.above()).isAir(), "nowhere to stand");
+		});
+	}
+
 	private static CompletableFuture<PastSection> stood(BlockPos pos, int day) {
 		return PastDays.stood(ChunkPos.pack(pos.getX() >> 4, pos.getZ() >> 4), SectionPos.blockToSectionCoord(pos.getY()), day);
 	}
