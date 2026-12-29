@@ -21053,3 +21053,27 @@ Built, and its test passes; not seen in play. The name may still change (`lang/p
 - The lord and the witch are harder to kill with it on (240 and 200 health). A tyrant saved with the world has his on again after a restart.
 - A wreath and suit on somebody in armour are drawn over the armour, on a mob as on a player.
 - Tested in game tests (`VillainWreathsTests`, `WrothTests`); not played.
+
+## 0.40.14 (2026-12-29): The four wreaths villains had first can call you too (#4383)
+
+- **Crimson Wrath, Amber Dread, Ochre Avarice and Ashen Eclipse** come to somebody by what they've done, as the other five do, but only once
+  they're free: not while their villain, the Gatekeeper or a player has them. Without Kingdoms (and MCA for two of them) they're free from the start.
+- **What draws them** (`WreathDeeds`; never told to anybody): fire for Wrath, lightning and storms for Dread, blood for Avarice, death and the
+  deep dark for Eclipse. Four or five kinds each beside the lightning Dread shares with Mercy, and no one kind can do it in under three days.
+- **Eclipse calls only those who have died in the deep dark**, or been left for dead there.
+- **In a hardcore world**, a death that would have been your last has an even chance of being answered by Eclipse (`WreathCalls.raises`, from
+  `Mortality`): you get up where you fell, whole, at half your health, with it on and bonded (unless three
+  other things you wear or hold are bonded already: then you let one go first, as ever). Only while nobody has it, never to somebody who
+  carries another wreath, and never from an execution, lava, the void or a beheading. What was in the amulet slot goes to the pack.
+- It heals whatever was killing you too: a body cut in two, venom, wet lungs, withering. A weapon stuck in you falls at your feet.
+- Tested in game tests (`WreathCallsTests`); not played, and never tried in a real hardcore world.
+
+## 0.40.15 (2026-12-29): twenty rings of power (#4388)
+
+- **Twenty rings** after Hummel009's The Rings of Power (GPL v3, its pictures, our names): baubles for either ring slot, epic, found and never made, and nothing till a rest bonds them. There is one of each in the world: while it's out no other is found, and one destroyed can be found again.
+- The **Unseen Band** hides you, the **Emberheart Ring** keeps fire off and the **High Wind Ring** gives Speed II and Jump Boost II, as in the mod. The **Calm Sea Ring** breathes under water and heals slowly in it.
+- **Seven patrons' rings**: dig a tenth faster, a little less hurt, and something of the patron's own (slower hunger, half the wear, less hurt while wet, harder arrows, less from the undead, healing under the sun, half from blasts).
+- **Nine dead kings' rings**: hit half a heart harder and something of the king's own (weakness, cold, an outline on whoever hurts you, harder below half health, poison, unnoticed in the dark, harder from the saddle, a great fifth hit, harder wolves). Always cursed as they're found; the Unseen Band always clings.
+- **Every ring wakes** when you're hurt to below a quarter health: four more hearts and quick healing for 10 seconds, once a Minecraft day.
+- Emberheart in bastion treasure, Calm Sea in sunken palaces and buried treasure, High Wind in harpy nests and End city treasure (1 chest in 12); the rest come with Jaymo's Kingdoms.
+- `baubles/rings/` (PowerRing, PowerRingItem, PowerRings, RingEffects, three mixins), `Baubles.RING_SLOTS`; docs/Power-Rings.md; credits screen, LICENSE and pack page. Game tests in `PowerRingTests`. Not played: the look on the hand, the chest rates and the balance are unseen.

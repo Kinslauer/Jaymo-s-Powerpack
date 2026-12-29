@@ -21,6 +21,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
 import net.minecraft.stats.StatsCounter;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.damagesource.DamageSource;
@@ -33,7 +34,11 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.bee.Bee;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.animal.golem.SnowGolem;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -43,8 +48,8 @@ import org.jspecify.annotations.Nullable;
  * What draws a wreath to somebody: things they've done that belong to its element. Never said and never shown: nobody is told what they did,
  * nor that it counted. Enough of them ({@link #ENOUGH}) and the wreath comes in a dream ({@link WreathCalls}).
  * <p>
- * Only the five a player is meant to be called by count: Verdant Resolve, Azure Hope, Indigo Mercy, Violet Devotion and Starlight Dawn. The
- * villains' four stay silent.
+ * The four that villains had first (Crimson Wrath, Amber Dread, Ochre Avarice and Ashen Eclipse) count from the start as the others do, but
+ * call only once they're out in the world. Eclipse goes besides by where somebody died ({@link #DARK}).
  * <p>
  * A deed counts for {@link #A_DAY} at most in one day, so a wreath goes by a life lived its way, not by one thing done over and over. Things
  * the game keeps count of already (crops planted, blocks flown) are read off that count now and then, from the first time we see somebody.
@@ -64,6 +69,10 @@ public final class WreathDeeds {
 	private static final int COLD_NIGHT = 3000, WARM_NIGHT = 3000;
 	/** Restoration: the ticks of a night watched through under the sky. */
 	private static final int WATCH = 6000;
+	/** Lightning: the ticks out under a thunderstorm. Death: the ticks in the deep dark. */
+	private static final int STORMED = 2400, DEEP = 2400;
+	/** Blood: with this much health left (points) or less, somebody has lost enough of it. */
+	private static final float BLED_WHITE = 4.0F;
 	private static final double COMPANION = 6.0, HIGH_ABOVE_SEA = 180.0;
 
 	/** The things that count, each for one wreath or more. */
@@ -75,13 +84,22 @@ public final class WreathDeeds {
 		CURED(40, SigilWreath.HOPE, SigilWreath.DAWN), RAISED(20, SigilWreath.HOPE, SigilWreath.DAWN), DROWNING(40, SigilWreath.HOPE),
 		FISHED(2, SigilWreath.HOPE), SWUM(1, SigilWreath.HOPE), DROWNED(3, SigilWreath.HOPE),
 		// air
-		FLOWN(1, SigilWreath.MERCY), LIGHTNING(40, SigilWreath.MERCY), CAUGHT(30, SigilWreath.MERCY), PHANTOM(5, SigilWreath.MERCY),
+		FLOWN(1, SigilWreath.MERCY), LIGHTNING(40, SigilWreath.MERCY, SigilWreath.DREAD), CAUGHT(30, SigilWreath.MERCY), PHANTOM(5, SigilWreath.MERCY),
 		BEES(8, SigilWreath.MERCY), HEIGHT(10, SigilWreath.MERCY),
 		// ice
 		FROZEN(40, SigilWreath.DEVOTION), WARMED(40, SigilWreath.DEVOTION), TAMED(25, SigilWreath.DEVOTION), BRED(8, SigilWreath.DEVOTION),
 		STRAY(3, SigilWreath.DEVOTION), SNOWMAN(15, SigilWreath.DEVOTION),
 		// restoration
-		UNDEAD(1, SigilWreath.DAWN), WATCHED(30, SigilWreath.DAWN), RAID(40, SigilWreath.DAWN);
+		UNDEAD(1, SigilWreath.DAWN), WATCHED(30, SigilWreath.DAWN), RAID(40, SigilWreath.DAWN),
+		// fire
+		LAVA(35, SigilWreath.WRATH), BURNT(2, SigilWreath.WRATH), KINDLED(1, SigilWreath.WRATH), BLAZE(4, SigilWreath.WRATH), GHAST(5, SigilWreath.WRATH),
+		// lightning (and being struck by it, above)
+		STORM(40, SigilWreath.DREAD), BOLT(10, SigilWreath.DREAD), CHARGED(30, SigilWreath.DREAD), ROD(5, SigilWreath.DREAD),
+		// blood
+		BLED(25, SigilWreath.AVARICE), PERSON(20, SigilWreath.AVARICE), SLAUGHTER(1, SigilWreath.AVARICE), RAW(4, SigilWreath.AVARICE),
+		// death
+		SLAIN(1, SigilWreath.ECLIPSE), WITHERED(20, SigilWreath.ECLIPSE), WITHER_SKELETON(4, SigilWreath.ECLIPSE), WITHER(40, SigilWreath.ECLIPSE),
+		DEPTHS(30, SigilWreath.ECLIPSE);
 
 		final int worth;
 		final List<SigilWreath> wreaths;
@@ -106,7 +124,11 @@ public final class WreathDeeds {
 		// (centimetres: every 50 blocks swum, every 100 flown)
 		new Counted(Deed.SWUM, 5_000, stats -> custom(stats, Stats.SWIM_ONE_CM)),
 		new Counted(Deed.FLOWN, 10_000, stats -> custom(stats, Stats.AVIATE_ONE_CM) + custom(stats, Stats.FLY_ONE_CM)),
-		new Counted(Deed.RAID, 1, stats -> custom(stats, Stats.RAID_WIN)));
+		new Counted(Deed.RAID, 1, stats -> custom(stats, Stats.RAID_WIN)),
+		new Counted(Deed.KINDLED, 4, stats -> used(stats, List.of(Items.FLINT_AND_STEEL, Items.FIRE_CHARGE))),
+		new Counted(Deed.ROD, 1, stats -> used(stats, Items.LIGHTNING_ROD.asList())),
+		new Counted(Deed.RAW, 1, stats -> used(stats, List.of(Items.BEEF, Items.PORKCHOP, Items.MUTTON, Items.CHICKEN, Items.RABBIT))),
+		new Counted(Deed.SLAIN, 10, stats -> custom(stats, Stats.MOB_KILLS)));
 
 	/** On a player: what each wreath has counted ("azure_hope"), kept through death. */
 	public static final AttachmentType<Map<String, Integer>> COUNT = AttachmentRegistry.create(JaymosPowers.id("wreath_deeds"),
@@ -118,9 +140,14 @@ public final class WreathDeeds {
 	public static final AttachmentType<Map<String, Integer>> TODAY = AttachmentRegistry.create(JaymosPowers.id("wreath_deeds_today"),
 		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.INT)).copyOnDeath());
 
-	/** What's going on round somebody just now: the ticks of tonight so far, and whom they're carrying. */
+	/** On a player: they have died in the deep dark, or been left for dead there, kept through death. Ashen Eclipse calls nobody else. */
+	public static final AttachmentType<Boolean> DARK = AttachmentRegistry.create(JaymosPowers.id("wreath_dark_death"),
+		builder -> builder.persistent(Codec.BOOL).copyOnDeath());
+
+	/** What's going on round somebody just now: the ticks of tonight so far, of storm and of the deep dark, whether they're in lava, and whom they're carrying. */
 	private static final class Night {
-		int frozen, warm, watched;
+		int frozen, warm, watched, storm, deep;
+		boolean lava;
 		@Nullable UUID carried;
 		boolean drowning;
 	}
@@ -136,10 +163,21 @@ public final class WreathDeeds {
 					did(player, Deed.FALL);
 				} else if (source.is(DamageTypes.LIGHTNING_BOLT)) {
 					did(player, Deed.LIGHTNING);
+				} else if (source.is(DamageTypes.WITHER)) {
+					did(player, Deed.WITHERED);
+				}
+				if (taken > 0.0F && player.getHealth() <= BLED_WHITE) {
+					did(player, Deed.BLED);
 				}
 			}
 		});
 		ServerLivingEntityEvents.AFTER_DEATH.register(WreathDeeds::killed);
+		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			if (entity instanceof ServerPlayer player) {
+				fell(player);
+			}
+		});
+		Downed.WENT_DOWN_LISTENERS.add((player, source) -> did(player, Deed.BLED));
 		Downed.BROUGHT_ROUND_LISTENERS.add((player, body) -> did(player, Deed.RAISED));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> NIGHTS.remove(handler.player.getUUID()));
 	}
@@ -190,6 +228,17 @@ public final class WreathDeeds {
 		player.setAttached(COUNT, Map.copyOf(count));
 	}
 
+	/** {@code player} has died where they are, or been left for dead there. */
+	public static void fell(ServerPlayer player) {
+		if (!player.isCreative() && deepDark(player)) {
+			player.setAttached(DARK, true);
+		}
+	}
+
+	private static boolean deepDark(ServerPlayer player) {
+		return player.level().getBiome(player.blockPosition()).is(Biomes.DEEP_DARK);
+	}
+
 	private static void killed(LivingEntity body, DamageSource source) {
 		if (!(source.getEntity() instanceof ServerPlayer player) || body == player) {
 			return;
@@ -203,6 +252,26 @@ public final class WreathDeeds {
 			did(player, Deed.PHANTOM);
 		} else if (body.is(EntityTypes.STRAY)) {
 			did(player, Deed.STRAY);
+		} else if (body.is(EntityTypes.BLAZE)) {
+			did(player, Deed.BLAZE);
+		} else if (body.is(EntityTypes.GHAST)) {
+			did(player, Deed.GHAST);
+		} else if (body.is(EntityTypes.WITHER_SKELETON)) {
+			did(player, Deed.WITHER_SKELETON);
+		} else if (body.is(EntityTypes.WITHER)) {
+			did(player, Deed.WITHER);
+		} else if (body instanceof Creeper creeper && creeper.isPowered()) {
+			did(player, Deed.CHARGED);
+		} else if (body instanceof AbstractVillager || body instanceof ServerPlayer) {
+			did(player, Deed.PERSON);
+		} else if (body instanceof Animal) {
+			did(player, Deed.SLAUGHTER);
+		}
+		if (body.isOnFire()) {
+			did(player, Deed.BURNT);
+		}
+		if (source.is(DamageTypeTags.IS_LIGHTNING)) {
+			did(player, Deed.BOLT);
 		}
 	}
 
@@ -305,6 +374,23 @@ public final class WreathDeeds {
 		if (sky && at.getY() >= level.getSeaLevel() + HIGH_ABOVE_SEA && !player.getAttachedOrElse(TODAY, Map.of()).containsKey(Deed.HEIGHT.name())) {
 			did(player, Deed.HEIGHT);
 		}
+		if (level.isThundering() && sky && (night.storm += LOOK_EVERY) >= STORMED) {
+			night.storm = 0;
+			did(player, Deed.STORM);
+		}
+		if (deepDark(player) && (night.deep += LOOK_EVERY) >= DEEP) {
+			night.deep = 0;
+			did(player, Deed.DEPTHS);
+		}
+		// (out of it, and no longer burning)
+		if (player.isInLava()) {
+			night.lava = !Downed.isDowned(player);
+		} else if (night.lava && !player.isOnFire()) {
+			night.lava = false;
+			if (!Downed.isDowned(player)) {
+				did(player, Deed.LAVA);
+			}
+		}
 		carrying(player, night);
 	}
 
@@ -372,6 +458,14 @@ public final class WreathDeeds {
 		int sum = 0;
 		for (var item : BuiltInRegistries.ITEM.getTagOrEmpty(what)) {
 			sum += stats.getValue(Stats.ITEM_USED, item.value());
+		}
+		return sum;
+	}
+
+	private static int used(StatsCounter stats, List<Item> items) {
+		int sum = 0;
+		for (Item item : items) {
+			sum += stats.getValue(Stats.ITEM_USED, item);
 		}
 		return sum;
 	}
