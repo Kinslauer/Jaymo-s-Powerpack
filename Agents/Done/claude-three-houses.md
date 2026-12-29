@@ -1,5 +1,5 @@
 ---
-status: running
+status: done
 task: The three houses of the adventurers' guild (RPG ports, patch 1)
 branch: claude/three-houses
 with: 
@@ -21,3 +21,6 @@ owns:
 
 ## Done
 All of patch 1 is in draft PR #4374: houses and banners, the steward's pick, standing, greetings, prices, the ledger page. Tiers 1 to 4 had no banners in their drawings, so all eight tiers now have a pair by the door. Built and checked; not played.
+
+## Notes
+- 2026-12-28 22:21 PR #4374 is merged into master; moved to Agents/Done.
