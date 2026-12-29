@@ -39,7 +39,8 @@ public final class FarwatchStation {
 	/** The rock's half width and half height, and the hall's inside it. */
 	private static final int ROCK = 22, ROCK_HIGH = 13, HALL = 14, HALL_HIGH = 8;
 	/** The hall's floor, under the rock's middle, and the doorway's half width and height. */
-	private static final int FLOOR = -3, DOOR = 2, DOOR_HIGH = 4;
+	static final int FLOOR = -3;
+	private static final int DOOR = 2, DOOR_HIGH = 4;
 	/** It's raised with somebody this near, its light is seen from this far, and they're in with somebody this near (blocks). */
 	private static final double RAISES = 220.0, SEEN = 500.0, IN = 56.0, OUT = 90.0;
 	/** Whether one of them is away looking, each day. */
@@ -134,6 +135,13 @@ public final class FarwatchStation {
 		HOME.clear();
 	}
 
+	/** {@code who} has come in, and goes when the rest do. */
+	static void home(Farwatch.Who who) {
+		if (!HOME.contains(who)) {
+			HOME.add(who);
+		}
+	}
+
 	/** Whether {@code who} is out looking today. */
 	private static boolean away(MinecraftServer server, Farwatch.Who who) {
 		long day = server.overworld().getGameTime() / DAY;
@@ -147,7 +155,7 @@ public final class FarwatchStation {
 		for (Farwatch.Who who : Farwatch.Who.values()) {
 			boolean gone = Farwatch.roll(server).gone(who);
 			lamp(space, centre, who, !gone);
-			if (gone || Farwatch.ABOUT.containsKey(who) || away(server, who)) {
+			if (gone || Farwatch.ABOUT.containsKey(who) || away(server, who) || PassTheBread.away(server, who)) {
 				continue;
 			}
 			double a = place(who);
