@@ -1189,6 +1189,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (goblin extras) the engineer's hammer and its robot, the decoy, the mushroom ale
 		GoblinRobot.init();
 		GoblinDecoy.register();
+		// a realm at war sends a scout drone after a stranger over its border
+		ScoutDrones.register();
 		DrunkGoblins.register();
 		Golemworks.register();
 		// (0.7.351) the Skeleton Lord, asleep in some of the rogue golems' lairs

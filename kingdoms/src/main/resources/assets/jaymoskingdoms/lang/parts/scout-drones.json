@@ -1,0 +1,7 @@
+{
+  "entity.jaymoskingdoms.scout_drone": "Scout Drone",
+  "item.jaymoskingdoms.scout_core": "Scout Core",
+  "item.jaymoskingdoms.scout_core.from": "Sent by %s",
+  "item.jaymoskingdoms.scout_core.throw": "Use it to throw it back. They'll take the hint.",
+  "message.jaymoskingdoms.scout_core.dead": "It has nowhere to fly home to."
+}
