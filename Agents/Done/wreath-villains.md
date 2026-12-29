@@ -14,3 +14,6 @@ owns:
 - Andy: "merge it, then start on step 4" (docs/Farwatch-Wreaths-Plan.md). 4a, the druid and the mage, is merged (#4373).
 - Lore paragraph "The four who took theirs": Andy approved it, and merging #4378 once its checks pass (2026-12-28).
 - Left for a PR of its own: the villains' deeds, Eclipse's deep-dark call, hardcore rising.
+
+## Notes
+- 2026-12-29 05:17 PR #4378 is merged into master; moved to Agents/Done.
