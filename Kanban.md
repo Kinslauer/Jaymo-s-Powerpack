@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-29 07:34). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-29 08:01). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -28,6 +28,7 @@ kanban-plugin: board
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 - [ ] [[Agents/teaser-city-in-game|teaser-city-in-game]] · 💻 Odysseus · #4053 · in-review
 - [ ] [[Agents/wreath-beam|wreath-beam]] · 💻 Odysseus · #4389 · in-review
+- [ ] [[Agents/wreath-blocks|wreath-blocks]] · 💻 Odysseus · #4392 · in-review
 - [ ] [[Agents/wreath-flight|wreath-flight]] · 💻 Odysseus · #4387 · in-review
 
 
