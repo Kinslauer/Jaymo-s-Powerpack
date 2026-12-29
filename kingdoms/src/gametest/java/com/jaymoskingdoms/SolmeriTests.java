@@ -33,6 +33,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.Vec3;
@@ -102,10 +103,17 @@ public final class SolmeriTests {
 		WorldTiers.set(player, in ? WorldTiers.Tier.HEARTH : WorldTiers.Tier.BORDERLANDS);
 	}
 
+	/** How many visitors there have been: a name for each. */
+	private static final java.util.concurrent.atomic.AtomicInteger VISITORS = new java.util.concurrent.atomic.AtomicInteger();
+
+	/**
+	 * A player in survival at {@code at}, under a name nobody else has. A party is kept by its members' names, so when they were all called
+	 * the same, one test's party had every visitor after it in it: whoever of them stood near was given another test's tale too.
+	 */
 	public static ServerPlayer visitor(final GameTestHelper helper, final Vec3 at) {
 		// (the helper's own mock players are always in creative, whom the Solmeri leave alone)
 		final ServerLevel level = helper.getLevel();
-		final CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "visitor"), false);
+		final CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "visitor" + VISITORS.incrementAndGet()), false);
 		final ServerPlayer player = new ServerPlayer(level.getServer(), level, cookie.gameProfile(), cookie.clientInformation());
 		final Connection connection = new Connection(PacketFlow.SERVERBOUND);
 		new EmbeddedChannel(connection);
@@ -483,6 +491,56 @@ public final class SolmeriTests {
 		check(helper, !GravitasPlayers.takeoff(player, SolmeriFlight.TAKEOFF_GRACE), "took off twice");
 		helper.getLevel().getServer().getPlayerList().remove(player);
 		helper.succeed();
+	}
+
+	/** Double-tapped Jump takes one with the gold up from the water, a dive back in ends the flight, and out at sea the next may still begin. */
+	@GameTest(maxTicks = 100)
+	public void theyTakeOffFromTheWater(final GameTestHelper helper) {
+		floor(helper);
+		final Vec3 under = new Vec3(4.5, 1.0, 4.5), over = new Vec3(4.5, 5.5, 4.5);
+		tank(helper, Blocks.GLASS, Blocks.WATER);
+		final ServerPlayer player = visitor(helper, under);
+		Heritage.set(player, Heritage.Kind.SOLMERI);
+		wet(helper, player, under, 1);
+		check(helper, player.isInWater() && !GravitasPlayers.flying(player), "in the water, on nothing");
+		GravitasPlayers.toggle(player);
+		check(helper, GravitasPlayers.flying(player), "they can't take off under water");
+		helper.runAfterDelay(4L, () -> {
+			check(helper, GravitasPlayers.flying(player), "the water ended a flight begun in it");
+			wet(helper, player, over, WaterTakeOff.DRY_TICKS + 1);
+		});
+		helper.runAfterDelay(8L, () -> {
+			check(helper, GravitasPlayers.flying(player) && !player.isInWater(), "out of the water they stopped flying");
+			wet(helper, player, under, 1);
+		});
+		helper.runAfterDelay(12L, () -> {
+			check(helper, player.isInWater() && !GravitasPlayers.flying(player), "a dive didn't end the flight");
+			GravitasPlayers.toggle(player);
+			check(helper, GravitasPlayers.flying(player), "come down on the water, they can't take off again");
+			tank(helper, Blocks.AIR, Blocks.AIR);
+			helper.getLevel().getServer().getPlayerList().remove(player);
+			helper.succeed();
+		});
+	}
+
+	/** A glass tank, three blocks deep in {@code fill}, or gone. */
+	private static void tank(final GameTestHelper helper, final Block wall, final Block fill) {
+		for (int x = 3; x <= 5; x++) {
+			for (int z = 3; z <= 5; z++) {
+				for (int y = 1; y <= 3; y++) {
+					helper.setBlock(new BlockPos(x, y, z), x == 4 && z == 4 ? fill : wall);
+				}
+			}
+		}
+	}
+
+	/** {@code player} is at {@code at}, {@code ticks} later, and knows whether that's in the water. */
+	private static void wet(final GameTestHelper helper, final ServerPlayer player, final Vec3 at, final int ticks) {
+		final Vec3 to = helper.absoluteVec(at);
+		player.setPos(to.x, to.y, to.z);
+		player.setOnGround(false);
+		player.tickCount += ticks;
+		player.baseTick();
 	}
 
 	/** One who comes to test a player's arms: turned away it is talked about, beaten it is worth a win, and losing costs a step for a day. */
@@ -1213,6 +1271,20 @@ public final class SolmeriTests {
 		check(helper, blocked.isEmpty(), "nobody could stand at: %s", blocked);
 		check(helper, ridge, "there is no ridge to sit on");
 		check(helper, coat, "there is no coat on the wall");
+		helper.succeed();
+	}
+
+	/** Two of the tests' visitors in a party leave the rest of them out of it. */
+	@GameTest
+	public void aVisitorIsInNobodyElsesParty(final GameTestHelper helper) {
+		floor(helper);
+		final ServerPlayer host = visitor(helper, new Vec3(1.5, 1.0, 1.5)), mate = visitor(helper, new Vec3(3.5, 1.0, 1.5)), other = visitor(helper, new Vec3(5.5, 1.0, 1.5));
+		powers("com.jaymoskingdoms.Parties", "join", host, mate);
+		check(helper, Parties.allied(host, mate), "the two are in no party");
+		check(helper, !Parties.allied(host, other) && Parties.members(other).size() == 1, "a visitor is in the others' party");
+		for (final ServerPlayer p : List.of(host, mate, other)) {
+			helper.getLevel().getServer().getPlayerList().remove(p);
+		}
 		helper.succeed();
 	}
 

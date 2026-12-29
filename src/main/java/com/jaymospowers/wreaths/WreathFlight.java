@@ -194,7 +194,17 @@ public final class WreathFlight {
 
 	/** Whether {@code player} may fly on a wreath right now (either side). */
 	public static boolean eligible(Player player) {
-		if (!WindFlight.canFly(player) || player.isFallFlying() || WreathHolds.is(player, WreathHolds.Kind.CRYSTAL)) {
+		return WindFlight.canFly(player) && borne(player);
+	}
+
+	/** Whether {@code player} may take off on a wreath right now, from under water too (either side). */
+	public static boolean mayTakeOff(Player player) {
+		return WindFlight.canTakeOff(player) && borne(player);
+	}
+
+	/** Whether a charged wreath would hold {@code player} up. */
+	private static boolean borne(Player player) {
+		if (player.isFallFlying() || WreathHolds.is(player, WreathHolds.Kind.CRYSTAL)) {
 			return false;
 		}
 		SigilWreath wreath = SigilWreaths.working(player);
@@ -210,13 +220,16 @@ public final class WreathFlight {
 			stop(player);
 			return;
 		}
-		if (!eligible(player)) {
+		State was = player.getAttached(STATE);
+		if (!(was == null ? mayTakeOff(player) : eligible(player))) {
 			stop(player);
 			return;
 		}
+		if (was == null) {
+			com.jaymospowers.core.WaterTakeOff.begin(player);
+		}
 		int clamped = Mth.clamp(gear, 0, maxGear(player));
 		boolean fast = clamped > 0 && cruising;
-		State was = player.getAttached(STATE);
 		if (was == null || was.gear != clamped || was.cruising != fast) {
 			player.setAttached(STATE, new State(clamped, fast));
 		}

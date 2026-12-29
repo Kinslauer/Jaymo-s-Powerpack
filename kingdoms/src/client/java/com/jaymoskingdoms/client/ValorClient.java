@@ -4,6 +4,7 @@ import com.jaymoskingdoms.client.hud.HudZones;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Valor;
 import com.jaymoskingdoms.ValorWings;
+import com.jaymoskingdoms.WaterTakeOff;
 import com.jaymoskingdoms.Vampires;
 import com.mojang.blaze3d.platform.InputConstants;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
@@ -133,12 +134,16 @@ public final class ValorClient {
 		if (jump && !jumpWas && minecraft.gui.screen() == null && data != null && ValorWings.canFly(data)) {
 			if ((flying || !player.onGround()) && !player.getAbilities().mayfly && !player.isPassenger() && player.tickCount - lastTap <= DOUBLE_TAP) {
 				send(2);
+				if (!flying) {
+					WaterTakeOff.begin(player);
+				}
 				lastTap = -100;
 			} else {
 				lastTap = player.tickCount;
 			}
 		}
 		jumpWas = jump;
+		boolean rising = WaterTakeOff.rising(player);
 		if (!flying || data == null || player.isPassenger()) {
 			return;
 		}
@@ -156,7 +161,7 @@ public final class ValorClient {
 		if (want.lengthSqr() > 1.0) {
 			want = want.normalize();
 		}
-		want = want.scale(speed).add(0.0, jump ? ValorWings.FLY_CLIMB : shift ? -ValorWings.FLY_CLIMB : 0.0, 0.0);
+		want = want.scale(speed).add(0.0, jump || rising && !shift ? ValorWings.FLY_CLIMB : shift ? -ValorWings.FLY_CLIMB : 0.0, 0.0);
 		player.setDeltaMovement(player.getDeltaMovement().lerp(want, FLY_EASE));
 	}
 

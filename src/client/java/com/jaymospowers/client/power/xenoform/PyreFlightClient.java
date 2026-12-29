@@ -56,9 +56,10 @@ public final class PyreFlightClient {
 			flying = false;
 			return;
 		}
-		if (!WindFlight.canFly(player) || player.isFallFlying()) {
+		if (!WindFlight.canTakeOff(player) || player.isFallFlying()) {
 			return;
 		}
+		com.jaymospowers.core.WaterTakeOff.begin(player);
 		flying = true;
 		owner = player;
 		cruising = false;
