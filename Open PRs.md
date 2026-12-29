@@ -1,14 +1,14 @@
 ---
-updated: 2026-12-28 22:11
+updated: 2026-12-28 22:15
 ---
 # Open PRs
 
-1 open, as of 2026-12-28 22:11. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+1 open, as of 2026-12-28 22:15. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4374](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4374) The three houses: every guild tavern flies one's colours, and each has its own opinion of you (draft)
 - **Branch:** `claude/three-houses` · **Updated:** 2026-12-29 (today)
-- **Checks:** ⏳ 2 of 9 running
+- **Checks:** ⏳ 1 of 9 running
 - **Agent:** [[claude-three-houses]]
 
 ## Work with no PR
