@@ -3,9 +3,11 @@ package com.jaymospowers.past;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.compat.DhBand;
 import com.jaymospowers.power.zfighter.mixin.PangaeaChunkMapAccessor;
+import com.jaymospowers.power.zfighter.pangaea.PangaeaDisk;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumSet;
@@ -98,7 +100,9 @@ public final class PastLand extends ChunkGenerator {
 			return CompletableFuture.completedFuture(this.bare(chunk));
 		}
 		int shift = shift(home), many = chunk.getSectionsCount(), low = chunk.getMinSectionY();
-		return now(home, chunk.getPos(), low + shift, many).thenCompose(now -> {
+		CompletableFuture<Now> as = PastAges.same(pos, day, PastDays.today()) ? now(home, chunk.getPos(), low + shift, many)
+			: CompletableFuture.supplyAsync(() -> lying(home, chunk.getPos(), PastAges.land(pos, day), low + shift, many), net.minecraft.util.Util.ioPool());
+		return as.thenCompose(now -> {
 			// (looked for after the land as it is now was read: what changes in between is copied before it does)
 			List<CompletableFuture<@Nullable PastSection>> was = new ArrayList<>(many);
 			for (int i = 0; i < many; i++) {
@@ -201,24 +205,34 @@ public final class PastLand extends ChunkGenerator {
 			}
 			return CompletableFuture.completedFuture(new Now(sections, List.of(), true));
 		}
-		return map.read(pos).thenApplyAsync(saved -> {
-			LevelChunkSection[] sections = new LevelChunkSection[many];
-			CompoundTag tag = saved.orElse(null);
-			if (tag == null || !tag.getStringOr("Status", "").equals("minecraft:full")
-				|| NbtUtils.getDataVersion(tag, 0) != SharedConstants.getCurrentVersion().dataVersion().version()) {
-				return new Now(sections, List.of(), false);
+		return map.read(pos).thenApplyAsync(saved -> saved(home, saved.orElse(null), low, many), net.minecraft.util.Util.backgroundExecutor());
+	}
+
+	/** The same of a chunk of another land than the one that's there now ({@link PastAges}): it lies on the disk as it was left. */
+	private static Now lying(ServerLevel home, ChunkPos pos, int land, int low, int many) {
+		try {
+			return saved(home, PangaeaDisk.read(home.getServer(), pos, land), low, many);
+		} catch (IOException e) {
+			throw new java.io.UncheckedIOException(e);
+		}
+	}
+
+	private static Now saved(ServerLevel home, @Nullable CompoundTag tag, int low, int many) {
+		LevelChunkSection[] sections = new LevelChunkSection[many];
+		if (tag == null || !tag.getStringOr("Status", "").equals("minecraft:full")
+			|| NbtUtils.getDataVersion(tag, 0) != SharedConstants.getCurrentVersion().dataVersion().version()) {
+			return new Now(sections, List.of(), false);
+		}
+		SerializableChunkData chunk = SerializableChunkData.parse(home, PalettedContainerFactory.create(home.registryAccess()), tag);
+		if (chunk == null) {
+			return new Now(sections, List.of(), false);
+		}
+		for (SerializableChunkData.SectionData part : chunk.sectionData()) {
+			if (part.y() >= low && part.y() < low + many) {
+				sections[part.y() - low] = part.chunkSection();
 			}
-			SerializableChunkData chunk = SerializableChunkData.parse(home, PalettedContainerFactory.create(home.registryAccess()), tag);
-			if (chunk == null) {
-				return new Now(sections, List.of(), false);
-			}
-			for (SerializableChunkData.SectionData part : chunk.sectionData()) {
-				if (part.y() >= low && part.y() < low + many) {
-					sections[part.y() - low] = part.chunkSection();
-				}
-			}
-			return new Now(sections, chunk.blockEntities(), false);
-		}, net.minecraft.util.Util.backgroundExecutor());
+		}
+		return new Now(sections, chunk.blockEntities(), false);
 	}
 
 	static void forget(int slot) {

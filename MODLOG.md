@@ -21357,3 +21357,50 @@ Once four worlds have been lost, the next incursion targeting the Overworld befo
 - What you bring out of the city is yours, as before: the one thing a trip is for the days.
 - **How:** `PastVisits.city`, `Future.through`. `PastVisits.TIMES` is for the times to come after it, each with a world of its own that's opened and left as a day's is.
 - Built and game-tested; not played.
+
+## 0.40.46 (2026-12-29): Solmeri: one launch that is the take-off and a super jump (#4425)
+
+- **The keys**: stand still, hold Sneak, hold Jump, and let go whenever you like; there is no orange to hit. You shoot where you look, farther the longer you held.
+- **How far**: up to 40 blocks fully practised, a third of that for a new Solmeri. It is as practised as Dash, and every launch held to the full practises it.
+- It smashes through what Dash breaks, never anything that holds items, and the fall from it never hurts you.
+- Tap Jump once on the way and you fly. Looking level it still lifts you off the ground.
+
+## 0.40.47 (2026-12-29): Solmeri: holding Jump in a fall flies, so no sky dive (#4428)
+
+- Whoever flies by the Solmeri's gold no longer spreads out into a sky dive: its key catches the fall and flies instead. Everyone else keeps it.
+
+## 0.40.48 (2026-12-29): past days - the night of the long defence (#4415)
+
+- **The night of the long defence is on the Waydial's ring of days** (Andy's pick, 2026-12-29), just before the first day. The gate comes out on the road under the Keep; the same rules as a
+  day hold: one thing home, and dying wakes you where you left. It's laid afresh for each visit. The land and the night are Kingdoms'.
+- **How:** `PastVisits.TIMES`, a world of its own (`jaymoskingdoms:long_defence`) opened as a day's is.
+- Built and game-tested; not played.
+
+## 0.40.49 (2026-12-29): The Solmeri's full punch reaches where you aim, up to 64 blocks (#4423)
+
+- **Full charged punch**: lands on whoever or whatever the crosshair is on, up to 64 blocks away, and breaks the ground or wall there.
+- It hits half as hard past arm's reach and a quarter as hard at the far end. A half-drawn one stays short, and the Solmeri's own warriors still throw it close.
+
+## 0.40.50 (2026-12-29): past days - the Tinkerer's long years (#4416)
+
+- **The Tinkerer's city is on the Waydial's ring of days** (Andy's pick, 2026-12-29: "A city still alive, far ahead, where he built his ships before it fell"), at the top, next to the ruined
+  one. White towers with gardens and ladders up the middle, trees and lamps along the streets, parks, people about their morning, ships going over.
+- Over the street from where you come out is his yard: a ship in each of eight berths (the pod, the Dart, the Mule, a Dart half made, the raiders' two, the Patrol's cutter, the Solmeri's
+  copper one) and the big one on its slip. He goes from one to the next, and he talks. Nobody gets into a ship. The chests of parts aren't locked, and one thing goes home as from any day.
+- **How:** `past/YearsLand` (the generator) and `past/TinkererYears`, one of `PastVisits.TIMES`.
+- Built and game-tested; not played.
+
+## 0.40.51 (2026-12-29): past days - older days are thinned when it's all full (#4418)
+
+- **When all the days together pass 5 GB, the older half is thinned to every fifth day** instead of nothing more being kept; the last ten are always whole. A day that's gone leads to the last
+  one before it that's still there, on the ring, by a Chrono's leap and for the Farwatch's cases, and its candle has burnt down.
+- **How:** `PastDays.thins`, `PastStore.thin` (each file of copies written anew beside the old and put in its place, one at a time on the store's own thread).
+- Built and game-tested; not played.
+
+## 0.40.52 (2026-12-29): past days - days before a Pangaea joining (#4421)
+
+- **Days before the lands joined can still be visited** (Andy's pick, 2026-12-29), with the land there was then; and days of the joined land, if it's put back. The day of the joining has the
+  joined land. What you change before a joining reaches today only where the land was kept.
+- **How:** `past/PastAges` notes which land there was from which day; copies and what's been found count only for days with the same land, and land that isn't there now is read where it lies
+  on the disk (`PangaeaDisk.read`).
+- Built and game-tested; not played.

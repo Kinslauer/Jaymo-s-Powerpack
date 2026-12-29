@@ -32306,3 +32306,30 @@ Townsfolk on the Overworld now recognize when four worlds have been lost and the
 ## 0.27.40 (2026-12-29): past days - the old Oskar's look (#4413)
 
 - `farwatch_looks.json` has a seventeenth: `oskar_old`, who keeps the Candlehall at the end of time (Powers `past/Candlehall`). His clothes are drawn by `tools/gen_farwatch_looks.py`.
+
+## 0.27.41 (2026-12-29): Solmeri: one launch to take off or to leap (#4424)
+
+- Stand still, hold Sneak, hold Jump, and let go whenever you like: no orange to hit. Tap Jump once on the way and you fly; don't, and you come down.
+- The ground breaks up under you more the longer you held it, and never takes anything that holds items.
+
+## 0.27.42 (2026-12-29): Solmeri: easier take-offs (#4426)
+
+- **A slower double tap counts**: just over half a second between the two presses of Jump, not a third.
+- **From a run**: double-tap Jump while sprinting and you go straight into a cruise, rising clear of the ground, for as long as you hold Forward or Sprint.
+- **Out of a fall**: hold Jump while falling and you fly. It takes the sky dive's key, so whoever flies by the gold no longer has the sky dive.
+
+## 0.27.43 (2026-12-29): past days - the night of the long defence (#4415)
+
+- **You can stand at the long defence** (Andy's pick, 2026-12-29: "The Keep above the ford, and the sorcerer's legion coming up through the trees. You stand with the defenders"). The film's
+  own ground in real blocks, with the Keep's gate open, its yard and hall to walk in and its walls to stand on, and forest past the edges of it.
+- The line holds the ford in whatever leather, mail and iron it has. The four fight in their pairs, the fifth on his own. The living host comes first, orcs and Warrior-born, in three
+  waves; then the one at the back calls up the dead under lightning, a few at a time, and imps through a rift. One orc is brought to its knees and gets up Varro's. When the last are up the
+  fifth goes for the one at the back, who fades, and what's left goes back into the ground.
+- The five can't fall and the one at the back can't be touched. You can fall. Nobody is named, and nothing is said.
+- **How:** `films/LongDefenceGround` (the film's ground, moved out of the client's `LongDefenceSet`, which plays on it still), `longdefence/LongDefenceLand` (the generator),
+  `LongDefence` (the night) and `LongDefenceFighter`, in the film's skins.
+- Built and game-tested; not played.
+
+## 0.27.44 (2026-12-29): past days - the Tinkerer's long years (#4416)
+
+- What the people of the Tinkerer's city wear (six outfits, `tools/gen_years_clothes.py`), and how he looks in his long years (`farwatch_looks.json`, `FarwatchFolk.dressed`).
