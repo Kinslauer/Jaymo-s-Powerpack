@@ -21163,3 +21163,7 @@ Breaking a falling world while the Gatekeeper still lives now leaves a Heart Sha
 - **Tide-Caller's Diadem** (ocean ruins, their chests and brushed blocks): a head bauble, bonded by a rest. When a friend within 8 blocks is under 60%
   health it mends every hurt friend there and you by 5, or 10 if you're in rain or water. Never a foe. No key. Wait: a minute.
 - Tested in game tests (`FoundRelicsTests`); not played.
+
+## 0.40.26 (2026-12-29): Big powers leave a footprint (#4395)
+
+Chrono leaps to the future (or the Wroth), World Breaking, and World Making now pull the next incursion about half a day nearer per use, capped at five days between two incursions (and never below one day left). Short wormhole hops in the same world do not count. The Farwatch notices and warns you about the footprint, and can be asked about it in conversation.
