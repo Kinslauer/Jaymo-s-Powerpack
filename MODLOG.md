@@ -21475,3 +21475,10 @@ Climb the last root and you're inside: ships welded into ships, one winding hall
 Beaten down by one of its own, you may wake wired to the heart instead. Heave yourself off the wires; your things are in crates in the room down the hall.
 The heart hangs on six cables. Break their clamps one by one from the two walks round it, or give it more power than it can hold: any power, spell, lightning or ultimate counts, blades and fists don't. Every root and cable gone and it holds less. Over half full it flares, so watch for it drawing in.
 When it stops, every soldier and copy drops where it stands and you have two minutes to get out before the whole thing goes, and anyone still in the cells goes with it.
+
+## 0.40.62 (2026-12-29): the Spared: a door to it (#4439)
+
+- The Latchlight and the Waydial open on **the Spared** (Jaymo's Kingdoms) once you've stood there, on the very spot you're on, as with
+  the Wroth. The way to get there first, by its own sun, is the next part.
+- Op test: `/otherworld spared`.
+- Built; not played.
