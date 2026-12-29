@@ -50,6 +50,18 @@ final class FarwatchCommand {
 				c.getSource().sendSuccess(() -> Component.literal("The Farwatch's station is at " + at.toShortString() + " in deep space."), false);
 				return 1;
 			}))
+			.then(Commands.literal("bread").then(Commands.argument("how", StringArgumentType.word())
+				.suggests((c, b) -> SharedSuggestionProvider.suggest(PassTheBread.HOWS, b))
+				.executes(c -> {
+					String how = StringArgumentType.getString(c, "how");
+					if (!PassTheBread.HOWS.contains(how)) {
+						c.getSource().sendFailure(Component.literal("One of " + String.join(", ", PassTheBread.HOWS) + "."));
+						return 0;
+					}
+					PassTheBread.put(c.getSource().getServer(), how);
+					c.getSource().sendSuccess(() -> Component.literal("Vesna and Ondric: " + how + ". (will and warning play at the station's table)"), true);
+					return 1;
+				})))
 			.then(Commands.literal("whole").executes(c -> {
 				Farwatch.set(c.getSource().getServer(), Farwatch.Roll.FULL);
 				c.getSource().sendSuccess(() -> Component.literal("All fourteen of the Farwatch are alive again."), true);
