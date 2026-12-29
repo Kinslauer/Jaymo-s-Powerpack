@@ -47,10 +47,10 @@ public final class FlightProbe implements ModInitializer {
 		ServerChunkEvents.CHUNK_UNLOAD.register((l, c) -> unload.incrementAndGet());
 		ServerEntityEvents.ENTITY_LOAD.register((e, l) -> ents.incrementAndGet());
 		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.INIT.register((handler, server) -> guard(server, () -> channels(handler)));
-		ServerLifecycleEvents.SERVER_STARTED.register(s -> guard(s, () -> started(s)));
-		ServerTickEvents.START_SERVER_TICK.register(s -> { long n = System.nanoTime(); tickStart = n; if (sampling && lastStart != 0) ticks.add(new long[] {lastStart, n - lastStart, 0}); lastStart = n; guard(s, () -> before(s)); });
+		ServerTickEvents.START_SERVER_TICK.register(s -> { long n = System.nanoTime(); tickStart = n; if (sampling && lastStart != 0) ticks.add(new long[] {lastStart, n - lastStart, 0}); lastStart = n; if (!joined) { joined = true; guard(s, () -> started(s)); return; } guard(s, () -> before(s)); });
 		ServerTickEvents.END_SERVER_TICK.register(s -> guard(s, () -> after(s)));
 	}
+	boolean joined;
 	interface Body { void run() throws Throwable; }
 	static void guard(MinecraftServer s, Body b) { try { b.run(); } catch (Throwable x) { for (Throwable c = x; c != null; c = c.getCause()) { say("FAIL " + c); for (int i = 0; i < Math.min(18, c.getStackTrace().length); i++) say("  " + c.getStackTrace()[i]); } s.halt(false); } }
 
