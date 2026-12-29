@@ -1228,7 +1228,7 @@ public final class PodSpace {
 					SpacePlaces.know(player, place.ore);
 				}
 			}
-			this.known = player.getAttachedOrElse(SpacePlaces.KNOWN, 0);
+			this.known = player.getAttachedOrElse(SpacePlaces.KNOWN, 0) | SpacePlaces.OTHERS_KNOWN;
 			this.wanted = ZFighterPatrol.wanted(player);
 			this.throned = com.jaymospowers.power.zfighter.solmere.SolmereThrone.holds(player);
 		}
