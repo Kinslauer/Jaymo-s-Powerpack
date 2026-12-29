@@ -1,6 +1,10 @@
 package com.jaymospowers.wreaths;
 
+import com.jaymospowers.baubles.BaubleItem;
+import com.jaymospowers.baubles.Baubles;
 import com.jaymospowers.baubles.Bonds;
+import com.jaymospowers.core.Dismember;
+import com.jaymospowers.core.wounds.Afflictions;
 import com.jaymospowers.core.wounds.Breaks;
 import com.jaymospowers.core.wounds.Downed;
 import com.jaymospowers.core.wounds.Mortality;
@@ -9,6 +13,7 @@ import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -18,8 +23,10 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -28,12 +35,14 @@ import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.bee.Bee;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -244,13 +253,55 @@ public final class WreathCallsTests {
 			check(helper, SigilWreaths.available(server, SigilWreath.ECLIPSE), "so the wreath isn't spent on it");
 			clearFate(player);
 
+			// executed, by whatever: that's the end
+			final Method executed = mortality.getDeclaredMethod("executed", LivingEntity.class, boolean.class), done = mortality.getDeclaredMethod("doneExecuting", LivingEntity.class);
+			executed.setAccessible(true);
+			done.setAccessible(true);
+			executed.invoke(null, player, false);
+			check(helper, (boolean) lets.invoke(null, player, blow) && SigilWreaths.available(server, SigilWreath.ECLIPSE), "nobody gets up from an execution");
+			done.invoke(null, player);
+			player.removeAttached(Mortality.FINAL);
+			clearFate(player);
+
+			// three bonds, one of them the amulet's; a dream of another; cut in two; and the bauble screen open
+			final List<ItemStack> wears = new ArrayList<>(Baubles.worn(player));
+			final ItemStack amulet = new ItemStack(BuiltInRegistries.ITEM.stream().filter(i -> !(i instanceof SigilWreathItem) && i instanceof BaubleItem
+				&& Bonds.needs(new ItemStack(i)) && Baubles.fits(0, new ItemStack(i))).findFirst().orElseThrow());
+			wears.set(0, amulet);
+			Baubles.setWorn(player, wears);
+			check(helper, Bonds.bond(player, amulet), "the amulet should bond");
+			final List<Bonds.Bond> bonds = new ArrayList<>(Bonds.bonds(player));
+			while (bonds.size() < Bonds.MOST) {
+				bonds.add(new Bonds.Bond(UUID.randomUUID(), new ItemStack(Items.STICK)));
+			}
+			player.setAttached(Bonds.BONDS, List.copyOf(bonds));
+			player.setAttached(WreathCalls.DREAMT, SigilWreath.MERCY.id);
+			Dismember.halvedDown(player, blow);
+			player.openMenu(new SimpleMenuProvider((id, pack, who) -> ChestMenu.threeRows(id, pack), Component.literal("open")));
 			player.setHealth(1.0F);
 			check(helper, !(boolean) lets.invoke(null, player, blow), "they shouldn't die");
+			check(helper, player.containerMenu == player.inventoryMenu, "whatever they had open should close");
+			check(helper, !Dismember.halved(player), "they shouldn't bleed out of it after all");
+			check(helper, !player.hasAttached(WreathCalls.DREAMT), "Mercy shouldn't come to them now");
+			check(helper, player.getInventory().contains(new ItemStack(amulet.getItem())) || player.getInventory().hasAnyMatching(s -> s.is(amulet.getItem())), "the amulet should be in their pack");
+			check(helper, Bonds.bonds(player).size() == Bonds.MOST, "with three bonds still, not %s", Bonds.bonds(player).size());
 			check(helper, !Mortality.waking(player) && !Mortality.isFinal(player) && !Downed.isDowned(player), "nor be left for dead: they're on their feet");
 			check(helper, Math.abs(player.getHealth() - player.getMaxHealth() * 0.5F) < 0.1F && Breaks.unset(player) == 0, "whole, at half their health, not %s", player.getHealth());
 			final ItemStack worn = SigilWreaths.worn(player, SigilWreath.ECLIPSE);
 			check(helper, !worn.isEmpty() && Bonds.bonded(player, worn) && SigilWreaths.idOf(worn).equals(SigilWreaths.one(server, SigilWreath.ECLIPSE)), "with the one there is on them, and theirs");
 			check(helper, !WreathCalls.raises(player), "and only the once");
+
+			// a venom that runs its course is a last death as well
+			player.getInventory().clearContent();
+			player.removeAttached(Bonds.BONDS);
+			Baubles.setWorn(player, List.of());
+			SigilWreaths.remember(server, SigilWreath.ECLIPSE, null);
+			player.setAttached(Afflictions.CARRIED, Map.of("venom", 0L));
+			final Method succumb = mortality.getDeclaredMethod("succumb", ServerPlayer.class, Mortality.Cause.class);
+			succumb.setAccessible(true);
+			succumb.invoke(null, player, Mortality.Cause.VENOM);
+			check(helper, player.isAlive() && !Mortality.isFinal(player) && !player.hasAttached(Afflictions.CARRIED), "they should be up, and the venom gone");
+			check(helper, !SigilWreaths.worn(player, SigilWreath.ECLIPSE).isEmpty(), "with the wreath on");
 		} finally {
 			WreathCalls.answers = was;
 			leave(player);

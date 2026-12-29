@@ -309,10 +309,17 @@ public final class WreathCalls {
 		if (stack.isEmpty()) {
 			return false;
 		}
-		if (wreath.id.equals(player.getAttached(DREAMT))) {
+		if (dreamt(player) != SigilWreath.DAWN) {
+			// (whatever else was coming to them doesn't, now they've one: only the white comes to somebody who has another)
 			player.removeAttached(DREAMT);
+			if (COMING.remove(player.getUUID()) instanceof CallingWreath it) {
+				it.leave();
+			}
 		}
 		WreathDeeds.forget(player, wreath);
+		// (alive before a screen closes on them, or it drops what's in it; and an open bauble screen would write the slot back as it was)
+		player.setHealth(Math.max(1.0F, player.getHealth()));
+		player.closeContainer();
 		List<ItemStack> worn = new ArrayList<>(Baubles.worn(player));
 		int slot = 0;
 		while (slot < Baubles.SIZE && !Baubles.fits(slot, stack)) {
@@ -325,6 +332,10 @@ public final class WreathCalls {
 		} else {
 			worn.set(slot, stack);
 			Baubles.setWorn(player, worn);
+			if (Bonds.bonds(player).size() >= Bonds.MOST) {
+				// (its place goes to the wreath; with three others they choose for themselves which to let go)
+				Bonds.release(player, was);
+			}
 			Bonds.bond(player, stack);
 			if (!was.isEmpty()) {
 				player.getInventory().placeItemBackInInventory(was, net.minecraft.util.Prediction.SERVER_ONLY);

@@ -896,8 +896,8 @@ public final class Mortality {
 		}
 		DamageSource felled = FELLED.remove(player);
 		Boolean executed = EXECUTED.remove(player);
-		if (!on() && !player.isCreative() && !player.isSpectator() && !isFinal(player) && !ZFighterAfterlife.among(player)
-			&& !com.jaymospowers.baubles.WornTotems.ready(player) && !unturnable(executed, cause(player, source, felled)) && raised(player)) {
+		if (!on() && !player.isCreative() && !player.isSpectator() && !isFinal(player) && !Karma.pending(player)
+			&& !ZFighterAfterlife.among(player) && !com.jaymospowers.baubles.WornTotems.ready(player) && !unturnable(executed, cause(player, source, felled)) && raised(player)) {
 			return false;
 		}
 		if (!on() || player.isCreative() || player.isSpectator() || isFinal(player) || ZFighterAfterlife.among(player)
@@ -983,14 +983,22 @@ public final class Mortality {
 		return Boolean.TRUE.equals(executed) || cause == Cause.LAVA || cause == Cause.VOID || cause == Cause.BEHEADED;
 	}
 
-	/** In a hardcore world Ashen Eclipse may raise {@code player} from a death that would have been their last: up where they fell, whole, at half their health. */
+	/**
+	 * In a hardcore world Ashen Eclipse may raise {@code player} from a death that would have been their last: up where they fell, whole, at half
+	 * their health, with nothing left on them that was killing them. Never from an execution, whoever's.
+	 */
 	private static boolean raised(ServerPlayer player) {
-		if (!com.jaymospowers.wreaths.WreathCalls.raises(player)) {
+		if (executing(player) || !com.jaymospowers.wreaths.WreathCalls.raises(player)) {
 			return false;
 		}
+		Dismember.unhalve(player);
+		Afflictions.clear(player);
+		player.removeAttached(Lodged.LODGED);
 		if (Downed.isDowned(player)) {
 			Downed.undo(player.level(), player);
 		}
+		// (limbs too)
+		Wounds.undoAll(player);
 		Wounds.healAll(player);
 		player.setHealth(Math.max(1.0F, player.getMaxHealth() * RAISED_HEALTH));
 		Wounds.reconcile(player);
@@ -1841,6 +1849,10 @@ public final class Mortality {
 	 */
 	static void succumb(ServerPlayer player, Cause cause) {
 		if (!player.isAlive()) {
+			return;
+		}
+		if (!player.isCreative() && !player.isSpectator() && !isFinal(player) && !Karma.below(player) && !Karma.pending(player) && !waking(player)
+			&& !ZFighterAfterlife.among(player) && !com.jaymospowers.baubles.WornTotems.ready(player) && raised(player)) {
 			return;
 		}
 		ended(player, cause);
