@@ -32077,3 +32077,8 @@ Built; not played.
   - **Four Images:** three images of him step out round you and he's any one of the four. A blow breaks an image. Only his own spells are real.
 - **Nothing of his holds you for more than a second and a half**, there's never a second hold at once, and none for ten seconds after one. His tendrils' grip counts too in that fight. You can still strike, guard and eat.
 - `GatekeeperSpells`, `GatekeeperImage`, poses in `TheGatekeeperModel`, `GatekeeperSpellTests`. Not played.
+
+## 0.27.8 (2026-12-29): People have heard there's a second one (#4372)
+
+- With two worlds falling at once and one of them on yours, ask about the sky and you can ask about the other.
+- `SkyTalk`, `lang/parts/two-worlds.json`. Not seen in the game.
