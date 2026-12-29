@@ -1,15 +1,20 @@
 package com.jaymoskingdoms.starlight.boss;
 
 import com.jaymoskingdoms.Fx;
+import com.jaymoskingdoms.JaymosKingdoms;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
@@ -32,6 +37,7 @@ public final class GatekeeperLastSpells {
 	static final double RAY_RANGE = 32.0;
 	private static final double RAY_WIDE = 0.35;
 	static final float RAY_TAKES = 1.0F / 3.0F;
+	private static final ResourceKey<DamageType> DISINTEGRATION = ResourceKey.create(Registries.DAMAGE_TYPE, JaymosKingdoms.id("disintegration"));
 	/** Temporal Stasis: how far round the mark, how long it's shown, and what it does as time comes back to them. */
 	static final double STASIS_RADIUS = 3.5;
 	private static final int STASIS_WARNS = 24;
@@ -224,10 +230,11 @@ public final class GatekeeperLastSpells {
 			Fx.blast(level, end, 1.4F, RED);
 			g.playSound(SoundEvents.WARDEN_SONIC_BOOM, 1.8F, 0.6F);
 			g.playSound(SoundEvents.GUARDIAN_ATTACK, 1.4F, 0.6F);
+			// (no armour is any help against it, and no part of them takes the whole of it)
+			DamageSource source = new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DISINTEGRATION), null, g);
 			for (LivingEntity e : g.foes(level, new AABB(palm, end).inflate(1.0))) {
 				AABB box = e.getBoundingBox().inflate(RAY_WIDE);
-				// (no armour is any help against it)
-				if ((box.contains(palm) || box.clip(palm, end).isPresent()) && e.hurtServer(level, level.damageSources().indirectMagic(g, g), e.getMaxHealth() * RAY_TAKES)) {
+				if ((box.contains(palm) || box.clip(palm, end).isPresent()) && e.hurtServer(level, source, e.getMaxHealth() * RAY_TAKES)) {
 					level.sendParticles(ParticleTypes.ASH, e.getX(), e.getY(0.5), e.getZ(), 40, 0.3, 0.5, 0.3, 0.02);
 				}
 			}

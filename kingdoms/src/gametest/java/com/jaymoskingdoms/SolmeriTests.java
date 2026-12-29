@@ -97,6 +97,11 @@ public final class SolmeriTests {
 		check(helper, SolmeriTests.class.getResource("/assets/" + clothes.replace(':', '/')) != null, "no picture %s", clothes);
 	}
 
+	/** {@code player} past the Hearth tier, whose rule holds down any one hit, or back in it. */
+	public static void hearth(final ServerPlayer player, final boolean in) {
+		WorldTiers.set(player, in ? WorldTiers.Tier.HEARTH : WorldTiers.Tier.BORDERLANDS);
+	}
+
 	public static ServerPlayer visitor(final GameTestHelper helper, final Vec3 at) {
 		// (the helper's own mock players are always in creative, whom the Solmeri leave alone)
 		final ServerLevel level = helper.getLevel();

@@ -1,6 +1,6 @@
 # the Gatekeeper's last seven spells
 - **From the black wreath's suit on** (Andy's picks) he has the Disintegration Ray, Unmake, and **one of three that stop you**: Temporal Stasis, Edict or Petrify. **The Kingslayer** has Godsun and Ascension too. You read each one's name, and never two within seven seconds.
-  - **Disintegration Ray:** a red line follows you, then stops. Step out of it, or put a wall between you: it takes a third of your whole life whatever you wear.
+  - **Disintegration Ray:** a red line follows you, then stops. Step out of it, or put a wall between you: it takes a third of your whole life whatever you wear (a fifth in Hearth).
   - **Temporal Stasis:** a wide mark where you stand. Off it in 1.2 seconds, or you and every arrow there stop.
   - **Edict:** three bells. Be still at the third, and it isn't meant for you.
   - **Petrify:** it's drawn on the ground before him. Out of it, behind him, or behind something.

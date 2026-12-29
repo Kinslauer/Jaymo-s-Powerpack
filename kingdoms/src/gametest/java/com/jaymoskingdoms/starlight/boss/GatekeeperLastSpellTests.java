@@ -6,6 +6,7 @@ import static com.jaymoskingdoms.starlight.boss.GatekeeperSpellTests.keeper;
 import static com.jaymoskingdoms.starlight.boss.GatekeeperSpellTests.struck;
 import static com.jaymoskingdoms.starlight.boss.GatekeeperSpellTests.visitor;
 
+import com.jaymoskingdoms.SolmeriTests;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -16,6 +17,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -68,10 +70,11 @@ public final class GatekeeperLastSpellTests {
 		helper.succeed();
 	}
 
-	@GameTest(maxTicks = 220, environment = "jaymoskingdoms-test:gatekeeper_ray")
+	@GameTest(maxTicks = 280, environment = "jaymoskingdoms-test:gatekeeper_ray")
 	public void aWallStopsTheRay(final GameTestHelper helper) {
 		final ServerPlayer player = visitor(helper, 6.5, 6.5);
 		final TheGatekeeper g = late(helper, player, 1.5, 1.5, TheGatekeeper.THIRD);
+		SolmeriTests.hearth(player, false);
 		casts(helper, g, TheGatekeeper.RAY);
 		final float[] took = new float[1];
 		helper.onEachTick(() -> {
@@ -86,8 +89,16 @@ public final class GatekeeperLastSpellTests {
 			g.behaviors().start(TheGatekeeper.RAY);
 		});
 		helper.runAfterDelay(GatekeeperLastSpells.RAY_OUT * 2 + 24, () -> {
-			final float third = player.getMaxHealth() / 3.0F;
-			check(helper, Math.abs(took[0] - third) < 0.6F, "with nothing in its way it should take a third of them, not %s of %s", took[0], player.getMaxHealth());
+			// (what they've earned of Toughness takes a little off it)
+			final float share = took[0] / player.getMaxHealth();
+			check(helper, share > 0.27F && share < 0.34F, "with nothing in its way it should take a third of them, not %s of %s", took[0], player.getMaxHealth());
+			SolmeriTests.hearth(player, true);
+			took[0] = 0.0F;
+			g.behaviors().start(TheGatekeeper.RAY);
+		});
+		helper.runAfterDelay(GatekeeperLastSpells.RAY_OUT * 3 + 38, () -> {
+			final float share = took[0] / player.getMaxHealth();
+			check(helper, share > 0.1F && share <= 0.201F, "in Hearth no one hit takes more than a fifth of them, and this took %s of %s", took[0], player.getMaxHealth());
 			g.discard();
 			helper.succeed();
 		});
@@ -213,9 +224,13 @@ public final class GatekeeperLastSpellTests {
 			check(helper, wild.isRemoved(), "it should be gone");
 			check(helper, g.getHealth() > had, "and what it was in him (%s, from %s)", g.getHealth(), had);
 			check(helper, hurt[0], "and whoever stood near it hurt (%s off it)", player.position().distanceTo(wild.position()));
+			// (MCA puts one of its own in a plain villager's place)
+			final List<Villager> folk = helper.getLevel().getEntitiesOfClass(Villager.class, helper.getBounds());
+			check(helper, !folk.isEmpty() && folk.stream().noneMatch(v -> GatekeeperLastSpells.unmakes(g, v)), "the villager should still be there (%s)", folk.size());
 			for (final Mob m : safe) {
-				check(helper, !m.isRemoved(), "and still never %s", m);
+				check(helper, m instanceof Villager || !m.isRemoved(), "and still never %s", m);
 			}
+			folk.forEach(Entity::discard);
 			safe.forEach(Entity::discard);
 			g.discard();
 			helper.succeed();

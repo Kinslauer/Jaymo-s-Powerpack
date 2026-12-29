@@ -141,7 +141,7 @@ Each is its own pull request, and each waits for Andy's "merge". Numbers such as
 *Built.* From the black wreath's suit on he has Disintegration Ray, Unmake, and one of Temporal Stasis, Edict and Petrify. The Kingslayer has Godsun and Ascension too (`GatekeeperLastSpells`).
 
 - They come before anything else he could do, and never within seven seconds of each other.
-- **Disintegration Ray:** a thin line follows his foe for 1.7 seconds, stops, and 0.9 seconds later it's a ray. It takes a third of anybody's whole life whatever they wear, over 32 blocks. A wall stops it, and it breaks nothing.
+- **Disintegration Ray:** a thin line follows his foe for 1.7 seconds, stops, and 0.9 seconds later it's a ray. It takes a third of anybody's whole life whatever they wear, over 32 blocks (a fifth in Hearth, by Andy's rule there, and a little less for whoever has Toughness). A wall stops it, and it breaks nothing.
 - **Temporal Stasis:** a mark three and a half blocks round, shown for 1.2 seconds. Whoever's on it stops, and so does any arrow there. 6 as time comes back.
 - **Edict:** three bells, 0.7 seconds apart. Whoever still moves a quarter of a second after the third is stopped, for 4. Every arrow in the air falls.
 - **Petrify:** 13 blocks, 30 degrees to each side, shown along the ground 0.9 seconds before. In his sight and before him, they're stone. 6 as it breaks.
