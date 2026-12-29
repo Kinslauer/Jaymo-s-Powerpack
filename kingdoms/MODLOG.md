@@ -32028,3 +32028,21 @@ Built; not played.
 - Whoever is left lives on in the town, and remembers if you walked past, or that you made them stop.
 - With two players both must pick the same, or the captain has something to say about it.
 - Try it: `/incursion` on the Overworld, `/incursion near 90`, and go to the great gun. Not seen in the game itself.
+
+## 0.27.2 (2026-12-29): pass the bread - the scenes at the round table (#4363)
+
+- Two acted scenes for Jaymo's Powers' Pass the Bread (`bread_table`, `bread_warned`), and `StoryScenes.playFor`, which Powers plays them through.
+
+## 0.27.3 (2026-12-29): the dead man's bargain - its scenes (#4364)
+
+- Two acted scenes for Jaymo's Powers' The Dead Man's Bargain (`bargain_grave`, `bargain_hall`), and `JoinedFolk.truth`, which writes what was done with a truth in a player's story.
+
+## 0.27.4 (2026-12-29): Game tests no longer pass or fail by where they land (#4368)
+
+- Nothing changes in the game: this is only the tests that run on every pull request.
+- The ground a chunk out from a test's plot is awake before it begins (`PlotGroundMixin`, `PlotWaitMixin`, `PlotGroundTests`). The machines the
+  Gatekeeper calls could step out into a sleeping chunk and never pick anybody to fight.
+- The snow for children is made by day whatever another test did to the clock or weather, and the child who makes an angel lies down in the middle
+  of the snow. The one Ochre Avarice robs stands close and faces who robs them, and a failure there says who saw what.
+- The smith's round at the smeltery runs in a batch of its own, clear of other tests' people and blocks, and says which step it stuck at if it
+  ever runs out of time.

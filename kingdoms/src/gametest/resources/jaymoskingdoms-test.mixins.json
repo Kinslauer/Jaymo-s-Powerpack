@@ -5,7 +5,9 @@
 	"mixins": [
 		"EveryWorldMixin",
 		"GrownDeadMixin",
-		"PlainDeadMixin"
+		"PlainDeadMixin",
+		"PlotGroundMixin",
+		"PlotWaitMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

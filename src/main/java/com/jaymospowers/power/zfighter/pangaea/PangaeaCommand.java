@@ -71,6 +71,13 @@ final class PangaeaCommand {
 				}
 				return 1;
 			}))
+			.then(Commands.literal("bargain").executes(c -> {
+				if (!DeadMansBargain.offered(c.getSource().getPlayerOrException())) {
+					c.getSource().sendFailure(Component.literal("No bargain here: stand by a lord, with another world's piece near, and nobody else's bargain under way."));
+					return 0;
+				}
+				return 1;
+			}))
 			.then(Commands.literal("here").executes(c -> {
 				ServerPlayer player = c.getSource().getPlayerOrException();
 				PangaeaLand land = Pangaea.land(player.level());

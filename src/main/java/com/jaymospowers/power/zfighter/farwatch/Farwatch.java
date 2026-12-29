@@ -192,6 +192,7 @@ public final class Farwatch {
 	private static void tick(MinecraftServer server) {
 		ABOUT.values().removeIf(Entity::isRemoved);
 		FarwatchMeetings.tick(server);
+		PassTheBread.tick(server);
 		FarwatchHunting.tick(server);
 		OskarsWay.tick(server);
 		if (server.getTickCount() % 1200 == 0) {
@@ -247,7 +248,7 @@ public final class Farwatch {
 		Roll roll = roll(server);
 		List<Who> free = new ArrayList<>();
 		for (Who who : Who.values()) {
-			if (!roll.gone(who) && !ABOUT.containsKey(who)) {
+			if (!roll.gone(who) && !ABOUT.containsKey(who) && !PassTheBread.away(server, who)) {
 				for (int i = 0; i < who.often; i++) {
 					free.add(who);
 				}
