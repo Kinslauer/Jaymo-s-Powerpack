@@ -121,7 +121,12 @@ public class GreatDrake extends Monster implements GeoEntity {
 		if (source.getEntity() instanceof Player) {
 			this.angry = ANGRY;
 		}
-		return super.hurtServer(level, source, amount);
+		float had = this.getHealth();
+		boolean hurt = super.hurtServer(level, source, amount);
+		if (hurt && this.state() == RIDDEN) {
+			ReefKing.mountHurt(this, Math.max(0.0F, had - this.getHealth()));
+		}
+		return hurt;
 	}
 
 	/** (The King, on its back.) Where to fly, and how fast; it does nothing by itself while it's told. */
