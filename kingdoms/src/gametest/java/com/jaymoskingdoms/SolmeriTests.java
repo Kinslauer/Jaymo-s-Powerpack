@@ -1217,13 +1217,16 @@ public final class SolmeriTests {
 	}
 
 	/** Up on their back nobody goes for them, the warriors have their say, and home is worth leave to stay where the gate isn't. */
-	@GameTest(maxTicks = 600)
+	@GameTest(maxTicks = 1200)
 	public void theChildWhoFellGoesHome(final GameTestHelper helper) {
 		floor(helper);
 		final ServerLevel level = helper.getLevel();
 		final ServerPlayer home = visitor(helper, new Vec3(1.5, 1.0, 1.5)), gate = visitor(helper, new Vec3(2.5, 1.0, 5.5));
 		final VillagerEntityMCA him = helper.spawn(net.conczin.mca.registry.EntitiesMCA.MALE_VILLAGER, new BlockPos(4, 1, 4));
 		HayYard.keep(level, new HayYard.Yard(him.blockPosition(), him.blockPosition(), false, true, false));
+		// (she only comes where the ground is awake (Tales#ground), and on a slow machine this plot's wasn't in time)
+		final BlockPos farm = him.blockPosition();
+		awake(level, farm, 2, true);
 		final Tale tale = Tale.get(HayYard.TALE);
 		check(helper, tale != null, "there is no such tale");
 		for (final ServerPlayer p : List.of(home, gate)) {
@@ -1239,7 +1242,9 @@ public final class SolmeriTests {
 				if (met.contains(p)) {
 					continue;
 				}
-				check(helper, (boolean)powers(CHILD_FELL, "carries", p), "she isn't with them");
+				check(helper, (boolean)powers(CHILD_FELL, "carries", p), "she isn't with them (the ground awake %s, at step %s, alive %s, %s blocks from the farm, she %s)",
+					level.isPositionEntityTicking(farm), Tales.runOf(p, HayYard.TALE) == null ? "none" : Tales.runOf(p, HayYard.TALE).step, p.isAlive(),
+					Math.round(Math.sqrt(p.distanceToSqr(Vec3.atCenterOf(farm)))), String.valueOf(CameDown.who(p, HayYard.TALE, "tavi")));
 				final PathfinderMob tavi = (PathfinderMob)((Map<?, ?>)field(CHILD_FELL, "BODIES")).get(p.getUUID());
 				check(helper, tavi != null && tavi.getVehicle() == p && tavi.isBaby(), "she isn't on their back");
 				check(helper, tavi.getName().getString().equals("Tavi"), "she is called %s", tavi.getName().getString());
@@ -1255,6 +1260,7 @@ public final class SolmeriTests {
 			check(helper, (boolean)powers(SOLMERE + "SolmereVisitors", "earned", home), "no leave to stay");
 			check(helper, !(boolean)powers(SOLMERE + "SolmereVisitors", "earned", gate), "leave to stay for nothing");
 			check(helper, !home.hasAttached(with) && !gate.hasAttached(with), "she is still with them");
+			awake(level, farm, 2, false);
 			him.discard();
 			home.discard();
 			gate.discard();
@@ -1601,8 +1607,7 @@ public final class SolmeriTests {
 	}
 
 	/** Out in space neither the sun's heat nor the cold reaches the Solmeri or the ki attuned; anyone else feels both, and home's weather is everyone's. */
-	// (by itself: one more among the rest moves theChildWhoFellGoesHome to the end of its batch, where Tavi never gets up on their back)
-	@GameTest(environment = "jaymoskingdoms-test:space")
+	@GameTest
 	public void spaceNeitherBurnsNorChillsThem(final GameTestHelper helper) {
 		final String flight = "com.jaymospowers.power.zfighter.SpaceFlight", heat = "com.jaymoskitchen.climate.BodyHeat";
 		floor(helper);
