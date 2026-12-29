@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-28 22:52). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-29 03:56). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -84,7 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4288 finished land out to 1,000 blocks is sent for Distant Horizons to draw (Powers, 2026-12-27)
 - [ ] #4287 a thin bar under the crosshair while you wait at the edge of finished land (Powers, 2026-12-27)
 - [ ] #4286 land is made ahead round where you're staying first, then out to 6,000 blocks from spawn (Kingdoms, 2026-12-27)
-- …and 1629 older ones.
+- …and 1593 older ones.
 
 ## Health
 
