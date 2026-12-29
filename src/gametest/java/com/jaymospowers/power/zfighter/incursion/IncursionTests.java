@@ -513,11 +513,9 @@ public final class IncursionTests {
 	@GameTest
 	public void onlyWhoeverBrokeItAnswersForIt(final GameTestHelper helper) {
 		final MinecraftServer server = helper.getLevel().getServer();
-		final net.minecraft.server.level.ServerPlayer pushes = helper.makeMockServerPlayerInLevel(), breaks = helper.makeMockServerPlayerInLevel();
+		final net.minecraft.server.level.ServerPlayer pushes = com.jaymospowers.fight.MonsterBlowTests.real(helper), breaks = com.jaymospowers.fight.MonsterBlowTests.real(helper);
 		try {
-			// (nobody in creative has any karma to lose)
-			pushes.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
-			breaks.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+			// (nobody in creative has any karma to lose, and the helper's own players always are)
 			check(helper, !pushes.isCreative() && !breaks.isCreative(), "both should be in survival");
 			final java.util.Map<java.util.UUID, Float> judged = java.util.Map.of(breaks.getUUID(), 0.9F);
 			check(helper, Endings.weighs(judged, breaks.getUUID()) == 1.0F, "all of it should be on whoever broke it");
