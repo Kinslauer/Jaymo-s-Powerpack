@@ -501,6 +501,16 @@ public final class ValorFolk {
 		return !SPARS.isEmpty() && sparOf(a, b) != null;
 	}
 
+	/** Whether {@code teacher} is giving anyone a spar. */
+	static boolean sparring(Entity teacher) {
+		for (Spar s : SPARS) {
+			if (s.teacher == teacher) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	private static @Nullable Spar sparOf(Entity a, Entity b) {
 		for (Spar s : SPARS) {
 			if (s.teacher == a && s.player.equals(b.getUUID()) || s.teacher == b && s.player.equals(a.getUUID())) {
