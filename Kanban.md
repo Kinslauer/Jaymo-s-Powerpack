@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-28 22:11). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-28 22:22). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -16,7 +16,6 @@ kanban-plugin: board
 
 ## Being built
 
-- [ ] [[Agents/claude-three-houses|claude-three-houses]] · 💻 Odysseus · #4374 · running
 
 
 ## In review
@@ -27,6 +26,7 @@ kanban-plugin: board
 - [ ] [[Agents/gemini-ck-5|gemini-ck-5]] · 💻 Odysseus · #4166 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 - [ ] [[Agents/teaser-city-in-game|teaser-city-in-game]] · 💻 Odysseus · #4053 · in-review
+- [ ] [[Agents/their-champions|their-champions]] · 💻 Odysseus · in-review
 
 
 ## Needs Andy
