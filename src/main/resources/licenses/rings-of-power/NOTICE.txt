@@ -1,0 +1,27 @@
+From The Rings of Power by Hummel009, https://github.com/Hummel009/The-Rings-of-Power (commit ea77747), GPL-3.0-only.
+Its page (https://www.curseforge.com/minecraft/mc-mods/the-rings-of-power) credits the textures to Hummel009 and
+Iliamakar/Kenddie. The pictures are used unchanged, under names of our own. Licence: LICENSE beside this file.
+
+assets/jaymospowers/textures/item/bauble/power_rings/unseen_band.png  (ring_great.png)
+assets/jaymospowers/textures/item/bauble/power_rings/emberheart_ring.png  (ring_narya.png)
+assets/jaymospowers/textures/item/bauble/power_rings/calm_sea_ring.png  (ring_nenya.png)
+assets/jaymospowers/textures/item/bauble/power_rings/high_wind_ring.png  (ring_vilya.png)
+assets/jaymospowers/textures/item/bauble/power_rings/hearthkeepers_ring.png  (ring_baraz.png)
+assets/jaymospowers/textures/item/bauble/power_rings/anvil_fathers_ring.png  (ring_khain.png)
+assets/jaymospowers/textures/item/bauble/power_rings/deep_mothers_ring.png  (ring_khibil.png)
+assets/jaymospowers/textures/item/bauble/power_rings/green_huntsmans_ring.png  (ring_farin.png)
+assets/jaymospowers/textures/item/bauble/power_rings/lantern_wardens_ring.png  (ring_thror.png)
+assets/jaymospowers/textures/item/bauble/power_rings/crowned_suns_ring.png  (ring_burin.png)
+assets/jaymospowers/textures/item/bauble/power_rings/ash_whisperers_ring.png  (ring_thulin.png)
+assets/jaymospowers/textures/item/bauble/power_rings/ring_of_the_first_king.png  (ring_murazor.png)
+assets/jaymospowers/textures/item/bauble/power_rings/ring_of_the_frost_king.png  (ring_hoarmurath.png)
+assets/jaymospowers/textures/item/bauble/power_rings/ring_of_the_blind_king.png  (ring_akhorahil.png)
+assets/jaymospowers/textures/item/bauble/power_rings/ring_of_the_red_queen.png  (ring_adunaphel.png)
+assets/jaymospowers/textures/item/bauble/power_rings/ring_of_the_plague_king.png  (ring_jiindur.png)
+assets/jaymospowers/textures/item/bauble/power_rings/ring_of_the_shadow_king.png  (ring_khamul.png)
+assets/jaymospowers/textures/item/bauble/power_rings/ring_of_the_horse_king.png  (ring_uvatha.png)
+assets/jaymospowers/textures/item/bauble/power_rings/ring_of_the_mad_king.png  (ring_ren.png)
+assets/jaymospowers/textures/item/bauble/power_rings/ring_of_the_hound_king.png  (ring_dwar.png)
+
+The code is our own (com.jaymospowers.baubles.rings): none of the mod's was copied. What three of the rings do, and the
+burst of health in all of them, follow the mod's.
