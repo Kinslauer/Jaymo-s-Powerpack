@@ -32082,3 +32082,9 @@ Built; not played.
 
 - With two worlds falling at once and one of them on yours, ask about the sky and you can ask about the other.
 - `SkyTalk`, `lang/parts/two-worlds.json`. Not seen in the game.
+
+## 0.27.9 (2026-12-29): looks for Bryony and Cael of the Farwatch (#4373)
+
+- Two new fixed looks for the Farwatch's druid and mage (`farwatch_looks.json`, clothes by `tools/gen_farwatch_looks.py`): Bryony in moss green and bark
+  brown with a grey braid, Cael in a deep blue robe with a pale edge. Both wear the star-iron pin.
+- Game test: `FarwatchFolkTests` brings all sixteen, and checks each has their look and the two have their wreaths on. Not seen in the game yet.
