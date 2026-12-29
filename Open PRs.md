@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-29 10:00
+updated: 2026-12-29 10:05
 ---
 # Open PRs
 
-10 open, as of 2026-12-29 10:00. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+10 open, as of 2026-12-29 10:05. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4380](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4380) What they do back: a charge for the star gun, and one who got out
@@ -23,7 +23,7 @@ Andy merges only on "merge", one at a time.
 
 ## [#4385](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4385) The Gatekeeper's Rig finish, with his cowl and cloak (draft)
 - **Branch:** `claude/gatekeeper-rig-finish` · **Updated:** 2026-12-29 (today)
-- **Checks:** ✅ 9 passed
+- **Checks:** ⏳ 7 of 7 running
 - **Agent:** no agent note
 
 ## [#4386](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4386) A bomb you can build: star-metal world-breaking bomb for a falling world's heart
@@ -41,7 +41,7 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ✅ 9 passed
 - **Agent:** [[wreath-beam]]
 
-## [#4390](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4390) The Gatekeeper's last seven spells (draft)
+## [#4390](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4390) The Gatekeeper's last seven spells
 - **Branch:** `claude/gatekeeper-last-spells` · **Updated:** 2026-12-29 (today)
 - **Checks:** ✅ 9 passed
 - **Agent:** no agent note
