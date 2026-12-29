@@ -250,7 +250,7 @@ public final class Roots {
 		Hull.init();
 		ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, JaymosPowers.id("lamp_soldier"));
 		SOLDIER = Registry.register(BuiltInRegistries.ENTITY_TYPE, key, EntityType.Builder.<LampSoldier>of(LampSoldier::new, MobCategory.MONSTER)
-			.sized(0.7F, 2.1F).eyeHeight(1.85F).clientTrackingRange(8).noLootTable().build(key));
+			.sized(0.7F, 2.1F).eyeHeight(1.85F).clientTrackingRange(8).build(key));
 		FabricDefaultAttributeRegistry.register(SOLDIER, LampSoldier.createAttributes());
 		PayloadTypeRegistry.clientboundPlay().register(Sync.TYPE, Sync.CODEC);
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {

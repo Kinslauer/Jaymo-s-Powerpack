@@ -114,7 +114,7 @@ public final class Copies {
 	static void init() {
 		ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, JaymosPowers.id("iron_copy"));
 		COPY = Registry.register(BuiltInRegistries.ENTITY_TYPE, key, EntityType.Builder.<IronCopy>of(IronCopy::new, MobCategory.MONSTER)
-			.sized(0.6F, 1.9F).eyeHeight(1.7F).clientTrackingRange(10).fireImmune().noLootTable().build(key));
+			.sized(0.6F, 1.9F).eyeHeight(1.7F).clientTrackingRange(10).fireImmune().build(key));
 		FabricDefaultAttributeRegistry.register(COPY, ZFighterRogue.createAttributes());
 		PayloadTypeRegistry.clientboundPlay().register(Sync.TYPE, Sync.CODEC);
 		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> !(entity instanceof IronCopy copy && copy.goesDown(source)));
