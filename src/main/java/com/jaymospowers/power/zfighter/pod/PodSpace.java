@@ -8,6 +8,7 @@ import com.jaymospowers.power.zfighter.ZFighterRaiders;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.hollow.Hollow;
+import com.jaymospowers.power.zfighter.others.OtherSun;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntFunction;
@@ -167,7 +168,7 @@ public final class PodSpace {
 	/** Every place in deep space a pod can fly into: home, the six far worlds, the giant, the Black Reef and Solmere. */
 	static final int[] WORLDS = {ZFighterSpace.HOME_INDEX, ZFighterSpace.MOON, ZFighterSpace.RUSTFALL, ZFighterSpace.GLACIA, ZFighterSpace.CINDER,
 		ZFighterSpace.MAW, ZFighterSpace.VERDANT, ZFighterSpace.GIANT, ZFighterSpace.REEF, ZFighterSpace.SOLMERE, ZFighterSpace.HALFDAY,
-		ZFighterSpace.FATHOM, ZFighterSpace.TWAIN, ZFighterSpace.CULLET, ZFighterSpace.LONGBONE, ZFighterSpace.WORKS};
+		ZFighterSpace.FATHOM, ZFighterSpace.TWAIN, ZFighterSpace.CULLET, ZFighterSpace.LONGBONE, ZFighterSpace.WORKS, ZFighterSpace.HUSH, ZFighterSpace.WROTH, ZFighterSpace.SPARED};
 
 	/** What a tick of the crossing came to. */
 	public enum Result {
@@ -818,6 +819,7 @@ public final class PodSpace {
 		this.flown += Math.sqrt(vx * vx + vy * vy + vz * vz);
 		ServerLevel level = pod.level();
 		tear(player, level, guest);
+		others(player, level, guest);
 		hollow(player, level, guest);
 		if (touch(player, level)) {
 			return Result.ARRIVED;
@@ -949,7 +951,7 @@ public final class PodSpace {
 				continue;
 			}
 			double off = b.pos().distanceTo(ship) - b.r;
-			if (!FarShore.together(b.pos(), ship) || b.kind == PodFlight.PLACE && SpacePlaces.ALL.get(b.ore).kind() == SpacePlaces.Kind.TEAR && !FarShore.open()) {
+			if (!FarShore.together(b.pos(), ship) || b.kind == PodFlight.PLACE && SpacePlaces.farTear(b.ore) && !FarShore.open()) {
 				// (by the other sun, or a way that's shut)
 				continue;
 			}
@@ -1391,6 +1393,30 @@ public final class PodSpace {
 		if (there || byTear()) {
 			// (it was the tear itself they were bound for, or something they've just left)
 			course(FarShore.over(out) ? SpacePlaces.COURSE + SpacePlaces.SHORE_WATCH : ZFighterSpace.HOME_INDEX);
+			byHand();
+		} else {
+			course(this.to);
+		}
+	}
+
+	/** Through one of the other Overworlds' tears, if it has flown into one: out of its other end, still going, bound for what lies there. */
+	private void others(ServerPlayer player, ServerLevel level, List<ServerPlayer> guests) {
+		Vec3 ship = shipPos();
+		OtherSun.ready(level, ship, this.tick);
+		Vec3 out = OtherSun.through(ship, velocity());
+		if (out == null) {
+			return;
+		}
+		boolean there = !byTear();
+		put(out, OtherSun.onward(velocity()));
+		worldsMove();
+		for (ServerPlayer each : aboard(player, guests)) {
+			OtherSun.came(each, out);
+		}
+		OtherSun by = OtherSun.at(out);
+		if (there || byTear() && by != null) {
+			// (it was the tear itself they were bound for, or something they've just left)
+			course(by == null ? ZFighterSpace.HOME_INDEX : by.dest());
 			byHand();
 		} else {
 			course(this.to);

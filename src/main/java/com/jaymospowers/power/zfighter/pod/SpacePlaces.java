@@ -4,6 +4,7 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.hollow.Hollow;
+import com.jaymospowers.power.zfighter.others.OtherSun;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.jaymospowers.power.zfighter.parthenon.Parthenon;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
@@ -106,12 +107,33 @@ public final class SpacePlaces {
 		new Place(Kind.TEAR, "shore_tear", 270.0, FarShore.SUN.x - FarShore.FAR.x, FarShore.FAR.y, 0.0, ZFighterSpace.HOME_INDEX, FarShore.SUN),
 		new Place(Kind.WATCH, "shore_watch", 262.0, 3180.0, 60.0, 28.0, ZFighterSpace.HOME_INDEX, FarShore.SUN),
 		Place.at(Kind.HOLLOW, "hollow", Hollow.NEAR, Vec3.ZERO),
-		Place.at(Kind.HOLLOW, "hollow_home", Hollow.FAR, Hollow.REEF));
+		Place.at(Kind.HOLLOW, "hollow_home", Hollow.FAR, Hollow.REEF),
+		// (the other Overworlds' tears: each one's end here and its own, in OtherSun's order)
+		Place.at(Kind.TEAR, "hush_tear", OtherSun.HUSH.near, Vec3.ZERO), Place.at(Kind.TEAR, "hush_home", OtherSun.HUSH.far, OtherSun.HUSH.sun),
+		Place.at(Kind.TEAR, "wroth_tear", OtherSun.WROTH.near, Vec3.ZERO), Place.at(Kind.TEAR, "wroth_home", OtherSun.WROTH.far, OtherSun.WROTH.sun),
+		Place.at(Kind.TEAR, "spared_tear", OtherSun.SPARED.near, Vec3.ZERO), Place.at(Kind.TEAR, "spared_home", OtherSun.SPARED.far, OtherSun.SPARED.sun));
 	/** Which of them the tear's two ends are, the post at the Far Shore, and the Hollow's two ends. */
 	public static final int TEAR = 9, SHORE_TEAR = 10, SHORE_WATCH = 11, HOLLOW = 12, HOLLOW_HOME = 13;
+	/** The first of the other Overworlds' tears, two for each; and all of them, a bit each: they're marked from the start. */
+	public static final int OTHER_TEARS = 14, OTHERS_KNOWN = 0b111111 << OTHER_TEARS;
+
+	/** The end of {@code other}'s tear on this side of it, or on its own. */
+	public static int tear(OtherSun other, boolean theirs) {
+		return OTHER_TEARS + other.ordinal() * 2 + (theirs ? 1 : 0);
+	}
+
+	/** Whether place {@code index} is an end of the Far Shore's own tear, which can close. */
+	public static boolean farTear(int index) {
+		return index == TEAR || index == SHORE_TEAR;
+	}
 
 	/** Whichever of them {@code gate} is: an end of the tear or of the Hollow, as {@link FarShore#toward} has the way go. */
 	public static int gate(Vec3 gate) {
+		for (OtherSun other : OtherSun.values()) {
+			if (gate == other.near || gate == other.far) {
+				return tear(other, gate == other.far);
+			}
+		}
 		return gate == FarShore.NEAR ? TEAR : gate == FarShore.FAR ? SHORE_TEAR : gate == Hollow.NEAR ? HOLLOW : HOLLOW_HOME;
 	}
 

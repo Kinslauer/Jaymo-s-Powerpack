@@ -278,6 +278,11 @@ public final class WorldDoors {
 		return true;
 	}
 
+	/** Whether {@code player} has ever stood in {@code realm}. */
+	static boolean stood(ServerPlayer player, ResourceKey<Level> realm) {
+		return player.getAttachedOrElse(STOOD, Map.of()).containsKey(realm.identifier().toString());
+	}
+
 	/** Every world {@code player} can open a door to from here: those of our own land first. */
 	public static List<ResourceKey<Level>> worlds(ServerPlayer player) {
 		MinecraftServer server = player.level().getServer();
