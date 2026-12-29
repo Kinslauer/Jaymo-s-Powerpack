@@ -126,5 +126,7 @@
   "message.jaymospowers.past.opens.time": "A gate opens: %s.",
   "message.jaymospowers.past.opens.back": "A gate opens, back to your own time.",
   "screen.jaymospowers.past.time.city": "Far ahead, after everything fell. Click and the gate opens.",
-  "screen.jaymospowers.past.time.back": "Where you came from. Click and the gate opens."
+  "screen.jaymospowers.past.time.back": "Where you came from. Click and the gate opens.",
+  "past.jaymospowers.time.long": "the night of the long defence",
+  "past.jaymospowers.time.tink": "the Tinkerer's long years"
 }
