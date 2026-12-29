@@ -51,6 +51,8 @@ public final class StormCompass extends Item {
 	/** What the strike does to each body in it, before what a bolt does by itself, and how wide and high it catches them (a bolt's own reach). */
 	static final float HARM = 9.0F;
 	static final double WIDE = 3.0, HIGH = 9.0;
+	/** How long it leaves a player alight (seconds; lightning's own). */
+	static final float ALIGHT = 8.0F;
 	/** The wait after a strike (ticks). */
 	static final int WAIT = 20 * 60;
 	/** How often the needle looks for the storm (ticks), and how far the storm must have moved for it to turn (blocks). */
@@ -213,11 +215,18 @@ public final class StormCompass extends Item {
 			if (body instanceof Player player && player != holder && !holder.canHarmPlayer(player)) {
 				continue;
 			}
-			if (!(body instanceof ServerPlayer player && LightningRodServer.grounds(player))) {
-				body.hurtServer(level, source, HARM);
+			if (body instanceof ServerPlayer player && LightningRodServer.grounds(player)) {
+				// (the rod inside a nanite host takes it, and is fed)
+				body.thunderHit(level, bolt);
+			} else if (body.hurtServer(level, source, HARM) && body.isAlive()) {
+				// (only whoever the strike was let hurt: a party at peace refuses it, and lightning's own touch wouldn't ask)
+				if (body instanceof Player) {
+					body.igniteForSeconds(ALIGHT);
+				} else {
+					// (alight, and a creeper charged, a pig or a villager changed)
+					body.thunderHit(level, bolt);
+				}
 			}
-			// (alight, a creeper charged, a rod inside a nanite host fed)
-			body.thunderHit(level, bolt);
 		}
 	}
 

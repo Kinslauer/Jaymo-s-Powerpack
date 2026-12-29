@@ -20,6 +20,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.world.entity.monster.zombie.ZombifiedPiglin;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
@@ -123,6 +124,24 @@ public final class FoundRelicsTests {
 		done(helper, player);
 	}
 
+	/** A passage two blocks high, looked along level: its floor is found though there's no room to reach over it. */
+	@GameTest
+	public void shardGoesDownALowPassage(final GameTestHelper helper) {
+		final ServerPlayer player = someone(helper);
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 8; z++) {
+				helper.setBlock(new BlockPos(x, 4, z), Blocks.STONE);
+			}
+		}
+		look(helper, player, new Vec3(7.5, 2.0 + player.getEyeHeight(), 4.5));
+		final ItemStack shard = hold(player, new ItemStack(FoundRelics.RIFT_SHARD));
+		final Vec3 from = player.position();
+		shard.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+		check(helper, player.position().distanceTo(from) > 3.0, "it should step along the passage, not stay at " + player.position());
+		check(helper, Math.abs(player.getY() - from.y) < 0.01 && helper.getLevel().noCollision(player), "it should stand on the passage's floor");
+		done(helper, player);
+	}
+
 	@GameTest
 	public void shardStopsShortOfAWallAndNeverInIt(final GameTestHelper helper) {
 		final ServerPlayer player = someone(helper);
@@ -200,6 +219,25 @@ public final class FoundRelicsTests {
 		// (its own fire and second blow would reach the tests beside this one)
 		level.getEntitiesOfClass(LightningBolt.class, foe.getBoundingBox().inflate(4.0)).forEach(LightningBolt::discard);
 		foe.discard();
+		done(helper, player);
+	}
+
+	/** A pig the strike kills is dead: it doesn't get up as a zombified piglin too. */
+	@GameTest
+	public void compassKillsOnlyOnce(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		final ServerPlayer player = someone(helper);
+		final ItemStack compass = hold(player, new ItemStack(FoundRelics.STORM_COMPASS));
+		StormCompass.fill(compass, true);
+		final Mob pig = helper.spawn(EntityTypes.PIG, new Vec3(6.5, 2.0, 4.5), EntitySpawnReason.MOB_SUMMONED);
+		pig.removeFreeWill();
+		pig.setHealth(4.0F);
+		look(helper, player, new Vec3(6.5, 2.4, 4.5));
+		compass.use(level, player, InteractionHand.MAIN_HAND);
+		check(helper, !pig.isAlive(), "the strike should kill a pig that near death");
+		check(helper, level.getEntitiesOfClass(ZombifiedPiglin.class, pig.getBoundingBox().inflate(3.0)).isEmpty(), "and it should stay dead");
+		level.getEntitiesOfClass(LightningBolt.class, pig.getBoundingBox().inflate(4.0)).forEach(LightningBolt::discard);
+		pig.discard();
 		done(helper, player);
 	}
 

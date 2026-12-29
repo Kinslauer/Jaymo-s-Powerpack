@@ -108,12 +108,21 @@ public final class RiftShard extends Item {
 			return null;
 		}
 		// (from a step up, so a carpet, a slab or a stair that is itself looked at is the floor)
-		BlockHitResult floor = level.clip(new ClipContext(at.add(0.0, STEP_UP, 0.0), at.subtract(0.0, FLOOR, 0.0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, holder));
+		BlockHitResult floor = under(level, holder, at.add(0.0, STEP_UP, 0.0), at);
+		if (floor.isInside()) {
+			// (a low ceiling: from the place itself)
+			floor = under(level, holder, at, at);
+		}
 		if (floor.getType() == HitResult.Type.MISS || floor.isInside()) {
 			return null;
 		}
 		Vec3 spot = floor.getLocation();
 		return safe(level, holder, spot) && seen(level, holder, spot) ? spot : null;
+	}
+
+	/** What lies under {@code from}, down to {@link #FLOOR} blocks below {@code at}. */
+	private static BlockHitResult under(ServerLevel level, ServerPlayer holder, Vec3 from, Vec3 at) {
+		return level.clip(new ClipContext(from, at.subtract(0.0, FLOOR, 0.0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, holder));
 	}
 
 	/** Room to stand up in, a floor right under, and nothing in or under it that hurts, drowns or carries off. */
