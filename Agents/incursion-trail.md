@@ -1,6 +1,6 @@
 ---
 branch: claude/incursion-trail
-pr:
+pr: 4391
 status: open
 updated: 2026-12-29
 ---
