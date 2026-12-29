@@ -204,6 +204,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Ford.register();
 		SecondDefence.register();
 		com.jaymoskingdoms.longdefence.LongDefence.register();
+		com.jaymoskingdoms.spared.Spared.register();
 		StoryRoads.register();
 		// (0.7.580) mice that raid pantries, chased by cats
 		Mice.register();

@@ -89,6 +89,7 @@
 			"com.jaymoskingdoms.seas.BloodScentTests",
 			"com.jaymoskingdoms.TimeWalkTests",
 			"com.jaymoskingdoms.longdefence.LongDefenceTests",
+			"com.jaymoskingdoms.spared.SparedPlanTests",
 			"com.jaymoskingdoms.TailorTests",
 			"com.jaymoskingdoms.GuildHousesTests",
 			"com.jaymoskingdoms.GuildNameTests",
