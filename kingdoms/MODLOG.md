@@ -32028,3 +32028,7 @@ Built; not played.
 - Whoever is left lives on in the town, and remembers if you walked past, or that you made them stop.
 - With two players both must pick the same, or the captain has something to say about it.
 - Try it: `/incursion` on the Overworld, `/incursion near 90`, and go to the great gun. Not seen in the game itself.
+
+## 0.27.2 (2026-12-29): pass the bread - the scenes at the round table (#4363)
+
+- Two acted scenes for Jaymo's Powers' Pass the Bread (`bread_table`, `bread_warned`), and `StoryScenes.playFor`, which Powers plays them through.
