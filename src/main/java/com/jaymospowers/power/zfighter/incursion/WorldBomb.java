@@ -45,7 +45,7 @@ import net.minecraft.world.phys.Vec3;
  * <p>
  * Carrying one weighs you down ({@link MobEffects#SLOWNESS}). Off a falling world it does nothing. At a falling world's
  * {@link HeartBlock heart}, using it once primes it for {@link #CONFIRM_TICKS} so you can choose whether to pull the trigger
- * or step back; using it again while primed consumes it, counts the breaking through {@link Aftermath#breaks}, and shatters
+ * or step back; letting go for {@link #LET_GO} and using it again while primed consumes it, counts the breaking through {@link Aftermath#breaks}, and shatters
  * the world through {@link Endings#broken}.
  */
 public final class WorldBomb extends Item {
@@ -54,6 +54,8 @@ public final class WorldBomb extends Item {
 	static final double HEART_REACH = 8.0;
 	/** How long a primed bomb waits for you to confirm detonation before disarming (ticks). */
 	static final long CONFIRM_TICKS = 200L;
+	/** How long the use button must have been let go before a primed bomb can be set off (ticks): held down, it uses again every 4. */
+	static final long LET_GO = 20L;
 	/** How often we check for players carrying one and prune expired primes (ticks). */
 	private static final int EVERY = 20;
 	/** Slowness amplifier (1 = Slowness II) and duration (ticks) while carrying it. */
@@ -62,7 +64,8 @@ public final class WorldBomb extends Item {
 
 	public static Item ITEM;
 
-	private record Primed(int world, long until) {
+	/** {@code last} is when they last used it: a use soon after that is the same press, still held. */
+	private record Primed(int world, long until, long last) {
 	}
 
 	/** Players who primed a bomb at a heart and haven't confirmed or stepped back yet. */
@@ -139,9 +142,14 @@ public final class WorldBomb extends Item {
 
 	/**
 	 * {@code player} tries to use {@code stack} where they stand. Does nothing off a falling world; away from its heart,
-	 * tells them to carry it down there; at the heart, first use primes it and second use sets it off.
+	 * tells them to carry it down there; at the heart, first use primes it and a second, once the button has been let go for {@link #LET_GO}, sets it off.
 	 */
 	static boolean tryUse(ServerPlayer player, ItemStack stack) {
+		return tryUse(player, stack, player.level().getServer().overworld().getGameTime());
+	}
+
+	/** As {@link #tryUse(ServerPlayer, ItemStack)}, at {@code now} (the Overworld's game time). */
+	static boolean tryUse(ServerPlayer player, ItemStack stack, long now) {
 		if (!stack.is(ITEM)) {
 			return false;
 		}
@@ -159,15 +167,19 @@ public final class WorldBomb extends Item {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.world_bomb.bring_to_heart"));
 			return false;
 		}
-		long now = server.overworld().getGameTime();
 		Primed primed = PRIMED.get(player.getUUID());
 		if (primed == null || primed.world() != state.target() || now >= primed.until()) {
-			PRIMED.put(player.getUUID(), new Primed(state.target(), now + CONFIRM_TICKS));
+			PRIMED.put(player.getUUID(), new Primed(state.target(), now + CONFIRM_TICKS, now));
 			level.playSound(null, heart, SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.BLOCKS, 2.5F, 0.7F);
 			Vec3 at = Vec3.atCenterOf(heart);
 			level.sendParticles(ParticleTypes.FLAME, at.x, at.y + 0.6, at.z, 16, 0.4, 0.4, 0.4, 0.03);
 			String key = state.what() == Incursion.Kind.LIVING ? "message.jaymospowers.world_bomb.primed_living" : "message.jaymospowers.world_bomb.primed";
 			player.sendOverlayMessage(Component.translatable(key));
+			return true;
+		}
+		if (now - primed.last() < LET_GO) {
+			// (still holding the press that primed it: that never sets it off)
+			PRIMED.put(player.getUUID(), new Primed(primed.world(), primed.until(), now));
 			return true;
 		}
 		PRIMED.remove(player.getUUID());

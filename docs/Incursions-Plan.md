@@ -155,7 +155,7 @@ chat. No player commands; operators have `/incursion`. Reason only (Vanilla+ has
      so you choose whether to set it off or step back; using it again consumes it, counts through `Aftermath.breaks`, and costs the same karma on a
      living world as breaking it any other way.
    - Invented along the way, for Andy to change: recipe is 4 star metal ingots, 2 crying obsidian, 2 TNT and 1 iron block; Slowness II while carried;
-     8-block reach to the heart and a 10-second confirm window before it disarms itself.
+     8-block reach to the heart, a 10-second confirm window before it disarms itself, and the button let go for a second in between.
    - Invented along the way, for Andy to change: each champion standing makes a push count for a quarter more; all the people are away in a day of
      play, and it still comes nearer meanwhile; the soldiers hold off as long as the champions do; the six lives they may have led.
    - Invented along the way, for Andy to change: a tenth of the stars for each world, a mended world has its stars back, and the

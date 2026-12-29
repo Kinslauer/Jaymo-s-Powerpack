@@ -1147,7 +1147,16 @@ public final class IncursionTests {
 					bomber.teleportTo(falling, heart.getX() + 1.5, heart.getY(), heart.getZ() + 0.5, java.util.Set.of(), 0.0F, 0.0F, true);
 					check(helper, WorldBomb.tryUse(bomber, second) && WorldBomb.primed(bomber) && second.getCount() == 1,
 						"first use at the heart should prime without consuming");
-					check(helper, WorldBomb.tryUse(bomber, second) && !WorldBomb.primed(bomber) && second.isEmpty() && !Incursion.state(server, world).on(),
+					// (the button held down uses it again every 4 ticks, right up to when it would disarm)
+					final long now = server.overworld().getGameTime();
+					long held = now;
+					while (held + 4L < now + WorldBomb.CONFIRM_TICKS - WorldBomb.LET_GO) {
+						held += 4L;
+						WorldBomb.tryUse(bomber, second, held);
+						check(helper, WorldBomb.primed(bomber) && second.getCount() == 1 && Incursion.state(server, world).on(),
+							"holding the button down shouldn't set it off, %s ticks after priming", held - now);
+					}
+					check(helper, WorldBomb.tryUse(bomber, second, held + WorldBomb.LET_GO) && !WorldBomb.primed(bomber) && second.isEmpty() && !Incursion.state(server, world).on(),
 						"second use while primed should detonate, consume the bomb, and break the world");
 				}
 			});
