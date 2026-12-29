@@ -65,7 +65,7 @@ public final class Snuffer extends Item {
 	/** What counts as small (most health, widest), how little health is nearly beaten, what's too much for it ever, and the rests (ticks). */
 	/** Our marks that say only what's happened to a body, not whose story it's in. */
 	private static final List<String> HURTS = List.of("jaymospowers_guttering", "jaymospowers_crippled", "jaymospowers_singed", "jaymospowers_bandaged", "jaymospowers_treated", "jaymospowers_freerun",
-		"jaymospowers_fire_lit", "jaymospowers_knocked_out", "jaymospowers_brewing");
+		"jaymospowers_fire_lit", "jaymospowers_knocked_out", "jaymospowers_brewing", "jaymospowers_rust_rolled", "jaymospowers_alchemy_spent", "jaymospowers_fortitude_spent");
 	private static final float SMALL = 20.0F, WIDE = 1.0F, BEATEN = 1.0F / 3.0F, MOST = 220.0F;
 	private static final int RESTS = 40, RESTS_LONG = 200;
 	private static final double DAMAGE = 5.0, SPEED = -2.6;
@@ -142,11 +142,12 @@ public final class Snuffer extends Item {
 		return !(target instanceof Player) && target.getMaxHealth() <= SMALL && target.getBbWidth() <= WIDE;
 	}
 
-	/** Whether {@code target} is nobody a snuffer should touch: somebody's own, townspeople who aren't after {@code by}, or one of those our stories need. */
+	/** Whether {@code target} is nobody a snuffer should touch: somebody's own, townspeople who aren't after {@code by}, or one of those our stories need (marked, and made to
+	 * stay). */
 	static boolean spared(LivingEntity target, LivingEntity by) {
 		return target instanceof AbstractVillager && !Cases.about(target) && !(target instanceof Mob foe && foe.getTarget() == by) || target instanceof OwnableEntity owned && owned.getOwnerReference() != null || target.getMaxHealth() > MOST
 			|| target.isPermanentlyInvulnerable() || target.hasCustomName() && !(target instanceof Player) && !Cases.about(target)
-			|| !Cases.about(target) && target.entityTags().stream().anyMatch(tag -> tag.startsWith("jaymospowers_") && HURTS.stream().noneMatch(tag::startsWith));
+			|| !Cases.about(target) && (!(target instanceof Mob mob) || mob.isPersistenceRequired()) && target.entityTags().stream().anyMatch(tag -> tag.startsWith("jaymospowers_") && HURTS.stream().noneMatch(tag::startsWith));
 	}
 
 	@Override
