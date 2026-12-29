@@ -19,6 +19,7 @@ abstract class ZFighterFallingSkyMixin {
 		ShoreSky.addLayers((EnvironmentAttributeSystem.Builder) (Object) this, level);
 		PangaeaSky.addLayers((EnvironmentAttributeSystem.Builder) (Object) this, level);
 		ReefSky.addLayers((EnvironmentAttributeSystem.Builder) (Object) this, level);
+		com.jaymospowers.power.web.BlackShell.addLayers((EnvironmentAttributeSystem.Builder) (Object) this, level);
 		FallingSky.addLayers((EnvironmentAttributeSystem.Builder) (Object) this, level);
 	}
 }
