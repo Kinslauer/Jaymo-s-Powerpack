@@ -46,8 +46,8 @@ import org.jspecify.annotations.Nullable;
  * power for good. Drinking is slow ({@link #DRINK_SECONDS}) and has to be done twice within {@link #CONFIRM_TICKS}: the first
  * draught only asks, and is not used up.
  *
- * <p><b>What it covers.</b> Xenoform: the Xeno-Band comes off with every alien it learned and is left on the ground for
- * whoever finds it. Every other power except the ones below: the power is sealed in a {@link #POWER_PHIAL}, left at the
+ * <p><b>What it covers.</b> Xenoform: a mastered Xeno-Band comes off with every alien it learned and is left on the ground
+ * for whoever finds it (one that isn't won't let go, {@link XenoBands#stuck}). Every other power except the ones below: the power is sealed in a {@link #POWER_PHIAL}, left at the
  * drinker's feet; a powerless player who drinks it wakes that power, at its normal start (no mastery carried over).
  * <b>Refused</b> (the draught is not used up): no power; Z Fighter (a lineage is blood, and it stays); a Web Slinger bonded to
  * a symbiote (the symbiote will not be parted from them); and anyone bound by a pact ({@link Pacts}).
@@ -89,6 +89,9 @@ public final class GivingUp {
 
 	/** The reason {@code player} cannot give their power up (a lang key), or null if they can. */
 	public static @Nullable String refusal(ServerPlayer player) {
+		if (XenoBands.stuck(player)) {
+			return "message.jaymospowers.release.band_stuck";
+		}
 		if (XenoBands.besidePower(player)) {
 			return "message.jaymospowers.release.band_worn";
 		}

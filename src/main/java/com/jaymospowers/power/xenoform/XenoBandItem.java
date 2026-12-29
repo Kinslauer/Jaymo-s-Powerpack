@@ -26,7 +26,8 @@ import net.minecraft.world.level.Level;
 
 /**
  * The Xeno-Band: a wrist bauble of alien metal found in a broken {@link FallenStarBlock fallen star}. Wear it in the
- * wrist bauble slot (or right-click it on) to wield Xenoform; take it off anytime. Someone without a power gets all of
+ * wrist bauble slot (or right-click it on) to wield Xenoform. It stays on until it is mastered, or the star smith takes
+ * it off ({@link XenoBands#stuck}). Someone without a power gets all of
  * it; someone with another power wears it at half charge without Ultimates, and gets their own power back when it comes off.
  */
 public final class XenoBandItem extends BaubleItem {
@@ -78,6 +79,7 @@ public final class XenoBandItem extends BaubleItem {
 	@Override
 	public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
 		super.appendHoverText(stack, context, display, builder, flag);
+		builder.accept(Component.translatable("item.jaymospowers.xeno_band.stays").withStyle(ChatFormatting.GRAY));
 		List<String> aliens = XenoBands.aliensOf(stack);
 		if (!aliens.isEmpty()) {
 			builder.accept(Component.translatable("item.jaymospowers.xeno_band.aliens", aliens.size())

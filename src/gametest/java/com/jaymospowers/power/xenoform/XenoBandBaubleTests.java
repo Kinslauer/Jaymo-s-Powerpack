@@ -1,6 +1,8 @@
 package com.jaymospowers.power.xenoform;
 
+import com.jaymospowers.alchemy.picks.GivingUp;
 import com.jaymospowers.baubles.Baubles;
+import com.jaymospowers.baubles.BaublesMenu;
 import com.jaymospowers.core.Fate;
 import com.jaymospowers.core.Mastery;
 import com.jaymospowers.core.Powers;
@@ -17,12 +19,14 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The Xeno-Band as a wrist bauble you can put on and take off: full Xenoform (with Ultimates and saved progress)
+ * The Xeno-Band as a wrist bauble that stays on until it is mastered or the star smith takes it off: full Xenoform (with Ultimates and saved progress)
  * for someone without a power, half charge and no Ultimates beside another power (returning your own power intact
  * when taken off), direct swaps in the wrist slot, and tearing off a downed wearer without duplicating the band.
  */
@@ -245,6 +249,90 @@ public final class XenoBandBaubleTests {
 			equipWrist(player, new ItemStack(XenoBandItem.BAND));
 			check(helper, Mastery.unlocked(player) == 2 && Mastery.points(player) == 150 && Fate.isAscended(player),
 				"what the band had learned should be back: unlocked=%s points=%s ascended=%s", Mastery.unlocked(player), Mastery.points(player), Fate.isAscended(player));
+		} finally {
+			restoreCounts(server, wasBand, wasRival);
+		}
+		done(helper);
+	}
+
+	/** A click on the wrist slot of {@code player}'s worn panel: what is left in the slot. */
+	private static ItemStack pull(ServerPlayer player, ContainerInput input) {
+		SimpleContainer worn = new SimpleContainer(Baubles.SIZE);
+		worn.setItem(Baubles.WRIST_SLOT, Baubles.at(player, Baubles.WRIST_SLOT).copy());
+		BaublesMenu menu = new BaublesMenu(0, player.getInventory(), worn);
+		menu.clicked(Baubles.WRIST_SLOT, 0, input, player);
+		menu.setCarried(ItemStack.EMPTY);
+		return worn.getItem(Baubles.WRIST_SLOT);
+	}
+
+	private static boolean carriesBand(ServerPlayer player) {
+		for (ItemStack stack : player.getInventory()) {
+			if (stack.is(XenoBandItem.BAND)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Alone, the band stays on until all four abilities are learned; the draught won't take it off either, and creative always can. */
+	@GameTest
+	public void theBandStaysOnUntilMastered(GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		XenoBands.Count wasBand = XenoBands.count(server, false);
+		XenoBands.Count wasRival = XenoBands.count(server, true);
+		try {
+			XenoBands.reset(server);
+			XenoBands.loosed(server, false);
+			ServerPlayer player = someone(helper, "stay");
+			equipWrist(player, new ItemStack(XenoBandItem.BAND));
+			check(helper, XenoBands.stuck(player), "a fresh band is stuck");
+			for (ContainerInput input : new ContainerInput[] {ContainerInput.PICKUP, ContainerInput.QUICK_MOVE, ContainerInput.SWAP, ContainerInput.THROW}) {
+				check(helper, pull(player, input).is(XenoBandItem.BAND), "%s shouldn't take a stuck band off", input);
+			}
+			check(helper, "message.jaymospowers.release.band_stuck".equals(GivingUp.refusal(player)), "the draught shouldn't take a stuck band off");
+
+			player.setAttached(Mastery.UNLOCKED, Mastery.ALL - 1);
+			check(helper, XenoBands.stuck(player), "three abilities of four isn't mastered");
+			player.setGameMode(GameType.CREATIVE);
+			check(helper, !XenoBands.stuck(player), "nothing sticks in creative");
+			player.setGameMode(GameType.SURVIVAL);
+			player.setAttached(Mastery.UNLOCKED, Mastery.ALL);
+			check(helper, !XenoBands.stuck(player) && GivingUp.refusal(player) == null, "a mastered band comes off");
+			check(helper, pull(player, ContainerInput.PICKUP).isEmpty(), "a mastered band can be picked up from its slot");
+
+			ItemStack band = Baubles.at(player, Baubles.WRIST_SLOT).copy();
+			equipWrist(player, ItemStack.EMPTY);
+			Powers.set(player, WindPower.INSTANCE);
+			player.setAttached(Mastery.UNLOCKED, 0);
+			equipWrist(player, band);
+			check(helper, XenoBands.besidePower(player) && !XenoBands.stuck(player), "mastered alone, it comes off beside a power too");
+		} finally {
+			restoreCounts(server, wasBand, wasRival);
+		}
+		done(helper);
+	}
+
+	/** Beside another power the band is stuck however well that power is mastered, until the star smith takes it off. */
+	@GameTest
+	public void besideAPowerOnlyTheSmithTakesItOff(GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		XenoBands.Count wasBand = XenoBands.count(server, false);
+		XenoBands.Count wasRival = XenoBands.count(server, true);
+		try {
+			XenoBands.reset(server);
+			XenoBands.loosed(server, false);
+			ServerPlayer player = someone(helper, "smth");
+			Powers.set(player, WindPower.INSTANCE);
+			check(helper, !XenoBands.freed(player), "there is nothing to take off yet");
+			equipWrist(player, new ItemStack(XenoBandItem.BAND));
+			check(helper, Mastery.unlocked(player) == Mastery.ALL && XenoBands.stuck(player), "Wind's mastery isn't the band's");
+			check(helper, pull(player, ContainerInput.PICKUP).is(XenoBandItem.BAND), "it shouldn't come off by hand");
+
+			check(helper, XenoBands.freed(player), "the smith takes it off");
+			check(helper, !XenoBands.wearing(player) && Baubles.at(player, Baubles.WRIST_SLOT).isEmpty(), "the wrist is bare");
+			check(helper, Powers.of(player) == WindPower.INSTANCE && carriesBand(player), "Wind is back and the band is in the pack");
+			XenoBands.Count after = XenoBands.count(server, false);
+			check(helper, after.wearers().isEmpty() && after.loose() == 1, "one loose band, not %s", after);
 		} finally {
 			restoreCounts(server, wasBand, wasRival);
 		}

@@ -110,7 +110,7 @@ public final class PowerTrade {
 	}
 
 	/** Both said yes twice: the earrings crack and the powers change hands, each starting again from its first ability. */
-	private static void trade(ServerPlayer a, ServerPlayer b, Item earring) {
+	static void trade(ServerPlayer a, ServerPlayer b, Item earring) {
 		OFFERS.remove(a.getUUID());
 		OFFERS.remove(b.getUUID());
 		InteractionHand ha = holding(a, earring), hb = holding(b, earring);
@@ -128,12 +128,13 @@ public final class PowerTrade {
 		if (!b.isCreative()) {
 			b.getItemInHand(hb).shrink(1);
 		}
-		Powers.set(a, null);
-		Powers.set(b, null);
-		Powers.set(a, pb);
-		Powers.set(b, pa);
+		// (straight from one to the other: a power taken away takes a worn Xeno-Band off with it, and the trade is of their own powers)
+		OneHolder.bypassed(() -> {
+			Powers.set(a, pb);
+			Powers.set(b, pa);
+		});
 		for (ServerPlayer one : new ServerPlayer[] {a, b}) {
-			Power now = Powers.of(one);
+			Power now = Powers.own(one);
 			if (now == null) {
 				continue;
 			}
