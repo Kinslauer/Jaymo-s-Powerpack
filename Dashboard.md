@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-29 18:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-29 18:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -13,6 +13,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 - [[Agents/codex-cr6-strings|codex-cr6-strings]]: still `stalled`, but its task `cr-6-strings-within` is in Inbox/Done/.
 - [[Agents/combat-rebuild-cleave-air|combat-rebuild-cleave-air]]: still `in-review`, but its task `cleave-port` is in Inbox/Done/.
+- [[Agents/divided-land|divided-land]]: stalled, last change 2026-12-29. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/gemini-ck-4|gemini-ck-4]]: still `in-review`, but its task `ck-4-land-blocks-animals` is in Inbox/Done/.
 - [[Agents/gemini-ck-5|gemini-ck-5]]: still `in-review`, but its task `ck-5-places` is in Inbox/Done/.
 
@@ -24,7 +25,9 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4438 the Black Reef's own galaxy, through the Hollow (Powers, 2026-12-29)
 - [ ] #4435 the last shot - one shot hidden on you (Powers, Kingdoms, 2026-12-29)
+- [ ] #4434 scout drones - a realm at war sends one after you (Kingdoms, 2026-12-29)
 - [ ] #4433 the shut eye - a charm that keeps other minds out of yours (Powers, Kingdoms, 2026-12-29)
 - [ ] #4432 The Parthenon: a star of wrecks that takes hold of a world (Powers, 2026-12-29)
 - [ ] #4421 past days - days before a Pangaea joining (Powers, 2026-12-29)
@@ -82,13 +85,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4354 The other eight sigil wreaths and their powers (Powers, Kingdoms, 2026-12-28)
 - [ ] #4353 Azure Hope, the first of the nine sigil wreaths (Powers, Kingdoms, 2026-12-28)
 - [ ] #4352 Naturalist animals at work: crab soldiers, races, specialities, companions and wild shapes (Kingdoms, 2026-12-28)
-- [ ] #4350 Worlds burst, gravity turns over, and somebody's behind it (Powers, Kingdoms, 2026-12-28)
-- [ ] #4349 Z Fighter: Sword Technique hits, the ki ward is back, and the ape's tail breaks blocks (Powers, 2026-12-28)
-- …and 1635 older ones.
+- …and 1637 older ones.
 
 ## Health
 
-16 problems in the notes: [[Health]].
+17 problems in the notes: [[Health]].
 
 ## Last week
 
