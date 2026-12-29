@@ -252,7 +252,7 @@ public final class ChargedPunchTests {
 	}
 
 	/** Straight up at somebody 30 blocks off: a player's full one gets there, weaker than the shockwave; a Solmeri warrior's doesn't. */
-	@GameTest(maxTicks = 90, padding = 16)
+	@GameTest(maxTicks = 90, padding = 16, skyAccess = true)
 	public void aPlayersFullOneReachesFar(final GameTestHelper helper) {
 		floor(helper);
 		final Mob user = flier(helper, 2.0, 2.5, -90.0F), foe = flier(helper, 32.0, 2.5, 0.0F);
