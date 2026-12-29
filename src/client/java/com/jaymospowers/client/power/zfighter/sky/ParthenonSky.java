@@ -5,6 +5,7 @@ import com.jaymospowers.core.Solar;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.parthenon.Parthenon;
+import com.jaymospowers.power.zfighter.parthenon.Roots;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -15,6 +16,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -42,6 +44,10 @@ public final class ParthenonSky {
 	private static final double THICK = 0.07;
 	private static final int ROOT_LIT = 0x8A7A68, ROOT_DARK = 0x2A2420;
 
+	/** From the ground: pieces to each root, how thick it is where it meets its blocks and up at the hull (blocks; share of how far off the hull is drawn), the least it looks (share of how far off it is), and how far it bows. */
+	private static final int REACHING = 16;
+	private static final double FOOT_THICK = 2.4, HULL_THICK = 0.022, LEAST_THICK = 0.004, BOW = 0.16;
+
 	private static final Identifier PICTURE = JaymosPowers.id("textures/environment/parthenon.png");
 
 	private ParthenonSky() {
@@ -49,7 +55,11 @@ public final class ParthenonSky {
 
 	static void init() {
 		ClientPlayNetworking.registerGlobalReceiver(Parthenon.Sync.TYPE, (payload, ctx) -> Parthenon.seen(payload.star()));
-		ClientPlayConnectionEvents.DISCONNECT.register((handler, minecraft) -> Parthenon.seen(Parthenon.Star.QUIET));
+		ClientPlayNetworking.registerGlobalReceiver(Roots.Sync.TYPE, (payload, ctx) -> Roots.seen(payload));
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, minecraft) -> {
+			Parthenon.seen(Parthenon.Star.QUIET);
+			Roots.seen(Roots.Sync.NONE);
+		});
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			if (minecraft.level != null && !minecraft.isPaused()) {
 				Parthenon.drift();
@@ -145,5 +155,42 @@ public final class ParthenonSky {
 			FallingWorldClient.disc(buffer, pose, to, side, up, half, distance, WRECKS, HALF, alpha << 24 | light));
 		context.submitNodeCollector().order(1).submitCustomGeometry(context.poseStack(), RenderTypes.entityTranslucent(PICTURE), (pose, buffer) ->
 			FallingWorldClient.disc(buffer, pose, to, side, up, half, distance * 0.998F, FIRES, HALF, alpha << 24 | 0xFFFFFF));
+		if (star.holds() && Roots.seen().world() == star.world()) {
+			Vec3 camera = context.levelState().cameraRenderState.pos;
+			context.submitNodeCollector().submitCustomGeometry(context.poseStack(), RenderTypes.entityCutout(PICTURE), (pose, buffer) -> reaching(buffer, pose, camera, to, side, up, half, distance, sun));
+		}
+	}
+
+	/** Its roots as they're seen from the ground: from the top of each one's blocks up to the hull. Seen from anywhere, so they show the way to where each stands. */
+	private static void reaching(VertexConsumer buffer, PoseStack.Pose pose, Vec3 camera, Vec3 to, Vec3 side, Vec3 up, double half, float distance, float sun) {
+		Roots.Sync roots = Roots.seen();
+		for (int root = 0; root < roots.feet().size(); root++) {
+			if ((roots.down() >> root & 1) != 0) {
+				continue;
+			}
+			BlockPos foot = roots.feet().get(root);
+			Vec3 low = Vec3.atBottomCenterOf(foot).add(0.0, Roots.HIGH, 0.0).subtract(camera);
+			double a = Math.PI * 2.0 * root / roots.feet().size() + 0.5, near = low.length(), most = distance * 0.985;
+			if (near > most) {
+				// (past what's drawn it's shown nearer, the same way off)
+				low = low.scale(most / near);
+			}
+			Vec3 high = to.add(side.scale(Math.cos(a) * Math.tan(half) * 0.55)).add(up.scale(Math.sin(a) * Math.tan(half) * 0.55)).normalize().scale(most);
+			float[] wasA = null, wasB = null;
+			for (int i = 0; i <= REACHING; i++) {
+				double t = i / (double) REACHING;
+				Vec3 at = low.lerp(high, t).add(0.0, Math.sin(Math.PI * t) * distance * BOW, 0.0);
+				double thick = Math.max(Mth.lerp(t, FOOT_THICK * Math.min(1.0, most / near), distance * HULL_THICK), at.length() * LEAST_THICK);
+				Vec3 across = at.cross(high.subtract(low));
+				across = (across.lengthSqr() < 1.0E-6 ? side : across.normalize()).scale(thick);
+				float[] nowA = {(float) (at.x + across.x), (float) (at.y + across.y), (float) (at.z + across.z)}, nowB = {(float) (at.x - across.x), (float) (at.y - across.y), (float) (at.z - across.z)};
+				if (wasA != null) {
+					int lit = HighSkyClient.mix(ROOT_DARK, ROOT_LIT, 0.25F + 0.6F * sun), colour = 0xFF000000 | (i % 3 == 0 ? HighSkyClient.mix(lit, 0x000000, 0.25F) : i % 5 == 0 ? RGB : lit);
+					HighSkyClient.quad(buffer, pose, wasA, colour, 0.004F, 0.008F, wasB, colour, 0.004F, 0.008F, nowB, colour, 0.004F, 0.008F, nowA, colour, 0.004F, 0.008F);
+				}
+				wasA = nowA;
+				wasB = nowB;
+			}
+		}
 	}
 }

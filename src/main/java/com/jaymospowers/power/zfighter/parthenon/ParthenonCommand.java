@@ -38,9 +38,11 @@ final class ParthenonCommand {
 			}))
 			.then(Commands.literal("reset").executes(c -> {
 				Parthenon.set(c.getSource().getServer(), Parthenon.Star.QUIET);
+				Roots.over(c.getSource().getServer());
 				GreyLand.green(c.getSource().getServer());
 				return status(c.getSource());
 			}))
+			.then(Commands.literal("roots").executes(c -> roots(c.getSource())))
 			.then(Commands.literal("status").executes(c -> status(c.getSource()))));
 	}
 
@@ -66,6 +68,22 @@ final class ParthenonCommand {
 		}
 		Parthenon.set(server, star.held((day - 1) * Parthenon.DAY + Parthenon.DAY / 2));
 		return status(source);
+	}
+
+	/** Where its roots stand, to go to. */
+	private static int roots(CommandSourceStack source) {
+		Roots.Site site = Roots.at(source.getServer());
+		if (site.roots().isEmpty()) {
+			source.sendFailure(Component.literal("No roots yet: they come down once somebody stands on the world it has hold of."));
+			return 0;
+		}
+		for (Roots.Root root : site.roots()) {
+			String line = String.format("Root at %d %d %d: %s. Its knot is on the south side, two blocks up.", root.foot().getX(), root.foot().getY(), root.foot().getZ(),
+				!root.seated() ? "not down yet, go near" : root.down() ? "broken, " + root.metal() + " of " + Roots.MENDS + " metal toward mending" : "standing");
+			source.sendSuccess(() -> Component.literal(line), false);
+		}
+		source.sendSuccess(() -> Component.literal("People taken up them: " + site.taken()), false);
+		return 1;
 	}
 
 	private static int status(CommandSourceStack source) {

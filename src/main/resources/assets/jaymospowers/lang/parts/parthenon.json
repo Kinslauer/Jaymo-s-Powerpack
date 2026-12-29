@@ -5,5 +5,13 @@
   "hud.jaymospowers.parthenon.coming": "Coming in over %s",
   "hud.jaymospowers.parthenon.holds": "Has hold of %1$s, day %2$s of %3$s",
   "screen.jaymospowers.zfighter_space.parthenon": "The Parthenon has it: day %1$s of %2$s",
-  "screen.jaymospowers.zfighter_space.parthenon_coming": "The Parthenon is coming in"
+  "screen.jaymospowers.zfighter_space.parthenon_coming": "The Parthenon is coming in",
+  "block.jaymospowers.wreck_plating": "Wreck Plating",
+  "block.jaymospowers.hot_weld": "Hot Weld",
+  "block.jaymospowers.hull_rungs": "Hull Rungs",
+  "block.jaymospowers.root_knot": "Root Knot",
+  "entity.jaymospowers.lamp_soldier": "Lamp Soldier",
+  "message.jaymospowers.parthenon.root_down": "Root broken: %1$s of %2$s",
+  "message.jaymospowers.parthenon.root_last": "Three roots are down. The last one is the way up.",
+  "message.jaymospowers.parthenon.root_mended": "A broken root has mended itself."
 }
