@@ -313,7 +313,7 @@ public final class CampNights {
 	}
 
 	/** (e2) {@code m} gets up at the cry: off the ground or out of bed, looking about, not lying down again this night. */
-	private static void rouse(Mob m, int camp) {
+	static void rouse(Mob m, int camp) {
 		m.removeAttached(ASLEEP);
 		GroundSeats.standUp(m);
 		if (m.isSleeping()) {

@@ -249,7 +249,11 @@ public final class ValorLook {
 		@SuppressWarnings({"unchecked", "rawtypes"})
 		void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, HumanoidRenderState state, Coat coat, boolean slim) {
 			boolean armoured = !state.chestEquipment.isEmpty();
-			HumanoidModel model = this.shell(armoured, slim);
+			HumanoidModel<?> wearer = this.wearer.get();
+			// on MCA's own body when it draws them, as every other look is: laid down, swimming or mid-swing, its pose is one it
+			// captures, and a body posed a second time on its own left the coat hanging in the air beside the arms
+			HumanoidModel mca = McaCompat.LOADED ? McaLookModels.coat(wearer, armoured) : null;
+			HumanoidModel model = mca != null ? mca : this.shell(armoured, slim);
 			collector.order(1).submitModel(model, state, poseStack, RenderTypes.entityTranslucent(coat.coat()), lightCoords, OverlayTexture.NO_OVERLAY, -1,
 				null, state.outlineColor);
 			Identifier bent = coat.bentMark();
@@ -261,15 +265,22 @@ public final class ValorLook {
 				collector.order(3).submitModel(model, state, poseStack, RenderTypes.eyes(coat.veins()), lightCoords, OverlayTexture.NO_OVERLAY,
 					coat.glow(state.ageInTicks), null, state.outlineColor);
 			}
-			// the raised plates, over the arms as the body has them posed now (BioForms' way)
-			HumanoidModel<?> wearer = this.wearer.get();
+			// the raised plates, over the same arms the coat is on (BioForms' way)
+			HumanoidModel posed = wearer;
+			if (mca != null) {
+				mca.setupAnim(state);
+				posed = mca;
+			}
 			float out = armoured ? ValorPlates.OUT_ARMOURED : ValorPlates.OUT_BARE;
 			int glow = coat.rims(state.ageInTicks);
-			if (wearer.rightArm.visible) {
-				ValorPlates.submit(poseStack, collector, lightCoords, wearer.rightArm, true, slim, coat, out, glow);
-			}
-			if (wearer.leftArm.visible) {
-				ValorPlates.submit(poseStack, collector, lightCoords, wearer.leftArm, false, slim, coat, out, glow);
+			// (a lost arm hidden, a severed one at rest)
+			try (LostParts.Held held = LostParts.settle(posed, state)) {
+				if (posed.rightArm.visible) {
+					ValorPlates.submit(poseStack, collector, lightCoords, posed.rightArm, true, slim, coat, out, glow);
+				}
+				if (posed.leftArm.visible) {
+					ValorPlates.submit(poseStack, collector, lightCoords, posed.leftArm, false, slim, coat, out, glow);
+				}
 			}
 		}
 	}

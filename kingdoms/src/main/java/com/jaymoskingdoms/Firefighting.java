@@ -65,6 +65,9 @@ import org.jspecify.annotations.Nullable;
  * Andy (2026-12-01): "these NPCS need to act primarily out of self preservation, or their family if they have one". A
  * parent with their own child near gets that child away first, whatever their nature ({@link Frights#ownChild}); and
  * everyone answering a fire, to fight it or to get away from it, sprints ({@link Emergencies#hurry}).
+ * <p>
+ * A camp with its horn blown ({@link CampAlarm}) steers its own people, so it sends the ones with no foe at hand to its
+ * fires itself ({@link #burning}, {@link #fight}).
  */
 public final class Firefighting {
 	/** Villagers and folk this close to a fire answer it; a fire this close to a settlement's seat is watched. */
@@ -138,6 +141,41 @@ public final class Firefighting {
 	/** The fires being watched just now (a copy). */
 	static List<BlockPos> watched() {
 		return new ArrayList<>(FIRES);
+	}
+
+	/** The fires being watched just now within {@code range} of {@code at}, along the ground. */
+	static List<BlockPos> burning(BlockPos at, double range) {
+		if (FIRES.isEmpty()) {
+			return List.of();
+		}
+		List<BlockPos> near = new ArrayList<>();
+		for (BlockPos fire : FIRES) {
+			double dx = fire.getX() - at.getX(), dz = fire.getZ() - at.getZ();
+			if (dx * dx + dz * dz <= range * range) {
+				near.add(fire);
+			}
+		}
+		return near;
+	}
+
+	/** {@code who} goes at {@code fire}: puts it out if it's in reach, else hurries to it. Call it every {@link #EVERY} ticks. */
+	static void fight(ServerLevel level, Mob who, BlockPos fire, long now) {
+		if (who instanceof net.minecraft.world.entity.PathfinderMob pm) {
+			Undertakers.calledAway(level, pm);
+		}
+		if (close(who, fire)) {
+			if (FIRES.contains(fire) && level.getBlockState(fire).is(BlockTags.FIRE)) {
+				putOut(level, who, fire, now);
+			}
+			return;
+		}
+		BlockPos to = beside(who, fire);
+		if (who instanceof Villager v) {
+			BehaviorUtils.setWalkAndLookTargetMemories(v, to, VILLAGER_SPEED, 0);
+			Emergencies.hurry(v);
+		} else {
+			who.getNavigation().moveTo(to.getX() + 0.5, to.getY(), to.getZ() + 0.5, FOLK_SPEED);
+		}
 	}
 
 	/** A fire was lit at {@code pos} ({@code BaseFireBlockMixin}): watched if it's in or near a settlement. */

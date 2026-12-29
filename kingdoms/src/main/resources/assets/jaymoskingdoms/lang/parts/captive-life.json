@@ -228,6 +228,8 @@
   "message.jaymoskingdoms.shackle.rocking": "Working the stake loose: %s%%",
   "message.jaymoskingdoms.hard.chains.untied": "The knot gives. The rope slides from your neck.",
   "message.jaymoskingdoms.hard.chains.stake": "The stake comes up out of the ground. You're loose, chain and all.",
+  "message.jaymoskingdoms.shackle.breaking": "Breaking the post: %s%%",
+  "message.jaymoskingdoms.hard.chains.post": "The post is down. There's nothing left holding you.",
   "message.jaymoskingdoms.captive.unruly.worry": "They see you working at your bonds.",
   "captive_tip.jaymoskingdoms.hands": "Nothing in hand? Kneel and press %2$s on your stake to work at your bonds, or on dirt, sand or gravel to scrape for a rock or flint. Slow, and only when nobody is looking.",
   "captive_tip.jaymoskingdoms.rounds": "The camp has gone off together. While they're away you can slip the shackle by day (hold %1$s, perfectly still, unseen), and their noise covers a chain being beaten. Whoever stays on watch sees only what's in front of him.",
