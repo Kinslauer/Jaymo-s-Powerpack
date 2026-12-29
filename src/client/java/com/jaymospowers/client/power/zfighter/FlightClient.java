@@ -511,6 +511,9 @@ public final class FlightClient {
 		if (index == PodSpace.SUN_ORE) {
 			return Component.translatable("space.jaymospowers.sun");
 		}
+		if (index == SpacePlaces.STAR) {
+			return Component.translatable("space.jaymospowers.parthenon");
+		}
 		if (SpacePlaces.falls(index)) {
 			return Component.translatable("space.jaymospowers.falling_world");
 		}

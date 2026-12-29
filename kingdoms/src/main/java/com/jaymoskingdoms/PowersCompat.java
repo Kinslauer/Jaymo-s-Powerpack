@@ -11069,4 +11069,49 @@ public final class PowersCompat {
 			}
 		}
 	}
+
+	// ---- the shut eye ------------------------------------------------------------------------------------------------------
+
+	private static java.lang.invoke.@Nullable MethodHandle mindClosed, mindRefused;
+	private static boolean lookedForMinds;
+
+	/** Powers' {@code MindWard.closed}: whether {@code who} wears the charm that keeps other minds out of theirs. False without Powers. */
+	public static boolean mindClosed(LivingEntity who) {
+		if (!(who instanceof net.minecraft.server.level.ServerPlayer)) {
+			return false;
+		}
+		if (!lookedForMinds) {
+			lookedForMinds = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					Class<?> ward = Class.forName("com.jaymospowers.baubles.MindWard");
+					var lookup = java.lang.invoke.MethodHandles.publicLookup();
+					mindClosed = lookup.findStatic(ward, "closed", java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class));
+					mindRefused = lookup.findStatic(ward, "refused", java.lang.invoke.MethodType.methodType(void.class,
+						net.minecraft.server.level.ServerLevel.class, LivingEntity.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' shut eye (older Powers?)", e);
+				}
+			}
+		}
+		if (mindClosed == null) {
+			return false;
+		}
+		try {
+			return (boolean)mindClosed.invoke(who);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** The glint and click of a mind found shut, at {@code who}'s brow (after {@link #mindClosed}). */
+	public static void mindRefused(net.minecraft.server.level.ServerLevel level, LivingEntity who) {
+		if (mindRefused != null) {
+			try {
+				mindRefused.invoke(level, who);
+			} catch (Throwable e) {
+				JaymosKingdoms.LOGGER.debug("Powers' shut eye failed: {}", e.toString());
+			}
+		}
+	}
 }

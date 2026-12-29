@@ -551,7 +551,7 @@ public final class Wayfarers {
 
 	/** Why world {@code index} won't have her, or null when it will: as for a pod with the best fuel, and none with a roof over it. */
 	private static @Nullable Component refused(ServerPlayer player, int index) {
-		if (index != ZFighterSpace.HOME_INDEX && !SpacePlaces.falls(index)) {
+		if (index != ZFighterSpace.HOME_INDEX && index < ZFighterSpace.DESTS.length) {
 			ServerLevel level = player.level().getServer().getLevel(ZFighterSpace.DESTS[index].level());
 			if (level != null && level.dimensionType().hasCeiling()) {
 				return Component.translatable("message.jaymospowers.wayfarer.no_sky");

@@ -17,6 +17,7 @@ import com.jaymospowers.power.zfighter.sky.Charts;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.jaymospowers.power.zfighter.incursion.Landing;
 import com.jaymospowers.power.zfighter.incursion.LostWorlds;
+import com.jaymospowers.power.zfighter.parthenon.Parthenon;
 import com.jaymospowers.power.zfighter.solmere.Solmere;
 import com.jaymospowers.power.zfighter.solmere.SolmereScouts;
 import java.util.HashMap;
@@ -238,6 +239,7 @@ public final class SpaceFlight {
 		HomeMap.init();
 		FarMap.init();
 		Incursion.init();
+		Parthenon.init();
 		com.jaymospowers.power.zfighter.pangaea.Pangaea.init();
 		com.jaymospowers.power.zfighter.farwatch.Farwatch.init();
 		com.jaymospowers.power.zfighter.farshore.FarShore.init();
@@ -617,6 +619,12 @@ public final class SpaceFlight {
 					Component.translatable("space.jaymospowers.dest." + ZFighterSpace.DESTS[only].key())), now);
 				return;
 			}
+		}
+		Parthenon.Star star = Parthenon.at(server);
+		Vec3 hull = Parthenon.centre(star);
+		if (hull != null && at.distanceTo(hull) < star.radius()) {
+			throwBack(player, hull, Component.translatable("message.jaymospowers.parthenon.hull"), now);
+			return;
 		}
 		Incursion.State falling = Incursion.about(space, at);
 		Vec3 stranger = Incursion.centre(falling);

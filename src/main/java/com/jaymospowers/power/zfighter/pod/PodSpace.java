@@ -180,7 +180,7 @@ public final class PodSpace {
 		N_MAW = 18, N_HULL_LOW = 20, N_OFF_COURSE = 21, N_COURSE = 22, N_DRINK = 23, N_HOT = 24, N_DRY = 25,
 		N_JUMP_AIM = 26, N_JUMP_BLOCKED = 27, N_JUMP_NEAR = 28, N_JUMP_FUEL = 29, N_JUMPED = 30, N_SNARED = 31, N_FREE = 32, N_DROPPED = 33, N_TOGETHER = 34,
 		N_TOO_FAST = 35, N_ADRIFT = 36, N_CONVOY = 37, N_AMBUSH = 38, N_RESCUED = 39, N_CONVOY_SAVED = 40, N_CONVOY_LOST = 41, N_THERE = 42, N_STOP = 43, N_PAD = 44, N_BENT = 45, N_TORN = 46,
-		N_PATROL = 47, N_PATROL_AFTER = 48, N_LINER = 49, N_LINER_BROKEN = 50, N_RAID_SHIP = 51, N_BATTERED = 52, N_BREACH = 53, N_BOARD = 54, N_POD_COMING = 55, N_BOARDED = 56, N_ALONGSIDE = 57;
+		N_PATROL = 47, N_PATROL_AFTER = 48, N_LINER = 49, N_LINER_BROKEN = 50, N_RAID_SHIP = 51, N_BATTERED = 52, N_BREACH = 53, N_BOARD = 54, N_POD_COMING = 55, N_BOARDED = 56, N_ALONGSIDE = 57, N_CRY = 58, N_CRY_FOUND = 59;
 	/** The sun's mark among the worlds in the way (a world's index otherwise): it bounces the pod off as a world does. */
 	public static final int SUN_ORE = -2;
 
@@ -320,7 +320,7 @@ public final class PodSpace {
 		double best = Double.MAX_VALUE;
 		for (SpaceBody world : this.worlds) {
 			double off = world.pos().distanceTo(shipPos()) - world.r;
-			if (world.ore != SUN_ORE && !SpacePlaces.falls(world.ore) && world.ore != ZFighterSpace.MAW && off < best && this.gate.apply(world.ore) == null) {
+			if (world.ore != SUN_ORE && world.ore != SpacePlaces.STAR && !SpacePlaces.falls(world.ore) && world.ore != ZFighterSpace.MAW && off < best && this.gate.apply(world.ore) == null) {
 				found = world.ore;
 				best = off;
 			}
@@ -426,7 +426,7 @@ public final class PodSpace {
 
 	public static boolean namesWorld(int id) {
 		return switch (id) {
-			case N_OFF_COURSE, N_COURSE, N_JUMP_AIM, N_JUMP_BLOCKED, N_JUMP_NEAR, N_JUMP_FUEL, N_JUMPED, N_TOO_FAST, N_THERE -> true;
+			case N_OFF_COURSE, N_COURSE, N_JUMP_AIM, N_JUMP_BLOCKED, N_JUMP_NEAR, N_JUMP_FUEL, N_JUMPED, N_TOO_FAST, N_THERE, N_CRY, N_CRY_FOUND -> true;
 			default -> false;
 		};
 	}
@@ -594,7 +594,7 @@ public final class PodSpace {
 		return m == null || m.pos().distanceTo(new Vec3(x, y, z)) >= m.r * MAW_SKIM;
 	}
 
-	/** A world falling on one of ours is a world in the way, and can be landed on, for as long as it's there. */
+	/** A world falling on one of ours is a world in the way, and can be landed on, for as long as it's there; so is the Parthenon, but for the landing. */
 	private void falling() {
 		for (com.jaymospowers.power.zfighter.incursion.Incursion.State state : com.jaymospowers.power.zfighter.incursion.Incursion.now()) {
 			int index = SpacePlaces.falling(state.target());
@@ -605,16 +605,23 @@ public final class PodSpace {
 				this.worlds.add(world);
 			}
 		}
+		com.jaymospowers.power.zfighter.parthenon.Parthenon.Star star = com.jaymospowers.power.zfighter.parthenon.Parthenon.now();
+		Vec3 hull = com.jaymospowers.power.zfighter.parthenon.Parthenon.centre(star);
+		if (hull != null && this.worlds.stream().noneMatch(w -> w.ore == SpacePlaces.STAR)) {
+			SpaceBody body = own(PodFlight.PLANET, hull.x, hull.y, hull.z, star.radius());
+			body.ore = SpacePlaces.STAR;
+			this.worlds.add(body);
+		}
 		this.worlds.removeIf(PodSpace::over);
 		this.own.removeIf(w -> w.kind == PodFlight.PLANET && over(w));
-		if (SpacePlaces.falls(this.to) && SpacePlaces.centre(this.to) == null) {
+		if ((SpacePlaces.falls(this.to) || this.to == SpacePlaces.STAR) && SpacePlaces.centre(this.to) == null) {
 			course(ZFighterSpace.HOME_INDEX);
 		}
 	}
 
-	/** Whether {@code world} is one that was falling, and is gone. */
+	/** Whether {@code world} is one that was falling, or the Parthenon, and is gone. */
 	private static boolean over(SpaceBody world) {
-		return SpacePlaces.falls(world.ore) && SpacePlaces.centre(world.ore) == null;
+		return (SpacePlaces.falls(world.ore) || world.ore == SpacePlaces.STAR) && SpacePlaces.centre(world.ore) == null;
 	}
 
 	/** The worlds and the posts where they are now: they go round the sun while the pod flies. */
