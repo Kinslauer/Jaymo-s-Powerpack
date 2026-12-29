@@ -27,8 +27,8 @@ import net.minecraft.world.phys.Vec3;
  * What a flyer sees of {@link SpaceFlight}. A crossing between worlds the server calls seamless has no loading screen
  * ({@link #takeSeamless}, read by {@code ZFighterSeamlessMixin}): the view dims for a moment and comes back on the far side,
  * with "Leaving Home" (or the world left) going out into deep space and the world's name coming down into it. Out in deep
- * space, for someone with instruments to tell them by ({@link SpaceInstruments}; anyone else has only their eyes), every far world is bracketed in its own colour, named, with the experience level it asks (green when you have it) and
- * how far off it is, and home too, with how far off it is, so you can find your way back. Coming down into a world's air, the edges of the view glow with the heat: fire-orange when you're
+ * space, for someone with instruments to tell them by ({@link SpaceInstruments}; anyone else has only their eyes), every far world is bracketed in its own colour, named, with
+ * how far off it is, and home too, so you can find your way back. Coming down into a world's air, the edges of the view glow with the heat: fire-orange when you're
  * burning, the ki's pale blue when a fighter's ki is holding it off.
  */
 public final class SpaceFlightClient {
@@ -152,7 +152,7 @@ public final class SpaceFlightClient {
 			for (ShoreWorld world : ShoreWorld.values()) {
 				int[] spot = view.place(world.centre(), world.radius());
 				if (spot != null) {
-					mark(minecraft, graphics, world.dest(), SHORE_RGB, spot, podded);
+					mark(minecraft, graphics, world.dest(), SHORE_RGB, spot);
 				}
 			}
 			falling(minecraft, graphics, view, true);
@@ -163,12 +163,12 @@ public final class SpaceFlightClient {
 			if (spot == null) {
 				continue;
 			}
-			mark(minecraft, graphics, world, RGB[world], spot, podded);
+			mark(minecraft, graphics, world, RGB[world], spot);
 		}
 		if (Solmere.charted(player)) {
 			int[] spot = view.place(Solmere.centre(), Solmere.RADIUS);
 			if (spot != null) {
-				mark(minecraft, graphics, ZFighterSpace.SOLMERE, SOLMERE_RGB, spot, podded);
+				mark(minecraft, graphics, ZFighterSpace.SOLMERE, SOLMERE_RGB, spot);
 			}
 		}
 		// the Blue Giant: only a pod comes down there (its winds throw a flyer back out)
@@ -235,21 +235,12 @@ public final class SpaceFlightClient {
 		}
 	}
 
-	/** World {@code world}'s bracket at {@code spot} ({@link Projection#place}), its name, how far off it is and what it asks of a flyer. */
-	private static void mark(Minecraft minecraft, GuiGraphicsExtractor graphics, int world, int rgb, int[] spot, boolean podded) {
-		LocalPlayer player = minecraft.player;
+	/** World {@code world}'s bracket at {@code spot} ({@link Projection#place}), its name and how far off it is. */
+	private static void mark(Minecraft minecraft, GuiGraphicsExtractor graphics, int world, int rgb, int[] spot) {
 		bracket(graphics, spot[0], spot[1], spot[2], colour(rgb, 0.85F));
 		graphics.centeredText(minecraft.font, place(world), spot[0], spot[1] + spot[2] + 4, colour(rgb, 1.0F));
-		if (podded) {
-			// a pod's way is paid in fuel, not in what its pilot has learned
-			graphics.centeredText(minecraft.font, Component.translatable("hud.jaymospowers.space_flight.away", spot[3]), spot[0], spot[1] + spot[2] + 14,
-				colour(rgb, 0.85F));
-			return;
-		}
-		int need = SpaceFlight.level(world);
-		boolean ready = player.isCreative() || player.experienceLevel >= need;
-		graphics.centeredText(minecraft.font, Component.translatable(ready ? "hud.jaymospowers.space_flight.need" : "hud.jaymospowers.space_flight.need_more",
-			need, spot[3]), spot[0], spot[1] + spot[2] + 14, ready ? 0xFF7CFF8C : 0xFFFF6A5A);
+		graphics.centeredText(minecraft.font, Component.translatable("hud.jaymospowers.space_flight.away", spot[3]), spot[0], spot[1] + spot[2] + 14,
+			colour(rgb, 0.85F));
 	}
 
 	/** The view from the camera, for finding where a world is on the screen. */
