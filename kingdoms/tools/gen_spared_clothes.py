@@ -36,6 +36,8 @@ OUTFITS = {
     "west_3": suit(CLAY, "coat", FERN, BARK, BARK, belt=BARK, boots=BARK),
     "hunter_0": suit(MOSS, "gambeson", BARK, CLAY, MOSS, belt=INK, boots=BARK, height=6, bracers=BARK, strap=CLAY),
     "hunter_1": suit(BARK, "jerkin", MOSS, CLAY, BARK, belt=INK, boots=BARK, height=6, bracers=CLAY),
+    "robber_0": suit(SOOT, "gambeson", CLAY, INK, SLATE, belt=BRASS, boots=INK, height=6, bracers=HIDE, strap=INK),
+    "robber_1": suit(CLAY, "jerkin", INK, HIDE, HIDE, belt=HIDE, boots=INK, height=5, bracers=INK),
     "head": suit(LINEN, "coat", MOSS, LINEN, BARK, belt=CLAY, boots=BARK, height=5),
     "hand_0": suit(SOOT, "jerkin", HIDE, SOOT, SOOT, belt=SOOT, boots=SOOT, sleeves="rolled", pattern="soot_cuffs"),
     "hand_1": suit(CHALK, "jerkin", SOOT, HIDE, HIDE, belt=HIDE, boots=SOOT, sleeves="rolled", pattern="soot_cuffs"),
