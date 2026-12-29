@@ -1,34 +1,19 @@
 ---
-updated: 2026-12-29 12:53
+updated: 2026-12-29 14:39
 ---
 # Open PRs
 
-5 open, as of 2026-12-29 12:53. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+2 open, as of 2026-12-29 14:39. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
-## [#4386](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4386) A bomb you can build: star-metal world-breaking bomb for a falling world's heart
-- **Branch:** `claude/incursion-bomb` · **Updated:** 2026-12-29 (today)
-- **Checks:** ✅ 9 passed
-- **Agent:** [[incursion-bomb]]
+## [#4403](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4403) Incursions step 9: A world already stripped bare
+- **Branch:** `claude/incursion-stripped` · **Updated:** 2026-12-29 (today)
+- **Checks:** ❌ failing: Kingdoms game tests
+- **Agent:** [[incursion-stripped]]
 
-## [#4396](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4396) Xeno-Band as a wearable wrist bauble (step 9) (draft)
-- **Branch:** `gemini/xeno-band-bauble` · **Updated:** 2026-12-29 (today)
-- **Checks:** ✅ 9 passed
-- **Agent:** [[xeno-band-bauble]]
-
-## [#4398](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4398) Continents that build their own way, Cascades worlds, and patrons whose death calls an incursion (draft)
-- **Branch:** `codex/patron-incursion` · **Updated:** 2026-12-29 (today)
-- **Checks:** ✅ 9 passed
-- **Agent:** no agent note
-
-## [#4399](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4399) Space: land at any level, no heat or cold for the ki attuned and the Solmeri
-- **Branch:** `claude/free-landings-space-weather` · **Updated:** 2026-12-29 (today)
-- **Checks:** ⏳ 1 of 9 running
-- **Agent:** no agent note
-
-## [#4401](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4401) Clip bugs: captive posts, camp fires, Gravitas arms, a city Maw, the trash tab (draft)
-- **Branch:** `claude/clip-bugs-post-gravitas-maw` · **Updated:** 2026-12-29 (today)
-- **Checks:** ⏳ 2 of 9 running
+## [#4404](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4404) Past days: every day of the Overworld is kept (draft)
+- **Branch:** `claude/past-days-kept` · **Updated:** 2026-12-29 (today)
+- **Checks:** ⏳ 3 of 7 running
 - **Agent:** no agent note
 
 ## Work with no PR
