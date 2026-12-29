@@ -1,5 +1,0 @@
-# The Parthenon, part 2: its roots and what guards them
-Once the Parthenon has hold of a world, four roots of welded wrecks come down round the first of you to stand there, each plated to suit the land (rust, frost, soot or moss). From anywhere on that world you can see them reaching up to the hull. Break the glowing knot in a root's south side, with a pick or any power, and it comes down. Three broken, and the last one is the way up, with rungs on both sides.
-They're guarded. Soldiers with one lamp for a face walk about with the light going from side to side: stay out of it and you can go right by, step into it and it calls the rest. The Iron-Master's Hands are there too, and his Foreman at one of them.
-Now and then a soldier marches villagers off on a rope to be burnt for their heat. Beat it before they're up the root and they go free. Dropped metal, iron golems and unfinished pods near a root are dragged to it, and make soldiers or mend a broken root. Tools and armour are left alone.
-When it lets go of a world its soldiers drop and its roots fall, and the ground under them is put back.

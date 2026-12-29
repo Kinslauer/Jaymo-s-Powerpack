@@ -163,7 +163,9 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 		// (Andy, 2026-12-27: "knocking should be enabled with a gesture or interacting with a locked door") Kingdoms' Knocking
 		KNOCK = 65,
 		// (Andy: "You can gain the ... world breaking/creating power by killing him") for whoever killed the Gatekeeper (WorldPower)
-		WORLD_BREAK = 66, WORLD_MAKE = 67;
+		WORLD_BREAK = 66, WORLD_MAKE = 67,
+		// (Andy's divided land pick, 2026-12-29: "A last shot hidden on you") shown only while one is hidden on you (gear.LastShot)
+		LAST_SHOT = 68;
 	// (the Takedowns window's slot, 57, is gone: Andy, 2026-12-17, kill and spare are Shift + left and right click,
 	// client.finisher.TakedownsClient; a remembered 57 is read as nothing, and its place in IDS is only a gap)
 	private static final int TAKEDOWNS_GONE = 57;
@@ -173,7 +175,7 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 		"reaper_ground", "thessaly_thread", "spirit_work", "lie_down", "nanites", "fold_arms", "exec_camera", "tie_hair", "stances",
 		"toolbelt", "arsenal_stances", "tide_forms", "arsenal_travel", "arsenal_wing", "gravity_rocks", "web_moves", "symbiote",
 		"zfighter_forms", "zfighter_techniques", "soul_menu", "hold_wound", "magic", "go_within", "come_back", "sit_pose", "stand_up", "rig_menu",
-		"takedowns_gone", "meditate", "inspect", "hood", "slip_shackle", "reload", "tear_rag", "boxing_style", "knock", "world_break", "world_make"};
+		"takedowns_gone", "meditate", "inspect", "hood", "slip_shackle", "reload", "tear_rag", "boxing_style", "knock", "world_break", "world_make", "last_shot"};
 	/**
 	 * The Powers ring's key slots, numbered after the slots above (they're readied, not repeated by a tap): the four
 	 * abilities, Power Mode (Z), the ascended ability (C) and the special key (X), as {@link KeyGuide} names them.
@@ -219,7 +221,7 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 		{SIT, LIE_DOWN, FOLD_ARMS, WAVE, KNOCK, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, EXPRESSIONS},
 		// (Andy, 2026-12-12, of Tie hair: "put it in the utility section")
 		// (Andy's heritage wheel pick, 2026-12-13: Darkvision moves to the Heritage slice)
-		{MEDITATE, SLIP_SHACKLE, RELOAD, TEAR_RAG, HORSE, DOG, SCOUTER, PULL_OUT, TIE_HAIR, HOOD, INSPECT, TOOLBELT, RIG_MENU, GO_WITHIN, COME_BACK, ARSENAL_STANCES, ARSENAL_TRAVEL, ARSENAL_WING, ARSENAL_PLACES,
+		{MEDITATE, SLIP_SHACKLE, LAST_SHOT, RELOAD, TEAR_RAG, HORSE, DOG, SCOUTER, PULL_OUT, TIE_HAIR, HOOD, INSPECT, TOOLBELT, RIG_MENU, GO_WITHIN, COME_BACK, ARSENAL_STANCES, ARSENAL_TRAVEL, ARSENAL_WING, ARSENAL_PLACES,
 			TIDE_FORMS, SOUL_MENU, GRAVITY_ROCKS, WEB_MOVES, SYMBIOTE, ZFIGHTER_FORMS, ZFIGHTER_TECHNIQUES, NANITES}};
 	/** The Powers ring's menus (after its keys). */
 	private static final int[] POWER_MENUS = {NANITES, ARSENAL_PLACES, ARSENAL_MARK, ARSENAL_SURFACE, SPIRIT_COMMAND, SPIRIT_GUARD, SPIRIT_READY, SPIRIT_WORK, REAPER_GROUND, THESSALY_THREAD};
@@ -465,6 +467,7 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 			case PULL_OUT -> player.getArrowCount() > 0 || !com.jaymospowers.armory.Lodged.stuck(player).isEmpty();
 			case HOLD_WOUND -> com.jaymospowers.core.wounds.Bleeding.bleeding(player) != 0 || com.jaymospowers.core.wounds.WoundHold.holding(player);
 			case TEAR_RAG -> com.jaymospowers.core.wounds.TearRag.wanted(player);
+			case LAST_SHOT -> com.jaymospowers.gear.LastShot.hidden(player);
 			case ARSENAL_TRAVEL -> player instanceof net.minecraft.client.player.LocalPlayer local && com.jaymospowers.client.power.arsenal.ArsenalTravelScreen.available(local);
 			case ARSENAL_WING -> player instanceof net.minecraft.client.player.LocalPlayer local && com.jaymospowers.client.power.arsenal.ArsenalWingScreen.available(local);
 			case GRAVITY_ROCKS -> player instanceof net.minecraft.client.player.LocalPlayer local && com.jaymospowers.client.power.gravity.GravityRocksScreen.available(local);
@@ -845,6 +848,7 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 			case SOUL_MENU -> Items.SOUL_LANTERN;
 			case HOLD_WOUND -> Items.PAPER;
 			case TEAR_RAG -> Items.STRING;
+			case LAST_SHOT -> com.jaymospowers.gear.LastShot.ITEM;
 			case MAGIC -> Items.ENCHANTED_BOOK;
 			case ARSENAL_TRAVEL -> Items.ENDER_PEARL;
 			case ARSENAL_WING -> Items.ELYTRA;
@@ -1374,6 +1378,7 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 			case HOLD_WOUND -> ClientPlayNetworking.send(new com.jaymospowers.core.wounds.WoundHold.Toggle());
 			// (Andy's survival picks, 2026-12-21) a dirty rag torn from your clothes
 			case TEAR_RAG -> ClientPlayNetworking.send(new com.jaymospowers.core.wounds.TearRag.Tear());
+			case LAST_SHOT -> ClientPlayNetworking.send(new com.jaymospowers.gear.LastShot.Fire());
 			// (Andy, 2026-12-08) pull what's stuck in you out: then hold use to draw it, tap to snap an arrow (PullOutClient)
 			case PULL_OUT -> PullOutClient.arm();
 			// (Andy's pick D7) the gentle or the ruthless stranger's move

@@ -21422,3 +21422,29 @@ Once four worlds have been lost, the next incursion targeting the Overworld befo
 - For now its hull can't be broken into: it throws flyers and ships off. The roots, what guards them, the copy, the inside and the heart come next.
 - Classes: `power/zfighter/parthenon/` (`Parthenon`, `GreyLand`, `ParthenonCommand`), `ParthenonBarrenMixin`, client `ParthenonSky`; `SpaceSignals.cry`, `Comings.quiet`. Art: `tools/gen_parthenon.py`. Op test: `/parthenon start <world>`, `/parthenon day <1-20>`, `leave`, `stop`, `reset`, `status`.
 - Built and game-tested; not played: how it looks in the sky and in deep space hasn't been seen.
+
+## 0.40.55 (2026-12-29): The Parthenon, part 2: its roots and what guards them (#4436)
+
+Once the Parthenon has hold of a world, four roots of welded wrecks come down round the first of you to stand there, each plated to suit the land (rust, frost, soot or moss). From anywhere on that world you can see them reaching up to the hull. Break the glowing knot in a root's south side, with a pick or any power, and it comes down. Three broken, and the last one is the way up, with rungs on both sides.
+They're guarded. Soldiers with one lamp for a face walk about with the light going from side to side: stay out of it and you can go right by, step into it and it calls the rest. The Iron-Master's Hands are there too, and his Foreman at one of them.
+Now and then a soldier marches villagers off on a rope to be burnt for their heat. Beat it before they're up the root and they go free. Dropped metal, iron golems and unfinished pods near a root are dragged to it, and make soldiers or mend a broken root. Tools and armour are left alone.
+When it lets go of a world its soldiers drop and its roots fall, and the ground under them is put back.
+
+## 0.40.56 (2026-12-29): the last shot - one shot hidden on you (#4435)
+
+- **Last Shot**: a barrel no longer than a thumb (two iron nuggets, gunpowder, a copper nugget, redstone). Use it to hide it on
+  you. It leaves your pack, so no search, jailer or captor finds it, and it's still there when you wake in their chains. One at
+  a time.
+- **Fire it** with Last shot on the ] wheel, under Utility, which is only there while one is hidden. It reaches 10 blocks, does 16
+  damage, throws them back and leaves them reeling for three seconds. It's as loud as any gun. With nobody in the way it breaks
+  what holds you (see Kingdoms).
+- `gear/LastShot`; art and lang from `tools/gen_last_shot.py`. Third of the divided land's small things that work at home
+  (docs/Divided-Land-Plan.md).
+- Built and game-tested (`LastShotTests`); not played.
+
+## 0.40.57 (2026-12-29): Solmeri: All of It, the ultimate, on C (#4430)
+
+- **What it does**: for 15 seconds the gold covers your whole body. Every move hits at full strength, charged punches are drawn twice as fast, and nothing throws you back.
+- **The last punch**: press C again to put what is left into one punch where you aim, up to 45 hearts. A line under the crosshair shows what is left. Then your arms are bare for a minute.
+- **Getting it**: once all eight moves are yours and the gold is over your shoulder, it wakes in a fight as the others did: when you are badly hurt, or with three of them on you. The Gravitas page (H) says so.
+- A lodestone keeps the pole on a tap of C and holds C for this. /unlockall gives it.
