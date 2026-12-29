@@ -579,10 +579,18 @@ public final class Cases {
 		int before = rank(desk.closed()), after = rank(desk.closed() + 1);
 		player.setAttached(DESK, new Desk(desk.closed() + 1, Optional.empty(), desk.board(), desk.since()));
 		player.giveExperiencePoints(60);
+		if (after > before && after == 2) {
+			Snuffer.give(player);
+		}
 		ServerLevel level = player.level();
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 1.0F, after > before ? 1.4F : 1.0F);
 		level.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.0, player.getZ(), 20, 0.4, 0.8, 0.4, 0.04);
 		say(player, after > before ? Component.translatable("message.jaymospowers.case.promoted." + after) : Component.translatable("message.jaymospowers.case.closed", desk.closed() + 1), ChatFormatting.GOLD);
+	}
+
+	/** Whether {@code who} is somebody a case is about. */
+	static boolean about(Entity who) {
+		return who.entityTags().contains(TAG);
 	}
 
 	/** Whoever's in {@code player}'s case has been put out of the world some other way (a snuffer): that's the end of it. */

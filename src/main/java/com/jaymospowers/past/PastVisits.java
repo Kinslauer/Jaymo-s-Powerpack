@@ -133,6 +133,9 @@ public final class PastVisits {
 	private static final Map<UUID, Integer> CAME = new HashMap<>();
 	private static volatile @Nullable ServerLevel home;
 
+	/** When dying in a place of ours that isn't the world is seen to: before anything else has its say. */
+	static final Identifier FIRST = JaymosPowers.id("past_first");
+
 	private PastVisits() {
 	}
 
@@ -140,6 +143,8 @@ public final class PastVisits {
 		PastLuggage.init();
 		Cases.init();
 		CaseRoom.init();
+		Snuffer.init();
+		Guttering.init();
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, JaymosPowers.id("past"), PastLand.CODEC);
 		ServerLifecycleEvents.SERVER_STARTING.register(PastVisits::clear);
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> home = server.overworld());
@@ -169,9 +174,8 @@ public final class PastVisits {
 			}
 		});
 		// (before anything else has its say about dying: nobody is left for dead in a day that's gone)
-		Identifier first = JaymosPowers.id("past_first");
-		ServerLivingEntityEvents.ALLOW_DEATH.addPhaseOrdering(first, net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE);
-		ServerLivingEntityEvents.ALLOW_DEATH.register(first, (entity, source, amount) -> {
+		ServerLivingEntityEvents.ALLOW_DEATH.addPhaseOrdering(FIRST, net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE);
+		ServerLivingEntityEvents.ALLOW_DEATH.register(FIRST, (entity, source, amount) -> {
 			if (!(entity instanceof ServerPlayer player) || !in(player)) {
 				return true;
 			}
@@ -258,13 +262,13 @@ public final class PastVisits {
 
 	/** The days {@code player} could go to from here: the first and the last, or the last before the first if there are none. */
 	public static int[] days(ServerPlayer player) {
-		return in(player) ? new int[] {1, 0} : new int[] {PastDays.first(), PastDays.today() - 1};
+		return in(player) || Guttering.in(player) ? new int[] {1, 0} : new int[] {PastDays.first(), PastDays.today() - 1};
 	}
 
 	/** Where in {@code day} {@code player} should come out, at that world's own heights. Null if they can't go. */
 	private static @Nullable Vec3 want(ServerPlayer player, int day) {
 		MinecraftServer server = player.level().getServer();
-		if (day < PastDays.first() || day >= PastDays.today() || in(player) || !player.isAlive()) {
+		if (day < PastDays.first() || day >= PastDays.today() || in(player) || Guttering.in(player) || !player.isAlive()) {
 			return null;
 		}
 		Vec3 want = player.level().dimension() == Level.OVERWORLD ? player.position() : Vec3.atBottomCenterOf(server.overworld().getRespawnData().pos());
@@ -420,6 +424,8 @@ public final class PastVisits {
 	private static void tick(MinecraftServer server) {
 		int now = server.getTickCount();
 		Cases.tick(server);
+		Snuffer.tick(server);
+		Guttering.tick(server);
 		GATES.removeIf(gate -> !stands(server, gate, now));
 		for (UUID id : List.copyOf(GOING.keySet())) {
 			ServerPlayer player = server.getPlayerList().getPlayer(id);

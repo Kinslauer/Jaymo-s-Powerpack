@@ -3,6 +3,7 @@ package com.jaymospowers.power.zfighter.farwatch;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.past.PastLuggage;
 import com.jaymospowers.past.PastVisits;
+import com.jaymospowers.past.Snuffer;
 import com.jaymospowers.power.zfighter.ZFighterKingdoms;
 import com.jaymospowers.power.zfighter.ZFighterNpcs;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
@@ -143,6 +144,16 @@ public final class FarwatchRecovers {
 			ZFighterKingdoms.say(npc, Component.translatable(ANY + "fight"), COLOR, 48.0);
 			FarwatchJoining.leaves(who);
 			FarwatchHunting.takes(player, mob, who);
+			Snuffer.come(player, mob);
+		}
+	}
+
+	/** {@code player} has been beaten by a Snuffer: what they kept is taken as they're put out. */
+	public static void putOut(ServerPlayer player) {
+		PastLuggage.Taken taken = player.getAttached(PastLuggage.TAKEN);
+		if (taken != null) {
+			give(player, taken.what());
+			ends(player);
 		}
 	}
 

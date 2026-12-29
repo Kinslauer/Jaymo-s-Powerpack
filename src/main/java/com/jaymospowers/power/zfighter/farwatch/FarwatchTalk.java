@@ -2,6 +2,7 @@ package com.jaymospowers.power.zfighter.farwatch;
 
 import com.jaymospowers.core.Powers;
 import com.jaymospowers.past.CaseRoom;
+import com.jaymospowers.past.Snuffer;
 import com.jaymospowers.power.chrono.ChronoPower;
 import com.jaymospowers.power.zfighter.ZFighterKingdoms;
 import com.jaymospowers.power.zfighter.ZFighterNpcs;
@@ -105,6 +106,12 @@ public final class FarwatchTalk {
 		if (FarwatchJoining.joined(player)) {
 			options.add(ZFighterNpcs.Option.of(ANY + "opt.days", true, () -> menu(player, npc, who, Component.translatable(ANY + "days"))));
 			options.add(ZFighterNpcs.Option.of(ANY + "opt.cases", true, () -> CaseRoom.open(player)));
+			if (Snuffer.wants(player)) {
+				options.add(ZFighterNpcs.Option.of(ANY + "opt.snuffer", true, () -> {
+					Snuffer.give(player);
+					menu(player, npc, who, Component.translatable(ANY + "snuffer"));
+				}));
+			}
 		}
 		// (they'll say where home is to one of their own, or to somebody they've come to know)
 		if ((FarwatchJoining.joined(player) || Farwatch.met(player, who) >= TRUSTED) && !FarwatchStation.inside(player)) {
