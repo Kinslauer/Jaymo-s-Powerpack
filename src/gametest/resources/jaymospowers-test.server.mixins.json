@@ -4,7 +4,9 @@
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
 		"GrownDeadMixin",
-		"MeleeVetoMixin"
+		"MeleeVetoMixin",
+		"PlotGroundMixin",
+		"PlotWaitMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

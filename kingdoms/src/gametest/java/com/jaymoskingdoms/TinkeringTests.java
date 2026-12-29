@@ -68,8 +68,9 @@ public final class TinkeringTests {
 		});
 	}
 
-	/** A smith's round: iron set in, melted, fined into steel, and poured into ingots on the table. */
-	@GameTest(maxTicks = 1200)
+	/** A smith's round: iron set in, melted, fined into steel, and poured into ingots on the table. (In a batch of its own: it stands out past
+	 * its plot, in reach of the next one's people and blocks.) */
+	@GameTest(maxTicks = 1200, environment = "jaymoskingdoms-test:smeltery")
 	public void smithMeltsAndPoursSteel(final GameTestHelper helper) {
 		final ServerLevel level = helper.getLevel();
 		final BlockPos controller = raise(helper, helper.absolutePos(new BlockPos(7, 1, 0)), TownSmelteries.Size.VILLAGE, 0, false);
@@ -83,6 +84,12 @@ public final class TinkeringTests {
 		final BlockPos table = faucet[0].below();
 		final int[] stage = {0};
 		helper.onEachTick(() -> {
+			// (just short of the time limit, which would only say that it ran out)
+			check(helper, helper.getTick() < 1190 || stage[0] > 2, "stuck at step %s of 2: stands %s, %s mB of lava, melting %s, %s mB in the pool, pouring %s, table filling %s, "
+				+ "rain %s, thunder %s, awake %s, faucet %s, table %s", stage[0], TownSmelteries.Reach.formed(level, controller), TownSmelteries.Reach.fuel(level, controller),
+				TownSmelteries.Reach.melting(level, controller), TownSmelteries.Reach.pooled(level, controller), TownSmelteries.Reach.pouring(level, faucet[0]),
+				TownSmelteries.Reach.filling(level, table), level.isRainingAt(controller.above(3)), level.isThundering(), level.isPositionEntityTicking(controller),
+				level.getBlockState(faucet[0]), level.getBlockState(table));
 			switch (stage[0]) {
 				case 0 -> {
 					if (TownSmelteries.Reach.formed(level, controller)) {
