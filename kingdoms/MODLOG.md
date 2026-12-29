@@ -32207,3 +32207,12 @@ Built; not played.
 - **Somebody else pushes the button (`SkyCouncil`):** If a living world reaches the last ten minutes over the Overworld and no player has acted, a hard NPC ruler (Tyrant, Paranoid, Warlord, or Purist) warns everyone (three-minute countdown) before shattering it. Stop them by acting on the world yourself, confronting them at court, or downing/killing them. If they go through with it, the Overworld is saved, no player pays karma, and other free realms tear up treaties, turn rival, and grow tense toward the culprit.
 - **The one who said no is made to forget (`ForgottenAdviser`):** After a vote on a living world, an adviser in one of the attending NPC courts who argued against the room forgets the sitting. Talk to townsfolk and the adviser, confront the court caster or ruler to learn who did it, and give the memory back (with the caster's counter-word or a Soul Lantern) or leave it buried. Townsfolk only; never touches a player's memory.
 - Built; not played.
+
+## 0.27.25 (2026-12-29): sigil wreath shoulder beam on the skill bar (#4389)
+
+- Added `move_wreath_beam` spell, icon (`move_wreath_beam.png`), `#jaymoskingdoms:weapon_forms` tag entry and lang entries (`wreath_moves.json`) for Jaymo's Powers' sigil wreath Shoulder Beam.
+- Built; not played in game yet.
+
+## 0.27.26 (2026-12-29): The Gatekeeper's gates and defence (#4391)
+
+Added a `portal_ruins` structure tag and zero-chunk-gen nearest-gate lookup (`GatekeeperGate#nearest`) for the Heart Shard trail. When accused of causing the incursions, you can now hear his claim that he did it to stop something worse, and press him on whether he's lying.
