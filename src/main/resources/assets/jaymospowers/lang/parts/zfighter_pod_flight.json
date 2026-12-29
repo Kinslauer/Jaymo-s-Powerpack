@@ -132,6 +132,7 @@
 	"screen.jaymospowers.pod_flight.notice.57": "Lying alongside. With a lead in your pack, step over the side and drift across on a line.",
 	"screen.jaymospowers.pod_flight.notice.58": "A cry for help from %s, cut off: \"...it has hold of us, it's made of ships, don't send any more...\"",
 	"screen.jaymospowers.pod_flight.notice.59": "A lifeboat off %s, with somebody still in it. Slow down beside them.",
+	"screen.jaymospowers.pod_flight.notice.60": "The Parthenon's side, ships welded to ships: slow down and hold sneak to break in.",
 	"message.jaymospowers.wayfarer.taken": "The raiders have your ship. She'll be lying by their rock.",
 	"message.jaymospowers.space_line": "On your line: look and hold W to drift, sneak to haul yourself in.",
 	"space.jaymospowers.raiders_ship": "Raiders' ship",
