@@ -33,14 +33,17 @@ if "%~1"=="pulled" goto pulled
 echo This updates the Deck's server AND starts a NEW WORLD.
 echo The old world is kept on the Deck, renamed to world-old-^<date^>-^<time^>.
 set "SURE="
-set /p "SURE=Type NEW and press Enter to go on: "
+echo NEW makes our usual land. CASCADES makes a world of the Cascades type (its land, with our kingdoms and lands in it).
+set /p "SURE=Type NEW or CASCADES and press Enter to go on: "
 setlocal EnableDelayedExpansion
-if /i not "!SURE!"=="NEW" (
+if /i not "!SURE!"=="NEW" if /i not "!SURE!"=="CASCADES" (
 	echo Cancelled. Nothing was changed.
 	pause
 	exit /b 1
 )
 endlocal
+set "LAND=normal"
+if /i "%SURE%"=="CASCADES" set "LAND=cascades"
 echo.
 
 echo === Can the Deck be reached? ===
@@ -130,7 +133,7 @@ if not defined MARK echo Couldn't mark this build: Prism keeps the old version. 
 
 echo.
 echo === New world, and restart the Deck's server ===
-ssh %SSHOPTS% %DECK% "bash ~/jaymos-server/new-world.sh %PACK% && bash ~/jaymos-server/deploy.sh %PACK%"
+ssh %SSHOPTS% %DECK% "bash ~/jaymos-server/new-world.sh %PACK% %LAND% && bash ~/jaymos-server/deploy.sh %PACK%"
 if errorlevel 1 (
 	echo The Deck's server didn't come back cleanly - show the text above to Claude.
 	echo If the old world was set aside, the text above names its folder; nothing was deleted.

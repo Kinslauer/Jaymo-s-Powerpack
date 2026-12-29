@@ -272,13 +272,13 @@ def packMods = [
 	// (the Deck sends 12), so explored land stays in sight further out. Nothing for land nobody has visited yet; works
 	// with Sodium and Iris. Client-only: the server ignores it.
 	[dep: "maven.modrinth:bobby:J7YnfCss", cf: [409301, 9077335], dev: false],
-	// Distant Horizons 3.3.4 (LGPL-3.0, James Seibel and the DH team; shipped unchanged): far terrain drawn as simplified
+	// Distant Horizons 3.5.0 (LGPL-3.0, James Seibel and the DH team; shipped unchanged): far terrain drawn as simplified
 	// chunks well past the render distance, through Iris and Complementary Unbound (which supports it). Back at Andy's
 	// request (2026-12-01, a stronger PC). Client-only in this pack: kept off the Deck server (notOnServer), where in
 	// 0.8.118 its server-side world-gen queue beside Chunky hung a new world at "Selecting global world spawn". On the
 	// friends' server it only keeps land players have already seen; in single player it builds its own far terrain.
 	// Low-end mode turns its drawing off (client/LowEndMode).
-	[dep: "maven.modrinth:distanthorizons:TGgEbP9A", cf: [508933, 9005667], dev: false],
+	[dep: "maven.modrinth:distanthorizons:XaC1n3Jz", cf: [508933, 10567609], dev: false],
 	// Shoulder Surfing Reloaded (MIT, by Exopandora): the third-person camera for everyone, over the shoulder with a
 	// crosshair, free look (Right Alt), swap shoulder (O) and adaptive see-through when the view is blocked. Replaced Camera
 	// Utils (it refuses to load beside it) and our own power-only shoulder view in 0.10.57. Jaymo's Powers sets Andy's
@@ -1402,7 +1402,7 @@ dependencies {
 	compileOnly "maven.modrinth:shoulder-surfing-reloaded:N8UWreTM"
 	// (2026-12-03) compiled against for its fog event only: client/DhWeatherFog draws its far land into our rain, sea and
 	// dust fog. Loaded only when the mod is there (DhWeatherFogEvent); the pack ships the jar itself (packMods, dev: false)
-	compileOnly "maven.modrinth:distanthorizons:TGgEbP9A"
+	compileOnly "maven.modrinth:distanthorizons:XaC1n3Jz"
 	// compiled against so mixin/customchunks can read a band's top from the chunk being spawned (BandSpawnSurfaceMixin,
 	// an optional mixin config); the pack ships the jar itself (packMods, dev: false)
 	compileOnly "curse.maven:customchunks-1727847:9101536"
@@ -1420,7 +1420,21 @@ dependencies {
 //   modpack/mods/                          every jar, for the server or a hand-made profile
 //   modpack/Jaymos-Powers-Modpack-<v>.zip  CurseForge import (Create Custom Profile → Import); it downloads the rest itself
 def packDir = file("modpack")
+// Private installs only. Cascades is downloaded from the author, never bundled in public exports.
+def cascadesFile = layout.buildDirectory.file("private/jaymos-cascades-1.0.7.jar")
+def cascades = tasks.register("buildCascades", Exec) {
+	group = "build"
+	def game = new File(gradle.gradleUserHomeDir, "caches/fabric-loom/${project.minecraft_version}/minecraft-common.jar")
+	inputs.files("tools/cascades.py", "kingdoms/src/main/java/com/jaymoskingdoms/lands/Lands.java",
+		"kingdoms/src/main/java/com/jaymoskingdoms/seas/HighSea.java",
+		"kingdoms/src/main/resources/data/minecraft/worldgen/density_function/overworld",
+		"kingdoms/src/main/resources/data/jaymoskingdoms/worldgen", "src/main/resources/data/jaymospowers/worldgen/biome", game)
+	outputs.file(cascadesFile)
+	commandLine System.getProperty("os.name").startsWith("Windows") ? "python" : "python3",
+		"tools/cascades.py", cascadesFile.get().asFile, game
+}
 tasks.register("modpackMods", Sync) {
+	from cascades
 	from configurations.packJars
 	from configurations.serverOnlyJars
 	from tasks.named("jar")
@@ -1671,6 +1685,7 @@ def serverRunning = {
 	}
 }
 tasks.register("serverMods", Sync) {
+	from cascades
 	onlyIf {
 		if (!serverDir.isDirectory()) {
 			return false
@@ -1711,11 +1726,41 @@ tasks.register("serverMods", Sync) {
 def profileMods = [new File("E:/CurseForge/Instances/Jaymo's Powers/mods"),
 	new File(System.getProperty("user.home"), "curseforge/minecraft/Instances/Jaymo's Powers/mods")].find { it.isDirectory() } ?:
 	new File(System.getProperty("user.home"), "curseforge/minecraft/Instances/Jaymo's Powers/mods")
+// Andy's Prism instance: packwiz keeps its mods from the public list, which can't hold Cascades, so that one jar is put in
+// here. Only once the Kingdoms there knows the Cascades land (the game wouldn't start with an older one).
+def prismMods = new File(System.getenv("APPDATA") ?: System.getProperty("user.home"), "PrismLauncher/instances/Jaymos-Powers-Prism/.minecraft/mods")
+tasks.register("prismCascades") {
+	dependsOn cascades
+	onlyIf { prismMods.isDirectory() }
+	doLast {
+		def jar = cascadesFile.get().asFile
+		def ready = prismMods.listFiles().any { f ->
+			f.name.startsWith("jaymos-kingdoms-") && f.name.endsWith(".jar") && modJson(f)?.provides?.contains("jaymoskingdoms_cascades")
+		}
+		if (!ready) {
+			logger.lifecycle("Cascades not put in Prism yet: its Kingdoms is older than the Cascades support. Update the game, then build again.")
+			return
+		}
+		def target = new File(prismMods, jar.name)
+		if (target.exists() && java.nio.file.Files.mismatch(target.toPath(), jar.toPath()) == -1L) {
+			return
+		}
+		try {
+			prismMods.listFiles().findAll { it.name.startsWith("jaymos-cascades-") && it.name.endsWith(".jar") && it != target }.each { java.nio.file.Files.delete(it.toPath()) }
+			java.nio.file.Files.copy(jar.toPath(), target.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+			logger.lifecycle("Put ${jar.name} in your Prism game")
+		} catch (java.nio.file.FileSystemException e) {
+			logger.warn("Minecraft is running: ${jar.name} was not put in your Prism game. Close it, then build again.")
+		}
+	}
+}
 tasks.register("profileMods") {
+	dependsOn cascades
 	dependsOn "jar", "buildKitchen", "buildTinkering", "buildKingdoms", "buildTrmt", "buildDynamicWaters", "buildTempestra", "buildAncientRemnants", "buildImmersiveAircraft", "buildImmersiveMachinery", "buildYungs", "buildTaczOverhaul"
 	onlyIf { profileMods.isDirectory() }
 	doLast {
 		def wanted = [[jar: tasks.named("jar").get().archiveFile.get().asFile, prefix: "jaymos-powers-"]]
+		wanted << [jar: cascadesFile.get().asFile, prefix: "jaymos-cascades-"]
 		kitchenShipJar.files.each { wanted << [jar: it, prefix: "jaymos-kitchen-"] }
 		tinkeringJar.files.each { wanted << [jar: it, prefix: "jaymos-tinkering-"] }
 		mcaJar.files.each { wanted << [jar: it, prefix: "mca-fabric-"] }
@@ -1831,7 +1876,7 @@ tasks.register("deckMods", Tar) {
 }
 tasks.register("packageModpack") {
 	group = "build"
-	dependsOn "modpackMods", "curseforgePack", "serverMods", "profileMods", "deckMods"
+	dependsOn "modpackMods", "curseforgePack", "serverMods", "profileMods", "prismCascades", "deckMods"
 }
 
 // each power keeps its own lang file in lang/parts/<power>.json; they're merged into en_us.json here
