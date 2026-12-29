@@ -80,7 +80,8 @@ public final class LookProbe implements ModInitializer {
 		if (player == null) return;
 		t++; if (player.level() != level) { say("player is in " + player.level().dimension().identifier() + " at " + t); next(server); return; }
 		player.setPos(stand); player.setDeltaMovement(Vec3.ZERO); player.fallDistance = 0;
-		int r = 9, have = 0, all = 0; for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) { all++; if (level.getChunkSource().getChunkNow(((int) stand.x >> 4) + x, ((int) stand.z >> 4) + z) != null) have++; }
+		int r = 8, have = 0, all = 0; for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) { all++; if (level.getChunkSource().getChunkNow(((int) stand.x >> 4) + x, ((int) stand.z >> 4) + z) != null) have++; }
+		if (t % 20 == 1) { var keep = Class.forName("com.jaymospowers.power.zfighter.SpaceFlight").getDeclaredField("KEEP"); keep.setAccessible(true); level.getChunkSource().addTicketWithRadius((TicketType) keep.get(null), new ChunkPos((int) Math.floor(stand.x) >> 4, (int) Math.floor(stand.z) >> 4), 11); }
 		if (t % 200 == 0) say(t + " chunks " + have + "/" + all + " mspt " + server.getAverageTickTimeNanos() / 1000000);
 		if (have < all && t < 3000) return;
 		say("made in " + (System.nanoTime() - began) / 1000000000 + " s, " + have + "/" + all);
