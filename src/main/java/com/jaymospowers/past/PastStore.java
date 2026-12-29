@@ -6,6 +6,8 @@ import it.unimi.dsi.fastutil.longs.Long2IntMap;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
@@ -25,7 +27,15 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -35,6 +45,8 @@ import org.jspecify.annotations.Nullable;
  * <li>{@code found.dat}: every chunk anybody has found, and the day they did.</li>
  * <li>{@code land/r.X.Z.past}: copies of what stood there, one after another, in files of 32 by 32 chunks. Each says the last day
  * it still stood ({@link Copy#through}).</li>
+ * <li>{@code land/r.X.Z.edits}: what visitors to a past day changed there, and from which day to which it's so ({@link #change}). It's laid
+ * over the copies as they're read, which stay as they were.</li>
  * <li>{@code walks/DAY/PLAYER}: where each player went.</li>
  * </ul>
  * Files are only ever added to. One cut short by a crash is mended as it's next opened: whatever is whole stays.
@@ -48,7 +60,16 @@ final class PastStore implements AutoCloseable {
 	private record Copy(int through, long at, int length) {
 	}
 
+	/** A block changed in a past day: from being {@code was} to {@code now}, and what it holds. Places are the Overworld level's own. */
+	record Change(BlockPos pos, BlockState was, BlockState now, @Nullable CompoundTag holder) {
+	}
+
+	/** From the end of day {@code from} to the end of day {@code until}, {@code pos} is {@code now}. */
+	private record Edit(BlockPos pos, int from, int until, BlockState now, @Nullable CompoundTag holder) {
+	}
+
 	private static final class Region {
+		final Int2ObjectOpenHashMap<List<Edit>> edits = new Int2ObjectOpenHashMap<>();
 		final RandomAccessFile file;
 		final Int2ObjectOpenHashMap<List<Copy>> copies = new Int2ObjectOpenHashMap<>();
 		long end;
@@ -216,24 +237,144 @@ final class PastStore implements AutoCloseable {
 		return CompletableFuture.supplyAsync(() -> {
 			try {
 				Region region = this.region(chunk);
-				Copy best = null;
-				// (of two for one day the first is right: a server started again in the middle of a day copies once more)
-				for (Copy copy : region.copies.getOrDefault(key(place(chunk), section), List.of())) {
-					if (copy.through >= day && (best == null || copy.through < best.through)) {
-						best = copy;
-					}
-				}
-				if (best == null) {
-					return null;
-				}
-				byte[] bytes = new byte[best.length];
-				region.file.seek(best.at);
-				region.file.readFully(bytes);
-				return PastSection.read(bytes);
+				int key = key(place(chunk), section);
+				Copy copy = copy(region, key, day);
+				return copy == null ? null : read(region, key, copy, day);
 			} catch (IOException e) {
 				throw new UncheckedIOException(e);
 			}
 		}, this.thread);
+	}
+
+	private static @Nullable Copy copy(Region region, int key, int day) {
+		Copy best = null;
+		// (of two for one day the first is right: a server started again in the middle of a day copies once more)
+		for (Copy copy : region.copies.getOrDefault(key, List.of())) {
+			if (copy.through >= day && (best == null || copy.through < best.through)) {
+				best = copy;
+			}
+		}
+		return best;
+	}
+
+	/** {@code copy} as it was on {@code day}, with what visitors have done to it. */
+	private static PastSection read(Region region, int key, Copy copy, int day) throws IOException {
+		byte[] bytes = new byte[copy.length];
+		region.file.seek(copy.at);
+		region.file.readFully(bytes);
+		PastSection was = PastSection.read(bytes);
+		List<Edit> edits = region.edits.getOrDefault(key, List.of()).stream().filter(edit -> edit.from <= day && day <= edit.until).toList();
+		if (edits.isEmpty()) {
+			return was;
+		}
+		List<CompoundTag> holders = new ArrayList<>(was.holders());
+		for (Edit edit : edits) {
+			BlockPos pos = edit.pos;
+			was.blocks()[(pos.getY() & 15) << 8 | (pos.getZ() & 15) << 4 | pos.getX() & 15] = edit.now;
+			holders.removeIf(tag -> tag.getIntOr("x", 0) == pos.getX() && tag.getIntOr("y", 0) == pos.getY() && tag.getIntOr("z", 0) == pos.getZ());
+			if (edit.holder != null) {
+				holders.add(edit.holder);
+			}
+		}
+		return new PastSection(was.blocks(), holders);
+	}
+
+	/**
+	 * {@code changes} were made to {@code section} of {@code chunk} on {@code day}. Each is so from then on, up to the first day that had something
+	 * else there. Answers those that got through to {@code last}, the day before today, so today's land may have them too.
+	 */
+	CompletableFuture<List<Change>> change(long chunk, int section, int day, int last, List<Change> changes) {
+		return CompletableFuture.supplyAsync(() -> {
+			try {
+				Region region = this.region(chunk);
+				int key = key(place(chunk), section);
+				List<Change> left = new ArrayList<>(changes);
+				List<Edit> edits = new ArrayList<>();
+				Copy at = copy(region, key, day);
+				while (at != null && at.through < last && !left.isEmpty()) {
+					int until = at.through;
+					Copy next = copy(region, key, until + 1);
+					if (next != null) {
+						PastSection then = read(region, key, next, until + 1);
+						left.removeIf(change -> {
+							BlockPos pos = change.pos;
+							if (PastDays.weather(change.was, then.at(pos.getX(), pos.getY(), pos.getZ()))) {
+								return false;
+							}
+							edits.add(new Edit(pos, day, until, change.now, change.holder));
+							return true;
+						});
+					}
+					at = next;
+				}
+				left.forEach(change -> edits.add(new Edit(change.pos, day, last, change.now, change.holder)));
+				this.write(chunk, section, day, edits);
+				region.edits.computeIfAbsent(key, k -> new ArrayList<>()).addAll(edits);
+				return left;
+			} catch (IOException e) {
+				JaymosPowers.LOGGER.warn("Couldn't change how {} stood on day {}", ChunkPos.unpack(chunk), day, e);
+				return List.of();
+			}
+		}, this.thread);
+	}
+
+	private Path edits(long chunk) {
+		return this.folder.resolve("land").resolve("r." + (ChunkPos.getX(chunk) >> 5) + "." + (ChunkPos.getZ(chunk) >> 5) + ".edits");
+	}
+
+	private void write(long chunk, int section, int day, List<Edit> edits) throws IOException {
+		ListTag list = new ListTag();
+		for (Edit edit : edits) {
+			CompoundTag tag = new CompoundTag();
+			tag.putLong("at", edit.pos.asLong());
+			tag.putInt("until", edit.until);
+			tag.put("now", NbtUtils.writeBlockState(edit.now));
+			if (edit.holder != null) {
+				tag.put("holder", edit.holder);
+			}
+			list.add(tag);
+		}
+		CompoundTag tag = new CompoundTag();
+		tag.putInt("key", key(place(chunk), section));
+		tag.putInt("from", day);
+		tag.put("edits", list);
+		ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+		NbtIo.writeCompressed(tag, bytes);
+		java.nio.ByteBuffer all = java.nio.ByteBuffer.allocate(4 + bytes.size());
+		all.putInt(bytes.size()).put(bytes.toByteArray());
+		Files.write(this.edits(chunk), all.array(), StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+		this.size += all.capacity();
+	}
+
+	private void readEdits(long chunk, Region region) throws IOException {
+		Path file = this.edits(chunk);
+		if (!Files.isRegularFile(file)) {
+			return;
+		}
+		java.nio.ByteBuffer in = java.nio.ByteBuffer.wrap(Files.readAllBytes(file));
+		int whole = 0;
+		while (in.remaining() >= 4) {
+			int length = in.getInt();
+			if (length <= 0 || length > in.remaining()) {
+				break;
+			}
+			byte[] bytes = new byte[length];
+			in.get(bytes);
+			whole = in.position();
+			CompoundTag tag = NbtIo.readCompressed(new ByteArrayInputStream(bytes), NbtAccounter.unlimitedHeap());
+			List<Edit> edits = region.edits.computeIfAbsent(tag.getIntOr("key", 0), k -> new ArrayList<>());
+			for (var one : tag.getListOrEmpty("edits")) {
+				if (one instanceof CompoundTag edit) {
+					edits.add(new Edit(BlockPos.of(edit.getLongOr("at", 0L)), tag.getIntOr("from", 0), edit.getIntOr("until", 0),
+						NbtUtils.readBlockState(BuiltInRegistries.BLOCK, edit.getCompoundOrEmpty("now")), edit.getCompound("holder").orElse(null)));
+				}
+			}
+		}
+		if (whole < in.capacity()) {
+			try (RandomAccessFile torn = new RandomAccessFile(file.toFile(), "rw")) {
+				torn.setLength(whole);
+			}
+		}
 	}
 
 	private static short place(long chunk) {
@@ -269,6 +410,7 @@ final class PastStore implements AutoCloseable {
 		if (region.end < length) {
 			file.setLength(region.end);
 		}
+		this.readEdits(chunk, region);
 		this.regions.put(name, region);
 		if (this.regions.size() > OPEN_AT_ONCE) {
 			var oldest = this.regions.values().iterator();
