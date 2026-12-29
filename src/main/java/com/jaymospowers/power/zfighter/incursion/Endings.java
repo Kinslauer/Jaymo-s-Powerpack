@@ -98,6 +98,7 @@ public final class Endings {
 			Pace.broken(server);
 		}
 		over(server, state, true, deeds, living ? Aftermath.breaking(server, state.target()) : deeds, living ? KILLED * Ferry.left(server, state.target()) : STOPPED, living ? "message.jaymospowers.incursion.broken" : "message.jaymospowers.incursion.broken_dead");
+		HeartShard.drop(server, deeds.keySet());
 		RAINS.put(state.target(), RAIN_TICKS);
 	}
 

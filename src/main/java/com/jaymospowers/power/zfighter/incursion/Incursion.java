@@ -197,6 +197,7 @@ public final class Incursion {
 		Endings.init();
 		Upfall.init();
 		Landing.init();
+		HeartShard.init();
 		Ferry.init();
 		StarGun.init();
 		Raids.init();

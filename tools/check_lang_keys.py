@@ -43,6 +43,7 @@ TEMPERS = 'kingdoms/src/main/java/com/jaymoskingdoms/Tempers.java'
 FAMILIES = [
 	# SkyTalk: what's said of the pace (nextInt(REMARKS = 2)) and of the Gatekeeper's death (nextInt(LINES = 3))
 	('talk.jaymoskingdoms.sky.again.sooner.{0}', [['0', '1']]),
+	('message.jaymospowers.heart_shard.dir.{0}', [['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest']]),
 	('talk.jaymoskingdoms.sky.gone.{0}.{1}', [['first', 'hood', 'why'], ['0', '1', '2']]),
 	('talk.jaymoskingdoms.sky.q.still{0}', [['', '.i_say']]),
 	('talk.jaymoskingdoms.sky.q.two{0}', [['', '.i_say']]),

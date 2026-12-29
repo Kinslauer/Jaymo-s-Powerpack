@@ -781,4 +781,33 @@ public final class IncursionTests {
 		back(home, Landing.SITE, was);
 		helper.succeed();
 	}
+
+	/** Breaking a falling world while the Gatekeeper lives drops a heart shard, which points by bearing and goes quiet once he is dead. */
+	@GameTest
+	public void aHeartShardDropsFromBrokenWorldsAndGoesQuietWhenHesDead(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		final net.minecraft.server.level.ServerPlayer breaker = com.jaymospowers.fight.MonsterBlowTests.real(helper);
+		try {
+			check(helper, HeartShard.ITEM != null, "the heart shard item should be registered");
+			final net.minecraft.core.BlockPos o = net.minecraft.core.BlockPos.ZERO;
+			check(helper, "north".equals(HeartShard.bearing(o, new net.minecraft.core.BlockPos(0, 0, -50))), "bearing north");
+			check(helper, "east".equals(HeartShard.bearing(o, new net.minecraft.core.BlockPos(50, 0, 0))), "bearing east");
+			check(helper, "south".equals(HeartShard.bearing(o, new net.minecraft.core.BlockPos(0, 0, 50))), "bearing south");
+			check(helper, "southwest".equals(HeartShard.bearing(o, new net.minecraft.core.BlockPos(-50, 0, 50))), "bearing southwest");
+			keeping(server, () -> {
+				Incursion.begin(server, ZFighterSpace.GLACIA, Incursion.Kind.DEAD);
+				Blows.crack(server, ZFighterSpace.GLACIA, breaker, Blows.BREAK * Blows.among(server) * 1.1F);
+				check(helper, HeartShard.has(breaker), "breaking a falling world while he lives should leave a heart shard");
+				breaker.getInventory().clearContent();
+				server.overworld().setAttached(Orchestrator.GONE, true);
+				check(helper, HeartShard.target(server.overworld(), o) == null, "once he is dead the shard should have no target");
+				Incursion.begin(server, ZFighterSpace.GLACIA, Incursion.Kind.DEAD);
+				Blows.crack(server, ZFighterSpace.GLACIA, breaker, Blows.BREAK * Blows.among(server) * 1.1F);
+				check(helper, !HeartShard.has(breaker), "breaking a world after he is dead should not drop another shard");
+			});
+		} finally {
+			server.getPlayerList().remove(breaker);
+		}
+		helper.succeed();
+	}
 }

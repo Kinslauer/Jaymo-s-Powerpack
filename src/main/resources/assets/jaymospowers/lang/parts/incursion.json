@@ -62,5 +62,21 @@
  "entity.jaymospowers.falling_world.tyrant.2": "Ulthe, who broke this world",
  "entity.jaymospowers.falling_world.tyrant.3": "Rhazek, who broke this world",
  "entity.jaymospowers.falling_world.tyrant.4": "Morgrath, who broke this world",
- "entity.jaymospowers.falling_world.tyrant.5": "Vael, who broke this world"
+ "entity.jaymospowers.falling_world.tyrant.5": "Vael, who broke this world",
+ "item.jaymospowers.heart_shard": "Heart Shard",
+ "item.jaymospowers.heart_shard.lore": "Broken from a falling world's heart. It hums toward whoever let it fall.",
+ "message.jaymospowers.heart_shard.quiet": "The shard is cold and silent. Whoever it answered to is gone.",
+ "message.jaymospowers.heart_shard.overworld": "The shard is silent here. It only pulls on the Overworld.",
+ "message.jaymospowers.heart_shard.far": "The shard trembles, too faint to read from here.",
+ "message.jaymospowers.heart_shard.here": "The shard burns warm in your hand — his gate is right here.",
+ "message.jaymospowers.heart_shard.near": "The shard hums sharply, pulling %s — close now.",
+ "message.jaymospowers.heart_shard.pulls": "The shard hums and pulls %s.",
+ "message.jaymospowers.heart_shard.dir.north": "north",
+ "message.jaymospowers.heart_shard.dir.northeast": "northeast",
+ "message.jaymospowers.heart_shard.dir.east": "east",
+ "message.jaymospowers.heart_shard.dir.southeast": "southeast",
+ "message.jaymospowers.heart_shard.dir.south": "south",
+ "message.jaymospowers.heart_shard.dir.southwest": "southwest",
+ "message.jaymospowers.heart_shard.dir.west": "west",
+ "message.jaymospowers.heart_shard.dir.northwest": "northwest"
 }

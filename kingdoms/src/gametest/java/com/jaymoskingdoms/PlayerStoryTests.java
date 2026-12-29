@@ -224,4 +224,23 @@ public final class PlayerStoryTests {
 		check(helper, was == 1 && SkyBells.strokes(1) == 1, "the last should be one stroke");
 		helper.succeed();
 	}
+
+	/** All five portal ruins are tagged for the shard trail, and {@code GatekeeperGate#nearest} finds a live Gatekeeper or scouts without throwing. */
+	@GameTest
+	public void aGatekeeperGateCanBeFoundForTheShard(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		final var tagged = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
+			.get(com.jaymoskingdoms.starlight.boss.GatekeeperGate.PORTAL_RUINS).orElse(null);
+		check(helper, tagged != null && tagged.size() == 5, "all five portal ruins should be in the portal_ruins tag, found %s", tagged == null ? 0 : tagged.size());
+		final var gk = helper.spawn(com.jaymoskingdoms.starlight.boss.StarlightBosses.THE_GATEKEEPER, new BlockPos(3, 1, 3));
+		try {
+			final BlockPos found = com.jaymoskingdoms.starlight.boss.GatekeeperGate.nearest(level, gk.blockPosition().offset(12, 0, -8));
+			check(helper, found != null && found.equals(gk.blockPosition()), "nearest should return the live Gatekeeper's position, got %s vs %s", found, gk.blockPosition());
+		} finally {
+			gk.discard();
+		}
+		// With no live Gatekeeper nearby, Scout lookup must run cleanly on the server thread without throwing
+		com.jaymoskingdoms.starlight.boss.GatekeeperGate.nearest(level, helper.absolutePos(new BlockPos(3, 1, 3)));
+		helper.succeed();
+	}
 }
