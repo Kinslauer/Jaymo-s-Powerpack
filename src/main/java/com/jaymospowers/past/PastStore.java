@@ -44,7 +44,7 @@ import org.jspecify.annotations.Nullable;
  * Where past days are written down, in the world's own folder ({@code jaymospowers/past}). Everything but {@link #open} and
  * {@link #close} is done on one thread of its own, of low priority: nothing here is ever waited for by the server.
  * <ul>
- * <li>{@code found.dat}: every chunk anybody has found, and the day they did.</li>
+ * <li>{@code found.dat}: every chunk anybody has found, and the day they did; {@code found_N.dat} for the land of the Nth joining.</li>
  * <li>{@code land/r.X.Z.past}: copies of what stood there, one after another, in files of 32 by 32 chunks. Each says the last day
  * it still stood ({@link Copy#through}).</li>
  * <li>{@code land/r.X.Z.edits}: what visitors to a past day changed there, and from which day to which it's so ({@link #change}). It's laid
@@ -140,10 +140,14 @@ final class PastStore implements AutoCloseable {
 
 	// ---------------------------------------------------------------- what's been found
 
-	/** Every chunk that's been found, and when. Read as the server starts. */
-	Long2IntOpenHashMap found() throws IOException {
+	private static String foundIn(int land) {
+		return land == 0 ? "found.dat" : "found_" + land + ".dat";
+	}
+
+	/** Every chunk of {@code land} ({@link PastAges}) that's been found, and when. Read as the server starts. */
+	Long2IntOpenHashMap found(int land) throws IOException {
 		Long2IntOpenHashMap out = new Long2IntOpenHashMap();
-		Path file = this.folder.resolve("found.dat");
+		Path file = this.folder.resolve(foundIn(land));
 		if (!Files.isRegularFile(file)) {
 			return out;
 		}
@@ -161,8 +165,8 @@ final class PastStore implements AutoCloseable {
 		return out;
 	}
 
-	void find(Long2IntMap chunks) {
-		this.append(this.folder.resolve("found.dat"), out -> {
+	void find(int land, Long2IntMap chunks) {
+		this.append(this.folder.resolve(foundIn(land)), out -> {
 			for (Long2IntMap.Entry one : chunks.long2IntEntrySet()) {
 				out.writeLong(one.getLongKey());
 				out.writeInt(one.getIntValue());
@@ -349,7 +353,7 @@ final class PastStore implements AutoCloseable {
 			try {
 				Region region = this.region(chunk);
 				int key = key(place(chunk), section);
-				Copy copy = copy(region, key, day);
+				Copy copy = copy(region, chunk, key, day);
 				return copy == null ? null : read(region, key, copy, day);
 			} catch (IOException e) {
 				throw new UncheckedIOException(e);
@@ -432,14 +436,17 @@ final class PastStore implements AutoCloseable {
 			List<Copy> copies = new ArrayList<>(one.getValue());
 			// (of two for one day the first is right, and a sort keeps them in order)
 			copies.sort(java.util.Comparator.comparingInt(Copy::through));
-			int before = Integer.MIN_VALUE;
+			int place = one.getIntKey() >> 16;
+			long chunk = ChunkPos.pack((x << 5) + (place & 31), (z << 5) + (place >> 5 & 31));
+			Map<Integer, Integer> last = new HashMap<>(2);
 			for (Copy copy : copies) {
+				Integer earlier = last.put(PastAges.land(chunk, copy.through), copy.through);
+				int before = earlier == null ? Integer.MIN_VALUE : earlier;
 				if (copy.through >= until && copy.through != before || copy.through != before && wanted(before, copy.through, stay)) {
 					kept.add(Map.entry(one.getIntKey(), copy));
 				} else {
 					dropped++;
 				}
-				before = copy.through;
 			}
 		}
 		if (dropped == 0) {
@@ -474,11 +481,12 @@ final class PastStore implements AutoCloseable {
 		return false;
 	}
 
-	private static @Nullable Copy copy(Region region, int key, int day) {
+	private static @Nullable Copy copy(Region region, long chunk, int key, int day) {
 		Copy best = null;
 		// (of two for one day the first is right: a server started again in the middle of a day copies once more)
 		for (Copy copy : region.copies.getOrDefault(key, List.of())) {
-			if (copy.through >= day && (best == null || copy.through < best.through)) {
+			// (nor does one count of another land)
+			if (copy.through >= day && (best == null || copy.through < best.through) && PastAges.same(chunk, day, copy.through)) {
 				best = copy;
 			}
 		}
@@ -518,10 +526,10 @@ final class PastStore implements AutoCloseable {
 				int key = key(place(chunk), section);
 				List<Change> left = new ArrayList<>(changes);
 				List<Edit> edits = new ArrayList<>();
-				Copy at = copy(region, key, day);
+				Copy at = copy(region, chunk, key, day);
 				while (at != null && at.through < last && !left.isEmpty()) {
 					int until = at.through;
-					Copy next = copy(region, key, until + 1);
+					Copy next = copy(region, chunk, key, until + 1);
 					if (next != null) {
 						PastSection then = read(region, key, next, until + 1);
 						left.removeIf(change -> {
