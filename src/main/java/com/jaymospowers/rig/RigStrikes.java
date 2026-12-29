@@ -155,7 +155,7 @@ public final class RigStrikes {
 		Vec3 look = player.getLookAngle();
 		// the flare: at the elbow, behind the fist
 		Vec3 elbow = player.getEyePosition().add(0.0, -0.4, 0.0).subtract(look.scale(0.25));
-		MagicFx.blast(level, elbow, PUNCH_FLARE, RigActives.FLAME_HOT);
+		MagicFx.blast(level, elbow, PUNCH_FLARE, RigFinish.fx(player, RigActives.FLAME_HOT));
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.5F, 1.8F);
 		player.push(look.x * PUNCH_STEP, 0.0, look.z * PUNCH_STEP);
 		player.syncVelocity = true;
@@ -191,9 +191,9 @@ public final class RigStrikes {
 			state.ramUntil = level.getGameTime() + DASH_RAM_TICKS;
 			state.rammed.clear();
 			Vec3 feet = player.position();
-			MagicFx.ring(level, feet.add(0.0, 0.6, 0.0), dir, 1.2F, RigActives.FLAME_COLOR, 8);
-			MagicFx.blast(level, feet.add(0.0, 0.3, 0.0).subtract(dir.scale(0.4)), 0.8F, RigActives.FLAME_HOT);
-			MagicFx.stroke(level, feet.add(0.0, 0.9, 0.0), feet.add(0.0, 0.9, 0.0).add(dir.scale(speed * 4.0)), 0.5F, RigForgeBlock.FX_COLOR);
+			MagicFx.ring(level, feet.add(0.0, 0.6, 0.0), dir, 1.2F, RigFinish.fx(player, RigActives.FLAME_COLOR), 8);
+			MagicFx.blast(level, feet.add(0.0, 0.3, 0.0).subtract(dir.scale(0.4)), 0.8F, RigFinish.fx(player, RigActives.FLAME_HOT));
+			MagicFx.stroke(level, feet.add(0.0, 0.9, 0.0), feet.add(0.0, 0.9, 0.0).add(dir.scale(speed * 4.0)), 0.5F, RigFinish.fx(player, RigForgeBlock.FX_COLOR));
 			level.playSound(null, feet.x, feet.y, feet.z, SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, 0.9F, 1.3F);
 			level.playSound(null, feet.x, feet.y, feet.z, SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.8F, 0.8F);
 			Shakes.send(player, 0.7F, feet.subtract(dir));
@@ -222,7 +222,7 @@ public final class RigStrikes {
 			if (target.hurtServer(level, source, DASH_DAMAGE * RigTiers.shotDamage(player))) {
 				target.knockback(DASH_KNOCKBACK, -dir.x, -dir.z, source, DASH_DAMAGE);
 				target.syncVelocity = true;
-				MagicFx.blast(level, target.getBoundingBox().getCenter(), 0.6F, RigForgeBlock.FX_COLOR);
+				MagicFx.blast(level, target.getBoundingBox().getCenter(), 0.6F, RigFinish.fx(player, RigForgeBlock.FX_COLOR));
 				Shakes.send(player, 0.8F, target.position());
 			}
 		}
@@ -263,14 +263,14 @@ public final class RigStrikes {
 		int count = BARRAGE_MISSILES + frame.extraMissiles * 2;
 		float burst = BARRAGE_BURST + (frame == RigFrame.SIEGE ? RigFrame.GUN_BURST : 0.0F);
 		// the mark, for everyone to read and get out of
-		MagicFx.sigil(level, mark.add(0.0, 0.1, 0.0), (float)BARRAGE_SCATTER, RigActives.FLAME_COLOR, RigMoves.BARRAGE_FIRE + BARRAGE_FALL + count * BARRAGE_GAP);
+		MagicFx.sigil(level, mark.add(0.0, 0.1, 0.0), (float)BARRAGE_SCATTER, RigFinish.fx(player, RigActives.FLAME_COLOR), RigMoves.BARRAGE_FIRE + BARRAGE_FALL + count * BARRAGE_GAP);
 		level.playSound(null, mark.x, mark.y, mark.z, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.0F, 0.6F);
 		for (int i = 0; i < count; i++) {
 			int n = i;
 			// out of the pods, straight up, one after another
 			RigActives.later(player, RigMoves.BARRAGE_FIRE + i * 2, () -> {
 				Vec3 shoulder = player.getEyePosition().add(n % 2 == 0 ? 0.45 : -0.45, 0.3, 0.0);
-				MagicFx.stroke(level, shoulder, shoulder.add(0.0, 9.0, 0.0), 0.25F, RigActives.FLAME_COLOR);
+				MagicFx.stroke(level, shoulder, shoulder.add(0.0, 9.0, 0.0), 0.25F, RigFinish.fx(player, RigActives.FLAME_COLOR));
 				level.sendParticles(MagicFx.miasma(0x55585E, 0.9F), shoulder.x, shoulder.y + 0.6, shoulder.z, 3, 0.1, 0.3, 0.1, 0.01);
 				level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, 0.9F, 0.5F + n * 0.03F);
 				Shakes.send(player, 0.45F);
@@ -283,7 +283,7 @@ public final class RigStrikes {
 				BlockHitResult ground = level.clip(new ClipContext(at.add(0.0, 6.0, 0.0), at.add(0.0, -6.0, 0.0), ClipContext.Block.COLLIDER,
 					ClipContext.Fluid.ANY, player));
 				Vec3 land = ground.getType() == HitResult.Type.MISS ? at : ground.getLocation();
-				MagicFx.stroke(level, above, land, 0.3F, RigActives.FLAME_HOT);
+				MagicFx.stroke(level, above, land, 0.3F, RigFinish.fx(player, RigActives.FLAME_HOT));
 				level.explode(player, land.x, land.y + 0.2, land.z, burst, Level.ExplosionInteraction.NONE);
 			});
 		}

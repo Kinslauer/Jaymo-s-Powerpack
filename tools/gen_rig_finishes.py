@@ -8,7 +8,8 @@ light in `suit_glow.png` nor trim in `suit_trim.png`) are painted, so it fits ev
 `tools/gen_rig_frames.py` first if the suit's plates change.
 
 The Gatekeeper's is the exception: it covers the whole suit, lights and trim too, and brings lights of its own
-(`finish_gatekeeper_glow.png`, and `finish_gatekeeper_lights.png` in greys for the lights' colour picked at the Forge) and a
+(`finish_gatekeeper_lights.png` and, for the back rig, `back_lights.png`, in greys for the lights' colour to tint: white,
+unless the Forge gave it others) and a
 cowl and cloak (`gatekeeper_cloak.png`, on the boxes of client `RigKeeperCloak`).
 """
 import os
@@ -156,7 +157,7 @@ def keeper_texel(plate, right, kind, face, x, y, w, h):
 def gatekeeper():
     gen_rig.suit_pack()
     size = (gen_rig.SUIT_W * gen_rig.SUIT_DENSITY, gen_rig.SUIT_H * gen_rig.SUIT_DENSITY)
-    paint, glow, lights = (Image.new("RGBA", size, (0, 0, 0, 0)) for _ in range(3))
+    paint, lights = (Image.new("RGBA", size, (0, 0, 0, 0)) for _ in range(2))
     for part, box in gen_rig.suit_boxes():
         w, h, d = box["size"]
         name = part["name"][:-2] if part["name"].endswith(("_r", "_l")) else part["name"]
@@ -166,12 +167,14 @@ def gatekeeper():
                     c, lit = keeper_texel(name, part["name"].endswith("_r"), box["paint"], face, x, y, fw, fh)
                     paint.putpixel((fx + x, fy + y), c + (255,))
                     if lit:
-                        glow.putpixel((fx + x, fy + y), c + (255,))
                         lights.putpixel((fx + x, fy + y), (max(c),) * 3 + (255,))
     paint.save(os.path.join(RIG, "finish_gatekeeper.png"))
-    glow.save(os.path.join(RIG, "finish_gatekeeper_glow.png"))
     lights.save(os.path.join(RIG, "finish_gatekeeper_lights.png"))
-    print("gatekeeper", sum(glow.getchannel("A").histogram()[1:]), "lit")
+    back = Image.open(os.path.join(RIG, "back_glow.png")).convert("RGBA")
+    white = Image.new("RGBA", back.size, (0, 0, 0, 0))
+    white.paste((255, 255, 255, 255), (0, 0), back.getchannel("A").point(lambda a: 255 if a else 0))
+    white.save(os.path.join(RIG, "back_lights.png"))
+    print("gatekeeper", sum(lights.getchannel("A").histogram()[1:]), "lit")
 
 
 # the cowl and the cloak: (u, v), (w, h, d), what it is; the same boxes as client RigKeeperCloak

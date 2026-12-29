@@ -96,7 +96,7 @@ public final class RigGuns {
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.5F, 0.8F + share * 1.0F);
             for (int i = 0; i < 3; i++) {
                 Vec3 p = palm.add(level.getRandom().nextGaussian() * 0.3, level.getRandom().nextGaussian() * 0.3, level.getRandom().nextGaussian() * 0.3);
-                level.sendParticles(MagicFx.mote(RigForgeBlock.FX_COLOR, 0.6F + share * 0.5F), p.x, p.y, p.z, 0, 0.0, 0.0, 0.0, 0.0);
+                level.sendParticles(MagicFx.mote(RigFinish.fx(player, RigForgeBlock.FX_COLOR), 0.6F + share * 0.5F), p.x, p.y, p.z, 0, 0.0, 0.0, 0.0, 0.0);
             }
         }
         if (state.palmChargeTicks >= CHARGE_MAX_HOLD) firePalmCharge(player, state, true);
@@ -133,7 +133,7 @@ public final class RigGuns {
             Vec3 from = eye.add(look.scale(0.6)).add(0.0, -0.35, 0.0);
             double length = from.distanceTo(end);
             Vec3 dir = end.subtract(from).normalize();
-            int color = over ? RigActives.OVER_COLOR : RigForgeBlock.FX_COLOR;
+            int color = over ? RigActives.OVER_COLOR : RigFinish.fx(player, RigForgeBlock.FX_COLOR);
             float width = (over ? 0.16F : 0.08F) * (0.5F + share * 1.0F);
             MagicFx.beam(level, from, from.add(dir.scale(length)), width, color, 8);
             MagicFx.blast(level, end, (over ? 0.9F : 0.5F) * (0.5F + share * CHARGE_BURST_MULT), color);
@@ -149,7 +149,7 @@ public final class RigGuns {
                 if (augment == Rig.Augment.WEB) { target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, RigActives.WEB_SLOW_TICKS, RigActives.WEB_SLOW_LEVEL), player); level.sendParticles(ParticleTypes.WHITE_SMOKE, end.x, end.y, end.z, 8, 0.4, 0.4, 0.4, 0.01); }
                 else if (augment == Rig.Augment.SMOKE) { target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, RigActives.SMOKE_BLIND_TICKS, 0), player); level.sendParticles(ParticleTypes.LARGE_SMOKE, end.x, end.y, end.z, 10, 0.4, 0.4, 0.4, 0.01); }
             } else if (hit == null && block.getType() != HitResult.Type.MISS) {
-                com.jaymospowers.rig.RigBank.palm(player, block.getLocation(), block.getDirection(), RigActives.PALM_DAMAGE * RigActives.levelDamage(player) * RigTiers.shotDamage(player) * (over ? RigActives.OVER_DAMAGE : 1.0F) * (0.5F + share * CHARGE_DAMAGE_MULT), RigForgeBlock.FX_COLOR);
+                com.jaymospowers.rig.RigBank.palm(player, block.getLocation(), block.getDirection(), RigActives.PALM_DAMAGE * RigActives.levelDamage(player) * RigTiers.shotDamage(player) * (over ? RigActives.OVER_DAMAGE : 1.0F) * (0.5F + share * CHARGE_DAMAGE_MULT), RigFinish.fx(player, RigForgeBlock.FX_COLOR));
             }
         });
     }
@@ -194,7 +194,7 @@ public final class RigGuns {
             if (block.getType() != HitResult.Type.MISS) boltEnd = block.getLocation();
             EntityHitResult hit = net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(level, player, start, boltEnd, new AABB(start, boltEnd).inflate(0.5), e -> e instanceof LivingEntity && e.isAlive() && !e.isSpectator() && e != player, 0.3F);
             if (hit != null) boltEnd = hit.getLocation();
-            MagicFx.beam(level, start, boltEnd, 0.04F, RigForgeBlock.FX_COLOR, 3);
+            MagicFx.beam(level, start, boltEnd, 0.04F, RigFinish.fx(player, RigForgeBlock.FX_COLOR), 3);
             if (hit != null && hit.getEntity() instanceof LivingEntity target) { DamageSource source = level.damageSources().playerAttack(player); float damage = GATLING_DAMAGE * RigTiers.shotDamage(player); target.hurtServer(level, source, damage); target.knockback(0.3, -look.x, -look.z, source, damage); target.syncVelocity = true; }
         }
         if (state.gatlingSpinTicks % 4 == 0) level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CROSSBOW_SHOOT, SoundSource.PLAYERS, 0.3F, 1.8F);
@@ -230,7 +230,7 @@ public final class RigGuns {
         state.railgunCharge++;
         Vec3 chest = player.getEyePosition().add(0.0, -0.5, 0.0).add(player.getLookAngle().scale(0.35));
         float share = Math.min(1.0F, state.railgunCharge / (float)RAIL_CHARGE_TICKS);
-        if (state.railgunCharge % 3 == 0) { level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.6F, 0.8F + share * 1.2F); for (int i = 0; i < 4; i++) { Vec3 p = chest.add(level.getRandom().nextGaussian() * 0.5, level.getRandom().nextGaussian() * 0.5, level.getRandom().nextGaussian() * 0.5); level.sendParticles(MagicFx.mote(0x88CCFF, 0.5F + share * 0.8F), p.x, p.y, p.z, 0, 0.0, 0.0, 0.0, 0.0); } }
+        if (state.railgunCharge % 3 == 0) { level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.6F, 0.8F + share * 1.2F); for (int i = 0; i < 4; i++) { Vec3 p = chest.add(level.getRandom().nextGaussian() * 0.5, level.getRandom().nextGaussian() * 0.5, level.getRandom().nextGaussian() * 0.5); level.sendParticles(MagicFx.mote(RigFinish.fx(player, 0x88CCFF), 0.5F + share * 0.8F), p.x, p.y, p.z, 0, 0.0, 0.0, 0.0, 0.0); } }
         if (state.railgunCharge >= RAIL_CHARGE_TICKS) fireRailgun(player, state);
     }
 
@@ -249,7 +249,8 @@ public final class RigGuns {
             BlockHitResult block = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
             if (block.getType() != HitResult.Type.MISS) { end = block.getLocation(); com.jaymospowers.core.BeamScars.touch(player, block, RAIL_SCAR_RADIUS); }
             double length = eye.distanceTo(end);
-            for (double d = 0.5; d < length; d += 0.3) { Vec3 p = eye.add(look.scale(d)); level.sendParticles(MagicFx.mote(0x88CCFF, 1.2F), p.x, p.y, p.z, 0, 0.02, 0.02, 0.02, 0.0); if (level.getRandom().nextInt(3) == 0) level.sendParticles(MagicFx.spark(0xFFFFFF, 0.8F), p.x, p.y, p.z, 1, 0.1, 0.1, 0.1, 0.02); }
+            var slug = MagicFx.mote(RigFinish.fx(player, 0x88CCFF), 1.2F);
+            for (double d = 0.5; d < length; d += 0.3) { Vec3 p = eye.add(look.scale(d)); level.sendParticles(slug, p.x, p.y, p.z, 0, 0.02, 0.02, 0.02, 0.0); if (level.getRandom().nextInt(3) == 0) level.sendParticles(MagicFx.spark(0xFFFFFF, 0.8F), p.x, p.y, p.z, 1, 0.1, 0.1, 0.1, 0.02); }
             level.sendParticles(ParticleTypes.ELECTRIC_SPARK, end.x, end.y, end.z, 8, 0.3, 0.3, 0.3, 0.1);
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 1.2F, 1.8F);
             Shakes.send(player, 1.8F, end);
@@ -334,7 +335,7 @@ public final class RigGuns {
         int t = state.twinBeam++;
         ServerLevel level = player.level();
         Vec3 chest = player.getEyePosition().add(0.0, -0.5, 0.0).add(player.getLookAngle().scale(0.35));
-        if (t < TWIN_CHARGE_TICKS) { float share = t / (float)TWIN_CHARGE_TICKS; if (t % 3 == 0) level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.7F, 0.9F + share * 1.0F); for (int i = 0; i < 5; i++) { Vec3 p = chest.add(level.getRandom().nextGaussian() * 0.8, level.getRandom().nextGaussian() * 0.8, level.getRandom().nextGaussian() * 0.8); level.sendParticles(MagicFx.mote(RigForgeBlock.FX_COLOR, 0.6F + share * 1.0F), p.x, p.y, p.z, 0, 0.0, 0.0, 0.0, 0.0); } player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 4, TWIN_BRACE_SLOW, false, false, false)); return; }
+        if (t < TWIN_CHARGE_TICKS) { float share = t / (float)TWIN_CHARGE_TICKS; if (t % 3 == 0) level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.7F, 0.9F + share * 1.0F); for (int i = 0; i < 5; i++) { Vec3 p = chest.add(level.getRandom().nextGaussian() * 0.8, level.getRandom().nextGaussian() * 0.8, level.getRandom().nextGaussian() * 0.8); level.sendParticles(MagicFx.mote(RigFinish.fx(player, RigForgeBlock.FX_COLOR), 0.6F + share * 1.0F), p.x, p.y, p.z, 0, 0.0, 0.0, 0.0, 0.0); } player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 4, TWIN_BRACE_SLOW, false, false, false)); return; }
         int beam = t - TWIN_CHARGE_TICKS;
         if (beam >= TWIN_BEAM_TICKS) { state.twinBeam = -1; return; }
         if (beam == 0) { level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.3F, 1.6F); Shakes.send(player, 1.8F); }
@@ -345,7 +346,8 @@ public final class RigGuns {
         BlockHitResult block = level.clip(new ClipContext(chest, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
         if (block.getType() != HitResult.Type.MISS) { end = block.getLocation(); com.jaymospowers.core.BeamScars.touch(player, block, TWIN_WIDTH); }
         double length = chest.distanceTo(end);
-        for (double d = 0.8; d < length; d += 0.3) { Vec3 p = chest.add(look.scale(d)); level.sendParticles(MagicFx.mote(RigForgeBlock.FX_COLOR, 1.5F), p.x, p.y, p.z, 2, 0.05, 0.05, 0.05, 0.0); if (level.getRandom().nextInt(2) == 0) level.sendParticles(ParticleTypes.FLAME, p.x, p.y, p.z, 2, 0.1, 0.1, 0.1, 0.03); }
+        var light = MagicFx.mote(RigFinish.fx(player, RigForgeBlock.FX_COLOR), 1.5F);
+        for (double d = 0.8; d < length; d += 0.3) { Vec3 p = chest.add(look.scale(d)); level.sendParticles(light, p.x, p.y, p.z, 2, 0.05, 0.05, 0.05, 0.0); if (level.getRandom().nextInt(2) == 0) level.sendParticles(ParticleTypes.FLAME, p.x, p.y, p.z, 2, 0.1, 0.1, 0.1, 0.03); }
         level.sendParticles(ParticleTypes.FLAME, end.x, end.y, end.z, 6, 0.3, 0.3, 0.3, 0.05);
         if (beam % 2 != 0) return;
         DamageSource source = level.damageSources().playerAttack(player);
@@ -381,11 +383,11 @@ public final class RigGuns {
         BlockHitResult hit = level.clip(new ClipContext(eye, targetPos, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, player));
         if (hit.getType() != HitResult.Type.MISS) targetPos = hit.getLocation();
         Vec3 cannon = eye.add(0.0, 1.2, 0.0).add(player.getLookAngle().scale(-0.8));
-        MagicFx.stroke(level, cannon, cannon.add(0.0, SIEGE_HEIGHT * 0.3, 0.0).add(look.scale(2.0)), 0.15F, RigActives.FLAME_COLOR);
+        MagicFx.stroke(level, cannon, cannon.add(0.0, SIEGE_HEIGHT * 0.3, 0.0).add(look.scale(2.0)), 0.15F, RigFinish.fx(player, RigActives.FLAME_COLOR));
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, 1.0F, 0.5F);
         Shakes.send(player, 0.6F);
         Vec3 targetPosFinal = targetPos;
-        RigActives.later(player, (int)SIEGE_FALL_TICKS, () -> { double angle = level.getRandom().nextDouble() * Math.PI * 2.0; double far = Math.sqrt(level.getRandom().nextDouble()) * SIEGE_SCATTER; Vec3 land = targetPosFinal.add(Math.cos(angle) * far, 0.0, Math.sin(angle) * far); BlockHitResult ground = level.clip(new ClipContext(land.add(0.0, 6.0, 0.0), land.add(0.0, -6.0, 0.0), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, player)); Vec3 finalLand = ground.getType() == HitResult.Type.MISS ? land : ground.getLocation(); MagicFx.stroke(level, finalLand.add(0.0, SIEGE_HEIGHT, 0.0), finalLand, 0.3F, RigActives.FLAME_HOT); level.explode(player, finalLand.x, finalLand.y + 0.2, finalLand.z, SIEGE_BURST + (Rig.frame(player) == RigFrame.SIEGE ? RigFrame.GUN_BURST : 0.0F), Level.ExplosionInteraction.NONE); level.playSound(null, finalLand.x, finalLand.y, finalLand.z, SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 1.0F, 0.8F); BlockHitResult blockHit = level.clip(new ClipContext(finalLand.add(0.0, 1.0, 0.0), finalLand.add(0.0, -1.0, 0.0), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, player)); if (blockHit.getType() == HitResult.Type.BLOCK) com.jaymospowers.core.BeamScars.touch(player, blockHit, SIEGE_BURST * 0.4); });
+        RigActives.later(player, (int)SIEGE_FALL_TICKS, () -> { double angle = level.getRandom().nextDouble() * Math.PI * 2.0; double far = Math.sqrt(level.getRandom().nextDouble()) * SIEGE_SCATTER; Vec3 land = targetPosFinal.add(Math.cos(angle) * far, 0.0, Math.sin(angle) * far); BlockHitResult ground = level.clip(new ClipContext(land.add(0.0, 6.0, 0.0), land.add(0.0, -6.0, 0.0), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, player)); Vec3 finalLand = ground.getType() == HitResult.Type.MISS ? land : ground.getLocation(); MagicFx.stroke(level, finalLand.add(0.0, SIEGE_HEIGHT, 0.0), finalLand, 0.3F, RigFinish.fx(player, RigActives.FLAME_HOT)); level.explode(player, finalLand.x, finalLand.y + 0.2, finalLand.z, SIEGE_BURST + (Rig.frame(player) == RigFrame.SIEGE ? RigFrame.GUN_BURST : 0.0F), Level.ExplosionInteraction.NONE); level.playSound(null, finalLand.x, finalLand.y, finalLand.z, SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 1.0F, 0.8F); BlockHitResult blockHit = level.clip(new ClipContext(finalLand.add(0.0, 1.0, 0.0), finalLand.add(0.0, -1.0, 0.0), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, player)); if (blockHit.getType() == HitResult.Type.BLOCK) com.jaymospowers.core.BeamScars.touch(player, blockHit, SIEGE_BURST * 0.4); });
     }
 
     static void tickSiegeMode(ServerPlayer player, State state) {

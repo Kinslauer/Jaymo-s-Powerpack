@@ -94,7 +94,7 @@ public final class RigField {
 			field.until = player.level().getGameTime() + HOLD_TICKS;
 			FIELDS.put(player.getUUID(), field);
 			ServerLevel level = player.level();
-			MagicFx.ring(level, player.position().add(0.0, 1.0, 0.0), null, 1.4F, CYAN, 14);
+			MagicFx.ring(level, player.position().add(0.0, 1.0, 0.0), null, 1.4F, RigFinish.fx(player, CYAN), 14);
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.9F, 0.8F);
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.rig_picks.field.up").withStyle(ChatFormatting.AQUA));
 			HudBar.marks(player, "rig_field", 0, SLOTS, HudBar.AQUA, Component.translatable("bar.jaymospowers.field"));
@@ -118,7 +118,7 @@ public final class RigField {
 		field.stored += (noted == null ? UNKNOWN_BLOW : noted) * (perfect ? PERFECT_FACTOR : 1.0F);
 		ServerLevel level = player.level();
 		Vec3 chest = player.position().add(0.0, 1.1, 0.0);
-		MagicFx.ring(level, chest, null, 0.9F + field.blows * 0.2F, CYAN, 8);
+		MagicFx.ring(level, chest, null, 0.9F + field.blows * 0.2F, RigFinish.fx(player, CYAN), 8);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.8F, 0.8F + field.blows * 0.2F);
 		HudBar.marks(player, "rig_field", field.blows, SLOTS, HudBar.AQUA, Component.translatable("bar.jaymospowers.field"));
 	}
@@ -129,8 +129,8 @@ public final class RigField {
 		Vec3 centre = player.position().add(0.0, 1.0, 0.0);
 		double radius = BLAST_BASE + BLAST_PER_BLOW * field.blows;
 		float damage = Mth.clamp(field.stored * BLAST_SHARE, BLAST_MIN, BLAST_MAX);
-		MagicFx.blast(level, centre, (float)radius * 0.6F, CYAN);
-		MagicFx.ring(level, player.position().add(0.0, 0.2, 0.0), null, (float)radius, CYAN, 14);
+		MagicFx.blast(level, centre, (float)radius * 0.6F, RigFinish.fx(player, CYAN));
+		MagicFx.ring(level, player.position().add(0.0, 0.2, 0.0), null, (float)radius, RigFinish.fx(player, CYAN), 14);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.PLAYERS, 1.0F, 0.7F);
 		Shakes.send(player, 0.5F + field.blows * 0.25F, centre);
 		double knock = KNOCK_BASE + KNOCK_PER_BLOW * field.blows;
@@ -169,7 +169,7 @@ public final class RigField {
 			return;
 		}
 		if (now % RING_EVERY == 0) {
-			MagicFx.ring(player.level(), player.position().add(0.0, 0.1 + field.blows * 0.5, 0.0), null, 0.9F, CYAN, 10);
+			MagicFx.ring(player.level(), player.position().add(0.0, 0.1 + field.blows * 0.5, 0.0), null, 0.9F, RigFinish.fx(player, CYAN), 10);
 		}
 	}
 }

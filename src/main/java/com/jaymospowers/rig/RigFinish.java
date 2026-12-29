@@ -13,9 +13,14 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 
 /**
  * The Rig's finishes: a painted layer over the plates (client RigSuit draws it, on every frame and under any paint), each
@@ -25,7 +30,8 @@ import net.minecraft.world.item.ItemStack;
  * <li>{@link #SKYBREAKER}: crack the air in full flight at {@link #SKY_HEIGHT} or higher. Swept bands of pale sky.</li>
  * <li>{@link #LAST_STAND}: have the parked suit come for you on its own ({@link RigCall}'s failsafe). Soot and embers.</li>
  * <li>{@link #GATEKEEPER}: beat the Gatekeeper when he fights in earnest (Kingdoms' {@code TheGatekeeper}), in the suit or
- * not. Gunmetal over the whole suit, thin lit seams, and his cowl and cloak (client {@code RigKeeperCloak}).</li>
+ * not. Gunmetal over the whole suit, thin lit seams, and his cowl and cloak (client {@code RigKeeperCloak}); its lights,
+ * and all it does ({@link #fx}), are white unless the Forge gave it other lights.</li>
  * </ul>
  * What is earned is kept on the player ({@link #EARNED}, through death); the finish picked is on each piece
  * ({@link Rig#FINISH}). Looks only: a finish changes nothing the suit does.
@@ -34,6 +40,8 @@ public final class RigFinish {
 	public static final int NONE = 0, DEEPWALKER = 1, SKYBREAKER = 2, LAST_STAND = 3, GATEKEEPER = 4, COUNT = 5;
 	/** Their names, for lang keys and textures. */
 	public static final String[] NAMES = {"none", "deepwalker", "skybreaker", "last_stand", "gatekeeper"};
+	/** The colour of the Gatekeeper's lights, when the Forge gave the suit none. */
+	public static final int KEEPER_LIGHTS = 0xFFFFFF;
 	/** Skybreaker: the height the air has to be cracked at or over. */
 	static final int SKY_HEIGHT = 192;
 	/** The Forge has to be this near to put a finish on (blocks). */
@@ -63,6 +71,46 @@ public final class RigFinish {
 	public static int of(ItemStack stack) {
 		Integer finish = stack.get(Rig.FINISH);
 		return finish == null || finish <= NONE || finish >= COUNT ? NONE : finish;
+	}
+
+	private static final Rig.Piece[] PIECES = Rig.Piece.values();
+
+	/**
+	 * What colour {@code wearer}'s Rig lights an effect that's usually {@code color}. A Rig in the Gatekeeper's finish has white
+	 * lights unless the Forge gave it others, and all it does is lit by them; any other's effects keep their own colours.
+	 */
+	public static int fx(@Nullable Entity wearer, int color) {
+		int lights = wearer instanceof LivingEntity living ? lights(living) : -1;
+		return lights < 0 ? color : lights;
+	}
+
+	/** The colour of the lights on {@code wearer}'s Rig (rgb) in the Gatekeeper's finish, the parked one's if none is worn; -1 for any other. */
+	private static int lights(LivingEntity wearer) {
+		List<ItemStack> parked = wearer instanceof Player player && !wearsAny(player) ? player.getAttachedOrElse(RigCall.PARKED, List.of()) : null;
+		boolean keeper = false;
+		int lights = -1;
+		for (int i = 0; i < PIECES.length; i++) {
+			ItemStack stack = parked == null ? wearer.getItemBySlot(PIECES[i].slot) : i < parked.size() ? parked.get(i) : ItemStack.EMPTY;
+			if (PIECES[i].item() == null || !stack.is(PIECES[i].item())) {
+				continue;
+			}
+			keeper |= of(stack) == GATEKEEPER;
+			Integer lit = stack.get(Rig.LIGHTS);
+			// (as the suit takes them: the Core's first, else any piece's)
+			if (lit != null && (lights < 0 || PIECES[i] == Rig.Piece.CORE)) {
+				lights = lit & 0xFFFFFF;
+			}
+		}
+		return !keeper ? -1 : lights < 0 ? KEEPER_LIGHTS : lights;
+	}
+
+	private static boolean wearsAny(Player player) {
+		for (Rig.Piece piece : PIECES) {
+			if (Rig.wears(player, piece)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** (From Kingdoms) {@code player} has beaten the Gatekeeper in earnest. */

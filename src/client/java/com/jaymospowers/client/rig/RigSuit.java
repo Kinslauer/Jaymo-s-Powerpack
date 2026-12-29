@@ -204,8 +204,7 @@ public final class RigSuit {
 		JaymosPowers.id("textures/entity/rig/finish_skybreaker.png"), JaymosPowers.id("textures/entity/rig/finish_last_stand.png"),
 		JaymosPowers.id("textures/entity/rig/finish_gatekeeper.png")};
 	static final boolean[] FINISH_LIT = {false, true, false, false, false};
-	/** The Gatekeeper's finish covers the whole suit, so it has its own lights: as they are, and in greys for a lights' colour to tint. */
-	static final Identifier KEEPER_GLOW = JaymosPowers.id("textures/entity/rig/finish_gatekeeper_glow.png");
+	/** The Gatekeeper's finish covers the whole suit, so it has its own lights, in greys for the lights' colour to tint (white, unless the Forge gave it others). */
 	static final Identifier KEEPER_LIGHTS = JaymosPowers.id("textures/entity/rig/finish_gatekeeper_lights.png");
 	/** The order its lights are drawn in: over the finish, which is over the second colour. */
 	private static final int LIGHTS_OVER = 3;
@@ -536,6 +535,9 @@ public final class RigSuit {
 			state.legsEquipment = ItemStack.EMPTY;
 			state.feetEquipment = ItemStack.EMPTY;
 		}
+		if (finish == RigFinish.GATEKEEPER && lights < 0) {
+			lights = RigFinish.KEEPER_LIGHTS;
+		}
 		boolean preview = previewFrame != null && player == net.minecraft.client.Minecraft.getInstance().player;
 		// an Octo Core under a chestplate (strapped on in the back slot, or a chestplate built into it): the reactor shows on
 		// the front, over the chestplate; built in, the chestplate is drawn in the Core's plates' place
@@ -801,7 +803,7 @@ public final class RigSuit {
 		Integer lights = stack.get(Rig.LIGHTS);
 		int finish = RigFinish.of(stack);
 		boolean keeper = finish == RigFinish.GATEKEEPER;
-		Identifier glowSheet = keeper ? lights == null ? KEEPER_GLOW : KEEPER_LIGHTS : lights == null ? GLOW_TEXTURES[frame] : LIGHTS_TEXTURE;
+		Identifier glowSheet = keeper ? KEEPER_LIGHTS : lights == null ? GLOW_TEXTURES[frame] : LIGHTS_TEXTURE;
 		int glowFull = woven(RigFrame.of(stack), player, lights == null ? 0xFFFFFFFF : tint(lights & 0xFFFFFF));
 		// (his covers the whole arm, so it goes over the second colour, and the lights over it)
 		var over = keeper ? collector.order(LIGHTS_OVER) : collector;
@@ -884,7 +886,7 @@ public final class RigSuit {
 			boolean keeper = finish != null && finish == RigFinish.GATEKEEPER;
 			int over = keeper ? LIGHTS_OVER : 1;
 			// the lights: the frame's own glow, or every light in the colour the Forge gave them
-			Identifier glowSheet = keeper ? lights == null ? KEEPER_GLOW : KEEPER_LIGHTS : lights == null ? GLOW_TEXTURES[frame] : nano != null ? nano.lights() : LIGHTS_TEXTURE;
+			Identifier glowSheet = keeper ? KEEPER_LIGHTS : lights == null ? GLOW_TEXTURES[frame] : nano != null ? nano.lights() : LIGHTS_TEXTURE;
 			int glowFull = lights == null ? 0xFFFFFFFF : tint(lights);
 			collector.order(over).submitModel(suit, state, poseStack, RenderTypes.eyes(glowSheet), lightCoords, OverlayTexture.NO_OVERLAY,
 				glow == null ? glowFull : lit(glowFull, glow), null, 0);
