@@ -60,6 +60,13 @@ public class PastVisitTests {
 			helper.assertTrue(held.getBlockEntity(box.below(down)) instanceof ChestBlockEntity chest && chest.getItem(4).is(Items.DIAMOND), "yesterday's chest is empty, or gone");
 			helper.assertTrue(java.util.Arrays.stream(none.getSections()).allMatch(section -> section.hasOnlyAir()), "there's land where nobody had been");
 		}).thenExecute(() -> {
+			// (what somebody else did there, undone: the evil you stopped at your own house)
+			past.setBlockAndUpdate(free.below(down), Blocks.DIRT.defaultBlockState());
+			PastChanges.Mark before = PastChanges.mark(slot);
+			past.setBlockAndUpdate(free.below(down), Blocks.NETHERRACK.defaultBlockState());
+			past.setBlockAndUpdate(sign.below(down), Blocks.AIR.defaultBlockState());
+			PastChanges.undo(past, slot, before, free.below(down), 8);
+			helper.assertTrue(past.getBlockState(free.below(down)).is(Blocks.DIRT) && past.getBlockState(sign.below(down)).is(Blocks.STONE), "what was burnt stays burnt");
 			past.setBlockAndUpdate(step.below(down), Blocks.BRICKS.defaultBlockState());
 			past.setBlockAndUpdate(box.below(down), Blocks.AIR.defaultBlockState());
 			past.setBlockAndUpdate(sign.below(down), Blocks.OAK_PLANKS.defaultBlockState());

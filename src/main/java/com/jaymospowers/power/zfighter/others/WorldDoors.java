@@ -5,6 +5,7 @@ import com.jaymospowers.compat.Stacked;
 import com.jaymospowers.core.Loaded;
 import com.jaymospowers.core.Powers;
 import com.jaymospowers.core.fx.MagicFx;
+import com.jaymospowers.past.Cases;
 import com.jaymospowers.past.PastVisits;
 import com.jaymospowers.power.arsenal.ArsenalPlaces;
 import com.jaymospowers.power.arsenal.ArsenalPower;
@@ -262,7 +263,7 @@ public final class WorldDoors {
 	}
 
 	/** Every world {@code player} can open a door to from here: those of our own land first. */
-	static List<ResourceKey<Level>> worlds(ServerPlayer player) {
+	public static List<ResourceKey<Level>> worlds(ServerPlayer player) {
 		MinecraftServer server = player.level().getServer();
 		Set<String> stood = player.getAttachedOrElse(STOOD, Map.of()).keySet();
 		Set<ResourceKey<Level>> all = new LinkedHashSet<>();
@@ -295,6 +296,11 @@ public final class WorldDoors {
 			now.put(id, player.position());
 			player.setAttached(STOOD, Map.copyOf(now));
 		}
+	}
+
+	/** Where {@code player} last stood in {@code realm}, or, never having been, where a door there would come out. */
+	public static Vec3 stood(ServerPlayer player, ResourceKey<Level> realm) {
+		return want(player.level().getServer(), player, Stacked.realm(player), realm);
 	}
 
 	/** Whether {@code player} came to the Wroth by a door. */
@@ -352,9 +358,14 @@ public final class WorldDoors {
 		}
 	}
 
-	/** The first and last day the second ring of {@code player}'s Waydial turns to (none, the last before the first): the Farwatch fit one for their own. */
+	/** The first and last day the second ring of {@code player}'s Waydial turns to (none, the last before the first): the Farwatch fit one for their own, and it turns further as they're promoted. */
 	private static int[] days(ServerPlayer player) {
-		return FarwatchJoining.joined(player) && !FarwatchRecovers.barred(player) && !SHUT.contains(Stacked.realm(player).identifier().toString()) ? PastVisits.days(player) : new int[] {1, 0};
+		if (!FarwatchJoining.joined(player) || FarwatchRecovers.barred(player) || SHUT.contains(Stacked.realm(player).identifier().toString())) {
+			return new int[] {1, 0};
+		}
+		int[] all = PastVisits.days(player);
+		int reach = Cases.reach(player);
+		return reach == 0 || all[1] < all[0] ? all : new int[] {Math.max(all[0], all[1] + 1 - reach), all[1]};
 	}
 
 	/** A gate to a day gone by, in front of {@code player}. False if there's no such day for them (any other reason, they're told). */
