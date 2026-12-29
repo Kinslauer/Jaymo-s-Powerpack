@@ -781,4 +781,39 @@ public final class IncursionTests {
 		back(home, Landing.SITE, was);
 		helper.succeed();
 	}
+
+	/** Realms' help pushes or weakens without counting as player action; a hard ruler breaking a living world costs no player karma. */
+	@GameTest
+	public void aRulerBreakingItCostsNoPlayerKarma(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		final net.minecraft.server.level.ServerPlayer player = com.jaymospowers.fight.MonsterBlowTests.real(helper);
+		try {
+			keeping(server, () -> {
+				Incursion.begin(server, SpaceFlight.HOME, Incursion.Kind.DEAD);
+				check(helper, !Endings.rulerBreaks(server), "a dead world isn't broken through the living-world button");
+				Incursion.end(server);
+
+				Incursion.begin(server, SpaceFlight.HOME, Incursion.Kind.LIVING);
+				check(helper, !Aftermath.acted(server), "nobody has acted yet");
+				check(helper, Blows.rulerHelp(server, false, 120.0F), "realms' people can lend a push");
+				check(helper, Incursion.state(server, SpaceFlight.HOME).pushed() > 0.0F && !Aftermath.acted(server), "realms' help shouldn't count as a player acting");
+				check(helper, Blows.rulerHelp(server, true, Blows.BREAK * Blows.among(server) * 2.0F), "realms' people can weaken a living world");
+				final Incursion.State weakened = Incursion.state(server, SpaceFlight.HOME);
+				check(helper, weakened.on() && weakened.cracked() <= 0.851F && !Aftermath.acted(server), "cracking help should cap short of silently breaking a living world: %s", weakened);
+
+				// even if a player poked at it, a ruler pushing the button puts zero karma and zero blame on the player
+				final float before = com.jaymospowers.core.wounds.Karma.of(player);
+				Blows.crack(server, SpaceFlight.HOME, player, Blows.BREAK * Blows.among(server) * 0.1F);
+				check(helper, Aftermath.acted(server), "a player cracking it counts as acting");
+				check(helper, Endings.rulerBreaks(server), "the ruler should break the living world");
+				check(helper, !Incursion.state(server, SpaceFlight.HOME).on(), "the falling world should be gone");
+				check(helper, Pace.out(server) == 1, "a broken living world should still put out its stars, %s are out", Pace.out(server));
+				check(helper, com.jaymospowers.core.wounds.Karma.of(player) == before, "no player should pay karma for a ruler's act: was %s, is %s", before, com.jaymospowers.core.wounds.Karma.of(player));
+				check(helper, !Aftermath.hand(server, player.getUUID()), "no player should be blamed in Aftermath for a ruler's act");
+			});
+		} finally {
+			player.discard();
+		}
+		helper.succeed();
+	}
 }

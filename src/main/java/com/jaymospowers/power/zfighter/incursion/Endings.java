@@ -101,6 +101,30 @@ public final class Endings {
 		RAINS.put(state.target(), RAIN_TICKS);
 	}
 
+	/**
+	 * (Jaymo's Kingdoms, by name) A hard ruler breaks the living world falling on the Overworld: our world is saved, star metal
+	 * rains down and its stars go out, while no player pays karma or is blamed for it.
+	 */
+	public static boolean rulerBreaks(MinecraftServer server) {
+		Incursion.State state = Incursion.state(server, SpaceFlight.HOME);
+		if (!state.on() || state.what() != Incursion.Kind.LIVING) {
+			return false;
+		}
+		Map<UUID, Float> deeds = Falls.deeds(server, state.target());
+		Answer.over(server, state.target(), false, !deeds.isEmpty(), false);
+		Aftermath.write(server, state, Aftermath.BROKEN, List.of());
+		Pace.stopped(server);
+		Pace.broken(server);
+		over(server, state, true, deeds, Map.of(), 0.0F, "message.jaymospowers.incursion.broken_ruler");
+		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			if (!deeds.containsKey(player.getUUID()) && (player.level().dimension() == SpaceFlight.DEEP_SPACE || player.level() == Incursion.level(server, state.target()))) {
+				player.sendOverlayMessage(Component.translatable("message.jaymospowers.incursion.broken_ruler"));
+			}
+		}
+		RAINS.put(state.target(), RAIN_TICKS);
+		return true;
+	}
+
 	/** It landed. Both are broken, and nobody has earned anything. */
 	static void struck(MinecraftServer server, Incursion.State state) {
 		Answer.over(server, state.target(), true, true, false);

@@ -136,6 +136,15 @@ chat. No player commands; operators have `/incursion`. Reason only (Vanilla+ has
      champions, put a great blast into it, or ask for a fight. One deal goes for all three: push together, or a day for their people to leave,
      after which they stand aside. They have the names and faces of townsfolk your players have been near while it was on its way, those they
      know first, and the one at home can be told. Without Kingdoms and MCA they're the old fighters, who hold off but can't be talked round.
+   - Built: the rulers (`SkyCouncil`, `ForgottenAdviser`, `Council`; Powers `Endings#rulerBreaks`, `Blows#rulerHelp`, `Aftermath#acted`). When a world
+     falls on the Overworld, the rulers meet out of turn at the island cathedral without touching the 30-day sitting and vote to push or break it; you
+     can speak and lose, and the vote only decides what their people help with. If a living world gets within 10 minutes with no player having acted, a
+     hard NPC ruler warns everyone (3 minutes) before shattering it; stopping them by acting, confronting them, or downing them cancels it, otherwise
+     our world is saved with zero karma on any player and other realms turn on the culprit. After a vote, an adviser in an attending court who argued
+     the other way forgets the sitting; a short court quest lets you find out who did it and give the memory back (townsfolk only).
+   - Invented along the way, for Andy to change: 10 minutes left before a hard ruler warns, 3 minutes warning countdown (with a 1-minute follow-up),
+     realms' help capped at 85% cracking on a living world so none breaks silently, +50 tension and rival status from other realms, 20 days before an
+     untouched adviser quest fades, and a Soul Lantern (Lantern Echoes) as a backup way to restore the memory alongside the caster's counter-word.
    - Invented along the way, for Andy to change: each champion standing makes a push count for a quarter more; all the people are away in a day of
      play, and it still comes nearer meanwhile; the soldiers hold off as long as the champions do; the six lives they may have led.
    - Invented along the way, for Andy to change: a tenth of the stars for each world, a mended world has its stars back, and the

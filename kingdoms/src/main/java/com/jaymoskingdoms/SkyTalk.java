@@ -252,6 +252,9 @@ public final class SkyTalk {
 		ServerLevel level = player.level();
 		Faction f = realm(v);
 		if (rules(v, f)) {
+			if (SkyCouncil.arming(level.getServer(), f)) {
+				choices.add(Menus.Choice.of(Component.translatable("menu.jaymoskingdoms.sky_council.confront"), p -> SkyCouncil.confront(p, v, f)));
+			}
 			Told told = told(level, f);
 			if (told == null) {
 				if (!asked.contains("know")) {
@@ -260,9 +263,17 @@ public final class SkyTalk {
 			} else {
 				ask(player, v, asked, choices, "know", () -> line(v, "ruler." + (told.told() ? "told" : "hushed"), REMARKS));
 			}
+			Component voteLine = SkyCouncil.voteLine(level.getServer(), v.getRandom());
+			if (voteLine != null) {
+				ask(player, v, asked, choices, "vote", () -> voteLine);
+			}
 			ask(player, v, asked, choices, "do", () -> line(v, "ruler.do." + (stand(v) == Stand.SPARE ? "spare" : "break"), REMARKS));
 			ask(player, v, asked, choices, "seat", () -> line(v, "ruler.seat", REMARKS));
 			return;
+		}
+		Component voteLine = SkyCouncil.voteLine(level.getServer(), v.getRandom());
+		if (voteLine != null) {
+			ask(player, v, asked, choices, "vote", () -> voteLine);
 		}
 		ask(player, v, asked, choices, "people", () -> line(v, "people." + (sky.kind() == LIVING ? "living" : "dead"), LINES));
 		if (!asked.contains("do")) {
@@ -362,6 +373,12 @@ public final class SkyTalk {
 			ask(player, v, asked, choices, "still", () -> line(v, "gone.why", LINES));
 		} else {
 			ask(player, v, asked, choices, "again", () -> line(v, sky.step() > 0 ? "again.sooner" : "again", REMARKS));
+		}
+		if (ended.equals("broken")) {
+			Faction culprit = SkyCouncil.culprit(player.level().getServer());
+			if (culprit != null) {
+				ask(player, v, asked, choices, "who_broke", () -> Component.translatable("talk.jaymoskingdoms.sky_council.after_culprit." + v.getRandom().nextInt(LINES), culprit.name()));
+			}
 		}
 		if (ended.equals("broken") && !asked.contains("own") && Identities.maskedAs(player) == null && PowersCompat.skyHand(player.level().getServer(), player.getUUID())) {
 			choices.add(Menus.Choice.of(Component.translatable(K + "q.own"), p -> own(p, v, asked)));
