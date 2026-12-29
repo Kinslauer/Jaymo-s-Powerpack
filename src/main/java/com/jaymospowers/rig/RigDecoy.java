@@ -65,7 +65,7 @@ public final class RigDecoy {
 	public static final int CYAN = 0x5FE6FF;
 	private static final String TABLE = "rig_decoy";
 
-	private record Set3(ServerLevel level, List<UUID> copies, List<Vec3> offsets, boolean trio, long until) {
+	private record Set3(ServerLevel level, List<UUID> copies, List<Vec3> offsets, boolean trio, long until, int color) {
 	}
 
 	private static final Map<UUID, Set3> ACTIVE = new HashMap<>();
@@ -105,7 +105,7 @@ public final class RigDecoy {
 		// a blow to an image pops it and does nothing else
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
 			if (entity instanceof Mannequin && entity.entityTags().contains(TAG) && entity.level() instanceof ServerLevel) {
-				pop(entity);
+				pop(entity, colorOf(entity));
 				return false;
 			}
 			return true;
@@ -126,7 +126,7 @@ public final class RigDecoy {
 					if (copy instanceof Mannequin && copy.isAlive() && copy.distanceToSqr(entity) <= TRIO_REACH * TRIO_REACH) {
 						entity.damageCooldownTime = 0;
 						entity.hurtServer(set.level, owner.damageSources().playerAttack(owner), taken * TRIO_SHARE);
-						MagicFx.stroke(set.level, copy.position().add(0.0, 1.0, 0.0), entity.getBoundingBox().getCenter(), 0.1F, CYAN);
+						MagicFx.stroke(set.level, copy.position().add(0.0, 1.0, 0.0), entity.getBoundingBox().getCenter(), 0.1F, set.color);
 					}
 				}
 			} finally {
@@ -206,7 +206,7 @@ public final class RigDecoy {
 			offsets.add(look.scale(AHEAD));
 		}
 		ServerPlayer owner = player;
-		Set3 set = new Set3(level, copies, offsets, trio, now + (trio ? TRIO_TICKS : LURE_TICKS));
+		Set3 set = new Set3(level, copies, offsets, trio, now + (trio ? TRIO_TICKS : LURE_TICKS), RigFinish.fx(player, CYAN));
 		ACTIVE.put(player.getUUID(), set);
 		for (Vec3 offset : offsets) {
 			Mannequin copy = EntityTypes.MANNEQUIN.create(level, EntitySpawnReason.MOB_SUMMONED);
@@ -222,7 +222,7 @@ public final class RigDecoy {
 			copy.setNoGravity(trio);
 			copies.add(copy.getUUID());
 			if (level.addFreshEntity(copy)) {
-				wind(level, at);
+				wind(level, at, set.color);
 			} else {
 				copies.remove(copy.getUUID());
 			}
@@ -250,9 +250,9 @@ public final class RigDecoy {
 		return here.add(offset.scale(0.4));
 	}
 
-	private static void wind(ServerLevel level, Vec3 at) {
+	private static void wind(ServerLevel level, Vec3 at, int color) {
 		level.sendParticles(ParticleTypes.POOF, true, false, at.x, at.y + 1.0, at.z, 8, 0.25, 0.5, 0.25, 0.02);
-		MagicFx.ring(level, at.add(0.0, 0.1, 0.0), null, 0.9F, CYAN, 10);
+		MagicFx.ring(level, at.add(0.0, 0.1, 0.0), null, 0.9F, color, 10);
 	}
 
 	// ---- every tick -----------------------------------------------------------------------------------------------------
@@ -320,20 +320,30 @@ public final class RigDecoy {
 		for (UUID id : set.copies) {
 			Entity entity = set.level.getEntity(id);
 			if (entity != null) {
-				pop(entity);
+				pop(entity, set.color);
 			}
 		}
 		set.copies.clear();
 	}
 
+	/** The colour of the set this image is one of. */
+	private static int colorOf(Entity image) {
+		for (Set3 set : ACTIVE.values()) {
+			if (set.copies.contains(image.getUUID())) {
+				return set.color;
+			}
+		}
+		return CYAN;
+	}
+
 	/** An image pops: a puff of smoke and light, and gone. */
-	private static void pop(Entity entity) {
+	private static void pop(Entity entity, int color) {
 		if (!(entity.level() instanceof ServerLevel level) || entity.isRemoved()) {
 			return;
 		}
 		Vec3 at = entity.position();
 		level.sendParticles(ParticleTypes.POOF, true, false, at.x, at.y + 1.0, at.z, 12, 0.3, 0.6, 0.3, 0.03);
-		MagicFx.burst(level, at.x, at.y + 1.0, at.z, CYAN, 0.6F, 8, 0.3, 0.6, 0.3);
+		MagicFx.burst(level, at.x, at.y + 1.0, at.z, color, 0.6F, 8, 0.3, 0.6, 0.3);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 0.8F, 1.4F);
 		entity.discard();
 	}

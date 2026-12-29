@@ -237,9 +237,9 @@ public final class RigForms {
 				target.knockback(BLADE_KNOCKBACK, -look.x, -look.z, source, damage);
 				target.syncVelocity = true;
 			}
-			MagicFx.blast(level, target.getBoundingBox().getCenter(), 0.4F, RigActives.FLAME_HOT);
+			MagicFx.blast(level, target.getBoundingBox().getCenter(), 0.4F, RigFinish.fx(player, RigActives.FLAME_HOT));
 		} else {
-			MagicFx.stroke(level, from, end, 0.25F, RigActives.FLAME_COLOR);
+			MagicFx.stroke(level, from, end, 0.25F, RigFinish.fx(player, RigActives.FLAME_COLOR));
 		}
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.IRON_GOLEM_ATTACK, SoundSource.PLAYERS, 0.8F, 1.4F);
 		Shakes.send(player, 0.5F, player.position());
@@ -253,8 +253,8 @@ public final class RigForms {
 		state.formUntil = (int) (player.level().getGameTime() + 10);
 		ServerLevel level = player.level();
 		Vec3 feet = player.position().add(0.0, -0.3, 0.0);
-		MagicFx.ring(level, feet, (float) MACE_RADIUS, RigActives.FLAME_COLOR);
-		MagicFx.blast(level, feet.add(0.0, 0.2, 0.0), 1.2F, RigActives.FLAME_HOT);
+		MagicFx.ring(level, feet, (float) MACE_RADIUS, RigFinish.fx(player, RigActives.FLAME_COLOR));
+		MagicFx.blast(level, feet.add(0.0, 0.2, 0.0), 1.2F, RigFinish.fx(player, RigActives.FLAME_HOT));
 		level.playSound(null, feet.x, feet.y, feet.z, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 1.0F, 0.7F);
 		Shakes.send(player, 1.0F, feet);
 		DamageSource source = level.damageSources().playerAttack(player);
@@ -291,7 +291,7 @@ public final class RigForms {
 				target.knockback(PILE_KNOCKBACK, -look.x, -look.z, source, damage);
 				target.syncVelocity = true;
 			}
-			MagicFx.blast(level, target.getBoundingBox().getCenter(), 0.5F, RigActives.FLAME_HOT);
+			MagicFx.blast(level, target.getBoundingBox().getCenter(), 0.5F, RigFinish.fx(player, RigActives.FLAME_HOT));
 			level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.9F, 0.8F);
 		} else {
 			BlockHitResult block = level.clip(new ClipContext(from, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
@@ -301,7 +301,7 @@ public final class RigForms {
 								level.playSound(null, block.getLocation().x, block.getLocation().y, block.getLocation().z,
 									SoundEvents.STONE_BREAK, SoundSource.BLOCKS, 0.7F, 1.2F);
 			} else {
-				MagicFx.stroke(level, from, end, 0.25F, RigActives.FLAME_COLOR);
+				MagicFx.stroke(level, from, end, 0.25F, RigFinish.fx(player, RigActives.FLAME_COLOR));
 			}
 		}
 		Shakes.send(player, 0.8F, player.position());
@@ -324,7 +324,7 @@ public final class RigForms {
 		player.syncVelocity = true;
 		player.resetFallDistance();
 		Vec3 feet = player.position();
-		MagicFx.ring(level, feet.add(0.0, 0.4, 0.0), dir, 1.0F, RigActives.FLAME_COLOR, 6);
+		MagicFx.ring(level, feet.add(0.0, 0.4, 0.0), dir, 1.0F, RigFinish.fx(player, RigActives.FLAME_COLOR), 6);
 		level.playSound(null, feet.x, feet.y, feet.z, SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 0.6F, 1.5F);
 		Shakes.send(player, 0.4F, feet.subtract(dir));
 	}
@@ -374,8 +374,8 @@ public final class RigForms {
 		player.syncVelocity = true;
 		player.resetFallDistance();
 		Vec3 feet = player.position();
-		MagicFx.ring(level, feet.add(0.0, 0.6, 0.0), dir, 1.2F, RigActives.FLAME_COLOR, 8);
-		MagicFx.stroke(level, feet.add(0.0, 0.9, 0.0), feet.add(0.0, 0.9, 0.0).add(dir.scale(speed * 4.0)), 0.5F, RigForgeBlock.FX_COLOR);
+		MagicFx.ring(level, feet.add(0.0, 0.6, 0.0), dir, 1.2F, RigFinish.fx(player, RigActives.FLAME_COLOR), 8);
+		MagicFx.stroke(level, feet.add(0.0, 0.9, 0.0), feet.add(0.0, 0.9, 0.0).add(dir.scale(speed * 4.0)), 0.5F, RigFinish.fx(player, RigForgeBlock.FX_COLOR));
 		level.playSound(null, feet.x, feet.y, feet.z, SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, 0.9F, 1.3F);
 		Shakes.send(player, 0.7F, feet.subtract(dir));
 	}
@@ -402,7 +402,7 @@ public final class RigForms {
 				target.syncVelocity = true;
 				target.setDeltaMovement(dir.scale(0.4).add(0.0, 0.2, 0.0));
 				target.syncVelocity = true;
-				MagicFx.blast(level, target.getBoundingBox().getCenter(), 0.5F, RigActives.FLAME_HOT);
+				MagicFx.blast(level, target.getBoundingBox().getCenter(), 0.5F, RigFinish.fx(player, RigActives.FLAME_HOT));
 				break;
 			}
 		}
@@ -430,10 +430,10 @@ public final class RigForms {
 				target.knockback(LASH_PULL, toPlayer.x, toPlayer.z, source, damage);
 				target.syncVelocity = true;
 			}
-			MagicFx.blast(level, target.getBoundingBox().getCenter(), 0.4F, RigActives.FLAME_HOT);
+			MagicFx.blast(level, target.getBoundingBox().getCenter(), 0.4F, RigFinish.fx(player, RigActives.FLAME_HOT));
 			level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.FISHING_BOBBER_RETRIEVE, SoundSource.PLAYERS, 0.7F, 1.6F);
 		} else {
-			MagicFx.stroke(level, from, end, 0.2F, RigActives.FLAME_COLOR);
+			MagicFx.stroke(level, from, end, 0.2F, RigFinish.fx(player, RigActives.FLAME_COLOR));
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FISHING_BOBBER_RETRIEVE, SoundSource.PLAYERS, 0.5F, 1.8F);
 		}
 		Shakes.send(player, 0.4F, player.position());
@@ -455,7 +455,7 @@ public final class RigForms {
 		player.sendOverlayMessage(Component.translatable("message.jaymospowers.rig.mimic_ready", studied.get(0).id()));
 		ServerLevel level = player.level();
 		Vec3 feet = player.position();
-		MagicFx.ring(level, feet.add(0.0, 0.2, 0.0), 2.0F, RigActives.FLAME_COLOR);
+		MagicFx.ring(level, feet.add(0.0, 0.2, 0.0), 2.0F, RigFinish.fx(player, RigActives.FLAME_COLOR));
 		level.playSound(null, feet.x, feet.y, feet.z, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 0.8F, 1.2F);
 		Shakes.send(player, 0.3F, feet);
 	}

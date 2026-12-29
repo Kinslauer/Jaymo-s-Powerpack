@@ -299,7 +299,7 @@ armor sets, and rigs") and approved these instead. Don't wait for `.bbmodel` fil
 | 2. Second suit | `Look.WHITE` (Redeemer) | Built, his second stage, and what his false selves wear |
 | 3. Last suit, the Kingslayer's | `Look.THRONE` (Dawncrest) | Built, his end |
 | 4. Master mage | `Look.MAGE_ROBES` (Wandering Wizard) | Built, nothing uses it yet |
-| 5. Dark powered suit | Our Rig in gunmetal, with his cowl and cloak | Picture approved, not built (its own PR, after the guard's) |
+| 5. Dark powered suit | Our Rig in gunmetal, with his cowl and cloak: the Rig Forge's "Gatekeeper" finish (`RigFinish.GATEKEEPER`, client `RigKeeperCloak`) | Built, for whoever beats him in earnest |
 | 6. Guard machine | `servo_guard`: our `android_mech_warden` in dark steel, with a smooth steel hood and one lit slit (`kingdoms/art/servo_guard.bbmodel`) | Model, glow and moves built (`idle`, `walk`, `attack`, `cast`, `hurt`, `death`); step 11 makes it a mob |
 | 7. False Gatekeeper | Whatever he wears, with step 1's `SplitHood` | Built |
 

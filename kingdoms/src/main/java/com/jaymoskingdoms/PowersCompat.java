@@ -638,6 +638,18 @@ public final class PowersCompat {
 		orchestrator("slain", net.minecraft.server.level.ServerPlayer.class, by, null);
 	}
 
+	/** {@code by} has beaten the Gatekeeper in earnest: his finish is theirs at Powers' Rig Forge ({@code rig.RigFinish}). */
+	public static void gatekeeperBeaten(net.minecraft.server.level.ServerPlayer by) {
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Class.forName("com.jaymospowers.rig.RigFinish").getMethod("beatGatekeeper", net.minecraft.server.level.ServerPlayer.class).invoke(null, by);
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't give the Gatekeeper's Rig finish (older Powers?)", e);
+		}
+	}
+
 	/** Whether it's undone; if not, whose yes it still waits for. */
 	public record Asked(boolean done, net.minecraft.network.chat.@Nullable Component waits) {
 	}
