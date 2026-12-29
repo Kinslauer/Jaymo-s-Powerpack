@@ -29,6 +29,7 @@
   "message.jaymospowers.sigil_wreath.low": "%s has too little left. Sit a while, or sleep.",
   "message.jaymospowers.sigil_wreath.spent": "%s is spent. Its suit goes back.",
   "message.jaymospowers.sigil_wreath.left": "%s: %s%%",
+  "message.jaymospowers.sigil_wreath.drained": "%s has been drained dry.",
   "message.jaymospowers.sigil_wreath.no_need": "Nobody near you needs it.",
   "message.jaymospowers.sigil_wreath.no_target": "Nobody it can reach.",
   "message.jaymospowers.sigil_wreath.no_room": "There's no room for you there.",

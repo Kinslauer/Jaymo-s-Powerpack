@@ -391,6 +391,32 @@ public final class PowersCompat {
 		return false;
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle wreathDrained;
+	private static boolean lookedForWreathDrain;
+
+	/** Takes {@code amount} (of a wreath's 1000) out of every sigil wreath {@code player} wears, seen going to {@code to}; how much there was to take (0 without Powers). */
+	public static int drainWreaths(net.minecraft.server.level.ServerPlayer player, int amount, net.minecraft.world.phys.Vec3 to) {
+		if (!lookedForWreathDrain) {
+			lookedForWreathDrain = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					wreathDrained = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.wreaths.SigilWreaths"), "drained",
+						java.lang.invoke.MethodType.methodType(int.class, net.minecraft.server.level.ServerPlayer.class, int.class, net.minecraft.world.phys.Vec3.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Jaymo's Powers' sigil wreaths can't be drained (older Powers?)", e);
+				}
+			}
+		}
+		if (wreathDrained == null) {
+			return 0;
+		}
+		try {
+			return (int)wreathDrained.invokeExact(player, amount, to);
+		} catch (Throwable e) {
+			return 0;
+		}
+	}
+
 	/** What of the Gatekeeper's incursions stands: 0 there never was one, 1 a world lost, 2 the lands joined, 3 it's past. */
 	public static int incursionsWrong(net.minecraft.server.MinecraftServer server) {
 		return (int)orchestrator("known", net.minecraft.server.MinecraftServer.class, server, 0);
