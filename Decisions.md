@@ -1642,3 +1642,5 @@ Start with a complete beach town. All picks accepted except compulsory druid tea
 - 2026-12-29 (Andy, rings of power, Claude Duet): "Merge the rings". PR #4388 merged 07:13 ET. The lore paragraph "The twenty rings" has not been answered yet.
 
 - 2026-12-29 (Andy, rings of power, Claude Duet): "Mark it as lore". So the lore paragraph "The twenty rings" is approved as written and stands in Lore.md.
+
+- 2026-12-29 (Andy, other Overworlds, Claude Duet): "there should also be other alternate overworlds other than the wroth in here", then "I saved my own picks". So: seven worlds on our own land (the Hush, the Spared and the Quick first), up to 12 rolled at random, the First Flame in the Candlehall, the Latchlight and the Waydial, suns and tears in space. Whoever holds the Patron Portion and the Gatekeeper's wreath becomes the new Gatekeeper, and with the Portion can pull or repel incursions; three worlds at once only ever by a Gatekeeper; the Farwatch is where the Snuffers' headquarters is. All of it: Picklists/Other Overworlds picks.md. Merging has not been said.
