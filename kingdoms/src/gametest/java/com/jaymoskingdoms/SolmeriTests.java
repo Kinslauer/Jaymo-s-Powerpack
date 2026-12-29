@@ -520,8 +520,10 @@ public final class SolmeriTests {
 		Heritage.set(player, Heritage.Kind.SOLMERI);
 		check(helper, SolmeriFlight.ground(player, 8.0) < 0.1, "the ground is %s off", SolmeriFlight.ground(player, 8.0));
 		final Zombie near = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(4, 1, 2));
-		// (whoever has just come into the world isn't found yet)
+		// (whoever has just come into the world isn't found yet; and a newcomer is taken to where the world begins meanwhile)
 		helper.runAfterDelay(5, () -> {
+			final Vec3 back = helper.absoluteVec(new Vec3(2.5, 1.0, 2.5));
+			player.snapTo(back.x, back.y, back.z, 0.0F, 0.0F);
 			player.setOnGround(false);
 			GravitasPlayers.toggle(player);
 			player.setOnGround(true);
