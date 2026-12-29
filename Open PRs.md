@@ -1,19 +1,14 @@
 ---
-updated: 2026-12-28 20:04
+updated: 2026-12-28 20:17
 ---
 # Open PRs
 
-6 open, as of 2026-12-28 20:04. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+7 open, as of 2026-12-28 20:17. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
-
-## [#4360](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4360) Relax boxing and bare-hand poses two seconds after combat actions
-- **Branch:** `codex/relax-fist-stance` · **Updated:** 2026-12-29 (today)
-- **Checks:** ❌ failing: Nanite game tests
-- **Agent:** no agent note
 
 ## [#4361](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4361) What Came Over The Hill: the first comic story quest
 - **Branch:** `claude/over-the-hill` · **Updated:** 2026-12-29 (today)
-- **Checks:** ⏳ 6 of 7 running
+- **Checks:** ⏳ 1 of 9 running
 - **Agent:** no agent note
 
 ## [#4362](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4362) The Last Hour: two old friends at the great gun
@@ -33,5 +28,15 @@ Andy merges only on "merge", one at a time.
 
 ## [#4366](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4366) Incursions keep a pace, stars go out, and bells count down the last day
 - **Branch:** `claude/incursion-pace` · **Updated:** 2026-12-29 (today)
-- **Checks:** ⏳ 4 of 7 running
+- **Checks:** ❌ failing: Nanite game tests
 - **Agent:** [[incursion-pace]]
+
+## [#4367](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4367) The Gatekeeper's first spells (draft)
+- **Branch:** `claude/gatekeeper-spells` · **Updated:** 2026-12-29 (today)
+- **Checks:** ⏳ 2 of 9 running
+- **Agent:** no agent note
+
+## [#4368](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4368) Game tests no longer pass or fail by where they land
+- **Branch:** `claude/steady-game-tests` · **Updated:** 2026-12-29 (today)
+- **Checks:** ⏳ 3 of 7 running
+- **Agent:** no agent note
