@@ -20892,3 +20892,27 @@ Built, and its test passes; not seen in play. The name may still change (`lang/p
   the old map keeps that map until `/future swap`.
 - Tested by game tests on a small made-up city: the moving, ruining, laying and the ground meeting it, and a pillar in the Maw
   standing on the joined land. The real map, and all of it with the Lost Cities, hasn't been seen in game.
+
+## 0.39.98 (2026-12-28): the sigil wreaths' suits are real armour (#4359)
+
+- **The nine suits** are no longer blocks of light: each wreath calls up a set of Fantasy Armor's, the one nearest to what its element's people
+  wear, darkened or lightened in the wreath's colour with its trim alight. Resolve is Forgotten Trace, Hope Wandering Wizard, Wrath Dark Lord,
+  Dread Golden Horns, Avarice Evening Ghost, Mercy Wind Worshipper, Devotion Fog Guard, Eclipse Grave Sentinel and Dawn Dawncrest. No headgear.
+- It comes on over the body, then the arms, then the legs, and is whole as the suit closes. The wreath hangs out over its breastplate.
+- Code: `client/wreaths/WreathFantasyArmor`. Nothing of Fantasy Armor is copied: its models (as GeckoLib baked them) and textures are read as the
+  game has them loaded, and coloured in memory. Without it the old suits (`WreathSuitMesh`) are drawn.
+- Cost: two draws a bone and at most 198 quads each time over, for a wearer alone.
+- The plates and colours were drawn outside the game from the built classes and looked at from three sides. Not played: the coming together, first
+  person, slim arms, over worn armour, shaders and low-end mode haven't been seen.
+
+## 0.39.99 (2026-12-29): Sigil wreaths can be drained (#4357)
+
+- `SigilWreaths.drained` takes charge out of every wreath somebody wears, seen as a stroke in its colour going to who takes it. Kingdoms' Gatekeeper
+  uses it for his Power Absorber.
+- A suit goes back at once when its wreath runs dry that way.
+
+## 0.40.0 (2026-12-29): Ashen Eclipse is the Gatekeeper's (#4365)
+
+- With Jaymo's Kingdoms, no star holds the black wreath while the Gatekeeper lives. He wears it in his real fight, and it's there to be won from him.
+- `WreathLayer.suitOn` and `hangOn` draw a wreath and its suit on somebody who's no player, and `SigilWreaths.darkens` shows the Long Dark for him.
+- Not played.
