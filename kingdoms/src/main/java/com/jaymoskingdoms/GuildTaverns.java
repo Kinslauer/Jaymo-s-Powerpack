@@ -14,6 +14,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
@@ -40,7 +41,8 @@ import org.jspecify.annotations.Nullable;
  * the highest, one between the middle (or, in a band of two, either). Any settlement of {@link #MIN_SIZE} or more
  * people builds one ({@link Planner#eligible}).</li>
  * <li><b>Its land.</b> The spruce turns into the land's wood (birch in a birch wood, dark oak in a dark forest) and the
- * stone bricks and cobble into the land's stone ({@link Palette}); the banners fly the realm's colour.</li>
+ * stone bricks and cobble into the land's stone ({@link Palette}); the banners are those of one of the
+ * guild's three houses ({@link GuildHouses}), kept in the variant too ({@link #HOUSE_BITS}).</li>
  * <li><b>Where it goes.</b> The first try is the tier; if no ground in the land takes it, the second is a tier smaller;
  * the third and after are the taverns from before (D&amp;T's, a pattern book's, the 5x5 method's, ours).</li>
  * <li><b>Its spots.</b> Every chair at a table is a seat, every fire indoors has places by it, and the smoker a cook's
@@ -56,6 +58,9 @@ final class GuildTaverns {
 	/** Where a marked variant keeps its tier (less one: 0 to 7). */
 	static final int TIER_SHIFT = 44;
 	static final long TIER_BITS = 7L << TIER_SHIFT;
+	/** And which of the three houses' colours it flies (one more than the house's place in {@link GuildHouses.House}; 0: by its settlement's seat). */
+	static final int HOUSE_SHIFT = 42;
+	static final long HOUSE_BITS = 3L << HOUSE_SHIFT;
 	static final int TIERS = 8;
 	/** People a settlement needs before it builds a tavern. */
 	static final int MIN_SIZE = 24;
@@ -77,6 +82,7 @@ final class GuildTaverns {
 	static void register() {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			CACHE.clear();
+			BANNERS.clear();
 			GROWN.clear();
 		});
 	}
@@ -92,11 +98,22 @@ final class GuildTaverns {
 			return variant;
 		}
 		int tier = Math.max(1, tier(level, f, variant) - attempt);
-		return variant & ~(CtovHalls.MARK_BITS | TIER_BITS) | MARK | (long)(tier - 1) << TIER_SHIFT;
+		return withHouse(variant & ~(CtovHalls.MARK_BITS | TIER_BITS) | MARK | (long)(tier - 1) << TIER_SHIFT, GuildHouses.at(level, f.seat()));
 	}
 
 	static boolean marked(long variant) {
 		return (variant & CtovHalls.MARK_BITS) == MARK;
+	}
+
+	/** {@code variant}, flying {@code house}'s colours. */
+	static long withHouse(long variant, GuildHouses.House house) {
+		return variant & ~HOUSE_BITS | (long)(house.ordinal() + 1) << HOUSE_SHIFT;
+	}
+
+	/** The house whose colours a marked variant of {@code f}'s flies. */
+	static GuildHouses.House houseOf(ServerLevel level, Faction f, long variant) {
+		int kept = (int)((variant & HOUSE_BITS) >>> HOUSE_SHIFT);
+		return kept == 0 ? GuildHouses.at(level, f.seat()) : GuildHouses.House.values()[kept - 1];
 	}
 
 	/** The marked variant for tier {@code tier} (a player's own tavern, ordered from a town's builders: {@link HouseOrders}). */
@@ -194,22 +211,36 @@ final class GuildTaverns {
 		if (marked(variant)) {
 			Blueprint bp = blueprint(level, f, tierOf(variant));
 			if (bp != null) {
-				return bp;
+				return bp.withBlocks(Library.banners(houseOf(level, f, variant).field.getName(), bp).blocks());
 			}
 		}
 		return before.get();
 	}
 
-	/** Tier {@code tier} as {@code f}'s crew puts it up: in its land's wood and stone, its banners in its colour; or null. */
+	/** Tier {@code tier} as {@code f}'s crew puts it up: in its land's wood and stone, its banners as they were drawn; or null. */
 	static @Nullable Blueprint blueprint(ServerLevel level, Faction f, int tier) {
 		MinecraftServer server = level.getServer();
 		Palette land = Palette.at(level, f.seat());
 		String wood = wood(Loaded.biome(level, f.seat()), land);
-		Blueprint bp = CACHE.computeIfAbsent(new Key(tier, wood, land), k -> Optional.ofNullable(make(server, k))).orElse(null);
+		return CACHE.computeIfAbsent(new Key(tier, wood, land), k -> Optional.ofNullable(make(server, k))).orElse(null);
+	}
+
+	/** Each tier's banners alone (every land's stand in the same places). */
+	private static final Map<Integer, Blueprint> BANNERS = new HashMap<>();
+
+	/** Tier {@code tier} with nothing in it but its banners, or null if it can't be read. */
+	static @Nullable Blueprint banners(ServerLevel level, Faction f, int tier) {
+		Blueprint known = BANNERS.get(tier);
+		if (known != null) {
+			return known;
+		}
+		Blueprint bp = blueprint(level, f, tier);
 		if (bp == null) {
 			return null;
 		}
-		return bp.withBlocks(Library.banners(server, f, bp).blocks());
+		Blueprint only = bp.withBlocks(bp.blocks().stream().filter(pl -> pl.state().is(BlockTags.BANNERS)).toList());
+		BANNERS.put(tier, only);
+		return only;
 	}
 
 	private static @Nullable Blueprint make(MinecraftServer server, Key key) {

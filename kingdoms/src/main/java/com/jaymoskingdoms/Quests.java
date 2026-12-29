@@ -225,6 +225,8 @@ public final class Quests {
 	static void payOut(ServerLevel level, ServerPlayer player, Quest q) {
 		// (a job for the guild a player holds: TavernGuild)
 		TavernGuild.doneBy(player, TavernGuild.QUEST);
+		// (and the house whose sort of work it was: GuildHouses)
+		GuildHouses.worked(player, GuildHouses.of(q), TavernGuild.QUEST);
 		Faction f = Factions.get(level.getServer(), q.giver().faction());
 		if (q.reward().milli() > 0) {
 			Money.pay(player, f, q.reward().milli());

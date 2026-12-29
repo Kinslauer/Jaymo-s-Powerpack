@@ -250,7 +250,14 @@ final class GuildFurniture {
 			TavernGuild.renown(server, o.id)).withStyle(style -> style.withBold(false)));
 		first.append("\n\n").append(Component.translatable("guild.jaymoskingdoms.ledger.places", TavernMembers.members(server, o), TavernMembers.places(o),
 			GuildTaverns.tierOf(o.variant)).withStyle(style -> style.withBold(false)));
+		Faction f = Factions.get(server, o.faction);
+		if (f != null) {
+			first.append("\n\n").append(Component.translatable("guild.jaymoskingdoms.ledger.colours", GuildTaverns.houseOf(level, f, o.variant).title())
+				.withStyle(style -> style.withBold(false)));
+		}
 		pages.add(Filterable.passThrough(first));
+		// what each of the guild's houses makes of the reader
+		paged(pages, "guild.jaymoskingdoms.ledger.houses", GuildHouses.lines(player), ROLL_PAGE);
 		// the roll
 		List<Component> roll = new ArrayList<>();
 		java.util.Set<UUID> away = TavernTrips.awayFrom(server, o.id);
