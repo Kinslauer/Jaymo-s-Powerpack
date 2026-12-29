@@ -1,9 +1,9 @@
 ---
-status: working
+status: in-review
 task: 
 branch: claude/two-worlds
 with: 
-pr: 
+pr: 4372
 mods: powers, kingdoms
 versions: 
 started: 2026-12-28
