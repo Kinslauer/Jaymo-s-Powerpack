@@ -89,7 +89,7 @@ Flight ends when you:
 - sink onto the ground in HOVER
 - die
 - start riding something, or sleep
-- get your eyes under water
+- get your eyes under water (R takes off from under water too; that flight lasts till you have been out of it for half a second)
 - stand in lava deeper than 0.4 blocks
 - start elytra gliding
 - lose the power

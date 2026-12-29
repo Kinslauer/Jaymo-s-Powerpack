@@ -1121,7 +1121,7 @@ public final class ZFighterPower implements Power {
 				endFlight(player, live);
 			}
 		} else if (!INSTANCE.slotUnlocked(player, "mode") || Powers.silenced(player) || ZFighterLineage.ape(player)
-			|| !com.jaymospowers.power.wind.WindFlight.canFly(player)) {
+			|| !(live.flying ? com.jaymospowers.power.wind.WindFlight.canFly(player) : com.jaymospowers.power.wind.WindFlight.canTakeOff(player))) {
 			if (live.flying) {
 				endFlight(player, live);
 			}
@@ -1133,6 +1133,7 @@ public final class ZFighterPower implements Power {
 				live.flying = true;
 				live.lastFlyPos = player.position();
 				player.resetFallDistance();
+				com.jaymospowers.core.WaterTakeOff.begin(player);
 				liftOff(player, live);
 			}
 			if (boost) {

@@ -154,7 +154,7 @@ public final class WreathFlightClient {
 					return;
 				}
 				sinceJump = 0;
-			} else if (!player.onGround() && WreathFlight.eligible(player)) {
+			} else if (!player.onGround() && WreathFlight.mayTakeOff(player)) {
 				if (sinceJump <= JUMP_TAP_TICKS) {
 					takeOff(player);
 					sinceJump = Integer.MAX_VALUE;
@@ -233,6 +233,7 @@ public final class WreathFlightClient {
 	}
 
 	private static void takeOff(LocalPlayer player) {
+		com.jaymospowers.core.WaterTakeOff.begin(player);
 		owner = player;
 		gear = 0;
 		speed = 0.0;

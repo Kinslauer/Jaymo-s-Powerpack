@@ -352,9 +352,9 @@ public final class Talon extends XenoForm {
 		live.latchTicks = 0;
 	}
 
-	/** Whether it beats its wings this tick: in the air, jump held. */
+	/** Whether it beats its wings this tick: in the air, or with its head out of the water, jump held. */
 	private static boolean flapping(ServerPlayer player) {
-		return !player.onGround() && player.getLastClientInput().jump() && !player.isInWater();
+		return !player.onGround() && player.getLastClientInput().jump() && !player.isUnderWater();
 	}
 
 	private static boolean gliding(ServerPlayer player) {

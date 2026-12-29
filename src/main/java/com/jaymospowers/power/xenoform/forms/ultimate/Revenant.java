@@ -178,7 +178,7 @@ public final class Revenant extends XenoUltimate {
 	@Override
 	public void tick(ServerPlayer player, XenoformPower.Live live) {
 		ServerLevel level = player.level();
-		if (live.glide && player.getVehicle() == null && !player.isInWater()) {
+		if (live.glide && player.getVehicle() == null && !com.jaymospowers.power.xenoform.forms.Wisp.waterHolds(player)) {
 			drift(player);
 		}
 		if (live.shroud) {
@@ -230,7 +230,7 @@ public final class Revenant extends XenoUltimate {
 
 	@Override
 	public int flight(ServerPlayer player, XenoformPower.Live live) {
-		return live.glide && player.getVehicle() == null && !player.isInWater() ? XenoformState.FLY_FLOAT : XenoformState.FLY_NONE;
+		return live.glide && player.getVehicle() == null && !com.jaymospowers.power.xenoform.forms.Wisp.waterHolds(player) ? XenoformState.FLY_FLOAT : XenoformState.FLY_NONE;
 	}
 
 	// ---- R: Wraithwalk ----
