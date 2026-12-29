@@ -280,7 +280,7 @@ public final class WorldDoors {
 	}
 
 	/** Whether {@code player} has ever stood in {@code realm}. */
-	static boolean stood(ServerPlayer player, ResourceKey<Level> realm) {
+	static boolean been(ServerPlayer player, ResourceKey<Level> realm) {
 		return player.getAttachedOrElse(STOOD, Map.of()).containsKey(realm.identifier().toString());
 	}
 

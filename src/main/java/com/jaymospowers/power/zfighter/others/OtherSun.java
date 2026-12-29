@@ -34,13 +34,11 @@ public enum OtherSun {
 	SPARED(ZFighterSpace.SPARED, new Vec3(-240000.0, 0.0, 0.0), 400.0, 0xFFD27A, new Vec3(-3500.0, 420.0, 3300.0));
 
 	// ---- tuning ----
-	/** How big its world is (as home: blocks), how far off its sun, and how high. */
+	/** How big its world is (as home: blocks). How far off its sun that is, and the other end of the tear, are in the constructor. */
 	public static final double RADIUS = SpaceFlight.HOME_RADIUS;
-	private static final Vec3 OFF = new Vec3(1500.0, 60.0, 0.0);
 	/** Their galaxies are each this far across at the most. */
 	private static final double WIDE = 50000.0;
-	/** The other end of its tear, from its sun; how near an end's middle takes you through, how far past the other end you come out, and how slowly at the least. */
-	private static final Vec3 END = new Vec3(3400.0, 140.0, 0.0);
+	/** How near an end's middle takes you through, how far past the other end you come out, and how slowly at the least. */
 	public static final double TEAR = 26.0;
 	private static final double OUT = TEAR + 14.0, SLOWEST = 0.8;
 	/** The other end is made ready with somebody this near one. */
@@ -59,8 +57,8 @@ public enum OtherSun {
 		this.sunRadius = sunRadius;
 		this.rgb = rgb;
 		this.near = near;
-		this.centre = sun.add(OFF);
-		this.far = sun.add(END);
+		this.centre = sun.add(1500.0, 60.0, 0.0);
+		this.far = sun.add(3400.0, 140.0, 0.0);
 	}
 
 	/** Its place in {@link ZFighterSpace#DESTS}. */
@@ -119,7 +117,7 @@ public enum OtherSun {
 
 	/** Whether {@code player} has ever stood on it. */
 	public boolean been(ServerPlayer player) {
-		return WorldDoors.stood(player, this.level());
+		return WorldDoors.been(player, this.level());
 	}
 
 	// ---------------------------------------------------------------- its tear
