@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-28 21:56). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-28 22:03). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4372 Two worlds can fall at once (Powers, Kingdoms, 2026-12-29)
 - [ ] #4371 How a sigil wreath finds you (Powers, 2026-12-29)
 - [ ] #4370 the Gatekeeper's spells once it's himself (Kingdoms, 2026-12-29)
 - [ ] #4369 a duellist minds the duel, and tests that failed now and then (Kingdoms, 2026-12-29)
@@ -83,8 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4286 land is made ahead round where you're staying first, then out to 6,000 blocks from spawn (Kingdoms, 2026-12-27)
 - [ ] #4285 flying fast into new land gets you about half as far again (Powers, 2026-12-27)
 - [ ] #4284 a new world's first castle no longer stops the server while its ground is looked for (Kingdoms, 2026-12-27)
-- [ ] #4283 flying over saved land no longer stops the server to ask which structure you're in (Powers, 2026-12-27)
-- …and 1626 older ones.
+- …and 1627 older ones.
 
 ## Health
 

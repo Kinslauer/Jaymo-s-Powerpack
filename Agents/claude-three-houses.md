@@ -3,7 +3,7 @@ status: running
 task: The three houses of the adventurers' guild (RPG ports, patch 1)
 branch: claude/three-houses
 with: 
-pr: 
+pr: 4374
 mods: kingdoms
 versions: 
 started: 2026-12-28
@@ -18,3 +18,6 @@ owns:
 # The three houses
 
 **Task:** patch 1 of `Picklists/RpgPorts-Plan.md` (rows rg-three, rg-standing): every guild tavern flies one of three houses' colours, and each player has a standing with each house.
+
+## Done
+All of patch 1 is in draft PR #4374: houses and banners, the steward's pick, standing, greetings, prices, the ledger page. Tiers 1 to 4 had no banners in their drawings, so all eight tiers now have a pair by the door. Built and checked; not played.
