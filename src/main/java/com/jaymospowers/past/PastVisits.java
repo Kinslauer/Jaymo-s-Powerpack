@@ -145,6 +145,7 @@ public final class PastVisits {
 		CaseRoom.init();
 		Snuffer.init();
 		Guttering.init();
+		Candlehall.init();
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, JaymosPowers.id("past"), PastLand.CODEC);
 		ServerLifecycleEvents.SERVER_STARTING.register(PastVisits::clear);
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> home = server.overworld());
@@ -426,6 +427,7 @@ public final class PastVisits {
 		Cases.tick(server);
 		Snuffer.tick(server);
 		Guttering.tick(server);
+		Candlehall.tick(server);
 		GATES.removeIf(gate -> !stands(server, gate, now));
 		for (UUID id : List.copyOf(GOING.keySet())) {
 			ServerPlayer player = server.getPlayerList().getPlayer(id);

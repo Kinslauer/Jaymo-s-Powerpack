@@ -664,5 +664,47 @@
       "boots": "#2a2f3a",
       "boot_height": 1
     }
+  },
+  "oskar_old": {
+    "about": "Oskar at the end of time, keeping the candles: the same face with thousands of years on it, white hair gone everywhere, a long white beard, the green coat faded nearly to grey.",
+    "genes": {
+      "size": 0.42,
+      "width": 0.35,
+      "breast": 0.0,
+      "melanin": 0.25,
+      "hemoglobin": 0.55,
+      "skin": 0.05,
+      "face": 0.4,
+      "eye_brightness": 1.0,
+      "voice": 0.45,
+      "voice_tone": 0.5
+    },
+    "hair": {
+      "style": "long_4",
+      "length": 5.0,
+      "tie": "untied",
+      "structure": "wavy",
+      "comb": 4,
+      "colour": "#e8e6e0",
+      "beard": 90.0
+    },
+    "outfit": {
+      "shirt": "#bdb8a8",
+      "sleeves": "long",
+      "over": {
+        "kind": "coat",
+        "colour": "#6d776f",
+        "trim": "#ffc46a"
+      },
+      "belt": "#6a5638",
+      "legs": {
+        "kind": "breeches",
+        "colour": "#3c4440"
+      },
+      "boots": "#2c2c2a",
+      "boot_height": 4,
+      "pattern": "pockets",
+      "tool": "#d6a848"
+    }
   }
 }
