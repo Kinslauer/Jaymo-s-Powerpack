@@ -1206,6 +1206,7 @@ public class TheGatekeeper extends StarlightBoss {
 		if (winner != null) {
 			// he stays down where he was beaten, and asks what's to be done with him
 			this.beatenBy = winner.getUUID();
+			PowersCompat.gatekeeperBeaten(winner);
 			this.setStage(KING);
 			this.talks(winner);
 		} else {

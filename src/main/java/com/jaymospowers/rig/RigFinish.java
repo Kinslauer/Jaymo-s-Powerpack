@@ -24,14 +24,16 @@ import net.minecraft.world.item.ItemStack;
  * <li>{@link #DEEPWALKER}: kill a Warden wearing the whole set. Veins of light across the plates.</li>
  * <li>{@link #SKYBREAKER}: crack the air in full flight at {@link #SKY_HEIGHT} or higher. Swept bands of pale sky.</li>
  * <li>{@link #LAST_STAND}: have the parked suit come for you on its own ({@link RigCall}'s failsafe). Soot and embers.</li>
+ * <li>{@link #GATEKEEPER}: beat the Gatekeeper when he fights in earnest (Kingdoms' {@code TheGatekeeper}), in the suit or
+ * not. Gunmetal over the whole suit, thin lit seams, and his cowl and cloak (client {@code RigKeeperCloak}).</li>
  * </ul>
  * What is earned is kept on the player ({@link #EARNED}, through death); the finish picked is on each piece
  * ({@link Rig#FINISH}). Looks only: a finish changes nothing the suit does.
  */
 public final class RigFinish {
-	public static final int NONE = 0, DEEPWALKER = 1, SKYBREAKER = 2, LAST_STAND = 3, COUNT = 4;
+	public static final int NONE = 0, DEEPWALKER = 1, SKYBREAKER = 2, LAST_STAND = 3, GATEKEEPER = 4, COUNT = 5;
 	/** Their names, for lang keys and textures. */
-	public static final String[] NAMES = {"none", "deepwalker", "skybreaker", "last_stand"};
+	public static final String[] NAMES = {"none", "deepwalker", "skybreaker", "last_stand", "gatekeeper"};
 	/** Skybreaker: the height the air has to be cracked at or over. */
 	static final int SKY_HEIGHT = 192;
 	/** The Forge has to be this near to put a finish on (blocks). */
@@ -61,6 +63,11 @@ public final class RigFinish {
 	public static int of(ItemStack stack) {
 		Integer finish = stack.get(Rig.FINISH);
 		return finish == null || finish <= NONE || finish >= COUNT ? NONE : finish;
+	}
+
+	/** (From Kingdoms) {@code player} has beaten the Gatekeeper in earnest. */
+	public static void beatGatekeeper(ServerPlayer player) {
+		earn(player, GATEKEEPER);
 	}
 
 	static void earn(ServerPlayer player, int finish) {

@@ -6,11 +6,19 @@ can earn (`rig/RigFinish`).
 Each is `textures/entity/rig/finish_<name>.png`, on the suit's UVs: only pixels that are plate in `suit.png` (and neither a
 light in `suit_glow.png` nor trim in `suit_trim.png`) are painted, so it fits every frame. Run `tools/gen_rig.py` and
 `tools/gen_rig_frames.py` first if the suit's plates change.
+
+The Gatekeeper's is the exception: it covers the whole suit, lights and trim too, and brings lights of its own
+(`finish_gatekeeper_glow.png`, and `finish_gatekeeper_lights.png` in greys for the lights' colour picked at the Forge) and a
+cowl and cloak (`gatekeeper_cloak.png`, on the boxes of client `RigKeeperCloak`).
 """
 import os
 import random
+import sys
 
 from PIL import Image
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gen_rig  # noqa: E402
 
 RIG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "main", "resources", "assets", "jaymospowers", "textures", "entity",
     "rig")
@@ -89,6 +97,124 @@ def last_stand(w, h, mask):
     return pixels
 
 
+# -- the Gatekeeper's: gunmetal, thin lit seams on the plates' edges, no light on the chest
+GUNMETAL, GUNMETAL_2, GUNMETAL_LO = (60, 65, 75), (50, 55, 64), (34, 37, 44)
+EDGE_TOP, EDGE_LOW, GROOVE = (98, 106, 119), (27, 29, 35), (20, 22, 27)
+WEAVE, WEAVE_RIB = (27, 28, 35), (22, 23, 29)
+SEAM_LIT, SEAM_SOFT, EYES = (70, 214, 242), (38, 128, 152), (244, 250, 255)
+# which row of a plate's sides is lit
+SEAM_ROWS = {("chest", "plate"): 10, ("pauldron", "plate"): 3, ("gauntlet", "plate"): 5, ("thigh", "plate2"): 8, ("shin", "plate"): 4}
+JETS = ("repulsor", "sole", "nozzle")
+
+
+def keeper_texel(plate, right, kind, face, x, y, w, h):
+    """One texel of the Gatekeeper's Rig: its colour, and whether it's lit. `plate` is its name with the side off,
+    `right` whether it's the right one."""
+    side = face in gen_rig.SIDES
+    if kind == "under":
+        return (WEAVE_RIB if y % 6 == 5 else WEAVE), False
+    if kind in JETS:
+        # what pushes him along still burns
+        c, lit = gen_rig.suit_texel(kind, face, x, y, w, h)
+        return (tuple(c), True) if lit else (GROOVE, False)
+    if kind == "helm_face" and face == "front":
+        # two slits for eyes in a dark face, as his own are
+        if y in (5, 6) and (3 <= x <= 6 or w - 7 <= x <= w - 4):
+            return EYES, True
+        return (GROOVE if 2 <= y <= 11 else GUNMETAL_LO), False
+    # the seams, a texel each, just clear of the bands that cover a plate's end: along the lower edge of the chest, the
+    # shoulders, the gauntlets, the thighs and the shins
+    if (plate, kind) in SEAM_ROWS and (side if plate != "chest" else face == "front") and y == SEAM_ROWS[(plate, kind)]:
+        return SEAM_LIT, True
+    # and up the outer sides of the chest
+    if plate == "chest" and kind == "plate" and face == "front" and x == (3 if right else w - 4) and 3 <= y < h - 2:
+        return SEAM_SOFT, True
+    # and down the spine
+    if kind == "spine" and face == "back" and x in (1, w - 2) and 2 <= y < h - 2:
+        return SEAM_SOFT, True
+    if kind == "piston":
+        return ((104, 111, 124) if side and y < h // 2 else GUNMETAL_LO), False
+    base = GUNMETAL_2 if kind in ("plate2", "abs", "ring", "core", "helm_back", "spine") else GUNMETAL
+    if kind == "trim":
+        base = (74, 80, 91)
+    if side:
+        if y == 0:
+            return EDGE_TOP, False
+        if y == h - 1:
+            return EDGE_LOW, False
+        if h >= 10 and y == h // 2 and kind != "helm_face":
+            return GROOVE, False
+        if kind in ("grille", "port", "pod", "vent") and y % 2:
+            return GROOVE, False
+        # the lower half of a plate turns away from the light
+        return (tuple(int(c * 0.88) for c in base) if y > h * 0.6 else base), False
+    if face == "bottom":
+        return GUNMETAL_LO, False
+    return (EDGE_TOP if x in (0, w - 1) or y in (0, h - 1) else tuple(int(c * 1.12) for c in base)), False
+
+
+def gatekeeper():
+    gen_rig.suit_pack()
+    size = (gen_rig.SUIT_W * gen_rig.SUIT_DENSITY, gen_rig.SUIT_H * gen_rig.SUIT_DENSITY)
+    paint, glow, lights = (Image.new("RGBA", size, (0, 0, 0, 0)) for _ in range(3))
+    for part, box in gen_rig.suit_boxes():
+        w, h, d = box["size"]
+        name = part["name"][:-2] if part["name"].endswith(("_r", "_l")) else part["name"]
+        for face, (fx, fy, fw, fh) in gen_rig.box_faces(*box["uv"], w, h, d, gen_rig.SUIT_DENSITY).items():
+            for y in range(fh):
+                for x in range(fw):
+                    c, lit = keeper_texel(name, part["name"].endswith("_r"), box["paint"], face, x, y, fw, fh)
+                    paint.putpixel((fx + x, fy + y), c + (255,))
+                    if lit:
+                        glow.putpixel((fx + x, fy + y), c + (255,))
+                        lights.putpixel((fx + x, fy + y), (max(c),) * 3 + (255,))
+    paint.save(os.path.join(RIG, "finish_gatekeeper.png"))
+    glow.save(os.path.join(RIG, "finish_gatekeeper_glow.png"))
+    lights.save(os.path.join(RIG, "finish_gatekeeper_lights.png"))
+    print("gatekeeper", sum(glow.getchannel("A").histogram()[1:]), "lit")
+
+
+# the cowl and the cloak: (u, v), (w, h, d), what it is; the same boxes as client RigKeeperCloak
+CLOAK_W = CLOAK_H = 128
+CLOAK_BOXES = [((0, 0), (12, 21, 1), "cloak"), ((28, 0), (12, 2, 3), "yoke"), ((0, 24), (12, 1, 11), "top"), ((26, 14), (8, 1, 9), "crown"), ((0, 38), (1, 9, 11), "side"),
+    ((26, 38), (10, 9, 1), "back"), ((28, 6), (10, 4, 4), "down")]
+CLOTH, CLOTH_FOLD, CLOTH_LIT, LINING, HEM, BRIM = (31, 31, 47), (23, 23, 36), (40, 40, 60), (15, 15, 23), (88, 95, 113), (52, 53, 74)
+
+
+def cloak_texel(kind, face, x, y, w, h):
+    if kind == "cloak":
+        if face in ("front", "back"):
+            if face == "front":
+                return LINING if x % 7 else CLOTH_FOLD
+            if y >= h - 2:
+                return HEM if y == h - 2 else CLOTH_FOLD
+            # folds, straight at the shoulders and wider to the hem
+            fold = (x + (1 if y > h * 0.55 and x > w / 2 else 0)) % 8
+            return CLOTH_FOLD if fold in (0, 1) else CLOTH_LIT if fold == 4 else CLOTH
+        return CLOTH_FOLD
+    if kind in ("top", "side") and face == "front":
+        # the edge round his face
+        return BRIM
+    if kind == "side":
+        return CLOTH_FOLD if x % 9 == 0 or y >= h - 1 else CLOTH_LIT if y == 0 else CLOTH
+    if kind == "down" and face == "top":
+        return BRIM if x in (0, w - 1) or y in (0, h - 1) else LINING
+    if face == "bottom":
+        return LINING
+    return CLOTH_LIT if y == 0 else CLOTH_FOLD if y == h - 1 or x % 9 == 0 else CLOTH
+
+
+def cloak():
+    out = Image.new("RGBA", (CLOAK_W, CLOAK_H), (0, 0, 0, 0))
+    for (u, v), (w, h, d), kind in CLOAK_BOXES:
+        for face, (fx, fy, fw, fh) in gen_rig.box_faces(u, v, w, h, d, 2).items():
+            for y in range(fh):
+                for x in range(fw):
+                    assert out.getpixel((fx + x, fy + y))[3] == 0, (kind, face)
+                    out.putpixel((fx + x, fy + y), cloak_texel(kind, face, x, y, fw, fh) + (255,))
+    out.save(os.path.join(RIG, "gatekeeper_cloak.png"))
+
+
 def main():
     w, h, mask = plates()
     # each finish is laid out in model pixels (the suit's sheet is drawn at two texels to one: gen_rig.SUIT_DENSITY), so
@@ -100,6 +226,8 @@ def main():
         pixels = {(x, y): small[(x // k, y // k)] for (x, y) in mask if (x // k, y // k) in small}
         save(name, w, h, pixels)
         print(name, len(pixels), "of", len(mask))
+    gatekeeper()
+    cloak()
 
 
 if __name__ == "__main__":
