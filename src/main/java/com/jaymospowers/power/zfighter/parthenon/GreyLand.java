@@ -337,7 +337,7 @@ public final class GreyLand {
 	}
 
 	/** Whether {@code state} is something people make or tend. */
-	private static boolean built(BlockState state) {
+	static boolean built(BlockState state) {
 		return state.is(BlockTags.PLANKS) || state.is(BlockTags.STAIRS) || state.is(BlockTags.SLABS) || state.is(BlockTags.WALLS) || state.is(BlockTags.FENCES)
 			|| state.is(BlockTags.FENCE_GATES) || state.is(BlockTags.DOORS) || state.is(BlockTags.TRAPDOORS) || state.is(BlockTags.BEDS) || state.is(BlockTags.WOOL)
 			|| state.is(BlockTags.WOOL_CARPETS) || state.is(BlockTags.RAILS) || state.is(BlockTags.STONE_BRICKS) || state.is(BlockTags.CROPS) || state.is(BlockTags.CAMPFIRES)

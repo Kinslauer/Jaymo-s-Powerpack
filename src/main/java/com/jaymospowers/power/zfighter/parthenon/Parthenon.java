@@ -184,6 +184,7 @@ public final class Parthenon {
 	public static void init() {
 		PayloadTypeRegistry.clientboundPlay().register(Sync.TYPE, Sync.CODEC);
 		GreyLand.init();
+		Roots.init();
 		ServerTickEvents.END_SERVER_TICK.register(Parthenon::tick);
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ServerPlayNetworking.send(handler.player, new Sync(at(server))));
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> live = at(server));
@@ -191,6 +192,7 @@ public final class Parthenon {
 			seen = Star.QUIET;
 			live = Star.QUIET;
 			GreyLand.forget();
+			Roots.forget();
 		});
 		CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> ParthenonCommand.register(dispatcher));
 	}
@@ -329,6 +331,7 @@ public final class Parthenon {
 			return;
 		}
 		GreyLand.leave(server, star);
+		Roots.over(server);
 		toll(server, star.world, 0.6F);
 		Star next = star.onward(BETWEEN_DAYS * DAY);
 		set(server, worlds(server, next).isEmpty() ? next.gone(AGAIN_DAYS * DAY) : next);
@@ -340,11 +343,13 @@ public final class Parthenon {
 		if (star.on()) {
 			GreyLand.leave(server, star);
 		}
+		Roots.over(server);
 		set(server, star.gone(STOPPED_DAYS * DAY));
 	}
 
 	private static void tick(MinecraftServer server) {
 		GreyLand.tick(server, live);
+		Roots.tick(server, live);
 		if (server.getTickCount() % EVERY != 0 || server.getPlayerList().getPlayers().isEmpty()) {
 			return;
 		}
