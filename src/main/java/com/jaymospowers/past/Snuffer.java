@@ -62,10 +62,10 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Snuffer extends Item {
 	// ---- tuning ----
-	/** What counts as small (most health, widest), how little health is nearly beaten, what's too much for it ever, and the rests (ticks). */
 	/** Our marks that say only what's happened to a body, not whose story it's in. */
 	private static final List<String> HURTS = List.of("jaymospowers_guttering", "jaymospowers_crippled", "jaymospowers_singed", "jaymospowers_bandaged", "jaymospowers_treated", "jaymospowers_freerun",
 		"jaymospowers_fire_lit", "jaymospowers_knocked_out", "jaymospowers_brewing", "jaymospowers_rust_rolled", "jaymospowers_alchemy_spent", "jaymospowers_fortitude_spent");
+	/** What counts as small (most health, widest), how little health is nearly beaten, what's too much for it ever, and the rests (ticks). */
 	private static final float SMALL = 20.0F, WIDE = 1.0F, BEATEN = 1.0F / 3.0F, MOST = 220.0F;
 	private static final int RESTS = 40, RESTS_LONG = 200;
 	private static final double DAMAGE = 5.0, SPEED = -2.6;

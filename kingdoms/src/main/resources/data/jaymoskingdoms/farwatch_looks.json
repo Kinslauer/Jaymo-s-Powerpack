@@ -706,5 +706,48 @@
       "pattern": "pockets",
       "tool": "#d6a848"
     }
+  },
+  "tinkerer_years": {
+    "about": "The Tinkerer in his long years, far ahead: grey at last and hair all ways, a white yard coat burnt at the cuffs. He wears no pin: that was somebody else.",
+    "genes": {
+      "size": 0.5,
+      "width": 0.35,
+      "breast": 0.0,
+      "melanin": 0.25,
+      "hemoglobin": 0.55,
+      "skin": 0.1,
+      "face": 0.4,
+      "eye_brightness": 1.0,
+      "voice": 0.5,
+      "voice_tone": 0.8
+    },
+    "hair": {
+      "style": "medium_4",
+      "length": 4.0,
+      "tie": "untied",
+      "structure": "wavy",
+      "comb": 4,
+      "colour": "#a9aeb0",
+      "beard": 35.0
+    },
+    "outfit": {
+      "shirt": "#3c4a50",
+      "sleeves": "long",
+      "over": {
+        "kind": "coat",
+        "colour": "#d9d6cc",
+        "trim": "#8ff0c8"
+      },
+      "belt": "#8a6a3a",
+      "legs": {
+        "kind": "breeches",
+        "colour": "#46505a"
+      },
+      "boots": "#2c2c2a",
+      "boot_height": 4,
+      "pattern": "soot_cuffs",
+      "tool": "#c08a4a",
+      "pin": false
+    }
   }
 }
