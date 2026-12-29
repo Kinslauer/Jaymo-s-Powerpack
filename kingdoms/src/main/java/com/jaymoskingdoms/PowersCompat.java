@@ -6537,6 +6537,33 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle zfighterVisits;
+	private static boolean lookedForZFighterVisits;
+
+	/** Whether {@code speaker} has come to see {@code player} about something (Powers' {@code ZFighterNpcs.visits}). False without Powers. */
+	public static boolean zfighterVisits(net.minecraft.server.level.ServerPlayer player, LivingEntity speaker) {
+		if (!lookedForZFighterVisits) {
+			lookedForZFighterVisits = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					zfighterVisits = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.power.zfighter.ZFighterNpcs"), "visits",
+						java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.server.level.ServerPlayer.class, LivingEntity.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' Z Fighter visits (older Powers?)", e);
+				}
+			}
+		}
+		if (zfighterVisits == null) {
+			return false;
+		}
+		try {
+			return (boolean)zfighterVisits.invoke(player, speaker);
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't ask what {} came for", speaker.getName().getString(), e);
+			return false;
+		}
+	}
+
 	// ---- (0.7.342) Will (Will) --------------------------------------------------------------------------------------
 
 	/** Powers' {@code Downed.knockOut} and {@code ZFighterScouter.powerLevel}. */
