@@ -2,6 +2,8 @@ package com.jaymospowers.power.web;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.fx.MagicFx;
+import com.jaymospowers.power.web.reef.ReefBlocks;
+import com.jaymospowers.power.web.reef.ReefLand;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -24,9 +26,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
@@ -51,12 +56,12 @@ import net.minecraft.world.phys.Vec3;
  * ours): the black symbiote's own world, a place on the pod's star map ({@link ZFighterSpace#REEF}), alone in a galaxy with no star
  * (it ate it; Andy, 2026-12-29), reached through the Hollow ({@code zfighter.hollow.Hollow}), and with no air ({@code Breath.AIRLESS}).
  * <ul>
- * <li><b>The land</b> (data: {@code dimension/black_reef.json} and its noise settings, material rule and biome): rolling hills of
- * the hive's living stone ({@link WebHive#STONE}) with bone showing through, and {@link Bones} grown on it: ribcages arched over
- * the ground and spires.</li>
+ * <li><b>The land</b> ({@code reef.ReefShape}, {@code reef.ReefLand}): its own, made whole by our own generator: hide and living stone,
+ * the Throats, the bones, the pools, and the star burning in its belly. It eats what's put down on it ({@code reef.ReefHunger}), and
+ * it's dark but for its heart's beat ({@link ReefHeart}, {@code reef.ReefSky}).</li>
  * <li><b>Its chart</b>: nobody reads it off a chart. A player near a hive's red one when it is beaten ({@link #chartAround}) finds
  * the Reef on the star map from then on ({@link #CHARTED}, kept through death), and the Hollow lets them through to it.</li>
- * <li><b>The throne</b>: built {@link #THRONE_AWAY} blocks north of the landing pad the first time the pad is made; the
+ * <li><b>The throne</b>: in the belly, facing the star, put up the first time anybody comes near it; the
  * {@link ReefKing} rises on it when a player comes within {@link #RISE_RANGE}, and again {@link #KING_REST} after it is beaten.</li>
  * <li><b>Its drakes</b> ({@link ReefDrake}): up to {@link #DRAKES} near each player on the Reef.</li>
  * <li>Its things: the bone block, the drakes' scales (the rebreather is made with them: {@code Breath.REBREATHER}) and the
@@ -65,8 +70,8 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class ReefWorld {
 	// ---- tuning ----
-	/** The throne stands this far north of the landing pad (blocks). */
-	static final int THRONE_AWAY = 40;
+	/** The throne goes up when a player comes this near where it stands (blocks). */
+	static final double THRONE_NEAR = 130.0;
 	/** The King rises when a player comes this near its throne (blocks), and again this long after it is beaten (ticks: seven days). */
 	static final double RISE_RANGE = 24.0;
 	static final long KING_REST = 168_000L;
@@ -112,6 +117,7 @@ public final class ReefWorld {
 		XENOPHAGE = Registry.register(BuiltInRegistries.ENTITY_TYPE, xenoKey, EntityType.Builder.<Xenophage>of(Xenophage::new, MobCategory.MONSTER)
 			.sized(1.4F, 2.6F).eyeHeight(2.2F).clientTrackingRange(10).build(xenoKey));
 		FabricDefaultAttributeRegistry.register(XENOPHAGE, Xenophage.createAttributes());
+		ReefBlocks.register();
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, JaymosPowers.id("reef_bones"), Bones.CODEC);
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS).register(output -> output.accept(BONE));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> output.accept(SCALE));
@@ -123,6 +129,12 @@ public final class ReefWorld {
 	/** Whether {@code level} is the Reef. */
 	public static boolean is(Level level) {
 		return level.dimension() == ZFighterSpace.DESTS[ZFighterSpace.REEF].level();
+	}
+
+	/** Whether the Reef takes {@code entity} for its own: what lives on it, its King, and whoever wears the black. */
+	public static boolean belongs(Entity entity) {
+		return entity instanceof ReefDrake || entity instanceof Xenophage || entity instanceof LivingEntity body && ReefKing.is(body)
+			|| entity instanceof Player player && WebSymbiote.isBonded(player) && WebSymbioteStrains.of(player) == WebSymbioteStrain.BLACK;
 	}
 
 	// ---- its chart -------------------------------------------------------------------------------------------------
@@ -153,17 +165,11 @@ public final class ReefWorld {
 
 	// ---- the throne ------------------------------------------------------------------------------------------------
 
-	/** The landing pad at {@code pad} was just made: the throne goes up north of it, once. */
-	public static void build(ServerLevel level, BlockPos pad) {
-		if (level.hasAttached(THRONE)) {
-			return;
-		}
-		int x = pad.getX(), z = pad.getZ() - THRONE_AWAY;
+	/** The throne goes up on the belly's floor, facing the star, once. */
+	private static void build(ServerLevel level) {
+		BlockPos foot = ReefLand.seat();
+		int x = foot.getX(), z = foot.getZ(), ground = foot.getY();
 		level.getChunk(x >> 4, z >> 4);
-		int ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-		if (ground <= level.getMinY() + 4) {
-			ground = pad.getY();
-		}
 		BlockState stone = WebHive.STONE.defaultBlockState();
 		BlockState upright = BONE.defaultBlockState();
 		BlockState across = BONE.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
@@ -215,19 +221,38 @@ public final class ReefWorld {
 			return;
 		}
 		long now = level.getGameTime();
+		if (ReefHeart.beats(now) || ReefHeart.second(now)) {
+			beat(level, ReefHeart.beats(now) ? 1.0F : 0.7F);
+		}
 		if (now % 20 == 0) {
 			if (!level.hasAttached(THRONE)) {
-				// (somebody flew here with no pod, so no pad was ever made)
-				build(level, level.players().getFirst().blockPosition());
+				Vec3 seat = Vec3.atBottomCenterOf(ReefLand.seat());
+				for (ServerPlayer player : level.players()) {
+					if (player.position().distanceToSqr(seat) < THRONE_NEAR * THRONE_NEAR) {
+						build(level);
+						break;
+					}
+				}
 			}
 			rise(level, now);
 		}
 		if (now % DRAKE_EVERY == 0) {
 			for (ServerPlayer player : level.players()) {
-				if (player.isAlive() && !player.isSpectator()) {
+				if (player.isAlive() && !player.isSpectator() && !ReefLand.inside(level, player.position())) {
 					drakes(level, player);
 					xenophages(level, player);
 				}
+			}
+		}
+	}
+
+	/** Its heart is heard, and felt a little the nearer the belly you are. */
+	private static void beat(ServerLevel level, float loud) {
+		for (ServerPlayer player : level.players()) {
+			float near = (float) Math.clamp(1.0 - player.position().distanceTo(ReefLand.STAR) / 420.0, 0.0, 1.0);
+			level.playSound(null, player.getX(), player.getY() - 6.0, player.getZ(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.AMBIENT, loud * (0.7F + 1.3F * near), 0.5F);
+			if (near > 0.45F) {
+				com.jaymospowers.core.Shakes.send(player, 0.25F * near * loud, ReefLand.STAR);
 			}
 		}
 	}
