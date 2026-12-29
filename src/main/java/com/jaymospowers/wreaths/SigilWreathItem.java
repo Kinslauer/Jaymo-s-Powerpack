@@ -76,6 +76,7 @@ public final class SigilWreathItem extends BaubleItem {
 			builder.accept(Component.translatable("tooltip.jaymospowers.sigil_wreath.suit").withStyle(ChatFormatting.BLUE));
 		}
 		builder.accept(Component.translatable("tooltip.jaymospowers.sigil_wreath.charge", percent(stack)).withStyle(ChatFormatting.GRAY));
+		builder.accept(Component.translatable("tooltip.jaymospowers.sigil_wreath.hand_over").withStyle(ChatFormatting.DARK_GRAY));
 		Player looking = Bonds.viewer.get();
 		if (looking != null && Bonds.bonded(looking, stack)) {
 			builder.accept(Component.translatable(WreathRanks.name(looking, this.wreath)).withStyle(ChatFormatting.GRAY));

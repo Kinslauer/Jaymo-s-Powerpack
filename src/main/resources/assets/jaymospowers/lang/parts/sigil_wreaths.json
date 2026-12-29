@@ -35,5 +35,13 @@
   "message.jaymospowers.sigil_wreath.no_room": "There's no room for you there.",
   "message.jaymospowers.sigil_wreath.nothing_lies": "Nothing lies near that isn't somebody's.",
   "message.jaymospowers.sigil_wreath.nothing_grows": "Nothing near you to grow.",
-  "message.jaymospowers.sigil_wreath.not_yet": "%s stays dark for you. It wants somebody who has worn all seven colours."
+  "message.jaymospowers.sigil_wreath.not_yet": "%s stays dark for you. It wants somebody who has worn all seven colours.",
+  "message.jaymospowers.sigil_wreath.handed": "%s puts %s in your hands.",
+  "message.jaymospowers.sigil_wreath.wont_go": "%s won't go to %s.",
+  "message.jaymospowers.sigil_wreath.hands_full": "%s has no room for it.",
+  "message.jaymospowers.sigil_wreath.went": "%s has gone back to the stars. You were away too long.",
+  "tooltip.jaymospowers.sigil_wreath.hand_over": "To give it to somebody, sneak and use it on them.",
+  "entity.jaymospowers.calling_wreath": "Sigil wreath",
+  "gamerule.jaymospowers.wreath_days_away": "Days before a wreath leaves someone away",
+  "gamerule.jaymospowers.wreath_days_away.description": "A sigil wreath goes back to the stars once whoever last carried it has been offline for this many days of the server running. 0: never."
 }
