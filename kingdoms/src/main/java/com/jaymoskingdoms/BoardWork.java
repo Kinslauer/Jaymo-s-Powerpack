@@ -98,6 +98,21 @@ final class BoardWork {
 	private BoardWork() {
 	}
 
+	/**
+	 * The kinds of work an adventurers' tavern keeps back for those with a name ({@link #hard}): the ones that want fighting
+	 * (not a capture, which only its giver can take in, and an adventurer moves on).
+	 */
+	private static final List<String> HARD = List.of("pack", "elite", "incursion", "hostage", "contract");
+
+	/**
+	 * (From {@link GuildRank}) {@code giver}, one of a guild tavern's company in {@code f}, gives {@code player} work of
+	 * {@code stars}, whatever the town's own board is up to; it's handed in to them, or at the town's board if they've gone.
+	 */
+	static boolean hard(ServerLevel level, ServerPlayer player, LivingEntity giver, Faction f, int stars) {
+		String key = f.id() + "|work." + any(HARD, level.getRandom()) + "." + Math.clamp(stars, 1, 5) + "|" + giver.getUUID() + "|" + level.getGameTime();
+		return take(level, player, giver, f, key);
+	}
+
 	// ---- stars and levels ------------------------------------------------------------------------------------------------
 
 	/** {@code work.<kind>.<stars>}: its kind, or null if it isn't one. */

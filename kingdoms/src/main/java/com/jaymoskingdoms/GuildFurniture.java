@@ -257,7 +257,10 @@ final class GuildFurniture {
 		}
 		pages.add(Filterable.passThrough(first));
 		// what each of the guild's houses makes of the reader
-		paged(pages, "guild.jaymoskingdoms.ledger.houses", GuildHouses.lines(player), ROLL_PAGE);
+		// (and first, the reader's own rank: GuildRank)
+		List<Component> standing = new ArrayList<>(List.of(GuildRank.line(player)));
+		standing.addAll(GuildHouses.lines(player));
+		paged(pages, "guild.jaymoskingdoms.ledger.houses", standing, ROLL_PAGE);
 		// the roll
 		List<Component> roll = new ArrayList<>();
 		java.util.Set<UUID> away = TavernTrips.awayFrom(server, o.id);

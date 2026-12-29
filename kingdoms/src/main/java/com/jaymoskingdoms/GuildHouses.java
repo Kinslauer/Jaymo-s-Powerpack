@@ -168,7 +168,7 @@ final class GuildHouses {
 	// ---- standing ------------------------------------------------------------------------------------------------------
 
 	/** What {@code player} goes by with the houses: their own id, or a mask's while they wear one. */
-	private static String key(ServerPlayer player) {
+	static String key(ServerPlayer player) {
 		String mask = Identities.maskedAs(player);
 		return mask == null || Prejudice.shows(player) ? player.getStringUUID() : "mask:" + mask;
 	}
@@ -212,6 +212,8 @@ final class GuildHouses {
 	}
 
 	private static void worked(MinecraftServer server, String who, House house, int points) {
+		// (and a job finished counts to their own rank, whichever house it was for: GuildRank)
+		GuildRank.finished(server, who);
 		int earned = points * PER_POINT;
 		Map<House, Integer> by = new HashMap<>();
 		for (House h : House.values()) {
