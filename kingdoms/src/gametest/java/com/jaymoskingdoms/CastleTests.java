@@ -294,7 +294,7 @@ public final class CastleTests {
 			final Villager first = about.get().getFirst();
 			check(helper, ((Worker)first).role() == Sorcery.BLOOD_WITCH && ((Worker)first).factionId() == f.id(), "she should be a blood witch of the court's: %s of %s", ((Worker)first).role(), ((Worker)first).factionId());
 			check(helper, first.hasAttached(wears) && first.getMaxHealth() >= 200.0F, "with the wreath on: %s, %s", first.hasAttached(wears), first.getMaxHealth());
-			check(helper, first.getY() < seat.getY() + 2.0, "on the floor by the throne, not at %s: the seat %s, the throne %s, realm %s", first.position(), seat, Crowns.throne(server, f), f.id());
+			check(helper, first.getY() < seat.getY() + 2.0, "on the floor by the throne, not at %s, the seat being %s", first.position(), seat);
 			first.hurtServer(level, level.damageSources().generic(), 100000.0F);
 			first.discard();
 			check(helper, PowersCompat.wreathKept(server, "AVARICE"), "it's still theirs to have");
