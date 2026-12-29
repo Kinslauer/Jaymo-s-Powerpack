@@ -1,7 +1,7 @@
 # The Gatekeeper: his real fight, his false selves and his power
 
-Status: **approved by Andy 2026-12-28** ("Start building", then his picks: all twelve steps, and section 0's changes). Step 1 is in the game (PR #4355)
-and step 2 is built (branch `claude/power-absorber`); the rest isn't.
+Status: **approved by Andy 2026-12-28** ("Start building", then his picks: all twelve steps, and section 0's changes). Steps 1 and 2 are in the game
+(PRs #4355 and #4357) and step 3 is built (branch `claude/gatekeeper-stages`); the rest isn't.
 Picks: `Picklists/Gatekeeper.picks.txt` on `vault-live` (2026-12-28) and rows `gk-drain`, `gk-wears`, `gk-hunt` and `gk-swap` of the Farwatch list.
 Checked against `origin/master` at 52ab87c77 (Powers 0.39.95, Kingdoms 0.26.90).
 
@@ -84,7 +84,18 @@ Each is its own pull request, and each waits for Andy's "merge". Numbers such as
 
 ### Step 3: Three stages, and the black wreath on him
 
-*Can start now, in recoloured textures.*
+*Built.* As built, after section 0 and not the film:
+
+- **Black** at his gates, in the trial and till his hood splits; **white** from then; at a third he goes down on a knee and calls the **black wreath's suit**, which he wears
+  for the whole last stage. His hood and cloak stay white over it, as in the film.
+- The wreath hangs over his chest from the start of the real fight. Powers draws it and its suit (`WreathLayer.hangOn`, `suitOn`), as it does on a player.
+- In the suit he has its Long Dark: 14 blocks, ten seconds. Whoever stands in it withers for a heart a second, till they step out.
+- **The Kingslayer:** the blow that would have beaten him breaks the suit. He throws the wreath away, and gets up in red, white and gold with 120 health in a fresh bar, a king's
+  cape and no hood. He's a quarter harder and rests half as long, and he has no machines, no Power Absorber and no carrots left.
+- The wreath lies where it fell and can't be taken. Beat him and it can. If somebody has it already, his was only its shadow and there's nothing to win.
+- Ashen Eclipse no longer falls in stars while he lives.
+- Fixed on the way: brought to a knee, he parried, so a riposte never landed on him. That's in the trial too.
+- What was planned, before section 0:
 
 **In play:** His bar gets three parts, each with its own colours. The black wreath turns on his chest from the start of the fight. Near the end he's pinned to his knees, time slows, and the black suit closes over him. The last blow breaks it.
 
@@ -273,17 +284,16 @@ armor sets, and rigs") and approved these instead. Don't wait for `.bbmodel` fil
 
 | Set | What it is now | State |
 |---|---|---|
-| 1. First suit | `GatekeeperOutfits.Look.DARK` (Eclipse Soldier) | Built, nothing puts it on him yet |
-| 2. Second suit | `Look.WHITE` (Redeemer) | Built, he and his false selves wear it |
-| 3. Last suit, the Kingslayer's | `Look.THRONE` (Dawncrest) | Built, nothing puts it on him yet |
+| 1. First suit | `GatekeeperOutfits.Look.DARK` (Eclipse Soldier) | Built, on him till his hood splits |
+| 2. Second suit | `Look.WHITE` (Redeemer) | Built, his second stage, and what his false selves wear |
+| 3. Last suit, the Kingslayer's | `Look.THRONE` (Dawncrest) | Built, his end |
 | 4. Master mage | `Look.MAGE_ROBES` (Wandering Wizard) | Built, nothing uses it yet |
 | 5. Dark powered suit | Our Rig in gunmetal, with his cowl and cloak | Picture approved, not built |
 | 6. Guard machine | Our `android_mech_warden`, perhaps with a smooth steel hood and one lit slit | Picture approved, not built |
 | 7. False Gatekeeper | Whatever he wears, with step 1's `SplitHood` | Built |
 
-- To change his look by stage (step 3), pick the `Look` in `TheGatekeeperRenderer.Clothes`; it's fixed at `WHITE` today.
-- His hood and cloak are his own textures and are white. The dark and red looks need both in their colours, and the king's cape without a hood isn't built.
-- The black wreath's suit on him: `WreathFantasyArmor` (Powers) has it for players only, as Grave Sentinel. `GatekeeperOutfits` can take it as another `Look`.
+- His look by stage is `TheGatekeeperRenderer.Dress`: a `Look`, and his skin, clothes, hood and cloak in the same colours (`tools/gatekeeper_looks.py` makes the dark and red ones).
+- The black wreath's suit on him is Powers' own (`GatekeeperWreath`), not a `Look`.
 - All of it needs Fantasy Armor loaded. Without it he keeps his old clothes.
 
 What was first asked for:

@@ -20,7 +20,7 @@ import net.minecraft.world.entity.HumanoidArm;
 class TheGatekeeperModel extends EntityModel<GatekeeperState> implements ArmedModel<GatekeeperState> {
 	private final ModelPart root, body, head, leftArm, rightArm, leftHand, rightHand, leftLeg, rightLeg;
 	private final KeyframeAnimation sit, stand, talk, run, block;
-	private final KeyframeAnimation[] moves = new KeyframeAnimation[25];
+	private final KeyframeAnimation[] moves = new KeyframeAnimation[28];
 
 	TheGatekeeperModel(ModelPart mesh) {
 		super(mesh);
@@ -53,6 +53,7 @@ class TheGatekeeperModel extends EntityModel<GatekeeperState> implements ArmedMo
 		this.moves[TheGatekeeper.TELEPORT] = bake(TheGatekeeperAnimation.MAGIC);
 		this.moves[TheGatekeeper.BURST] = bake(TheGatekeeperAnimation.MAGIC);
 		this.moves[TheGatekeeper.CALL] = bake(TheGatekeeperAnimation.MAGIC);
+		this.moves[TheGatekeeper.LONG_DARK] = bake(TheGatekeeperAnimation.MAGIC);
 		this.moves[FalseGatekeeper.SONIC] = bake(TheGatekeeperAnimation.MAGIC);
 		this.moves[FalseGatekeeper.MISSILES] = bake(TheGatekeeperAnimation.MAGIC);
 		this.moves[TheGatekeeper.EAT] = bake(TheGatekeeperAnimation.EAT);
@@ -100,6 +101,10 @@ class TheGatekeeperModel extends EntityModel<GatekeeperState> implements ArmedMo
 				this.palms(state.ageInTicks - g.moveAt);
 			} else if (move == TheGatekeeper.ABSORB) {
 				this.absorbs(state.ageInTicks - g.moveAt, state.ageInTicks);
+			} else if (move == TheGatekeeper.WREATHE) {
+				this.wreathes(state.ageInTicks - g.moveAt, state.ageInTicks);
+			} else if (move == TheGatekeeper.CROWN) {
+				this.crowns(state.ageInTicks - g.moveAt, state.ageInTicks);
 			} else if (move == TheGatekeeper.STALK) {
 				this.rides(state.ageInTicks - g.moveAt, state.ageInTicks);
 			} else if (move > 0 && move < this.moves.length && this.moves[move] != null) {
@@ -145,6 +150,49 @@ class TheGatekeeperModel extends EntityModel<GatekeeperState> implements ArmedMo
 		this.rightArm.yRot -= folds * 0.7F;
 		this.body.xRot += folds * 0.4F - out * 0.3F + spent * 0.45F + shakes;
 		this.head.xRot += spent * 0.4F - open * 0.12F;
+	}
+
+	/** Down on a knee ({@code how} far): one foot before him, the other leg under him. */
+	private void kneels(float how) {
+		this.root.y += 4.5F * how;
+		this.rightLeg.xRot += 1.25F * how;
+		this.leftLeg.xRot -= 0.95F * how;
+		this.rightLeg.z += 1.0F * how;
+	}
+
+	/** The black wreath's suit: he goes down on a knee, both hands on the wreath, and gets up in it with his arms flung wide. */
+	private void wreathes(float t, float age) {
+		float up = ease(TheGatekeeper.WREATHING - 26.0F, TheGatekeeper.WREATHING - 13.0F, t), down = ease(0.0F, 9.0F, t) * (1.0F - up);
+		float wide = up * (1.0F - ease(TheGatekeeper.WREATHING - 8.0F, TheGatekeeper.WREATHING, t)), shakes = Mth.sin(age * 2.1F) * 0.03F * down;
+		this.kneels(down);
+		this.body.xRot += down * 0.45F - wide * 0.2F + shakes;
+		this.head.xRot += down * 0.45F - wide * 0.35F;
+		this.rightArm.xRot -= down * 1.25F + wide * 0.4F;
+		this.leftArm.xRot -= down * 1.25F + wide * 0.4F;
+		this.rightArm.yRot -= down * 0.6F;
+		this.leftArm.yRot += down * 0.6F;
+		this.rightArm.zRot += wide * 1.1F;
+		this.leftArm.zRot -= wide * 1.1F;
+	}
+
+	/** The end of it: thrown back onto a knee as it breaks, he tears the wreath off and flings it aside, then rises off the ground with his arms spreading, and lands as the Kingslayer. */
+	private void crowns(float t, float age) {
+		float rises = ease(TheGatekeeper.CROWN_THROWS + 10.0F, TheGatekeeper.CROWN_FORMS - 4.0F, t), down = ease(0.0F, 5.0F, t) * (1.0F - rises);
+		float grips = ease(8.0F, TheGatekeeper.CROWN_THROWS - 6.0F, t) - ease(TheGatekeeper.CROWN_THROWS - 4.0F, TheGatekeeper.CROWN_THROWS, t);
+		float flings = ease(TheGatekeeper.CROWN_THROWS - 4.0F, TheGatekeeper.CROWN_THROWS, t) - ease(TheGatekeeper.CROWN_THROWS + 6.0F, TheGatekeeper.CROWN_THROWS + 18.0F, t);
+		float lands = ease(TheGatekeeper.CROWN_FORMS + 4.0F, TheGatekeeper.CROWN_FORMS + 12.0F, t), wide = rises * (1.0F - ease(TheGatekeeper.CROWNING - 10.0F, TheGatekeeper.CROWNING, t));
+		this.kneels(down);
+		this.root.y -= (rises - lands) * (5.0F + Mth.sin(age * 0.3F) * 0.4F);
+		this.body.xRot += down * 0.4F - wide * 0.15F;
+		this.body.yRot += grips * 0.25F - flings * 0.45F;
+		this.head.xRot += down * 0.35F - wide * 0.4F;
+		this.rightArm.xRot -= grips * 1.3F + flings * 0.9F + wide * 0.3F;
+		this.rightArm.yRot -= grips * 0.65F;
+		this.rightArm.zRot += flings * 1.3F + wide * 1.25F;
+		this.leftArm.xRot -= down * 0.5F + wide * 0.3F;
+		this.leftArm.zRot -= wide * 1.25F;
+		this.leftLeg.zRot -= (rises - lands) * 0.06F;
+		this.rightLeg.zRot += (rises - lands) * 0.06F;
 	}
 
 	/** Both palms brought up to its chest, and out. */

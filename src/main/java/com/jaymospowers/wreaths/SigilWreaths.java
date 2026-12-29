@@ -10,6 +10,7 @@ import com.jaymospowers.core.Powers;
 import com.jaymospowers.core.UltimateFilm;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.core.wounds.Downed;
+import com.jaymospowers.power.zfighter.incursion.Orchestrator;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -252,11 +253,16 @@ public final class SigilWreaths {
 		}
 		List<SigilWreath> free = new ArrayList<>();
 		for (SigilWreath wreath : ITEMS.keySet()) {
-			if (available(level.getServer(), wreath) && (wreath != SigilWreath.DAWN || awaited(level.getServer()))) {
+			if (available(level.getServer(), wreath) && (wreath != SigilWreath.DAWN || awaited(level.getServer())) && (wreath != SigilWreath.ECLIPSE || !gatekeepers(level.getServer()))) {
 				free.add(wreath);
 			}
 		}
 		return !free.isEmpty() && fall(level, pos, free.get(random.nextInt(free.size())));
+	}
+
+	/** Whether Ashen Eclipse is the Gatekeeper's (Jaymo's Kingdoms, {@code starlight.boss.TheGatekeeper}) till somebody beats him for it: no star holds it while he lives. */
+	static boolean gatekeepers(MinecraftServer server) {
+		return KingdomsCompat.loaded() && !Orchestrator.gone(server);
 	}
 
 	/** Whether anybody is here for Starlight Dawn: it never falls where nobody could wear it. */
@@ -515,6 +521,11 @@ public final class SigilWreaths {
 			}
 		}
 		return taken;
+	}
+
+	/** The Long Dark, called by somebody who wears Ashen Eclipse and is no player (the Gatekeeper, who asks by name, and does the withering himself): only what's seen and heard of it. */
+	public static void darkens(ServerLevel level, Vec3 at, double radius, int ticks) {
+		EclipseWreath.falls(level, at, radius, ticks);
 	}
 
 	// ---- charge --------------------------------------------------------------------------------------------------------
