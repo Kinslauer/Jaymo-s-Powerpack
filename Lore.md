@@ -2281,3 +2281,7 @@ The Solmeri keep their own eye on the gold. About one day in eight that one of t
 
 
 **The watch above the cats** (new). The tiger keepers climb a ladder to count the cats at dusk. Further out, the lion keepers leave the ground around a little sandstone shrine to the pride. In the jungle a hunter asks for red on the wrist before walking up on a rhino. Everyone downriver calls it old jungle bullshit. The hunter still waits for the dye.
+
+**Who broke Vesna's world** (new) (Andy, 2026-12-28: "Ondric did it SPECIFICALLY so Karrow didnt have to. it scarred them both."; the rest is Claude's placement for Andy to approve; PR #4363). Vesna's world was let go so that another could be saved, and somebody at the Farwatch had to be the one who did it. It should have been Karrow. Ondric got there first, and neither of them has spoken of it since. Vesna eats at the same table as both. If it comes out, the Farwatch splits over it for a while, and people sit where they never used to sit.
+
+**The brother in the next hold** (new) (Claude's placement for Andy to approve; PR #4364). On Pangaea a lord may send a stranger over the border for his brother Emmet, who has been in the ground a month. The other lord nursed him, buried him by the road where he could see it, and wrote home about it. Holds still argue over who was in the wrong, and mostly they agree that somebody could just have asked for the water.
