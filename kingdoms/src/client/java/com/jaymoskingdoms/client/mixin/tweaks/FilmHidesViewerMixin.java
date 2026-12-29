@@ -16,7 +16,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * ({@code FarmWakeFilmClient}): its camera is at your head. Nor while a villager you're talking with speaks
  * ({@code DialogueCinematic}): the shot over your shoulder sees them, not the back of your head. Nor while a place's
  * entrance, or a great foe's, has its camera at your head, leaving your eyes or coming back into them
- * ({@code PlaceIntroClient}, {@code BossIntroClient}).
+ * ({@code PlaceIntroClient}, {@code BossIntroClient}). A cutscene keeps you in, and leaves out whoever isn't in it and is in
+ * the way ({@code StageClient}).
  */
 @Mixin(EntityRenderDispatcher.class)
 abstract class FilmHidesViewerMixin {
@@ -25,7 +26,7 @@ abstract class FilmHidesViewerMixin {
 		CallbackInfoReturnable<Boolean> cir) {
 		if ((LoreFilmClient.locked() || com.jaymoskingdoms.client.films.FarmWakeFilmClient.running()) && entity == Minecraft.getInstance().player
 			|| com.jaymoskingdoms.client.DialogueCinematic.hidesPlayer(entity) || com.jaymoskingdoms.client.films.PlaceIntroClient.hidesSelf(entity)
-			|| com.jaymoskingdoms.client.films.BossIntroClient.hidesSelf(entity)) {
+			|| com.jaymoskingdoms.client.films.BossIntroClient.hidesSelf(entity) || com.jaymoskingdoms.client.scenes.StageClient.hides(entity)) {
 			cir.setReturnValue(false);
 		}
 	}

@@ -1,0 +1,413 @@
+{
+  "speaker": "story.jaymoskingdoms.rehearsal.elder",
+  "color": "D8C090",
+  "start": "open",
+  "marks": {
+    "here": {
+      "ahead": -7,
+      "side": 0,
+      "face": 0
+    },
+    "near": {
+      "ahead": -2.2,
+      "side": 0,
+      "face": 0
+    },
+    "between": {
+      "ahead": 0,
+      "side": 0,
+      "face": 0
+    },
+    "left": {
+      "ahead": 0,
+      "side": -1.6,
+      "face": 90
+    },
+    "right": {
+      "ahead": 0,
+      "side": 1.6,
+      "face": -90
+    },
+    "back": {
+      "ahead": 3.2,
+      "side": -3,
+      "face": 150
+    },
+    "off": {
+      "ahead": 9,
+      "side": 8,
+      "face": 0
+    }
+  },
+  "cast": {
+    "you": {
+      "at": "here"
+    },
+    "ally": {
+      "at": "near",
+      "maybe": true
+    },
+    "elder": {
+      "at": "left",
+      "name": "story.jaymoskingdoms.rehearsal.elder",
+      "holds": "minecraft:iron_axe"
+    },
+    "younger": {
+      "at": "right",
+      "name": "story.jaymoskingdoms.rehearsal.younger"
+    },
+    "watcher": {
+      "at": "back",
+      "name": "story.jaymoskingdoms.rehearsal.watcher",
+      "female": true
+    }
+  },
+  "nodes": {
+    "open": {
+      "play": [
+        {
+          "do": "shot",
+          "kind": "wide",
+          "on": "elder",
+          "with": "younger"
+        },
+        {
+          "do": "act",
+          "who": "elder",
+          "pose": "point",
+          "wait": 10
+        },
+        {
+          "do": "say",
+          "who": "elder",
+          "line": "story.jaymoskingdoms.rehearsal.axe",
+          "together": true
+        },
+        {
+          "do": "shot",
+          "kind": "over",
+          "on": "younger",
+          "with": "elder"
+        },
+        {
+          "do": "say",
+          "who": "younger",
+          "line": "story.jaymoskingdoms.rehearsal.mine",
+          "gesture": "shake"
+        },
+        {
+          "do": "shot",
+          "kind": "track",
+          "on": "you"
+        },
+        {
+          "do": "walk",
+          "who": "you",
+          "to": "near"
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "elder",
+          "with": "younger"
+        },
+        {
+          "do": "say",
+          "who": "elder",
+          "line": "story.jaymoskingdoms.rehearsal.last"
+        },
+        {
+          "do": "shot",
+          "kind": "two",
+          "on": "elder",
+          "with": "younger"
+        },
+        {
+          "do": "strike",
+          "who": "elder",
+          "at": "younger"
+        },
+        {
+          "do": "walk",
+          "who": "younger",
+          "to": "watcher",
+          "near": 2.4,
+          "pace": "run",
+          "wait": 4
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "watcher",
+          "with": "younger"
+        },
+        {
+          "do": "say",
+          "who": "watcher",
+          "line": "story.jaymoskingdoms.rehearsal.stop",
+          "gesture": "plead"
+        },
+        {
+          "do": "shot",
+          "kind": "over",
+          "on": "elder",
+          "with": "you"
+        },
+        {
+          "do": "face",
+          "who": "elder",
+          "at": "you"
+        }
+      ],
+      "by": "elder",
+      "say": "story.jaymoskingdoms.rehearsal.well",
+      "shot": "shoulder",
+      "replies": [
+        {
+          "text": "story.jaymoskingdoms.rehearsal.r.between",
+          "to": "between"
+        },
+        {
+          "text": "story.jaymoskingdoms.rehearsal.r.leave",
+          "to": "leave"
+        }
+      ],
+      "both": true,
+      "torn": "torn"
+    },
+    "torn": {
+      "by": "elder",
+      "say": "story.jaymoskingdoms.rehearsal.torn",
+      "shot": "shoulder",
+      "both": true,
+      "torn": "torn",
+      "replies": [
+        {
+          "text": "story.jaymoskingdoms.rehearsal.r.between",
+          "to": "between"
+        },
+        {
+          "text": "story.jaymoskingdoms.rehearsal.r.leave",
+          "to": "leave"
+        }
+      ]
+    },
+    "between": {
+      "result": "between",
+      "play": [
+        {
+          "do": "shot",
+          "kind": "two",
+          "on": "you",
+          "with": "elder"
+        },
+        {
+          "do": "walk",
+          "who": "you",
+          "to": "between",
+          "pace": "run",
+          "face": "elder"
+        },
+        {
+          "do": "shot",
+          "kind": "low",
+          "on": "elder",
+          "with": "you"
+        },
+        {
+          "do": "strike",
+          "who": "elder",
+          "at": "you",
+          "guarded": true
+        },
+        {
+          "do": "shot",
+          "kind": "two",
+          "on": "you",
+          "with": "elder"
+        },
+        {
+          "do": "act",
+          "who": "you",
+          "pose": "push"
+        },
+        {
+          "do": "act",
+          "who": "elder",
+          "pose": "stagger",
+          "wait": -10
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "elder",
+          "with": "you"
+        },
+        {
+          "do": "hold",
+          "who": "elder",
+          "item": "none"
+        },
+        {
+          "do": "sound",
+          "sound": "minecraft:block.anvil.land",
+          "at": "elder",
+          "volume": 0.3,
+          "pitch": 1.6
+        },
+        {
+          "do": "act",
+          "who": "elder",
+          "pose": "break_down"
+        },
+        {
+          "do": "say",
+          "who": "elder",
+          "line": "story.jaymoskingdoms.rehearsal.sorry",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "over",
+          "on": "elder",
+          "with": "younger"
+        },
+        {
+          "do": "walk",
+          "who": "younger",
+          "to": "elder",
+          "near": 1.2
+        },
+        {
+          "do": "act",
+          "who": "younger",
+          "pose": "hand_on_shoulder"
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "younger",
+          "with": "elder"
+        },
+        {
+          "do": "say",
+          "who": "younger",
+          "line": "story.jaymoskingdoms.rehearsal.keep",
+          "still": true
+        },
+        {
+          "do": "rest",
+          "who": "elder"
+        },
+        {
+          "do": "shot",
+          "kind": "wide",
+          "on": "you",
+          "with": "elder"
+        },
+        {
+          "do": "pause",
+          "ticks": 30
+        }
+      ],
+      "end": true
+    },
+    "leave": {
+      "result": "left",
+      "play": [
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "you",
+          "with": "elder"
+        },
+        {
+          "do": "act",
+          "who": "you",
+          "pose": "hang_head"
+        },
+        {
+          "do": "say",
+          "who": "you",
+          "line": "story.jaymoskingdoms.rehearsal.none_of_mine",
+          "still": true
+        },
+        {
+          "do": "rest",
+          "who": "you"
+        },
+        {
+          "do": "shot",
+          "kind": "back",
+          "on": "you"
+        },
+        {
+          "do": "walk",
+          "who": "you",
+          "to": "here",
+          "face": "away"
+        },
+        {
+          "do": "shot",
+          "kind": "still",
+          "on": "elder",
+          "with": "younger",
+          "from": "off",
+          "up": 2.5
+        },
+        {
+          "do": "walk",
+          "who": "elder",
+          "to": "younger",
+          "near": 1.5,
+          "together": true
+        },
+        {
+          "do": "strike",
+          "who": "elder",
+          "at": "younger"
+        },
+        {
+          "do": "act",
+          "who": "younger",
+          "pose": "fall",
+          "wait": -12
+        },
+        {
+          "do": "shot",
+          "kind": "high",
+          "on": "younger",
+          "with": "watcher"
+        },
+        {
+          "do": "walk",
+          "who": "watcher",
+          "to": "younger",
+          "near": 1.0,
+          "pace": "run"
+        },
+        {
+          "do": "act",
+          "who": "watcher",
+          "pose": "kneel"
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "elder",
+          "with": "watcher"
+        },
+        {
+          "do": "leave",
+          "who": "elder",
+          "to": "off"
+        },
+        {
+          "do": "dark",
+          "ticks": 24
+        }
+      ],
+      "end": true
+    }
+  }
+}

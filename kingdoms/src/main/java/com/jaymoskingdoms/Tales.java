@@ -3076,6 +3076,11 @@ public final class Tales {
 				}
 			}
 			case "wait" -> rest(level, player, run, step, today);
+			case "cutscene" -> {
+				if (now && run.taken) {
+					TaleCutscenes.watch(level, player, run, tale, step);
+				}
+			}
 			case "zfighter" -> {
 				if (now) {
 					zfighter(level, player, run, step);

@@ -37,13 +37,13 @@ import org.jspecify.annotations.Nullable;
  * Your own replies are shot side-on, from outside the two of you, the other side each time (as {@code DialogueCinematic}
  * does). The camera glides from shot to shot ({@link #EASE}) and walls pull it in. The view keeps your plain FOV and
  * Andy's 180 degree rule: every shot stays on your side of the line through you and the anchor except the side-on ones,
- * which alternate.
+ * which alternate. A piece acted out ({@link StageClient}) has its own shots ({@link SceneCamera}).
  */
 public final class StorySceneClient {
 	/** Bar height as a share of the screen, and how much of the way they slide a tick. */
 	static final float BAR_SHARE = 0.11F, BAR_EASE = 0.22F;
 	/** How much of the way to its next framing the camera goes a tick. */
-	static final double EASE = 0.08;
+	static final double EASE = 0.08, STAGED_EASE = 0.3;
 	/** Shot distances (blocks): wide out and up, shoulder back/side/up, face out, side-on out, orbit radius/up, high up. */
 	static final double WIDE_OUT = 6.0, WIDE_UP = 2.5, SHOULDER_BACK = 0.9, SHOULDER_SIDE = 0.55, SHOULDER_UP = 0.15, FACE_OUT = 1.3,
 		PROFILE_OUT = 2.4, ORBIT_RADIUS = 3.2, ORBIT_UP = 1.2, HIGH_UP = 5.0;
@@ -74,6 +74,7 @@ public final class StorySceneClient {
 
 	public static void register() {
 		ClientPlayNetworking.registerGlobalReceiver(Shot.TYPE, (payload, context) -> receive(context.client(), payload));
+		StageClient.register();
 		ClientTickEvents.END_CLIENT_TICK.register(StorySceneClient::tick);
 		for (Identifier id : HIDDEN) {
 			HudElementRegistry.replaceElement(id, old -> (graphics, delta) -> {
@@ -88,6 +89,11 @@ public final class StorySceneClient {
 			bars = barsO = 0.0F;
 			VoiceEars.stopAll();
 		});
+	}
+
+	/** Where the camera is and what it looks at, now. */
+	static Vec3[] sight() {
+		return new Vec3[] {pos, look};
 	}
 
 	/** Whether a scene is playing on this game. */
@@ -142,6 +148,7 @@ public final class StorySceneClient {
 		}
 		running = false;
 		shot = null;
+		StageClient.end();
 		VoiceEars.stop(StorySceneScreen.EARS);
 		Minecraft minecraft = Minecraft.getInstance();
 		if (minecraft.gui.screen() instanceof StorySceneScreen screen) {
@@ -160,21 +167,31 @@ public final class StorySceneClient {
 		barsO = bars;
 		LocalPlayer self = minecraft.player;
 		if (running) {
-			if (self == null || !self.isAlive() || !(minecraft.gui.screen() instanceof StorySceneScreen)) {
+			if (StageClient.on() && self != null && self.isAlive() && !(minecraft.gui.screen() instanceof StorySceneScreen) && shot != null) {
+				// (an acted scene isn't left because something else opened a screen over it: its own comes back)
+				StorySceneScreen again = new StorySceneScreen();
+				minecraft.gui.setScreen(again);
+				again.beat(shot);
+			} else if (self == null || !self.isAlive() || !(minecraft.gui.screen() instanceof StorySceneScreen)) {
 				end(true);
 			} else if (!minecraft.isPaused()) {
 				age++;
 				shotAge++;
+				StageClient.tick();
 				posO = pos;
 				lookO = look;
-				Vec3[] want = framing(self);
-				if (cut) {
+				Vec3[] staged = StageClient.playing() ? StageClient.framing(self) : null;
+				Vec3[] want = staged != null ? staged : framing(self);
+				boolean fresh = staged != null && StageClient.cut();
+				if (cut || fresh) {
 					pos = posO = want[0];
 					look = lookO = want[1];
 					cut = false;
 				} else {
-					pos = pos.lerp(want[0], EASE);
-					look = look.lerp(want[1], EASE);
+					// (an acted shot keeps up with whoever it's on; the talk's glides)
+					double ease = staged != null ? STAGED_EASE : EASE;
+					pos = pos.lerp(want[0], ease);
+					look = look.lerp(want[1], ease);
 				}
 			}
 		}
@@ -279,5 +296,9 @@ public final class StorySceneClient {
 		int bar = Math.round(height * BAR_SHARE * shown);
 		graphics.fill(0, 0, width, bar, 0xFF000000);
 		graphics.fill(0, height - bar, width, height, 0xFF000000);
+		float dark = running ? StageClient.dark(delta.getGameTimeDeltaPartialTick(false)) : 0.0F;
+		if (dark > 0.0F) {
+			graphics.fill(0, 0, width, height, Math.round(dark * 255.0F) << 24);
+		}
 	}
 }

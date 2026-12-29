@@ -4,6 +4,7 @@
   "story.jaymoskingdoms.scene.no": "No",
   "story.jaymoskingdoms.scene.you": "You",
   "story.jaymoskingdoms.scene.leave": "Esc: leave",
+  "story.jaymoskingdoms.scene.skip": "Esc: skip ahead",
   "story.jaymoskingdoms.scene.received": "Received",
   "story.jaymoskingdoms.scene.rite": "Say the words back",
   "story.jaymoskingdoms.scene.rite_say": "Say each line aloud, or hold the right mouse button",
@@ -41,5 +42,19 @@
   "story.jaymoskingdoms.midnight_bargain.gift.made": "The bargain is made",
   "story.jaymoskingdoms.midnight_bargain.gift.spoken": "With the seal in hand, say a spell's name aloud to cast it (/kingdommic on)",
   "commands.jaymoskingdoms.scene.none": "There is no story scene called %s",
-  "commands.jaymoskingdoms.scene.forgot": "The midnight bargain is unmade: it can be met again"
+  "commands.jaymoskingdoms.scene.forgot": "The midnight bargain is unmade: it can be met again",
+  "story.jaymoskingdoms.rehearsal.elder": "Older brother",
+  "story.jaymoskingdoms.rehearsal.younger": "Younger brother",
+  "story.jaymoskingdoms.rehearsal.watcher": "Their mother",
+  "story.jaymoskingdoms.rehearsal.axe": "That's Father's axe, and I was the one who buried him.",
+  "story.jaymoskingdoms.rehearsal.mine": "He put it in my hand. You weren't in the room.",
+  "story.jaymoskingdoms.rehearsal.last": "Then I'll take it as I'd take it from a thief.",
+  "story.jaymoskingdoms.rehearsal.stop": "Not in front of me. Not over his own axe.",
+  "story.jaymoskingdoms.rehearsal.well": "This is family. Walk on, or say what you came to say.",
+  "story.jaymoskingdoms.rehearsal.r.between": "Step between them",
+  "story.jaymoskingdoms.rehearsal.r.leave": "Leave them to it",
+  "story.jaymoskingdoms.rehearsal.torn": "The two of you can't even agree. Make up your minds.",
+  "story.jaymoskingdoms.rehearsal.sorry": "I only wanted something of his that was left to me.",
+  "story.jaymoskingdoms.rehearsal.keep": "Then we'll keep it by the door, where he kept it.",
+  "story.jaymoskingdoms.rehearsal.none_of_mine": "It's no business of mine."
 }

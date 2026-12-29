@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Checks the story data Kingdoms loads: tales (data/jaymoskingdoms/tales/*.json) and overheard scenes
-(data/jaymoskingdoms/scenes/*.json). The format is docs/StoryQuests-Plan.md, section 3 and 4.
+(data/jaymoskingdoms/scenes/*.json), and, through story_scene_check.py, the story scenes and cutscenes
+(data/jaymoskingdoms/story_scenes/*.json). The format is docs/StoryQuests-Plan.md, section 3 and 4.
 
 Run from the repo root: python3 tools/tale_check.py [files...]. With no files it checks every tale and scene.
 Exit code 1 if anything is wrong. tools/pr_checks.py runs it.
@@ -9,6 +10,9 @@ import json
 import re
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import story_scene_check
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "kingdoms/src/main/resources/data/jaymoskingdoms"
@@ -67,6 +71,7 @@ STEP_FIELDS = {
     "capture": {"who", "at", "crime", "stars", "failed", "let_go"},
     "use": {"item", "near", "at", "radius", "ticks", "take", "beast"},
     "zfighter": {"op", "arg"},
+    "cutscene": {"play", "at", "near", "cast"},
 }
 # (step kinds whose work is done by other code, which doesn't read the step's hour)
 UNGATED = {"slay", "wait", "await", "defend", "pack", "build", "blast", "stash", "lamps", "rescue", "capture", "use", "lesson"}
@@ -124,6 +129,7 @@ REQUIRED = {
     "use": {"item"},
     "lesson": {"lesson"},
     "zfighter": {"op"},
+    "cutscene": {"play"},
 }
 # Whose kin a captive is, and what a criminal is wanted for (work.jaymoskingdoms.kin.* / crime.* in lang/parts/captures.json).
 KIN = {"daughter", "son", "sister", "brother", "wife", "husband", "mother", "father", "apprentice", "neighbour"}
@@ -212,6 +218,16 @@ def check_condition(c, where, cond, tale):
         return
     if body.startswith("zf="):
         # (how the last "zfighter" step came out)
+        return
+    if body.startswith("cut="):
+        # (how the last "cutscene" step came out: one of the results its scenes can give)
+        given = set()
+        for step in tale.get("steps", {}).values():
+            if isinstance(step, dict) and step.get("do") == "cutscene":
+                for play in branches(step.get("play", "")):
+                    given |= story_scene_check.results(DATA / "story_scenes", play)
+        if body[4:] not in given:
+            c.err(where, f"'{body}': no cutscene of this tale comes out as '{body[4:]}' (they give {sorted(given)})")
         return
     if body in ("night", "day", "evening", "human", "cursed", "companion", "moon:full", "moon:new", "moon:blood", "crouched") or COMPARE.match(body):
         return
@@ -1072,6 +1088,25 @@ def check_tale(path):
                 # (a place of the tale's handed over as "x y z": Tales.zfighter)
                 if not step["arg"].endswith("}") or step["arg"][5:-1] not in tale.get("places", {}):
                     c.err(where, f"'{step['arg']}': {{pos:<place>}} names one of this tale's places")
+        elif do == "cutscene":
+            # (TaleCutscenes: an acted scene of data/jaymoskingdoms/story_scenes, with the tale's people in it)
+            if "at" in step:
+                check_place(c, where, step["at"], tale)
+            cast = step.get("cast", {})
+            if not isinstance(cast, dict):
+                c.err(where, "'cast' is { the scene's role: one of the tale's }")
+                cast = {}
+            for play in branches(step["play"]):
+                roles = story_scene_check.roles(DATA / "story_scenes", play)
+                if roles is None:
+                    c.err(where, f"no scene story_scenes/{play}.json")
+                    continue
+                for role in cast:
+                    if role not in roles:
+                        c.err(where, f"scene '{play}' has no role '{role}'")
+            for role, who in cast.items():
+                for w in branches(who):
+                    check_role(c, f"{where}.cast.{role}", w, tale)
         elif do == "await":
             # (code carries it on: KeepingCells sets a mark and calls Tales.advance)
             check_role(c, where, step["who"], tale)
@@ -1272,10 +1307,10 @@ def check_scene(path):
 
 
 def main(argv):
-    files = [Path(a) for a in argv] if argv else sorted((DATA / "tales").glob("*.json")) + sorted((DATA / "scenes").glob("*.json"))
+    files = [Path(a) for a in argv] if argv else sorted((DATA / "tales").glob("*.json")) + sorted((DATA / "scenes").glob("*.json")) + sorted((DATA / "story_scenes").glob("*.json"))
     errors = []
     for f in files:
-        errors.extend(check_scene(f) if f.parent.name == "scenes" else check_tale(f))
+        errors.extend(story_scene_check.check(f) if f.parent.name == "story_scenes" else check_scene(f) if f.parent.name == "scenes" else check_tale(f))
     for e in errors:
         print(e)
     print(f"tale_check: {len(files)} files, {len(errors)} problems")
