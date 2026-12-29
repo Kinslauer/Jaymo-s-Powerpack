@@ -6,6 +6,7 @@ import com.jaymoskingdoms.HeritagePaths;
 import com.jaymoskingdoms.SolmeriFlight;
 import com.jaymoskingdoms.Valor;
 import com.jaymoskingdoms.ValorWings;
+import com.jaymoskingdoms.client.scenes.StorySceneClient;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
@@ -21,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
  * author's leave). Jump double-tapped in the air starts or stops it. On the ground it's Powers' charge jump, let go in the
  * orange of its bar, that takes off ({@link #takeOff}). At no throttle you hover: WASD where you look, Jump climbs, Sneak
  * sinks. Sprint opens the throttle and you cruise where you look, faster and faster to sonic speed; let go and it eases off
- * back to a hover. Sneak while cruising holds the speed. The ground, or a wall too hard to break, drops you to a hover. The
+ * back to a hover. With no key held you stay where you are, and talking to someone stops you in a hover too. Sneak while cruising holds the speed. The ground, or a wall too hard to break, drops you to a hover. The
  * server says whether you fly, and for how long ({@link GravitasPlayers}).
  */
 public final class GravitasClient {
@@ -98,6 +99,12 @@ public final class GravitasClient {
 			return;
 		}
 		player.resetFallDistance();
+		if (DialogueCinematic.on() || StorySceneClient.running()) {
+			// (talking to someone in the air: you stop and hover, whatever speed was held)
+			throttle = 0.0F;
+			locked = false;
+			sneakPressed = false;
+		}
 		// the throttle: Sprint opens it, letting go eases it off; Sneak above a crawl holds it
 		if (sneakPressed && throttle > SolmeriFlight.LOCK_FROM) {
 			locked = !locked;
@@ -137,7 +144,8 @@ public final class GravitasClient {
 			want = want.normalize();
 		}
 		want = want.scale(speed).add(0.0, jump ? GravitasPlayers.CLIMB : sneak ? -GravitasPlayers.CLIMB : 0.0, 0.0);
-		player.setDeltaMovement(player.getDeltaMovement().lerp(want, ValorClient.FLY_EASE));
+		Vec3 now = player.getDeltaMovement();
+		player.setDeltaMovement(new Vec3(now.x, SolmeriFlight.unweighed(now.y, player.getGravity()), now.z).lerp(want, ValorClient.FLY_EASE));
 	}
 
 	/** Out of the air: the throttle shut, the lock off. */

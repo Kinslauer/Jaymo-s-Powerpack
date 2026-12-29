@@ -1,7 +1,7 @@
 # The Gatekeeper: his real fight, his false selves and his power
 
-Status: **approved by Andy 2026-12-28** ("Start building", then his picks: all twelve steps, and section 0's changes). Steps 1 to 5 are in the game
-(PRs #4355, #4357, #4365, #4367 and #4370) and step 6 is built (branch `claude/gatekeeper-last-spells`); the rest isn't.
+Status: **approved by Andy 2026-12-28** ("Start building", then his picks: all twelve steps, and section 0's changes). Steps 1 to 6 are in the game
+(PRs #4355, #4357, #4365, #4367, #4370 and #4390) and step 7 is built (branch `claude/gatekeeper-combinations`); the rest isn't.
 Picks: `Picklists/Gatekeeper.picks.txt` on `vault-live` (2026-12-28) and rows `gk-drain`, `gk-wears`, `gk-hunt` and `gk-swap` of the Farwatch list.
 Checked against `origin/master` at 52ab87c77 (Powers 0.39.95, Kingdoms 0.26.90).
 
@@ -155,14 +155,20 @@ Each is its own pull request, and each waits for Andy's "merge". Numbers such as
 
 ### Step 7: His combinations
 
-*27 can start once the spells are in.*
+*Built, the 27 he has every part of* (`GatekeeperCombinations`). Of Andy's 51, 13 more need a spell he gave to a class, the Rig or the Arsenal (they come once those exist), and 11 one he left out.
 
-**In play:** Late in the fight his moves run into each other: Storm Lance, Thunder Passage, Siegebreaker and the rest.
+**In play:** From the black wreath's suit on, two or three of his moves run straight into one another: Storm Lance, Thunder Passage, Siegebreaker and the rest.
 
-- Of your 51, 27 use only spells he has. 13 need a spell you gave to a class, the Rig or the Arsenal. 11 need one you left out.
-- Three or four are drawn for each fight.
+- He draws four for each fight, only from those whose every part he has in it, and no more than one he can only sometimes begin (Force Field, his machines, Domination).
+- 16 seconds from the start of one's last part to the next (8 as the Kingslayer), and never the same twice running if he has another.
+- As it begins his foe reads its name and its parts in order ("Conquest: Passage, Kneel, Eldritch Storm"), over two circles at his feet. Then each part's own name, and all that part always shows.
+- He's never idle between parts, so he parries nothing from the first to the last.
+- **It breaks off** if his foe is out of reach or sight of the next part, isn't where his tendrils reached, or brings him to a knee.
+- Only one part of each holds anybody. In Tyrant's Grasp the shackles only bite. What follows a hold lands once they're free.
+- The real one uses his machines' wave, cry and missiles here and nowhere else (Repulsor Wave, Sonic Disruptor and Gauntlet Missiles were in Andy's list as his own).
+- In Legion Volley the machines he calls loose their missiles as he looses his Blast.
 
-*Check:* A test that every combination's parts are his, so none can be picked that he can't cast.
+*Check:* `GatekeeperCombinationTests`: every part of every one is his, all 27 run through in their order, and getting clear breaks one off.
 
 ### Step 8: His film, his words and the scare
 
@@ -299,7 +305,7 @@ armor sets, and rigs") and approved these instead. Don't wait for `.bbmodel` fil
 | 2. Second suit | `Look.WHITE` (Redeemer) | Built, his second stage, and what his false selves wear |
 | 3. Last suit, the Kingslayer's | `Look.THRONE` (Dawncrest) | Built, his end |
 | 4. Master mage | `Look.MAGE_ROBES` (Wandering Wizard) | Built, nothing uses it yet |
-| 5. Dark powered suit | Our Rig in gunmetal, with his cowl and cloak | Picture approved, not built (its own PR, after the guard's) |
+| 5. Dark powered suit | Our Rig in gunmetal, with his cowl and cloak: the Rig Forge's "Gatekeeper" finish (`RigFinish.GATEKEEPER`, client `RigKeeperCloak`) | Built, for whoever beats him in earnest |
 | 6. Guard machine | `servo_guard`: our `android_mech_warden` in dark steel, with a smooth steel hood and one lit slit (`kingdoms/art/servo_guard.bbmodel`) | Model, glow and moves built (`idle`, `walk`, `attack`, `cast`, `hurt`, `death`); step 11 makes it a mob |
 | 7. False Gatekeeper | Whatever he wears, with step 1's `SplitHood` | Built |
 

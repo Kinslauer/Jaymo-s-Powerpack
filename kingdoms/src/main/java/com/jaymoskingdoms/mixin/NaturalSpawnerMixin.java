@@ -40,6 +40,11 @@ abstract class NaturalSpawnerMixin {
 			entity.discard();
 			return;
 		}
+		if (com.jaymoskingdoms.wild.Hush.turnsAway(level, entity)) {
+			// where people never came: nothing that was ever one of them, or lives as they do
+			entity.discard();
+			return;
+		}
 		if (com.jaymoskingdoms.blossomland.NightThings.moonKeepsAway(level, entity)) {
 			// a bright moon: less comes out under the open sky
 			entity.discard();

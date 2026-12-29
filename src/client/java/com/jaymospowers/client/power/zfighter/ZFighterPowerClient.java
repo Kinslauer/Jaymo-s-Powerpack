@@ -87,6 +87,7 @@ public final class ZFighterPowerClient implements PowerClient {
 		ZFighterScenesClient.init();
 		ZFighterOpeningsClient.init();
 		MoonHomeSky.init();
+		com.jaymospowers.client.power.zfighter.others.WorldDoorsClient.init();
 		ZFighterPartnerClient.init();
 		ZFighterBeams.init();
 		ZFighterSpirit.init();

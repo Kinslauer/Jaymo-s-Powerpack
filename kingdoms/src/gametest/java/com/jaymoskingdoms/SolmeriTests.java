@@ -1539,4 +1539,64 @@ public final class SolmeriTests {
 		}
 		throw new IllegalStateException(name);
 	}
+
+	/** With no key held a hovering flyer stays where they are: the pull of the ground is taken back out, and never turned into a climb. */
+	@GameTest
+	public void aHoverHoldsItsHeight(final GameTestHelper helper) {
+		final double gravity = 0.08;
+		double y = 0.0, height = 0.0;
+		for (int i = 0; i < 200; i++) {
+			// (as GravitasClient eases towards a standstill, then as the game moves them and pulls them down)
+			y = SolmeriFlight.unweighed(y, gravity) * 0.7;
+			height += y;
+			y = (y - gravity) * 0.98;
+		}
+		check(helper, Math.abs(height) < 0.5, "10 seconds of hovering came to %s blocks", height);
+		check(helper, SolmeriFlight.unweighed(-0.01, gravity) == 0.0, "a light fall was turned into a climb");
+		helper.succeed();
+	}
+
+	/** One who came to test you opens their own talk at once, and so does any Solmeri you meet away from Solmere, but not one you may court. */
+	@GameTest
+	public void oneWhoCameToSeeYouSaysWhy(final GameTestHelper helper) {
+		floor(helper);
+		final ServerPlayer player = visitor(helper, new Vec3(1.5, 1.0, 1.5));
+		final PathfinderMob one = make(helper, new Vec3(3.5, 1.0, 2.5), WARRIOR);
+		check(helper, !PowersCompat.zfighterVisits(player, one), "one who only stands there came to see them");
+		SolmeriKin.welcome(player, false);
+		check(helper, ZFighterFolk.opensTalk(player, one), "met away from Solmere, they can't be asked what they are doing here");
+		SolmeriKin.welcome(player, true);
+		check(helper, !ZFighterFolk.opensTalk(player, one), "one you may court lost the rest of their menu");
+		one.discard();
+		helper.getLevel().getServer().getPlayerList().remove(player);
+		helper.succeed();
+	}
+
+	/** One held for a talk stays put and faces you, though their own mind had somewhere to walk to ({@link Crossroads}' folk). */
+	@GameTest(maxTicks = 100)
+	public void oneWhoStopsToTalkStaysThere(final GameTestHelper helper) {
+		floor(helper);
+		final ServerPlayer player = visitor(helper, new Vec3(1.5, 1.0, 1.5));
+		final VillagerEntityMCA other = helper.spawn(net.conczin.mca.registry.EntitiesMCA.MALE_VILLAGER, new BlockPos(3, 1, 3));
+		final Vec3 stands = helper.absoluteVec(new Vec3(3.5, 1.0, 3.5));
+		other.snapTo(stands.x, stands.y, stands.z, 0.0F, 0.0F);
+		check(helper, Crossroads.before(player, other), "they aren't in front of someone facing them");
+		player.setYRot(180.0F);
+		check(helper, !Crossroads.before(player, other), "they are in front of someone facing away");
+		Conversations.hold(other, true);
+		helper.onEachTick(() -> {
+			if (!other.isRemoved()) {
+				TaleScenes.walkTo(other, helper.absoluteVec(new Vec3(7.5, 1.0, 7.5)), 0.75F);
+				Conversations.still(other, player);
+			}
+		});
+		helper.runAfterDelay(60, () -> {
+			final double went = other.position().distanceTo(stands);
+			Conversations.hold(other, false);
+			other.discard();
+			helper.getLevel().getServer().getPlayerList().remove(player);
+			check(helper, went < 0.5, "they walked %s blocks off in the middle of a talk", went);
+			helper.succeed();
+		});
+	}
 }

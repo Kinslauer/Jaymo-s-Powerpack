@@ -41,17 +41,35 @@ TEMPERS = 'kingdoms/src/main/java/com/jaymoskingdoms/Tempers.java'
 # (key with {0}, {1}... for the glued values, one list of values for each). Tempers.say: every temper whose round calls
 # it (purist and noble tyrant speak their own lines), nextInt(4).
 FAMILIES = [
+	# GatekeeperCombinations.Combination
+	('combination.jaymoskingdoms.gatekeeper.{0}', [['storm_lance', 'judgement', 'thunder_passage', 'dread_arrival', 'storm_field', 'lightning_bands', 'legion_volley', 'wrath_of_the_realm', 'sovereign_field', 'reckoning', 'conquest', 'hellstorm', 'siegebreaker', 'shatterpoint', 'iron_tempest', 'gravewell', 'missile_storm', 'ruin_beam', 'tyrants_grasp', 'total_dominion', 'event_horizon', 'thunderhead', 'life_thief', 'sonic_boom', 'shackled_storm', 'blink_strike', 'gatekeeper_wrath']]),
 	# SkyTalk: what's said of the pace (nextInt(REMARKS = 2)) and of the Gatekeeper's death (nextInt(LINES = 3))
 	('talk.jaymoskingdoms.sky.again.sooner.{0}', [['0', '1']]),
+	('message.jaymospowers.heart_shard.dir.{0}', [['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest']]),
 	('talk.jaymoskingdoms.sky.gone.{0}.{1}', [['first', 'hood', 'why'], ['0', '1', '2']]),
 	('talk.jaymoskingdoms.sky.q.still{0}', [['', '.i_say']]),
 	('talk.jaymoskingdoms.sky.q.two{0}', [['', '.i_say']]),
 	('talk.jaymoskingdoms.sky.two.{0}', [['0', '1', '2']]),
+	# SkyCouncil & ForgottenAdviser (LINES = 3)
+	('message.jaymoskingdoms.sky_council.called.{0}', [['0', '1', '2']]),
+	('talk.jaymoskingdoms.sky_council.{0}.{1}', [['won', 'lost'], ['push', 'break']]),
+	('talk.jaymoskingdoms.sky_council.confront.{0}.{1}', [['yields', 'refuses'], ['0', '1', '2']]),
+	('talk.jaymoskingdoms.sky_council.heard.{0}.{1}', [['sitting', 'push', 'break'], ['0', '1', '2']]),
+	('talk.jaymoskingdoms.sky_council.after_culprit.{0}', [['0', '1', '2']]),
+	('talk.jaymoskingdoms.sky.q.{0}{1}', [['vote', 'who_broke'], ['', '.i_say']]),
+	('menu.jaymoskingdoms.sky_council.{0}{1}', [['push', 'break', 'confront'], ['', '.i_say']]),
+	('talk.jaymoskingdoms.forgotten.argued.{0}', [['push', 'break']]),
+	('talk.jaymoskingdoms.forgotten.q.{0}{1}', [['court', 'adviser', 'clue', 'confront', 'restore'], ['', '.i_say']]),
+	('talk.jaymoskingdoms.forgotten.opt.{0}{1}', [['press', 'give_back', 'bury'], ['', '.i_say']]),
+	('talk.jaymoskingdoms.forgotten.{0}.{1}', [['court', 'clue', 'blank', 'caster.admits', 'caster.word', 'ruler.admits', 'ruler.admits_plain', 'restored', 'buried'], ['0', '1', '2']]),
 	# SkyDoubles (LINES = 3, LIVES = 6) and Powers' Parley, whose champions the others are (the same)
 	('talk.jaymoskingdoms.sky.double.{0}.{1}', [['asks', 'met', 'together', 'left', 'gone', 'killed'], ['0', '1', '2']]),
 	('talk.jaymoskingdoms.sky.double.life.{0}{1}', [['0', '1', '2', '3', '4', '5'], ['', '.i_say']]),
 	('talk.jaymoskingdoms.sky.double.offer{0}', [['', '.i_say']]),
 	('talk.jaymospowers.parley.{0}.{1}', [['hail', 'first', 'known', 'together', 'leaving', 'busy', 'fights', 'struck', 'betrayed', 'goes', 'agreed.push', 'agreed.leave'], ['0', '1', '2']]),
+	# Charge and Survivor (LINES = 3)
+	('talk.jaymospowers.charge.{0}.{1}', [['comes', 'sets', 'asks', 'refused', 'agreed', 'sees', 'going', 'busy', 'struck', 'yields', 'called', 'gone', 'off'], ['0', '1', '2']]),
+	('talk.jaymospowers.survivor.{0}.{1}', [['comes', 'asks', 'carried', 'forgives', 'refuses', 'draws', 'beaten', 'won', 'going', 'busy', 'others'], ['0', '1', '2']]),
 	('talk.jaymospowers.parley.life.{0}', [['0', '1', '2', '3', '4', '5']]),
 	('dialogue.chat.jaymoskingdoms.zfighter_opening.falling_champion.{0}', [['0', '1', '2']]),
 	('zfighter.jaymoskingdoms.{0}.falling_champion', [['part', 'bearing']]),

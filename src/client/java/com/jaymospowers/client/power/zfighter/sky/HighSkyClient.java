@@ -161,6 +161,17 @@ public final class HighSkyClient {
 	static final float SUNSET_MOST = 0.55F;
 	static final double SUNSET_WIDE = 0.16;
 
+	/**
+	 * (Andy, 2026-12-29: "space travel should stay visible like it is from high altitude") For a flyer with no instruments
+	 * ({@link SpaceInstruments}) home near by in deep space is the planet of the high sky still: no wider than it looks from the top of
+	 * the high sky ({@link #HIGH_HALF}, radians from its middle to its edge), its land sliding on from where it was, with no clouds or
+	 * sunset over it. From {@link #KEEPS_TILL} down to {@link #KEEPS_GONE} (radians, the same) it gives way to the whole ball's real land.
+	 */
+	static final double HIGH_HALF = Math.asin(PLANET_R / (PLANET_R + PLANET_DOWN * (1.0 + CURVE_GROWTH)));
+	static final double KEEPS_TILL = Math.toRadians(55.0), KEEPS_GONE = Math.toRadians(38.0);
+	/** The high sky's planet is laid this much nearer than home's own ball. */
+	static final float KEPT_NEARER = 0.3F;
+
 	static final Identifier ATLAS = JaymosPowers.id("textures/environment/high_sky.png");
 	/** Solmere's picture, read once from the atlas for the star map: its cells row by row (ARGB). */
 	private static int @Nullable [] solmere;
@@ -291,6 +302,22 @@ public final class HighSkyClient {
 			poseStack.scale(spread, spread, spread);
 		}
 		float[] shells = deep ? shells(camera) : new float[0];
+		boolean bare = deep && !over && minecraft.player != null && !SpaceInstruments.has(minecraft.player);
+		homeMost = bare ? HIGH_HALF : Math.toRadians(FAR_MOST_DEGREES);
+		// how much of the high sky's planet is still there, and how far its land has slid (on from where it was on the way up)
+		Disc near = bare && !WorldsBurst.apart() ? homeDisc(camera, shells[HOME_SHELL] - KEPT_NEARER) : null;
+		float kept = near == null ? 0.0F : ease((float) ((near.half() - KEEPS_GONE) / (KEEPS_TILL - KEEPS_GONE)));
+		int keptAlpha = Math.round(alpha * kept), ownAlpha = alpha - keptAlpha;
+		sunsetShare = 1.0F - kept;
+		if (!deep) {
+			slidX = slideX;
+			slidZ = slideZ;
+			leftAt = null;
+		} else if (leftAt == null) {
+			leftAt = camera.subtract(SpaceFlight.homeCentre());
+		}
+		Vec3 gone = deep ? camera.subtract(SpaceFlight.homeCentre()).subtract(leftAt).scale(SLIDE) : Vec3.ZERO;
+		double keptX = slidX + gone.x, keptZ = slidZ + gone.z;
 		// home's turn under deep space's still sun (radians, once a home day)
 		long clock = level.getOverworldClockTime();
 		double spin = Math.PI * 2.0 * (Math.floorMod(clock, Solar.HOME_DAY) + partial) / Solar.HOME_DAY;
@@ -394,16 +421,24 @@ public final class HighSkyClient {
 		if (deep && !over) {
 			WorldsBurst.joining(context, poseStack, camera, shells[HOME_SHELL], partial);
 		}
+		if (keptAlpha > 0) {
+			context.submitNodeCollector().order(2).submitCustomGeometry(poseStack, keptAlpha >= 255 ? solid : type,
+				(pose, buffer) -> keptPlanet(buffer, pose, near, keptX, keptZ, sunY, keptAlpha));
+		}
 		if (deep && !over && HomeMapClient.ready() && !WorldsBurst.apart()) {
 			// (Dege's picks) home's real land: the map laid on the ball the way flying up and coming down go, then its air and lights
-			context.submitNodeCollector().order(1).submitCustomGeometry(poseStack, RenderTypes.entityCutout(HomeMapClient.sheet()),
-				(pose, buffer) -> land(buffer, pose, camera, shells[HOME_SHELL], alpha));
+			if (keptAlpha < 255) {
+				context.submitNodeCollector().order(1).submitCustomGeometry(poseStack, RenderTypes.entityCutout(HomeMapClient.sheet()),
+					(pose, buffer) -> land(buffer, pose, camera, shells[HOME_SHELL], alpha));
+			}
 			double drift = level.getGameTime() + partial;
 			context.submitNodeCollector().order(2).submitCustomGeometry(poseStack, type, (pose, buffer) -> {
-				clouds(buffer, pose, camera, shells[HOME_SHELL] - 0.25F, alpha, drift);
+				if (ownAlpha > 0) {
+					clouds(buffer, pose, camera, shells[HOME_SHELL] - 0.25F, ownAlpha, drift);
+				}
 				far(buffer, pose, SpaceFlight.homeCentre(), SpaceFlight.HOME_RADIUS, null, camera, shells[HOME_SHELL], alpha, true, true);
 				// (Dege's picks) the lights stand on the real towns, lit when it's night at home
-				towns(buffer, pose, seenTo(SpaceFlight.homeCentre(), SpaceFlight.HOME_RADIUS, camera), SpaceFlight.HOME_RADIUS, shells[HOME_SHELL] - 0.6F, alpha, Mth.clamp((0.1F - sunY) / 0.3F, 0.0F, 1.0F));
+				towns(buffer, pose, seenTo(SpaceFlight.homeCentre(), SpaceFlight.HOME_RADIUS, camera), SpaceFlight.HOME_RADIUS, shells[HOME_SHELL] - 0.6F, ownAlpha, Mth.clamp((0.1F - sunY) / 0.3F, 0.0F, 1.0F));
 			});
 		}
 		poseStack.popPose();
@@ -548,7 +583,7 @@ public final class HighSkyClient {
 	 */
 	private static void far(VertexConsumer buffer, PoseStack.Pose pose, Vec3 centre, double radius, int @Nullable [] cell, Vec3 camera, float at, int alpha,
 		boolean air, boolean lit) {
-		Disc disc = disc(centre, radius, camera, at);
+		Disc disc = homeDisc(camera, at);
 		Vec3 to = disc.to(), n = disc.n(), side = disc.side(), up = disc.up(), sun = sunFrom(centre);
 		double half = disc.half(), reach = Math.tan(half);
 		if (air) {
@@ -664,7 +699,7 @@ public final class HighSkyClient {
 	private static int sunset(int rgb, Vec3 facing, Vec3 sunWay) {
 		double sun = facing.dot(sunWay);
 		float band = (float) Mth.clamp(1.0 - Math.abs(sun + SUNSET_WIDE * 0.25) / SUNSET_WIDE, 0.0, 1.0);
-		return band <= 0.0F ? rgb : mix(rgb, SUNSET_RGB, band * band * SUNSET_MOST);
+		return band <= 0.0F ? rgb : mix(rgb, SUNSET_RGB, band * band * SUNSET_MOST * sunsetShare);
 	}
 
 	/** The light on the part of a world in deep space that faces {@code facing} (a unit vector out from its middle). */
@@ -756,10 +791,26 @@ public final class HighSkyClient {
 		return Math.tan(half * share);
 	}
 
+	/** The widest home's disc may be this frame (radians, half; {@link #HIGH_HALF}), and how much of its sunset shows. */
+	private static double homeMost = Math.toRadians(FAR_MOST_DEGREES);
+	private static float sunsetShare = 1.0F;
+	/** How far the high sky's land had slid when last seen, and where from home's middle deep space was come out into since (null: not out there). */
+	private static double slidX, slidZ;
+	private static @Nullable Vec3 leftAt;
+
+	/** Home's disc ({@link #disc}), as wide as it may be now. */
+	private static Disc homeDisc(Vec3 camera, float at) {
+		return disc(SpaceFlight.homeCentre(), SpaceFlight.HOME_RADIUS, camera, at, homeMost);
+	}
+
 	static Disc disc(Vec3 centre, double radius, Vec3 camera, float at) {
+		return disc(centre, radius, camera, at, Math.toRadians(FAR_MOST_DEGREES));
+	}
+
+	private static Disc disc(Vec3 centre, double radius, Vec3 camera, float at, double most) {
 		Vec3 to = seenTo(centre, radius, camera);
 		double seen = Math.max(to.length(), 1.0E-3);
-		double half = Math.min(Math.asin(Math.min(0.999, radius / Math.max(seen, radius))), Math.toRadians(FAR_MOST_DEGREES));
+		double half = Math.min(Math.asin(Math.min(0.999, radius / Math.max(seen, radius))), most);
 		// at least a speck, however far
 		half = Math.max(half, Math.atan(0.3 / BODY_R));
 		Vec3 n = to.scale(1.0 / seen);
@@ -775,7 +826,7 @@ public final class HighSkyClient {
 	 */
 	private static void land(VertexConsumer buffer, PoseStack.Pose pose, Vec3 camera, float shell, int alpha) {
 		double radius = SpaceFlight.HOME_RADIUS;
-		Disc disc = disc(SpaceFlight.homeCentre(), radius, camera, shell);
+		Disc disc = homeDisc(camera, shell);
 		Vec3 sun = homeSun();
 		if (disc.to().length() <= radius) {
 			return;
@@ -901,7 +952,7 @@ public final class HighSkyClient {
 	 */
 	private static void clouds(VertexConsumer buffer, PoseStack.Pose pose, Vec3 camera, float shell, int alpha, double time) {
 		double radius = SpaceFlight.HOME_RADIUS;
-		Disc disc = disc(SpaceFlight.homeCentre(), radius, camera, shell);
+		Disc disc = homeDisc(camera, shell);
 		Vec3 sun = homeSun();
 		if (disc.to().length() <= radius) {
 			return;
@@ -1051,8 +1102,8 @@ public final class HighSkyClient {
 		LIMB_DIP = (float) Math.atan2(-LIMB_Y, LIMB_REACH);
 	}
 
-	/** The point of the planet's face under the camera at (x, z) (the reach clamped to its edge), put on the sky at {@code at}. */
-	private static float[] ground(float x, float z, float at) {
+	/** The point of the planet's face under the camera at (x, z) (the reach clamped to its edge), put on the sky at {@link #planetAt}. */
+	private static float[] ground(float x, float z) {
 		float reach = (float) Math.sqrt(x * x + z * z);
 		if (reach > LIMB_REACH) {
 			x *= LIMB_REACH / reach;
@@ -1060,7 +1111,34 @@ public final class HighSkyClient {
 			reach = LIMB_REACH;
 		}
 		float y = -(PLANET_R + down) + (float) Math.sqrt(PLANET_R * PLANET_R - reach * reach);
-		return onSky(x, y, z, at);
+		float[] p = onSky(x, y, z, planetAt);
+		return axes == null ? p : new float[] {
+			(float) (axes[0].x * p[0] + axes[1].x * p[1] + axes[2].x * p[2]),
+			(float) (axes[0].y * p[0] + axes[1].y * p[1] + axes[2].y * p[2]),
+			(float) (axes[0].z * p[0] + axes[1].z * p[1] + axes[2].z * p[2])};
+	}
+
+	/** Where the high sky's planet is laid (blocks out), and the way its own x, up and z point (null: as the world's). */
+	private static float planetAt = PLANET_AT;
+	private static Vec3 @Nullable [] axes;
+
+	/**
+	 * The high sky's planet laid over home's {@code disc} in deep space: the same ball, seen from as far over it as makes it that wide,
+	 * under you whichever way that is.
+	 */
+	private static void keptPlanet(VertexConsumer buffer, PoseStack.Pose pose, Disc disc, double slideX, double slideZ, float sunY, int alpha) {
+		Vec3 up = disc.n().scale(-1.0);
+		Vec3 along = Math.abs(up.x) > 0.95 ? new Vec3(0.0, 1.0, 0.0) : new Vec3(1.0, 0.0, 0.0);
+		Vec3 x = along.subtract(up.scale(along.dot(up))).normalize();
+		axes = new Vec3[] {x, up, x.cross(up)};
+		planetAt = disc.at();
+		curve((float) (PLANET_R * (1.0 / Math.sin(disc.half()) - 1.0)));
+		try {
+			planet(buffer, pose, slideX, slideZ, sunY, alpha);
+		} finally {
+			axes = null;
+			planetAt = PLANET_AT;
+		}
 	}
 
 	/** The direction of (x, y, z) from the camera, {@code at} blocks out. */
@@ -1095,10 +1173,10 @@ public final class HighSkyClient {
 				float fx = Math.max(Math.abs(x0), Math.abs(x1)), fz = Math.max(Math.abs(z0), Math.abs(z1));
 				if (fx * fx + fz * fz <= limb) {
 					quad(buffer, pose,
-						ground(x0, z0, PLANET_AT), colour, u0, v0,
-						ground(x1, z0, PLANET_AT), colour, u1, v0,
-						ground(x1, z1, PLANET_AT), colour, u1, v1,
-						ground(x0, z1, PLANET_AT), colour, u0, v1);
+						ground(x0, z0), colour, u0, v0,
+						ground(x1, z0), colour, u1, v0,
+						ground(x1, z1), colour, u1, v1,
+						ground(x0, z1), colour, u0, v1);
 					continue;
 				}
 				// across the edge: only the part of the cell inside it, so no two cells ever lie over each other there (they used to be
@@ -1109,7 +1187,7 @@ public final class HighSkyClient {
 					float ua = u0 + (a[0] - x0) / CELL * cellUv, va = v0 + (a[1] - z0) / CELL * cellUv;
 					float ub = u0 + (b[0] - x0) / CELL * cellUv, vb = v0 + (b[1] - z0) / CELL * cellUv;
 					float ud = u0 + (d[0] - x0) / CELL * cellUv, vd = v0 + (d[1] - z0) / CELL * cellUv;
-					float[] pa = ground(a[0], a[1], PLANET_AT), pb = ground(b[0], b[1], PLANET_AT), pd = ground(d[0], d[1], PLANET_AT);
+					float[] pa = ground(a[0], a[1]), pb = ground(b[0], b[1]), pd = ground(d[0], d[1]);
 					quad(buffer, pose, pa, colour, ua, va, pb, colour, ub, vb, pd, colour, ud, vd, pd, colour, ud, vd);
 				}
 			}

@@ -21081,3 +21081,44 @@ Built, and its test passes; not seen in play. The name may still change (`lang/p
 ## 0.40.16 (2026-12-29): the Gatekeeper's ray on a body (#4390)
 
 - His Disintegration Ray (Kingdoms) takes its share of the whole body and no one part, and isn't halved for players: it's a share of their life already. Tags `jaymospowers:spreads` and `keeps_pace`.
+
+## 0.40.17 (2026-12-29): The Gatekeeper's Rig finish, with his cowl and cloak (#4385)
+
+- **A fifth finish at the Rig Forge, "Gatekeeper"** (`rig/RigFinish.GATEKEEPER`): dark gunmetal over the whole suit, thin white seams along the plates' lower edges, two white slits for eyes, white jets and no light on the chest. It's yours once you've beaten the Gatekeeper when he fights in earnest (Kingdoms calls `RigFinish.beatGatekeeper`), whatever you wore; everything in creative.
+- **His cowl and cloak come with it** (client `rig/RigKeeperCloak`): the cloak hangs from the Core as cloth (`ClothCape`) and the cowl stands over the Helm. They come down once their piece is built. Raise the faceplate, or take the Helm off, and the cowl drops onto the shoulders. A worn backpack or another cape takes the cloak's place.
+- **All it does is white too**, as if you'd picked white lights at the Forge (`RigFinish.fx`): beams, bolts, thruster flames and trails, rings, drones, the Woven suit's shockwave, the back rig (`back_lights.png`) and the Octo arms. An Octo Core strapped on the back or a Reactor Implant in this finish counts. Pick another lights' colour at the Forge and they all take that. Every other finish looks as it did.
+- Not changed by it: overcharge and absorb gold, the helmet's display, Minecraft's own flames and sparks, the HD flash at the Unibeam's mouth (the beam is white already) and the HD thruster and missile bursts (their colours are baked in), and the Forge, stand and implant machines.
+- It covers the plates and the second colour, so those paints don't show under it. A lights' colour and a trim paint do.
+- Painted by `tools/gen_rig_finishes.py` (`finish_gatekeeper*.png`, `gatekeeper_cloak.png`), all our own.
+- Built, and the real boxes and textures drawn outside the game (`art/gatekeeper_rig_finish-render.png`). Not seen in the game.
+
+## 0.40.18 (2026-12-29): the Solmeri say why they came, and space by eye (#4397)
+
+- **Space with nothing to read it by** has no brackets, names, levels or distances. Those need a pod or ship round you, the Rig's Helm, a nanite suit's visor, a scouter or the brass eyepiece (no other implant counts).
+- Without one, **home seen from near by in deep space stays the planet of the high sky**, sliding on from where it was, instead of swapping to a brown, clouded ball as you cross. It turns into the ball with its real land from about 265 to 480 blocks out.
+- **A Solmeri who came to duel you** can be asked "Why did you come here?", and hovers beside you if you're in the air. So does the one who comes to warn you.
+- `SpaceInstruments` (looked at once a tick), `SpaceFlightClient`, `HighSkyClient` (`keptPlanet`: the same few hundred quads as the high sky's planet, only near home and in place of its land and clouds there), `ZFighterNpcs.visits`, `SolmereTesters`, `SolmereCampaign`, `Solmeri.beside`. Not seen in game.
+
+## 0.40.19 (2026-12-29): other Overworlds - the Hush, the Latchlight and the Waydial (#4393)
+
+- **The Hush** (`jaymospowers:hush`): your own hills and rivers, from the same seed, where people never came. No structure of
+  any mod's starts there, the woods have giant old trees with moss round them, the nights are quiet (monsters come out only
+  where there's no light at all), and it doesn't stack with the Aether or the Nether.
+- **Doors between worlds** (`WorldDoors`, `WayOut`): a door opens at once two blocks in front of you, even in a fight, stands
+  20 seconds from when the far side is ready, and your next is five minutes off. Anybody and anything goes through both ways
+  but bosses and whoever's riding. It reaches any world you've stood in, and the Hush. Between worlds of the same land it
+  comes out at the very spot you're standing on, else where you last stood there, always on the nearest open solid ground; if
+  that spot is sea, on the nearest shore.
+- **Spared Light**: given to everyone who helped send a living falling world home whole, or dropped by one of its champions if a
+  player kills them. With star metal, gearbrass and a lantern it makes the **Latchlight**, which asks which world; with a clock,
+  the **Waydial**, which is turned to one world (sneak and use) and opens there with nothing to choose.
+- An **Arsenal** who has gone through three doors of their own can open one with bare hands, from the Travel wheel (hold Z).
+- Whoever goes to the Wroth by a door isn't thrown out of it.
+- To look (operators): `/otherworld light`, `/otherworld hush`. Built; not played.
+
+## 0.40.20 (2026-12-29): Hooks for the rulers' vote and hard rulers breaking a living world (#4382)
+
+- Added `Blows.rulerHelp` so Kingdoms' realms can lend weight toward pushing a falling world away or weakening it (capped short of silently breaking a living world without warning).
+- Added `Endings.rulerBreaks` so a hard ruler can shatter a living world falling on the Overworld: the Overworld is saved, star metal rains down and its stars go out, while no player pays karma or is blamed in `Aftermath`.
+- Added `Aftermath.acted` so Kingdoms knows whether any player has acted on the Overworld's falling world.
+- Built; not played.

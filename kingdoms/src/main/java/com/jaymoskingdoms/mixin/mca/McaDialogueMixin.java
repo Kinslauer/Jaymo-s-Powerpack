@@ -148,12 +148,12 @@ abstract class McaDialogueMixin {
 			// (a new talk: "Is that so?" is about what they open it with, not the last one: GoOn)
 			com.jaymoskingdoms.GoOn.opened(villager, player, null);
 		}
-		if ("root".equals(question) && (McaCompat.cutOpening(villager, player) || McaCompat.afterTalkOpening(villager, player) || McaCompat.threadOpening(villager, player) || McaCompat.topicOpening(villager, player) || McaCompat.bubbleOpening(villager, player) || McaCompat.keeperOpening(villager, player) || McaCompat.dealingOpening(villager, player) || McaCompat.outcryOpening(villager, player)
+		if ("root".equals(question) && (McaCompat.visitOpening(villager, player) || McaCompat.cutOpening(villager, player) || McaCompat.afterTalkOpening(villager, player) || McaCompat.threadOpening(villager, player) || McaCompat.topicOpening(villager, player) || McaCompat.bubbleOpening(villager, player) || McaCompat.keeperOpening(villager, player) || McaCompat.dealingOpening(villager, player) || McaCompat.outcryOpening(villager, player)
 			|| McaCompat.storyOpening(villager, player)
 			|| McaCompat.outlawOpening(villager, player) || McaCompat.zfighterOpening(villager, player)
 			|| McaCompat.druidOpening(villager, player) || McaCompat.rangerOpening(villager, player) || McaCompat.smallTalkOpening(villager, player) || McaCompat.temperOpening(villager, player) || McaCompat.forwardOpening(villager, player)
 			|| McaCompat.waryOpening(villager, player) || McaCompat.matterOpening(villager, player))) {
-			// (Andy 2026-12-10) a talk cut from outside they never came back to: why it stopped; (Andy's pick c1) just after
+			// one who came to see you about something: that, before all else; (Andy 2026-12-10) a talk cut from outside they never came back to: why it stopped; (Andy's pick c1) just after
 			// a talk with you: what it was about (AfterTalks);
 			// (0.7.380) just after something passed between you: they open with that; (0.7.246) a shipmate, or one who knows
 			// how your story started: they open with that, and never as to a stranger; (0.7.397) an outlaw: a curt word;

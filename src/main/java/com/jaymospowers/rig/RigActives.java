@@ -405,8 +405,8 @@ public final class RigActives {
 	/** The thrusters firing at the end of a take-off's crouch: a ring and a blast under the boots, and a shake. */
 	private static void liftOff(ServerLevel level, ServerPlayer player, float ring, float shake) {
 		Vec3 feet = player.position();
-		MagicFx.ring(level, feet.add(0.0, 0.1, 0.0), ring, FLAME_COLOR);
-		MagicFx.spectacle("C4", level, feet.add(0.0, 0.2, 0.0), "pierre01/missileboost", 0.075F, FLAME_HOT, 16, MagicFx.BLAST, Vec3.ZERO, 1.1F); // C4
+		MagicFx.ring(level, feet.add(0.0, 0.1, 0.0), ring, RigFinish.fx(player, FLAME_COLOR));
+		MagicFx.spectacle("C4", level, feet.add(0.0, 0.2, 0.0), "pierre01/missileboost", 0.075F, RigFinish.fx(player, FLAME_HOT), 16, MagicFx.BLAST, Vec3.ZERO, 1.1F); // C4
 		level.playSound(null, feet.x, feet.y, feet.z, SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, 1.0F, 0.6F);
 		com.jaymospowers.core.Shakes.send(player, shake, feet);
 	}
@@ -512,7 +512,7 @@ public final class RigActives {
 					return;
 				}
 				Vec3 feet = player.position();
-				MagicFx.blast(level, feet.add(0.0, -0.1, 0.0), 0.35F, FLAME_COLOR);
+				MagicFx.blast(level, feet.add(0.0, -0.1, 0.0), 0.35F, RigFinish.fx(player, FLAME_COLOR));
 				level.sendParticles(MagicFx.miasma(0x303236, 1.0F), feet.x, feet.y - 0.2, feet.z, 4, 0.15, 0.05, 0.15, 0.01);
 				level.playSound(null, feet.x, feet.y, feet.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.5F, 0.6F + player.getRandom().nextFloat() * 0.3F);
 				player.push(0.0, SPUTTER_KICK, 0.0);
@@ -553,12 +553,12 @@ public final class RigActives {
 	Vec3 kick = new Vec3(0.0, -FLAME_DOWN, 0.0).add(heading.scale(-FLAME_TRAIL)).add(right.scale(-turn * FLAME_SWING));
 		for (int side = -1; side <= 1; side += 2) {
 	Vec3 boot = feet.add(right.scale(side * BOOT_SPREAD)).add(0.0, -0.05, 0.0);
-	level.sendParticles(MagicFx.mote(FLAME_COLOR, flying ? 1.3F : 1.0F), boot.x, boot.y, boot.z, 0, kick.x, kick.y, kick.z, 1.0);
-	level.sendParticles(MagicFx.spark(FLAME_HOT, 0.6F), boot.x, boot.y - 0.1, boot.z, 0, kick.x * 0.7, kick.y * 0.7, kick.z * 0.7, 1.0);
+	level.sendParticles(MagicFx.mote(RigFinish.fx(player, FLAME_COLOR), flying ? 1.3F : 1.0F), boot.x, boot.y, boot.z, 0, kick.x, kick.y, kick.z, 1.0);
+	level.sendParticles(MagicFx.spark(RigFinish.fx(player, FLAME_HOT), 0.6F), boot.x, boot.y - 0.1, boot.z, 0, kick.x * 0.7, kick.y * 0.7, kick.z * 0.7, 1.0);
 	Vec3 palm = flying ? feet.add(right.scale(side * 0.35)).add(back.scale(0.3)).add(0.0, 0.75, 0.0)
 				: feet.add(right.scale(side * PALM_SPREAD)).add(0.0, 0.7, 0.0);
 	Vec3 wash = flying ? back.scale(0.12) : new Vec3(0.0, -0.12, 0.0);
-	level.sendParticles(MagicFx.mote(RigForgeBlock.FX_COLOR, 0.6F), palm.x, palm.y, palm.z, 0, wash.x, wash.y, wash.z, 1.0);
+	level.sendParticles(MagicFx.mote(RigFinish.fx(player, RigForgeBlock.FX_COLOR), 0.6F), palm.x, palm.y, palm.z, 0, wash.x, wash.y, wash.z, 1.0);
 		}
 		level.sendParticles(MagicFx.miasma(0x303236, 0.8F), feet.x, feet.y - 0.3, feet.z, 1, 0.1, 0.05, 0.1, 0.01);
 		// the flames themselves: a short tongue under each boot hovering, stretched out behind with the throttle in flight
@@ -567,8 +567,8 @@ public final class RigActives {
 		Vec3 along = kick.normalize();
 		for (int side = -1; side <= 1; side += 2) {
 	Vec3 boot = feet.add(right.scale(side * BOOT_SPREAD)).add(0.0, -0.05, 0.0);
-	MagicFx.beam(level, boot, boot.add(along.scale(length)), FLAME_WIDTH, FLAME_COLOR, 3);
-	MagicFx.beam(level, boot, boot.add(along.scale(length * 0.45)), FLAME_WIDTH * 0.5F, FLAME_HOT, 3);
+	MagicFx.beam(level, boot, boot.add(along.scale(length)), FLAME_WIDTH, RigFinish.fx(player, FLAME_COLOR), 3);
+	MagicFx.beam(level, boot, boot.add(along.scale(length * 0.45)), FLAME_WIDTH * 0.5F, RigFinish.fx(player, FLAME_HOT), 3);
 		}
 	}
 
@@ -652,8 +652,8 @@ public final class RigActives {
 		Vec3 from = eye.add(look.scale(0.6)).add(0.0, -0.35, 0.0);
 		double length = from.distanceTo(end);
 		Vec3 dir = end.subtract(from).normalize();
-		MagicFx.beam(level, from, from.add(dir.scale(length)), over ? 0.16F : 0.08F, over ? OVER_COLOR : RigForgeBlock.FX_COLOR, 5);
-		MagicFx.blast(level, end, over ? 0.9F : 0.5F, over ? OVER_COLOR : RigForgeBlock.FX_COLOR);
+		MagicFx.beam(level, from, from.add(dir.scale(length)), over ? 0.16F : 0.08F, over ? OVER_COLOR : RigFinish.fx(player, RigForgeBlock.FX_COLOR), 5);
+		MagicFx.blast(level, end, over ? 0.9F : 0.5F, over ? OVER_COLOR : RigFinish.fx(player, RigForgeBlock.FX_COLOR));
 		// the kick, on the wearer's own screen
 	com.jaymospowers.core.Shakes.send(player, PALM_SHAKE * (over ? 1.5F : 1.0F), end);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.8F, 1.9F);
@@ -672,7 +672,7 @@ public final class RigActives {
 				level.sendParticles(ParticleTypes.LARGE_SMOKE, end.x, end.y, end.z, 8, 0.3, 0.3, 0.3, 0.01);
 	}
 		} else if (hit == null && block.getType() != HitResult.Type.MISS) {
-	RigBank.palm(player, block.getLocation(), block.getDirection(), PALM_DAMAGE * levelDamage(player) * RigTiers.shotDamage(player) * (over ? OVER_DAMAGE : 1.0F), RigForgeBlock.FX_COLOR);
+	RigBank.palm(player, block.getLocation(), block.getDirection(), PALM_DAMAGE * levelDamage(player) * RigTiers.shotDamage(player) * (over ? OVER_DAMAGE : 1.0F), RigFinish.fx(player, RigForgeBlock.FX_COLOR));
 		}
 	}
 
@@ -840,7 +840,7 @@ public final class RigActives {
 	}
 	missile.at()[0] = to;
 	level.sendParticles(MagicFx.miasma(0x55585E, 0.7F), to.x, to.y, to.z, 2, 0.03, 0.03, 0.03, 0.0);
-	level.sendParticles(MagicFx.mote(FLAME_COLOR, 0.7F), from.x, from.y, from.z, 1, 0.0, 0.0, 0.0, 0.0);
+	level.sendParticles(MagicFx.mote(RigFinish.fx(missile.owner(), FLAME_COLOR), 0.7F), from.x, from.y, from.z, 1, 0.0, 0.0, 0.0, 0.0);
 		}
 	}
 

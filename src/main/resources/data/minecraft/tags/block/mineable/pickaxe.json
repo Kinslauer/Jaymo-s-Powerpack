@@ -274,6 +274,17 @@
     "jaymospowers:verglas_block",
     "jaymosnanites:nanite_chamber",
     "jaymosnanites:sentry_eye",
-    "jaymosnanites:cube_cache"
+    "jaymosnanites:cube_cache",
+    "jaymospowers:verdant_resolve_beacon",
+    "jaymospowers:azure_hope_beacon",
+    "jaymospowers:crimson_wrath_beacon",
+    "jaymospowers:amber_dread_beacon",
+    "jaymospowers:ochre_avarice_beacon",
+    "jaymospowers:indigo_mercy_beacon",
+    "jaymospowers:violet_devotion_beacon",
+    "jaymospowers:ashen_eclipse_beacon",
+    "jaymospowers:starlight_dawn_beacon",
+    "jaymospowers:citadel_core",
+    "jaymospowers:solmeri_gilding"
   ]
 }

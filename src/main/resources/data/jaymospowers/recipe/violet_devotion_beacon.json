@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " A ",
+    "IFI",
+    "III"
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "F": "minecraft:blue_ice",
+    "I": "jaymospowers:star_metal_ingot"
+  },
+  "result": {
+    "id": "jaymospowers:violet_devotion_beacon",
+    "count": 1
+  }
+}

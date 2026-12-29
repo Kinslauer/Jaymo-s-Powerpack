@@ -1,11 +1,15 @@
 package com.jaymospowers.power.zfighter.farwatch;
 
+import com.jaymospowers.core.Powers;
+import com.jaymospowers.power.chrono.ChronoPower;
 import com.jaymospowers.power.zfighter.ZFighterKingdoms;
 import com.jaymospowers.power.zfighter.ZFighterNpcs;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.farshore.ShoreCradle;
+import com.jaymospowers.power.zfighter.incursion.Footprint;
 import com.jaymospowers.power.zfighter.incursion.LostWorlds;
+import com.jaymospowers.power.zfighter.incursion.WorldPower;
 import com.jaymospowers.power.zfighter.pod.SpacePlaces;
 import com.jaymospowers.wreaths.SigilWreath;
 import com.jaymospowers.wreaths.WreathKeepers;
@@ -46,7 +50,12 @@ public final class FarwatchTalk {
 			return;
 		}
 		Component way = who == Farwatch.Who.OSKAR ? OskarsWay.first(player) : null;
-		menu(player, npc, who, way != null ? way : first(player, who) ? Component.translatable(key(who, "hello." + npc.getRandom().nextInt(HELLOS))) : heir(player.level().getServer(), who));
+		String foot = way == null ? Footprint.warn(player) : null;
+		Component greet = way != null ? way
+			: foot != null ? Component.translatable(footprintWarnKey(foot))
+			: first(player, who) ? Component.translatable(key(who, "hello." + npc.getRandom().nextInt(HELLOS)))
+			: heir(player.level().getServer(), who);
+		menu(player, npc, who, greet);
 	}
 
 	/** What whoever came after {@code who} says of it: about the one before them, or, if a player chose them, of being chosen. */
@@ -94,6 +103,9 @@ public final class FarwatchTalk {
 				() -> menu(player, npc, who, Component.translatable(ANY + "home." + FarwatchStation.bearing(player.level().getServer())))));
 		}
 		options.add(ZFighterNpcs.Option.of(SHORE + "opt.tear", true, () -> tear(player, npc, who)));
+		if (Footprint.seen(player.level().getServer()) || WorldPower.has(player) || Powers.has(player, ChronoPower.INSTANCE)) {
+			options.add(ZFighterNpcs.Option.of(ANY + "opt.footprint", true, () -> menu(player, npc, who, footprintAnswer(player.level().getServer()))));
+		}
 		if (who == Farwatch.Who.OSKAR) {
 			options.addAll(0, OskarsWay.options(player, npc));
 		}
@@ -152,6 +164,19 @@ public final class FarwatchTalk {
 		}
 		options.add(ZFighterNpcs.Option.of(SHORE + "opt.other", true, () -> menu(player, npc, who, Component.translatable(SHORE + "other"))));
 		ZFighterNpcs.ask(player, npc, words, options);
+	}
+
+	private static String footprintWarnKey(String kind) {
+		return switch (kind) {
+			case "both" -> "talk.jaymospowers.farwatch.footprint.warn.both";
+			case "wormhole" -> "talk.jaymospowers.farwatch.footprint.warn.wormhole";
+			default -> "talk.jaymospowers.farwatch.footprint.warn.world";
+		};
+	}
+
+	private static Component footprintAnswer(MinecraftServer server) {
+		return Component.translatable(Footprint.atCap(server) ? "talk.jaymospowers.farwatch.footprint.heavy"
+			: Footprint.used(server) > 0 ? "talk.jaymospowers.farwatch.footprint.some" : "talk.jaymospowers.farwatch.footprint.quiet");
 	}
 
 	private static ZFighterNpcs.Option asks(ServerPlayer player, LivingEntity npc, Farwatch.Who who, String what, boolean open) {

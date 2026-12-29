@@ -117,7 +117,7 @@ public final class Ferry {
 				level.playSound(null, ship.getX(), ship.getY(), ship.getZ(), SoundEvents.IRON_DOOR_OPEN, SoundSource.NEUTRAL, 0.8F, 1.2F);
 				one.discard();
 				ship.setPeople(ship.people() + 1, world);
-				Falls.change(server, world, Falls.Fall::lift);
+				Falls.change(server, world, f -> f.lift(player.getUUID()));
 				room--;
 				player.sendOverlayMessage(Component.translatable(room > 0 ? "message.jaymospowers.ferry.aboard" : "message.jaymospowers.ferry.full", ship.people())
 					.withStyle(ChatFormatting.GOLD));

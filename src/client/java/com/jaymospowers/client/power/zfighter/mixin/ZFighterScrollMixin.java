@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class ZFighterScrollMixin {
 	@Inject(method = "onScroll", at = @At("HEAD"), cancellable = true)
 	private void jaymospowers$zfighterScroll(long window, double xOffset, double yOffset, CallbackInfo ci) {
-		if (ZFighterFlightClient.scroll(yOffset) || LockOnClient.scroll(yOffset)) {
+		if (ZFighterFlightClient.scroll(yOffset) || LockOnClient.scroll(yOffset) || com.jaymospowers.client.wreaths.WreathFlightClient.scroll(yOffset)) {
 			ci.cancel();
 		}
 	}

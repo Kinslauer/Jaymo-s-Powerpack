@@ -41,6 +41,9 @@ abstract class ServerGamePacketListenerImplMixin {
 		} else if (entity == this.player && com.jaymospowers.armory.Lash.hooked(this.player)) {
 			// (0.16.24) hanging off a whip hooked over a wall
 			cir.setReturnValue(Integer.MAX_VALUE);
+		} else if (entity == this.player && com.jaymospowers.wreaths.WreathFlight.flying(this.player)) {
+			// flying on a sigil wreath
+			cir.setReturnValue(Integer.MAX_VALUE);
 		} else if (entity == this.player && this.player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.GRAVITY) < LOW_GRAVITY) {
 			// someone else took their weight (Gravity's Lift): floating isn't their doing
 			cir.setReturnValue(Integer.MAX_VALUE);
@@ -57,7 +60,8 @@ abstract class ServerGamePacketListenerImplMixin {
 	private void jaymospowers$powerMovement(boolean isFallFlying, CallbackInfoReturnable<Boolean> cir) {
 		Power power = Powers.of(this.player);
 		if (power != null && power.skipsMovementCheck(this.player) || com.jaymospowers.core.SwallowedPower.skipsMovementCheck(this.player)
-			|| com.jaymospowers.power.ember.AvatarFire.airborne(this.player) || com.jaymospowers.power.web.WebPower.hostMoving(this.player)) {
+			|| com.jaymospowers.power.ember.AvatarFire.airborne(this.player) || com.jaymospowers.power.web.WebPower.hostMoving(this.player)
+			|| com.jaymospowers.wreaths.WreathFlight.flying(this.player)) {
 			cir.setReturnValue(false);
 		}
 	}

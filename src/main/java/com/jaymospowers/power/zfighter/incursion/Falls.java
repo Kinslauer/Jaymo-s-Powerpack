@@ -29,7 +29,7 @@ final class Falls {
 	 * One of them: how it stands, the ground there is to come down on, what each player has done to it (shares of the whole), how
 	 * much of the breaking each has done, and how many of its people have been got off it ({@link Ferry}).
 	 */
-	record Fall(Incursion.State state, Landing.Site site, Map<UUID, Float> deeds, Map<UUID, Float> breaking, int lifted, Parley.Talks talks) {
+	record Fall(Incursion.State state, Landing.Site site, Map<UUID, Float> deeds, Map<UUID, Float> breaking, int lifted, Parley.Talks talks, Map<UUID, Float> ferried) {
 		private static final Codec<Map<UUID, Float>> SHARES = Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.FLOAT);
 		static final Codec<Fall> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Incursion.State.CODEC.fieldOf("state").forGetter(Fall::state),
@@ -37,30 +37,36 @@ final class Falls {
 			SHARES.optionalFieldOf("deeds", Map.of()).forGetter(Fall::deeds),
 			SHARES.optionalFieldOf("breaking", Map.of()).forGetter(Fall::breaking),
 			Codec.INT.optionalFieldOf("lifted", 0).forGetter(Fall::lifted),
-			Parley.Talks.CODEC.optionalFieldOf("talks", Parley.Talks.NONE).forGetter(Fall::talks)).apply(i, Fall::new));
+			Parley.Talks.CODEC.optionalFieldOf("talks", Parley.Talks.NONE).forGetter(Fall::talks),
+			SHARES.optionalFieldOf("ferried", Map.of()).forGetter(Fall::ferried)).apply(i, Fall::new));
 
 		Fall with(Incursion.State state) {
-			return new Fall(state, this.site, this.deeds, this.breaking, this.lifted, this.talks);
+			return new Fall(state, this.site, this.deeds, this.breaking, this.lifted, this.talks, this.ferried);
 		}
 
 		Fall with(Landing.Site site) {
-			return new Fall(this.state, site, this.deeds, this.breaking, this.lifted, this.talks);
+			return new Fall(this.state, site, this.deeds, this.breaking, this.lifted, this.talks, this.ferried);
 		}
 
 		Fall with(Parley.Talks talks) {
-			return new Fall(this.state, this.site, this.deeds, this.breaking, this.lifted, talks);
+			return new Fall(this.state, this.site, this.deeds, this.breaking, this.lifted, talks, this.ferried);
 		}
 
 		Fall deed(UUID by, float share) {
-			return new Fall(this.state, this.site, more(this.deeds, by, share), this.breaking, this.lifted, this.talks);
+			return new Fall(this.state, this.site, more(this.deeds, by, share), this.breaking, this.lifted, this.talks, this.ferried);
 		}
 
 		Fall breaks(UUID by, float share) {
-			return new Fall(this.state, this.site, this.deeds, more(this.breaking, by, share), this.lifted, this.talks);
+			return new Fall(this.state, this.site, this.deeds, more(this.breaking, by, share), this.lifted, this.talks, this.ferried);
 		}
 
 		Fall lift() {
-			return new Fall(this.state, this.site, this.deeds, this.breaking, this.lifted + 1, this.talks);
+			return new Fall(this.state, this.site, this.deeds, this.breaking, this.lifted + 1, this.talks, this.ferried);
+		}
+
+		/** One more is got off it, by {@code by}. */
+		Fall lift(UUID by) {
+			return new Fall(this.state, this.site, this.deeds, this.breaking, this.lifted + 1, this.talks, more(this.ferried, by, 1.0F));
 		}
 
 		private static Map<UUID, Float> more(Map<UUID, Float> shares, UUID by, float share) {
@@ -134,7 +140,7 @@ final class Falls {
 		Integer lifted = home.removeAttached(OLD_LIFTED);
 		if (state != null && state.on() && on(server, state.target()) == null) {
 			add(server, new Fall(state, home.getAttachedOrElse(Landing.SITE, Landing.Site.FIRST), deeds == null ? Map.of() : deeds, breaking == null ? Map.of() : breaking,
-				lifted == null ? 0 : lifted, Parley.Talks.NONE));
+				lifted == null ? 0 : lifted, Parley.Talks.NONE, Map.of()));
 		}
 	}
 }

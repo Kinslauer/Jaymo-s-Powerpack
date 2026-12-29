@@ -172,6 +172,14 @@ public final class SolmeriFlight {
 		return throttle >= SONIC_AT ? 3 : throttle > 0.0F ? 2 : 1;
 	}
 
+	/**
+	 * A hovering flyer's upward speed {@code y} with the last tick's {@code gravity} taken back out of it, so with no key held they
+	 * stay where they are. Never turned from falling to rising: something else (slow falling) may have lightened the pull.
+	 */
+	public static double unweighed(double y, double gravity) {
+		return y > 0.0 ? y + gravity : Math.min(0.0, y + gravity);
+	}
+
 	/** Whether {@code e} is one born to the blood, who flies by {@link #WINGS} and not by the gold. */
 	public static boolean learns(Player e) {
 		return Heritage.of(e) == Heritage.Kind.SOLMERI;

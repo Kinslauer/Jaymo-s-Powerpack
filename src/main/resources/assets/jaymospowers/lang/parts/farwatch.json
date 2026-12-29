@@ -336,5 +336,12 @@
  "talk.jaymospowers.farwatch.cael.wreath.gone": "Somebody else has the use of it now, or will. I went back to bandages. You'd be amazed what you can do with bandages.",
  "talk.jaymospowers.farwatch.opt.wreath": "What's that light you wear?",
  "talk.jaymospowers.farwatch.opt.wreath.take": "I'll take it.",
- "talk.jaymospowers.farwatch.opt.wreath.leave": "Keep it. It suits you."
+ "talk.jaymospowers.farwatch.opt.wreath.leave": "Keep it. It suits you.",
+ "talk.jaymospowers.farwatch.opt.footprint": "Do big powers bring the worlds sooner?",
+ "talk.jaymospowers.farwatch.footprint.warn.wormhole": "You've been tearing holes across time. We feel every one of them up here — each big leap shakes the dark and pulls the next falling world a little nearer.",
+ "talk.jaymospowers.farwatch.footprint.warn.world": "You're using what the hooded one took. Every time you break or remake land with it, the sky answers — it pulls the next world down sooner.",
+ "talk.jaymospowers.farwatch.footprint.warn.both": "Tearing through time and bending worlds with his power — we can hear it from the rock. Every big working pulls the next falling world nearer.",
+ "talk.jaymospowers.farwatch.footprint.quiet": "The biggest ones do. Tearing a wormhole into the future, or using World Breaking and World Making — each big working shakes the dark and pulls the next world about half a day sooner, up to five days between falls. Short hops on the same ground don't leave a mark.",
+ "talk.jaymospowers.farwatch.footprint.some": "Yes — we've felt it since the last one. Big wormhole leaps into the future, World Breaking, World Making: each pulls the next world about half a day nearer, up to five days at most. Short hops in the same world don't carry far enough to matter.",
+ "talk.jaymospowers.farwatch.footprint.heavy": "You've already rattled the dark as hard as it'll rattle before the next one comes. Time leaps, World Breaking, World Making — each one trims about half a day off the wait, up to five days before it settles again. Short hops in the same world don't reach up here."
 }
