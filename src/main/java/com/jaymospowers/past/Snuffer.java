@@ -63,6 +63,9 @@ import net.minecraft.world.phys.Vec3;
 public final class Snuffer extends Item {
 	// ---- tuning ----
 	/** What counts as small (most health, widest), how little health is nearly beaten, what's too much for it ever, and the rests (ticks). */
+	/** Our marks that say only what's happened to a body, not whose story it's in. */
+	private static final List<String> HURTS = List.of("jaymospowers_guttering", "jaymospowers_crippled", "jaymospowers_singed", "jaymospowers_bandaged", "jaymospowers_treated", "jaymospowers_freerun",
+		"jaymospowers_fire_lit", "jaymospowers_knocked_out", "jaymospowers_brewing");
 	private static final float SMALL = 20.0F, WIDE = 1.0F, BEATEN = 1.0F / 3.0F, MOST = 220.0F;
 	private static final int RESTS = 40, RESTS_LONG = 200;
 	private static final double DAMAGE = 5.0, SPEED = -2.6;
@@ -143,7 +146,7 @@ public final class Snuffer extends Item {
 	static boolean spared(LivingEntity target, LivingEntity by) {
 		return target instanceof AbstractVillager && !Cases.about(target) && !(target instanceof Mob foe && foe.getTarget() == by) || target instanceof OwnableEntity owned && owned.getOwnerReference() != null || target.getMaxHealth() > MOST
 			|| target.isPermanentlyInvulnerable() || target.hasCustomName() && !(target instanceof Player) && !Cases.about(target)
-			|| !Cases.about(target) && target.entityTags().stream().anyMatch(tag -> tag.startsWith("jaymospowers_") && !tag.equals("jaymospowers_guttering"));
+			|| !Cases.about(target) && target.entityTags().stream().anyMatch(tag -> tag.startsWith("jaymospowers_") && HURTS.stream().noneMatch(tag::startsWith));
 	}
 
 	@Override
