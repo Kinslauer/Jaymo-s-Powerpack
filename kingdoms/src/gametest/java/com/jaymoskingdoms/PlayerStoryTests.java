@@ -167,6 +167,26 @@ public final class PlayerStoryTests {
 		helper.succeed();
 	}
 
+	/** A falling world's champion has the name and face of somebody at home, and is nobody's townsfolk. */
+	@GameTest
+	public void somebodyUpThereHasTheirFace(final GameTestHelper helper) {
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		final Villager v = (Villager)helper.spawn(EntitiesMCA.MALE_VILLAGER, new BlockPos(3, 1, 3));
+		player.snapTo(v.getX(), v.getY(), v.getZ());
+		final net.minecraft.nbt.CompoundTag one = FallingFolk.townsfolk(player).stream().filter(t -> t.getStringOr("id", "").equals(v.getStringUUID())).findFirst().orElse(null);
+		check(helper, one != null && one.getStringOr("name", "").equals(v.getName().getString()), "somebody standing by you should be seen");
+		final net.minecraft.world.entity.LivingEntity other = FallingFolk.champion(helper.getLevel(), v.position().add(1.0, 0.0, 0.0), 0.0F, false, one.getStringOr("name", ""), one.getCompoundOrEmpty("look"));
+		check(helper, other != null && other.getName().getString().equals(v.getName().getString()), "the other one should have their name");
+		final net.minecraft.nbt.CompoundTag theirs = ZFighterFolk.look(v), face = ZFighterFolk.look(other);
+		check(helper, theirs.get("genes").equals(face.get("genes")) && theirs.getStringOr("hair", "").equals(face.getStringOr("hair", "-")), "and their face");
+		check(helper, ZFighterFolk.is(other) && FallingFolk.townsfolk(player).stream().noneMatch(t -> t.getStringOr("id", "").equals(other.getStringUUID())), "and be nobody's townsfolk");
+		check(helper, !SkyDoubles.met(player, v) && SkyDoubles.hearts("killed") < SkyDoubles.hearts("gone") && SkyDoubles.hearts("together") > 0, "there's nothing to tell them till you've met");
+		player.discard();
+		v.discard();
+		other.discard();
+		helper.succeed();
+	}
+
 	@GameTest
 	public void whatYouSaidOfTheSkyIsRemembered(final GameTestHelper helper) {
 		final ServerPlayer player = helper.makeMockServerPlayerInLevel();

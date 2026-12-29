@@ -140,6 +140,9 @@ public final class AskTopics {
 			choices.add(Menus.Choice.of(Component.translatable("story.jaymoskingdoms.own.offer"), p -> OwnWord.ask(p, v,
 				Component.translatable("story.jaymoskingdoms.own.go_on." + v.getRandom().nextInt(OwnWord.LINES)), List.of())));
 		}
+		if (SkyDoubles.met(player, v)) {
+			choices.add(Menus.Choice.of(Component.translatable("talk.jaymoskingdoms.sky.double.offer"), p -> SkyDoubles.open(p, v)));
+		}
 		int follow = Math.min(FOLLOW_UPS, next.size());
 		for (int i = 0; i < follow; i++) {
 			ChatTalk.Topic t = next.get(i);

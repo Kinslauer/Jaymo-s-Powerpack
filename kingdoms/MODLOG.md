@@ -32097,3 +32097,8 @@ Built; not played.
 - **Where it shows**: how adventurers in that house's tavern greet you (cold, as before, or warm), what they ask to be hired or signed on (half as much again where you're unwelcome, down to 65% where you're one of their own), and a page in the guild ledger. A friend in a house that's cold to you asks the usual price instead of coming for nothing. Nobody attacks you over it.
 - Costs a look at each tavern's few banners every 5 seconds while a player is within 64 blocks, and one read of a lodge's drawing the first time it's visited; nothing per frame.
 - Game tests: `GuildHousesTests`. Built; not played.
+
+## 0.27.11 (2026-12-29): Somebody up there had their face (#4375)
+
+- **If you met a townsperson's other on a falling world**, you can tell the one at home about it, once, when you ask them something. How they take it goes by what became of the other one.
+- Built; not played.
