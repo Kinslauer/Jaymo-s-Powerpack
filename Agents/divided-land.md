@@ -1,5 +1,5 @@
 ---
-status: stalled
+status: working
 task: Divided land (Warzone picks) with the Spared and its suns
 branch: claude/divided-land-*
 with: 
@@ -28,7 +28,11 @@ with a list and the west with two rules. All 21 Warzone rows, less the friend th
 - Small PRs, one per piece, each named claude/divided-land-<piece>.
 - 2026-12-29 18:17 No sign of work for 30 min: marked stalled (whoever ran it stopped).
 
-## Where it stands (Dec 29, 23:25 UTC)
-- Merged: #4433 Shut Eye, #4435 Last Shot, #4434 scout drones, #4439 the land.
-- Open: #4441 people and laws, #4444 the Fall Line. Being written: flying to the Hush, the Wroth and the Spared.
+## Where it stands (Dec 29, 23:55 UTC)
+- Still being worked on (the stalled mark was automatic).
+- Merged: #4433 Shut Eye, #4435 Last Shot, #4434 scout drones, #4439 the land, #4441 people and laws, #4444 the Fall Line,
+  #4446 flying to the other suns, #4448 the foundry, #4449 rulers at home taking up a law.
+- Open, merging in this order as their checks pass: #4453 silence (Powers), #4451 the talks, #4454 the Roll's calls and theft,
+  #4455 the ones under the line and the Still, #4456 the ending.
+- Next: the prison on the Guttering's edge, then the piece on Pangaea.
 - Lore: Andy's two approved paragraphs are in Lore.md.
