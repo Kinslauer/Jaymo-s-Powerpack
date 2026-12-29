@@ -1198,13 +1198,15 @@ public final class ZFighterLineage {
 			e -> e instanceof LivingEntity living && living.isAlive() && !(e instanceof Enemy) && !(e instanceof ArmorStand) && e != player,
 			HEAL_RANGE * HEAL_RANGE);
 		LivingEntity target = aimed != null && aimed.getEntity() instanceof LivingEntity living ? living : player;
-		if (target.getHealth() >= target.getMaxHealth() && com.jaymospowers.core.Fractures.broken(target) == 0
+		if (target.getHealth() >= target.getMaxHealth() && com.jaymospowers.core.Fractures.broken(target) == 0 && !com.jaymospowers.core.Silence.is(target)
 			|| !ZFighterPower.spend(player, live, HEAL_KI)) {
 			return false;
 		}
 		target.heal(HEAL);
 		// sets broken bones too (only a Verdant's own body regrows what's lost)
 		com.jaymospowers.core.Fractures.heal(target);
+		// and wakes a gift that's been silenced
+		com.jaymospowers.core.Silence.cure(target);
 		ServerLevel level = player.level();
 		level.sendParticles(ParticleTypes.HAPPY_VILLAGER, target.getX(), target.getY() + target.getBbHeight() * 0.6, target.getZ(), 12, 0.4, 0.5,
 			0.4, 0.05);
