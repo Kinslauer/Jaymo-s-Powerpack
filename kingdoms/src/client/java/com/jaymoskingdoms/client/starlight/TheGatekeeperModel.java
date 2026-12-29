@@ -2,6 +2,7 @@ package com.jaymoskingdoms.client.starlight;
 
 import com.jaymoskingdoms.client.starlight.anim.TheGatekeeperAnimation;
 import com.jaymoskingdoms.starlight.boss.FalseGatekeeper;
+import com.jaymoskingdoms.starlight.boss.GatekeeperLastSpells;
 import com.jaymoskingdoms.starlight.boss.TheGatekeeper;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.animation.AnimationDefinition;
@@ -20,7 +21,7 @@ import net.minecraft.world.entity.HumanoidArm;
 class TheGatekeeperModel extends EntityModel<GatekeeperState> implements ArmedModel<GatekeeperState> {
 	private final ModelPart root, body, head, leftArm, rightArm, leftHand, rightHand, leftLeg, rightLeg;
 	private final KeyframeAnimation sit, stand, talk, run, block;
-	private final KeyframeAnimation[] moves = new KeyframeAnimation[44];
+	private final KeyframeAnimation[] moves = new KeyframeAnimation[51];
 
 	TheGatekeeperModel(ModelPart mesh) {
 		super(mesh);
@@ -56,7 +57,7 @@ class TheGatekeeperModel extends EntityModel<GatekeeperState> implements ArmedMo
 		this.moves[TheGatekeeper.LONG_DARK] = bake(TheGatekeeperAnimation.MAGIC);
 		this.moves[TheGatekeeper.VOLLEY] = bake(TheGatekeeperAnimation.MAGIC);
 		for (int spell : new int[] {TheGatekeeper.IMAGES, TheGatekeeper.SHACKLES, TheGatekeeper.CAGE, TheGatekeeper.VORTEX, TheGatekeeper.LEVITATE, TheGatekeeper.HELLFIRE,
-			TheGatekeeper.DOMINATE}) {
+			TheGatekeeper.DOMINATE, TheGatekeeper.STASIS}) {
 			this.moves[spell] = bake(TheGatekeeperAnimation.MAGIC);
 		}
 		this.moves[FalseGatekeeper.SONIC] = bake(TheGatekeeperAnimation.MAGIC);
@@ -123,6 +124,21 @@ class TheGatekeeperModel extends EntityModel<GatekeeperState> implements ArmedMo
 				this.reels(state.ageInTicks - g.moveAt, state.ageInTicks);
 			} else if (move == TheGatekeeper.DECREE) {
 				this.decrees(state.ageInTicks - g.moveAt);
+			} else if (move == TheGatekeeper.RAY) {
+				// (Blast's, held longer)
+				float t = state.ageInTicks - g.moveAt;
+				this.aims(t < GatekeeperLastSpells.RAY_OUT ? t * TheGatekeeper.BLAST_OUT / GatekeeperLastSpells.RAY_OUT : t - GatekeeperLastSpells.RAY_OUT + TheGatekeeper.BLAST_OUT, state.ageInTicks);
+			} else if (move == TheGatekeeper.EDICT) {
+				// (Decree's: his hand stays up till the last bell)
+				this.decrees(Math.min(state.ageInTicks - g.moveAt, 14.0F) + Math.max(0.0F, state.ageInTicks - g.moveAt - GatekeeperLastSpells.EDICT_SAID + 14.0F));
+			} else if (move == TheGatekeeper.PETRIFY) {
+				this.stares(state.ageInTicks - g.moveAt, state.ageInTicks);
+			} else if (move == TheGatekeeper.UNMAKE) {
+				this.unmakes(state.ageInTicks - g.moveAt, state.ageInTicks);
+			} else if (move == TheGatekeeper.GODSUN) {
+				this.raises(state.ageInTicks - g.moveAt);
+			} else if (move == TheGatekeeper.ASCEND) {
+				this.ascends(state.ageInTicks - g.moveAt, state.ageInTicks);
 			} else if (move == TheGatekeeper.WREATHE) {
 				this.wreathes(state.ageInTicks - g.moveAt, state.ageInTicks);
 			} else if (move == TheGatekeeper.CROWN) {
@@ -250,6 +266,59 @@ class TheGatekeeperModel extends EntityModel<GatekeeperState> implements ArmedMo
 		this.leftArm.xRot += (up + said) * 0.25F * left;
 		this.body.yRot += (-up * 0.2F + said * 0.2F) * left;
 		this.head.xRot -= (up * 0.2F - said * 0.1F) * left;
+	}
+
+	/** Petrify: both hands up at his hood, then thrown wide as he leans out and looks at them. */
+	private void stares(float t, float age) {
+		float looks = ease(GatekeeperLastSpells.PETRIFY_OUT - 3.0F, GatekeeperLastSpells.PETRIFY_OUT, t), left = 1.0F - ease(GatekeeperLastSpells.PETRIFY_OUT + 9.0F, GatekeeperLastSpells.PETRIFY_OUT + 18.0F, t);
+		float up = ease(0.0F, 14.0F, t) * (1.0F - looks), shakes = Mth.sin(age * 1.9F) * 0.03F * up;
+		this.rightArm.xRot -= (up * 2.2F + looks * 0.5F) * left + shakes;
+		this.leftArm.xRot -= (up * 2.2F + looks * 0.5F) * left - shakes;
+		this.rightArm.yRot -= up * 0.45F * left;
+		this.leftArm.yRot += up * 0.45F * left;
+		this.rightArm.zRot += looks * 1.1F * left;
+		this.leftArm.zRot -= looks * 1.1F * left;
+		this.body.xRot += (looks * 0.28F - up * 0.1F) * left;
+		this.head.xRot += (up * 0.4F - looks * 0.3F) * left;
+	}
+
+	/** Unmake: an open hand held out over what's to go, then shut and drawn back to him. */
+	private void unmakes(float t, float age) {
+		float shut = ease(GatekeeperLastSpells.UNMAKE_OUT - 2.0F, GatekeeperLastSpells.UNMAKE_OUT + 2.0F, t), left = 1.0F - ease(GatekeeperLastSpells.UNMAKE_OUT + 6.0F, GatekeeperLastSpells.UNMAKE_OUT + 14.0F, t);
+		float out = ease(0.0F, 12.0F, t) * (1.0F - shut), shakes = Mth.sin(age * 2.1F) * 0.04F * out;
+		this.rightArm.xRot -= (out * 1.75F + shut * 1.2F) * left + shakes;
+		this.rightArm.yRot -= shut * 0.8F * left;
+		this.rightArm.zRot += out * 0.3F * left;
+		this.leftArm.xRot += (out * 0.3F + shut * 0.1F) * left;
+		this.body.yRot += (shut * 0.35F - out * 0.25F) * left;
+		this.head.xRot += shut * 0.2F * left;
+	}
+
+	/** Godsun: both hands lift it, slowly, till it's over him. */
+	private void raises(float t) {
+		float left = 1.0F - ease(GatekeeperLastSpells.GODSUN_OUT + 9.0F, GatekeeperLastSpells.GODSUN_OUT + 19.0F, t), up = ease(0.0F, GatekeeperLastSpells.GODSUN_OUT, t) * left;
+		this.rightArm.xRot -= up * 2.6F;
+		this.leftArm.xRot -= up * 2.6F;
+		this.rightArm.zRot -= up * 0.55F;
+		this.leftArm.zRot += up * 0.55F;
+		this.body.xRot -= up * 0.15F;
+		this.head.xRot -= up * 0.55F;
+	}
+
+	/** Ascension: bent over it, then up with his chest out and his arms down and wide while he grows. */
+	private void ascends(float t, float age) {
+		float end = GatekeeperLastSpells.ASCEND_OUT + 26.0F, opens = ease(GatekeeperLastSpells.ASCEND_OUT - 4.0F, GatekeeperLastSpells.ASCEND_OUT + 6.0F, t), left = 1.0F - ease(end - 8.0F, end, t);
+		float bent = ease(0.0F, 10.0F, t) * (1.0F - opens), shakes = Mth.sin(age * 2.3F) * 0.03F * (bent + opens * left);
+		this.rightArm.xRot -= bent * 1.1F - opens * 0.35F * left + shakes;
+		this.leftArm.xRot -= bent * 1.1F - opens * 0.35F * left - shakes;
+		this.rightArm.yRot -= bent * 0.9F;
+		this.leftArm.yRot += bent * 0.9F;
+		this.rightArm.zRot += opens * 0.75F * left;
+		this.leftArm.zRot -= opens * 0.75F * left;
+		this.body.xRot += bent * 0.4F - opens * 0.22F * left;
+		this.head.xRot += bent * 0.4F - opens * 0.3F * left;
+		this.leftLeg.zRot -= opens * 0.12F * left;
+		this.rightLeg.zRot += opens * 0.12F * left;
 	}
 
 	/** His Power Absorber: feet apart and arms spread low, palms open to it; then he folds round what he's taken, throws it out, and hangs there spent. */

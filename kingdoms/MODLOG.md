@@ -32160,3 +32160,21 @@ Built; not played.
 
 - **Who has them** (Jaymo's Powers' rings of power): a patron's champion may leave that patron's ring (1 in 3), a cryptbound revenant one of the nine dead kings' (1 in 4, always cursed), and Halvard the Hollow the Unseen Band when he falls for good. The first two only for a player's kill, and all only while that ring isn't out in the world.
 - `PowersCompat.ringFalls`, called from `PatronChampions`, `barrow/Revenant` and `GreatNecromancer`; a loading hint. Game test `PowerRingTests` (the call, the shares and the curses). Not played.
+
+## 0.27.19 (2026-12-29): the Gatekeeper's last seven spells (#4390)
+
+- **From the black wreath's suit on** (Andy's picks) he has the Disintegration Ray, Unmake, and **one of three that stop you**: Temporal Stasis, Edict or Petrify. **The Kingslayer** has Godsun and Ascension too. You read each one's name, and never two within seven seconds.
+  - **Disintegration Ray:** a red line follows you, then stops. Step out of it, or put a wall between you: it takes a third of your whole life whatever you wear (a fifth in Hearth).
+  - **Temporal Stasis:** a wide mark where you stand. Off it in 1.2 seconds, or you and every arrow there stop.
+  - **Edict:** three bells. Be still at the third, and it isn't meant for you.
+  - **Petrify:** it's drawn on the ground before him. Out of it, behind him, or behind something.
+  - **Unmake:** he erases a monster near you, or a false self of his. It mends him and hurts whoever's within four blocks, so kill it first or get away from it. Never a pet, a villager, a horse, a golem, or anything named.
+  - **Godsun:** a small sun over him burns whoever it can see for eight seconds. Find shade, or fire resistance. It lights no blocks.
+  - **Ascension:** he grows, and hits a third harder for 15 seconds, but he can't parry while he's that big.
+- What holds you still holds you for no more than a second and a half, and you can still strike, guard and eat.
+- `GatekeeperLastSpells`, poses in `TheGatekeeperModel`, `GatekeeperLastSpellTests`. Not played.
+
+## 0.27.20 (2026-12-29): Beating the Gatekeeper in earnest gives his Rig finish (#4385)
+
+- **Beat him when he fights in earnest** and his finish is yours at Powers' Rig Forge, before you say whether he lives (`TheGatekeeper.die`, `PowersCompat.gatekeeperBeaten`). His usual trial doesn't give it. Without Powers nothing changes.
+- Checked in `GatekeeperTests`, at the end of his real fight.

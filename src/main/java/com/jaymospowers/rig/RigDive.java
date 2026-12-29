@@ -73,8 +73,8 @@ public final class RigDive {
 		// launch upward
 		player.setDeltaMovement(0.0, UP_SPEED, 0.0);
 		player.syncVelocity = true;
-		MagicFx.ring(level, player.position().add(0.0, 0.1, 0.0), RING, RigActives.FLAME_COLOR);
-		MagicFx.blast(level, player.position().add(0.0, 0.3, 0.0), 1.5F, RigActives.FLAME_HOT);
+		MagicFx.ring(level, player.position().add(0.0, 0.1, 0.0), RING, RigFinish.fx(player, RigActives.FLAME_COLOR));
+		MagicFx.blast(level, player.position().add(0.0, 0.3, 0.0), 1.5F, RigFinish.fx(player, RigActives.FLAME_HOT));
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, 1.0F, 0.5F);
 		RigMind.sayAlways(player, "meteor", 1.8F);
 	}

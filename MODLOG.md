@@ -21077,3 +21077,17 @@ Built, and its test passes; not seen in play. The name may still change (`lang/p
 - **Every ring wakes** when you're hurt to below a quarter health: four more hearts and quick healing for 10 seconds, once a Minecraft day.
 - Emberheart in bastion treasure, Calm Sea in sunken palaces and buried treasure, High Wind in harpy nests and End city treasure (1 chest in 12); the rest come with Jaymo's Kingdoms.
 - `baubles/rings/` (PowerRing, PowerRingItem, PowerRings, RingEffects, three mixins), `Baubles.RING_SLOTS`; docs/Power-Rings.md; credits screen, LICENSE and pack page. Game tests in `PowerRingTests`. Not played: the look on the hand, the chest rates and the balance are unseen.
+
+## 0.40.16 (2026-12-29): the Gatekeeper's ray on a body (#4390)
+
+- His Disintegration Ray (Kingdoms) takes its share of the whole body and no one part, and isn't halved for players: it's a share of their life already. Tags `jaymospowers:spreads` and `keeps_pace`.
+
+## 0.40.17 (2026-12-29): The Gatekeeper's Rig finish, with his cowl and cloak (#4385)
+
+- **A fifth finish at the Rig Forge, "Gatekeeper"** (`rig/RigFinish.GATEKEEPER`): dark gunmetal over the whole suit, thin white seams along the plates' lower edges, two white slits for eyes, white jets and no light on the chest. It's yours once you've beaten the Gatekeeper when he fights in earnest (Kingdoms calls `RigFinish.beatGatekeeper`), whatever you wore; everything in creative.
+- **His cowl and cloak come with it** (client `rig/RigKeeperCloak`): the cloak hangs from the Core as cloth (`ClothCape`) and the cowl stands over the Helm. They come down once their piece is built. Raise the faceplate, or take the Helm off, and the cowl drops onto the shoulders. A worn backpack or another cape takes the cloak's place.
+- **All it does is white too**, as if you'd picked white lights at the Forge (`RigFinish.fx`): beams, bolts, thruster flames and trails, rings, drones, the Woven suit's shockwave, the back rig (`back_lights.png`) and the Octo arms. An Octo Core strapped on the back or a Reactor Implant in this finish counts. Pick another lights' colour at the Forge and they all take that. Every other finish looks as it did.
+- Not changed by it: overcharge and absorb gold, the helmet's display, Minecraft's own flames and sparks, the HD flash at the Unibeam's mouth (the beam is white already) and the HD thruster and missile bursts (their colours are baked in), and the Forge, stand and implant machines.
+- It covers the plates and the second colour, so those paints don't show under it. A lights' colour and a trim paint do.
+- Painted by `tools/gen_rig_finishes.py` (`finish_gatekeeper*.png`, `gatekeeper_cloak.png`), all our own.
+- Built, and the real boxes and textures drawn outside the game (`art/gatekeeper_rig_finish-render.png`). Not seen in the game.

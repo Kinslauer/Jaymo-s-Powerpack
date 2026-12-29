@@ -123,7 +123,8 @@ public class TheGatekeeper extends StarlightBoss {
 	public static final int STEP_BACK = 1, JUMP_START = 2, JUMP_TRANSITION = 3, JUMP_END = 4, SWORD = 5, GREATSWORD = 6, HAMMER = 7,
 		DASH = 8, GREATSWORD_COMBO = 9, BOW = 10, BOW_COMBO = 11, CAST_FIREBALL = 12, TELEPORT = 13, EAT = 14, EAT_FAIL = 15, SEIZE = 16, STALK = 17, BURST = 18,
 		UNMASK = 19, CALL = 20, ABSORB = 24, WREATHE = 25, CROWN = 26, LONG_DARK = 27, BLAST = 28, VOLLEY = 29, STORM = 30, FIELD = 31, DECREE = 32, REEL = 33,
-		IMAGES = 34, KNEEL = 35, SHACKLES = 36, CAGE = 37, VORTEX = 38, LEVITATE = 39, SIPHON = 40, HELLFIRE = 41, TEMPEST = 42, DOMINATE = 43;
+		IMAGES = 34, KNEEL = 35, SHACKLES = 36, CAGE = 37, VORTEX = 38, LEVITATE = 39, SIPHON = 40, HELLFIRE = 41, TEMPEST = 42, DOMINATE = 43,
+		RAY = 44, STASIS = 45, EDICT = 46, PETRIFY = 47, UNMAKE = 48, GODSUN = 49, ASCEND = 50;
 	/** How far his real fight has got: in black, in white, in the black wreath's suit, and as the Kingslayer. */
 	public static final int FIRST = 0, SECOND = 1, THIRD = 2, KING = 3;
 	public static final byte EVENT_TALK = 100, EVENT_BLOCK = 101, EVENT_LASH = 102;
@@ -319,11 +320,12 @@ public class TheGatekeeper extends StarlightBoss {
 		this.setActivated(false);
 	}
 
-	/** {@code first}, and the spells of {@link GatekeeperSpells}. */
+	/** {@code first}, and the spells of {@link GatekeeperSpells} and {@link GatekeeperLastSpells}. */
 	@SuppressWarnings("unchecked")
 	private static Behaviors.Phase<TheGatekeeper>[] moves(Move... first) {
 		List<Move> all = new ArrayList<>(List.of(first));
 		all.addAll(GatekeeperSpells.moves());
+		all.addAll(GatekeeperLastSpells.moves());
 		return all.toArray(new Behaviors.Phase[0]);
 	}
 
@@ -715,11 +717,11 @@ public class TheGatekeeper extends StarlightBoss {
 
 	/**
 	 * Between moves (or not fighting) he parries everything; planted for his Power Absorber or his Force Field, or spent after either, he can't, though whoever he fought is down.
-	 * Nor when he's been brought to a knee ({@link BossPosture}): that's what it's for.
+	 * Nor when he's been brought to a knee ({@link BossPosture}): that's what it's for. Nor grown by his Ascension: he's too big to miss.
 	 */
 	protected boolean parries(DamageSource source) {
 		int move = this.behaviorState();
-		if (move == ABSORB || move == FIELD || move == REEL || BossPosture.kneeling(this)) {
+		if (move == ABSORB || move == FIELD || move == REEL || BossPosture.kneeling(this) || this.spells.ascended()) {
 			return source.getEntity() == null;
 		}
 		return source.getEntity() == null || this.getTarget() == null || this.behaviorState() == 0;
@@ -799,6 +801,14 @@ public class TheGatekeeper extends StarlightBoss {
 	List<LivingEntity> foes(ServerLevel level, AABB box) {
 		return level.getEntitiesOfClass(LivingEntity.class, box, e -> e != this && e.isAlive()
 			&& (e instanceof Player player ? fair(player) : e == this.getTarget() || e instanceof Mob mob && mob.getTarget() == this));
+	}
+
+	/** Something of his mends him, never back over what the stage he's in began at. */
+	void mends(float by) {
+		float most = this.getMaxHealth() * (this.stage() == SECOND ? UNMASKS : this.stage() == THIRD ? WREATHES : KING_HEALTH);
+		if (this.getHealth() < most) {
+			this.setHealth(Math.min(most, this.getHealth() + by));
+		}
 	}
 
 	Vec3 chest() {
@@ -1206,6 +1216,7 @@ public class TheGatekeeper extends StarlightBoss {
 		if (winner != null) {
 			// he stays down where he was beaten, and asks what's to be done with him
 			this.beatenBy = winner.getUUID();
+			PowersCompat.gatekeeperBeaten(winner);
 			this.setStage(KING);
 			this.talks(winner);
 		} else {
@@ -2435,6 +2446,12 @@ public class TheGatekeeper extends StarlightBoss {
 				g.setHealth(Math.max(1.0F, g.getMaxHealth() * KING_HEALTH * Math.min(1.0F, (t - CROWN_FORMS + 1) / 20.0F)));
 			}
 		}
+
+		/** The first thing he does with it, where there's room. */
+		@Override
+		public int next(TheGatekeeper g, Behaviors<TheGatekeeper> b) {
+			return GatekeeperLastSpells.room(g) ? ASCEND : -1;
+		}
 	}
 
 	/** Both hands up, and the sky goes out over him: whoever stays in it withers. */
@@ -2535,17 +2552,17 @@ public class TheGatekeeper extends StarlightBoss {
 	// ---- the spells of the patrons he killed ----
 
 	/** A ray from his palm. He stops following them a little before it goes, and its line is drawn on the air. */
-	private static final class Blast extends Move {
+	static final class Blast extends Move {
 		private Vec3 aimed = Vec3.ZERO;
 
 		Blast() {
 			super(BLAST, 1, BLAST_OUT + 16, 240);
 		}
 
-		private static Vec3 palm(TheGatekeeper g) {
+		static Vec3 palm(TheGatekeeper g) {
 			float yaw = g.yBodyRot * Mth.DEG_TO_RAD;
 			Vec3 ahead = new Vec3(-Mth.sin(yaw), 0.0, Mth.cos(yaw)), right = new Vec3(-Mth.cos(yaw), 0.0, -Mth.sin(yaw));
-			return g.position().add(ahead.scale(0.75)).add(right.scale(0.3)).add(0.0, 1.35, 0.0);
+			return g.position().add(ahead.scale(0.75).add(right.scale(0.3)).add(0.0, 1.35, 0.0).scale(g.getScale()));
 		}
 
 		@Override

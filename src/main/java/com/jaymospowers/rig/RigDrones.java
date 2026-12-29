@@ -92,8 +92,13 @@ public final class RigDrones {
 			}
 
 			@Override
-			public void draw(ServerLevel level, Vec3 at, long t, int i) {
-				RigDrones.draw(level, at, t, i);
+			public void draw(ServerPlayer player, ServerLevel level, Vec3 at, long t, int i) {
+				RigDrones.draw(level, at, t, i, RigFinish.fx(player, CYAN), RigFinish.fx(player, LENS));
+			}
+
+			@Override
+			public int color(ServerPlayer player, int color) {
+				return RigFinish.fx(player, color);
 			}
 		});
 
@@ -232,7 +237,7 @@ public final class RigDrones {
 		crew.route.add(at);
 		crew.patrol = true;
 		crew.waypoint = 0;
-		MagicFx.ring(level, at, Vec3.atLowerCornerOf(hit.getDirection().getUnitVec3i()), 0.7F, CYAN, 12);
+		MagicFx.ring(level, at, Vec3.atLowerCornerOf(hit.getDirection().getUnitVec3i()), 0.7F, RigFinish.fx(player, CYAN), 12);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.8F, 1.4F);
 		player.sendOverlayMessage(Component.translatable("message.jaymospowers.rig_picks.drone.mark", crew.route.size(), ROUTE_MAX).withStyle(ChatFormatting.AQUA));
 	}
@@ -256,13 +261,13 @@ public final class RigDrones {
 				Vec3 at = HiveSwarm.freeAt(KIT, player, i);
 				if (at != null && at.distanceToSqr(player.position()) <= MEND_RANGE * MEND_RANGE) {
 					near++;
-					player.level().sendParticles(MagicFx.spark(LENS, 0.3F), at.x, at.y - 0.2, at.z, 1, 0.1, 0.1, 0.1, 0.0);
+					player.level().sendParticles(MagicFx.spark(RigFinish.fx(player, LENS), 0.3F), at.x, at.y - 0.2, at.z, 1, 0.1, 0.1, 0.1, 0.0);
 				}
 			}
 			if (near > 0) {
 				player.heal(near * MEND_EACH);
 				Vec3 body = player.position().add(0.0, 1.0, 0.0);
-				player.level().sendParticles(MagicFx.mote(CYAN, 0.4F), body.x, body.y, body.z, 3, 0.3, 0.5, 0.3, 0.0);
+				player.level().sendParticles(MagicFx.mote(RigFinish.fx(player, CYAN), 0.4F), body.x, body.y, body.z, 3, 0.3, 0.5, 0.3, 0.0);
 			}
 		}
 	}
@@ -386,16 +391,20 @@ public final class RigDrones {
 	 * then, and a glyph.
 	 */
 	public static void draw(ServerLevel level, Vec3 at, long t, int i) {
-		level.sendParticles(MagicFx.mote(CYAN, 0.55F), at.x, at.y, at.z, 1, 0.02, 0.02, 0.02, 0.0);
+		draw(level, at, t, i, CYAN, LENS);
+	}
+
+	private static void draw(ServerLevel level, Vec3 at, long t, int i, int color, int lens) {
+		level.sendParticles(MagicFx.mote(color, 0.55F), at.x, at.y, at.z, 1, 0.02, 0.02, 0.02, 0.0);
 		double spin = t * 0.9 + i;
 		double rx = Math.cos(spin) * 0.24, rz = Math.sin(spin) * 0.24;
 		level.sendParticles(MagicFx.mote(HULL_DARK, 0.3F), at.x + rx, at.y + 0.12, at.z + rz, 1, 0.0, 0.0, 0.0, 0.0);
 		level.sendParticles(MagicFx.mote(HULL_DARK, 0.3F), at.x - rx, at.y + 0.12, at.z - rz, 1, 0.0, 0.0, 0.0, 0.0);
 		if ((t + i) % 4 == 0) {
-			level.sendParticles(MagicFx.spark(LENS, 0.3F), at.x, at.y - 0.1, at.z, 1, 0.04, 0.04, 0.04, 0.0);
+			level.sendParticles(MagicFx.spark(lens, 0.3F), at.x, at.y - 0.1, at.z, 1, 0.04, 0.04, 0.04, 0.0);
 		}
 		if ((t + i * 5L) % 20 == 0) {
-			level.sendParticles(MagicFx.rune(CYAN, 0.35F), at.x, at.y + 0.3, at.z, 1, 0.05, 0.05, 0.05, 0.0);
+			level.sendParticles(MagicFx.rune(color, 0.35F), at.x, at.y + 0.3, at.z, 1, 0.05, 0.05, 0.05, 0.0);
 		}
 	}
 
