@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-29 10:31). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-29 11:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,9 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4397 the Solmeri say why they came, and space by eye (Powers, Kingdoms, 2026-12-29)
+- [ ] #4394 the Gatekeeper's combinations (Kingdoms, 2026-12-29)
+- [ ] #4393 other Overworlds - the Hush, the Latchlight and the Waydial (Powers, Kingdoms, 2026-12-29)
 - [ ] #4390 the Gatekeeper's ray on a body (Powers, Kingdoms, 2026-12-29)
 - [ ] #4388 twenty rings of power (Powers, Kingdoms, 2026-12-29)
 - [ ] #4383 The four wreaths villains had first can call you too (Powers, 2026-12-29)
@@ -81,10 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4304 The Whole Sky - Wind Control's god-tier ultimate (Powers, 2026-12-27)
 - [ ] #4303 Deadwater and the Red Harvest - two more god-tier ultimates (Powers, 2026-12-27)
 - [ ] #4302 Stillwinter - Cryokinesis' god-tier ultimate (Powers, 2026-12-27)
-- [ ] #4301 the Singularity packs the ground round what it caught (Powers, 2026-12-27)
-- [ ] #4300 the Dying Star - Gravity's god-tier ultimate (Powers, 2026-12-27)
-- [ ] #4299 Heaven's Armoury - a Divine-born Arsenal user's ultimate (Powers, 2026-12-27)
-- …and 1601 older ones.
+- …and 1604 older ones.
 
 ## Health
 
