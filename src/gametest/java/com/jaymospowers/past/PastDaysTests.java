@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.Vec3;
 
 /** The Overworld's days are kept as they were ({@link PastDays}, {@link PastStore}, {@link PastSection}). */
 public final class PastDaysTests {
@@ -164,8 +165,8 @@ public final class PastDaysTests {
 		helper.onEachTick(() -> {
 			if (past.getGameTime() % 20 == 0 && PastVisits.day(slot) == day) {
 				PastVisits.open(level.getServer(), day);
-				PastVisits.keep(past, step.getCenter());
-				PastVisits.keep(past, nowhere.getCenter());
+				PastVisits.keep(past, Vec3.atCenterOf(step));
+				PastVisits.keep(past, Vec3.atCenterOf(nowhere));
 			}
 		});
 		helper.succeedWhen(() -> {
