@@ -60,7 +60,7 @@ public final class Comings {
 
 	/** A temple victory brings the next fall forward, with its full warning and no second world. */
 	public static String offering(MinecraftServer server, String cause) {
-		if (Incursion.falling(server) || ShoreCradle.stayed(server) || !quiet(server)) {
+		if (Incursion.falling(server) || ShoreCradle.stayed(server) || LastIncursion.over(server) || !quiet(server)) {
 			return "busy";
 		}
 		ServerLevel home = server.overworld();
@@ -96,7 +96,7 @@ public final class Comings {
 	}
 
 	static void tick(MinecraftServer server) {
-		if (server.getTickCount() % COUNT != 0 || ShoreCradle.stayed(server) || server.getPlayerList().getPlayers().isEmpty()) {
+		if (server.getTickCount() % COUNT != 0 || ShoreCradle.stayed(server) || LastIncursion.over(server) || server.getPlayerList().getPlayers().isEmpty()) {
 			return;
 		}
 		ServerLevel home = server.overworld();
@@ -131,7 +131,7 @@ public final class Comings {
 			if (sudden) {
 				Incursion.unwarned(server, target);
 			}
-			if (Pace.two(server, random)) {
+			if (!LastIncursion.active(server) && Pace.two(server, random)) {
 				home.setAttached(SECOND, SECOND_LEAST + random.nextInt(SECOND_MORE));
 			}
 		}
@@ -140,6 +140,10 @@ public final class Comings {
 	/** With one falling: on toward the second, if there's to be one. */
 	static void second(MinecraftServer server, RandomSource random) {
 		ServerLevel home = server.overworld();
+		if (LastIncursion.active(server)) {
+			home.removeAttached(SECOND);
+			return;
+		}
 		Integer in = home.getAttached(SECOND);
 		if (in == null) {
 			return;
@@ -165,6 +169,14 @@ public final class Comings {
 			return Incursion.NONE;
 		}
 		int target = worlds.get(random.nextInt(worlds.size()));
+		if (target == SpaceFlight.HOME && LastIncursion.due(server)) {
+			if (!Incursion.begin(server, target, Incursion.Kind.LIVING)) {
+				return Incursion.NONE;
+			}
+			LastIncursion.begin(server);
+			Pace.came(server);
+			return target;
+		}
 		// (there's only the one Wroth)
 		boolean wroth = random.nextInt(WROTH) == 0 && worlds != shore && Incursion.all(server).stream().noneMatch(s -> s.what() == Incursion.Kind.WROTH);
 		if (!Incursion.begin(server, target, wroth ? Incursion.Kind.WROTH : random.nextBoolean() ? Incursion.Kind.LIVING : Incursion.Kind.DEAD)) {

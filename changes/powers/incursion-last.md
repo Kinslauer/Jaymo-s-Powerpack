@@ -1,0 +1,3 @@
+# The last incursion
+
+Once four worlds have been lost, the next incursion targeting the Overworld before the lands join becomes the last incursion (`LastIncursion`; operators can also start it with `/incursion start home last`). No paired second incursion runs beside it, and its people know it is the last too: the world is tougher to push or break (1.4×), its champions have 1.6× health and call out on sight, more soldiers turn out in the streets, and raids come twice as fast with bombers and landing parties arriving together on the last day. Winning (pushing it away, breaking it, or stilling its heart) ends incursions for good. Losing seals the joined land permanently, closing both Oskar's way back and the Gatekeeper's / World Making's way back for that ending.

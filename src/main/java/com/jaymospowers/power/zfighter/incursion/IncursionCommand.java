@@ -43,7 +43,8 @@ final class IncursionCommand {
 				.executes(c -> start(c.getSource(), StringArgumentType.getString(c, "world"), Incursion.Kind.LIVING))
 				.then(Commands.literal("living").executes(c -> start(c.getSource(), StringArgumentType.getString(c, "world"), Incursion.Kind.LIVING)))
 				.then(Commands.literal("dead").executes(c -> start(c.getSource(), StringArgumentType.getString(c, "world"), Incursion.Kind.DEAD)))
-				.then(Commands.literal("wroth").executes(c -> start(c.getSource(), StringArgumentType.getString(c, "world"), Incursion.Kind.WROTH)))))
+				.then(Commands.literal("wroth").executes(c -> start(c.getSource(), StringArgumentType.getString(c, "world"), Incursion.Kind.WROTH)))
+				.then(Commands.literal("last").executes(c -> startLast(c.getSource(), StringArgumentType.getString(c, "world"))))))
 			.then(Commands.literal("near").then(Commands.argument("percent", IntegerArgumentType.integer(0, 100))
 				.then(world().executes(c -> near(c.getSource(), IntegerArgumentType.getInteger(c, "percent"), named(c))))
 				.executes(c -> near(c.getSource(), IntegerArgumentType.getInteger(c, "percent"), Incursion.state(c.getSource().getServer())))))
@@ -149,6 +150,18 @@ final class IncursionCommand {
 		}
 		if (!Incursion.begin(source.getServer(), world, kind)) {
 			source.sendFailure(Component.literal("Two are falling already, or one is on that world, or it's the Wroth and it's falling, or that world is gone (/incursion restore brings lost worlds back)."));
+			return 0;
+		}
+		return status(source);
+	}
+
+	private static int startLast(CommandSourceStack source, String name) {
+		if (!"home".equals(name)) {
+			source.sendFailure(Component.literal("The last incursion can only fall on home."));
+			return 0;
+		}
+		if (!LastIncursion.start(source.getServer())) {
+			source.sendFailure(Component.literal("Nothing can be falling already, and the Overworld must not have joined yet."));
 			return 0;
 		}
 		return status(source);

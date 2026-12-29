@@ -79,7 +79,7 @@ public final class SkyTalk {
 	}
 
 	/** How the sky stands ({@link PowersCompat#skyWord}). */
-	record Sky(int stage, int target, int kind, int lost, int how, int lastTarget, int lastKind, int since, boolean joined, int left, int step, boolean gone, int many) {
+	record Sky(int stage, int target, int kind, int lost, int how, int lastTarget, int lastKind, int since, boolean joined, int left, int step, boolean gone, int many, int lastOne) {
 		/** Another world is falling on ours. */
 		boolean falling() {
 			return this.stage > 0 && this.target == HOME;
@@ -125,7 +125,7 @@ public final class SkyTalk {
 		int[] w = PowersCompat.skyWord(level.getServer());
 		return w == null || w.length < 8 ? null : new Sky(w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7], w.length > 8 && w[8] != 0,
 			w.length > 9 ? w[9] : 0, w.length > 10 ? w[10] : 0, w.length > 11 && w[11] != 0,
-			w.length > 12 ? w[12] : w[0] > 0 ? 1 : 0);
+			w.length > 12 ? w[12] : w[0] > 0 ? 1 : 0, w.length > 13 ? w[13] : 0);
 	}
 
 	/** The sky as {@code who} could speak of it: they live under it, and something is falling or lately was; else null. */
@@ -220,7 +220,7 @@ public final class SkyTalk {
 		if (sky != null && sky.falling()) {
 			falling(player, v, sky, asked, choices);
 		} else if (sky != null && sky.joined()) {
-			joined(player, v, asked, choices);
+			joined(player, v, sky, asked, choices);
 		} else if (sky != null && sky.after()) {
 			after(player, v, sky, asked, choices);
 		} else if (sky != null) {
@@ -281,6 +281,9 @@ public final class SkyTalk {
 		}
 		if (sky.many() > 1) {
 			ask(player, v, asked, choices, "two", () -> line(v, "two", LINES));
+		}
+		if (sky.lastOne() == 1 || sky.lost() >= 4) {
+			ask(player, v, asked, choices, "last_one", () -> line(v, "last_one", LINES));
 		}
 		if (sky.lost() > 0) {
 			ask(player, v, asked, choices, "others", () -> line(v, "others", REMARKS));
@@ -369,7 +372,9 @@ public final class SkyTalk {
 			ask(player, v, asked, choices, "them", () -> line(v, "them." + ended, REMARKS));
 		}
 		ask(player, v, asked, choices, "sleep", () -> line(v, "sleep", LINES));
-		if (sky.gone()) {
+		if (sky.lastOne() == 2) {
+			ask(player, v, asked, choices, "again", () -> line(v, "again.done", REMARKS));
+		} else if (sky.gone()) {
 			ask(player, v, asked, choices, "still", () -> line(v, "gone.why", LINES));
 		} else {
 			ask(player, v, asked, choices, "again", () -> line(v, sky.step() > 0 ? "again.sooner" : "again", REMARKS));
@@ -386,9 +391,10 @@ public final class SkyTalk {
 	}
 
 	/** On the joined land (Jaymo's Powers' {@code pangaea}), for good: everybody remembers how it was, and nobody much likes the borders. */
-	private static void joined(ServerPlayer player, Villager v, Set<String> asked, List<Menus.Choice> choices) {
+	private static void joined(ServerPlayer player, Villager v, Sky sky, Set<String> asked, List<Menus.Choice> choices) {
 		for (String q : List.of("j_where", "j_before", "j_across", "j_neighbours", "j_wroth", "j_back")) {
-			ask(player, v, asked, choices, q, () -> line(v, q, LINES));
+			String key = q.equals("j_back") && sky.lastOne() == 3 ? "j_sealed" : q;
+			ask(player, v, asked, choices, q, () -> line(v, key, LINES));
 		}
 	}
 

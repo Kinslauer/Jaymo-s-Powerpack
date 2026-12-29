@@ -3,6 +3,7 @@ package com.jaymospowers.power.zfighter.farwatch;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.power.zfighter.ZFighterKingdoms;
 import com.jaymospowers.power.zfighter.ZFighterNpcs;
+import com.jaymospowers.power.zfighter.incursion.LastIncursion;
 import com.jaymospowers.power.zfighter.pangaea.PangaeaWay;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -152,7 +153,7 @@ public final class OskarsWay {
 	/** Whether Oskar has been asked, and a lord of {@code world} hasn't given their word yet. */
 	public static boolean asking(MinecraftServer server, String world) {
 		Way way = way(server);
-		return PangaeaWay.open() && way.asked() && !way.lords().contains(world) && PangaeaWay.askable(server).contains(world);
+		return PangaeaWay.open() && !LastIncursion.sealed(server) && way.asked() && !way.lords().contains(world) && PangaeaWay.askable(server).contains(world);
 	}
 
 	/** Whether the lord of {@code hold} won't hear any more of it today. */
@@ -194,7 +195,7 @@ public final class OskarsWay {
 		Way way = way(server);
 		ServerLevel level = server.overworld();
 		PathfinderMob oskar = Farwatch.ABOUT.get(Farwatch.Who.OSKAR);
-		if (!PangaeaWay.open() || way.done()) {
+		if (!PangaeaWay.open() || way.done() || LastIncursion.sealed(server)) {
 			if (about >= 0) {
 				goes(oskar);
 			}
@@ -286,7 +287,7 @@ public final class OskarsWay {
 	static List<ZFighterNpcs.Option> options(ServerPlayer player, LivingEntity npc) {
 		MinecraftServer server = player.level().getServer();
 		Way way = way(server);
-		if (!PangaeaWay.open() || way.done() || winding >= 0) {
+		if (!PangaeaWay.open() || way.done() || LastIncursion.sealed(server) || winding >= 0) {
 			return List.of();
 		}
 		if (!way.asked()) {
@@ -298,6 +299,9 @@ public final class OskarsWay {
 	/** Whether they want to hear it from him before anything else. */
 	static @Nullable Component first(ServerPlayer player) {
 		MinecraftServer server = player.level().getServer();
+		if (PangaeaWay.open() && LastIncursion.sealed(server)) {
+			return Component.translatable(KEY + "sealed");
+		}
 		return PangaeaWay.open() && !way(server).done() && !way(server).asked() ? Component.translatable(KEY + (Farwatch.roll(server).holder(Farwatch.Who.OSKAR) == 0 ? "first" : "heir")) : null;
 	}
 

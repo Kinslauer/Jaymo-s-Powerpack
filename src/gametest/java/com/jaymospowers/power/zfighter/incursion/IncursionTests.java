@@ -407,6 +407,7 @@ public final class IncursionTests {
 		final Aftermath.Last last = home.getAttached(Aftermath.LAST), ours = home.getAttached(Aftermath.OURS);
 		final Integer second = home.getAttached(Comings.SECOND);
 		final Footprint.State foot = home.getAttached(Footprint.STATE);
+		final LastIncursion.State lastIncursion = home.getAttached(LastIncursion.STATE);
 		Incursion.end(server);
 		try {
 			home.removeAttached(Survivor.GRUDGES);
@@ -417,6 +418,7 @@ public final class IncursionTests {
 			home.removeAttached(Aftermath.OURS);
 			home.removeAttached(Comings.SECOND);
 			home.removeAttached(Footprint.STATE);
+			home.removeAttached(LastIncursion.STATE);
 			test.run();
 		} finally {
 			Incursion.end(server);
@@ -429,6 +431,7 @@ public final class IncursionTests {
 			back(home, Aftermath.OURS, ours);
 			back(home, Comings.SECOND, second);
 			back(home, Footprint.STATE, foot);
+			back(home, LastIncursion.STATE, lastIncursion);
 		}
 	}
 
@@ -1180,6 +1183,54 @@ public final class IncursionTests {
 			bomber.discard();
 			cracker.discard();
 		}
+		helper.succeed();
+	}
+
+	/** After four lost worlds the next Overworld fall is the last incursion: tougher, alone, ends incursions on win, seals both ways back on loss. */
+	@GameTest
+	public void theLastIncursionComesAfterFourLostEndsThemOnWinAndSealsOnLoss(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		final net.minecraft.server.level.ServerLevel home = server.overworld();
+		keeping(server, () -> {
+			// 3 lost worlds: not due yet; 4 lost worlds: due; mending one back down to 3: not due again
+			LostWorlds.strike(server, ZFighterSpace.MOON);
+			LostWorlds.strike(server, ZFighterSpace.RUSTFALL);
+			LostWorlds.strike(server, ZFighterSpace.GLACIA);
+			check(helper, !LastIncursion.due(server), "3 lost worlds should not trigger the last incursion yet");
+			LostWorlds.strike(server, ZFighterSpace.CINDER);
+			check(helper, LastIncursion.due(server), "4 lost worlds should make the last incursion due");
+			LostWorlds.mend(server);
+			check(helper, !LastIncursion.due(server), "mending a world back below 4 should step back from the threshold");
+			LostWorlds.strike(server, ZFighterSpace.CINDER);
+			check(helper, LastIncursion.due(server), "4 lost worlds again should make it due");
+
+			// start the last incursion: active, solo (no paired second), tougher to push/break, Aftermath word reports 1
+			check(helper, LastIncursion.start(server), "the last incursion should start");
+			check(helper, LastIncursion.active(server) && LastIncursion.active(server, SpaceFlight.HOME), "the last incursion should be active over Home");
+			check(helper, !Incursion.begin(server, ZFighterSpace.VERDANT, Incursion.Kind.DEAD), "no second incursion should start beside the last incursion");
+			check(helper, LastIncursion.toughness(server, SpaceFlight.HOME) == LastIncursion.HARDER, "the last incursion should be tougher: %s", LastIncursion.toughness(server, SpaceFlight.HOME));
+			check(helper, Aftermath.word(server)[13] == 1, "Aftermath word should report active last incursion");
+
+			final float weight = Blows.PUSH * Blows.among(server) * 0.5F;
+			Blows.push(server, SpaceFlight.HOME, null, weight);
+			final float pushed = Incursion.state(server, SpaceFlight.HOME).pushed();
+			check(helper, pushed > 0.34F && pushed < 0.37F, "half a normal push should only cover ~1/1.4 on the last incursion, got %s", pushed);
+
+			// win: no more incursions ever come
+			Endings.pushedAway(server, Incursion.state(server, SpaceFlight.HOME));
+			check(helper, !LastIncursion.active(server) && LastIncursion.won(server) && LastIncursion.over(server), "winning should mark the last incursion won and over");
+			check(helper, Aftermath.word(server)[13] == 2, "Aftermath word should report won last incursion");
+			check(helper, "busy".equals(Comings.offering(server, "last_incursion_test")), "no offering should bring another incursion after winning");
+
+			// lose: seals the joined land permanently, closing both ways back
+			home.removeAttached(LastIncursion.STATE);
+			check(helper, LastIncursion.start(server), "the last incursion should start for the loss path");
+			Endings.struck(server, Incursion.state(server, SpaceFlight.HOME));
+			check(helper, !LastIncursion.active(server) && LastIncursion.sealed(server) && LastIncursion.over(server), "losing should seal the joined land and end future incursions");
+			check(helper, Aftermath.word(server)[13] == 3, "Aftermath word should report sealed last incursion");
+			check(helper, !com.jaymospowers.power.zfighter.farwatch.OskarsWay.asking(server, "nether"), "Oskar's way back should be closed when sealed");
+			check(helper, Orchestrator.wrong(server) != Orchestrator.JOINED, "the Gatekeeper's joined-land offer should be closed when sealed");
+		});
 		helper.succeed();
 	}
 }

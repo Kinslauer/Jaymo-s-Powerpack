@@ -160,6 +160,10 @@ public final class WorldPower {
 		MinecraftServer server = player.level().getServer();
 		ServerLevel level = player.level();
 		int wrong = Orchestrator.wrong(server);
+		if (com.jaymospowers.power.zfighter.pangaea.PangaeaWay.open() && LastIncursion.sealed(server)) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.world_power.sealed"));
+			return 0;
+		}
 		if (wrong == Orchestrator.JOINED) {
 			for (ServerPlayer other : server.getPlayerList().getPlayers()) {
 				if (other != player && (other.level() != level || other.distanceTo(player) > BY || !other.isShiftKeyDown())) {

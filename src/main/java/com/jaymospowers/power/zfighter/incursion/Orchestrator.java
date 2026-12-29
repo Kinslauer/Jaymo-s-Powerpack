@@ -54,9 +54,12 @@ public final class Orchestrator {
 		return wrong == NOTHING && server.overworld().getAttachedOrElse(SEEN, false) ? PAST : wrong;
 	}
 
-	/** What of his stands now. */
+	/** What of his stands now. Once the last incursion has sealed the joined land, his way back is closed. */
 	public static int wrong(MinecraftServer server) {
-		return PangaeaWay.open() ? JOINED : LostWorlds.all(server) != 0 ? LOST : NOTHING;
+		if (PangaeaWay.open()) {
+			return LastIncursion.sealed(server) ? NOTHING : JOINED;
+		}
+		return LostWorlds.all(server) != 0 ? LOST : NOTHING;
 	}
 
 	/** (Asked by the Gatekeeper) whether he's dead already, wherever else he was. */
