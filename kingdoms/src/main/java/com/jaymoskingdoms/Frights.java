@@ -233,6 +233,9 @@ public final class Frights {
 	 * {@code to} until {@code until}: its own child near it goes along, always. A fright it's in already keeps its spot.
 	 */
 	static void panic(ServerLevel level, Villager v, BlockPos to, Vec3 from, long until) {
+		if (GuildHorn.steadied(v)) {
+			return;
+		}
 		Fright had = FRIGHTS.get(v.getUUID());
 		if (had != null && !had.cover()) {
 			if (had.until() < until) {

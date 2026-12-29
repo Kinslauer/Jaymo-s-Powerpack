@@ -31,7 +31,7 @@ import org.jspecify.annotations.Nullable;
  * Explored land shows its real top blocks' map colours instead ({@link HomeMapSeen}), shaded the same.
  */
 public final class HomeMapClient {
-	static final Identifier ID = JaymosPowers.id("dynamic/home_map");
+	private static final Identifier ID = JaymosPowers.id("dynamic/home_map");
 	/** The open sea past the mapped top, and the ball's underside (Dege: "deep ocean"). */
 	static final int DEEP_RGB = 0x1A3570;
 	/** Ground higher than this over the sea is snow, as in Cubism. */
@@ -55,6 +55,8 @@ public final class HomeMapClient {
 	private static HomeMap.@Nullable Picture picture;
 	private static @Nullable Biome[] biomes = new Biome[0];
 	private static @Nullable DynamicTexture texture;
+	/** Whether explored land has been painted into {@link #texture} that the graphics card hasn't been sent yet. */
+	private static boolean unsent;
 	/** The real colour of each explored texel (0xFF and rgb), 0 where unexplored ({@link HomeMapSeen}). */
 	private static final int[] SEEN = new int[HomeMap.SIZE * HomeMap.SIZE];
 	/** The real towns' lights ({@link HomeMapTowns}): each one's way out from home's middle (x, y, z) and its size (1 to 4). */
@@ -79,6 +81,18 @@ public final class HomeMapClient {
 	/** Whether home's real land is ready to draw. */
 	static boolean ready() {
 		return ready;
+	}
+
+	/**
+	 * The map's texture, for drawing it (while {@link #ready}): what's been explored since it was last drawn goes to the
+	 * graphics card now, so ask for it only when home's ball really is about to be drawn, before the frame's drawing starts.
+	 */
+	static Identifier sheet() {
+		if (unsent && texture != null) {
+			texture.upload();
+			unsent = false;
+		}
+		return ID;
 	}
 
 	/**
@@ -123,13 +137,18 @@ public final class HomeMapClient {
 		java.util.Arrays.fill(SEEN, 0);
 		picture = null;
 		texture = null;
+		unsent = false;
 		if (ready) {
 			ready = false;
 			Minecraft.getInstance().getTextureManager().release(ID);
 		}
 	}
 
-	/** Explored texels' real colours: kept, and painted in at once if the map is up. */
+	/**
+	 * Explored texels' real colours: kept, and painted in at once if the map is up. The painted map isn't sent to the graphics
+	 * card here but when home is next drawn ({@link #sheet}): these come every few seconds as chunks load, on the ground too
+	 * where the ball is never seen, and Andy's spark profile of 2026-12-28 had the game's thread wait 1.8 s of 95 on sending it.
+	 */
 	private static void seen(HomeMapSeen.Seen message) {
 		HomeMap.Picture map = picture;
 		DynamicTexture painted = texture;
@@ -145,7 +164,7 @@ public final class HomeMapClient {
 			}
 		}
 		if (painted != null) {
-			painted.upload();
+			unsent = true;
 		}
 	}
 
@@ -173,6 +192,7 @@ public final class HomeMapClient {
 		Minecraft.getInstance().getTextureManager().register(ID, made);
 		HomeMapClient.picture = picture;
 		texture = made;
+		unsent = false; // a new texture is sent as it's made
 		ready = true;
 	}
 

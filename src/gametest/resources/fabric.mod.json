@@ -35,6 +35,7 @@
 			"com.jaymospowers.test.EarlyGunTests",
 			"com.jaymospowers.test.SalvageTests",
 			"com.jaymospowers.test.TinkeringTests",
+			"com.jaymospowers.test.RetiredGearTests",
 			"com.jaymospowers.fight.SwingTests",
 			"com.jaymospowers.fight.FistTests",
 			"com.jaymospowers.fight.LinkTests",

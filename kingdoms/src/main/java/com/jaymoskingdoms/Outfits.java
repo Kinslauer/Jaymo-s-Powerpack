@@ -304,7 +304,7 @@ public final class Outfits {
 			return;
 		}
 		ItemStack sword = folk.getMainHandItem();
-		String metal = sword.is(Items.DIAMOND_SWORD) ? "diamond" : sword.is(Items.NETHERITE_SWORD) ? "netherite" : sword.is(Items.IRON_SWORD) ? "iron" : null;
+		String metal = sword.is(Items.NETHERITE_SWORD) ? "netherite" : sword.is(Items.IRON_SWORD) ? "iron" : null;
 		if (metal == null) {
 			return;
 		}

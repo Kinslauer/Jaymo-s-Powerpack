@@ -3,6 +3,9 @@
   "values": [
     "jaymoskingdoms:captains_tusk",
     "jaymoskingdoms:journal",
+    "jaymoskingdoms:compass_seal",
+    "jaymoskingdoms:watch_seal",
+    "jaymoskingdoms:syndicate_seal",
     {
       "id": "jaymoskingdoms:static_lodestone",
       "required": false

@@ -32102,3 +32102,40 @@ Built; not played.
 
 - **If you met a townsperson's other on a falling world**, you can tell the one at home about it, once, when you ask them something. How they take it goes by what became of the other one.
 - Built; not played.
+
+## 0.27.12 (2026-12-29): cheaper night sky and sun shadows (#4379)
+
+- **Stars**: the night check for which star you're looking at worked out where all 8,870 stars are, 20 times a second. It
+  now passes over the ones too far north or south of your view on one stored number (`SkyClient#tick`, `SkyMath`). Drawing
+  them asks whether the land hides a star only for the stars on your screen (`SkyClient#render`). The same stars show and
+  are discovered.
+- **Sun and moon shadows**: a block top's 64 squares each looked toward the light. Where only air and whole blocks are in
+  the way, one look now does for the eight squares beside each other (`SunShade#shade`, `#walls`); leaves, slabs and fences
+  are still looked at square by square. The shadows are the same.
+- Both came from Andy's spark profile of 2026-12-28. Old and new sums compared outside the game on random cases; not played.
+
+## 0.27.13 (2026-12-29): your own name in the guild - a rank, a mark that shows it, a horn for your company, and the houses' seals (#4376)
+
+- **Where**: talk to the adventurers in any guild tavern or lodge (empty hand, or your mark in it) and pick "My name in the guild". Not in a house that's cold to you, nor from someone wary of you.
+- **Rank** (`GuildRank`): Fresh, Steady, Proven, Old and First Hand, at 0, 5, 15, 35 and 70 finished jobs. Every job the three houses hear of counts one: a trip or raid your party won, a bounty, a paid quest. It's beside a tavern's renown, not instead of it, and adds no damage. From Proven Hand the tavern's folk have harder work once a day (3, 4, then 5 stars, whatever the town's board is up to; `BoardWork.hard`), brought back to whoever gave it or, if they've gone, to the town's board. Adventurers who come to a tavern you're near are 1, 2, then 3 levels better. Lodges have no town behind them, so no harder work there.
+- **Guild mark**: ask for it after your first job. It changes look with your rank, from wood to gold, and chimes when it does. Adventurers who see it on you greet you by it, and congratulate you once for each step up; use it to hold it up. Lost ones are replaced free.
+- **Wayfarer's horn** (`GuildHorn`): from Steady Hand. Calls the guild members travelling with you, within 96 blocks, to your side; whatever fright is on them goes, and none takes hold for 30 seconds. A minute between blows. It heals nobody, and isn't the goat horn's rally or the recall horn.
+- **Seals** (`GuildSeals`): a charm from a house that trusts you (300 standing), one house's at a time. Gilded Compass: traders ask 8% less (1 at least). Ashborne Watch: your own people within 32 blocks take 15% less harm. Thornward Syndicate: your steps carry a quarter less far. It goes dull, and does nothing, while the house doesn't trust you, once you take another's, or on anyone else.
+- The guild ledger's page on the three houses starts with your rank. Icons are ours (`tools/guild_name_art.py`).
+- Costs one look at each player's bauble slots a second; nothing per frame.
+- **The Gatekeeper's Domination**: a monster he has turned goes for nobody but his foe. It could pick somebody else, a villager beside it say, for up to half a second at a time (`GatekeeperSpells.spares`).
+- Game tests: `GuildNameTests`. Built; not played.
+
+## 0.27.14 (2026-12-29): the Gatekeeper: white tendrils, no diamond sword (#4377)
+
+- **His tendrils** are white like the rest of his white suit, as the Quiet One's are in the Long Defence film: the ones his cloak comes apart into, the cords he lashes and seizes with, the four that carry him, and his burst (`the_gatekeeper_cloak.png`, drawn by `tools/recolour_gatekeeper.py`).
+- **No diamond sword.** His greatsword moves used one as a stand-in, as nothing fills `starlight/gatekeeper_greatsword`. He holds his iron sword for them now. What they do is the same.
+- Built; not played.
+
+## 0.27.15 (2026-12-29): no diamond blades, anywhere (#4377)
+
+- **Who held one:** an old foe back for the third time carries a netherite sword; the master of the vigilante trials, the second master of the sword school and the star isle's captain, iron.
+- **Loot and trades:** the graveyard's crypts and the Nameless Hanged give iron swords.
+- **The Bloomreaver** is made from an iron sword.
+- Diamond katanas, tachi, odachi, wakizashi, ninjato, jian, dao, dadao, sai, scimitars, arming swords and naginata become iron ones (Powers' `armory/RetiredGear`).
+- Built; not played.

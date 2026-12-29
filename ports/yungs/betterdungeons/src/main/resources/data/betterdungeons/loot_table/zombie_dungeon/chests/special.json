@@ -142,7 +142,7 @@
         {
           "type": "minecraft:item",
           "weight": 1,
-          "name": "minecraft:diamond_sword"
+          "name": "minecraft:iron_sword"
         },
         {
           "type": "minecraft:item",

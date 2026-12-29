@@ -1,7 +1,7 @@
 {
   "type": "minecraft:smithing_transform",
   "addition": "#minecraft:netherite_tool_materials",
-  "base": "jaymospowers:diamond_claymore",
+  "base": "jaymospowers:iron_claymore",
   "result": {
     "id": "jaymospowers:netherite_claymore"
   },

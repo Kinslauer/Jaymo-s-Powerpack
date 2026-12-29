@@ -21022,3 +21022,21 @@ Built, and its test passes; not seen in play. The name may still change (`lang/p
 - **They're people you know.** Each has the name and face of somebody your players have been near at home, and has led another life. This needs Kingdoms and MCA; without them they're the old fighters, who hold off until struck but can't be talked to.
 - A falling world's soldiers no longer hurt its own champions, or the people running for your ship, and the Farwatch leave both alone.
 - Built; not played.
+
+## 0.40.11 (2026-12-29): the ground no longer stutters for the planet map (#4379)
+
+- **Home's real map** (the ball you see from deep space) was sent to the graphics card again every few seconds, whenever a
+  newly loaded chunk changed a spot on it, even with nobody in space. Andy's spark profile of 2026-12-28 had the game's
+  thread wait 1.8 s of 95 on it. Explored land is still painted in as it comes, but it's sent only when the ball is about
+  to be drawn (`client/power/zfighter/sky/HomeMapClient#sheet`, used by `HighSkyClient` and `WorldsBurst`). It looks the same.
+- Checked by the PR build only; not played.
+
+## 0.40.12 (2026-12-29): no diamond blades, anywhere (#4377)
+
+- **Gone** (`armory/RetiredGear`, which already kept the Knight armour out): every diamond sword, dagger and glaive, vanilla's, the Armory's and other mods' (WeaponMod, Rogues & Warriors, Paladins & Priests, Epic Knights, Vanilla Constructs). None is in the creative tabs or JEI, no recipe makes one, and one that's in a mob's hand, an item frame, a chest you open or your own pack becomes the iron one of its kind. Its enchantments, name and share of wear stay.
+- **Smithed from iron now:** the netherite blades and the Sealing Sword. None melts back into iron (`tinkering/smeltery/Melting`).
+- **Loot and trades** (`tinkering/smithing/NoDiamondGear`, there already): the steel or iron piece that replaces diamond gear keeps its share of wear, so a worn one no longer comes out nearly broken.
+- **Who held one:** lords on Pangaea carry netherite swords, the Wroth champion iron. The Arsenal pulls no diamond blade.
+- Also gone: Epic Knights' diamond guisarme and ranseur and the diamond multitool have no recipe (each was built from a diamond sword).
+- Kept: diamond spears, axes, maces, scythes, tools and shields, the kitchen's diamond knife, and Sora's Dagger's diamond stage.
+- Built; game tests pass (`RetiredGearTests`); not played.

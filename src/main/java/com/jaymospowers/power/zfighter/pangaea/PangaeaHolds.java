@@ -452,7 +452,7 @@ public final class PangaeaHolds {
 		Item arm = lord ? switch (world) {
 			case NETHER, CINDER, WROTH -> Items.NETHERITE_AXE;
 			case SOLMERE, AETHER -> Items.GOLDEN_SWORD;
-			default -> Items.DIAMOND_SWORD;
+			default -> Items.NETHERITE_SWORD;
 		} : level.getRandom().nextInt(3) == 0 ? Items.IRON_AXE : Items.IRON_SWORD;
 		mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(arm));
 		mob.setDropChance(EquipmentSlot.MAINHAND, 0.08F);

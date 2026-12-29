@@ -156,6 +156,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// the adventurers' guild's taverns in towns, and its lodges in the wild
 		GuildTaverns.register();
 		GuildHouses.register();
+		GuildRank.register();
+		GuildSeals.register();
 		GuildFurniture.register();
 		GuildStores.register();
 		TavernLodges.register();
@@ -1408,6 +1410,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		QuickOrders.register();
 		// (Villager Legion pick c3) the recall horn: everyone of yours far and wide comes to you
 		RecallHorn.register();
+		GuildHorn.register();
 		// (Villager Legion pick c4) patrols that see a camp, a raid or a great foe send word back
 		ScoutReports.register();
 		// (pawn picks patch 2) holding a foe or pinning you, a leg up, readying and ambushes, grabbing loot mid-fight

@@ -1,7 +1,7 @@
 {
   "type": "minecraft:smithing_transform",
   "addition": "#minecraft:netherite_tool_materials",
-  "base": "jaymospowers:diamond_machete",
+  "base": "jaymospowers:iron_machete",
   "result": {
     "id": "jaymospowers:netherite_machete"
   },

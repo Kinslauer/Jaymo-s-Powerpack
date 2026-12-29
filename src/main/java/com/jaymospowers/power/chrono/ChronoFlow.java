@@ -120,7 +120,7 @@ public final class ChronoFlow {
 	static final float COUNTER_SHAKE = 0.5F, SPIN_SHAKE = 0.9F, SPIN_LAND_SHAKE = 1.2F, BARRAGE_SHAKE = 0.15F, BARRAGE_SHAKE_STEP = 0.06F;
 	/** The combo adds this share per blow, up to {@code COMBO_MAX_BONUS} (triple damage from blow 17 on). */
 	static final float COMBO_BONUS = 0.12F, COMBO_MAX_BONUS = 2.0F;
-	/** A held weapon adds this share of its damage above the bare fist's 1 (a diamond sword: +1.5). */
+	/** A held weapon adds this share of its damage above the bare fist's 1 (an iron sword: +1.25). */
 	static final float WEAPON_SHARE = 0.25F;
 	static final int COMBO_TIMEOUT = 80;
 	/** How long a held blow waits for the counter, and how early a right click still counts. */

@@ -391,7 +391,7 @@ Andy: a 4-hit combo was killing mobs. Blows are now much lighter and the combo m
 - Base damage per style (jab, hook, uppercut, lunge, kick, counter): 1.5, 1.75, 2, 2, 2.5, 2.5 (was 4–6).
 - The combo adds 12% per blow (was 8%), capped at +200% (was +100%), so from blow 17 on everything does triple.
 - A held weapon no longer replaces the base damage. It adds `WEAPON_SHARE` (25%) of its attack damage above the
-  bare fist's 1 (a diamond sword adds 1.5).
+  bare fist's 1 (an iron sword adds 1.25).
 - A fresh 4-hit set does about 8 damage in total. A zombie (20 HP) takes eight or nine blows from a fresh combo.
 
 ### New counter variants

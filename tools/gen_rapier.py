@@ -127,7 +127,7 @@ def main():
         elif tier == "netherite":
             write(os.path.join(DATA, "recipe", "armory", item + "_smithing.json"), {
                 "type": "minecraft:smithing_transform", "addition": "#minecraft:netherite_tool_materials",
-                "base": f"{NS}:diamond_rapier", "result": {"id": f"{NS}:{item}"},
+                "base": f"{NS}:iron_rapier", "result": {"id": f"{NS}:{item}"},
                 "template": "minecraft:netherite_upgrade_smithing_template"})
     merge(os.path.join(ASSETS, "lang", "parts", "armory.json"), lang)
     tag_add(os.path.join(MC_DATA, "tags", "item", "swords.json"), swords)

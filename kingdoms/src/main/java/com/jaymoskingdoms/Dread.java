@@ -164,6 +164,9 @@ public final class Dread {
 	 * {@code source} meanwhile.
 	 */
 	static void flee(PathfinderMob pm, net.minecraft.world.entity.Entity source, int ticks) {
+		if (GuildHorn.steadied(pm)) {
+			return;
+		}
 		long now = pm.level().getGameTime();
 		FRIGHTS.put(pm, new Fright(source.position(), now + ticks));
 		Fear.frighten(pm, source, ticks);
@@ -188,6 +191,14 @@ public final class Dread {
 		}
 		pm.setTarget(null);
 		pm.addTag(MobCombat.WAITING_TAG);
+	}
+
+	/** {@code pm} stops running (the guild's horn: {@link GuildHorn}). */
+	static void calm(PathfinderMob pm) {
+		if (FRIGHTS.remove(pm) != null) {
+			pm.removeTag(MobCombat.WAITING_TAG);
+			pm.getNavigation().stop();
+		}
 	}
 
 	/** Whether {@code m} is running in fright just now. */

@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "count": 1,
-      "id": "minecraft:diamond_sword"
+      "id": "minecraft:iron_sword"
     },
     "title": {
       "translate": "betterdungeons.advancements.all_dungeons.title",

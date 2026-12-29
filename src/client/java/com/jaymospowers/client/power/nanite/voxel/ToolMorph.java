@@ -252,7 +252,7 @@ public final class ToolMorph {
 				case AXE -> "diamond_axe";
 				case SHOVEL -> "diamond_shovel";
 				case HOE -> "diamond_hoe";
-				case SWORD -> "diamond_sword";
+				case SWORD -> "iron_sword";
 				case NONE -> null;
 			};
 			if (name == null) {

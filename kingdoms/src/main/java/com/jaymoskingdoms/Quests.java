@@ -661,6 +661,26 @@ public final class Quests {
 		sync(player, true);
 	}
 
+	/** (From {@link Adventurers}, whose company have a talk menu of their own) {@code player}'s finished work from {@code giver}, or null. */
+	static @Nullable Quest doneFor(ServerPlayer player, LivingEntity giver) {
+		for (Quest q : log(player)) {
+			if (q.giver().uuid().equals(giver.getUUID()) && ready(player, q)) {
+				return q;
+			}
+		}
+		return null;
+	}
+
+	/** (From {@link Adventurers}) {@code q} brought back to {@code giver}. */
+	static void bringBack(ServerPlayer player, LivingEntity giver, Quest q) {
+		if (giver.level() instanceof ServerLevel level && giver.isAlive() && giver.distanceToSqr(player) < Menus.REACH * Menus.REACH) {
+			Faction f = Factions.get(level.getServer(), q.giver().faction());
+			if (f != null) {
+				turnIn(level, player, giver, f, q.id());
+			}
+		}
+	}
+
 	private static void turnIn(ServerLevel level, ServerPlayer player, LivingEntity giver, Faction f, String id) {
 		Quest q = quest(player, id);
 		if (q == null || !q.giver().uuid().equals(giver.getUUID()) || !ready(player, q) || QuestJobs.undone(level, player, q)) {

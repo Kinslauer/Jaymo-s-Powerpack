@@ -67,7 +67,7 @@ public final class NaniteCocoonTests {
 	}
 
 	private static void carry(final ServerPlayer player) {
-		player.getInventory().setItem(0, new ItemStack(Items.DIAMOND_SWORD));
+		player.getInventory().setItem(0, new ItemStack(Items.NETHERITE_SWORD));
 		player.getInventory().setItem(9, new ItemStack(Items.BREAD, 12));
 		player.getInventory().setItem(38, new ItemStack(Items.IRON_CHESTPLATE));
 	}
@@ -104,7 +104,7 @@ public final class NaniteCocoonTests {
 		// (back alive) their own: one touch gives it all back
 		player.setHealth(20.0F);
 		CocoonServer.use(helper.getLevel(), pos, player);
-		check(helper, player.getInventory().countItem(Items.BREAD) == 12 && player.getInventory().countItem(Items.DIAMOND_SWORD) == 1
+		check(helper, player.getInventory().countItem(Items.BREAD) == 12 && player.getInventory().countItem(Items.NETHERITE_SWORD) == 1
 			&& player.getInventory().countItem(Items.IRON_CHESTPLATE) == 1, "everything back");
 		check(helper, helper.getLevel().getBlockState(pos).isAir() && cocoons(player).isEmpty() && EnergyRules.max(player) == EnergyRules.MAX, "the cocoon's gone");
 		helper.succeed();
@@ -184,7 +184,7 @@ public final class NaniteCocoonTests {
 		helper.runAfterDelay(330, () -> {
 			check(helper, cocoon(helper, pos) == null && cocoons(player).isEmpty(), "through it after fifteen");
 			final List<ItemEntity> out = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(3.0));
-			check(helper, out.stream().anyMatch(i -> i.getItem().is(Items.DIAMOND_SWORD)) && out.stream().anyMatch(i -> i.getItem().is(Items.BREAD)), "and it spills");
+			check(helper, out.stream().anyMatch(i -> i.getItem().is(Items.NETHERITE_SWORD)) && out.stream().anyMatch(i -> i.getItem().is(Items.BREAD)), "and it spills");
 			helper.succeed();
 		});
 	}

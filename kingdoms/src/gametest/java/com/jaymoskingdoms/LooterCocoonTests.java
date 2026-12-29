@@ -60,7 +60,7 @@ public final class LooterCocoonTests {
 		final ServerLevel level = helper.getLevel();
 		final BlockPos pos = helper.absolutePos(new BlockPos(5, 1, 5));
 		final UUID owner = UUID.randomUUID();
-		cocoon(helper, pos, owner, List.of(new ItemStack(Items.BREAD, 5), new ItemStack(Items.DIAMOND_SWORD), new ItemStack(Items.DIRT, 9)));
+		cocoon(helper, pos, owner, List.of(new ItemStack(Items.BREAD, 5), new ItemStack(Items.NETHERITE_SWORD), new ItemStack(Items.DIRT, 9)));
 		check(helper, PowersCompat.cocoons(level).contains(pos) && owner.equals(PowersCompat.cocoonOwner(level, pos)) && "Dana".equals(PowersCompat.cocoonOwnerName(level, pos)),
 			"Kingdoms sees it");
 		final Villager looter = (Villager)helper.spawn(EntitiesMCA.MALE_VILLAGER, new BlockPos(1, 1, 1));
@@ -72,7 +72,7 @@ public final class LooterCocoonTests {
 			check(helper, PowersCompat.cocoonOwner(level, pos) == null, "still at it");
 			check(helper, level.getGameTime() - began >= 600L, "it takes a while: %s ticks", level.getGameTime() - began);
 			final ItemStack sword = looter.getItemBySlot(EquipmentSlot.MAINHAND);
-			check(helper, sword.is(Items.DIAMOND_SWORD) && owner.equals(TakenGear.owner(sword)), "the sword's in his hand, marked as Dana's: %s", sword);
+			check(helper, sword.is(Items.NETHERITE_SWORD) && owner.equals(TakenGear.owner(sword)), "the sword's in his hand, marked as Dana's: %s", sword);
 			check(helper, level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(4.0)).stream().anyMatch(i -> i.getItem().is(Items.DIRT)), "what's worth nothing lies there");
 			check(helper, PowersCompat.cocoons(level).isEmpty(), "and it's off the world's list");
 			looter.discard();

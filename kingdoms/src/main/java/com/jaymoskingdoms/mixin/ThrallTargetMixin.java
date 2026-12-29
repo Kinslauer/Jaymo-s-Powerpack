@@ -38,6 +38,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * who took one in, a troll owed its toll, or a wakeup's sleeper ({@link com.jaymoskingdoms.Wakeups#spares}). Nor the
  * Unlit and their thralls at each other, the downed, a captive or one they let pass ({@link com.jaymoskingdoms.Unlit#spares}).
  * Nor one let live at the player who spared them, for a day ({@link com.jaymoskingdoms.SparedMemory#spares}).
+ * Nor a monster the Gatekeeper has turned at anyone but his foe ({@link com.jaymoskingdoms.starlight.boss.GatekeeperSpells#spares}).
  */
 @Mixin(LivingEntity.class)
 public abstract class ThrallTargetMixin {
@@ -70,6 +71,7 @@ public abstract class ThrallTargetMixin {
 			|| com.jaymoskingdoms.Staging.spares((LivingEntity)(Object)this, target)
 			|| com.jaymoskingdoms.Wakeups.spares((LivingEntity)(Object)this, target)
 			|| com.jaymoskingdoms.SparedMemory.spares((LivingEntity)(Object)this, target)
+			|| com.jaymoskingdoms.starlight.boss.GatekeeperSpells.spares((LivingEntity)(Object)this, target)
 			|| com.jaymoskingdoms.Unlit.spares((LivingEntity)(Object)this, target)) {
 			cir.setReturnValue(false);
 		}

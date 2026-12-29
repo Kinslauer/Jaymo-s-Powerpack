@@ -1,7 +1,7 @@
 {
   "type": "minecraft:smithing_transform",
   "addition": "#minecraft:netherite_tool_materials",
-  "base": "jaymospowers:diamond_longsword",
+  "base": "jaymospowers:iron_longsword",
   "result": {
     "id": "jaymospowers:netherite_longsword"
   },

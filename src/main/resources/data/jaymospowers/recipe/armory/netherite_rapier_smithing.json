@@ -1,7 +1,7 @@
 {
   "type": "minecraft:smithing_transform",
   "addition": "#minecraft:netherite_tool_materials",
-  "base": "jaymospowers:diamond_rapier",
+  "base": "jaymospowers:iron_rapier",
   "result": {
     "id": "jaymospowers:netherite_rapier"
   },
