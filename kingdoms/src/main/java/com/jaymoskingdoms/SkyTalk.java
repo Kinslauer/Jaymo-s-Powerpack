@@ -35,6 +35,11 @@ import org.jspecify.annotations.Nullable;
  * <li><b>A ruler</b> asks whether to tell the people what it takes to stop it. What you say is done in that realm ({@link #TOLD}).</li>
  * <li><b>Afterwards</b>, for {@link #DAYS}, those who know you had a hand in it say so, against what you'd told them.</li>
  * </ul>
+ * <p>
+ * They come sooner after each that lands, and people have noticed. With the Gatekeeper dead they still come, half as often, and
+ * whoever's asked has heard why: it never was him that let them go (Powers' {@code farshore.ShoreCradle}). That's said until its
+ * brake is held.
+ * <p>
  * How the sky stands is Powers' to say ({@link PowersCompat#skyWord}); without it nothing here is ever said.
  */
 public final class SkyTalk {
@@ -72,7 +77,7 @@ public final class SkyTalk {
 	}
 
 	/** How the sky stands ({@link PowersCompat#skyWord}). */
-	record Sky(int stage, int target, int kind, int lost, int how, int lastTarget, int lastKind, int since, boolean joined) {
+	record Sky(int stage, int target, int kind, int lost, int how, int lastTarget, int lastKind, int since, boolean joined, int left, int step, boolean gone) {
 		/** Another world is falling on ours. */
 		boolean falling() {
 			return this.stage > 0 && this.target == HOME;
@@ -116,7 +121,8 @@ public final class SkyTalk {
 
 	static @Nullable Sky sky(ServerLevel level) {
 		int[] w = PowersCompat.skyWord(level.getServer());
-		return w == null || w.length < 8 ? null : new Sky(w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7], w.length > 8 && w[8] != 0);
+		return w == null || w.length < 8 ? null : new Sky(w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7], w.length > 8 && w[8] != 0,
+			w.length > 9 ? w[9] : 0, w.length > 10 ? w[10] : 0, w.length > 11 && w[11] != 0);
 	}
 
 	/** The sky as {@code who} could speak of it: they live under it, and something is falling or lately was; else null. */
@@ -125,7 +131,7 @@ public final class SkyTalk {
 			return null;
 		}
 		Sky sky = sky(level);
-		return sky != null && (sky.falling() || sky.after() || sky.joined()) ? sky : null;
+		return sky != null && (sky.falling() || sky.after() || sky.joined() || sky.gone()) ? sky : null;
 	}
 
 	/** There's something in the sky, or lately was, for {@code who} to talk of. */
@@ -194,6 +200,9 @@ public final class SkyTalk {
 		if (sky.after()) {
 			return line(v, "after." + sky.ended(), LINES);
 		}
+		if (!sky.falling()) {
+			return line(v, "gone.first", LINES);
+		}
 		return rules(v, realm(v)) ? line(v, "ruler.first", LINES) : line(v, "first." + sky.near(), LINES);
 	}
 
@@ -209,8 +218,10 @@ public final class SkyTalk {
 			falling(player, v, sky, asked, choices);
 		} else if (sky != null && sky.joined()) {
 			joined(player, v, asked, choices);
-		} else if (sky != null) {
+		} else if (sky != null && sky.after()) {
 			after(player, v, sky, asked, choices);
+		} else if (sky != null) {
+			ask(player, v, asked, choices, "still", () -> line(v, "gone.why", LINES));
 		}
 		choices.add(Menus.Choice.of(Component.translatable("talk.jaymoskingdoms.ask.done"), p -> {
 		}));
@@ -261,7 +272,7 @@ public final class SkyTalk {
 		if (!asked.contains("patrons")) {
 			ask(player, v, asked, choices, "patrons", () -> Component.translatable(K + patrons(faith)));
 		} else if (faith != null) {
-			ask(player, v, asked, choices, "hood", () -> line(v, "hood", LINES));
+			ask(player, v, asked, choices, "hood", () -> line(v, sky.gone() ? "gone.hood" : "hood", LINES));
 		}
 		if (sky.stage() >= 2) {
 			ask(player, v, asked, choices, "last", () -> line(v, "last." + (stand(v) == Stand.WORK ? "work" : kin(v) ? "kin" : "alone"), LINES));
@@ -341,7 +352,11 @@ public final class SkyTalk {
 			ask(player, v, asked, choices, "them", () -> line(v, "them." + ended, REMARKS));
 		}
 		ask(player, v, asked, choices, "sleep", () -> line(v, "sleep", LINES));
-		ask(player, v, asked, choices, "again", () -> line(v, "again", REMARKS));
+		if (sky.gone()) {
+			ask(player, v, asked, choices, "still", () -> line(v, "gone.why", LINES));
+		} else {
+			ask(player, v, asked, choices, "again", () -> line(v, sky.step() > 0 ? "again.sooner" : "again", REMARKS));
+		}
 		if (ended.equals("broken") && !asked.contains("own") && Identities.maskedAs(player) == null && PowersCompat.skyHand(player.level().getServer(), player.getUUID())) {
 			choices.add(Menus.Choice.of(Component.translatable(K + "q.own"), p -> own(p, v, asked)));
 		}
@@ -391,7 +406,7 @@ public final class SkyTalk {
 			// (once each, and then they leave you to it)
 			return talks.containsKey("sky/joined") ? null : "remark.joined." + stand(who).key();
 		}
-		if (sky.how() == LANDED || Identities.hiddenFrom(player, who) || !PowersCompat.skyHand(player.level().getServer(), player.getUUID())) {
+		if (!sky.after() || sky.how() == LANDED || Identities.hiddenFrom(player, who) || !PowersCompat.skyHand(player.level().getServer(), player.getUUID())) {
 			return null;
 		}
 		long day = Math.floorDiv(who.level().getGameTime() - sky.since(), (long)DAY);

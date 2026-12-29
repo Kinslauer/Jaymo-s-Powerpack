@@ -21,7 +21,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 
 /**
- * When another world comes, and over which of ours (Andy's picks): about every {@link #EVERY_DAYS} days of play, beginning after
+ * When another world comes, and over which of ours (Andy's picks): after so many days of play ({@link Pace#wait}), beginning after
  * somebody's first trip to another planet. The Pale Moon, Rustfall, Glacia, Cinder and the Verdant World may be under it, Solmere
  * once somebody has found it, and the Overworld once somebody there has reached the Dread tier; never the Maw, nor a world that's
  * gone. Half of them fall on the Far Shore's worlds instead, once somebody's been there ({@link #shore}), and none fall anywhere while
@@ -29,7 +29,9 @@ import net.minecraft.util.RandomSource;
  */
 final class Comings {
 	// ---- tuning ----
-	private static final int DAY = 24000, EVERY_DAYS = 40, GIVE_DAYS = 8, FIRST_DAYS = 20;
+	private static final int DAY = 24000, FIRST_DAYS = 20;
+	/** Give or take this part of the wait. */
+	private static final int GIVE = 5;
 	/** How often it's counted (ticks). */
 	private static final int COUNT = 200;
 	/** The Overworld is at risk from this world tier (Dread). */
@@ -72,14 +74,21 @@ final class Comings {
 		if (!shore.isEmpty() && (worlds.isEmpty() || random.nextBoolean())) {
 			worlds = shore;
 		}
-		home.setAttached(DUE, days(random, EVERY_DAYS));
+		home.setAttached(DUE, days(random, Pace.wait(server)));
 		if (!worlds.isEmpty()) {
-			Incursion.begin(server, worlds.get(random.nextInt(worlds.size())), random.nextInt(WROTH) == 0 && worlds != shore ? Incursion.Kind.WROTH : random.nextBoolean() ? Incursion.Kind.LIVING : Incursion.Kind.DEAD);
+			boolean sudden = Pace.sudden(server, random);
+			if (Incursion.begin(server, worlds.get(random.nextInt(worlds.size())), random.nextInt(WROTH) == 0 && worlds != shore ? Incursion.Kind.WROTH : random.nextBoolean() ? Incursion.Kind.LIVING : Incursion.Kind.DEAD)) {
+				Pace.came(server);
+				if (sudden) {
+					Incursion.unwarned(server);
+				}
+			}
 		}
 	}
 
 	private static int days(RandomSource random, int about) {
-		return (about + random.nextInt(GIVE_DAYS * 2 + 1) - GIVE_DAYS) * DAY;
+		int give = about / GIVE;
+		return (about + random.nextInt(give * 2 + 1) - give) * DAY;
 	}
 
 	private static boolean travelled(MinecraftServer server) {

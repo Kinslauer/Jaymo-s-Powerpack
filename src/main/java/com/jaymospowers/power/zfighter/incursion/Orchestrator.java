@@ -103,7 +103,8 @@ public final class Orchestrator {
 
 	/** {@code by} killed him: what he had comes out of him, and goes to them ({@link PatronPortion}). */
 	public static void slain(ServerPlayer by) {
-		by.level().getServer().overworld().setAttached(GONE, true);
+		MinecraftServer server = by.level().getServer();
+		Pace.changing(server, () -> server.overworld().setAttached(GONE, true));
 		PatronPortion.rises(by);
 	}
 

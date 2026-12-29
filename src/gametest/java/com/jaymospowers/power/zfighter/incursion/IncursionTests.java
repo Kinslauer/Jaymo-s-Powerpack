@@ -321,7 +321,7 @@ public final class IncursionTests {
 		} else {
 			server.overworld().setAttached(Aftermath.LAST, was);
 		}
-		check(helper, word.length == 9 && word[4] == Aftermath.BROKEN && word[5] == SpaceFlight.HOME && word[6] == 0 && word[7] == 0,
+		check(helper, word.length == 12 && word[4] == Aftermath.BROKEN && word[5] == SpaceFlight.HOME && word[6] == 0 && word[7] == 0,
 			"it should say a living world was broken over the Overworld just now, says %s", java.util.Arrays.toString(word));
 		check(helper, one && !other, "whoever broke it had a hand in it, and somebody who barely scratched it didn't");
 		helper.succeed();
@@ -404,5 +404,136 @@ public final class IncursionTests {
 			other.discard();
 			helper.succeed();
 		});
+	}
+
+	/** What a test may have changed of how they come, put back afterwards. */
+	private static void keeping(final MinecraftServer server, final Runnable test) {
+		final net.minecraft.server.level.ServerLevel home = server.overworld();
+		final Pace.Count count = home.getAttached(Pace.COUNT);
+		final Integer due = home.getAttached(Comings.DUE), lost = home.getAttached(LostWorlds.LOST);
+		final Boolean gone = home.getAttached(Orchestrator.GONE), seen = home.getAttached(Orchestrator.SEEN);
+		final Aftermath.Last last = home.getAttached(Aftermath.LAST);
+		Incursion.end(server);
+		try {
+			home.removeAttached(Pace.COUNT);
+			home.removeAttached(LostWorlds.LOST);
+			home.removeAttached(Orchestrator.GONE);
+			home.removeAttached(Orchestrator.SEEN);
+			test.run();
+		} finally {
+			Incursion.end(server);
+			back(home, Pace.COUNT, count);
+			back(home, Comings.DUE, due);
+			back(home, LostWorlds.LOST, lost);
+			back(home, Orchestrator.GONE, gone);
+			back(home, Orchestrator.SEEN, seen);
+			back(home, Aftermath.LAST, last);
+		}
+	}
+
+	private static <T> void back(final net.minecraft.server.level.ServerLevel level, final net.fabricmc.fabric.api.attachment.v1.AttachmentType<T> type, final T was) {
+		if (was == null) {
+			level.removeAttached(type);
+		} else {
+			level.setAttached(type, was);
+		}
+	}
+
+	@GameTest
+	public void theyComeSoonerForEachThatLands(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		keeping(server, () -> {
+			check(helper, Pace.wait(server) == 40, "it should begin at 40 days, is %s", Pace.wait(server));
+			server.overworld().setAttached(Comings.DUE, 400_000);
+			Incursion.begin(server, ZFighterSpace.CINDER, Incursion.Kind.LIVING);
+			Endings.struck(server, Incursion.state(server));
+			check(helper, Pace.wait(server) == 30 && Incursion.due(server) == 300_000, "one landing should leave three quarters of the wait, and of what's left of it: %s days, %s ticks", Pace.wait(server), Incursion.due(server));
+			for (int i = 0; i < 20; i++) {
+				Pace.landed(server, ZFighterSpace.CINDER);
+			}
+			check(helper, Pace.wait(server) == Pace.SHORTEST, "it should never be shorter than %s days, is %s", Pace.SHORTEST, Pace.wait(server));
+			Incursion.begin(server, ZFighterSpace.GLACIA, Incursion.Kind.DEAD);
+			final int short_ = Pace.wait(server);
+			Endings.pushedAway(server, Incursion.state(server));
+			check(helper, Pace.wait(server) > short_, "stopping one should win some of it back, was %s, is %s", short_, Pace.wait(server));
+			for (int i = 0; i < 20; i++) {
+				Pace.stopped(server);
+			}
+			check(helper, Pace.wait(server) == Pace.LONGEST, "and never more than there was, is %s", Pace.wait(server));
+			final int due = Incursion.due(server);
+			Pace.changing(server, () -> server.overworld().setAttached(Orchestrator.GONE, true));
+			check(helper, Pace.wait(server) == 80 && Incursion.due(server) == due * 2, "with him dead it should be twice as long: %s days, %s then %s ticks", Pace.wait(server), due, Incursion.due(server));
+		});
+		helper.succeed();
+	}
+
+	@GameTest
+	public void someComeWithNoWarningButNeverTheFirst(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		final net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(7L);
+		keeping(server, () -> {
+			for (int i = 0; i < 400; i++) {
+				check(helper, !Pace.sudden(server, random), "the first should always give its warning");
+			}
+			Pace.came(server);
+			int sudden = 0;
+			for (int i = 0; i < 4000; i++) {
+				sudden += Pace.sudden(server, random) ? 1 : 0;
+			}
+			check(helper, sudden > 400 && sudden < 600, "about one in eight should come suddenly, %s of 4000 did", sudden);
+			Incursion.begin(server, ZFighterSpace.GLACIA, Incursion.Kind.LIVING);
+			Incursion.unwarned(server);
+			final double left = Incursion.state(server).gap() / Incursion.PACE;
+			check(helper, !Incursion.state(server).closing() && left > 48_000 && left < 48_100, "it should have two days left and be about to close in, has %s ticks", left);
+		});
+		helper.succeed();
+	}
+
+	@GameTest
+	public void starsGoOutWithTheWorlds(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		keeping(server, () -> {
+			Incursion.begin(server, ZFighterSpace.GLACIA, Incursion.Kind.DEAD);
+			Endings.broken(server, Incursion.state(server));
+			check(helper, Pace.out(server) == 0, "a dead world broken should take no stars");
+			Incursion.begin(server, ZFighterSpace.GLACIA, Incursion.Kind.LIVING);
+			Endings.broken(server, Incursion.state(server));
+			check(helper, Pace.out(server) == 1, "a living one should, %s are out", Pace.out(server));
+			Incursion.begin(server, ZFighterSpace.CINDER, Incursion.Kind.DEAD);
+			Endings.struck(server, Incursion.state(server));
+			check(helper, Pace.out(server) == 2, "so should one of ours lost, %s are out", Pace.out(server));
+			LostWorlds.mend(server);
+			check(helper, Pace.out(server) == 1, "made whole, it should have its stars back, %s are out", Pace.out(server));
+		});
+		check(helper, Pace.dark(0) == 0.0F && Pace.dark(3) > Pace.dark(1) && Pace.dark(50) < 1.0F, "more worlds, fewer stars, and never none");
+		helper.succeed();
+	}
+
+	/** Two at the same world: one pushed at it to the end, the other broke it. Its people are on the other. */
+	@GameTest
+	public void onlyWhoeverBrokeItAnswersForIt(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		final net.minecraft.server.level.ServerPlayer pushes = helper.makeMockServerPlayerInLevel(), breaks = helper.makeMockServerPlayerInLevel();
+		try {
+			final java.util.Map<java.util.UUID, Float> judged = java.util.Map.of(breaks.getUUID(), 0.9F);
+			check(helper, Endings.weighs(judged, breaks.getUUID()) == 1.0F, "all of it should be on whoever broke it");
+			check(helper, Endings.weighs(judged, pushes.getUUID()) == 0.0F, "none of it on whoever only pushed");
+			keeping(server, () -> {
+				Incursion.begin(server, ZFighterSpace.GLACIA, Incursion.Kind.LIVING);
+				final float all = Blows.among(server);
+				Blows.push(server, pushes, Blows.PUSH * all * 0.5F);
+				Blows.crack(server, breaks, Blows.BREAK * all * 0.5F);
+				final java.util.Map<java.util.UUID, Float> breaking = Aftermath.breaking(server);
+				check(helper, breaking.containsKey(breaks.getUUID()) && !breaking.containsKey(pushes.getUUID()), "only the one who cracked it should be among its breakers: %s", breaking);
+				final float before = com.jaymospowers.core.wounds.Karma.of(pushes), other = com.jaymospowers.core.wounds.Karma.of(breaks);
+				Blows.crack(server, breaks, Blows.BREAK * all);
+				check(helper, com.jaymospowers.core.wounds.Karma.of(pushes) == before, "whoever pushed shouldn't lose karma, went %s to %s", before, com.jaymospowers.core.wounds.Karma.of(pushes));
+				check(helper, com.jaymospowers.core.wounds.Karma.of(breaks) < other, "whoever broke it should, went %s to %s", other, com.jaymospowers.core.wounds.Karma.of(breaks));
+			});
+		} finally {
+			pushes.discard();
+			breaks.discard();
+		}
+		helper.succeed();
 	}
 }
