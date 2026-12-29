@@ -45,7 +45,7 @@ public final class PastFolk {
 				one.setAge(AgeableMob.BABY_START_AGE);
 			}
 			mob.setNoAi(true);
-			mob.setInvulnerable(true);
+			mob.setPermanentlyInvulnerable(true);
 			mob.setSilent(true);
 			mob.setNoGravity(true);
 		}

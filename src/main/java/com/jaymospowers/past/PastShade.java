@@ -31,7 +31,7 @@ public class PastShade extends Mob {
 		super(type, level);
 		this.setNoAi(true);
 		this.setNoGravity(true);
-		this.setInvulnerable(true);
+		this.setPermanentlyInvulnerable(true);
 		this.setSilent(true);
 		this.noPhysics = true;
 	}
