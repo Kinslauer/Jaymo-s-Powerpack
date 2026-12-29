@@ -117,7 +117,8 @@ import org.jspecify.annotations.Nullable;
  * <p>All through that fight he has the spells of the patrons he killed (Andy's picks; the numbers began as those of his own the-gatekeeper mod): {@link #BLAST},
  * {@link #VOLLEY}, {@link #STORM}, {@link #FIELD} and {@link #DECREE}. His foe reads each one's name as he begins it. Three moves he had already go by the names
  * Andy gave them: his seizing is Gripping Bands, his blink Passage, and his leap Earthbreaker. Nothing keeps him from harm twice running ({@link #GUARD_REST}).
- * Once it's himself he has five more of the ten in {@link GatekeeperSpells}, others in every fight.
+ * Once it's himself he has five more of the ten in {@link GatekeeperSpells}, others in every fight; and from the wreath's suit on, his moves run
+ * into one another ({@link GatekeeperCombinations}).
  */
 public class TheGatekeeper extends StarlightBoss {
 	public static final int STEP_BACK = 1, JUMP_START = 2, JUMP_TRANSITION = 3, JUMP_END = 4, SWORD = 5, GREATSWORD = 6, HAMMER = 7,
@@ -303,6 +304,8 @@ public class TheGatekeeper extends StarlightBoss {
 
 	/** Those of his spells he only has once it's himself, and what they leave behind. */
 	final GatekeeperSpells spells = new GatekeeperSpells(this);
+	/** Those of his moves that run into one another late in it. */
+	final GatekeeperCombinations combinations = new GatekeeperCombinations(this);
 	private final Behaviors<TheGatekeeper> behaviors = new Behaviors<>(this, moves(new StepBack(), new JumpStart(), new JumpTransition(), new JumpEnd(),
 		new Melee(SWORD, 41, 80, 2, SWORD_TAG, Items.IRON_SWORD, 0.3, 0.6, 13, 27), new Melee(GREATSWORD, 50, 100, 3, GREATSWORD_TAG, Items.IRON_SWORD,
 			0.6, 0.8, 15, 33), new Hammer(), new Dash(), new GreatswordCombo(), new Bow(), new BowCombo(), new CastFireball(), new Teleport(), new Eat(),
@@ -320,12 +323,13 @@ public class TheGatekeeper extends StarlightBoss {
 		this.setActivated(false);
 	}
 
-	/** {@code first}, and the spells of {@link GatekeeperSpells} and {@link GatekeeperLastSpells}. */
+	/** {@code first}, the spells of {@link GatekeeperSpells} and {@link GatekeeperLastSpells}, and the three he only has bound to another ({@link #geared}). */
 	@SuppressWarnings("unchecked")
 	private static Behaviors.Phase<TheGatekeeper>[] moves(Move... first) {
 		List<Move> all = new ArrayList<>(List.of(first));
 		all.addAll(GatekeeperSpells.moves());
 		all.addAll(GatekeeperLastSpells.moves());
+		all.addAll(FalseGatekeeper.gadgets());
 		return all.toArray(new Behaviors.Phase[0]);
 	}
 
@@ -786,15 +790,32 @@ public class TheGatekeeper extends StarlightBoss {
 	}
 
 	/** Whether something may keep him from harm: only in his real fight, never as the Kingslayer, and never twice running. */
-	private boolean mayGuard() {
+	boolean mayGuard() {
 		return this.earnest() && this.stage() < KING && this.guardRest <= 0;
 	}
 
 	/** In his real fight, whoever he's fighting reads what he's about to do. */
 	void names(String spell) {
+		this.tells(Component.translatable("spell.jaymoskingdoms.gatekeeper." + spell));
+	}
+
+	void tells(Component what) {
 		if (this.earnest() && this.getTarget() instanceof ServerPlayer player) {
-			player.sendOverlayMessage(Component.translatable("spell.jaymoskingdoms.gatekeeper." + spell));
+			player.sendOverlayMessage(what);
 		}
+	}
+
+	/** Whether he may use what his machines have in their gauntlets: himself, only as part of a combination. */
+	boolean geared() {
+		return this.combinations.binding();
+	}
+
+	@Override
+	protected void customServerAiStep(ServerLevel level) {
+		if (this.activated() && this.great() && !this.isNoAi()) {
+			this.combinations.tick();
+		}
+		super.customServerAiStep(level);
 	}
 
 	/** Those in {@code box} his spells can hurt: any player in the way of them, and whatever is set on him. */
@@ -1247,6 +1268,7 @@ public class TheGatekeeper extends StarlightBoss {
 		this.guardRest = 0;
 		this.calms();
 		this.spells.ends(this.level() instanceof ServerLevel level ? level : null);
+		this.combinations.ends();
 		this.cowed.clear();
 		this.hold(ItemStack.EMPTY, ItemStack.EMPTY);
 		this.recent.clear();
@@ -1399,6 +1421,7 @@ public class TheGatekeeper extends StarlightBoss {
 		output.putBoolean("unmasked", this.unmasked);
 		output.putInt("traded", this.traded);
 		output.putInt("spells", this.spells.drawn);
+		output.putInt("combinations", this.combinations.drawn);
 		output.putInt("stage", this.stage());
 		if (this.thrownAt != null) {
 			output.putDouble("thrown_x", this.thrownAt.x);
@@ -1418,6 +1441,7 @@ public class TheGatekeeper extends StarlightBoss {
 		this.unmasked = input.getBooleanOr("unmasked", false);
 		this.traded = input.getIntOr("traded", 0);
 		this.spells.drawn = input.getIntOr("spells", 0);
+		this.combinations.drawn = input.getIntOr("combinations", 0);
 		this.setStage(Mth.clamp(input.getIntOr("stage", this.unmasked ? SECOND : FIRST), FIRST, KING));
 		double y = input.getDoubleOr("thrown_y", Double.NaN);
 		this.thrownAt = Double.isNaN(y) ? null : new Vec3(input.getDoubleOr("thrown_x", 0.0), y, input.getDoubleOr("thrown_z", 0.0));
