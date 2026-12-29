@@ -1,0 +1,12 @@
+---
+status: in-progress
+task: Wreaths step 3, how a wreath finds you (deeds, the dream, handing over, 14 days away)
+branch: claude/wreath-calls
+mods: powers
+started: 2026-12-28
+owns:
+  - src/main/java/com/jaymospowers/wreaths/
+  - src/main/java/com/jaymospowers/core/DreamCall.java
+---
+# How a wreath finds you
+- Andy: "keep the villains' wreaths silent until the villains exist". Wrath, Dread, Avarice and Eclipse call nobody till step 4.
