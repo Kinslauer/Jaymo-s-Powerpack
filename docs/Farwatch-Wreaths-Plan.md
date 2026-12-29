@@ -145,6 +145,11 @@ Each step is a PR of its own. "Check" is what proves it.
    He has Ashen Eclipse till somebody beats him for it, and no star holds it while he lives.
 8. **Beacons, the Citadel Core, the staff and the gilding**, each with a way to get it.
 9. **The Xeno-Band as something you put on and take off** (its own PR; see question 1).
+   **Built** (`XenoBandItem`, `XenoBands`, `XenoformPower`, `Powers`, `Baubles`). As built:
+   - Both the Xeno-Band and the Rival Band are wrist baubles (`Baubles.Kind.WRIST`, no bond required) you can slip on and take off freely; existing wearers from older saves are migrated into the wrist slot on join.
+   - Someone with no power gets the full band (full charge, mastery, ascension, Ultimates), with their Xenoform mastery and fate remembered across taking it off and putting it back on.
+   - Someone who already holds another power can wear the band at half charge (`XenoBands.BESIDE_CHARGE`) and without Ultimates; their own power, mastery and fate stay untouched and return the moment the band comes off.
+   - Aliens, reforges, modules, skills and looks are mirrored onto the worn band stack as they change, so removing, swapping, dropping on death or tearing off a downed wearer preserves everything without duplicating the band.
 
 ## 5. Every row picked
 

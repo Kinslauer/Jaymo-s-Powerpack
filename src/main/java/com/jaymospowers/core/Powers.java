@@ -132,9 +132,17 @@ public final class Powers {
 		return get(Identifier.tryParse(name.contains(":") ? name : JaymosPowers.MOD_ID + ":" + name));
 	}
 
-	/** The player's power, or null. Works on both sides (the attachment is synced). */
-	public static @Nullable Power of(Player player) {
+	/** The player's own power (apart from a worn Xeno-Band), or null. Works on both sides. */
+	public static @Nullable Power own(Player player) {
 		return get(player.getAttached(POWER));
+	}
+
+	/** The player's active power (a worn Xeno-Band while it is on, else their own), or null. Works on both sides. */
+	public static @Nullable Power of(Player player) {
+		if (com.jaymospowers.power.xenoform.XenoBands.wearing(player)) {
+			return com.jaymospowers.power.xenoform.XenoformPower.INSTANCE;
+		}
+		return own(player);
 	}
 
 	/** Whether {@code player} has {@code power}: their own, or one a Rubber-folk swallowed ({@link SwallowedPower}). */
@@ -144,7 +152,10 @@ public final class Powers {
 
 	/** Gives the player {@code power} (or takes theirs away, for null). */
 	public static void set(ServerPlayer player, @Nullable Power power) {
-		Power old = of(player);
+		if (power == null && com.jaymospowers.power.xenoform.XenoBands.wearing(player)) {
+			com.jaymospowers.power.xenoform.XenoBands.unequipToInventory(player);
+		}
+		Power old = own(player);
 		if (old == power) {
 			return;
 		}
@@ -174,8 +185,12 @@ public final class Powers {
 			player.removeAttached(Callings.ARSENAL_KILLS);
 			player.removeAttached(Callings.FIST_KILLS);
 			power.onGained(player);
+			if (com.jaymospowers.power.xenoform.XenoBands.besidePower(player)) {
+				power.onDowned(player);
+			}
 		}
 		OneHolder.record(player, power);
+		Training.applyPerks(player);
 	}
 
 	/** Awakens a random power (a different one, if they already have one), with the full fanfare. */
@@ -261,7 +276,9 @@ public final class Powers {
 						actor = was;
 					}
 				}
-				Mastery.tick(player);
+				if (!com.jaymospowers.power.xenoform.XenoBands.besidePower(player)) {
+					Mastery.tick(player);
+				}
 				continue;
 			}
 			// powerless: count down survival play towards the awakening
@@ -401,7 +418,9 @@ public final class Powers {
 				actor = was;
 			}
 			if (down) {
-				Mastery.used(player);
+				if (!com.jaymospowers.power.xenoform.XenoBands.besidePower(player)) {
+					Mastery.used(player);
+				}
 				// (Awakening pick) an ability trial counts the press
 				com.jaymospowers.core.trials.PowerTrials.used(player, key);
 				Oddities.hold(player, Oddities.POWER + power.id().getPath(), Oddities.POWER_SEEN_TICKS);
