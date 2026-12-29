@@ -26,6 +26,7 @@ kanban-plugin: board
 - [ ] [[Agents/gemini-ck-5|gemini-ck-5]] · 💻 Odysseus · #4166 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 - [ ] [[Agents/teaser-city-in-game|teaser-city-in-game]] · 💻 Odysseus · #4053 · in-review
+- [ ] [[Agents/their-champions|their-champions]] · 💻 Odysseus · in-review
 
 
 ## Needs Andy
