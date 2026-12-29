@@ -32224,3 +32224,8 @@ Added a `portal_ruins` structure tag and zero-chunk-gen nearest-gate lookup (`Ga
   or one who had let that player live). If he was then picked to lead, the server stopped with a null foe. Only guards who
   do take up the fight join the band now (`Sorties.band`).
 - Built; not reproduced in game.
+
+## 0.27.28 (2026-12-29): Storms can be found by a compass (#4384)
+
+- `Storms.nearestThunder` tells Jaymo's Powers' new Storm Compass where the nearest thunderstorm or supercell is. A plain rain cell doesn't count.
+- Not played.
