@@ -127,7 +127,7 @@ public final class SparedRoad {
 		now.save(player);
 		ItemStack crate = new ItemStack(crate(side));
 		if (!player.getInventory().add(crate)) {
-			player.drop(crate, false);
+			player.drop(crate, false, net.minecraft.util.Prediction.SERVER_ONLY);
 		}
 		return true;
 	}
