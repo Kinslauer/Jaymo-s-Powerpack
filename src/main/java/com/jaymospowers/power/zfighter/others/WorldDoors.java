@@ -5,6 +5,7 @@ import com.jaymospowers.compat.Stacked;
 import com.jaymospowers.core.Loaded;
 import com.jaymospowers.core.Powers;
 import com.jaymospowers.core.fx.MagicFx;
+import com.jaymospowers.past.Candlehall;
 import com.jaymospowers.past.Cases;
 import com.jaymospowers.past.PastVisits;
 import com.jaymospowers.power.arsenal.ArsenalPlaces;
@@ -245,8 +246,14 @@ public final class WorldDoors {
 			case "minecraft:the_nether" -> 0xFF7A3A;
 			case "minecraft:the_end" -> 0xC9A9F0;
 			case "jaymospowers:aether" -> 0xFFF0C0;
+			case "jaymospowers:candlehall" -> 0xFFC46A;
 			default -> 0xCFD8E8;
 		};
+	}
+
+	/** Whether {@code realm} is a world, and none of the {@link #SHUT}. */
+	public static boolean outside(ResourceKey<Level> realm) {
+		return !SHUT.contains(realm.identifier().toString());
 	}
 
 	/** Whether a door can go to {@code realm}: it's there, it isn't one of the {@link #SHUT}, and nothing has become of it. */
@@ -273,6 +280,9 @@ public final class WorldDoors {
 			}
 		}
 		stood.stream().sorted().map(WorldDoors::realm).forEach(all::add);
+		if (Candlehall.opens(player)) {
+			all.add(Candlehall.LEVEL);
+		}
 		ResourceKey<Level> here = Stacked.realm(player);
 		all.removeIf(realm -> realm == here || !open(server, realm));
 		return List.copyOf(all);
@@ -417,7 +427,7 @@ public final class WorldDoors {
 	}
 
 	/** A door to {@code to}, in front of {@code player}. False when none opened (and they're told why). */
-	static boolean open(ServerPlayer player, ResourceKey<Level> to, int how) {
+	public static boolean open(ServerPlayer player, ResourceKey<Level> to, int how) {
 		MinecraftServer server = player.level().getServer();
 		if (resting(player)) {
 			return false;
@@ -444,6 +454,9 @@ public final class WorldDoors {
 
 	/** The spot in {@code to}, in that level's own heights, that a door from where {@code player} stands should come out by. */
 	private static Vec3 want(MinecraftServer server, ServerPlayer player, ResourceKey<Level> from, ResourceKey<Level> to) {
+		if (to == Candlehall.LEVEL) {
+			return Candlehall.DOOR;
+		}
 		Map<String, Vec3> stood = player.getAttachedOrElse(STOOD, Map.of());
 		if (Others.sameLand(to)) {
 			if (Others.sameLand(from)) {

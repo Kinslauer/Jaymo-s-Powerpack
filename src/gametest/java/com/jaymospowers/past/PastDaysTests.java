@@ -231,4 +231,20 @@ public final class PastDaysTests {
 		}
 		helper.succeed();
 	}
+
+	/** In the Candlehall each day's candle is somewhere of its own, and is found again from there; the worlds' too. */
+	@GameTest
+	public void everyDayHasACandle(GameTestHelper helper) {
+		java.util.Set<BlockPos> all = new java.util.HashSet<>();
+		int many = 0;
+		for (BlockPos at = CandleLand.day(0); at != null; at = CandleLand.day(++many)) {
+			helper.assertTrue(all.add(at) && CandleLand.day(at) == many && CandleLand.world(at) < 0, "day " + many + "'s candle isn't its own: " + at + ", " + CandleLand.day(at));
+		}
+		helper.assertTrue(many > 1500, "room for only " + many + " days");
+		for (int i = 0; i < CandleLand.MANY; i++) {
+			BlockPos at = CandleLand.world(i);
+			helper.assertTrue(all.add(at) && CandleLand.world(at) == i && CandleLand.day(at) < 0, "world " + i + "'s candle isn't its own");
+		}
+		helper.succeed();
+	}
 }

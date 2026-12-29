@@ -111,6 +111,28 @@ public class PastVisitTests {
 		});
 	}
 
+	/** The Candlehall stands: ground to come out on, steps for the days, a stand for each world, and the great candle at the end. */
+	@GameTest(maxTicks = 4000)
+	public void theCandlehallStands(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel(), hall = level.getServer().getLevel(Candlehall.LEVEL);
+		helper.assertTrue(hall != null, "there's no Candlehall");
+		helper.onEachTick(() -> {
+			if (level.getGameTime() % 20 == 0) {
+				PastVisits.keep(hall, Candlehall.DOOR);
+				PastVisits.keep(hall, Vec3.atCenterOf(CandleLand.GREAT));
+			}
+		});
+		helper.succeedWhen(() -> {
+			BlockPos door = BlockPos.containing(Candlehall.DOOR), day = CandleLand.day(0), world = CandleLand.world(0), great = CandleLand.GREAT;
+			for (BlockPos pos : List.of(door, day, world, great)) {
+				helper.assertTrue(hall.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) != null, "not laid yet");
+			}
+			helper.assertTrue(!hall.getBlockState(door.below()).isAir() && hall.getBlockState(door).isAir() && hall.getBlockState(door.above()).isAir(), "nowhere to come out");
+			helper.assertTrue(hall.getBlockState(day.below()).is(Blocks.DARK_OAK_PLANKS) && !hall.getBlockState(world.below()).isAir(), "nothing for the candles to stand on");
+			helper.assertTrue(hall.getBlockState(great.above(3)).is(Blocks.CALCITE) && hall.getBlockState(great.above(12)).is(Blocks.SHROOMLIGHT), "the great candle isn't there");
+		});
+	}
+
 	private static CompletableFuture<PastSection> stood(BlockPos pos, int day) {
 		return PastDays.stood(ChunkPos.pack(pos.getX() >> 4, pos.getZ() >> 4), SectionPos.blockToSectionCoord(pos.getY()), day);
 	}
