@@ -39,7 +39,8 @@ import net.minecraft.world.phys.Vec3;
  * <ul>
  * <li><b>World Breaking.</b> A falling world that's closing in is cracked half through: twice, and it's in pieces. With none, the
  * ground you look at is torn up and thrown.</li>
- * <li><b>World Making.</b> On the joined land it puts the old one back, once everyone on the server is by you, crouching. With a world lost,
+ * <li><b>World Making.</b> On the joined land it puts the old one back, once everyone on the server is by you, crouching, unless the
+ * last incursion sealed it ({@link LastIncursion}). With a world lost,
  * it makes that one whole out of its pieces. With neither, land comes up where you look.</li>
  * </ul>
  * Where land may not be changed (mob griefing off, a town's own ground) neither changes any.
@@ -156,7 +157,8 @@ public final class WorldPower {
 
 	// ---------------------------------------------------------------- making
 
-	private static int make(ServerPlayer player) {
+	/** How long till it can be done again (ticks); 0 if nothing came of it. */
+	static int make(ServerPlayer player) {
 		MinecraftServer server = player.level().getServer();
 		ServerLevel level = player.level();
 		int wrong = Orchestrator.wrong(server);
@@ -179,7 +181,13 @@ public final class WorldPower {
 			return WORLD_WAIT;
 		}
 		Vec3 at = aimed(player);
-		return at != null && raise(level, BlockPos.containing(at)) ? LAND_WAIT : 0;
+		if (at != null && raise(level, BlockPos.containing(at))) {
+			return LAND_WAIT;
+		}
+		if (level == server.overworld() && com.jaymospowers.power.zfighter.pangaea.PangaeaWay.open() && LastIncursion.sealed(server)) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.world_power.sealed"));
+		}
+		return 0;
 	}
 
 	/** A low hill of the ground's own stuff comes up round {@code middle}, and lifts whoever stands there; false where none may. */

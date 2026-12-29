@@ -32280,3 +32280,7 @@ Added a `portal_ruins` structure tag and zero-chunk-gen nearest-gate lookup (`Ga
 - In a hunt for broken commandments, the march draws the next incursion a day closer (out of the same five days as the big powers' footprints, never under a day) and a fatal stamp can start it. Villagers mention the angered patron.
 - CloudDecks gives nearby storm cells their own rising crowns, with room for the eye and a downwind anvil. Low-end mode skips them. The existing shader exclusion still applies.
 - Original gameplay informed by Otectus's Runic Gods and MCA Conversations. No upstream code or assets included. Not played.
+
+## 0.27.36 (2026-12-29): Talk of the last incursion (#4407)
+
+Townsfolk on the Overworld now recognize when four worlds have been lost and the last incursion is hanging overhead (`SkyTalk`), with a new question during the fall, a new answer when asked if more will come after winning it, and a new answer on the joined land when losing it has sealed the seam for good. After either ending a patron can still be challenged and killed at a shrine (`DivineDuel`): no world falls for it, and the warning, the news of the kill and a refused star metal offering say so.

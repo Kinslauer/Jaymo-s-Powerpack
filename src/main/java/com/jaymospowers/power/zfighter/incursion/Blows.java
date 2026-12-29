@@ -166,7 +166,7 @@ public final class Blows {
 			return;
 		}
 		// (its own champions may be pushing with them)
-		float share = weight * Parley.help(server, world) / (PUSH * among(server));
+		float share = weight * Parley.help(server, world) / (PUSH * among(server) * LastIncursion.toughness(server, world));
 		remember(server, world, by, share);
 		if (by != null) {
 			FarwatchJoining.struck(by, world, share, true);
@@ -198,7 +198,7 @@ public final class Blows {
 			return true;
 		}
 		if (state.what() == Incursion.Kind.LIVING) {
-			float share = weight / (BREAK * among(server));
+			float share = weight / (BREAK * among(server) * LastIncursion.toughness(server, SpaceFlight.HOME));
 			float next = Math.min(0.85F, state.cracked() + share);
 			if (next > state.cracked()) {
 				Incursion.fought(server, state.fought(state.pushed(), next));
@@ -215,7 +215,7 @@ public final class Blows {
 		if (!state.on() || weight <= 0.0F) {
 			return;
 		}
-		float share = weight / (BREAK * among(server));
+		float share = weight / (BREAK * among(server) * LastIncursion.toughness(server, world));
 		remember(server, world, by, share);
 		if (by != null) {
 			Parley.cracked(server, world, weight);

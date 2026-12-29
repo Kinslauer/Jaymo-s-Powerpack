@@ -260,7 +260,7 @@ public final class PowersCompat {
 		}
 	}
 
-	/** A patron's hunt, stamp or defeat, or a temple offering. */
+	/** A patron's hunt, stamp or defeat, or a temple offering; {@code ended} once Powers' last incursion is over and no world falls for any of them. */
 	public static String patronOffering(net.minecraft.server.MinecraftServer server, String cause) {
 		if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
 			try {
