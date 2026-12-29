@@ -1,6 +1,7 @@
 package com.jaymospowers.past;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.core.Loaded;
 import com.jaymospowers.power.arsenal.ArsenalStanding;
 import com.jaymospowers.power.chrono.future.Future;
@@ -75,13 +76,15 @@ public final class PastVisits {
 		ResourceKey.create(Registries.DIMENSION, JaymosPowers.id("past_too")));
 	/**
 	 * A time outside the days that are kept, with a place of its own: what it's called on the ring, its world, the number that stands for it in place of a
-	 * day, and where a gate comes out. It's opened, left and laid afresh as a day is, but nothing done there reaches any other.
+	 * day, where a gate comes out, and what's set going there as it opens. It's opened, left and laid afresh as a day is, but nothing done there reaches any other.
 	 */
-	public record Time(String key, ResourceKey<Level> level, int day, Vec3 at) {
+	public record Time(String key, ResourceKey<Level> level, int day, Vec3 at, java.util.function.Consumer<ServerLevel> opens) {
 	}
 
-	/** Those times, in the order they were. */
-	static final List<Time> TIMES = List.of();
+	/** Those times: the far ones first, then the old. The long defence is Kingdoms' ({@code longdefence.LongDefence}). */
+	static final List<Time> TIMES = List.of(
+		new Time("long", ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath("jaymoskingdoms", "long_defence")), Integer.MIN_VALUE + 1, new Vec3(0.5, 64.0, -17.5),
+			level -> KingdomsCompat.call("longdefence.LongDefence", "open", new Class<?>[] {ServerLevel.class}, null, level)));
 	/** The two worlds the days are in, and then each of the {@link #TIMES}'. */
 	private static final List<ResourceKey<Level>> ALL = java.util.stream.Stream.concat(LEVELS.stream(), TIMES.stream().map(Time::level)).toList();
 	static final int NONE = Integer.MIN_VALUE;
@@ -328,6 +331,8 @@ public final class PastVisits {
 			opened.day = day;
 			if (time == null) {
 				PastFigures.open(server, slot, day);
+			} else {
+				time.opens().accept(server.getLevel(time.level()));
 			}
 		}
 		return slot;

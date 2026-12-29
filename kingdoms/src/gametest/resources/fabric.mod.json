@@ -89,7 +89,8 @@
 			"com.jaymoskingdoms.TimeWalkTests",
 			"com.jaymoskingdoms.TailorTests",
 			"com.jaymoskingdoms.GuildHousesTests",
-			"com.jaymoskingdoms.GuildNameTests"
+			"com.jaymoskingdoms.GuildNameTests",
+			"com.jaymoskingdoms.longdefence.LongDefenceTests"
 		]
 	},
 	"mixins": [
