@@ -2,6 +2,8 @@
 	"values": [
 		"minecraft:iron_golem",
 		"minecraft:copper_golem",
-		{ "id": "jaymoskingdoms:clockwork_golem", "required": false }
+		{ "id": "jaymoskingdoms:clockwork_golem", "required": false },
+		{ "id": "jaymospowers:iron_copy", "required": false },
+		{ "id": "jaymospowers:lamp_soldier", "required": false }
 	]
 }

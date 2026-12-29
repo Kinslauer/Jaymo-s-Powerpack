@@ -21462,3 +21462,16 @@ When it lets go of a world its soldiers drop and its roots fall, and the ground 
 - **The star map has a third page**, "Past the Hollow", for whoever has the way. A pod's course and autopilot go by the Hollow by themselves; a trip there and back costs the same whatever the day. No raiders and no signals out there.
 - Classes: `power/zfighter/hollow/Hollow`, `FarShore` (three galaxies), `SpaceFlight`, `PodSpace`, `SpacePlaces` (two more, at the end), client `HollowSky`, `ZFighterStarMapScreen`; pictures from `tools/gen_black_reef_sky.py`; tests `HollowTests`.
 - Built; not played.
+
+## 0.40.60 (2026-12-29): The Parthenon, part 3: the copies and the ridge (#4437)
+
+Break a root, or stay near one late in its stay, and a copy of the Iron-Master comes down at you: his shape in ships' plating, flying and fighting as he did. Beat it and it falls to pieces, then puts itself together, and whichever move hurt it most does nothing to it from then on. A power's key, a crouched key, the weapon in your hand, your fists and each thing you shoot all count as moves of their own. It gets up twice.
+Arms and legs come off it in the fight and fly back on. Blink about too often near one (Instant Step, a rift, a time hop) and it's standing where you come out.
+Beat one for good and a row of them stands up along the ridge. They keep coming down off it, more at once each time, up to six. You can't win on the ground: the way is up.
+
+## 0.40.61 (2026-12-29): The Parthenon, part 4: inside it, the heart and the way out (#4440)
+
+Climb the last root and you're inside: ships welded into ships, one winding hall, and everybody its soldiers took shut in the cells. Get to them and they're away. You can also bring a pod in slow against its side out in space and break straight in, without touching a root.
+Beaten down by one of its own, you may wake wired to the heart instead. Heave yourself off the wires; your things are in crates in the room down the hall.
+The heart hangs on six cables. Break their clamps one by one from the two walks round it, or give it more power than it can hold: any power, spell, lightning or ultimate counts, blades and fists don't. Every root and cable gone and it holds less. Over half full it flares, so watch for it drawing in.
+When it stops, every soldier and copy drops where it stands and you have two minutes to get out before the whole thing goes, and anyone still in the cells goes with it.

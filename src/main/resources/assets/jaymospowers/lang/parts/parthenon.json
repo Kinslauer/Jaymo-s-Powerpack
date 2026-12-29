@@ -1,7 +1,7 @@
 {
   "block.jaymospowers.spent_ground": "Spent Ground",
   "space.jaymospowers.parthenon": "The Parthenon",
-  "message.jaymospowers.parthenon.hull": "Its hull is a hundred ships thick here. There's no way in.",
+  "message.jaymospowers.parthenon.hull": "Its hull is a hundred ships thick here. Bring a pod in slow against its side to break through.",
   "hud.jaymospowers.parthenon.coming": "Coming in over %s",
   "hud.jaymospowers.parthenon.holds": "Has hold of %1$s, day %2$s of %3$s",
   "screen.jaymospowers.zfighter_space.parthenon": "The Parthenon has it: day %1$s of %2$s",
@@ -13,5 +13,23 @@
   "entity.jaymospowers.lamp_soldier": "Lamp Soldier",
   "message.jaymospowers.parthenon.root_down": "Root broken: %1$s of %2$s",
   "message.jaymospowers.parthenon.root_last": "Three roots are down. The last one is the way up.",
-  "message.jaymospowers.parthenon.root_mended": "A broken root has mended itself."
+  "message.jaymospowers.parthenon.root_mended": "A broken root has mended itself.",
+  "entity.jaymospowers.iron_copy": "Copy of the Iron-Master",
+  "message.jaymospowers.parthenon.copy_learned": "It has learned that one: %s",
+  "message.jaymospowers.parthenon.copy_knows": "%s does nothing to it now",
+  "message.jaymospowers.parthenon.move_key": "the move on %s",
+  "message.jaymospowers.parthenon.move_low": "the crouched move on %s",
+  "message.jaymospowers.parthenon.move_fists": "your fists",
+  "message.jaymospowers.parthenon.move_other": "what you did there",
+  "block.jaymospowers.heart_cable": "Heart Cable",
+  "block.jaymospowers.heart_clamp": "Cable Clamp",
+  "entity.jaymospowers.star_heart": "The heart",
+  "message.jaymospowers.parthenon.shut": "It's shut. Roots still to break: %s",
+  "message.jaymospowers.parthenon.cable": "Cable broken: %1$s of %2$s",
+  "message.jaymospowers.parthenon.heart_blade": "Nothing cuts it. Break its cables, or give it more power than it can hold.",
+  "message.jaymospowers.parthenon.people_out": "Out and away. Still in the cells: %s",
+  "message.jaymospowers.parthenon.people_all": "That's all of them out.",
+  "message.jaymospowers.parthenon.stopped": "The heart has stopped. It's all coming down: get out!",
+  "message.jaymospowers.parthenon.left": "%1$s:%2$s to get out",
+  "message.jaymospowers.parthenon.gone": "The Parthenon is gone."
 }
