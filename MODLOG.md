@@ -20927,3 +20927,7 @@ Built, and its test passes; not seen in play. The name may still change (`lang/p
   in and just after an exchange (`KingdomsCompat.recentBoxer`).
 - **Fang Gauntlets**: the raised arms come down with the same timer.
 - Built, and the timing checked outside the game. Not played.
+
+## 0.40.2 (2026-12-29): the great gun - one great shot, and slower with one pair of hands (#4362)
+
+- The great gun can let off one great shot, and fires half as often for the rest of a fall when one of the two who work it is dead (`StarGun.great`, `StarGun.slowed`), for Kingdoms' The Last Hour.
