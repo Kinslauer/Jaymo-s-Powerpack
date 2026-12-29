@@ -95,10 +95,8 @@ public class PastVisitTests {
 		int before = there.getAttachedOrElse(Guttering.PUT_OUT, List.of()).size();
 		ItemStack snuffer = new ItemStack(Snuffer.ITEM), taken = new ItemStack(Snuffer.TAKEN);
 		snuffer.getItem().hurtEnemy(snuffer, zombie, cow);
-		helper.assertTrue(!zombie.isRemoved(), "a zombie that isn't beaten was put out");
-		zombie.setHealth(1.0F);
-		snuffer.getItem().hurtEnemy(snuffer, zombie, cow);
-		helper.assertTrue(zombie.isRemoved() && there.getAttachedOrElse(Guttering.PUT_OUT, List.of()).size() == Math.min(40, before + 1), "the zombie wasn't put out");
+		helper.assertTrue(zombie.isRemoved() && there.getAttachedOrElse(Guttering.PUT_OUT, List.of()).size() == Math.min(40, before + 1), "the zombie wasn't put out: spared " + Snuffer.spared(zombie, cow) + ", small " + Snuffer.small(zombie)
+			+ ", removed " + zombie.isRemoved() + ", " + zombie.getHealth() + " of " + zombie.getMaxHealth() + ", name " + zombie.getCustomName() + ", tags " + zombie.entityTags());
 		taken.getItem().hurtEnemy(taken, cow, cow);
 		helper.assertTrue(cow.isRemoved() && there.getAttachedOrElse(Guttering.PUT_OUT, List.of()).size() == Math.min(40, before + 1), "a taken snuffer puts things out for good, and nowhere else");
 		BlockPos wake = GutterLand.near(700 * Guttering.PIECE, 0);

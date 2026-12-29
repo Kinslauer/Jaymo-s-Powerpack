@@ -142,7 +142,7 @@ public final class Snuffer extends Item {
 	/** Whether {@code target} is nobody a snuffer should touch: somebody's own, townspeople who aren't after {@code by}, or one of those our stories need. */
 	static boolean spared(LivingEntity target, LivingEntity by) {
 		return target instanceof AbstractVillager && !Cases.about(target) && !(target instanceof Mob foe && foe.getTarget() == by) || target instanceof OwnableEntity owned && owned.getOwnerReference() != null || target.getMaxHealth() > MOST
-			|| target.isInvulnerable() || target.hasCustomName() && !(target instanceof Player) && !Cases.about(target)
+			|| target.isPermanentlyInvulnerable() || target.hasCustomName() && !(target instanceof Player) && !Cases.about(target)
 			|| !Cases.about(target) && target.entityTags().stream().anyMatch(tag -> tag.startsWith("jaymospowers_") && !tag.equals("jaymospowers_guttering"));
 	}
 
