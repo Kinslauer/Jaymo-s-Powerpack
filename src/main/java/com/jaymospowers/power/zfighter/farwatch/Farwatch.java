@@ -187,6 +187,7 @@ public final class Farwatch {
 	public static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(Farwatch::tick);
 		FarwatchJoining.init();
+		FarwatchRecovers.init();
 		StarIronToken.init();
 		CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> FarwatchCommand.register(dispatcher));
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {

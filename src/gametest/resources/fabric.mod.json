@@ -7,6 +7,7 @@
 	"entrypoints": {
 		"fabric-gametest": [
 			"com.jaymospowers.test.PlotGroundTests",
+			"com.jaymospowers.past.PastDaysTests",
 			"com.jaymospowers.test.FollowUpHitTests",
 			"com.jaymospowers.power.zfighter.CraftTests",
 			"com.jaymospowers.power.chrono.future.StrikePodTests",
@@ -84,6 +85,7 @@
 			"com.jaymospowers.core.RestedTests",
 			"com.jaymospowers.mortal.gravitas.GravitasSlotTests",
 			"com.jaymospowers.mortal.gravitas.ChargedPunchTests",
+			"com.jaymospowers.mortal.gravitas.SuperJumpTests",
 			"com.jaymospowers.mortal.gravitas.FeatsTests",
 			"com.jaymospowers.core.VariantNbtMatchTests",
 			"com.jaymospowers.core.wounds.PulledArrowTests",

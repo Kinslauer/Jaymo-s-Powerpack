@@ -1,0 +1,8 @@
+{
+  "type": "jaymospowers:past",
+  "generator": {
+    "type": "jaymospowers:past",
+    "slot": 1,
+    "biome": "minecraft:the_void"
+  }
+}

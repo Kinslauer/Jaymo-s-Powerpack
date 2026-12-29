@@ -2,6 +2,7 @@ package com.jaymospowers.power.arsenal;
 
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.past.PastVisits;
 import com.jaymospowers.core.Powers;
 import com.jaymospowers.power.chrono.ChronoEcho;
 import com.jaymospowers.power.chrono.future.FutureMech;
@@ -95,7 +96,7 @@ public final class ArsenalStanding {
 			.apply(i, End::new));
 
 		/** The unit vector the portal faces. */
-		Vec3 normal() {
+		public Vec3 normal() {
 			double rad = Math.toRadians(yaw);
 			return new Vec3(-Math.sin(rad), 0.0, Math.cos(rad));
 		}
@@ -460,7 +461,7 @@ public final class ArsenalStanding {
 		Boolean exitOk = null;
 		AABB box = new AABB(p.x - CATCH_RADIUS, p.y - CATCH_BOTTOM, p.z - CATCH_RADIUS, p.x + CATCH_RADIUS, p.y + CATCH_HEIGHT, p.z + CATCH_RADIUS);
 		for (Entity entity : level.getEntitiesOfClass(Entity.class, box)) {
-			if (passable(entity) && tick - LAST_PASS.getOrDefault(entity.getUUID(), -1000L) > PASS_COOLDOWN) {
+			if (passable(entity) && (entity instanceof ServerPlayer || !PastVisits.gone(level.dimension()) || to == level) && tick - LAST_PASS.getOrDefault(entity.getUUID(), -1000L) > PASS_COOLDOWN) {
 				if (exitOk == null) {
 					Vec3 exit = other.pos().add(other.normal().scale(EXIT_DISTANCE));
 					exitOk = com.jaymospowers.core.Loaded.made(to, Mth.floor(exit.x - 0.3), Mth.floor(exit.z - 0.3))
