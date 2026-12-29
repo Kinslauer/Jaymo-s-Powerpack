@@ -1601,7 +1601,8 @@ public final class SolmeriTests {
 	}
 
 	/** Out in space neither the sun's heat nor the cold reaches the Solmeri or the ki attuned; anyone else feels both, and home's weather is everyone's. */
-	@GameTest
+	// (by itself: one more among the rest moves theChildWhoFellGoesHome to the end of its batch, where Tavi never gets up on their back)
+	@GameTest(environment = "jaymoskingdoms-test:space")
 	public void spaceNeitherBurnsNorChillsThem(final GameTestHelper helper) {
 		final String flight = "com.jaymospowers.power.zfighter.SpaceFlight", heat = "com.jaymoskitchen.climate.BodyHeat";
 		floor(helper);
