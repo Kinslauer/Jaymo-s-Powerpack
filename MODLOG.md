@@ -21133,3 +21133,19 @@ Built, and its test passes; not seen in play. The name may still change (`lang/p
 ## 0.40.22 (2026-12-29): Heart Shard trail to the Gatekeeper (#4391)
 
 Breaking a falling world while the Gatekeeper still lives now leaves a Heart Shard (`jaymospowers:heart_shard`) in your pack. Used on the Overworld, it hums, streams motes, and pulls toward his gate on the joined land or his nearest ruined portal, and goes cold and silent once he's dead.
+
+## 0.40.23 (2026-12-29): sigil wreath beacons, Star-Iron Citadel Core, Wayfarer's Conduit Staff and Solmeri Gilding (#4392)
+
+- **Nine wreath beacons** (`wreaths/WreathBeaconBlock`, `WreathBlocks`): knee-high star-iron braziers with floating elemental cores (crafted from `star_metal_ingot`, `amethyst_shard`, and an elemental focus). Standing within 8 blocks refills the matching wreath in ~5 seconds; Indigo Mercy refills at any colour of beacon.
+- **Star-Iron Citadel Core** (`wreaths/CitadelCoreBlock`): star-iron and gold cage holding a glowing starlight heart (crafted from `meteoric_iron`, `star_metal_ingot`, and a `nether_star`, and set in the centre of the Farwatch Station's round table). Recharges any worn sigil wreath within 16 blocks and empowers nearby wreath beacons so any wreath draws from them (double rate for matching beacons).
+- **Wayfarer's Conduit Staff** (`wreaths/WayfarerStaffItem`): crafted from `star_metal_ingot`, `meteoric_iron`, `breeze_rod`, and `amethyst_shard`. Use to Blink, Sneak + use for Solace, or use on a creature for Exchange (sparing bosses). Carries its own charge (refilled near any lit beacon or Citadel Core), or draws at half cost from a worn Indigo Mercy wreath.
+- **Solmeri Gilding** (`solmeri_gilding`): carved gold-and-star-stone architectural building block, crafted from gold ingots and a star metal ingot (8 per craft).
+- Built with 16px Reason-style art (`tools/gen_wreath_blocks.py`, passes `art_audit.py`) and tested (`WreathBlocksTests`); not played in game yet.
+
+## 0.40.24 (2026-12-29): sigil wreath flight - gears, sonic boom, hero landings and craters (#4387)
+
+- **Flight and gears** (`wreaths/WreathFlight`, `client/wreaths/WreathFlightClient`): double-tap Jump in mid-air while wearing a working sigil wreath to enter Hover (gear 0); double-tap again or sneak onto the ground to land. Press Sprint to enter Cruise (gear 1) and hold Sprint while scrolling to shift gears: gears 1 to 3 (Drift, Swift, Mach) in atmosphere, and gears 4 to 5 (Starlight, Void) only in deep space (`SpaceFlight.DEEP_SPACE`). Flying drains the wreath slowly, cancels fall damage, integrates with `WindPose` (superman pose and banking) and `FlightRolls` (barrel rolls), and yields to any other active flight.
+- **Deep space travel**: `TerrainAhead` skips the 20-tick render-section throttle in deep space so the top gears aren't capped, `ServerGamePacketListenerImplMixin` allows wreath flight speed and floating, and a charged wreath keeps its wearer breathing in deep space (`SpaceFlight.breathe`, `SigilWreaths.breathesInSpace`).
+- **Sonic boom**: crossing upward past Mach speed (gear 3) in atmosphere plays Wind's sonic boom (sound, particles, wreath-coloured ring and `Shakes.heavy` within 48 blocks). Silent in the vacuum of deep space.
+- **Hero landings and craters**: diving into the ground at speed ends flight without fall damage, throws nearby foes back and hurts them (sparing friends and bosses), and at full Mach speed carves a crater through `GravityMeteorCrater` (leaving towns, kingdoms and claimed land alone; Crimson Wrath lights fires).
+- Built and tested (`WreathFlightTests`); not played in game yet.

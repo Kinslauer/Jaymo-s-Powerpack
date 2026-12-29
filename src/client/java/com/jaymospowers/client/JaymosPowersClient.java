@@ -702,6 +702,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		// (0.11.87) the Rig's hover and full flight, before the roll too
 		com.jaymospowers.client.rig.RigClient.motion(minecraft, player);
 		if (!minecraft.isPaused()) {
+			com.jaymospowers.client.wreaths.WreathFlightClient.tick(minecraft, player);
 			// after the flight has set this tick's velocity: a barrel roll slides on top of it
 			FlightRolls.tick(minecraft, player);
 			// (0.15.136) then broken and severed limbs make flying and gliding harder
