@@ -272,6 +272,7 @@ public final class BandForge {
 			dust -= n;
 		}
 		player.setAttached(BandUpgrades.UPGRADES, BandUpgrades.get(player).reforge());
+		XenoBands.saveWorn(player);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 1.0F, 0.7F);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1.0F, 1.3F);
 		level.sendParticles(ParticleTypes.LAVA, at.x, at.y + 0.6, at.z, 12, 0.3, 0.2, 0.3, 0.0);

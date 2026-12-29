@@ -784,7 +784,8 @@ public final class SpaceFlight {
 			return;
 		}
 		if (com.jaymospowers.baubles.Baubles.wearing(player, com.jaymospowers.baubles.Baubles.SKY_MASK)
-			|| com.jaymospowers.power.nanite.server.SuitSeal.protectsAir(player)) {
+			|| com.jaymospowers.power.nanite.server.SuitSeal.protectsAir(player)
+			|| com.jaymospowers.wreaths.SigilWreaths.breathesInSpace(player)) {
 			return;
 		}
 		if (TOLD_AIR.add(id)) {

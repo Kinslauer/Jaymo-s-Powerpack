@@ -27,5 +27,9 @@
   "gui.jaymoskingdoms.gatekeeper.portion.fire": "The fire",
   "gui.jaymoskingdoms.gatekeeper.portion.fire.answer": "The Ash Whisperer wanted a secret, so I gave her one. She paid for it in fire. It wasn't true. I hear she tells people that nobody has ever lied to her and lived.",
   "gui.jaymoskingdoms.gatekeeper.portion.truth": "And the Truth?",
-  "gui.jaymoskingdoms.gatekeeper.portion.truth.answer": "I knelt to that as well. An old cleric looked at me and said, no, you don't mean it. So I went to do the other thing, and there was nobody there to do it to. I have thought about that more than I like."
+  "gui.jaymoskingdoms.gatekeeper.portion.truth.answer": "I knelt to that as well. An old cleric looked at me and said, no, you don't mean it. So I went to do the other thing, and there was nobody there to do it to. I have thought about that more than I like.",
+  "gui.jaymoskingdoms.gatekeeper.worse": "You broke worlds just for the pieces?",
+  "gui.jaymoskingdoms.gatekeeper.worse_answer": "For the pieces — and because something older than the patrons is already counting the rest down to zero at once. Every world left separate is a fuse waiting on the same spark. Break them one by one into one sky, or watch every sky go black in the same breath.",
+  "gui.jaymoskingdoms.gatekeeper.lying": "You're lying to save your own neck.",
+  "gui.jaymoskingdoms.gatekeeper.lying_answer": "Believe what lets you lift that blade. I killed patrons who wouldn't listen, and I'd break another world tomorrow to finish the work. If I am wrong, you will have killed a thief. If I am right, you will find out when the stars stop going out one at a time."
 }

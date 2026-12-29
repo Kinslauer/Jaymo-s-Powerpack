@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " A ",
+    "IFI",
+    "III"
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "F": "minecraft:emerald",
+    "I": "jaymospowers:star_metal_ingot"
+  },
+  "result": {
+    "id": "jaymospowers:verdant_resolve_beacon",
+    "count": 1
+  }
+}

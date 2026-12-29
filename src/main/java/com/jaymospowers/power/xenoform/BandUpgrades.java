@@ -262,6 +262,7 @@ public final class BandUpgrades {
 				return InteractionResult.FAIL;
 			}
 			server.setAttached(UPGRADES, up.learn(module));
+			XenoBands.saveWorn(server);
 			player.getItemInHand(hand).shrink(1);
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.8F, 1.6F);
 			server.sendSystemMessage(Component.translatable(up.reforged() ? "message.jaymospowers.band.plan_learned" : "message.jaymospowers.band.plan_learned_unforged",
@@ -287,6 +288,7 @@ public final class BandUpgrades {
 		Upgrades up = get(player);
 		if (!up.saw(id)) {
 			player.setAttached(UPGRADES, up.sawUltimate(id));
+			XenoBands.saveWorn(player);
 		}
 	}
 
@@ -298,8 +300,11 @@ public final class BandUpgrades {
 		return get(player).rank(s);
 	}
 
-	/** Band points earned: from mastery, and one for ascending. */
+	/** Band points earned: from mastery, and one for ascending (none while borrowed beside another power). */
 	public static int earned(Player player) {
+		if (XenoBands.besidePower(player)) {
+			return 0;
+		}
 		return Math.min(MAX_POINTS, Mastery.points(player) / POINT_EVERY) + (com.jaymospowers.core.Fate.isAscended(player) ? 1 : 0);
 	}
 
@@ -447,6 +452,7 @@ public final class BandUpgrades {
 				}
 			}
 		}
+		XenoBands.saveWorn(player);
 		open(player);
 	}
 

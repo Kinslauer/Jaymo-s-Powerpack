@@ -128,6 +128,7 @@ public final class Comings {
 			return;
 		}
 		home.setAttached(DUE, days(random, Pace.wait(server)));
+		Footprint.reset(server);
 		boolean sudden = Pace.sudden(server, random);
 		int target = comes(server, random);
 		if (target != Incursion.NONE) {

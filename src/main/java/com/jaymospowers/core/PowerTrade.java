@@ -72,7 +72,7 @@ public final class PowerTrade {
 	/** {@code player} sneak-used a Bonding Earring: a yes to trading powers with the one they face. */
 	public static void offer(ServerPlayer player, Item earring) {
 		long now = player.level().getGameTime();
-		Power mine = Powers.of(player);
+		Power mine = Powers.own(player);
 		if (mine == null) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.trade.no_power").withStyle(ChatFormatting.GRAY));
 			return;
@@ -82,7 +82,7 @@ public final class PowerTrade {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.trade.face").withStyle(ChatFormatting.GRAY));
 			return;
 		}
-		if (Powers.of(other) == null) {
+		if (Powers.own(other) == null) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.trade.them", other.getDisplayName()).withStyle(ChatFormatting.GRAY));
 			return;
 		}
@@ -114,7 +114,7 @@ public final class PowerTrade {
 		OFFERS.remove(a.getUUID());
 		OFFERS.remove(b.getUUID());
 		InteractionHand ha = holding(a, earring), hb = holding(b, earring);
-		Power pa = Powers.of(a), pb = Powers.of(b);
+		Power pa = Powers.own(a), pb = Powers.own(b);
 		// (nor can one born to a blood that takes no power take the other's: HeavyBlood)
 		if (ha == null || hb == null || pa == null || pb == null || pa == pb || HeavyBlood.refusesTold(a, pb) || HeavyBlood.refusesTold(b, pa)) {
 			for (ServerPlayer one : new ServerPlayer[] {a, b}) {

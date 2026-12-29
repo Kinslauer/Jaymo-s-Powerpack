@@ -74,6 +74,7 @@ public final class SigilWreathItem extends BaubleItem {
 			builder.accept(Component.translatable("tooltip.jaymospowers.sigil_wreath." + this.wreath.id).withStyle(ChatFormatting.BLUE));
 			builder.accept(Component.translatable("tooltip.jaymospowers.sigil_wreath.breath").withStyle(ChatFormatting.BLUE));
 			builder.accept(Component.translatable("tooltip.jaymospowers.sigil_wreath.suit").withStyle(ChatFormatting.BLUE));
+			builder.accept(Component.translatable("tooltip.jaymospowers.sigil_wreath.flight").withStyle(ChatFormatting.BLUE));
 		}
 		builder.accept(Component.translatable("tooltip.jaymospowers.sigil_wreath.charge", percent(stack)).withStyle(ChatFormatting.GRAY));
 		builder.accept(Component.translatable("tooltip.jaymospowers.sigil_wreath.hand_over").withStyle(ChatFormatting.DARK_GRAY));

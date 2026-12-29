@@ -89,6 +89,9 @@ public final class GivingUp {
 
 	/** The reason {@code player} cannot give their power up (a lang key), or null if they can. */
 	public static @Nullable String refusal(ServerPlayer player) {
+		if (XenoBands.besidePower(player)) {
+			return "message.jaymospowers.release.band_worn";
+		}
 		Power power = Powers.of(player);
 		if (power == null) {
 			return "message.jaymospowers.release.none";

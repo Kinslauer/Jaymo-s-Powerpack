@@ -1,10 +1,10 @@
 package com.jaymospowers.power.xenoform;
 
-import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.core.Callings;
-import com.jaymospowers.core.Powers;
+import com.jaymospowers.baubles.BaubleItem;
+import com.jaymospowers.baubles.Baubles;
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
@@ -12,27 +12,26 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 
 /**
- * The Xeno-Band: a wrist band of alien metal found in a broken {@link FallenStarBlock fallen star}. Right-click it on and
- * it closes round your wrist and never opens again: a powerless survival player is called to Xenoform at once
- * ({@link Callings#call}); a creative player simply gets it; anyone with another power finds it won't close.
+ * The Xeno-Band: a wrist bauble of alien metal found in a broken {@link FallenStarBlock fallen star}. Wear it in the
+ * wrist bauble slot (or right-click it on) to wield Xenoform; take it off anytime. Someone without a power gets all of
+ * it; someone with another power wears it at half charge without Ultimates, and gets their own power back when it comes off.
  */
-public final class XenoBandItem extends Item {
+public final class XenoBandItem extends BaubleItem {
 	public static Item BAND;
-	/** (0.18.125, Xeno-Band patch 8) The rival band: the only other band in the world, dark red, worn by the band hunter. */
+	/** The rival band: the only other band in the world, dark red, worn by the band hunter. */
 	public static Item RIVAL;
 	/** The aliens a fresh rival band holds, darkened. */
 	public static final List<String> RIVAL_ALIENS = List.of("gyre", "cortex", "locust", "croaker");
@@ -41,7 +40,7 @@ public final class XenoBandItem extends Item {
 	public final boolean rival;
 
 	private XenoBandItem(Properties properties, boolean rival) {
-		super(properties);
+		super(properties, Baubles.Kind.WRIST, List.of());
 		this.rival = rival;
 	}
 
@@ -61,71 +60,32 @@ public final class XenoBandItem extends Item {
 		return stack.is(BAND) || stack.is(RIVAL);
 	}
 
+	/** An alien wrist device works as soon as it sits on the wrist; no rest or bond slot is needed. */
+	@Override
+	public boolean needsBond() {
+		return false;
+	}
+
 	@Override
 	public InteractionResult use(Level level, Player player, InteractionHand hand) {
-		ItemStack stack = player.getItemInHand(hand);
-		if (!(player instanceof ServerPlayer server) || !(level instanceof ServerLevel serverLevel)) {
-			return InteractionResult.SUCCESS;
-		}
-		if (XenoformPower.has(server)) {
+		if (player instanceof ServerPlayer server && isBand(Baubles.at(server, Baubles.WRIST_SLOT))) {
 			server.sendOverlayMessage(Component.translatable("message.jaymospowers.xenoform.band_already").withStyle(ChatFormatting.GRAY));
 			return InteractionResult.FAIL;
 		}
-		if (Powers.of(server) != null) {
-			server.sendOverlayMessage(Component.translatable("message.jaymospowers.xenoform.band_refuses").withStyle(ChatFormatting.RED));
-			serverLevel.playSound(null, server.getX(), server.getY(), server.getZ(), SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.PLAYERS, 0.8F, 0.6F);
-			return InteractionResult.FAIL;
-		}
-		// (0.18.92) a band taken off someone still holds their aliens
-		java.util.List<String> aliens = XenoBands.aliensOf(stack);
-		if (aliens.isEmpty() && rival) {
-			// (0.18.125) a rival band never worn holds its four darkened aliens
-			aliens = RIVAL_ALIENS;
-		}
+		return super.use(level, player, hand);
+	}
+
+	@Override
+	public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
+		super.appendHoverText(stack, context, display, builder, flag);
+		List<String> aliens = XenoBands.aliensOf(stack);
 		if (!aliens.isEmpty()) {
-			server.setAttached(XenoformState.BAND, new XenoformState.Band(aliens, 0));
+			builder.accept(Component.translatable("item.jaymospowers.xeno_band.aliens", aliens.size())
+				.withStyle(this.rival ? ChatFormatting.DARK_RED : ChatFormatting.GREEN));
 		}
-		// (0.18.125) the band's reforge, modules and skills go with the band, not the wrist
 		BandUpgrades.Upgrades upgrades = XenoBands.upgradesOf(stack);
-		if (upgrades == null) {
-			server.removeAttached(BandUpgrades.UPGRADES);
-		} else {
-			server.setAttached(BandUpgrades.UPGRADES, upgrades);
+		if (upgrades != null && upgrades.reforged()) {
+			builder.accept(Component.translatable("item.jaymospowers.xeno_band.reforged").withStyle(ChatFormatting.AQUA));
 		}
-		// (0.18.126) and how it's dressed
-		BandStyle.Style style = XenoBands.styleOf(stack);
-		if (style == null) {
-			server.removeAttached(BandStyle.STYLE);
-		} else {
-			server.setAttached(BandStyle.STYLE, style);
-		}
-		if (rival) {
-			server.setAttached(XenoformState.RIVAL, true);
-			server.addTag(XenoformState.RIVAL_TAG);
-		} else {
-			server.removeAttached(XenoformState.RIVAL);
-			server.removeTag(XenoformState.RIVAL_TAG);
-		}
-		// (the band gets through a blood that takes no other power: the Solmeri's, com.jaymospowers.core.HeavyBlood)
-		com.jaymospowers.core.HeavyBlood.band(() -> {
-			if (server.isCreative()) {
-				Powers.set(server, XenoformPower.INSTANCE);
-			} else {
-				Callings.call(server, "xenoform", Integer.MAX_VALUE);
-			}
-		});
-		if (!XenoformPower.has(server)) {
-			server.removeAttached(XenoformState.RIVAL);
-			server.removeTag(XenoformState.RIVAL_TAG);
-			return InteractionResult.FAIL;
-		}
-		stack.shrink(1);
-		XenoBands.worn(server, true);
-		server.sendSystemMessage(Component.translatable(rival ? "message.jaymospowers.xenoform.rival_closes" : "message.jaymospowers.xenoform.band_closes")
-			.withStyle(rival ? ChatFormatting.DARK_RED : ChatFormatting.GREEN));
-		serverLevel.playSound(null, server.getX(), server.getY(), server.getZ(), SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 1.0F, 0.8F);
-		serverLevel.playSound(null, server.getX(), server.getY(), server.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.8F, 1.6F);
-		serverLevel.sendParticles(MagicFx.LIGHT, server.getX(), server.getY() + 1.0, server.getZ(), 20, 0.3, 0.4, 0.3, 0.06);
-		return InteractionResult.CONSUME;
 	}
 }

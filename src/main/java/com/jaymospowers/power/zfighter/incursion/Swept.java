@@ -156,7 +156,7 @@ final class Swept {
 
 	private static boolean takes(ServerLevel level, Mob who) {
 		return !TAKEN.containsKey(who.getUUID()) && !SAFE.containsKey(who.getUUID()) && !GravityPower.lifted(who) && Farwatch.who(who) == null
-			&& !who.entityTags().contains(Raids.TAG) && !who.entityTags().contains(Landing.TAG) && level.canSeeSky(who.blockPosition().above())
+			&& !who.entityTags().contains(Raids.TAG) && !who.entityTags().contains(Landing.TAG) && !who.entityTags().contains(Charge.TAG) && level.canSeeSky(who.blockPosition().above())
 			&& !Upfall.held(level, who.position())
 			&& (!(who instanceof PathfinderMob folk) || !(KingdomsCompat.call("StarMuster", "mayGo", new Class<?>[] {PathfinderMob.class}, true, folk) instanceof Boolean may) || may);
 	}

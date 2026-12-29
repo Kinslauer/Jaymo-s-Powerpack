@@ -264,7 +264,7 @@ public final class Mastery {
 	}
 
 	/** A natural awakening: just the weak starter. */
-	static void startFresh(ServerPlayer player) {
+	public static void startFresh(ServerPlayer player) {
 		player.setAttached(UNLOCKED, 0);
 		player.setAttached(POINTS, 0);
 		player.removeAttached(CHOSEN);
@@ -273,7 +273,7 @@ public final class Mastery {
 	}
 
 	/** Everything unlocked (creative pick, /power set, losing the power). */
-	static void unlockAll(ServerPlayer player) {
+	public static void unlockAll(ServerPlayer player) {
 		player.removeAttached(UNLOCKED);
 		player.removeAttached(POINTS);
 		player.removeAttached(CHOSEN);

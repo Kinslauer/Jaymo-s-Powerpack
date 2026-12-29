@@ -18,6 +18,8 @@ import org.jspecify.annotations.Nullable;
 public final class PowersCompat {
 	private static boolean looked;
 	private static @Nullable AttachmentType<Identifier> power;
+	/** Powers' {@code XenoBands.WEARING}: whether they wear a Xeno-Band, whose power is then the one in use. */
+	private static @Nullable AttachmentType<Boolean> bandWorn;
 	/** (0.7.184) Powers' {@code Affinity.passDown(ServerPlayer)}. */
 	private static java.lang.invoke.@Nullable MethodHandle passDown;
 	/** (0.7.140) Powers' {@code Fate.isCorrupted(Player)}. */
@@ -297,7 +299,7 @@ public final class PowersCompat {
 		}
 	}
 
-	private static java.lang.invoke.@Nullable MethodHandle skyWord, skyHand;
+	private static java.lang.invoke.@Nullable MethodHandle skyWord, skyHand, skyActed;
 	private static boolean lookedForSky;
 
 	private static void lookForSky() {
@@ -312,6 +314,8 @@ public final class PowersCompat {
 					java.lang.invoke.MethodType.methodType(int[].class, net.minecraft.server.MinecraftServer.class));
 				skyHand = java.lang.invoke.MethodHandles.publicLookup().findStatic(aftermath, "hand",
 					java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.server.MinecraftServer.class, java.util.UUID.class));
+				skyActed = java.lang.invoke.MethodHandles.publicLookup().findStatic(aftermath, "acted",
+					java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.server.MinecraftServer.class));
 			} catch (ReflectiveOperationException | LinkageError e) {
 				JaymosKingdoms.LOGGER.warn("Jaymo's Powers' word of the sky isn't there (older Powers?)", e);
 			}
@@ -340,6 +344,59 @@ public final class PowersCompat {
 		try {
 			return (boolean)skyHand.invokeExact(server, player);
 		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** Whether any player has acted on the world falling on the Overworld; false without Powers. */
+	public static boolean skyActed(net.minecraft.server.MinecraftServer server) {
+		lookForSky();
+		if (skyActed == null) {
+			return false;
+		}
+		try {
+			return (boolean)skyActed.invokeExact(server);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	private static java.lang.reflect.@Nullable Method rulerHelpMethod, rulerBreaksMethod;
+	private static boolean lookedForRulerSky;
+
+	private static void lookForRulerSky() {
+		if (lookedForRulerSky) {
+			return;
+		}
+		lookedForRulerSky = true;
+		if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			try {
+				rulerHelpMethod = Class.forName("com.jaymospowers.power.zfighter.incursion.Blows")
+					.getMethod("rulerHelp", net.minecraft.server.MinecraftServer.class, boolean.class, float.class);
+				rulerBreaksMethod = Class.forName("com.jaymospowers.power.zfighter.incursion.Endings")
+					.getMethod("rulerBreaks", net.minecraft.server.MinecraftServer.class);
+			} catch (ReflectiveOperationException | LinkageError e) {
+				JaymosKingdoms.LOGGER.warn("Jaymo's Powers' ruler incursion hooks aren't there (older Powers?)", e);
+			}
+		}
+	}
+
+	/** The realms' people lend weight to pushing or cracking the world falling on the Overworld; false without Powers. */
+	public static boolean rulerHelp(net.minecraft.server.MinecraftServer server, boolean breakIt, float weight) {
+		lookForRulerSky();
+		try {
+			return rulerHelpMethod != null && Boolean.TRUE.equals(rulerHelpMethod.invoke(null, server, breakIt, weight));
+		} catch (ReflectiveOperationException e) {
+			return false;
+		}
+	}
+
+	/** A hard ruler breaks the living world falling on the Overworld, with no player paying karma; false without Powers. */
+	public static boolean rulerBreaks(net.minecraft.server.MinecraftServer server) {
+		lookForRulerSky();
+		try {
+			return rulerBreaksMethod != null && Boolean.TRUE.equals(rulerBreaksMethod.invoke(null, server));
+		} catch (ReflectiveOperationException e) {
 			return false;
 		}
 	}
@@ -4427,9 +4484,12 @@ public final class PowersCompat {
 		}
 	}
 
-	/** The id path of {@code player}'s power ("cryo", "wind", ...), or null without one (or without Powers). */
+	/** The id path of {@code player}'s power ("cryo", "wind", ...; "xenoform" while they wear a Xeno-Band), or null without one (or without Powers). */
 	public static @Nullable String power(Player player) {
 		AttachmentType<Identifier> type = type();
+		if (bandWorn != null && Boolean.TRUE.equals(player.getAttached(bandWorn))) {
+			return "xenoform";
+		}
 		Identifier id = type == null ? null : player.getAttached(type);
 		return id == null ? null : id.getPath();
 	}
@@ -5983,6 +6043,11 @@ public final class PowersCompat {
 						java.lang.invoke.MethodType.methodType(boolean.class, Player.class));
 				} catch (ReflectiveOperationException | ClassCastException | LinkageError e) {
 					JaymosKingdoms.LOGGER.warn("Couldn't read Jaymo's Powers' power attachment", e);
+				}
+				try {
+					bandWorn = (AttachmentType<Boolean>)Class.forName("com.jaymospowers.power.xenoform.XenoBands").getField("WEARING").get(null);
+				} catch (ReflectiveOperationException | ClassCastException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Jaymo's Powers doesn't say who wears a Xeno-Band (older Powers?)", e);
 				}
 				try {
 					passDown = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.Affinity"), "passDown",
