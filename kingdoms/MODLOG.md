@@ -32284,3 +32284,8 @@ Added a `portal_ruins` structure tag and zero-chunk-gen nearest-gate lookup (`Ga
 ## 0.27.36 (2026-12-29): Talk of the last incursion (#4407)
 
 Townsfolk on the Overworld now recognize when four worlds have been lost and the last incursion is hanging overhead (`SkyTalk`), with a new question during the fall, a new answer when asked if more will come after winning it, and a new answer on the joined land when losing it has sealed the seam for good. After either ending a patron can still be challenged and killed at a shrine (`DivineDuel`): no world falls for it, and the warning, the news of the kill and a refused star metal offering say so.
+
+## 0.27.37 (2026-12-29): The game tests' players have names of their own (#4422)
+
+- Nothing changes in the game. The tests' stand-in players were all called the same, and a party is kept by its members' names, so one
+  test's party took in every one of them after it, and the test of The Child Who Fell failed about one run in three.
