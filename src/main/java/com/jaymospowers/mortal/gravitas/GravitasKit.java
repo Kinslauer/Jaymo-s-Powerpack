@@ -189,6 +189,7 @@ public final class GravitasKit {
 		Pursuit.init();
 		Boulders.init();
 		SuperJump.init();
+		WholeGold.init();
 		NeckGrab.init();
 		Waking.init();
 		Lodestones.init();
@@ -228,7 +229,8 @@ public final class GravitasKit {
 	 * Warriorborn"), which Kingdoms keeps as its {@code heritage_green} attack modifier: 60% at level 1, whole by level 20.
 	 */
 	public static float strength(Player player, GravitasMove move) {
-		return of(player).strength(move) * grown(player);
+		// (the gold over their whole body: all of it, whatever they have practised)
+		return WholeGold.on(player) ? 1.0F : of(player).strength(move) * grown(player);
 	}
 
 	/** Kingdoms' heritage weakness on {@code player}'s blows (its {@code heritage_green} modifier), as a factor: 1 without it. */
@@ -267,7 +269,7 @@ public final class GravitasKit {
 
 	/** How far {@code player} has practised {@code move}, 0 to 1 (either side). */
 	public static float skill(Player player, GravitasMove move) {
-		return Mth.clamp(of(player).skill().getOrDefault(move.id(), 0) / (float)FULL, 0.0F, 1.0F);
+		return WholeGold.on(player) ? 1.0F : Mth.clamp(of(player).skill().getOrDefault(move.id(), 0) / (float)FULL, 0.0F, 1.0F);
 	}
 
 	/** The first move not known yet whatever the gold says, or null when all are. */
@@ -344,7 +346,7 @@ public final class GravitasKit {
 		if (!ready(player, move)) {
 			return;
 		}
-		if (move == GravitasMove.SONIC_PUNCH && ChargedPunch.start(level, player, kit.strength(move) * grown(player))) {
+		if (move == GravitasMove.SONIC_PUNCH && ChargedPunch.start(level, player, strength(player, move))) {
 			// (Andy's picks, 2026-12-26) held, its key draws the arm back: nothing goes until it is let go
 			pace.punch = k;
 			return;
@@ -615,7 +617,7 @@ public final class GravitasKit {
 		}
 	}
 
-	/** (/unlockall) Every move known at full strength; the gold still has to reach each to throw it. */
+	/** (/unlockall) Every move known at full strength, and {@link WholeGold}; the gold still has to reach each to throw it. */
 	public static void unlockAll(ServerPlayer player) {
 		Kit kit = start(player);
 		Map<String, Integer> skill = new LinkedHashMap<>();
@@ -630,6 +632,7 @@ public final class GravitasKit {
 			}
 		}
 		player.setAttached(KIT, new Kit(Math.max(kit.points(), LEARN_AT[LEARN_AT.length - 1]), Map.copyOf(skill), List.copyOf(slots), kit.lode()));
+		player.setAttached(WholeGold.WOKE, true);
 		Lodestones.reset(player);
 	}
 }

@@ -24,6 +24,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A Solmeri's next move wakes in a fight (Andy's picks, 2026-12-26): it is earned as it always was ({@link GravitasKit#LEARN_AT}, the
@@ -41,7 +42,7 @@ public final class Waking {
 	static final int FIGHTING = 100;
 	static final double NEAR = 20.0;
 
-	/** Server to client: {@code move} may be woken for {@code ticks} by the key slot {@code slot} is on; 0: the moment is over. */
+	/** Server to client: {@code move} may be woken for {@code ticks} by the key slot {@code slot} is on ({@link WholeGold#SLOT}: the ultimate's); 0: the moment is over. */
 	public record Moment(String move, int slot, int ticks, boolean woke) implements CustomPacketPayload {
 		public static final Type<Moment> TYPE = new Type<>(JaymosPowers.id("gravitas_waking"));
 		public static final StreamCodec<ByteBuf, Moment> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, Moment::move, ByteBufCodecs.VAR_INT, Moment::slot,
@@ -53,7 +54,11 @@ public final class Waking {
 		}
 	}
 
-	private record Open(GravitasMove move, int slot, long until) {
+	/** {@code move}: null for the ultimate ({@link WholeGold}), which comes last. */
+	private record Open(@Nullable GravitasMove move, int slot, long until) {
+		String id() {
+			return this.move == null ? WholeGold.ID : this.move.id();
+		}
 	}
 
 	private static final Map<UUID, Open> OPEN = new HashMap<>();
@@ -90,35 +95,36 @@ public final class Waking {
 			return;
 		}
 		GravitasMove move = GravitasKit.waking(player);
-		if (move == null || GravitasActs.holding(player) || ChargedPunch.busy(player) || NeckGrab.holding(player) || Boulders.holding(player)) {
+		boolean whole = move == null && WholeGold.waking(player);
+		if (move == null && !whole || GravitasActs.holding(player) || ChargedPunch.busy(player) || NeckGrab.holding(player) || Boulders.holding(player)) {
 			return;
 		}
 		List<LivingEntity> foes = foes(player);
-		if (!foes.isEmpty() && asks(player, move, foes)) {
+		if (!foes.isEmpty() && (whole ? WholeGold.asks(player, foes) : asks(player, move, foes))) {
 			offer(player, move, now);
 		}
 	}
 
-	private static void offer(ServerPlayer player, GravitasMove move, long now) {
+	private static void offer(ServerPlayer player, @Nullable GravitasMove move, long now) {
 		// (the key it will sit on; with every key taken, the last of them, this once)
 		int empty = GravitasKit.start(player).slots().indexOf("");
-		int slot = empty >= 0 ? empty : 3;
-		OPEN.put(player.getUUID(), new Open(move, slot, now + SHOWS));
-		ServerPlayNetworking.send(player, new Moment(move.id(), slot, SHOWS, false));
+		Open open = new Open(move, move == null ? WholeGold.SLOT : empty >= 0 ? empty : 3, now + SHOWS);
+		OPEN.put(player.getUUID(), open);
+		ServerPlayNetworking.send(player, new Moment(open.id(), open.slot(), SHOWS, false));
 	}
 
 	private static void over(ServerPlayer player, Open open, boolean woke) {
 		OPEN.remove(player.getUUID());
 		NEXT.put(player.getUUID(), player.level().getGameTime() + AGAIN);
 		if (ServerPlayNetworking.canSend(player, Moment.TYPE)) {
-			ServerPlayNetworking.send(player, new Moment(open.move().id(), open.slot(), 0, woke));
+			ServerPlayNetworking.send(player, new Moment(open.id(), open.slot(), 0, woke));
 		}
 	}
 
 	/** An ability key ({@code key}: 0 to 3, with Sneak or without) pressed while a moment is open: the move wakes. The slot it's on, or -1. */
 	static int press(ServerLevel level, ServerPlayer player, int key) {
 		Open open = OPEN.isEmpty() ? null : OPEN.get(player.getUUID());
-		if (open == null || open.slot() % 4 != key) {
+		if (open == null || open.move() == null || open.slot() % 4 != key) {
 			return -1;
 		}
 		over(player, open, true);
@@ -131,6 +137,17 @@ public final class Waking {
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 0.5F, 1.4F);
 		Shakes.around(level, at, 10.0, 0.6F);
 		return open.slot();
+	}
+
+	/** C pressed while the ultimate's moment is open: it wakes, and begins. False if there is no such moment. */
+	static boolean ultimate(ServerPlayer player) {
+		Open open = OPEN.isEmpty() ? null : OPEN.get(player.getUUID());
+		if (open == null || open.move() != null) {
+			return false;
+		}
+		over(player, open, true);
+		WholeGold.woke(player);
+		return true;
 	}
 
 	/** Whoever is in a fight with {@code player} now and near. */

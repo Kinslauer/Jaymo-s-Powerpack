@@ -75,6 +75,16 @@ public final class PowersCompat {
 			// (no Powers, or an older one without it)
 		}
 		try {
+			// the last shot hidden on a prisoner breaks a camp's shackle or a cell's lock
+			@SuppressWarnings("unchecked")
+			java.util.List<java.util.function.BiPredicate<net.minecraft.server.level.ServerPlayer, net.minecraft.core.BlockPos>> locks =
+				(java.util.List<java.util.function.BiPredicate<net.minecraft.server.level.ServerPlayer, net.minecraft.core.BlockPos>>) Class
+					.forName("com.jaymospowers.gear.LastShot").getField("LOCKS").get(null);
+			locks.add(StoryHard::shotLoose);
+		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+			// (no Powers, or an older one without it)
+		}
+		try {
 			// ...and a dead player's body in Kitchen is "Zalo's corpse", never the account name's
 			java.lang.reflect.Field field = Class.forName("com.jaymoskitchen.corpse.PlayerCorpses").getField("names");
 			java.util.function.Function<net.minecraft.server.level.ServerPlayer, String> real = sp -> Identities.trueName(sp).getString();
@@ -5975,6 +5985,36 @@ public final class PowersCompat {
 		try {
 			return giftGive != null && (boolean)giftGive.invoke(entity, power, style);
 		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** Powers' {@code ZFighterPatrol.brawl(ServerLevel, PathfinderMob, LivingEntity, float, int)}, looked up once (null without Powers). */
+	private static java.lang.invoke.@Nullable MethodHandle brawl;
+	private static boolean lookedForBrawl;
+
+	/** {@code mob} closes on {@code foe} and fights with what's in their hand, {@code damage} a blow, as well as {@code rank} (0-4) does. False without Powers. */
+	public static boolean brawl(net.minecraft.server.level.ServerLevel level, net.minecraft.world.entity.PathfinderMob mob, LivingEntity foe, float damage, int rank) {
+		if (!lookedForBrawl) {
+			lookedForBrawl = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					brawl = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.power.zfighter.ZFighterPatrol"), "brawl",
+						java.lang.invoke.MethodType.methodType(void.class, net.minecraft.server.level.ServerLevel.class, net.minecraft.world.entity.PathfinderMob.class,
+							LivingEntity.class, float.class, int.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no brawl", e);
+				}
+			}
+		}
+		if (brawl == null) {
+			return false;
+		}
+		try {
+			brawl.invokeExact(level, mob, foe, damage, rank);
+			return true;
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.warn("Jaymo's Powers couldn't fight for {}", mob, e);
 			return false;
 		}
 	}

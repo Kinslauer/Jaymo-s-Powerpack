@@ -82,6 +82,13 @@ public final class SparedSites {
 		return Math.max(tops[3], sea + 1);
 	}
 
+	/** The height of {@code place}'s ground (its top block), as it was made. */
+	static int ground(net.minecraft.server.level.ServerLevel level, Country land, Place place) {
+		com.jaymoskingdoms.Stacked.Ground made = com.jaymoskingdoms.Stacked.ground(level, Spared.LEVEL);
+		return ground(place, land.at(place), (x, z) -> made.generator().getFirstOccupiedHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, made.heights(), made.randomState()),
+			made.generator().getSeaLevel() - 1);
+	}
+
 	public static final class Site extends Structure {
 		public static final MapCodec<Site> CODEC = simpleCodec(Site::new);
 

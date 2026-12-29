@@ -106,6 +106,9 @@ public final class ZFighterPowerClient implements PowerClient {
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.power.zfighter.pod.PodEntity.TYPE,
 			com.jaymospowers.client.power.zfighter.pod.PodRenderer::new);
 		com.jaymospowers.client.power.zfighter.incursion.RaidBomberRenderer.init();
+		com.jaymospowers.client.power.zfighter.sky.LampSoldierRenderer.init();
+		com.jaymospowers.client.power.zfighter.sky.StarHeartRenderer.init();
+		IronCopyRenderer.init();
 		com.jaymospowers.client.power.zfighter.incursion.ClumpRenderer.init();
 		com.jaymospowers.client.power.zfighter.incursion.GlobeRenderer.init();
 		com.jaymospowers.client.power.zfighter.sky.PatronPortionClient.init();

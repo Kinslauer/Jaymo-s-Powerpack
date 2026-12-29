@@ -1,0 +1,119 @@
+{
+  "variants": {
+    "look=0": [
+      {
+        "model": "jaymospowers:block/wreck_plating"
+      },
+      {
+        "model": "jaymospowers:block/wreck_plating",
+        "y": 90
+      },
+      {
+        "model": "jaymospowers:block/wreck_plating1"
+      },
+      {
+        "model": "jaymospowers:block/wreck_plating1",
+        "y": 90
+      },
+      {
+        "model": "jaymospowers:block/wreck_plating2"
+      },
+      {
+        "model": "jaymospowers:block/wreck_plating2",
+        "y": 90
+      }
+    ],
+    "look=1": [
+      {
+        "model": "jaymospowers:block/wreck_plating_rust"
+      },
+      {
+        "model": "jaymospowers:block/wreck_plating_rust",
+        "y": 90
+      },
+      {
+        "model": "jaymospowers:block/wreck_plating_rust1"
+      },
+      {
+        "model": "jaymospowers:block/wreck_plating_rust1",
+        "y": 90
+      },
+      {
+        "model": "jaymospowers:block/wreck_plating_rust2"
+      },
+      {
+        "model": "jaymospowers:block/wreck_plating_rust2",
+        "y": 90
+      }
+    ],
+    "look=2": [
+      {
+        "model": "jaymospowers:block/wreck_plating_frost"
+      },
+      {
+        "model": "jaymospowers:block/wreck_plating_frost",
+        "y": 90
+      },
+      {
+        "model": "jaymospowers:block/wreck_plating_frost1"
+      },
+      {
+        "model": "jaymospowers:block/wreck_plating_frost1",
+        "y": 90
+      },
+      {
+        "model": "jaymospowers:block/wreck_plating_frost2"
+      },
+      {
+        "model": "jaymospowers:block/wreck_plating_frost2",
+        "y": 90
+      }
+    ],
+    "look=3": [
+      {
+        "model": "jaymospowers:block/wreck_plating_soot"
+      },
+      {
+        "model": "jaymospowers:block/wreck_plating_soot",
+        "y": 90
+      },
+      {
+        "model": "jaymospowers:block/wreck_plating_soot1"
+      },
+      {
+        "model": "jaymospowers:block/wreck_plating_soot1",
+        "y": 90
+      },
+      {
+        "model": "jaymospowers:block/wreck_plating_soot2"
+      },
+      {
+        "model": "jaymospowers:block/wreck_plating_soot2",
+        "y": 90
+      }
+    ],
+    "look=4": [
+      {
+        "model": "jaymospowers:block/wreck_plating_moss"
+      },
+      {
+        "model": "jaymospowers:block/wreck_plating_moss",
+        "y": 90
+      },
+      {
+        "model": "jaymospowers:block/wreck_plating_moss1"
+      },
+      {
+        "model": "jaymospowers:block/wreck_plating_moss1",
+        "y": 90
+      },
+      {
+        "model": "jaymospowers:block/wreck_plating_moss2"
+      },
+      {
+        "model": "jaymospowers:block/wreck_plating_moss2",
+        "y": 90
+      }
+    ]
+  }
+}

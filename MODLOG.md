@@ -21412,3 +21412,66 @@ Once four worlds have been lost, the next incursion targeting the Overworld befo
   your mind is shut, and you both see a glint at your brow. Its push, lift and lightning still land.
 - First of the divided land's small things that work at home (docs/Divided-Land-Plan.md).
 - Built and game-tested (`MindWardTests`); not played.
+
+## 0.40.54 (2026-12-29): The Parthenon: a star of wrecks that takes hold of a world (#4432)
+
+- Andy's machine-star picks (2026-12-29), first part of five. Ten days of play after somebody settles Rustfall, freed or taken, a ball of welded wrecks comes in over Rustfall, Glacia, Cinder or the Verdant World and takes hold of it for twenty days. It's in that world's sky (not Cinder's, which has a roof), in deep space with its roots down to the world, on the star map and on the flight marks. Then it lets go and takes another, bigger each time, till it has had all four; then it's gone for forty days.
+- **The cry for help**: any pod or ship out by our sun hears one from the world it holds, and a mark shows where from. Whoever sent it is adrift there, to be taken aboard.
+- **Grey land**: the open ground goes to Spent Ground (new block) in patches that spread, plants and leaves go, lava cools, and from day 14 nothing grows. Nothing built is touched, nor the ground within two blocks of it. Once it has gone the land grows back just as it was over four days.
+- No other world falls while it has hold of one, and it never comes while one is falling.
+- For now its hull can't be broken into: it throws flyers and ships off. The roots, what guards them, the copy, the inside and the heart come next.
+- Classes: `power/zfighter/parthenon/` (`Parthenon`, `GreyLand`, `ParthenonCommand`), `ParthenonBarrenMixin`, client `ParthenonSky`; `SpaceSignals.cry`, `Comings.quiet`. Art: `tools/gen_parthenon.py`. Op test: `/parthenon start <world>`, `/parthenon day <1-20>`, `leave`, `stop`, `reset`, `status`.
+- Built and game-tested; not played: how it looks in the sky and in deep space hasn't been seen.
+
+## 0.40.55 (2026-12-29): The Parthenon, part 2: its roots and what guards them (#4436)
+
+Once the Parthenon has hold of a world, four roots of welded wrecks come down round the first of you to stand there, each plated to suit the land (rust, frost, soot or moss). From anywhere on that world you can see them reaching up to the hull. Break the glowing knot in a root's south side, with a pick or any power, and it comes down. Three broken, and the last one is the way up, with rungs on both sides.
+They're guarded. Soldiers with one lamp for a face walk about with the light going from side to side: stay out of it and you can go right by, step into it and it calls the rest. The Iron-Master's Hands are there too, and his Foreman at one of them.
+Now and then a soldier marches villagers off on a rope to be burnt for their heat. Beat it before they're up the root and they go free. Dropped metal, iron golems and unfinished pods near a root are dragged to it, and make soldiers or mend a broken root. Tools and armour are left alone.
+When it lets go of a world its soldiers drop and its roots fall, and the ground under them is put back.
+
+## 0.40.56 (2026-12-29): the last shot - one shot hidden on you (#4435)
+
+- **Last Shot**: a barrel no longer than a thumb (two iron nuggets, gunpowder, a copper nugget, redstone). Use it to hide it on
+  you. It leaves your pack, so no search, jailer or captor finds it, and it's still there when you wake in their chains. One at
+  a time.
+- **Fire it** with Last shot on the ] wheel, under Utility, which is only there while one is hidden. It reaches 10 blocks, does 16
+  damage, throws them back and leaves them reeling for three seconds. It's as loud as any gun. With nobody in the way it breaks
+  what holds you (see Kingdoms).
+- `gear/LastShot`; art and lang from `tools/gen_last_shot.py`. Third of the divided land's small things that work at home
+  (docs/Divided-Land-Plan.md).
+- Built and game-tested (`LastShotTests`); not played.
+
+## 0.40.57 (2026-12-29): Solmeri: All of It, the ultimate, on C (#4430)
+
+- **What it does**: for 15 seconds the gold covers your whole body. Every move hits at full strength, charged punches are drawn twice as fast, and nothing throws you back.
+- **The last punch**: press C again to put what is left into one punch where you aim, up to 45 hearts. A line under the crosshair shows what is left. Then your arms are bare for a minute.
+- **Getting it**: once all eight moves are yours and the gold is over your shoulder, it wakes in a fight as the others did: when you are badly hurt, or with three of them on you. The Gravitas page (H) says so.
+- A lodestone keeps the pole on a tap of C and holds C for this. /unlockall gives it.
+
+## 0.40.58 (2026-12-29): Solmere's ruler calls on All of It (#4431)
+
+- Once in a fight, below half their health, Solmere's ruler stands still with their arms alight for two and a half seconds, and then the gold covers them for 15 seconds: nothing throws them, their punches are drawn twice as fast and their moves come twice as often.
+- Near its end they put the rest of it into one last punch, with the usual yellow warning. Their arms are bare for a minute after.
+
+## 0.40.59 (2026-12-29): the Black Reef's own galaxy, through the Hollow (#4438)
+
+- **The Black Reef is alone in the dark now** (Andy, 2026-12-29: "much larger, and within its own galaxy, with no star, as it devoured it"). It has left our star map: it hangs in a galaxy of its own, 1,800 blocks across (it was 120), with no sun, no stars and a few far galaxies as faint smudges. It's black and ridged, split red and orange where the star it swallowed shows through. Every half minute its heart beats and red light climbs its veins (`ReefHeart`; the land itself follows in a later part).
+- **The way in is the Hollow.** The black hole out past the last of our orbits is a real place in deep space now, with what it has caught going round it. It draws at whoever comes near. Fly into it, in a pod, a ship, or with anything of your own that flies, and you come out in the Reef's galaxy with the Reef ahead of you. Only somebody who was there when a hive's red symbiote was beaten gets through; it throws anyone else back. The hole on the other side always brings you home.
+- **Anybody who can fly in space can come down on the Reef**, not only pods. There's still no air.
+- **The star map has a third page**, "Past the Hollow", for whoever has the way. A pod's course and autopilot go by the Hollow by themselves; a trip there and back costs the same whatever the day. No raiders and no signals out there.
+- Classes: `power/zfighter/hollow/Hollow`, `FarShore` (three galaxies), `SpaceFlight`, `PodSpace`, `SpacePlaces` (two more, at the end), client `HollowSky`, `ZFighterStarMapScreen`; pictures from `tools/gen_black_reef_sky.py`; tests `HollowTests`.
+- Built; not played.
+
+## 0.40.60 (2026-12-29): The Parthenon, part 3: the copies and the ridge (#4437)
+
+Break a root, or stay near one late in its stay, and a copy of the Iron-Master comes down at you: his shape in ships' plating, flying and fighting as he did. Beat it and it falls to pieces, then puts itself together, and whichever move hurt it most does nothing to it from then on. A power's key, a crouched key, the weapon in your hand, your fists and each thing you shoot all count as moves of their own. It gets up twice.
+Arms and legs come off it in the fight and fly back on. Blink about too often near one (Instant Step, a rift, a time hop) and it's standing where you come out.
+Beat one for good and a row of them stands up along the ridge. They keep coming down off it, more at once each time, up to six. You can't win on the ground: the way is up.
+
+## 0.40.61 (2026-12-29): The Parthenon, part 4: inside it, the heart and the way out (#4440)
+
+Climb the last root and you're inside: ships welded into ships, one winding hall, and everybody its soldiers took shut in the cells. Get to them and they're away. You can also bring a pod in slow against its side out in space and break straight in, without touching a root.
+Beaten down by one of its own, you may wake wired to the heart instead. Heave yourself off the wires; your things are in crates in the room down the hall.
+The heart hangs on six cables. Break their clamps one by one from the two walks round it, or give it more power than it can hold: any power, spell, lightning or ultimate counts, blades and fists don't. Every root and cable gone and it holds less. Over half full it flares, so watch for it drawing in.
+When it stops, every soldier and copy drops where it stands and you have two minutes to get out before the whole thing goes, and anyone still in the cells goes with it.

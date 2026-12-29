@@ -406,12 +406,13 @@ public final class ZFighterSpace {
 	/** What a trip to {@code index} (or Home) burns from {@code from}. */
 	/** The worlds out past the Hollow (the black hole beyond the outer orbits): a trip between them and the rest skirts it. */
 	public static boolean pastHollow(int index) {
-		return index == GLACIA || index == VERDANT || index == GIANT || index == REEF || index == SOLMERE;
+		return index == GLACIA || index == VERDANT || index == GIANT || index == SOLMERE;
 	}
 
 	/** A trip from world {@code from} to world {@code to} (indices; {@link #HOME_INDEX} for home) passes the Hollow and is dragged off course. */
 	public static boolean skirtsHollow(int from, int to) {
-		return pastHollow(from) != pastHollow(to);
+		// (one to the Black Reef or back goes through it)
+		return from != REEF && to != REEF && pastHollow(from) != pastHollow(to);
 	}
 
 	/** The index of the far world {@code level} is, or {@link #HOME_INDEX}. */
@@ -458,6 +459,10 @@ public final class ZFighterSpace {
 		if (shore && com.jaymospowers.power.zfighter.farshore.ShoreWorld.is(index)) {
 			// (from one of the Far Shore's to another: near neighbours)
 			return SHORE_HOP_COST;
+		}
+		if (index == REEF || at == REEF && !shore) {
+			// (through the Hollow, which stands still)
+			return COSTS[REEF];
 		}
 		if (shore && index != HOME_INDEX) {
 			// (back through the tear)

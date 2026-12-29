@@ -366,6 +366,9 @@ public final class Powers {
 		if (com.jaymospowers.core.wounds.OutOfBody.projecting(player.getUUID())) {
 			return;
 		}
+		if (down) {
+			com.jaymospowers.power.zfighter.parthenon.Moves.pressed(player, key);
+		}
 		Power power = of(player);
 		// (0.17.108) no power of their own: R is a swallowed one's
 		if (power == null && key == PowerKey.ABILITY_1 && SwallowedPower.key(player, down)) {
@@ -440,6 +443,9 @@ public final class Powers {
 		if (down) {
 			com.jaymospowers.fight.Swing.cancelRecovery(player);
 		}
+		if (down) {
+			com.jaymospowers.power.zfighter.parthenon.Moves.pressed(player, "mode");
+		}
 		// Z again calls a Wind user's spirit home
 		if (com.jaymospowers.core.wounds.OutOfBody.projecting(player.getUUID())) {
 			if (down) {
@@ -476,13 +482,16 @@ public final class Powers {
 		if (com.jaymospowers.core.wounds.OutOfBody.projecting(player.getUUID())) {
 			return;
 		}
+		if (down) {
+			com.jaymospowers.power.zfighter.parthenon.Moves.pressed(player, "ultimate");
+		}
 		Power power = of(player);
 		if (power == null && com.jaymospowers.mortal.gravitas.GravitasKit.has(player)) {
-			// (Andy's picks, 2026-12-24) a lodestone of the Solmeri blood: C is Lodestar's pole, once the gold is over the shoulder
+			// (Andy's picks, 2026-12-24) the Solmeri blood: C is All of It once it has woken, and a lodestone's is Lodestar's pole
 			if (down) {
 				com.jaymospowers.fight.FightMode.cast(player);
 			}
-			com.jaymospowers.mortal.gravitas.Lodestones.ultimate(player, down);
+			com.jaymospowers.mortal.gravitas.WholeGold.key(player, down);
 			return;
 		}
 		// (hold, wait, release) a single-press ultimate can be held charged and loosed on release

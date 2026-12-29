@@ -1,0 +1,9 @@
+{
+  "item.jaymospowers.last_shot": "Last Shot",
+  "tooltip.jaymospowers.last_shot": "Use it to hide it on you. No search finds it",
+  "message.jaymospowers.last_shot.hidden": "Nobody will find that. It's under Utility when I need it",
+  "message.jaymospowers.last_shot.one": "I've already got one hidden on me",
+  "screen.jaymospowers.action_wheel.last_shot": "Last shot",
+  "screen.jaymospowers.action_wheel.last_shot.desc": "Fire the barrel hidden on you where you look. It hits hard, once, and everyone near hears it. With nobody in the way it breaks the shackle or the cell lock holding you.",
+  "jei.jaymospowers.last_shot": "One shot in a barrel no longer than your thumb. Use it to hide it on you: it leaves your pack, so no guard, jailer or captor finds it, and it's still on you if you wake in chains. Fire it with Last shot on the ] wheel, under Utility. Up close it hits hard and leaves whoever it hits reeling. In a shackle, or facing the door of your cell, it breaks the lock. You can hide one at a time."
+}

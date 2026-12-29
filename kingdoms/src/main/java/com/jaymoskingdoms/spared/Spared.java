@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.spared;
 
 import com.jaymoskingdoms.JaymosKingdoms;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.registries.Registries;
@@ -36,20 +37,41 @@ public final class Spared {
 
 	public static void register() {
 		SparedSites.register();
+		SparedBook.init();
+		SparedFolk.register();
+		SparedGate.register();
+		SparedRoad.register();
+		ServerLivingEntityEvents.AFTER_DEATH.register(SparedLaw::slew);
 		ServerLifecycleEvents.SERVER_STARTED.register(SparedPlan::begin);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			SparedPlan.end();
 			SparedLine.clear();
+			SparedFolk.clear();
+			SparedGate.clear();
+			SparedRoad.clear();
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Spared::tick);
 	}
 
 	private static void tick(MinecraftServer server) {
 		ServerLevel level = level(server);
-		if (level == null || level.players().isEmpty()) {
+		if (level == null) {
+			return;
+		}
+		SparedKnown.tick(server);
+		if (level.players().isEmpty()) {
+			SparedFolk.home();
+			SparedGate.home();
 			return;
 		}
 		SparedPlan.keep(level);
+		SparedPlan.Country land = SparedPlan.now();
+		if (land != null) {
+			SparedFolk.tick(level, land);
+			SparedLaw.tick(level, land);
+			SparedGate.tick(level, land);
+			SparedRoad.tick(level, land);
+		}
 	}
 
 	public static @Nullable ServerLevel level(MinecraftServer server) {
