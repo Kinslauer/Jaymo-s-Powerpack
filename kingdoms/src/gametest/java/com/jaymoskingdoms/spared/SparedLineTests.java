@@ -21,6 +21,8 @@ public final class SparedLineTests {
 		final Vec3 at = helper.absoluteVec(new Vec3(1.5, 1.0, 1.5));
 		machine.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
 		machine.setPersistenceRequired();
+		// (something to stand on: the test's plot has no floor)
+		helper.getLevel().setBlockAndUpdate(machine.blockPosition().below(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
 		helper.getLevel().addFreshEntity(machine);
 		return machine;
 	}
@@ -50,6 +52,8 @@ public final class SparedLineTests {
 	@GameTest
 	public void cratesSellOnTheOtherSide(final GameTestHelper helper) {
 		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		// (in creative everything's free)
+		player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
 		player.getInventory().clearContent();
 		check(helper, !SparedRoad.buy(helper.getLevel(), player, Spared.Side.EAST), "no money, no crate");
 		Money.pay(player, Money.worth(SparedRoad.COST * (SparedRoad.A_DAY + 2)));
