@@ -21733,3 +21733,29 @@ Added a fourth falling-world kind (`STRIPPED`, about one in five non-Wroth incur
 - The sergeant at the Farwatch's duty desk tells you what's out there today.
 - For trying them out (operators): `/uncharted trouble distress|hijack|outlaw|wreck`.
 - Built; not played.
+
+## 0.40.94 (2026-12-30): Web Slinger: swing through windows (#4485)
+
+- A Zip or a fast swing carries you through a window. Glass blocks and panes break where your body goes, you keep most of your speed, and the pieces fly on ahead of you.
+- Zip aimed at a window goes straight in through it. Hold Sneak to stop and perch at it, as before.
+- Run into anything harder at that speed and it still stops you, but it's left cracked for a while, deeper the faster you came.
+- Nothing breaks on a kingdom's or settlement's land, with mob griefing off, or where you may not build. Glass drops nothing.
+- A symbiote's host swinging on the tendrils does the same.
+- `WebSmash`, `WebSmashClient`. Costs one short look ahead a tick for the slinger's own game, only while going fast, and nothing on the server but the breaking. Game tests cover what breaks and what holds.
+- Built; not played.
+
+## 0.40.95 (2026-12-30): Space: ten creatures (#4488)
+
+- **Void rays** glide through deep space, over the coral seas and up in the gas giants. Climb on one (use it with an empty hand) and it carries you where you look; there's room for two.
+- **Nebula striders** walk on nothing, out in the dark, on their way somewhere. Hit one and it isn't there any more.
+- **Hull leeches** cling to wrecks and go for whoever comes to them outside a ship.
+- **Vapor hounds** hunt in packs in the gas giants. Hurt enough they come apart into mist and gather again behind you.
+- **Cloudbacks** drift through the giants' skies, and nobody near one falls fast.
+- **Shard skitterers** are crystal all over, and burst when they die. Stand back.
+- **Rime stalkers** on the ice worlds stand quite still for as long as you look at them. Don't look away.
+- **Dustmaws** in the deserts go under the sand and come up where you are.
+- **Lantern moths** come to a light and stay by whoever carries a torch or a lantern.
+- **Mirehorns** graze the green worlds, mossy and slow to anger. Leave them be.
+- None that hunt come near a town, and the townsfolk's guards go for any that do. They're stronger the more levels you have. Each leaves something and has a spawn egg.
+- For trying them out (operators): `/uncharted beast <name>`.
+- Built; not played.
