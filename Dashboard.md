@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-29 23:58). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-30 00:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -84,7 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4439 the Spared: a door to it (Powers, Kingdoms, 2026-12-29)
 - [ ] #4438 the Black Reef's own galaxy, through the Hollow (Powers, 2026-12-29)
 - [ ] #4435 the last shot - one shot hidden on you (Powers, Kingdoms, 2026-12-29)
-- …and 1695 older ones.
+- …and 1679 older ones.
 
 ## Health
 
