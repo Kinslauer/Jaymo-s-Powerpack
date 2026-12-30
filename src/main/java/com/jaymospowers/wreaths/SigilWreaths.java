@@ -95,6 +95,8 @@ public final class SigilWreaths {
 		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, UUIDUtil.CODEC)));
 
 	private static final Map<SigilWreath, SigilWreathItem> ITEMS = new EnumMap<>(SigilWreath.class);
+	/** Who has just put a wreath on themselves: its suit comes with it. */
+	private static final java.util.Set<UUID> PUT_ON = new java.util.HashSet<>();
 	private static final Map<SigilWreath, WreathKit> KITS = new EnumMap<>(Map.of(SigilWreath.RESOLVE, new ResolveWreath(), SigilWreath.HOPE, new HopeWreath(),
 		SigilWreath.WRATH, new WrathWreath(), SigilWreath.DREAD, new DreadWreath(), SigilWreath.AVARICE, new AvariceWreath(),
 		SigilWreath.MERCY, new MercyWreath(), SigilWreath.DEVOTION, new DevotionWreath(), SigilWreath.ECLIPSE, new EclipseWreath(),
@@ -137,6 +139,7 @@ public final class SigilWreaths {
 			}
 		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+			PUT_ON.clear();
 			HopeWreath.clear();
 			ResolveWreath.clear();
 			WrathWreath.clear();
@@ -495,6 +498,13 @@ public final class SigilWreaths {
 		WreathBlocks.recharge(player);
 	}
 
+	/** {@code player} has put {@code stack} on, by hand or from the wheel of slots: if it's a wreath, its suit comes with it. */
+	public static void putOn(Player player, ItemStack stack) {
+		if (player instanceof ServerPlayer && stack.getItem() instanceof SigilWreathItem) {
+			PUT_ON.add(player.getUUID());
+		}
+	}
+
 	/** What the wreath that works for {@code player} does by itself, and the time they've worn it. */
 	static void passive(ServerPlayer player, int tick) {
 		SigilWreath wreath = working(player);
@@ -502,6 +512,10 @@ public final class SigilWreaths {
 			return;
 		}
 		ItemStack stack = worn(player, wreath);
+		if (PUT_ON.remove(player.getUUID())) {
+			// (or once it has bonded, the first time)
+			WreathSuit.puts(player, wreath, stack);
+		}
 		KITS.get(wreath).passive(player, stack, tick);
 		if (charge(stack) >= BREATH_COST && WreathWork.breathe(player) && !player.isCreative()) {
 			addCharge(stack, -BREATH_COST);

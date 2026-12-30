@@ -59,9 +59,14 @@ public final class WreathLayer extends RenderLayer<AvatarRenderState, PlayerMode
 	private static final float CELL = 0.27F, TURN = 0.35F, TURN_FORMING = 1.1F;
 	/** How far (pixels) a suit and a wreath sit out over leggings, and over a chestplate or boots. */
 	private static final float OVER_LEGGINGS = 0.15F, OVER_ARMOUR = 0.65F;
+	/** And the mask over a skin's hat, and over a helmet. */
+	private static final float OVER_HAIR = 0.6F, OVER_HELMET = 1.15F;
 
 	/** What a player shows this frame: the wreath over their chest and how long it's been on (seconds), their suit and its clock (seconds), the time. */
-	record Shown(@Nullable SigilWreath wreath, float since, @Nullable SigilWreath suit, float clock, float time) {
+	record Shown(@Nullable SigilWreath wreath, float since, @Nullable SigilWreath suit, float clock, float time, boolean mask) {
+		Shown(@Nullable SigilWreath wreath, float since, @Nullable SigilWreath suit, float clock, float time) {
+			this(wreath, since, suit, clock, time, false);
+		}
 	}
 
 	static final RenderStateDataKey<Shown> KEY = RenderStateDataKey.create(() -> "jaymospowers:sigil_wreath");
@@ -137,7 +142,7 @@ public final class WreathLayer extends RenderLayer<AvatarRenderState, PlayerMode
 		SigilWreath formed = suit == null || clock < 0.0F ? null : SigilWreath.values()[suit.wreath()];
 		SigilWreath over = worn == null ? null : worn.wreath;
 		float since = over == null ? 0.0F : (float) Math.min(60.0, (time - worn.since) / 20.0);
-		state.setData(KEY, new Shown(over, since, formed, clock, (float) (time % 72000.0 / 20.0)));
+		state.setData(KEY, new Shown(over, since, formed, clock, (float) (time % 72000.0 / 20.0), !player.getAttachedOrElse(WreathSuit.BARE, false)));
 		if (formed != null) {
 			WreathPose.extract(player, state, formed, clock);
 		}
@@ -172,6 +177,13 @@ public final class WreathLayer extends RenderLayer<AvatarRenderState, PlayerMode
 				poseStack.pushPose();
 				part(model, bone).translateAndRotate(poseStack);
 				bone(poseStack, collector, shown, bone, slim, over, lightCoords);
+				poseStack.popPose();
+			}
+			if (shown.mask && (gone & Dismember.HEAD) == 0) {
+				poseStack.pushPose();
+				model.head.translateAndRotate(poseStack);
+				float out = state.headEquipment.isEmpty() ? OVER_HAIR : OVER_HELMET;
+				collector.submitCustomGeometry(poseStack, TYPE, (pose, to) -> WreathMask.draw(to, pose, shown.suit, shown.clock, shown.time, out));
 				poseStack.popPose();
 			}
 		}
@@ -339,7 +351,7 @@ public final class WreathLayer extends RenderLayer<AvatarRenderState, PlayerMode
 	}
 
 	/** A corner {@code x} left, {@code y} up and {@code z} out in front of the bone's pivot (pixels): the model's own y runs down and its front is -z. */
-	private static void vertex(VertexConsumer to, PoseStack.Pose pose, float x, float y, float z, int color, float nx, float ny, float nz) {
+	static void vertex(VertexConsumer to, PoseStack.Pose pose, float x, float y, float z, int color, float nx, float ny, float nz) {
 		to.addVertex(pose, x / 16.0F, -y / 16.0F, -z / 16.0F).setColor(0xFF000000 | color).setUv(0.5F, 0.5F).setOverlay(OverlayTexture.NO_OVERLAY)
 			.setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(pose, nx, -ny, -nz);
 	}
@@ -348,7 +360,7 @@ public final class WreathLayer extends RenderLayer<AvatarRenderState, PlayerMode
 		return Mth.clamp(x, 0.0F, 1.0F);
 	}
 
-	private static int mix(int from, int to, float much) {
+	static int mix(int from, int to, float much) {
 		return (int) Mth.lerp(much, from >> 16 & 0xFF, to >> 16 & 0xFF) << 16 | (int) Mth.lerp(much, from >> 8 & 0xFF, to >> 8 & 0xFF) << 8
 			| (int) Mth.lerp(much, from & 0xFF, to & 0xFF);
 	}

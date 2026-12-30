@@ -45,6 +45,9 @@ final class BaublesContainer extends SimpleContainer {
 		if (slot == HandPlace.SLOT) {
 			HandPlace.set(this.player, stack);
 		} else {
+			if (!super.getItem(slot).is(stack.getItem())) {
+				com.jaymospowers.wreaths.SigilWreaths.putOn(this.player, stack);
+			}
 			super.setItem(slot, stack);
 		}
 	}
