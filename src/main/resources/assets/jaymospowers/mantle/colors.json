@@ -21,7 +21,8 @@
     "rime_dragon_bone": "#CEE7F3",
     "venom_dragon_bone": "#CDDB98",
     "storm_dragon_bone": "#D6D7ED",
-    "deep_tooth": "#E5DEC8"
+    "deep_tooth": "#E5DEC8",
+    "mendsteel": "#ECBE7E"
   },
   "modifier.jaymospowers": {
     "starlit": "#C9C2FF",
@@ -43,6 +44,7 @@
     "twinned": "#D8D0C0",
     "gathering": "#A8F0F8",
     "knitting": "#D89080",
-    "wound": "#E8C060"
+    "wound": "#E8C060",
+    "self_mending": "#8FC8B8"
   }
 }

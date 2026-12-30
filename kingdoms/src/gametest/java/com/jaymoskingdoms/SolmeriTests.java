@@ -284,6 +284,32 @@ public final class SolmeriTests {
 		});
 	}
 
+	/** The whole gold, as Powers calls on it: over the whole body, spent at once by the last blow, bare arms after, and not again for a minute. */
+	@GameTest
+	public void theWholeGoldIsSpent(final GameTestHelper helper) {
+		floor(helper);
+		final ServerPlayer player = visitor(helper, new Vec3(2.5, 1.0, 2.5));
+		check(helper, !GravitasPlayers.whole(player, 300), "a stranger has it");
+		GravitasPlayers.wake(player);
+		check(helper, GravitasPlayers.whole(player, 300) && Gravitas.golden(player) && Gravitas.left(player) == Gravitas.SHOULDER, "it doesn't cover them");
+		check(helper, GravitasPlayers.wholeLeft(player) == 300 && !GravitasPlayers.whole(player, 300), "%s left, and it could begin again", GravitasPlayers.wholeLeft(player));
+		GravitasPlayers.wholeSpent(player);
+		helper.runAfterDelay(3, () -> {
+			check(helper, !Gravitas.golden(player) && Gravitas.left(player) == -1 && GravitasPlayers.wholeLeft(player) == 0, "spent, %s of it is left", Gravitas.left(player));
+			check(helper, GravitasPlayers.wait(player) > GravitasPlayers.SPENT - 20 && GravitasPlayers.wait(player) <= GravitasPlayers.SPENT, "the next waits %s", GravitasPlayers.wait(player));
+			final PathfinderMob ruler = make(helper, new Vec3(5.5, 1.0, 2.5), RULER);
+			Gravitas.golden(ruler, 100);
+			check(helper, Gravitas.golden(ruler), "the ruler's gold doesn't cover them");
+			Gravitas.golden(ruler, 0);
+			check(helper, !Gravitas.golden(ruler) && Gravitas.left(ruler) == -1, "the ruler's arms aren't bare after");
+			Gravitas.golden(ruler, -1);
+			check(helper, Gravitas.left(ruler) >= 0, "the ruler's arms stay bare");
+			ruler.discard();
+			helper.getLevel().getServer().getPlayerList().remove(player);
+			helper.succeed();
+		});
+	}
+
 	/** Their blood: whom you may court, whose children have golden hands, how far the gold climbs, and who minds seeing it. */
 	@GameTest
 	public void theirBloodIsCourtedAndPassedOn(final GameTestHelper helper) {
@@ -497,6 +523,50 @@ public final class SolmeriTests {
 		check(helper, !SolmeriFlight.launch(player, 1.0F), "took off twice");
 		helper.getLevel().getServer().getPlayerList().remove(player);
 		helper.succeed();
+	}
+
+	/** The ways down: a flare and a sink that end gently, and a hard landing that throws whoever is near and leaves them standing. */
+	@GameTest
+	public void theyLandOnTheirFeet(final GameTestHelper helper) {
+		floor(helper);
+		for (final boolean flares : new boolean[] {true, false}) {
+			double left = SolmeriFlight.FLARE_FROM, last = 0.0;
+			int ticks = 0;
+			while (left > 0.0 && ticks < 100) {
+				last = Math.min(left, flares ? SolmeriFlight.flare(left) : SolmeriFlight.sink(left));
+				left -= last;
+				ticks++;
+			}
+			check(helper, left <= 0.0 && ticks < 40 && last <= 0.25, "%s takes %s ticks, and ends at %s", flares ? "a flare" : "a sink", ticks, last);
+		}
+		check(helper, SolmeriFlight.sink(100.0) > 1.0, "high up they sink at %s", SolmeriFlight.sink(100.0));
+		check(helper, SolmeriFlight.diving(1.0F, new Vec3(0.0, -1.0, 0.0)) && !SolmeriFlight.diving(1.0F, new Vec3(1.0, 0.0, 0.0)) && !SolmeriFlight.diving(0.1F, new Vec3(0.0, -1.0, 0.0)),
+			"only a fast dive is one");
+		final ServerPlayer player = visitor(helper, new Vec3(2.5, 1.0, 2.5));
+		Heritage.set(player, Heritage.Kind.SOLMERI);
+		check(helper, SolmeriFlight.ground(player, 8.0) < 0.1, "the ground is %s off", SolmeriFlight.ground(player, 8.0));
+		final Zombie near = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(4, 1, 2));
+		// (whoever has just come into the world isn't found yet; and a newcomer is taken to where the world begins meanwhile)
+		helper.runAfterDelay(5, () -> {
+			final Vec3 back = helper.absoluteVec(new Vec3(2.5, 1.0, 2.5));
+			player.snapTo(back.x, back.y, back.z, 0.0F, 0.0F);
+			// (nor does a zombie stay where it's put beside one: found on the lid of the test's box)
+			near.snapTo(back.x + 2.0, back.y, back.z, 0.0F, 0.0F);
+			near.setDeltaMovement(Vec3.ZERO);
+			player.setOnGround(false);
+			GravitasPlayers.toggle(player);
+			player.setOnGround(true);
+			check(helper, !SolmeriFlight.slam(player, 1.5F), "it landed hard unasked");
+			player.setAttached(SolmeriFlight.STATE, 120 | SolmeriFlight.HERO);
+			check(helper, SolmeriFlight.hero(player) && !SolmeriFlight.ghosts(player, 1.0F), "coming down hard they'd still go through the ground");
+			check(helper, SolmeriFlight.slam(player, 1.5F), "it didn't land");
+			check(helper, !GravitasPlayers.flying(player) && player.getAttachedOrElse(SolmeriFlight.STATE, 0) == 0, "down, and still flying");
+			check(helper, near.getHealth() < near.getMaxHealth() && near.getDeltaMovement().x > 0.1 && near.getDeltaMovement().y > 0.1, "whoever is near isn't thrown: %s, %s, at %s, they at %s", near.getHealth(),
+				near.getDeltaMovement(), helper.relativeVec(near.position()), helper.relativeVec(player.position()));
+			near.discard();
+			helper.getLevel().getServer().getPlayerList().remove(player);
+			helper.succeed();
+		});
 	}
 
 	/** Double-tapped Jump takes one with the gold up from the water, a dive back in ends the flight, and out at sea the next may still begin. */

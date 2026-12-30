@@ -190,8 +190,8 @@ public final class GiftedAI {
 				continue;
 			}
 			if (!mob.isAlive() || mob.isBaby() || mob.entityTags().contains(DOWNED)
-				|| com.jaymospowers.power.arsenal.ArsenalSeal.sealed(mob) || com.jaymospowers.core.RuledMute.on(mob)) {
-				// (a Rift Seal round them, or an oath or pact rule) their power sleeps
+				|| com.jaymospowers.power.arsenal.ArsenalSeal.sealed(mob) || com.jaymospowers.core.RuledMute.on(mob) || com.jaymospowers.core.Silence.quiet(mob)) {
+				// (silenced, a Rift Seal round them, or an oath or pact rule) their power sleeps
 				continue;
 			}
 			kit.tick(level, mob, gift);

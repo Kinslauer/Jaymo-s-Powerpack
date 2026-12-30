@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "jaymospowers:block/reef/swallowed_star"
+      },
+      {
+        "model": "jaymospowers:block/reef/swallowed_star",
+        "y": 90
+      },
+      {
+        "model": "jaymospowers:block/reef/swallowed_star",
+        "y": 180
+      },
+      {
+        "model": "jaymospowers:block/reef/swallowed_star",
+        "y": 270
+      }
+    ]
+  }
+}

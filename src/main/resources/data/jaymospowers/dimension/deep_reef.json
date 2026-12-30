@@ -1,0 +1,7 @@
+{
+  "type": "jaymospowers:deep_reef",
+  "generator": {
+    "type": "jaymospowers:reef_land",
+    "biome": "jaymospowers:deep_reef"
+  }
+}

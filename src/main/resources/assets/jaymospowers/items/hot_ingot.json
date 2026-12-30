@@ -471,6 +471,19 @@
             }
           ]
         }
+      },
+      {
+        "when": "mendsteel",
+        "model": {
+          "type": "minecraft:model",
+          "model": "jaymospowers:item/tinkering/mendsteel_ingot",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -26040
+            }
+          ]
+        }
       }
     ],
     "fallback": {
