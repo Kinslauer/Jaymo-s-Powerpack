@@ -222,9 +222,9 @@ public final class Comings {
 		return level != null && level.hasAttached(ZFighterSpace.PAD);
 	}
 
-	/** Whether nothing else is on that they'd come over: a siege, a conquest, the world's ending, or the Parthenon with hold of a world ({@code parthenon.Parthenon}). */
+	/** Whether nothing else is on that they'd come over: a siege, a conquest, the world's ending, the Parthenon with hold of a world ({@code parthenon.Parthenon}), or the black over ours ({@code web.BlackShell}). */
 	public static boolean quiet(MinecraftServer server) {
-		return !ZFighterInvasions.about(server) && !Parthenon.holding(server)
+		return !ZFighterInvasions.about(server) && !Parthenon.holding(server) && !com.jaymospowers.power.web.BlackShell.here(server)
 			&& !(KingdomsCompat.call("StarMuster", "trouble", new Class<?>[] {MinecraftServer.class}, false, server) instanceof Boolean trouble && trouble);
 	}
 
