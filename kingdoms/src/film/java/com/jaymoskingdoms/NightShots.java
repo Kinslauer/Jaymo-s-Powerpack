@@ -32,6 +32,13 @@ public class NightShots implements FabricClientGameTest {
 	public void runTest(final ClientGameTestContext context) {
 		final String night = System.getenv("NIGHT"), way = System.getenv("WAY");
 		context.getInput().resizeWindow(854, 480);
+		// (a character already made: nobody is held up in the sky to tell their story)
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.INIT.register((handler, server) -> {
+			final ServerPlayer you = handler.player;
+			net.conczin.mca.server.world.data.PlayerSaveData.get(you).setEntityDataSet(true);
+			you.setAttached(Heritage.HERITAGE, Heritage.Kind.HEARTLANDER.key());
+			you.setAttached(Classes.CLASS, new Classes.Chosen(Classes.NONE_KEY, "", java.util.List.of(), 0));
+		});
 		try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
 			singleplayer.getConnection().waitForChunksRender();
 			final TestServerContext server = singleplayer.getServer();
@@ -57,6 +64,9 @@ public class NightShots implements FabricClientGameTest {
 				marks.put("barrow", light.asLong());
 				marks.put("inner", stand.offset(0, 0, 40).asLong());
 				marks.put("cottage", stand.offset(-60, 0, -60).asLong());
+				if (StoryStasis.holding(you) || StoryStasis.owed(you)) {
+					throw new IllegalStateException("[night] still held: owed " + LifeStory.owed(you) + " departing " + LifeStory.departing(you) + " waiting " + StoryGround.waiting(you));
+				}
 				System.out.println("[night] begun " + Tales.written(you, "jaymoskingdoms-film:" + night, stand.offset(-300, 0, 40), marks));
 			});
 			context.runOnClient(client -> client.options.fov().set(75));
