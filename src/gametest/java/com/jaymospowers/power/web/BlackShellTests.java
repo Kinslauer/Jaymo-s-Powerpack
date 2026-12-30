@@ -194,4 +194,26 @@ public final class BlackShellTests {
 			helper.succeed();
 		});
 	}
+
+	/** Somebody in a cocoon stays there, and is free the moment it's cut open. */
+	@GameTest(maxTicks = 60)
+	public void aCocoonHoldsUntilItsCut(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		final BlockPos foot = helper.absolutePos(new BlockPos(3, 2, 3));
+		final net.minecraft.world.entity.Mob body = net.minecraft.world.entity.EntityTypes.VILLAGER.create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+		check(helper, body != null, "there should be a villager");
+		body.snapTo(foot.getX() + 0.5, foot.getY(), foot.getZ() + 0.5, 0.0F, 0.0F);
+		level.addFreshEntity(body);
+		ShellNest.hold(level, body, foot, net.minecraft.core.Direction.SOUTH);
+		helper.runAfterDelay(20, () -> {
+			check(helper, Taken.is(body) && body.hasAttached(ShellNest.HELD) && body.isNoAi(), "they should still be held");
+			level.destroyBlock(foot, false);
+		});
+		helper.runAfterDelay(30, () -> {
+			check(helper, body.isAlive() && !Taken.is(body) && !body.isNoAi() && !body.hasAttached(ShellNest.HELD), "and then they should be free");
+			check(helper, !level.getBlockState(foot.above()).is(ReefCocoon.COCOON), "with none of it left standing");
+			body.discard();
+			helper.succeed();
+		});
+	}
 }
