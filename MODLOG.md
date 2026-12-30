@@ -21612,3 +21612,29 @@ The machine star's name is Perfection wherever you see it: in the sky, on the st
 - **Rookies and Officers of the Farwatch's Patrol have no powers** (Andy's pick, 2026-12-29). Whoever leads a pod down after a band, a tyrant or a crooked officer is a Sergeant or higher, who can fly and use ki, and brings two with batons (`PatrolSquad`). They keep by him, go for whoever he's fighting, and leave when he does. A recruiter still comes alone. Your partner is an Officer, so he fights with a baton too.
 - **The Patrol Baton** (`PatrolBaton`): a blow stuns whoever it lands on for two seconds, then the head needs five to charge. You're given one as you're sworn in, and any patrolman has a spare.
 - **Two of your own**: from Sergeant up, ask any patrolman for two. They come wherever you go, through gates, onto other worlds and into past days, for two days or till you send them home.
+
+## 0.40.79 (2026-12-30): the Patrol lives in the rock (#4474)
+
+- **A floor under the Farwatch's hall** (Andy's picks, 2026-12-29), down a stair by the books: the duty room with its desk and a case board, the canteen, two rooms of four bunks (one with a window on the sun's side) and the cells (`PatrolQuarters`). Rocks that stood before get it too. Nine of the Patrol are at their posts while you're there, two on the hall's door (`PatrolPost`).
+- **The duty sergeant** hands you the board and has somebody run you down to where you last stood on the Overworld. Crouch and use your warrant card under open sky and a pod comes to take you up (`PatrolRides`).
+- **The cells** (`PatrolCells`): whoever you beat on a case gives up instead of dying and is fetched to the rock, and so is anybody you bring in on a warrant. Ask them who else is out there, and each gives you one more case. The last four are held.
+- For operators: `/farwatch rock` puts you inside the door, `/farwatch cell` puts somebody in a cell.
+
+## 0.40.80 (2026-12-30): what the Patrol do for the Farwatch (#4474)
+
+- **They ask first** (Andy's picks, 2026-12-29). Bring something home out of a day gone by, and it's two of the Patrol who come down to ask for it back. Refuse, or don't answer, and it's one of the sixteen who comes next, as before.
+- **They walk days gone by** (`PatrolDays`). Half the days you go into have two of them about, who'll have a word as you pass. Wreck 150 blocks of what stood there and they come for you, one of theirs or not: beaten, you're put out of the day with nothing from it, and for one of the Patrol it goes on your warrant.
+- **They get people out at falling worlds** (`Evacuation`). Where you're down on a living one, a lander comes in with three of them, and the people hiding in the ruins run for it, six at a time and twelve in all. Each counts as got off that world. The rest are still there for a ship of your own.
+
+## 0.40.81 (2026-12-30): sergeants bring people in (#4474)
+
+- **Sergeants recruit** (Andy, 2026-12-29: "Sergeants recruit up to three noble and worthy each, and make them patrolmen"). Now and then, by day, a sergeant comes down in a town you're in, walks up to somebody and asks them to join. One in five say no. The rest walk to the pod with him, and next time you're in the rock they're there in uniform, by their own name. Never anybody from a place a player rules.
+- **So can you** (`PatrolRecruits`): from Sergeant up, use your warrant card on somebody. Only a few have it in them, and those who haven't say so. You've three to give out. Ask any patrolman for your squad and it's your own people who come, and after three arrests or cases with you a Rookie of yours makes Officer.
+- For operators: `/farwatch recruit` brings a sergeant for somebody near you now.
+
+## 0.40.82 (2026-12-30): waking in the Patrol (#4474)
+
+- **Start as a recruited patrolman** (Andy, 2026-12-29: "a farwatcher start where you start in the Farwatch as a patroller, and work your way up"): the Powers half of the new start in the life story (`PatrolStart`). You wake by a bunk under the Farwatch's hall with the sun in the window, in a Rookie's uniform, with a warrant card and a baton. Two who take it together wake side by side.
+- **The first arrest:** your partner is in the room and flies you down near a town when you're ready. Whoever's hiding there has little fight in them. Bring them in and the pod's yours, and you're free to go.
+- **Karrow and the Patrol:** they've still a warrant out for him, and now they pass him in the hall. Whoever's near him has an awkward word about it now and then.
+- For operators: `/farwatch start` puts you through it now, with the town where you're standing.

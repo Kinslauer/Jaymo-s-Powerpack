@@ -1,4 +1,0 @@
-# what the Patrol do for the Farwatch
-- **They ask first** (Andy's picks, 2026-12-29). Bring something home out of a day gone by, and it's two of the Patrol who come down to ask for it back. Refuse, or don't answer, and it's one of the sixteen who comes next, as before.
-- **They walk days gone by** (`PatrolDays`). Half the days you go into have two of them about, who'll have a word as you pass. Wreck 150 blocks of what stood there and they come for you, one of theirs or not: beaten, you're put out of the day with nothing from it, and for one of the Patrol it goes on your warrant.
-- **They get people out at falling worlds** (`Evacuation`). Where you're down on a living one, a lander comes in with three of them, and the people hiding in the ruins run for it, six at a time and twelve in all. Each counts as got off that world. The rest are still there for a ship of your own.

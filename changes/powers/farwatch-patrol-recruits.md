@@ -1,4 +1,0 @@
-# sergeants bring people in
-- **Sergeants recruit** (Andy, 2026-12-29: "Sergeants recruit up to three noble and worthy each, and make them patrolmen"). Now and then, by day, a sergeant comes down in a town you're in, walks up to somebody and asks them to join. One in five say no. The rest walk to the pod with him, and next time you're in the rock they're there in uniform, by their own name. Never anybody from a place a player rules.
-- **So can you** (`PatrolRecruits`): from Sergeant up, use your warrant card on somebody. Only a few have it in them, and those who haven't say so. You've three to give out. Ask any patrolman for your squad and it's your own people who come, and after three arrests or cases with you a Rookie of yours makes Officer.
-- For operators: `/farwatch recruit` brings a sergeant for somebody near you now.
