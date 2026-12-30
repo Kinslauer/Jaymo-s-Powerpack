@@ -393,7 +393,7 @@ public final class WrittenStarts {
 		List<BlockPos> all = new ArrayList<>();
 		for (BlockPos p : BlockPos.betweenClosed(box.minX(), Math.max(box.minY(), floor), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
 			BlockState s = level.getBlockState(p);
-			if (s.isAir() || s.canBeReplaced() || !level.getFluidState(p).isEmpty() || s.is(BlockTags.DIRT) || s.is(BlockTags.SAND)
+			if (s.isAir() || s.canBeReplaced() || !level.getFluidState(p).isEmpty() || s.is(BlockTags.SUBSTRATE_OVERWORLD) || s.is(BlockTags.SAND)
 				|| s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(BlockTags.SNOW) || s.is(BlockTags.ICE) || s.is(BlockTags.LEAVES)) {
 				continue;
 			}
@@ -478,6 +478,7 @@ public final class WrittenStarts {
 	 * Where {@code template} can stand, near {@code near}: its origin, the ground layer on the ground's top; or null. A site
 	 * whose land isn't made is asked of {@code wanted} and passed over for now. A site level within {@link #FLAT} is taken
 	 * at once; with none, the flattest dry one within {@link #LEVEL_MOST} (its ground is levelled when the build goes up).
+	 * With none of those either, the log says what turned the sites down.
 	 */
 	private static @Nullable BlockPos site(ServerLevel level, StructureTemplate template, StructurePlaceSettings settings, BlockPos pivot, int ground,
 		BlockPos near, LifeStory.@Nullable Wanted wanted) {
@@ -504,6 +505,9 @@ public final class WrittenStarts {
 		}
 		BlockPos roughest = null;
 		int roughestRise = Integer.MAX_VALUE;
+		// (why sites were passed over, for the log when none will do)
+		int unmade = 0, byTown = 0, steep = 0, tooHigh = 0;
+		Map<String, Integer> badGround = new java.util.TreeMap<>();
 		for (int r = 0; r <= SITE_REACH; r += SITE_STEP) {
 			for (int dx = -r; dx <= r; dx += SITE_STEP) {
 				for (int dz = -r; dz <= r; dz += SITE_STEP) {
@@ -515,6 +519,7 @@ public final class WrittenStarts {
 					BoundingBox box = template.getBoundingBox(settings, at);
 					if (!Loaded.made(level, box.minX() - 1, box.minZ() - 1, box.maxX() + 1, box.maxZ() + 1)) {
 						wantBox(level, box, wanted);
+						unmade++;
 						continue;
 					}
 					boolean nearTown = false;
@@ -524,6 +529,7 @@ public final class WrittenStarts {
 						}
 					}
 					if (nearTown) {
+						byTown++;
 						continue;
 					}
 					int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE, count = 0;
@@ -533,6 +539,10 @@ public final class WrittenStarts {
 							int y = WaysideInns.groundY(level, x, z);
 							if (y == Integer.MIN_VALUE || !dryUnder(level, x, y, z, ground)) {
 								lo = Integer.MIN_VALUE;
+								BlockPos top = WaysideInns.groundTop(level, x, z);
+								String what = y != Integer.MIN_VALUE || !level.getFluidState(top).isEmpty() || !level.getFluidState(top.above()).isEmpty() ? "wet or icy"
+									: net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(top).getBlock()).toString();
+								badGround.merge(what, 1, Integer::sum);
 								break;
 							}
 							lo = Math.min(lo, y);
@@ -541,12 +551,17 @@ public final class WrittenStarts {
 							count++;
 						}
 					}
-					if (lo == Integer.MIN_VALUE || count == 0 || hi - lo > LEVEL_MOST) {
+					if (lo == Integer.MIN_VALUE || count == 0) {
+						continue;
+					}
+					if (hi - lo > LEVEL_MOST) {
+						steep++;
 						continue;
 					}
 					int y = (int)Math.round(sum / (double)count);
 					BlockPos origin = new BlockPos(at.getX(), y - ground, at.getZ());
 					if (!level.isInsideBuildHeight(origin) || !level.isInsideBuildHeight(origin.above(template.getSize().getY()))) {
+						tooHigh++;
 						continue;
 					}
 					if (hi - lo <= FLAT) {
@@ -558,6 +573,10 @@ public final class WrittenStarts {
 					}
 				}
 			}
+		}
+		if (roughest == null) {
+			JaymosKingdoms.LOGGER.info("Written start: no site round {}, {}: {} too steep, {} by a town, {} out of the world's height, {} not made yet, on ground that won't do {}",
+				near.getX(), near.getZ(), steep, byTown, tooHigh, unmade, badGround);
 		}
 		return roughest;
 	}
