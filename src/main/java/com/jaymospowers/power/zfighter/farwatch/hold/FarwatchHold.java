@@ -41,6 +41,7 @@ public final class FarwatchHold {
 		Fold.init();
 		HoldMenu.init();
 		HoldCrowd.init();
+		HoldSpar.init();
 		UseBlockCallback.EVENT.register(FarwatchHold::used);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			HoldLift.forget();
@@ -48,6 +49,8 @@ public final class FarwatchHold {
 			HoldDoors.forget();
 			HoldCrowd.forget();
 			HoldLamps.forget();
+			HoldSickBay.forget();
+			HoldSpar.forget();
 		});
 	}
 
@@ -109,11 +112,16 @@ public final class FarwatchHold {
 	/** There's no way out over the edge: a fold comes back on itself. */
 	private static void tick(MinecraftServer server) {
 		if (server.getLevel(LEVEL) instanceof ServerLevel hold) {
+			HoldSpar.tick(server, server.getTickCount());
 			HoldHearing.tick(server, server.getTickCount());
 			HoldLamps.tick(server, hold, server.getTickCount());
 			HoldCrowd.tick(hold, server.getTickCount(), Incursion.falling(server));
 		}
 		if (server.getLevel(LEVEL) instanceof ServerLevel hold && !hold.players().isEmpty()) {
+			if (server.getTickCount() % LOOKS == 0) {
+				HoldRooms.tick(hold);
+				HoldSickBay.tick(hold, server.getTickCount());
+			}
 			HoldLift.tick(hold, server.getTickCount());
 			HoldGuide.tick(hold, server.getTickCount());
 		}

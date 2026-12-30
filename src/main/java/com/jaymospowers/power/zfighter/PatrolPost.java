@@ -25,6 +25,8 @@ public final class PatrolPost {
 	/** On whoever has a post. */
 	private static final String TAG = "jaymospowers.patrol_post";
 	private static final double SLACK = 1.6, LOOKS = 7.0, GUARDS = 14.0;
+	/** How long one stays to spar with, at most (ticks). */
+	private static final long SPARS = 20 * 60 * 10;
 	private static final long DAY = 24000L;
 	/** Somebody's at a post with a player this near it, and goes with nobody this near them (blocks). */
 	private static final double IN = 60.0, OUT = 100.0;
@@ -123,6 +125,17 @@ public final class PatrolPost {
 		man.setAttached(ZFighterPatrol.VISIT, new ZFighterPatrol.Visit(BlockPos.containing(at), leave, ZFighterPatrol.Cause.GUARD, Optional.empty()));
 		ZFighterPatrol.enlist(man, name, rank);
 		PatrolSquad.with(level, man, name, BlockPos.containing(at), leave, mates);
+		return man;
+	}
+
+	/** One of the Patrol of {@code rank}, without a gift, to spar with at {@code at} ({@code farwatch.hold.HoldSpar}, which moves him). Null without MCA. */
+	public static @Nullable PathfinderMob partner(ServerLevel level, Vec3 at, float yaw, int rank) {
+		int name = level.getRandom().nextInt(ZFighterPatrol.NAMES);
+		if (!(ZFighterNpcs.villager(level, at, yaw, ZFighterPatrol.TAG, "entity.jaymospowers.patrolman_" + name, name % 4 == 1) instanceof PathfinderMob man)) {
+			return null;
+		}
+		man.setAttached(ZFighterPatrol.VISIT, new ZFighterPatrol.Visit(BlockPos.containing(at), level.getGameTime() + SPARS, ZFighterPatrol.Cause.SPAR, Optional.empty()));
+		ZFighterPatrol.enlist(man, name, rank);
 		return man;
 	}
 
