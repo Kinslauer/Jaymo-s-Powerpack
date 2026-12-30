@@ -37,7 +37,8 @@ import org.jspecify.annotations.Nullable;
  * <li>Chrono: a clock held in the hand through {@link #CLOCK_NIGHT} ticks of a night spent awake, till dawn.</li>
  * <li>Pocket Arsenal: a monster killed while carrying {@link #ARSENAL_KINDS} different kinds of weapon.</li>
  * <li>Z Fighter: a hardy monster ({@link #HARDY} health or more) beaten bare-handed at {@link #HURT_HEALTH} health or less.</li>
- * <li>Web Slinger: bitten by a crater spider ({@code power/web/CraterSpider}).</li>
+ * <li>Web Slinger: bitten by a crater spider ({@code power/web/CraterSpider}), and living a few minutes with it
+ * ({@code power/web/SpiderBite}).</li>
  * <li>Resonance: striking a Tuning Fork while blind, or after the blindfold's vigil ({@code power/blindness/Blind#forkAwakens};
  * already there, left as it is).</li>
  * <li>Xenoform: closing a Xeno-Band round the wrist ({@code power/xenoform/XenoBandItem}; already there, and the only way
@@ -80,15 +81,27 @@ public final class AwakeningDeeds {
 		return power != null ? power : Affinity.power(player);
 	}
 
+	/** Whether {@link #wake} would wake {@code name}'s power in {@code player} now, had the deed been done. */
+	public static boolean would(ServerPlayer player, String name) {
+		Power power = Powers.byName(name);
+		Power leaning = leaning(player);
+		return power != null && can(player, name) && (leaning == null || leaning == power);
+	}
+
+	/** A living, powerless survival player who may still awaken at all. */
+	private static boolean can(ServerPlayer player, String name) {
+		return Powers.of(player) == null && !player.isCreative() && !player.isSpectator() && player.isAlive()
+			&& !GivingUp.settled(player) && !HeavyBlood.is(player)
+			&& (!"darktide".equals(name) || com.jaymospowers.compat.KingdomsCompat.negativeAlignment(player));
+	}
+
 	/**
 	 * A deed of {@code name}'s power was done: it awakens now, if it is the power {@code player} is set to awaken (and they
 	 * are a living, powerless survival player). Returns whether it did.
 	 */
 	public static boolean wake(ServerPlayer player, String name) {
 		Power power = Powers.byName(name);
-		if (power == null || Powers.of(player) != null || player.isCreative() || player.isSpectator() || !player.isAlive()
-			|| GivingUp.settled(player) || HeavyBlood.is(player)
-			|| "darktide".equals(name) && !com.jaymospowers.compat.KingdomsCompat.negativeAlignment(player)) {
+		if (power == null || !can(player, name)) {
 			return false;
 		}
 		Power leaning = leaning(player);
@@ -107,7 +120,14 @@ public final class AwakeningDeeds {
 
 	static void register() {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
-			if (!(entity instanceof ServerPlayer player) || !player.isAlive() || damageTaken <= 0.0F || Powers.of(player) != null) {
+			if (!(entity instanceof ServerPlayer player) || !player.isAlive() || damageTaken <= 0.0F) {
+				return;
+			}
+			if (source.is(DamageTypes.LIGHTNING_BOLT) && com.jaymospowers.power.web.WebSymbioteTrace.struck(player)) {
+				// the trace a symbiote left in them took the bolt, and woke
+				return;
+			}
+			if (Powers.of(player) != null) {
 				return;
 			}
 			if (source.is(DamageTypes.LIGHTNING_BOLT)) {

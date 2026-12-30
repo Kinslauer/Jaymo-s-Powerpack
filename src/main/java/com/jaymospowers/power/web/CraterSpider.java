@@ -1,6 +1,5 @@
 package com.jaymospowers.power.web;
 
-import com.jaymospowers.core.AwakeningDeeds;
 import com.jaymospowers.core.Powers;
 import com.jaymospowers.tinkering.Tinkering;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -27,7 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * A crater spider: a cave spider shut in a glass jar (glass or glass panes on its four sides and below, open at the lid)
  * that is fed a lump of meteoric iron through the lid (the lump used on it). It stays a cave spider underneath, marked with
- * {@link #TAG} and a name. Its bite wakes a Web Slinger in the making ({@link AwakeningDeeds#wake}); anyone else is only
+ * {@link #TAG} and a name. Its bite works slowly through a Web Slinger in the making ({@link SpiderBite}); anyone else is only
  * poisoned and sickened ({@link #POISON_TICKS}, {@link #NAUSEA_TICKS}).
  * <p>(Black Panther port, row C7) <b>Wild ones:</b> the star iron a fallen star leaves soaks into the caves under it. Every
  * fallen star is remembered ({@link #STARS}); now and then ({@link #WILD_CHANCE} each {@link #WILD_EVERY} ticks) a player in
@@ -79,7 +78,8 @@ public final class CraterSpider {
 				|| source.is(DamageTypeTags.IS_PROJECTILE)) {
 				return;
 			}
-			if (Powers.of(player) == null && AwakeningDeeds.wake(player, "web")) {
+			if (Powers.of(player) == null && SpiderBite.bite(player)) {
+				// it works through them from here
 				return;
 			}
 			player.addEffect(new MobEffectInstance(MobEffects.POISON, POISON_TICKS, 0));
