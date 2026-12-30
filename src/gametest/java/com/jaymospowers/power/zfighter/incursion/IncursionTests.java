@@ -406,6 +406,7 @@ public final class IncursionTests {
 		final Boolean gone = home.getAttached(Orchestrator.GONE), seen = home.getAttached(Orchestrator.SEEN);
 		final Aftermath.Last last = home.getAttached(Aftermath.LAST), ours = home.getAttached(Aftermath.OURS);
 		final Integer second = home.getAttached(Comings.SECOND);
+		final Boolean sudden = home.getAttached(Comings.SUDDEN);
 		final Footprint.State foot = home.getAttached(Footprint.STATE);
 		final LastIncursion.State lastIncursion = home.getAttached(LastIncursion.STATE);
 		Incursion.end(server);
@@ -417,6 +418,7 @@ public final class IncursionTests {
 			home.removeAttached(Orchestrator.SEEN);
 			home.removeAttached(Aftermath.OURS);
 			home.removeAttached(Comings.SECOND);
+			home.removeAttached(Comings.SUDDEN);
 			home.removeAttached(Footprint.STATE);
 			home.removeAttached(LastIncursion.STATE);
 			test.run();
@@ -430,6 +432,7 @@ public final class IncursionTests {
 			back(home, Aftermath.LAST, last);
 			back(home, Aftermath.OURS, ours);
 			back(home, Comings.SECOND, second);
+			back(home, Comings.SUDDEN, sudden);
 			back(home, Footprint.STATE, foot);
 			back(home, LastIncursion.STATE, lastIncursion);
 		}
@@ -490,6 +493,28 @@ public final class IncursionTests {
 			final double left = Incursion.state(server).gap() / Incursion.PACE;
 			check(helper, !Incursion.state(server).closing() && left > 48_000 && left < 48_100, "it should have two days left and be about to close in, has %s ticks", left);
 		});
+		helper.succeed();
+	}
+
+	@GameTest
+	public void whoeverCountsTheStarsCanTell(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		final net.minecraft.server.level.ServerLevel home = server.overworld();
+		keeping(server, () -> {
+			home.setAttached(Comings.DUE, Comings.SIGNS + 1);
+			check(helper, !SkyWatch.signs(server) && !home.hasAttached(Comings.SUDDEN), "there should be nothing to see so long before");
+			home.setAttached(Comings.DUE, Comings.SIGNS - 1);
+			check(helper, SkyWatch.signs(server), "the first should always be seen coming");
+			home.setAttached(Comings.SUDDEN, true);
+			check(helper, !SkyWatch.signs(server), "one that nobody sees in time shouldn't");
+			Incursion.begin(server, ZFighterSpace.GLACIA, Incursion.Kind.LIVING);
+			final int[][] falls = SkyWatch.falls(server);
+			check(helper, falls.length == 1 && falls[0][0] == ZFighterSpace.GLACIA && falls[0][2] == 1 && Math.abs(falls[0][3] - Incursion.TICKS) < 40,
+				"it should be seen over Glacia with four days left, is %s", java.util.Arrays.deepToString(falls));
+			home.setAttached(Comings.SUDDEN, false);
+			check(helper, !SkyWatch.signs(server), "with one falling, nobody looks for the next");
+		});
+		check(helper, SkyWatch.smudges().length == 3 && SkyWatch.star(server).length == 0, "three smudges, and no star that hums");
 		helper.succeed();
 	}
 
