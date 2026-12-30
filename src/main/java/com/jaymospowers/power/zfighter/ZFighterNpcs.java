@@ -247,7 +247,7 @@ public final class ZFighterNpcs {
 				return true;
 			}
 			if (npc.entityTags().contains(ZFighterPatrol.TAG)) {
-				// (0.18.6) a galactic patrolman
+				// (0.18.6) a patrolman
 				ZFighterPatrol.talk(player, npc);
 				return true;
 			}

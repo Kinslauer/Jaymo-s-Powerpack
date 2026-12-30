@@ -24,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * What is out in deep space round a pod on a crossing ({@code PodSpace}), drawn where it is: rock fields (lumps of the stone of
  * the world they broke from), a derelict pod tumbling slowly, gutted once it is stripped, raider pods in their red, their bolts of
- * fire, and a Galactic Patrol post (a hub on two arms, its panels out). Dust hangs in the dark round the pod and streams past it,
+ * fire, and a Farwatch's Patrol post (a hub on two arms, its panels out). Dust hangs in the dark round the pod and streams past it,
  * so you feel the speed. Only the pod's pilot and passenger see these (they are the crossing's, not the world's). Positions come
  * from the last two {@link PodFlight.State}s, smoothed between.
  */
