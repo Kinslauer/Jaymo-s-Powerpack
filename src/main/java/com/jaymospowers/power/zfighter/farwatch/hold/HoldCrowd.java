@@ -531,16 +531,17 @@ public final class HoldCrowd {
 		ZFighterKingdoms.say(body, Component.translatable(KEY + line, about), COLOR, 16.0);
 	}
 
-	/** {@code player} talks to {@code npc}: a word about their work, and at the front desk, where to. False if they aren't one of them. */
+	/** {@code player} talks to {@code npc}: a word about their work, or what their desk is for. False if they aren't one of them. */
 	public static boolean talk(ServerPlayer player, LivingEntity npc) {
 		if (!npc.entityTags().contains(TAG)) {
 			return false;
 		}
 		for (Map.Entry<Integer, One> entry : HERE.entrySet()) {
 			if (entry.getValue().body == npc) {
-				if (entry.getKey() == HoldPosts.FRONT) {
-					HoldGuide.ask(player);
-				} else if (entry.getKey() == HoldPosts.LAMPS) {
+				if (HoldDesks.talk(player, npc, entry.getKey())) {
+					return true;
+				}
+				if (entry.getKey() == HoldPosts.LAMPS) {
 					says(npc, mourned == Incursion.NONE ? "lamps." + npc.getRandom().nextInt(3) : "mourns." + npc.getRandom().nextInt(3), mourned == Incursion.NONE ? "" : HoldLamps.name(mourned));
 				} else {
 					Role role = HoldPosts.posts().get(entry.getKey()).role();

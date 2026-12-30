@@ -153,6 +153,17 @@ public final class PatrolLaw {
 		return w.crimes() > 0;
 	}
 
+	/** What it costs {@code player} to be done with all that's against them, at {@code crime} for each thing on a warrant, or 0. */
+	public static long fine(ServerPlayer player, long crime) {
+		return warrant(player).crimes() * crime + com.jaymospowers.power.zfighter.outer.OuterLaw.owed(player);
+	}
+
+	/** It's been paid, all of it. */
+	public static void settles(ServerPlayer player) {
+		drops(player);
+		com.jaymospowers.power.zfighter.outer.OuterLaw.clears(player);
+	}
+
 	/** One who's no officer, but whose name the Patrol knows ({@code wroth.WrothHunted}): a warrant on them grows, and somebody's sent down for them. */
 	public static boolean after(ServerPlayer player, int stay) {
 		ServerLevel level = player.level();
