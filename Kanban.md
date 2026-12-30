@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-29 19:15). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-29 19:19). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -16,7 +16,6 @@ kanban-plugin: board
 
 ## Being built
 
-- [ ] [[Agents/incursion-unmarked|incursion-unmarked]] · 💻 Odysseus · #4466 · running
 
 
 ## In review
