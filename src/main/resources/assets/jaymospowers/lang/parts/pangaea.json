@@ -128,5 +128,15 @@
  "talk.jaymospowers.pangaea.way.yes.hope": "Say that again, slower. No, don't, I'll only cry on you. Yes. Tell him yes.",
  "talk.jaymospowers.pangaea.way.no.truth": "You've made it sound very nice. People do that when there's something behind it. No.",
  "talk.jaymospowers.pangaea.way.no.duty": "That's a reason for me. I asked you for a reason for them. No.",
- "talk.jaymospowers.pangaea.way.no.hope": "I'm sure that's true. It doesn't help me sleep. No."
+ "talk.jaymospowers.pangaea.way.no.hope": "I'm sure that's true. It doesn't help me sleep. No.",
+ "pangaea.jaymospowers.world.spared_east": "the east of the Spared",
+ "pangaea.jaymospowers.world.spared_west": "the west of the Spared",
+ "talk.jaymospowers.pangaea.folk.spared_east.0": "We'd only just stopped. Six years of it, and we'd only just stopped.",
+ "talk.jaymospowers.pangaea.folk.spared_east.1": "I've still got my papers. Nobody's asked to see them. I keep them dry anyway.",
+ "talk.jaymospowers.pangaea.folk.spared_west.0": "A world fell on us and we lived. Then another one did. You start to take it personally.",
+ "talk.jaymospowers.pangaea.folk.spared_west.1": "Two rules, that's all we've ever had. We brought them with us. They don't weigh much.",
+ "talk.jaymospowers.pangaea.raids.spared_east.0": "Them over the line. The whole world's gone and there's still a line, would you believe it? And they're still over it.",
+ "talk.jaymospowers.pangaea.raids.spared_east.1": "There's strangers on every side of us now, and it's still THEM I lie awake about.",
+ "talk.jaymospowers.pangaea.raids.spared_west.0": "The other half of us. We could walk over there in ten minutes. Mostly they walk over here.",
+ "talk.jaymospowers.pangaea.raids.spared_west.1": "They'll come over the line first. They always do. I know half of them by name, and I hate that."
 }

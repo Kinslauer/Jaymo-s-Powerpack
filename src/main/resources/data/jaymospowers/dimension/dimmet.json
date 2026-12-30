@@ -1,0 +1,7 @@
+{
+  "type": "jaymospowers:dimmet",
+  "generator": {
+    "type": "jaymospowers:dimmet_land",
+    "biome": "jaymospowers:dimmet"
+  }
+}

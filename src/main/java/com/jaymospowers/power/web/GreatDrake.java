@@ -9,6 +9,7 @@ import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.power.web.reef.ReefHunger;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -56,6 +57,10 @@ public class GreatDrake extends Monster implements GeoEntity {
 	/** Lamps this bright and up are put out as it goes over, this near it (blocks). */
 	private static final int LAMP = 8;
 	private static final int LAMPS_NEAR = 8;
+	/** Answering somebody: how fast it comes, how near it takes them up, how fast it flies them and with sprint held, how high it keeps off the ground. */
+	private static final double COMES_AT = 1.5, TAKES_UP = 9.0, FLIES = 1.1, FLIES_FAST = 1.9, CLEARS = 3.0;
+	/** Going, it's gone in this long; with nobody on it anywhere but the Reef, it hangs about this long (ticks). */
+	private static final int LEAVES = 110, LINGERS = 2400;
 
 	public static final int FAR = 0, ROAR = 1, COME = 2, CLIMB = 3, RIDDEN = 4;
 
@@ -66,6 +71,10 @@ public class GreatDrake extends Monster implements GeoEntity {
 	private int stateTicks, bright, angry;
 	private @Nullable Vec3 to, bidden;
 	private double biddenSpeed;
+	/** Who it answers to, whether it has still to take them up, and how long till it's gone, once it's going. */
+	private @Nullable UUID lead;
+	private boolean takesUp;
+	private int leaves;
 
 	public GreatDrake(EntityType<? extends GreatDrake> type, Level level) {
 		super(type, level);
@@ -121,7 +130,12 @@ public class GreatDrake extends Monster implements GeoEntity {
 		if (source.getEntity() instanceof Player) {
 			this.angry = ANGRY;
 		}
-		return super.hurtServer(level, source, amount);
+		float had = this.getHealth();
+		boolean hurt = super.hurtServer(level, source, amount);
+		if (hurt && this.state() == RIDDEN) {
+			ReefKing.mountHurt(this, Math.max(0.0F, had - this.getHealth()));
+		}
+		return hurt;
 	}
 
 	/** (The King, on its back.) Where to fly, and how fast; it does nothing by itself while it's told. */
@@ -145,6 +159,28 @@ public class GreatDrake extends Monster implements GeoEntity {
 		if (this.angry > 0) {
 			this.angry--;
 		}
+		if (this.leaves > 0) {
+			this.steer(this.position().add(this.getLookAngle().multiply(20.0, 0.0, 20.0)).add(0.0, 26.0, 0.0), SWEEP);
+			if (--this.leaves == 0) {
+				this.discard();
+			}
+			this.turn();
+			return;
+		}
+		if (this.lead == null && this.leaves == 0 && this.getFirstPassenger() instanceof Player on && ReefCrown.has(on)) {
+			// (they were on its back when the world was last left)
+			this.answers(on.getUUID());
+			this.takesUp = false;
+		}
+		if (this.lead != null) {
+			this.serve(level, this.lead);
+			this.turn();
+			return;
+		}
+		if (this.state() == FAR && this.stateTicks > LINGERS && !ReefWorld.is(level)) {
+			// (there's nothing for it out here with nobody on its back)
+			this.leaves = LEAVES;
+		}
 		ServerPlayer near = this.near(level);
 		switch (this.state()) {
 			case ROAR -> this.roar(level, near);
@@ -164,12 +200,80 @@ public class GreatDrake extends Monster implements GeoEntity {
 			}
 			default -> this.far(level, near);
 		}
+		this.turn();
+	}
+
+	/** It faces the way it goes. */
+	private void turn() {
 		Vec3 v = this.getDeltaMovement();
 		if (v.horizontalDistanceSqr() > 1.0E-3) {
 			float yaw = (float) (Mth.atan2(v.z, v.x) * Mth.RAD_TO_DEG) - 90.0F;
 			this.setYRot(Mth.approachDegrees(this.getYRot(), yaw, 5.0F));
 			this.yBodyRot = this.getYRot();
 			this.yHeadRot = this.getYRot();
+		}
+	}
+
+	// ---- whom it answers to ------------------------------------------------------------------------------------------
+
+	/** It answers to {@code who} ({@link ReefCrown}): it comes for them, takes them up, and goes where they look. Null: it goes. */
+	void answers(@Nullable UUID who) {
+		this.lead = who;
+		this.takesUp = who != null;
+		this.stateTicks = 0;
+		if (who != null) {
+			this.entityData.set(STATE, RIDDEN);
+		}
+	}
+
+	private void serve(ServerLevel level, UUID who) {
+		Player lead = level.getPlayerByUUID(who);
+		if (lead == null || !lead.isAlive() || !ReefCrown.has(lead)) {
+			this.lead = null;
+			this.leaves = LEAVES;
+			return;
+		}
+		if (lead.getVehicle() != this) {
+			if (!this.takesUp || this.stateTicks > 400 || lead.isPassenger()) {
+				// (they've got down: its work's done)
+				this.lead = null;
+				this.leaves = LEAVES;
+				return;
+			}
+			this.steer(lead.position().add(0.0, 2.0, 0.0), COMES_AT);
+			if (this.position().distanceTo(lead.position()) < TAKES_UP && lead.startRiding(this, true, true)) {
+				this.takesUp = false;
+				level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.PLAYERS, 3.0F, 0.6F);
+			}
+			return;
+		}
+		net.minecraft.world.entity.player.Input keys = lead instanceof ServerPlayer player ? player.getLastClientInput() : net.minecraft.world.entity.player.Input.EMPTY;
+		Vec3 look = lead.getLookAngle();
+		Vec3 goal = this.position().add(look.scale(keys.forward() ? 24.0 : 3.0)).add(0.0, keys.jump() ? 12.0 : 0.0, 0.0);
+		// (it keeps off the ground, so nobody is carried through it)
+		int ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(this.getX() + look.x * 6.0), Mth.floor(this.getZ() + look.z * 6.0));
+		double least = Math.max(ground, level.getMinY()) + CLEARS;
+		if (this.getY() >= ground - 24.0) {
+			goal = new Vec3(goal.x, Math.max(goal.y, least), goal.z);
+			if (this.getY() < least) {
+				this.setDeltaMovement(this.getDeltaMovement().add(0.0, 0.12, 0.0));
+			}
+		}
+		this.steer(goal, keys.forward() ? keys.sprint() ? FLIES_FAST : FLIES : 0.1);
+		lead.resetFallDistance();
+		if (this.tickCount % 24 == 0) {
+			this.struck.clear();
+			level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.PLAYERS, 2.0F, 0.6F);
+		}
+		if (keys.sprint()) {
+			// (ridden hard, it goes through whatever monster's in its way)
+			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(1.0),
+				e -> e instanceof net.minecraft.world.entity.monster.Enemy && e != this && e.isAlive() && !ReefWorld.lives(e) && !this.struck.contains(e.getId()))) {
+				this.struck.add(e.getId());
+				e.hurtServer(level, level.damageSources().mobAttack(this), BLOW);
+				e.push(this.getDeltaMovement().x, 0.7, this.getDeltaMovement().z);
+				e.needsSync = true;
+			}
 		}
 	}
 

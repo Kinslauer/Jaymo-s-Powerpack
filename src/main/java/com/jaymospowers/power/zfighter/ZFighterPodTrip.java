@@ -740,7 +740,7 @@ public final class ZFighterPodTrip {
 				return closed;
 			}
 		}
-		if (index == ZFighterSpace.REEF && !ZFighterSpace.charted(ZFighterSpace.readCharts(player), index)) {
+		if ((index == ZFighterSpace.REEF || index == ZFighterSpace.DIMMET) && !ZFighterSpace.charted(ZFighterSpace.readCharts(player), index)) {
 			// (its chart is in a beaten hive's heart)
 			return Component.translatable("message.jaymospowers.space_unread");
 		}
@@ -1186,6 +1186,9 @@ public final class ZFighterPodTrip {
 		}
 		if (com.jaymospowers.power.web.ReefWorld.is(level)) {
 			return com.jaymospowers.power.web.reef.ReefLand.landing(level);
+		}
+		if (com.jaymospowers.power.zfighter.dimmet.Dimmet.is(level)) {
+			return com.jaymospowers.power.zfighter.dimmet.DimmetLand.landing(level);
 		}
 		int[] made = {ZFighterSpace.NEW_CHUNKS};
 		for (int i = 0; i < LAND_TRIES; i++) {

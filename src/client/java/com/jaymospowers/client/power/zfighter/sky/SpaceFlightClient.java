@@ -4,6 +4,7 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.client.power.zfighter.FlightClient;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
+import com.jaymospowers.power.zfighter.dimmet.Dimmet;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
 import com.jaymospowers.power.zfighter.hollow.Hollow;
@@ -69,7 +70,7 @@ public final class SpaceFlightClient {
 	/** The other Overworlds' tears are marked from anywhere on their side. */
 	private static final double OTHERS_SEEN = 20000.0;
 	/** The Hollow's colour, and the Black Reef's. */
-	private static final int HOLLOW_RGB = 0xC8B0FF, REEF_RGB = 0xFF4A3A;
+	private static final int HOLLOW_RGB = 0xC8B0FF, REEF_RGB = 0xFF4A3A, DIMMET_RGB = 0x8E8A98;
 
 	private SpaceFlightClient() {
 	}
@@ -82,6 +83,8 @@ public final class SpaceFlightClient {
 		FarShoreSky.init();
 		com.jaymospowers.client.power.web.ReefLight.init();
 		HollowSky.init();
+		DeadWorlds.init();
+		ShellSky.init();
 		com.jaymospowers.client.power.zfighter.farshore.ShoreBeastRenderer.init();
 		com.jaymospowers.client.power.zfighter.wroth.WrothTakenClient.register();
 		ClientPlayNetworking.registerGlobalReceiver(SpaceFlight.Seamless.TYPE, (payload, ctx) -> {
@@ -162,6 +165,10 @@ public final class SpaceFlightClient {
 			if (reef != null) {
 				mark(minecraft, graphics, ZFighterSpace.REEF, REEF_RGB, reef);
 			}
+			int[] dimmet = Dimmet.charted(minecraft.player) ? view.place(Dimmet.CENTRE, Dimmet.RADIUS) : null;
+			if (dimmet != null) {
+				mark(minecraft, graphics, ZFighterSpace.DIMMET, DIMMET_RGB, dimmet);
+			}
 			return;
 		}
 		OtherSun other = OtherSun.at(eye);
@@ -170,6 +177,7 @@ public final class SpaceFlightClient {
 			if (spot != null) {
 				mark(minecraft, graphics, other.dest(), other.rgb(), spot);
 			}
+			falling(minecraft, graphics, view);
 			return;
 		}
 		if (FarShore.over(eye)) {
@@ -180,7 +188,7 @@ public final class SpaceFlightClient {
 					mark(minecraft, graphics, world.dest(), SHORE_RGB, spot);
 				}
 			}
-			falling(minecraft, graphics, view, true);
+			falling(minecraft, graphics, view);
 			return;
 		}
 		for (int world = 0; world < Charts.WORLDS; world++) {
@@ -205,7 +213,7 @@ public final class SpaceFlightClient {
 			graphics.centeredText(minecraft.font, Component.translatable(podded ? "hud.jaymospowers.space_flight.away" : "hud.jaymospowers.space_flight.pod_only",
 				ring[3]), ring[0], ring[1] + ring[2] + 14, podded ? colour(GIANT_RGB, 0.85F) : 0xFFFF6A5A);
 		}
-		falling(minecraft, graphics, view, false);
+		falling(minecraft, graphics, view);
 		parthenon(minecraft, graphics, view);
 		int[] home = view.place(SpaceFlight.homeCentre(), SpaceFlight.HOME_RADIUS);
 		if (home != null) {
@@ -216,10 +224,11 @@ public final class SpaceFlightClient {
 		}
 	}
 
-	/** The worlds that aren't ours, falling on those that are, or ({@code shore}) on the far shore's. */
-	private static void falling(Minecraft minecraft, GuiGraphicsExtractor graphics, Projection view, boolean shore) {
+	/** The worlds that aren't ours, falling on those of the galaxy you're in. */
+	private static void falling(Minecraft minecraft, GuiGraphicsExtractor graphics, Projection view) {
 		for (Incursion.State state : Incursion.seen()) {
-			if (ShoreWorld.is(state.target()) == shore) {
+			Vec3 on = SpaceFlight.centre(state.target());
+			if (on != null && FarShore.together(view.eye(), on)) {
 				falling(minecraft, graphics, view, state);
 			}
 		}

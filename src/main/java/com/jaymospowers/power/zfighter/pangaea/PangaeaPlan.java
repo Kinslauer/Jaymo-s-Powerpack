@@ -17,7 +17,8 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * About a third of the pieces are the Overworld's ({@link #HOME}); the world that fell has one, by the middle; the rest are
  * dealt out evenly, the Nether and the Aether twice as often as a lost world, and no world is laid beside itself where that
- * can be helped. The Maw's two, its ruins and Los Perrito, have a piece each, inland and side by side.
+ * can be helped. The Maw's two, its ruins and Los Perrito, have a piece each, inland and side by side; and so do the two halves of
+ * the Spared, the east of it to the east, with the seam between them where its own line ran.
  */
 public final class PangaeaPlan {
 	/** How wide a piece is, and how far from the middle the land runs (blocks). */
@@ -31,16 +32,28 @@ public final class PangaeaPlan {
 	public enum World {
 		OVERWORLD, NETHER, AETHER, FELL, MOON, RUSTFALL, GLACIA, CINDER, VERDANT, SOLMERE, WROTH, HALFDAY, FATHOM, TWAIN, CULLET, LONGBONE, WORKS,
 		// (told apart by their places here in every joined land there is already: a new one goes last)
-		MAW, PERRITO;
+		MAW, PERRITO,
+		// (the Spared, on either side of its line)
+		SPARED_EAST, SPARED_WEST;
 
 		/** The Far Shore's world this is, or null for one of our own. */
 		public @Nullable ShoreWorld shore() {
-			return this.ordinal() < HALFDAY.ordinal() || this.maw() ? null : ShoreWorld.valueOf(this.name());
+			return this.ordinal() < HALFDAY.ordinal() || this.maw() || this.half() ? null : ShoreWorld.valueOf(this.name());
 		}
 
 		/** The Maw's ground, its ruins or its city: cut out of the Maw as it stands, not made afresh ({@link PangaeaCut}). */
 		public boolean maw() {
 			return this == MAW || this == PERRITO;
+		}
+
+		/** Whether it's one half of the Spared, which has a lord on either side of its line. */
+		public boolean half() {
+			return this == SPARED_EAST || this == SPARED_WEST;
+		}
+
+		/** The other half of the Spared, or null for anywhere else. */
+		public @Nullable World other() {
+			return this == SPARED_EAST ? SPARED_WEST : this == SPARED_WEST ? SPARED_EAST : null;
 		}
 
 		/**
@@ -119,6 +132,16 @@ public final class PangaeaPlan {
 		sea.sort(Comparator.comparingDouble(c -> -this.shore((int) this.heart(c[0], c[1])[0], (int) this.heart(c[0], c[1])[1])));
 		land.addAll(sea);
 		return land;
+	}
+
+	/** The first piece there is of {@code world} ({x, z}), or null. */
+	int @Nullable [] of(World world) {
+		for (Map.Entry<Long, World> piece : this.pieces.entrySet()) {
+			if (piece.getValue() == world) {
+				return new int[] {(int) (piece.getKey() >> 32), piece.getKey().intValue()};
+			}
+		}
+		return null;
 	}
 
 	/** Every piece with land in it, and whose it is. */
@@ -217,7 +240,7 @@ public final class PangaeaPlan {
 		Map<Long, World> dealt = new HashMap<>();
 		List<World> others = new ArrayList<>();
 		for (World world : joined) {
-			if (world == World.FELL || world == World.OVERWORLD || world.maw() || others.contains(world)) {
+			if (world == World.FELL || world == World.OVERWORLD || world.maw() || world.half() || others.contains(world)) {
 				continue;
 			}
 			others.add(world);
@@ -230,7 +253,8 @@ public final class PangaeaPlan {
 		}
 		dealt.putIfAbsent(key(cells.getFirst()[0], cells.getFirst()[1]), World.OVERWORLD);
 		cells.removeIf(c -> dealt.containsKey(key(c[0], c[1])));
-		this.maw(joined, cells, dealt);
+		this.pair(joined.stream().filter(World::maw).distinct().sorted().toList(), false, cells, dealt);
+		this.pair(joined.stream().filter(World::half).distinct().sorted().toList(), true, cells, dealt);
 		cells.sort(Comparator.comparingDouble(c -> hash(this.seed + 24L, c[0], c[1])));
 		Map<World, Double> owed = new java.util.EnumMap<>(World.class);
 		double shares = 0.0;
@@ -267,9 +291,8 @@ public final class PangaeaPlan {
 		return Map.copyOf(dealt);
 	}
 
-	/** The Maw's ruins and its city, side by side and well in from the sea, taken out of {@code cells} before the rest are dealt. */
-	private void maw(List<World> joined, List<int[]> cells, Map<Long, World> dealt) {
-		List<World> going = joined.stream().filter(World::maw).distinct().sorted().toList();
+	/** Two that belong together ({@code going}), side by side and well in from the sea, taken out of {@code cells} before the rest are dealt; {@code across}: the first to the east of the other. */
+	private void pair(List<World> going, boolean across, List<int[]> cells, Map<Long, World> dealt) {
 		if (going.isEmpty()) {
 			return;
 		}
@@ -277,7 +300,7 @@ public final class PangaeaPlan {
 		double most = -Double.MAX_VALUE;
 		for (int[] one : cells) {
 			for (int[] two : cells) {
-				if (Math.abs(one[0] - two[0]) + Math.abs(one[1] - two[1]) != 1) {
+				if (Math.abs(one[0] - two[0]) + Math.abs(one[1] - two[1]) != 1 || across && one[0] - two[0] != 1) {
 					continue;
 				}
 				double worth = Math.min(this.inland(one), this.inland(two)) + hash(this.seed + 27L, one[0] * 64 + two[0], one[1] * 64 + two[1]);

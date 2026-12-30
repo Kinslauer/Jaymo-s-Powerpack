@@ -60,6 +60,15 @@ public final class SparedPeople {
 		return McaCompat.LOADED ? McaBridge.twin(player, level, at, TAG) : null;
 	}
 
+	/** The face {@code villager} has been wearing comes off: bark under it, and no name anybody would know. */
+	public static void slip(Villager villager) {
+		if (McaCompat.LOADED) {
+			McaCompat.pale(villager);
+			McaCompat.look(villager, java.util.Map.of(), "jaymoskingdoms:skins/clothing/spared/face.png");
+			McaBridge.rename(villager, Component.translatable("entity.jaymoskingdoms.spared_face").getString());
+		}
+	}
+
 	/** Whether they're in the middle of a scene, and mustn't be moved about. */
 	public static boolean held(Entity e) {
 		return SceneMood.held(e);

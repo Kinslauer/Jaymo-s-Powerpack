@@ -94,5 +94,8 @@
  "message.jaymospowers.heart_shard.dir.south": "south",
  "message.jaymospowers.heart_shard.dir.southwest": "southwest",
  "message.jaymospowers.heart_shard.dir.west": "west",
- "message.jaymospowers.heart_shard.dir.northwest": "northwest"
+ "message.jaymospowers.heart_shard.dir.northwest": "northwest",
+ "message.jaymospowers.incursion.other_sun.seen": "The Farwatch's post sends word: a world is falling on %s, by its own sun.",
+ "message.jaymospowers.incursion.other_sun.closing": "The Farwatch's post sends word: it's close over %s now. Two days, if that.",
+ "message.jaymospowers.incursion.other_sun.lost": "The Farwatch's post sends word: %s is gone."
 }

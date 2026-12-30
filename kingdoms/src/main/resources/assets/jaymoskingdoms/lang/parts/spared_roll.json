@@ -1,0 +1,18 @@
+{
+  "item.jaymoskingdoms.spared_roll": "The Roll",
+  "message.jaymoskingdoms.spared.roll_stolen": "The Roll's been stolen. Your name is on it",
+  "message.jaymoskingdoms.spared.roll_sold": "Somebody's bought your name",
+  "message.jaymoskingdoms.spared.roll_burnt": "The Roll's been burnt. Your name isn't on any list",
+  "talk.jaymoskingdoms.spared.called": "You. You're on the Roll, aren't you? Your name's come up. There's the road to keep clear tonight, and it's your turn to keep it.",
+  "talk.jaymoskingdoms.spared.called.goes": "Good. The clerk'll pay you when it's done, same as anybody.",
+  "talk.jaymoskingdoms.spared.called.no": "That's one. I've got to write it down. There's only the one line for it, so don't let there be another.",
+  "talk.jaymoskingdoms.spared.called.struck": "That's twice. Then you're off the list. You know what they call somebody like you who isn't on the list? Neither do I. They just shout.",
+  "talk.jaymoskingdoms.spared.you.called_go": "I'll go",
+  "talk.jaymoskingdoms.spared.you.called_no": "Not tonight",
+  "talk.jaymoskingdoms.spared.clerk.sees_roll": "Is that... give me that. No, don't give me that, put it down. Gently. Is it all there?",
+  "talk.jaymoskingdoms.spared.clerk.roll": "Every page. I could kiss you, only I don't. Here. And we'll say it was never gone.",
+  "talk.jaymoskingdoms.spared.you.roll_back": "Give the Roll back",
+  "talk.jaymoskingdoms.spared.head.sees_roll": "That's it, isn't it? That's all of them. I thought it'd be bigger.",
+  "talk.jaymoskingdoms.spared.head.roll": "There. Six years, and it burns like anything else. They'll start another. But they'll have to go and ask everybody, and this time everybody'll have thought about it.",
+  "talk.jaymoskingdoms.spared.you.roll_burn": "Burn the Roll"
+}

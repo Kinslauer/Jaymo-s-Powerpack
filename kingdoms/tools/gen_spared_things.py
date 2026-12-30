@@ -159,6 +159,42 @@ LETTER = [
     "................",
     "................",
 ]
+ROLL = [
+    "................",
+    "................",
+    "..LLLLLLLLLLL...",
+    ".LlllllllllllD..",
+    ".LlBllllllBllDp.",
+    ".LllllllllllLDp.",
+    ".LllBBBBBBlllDp.",
+    ".LllBiiiiBlllDp.",
+    ".LllBBBBBBlllDp.",
+    ".LlllllllllllDp.",
+    ".LlllllllllllDp.",
+    ".LlBllllllBllDp.",
+    ".LlllllllllllDp.",
+    ".DDDDDDDDDDDDDp.",
+    "..pppppppppppp..",
+    "................",
+]
+STILL = [
+    "................",
+    "......kkkk......",
+    ".....kSssSk.....",
+    "....kSwwwwsk....",
+    "...kSwwggwwsk...",
+    "...kswgeegwsk...",
+    "...kswgeegwsk...",
+    "...ksswggwssk...",
+    "....kssssssk....",
+    ".....kksskk.....",
+    "......kbbk......",
+    "......kbbk......",
+    "......kbck......",
+    "......kbck......",
+    ".......kk.......",
+    "................",
+]
 CASE = [
     "................",
     "................",
@@ -232,6 +268,8 @@ def main():
               "spared_west_crate": crate(WOOD_W, (rgb("ece4d0"), rgb("7f8f56")), [(7, 9), (8, 8), (7, 8), (8, 10), (8, 9)]),
               "spared_parts": parts(),
               "spared_letter": drawn(LETTER, {"p": rgb("f3e9cf"), "P": rgb("e3d5b1"), "q": rgb("b8a47c"), "i": rgb("6a5a48"), "r": rgb("7c1f24"), "R": rgb("b53a38"), "g": rgb("e08a72")}),
+              "spared_roll": drawn(ROLL, {"L": rgb("8a96a6"), "l": rgb("4d5866"), "D": rgb("2e353f"), "B": BRASS[1], "i": rgb("9fd6e0"), "p": rgb("e3d5b1")}),
+              "spared_still": drawn(STILL, {"k": rgb("23262e"), "S": rgb("f2f4f6"), "s": rgb("a9b4bd"), "w": rgb("dce4ea"), "g": rgb("7c8791"), "e": rgb("2e353f"), "b": rgb("d9d2c0"), "c": rgb("a89f88")}),
               "spared_case": drawn(CASE, {"k": rgb("3a2413"), "B": BRASS[0], "b": BRASS[1], "c": BRASS[2], "e": BRASS[4]})}
     for name, img in crates.items():
         img.save(os.path.join(ASSETS, "textures", "item", name + ".png"))
