@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-29 22:15). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-29 22:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,7 +24,11 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4497 Web shooters: four more shapes, each in any dye (Powers, 2026-12-30)
+- [ ] #4496 Wreaths: a mask for each suit (Powers, Kingdoms, 2026-12-30)
+- [ ] #4495 Costume Table: a long coat and a wide-brimmed hat (Powers, 2026-12-30)
 - [ ] #4494 Space: one law, with witnesses (Powers, 2026-12-30)
+- [ ] #4493 Web Slinger: a slow spider bite, and the trace a symbiote leaves (Powers, 2026-12-30)
 - [ ] #4492 Web Slinger: catch bombs, weblines that stay, shooters that load themselves (Powers, 2026-12-30)
 - [ ] #4491 Space: Ommer, the living world (Powers, 2026-12-30)
 - [ ] #4490 Web Slinger: where a Web Shot lands counts (Powers, 2026-12-30)
@@ -80,11 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4415 past days - the night of the long defence (Powers, Kingdoms, 2026-12-29)
 - [ ] #4414 past days - the ruined city on the ring (Powers, 2026-12-29)
 - [ ] #4413 past days - the Candlehall, at the end of time (Powers, Kingdoms, 2026-12-29)
-- [ ] #4412 past days - the snuffer and the Guttering (Powers, 2026-12-29)
-- [ ] #4411 past days - the Farwatch's case room, the four cases, and promotions (Powers, 2026-12-29)
-- [ ] #4410 past days - who you meet there (Powers, Kingdoms, 2026-12-29)
-- [ ] #4409 past days - the Farwatch want back what you brought home (Powers, 2026-12-29)
-- …and 1679 older ones.
+- …and 1683 older ones.
 
 ## Health
 
