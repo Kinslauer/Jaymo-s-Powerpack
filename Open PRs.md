@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-30 15:22
+updated: 2026-12-30 17:19
 ---
 # Open PRs
 
-11 open, as of 2026-12-30 15:22. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+10 open, as of 2026-12-30 17:19. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4518](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4518) Ring a hole in the Reef King's sky
@@ -51,11 +51,6 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
-## [#4529](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4529) Longbone's ground moves: heartbeat swells, and the run to the rib (draft)
-- **Branch:** `claude/longbone-swells` · **Updated:** 2026-12-30 (today)
-- **Checks:** ✅ 9 passed
-- **Agent:** no agent note
-
 ## [#4530](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4530) Written starts and wayside inns can stand on grass (draft)
 - **Branch:** `claude/written-starts-on-grass` · **Updated:** 2026-12-30 (today)
 - **Checks:** ✅ 9 passed
@@ -63,5 +58,5 @@ Andy merges only on "merge", one at a time.
 
 ## Work with no PR
 
-- `claude/spared-look`, **no PR**, 14 commits, last 19 h ago by Claude: scratch: what keeps the stand-in safe
-- `claude/past-days-look`, **no PR**, 6 commits, last 23 h ago by Claude: Look probe: what the workers are at (never merge)
+- `claude/spared-look`, **no PR**, 14 commits, last 21 h ago by Claude: scratch: what keeps the stand-in safe
+- `claude/past-days-look`, **no PR**, 6 commits, last 25 h ago by Claude: Look probe: what the workers are at (never merge)
