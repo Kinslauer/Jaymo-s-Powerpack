@@ -60,7 +60,9 @@ public final class PlaceMusic {
 		"marked", new String[] {"marked"},
 		"grundar", new String[] {"grundar"},
 		"road", new String[] {"now_we_ride", "the_road_home"},
-		"war", new String[] {"behind_the_sword", "might_magic"});
+		"war", new String[] {"behind_the_sword", "might_magic"},
+		"far_longbone", new String[] {"far_longbone"},
+		"far_lastlight", new String[] {"far_lastlight"});
 
 	/** The place you are told you are in ("" none), when you were told, and the tick clock. */
 	private static String place = "";
@@ -83,7 +85,7 @@ public final class PlaceMusic {
 			lastTold = age;
 			String was = place;
 			place = payload.place();
-			if (!place.equals(was) && (place.startsWith(PlaceThemes.LANDMARK) || place.startsWith(PlaceThemes.PLAYED))
+			if (!place.equals(was) && (place.startsWith(PlaceThemes.LANDMARK) || place.startsWith(PlaceThemes.PLAYED) || place.startsWith(PlaceThemes.FAR))
 				&& (current == null || !current.group.equals(group(place)))) {
 				// come to a landmark with a song, or a wayfarer Musician starts playing: it plays soon, not after the usual rest
 				nextAt = Math.min(nextAt, age + FIRST_WAIT);
@@ -217,6 +219,12 @@ public final class PlaceMusic {
 		return VOLUME * (place.equals("festival_fire") ? FIRE_LOUDER : place.startsWith("festival") ? FESTIVAL : 1.0F);
 	}
 
+	/** Where {@code track} is kept: the Far Shore's are our own mod's (from Vis's The End Update), the rest the Medieval Music pack's. */
+	static Identifier file(String track) {
+		String path = "sounds/music/" + track + ".ogg";
+		return track.startsWith(PlaceThemes.FAR) ? JaymosKingdoms.id(path) : Identifier.withDefaultNamespace(path);
+	}
+
 	private static void start(Minecraft minecraft, String[] tracks) {
 		RandomSource random = minecraft.level.getRandom();
 		String pick;
@@ -224,7 +232,7 @@ public final class PlaceMusic {
 			pick = tracks[random.nextInt(tracks.length)];
 		} while (pick.equals(lastTrack) && tracks.length > 1);
 		// without the pack there is no file: nothing is played, and the game's own music goes on
-		if (minecraft.getResourceManager().getResource(Identifier.withDefaultNamespace("sounds/music/" + pick + ".ogg")).isEmpty()) {
+		if (minecraft.getResourceManager().getResource(file(pick)).isEmpty()) {
 			nextAt = age + REST_MAX;
 			return;
 		}

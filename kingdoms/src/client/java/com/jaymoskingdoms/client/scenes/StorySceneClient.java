@@ -57,7 +57,8 @@ public final class StorySceneClient {
 		VanillaHudElements.BOSS_BAR, VanillaHudElements.CHAT};
 
 	/** Scenes with their own music. */
-	private static final java.util.Map<String, Identifier> OWN_MUSIC = java.util.Map.of("midnight_bargain", JaymosKingdoms.id("scene_music.midnight_bargain"));
+	private static final java.util.Map<String, Identifier> OWN_MUSIC = java.util.Map.of("midnight_bargain", JaymosKingdoms.id("scene_music.midnight_bargain"),
+		"longbone_wakes", JaymosKingdoms.id("scene_music.longbone_wakes"));
 
 	private static boolean running;
 	private static String musicFor = "";
