@@ -38,8 +38,8 @@ public final class HoldPosts {
 	public record Post(Role role, Doing doing, Spot at, List<Spot> round) {
 	}
 
-	/** The clerk at the front desk is the first of them, and the second is the one who walks round looking at the lamps. */
-	public static final int FRONT = 0, LAMPS = 1;
+	/** The clerk at the front desk is the first of them, the second walks round looking at the lamps, and the next three have the desks {@link HoldDesks} speaks for. */
+	public static final int FRONT = 0, LAMPS = 1, FINDS = 2, WATCH = 3, WARRANTS = 4;
 	private static final List<Post> ALL = all();
 
 	private HoldPosts() {
@@ -56,9 +56,12 @@ public final class HoldPosts {
 		all.add(walks(Role.CLERK, at(20.5, 1, -20.5, -135.0F), at(20.5, 1, 20.5, -45.0F), at(-20.5, 1, 20.5, 45.0F), at(-20.5, 1, -20.5, 135.0F)));
 		// the Long Hall: at every other desk or so
 		int first = HoldPlan.HALL_FRONT + 14;
+		all.add(sits(Role.CLERK, 6, 1, first + 1, 180.0F));
+		all.add(sits(Role.CLERK, -6, 1, first + 1, 180.0F));
+		all.add(sits(Role.CLERK, 11, 1, first + 1, 180.0F));
 		for (int row = 0; first + row * 4 <= HoldPlan.HALL_BACK - 6; row++) {
 			for (int k = 0; k < 4; k++) {
-				if ((row * 5 + k * 3) % 7 < 5) {
+				if ((row * 5 + k * 3) % 7 < 5 && (row > 0 || k == 3)) {
 					all.add(sits(Role.CLERK, (k % 2 == 0 ? 1 : -1) * (k < 2 ? 6 : 11), 1, first + row * 4 + 1, 180.0F));
 				}
 			}

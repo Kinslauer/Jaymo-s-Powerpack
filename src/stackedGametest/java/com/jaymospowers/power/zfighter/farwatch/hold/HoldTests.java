@@ -14,6 +14,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import com.jaymospowers.power.zfighter.PatrolLaw;
+import com.jaymospowers.power.zfighter.PatrolSquad;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -229,5 +234,34 @@ public final class HoldTests {
 		}
 		check(helper, HoldLamps.out(helper.getLevel().getServer()) == com.jaymospowers.power.zfighter.incursion.Incursion.NONE, "none should be out");
 		helper.succeed();
+	}
+
+	/** The finds desk pays by the piece and only so much a day, a warrant can be paid off, and the watch lends whoever asks one of the Patrol for a day. */
+	@GameTest(maxTicks = 400)
+	public void theDesksDoWhatTheySay(final GameTestHelper helper) {
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		check(helper, HoldDesks.each(item("moon_rock")) == HoldDesks.FIND && HoldDesks.each(item("fallen_star")) == HoldDesks.RARE_FIND && HoldDesks.each(new ItemStack(Items.STONE)) == 0L,
+			"rock from the moon is a find, a fallen star's a rare one, and stone's neither");
+		check(helper, HoldDesks.left(player) == HoldDesks.DAILY, "nothing has been paid yet");
+		final long today = player.level().getServer().overworld().getGameTime() / 24000L;
+		player.setAttached(HoldDesks.PAID, new HoldDesks.Paid(today, HoldDesks.DAILY));
+		check(helper, HoldDesks.left(player) == 0L, "that was all of it for today");
+		player.setAttached(HoldDesks.PAID, new HoldDesks.Paid(today - 1L, HoldDesks.DAILY));
+		check(helper, HoldDesks.left(player) == HoldDesks.DAILY, "and yesterday's doesn't count");
+		check(helper, !HoldDesks.past(player, item("moon_rock")), "nothing was brought from a day gone by");
+		PatrolLaw.writes(player);
+		PatrolLaw.writes(player);
+		check(helper, PatrolLaw.fine(player, HoldDesks.CRIME) == 2L * HoldDesks.CRIME, "two crimes should be two fines, not %s", PatrolLaw.fine(player, HoldDesks.CRIME));
+		check(helper, !PatrolSquad.lend(player), "nobody's lent to somebody wanted");
+		PatrolLaw.settles(player);
+		check(helper, PatrolLaw.fine(player, HoldDesks.CRIME) == 0L, "it should be settled");
+		check(helper, PatrolSquad.lend(player) && PatrolSquad.has(player) && !PatrolSquad.lend(player), "one should be lent, and only one");
+		PatrolSquad.home(player);
+		player.discard();
+		helper.succeed();
+	}
+
+	private static ItemStack item(final String id) {
+		return new ItemStack(BuiltInRegistries.ITEM.getValue(JaymosPowers.id(id)));
 	}
 }
