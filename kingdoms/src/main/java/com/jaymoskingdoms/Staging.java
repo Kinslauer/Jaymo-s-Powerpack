@@ -460,7 +460,11 @@ public final class Staging {
 		if (a == null) {
 			return Component.empty();
 		}
-		return !a.part.name().isEmpty() && (a.standIn || a.part.type().isEmpty() && !(a.body instanceof ServerPlayer)) ? Component.translatable(a.part.name()) : a.body.getName();
+		if (a.body instanceof ServerPlayer) {
+			// (a player goes by their character's name, never their account's)
+			return CharacterNames.nameOf(a.body);
+		}
+		return !a.part.name().isEmpty() && (a.standIn || a.part.type().isEmpty()) ? Component.translatable(a.part.name()) : a.body.getName();
 	}
 
 	/** Where {@code mark} is, in the air (for an elevated sightline mark). */

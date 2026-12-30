@@ -71,13 +71,14 @@ STEP_FIELDS = {
     "capture": {"who", "at", "crime", "stars", "failed", "let_go"},
     "use": {"item", "near", "at", "radius", "ticks", "take", "beast"},
     "zfighter": {"op", "arg"},
-    "cutscene": {"play", "at", "near", "cast"},
+    "cutscene": {"play", "at", "near", "cast", "after", "toward", "who"},
 }
 # (step kinds whose work is done by other code, which doesn't read the step's hour)
 UNGATED = {"slay", "wait", "await", "defend", "pack", "build", "blast", "stash", "lamps", "rescue", "capture", "use", "lesson"}
 # ("opens": gates of a written start's build that open once the step is done)
+# ("nudge": what the one tending the tale says again to a player who's stood idle at the step, TaleTending)
 COMMON = {"do", "goal", "journal", "then", "give", "mark", "pay", "hidden", "within", "late", "until", "clock", "when", "candle", "opens", "effects",
-          "scene", "scene_talk", "scene_near", "scene_done"}
+          "scene", "scene_talk", "scene_near", "scene_done", "nudge"}
 # (Hails.java) what a "hail" move answers: a kind of hail, or one act
 HAIL_KEYS = {"friendly", "funny", "mean", "calm", "greet", "wave", "compliment", "thank", "encourage", "joke", "tease", "antagonize", "mock",
              "rude_gesture", "defuse", "apologise", "stand_down"}
@@ -642,10 +643,19 @@ def check_tale(path):
             c.err("tale", f"missing '{key}'")
     if c.errors:
         return c.errors
-    unknown = set(tale) - {"title", "arc", "start", "roll", "cast", "places", "first", "steps", "endings", "signs", "overheard", "worry"}
+    unknown = set(tale) - {"title", "arc", "start", "roll", "cast", "places", "first", "steps", "endings", "signs", "overheard", "worry", "tending"}
     if unknown:
         c.err("tale", f"unknown fields {sorted(unknown)}")
     check_signs(c, tale)
+    if "tending" in tale:
+        # (TaleTending: one of the cast keeps an eye on the player until a step)
+        tending = tale["tending"]
+        if not isinstance(tending, dict) or set(tending) - {"who", "far", "idle", "until"}:
+            c.err("tending", "tending is {who, far, idle, until}")
+        elif tending.get("who") not in tale.get("cast", {}):
+            c.err("tending", f"'{tending.get('who')}' isn't one of the tale's cast")
+        elif "until" in tending and tending["until"] not in tale.get("steps", {}):
+            c.err("tending", f"until '{tending['until']}' isn't one of the steps")
     if tale.get("worry", "count") not in ("count", "bed", "road", "pace"):
         c.err("worry", "worry is one of count, bed, road, pace")
     if "overheard" in tale:
@@ -828,7 +838,7 @@ def check_tale(path):
         if missing:
             c.err(where, f"missing {sorted(missing)}")
             continue
-        for field in ("goal", "journal", "until", "not_now"):
+        for field in ("goal", "journal", "until", "not_now", "nudge"):
             if field in step:
                 check_text(c, f"{where}.{field}", step[field], tale)
         if "when" in step and step["when"] not in WHENS:
@@ -1115,6 +1125,12 @@ def check_tale(path):
             # (TaleCutscenes: an acted scene of data/jaymoskingdoms/story_scenes, with the tale's people in it)
             if "at" in step:
                 check_place(c, where, step["at"], tale)
+            if "toward" in step:
+                if "at" not in step:
+                    c.err(where, "'toward' turns the stage from 'at' toward another place: it needs 'at'")
+                check_place(c, where, step["toward"], tale)
+            if "after" in step and not (isinstance(step["after"], int) and step["after"] >= 0):
+                c.err(where, "'after' is whole seconds from when the step opens")
             cast = step.get("cast", {})
             if not isinstance(cast, dict):
                 c.err(where, "'cast' is { the scene's role: one of the tale's }")

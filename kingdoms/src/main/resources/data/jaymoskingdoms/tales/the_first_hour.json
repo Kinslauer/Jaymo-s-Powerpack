@@ -71,32 +71,30 @@
       "name": "the nearest town"
     }
   },
-  "first": "wake",
+  "tending": {
+    "who": "keeper",
+    "far": 14,
+    "idle": 60,
+    "until": "road"
+  },
+  "first": "woke",
   "steps": {
-    "wake": {
-      "do": "talk",
-      "who": "keeper",
-      "goal": "Speak to the woman by the table",
-      "say": [
-        "Awake, are you? Two days you've slept in my spare bed. I'm {keeper}. I keep this house for whoever the road throws at it."
-      ],
-      "replies": [
-        {
-          "say": "Where am I?",
-          "i_say": "Where is this?",
-          "then": "where"
-        },
-        {
-          "say": "Thank you for the bed.",
-          "i_say": "Thank you. For the bed, and the two days.",
-          "then": "drink"
-        },
-        {
-          "say": "I should be going.",
-          "i_say": "I'm grateful, but I should be on my way.",
-          "then": "leaving"
-        }
-      ]
+    "woke": {
+      "do": "cutscene",
+      "play": "first_hour_wake",
+      "at": "yard",
+      "toward": "gate",
+      "near": 32,
+      "after": 9,
+      "cast": {
+        "keeper": "keeper"
+      },
+      "goal": "Come to",
+      "then": {
+        "?cut=where": "where",
+        "?cut=leaving": "leaving",
+        "?": "drink"
+      }
     },
     "where": {
       "do": "talk",
@@ -131,7 +129,7 @@
         {
           "say": "Go now.",
           "i_say": "I'll take my chances.",
-          "then": "road",
+          "then": "let_out",
           "journal": "The keeper offered to teach me. I didn't stay for it."
         }
       ]
@@ -155,7 +153,10 @@
         }
       ],
       "journal": "Clean water before anything. Boiled is safe, still ponds are not.",
-      "then": "eat"
+      "then": "eat",
+      "nudge": [
+        "Go on, drink. It's boiled, it won't hurt you."
+      ]
     },
     "eat": {
       "do": "lesson",
@@ -177,20 +178,30 @@
       ],
       "journal": "Then food. Nothing mends on an empty stomach.",
       "mark": "first_hour_up",
-      "then": "ring"
+      "then": "ring",
+      "nudge": [
+        "Eat something. You'll mend faster fed."
+      ]
     },
     "ring": {
-      "do": "go",
-      "to": "ring",
-      "radius": 5,
+      "do": "cutscene",
+      "play": "first_hour_ring",
+      "at": "yard",
+      "toward": "gate",
+      "near": 32,
+      "cast": {
+        "keeper": "keeper"
+      },
       "goal": "Follow {keeper} out to {place:ring}",
-      "scene": [
-        {
-          "op": "tell",
-          "who": "keeper",
-          "line": "You'll do. Out to the ring with you, and take this stick."
-        }
-      ],
+      "then": "guard"
+    },
+    "guard": {
+      "do": "lesson",
+      "lesson": "fight.guard",
+      "who": "keeper",
+      "at": "ring",
+      "goal": "Raise your guard with the practice sword in hand",
+      "then": "block",
       "give": [
         {
           "item": "minecraft:wooden_sword",
@@ -200,22 +211,10 @@
           ]
         }
       ],
-      "then": "guard"
-    },
-    "guard": {
-      "do": "lesson",
-      "lesson": "fight.guard",
-      "who": "keeper",
-      "at": "ring",
-      "goal": "Raise your guard with the practice sword in hand",
-      "scene": [
-        {
-          "op": "tell",
-          "who": "keeper",
-          "line": "Get it up between us before you think of swinging it. I'll come slowly."
-        }
-      ],
-      "then": "block"
+      "nudge": [
+        "Guard up. Hold it between us.",
+        "Get it up. I'm waiting."
+      ]
     },
     "block": {
       "do": "lesson",
@@ -231,7 +230,10 @@
           "line": "Good. Now keep it there and let me hit it. Twice."
         }
       ],
-      "then": "parry"
+      "then": "parry",
+      "nudge": [
+        "Keep it up, and let me hit it."
+      ]
     },
     "parry": {
       "do": "lesson",
@@ -247,7 +249,10 @@
         }
       ],
       "journal": "A guard held stops a blow. A guard raised late turns it.",
-      "then": "dodge"
+      "then": "dodge",
+      "nudge": [
+        "Late, I said. Bring it up just as I land."
+      ]
     },
     "dodge": {
       "do": "lesson",
@@ -264,7 +269,10 @@
         }
       ],
       "journal": "And some blows aren't for stopping at all.",
-      "then": "wounds"
+      "then": "wounds",
+      "nudge": [
+        "When I glow red, don't be there."
+      ]
     },
     "wounds": {
       "do": "talk",
@@ -279,7 +287,7 @@
         {
           "say": "Understood.",
           "i_say": "Bind it first. Understood.",
-          "then": "thief"
+          "then": "hush"
         }
       ],
       "give": [
@@ -289,17 +297,24 @@
         }
       ]
     },
+    "hush": {
+      "do": "cutscene",
+      "play": "first_hour_thief",
+      "at": "yard",
+      "toward": "gate",
+      "near": 32,
+      "who": "thief",
+      "cast": {
+        "keeper": "keeper",
+        "thief": "thief"
+      },
+      "goal": "See who's in {place:hens}",
+      "then": "thief"
+    },
     "thief": {
       "do": "foe",
       "who": "thief",
       "goal": "See who's in {place:hens}",
-      "scene": [
-        {
-          "op": "tell",
-          "who": "keeper",
-          "line": "Hush. Hear that? Somebody's at my hens. Go on, then. Let's see what you've learned."
-        }
-      ],
       "taunt": "It's one hen! Stay back, I'll swing!",
       "plea": "All right, all right! I've had nothing since Tuesday. Don't.",
       "mercy": "Then ask next time. Go on.",
@@ -363,7 +378,7 @@
         {
           "say": "Goodbye, {keeper}.",
           "i_say": "I won't forget this.",
-          "then": "road"
+          "then": "farewell"
         }
       ],
       "give": [
@@ -373,6 +388,36 @@
         }
       ]
     },
+    "farewell": {
+      "do": "cutscene",
+      "play": "first_hour_gate",
+      "at": "yard",
+      "toward": "gate",
+      "near": 32,
+      "cast": {
+        "keeper": "keeper"
+      },
+      "opens": [
+        "yard"
+      ],
+      "goal": "Walk to the gate with {keeper}",
+      "then": "road"
+    },
+    "let_out": {
+      "do": "cutscene",
+      "play": "first_hour_gate",
+      "at": "yard",
+      "toward": "gate",
+      "near": 32,
+      "cast": {
+        "keeper": "keeper"
+      },
+      "opens": [
+        "yard"
+      ],
+      "goal": "Go to the gate",
+      "then": "road"
+    },
     "road": {
       "do": "go",
       "to": "town",
@@ -380,6 +425,14 @@
       "goal": "Find {place:town} ({way:town})",
       "pay": 12,
       "journal": "I followed the road from the teaching house to {place:town}.",
+      "then": "arrive"
+    },
+    "arrive": {
+      "do": "cutscene",
+      "play": "first_hour_town",
+      "at": "town",
+      "near": 48,
+      "goal": "Walk into {place:town}",
       "then": "meet"
     },
     "meet": {
