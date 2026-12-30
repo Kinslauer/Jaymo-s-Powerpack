@@ -1538,6 +1538,7 @@ public final class WebPower implements Power {
 			// Sneak + Zip looking down in the air is the dive slam; Zip at a webbed foe is the zip strike
 			player.setAttached(COOLDOWNS, new WebCooldowns(now + WebSymbiote.zipCooldown(player), cooldowns.shot(), cooldowns.yank()));
 			thwip(player);
+			WebSenseCue.take(player);
 			return;
 		}
 		Vec3 eye = player.getEyePosition();
@@ -1551,6 +1552,7 @@ public final class WebPower implements Power {
 			return;
 		}
 		pullToBlock(player, hit, true);
+		WebSenseCue.take(player);
 		player.setAttached(COOLDOWNS, new WebCooldowns(now + WebSymbiote.zipCooldown(player), cooldowns.shot(), cooldowns.yank()));
 		thwip(player);
 		Vec3 anchor = hit.getLocation();

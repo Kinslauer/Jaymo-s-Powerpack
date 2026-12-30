@@ -1,6 +1,7 @@
 package com.jaymospowers.client.power.web;
 
 import com.jaymospowers.power.web.WebAnchors;
+import com.jaymospowers.power.web.WebGroundClear;
 import com.jaymospowers.power.web.WebNet;
 import com.jaymospowers.power.web.WebPower;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -12,9 +13,12 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Input;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -892,6 +896,10 @@ public final class WebSwing {
 		double before = v.lengthSqr();
 		Vec3 pullDir = Vec3.ZERO;
 		boolean reeling = false;
+		if (air && !hang && !input.shift() && !loop.active()) {
+			// about to scrape the ground: the web comes in just enough to carry you over it, at the speed you had
+			reeling = clearGround(player, body, v);
+		}
 		for (Strand strand : strands) {
 			if (!strand.attached || strand.travel > 0) {
 				continue;
@@ -999,6 +1007,46 @@ public final class WebSwing {
 		if (air && v.lengthSqr() > 1.2 * 1.2 && ticks % 12 == 0) {
 			play(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.25F, 0.6F + (float)Math.min(0.6, v.length() * 0.2));
 		}
+	}
+
+	/**
+	 * Takes in the rope where the arc ahead would drag your feet over the ground ({@link WebGroundClear}); true while it does.
+	 * Sneak (which lets rope out) turns it off, so you can still come down on purpose.
+	 */
+	private boolean clearGround(LocalPlayer player, Vec3 body, Vec3 v) {
+		if (v.horizontalDistance() < WebGroundClear.SWINGING) {
+			return false;
+		}
+		boolean taking = false;
+		for (int ticks : WebGroundClear.ahead()) {
+			double x = body.x + v.x * ticks, z = body.z + v.z * ticks;
+			double lowest = Double.POSITIVE_INFINITY;
+			for (Strand strand : strands) {
+				if (strand.attached && strand.travel <= 0) {
+					lowest = Math.min(lowest, strand.anchor.y - strand.rope - ROPE_HEIGHT);
+				}
+			}
+			if (lowest >= body.y) {
+				return taking;
+			}
+			BlockHitResult ground = player.level().clip(new ClipContext(new Vec3(x, body.y, z), new Vec3(x, lowest - WebGroundClear.CLEAR, z),
+				ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, player));
+			if (ground.getType() != HitResult.Type.BLOCK || ground.isInside()) {
+				// nothing down there, or a wall in the way, which no shorter web gets you over
+				continue;
+			}
+			for (Strand strand : strands) {
+				if (!strand.attached || strand.travel > 0) {
+					continue;
+				}
+				double rope = WebGroundClear.rope(strand.anchor, strand.rope, ROPE_HEIGHT, x, z, ground.getLocation().y, ROPE_MIN);
+				if (rope < strand.rope - 1.0E-3) {
+					strand.rope = Math.max(rope, strand.rope - WebGroundClear.TAKE_IN / WebGroundClear.ahead().length);
+					taking = true;
+				}
+			}
+		}
+		return taking;
 	}
 
 	/**
