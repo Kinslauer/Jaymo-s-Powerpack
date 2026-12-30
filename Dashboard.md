@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-29 19:28). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-29 19:36). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4463 the Farwatch's Patrol: the name and the uniform (Powers, Kingdoms, 2026-12-30)
 - [ ] #4458 the worlds the Black Reef put out (Powers, 2026-12-30)
 - [ ] #4455 The Spared: the odd reports, the ones under the line, and the Still (Kingdoms, 2026-12-30)
 - [ ] #4454 The Spared: the Roll calls you up, and gets stolen (Kingdoms, 2026-12-30)
@@ -83,8 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4378 Three villains have the red, the yellow and the orange wreath (Powers, Kingdoms, 2026-12-29)
 - [ ] #4377 no diamond blades, anywhere (Powers, Kingdoms, 2026-12-29)
 - [ ] #4376 your own name in the guild - a rank, a mark that shows it, a horn for your company, and the houses' seals (Kingdoms, 2026-12-29)
-- [ ] #4375 Their champions will talk (Powers, Kingdoms, 2026-12-29)
-- …and 1653 older ones.
+- …and 1654 older ones.
 
 ## Health
 
