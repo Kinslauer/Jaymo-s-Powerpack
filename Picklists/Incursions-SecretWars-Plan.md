@@ -1,6 +1,6 @@
 # Incursions, closer to the comics: build plan
 
-Status: **approved by Andy 2026-12-28** ("start building, go with your suggestions"). Steps 1–6, 7a, 8, 9, 11, and 12–13 are merged (#4366, #4372, #4375, #4380, #4382, #4386, #4391, #4395, #4398, #4403, #4407). Remaining open for review/merge: Step 7b (#4466, ready for review, 9/9 green) and Step 10 (#4511, CI running). All steps of the plan are now built.
+Status: **approved by Andy 2026-12-28** ("start building, go with your suggestions"). Steps 1–6, 7a, 8, 9, 11, and 12–13 are merged (#4366, #4372, #4375, #4380, #4382, #4386, #4391, #4395, #4398, #4403, #4407). Remaining open for review/merge: Step 7b (#4466, ready for review, 9/9 green) and Step 10 (#4511, ready for review, 9/9 green). All steps of the plan are now built.
 Picks: all 19 rows and 3 answers, 2026-12-28, in `Incursions-SecretWars pick-list.md`.
 Checked against `origin/master` at dc5316f3e5 (Kingdoms 0.26.93), by reading the code. Nothing was played.
 

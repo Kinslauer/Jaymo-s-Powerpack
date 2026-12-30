@@ -1,5 +1,5 @@
 ---
-status: waiting
+status: review
 pr: 4511
 branch: claude/incursion-first-scene
 updated: 2026-12-30
@@ -7,7 +7,7 @@ updated: 2026-12-30
 
 # Step 10: The scene for your first one
 
-PR [#4511](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4511) — open, watching CI checks.
+PR [#4511](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4511) — open, ready for review, 9/9 CI checks passed on `cf48699`.
 
 ## What's built
 - `FirstSkyScene` (Kingdoms) + `story_scenes/first_incursion.json` + `lang/parts/first-incursion.json`: plays once per player (`SEEN` attachment persisted across death) when a world falls on the Overworld and they are on foot under open sky near townsfolk.
