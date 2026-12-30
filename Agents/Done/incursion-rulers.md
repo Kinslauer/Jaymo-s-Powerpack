@@ -18,4 +18,4 @@ owns:
 **Task:** step 5 of `Picklists/Incursions-SecretWars-Plan.md`: emergency council sitting & vote (`SkyCouncil`), hard ruler pushing the button with a warning and zero player karma (`Endings.rulerBreaks`), and the adviser made to forget (`ForgottenAdviser`).
 
 ## Notes
-- 2026-12-29 11:50 PR #4382 is merged into master; moved to Agents/Done.
+- 2026-12-30 01:39 PR #4382 is merged into master; moved to Agents/Done.

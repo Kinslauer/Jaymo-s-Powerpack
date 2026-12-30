@@ -18,4 +18,4 @@ Step 7b (the women in black / order serving his other name) is held back for And
 - Kingdoms: `GatekeeperGate.java`, `portal_ruins.json`, `GatekeeperScreen.java`, `gatekeeper-patrons.json`, `PlayerStoryTests.java`, `changes/kingdoms/incursion-trail.md`
 
 ## Notes
-- 2026-12-29 12:07 PR #4391 is merged into master; moved to Agents/Done.
+- 2026-12-30 01:39 PR #4391 is merged into master; moved to Agents/Done.

@@ -17,4 +17,4 @@ Implements Step 8 of `Picklists/Incursions-SecretWars-Plan.md` (row `^iw-footpri
 - Powers only: `Footprint.java`, `Incursion.java`, `Comings.java`, `WorldPower.java`, `Future.java`, `FutureWindUp.java`, `ChronoWormhole.java`, `FarwatchTalk.java`, `farwatch.json`, `IncursionTests.java`, `changes/powers/incursion-footprints.md`, `docs/Incursions-Plan.md`
 
 ## Notes
-- 2026-12-29 12:42 PR #4395 is merged into master; moved to Agents/Done.
+- 2026-12-30 01:39 PR #4395 is merged into master; moved to Agents/Done.

@@ -16,4 +16,4 @@ owns:
 - Turns the Xeno-Band and Rival Band into `Baubles.Kind.WRIST` baubles you can put on and take off freely, keeping aliens/upgrades/style on the band stack, letting powered players wear one at half charge without Ultimates and returning their own power intact when taken off, while powerless players get full Xenoform.
 
 ## Notes
-- 2026-12-29 13:39 PR #4396 is merged into master; moved to Agents/Done.
+- 2026-12-30 01:39 PR #4396 is merged into master; moved to Agents/Done.

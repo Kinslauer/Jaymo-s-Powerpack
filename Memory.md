@@ -2029,3 +2029,25 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-29 divided-land: The arrival freeze from ticket 4473 was also added.
 - 2026-12-29 incursion-stripped: PR #4403 was merged into master.
 - 2026-12-29 incursion-stripped: The task moved to the Agents/Done folder.
+- 2026-12-29 incursion-stripped: PR #4403 was merged into master.
+- 2026-12-29 incursion-stripped: The task was moved to Agents/Done.
+- 2026-12-29 claude-relics-to-find: PR #4384 was merged into the master branch.
+- 2026-12-29 claude-relics-to-find: The task was moved to the Agents/Done folder.
+- 2026-12-29 incursion-bomb: PR #4386 was merged into master.
+- 2026-12-29 incursion-bomb: The task moved to Agents/Done.
+- 2026-12-29 incursion-footprints: PR #4395 was merged into master.
+- 2026-12-29 incursion-footprints: The item was moved to Agents/Done.
+- 2026-12-29 incursion-rulers: PR #4382 was merged into the master branch.
+- 2026-12-29 incursion-rulers: The item was moved to the Agents/Done folder.
+- 2026-12-29 incursion-trail: PR #4391 was merged into master.
+- 2026-12-29 incursion-trail: The item was moved to Agents/Done.
+- 2026-12-29 what-they-do-back: PR #4380 was merged into the master branch.
+- 2026-12-29 what-they-do-back: The item was moved to the Agents/Done folder.
+- 2026-12-29 wreath-beam: PR #4389 was merged into master for the wreath beam.
+- 2026-12-29 wreath-beam: The task was moved to the Agents/Done folder.
+- 2026-12-29 wreath-blocks: PR #4392 was merged into master for the wreath blocks task.
+- 2026-12-29 wreath-blocks: The item was moved to the Agents/Done folder.
+- 2026-12-29 wreath-flight: PR #4387 was merged into the master branch.
+- 2026-12-29 wreath-flight: The task was moved to the Agents/Done folder.
+- 2026-12-29 xeno-band-bauble: PR #4396 was merged into master.
+- 2026-12-29 xeno-band-bauble: The task moved to the Agents/Done folder.

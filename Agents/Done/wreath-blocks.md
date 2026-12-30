@@ -20,4 +20,4 @@ owns:
 - Adds 9 star-iron brazier beacons, Star-Iron Citadel Core (also placed at the centre of the Farwatch Station's round table), Solmeri Gilding, Wayfarer's Conduit Staff, survival recipes, loot tables, and Reason-style 16px art.
 
 ## Notes
-- 2026-12-29 12:17 PR #4392 is merged into master; moved to Agents/Done.
+- 2026-12-30 01:39 PR #4392 is merged into master; moved to Agents/Done.
