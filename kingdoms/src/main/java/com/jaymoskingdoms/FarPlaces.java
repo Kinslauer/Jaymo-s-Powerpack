@@ -99,7 +99,7 @@ public final class FarPlaces {
 	}
 
 	/** Which way {@code to} lies from {@code from}, in a word. */
-	static Component way(BlockPos from, BlockPos to) {
+	public static Component way(BlockPos from, BlockPos to) {
 		return Component.translatable("direction.jaymoskingdoms." + TroubleTalk.compass(to.getX() - from.getX(), to.getZ() - from.getZ()));
 	}
 

@@ -13,7 +13,7 @@ import net.minecraft.world.level.Level;
  * your smiths, who never had a cross word here and have hated each other for years there. Whoever's near a player at home is
  * noted now and then, name and face, until that land is first walked into; from then on those two are who they are.
  */
-final class SparedKnown {
+public final class SparedKnown {
 	/** How often it's looked for (ticks), and how near a player they must be (blocks). */
 	private static final int EVERY = 200;
 	private static final double NEAR = 32.0;
