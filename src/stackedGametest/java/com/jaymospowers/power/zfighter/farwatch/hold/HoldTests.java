@@ -137,4 +137,58 @@ public final class HoldTests {
 		player.discard();
 		helper.succeed();
 	}
+
+	/** From the front desk there's a way to everywhere it'll show you to, by the lifts and by the stairs alone, with no step higher than a stair. */
+	@GameTest(maxTicks = 400)
+	public void theLightFindsItsWay(final GameTestHelper helper) {
+		final HoldPlan plan = HoldLand.plan();
+		final Spot desk = new Spot(0.5, 1.0, HoldPlan.HALL_FRONT + 6.5, 0.0F);
+		final long began = System.nanoTime();
+		for (final HoldWays.Place place : HoldWays.Place.values()) {
+			for (final boolean lifts : new boolean[] {true, false}) {
+				final List<HoldWays.Step> way = HoldWays.way(plan, desk, place.spot(), lifts);
+				check(helper, !way.isEmpty() && way.getLast().off(place.spot().x(), place.spot().y(), place.spot().z()) < 4.0, "there's no way to %s (%s lifts)", place, lifts ? "with" : "without");
+				int rides = 0;
+				for (int i = 1; i < way.size(); i++) {
+					final double up = Math.abs(way.get(i).y() - way.get(i - 1).y());
+					rides += up > 1.0 ? 1 : 0;
+				}
+				check(helper, rides <= (lifts ? 1 : 0), "the way to %s has %s rides on it", place, rides);
+			}
+		}
+		JaymosPowers.LOGGER.info("The Farwatch's hold: {} ways found in {} ms", HoldWays.Place.values().length * 2, (System.nanoTime() - began) / 1000000);
+		helper.succeed();
+	}
+
+	/** Every round door's glass is its own door's, a gate has room to stand in front of each, and both lifts stop on every floor. */
+	@GameTest(maxTicks = 400)
+	public void theDoorsAndTheLiftsWork(final GameTestHelper helper) {
+		final ServerLevel hold = helper.getLevel().getServer().getLevel(FarwatchHold.LEVEL);
+		for (int i = 0; i < HoldDoors.MANY; i++) {
+			final com.jaymospowers.power.arsenal.ArsenalStanding.End end = HoldDoors.end(i);
+			hold.getChunkAt(BlockPos.containing(end.pos()));
+			final Vec3 behind = end.normal().scale(-1.6);
+			BlockPos glass = BlockPos.containing(end.pos().add(behind).add(0.0, 4.0, 0.0));
+			check(helper, HoldDoors.door(hold, glass) == i, "the glass at %s should be door %s's, not %s's (it's %s)", glass, i, HoldDoors.door(hold, glass), hold.getBlockState(glass));
+			check(helper, hold.noCollision(AABB.ofSize(end.pos().add(0.0, 1.0, 0.0), 0.6, 1.8, 0.6)), "there's no room for a gate at door %s", i);
+		}
+		final int[] floors = HoldPlan.floors();
+		for (int lift = 0; lift < 2; lift++) {
+			for (int floor = 0; floor < floors.length; floor++) {
+				final Vec3 in = FarwatchHold.at(HoldWays.booth(lift, floors[floor]));
+				final int[] booth = HoldLift.booth(in);
+				check(helper, booth != null && booth[0] == lift && booth[1] == floor, "lift %s doesn't know floor %s", lift, floor);
+				hold.getChunkAt(BlockPos.containing(in));
+				check(helper, hold.noCollision(AABB.ofSize(in.add(0.0, 1.0, 0.0), 2.6, 1.8, 2.6)), "lift %s has no room on floor %s", lift, floor);
+			}
+		}
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		FarwatchHold.put(player, HoldWays.booth(0, floors[7]));
+		HoldLift.go(player, 0);
+		helper.runAfterDelay(40, () -> {
+			check(helper, Math.abs(player.getY() - HoldLand.BASE - floors[floors.length - 1] - 1.0) < 1.0, "the lift should have gone up to the keep, not to %s", player.position());
+			player.discard();
+			helper.succeed();
+		});
+	}
 }
