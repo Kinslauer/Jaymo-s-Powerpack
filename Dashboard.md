@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-29 18:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-29 19:05). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -13,6 +13,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 - [[Agents/codex-cr6-strings|codex-cr6-strings]]: still `stalled`, but its task `cr-6-strings-within` is in Inbox/Done/.
 - [[Agents/combat-rebuild-cleave-air|combat-rebuild-cleave-air]]: still `in-review`, but its task `cleave-port` is in Inbox/Done/.
+- [[Agents/divided-land|divided-land]]: stalled, last change 2026-12-29. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/gemini-ck-4|gemini-ck-4]]: still `in-review`, but its task `ck-4-land-blocks-animals` is in Inbox/Done/.
 - [[Agents/gemini-ck-5|gemini-ck-5]]: still `in-review`, but its task `ck-5-places` is in Inbox/Done/.
 
@@ -24,6 +25,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4447 the Reef King, down by the star (Powers, 2026-12-30)
 - [ ] #4453 Silence: a gift gone quiet until somebody cures it (Powers, 2026-12-29)
 - [ ] #4451 The Spared: the talks, the shot and the trail (Kingdoms, 2026-12-29)
 - [ ] #4449 A ruler at home can take up either of the Spared's laws (Kingdoms, 2026-12-29)
@@ -83,8 +85,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4372 Two worlds can fall at once (Powers, Kingdoms, 2026-12-29)
 - [ ] #4371 How a sigil wreath finds you (Powers, 2026-12-29)
 - [ ] #4370 the Gatekeeper's spells once it's himself (Kingdoms, 2026-12-29)
-- [ ] #4369 a duellist minds the duel, and tests that failed now and then (Kingdoms, 2026-12-29)
-- …and 1647 older ones.
+- …and 1648 older ones.
 
 ## Health
 

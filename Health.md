@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-29 18:57). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-29 19:05). Don't edit. -->
 # Vault health
 
 Problems in the live notes, found on every sync. Nothing here is fixed by itself: whoever reads it (the coordinator's hourly check, a bot, Andy) fixes the note, and the line goes away on the next sync. `python tools/vault_sync.py --health` prints the same list.
@@ -12,7 +12,6 @@ Problems in the live notes, found on every sync. Nothing here is fixed by itself
 - [[Agents/codex-black-bear-guard|codex-black-bear-guard]]: `status: (none)` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
 - [[Agents/codex-combat-defense|codex-combat-defense]]: `status: (none)` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
 - [[Agents/codex-fiery-client|codex-fiery-client]]: `status: (none)` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
-- [[Agents/divided-land|divided-land]]: `status: working` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
 - [[Agents/incursion-stripped|incursion-stripped]]: `status: open` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
 - [[Agents/naturalist-beach|naturalist-beach]]: `status: built` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
 - [[Agents/talk-hails-quieter-draft|talk-hails-quieter-draft]]: `status: waiting-on-andy` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
@@ -27,6 +26,10 @@ Problems in the live notes, found on every sync. Nothing here is fixed by itself
 - [[Agents/combat-rebuild-cleave-air|combat-rebuild-cleave-air]]: still `in-review`, but its task `cleave-port` is in Inbox/Done/.
 - [[Agents/gemini-ck-4|gemini-ck-4]]: still `in-review`, but its task `ck-4-land-blocks-animals` is in Inbox/Done/.
 - [[Agents/gemini-ck-5|gemini-ck-5]]: still `in-review`, but its task `ck-5-places` is in Inbox/Done/.
+
+## Stalled agent notes
+
+- [[Agents/divided-land|divided-land]]: stalled, last change 2026-12-29. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 
 ## Questions waiting on Andy
 
