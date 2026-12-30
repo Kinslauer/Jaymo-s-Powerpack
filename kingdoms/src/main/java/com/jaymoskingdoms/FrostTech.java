@@ -40,7 +40,7 @@ import org.jspecify.annotations.Nullable;
  * the overworld": the scouter went from 0.7 to 0.12, and the rule that one who rolled nothing wore a scouter anyway is gone,
  * so about one Frostborn in ten wears one, down from six in ten.) Anyone else, an Overworld-raised Frostborn included, only now and then
  * ({@link #OTHER_SCOUTER}, {@link #OTHER_ARM}, {@link #OTHER_LEG}; the star-travelled bloods a little more often,
- * {@link #TRAVELLED}). A galactic patrolman wears a scouter unless he is the rare one without ({@link #PATROL_BARE}).
+ * {@link #TRAVELLED}). A patrolman wears a scouter unless he is the rare one without ({@link #PATROL_BARE}).
  * These are a look and a thing to talk about: the scouter reads nothing for them and the limb is as good as their own.
  * <p>
  * <b>What they get after losing a limb</b> ({@link #FITTED}, saved and synced): a villager who has lost an arm or a leg
@@ -60,7 +60,7 @@ public final class FrostTech {
 	static final float SCOUTER = 0.12F, ARM = 0.3F, LEG = 0.12F;
 	/** Everyone else: bought, traded for or handed down. The bloods that crossed the void wear it this many times as often. */
 	static final float OTHER_SCOUTER = 0.05F, OTHER_ARM = 0.03F, OTHER_LEG = 0.015F, TRAVELLED = 2.0F;
-	/** The rare galactic patrolman without a scouter. */
+	/** The rare patrolman without a scouter. */
 	static final float PATROL_BARE = 0.04F;
 	/** When neighbours' talk turns to someone near them who wears it: how often it is of the work, and the lines there are. */
 	static final float ENVY_CHANCE = 0.5F;

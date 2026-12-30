@@ -334,6 +334,29 @@ final class McaBridge {
 		}
 	}
 
+	/** The MCA clothes {@code who} has on: a villager's, or the look a player chose. "" for anyone else. */
+	static String clothesOf(LivingEntity who) {
+		if (who instanceof VillagerEntityMCA v) {
+			return v.getClothes() == null ? "" : v.getClothes();
+		}
+		if (who instanceof ServerPlayer player && PlayerSaveData.get(player).isEntityDataSet()) {
+			return NbtHelper.getCompoundOrSelf(PlayerSaveData.get(player).getEntityData(), "MCAData").getStringOr("Clothes", "");
+		}
+		return "";
+	}
+
+	/** Puts {@code who} in {@code clothes}: a villager for good, a player until they change (and only one with a look of their own). */
+	static void clothe(LivingEntity who, String clothes) {
+		if (who instanceof VillagerEntityMCA v) {
+			v.setClothes(clothes);
+			v.setClothingLocked(true);
+		} else if (who instanceof ServerPlayer player && PlayerSaveData.get(player).isEntityDataSet()) {
+			CompoundTag data = PlayerSaveData.get(player).getEntityData().copy();
+			NbtHelper.getCompoundOrSelf(data, "MCAData").putString("Clothes", clothes);
+			setLook(player, data);
+		}
+	}
+
 	/** {@code player}'s MCA look becomes {@code data}, shown to everyone. */
 	static void setLook(ServerPlayer player, CompoundTag data) {
 		PlayerSaveData.get(player).setEntityData(data);

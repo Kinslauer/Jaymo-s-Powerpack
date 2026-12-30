@@ -49,7 +49,7 @@ import org.jspecify.annotations.Nullable;
  * The invasions as scenes (Andy's Z Fighter beat sheet, row R; wave 5 answers q22 to q24).
  * <ul>
  * <li><b>R1, the warning:</b> a raid is decided a day ahead. At dusk the day before, a scout rides in to the kingdom's
- * ruler (or, if a Galactic Patrolman is near, a patrolman's pod comes down) and gives the word; the ruler asks each
+ * ruler (or, if a Farwatch's Patrolman is near, a patrolman's pod comes down) and gives the word; the ruler asks each
  * fighter near, in a hail, to stay. One who says yes and holds the line is thanked with standing when it's won. At
  * dusk on the night a fighter feels the spike of the army's ki up in the sky, and the kingdom gets ready: the seat's
  * bell rings, children and elders go indoors and stay in, and guards and archers man the walls (Kingdoms'
@@ -287,6 +287,9 @@ public final class ZFighterSiegeBeats {
 				try {
 					m.man = ZFighterPatrol.writMan(level, new Vec3(ground.getX() + 2.5, ground.getY(), ground.getZ() + 0.5), MESSENGER_TAG,
 						"entity.jaymospowers.siege.patrolman", false);
+					if (m.man != null) {
+						PatrolDress.issue(m.man, 1);
+					}
 				} finally {
 					spawning = false;
 				}
