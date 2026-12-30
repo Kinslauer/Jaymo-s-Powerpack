@@ -20,7 +20,7 @@ dragon's bones protruding", and settled on **Longbone**, on the Far Shore ("yes 
 | # | Step | State |
 |---|---|---|
 | **1** | The dig, the breathing hill, the click, the eye, talk before and after, the replay | Built, not played |
-| 2 | Moving land on a small test piece: two players stand on it and turn with it | Next. Decides whether 3 to 5 can happen |
+| 2 | Moving land on a small test piece: two players stand on it and turn with it | Built (`farshore/land/`, ops: `/movingland`), ridden by pigs in game tests; no player on it yet |
 | 3 | The run along its back, ahead of a swell in the ground | |
 | 4 | The hand: it closes round you to keep the rocks off, and what lived in the wound comes | |
 | 5 | The splinter: Wendle's broken bit, got out with Longbone's help | |
