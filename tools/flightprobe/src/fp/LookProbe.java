@@ -58,37 +58,48 @@ public final class LookProbe implements ModInitializer {
 		else if (o instanceof ClientboundDisconnectPacket d) say("KICKED " + d.reason().getString());
 	}
 	static Object ask(String cls, String name, Class<?>[] types, Object on, Object... args) throws Throwable { var m = Class.forName(cls).getDeclaredMethod(name, types); m.setAccessible(true); return m.invoke(on, args); }
-	/** Each look: name, place, from (off its middle and ground), to. */
-	static final Object[][] LOOKS = {
-		{"city", "CITY", -150, 46, -110, -40, 0, -10}, {"gate", "CITY", -112, 5, -44, -70, 4, -38}, {"citytop", "CITY", 0, 150, 60, 0, 0, 0},
-		{"town", "TOWN", 62, 26, 34, 0, 2, 0}, {"war", "TOWN", 4, 3, -22, 0, 3, -40}, {"towntop", "TOWN", 0, 95, 30, 0, 0, 0},
-		{"foundry", "FOUNDRY", -76, 34, 40, 0, 6, 0}, {"hall", "FOUNDRY", -26, 4, 6, -26, 3, -22},
-		{"field", "FIELD", 34, 14, 26, 0, 1, 0}, {"line", "FIELD", 60, 60, 150, -10, 0, 20}, {"ridge", "RIDGE", 40, 14, 40, 0, 6, 0},
-		{"prison", "PRISON", 6, 12, 44, 0, 5, 0}, {"under", "UNDER", -12, -29, 6, 4, -31, -2}, {"stair", "UNDER", -62, 6, 10, -46, 0, 0}};
-	String[] places = {"CITY", "TOWN", "FOUNDRY", "FIELD", "RIDGE", "PRISON", "UNDER"}; Object land; long began; static final String S = "com.jaymoskingdoms.spared.";
-	void next(MinecraftServer server) throws Throwable {
-		if (++which >= places.length) { say("DONE"); server.halt(false); joined = true; player = null; return; }
-		level = server.getLevel(ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath("jaymoskingdoms", "spared")));
-		if (land == null) { long n = System.nanoTime(); land = ask(S + "SparedPlan", "now", new Class<?>[0], null); say("laid out in " + (System.nanoTime() - n) / 1000000 + " ms: " + land); }
-		@SuppressWarnings({"unchecked", "rawtypes"}) Object place = Enum.valueOf((Class) Class.forName(S + "SparedPlan$Place"), places[which]);
-		BlockPos at = (BlockPos) ask(S + "SparedPlan$Country", "at", new Class<?>[] {place.getClass()}, land, place); stand = new Vec3(at.getX() + 0.5, 150, at.getZ() + 0.5); began = System.nanoTime();
-		say("##### " + places[which] + " at " + at); t = 0; player.getAbilities().flying = true; player.teleportTo(level, stand.x, stand.y, stand.z, Set.of(), 0, 0, true);
-	}
+	static final String S = "com.jaymoskingdoms.spared."; static final Identifier SPARED = Identifier.fromNamespaceAndPath("jaymoskingdoms", "spared");
+	int step, waited, ground; BlockPos gate, mid; long at0; int last = -1;
+	void next(MinecraftServer server) throws Throwable { level = server.getLevel(ResourceKey.create(Registries.DIMENSION, SPARED)); var land = ask(S + "SparedPlan", "now", new Class<?>[0], null);
+		@SuppressWarnings({"unchecked", "rawtypes"}) Object place = Enum.valueOf((Class) Class.forName(S + "SparedPlan$Place"), "PRISON"); gate = (BlockPos) ask(S + "SparedPlan$Country", "at", new Class<?>[] {place.getClass()}, land, place);
+		var f = Class.forName(S + "SparedPrison").getDeclaredField("MIDDLE"); f.setAccessible(true); mid = (BlockPos) f.get(null);
+		stand = new Vec3(gate.getX() + 0.5, 150, gate.getZ() + 20.5); player.getAbilities().flying = true; player.teleportTo(level, stand.x, stand.y, stand.z, Set.of(), 0, 0, true); say("gate at " + gate + " prison at " + mid); step = 1; }
+	void go(int to) { step = to; waited = 0; }
+	void cmd(MinecraftServer server, String c) { say("> " + c); server.getCommands().performPrefixedCommand(player.createCommandSourceStack().withPermission(net.minecraft.server.permissions.LevelBasedPermissionSet.OWNER), c); }
+	boolean made(ServerLevel l, int x, int z, int r) { for (int i = -r; i <= r; i++) for (int j = -r; j <= r; j++) if (l.getChunkSource().getChunkNow((x >> 4) + i, (z >> 4) + j) == null) return false; return true; }
+	void hold(ServerLevel l, int x, int z, int r) throws Throwable { if (waited % 20 == 1) { var keep = Class.forName("com.jaymospowers.power.zfighter.SpaceFlight").getDeclaredField("KEEP"); keep.setAccessible(true); l.getChunkSource().addTicketWithRadius((TicketType) keep.get(null), new ChunkPos(x >> 4, z >> 4), r); } }
+	void who(String when) { Map<String, String> n = new TreeMap<>(); for (Entity e : player.level().getAllEntities()) if (e instanceof net.minecraft.world.entity.Mob m && e.distanceTo(player) < 160) n.put(e.getName().getString() + "#" + e.getId(), String.format("%.0f,%.0f,%.0f hp %.0f holds %s target %s", e.getX() - mid.getX(), e.getY() - mid.getY(), e.getZ() - mid.getZ(), m.getHealth(), m.getMainHandItem(), m.getTarget() == null ? "-" : m.getTarget().getName().getString())); say(when + " player " + player.position().subtract(Vec3.atLowerCornerOf(mid)) + " hp " + player.getHealth() + " in " + player.level().dimension().identifier() + " there " + n.size()); n.entrySet().stream().limit(24).forEach(e -> say("   " + e)); }
+	Vec3 off(double x, double y, double z) { return new Vec3(mid.getX() + 0.5 + x, mid.getY() + y, mid.getZ() + 0.5 + z); }
 	void tick(MinecraftServer server) throws Throwable {
 		if (player == null) return;
 		for (Object o; (o = channel.readOutbound()) != null; ) one(o);
 		if (player == null) return;
-		t++; if (player.level() != level) { say("player is in " + player.level().dimension().identifier() + " at " + t); next(server); return; }
-		player.setPos(stand); player.setDeltaMovement(Vec3.ZERO); player.fallDistance = 0;
-		int r = 8, have = 0, all = 0; for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) { all++; if (level.getChunkSource().getChunkNow(((int) stand.x >> 4) + x, ((int) stand.z >> 4) + z) != null) have++; }
-		if (t % 20 == 1) { var keep = Class.forName("com.jaymospowers.power.zfighter.SpaceFlight").getDeclaredField("KEEP"); keep.setAccessible(true); level.getChunkSource().addTicketWithRadius((TicketType) keep.get(null), new ChunkPos((int) Math.floor(stand.x) >> 4, (int) Math.floor(stand.z) >> 4), 11); }
-		if (t % 200 == 0) say(t + " chunks " + have + "/" + all + " mspt " + server.getAverageTickTimeNanos() / 1000000);
-		if (have < all && t < 3000) return;
-		say("made in " + (System.nanoTime() - began) / 1000000000 + " s, " + have + "/" + all);
-		int ground = 64; for (var e : ((Map<?, ?>) level.getChunk((int) Math.floor(stand.x) >> 4, (int) Math.floor(stand.z) >> 4).getAllStarts()).entrySet()) { Object start = e.getValue(); if (e.getKey().getClass().getName().contains("spared")) { for (Object piece : (List<?>) ((net.minecraft.world.level.levelgen.structure.StructureStart) start).getPieces()) if (piece.getClass().getName().contains("Drawn")) { var f = piece.getClass().getDeclaredField("middle"); f.setAccessible(true); ground = ((BlockPos) f.get(piece)).getY(); } } }
-		say("ground " + ground); Map<String, Integer> n = new TreeMap<>(); for (Entity e : level.getAllEntities()) n.merge(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath(), 1, Integer::sum); say("there: " + n);
-		for (Object[] l : LOOKS) if (l[1].equals(places[which])) draw((String) l[0], new Vec3(stand.x + (int) l[2], ground + (int) l[3], stand.z + (int) l[4]), new Vec3(stand.x + (int) l[5], ground + (int) l[6], stand.z + (int) l[7]));
-		next(server);
+		waited++; ServerLevel now = player.level(); boolean prison = now.dimension().identifier().getPath().equals("guttering");
+		if (waited % 200 == 0) say("step " + step + " waited " + waited + " in " + now.dimension().identifier() + " mspt " + server.getAverageTickTimeNanos() / 1000000);
+		if (waited > 6000) { say("STUCK at " + step); who("stuck"); server.halt(false); player = null; return; }
+		switch (step) {
+			case 1 -> { player.setPos(stand); player.setDeltaMovement(Vec3.ZERO); hold(level, gate.getX(), gate.getZ(), 7); if (!made(level, gate.getX(), gate.getZ(), 4) || waited < 40) return;
+				Class<?> pl = Class.forName(S + "SparedPlan$Place"), co = Class.forName(S + "SparedPlan$Country"); @SuppressWarnings({"unchecked", "rawtypes"}) Object place = Enum.valueOf((Class) pl, "PRISON");
+				ground = (int) ask(S + "SparedFolk", "ground", new Class<?>[] {ServerLevel.class, co, pl}, null, level, ask(S + "SparedPlan", "now", new Class<?>[0], null), place); level = now; draw("before", new Vec3(gate.getX() + 6, ground + 12, gate.getZ() + 44), new Vec3(gate.getX(), ground + 5, gate.getZ()));
+				player.setGameMode(GameType.SURVIVAL); player.getInventory().setItem(4, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD)); player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 100000, 3));
+				// (walks through the gate itself)
+				player.teleportTo(level, gate.getX() + 0.5, ground + 1, gate.getZ() + 0.5, Set.of(), 180, 0, true); go(2); }
+			case 2 -> { if (!prison) return; if (waited == 1 || last < 0) { last = waited; say("inside after " + waited); } if (waited < last + 60) return; level = now; who("in the cell"); say("pack empty " + player.getInventory().isEmpty() + " silenced " + ask("com.jaymospowers.core.Silence", "is", new Class<?>[] {Entity.class}, null, player));
+				draw("prison", off(34, 26, 34), off(0, 0, -4)); draw("yard", off(0, 7, 6), off(0, 3, -18)); draw("cells", off(0, 8, -14), off(0, 2, 9)); draw("cell", player.getEyePosition().add(0, 0, 1.2), player.getEyePosition().add(0, -0.3, -4)); draw("hole", player.getEyePosition().add(-1, 0, 0), player.getEyePosition().add(4, -0.2, 0));
+				boolean open = (boolean) ask(S + "SparedPrison", "shot", new Class<?>[] {ServerPlayer.class, BlockPos.class}, null, player, new BlockPos(player.getBlockX(), mid.getY() + 2, mid.getZ() + 8)); say("shot " + open); go(3); }
+			case 3 -> { if (waited == 5) player.teleportTo(now, mid.getX() + 0.5 - 6, mid.getY() + 1, mid.getZ() + 5.5, Set.of(), 180, 0, true); if (waited == 100) { who("loose"); draw("fight", off(0, 9, 12), off(0, 0, -4)); }
+				if (waited == 101) for (int i : new int[] {0, 2, 4}) say("door " + i + " " + ask(S + "SparedPrison", "use", new Class<?>[] {ServerPlayer.class, BlockPos.class}, null, player, new BlockPos(mid.getX() + (i - 2) * 6, mid.getY() + 1, mid.getZ() + 8)));
+				if (waited == 102) say("store " + ask(S + "SparedPrison", "use", new Class<?>[] {ServerPlayer.class, BlockPos.class}, null, player, mid.offset(22, 1, 0)) + " pack " + player.getInventory().getItem(4));
+				if (waited == 300) { who("with the others out"); }
+				if (waited == 305) { player.hurtServer(now, now.damageSources().generic(), 100000F); }
+				if (waited == 310) { who("beaten down"); say("alive " + player.isAlive() + " pack empty " + player.getInventory().isEmpty()); if (!prison) { say("not there any more"); server.halt(false); player = null; return; } ask(S + "SparedPrison", "shot", new Class<?>[] {ServerPlayer.class, BlockPos.class}, null, player, new BlockPos(player.getBlockX(), mid.getY() + 2, mid.getZ() + 8)); for (int i : new int[] {0, 2}) ask(S + "SparedPrison", "use", new Class<?>[] {ServerPlayer.class, BlockPos.class}, null, player, new BlockPos(mid.getX() + (i - 2) * 6, mid.getY() + 1, mid.getZ() + 8)); }
+				if (waited >= 330 && waited % 20 == 10) { var f = Class.forName(S + "SparedPrison").getDeclaredField("STONES"); f.setAccessible(true); BlockPos[] stones = (BlockPos[]) f.get(null); int i = (waited - 330) / 20; if (i < stones.length) { BlockPos p = mid.offset(stones[i]); player.teleportTo(now, p.getX() + 0.5, p.getY(), p.getZ() + 2.5, Set.of(), 180, 0, true); say("stone " + i + " " + player.gameMode.destroyBlock(p) + " wall " + player.gameMode.destroyBlock(mid.offset(0, 0, 0))); } }
+				if (waited == 450) { who("the gate going"); draw("going", off(0, 7, 0), off(0, 3, -18)); go(4); last = -1; } }
+			case 4 -> { if (prison) return; if (last < 0) { last = waited; say("out after " + waited + " at " + player.position().subtract(Vec3.atLowerCornerOf(gate)) + " ground " + ground); who("out"); } if (waited < last + 120) return; level = now; draw("crater", new Vec3(gate.getX() + 30, ground + 34, gate.getZ() + 48), new Vec3(gate.getX(), ground, gate.getZ())); draw("rim", player.getEyePosition(), new Vec3(gate.getX(), ground + 4, gate.getZ())); who("after"); say("pack " + player.getInventory().getItem(4) + " silenced " + ask("com.jaymospowers.core.Silence", "is", new Class<?>[] {Entity.class}, null, player) + " book " + ask(S + "SparedBook", "read", new Class<?>[] {ServerLevel.class}, null, now).toString().replaceAll("look:\\{.*?\\},", "")); player.setGameMode(GameType.CREATIVE); go(5); }
+			case 5 -> { if (waited == 1) cmd(server, "pangaea walk spared_east"); if (waited < 40 || now == level) return; hold(now, player.getBlockX(), player.getBlockZ(), 9); if (!made(now, player.getBlockX(), player.getBlockZ(), 7)) return; level = now; cmd(server, "pangaea here"); say("walked to " + player.position()); go(6); }
+			case 6 -> { hold(now, player.getBlockX(), player.getBlockZ(), 9); player.getAbilities().flying = true; if (waited == 900) { mid = player.blockPosition(); who("the east's hold"); cmd(server, "pangaea raid"); } if (waited == 1300) { who("raided"); Vec3 a = player.position(); draw("joined", a.add(70, 60, 70), a); go(7); } }
+			default -> { say("DONE"); server.halt(false); player = null; }
+		}
 	}
 	int over;
 	/** A picture from {@code from} to {@code to} of the blocks there, in their map colours; people as posts. Printed as a PNG in base64. */
