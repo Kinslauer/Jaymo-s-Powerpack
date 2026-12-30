@@ -51,6 +51,10 @@ import org.jspecify.annotations.Nullable;
  * others do, nearly. They stop all at once to look at you. In the end, they come for you ({@link #TURNS_LEAST}); and their raids
  * always bring somebody home.</li>
  * </ul>
+ * <p>
+ * The Spared came in two halves with a lord each, and they've been at war for years: whichever of them has anybody to send, it's at the
+ * other's hold before anyone else's ({@link #across}).
+ * <p>
  * The bodies are MCA villagers of Jaymo's Kingdoms ({@code JoinedFolk}): without them the holds stand empty.
  */
 public final class PangaeaHolds {
@@ -610,6 +614,8 @@ public final class PangaeaHolds {
 					List.of(), 0L, Map.of());
 			}
 		}
+		Hold across = across(level, plan, target);
+		from = across == null ? from : across;
 		if (from == null) {
 			return false;
 		}
@@ -623,6 +629,21 @@ public final class PangaeaHolds {
 			}
 		}
 		return false;
+	}
+
+	/** The other half of the Spared, for one half of it: whoever's over the line comes first, till one of them has the other's hold, they've made peace or there's nobody left to send. Null otherwise. */
+	static @Nullable Hold across(ServerLevel level, PangaeaPlan plan, Hold target) {
+		World other = target.world().other();
+		int[] cell = other == null || target.under().equals(other.name()) ? null : plan.of(other);
+		if (cell == null || DeadMansBargain.peace(level, cell[0] + "," + cell[1], target.key())) {
+			return null;
+		}
+		Hold known = of(level, cell[0] + "," + cell[1]);
+		if (known != null) {
+			return known.dead() || known.men() < BAND_LEAST || known.under().equals(target.world().name()) ? null : known;
+		}
+		double[] heart = plan.heart(cell[0], cell[1]);
+		return new Hold(other, cell[0], cell[1], BlockPos.containing(heart[0], target.at().getY(), heart[1]), "", false, new CompoundTag(), false, MOST, "", List.of(), 0L, Map.of());
 	}
 
 	private static boolean sent(ServerLevel level, Hold from, Hold target, Vec3 start) {
