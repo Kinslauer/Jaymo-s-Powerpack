@@ -41,6 +41,11 @@ public final class OutlawShips {
 		return band;
 	}
 
+	/** Whether {@code player} is out there where the ships fight, at the helm of one or on a wreath. */
+	public static boolean fights(ServerPlayer player) {
+		return flies(player) || SpaceSolo.fights(player);
+	}
+
 	/** Whether {@code player} is out there at the helm of a ship. */
 	public static boolean flies(ServerPlayer player) {
 		return PodSpace.flownBy(player) != null;

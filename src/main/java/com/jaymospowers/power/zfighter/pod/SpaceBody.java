@@ -32,7 +32,11 @@ final class SpaceBody {
 	/** A bolt of the Patrol's, which only finds raiders. */
 	boolean friend;
 	/** A cutter's: the pilot it has come for (null: here to help). An outrider's: the raid ship it's with; and hers, whether she's been roused. */
-	@Nullable PodSpace after;
+	@Nullable Afloat after;
+	/** A bolt's: whom it follows; and one off a wreath, who threw it and what it's after ({@code hp}: how hard it hits; {@code look}: which wreath, plus one). */
+	@Nullable Afloat seeks;
+	net.minecraft.server.level.@Nullable ServerPlayer by;
+	@Nullable SpaceBody finds;
 	@Nullable SpaceBody with;
 	boolean roused;
 	/** The raiders' big ship's: she herself, in blocks, while a ship is near ({@link RaidShips}). */
@@ -50,6 +54,24 @@ final class SpaceBody {
 	/** Whether it is a ship flown by somebody of its own. */
 	boolean flies() {
 		return this.kind == PodFlight.RAIDER || this.kind == PodFlight.CUTTER;
+	}
+
+	/** It as {@code by} is sent it. */
+	PodFlight.Obj seen(Afloat by) {
+		float f = this.maxHp <= 0.0 ? 1.0F : (float) Math.max(0.0, Math.min(1.0, this.hp / this.maxHp));
+		if (this.kind == PodFlight.WRECK) {
+			f = this.done ? 0.0F : (float) this.progress / (this.look == SpaceSignals.LOOK_HULK ? PodSpace.STRIP_TICKS * 3 : PodSpace.STRIP_TICKS);
+		}
+		int tag = switch (this.kind) {
+			case PodFlight.ROCK, PodFlight.PLACE -> this.ore + 1;
+			case PodFlight.WRECK -> this.look;
+			case PodFlight.RAIDER -> SpaceFlyer.packed(this, this.look == SpaceTraffic.LOOK_OUTRIDER ? this.look : this.chief ? SpaceTraffic.LOOK_CHIEF : SpaceTraffic.LOOK_HUNTER);
+			case PodFlight.CUTTER -> SpaceFlyer.packed(this, this.after == by ? 1 : 0);
+			case PodFlight.RAID_SHIP -> SpaceFlyer.packed(this, this.look);
+			case PodFlight.BOLT -> this.by != null ? this.look + 1 : this.friend ? 1 : 0;
+			default -> this.chief ? 1 : 0;
+		};
+		return new PodFlight.Obj(this.id, this.kind, (float) this.x, (float) this.y, (float) this.z, (float) this.r, f, tag);
 	}
 
 	Vec3 pos() {

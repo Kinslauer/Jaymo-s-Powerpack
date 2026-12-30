@@ -154,6 +154,7 @@ public final class FlightClient {
 		ClientPlayNetworking.registerGlobalReceiver(PodFlight.State.TYPE, (payload, ctx) -> receive(payload));
 		ClientTickEvents.END_CLIENT_TICK.register(FlightClient::tick);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, JaymosPowers.id("pod_cockpit"), FlightClient::hud);
+		DuelClient.init();
 		com.jaymospowers.client.power.zfighter.pod.PodSpaceClient.init();
 		com.jaymospowers.client.power.zfighter.pod.ShipView.init();
 		com.jaymospowers.client.power.zfighter.pod.ShipEngine.init();
@@ -634,7 +635,7 @@ public final class FlightClient {
 	}
 
 	/** A small diamond, {@code r} pixels out each way. */
-	private static void diamond(GuiGraphicsExtractor graphics, float cx, float cy, int r, int colour) {
+	static void diamond(GuiGraphicsExtractor graphics, float cx, float cy, int r, int colour) {
 		int x = Math.round(cx), y = Math.round(cy);
 		for (int i = 0; i <= r; i++) {
 			graphics.fill(x - r + i, y - i, x - r + i + 1, y - i + 1, colour);
@@ -721,7 +722,7 @@ public final class FlightClient {
 	}
 
 	/** The camera's view, for finding where a point in the world is on the glass. */
-	private record View(Vec3 eye, Vec3 forward, Vec3 left, Vec3 up, double focal, int w, int h) {
+	record View(Vec3 eye, Vec3 forward, Vec3 left, Vec3 up, double focal, int w, int h) {
 		static @Nullable View of(Minecraft minecraft, int w, int h, float partial) {
 			Camera camera = minecraft.gameRenderer.mainCamera();
 			double tan = Math.tan(Math.toRadians(camera.getFov()) / 2.0);
@@ -748,7 +749,7 @@ public final class FlightClient {
 		}
 	}
 
-	private static void bracket(GuiGraphicsExtractor graphics, float cx, float cy, float r, int colour) {
+	static void bracket(GuiGraphicsExtractor graphics, float cx, float cy, float r, int colour) {
 		r = Math.min(r, 600.0F);
 		int x0 = Math.round(cx - r), x1 = Math.round(cx + r), y0 = Math.round(cy - r), y1 = Math.round(cy + r);
 		int len = Math.max(3, Math.round(r * 0.4F));

@@ -53,3 +53,8 @@ same planets, ships and trouble; pods pay fuel for lift-off and boost only.
     `tools/gen_outer_mind.py`. Op tests: `/uncharted go ommer`, `/uncharted mind`.
 11. **One law** (`outer/OuterLaw`): crimes among the stars wait a minute on whoever saw them; what's told is heat and a fine on the player (synced, on the star
     map), fading; at 3 it writes a `PatrolLaw` warrant, which does all it did before, for anybody and not only officers. `RESCUES` buys leave.
+12. **Wreath masks** (`client/wreaths/WreathMask`): the suit comes on with the wreath (`SigilWreaths.putOn`, by hand only) and has a mask; crouch and
+    Wreath Suit takes it off (`WreathSuit.BARE`).
+13. **Space fights on a wreath** (`pod/SpaceSolo`, `wreaths/WreathDuel`, client `DuelClient`): a wreath flyer in deep space is an `Afloat` like a ship, so the
+    raiders, cutters and the raid ship go for them, and `SpaceField` keeps running with nobody in a ship. Light Bolts, Shield of Light and Slip Aside go on the
+    bar with every wreath. Op test: `/uncharted raiders`.

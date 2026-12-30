@@ -57,6 +57,9 @@ public final class WreathFlightClient {
 	private static Vec3 velocity = Vec3.ZERO;
 	private static double speed;
 	private static double recentImpactSpeed;
+	/** Thrown aside ({@code WreathDuel}), on top of how you fly, and how much of it is left each tick. */
+	private static Vec3 slip = Vec3.ZERO;
+	private static final double SLIP_EASES = 0.82;
 	private static boolean jumpWasDown;
 	private static int sinceJump = Integer.MAX_VALUE;
 	private static boolean sinkArmed;
@@ -110,6 +113,11 @@ public final class WreathFlightClient {
 		setGear(player, next);
 		player.level().playLocalSound(player, SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS, 0.3F, 0.9F + 0.14F * next);
 		return true;
+	}
+
+	/** Thrown aside by {@code way} while flying. */
+	public static void slip(Vec3 way) {
+		slip = gear < 0 ? Vec3.ZERO : way;
 	}
 
 	/** Every client tick, right before {@code FlightRolls.tick}. */
@@ -227,7 +235,8 @@ public final class WreathFlightClient {
 		}
 		wasSonic = sonic;
 
-		player.setDeltaMovement(velocity);
+		player.setDeltaMovement(velocity.add(slip));
+		slip = slip.lengthSqr() < 0.001 ? Vec3.ZERO : slip.scale(SLIP_EASES);
 		trail(player, currentSpeed);
 		hud(player, currentSpeed);
 	}
