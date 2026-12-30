@@ -13,6 +13,7 @@ dragon's bones protruding", and settled on **Longbone**, on the Far Shore ("yes 
 4. It happens once in a world, with everybody there, and there's a way to live it again.
 5. Start with the landing, the camp, the slow breathing, the click and the eye. No moving land yet.
 6. The effects and soundtrack of the Fable version of the mod go in too.
+7. Wendle and Tatter are men, Lathe and Kerrec women.
 
 ## Steps
 
@@ -51,9 +52,8 @@ camp opened its eye. Nobody has worked out what to say to it. The end of Wendle'
 
 This paragraph is only here: the live vault drive wasn't connected, so it isn't in `Lore.md` yet. **It needs Andy's yes.**
 
-## Confirmed, assumed, not checked
+## Confirmed and not checked
 - **Confirmed:** what the game tests cover (`LongboneDigTests`, `CutsceneTests.longboneWakesPlaysToItsEnd`): the land's shape on four seeds, the
   camp's structure, the eye's timing, everyone's words, the scene from start to end with stand-ins.
-- **Assumed:** Wendle and Tatter are men, Lathe and Kerrec women. Nobody said; easy to change in `LongboneCrew` and `DigCrew`.
 - **Not checked:** how any of it looks, sounds or feels in the game, the camera shots, the ripple on a real screen or with Iris, the music's
   loudness, the late laying in a real old world, or two players in the scene together.
