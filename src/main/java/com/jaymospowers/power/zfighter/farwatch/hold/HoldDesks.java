@@ -1,7 +1,7 @@
 package com.jaymospowers.power.zfighter.farwatch.hold;
 
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.compat.KingdomsMoney;
+import com.jaymospowers.core.KingdomsMoney;
 import com.jaymospowers.past.PastLuggage;
 import com.jaymospowers.power.zfighter.PatrolLaw;
 import com.jaymospowers.power.zfighter.PatrolSquad;
