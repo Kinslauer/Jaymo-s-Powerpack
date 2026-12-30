@@ -38,3 +38,6 @@ same planets, ships and trouble; pods pay fuel for lift-off and boost only.
    9,000 ticks. Heat goes through `breath/Heat`, cold through `breath/BreathCompat`. Op tests: `/uncharted go|weather|find`.
 6. **Ten peoples** (`outer/OuterPeople`, `OuterTowns`, `OuterFolk`, `OuterFolks`, `OuterFolkTalk`): one to a world, towns laid with the land,
    people out while somebody's near (never saved), the talk window, trade and mending. Shapes and skins: `tools/gen_outer_folk.py`.
+7. **Trader ships** (`outer/OuterShips`, `OuterCrews`, client `pod/TraderShips`): twenty, two to a people, on routes worked out from the game's
+   time alone; a ship that waits for somebody is only late, and how late is all that's sent (`OuterShips.Late`). The trader is a real one of
+   their people, put out while somebody's near. Shapes: `tools/gen_outer_ships.py`. Op test: `/uncharted ship <ship>`.
