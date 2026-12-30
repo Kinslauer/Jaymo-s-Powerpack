@@ -41,7 +41,8 @@ public final class DimmetTests {
 
 	@GameTest
 	public void onlyWhoeverIsToldKnows(final GameTestHelper helper) {
-		final ServerPlayer player = helper.makeMockServerPlayer(GameType.SURVIVAL);
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(GameType.SURVIVAL);
 		check(helper, !ZFighterSpace.charted(ZFighterSpace.readCharts(player), ZFighterSpace.DIMMET), "nobody knows of it");
 		check(helper, Dimmet.chart(player) && !Dimmet.chart(player), "told once");
 		check(helper, ZFighterSpace.charted(ZFighterSpace.readCharts(player), ZFighterSpace.DIMMET), "it should be on the map then");
