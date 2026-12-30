@@ -32533,3 +32533,8 @@ When a stripped world hangs over the Overworld, townsfolk asked whether anyone l
 
 - Four robes of our own for whoever sits on the bench in the Farwatch's hearing room.
 - Built; not played.
+
+## 0.27.75 (2026-12-30): Echo on a wreath's skill bar (#4500)
+
+- Echo, with any sigil wreath (it comes with Powers).
+- Built; not played.
