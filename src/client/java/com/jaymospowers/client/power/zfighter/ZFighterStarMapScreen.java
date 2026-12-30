@@ -485,7 +485,8 @@ public class ZFighterStarMapScreen extends Screen {
 
 	private void falling(GuiGraphicsExtractor graphics, Incursion.State state) {
 		Vec3 from = Incursion.centre(state), to = state.on() ? SpaceFlight.centre(state.target()) : null;
-		if (from == null || to == null || !shown(state.target()) || this.reef || this.other != null || com.jaymospowers.power.zfighter.farshore.ShoreWorld.is(state.target()) != this.shore) {
+		if (from == null || to == null || !shown(state.target()) || this.reef || OtherSun.of(state.target()) != this.other
+			|| this.other == null && com.jaymospowers.power.zfighter.farshore.ShoreWorld.is(state.target()) != this.shore) {
 			return;
 		}
 		float[] p = at(state.target());
