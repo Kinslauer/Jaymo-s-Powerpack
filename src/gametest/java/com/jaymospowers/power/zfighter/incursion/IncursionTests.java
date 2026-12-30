@@ -1273,4 +1273,54 @@ public final class IncursionTests {
 		check(helper, !LastIncursion.STATE.identifier().equals(Aftermath.LAST.identifier()), "both are kept as %s", Aftermath.LAST.identifier());
 		helper.succeed();
 	}
+
+	@GameTest
+	public void theUnmarkedOnlyBreakTheirOwnWorldAndGiveUpTheName(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		final var home = server.overworld();
+		final var old = home.getAttached(Unmarked.VISITS);
+		final var player = com.jaymospowers.fight.MonsterBlowTests.real(helper);
+		final var sister = helper.spawn(net.minecraft.world.entity.EntityTypes.VILLAGER, new Vec3(4.0, 1.0, 4.0), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+		final var other = helper.spawn(net.minecraft.world.entity.EntityTypes.VILLAGER, new Vec3(5.0, 1.0, 4.0), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+		try {
+			player.teleportTo(sister.getX(), sister.getY(), sister.getZ());
+			keeping(server, () -> {
+				home.removeAttached(Unmarked.VISITS);
+				int world = ZFighterSpace.GLACIA;
+				Incursion.begin(server, world, Incursion.Kind.LIVING);
+				var fall = Falls.on(server, world);
+				check(helper, fall != null && Unmarked.due(server, fall), "first visit is due");
+				int first = fall.site().stretch();
+				home.setAttached(Unmarked.VISITS, java.util.List.of(first));
+				Unmarked.mark(sister, first);
+				check(helper, !Unmarked.due(server, fall), "no duplicate band");
+				check(helper, Unmarked.surrenders(sister, 1000), "a lethal blow should take her prisoner");
+				Unmarked.decide(player, sister, Unmarked.Choice.QUESTION);
+				check(helper, player.entityTags().contains("jaymospowers_quiet_hand"), "she should name the Quiet Hand");
+				Unmarked.mark(other, first);
+				Unmarked.decide(player, other, Unmarked.Choice.REFUSE);
+				Unmarked.decide(player, other, Unmarked.Choice.ACCEPT);
+				check(helper, Incursion.state(server, world).on() && !Unmarked.due(server, fall), "refusing closes the offer");
+				Incursion.end(server);
+				Incursion.begin(server, world, Incursion.Kind.LIVING);
+				int next = Landing.site(server, world).stretch();
+				home.setAttached(Unmarked.VISITS, java.util.List.of(-first, next));
+				Unmarked.decide(player, other, Unmarked.Choice.ACCEPT);
+				check(helper, Incursion.state(server, world).on(), "old offer must not break a new world");
+				Unmarked.mark(other, next);
+				home.setAttached(Orchestrator.GONE, true);
+				Unmarked.decide(player, other, Unmarked.Choice.ACCEPT);
+				check(helper, Incursion.state(server, world).on(), "the order disbands when he dies");
+				home.removeAttached(Orchestrator.GONE);
+				Unmarked.decide(player, other, Unmarked.Choice.ACCEPT);
+				check(helper, !Incursion.state(server, world).on() && Pace.out(server) == 1, "acceptance breaks a living world and darkens its stars");
+			});
+		} finally {
+			back(home, Unmarked.VISITS, old);
+			sister.discard();
+			other.discard();
+			player.discard();
+		}
+		helper.succeed();
+	}
 }

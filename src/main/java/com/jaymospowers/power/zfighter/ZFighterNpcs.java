@@ -216,7 +216,8 @@ public final class ZFighterNpcs {
 				// one of the Solmeri
 				return com.jaymospowers.power.zfighter.solmere.SolmereTalk.talk(player, npc);
 			}
-			if (com.jaymospowers.power.zfighter.incursion.Parley.talk(player, npc) || com.jaymospowers.power.zfighter.incursion.Charge.talk(player, npc)
+			if (com.jaymospowers.power.zfighter.incursion.Unmarked.talk(player, npc)
+				|| com.jaymospowers.power.zfighter.incursion.Parley.talk(player, npc) || com.jaymospowers.power.zfighter.incursion.Charge.talk(player, npc)
 				|| com.jaymospowers.power.zfighter.incursion.Survivor.talk(player, npc)) {
 				// one of a falling world's champions, there or down here
 				return true;
