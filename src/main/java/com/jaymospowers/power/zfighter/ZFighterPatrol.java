@@ -192,7 +192,7 @@ public final class ZFighterPatrol {
 
 	/** (0.19.1) Why a patrolman came down: there is always a reason. NONE is only an older save's, and he goes home. */
 	public enum Cause {
-		NONE, PURSUIT, RECRUIT, ARREST, PARTNER, SHOWDOWN, SQUAD, POST, GUARD, ASK;
+		NONE, PURSUIT, RECRUIT, ARREST, PARTNER, SHOWDOWN, SQUAD, POST, GUARD, ASK, ENLIST;
 
 		static Cause of(String name) {
 			for (Cause c : values()) {
@@ -306,6 +306,8 @@ public final class ZFighterPatrol {
 		PatrolSquad.init();
 		PatrolPost.init();
 		PatrolRides.init();
+		PatrolRecruits.init();
+		ServerTickEvents.END_SERVER_TICK.register(PatrolRecruits::tick);
 		ServerTickEvents.END_SERVER_TICK.register(PatrolDays::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> PatrolDays.forget());
 		ServerTickEvents.END_SERVER_TICK.register(PatrolSquad::tick);
@@ -680,6 +682,11 @@ public final class ZFighterPatrol {
 		return ZFighterNpcs.villagers() && arrive(player.level(), player.blockPosition(), player.getRandom().nextInt(NAMES), Cause.ASK, player.getUUID(), ASK_STAY);
 	}
 
+	/** (An operator's) a sergeant comes for somebody near {@code player} now. */
+	public static boolean enlistNow(ServerPlayer player) {
+		return PatrolRecruits.comes(player);
+	}
+
 	/** {@code man} has his answer: he goes home. */
 	public static void sent(LivingEntity man) {
 		Visit visit = man.getAttached(VISIT);
@@ -870,7 +877,7 @@ public final class ZFighterPatrol {
 		man.setAttached(VISIT, new Visit(ground, level.getGameTime() + stay, cause, java.util.Optional.of(target)));
 		// (NPC fights 1b) his rank: at least a Sergeant, who has the gift and leads; a showdown's officer is at least an Inspector
 		enlist(man, f.name, pickRank(level, feet, cause == Cause.SHOWDOWN ? SHOWDOWN_RANK : PatrolSquad.LEADS));
-		if (cause != Cause.RECRUIT) {
+		if (cause != Cause.RECRUIT && cause != Cause.ENLIST) {
 			PatrolSquad.with(level, man, f.name, ground, level.getGameTime() + stay, cause == Cause.ASK ? 1 : PatrolSquad.MANY);
 		}
 		ZFighterPatrolBeats.landed(level, man, cause, target);
@@ -956,6 +963,10 @@ public final class ZFighterPatrol {
 		}
 		// the Patrol as lawmen (PatrolLaw): one come for a crooked officer, or an officer's partner
 		if (visit.cause() == Cause.ARREST && PatrolLaw.arrest(level, man, visit)) {
+			return;
+		}
+		if (visit.cause() == Cause.ENLIST) {
+			PatrolRecruits.enlists(level, man, visit, now);
 			return;
 		}
 		if (visit.cause() == Cause.ASK) {
@@ -1458,6 +1469,7 @@ public final class ZFighterPatrol {
 			ZFighterSagas.paySilver(owner, bounty(was)); // (0.20.0) the bounty is silver coins
 		}
 		trains(owner, was);
+		PatrolRecruits.serves(owner);
 		if (pay) {
 			owner.sendSystemMessage(Component.translatable("message.jaymospowers.patrol.arrest", name, KingdomsMoney.text(owner, KingdomsMoney.worth(bounty(was))), now.arrests())
 				.withStyle(ChatFormatting.AQUA));
@@ -1502,6 +1514,7 @@ public final class ZFighterPatrol {
 		player.setAttached(MEMBER, new Member(many, member.fuelled()));
 		ZFighterSagas.paySilver(player, bounty(was));
 		trains(player, was);
+		PatrolRecruits.serves(player);
 		int rank = rank(player, many), next = nextRank(player);
 		return promotes(player, was, rank) ? Component.translatable("message.jaymospowers.case.patrol.promoted", rankName(rank))
 			: next > many ? Component.translatable("message.jaymospowers.case.patrol", many, next, rankName(rank + 1)) : Component.translatable("message.jaymospowers.case.patrol.closed");

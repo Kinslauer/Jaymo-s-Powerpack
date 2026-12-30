@@ -47,8 +47,12 @@ public final class PatrolPost {
 	/** Everyone's at their post; whoever isn't there yet comes in. */
 	public static void keep(ServerLevel level, List<Post> posts) {
 		HERE.values().removeIf(man -> man.isRemoved() || !man.isAlive());
+		// (whoever's joined lately is about the tables and the bunks)
+		List<PatrolRecruits.Recruit> recruits = PatrolRecruits.in(level.getServer());
+		int next = 0;
 		for (int i = 0; i < posts.size(); i++) {
 			Post post = posts.get(i);
+			PatrolRecruits.Recruit one = post.rank() < PatrolSquad.LEADS && !post.key().startsWith("door") && next < recruits.size() ? recruits.get(next++) : null;
 			if (HERE.containsKey(post.key())) {
 				continue;
 			}
@@ -61,6 +65,9 @@ public final class PatrolPost {
 					man.setAttached(ZFighterPatrol.VISIT, new ZFighterPatrol.Visit(BlockPos.containing(post.at()), (level.getServer().overworld().getGameTime() / DAY + 1) * DAY,
 						ZFighterPatrol.Cause.POST, Optional.empty()));
 					ZFighterPatrol.enlist(man, name, post.rank());
+					if (one != null) {
+						PatrolRecruits.wear(man, one);
+					}
 				}
 			} finally {
 				making = false;
