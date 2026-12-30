@@ -31,6 +31,8 @@ public final class SpaceView {
 	/** The most of the view a world may fill (degrees, half its width). */
 	private static final double MOST_HALF = 80.0;
 	private static final int HALVINGS = 16;
+	/** Nearer straight up or down than this (its share that's level), a look has no way of its own round. */
+	private static final double UPRIGHT = 0.002;
 
 	private SpaceView() {
 	}
@@ -65,19 +67,23 @@ public final class SpaceView {
 	}
 
 	/**
-	 * The {yaw, pitch} that looks along {@code ahead}, turned so the top of the view is as near {@code top} as can be (a view can't
-	 * lean over; looking nearly straight up or down, which way it's turned is all in {@code top}).
+	 * The {yaw, pitch} that looks along {@code ahead}: just that way, though a view can't lean over, so its top may not be at
+	 * {@code top}. Only looking straight up or down does {@code top} say which way it's turned.
 	 */
 	private static float[] look(Vec3 ahead, Vec3 top, float yaw) {
-		double pitch = Math.asin(Mth.clamp(-ahead.y, -1.0, 1.0)), c = Math.cos(pitch), s = Math.sin(pitch);
-		double x = ahead.x * c + top.x * s, z = ahead.z * c + top.z * s;
+		double pitch = pitch(ahead), c = Math.cos(pitch), s = Math.sin(pitch);
+		double x = c > UPRIGHT ? ahead.x : top.x * s, z = c > UPRIGHT ? ahead.z : top.z * s;
 		return new float[] {x * x + z * z < 1.0E-8 ? yaw : (float) Math.toDegrees(Math.atan2(-x, z)), (float) Math.toDegrees(pitch)};
 	}
 
 	/** The {yaw, pitch} that looks along {@code way}. */
 	public static float[] at(Vec3 way) {
-		Vec3 to = way.normalize();
-		return new float[] {(float) Math.toDegrees(Math.atan2(-to.x, to.z)), (float) Math.toDegrees(Math.asin(Mth.clamp(-to.y, -1.0, 1.0)))};
+		return new float[] {(float) Math.toDegrees(Math.atan2(-way.x, way.z)), (float) Math.toDegrees(pitch(way))};
+	}
+
+	/** How far down {@code way} points (radians); as exact straight up and down as anywhere. */
+	private static double pitch(Vec3 way) {
+		return Math.atan2(-way.y, Math.sqrt(way.x * way.x + way.z * way.z));
 	}
 
 	// ---------------------------------------------------------------- how things look from out there
