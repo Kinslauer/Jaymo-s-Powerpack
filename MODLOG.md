@@ -21775,3 +21775,22 @@ Added a fourth falling-world kind (`STRIPPED`, about one in five non-Wroth incur
 - Each has its own switch in Settings, under camera and motion. Reduced motion turns all three off.
 - `WebView`, `TurnedView` (one place for whose view is upside down: Skitter's camera, mouse and key mixins now ask it).
 - Built; not played.
+
+## 0.40.98 (2026-12-30): Web Slinger: web things shut (#4489)
+
+- Tap a Web Shot at a door, gate, trapdoor, chest, barrel or shulker box and it's webbed as it stands: nobody opens or closes it, villagers and redstone included.
+- A webbed lever or button stays the way it was. One webbed while it's pressed in stays pressed until the web goes.
+- Tap a shot at a dropped item and it's carried off and hangs on the wall behind. Walk up to it and you can still pick it up.
+- A blade, shears or anything burning takes the web off at once. Bare hands take three punches. Left alone it frays after five minutes. The door under it can't be mined until the web is off.
+- Webs loaded with another kind of cartridge, and charged shots, do what they did.
+- `WebSeals`, `WebSealsRenderer`, `WebSealedDoorMixin`. Each web costs one look at its block a tick, 96 at most in a world. Game tests cover a door, a lever and an item.
+- Built; not played.
+
+## 0.40.99 (2026-12-30): Web Slinger: where a Web Shot lands counts (#4490)
+
+- A Web Shot in the legs webs their feet down where they stand. One in the face covers their eyes: a player goes blind for a few seconds, and anything else loses track of you. Locking on to a part aims for it.
+- They can struggle, cut or burn the web off their feet as usual, and the same thing can't be done to them again for a few seconds after. Bosses only take the web.
+- A shot charged all the way sends its target flying instead of pinning it. It sticks to the first wall it hits, and anyone it crashes into is webbed. With no wall in reach it's webbed where it comes down. Bosses and anything big or heavy are pinned as before.
+- Mending Shots, bombs and other cartridges do what they did.
+- `WebShotAim`. A look at each thrown or blinded body a tick, nothing otherwise. Game tests cover legs, face and the wall.
+- Built; not played.
