@@ -22107,3 +22107,10 @@ Two masked sisters offer to destroy a falling world for you. Refuse them, accept
 - Classes: `farshore/ShoreSwell`, `farshore/wakes/LongboneRun`, `farshore/land/LandPiece` (`roll`), `LandMotion.ROLLS`, client `LandPieceRenderer`.
 - Game tests: who's caught and who's safe, the rib and the way to it on four seeds, a pig lifted and put down, what gives and what doesn't.
   Not seen, felt or heard in the game.
+
+## 0.41.32 (2026-12-30): lesson steps for the guided first hour (#4532)
+
+- Combat mode going on or off, a grab taking hold and a front kick now say so as lesson steps (`ready.on`, `ready.off`,
+  `close.grab`, `close.kick`), for Kingdoms' guided first hour. The lesson box itself shows nothing new.
+- A new object share, `jaymos:cut`, opens a cut on a named body part, so Kingdoms' tale people can start out hurt.
+- Built; not played.

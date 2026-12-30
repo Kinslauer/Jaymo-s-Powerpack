@@ -5614,3 +5614,9 @@ Andy's pick: big schools show as dark patches moving under the water.
   by itself (`MobRagdolls.hover`, `sink`, `stand`, `hovering`).
 - **Dropped**: a mob let go from such a hold is hurt by its fall as anything else is, though it falls limp.
 - The spring is from Vis's Halfblade, with permission (`licenses/halfblade`). Checked by `tools/ragdoll_sim`; not played.
+
+## 0.10.39 (2026-12-30): lesson steps for the guided first hour (#4532)
+
+- Boiling water (on a fire, or drawn from a boiled cauldron) and finishing a corpse search now say so as lesson steps
+  (`cook.boil`, `body.search`), for Kingdoms' guided first hour.
+- Built; not played.
