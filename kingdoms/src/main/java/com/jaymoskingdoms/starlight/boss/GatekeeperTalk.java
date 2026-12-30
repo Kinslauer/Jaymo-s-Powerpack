@@ -27,7 +27,7 @@ public final class GatekeeperTalk {
 	 * Opens his talk screen: whose it is, whether he has let this player pass, what of his stands (Powers' {@code Orchestrator}: 0 nothing
 	 * ever, 1 a world lost, 2 the lands joined, 3 it's past), whether he has been beaten in earnest, and by this player.
 	 */
-	public record Open(int entity, boolean permitted, int wrong, boolean beaten, boolean mine) implements CustomPacketPayload {
+	public record Open(int entity, boolean permitted, int wrong, boolean beaten, boolean mine, boolean quietHand) implements CustomPacketPayload {
 		public static final Type<Open> TYPE = new Type<>(JaymosKingdoms.id("gatekeeper_open"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Open> CODEC = CustomPacketPayload.codec(
 			(p, buf) -> {
@@ -36,7 +36,8 @@ public final class GatekeeperTalk {
 				buf.writeVarInt(p.wrong);
 				buf.writeBoolean(p.beaten);
 				buf.writeBoolean(p.mine);
-			}, buf -> new Open(buf.readVarInt(), buf.readBoolean(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean()));
+				buf.writeBoolean(p.quietHand);
+			}, buf -> new Open(buf.readVarInt(), buf.readBoolean(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean()));
 
 		@Override
 		public Type<Open> type() {

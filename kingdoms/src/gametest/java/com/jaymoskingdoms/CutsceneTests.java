@@ -239,6 +239,18 @@ public final class CutsceneTests {
 		helper.succeed();
 	}
 
+	/** One of the Unmarked may be struck in a town: it's no assault. */
+	@GameTest
+	public void strikingOneOfTheUnmarkedIsNoCrime(final GameTestHelper helper) {
+		floor(helper);
+		final Villager sister = (Villager)helper.spawn(EntitiesMCA.FEMALE_VILLAGER, new BlockPos(3, 1, 5));
+		check(helper, !Crooks.fairGame(sister, null), "striking an ordinary villager is a crime");
+		sister.addTag(FallingFolk.UNMARKED_TAG);
+		check(helper, Crooks.fairGame(sister, null), "striking one of the Unmarked isn't");
+		sister.discard();
+		helper.succeed();
+	}
+
 	/** The first-incursion street scene aims toward the falling world, tilts upward, marks players seen on finish, and plays once. */
 	@GameTest(maxTicks = 100)
 	public void firstIncursionScenePlaysOnceAndLooksUp(final GameTestHelper helper) {

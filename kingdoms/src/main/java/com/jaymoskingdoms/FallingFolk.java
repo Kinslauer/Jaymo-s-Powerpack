@@ -22,6 +22,8 @@ public final class FallingFolk {
 	static final String TAG = "jaymospowers_falling_champion", KIND = "falling_champion";
 	/** On whichever of them has come down to blow up a town's star gun ({@code incursion.Charge}). */
 	static final String CHARGE_TAG = "jaymospowers_falling_charge";
+	/** On the two masked women who offer to break a falling world ({@code incursion.Unmarked}). */
+	static final String UNMARKED_TAG = "jaymospowers_unmarked";
 	/** How near a player somebody is to have been seen (blocks), and how many are named at once. */
 	private static final double NEAR = 24.0;
 	private static final int MOST = 3;

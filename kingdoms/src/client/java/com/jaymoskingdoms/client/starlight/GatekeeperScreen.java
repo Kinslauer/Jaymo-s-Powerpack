@@ -97,6 +97,9 @@ final class GatekeeperScreen extends Screen {
 		}
 		// (he says whose he is to anybody; what it means only comes out once he's faced with what he did)
 		choices.add(choices.size() - 2, new Choice("serve", () -> this.show(say("serve_answer"), List.of(new Choice("back", this::intro)))));
+		if (this.open.quietHand()) {
+			choices.addFirst(new Choice("quiet_hand", () -> this.show(say("quiet_answer"), List.of(new Choice("back", this::intro)))));
+		}
 		this.show(say("intro"), choices);
 	}
 
