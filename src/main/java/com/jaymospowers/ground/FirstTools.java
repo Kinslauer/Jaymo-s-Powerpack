@@ -254,7 +254,8 @@ public final class FirstTools {
 		// two rocks: a spark or two, no flame
 		server.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT, at.x, at.y, at.z, weak ? 1 + server.getRandom().nextInt(2) : 4,
 			0.05, 0.05, 0.05, weak ? 0.08 : 0.15);
-		if (server.getRandom().nextFloat() >= chance || !light(server, player, hit)) {
+		// (kindling tucked in the fire: it can't miss)
+		if (server.getRandom().nextFloat() >= chance && !Kindling.catches(server, pos) || !light(server, player, hit)) {
 			return InteractionResult.SUCCESS;
 		}
 		if (!player.getAbilities().instabuild) {

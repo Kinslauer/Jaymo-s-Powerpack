@@ -18,6 +18,8 @@
   "block.jaymospowers.salt_crystals": "Salt Crystals",
   "block.jaymospowers.loose_sticks": "Loose Sticks",
   "block.jaymospowers.firepit": "Firepit",
+  "item.jaymospowers.kindling": "Kindling",
+  "item.jaymospowers.kindling.hint": "Tuck it into a campfire, firepit or bonfire that's out: the first strike always catches.",
   "block.jaymospowers.bonfire": "Bonfire",
   "block.jaymospowers.bonfire_edge": "Bonfire"
   }
