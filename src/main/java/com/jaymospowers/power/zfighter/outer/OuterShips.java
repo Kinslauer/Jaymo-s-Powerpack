@@ -29,11 +29,17 @@ public final class OuterShips {
 	private static final double OFF = 85.0;
 	private static final int LOADS = 1500;
 	/** A way longer than this is leapt: they fly this much of it at either end (blocks), over so long (ticks), and are gone so long between. */
-	private static final double LEAPS = 14000.0, RUN_UP = 1700.0, CLIMB = 0.5;
-	private static final int RUN = 900, GONE = 200;
+	private static final double LEAPS = 14000.0, RUN_UP = 1300.0;
+	private static final int RUN = 1000, GONE = 200;
 	/** How high over the straight way they swing, a share of it, tried in this order till it's clear of everything by this many blocks. */
 	private static final double[] LIFTS = {0.10, -0.10, 0.18, -0.18, 0.28, -0.28, 0.40, -0.40};
 	private static final double CLEAR = 130.0;
+	/**
+	 * The high roads of our own galaxy, whose worlds go round: straight up off the one, along over the sun and everything that goes round it,
+	 * and straight down to the other. Tried in this order, as the {@link #LIFTS} are; and how round the corners are (blocks).
+	 */
+	private static final double[] ROADS = {1000.0, 1200.0, 1450.0, 1700.0, 2000.0};
+	private static final double CORNER = 180.0;
 
 	/** What a ship is: how fast on its way (blocks a tick), and how far out of its side its trader stands (blocks, {@code gen_outer_ships.BOARD}). */
 	public enum Kind {
@@ -128,9 +134,9 @@ public final class OuterShips {
 		for (int i = 0; i < ports.length; i++) {
 			int from = courses[i], to = courses[(i + 1) % ports.length];
 			Vec3 a = centre(from, 0L), b = centre(to, 0L);
-			double far = a.distanceTo(b);
-			legs[i] = far > LEAPS ? RUN * 2 + GONE : (int) Math.ceil(far / kind.pace);
-			swings[i] = far > LEAPS ? 0.0 : swing(from, to, a, b);
+			boolean leaps = a.distanceTo(b) > LEAPS;
+			swings[i] = leaps ? 0.0 : swing(from, to, a, b);
+			legs[i] = leaps ? RUN * 2 + GONE : (int) Math.ceil((ours(a) ? length(a, b, swings[i]) : a.distanceTo(b)) / kind.pace);
 			round += LOADS + legs[i];
 		}
 		ALL.add(new Ship(ALL.size(), people, kind, courses));
@@ -153,11 +159,12 @@ public final class OuterShips {
 	/** How high to go over the straight way from {@code a} to {@code b}: the first of {@link #LIFTS} clear of the sun and of every world that keeps its place. */
 	private static double swing(int from, int to, Vec3 a, Vec3 b) {
 		Galaxy galaxy = Galaxy.at(a);
-		double best = LIFTS[0], most = Double.NEGATIVE_INFINITY;
-		for (double lift : LIFTS) {
+		double[] lifts = ours(a) ? ROADS : LIFTS;
+		double best = lifts[0], most = Double.NEGATIVE_INFINITY;
+		for (double lift : lifts) {
 			double clear = Double.MAX_VALUE;
-			for (int i = 5; i < 60; i++) {
-				Vec3 at = along(a, b, lift, i / 64.0);
+			for (int i = 5; i < 124; i++) {
+				Vec3 at = along(a, b, lift, i / 128.0);
 				clear = Math.min(clear, at.distanceTo(galaxy.centre()) - (galaxy.fresh() ? galaxy.sunRadius() : SpaceFlight.SUN_HEAT));
 				for (OuterWorld world : OuterWorld.values()) {
 					if (world.galaxy == galaxy && world.course() != from && world.course() != to) {
@@ -176,7 +183,30 @@ public final class OuterShips {
 		return best;
 	}
 
+	private static boolean ours(Vec3 at) {
+		return Galaxy.at(at) == Galaxy.OURS;
+	}
+
+	private static double length(Vec3 a, Vec3 b, double road) {
+		return Math.abs(road - a.y) + b.subtract(a).multiply(1.0, 0.0, 1.0).length() + Math.abs(road - b.y);
+	}
+
+	/** {@code far} blocks along the high road from {@code a} to {@code b}, corners and all. */
+	private static Vec3 road(Vec3 a, Vec3 b, double road, double far) {
+		double up = Math.abs(road - a.y), over = b.subtract(a).multiply(1.0, 0.0, 1.0).length();
+		if (far < up) {
+			return a.add(0.0, Math.signum(road - a.y) * far, 0.0);
+		}
+		double s = Math.min(1.0, (far - up) / Math.max(1.0, over));
+		return new Vec3(a.x + (b.x - a.x) * s, far < up + over ? road : road + Math.signum(b.y - road) * Math.min(Math.abs(b.y - road), far - up - over), a.z + (b.z - a.z) * s);
+	}
+
+	/** {@code done} of the way from {@code a} to {@code b}. */
 	private static Vec3 along(Vec3 a, Vec3 b, double lift, double done) {
+		if (ours(a)) {
+			double all = length(a, b, lift), far = all * done, round = Math.min(CORNER, Math.min(far, all - far));
+			return road(a, b, lift, far - round).add(road(a, b, lift, far)).add(road(a, b, lift, far + round)).scale(1.0 / 3.0);
+		}
 		return a.lerp(b, done).add(0.0, Math.sin(done * Math.PI) * lift * a.distanceTo(b), 0.0);
 	}
 
@@ -201,11 +231,18 @@ public final class OuterShips {
 			}
 			Vec3 ca = centre(from, clock), cb = centre(to, clock), a = off(from, ca, cb), b = off(to, cb, ca), toward = flat(cb.subtract(ca));
 			double gone = t - LOADS;
+			// (which way round it goes is settled as it comes in)
+			long began = clock - (long) t;
 			if (gone < 0.0) {
 				// (it came in the other side of the world it lies at: round it goes, while it loads)
 				int back = ports[(i + ports.length - 1) % ports.length];
 				Vec3 in = off(from, ca, centre(back, clock)), one = in.subtract(ca), two = a.subtract(ca);
-				double s = smooth(t / LOADS), turn = Math.atan2(one.x, one.z), more = wrap(Math.atan2(two.x, two.z) - turn), at = turn + more * s, r = one.length();
+				double s = smooth(t / LOADS), turn = Math.atan2(one.x, one.z), more = wrap(Math.atan2(two.x, two.z) - turn);
+				double then = wrap(bearing(centre(from, began), centre(to, began)) - bearing(centre(from, began), centre(back, began)));
+				if (Math.abs(then) > 1.5 && then * more < 0.0) {
+					more += Math.signum(then) * Math.PI * 2.0;
+				}
+				double at = turn + more * s, r = one.length();
 				Vec3 spot = ca.add(Math.sin(at) * r, 0.0, Math.cos(at) * r);
 				return new Where(spot, Math.abs(more) < 0.05 ? toward : new Vec3(Math.cos(at) * Math.signum(more), 0.0, -Math.sin(at) * Math.signum(more)), from, to, true, true);
 			}
@@ -213,11 +250,11 @@ public final class OuterShips {
 			if (ca.distanceTo(cb) > LEAPS) {
 				if (gone < RUN) {
 					double s = gone / RUN;
-					return new Where(a.add(toward.add(0.0, CLIMB, 0.0).scale(s * s * s * RUN_UP)), toward, from, to, false, true);
+					return new Where(run(a, toward, s * s * s, clock), toward, from, to, false, true);
 				}
 				if (gone > leg - RUN) {
 					double s = (leg - gone) / RUN;
-					return new Where(b.subtract(toward.add(0.0, -CLIMB, 0.0).scale(s * s * s * RUN_UP)), toward, from, to, false, true);
+					return new Where(run(b, toward.scale(-1.0), s * s * s, clock), toward, from, to, false, true);
 				}
 				return new Where(b, toward, from, to, false, false);
 			}
@@ -230,15 +267,20 @@ public final class OuterShips {
 	/** The worlds that go round our own sun, which may be in the way one day and not another; and how much room they're given (blocks). */
 	static final int[] MOVING = {HOME, ZFighterSpace.MOON, ZFighterSpace.RUSTFALL, ZFighterSpace.GLACIA, ZFighterSpace.CINDER, ZFighterSpace.MAW, ZFighterSpace.VERDANT, ZFighterSpace.GIANT};
 	private static final double ROOM = 70.0;
+	/** {@code done} of the run off {@code from} before a leap (or in after one): up onto the high road and away over everything. */
+	private static Vec3 run(Vec3 from, Vec3 toward, double done, long clock) {
+		return ours(from) ? round(along(from, new Vec3(from.x + toward.x * RUN_UP, ROADS[0], from.z + toward.z * RUN_UP), ROADS[0], done), clock)
+			: from.add(toward.add(0.0, 0.5, 0.0).scale(RUN_UP * done));
+	}
 
-	/** {@code at}, or if that's in one of the {@link #MOVING}, out over its face. */
+	/** {@code at}, or if that's in one of the {@link #MOVING} (which only happens close by where a ship sets out), out over its face. */
 	private static Vec3 round(Vec3 at, long clock) {
-		if (Galaxy.at(at) == Galaxy.OURS) {
+		if (ours(at)) {
 			for (int world : MOVING) {
 				Vec3 centre = centre(world, clock), rel = at.subtract(centre);
 				double off = rel.length(), room = size(world) + ROOM;
 				if (off < room && off > 1.0) {
-					return centre.add(rel.scale(room / off));
+					at = centre.add(rel.scale(room / off));
 				}
 			}
 		}
@@ -248,6 +290,10 @@ public final class OuterShips {
 	private static Vec3 flat(Vec3 way) {
 		Vec3 flat = way.multiply(1.0, 0.0, 1.0);
 		return flat.lengthSqr() < 1.0E-6 ? new Vec3(0.0, 0.0, 1.0) : flat.normalize();
+	}
+
+	private static double bearing(Vec3 from, Vec3 to) {
+		return Math.atan2(to.x - from.x, to.z - from.z);
 	}
 
 	private static double wrap(double a) {
