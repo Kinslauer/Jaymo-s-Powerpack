@@ -14,7 +14,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 
 /**
- * An operator's {@code /parthenon}, for testing: {@code start <world>} (it's over that world, coming in), {@code day <1-20>} (that day of
+ * An operator's {@code /perfection}, for testing: {@code start <world>} (it's over that world, coming in), {@code day <1-20>} (that day of
  * its hold), {@code leave} (it lets go and looks for the next), {@code stop} (it's been beaten), {@code reset} (as if it had never come)
  * and {@code status}.
  */
@@ -23,7 +23,7 @@ final class ParthenonCommand {
 	}
 
 	static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-		dispatcher.register(Commands.literal("parthenon")
+		dispatcher.register(Commands.literal("perfection")
 			.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 			.then(Commands.literal("start").then(Commands.argument("world", StringArgumentType.word())
 				.suggests((c, b) -> SharedSuggestionProvider.suggest(Arrays.stream(Parthenon.WORLDS).mapToObj(ParthenonCommand::name), b))
@@ -47,7 +47,7 @@ final class ParthenonCommand {
 			.then(Commands.literal("inside").executes(c -> {
 				ServerLevel inside = c.getSource().getServer().getLevel(Inside.LEVEL);
 				if (inside == null || !Parthenon.at(c.getSource().getServer()).holds()) {
-					c.getSource().sendFailure(Component.literal("It has to have hold of a world first: /parthenon start, then /parthenon day 1."));
+					c.getSource().sendFailure(Component.literal("It has to have hold of a world first: /perfection start, then /perfection day 1."));
 					return 0;
 				}
 				Inside.enter(inside, c.getSource().getPlayerOrException(), new BlockPos(0, HullLand.FLOOR + 1, 3), 0.0F);
@@ -79,7 +79,7 @@ final class ParthenonCommand {
 	private static int start(CommandSourceStack source, String name) {
 		int world = Arrays.stream(Parthenon.WORLDS).filter(w -> name(w).equals(name)).findFirst().orElse(Parthenon.NONE);
 		if (!Parthenon.come(source.getServer(), world)) {
-			source.sendFailure(Component.literal("It takes one of rustfall, glacia, cinder or verdant, not gone, with nothing falling and the Parthenon over none already."));
+			source.sendFailure(Component.literal("It takes one of rustfall, glacia, cinder or verdant, not gone, with nothing falling and Perfection over none already."));
 			return 0;
 		}
 		return status(source);
@@ -89,7 +89,7 @@ final class ParthenonCommand {
 		MinecraftServer server = source.getServer();
 		Parthenon.Star star = Parthenon.at(server);
 		if (!star.on()) {
-			source.sendFailure(Component.literal("The Parthenon isn't over any world."));
+			source.sendFailure(Component.literal("Perfection isn't over any world."));
 			return 0;
 		}
 		Parthenon.set(server, star.held((day - 1) * Parthenon.DAY + Parthenon.DAY / 2));
@@ -114,10 +114,10 @@ final class ParthenonCommand {
 
 	private static int status(CommandSourceStack source) {
 		Parthenon.Star star = Parthenon.at(source.getServer());
-		String line = star.on() ? star.holds() ? String.format("The Parthenon has hold of %s: day %d of %d, %d%% grey. It has had %d before it.", name(star.world()), star.day(),
-			Parthenon.HOLD_DAYS, Math.round(star.drained() * 100.0F), star.visits()) : String.format("The Parthenon is coming in over %s.", name(star.world()))
-			: star.due() < 0 ? "The Parthenon isn't coming: nobody here has settled Rustfall yet."
-			: String.format("The Parthenon comes in %.1f days of play.", star.due() / (float) Parthenon.DAY);
+		String line = star.on() ? star.holds() ? String.format("Perfection has hold of %s: day %d of %d, %d%% grey. It has had %d before it.", name(star.world()), star.day(),
+			Parthenon.HOLD_DAYS, Math.round(star.drained() * 100.0F), star.visits()) : String.format("Perfection is coming in over %s.", name(star.world()))
+			: star.due() < 0 ? "Perfection isn't coming: nobody here has settled Rustfall yet."
+			: String.format("Perfection comes in %.1f days of play.", star.due() / (float) Parthenon.DAY);
 		source.sendSuccess(() -> Component.literal(line), false);
 		return 1;
 	}

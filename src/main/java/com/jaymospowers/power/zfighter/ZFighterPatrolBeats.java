@@ -59,7 +59,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Galactic Patrol as scenes (Z Fighter beat sheet GP1, GP2, GP4 to GP7; Andy's answers q12 to q14 and q17 to q21). The warrant
+ * The Farwatch's Patrol as scenes (Z Fighter beat sheet GP1, GP2, GP4 to GP7; Andy's answers q12 to q14 and q17 to q21). The warrant
  * cases (GP3 and the playing of parts) are {@link PatrolCases}.
  * <ul>
  * <li><b>GP1, the pursuit.</b> Every patrolman's pod now comes in at a slant, a streak of fire across the sky that is seen from far
