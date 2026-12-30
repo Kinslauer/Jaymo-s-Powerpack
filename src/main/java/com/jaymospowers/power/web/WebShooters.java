@@ -48,7 +48,8 @@ import org.jspecify.annotations.Nullable;
  * fill its empty wrists from your inventory.</li>
  * <li>Every web the power fires from a hand (swing webs, Zip, Yank, weblines, hitches) uses one shot from that wrist:
  * it leaves the nozzle with a mechanical click, as a thick braided line, reaching {@link #RANGE_SCALE} further and
- * reeling {@link #PULL_SCALE} harder. A dry wrist clicks empty and the power's own organic web goes out instead.</li>
+ * reeling {@link #PULL_SCALE} harder. A dry wrist loads itself from a cartridge in the pack ({@link #refill}); with none
+ * left it clicks empty and the power's own organic web goes out instead.</li>
  * <li>The symbiote's suit ignores them: its webs are its own.</li>
  * </ul>
  */
@@ -275,6 +276,11 @@ public final class WebShooters {
 			return false;
 		}
 		int fluid = load.fluid(hand);
+		if (fluid <= 0 && refill(player, hand)) {
+			// dry: the next cartridge out of the pack goes in, and the web leaves it
+			load = worn(player);
+			fluid = load.fluid(hand);
+		}
 		boolean nozzle = fluid > 0;
 		int tier = 0;
 		boolean saved = nozzle && tier > 0 && player.getRandom().nextFloat() < tier * FLOURISH_SAVE_PER_TIER;
@@ -355,6 +361,46 @@ public final class WebShooters {
 		player.setAttached(WORN, load.withFluid(hand, fresh).withKind(hand, kind));
 		cartridge.shrink(1);
 		giveBack(player, cartridge(old, oldKind));
+		clunk(player);
+		return true;
+	}
+
+	/** V pressed with both wrists dry: the main one takes a cartridge from the pack, so there's shooter web to fire. */
+	static void refillShot(ServerPlayer player) {
+		if (worn(player) != null && !WebSymbiote.suitShown(player) && shotHand(player) < 0) {
+			refill(player, WebNet.MAIN);
+		}
+	}
+
+	/**
+	 * {@code hand}'s wrist is dry: the next cartridge goes in by itself, straight from the pack: the kind it held if there is
+	 * one, else plain sticky web, else whatever there is, the fullest first. The spent one's bottle goes back in the pack.
+	 */
+	static boolean refill(ServerPlayer player, int hand) {
+		Load load = worn(player);
+		if (load == null || load.fluid(hand) > 0) {
+			return false;
+		}
+		ItemStack best = ItemStack.EMPTY;
+		int bestScore = 0;
+		for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+			ItemStack stack = player.getInventory().getItem(slot);
+			if (!stack.is(CARTRIDGE) || fluid(stack) <= 0) {
+				continue;
+			}
+			int score = fluid(stack) + (kind(stack) == load.kind(hand) ? 2 * CARTRIDGE_SHOTS : kind(stack) == WebKinds.STICKY ? CARTRIDGE_SHOTS : 0);
+			if (score > bestScore) {
+				bestScore = score;
+				best = stack;
+			}
+		}
+		if (best.isEmpty()) {
+			return false;
+		}
+		int spent = load.fluid(hand);
+		player.setAttached(WORN, load.withFluid(hand, fluid(best)).withKind(hand, kind(best)));
+		best.shrink(1);
+		giveBack(player, cartridge(spent, WebKinds.STICKY));
 		clunk(player);
 		return true;
 	}
