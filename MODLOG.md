@@ -22056,3 +22056,11 @@ Two masked sisters offer to destroy a falling world for you. Refuse them, accept
 - Classes: `farshore/wakes/` (`LongboneDig`, `LongboneEye`, `LongboneCrew`, `LongboneTalk`, `LongboneSounds`), `ShoreLand`, client
   `LongboneEyeRenderer`, `LongboneRipple`. Plan: `docs/Longbone-Wakes-Plan.md`.
 - Built, with game tests for the land, the camp, the eye's timing and the words; not seen or heard in the game.
+
+## 0.41.28 (2026-12-30): Gravity: the juggle slam works again (#4515)
+
+- **Hit them while they float**: hold something with Lift, strike it where it hangs, then R+B slams it into the ground again instead of pulling
+  it in for the gut punch. 6 damage, and 1.5 more for each blow you landed on it, up to 15. Wait more than 5 seconds after your last blow
+  and it's the gut punch again.
+- It stopped working when the old hit streak was taken out with the combat rebuild. It now counts its own blows, on the held creature only.
+- Classes: `GravityJuggle`. A game test covers the count; the slam itself hasn't been tried in the game.
