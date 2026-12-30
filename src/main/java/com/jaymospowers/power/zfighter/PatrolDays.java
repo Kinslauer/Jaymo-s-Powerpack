@@ -4,6 +4,7 @@ import com.jaymospowers.past.Cases;
 import com.jaymospowers.past.PastChanges;
 import com.jaymospowers.past.PastVisits;
 import com.jaymospowers.power.zfighter.farwatch.FarwatchJoining;
+import com.jaymospowers.power.zfighter.farwatch.hold.HoldHearing;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -23,8 +24,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * The Patrol on days gone by (Andy's pick, 2026-12-29: "pairs patrol past days, wreck something big there and they come for you even if you're one of
  * them"). Go into one, and there may be two of them walking it, who'll have a word as you pass. Wreck {@link #BIG} blocks of what stood there and they come
- * for you, whether they were about or not. They don't kill you: beaten, you're put out of the day with nothing from it, and if you're one of theirs it's
- * written down.
+ * for you, whether they were about or not. They don't kill you: beaten, you're put out of the day with nothing from it, and come to in the
+ * Farwatch's hearing room to answer for it ({@link HoldHearing}).
  */
 public final class PatrolDays {
 	// ---- tuning ----
@@ -91,6 +92,7 @@ public final class PatrolDays {
 		}
 		if (beat.after == null && !Cases.burning(near) && PastChanges.wrecked(level) >= beat.most) {
 			beat.after = near.getUUID();
+			HoldHearing.ready(level.getServer());
 			if (beat.man != null) {
 				PatrolPost.goes(level, beat.man);
 				beat.man = null;
@@ -154,10 +156,16 @@ public final class PatrolDays {
 			ZFighterKingdoms.say(man, Component.translatable("talk.jaymospowers.patrol.days.out"), 0xFFFFFFFF, 24.0);
 			BEATS.get(level.dimension()).after = null;
 			BEATS.get(level.dimension()).most = PastChanges.wrecked(level) + BIG;
-			if (ZFighterPatrol.member(player)) {
+			// (they come to in the Farwatch's hearing room, and answer for it there: with nobody to hear it, one of theirs has it written down)
+			int wrecked = PastChanges.wrecked(level);
+			boolean heard = HoldHearing.sits(level.getServer());
+			if (!heard && ZFighterPatrol.member(player)) {
 				ZFighterPatrol.written(player);
 			}
 			PastVisits.back(player, true);
+			if (heard) {
+				HoldHearing.calls(player, wrecked);
+			}
 			return;
 		}
 		ZFighterPatrol.fight(level, man, player, ZFighterPatrol.PUNCH);

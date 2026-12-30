@@ -109,6 +109,7 @@ public final class FarwatchHold {
 	/** There's no way out over the edge: a fold comes back on itself. */
 	private static void tick(MinecraftServer server) {
 		if (server.getLevel(LEVEL) instanceof ServerLevel hold) {
+			HoldHearing.tick(server, server.getTickCount());
 			HoldLamps.tick(server, hold, server.getTickCount());
 			HoldCrowd.tick(hold, server.getTickCount(), Incursion.falling(server));
 		}

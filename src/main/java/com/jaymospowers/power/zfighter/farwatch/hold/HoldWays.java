@@ -234,7 +234,7 @@ public final class HoldWays {
 
 	/** Somewhere to go, for whoever asks at the front desk. */
 	public enum Place {
-		BAY, CASES, TABLE, ARCHIVE, PATROL, DOORS, CELLS, HEARING, SNUFFERS, SICK_BAY, WORKSHOP, GARDEN, TRAINING, ROOMS, LOOKOUT, FINDS, WATCH, WARRANTS;
+		BAY, CASES, TABLE, ARCHIVE, PATROL, DOORS, CELLS, HEARING, SNUFFERS, SICK_BAY, WORKSHOP, GARDEN, TRAINING, ROOMS, LOOKOUT, FINDS, WATCH, WARRANTS, FILES;
 
 		public String key() {
 			return name().toLowerCase(java.util.Locale.ROOT);
@@ -259,6 +259,7 @@ public final class HoldWays {
 				case FINDS -> new Spot(6.5, 1.0, HoldPlan.HALL_FRONT + 12.5, 0.0F);
 				case WATCH -> new Spot(-5.5, 1.0, HoldPlan.HALL_FRONT + 12.5, 0.0F);
 				case WARRANTS -> new Spot(11.5, 1.0, HoldPlan.HALL_FRONT + 12.5, 0.0F);
+				case FILES -> new Spot(-61.5, HoldPlan.ARCHIVE_FLOOR + 1.0, 0.5, -90.0F);
 				case LOOKOUT -> new Spot(0.5, HoldPlan.KEEP_LOOKOUT + 1.0, 10.5, 0.0F);
 			};
 		}

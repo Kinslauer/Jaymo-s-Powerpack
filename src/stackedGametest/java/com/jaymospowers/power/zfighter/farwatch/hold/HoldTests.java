@@ -261,6 +261,34 @@ public final class HoldTests {
 		helper.succeed();
 	}
 
+	/** Whoever's called comes to where there's room to stand, has it in their file, and with nobody to hear it is sent home; and going before that is a warrant. */
+	@GameTest(maxTicks = 700)
+	public void theHearingRoomHearsYou(final GameTestHelper helper) {
+		final ServerLevel hold = helper.getLevel().getServer().getLevel(FarwatchHold.LEVEL);
+		hold.getChunkAt(BlockPos.containing(FarwatchHold.at(HoldHearing.STAND)));
+		check(helper, hold.noCollision(AABB.ofSize(FarwatchHold.at(HoldHearing.STAND).add(0.0, 0.95, 0.0), 0.6, 1.8, 0.6)), "there should be room to stand there");
+		check(helper, HoldHearing.letOff(0, 1) > HoldHearing.letOff(0, 3) && HoldHearing.letOff(5, 1) > HoldHearing.letOff(0, 1), "cases closed should help, and coming back shouldn't");
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		final Vec3 from = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(1, 2, 1)));
+		player.teleportTo(helper.getLevel(), from.x, from.y, from.z, Set.of(), 0.0F, 0.0F, true);
+		HoldHearing.calls(player, 200);
+		check(helper, FarwatchHold.inside(player) && player.hasAttached(HoldHearing.SUMMONS), "they should come to in the hearing room, not at %s", player.position());
+		check(helper, HoldFile.of(player).heard() == 1, "and it should be in their file");
+		player.teleportTo(helper.getLevel(), from.x, from.y, from.z, Set.of(), 0.0F, 0.0F, true);
+		helper.runAfterDelay(30, () -> {
+			check(helper, !player.hasAttached(HoldHearing.SUMMONS) && PatrolLaw.fine(player, HoldDesks.CRIME) == HoldDesks.CRIME, "leaving before it's done should be a warrant");
+			PatrolLaw.settles(player);
+			HoldHearing.calls(player, 200);
+		});
+		helper.runAfterDelay(500, () -> {
+			// (no Kingdoms here, so nobody to read it out)
+			check(helper, !player.hasAttached(HoldHearing.SUMMONS) && player.level() == helper.getLevel(), "with nobody to hear it they should be sent back");
+			check(helper, PatrolLaw.fine(player, HoldDesks.CRIME) == 0L && HoldFile.of(player).heard() == 2, "with nothing against them");
+			player.discard();
+			helper.succeed();
+		});
+	}
+
 	private static ItemStack item(final String id) {
 		return new ItemStack(BuiltInRegistries.ITEM.getValue(JaymosPowers.id(id)));
 	}

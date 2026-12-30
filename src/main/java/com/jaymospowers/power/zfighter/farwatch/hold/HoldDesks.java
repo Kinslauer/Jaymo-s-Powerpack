@@ -63,6 +63,10 @@ final class HoldDesks {
 			case HoldPosts.FINDS -> finds(player, clerk, "finds.hello");
 			case HoldPosts.WATCH -> watch(player, clerk);
 			case HoldPosts.WARRANTS -> warrants(player, clerk);
+			case HoldPosts.FILES -> ZFighterNpcs.ask(player, clerk, Component.translatable(KEY + "files." + clerk.getRandom().nextInt(2)), List.of(option("file", true, () -> HoldFile.show(player))));
+			case HoldPosts.READER -> {
+				return HoldHearing.talk(player, clerk);
+			}
 			default -> {
 				return false;
 			}
@@ -79,7 +83,8 @@ final class HoldDesks {
 			option("where", true, () -> HoldGuide.ask(player)),
 			option("finds", true, () -> HoldGuide.show(player, Place.FINDS)),
 			option("watch", true, () -> HoldGuide.show(player, Place.WATCH)),
-			option("warrant", true, () -> HoldGuide.show(player, Place.WARRANTS))));
+			option("warrant", true, () -> HoldGuide.show(player, Place.WARRANTS)),
+			option("files", true, () -> HoldGuide.show(player, Place.FILES))));
 	}
 
 	// ---------------------------------------------------------------- finds
@@ -173,7 +178,7 @@ final class HoldDesks {
 
 	// ---------------------------------------------------------------- warrants
 
-	private static boolean owes(ServerPlayer player) {
+	static boolean owes(ServerPlayer player) {
 		return PatrolLaw.fine(player, CRIME) > 0L;
 	}
 
