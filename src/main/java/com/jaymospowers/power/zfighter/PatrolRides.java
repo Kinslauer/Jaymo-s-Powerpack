@@ -3,7 +3,8 @@ package com.jaymospowers.power.zfighter;
 import com.jaymospowers.compat.Stacked;
 import com.jaymospowers.core.Loaded;
 import com.jaymospowers.power.arsenal.ArsenalStanding;
-import com.jaymospowers.power.zfighter.farwatch.FarwatchStation;
+import com.jaymospowers.power.zfighter.farwatch.hold.FarwatchHold;
+import com.jaymospowers.power.zfighter.farwatch.hold.HoldPlan;
 import com.jaymospowers.power.zfighter.others.WayOut;
 import com.jaymospowers.power.zfighter.others.WorldDoors;
 import com.jaymospowers.power.zfighter.pod.PodEntity;
@@ -95,7 +96,7 @@ public final class PatrolRides {
 	/** {@code player} holds up their card: a pod comes down for them, and takes them to the rock. */
 	static void up(ServerPlayer player) {
 		int now = player.level().getServer().getTickCount();
-		if (riding(player) || player.level().dimension() == SpaceFlight.DEEP_SPACE) {
+		if (riding(player) || player.level().dimension() == SpaceFlight.DEEP_SPACE || FarwatchHold.inside(player)) {
 			return;
 		}
 		if (now - LAST.getOrDefault(player.getUUID(), -AGAIN) < AGAIN) {
@@ -124,6 +125,8 @@ public final class PatrolRides {
 				ride.pod = pod;
 				ride.began = level.getServer().getTickCount();
 				player.startRiding(pod, true, true);
+				// (the hold's bay is there by the time they are)
+				FarwatchHold.ready(level.getServer(), HoldPlan.door());
 			} else {
 				RIDES.remove(player.getUUID(), ride);
 			}
@@ -143,7 +146,7 @@ public final class PatrolRides {
 		}
 	}
 
-	/** Up: once the pod's out of sight, they're in the rock's doorway. False when it's over. */
+	/** Up: once the pod's out of sight, they're in the hold's bay. False when it's over. */
 	private static boolean climbs(ServerPlayer player, Ride ride, int now) {
 		if (ride.pod == null) {
 			return now - ride.began < WAITS;
@@ -156,13 +159,9 @@ public final class PatrolRides {
 			return true;
 		}
 		player.stopRiding();
-		Vec3 door = FarwatchStation.ready(player.level().getServer());
-		ServerLevel space = player.level().getServer().getLevel(SpaceFlight.DEEP_SPACE);
-		if (space != null) {
-			player.teleportTo(space, door.x, door.y, door.z, Set.of(), 0.0F, 0.0F, true);
+		if (FarwatchHold.put(player, HoldPlan.door())) {
 			player.setDeltaMovement(Vec3.ZERO);
-			player.resetFallDistance();
-			space.playSound(null, door.x, door.y, door.z, SoundEvents.IRON_DOOR_CLOSE, SoundSource.NEUTRAL, 1.0F, 0.6F);
+			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.IRON_DOOR_CLOSE, SoundSource.NEUTRAL, 1.0F, 0.6F);
 		}
 		return false;
 	}

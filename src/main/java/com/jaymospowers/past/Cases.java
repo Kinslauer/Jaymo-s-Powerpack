@@ -13,6 +13,7 @@ import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.farwatch.FarwatchJoining;
 import com.jaymospowers.power.zfighter.farwatch.FarwatchTrial;
 import com.jaymospowers.power.zfighter.farwatch.PatrolCells;
+import com.jaymospowers.power.zfighter.farwatch.hold.FarwatchHold;
 import com.jaymospowers.power.zfighter.others.WayOut;
 import com.jaymospowers.power.zfighter.others.WorldDoors;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -444,7 +445,7 @@ public final class Cases {
 			: walked(player, Kind.HIDES, PastDays.near(player.getRandom().nextIntBetweenInclusive(first, last)), player.getRandom().nextInt());
 		return found.exceptionally(failed -> null).thenApplyAsync(past -> {
 			ResourceKey<Level> realm = Stacked.realm(player);
-			Case one = past != null ? past : home(player, realm == SpaceFlight.DEEP_SPACE ? Level.OVERWORLD : realm, player.getRandom());
+			Case one = past != null ? past : home(player, realm == SpaceFlight.DEEP_SPACE || realm == FarwatchHold.LEVEL ? Level.OVERWORLD : realm, player.getRandom());
 			stops(player, false);
 			on(player, one, desk(player).board());
 			if (past != null) {

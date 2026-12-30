@@ -1,6 +1,7 @@
 package com.jaymospowers.power.zfighter.farwatch.hold;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.power.zfighter.SpaceFlight;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -11,6 +12,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -43,6 +45,14 @@ public final class FarwatchHold {
 
 	public static Vec3 at(HoldPlan.Spot spot) {
 		return new Vec3(spot.x(), spot.y() + HoldLand.BASE, spot.z());
+	}
+
+	/** The land round {@code spot} is asked for: somebody's on their way there. */
+	public static void ready(MinecraftServer server, HoldPlan.Spot spot) {
+		ServerLevel level = server.getLevel(LEVEL);
+		if (level != null) {
+			level.getChunkSource().addTicketWithRadius(SpaceFlight.KEEP, ChunkPos.containing(BlockPos.containing(at(spot))), 3);
+		}
 	}
 
 	/** {@code player} is put down in it at {@code spot}. */

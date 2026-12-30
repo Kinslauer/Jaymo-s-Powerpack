@@ -273,7 +273,7 @@ public final class FarwatchJoining {
 	/** The same, saying {@code words} as they come. */
 	static boolean visit(ServerPlayer player, Farwatch.Who who, boolean fights, Component words) {
 		ServerLevel level = player.level();
-		if (level.dimension() == SpaceFlight.DEEP_SPACE && !FarwatchStation.inside(player) || !player.isAlive() || player.isSpectator()) {
+		if (level.dimension() == SpaceFlight.DEEP_SPACE || FarwatchStation.inside(player) || !player.isAlive() || player.isSpectator()) {
 			return false;
 		}
 		Vec3 at = null;

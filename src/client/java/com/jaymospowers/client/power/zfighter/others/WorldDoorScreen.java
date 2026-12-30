@@ -90,6 +90,7 @@ final class WorldDoorScreen extends Screen {
 			case "jaymospowers:wroth" -> Items.BASALT;
 			case "jaymospowers:aether" -> Items.FEATHER;
 			case "jaymospowers:candlehall" -> Items.CANDLE;
+			case "jaymospowers:farwatch_hold" -> Items.BELL;
 			case "time city" -> Items.IRON_BARS;
 			case "time tink" -> Items.SPYGLASS;
 			case "time long" -> Items.SHIELD;

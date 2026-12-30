@@ -2,12 +2,11 @@ package com.jaymospowers.power.zfighter;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.past.Cases;
-import com.jaymospowers.power.zfighter.farwatch.FarwatchStation;
-import com.jaymospowers.power.zfighter.farwatch.PatrolQuarters;
+import com.jaymospowers.power.zfighter.farwatch.hold.FarwatchHold;
+import com.jaymospowers.power.zfighter.farwatch.hold.HoldPlan;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
-import java.util.Set;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.ChatFormatting;
@@ -27,7 +26,7 @@ import org.jspecify.annotations.Nullable;
  * work your way up to Farwatcher"; his picks: "a bunk in the rock below the hall on the first morning", and "a partner flies you down to the
  * Overworld, helps you make an easy arrest near a town, then you're free").
  * <ul>
- * <li>They wake by a bunk under the hall with the sun in the window, a Rookie in uniform with a warrant card and a baton. Anybody who takes the same
+ * <li>They wake by a bunk in the Patrol's hall with the sun in the window, a Rookie in uniform with a warrant card and a baton. Anybody who takes the same
  * road soon after wakes at the next bunk, and is flown to the same town.</li>
  * <li>Their partner's in the room, and flies them down when they're ready ({@link #goes}).</li>
  * <li>Down there it's an ordinary case of the board's ({@link Cases#first}), about somebody who's no great trouble. With that closed they're given the
@@ -72,16 +71,12 @@ public final class PatrolStart {
 
 	/** (From {@link ZFighterStarts}, behind the loading screen) {@code player} wakes in the bunks; {@code town} is the one they'll be flown to. */
 	static boolean land(MinecraftServer server, ServerPlayer player, BlockPos town) {
-		ServerLevel space = server.getLevel(SpaceFlight.DEEP_SPACE), over = server.overworld();
+		ServerLevel space = server.getLevel(FarwatchHold.LEVEL), over = server.overworld();
 		if (space == null) {
 			return false;
 		}
-		FarwatchStation.ready(server);
-		BlockPos c = FarwatchStation.centre(server);
-		int bunk = (int) space.players().stream().filter(other -> other != player && other.position().distanceTo(PatrolQuarters.aisle(c)) < ROOM).count() % BUNKS;
-		Vec3 at = PatrolQuarters.bunk(c, bunk);
-		player.teleportTo(space, at.x, at.y, at.z, Set.of(), PatrolQuarters.window(c), 0.0F, true);
-		player.resetFallDistance();
+		int bunk = (int) space.players().stream().filter(other -> other != player && other.position().distanceTo(FarwatchHold.at(HoldPlan.bunks())) < ROOM).count() % BUNKS;
+		FarwatchHold.put(player, HoldPlan.bunk(bunk));
 		player.setDeltaMovement(Vec3.ZERO);
 		long now = over.getGameTime();
 		Town last = over.getAttached(TOWN);
@@ -92,22 +87,22 @@ public final class PatrolStart {
 		PatrolDress.issue(player, 0);
 		ZFighterSagas.give(player, new ItemStack(ZFighterPatrol.LICENSE));
 		ZFighterSagas.give(player, new ItemStack(PatrolBaton.ITEM));
-		ZFighterOpenings.afterBegin(player, () -> wakes(player, c));
+		ZFighterOpenings.afterBegin(player, () -> wakes(player));
 		return true;
 	}
 
 	/** They've begun: the sun in the window, then them; and their partner has something to say. */
-	private static void wakes(ServerPlayer player, BlockPos c) {
-		if (player.isRemoved() || !player.hasAttached(FIRST) || player.level().dimension() != SpaceFlight.DEEP_SPACE) {
+	private static void wakes(ServerPlayer player) {
+		if (player.isRemoved() || !player.hasAttached(FIRST) || !FarwatchHold.inside(player)) {
 			return;
 		}
 		PatrolLaw.givePartner(player);
 		LivingEntity man = ZFighterPatrolBeats.partnerOf(player);
-		Vec3 aisle = PatrolQuarters.aisle(c);
+		Vec3 aisle = FarwatchHold.at(HoldPlan.bunks());
 		if (man != null) {
 			man.teleportTo(aisle.x, aisle.y, aisle.z);
 		}
-		float yaw = PatrolQuarters.window(c);
+		float yaw = HoldPlan.bunks().yaw();
 		Vec3 out = Vec3.directionFromRotation(0.0F, yaw), you = player.position();
 		double eyes = player.getDimensions(Pose.STANDING).eyeHeight();
 		Vec3 in = aisle.add(0.0, eyes, 0.0), glass = in.add(out.scale(3.0));
@@ -144,7 +139,7 @@ public final class PatrolStart {
 	/** {@code player} is flown down to the first one, by their partner or whoever's at the desk. */
 	static void goes(ServerPlayer player, @Nullable LivingEntity man) {
 		First first = player.getAttached(FIRST);
-		if (first == null || first.down() || PatrolRides.riding(player) || player.level().dimension() != SpaceFlight.DEEP_SPACE) {
+		if (first == null || first.down() || PatrolRides.riding(player) || !FarwatchHold.inside(player)) {
 			return;
 		}
 		if (man != null) {
@@ -191,6 +186,6 @@ public final class PatrolStart {
 
 	/** (An operator's) as if {@code player} had just taken this road, to a town where they are now. */
 	public static boolean begin(ServerPlayer player) {
-		return land(player.level().getServer(), player, player.level().dimension() == SpaceFlight.DEEP_SPACE ? player.level().getServer().overworld().getRespawnData().pos() : player.blockPosition());
+		return land(player.level().getServer(), player, player.level().dimension() == SpaceFlight.DEEP_SPACE || FarwatchHold.inside(player) ? player.level().getServer().overworld().getRespawnData().pos() : player.blockPosition());
 	}
 }

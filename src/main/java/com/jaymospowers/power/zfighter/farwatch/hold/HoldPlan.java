@@ -1582,8 +1582,9 @@ public final class HoldPlan {
 		// and one in the last bunk room
 		fill(105, 1, 22, 105, 2, 22, Stuff.AIR);
 		for (int z = 19; z <= 25; z++) {
-			for (int y = 2; y <= 5; y++) {
-				for (int x = 106; x <= X; x++) {
+			for (int x = 106; x <= X; x++) {
+				// (wider as it goes, up to where the sun is)
+				for (int y = 2; y <= 5 + (x - 106) / 3; y++) {
 					set(x, y, z, x == 106 ? Stuff.GLASS : Stuff.AIR);
 				}
 			}
