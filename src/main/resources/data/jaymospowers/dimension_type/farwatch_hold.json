@@ -14,10 +14,10 @@
       }
     },
     "minecraft:gameplay/bed_rule": {
-      "can_set_spawn": "never",
+      "can_set_spawn": "always",
       "can_sleep": "never",
       "error_message": {
-        "translate": "block.minecraft.bed.no_sleep"
+        "translate": "hold.jaymospowers.bed"
       }
     },
     "minecraft:gameplay/nether_portal_spawns_piglin": false,

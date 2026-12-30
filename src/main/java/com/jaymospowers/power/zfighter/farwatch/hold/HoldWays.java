@@ -255,6 +255,7 @@ public final class HoldWays {
 				case WORKSHOP -> new Spot(-42.5, HoldPlan.UPPER + 1.0, 0.5, 90.0F);
 				case GARDEN -> new Spot(0.5, HoldPlan.GARDEN_FLOOR + 1.0, HoldPlan.GARDEN_Z - 20.5, 0.0F);
 				case TRAINING -> new Spot(0.5, HoldPlan.TRAINING + 1.0, 12.5, 180.0F);
+				// (whoever asks is shown their own: HoldGuide)
 				case ROOMS -> HoldPlan.own(0);
 				case FINDS -> new Spot(6.5, 1.0, HoldPlan.HALL_FRONT + 12.5, 0.0F);
 				case WATCH -> new Spot(-5.5, 1.0, HoldPlan.HALL_FRONT + 12.5, 0.0F);

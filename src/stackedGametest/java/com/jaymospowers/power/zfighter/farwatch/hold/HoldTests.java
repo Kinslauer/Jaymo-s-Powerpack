@@ -289,6 +289,44 @@ public final class HoldTests {
 		});
 	}
 
+	/** Everyone who comes has a room with their name by it and frames on its wall; a blow on the training floor's only a touch; and whoever goes down is carried to a bed. */
+	@GameTest(maxTicks = 700)
+	public void theRoomsAreForYou(final GameTestHelper helper) {
+		final ServerLevel hold = helper.getLevel().getServer().getLevel(FarwatchHold.LEVEL);
+		for (int cx = -2; cx <= 1; cx++) {
+			for (int cz = -2; cz <= 1; cz++) {
+				hold.getChunk(cx, cz);
+			}
+		}
+		for (int i = 0; i < HoldRooms.MANY; i++) {
+			check(helper, hold.getBlockState(HoldRooms.sign(i)).isAir(), "there's something where room %s's name goes: %s", i, hold.getBlockState(HoldRooms.sign(i)));
+			HoldRooms.ready(hold, i, "Somebody");
+			check(helper, hold.getBlockState(HoldRooms.sign(i)).is(Blocks.DARK_OAK_WALL_SIGN) && hold.getBlockState(HoldRooms.sign(i)).canSurvive(hold, HoldRooms.sign(i)), "room %s should have a name by it", i);
+			for (final BlockPos pos : HoldRooms.frames(i)) {
+				check(helper, hold.getBlockState(pos).isAir() && hold.getBlockState(pos.west(HoldRooms.sign(i).getX() > 0 ? 1 : -1)).isSolid(), "there's no wall for a frame at %s", pos);
+			}
+		}
+		for (int i = 0; i < 6; i++) {
+			hold.getChunkAt(BlockPos.containing(FarwatchHold.at(HoldSickBay.bed(i))));
+			check(helper, hold.noCollision(AABB.ofSize(FarwatchHold.at(HoldSickBay.bed(i)).add(0.0, 0.95, 0.0), 0.6, 1.8, 0.6)), "there's no room by bed %s", i);
+		}
+		final ServerPlayer one = helper.makeMockServerPlayerInLevel(), other = helper.makeMockServerPlayerInLevel();
+		FarwatchHold.put(one, new Spot(-4.5, HoldPlan.TRAINING + 1.0, 0.5, 0.0F));
+		FarwatchHold.put(other, new Spot(-3.5, HoldPlan.TRAINING + 1.0, 0.5, 0.0F));
+		check(helper, HoldSpar.on(one) && HoldSpar.on(other), "they should be on the training floor, not at %s", one.position());
+		helper.runAfterDelay(80, () -> {
+			final float health = other.getHealth();
+			other.hurtServer(hold, hold.damageSources().playerAttack(one), 9.0F);
+			check(helper, other.getHealth() == health && HoldSpar.touches(one, other) == 1 && HoldSpar.touches(other, one) == 0, "it should be a touch and nothing worse: %s health, %s touches",
+				other.getHealth(), HoldSpar.touches(one, other));
+			HoldSickBay.carried(hold, one);
+			check(helper, one.getY() - HoldLand.BASE > HoldPlan.UPPER && one.getX() > 38.0, "they should come round in the sick bay, not at %s", one.position());
+			one.discard();
+			other.discard();
+			helper.succeed();
+		});
+	}
+
 	private static ItemStack item(final String id) {
 		return new ItemStack(BuiltInRegistries.ITEM.getValue(JaymosPowers.id(id)));
 	}
