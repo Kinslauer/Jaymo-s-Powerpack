@@ -21579,3 +21579,7 @@ And the people you free from the cells can tell you what it has to do with the B
 - **A uniform for each rank** (Kingdoms draws it): a patrolman steps out of his pod dressed for his rank (`ZFighterPatrol.setRank`, `PatrolDress`), a partner as an Officer, a called Commander in the dark plate. A player gets theirs as they are sworn in and changes with each promotion if they have one on; anyone in the Patrol can ask a patrolman for a spare.
 - **The posts** over the Moon, Rustfall and Glacia have the Farwatch's star lit over their mast.
 - Without Kingdoms or MCA nobody is dressed. Built; not played.
+
+## 0.40.74 (2026-12-30): The Parthenon is now called Perfection (#4467)
+
+The machine star's name is Perfection wherever you see it: in the sky, on the star map, from the pod and in every message. The operator command is `/perfection` now. Nothing else about it has changed.
