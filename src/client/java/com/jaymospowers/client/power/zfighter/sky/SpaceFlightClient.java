@@ -82,6 +82,7 @@ public final class SpaceFlightClient {
 		FarShoreSky.init();
 		com.jaymospowers.client.power.web.ReefLight.init();
 		HollowSky.init();
+		ShellSky.init();
 		com.jaymospowers.client.power.zfighter.farshore.ShoreBeastRenderer.init();
 		com.jaymospowers.client.power.zfighter.wroth.WrothTakenClient.register();
 		ClientPlayNetworking.registerGlobalReceiver(SpaceFlight.Seamless.TYPE, (payload, ctx) -> {
