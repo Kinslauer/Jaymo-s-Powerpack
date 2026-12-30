@@ -27,7 +27,9 @@ public enum OuterKind {
 	/** Trees that hold up the sky. */
 	GROVE("grove", ZFighterSpace.VERDANT, 0x2A5A2E, 0x5A7A38, 0x1E4A5A, 0xD8ECD0),
 	/** A sea shut in under one great shell of ice. */
-	GLASS("glass", ZFighterSpace.GLACIA, 0xB8E0F4, 0xE4F6FF, 0x2A6AA0, 0xFFFFFF);
+	GLASS("glass", ZFighterSpace.GLACIA, 0xB8E0F4, 0xE4F6FF, 0x2A6AA0, 0xFFFFFF),
+	/** Ground that thinks ({@link OuterMind}): long mossy folds, and something pink that glows between them. */
+	LIVING("living", ZFighterSpace.VERDANT, 0x5E9C56, 0x9CC888, 0xF0A0B8, 0xFFF2F6);
 
 	public final String key;
 	/** The nearest thing to it among our own worlds, for the rocks adrift round it. */

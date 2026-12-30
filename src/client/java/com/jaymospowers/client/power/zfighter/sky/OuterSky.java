@@ -120,6 +120,8 @@ final class OuterSky {
 			case ICE, GLASS -> Math.abs((kind == OuterKind.GLASS ? land : rough) - 0.5F) < 0.03F ? sea : HighSkyClient.mix(high, low, land * 0.7F + rough * 0.3F);
 			case MARSH -> rough < 0.5F ? sea : HighSkyClient.mix(low, high, land);
 			case CORAL -> rough > 0.62F && land > 0.5F ? high : HighSkyClient.mix(sea, low, land);
+			// (its folds)
+			case LIVING -> Math.abs((land * 7.0F) % 1.0F - 0.5F) < 0.09F ? sea : HighSkyClient.mix(low, high, rough);
 			case BLOSSOM, GROVE, SLIME -> land < 0.36F ? sea : HighSkyClient.mix(low, high, rough);
 			default -> land < 0.45F ? HighSkyClient.mix(sea, 0x000000, 0.2F * rough) : HighSkyClient.mix(low, high, rough);
 		};

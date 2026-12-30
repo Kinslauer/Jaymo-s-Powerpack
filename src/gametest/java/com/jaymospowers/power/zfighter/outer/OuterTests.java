@@ -188,4 +188,30 @@ public final class OuterTests {
 			helper.succeed();
 		});
 	}
+
+	@GameTest
+	public void ommerTakesWhatItWantsAndRemembers(final GameTestHelper helper) {
+		final net.minecraft.server.level.ServerPlayer player = com.jaymospowers.fight.MonsterBlowTests.real(helper);
+		final float health = player.getMaxHealth();
+		int brought = 0;
+		for (int which = OuterMinds.wanted(player); which >= 0; which = OuterMinds.wanted(player)) {
+			OuterMinds.given(player, which);
+			check(helper, OuterMinds.seen(player) == brought, "it can't be given what they haven't got");
+			player.getInventory().add(new net.minecraft.world.item.ItemStack(OuterMinds.item(which)));
+			OuterMinds.given(player, which);
+			brought++;
+			check(helper, OuterMinds.seen(player) == brought, "it should have seen %s, not %s", brought, OuterMinds.seen(player));
+			check(helper, player.getInventory().contains(stack -> stack.is(OuterMinds.CUTTING)) == brought >= 3, "the cutting comes with the third, not at %s", brought);
+		}
+		check(helper, brought == 8 && player.getMaxHealth() > health + 3.9F, "all eight leave two hearts: %s, %s to %s", brought, health, player.getMaxHealth());
+		player.setHealth(3.0F);
+		OuterMinds.whole(player);
+		check(helper, player.getHealth() == player.getMaxHealth(), "a rest should make them whole, not %s", player.getHealth());
+		OuterMinds.hurts(player, 100);
+		check(helper, !OuterMinds.cross(player) && OuterMinds.sore(player) == 100, "sore isn't cross: %s", OuterMinds.sore(player));
+		OuterMinds.hurts(player, 60);
+		check(helper, OuterMinds.cross(player), "that should be more than it'll have");
+		helper.getLevel().getServer().getPlayerList().remove(player);
+		helper.succeed();
+	}
 }

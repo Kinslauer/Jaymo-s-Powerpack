@@ -55,7 +55,9 @@ public enum OuterWorld {
 	CORALLION("corallion", Galaxy.TESSALY, OuterKind.CORAL, 320.0, 3600.0, -420.0, 135.0, 0.95, 0),
 	THE_REGENT("the_regent", Galaxy.CROWN, OuterKind.GIANT, 145.0, 5600.0, 200.0, 310.0, 1.4, 4),
 	ELDERBOUGH("elderbough", Galaxy.CROWN, OuterKind.GROVE, 20.0, 4100.0, -260.0, 145.0, 0.7, 0),
-	UNDERGLASS("underglass", Galaxy.CROWN, OuterKind.GLASS, 265.0, 5200.0, 420.0, 130.0, 0.9, 0);
+	UNDERGLASS("underglass", Galaxy.CROWN, OuterKind.GLASS, 265.0, 5200.0, 420.0, 130.0, 0.9, 0),
+	/** The one that's alive ({@link OuterMind}). */
+	OMMER("ommer", Galaxy.TESSALY, OuterKind.LIVING, 170.0, 5300.0, 520.0, 160.0, 0.85, 0);
 
 	/** Where all of them are. */
 	public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, JaymosPowers.id("outer_worlds"));

@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
  * <li><b>Coral</b>: a shallow sea, reef all over its bed, and sandy islets.</li>
  * <li><b>Grove</b>: trees as thick as houses and a hundred blocks tall, each hollow at the foot, and a wood under them.</li>
  * <li><b>Glass</b>: a shell of ice over a deep dark sea, cracked through here and there.</li>
+ * <li><b>Living</b>: folds of moss with something pink and glowing down between them, and eyes that look up.</li>
  * </ul>
  */
 final class OddLand extends OuterLand {
@@ -27,7 +28,8 @@ final class OddLand extends OuterLand {
 		PETALS = Pen.block("pink_petals").setValue(BlockStateProperties.FLOWER_AMOUNT, 4), FEW = Pen.block("pink_petals"), CHERRY_LOG = Pen.block("cherry_log"), CHERRY_LEAF = Pen.block("cherry_leaves"),
 		CLUSTER = Pen.block("amethyst_cluster"), BUDS = Pen.block("large_amethyst_bud"), VIOLET = Pen.block("purple_stained_glass"), SEAGRASS = Pen.block("seagrass"), PICKLE = Pen.block("sea_pickle"),
 		LANTERN = Pen.block("sea_lantern"), PRISMARINE = Pen.block("prismarine"), DARK_OAK = Pen.block("dark_oak_log"), DARK_WOOD = Pen.block("dark_oak_wood"), DARK_LEAF = Pen.block("dark_oak_leaves"),
-		OAK_LEAF = Pen.block("oak_leaves"), AZALEA = Pen.block("flowering_azalea_leaves"), LAYER = Pen.block("snow"), CRYING = Pen.block("crying_obsidian"), DIAMONDS = Pen.block("deepslate_diamond_ore");
+		OAK_LEAF = Pen.block("oak_leaves"), AZALEA = Pen.block("flowering_azalea_leaves"), LAYER = Pen.block("snow"), PINK = Pen.block("stripped_cherry_wood"), ROOTED = Pen.block("rooted_dirt"), QUARTZ = Pen.block("smooth_quartz"), PALE_WOOD = Pen.block("stripped_pale_oak_wood"),
+		BUSH = Pen.block("flowering_azalea"), CRYING = Pen.block("crying_obsidian"), DIAMONDS = Pen.block("deepslate_diamond_ore");
 	private static final String[] REEFS = {"tube", "brain", "bubble", "fire", "horn"};
 	private static final BlockState[] REEF = new BlockState[REEFS.length], TWIGS = new BlockState[REEFS.length], FANS = new BlockState[REEFS.length];
 
@@ -97,6 +99,7 @@ final class OddLand extends OuterLand {
 			}
 			case GROVE -> (int) Math.round(57.0 + this.broad(1, x / 170.0, z / 170.0) * 28.0 + 2.0 * this.soft(4, x / 17.0, z / 17.0));
 			case GLASS -> this.cracked(x, z) ? this.bed(x, z) : this.shell(x, z);
+			case LIVING -> (int) Math.round(58.0 + 30.0 * this.broad(1, x / 210.0, z / 210.0) + 11.0 * ease(this.fold(x, z) * 1.5));
 			default -> super.ground(x, z);
 		};
 	}
@@ -196,6 +199,12 @@ final class OddLand extends OuterLand {
 		return cell[2] < WALL ? high + 1 : full == 2 ? high - 6 : full == 1 ? high - 1 : high;
 	}
 
+	/** How far up out of the crease between two folds a place is: 0 down in it, 1 on top. */
+	private double fold(int x, int z) {
+		double f = 6.0 * (this.soft(370, x / 105.0, z / 105.0) * 0.78 + this.soft(371, x / 44.0, z / 44.0) * 0.22);
+		return Math.abs(2.0 * (f - Math.floor(f)) - 1.0);
+	}
+
 	private boolean cracked(int x, int z) {
 		return this.line(340, x / 260.0, z / 260.0, 0.02) < 0.55;
 	}
@@ -233,6 +242,10 @@ final class OddLand extends OuterLand {
 				}
 				yield deep < 3 ? REEF[this.reef(x, z)] : deep < 7 ? CALCITE : rock;
 			}
+			case LIVING -> {
+				double fold = this.fold(x, z);
+				yield fold < 0.16 ? deep == 0 && fold < 0.07 && this.at(372, x, z) < 0.5 ? PEARL : deep < 12 ? PINK : rock : deep == 0 ? patch > 0.62 ? GRASS : MOSS : deep < 3 ? ROOTED : deep < 14 ? PINK : rock;
+			}
 			case GROVE -> deep == 0 ? y < SEA ? CLAY : patch < 0.4 ? PODZOL : patch < 0.55 ? MOSS : GRASS : deep < 5 ? DIRT : rock;
 			default -> rock;
 		};
@@ -255,6 +268,7 @@ final class OddLand extends OuterLand {
 			case SLIME -> roll < 0.3 ? SLIME : roll < 0.33 ? VERDANT : null;
 			case HONEY -> roll < 0.3 ? HONEY : roll < 0.33 ? OCHRE : null;
 			case SHARD -> roll < 0.4 ? AMETHYST : roll < 0.5 ? CALCITE : null;
+			case LIVING -> roll < 0.3 ? MOSS : roll < 0.34 ? PEARL : null;
 			case BLOSSOM, GROVE -> roll < 0.5 ? MOSS : null;
 			default -> null;
 		};
@@ -287,6 +301,7 @@ final class OddLand extends OuterLand {
 			case SHARD -> new Vein[] {vein("diamond", 8.0, 7, -58, 40), vein("redstone", 14.0, 9, -58, 50), vein("lapis", 10.0, 8, -50, 60), vein("emerald", 4.0, 4, -40, 60)};
 			case CORAL -> new Vein[] {vein("copper", 16.0, 13, -20, 45), vein("gold", 8.0, 8, -50, 30), vein("lapis", 10.0, 9, -50, 40), vein("iron", 6.0, 8, -40, 45)};
 			case GROVE -> new Vein[] {vein("coal", 17.0, 14, 0, 70), vein("iron", 13.0, 10, -40, 70), vein("emerald", 6.0, 5, -40, 70), vein("copper", 8.0, 11, -10, 70)};
+			case LIVING -> new Vein[] {vein("emerald", 9.0, 5, -40, 50), vein("lapis", 8.0, 8, -50, 40), vein("iron", 8.0, 9, -40, 50), vein("redstone", 8.0, 8, -58, 30)};
 			case GLASS -> new Vein[] {vein("diamond", 9.0, 7, -58, 30), vein("lapis", 12.0, 9, -50, 50), vein("gold", 6.0, 8, -50, 40), vein("iron", 8.0, 9, -40, 50)};
 			default -> super.veins();
 		};
@@ -419,6 +434,11 @@ final class OddLand extends OuterLand {
 					pen.set(x, top + 1, z, DRY);
 				}
 			}
+			case LIVING -> {
+				if (roll < 0.4 && !bare && this.fold(x, z) > 0.2) {
+					pen.set(x, top + 1, z, roll < 0.16 ? CARPET : roll < 0.26 ? FEW : roll < 0.29 ? BUSH : roll < 0.3 ? FIREFLIES : FERN);
+				}
+			}
 			case GROVE -> {
 				if (top > SEA && roll < 0.5 && !bare) {
 					pen.set(x, top + 1, z, roll < 0.24 ? FERN : roll < 0.3 ? CARPET : roll < 0.315 ? FIREFLIES : roll < 0.33 ? BROWN_SHROOM : SHORT);
@@ -499,12 +519,56 @@ final class OddLand extends OuterLand {
 					}
 				});
 			}
+			case LIVING -> {
+				this.each(pen, 60, 23, 6, 0.4, (x, top, z, cx, cz) -> {
+					if (this.fold(x, z) > 0.45) {
+						int tall = 5 + (int) (6 * this.at(63, cx, cz));
+						this.tree(pen, x, top, z, PALE_WOOD, this.at(65, cx, cz) < 0.5 ? AZALEA : CHERRY_LEAF, tall, 2.6 + 1.4 * this.at(64, cx, cz), 0.8);
+					}
+				});
+				// (what it feels with: a stalk up out of a crease, and a light at the end)
+				this.each(pen, 80, 31, 2, 0.6, (x, top, z, cx, cz) -> {
+					if (this.fold(x, z) < 0.3) {
+						int tall = 6 + (int) (12 * this.at(83, cx, cz));
+						for (int y = 1; y <= tall; y++) {
+							pen.set(x, top + y, z, y == tall ? PEARL : PINK);
+						}
+						for (int i = 0; i < 4; i++) {
+							pen.set(x + (i == 0 ? 1 : i == 1 ? -1 : 0), top + tall - 1, z + (i == 2 ? 1 : i == 3 ? -1 : 0), PINK);
+						}
+					}
+				});
+				this.each(pen, 70, 140, 20, 0.7, (x, top, z, cx, cz) -> this.eye(pen, x, top, z, this.at(73, cx, cz) * Math.PI, this.at(74, cx, cz)));
+			}
 			case GLASS -> this.each(pen, 60, 44, 7, 0.35, (x, top, z, cx, cz) -> {
 				if (top > SHELL) {
 					this.spike(pen, x, top, z, 5.0 + 24.0 * Math.pow(this.at(63, cx, cz), 2.0), BLUE, PACKED);
 				}
 			});
 			default -> {
+			}
+		}
+	}
+
+	/** One of its eyes, looking up, with a lid of moss each side, turned {@code turn}. */
+	private void eye(Pen pen, int px, int top, int pz, double turn, double hue) {
+		double c = Math.cos(turn), s = Math.sin(turn);
+		BlockState iris = hue < 0.34 ? Pen.block("warped_wart_block") : hue < 0.67 ? Pen.block("honeycomb_block") : Pen.block("amethyst_block");
+		for (int dx = -19; dx <= 19; dx++) {
+			for (int dz = -19; dz <= 19; dz++) {
+				double u = dx * c + dz * s, v = dz * c - dx * s, r = Math.hypot(u, v), open = Math.abs(v) / (9.0 * Math.max(0.0, 1.0 - u * u / 256.0) + 0.01);
+				int x = px + dx, z = pz + dz;
+				if (Math.abs(u) > 16.0 || open > 1.7) {
+					continue;
+				}
+				boolean in = open <= 1.0;
+				int high = top + (int) Math.round(in ? 4.0 * Math.sqrt(Math.max(0.0, 1.0 - r * r / 290.0)) : 6.0 - 7.0 * (open - 1.0));
+				for (int y = high - 9; y <= high; y++) {
+					pen.set(x, y, z, in ? y < high - 1 ? QUARTZ : r < 2.6 ? OBSIDIAN : r < 6.6 ? iris : QUARTZ : y == high ? MOSS : PINK);
+				}
+				for (int y = high + 1; y < top + 24; y++) {
+					pen.set(x, y, z, Pen.AIR);
+				}
 			}
 		}
 	}

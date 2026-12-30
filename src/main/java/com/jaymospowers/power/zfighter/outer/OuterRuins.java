@@ -73,6 +73,7 @@ final class OuterRuins {
 			case CORAL -> new String[] {"dark_prismarine", "prismarine_bricks", "sea_lantern"};
 			case GROVE -> new String[] {"stripped_dark_oak_wood", "mossy_cobblestone", "shroomlight"};
 			case GLASS -> new String[] {"prismarine_bricks", "packed_ice", "sea_lantern"};
+			case LIVING -> new String[] {"polished_tuff", "mossy_cobblestone", "pearlescent_froglight"};
 		};
 		this.main = Pen.block(of[0]);
 		this.worn = Pen.block(of[1]);

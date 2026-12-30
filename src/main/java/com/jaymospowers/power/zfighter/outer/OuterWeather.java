@@ -112,6 +112,7 @@ public final class OuterWeather {
 			case SHARD -> new Spell[] {Spell.LIGHTNING};
 			case CORAL -> new Spell[] {Spell.DOWNPOUR, Spell.WIND};
 			case GROVE -> new Spell[] {Spell.MIST, Spell.DOWNPOUR};
+			case LIVING -> new Spell[] {Spell.PETALS, Spell.MIST};
 		};
 	}
 
