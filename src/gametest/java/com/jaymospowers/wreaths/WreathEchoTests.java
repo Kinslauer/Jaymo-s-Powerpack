@@ -29,6 +29,8 @@ public final class WreathEchoTests {
 
 	private static ServerPlayer leaves(final GameTestHelper helper, final WreathEcho.Job job) {
 		final ServerPlayer player = MonsterBlowTests.real(helper);
+		// (a creative player's wreath isn't the world's, so these leave the nine as they were, and each may have the same)
+		player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
 		player.setPos(helper.absoluteVec(new Vec3(2.5, 1.0, 2.5)));
 		final List<ItemStack> worn = new ArrayList<>(Baubles.worn(player));
 		worn.set(0, new ItemStack(SigilWreaths.item(SigilWreath.MERCY)));
@@ -46,11 +48,6 @@ public final class WreathEchoTests {
 	private static void done(final GameTestHelper helper, final ServerPlayer player) {
 		WreathEchoes.back(player.getUUID());
 		check(helper, WreathEchoes.of(player) == null, "it should go back");
-		// (worn this long it's the one the world remembers: for whichever test comes next it was never out)
-		final java.util.UUID mine = SigilWreaths.idOf(Baubles.worn(player).get(0));
-		if (mine != null && mine.equals(SigilWreaths.one(helper.getLevel().getServer(), SigilWreath.MERCY))) {
-			SigilWreaths.remember(helper.getLevel().getServer(), SigilWreath.MERCY, null);
-		}
 		helper.getLevel().getServer().getPlayerList().remove(player);
 	}
 
@@ -78,7 +75,7 @@ public final class WreathEchoTests {
 		});
 	}
 
-	@GameTest(maxTicks = 600)
+	@GameTest(maxTicks = 400)
 	public void itBringsInTheCropAndPlantsItAgain(final GameTestHelper helper) {
 		final BlockPos chest = new BlockPos(1, 1, 1), crop = new BlockPos(5, 2, 5);
 		// (three, as one may give only the carrot that goes back in the ground)
