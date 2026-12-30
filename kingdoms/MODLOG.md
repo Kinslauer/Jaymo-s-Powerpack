@@ -32517,3 +32517,9 @@ When a stripped world hangs over the Overworld, townsfolk asked whether anyone l
 
 - Light Bolts, Shield of Light and Slip Aside, with any sigil wreath (they come with Powers).
 - Built; not played.
+
+## 0.27.72 (2026-12-30): a Waydial drive in a star engine (#4503)
+
+- A star engine takes one of Jaymo's Powers' Waydial drives: use it on the engine, ashore or aboard. Sneak with an empty hand to take it out
+  again. Breaking the engine gives both back, and a ship raised from plans round it keeps it.
+- Built; not played.
