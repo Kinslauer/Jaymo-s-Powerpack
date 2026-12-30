@@ -3,6 +3,7 @@ package com.jaymospowers.power.zfighter.farshore;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.farshore.wakes.LongboneDig;
 import com.jaymospowers.power.zfighter.farshore.wakes.LongboneRun;
+import com.jaymospowers.power.zfighter.farshore.wakes.LongboneShelter;
 import com.jaymospowers.power.zfighter.farwatch.ShoreWatch;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -54,6 +55,13 @@ final class FarShoreCommand {
 						return 1;
 					}
 					c.getSource().sendFailure(Component.literal("Stand at Longbone's dig (/farshore dig), and not while it's waking or somebody's running already."));
+					return 0;
+				}))
+				.then(Commands.literal("hand").executes(c -> {
+					if (LongboneShelter.begins(c.getSource().getPlayerOrException(), false)) {
+						return 1;
+					}
+					c.getSource().sendFailure(Component.literal("Stand at Longbone's dig (/farshore dig), and not while it's waking or anything else is going on there."));
 					return 0;
 				}))
 				.then(Commands.literal("lay").executes(c -> {

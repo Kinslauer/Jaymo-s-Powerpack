@@ -14,6 +14,8 @@ public final class LongboneSounds {
 	public static final SoundEvent CLICK = register("click"), THUMP = register("thump"), RUBBLE = register("rubble");
 	/** Out on the hide: the wind over it, and the ribs taking its weight. */
 	public static final SoundEvent WIND = register("wind"), CREAK = register("creak");
+	/** Its hand: shutting, opening, and one finger of it coming down on something. */
+	public static final SoundEvent CLOSE = register("close"), OPEN = register("open"), FLICK = register("flick");
 
 	private LongboneSounds() {
 	}

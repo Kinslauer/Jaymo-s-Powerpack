@@ -5608,6 +5608,30 @@
 			}
 		]
 	},
+	"longbone.close": {
+		"subtitle": "subtitles.jaymospowers.longbone.close",
+		"sounds": [
+			{
+				"name": "jaymospowers:longbone/close_1"
+			}
+		]
+	},
+	"longbone.open": {
+		"subtitle": "subtitles.jaymospowers.longbone.open",
+		"sounds": [
+			{
+				"name": "jaymospowers:longbone/open_1"
+			}
+		]
+	},
+	"longbone.flick": {
+		"subtitle": "subtitles.jaymospowers.longbone.flick",
+		"sounds": [
+			{
+				"name": "jaymospowers:longbone/flick_1"
+			}
+		]
+	},
 	"longbone.creak": {
 		"subtitle": "subtitles.jaymospowers.longbone.creak",
 		"sounds": [

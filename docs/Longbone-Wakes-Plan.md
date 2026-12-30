@@ -24,7 +24,7 @@ dragon's bones protruding", and settled on **Longbone**, on the Far Shore ("yes 
 | **1** | The dig, the breathing hill, the click, the eye, talk before and after, the replay | Built, not played |
 | 2 | Moving land on a small test piece: two players stand on it and turn with it | Built (`farshore/land/`, ops: `/movingland`), ridden by pigs in game tests; no player on it yet |
 | 3 | The run along its back, ahead of a swell in the ground | Built, not played (`wakes/LongboneRun`, `ShoreSwell`): Wendle asks for help, it flinches, and you run to the big rib |
-| 4 | The hand: it closes round you to keep the rocks off, and what lived in the wound comes | |
+| 4 | The hand: it closes round you to keep the rocks off, and what lived in the wound comes | Built, not played (`wakes/LongboneShelter`, `land/LandHand`) |
 | 5 | The splinter: Wendle's broken bit, got out with Longbone's help | |
 | 6 | From space: the whole world turns over | |
 | 7 | After: who was there is remembered; the crew stay or go | |
@@ -50,8 +50,22 @@ Step 1 leaves the hook for the rest: the drill's bit snapped off in it, and Wend
 - **Flying or jumping over it** isn't stopped. Somebody who can fly isn't in any danger from the ground.
 - **Ops:** `/farshore dig run` (the whole of it, from the dig), `swell` and `chase` (one swell, on any bare hide).
 
+## How step 4 works
+Andy settled that the hand closes round you, keeps the rocks off, and that what lived in the wound comes. The rest here is Claude's choice, for Andy
+to change once it's played.
+- **What starts it:** hauling didn't work ("I think it has to be let"), so after the run Tatter, who can feel it, will ask it to let go. You stand with
+  them on the bare ground south of the drill; the other three wait on the nearest rib.
+- **The rocks:** it lets go of the bit, and what was shut in behind it is thrown up out of the wound. They fall on the hand and all about it, for as
+  long as the fight lasts. Outside, each does 14 damage, and a ring shows where one near you will land. They break no blocks.
+- **The hand** is hide, not bone: bone doesn't move, and everybody has been told so. Four fingers on the wound's side, a thumb across from them.
+- **What lived in there** is the Gorgeticks Longbone already has. They come up between the fingers three times, and the last time there's an old
+  one, half as big again. When it's nearly done for, Longbone puts a finger on it.
+- **Dying** is as anywhere else. If nobody's left, the hand goes under and Tatter can ask again.
+- **Kept for the world** once it has opened; Tatter takes you back through it. The bit is loose, and still in there: that's step 5.
+- **Ops:** `/farshore dig hand`, from the dig.
+
 ## What was taken from the mod, and what wasn't
-- Taken: four pieces of music (Longbone, Lastlight, fights out there, the waking), 23 sounds, the screen ripple, the drop and click, and how
+- Taken: four pieces of music (Longbone, Lastlight, fights out there, the waking), 26 sounds, the screen ripple, the drop and click, and how
   it films something huge with small people in front.
 - Left out: its fog, bloom, black hole, lights, mirror and final grade. They're a renderer of their own, and would fight Iris and our own lensing.
 - Our rule that cutscenes never change FOV stands, so its zooms became camera moves.
@@ -67,5 +81,7 @@ Andy approved it as written on 2026-12-30. It stands in the live vault's `Lore.m
 ## Confirmed and not checked
 - **Confirmed:** what the game tests cover (`LongboneDigTests`, `CutsceneTests.longboneWakesPlaysToItsEnd`): the land's shape on four seeds, the
   camp's structure, the eye's timing, everyone's words, the scene from start to end with stand-ins.
+- **Confirmed for step 4** (`LandHandTests`, `LongboneShelterTests`): shut, it's a roof with a way in at every gap; it pushes pigs aside and never
+  comes up through one; no rock touches anything under it; the ground for it is bare on four seeds; and it plays from the asking to the opening.
 - **Not checked:** how any of it looks, sounds or feels in the game, the camera shots, the ripple on a real screen or with Iris, the music's
   loudness, the late laying in a real old world, or two players in the scene together.

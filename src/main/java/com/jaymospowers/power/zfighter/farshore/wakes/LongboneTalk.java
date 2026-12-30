@@ -17,6 +17,8 @@ public final class LongboneTalk {
 	static final List<String> BEFORE = List.of("one", "two"), AFTER = List.of("after.one", "after.two");
 	/** What everyone opens with once somebody has run ("<who>.<this>"). */
 	static final String RAN = "ran";
+	/** And once it has held somebody ("<who>.<this>"). */
+	static final String HELD = "held";
 
 	private LongboneTalk() {
 	}
@@ -28,7 +30,7 @@ public final class LongboneTalk {
 			return false;
 		}
 		net.minecraft.server.MinecraftServer server = player.level().getServer();
-		menu(player, npc, who, Component.translatable(KEY + who.key() + "." + (!LongboneDig.woken(server) ? "first" : LongboneRun.ran(server) ? RAN : "after")));
+		menu(player, npc, who, Component.translatable(KEY + who.key() + "." + (!LongboneDig.woken(server) ? "first" : LongboneShelter.held(server) ? HELD : LongboneRun.ran(server) ? RAN : "after")));
 		return true;
 	}
 
@@ -44,11 +46,19 @@ public final class LongboneTalk {
 		if (who == LongboneCrew.Who.WENDLE && !woken) {
 			options.add(ZFighterNpcs.Option.of(KEY + "opt.start", true, () -> LongboneDig.wakes(player)));
 		}
-		boolean ran = LongboneRun.ran(player.level().getServer());
-		if (who == LongboneCrew.Who.WENDLE && woken && !ran && !LongboneRun.on()) {
+		boolean ran = LongboneRun.ran(player.level().getServer()), held = LongboneShelter.held(player.level().getServer());
+		if (who == LongboneCrew.Who.WENDLE && woken && !ran && !held && !LongboneRun.on() && !LongboneShelter.on()) {
 			options.add(ZFighterNpcs.Option.of(KEY + "opt.pull", true, () -> ZFighterNpcs.ask(player, npc, Component.translatable(KEY + "wendle.pull"),
 				List.of(ZFighterNpcs.Option.of(KEY + "opt.pull.go", true, () -> begins(player, npc, who, false)),
 					ZFighterNpcs.Option.of(KEY + "opt.pull.no", true, () -> menu(player, npc, who, Component.translatable(KEY + "wendle.pull.no")))))));
+		}
+		if (who == LongboneCrew.Who.TATTER && ran && !held && !LongboneRun.on() && !LongboneShelter.on()) {
+			options.add(ZFighterNpcs.Option.of(KEY + "opt.ask", true, () -> ZFighterNpcs.ask(player, npc, Component.translatable(KEY + "tatter.ask"),
+				List.of(ZFighterNpcs.Option.of(KEY + "opt.ask.go", true, () -> asks(player, npc, who, false)),
+					ZFighterNpcs.Option.of(KEY + "opt.ask.no", true, () -> menu(player, npc, who, Component.translatable(KEY + "tatter.ask.no")))))));
+		}
+		if (who == LongboneCrew.Who.TATTER && held && !LongboneShelter.on()) {
+			options.add(ZFighterNpcs.Option.of(KEY + "opt.hand.again", true, () -> asks(player, npc, who, true)));
 		}
 		if (who == LongboneCrew.Who.LATHE && ran) {
 			options.add(ZFighterNpcs.Option.of(KEY + "opt.run.again", true, () -> begins(player, npc, who, true)));
@@ -61,6 +71,12 @@ public final class LongboneTalk {
 			}));
 		}
 		ZFighterNpcs.ask(player, npc, words, options);
+	}
+
+	private static void asks(ServerPlayer player, LivingEntity npc, LongboneCrew.Who who, boolean alone) {
+		if (!LongboneShelter.begins(player, alone)) {
+			menu(player, npc, who, Component.translatable(KEY + who.key() + ".wait"));
+		}
 	}
 
 	private static void begins(ServerPlayer player, LivingEntity npc, LongboneCrew.Who who, boolean alone) {

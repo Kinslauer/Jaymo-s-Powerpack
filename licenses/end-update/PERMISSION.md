@@ -14,9 +14,10 @@ What is taken from it:
   (far_fight) and `final` (far_wakes).
 - Twenty-three of its recorded sounds, from the Fable version, unchanged but for their names, in
   `src/main/resources/assets/jaymospowers/sounds/longbone/`: breaths, a stirring, bone groans, knocks and creaks, thuds, rubble and wind.
+- Three more, from the Opus version, in the same place: its hand shutting (`close_1`), opening (`open_1`) and flicking (`flick_1`).
 - Its screen warp (`warp.fsh`), rewritten as our own post effect `longbone_ripple`.
 - The idea of the ground giving by one short drop with a click, and its way of filming something huge (starting and ending in the
-  player's own eyes, small people in front of it), rewritten on our own cutscene engine as the scene `longbone_wakes`.
+  player's own eyes, small people in front of it), and a giant's hand that shelters you and lends a finger in the fight, rewritten on our own cutscene engine as the scene `longbone_wakes`.
 
 None of its models, textures, voices, words or story are used. Vis is credited in
 `src/main/resources/assets/jaymospowers/texts/credits.json` and `docs/PackPage-Credits.md`.

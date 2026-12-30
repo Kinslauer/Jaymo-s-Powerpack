@@ -3,6 +3,7 @@ package com.jaymospowers.power.zfighter.farshore;
 import com.jaymospowers.power.zfighter.farshore.land.LandPiece;
 import com.jaymospowers.power.zfighter.farshore.wakes.LongboneDig;
 import com.jaymospowers.power.zfighter.farshore.wakes.LongboneRun;
+import com.jaymospowers.power.zfighter.farshore.wakes.LongboneShelter;
 import com.jaymospowers.power.zfighter.farshore.wakes.LongboneSounds;
 import java.util.ArrayList;
 import java.util.List;
@@ -51,7 +52,7 @@ public final class ShoreSwell {
 
 	/** The heart has beaten: one for everybody who's out on the hide, or one for a few together. */
 	static void beats(ServerLevel level) {
-		if (LongboneRun.on()) {
+		if (LongboneRun.on() || LongboneShelter.on()) {
 			return;
 		}
 		List<Vec3> had = new ArrayList<>();
