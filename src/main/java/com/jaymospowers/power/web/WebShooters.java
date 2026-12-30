@@ -75,22 +75,25 @@ public final class WebShooters {
 	/**
 	 * What a pair of shooters holds: the shots left in each wrist's cartridge ({@code main} the main hand's wrist,
 	 * {@code off} the other), -1 with no cartridge in. {@code nozzle} (bits by hand, worn only): whether that hand's
-	 * web now out came from the shooter, so everyone draws it braided.
+	 * web now out came from the shooter, so everyone draws it braided. {@code look}: their shape and dye
+	 * ({@link WebShooterLooks}; 0 as they're made).
 	 */
-	public record Load(int main, int off, int nozzle, int kinds) {
-		public static final Load EMPTY = new Load(-1, -1, 0, 0);
+	public record Load(int main, int off, int nozzle, int kinds, int look) {
+		public static final Load EMPTY = new Load(-1, -1, 0, 0, 0);
 		public static final Codec<Load> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.INT.fieldOf("main").forGetter(Load::main),
 			Codec.INT.fieldOf("off").forGetter(Load::off),
 			Codec.INT.optionalFieldOf("nozzle", 0).forGetter(Load::nozzle),
-			Codec.INT.optionalFieldOf("kinds", 0).forGetter(Load::kinds)
+			Codec.INT.optionalFieldOf("kinds", 0).forGetter(Load::kinds),
+			Codec.INT.optionalFieldOf("look", 0).forGetter(Load::look)
 		).apply(i, Load::new));
 		public static final StreamCodec<ByteBuf, Load> STREAM_CODEC = StreamCodec.composite(
 			ByteBufCodecs.VAR_INT, l -> l.main() + 1,
 			ByteBufCodecs.VAR_INT, l -> l.off() + 1,
 			ByteBufCodecs.VAR_INT, Load::nozzle,
 			ByteBufCodecs.VAR_INT, Load::kinds,
-			(main, off, nozzle, kinds) -> new Load(main - 1, off - 1, nozzle, kinds));
+			ByteBufCodecs.VAR_INT, Load::look,
+			(main, off, nozzle, kinds, look) -> new Load(main - 1, off - 1, nozzle, kinds, look));
 
 		/** (Web cartridges) The kind of web in {@code hand}'s cartridge ({@link WebKinds}). */
 		public int kind(int hand) {
@@ -99,7 +102,7 @@ public final class WebShooters {
 
 		public Load withKind(int hand, int kind) {
 			int cleared = this.kinds & ~(0xF << (hand * 4));
-			return new Load(this.main, this.off, this.nozzle, cleared | (kind & 0xF) << (hand * 4));
+			return new Load(this.main, this.off, this.nozzle, cleared | (kind & 0xF) << (hand * 4), this.look);
 		}
 
 		/** The shots left on {@code hand}'s wrist (-1: no cartridge). */
@@ -108,7 +111,7 @@ public final class WebShooters {
 		}
 
 		public Load withFluid(int hand, int fluid) {
-			return hand == WebNet.OFF ? new Load(this.main, fluid, this.nozzle, this.kinds) : new Load(fluid, this.off, this.nozzle, this.kinds);
+			return hand == WebNet.OFF ? new Load(this.main, fluid, this.nozzle, this.kinds, this.look) : new Load(fluid, this.off, this.nozzle, this.kinds, this.look);
 		}
 
 		public boolean nozzle(int hand) {
@@ -117,7 +120,11 @@ public final class WebShooters {
 
 		public Load withNozzle(int hand, boolean on) {
 			int bits = on ? this.nozzle | 1 << hand : this.nozzle & ~(1 << hand);
-			return new Load(this.main, this.off, bits, this.kinds);
+			return new Load(this.main, this.off, bits, this.kinds, this.look);
+		}
+
+		public Load withLook(int look) {
+			return new Load(this.main, this.off, this.nozzle, this.kinds, look);
 		}
 	}
 
@@ -163,6 +170,7 @@ public final class WebShooters {
 			}
 		});
 		PayloadTypeRegistry.serverboundPlay().register(TakeOff.TYPE, TakeOff.CODEC);
+		WebShooterLooks.register();
 		ServerPlayNetworking.registerGlobalReceiver(TakeOff.TYPE, (payload, context) -> takeOffIntoHand(context.player()));
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (entity instanceof ServerPlayer player && !player.level().getGameRules().get(GameRules.KEEP_INVENTORY)) {
@@ -299,7 +307,7 @@ public final class WebShooters {
 	/** Straps the pair in {@code stack} on (its cartridges with it). */
 	public static void putOn(ServerPlayer player, ItemStack stack) {
 		Load load = stack.getOrDefault(LOAD, Load.EMPTY);
-		player.setAttached(WORN, new Load(load.main(), load.off(), 0, load.kinds()));
+		player.setAttached(WORN, new Load(load.main(), load.off(), 0, load.kinds(), load.look()));
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_IRON, SoundSource.PLAYERS, 1.0F, 1.2F);
 	}
 
@@ -310,7 +318,7 @@ public final class WebShooters {
 			return ItemStack.EMPTY;
 		}
 		ItemStack stack = new ItemStack(SHOOTER);
-		stack.set(LOAD, new Load(load.main(), load.off(), 0, load.kinds()));
+		stack.set(LOAD, new Load(load.main(), load.off(), 0, load.kinds(), load.look()));
 		return stack;
 	}
 

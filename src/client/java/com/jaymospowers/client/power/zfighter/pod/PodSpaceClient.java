@@ -1,13 +1,17 @@
 package com.jaymospowers.client.power.zfighter.pod;
 
+import com.jaymospowers.client.power.zfighter.DuelClient;
 import com.jaymospowers.client.power.zfighter.FlightClient;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.pod.PodFlight;
 import com.jaymospowers.power.zfighter.pod.SpacePlaces;
+import com.jaymospowers.power.zfighter.pod.SpaceSolo;
+import com.jaymospowers.wreaths.SigilWreath;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
@@ -82,24 +86,35 @@ public final class PodSpaceClient {
 
 	private static void render(LevelRenderContext context) {
 		Minecraft minecraft = Minecraft.getInstance();
+		if (minecraft.level == null) {
+			return;
+		}
+		float partial = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		PodFlight.State state = FlightClient.state();
-		if (state == null || state.phase() != PodFlight.PHASE_SPACE || minecraft.level == null) {
+		if (state == null || state.phase() != PodFlight.PHASE_SPACE) {
+			// (out there with no ship)
+			SpaceSolo.Near near = DuelClient.now(), before = DuelClient.before();
+			if (near != null) {
+				things(context, minecraft, near.objs(), before == null ? List.of() : before.objs(), DuelClient.between(partial), partial, -1);
+			}
 			return;
 		}
 		PodFlight.State before = FlightClient.previous();
-		float partial = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-		float t = FlightClient.between(partial);
+		things(context, minecraft, state.objs(), before == null ? List.of() : before.objs(), FlightClient.between(partial), partial, state.toolTarget());
+		dust(context.submitNodeCollector(), context.poseStack(), context.levelState().cameraRenderState.pos, state, before == null ? state : before);
+	}
+
+	/** Everything in {@code objs}, {@code t} of the way there from where {@code last} had it. */
+	private static void things(LevelRenderContext context, Minecraft minecraft, List<PodFlight.Obj> objs, List<PodFlight.Obj> last, float t, float partial, int tool) {
 		Map<Integer, PodFlight.Obj> was = new HashMap<>();
-		if (before != null) {
-			for (PodFlight.Obj o : before.objs()) {
-				was.put(o.id(), o);
-			}
+		for (PodFlight.Obj o : last) {
+			was.put(o.id(), o);
 		}
 		Vec3 camera = context.levelState().cameraRenderState.pos;
 		PoseStack poseStack = context.poseStack();
 		SubmitNodeCollector collector = context.submitNodeCollector();
 		float time = minecraft.level.getGameTime() + partial;
-		for (PodFlight.Obj o : state.objs()) {
+		for (PodFlight.Obj o : objs) {
 			PodFlight.Obj p = was.getOrDefault(o.id(), o);
 			Vec3 at = new Vec3(Mth.lerp(t, p.x(), o.x()), Mth.lerp(t, p.y(), o.y()), Mth.lerp(t, p.z(), o.z()));
 			Vec3 rel = at.subtract(camera);
@@ -117,7 +132,7 @@ public final class PodSpaceClient {
 						hoard(collector, poseStack, rel, time);
 						break;
 					}
-					pod(collector, poseStack, rel, WRECK_PARTS, WRECK_SCALE, o.f() <= 0.0F && o.id() != state.toolTarget() ? GUTTED_TINT : WRECK_TINT,
+					pod(collector, poseStack, rel, WRECK_PARTS, WRECK_SCALE, o.f() <= 0.0F && o.id() != tool ? GUTTED_TINT : WRECK_TINT,
 					time * 0.6F + o.id() * 47.0F, (time * 0.35F + o.id() * 13.0F) % 360.0F);
 					if (o.tag() == ADRIFT && (int) time / 10 % 2 == 0) {
 						// its lamp, still blinking
@@ -140,7 +155,7 @@ public final class PodSpaceClient {
 				case PodFlight.LINER -> liner(collector, poseStack, rel, o, p, time);
 				case PodFlight.BREACHER -> breacher(collector, poseStack, rel, o, was.getOrDefault(o.id(), o), time);
 				case PodFlight.RAID_SHIP -> raidShip(collector, poseStack, rel, o, time, Math.min(150.0, minecraft.options.getEffectiveRenderDistance() * 16.0 - 24.0));
-				case PodFlight.BOLT -> bolt(collector, poseStack, rel, o.tag() == 1 ? PATROL_BOLT : BOLT_RGB);
+				case PodFlight.BOLT -> bolt(collector, poseStack, rel, o.tag() > 1 ? SigilWreath.values()[Math.min(o.tag() - 2, SigilWreath.values().length - 1)].color : o.tag() == 1 ? PATROL_BOLT : BOLT_RGB);
 				case PodFlight.HAULER -> hauler(collector, poseStack, rel, o, was.getOrDefault(o.id(), o));
 				case PodFlight.PLACE -> {
 					if (o.tag() - 1 == SpacePlaces.FOLD) {
@@ -165,7 +180,6 @@ public final class PodSpaceClient {
 				}
 			}
 		}
-		dust(collector, poseStack, camera, state, before == null ? state : before);
 	}
 
 	// ---------------------------------------------------------------- rocks

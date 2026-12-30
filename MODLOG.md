@@ -21826,3 +21826,73 @@ Added a fourth falling-world kind (`STRIPPED`, about one in five non-Wroth incur
 - The star map shows how you stand.
 - The realms' law at home is as it was.
 - Built; not played.
+
+## 0.41.3 (2026-12-30): Wreaths: a mask for each suit (#4496)
+
+- A wreath's suit now comes on by itself when you put the wreath on, if it has the charge.
+- Each of the nine suits has a mask of its own, drawn over your face as the suit closes.
+- Crouch and use Wreath Suit to take the mask off, or to put it back. It remembers which you like.
+- (Wreath flight already carries you through deep space and between galaxies, and drains as you go.)
+- Built; not played.
+
+## 0.41.4 (2026-12-30): Web Slinger: a slow spider bite, and the trace a symbiote leaves (#4493)
+
+- A crater spider's bite takes three minutes to wake a Web Slinger. First a fever, weak arms and your own heart pounding in your ears. Halfway through, your hands stick to walls you brush against in the air, and you hear danger just before it lands. Then the power wakes. Die before that and you need biting again.
+- For anyone who can't awaken Web, the bite poisons and sickens as before.
+- Once you've shaken a symbiote off, or one has left you, a trace of it stays. If lightning strikes you while you carry it and you live, it wakes as the white one, whatever strain it was. The bolt wakes nothing else that time. Dying ends the trace.
+- `SpiderBite`, `SpiderBiteClient`, `WebSymbioteTrace`; `AwakeningDeeds.would` says whether a deed would wake a power. Game tests cover both.
+- Built; not played.
+
+## 0.41.5 (2026-12-30): Costume Table: a long coat and a wide-brimmed hat (#4495)
+
+- A new cut, the Long Coat: worn open over a shirt, with a tall collar, deep cuffs and skirts to the ankle. The skirts are cloth. They part before your legs, stream behind a run, swing out of a turn, lift in a fall, and hang straight and spread on the ground when you crouch. Under a cape the back lies still.
+- A new head piece, the Wide-Brimmed Hat: a pinched felt crown with a band and buckle, and a brim that rolls up at the sides. Your face shows, so it hides nothing about who you are.
+- Both are anyone's, take the costume's own dyes, and tear and mend like the rest. Some costumed villains wear the coat too.
+- `CostumeDesign` LONG_COAT and WIDE_BRIM, `LongCoatCloth`; drawn by `tools/gen_costume_models.py`.
+- Built; not played.
+
+## 0.41.6 (2026-12-30): Web shooters: four more shapes, each in any dye (#4497)
+
+- At a Costume Table (or a wardrobe's costume side) with a pair of web shooters on your wrists or in your pack, a Web shooters button opens a page for them. Pick a shape: Plated Bracers, Slim Bands, Twin Barrels, Forearm Dials, or the steel cuffs they're made as. Pick any dye, or bare steel. Your arms turn beside it with the look on.
+- Another shape takes 2 iron nuggets and another dye takes one of that dye. Bare steel is free.
+- The look stays with the pair: on and off your wrists, in your first-person hands, and to other players. It changes nothing they do. Old pairs stay as they were.
+- `WebShooterLooks`, `WebShooterShapes`, `WebShooterLookScreen`; the sheet is painted by `tools/gen_web_shooters.py`. A game test covers the price and that the look stays.
+- Built; not played.
+
+## 0.41.7 (2026-12-30): Fires: kindling, and torches from a stick (#4499)
+
+- Two sticks side by side make a bundle of kindling. Right-click it onto a campfire, firepit or bonfire that's out, and it lies there until the fire's lit. The first strike at that fire always catches, flint on a rock or two rocks alike. It also feeds a firepit or bonfire as its two sticks would. Break the fire before lighting it and the bundle drops.
+- A stick left on a lit fire for half a minute becomes a torch. Right-click a campfire with a stick to set it over the flames. On a firepit or bonfire a right-clicked stick is still fuel, until it's full; then it goes over the flames too. Or drop sticks onto any of them: one turns every half minute.
+- The torch recipes with coal, charcoal and creosote are as they were.
+- `Kindling`, `KindledCampfireRenderer`; art and recipes by `tools/gen_kindling.py`. Game tests cover both.
+- Built; not played.
+
+## 0.41.8 (2026-12-30): Wreaths: a mask for each suit (#4496)
+
+- A wreath's suit now comes on by itself when you put the wreath on, if it has the charge.
+- Each of the nine suits has a mask of its own, drawn over your face as the suit closes.
+- Crouch and use Wreath Suit to take the mask off, or to put it back. It remembers which you like.
+- (Wreath flight already carries you through deep space and between galaxies, and drains as you go.)
+- Built; not played.
+
+## 0.41.9 (2026-12-30): Wreaths: fighting ships in deep space (#4498)
+
+- Fly out among the stars on a wreath and you see the same raiders, cutters and raid ships a pilot does, each framed on your view, and they come for you as they do for a ship.
+- Three new powers with any wreath. Light Bolts: keep a ship near the middle of your view until the frame closes on it, and your bolts follow it. Aimed at somebody within 48 blocks they hit them instead, on the ground too.
+- Shield of Light: takes blows, shots and blasts in your place while the wreath can pay. Throwing bolts lets it down.
+- Slip Aside: throws you the way you're holding. A raider that keeps its nose on you locks on, with a warning and a bar, and looses a shot that follows you. Slip when it says "Slip aside now!" and it goes by.
+- The Shoulder Beam cuts ships it reaches. Ships shot down leave you the same spoils as a pilot, and a wanted wreath wearer gets the Patrol's cutters after them.
+- Raiders find you out in the dark every few minutes, unless you're going fast.
+- Op test: /uncharted raiders, while flying a wreath in deep space.
+- Built; not played.
+
+## 0.41.10 (2026-12-30): the Farwatch's hold: the land of it (#4501)
+
+- **The Farwatch's hold** is a place of its own now, `jaymospowers:farwatch_hold`: a rock 330 blocks long with a keep standing out of it and
+  towers hanging under it. Inside: a bay open to the dark with four pads, the Long Hall with its desks and three storeys of offices, the Well
+  with the round table over nothing in the middle of it, the archive, the cells, the hearing room, the hall of doors, the Patrol's hall and
+  their bunks, the garden under glass, the sick bay, the workshop, the training floor, and rooms in the keep. Two stairs run past every floor.
+- `HoldPlan` is the plan, with none of the game in it; `HoldLand` lays it a chunk at a time, off the server's thread, as somebody comes near.
+  Going over its edge puts you back in the bay.
+- Nobody lives there yet and nothing leads there but `/farwatch hold` (operators): the old rock in deep space is as it was. That comes next.
+- Built; not played.

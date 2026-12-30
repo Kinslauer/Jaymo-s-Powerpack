@@ -64,7 +64,7 @@ import org.jspecify.annotations.Nullable;
  * Everything here is the server's; the client draws the {@link PodFlight.State} sent each tick (where things are in deep space).
  * Loot goes to the pilot's pack ({@link PodLoot}).
  */
-public final class PodSpace {
+public final class PodSpace implements Afloat {
 	// ---- tuning: the pod ----
 	/** The steepest the nose may point (off level). How the pod flies is {@link ShipHandling#POD}. */
 	static final double PITCH_MAX = 88.0;
@@ -466,6 +466,7 @@ public final class PodSpace {
 	}
 
 	/** Which way the pod's nose points in deep space. */
+	@Override
 	public Vec3 nose() {
 		return forward();
 	}
@@ -601,7 +602,8 @@ public final class PodSpace {
 		return new Vec3(this.ship.nose(0), this.ship.nose(1), this.ship.nose(2));
 	}
 
-	Vec3 shipPos() {
+	@Override
+	public Vec3 shipPos() {
 		return new Vec3(this.px, this.py, this.pz);
 	}
 
@@ -664,7 +666,8 @@ public final class PodSpace {
 		return this.size;
 	}
 
-	Vec3 velocity() {
+	@Override
+	public Vec3 velocity() {
 		return new Vec3(this.ship.vx, this.ship.vy, this.ship.vz);
 	}
 
@@ -1134,21 +1137,7 @@ public final class PodSpace {
 			if (!marked) {
 				continue;
 			}
-			float f = b.maxHp <= 0.0 ? 1.0F : (float) Mth.clamp(b.hp / b.maxHp, 0.0, 1.0);
-			if (b.kind == PodFlight.WRECK) {
-				f = b.done ? 0.0F : (float) b.progress / (b.look == SpaceSignals.LOOK_HULK ? STRIP_TICKS * 3 : STRIP_TICKS);
-			}
-			int tag = switch (b.kind) {
-				case PodFlight.ROCK, PodFlight.PLACE -> b.ore + 1;
-				case PodFlight.WRECK -> b.look;
-				case PodFlight.RAIDER -> SpaceFlyer.packed(b, b.look == SpaceTraffic.LOOK_OUTRIDER ? b.look : b.chief ? SpaceTraffic.LOOK_CHIEF : SpaceTraffic.LOOK_HUNTER);
-				case PodFlight.CUTTER -> SpaceFlyer.packed(b, b.after == this ? 1 : 0);
-				case PodFlight.RAID_SHIP -> SpaceFlyer.packed(b, b.look);
-				case PodFlight.BOLT -> b.friend ? 1 : 0;
-				default -> b.chief ? 1 : 0;
-			};
-			Vec3 at = b.pos();
-			objs.add(new PodFlight.Obj(b.id, b.kind, (float) at.x, (float) at.y, (float) at.z, (float) b.r, f, tag));
+			objs.add(b.seen(this));
 		}
 		if (this.jump.snared()) {
 			Vec3 ring = this.jump.ring();
@@ -1729,7 +1718,8 @@ public final class PodSpace {
 		return this.wanted;
 	}
 
-	boolean throned() {
+	@Override
+	public boolean throned() {
 		return this.throned;
 	}
 
@@ -2064,21 +2054,10 @@ public final class PodSpace {
 		MagicFx.beam(level, muzzle, end, 0.35F, CANNON_RGB, 4);
 		level.playSound(null, muzzle.x, muzzle.y, muzzle.z, SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 0.8F, 1.4F);
 		if (hit != null) {
-			hit.hp -= CANNON_DAMAGE * (1.0 + 0.1 * this.heightClass) * (0.7 + 0.3 * this.power.share(ShipPower.GUNS));
 			MagicFx.blast(level, end, 2.0F, CANNON_RGB);
-			if (hit.hp <= 0.0 && hit.kind == PodFlight.RAID_SHIP) {
-				SpaceField.FIELD.raidShips.battered(level, hit, player);
-			} else if (hit.hp <= 0.0) {
-				SpaceField.FIELD.shotDown(level, hit);
-				if (hit.kind == PodFlight.LINER) {
-					SpaceField.FIELD.traffic.broken(level, hit, player);
-					notice(N_LINER_BROKEN, 0);
-				} else if (hit.kind == PodFlight.CUTTER) {
-					// (one more on the warrant)
-					ZFighterPatrol.shotOneDown(player);
-				} else if (hit.kind != PodFlight.BREACHER) {
-					PodLoot.raider(player, hit.chief);
-				}
+			boolean down = SpaceField.FIELD.wounded(level, hit, CANNON_DAMAGE * (1.0 + 0.1 * this.heightClass) * (0.7 + 0.3 * this.power.share(ShipPower.GUNS)), player);
+			if (down && hit.kind == PodFlight.LINER) {
+				notice(N_LINER_BROKEN, 0);
 			}
 		}
 	}

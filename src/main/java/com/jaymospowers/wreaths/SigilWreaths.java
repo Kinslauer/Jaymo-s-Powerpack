@@ -95,6 +95,8 @@ public final class SigilWreaths {
 		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, UUIDUtil.CODEC)));
 
 	private static final Map<SigilWreath, SigilWreathItem> ITEMS = new EnumMap<>(SigilWreath.class);
+	/** Who has just put a wreath on themselves: its suit comes with it. */
+	private static final java.util.Set<UUID> PUT_ON = new java.util.HashSet<>();
 	private static final Map<SigilWreath, WreathKit> KITS = new EnumMap<>(Map.of(SigilWreath.RESOLVE, new ResolveWreath(), SigilWreath.HOPE, new HopeWreath(),
 		SigilWreath.WRATH, new WrathWreath(), SigilWreath.DREAD, new DreadWreath(), SigilWreath.AVARICE, new AvariceWreath(),
 		SigilWreath.MERCY, new MercyWreath(), SigilWreath.DEVOTION, new DevotionWreath(), SigilWreath.ECLIPSE, new EclipseWreath(),
@@ -116,6 +118,7 @@ public final class SigilWreaths {
 		WreathBeam.init();
 		WreathBlocks.init();
 		WreathFlight.init();
+		WreathDuel.init();
 		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> !(entity instanceof ServerPlayer player && DawnWreath.saves(player, source)));
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			HopeWreath.tick(server);
@@ -126,6 +129,7 @@ public final class SigilWreaths {
 			WreathCalls.tick(server);
 			WreathKeepers.tick(server);
 			WreathBeam.tick(server);
+			WreathDuel.tick(server);
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				WreathSuit.tick(player);
 				WreathFlight.tick(player);
@@ -137,6 +141,7 @@ public final class SigilWreaths {
 			}
 		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+			PUT_ON.clear();
 			HopeWreath.clear();
 			ResolveWreath.clear();
 			WrathWreath.clear();
@@ -147,6 +152,7 @@ public final class SigilWreaths {
 			WreathKeepers.clear();
 			WreathBeam.clear();
 			WreathFlight.clear();
+			WreathDuel.clear();
 		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (entity instanceof ServerPlayer player) {
@@ -367,11 +373,17 @@ public final class SigilWreaths {
 		List<String> moves = new ArrayList<>(KITS.get(wreath).moves());
 		moves.add(WreathSuit.MOVE);
 		moves.add(WreathBeam.MOVE);
+		moves.addAll(WreathDuel.moves());
 		return moves;
 	}
 
+	/** Whether {@code move} comes with any wreath, not one of the nine's own. */
+	public static boolean shared(String move) {
+		return WreathSuit.MOVE.equals(move) || WreathBeam.MOVE.equals(move) || WreathDuel.owns(move);
+	}
+
 	public static boolean owns(String move) {
-		if (WreathSuit.MOVE.equals(move) || WreathBeam.MOVE.equals(move)) {
+		if (shared(move)) {
 			return true;
 		}
 		for (WreathKit kit : KITS.values()) {
@@ -397,6 +409,9 @@ public final class SigilWreaths {
 		}
 		if (WreathBeam.MOVE.equals(move)) {
 			return WreathBeam.toggle(player, wreath, stack);
+		}
+		if (WreathDuel.owns(move)) {
+			return WreathDuel.cast(player, wreath, stack, move);
 		}
 		WreathKit kit = KITS.get(wreath);
 		if (!kit.moves().contains(move)) {
@@ -495,6 +510,13 @@ public final class SigilWreaths {
 		WreathBlocks.recharge(player);
 	}
 
+	/** {@code player} has put {@code stack} on, by hand or from the wheel of slots: if it's a wreath, its suit comes with it. */
+	public static void putOn(Player player, ItemStack stack) {
+		if (player instanceof ServerPlayer && stack.getItem() instanceof SigilWreathItem) {
+			PUT_ON.add(player.getUUID());
+		}
+	}
+
 	/** What the wreath that works for {@code player} does by itself, and the time they've worn it. */
 	static void passive(ServerPlayer player, int tick) {
 		SigilWreath wreath = working(player);
@@ -502,6 +524,10 @@ public final class SigilWreaths {
 			return;
 		}
 		ItemStack stack = worn(player, wreath);
+		if (PUT_ON.remove(player.getUUID())) {
+			// (or once it has bonded, the first time)
+			WreathSuit.puts(player, wreath, stack);
+		}
 		KITS.get(wreath).passive(player, stack, tick);
 		if (charge(stack) >= BREATH_COST && WreathWork.breathe(player) && !player.isCreative()) {
 			addCharge(stack, -BREATH_COST);

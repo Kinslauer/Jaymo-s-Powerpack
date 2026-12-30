@@ -28,7 +28,8 @@ import org.jspecify.annotations.Nullable;
  * The energy suit a sigil wreath turns into: called and put away from the skill bar ({@link #MOVE}). It forms over
  * {@link #UP_TICKS}, protects its wearer once it has closed ({@link #ARMOR}, less beside a power of their own), and drains the wreath
  * while it's up. It goes back into the wreath when the charge runs out, the wreath comes off, or its wearer sleeps, is downed or dies.
- * It covers the body and limbs only, never the head.
+ * It comes by itself as the wreath is put on, if there's charge for it. It covers the body and limbs, and wears a mask ({@code
+ * client/wreaths/WreathMask}, one to each wreath) that comes off and goes on again with the suit's own key, crouching ({@link #BARE}).
  *
  * <p>What everyone sees is worked out from {@link #STATE} and the world's clock ({@code client/wreaths/WreathLayer}), so somebody who
  * comes into view part way sees it part way.
@@ -64,6 +65,22 @@ public final class WreathSuit {
 	public static final AttachmentType<State> STATE = AttachmentRegistry.create(JaymosPowers.id("wreath_suit"),
 		builder -> builder.syncWith(State.CODEC, AttachmentSyncPredicate.all()));
 
+	/** On a player, sent to everyone who sees them: they go without the mask. Kept. */
+	public static final AttachmentType<Boolean> BARE = AttachmentRegistry.create(JaymosPowers.id("wreath_bare"),
+		builder -> builder.persistent(com.mojang.serialization.Codec.BOOL).copyOnDeath().syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
+
+	/** Whether {@code player}'s face is behind their suit's mask (either side). */
+	public static boolean masked(Player player) {
+		return on(player) && !player.getAttachedOrElse(BARE, false);
+	}
+
+	/** The suit comes with the wreath: just put on, it forms, if there's charge enough that it isn't the last of it. */
+	static void puts(ServerPlayer player, SigilWreath wreath, ItemStack stack) {
+		if (!on(player) && (player.isCreative() || SigilWreaths.charge(stack) >= CALL_COST * 2)) {
+			toggle(player, wreath, stack);
+		}
+	}
+
 	private WreathSuit() {
 	}
 
@@ -75,6 +92,13 @@ public final class WreathSuit {
 
 	/** Calls the suit out of the worn {@code stack}, or sends it back. False if the wreath has too little left. */
 	static boolean toggle(ServerPlayer player, SigilWreath wreath, ItemStack stack) {
+		if (on(player) && player.isShiftKeyDown()) {
+			boolean bare = !player.getAttachedOrElse(BARE, false);
+			player.setAttached(BARE, bare);
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.sigil_wreath." + (bare ? "bare" : "masked")).withColor(wreath.color));
+			WreathWork.sound(player.level(), player.getEyePosition(), net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, 0.6F, bare ? 0.8F : 1.3F);
+			return true;
+		}
 		if (on(player)) {
 			putAway(player);
 			return true;

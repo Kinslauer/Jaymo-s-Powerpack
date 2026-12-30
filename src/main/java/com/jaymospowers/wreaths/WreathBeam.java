@@ -69,6 +69,8 @@ public final class WreathBeam {
 	static final float BASE_DAMAGE = 2.4F, SUIT_MERGE_MULT = 1.35F, ALLY_MERGE_MULT = 1.65F;
 	/** Allied bearers within this distance aiming within {@link #MERGE_COS} (cosine, ~45 deg) merge their beams. */
 	static final double MERGE_RANGE = 10.0, MERGE_COS = 0.7;
+	/** What each hit takes from a ship out in deep space (a raider's hunter has 5). */
+	static final float SHIP_SHARE = 0.25F;
 	/** Knockback along the beam per hit (blocks/tick). */
 	static final double PUSH = 0.14;
 	/** Core width for laser dismemberment when merged. */
@@ -172,7 +174,7 @@ public final class WreathBeam {
 	}
 
 	/** Finds an online player by UUID, falling back to level player lists (e.g. FakePlayers in game tests). */
-	private static @Nullable ServerPlayer find(MinecraftServer server, UUID id) {
+	static @Nullable ServerPlayer find(MinecraftServer server, UUID id) {
 		ServerPlayer player = server.getPlayerList().getPlayer(id);
 		if (player != null) {
 			return player;
@@ -347,6 +349,7 @@ public final class WreathBeam {
 		float strength = SigilWreaths.strength(player);
 		float damage = BASE_DAMAGE * strength * mult;
 
+		com.jaymospowers.power.zfighter.pod.SpaceSolo.beam(player, from, end, SHIP_SHARE * strength * mult);
 		for (LivingEntity target : caught(player, from, end, width)) {
 			if (WreathWork.friend(player, target)) {
 				// Azure Hope's beam extinguishes burning allies instead of harming them

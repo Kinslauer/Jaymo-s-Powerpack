@@ -191,6 +191,14 @@ public class CostumeScreen extends Screen {
 		// (0.17.60) the suit editor: the gi and armour patterns, gloves, boots, belt, helmet, fins, three colours, chest marks
 		addRenderableWidget(FlatButton.builder(Component.translatable("screen.jaymospowers.costume.suit_editor"),
 			b -> this.minecraft.gui.setScreen(new SuitEditorScreen(this))).bounds(left() + W - 8 - 84, top() + 7, 84, 14).build());
+		// your web shooters' shape and dye, over the preview, while you have a pair
+		com.jaymospowers.power.web.WebShooters.Load shooters = this.pos == null || this.minecraft.player == null ? null
+			: com.jaymospowers.power.web.WebShooterLooks.pair(this.minecraft.player);
+		if (shooters != null) {
+			addRenderableWidget(FlatButton.builder(Component.translatable("screen.jaymospowers.costume.web_shooters"), b -> this.minecraft.gui.setScreen(
+				new com.jaymospowers.client.power.web.WebShooterLookScreen(this, this.pos, shooters.look())))
+				.bounds(previewX() + 2, contentY() + 2, PREVIEW_W - 4, 12).build());
+		}
 		int by = top() + H - 20;
 		this.sew = addRenderableWidget(FlatButton.builder(Component.translatable("screen.jaymospowers.costume.sew"), b -> {
 			if (this.pos != null) {

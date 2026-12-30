@@ -135,7 +135,8 @@ public final class GiftedCostume {
 		}
 		if (cuts.isEmpty() || random.nextBoolean()) {
 			// (the field uniform is the vigilantes' working kit, the Order's robe the villains' night clothes)
-			cuts.addAll(villain ? List.of(CostumeDesign.Cut.RAGGED, CostumeDesign.Cut.COAT, CostumeDesign.Cut.ASSASSIN, CostumeDesign.Cut.ORDER_ROBE)
+			cuts.addAll(villain ? List.of(CostumeDesign.Cut.RAGGED, CostumeDesign.Cut.COAT, CostumeDesign.Cut.ASSASSIN, CostumeDesign.Cut.ORDER_ROBE,
+				CostumeDesign.Cut.LONG_COAT)
 				: List.of(CostumeDesign.Cut.BODYSUIT, CostumeDesign.Cut.ARMOURED, CostumeDesign.Cut.COAT, CostumeDesign.Cut.FIELD_UNIFORM));
 		}
 		CostumeDesign.Cut cut = cuts.get(random.nextInt(cuts.size()));

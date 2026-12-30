@@ -106,11 +106,10 @@ public final class HopeWreathTests {
 		return player;
 	}
 
-	/** The powers on {@code player}'s bar from the wreath, its suit and beam left out. */
+	/** The powers on {@code player}'s bar from the wreath, what comes with any wreath left out. */
 	private static List<String> moves(final ServerPlayer player) {
 		final List<String> moves = new ArrayList<>(SigilWreaths.moves(player));
-		moves.remove(WreathSuit.MOVE);
-		moves.remove(WreathBeam.MOVE);
+		moves.removeIf(SigilWreaths::shared);
 		return moves;
 	}
 
@@ -368,5 +367,22 @@ public final class HopeWreathTests {
 		arrow.setDeltaMovement(way);
 		level.addFreshEntity(arrow);
 		return arrow;
+	}
+
+	@GameTest
+	public void theSuitComesWithTheWreathAndTheMaskComesOff(final GameTestHelper helper) {
+		final ServerPlayer player = wearer(helper);
+		SigilWreaths.passive(player, 1);
+		check(helper, !WreathSuit.on(player), "one they came with stays as it was");
+		SigilWreaths.putOn(player, worn(player));
+		SigilWreaths.passive(player, 1);
+		check(helper, WreathSuit.on(player) && WreathSuit.masked(player), "put on by hand, the suit should come, masked");
+		player.setShiftKeyDown(true);
+		WreathSuit.toggle(player, SigilWreath.HOPE, worn(player));
+		check(helper, WreathSuit.on(player) && !WreathSuit.masked(player), "crouching, only the mask comes off");
+		player.setShiftKeyDown(false);
+		WreathSuit.toggle(player, SigilWreath.HOPE, worn(player));
+		check(helper, !WreathSuit.on(player), "and standing, all of it");
+		done(helper);
 	}
 }

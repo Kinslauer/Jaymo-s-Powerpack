@@ -381,7 +381,7 @@ public final class OuterTroubles {
 
 	/** So many outlaws: in ships of their own for somebody in a ship, themselves for anybody else. */
 	private static void outlaws(ServerLevel space, Live live, ServerPlayer near, int many) {
-		if (OutlawShips.flies(near)) {
+		if (OutlawShips.fights(near)) {
 			live.ships = OutlawShips.at(live.is.at(), many);
 			live.by = near.getUUID();
 			return;

@@ -98,6 +98,9 @@ public class BonfireEdgeBlock extends Block {
 		if (state.getValue(LIT) && entity instanceof LivingEntity && level instanceof ServerLevel server) {
 			entity.hurtServer(server, server.damageSources().campfire(), 1.0F);
 		}
+		if (state.getValue(LIT) && entity instanceof net.minecraft.world.entity.item.ItemEntity item && level instanceof ServerLevel server) {
+			Kindling.lies(server, item);
+		}
 	}
 
 	@Override

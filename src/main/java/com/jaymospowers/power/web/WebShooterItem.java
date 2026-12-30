@@ -52,6 +52,9 @@ public class WebShooterItem extends Item {
 	@Override
 	public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
 		WebShooters.Load load = stack.getOrDefault(WebShooters.LOAD, WebShooters.Load.EMPTY);
+		if (load.look() != 0) {
+			builder.accept(WebShooterLooks.name(load.look()).copy().withStyle(ChatFormatting.GRAY));
+		}
 		builder.accept(Component.translatable("item.jaymospowers.web_shooter.wrists", wrist(load.main()), wrist(load.off())).withStyle(ChatFormatting.GRAY));
 		builder.accept(Component.translatable("item.jaymospowers.web_shooter.hint").withStyle(ChatFormatting.DARK_GRAY));
 	}
