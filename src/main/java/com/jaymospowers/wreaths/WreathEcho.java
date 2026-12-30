@@ -72,6 +72,9 @@ public final class WreathEcho extends PathfinderMob {
 	/** Leading: how far ahead it goes, where it waits, where it's brought back to its wearer, and how near the bed is home (blocks). */
 	private static final double AHEAD = 9.0, WAITS = 15.0, LOST = 34.0, HOME = 5.0;
 
+	/** On what it has gathered already and found no room for. */
+	private static final String HEAPED = "jaymospowers.heaped";
+
 	public static EntityType<WreathEcho> TYPE;
 	private static final EntityDataAccessor<ResolvableProfile> PROFILE = SynchedEntityData.defineId(WreathEcho.class, EntityDataSerializers.RESOLVABLE_PROFILE);
 	private static final EntityDataAccessor<Integer> WREATH = SynchedEntityData.defineId(WreathEcho.class, EntityDataSerializers.INT);
@@ -205,7 +208,7 @@ public final class WreathEcho extends PathfinderMob {
 			double near = Double.MAX_VALUE;
 			for (ItemEntity lying : level.getEntitiesOfClass(ItemEntity.class, new AABB(this.spot, this.spot).inflate(GATHERS, 6.0, GATHERS))) {
 				// (what somebody has just thrown down is still theirs, and what's by its feet is gathered already)
-				boolean theirs = lying.hasPickUpDelay() || level.getNearestPlayer(lying, 2.5) != null;
+				boolean theirs = lying.hasPickUpDelay() || lying.entityTags().contains(HEAPED) || level.getNearestPlayer(lying, 2.5) != null;
 				double d = lying.distanceToSqr(this);
 				if (!theirs && d < near && (lying.position().distanceToSqr(this.spot) > 4.0 || WreathEchoes.box(level, this.spot) != null)) {
 					near = d;
@@ -224,6 +227,7 @@ public final class WreathEcho extends PathfinderMob {
 			} else {
 				// (nowhere to put it: in a heap where it stands)
 				this.item.setItem(left);
+				this.item.addTag(HEAPED);
 				this.item.setPos(this.spot.x, this.spot.y + 0.1, this.spot.z);
 				this.item.setDeltaMovement(Vec3.ZERO);
 			}
