@@ -1,4 +1,0 @@
-# the Patrol goes in threes
-- **Rookies and Officers of the Farwatch's Patrol have no powers** (Andy's pick, 2026-12-29). Whoever leads a pod down after a band, a tyrant or a crooked officer is a Sergeant or higher, who can fly and use ki, and brings two with batons (`PatrolSquad`). They keep by him, go for whoever he's fighting, and leave when he does. A recruiter still comes alone. Your partner is an Officer, so he fights with a baton too.
-- **The Patrol Baton** (`PatrolBaton`): a blow stuns whoever it lands on for two seconds, then the head needs five to charge. You're given one as you're sworn in, and any patrolman has a spare.
-- **Two of your own**: from Sergeant up, ask any patrolman for two. They come wherever you go, through gates, onto other worlds and into past days, for two days or till you send them home.
