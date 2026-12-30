@@ -143,6 +143,11 @@ public final class Hermits {
 			mob.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, SLOW_FALL_TICKS, 0, false, false));
 			level.sendParticles(Fx.GLYPH, mob.getX(), mob.getY() + 1.0, mob.getZ(), 20, 0.3, 0.6, 0.3, 0.4);
 		}
+		HermitFire.tend(level, mob);
+		if (HermitCaller.is(mob)) {
+			// (come to see somebody, with something else to say)
+			return;
+		}
 		if (mob.tickCount % 20 != 0 || mob.isSleeping() || McaCompat.busy(mob) || mob.getTarget() != null) {
 			return;
 		}
