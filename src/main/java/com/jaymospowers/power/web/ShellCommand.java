@@ -126,8 +126,8 @@ final class ShellCommand {
 		ServerLevel home = server.overworld();
 		if (BlackShell.here(server)) {
 			Entity champion = ShellNights.championNow(server);
-			return say(source, String.format("%d%% of the sky is shut. Nights of it: %d%s. His champion: %s.", Math.round(BlackShell.over(server) * 100.0F), ShellNights.nights(server),
-				(ShellNights.raiding() ? ", and his drakes are down now" : "") + (ShellThings.on() != null ? ", with " + ShellThings.on() : ""), champion != null ? champion.getName().getString() : home.hasAttached(ShellNights.CHAMPION) ? "somewhere far off" : "nobody"));
+			return say(source, String.format("%d%% of the sky is shut. Nights of it: %d%s. His champion: %s. Freed ones take %d%% off him.", Math.round(BlackShell.over(server) * 100.0F), ShellNights.nights(server),
+				(ShellNights.raiding() ? ", and his drakes are down now" : "") + (ShellThings.on() != null ? ", with " + ShellThings.on() : ""), champion != null ? champion.getName().getString() : home.hasAttached(ShellNights.CHAMPION) ? "somewhere far off" : "nobody", Math.round(Taken.weakens(server) * 100.0)));
 		}
 		Long comes = home.getAttached(BlackShell.COMES);
 		return say(source, BlackShell.finished(server) ? "The King is finished for good."

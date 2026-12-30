@@ -47,6 +47,15 @@ public final class Taken {
 	/** How far off they see somebody to fight (blocks), how fast they come (times their walk), and how often they look (ticks). */
 	private static final double SEES = 32.0, COMES = 1.25;
 	private static final int LOOKS = 10;
+	/** What each of them freed takes off him in his next fight (share of his health), and the most they all can. */
+	private static final double EACH = 0.015, ALL = 0.3;
+	/** A bell rung or lightning this near frees this many of them, no beating needed. */
+	private static final double RUNG = 14.0;
+	private static final int BELL_FREES = 3;
+	/** They still hear him for a day: left with nobody this near, a look every so often (ticks) may find them his again. */
+	private static final int HEARS_FOR = 24_000, CALLS = 400;
+	private static final double COMPANY = 28.0, BESIDE = 7.0;
+	private static final float ANSWERS = 0.3F;
 	/** Freed: the share of their health they get up with, and how long one of the lost rests before they're taken home (ticks). */
 	private static final float UP_WITH = 0.4F;
 	private static final int RESTS = 500;
@@ -56,6 +65,10 @@ public final class Taken {
 
 	/** On a mob: it's been taken, and where. */
 	public static final AttachmentType<Integer> TAKEN = AttachmentRegistry.create(JaymosPowers.id("reef_taken"), b -> b.persistent(Codec.INT));
+	/** On the Overworld: how many have been freed by hand, bell or lightning since he was last beaten. And on somebody freed out here: till when they still hear him (the game's time). */
+	static final AttachmentType<Integer> LOOSED = AttachmentRegistry.create(JaymosPowers.id("reef_taken_loosed"), b -> b.persistent(Codec.INT));
+	static final AttachmentType<Long> HEARS = AttachmentRegistry.create(JaymosPowers.id("reef_taken_hears"), b -> b.persistent(Codec.LONG));
+
 	/** On one of the lost who's been freed: when they're taken home (the game's time). */
 	public static final AttachmentType<Long> GOES = AttachmentRegistry.create(JaymosPowers.id("reef_lost_goes"), b -> b.persistent(Codec.LONG));
 
@@ -63,6 +76,9 @@ public final class Taken {
 	public static final List<BiConsumer<Mob, @Nullable ServerPlayer>> FREED = new ArrayList<>();
 
 	private static final Set<Mob> THEM = Collections.newSetFromMap(new WeakHashMap<>()), LATE = Collections.newSetFromMap(new WeakHashMap<>());
+
+	/** The sky has broken, and he's letting go of them all by himself. */
+	private static boolean letting;
 
 	private Taken() {
 	}
@@ -73,7 +89,7 @@ public final class Taken {
 
 	static void register() {
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
-			if (entity instanceof Mob mob && (mob.hasAttached(TAKEN) || mob.hasAttached(GOES))) {
+			if (entity instanceof Mob mob && (mob.hasAttached(TAKEN) || mob.hasAttached(GOES) || mob.hasAttached(HEARS))) {
 				THEM.add(mob);
 				if (level.dimension() == net.minecraft.world.level.Level.OVERWORLD && mob.getAttachedOrElse(TAKEN, LOST) == HOME && !BlackShell.here(level.getServer())) {
 					// (the sky broke while they were somewhere far off)
@@ -94,6 +110,20 @@ public final class Taken {
 			free(level, mob, source.getEntity() instanceof ServerPlayer player ? player : null);
 			return false;
 		});
+		// lightning burns it out of them, and does them no harm
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
+			if (entity instanceof Mob mob && is(mob) && mob.level() instanceof ServerLevel level && source.is(net.minecraft.tags.DamageTypeTags.IS_LIGHTNING)) {
+				free(level, mob, source.getEntity() instanceof ServerPlayer player ? player : null);
+				return false;
+			}
+			return true;
+		});
+		FREED.add((mob, by) -> {
+			if (mob.level() instanceof ServerLevel level && !letting) {
+				ServerLevel home = level.getServer().overworld();
+				home.setAttached(LOOSED, home.getAttachedOrElse(LOOSED, 0) + 1);
+			}
+		});
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			for (Mob mob : new ArrayList<>(THEM)) {
 				if (mob.isRemoved() || !(mob.level() instanceof ServerLevel level)) {
@@ -111,6 +141,7 @@ public final class Taken {
 		boolean white = whiteOn(mob);
 		ShellBeasts.loosed(mob);
 		mob.setAttached(TAKEN, where);
+		mob.removeAttached(HEARS);
 		WebInhabit.inhabit(level, mob, white ? WebSymbioteStrain.WHITE : WebSymbioteStrain.BLACK);
 		THEM.add(mob);
 	}
@@ -150,6 +181,8 @@ public final class Taken {
 			mob.setPermanentlyInvulnerable(true);
 			mob.getNavigation().stop();
 			mob.spawnAtLocation(level, keepsake(mob));
+		} else if (level.dimension() == net.minecraft.world.level.Level.OVERWORLD && BlackShell.here(level.getServer()) && !letting) {
+			mob.setAttached(HEARS, level.getGameTime() + HEARS_FOR);
 		} else {
 			THEM.remove(mob);
 		}
@@ -160,11 +193,61 @@ public final class Taken {
 
 	/** The sky has broken: whoever he still has out in our own world is let go. */
 	static void letGo(ServerLevel home) {
+		letting = true;
 		for (Mob mob : new ArrayList<>(THEM)) {
 			if (mob.level() == home && mob.isAlive() && !mob.isRemoved() && mob.getAttachedOrElse(TAKEN, LOST) == HOME) {
 				free(home, mob, null);
 			}
+			mob.removeAttached(HEARS);
 		}
+		letting = false;
+		home.removeAttached(LOOSED);
+	}
+
+	/** What share of his health the ones who've been freed have taken off him. */
+	static double weakens(net.minecraft.server.MinecraftServer server) {
+		return Math.min(ALL, EACH * server.overworld().getAttachedOrElse(LOOSED, 0));
+	}
+
+	/** A bell has been rung at {@code at}: the nearest of them are free of him. */
+	static int rung(ServerLevel level, Vec3 at) {
+		List<Mob> near = new ArrayList<>(level.getEntitiesOfClass(Mob.class, net.minecraft.world.phys.AABB.ofSize(at, RUNG * 2.0, RUNG * 2.0, RUNG * 2.0), mob -> is(mob) && mob.position().distanceTo(at) <= RUNG));
+		near.sort(java.util.Comparator.comparingDouble(mob -> mob.position().distanceToSqr(at)));
+		int freed = 0;
+		for (Mob mob : near) {
+			if (freed++ >= BELL_FREES) {
+				break;
+			}
+			free(level, mob, null);
+		}
+		return Math.min(freed, BELL_FREES);
+	}
+
+	/** One who was freed today, and still hears him: with nobody by them he may have them back. */
+	private static void hears(ServerLevel level, Mob mob) {
+		if (level.getGameTime() >= mob.getAttachedOrElse(HEARS, 0L) || !BlackShell.here(level.getServer())) {
+			mob.removeAttached(HEARS);
+			THEM.remove(mob);
+			return;
+		}
+		if ((mob.tickCount + mob.getId()) % CALLS != 0) {
+			return;
+		}
+		level.sendParticles(MagicFx.wisp(BLACK, 0.9F), mob.getX(), mob.getEyeY() + 0.3, mob.getZ(), 6, 0.2, 0.15, 0.2, 0.01);
+		if (!company(level, mob) && level.getRandom().nextFloat() < ANSWERS && !ShellHoles.over(level, mob.position())) {
+			mob.removeAttached(HEARS);
+			take(level, mob, HOME);
+		}
+	}
+
+	/** Whether somebody's with {@code mob}: one of you near, or anybody else right by them. */
+	static boolean company(ServerLevel level, Mob mob) {
+		for (Player player : level.players()) {
+			if (player.isAlive() && !player.isSpectator() && player.distanceTo(mob) < COMPANY) {
+				return true;
+			}
+		}
+		return !level.getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(BESIDE), other -> other != mob && ShellNights.takeable(other) && !other.hasAttached(HEARS)).isEmpty();
 	}
 
 	private static ItemStack keepsake(Mob mob) {
@@ -192,7 +275,11 @@ public final class Taken {
 			return;
 		}
 		if (!is(mob)) {
-			THEM.remove(mob);
+			if (mob.hasAttached(HEARS)) {
+				hears(level, mob);
+			} else {
+				THEM.remove(mob);
+			}
 			return;
 		}
 		if (LATE.remove(mob)) {

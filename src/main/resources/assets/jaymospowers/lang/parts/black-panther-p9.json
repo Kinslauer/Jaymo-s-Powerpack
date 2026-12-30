@@ -18,6 +18,8 @@
 	"entity.jaymospowers.great_drake": "Great Drake",
 	"message.jaymospowers.reef.crossed": "The Reef felt that. It knows you now",
 	"boss.jaymospowers.reef_king": "The Reef King",
+	"boss.jaymospowers.reef_king.tug": "What he tore off you",
+	"message.jaymospowers.reef_king.tug": "He has torn it off you. Hit him or back away, and pull it back!",
 	"boss.jaymospowers.reef_king.shadow": "A shadow of the Reef King",
 	"message.jaymospowers.reef_king.kneels": "He can't stand. Take hold of him.",
  "message.jaymospowers.reef_king.seized": "You have him. Take him into the sun, or down to the star in the Reef.",

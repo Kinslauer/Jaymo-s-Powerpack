@@ -154,6 +154,7 @@ public final class ReefKing {
 
 	static void register() {
 		KingsWhite.register();
+		KingTug.register();
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof Mob mob && mob.hasAttached(KING)) {
 				KINGS.add(mob);
@@ -282,7 +283,7 @@ public final class ReefKing {
 		dress(level, body);
 		AttributeInstance health = body.getAttribute(Attributes.MAX_HEALTH);
 		if (health != null) {
-			health.setBaseValue(HEALTH - WebInhabit.HEALTH_BONUS);
+			health.setBaseValue(HEALTH * (1.0 - Taken.weakens(level.getServer())) - WebInhabit.HEALTH_BONUS);
 		}
 		set(body, Attributes.ATTACK_DAMAGE, DAMAGE);
 		set(body, Attributes.MOVEMENT_SPEED, SPEED);
@@ -668,7 +669,8 @@ public final class ReefKing {
 		level.sendParticles(net.minecraft.core.particles.ParticleTypes.SQUID_INK, player.getX(), player.getY() + 1.0, player.getZ(), 40, 0.4, 0.8, 0.4, 0.1);
 		MagicFx.blast(level, player.position().add(0.0, 1.0, 0.0), 2.4F, BLACK);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_BLOCK_BREAK, SoundSource.HOSTILE, 1.8F, 0.4F);
-		player.sendOverlayMessage(Component.translatable("message.jaymospowers.reef_king.torn").withStyle(net.minecraft.ChatFormatting.DARK_RED));
+		player.sendOverlayMessage(Component.translatable("message.jaymospowers.reef_king.tug").withStyle(net.minecraft.ChatFormatting.DARK_RED));
+		KingTug.begins(player, king);
 	}
 
 	/** Gives {@code player} back what he tore off them, as it was. */
@@ -705,6 +707,12 @@ public final class ReefKing {
 				level.sendParticles(MagicFx.wisp(0xFFD070, 1.2F), player.getX(), player.getY() + 1.0, player.getZ(), 8, 0.4, 0.7, 0.4, 0.03);
 			}
 		}
+	}
+
+	/** Whether he's lying open. */
+	static boolean reeling(Mob king) {
+		Fight fight = FIGHTS.get(king);
+		return fight != null && fight.state == STAGGER;
 	}
 
 	static boolean starred(ServerPlayer player) {
@@ -907,6 +915,8 @@ public final class ReefKing {
 		}
 		king.removeAttached(KING);
 		king.setNoAi(false);
+		// (what was taken off him was for this fight)
+		level.getServer().overworld().removeAttached(Taken.LOOSED);
 		ReefWorld.kingBeaten(level);
 		if (KingSeized.can(level)) {
 			// (he can't stand, and he can be taken hold of)
