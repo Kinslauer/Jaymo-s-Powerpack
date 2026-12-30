@@ -41,6 +41,8 @@ public final class Fold {
 	/** Its light, and what is between its lips. */
 	public static final int LIGHT = 0xE9BE62, DEEP = 0x20160A;
 	private static final int PADS = 4;
+	/** How near a ship is before the bay is called up. */
+	private static final double NEAR = 3000.0;
 
 	/** The ship of blocks somebody came by, and where she was left. */
 	record By(UUID ship, Vec3 at) {
@@ -66,6 +68,15 @@ public final class Fold {
 	public static Vec3 out(Vec3 toward, double size) {
 		Vec3 way = toward.subtract(AT);
 		return AT.add((way.lengthSqr() < 1.0 ? new Vec3(0.0, 1.0, 0.0) : way.normalize()).scale(MOUTH + CLEAR + size));
+	}
+
+	/** A ship with a drive is at {@code at}: near the fold the bay is called up, so what stands on its pads is there to be seen when she comes in. */
+	public static void near(MinecraftServer server, Vec3 at) {
+		if (at.distanceToSqr(AT) < NEAR * NEAR) {
+			for (int i = 0; i < PADS; i++) {
+				FarwatchHold.ready(server, HoldPlan.pad(i));
+			}
+		}
 	}
 
 	// ---------------------------------------------------------------- a pod
