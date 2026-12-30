@@ -22006,3 +22006,7 @@ Added a fourth falling-world kind (`STRIPPED`, about one in five non-Wroth incur
 ## 0.41.21 (2026-12-30): Sky sightline for the first incursion scene (#4511)
 
 Added `Aftermath.skyLook(MinecraftServer)` so Jaymo's Kingdoms can orient the first-incursion street cutscene directly toward the world hanging in the Overworld sky.
+
+## 0.41.22 (2026-12-30): The Unmarked (#4466)
+
+Two masked sisters offer to destroy a falling world for you. Refuse them, accept the cost in lives, or take one prisoner and learn who sent her. They come a few minutes after the world shows, and never to the last incursion.
