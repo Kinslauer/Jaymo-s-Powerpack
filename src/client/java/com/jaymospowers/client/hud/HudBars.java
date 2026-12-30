@@ -39,7 +39,7 @@ public final class HudBars {
 	static final int SHOWN_TICKS = 60, HOLD_LEAST = 6, HOLD_FIRST = 25, HOLD_MOST = 45;
 	/** A bar this close to its fill is drawn at it (the easing only halves the gap each tick). */
 	static final float SNAP = 0.01F;
-	static final int BACK = 0x90000000, EMPTY = 0x60FFFFFF, CAPTION = 0xFFE0E0E0;
+	static final int BACK = HudStyle.PLATE, EMPTY = HudStyle.TRACK, CAPTION = HudStyle.TEXT;
 	/** {filling, full} for each {@link HudBar} tint. */
 	static final int[][] TINTS = {
 		{0xFFB02020, 0xFFFF4040}, {0xFF8A8A8A, 0xFFE0E0E0}, {0xFFB07A10, 0xFFFFC030}, {0xFF7A2FA0, 0xFFC070FF},

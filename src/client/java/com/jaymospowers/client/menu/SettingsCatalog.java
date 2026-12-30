@@ -135,6 +135,8 @@ final class SettingsCatalog {
 		choice("look", "texture_look", new String[] {"reason", "vanilla"}, () -> TextureLook.vanilla() ? 1 : 0,
 			i -> TextureLook.set(Minecraft.getInstance(), i == 1), ALWAYS, true);
 		choice("look", "ui_look", new String[] {"light", "dark"}, () -> UiLook.dark() ? 1 : 0, i -> UiLook.set(i == 1), ALWAYS, true);
+		choice("look", "hud_look", new String[] {"auto", "ours", "vanilla"}, com.jaymospowers.client.hud.HudLook::picked,
+			com.jaymospowers.client.hud.HudLook::set, ALWAYS, true);
 		choice("look", "menu_look", new String[] {"bar", "side"}, () -> MenuTabs.side() ? 1 : 0, i -> MenuTabs.setLook(i == 1), ALWAYS, false);
 		toggle("look", "low_end", LowEndMode::on, on -> LowEndMode.set(Minecraft.getInstance(), on));
 

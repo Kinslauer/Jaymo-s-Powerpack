@@ -1,5 +1,6 @@
 package com.jaymospowers.client.power.zfighter;
 
+import com.jaymospowers.client.hud.HudStyle;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.client.UiStyle;
 import com.jaymospowers.power.zfighter.ZFighterForensics;
@@ -330,7 +331,7 @@ public final class ZFighterScouterModesClient {
 		int by = 8;
 		UiStyle.panel(graphics, bx, by, bw, 24, accent);
 		graphics.centeredText(font, badge, w / 2, by + 4, accent);
-		graphics.centeredText(font, sub, w / 2, by + 14, UiStyle.DIM);
+		graphics.centeredText(font, sub, w / 2, by + 14, HudStyle.DIM);
 
 		if (detective) {
 			renderDetectiveTarget(graphics, font, minecraft, player, w, h, accent);
@@ -357,7 +358,7 @@ public final class ZFighterScouterModesClient {
 		int px = (w - pw) / 2;
 		int py = h / 2 + 22;
 		UiStyle.panel(graphics, px, py, pw, 24, accent);
-		graphics.text(font, line1, px + 6, py + 4, UiStyle.TEXT, false);
+		graphics.text(font, line1, px + 6, py + 4, HudStyle.TEXT, false);
 		graphics.text(font, line2, px + 6, py + 14, accent, false);
 	}
 
@@ -387,7 +388,7 @@ public final class ZFighterScouterModesClient {
 		int py = h / 2 + 22;
 		UiStyle.panel(graphics, px, py, pw, 24, col);
 		graphics.text(font, title, px + 6, py + 4, col, false);
-		graphics.text(font, info, px + 6, py + 14, UiStyle.TEXT, false);
+		graphics.text(font, info, px + 6, py + 14, HudStyle.TEXT, false);
 	}
 
 	private static ZFighterSensesNet.@Nullable ForensicTrace lookedTrace(LocalPlayer player) {

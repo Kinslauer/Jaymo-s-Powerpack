@@ -3,7 +3,8 @@
 
 Powers, Kingdoms and Kitchen can't depend on each other, so each keeps its own copy of the screen style
 (UiStyle, Ui, KitchenUi) and of the flat button widget (FlatButton). The copies drifted apart once; now they are
-generated from tools/ui_style/core.java.txt and tools/ui_style/FlatButton.java.txt.
+generated from tools/ui_style/core.java.txt and tools/ui_style/FlatButton.java.txt. The HUD's kit (HudStyle) is
+generated the same way, from tools/ui_style/HudStyle.java.txt.
 
     python3 tools/ui_style.py           write the copies
     python3 tools/ui_style.py --check   exit 1 if a copy differs from what would be written (tools/pr_checks.py runs this)
@@ -131,11 +132,13 @@ public final class {cls} {{
 def outputs():
     core = (SRC / "core.java.txt").read_text(encoding="utf-8")
     button = (SRC / "FlatButton.java.txt").read_text(encoding="utf-8")
+    hud = (SRC / "HudStyle.java.txt").read_text(encoding="utf-8")
     out = {}
     for mod in MODS:
         base = ROOT / mod["dir"]
         out[base / (mod["cls"] + ".java")] = HEAD.format(**mod) + core + "}\n"
         out[base / "ui" / "FlatButton.java"] = button.replace("@PACKAGE@", mod["package"]).replace("@STYLE@", mod["cls"])
+        out[base / "hud" / "HudStyle.java"] = hud.replace("@PACKAGE@", mod["package"]).replace("@NS@", mod["ns"])
     return out
 
 

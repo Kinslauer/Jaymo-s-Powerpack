@@ -273,6 +273,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		TextureLook.init();
 		// /uilook dark|light (and the pause menu's corner button): the vanilla look's screens in charcoal, from the next start
 		UiLook.init();
+		com.jaymospowers.client.hud.HudLook.init();
 		// (0.15.124) Iris (with a shader pack on) first asks for the enchantment glint textures while a render pass is
 		// open, and loading them then crashes the game ("Close the existing render pass"). Load them up front instead.
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STARTED.register(client -> {

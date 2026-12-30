@@ -7,5 +7,7 @@
 	"screen.jaymospowers.ui_look.button.dark": "UI: Dark",
 	"screen.jaymospowers.ui_look.button.light": "UI: Light",
 	"screen.jaymospowers.ui_look.button.restart": "%s (restart)",
-	"screen.jaymospowers.ui_look.button.tip": "Switch the screens between vanilla's light grey and a dark charcoal. Shows the next time you start the game."
+	"screen.jaymospowers.ui_look.button.tip": "Switch the screens between vanilla's light grey and a dark charcoal. Shows the next time you start the game.",
+	"message.jaymospowers.hud_look.is": "HUD style picked: %s (showing now: %s). /hudlook ours, vanilla or auto; a change shows the next time you start the game.",
+	"message.jaymospowers.hud_look.picked": "HUD style: %s, from the next time you start the game."
 }

@@ -37,7 +37,7 @@ public final class FeathersHud {
 	/** How long (ticks) the bar flashes after a spend, stays after it's whole, and stays when what holds it back changes; its fade (per tick). */
 	private static final int FLASH_TICKS = 6, LINGER = 20, NOTICE = 100;
 	private static final float FADE = 0.12F;
-	private static final int FULL = 0xFF7FD46B, LOW = 0xFFE8B84A, SPENT = 0xFF8C8C84, STRAIN = 0xFFC83A32, BONUS = 0xFFFFD54A, FLASH = 0xFFFFFFFF;
+	private static final int FULL = 0xFF7FD46B, LOW = 0xFFE8B84A, SPENT = 0xFF8C8C84, STRAIN = 0xFFC83A32, BONUS = HudStyle.GOLD, FLASH = 0xFFFFFFFF;
 	private static final int CHAR = 0xFF2B1A14, EMBER = 0xFFE8641E, GLOW = 0xFFFFB347, WATER = 0xFF1F4F8F, WAVE = 0xFF6FB4EC;
 	private static final int GNAWED = 0xFF3A2A18, CRUMB = 0xFF8A6538, FROST = 0xFFDFF4FF, FROZEN = 0xFF8FC6E0;
 	/** Wounds' part: dried blood, a fresh drop running down it. */

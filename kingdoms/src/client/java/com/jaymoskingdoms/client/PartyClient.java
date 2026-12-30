@@ -29,7 +29,7 @@ public final class PartyClient {
 	/** A row's height, and the bar heights (health, hunger). */
 	static final int ROW = 18, BAR = 3, THIN = 1;
 	static final int LEADER = HudStyle.GOLD, NAME = 0xFFFFFFFF, FAR = 0xFFB0B0B0, HEALTH = 0xFFD84040, LOW = 0xFFFF9020, HUNGER = 0xFFC8872A;
-	static final int BACK = 0x60000000, EMPTY = 0xA0202020;
+	static final int BACK = HudStyle.PLATE_SOFT, EMPTY = 0xA0202020;
 
 	/** The party as last sent (empty without one). */
 	private static List<Parties.Entry> party = List.of();

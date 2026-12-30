@@ -14,9 +14,15 @@ curtains, film bars) is placed by one of eight zones. Previews: project files `a
   seen in the last 150 ms, so draw order between mods doesn't matter and nothing needs to know when anything else shows.
 - A piece that fades away calls `HudZones.rest(...)` while it is gone: it takes no room, but `/hudmove` still lists it.
 - Films call `HudZones.hideFor(ms)` every frame they hide vanilla's HUD.
-- `client/hud/HudStyle`: the one look (Wind's chips). Plates 0x90000000 (soft 0x60000000 behind text), a 1 px rim in
-  the piece's colour when ready (grey 0xA0505050 when not), 20 px chips 2 apart, flat 3 px bars in a black frame over a
-  faint track, labels centred over bars, shadowed vanilla text. No resource-pack art, so Excalibur on or off reads the same.
+- `client/hud/HudStyle`: the kit, one look for the three mods (Andy's UI overhaul picks, 2026-12-30), generated from
+  `tools/ui_style/HudStyle.java.txt` by `tools/ui_style.py` (never hand-edit the copies). Two HUD styles, the player's pick
+  (`HudStyle.VANILLA`; Settings page "HUD style", `/hudlook`, file `config/jaymospowers-hud-look`, else the texture look):
+  ours = warm plates (`PLATE`, `PLATE_SOFT` behind text) framed by a 1 px bronze `LINE` with corner `TICK`s, and six
+  colours (`TEXT` ink, `DIM`, `GOLD`, `WARN` red, `TEAL`, the line); vanilla = the game's tooltip box and text colours.
+  Frame a card or panel with `HudStyle.plate(g, x, y, w, h)` (or pass `LINE`/`RIM_DIM` as the rim); a ready chip rims in
+  its power's colour (a power's colour only on its own chips). 20 px chips 2 apart, flat 3 px bars over a faint track,
+  shadowed vanilla text, `HudStyle.TITLE` (Jacquard 24) only for title cards, place names and screen titles, and
+  `fade`/`slide` for the 0.15 s, 4 px way in and out. Never hard-code a plate, gold or red in a HUD piece.
 - `client/hud/PowerDock`: the power's own block is the right dock's row 10; powers put their chip row on its bottom
   edge with `PowerDock.origin(CHIP)` and their lines over it. `PowerClient.hudHeight` (default 48) sizes the block.
 
