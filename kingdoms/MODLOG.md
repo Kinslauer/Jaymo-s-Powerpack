@@ -32458,3 +32458,8 @@ Townsfolk on the Overworld now recognize when four worlds have been lost and the
 - Each is a suit and raised pieces over it (`PatrolUniformLayer`, `kingdoms/tools/gen_patrol_uniforms.py`), on patrolmen and players alike. The cloth gives way to the legs and hangs straight when you crouch, and real armour takes off the pieces it covers.
 - `PatrolUniforms.dress` puts a villager or a player in one. For a player it is their clothing, so a tailor can change it.
 - Built; the look was checked in a render of the model files, not in the game.
+
+## 0.27.61 (2026-12-30): No freeze when you arrive somewhere new (#4473)
+
+- Coming out in another world whose land hadn't been made yet could freeze the whole server for half a minute, since a Wayfarer's road was looked for underfoot before there was any ground. Now it waits for the ground.
+- Reason only. Tried on a test server; not played.
