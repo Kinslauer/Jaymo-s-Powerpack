@@ -56,7 +56,7 @@ public final class SkyTalk {
 	/** How near (blocks) kin must be to be spoken of. */
 	private static final double KIN = 48.0;
 	/** The Overworld, as Powers counts the worlds; what's falling; how it ended (Powers' {@code Incursion.Kind}, {@code Aftermath}). */
-	private static final int HOME = -1, LIVING = 0, PUSHED = 1, BROKEN = 2, LANDED = 3;
+	private static final int HOME = -1, LIVING = 0, STRIPPED = 3, PUSHED = 1, BROKEN = 2, LANDED = 3;
 
 	private static final String K = "talk.jaymoskingdoms.sky.";
 	/** Keys in a villager's {@link Recollections.Bearing#talks}: what the player told them ought to be done; that they've had their say after. */
@@ -275,7 +275,7 @@ public final class SkyTalk {
 		if (voteLine != null) {
 			ask(player, v, asked, choices, "vote", () -> voteLine);
 		}
-		ask(player, v, asked, choices, "people", () -> line(v, "people." + (sky.kind() == LIVING ? "living" : "dead"), LINES));
+		ask(player, v, asked, choices, "people", () -> line(v, "people." + (sky.kind() == LIVING ? "living" : sky.kind() == STRIPPED ? "stripped" : "dead"), LINES));
 		if (!asked.contains("do")) {
 			choices.add(Menus.Choice.of(Component.translatable(K + "q.do"), p -> views(p, v, asked)));
 		}

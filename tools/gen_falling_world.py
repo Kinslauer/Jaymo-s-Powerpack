@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Draws the world an incursion brings (Powers client.power.zfighter.sky.FallingWorldClient): four discs side by side,
-a living world with its cities lit, a dead one split with fire, only the cracks, laid over any as it breaks, and the
-Wroth, a world like ours gone to ash.
+"""Draws the world an incursion brings (Powers client.power.zfighter.sky.FallingWorldClient): five discs side by side,
+a living world with its cities lit, a dead one split with fire, only the cracks, laid over any as it breaks, the
+Wroth, a world like ours gone to ash, and a stripped world picked down to grey rock with a few camp lamps.
 
 Each cell is 64x64 with its disc 60 across. A few flat colours, lit from the upper left, with hard pixel edges.
 Run: python3 tools/gen_falling_world.py
@@ -26,6 +26,10 @@ DEAD_PLAIN = ((24, 17, 19), (38, 28, 30), (55, 42, 42), (74, 57, 55))
 WROTH_SEA = ((26, 8, 10), (46, 14, 16), (70, 22, 22), (94, 32, 28))
 WROTH_LAND = ((22, 20, 22), (38, 34, 35), (58, 51, 50), (80, 70, 66))
 WROTH_SMOKE = ((34, 24, 25), (54, 38, 38), (78, 55, 53), (104, 74, 69))
+STRIPPED_BASIN = ((34, 36, 39), (56, 59, 63), (84, 88, 92), (114, 118, 122))
+STRIPPED_ROCK = ((48, 46, 44), (76, 73, 69), (110, 106, 100), (144, 139, 132))
+STRIPPED_SCAR = ((26, 22, 24), (42, 35, 36), (62, 52, 52), (82, 68, 66))
+CAMP_LAMP = ((188, 228, 214), (242, 196, 118))
 FIRE = ((122, 28, 18), (206, 62, 28), (255, 146, 62))
 
 
@@ -146,12 +150,30 @@ def wroth(image):
     disc(paint)
 
 
+def stripped(image):
+    land, scars = noise(4041), noise(717)
+
+    def paint(x, y, nx, ny, nz, bx, by):
+        step = shade(nx, ny, nz, x, y)
+        ground = layered(land, bx * 2.1 - 2, by * 2.1 + 3)
+        scar = abs(layered(scars, bx * 3.2 + 1, by * 1.4 - 2))
+        colours = STRIPPED_SCAR if scar < 0.085 else STRIPPED_ROCK if ground > 0.05 else STRIPPED_BASIN
+        image.putpixel((CELL * 4 + x, y), (*colours[step], 255))
+
+    disc(paint)
+    # a few tiny camp lamps on the rim of the stripped basins (raiders watching down)
+    for cx, cy, kind in ((38, 26, 0), (40, 27, 1), (45, 39, 1), (26, 44, 0)):
+        if image.getpixel((CELL * 4 + cx, cy))[3]:
+            image.putpixel((CELL * 4 + cx, cy), (*CAMP_LAMP[kind], 255))
+
+
 def main():
-    image = Image.new("RGBA", (CELL * 4, CELL), (0, 0, 0, 0))
+    image = Image.new("RGBA", (CELL * 5, CELL), (0, 0, 0, 0))
     living(image)
     dead(image)
     cracks(image)
     wroth(image)
+    stripped(image)
     image.save(OUT, optimize=True)
 
 

@@ -1186,6 +1186,55 @@ public final class IncursionTests {
 		helper.succeed();
 	}
 
+	/** A stripped world sits on its own ground with a raiders' camp, its own armoured crew, no parley, and no innocent karma or stars lost when broken. */
+	@GameTest
+	public void aStrippedWorldHasACampItsOwnCrewAndCostsNoInnocentKarma(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		final net.minecraft.server.level.ServerLevel level = helper.getLevel();
+		final net.minecraft.server.level.ServerPlayer breaker = com.jaymospowers.fight.MonsterBlowTests.real(helper);
+		try {
+			// place the camp chunk (dx=0, dz=-1) on the stripped side (cityZ = -APART) and verify soul campfire + spyglass salvage chest
+			final int cx = Landing.APART * 2, cz = -Landing.APART - 1;
+			level.getChunk(cx, cz);
+			new FallingWorldFeature().place(level, level.getChunkSource().getGenerator(), level.getRandom(), new net.minecraft.core.BlockPos(cx * 16, 0, cz * 16));
+			boolean campfire = false, spyglass = false;
+			for (final net.minecraft.core.BlockPos p : net.minecraft.core.BlockPos.betweenClosed(cx * 16, Landing.FLOOR, cz * 16, cx * 16 + 15, Landing.FLOOR + 8, cz * 16 + 15)) {
+				if (level.getBlockState(p).is(net.minecraft.world.level.block.Blocks.SOUL_CAMPFIRE)) {
+					campfire = true;
+				}
+				if (level.getBlockEntity(p) instanceof net.minecraft.world.Container box) {
+					for (int i = 0; i < box.getContainerSize(); i++) {
+						if (box.getItem(i).is(net.minecraft.world.item.Items.SPYGLASS)) {
+							spyglass = true;
+						}
+					}
+				}
+			}
+			check(helper, campfire && spyglass, "a stripped world's camp should have its soul campfire (%s) and spyglass chest (%s)", campfire, spyglass);
+
+			final var raider = Landing.soldier(level, Incursion.Kind.STRIPPED, 0.0, 64.0, 0.0);
+			check(helper, raider != null && raider.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).is(net.minecraft.world.item.Items.IRON_CHESTPLATE),
+				"a stripped world's soldiers should wear iron chestplates");
+
+			keeping(server, () -> {
+				check(helper, Incursion.begin(server, ZFighterSpace.GLACIA, Incursion.Kind.STRIPPED), "a stripped world should begin over Glacia");
+				final Falls.Fall fall = Falls.on(server, ZFighterSpace.GLACIA);
+				check(helper, Landing.city(fall.site(), Incursion.Kind.STRIPPED)[1] == -Landing.APART, "a stripped city should sit on its own negative-Z side");
+				check(helper, !Parley.quiet(server, ZFighterSpace.GLACIA), "raiders on a stripped world should not parley");
+				check(helper, Landing.called(fall, 0).getString().length() > 0, "raider captains should have names");
+				final float before = com.jaymospowers.core.wounds.Karma.of(breaker);
+				Blows.crack(server, ZFighterSpace.GLACIA, breaker, Blows.BREAK * Blows.among(server) * 1.1F);
+				check(helper, !Incursion.state(server, ZFighterSpace.GLACIA).on(), "breaking it should end the incursion");
+				check(helper, com.jaymospowers.core.wounds.Karma.of(breaker) >= before, "breaking a stripped world should cost no innocent karma: %s -> %s",
+					before, com.jaymospowers.core.wounds.Karma.of(breaker));
+				check(helper, Pace.out(server) == 0, "breaking a stripped world should put out no stars, %s are out", Pace.out(server));
+			});
+		} finally {
+			server.getPlayerList().remove(breaker);
+		}
+		helper.succeed();
+	}
+
 	/** After four lost worlds the next Overworld fall is the last incursion: tougher, alone, ends incursions on win, seals both ways back on loss. */
 	@GameTest
 	public void theLastIncursionComesAfterFourLostEndsThemOnWinAndSealsOnLoss(final GameTestHelper helper) {
