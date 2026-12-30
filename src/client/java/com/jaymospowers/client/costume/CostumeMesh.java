@@ -1754,12 +1754,12 @@ public final class CostumeMesh {
 		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, false);
 		PartDefinition root = mesh.getRoot();
 		root.clearRecursively();
-		root.getChild("head").addOrReplaceChild("hat_felt", CubeListBuilder.create().texOffs(0, 17).addBox(-4F, -3F, -4F, 8F, 3F, 8F, new CubeDeformation(0.75F)).texOffs(32, 17).addBox(-3.5F, -5.5F, -4F, 7F, 2.5F, 8F, new CubeDeformation(0.45F)).texOffs(62, 17).addBox(-3F, -6.5F, -3F, 1.5F, 0.5F, 6F, new CubeDeformation(0.1F)).texOffs(77, 17).addBox(1.5F, -6.5F, -3F, 1.5F, 0.5F, 6F, new CubeDeformation(0.1F)).texOffs(0, 0).addBox(-5F, 0F, -8F, 10F, 0.5F, 16F, new CubeDeformation(0F)),
-			PartPose.offsetAndRotation(0F, -6F, 0F, 0.0698F, 0F, 0F));
-		root.getChild("head").getChild("hat_felt").addOrReplaceChild("brim_right", CubeListBuilder.create().texOffs(52, 0).addBox(-3F, 0F, -7F, 3F, 0.5F, 14F, new CubeDeformation(0F)),
-			PartPose.offsetAndRotation(-5F, 0F, 0F, 0F, 0F, 0.4189F));
-		root.getChild("head").getChild("hat_felt").addOrReplaceChild("brim_left", CubeListBuilder.create().texOffs(86, 0).addBox(0F, 0F, -7F, 3F, 0.5F, 14F, new CubeDeformation(0F)),
-			PartPose.offsetAndRotation(5F, 0F, 0F, 0F, 0F, -0.4189F));
+		root.getChild("head").addOrReplaceChild("hat_felt", CubeListBuilder.create().texOffs(96, 0).addBox(-4F, -2.5F, -4F, 8F, 2.5F, 8F, new CubeDeformation(0.65F)).texOffs(0, 14).addBox(-3.5F, -4F, -3.5F, 7F, 1.5F, 7F, new CubeDeformation(0.4F)).texOffs(0, 0).addBox(-4.5F, 0F, -6.5F, 9F, 0.5F, 13F, new CubeDeformation(0F)),
+			PartPose.offsetAndRotation(0F, -6.5F, 0F, 0.0698F, 0F, 0F));
+		root.getChild("head").getChild("hat_felt").addOrReplaceChild("brim_right", CubeListBuilder.create().texOffs(44, 0).addBox(-2F, 0F, -5.5F, 2F, 0.5F, 11F, new CubeDeformation(0F)),
+			PartPose.offsetAndRotation(-4.5F, 0F, 0F, 0F, 0F, 0.384F));
+		root.getChild("head").getChild("hat_felt").addOrReplaceChild("brim_left", CubeListBuilder.create().texOffs(70, 0).addBox(0F, 0F, -5.5F, 2F, 0.5F, 11F, new CubeDeformation(0F)),
+			PartPose.offsetAndRotation(4.5F, 0F, 0F, 0F, 0F, -0.384F));
 		return LayerDefinition.create(mesh, 128, 128);
 	}
 }

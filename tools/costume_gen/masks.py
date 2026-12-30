@@ -453,9 +453,6 @@ def wide_brim():
             return d(P, SHADE if x in (1, w - 2) else DARK)  # the pinches
         return d(P, HI if y == 0 else LIT if y == 1 else MID)
 
-    def ridge(face, x, y, w, h):
-        return d(P, HI if face == "top" or y == 0 else MID)
-
     def brim(face, x, y, w, h):
         if face == "bottom":
             return d(P, DARK)
@@ -477,16 +474,14 @@ def wide_brim():
         return paint
 
     # the whole hat tips a little forward over the brow
-    hat = Group("hat_felt", (0, -6, 0), (4, 0, 0))
-    right = Group("brim_right", (-5, -6, 0), (0, 0, 24), hat)
-    left = Group("brim_left", (5, -6, 0), (0, 0, -24), hat)
-    return [Cube("head", (-4, -9, -4), (8, 3, 8), crown, 0.75, hat),
-            Cube("head", (-3.5, -11.5, -4), (7, 2.5, 8), peak, 0.45, hat),
-            Cube("head", (-3, -12.5, -3), (1.5, 0.5, 6), ridge, 0.1, hat),
-            Cube("head", (1.5, -12.5, -3), (1.5, 0.5, 6), ridge, 0.1, hat),
-            Cube("head", (-5, -6, -8), (10, 0.5, 16), brim, 0.0, hat),
-            Cube("head", (-8, -6, -7), (3, 0.5, 14), roll("right"), 0.0, right),
-            Cube("head", (5, -6, -7), (3, 0.5, 14), roll("left"), 0.0, left)]
+    hat = Group("hat_felt", (0, -6.5, 0), (4, 0, 0))
+    right = Group("brim_right", (-4.5, -6.5, 0), (0, 0, 22), hat)
+    left = Group("brim_left", (4.5, -6.5, 0), (0, 0, -22), hat)
+    return [Cube("head", (-4, -9, -4), (8, 2.5, 8), crown, 0.65, hat),
+            Cube("head", (-3.5, -10.5, -3.5), (7, 1.5, 7), peak, 0.4, hat),
+            Cube("head", (-4.5, -6.5, -6.5), (9, 0.5, 13), brim, 0.0, hat),
+            Cube("head", (-6.5, -6.5, -5.5), (2, 0.5, 11), roll("right"), 0.0, right),
+            Cube("head", (4.5, -6.5, -5.5), (2, 0.5, 11), roll("left"), 0.0, left)]
 
 
 MASKS = {"half_mask": half_mask, "full_mask": full_mask, "hood": hood, "helmet": helmet, "goggles": goggles,
