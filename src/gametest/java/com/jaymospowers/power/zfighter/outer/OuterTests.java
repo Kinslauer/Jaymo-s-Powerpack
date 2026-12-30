@@ -155,4 +155,37 @@ public final class OuterTests {
 		OuterTrouble.set(was);
 		helper.succeed();
 	}
+
+	@GameTest(maxTicks = 100)
+	public void theTenCreaturesLive(final GameTestHelper helper) {
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 8; z++) {
+				helper.setBlock(new net.minecraft.core.BlockPos(x, 0, z), net.minecraft.world.level.block.Blocks.STONE);
+			}
+		}
+		final java.util.List<OuterBeast> all = new java.util.ArrayList<>();
+		for (final OuterBeast.Kind kind : OuterBeast.Kind.values()) {
+			final OuterBeast beast = kind.type().create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+			final Vec3 at = helper.absoluteVec(new Vec3(4.0, 1.0, 4.0));
+			beast.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
+			beast.setPersistenceRequired();
+			beast.setPermanentlyInvulnerable(true);
+			helper.getLevel().addFreshEntity(beast);
+			check(helper, beast.kind() == kind && Math.abs(beast.getMaxHealth() - kind.health) < 0.01, "%s is %s with %s health", kind, beast.kind(), beast.getMaxHealth());
+			check(helper, OuterLife.EGGS.containsKey(kind), "%s has no egg", kind);
+			final var loot = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, com.jaymospowers.JaymosPowers.id("entities/" + kind.key));
+			check(helper, helper.getLevel().getServer().reloadableRegistries().getLootTable(loot) != net.minecraft.world.level.storage.loot.LootTable.EMPTY, "%s leaves nothing", kind);
+			all.add(beast);
+		}
+		for (final OuterKind kind : OuterKind.values()) {
+			check(helper, !OuterLife.on(kind).isEmpty(), "nothing lives on %s worlds", kind);
+		}
+		helper.runAfterDelay(60, () -> {
+			for (final OuterBeast beast : all) {
+				check(helper, beast.isAlive() && Double.isFinite(beast.getY()), "%s didn't last", beast.kind());
+				beast.discard();
+			}
+			helper.succeed();
+		});
+	}
 }

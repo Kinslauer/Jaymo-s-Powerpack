@@ -49,6 +49,7 @@ public final class Outer {
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, JaymosPowers.id("outer_worlds"), OuterGenerator.CODEC);
 		ServerTickEvents.END_SERVER_TICK.register(Outer::tick);
 		OuterFolks.init();
+		OuterLife.init();
 		OuterFolkTalk.init();
 		OuterCrews.init();
 		OuterTroubles.init();

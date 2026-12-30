@@ -92,6 +92,7 @@ public class OuterFolk extends PathfinderMob {
 			this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.15, true));
 			this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
 			this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Monster.class, true));
+			this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, OuterBeast.class, 10, true, false, (one, level) -> one instanceof OuterBeast beast && beast.kind().hunts));
 		} else {
 			this.goalSelector.addGoal(1, new PanicGoal(this, 1.3));
 		}

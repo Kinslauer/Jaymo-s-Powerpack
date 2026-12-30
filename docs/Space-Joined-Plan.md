@@ -45,3 +45,6 @@ same planets, ships and trouble; pods pay fuel for lift-off and boost only.
    outlaws and fresh wrecks, two to a galaxy with somebody out in it. Courses 2000 on, on the glass and the star map (`SpacePlaces#only`).
    Whoever comes in a ship meets the outlaws in theirs, anybody else meets them in person. `RESCUES` counts who has helped, for the law.
    Op test: `/uncharted trouble distress|hijack|outlaw|wreck`.
+9. **Ten creatures** (`outer/OuterBeast`, `OuterLife`, client `outer/OuterBeastRenderer`): one class, each by its `Kind`; who lives on which kind of
+   world is `OuterLife`'s table, and it looks round each player every two seconds. Out in the dark one look in fourteen finds something; leeches come
+   to wrecks. Shapes, skins, moves, eggs and what they leave: `tools/gen_outer_beasts.py`. Op test: `/uncharted beast <name>`.
