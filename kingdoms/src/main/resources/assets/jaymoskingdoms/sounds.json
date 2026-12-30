@@ -9741,5 +9741,89 @@
 			"jaymoskingdoms:pyre_keeper/fire_swing_4"
 		],
 		"subtitle": "subtitles.jaymoskingdoms.pyre_keeper.fire_swing"
+	},
+	"voice.halfblade.lift_man": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:voice/halfblade/lift_man"
+			}
+		]
+	},
+	"voice.halfblade.lift_man_mm": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:voice/halfblade/lift_man_mm"
+			}
+		]
+	},
+	"voice.halfblade.lift_woman": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:voice/halfblade/lift_woman"
+			}
+		]
+	},
+	"voice.halfblade.lift_child": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:voice/halfblade/lift_child"
+			}
+		]
+	},
+	"voice.halfblade.how_long": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:voice/halfblade/how_long"
+			}
+		]
+	},
+	"voice.halfblade.put_away": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:voice/halfblade/put_away"
+			}
+		]
+	},
+	"voice.halfblade.you_came": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:voice/halfblade/you_came"
+			}
+		]
+	},
+	"voice.halfblade.your_feet": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:voice/halfblade/your_feet"
+			}
+		]
+	},
+	"voice.halfblade.your_coat": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:voice/halfblade/your_coat"
+			}
+		]
+	},
+	"voice.halfblade.lump_of_tin": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:voice/halfblade/lump_of_tin"
+			}
+		]
+	},
+	"voice.halfblade.somebody_there": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:voice/halfblade/somebody_there"
+			}
+		]
+	},
+	"voice.halfblade.there_you_are": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:voice/halfblade/there_you_are"
+			}
+		]
 	}
 }

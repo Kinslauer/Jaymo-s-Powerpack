@@ -87,13 +87,21 @@ final class FirstSkyScene {
 			&& StoryScenes.fit(player) && !Menus.asking(player) && !Crowd.fighting(player);
 	}
 
+	/**
+	 * Whether {@code v} is one of the ordinary people of a place, up and free to stop in the street: not a bandit, not one of Powers'
+	 * characters (a falling world's own people walk about down here too), not downed or in chains.
+	 */
+	static boolean townsperson(Villager v) {
+		return v.isAlive() && !v.isBaby() && McaCompat.isMca(v) && !ZFighterFolk.is(v) && !Outlaws.is(v) && !Downed.isDowned(v) && !Captives.bound(v);
+	}
+
 	/** Gathers nearby villagers under open sky and begins the scene; {@code forTest} bypasses client-packet fit checks. */
 	static boolean play(ServerLevel level, ServerPlayer player, double @Nullable [] look, boolean forTest) {
 		if (seen(player) || StoryScenes.playing(player)) {
 			return false;
 		}
 		List<Villager> locals = level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(SEARCH),
-			v -> v.isAlive() && !v.isBaby() && !Staging.held(v) && v.getTarget() == null && level.canSeeSky(v.blockPosition().above()));
+			v -> townsperson(v) && !Staging.held(v) && v.getTarget() == null && level.canSeeSky(v.blockPosition().above()));
 		if (locals.isEmpty()) {
 			return false;
 		}

@@ -108,6 +108,10 @@ public final class Staging {
 		}
 	}
 
+	/** A blow landed shakes the camera this much, a guarded one this much, for this long (ticks); how long a path shot travels. */
+	private static final float BLOW_SHAKE = 0.6F, BLOW_SHAKE_GUARDED = 0.4F;
+	private static final int BLOW_SHAKE_TICKS = 12, PATH_TICKS = 60;
+
 	/** Something done at a moment of the piece: {@code lasts} for what must be so after it, watched or skipped. */
 	private record Beat(int at, boolean lasts, Runnable run) {
 	}
@@ -117,11 +121,15 @@ public final class Staging {
 	}
 
 	/**
-	 * Where the camera is from {@code start}: {@code kind} (two, over, close, wide, low, high, track, back, still) on entity
+	 * Where the camera is from {@code start}: {@code kind} (two, over, close, wide, low, high, track, back, still, eyes, path) on entity
 	 * {@code on} with {@code with} beside it (-1: nobody), from {@code from} for a still one; {@code out} how much further or
-	 * nearer than usual, {@code glide} for no cut.
+	 * nearer than usual, {@code glide} for no cut. A {@code path} shot travels {@code way} in {@code time} ticks.
 	 */
-	public record Shot(int start, String kind, int on, int with, Vec3 from, float out, boolean glide) {
+	public record Shot(int start, String kind, int on, int with, Vec3 from, float out, boolean glide, List<Vec3> way, int time) {
+	}
+
+	/** The camera is shaken from {@code start}, dying away over {@code ticks}: {@code strength} 1 is a great blow. */
+	public record Shake(int start, int ticks, float strength) {
 	}
 
 	/** Dark from {@code start} for {@code ticks}, in and out of it. */
@@ -132,7 +140,8 @@ public final class Staging {
 	 * Server → a watching player: a piece begins now. Who is on the stage, how this player's own body moves through it (null:
 	 * they only watch), what is said, where the camera is.
 	 */
-	public record Reel(String scene, String node, int total, List<Integer> cast, @Nullable SceneTrack yours, List<Line> lines, List<Shot> shots, List<Dark> darks)
+	public record Reel(String scene, String node, int total, List<Integer> cast, @Nullable SceneTrack yours, List<Line> lines, List<Shot> shots, List<Dark> darks,
+		List<Shake> shakes)
 		implements CustomPacketPayload {
 		public static final Type<Reel> TYPE = new Type<>(JaymosKingdoms.id("scene_reel"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Reel> CODEC = CustomPacketPayload.codec(Reel::write, Reel::read);
@@ -166,11 +175,22 @@ public final class Staging {
 				Vec3.STREAM_CODEC.encode(buf, s.from);
 				buf.writeFloat(s.out);
 				buf.writeBoolean(s.glide);
+				buf.writeVarInt(s.way.size());
+				for (Vec3 at : s.way) {
+					Vec3.STREAM_CODEC.encode(buf, at);
+				}
+				buf.writeVarInt(s.time);
 			}
 			buf.writeVarInt(this.darks.size());
 			for (Dark d : this.darks) {
 				buf.writeVarInt(d.start);
 				buf.writeVarInt(d.ticks);
+			}
+			buf.writeVarInt(this.shakes.size());
+			for (Shake s : this.shakes) {
+				buf.writeVarInt(s.start);
+				buf.writeVarInt(s.ticks);
+				buf.writeFloat(s.strength);
 			}
 		}
 
@@ -189,14 +209,27 @@ public final class Staging {
 			}
 			List<Shot> shots = new ArrayList<>();
 			for (int n = buf.readVarInt(); n > 0; n--) {
-				shots.add(new Shot(buf.readVarInt(), buf.readUtf(), buf.readVarInt() - 1, buf.readVarInt() - 1, Vec3.STREAM_CODEC.decode(buf), buf.readFloat(),
-					buf.readBoolean()));
+				int start = buf.readVarInt();
+				String kind = buf.readUtf();
+				int on = buf.readVarInt() - 1, with = buf.readVarInt() - 1;
+				Vec3 from = Vec3.STREAM_CODEC.decode(buf);
+				float out = buf.readFloat();
+				boolean glide = buf.readBoolean();
+				List<Vec3> way = new ArrayList<>();
+				for (int p = buf.readVarInt(); p > 0; p--) {
+					way.add(Vec3.STREAM_CODEC.decode(buf));
+				}
+				shots.add(new Shot(start, kind, on, with, from, out, glide, way, buf.readVarInt()));
 			}
 			List<Dark> darks = new ArrayList<>();
 			for (int n = buf.readVarInt(); n > 0; n--) {
 				darks.add(new Dark(buf.readVarInt(), buf.readVarInt()));
 			}
-			return new Reel(scene, node, total, cast, yours, lines, shots, darks);
+			List<Shake> shakes = new ArrayList<>();
+			for (int n = buf.readVarInt(); n > 0; n--) {
+				shakes.add(new Shake(buf.readVarInt(), buf.readVarInt(), buf.readFloat()));
+			}
+			return new Reel(scene, node, total, cast, yours, lines, shots, darks, shakes);
 		}
 
 		private static void writeTrack(RegistryFriendlyByteBuf buf, SceneTrack t) {
@@ -493,6 +526,7 @@ public final class Staging {
 	private final List<Line> lines = new ArrayList<>();
 	private final List<Shot> shots = new ArrayList<>();
 	private final List<Dark> darks = new ArrayList<>();
+	private final List<Shake> shakes = new ArrayList<>();
 
 	/**
 	 * Begins {@code node}'s piece: its cues laid out on the clock, every way worked out, and the reel sent to whoever watches.
@@ -508,6 +542,7 @@ public final class Staging {
 		this.lines.clear();
 		this.shots.clear();
 		this.darks.clear();
+		this.shakes.clear();
 		this.clock = 0;
 		this.next = 0;
 		for (Actor a : this.actors.values()) {
@@ -542,7 +577,7 @@ public final class Staging {
 		for (ServerPlayer p : here()) {
 			if (ServerPlayNetworking.canSend(p, Reel.TYPE)) {
 				SceneTrack yours = this.actors.values().stream().filter(a -> a.body == p).map(a -> a.track).findFirst().orElse(null);
-				ServerPlayNetworking.send(p, new Reel(this.scene.id(), node.id(), this.total, ids, yours, List.copyOf(this.lines), List.copyOf(this.shots), List.copyOf(this.darks)));
+				ServerPlayNetworking.send(p, new Reel(this.scene.id(), node.id(), this.total, ids, yours, List.copyOf(this.lines), List.copyOf(this.shots), List.copyOf(this.darks), List.copyOf(this.shakes)));
 			}
 		}
 		return true;
@@ -677,6 +712,9 @@ public final class Staging {
 				this.beats.add(new Beat(from + 3, false, () -> SceneActs.play(body, SceneActs.Act.STRIKE, SceneActs.Act.STRIKE.ticks)));
 				if (at != null) {
 					boolean guarded = Tale.flag(cue, "guarded"), misses = Tale.flag(cue, "misses");
+					if (!misses) {
+						this.shakes.add(new Shake(from + 3 + SceneActs.BLOW, BLOW_SHAKE_TICKS, guarded ? BLOW_SHAKE_GUARDED : BLOW_SHAKE));
+					}
 					LivingEntity hit = at.body;
 					if (guarded) {
 						this.beats.add(new Beat(from + 4, false, () -> SceneActs.play(hit, SceneActs.Act.GUARD, SceneActs.Act.STRIKE.ticks)));
@@ -725,11 +763,25 @@ public final class Staging {
 				Actor on = this.actors.get(Tale.string(cue, "on", YOU)), with = this.actors.get(Tale.string(cue, "with", ""));
 				Mark still = this.scene.marks().get(Tale.string(cue, "from", ""));
 				Vec3 at = still == null ? Vec3.ZERO : spot(still).add(0.0, Tale.decimal(cue, "up", 1.6), 0.0);
+				List<Vec3> way = new ArrayList<>();
+				List<String> through = Tale.strings(cue.get("through"));
+				double low = Tale.decimal(cue, "up", 1.6), high = Tale.decimal(cue, "up_to", low);
+				for (int i = 0; i < through.size(); i++) {
+					Mark mark = this.scene.marks().get(through.get(i));
+					if (mark != null) {
+						way.add(spot(mark).add(0.0, Mth.lerp(i / Math.max(1.0, through.size() - 1.0), low, high), 0.0));
+					}
+				}
 				if (on != null) {
-					this.shots.add(new Shot(from, Tale.string(cue, "kind", still != null ? "still" : "two"), on.body.getId(), with == null ? -1 : with.body.getId(), at,
-						(float)Tale.decimal(cue, "out", 1.0), Tale.flag(cue, "glide")));
+					String usual = !way.isEmpty() ? "path" : still != null ? "still" : "two";
+					this.shots.add(new Shot(from, Tale.string(cue, "kind", usual), on.body.getId(), with == null ? -1 : with.body.getId(), at,
+						(float)Tale.decimal(cue, "out", 1.0), Tale.flag(cue, "glide"), way, Math.max(1, Tale.number(cue, "time", PATH_TICKS))));
 				}
 				return Tale.number(cue, "ticks", 0);
+			}
+			case "shake" -> {
+				this.shakes.add(new Shake(from, Math.max(1, Tale.number(cue, "ticks", BLOW_SHAKE_TICKS)), (float)Tale.decimal(cue, "strength", BLOW_SHAKE)));
+				return 0;
 			}
 			case "outcome" -> {
 				String hook = Tale.string(cue, "run", "");

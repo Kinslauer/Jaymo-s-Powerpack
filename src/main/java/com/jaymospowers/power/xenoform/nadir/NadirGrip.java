@@ -3,6 +3,7 @@ package com.jaymospowers.power.xenoform.nadir;
 import com.jaymospowers.core.Dismember;
 import com.jaymospowers.core.Shakes;
 import com.jaymospowers.core.fx.MagicFx;
+import com.jaymospowers.power.web.KitchenCompat;
 import com.jaymospowers.power.web.WebNet;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -31,6 +32,7 @@ import org.jspecify.annotations.Nullable;
  * Let go of V and it is thrown the way you swing your view ({@link #THROW_SPEED}); let go with the view held still and
  * it just drops. While you hold it: G crushes it in on itself ({@link #IMPLODE}), B tears it apart ({@link #TEAR}, its
  * arms and head torn off if it is killed). A thrown creature that slams into something takes up to {@link #SLAM}.
+ * A mob hangs limp in it (Kitchen's ragdoll, {@link KitchenCompat#hoverLimp}), and is thrown limp.
  * Held at most {@link #MAX_TICKS}; the creature's struggle breaks it past half again {@link #REACH}.
  */
 public final class NadirGrip {
@@ -48,6 +50,8 @@ public final class NadirGrip {
 	static final float SLAM = 14.0F, IMPLODE = 34.0F, TEAR = 28.0F;
 	/** How long a thrown creature is watched for its slam (ticks). */
 	static final int FLUNG_TICKS = 40;
+	/** A thrown body that is limp slams when a tick takes this much of its speed (blocks a tick, and a share of it). */
+	static final double LIMP_STOP = 0.4, LIMP_STOP_SHARE = 0.35;
 	/** The void's grip: its colour, and the dark of its heart. */
 	public static final int ENERGY = 0x9A5CFF, DEEP = 0x2A0F4A;
 
@@ -64,7 +68,19 @@ public final class NadirGrip {
 		}
 	}
 
-	private record Flung(UUID owner, LivingEntity body, long until) {
+	private static final class Flung {
+		final UUID owner;
+		final LivingEntity body;
+		final long until;
+		/** Its motion a tick ago: a limp body has struck something when it suddenly loses much of it. */
+		Vec3 was;
+
+		Flung(UUID owner, LivingEntity body, long until, Vec3 was) {
+			this.owner = owner;
+			this.body = body;
+			this.until = until;
+			this.was = was;
+		}
 	}
 
 	private static final Map<UUID, Grip> GRIPS = new HashMap<>();
@@ -87,6 +103,7 @@ public final class NadirGrip {
 		ServerLevel level = player.level();
 		double distance = Mth.clamp(target.distanceTo(player), HOLD_MIN, HOLD_MAX);
 		GRIPS.put(player.getUUID(), new Grip(target.getId(), distance, level.getGameTime()));
+		com.jaymospowers.compat.KingdomsCompat.lifted(player, target);
 		Vec3 c = target.getBoundingBox().getCenter();
 		MagicFx.blast(level, c, size(target) * 1.4F, ENERGY);
 		level.playSound(null, c.x, c.y, c.z, SoundEvents.EVOKER_CAST_SPELL, SoundSource.PLAYERS, 1.0F, 0.6F);
@@ -119,7 +136,9 @@ public final class NadirGrip {
 		if (pull.length() > PULL_MAX) {
 			pull = pull.normalize().scale(PULL_MAX);
 		}
-		push(body, pull);
+		if (!KitchenCompat.hoverLimp(body, false, player.getEyePosition().add(look.scale(grip.distance)), PULL_MAX)) {
+			push(body, pull);
+		}
 		body.resetFallDistance();
 		Vec3 c = body.getBoundingBox().getCenter();
 		if (level.getGameTime() % 3 == 0) {
@@ -157,14 +176,19 @@ public final class NadirGrip {
 		Vec3 now = player.getViewVector(1.0F);
 		Vec3 swing = grip.looks.isEmpty() ? Vec3.ZERO : now.subtract(grip.looks.peekFirst());
 		Vec3 c = body.getBoundingBox().getCenter();
+		boolean limp = KitchenCompat.hoveringLimp(body);
+		KitchenCompat.sinkLimp(body);
 		if (swing.length() < SWING_MIN) {
 			push(body, Vec3.ZERO);
 			level.playSound(null, c.x, c.y, c.z, SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), SoundSource.PLAYERS, 0.6F, 1.4F);
 			return;
 		}
 		Vec3 way = now.add(swing.normalize().scale(Math.min(1.0, swing.length() * 2.0))).normalize();
-		push(body, way.scale(THROW_SPEED));
-		FLUNG.add(new Flung(player.getUUID(), body, level.getGameTime() + FLUNG_TICKS));
+		Vec3 thrown = way.scale(THROW_SPEED);
+		if (!limp || !(body instanceof net.minecraft.world.entity.Mob mob) || !KitchenCompat.throwLimp(mob, thrown.x, thrown.y, thrown.z)) {
+			push(body, thrown);
+		}
+		FLUNG.add(new Flung(player.getUUID(), body, level.getGameTime() + FLUNG_TICKS, thrown));
 		MagicFx.ring(level, c, way, size(body) * 2.0F, ENERGY, 8);
 		level.playSound(null, c.x, c.y, c.z, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.PLAYERS, 1.2F, 0.6F);
 	}
@@ -186,6 +210,7 @@ public final class NadirGrip {
 		body.damageCooldownTime = 0;
 		body.hurtServer(level, player.damageSources().playerAttack(player), IMPLODE);
 		push(body, Vec3.ZERO);
+		KitchenCompat.sinkLimp(body);
 		Shakes.around(level, c, 12.0, 0.8F);
 	}
 
@@ -214,6 +239,7 @@ public final class NadirGrip {
 			}
 		}
 		push(body, Vec3.ZERO);
+		KitchenCompat.sinkLimp(body);
 	}
 
 	/** Lets go without a throw (the form ends, the hold times out). */
@@ -222,6 +248,7 @@ public final class NadirGrip {
 		LivingEntity body = grip == null ? null : held(player, grip);
 		if (body != null) {
 			push(body, Vec3.ZERO);
+			KitchenCompat.sinkLimp(body);
 		}
 	}
 
@@ -247,7 +274,17 @@ public final class NadirGrip {
 				continue;
 			}
 			double speed = body.getDeltaMovement().length();
-			if ((body.horizontalCollision || body.verticalCollision) && level.getGameTime() + FLUNG_TICKS - 2 > f.until) {
+			boolean past = level.getGameTime() + FLUNG_TICKS - 2 > f.until, struck = body.horizontalCollision || body.verticalCollision;
+			if (KitchenCompat.limpMob(body)) {
+				// Kitchen moves it, so it never "collides": it struck something if it lost much of its speed at once
+				double was = f.was.length();
+				struck = body.onGround() || f.was.subtract(body.getDeltaMovement()).length() > Math.max(LIMP_STOP, was * LIMP_STOP_SHARE);
+				speed = was;
+				if (past) {
+					f.was = body.getDeltaMovement();
+				}
+			}
+			if (struck && past) {
 				it.remove();
 				float share = (float)Mth.clamp(Math.max(speed, 0.6) / THROW_SPEED, 0.3, 1.0);
 				Vec3 c = body.getBoundingBox().getCenter();

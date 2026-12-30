@@ -798,6 +798,11 @@ public final class RagdollBody {
 		return grounded;
 	}
 
+	/** As {@link #grounded}, but a body crumpled onto its own legs in mid-air doesn't count: something else is under it. */
+	public boolean landed() {
+		return grounded && (!steppedSolid || rigid == null || rigid.landed());
+	}
+
 	/**
 	 * It stands on the ground: some part of it is on the top of a block (one it was near last step), or above it by no
 	 * more than {@code share} of its own radius, and its middle is over the ground too, not out over a drop with only

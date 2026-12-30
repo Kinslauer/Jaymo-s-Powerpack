@@ -224,6 +224,21 @@ public final class CutsceneTests {
 		helper.getLevel().getServer().getPlayerList().remove(you);
 	}
 
+	/** Somebody off a falling world, or a townsperson who's down, is nobody's neighbour: the scene is left for when real townsfolk are by. */
+	@GameTest
+	public void firstIncursionSceneWaitsForTownsfolk(final GameTestHelper helper) {
+		floor(helper);
+		final Villager stranger = (Villager)helper.spawn(EntitiesMCA.FEMALE_VILLAGER, new BlockPos(3, 1, 5));
+		check(helper, FirstSkyScene.townsperson(stranger), "an ordinary villager should count as one of the townsfolk");
+		stranger.addTag(FallingFolk.TAG);
+		check(helper, !FirstSkyScene.townsperson(stranger), "one of a falling world's people shouldn't");
+		stranger.removeTag(FallingFolk.TAG);
+		stranger.addTag(Downed.DOWNED_TAG);
+		check(helper, !FirstSkyScene.townsperson(stranger), "nor should somebody lying hurt");
+		stranger.discard();
+		helper.succeed();
+	}
+
 	/** The first-incursion street scene aims toward the falling world, tilts upward, marks players seen on finish, and plays once. */
 	@GameTest(maxTicks = 100)
 	public void firstIncursionScenePlaysOnceAndLooksUp(final GameTestHelper helper) {

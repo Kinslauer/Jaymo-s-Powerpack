@@ -17,7 +17,10 @@ import org.jspecify.annotations.Nullable;
  * <li>{@code two}: both of them, from the side. {@code over}: past one's shoulder at the other. {@code close}: a face.</li>
  * <li>{@code wide}: the place with them in it. {@code low}: up at them. {@code high}: down on them.</li>
  * <li>{@code track}: beside them as they walk. {@code back}: behind them, looking where they look.</li>
+ * <li>{@code sky}: low behind them, up the way they look, for something overhead.</li>
  * <li>{@code still}: from a mark of the scene's, turning to follow them.</li>
+ * <li>{@code eyes}: out of their own eyes, at the other if there is one, else where they look; they aren't drawn themselves.</li>
+ * <li>{@code path}: travelling through the scene's marks, setting off and arriving gently, turned to them all the way.</li>
  * </ul>
  * Andy's rules for our films (2026-11-11): "you should also consider the 180 degree rule and the rule of thirds". Every shot
  * is taken from one side of the line between the two in it (the side picked once a scene, wherever there's most room), and
@@ -31,6 +34,8 @@ final class SceneCamera {
 	static final double ROOM = 0.7;
 	/** Kept this far off a wall; how fast a wide shot drifts (degrees a tick). */
 	static final double WALL = 0.3, DRIFT = 0.12;
+	/** Seen out of someone's eyes, the view rises and falls with their breath: how far (blocks), how fast (radians a second). */
+	static final double BREATH = 0.005, BREATHING = 2.2;
 
 	/** Which side of the line everything's shot from (1 or -1); 0 until the first shot picks. */
 	private int side;
@@ -144,6 +149,16 @@ final class SceneCamera {
 				at = them.subtract(facing.scale(2.3 * k)).add(out.scale(0.85 * k)).subtract(up.scale(0.55));
 				look = them.add(gaze.scale(14.0));
 			}
+			case "eyes" -> {
+				at = still ? them : them.add(0.0, BREATH * Math.sin(age / 20.0 * BREATHING), 0.0);
+				look = other != null && shot.with() >= 0 ? other : them.add(on.getViewVector(partialTicks).scale(4.0));
+				// (never raised by a shot that had no room: these are the eyes)
+				raise = 0.0;
+			}
+			case "path" -> {
+				at = along(shot.way(), MotionPrefs.filmCut(Math.clamp((float)age / shot.time(), 0.0F, 1.0F)), them);
+				look = them.subtract(up.scale(0.3));
+			}
 			case "still" -> {
 				at = shot.from();
 				look = them.subtract(up.scale(0.3));
@@ -155,6 +170,24 @@ final class SceneCamera {
 			}
 		}
 		return new Vec3[] {at.add(up.scale(raise)), look, see};
+	}
+
+	/** {@code t} (0 to 1) of the way through {@code way}, on one smooth curve through every point of it, slow at both ends. */
+	static Vec3 along(java.util.List<Vec3> way, double t, Vec3 or) {
+		if (way.isEmpty()) {
+			return or;
+		}
+		int last = way.size() - 1;
+		if (last == 0) {
+			return way.get(0);
+		}
+		double eased = t * t * t * (t * (t * 6.0 - 15.0) + 10.0) * last;
+		int i = Math.min(last - 1, (int)eased);
+		double k = eased - i;
+		Vec3 a = way.get(Math.max(0, i - 1)), b = way.get(i), c = way.get(i + 1), d = way.get(Math.min(last, i + 2));
+		// Catmull-Rom
+		return b.scale(2.0).add(c.subtract(a).scale(k)).add(a.scale(2.0).subtract(b.scale(5.0)).add(c.scale(4.0)).subtract(d).scale(k * k))
+			.add(b.scale(3.0).subtract(a).subtract(c.scale(3.0)).add(d).scale(k * k * k)).scale(0.5);
 	}
 
 	/** What to look at so that {@code who} stands off the middle of the frame, with the room on the side of {@code toward}. */
