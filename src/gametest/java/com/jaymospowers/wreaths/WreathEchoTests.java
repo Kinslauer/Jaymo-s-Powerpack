@@ -31,7 +31,7 @@ public final class WreathEchoTests {
 		final ServerPlayer player = MonsterBlowTests.real(helper);
 		player.setPos(helper.absoluteVec(new Vec3(2.5, 1.0, 2.5)));
 		final List<ItemStack> worn = new ArrayList<>(Baubles.worn(player));
-		worn.set(0, new ItemStack(SigilWreaths.item(SigilWreath.HOPE)));
+		worn.set(0, new ItemStack(SigilWreaths.item(SigilWreath.MERCY)));
 		Baubles.setWorn(player, worn);
 		check(helper, Bonds.rest(player) == 1, "a rest should bond the worn wreath");
 		check(helper, SigilWreaths.cast(player, WreathEchoes.MOVE) && WreathEchoes.of(player) != null, "it should leave one");
@@ -46,6 +46,11 @@ public final class WreathEchoTests {
 	private static void done(final GameTestHelper helper, final ServerPlayer player) {
 		WreathEchoes.back(player.getUUID());
 		check(helper, WreathEchoes.of(player) == null, "it should go back");
+		// (worn this long it's the one the world remembers: for whichever test comes next it was never out)
+		final java.util.UUID mine = SigilWreaths.idOf(Baubles.worn(player).get(0));
+		if (mine != null && mine.equals(SigilWreaths.one(helper.getLevel().getServer(), SigilWreath.MERCY))) {
+			SigilWreaths.remember(helper.getLevel().getServer(), SigilWreath.MERCY, null);
+		}
 		helper.getLevel().getServer().getPlayerList().remove(player);
 	}
 
@@ -76,12 +81,18 @@ public final class WreathEchoTests {
 	@GameTest(maxTicks = 300)
 	public void itBringsInTheCropAndPlantsItAgain(final GameTestHelper helper) {
 		final BlockPos chest = new BlockPos(1, 1, 1), crop = new BlockPos(5, 2, 5);
+		// (three, as one may give only the carrot that goes back in the ground)
+		for (int x = 3; x < 5; x++) {
+			helper.setBlock(new BlockPos(x, 1, 5), Blocks.FARMLAND);
+			helper.setBlock(new BlockPos(x, 2, 5), ((CropBlock) Blocks.CARROTS).getStateForAge(CropBlock.MAX_AGE));
+		}
 		helper.setBlock(chest, Blocks.CHEST);
 		helper.setBlock(crop.below(), Blocks.FARMLAND);
 		helper.setBlock(crop, ((CropBlock) Blocks.CARROTS).getStateForAge(CropBlock.MAX_AGE));
 		final ServerPlayer player = leaves(helper, WreathEcho.Job.TEND);
 		helper.succeedWhen(() -> {
-			check(helper, held(helper, chest, Items.CARROT) > 0, "the carrots should be in the chest");
+			check(helper, held(helper, chest, Items.CARROT) > 0, "the carrots should be in the chest: the crop is %s, the echo %s at %s", helper.getBlockState(crop),
+				WreathEchoes.of(player) == null ? "gone" : WreathEchoes.of(player).job(), WreathEchoes.of(player) == null ? null : helper.relativeVec(WreathEchoes.of(player).position()));
 			check(helper, helper.getBlockState(crop).is(Blocks.CARROTS) && helper.getBlockState(crop).getValue(CropBlock.AGE) < CropBlock.MAX_AGE, "and planted again");
 			done(helper, player);
 		});
