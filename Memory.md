@@ -2060,3 +2060,5 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-30 Incursions 7b: The item was moved to the Agents/Done folder.
 - 2026-12-30 Incursions 7b: PR #4466 was merged into master.
 - 2026-12-30 Incursions 7b: The item was moved to Agents/Done.
+- 2026-12-30 Incursion physics pick list: Generated and checked 16 choices across seven topics and two questions.
+- 2026-12-30 Incursion physics pick list: No gameplay edits or playtest were performed.
