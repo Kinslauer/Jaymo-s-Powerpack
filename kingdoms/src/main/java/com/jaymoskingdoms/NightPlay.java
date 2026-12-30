@@ -505,9 +505,9 @@ public final class NightPlay {
 			steps.add(new double[] {from.x, from.y, from.z});
 			int legs = Math.min(64, Mth.floor(Math.sqrt(to.subtract(from).multiply(1.0, 0.0, 1.0).lengthSqr()) / 1.5));
 			for (int i = 1; i < legs; i++) {
-				Vec3 at = from.lerp(to, (double)i / legs);
-				Vec3 on = floor(b.level, new Vec3(at.x, steps.getLast()[1] + 0.01, at.z));
-				if (on.distanceToSqr(at.x, on.y, at.z) < 0.01 && Math.abs(on.y - steps.getLast()[1]) < 3.5) {
+				Vec3 leg = from.lerp(to, (double)i / legs);
+				Vec3 on = floor(b.level, new Vec3(leg.x, steps.getLast()[1] + 0.01, leg.z));
+				if (on.distanceToSqr(leg.x, on.y, leg.z) < 0.01 && Math.abs(on.y - steps.getLast()[1]) < 3.5) {
 					steps.add(new double[] {on.x, on.y, on.z});
 				}
 			}
