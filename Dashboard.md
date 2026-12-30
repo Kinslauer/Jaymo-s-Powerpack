@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-30 17:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-30 18:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4534 Longbone's splinter: Wendle's bit comes out, in time with its breathing (Powers, 2026-12-30)
 - [ ] #4533 Longbone puts its hand up: under it while the rocks come down, and what comes in between the fingers (Powers, 2026-12-30)
 - [ ] #4532 lesson steps for the guided first hour (Powers, Kingdoms, Kitchen, 2026-12-30)
 - [ ] #4531 guided first hour: cutscenes and one road (Kingdoms, 2026-12-30)
@@ -83,8 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4447 the Reef King, down by the star (Powers, 2026-12-30)
 - [ ] #4453 Silence: a gift gone quiet until somebody cures it (Powers, 2026-12-29)
 - [ ] #4451 The Spared: the talks, the shot and the trail (Kingdoms, 2026-12-29)
-- [ ] #4449 A ruler at home can take up either of the Spared's laws (Kingdoms, 2026-12-29)
-- …and 1688 older ones.
+- …and 1689 older ones.
 
 ## Health
 
