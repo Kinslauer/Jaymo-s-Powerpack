@@ -329,6 +329,8 @@ public final class WebPower implements Power {
 		WebSeals.register();
 		WebShotAim.register();
 		WebCatch.register();
+		SpiderBite.register();
+		WebSymbioteTrace.register();
 		WebTricks.register();
 		WebAirStrikes.register();
 		WebWhip.register();

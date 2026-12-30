@@ -126,7 +126,7 @@ public final class WebSenseCue {
 	}
 
 	/** Something is about to hit: a mob at you within its reach, or a shot headed straight for you. */
-	private static boolean danger(ServerPlayer player, ServerLevel level) {
+	static boolean danger(ServerPlayer player, ServerLevel level) {
 		for (Mob mob : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(4.0),
 			m -> m.isAlive() && m.getTarget() == player && m.isAggressive())) {
 			if (mob.isWithinMeleeAttackRange(player)) {
