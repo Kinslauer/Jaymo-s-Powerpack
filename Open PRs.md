@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-30 18:42
+updated: 2026-12-30 18:58
 ---
 # Open PRs
 
-11 open, as of 2026-12-30 18:42. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+10 open, as of 2026-12-30 18:58. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4518](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4518) Ring a hole in the Reef King's sky
@@ -48,20 +48,15 @@ Andy merges only on "merge", one at a time.
 
 ## [#4535](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4535) The Lantern That Went Out: nights two and three, and a lamp that burns down (draft)
 - **Branch:** `claude/lantern-nights` · **Updated:** 2026-12-30 (today)
-- **Checks:** ⏳ 6 of 7 running
+- **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
-## [#4536](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4536) Longbone turns over, seen from space (draft)
-- **Branch:** `claude/longbone-turns` · **Updated:** 2026-12-30 (today)
-- **Checks:** ⏳ 1 of 9 running
-- **Agent:** no agent note
-
-## [#4537](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4537) UI overhaul step 1: the kit (one HUD look, HUD style setting, title lettering)
-- **Branch:** `claude/project-thread-tprpb2` · **Updated:** 2026-12-30 (today)
-- **Checks:** ⏳ 3 of 7 running
+## [#4538](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4538) The Marlow house, its well and its nights (draft)
+- **Branch:** `claude/marlow-well` · **Updated:** 2026-12-30 (today)
+- **Checks:** ⏳ 4 of 7 running
 - **Agent:** no agent note
 
 ## Work with no PR
 
 - `claude/spared-look`, **no PR**, 14 commits, last 23 h ago by Claude: scratch: what keeps the stand-in safe
-- `claude/past-days-look`, **no PR**, 6 commits, last 26 h ago by Claude: Look probe: what the workers are at (never merge)
+- `claude/past-days-look`, **no PR**, 6 commits, last 27 h ago by Claude: Look probe: what the workers are at (never merge)
