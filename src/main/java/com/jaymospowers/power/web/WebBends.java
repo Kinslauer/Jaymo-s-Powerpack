@@ -130,8 +130,19 @@ public final class WebBends {
 		}
 		out = out.normalize();
 		Vec3 at = met.add(out.scale(SKIN));
-		if (at.distanceToSqr(body) < NEAR_BODY * NEAR_BODY || at.distanceToSqr(from) < NEAR_HOLD * NEAR_HOLD) {
+		if (at.distanceToSqr(body) < NEAR_BODY * NEAR_BODY) {
 			return null;
+		}
+		if (at.distanceToSqr(from) < NEAR_HOLD * NEAR_HOLD) {
+			Vec3 both = bends.isEmpty() ? Vec3.ZERO : bends.getLast().out().add(out);
+			if (both.lengthSqr() < 1.0E-4) {
+				return null;
+			}
+			// the same corner, met from its next face as the line winds on: it lies clear of both
+			both = both.normalize();
+			bends.set(bends.size() - 1, new Bend(met.add(both.scale(SKIN * 1.5)), both));
+			changed(anchor);
+			return clear;
 		}
 		bends.add(new Bend(at, out));
 		changed(anchor);
