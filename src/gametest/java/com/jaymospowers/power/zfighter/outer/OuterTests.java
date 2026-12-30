@@ -107,4 +107,38 @@ public final class OuterTests {
 		}
 		helper.succeed();
 	}
+
+	@GameTest
+	public void tradersShipsKeepToTheirRoutes(final GameTestHelper helper) {
+		for (final OuterShips.Ship ship : OuterShips.ALL) {
+			Vec3 was = null;
+			int gone = 0, lies = 0;
+			for (long time = 0; time < 60000; time += 4) {
+				final OuterShips.Where where = OuterShips.at(ship, time, time);
+				if (!where.there()) {
+					gone++;
+					was = null;
+					continue;
+				}
+				lies += where.lying() ? 1 : 0;
+				check(helper, was == null || was.distanceTo(where.at()) < 4 * 9.0, "%s should fly, not jump from %s to %s at %s", ship.key(), was, where.at(), time);
+				was = where.at();
+				for (final OuterWorld world : OuterWorld.values()) {
+					check(helper, was.distanceTo(world.centre()) > world.radius() + 40.0, "%s goes through %s at %s", ship.key(), world, time);
+				}
+				check(helper, was.distanceTo(com.jaymospowers.power.zfighter.SpaceFlight.homeCentre(time)) > com.jaymospowers.power.zfighter.SpaceFlight.HOME_RADIUS + 40.0, "%s goes through home at %s", ship.key(), time);
+				check(helper, was.distanceTo(com.jaymospowers.power.zfighter.galaxy.Galaxy.at(was).centre()) > com.jaymospowers.power.zfighter.SpaceFlight.SUN_HEAT, "%s goes through a sun at %s", ship.key(), time);
+			}
+			check(helper, gone < 60000 / 4 / 5 && lies > 1000, "%s should mostly be out there: gone %s, lying %s", ship.key(), gone, lies);
+		}
+		final OuterShips.Ship one = OuterShips.ALL.get(0);
+		final OuterShips.Timetable times = new OuterShips.Timetable();
+		times.since[0] = 5000;
+		final Vec3 waits = times.at(one, 5000.0).at();
+		check(helper, times.at(one, 9000.0).at().distanceTo(waits) < 1.0E-6 && times.waits(one), "one that waits stays where it is");
+		times.late[0] = 4000;
+		times.since[0] = -1;
+		check(helper, times.at(one, 9000.0).at().distanceTo(waits) < 1.0E-6, "and goes on from there");
+		helper.succeed();
+	}
 }

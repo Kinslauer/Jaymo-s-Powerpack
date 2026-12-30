@@ -50,6 +50,7 @@ public final class Outer {
 		ServerTickEvents.END_SERVER_TICK.register(Outer::tick);
 		OuterFolks.init();
 		OuterFolkTalk.init();
+		OuterCrews.init();
 		OuterAir.init();
 		OuterWeather.init();
 		OuterCommand.init();

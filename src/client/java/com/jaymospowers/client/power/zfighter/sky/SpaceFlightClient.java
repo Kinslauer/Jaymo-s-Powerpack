@@ -2,6 +2,7 @@ package com.jaymospowers.client.power.zfighter.sky;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.client.power.zfighter.FlightClient;
+import com.jaymospowers.client.power.zfighter.pod.TraderShips;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.dimmet.Dimmet;
@@ -11,6 +12,7 @@ import com.jaymospowers.power.zfighter.galaxy.Galaxy;
 import com.jaymospowers.power.zfighter.hollow.Hollow;
 import com.jaymospowers.power.zfighter.others.OtherSun;
 import com.jaymospowers.power.zfighter.outer.Outer;
+import com.jaymospowers.power.zfighter.outer.OuterShips;
 import com.jaymospowers.power.zfighter.outer.OuterWorld;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.jaymospowers.power.zfighter.incursion.LostWorlds;
@@ -214,6 +216,7 @@ public final class SpaceFlightClient {
 			shore(minecraft, graphics, view);
 		}
 		galaxies(minecraft, graphics, view);
+		traders(minecraft, graphics, view);
 		if (Hollow.over(eye)) {
 			int[] reef = view.place(Hollow.REEF, Hollow.REEF_RADIUS);
 			if (reef != null) {
@@ -305,6 +308,30 @@ public final class SpaceFlightClient {
 
 	/** How near the middle of the view another galaxy is named (cosine). Out in the dark between, any on the view is. */
 	private static final double NAMED = 0.985;
+
+	/** How near a trader's ship is marked (blocks), and named only near the middle of the view from further than this. */
+	private static final double TRADERS_SEEN = 1300.0, TRADERS_NAMED = 300.0;
+
+	/** The traders' ships that are near: whose each is, how far, and whether it's waiting. */
+	private static void traders(Minecraft minecraft, GuiGraphicsExtractor graphics, Projection view) {
+		TraderShips.each(minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false), (ship, at) -> {
+			Vec3 rel = at.subtract(view.eye());
+			double far = rel.length();
+			int[] spot = far > TRADERS_SEEN ? null : view.place(at, 9.0);
+			if (spot == null) {
+				return;
+			}
+			int rgb = HighSkyClient.mix(ship.people().rgb, 0xFFFFFF, 0.35F);
+			bracket(graphics, spot[0], spot[1], spot[2], colour(rgb, 0.85F));
+			if (far > TRADERS_NAMED && rel.dot(view.forward()) < NAMED * far) {
+				return;
+			}
+			graphics.centeredText(minecraft.font, ship.title(), spot[0], spot[1] + spot[2] + 4, colour(rgb, 1.0F));
+			graphics.centeredText(minecraft.font, Component.translatable("space.jaymospowers.ship." + ship.kind().key(), ship.people().title()), spot[0], spot[1] + spot[2] + 14, colour(rgb, 0.85F));
+			graphics.centeredText(minecraft.font, OuterShips.SEEN.waits(ship) ? Component.translatable("hud.jaymospowers.outer_ship.waits")
+				: Component.translatable("hud.jaymospowers.space_flight.away", spot[3]), spot[0], spot[1] + spot[2] + 24, colour(rgb, 0.85F));
+		});
+	}
 
 	/** The other galaxies, each named as you look at it, with how far it is to its edge. */
 	private static void galaxies(Minecraft minecraft, GuiGraphicsExtractor graphics, Projection view) {

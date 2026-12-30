@@ -100,9 +100,25 @@ public final class OuterFolkTalk {
 		}
 		String people = KEY + npc.people().key();
 		List<ZFighterNpcs.Option> options = new ArrayList<>();
+		OuterShips.Ship ship = OuterCrews.ship(npc);
+		if (ship != null) {
+			OuterCrews.talked(ship, player.level().getGameTime());
+			OuterShips.Where where = OuterCrews.where(player.level(), ship);
+			OuterPeople last = OuterShips.at(where.from());
+			options.add(ZFighterNpcs.Option.of(KEY + "opt.buy", true, () -> sells(player, npc, npc.people(), Component.translatable(KEY + "sells"))));
+			if (last != null && last != npc.people()) {
+				options.add(ZFighterNpcs.Option.of(KEY + "opt.buy.last", true, () -> sells(player, npc, last, Component.translatable(KEY + "sells.last", last.title())), OuterShips.place(where.from())));
+			}
+			if (ship.kind() == OuterShips.Kind.FREIGHTER) {
+				options.add(ZFighterNpcs.Option.of(KEY + "opt.sell", true, () -> buys(player, npc, Component.translatable(KEY + "buys"))));
+			} else {
+				options.add(ZFighterNpcs.Option.of(KEY + "opt.else", true, () -> elsewhere(player, npc)));
+			}
+			options.add(ZFighterNpcs.Option.of(KEY + "opt.bound", true, () -> menu(player, npc, Component.translatable(KEY + (where.lying() ? "bound.lying" : "bound"), OuterShips.place(where.from()), OuterShips.place(where.to())))));
+		}
 		switch (npc.does()) {
 			case "trader" -> {
-				options.add(ZFighterNpcs.Option.of(KEY + "opt.buy", true, () -> sells(player, npc, Component.translatable(KEY + "sells"))));
+				options.add(ZFighterNpcs.Option.of(KEY + "opt.buy", true, () -> sells(player, npc, npc.people(), Component.translatable(KEY + "sells"))));
 				options.add(ZFighterNpcs.Option.of(KEY + "opt.sell", true, () -> buys(player, npc, Component.translatable(KEY + "buys"))));
 			}
 			case "smith" -> options.add(ZFighterNpcs.Option.of(KEY + "opt.mend", true, () -> mends(player, npc)));
@@ -111,7 +127,9 @@ public final class OuterFolkTalk {
 			}
 		}
 		options.add(ZFighterNpcs.Option.of(KEY + "opt.who", true, () -> menu(player, npc, Component.translatable(people + ".who"))));
-		options.add(ZFighterNpcs.Option.of(KEY + "opt.here", true, () -> menu(player, npc, Component.translatable(people + ".here"))));
+		if (ship == null) {
+			options.add(ZFighterNpcs.Option.of(KEY + "opt.here", true, () -> menu(player, npc, Component.translatable(people + ".here"))));
+		}
 		options.add(ZFighterNpcs.Option.of(KEY + "opt.others", true, () -> menu(player, npc, Component.translatable(people + ".others"))));
 		ZFighterNpcs.ask(player, npc, words, options);
 	}
@@ -120,7 +138,7 @@ public final class OuterFolkTalk {
 
 	/** Once a day whoever speaks for a town says where another world is, and it goes on the star map. */
 	private static void elsewhere(ServerPlayer player, OuterFolk npc) {
-		String key = "world." + npc.people().key();
+		String key = (OuterCrews.ship(npc) == null ? "world." : "ship.") + npc.people().key();
 		long today = player.level().getGameTime() / DAY;
 		Map<String, Long> told = player.getAttachedOrElse(TOLD, Map.of());
 		@Nullable OuterWorld next = told.getOrDefault(key, -1L) == today ? null : unknown(player, npc.people().home);
@@ -152,8 +170,12 @@ public final class OuterFolkTalk {
 
 	// ---------------------------------------------------------------- trade
 
-	private static void sells(ServerPlayer player, OuterFolk npc, Component words) {
-		ZFighterNpcs.ask(player, npc, words, selling(player, npc, npc.people(), 1.0, () -> sells(player, npc, Component.translatable(KEY + "sold")), () -> menu(player, npc, Component.translatable(KEY + "done"))));
+	/** What bringing it to you adds: their own people's goods, others', and what they'll give you more for not having to come for it. */
+	private static final double BROUGHT = 1.1, CARRIED = 1.25, FETCHED = 1.1;
+
+	private static void sells(ServerPlayer player, OuterFolk npc, OuterPeople whose, Component words) {
+		double times = OuterCrews.ship(npc) == null ? 1.0 : whose == npc.people() ? BROUGHT : CARRIED;
+		ZFighterNpcs.ask(player, npc, words, selling(player, npc, whose, times, () -> sells(player, npc, whose, Component.translatable(KEY + "sold")), () -> menu(player, npc, Component.translatable(KEY + "done"))));
 	}
 
 	/** What {@code people} have for sale at {@code times} their price, as options: {@code again} once something's bought, {@code back} for the way out. Traders' ships sell so too. */
@@ -176,7 +198,7 @@ public final class OuterFolkTalk {
 	}
 
 	private static void buys(ServerPlayer player, OuterFolk npc, Component words) {
-		ZFighterNpcs.ask(player, npc, words, buying(player, npc, npc.people(), 1.0, () -> buys(player, npc, Component.translatable(KEY + "bought")), () -> menu(player, npc, Component.translatable(KEY + "done"))));
+		ZFighterNpcs.ask(player, npc, words, buying(player, npc, npc.people(), OuterCrews.ship(npc) == null ? 1.0 : FETCHED, () -> buys(player, npc, Component.translatable(KEY + "bought")), () -> menu(player, npc, Component.translatable(KEY + "done"))));
 	}
 
 	/** What {@code people} will pay for, as {@link #selling}; so many of each a day. */

@@ -278,7 +278,7 @@ public final class PodSpaceClient {
 	// ---------------------------------------------------------------- hulks, haulers, the raiders' rock
 
 	/** A lamp in the dark: a hot middle in a glow. */
-	private static void lamp(SubmitNodeCollector collector, PoseStack poseStack, Vec3 rel, float size, int rgb) {
+	static void lamp(SubmitNodeCollector collector, PoseStack poseStack, Vec3 rel, float size, int rgb) {
 		collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucentEmissive(WHITE), (pose, buffer) -> {
 			billboard(buffer, pose, rel, size * 2.4F, 0x50 << 24 | rgb);
 			billboard(buffer, pose, rel, size, 0xFF << 24 | rgb);
@@ -645,7 +645,7 @@ public final class PodSpaceClient {
 		return new float[] {(float) v.x, (float) v.y, (float) v.z};
 	}
 
-	private static void vertex(VertexConsumer buffer, PoseStack.Pose pose, float[] p, int colour, float u, float v, float nx, float ny, float nz) {
+	static void vertex(VertexConsumer buffer, PoseStack.Pose pose, float[] p, int colour, float u, float v, float nx, float ny, float nz) {
 		buffer.addVertex(pose, p[0], p[1], p[2]).setColor(colour).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LIGHT)
 			.setNormal(pose, nx, ny, nz);
 	}

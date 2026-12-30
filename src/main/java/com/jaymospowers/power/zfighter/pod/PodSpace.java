@@ -9,6 +9,7 @@ import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.galaxy.Galaxy;
 import com.jaymospowers.power.zfighter.hollow.Hollow;
+import com.jaymospowers.power.zfighter.outer.OuterCrews;
 import com.jaymospowers.power.zfighter.outer.OuterWorld;
 import com.jaymospowers.power.zfighter.others.OtherSun;
 import java.util.ArrayList;
@@ -191,7 +192,7 @@ public final class PodSpace {
 		N_MAW = 18, N_HULL_LOW = 20, N_OFF_COURSE = 21, N_COURSE = 22, N_DRINK = 23, N_HOT = 24, N_DRY = 25,
 		N_JUMP_AIM = 26, N_JUMP_BLOCKED = 27, N_JUMP_NEAR = 28, N_JUMP_FUEL = 29, N_JUMPED = 30, N_SNARED = 31, N_FREE = 32, N_DROPPED = 33, N_TOGETHER = 34,
 		N_TOO_FAST = 35, N_ADRIFT = 36, N_CONVOY = 37, N_AMBUSH = 38, N_RESCUED = 39, N_CONVOY_SAVED = 40, N_CONVOY_LOST = 41, N_THERE = 42, N_STOP = 43, N_PAD = 44, N_BENT = 45, N_TORN = 46,
-		N_PATROL = 47, N_PATROL_AFTER = 48, N_LINER = 49, N_LINER_BROKEN = 50, N_RAID_SHIP = 51, N_BATTERED = 52, N_BREACH = 53, N_BOARD = 54, N_POD_COMING = 55, N_BOARDED = 56, N_ALONGSIDE = 57, N_CRY = 58, N_CRY_FOUND = 59, N_RAM = 60, N_AUTO_TO = 61;
+		N_PATROL = 47, N_PATROL_AFTER = 48, N_LINER = 49, N_LINER_BROKEN = 50, N_RAID_SHIP = 51, N_BATTERED = 52, N_BREACH = 53, N_BOARD = 54, N_POD_COMING = 55, N_BOARDED = 56, N_ALONGSIDE = 57, N_CRY = 58, N_CRY_FOUND = 59, N_RAM = 60, N_AUTO_TO = 61, N_TRADER = 62, N_ASKED = 63;
 	/** The sun's mark among the worlds in the way (a world's index otherwise): it bounces the pod off as a world does. */
 	public static final int SUN_ORE = -2;
 
@@ -241,6 +242,8 @@ public final class PodSpace {
 	private double pullX, pullY, pullZ;
 	private boolean auto, boosting, burning;
 	private int sinceHit = 1000, throwTicks, skimTicks, shot, shotAt = -1, toolTarget = -1, toolProgress, toolMax = 1, noticeSeq, notice, noticeArg;
+	/** The tool key is still down from asking a trader over. */
+	private boolean asked;
 	private int resting, clearFor, tick, coolCannon, nextHint, nextBounce;
 	private int flags;
 	private boolean thrown, raidSpawned;
@@ -927,6 +930,7 @@ public final class PodSpace {
 				}
 			}
 		}
+		trader(player, level, in);
 		com.jaymospowers.power.zfighter.parthenon.Parthenon.Star star = com.jaymospowers.power.zfighter.parthenon.Parthenon.now();
 		Vec3 plates = pod.walked() || !star.holds() ? null : com.jaymospowers.power.zfighter.parthenon.Parthenon.centre(star);
 		if (plates != null && plates.distanceTo(shipPos()) - star.radius() <= DOCK_RANGE) {
@@ -974,6 +978,31 @@ public final class PodSpace {
 		}
 		send(player, guest);
 		return Result.FLYING;
+	}
+
+	/** By a trader's ship that waits for you ({@link OuterCrews}): slow, and the tool key has its trader come over. Once a press. */
+	private void trader(ServerPlayer player, ServerLevel level, Stick in) {
+		com.jaymospowers.power.zfighter.outer.OuterShips.Ship by = OuterCrews.by(level, shipPos());
+		if (by == null) {
+			this.asked = in.tool();
+			return;
+		}
+		this.flags |= PodFlight.F_CAN_DOCK;
+		if (in.tool() && this.ship.speed() <= DOCK_SPEED) {
+			if (!this.asked) {
+				this.asked = true;
+				// (the engines are cut while they're over, or you'd slide away from them)
+				this.ship.vx = this.ship.vy = this.ship.vz = 0.0;
+				notice(N_ASKED, 0);
+				OuterCrews.ask(player, by);
+			}
+			return;
+		}
+		this.asked &= in.tool();
+		if (this.tick >= this.nextHint) {
+			notice(N_TRADER, 0);
+			this.nextHint = this.tick + 300;
+		}
 	}
 
 	/** The pilot's power keys: a point to the engines, the guns or the shields, or even again. */
