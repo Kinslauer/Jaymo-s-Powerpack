@@ -22,7 +22,7 @@ TALK_SHOTS = {"wide", "shoulder", "face", "orbit", "low", "high"}
 CAST_FIELDS = {"at", "name", "type", "female", "child", "head", "holds", "maybe"}
 MARK_FIELDS = {"ahead", "side", "up", "face"}
 # (SceneCamera.java)
-SHOTS = {"two", "over", "close", "wide", "low", "high", "track", "back", "still", "eyes", "path"}
+SHOTS = {"two", "over", "close", "wide", "low", "high", "track", "back", "sky", "still", "eyes", "path"}
 # (Staging.lay) every cue, and what it takes besides "do" and when it begins
 CUES = {
     "pause": {"ticks"}, "walk": {"who", "to", "near", "pace", "ticks", "face"}, "leave": {"who", "to", "pace", "ticks", "face"},
@@ -38,9 +38,8 @@ PLAYERS = {"you", "ally"}
 
 def names(java, enum):
     """The lower-case names of an enum."""
-    src = (JAVA / java).read_text(encoding="utf-8")
+    src = re.sub(r"/\*.*?\*/|//[^\n]*", "", (JAVA / java).read_text(encoding="utf-8"), flags=re.S)
     body = re.search(r"enum\s+" + enum + r"\s*\{(.*?);", src, re.S).group(1)
-    body = re.sub(r"/\*.*?\*/|//[^\n]*", "", body, flags=re.S)
     return {m.lower() for m in re.findall(r"\b([A-Z][A-Z_]+)\s*\(", body)}
 
 

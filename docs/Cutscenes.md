@@ -61,7 +61,7 @@ before; `after_all` once everything so far is done; `at_tick` at a moment of its
 | `rest` | `who` | Stands easy. |
 | `strike` | `who`, `at`, `guarded`, `misses` | A blow, and how it's taken. Nobody is really hurt. |
 | `hold` | `who`, `item` | Something in hand (`none`: nothing; empty: what they had). Never a player's. |
-| `shot` | `kind`, `on`, `with`, `from`, `out`, `glide` | The camera: `two`, `over`, `close`, `wide`, `low`, `high`, `track`, `back`, `still` (from a mark), `eyes` (out of `on`'s own eyes, at `with` if given; they aren't drawn). |
+| `shot` | `kind`, `on`, `with`, `from`, `out`, `glide` | The camera: `two`, `over`, `close`, `wide`, `low`, `high`, `track`, `back`, `sky` (low behind `on`, up where they look), `still` (from a mark), `eyes` (out of `on`'s own eyes, at `with` if given; they aren't drawn). |
 | `shot`, `kind` `path` | `on`, `through`, `up`, `up_to`, `time` | The camera travels through the marks in `through` in `time` ticks (60), from `up` blocks over the first to `up_to` over the last, turned to `on`. |
 | `shake` | `strength`, `ticks` | Shakes the camera (0.6 is a landed blow, 1 a great one). A `strike` that lands does it by itself. |
 | `dark`, `pause` | `ticks` | `dark` with `through`: what follows begins in the middle of it. |

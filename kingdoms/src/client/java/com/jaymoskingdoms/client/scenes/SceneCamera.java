@@ -17,6 +17,7 @@ import org.jspecify.annotations.Nullable;
  * <li>{@code two}: both of them, from the side. {@code over}: past one's shoulder at the other. {@code close}: a face.</li>
  * <li>{@code wide}: the place with them in it. {@code low}: up at them. {@code high}: down on them.</li>
  * <li>{@code track}: beside them as they walk. {@code back}: behind them, looking where they look.</li>
+ * <li>{@code sky}: low behind them, up the way they look, for something overhead.</li>
  * <li>{@code still}: from a mark of the scene's, turning to follow them.</li>
  * <li>{@code eyes}: out of their own eyes, at the other if there is one, else where they look; they aren't drawn themselves.</li>
  * <li>{@code path}: travelling through the scene's marks, setting off and arriving gently, turned to them all the way.</li>
@@ -142,6 +143,11 @@ final class SceneCamera {
 			case "back" -> {
 				at = them.subtract(facing.scale(2.8 * k)).add(out.scale(0.6)).add(up.scale(0.45));
 				look = them.add(facing.scale(4.0));
+			}
+			case "sky" -> {
+				Vec3 gaze = Vec3.directionFromRotation(Math.min(-24.0F, on.getXRot()), on.getYRot());
+				at = them.subtract(facing.scale(2.3 * k)).add(out.scale(0.85 * k)).subtract(up.scale(0.55));
+				look = them.add(gaze.scale(14.0));
 			}
 			case "eyes" -> {
 				at = still ? them : them.add(0.0, BREATH * Math.sin(age / 20.0 * BREATHING), 0.0);
