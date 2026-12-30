@@ -51,3 +51,5 @@ same planets, ships and trouble; pods pay fuel for lift-off and boost only.
 10. **The living world** (`outer/OuterMind`, `OuterMinds`; land in `OddLand`, kind `LIVING`): Ommer, in the Tessaly Drift. A face of moss comes up to talk; rest,
     news of worlds not found, eight things it would like, and how sore you've left it, all kept on the player. Shape, words, cutting and biome:
     `tools/gen_outer_mind.py`. Op tests: `/uncharted go ommer`, `/uncharted mind`.
+11. **One law** (`outer/OuterLaw`): crimes among the stars wait a minute on whoever saw them; what's told is heat and a fine on the player (synced, on the star
+    map), fading; at 3 it writes a `PatrolLaw` warrant, which does all it did before, for anybody and not only officers. `RESCUES` buys leave.

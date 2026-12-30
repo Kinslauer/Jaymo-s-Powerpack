@@ -752,6 +752,13 @@ public class ZFighterStarMapScreen extends Screen {
 				ty += 10;
 			}
 		}
+		if (com.jaymospowers.power.zfighter.outer.OuterLaw.owes(player)) {
+			// how they stand with the law out here
+			com.jaymospowers.power.zfighter.outer.OuterLaw.Name law = com.jaymospowers.power.zfighter.outer.OuterLaw.name(player);
+			UiStyle.line(graphics, this.font, Component.translatable(law.written() ? "screen.jaymospowers.zfighter_space.wanted" : "screen.jaymospowers.zfighter_space.warm", (int) Math.ceil(law.heat())),
+				x + 2, ty, w - 6, law.written() ? RED : UiStyle.DIM);
+			ty += 10;
+		}
 		List<Component> titles = ZFighterSpaceMissions.titles(player);
 		if (!titles.isEmpty() && index == ZFighterSpace.HOME_INDEX) {
 			StringBuilder joined = new StringBuilder();
