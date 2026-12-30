@@ -90,6 +90,11 @@ public final class PatrolQuarters {
 		return Vec3.atBottomCenterOf(new Room(c, sunward(c)).at(i / 2 == 0 ? 7 : 11, i % 2 == 0 ? 2 : -2, 1));
 	}
 
+	/** The middle of that room. */
+	public static Vec3 aisle(BlockPos c) {
+		return Vec3.atBottomCenterOf(new Room(c, sunward(c)).at(9, 0, 1));
+	}
+
 	public static float window(BlockPos c) {
 		return sunward(c).toYRot();
 	}

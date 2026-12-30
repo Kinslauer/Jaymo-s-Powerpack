@@ -115,6 +115,7 @@ public final class FarwatchTests {
 				check(helper, been.contains(net.minecraft.core.BlockPos.containing(PatrolQuarters.bunk(c, i))), "nobody can walk to bunk %s", i);
 				check(helper, !been.contains(net.minecraft.core.BlockPos.containing(PatrolQuarters.cell(c, i))), "cell %s isn't shut", i);
 			}
+			check(helper, been.contains(net.minecraft.core.BlockPos.containing(PatrolQuarters.aisle(c))), "nobody can stand in the middle of the bunks");
 			for (final com.jaymospowers.power.zfighter.PatrolPost.Post post : PatrolQuarters.posts(c)) {
 				check(helper, level.getBlockState(net.minecraft.core.BlockPos.containing(post.at())).getCollisionShape(level, net.minecraft.core.BlockPos.containing(post.at())).isEmpty(), "%s is in a wall", post.key());
 			}

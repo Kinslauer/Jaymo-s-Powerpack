@@ -5212,6 +5212,25 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.reflect.@Nullable Method arrests;
+	private static boolean lookedForArrests;
+
+	/** The arrests {@code player} has made for the Farwatch's Patrol, closed cases counted with them (Powers' {@code ZFighterPatrol.arrests}); 0 without Powers. */
+	static int arrests(net.minecraft.server.level.ServerPlayer player) {
+		try {
+			if (!lookedForArrests) {
+				lookedForArrests = true;
+				if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+					arrests = Class.forName("com.jaymospowers.power.zfighter.ZFighterPatrol").getMethod("arrests", net.minecraft.world.entity.player.Player.class);
+				}
+			}
+			return arrests == null ? 0 : (int)arrests.invoke(null, player);
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't read {}'s arrests", player.getGameProfile().name(), e);
+			return 0;
+		}
+	}
+
 	/** (0.7.349) Powers' {@code ZFighterStarts.land(ServerPlayer, String, BlockPos, BiPredicate)}. */
 	private static java.lang.invoke.@Nullable MethodHandle land;
 	private static boolean lookedForLand;

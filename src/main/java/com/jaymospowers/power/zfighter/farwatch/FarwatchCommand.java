@@ -65,6 +65,7 @@ final class FarwatchCommand {
 				}
 				return 1;
 			}))
+			.then(Commands.literal("start").executes(c -> com.jaymospowers.power.zfighter.PatrolStart.begin(c.getSource().getPlayerOrException()) ? 1 : 0))
 			.then(Commands.literal("cell").executes(c -> {
 				PatrolCells.take(c.getSource().getServer(), new PatrolCells.Held("Somebody", new net.minecraft.nbt.CompoundTag(), "wanted", false));
 				return 1;

@@ -191,6 +191,8 @@ public final class LifeStory {
 	static final int KIT_BREAD = 4, CITY_SILVER = 2, MERCHANT_SILVER = 8, CAVE_TORCHES = 8;
 	/** The Honor City Squire's purse. */
 	static final int HONOR_SILVER = 2;
+	/** A new patrolman's: whatever was in their pocket when they said yes. */
+	static final int PATROL_SILVER = 1;
 	/** (0.7.381) The village start, the easiest: more bread on top of the kit's, and a few silver coins. */
 	static final int VILLAGE_BREAD = 4, VILLAGE_SILVER = 4;
 	/**
@@ -258,7 +260,7 @@ public final class LifeStory {
 	/** (0.7.228) A whaler's harpooner: the irons they sign on with. */
 	static final int WHALER_HARPOONS = 8;
 	/** (0.7.349) The starts on Jaymo's Powers' other worlds: the Pale Moon, the Verdant World, Rustfall, the Maw, the Nether's demon biomes, the afterlife. */
-	static final Set<Start> OTHER_WORLDS = Set.of(Start.MOON, Start.VERDANT, Start.RUSTFALL, Start.MAW, Start.DEMON, Start.AFTERLIFE);
+	static final Set<Start> OTHER_WORLDS = Set.of(Start.MOON, Start.VERDANT, Start.RUSTFALL, Start.MAW, Start.DEMON, Start.AFTERLIFE, Start.PATROL);
 	/** (0.7.349) Rustfall's escapee grew up under its weight: a point in this. */
 	static final Stats.Stat RUSTFALL_STAT = Stats.Stat.MIGHT;
 	/**
@@ -324,7 +326,9 @@ public final class LifeStory {
 		// out as the "Raised by another people" road does, among that people ({@link #setsOutAs})
 		VILE_SOUL(false),
 		// (Andy 2026-12-24) a squire in the service of Honor City's order, opened by finding the city (HonorCity)
-		HONOR_SQUIRE(false);
+		HONOR_SQUIRE(false),
+		// (Andy 2026-12-29) recruited into the Farwatch's Patrol: a bunk in its rock, out in deep space (Powers' PatrolStart)
+		PATROL(false);
 
 		public final boolean realm;
 
@@ -367,6 +371,7 @@ public final class LifeStory {
 		TERMS.put(Start.VILLAGE, new Terms(Mark.EASY, VILLAGE_SILVER));
 		TERMS.put(Start.SWORN, new Terms(Mark.EASY, 0));
 		TERMS.put(Start.HONOR_SQUIRE, new Terms(Mark.FAIR, HONOR_SILVER));
+		TERMS.put(Start.PATROL, new Terms(Mark.FAIR, PATROL_SILVER));
 		TERMS.put(Start.CITY, new Terms(Mark.FAIR, CITY_SILVER));
 		TERMS.put(Start.WILD, new Terms(Mark.FAIR, 0));
 		TERMS.put(Start.MONOLITH, new Terms(Mark.FAIR, 0));
@@ -454,6 +459,7 @@ public final class LifeStory {
 		FATE_ODDS.put(Start.GREENSKIN, 2);
 		FATE_ODDS.put(Start.CAST_OUT, 2);
 		FATE_ODDS.put(Start.VERDANT, 2);
+		FATE_ODDS.put(Start.PATROL, 2);
 		FATE_ODDS.put(Start.DEMON, 2);
 		FATE_ODDS.put(Start.AFTERLIFE, 2);
 		FATE_ODDS.put(Start.MONSTERBORN, 2);
@@ -766,6 +772,7 @@ public final class LifeStory {
 				Answer.road(Start.SHIPWRECK, Items.OAK_BOAT),
 				Answer.road(Start.SWORN, Items.IRON_CHESTPLATE),
 				Answer.road(Start.HONOR_SQUIRE, Items.SHIELD),
+				Answer.road(Start.PATROL, Items.SPYGLASS),
 				Answer.road(Start.VILLAGE, Items.BELL),
 				Answer.road(Start.MONOLITH, Items.CHISELED_STONE_BRICKS),
 				Answer.road(Start.WILD, Items.COMPASS),
@@ -2961,6 +2968,21 @@ public final class LifeStory {
 					return Start.WHALERS;
 				}
 			}
+			case PATROL -> {
+				// a bunk in the Farwatch's rock, and it's where they wake if they die till they've slept in a bed of their own (so not
+				// STRANDED). A mate on the same road wakes at the next bunk: Powers sees to that. The town they'll be flown to first
+				// is whichever a farmhand would have been put in
+				BlockPos town = landAhead(server, player, Start.VILLAGE, heritage, spawn);
+				if (town == null) {
+					town = spot(level, null, spawn, WILD_MIN, WILD_MAX, random);
+				}
+				if (PowersCompat.otherWorld(player, "patrol", town == null ? spawn : town, freeFor(player, mate == null ? null : mate.who, PLACE_APART))) {
+					landSafely(player);
+					landedAt(player, start, -1, player.blockPosition(), -1, player.blockPosition());
+					home(player, player.level(), player.blockPosition());
+					return start;
+				}
+			}
 			case MOON, VERDANT, RUSTFALL, MAW, DEMON, AFTERLIFE -> {
 				// (0.7.349) Powers puts them there and makes what the start needs; the wild if it can't. (Tiv) Where nobody else
 				// started there, and the way back (the afterlife's) a spot nobody else woke at
@@ -3808,6 +3830,9 @@ public final class LifeStory {
 				equip(player, new ItemStack(Items.CHAINMAIL_CHESTPLATE));
 				equip(player, new ItemStack(Items.SHIELD));
 			}
+		}
+		if (landed == Start.PATROL) {
+			give(player, purse(player, PATROL_SILVER));
 		}
 		if (landed == Start.EVICTED) {
 			give(player, purse(player, EVICTED_SILVER));

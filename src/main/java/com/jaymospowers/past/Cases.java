@@ -8,6 +8,7 @@ import com.jaymospowers.power.arsenal.ArsenalStanding;
 import com.jaymospowers.power.chrono.future.FutureGuns;
 import com.jaymospowers.power.zfighter.ZFighterKingdoms;
 import com.jaymospowers.power.zfighter.ZFighterPatrol;
+import com.jaymospowers.power.zfighter.PatrolStart;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.farwatch.FarwatchJoining;
 import com.jaymospowers.power.zfighter.farwatch.FarwatchTrial;
@@ -118,6 +119,9 @@ public final class Cases {
 	/** How tough and how hard-hitting whoever's hiding is, and what each promotion adds. */
 	private static final double HEALTH = 50.0, HEALTH_MORE = 15.0;
 	private static final float BLOW = 5.0F, BLOW_MORE = 1.0F;
+	/** The same for a new patrolman's first. */
+	private static final double HEALTH_FIRST = 18.0;
+	private static final float BLOW_FIRST = 2.0F;
 	/** The evil you: how tough, how far off they come from, and how often they set something alight (ticks). */
 	private static final double SELF_HEALTH = 80.0, SELF_FROM = 14.0;
 	private static final int LIGHTS = 30;
@@ -450,6 +454,14 @@ public final class Cases {
 		}, player.level().getServer());
 	}
 
+	/** {@code player}'s first ({@code PatrolStart}): somebody by {@code at} on the Overworld, today, who goes easy. */
+	public static void first(ServerPlayer player, BlockPos at) {
+		stops(player, false);
+		Case one = new Case(Kind.HOME, PastVisits.NONE, Level.OVERWORLD.identifier().toString(), at);
+		on(player, one, desk(player).board());
+		say(player, title(one), ChatFormatting.GOLD);
+	}
+
 	/** Whether {@code player} is on {@code one} still. */
 	public static boolean on(ServerPlayer player, Case one) {
 		return desk(player).on().filter(one::equals).isPresent();
@@ -533,9 +545,9 @@ public final class Cases {
 				Vec3 spot = ground(player, going.about, at);
 				going.who = somebody(() -> KingdomsCompat.call("WrothFolk", "defender",
 					new Class<?>[] {ServerLevel.class, Vec3.class, float.class, boolean.class, String.class, String.class, CompoundTag.class}, null,
-					level, spot, random.nextFloat() * 360.0F, random.nextBoolean(), "", "", new CompoundTag()), HEALTH + HEALTH_MORE * rank(player));
+					level, spot, random.nextFloat() * 360.0F, random.nextBoolean(), "", "", new CompoundTag()), PatrolStart.easy(player) ? HEALTH_FIRST : HEALTH + HEALTH_MORE * rank(player));
 				if (going.who != null) {
-					going.who.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+					going.who.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(PatrolStart.easy(player) ? Items.STICK : Items.IRON_SWORD));
 				}
 			}
 			case LEFT -> {
@@ -676,7 +688,8 @@ public final class Cases {
 			level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.HOSTILE, 1.0F, 0.8F);
 		}
 		if (going.found) {
-			ZFighterPatrol.brawl(level, mob, player, BLOW + BLOW_MORE * rank(player), Math.min(4, 1 + rank(player)));
+			boolean easy = PatrolStart.easy(player);
+			ZFighterPatrol.brawl(level, mob, player, easy ? BLOW_FIRST : BLOW + BLOW_MORE * rank(player), easy ? 0 : Math.min(4, 1 + rank(player)));
 		}
 	}
 

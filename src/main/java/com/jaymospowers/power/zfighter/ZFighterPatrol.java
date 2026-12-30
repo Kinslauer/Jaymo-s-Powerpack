@@ -307,6 +307,7 @@ public final class ZFighterPatrol {
 		PatrolPost.init();
 		PatrolRides.init();
 		PatrolRecruits.init();
+		PatrolStart.init();
 		ServerTickEvents.END_SERVER_TICK.register(PatrolRecruits::tick);
 		ServerTickEvents.END_SERVER_TICK.register(PatrolDays::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> PatrolDays.forget());
@@ -1235,6 +1236,10 @@ public final class ZFighterPatrol {
 				// the duty sergeant: what's on the board, and a lift down
 				options.add(0, ZFighterNpcs.Option.of("talk.jaymospowers.patrol.opt.board", com.jaymospowers.past.Cases.may(player), () -> com.jaymospowers.past.CaseRoom.open(player)));
 				options.add(1, ZFighterNpcs.Option.of("talk.jaymospowers.patrol.opt.down", !PatrolRides.riding(player), () -> {
+					if (PatrolStart.waiting(player)) {
+						PatrolStart.goes(player, man);
+						return;
+					}
 					ZFighterKingdoms.say(man, line("down", REST_LINES, man), 0xFFFFFFFF, 24.0);
 					PatrolRides.down(player);
 				}));
@@ -1257,6 +1262,9 @@ public final class ZFighterPatrol {
 			}
 			boolean partnered = player.getAttached(PatrolLaw.PARTNER) != null;
 			if (ZFighterPatrolBeats.partnerOf(player) == man) {
+				if (PatrolStart.waiting(player)) {
+					options.add(0, ZFighterNpcs.Option.of("talk.jaymospowers.patrol.first.opt.go", !PatrolRides.riding(player), () -> PatrolStart.goes(player, man)));
+				}
 				// (GP4) your own partner: argue how he fights today, or play your parts on a case
 				options.add(ZFighterNpcs.Option.of("patrol.jaymospowers.partner.opt.word", true, () -> ZFighterPatrolBeats.partnerWord(player, man, back)));
 			}
@@ -1515,6 +1523,7 @@ public final class ZFighterPatrol {
 		ZFighterSagas.paySilver(player, bounty(was));
 		trains(player, was);
 		PatrolRecruits.serves(player);
+		PatrolStart.closed(player);
 		int rank = rank(player, many), next = nextRank(player);
 		return promotes(player, was, rank) ? Component.translatable("message.jaymospowers.case.patrol.promoted", rankName(rank))
 			: next > many ? Component.translatable("message.jaymospowers.case.patrol", many, next, rankName(rank + 1)) : Component.translatable("message.jaymospowers.case.patrol.closed");
