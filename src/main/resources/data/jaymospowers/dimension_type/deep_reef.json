@@ -52,6 +52,7 @@
   "height": 512,
   "infiniburn": "#minecraft:infiniburn_overworld",
   "logical_height": 512,
+  "skybox": "none",
   "min_y": -192,
   "monster_spawn_block_light_limit": 0,
   "monster_spawn_light_level": 0,

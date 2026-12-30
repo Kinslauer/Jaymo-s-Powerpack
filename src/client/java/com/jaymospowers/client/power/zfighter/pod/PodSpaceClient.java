@@ -146,6 +146,9 @@ public final class PodSpaceClient {
 					if (o.r() > 0.0F) {
 						if (SpacePlaces.ALL.get(o.tag() - 1).kind() == SpacePlaces.Kind.HIDEOUT) {
 							hideout(collector, poseStack, rel, o, time);
+						} else if (SpacePlaces.ALL.get(o.tag() - 1).kind() == SpacePlaces.Kind.DEAD) {
+							// (a world's drawn for everybody out there, ship or none: sky.DeadWorlds)
+							break;
 						} else if (SpacePlaces.ALL.get(o.tag() - 1).kind() == SpacePlaces.Kind.WATCH) {
 							watch(collector, poseStack, rel, o, time, minecraft.options.getEffectiveRenderDistance() * 16.0 - 24.0);
 						} else if (SpacePlaces.ALL.get(o.tag() - 1).kind() == SpacePlaces.Kind.DERELICT) {
