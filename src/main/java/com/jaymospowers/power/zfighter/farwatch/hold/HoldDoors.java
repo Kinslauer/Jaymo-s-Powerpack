@@ -48,13 +48,13 @@ public final class HoldDoors {
 		return along * 2 + (x < 0 ? 0 : 1);
 	}
 
-	/** Where the gate of door {@code i} stands: in front of its glass, facing the hall. */
+	/** Where the gate of door {@code i} stands: in front of its glass, facing the hall, with room to walk through it. */
 	static ArsenalStanding.End end(int i) {
 		if (i == MANY - 1) {
-			return new ArsenalStanding.End(FarwatchHold.LEVEL, FarwatchHold.at(new HoldPlan.Spot(0.5, 1.0, HoldPlan.DOORS_BACK - 1.4, 0.0F)), 180.0F);
+			return new ArsenalStanding.End(FarwatchHold.LEVEL, FarwatchHold.at(new HoldPlan.Spot(0.5, 1.0, HoldPlan.DOORS_BACK - 2.1, 0.0F)), 180.0F);
 		}
 		HoldPlan.Spot way = HoldPlan.way(i);
-		double out = i % 2 == 0 ? -1.4 : 1.4;
+		double out = i % 2 == 0 ? -0.6 : 0.6;
 		return new ArsenalStanding.End(FarwatchHold.LEVEL, FarwatchHold.at(new HoldPlan.Spot(way.x() + out, way.y(), way.z(), 0.0F)), way.yaw() + 180.0F);
 	}
 

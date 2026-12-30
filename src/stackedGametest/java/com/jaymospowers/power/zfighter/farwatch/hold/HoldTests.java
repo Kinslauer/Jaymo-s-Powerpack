@@ -167,7 +167,7 @@ public final class HoldTests {
 		for (int i = 0; i < HoldDoors.MANY; i++) {
 			final com.jaymospowers.power.arsenal.ArsenalStanding.End end = HoldDoors.end(i);
 			hold.getChunkAt(BlockPos.containing(end.pos()));
-			final Vec3 behind = end.normal().scale(-1.6);
+			final Vec3 behind = end.normal().scale(-2.3);
 			BlockPos glass = BlockPos.containing(end.pos().add(behind).add(0.0, 4.0, 0.0));
 			check(helper, HoldDoors.door(hold, glass) == i, "the glass at %s should be door %s's, not %s's (it's %s)", glass, i, HoldDoors.door(hold, glass), hold.getBlockState(glass));
 			check(helper, hold.noCollision(AABB.ofSize(end.pos().add(0.0, 1.0, 0.0), 0.6, 1.8, 0.6)), "there's no room for a gate at door %s", i);
