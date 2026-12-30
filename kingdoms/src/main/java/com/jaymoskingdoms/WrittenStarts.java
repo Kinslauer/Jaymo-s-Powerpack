@@ -353,6 +353,9 @@ public final class WrittenStarts {
 		Placed placed = new Placed(def.id(), place.asLong(), Map.copyOf(marks), Map.copyOf(gates), yaw, List.copyOf(frame), List.copyOf(frameBlocks));
 		player.setAttached(PLACED, placed);
 		player.removeAttached(OPENED);
+		if (def.guided()) {
+			morning(level, player);
+		}
 		if (def.shared()) {
 			Map<String, Placed> now = new HashMap<>(shared);
 			now.put(def.id(), placed);
@@ -832,6 +835,31 @@ public final class WrittenStarts {
 			}
 		}
 		return false;
+	}
+
+	/** The hour a guided start wakes you at (Overworld time of day: 0 is about six in the morning). */
+	static final long MORNING = 0L, MORNING_TO = 2000L;
+
+	/**
+	 * (Andy's pick for the guided first hour, 2026-12-30: "You always wake early morning, so you reach town in daylight and the
+	 * ring scene has low sun") The day is moved on to the next early morning, as sleeping would, only when nobody else is
+	 * in the Overworld to have their day moved for them.
+	 */
+	private static void morning(ServerLevel level, ServerPlayer player) {
+		for (ServerPlayer other : level.players()) {
+			if (other != player && !other.isSpectator()) {
+				return;
+			}
+		}
+		long time = Math.floorMod(level.getDefaultClockTime(), 24000L);
+		if (time >= MORNING && time < MORNING_TO) {
+			return;
+		}
+		java.util.Optional<net.minecraft.core.Holder.Reference<net.minecraft.world.clock.WorldClock>> clock =
+			level.registryAccess().get(net.minecraft.world.clock.WorldClocks.OVERWORLD);
+		if (clock.isPresent()) {
+			level.getServer().clockManager().addTicks(clock.get(), (int)Math.floorMod(MORNING - time, 24000L));
+		}
 	}
 
 	/** The gates {@code keys} of {@code player}'s written start open (a tale step's {@code "opens"}, once it's done). */

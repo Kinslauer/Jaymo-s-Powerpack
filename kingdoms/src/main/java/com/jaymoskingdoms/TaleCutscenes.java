@@ -38,6 +38,41 @@ final class TaleCutscenes {
 	private static final Map<String, Long> WAIT = new HashMap<>();
 	/** What's kept on the run while the step's open: seconds it's been open, and seconds it's waited on its people. */
 	private static final String OPEN = "cut_open", WAITED = "cut_waited";
+	/** Where a scene is played and which way it faces. */
+	record Stage(Vec3 middle, float yaw) {
+	}
+
+	/**
+	 * Where {@code step}'s scene is played (its {@code "at"}, or just ahead of the player), and which way the stage faces: from
+	 * {@code at} to {@code "toward"}, or along {@code "toward": [from, to]} (two of the tale's places: a stage away from the
+	 * line they make still faces as the build does), or else from the player. Null while they're further than {@code "near"}.
+	 */
+	static @org.jspecify.annotations.Nullable Stage stage(ServerLevel level, ServerPlayer player, Tales.Run run, Tale tale, JsonObject step) {
+		String at = Tale.pickString(step, "at", Tales.facts(player, run), "");
+		Vec3 ahead = Vec3.directionFromRotation(0.0F, player.getYRot()), middle = player.position().add(ahead.scale(2.0));
+		float yaw = player.getYRot();
+		if (!at.isEmpty()) {
+			BlockPos place = Tales.place(level, run, tale, at);
+			middle = Vec3.atBottomCenterOf(place);
+			double x = middle.x - player.getX(), z = middle.z - player.getZ();
+			if (Math.sqrt(x * x + z * z) > Tale.number(step, "near", NEAR)) {
+				return null;
+			}
+			List<String> toward = Tale.strings(step.get("toward"));
+			if (!toward.isEmpty()) {
+				// (the stage faces from one of the tale's places to another, as the build stands)
+				Vec3 from = toward.size() > 1 ? Vec3.atBottomCenterOf(Tales.place(level, run, tale, toward.get(0))) : middle;
+				Vec3 to = Vec3.atBottomCenterOf(Tales.place(level, run, tale, toward.get(toward.size() - 1)));
+				x = to.x - from.x;
+				z = to.z - from.z;
+			}
+			if (x * x + z * z > 1.0) {
+				yaw = (float)(Mth.atan2(z, x) * Mth.RAD_TO_DEG) - 90.0F;
+			}
+		}
+		return new Stage(middle, yaw);
+	}
+
 	/** How long it waits for the tale's people it casts to be set out before stand-ins play them (seconds). */
 	static final int CAST_WAIT = 10;
 
@@ -57,27 +92,12 @@ final class TaleCutscenes {
 			|| com.jaymoskingdoms.films.PlaceIntros.watching(player)) {
 			return;
 		}
-		String at = Tale.pickString(step, "at", Tales.facts(player, run), "");
-		Vec3 ahead = Vec3.directionFromRotation(0.0F, player.getYRot()), middle = player.position().add(ahead.scale(2.0));
-		float yaw = player.getYRot();
-		if (!at.isEmpty()) {
-			BlockPos place = Tales.place(level, run, tale, at);
-			middle = Vec3.atBottomCenterOf(place);
-			double x = middle.x - player.getX(), z = middle.z - player.getZ();
-			if (Math.sqrt(x * x + z * z) > Tale.number(step, "near", NEAR)) {
-				return;
-			}
-			String toward = Tale.string(step, "toward", "");
-			if (!toward.isEmpty()) {
-				// (the stage faces from one of the tale's places to another, as the build stands)
-				Vec3 to = Vec3.atBottomCenterOf(Tales.place(level, run, tale, toward));
-				x = to.x - middle.x;
-				z = to.z - middle.z;
-			}
-			if (x * x + z * z > 1.0) {
-				yaw = (float)(Mth.atan2(z, x) * Mth.RAD_TO_DEG) - 90.0F;
-			}
+		Stage stage = stage(level, player, run, tale, step);
+		if (stage == null) {
+			return;
 		}
+		Vec3 middle = stage.middle();
+		float yaw = stage.yaw();
 		Map<String, LivingEntity> cast = new LinkedHashMap<>();
 		JsonObject roles = Tale.object(step, "cast");
 		boolean missing = false;
@@ -113,8 +133,41 @@ final class TaleCutscenes {
 			Tales.Run live = Tales.run(who, run.instance);
 			if (live != null && live.step.equals(run.step)) {
 				Tales.each(who, live, r -> r.vars.put("cut", result));
+				ride(level, who, live, tale, step);
 				Tales.go(who, live, step.get("then"), null);
 			}
 		});
+	}
+
+	/** How far short of a {@code "ride_to"} place the ride sets you down (blocks): the edge of a town, not its square. */
+	static final int RIDE_SHORT = 40;
+
+	/**
+	 * (Andy's pick for the guided first hour's road, 2026-12-30: the carter "gives you a ride the rest of the way") A scene
+	 * with {@code "ride_to": "<place>"} ends with the player, and {@code "ride_with"} (one of the tale's people), set down on the
+	 * ground {@link #RIDE_SHORT} blocks short of that place, on the side they came from. The scene ends in the dark, so the
+	 * ride is the time it was dark.
+	 */
+	private static void ride(ServerLevel level, ServerPlayer player, Tales.Run run, Tale tale, JsonObject step) {
+		String to = Tale.string(step, "ride_to", "");
+		if (to.isEmpty()) {
+			return;
+		}
+		BlockPos place = Tales.place(level, run, tale, to);
+		if (place == null) {
+			return;
+		}
+		Vec3 from = player.position(), there = Vec3.atBottomCenterOf(place);
+		Vec3 back = new Vec3(from.x - there.x, 0.0, from.z - there.z);
+		double far = back.length();
+		Vec3 stop = far <= RIDE_SHORT ? from : there.add(back.scale(RIDE_SHORT / far));
+		BlockPos ground = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(stop));
+		ground = Construction.standable(level, ground, 4);
+		float yaw = (float)(Mth.atan2(there.z - stop.z, there.x - stop.x) * Mth.RAD_TO_DEG) - 90.0F;
+		player.teleportTo(level, ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5, java.util.Set.of(), yaw, 0.0F, false);
+		if (TaleScenes.who(level, player, run, Tale.string(step, "ride_with", "")) instanceof net.minecraft.world.entity.Mob with) {
+			BlockPos by = Construction.standable(level, ground.offset(1, 0, 1), 3);
+			with.teleportTo(level, by.getX() + 0.5, by.getY(), by.getZ() + 0.5, java.util.Set.of(), yaw, 0.0F, false);
+		}
 	}
 }

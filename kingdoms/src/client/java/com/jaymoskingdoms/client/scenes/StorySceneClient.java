@@ -74,6 +74,8 @@ public final class StorySceneClient {
 	 * film does when it's skipped (Andy's pick, 2026-12-30: "the camera glides back into your eyes"); how many are left.
 	 */
 	static final int HOME_TICKS = 14;
+	/** Further than this from your eyes (blocks: you were moved while it was dark), the camera cuts home instead. */
+	static final double HOME_FAR = 32.0;
 	private static int homing;
 	/** You aren't drawn while the camera coming home is this near your eyes (blocks). */
 	static final double HOME_HIDE = 1.2;
@@ -157,7 +159,8 @@ public final class StorySceneClient {
 		if (leave && running && shot != null && ClientPlayNetworking.canSend(StoryScenes.Answer.TYPE)) {
 			ClientPlayNetworking.send(new StoryScenes.Answer(shot.scene(), shot.node(), StoryScenes.LEAVE));
 		}
-		if (running && Minecraft.getInstance().player instanceof LocalPlayer self && pos.distanceToSqr(self.getEyePosition()) > 0.09) {
+		if (running && Minecraft.getInstance().player instanceof LocalPlayer self && pos.distanceToSqr(self.getEyePosition()) > 0.09
+			&& pos.distanceToSqr(self.getEyePosition()) < HOME_FAR * HOME_FAR) {
 			// (from wherever the last shot left it, home into your eyes)
 			homing = HOME_TICKS;
 		}

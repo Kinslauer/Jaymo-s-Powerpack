@@ -338,6 +338,7 @@ public final class Climate {
 		LayeredCauldronBlock.lowerFillLevel(state, level, pos);
 		level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
 		level.gameEvent(null, GameEvent.FLUID_PICKUP, pos);
+		com.jaymoskitchen.LessonSteps.did(player, "cook.boil");
 		level.sendParticles(ParticleTypes.CLOUD, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 4, 0.15, 0.1, 0.15, 0.02);
 	}
 
@@ -358,6 +359,8 @@ public final class Climate {
 		}
 		ServerLevel level = player.level();
 		level.playSound(null, pos, SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, SoundSource.BLOCKS, 0.8F, 1.2F);
+		// (the guided first hour's lesson at the yard fire: Kingdoms' LessonSteps)
+		com.jaymoskitchen.LessonSteps.did(player, "cook.boil");
 		level.sendParticles(ParticleTypes.CLOUD, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 6, 0.15, 0.1, 0.15, 0.02);
 	}
 

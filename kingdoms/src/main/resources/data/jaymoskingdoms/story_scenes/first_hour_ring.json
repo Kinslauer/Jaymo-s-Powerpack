@@ -3,16 +3,6 @@
   "color": "D8C090",
   "start": "open",
   "marks": {
-    "door_in": {
-      "ahead": -6,
-      "side": 0,
-      "face": 0
-    },
-    "room_you": {
-      "ahead": -8,
-      "side": 1,
-      "face": 0
-    },
     "ring_keeper": {
       "ahead": 3,
       "side": -7,
@@ -23,11 +13,6 @@
       "side": -4,
       "face": -90
     },
-    "porch": {
-      "ahead": -3,
-      "side": 0,
-      "face": 0
-    },
     "yard_high": {
       "ahead": 0,
       "side": 2,
@@ -36,12 +21,8 @@
     }
   },
   "cast": {
-    "you": {
-      "at": "room_you"
-    },
-    "keeper": {
-      "at": "door_in"
-    }
+    "you": {},
+    "keeper": {}
   },
   "nodes": {
     "open": {

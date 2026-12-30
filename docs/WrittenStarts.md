@@ -72,6 +72,21 @@ same and `/reload` picks it up.
      list of lines, over their head, never in chat). Nothing is said in a fight, a cutscene, a talk or a foe step, and
      they don't call you back from a step about someone else (`TaleTending`).
    - Its cast are the start's people, set out at their places when the player comes near, as in every tale.
+   - A `"guided": true` start moves the day on to early morning as it's raised (Andy 2026-12-30), only when nobody else is
+     in the Overworld.
+
+   Guided first hour extras (`tales/the_first_hour.json`):
+   - `"remember": "<key>"` on a step keeps the key on the player through every life (`Tales.LIVED`, never wiped on
+     reincarnation); `lived:<key>` asks for it. The first hour uses it to offer "I know this" on a later life.
+   - Lesson steps take `show` and `praise` (the keeper adapts: three misses and she shows it on a straw man and comes
+     slower; none and she says so, and the next lesson asks once). How a lesson ended is `lesson=done` or `lesson=waited`.
+   - Lessons the server sees by looking: `ready.holster`, `body.carry`, `cook.cook`, `fire.out` (no fire near `at`). Told
+     ones: `ready.on`, `ready.off`, `close.grab`, `close.kick` (Powers), `hail.wheel`, `body.search` (Kingdoms),
+     `cook.boil`, `body.search` (Kitchen).
+   - Cast `cut` (a body part, `right_arm`) sets someone out with a cut to bind (Powers' `jaymos:cut`); `same_as` sets out
+     someone met before under the name they had. A foe step with `"yields": true` lets a beast back off too.
+   - Scene op `fire` (`at`, `count`, `radius`) sets fire on burnable tops round a place. A step with `"journal_open": true`
+     opens the journal as it begins.
 
    `python3 tools/tale_check.py` checks it. A written start's tale needn't take days or end two ways.
 
