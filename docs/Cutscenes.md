@@ -22,6 +22,10 @@ What went wrong in the scenes we had, and what the engine does instead:
 | Skipping or leaving lost what the scene was meant to do. | Skipping ends the piece just where it would have ended, with everything that lasts done. |
 | A shot could be filmed from inside a wall, or through a passer-by. | A shot without room is taken from higher, then nearer; strangers in the lens and monsters aren't drawn. |
 
+A left or right click (or Esc) while a piece is acting skips it. When a scene ends, skipped or not, the camera glides back
+into your eyes over 14 ticks instead of cutting, and your own body isn't drawn while the camera is that close (Andy
+2026-12-30, for the guided first hour; it holds for every acted scene).
+
 A scene that can't begin (you're down, asleep, in another scene) says so by returning false, and changes nothing. One broken
 off because you left the game is told as unfinished, and a tale plays it again.
 
@@ -83,6 +87,16 @@ The eyes, the path, the sway and the shake are from Vis's mod Halfblade, used wi
 
 `TaleCutscenes` begins it when the player comes near and isn't fighting or talking. Whoever shares the tale and is close by
 is in it. The scene's `result` is the condition `cut=...` for the steps after.
+
+- `after`: seconds the step waits once it's open before the scene begins (the first hour's waking scene waits out the
+  eyelids).
+- `toward`: another place; the stage faces from `at` to it, so a scene's marks stay right however a written start was
+  turned when it was raised.
+- `who`: whom the step is about, as for any step: someone marked `late` in the tale's cast is set out for it.
+- Someone in `cast` who isn't there yet (not set out, or dead) is waited for up to 10 seconds before a stand-in plays them.
+- It doesn't begin while a place's entrance film is playing for the player, and the film doesn't offer itself while a
+  scene is playing. A cast part's `name` overrides a real person's own name on the stage, so leave it out for tale people.
+- The one who speaks is named as they are in play: a player by their character's name, never the account name.
 
 ## From code
 

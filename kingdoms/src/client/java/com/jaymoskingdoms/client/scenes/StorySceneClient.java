@@ -69,6 +69,14 @@ public final class StorySceneClient {
 	private static int age, shotAge;
 	private static boolean cut, profileLeft;
 	private static Vec3 pos = Vec3.ZERO, posO = Vec3.ZERO, look = Vec3.ZERO, lookO = Vec3.ZERO;
+	/**
+	 * Once a scene lets you go, the camera glides from where it was back into your eyes over this long (ticks), as a place's
+	 * film does when it's skipped (Andy's pick, 2026-12-30: "the camera glides back into your eyes"); how many are left.
+	 */
+	static final int HOME_TICKS = 14;
+	private static int homing;
+	/** You aren't drawn while the camera coming home is this near your eyes (blocks). */
+	static final double HOME_HIDE = 1.2;
 
 	private StorySceneClient() {
 	}
@@ -87,6 +95,7 @@ public final class StorySceneClient {
 		HudElementRegistry.addLast(JaymosKingdoms.id("story_scene"), (HudElement)StorySceneClient::render);
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			end(false);
+			homing = 0;
 			bars = barsO = 0.0F;
 			VoiceEars.stopAll();
 		});
@@ -113,6 +122,7 @@ public final class StorySceneClient {
 		}
 		if (!running) {
 			running = true;
+			homing = 0;
 			cut = true;
 			age = 0;
 			profileLeft = self.getRandom().nextBoolean();
@@ -147,6 +157,10 @@ public final class StorySceneClient {
 		if (leave && running && shot != null && ClientPlayNetworking.canSend(StoryScenes.Answer.TYPE)) {
 			ClientPlayNetworking.send(new StoryScenes.Answer(shot.scene(), shot.node(), StoryScenes.LEAVE));
 		}
+		if (running && Minecraft.getInstance().player instanceof LocalPlayer self && pos.distanceToSqr(self.getEyePosition()) > 0.09) {
+			// (from wherever the last shot left it, home into your eyes)
+			homing = HOME_TICKS;
+		}
 		running = false;
 		shot = null;
 		StageClient.end();
@@ -167,6 +181,20 @@ public final class StorySceneClient {
 	private static void tick(Minecraft minecraft) {
 		barsO = bars;
 		LocalPlayer self = minecraft.player;
+		if (!running && homing > 0) {
+			if (self == null || !self.isAlive() || minecraft.getCameraEntity() != self) {
+				homing = 0;
+			} else if (!minecraft.isPaused()) {
+				// (eased: the rest of the way shared out over the ticks left, so it lands on your eyes as it ends)
+				posO = pos;
+				lookO = look;
+				Vec3 eyes = self.getEyePosition();
+				double k = 1.0 / homing;
+				pos = pos.lerp(eyes, k);
+				look = look.lerp(eyes.add(self.getViewVector(1.0F).scale(4.0)), k);
+				homing--;
+			}
+		}
 		if (running) {
 			if (StageClient.on() && self != null && self.isAlive() && !(minecraft.gui.screen() instanceof StorySceneScreen) && shot != null) {
 				// (an acted scene isn't left because something else opened a screen over it: its own comes back)
@@ -268,7 +296,7 @@ public final class StorySceneClient {
 	/** Where the camera is and which way it looks this frame ({x, y, z, yaw, pitch}), or null with no scene on. */
 	public static double @Nullable [] view(Minecraft minecraft, float partialTicks) {
 		LocalPlayer self = minecraft.player;
-		if (!running || self == null || minecraft.getCameraEntity() != self) {
+		if (!running && homing <= 0 || self == null || minecraft.getCameraEntity() != self) {
 			return null;
 		}
 		Vec3 at = posO.lerp(pos, partialTicks);
@@ -279,6 +307,12 @@ public final class StorySceneClient {
 		double pitch = Math.toDegrees(-Math.asin(Mth.clamp(dir.y, -1.0, 1.0)));
 		float[] sway = StageClient.sway(partialTicks);
 		return new double[] {at.x, at.y, at.z, yaw + sway[0], Mth.clamp(pitch + sway[1], -90.0, 90.0)};
+	}
+
+	/** Whether {@code entity} is you, and the camera coming home after a scene is nearly in your eyes: you aren't drawn. */
+	public static boolean hidesSelf(net.minecraft.world.entity.Entity entity) {
+		Minecraft minecraft = Minecraft.getInstance();
+		return homing > 0 && entity == minecraft.player && pos.distanceToSqr(minecraft.player.getEyePosition()) < HOME_HIDE * HOME_HIDE;
 	}
 
 	/** The bars' height now (GUI pixels), for the screen to lay out above and below. */

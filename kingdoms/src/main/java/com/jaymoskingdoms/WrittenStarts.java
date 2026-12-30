@@ -132,6 +132,13 @@ public final class WrittenStarts {
 	/** On a player: the written start they woke in this life (kept through a death; a new life's replaces it). */
 	static final AttachmentType<Placed> PLACED = AttachmentRegistry.create(JaymosKingdoms.id("written_start"),
 		builder -> builder.persistent(Placed.CODEC).copyOnDeath());
+	/**
+	 * The gates of a player's written start that its tale has opened ({@link #open}). Until it has, while the tale is still
+	 * going, a gate's doors and fence gates don't open by hand (Andy's pick for the guided first hour, 2026-12-30: "the gate
+	 * is shut until she opens it for you, so nobody wanders out by accident").
+	 */
+	static final AttachmentType<List<String>> OPENED = AttachmentRegistry.create(JaymosKingdoms.id("written_start_opened"),
+		builder -> builder.persistent(Codec.STRING.listOf()).copyOnDeath());
 
 	/** What {@link #raise} set up: where to stand, which way to look, and the start's place. */
 	record Raised(Vec3 feet, float yaw, BlockPos place) {
@@ -142,6 +149,15 @@ public final class WrittenStarts {
 
 	static void register() {
 		net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.clientboundPlay().register(Woke.TYPE, Woke.CODEC);
+		net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, world, hand, hit) ->
+			player instanceof ServerPlayer sp && held(sp, hit.getBlockPos()) ? net.minecraft.world.InteractionResult.FAIL : net.minecraft.world.InteractionResult.PASS);
+		// (a cutscene's cue that opens the build's gate as it plays: "outcome": "written_gate.<key>")
+		for (String key : List.of("yard", "gate")) {
+			StoryScenes.outcome("written_gate." + key, (player, playing) -> {
+				open(player, List.of(key));
+				return List.of();
+			});
+		}
 		ResourceLoader.get(PackType.SERVER_DATA).registerReloadListener(JaymosKingdoms.id("written_starts"),
 			new SimpleJsonResourceReloadListener<>(ExtraCodecs.JSON, FileToIdConverter.json("written_starts")) {
 				@Override
@@ -336,6 +352,7 @@ public final class WrittenStarts {
 		frame(level, box, origin.getY() + def.ground(), frame, frameBlocks);
 		Placed placed = new Placed(def.id(), place.asLong(), Map.copyOf(marks), Map.copyOf(gates), yaw, List.copyOf(frame), List.copyOf(frameBlocks));
 		player.setAttached(PLACED, placed);
+		player.removeAttached(OPENED);
 		if (def.shared()) {
 			Map<String, Placed> now = new HashMap<>(shared);
 			now.put(def.id(), placed);
@@ -785,12 +802,51 @@ public final class WrittenStarts {
 		}
 	}
 
+	/**
+	 * Whether {@code pos} is part of a gate of {@code player}'s written start that's still shut and that its tale hasn't
+	 * opened yet, while that tale is going: then it won't open by hand ({@link #OPENED}).
+	 */
+	static boolean held(ServerPlayer player, BlockPos pos) {
+		Placed placed = player.getAttached(PLACED);
+		if (placed == null || placed.gates().isEmpty() || player.isCreative() || !(player.level() instanceof ServerLevel level)
+			|| level.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
+			return false;
+		}
+		BlockState state = level.getBlockState(pos);
+		if (!state.hasProperty(BlockStateProperties.OPEN) || state.getValue(BlockStateProperties.OPEN)) {
+			return false;
+		}
+		List<String> opened = player.getAttachedOrElse(OPENED, List.of());
+		long at = pos.asLong(), other = (state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)
+			? state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER ? pos.above() : pos.below()
+			: pos).asLong();
+		for (Map.Entry<String, List<Long>> gate : placed.gates().entrySet()) {
+			if (!opened.contains(gate.getKey()) && (gate.getValue().contains(at) || gate.getValue().contains(other))) {
+				Def def = all.get(placed.start());
+				if (def == null || def.tale().isEmpty() || Tales.state(player).runs.stream().noneMatch(r -> r.tale.equals(def.tale()))) {
+					return false;
+				}
+				// (the bar on the far side takes the push)
+				level.playSound(null, pos, SoundEvents.WOODEN_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.6F, 0.55F);
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** The gates {@code keys} of {@code player}'s written start open (a tale step's {@code "opens"}, once it's done). */
 	static void open(ServerPlayer player, List<String> keys) {
 		Placed placed = player.getAttached(PLACED);
 		if (placed == null || keys.isEmpty() || !(player.level() instanceof ServerLevel level) || level.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
 			return;
 		}
+		List<String> opened = new ArrayList<>(player.getAttachedOrElse(OPENED, List.of()));
+		for (String key : keys) {
+			if (!opened.contains(key)) {
+				opened.add(key);
+			}
+		}
+		player.setAttached(OPENED, List.copyOf(opened));
 		for (String key : keys) {
 			List<Long> blocks = placed.gates().get(key);
 			if (blocks == null) {

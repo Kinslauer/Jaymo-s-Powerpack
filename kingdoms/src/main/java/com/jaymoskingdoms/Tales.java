@@ -1642,6 +1642,9 @@ public final class Tales {
 				end(p, theirs, target.substring(4));
 			} else {
 				theirs.step = target;
+				if (Tale.get(theirs.tale) instanceof Tale moved) {
+					TaleTending.passed(moved, theirs, target);
+				}
 				enter(p, theirs, p == player ? speaker : null);
 			}
 			Quests.sync(p, true);
@@ -3098,6 +3101,8 @@ public final class Tales {
 		if (s.runs.contains(run) && run.step.equals(before) && run.taken) {
 			places(player, run);
 			TaleCast.tend(level, player, run, tale, step, kind);
+			// (whoever keeps an eye on them through the tale: TaleTending)
+			TaleTending.tend(level, player, run, tale, step, kind);
 			// (an escort's charge is known once they've been set out)
 			// (the one the step is about is known once they've been set out, and again if someone new had to stand in for them)
 			Quest q = Quests.quest(player, run.quest());

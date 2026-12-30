@@ -62,7 +62,15 @@ same and `/reload` picks it up.
    - places `{ "at": "written", "mark": "cellar", "name": "the cellar" }`: the build's `place:cellar` mark, exactly
      there (`mark` left out: the place's own key). Other places work as in every tale (`other_town` for the nearest
      settlement, `wild` with a distance, ...).
-   - `"opens": ["cellar"]` on any step: those gates open once the step is done.
+   - `"opens": ["cellar"]` on any step: those gates open once the step is done. Until then a gate's doors and fence
+     gates are held shut: a click on one does nothing but rattle it, while the start's tale is still going (not in
+     creative). A story scene can open one partway through with the outcome hook `written_gate.<key>` (the first hour's
+     gate scene lifts the latch on `written_gate.yard`). What has been opened is kept on the player until their next start.
+   - `"tending": { "who": "keeper", "far": 14, "idle": 60, "until": "road" }` at the top: `who` keeps the player in
+     hand until the step `until` is reached. Wander more than `far` blocks from them and they call you back by name, then
+     walk over to you after 12 seconds; stand idle for `idle` seconds on a step and they say its `nudge` (a line or a
+     list of lines, over their head, never in chat). Nothing is said in a fight, a cutscene, a talk or a foe step, and
+     they don't call you back from a step about someone else (`TaleTending`).
    - Its cast are the start's people, set out at their places when the player comes near, as in every tale.
 
    `python3 tools/tale_check.py` checks it. A written start's tale needn't take days or end two ways.

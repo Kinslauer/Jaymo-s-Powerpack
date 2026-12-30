@@ -20,6 +20,12 @@ import net.minecraft.world.phys.Vec3;
  * roles ({@code giver}, one of its cast) plays which of the scene's. Whoever shares the tale and is close by is in it too.
  * How it came out (the scene's {@code result}) is kept as {@code cut} ({@code "?cut=told"}), and the tale goes on. A scene
  * broken off (they left the game in the middle) is met again.
+ * <p>
+ * Also (the guided first hour's scenes, Andy's picks 2026-12-30): {@code after}, seconds from when the step opened before it
+ * may begin (so it doesn't cut into a waking shot); {@code toward}, another of the tale's places, which then sets the stage's
+ * "ahead" (from {@code at} toward it), so its marks stand at the same spots of a written start however it was turned and
+ * wherever the player stands. It waits a little for the tale's people it casts to be set out, before a stand-in plays them;
+ * and never begins while a place's entrance film is on.
  */
 final class TaleCutscenes {
 	/** How near the place it begins (blocks), if the step doesn't say; how near another of the party must be to be in it. */
@@ -30,6 +36,10 @@ final class TaleCutscenes {
 
 	/** Run → when it may next be tried (game time). */
 	private static final Map<String, Long> WAIT = new HashMap<>();
+	/** What's kept on the run while the step's open: seconds it's been open, and seconds it's waited on its people. */
+	private static final String OPEN = "cut_open", WAITED = "cut_waited";
+	/** How long it waits for the tale's people it casts to be set out before stand-ins play them (seconds). */
+	static final int CAST_WAIT = 10;
 
 	private TaleCutscenes() {
 	}
@@ -37,7 +47,14 @@ final class TaleCutscenes {
 	static void watch(ServerLevel level, ServerPlayer player, Tales.Run run, Tale tale, JsonObject step) {
 		long now = level.getGameTime();
 		Long wait = WAIT.get(run.instance);
-		if (wait != null && now < wait && wait - now <= AGAIN || !StoryScenes.fit(player) || Crowd.fighting(player) || Menus.asking(player)) {
+		// (counted once a second, as the tale is watched)
+		int open = Tales.parse(run.scratch.getOrDefault(OPEN, "0"), 0) + 1;
+		run.scratch.put(OPEN, Integer.toString(open));
+		if (open <= Tale.number(step, "after", 0)) {
+			return;
+		}
+		if (wait != null && now < wait && wait - now <= AGAIN || !StoryScenes.fit(player) || Crowd.fighting(player) || Menus.asking(player)
+			|| com.jaymoskingdoms.films.PlaceIntros.watching(player)) {
 			return;
 		}
 		String at = Tale.pickString(step, "at", Tales.facts(player, run), "");
@@ -50,15 +67,33 @@ final class TaleCutscenes {
 			if (Math.sqrt(x * x + z * z) > Tale.number(step, "near", NEAR)) {
 				return;
 			}
+			String toward = Tale.string(step, "toward", "");
+			if (!toward.isEmpty()) {
+				// (the stage faces from one of the tale's places to another, as the build stands)
+				Vec3 to = Vec3.atBottomCenterOf(Tales.place(level, run, tale, toward));
+				x = to.x - middle.x;
+				z = to.z - middle.z;
+			}
 			if (x * x + z * z > 1.0) {
 				yaw = (float)(Mth.atan2(z, x) * Mth.RAD_TO_DEG) - 90.0F;
 			}
 		}
 		Map<String, LivingEntity> cast = new LinkedHashMap<>();
 		JsonObject roles = Tale.object(step, "cast");
+		boolean missing = false;
 		for (String role : roles.keySet()) {
-			if (TaleScenes.who(level, player, run, Tale.string(roles, role, "")) instanceof LivingEntity who) {
+			if (TaleScenes.who(level, player, run, Tale.string(roles, role, "")) instanceof LivingEntity who && who.isAlive()) {
 				cast.put(role, who);
+			} else {
+				missing = true;
+			}
+		}
+		if (missing) {
+			// (one of the tale's people isn't set out yet: they're given a moment before a stand-in plays them)
+			int waited = Tales.parse(run.scratch.getOrDefault(WAITED, "0"), 0) + 1;
+			run.scratch.put(WAITED, Integer.toString(waited));
+			if (waited <= CAST_WAIT) {
+				return;
 			}
 		}
 		List<ServerPlayer> watching = new ArrayList<>();

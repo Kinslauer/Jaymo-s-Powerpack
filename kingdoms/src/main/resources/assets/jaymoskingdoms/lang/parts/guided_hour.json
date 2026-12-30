@@ -1,5 +1,25 @@
 {
   "gui.jaymoskingdoms.story.guided": "A guided first hour",
-  "gui.jaymoskingdoms.story.guided.desc": "You make your character, then wake in the house of someone who teaches you: food and water, guarding and parrying, your wounds, your first choice about somebody's life, and the way to town. About an hour, and you can walk out whenever you like.",
-  "tale.jaymoskingdoms.goal.lesson": "Do as you're shown"
+  "gui.jaymoskingdoms.story.guided.desc": "You make your character, then wake in the house of someone who teaches you: food and water, guarding and parrying, your wounds, your first choice about somebody's life, and the way to town. One thing at a time, at your own pace. If you'd rather go, tell her, and she'll open the gate for you.",
+  "tale.jaymoskingdoms.goal.lesson": "Do as you're shown",
+  "story.jaymoskingdoms.first_hour.keeper": "The keeper",
+  "story.jaymoskingdoms.first_hour.wake.water": "Easy, now. You've been out two days. Drink this, and slowly.",
+  "story.jaymoskingdoms.first_hour.wake.who": "I'm %s. I keep this house for whoever the road throws at it.",
+  "story.jaymoskingdoms.first_hour.wake.r.where": "Where am I?",
+  "story.jaymoskingdoms.first_hour.wake.r.thanks": "Thank you, for the bed.",
+  "story.jaymoskingdoms.first_hour.wake.r.leaving": "I should be going.",
+  "story.jaymoskingdoms.first_hour.wake.say.where": "Where is this?",
+  "story.jaymoskingdoms.first_hour.wake.say.thanks": "Thank you. For the bed, and the two days.",
+  "story.jaymoskingdoms.first_hour.wake.say.leaving": "I'm grateful, but I should be on my way.",
+  "story.jaymoskingdoms.first_hour.ring.up": "You'll do. Up, and out to the ring with you.",
+  "story.jaymoskingdoms.first_hour.ring.stick": "Take this. Chewed along one edge. Plenty of people have learned on it.",
+  "story.jaymoskingdoms.first_hour.ring.guard": "Now. Get it up between us before you even think of swinging it. I'll come slowly.",
+  "story.jaymoskingdoms.first_hour.thief.hush": "Hush. Hear that?",
+  "story.jaymoskingdoms.first_hour.thief.go": "Somebody's at my hens. Go on, then. Let's see what you've learned.",
+  "story.jaymoskingdoms.first_hour.gate.lift": "Here. I'll lift the bar for you.",
+  "story.jaymoskingdoms.first_hour.gate.mind": "Mind the road, and come back if it's ever unkind to you.",
+  "tale.jaymoskingdoms.tend.call.1": "%s! Over here.",
+  "tale.jaymoskingdoms.tend.call.2": "%s, this way.",
+  "tale.jaymoskingdoms.tend.call.3": "Where are you off to, %s? Come here.",
+  "tale.jaymoskingdoms.tend.call.4": "%s! I'm not done with you yet."
 }
