@@ -21662,3 +21662,21 @@ Added a fourth falling-world kind (`STRIPPED`, about one in five non-Wroth incur
 - **Star map under way**: press V (rebindable, "Star map under way") out in deep space, at the controls of a pod or a ship of blocks, and pick where to go. "Set course" with the autopilot on takes you there.
 - **Places on the star map**: rock belts, wrecks, trade stops, tears and dead worlds you know of are small diamonds on it, each with a card. You can launch straight for one from the ground too.
 - Built; not played. The climb and slowing were run as numbers: 2,500 blocks takes about 16 seconds, and it goes into the air at walking pace on the autopilot.
+
+## 0.40.86 (2026-12-30): Leave the galaxy by flight (#4477)
+
+- Fly out past the last of the worlds and you leave your own galaxy. The others hang ahead as small whirls of light, each its own way, and the one you fly at grows till you're in it. No tear, no loading, by ship, wreath, wings or your own power.
+- Every galaxy can be reached from every other, and back. The tears are still the short way.
+- With instruments you see each one's name and how far its edge is as you look at it.
+- The Far Shore can be reached this way after its tear has shut. Its shutting still sends home whoever came by the tear, but not whoever flew.
+- The Black Reef's dark can only be made out by those it knows, as with the Hollow.
+- Built; not played.
+
+## 0.40.87 (2026-12-30): Seventeen new worlds, and three new galaxies (#4478)
+
+- Eight new worlds hang out on the rim of our own galaxy: Hoarfell (ice), Saltmarrow (desert), Redstair (canyons), Tanglewold (jungle), Longlea (grassland), Fenreach (marsh), Morelight (giant mushrooms) and Embercleft (fire).
+- Three new galaxies, reached by flying across the dark: the Corvid Spiral, the Tessaly Drift and the Hollow Crown, with a sun and three worlds each.
+- Fly down into any of them by ship or by yourself, as with the others. Each kind has its own land, caves, ores, plants and animals, pulls you more or less than home does, and has ruins with a chest here and there.
+- One is marked as somewhere nobody has been till you come near. Then its name goes on your star map, and the ship can take you there by itself.
+- The star map's galaxy button goes round all of them, the new ones too.
+- Built; not played.
