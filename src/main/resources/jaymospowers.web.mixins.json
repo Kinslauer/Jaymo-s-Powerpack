@@ -11,6 +11,7 @@
 		"WebHostZombieMixin",
 		"WebLivingEntityMixin",
 		"WebPuddleDimensionsMixin",
+		"WebSealedDoorMixin",
 		"WebServerLevelMixin",
 		"WebSkimMixin",
 		"WebbedLivingEntityMixin",

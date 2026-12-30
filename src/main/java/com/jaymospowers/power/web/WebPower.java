@@ -326,6 +326,7 @@ public final class WebPower implements Power {
 		WebNet.register();
 		WebCut.register();
 		WebSmash.register();
+		WebSeals.register();
 		WebTricks.register();
 		WebAirStrikes.register();
 		WebWhip.register();

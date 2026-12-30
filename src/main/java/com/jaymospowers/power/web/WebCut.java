@@ -16,12 +16,14 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Anyone can punch a web line to break it: a swing line, a Yank, a hitch, a webline. The client finds the line under
+ * Anyone can punch a web line to break it: a swing line, a Yank, a hitch, a webline, a web stuck over a door. The client finds the line under
  * the crosshair (anywhere along it, the shooter's end or the anchor) and says which; the server checks it's real and
  * in reach, and cuts it. Each line takes one to four punches (rolled per line) before it gives.
  */
 public final class WebCut {
 	public static final byte SWING = 0, HITCH = 1, BRIDGE = 2;
+	/** A web over a door, a chest or a hung item ({@link WebSeals}): {@code a} and {@code b} are both its middle. */
+	public static final byte SEAL = 3;
 	/** How far from the eyes a line can be punched (blocks), with a little slack for lag. */
 	public static final double REACH = 4.5;
 	/**
@@ -29,6 +31,8 @@ public final class WebCut {
 	 * A punched line remembers its hits for {@code MEMORY_TICKS} after the last one.
 	 */
 	public static final int MIN_HITS = 1, MAX_HITS = 4, MEMORY_TICKS = 200;
+	/** A web stuck over something always takes this many (a blade goes through it at once). */
+	public static final int SEAL_HITS = 3;
 
 	/** A line that has been punched but held: which (kind, whose, about where), how many hits it takes, has taken. */
 	private static final class Frayed {
@@ -92,7 +96,8 @@ public final class WebCut {
 			}
 		}
 		// it may hold for a punch or three first
-		if (!fiery && !giveWay(level, cut)) {
+		boolean sliced = cut.kind() == SEAL && WebSeals.cuts(player.getMainHandItem());
+		if (!fiery && !sliced && !giveWay(level, cut)) {
 			Vec3 at = closestPoint(eye, cut.a(), cut.b());
 			level.playSound(null, at.x, at.y, at.z, SoundEvents.LEAD_TIED, SoundSource.PLAYERS, 0.8F, 0.6F);
 			level.sendParticles(ParticleTypes.ITEM_COBWEB, at.x, at.y, at.z, 4, 0.1, 0.1, 0.1, 0.02);
@@ -106,6 +111,7 @@ public final class WebCut {
 				yield tied != null && WebHitches.cut(level, tied, cut.b(), hit);
 			}
 			case BRIDGE -> WebBridges.cut(level, cut.a(), cut.b());
+			case SEAL -> WebSeals.cut(level, cut.a());
 			default -> false;
 		};
 		if (done) {
@@ -145,6 +151,10 @@ public final class WebCut {
 				yield spans != null && spans.stream().anyMatch(sp -> sp.style() != WebBridgeBlock.WEB
 					&& (sp.from().distanceTo(cut.a()) < 1.0 && sp.to().distanceTo(cut.b()) < 1.0 || sp.from().distanceTo(cut.b()) < 1.0 && sp.to().distanceTo(cut.a()) < 1.0));
 			}
+			case SEAL -> {
+				WebSeals.Mark mark = WebSeals.near(level, cut.a());
+				yield mark != null && mark.dark();
+			}
 			default -> false;
 		};
 	}
@@ -155,13 +165,13 @@ public final class WebCut {
 		FRAYED.removeIf(f -> now - f.last > MEMORY_TICKS);
 		Frayed line = null;
 		for (Frayed f : FRAYED) {
-			if (f.dimension == level.dimension() && f.kind == cut.kind() && f.entity == cut.entity() && f.at.distanceTo(cut.b()) < 2.5) {
+			if (f.dimension == level.dimension() && f.kind == cut.kind() && f.entity == cut.entity() && f.at.distanceTo(cut.b()) < (f.kind == SEAL ? 0.1 : 2.5)) {
 				line = f;
 				break;
 			}
 		}
 		if (line == null) {
-			line = new Frayed(level.dimension(), cut.kind(), cut.entity(), cut.b(), MIN_HITS + level.getRandom().nextInt(MAX_HITS - MIN_HITS + 1));
+			line = new Frayed(level.dimension(), cut.kind(), cut.entity(), cut.b(), cut.kind() == SEAL ? SEAL_HITS : MIN_HITS + level.getRandom().nextInt(MAX_HITS - MIN_HITS + 1));
 			FRAYED.add(line);
 		}
 		line.at = cut.b();

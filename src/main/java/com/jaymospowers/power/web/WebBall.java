@@ -115,8 +115,18 @@ public class WebBall extends ThrowableItemProjectile {
 		return this.bomb ? BOMB_GRAVITY : GRAVITY;
 	}
 
+	/** A tapped shot of plain web: it sticks doors, chests and switches, and carries off dropped items ({@link WebSeals}). */
+	private boolean sticks() {
+		return this.pellet && !this.bomb && !this.mending && this.kind == WebKinds.STICKY;
+	}
+
 	@Override
 	public void tick() {
+		if (this.level() instanceof ServerLevel level && this.sticks() && this.isAlive()
+			&& WebSeals.snatch(level, this.getBoundingBox(), this.getDeltaMovement(), this.dark())) {
+			this.discard();
+			return;
+		}
 		super.tick();
 		if (this.level().isClientSide()) {
 			if (this.tickCount > 1) {
@@ -240,6 +250,9 @@ public class WebBall extends ThrowableItemProjectile {
 	@Override
 	protected void onHit(final HitResult hitResult) {
 		super.onHit(hitResult);
+		if (this.level() instanceof ServerLevel level && this.sticks() && hitResult instanceof net.minecraft.world.phys.BlockHitResult block) {
+			WebSeals.stick(level, block.getBlockPos(), block.getDirection(), this.dark(), this.getOwner());
+		}
 		if (this.level() instanceof ServerLevel level && !this.burst) {
 			this.burst(level, null);
 		}
