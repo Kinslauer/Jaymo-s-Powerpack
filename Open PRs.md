@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-30 17:23
+updated: 2026-12-30 17:38
 ---
 # Open PRs
 
-10 open, as of 2026-12-30 17:23. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+9 open, as of 2026-12-30 17:38. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4518](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4518) Ring a hole in the Reef King's sky
@@ -48,11 +48,6 @@ Andy merges only on "merge", one at a time.
 
 ## [#4526](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4526) A nest to break into, a capsule of the white, and a hound that finds the taken
 - **Branch:** `claude/reef-nest-hound` · **Updated:** 2026-12-30 (today)
-- **Checks:** ✅ 9 passed
-- **Agent:** no agent note
-
-## [#4530](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4530) Written starts and wayside inns can stand on grass (draft)
-- **Branch:** `claude/written-starts-on-grass` · **Updated:** 2026-12-30 (today)
 - **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
