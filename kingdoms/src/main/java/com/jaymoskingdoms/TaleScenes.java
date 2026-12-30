@@ -85,7 +85,8 @@ import org.jspecify.annotations.Nullable;
  * is to be so far along, {@code wall_top} (who): they are sat on it ({@link DobsWall}).</li>
  * <li>{@code effect} (who, effect, ticks, level), {@code item} (item, name, at): an effect on them; a thing left lying there.</li>
  * </ul>
- * An {@code extra} can be a {@code child}. More moves, the ones that answer what you do, are {@link TaleBeats}'s.
+ * An {@code extra} can be a {@code child}. More moves, the ones that answer what you do, are {@link TaleBeats}'s; those of a
+ * night played out round you, and {@code light}, the lantern it's kept by, are {@link NightPlay}'s.
  */
 final class TaleScenes {
 	/** A role trailing you: who, at what distance, until when. */
@@ -164,6 +165,10 @@ final class TaleScenes {
 			case "companion" -> Bonds.companions(player, 48.0).stream().min(java.util.Comparator.comparingDouble(m -> m.distanceToSqr(player))).orElse(null);
 			default -> {
 				if (role.startsWith("+")) {
+					Mob on = NightPlay.body(run, role.substring(1));
+					if (on != null) {
+						yield on;
+					}
 					// (one brought on for the scene: kept for the run, so a later step can still aim at them)
 					UUID uuid = EXTRAS.get(run.instance + role);
 					yield uuid == null ? null : level.getEntity(uuid);
@@ -189,9 +194,12 @@ final class TaleScenes {
 
 	/** Where {@code key} is: someone's eyes, or a place's ground. */
 	static @Nullable Vec3 where(ServerLevel level, ServerPlayer player, Tales.Run run, Tale tale, String key) {
-		Entity e = tale.place(key) == null ? who(level, player, run, key) : null;
+		Entity e = tale.place(key) == null && !key.equals("light") ? who(level, player, run, key) : null;
 		if (e != null) {
 			return e instanceof LivingEntity l ? l.getEyePosition() : e.position();
+		}
+		if (key.equals("light")) {
+			return NightPlay.lightAt(level, player, run, tale);
 		}
 		if (tale.place(key) != null) {
 			BlockPos at = Tales.place(level, run, tale, key);
@@ -543,7 +551,7 @@ final class TaleScenes {
 				level.addFreshEntity(drop);
 			}
 			default -> {
-				if (!TaleBeats.move(level, player, run, tale, m, op)) {
+				if (!NightPlay.move(level, player, run, tale, m) && !TaleBeats.move(level, player, run, tale, m, op)) {
 					JaymosKingdoms.LOGGER.warn("Tale {}: no scene move '{}'", run.tale, op);
 				}
 			}

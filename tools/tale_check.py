@@ -76,7 +76,7 @@ STEP_FIELDS = {
 # (step kinds whose work is done by other code, which doesn't read the step's hour)
 UNGATED = {"slay", "wait", "await", "defend", "pack", "build", "blast", "stash", "lamps", "rescue", "capture", "use", "lesson"}
 # ("opens": gates of a written start's build that open once the step is done)
-COMMON = {"do", "goal", "journal", "then", "give", "mark", "pay", "hidden", "within", "late", "until", "clock", "when", "candle", "opens", "effects",
+COMMON = {"do", "goal", "journal", "then", "give", "mark", "pay", "hidden", "within", "late", "until", "clock", "when", "candle", "opens", "effects", "aim",
           "scene", "scene_talk", "scene_near", "scene_done"}
 # (Hails.java) what a "hail" move answers: a kind of hail, or one act
 HAIL_KEYS = {"friendly", "funny", "mean", "calm", "greet", "wave", "compliment", "thank", "encourage", "joke", "tease", "antagonize", "mock",
@@ -100,7 +100,14 @@ SCENE_OPS = {
     "dress": {"at", "range", "kind", "color", "other", "name"}, "trail": {"from", "to", "far", "ticks", "second"},
     "circle": {"who", "at", "radius", "lines"}, "mount": {"who", "kind", "back", "to", "ticks"}, "frame": {"at", "item", "name"}, "climb_down": {"who", "up"},
     "gold": {"who", "ticks"}, "wall": {"stage"}, "wall_top": {"who"},
+    # (NightPlay.java) a watch played out round you
+    "bring": {"as", "kind", "role", "count", "at", "ring", "far", "how", "every", "side", "name", "female", "holds", "head", "pace"},
+    "go": {"who", "to", "ring", "pace"}, "turn": {"who", "at"}, "sink": {"who", "back", "every"}, "off": {"who", "pace", "every"},
+    "fell": {"who", "at"}, "guards": {"who", "at"}, "silence": {"ticks"}, "hours": set(),
 }
+BRING_HOW = {"rise", "walk", "stand"}
+# (at most this long, or the tracker cuts it)
+AIM_LONGEST = 40
 SCENE_PARTICLES = {"smoke", "ash", "crows", "embers", "tears", "sweat", "dust", "leaves", "hearts", "sparks", "bubbles", "splash"}
 # (docs/StoryQuests-Plan.md, section 7) when a step can be done, how a try is made, how someone is dressed
 WHENS = {"night", "day", "evening", "moon:full", "moon:new"}
@@ -585,9 +592,31 @@ def check_signs(c, tale):
 
 
 def check_target(c, where, key, tale):
-    roles = set(tale.get("cast", {})) | {"player", "giver", "stranger", "companion"}
+    roles = set(tale.get("cast", {})) | {"player", "giver", "stranger", "companion", "light"}
     if key not in roles and key not in tale.get("places", {}) and not key.startswith("+"):
         c.err(where, f"'{key}' is no role, place, player, giver, stranger or companion")
+
+
+def check_aim(c, where, value, tale):
+    check_text(c, where, value, tale)
+    for words in branches(value):
+        if isinstance(words, str) and len(words) > AIM_LONGEST:
+            c.err(where, f"an aim is one short line: at most {AIM_LONGEST} characters, not {len(words)}")
+
+
+def check_played(c, where, lines, tale):
+    """Whoever a line of a watch moves was brought on by one before it."""
+    on = set()
+    for i, line in enumerate(lines):
+        for m in line.get("play", []) if isinstance(line, dict) else []:
+            if not isinstance(m, dict):
+                continue
+            for f in ("who", "at", "to", "watch", "facing"):
+                name = m.get(f, "")
+                if isinstance(name, str) and name.startswith("+") and re.sub(r"\d+$", "", name[1:]) not in on:
+                    c.err(f"{where}[{i}]", f"'{name}' was never brought on")
+            if m.get("op") in ("bring", "extra"):
+                on.add(m.get("as", m.get("role", "extra")))
 
 
 def check_scene_moves(c, where, moves, tale, edges=None):
@@ -624,6 +653,15 @@ def check_scene_moves(c, where, moves, tale, edges=None):
             c.err(w, "kind is one of stride, blow, dig")
         if "line" in m:
             check_text(c, f"{w}.line", m["line"], tale)
+        if m["op"] == "bring":
+            if m.get("how", "walk") not in BRING_HOW:
+                c.err(w, f"how is one of {sorted(BRING_HOW)}")
+            if "role" in m:
+                check_role(c, w, m["role"], tale)
+            if "as" not in m and "role" not in m:
+                c.err(w, "one brought on needs 'as' (what later moves call them)")
+            if "kind" in m and not ITEM.match(m["kind"]):
+                c.err(w, f"'{m['kind']}' is not an entity id")
         if m["op"] == "particles" and m.get("kind", "smoke") not in SCENE_PARTICLES:
             c.err(w, f"kind must be one of {sorted(SCENE_PARTICLES)}")
         if "if" in m:
@@ -642,7 +680,7 @@ def check_tale(path):
             c.err("tale", f"missing '{key}'")
     if c.errors:
         return c.errors
-    unknown = set(tale) - {"title", "arc", "start", "roll", "cast", "places", "first", "steps", "endings", "signs", "overheard", "worry"}
+    unknown = set(tale) - {"title", "arc", "start", "roll", "cast", "places", "first", "steps", "endings", "signs", "overheard", "worry", "aim"}
     if unknown:
         c.err("tale", f"unknown fields {sorted(unknown)}")
     check_signs(c, tale)
@@ -655,6 +693,8 @@ def check_tale(path):
     if not re.match(r"^[a-z0-9_]+$", path.stem):
         c.err("file", "file name must be lower_snake_case")
     check_text(c, "title", tale["title"], tale)
+    if "aim" in tale:
+        check_aim(c, "aim", tale["aim"], tale)
 
     for key, values in tale.get("roll", {}).items():
         if not (isinstance(values, list) and len(values) >= 2 and all(isinstance(v, str) for v in values)):
@@ -812,6 +852,8 @@ def check_tale(path):
         unknown = set(step) - COMMON - STEP_FIELDS[do]
         if unknown:
             c.err(where, f"unknown fields {sorted(unknown)} for '{do}'")
+        if "aim" in step:
+            check_aim(c, f"{where}.aim", step["aim"], tale)
         for field in ("scene", "scene_talk", "scene_done"):
             if field in step:
                 check_scene_moves(c, f"{where}.{field}", step[field], tale, edges)
@@ -970,13 +1012,16 @@ def check_tale(path):
                 if not isinstance(lines, list) or not lines:
                     c.err(where, "a watch needs a list of lines")
                     continue
+                check_played(c, where + ".lines", lines, tale)
                 for i, line in enumerate(lines):
                     lw = f"{where}.lines[{i}]"
-                    unknown = set(line) - {"who", "say", "sound", "if", "mark", "until", "wait"}
+                    unknown = set(line) - {"who", "say", "sound", "if", "mark", "until", "wait", "play", "gap", "dawn"}
                     if unknown:
                         c.err(lw, f"unknown fields {sorted(unknown)}")
-                    if "say" not in line and "sound" not in line:
-                        c.err(lw, "a line needs 'say' or 'sound'")
+                    if not {"say", "sound", "play"} & set(line):
+                        c.err(lw, "a line needs 'say', 'sound' or 'play'")
+                    if "play" in line:
+                        check_scene_moves(c, lw + ".play", line["play"], tale, edges)
                     if "say" in line:
                         check_text(c, lw + ".say", line["say"], tale)
                     if "who" in line:
