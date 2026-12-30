@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import com.jaymospowers.power.zfighter.PatrolLaw;
@@ -26,6 +27,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -126,24 +128,32 @@ public final class HoldTests {
 		SpacePlaces.know(player, SpacePlaces.FOLD);
 		check(helper, SpacePlaces.at(SpacePlaces.COURSE + SpacePlaces.FOLD).kind() == SpacePlaces.Kind.FOLD, "it should be the last of the places");
 		check(helper, (SpacePlaces.known(player) & bit) == 0 && (SpacePlaces.known(player, true) & bit) != 0, "only a drive should show it");
-		space.getChunkAt(BlockPos.containing(out));
-		final Set<BlockPos> stood = new HashSet<>();
-		for (int i = 0; i < 2; i++) {
-			final PodEntity pod = PodEntity.spawn(space, out, true, 5);
-			check(helper, PodModules.fit(pod, PodModules.Kind.WAYDIAL_DRIVE) && PodModules.has(pod, PodModules.Kind.WAYDIAL_DRIVE), "a drive should fit a pod");
-			check(helper, Fold.dock(helper.getLevel().getServer(), pod, null, i == 0 ? List.of(player) : List.of()), "it should go in");
-		}
-		check(helper, player.level() == hold && player.position().distanceTo(FarwatchHold.at(HoldPlan.pad(0))) < 6.0, "the pilot should be in the bay, not at %s", player.position());
-		final List<PodEntity> pods = hold.getEntitiesOfClass(PodEntity.class, new AABB(BlockPos.containing(FarwatchHold.at(HoldPlan.pad(0)))).inflate(60.0));
-		pods.forEach(pod -> {
-			stood.add(pod.blockPosition());
-			check(helper, PodModules.has(pod, PodModules.Kind.WAYDIAL_DRIVE) && pod.fuel() == 5, "it should come in as it was");
+		final boolean[] in = {false};
+		helper.onEachTick(() -> {
+			// (as a ship drawing near does, so the pads are awake)
+			Fold.near(helper.getLevel().getServer(), out);
+			if (!in[0] && IntStream.range(0, 4).allMatch(i -> hold.areEntitiesLoaded(ChunkPos.pack(BlockPos.containing(FarwatchHold.at(HoldPlan.pad(i))))))) {
+				in[0] = true;
+				space.getChunkAt(BlockPos.containing(out));
+				final Set<BlockPos> stood = new HashSet<>();
+				for (int i = 0; i < 2; i++) {
+					final PodEntity pod = PodEntity.spawn(space, out, true, 5);
+					check(helper, PodModules.fit(pod, PodModules.Kind.WAYDIAL_DRIVE) && PodModules.has(pod, PodModules.Kind.WAYDIAL_DRIVE), "a drive should fit a pod");
+					check(helper, Fold.dock(helper.getLevel().getServer(), pod, null, i == 0 ? List.of(player) : List.of()), "it should go in");
+				}
+				check(helper, player.level() == hold && player.position().distanceTo(FarwatchHold.at(HoldPlan.pad(0))) < 6.0, "the pilot should be in the bay, not at %s", player.position());
+				final List<PodEntity> pods = hold.getEntitiesOfClass(PodEntity.class, new AABB(BlockPos.containing(FarwatchHold.at(HoldPlan.pad(0)))).inflate(60.0));
+				pods.forEach(pod -> {
+					stood.add(pod.blockPosition());
+					check(helper, PodModules.has(pod, PodModules.Kind.WAYDIAL_DRIVE) && pod.fuel() == 5, "it should come in as it was");
+				});
+				check(helper, stood.size() == 2, "two pods should be on two pads, not %s", stood);
+				check(helper, ZFighterSpace.liftCost(pods.get(0), FarwatchHold.LEVEL) == 0, "there's nothing to lift against in there");
+				pods.forEach(PodEntity::discard);
+				player.discard();
+				helper.succeed();
+			}
 		});
-		check(helper, stood.size() == 2, "two pods should be on two pads, not %s", stood);
-		check(helper, ZFighterSpace.liftCost(pods.get(0), FarwatchHold.LEVEL) == 0, "there's nothing to lift against in there");
-		pods.forEach(PodEntity::discard);
-		player.discard();
-		helper.succeed();
 	}
 
 	/** From the front desk there's a way to everywhere it'll show you to, by the lifts and by the stairs alone, with no step higher than a stair. */
