@@ -1523,7 +1523,8 @@ come from `tools/gen_web_strains.py`, run with `python3 -I`); no names from anyo
   (`MEND_CHANCE` 0.3 a check) it walks you over and fires Mending Shots (first after `MEND_FIRST_SHOT` 20 ticks, then
   every `MEND_SHOT_EVERY` 30, from `MEND_SHOT_RANGE` 10). Each heart it heals costs `HEAL_SATIETY_COST` 1.5 satiety; at
   none it lets go and sleeps for `DORMANT_TICKS` 6000 (the `ASLEEP` flag on top of the bond's dormancy; the menu says
-  so) unless you feed it a corpse with Consume.
+  so) unless you feed it a corpse with Consume. The Reef King doesn't tear it off, he turns it (`KingsWhite`): until he's
+  down it mends nobody and has no Burst, and Recoil hurts players too. Townsfolk wearing a loose one can be taken with it on.
 - **Red:** blades (scythe, spear and a new axe: `RED_WEAPONS`, damage x`RED_BLADE_DAMAGE` 1.25, severing
   x`RED_SEVER` 1.5, `AXE_SEVER` 0.35), its tendrils always bladed, Barrage every `RED_BARRAGE_EVERY` 6 ticks, and
   Spike Burst leaves everything bleeding (`RED_BURST_BLEED_HITS` 8). Takeover checks twice as often
