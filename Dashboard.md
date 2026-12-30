@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-30 08:38). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-30 08:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -26,6 +26,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 
 - [ ] #4516 White symbiotes the Reef King turns (Powers, 2026-12-30)
 - [ ] #4514 The pale burst frees whom the Reef King took (Powers, 2026-12-30)
+- [ ] #4513 Costume Table: thirteen ready-made suits (Powers, 2026-12-30)
 - [ ] #4510 Lift and Nadir's Grip hold mobs limp (Powers, Kingdoms, Kitchen, 2026-12-30)
 - [ ] #4509 rooms of your own, the training floor and the sick bay (Powers, Kingdoms, 2026-12-30)
 - [ ] #4508 your file, and the hearing room (Powers, Kingdoms, 2026-12-30)
@@ -83,8 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4445 what lives on the Black Reef, and what it makes of a symbiote's wearer (Powers, 2026-12-29)
 - [ ] #4444 The Fall Line: the gate, the road, the robber and the hunters (Kingdoms, 2026-12-29)
 - [ ] #4443 the Black Reef's new land, its beating light and the star in its belly (Powers, 2026-12-29)
-- [ ] #4441 The Spared, part 2: its people and its two laws (Kingdoms, 2026-12-29)
-- …and 1682 older ones.
+- …and 1683 older ones.
 
 ## Health
 
