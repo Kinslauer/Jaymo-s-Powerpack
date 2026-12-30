@@ -7,6 +7,7 @@ import java.util.Optional;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.player.Player;
@@ -21,7 +22,7 @@ import org.jspecify.annotations.Nullable;
 public final class PatrolPost {
 	/** On whoever has a post. */
 	private static final String TAG = "jaymospowers.patrol_post";
-	private static final double SLACK = 1.6, LOOKS = 7.0;
+	private static final double SLACK = 1.6, LOOKS = 7.0, GUARDS = 14.0;
 	private static final long DAY = 24000L;
 
 	/** One post: what it is, the rank of whoever has it, where, and which way they face. */
@@ -85,6 +86,55 @@ public final class PatrolPost {
 		Player near = level.getNearestPlayer(man, LOOKS);
 		if (near != null) {
 			man.getLookControl().setLookAt(near, 30.0F, 30.0F);
+		}
+	}
+
+	/**
+	 * One of the Patrol of {@code rank}, with {@code mates} without a gift, stands guard at {@code at} for {@code ticks} (away from the rock: by a pod on a
+	 * falling world, on a day gone by): whoever's an enemy near them is fought. Null without MCA.
+	 */
+	public static @Nullable PathfinderMob guard(ServerLevel level, Vec3 at, float yaw, int rank, int mates, int ticks) {
+		int name = level.getRandom().nextInt(ZFighterPatrol.NAMES);
+		if (!(ZFighterNpcs.villager(level, at, yaw, ZFighterPatrol.TAG, "entity.jaymospowers.patrolman_" + name, name % 4 == 1) instanceof PathfinderMob man)) {
+			return null;
+		}
+		long leave = level.getGameTime() + ticks;
+		man.setAttached(ZFighterPatrol.VISIT, new ZFighterPatrol.Visit(BlockPos.containing(at), leave, ZFighterPatrol.Cause.GUARD, Optional.empty()));
+		ZFighterPatrol.enlist(man, name, rank);
+		PatrolSquad.with(level, man, name, BlockPos.containing(at), leave, mates);
+		return man;
+	}
+
+	/** {@code man}, on guard, stands at {@code to} from now on. */
+	public static void moves(PathfinderMob man, BlockPos to) {
+		ZFighterPatrol.Visit visit = man.getAttached(ZFighterPatrol.VISIT);
+		if (visit != null) {
+			man.setAttached(ZFighterPatrol.VISIT, new ZFighterPatrol.Visit(to, visit.leave(), visit.cause(), visit.target()));
+		}
+	}
+
+	/** {@code man} goes, and whoever came with him. */
+	public static void goes(ServerLevel level, PathfinderMob man) {
+		PatrolSquad.leaves(level, man);
+		man.discard();
+	}
+
+	/** {@code man} is on guard: at whoever's an enemy by him, or at his place. */
+	static void guards(ServerLevel level, PathfinderMob man, ZFighterPatrol.Visit visit, long now) {
+		if (now > visit.leave()) {
+			goes(level, man);
+			return;
+		}
+		LivingEntity foe = PatrolDays.after(man);
+		if (foe == null) {
+			foe = ZFighterPatrol.foe(level, man, GUARDS);
+		}
+		if (foe instanceof ServerPlayer player) {
+			PatrolDays.fights(level, man, player);
+		} else if (foe != null) {
+			ZFighterPatrol.fight(level, man, foe, ZFighterPatrol.PUNCH);
+		} else {
+			step(level, man, visit);
 		}
 	}
 

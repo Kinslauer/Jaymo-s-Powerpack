@@ -126,6 +126,19 @@ public final class PastChanges {
 		}
 	}
 
+	/** How many blocks that stood in {@code level}, a day gone by, have been wrecked there: gone, or something else now. */
+	public static int wrecked(ServerLevel level) {
+		int slot = PastVisits.LEVELS.indexOf(level.dimension()), many = 0;
+		if (slot >= 0) {
+			for (Map<BlockPos, Change> chunk : OPEN.get(slot).values()) {
+				for (Change change : chunk.values()) {
+					many += !change.was.isAir() && change.was.getFluidState().isEmpty() && counts(change.was, change.now) ? 1 : 0;
+				}
+			}
+		}
+		return many;
+	}
+
 	/** Whether {@code was} turning into {@code now} was somebody's doing, and is more than one block's own workings. */
 	static boolean counts(BlockState was, BlockState now) {
 		if (now.is(Blocks.MOVING_PISTON) || was.is(Blocks.MOVING_PISTON) || was.is(now.getBlock())) {

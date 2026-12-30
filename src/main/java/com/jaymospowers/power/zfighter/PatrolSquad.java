@@ -72,8 +72,13 @@ public final class PatrolSquad {
 
 	/** Two without a gift step out after {@code leader}, whose name is {@code name}, down on {@code pod} till {@code leave}. */
 	static void with(ServerLevel level, LivingEntity leader, int name, BlockPos pod, long leave) {
+		with(level, leader, name, pod, leave, MANY);
+	}
+
+	/** The same, but {@code many} of them. */
+	static void with(ServerLevel level, LivingEntity leader, int name, BlockPos pod, long leave, int many) {
 		double a = Math.toRadians(leader.getYRot());
-		for (int i = 0; i < MANY; i++) {
+		for (int i = 0; i < many; i++) {
 			double side = i == 0 ? 1.6 : -1.6;
 			Vec3 at = leader.position().add(Math.cos(a) * side, 0.0, Math.sin(a) * side);
 			make(level, at, leader.getYRot(), (name + 1 + i * 3) % ZFighterPatrol.NAMES, level.getRandom().nextInt(LEADS),

@@ -245,6 +245,12 @@ public final class Cases {
 		return (FarwatchJoining.joined(player) || ZFighterPatrol.member(player)) && !(ZFighterPatrol.member(player) && ZFighterPatrol.wanted(player));
 	}
 
+	/** Whether {@code player} is up against themselves over a house on a day gone by, which is burning whatever they do. */
+	public static boolean burning(ServerPlayer player) {
+		Going going = GOING.get(player.getUUID());
+		return going != null && going.about.kind() == Kind.SELF;
+	}
+
 	/** Whether {@code player} may be given days gone by, and other worlds. */
 	private static boolean far(ServerPlayer player) {
 		return FarwatchJoining.joined(player) || ZFighterPatrol.standing(player) >= SERGEANT;
