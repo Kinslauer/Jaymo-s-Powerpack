@@ -53,9 +53,8 @@ public final class LandPieceRenderer extends EntityRenderer<LandPiece, LandPiece
 	private LandShape of;
 	private int by, lit;
 	private List<MovingBlockRenderState> blocks = List.of();
-	/** The swell last drawn, and the blocks of the world it has lifted so far. */
-	private @Nullable LandPiece ground;
-	private final it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<MovingBlockRenderState> found = new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<>();
+	/** For each swell, the blocks of the world it has lifted so far. */
+	private final java.util.Map<LandPiece, it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<MovingBlockRenderState>> lifted = new java.util.WeakHashMap<>();
 
 	private LandPieceRenderer(EntityRendererProvider.Context context) {
 		super(context);
@@ -106,10 +105,7 @@ public final class LandPieceRenderer extends EntityRenderer<LandPiece, LandPiece
 		if (!(piece.level() instanceof ClientLevel level)) {
 			return out;
 		}
-		if (this.ground != piece) {
-			this.ground = piece;
-			this.found.clear();
-		}
+		it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<MovingBlockRenderState> found = this.lifted.computeIfAbsent(piece, p -> new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<>());
 		for (int x = 0; x < shape.wide; x++) {
 			for (int z = 0; z < shape.across; z++) {
 				double lift = pose.lift(x, z);
@@ -128,7 +124,7 @@ public final class LandPieceRenderer extends EntityRenderer<LandPiece, LandPiece
 				Vec3 at = pose.world(x + 0.5 - shape.wide * 0.5, 0.0, z + 0.5 - shape.across * 0.5);
 				for (int k = 1; k <= deep; k++) {
 					BlockPos pos = BlockPos.containing(at.x, piece.getY() + shape.top(x, z) - k + 0.5, at.z);
-					MovingBlockRenderState block = this.found.get(pos.asLong());
+					MovingBlockRenderState block = found.get(pos.asLong());
 					if (block == null) {
 						block = new MovingBlockRenderState();
 						block.blockState = level.getBlockState(pos);
@@ -138,7 +134,7 @@ public final class LandPieceRenderer extends EntityRenderer<LandPiece, LandPiece
 						block.biome = level.getBiome(pos);
 						block.cardinalLighting = level.cardinalLighting();
 						block.lightEngine = level.getLightEngine();
-						this.found.put(pos.asLong(), block);
+						found.put(pos.asLong(), block);
 					}
 					if (block.blockState.getRenderShape() == RenderShape.MODEL) {
 						out.add(new Risen(block, pos.getX() - piece.getX(), top - k, pos.getZ() - piece.getZ()));

@@ -374,6 +374,14 @@ public final class LandPiece extends Entity {
 		return new Pose(time);
 	}
 
+	/** Seen from as far off as its own ground reaches, and as much again as anything its size is: the game goes by its box, which is one block. */
+	@Override
+	public boolean shouldRenderAtSqrDistance(double distance) {
+		LandShape shape = this.shape();
+		double r = Math.hypot(shape.wide, shape.across) * 0.5 + 64.0 * getViewScale();
+		return distance < r * r;
+	}
+
 	/** Whether {@code box} is near enough for any of this to matter to it. */
 	private boolean near(AABB box) {
 		LandShape shape = this.shape();

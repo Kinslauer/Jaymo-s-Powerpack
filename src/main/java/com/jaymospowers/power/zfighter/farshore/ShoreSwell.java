@@ -2,6 +2,7 @@ package com.jaymospowers.power.zfighter.farshore;
 
 import com.jaymospowers.power.zfighter.farshore.land.LandPiece;
 import com.jaymospowers.power.zfighter.farshore.wakes.LongboneDig;
+import com.jaymospowers.power.zfighter.farshore.wakes.LongboneRun;
 import com.jaymospowers.power.zfighter.farshore.wakes.LongboneSounds;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,12 +24,15 @@ import org.jspecify.annotations.Nullable;
  * left behind. Only hide gives: ribs, camps and whatever anybody has built or dug hold it still, and it dies away around them.
  */
 public final class ShoreSwell {
-	/** How one is made: how high, from its middle to its foot, how far in a tick, how long and wide its ground is, and how far back it starts (blocks). */
-	private record Kind(float high, float foot, float speed, int wide, int across, int back) {
+	/** How one is made: how high, from its middle to its foot, how far in a tick, how long and wide its ground is, and how far back it starts (blocks); and over how
+	 * much of half its width it dies away to the sides. */
+	private record Kind(float high, float foot, float speed, int wide, int across, int back, double edge) {
 	}
 
 	/** A heartbeat's, walked over without noticing much; and one to run from, a little slower than a sprint and faster than a walk. */
-	private static final Kind BEAT = new Kind(1.0F, 6.5F, 0.35F, 121, 31, 50), CHASE = new Kind(5.0F, 7.0F, 0.26F, 181, 21, 24);
+	private static final Kind BEAT = new Kind(1.0F, 6.5F, 0.35F, 121, 31, 50, 0.75), CHASE = new Kind(5.0F, 7.0F, 0.26F, 181, 21, 24, 0.75);
+	/** The one at the run ({@link LongboneRun}): from under the camp to just past the rib, and too wide to step out of the way of. */
+	private static final Kind RUN = new Kind(5.0F, 7.0F, 0.26F, 161, 45, 42, 0.35);
 	/** Two people this near share one (blocks). */
 	private static final double SHARED = 40.0;
 	/** How far the ground may step from one column to the next, before it's a cliff; and how far from what holds still it gives all it can (blocks). */
@@ -47,6 +51,9 @@ public final class ShoreSwell {
 
 	/** The heart has beaten: one for everybody who's out on the hide, or one for a few together. */
 	static void beats(ServerLevel level) {
+		if (LongboneRun.on()) {
+			return;
+		}
 		List<Vec3> had = new ArrayList<>();
 		for (ServerPlayer player : level.players()) {
 			if (player.isAlive() && !player.isSpectator() && had.stream().noneMatch(at -> at.distanceTo(player.position()) < SHARED) && rolls(level, player, BEAT, 3)) {
@@ -79,16 +86,25 @@ public final class ShoreSwell {
 
 	/** Sends one off under {@code player}, going east turned anticlockwise by {@code quarters}. False if they aren't stood on hide. */
 	private static boolean rolls(ServerLevel level, ServerPlayer player, Kind kind, int quarters) {
-		LandPiece swell = rolls(level, player.blockPosition(), kind, quarters);
+		LandPiece swell = rolls(level, player.blockPosition(), kind, quarters, List.of());
 		return swell != null && ROLLING.add(swell);
 	}
 
 	/** (game tests) A heartbeat's, going south under {@code feet}. */
 	static @Nullable LandPiece beat(ServerLevel level, BlockPos feet) {
-		return rolls(level, feet, BEAT, 3);
+		return rolls(level, feet, BEAT, 3, List.of());
 	}
 
-	private static @Nullable LandPiece rolls(ServerLevel level, BlockPos feet, Kind kind, int quarters) {
+	/** The one to run from, south from under {@code feet}'s end of the camp; round each of {@code ribs} it's still, as far as is safe there. */
+	public static @Nullable LandPiece run(ServerLevel level, BlockPos feet, List<BlockPos> ribs) {
+		LandPiece swell = rolls(level, feet, RUN, 3, ribs);
+		if (swell != null) {
+			ROLLING.add(swell);
+		}
+		return swell;
+	}
+
+	private static @Nullable LandPiece rolls(ServerLevel level, BlockPos feet, Kind kind, int quarters, List<BlockPos> ribs) {
 		int dx = quarters == 0 ? 1 : quarters == 2 ? -1 : 0, dz = quarters == 1 ? -1 : quarters == 3 ? 1 : 0;
 		// (along it is the way it goes; across it is that turned a quarter to the right)
 		int ax = -dz, az = dx, half = kind.wide / 2, side = kind.across / 2, start = kind.back;
@@ -121,8 +137,11 @@ public final class ShoreSwell {
 				int up = tops[x][z] + 1 - base;
 				int px = feet.getX() + dx * (x - start) + ax * (z - side), pz = feet.getZ() + dz * (x - start) + az * (z - side);
 				double camp = Math.min(ShoreCamp.LONGBONE.off(px, pz) - ShoreCamp.REACH, LongboneDig.off(px, pz) - LongboneDig.REACH);
-				double give = Math.min(ease(camp / CAMP_EASES), ease((side + 1 - Math.abs(z - side)) / (side * 0.75)));
+				double give = Math.min(ease(camp / CAMP_EASES), ease((side + 1 - Math.abs(z - side)) / (side * kind.edge)));
 				give = Math.min(give, ease(Math.min(x, kind.wide - 1 - x) / (double) kind.foot));
+				for (BlockPos rib : ribs) {
+					give = Math.min(give, ease((Math.hypot(px - rib.getX(), pz - rib.getZ()) - LongboneRun.SAFE) / CAMP_EASES));
+				}
 				if (give > 0.0) {
 					give *= still(holds, x, z);
 				}

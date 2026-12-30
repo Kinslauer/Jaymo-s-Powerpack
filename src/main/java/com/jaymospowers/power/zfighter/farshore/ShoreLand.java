@@ -632,6 +632,31 @@ public final class ShoreLand {
 		this.longboneColumn(pen, x, z);
 	}
 
+	/** Whether a rib {@code size} across to its middle, leaning {@code lean}, is there: {@code dx} from the spine, {@code dz} from its own middle. */
+	private static boolean rib(int dx, int y, double dz, double size, double lean) {
+		double round = Math.hypot(dx, y - 62.0), up = (y - 62.0) / size;
+		double thick = 5.4 - 2.4 * Math.max(0.0, up), off = dz - lean * up * up;
+		return off * off + (round - size) * (round - size) < thick * thick;
+	}
+
+	/** Whether Longbone's rib {@code rib} (counted along its first spine) is at a place. */
+	public boolean bone(int rib, int x, int y, int z) {
+		return rib(x, y, z - (rib * RIB + RIB / 2.0), RIBS - 14.0 * this.at(48, 0, rib), 10.0 * (this.at(47, 0, rib) - 0.5));
+	}
+
+	/** Where the east leg of Longbone's rib {@code rib} goes into the ground: the middle of it, at the ground's top block. */
+	public BlockPos foot(int rib) {
+		double size = RIBS - 14.0 * this.at(48, 0, rib), lean = 10.0 * (this.at(47, 0, rib) - 0.5), up = 0.0;
+		int x = (int) Math.rint(size), z = rib * RIB + RIB / 2;
+		// (the ground's height moves it, and it moves the ground's height: it settles in a few goes)
+		for (int i = 0; i < 4; i++) {
+			up = (this.hide(x, z) - 62.0) / size;
+			x = (int) Math.rint(size * Math.sqrt(Math.max(0.0, 1.0 - up * up)));
+			z = (int) Math.rint(rib * RIB + RIB / 2.0 + lean * up * up);
+		}
+		return new BlockPos(x, this.hide(x, z), z);
+	}
+
 	private void longboneColumn(Pen pen, int x, int z) {
 		int top = this.hide(x, z);
 		double patch = this.broad(13, x / 19.0, z / 19.0), roll = this.at(12, x, z);
@@ -665,9 +690,7 @@ public final class ShoreLand {
 		double size = RIBS - 14.0 * this.at(48, spine, rib);
 		if (Math.abs(dx) <= size + 5 && Math.abs(z - mid) < 14.0) {
 			for (int y = top - 6; y < 64 + size + 5 && y < 300; y++) {
-				double round = Math.hypot(dx, y - 62.0), up = (y - 62.0) / size;
-				double thick = 5.4 - 2.4 * Math.max(0.0, up), off = z - mid - lean * up * up;
-				if (off * off + (round - size) * (round - size) < thick * thick && !(this.at(49, spine, rib) < 0.18 && up > 0.72)) {
+				if (rib(dx, y, z - mid, size, lean) && !(this.at(49, spine, rib) < 0.18 && (y - 62.0) / size > 0.72)) {
 					pen.set(x, y, z, Of.BONE.setValue(RotatedPillarBlock.AXIS, Math.abs(dx) > y - 62.0 ? net.minecraft.core.Direction.Axis.Y : net.minecraft.core.Direction.Axis.X));
 				}
 			}

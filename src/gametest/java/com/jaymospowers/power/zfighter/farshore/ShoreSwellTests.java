@@ -35,6 +35,7 @@ public final class ShoreSwellTests {
 		check(helper, swell != null, "and hide should have one");
 		final LandPiece.Ground ground = swell.getAttached(LandPiece.GROUND);
 		final int wide = swell.shape().wide, across = swell.shape().across;
+		check(helper, swell.shouldRenderAtSqrDistance(75.0 * 75.0), "it should be seen from either end of its ground");
 		int gave = 0;
 		for (int x = 0; x < wide; x++) {
 			for (int z = 0; z < across; z++) {
