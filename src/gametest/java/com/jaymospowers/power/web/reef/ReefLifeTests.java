@@ -67,6 +67,8 @@ public final class ReefLifeTests {
 		final Vec3 at = Vec3.atCenterOf(helper.absolutePos(new BlockPos(3, 60, 3)));
 		final GreatDrake drake = ReefWorld.spawnGreat(level, at);
 		check(helper, drake != null, "it should come");
+		// (a stand-in player in some test a long way off would have it leave, as it does in the game with nobody near)
+		drake.setPersistenceRequired();
 		helper.runAfterDelay(30, () -> {
 			check(helper, drake.isAlive() && drake.getY() > at.y - 20.0, "it should fly, not fall (from %s to %s)", at.y, drake.getY());
 			drake.discard();
