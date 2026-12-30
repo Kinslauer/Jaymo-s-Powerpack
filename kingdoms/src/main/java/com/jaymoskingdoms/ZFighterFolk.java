@@ -508,10 +508,11 @@ public final class ZFighterFolk {
 	/**
 	 * Whether {@code speaker}'s own talk ({@link #talk}) opens at once for {@code player}, not MCA's menu with that talk under "work":
 	 * one who came to see them about something, and any Solmeri met away from Solmere (they can be asked there what they are doing
-	 * here), but for one the player may court, who keeps the whole menu.
+	 * here), but for one the player may court, who keeps the whole menu. (And whoever works in the Farwatch's
+	 * hold: a clerk's there for what their desk is for.)
 	 */
 	static boolean opensTalk(ServerPlayer player, LivingEntity speaker) {
-		return PowersCompat.zfighterVisits(player, speaker) || SparedPeople.is(speaker)
+		return PowersCompat.zfighterVisits(player, speaker) || SparedPeople.is(speaker) || HoldFolk.KIND.equals(kind(speaker))
 			|| SOLMERI_KIND.equals(kind(speaker)) && !player.level().dimension().equals(GoldenHand.SOLMERE) && !SolmeriKin.courts(player, speaker);
 	}
 
