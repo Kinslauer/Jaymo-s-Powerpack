@@ -22023,3 +22023,12 @@ Two masked sisters offer to destroy a falling world for you. Refuse them, accept
 - **Yours:** below half health he still goes for your symbiote, but a white one he turns on you and doesn't tear off. Until he's down, or you're far from him, V fires plain Web Shots, Recoil hurts other players, it never walks you off to heal somebody, and Burst is off the wheel. Black and red wisps come off you while he has it.
 - **Townsfolk:** somebody wearing a loose white one can now be taken by his drakes, or made his champion. It stays white and fights for him. Another white symbiote's Burst or a beating frees them, and the white one crawls off as itself.
 - Game tests: `ReefKingTests.theWhiteOneHeTurnsHealsNobody` and `townsfolkInTheWhiteCanBeTaken`. Built; not played.
+
+## 0.41.25 (2026-12-30): Costume Table: thirteen ready-made suits (#4513)
+
+- **Ready-made suits**, a new button over the preview at the Costume Table and at a tailor's: point at a suit to see yourself in it, click to use it. Everything about it can still be changed, dyes included, and it costs what any costume costs.
+- Twelve new cuts, for anyone: the Turncoat Suit (worn inside out, with a brass gauntlet), Nightwork Suit, Mantled Suit, Road Jacket, Court Doublet, Scrap-Arm Suit, Ribbed Suit, Pale Vigil (with a hood and a long cape), Jump Rig, Emberline Suit, Torn Vest and Gilt-Banded Suit.
+- Seven new masks to go with them: Lined, Wide-Eyed, Night, Spectacled, Patched, Jumper's and the Vigil Hood. They all hide your face.
+- Slinger's Gold, the web set's own suit in gold, is on the list too if your power is Web Slinger.
+- `CostumeSuits`, `ReadySuitsScreen`; drawn by `tools/costume_gen/slingers.py`.
+- Built; not played.
