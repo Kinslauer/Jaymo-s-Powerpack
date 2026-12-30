@@ -16,6 +16,8 @@ physics, written from how they behave.
   from powers don't knock you down. They tumble as a ragdoll, the camera pulls back to third person, they can't move
   or use anything, and they get back up once they stop (1.5 to 7 seconds). Fall and crash damage are unchanged. A
   player who dies limp leaves exactly that body.
+- **Mobs held by telekinesis hang limp** (Gravity's Lift, Nadir's Grip): from the chest, or the neck when choked, limbs
+  trailing, a heavy one slower to follow. Dropped, they fall limp and the fall hurts them.
 - Carried, slung and carted corpses still hang limp in the arms as before (the old Limp/Flop springs).
 
 ## How it works
@@ -35,5 +37,10 @@ physics, written from how they behave.
 - **Corpses**: simulated on the server (`corpse/CorpseRagdoll`), saved with the corpse, sent to watchers.
 - **Living players**: simulated on their own client (movement is client-side), relayed by the server
   (`LivingRagdolls`), which keeps the last body for the corpse. Jaymo's Powers vetoes it while a power holds you.
+
+- **Held by a power** (`MobRagdolls.hover`, called every tick by `KitchenCompat.hoverLimp`): one point of the body is
+  gripped and that grip follows the aim on a weighted spring (from Vis's Halfblade, with permission), kept out of blocks.
+  `sink` drops it, `stand` puts it upright at once (slams and pushes move it themselves), and it lapses after
+  `HOVER_LAPSES` ticks if nobody renews it.
 
 Tuning numbers are the `static final` constants at the top of each class.

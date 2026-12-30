@@ -83,6 +83,13 @@ public final class MobRagdolls {
 		final LevelRagdollWorld world;
 		int ticks, still, sinceSent;
 		boolean wasAsleep, gripped;
+		/** Held off the ground by a power, not by hands ({@link #hover}): which point it hangs by, where that is, its speed (blocks a second), how long. */
+		boolean hovering;
+		int hoverPoint = -1, hoverTicks, hoverIdle;
+		Vec3 hoverAt = Vec3.ZERO, hoverGoing = Vec3.ZERO;
+		/** Dropped out of a power's hold: it falls as hard as anything else, from the highest it has been since ({@code top}). */
+		boolean falls;
+		double top;
 		/** Where the mob was last put, to tell when something else moved it: where it stands to begin with, never the world's middle. */
 		Vec3 wrotePos;
 		Vec3 wroteVel = Vec3.ZERO;
@@ -153,6 +160,7 @@ public final class MobRagdolls {
 					it.remove();
 				}
 			}
+			land();
 		});
 	}
 
@@ -247,20 +255,7 @@ public final class MobRagdolls {
 			if (isLimp(mob) || !may(mob)) {
 				return false;
 			}
-			if (mob.isPassenger()) {
-				mob.stopRiding();
-			}
-			EntityDimensions size = mob.getDimensions(Pose.STANDING);
-			RagdollRig rig = RagdollShapes.rig(mob.getType(), size.width(), size.height());
-			limp = new Limp(mob, RagdollBody.standing(rig, mob.getX(), mob.getY(), mob.getZ(), mob.yBodyRot));
-			mob.getNavigation().stop();
-			mob.setSprinting(false);
-			if (mob.isUsingItem()) {
-				mob.stopUsingItem();
-			}
-			GetUp.clear(mob);
-			mob.setAttached(LIMP, true);
-			LIMPS.put(mob, limp);
+			limp = begin(mob);
 		}
 		limp.body.setSpeed(vx, vy, vz);
 		// a flick at the head the way the throw goes, or any way for one straight up: it turns over as it flies
@@ -345,24 +340,11 @@ public final class MobRagdolls {
 				}
 				return false;
 			}
-			if (mob.isPassenger()) {
-				mob.stopRiding();
-			}
-			EntityDimensions size = mob.getDimensions(Pose.STANDING);
-			RagdollRig rig = RagdollShapes.rig(mob.getType(), size.width(), size.height());
-			limp = new Limp(mob, RagdollBody.standing(rig, mob.getX(), mob.getY(), mob.getZ(), mob.yBodyRot));
-			mob.getNavigation().stop();
-			mob.setSprinting(false);
-			if (mob.isUsingItem()) {
-				mob.stopUsingItem();
-			}
-			GetUp.clear(mob);
-			mob.setAttached(LIMP, true);
-			LIMPS.put(mob, limp);
+			limp = begin(mob);
 			double hx = both ? (rx + lx) * 0.5 : rx, hy = both ? (ry + ly) * 0.5 : ry, hz = both ? (rz + lz) * 0.5 : rz;
 			GrabDebug.LOG.info("[grab] server: {} goes limp in the hands at {}, hands {} and {}, hand middle {} blocks from its feet, "
 				+ "rig {}, both hands {}", GrabDebug.who(mob), GrabDebug.at(mob.position()), GrabDebug.at(rx, ry, rz),
-				GrabDebug.at(lx, ly, lz), GrabDebug.blocks(mob.position().distanceTo(new Vec3(hx, hy, hz))), rig.shape, both);
+				GrabDebug.at(lx, ly, lz), GrabDebug.blocks(mob.position().distanceTo(new Vec3(hx, hy, hz))), limp.body.rig.shape, both);
 		} else if (!limp.gripped) {
 			// already ragdolling on the ground: wake and pull cleanly into the hands instead of fighting residual slide
 			GrabDebug.LOG.info("[grab] server: {} picked up already limp at {}, {} blocks from the hands", GrabDebug.who(mob),
@@ -378,6 +360,8 @@ public final class MobRagdolls {
 			write(mob, limp);
 		}
 		limp.gripped = true;
+		limp.hovering = false;
+		limp.falls = false;
 		RagdollBody body = limp.body;
 		RagdollRig rig = body.rig;
 		if (both && rig.shape == RagdollRig.Shape.QUADRUPED) {
@@ -411,6 +395,173 @@ public final class MobRagdolls {
 		return true;
 	}
 
+	/** {@code mob} goes limp, standing as it stands. */
+	private static Limp begin(Mob mob) {
+		if (mob.isPassenger()) {
+			mob.stopRiding();
+		}
+		EntityDimensions size = mob.getDimensions(Pose.STANDING);
+		RagdollRig rig = RagdollShapes.rig(mob.getType(), size.width(), size.height());
+		Limp limp = new Limp(mob, RagdollBody.standing(rig, mob.getX(), mob.getY(), mob.getZ(), mob.yBodyRot));
+		mob.getNavigation().stop();
+		mob.setSprinting(false);
+		if (mob.isUsingItem()) {
+			mob.stopUsingItem();
+		}
+		GetUp.clear(mob);
+		mob.setAttached(LIMP, true);
+		LIMPS.put(mob, limp);
+		return limp;
+	}
+
+	/** How much of its weight a body keeps while a power holds it up: its limbs hang and trail, and drift more than they drop. */
+	private static final float HOVER_GRAVITY = 0.022F;
+	/** A hold not renewed for this many ticks (its holder gone, however that came about) is over: nothing is left hanging. */
+	private static final int HOVER_LAPSES = 3;
+	/** The box round the point it's held by that is kept out of blocks (half its width, blocks). */
+	private static final double HOVER_ROOM = 0.2;
+
+	/**
+	 * Jaymo's Powers' telekinesis (Gravity's Lift, Nadir's Grip): {@code mob} hangs limp in the air from its chest, or from
+	 * its neck ({@code throat}), and that point is drawn to {@code (x, y, z)}, no faster than {@code most} (blocks a tick).
+	 * Called every tick of the hold. It comes on a spring that is lazier the heavier the body, and dips as its weight is
+	 * first taken: both from Vis's Halfblade (its Grasp and Swing), used with permission; the limbs are our own physics.
+	 * It isn't drawn through blocks. Whether it hangs limp now (false: Powers moves it its old way).
+	 */
+	public static boolean hover(Mob mob, boolean throat, double x, double y, double z, double most) {
+		if (!running || !mob.isAlive() || !(mob.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		Limp limp = LIMPS.get(mob);
+		if (limp == null) {
+			READY_AT.remove(mob);
+			if (isLimp(mob) || !may(mob)) {
+				return false;
+			}
+			limp = begin(mob);
+		} else if (limp.gripped && !limp.hovering) {
+			// in somebody's hands
+			return false;
+		}
+		RagdollBody body = limp.body;
+		int point = throat ? throat(body.rig) : middle(body.rig);
+		if (!limp.hovering) {
+			limp.hoverTicks = 0;
+			limp.hoverGoing = Vec3.ZERO;
+		}
+		if (!limp.hovering || limp.hoverPoint != point) {
+			// taken hold of where that point is now, never pulled there at once
+			limp.hoverAt = new Vec3(body.x[point], body.y[point], body.z[point]);
+		}
+		limp.hovering = true;
+		limp.gripped = true;
+		limp.falls = false;
+		limp.hoverPoint = point;
+		limp.hoverIdle = 0;
+		EntityDimensions size = mob.getDimensions(Pose.STANDING);
+		double heft = Math.clamp(0.5 * Math.cbrt((double)size.width() * size.width() * size.height()), 0.05, 0.9);
+		double since = limp.hoverTicks++ * 0.05 - 0.1;
+		double sag = since < 0.0 ? 0.0 : (0.04 + 0.5 * heft * heft) * (0.6 + 0.4 * Math.max(size.width(), size.height())) * 1.6
+			* Math.exp(-since / 0.3) * (1.0 - Math.exp(-since / 0.1));
+		double quick = 3.0 + 13.0 * Math.pow(1.0 - heft, 2.2), pull = quick * quick, dt = 0.05;
+		Vec3 going = limp.hoverGoing.add(new Vec3(x, y - sag, z).subtract(limp.hoverAt).scale(pull * dt))
+			.scale(1.0 / (1.0 + dt * 1.7 * quick + dt * dt * pull));
+		if (going.length() * dt > most) {
+			going = going.scale(most / (going.length() * dt));
+		}
+		Vec3 step = going.scale(dt);
+		Vec3 moved = Entity.collideBoundingBox(mob, step, AABB.ofSize(limp.hoverAt, HOVER_ROOM * 2.0, HOVER_ROOM * 2.0, HOVER_ROOM * 2.0), level, java.util.List.of());
+		limp.hoverGoing = moved.scale(1.0 / dt);
+		limp.hoverAt = limp.hoverAt.add(moved);
+		body.grip(0, point, limp.hoverAt.x, limp.hoverAt.y, limp.hoverAt.z);
+		body.gripOne();
+		limp.ticks = 0;
+		limp.still = 0;
+		return true;
+	}
+
+	/** Whether a power holds {@code mob} up limp just now ({@link #hover}); the server knows. */
+	public static boolean hovering(Entity mob) {
+		return mob instanceof Mob m && LIMPS.get(m) instanceof Limp limp && limp.hovering;
+	}
+
+	/** The power holding {@code mob} up ({@link #hover}) lets go: it falls limp, is hurt by the fall, lies a while and gets up. */
+	public static void sink(Mob mob) {
+		if (LIMPS.get(mob) instanceof Limp limp && limp.hovering) {
+			letGo(mob);
+		}
+	}
+
+	/**
+	 * {@code mob}, held up by a power until now, is itself again at once, not limp: what comes next (a slam, a push, a fall
+	 * sideways) moves it upright. One knocked out cold stays limp.
+	 */
+	public static void stand(Mob mob) {
+		Limp limp = LIMPS.get(mob);
+		if (limp == null || !limp.hovering && !limp.falls) {
+			return;
+		}
+		if (mob.entityTags().contains(KNOCKED_TAG)) {
+			sink(mob);
+			return;
+		}
+		LIMPS.remove(mob);
+		mob.removeAttached(LIMP);
+		double[] m = limp.body.middle();
+		Vec3 at = clear(mob, m[0], limp.body.bottom(), m[2], standY(mob, limp.body, m[0], m[2]));
+		mob.setPos(at.x, at.y, at.z);
+		mob.setYBodyRot(limp.body.yaw());
+		mob.setDeltaMovement(Vec3.ZERO);
+	}
+
+	/** Where a body is held by the throat: a person's neck, a beast's scruff, the top of anything else. */
+	private static int throat(RagdollRig rig) {
+		return switch (rig.shape) {
+			case HUMANOID -> RagdollRig.NECK;
+			case QUADRUPED -> RagdollRig.SNOUT;
+			case BOX, CHAIN -> RagdollRig.TOP_RIGHT;
+		};
+	}
+
+	/** Bodies dropped by a power that struck the ground this tick, and how far they fell: hurt once every body has been stepped. */
+	private static final Map<Mob, Double> LANDED = new java.util.LinkedHashMap<>();
+
+	/** Watches a body dropped by a power ({@link Limp#falls}) for the ground. */
+	private static void watchFall(Mob mob, Limp limp) {
+		if (!limp.falls || limp.gripped) {
+			return;
+		}
+		if (!limp.body.landed()) {
+			limp.top = Math.max(limp.top, mob.getY());
+			return;
+		}
+		double fell = limp.top - mob.getY();
+		limp.top = mob.getY();
+		if (fell > 1.0) {
+			LANDED.put(mob, fell);
+		}
+	}
+
+	/** The landings: as a fall onto that block is for anything (a hay bale softens it, a slime block takes it). */
+	private static void land() {
+		if (LANDED.isEmpty()) {
+			return;
+		}
+		Map<Mob, Double> landed = new java.util.LinkedHashMap<>(LANDED);
+		LANDED.clear();
+		landed.forEach((mob, fell) -> {
+			if (mob.isAlive() && !mob.isRemoved()) {
+				net.minecraft.core.BlockPos under = net.minecraft.core.BlockPos.containing(mob.getX(), mob.getY() - 0.2, mob.getZ());
+				net.minecraft.world.level.block.state.BlockState on = mob.level().getBlockState(under);
+				if (on.isAir()) {
+					mob.causeFallDamage(fell, 1.0F, mob.damageSources().fall());
+				} else {
+					on.getBlock().fallOn(mob.level(), on, under, mob, fell);
+				}
+			}
+		});
+	}
+
 	/** Where a one-handed grab takes hold: the middle of the body (a person's chest, a beast's or block's middle). */
 	private static int middle(RagdollRig rig) {
 		return switch (rig.shape) {
@@ -425,6 +576,11 @@ public final class MobRagdolls {
 	public static void letGo(Mob mob) {
 		Limp limp = LIMPS.get(mob);
 		if (limp != null) {
+			if (limp.hovering) {
+				limp.hovering = false;
+				limp.falls = true;
+				limp.top = mob.getY();
+			}
 			limp.gripped = false;
 			limp.body.release();
 			limp.body.wake();
@@ -552,6 +708,9 @@ public final class MobRagdolls {
 			}
 			return false;
 		}
+		if (limp.hovering && ++limp.hoverIdle > HOVER_LAPSES) {
+			letGo(mob);
+		}
 		RagdollBody body = limp.body;
 		Vec3 moved = mob.position().subtract(limp.wrotePos);
 		if (!limp.gripped && moved.lengthSqr() > LET_GO_DISTANCE * LET_GO_DISTANCE) {
@@ -566,7 +725,7 @@ public final class MobRagdolls {
 			body.translate(moved.x, moved.y, moved.z);
 			body.wake();
 		}
-		body.step(limp.world, mob.isNoGravity() ? 0.0F : RagdollBody.GRAVITY);
+		body.step(limp.world, mob.isNoGravity() ? 0.0F : limp.hovering ? HOVER_GRAVITY : RagdollBody.GRAVITY);
 		if (!body.sane()) {
 			GrabDebug.LOG.info("[grab] server: {} ragdoll body broke (points not finite) at {}, held {}", GrabDebug.who(mob),
 				GrabDebug.at(mob.position()), limp.gripped);
@@ -581,6 +740,7 @@ public final class MobRagdolls {
 		limp.still = fastest < STILL_SPEED ? limp.still + 1 : 0;
 		boolean asleep = body.asleep();
 		write(mob, limp);
+		watchFall(mob, limp);
 		limp.sinceSent++;
 		if (!asleep || !limp.wasAsleep || limp.sinceSent >= RESEND_EVERY) {
 			send(mob, limp);
@@ -611,7 +771,7 @@ public final class MobRagdolls {
 		}
 		double[] v = limp.body.speed();
 		mob.setDeltaMovement(v[0], v[1], v[2]);
-		mob.setOnGround(limp.body.grounded());
+		mob.setOnGround(limp.hovering || limp.falls ? limp.body.landed() : limp.body.grounded());
 		mob.fallDistance = 0.0;
 		limp.wrotePos = mob.position();
 		limp.wroteVel = mob.getDeltaMovement();
