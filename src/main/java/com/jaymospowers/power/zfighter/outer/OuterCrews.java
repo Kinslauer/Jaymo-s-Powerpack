@@ -172,7 +172,7 @@ public final class OuterCrews {
 		folk.be(people, who, ship.kind().key(), "ship." + ship.number(), Component.literal(people.name(who)));
 		// (one of a crew, not somebody out there on their own: nothing in the dark can hurt them, and they don't drift)
 		folk.setNoGravity(true);
-		folk.setInvulnerable(true);
+		folk.setPermanentlyInvulnerable(true);
 		folk.setNoAi(true);
 		folk.snapTo(at, (float) Math.toDegrees(Math.atan2(-where.way().z, -where.way().x)), 0.0F);
 		if (space.addFreshEntity(folk)) {
