@@ -59,14 +59,14 @@ public final class ReefHosts {
 		return CROSSED.getOrDefault(player.getUUID(), 0L) > player.level().getGameTime();
 	}
 
-	/** Whether the Reef's drakes leave {@code player} be: a wearer of the black who hasn't crossed it. */
+	/** Whether the Reef's drakes leave {@code player} be: a wearer of the black who hasn't crossed it, or whoever has the King's place. */
 	public static boolean spares(Player player) {
-		return wears(player, WebSymbioteStrain.BLACK) && !crossed(player);
+		return ReefCrown.has(player) || wears(player, WebSymbioteStrain.BLACK) && !crossed(player);
 	}
 
 	/** Whether what lives there keeps away from {@code entity}: a wearer of the red. */
 	static boolean shuns(Entity entity) {
-		return entity instanceof Player player && wears(player, WebSymbioteStrain.RED);
+		return entity instanceof Player player && !ReefCrown.has(player) && wears(player, WebSymbioteStrain.RED);
 	}
 
 	/** The nearest wearer of the red {@code from} would keep away from, or null. */
@@ -90,7 +90,7 @@ public final class ReefHosts {
 
 	/** Whether {@code player} needs no air on the Reef: the black breathes for them. */
 	public static boolean breathes(Player player) {
-		return ReefWorld.is(player.level()) && wears(player, WebSymbioteStrain.BLACK);
+		return ReefWorld.is(player.level()) && (ReefCrown.has(player) || wears(player, WebSymbioteStrain.BLACK));
 	}
 
 	/** (Every tick there.) The black closes its wearer's wounds. */
