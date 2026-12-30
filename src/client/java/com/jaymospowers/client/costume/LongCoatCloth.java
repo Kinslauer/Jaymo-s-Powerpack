@@ -23,6 +23,9 @@ final class LongCoatCloth {
 	private static final float FLUTTER = 0.05F;
 	/** The furthest the coat counters the body's lean to hang straight (radians: a crouch, not a dive). */
 	private static final float UPRIGHT_MAX = 0.7F;
+	/** Crouched, the waist is lower than the skirts are long: the last strips turn out along the ground, this much each (radians). */
+	private static final float SPREAD = 0.6F;
+	private static final int SPREAD_STRIPS = 2;
 
 	private final ModelPart back, right, left;
 
@@ -54,26 +57,22 @@ final class LongCoatCloth {
 		this.left.xRot += upright + Math.min(0.0F, leftLeg.xRot) * LEG_FRONT;
 		this.right.zRot += open;
 		this.left.zRot -= open;
-		if (caped) {
-			return;
-		}
 		int strips = 1;
 		for (ModelPart part = this.back; part.hasChild("next"); part = part.getChild("next")) {
 			strips++;
 		}
-		if (strips > ClothCape.MAX_STRIPS || ClothCape.sample(state, strips, 1) < 0.0F) {
-			return;
-		}
+		boolean cloth = !caped && strips <= ClothCape.MAX_STRIPS && ClothCape.sample(state, strips, 1) >= 0.0F;
 		float pace = Math.min(1.0F, state.walkAnimationSpeed) * FLUTTER;
 		ModelPart b = this.back, r = this.right, l = this.left;
 		for (int i = 1; i < strips; i++) {
 			b = b.getChild("next");
 			r = r.getChild("next");
 			l = l.getChild("next");
-			float pitch = ClothCape.REL_PITCH[i], roll = ClothCape.REL_ROLL[i] * ROLL;
-			b.xRot = pitch * BEND_BACK + pace * Mth.sin(state.walkAnimationPos * 1.3F - i * 0.9F);
+			float pitch = cloth ? ClothCape.REL_PITCH[i] : 0.0F, roll = cloth ? ClothCape.REL_ROLL[i] * ROLL : 0.0F;
+			float spread = state.isCrouching && i >= strips - SPREAD_STRIPS ? SPREAD : 0.0F;
+			b.xRot = spread + pitch * BEND_BACK + (cloth ? pace * Mth.sin(state.walkAnimationPos * 1.3F - i * 0.9F) : 0.0F);
 			b.zRot = roll;
-			float forward = Mth.clamp(-pitch * BEND_FRONT, -FRONT_BEND_MAX, 0.0F);
+			float forward = Mth.clamp(-pitch * BEND_FRONT, -FRONT_BEND_MAX, 0.0F) - spread;
 			r.xRot = forward;
 			l.xRot = forward;
 			r.zRot = roll;
