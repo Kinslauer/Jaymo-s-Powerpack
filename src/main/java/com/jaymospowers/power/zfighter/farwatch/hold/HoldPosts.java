@@ -22,6 +22,11 @@ public final class HoldPosts {
 			this.clothes = clothes;
 			this.rank = rank;
 		}
+
+		/** Whether they go when the bells ring for a falling world, and aren't back till it's over: the Patrol, and the hands who see their ships off. */
+		public boolean goes() {
+			return this.rank >= 0 || this == HAND;
+		}
 	}
 
 	/** How somebody passes the time at their place. */
@@ -33,8 +38,8 @@ public final class HoldPosts {
 	public record Post(Role role, Doing doing, Spot at, List<Spot> round) {
 	}
 
-	/** The clerk at the front desk is the first of them. */
-	public static final int FRONT = 0;
+	/** The clerk at the front desk is the first of them, and the second is the one who walks round looking at the lamps. */
+	public static final int FRONT = 0, LAMPS = 1;
 	private static final List<Post> ALL = all();
 
 	private HoldPosts() {
@@ -48,6 +53,7 @@ public final class HoldPosts {
 	private static List<Post> all() {
 		List<Post> all = new ArrayList<>();
 		all.add(stands(Role.CLERK, 4.5, 1, HoldPlan.HALL_FRONT + 9.6, 180.0F));
+		all.add(walks(Role.CLERK, at(20.5, 1, -20.5, -135.0F), at(20.5, 1, 20.5, -45.0F), at(-20.5, 1, 20.5, 45.0F), at(-20.5, 1, -20.5, 135.0F)));
 		// the Long Hall: at every other desk or so
 		int first = HoldPlan.HALL_FRONT + 14;
 		for (int row = 0; first + row * 4 <= HoldPlan.HALL_BACK - 6; row++) {

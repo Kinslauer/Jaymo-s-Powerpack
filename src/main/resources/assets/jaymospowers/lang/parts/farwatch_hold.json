@@ -62,5 +62,17 @@
  "talk.jaymospowers.hold.patrol.1": "Seen the cells? Come up the stairs politely and you won't.",
  "talk.jaymospowers.hold.patrol.2": "There's a warrant on the board for somebody with your walk.",
  "talk.jaymospowers.hold.patrol.3": "Tarrow's running the ring today. I'm hiding.",
- "talk.jaymospowers.hold.patrol.4": "You learn the doors by which ones you'd rather not go back through."
+ "talk.jaymospowers.hold.patrol.4": "You learn the doors by which ones you'd rather not go back through.",
+ "hold.jaymospowers.lamp.lit": "%s. It's burning.",
+ "hold.jaymospowers.lamp.out": "%s. It's out.",
+ "hold.jaymospowers.lamp.falls": "%s. It's guttering: something's falling on it.",
+ "hold.jaymospowers.lamp.strange": "A world you've never been to. It's burning.",
+ "hold.jaymospowers.lamp.far": "A world a very long way off. It's burning.",
+ "talk.jaymospowers.hold.bells": "Everybody up! %s is falling!",
+ "talk.jaymospowers.hold.lamps.0": "One for every world we know of. I walk round and look at them. That's the whole job.",
+ "talk.jaymospowers.hold.lamps.1": "None out tonight. I'll write that down too.",
+ "talk.jaymospowers.hold.lamps.2": "If one gutters, you'll hear the bells before you see it.",
+ "talk.jaymospowers.hold.mourns.0": "%s. It went out on my round.",
+ "talk.jaymospowers.hold.mourns.1": "Somebody ought to stand here a while. So I am.",
+ "talk.jaymospowers.hold.mourns.2": "There were people on %s who'd never heard of us."
 }
