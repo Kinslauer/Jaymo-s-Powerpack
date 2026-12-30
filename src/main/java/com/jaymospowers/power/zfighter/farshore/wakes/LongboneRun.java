@@ -44,7 +44,8 @@ import org.jspecify.annotations.Nullable;
 public final class LongboneRun {
 	/** Where they're set down again, just out of the camp, and the ribs along the way: the last is the one to get to. */
 	public static final int START_X = 66, START_Z = -158;
-	private static final int PASSED = -2, LAST = -1;
+	static final int PASSED = -2;
+	private static final int LAST = -1;
 	/** This near a rib's foot is safe (blocks). */
 	public static final double SAFE = 10.0;
 	/** Nobody's caught till the top of it is out from under the camp, where the ground gives. */
@@ -113,7 +114,7 @@ public final class LongboneRun {
 	/** They haul on it, for {@code first} and everyone at the dig, or for {@code first} {@code alone}. False if it can't be now. */
 	public static boolean begins(ServerPlayer first, boolean alone) {
 		ServerLevel here = first.level();
-		if (on() || LongboneDig.waking() || here.dimension() != ShoreWorld.LONGBONE.level() || first.position().distanceTo(LongboneDig.STAGE) > THERE) {
+		if (on() || LongboneShelter.on() || LongboneDig.waking() || here.dimension() != ShoreWorld.LONGBONE.level() || first.position().distanceTo(LongboneDig.STAGE) > THERE) {
 			return false;
 		}
 		for (ServerPlayer player : here.players()) {

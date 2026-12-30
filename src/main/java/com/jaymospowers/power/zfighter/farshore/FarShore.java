@@ -98,6 +98,7 @@ public final class FarShore {
 		com.jaymospowers.power.zfighter.farshore.town.ShoreThrowers.init();
 		com.jaymospowers.power.zfighter.farshore.life.ShoreLife.init();
 		com.jaymospowers.power.zfighter.farshore.land.LandPiece.init();
+		com.jaymospowers.power.zfighter.farshore.land.LandHand.init();
 		com.jaymospowers.power.zfighter.farshore.wakes.LongboneDig.init();
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> open = closing(server) != SHUT);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> open = true);

@@ -87,7 +87,7 @@ public final class LongboneDigTests {
 			throw helper.assertionException("couldn't read the words: %s", e);
 		}
 		for (final LongboneCrew.Who who : LongboneCrew.Who.values()) {
-			for (final String what : new String[] {"first", "after", LongboneTalk.RAN}) {
+			for (final String what : new String[] {"first", "after", LongboneTalk.RAN, LongboneTalk.HELD}) {
 				check(helper, words.has(LongboneTalk.KEY + who.key() + "." + what), "%s has no words for %s", who, what);
 			}
 			for (final java.util.List<String> asks : java.util.List.of(LongboneTalk.BEFORE, LongboneTalk.AFTER)) {
@@ -98,6 +98,12 @@ public final class LongboneDigTests {
 		}
 		for (final String line : LongboneRun.lines()) {
 			check(helper, words.has(LongboneTalk.KEY + "run." + line), "nobody has words for %s", line);
+		}
+		for (final String line : LongboneShelter.lines()) {
+			check(helper, words.has(LongboneTalk.KEY + "hand." + line), "nobody has words for %s", line);
+		}
+		for (final String what : new String[] {"opt.ask", "opt.ask.go", "opt.ask.no", "opt.hand.again", "tatter.ask", "tatter.ask.no", "tatter.wait"}) {
+			check(helper, words.has(LongboneTalk.KEY + what), "nobody has words for %s", what);
 		}
 		helper.succeed();
 	}

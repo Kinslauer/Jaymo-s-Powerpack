@@ -1,5 +1,6 @@
 package com.jaymospowers.power.zfighter.mixin;
 
+import com.jaymospowers.power.zfighter.farshore.land.LandHand;
 import com.jaymospowers.power.zfighter.farshore.land.LandPiece;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
@@ -18,7 +19,7 @@ abstract class MovingLandFloatMixin {
 
 	@Inject(method = "getMaximumFlyingTicks", at = @At("HEAD"), cancellable = true)
 	private void jaymospowers$landIsUnder(Entity entity, CallbackInfoReturnable<Integer> cir) {
-		if (entity == this.player && LandPiece.under(this.player)) {
+		if (entity == this.player && (LandPiece.under(this.player) || LandHand.holds(this.player, 0.0, 0.0, 1.0))) {
 			cir.setReturnValue(Integer.MAX_VALUE);
 		}
 	}

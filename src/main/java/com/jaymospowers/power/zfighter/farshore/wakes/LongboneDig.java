@@ -84,11 +84,13 @@ public final class LongboneDig {
 		LongboneEye.init();
 		LongboneCrew.init();
 		LongboneRun.init();
+		LongboneShelter.init();
 		ServerTickEvents.END_SERVER_TICK.register(LongboneDig::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			eye = null;
 			laying = null;
 			LongboneRun.stops();
+			LongboneShelter.stops();
 		});
 	}
 
@@ -250,6 +252,7 @@ public final class LongboneDig {
 		}
 		late(level);
 		LongboneRun.tick();
+		LongboneShelter.tick();
 		int now = server.getTickCount();
 		if (now % 10 != 0) {
 			return;
@@ -334,7 +337,7 @@ public final class LongboneDig {
 	/** It wakes, for {@code first} and everyone who's there. False if it already has, or can't now. */
 	static boolean wakes(ServerPlayer first) {
 		ServerLevel level = first.level();
-		if (level.dimension() != ShoreWorld.LONGBONE.level() || woken(level.getServer()) || waking() || LongboneRun.on()) {
+		if (level.dimension() != ShoreWorld.LONGBONE.level() || woken(level.getServer()) || waking() || LongboneRun.on() || LongboneShelter.on()) {
 			return false;
 		}
 		List<ServerPlayer> there = new ArrayList<>(List.of(first));
@@ -352,7 +355,7 @@ public final class LongboneDig {
 
 	/** {@code player} goes back through how it was, by themself. */
 	static boolean again(ServerPlayer player) {
-		return !waking() && !LongboneRun.on() && plays(player.level(), List.of(player));
+		return !waking() && !LongboneRun.on() && !LongboneShelter.on() && plays(player.level(), List.of(player));
 	}
 
 	/** The scene, on whoever's in {@code watching}; without Kingdoms, what happens happens all the same. */
@@ -382,6 +385,7 @@ public final class LongboneDig {
 	public static void forget(MinecraftServer server) {
 		server.overworld().removeAttached(WOKEN);
 		LongboneRun.forget(server);
+		LongboneShelter.forget(server);
 		if (eye != null) {
 			eye.sleeps();
 		}

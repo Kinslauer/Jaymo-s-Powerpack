@@ -256,6 +256,16 @@ public final class LandPiece extends Entity {
 		}
 	}
 
+	/** The world's clock as things that move by it here are to read it. */
+	static double clock(Level level) {
+		return level.isClientSide() ? clientNow : level.getGameTime();
+	}
+
+	/** (Client) The time a frame {@code partial} of the way through a tick is drawn at. */
+	public static double drawnAt(float partial) {
+		return clientBefore + (clientNow - clientBefore) * partial;
+	}
+
 	private double now() {
 		return this.level().isClientSide() ? clientNow : this.level().getGameTime();
 	}
@@ -266,7 +276,7 @@ public final class LandPiece extends Entity {
 
 	/** (Client) The time a frame {@code partial} of the way through a tick is drawn at. */
 	public double drawn(float partial) {
-		return clientBefore + (clientNow - clientBefore) * partial;
+		return drawnAt(partial);
 	}
 
 	private double age(double time) {
