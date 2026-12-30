@@ -14,7 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
-/** For trying the {@link OuterWorld}s out (operators): {@code /uncharted go <world>}, {@code weather <spell>}, {@code ship <ship>}, {@code trouble <what>}, {@code find}. */
+/** For trying the {@link OuterWorld}s out (operators): {@code /uncharted go <world>}, {@code weather <spell>}, {@code ship <ship>}, {@code trouble <what>}, {@code beast <kind>}, {@code find}. */
 final class OuterCommand {
 	private OuterCommand() {
 	}
@@ -34,6 +34,9 @@ final class OuterCommand {
 			.then(Commands.literal("trouble").then(Commands.argument("what", StringArgumentType.word())
 				.suggests((c, b) -> SharedSuggestionProvider.suggest(Arrays.stream(OuterTrouble.What.values()).map(OuterTrouble.What::key), b))
 				.executes(c -> trouble(c.getSource(), StringArgumentType.getString(c, "what")))))
+			.then(Commands.literal("beast").then(Commands.argument("kind", StringArgumentType.word())
+				.suggests((c, b) -> SharedSuggestionProvider.suggest(Arrays.stream(OuterBeast.Kind.values()).map(kind -> kind.key), b))
+				.executes(c -> beast(c.getSource(), StringArgumentType.getString(c, "kind")))))
 			.then(Commands.literal("find").executes(c -> {
 				ServerPlayer player = c.getSource().getPlayerOrException();
 				for (OuterWorld world : OuterWorld.values()) {
@@ -83,6 +86,18 @@ final class OuterCommand {
 			}
 		}
 		source.sendFailure(Component.literal("Only out in deep space, or no such trouble: " + key));
+		return 0;
+	}
+
+	private static int beast(CommandSourceStack source, String key) throws CommandSyntaxException {
+		ServerPlayer player = source.getPlayerOrException();
+		for (OuterBeast.Kind kind : OuterBeast.Kind.values()) {
+			if (kind.key.equals(key)) {
+				Vec3 look = player.getLookAngle();
+				return OuterLife.put(player.level(), kind, player.position().add(look.x * 12.0, kind.flies ? 3.0 : 0.5, look.z * 12.0), player) == null ? 0 : 1;
+			}
+		}
+		source.sendFailure(Component.literal("No such creature: " + key));
 		return 0;
 	}
 
