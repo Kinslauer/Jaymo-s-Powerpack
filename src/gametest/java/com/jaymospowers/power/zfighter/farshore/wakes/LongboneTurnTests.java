@@ -75,6 +75,7 @@ public final class LongboneTurnTests {
 			final LongboneTurn.State state = LongboneTurn.state(server);
 			final double now = server.overworld().getGameTime();
 			check(helper, state.turns() == 1 && state.age(now) == LongboneTurn.OVER && Math.abs(state.roll(now) - Math.PI) < 1.0E-9, "it should be over, once: %s", state);
+			check(helper, LongboneBook.knows(player), "whoever saw it should be in the book");
 			LongboneTurn.dark = null;
 			LongboneTurn.forget(server);
 			check(helper, !LongboneTurn.turned(server), "and forgotten when it's told to be");

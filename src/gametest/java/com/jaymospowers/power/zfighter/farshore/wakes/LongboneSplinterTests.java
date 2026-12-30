@@ -107,6 +107,7 @@ public final class LongboneSplinterTests {
 			}
 			check(helper, level.getBlockState(hole.below()).is(Blocks.PACKED_MUD) && !level.getBlockState(hole.offset(1, -2, 0)).isAir(), "the sore should have closed");
 			check(helper, level.getEntitiesOfClass(LongboneBit.class, player.getBoundingBox().inflate(40.0)).size() == 1, "there should be the one bit");
+			check(helper, LongboneBook.knows(player), "whoever hauled it out should be in the book");
 			LongboneSplinter.forget(level.getServer());
 			check(helper, level.getEntitiesOfClass(LongboneBit.class, player.getBoundingBox().inflate(40.0)).isEmpty(), "and none once it's forgotten");
 			for (int x = -8; x <= 8; x++) {
