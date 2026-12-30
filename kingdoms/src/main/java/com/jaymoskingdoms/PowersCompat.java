@@ -10319,7 +10319,7 @@ public final class PowersCompat {
 	private static java.lang.invoke.@Nullable MethodHandle patrolHandedOver;
 	private static boolean lookedForPatrol;
 
-	/** {@code player} handed {@code crook} over to a ruler: with Jaymo's Powers, a Galactic Patrol officer's arrest. */
+	/** {@code player} handed {@code crook} over to a ruler: with Jaymo's Powers, a Farwatch's Patrol officer's arrest. */
 	public static void patrolHandedOver(net.minecraft.server.level.ServerPlayer player, net.minecraft.world.entity.LivingEntity crook) {
 		if (!lookedForPatrol) {
 			lookedForPatrol = true;
