@@ -54,7 +54,7 @@ public final class PangaeaSource {
 
 	private static Map<World, Integer> losable() {
 		Map<World, Integer> out = new EnumMap<>(Map.of(World.MOON, ZFighterSpace.MOON, World.RUSTFALL, ZFighterSpace.RUSTFALL, World.GLACIA, ZFighterSpace.GLACIA, World.CINDER,
-			ZFighterSpace.CINDER, World.VERDANT, ZFighterSpace.VERDANT, World.SOLMERE, ZFighterSpace.SOLMERE));
+			ZFighterSpace.CINDER, World.VERDANT, ZFighterSpace.VERDANT, World.SOLMERE, ZFighterSpace.SOLMERE, World.SPARED_EAST, ZFighterSpace.SPARED, World.SPARED_WEST, ZFighterSpace.SPARED));
 		for (World world : World.values()) {
 			if (world.shore() != null) {
 				out.put(world, world.shore().dest());
@@ -95,7 +95,8 @@ public final class PangaeaSource {
 		this.realm = realm;
 		this.level = level;
 		this.ground = ground;
-		this.seed = level.getSeed() * 13L + world.ordinal();
+		// (both halves of the Spared from the one place)
+		this.seed = level.getSeed() * 13L + (world.half() ? World.SPARED_EAST : world).ordinal();
 		this.noStructures = new NoStructures(level);
 		this.containers = PalettedContainerFactory.create(level.registryAccess());
 		if (ground.generator() instanceof NoiseBasedChunkGenerator noise) {
@@ -150,6 +151,8 @@ public final class PangaeaSource {
 		add(out, server, World.VERDANT, ZFighterSpace.DESTS[ZFighterSpace.VERDANT].level(), sea, up);
 		add(out, server, World.SOLMERE, ZFighterSpace.DESTS[ZFighterSpace.SOLMERE].level(), sea, up);
 		add(out, server, World.WROTH, Wroth.LEVEL, sea, up);
+		add(out, server, World.SPARED_EAST, com.jaymospowers.power.zfighter.others.Others.SPARED, sea, up);
+		add(out, server, World.SPARED_WEST, com.jaymospowers.power.zfighter.others.Others.SPARED, sea, up);
 		add(out, server, World.MAW, ZFighterSpace.DESTS[ZFighterSpace.MAW].level(), sea, up);
 		add(out, server, World.PERRITO, ZFighterSpace.DESTS[ZFighterSpace.MAW].level(), sea, up);
 		for (World world : World.values()) {
@@ -189,6 +192,14 @@ public final class PangaeaSource {
 	}
 
 	private int[] choose(PangaeaPlan plan, int cellX, int cellZ) {
+		if (this.world == World.SPARED_WEST) {
+			// (the same country as goes on over the line, not some other part of it)
+			int[] east = plan.of(World.SPARED_EAST);
+			if (east != null) {
+				cellX = east[0];
+				cellZ = east[1];
+			}
+		}
 		double[] heart = plan.heart(cellX, cellZ);
 		int hx = (int) heart[0], hz = (int) heart[1];
 		if (this.world.maw()) {
@@ -225,7 +236,7 @@ public final class PangaeaSource {
 				}
 			}
 			double worth = Math.min(land, 8);
-			if (this.world == World.OVERWORLD || this.world == World.WROTH) {
+			if (this.world == World.OVERWORLD || this.world == World.WROTH || this.world.half()) {
 				float warm = generator.getBiomeSource().createUncachedResolver(this.ground.randomState()).getNoiseBiome(
 					QuartPos.fromBlock(hx) + at[0] * 4, QuartPos.fromBlock(sea + 8), QuartPos.fromBlock(hz) + at[1] * 4).value().getBaseTemperature();
 				worth -= Math.abs(warm - wanted) * 1.5;
