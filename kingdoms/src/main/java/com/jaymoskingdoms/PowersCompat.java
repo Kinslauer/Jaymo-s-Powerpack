@@ -1819,7 +1819,36 @@ public final class PowersCompat {
 	 * can't cast a spell, take a shape, leap or use a forbidden art. False without Powers.
 	 */
 	public static boolean snuffed(net.minecraft.world.entity.Entity body) {
-		return has(body, "snuffed");
+		return has(body, "snuffed") || silenced(body);
+	}
+
+	/** Whether {@code body}'s gift has been silenced (Powers' {@code core/Silence}), till somebody cures it. False without Powers. */
+	public static boolean silenced(net.minecraft.world.entity.Entity body) {
+		return has(body, "silenced");
+	}
+
+	private static java.lang.invoke.@Nullable MethodHandle silence;
+	private static boolean lookedForSilence;
+
+	/** Silences {@code who} till they're cured. Whether they'd anything to silence; false without Powers. */
+	public static boolean silence(LivingEntity who) {
+		if (!lookedForSilence) {
+			lookedForSilence = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					silence = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.Silence"), "put",
+						java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' silence (older Powers?)", e);
+				}
+			}
+		}
+		try {
+			return silence != null && (boolean)silence.invoke(who);
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.debug("Powers' silence failed: {}", e.toString());
+			return false;
+		}
 	}
 
 	/**
