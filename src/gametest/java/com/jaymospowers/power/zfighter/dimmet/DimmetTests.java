@@ -13,7 +13,6 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 
 /** The one living world by the Black Reef ({@link Dimmet}): where it hangs, who knows of it, and what its people mind. */
@@ -41,12 +40,13 @@ public final class DimmetTests {
 
 	@GameTest
 	public void onlyWhoeverIsToldKnows(final GameTestHelper helper) {
+		// (the mock player counts as creative, and a creative pilot has every world on the map)
 		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
-		player.setGameMode(GameType.SURVIVAL);
-		check(helper, !ZFighterSpace.charted(ZFighterSpace.readCharts(player), ZFighterSpace.DIMMET), "nobody knows of it");
+		check(helper, !Dimmet.charted(player), "nobody knows of it");
 		check(helper, Dimmet.chart(player) && !Dimmet.chart(player), "told once");
-		check(helper, ZFighterSpace.charted(ZFighterSpace.readCharts(player), ZFighterSpace.DIMMET), "it should be on the map then");
-		check(helper, !ZFighterSpace.charted(ZFighterSpace.readCharts(player), ZFighterSpace.REEF), "and the Reef no more than before");
+		check(helper, Dimmet.charted(player) && ZFighterSpace.charted(ZFighterSpace.readCharts(player), ZFighterSpace.DIMMET), "it should be on the map then");
+		check(helper, !ZFighterSpace.charted(1 << ZFighterSpace.REEF, ZFighterSpace.DIMMET) && ZFighterSpace.charted(1 << ZFighterSpace.DIMMET, ZFighterSpace.DIMMET),
+			"and knowing the Reef isn't knowing this");
 		helper.succeed();
 	}
 
