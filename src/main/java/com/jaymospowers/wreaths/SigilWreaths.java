@@ -119,6 +119,7 @@ public final class SigilWreaths {
 		WreathBlocks.init();
 		WreathFlight.init();
 		WreathDuel.init();
+		WreathEchoes.init();
 		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> !(entity instanceof ServerPlayer player && DawnWreath.saves(player, source)));
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			HopeWreath.tick(server);
@@ -130,6 +131,7 @@ public final class SigilWreaths {
 			WreathKeepers.tick(server);
 			WreathBeam.tick(server);
 			WreathDuel.tick(server);
+			WreathEchoes.tick(server);
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				WreathSuit.tick(player);
 				WreathFlight.tick(player);
@@ -153,6 +155,7 @@ public final class SigilWreaths {
 			WreathBeam.clear();
 			WreathFlight.clear();
 			WreathDuel.clear();
+			WreathEchoes.clear();
 		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (entity instanceof ServerPlayer player) {
@@ -374,12 +377,13 @@ public final class SigilWreaths {
 		moves.add(WreathSuit.MOVE);
 		moves.add(WreathBeam.MOVE);
 		moves.addAll(WreathDuel.moves());
+		moves.add(WreathEchoes.MOVE);
 		return moves;
 	}
 
 	/** Whether {@code move} comes with any wreath, not one of the nine's own. */
 	public static boolean shared(String move) {
-		return WreathSuit.MOVE.equals(move) || WreathBeam.MOVE.equals(move) || WreathDuel.owns(move);
+		return WreathSuit.MOVE.equals(move) || WreathBeam.MOVE.equals(move) || WreathDuel.owns(move) || WreathEchoes.MOVE.equals(move);
 	}
 
 	public static boolean owns(String move) {
@@ -409,6 +413,9 @@ public final class SigilWreaths {
 		}
 		if (WreathBeam.MOVE.equals(move)) {
 			return WreathBeam.toggle(player, wreath, stack);
+		}
+		if (WreathEchoes.MOVE.equals(move)) {
+			return WreathEchoes.cast(player, wreath, stack);
 		}
 		if (WreathDuel.owns(move)) {
 			return WreathDuel.cast(player, wreath, stack, move);

@@ -120,6 +120,7 @@
 			"com.jaymospowers.wreaths.VillainWreathsTests",
 			"com.jaymospowers.wreaths.WreathBeamTests",
 			"com.jaymospowers.wreaths.WreathDuelTests",
+			"com.jaymospowers.wreaths.WreathEchoTests",
 			"com.jaymospowers.wreaths.WreathBlocksTests",
 			"com.jaymospowers.wreaths.WreathFlightTests",
 			"com.jaymospowers.power.zfighter.farshore.FarShoreTests",

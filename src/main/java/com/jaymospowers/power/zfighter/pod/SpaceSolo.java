@@ -51,6 +51,8 @@ public final class SpaceSolo implements Afloat {
 	static final float HURT = 5.0F, SEEKER_HURT = 13.0F;
 	/** Raiders find somebody out in the dark about this often (ticks, a base and a spread), this far off, if they aren't going faster than this. */
 	static final int FOUND_EVERY = 3600, FOUND_SPREAD = 4200;
+	/** How near the raiders' hoard they take it (blocks). */
+	static final double TAKES_AT = 8.0;
 	static final double FOUND_AT = 380.0, FOUND_SLOWER = 5.0;
 
 	final ServerPlayer player;
@@ -148,8 +150,8 @@ public final class SpaceSolo implements Afloat {
 	/** Before what is out there moves. */
 	void begin(SpaceField field) {
 		Vec3 now = middle(this.player), step = now.subtract(this.at);
-		// (brought somewhere else: that wasn't flying)
-		this.going = step.length() > 30.0 ? Vec3.ZERO : step;
+		// (brought somewhere else: that wasn't flying; and where they are comes in fits and starts, so it's evened out)
+		this.going = step.length() > 30.0 ? Vec3.ZERO : this.going.lerp(step, 0.4);
 		this.at = now;
 		this.marker = null;
 		mark(field);
@@ -241,6 +243,12 @@ public final class SpaceSolo implements Afloat {
 			}
 			double off = b.pos().distanceTo(this.at) - b.r;
 			dodge |= b.seeks == this && off < SLIPS;
+			if (b.kind == PodFlight.WRECK && b.look == SpaceSignals.LOOK_HOARD && !b.done && off < TAKES_AT) {
+				// (what the raiders had by their rock: there's nothing to strip, only to take)
+				b.done = true;
+				PodLoot.hoard(this.player, field.random);
+				MagicFx.blast(space, b.pos(), 2.0F, PodSpace.CANNON_RGB);
+			}
 			boolean small = b.kind == PodFlight.ROCK || b.kind == PodFlight.BOLT;
 			if ((small ? off < SMALL_VIEW : off < VIEW || b.kind == PodFlight.LINER) && FarShore.together(b.pos(), this.at)) {
 				objs.add(b.seen(this));

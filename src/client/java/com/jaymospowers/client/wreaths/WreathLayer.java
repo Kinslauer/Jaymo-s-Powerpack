@@ -90,6 +90,8 @@ public final class WreathLayer extends RenderLayer<AvatarRenderState, PlayerMode
 		ClientTickEvents.END_CLIENT_TICK.register(WreathLayer::tick);
 		KeeperWreathLayer.init();
 		WreathShapesClient.init();
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.wreaths.WreathEcho.TYPE, WreathEchoRenderer::new);
+		WreathEchoScreen.register();
 		WreathFantasyArmor.init();
 	}
 
