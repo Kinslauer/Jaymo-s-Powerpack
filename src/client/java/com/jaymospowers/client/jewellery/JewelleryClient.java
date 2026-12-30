@@ -30,7 +30,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class JewelleryClient {
 	private static final int BAR_HALF = 80, BAR_HEIGHT = 7;
-	private static final int DIM = 0x90000000, SPIN_LINE = 0xFFB0B0C0, CHIP_COLOR = 0xFFB060FF, MISS_COLOR = HudStyle.WARN;
+	private static final int DIM = HudStyle.PLATE, SPIN_LINE = 0xFFB0B0C0, CHIP_COLOR = 0xFFB060FF, MISS_COLOR = HudStyle.WARN;
 	/** How long a stroke's colour flashes on the bar (ticks). */
 	private static final int FLASH_TICKS = 8;
 	/** Further than this from the wheel and the game is put away (blocks, squared). */
@@ -157,7 +157,7 @@ public final class JewelleryClient {
 			graphics.fill(left, y + BAR_HEIGHT - 1, left + Math.round(width * Mth.clamp(spun, 0.0F, 1.0F)), y + BAR_HEIGHT, SPIN_LINE);
 		}
 		String count = (s.done() + 1) + "/" + s.total();
-		graphics.text(minecraft.font, count, cx - minecraft.font.width(count) / 2, y + BAR_HEIGHT + 4, 0xFFFFFFFF, true);
+		graphics.text(minecraft.font, count, cx - minecraft.font.width(count) / 2, y + BAR_HEIGHT + 4, HudStyle.TEXT, true);
 		if (s.chips() > 0) {
 			String pips = "*".repeat(Math.min(s.chips(), 6));
 			graphics.text(minecraft.font, pips, cx + minecraft.font.width(count) / 2 + 4, y + BAR_HEIGHT + 4, CHIP_COLOR, true);

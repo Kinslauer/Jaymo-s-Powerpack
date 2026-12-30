@@ -1,5 +1,6 @@
 package com.jaymospowers.client;
 
+import com.jaymospowers.client.hud.HudStyle;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.api.PowerKey;
 import com.jaymospowers.client.wounds.BlackoutHush;
@@ -26,7 +27,7 @@ import net.minecraft.util.Mth;
  * move's key shows just right of the crosshair with its name under it and what is left of the moment as a line. Nothing else says so.
  */
 public final class WakingClient {
-	private static final int GOLD = 0xE8B84B, DARK = 0x14100A;
+	private static final int GOLD = HudStyle.GOLD & 0xFFFFFF, DARK = 0x14100A;
 	/** Ticks between the heartbeats. */
 	private static final int BEAT = 16;
 

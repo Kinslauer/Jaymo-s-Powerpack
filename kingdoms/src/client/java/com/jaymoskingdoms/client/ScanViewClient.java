@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.client;
 
+import com.jaymoskingdoms.client.hud.HudStyle;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Surroundings;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -131,7 +132,7 @@ public final class ScanViewClient {
 		for (String line : lines) {
 			width = Math.max(width, font.width(line));
 		}
-		graphics.fill(x - 2, y - 2, x + width + 2, y + lines.length * (font.lineHeight + 1) + 1, 0x90000000);
+		graphics.fill(x - 2, y - 2, x + width + 2, y + lines.length * (font.lineHeight + 1) + 1, HudStyle.PLATE_SOFT);
 		for (int i = 0; i < lines.length; i++) {
 			graphics.text(font, lines[i], x, y + i * (font.lineHeight + 1), i == 0 ? 0xFFFFE040 : WORDS);
 		}

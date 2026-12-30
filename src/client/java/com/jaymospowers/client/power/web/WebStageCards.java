@@ -1,5 +1,6 @@
 package com.jaymospowers.client.power.web;
 
+import com.jaymospowers.client.hud.HudStyle;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.client.UiStyle;
 import com.jaymospowers.power.web.WebSymbiote;
@@ -90,6 +91,6 @@ final class WebStageCards {
 		int tx = x + 6 + PICTURE + 6;
 		int room = CARD_W - (tx - x) - 6;
 		UiStyle.line(graphics, minecraft.font, Component.translatable("gui.jaymospowers.web_symbiote.stage." + stage), tx, y + 8, room, showingColor);
-		UiStyle.wrapped(graphics, minecraft.font, Component.translatable("gui.jaymospowers.web_symbiote.card." + stage), tx, y + 20, room, 2, 9, UiStyle.DIM, false);
+		UiStyle.wrapped(graphics, minecraft.font, Component.translatable("gui.jaymospowers.web_symbiote.card." + stage), tx, y + 20, room, 2, 9, HudStyle.DIM, false);
 	}
 }

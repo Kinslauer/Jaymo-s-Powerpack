@@ -140,7 +140,7 @@ public final class SmithingClient {
 		float at = Mth.lerp(delta.getGameTimeDeltaPartialTick(false), lastArrow, arrow);
 		TimingBar.draw(graphics, left, y, BAR_HALF, BAR_HEIGHT, centre, good, perfect, at, border);
 		String blows = (s.done() + 1) + "/" + s.total();
-		graphics.text(minecraft.font, blows, cx - minecraft.font.width(blows) / 2, y + BAR_HEIGHT + 4, 0xFFFFFFFF, true);
+		graphics.text(minecraft.font, blows, cx - minecraft.font.width(blows) / 2, y + BAR_HEIGHT + 4, HudStyle.TEXT, true);
 	}
 
 	/** The grade under the name (a Masterwork's name in gold) and how long hot metal stays hot. */
