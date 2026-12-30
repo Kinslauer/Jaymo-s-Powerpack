@@ -19,6 +19,7 @@ abstract class SpeechEntityRenderDispatcherMixin {
 	@Inject(method = "extractEntity", at = @At("RETURN"))
 	private void jaymoskingdoms$speechState(Entity entity, float partialTicks, CallbackInfoReturnable<EntityRenderState> cir) {
 		SpeechBubbles.extract(entity, cir.getReturnValue(), partialTicks);
+		com.jaymoskingdoms.client.FaceLight.extract(entity, cir.getReturnValue());
 		com.jaymoskingdoms.client.QuestClient.extract(entity, cir.getReturnValue(), partialTicks);
 		com.jaymoskingdoms.client.SkillTitles.extract(entity, cir.getReturnValue(), partialTicks);
 		// (0.5.54) a villager court wizard's hat

@@ -30,6 +30,7 @@ import org.jspecify.annotations.Nullable;
  * the column you lead out) looking at someone, for a moment; you can still move.</li>
  * <li><b>The hush</b> ({@code HUSH}): the night's birds and crickets fall quiet (the ambient sounds stop, and keep
  * stopping, for a while).</li>
+ * <li><b>The silence</b> ({@code SILENCE}, Andy's pick "Silence before it comes", 2026-12-30): music and wind drop out too.</li>
  * </ul>
  * The field of view never changes.
  */
@@ -41,7 +42,9 @@ public final class ErrandShots {
 
 	private static int kind = -1, entity = -1, tick, ticks;
 	private static Vec3 at = Vec3.ZERO;
-	private static int hush;
+	private static int hush, silence;
+	/** What a silence stops: nothing that would warn you of something (steps, blows, voices) is among them. */
+	private static final SoundSource[] SILENCED = {SoundSource.MUSIC, SoundSource.AMBIENT, SoundSource.WEATHER};
 
 	private ErrandShots() {
 	}
@@ -52,6 +55,10 @@ public final class ErrandShots {
 			if (payload.kind() == ErrandsAfield.Film.HUSH) {
 				hush = Math.max(hush, payload.ticks());
 				minecraft.getSoundManager().stop(null, SoundSource.AMBIENT);
+				return;
+			}
+			if (payload.kind() == ErrandsAfield.Film.SILENCE) {
+				silence = Math.max(silence, payload.ticks());
 				return;
 			}
 			kind = payload.kind();
@@ -71,6 +78,12 @@ public final class ErrandShots {
 				ticks = 0;
 				kind = -1;
 			}
+			if (silence > 0) {
+				silence--;
+				for (SoundSource source : SILENCED) {
+					minecraft.getSoundManager().stop(null, source);
+				}
+			}
 			if (hush > 0) {
 				hush--;
 				if (hush % 20 == 0) {
@@ -83,6 +96,7 @@ public final class ErrandShots {
 			ticks = 0;
 			kind = -1;
 			hush = 0;
+			silence = 0;
 		});
 	}
 

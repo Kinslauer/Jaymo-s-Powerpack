@@ -124,6 +124,12 @@ public class ZombieKnight extends ActingMonster {
 		}
 	}
 
+	/** He hews at whatever stands before him, for a tale's night ({@link com.jaymoskingdoms.NightPlay}); what it does is the tale's to say. */
+	public void hew() {
+		this.act("attack", HEW_TICKS);
+		this.playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 0.9F, 0.8F);
+	}
+
 	@Override
 	public boolean doHurtTarget(ServerLevel level, Entity target) {
 		// (his blows are his hews)
