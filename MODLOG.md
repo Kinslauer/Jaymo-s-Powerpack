@@ -22002,3 +22002,7 @@ Added a fourth falling-world kind (`STRIPPED`, about one in five non-Wroth incur
 - Players, bosses, armour stands, very big mobs and mobs in water are held as before. Being held up is not an opening for a finisher.
 - `KitchenCompat.hoverLimp`, `sinkLimp`, `standLimp`. Needs this Kitchen; with an older one mobs are held as before.
 - Built; not played.
+
+## 0.41.21 (2026-12-30): Sky sightline for the first incursion scene (#4511)
+
+Added `Aftermath.skyLook(MinecraftServer)` so Jaymo's Kingdoms can orient the first-incursion street cutscene directly toward the world hanging in the Overworld sky.
