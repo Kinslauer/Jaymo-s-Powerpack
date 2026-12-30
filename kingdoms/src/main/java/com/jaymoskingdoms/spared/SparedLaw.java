@@ -89,6 +89,7 @@ public final class SparedLaw {
 		now.signed = true;
 		now.wanted = false;
 		now.rest().remove(REFUSED);
+		SparedRoll.signed(player.level(), now);
 		now.side = Side.EAST;
 		now.save(player);
 		SparedFolk.anger(Side.EAST, player, 0L);
