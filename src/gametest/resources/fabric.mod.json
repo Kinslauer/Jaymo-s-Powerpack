@@ -51,6 +51,7 @@
 			"com.jaymospowers.fight.PowerFightTests",
 			"com.jaymospowers.power.arsenal.HeavensArmouryTests",
 			"com.jaymospowers.power.gravity.GravityDyingStarTests",
+			"com.jaymospowers.power.gravity.GravityJuggleTests",
 			"com.jaymospowers.power.cryo.CryoStillwinterTests",
 			"com.jaymospowers.core.CutStormTests",
 			"com.jaymospowers.core.EarthDrillTests",
