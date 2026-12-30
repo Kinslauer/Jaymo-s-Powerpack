@@ -106,11 +106,12 @@ final class SpaceField {
 
 	private void tick(MinecraftServer server) {
 		ServerLevel space = server.getLevel(SpaceFlight.DEEP_SPACE);
-		if (space != null && !(space.players().isEmpty() && this.solos.isEmpty())) {
+		boolean some = !this.solos.isEmpty();
+		if (space != null && (some || !space.players().isEmpty())) {
 			SpaceSolo.gather(space, this);
 		}
 		if (this.ships.isEmpty() && this.solos.isEmpty()) {
-			if (!this.bodies.isEmpty()) {
+			if (some) {
 				clear();
 			}
 			return;

@@ -150,8 +150,8 @@ public final class SpaceSolo implements Afloat {
 	/** Before what is out there moves. */
 	void begin(SpaceField field) {
 		Vec3 now = middle(this.player), step = now.subtract(this.at);
-		// (brought somewhere else: that wasn't flying)
-		this.going = step.length() > 30.0 ? Vec3.ZERO : step;
+		// (brought somewhere else: that wasn't flying; and where they are comes in fits and starts, so it's evened out)
+		this.going = step.length() > 30.0 ? Vec3.ZERO : this.going.lerp(step, 0.4);
 		this.at = now;
 		this.marker = null;
 		mark(field);
