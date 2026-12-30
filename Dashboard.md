@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-29 20:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-30 01:39). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -84,7 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4388 twenty rings of power (Powers, Kingdoms, 2026-12-29)
 - [ ] #4387 sigil wreath flight - gears, sonic boom, hero landings and craters (Powers, 2026-12-29)
 - [ ] #4386 A world-breaking bomb built from star metal (Powers, 2026-12-29)
-- …and 1662 older ones.
+- …and 1646 older ones.
 
 ## Health
 
