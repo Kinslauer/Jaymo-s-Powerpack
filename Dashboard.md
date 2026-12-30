@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-30 01:39). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-29 20:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4477 Leave the galaxy by flight (Powers, 2026-12-30)
 - [ ] #4476 space: a smooth cruise, and the star map under way (Powers, 2026-12-30)
 - [ ] #4473 No freeze when you arrive somewhere new (Kingdoms, 2026-12-30)
 - [ ] #4465 The Spared: which way everybody is (Kingdoms, 2026-12-30)
@@ -83,8 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4389 sigil wreath shoulder beam and merged beam (Powers, Kingdoms, 2026-12-29)
 - [ ] #4388 twenty rings of power (Powers, Kingdoms, 2026-12-29)
 - [ ] #4387 sigil wreath flight - gears, sonic boom, hero landings and craters (Powers, 2026-12-29)
-- [ ] #4386 A world-breaking bomb built from star metal (Powers, 2026-12-29)
-- …and 1646 older ones.
+- …and 1663 older ones.
 
 ## Health
 
