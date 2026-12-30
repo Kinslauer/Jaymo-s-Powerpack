@@ -17,6 +17,8 @@
 		"AbilityPowerEffectMixin",
 		"CrossbowBoltsMixin",
 		"ChunkTidyMixin",
+		"ground.CampfireKindlingMixin",
+		"ground.CampfireStickMixin",
 		"past.LevelChunkPastMixin",
 		"past.BlockEntityPastMixin",
 		"BonfirePlaceMixin",

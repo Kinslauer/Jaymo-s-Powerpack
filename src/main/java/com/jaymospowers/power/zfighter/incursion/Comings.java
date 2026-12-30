@@ -41,8 +41,8 @@ public final class Comings {
 	private static final int DREAD = 3;
 	/** A world somebody has been to is this many times as likely. */
 	private static final int KNOWN = 3;
-	/** One in this many is the Wroth. */
-	private static final int WROTH = 20;
+	/** One in this many is the Wroth; of the rest, one in {@link #STRIPPED} is a world already stripped bare. */
+	private static final int WROTH = 20, STRIPPED = 5;
 	private static final int[] PLANETS = {ZFighterSpace.MOON, ZFighterSpace.RUSTFALL, ZFighterSpace.GLACIA, ZFighterSpace.CINDER, ZFighterSpace.VERDANT};
 
 	/** How long till the next (ticks somebody plays); not there until somebody has been to another planet. */
@@ -195,7 +195,9 @@ public final class Comings {
 		}
 		// (there's only the one Wroth)
 		boolean wroth = random.nextInt(WROTH) == 0 && worlds != shore && Incursion.all(server).stream().noneMatch(s -> s.what() == Incursion.Kind.WROTH);
-		if (!Incursion.begin(server, target, wroth ? Incursion.Kind.WROTH : random.nextBoolean() ? Incursion.Kind.LIVING : Incursion.Kind.DEAD)) {
+		Incursion.Kind kind = wroth ? Incursion.Kind.WROTH : random.nextInt(STRIPPED) == 0 ? Incursion.Kind.STRIPPED
+			: random.nextBoolean() ? Incursion.Kind.LIVING : Incursion.Kind.DEAD;
+		if (!Incursion.begin(server, target, kind)) {
 			return Incursion.NONE;
 		}
 		Pace.came(server);
@@ -250,6 +252,13 @@ public final class Comings {
 		return worlds;
 	}
 
+	/** Whether one may fall on the Spared again: only once somebody's been there and its war is over, so nobody's story there is cut short by it. */
+	private static boolean spared(MinecraftServer server) {
+		return Incursion.level(server, ZFighterSpace.SPARED) != null && !LostWorlds.is(server, ZFighterSpace.SPARED)
+			&& server.getPlayerList().getPlayers().stream().anyMatch(com.jaymospowers.power.zfighter.others.OtherSun.SPARED::been)
+			&& KingdomsCompat.call("spared.SparedEnd", "settled", new Class<?>[] {MinecraftServer.class}, false, server) instanceof Boolean settled && settled;
+	}
+
 	/** The worlds one may fall on, the likelier ones more than once. */
 	static List<Integer> worlds(MinecraftServer server) {
 		List<Integer> worlds = new ArrayList<>();
@@ -267,6 +276,9 @@ public final class Comings {
 		}
 		if (solmere && !LostWorlds.is(server, ZFighterSpace.SOLMERE)) {
 			worlds.add(ZFighterSpace.SOLMERE);
+		}
+		if (spared(server)) {
+			worlds.add(ZFighterSpace.SPARED);
 		}
 		// (the joined land is what a loss there leaves, and can't be struck again)
 		if (dread && !com.jaymospowers.power.zfighter.pangaea.Pangaea.joined()) {

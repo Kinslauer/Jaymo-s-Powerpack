@@ -34,7 +34,12 @@ final class OtherSky {
 
 	/** Its sun and the glow of it, on the sky round {@code camera}. */
 	static void sun(VertexConsumer buffer, PoseStack.Pose pose, OtherSun over, Vec3 camera, float time) {
-		HighSkyClient.Disc disc = HighSkyClient.disc(over.sun, over.sunRadius(), camera, HighSkyClient.BODY_R);
+		sun(buffer, pose, over.sun, over.sunRadius(), over.rgb(), camera, time);
+	}
+
+	/** Any sun with nothing of its own to its face: where it is, how big, and its colour. */
+	static void sun(VertexConsumer buffer, PoseStack.Pose pose, Vec3 sun, double radius, int rgb, Vec3 camera, float time) {
+		HighSkyClient.Disc disc = HighSkyClient.disc(sun, radius, camera, HighSkyClient.BODY_R);
 		double most = Math.toRadians(86.0);
 		double[] out = {disc.half() * 0.96, Math.min(most, disc.half() * 1.12 + 0.004), Math.min(most, disc.half() * GLOWS + 0.03)};
 		int[] thick = {0x90, 0x38, 0x00};
@@ -42,15 +47,15 @@ final class OtherSky {
 			double in = Math.tan(out[r]), past = Math.tan(out[r + 1]);
 			for (int g = 0; g < PIECES; g++) {
 				double a = Math.PI * 2.0 * g / PIECES, b = Math.PI * 2.0 * (g + 1) / PIECES;
-				quad(buffer, pose, on(disc, a, in, disc.at() + 0.6F), thick[r] << 24 | over.rgb(), on(disc, b, in, disc.at() + 0.6F), thick[r] << 24 | over.rgb(),
-					on(disc, b, past, disc.at() + 0.6F), thick[r + 1] << 24 | over.rgb(), on(disc, a, past, disc.at() + 0.6F), thick[r + 1] << 24 | over.rgb());
+				quad(buffer, pose, on(disc, a, in, disc.at() + 0.6F), thick[r] << 24 | rgb, on(disc, b, in, disc.at() + 0.6F), thick[r] << 24 | rgb,
+					on(disc, b, past, disc.at() + 0.6F), thick[r + 1] << 24 | rgb, on(disc, a, past, disc.at() + 0.6F), thick[r + 1] << 24 | rgb);
 			}
 		}
-		if (disc.to().length() > over.sunRadius()) {
-			int bright = HighSkyClient.mix(over.rgb(), WHITE, 0.6F), dark = HighSkyClient.mix(over.rgb(), BLACK, 0.45F);
-			ball(buffer, pose, disc, over.sunRadius(), (facing, look) -> {
+		if (disc.to().length() > radius) {
+			int bright = HighSkyClient.mix(rgb, WHITE, 0.6F), dark = HighSkyClient.mix(rgb, BLACK, 0.45F);
+			ball(buffer, pose, disc, radius, (facing, look) -> {
 				float n = HighSkyClient.cloudNoise(facing.x * GRAIN, facing.y * GRAIN + time * BOIL, facing.z * GRAIN), edge = 1.0F - (float) Mth.clamp(-facing.dot(look), 0.0, 1.0);
-				return HighSkyClient.mix(HighSkyClient.mix(over.rgb(), bright, n), dark, edge * edge * 0.6F);
+				return HighSkyClient.mix(HighSkyClient.mix(rgb, bright, n), dark, edge * edge * 0.6F);
 			});
 		}
 	}
@@ -89,6 +94,18 @@ final class OtherSky {
 		return cloud > 0.62F ? HighSkyClient.mix(rgb, over == OtherSun.WROTH ? 0x3A2A30 : WHITE, Math.min(0.75F, (cloud - 0.62F) * 5.0F)) : rgb;
 	}
 
+	/** How far out whatever's falling on its world is laid: in front of the world, or behind it. */
+	static float[] shells(OtherSun over, Vec3 camera) {
+		double[] far = new double[FallingWorldClient.AT_ONCE];
+		FallingWorldClient.far(camera, far, 0);
+		double world = over.centre.distanceToSqr(camera) - OtherSun.RADIUS * OtherSun.RADIUS;
+		float[] out = new float[far.length];
+		for (int i = 0; i < far.length; i++) {
+			out[i] = HighSkyClient.FAR_NEAR + (far[i] < world ? -3.0F - i : 3.0F + i);
+		}
+		return out;
+	}
+
 	/** What's still going round the Spared of the world that fell on it. */
 	static void left(VertexConsumer buffer, PoseStack.Pose pose, OtherSun over, Vec3 camera, float time) {
 		if (over != OtherSun.SPARED) {
@@ -124,11 +141,11 @@ final class OtherSky {
 	}
 
 	/** The colour of a ball where it faces {@code facing}, seen along {@code look}. */
-	private interface Shade {
+	interface Shade {
 		int at(Vec3 facing, Vec3 look);
 	}
 
-	private static void ball(VertexConsumer buffer, PoseStack.Pose pose, HighSkyClient.Disc disc, double radius, Shade shade) {
+	static void ball(VertexConsumer buffer, PoseStack.Pose pose, HighSkyClient.Disc disc, double radius, Shade shade) {
 		int rings = disc.half() < SPECK ? 3 : RINGS, pieces = disc.half() < SPECK ? 10 : PIECES;
 		float[][][] at = new float[rings + 1][pieces + 1][];
 		int[][] colour = new int[rings + 1][pieces + 1];

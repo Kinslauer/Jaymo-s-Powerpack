@@ -54,14 +54,17 @@ public final class BreathCompat {
 
 	/** Body heat Glacia adds for {@code player} (negative: cold), 0 anywhere else. */
 	static double glaciaChill(ServerPlayer player) {
-		if (player.level().dimension() != ZFighterSpace.DESTS[ZFighterSpace.GLACIA].level()) {
+		boolean glacia = player.level().dimension() == ZFighterSpace.DESTS[ZFighterSpace.GLACIA].level();
+		// (or on one of the frozen uncharted worlds)
+		double share = glacia ? 1.0 : com.jaymospowers.power.zfighter.outer.OuterWeather.cold(player);
+		if (share <= 0.0) {
 			return 0.0;
 		}
 		if (com.jaymospowers.power.zfighter.backhome.FarFood.warded(player)) {
 			// (0.18.56) a far-world meal's ward keeps the cold off
 			return 0.0;
 		}
-		double chill = CHILL * (player.level().canSeeSky(player.blockPosition().above()) ? 1.0 : SHELTERED);
+		double chill = CHILL * share * (player.level().canSeeSky(player.blockPosition().above()) ? 1.0 : SHELTERED);
 		int warm = 0;
 		for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
 			if (player.getItemBySlot(slot).is(WARM_CLOTHING)) {

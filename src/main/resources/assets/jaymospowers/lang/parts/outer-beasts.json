@@ -1,0 +1,23 @@
+{
+  "entity.jaymospowers.void_ray": "Void Ray",
+  "item.jaymospowers.void_ray_spawn_egg": "Void Ray Spawn Egg",
+  "entity.jaymospowers.nebula_strider": "Nebula Strider",
+  "item.jaymospowers.nebula_strider_spawn_egg": "Nebula Strider Spawn Egg",
+  "entity.jaymospowers.hull_leech": "Hull Leech",
+  "item.jaymospowers.hull_leech_spawn_egg": "Hull Leech Spawn Egg",
+  "entity.jaymospowers.vapor_hound": "Vapor Hound",
+  "item.jaymospowers.vapor_hound_spawn_egg": "Vapor Hound Spawn Egg",
+  "entity.jaymospowers.cloudback": "Cloudback",
+  "item.jaymospowers.cloudback_spawn_egg": "Cloudback Spawn Egg",
+  "entity.jaymospowers.shard_skitterer": "Shard Skitterer",
+  "item.jaymospowers.shard_skitterer_spawn_egg": "Shard Skitterer Spawn Egg",
+  "entity.jaymospowers.rime_stalker": "Rime Stalker",
+  "item.jaymospowers.rime_stalker_spawn_egg": "Rime Stalker Spawn Egg",
+  "entity.jaymospowers.dustmaw": "Dustmaw",
+  "item.jaymospowers.dustmaw_spawn_egg": "Dustmaw Spawn Egg",
+  "entity.jaymospowers.lantern_moth": "Lantern Moth",
+  "item.jaymospowers.lantern_moth_spawn_egg": "Lantern Moth Spawn Egg",
+  "entity.jaymospowers.mirehorn": "Mirehorn",
+  "item.jaymospowers.mirehorn_spawn_egg": "Mirehorn Spawn Egg",
+  "message.jaymospowers.void_ray.ride": "Look where you'd like to go. Sneak to let go."
+}

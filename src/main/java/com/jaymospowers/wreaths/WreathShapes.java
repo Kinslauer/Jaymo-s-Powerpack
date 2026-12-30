@@ -16,8 +16,8 @@ import net.minecraft.world.phys.Vec3;
  * each to everyone near, drawn by {@code client/wreaths/WreathShapesClient}. Only looks: what each does is the server's.
  */
 public final class WreathShapes {
-	/** A dome of cut panes; bars of lightning round a body; spikes out of the ground; a body shut in crystal; the sky gone dark. */
-	public static final int DOME = 0, CAGE = 1, SPIKES = 2, CRYSTAL = 3, DARK = 4;
+	/** A dome of cut panes; bars of lightning round a body; spikes out of the ground; a body shut in crystal; the sky gone dark; a shield of light round a body. */
+	public static final int DOME = 0, CAGE = 1, SPIKES = 2, CRYSTAL = 3, DARK = 4, SHIELD = 5;
 	/** Players further off than this (blocks) aren't sent one. */
 	static final double RANGE = 96.0;
 

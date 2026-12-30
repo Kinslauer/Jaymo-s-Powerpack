@@ -1,5 +1,6 @@
 package com.jaymospowers.power.web;
 
+import com.jaymospowers.power.zfighter.dimmet.Dimmet;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import net.minecraft.commands.CommandSourceStack;
@@ -47,6 +48,15 @@ final class ShellCommand {
 				ServerPlayer player = c.getSource().getPlayerOrException();
 				return ShellNights.descends(player.level(), player.position()) ? say(c.getSource(), "He's down.") : fail(c.getSource(), "He found nowhere to stand.");
 			}))
+			.then(Commands.literal("dimmet").executes(c -> Dimmet.visit(c.getSource().getPlayerOrException()) ? say(c.getSource(), "This is Dimmet. /blackshell dimmet seen brings the drakes.")
+				: fail(c.getSource(), "There's no Dimmet in this world.")).then(Commands.literal("seen").executes(c -> {
+					ServerPlayer player = c.getSource().getPlayerOrException();
+					if (!Dimmet.is(player.level())) {
+						return fail(c.getSource(), "You aren't on Dimmet: /blackshell dimmet first.");
+					}
+					Dimmet.seen(player.level(), player.position());
+					return say(c.getSource(), "The Reef has seen you.");
+				})))
 			.then(Commands.literal("champion").executes(c -> {
 				ServerPlayer player = c.getSource().getPlayerOrException();
 				Mob mob = ShellNights.strongest(player.level(), player.position());
@@ -55,6 +65,27 @@ final class ShellCommand {
 				}
 				ShellNights.crown(player.level(), mob);
 				return say(c.getSource(), mob.getName().getString() + " is his now.");
+			}))
+			.then(Commands.literal("kneel").executes(c -> {
+				// (the nearest King, beaten as if by you; under the shell or on the Reef he can be taken hold of)
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				for (Mob mob : player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(80.0), ReefKing::is)) {
+					if (KingSeized.can(player.level())) {
+						mob.removeAttached(ReefKing.KING);
+						KingSeized.kneel(player.level(), mob);
+						return say(c.getSource(), "He can't stand. Use your hand on him.");
+					}
+				}
+				return fail(c.getSource(), "No King near, or his cage has never been opened (/blackshell start).");
+			}))
+			.then(Commands.literal("crown").executes(c -> {
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				if (ReefCrown.has(player)) {
+					ReefCrown.lose(player);
+					return say(c.getSource(), "You aren't the Reef's King any more.");
+				}
+				ReefCrown.give(player);
+				return say(c.getSource(), "You're the Reef's King.");
 			}))
 			.then(Commands.literal("stop").executes(c -> {
 				BlackShell.breaks(c.getSource().getServer());

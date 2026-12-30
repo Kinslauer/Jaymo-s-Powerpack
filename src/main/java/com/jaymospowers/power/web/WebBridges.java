@@ -2,15 +2,18 @@ package com.jaymospowers.power.web;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.fx.MagicFx;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.Iterator;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
+import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -32,8 +35,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Weblines: a taut web strung between two points you aim at (press B on the first, let go on the second), thick enough
- * to walk across. It's a row of thin web planks along the line, filling only empty air, and it frays away after
- * {@link #BRIDGE_TICKS}. The same two-point idea as hitching a creature to a block with B. It's Web's starter, and it
+ * to walk across. It's a row of thin web planks along the line, filling only empty air, and it stays, saved with the world,
+ * until somebody cuts it or it burns. Each slinger may have {@link #MOST} up at once: stringing another takes down their oldest. The same two-point idea as hitching a creature to a block with B. It's Web's starter, and it
  * stays on B for good.
  *
  * <p>(Black Panther port, row A4) Strung while sneaking, it is a <b>shock tripwire</b> instead ({@link #trip}): a bare line, no
@@ -42,9 +45,9 @@ import net.minecraft.world.phys.Vec3;
  * snaps. A trap, not a shot: it does nothing until something crosses it, and it frays away after {@link #TRIP_TICKS}.
  */
 public final class WebBridges {
-	/** Longest line, how long it lasts, and the cooldown after stringing one. */
+	/** Longest line, how many one slinger may have up at a time, and the cooldown after stringing one. */
 	public static final double MAX_LENGTH = 24.0;
-	public static final int BRIDGE_TICKS = 1200;
+	public static final int MOST = 6;
 	public static final int COOLDOWN = 160;
 	/** How far you can reach to either end. */
 	public static final double REACH = 24.0;
@@ -74,20 +77,30 @@ public final class WebBridges {
 			builder -> builder.syncWith(Span.STREAM_CODEC.apply(net.minecraft.network.codec.ByteBufCodecs.list()),
 				net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate.all()));
 
-	private record Plank(ResourceKey<Level> dimension, BlockPos pos, long until) {
+	/** A webline as it's saved: its ends, what it's made of, and who strung it. */
+	public record Kept(Vec3 from, Vec3 to, int style, UUID owner) {
+		static final Codec<Kept> CODEC = RecordCodecBuilder.create(i -> i.group(Vec3.CODEC.fieldOf("from").forGetter(Kept::from),
+			Vec3.CODEC.fieldOf("to").forGetter(Kept::to), Codec.INT.fieldOf("style").forGetter(Kept::style),
+			UUIDUtil.CODEC.fieldOf("owner").forGetter(Kept::owner)).apply(i, Kept::new));
 	}
 
-	/** A webline still standing: its ends, and when it frays away. */
-	private record Line(ResourceKey<Level> dimension, Span span, long until) {
+	/** On each level: the weblines up in it, saved with the world (the oldest first). */
+	static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<List<Kept>> KEPT =
+		net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.create(JaymosPowers.id("web_weblines_kept"), builder -> builder.persistent(Kept.CODEC.listOf()));
+
+	/** A webline still standing: its ends, who strung it, and when it frays away (a tripwire; a walkable line never does). */
+	private record Line(ResourceKey<Level> dimension, Span span, UUID owner, long until) {
+		boolean stays() {
+			return until == Long.MAX_VALUE;
+		}
 	}
 
 	/** A shock tripwire still strung: its line, and who strung it (it never springs on them). */
-	private record Trip(Line line, java.util.UUID owner) {
+	private record Trip(Line line, UUID owner) {
 	}
 
 	private static final List<Trip> TRIPS = new ArrayList<>();
 
-	private static final List<Plank> PLANKS = new ArrayList<>();
 	private static final List<Line> LINES = new ArrayList<>();
 	private static long clock;
 
@@ -103,57 +116,125 @@ public final class WebBridges {
 			.noOcclusion()
 			.sound(SoundType.WOOL)
 			.pushReaction(PushReaction.POPPED)
+			.randomTicks()
 			.setId(key)));
 		// (0.19.71) the planks catch and burn like wool
 		net.fabricmc.fabric.api.registry.FlammableBlockRegistry.getDefaultInstance().add(BRIDGE, 60, 100);
 		ServerTickEvents.END_SERVER_TICK.register(WebBridges::tick);
-		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
-			// a stopping server takes its weblines with it (nothing left hanging in the save)
-			for (Plank plank : PLANKS) {
-				ServerLevel level = server.getLevel(plank.dimension());
-				if (level != null && level.isLoaded(plank.pos()) && level.getBlockState(plank.pos()).is(BRIDGE)) {
-					level.setBlock(plank.pos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+			// the lines the world was saved with
+			for (ServerLevel level : server.getAllLevels()) {
+				List<Kept> kept = level.getAttached(KEPT);
+				if (kept != null) {
+					for (Kept line : kept) {
+						LINES.add(new Line(level.dimension(), new Span(line.from(), line.to(), line.style()), line.owner(), Long.MAX_VALUE));
+					}
+					syncSpans(level);
 				}
 			}
-			PLANKS.clear();
+		});
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			LINES.clear();
 			TRIPS.clear();
-			for (ServerLevel level : server.getAllLevels()) {
-				level.removeAttached(SPANS);
-			}
 		});
 	}
 
-	/** Strings a webline from {@code from} to {@code to}, in {@code style}. Returns false if it's too long. */
-	static boolean string(ServerLevel level, Vec3 from, Vec3 to, int style) {
+	/**
+	 * Strings a webline from {@code from} to {@code to}, in {@code style}, for {@code owner}: their oldest comes down when they have
+	 * {@link #MOST} already. Returns false if it's too long.
+	 */
+	static boolean string(ServerLevel level, Vec3 from, Vec3 to, int style, UUID owner) {
 		double length = from.distanceTo(to);
 		if (length > MAX_LENGTH || length < 1.0) {
 			return false;
 		}
-		// planks along the line, each topped out at the line's own height where it crosses that block: an incline
-		// rises in small steps, like stairs, so you walk up it without jumping
-		java.util.Map<BlockPos, Integer> spots = new java.util.LinkedHashMap<>();
-		int steps = (int)Math.ceil(length * 6.0);
+		while (up(owner) >= MOST) {
+			Line oldest = null;
+			for (Line line : LINES) {
+				if (line.stays() && line.owner().equals(owner)) {
+					oldest = line;
+					break;
+				}
+			}
+			ServerLevel there = oldest == null ? null : level.getServer().getLevel(oldest.dimension());
+			if (there == null) {
+				LINES.remove(oldest);
+				continue;
+			}
+			takeDown(there, oldest);
+		}
+		for (Map.Entry<BlockPos, Integer> spot : spots(from, to).entrySet()) {
+			BlockPos pos = spot.getKey();
+			if (level.getBlockState(pos).isAir() && level.getFluidState(pos).isEmpty()) {
+				level.setBlock(pos, BRIDGE.defaultBlockState().setValue(WebBridgeBlock.HEIGHT, spot.getValue()).setValue(WebBridgeBlock.STYLE, style),
+					Block.UPDATE_ALL);
+			}
+		}
+		LINES.add(new Line(level.dimension(), new Span(from, to, style), owner, Long.MAX_VALUE));
+		syncSpans(level);
+		level.playSound(null, to.x, to.y, to.z, SoundEvents.LEAD_TIED, SoundSource.PLAYERS, 1.0F, 1.3F);
+		level.sendParticles(ParticleTypes.ITEM_COBWEB, from.x, from.y, from.z, 6, 0.1, 0.1, 0.1, 0.02);
+		level.sendParticles(ParticleTypes.ITEM_COBWEB, to.x, to.y, to.z, 6, 0.1, 0.1, 0.1, 0.02);
+		return true;
+	}
+
+	/** How many walkable lines {@code owner} has up, in every world. */
+	static int up(UUID owner) {
+		int n = 0;
+		for (Line line : LINES) {
+			if (line.stays() && line.owner().equals(owner)) {
+				n++;
+			}
+		}
+		return n;
+	}
+
+	/**
+	 * The blocks a line from {@code from} to {@code to} runs through, each with the line's own height where it crosses it: an incline
+	 * rises in small steps, like stairs, so you walk up it without jumping.
+	 */
+	private static Map<BlockPos, Integer> spots(Vec3 from, Vec3 to) {
+		Map<BlockPos, Integer> spots = new java.util.LinkedHashMap<>();
+		int steps = (int)Math.ceil(from.distanceTo(to) * 6.0);
 		for (int i = 0; i <= steps; i++) {
 			Vec3 at = from.lerp(to, i / (double)steps);
 			BlockPos pos = BlockPos.containing(at.x, at.y - 0.01, at.z);
 			int height = net.minecraft.util.Mth.clamp((int)Math.ceil((at.y - pos.getY()) * 16.0), 1, 16);
 			spots.merge(pos.immutable(), height, Math::max);
 		}
-		for (java.util.Map.Entry<BlockPos, Integer> spot : spots.entrySet()) {
-			BlockPos pos = spot.getKey();
-			if (level.getBlockState(pos).isAir() && level.getFluidState(pos).isEmpty()) {
-				level.setBlock(pos, BRIDGE.defaultBlockState().setValue(WebBridgeBlock.HEIGHT, spot.getValue()).setValue(WebBridgeBlock.STYLE, style),
-					Block.UPDATE_ALL);
-				PLANKS.add(new Plank(level.dimension(), pos, clock + BRIDGE_TICKS));
+		return spots;
+	}
+
+	/** Whether a walkable line still runs through {@code pos}. */
+	private static boolean held(ServerLevel level, BlockPos pos) {
+		for (Line line : LINES) {
+			if (line.stays() && line.dimension() == level.dimension()
+				&& WebCut.distanceToSegment(Vec3.atCenterOf(pos), line.span().from(), line.span().to()) < 1.5 && spots(line.span().from(), line.span().to()).containsKey(pos)) {
+				return true;
 			}
 		}
-		LINES.add(new Line(level.dimension(), new Span(from, to, style), clock + BRIDGE_TICKS));
+		return false;
+	}
+
+	/** Now and then, from the plank itself: one whose line is gone (cut while its land was asleep) goes too. */
+	static void fray(ServerLevel level, BlockPos pos) {
+		if (!held(level, pos)) {
+			level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+			level.sendParticles(ParticleTypes.ITEM_COBWEB, pos.getX() + 0.5, pos.getY() + 0.1, pos.getZ() + 0.5, 2, 0.3, 0.05, 0.3, 0.0);
+		}
+	}
+
+	/** {@code line} comes down, planks and all (any in land that's asleep go once it wakes: {@link #fray}). */
+	private static void takeDown(ServerLevel level, Line line) {
+		LINES.remove(line);
+		if (line.stays()) {
+			for (BlockPos pos : spots(line.span().from(), line.span().to()).keySet()) {
+				if (com.jaymospowers.core.Loaded.made(level, pos) && level.getBlockState(pos).is(BRIDGE) && !held(level, pos)) {
+					level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+				}
+			}
+		}
 		syncSpans(level);
-		level.playSound(null, to.x, to.y, to.z, SoundEvents.LEAD_TIED, SoundSource.PLAYERS, 1.0F, 1.3F);
-		level.sendParticles(ParticleTypes.ITEM_COBWEB, from.x, from.y, from.z, 6, 0.1, 0.1, 0.1, 0.02);
-		level.sendParticles(ParticleTypes.ITEM_COBWEB, to.x, to.y, to.z, 6, 0.1, 0.1, 0.1, 0.02);
-		return true;
 	}
 
 	/** Strings a shock tripwire from {@code from} to {@code to} for {@code owner}. Returns false if it's too long or too short. */
@@ -162,7 +243,7 @@ public final class WebBridges {
 		if (length > TRIP_LENGTH || length < 1.0) {
 			return false;
 		}
-		Line line = new Line(level.dimension(), new Span(from, to, WebBridgeBlock.WEB), clock + TRIP_TICKS);
+		Line line = new Line(level.dimension(), new Span(from, to, WebBridgeBlock.WEB), owner.getUUID(), clock + TRIP_TICKS);
 		LINES.add(line);
 		TRIPS.add(new Trip(line, owner.getUUID()));
 		syncSpans(level);
@@ -213,7 +294,7 @@ public final class WebBridges {
 	}
 
 	/** The jolt: a spark through it, a moment's stun, stuck in web, and the line snaps. */
-	private static void spring(ServerLevel level, LivingEntity caught, java.util.UUID owner) {
+	private static void spring(ServerLevel level, LivingEntity caught, UUID owner) {
 		Vec3 at = caught.position().add(0.0, caught.getBbHeight() * 0.5, 0.0);
 		ServerPlayer stringer = level.getServer().getPlayerList().getPlayer(owner);
 		caught.hurtServer(level, stringer != null ? level.damageSources().indirectMagic(stringer, stringer) : level.damageSources().magic(), TRIP_DAMAGE);
@@ -239,19 +320,7 @@ public final class WebBridges {
 		if (found == null) {
 			return false;
 		}
-		LINES.remove(found);
-		Vec3 a = found.span().from(), b = found.span().to();
-		for (Iterator<Plank> it = PLANKS.iterator(); it.hasNext(); ) {
-			Plank plank = it.next();
-			if (plank.dimension() != level.dimension() || WebCut.distanceToSegment(Vec3.atCenterOf(plank.pos()), a, b) > 1.0) {
-				continue;
-			}
-			it.remove();
-			if (level.isLoaded(plank.pos()) && level.getBlockState(plank.pos()).is(BRIDGE)) {
-				level.setBlock(plank.pos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-			}
-		}
-		syncSpans(level);
+		takeDown(level, found);
 		return true;
 	}
 
@@ -290,6 +359,17 @@ public final class WebBridges {
 		} else {
 			level.setAttached(SPANS, spans);
 		}
+		List<Kept> kept = new ArrayList<>();
+		for (Line line : LINES) {
+			if (line.stays() && line.dimension() == level.dimension()) {
+				kept.add(new Kept(line.span().from(), line.span().to(), line.span().style(), line.owner()));
+			}
+		}
+		if (kept.isEmpty()) {
+			level.removeAttached(KEPT);
+		} else {
+			level.setAttached(KEPT, kept);
+		}
 	}
 
 	private static void tick(MinecraftServer server) {
@@ -308,26 +388,6 @@ public final class WebBridges {
 				if (level != null) {
 					syncSpans(level);
 				}
-			}
-		}
-		for (Iterator<Plank> it = PLANKS.iterator(); it.hasNext(); ) {
-			Plank plank = it.next();
-			if (clock < plank.until()) {
-				continue;
-			}
-			ServerLevel level = server.getLevel(plank.dimension());
-			if (level == null) {
-				it.remove();
-				continue;
-			}
-			if (!com.jaymospowers.core.Loaded.made(level, plank.pos())) {
-				continue; // wait for its chunk to come back
-			}
-			it.remove();
-			if (level.getBlockState(plank.pos()).is(BRIDGE)) {
-				level.setBlock(plank.pos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-				level.sendParticles(ParticleTypes.ITEM_COBWEB, plank.pos().getX() + 0.5, plank.pos().getY() + 0.1, plank.pos().getZ() + 0.5,
-					2, 0.3, 0.05, 0.3, 0.0);
 			}
 		}
 	}

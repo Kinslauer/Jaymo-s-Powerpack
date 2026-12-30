@@ -27,7 +27,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * (NPC fights 2) The blow-string runner every Z Fighter NPC throws its strings with: a tyrant or raider ({@link ZFighterRogue}),
- * a Galactic Patrolman ({@link ZFighterPatrol}) and a Z Fighter gifted villager ({@link ZFighterGift}). It was the rogue's own;
+ * a Farwatch's Patrolman ({@link ZFighterPatrol}) and a Z Fighter gifted villager ({@link ZFighterGift}). It was the rogue's own;
  * the rogue, the Patrolman and the gifted now share it. It sits in this package for the combo moves it reads
  * ({@link ZFighterCombo}); the shared brain is {@code core/brawl/Brawl}, whose rank it reads.
  * <p>

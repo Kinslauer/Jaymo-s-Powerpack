@@ -46,6 +46,7 @@ public final class Spared {
 		SparedRoll.register();
 		SparedStill.register();
 		SparedFaces.register();
+		SparedPrison.register();
 		ServerLivingEntityEvents.AFTER_DEATH.register(SparedLaw::slew);
 		ServerLifecycleEvents.SERVER_STARTED.register(SparedPlan::begin);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
@@ -57,6 +58,9 @@ public final class Spared {
 			SparedFoundry.clear();
 			SparedParley.clear();
 			SparedFaces.clear();
+			SparedEnd.clear();
+			SparedPrison.clear();
+			SparedWay.clear();
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Spared::tick);
 	}
@@ -67,10 +71,12 @@ public final class Spared {
 			return;
 		}
 		SparedKnown.tick(server);
+		SparedPrison.tick(server);
 		if (level.players().isEmpty()) {
 			SparedFolk.home();
 			SparedGate.home();
 			SparedFoundry.home();
+			SparedWay.clear();
 			return;
 		}
 		level.players().forEach(SparedBook::came);
@@ -83,7 +89,12 @@ public final class Spared {
 			SparedRoad.tick(level, land);
 			SparedFoundry.tick(level, land);
 			SparedParley.tick(level, land);
-			SparedRoll.tick(level, land);
+			if (!SparedEnd.open(level)) {
+				SparedRoll.tick(level, land);
+			}
+			SparedEnd.tick(level, land);
+			SparedPrison.gate(level, land);
+			SparedWay.tick(level, land);
 		}
 	}
 

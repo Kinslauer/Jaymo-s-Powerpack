@@ -36,6 +36,8 @@ final class ZFighterSpaceArt {
 			case ZFighterSpace.GIANT -> new Look(0xFF5A8FDA, 0xFF3563B0, 50, 0xFF0C1A38);
 			// the Black Reef: black living stone, split red over the star it ate
 			case ZFighterSpace.REEF -> new Look(0xFF1C1822, 0xFFC03A20, 14, 0xFF08060A);
+			// Dimmet: a dark ball, and you'd not know it was there
+			case ZFighterSpace.DIMMET -> new Look(0xFF17161C, 0xFF22202A, 30, 0xFF060608);
 			// Solmere: one pale land in a carved blue sea
 			case ZFighterSpace.SOLMERE -> new Look(0xFF2A7FB0, 0xFFE8DFC0, 34, 0xFF0A1E30);
 			// the Far Shore's: burning and frozen, all sea, green and red, glass, hide and bone, iron
@@ -55,6 +57,11 @@ final class ZFighterSpaceArt {
 
 	/** A world: the disc at ({@code cx}, {@code cy}) of radius {@code r}, lit from ({@code lightX}, {@code lightY}). */
 	static void world(GuiGraphicsExtractor graphics, int index, float cx, float cy, float r, float lightX, float lightY) {
+		com.jaymospowers.power.zfighter.outer.OuterWorld outer = com.jaymospowers.power.zfighter.outer.OuterWorld.of(index);
+		if (outer != null) {
+			outer(graphics, outer, cx, cy, r);
+			return;
+		}
 		if (index == ZFighterSpace.MAW) {
 			maw(graphics, cx, cy, r, lightX, lightY, System.currentTimeMillis() / 1000.0F);
 			return;
@@ -303,6 +310,26 @@ final class ZFighterSpaceArt {
 	}
 
 	/** A filled disc in one colour (rows of fills). */
+	/** One of the outer worlds: its low and high ground in patches, a sea or fire among them, and a shadow down one side. */
+	private static void outer(GuiGraphicsExtractor graphics, com.jaymospowers.power.zfighter.outer.OuterWorld world, float cx, float cy, float r) {
+		int size = Math.max(2, Math.round(r));
+		int[] of = world.colours();
+		boolean banded = world.kind == com.jaymospowers.power.zfighter.outer.OuterKind.GIANT;
+		for (int y = -size; y <= size; y++) {
+			for (int x = -size; x <= size; x++) {
+				double u = x / (double) r, v = y / (double) r, off = u * u + v * v;
+				if (off > 1.0) {
+					continue;
+				}
+				double wave = Math.sin(u * 4.1 + world.ordinal() * 2.3 + Math.sin(v * 3.7 + world.ordinal())) + Math.sin(v * 5.3 - u * 1.9 + world.ordinal() * 0.7);
+				int rgb = banded ? of[Math.hypot(u - 0.3, (v - 0.3) * 1.8) < 0.24 ? 2 : Math.sin(v * 9.0 + world.ordinal() + u * 0.8) > 0.0 ? 1 : 0] : wave < -0.75 ? of[2] : wave < 0.35 ? of[0] : wave > 1.55 ? of[3] : of[1];
+				double lit = Math.clamp(0.95 - 0.5 * (u + v) * 0.7 - 0.25 * off, 0.18, 1.0);
+				int px = Math.round(cx) + x, py = Math.round(cy) + y;
+				graphics.fill(px, py, px + 1, py + 1, 0xFF000000 | (int) ((rgb >> 16 & 0xFF) * lit) << 16 | (int) ((rgb >> 8 & 0xFF) * lit) << 8 | (int) ((rgb & 0xFF) * lit));
+			}
+		}
+	}
+
 	static void disc(GuiGraphicsExtractor graphics, float cx, float cy, float r, int colour) {
 		int top = Math.round(cy - r), bottom = Math.round(cy + r);
 		for (int y = top; y < bottom; y++) {

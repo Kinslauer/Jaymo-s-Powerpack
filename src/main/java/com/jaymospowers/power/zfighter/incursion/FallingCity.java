@@ -25,12 +25,15 @@ import net.minecraft.world.level.block.state.BlockState;
  * and its middle holds the world's heart ({@link Landing}).
  */
 final class FallingCity {
+	static final int LIVING = 0, DEAD = 1, STRIPPED = 2;
 	/** How far gone a living world's city is, of a dead one's. */
 	private static final float LIVING_RUIN = 0.4F;
 	private static final Map<String, BlockState> STATES = new ConcurrentHashMap<>();
 	private static final String[] PAINT = new String[]{"white", "light_gray", "cyan", "light_blue", "orange", "yellow", "brown", "red"};
 	private final WorldGenLevel level;
 	private final boolean ruined;
+	private final boolean stripped;
+	private boolean keepCamp;
 	private final int x0;
 	private final int z0;
 	private final int floor;
@@ -52,11 +55,12 @@ final class FallingCity {
 		"barrel[facing=up]"
 	};
 
-	/** {@code floor}: the height of its streets. */
-	FallingCity(WorldGenLevel level, int cityX, int cityZ, long seed, boolean ruined, int chunkX, int chunkZ, int floor) {
+	/** {@code floor}: the height of its streets. {@code style}: {@link #LIVING}, {@link #DEAD} or {@link #STRIPPED}. */
+	FallingCity(WorldGenLevel level, int cityX, int cityZ, long seed, int style, int chunkX, int chunkZ, int floor) {
 		this.floor = floor;
 		this.level = level;
-		this.ruined = ruined;
+		this.ruined = style == DEAD;
+		this.stripped = style == STRIPPED;
 		this.x0 = chunkX * 16;
 		this.z0 = chunkZ * 16;
 		this.dx = chunkX - cityX;
@@ -72,6 +76,8 @@ final class FallingCity {
 			this.square();
 		} else if (this.dx == 1 && this.dz == 0) {
 			this.landing();
+		} else if (this.stripped && this.dx == 0 && this.dz == -1) {
+			this.camp();
 		} else {
 			double far = Math.hypot(this.dx, this.dz);
 			int roll = this.random.nextInt(100);
@@ -127,11 +133,17 @@ final class FallingCity {
 
 	private void raw(int x, int y, int z, BlockState state, String said) {
 		this.pos.set(this.x0 + x, this.floor + y, this.z0 + z);
-		if (this.ruined && said.contains("leaves")) {
+		if (!this.keepCamp && (this.ruined || this.stripped) && said.contains("leaves")) {
 			return;
 		}
-		if (!said.equals("air")) {
-			float gone = this.ruined ? 1.0F : LIVING_RUIN;
+		if (!this.keepCamp && this.stripped && y > 0 && (said.contains("glass") || said.contains("door") || said.contains("bed[")
+			|| said.contains("lantern") || said.contains("carpet") || said.contains("torch") || said.contains("furnace")
+			|| said.contains("smoker") || said.contains("barrel") || said.contains("table") || said.contains("bookshelf")
+			|| said.contains("flower") || said.contains("water"))) {
+			return;
+		}
+		if (!this.keepCamp && !said.equals("air")) {
+			float gone = this.ruined ? 1.0F : this.stripped ? 0.72F : LIVING_RUIN;
 			long roll = mix(this.pos.getX(), this.pos.getY(), this.pos.getZ()) % 1000L;
 			boolean weak = said.contains("glass") || said.contains("door") || said.contains("bed[") || said.contains("lantern") || said.contains("carpet")
 				|| said.contains("torch");
@@ -141,6 +153,8 @@ final class FallingCity {
 
 			if (this.ruined && roll > 900L && !said.contains("[")) {
 				state = state(y > 0 ? (roll > 965L ? "cobweb" : "blackstone") : (roll > 960L ? "magma_block" : "cracked_stone_bricks"));
+			} else if (this.stripped && roll > 920L && !said.contains("[")) {
+				state = state(y > 0 ? "cobweb" : "gravel");
 			}
 		}
 
@@ -175,6 +189,10 @@ final class FallingCity {
 
 	private void chest(int x, int y, int z, String facing) {
 		this.set(x, y, z, "chest[facing=" + facing + "]");
+		if (this.stripped) {
+			// already picked clean by the raiders
+			return;
+		}
 		if (this.level.getBlockEntity(this.pos) instanceof Container chest) {
 			Item[] kinds = new Item[]{
 				Items.BREAD,
@@ -216,15 +234,17 @@ final class FallingCity {
 			}
 		}
 
-		for (int[] at : new int[][]{{4, 9}, {9, 4}}) {
-			this.street(at[0], 1, at[1], "polished_blackstone_wall");
-			this.street(at[0], 2, at[1], "dark_oak_fence");
-			this.street(at[0], 3, at[1], "dark_oak_fence");
-			this.street(at[0], 4, at[1], "lantern");
-		}
+		if (!this.stripped) {
+			for (int[] at : new int[][]{{4, 9}, {9, 4}}) {
+				this.street(at[0], 1, at[1], "polished_blackstone_wall");
+				this.street(at[0], 2, at[1], "dark_oak_fence");
+				this.street(at[0], 3, at[1], "dark_oak_fence");
+				this.street(at[0], 4, at[1], "lantern");
+			}
 
-		if (this.random.nextInt(4) == 0) {
-			this.car(this.random.nextBoolean());
+			if (this.random.nextInt(4) == 0) {
+				this.car(this.random.nextBoolean());
+			}
 		}
 	}
 
@@ -254,6 +274,72 @@ final class FallingCity {
 				if (d < 4.4) {
 					this.set(x, 0, z, d > 3.4 ? "magma_block" : "blackstone");
 				}
+			}
+		}
+	}
+
+	/** The raiders' salvage camp just off the square on a stripped world: tents, a fire, loot crates, and a lookout platform eyeing your world. */
+	private void camp() {
+		this.keepCamp = true;
+		try {
+			this.box(0, 0, 0, 10, 0, 10, "cobblestone");
+			// central soul campfire with stone seating
+			this.set(5, 1, 5, "soul_campfire[lit=true]");
+			this.set(3, 1, 5, "spruce_stairs[facing=east]");
+			this.set(7, 1, 5, "spruce_stairs[facing=west]");
+			// west tent (dark wool awning over fence poles)
+			for (int[] pole : new int[][]{{0, 0}, {3, 0}, {0, 3}, {3, 3}}) {
+				this.set(pole[0], 1, pole[1], "spruce_fence");
+				this.set(pole[0], 2, pole[1], "spruce_fence");
+			}
+			this.box(0, 3, 0, 3, 3, 3, "gray_wool");
+			this.box(1, 4, 1, 2, 4, 2, "black_wool");
+			// east tent
+			for (int[] pole : new int[][]{{7, 0}, {10, 0}, {7, 3}, {10, 3}}) {
+				this.set(pole[0], 1, pole[1], "spruce_fence");
+				this.set(pole[0], 2, pole[1], "spruce_fence");
+			}
+			this.box(7, 3, 0, 10, 3, 3, "gray_wool");
+			this.box(8, 4, 1, 9, 4, 2, "black_wool");
+			// salvage piles and supply chests
+			this.set(1, 1, 1, "iron_block");
+			this.set(2, 1, 1, "barrel[facing=up]");
+			this.salvageChest(8, 1, 1, "south", true);
+			this.salvageChest(1, 1, 2, "south", false);
+			// raised lookout scaffold on the south edge eyeing the world below
+			for (int y = 1; y <= 5; y++) {
+				this.set(3, y, 7, "spruce_fence");
+				this.set(7, y, 7, "spruce_fence");
+				this.set(3, y, 10, "spruce_fence");
+				this.set(7, y, 10, "spruce_fence");
+			}
+			this.box(3, 6, 7, 7, 6, 10, "spruce_planks");
+			for (int x = 3; x <= 7; x++) {
+				this.set(x, 7, 10, "iron_bars");
+			}
+			this.set(5, 7, 9, "cartography_table");
+			this.set(3, 7, 7, "lantern");
+			this.set(7, 7, 7, "lantern");
+		} finally {
+			this.keepCamp = false;
+		}
+	}
+
+	private void salvageChest(int x, int y, int z, String facing, boolean lookout) {
+		this.set(x, y, z, "chest[facing=" + facing + "]");
+		if (this.level.getBlockEntity(this.pos) instanceof Container chest) {
+			if (lookout) {
+				chest.setItem(0, new ItemStack(Items.SPYGLASS, 1));
+				chest.setItem(1, new ItemStack(Items.MAP, 2));
+			}
+			Item[] loot = new Item[]{
+				Items.IRON_INGOT, Items.GOLD_INGOT, Items.COPPER_INGOT, Items.EMERALD,
+				Items.COAL, Items.REDSTONE, Items.DIAMOND, Items.IRON_PICKAXE
+			};
+			for (int i = 0; i < 6; i++) {
+				Item pick = loot[this.random.nextInt(loot.length)];
+				int count = pick == Items.IRON_PICKAXE || pick == Items.DIAMOND ? 1 : 2 + this.random.nextInt(7);
+				chest.setItem(2 + this.random.nextInt(24), new ItemStack(pick, count));
 			}
 		}
 	}

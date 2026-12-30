@@ -424,6 +424,15 @@ public final class ReefWorld {
 		return level.addFreshEntity(drake) ? drake : null;
 	}
 
+	/** One has seen something away from the Reef, at {@code at}: it comes down for whoever's there, and goes again after {@code stays} ticks. */
+	public static void hunts(ServerLevel level, Vec3 at, int stays) {
+		ReefDrake drake = drakeNear(level, at, level.getRandom());
+		if (drake != null) {
+			drake.setAttached(ShellNights.GOES, level.getGameTime() + stays);
+			drake.raid(at);
+		}
+	}
+
 	/** The test hook's drake: right where it is asked for. */
 	public static void spawnDrakeAt(ServerLevel level, Vec3 at) {
 		ReefDrake drake = DRAKE.create(level, EntitySpawnReason.COMMAND);

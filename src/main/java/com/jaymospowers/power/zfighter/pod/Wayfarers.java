@@ -5,8 +5,11 @@ import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterPodTrip;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
+import com.jaymospowers.power.zfighter.farwatch.hold.Fold;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.jaymospowers.power.zfighter.incursion.Landing;
+import com.jaymospowers.power.zfighter.outer.Outer;
+import com.jaymospowers.power.zfighter.outer.OuterWorld;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -238,6 +241,11 @@ public final class Wayfarers {
 		return Boolean.TRUE.equals(KingdomsCompat.call("sailing.StarCrews", "stow", SHIP, false, ship));
 	}
 
+	/** {@code who}, in her world by her, is back on {@code ship}'s deck. */
+	public static boolean back(Entity ship, ServerPlayer who) {
+		return Boolean.TRUE.equals(KingdomsCompat.call("sailing.StarCrews", "board", new Class<?>[] {Entity.class, Vec3.class, List.class}, false, ship, ship.position(), List.of(who)));
+	}
+
 	/** Her hull is gone: alarms, and the time that's left to reach a hatch; then she falls to the nearest world with whoever is still aboard. */
 	private static void breaking(MinecraftServer server, ServerLevel space, Entity ship, Voyage voyage, List<ServerPlayer> people, int now) {
 		int left = voyage.breaksUp - now;
@@ -302,6 +310,10 @@ public final class Wayfarers {
 		@Override
 		public boolean fitted(PodModules.Kind kind) {
 			// (her engine throws a shield round her, and the one at the wheel fires what guns she has ahead)
+			if (kind == PodModules.Kind.WAYDIAL_DRIVE) {
+				// (built into her star engine)
+				return Boolean.TRUE.equals(ask("dial", SHIP, false, this.ship));
+			}
 			return kind == PodModules.Kind.SHIELD || kind == PodModules.Kind.KI_CANNON && ask("guns", SHIP, 0, this.ship) instanceof Integer n && n > 0;
 		}
 
@@ -367,7 +379,7 @@ public final class Wayfarers {
 	/** At the top of a world's sky she goes out into deep space, as a flyer or a pod does. */
 	private static void gate(MinecraftServer server, ServerLevel level, Entity ship, int now) {
 		boolean falling = Landing.on(level), home = level.dimension() == net.minecraft.world.level.Level.OVERWORLD;
-		int world = ZFighterSpace.indexOf(level.dimension());
+		int world = Outer.index(level, ship.getX());
 		if (!home && !falling && world == ZFighterSpace.HOME_INDEX) {
 			// (no way out to space from here)
 			return;
@@ -508,6 +520,18 @@ public final class Wayfarers {
 			player.resetFallDistance();
 		}
 		PodSpace.Result result = sim.tick(captain, craft, others);
+		if (sim.folds()) {
+			Vec3 waits = sim.podAt().subtract(up);
+			ask("put", new Class<?>[] {Entity.class, Vec3.class, float.class, int.class}, null, ship, waits, ship.getYRot(), 1);
+			for (ServerPlayer player : people) {
+				ServerPlayNetworking.send(player, PodSpace.end());
+				PodFlight.forget(player);
+			}
+			if (Fold.cross(server, ship, waits, new ArrayList<>(people))) {
+				voyage.sim = null;
+				return;
+			}
+		}
 		Vec3 at = sim.podAt(), nose = sim.nose();
 		int left = (int) Math.floor(sim.fuel() + 1.0E-6);
 		if (left != tank) {
@@ -600,6 +624,12 @@ public final class Wayfarers {
 			ServerLevel level = server.overworld();
 			Vec3 spot = SpaceFlight.homeSpot(at);
 			return new Sky(level, new Vec3(spot.x, Math.min(SpaceFlight.gateY(server), level.getMaxY()) - UNDER_TOP - size.y, spot.z));
+		}
+		OuterWorld outer = OuterWorld.of(index);
+		if (outer != null) {
+			ServerLevel level = Outer.level(server);
+			Vec3 in = level == null ? null : Outer.arrival(level, outer, at);
+			return in == null ? null : new Sky(level, new Vec3(in.x, Math.min(in.y, SpaceFlight.exitY(level) - UNDER_TOP - size.y), in.z));
 		}
 		ServerLevel level = server.getLevel(ZFighterSpace.DESTS[index].level());
 		if (level == null) {

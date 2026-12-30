@@ -48,6 +48,8 @@ public final class JoinedFolk {
 			case "CINDER" -> "black";
 			case "VERDANT" -> "green";
 			case "SOLMERE" -> "yellow";
+			case "SPARED_EAST" -> "blue";
+			case "SPARED_WEST" -> "brown";
 			default -> "gray";
 		};
 	}
@@ -63,6 +65,14 @@ public final class JoinedFolk {
 	 * Null without MCA.
 	 */
 	public static @Nullable LivingEntity spawn(ServerLevel level, Vec3 at, float yaw, boolean female, boolean lord, String world, String name, CompoundTag look) {
+		// (the two who led the halves of the Spared lead them still)
+		boolean spared = world.startsWith("SPARED_"), east = world.equals("SPARED_EAST");
+		CompoundTag led = spared && lord && McaCompat.LOADED ? com.jaymoskingdoms.spared.SparedKnown.led(level.getServer(), east, name) : new CompoundTag();
+		if (!led.isEmpty()) {
+			female = led.getBooleanOr("female", female);
+			name = led.getStringOr("name", name);
+			look = led.getCompoundOrEmpty("look");
+		}
 		PathfinderMob mob = McaCompat.LOADED ? McaBridge.tagged(level, at, yaw, female, TAG) : null;
 		if (mob == null) {
 			return null;
@@ -79,6 +89,8 @@ public final class JoinedFolk {
 			int n = Math.floorMod(mob.getName().getString().hashCode(), 1 << 16);
 			if (world.equals("WROTH")) {
 				McaCompat.look(v, java.util.Map.of(), "jaymoskingdoms:skins/clothing/wroth/" + (lord ? "ruler_" + n % RULERS : "crew_" + n % CREW) + ".png");
+			} else if (spared) {
+				McaCompat.look(v, java.util.Map.of(), "jaymoskingdoms:skins/clothing/spared/" + (lord ? east ? "lord" : "head" : (east ? "east_" : "west_") + n % CREW) + ".png");
 			} else if (lord) {
 				McaCompat.look(v, java.util.Map.of(), "jaymoskingdoms:skins/clothing/" + (female ? "lady/" : "lord/") + colour(world) + "_" + n % FINE + ".png");
 			}

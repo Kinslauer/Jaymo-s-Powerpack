@@ -60,6 +60,7 @@ public final class Ferry {
 
 	static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(Ferry::tick);
+		Evacuation.init();
 	}
 
 	/** The share of its people still on the one falling on {@code world}, as breaking it weighs. */
@@ -68,7 +69,7 @@ public final class Ferry {
 	}
 
 	/** How many have been got off the one falling on {@code world}. */
-	private static int lifted(MinecraftServer server, int world) {
+	static int lifted(MinecraftServer server, int world) {
 		Falls.Fall fall = Falls.on(server, world);
 		return fall == null ? 0 : fall.lifted();
 	}
@@ -111,7 +112,7 @@ public final class Ferry {
 
 	private static void aboard(MinecraftServer server, ServerLevel level, ServerPlayer player, PodEntity ship, int world) {
 		int room = ship.peopleMost() - ship.people();
-		List<Mob> running = level.getEntitiesOfClass(Mob.class, ship.getBoundingBox().inflate(FAR * 2.0), m -> m.isAlive() && m.entityTags().contains(TAG));
+		List<Mob> running = level.getEntitiesOfClass(Mob.class, ship.getBoundingBox().inflate(FAR * 2.0), m -> m.isAlive() && m.entityTags().contains(TAG) && !m.entityTags().contains(Evacuation.LED));
 		for (Mob one : running) {
 			if (room > 0 && one.distanceTo(ship) < GETS_IN) {
 				level.playSound(null, ship.getX(), ship.getY(), ship.getZ(), SoundEvents.IRON_DOOR_OPEN, SoundSource.NEUTRAL, 0.8F, 1.2F);
@@ -132,7 +133,7 @@ public final class Ferry {
 	}
 
 	/** One more out of the ruins. */
-	private static void comes(ServerLevel level, PodEntity ship) {
+	static @Nullable Mob comes(ServerLevel level, PodEntity ship) {
 		RandomSource random = level.getRandom();
 		for (int i = 0; i < 6; i++) {
 			double a = random.nextDouble() * Math.PI * 2.0, r = Mth.lerp(random.nextDouble(), NEAR, FAR);
@@ -144,9 +145,11 @@ public final class Ferry {
 				// (cleared away with everything else there when it's over)
 				one.addTag(Landing.TAG);
 				one.getNavigation().moveTo(ship, WALK);
+				return one;
 			}
-			return;
+			return null;
 		}
+		return null;
 	}
 
 	private static @Nullable Entity person(ServerLevel level, Vec3 at, String tag) {

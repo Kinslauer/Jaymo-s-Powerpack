@@ -32431,3 +32431,100 @@ Townsfolk on the Overworld now recognize when four worlds have been lost and the
 - When that one stands up to speak they're shot from the rocks to the west. Stand between them and the rocks and you're hit instead, and they live. Each side is sure it was the other. If nobody asks for the talks for twelve days they're held without you, and it goes the same way.
 - Climb to where it came from for a spent case and a trail of prints, and at the end of it is the one who was paid. They shoot at where you were, so keep moving, and give up when they're nearly beaten. What they have to tell, or what they had in their pocket, goes to both leaders.
 - Built and checked by the test server; not played.
+
+## 0.27.57 (2026-12-30): dark noons under the black shell (#4450)
+
+- With Powers' black shell over the sky (the Reef King come for our sun), the light under it goes down with it, by day too, and so does the sky light a shader pack is handed: with the sky all shut, noon is about as dark as midnight.
+- Classes: `DarkNights`, `PowersCompat`.
+- Built; not played.
+
+## 0.27.58 (2026-12-30): The Spared: the Roll calls you up, and gets stolen (#4454)
+
+- Sign the Roll and every few days one of the watch tells you your name's come up: the road's yours to clear, for pay. Turn it down once and it's written down; twice and you're off the list and wanted.
+- A few days after anybody signs, the list is stolen, and whoever has it sells the names. Expect callers outside the city, two at a time, until one of them turns out to have the list. The clerk pays well for it back; the free town burns it, and then nobody's name is on anything.
+- Built and checked by the test server; not played.
+
+## 0.27.59 (2026-12-30): The Spared: the odd reports, the ones under the line, and the Still (#4455)
+
+- Four reports that can't all be true turn up on the board behind the free town's war table as things happen. Read three, show the letter to both leaders, and either can be asked who else was there when the line came down.
+- Let the city's seer into your head (a shut eye keeps them out, so take it off), get the free town's leader to do the same, and then ask both to put on a battle over the crater. Nobody's hurt in it, and most of those below go up to watch.
+- Down the stair on the crater's west side are the ones who've kept the war going, in the faces of people you know from that land, until you hurt them. The eldest holds the Still: step off the line it draws, or your gift goes quiet until somebody cures it.
+- Beaten, the eldest talks, and hands over the Still. There's only the one and it can't be made. Hold it up at somebody gifted and theirs goes quiet, after which it rests ten minutes. The free town's healer knows what wakes a gift.
+- Built and checked by the test server; not played.
+
+## 0.27.60 (2026-12-30): the Patrol's uniforms, one for each rank (#4463)
+
+- **Five uniforms** (Andy's picks, 2026-12-29, "add more depth to the outfits ... and the outfits change with rank"): the Rookie's old suit and white plate in its four colours with the Farwatch's star-iron pin, the Officer's pale plate over charcoal with a short tabard and forearm guards (blue), the Sergeant's with layered shoulders, shin guards and a longer tabard (green), the Inspector's long watch coat under a plate collar with a baldric (gold), the Commander's (his second ask: "the rookie plate in black with the larger pauldrons ... but the half jacket style") black plate over a half jacket that stops at the belt, edged in red, with three-layer shoulders and light in their cracks.
+- Each is a suit and raised pieces over it (`PatrolUniformLayer`, `kingdoms/tools/gen_patrol_uniforms.py`), on patrolmen and players alike. The cloth gives way to the legs and hangs straight when you crouch, and real armour takes off the pieces it covers.
+- `PatrolUniforms.dress` puts a villager or a player in one. For a player it is their clothing, so a tailor can change it.
+- Built; the look was checked in a render of the model files, not in the game.
+
+## 0.27.61 (2026-12-30): No freeze when you arrive somewhere new (#4473)
+
+- Coming out in another world whose land hadn't been made yet could freeze the whole server for half a minute, since a Wayfarer's road was looked for underfoot before there was any ground. Now it waits for the ground.
+- Reason only. Tried on a test server; not played.
+
+## 0.27.62 (2026-12-30): The Spared: how it ends (#4456)
+
+- With whoever was under the line dealt with, the two in charge wait at the field. Everybody who's worked for either side has to come to the table, and there you both say what happens now, and have to say the same: one land under somebody both trust, the Roll over all of it, the two rules over all of it, or two halves that leave each other be. It's a scene, and it's only decided once.
+- It stays that way: who goes for whom, whether the gate wants papers, whether the machines shoot, who walks the free town, and what everybody has to say about it. If you promised those below their trees, there are saplings in the crater and somebody minding them.
+- Leave it long enough after the shot and the east sends its champion to the free town: a head and a half taller than anybody, hits like a giant and mends like a beast. Set him alight, or use the Still on him, and he doesn't.
+- Built and checked by the test server; not played.
+
+## 0.27.63 (2026-12-30): whom the Farwatch's Patrol would have (#4474)
+
+- `PatrolFolk` tells Powers who in a town would do for the Patrol: free to leave, of no ill temper, and one in four of those; and whether a player rules where they live.
+
+## 0.27.64 (2026-12-30): a new start: recruited into the Farwatch's Patrol (#4474)
+
+- **Recruited into the Patrol** is on the life story's "what sets you on the road" page, open to everybody from the first game, whatever you're born as and whatever power you have (Andy, 2026-12-29: "after being recruited in the life story"). Marked Fair, with a silver coin in your pocket. A sergeant who's allowed three asked you to be the third.
+- You wake in a bunk in the Farwatch's rock, and wake there again if you die until you've slept in a bed of your own. Anybody in your party who takes the same road wakes at the next bunk.
+- What you're after is eight arrests: a Sergeant's stripes. Needs Jaymo's Powers.
+
+## 0.27.65 (2026-12-30): The Spared: the prison, and the piece it takes with it (#4460)
+
+- Beaten down by the east's watch or its machines, you're carried off instead of killed. The prison hangs on the edge of the Guttering, and its gate stands in the north of the east's land with nothing behind it. Walk through that gate and you're inside too.
+- Everything you carry is taken, your gift goes quiet, and you're in a cell. A last shot hidden on you breaks the lock: look at the door and let it off. With none, the old one in the next cell has another for you once the watch are bored of you (knock on the loose brick).
+- Out in the yard there's the watch and their warden, a store with your things in it, two more cells to open besides the old one's, and four stones that hold the gate shut. They break with bare hands. The people you let out fight beside you, and one who dies there stays dead. If the old one's gone, the shot is still behind the loose brick.
+- With the last stone the gate goes, and it takes a piece of the country with it: a torn hole where the gate stood, with bits of the ground hanging over it, there for good. There's no prison after that, and whoever you let out lives in the free town.
+- Or sit it out. After ten minutes they put you back outside, and you're not wanted any more.
+- However badly off you were, you arrive on your feet with your cuts closed. Beaten down inside, you wake back in the cell. The stones you broke stay broken.
+- Reason only. Built and checked by the test server; not played.
+
+## 0.27.66 (2026-12-30): The Spared's two lords on the joined land (#4462)
+
+- The two halves of the Spared on Pangaea are led by whoever led them on the Spared, with the same names and faces, if they lived. Kill one there and it's somebody new after them. Their people wear what they wore at home.
+- Reason only. Built and checked by the test server; not played.
+
+## 0.27.67 (2026-12-30): The Spared: which way everybody is (#4465)
+
+- You can come out anywhere on the Spared, and its people all live in one stretch of it. Now you see smoke, and which way it lies, a few seconds after you come and every half a minute till you've found the city or the free town. After that, once each time you come.
+- Reason only. Built and checked by the test server; not played.
+
+## 0.27.68 (2026-12-30): Townsfolk talk for stripped worlds (#4403)
+
+When a stripped world hangs over the Overworld, townsfolk asked whether anyone lives there (`SkyTalk`) now describe bare grey rock picked clean, tiny camp lamps on the rim, and a glint of a lookout's lens watching down.
+
+## 0.27.69 (2026-12-30): Wreath Suit: the mask (#4496)
+
+- The Wreath Suit's description says how to take its new mask off (it comes with Powers).
+
+## 0.27.70 (2026-12-30): Wreath Suit: the mask (#4496)
+
+- The Wreath Suit's description says how to take its new mask off (it comes with Powers).
+
+## 0.27.71 (2026-12-30): Three more powers on a wreath's skill bar (#4498)
+
+- Light Bolts, Shield of Light and Slip Aside, with any sigil wreath (they come with Powers).
+- Built; not played.
+
+## 0.27.72 (2026-12-30): a Waydial drive in a star engine (#4503)
+
+- A star engine takes one of Jaymo's Powers' Waydial drives: use it on the engine, ashore or aboard. Sneak with an empty hand to take it out
+  again. Breaking the engine gives both back, and a ship raised from plans round it keeps it.
+- Built; not played.
+
+## 0.27.73 (2026-12-30): faces and clothes for the Farwatch's hold (#4505)
+
+- Work clothes of our own for a clerk, a Snuffer, a medic and a hand of the Farwatch's hold, four of each, for Jaymo's Powers to put its people in.
+- Built; not played.

@@ -88,6 +88,16 @@ public final class PodLoot {
 		give(player, PodParts.itemOf(PodPart.TANK, random.nextFloat() < WORN_SHARE));
 	}
 
+	/** A trader's ship wrecked an hour ago gone through: plates, a tank, a can of fuel, and what was in the strongbox. */
+	public static void wreck(ServerPlayer player, RandomSource random) {
+		for (int i = 1 + random.nextInt(2); i > 0; i--) {
+			give(player, PodParts.itemOf(PodPart.PLATE, random.nextFloat() < WORN_SHARE));
+		}
+		give(player, PodParts.itemOf(PodPart.TANK, random.nextFloat() < WORN_SHARE));
+		give(player, new ItemStack(PodFuel.FUEL_CAN));
+		give(player, new ItemStack(Items.EMERALD, 6 + random.nextInt(9)));
+	}
+
 	/** A beaten raider's wreckage: scrap and blaze powder. */
 	static void raider(ServerPlayer player, boolean chief) {
 		give(player, PodParts.scrapOf(null, RAIDER_SCRAP));

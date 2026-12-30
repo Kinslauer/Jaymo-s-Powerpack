@@ -307,6 +307,23 @@ public final class ZFighterRaiders {
 		}
 	}
 
+	/** An outlaw out in deep space, after {@code target} ({@code outer.OuterTroubles}): a chief or one of his men, called {@code name}. */
+	public static void outlaw(ServerLevel level, Vec3 at, boolean chief, Component name, String tag, ServerPlayer target, java.util.function.Consumer<ZFighterRogue> before) {
+		ZFighterRogue raider = raider(level, at.x, at.y, at.z, chief, 0, tag, before);
+		if (raider != null) {
+			raider.setCustomName(name);
+			raider.setNoGravity(true);
+			raider.setTarget(target);
+		}
+	}
+
+	/** {@code player} has brought in somebody the Patrol wanted: one more to their name, if they're of the Patrol. */
+	public static void broughtIn(ServerPlayer player, Component name) {
+		if (ZFighterPatrol.member(player)) {
+			ZFighterPatrol.countArrest(player, name, false);
+		}
+	}
+
 	/** Every second: raiders go for the town; a beaten band leaves one pod; a band out of time flies off. */
 	private static void bands() {
 		for (Iterator<Band> it = BANDS.iterator(); it.hasNext();) {

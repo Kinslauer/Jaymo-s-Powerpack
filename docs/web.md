@@ -5,6 +5,29 @@ of each arc, and get a boost if you let go on the upswing. You keep that speed i
 fire again mid-air to chain swings. Three utility webs round out the kit. Accent colour `0xE0303A`; the icon is a
 cobweb.
 
+## Windows, sealed doors, aimed shots, the bite and the looks (Andy's "Silk and fire picks", built; not played)
+
+- **Windows (`WebSmash`, `WebSmashClient`):** a Zip or a fast swing goes through glass where the body goes and keeps most
+  of its speed; anything harder stops it and is left cracked. Never on claimed land or with mob griefing off.
+- **Ground (`WebGroundClear`):** low and fast, the web draws in just enough to carry the swing over the ground. Sneak
+  lets it out. A Zip pressed on the danger sense's tingle counts as a dodge (`WebSenseCue.take`).
+- **View (`WebView`, `TurnedView`):** first person leans toward the web, turns over on ceilings, goes round once with a
+  flip. Three switches in Settings; reduced motion turns them off.
+- **Seals (`WebSeals`):** a tapped Web Shot webs a door, gate, chest, lever or button as it stands, or hangs a dropped item
+  on the wall. A blade or fire clears it, bare hands take three punches, and it frays after five minutes.
+- **Where a shot lands (`WebShotAim`):** legs root, the face blinds, and a full charge throws the target into the nearest
+  wall.
+- **Catching (`WebCatch`, entity tag `web_catch`):** Yank at a bomb, splash potion or lit TNT in the air catches it, swings it
+  round once and throws it back.
+- **Weblines stay (`WebBridges`):** walkable lines are saved and last until cut or burnt, six a player; the seventh takes the
+  oldest down. Shock tripwires still go after five minutes.
+- **Shooters load themselves (`WebShooters.refill`)** from cartridges in the pack.
+- **The bite (`SpiderBite`):** a crater spider's bite takes three minutes to wake Web (`TURNS`), the wall-cling and the sense
+  coming halfway (`SENSES`). **The trace (`WebSymbioteTrace`):** lightning wakes a shed symbiote's trace as the white one.
+- **Looks:** the Long Coat (`LongCoatCloth` bends its skirts) and Wide-Brimmed Hat are ordinary Costume Table pieces.
+  Shooters have five shapes in any dye (`WebShooterLooks`), kept in `WebShooters.Load.look`; `WebShooterShapes` holds
+  the boxes and `tools/gen_web_shooters.py` paints from them.
+
 ## The Web track: ledges, glide kick, hanging, perch, silent takedown, fear, cloth capes (`web-track`)
 Andy picked these mechanics after seeing another mod's bat-themed moves: ideas only, all written fresh here.
 - **Ledge launch:** `WebLedge.launch` looks at the Zip's face: a side face with a free two-block gap above a solid top

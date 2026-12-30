@@ -1,0 +1,487 @@
+{
+  "speaker": "talk.jaymoskingdoms.spared.name.lord",
+  "color": "C8D0DA",
+  "start": "open",
+  "marks": {
+    "here": {
+      "ahead": -4,
+      "side": -0.9,
+      "face": 0
+    },
+    "second": {
+      "ahead": -4,
+      "side": 1.0,
+      "face": 0
+    },
+    "easts": {
+      "ahead": 0,
+      "side": 6,
+      "face": -90
+    },
+    "wests": {
+      "ahead": 0,
+      "side": -6,
+      "face": 90
+    },
+    "line_e": {
+      "ahead": 3.4,
+      "side": 1.2,
+      "face": -90
+    },
+    "line_w": {
+      "ahead": 3.4,
+      "side": -1.2,
+      "face": 90
+    },
+    "off_e": {
+      "ahead": 4,
+      "side": 9,
+      "face": 90
+    },
+    "off_w": {
+      "ahead": 4,
+      "side": -9,
+      "face": -90
+    }
+  },
+  "cast": {
+    "you": {
+      "at": "here"
+    },
+    "ally": {
+      "at": "second",
+      "maybe": true
+    },
+    "lord": {
+      "at": "easts",
+      "name": "talk.jaymoskingdoms.spared.name.lord"
+    },
+    "head": {
+      "at": "wests",
+      "name": "talk.jaymoskingdoms.spared.name.head"
+    }
+  },
+  "nodes": {
+    "open": {
+      "play": [
+        {
+          "do": "shot",
+          "kind": "high",
+          "on": "lord",
+          "with": "head"
+        },
+        {
+          "do": "pause",
+          "ticks": 30
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "lord",
+          "with": "head"
+        },
+        {
+          "do": "say",
+          "who": "lord",
+          "line": "story.jaymoskingdoms.spared_ending.first",
+          "names": [
+            "head"
+          ]
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "head",
+          "with": "lord"
+        },
+        {
+          "do": "say",
+          "who": "head",
+          "line": "story.jaymoskingdoms.spared_ending.second",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "two",
+          "on": "lord",
+          "with": "head"
+        },
+        {
+          "do": "say",
+          "who": "lord",
+          "line": "story.jaymoskingdoms.spared_ending.faces"
+        },
+        {
+          "do": "face",
+          "who": "head",
+          "at": "you"
+        },
+        {
+          "do": "face",
+          "who": "lord",
+          "at": "you",
+          "together": true
+        },
+        {
+          "do": "shot",
+          "kind": "over",
+          "on": "head",
+          "with": "you"
+        },
+        {
+          "do": "say",
+          "who": "head",
+          "line": "story.jaymoskingdoms.spared_ending.yours"
+        }
+      ],
+      "by": "lord",
+      "say": "story.jaymoskingdoms.spared_ending.ask",
+      "shot": "shoulder",
+      "replies": [
+        {
+          "text": "story.jaymoskingdoms.spared_ending.r.one",
+          "to": "one"
+        },
+        {
+          "text": "story.jaymoskingdoms.spared_ending.r.east",
+          "to": "east"
+        },
+        {
+          "text": "story.jaymoskingdoms.spared_ending.r.west",
+          "to": "west"
+        },
+        {
+          "text": "story.jaymoskingdoms.spared_ending.r.split",
+          "to": "split"
+        }
+      ],
+      "both": true,
+      "torn": "torn"
+    },
+    "torn": {
+      "by": "head",
+      "say": "story.jaymoskingdoms.spared_ending.torn",
+      "shot": "shoulder",
+      "replies": [
+        {
+          "text": "story.jaymoskingdoms.spared_ending.r.one",
+          "to": "one"
+        },
+        {
+          "text": "story.jaymoskingdoms.spared_ending.r.east",
+          "to": "east"
+        },
+        {
+          "text": "story.jaymoskingdoms.spared_ending.r.west",
+          "to": "west"
+        },
+        {
+          "text": "story.jaymoskingdoms.spared_ending.r.split",
+          "to": "split"
+        }
+      ],
+      "both": true,
+      "torn": "torn"
+    },
+    "one": {
+      "result": "one",
+      "play": [
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "lord",
+          "with": "you"
+        },
+        {
+          "do": "say",
+          "who": "lord",
+          "line": "story.jaymoskingdoms.spared_ending.one.lord",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "head",
+          "with": "you"
+        },
+        {
+          "do": "say",
+          "who": "head",
+          "line": "story.jaymoskingdoms.spared_ending.one.head"
+        },
+        {
+          "do": "walk",
+          "who": "lord",
+          "to": "line_e",
+          "face": "head"
+        },
+        {
+          "do": "walk",
+          "who": "head",
+          "to": "line_w",
+          "face": "lord",
+          "together": true
+        },
+        {
+          "do": "shot",
+          "kind": "two",
+          "on": "lord",
+          "with": "head",
+          "after_all": true
+        },
+        {
+          "do": "pause",
+          "ticks": 16
+        },
+        {
+          "do": "act",
+          "who": "head",
+          "pose": "hold_out"
+        },
+        {
+          "do": "act",
+          "who": "lord",
+          "pose": "hand_on_shoulder",
+          "wait": 10
+        },
+        {
+          "do": "pause",
+          "ticks": 30
+        },
+        {
+          "do": "say",
+          "who": "head",
+          "line": "story.jaymoskingdoms.spared_ending.one.last",
+          "names": [
+            "lord"
+          ]
+        },
+        {
+          "do": "shot",
+          "kind": "high",
+          "on": "lord",
+          "with": "head"
+        },
+        {
+          "do": "pause",
+          "ticks": 30
+        },
+        {
+          "do": "dark",
+          "ticks": 26
+        }
+      ],
+      "end": true
+    },
+    "east": {
+      "result": "east",
+      "play": [
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "head",
+          "with": "you"
+        },
+        {
+          "do": "act",
+          "who": "head",
+          "pose": "hang_head"
+        },
+        {
+          "do": "pause",
+          "ticks": 24
+        },
+        {
+          "do": "say",
+          "who": "head",
+          "line": "story.jaymoskingdoms.spared_ending.east.head",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "lord",
+          "with": "head"
+        },
+        {
+          "do": "say",
+          "who": "lord",
+          "line": "story.jaymoskingdoms.spared_ending.east.lord"
+        },
+        {
+          "do": "shot",
+          "kind": "two",
+          "on": "head",
+          "with": "lord"
+        },
+        {
+          "do": "walk",
+          "who": "head",
+          "to": "off_w",
+          "face": "away"
+        },
+        {
+          "do": "say",
+          "who": "head",
+          "line": "story.jaymoskingdoms.spared_ending.east.last",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "back",
+          "on": "lord"
+        },
+        {
+          "do": "pause",
+          "ticks": 24
+        },
+        {
+          "do": "dark",
+          "ticks": 26
+        }
+      ],
+      "end": true
+    },
+    "west": {
+      "result": "west",
+      "play": [
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "lord",
+          "with": "you"
+        },
+        {
+          "do": "pause",
+          "ticks": 20
+        },
+        {
+          "do": "say",
+          "who": "lord",
+          "line": "story.jaymoskingdoms.spared_ending.west.lord",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "head",
+          "with": "lord"
+        },
+        {
+          "do": "say",
+          "who": "head",
+          "line": "story.jaymoskingdoms.spared_ending.west.head"
+        },
+        {
+          "do": "shot",
+          "kind": "two",
+          "on": "lord",
+          "with": "head"
+        },
+        {
+          "do": "act",
+          "who": "lord",
+          "pose": "bow"
+        },
+        {
+          "do": "walk",
+          "who": "lord",
+          "to": "off_e",
+          "face": "away"
+        },
+        {
+          "do": "say",
+          "who": "lord",
+          "line": "story.jaymoskingdoms.spared_ending.west.last",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "back",
+          "on": "head"
+        },
+        {
+          "do": "pause",
+          "ticks": 24
+        },
+        {
+          "do": "dark",
+          "ticks": 26
+        }
+      ],
+      "end": true
+    },
+    "split": {
+      "result": "split",
+      "play": [
+        {
+          "do": "shot",
+          "kind": "two",
+          "on": "lord",
+          "with": "head"
+        },
+        {
+          "do": "pause",
+          "ticks": 16
+        },
+        {
+          "do": "say",
+          "who": "lord",
+          "line": "story.jaymoskingdoms.spared_ending.split.lord"
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "head",
+          "with": "lord"
+        },
+        {
+          "do": "say",
+          "who": "head",
+          "line": "story.jaymoskingdoms.spared_ending.split.head"
+        },
+        {
+          "do": "act",
+          "who": "lord",
+          "pose": "bow"
+        },
+        {
+          "do": "act",
+          "who": "head",
+          "pose": "bow",
+          "together": true
+        },
+        {
+          "do": "walk",
+          "who": "lord",
+          "to": "off_e",
+          "face": "away",
+          "after_all": true
+        },
+        {
+          "do": "walk",
+          "who": "head",
+          "to": "off_w",
+          "face": "away",
+          "together": true
+        },
+        {
+          "do": "shot",
+          "kind": "high",
+          "on": "lord",
+          "with": "head",
+          "together": true
+        },
+        {
+          "do": "pause",
+          "ticks": 30
+        },
+        {
+          "do": "dark",
+          "ticks": 26
+        }
+      ],
+      "end": true
+    }
+  }
+}

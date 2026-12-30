@@ -3,6 +3,7 @@ package com.jaymospowers.power.zfighter.farshore;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.power.zfighter.SpaceFlight;
+import com.jaymospowers.power.zfighter.galaxy.Galaxy;
 import com.jaymospowers.power.zfighter.hollow.Hollow;
 import com.jaymospowers.power.zfighter.others.OtherSun;
 import com.mojang.serialization.Codec;
@@ -114,33 +115,25 @@ public final class FarShore {
 		return ShoreWorld.of(entity.level()) != null || entity.level().dimension() == SpaceFlight.DEEP_SPACE && over(entity.position());
 	}
 
-	/** The galaxies of deep space: ours, this one, the Black Reef's, which has no sun ({@link Hollow}), and one for each of the other Overworlds ({@link OtherSun}). */
-	private static final int OURS = 0, SHORE = 1, REEF = 2, OTHERS = 3;
-
-	private static int galaxy(Vec3 at) {
-		OtherSun other = OtherSun.at(at);
-		return over(at) ? SHORE : Hollow.over(at) ? REEF : other != null ? OTHERS + other.ordinal() : OURS;
-	}
-
 	/** The sun {@code at} is by (in the Reef's galaxy, one too far off to matter), how big it is, and how near its middle it burns. */
 	public static Vec3 sun(Vec3 at) {
 		OtherSun other = OtherSun.at(at);
-		return over(at) ? SUN : Hollow.over(at) ? Hollow.NO_SUN : other != null ? other.sun : SpaceFlight.SUN;
+		return over(at) ? SUN : Hollow.over(at) ? Hollow.NO_SUN : other != null ? other.sun : Galaxy.at(at).fresh() ? Galaxy.at(at).centre() : SpaceFlight.SUN;
 	}
 
 	public static double sunRadius(Vec3 at) {
 		OtherSun other = OtherSun.at(at);
-		return over(at) ? SUN_RADIUS : other != null ? other.sunRadius() : SpaceFlight.SUN_RADIUS;
+		return over(at) ? SUN_RADIUS : other != null ? other.sunRadius() : Galaxy.at(at).fresh() ? Galaxy.at(at).sunRadius() : SpaceFlight.SUN_RADIUS;
 	}
 
 	public static double sunHeat(Vec3 at) {
 		OtherSun other = OtherSun.at(at);
-		return over(at) ? SUN_HEAT : other != null ? other.sunHeat() : SpaceFlight.SUN_HEAT;
+		return over(at) ? SUN_HEAT : other != null ? other.sunHeat() : Galaxy.at(at).fresh() ? Galaxy.at(at).sunRadius() * 1.45 : SpaceFlight.SUN_HEAT;
 	}
 
 	/** Whether {@code a} and {@code b} are in the same galaxy. */
 	public static boolean together(Vec3 a, Vec3 b) {
-		return galaxy(a) == galaxy(b);
+		return Galaxy.at(a) == Galaxy.at(b);
 	}
 
 	/** The end of the tear on {@code at}'s side. */
@@ -153,6 +146,9 @@ public final class FarShore {
 		if (together(from, to)) {
 			return to;
 		}
+		if (Galaxy.dark(from, to)) {
+			return Galaxy.steer(from, to);
+		}
 		OtherSun out = OtherSun.at(from), in = OtherSun.at(to);
 		return over(from) ? FAR : Hollow.over(from) ? Hollow.FAR : out != null ? out.far : over(to) ? NEAR : in != null ? in.near : Hollow.NEAR;
 	}
@@ -161,6 +157,9 @@ public final class FarShore {
 	public static double way(Vec3 from, Vec3 to) {
 		double far = 0.0;
 		while (!together(from, to)) {
+			if (Galaxy.dark(from, to)) {
+				return far + Galaxy.far(from, to);
+			}
 			Vec3 gate = toward(from, to);
 			far += from.distanceTo(gate);
 			Vec3 other = OtherSun.other(gate);
@@ -179,6 +178,11 @@ public final class FarShore {
 	/** Whether it's open. */
 	public static boolean open() {
 		return open;
+	}
+
+	/** Whether it's shut, as far as this side knows (the server, or a client as last told). */
+	public static boolean shut() {
+		return !open || !seen;
 	}
 
 	/** (Client) Whether it's open, as last told. */
@@ -300,10 +304,10 @@ public final class FarShore {
 		}
 	}
 
-	/** Anyone still out there with the way shut wakes at home. (Whoever flies a pod or a ship is put out by our end of it, ship and all: {@code pod.PodSpace}.) */
+	/** Anyone still out there with the way shut wakes at home, unless they flew there across the dark and can fly back ({@link Galaxy}). (Whoever flies a pod or a ship is put out by our end of it, ship and all: {@code pod.PodSpace}.) */
 	private static void sendHome(MinecraftServer server) {
 		for (ServerPlayer player : List.copyOf(server.getPlayerList().getPlayers())) {
-			if (there(player) && player.isAlive() && !player.isSpectator() && !player.isCreative() && !SpaceFlight.podded(player)) {
+			if (there(player) && !Galaxy.flew(player) && player.isAlive() && !player.isSpectator() && !player.isCreative() && !SpaceFlight.podded(player)) {
 				player.stopRiding();
 				player.teleport(player.findRespawnPositionAndUseSpawnBlock(false, TeleportTransition.DO_NOTHING));
 				player.resetFallDistance();

@@ -90,6 +90,7 @@ final class WorldDoorScreen extends Screen {
 			case "jaymospowers:wroth" -> Items.BASALT;
 			case "jaymospowers:aether" -> Items.FEATHER;
 			case "jaymospowers:candlehall" -> Items.CANDLE;
+			case "jaymospowers:farwatch_hold" -> Items.BELL;
 			case "time city" -> Items.IRON_BARS;
 			case "time tink" -> Items.SPYGLASS;
 			case "time long" -> Items.SHIELD;
@@ -119,7 +120,7 @@ final class WorldDoorScreen extends Screen {
 	@Override
 	public void tick() {
 		LocalPlayer player = this.minecraft.player;
-		if (player == null || !player.isAlive() || this.how != WorldDoors.HANDS && !holding(player)) {
+		if (player == null || !player.isAlive() || this.how != WorldDoors.HANDS && this.how != WorldDoors.GATE && !holding(player)) {
 			onClose();
 		}
 	}

@@ -33,7 +33,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Powering up mid-fight (NPC fights patch 3, row F13): at half health, once, a tyrant, a Galactic Patrolman or a Z Fighter's gifted
+ * Powering up mid-fight (NPC fights patch 3, row F13): at half health, once, a tyrant, a Farwatch's Patrolman or a Z Fighter's gifted
  * villager backs off from the foe ({@link #BACK_MIN} to {@link #BACK_MAX} blocks), hovers and flares for {@link #FLARE_MIN} to
  * {@link #FLARE_MAX} ticks (rocks lift off the ground under them, the ground shakes, a hum climbs), and then goes up a form: a
  * tyrant's own Super 2 (his owner asks {@link #ready}), the others a rank boost ({@link #boost}: they think and rest faster, guard

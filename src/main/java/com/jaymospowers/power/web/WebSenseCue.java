@@ -29,7 +29,7 @@ import net.minecraft.world.phys.Vec3;
  * flash and a chime only you hear), and for {@link #WINDOW} ticks a dodge ({@link Dodge}: a dash, a roll or a flip in the
  * air) takes it: for {@link #SLIP_TICKS} from that dodge, a blow misses you and opens the counter ({@link WebAscension#slip},
  * {@link WebCounter}), as many as your sense charges allow. A dodge with no tingle before it is only a dodge, and a blow
- * you didn't dodge for lands.
+ * you didn't dodge for lands. A Web Zip fired in the window takes it just as a dodge does.
  * <p>What tingles: a mob that has you as its target, in a fighting mood, within its melee reach (no oftener than every
  * {@link #REST} ticks while it stays there), or a shot that isn't yours coming straight at you from within {@link #SHOT_NEAR}.
  */
@@ -59,9 +59,7 @@ public final class WebSenseCue {
 	static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(WebSenseCue::tick);
 		Dodge.onDodge((player, way) -> {
-			if (Powers.has(player, WebPower.INSTANCE) && cued(player, player.level().getGameTime())) {
-				SLIP_UNTIL.put(player.getUUID(), player.level().getGameTime() + SLIP_TICKS);
-			}
+			take(player);
 		});
 		// a blade the dodge itself left cutting the air, in a taken window, still opens the counter
 		Dodge.onPerfect((player, source) -> {
@@ -71,6 +69,14 @@ public final class WebSenseCue {
 		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> SLIP_UNTIL.remove(handler.player.getUUID()));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> SLIP_UNTIL.clear());
+	}
+
+	/** {@code player} got out of the way just now, by a dodge or a Web Zip: with the tingle still fresh, blows miss for a moment. */
+	static void take(ServerPlayer player) {
+		long now = player.level().getGameTime();
+		if (Powers.has(player, WebPower.INSTANCE) && cued(player, now)) {
+			SLIP_UNTIL.put(player.getUUID(), now + SLIP_TICKS);
+		}
 	}
 
 	/** Whether the tingle was at most {@link #WINDOW} ticks ago. */
@@ -120,7 +126,7 @@ public final class WebSenseCue {
 	}
 
 	/** Something is about to hit: a mob at you within its reach, or a shot headed straight for you. */
-	private static boolean danger(ServerPlayer player, ServerLevel level) {
+	static boolean danger(ServerPlayer player, ServerLevel level) {
 		for (Mob mob : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(4.0),
 			m -> m.isAlive() && m.getTarget() == player && m.isAggressive())) {
 			if (mob.isWithinMeleeAttackRange(player)) {

@@ -31,17 +31,25 @@ public final class PodMarks {
 
 	/** {@code player} lifted off from {@code at} on the far world {@code index}: the next landing there can be the same place. */
 	static void lifted(ServerPlayer player, int index, BlockPos at) {
-		if (index < 0 || index >= ZFighterSpace.DESTS.length || ZFighterSpace.DESTS[index].kind() == ZFighterSpace.Kind.WRECKS) {
+		String key = key(index);
+		if (key == null || index < ZFighterSpace.DESTS.length && ZFighterSpace.DESTS[index].kind() == ZFighterSpace.Kind.WRECKS) {
 			return;
 		}
 		Map<String, BlockPos> marks = new HashMap<>(player.getAttachedOrElse(MARKS, Map.of()));
-		marks.put(ZFighterSpace.DESTS[index].key(), at.immutable());
+		marks.put(key, at.immutable());
 		player.setAttached(MARKS, marks);
 	}
 
 	/** The spot {@code player} last lifted off from world {@code index}, or null. */
 	public static @Nullable BlockPos mark(ServerPlayer player, int index) {
-		return index < 0 || index >= ZFighterSpace.DESTS.length ? null : player.getAttachedOrElse(MARKS, Map.<String, BlockPos>of()).get(ZFighterSpace.DESTS[index].key());
+		String key = key(index);
+		return key == null ? null : player.getAttachedOrElse(MARKS, Map.<String, BlockPos>of()).get(key);
+	}
+
+	/** What a world's mark is kept under, or null for somewhere that has none. */
+	private static @Nullable String key(int index) {
+		com.jaymospowers.power.zfighter.outer.OuterWorld outer = com.jaymospowers.power.zfighter.outer.OuterWorld.of(index);
+		return outer != null ? "outer_" + outer.key : index < 0 || index >= ZFighterSpace.DESTS.length ? null : ZFighterSpace.DESTS[index].key();
 	}
 
 	/** Which worlds have a mark, a bit for each world index (for the star map). */

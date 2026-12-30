@@ -124,11 +124,13 @@ public final class Raids {
 	private static void sends(MinecraftServer server, Incursion.State state, int now) {
 		RandomSource random = server.overworld().getRandom();
 		boolean last = LastIncursion.active(server, state.target());
-		int least = last ? LEAST / 2 : LEAST, most = last ? MOST / 2 : MOST;
+		boolean stripped = state.what() == Incursion.Kind.STRIPPED;
+		int least = last ? LEAST / 2 : stripped ? LEAST * 3 / 4 : LEAST, most = last ? MOST / 2 : stripped ? MOST * 3 / 4 : MOST;
 		Integer next = NEXT.get(state.target());
 		if (next == null) {
-			// (the first comes soon after it starts to close in)
-			NEXT.put(state.target(), now + least / 4 + random.nextInt(least / 4));
+			// (the first comes soon after it starts to close in; raiders on a stripped world are already eyeing us)
+			int soon = stripped ? LEAST / 8 : least / 4;
+			NEXT.put(state.target(), now + soon + random.nextInt(soon));
 		} else if (now >= next) {
 			NEXT.put(state.target(), now + least + random.nextInt(most - least));
 			ServerLevel level = Incursion.level(server, state.target());

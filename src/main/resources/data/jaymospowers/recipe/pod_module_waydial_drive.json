@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "jaymospowers:waydial",
+    "jaymospowers:gearbrass_ingot",
+    "minecraft:ender_pearl",
+    "minecraft:redstone_block"
+  ],
+  "result": {
+    "id": "jaymospowers:pod_module_waydial_drive",
+    "count": 1
+  }
+}

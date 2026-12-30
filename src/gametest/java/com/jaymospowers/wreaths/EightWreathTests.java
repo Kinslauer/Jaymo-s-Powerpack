@@ -174,10 +174,10 @@ public final class EightWreathTests {
 			}
 			final ServerPlayer wearer = on.wearer(wreath, new Vec3(0.0, 0.0, 1.0));
 			final List<String> moves = SigilWreaths.moves(wearer);
-			on.check(moves.size() == (wreath == SigilWreath.ECLIPSE ? 7 : 6), "%s puts %s on the bar", wreath, moves);
+			on.check(moves.size() == (wreath == SigilWreath.ECLIPSE ? 10 : 9), "%s puts %s on the bar", wreath, moves);
 			for (final String move : moves) {
 				on.check(SigilWreaths.owns(move) && move.startsWith("wreath_"), "%s should be a wreath's own", move);
-				on.check(move.equals(WreathSuit.MOVE) || move.equals(WreathBeam.MOVE) || !all.contains(move), "two wreaths have %s", move);
+				on.check(SigilWreaths.shared(move) || !all.contains(move), "two wreaths have %s", move);
 				all.add(move);
 			}
 			wearer.discard();
@@ -427,7 +427,7 @@ public final class EightWreathTests {
 		on.check(SigilWreaths.moves(on.player).isEmpty() && !on.cast(DawnWreath.LIFE), "it should do nothing for somebody who hasn't borne the seven");
 		on.check(!DawnWreath.saves(on.player, on.level.damageSources().generic()), "nor save them");
 		bearSeven(on.player);
-		on.check(SigilWreaths.moves(on.player).size() == 7, "and wake for one who has");
+		on.check(SigilWreaths.moves(on.player).size() == 10, "and wake for one who has");
 		on.check(!on.cast(DawnWreath.LIFE), "with nobody hurt and nothing to burn Life shouldn't go");
 		final Mob husk = on.mob(EntityTypes.HUSK, 0.0, 0.0, 6.0);
 		final Cow cow = on.mob(EntityTypes.COW, -5.0, 0.0, 0.0);

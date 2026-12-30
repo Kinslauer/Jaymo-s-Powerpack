@@ -13,7 +13,7 @@ import net.minecraft.world.level.Level;
  * your smiths, who never had a cross word here and have hated each other for years there. Whoever's near a player at home is
  * noted now and then, name and face, until that land is first walked into; from then on those two are who they are.
  */
-final class SparedKnown {
+public final class SparedKnown {
 	/** How often it's looked for (ticks), and how near a player they must be (blocks). */
 	private static final int EVERY = 200;
 	private static final double NEAR = 32.0;
@@ -53,6 +53,34 @@ final class SparedKnown {
 				return;
 			}
 		}
+	}
+
+	private static final String CAME = "joined_";
+
+	/**
+	 * Who leads the east ({@code east}) or the west of what's left of the Spared on the joined land: whoever led it there, with their name, look and
+	 * whether they're a woman. Empty when they died there, when nobody was ever met there, or for somebody after them ({@code name}, if known, isn't theirs).
+	 */
+	public static CompoundTag led(MinecraftServer server, boolean east, String name) {
+		ServerLevel there = Spared.level(server);
+		String id = east ? SparedFolk.LORD : SparedFolk.HEAD;
+		if (there == null || SparedFolk.dead(there, id)) {
+			return new CompoundTag();
+		}
+		CompoundTag kept = SparedBook.person(there, id);
+		kept = kept.isEmpty() ? from(there, id) : kept;
+		if (kept.isEmpty()) {
+			return new CompoundTag();
+		}
+		if (!name.isEmpty()) {
+			return kept.getStringOr("name", "").equals(name) ? kept : new CompoundTag();
+		}
+		if (SparedBook.read(there).getBooleanOr(CAME + id, false)) {
+			// (they've been, and they're dead now)
+			return new CompoundTag();
+		}
+		SparedBook.write(there, book -> book.putBoolean(CAME + id, true));
+		return kept;
 	}
 
 	/** Who from home has {@code who}'s place there, or empty when nobody was ever noted for it. */

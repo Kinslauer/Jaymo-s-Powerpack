@@ -64,9 +64,34 @@ public final class PodFlight {
 
 	/**
 	 * One thing out there: its id, what it is, where in deep space, how big, a number between 0 and 1 (how much of it is left), and
-	 * a tag (a rock: the world it broke from, plus one; a raider or a cutter: its look and how it flies, {@link SpaceFlyer#packed}; a bolt: 1 for the Patrol's).
+	 * a tag (a rock: the world it broke from, plus one; a raider or a cutter: its look and how it flies, {@link SpaceFlyer#packed}; a bolt: 1 for the Patrol's, more for a wreath's, two more than which).
 	 */
 	public record Obj(int id, int kind, float x, float y, float z, float r, float f, int tag) {
+	}
+
+	static void write(RegistryFriendlyByteBuf buf, List<Obj> objs) {
+		int n = Math.min(objs.size(), 256);
+		buf.writeVarInt(n);
+		for (Obj o : objs.subList(0, n)) {
+			buf.writeVarInt(o.id);
+			buf.writeVarInt(o.kind);
+			buf.writeFloat(o.x);
+			buf.writeFloat(o.y);
+			buf.writeFloat(o.z);
+			buf.writeFloat(o.r);
+			buf.writeFloat(o.f);
+			buf.writeVarInt(o.tag);
+		}
+	}
+
+	static List<Obj> read(RegistryFriendlyByteBuf buf) {
+		int n = Math.min(buf.readVarInt(), 256);
+		List<Obj> objs = new ArrayList<>(n);
+		for (int i = 0; i < n; i++) {
+			objs.add(new Obj(buf.readVarInt(), buf.readVarInt(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(),
+				buf.readVarInt()));
+		}
+		return objs;
 	}
 
 	/**
@@ -113,17 +138,7 @@ public final class PodFlight {
 			buf.writeVarInt(p.toolTarget + 1);
 			buf.writeFloat(p.toolProgress);
 			buf.writeFloat(p.rel);
-			buf.writeVarInt(p.objs.size());
-			for (Obj o : p.objs) {
-				buf.writeVarInt(o.id);
-				buf.writeVarInt(o.kind);
-				buf.writeFloat(o.x);
-				buf.writeFloat(o.y);
-				buf.writeFloat(o.z);
-				buf.writeFloat(o.r);
-				buf.writeFloat(o.f);
-				buf.writeVarInt(o.tag);
-			}
+			write(buf, p.objs);
 		}, buf -> {
 			int phase = buf.readVarInt(), flags = buf.readVarInt();
 			float speed = buf.readFloat(), progress = buf.readFloat();
@@ -134,12 +149,7 @@ public final class PodFlight {
 			int from = buf.readVarInt() - 1, to = buf.readVarInt() - 1, charts = buf.readVarInt(), notice = buf.readVarInt(), arg = buf.readVarInt(), shot = buf.readVarInt();
 			int shotAt = buf.readVarInt() - 1, tool = buf.readVarInt() - 1;
 			float toolProgress = buf.readFloat(), rel = buf.readFloat();
-			int n = Math.min(buf.readVarInt(), 256);
-			List<Obj> objs = new ArrayList<>(n);
-			for (int i = 0; i < n; i++) {
-				objs.add(new Obj(buf.readVarInt(), buf.readVarInt(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(),
-					buf.readVarInt()));
-			}
+			List<Obj> objs = read(buf);
 			return new State(phase, flags, speed, progress, eta, hull, shield, boost, fuel, heat, charge, power, x, y, z, yaw, pitch, from, to, charts, notice, arg, shot, shotAt, tool,
 				toolProgress, rel, objs);
 		});
@@ -182,6 +192,7 @@ public final class PodFlight {
 	static void init() {
 		ShipSounds.init();
 		SpaceField.init();
+		SpaceSolo.init();
 		PayloadTypeRegistry.clientboundPlay().register(State.TYPE, State.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Input.TYPE, Input.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Input.TYPE, (payload, ctx) -> {
@@ -241,8 +252,8 @@ public final class PodFlight {
 
 	/** About how long a clear run of {@code far} blocks takes (ticks) for a ship cruising at {@code cruise}: up through the fast gear and down again. */
 	public static int runTicks(double far, double cruise) {
-		// (the first and last stretch, getting up to speed and easing off into the air, are flown at about twice cruise)
-		double slow = Math.min(far, 420.0), fast = Math.max(0.0, far - slow), pace = Math.max(0.3, cruise);
-		return (int)Math.round(slow / (pace * 2.0) + fast / (pace * PodSpace.GEAR * 0.92));
+		// (it gains and loses speed at about what it slows by near a world, and takes a while to get going and to ease into the air)
+		double top = Math.max(0.3, cruise) * PodSpace.GEAR, ramps = top * top / PodSpace.WELL_AUTO;
+		return (int)Math.round(60.0 + (far >= ramps ? far / top + top / PodSpace.WELL_AUTO : 2.0 * Math.sqrt(far / PodSpace.WELL_AUTO)));
 	}
 }

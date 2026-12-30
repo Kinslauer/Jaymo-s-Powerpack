@@ -32,6 +32,7 @@ public final class SparedTalk {
 	public static void talk(ServerPlayer player, LivingEntity speaker) {
 		Post post = SparedFolk.post(speaker);
 		if (post == null || !(speaker.level() instanceof ServerLevel level)) {
+			SparedPrison.talk(player, speaker);
 			return;
 		}
 		Standing now = SparedBook.of(player);
@@ -40,6 +41,9 @@ public final class SparedTalk {
 			return;
 		}
 		if (road(level, player, speaker, now, post)) {
+			return;
+		}
+		if (after(level, player, speaker, post)) {
 			return;
 		}
 		switch (post.role()) {
@@ -83,7 +87,39 @@ public final class SparedTalk {
 	}
 
 	private static void line(ServerLevel level, ServerPlayer player, LivingEntity speaker, Post post) {
+		if (post.id().startsWith("freed_")) {
+			tell(level, player, speaker, "prison." + post.id().substring(6) + ".after");
+			return;
+		}
 		tell(level, player, speaker, post.role().name().toLowerCase(java.util.Locale.ROOT) + "." + Math.floorMod(speaker.getUUID().hashCode() + SparedLaw.day(level), 4));
+	}
+
+	/** What they've to say once it's settled, or while the two in charge wait to be told how it ends. Whether that's all there is. */
+	private static boolean after(ServerLevel level, ServerPlayer player, LivingEntity speaker, Post post) {
+		if (post.role() == SparedFolk.Role.PLANTER) {
+			tell(level, player, speaker, "planter." + Math.floorMod(speaker.getUUID().hashCode() + SparedLaw.day(level), 3));
+			return true;
+		}
+		if (post.role() == SparedFolk.Role.CHAMPION) {
+			tell(level, player, speaker, "champion");
+			return true;
+		}
+		boolean lord = post.role() == SparedFolk.Role.LORD, head = post.role() == SparedFolk.Role.HEAD, clerk = post.role() == SparedFolk.Role.CLERK;
+		if (SparedEnd.waiting(level) && (lord || head)) {
+			tell(level, player, speaker, "end_waits");
+			return true;
+		}
+		if (SparedEnd.end(level).equals(SparedEnd.ONE) && post.role() == (SparedParley.saved(level) ? SparedFolk.Role.MOURNER : SparedFolk.Role.HEALER) && !com.jaymoskingdoms.PowersCompat.silenced(player)
+			&& player.getHealth() >= player.getMaxHealth()) {
+			// (whoever it was that they went and asked)
+			tell(level, player, speaker, "asked");
+			return true;
+		}
+		if (SparedEnd.over(level) && (lord || head || clerk && SparedEnd.open(level))) {
+			tell(level, player, speaker, (lord ? "lord" : head ? "head" : "clerk") + ".end." + (clerk ? "open" : SparedEnd.end(level)));
+			return true;
+		}
+		return false;
 	}
 
 	// ---------------------------------------------------------------- the road

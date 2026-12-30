@@ -48,6 +48,7 @@ public final class WorldDoorsClient {
 			heard = level == null ? 0L : level.getGameTime();
 		});
 		ClientPlayNetworking.registerGlobalReceiver(WorldDoors.Menu.TYPE, (payload, context) -> WorldDoorScreen.open(payload));
+		ClientPlayNetworking.registerGlobalReceiver(com.jaymospowers.power.zfighter.farwatch.hold.HoldMenu.Open.TYPE, (payload, context) -> HoldScreen.open(payload));
 		LevelRenderEvents.COLLECT_SUBMITS.register(WorldDoorsClient::render);
 	}
 

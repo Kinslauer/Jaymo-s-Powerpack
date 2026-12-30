@@ -35,6 +35,8 @@ final class SpaceField {
 	final List<SpaceBody> bodies = new ArrayList<>();
 	/** The ships out there this tick or the last. */
 	final List<PodSpace> ships = new ArrayList<>();
+	/** Whoever is out there with no ship, on a wreath. */
+	final List<SpaceSolo> solos = new ArrayList<>();
 	final RandomSource random = RandomSource.create();
 	final SpaceSignals signals = new SpaceSignals(this);
 	final SpaceTraffic traffic = new SpaceTraffic(this);
@@ -57,6 +59,7 @@ final class SpaceField {
 		this.raidShips.clear();
 		this.bodies.clear();
 		this.ships.clear();
+		this.solos.clear();
 		this.signals.clear();
 		this.traffic.clear();
 		java.util.Arrays.fill(this.out, false);
@@ -102,19 +105,28 @@ final class SpaceField {
 	// ---------------------------------------------------------------- every tick
 
 	private void tick(MinecraftServer server) {
-		if (this.ships.isEmpty()) {
+		ServerLevel space = server.getLevel(SpaceFlight.DEEP_SPACE);
+		if (space != null && !(space.players().isEmpty() && this.solos.isEmpty())) {
+			SpaceSolo.gather(space, this);
+		}
+		if (this.ships.isEmpty() && this.solos.isEmpty()) {
+			if (!this.bodies.isEmpty()) {
+				clear();
+			}
 			return;
 		}
 		int now = server.getTickCount();
 		this.ships.removeIf(ship -> now - ship.seen > 2);
-		ServerLevel space = server.getLevel(SpaceFlight.DEEP_SPACE);
-		if (this.ships.isEmpty() || space == null) {
+		if (this.ships.isEmpty() && this.solos.isEmpty() || space == null) {
 			clear();
 			return;
 		}
 		if (now % LOOK_EVERY == 0) {
 			places(space);
-			this.bodies.removeIf(b -> b.place < 0 && b.kind != PodFlight.BOLT && b.kind != PodFlight.LINER && b.kind != PodFlight.RAID_SHIP && (b.with == null || b.with.done) && nearest(b.pos(), FORGET) == null);
+			this.bodies.removeIf(b -> b.place < 0 && b.kind != PodFlight.BOLT && b.kind != PodFlight.LINER && b.kind != PodFlight.RAID_SHIP && (b.with == null || b.with.done) && foe(b.pos(), FORGET) == null);
+		}
+		for (SpaceSolo solo : this.solos) {
+			solo.begin(this);
 		}
 		this.signals.tick(space, now);
 		this.traffic.tick(space, now);
@@ -130,12 +142,24 @@ final class SpaceField {
 				case PodFlight.CUTTER -> this.traffic.cutter(space, b);
 				case PodFlight.BREACHER -> this.raidShips.breacher(space, b);
 				case PodFlight.BOLT -> {
+					if (b.by != null) {
+						SpaceSolo.flies(space, this, b);
+						break;
+					}
+					if (b.seeks != null) {
+						SpaceSolo.turn(b, b.seeks.shipPos().add(b.seeks.velocity()), SpaceSolo.SEEKER_TURN);
+					}
 					move(b);
 					if (--b.life <= 0) {
 						b.done = true;
 					} else {
 						if (!b.friend) {
 							this.signals.struck(space, b);
+							for (SpaceSolo solo : this.solos) {
+								if (!b.done) {
+									solo.struck(space, b);
+								}
+							}
 						}
 						if (!b.done) {
 							this.traffic.struck(space, b);
@@ -152,6 +176,9 @@ final class SpaceField {
 			if (b.done && b.place >= 0 && b.slot >= 0) {
 				taken(space, b);
 			}
+		}
+		for (SpaceSolo solo : this.solos) {
+			solo.end(space, this);
 		}
 		this.bodies.removeIf(b -> b.done && b.kind != PodFlight.WRECK);
 	}
@@ -185,14 +212,14 @@ final class SpaceField {
 		for (int i = 0; i < this.out.length; i++) {
 			SpacePlaces.Place at = SpacePlaces.ALL.get(i);
 			Vec3 centre = at.centre();
-			if (at.decked() && !this.raised[i] && nearest(centre, SpaceStops.RAISES) != null) {
+			if (at.decked() && !this.raised[i] && foe(centre, SpaceStops.RAISES) != null) {
 				this.raised[i] = true;
 				SpaceStops.ensure(space, at);
 			}
-			if (!this.out[i] && nearest(centre, PUT_OUT) != null) {
+			if (!this.out[i] && foe(centre, PUT_OUT) != null) {
 				this.out[i] = true;
 				SpacePlaces.fill(this, space, i);
-			} else if (this.out[i] && nearest(centre, TAKE_IN) == null) {
+			} else if (this.out[i] && foe(centre, TAKE_IN) == null) {
 				this.out[i] = false;
 				int place = i;
 				this.bodies.removeIf(b -> b.place == place);
@@ -214,6 +241,25 @@ final class SpaceField {
 		return found;
 	}
 
+	/** Whoever is nearest {@code at} within {@code range}, in a ship or out on a wreath, or null. */
+	@Nullable Afloat foe(Vec3 at, double range) {
+		Afloat found = nearest(at, range);
+		double best = found == null ? range : found.shipPos().distanceTo(at);
+		for (SpaceSolo solo : this.solos) {
+			double d = solo.shipPos().distanceTo(at);
+			if (d < best) {
+				best = d;
+				found = solo;
+			}
+		}
+		return found;
+	}
+
+	/** Whether {@code who} is still out there. */
+	boolean out(Afloat who) {
+		return who instanceof SpaceSolo solo ? this.solos.contains(solo) : this.ships.contains(who);
+	}
+
 	/** Whether a living raider is within {@code range} of {@code at}. */
 	boolean raidersBy(Vec3 at, double range) {
 		for (SpaceBody b : this.bodies) {
@@ -233,7 +279,7 @@ final class SpaceField {
 		}
 		Vec3 at = b.pos(), aimed, going, nose = Vec3.ZERO;
 		SpaceBody haul = b.haul != null && !b.haul.done ? b.haul : null;
-		PodSpace ship = b.keeps == null ? nearest(at, Double.MAX_VALUE) : nearest(b.keeps, b.lost > 0 ? GUARDS_TO : GUARDS_FROM);
+		Afloat ship = b.keeps == null ? foe(at, Double.MAX_VALUE) : foe(b.keeps, b.lost > 0 ? GUARDS_TO : GUARDS_FROM);
 		SpaceBody cutter = cutter(at, ship == null ? PodSpace.STANDOFF * 2.0 : ship.shipPos().distanceTo(at) * 0.6);
 		if (cutter != null && b.id % 2 == 0) {
 			// (half of them turn on the Patrol)
@@ -258,6 +304,9 @@ final class SpaceField {
 		b.lost = b.keeps != null ? 1 : b.lost;
 		double d = aimed.distanceTo(at);
 		boolean on = SpaceFlyer.chase(this, b, aimed, going, nose, PodSpace.RAIDER_SPEED);
+		if (on && ship instanceof SpaceSolo solo && aimed.equals(solo.shipPos()) && d < PodSpace.FIRE_RANGE) {
+			solo.marked(b);
+		}
 		if (b.wait > 0) {
 			b.wait--;
 		}
@@ -304,6 +353,28 @@ final class SpaceField {
 		bolt.life = PodSpace.BOLT_LIFE;
 		bolt.friend = friend;
 		space.playSound(null, b.x, b.y, b.z, SoundEvents.BLAZE_SHOOT, friend ? SoundSource.NEUTRAL : SoundSource.HOSTILE, 1.2F, friend ? 1.3F : 0.7F);
+	}
+
+	/** {@code hit} takes {@code amount} from {@code by}, and what comes of it if that was the last of it: whether it was. */
+	boolean wounded(ServerLevel space, SpaceBody hit, double amount, net.minecraft.server.level.ServerPlayer by) {
+		hit.hp -= amount;
+		if (hit.hp > 0.0 || hit.done) {
+			return false;
+		}
+		if (hit.kind == PodFlight.RAID_SHIP) {
+			this.raidShips.battered(space, hit, by);
+			return true;
+		}
+		shotDown(space, hit);
+		if (hit.kind == PodFlight.LINER) {
+			this.traffic.broken(space, hit, by);
+		} else if (hit.kind == PodFlight.CUTTER) {
+			// (one more on the warrant)
+			com.jaymospowers.power.zfighter.ZFighterPatrol.shotOneDown(by);
+		} else if (hit.kind != PodFlight.BREACHER) {
+			PodLoot.raider(by, hit.chief);
+		}
+		return true;
 	}
 
 	/** {@code b} shot down. */

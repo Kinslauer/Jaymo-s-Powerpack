@@ -6,6 +6,7 @@ import com.jaymospowers.past.PastVisits;
 import com.jaymospowers.past.Snuffer;
 import com.jaymospowers.power.zfighter.ZFighterKingdoms;
 import com.jaymospowers.power.zfighter.ZFighterNpcs;
+import com.jaymospowers.power.zfighter.ZFighterPatrol;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
@@ -25,8 +26,8 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * The {@link Farwatch} want back what somebody brought out of a past day (Andy's pick, 2026-12-29: "One of them comes to ask for it. Say
- * no and you fight, or lose your standing if you're one of them"; {@link PastLuggage}). One comes down a minute after, and again each day
- * till they've had an answer.
+ * no and you fight, or lose your standing if you're one of them"; {@link PastLuggage}). Two of their Patrol come down a minute after and ask first (his
+ * later pick); say no to them, or say nothing, and it's one of the sixteen who comes, and again each day till they've had an answer.
  * <ul>
  * <li>Give it back, and that's the end of it.</li>
  * <li>Keep it, and if you're one of them you stand a world lower, and your ring of days is shut for {@link #SHUT} ticks.</li>
@@ -44,6 +45,11 @@ public final class FarwatchRecovers {
 
 	/** On a player: until when their ring of days won't turn (the Overworld's game time). */
 	private static final AttachmentType<Long> BARRED = AttachmentRegistry.create(JaymosPowers.id("farwatch_ring_shut"), b -> b.persistent(Codec.LONG).copyOnDeath());
+
+	/** On a player: whether the Patrol have been to ask. */
+	private static final AttachmentType<Boolean> PATROL_CAME = AttachmentRegistry.create(JaymosPowers.id("farwatch_patrol_asked"), b -> b.persistent(Codec.BOOL).copyOnDeath());
+	/** How long after a no to the Patrol one of the sixteen comes (ticks). */
+	private static final int SOONER = 2400;
 
 	/** Who has come to ask each player. */
 	private static final Map<UUID, Farwatch.Who> ASKING = new HashMap<>();
@@ -74,6 +80,14 @@ public final class FarwatchRecovers {
 			if (taken == null || time < taken.at() + AFTER || Incursion.falling(server) || PastVisits.in(player)) {
 				continue;
 			}
+			if (!player.hasAttached(PATROL_CAME) && !FarwatchStation.inside(player)) {
+				// (two of the Patrol first)
+				if (ZFighterPatrol.asks(player)) {
+					player.setAttached(PATROL_CAME, true);
+					player.setAttached(PastLuggage.TAKEN, new PastLuggage.Taken(taken.what(), taken.day(), time + AGAIN - AFTER));
+				}
+				continue;
+			}
 			List<Farwatch.Who> free = Farwatch.free(server).stream().filter(Farwatch.Who::fights).filter(who -> PassTheBread.comes(server, who)).toList();
 			if (free.isEmpty()) {
 				continue;
@@ -89,6 +103,39 @@ public final class FarwatchRecovers {
 	/** Whether {@code who} has come to {@code player} for something. */
 	static boolean asks(ServerPlayer player, Farwatch.Who who) {
 		return ASKING.get(player.getUUID()) == who && player.hasAttached(PastLuggage.TAKEN);
+	}
+
+	/** Whether {@code player} has something of theirs. */
+	public static boolean wants(ServerPlayer player) {
+		return player.hasAttached(PastLuggage.TAKEN);
+	}
+
+	/** What the Patrol call out as they come up to {@code player}. */
+	public static Component hail(ServerPlayer player) {
+		PastLuggage.Taken taken = player.getAttached(PastLuggage.TAKEN);
+		return Component.translatable(ANY + "patrol.hail", taken.what().getHoverName());
+	}
+
+	/** Talking to the one of the Patrol who's come to ask {@code player} for it. */
+	public static void patrol(ServerPlayer player, LivingEntity npc) {
+		PastLuggage.Taken taken = player.getAttached(PastLuggage.TAKEN);
+		boolean has = player.getInventory().countItem(taken.what().getItem()) > 0;
+		ZFighterNpcs.ask(player, npc, Component.translatable(ANY + "patrol.asks", taken.what().getHoverName(), PastVisits.when(taken.day())), List.of(
+			ZFighterNpcs.Option.of(ANY + "opt.give", has, () -> {
+				if (wants(player)) {
+					give(player, taken.what());
+					ends(player);
+					ZFighterKingdoms.say(npc, Component.translatable(ANY + "patrol.given"), 0xFFFFFFFF, 24.0);
+				}
+			}),
+			ZFighterNpcs.Option.of(ANY + "opt.later", true, () -> ZFighterKingdoms.say(npc, Component.translatable(ANY + "patrol.later"), 0xFFFFFFFF, 24.0)),
+			ZFighterNpcs.Option.of(ANY + "patrol.opt.keep", true, () -> {
+				if (wants(player)) {
+					player.setAttached(PastLuggage.TAKEN, new PastLuggage.Taken(taken.what(), taken.day(), player.level().getServer().overworld().getGameTime() + SOONER - AFTER));
+					ZFighterKingdoms.say(npc, Component.translatable(ANY + "patrol.kept"), 0xFFFFFFFF, 24.0);
+					ZFighterPatrol.sent(npc);
+				}
+			})));
 	}
 
 	static void talk(ServerPlayer player, LivingEntity npc, Farwatch.Who who) {
@@ -113,6 +160,7 @@ public final class FarwatchRecovers {
 
 	private static void ends(ServerPlayer player) {
 		player.removeAttached(PastLuggage.TAKEN);
+		player.removeAttached(PATROL_CAME);
 		ASKING.remove(player.getUUID());
 	}
 

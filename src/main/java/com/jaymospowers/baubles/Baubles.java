@@ -682,6 +682,7 @@ public final class Baubles {
 			if (worn.get(i).isEmpty() && quickFits(i, stack)) {
 				worn.set(i, stack.copyWithCount(1));
 				setWorn(player, worn);
+				com.jaymospowers.wreaths.SigilWreaths.putOn(player, stack);
 				stack.shrink(1);
 				player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_GENERIC.value(), SoundSource.PLAYERS, 0.8F, 1.2F);
 				return true;

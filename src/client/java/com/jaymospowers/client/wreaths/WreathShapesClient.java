@@ -24,7 +24,7 @@ import org.joml.Vector4f;
 
 /**
  * Draws what the sigil wreaths' powers stand in the world ({@link WreathShapes}): Resolve's dome of cut panes, Dread's cage of lightning
- * and its spikes, Devotion's crystal, and the sky going dark for The Long Dark. Each comes up, stands and goes by its own clock, all of it
+ * and its spikes, Devotion's crystal, any wreath's shield, and the sky going dark for The Long Dark. Each comes up, stands and goes by its own clock, all of it
  * worked out here from the one packet.
  *
  * <p>Cost a frame, for each one up: a dome 384 quads (128 in low-end mode), a cage at most 200, spikes 72, a crystal 60. The Long Dark
@@ -63,14 +63,23 @@ public final class WreathShapesClient {
 
 	private static void take(WreathShapes.Shape shape) {
 		// (another round the same body takes the first one's place; one of no length only breaks it)
+		float age = 0.0F;
 		if (shape.entity() >= 0) {
+			for (Up up : SHAPES) {
+				if (shape.kind() == WreathShapes.SHIELD && up.shape.kind() == shape.kind() && up.shape.entity() == shape.entity()) {
+					// (still up: it doesn't come up again)
+					age = Math.min(up.age, UP);
+				}
+			}
 			SHAPES.removeIf(up -> up.shape.entity() == shape.entity() && up.shape.kind() == shape.kind());
 		}
 		if (shape.ticks() > 0) {
 			if (SHAPES.size() >= MOST) {
 				SHAPES.remove(0);
 			}
-			SHAPES.add(new Up(shape));
+			Up up = new Up(shape);
+			up.age = age;
+			SHAPES.add(up);
 		}
 	}
 
@@ -155,6 +164,8 @@ public final class WreathShapesClient {
 				case WreathShapes.DOME -> dome(context, shape, from, age, grown, left, low);
 				case WreathShapes.CAGE -> cage(context, shape, from, age, grown, left);
 				case WreathShapes.SPIKES -> spikes(context, shape, from, age, left);
+				case WreathShapes.SHIELD -> shield(context, shape, from, time(minecraft, partial), grown, left, low,
+					shape.entity() == minecraft.player.getId() && minecraft.options.getCameraType().isFirstPerson());
 				case WreathShapes.CRYSTAL -> crystal(context, shape, from, age, grown, left);
 				default -> {
 				}
@@ -191,6 +202,35 @@ public final class WreathShapesClient {
 			}
 			Flat.band(buffer, pose, at.add(0.0, 0.08, 0.0), new Vec3(1.0, 0.0, 0.0), new Vec3(0.0, 0.0, 1.0), r - 0.5, r, low ? 24 : 48,
 				ARGB.color(0, rgb), ARGB.color((int) (200 * grown * left), bright));
+		});
+	}
+
+	private static float time(Minecraft minecraft, float partial) {
+		return minecraft.level.getGameTime() % 24000L + partial;
+	}
+
+	/** Light all round a body: a net of thin lines over a faint skin, a glint going round it. From inside, only the lines, and fainter. */
+	private static void shield(LevelRenderContext context, WreathShapes.Shape shape, Vec3 at, float time, float grown, float left, boolean low, boolean own) {
+		int rings = low ? 4 : 8, sides = low ? 8 : 14, rgb = shape.color(), bright = pale(rgb, 0.55F);
+		double r = (shape.high() * 0.5 + 0.35) * grown;
+		Vec3 middle = at.add(0.0, shape.high() * 0.42, 0.0);
+		float seen = left * (own ? 0.3F : 1.0F);
+		context.submitNodeCollector().submitCustomGeometry(new PoseStack(), RenderTypes.lightning(), (pose, buffer) -> {
+			for (int i = 0; i < rings; i++) {
+				float a = -Mth.HALF_PI + Mth.PI * i / rings, b = -Mth.HALF_PI + Mth.PI * (i + 1) / rings;
+				for (int j = 0; j < sides; j++) {
+					float u = Mth.TWO_PI * (j + (i & 1) * 0.5F) / sides + time * 0.006F, v = u + Mth.TWO_PI / sides;
+					float glint = Math.max(0.0F, 1.0F - 2.2F * Math.abs(Mth.frac(time / 70.0F + i * 0.06F) - j / (float) sides));
+					Vec3 p = middle.add(on(r, a, u)), q = middle.add(on(r, b, u)), s = middle.add(on(r, b, v)), t = middle.add(on(r, a, v));
+					if (!own) {
+						int skin = ARGB.color((int) ((14 + 44 * glint) * seen), rgb);
+						Flat.both(buffer, pose, p, skin, q, skin, s, skin, t, skin);
+					}
+					int line = ARGB.color((int) ((70 + 120 * glint) * seen), bright);
+					strip(buffer, pose, p, q, 0.012, line);
+					strip(buffer, pose, q, s, 0.012, line);
+				}
+			}
 		});
 	}
 

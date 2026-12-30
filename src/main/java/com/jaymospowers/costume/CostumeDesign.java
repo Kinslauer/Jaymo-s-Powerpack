@@ -63,7 +63,9 @@ public record CostumeDesign(String name, Cut cut, DyeColor primary, DyeColor sec
 		// anyone's: the uniforms (Andy, 2026-11-29: "real uniforms with depth and detail"), each its own model on its own
 		// sheet (client CostumeMesh, tools/gen_costume_models.py): the Order's field robe, the vigilante's field
 		// uniform and the man-at-arms' gambeson, mail and tabard
-		ORDER_ROBE, FIELD_UNIFORM, MAN_AT_ARMS;
+		ORDER_ROBE, FIELD_UNIFORM, MAN_AT_ARMS,
+		// anyone's: a coat to the ankles worn open, its skirts swinging as cloth (client LongCoatCloth)
+		LONG_COAT;
 
 		public static final Codec<Cut> CODEC = StringRepresentable.fromEnum(Cut::values);
 		public static final StreamCodec<ByteBuf, Cut> STREAM_CODEC = CostumeDesign.byOrdinal(values());
@@ -122,7 +124,9 @@ public record CostumeDesign(String name, Cut cut, DyeColor primary, DyeColor sec
 		VISORED(true, null, true),
 		// anyone's, the uniforms' head pieces (CostumeMesh): the Order's deep hood (a hood: the face shows), the
 		// field cowl over the head and eyes (only the mouth and jaw bare) and a steel kettle hat over a mail coif
-		ORDER_HOOD(false), FIELD_COWL(true), KETTLE_HAT(false);
+		ORDER_HOOD(false), FIELD_COWL(true), KETTLE_HAT(false),
+		// anyone's: a felt hat with a wide brim; the face shows
+		WIDE_BRIM(false);
 
 		public static final Codec<Mask> CODEC = StringRepresentable.fromEnum(Mask::values);
 		public static final StreamCodec<ByteBuf, Mask> STREAM_CODEC = CostumeDesign.byOrdinal(values());

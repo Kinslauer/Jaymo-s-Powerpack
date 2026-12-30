@@ -29,7 +29,7 @@ public final class HollowTests {
 		check(helper, reef != null && Hollow.over(reef) && SpaceFlight.size(ZFighterSpace.REEF) > SpaceFlight.HOME_RADIUS * 3.0, "the Reef should be past the Hollow, and huge: %s", reef);
 		for (int world = SpaceFlight.HOME; world < ZFighterSpace.DESTS.length; world++) {
 			final Vec3 at = SpaceFlight.centre(world);
-			check(helper, at == null || Hollow.over(at) == (world == ZFighterSpace.REEF), "world %s should be %s", world, world == ZFighterSpace.REEF ? "there" : "somewhere else");
+			check(helper, at == null || Hollow.over(at) == (world == ZFighterSpace.REEF || world == ZFighterSpace.DIMMET), "world %s should be %s", world, world == ZFighterSpace.REEF || world == ZFighterSpace.DIMMET ? "there" : "somewhere else");
 		}
 		check(helper, FarShore.sun(reef).distanceTo(reef) - FarShore.sunHeat(reef) > 1.0E6, "no sun should be near it");
 		check(helper, SpacePlaces.ALL.get(SpacePlaces.HOLLOW).centre().distanceTo(Hollow.NEAR) < 0.01, "our end is marked at %s", SpacePlaces.ALL.get(SpacePlaces.HOLLOW).centre());

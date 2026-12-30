@@ -1,10 +1,11 @@
 """Generates the web shooter assets (0.12.3): the Web Shooter (a pair of silver wrist shooters) and Web Cartridge item
-textures and their item model files, the worn shooters' entity texture (cuff, nozzle, cartridge boxes of
-client/power/web/WebShootersClient), the braided web line's strand texture, and the two crafting recipes.
+textures and their item model files, the worn shooters' entity textures (cuff, nozzle, cartridge boxes of
+client/power/web/WebShootersClient, and the other shapes' of WebShooterShapes), the braided web line's strand texture, and the two crafting recipes.
 Hand-drawn pixel grids and simple formulas, our own art (the idea is from a Spider-Man mod video; nothing copied).
 Run from the project root:  python -I tools/gen_web_shooters.py
 """
 import json
+import re
 from pathlib import Path
 
 from PIL import Image
@@ -127,6 +128,60 @@ def worn_texture():
     img.save(path)
 
 
+SHAPES = PROJECT.parent.parent.parent / "src" / "client" / "java" / "com" / "jaymospowers" / "client" / "power" / "web" / "WebShooterShapes.java"
+
+
+def looks_texture():
+    """The other shapes' sheet (64x64), painted from WebShooterShapes.java's own box(...) lines: dyed boxes in grey (the
+    dye tints them), steel ones in the palette's steel. Boxes that share a net are painted once."""
+    img = Image.new("RGBA", (64, 64))
+    grey = {4: (250, 250, 252, 255), 3: (232, 233, 236, 255), 2: (208, 210, 214, 255), 1: (170, 172, 178, 255), 0: (122, 124, 132, 255)}
+    num = r"(-?[0-9.]+)F?"
+    found = re.findall(r"^\t\tbox\(Shape\.(\w+), (true|false), " + ", ".join([num] * 9) + r"\);", SHAPES.read_text(encoding="utf-8"), re.M)
+    assert len(found) == SHAPES.read_text(encoding="utf-8").count("\t\tbox(Shape."), "a box line wasn't read"
+    owner = {}
+    for shape, dyed, u, v, x, y, z, w, h, d, grow in found:
+        u, v, w, h, d = (int(n) for n in (u, v, w, h, d))
+        dyed = dyed == "true"
+        key = (u, v, w, h, d, dyed)
+        if key in owner:
+            continue
+        owner[key] = shape
+        for px in range(u, u + 2 * (w + d)):
+            for py in range(v, v + d + h):
+                if py >= v + d or u + d <= px < u + d + 2 * w:
+                    assert img.getpixel((px, py))[3] == 0, ("two nets overlap", shape, u, v)
+
+        def side(sx, sy, w=w, h=h, d=d, dyed=dyed):
+            # which face, and how far along it: right (d), front (w), left (d), back (w)
+            face, along, across = ("right", sx, d) if sx < d else ("front", sx - d, w) if sx < d + w \
+                else ("left", sx - d - w, d) if sx < 2 * d + w else ("back", sx - 2 * d - w, w)
+            if h == 1:
+                k = 3 if along in (0, across - 1) else 2
+            elif sy == 0:
+                k = 4
+            elif sy == h - 1:
+                k = 0
+            elif across >= 5 and along in (0, across - 1):
+                k = 3 if along == 0 else 1
+            else:
+                k = 2
+            if h >= 6 and across >= 5:  # the bracer: two seams between its plates, a rivet at each end of a plate
+                k = 1 if sy in (2, 4) else k
+                if sy == 3 and along in (0, across - 1):
+                    k = 4
+            if w == 1 and h == 4 and d == 4 and face == "right":  # the dial's face: a round rim, its corners cut
+                corner = along in (0, 3) and sy in (0, 3)
+                if corner:
+                    return (0, 0, 0, 0)
+                k = 4 if sy == 0 or along == 0 else 0 if sy == 3 or along == 3 else 1
+            if w == 1 and h == 4 and d == 1:  # a barrel: bright, a dark band round its middle and its mouth
+                k = 0 if sy in (1, 3) else 3
+            return grey[k] if dyed else PALETTE["ogshb"[k]]
+        fill_box(img, u, v, w, h, d, side, grey[4] if dyed else PALETTE["h"], grey[0] if dyed else PALETTE["n"] if w * d <= 4 else PALETTE["o"])
+    img.save(ROOT / "textures" / "entity" / "web_shooter_looks.png")
+
+
 def rope_texture():
     """One strand of the braided web line (16x16): across it (u) solid in the middle and see-through at the edges,
     along it (v) fine fibres twisting round it, repeating every 4 pixels so any quarter of it tiles."""
@@ -164,5 +219,6 @@ if __name__ == "__main__":
     item("web_shooter", SHOOTER)
     item("web_cartridge", CARTRIDGE)
     worn_texture()
+    looks_texture()
     rope_texture()
     recipes()

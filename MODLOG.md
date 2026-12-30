@@ -21543,3 +21543,411 @@ And the people you free from the cells can tell you what it has to do with the B
 ## 0.40.69 (2026-12-30): The Guttering has an edge (#4457)
 
 - North of every visit's ground is a stretch of the Guttering that nothing there minds: no candle to find, no moth. The Spared's prison is going to hang there. Nothing else about it is different.
+
+## 0.40.70 (2026-12-30): the black comes for our sun (#4450)
+
+- **Beat the Reef King on his throne and his cage opens.** Half a day later he comes for the Overworld: a black shell closes over the sky, the top first and the horizon last, and in **three days** noon is as dark as midnight. Monsters are out at all hours and don't burn, and nothing you've planted grows. It stays until somebody beats him; the world isn't lost.
+- **If nobody ever goes to the Reef he gets out by himself**, late in a world (day 150), once nothing else is going on.
+- **Every night his drakes come down on one place**: the town nearest one of you, or your base. The town's bell rings and its guards turn out. Whoever a drake strikes may get up wearing the black and fight for him; beat them down and they're themselves again. You can't sleep while the drakes are down.
+- **The first night he comes himself**, stands over the strongest fighter living near you, and they end up on his side: bigger, stronger, and back with the drakes every night until you beat them free.
+- **Any later night, bring down every drake and he comes down after them to fight.** Beating him out here tears the shell open, and he's back on his throne seven days later.
+- The Farwatch will tell you what they know of him, once the Reef's on your map or he's out.
+- No worlds fall while the black is here.
+- The Reef's own sky no longer has our sun drawn overhead in it.
+- Classes: new `BlackShell`, `ShellNights`, `ShellCommand`, `ShellStuntsMixin`, client `ShellSky`; `ReefDrake`, `ReefKing`, `ReefWorld`, `Comings`, `FarwatchTalk`; tests `BlackShellTests`. Operators: `/blackshell start`, `shut <percent>`, `raid`, `king`, `champion`, `stop`, `reset`, `status`.
+- Built; not played.
+
+## 0.40.71 (2026-12-30): finishing the Reef King, and taking his place (#4452)
+
+- **Once his cage has been opened, beating the Reef King leaves him unable to stand for three minutes**, on his throne or out under the shell. Use your hand on him and you have him: a bar shows how long you can hold him (twelve minutes), and he wrenches at you now and then. Go down, or run out of time, and he's loose and back on his throne in seven days.
+- **Carry him into our sun**, by wing, power or ship: going out through the shell with him tears it half open. **Or take him down to the star in the Reef's belly.** Either finishes him for good, and the sky opens.
+- **You take his place.** You get the **Living Blade** and the **black and red symbiote wings** (no symbiote needed: Jump again as you fall, Jump to flap, Sneak and Jump to fold them). **Raise the blade** (right click) under the open sky and the great drake takes you on its back and flies where you look (forward to go, sprint for fast and to run monsters down, sneak to get off), with two drakes beside it that go for whoever you've struck. **Raise it sneaking** and everybody near who was taken goes free. Nothing of the black touches you, you can breathe on the Reef, and the blade never goes hungry in your hand.
+- **Only one of you can have it.** Dying doesn't lose it; being put down by the other player's own hand hands it all to them, blade and wings too.
+- Classes: new `KingSeized`, `ReefCrown`, client `ReefCrownClient`; `ReefKing`, `BlackShell`, `GreatDrake`, `ReefDrake`, `ReefHosts`, `LivingBlade`, `WebSymbioteWings`; tests `ReefCrownTests`. Operators: `/blackshell kneel` (the nearest King), `/blackshell crown` (take or give up his place).
+- Built; not played.
+
+## 0.40.72 (2026-12-30): the worlds the Black Reef put out (#4458)
+
+- **Four dead worlds hang in the dark round the Black Reef**, grey and broken in two. Their pieces hang round them to be mined from a ship, forty-odd each, some of them bigger than any belt's: one has Cinder's ores, one Rustfall's, one Glacia's and one the moon's. What you take comes back after eight days, as in the belts.
+- They're on your ship's glass once you've been near, and you can set a course for them. There's no sun out there: you see them by your own light, and red on one side when the Reef's heart beats.
+- Classes: `SpacePlaces` (new kind `DEAD`), client `DeadWorlds`.
+- Built; not played.
+
+## 0.40.73 (2026-12-30): the Farwatch's Patrol: the name and the uniform (#4463)
+
+- **The Galactic Patrol is the Farwatch's Patrol now** (Andy: "they become the lowlevel militiamen and grunts, doing what they did but now affiliated and running out of the Farwatch"): in what they say, on their cards and in the news. The license is the Farwatch Patrol Warrant Card, redrawn with the Farwatch's star.
+- **A uniform for each rank** (Kingdoms draws it): a patrolman steps out of his pod dressed for his rank (`ZFighterPatrol.setRank`, `PatrolDress`), a partner as an Officer, a called Commander in the dark plate. A player gets theirs as they are sworn in and changes with each promotion if they have one on; anyone in the Patrol can ask a patrolman for a spare.
+- **The posts** over the Moon, Rustfall and Glacia have the Farwatch's star lit over their mast.
+- Without Kingdoms or MCA nobody is dressed. Built; not played.
+
+## 0.40.74 (2026-12-30): The Parthenon is now called Perfection (#4467)
+
+The machine star's name is Perfection wherever you see it: in the sky, on the star map, from the pod and in every message. The operator command is `/perfection` now. Nothing else about it has changed.
+
+## 0.40.75 (2026-12-30): the one world still alive by the Black Reef (#4459)
+
+- **Dimmet is a new world out in the Reef's dark, with every light on it put out.** It isn't on your map. The first of the lost you free on the Reef tells you where it is, or you can fly near enough to find it. From a ship it's a black ball you only see when the Reef's heart beats.
+- **You can land there and breathe.** It has dark hills, a dead wood, big mushrooms, black ponds and the usual ores, with the Reef hanging half over the edge of the sky.
+- **Its village has ten people, and they whisper.** They'll tell you who they are, what happened to their sun, what's inside the Reef and how to finish him.
+- **They beg you to put out any light you carry.** Leave one burning by the village for half a minute and the Reef sees it: a drake or two comes down, and can take one of them. You can beat them free.
+- **Once the King is finished, the wool comes off the windows, every lamp is lit and the bell is rung.** They talk out loud, and Wick has something for each of you, once.
+- Classes: new `Dimmet`, `DimmetLand`, `DimmetGenerator`, `DimmetVillage`, `DimmetTalk`; `ZFighterSpace`, `SpaceFlight`, `Solar`, `Hollow`, `ReefWorld`, `ReefSky`; client `DeadWorlds`, `HollowSky`, `ReefLight`, `ZFighterStarMapScreen`; tests `DimmetTests`. Operators: `/blackshell dimmet` takes you there, `/blackshell dimmet seen` brings the drakes.
+- Built; not played.
+
+## 0.40.76 (2026-12-30): The Spared on the joined land (#4461)
+
+- If the Spared is lost, it's part of Pangaea: two pieces side by side, the east of it and the west of it, with the seam between them where its own line ran. If the lands had joined already it comes down on them later, the way a lost world of the Far Shore does.
+- Each half has its own hold and its own lord, and they're still at each other's throats. Raids on one come from the other first, before anybody else's, till one of them has the other's hold or somebody makes peace between them.
+- Another world can fall on the Spared now, once somebody's been there and its war is settled. Never before that. Everybody who's been is told, and it shows on the map of its own sun and out in the dark by it.
+- Reason only. Built and checked by the test server; not played.
+
+## 0.40.77 (2026-12-30): one ladder from Rookie to the Farwatch (#4468)
+
+- **One ladder from Rookie to the Farwatch** (Andy's picks, 2026-12-29). The Patrol work off the Farwatch's board now: a closed case counts toward your rank as an arrest does, is paid and may promote you, and the board shows your rank and how far it is to the next. A warrant on you shuts it. Rookies and Officers are given somebody near where they last stood on the Overworld; from Sergeant up you get other worlds and days gone by, with a button that stands up a round gate to your case.
+- **Spoken for** (`FarwatchTrial`): from Sergeant on, now and then one of the sixteen comes by and takes you on a case, on a past day where there is one, and only watches. Close it and they ask the table, then come back with a chair for you; fall, leave or let it lie, and one of them looks again after three more arrests. Being spoken for at a falling world still makes you one of them straight away.
+- For operators: `/farwatch trial` brings one of them to ask you along now, `/past case home` puts you on one of the new cases.
+
+## 0.40.78 (2026-12-30): the Patrol goes in threes (#4469)
+
+- **Rookies and Officers of the Farwatch's Patrol have no powers** (Andy's pick, 2026-12-29). Whoever leads a pod down after a band, a tyrant or a crooked officer is a Sergeant or higher, who can fly and use ki, and brings two with batons (`PatrolSquad`). They keep by him, go for whoever he's fighting, and leave when he does. A recruiter still comes alone. Your partner is an Officer, so he fights with a baton too.
+- **The Patrol Baton** (`PatrolBaton`): a blow stuns whoever it lands on for two seconds, then the head needs five to charge. You're given one as you're sworn in, and any patrolman has a spare.
+- **Two of your own**: from Sergeant up, ask any patrolman for two. They come wherever you go, through gates, onto other worlds and into past days, for two days or till you send them home.
+
+## 0.40.79 (2026-12-30): the Patrol lives in the rock (#4474)
+
+- **A floor under the Farwatch's hall** (Andy's picks, 2026-12-29), down a stair by the books: the duty room with its desk and a case board, the canteen, two rooms of four bunks (one with a window on the sun's side) and the cells (`PatrolQuarters`). Rocks that stood before get it too. Nine of the Patrol are at their posts while you're there, two on the hall's door (`PatrolPost`).
+- **The duty sergeant** hands you the board and has somebody run you down to where you last stood on the Overworld. Crouch and use your warrant card under open sky and a pod comes to take you up (`PatrolRides`).
+- **The cells** (`PatrolCells`): whoever you beat on a case gives up instead of dying and is fetched to the rock, and so is anybody you bring in on a warrant. Ask them who else is out there, and each gives you one more case. The last four are held.
+- For operators: `/farwatch rock` puts you inside the door, `/farwatch cell` puts somebody in a cell.
+
+## 0.40.80 (2026-12-30): what the Patrol do for the Farwatch (#4474)
+
+- **They ask first** (Andy's picks, 2026-12-29). Bring something home out of a day gone by, and it's two of the Patrol who come down to ask for it back. Refuse, or don't answer, and it's one of the sixteen who comes next, as before.
+- **They walk days gone by** (`PatrolDays`). Half the days you go into have two of them about, who'll have a word as you pass. Wreck 150 blocks of what stood there and they come for you, one of theirs or not: beaten, you're put out of the day with nothing from it, and for one of the Patrol it goes on your warrant.
+- **They get people out at falling worlds** (`Evacuation`). Where you're down on a living one, a lander comes in with three of them, and the people hiding in the ruins run for it, six at a time and twelve in all. Each counts as got off that world. The rest are still there for a ship of your own.
+
+## 0.40.81 (2026-12-30): sergeants bring people in (#4474)
+
+- **Sergeants recruit** (Andy, 2026-12-29: "Sergeants recruit up to three noble and worthy each, and make them patrolmen"). Now and then, by day, a sergeant comes down in a town you're in, walks up to somebody and asks them to join. One in five say no. The rest walk to the pod with him, and next time you're in the rock they're there in uniform, by their own name. Never anybody from a place a player rules.
+- **So can you** (`PatrolRecruits`): from Sergeant up, use your warrant card on somebody. Only a few have it in them, and those who haven't say so. You've three to give out. Ask any patrolman for your squad and it's your own people who come, and after three arrests or cases with you a Rookie of yours makes Officer.
+- For operators: `/farwatch recruit` brings a sergeant for somebody near you now.
+
+## 0.40.82 (2026-12-30): waking in the Patrol (#4474)
+
+- **Start as a recruited patrolman** (Andy, 2026-12-29: "a farwatcher start where you start in the Farwatch as a patroller, and work your way up"): the Powers half of the new start in the life story (`PatrolStart`). You wake by a bunk under the Farwatch's hall with the sun in the window, in a Rookie's uniform, with a warrant card and a baton. Two who take it together wake side by side.
+- **The first arrest:** your partner is in the room and flies you down near a town when you're ready. Whoever's hiding there has little fight in them. Bring them in and the pod's yours, and you're free to go.
+- **Karrow and the Patrol:** they've still a warrant out for him, and now they pass him in the hall. Whoever's near him has an awkward word about it now and then.
+- For operators: `/farwatch start` puts you through it now, with the town where you're standing.
+
+## 0.40.83 (2026-12-30): A world already stripped bare (#4403)
+
+Added a fourth falling-world kind (`STRIPPED`, about one in five non-Wroth incursions, or `/incursion start <world> stripped`): a pale grey gutted world in the sky with scarred trenches and a few tiny camp lamps. Landing on it puts you on silent, picked-clean streets with no lights, cars, loot, or ambient soldiers until you reach the raiders' camp just off the heart square — dark tents, a soul campfire, salvage chests with a spyglass, and a lookout scaffold eyeing your world. Three powered raider captains and armoured scavengers defend the camp; they don't parley, send tighter raids when closing in, and breaking their stripped world costs no innocent karma and puts out no stars.
+
+## 0.40.84 (2026-12-30): what you fly at in space stays ahead of you (#4475)
+
+- **Fly up at something in home's sky and it's still ahead of you in deep space**: the sun, the Pale Moon, Rustfall, Glacia, or a world falling on home. Near the top of the high sky they slide to where deep space has them, and if home would be in the way you come out a little further round it.
+- **A world falling on home (the Wroth's too) hangs in deep space where your sky shows it.** It used to hang on the side away from the sun, wherever that was. Its night side is lit by its fires now, so it's never lost in the dark.
+- **Your view turns with you at every crossing**, out of home, off the far worlds and falling ones, and back in. You keep moving the way you were going. Flying up at a falling world or Perfection from a far world brings you out facing it.
+- **Coming in isn't sudden**: over the last 26 blocks the world's air thickens over your view in its own colour, and clears once you're through. You come out 180 blocks over the ground on the moon and the far worlds, not 96. A Solmeri sees the heat glow too (it still doesn't hurt them).
+- **Flying to a falling world and back has no loading screen**, and shows its name.
+- A world's night side lightens as it fills your view, so you don't fly at blackness.
+- Cost: a few directions worked out each frame near the top of the high sky and in deep space, and one more full-screen fill close on a world or just after a crossing. No new textures or entities, and nothing kept that grows.
+- Classes: new `SpaceView`; `SpaceFlight` (`Seamless` carries the turned view), `Incursion`, `Blows`, client `HighSkyClient`, `FallingWorldClient`, `SpaceFlightClient`.
+- Not tested: nobody has flown it in the game yet. How the slide, the haze and the turn look, mounts, and Shoulder Surfing's camera at a crossing all need a look.
+
+## 0.40.85 (2026-12-30): space: a smooth cruise, and the star map under way (#4476)
+
+- **Cruise**: on a clear run a ship now builds up speed softly to nine times its cruise (it was five), and eases off by itself as it comes near a world, so there's no lurch either way. Worlds you'll only pass slow you much less than one you're flying at. Drift, boost, brakes and the jump are as they were.
+- **Flies itself**: the autopilot sees worlds, the sun and the Maw standing in the way from far off and goes round them in one wide curve instead of dodging late. Any flying key still takes the ship back.
+- **Star map under way**: press V (rebindable, "Star map under way") out in deep space, at the controls of a pod or a ship of blocks, and pick where to go. "Set course" with the autopilot on takes you there.
+- **Places on the star map**: rock belts, wrecks, trade stops, tears and dead worlds you know of are small diamonds on it, each with a card. You can launch straight for one from the ground too.
+- Built; not played. The climb and slowing were run as numbers: 2,500 blocks takes about 16 seconds, and it goes into the air at walking pace on the autopilot.
+
+## 0.40.86 (2026-12-30): Leave the galaxy by flight (#4477)
+
+- Fly out past the last of the worlds and you leave your own galaxy. The others hang ahead as small whirls of light, each its own way, and the one you fly at grows till you're in it. No tear, no loading, by ship, wreath, wings or your own power.
+- Every galaxy can be reached from every other, and back. The tears are still the short way.
+- With instruments you see each one's name and how far its edge is as you look at it.
+- The Far Shore can be reached this way after its tear has shut. Its shutting still sends home whoever came by the tear, but not whoever flew.
+- The Black Reef's dark can only be made out by those it knows, as with the Hollow.
+- Built; not played.
+
+## 0.40.87 (2026-12-30): Seventeen new worlds, and three new galaxies (#4478)
+
+- Eight new worlds hang out on the rim of our own galaxy: Hoarfell (ice), Saltmarrow (desert), Redstair (canyons), Tanglewold (jungle), Longlea (grassland), Fenreach (marsh), Morelight (giant mushrooms) and Embercleft (fire).
+- Three new galaxies, reached by flying across the dark: the Corvid Spiral, the Tessaly Drift and the Hollow Crown, with a sun and three worlds each.
+- Fly down into any of them by ship or by yourself, as with the others. Each kind has its own land, caves, ores, plants and animals, pulls you more or less than home does, and has ruins with a chest here and there.
+- One is marked as somewhere nobody has been till you come near. Then its name goes on your star map, and the ship can take you there by itself.
+- The star map's galaxy button goes round all of them, the new ones too.
+- Built; not played.
+
+## 0.40.88 (2026-12-30): Gas giants, and seven strange worlds (#4479)
+
+- Five giants you can fly down into: Old Thunder and Pale Bess at home, The Rook in the Corvid Spiral, Great Tess in the Tessaly Drift, The Regent in the Hollow Crown. No ground, only islands afloat in the wind, each giant's its own, with ore, trees and ruins.
+- Gusts shove you about on the islands; duck to stay put. Fall off and the air thickens till it holds you up, down to a dark floor where it presses on you (less through good armour, not at all in a ship) and rains diamonds. Columns of rising air down there carry you back up to the islands.
+- Seven strange worlds: Gellymere (slime), Hivemere (one great honeycomb), Blossomdeep (trees in flower), Shardholm (crystals as tall as towers), Corallion (a reef sea), Elderbough (trees a hundred blocks tall, hollow at the foot) and Underglass (a deep sea under a shell of ice).
+- Found, named and flown to as the other new worlds are.
+- Built; not played.
+
+## 0.40.89 (2026-12-30): Weather on the new worlds (#4480)
+
+- Each kind of new world has its own weather, and home's rain never reaches there: dust and heat on the deserts and canyons, blizzards on the ice, downpours and mist over the jungles and marshes, ash on the fire worlds, spores that make you light on your feet, lightning on the crystal world and the giants, petals that mend you on Blossomdeep.
+- It comes on slowly, you're told as it starts, and both players have the same. A roof or a ship keeps it off.
+- Dust and ash scour a bare face, so wear anything on your head. Heat works as Cinder's does (shade, water, cool food), and the frozen worlds chill you as Glacia does.
+- Lightning hums and sparks where it's about to land.
+- For trying it: /uncharted go <world>, /uncharted weather <kind>, /uncharted find (operators).
+- Built; not played.
+
+## 0.40.90 (2026-12-30): Ten peoples, and a town for each (#4481)
+
+- Ten new peoples live on ten of the new worlds, each with its own body, clothes and way of building: the glass-skinned Velari (Corallion), the stone Korrun (Redstair), the four-armed Ixi (Hivemere), the Lumenid (Shardholm), the Sennith with branches in flower (Blossomdeep), the Corundi (Cinderperch), the Thalloi (Tanglewold), the feathered Kaavi (Old Thunder), the Murrel (Hoarfell) and the Ferrik (Crownscar).
+- Each has small towns about its world, the first close to where a ship sets itself down: a square, seven houses and a pad for your ship.
+- Talk to them. Somebody trades (what their world has, and they pay for what it hasn't, so many a day), somebody mends what you hold, two keep watch, and whoever speaks for the town puts another world on your star map, one a day.
+- Hit one and that people won't speak to you for a day. Whoever dies is gone, and after three days somebody else has their place.
+- Built; not played.
+
+## 0.40.91 (2026-12-30): Nobody shut inside a craft that lands on them (#4483)
+
+- A raiders' or Patrol craft that comes down where somebody is standing now puts them beside it. Before, they could be shut inside it for good, since craft are solid.
+- Built; not played.
+
+## 0.40.92 (2026-12-30): Space: trader ships (#4482)
+
+- Each of the ten peoples has two ships now, a freighter and a courier, twenty in all, each people's built its own way: the Velari's are shells grown over with reef, the Korrun's are flying hills, the Ixi's are combs, the Murrel's are longships with a stove in them.
+- They fly real routes, all day and night: between the uncharted worlds, to our trade stops, and to your own world. Couriers leap from galaxy to galaxy. Both players see the same ships in the same places.
+- One that sees you near waits for you, with its trader out on the board. Fly up and talk to them, or slow your ship beside theirs and hold sneak, and they come across on a line.
+- They sell what their people make and what they loaded at the last world they called at, for a little more than it costs there. Freighters pay a little more than the towns do for what they need. Couriers know of worlds you haven't found, one a day.
+- Whoever has struck one of a people finds that people's ships won't speak to them either, for a day.
+- With a ship round you, or a scouter, helm or eyepiece, traders' ships are marked and named.
+- For trying them out (operators): `/uncharted ship <ship>`.
+- Built; not played.
+
+## 0.40.93 (2026-12-30): Space: trouble to fly into (#4484)
+
+- There's always a little trouble about, wherever you are out in space: somebody calling for help, a trader's ship that outlaws have taken, an outlaw with a price on them, or a wreck that's still warm. Each has a light you can see from far off, is marked on the glass, and is on the star map to set a course for.
+- **Distress calls:** a ship lying dead, and one of her crew who needs something to get her going. Bring it and they pay you, and give you some of what their people make. One call in four is a lure.
+- **Hijacked ships:** one of the traders' own ships, stopped on her route. Beat the outlaws and she goes free, and her trader thanks you.
+- **Outlaws:** named, seldom alone, and paid for by the Patrol. One brought in counts for a Patrol officer.
+- **Wrecks:** slow down beside one and hold sneak, or fly up and sneak by it, and go through what's left. Now and then somebody has lived.
+- Come in a ship and the outlaws are in theirs. Come on your own power and they come out to you.
+- The sergeant at the Farwatch's duty desk tells you what's out there today.
+- For trying them out (operators): `/uncharted trouble distress|hijack|outlaw|wreck`.
+- Built; not played.
+
+## 0.40.94 (2026-12-30): Web Slinger: swing through windows (#4485)
+
+- A Zip or a fast swing carries you through a window. Glass blocks and panes break where your body goes, you keep most of your speed, and the pieces fly on ahead of you.
+- Zip aimed at a window goes straight in through it. Hold Sneak to stop and perch at it, as before.
+- Run into anything harder at that speed and it still stops you, but it's left cracked for a while, deeper the faster you came.
+- Nothing breaks on a kingdom's or settlement's land, with mob griefing off, or where you may not build. Glass drops nothing.
+- A symbiote's host swinging on the tendrils does the same.
+- `WebSmash`, `WebSmashClient`. Costs one short look ahead a tick for the slinger's own game, only while going fast, and nothing on the server but the breaking. Game tests cover what breaks and what holds.
+- Built; not played.
+
+## 0.40.95 (2026-12-30): Space: ten creatures (#4488)
+
+- **Void rays** glide through deep space, over the coral seas and up in the gas giants. Climb on one (use it with an empty hand) and it carries you where you look; there's room for two.
+- **Nebula striders** walk on nothing, out in the dark, on their way somewhere. Hit one and it isn't there any more.
+- **Hull leeches** cling to wrecks and go for whoever comes to them outside a ship.
+- **Vapor hounds** hunt in packs in the gas giants. Hurt enough they come apart into mist and gather again behind you.
+- **Cloudbacks** drift through the giants' skies, and nobody near one falls fast.
+- **Shard skitterers** are crystal all over, and burst when they die. Stand back.
+- **Rime stalkers** on the ice worlds stand quite still for as long as you look at them. Don't look away.
+- **Dustmaws** in the deserts go under the sand and come up where you are.
+- **Lantern moths** come to a light and stay by whoever carries a torch or a lantern.
+- **Mirehorns** graze the green worlds, mossy and slow to anger. Leave them be.
+- None that hunt come near a town, and the townsfolk's guards go for any that do. They're stronger the more levels you have. Each leaves something and has a spawn egg.
+- For trying them out (operators): `/uncharted beast <name>`.
+- Built; not played.
+
+## 0.40.96 (2026-12-30): Web Slinger: swings clear the ground, and a Zip dodges on the tingle (#4486)
+
+- Swinging fast and low, the web draws in just before your feet would scrape the ground, so the swing carries over it and keeps its speed. Water counts as ground too. Hold Sneak to let the web out and come down on purpose.
+- A Web Zip pressed just as the danger sense tingles makes the blow miss, the same as a dash or a roll, and opens the counter. It uses a sense charge like any other dodge, and nothing dodges for you.
+- `WebGroundClear`, `WebSenseCue.take`. Three short looks at the ground a tick, for your own swing only. Game tests cover the rope's length and the zip.
+- Built; not played.
+
+## 0.40.97 (2026-12-30): Web Slinger: your view follows the body (#4487)
+
+- In a swing the first-person view leans a few degrees toward the web that carries you.
+- Crawling along a ceiling, or hanging head down from a web, the view turns over with you. The mouse and the strafe keys turn with it, as they already do for a Skitter.
+- A flip off a web takes the first-person view round once, quickly, and sets it down where you were aiming. The aim never moves.
+- Each has its own switch in Settings, under camera and motion. Reduced motion turns all three off.
+- `WebView`, `TurnedView` (one place for whose view is upside down: Skitter's camera, mouse and key mixins now ask it).
+- Built; not played.
+
+## 0.40.98 (2026-12-30): Web Slinger: web things shut (#4489)
+
+- Tap a Web Shot at a door, gate, trapdoor, chest, barrel or shulker box and it's webbed as it stands: nobody opens or closes it, villagers and redstone included.
+- A webbed lever or button stays the way it was. One webbed while it's pressed in stays pressed until the web goes.
+- Tap a shot at a dropped item and it's carried off and hangs on the wall behind. Walk up to it and you can still pick it up.
+- A blade, shears or anything burning takes the web off at once. Bare hands take three punches. Left alone it frays after five minutes. The door under it can't be mined until the web is off.
+- Webs loaded with another kind of cartridge, and charged shots, do what they did.
+- `WebSeals`, `WebSealsRenderer`, `WebSealedDoorMixin`. Each web costs one look at its block a tick, 96 at most in a world. Game tests cover a door, a lever and an item.
+- Built; not played.
+
+## 0.40.99 (2026-12-30): Web Slinger: where a Web Shot lands counts (#4490)
+
+- A Web Shot in the legs webs their feet down where they stand. One in the face covers their eyes: a player goes blind for a few seconds, and anything else loses track of you. Locking on to a part aims for it.
+- They can struggle, cut or burn the web off their feet as usual, and the same thing can't be done to them again for a few seconds after. Bosses only take the web.
+- A shot charged all the way sends its target flying instead of pinning it. It sticks to the first wall it hits, and anyone it crashes into is webbed. With no wall in reach it's webbed where it comes down. Bosses and anything big or heavy are pinned as before.
+- Mending Shots, bombs and other cartridges do what they did.
+- `WebShotAim`. A look at each thrown or blinded body a tick, nothing otherwise. Game tests cover legs, face and the wall.
+- Built; not played.
+
+## 0.41.0 (2026-12-30): Space: Ommer, the living world (#4491)
+
+- In the Tessaly Drift there's a world that's alive: long mossy folds, something pink that glows down between them, and eyes that look up at you as you come down.
+- It'll put a face up out of the ground to see who you are, soon after you first walk on it. After that, kneel anywhere on it with your hands empty and it comes.
+- **Ask it for a rest** and lie still: you get up whole, as after a healer and a good night's sleep, and what you've trained is yours.
+- **Ask what it hears** and it tells you of a world you haven't found, one a day.
+- **Ask what it would like:** eight homely things its first people took away with them. For three it gives you a cutting of itself, to rest with once a day wherever you are. For all eight it leaves you two hearts.
+- It feels what you do to it. Dig too much, kill what lives there or hit it in the face, and it flinches, then throws you, and won't speak to you for two days.
+- Nothing there hunts.
+- For trying it out (operators): `/uncharted go ommer`, `/uncharted mind`.
+- Built; not played.
+
+## 0.41.1 (2026-12-30): Web Slinger: catch bombs, weblines that stay, shooters that load themselves (#4492)
+
+- Yank (B) at a bomb, a splash potion or lit TNT in the air and the web catches it, swings it once round you and throws it back where you look, or at whoever you're locked on to. It's yours then, and a fuse doesn't run out on the line.
+- Walkable weblines stay up until they're cut or burn, and are saved with the world. You can have six at a time: a seventh takes down your oldest. They used to fray after a minute. Shock tripwires still do after five.
+- An empty web shooter loads itself from a cartridge in your pack as you fire: the same kind first, then plain web, then whatever there is. The empty bottle goes back in your pack.
+- The V and B lines on the key guide, and the shooters' and cartridges' tooltips, say so.
+- `WebCatch` (what may be caught is the entity tag `web_catch`), `WebBridges`, `WebShooters.refill`. Lines left up cost a look for fire along each every five ticks while their land is awake.
+- Built; not played.
+
+## 0.41.2 (2026-12-30): Space: one law, with witnesses (#4494)
+
+- Out in space and on other worlds, striking or killing one of its peoples or a patrolman, or breaking up a town, only counts if **somebody saw it and lived**. They have a minute to get away and tell it.
+- What gets out makes you hot, and there's a fine. It fades by itself, about a point every ten minutes, and the fine goes down with it.
+- Hot enough and the Patrol writes one of its warrants for you, whether you're one of theirs or not: patrolmen come down for you and their cutters look for you, as they always have. Nobody out there will trade with you till it's settled.
+- **Every rescue earns you some leave:** each time you've come when somebody called, one crime counts for half.
+- Pay the fine to any patrolman or any town's speaker and it's over. Come quietly, or be brought in, and they take it then.
+- The star map shows how you stand.
+- The realms' law at home is as it was.
+- Built; not played.
+
+## 0.41.3 (2026-12-30): Wreaths: a mask for each suit (#4496)
+
+- A wreath's suit now comes on by itself when you put the wreath on, if it has the charge.
+- Each of the nine suits has a mask of its own, drawn over your face as the suit closes.
+- Crouch and use Wreath Suit to take the mask off, or to put it back. It remembers which you like.
+- (Wreath flight already carries you through deep space and between galaxies, and drains as you go.)
+- Built; not played.
+
+## 0.41.4 (2026-12-30): Web Slinger: a slow spider bite, and the trace a symbiote leaves (#4493)
+
+- A crater spider's bite takes three minutes to wake a Web Slinger. First a fever, weak arms and your own heart pounding in your ears. Halfway through, your hands stick to walls you brush against in the air, and you hear danger just before it lands. Then the power wakes. Die before that and you need biting again.
+- For anyone who can't awaken Web, the bite poisons and sickens as before.
+- Once you've shaken a symbiote off, or one has left you, a trace of it stays. If lightning strikes you while you carry it and you live, it wakes as the white one, whatever strain it was. The bolt wakes nothing else that time. Dying ends the trace.
+- `SpiderBite`, `SpiderBiteClient`, `WebSymbioteTrace`; `AwakeningDeeds.would` says whether a deed would wake a power. Game tests cover both.
+- Built; not played.
+
+## 0.41.5 (2026-12-30): Costume Table: a long coat and a wide-brimmed hat (#4495)
+
+- A new cut, the Long Coat: worn open over a shirt, with a tall collar, deep cuffs and skirts to the ankle. The skirts are cloth. They part before your legs, stream behind a run, swing out of a turn, lift in a fall, and hang straight and spread on the ground when you crouch. Under a cape the back lies still.
+- A new head piece, the Wide-Brimmed Hat: a pinched felt crown with a band and buckle, and a brim that rolls up at the sides. Your face shows, so it hides nothing about who you are.
+- Both are anyone's, take the costume's own dyes, and tear and mend like the rest. Some costumed villains wear the coat too.
+- `CostumeDesign` LONG_COAT and WIDE_BRIM, `LongCoatCloth`; drawn by `tools/gen_costume_models.py`.
+- Built; not played.
+
+## 0.41.6 (2026-12-30): Web shooters: four more shapes, each in any dye (#4497)
+
+- At a Costume Table (or a wardrobe's costume side) with a pair of web shooters on your wrists or in your pack, a Web shooters button opens a page for them. Pick a shape: Plated Bracers, Slim Bands, Twin Barrels, Forearm Dials, or the steel cuffs they're made as. Pick any dye, or bare steel. Your arms turn beside it with the look on.
+- Another shape takes 2 iron nuggets and another dye takes one of that dye. Bare steel is free.
+- The look stays with the pair: on and off your wrists, in your first-person hands, and to other players. It changes nothing they do. Old pairs stay as they were.
+- `WebShooterLooks`, `WebShooterShapes`, `WebShooterLookScreen`; the sheet is painted by `tools/gen_web_shooters.py`. A game test covers the price and that the look stays.
+- Built; not played.
+
+## 0.41.7 (2026-12-30): Fires: kindling, and torches from a stick (#4499)
+
+- Two sticks side by side make a bundle of kindling. Right-click it onto a campfire, firepit or bonfire that's out, and it lies there until the fire's lit. The first strike at that fire always catches, flint on a rock or two rocks alike. It also feeds a firepit or bonfire as its two sticks would. Break the fire before lighting it and the bundle drops.
+- A stick left on a lit fire for half a minute becomes a torch. Right-click a campfire with a stick to set it over the flames. On a firepit or bonfire a right-clicked stick is still fuel, until it's full; then it goes over the flames too. Or drop sticks onto any of them: one turns every half minute.
+- The torch recipes with coal, charcoal and creosote are as they were.
+- `Kindling`, `KindledCampfireRenderer`; art and recipes by `tools/gen_kindling.py`. Game tests cover both.
+- Built; not played.
+
+## 0.41.8 (2026-12-30): Wreaths: a mask for each suit (#4496)
+
+- A wreath's suit now comes on by itself when you put the wreath on, if it has the charge.
+- Each of the nine suits has a mask of its own, drawn over your face as the suit closes.
+- Crouch and use Wreath Suit to take the mask off, or to put it back. It remembers which you like.
+- (Wreath flight already carries you through deep space and between galaxies, and drains as you go.)
+- Built; not played.
+
+## 0.41.9 (2026-12-30): Wreaths: fighting ships in deep space (#4498)
+
+- Fly out among the stars on a wreath and you see the same raiders, cutters and raid ships a pilot does, each framed on your view, and they come for you as they do for a ship.
+- Three new powers with any wreath. Light Bolts: keep a ship near the middle of your view until the frame closes on it, and your bolts follow it. Aimed at somebody within 48 blocks they hit them instead, on the ground too.
+- Shield of Light: takes blows, shots and blasts in your place while the wreath can pay. Throwing bolts lets it down.
+- Slip Aside: throws you the way you're holding. A raider that keeps its nose on you locks on, with a warning and a bar, and looses a shot that follows you. Slip when it says "Slip aside now!" and it goes by.
+- The Shoulder Beam cuts ships it reaches. Ships shot down leave you the same spoils as a pilot, and a wanted wreath wearer gets the Patrol's cutters after them.
+- Raiders find you out in the dark every few minutes, unless you're going fast.
+- Op test: /uncharted raiders, while flying a wreath in deep space.
+- Built; not played.
+
+## 0.41.10 (2026-12-30): the Farwatch's hold: the land of it (#4501)
+
+- **The Farwatch's hold** is a place of its own now, `jaymospowers:farwatch_hold`: a rock 330 blocks long with a keep standing out of it and
+  towers hanging under it. Inside: a bay open to the dark with four pads, the Long Hall with its desks and three storeys of offices, the Well
+  with the round table over nothing in the middle of it, the archive, the cells, the hearing room, the hall of doors, the Patrol's hall and
+  their bunks, the garden under glass, the sick bay, the workshop, the training floor, and rooms in the keep. Two stairs run past every floor.
+- `HoldPlan` is the plan, with none of the game in it; `HoldLand` lays it a chunk at a time, off the server's thread, as somebody comes near.
+  Going over its edge puts you back in the bay.
+- Nobody lives there yet and nothing leads there but `/farwatch hold` (operators): the old rock in deep space is as it was. That comes next.
+- Built; not played.
+
+## 0.41.11 (2026-12-30): the Farwatch move into their hold (#4502)
+
+- **Everyone's moved**: the sixteen and their lamps round the table in the Well (some have a place of their own they'd rather be: the workshop,
+  the training floor, the garden, the sick bay, the keep's lookout), the Patrol at their desk, their tables and on the door, whoever's been
+  arrested in the cells under them (54 now, not 4), and the case room with its board and your desk. Supper at the table is as it was.
+- **A Waydial opens on it**: "The Farwatch's hold" is on every Waydial, whether you've been or not, and on nothing else. A door can be opened
+  from inside it to anywhere you could open one before. A patroller's card still brings a pod, and the pod takes you to the bay.
+- Anyone who starts as a patroller wakes in a bunk in the Patrol's hall, with the sun in the window.
+- **The old rock in deep space goes** the first time the server starts, on worlds that have one. What was in chests there waits in crates by the
+  case room's door; anyone in it finds themselves in the bay.
+- Nobody's there with nobody near them: each comes in when a player's within 60 blocks of their place and goes at 100.
+- `/farwatch rock` is `/farwatch hold` now.
+- Built; not played.
+
+## 0.41.12 (2026-12-30): a Waydial drive for a ship (#4503)
+
+- **Waydial Drive**, a new module for a pod or a small ship: a Waydial, a gearbrass ingot, an ender pearl and a block of redstone, or 40
+  emeralds from the Patrol's quartermaster for a captain. A ship with one sees the fold in time that the Farwatch's hold is in: on the star
+  map, on its glass, and as a tear in lamplight by our sun, high over Cinder's way. Without one there's nothing there, to see or to fly into.
+- **Fly into it** (or set the course and let the autopilot) and the pod stands on a pad in the hold's bay with you out beside it, and anything it
+  had in tow on the next pad. Get in and launch, and it's back out by the fold. No fuel's burned lifting off from there, and home stays home.
+- **A big ship** takes the drive in her star engine (use it on the engine, ashore or aboard). She's too big for the bay, so she waits outside
+  while everyone aboard is put down in it. Step off the end of the bay to go back to her deck.
+- Built; not played.
+
+## 0.41.13 (2026-12-30): lifts, a light on the floor, and the hall of doors (#4504)
+
+- **Two lifts** beside the Well: step in and choose a floor, from the training floor up to the keep. It hums a moment and everyone in it is there.
+- **The front desk** in the Long Hall: use it, choose one of fifteen places, and a line of light runs along the floor ahead of you to it. Only you
+  see it. It goes by the lifts when that's quicker, and finds a new way if you wander off.
+- **The hall of doors opens**: use the glass of any of the fifteen round doors, choose a world you've been to (or a day that's kept, if you're one of
+  theirs), and a gate stands in front of it. It goes by the Waydial's rules, the wait for your next included, and you don't need a Waydial.
+- Sneak to build against any of those.
+- Built; not played.
+
+## 0.41.14 (2026-12-30): the people of the Farwatch's hold (#4505)
+
+- **The hold is full of people**: clerks at the desks of the Long Hall and among the archive's shelves, Snuffers at their candles, medics, hands
+  in the bay and the workshop, and the Patrol at supper, on their rounds and in the training ring. About eighty are round you at once, the sixteen
+  and whoever's in the cells counted, and the rest are there when you get to them.
+- Each has a face, a name and a desk of their own, and it's the same one every time you come. Those on their rounds go by the stairs and wait for you
+  to pass. Talk to any of them.
+- **A clerk stands at the front desk**: talk to them, or use the desk, and choose where to.
+- They need Jaymo's Kingdoms and MCA, as the sixteen do. They leave when a world is falling.
+- Built; not played.
+
+## 0.41.15 (2026-12-30): the lamps in the Well, and the bells (#4506)
+
+- **A lamp for every world**, in the wall of the Well by the round table and on the ledge over it. Use one to be told whose it is, if you've been
+  there. A lost world's lamp is out for good, and a clerk stands by it. A world that something's falling on has a lamp that gutters.
+- **The bells ring** through the hold when a world starts to fall: the Patrol and the bay's hands run for their ships and are gone till it's over,
+  and the clerks get up from their desks and go to look at its lamp, then back to work. They toll slowly when a world is lost.
+- With a world falling the hold isn't empty any more: whoever doesn't fly stays at work.
+- Built; not played.

@@ -107,6 +107,7 @@ public final class PowersCompat {
 				(java.util.List<java.util.function.BiPredicate<net.minecraft.server.level.ServerPlayer, net.minecraft.core.BlockPos>>) Class
 					.forName("com.jaymospowers.gear.LastShot").getField("LOCKS").get(null);
 			locks.add(StoryHard::shotLoose);
+			locks.add(com.jaymoskingdoms.spared.SparedPrison::shot);
 		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
 			// (no Powers, or an older one without it)
 		}
@@ -1847,6 +1848,19 @@ public final class PowersCompat {
 			return silence != null && (boolean)silence.invoke(who);
 		} catch (Throwable e) {
 			JaymosKingdoms.LOGGER.debug("Powers' silence failed: {}", e.toString());
+			return false;
+		}
+	}
+
+	/** Ends a silence. Whether there was any to end; false without Powers. */
+	public static boolean unsilence(LivingEntity who) {
+		if (!silenced(who)) {
+			return false;
+		}
+		try {
+			return (boolean) Class.forName("com.jaymospowers.core.Silence").getMethod("cure", LivingEntity.class).invoke(null, who);
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.debug("Powers' silence couldn't be ended: {}", e.toString());
 			return false;
 		}
 	}
@@ -4208,6 +4222,32 @@ public final class PowersCompat {
 		}
 	}
 
+	/** Powers' {@code Downed.undo(ServerLevel, LivingEntity)}. */
+	private static java.lang.invoke.@Nullable MethodHandle downedUndo;
+	private static boolean lookedForUndo;
+
+	/** A downed {@code entity} is up and never was down: whatever they'd bled, and with nothing that could keep them there; nothing without Powers. */
+	public static void undown(net.minecraft.server.level.ServerLevel level, net.minecraft.world.entity.LivingEntity entity) {
+		if (!lookedForUndo) {
+			lookedForUndo = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					downedUndo = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.wounds.Downed"), "undo",
+						java.lang.invoke.MethodType.methodType(void.class, net.minecraft.server.level.ServerLevel.class,
+							net.minecraft.world.entity.LivingEntity.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' Downed.undo (older Powers?)", e);
+				}
+			}
+		}
+		try {
+			if (downedUndo != null) {
+				downedUndo.invoke(level, entity);
+			}
+		} catch (Throwable ignored) {
+		}
+	}
+
 	/** Powers' {@code ZFighterDemonHome.trial(ServerPlayer, int, boolean)}. */
 	private static java.lang.invoke.@Nullable MethodHandle demonTrial;
 	private static boolean lookedForDemonTrial;
@@ -5264,6 +5304,25 @@ public final class PowersCompat {
 		} catch (Throwable e) {
 			JaymosKingdoms.LOGGER.warn("Couldn't send {} to the future", player.getGameProfile().name(), e);
 			return false;
+		}
+	}
+
+	private static java.lang.reflect.@Nullable Method arrests;
+	private static boolean lookedForArrests;
+
+	/** The arrests {@code player} has made for the Farwatch's Patrol, closed cases counted with them (Powers' {@code ZFighterPatrol.arrests}); 0 without Powers. */
+	static int arrests(net.minecraft.server.level.ServerPlayer player) {
+		try {
+			if (!lookedForArrests) {
+				lookedForArrests = true;
+				if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+					arrests = Class.forName("com.jaymospowers.power.zfighter.ZFighterPatrol").getMethod("arrests", net.minecraft.world.entity.player.Player.class);
+				}
+			}
+			return arrests == null ? 0 : (int)arrests.invoke(null, player);
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't read {}'s arrests", player.getGameProfile().name(), e);
+			return 0;
 		}
 	}
 
@@ -10319,7 +10378,7 @@ public final class PowersCompat {
 	private static java.lang.invoke.@Nullable MethodHandle patrolHandedOver;
 	private static boolean lookedForPatrol;
 
-	/** {@code player} handed {@code crook} over to a ruler: with Jaymo's Powers, a Galactic Patrol officer's arrest. */
+	/** {@code player} handed {@code crook} over to a ruler: with Jaymo's Powers, a Farwatch's Patrol officer's arrest. */
 	public static void patrolHandedOver(net.minecraft.server.level.ServerPlayer player, net.minecraft.world.entity.LivingEntity crook) {
 		if (!lookedForPatrol) {
 			lookedForPatrol = true;

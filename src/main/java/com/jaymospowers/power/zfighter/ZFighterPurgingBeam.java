@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Purging Beam: hurts the corrupted and the dark far more, breaks possession and living nightmares.
  * Charged technique on V ({@link ZFighterTraining#PURGING_BEAM}).
- * Taught by Galactic Patrolmen ({@link ZFighterPatrol}).
+ * Taught by Farwatch's Patrolmen ({@link ZFighterPatrol}).
  */
 public final class ZFighterPurgingBeam {
     /** Ki to start, max at full charge. */

@@ -3,9 +3,12 @@ package com.jaymospowers.power.zfighter.pod;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
+import com.jaymospowers.power.zfighter.farwatch.hold.Fold;
+import com.jaymospowers.power.zfighter.galaxy.Galaxy;
 import com.jaymospowers.power.zfighter.hollow.Hollow;
 import com.jaymospowers.power.zfighter.others.OtherSun;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
+import com.jaymospowers.power.zfighter.outer.OuterTrouble;
 import com.jaymospowers.power.zfighter.parthenon.Parthenon;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.mojang.serialization.Codec;
@@ -16,6 +19,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -23,7 +27,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * The places out in deep space that stay put (Andy's pick: "rock belts, wrecks, a raider hideout, trade stops that stay put"), in the
  * gaps between the worlds' ways round the sun, so none is ever swept up by one: rock belts holding one world's ores, two old
- * hulks to strip, the raiders' rock with its guard, and two trade stops ({@link SpaceStops}). What is taken from one stays taken for {@link #BACK_DAYS} days
+ * hulks to strip, the raiders' rock with its guard, and two trade stops ({@link SpaceStops}); and round the Black Reef, four worlds it
+ * has put out, broken and dead, their insides there to be mined. What is taken from one stays taken for {@link #BACK_DAYS} days
  * ({@link #SPENT}, kept on deep space itself). A pilot who has been near one has it marked on the glass from then on
  * ({@link #KNOWN}), and can set course for it as for a world ({@link #COURSE} and its number).
  */
@@ -35,6 +40,8 @@ public final class SpacePlaces {
 	public static final int FALLING = 300;
 	/** The course number of the Parthenon ({@code parthenon.Parthenon}), while it's over one of the worlds. */
 	public static final int STAR = 299;
+	/** The course to a galaxy with nowhere in it named is this and its number. */
+	public static final int GALAXIES = 500;
 	/** A course for the Patrol's post by world n is this and n. */
 	public static final int POSTS = 200;
 	/** What is taken from a place comes back after this many days. */
@@ -47,6 +54,10 @@ public final class SpacePlaces {
 	static final int GUARDS = 4, LOOTERS = 2;
 	static final double GUARD_OFF = 110.0;
 
+	/** The pieces of a dead world: how many, and how far out from its middle they hang (times its own size), nearest and farthest. */
+	static final int SHARDS = 42;
+	static final double SHARDS_FROM = 1.35, SHARDS_TO = 2.7;
+
 	/** What kind of place. */
 	public enum Kind {
 		BELT, HULK, HIDEOUT, STOP,
@@ -56,8 +67,12 @@ public final class SpacePlaces {
 		TEAR,
 		/** An end of the Hollow ({@code hollow.Hollow}), the way to the Black Reef's galaxy and back: flown into. */
 		HOLLOW,
+		/** One of the worlds the Black Reef put out: a grey, broken ball with its pieces hanging round it, to be mined from a ship. */
+		DEAD,
 		/** The Farwatch's post at the Far Shore: a stop of theirs, in a lump of rock ({@link SpaceStops}). */
-		WATCH
+		WATCH,
+		/** The fold the Farwatch's hold is hidden in ({@code farwatch.hold.Fold}): only a ship with a Waydial drive sees it, and it's flown into. */
+		FOLD
 	}
 
 	/**
@@ -87,7 +102,7 @@ public final class SpacePlaces {
 
 		/** How near its middle a ship on its way there stops (blocks). */
 		double stand() {
-			return this.kind == Kind.TEAR || this.kind == Kind.HOLLOW ? 0.0 : this.kind == Kind.BELT ? 120.0 : this.r + (decked() ? 30.0 : 60.0);
+			return this.kind == Kind.TEAR || this.kind == Kind.HOLLOW || this.kind == Kind.FOLD ? 0.0 : this.kind == Kind.BELT ? 120.0 : this.r + (decked() ? 30.0 : 60.0);
 		}
 	}
 
@@ -111,11 +126,19 @@ public final class SpacePlaces {
 		// (the other Overworlds' tears: each one's end here and its own, in OtherSun's order)
 		Place.at(Kind.TEAR, "hush_tear", OtherSun.HUSH.near, Vec3.ZERO), Place.at(Kind.TEAR, "hush_home", OtherSun.HUSH.far, OtherSun.HUSH.sun),
 		Place.at(Kind.TEAR, "wroth_tear", OtherSun.WROTH.near, Vec3.ZERO), Place.at(Kind.TEAR, "wroth_home", OtherSun.WROTH.far, OtherSun.WROTH.sun),
-		Place.at(Kind.TEAR, "spared_tear", OtherSun.SPARED.near, Vec3.ZERO), Place.at(Kind.TEAR, "spared_home", OtherSun.SPARED.far, OtherSun.SPARED.sun));
+		Place.at(Kind.TEAR, "spared_tear", OtherSun.SPARED.near, Vec3.ZERO), Place.at(Kind.TEAR, "spared_home", OtherSun.SPARED.far, OtherSun.SPARED.sun),
+		new Place(Kind.DEAD, "dead_ember", 35.0, 3900.0, 260.0, 120.0, ZFighterSpace.CINDER, Hollow.REEF),
+		new Place(Kind.DEAD, "dead_rust", 118.0, 4700.0, -420.0, 150.0, ZFighterSpace.RUSTFALL, Hollow.REEF),
+		new Place(Kind.DEAD, "dead_frost", 196.0, 5400.0, 340.0, 105.0, ZFighterSpace.GLACIA, Hollow.REEF),
+		new Place(Kind.DEAD, "dead_twin", 318.0, 4300.0, -180.0, 135.0, ZFighterSpace.MOON, Hollow.REEF),
+		Place.at(Kind.FOLD, "farwatch_fold", Fold.AT, Vec3.ZERO));
 	/** Which of them the tear's two ends are, the post at the Far Shore, and the Hollow's two ends. */
 	public static final int TEAR = 9, SHORE_TEAR = 10, SHORE_WATCH = 11, HOLLOW = 12, HOLLOW_HOME = 13;
 	/** The first of the other Overworlds' tears, two for each; and all of them, a bit each: they're marked from the start. */
 	public static final int OTHER_TEARS = 14, OTHERS_KNOWN = 0b111111 << OTHER_TEARS;
+
+	/** The fold the Farwatch's hold is in. */
+	public static final int FOLD = 24;
 
 	/** The end of {@code other}'s tear on this side of it, or on its own. */
 	public static int tear(OtherSun other, boolean theirs) {
@@ -173,7 +196,17 @@ public final class SpacePlaces {
 
 	/** Whether course {@code index} is to a falling world. */
 	public static boolean falls(int index) {
-		return index >= FALLING;
+		return index >= FALLING && index < GALAXIES;
+	}
+
+	/** The galaxy course {@code index} goes to, with nowhere in it named, or null. */
+	public static @Nullable Galaxy galaxy(int index) {
+		return index >= GALAXIES && index < GALAXIES + Galaxy.values().length ? Galaxy.values()[index - GALAXIES] : null;
+	}
+
+	/** The course to {@code galaxy} itself: in past its edge, no further. */
+	public static int course(Galaxy galaxy) {
+		return GALAXIES + galaxy.ordinal();
 	}
 
 	/** The world that the one course {@code index} goes to is falling on. */
@@ -193,17 +226,47 @@ public final class SpacePlaces {
 
 	/** The middle of course {@code index}: a world, a place or a post (null for a world that isn't out there). */
 	public static @Nullable Vec3 centre(int index) {
-		return index == STAR ? Parthenon.centre(Parthenon.now()) : falls(index) ? Incursion.centre(Incursion.now(under(index))) : post(index) ? PodSpace.postAt(index - POSTS) : is(index) ? at(index).centre() : SpaceFlight.centre(index);
+		Galaxy galaxy = galaxy(index);
+		return OuterTrouble.is(index) ? OuterTrouble.centre(index) : galaxy != null ? galaxy.centre() : index == STAR ? Parthenon.centre(Parthenon.now()) : falls(index) ? Incursion.centre(Incursion.now(under(index))) : post(index) ? PodSpace.postAt(index - POSTS) : is(index) ? at(index).centre() : SpaceFlight.centre(index);
 	}
+
+	/** Whether there's nothing at course {@code index} to land on or dock with: the ship comes near and stops. */
+	public static boolean only(int index) {
+		return is(index) || galaxy(index) != null || OuterTrouble.is(index);
+	}
+
+	/** How big some trouble is (a ship, about). */
+	private static final double TROUBLE_R = 14.0;
 
 	/** How big course {@code index} is, itself (blocks). */
 	public static double size(int index) {
-		return index == STAR ? Parthenon.now().radius() : falls(index) ? Incursion.now(under(index)).radius() : post(index) ? PodSpace.POST_R : is(index) ? at(index).r() : SpaceFlight.size(index);
+		return OuterTrouble.is(index) ? TROUBLE_R : index == STAR ? Parthenon.now().radius() : falls(index) ? Incursion.now(under(index)).radius() : post(index) ? PodSpace.POST_R : is(index) ? at(index).r() : SpaceFlight.size(index);
 	}
 
 	/** How far from its middle course {@code index} is reached (blocks): a world's air, or as near anything else as a ship stops. */
 	static double reach(int index) {
-		return post(index) ? PodSpace.POST_R + 25.0 : is(index) ? at(index).stand() : SpaceFlight.size(index);
+		return OuterTrouble.is(index) ? TROUBLE_R * 2.0 : galaxy(index) != null ? Galaxy.EDGE - 900.0 : post(index) ? PodSpace.POST_R + 25.0 : is(index) ? at(index).stand() : SpaceFlight.size(index);
+	}
+
+	/** The places {@code player} has marked on the glass, a bit each: those they've been near, and the ways out that anyone can see. */
+	public static int known(ServerPlayer player) {
+		int all = (player.isCreative() ? (1 << ALL.size()) - 1 : player.getAttachedOrElse(KNOWN, 0) | OTHERS_KNOWN) & ~(1 << FOLD);
+		return FarShore.open() ? all : all & ~(1 << TEAR | 1 << SHORE_TEAR);
+	}
+
+	/** The same, for {@code player} in a ship with a Waydial drive ({@code drive}) or without: nothing else shows the fold. */
+	public static int known(ServerPlayer player, boolean drive) {
+		return drive ? known(player) | 1 << FOLD : known(player);
+	}
+
+	/** Whether course {@code index} is the fold. */
+	public static boolean fold(int index) {
+		return index == COURSE + FOLD;
+	}
+
+	/** Whether course {@code index} is a place that {@code player} knows of. */
+	public static boolean knows(ServerPlayer player, int index) {
+		return is(index) && (known(player) & 1 << index - COURSE) != 0;
 	}
 
 	/** {@code player} has it marked on the glass from now on. */
@@ -269,6 +332,19 @@ public final class SpacePlaces {
 					rock.slot = i;
 				}
 			}
+			case DEAD -> {
+				for (int i = 0; i < SHARDS; i++) {
+					// (all round it, most of them near, flung off the side it broke open on)
+					double turn = random.nextDouble() * Math.PI * 2.0, up = random.nextDouble() * 1.6 - 0.8, out = Mth.lerp(random.nextDouble() * random.nextDouble(), SHARDS_FROM, SHARDS_TO) * place.r();
+					double r = PodSpace.ROCK_R_MIN + Math.pow(random.nextDouble(), 1.6) * (PodSpace.ROCK_R_MAX * 1.9 - PodSpace.ROCK_R_MIN), flat = Math.sqrt(1.0 - up * up);
+					if (gone.contains(i)) {
+						continue;
+					}
+					SpaceBody rock = field.rock(centre.add(Math.cos(turn) * flat * out, up * out, Math.sin(turn) * flat * out), r, place.ore());
+					rock.place = index;
+					rock.slot = i;
+				}
+			}
 			case HULK -> {
 				SpaceBody hulk = field.add(PodFlight.WRECK, centre.x, centre.y, centre.z, place.r());
 				hulk.look = SpaceSignals.LOOK_HULK;
@@ -277,7 +353,7 @@ public final class SpacePlaces {
 				hulk.maxHp = hulk.hp = 1.0;
 				hulk.done = gone.contains(0);
 			}
-			case TEAR, HOLLOW, STOP, WATCH -> {
+			case TEAR, HOLLOW, FOLD, STOP, WATCH -> {
 				// (nothing loose there: a stop is built of blocks, SpaceStops)
 			}
 			case HIDEOUT, DERELICT -> {

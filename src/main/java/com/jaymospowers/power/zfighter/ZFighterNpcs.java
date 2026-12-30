@@ -222,6 +222,18 @@ public final class ZFighterNpcs {
 				// one of a falling world's champions, there or down here
 				return true;
 			}
+			if (com.jaymospowers.power.zfighter.farwatch.hold.HoldCrowd.talk(player, npc)) {
+				// somebody who works in the Farwatch's hold
+				return true;
+			}
+			if (com.jaymospowers.power.zfighter.farwatch.PatrolCells.talk(player, npc)) {
+				// somebody in the Patrol's cells
+				return true;
+			}
+			if (com.jaymospowers.power.zfighter.dimmet.DimmetTalk.talk(player, npc)) {
+				// one of the last living world's, by the Black Reef
+				return true;
+			}
 			if (com.jaymospowers.power.zfighter.wroth.WrothTalk.talk(player, npc)) {
 				// one of the Wroth's
 				return true;
@@ -248,7 +260,7 @@ public final class ZFighterNpcs {
 				return true;
 			}
 			if (npc.entityTags().contains(ZFighterPatrol.TAG)) {
-				// (0.18.6) a galactic patrolman
+				// (0.18.6) a patrolman
 				ZFighterPatrol.talk(player, npc);
 				return true;
 			}

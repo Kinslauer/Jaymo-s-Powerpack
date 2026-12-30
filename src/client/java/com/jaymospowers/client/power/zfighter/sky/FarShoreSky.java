@@ -5,6 +5,7 @@ import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.farshore.ShoreSky;
 import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
+import com.jaymospowers.power.zfighter.farwatch.hold.Fold;
 import com.jaymospowers.power.zfighter.hollow.Hollow;
 import com.jaymospowers.power.zfighter.others.OtherSun;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
@@ -31,7 +32,7 @@ import net.minecraft.world.phys.Vec3;
  * it costs the server nothing.
  */
 @Environment(EnvType.CLIENT)
-final class FarShoreSky {
+public final class FarShoreSky {
 	// ---- tuning ----
 	/** The same stars, turned right over: another sky. */
 	private static final double TURN = 2.3;
@@ -57,6 +58,7 @@ final class FarShoreSky {
 	}
 
 	static void init() {
+		GalaxySky.init();
 		ClientPlayNetworking.registerGlobalReceiver(FarShore.Open.TYPE, (payload, ctx) -> FarShore.seen(payload.open()));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> FarShore.seen(true));
 		LevelRenderEvents.COLLECT_SUBMITS.register(FarShoreSky::tear);
@@ -350,8 +352,8 @@ final class FarShoreSky {
 			return;
 		}
 		Vec3 camera = context.levelState().cameraRenderState.pos;
-		if (Hollow.over(camera)) {
-			// (it's not in the Reef's dark)
+		if (Hollow.over(camera) || com.jaymospowers.power.zfighter.galaxy.Galaxy.at(camera).fresh()) {
+			// (it's not in the Reef's dark, nor in any that only the dark between leads to)
 			return;
 		}
 		OtherSun by = OtherSun.at(camera);
@@ -368,6 +370,14 @@ final class FarShoreSky {
 			for (OtherSun other : OtherSun.values()) {
 				tear(context, minecraft, camera, other.near, other.rgb(), HighSkyClient.mix(other.rgb(), 0x000000, 0.65F));
 			}
+		}
+	}
+
+	/** The fold the Farwatch's hold is in, as a ship with a Waydial drive shows it: a tear in lamplight. */
+	public static void fold(LevelRenderContext context) {
+		Minecraft minecraft = Minecraft.getInstance();
+		if (minecraft.level != null) {
+			tear(context, minecraft, context.levelState().cameraRenderState.pos, Fold.AT, Fold.LIGHT, Fold.DEEP);
 		}
 	}
 
@@ -425,6 +435,9 @@ final class FarShoreSky {
 	static boolean hidden(Vec3 camera, Vec3 end, double far) {
 		if (Hollow.over(camera)) {
 			return covers(Hollow.REEF, Hollow.REEF_RADIUS, camera, end, far);
+		}
+		if (com.jaymospowers.power.zfighter.galaxy.Galaxy.at(camera).fresh()) {
+			return covers(FarShore.sun(camera), FarShore.sunRadius(camera), camera, end, far);
 		}
 		OtherSun by = OtherSun.at(camera);
 		if (by != null) {

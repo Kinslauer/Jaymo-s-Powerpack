@@ -5,7 +5,12 @@ import com.jaymospowers.compat.Stacked;
 import com.jaymospowers.core.Shakes;
 import com.jaymospowers.core.Solar;
 import com.jaymospowers.power.chrono.future.Future;
+import com.jaymospowers.power.zfighter.dimmet.Dimmet;
+import com.jaymospowers.power.zfighter.dimmet.DimmetLand;
+import com.jaymospowers.power.zfighter.farwatch.hold.FarwatchHold;
 import com.jaymospowers.power.zfighter.fuel.PodFuel;
+import com.jaymospowers.power.zfighter.outer.Outer;
+import com.jaymospowers.power.zfighter.outer.OuterTrouble;
 import com.jaymospowers.power.zfighter.pod.PodEntity;
 import com.jaymospowers.power.zfighter.pod.PodPart;
 import com.jaymospowers.power.zfighter.pod.PodGrades;
@@ -15,6 +20,8 @@ import com.jaymospowers.power.zfighter.pod.PodModules;
 import com.jaymospowers.power.zfighter.pod.PodBeacons;
 import com.jaymospowers.power.zfighter.pod.PodReturn;
 import com.jaymospowers.power.zfighter.pod.PodTow;
+import com.jaymospowers.power.zfighter.pod.PodSpace;
+import com.jaymospowers.power.zfighter.pod.SpacePlaces;
 import com.jaymospowers.power.zfighter.solmere.Solmere;
 import java.util.ArrayList;
 import java.util.List;
@@ -107,12 +114,12 @@ public final class ZFighterSpace {
 	/** (0.18.6) The fuel a pod holds at most, and how long the way to each world is (leagues from home), by destination index. */
 	public static final int MAX_FUEL = 12;
 	public static final IntegerProperty FUEL = IntegerProperty.create("fuel", 0, MAX_FUEL);
-	public static final int[] COSTS = {1, 3, 3, 4, 6, 2, 0, 3, 8, 8, 10, 10, 10, 10, 10, 10, 10, 10, 10};
+	public static final int[] COSTS = {1, 3, 3, 4, 6, 2, 0, 3, 8, 8, 10, 10, 10, 10, 10, 10, 10, 10, 10, 8};
 	/**
 	 * What lifting a pod off a world burns, by index (Andy, 2026-12-26: "pay for taking off and boosting; cruising free"): the heavier
 	 * the world, the more. {@link #LIFT_HOME} from home and anywhere that isn't a far world.
 	 */
-	public static final int[] LIFTS = {1, 4, 3, 3, 2, 3, 2, 2, 3, 4, 3, 3, 2, 2, 3, 3, 3, 3, 3};
+	public static final int[] LIFTS = {1, 4, 3, 3, 2, 3, 2, 2, 3, 4, 3, 3, 2, 2, 3, 3, 3, 3, 3, 2};
 	public static final int LIFT_HOME = 2;
 	/** The blue giant's ring from its own moon, the Verdant World, and back: a short hop. */
 	public static final int GIANT_HOP_COST = 1;
@@ -159,6 +166,8 @@ public final class ZFighterSpace {
 	public static final int GO = 0, BEGIN_MISSION = 1, ABANDON_MISSION = 2, SKIP = 3, TOGGLE_SPOT = 4;
 	/** (Patch 9) Go, but flown by hand: the autopilot is left off (GO engages it; either can be switched in flight). */
 	public static final int GO_MANUAL = 5;
+	/** The star map, opened under way ({@link Open#FLYING}): with it up, go sets the course the ship is on. */
+	public static final int MAP = 6;
 	/** Home, as a destination index. */
 	public static final int HOME_INDEX = -1;
 
@@ -176,6 +185,8 @@ public final class ZFighterSpace {
 	public static final int HALFDAY = 10, FATHOM = 11, TWAIN = 12, CULLET = 13, LONGBONE = 14, WORKS = 15;
 	/** The other Overworlds, each by a sun of its own ({@code others/OtherSun}, in its order). */
 	public static final int HUSH = 16, WROTH = 17, SPARED = 18;
+	/** The one world still alive by the Black Reef ({@code dimmet/Dimmet}). */
+	public static final int DIMMET = 19;
 
 	private static ResourceKey<Level> dimension(String name) {
 		return ResourceKey.create(Registries.DIMENSION, JaymosPowers.id(name));
@@ -201,6 +212,8 @@ public final class ZFighterSpace {
 		new Dest("hush", com.jaymospowers.power.zfighter.others.Others.HUSH, Kind.SURFACE, Blocks.MOSSY_STONE_BRICKS, Blocks.SEA_LANTERN),
 		new Dest("wroth", com.jaymospowers.power.zfighter.wroth.Wroth.LEVEL, Kind.SURFACE, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.SHROOMLIGHT),
 		new Dest("spared", com.jaymospowers.power.zfighter.others.Others.SPARED, Kind.SURFACE, Blocks.STONE_BRICKS, Blocks.SEA_LANTERN),
+		// (not a lamp on it: they'd see)
+		new Dest("dimmet", dimension("dimmet"), Kind.SURFACE, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.POLISHED_BLACKSTONE),
 	};
 
 	/** Where a player came from before the far places, kept through death: the dimension and the pod he used. */
@@ -219,8 +232,9 @@ public final class ZFighterSpace {
 	/**
 	 * Server → client: open the star map, for a pod holding {@code fuel} of grade {@code grade} (0.18.48: the tank's grade).
 	 * (0.18.53) {@code read} is the set of star charts the pilot has read (bit w: destination w): only those worlds are on the map.
+	 * {@code places} is the places out there they know of ({@link SpacePlaces}, a bit each).
 	 */
-	public record Open(int fuel, int maxFuel, int grade, int read, int stages, int flags, int marked, int clazz, List<Integer> there, List<Integer> back)
+	public record Open(int fuel, int maxFuel, int grade, int read, int stages, int flags, int marked, int clazz, List<Integer> there, List<Integer> back, int places)
 		implements CustomPacketPayload {
 		public static final Type<Open> TYPE = new Type<>(JaymosPowers.id("zfighter_space_open"));
 		private static final StreamCodec<io.netty.buffer.ByteBuf, List<Integer>> INTS = ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list());
@@ -235,11 +249,12 @@ public final class ZFighterSpace {
 			buf.writeVarInt(p.clazz);
 			INTS.encode(buf, p.there);
 			INTS.encode(buf, p.back);
+			buf.writeVarInt(p.places);
 		}, buf -> new Open(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
-			buf.readVarInt(), INTS.decode(buf), INTS.decode(buf)));
+			buf.readVarInt(), INTS.decode(buf), INTS.decode(buf), buf.readVarInt()));
 
-		/** The flags: a kick stage is fitted (trips cost less, already in {@code there} and {@code back}), the next landing is to be somewhere new. */
-		public static final int KICK = 1, NEW_SPOT = 2;
+		/** The flags: a kick stage is fitted (trips cost less, already in {@code there} and {@code back}), the next landing is to be somewhere new, the ship is under way in deep space. */
+		public static final int KICK = 1, NEW_SPOT = 2, FLYING = 4;
 
 		@Override
 		public Type<Open> type() {
@@ -298,6 +313,7 @@ public final class ZFighterSpace {
 		ZFighterPlanetBeats.init();
 		ZFighterPodTrip.init();
 		Solmere.init();
+		Dimmet.register();
 		MawCities.init();
 		com.jaymospowers.power.zfighter.perrito.Perrito.init();
 	}
@@ -389,15 +405,23 @@ public final class ZFighterSpace {
 		there.add(liftCost(pod, from));
 		int flags = (PodModules.has(pod, PodModules.Kind.KICK_STAGE) ? Open.KICK : 0) | (PodMarks.wantsNew(player) ? Open.NEW_SPOT : 0);
 		ServerPlayNetworking.send(player, new Open(pod.fuel(), pod.maxFuel(), PodFuel.effective(pod), readCharts(player), PodReturn.packed(player, pod), flags,
-			PodMarks.marked(player), PodClass.of(pod).ordinal(), there, back));
+			PodMarks.marked(player), PodClass.of(pod).ordinal(), there, back, SpacePlaces.known(player, PodModules.has(pod, PodModules.Kind.WAYDIAL_DRIVE))));
 		PodScanner.wind(player, pod);
 		level.playSound(null, pod.getX(), pod.getY() + 1.0, pod.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.NEUTRAL, 0.6F, 1.6F);
+	}
+
+	/** The star map for {@code player}, at the controls of {@code ship} out in deep space: picking somewhere sets its course. */
+	private static void openFlying(ServerPlayer player, PodSpace ship) {
+		List<Integer> none = java.util.Collections.nCopies(DESTS.length + 1, 0);
+		ServerPlayNetworking.send(player, new Open((int) ship.fuel(), (int) Math.round(ship.fuelMost()), PodFuel.MAX_GRADE, readCharts(player), 0,
+			Open.FLYING | (PodMarks.wantsNew(player) ? Open.NEW_SPOT : 0), PodMarks.marked(player), 0, none, none, SpacePlaces.known(player, ship.drives())));
 	}
 
 	/** (0.18.53) The worlds {@code player} may fly to: the charts he has read (a creative pilot has them all). */
 	public static int readCharts(ServerPlayer player) {
 		return (player.isCreative() ? Charts.ALL : Charts.readMask(player)) | (player.isCreative() || com.jaymospowers.power.web.ReefWorld.charted(player) ? 1 << REEF : 0)
-			| (Solmere.charted(player) ? 1 << SOLMERE : 0) | (player.isCreative() || com.jaymospowers.power.zfighter.farshore.FarShore.been(player) ? SHORE : 0) | others(player);
+			| (Solmere.charted(player) ? 1 << SOLMERE : 0) | (player.isCreative() || com.jaymospowers.power.zfighter.farshore.FarShore.been(player) ? SHORE : 0) | others(player)
+			| (player.isCreative() || Dimmet.charted(player) ? 1 << DIMMET : 0);
 	}
 
 	/** Each of the other Overworlds that {@code player} has stood on, a bit each. */
@@ -426,7 +450,7 @@ public final class ZFighterSpace {
 	/** A trip from world {@code from} to world {@code to} (indices; {@link #HOME_INDEX} for home) passes the Hollow and is dragged off course. */
 	public static boolean skirtsHollow(int from, int to) {
 		// (one to the Black Reef or back goes through it)
-		return from != REEF && to != REEF && pastHollow(from) != pastHollow(to);
+		return from != REEF && to != REEF && from != DIMMET && to != DIMMET && pastHollow(from) != pastHollow(to);
 	}
 
 	/** The index of the far world {@code level} is, or {@link #HOME_INDEX}. */
@@ -441,7 +465,7 @@ public final class ZFighterSpace {
 
 	/** What lifting off from {@code from} burns from {@code pod}: the world's own ({@link #LIFTS}), less a grade I discount and a kick stage's fifth. */
 	public static int liftCost(PodEntity pod, ResourceKey<Level> from) {
-		if (from == SpaceFlight.DEEP_SPACE) {
+		if (from == SpaceFlight.DEEP_SPACE || from == FarwatchHold.LEVEL) {
 			// (off a trade stop there's nothing to lift against)
 			return 0;
 		}
@@ -474,7 +498,10 @@ public final class ZFighterSpace {
 			// (from one of the Far Shore's to another: near neighbours)
 			return SHORE_HOP_COST;
 		}
-		if (index == REEF || at == REEF && !shore) {
+		if (index == DIMMET && at == REEF || index == REEF && at == DIMMET) {
+			return SHORE_HOP_COST;
+		}
+		if (index == REEF || index == DIMMET || (at == REEF || at == DIMMET) && !shore) {
 			// (through the Hollow, which stands still)
 			return COSTS[REEF];
 		}
@@ -522,14 +549,14 @@ public final class ZFighterSpace {
 		return null;
 	}
 
-	/** Whether {@code level} is one of the places the pod made new (not the Verdant World or the future): five, the giant's ring, the Black Reef and Solmere. */
+	/** Whether {@code level} is one of the places the pod made new (not the Verdant World or the future): five, the giant's ring, the Black Reef, Dimmet and Solmere. */
 	static boolean far(ResourceKey<Level> level) {
 		for (int i = MOON; i <= MAW; i++) {
 			if (DESTS[i].level() == level) {
 				return true;
 			}
 		}
-		return DESTS[GIANT].level() == level || DESTS[REEF].level() == level || DESTS[SOLMERE].level() == level
+		return com.jaymospowers.power.zfighter.outer.OuterWorld.LEVEL == level || DESTS[GIANT].level() == level || DESTS[REEF].level() == level || DESTS[SOLMERE].level() == level || DESTS[DIMMET].level() == level
 			|| com.jaymospowers.power.zfighter.farshore.ShoreWorld.is(indexOf(level)) || com.jaymospowers.power.zfighter.others.OtherSun.is(indexOf(level));
 	}
 
@@ -547,8 +574,20 @@ public final class ZFighterSpace {
 
 	private static void command(ServerPlayer player, Command command) {
 		switch (command.action()) {
-			case GO -> go(player, command.arg(), true);
-			case GO_MANUAL -> go(player, command.arg(), false);
+			case GO, GO_MANUAL -> {
+				PodSpace ship = PodSpace.flownBy(player);
+				if (ship == null) {
+					go(player, command.arg(), command.action() == GO);
+				} else if (command.arg() == HOME_INDEX || SpacePlaces.knows(player, command.arg()) || SpacePlaces.fold(command.arg()) && ship.drives() || Outer.knows(player, command.arg()) || SpacePlaces.galaxy(command.arg()) != null || OuterTrouble.is(command.arg()) || command.arg() != FUTURE && charted(readCharts(player), command.arg())) {
+					ship.order(player, command.arg(), command.action() == GO);
+				}
+			}
+			case MAP -> {
+				PodSpace ship = PodSpace.flownBy(player);
+				if (ship != null) {
+					openFlying(player, ship);
+				}
+			}
 			case BEGIN_MISSION -> ZFighterSpaceMissions.begin(player);
 			case ABANDON_MISSION -> ZFighterSpaceMissions.abandon(player);
 			case TOGGLE_SPOT -> PodMarks.toggle(player);
@@ -585,6 +624,17 @@ public final class ZFighterSpace {
 		} else if (index == FUTURE) {
 			// (0.18.6) the future is off the star map
 			return;
+		} else if (Outer.knows(player, index) && Outer.index(player.level(), player.getX()) == index) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.space_here").withStyle(ChatFormatting.GRAY));
+			return;
+		} else if (SpacePlaces.fold(index)) {
+			// (the fold: only for a pod with a Waydial drive, and there's no going there from inside it)
+			if (!PodModules.has(pod, PodModules.Kind.WAYDIAL_DRIVE) || FarwatchHold.inside(player)) {
+				player.sendOverlayMessage(Component.translatable("message.jaymospowers.space_here").withStyle(ChatFormatting.GRAY));
+				return;
+			}
+		} else if (SpacePlaces.knows(player, index) || Outer.knows(player, index) || SpacePlaces.galaxy(index) != null || OuterTrouble.is(index)) {
+			// (nowhere to land there: the ship is out in deep space when it comes to it; or one of the outer worlds)
 		} else if (index < 0 || index >= DESTS.length || DESTS[index].level() == player.level().dimension()) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.space_here").withStyle(ChatFormatting.GRAY));
 			return;
@@ -596,7 +646,7 @@ public final class ZFighterSpace {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.incursion.gone").withStyle(ChatFormatting.GRAY));
 			return;
 		}
-		if (index != HOME_INDEX && !charted(readCharts(player), index)) {
+		if (index != HOME_INDEX && !SpacePlaces.is(index) && !Outer.knows(player, index) && SpacePlaces.galaxy(index) == null && !OuterTrouble.is(index) && !charted(readCharts(player), index)) {
 			// (0.18.53) a world whose chart is unread is not on the map: the pod will not fly there
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.space_unread").withStyle(ChatFormatting.GRAY));
 			return;
@@ -658,8 +708,8 @@ public final class ZFighterSpace {
 				PodReturn.spend(player, pod);
 			}
 			// the spot lifted off from is where the next landing here can be
-			PodMarks.lifted(player, indexOf(from), pod.blockPosition());
-		} else if (from != SpaceFlight.DEEP_SPACE && !PodBeacons.homeIsBeacon(player)) {
+			PodMarks.lifted(player, Outer.index(player.level(), pod.getX()), pod.blockPosition());
+		} else if (from != SpaceFlight.DEEP_SPACE && from != FarwatchHold.LEVEL && !PodBeacons.homeIsBeacon(player)) {
 			// a lit landing beacon keeps being home; otherwise it is where this pod stood
 			player.setAttached(HOME, new Home(from.identifier().toString(), pod.blockPosition()));
 		}
@@ -722,7 +772,7 @@ public final class ZFighterSpace {
 		// (someone with the Solmeri's Gravitas is at home on heavy ground)
 		boolean slowed = rustfall && !com.jaymospowers.power.zfighter.solmere.SolmereArms.strong(player);
 		set(player, Attributes.GRAVITY, GRAVITY_ID, (moon ? MOON_GRAVITY - 1.0 : giant ? GIANT_GRAVITY - 1.0 : rustfall ? RUSTFALL_GRAVITY - 1.0
-			: solmere ? Solmere.GRAVITY - 1.0 : deep ? SpaceFlight.GRAVITY - 1.0 : twain) * felt,
+			: solmere ? Solmere.GRAVITY - 1.0 : deep ? SpaceFlight.GRAVITY - 1.0 : piece == null && Outer.weight(player) != 1.0 ? Outer.weight(player) - 1.0 : twain) * felt,
 			AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 		set(player, Attributes.SAFE_FALL_DISTANCE, SAFE_FALL_ID, (moon ? MOON_SAFE_FALL : giant ? GIANT_SAFE_FALL : 0.0) * felt, AttributeModifier.Operation.ADD_VALUE);
 		set(player, Attributes.MOVEMENT_SPEED, SPEED_ID, slowed ? RUSTFALL_SPEED * felt : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
@@ -869,7 +919,8 @@ public final class ZFighterSpace {
 				return saved;
 			}
 		}
-		BlockPos spot = fixed != null ? fixed : saved != null ? saved : dest == DESTS[REEF] ? com.jaymospowers.power.web.reef.ReefLand.landing(level) : find(level, dest);
+		BlockPos spot = fixed != null ? fixed : saved != null ? saved : dest == DESTS[REEF] ? com.jaymospowers.power.web.reef.ReefLand.landing(level)
+			: dest == DESTS[DIMMET] ? DimmetLand.landing(level) : find(level, dest);
 		build(level, dest, spot, withPod);
 		level.setAttached(PAD, spot);
 		if (dest.kind() == Kind.WRECKS) {

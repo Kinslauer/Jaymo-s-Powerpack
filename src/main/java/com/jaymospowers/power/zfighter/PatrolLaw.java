@@ -2,7 +2,6 @@ package com.jaymospowers.power.zfighter;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.compat.KingdomsCompat;
-import com.jaymospowers.core.gifted.Gifted;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.UUID;
@@ -92,10 +91,16 @@ public final class PatrolLaw {
 			return;
 		}
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-			if (!ZFighterPatrol.member(player) || !player.isAlive() || player.isSpectator()) {
+			boolean member = ZFighterPatrol.member(player);
+			if (!member && !com.jaymospowers.power.zfighter.outer.OuterLaw.wants(player) || !player.isAlive() || player.isSpectator()) {
 				continue;
 			}
 			Warrant w = warrant(player);
+			if (!member) {
+				// (no officer, but wanted for something done out in space)
+				lands(player, w, now);
+				continue;
+			}
 			Object got = KingdomsCompat.call("com.jaymoskingdoms.Theft", "wantedUntil", new Class<?>[] {ServerPlayer.class}, 0L, player);
 			long until = got instanceof Long l ? l : 0L;
 			if (until > w.lastUntil()) {
@@ -111,17 +116,41 @@ public final class PatrolLaw {
 					w.crimes()).withStyle(ChatFormatting.DARK_RED));
 			}
 			partner(server, player, now);
-			ServerLevel level = player.level();
-			if (w.crimes() <= 0 || now < w.nextLanding() || level.dimensionType().hasCeiling()) {
-				continue;
-			}
-			// (GP5) half the time it's their old partner who is sent
-			if (ZFighterPatrol.arrive(level, player.blockPosition(), ZFighterPatrolBeats.arrestName(player), ZFighterPatrol.Cause.ARREST,
-				player.getUUID(), ARREST_STAY)) {
-				player.setAttached(WARRANT, new Warrant(w.crimes(), w.lastUntil(), now + ARREST_GAP));
-				player.sendSystemMessage(Component.translatable("message.jaymospowers.patrol.warrant_coming").withStyle(ChatFormatting.RED));
+			lands(player, w, now);
+		}
+	}
+
+	/** Somebody's sent down for {@code player}, if there's a warrant and it's time. */
+	private static void lands(ServerPlayer player, Warrant w, long now) {
+		ServerLevel level = player.level();
+		if (w.crimes() <= 0 || now < w.nextLanding() || level.dimensionType().hasCeiling() || level.dimension() == SpaceFlight.DEEP_SPACE) {
+			return;
+		}
+		// (GP5) half the time it's their old partner who is sent
+		int name = ZFighterPatrol.member(player) ? ZFighterPatrolBeats.arrestName(player) : player.getRandom().nextInt(ZFighterPatrol.NAMES);
+		if (ZFighterPatrol.arrive(level, player.blockPosition(), name, ZFighterPatrol.Cause.ARREST, player.getUUID(), ARREST_STAY)) {
+			player.setAttached(WARRANT, new Warrant(w.crimes(), w.lastUntil(), now + ARREST_GAP));
+			player.sendSystemMessage(Component.translatable("message.jaymospowers.patrol.warrant_coming").withStyle(ChatFormatting.RED));
+		}
+	}
+
+	/** A crime out in space that somebody lived to tell of ({@code outer.OuterLaw}): a warrant, or one more on it, officer or not. */
+	public static void writes(ServerPlayer player) {
+		Warrant w = warrant(player);
+		player.setAttached(WARRANT, new Warrant(w.crimes() + 1, w.lastUntil(), w.nextLanding()));
+		if (ZFighterPatrol.member(player)) {
+			demote(player);
+			if (w.crimes() == 0) {
+				ZFighterPatrolBeats.partnerQuits(player);
 			}
 		}
+	}
+
+	/** What was against {@code player} out in space has been paid, or has gone cold: the warrant's torn up. False if there was none. */
+	public static boolean drops(ServerPlayer player) {
+		Warrant w = warrant(player);
+		player.setAttached(WARRANT, new Warrant(0, w.lastUntil(), 0L));
+		return w.crimes() > 0;
 	}
 
 	/** One who's no officer, but whose name the Patrol knows ({@code wroth.WrothHunted}): a warrant on them grows, and somebody's sent down for them. */
@@ -151,6 +180,7 @@ public final class PatrolLaw {
 	static void served(ServerPlayer player, LivingEntity man, boolean quietly) {
 		Warrant w = warrant(player);
 		player.setAttached(WARRANT, new Warrant(0, w.lastUntil(), 0L));
+		com.jaymospowers.power.zfighter.outer.OuterLaw.served(player);
 		ZFighterPatrol.Visit visit = man.getAttached(ZFighterPatrol.VISIT);
 		if (visit != null) {
 			man.setAttached(ZFighterPatrol.VISIT, visit.leaving(man.level().getGameTime() + ZFighterPatrol.ANSWERED_STAY));
@@ -210,7 +240,9 @@ public final class PatrolLaw {
 		if (man != null) {
 			man.setAttached(ZFighterPatrol.VISIT, new ZFighterPatrol.Visit(man.blockPosition(), Long.MAX_VALUE, ZFighterPatrol.Cause.PARTNER,
 				java.util.Optional.of(player.getUUID())));
-			Gifted.give(man, "zfighter", Gifted.BOLD, true, true);
+			ZFighterPatrol.setRank(man, PARTNER_RANK);
+			// (an Officer has no gift: his baton, see PatrolBaton)
+			ZFighterPatrol.armed(man);
 		}
 		return man;
 	}

@@ -24,7 +24,7 @@ final class IncursionCommand {
 	static {
 		WORLDS.put("home", SpaceFlight.HOME);
 		for (int world : new int[] {ZFighterSpace.MOON, ZFighterSpace.RUSTFALL, ZFighterSpace.GLACIA, ZFighterSpace.CINDER, ZFighterSpace.VERDANT,
-			ZFighterSpace.SOLMERE}) {
+			ZFighterSpace.SOLMERE, ZFighterSpace.SPARED}) {
 			WORLDS.put(ZFighterSpace.DESTS[world].key(), world);
 		}
 		for (com.jaymospowers.power.zfighter.farshore.ShoreWorld world : com.jaymospowers.power.zfighter.farshore.ShoreWorld.values()) {
@@ -44,6 +44,7 @@ final class IncursionCommand {
 				.then(Commands.literal("living").executes(c -> start(c.getSource(), StringArgumentType.getString(c, "world"), Incursion.Kind.LIVING)))
 				.then(Commands.literal("dead").executes(c -> start(c.getSource(), StringArgumentType.getString(c, "world"), Incursion.Kind.DEAD)))
 				.then(Commands.literal("wroth").executes(c -> start(c.getSource(), StringArgumentType.getString(c, "world"), Incursion.Kind.WROTH)))
+				.then(Commands.literal("stripped").executes(c -> start(c.getSource(), StringArgumentType.getString(c, "world"), Incursion.Kind.STRIPPED)))
 				.then(Commands.literal("last").executes(c -> startLast(c.getSource(), StringArgumentType.getString(c, "world"))))))
 			.then(Commands.literal("near").then(Commands.argument("percent", IntegerArgumentType.integer(0, 100))
 				.then(world().executes(c -> near(c.getSource(), IntegerArgumentType.getInteger(c, "percent"), named(c))))

@@ -61,4 +61,15 @@ public final class SparedPlanTests {
 		check(helper, deepest > 4.0 && deepest < 12.0, "the deepest crater is %s", deepest);
 		helper.succeed();
 	}
+
+	/** The smoke's over whichever town is nearer. */
+	@GameTest
+	public void theSmokeIsOverTheNearerTown(final GameTestHelper helper) {
+		final SparedPlan.Country land = SparedPlan.country(0, 0, 7L);
+		final net.minecraft.core.BlockPos city = land.at(SparedPlan.Place.CITY), town = land.at(SparedPlan.Place.TOWN);
+		if (!SparedWay.nearer(land, city.getX() + 2000.0, city.getZ()).equals(city) || !SparedWay.nearer(land, town.getX() - 2000.0, town.getZ()).equals(town)) {
+			throw helper.assertionException("it's over the wrong one");
+		}
+		helper.succeed();
+	}
 }

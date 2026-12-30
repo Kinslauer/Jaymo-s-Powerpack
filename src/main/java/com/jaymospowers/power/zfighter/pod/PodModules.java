@@ -66,7 +66,9 @@ public final class PodModules {
 		/** For the flight track: a mining beam. */
 		MINING_BEAM("mining_beam", true),
 		/** For the flight track: a tow line. */
-		TOW_LINE("tow_line", true);
+		TOW_LINE("tow_line", true),
+		/** A Waydial wired into the ship: it sees the fold the Farwatch's hold is in, and flies into it ({@code farwatch.hold.Fold}). */
+		WAYDIAL_DRIVE("waydial_drive", false);
 
 		public final String key;
 		/** Made of iron, so forged (a Tinkers route: no grid recipe). */

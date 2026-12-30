@@ -94,5 +94,19 @@
  "message.jaymospowers.heart_shard.dir.south": "south",
  "message.jaymospowers.heart_shard.dir.southwest": "southwest",
  "message.jaymospowers.heart_shard.dir.west": "west",
- "message.jaymospowers.heart_shard.dir.northwest": "northwest"
+ "message.jaymospowers.heart_shard.dir.northwest": "northwest",
+ "message.jaymospowers.incursion.pushed_stripped": "The stripped world drifts back into the dark, its raiders still aboard.",
+ "message.jaymospowers.incursion.broken_stripped": "The gutted world comes apart, and the raiders' camp goes with it.",
+ "entity.jaymospowers.falling_world.raider.0": "Vex of the Strip-Crew",
+ "entity.jaymospowers.falling_world.raider.1": "Dren the Salvager",
+ "entity.jaymospowers.falling_world.raider.2": "Kall of the Drift",
+ "entity.jaymospowers.falling_world.raider.3": "Torsk of the Bare World",
+ "entity.jaymospowers.falling_world.raider.4": "Bryn of the Hull-Breakers",
+ "entity.jaymospowers.falling_world.raider.5": "Sable of the Husk",
+ "talk.jaymospowers.incursion.stripped.spotted.0": "Look up from the glass — one of theirs climbed up to meet us. We'll be down for the rest of your world shortly.",
+ "talk.jaymospowers.incursion.stripped.spotted.1": "We picked this rock clean three falls ago. Yours looks a sight fuller down there.",
+ "talk.jaymospowers.incursion.stripped.spotted.2": "Another fat world underneath, and a volunteer right in our camp. Strip them too.",
+ "message.jaymospowers.incursion.other_sun.seen": "The Farwatch's post sends word: a world is falling on %s, by its own sun.",
+ "message.jaymospowers.incursion.other_sun.closing": "The Farwatch's post sends word: it's close over %s now. Two days, if that.",
+ "message.jaymospowers.incursion.other_sun.lost": "The Farwatch's post sends word: %s is gone."
 }

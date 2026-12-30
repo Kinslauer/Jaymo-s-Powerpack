@@ -2,6 +2,7 @@ package com.jaymospowers.power.zfighter.incursion;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.power.zfighter.SpaceFlight;
+import com.jaymospowers.power.zfighter.SpaceView;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
 import com.jaymospowers.power.zfighter.farwatch.FarwatchMeetings;
@@ -39,7 +40,7 @@ import org.jspecify.annotations.Nullable;
  * of ours it is falling on, how far off it still is, and where that puts it in deep space ({@link SpaceFlight#DEEP_SPACE}).
  * <ul>
  * <li><b>Its way in.</b> It starts {@link #FAR} blocks off the face of the world it falls on, out on the side away from the
- * sun, and comes on at one steady pace for {@link #TICKS} of play (Andy: "about 80 minutes": two days of warning, then two of
+ * sun (over home, where home's own sky shows it), and comes on at one steady pace for {@link #TICKS} of play (Andy: "about 80 minutes": two days of warning, then two of
  * closing in, {@link #closing}). Its world goes on round its orbit all the while, and it follows.</li>
  * <li><b>What it is</b> ({@link Kind}, Andy: "either, rolled each time"): a living world like ours, with lights on its
  * night side, or a dead one that a tyrant has harnessed.</li>
@@ -87,7 +88,9 @@ public final class Incursion {
 		/** A dead world with a tyrant's army on it. */
 		DEAD,
 		/** Our own world's burnt double ({@code wroth.Wroth}), now and then. */
-		WROTH;
+		WROTH,
+		/** A silent world already stripped bare by raiders who ride incursions from world to world. */
+		STRIPPED;
 
 		static Kind of(int index) {
 			return index >= 0 && index < values().length ? values()[index] : LIVING;
@@ -350,7 +353,7 @@ public final class Incursion {
 			return null;
 		}
 		double off = SpaceFlight.size(state.target) + state.gap + state.radius();
-		return target.add(clear(state, target, way(state, target).scale(off), off));
+		return target.add(clear(state, target, way(state, target, off).scale(off), off));
 	}
 
 	/**
@@ -383,7 +386,21 @@ public final class Incursion {
 	}
 
 	/**
-	 * The way out to it from the middle of the world it falls on (unit): away from whatever that world goes round (the sun; for
+	 * The way out to it from the middle of the world it falls on (unit), {@code off} away. Falling on home, it hangs the way it hangs
+	 * in home's sky ({@link #sky(State)}), as seen from just off the top of home: fly up at it, and it's there. On any other it's
+	 * the way {@link #way(State, Vec3)} has it.
+	 */
+	private static Vec3 way(State state, Vec3 target, double off) {
+		if (state.target != SpaceFlight.HOME) {
+			return way(state, target);
+		}
+		Vec3 eye = SpaceFlight.homeExit(0.0, 0.0).subtract(target), sky = sky(state);
+		double along = eye.dot(sky);
+		return eye.add(sky.scale(-along + Math.sqrt(along * along - eye.lengthSqr() + off * off))).scale(1.0 / off);
+	}
+
+	/**
+	 * The way out to it from the middle of a far world it falls on (unit): away from whatever that world goes round (the sun; for
 	 * a moon, its own planet, so it never falls through that), turned a little to one side and rising.
 	 */
 	static Vec3 way(State state, Vec3 target) {
@@ -399,13 +416,26 @@ public final class Incursion {
 	/** Out in the dark just off it, on its far side from the world it falls on; or null. */
 	static @Nullable Vec3 beside(State state) {
 		Vec3 centre = centre(state), target = SpaceFlight.centre(state.target);
-		return centre == null || target == null ? null : centre.add(way(state, target).scale(state.radius() + BESIDE));
+		return centre == null || target == null ? null : centre.add(centre.subtract(target).normalize().scale(state.radius() + BESIDE));
 	}
 
 	/** The way to it in its target's sky (unit): it climbs as it comes. */
 	public static Vec3 sky(State state) {
 		double e = Math.toRadians(Mth.lerp((double) state.near() * state.near(), LOW, HIGH)), a = Math.PI * 1.25 + state.turn;
 		return new Vec3(Math.cos(e) * Math.cos(a), Math.sin(e), Math.cos(e) * Math.sin(a));
+	}
+
+	/** The way to it for somebody at {@code at} up in home's high sky, which has {@code settled} this far ({@link SpaceView#settled}): from there on up it's where it will be out in deep space. */
+	public static Vec3 sky(State state, double settled, Vec3 at) {
+		Vec3 centre = settled > 0.0 && state.target == SpaceFlight.HOME ? centre(state) : null;
+		return centre == null ? sky(state) : SpaceView.between(sky(state), SpaceView.seen(at.x, at.z, centre, state.radius()), settled);
+	}
+
+	/** How much of the sky it takes from there (half its width, radians). */
+	public static double halfWidth(State state, double settled, Vec3 at) {
+		Vec3 centre = settled > 0.0 && state.target == SpaceFlight.HOME ? centre(state) : null;
+		return centre == null ? halfWidth(state) : Mth.lerp(settled, halfWidth(state),
+			SpaceView.halfWidth(centre, state.radius(), SpaceView.off(SpaceView.facing(at.x, at.z, centre, state.radius()))));
 	}
 
 	/** How much of the sky it takes seen from the ground of the world it falls on: half its width (radians). */
@@ -536,10 +566,20 @@ public final class Incursion {
 	}
 
 	/**
-	 * What's become of one of the Far Shore's worlds, told to everyone who has been out there, wherever they are now: it's too far off to
-	 * be seen from home.
+	 * What's become of one of the Far Shore's worlds, or another Overworld by a sun of its own, told to everyone who has been out there,
+	 * wherever they are now: it's too far off to be seen from home.
 	 */
 	static void word(MinecraftServer server, int target, String what) {
+		com.jaymospowers.power.zfighter.others.OtherSun other = com.jaymospowers.power.zfighter.others.OtherSun.of(target);
+		if (other != null) {
+			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+				if (other.been(player)) {
+					player.sendSystemMessage(Component.translatable("message.jaymospowers.incursion.other_sun." + (what.equals("dark") ? "lost" : what),
+						Component.translatable("space.jaymospowers.dest." + ZFighterSpace.DESTS[target].key())).withStyle(ChatFormatting.RED));
+				}
+			}
+			return;
+		}
 		if (!ShoreWorld.is(target)) {
 			return;
 		}

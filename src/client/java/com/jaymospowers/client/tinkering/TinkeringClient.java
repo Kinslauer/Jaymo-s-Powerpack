@@ -17,6 +17,7 @@ public final class TinkeringClient {
 	public static void init() {
 		BlockEntityRenderers.register(com.jaymospowers.tinkering.kiln.Kiln.KILN_LOAD_ENTITY, KilnLoadRenderer::new);
 		BlockEntityRenderers.register(com.jaymospowers.ground.Chopping.ENTITY, com.jaymospowers.client.ground.ChoppingBlockRenderer::new);
+		BlockEntityRenderers.register(net.minecraft.world.level.block.entity.BlockEntityTypes.CAMPFIRE, com.jaymospowers.client.ground.KindledCampfireRenderer::new);
 		// (0.13) what melts by recipe, data file or forged weapon, as the server worked it out
 		ClientPlayNetworking.registerGlobalReceiver(Melting.Sync.TYPE, (payload, context) -> Melting.received(payload.items()));
 		com.jaymospowers.client.tinkering.smithing.SmithingClient.init();

@@ -24,7 +24,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Galactic Patrol posts (Patch 9, tr_patrol): a station hanging in the high sky over a few worlds ({@link PodSpace#POST_WORLDS}),
+ * Farwatch's Patrol posts (Patch 9, tr_patrol): a station hanging in the high sky over a few worlds ({@link PodSpace#POST_WORLDS}),
  * far above anything that grows or is built there. In the crossing a post hangs beside the world ahead; slow beside it and dock
  * and the pod comes down on its deck instead of on the ground. The post is built when the first pod docks (and only then, so a
  * world nobody docks at has none).
@@ -42,6 +42,8 @@ public final class PodPost {
 	static final int DECK_R = 10, HULL_DEPTH = 7;
 	/** Where the console stands from the middle. */
 	static final int CONSOLE_X = 7;
+	/** How high over the deck the star on its mast is. */
+	static final int STAR_Y = 12;
 	/** The ranks (an index into the Patrol's ranks, Rookie 0 to Commander 4) that open the module trades. */
 	static final int RANK_FITTER = 0, RANK_MECHANIC = 1, RANK_GUNNER = 2, RANK_CAPTAIN = 3;
 	/** What things cost, in emeralds. */
@@ -139,6 +141,15 @@ public final class PodPost {
 		for (int y = 1; y <= 10; y++) {
 			set(level, c.offset(-CONSOLE_X, y, 0), y == 10 ? lamp : Blocks.IRON_BARS.defaultBlockState());
 		}
+		// the Farwatch's four-pointed star over the mast, lit at its heart
+		BlockPos star = c.offset(-CONSOLE_X, STAR_Y, 0);
+		set(level, star, lamp);
+		for (net.minecraft.core.Direction way : net.minecraft.core.Direction.values()) {
+			if (way.getAxis() != net.minecraft.core.Direction.Axis.X) {
+				set(level, star.relative(way), Blocks.AMETHYST_BLOCK.defaultBlockState());
+			}
+		}
+		set(level, star.above(2), Blocks.AMETHYST_BLOCK.defaultBlockState());
 		set(level, console(), Blocks.CARTOGRAPHY_TABLE.defaultBlockState());
 		set(level, console().above(), Blocks.LANTERN.defaultBlockState());
 	}
@@ -172,6 +183,7 @@ public final class PodPost {
 		if (rank >= RANK_CAPTAIN) {
 			offers.add(offer(Items.EMERALD, cost(PodModules.Kind.MINING_BEAM), new ItemStack(PodModules.item(PodModules.Kind.MINING_BEAM))));
 			offers.add(offer(Items.EMERALD, cost(PodModules.Kind.TOW_LINE), new ItemStack(PodModules.item(PodModules.Kind.TOW_LINE))));
+			offers.add(offer(Items.EMERALD, cost(PodModules.Kind.WAYDIAL_DRIVE), new ItemStack(PodModules.item(PodModules.Kind.WAYDIAL_DRIVE))));
 		}
 		if (rank < RANK_FITTER) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.patrol.post_civilian").withStyle(ChatFormatting.GRAY));
@@ -193,6 +205,7 @@ public final class PodPost {
 			case KI_CANNON, SHIELD -> 24;
 			case MINING_BEAM -> 20;
 			case TOW_LINE -> 16;
+			case WAYDIAL_DRIVE -> 40;
 		};
 	}
 

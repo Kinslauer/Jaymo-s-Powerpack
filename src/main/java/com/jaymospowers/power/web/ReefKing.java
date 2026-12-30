@@ -868,11 +868,16 @@ public final class ReefKing {
 		}
 		king.removeAttached(KING);
 		king.setNoAi(false);
-		if (WebInhabit.isHost(king)) {
-			WebInhabit.loosen(level, king);
-		}
 		ReefWorld.kingBeaten(level);
-		BlackShell.beaten(level);
+		if (KingSeized.can(level)) {
+			// (he can't stand, and he can be taken hold of)
+			KingSeized.kneel(level, king);
+		} else {
+			if (WebInhabit.isHost(king)) {
+				WebInhabit.loosen(level, king);
+			}
+			BlackShell.beaten(level);
+		}
 		ItemEntity blade = new ItemEntity(level, king.getX(), king.getY() + 0.5, king.getZ(), new ItemStack(ReefWorld.LIVING_BLADE));
 		blade.setDefaultPickUpDelay();
 		level.addFreshEntity(blade);

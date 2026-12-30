@@ -2,6 +2,7 @@ package com.jaymospowers.client.power.web;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.power.web.WebNet;
+import com.jaymospowers.power.web.WebShooterLooks;
 import com.jaymospowers.power.web.WebShooters;
 import com.jaymospowers.power.web.WebSymbiote;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -31,6 +32,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.phys.HitResult;
 
 /**
@@ -54,11 +56,15 @@ public final class WebShootersClient {
 	// ================================================================================================================
 
 	static final Identifier TEXTURE = JaymosPowers.id("textures/entity/web_shooter.png");
-	/** On a player's render state: {main hand's wrist fluid, off hand's}, or null if none are shown. */
+	/** The other shapes' boxes ({@link WebShooterShapes}): dyed ones in grey, for the dye to tint, and bare steel. */
+	static final Identifier LOOKS_TEXTURE = JaymosPowers.id("textures/entity/web_shooter_looks.png");
+	/** On a player's render state: {main hand's wrist fluid, off hand's, the look}, or null if none are shown. */
 	static final RenderStateDataKey<int[]> KEY = RenderStateDataKey.create(() -> "jaymospowers:web_shooters");
 
 	private static ModelPart rightCuff, leftCuff, rightCartridge, leftCartridge;
 	private static boolean useWasDown;
+	/** While the look screen draws you: the look to try on ({@link #withLook}), or -1. */
+	private static int trying = -1;
 
 	private WebShootersClient() {
 	}
@@ -92,10 +98,24 @@ public final class WebShootersClient {
 		return !com.jaymospowers.baubles.HandPlace.hidden(player) && !com.jaymospowers.baubles.HandPlace.covered(player);
 	}
 
+	/** Runs {@code draw} (which makes a player's render state) with loaded shooters of {@code look} on their wrists. */
+	static void withLook(int look, Runnable draw) {
+		trying = look;
+		try {
+			draw.run();
+		} finally {
+			trying = -1;
+		}
+	}
+
 	/** From the avatar renderer's extractRenderState: whether (and how loaded) this player's shooters are drawn. */
 	public static void extract(Avatar entity, AvatarRenderState state) {
+		if (trying >= 0) {
+			state.setData(KEY, new int[] {WebShooters.CARTRIDGE_SHOTS, WebShooters.CARTRIDGE_SHOTS, trying});
+			return;
+		}
 		WebShooters.Load load = entity instanceof Player player && !WebSymbiote.suitShown(player) && shown(player) ? WebShooters.worn(player) : null;
-		state.setData(KEY, load == null ? null : new int[] {load.main(), load.off()});
+		state.setData(KEY, load == null ? null : new int[] {load.main(), load.off(), load.look()});
 	}
 
 	private static void build() {
@@ -123,7 +143,8 @@ public final class WebShootersClient {
 	}
 
 	/** One shooter, on the arm the pose stack is at (its pivot): {@code fluid} &lt; 0 has no cartridge to show. */
-	private static void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, boolean right, boolean slim, int fluid, AvatarRenderState fit) {
+	private static void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, boolean right, boolean slim, int fluid, int look,
+		AvatarRenderState fit) {
 		build();
 		poseStack.pushPose();
 		float middle = slim ? SLIM_ARM_MIDDLE : WIDE_ARM_MIDDLE;
@@ -131,7 +152,17 @@ public final class WebShootersClient {
 		if (fit != null) {
 			com.jaymospowers.client.baubles.HandFit.apply(poseStack, fit);
 		}
-		collector.submitModelPart(right ? rightCuff : leftCuff, poseStack, RenderTypes.entityCutout(TEXTURE), light, OverlayTexture.NO_OVERLAY, null);
+		WebShooterLooks.Shape shape = WebShooterLooks.shape(look);
+		DyeColor dye = WebShooterLooks.dye(look);
+		int tint = dye == null ? 0xFFFFFFFF : 0xFF000000 | dye.getTextureDiffuseColor();
+		if (shape == WebShooterLooks.Shape.CUFF) {
+			collector.submitModelPart(right ? rightCuff : leftCuff, poseStack, RenderTypes.entityCutout(TEXTURE), light, OverlayTexture.NO_OVERLAY, null, tint);
+		} else {
+			collector.submitModelPart(WebShooterShapes.part(shape, right, true), poseStack, RenderTypes.entityCutout(LOOKS_TEXTURE), light,
+				OverlayTexture.NO_OVERLAY, null, tint);
+			collector.submitModelPart(WebShooterShapes.part(shape, right, false), poseStack, RenderTypes.entityCutout(LOOKS_TEXTURE), light,
+				OverlayTexture.NO_OVERLAY, null);
+		}
 		if (fluid >= 0) {
 			collector.submitModelPart(right ? rightCartridge : leftCartridge, poseStack, RenderTypes.entityCutout(TEXTURE), light,
 				OverlayTexture.NO_OVERLAY, null);
@@ -150,7 +181,7 @@ public final class WebShootersClient {
 		int hand = right == (player.getMainArm() == HumanoidArm.RIGHT) ? WebNet.MAIN : WebNet.OFF;
 		poseStack.pushPose();
 		arm.translateAndRotate(poseStack);
-		submit(poseStack, collector, light, right, com.jaymospowers.client.BodyFit.slimHand(player, arm, right), load.fluid(hand), null);
+		submit(poseStack, collector, light, right, com.jaymospowers.client.BodyFit.slimHand(player, arm, right), load.fluid(hand), load.look(), null);
 		poseStack.popPose();
 	}
 
@@ -212,7 +243,7 @@ public final class WebShootersClient {
 				poseStack.pushPose();
 				body.root().translateAndRotate(poseStack);
 				arm.translateAndRotate(poseStack);
-				WebShootersClient.submit(poseStack, collector, lightCoords, right, slim, fluid[right == mainRight ? 0 : 1], state);
+				WebShootersClient.submit(poseStack, collector, lightCoords, right, slim, fluid[right == mainRight ? 0 : 1], fluid[2], state);
 				poseStack.popPose();
 			}
 		}
