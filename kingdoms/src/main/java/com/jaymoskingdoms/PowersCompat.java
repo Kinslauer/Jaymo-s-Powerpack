@@ -34,7 +34,33 @@ public final class PowersCompat {
 	private static java.lang.invoke.@Nullable MethodHandle beheadPinned;
 	private static boolean lookedForDismember;
 
+	/** Powers' {@code BlackShell.dark()}: how much of the sky the black has shut, where the camera is (0 to 1). */
+	private static java.lang.invoke.@Nullable MethodHandle shell;
+	private static boolean lookedForShell;
+
 	private PowersCompat() {
+	}
+
+	/** (Client) How much of the sky Powers' black shell has shut over the camera (0 to 1); none without Powers. */
+	public static float shell() {
+		if (!lookedForShell) {
+			lookedForShell = true;
+			try {
+				shell = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.power.web.BlackShell"), "dark",
+					java.lang.invoke.MethodType.methodType(float.class));
+			} catch (ReflectiveOperationException | LinkageError e) {
+				shell = null;
+			}
+		}
+		if (shell == null) {
+			return 0.0F;
+		}
+		try {
+			return (float) shell.invokeExact();
+		} catch (Throwable e) {
+			shell = null;
+			return 0.0F;
+		}
 	}
 
 	/** How much wider a ship's hull is looked for on the server, which has her a little ahead of where your game sees her. */
