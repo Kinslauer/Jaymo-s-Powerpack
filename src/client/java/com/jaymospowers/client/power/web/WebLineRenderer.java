@@ -291,6 +291,8 @@ final class WebLineRenderer {
 			}
 		}
 		WebBehemothClient.render(context, level, camera, partialTick);
+		// webs over doors, chests and hung items
+		WebSealsRenderer.render(context, level, camera);
 		// spent zip lines, falling and fading where they were left
 		WebSpentLines.render(context, camera, partialTick, width);
 		// weblines: the same line, strung taut between their two ends

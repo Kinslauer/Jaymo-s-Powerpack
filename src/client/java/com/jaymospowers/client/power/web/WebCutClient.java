@@ -5,6 +5,7 @@ import com.jaymospowers.power.web.WebCut;
 import com.jaymospowers.power.web.WebHitches;
 import com.jaymospowers.power.web.WebNet;
 import com.jaymospowers.power.web.WebPower;
+import com.jaymospowers.power.web.WebSeals;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback;
@@ -14,6 +15,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -73,6 +75,20 @@ public final class WebCutClient {
 		if (spans != null) {
 			for (WebBridges.Span span : spans) {
 				best = closer(best, test(eye, end, reach, WebCut.BRIDGE, -1, span.from(), span.to()));
+			}
+		}
+		List<WebSeals.Mark> marks = level.getAttached(WebSeals.MARKS);
+		if (marks != null) {
+			// a web stuck over a block is punched by hitting the block; one round an item, by hitting about it
+			WebSeals.Mark over = vanilla instanceof BlockHitResult block && vanilla.getType() == HitResult.Type.BLOCK && reach < WebCut.REACH
+				? WebSeals.at(level, block.getBlockPos()) : null;
+			if (over != null) {
+				best = closer(best, new Hit(WebCut.SEAL, -1, over.at(), over.at(), reach));
+			}
+			for (WebSeals.Mark mark : marks) {
+				if (mark.item()) {
+					best = closer(best, test(eye, end, reach, WebCut.SEAL, -1, mark.at(), mark.at()));
+				}
 			}
 		}
 		if (best == null) {
