@@ -21638,3 +21638,7 @@ The machine star's name is Perfection wherever you see it: in the sky, on the st
 - **The first arrest:** your partner is in the room and flies you down near a town when you're ready. Whoever's hiding there has little fight in them. Bring them in and the pod's yours, and you're free to go.
 - **Karrow and the Patrol:** they've still a warrant out for him, and now they pass him in the hall. Whoever's near him has an awkward word about it now and then.
 - For operators: `/farwatch start` puts you through it now, with the town where you're standing.
+
+## 0.40.83 (2026-12-30): A world already stripped bare (#4403)
+
+Added a fourth falling-world kind (`STRIPPED`, about one in five non-Wroth incursions, or `/incursion start <world> stripped`): a pale grey gutted world in the sky with scarred trenches and a few tiny camp lamps. Landing on it puts you on silent, picked-clean streets with no lights, cars, loot, or ambient soldiers until you reach the raiders' camp just off the heart square — dark tents, a soul campfire, salvage chests with a spyglass, and a lookout scaffold eyeing your world. Three powered raider captains and armoured scavengers defend the camp; they don't parley, send tighter raids when closing in, and breaking their stripped world costs no innocent karma and puts out no stars.
