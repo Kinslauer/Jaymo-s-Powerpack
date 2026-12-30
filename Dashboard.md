@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-29 20:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-29 21:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,10 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4483 Nobody shut inside a craft that lands on them (Powers, 2026-12-30)
+- [ ] #4481 Ten peoples, and a town for each (Powers, 2026-12-30)
+- [ ] #4480 Weather on the new worlds (Powers, 2026-12-30)
+- [ ] #4479 Gas giants, and seven strange worlds (Powers, 2026-12-30)
 - [ ] #4478 Seventeen new worlds, and three new galaxies (Powers, 2026-12-30)
 - [ ] #4477 Leave the galaxy by flight (Powers, 2026-12-30)
 - [ ] #4476 space: a smooth cruise, and the star map under way (Powers, 2026-12-30)
@@ -80,11 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4396 Xeno-Band as a wearable wrist bauble (Powers, Kingdoms, 2026-12-29)
 - [ ] #4394 the Gatekeeper's combinations (Kingdoms, 2026-12-29)
 - [ ] #4393 other Overworlds - the Hush, the Latchlight and the Waydial (Powers, Kingdoms, 2026-12-29)
-- [ ] #4392 sigil wreath beacons, Star-Iron Citadel Core, Wayfarer's Conduit Staff and Solmeri Gilding (Powers, 2026-12-29)
-- [ ] #4390 the Gatekeeper's ray on a body (Powers, Kingdoms, 2026-12-29)
-- [ ] #4389 sigil wreath shoulder beam and merged beam (Powers, Kingdoms, 2026-12-29)
-- [ ] #4388 twenty rings of power (Powers, Kingdoms, 2026-12-29)
-- …and 1664 older ones.
+- …and 1668 older ones.
 
 ## Health
 
