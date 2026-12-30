@@ -49,6 +49,8 @@ public final class Outer {
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, JaymosPowers.id("outer_worlds"), OuterGenerator.CODEC);
 		ServerTickEvents.END_SERVER_TICK.register(Outer::tick);
 		OuterAir.init();
+		OuterWeather.init();
+		OuterCommand.init();
 	}
 
 	private static void tick(MinecraftServer server) {
@@ -82,7 +84,7 @@ public final class Outer {
 		return world != null && knows(player, world);
 	}
 
-	private static void find(ServerPlayer player, OuterWorld world) {
+	static void find(ServerPlayer player, OuterWorld world) {
 		long known = player.getAttachedOrElse(KNOWN, 0L);
 		if ((known & 1L << world.ordinal()) == 0L) {
 			player.setAttached(KNOWN, known | 1L << world.ordinal());

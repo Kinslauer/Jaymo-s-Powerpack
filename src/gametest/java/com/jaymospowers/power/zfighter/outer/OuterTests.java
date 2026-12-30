@@ -55,6 +55,24 @@ public final class OuterTests {
 	}
 
 	@GameTest
+	public void eachHasWeatherThatComesAndGoes(final GameTestHelper helper) {
+		for (final OuterWorld one : OuterWorld.values()) {
+			int clear = 0, full = 0;
+			float was = 0.0F;
+			for (long time = 0; time < 9000L * 60; time += 100) {
+				final OuterWeather.Now now = OuterWeather.at(one, time);
+				check(helper, now.strength() >= 0.0F && now.strength() <= 1.0F && (now.spell() != OuterWeather.Spell.CLEAR || now.strength() == 0.0F), "%s: %s at %s", one, now, time);
+				check(helper, Math.abs(now.strength() - was) < 0.35F, "%s: it should come on slowly, not go from %s to %s", one, was, now.strength());
+				was = now.strength();
+				clear += was == 0.0F ? 1 : 0;
+				full += was == 1.0F ? 1 : 0;
+			}
+			check(helper, clear > 1000 && full > 400, "%s should have some of both: %s clear, %s at its worst", one, clear, full);
+		}
+		helper.succeed();
+	}
+
+	@GameTest
 	public void upAndBackDownIsTheSamePlace(final GameTestHelper helper) {
 		for (final OuterWorld one : OuterWorld.values()) {
 			final double x = one.middle() + 1200.0, z = -900.0;

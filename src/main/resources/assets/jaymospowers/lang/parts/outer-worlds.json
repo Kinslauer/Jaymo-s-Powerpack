@@ -55,5 +55,16 @@
 	"space.jaymospowers.outer.kind.coral": "A warm shallow sea with reef from one side to the other. A few sandy islets, and copper and gold below the bed.",
 	"space.jaymospowers.outer.kind.grove": "Trees a hundred blocks tall and as thick as houses, each hollow at the foot. A whole wood grows in the shade under them.",
 	"space.jaymospowers.outer.kind.glass": "One shell of ice over a deep dark sea. The cracks are the way in. Lights on the bottom, and diamonds under it.",
-	"message.jaymospowers.outer.press": "The air down here presses in on you"
+	"message.jaymospowers.outer.press": "The air down here presses in on you",
+	"message.jaymospowers.outer.weather.dust": "Dust on the wind: cover your face",
+	"message.jaymospowers.outer.weather.heat": "The heat is coming up: find shade, or water",
+	"message.jaymospowers.outer.weather.blizzard": "Snow on the wind: get under something",
+	"message.jaymospowers.outer.weather.downpour": "Here comes the rain",
+	"message.jaymospowers.outer.weather.wind": "The wind is getting up: duck to stand your ground",
+	"message.jaymospowers.outer.weather.mist": "A mist is coming down",
+	"message.jaymospowers.outer.weather.spores": "Spores on the air: your feet feel light",
+	"message.jaymospowers.outer.weather.ash": "Ash coming down, still hot: cover your face",
+	"message.jaymospowers.outer.weather.lightning": "The ground hums: mind where it sparks",
+	"message.jaymospowers.outer.weather.petals": "Petals on the wind",
+	"message.jaymospowers.outer.weather.scours": "It scours your face"
 }
