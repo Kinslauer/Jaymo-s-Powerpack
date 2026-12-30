@@ -34,6 +34,7 @@ PHIAL = [hexc(c) for c in ("5b3f9a", "7b58c4", "9d7ce0", "c3aaf5", "ece2ff")]
 EMBER = [hexc(c) for c in ("5a1d12", "9b3416", "d2562b", "f08a35", "ffd36b")]
 HOLLOW = [hexc(c) for c in ("14102a", "2a2150", "453a7c", "6b58a8", "a99ad6")]
 DAMP = [hexc(c) for c in ("3b434c", "56616d", "7c8791", "a3adb6", "d0d7dd")]
+EYE = [(255, 214, 122, 255), (233, 126, 40, 255), (74, 36, 20, 255)]
 GLEAM = hexc("f2eaff")
 
 BOTTLE_ROWS = {  # row -> half width of the glass body (centre between columns 7 and 8)
@@ -90,6 +91,33 @@ def dampening_draught():
     px[8, 9] = DAMP[4]
     px[9, 11] = DAMP[4]
     save(img, ITEM_TEX + "dampening_draught.png")
+
+
+def waking_draught():
+    img = bottle(PALE, 7, OAK)
+    px = img.load()
+    # an open eye floating in it
+    for (x, y) in ((7, 10), (8, 10), (7, 11), (8, 11)):
+        px[x, y] = EYE[0]
+    px[6, 10] = px[9, 10] = px[6, 11] = px[9, 11] = EYE[1]
+    px[8, 10] = EYE[2]
+    save(img, ITEM_TEX + "waking_draught.png")
+
+
+def silenced_icon():
+    """A pale round with its light put out: a ring, and a mouth sewn shut across it."""
+    def shade(dx, dy):
+        r = math.hypot(dx, dy)
+        if r > 7.4:
+            return None
+        if r > 6.2:
+            return 1
+        if abs(dy - 0.5) < 0.9 and abs(dx) < 5.0:
+            return 0
+        if abs(dy - 0.5) < 2.4 and abs(dx) < 4.6 and int(dx + 9) % 3 == 0:
+            return 0
+        return 4 if dy < -2.5 else 3
+    save(disc(DAMP, shade), EFFECT_TEX + "silenced.png")
 
 
 def release_draught():
@@ -183,12 +211,14 @@ def item_files(name):
 def main():
     skin_draught()
     dampening_draught()
+    waking_draught()
+    silenced_icon()
     release_draught()
     power_phial()
     dampened_icon()
     cinder_icon()
     hollow_icon()
-    for name in ("skin_draught", "dampening_draught", "release_draught", "power_phial"):
+    for name in ("skin_draught", "dampening_draught", "waking_draught", "release_draught", "power_phial"):
         item_files(name)
 
 

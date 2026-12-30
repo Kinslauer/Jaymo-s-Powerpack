@@ -32,6 +32,7 @@ public final class SparedTalk {
 	public static void talk(ServerPlayer player, LivingEntity speaker) {
 		Post post = SparedFolk.post(speaker);
 		if (post == null || !(speaker.level() instanceof ServerLevel level)) {
+			SparedPrison.talk(player, speaker);
 			return;
 		}
 		Standing now = SparedBook.of(player);
@@ -40,6 +41,9 @@ public final class SparedTalk {
 			return;
 		}
 		if (road(level, player, speaker, now, post)) {
+			return;
+		}
+		if (after(level, player, speaker, post)) {
 			return;
 		}
 		switch (post.role()) {
@@ -54,6 +58,8 @@ public final class SparedTalk {
 			case SEER -> tell(level, player, speaker, "seer");
 			case BUYER, SELLER -> trade(level, player, speaker, now, post.side());
 			case ROBBER -> robber(level, player, speaker);
+			case FOREMAN -> foreman(level, player, speaker, now, post);
+			case BOSS -> tell(level, player, speaker, SparedFoundry.free(level) ? "boss.free" : "boss");
 			case CLERK -> clerk(level, player, speaker, now);
 			case LORD -> lord(level, player, speaker, now);
 			case HEAD -> head(level, player, speaker, now);
@@ -62,20 +68,58 @@ public final class SparedTalk {
 				new Answer(you("where_head"), () -> tell(level, player, speaker, "greeter.head", name(level, SparedFolk.HEAD))),
 				new Answer(you("line"), () -> tell(level, player, speaker, "greeter.line"))));
 			case HEALER -> {
-				if (player.getHealth() < player.getMaxHealth()) {
+				if (com.jaymoskingdoms.PowersCompat.silenced(player)) {
+					tell(level, player, speaker, "healer.silenced");
+				} else if (player.getHealth() < player.getMaxHealth()) {
 					player.heal(player.getMaxHealth());
 					tell(level, player, speaker, "healer.mends");
 				} else {
 					tell(level, player, speaker, "healer");
 				}
 			}
+			case MOURNER -> tell(level, player, speaker, SparedParley.stage(level) >= SparedParley.SHOTS ? "mourner.saved" : "mourner");
+			case SHOOTER -> shooter(level, player, speaker);
+			case ELDER -> elder(level, player, speaker);
+			case FACE -> tell(level, player, speaker, "face");
 			case OTHER -> other(level, player, speaker, now);
 			default -> line(level, player, speaker, post);
 		}
 	}
 
 	private static void line(ServerLevel level, ServerPlayer player, LivingEntity speaker, Post post) {
+		if (post.id().startsWith("freed_")) {
+			tell(level, player, speaker, "prison." + post.id().substring(6) + ".after");
+			return;
+		}
 		tell(level, player, speaker, post.role().name().toLowerCase(java.util.Locale.ROOT) + "." + Math.floorMod(speaker.getUUID().hashCode() + SparedLaw.day(level), 4));
+	}
+
+	/** What they've to say once it's settled, or while the two in charge wait to be told how it ends. Whether that's all there is. */
+	private static boolean after(ServerLevel level, ServerPlayer player, LivingEntity speaker, Post post) {
+		if (post.role() == SparedFolk.Role.PLANTER) {
+			tell(level, player, speaker, "planter." + Math.floorMod(speaker.getUUID().hashCode() + SparedLaw.day(level), 3));
+			return true;
+		}
+		if (post.role() == SparedFolk.Role.CHAMPION) {
+			tell(level, player, speaker, "champion");
+			return true;
+		}
+		boolean lord = post.role() == SparedFolk.Role.LORD, head = post.role() == SparedFolk.Role.HEAD, clerk = post.role() == SparedFolk.Role.CLERK;
+		if (SparedEnd.waiting(level) && (lord || head)) {
+			tell(level, player, speaker, "end_waits");
+			return true;
+		}
+		if (SparedEnd.end(level).equals(SparedEnd.ONE) && post.role() == (SparedParley.saved(level) ? SparedFolk.Role.MOURNER : SparedFolk.Role.HEALER) && !com.jaymoskingdoms.PowersCompat.silenced(player)
+			&& player.getHealth() >= player.getMaxHealth()) {
+			// (whoever it was that they went and asked)
+			tell(level, player, speaker, "asked");
+			return true;
+		}
+		if (SparedEnd.over(level) && (lord || head || clerk && SparedEnd.open(level))) {
+			tell(level, player, speaker, (lord ? "lord" : head ? "head" : "clerk") + ".end." + (clerk ? "open" : SparedEnd.end(level)));
+			return true;
+		}
+		return false;
 	}
 
 	// ---------------------------------------------------------------- the road
@@ -104,7 +148,29 @@ public final class SparedTalk {
 			tell(level, player, speaker, "clerk.robber_dead");
 			return true;
 		}
+		if ((clerk || head) && SparedRoll.has(player)) {
+			menu(player, speaker, words(clerk ? "clerk.sees_roll" : "head.sees_roll"), List.of(new Answer(you(clerk ? "roll_back" : "roll_burn"), () -> {
+				if (SparedRoll.has(player)) {
+					if (clerk) {
+						SparedRoll.back(player);
+					} else {
+						SparedRoll.burn(player);
+					}
+					tell(level, player, speaker, clerk ? "clerk.roll" : "head.roll");
+				}
+			}), new Answer(you("not_yet"), () -> {
+			})));
+			return true;
+		}
 		return false;
+	}
+
+	/** One of the watch, to somebody whose name's come up. */
+	static void called(ServerLevel level, ServerPlayer player, LivingEntity watch) {
+		menu(player, watch, words("called"), List.of(new Answer(you("called_go"), () -> {
+			SparedRoll.goes(player);
+			tell(level, player, watch, "called.goes");
+		}), new Answer(you("called_no"), () -> tell(level, player, watch, SparedRoll.refuses(player) ? "called.struck" : "called.no"))));
 	}
 
 	private static void robber(ServerLevel level, ServerPlayer player, LivingEntity speaker) {
@@ -124,6 +190,26 @@ public final class SparedTalk {
 			tell(level, player, speaker, "robber.goes");
 			SparedRoad.gone(level, level.getGameTime());
 		})));
+	}
+
+	/** Work at the foundry under a name that isn't yours, and what it's worth at the end of the day. */
+	private static void foreman(ServerLevel level, ServerPlayer player, LivingEntity speaker, Standing now, Post post) {
+		if (!SparedFoundry.named(player, now)) {
+			menu(player, speaker, words("foreman"), List.of(new Answer(you("false_name"), () -> {
+				SparedFoundry.hire(player);
+				tell(level, player, speaker, "foreman.hired", SparedFoundry.LOADS);
+			}), new Answer(you("bye"), () -> line(level, player, speaker, post))));
+			return;
+		}
+		int done = SparedFoundry.loads(now);
+		if (done >= SparedFoundry.LOADS) {
+			SparedFoundry.wage(player);
+			tell(level, player, speaker, "foreman.paid");
+		} else if (done < 0) {
+			tell(level, player, speaker, "foreman.tomorrow");
+		} else {
+			tell(level, player, speaker, "foreman.left", SparedFoundry.LOADS - done);
+		}
 	}
 
 	private static void trade(ServerLevel level, ServerPlayer player, LivingEntity speaker, Standing now, Side side) {
@@ -175,8 +261,129 @@ public final class SparedTalk {
 		tell(level, player, speaker, "clerk.refused");
 	}
 
+	/** What either leader can be asked about the talks: to come to them, or to look at who was paid to end them. */
+	private static void parley(ServerLevel level, ServerPlayer player, LivingEntity speaker, Standing now, Side side, List<Answer> answers) {
+		String who = side == Side.EAST ? "lord" : "head", other = side == Side.EAST ? SparedFolk.HEAD : SparedFolk.LORD;
+		if (SparedParley.may(level, now)) {
+			answers.add(new Answer(you("talks", name(level, other)), () -> {
+				SparedParley.ask(level);
+				tell(level, player, speaker, who + ".talks", name(level, other));
+			}));
+		} else if (SparedParley.stage(level) == SparedParley.SET) {
+			answers.add(new Answer(you("talks_when"), () -> tell(level, player, speaker, "talks_when")));
+		}
+		if (SparedParley.tells(level, player, side)) {
+			answers.add(new Answer(you("letter", name(level, other)), () -> {
+				if (SparedParley.tells(level, player, side)) {
+					SparedParley.shown(level, player, side);
+					tell(level, player, speaker, who + ".letter", name(level, other));
+				}
+			}));
+		}
+		faces(level, player, speaker, now, side, answers);
+	}
+
+	/** What either leader can be asked once it's plain that it was neither of them: who else there is, who anybody is, and to put on a battle. */
+	private static void faces(ServerLevel level, ServerPlayer player, LivingEntity speaker, Standing now, Side side, List<Answer> answers) {
+		String who = side == Side.EAST ? "lord" : "head";
+		int stage = SparedFaces.stage(level);
+		if (SparedFaces.guesses(level)) {
+			answers.add(new Answer(you("who_else"), () -> {
+				SparedFaces.guess(level);
+				tell(level, player, speaker, who + ".who_else");
+			}));
+		} else if (stage == SparedFaces.GUESSED && side == Side.EAST && !SparedFaces.vouched(now)) {
+			answers.add(new Answer(you("how_know"), () -> menu(player, speaker, words("lord.how_know"), List.of(
+				new Answer(you("let_in"), () -> tell(level, player, speaker, SparedFaces.vouch(level, player) ? "lord.vouched" : "lord.shut")),
+				new Answer(you("not_let"), () -> tell(level, player, speaker, "lord.not_let"))))));
+		} else if (stage == SparedFaces.GUESSED && side == Side.WEST) {
+			answers.add(new Answer(you("let_look"), () -> {
+				if (SparedFaces.vouched(SparedBook.of(player))) {
+					SparedFaces.look(level);
+					tell(level, player, speaker, "head.looks", name(level, SparedFolk.LORD));
+				} else {
+					tell(level, player, speaker, "head.you_first");
+				}
+			}));
+		} else if (stage == SparedFaces.SURE && !SparedFaces.agreed(level, side) || stage == SparedFaces.FEINT && !SparedFaces.feinting(level)) {
+			answers.add(new Answer(you("feint"), () -> {
+				if (SparedFaces.stage(level) == SparedFaces.FEINT) {
+					SparedFaces.feint(level);
+				} else {
+					SparedFaces.agree(level, side);
+				}
+				tell(level, player, speaker, who + (SparedFaces.feinting(level) ? ".feint_now" : ".feint"), name(level, side == Side.EAST ? SparedFolk.HEAD : SparedFolk.LORD));
+			}));
+		}
+	}
+
+	/** What's pinned to the board behind the war table. */
+	static void reports(ServerLevel level, ServerPlayer player) {
+		// (whoever's nearest reads it out with them)
+		LivingEntity reader = level.getEntitiesOfClass(net.minecraft.world.entity.PathfinderMob.class, player.getBoundingBox().inflate(28.0), m -> m.isAlive() && SparedFolk.post(m) != null).stream()
+			.min(java.util.Comparator.comparingDouble(m -> m.distanceToSqr(player))).orElse(null);
+		Standing now = SparedBook.of(player);
+		List<Answer> answers = new ArrayList<>();
+		for (int i = 0; i < SparedFaces.REPORTS; i++) {
+			int n = i;
+			if (SparedFaces.came(level, now, i)) {
+				answers.add(new Answer(you("report." + i), () -> {
+					SparedFaces.read(level, n);
+					menu(player, reader, words("report." + n), List.of(new Answer(you("report_next"), () -> reports(level, player)), new Answer(you("bye"), () -> {
+					})));
+				}));
+			}
+		}
+		if (answers.isEmpty() || reader == null) {
+			SparedLaw.say(player, "no_reports", net.minecraft.ChatFormatting.GRAY);
+			return;
+		}
+		answers.add(new Answer(you("bye"), () -> {
+		}));
+		menu(player, reader, words("reports"), answers);
+	}
+
+	private static void elder(ServerLevel level, ServerPlayer player, LivingEntity speaker) {
+		if (!SparedFaces.yielded(level) || SparedFaces.stage(level) == SparedFaces.OVER) {
+			tell(level, player, speaker, SparedFaces.stage(level) == SparedFaces.OVER ? "elder.after" : "elder.no");
+			return;
+		}
+		menu(player, speaker, words("elder"), List.of(new Answer(you("elder_why"), () -> menu(player, speaker, words("elder.why"), List.of(
+			new Answer(you("elder_trees"), () -> {
+				SparedFaces.trees(level);
+				SparedFaces.over(level, player, speaker.position());
+				tell(level, player, speaker, "elder.trees");
+			}), new Answer(you("elder_give"), () -> {
+				SparedFaces.over(level, player, speaker.position());
+				tell(level, player, speaker, "elder.gives");
+			}))))));
+	}
+
+	/** In the middle of the talks, both of them look at whoever got them there. */
+	static void term(ServerPlayer player, LivingEntity speaker) {
+		ServerLevel level = player.level();
+		List<Answer> answers = new ArrayList<>();
+		for (int i = 1; i <= 3; i++) {
+			int n = i;
+			answers.add(new Answer(you("term." + i), () -> SparedParley.term(level, n)));
+		}
+		menu(player, speaker, words("talks.term"), answers);
+	}
+
+	private static void shooter(ServerLevel level, ServerPlayer player, LivingEntity speaker) {
+		if (!SparedParley.yielded(level)) {
+			return;
+		}
+		menu(player, speaker, words("shooter"), List.of(new Answer(you("shooter_who"), () -> menu(player, speaker, words("shooter.who", name(level, SparedFolk.LORD)), List.of(
+			new Answer(you("shooter_letter"), () -> {
+				SparedParley.letter(level, player);
+				tell(level, player, speaker, "shooter.letter");
+			}))))));
+	}
+
 	private static void lord(ServerLevel level, ServerPlayer player, LivingEntity speaker, Standing now) {
 		List<Answer> answers = new ArrayList<>();
+		parley(level, player, speaker, now, Side.EAST, answers);
 		answers.add(new Answer(you("why_roll"), () -> tell(level, player, speaker, "lord.why")));
 		answers.add(new Answer(you("about", name(level, SparedFolk.HEAD)), () -> tell(level, player, speaker, "lord.head", name(level, SparedFolk.HEAD))));
 		if (home(level, SparedFolk.LORD)) {
@@ -188,6 +395,18 @@ public final class SparedTalk {
 	// ---------------------------------------------------------------- the west
 
 	private static void head(ServerLevel level, ServerPlayer player, LivingEntity speaker, Standing now) {
+		List<Answer> talks = new ArrayList<>();
+		parley(level, player, speaker, now, Side.WEST, talks);
+		if (!talks.isEmpty() && !now.hunted) {
+			// (what matters most first, and whatever they came for after it)
+			talks.add(new Answer(you("something_else"), () -> town(level, player, speaker, SparedBook.of(player))));
+			menu(player, speaker, words("head.talks"), talks);
+			return;
+		}
+		town(level, player, speaker, now);
+	}
+
+	private static void town(ServerLevel level, ServerPlayer player, LivingEntity speaker, Standing now) {
 		if (now.side == Side.WEST) {
 			job(level, player, speaker, now, Side.WEST, new Answer(you("about", name(level, SparedFolk.LORD)), () -> tell(level, player, speaker, "head.lord", name(level, SparedFolk.LORD))));
 			return;
@@ -224,6 +443,18 @@ public final class SparedTalk {
 	private static void job(ServerLevel level, ServerPlayer player, LivingEntity speaker, Standing now, Side side, @org.jspecify.annotations.Nullable Answer more) {
 		String who = side == Side.EAST ? "clerk" : "head";
 		if (!now.job.isEmpty()) {
+			if (now.job.equals("foundry")) {
+				if (SparedFoundry.parts(player) >= SparedFoundry.WANTS) {
+					SparedFoundry.hand(player);
+					SparedLaw.done(player, side);
+					tell(level, player, speaker, "head.foundry.paid");
+				} else {
+					menu(player, speaker, words("head.foundry.left", SparedFoundry.WANTS - SparedFoundry.parts(player)), List.of(new Answer(you("band"), () ->
+						tell(level, player, speaker, SparedFoundry.band(level, player) ? "head.foundry.band" : "head.foundry.nobody")), new Answer(you("bye"), () -> {
+						})));
+				}
+				return;
+			}
 			boolean bread = now.job.equals("bread");
 			if (bread ? count(player) >= LOAVES : SparedLaw.left(now) == 0) {
 				if (bread) {
@@ -246,6 +477,12 @@ public final class SparedTalk {
 				answers.add(new Answer(you("bread"), () -> {
 					SparedLaw.take(player, "bread");
 					tell(level, player, speaker, "head.bread", LOAVES);
+				}));
+				answers.add(new Answer(you("foundry"), () -> {
+					SparedLaw.take(player, "foundry");
+					menu(player, speaker, words("head.foundry", SparedFoundry.WANTS), List.of(new Answer(you("band"), () ->
+						tell(level, player, speaker, SparedFoundry.band(level, player) ? "head.foundry.band" : "head.foundry.nobody")),
+						new Answer(you("alone"), () -> tell(level, player, speaker, "head.foundry.alone"))));
 				}));
 			}
 		}

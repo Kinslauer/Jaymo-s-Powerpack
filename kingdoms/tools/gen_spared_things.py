@@ -85,6 +85,145 @@ def machine():
     return img
 
 
+def arms():
+    r = random.Random(11)
+    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    put = img.putpixel
+    f = box(img, 0, 0, 6, 10, 2, SLATE, r)
+    for name in ("front", "back"):
+        x, y, w, h = f[name]
+        for i, j in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)):
+            put((x + i, y + j), BRASS[1])
+        for j in range(2, h - 2):
+            put((x + w // 2, y + j), LAMP[2] if j % 2 else LAMP[1])
+    box(img, 16, 0, 3, 4, 2, BRASS)
+    box(img, 26, 0, 3, 3, 3, BRASS)
+    for u, n in ((0, 14), (8, 15)):
+        f = box(img, u, 12, 2, n, 2, SLATE, r)
+        for name in ("front", "left", "right", "back"):
+            x, y, w, h = f[name]
+            for j in range(1, h, 3):
+                for i in range(w):
+                    put((x + i, y + j), SLATE[4])
+    box(img, 38, 0, 3, 2, 3, BRASS)
+    box(img, 50, 0, 1, 5, 1, SLATE[1:])
+    box(img, 16, 8, 3, 2, 3, SLATE[1:])
+    return img
+
+
+PARTS = [
+    "................",
+    "................",
+    "....sss.........",
+    "...sSSSs..bb....",
+    "..sSkkkSs.bBb...",
+    "..sSk.kSs..bBb..",
+    "..sSkkkSs...bBb.",
+    "...sSSSs..kkkb..",
+    "....sss..kttTk..",
+    ".........ktTTk..",
+    "...bb....kTTUk..",
+    "..bBBbbbbbkkk...",
+    "..bBcccccBb.....",
+    "...bbbbbbb......",
+    "................",
+    "................",
+]
+
+
+def parts():
+    ink = {"s": SLATE[2], "S": SLATE[0], "k": SLATE[4], "b": BRASS[3], "B": BRASS[0], "c": BRASS[1], "t": LAMP[0], "T": LAMP[1], "U": LAMP[2]}
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y, row in enumerate(PARTS):
+        for x, c in enumerate(row):
+            if c != ".":
+                img.putpixel((x, y), ink[c])
+    return img
+
+
+LETTER = [
+    "................",
+    "................",
+    "...pppppppppp...",
+    "..pPPPPPPPPPPq..",
+    "..pPiiiiPiiPPq..",
+    "..pPPPPPPPPPPq..",
+    "..pPiiPiiiiPPq..",
+    "..qPPPPPPPPPPq..",
+    "..qqPPPPPPPPqq..",
+    "..pPqqPrrPqqPq..",
+    "..pPPPrRRrPPPq..",
+    "..pPPPrRgrPPPq..",
+    "..pPPPPrrPPPPq..",
+    "..qqqqqqqqqqqq..",
+    "................",
+    "................",
+]
+ROLL = [
+    "................",
+    "................",
+    "..LLLLLLLLLLL...",
+    ".LlllllllllllD..",
+    ".LlBllllllBllDp.",
+    ".LllllllllllLDp.",
+    ".LllBBBBBBlllDp.",
+    ".LllBiiiiBlllDp.",
+    ".LllBBBBBBlllDp.",
+    ".LlllllllllllDp.",
+    ".LlllllllllllDp.",
+    ".LlBllllllBllDp.",
+    ".LlllllllllllDp.",
+    ".DDDDDDDDDDDDDp.",
+    "..pppppppppppp..",
+    "................",
+]
+STILL = [
+    "................",
+    "......kkkk......",
+    ".....kSssSk.....",
+    "....kSwwwwsk....",
+    "...kSwwggwwsk...",
+    "...kswgeegwsk...",
+    "...kswgeegwsk...",
+    "...ksswggwssk...",
+    "....kssssssk....",
+    ".....kksskk.....",
+    "......kbbk......",
+    "......kbbk......",
+    "......kbck......",
+    "......kbck......",
+    ".......kk.......",
+    "................",
+]
+CASE = [
+    "................",
+    "................",
+    "...........kk...",
+    "..........kBbk..",
+    ".........kBBbck.",
+    "........kBBbck..",
+    ".......kBBbck...",
+    "......kBBbck....",
+    ".....kBBbck.....",
+    "....kBBbck......",
+    "...kbBbck.......",
+    "..kcbbck........",
+    "..kecck.........",
+    "...kkk..........",
+    "................",
+    "................",
+]
+
+
+def drawn(rows, ink):
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y, row in enumerate(rows):
+        for x, c in enumerate(row):
+            if c != ".":
+                img.putpixel((x, y), ink[c])
+    return img
+
+
 def crate(ramp, cloth, mark):
     """A slatted crate from a little above, corded, with something of its own side's showing under the lid."""
     img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
@@ -124,8 +263,14 @@ def write(path, data):
 
 def main():
     machine().save(os.path.join(ASSETS, "textures", "entity", "spared_machine.png"))
+    arms().save(os.path.join(ASSETS, "textures", "entity", "spared_arms.png"))
     crates = {"spared_east_crate": crate(WOOD_E, (rgb("9fd6e0"), rgb("4d5866")), [(7, 8), (8, 8), (7, 9), (8, 9), (7, 10), (8, 10)]),
-              "spared_west_crate": crate(WOOD_W, (rgb("ece4d0"), rgb("7f8f56")), [(7, 9), (8, 8), (7, 8), (8, 10), (8, 9)])}
+              "spared_west_crate": crate(WOOD_W, (rgb("ece4d0"), rgb("7f8f56")), [(7, 9), (8, 8), (7, 8), (8, 10), (8, 9)]),
+              "spared_parts": parts(),
+              "spared_letter": drawn(LETTER, {"p": rgb("f3e9cf"), "P": rgb("e3d5b1"), "q": rgb("b8a47c"), "i": rgb("6a5a48"), "r": rgb("7c1f24"), "R": rgb("b53a38"), "g": rgb("e08a72")}),
+              "spared_roll": drawn(ROLL, {"L": rgb("8a96a6"), "l": rgb("4d5866"), "D": rgb("2e353f"), "B": BRASS[1], "i": rgb("9fd6e0"), "p": rgb("e3d5b1")}),
+              "spared_still": drawn(STILL, {"k": rgb("23262e"), "S": rgb("f2f4f6"), "s": rgb("a9b4bd"), "w": rgb("dce4ea"), "g": rgb("7c8791"), "e": rgb("2e353f"), "b": rgb("d9d2c0"), "c": rgb("a89f88")}),
+              "spared_case": drawn(CASE, {"k": rgb("3a2413"), "B": BRASS[0], "b": BRASS[1], "c": BRASS[2], "e": BRASS[4]})}
     for name, img in crates.items():
         img.save(os.path.join(ASSETS, "textures", "item", name + ".png"))
         write(os.path.join(ASSETS, "models", "item", name + ".json"), {"parent": "minecraft:item/generated", "textures": {"layer0": "jaymoskingdoms:item/" + name}})

@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:material_melting",
+  "input": "jaymospowers:mendsteel",
+  "result": {
+    "amount": 90,
+    "tag": "c:molten_mendsteel"
+  },
+  "temperature": 1400
+}

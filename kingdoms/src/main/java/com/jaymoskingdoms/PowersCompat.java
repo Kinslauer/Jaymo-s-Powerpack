@@ -81,6 +81,7 @@ public final class PowersCompat {
 				(java.util.List<java.util.function.BiPredicate<net.minecraft.server.level.ServerPlayer, net.minecraft.core.BlockPos>>) Class
 					.forName("com.jaymospowers.gear.LastShot").getField("LOCKS").get(null);
 			locks.add(StoryHard::shotLoose);
+			locks.add(com.jaymoskingdoms.spared.SparedPrison::shot);
 		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
 			// (no Powers, or an older one without it)
 		}
@@ -1793,7 +1794,49 @@ public final class PowersCompat {
 	 * can't cast a spell, take a shape, leap or use a forbidden art. False without Powers.
 	 */
 	public static boolean snuffed(net.minecraft.world.entity.Entity body) {
-		return has(body, "snuffed");
+		return has(body, "snuffed") || silenced(body);
+	}
+
+	/** Whether {@code body}'s gift has been silenced (Powers' {@code core/Silence}), till somebody cures it. False without Powers. */
+	public static boolean silenced(net.minecraft.world.entity.Entity body) {
+		return has(body, "silenced");
+	}
+
+	private static java.lang.invoke.@Nullable MethodHandle silence;
+	private static boolean lookedForSilence;
+
+	/** Silences {@code who} till they're cured. Whether they'd anything to silence; false without Powers. */
+	public static boolean silence(LivingEntity who) {
+		if (!lookedForSilence) {
+			lookedForSilence = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					silence = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.Silence"), "put",
+						java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' silence (older Powers?)", e);
+				}
+			}
+		}
+		try {
+			return silence != null && (boolean)silence.invoke(who);
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.debug("Powers' silence failed: {}", e.toString());
+			return false;
+		}
+	}
+
+	/** Ends a silence. Whether there was any to end; false without Powers. */
+	public static boolean unsilence(LivingEntity who) {
+		if (!silenced(who)) {
+			return false;
+		}
+		try {
+			return (boolean) Class.forName("com.jaymospowers.core.Silence").getMethod("cure", LivingEntity.class).invoke(null, who);
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.debug("Powers' silence couldn't be ended: {}", e.toString());
+			return false;
+		}
 	}
 
 	/**
@@ -11107,6 +11150,40 @@ public final class PowersCompat {
 			} catch (Throwable e) {
 				JaymosKingdoms.LOGGER.debug("Powers' bathing failed: {}", e.toString());
 			}
+		}
+	}
+
+	// ---- the Solmeri's hard landing ({@link SolmeriFlight#slam}) ------------------------------------------------------------
+
+	private static java.lang.invoke.@Nullable MethodHandle slamImpact, slamPose;
+	private static boolean lookedForSlam;
+	/** Powers' {@code RunMoves.SAFETY_TAP}: a landing in a crouch. */
+	private static final int CROUCHED = 4;
+
+	/** {@code player} came down hard, {@code power} (0 to 1): the ground's cracks, dust and shake, and the crouch everyone sees. Nothing without Powers. */
+	static void slammed(net.minecraft.server.level.ServerPlayer player, float power) {
+		if (!lookedForSlam) {
+			lookedForSlam = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					slamImpact = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.brawl.Spectacle"), "impact",
+						java.lang.invoke.MethodType.methodType(void.class, net.minecraft.server.level.ServerLevel.class, net.minecraft.world.phys.Vec3.class, float.class));
+					slamPose = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.freerun.moves.RunMoves"), "pose",
+						java.lang.invoke.MethodType.methodType(void.class, net.minecraft.server.level.ServerPlayer.class, int.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' landings (older Powers?)", e);
+				}
+			}
+		}
+		try {
+			if (slamImpact != null) {
+				slamImpact.invoke(player.level(), player.position(), power);
+			}
+			if (slamPose != null) {
+				slamPose.invoke(player, CROUCHED);
+			}
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.debug("Powers' landings failed: {}", e.toString());
 		}
 	}
 

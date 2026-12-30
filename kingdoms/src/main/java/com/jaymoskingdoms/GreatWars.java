@@ -364,6 +364,8 @@ final class GreatWars {
 		}
 		// (0.7.513) faiths at odds: holy-war friction (Andy: humans are in a constant battle with the other ideologies)
 		delta += RealmFaiths.holyTension(server, a, b);
+		// realms that live by different laws about the gifted, since the Spared
+		delta += RealmLaws.tension(server, a, b);
 		if (friction == 0) {
 			delta -= KINDRED_EASE;
 		}

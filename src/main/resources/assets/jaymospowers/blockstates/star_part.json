@@ -1,0 +1,79 @@
+{
+  "variants": {
+    "grown=0": {
+      "model": "jaymospowers:block/star_part"
+    },
+    "grown=1": {
+      "model": "jaymospowers:block/star_part_awake"
+    },
+    "grown=2": {
+      "model": "jaymospowers:block/star_part_awake"
+    },
+    "grown=3": {
+      "model": "jaymospowers:block/star_part_awake"
+    },
+    "grown=4": {
+      "model": "jaymospowers:block/star_part_awake"
+    },
+    "grown=5": {
+      "model": "jaymospowers:block/star_part_awake"
+    },
+    "grown=6": {
+      "model": "jaymospowers:block/star_part_awake"
+    },
+    "grown=7": {
+      "model": "jaymospowers:block/star_part_awake"
+    },
+    "grown=8": {
+      "model": "jaymospowers:block/star_part_awake"
+    },
+    "grown=9": {
+      "model": "jaymospowers:block/star_part_awake"
+    },
+    "grown=10": {
+      "model": "jaymospowers:block/star_part_awake"
+    },
+    "grown=11": {
+      "model": "jaymospowers:block/star_part_awake"
+    },
+    "grown=12": {
+      "model": "jaymospowers:block/star_part_awake"
+    },
+    "grown=13": {
+      "model": "jaymospowers:block/star_part_awake"
+    },
+    "grown=14": {
+      "model": "jaymospowers:block/star_part_awake"
+    },
+    "grown=15": {
+      "model": "jaymospowers:block/star_part_awake"
+    },
+    "grown=16": {
+      "model": "jaymospowers:block/star_part_awake"
+    },
+    "grown=17": {
+      "model": "jaymospowers:block/star_part_awake"
+    },
+    "grown=18": {
+      "model": "jaymospowers:block/star_part_awake"
+    },
+    "grown=19": {
+      "model": "jaymospowers:block/star_part_awake"
+    },
+    "grown=20": {
+      "model": "jaymospowers:block/star_part_awake"
+    },
+    "grown=21": {
+      "model": "jaymospowers:block/star_part_awake"
+    },
+    "grown=22": {
+      "model": "jaymospowers:block/star_part_awake"
+    },
+    "grown=23": {
+      "model": "jaymospowers:block/star_part_awake"
+    },
+    "grown=24": {
+      "model": "jaymospowers:block/star_part_awake"
+    }
+  }
+}

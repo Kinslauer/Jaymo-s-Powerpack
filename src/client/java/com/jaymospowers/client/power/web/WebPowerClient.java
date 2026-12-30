@@ -49,6 +49,7 @@ public final class WebPowerClient implements PowerClient {
 	public static void init() {
 		// (Black Panther port, row B7) the Black Reef's drakes and Xenophage hunters
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.power.web.ReefWorld.DRAKE, ReefDrakeRenderer::new);
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.power.web.ReefWorld.GREAT, GreatDrakeRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.power.web.ReefWorld.XENOPHAGE, XenophageRenderer::new);
 		net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(com.jaymospowers.power.web.WebSymbioteLab.ENTITY,
 			com.jaymospowers.client.power.web.model.SymbioteLabRenderer::new);

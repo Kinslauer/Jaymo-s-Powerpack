@@ -124,7 +124,7 @@ def modifiers():
     ours(path + "starlit", {"level_display": "tconstruct:default", "modules": [boost("attack_speed", "multiply_base", each_level=0.1)]})
     # what these do to a foe is in our own events (Trait.java)
     for name in ("nulling", "ember_marrow", "rime_marrow", "venom_marrow", "storm_marrow", "hooked",
-                 "duskward", "tidal", "twinned", "gathering", "knitting", "wound"):
+                 "duskward", "tidal", "twinned", "gathering", "knitting", "wound", "self_mending"):
         ours(path + name, {"level_display": "tconstruct:no_levels"})
     # the grades, as smithing/Grade.java has them: durability times, attack plus, attack speed plus, mining times, armour plus
     source = open(os.path.join(JAVA, "smithing/Grade.java"), encoding="utf-8").read()
@@ -186,7 +186,7 @@ def fluids():
                     "cooling_time": cooling(heat[name], amount), "fluid": {"amount": amount, "tag": fluid_tag(name)}, "result": item})
     # What falls from the sky or off a dragon isn't found on an old tool.
     tag(TC + "/tinkering/tags/materials/exclude_from_loot", [OURS + ":" + n for n in MATERIALS
-        if n in ("star_metal", "glimmer", "null_iron", "void_shard") or n.endswith("dragon_bone")])
+        if n in ("star_metal", "glimmer", "null_iron", "void_shard", "mendsteel") or n.endswith("dragon_bone")])
     tag(TC + "/tags/fluid/tooltips/metal", [OURS + ":molten_" + n for n in heat if n != "ash"])
     for made, amount, parts in (
             ("deep_steel", 360, {"steel": 270, "lead": 90}), ("bright_steel", 360, {"steel": 270, "silver": 90}),
@@ -375,6 +375,7 @@ FLAVOR = {
     "venom_dragon_bone": "Wash your hands.",
     "storm_dragon_bone": "It makes your hair stand up.",
     "deep_tooth": "Something down there is missing it.",
+    "mendsteel": "Put it down broken and look again tomorrow.",
 }
 # modifier: (name, flavor, description)
 MODIFIERS = {
@@ -391,6 +392,7 @@ MODIFIERS = {
     "gathering": ("Gathering", "Count to ten", "Every tenth hit lets go of the charge it has saved, at whatever stands near too."),
     "knitting": ("Knitting", "It heals", "Mends itself a little with each hit you land."),
     "wound": ("Wound", "It ticks", "Sneak and right-click to wind it up. For half a minute it digs and swings far faster, and then it has to rest."),
+    "self_mending": ("Self-Mending", "Leave it be", "Mends itself slowly, worn or carried, as long as you're not in a fight."),
     "honed": ("Honed", "Thinner every time", "Each time a worn edge is honed back, the tool lasts a little less."),
     "lashed_string": ("Lashed with String", "Knots, mostly", "Its parts are tied on with string."),
     "lashed_vine": ("Lashed with Vine", "Green, then brown", "Its parts are tied on with vine."),
@@ -409,6 +411,7 @@ THROWN = {
     "deep_steel": "Heavier than it looks. It doesn't splash so much as land.",
     "duskiron": "It pours dark on one side and gold on the other.",
     "gearbrass": "You can still hear it ticking, only faster.",
+    "mendsteel": "It tries to put them back together afterwards. It isn't good at it.",
     "marrowsteel": "It pulls itself together as it lands, and it's hot while it does.",
     "stormglass": "It throws sparks before you do.",
     "tidesteel": "It runs like water. It isn't water.",

@@ -10,6 +10,7 @@ import com.jaymospowers.power.zfighter.breath.Breath;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
 import com.jaymospowers.power.zfighter.hollow.Hollow;
+import com.jaymospowers.power.zfighter.others.OtherSun;
 import com.jaymospowers.power.zfighter.farworld.FarWorld;
 import com.jaymospowers.power.zfighter.pod.PodBeacons;
 import com.jaymospowers.power.zfighter.pod.PodEntity;
@@ -350,6 +351,10 @@ public final class SpaceFlight {
 		if (index == ZFighterSpace.SOLMERE) {
 			return Solmere.centre();
 		}
+		OtherSun other = OtherSun.of(index);
+		if (other != null) {
+			return other.centre;
+		}
 		ShoreWorld shore = ShoreWorld.of(index);
 		return shore == null ? null : shore.centre(time);
 	}
@@ -361,6 +366,9 @@ public final class SpaceFlight {
 		}
 		if (index >= 0 && index < RADIUS.length) {
 			return RADIUS[index];
+		}
+		if (OtherSun.is(index)) {
+			return OtherSun.RADIUS;
 		}
 		ShoreWorld shore = ShoreWorld.of(index);
 		return shore != null ? shore.radius() : index == ZFighterSpace.GIANT ? GIANT_RADIUS : index == ZFighterSpace.REEF ? Hollow.REEF_RADIUS : index == ZFighterSpace.SOLMERE ? Solmere.RADIUS : 0.0;
@@ -375,6 +383,10 @@ public final class SpaceFlight {
 		Vec3 centre = centre(from);
 		if (from == HOME || centre == null) {
 			return homeExit(x, z);
+		}
+		OtherSun other = OtherSun.of(from);
+		if (other != null) {
+			return other.exit(x, z);
 		}
 		Vec3 out = FarShore.toward(centre, toward).subtract(centre);
 		out = out.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 1.0, 0.0) : out.normalize();
@@ -503,6 +515,17 @@ public final class SpaceFlight {
 				}
 				continue;
 			}
+			OtherSun other = OtherSun.of(level);
+			if (other != null) {
+				ServerLevel space = server.getLevel(DEEP_SPACE);
+				if (space != null && player.getY() >= exitY(level) && airborne(player)) {
+					// (as you leave home: off its face, over where you were)
+					Vec3 out = other.exit(player.getX(), player.getZ());
+					keep(space, out);
+					move(player, space, out, other.facing(player.getX(), player.getZ()).scale(Math.max(EXIT_SPEED, player.getRootVehicle().getDeltaMovement().length())), other.dest(), SPACE, now);
+				}
+				continue;
+			}
 			FarWorld here = FarWorld.of(level);
 			int world = here != null ? here.dest : level.dimension() == Solmere.LEVEL ? ZFighterSpace.SOLMERE : ReefWorld.is(level) ? ZFighterSpace.REEF : NONE;
 			if (world != NONE && player.getY() >= exitY(level) && airborne(player)) {
@@ -592,6 +615,18 @@ public final class SpaceFlight {
 			intoWorlds(player, space, at, now, SHORE_WORLDS);
 			return;
 		}
+		OtherSun.ready(space, at, now);
+		Vec3 torn = OtherSun.through(at, going);
+		if (torn != null) {
+			cross(player, space, torn, OtherSun.onward(going), now);
+			OtherSun.came(player, torn);
+			return;
+		}
+		OtherSun other = OtherSun.at(at);
+		if (other != null) {
+			intoOther(player, space, other, at, now);
+			return;
+		}
 		if (hollow(player, space, at, going, now)) {
 			return;
 		}
@@ -674,6 +709,30 @@ public final class SpaceFlight {
 		cross(player, space, out, on, now);
 		Hollow.came(player, out);
 		return true;
+	}
+
+	/** Into the top of {@code other}'s sky, over the part of it they came in over, as home's. */
+	private static void intoOther(ServerPlayer player, ServerLevel space, OtherSun other, Vec3 at, int now) {
+		double distance = at.distanceTo(other.centre);
+		ServerLevel level = distance > OtherSun.RADIUS + READY_OFF ? null : space.getServer().getLevel(other.level());
+		if (level == null) {
+			return;
+		}
+		if (LostWorlds.is(space.getServer(), other.dest())) {
+			if (distance <= OtherSun.RADIUS) {
+				throwBack(player, other.centre, Component.translatable("message.jaymospowers.incursion.gone"), now);
+			}
+			return;
+		}
+		Vec3 below = other.arrival(level, at);
+		if (now % 20 == 0) {
+			keep(level, below);
+		}
+		if (distance <= OtherSun.RADIUS) {
+			Vec3 motion = player.getRootVehicle().getDeltaMovement();
+			move(player, level, below, new Vec3(motion.x * 0.2, -0.6, motion.z * 0.2), SPACE, other.dest(), now);
+			arrived(player, other.dest(), now);
+		}
 	}
 
 	/** Into the air of whichever of {@code worlds} they've come to, its landing made ready as they near it. */

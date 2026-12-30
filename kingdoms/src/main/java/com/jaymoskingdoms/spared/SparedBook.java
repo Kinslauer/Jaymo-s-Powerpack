@@ -100,6 +100,21 @@ public final class SparedBook {
 		}
 	}
 
+	/** Whether {@code player} has ever set foot on the Spared. */
+	public static boolean been(ServerPlayer player) {
+		CompoundTag kept = player.getAttached(STANDING);
+		return kept != null && kept.getBooleanOr("been", false);
+	}
+
+	/** {@code player} is there now. */
+	static void came(ServerPlayer player) {
+		if (!been(player)) {
+			Standing now = of(player);
+			now.rest().putBoolean("been", true);
+			now.save(player);
+		}
+	}
+
 	public static Standing of(ServerPlayer player) {
 		CompoundTag kept = player.getAttached(STANDING);
 		return new Standing(kept == null ? new CompoundTag() : kept);

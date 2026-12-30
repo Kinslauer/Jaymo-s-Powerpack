@@ -220,6 +220,11 @@ public final class Solar {
 			net.minecraft.world.phys.Vec3 at = shore.centre(clock).subtract(com.jaymospowers.power.zfighter.farshore.FarShore.SUN);
 			return new double[] {at.x / SCALE, at.z / SCALE};
 		}
+		com.jaymospowers.power.zfighter.others.OtherSun other = com.jaymospowers.power.zfighter.others.OtherSun.of(index);
+		if (other != null) {
+			// (and each of these on its own)
+			return new double[] {(other.centre.x - other.sun.x) / SCALE, (other.centre.z - other.sun.z) / SCALE};
+		}
 		double orbit = orbit(index);
 		if (!Double.isNaN(orbit)) {
 			double a = start(index) + Math.PI * 2.0 * (clock / period(orbit) % 1.0);
