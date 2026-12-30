@@ -325,6 +325,7 @@ public final class WebPower implements Power {
 
 		WebNet.register();
 		WebCut.register();
+		WebSmash.register();
 		WebTricks.register();
 		WebAirStrikes.register();
 		WebWhip.register();
@@ -362,6 +363,7 @@ public final class WebPower implements Power {
 			com.jaymospowers.core.CutStorm.lost(handler.player);
 			WebWhip.forget(handler.player);
 			WebSlam.forget(handler.player);
+			WebSmash.forget(handler.player);
 			WebBrute.forget(handler.player);
 			WebSymbioteCollect.forget(handler.player);
 			WebRedToy.forget(handler.player);
