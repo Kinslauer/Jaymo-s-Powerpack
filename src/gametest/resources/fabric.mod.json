@@ -132,6 +132,7 @@
 			"com.jaymospowers.power.zfighter.dimmet.DimmetTests",
       "com.jaymospowers.power.zfighter.hollow.HollowTests",
 			"com.jaymospowers.power.zfighter.farshore.ShoreWorldTests",
+			"com.jaymospowers.power.zfighter.farshore.land.LandPieceTests",
 			"com.jaymospowers.power.zfighter.farshore.town.ShoreTongueTests",
 "com.jaymospowers.power.zfighter.farshore.ShoreTownTests",
 			"com.jaymospowers.power.zfighter.farshore.life.ShoreLifeTests",
