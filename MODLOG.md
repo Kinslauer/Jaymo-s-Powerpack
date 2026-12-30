@@ -21766,3 +21766,12 @@ Added a fourth falling-world kind (`STRIPPED`, about one in five non-Wroth incur
 - A Web Zip pressed just as the danger sense tingles makes the blow miss, the same as a dash or a roll, and opens the counter. It uses a sense charge like any other dodge, and nothing dodges for you.
 - `WebGroundClear`, `WebSenseCue.take`. Three short looks at the ground a tick, for your own swing only. Game tests cover the rope's length and the zip.
 - Built; not played.
+
+## 0.40.97 (2026-12-30): Web Slinger: your view follows the body (#4487)
+
+- In a swing the first-person view leans a few degrees toward the web that carries you.
+- Crawling along a ceiling, or hanging head down from a web, the view turns over with you. The mouse and the strafe keys turn with it, as they already do for a Skitter.
+- A flip off a web takes the first-person view round once, quickly, and sets it down where you were aiming. The aim never moves.
+- Each has its own switch in Settings, under camera and motion. Reduced motion turns all three off.
+- `WebView`, `TurnedView` (one place for whose view is upside down: Skitter's camera, mouse and key mixins now ask it).
+- Built; not played.
