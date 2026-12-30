@@ -80,6 +80,13 @@ in `MAP-BUILDS-CREDITS.md`.
 Why: Viltrumite and Viltrumite Flight are All Rights Reserved. baranhan gave Andy leave to port them on 2026-12-24, asking for
 their name in the credits (`licenses/viltrumite/PERMISSION.md`).
 
+## Vis
+
+> **Telekinesis and cutscene camera after Halfblade by Vis.** How a mob swings on Lift and Nadir's Grip, and how a cutscene's
+> camera shakes, travels and looks through someone's eyes, follow Halfblade by Vis, with their permission. Thank you, Vis!
+
+Why: the jar says All Rights Reserved; Vis gave Andy leave (`licenses/halfblade/PERMISSION.md`).
+
 ## davit (Davitotty1)
 
 > **Falling worlds after Incursions: Colliding Worlds by davit.** Another world falling on ours, and the broken city you fight

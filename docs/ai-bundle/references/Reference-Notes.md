@@ -491,3 +491,11 @@ All Otectus unless noted; none have a Fabric 26.3 build, so ideas only. Checklis
 ## KenshiCraft 0.6.1j (`kenshicraft-0.6.1j-curseforge.jar`, curseforge.com/minecraft/mc-mods/kenshicraft), checked 2026-12-21
 - By M3098 (`kenshicraft.ru`), Forge 1.20.1 total conversion (3,643 classes, native Jolt JNI + ImGui), All Rights Reserved (unmodified modpack redistribution with credit only; `META-INF/NOTICE-AUTHOR.txt` forbids decompiling or cloning from the jar).
 - Verdict: ideas only — no code, assets, texts or licensed names read from decompiled classes or copied. Built Andy's 14 clean-room frontier NPC & territory picks natively in Kingdoms (`RoadParleys`, `Manhunters`, `TavernLife`, `Frontierfolk`, `OutpostRule`).
+
+## Halfblade 1.0.0 (`Halfblade-100-Agents-1.0.0.mrpack`), checked 2026-12-29
+- By Vis, Fabric 26.3; the jar says All-Rights-Reserved, but Vis gave Andy leave on Discord to decompile it and use its voices, and Andy
+  says everything may be used (`licenses/halfblade/PERMISSION.md`). Credit Vis.
+- Asked: "look at it's cutscenes and use that for our mod", "the ragdolls seem good for telekinesis or gravity".
+- Taken: the weighted hold (Lift, Nadir's Grip: `MobRagdolls.hover`), the camera's shake noise, shots through someone's eyes and along a path.
+- Its held mobs are no ragdolls: a stiff body on a weighted spring, tilted by the client. The limp limbs are Kitchen's.
+- Not taken yet: 87 voice lines with mouth movement timings, per-scene sound beds, per-scene sky and fog looks, a dev tool that logs bad shots.

@@ -91,6 +91,8 @@ final class RigidParts {
 	/** How close ahead of a block a piston moves a part must be to be carried (blocks). */
 	private static final double PISTON_AHEAD = 0.3;
 	private boolean grounded;
+	/** Some part on the ground, a block or another body, not only on its own legs. */
+	private boolean landed;
 	/** Some part in water last step, none in lava and none carried by a current: it can float still (see {@link #afloat}). */
 	private boolean afloat;
 	/** A person's trunk or head on something (not just the feet): down, the fall over. */
@@ -610,6 +612,10 @@ final class RigidParts {
 		return grounded;
 	}
 
+	boolean landed() {
+		return landed;
+	}
+
 	/**
 	 * Whether the body floats in water no current carries (last step): held up by the water as the ground would hold it,
 	 * so once it stops moving it may sleep like a body lying on the ground.
@@ -695,6 +701,7 @@ final class RigidParts {
 		steps++;
 		thuds(before);
 		grounded = false;
+		landed = false;
 		trunkDown = false;
 		for (int i = 0; i < parts.length; i++) {
 			Body b = parts[i];
@@ -707,6 +714,7 @@ final class RigidParts {
 				}
 			}
 			grounded |= on;
+			landed |= onWorld;
 			// (on the ground or a block, not on its own legs)
 			trunkDown |= onWorld && (i == 0 || i == 1 && rig.shape == RagdollRig.Shape.HUMANOID);
 		}

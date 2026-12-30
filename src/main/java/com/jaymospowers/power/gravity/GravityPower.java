@@ -237,6 +237,8 @@ public final class GravityPower implements Power {
 	static final double MAGNET_RADIUS = 12.0, MAGNET_SPEED = 0.85;
 	/** Choked, it's held up this far above your eyes, the arm raised. */
 	static final double CHOKE_RAISE = 0.7;
+	/** How far the neck is below the eyes (a share of the body's height): a limp body is choked by the neck. */
+	static final double CHOKE_NECK = 0.12;
 	static final float CHOKE_DAMAGE = 1.0F;
 	static final int CHOKE_DAMAGE_EVERY = 20;
 	/** The slam: straight down this fast, under this much extra weight (times its gravity), for at most this long. */
@@ -765,6 +767,7 @@ public final class GravityPower implements Power {
 					Entity held = player.isShiftKeyDown() && state.liftTarget >= 0 ? player.level().getEntity(state.liftTarget) : null;
 					dropLift(player, state, true);
 					if (held instanceof LivingEntity living && living.isAlive()) {
+						com.jaymospowers.power.web.KitchenCompat.standLimp(living);
 						GravitySideFall.start(player, living, player.getLookAngle());
 						// (Collapse's plummet gives way to it)
 						PLUMMETS.removeIf(p -> p.entity().equals(living.getUUID()));
@@ -843,6 +846,7 @@ public final class GravityPower implements Power {
 						dropLift(player, state, true);
 						// (Collapse's plummet on letting go gives way to the yank)
 						PLUMMETS.removeIf(p -> p.entity().equals(target.getUUID()));
+						com.jaymospowers.power.web.KitchenCompat.standLimp(target);
 						GravityGutPunch.start(player, target);
 						int cooldown = GravityGutPunch.COOLDOWN;
 						player.setAttached(COOLDOWNS, cooldowns(player).withCrush(player.level().getGameTime() + cooldown, cooldown));
@@ -1072,6 +1076,8 @@ public final class GravityPower implements Power {
 			state.liftHold = Math.max(THROW_HOLD, state.liftHold - THROW_DRIFT);
 		}
 		Vec3 hold = player.getEyePosition().add(player.getViewVector(1.0F).scale(state.choking ? CHOKE_DISTANCE + target.getBbWidth() * 0.5 : state.liftHold));
+		// where a limp body is held from: its chest there, or its neck at your raised hand
+		Vec3 limpHold = state.choking ? hold.add(0.0, CHOKE_RAISE - target.getBbHeight() * CHOKE_NECK, 0.0) : hold;
 		if (state.choking) {
 			// by the throat, held up high: its head at your raised hand
 			hold = hold.subtract(0.0, target.getEyeHeight() - target.getBbHeight() * 0.5 - CHOKE_RAISE, 0.0);
@@ -1093,14 +1099,17 @@ public final class GravityPower implements Power {
 			}
 			steer = HELD_STEER_FREE;
 		}
-		Vec3 v = target.getDeltaMovement().scale(0.8).add(to.scale(steer));
-		double speed = v.length();
-		if (speed > LIFT_MAX_SPEED) {
-			v = v.scale(LIFT_MAX_SPEED / speed);
+		// Andy (2026-12-29): "the ragdolls seem good for telekinesis or gravity": a mob hangs limp from the hold, its limbs trailing
+		if (!com.jaymospowers.power.web.KitchenCompat.hoverLimp(target, state.choking, limpHold, LIFT_MAX_SPEED)) {
+			Vec3 v = target.getDeltaMovement().scale(0.8).add(to.scale(steer));
+			double speed = v.length();
+			if (speed > LIFT_MAX_SPEED) {
+				v = v.scale(LIFT_MAX_SPEED / speed);
+			}
+			target.setDeltaMovement(v);
+			target.needsSync = true;
+			target.syncVelocity = true;
 		}
-		target.setDeltaMovement(v);
-		target.needsSync = true;
-		target.syncVelocity = true;
 		if (target instanceof Mob mob) {
 			mob.getNavigation().stop();
 		}
@@ -1148,6 +1157,7 @@ public final class GravityPower implements Power {
 		}
 		entity.removeAttached(LIFTED);
 		entity.removeAttached(HELD);
+		com.jaymospowers.power.web.KitchenCompat.sinkLimp(entity);
 		if (Fate.isCorrupted(player) && entity.isAlive() && entity instanceof LivingEntity living && !(entity instanceof ArmorStand)) {
 			// Collapse: let go, and it's driven into the ground under a crushing weight
 			ServerLevel level = player.level();
@@ -1640,6 +1650,7 @@ public final class GravityPower implements Power {
 		modifier(target, Attributes.GRAVITY, LIFT_ID, 0.0, false);
 		target.removeAttached(LIFTED);
 		target.removeAttached(HELD);
+		com.jaymospowers.power.web.KitchenCompat.standLimp(target);
 	}
 
 	/** Slams land: on the ground (or after a moment), the damage and the crater. */

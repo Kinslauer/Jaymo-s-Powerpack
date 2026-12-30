@@ -276,7 +276,8 @@ public final class StorySceneClient {
 		dir = dir.lengthSqr() < 1.0E-6 ? Vec3.directionFromRotation(0.0F, self.getYRot()) : dir.normalize();
 		double yaw = Math.toDegrees(Math.atan2(-dir.x, dir.z));
 		double pitch = Math.toDegrees(-Math.asin(Mth.clamp(dir.y, -1.0, 1.0)));
-		return new double[] {at.x, at.y, at.z, yaw, pitch};
+		float[] sway = StageClient.sway(partialTicks);
+		return new double[] {at.x, at.y, at.z, yaw + sway[0], Mth.clamp(pitch + sway[1], -90.0, 90.0)};
 	}
 
 	/** The bars' height now (GUI pixels), for the screen to lay out above and below. */
