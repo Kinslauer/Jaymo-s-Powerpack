@@ -224,6 +224,29 @@ public final class CutsceneTests {
 		helper.getLevel().getServer().getPlayerList().remove(you);
 	}
 
+	/** The first-incursion street scene aims toward the falling world, tilts upward, marks players seen on finish, and plays once. */
+	@GameTest(maxTicks = 100)
+	public void firstIncursionScenePlaysOnceAndLooksUp(final GameTestHelper helper) {
+		floor(helper);
+		final ServerPlayer you = player(helper, 4, 4);
+		final Villager watcher = (Villager)helper.spawn(EntitiesMCA.MALE_VILLAGER, new BlockPos(3, 1, 5));
+		final Villager neighbour = (Villager)helper.spawn(EntitiesMCA.FEMALE_VILLAGER, new BlockPos(5, 1, 5));
+		check(helper, Math.abs(FirstSkyScene.skyYaw(new double[] {0.0, 0.5, 1.0}, 90.0F)) < 1.0F, "due south sky vector should give yaw ~0");
+		check(helper, !FirstSkyScene.seen(you), "player starts unseen");
+		check(helper, FirstSkyScene.play(helper.getLevel(), you, new double[] {0.0, 0.5, 1.0}, true), "first incursion scene should start with nearby townsfolk");
+		final StoryScenes.Playing playing = StoryScenes.now(you);
+		check(helper, playing != null && FirstSkyScene.SCENE.equals(playing.id()) && playing.stage != null, "playing first_incursion with stage");
+		final SceneTrack.Place endYou = playing.stage.endOf(Staging.YOU);
+		check(helper, endYou.pitch() < -15.0F, "player should end looking up at the sky, pitch was %s", endYou.pitch());
+		StoryScenes.answer(you, new StoryScenes.Answer(FirstSkyScene.SCENE, "open", StoryScenes.SKIP));
+		check(helper, !StoryScenes.playing(you) && FirstSkyScene.seen(you), "finishing/skipping should mark the player seen");
+		check(helper, !FirstSkyScene.play(helper.getLevel(), you, new double[] {0.0, 0.5, 1.0}, true), "scene must not replay once seen");
+		helper.getLevel().getServer().getPlayerList().remove(you);
+		watcher.discard();
+		neighbour.discard();
+		helper.succeed();
+	}
+
 	private static Vec3 at(final SceneTrack.Place place) {
 		return new Vec3(place.x(), place.y(), place.z());
 	}

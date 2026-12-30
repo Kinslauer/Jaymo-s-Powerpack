@@ -61,7 +61,7 @@ before; `after_all` once everything so far is done; `at_tick` at a moment of its
 | `rest` | `who` | Stands easy. |
 | `strike` | `who`, `at`, `guarded`, `misses` | A blow, and how it's taken. Nobody is really hurt. |
 | `hold` | `who`, `item` | Something in hand (`none`: nothing; empty: what they had). Never a player's. |
-| `shot` | `kind`, `on`, `with`, `from`, `out`, `glide` | The camera: `two`, `over`, `close`, `wide`, `low`, `high`, `track`, `back`, `still` (from a mark). |
+| `shot` | `kind`, `on`, `with`, `from`, `out`, `glide` | The camera: `two`, `over`, `close`, `wide`, `low`, `high`, `track`, `back`, `sky`, `still` (from a mark). |
 | `dark`, `pause` | `ticks` | `dark` with `through`: what follows begins in the middle of it. |
 | `sound`, `particles` | `at`, ... | |
 | `outcome` | `run` | A code hook, done whether the piece is watched or skipped. |

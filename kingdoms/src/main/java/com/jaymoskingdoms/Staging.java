@@ -430,11 +430,15 @@ public final class Staging {
 		return !a.part.name().isEmpty() && (a.standIn || a.part.type().isEmpty() && !(a.body instanceof ServerPlayer)) ? Component.translatable(a.part.name()) : a.body.getName();
 	}
 
+	/** Where {@code mark} is, in the air (for an elevated sightline mark). */
+	private Vec3 airSpot(Mark mark) {
+		Vec3 fore = Vec3.directionFromRotation(0.0F, this.ahead), right = new Vec3(-fore.z, 0.0, fore.x);
+		return this.middle.add(fore.scale(mark.ahead())).add(right.scale(mark.side())).add(0.0, mark.up(), 0.0);
+	}
+
 	/** Where {@code mark} is, on the ground there. */
 	private Vec3 spot(Mark mark) {
-		Vec3 fore = Vec3.directionFromRotation(0.0F, this.ahead), right = new Vec3(-fore.z, 0.0, fore.x);
-		Vec3 at = this.middle.add(fore.scale(mark.ahead())).add(right.scale(mark.side())).add(0.0, mark.up(), 0.0);
-		return grounded(at);
+		return grounded(airSpot(mark));
 	}
 
 	/** {@code at}, if one can stand there; else the nearest spot that will do. */
@@ -784,7 +788,7 @@ public final class Staging {
 		}
 		Mark mark = this.scene.marks().get(name);
 		if (mark != null) {
-			look(who, spot(mark).add(0.0, 1.2, 0.0), from, ticks);
+			look(who, mark.up() > 3.0 ? airSpot(mark) : spot(mark).add(0.0, 1.2, 0.0), from, ticks);
 		} else if (name.equals("ahead") || name.equals("away")) {
 			who.track.add(new SceneTrack.Turn(from, ticks, name.equals("ahead") ? this.ahead : who.track.at(from).yaw() + 160.0F, 0.0F));
 		}

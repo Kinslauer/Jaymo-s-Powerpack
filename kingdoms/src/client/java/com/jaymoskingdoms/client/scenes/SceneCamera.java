@@ -139,6 +139,11 @@ final class SceneCamera {
 				at = them.subtract(facing.scale(2.8 * k)).add(out.scale(0.6)).add(up.scale(0.45));
 				look = them.add(facing.scale(4.0));
 			}
+			case "sky" -> {
+				Vec3 gaze = Vec3.directionFromRotation(Math.min(-24.0F, on.getXRot()), on.getYRot());
+				at = them.subtract(facing.scale(2.3 * k)).add(out.scale(0.85 * k)).subtract(up.scale(0.55));
+				look = them.add(gaze.scale(14.0));
+			}
 			case "still" -> {
 				at = shot.from();
 				look = them.subtract(up.scale(0.3));
