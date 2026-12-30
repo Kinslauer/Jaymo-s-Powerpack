@@ -86,6 +86,7 @@ public final class LongboneDig {
 		LongboneRun.init();
 		LongboneShelter.init();
 		LongboneSplinter.init();
+		LongboneTurn.init();
 		ServerTickEvents.END_SERVER_TICK.register(LongboneDig::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			eye = null;
@@ -253,6 +254,7 @@ public final class LongboneDig {
 	}
 
 	private static void tick(MinecraftServer server) {
+		LongboneTurn.tick(server);
 		ServerLevel level = server.getLevel(ShoreWorld.LONGBONE.level());
 		if (level == null) {
 			return;
@@ -396,6 +398,7 @@ public final class LongboneDig {
 		LongboneRun.forget(server);
 		LongboneShelter.forget(server);
 		LongboneSplinter.forget(server);
+		LongboneTurn.forget(server);
 		if (eye != null) {
 			eye.sleeps();
 		}

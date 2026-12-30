@@ -22,6 +22,9 @@ public final class LongboneTalk {
 	/** And once the bit's out ("<who>.<this>"), and what can be asked of them then: the rest of what they had to say was about its being in. */
 	static final String OUT = "out";
 	static final List<String> SINCE = List.of("out.one");
+	/** And once it has turned over. */
+	static final String OVER = "over";
+	static final List<String> LAST = List.of("over.one");
 
 	private LongboneTalk() {
 	}
@@ -33,7 +36,7 @@ public final class LongboneTalk {
 			return false;
 		}
 		net.minecraft.server.MinecraftServer server = player.level().getServer();
-		menu(player, npc, who, Component.translatable(KEY + who.key() + "." + (!LongboneDig.woken(server) ? "first" : LongboneSplinter.out(server) ? OUT : LongboneShelter.held(server) ? HELD : LongboneRun.ran(server) ? RAN : "after")));
+		menu(player, npc, who, Component.translatable(KEY + who.key() + "." + (!LongboneDig.woken(server) ? "first" : LongboneTurn.turned(server) ? OVER : LongboneSplinter.out(server) ? OUT : LongboneShelter.held(server) ? HELD : LongboneRun.ran(server) ? RAN : "after")));
 		return true;
 	}
 
@@ -43,8 +46,8 @@ public final class LongboneTalk {
 		}
 		boolean woken = LongboneDig.woken(player.level().getServer());
 		List<ZFighterNpcs.Option> options = new ArrayList<>();
-		boolean out = LongboneSplinter.out(player.level().getServer());
-		for (String what : out ? SINCE : woken ? AFTER : BEFORE) {
+		boolean out = LongboneSplinter.out(player.level().getServer()), over = LongboneTurn.turned(player.level().getServer());
+		for (String what : over ? LAST : out ? SINCE : woken ? AFTER : BEFORE) {
 			options.add(ZFighterNpcs.Option.of(KEY + "opt." + who.key() + "." + what, true, () -> menu(player, npc, who, Component.translatable(KEY + who.key() + "." + what))));
 		}
 		if (who == LongboneCrew.Who.WENDLE && !woken) {
@@ -69,6 +72,15 @@ public final class LongboneTalk {
 		}
 		if (who == LongboneCrew.Who.WENDLE && out && !busy) {
 			options.add(ZFighterNpcs.Option.of(KEY + "opt.splinter.again", true, () -> hauls(player, npc, who, true)));
+		}
+		if (who == LongboneCrew.Who.TATTER && out && !over) {
+			options.add(ZFighterNpcs.Option.of(KEY + "opt.turn", true, () -> menu(player, npc, who, Component.translatable(KEY + "tatter.turn"))));
+		}
+		if (who == LongboneCrew.Who.TATTER && over && !LongboneTurn.waitsAgain()) {
+			options.add(ZFighterNpcs.Option.of(KEY + "opt.turn.again", true, () -> {
+				LongboneTurn.again();
+				menu(player, npc, who, Component.translatable(KEY + "tatter.turn.again"));
+			}));
 		}
 		if (who == LongboneCrew.Who.TATTER && held && !busy) {
 			options.add(ZFighterNpcs.Option.of(KEY + "opt.hand.again", true, () -> asks(player, npc, who, true)));

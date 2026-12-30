@@ -26,7 +26,7 @@ dragon's bones protruding", and settled on **Longbone**, on the Far Shore ("yes 
 | 3 | The run along its back, ahead of a swell in the ground | Built, not played (`wakes/LongboneRun`, `ShoreSwell`): Wendle asks for help, it flinches, and you run to the big rib |
 | 4 | The hand: it closes round you to keep the rocks off, and what lived in the wound comes | Built, not played (`wakes/LongboneShelter`, `land/LandHand`) |
 | 5 | The splinter: Wendle's broken bit, got out with Longbone's help | Built, not played (`wakes/LongboneSplinter`, `wakes/LongboneBit`) |
-| 6 | From space: the whole world turns over | |
+| 6 | From space: the whole world turns over | Built, not played (`wakes/LongboneTurn`, client `LongboneTurnSky`) |
 | 7 | After: who was there is remembered; the crew stay or go | |
 
 Step 1 leaves the hook for the rest: the drill's bit snapped off in it, and Wendle won't go home till it's out.
@@ -74,6 +74,17 @@ Andy settled that the bit comes out with Longbone's help. The rest here is Claud
 - **What it leads to:** Longbone wants to turn over, and is waiting till nobody's standing on it. That's step 6.
 - **Kept for the world**; Wendle takes you back through it. **Ops:** `/farshore dig splinter`, from the dig.
 
+## How step 6 works
+Andy settled that the whole world turns over, seen from space. The rest here is Claude's choice, for Andy to change once it's played.
+- **What starts it:** the bit is out and nobody is on Longbone. Anyone in deep space 220 to 1,900 blocks off its face hears its heart, and Tatter
+  calls to them to turn round. It starts once somebody has looked at it for a second: you come off a world facing away from it, and would miss it.
+- **One friend still down there** holds it up. That's meant: it won't move with anyone on it.
+- **What's seen** is worked out by each player's game from when it began, so everybody sees the same, and it's no cutscene: you can fly on.
+- **The great eye** comes round to face whoever looked back first; its pupil turns to each player. The eye at the camp is a small one, then.
+- **The crew** come up behind you in Wendle's pod, out of sight, and are heard through a speaker Lathe gives you.
+- **What's left:** the shut eye on its face, and the sun on the other side of the sky. The land isn't changed.
+- **Kept for the world**; Tatter asks it to do it again, the next time everybody's off it. **Ops:** `/farshore dig turn`, from anywhere, in creative.
+
 ## What was taken from the mod, and what wasn't
 - Taken: four pieces of music (Longbone, Lastlight, fights out there, the waking), 26 sounds, the screen ripple, the drop and click, and how
   it films something huge with small people in front.
@@ -95,5 +106,7 @@ Andy approved it as written on 2026-12-30. It stands in the live vault's `Lore.m
   comes up through one; no rock touches anything under it; the ground for it is bare on four seeds; and it plays from the asking to the opening.
 - **Confirmed for step 5** (`LongboneSplinterTests`): the cable and everybody's places are clear of the camp; hauled at the wrong time the bit slips
   back, in time it comes, and the last of it comes only once they've let go; the sore closes, and one bit hangs there.
+- **Confirmed for step 6** (`LongboneTurnTests`): with backs turned it waits, once looked at it goes, it ends just half a turn on without a jump,
+  and the eye is on whoever looked. The drawing itself was looked at in stills from 220, 420 and 1,000 blocks, made outside the game.
 - **Not checked:** how any of it looks, sounds or feels in the game, the camera shots, the ripple on a real screen or with Iris, the music's
   loudness, the late laying in a real old world, or two players in the scene together.
