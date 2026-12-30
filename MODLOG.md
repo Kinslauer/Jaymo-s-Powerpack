@@ -22156,3 +22156,12 @@ Two masked sisters offer to destroy a falling world for you. Refuse them, accept
 - Costs: only in deep space by the red sun. Near to, Longbone is about 2,900 faces a frame in place of 560, and up to 900 more while it turns; the
   shut eye is 130. In low-end mode the ball stays as it was. The server looks once every half second.
 - Built; game tests cover the waiting, the turning and the eye, and its drawing was checked in still pictures made outside the game. Not played.
+
+## 0.41.36 (2026-12-30): UI overhaul step 1: the kit (one HUD look, HUD style setting, title lettering) (#4537)
+
+- **One HUD look for all three mods** (Andy's UI overhaul picks, 2026-12-30). `HudStyle` is now generated for Powers, Kingdoms and Kitchen from `tools/ui_style/HudStyle.java.txt` by `tools/ui_style.py` (the PR check fails on a hand edit). Ours: warm near-black plates with a 1 px bronze line and corner ticks, six colours (ink, dim ink, gold, red, teal, bronze line). Vanilla: the game's tooltip box and text colours.
+- **HUD style setting**: Settings page, Look, "HUD style" (Auto, Ours, Vanilla), and `/hudlook auto|ours|vanilla` (`client/hud/HudLook`, file `config/jaymospowers-hud-look`). Auto follows the texture look, so new players (vanilla look) get the vanilla style. Shows from the next start, like the screens' look.
+- **Title lettering**: Jacquard 24 (OFL 1.1, `docs/licenses/Jacquard24-OFL-1.1.txt`) as the `jaymospowers:title` font. Title cards use it, in gold, inside the kit's frame (`TitleCard`).
+- **0.15 s fade with a 4 px slide** helpers (`HudStyle.fade`, `slide`, `alpha`) for the HUD-less step to use.
+- HUD pieces moved onto the kit's plates and colours: hint and carry cards, stance, toxin gauge, lens, web symbiote lines and bars, jewellery, beam clash, fishing plaque and rope, boss share card, arrow pick, resonance chips, ember chips' words, smithing, brewing, flight HUD gold, waking screen gold, bars (`HudBars`).
+- Built (Powers, Kingdoms and Kitchen compile); not played. The font's placement against the text line is worked out from Minecraft's glyph code (`GlyphBitmap.getTop` = 7 - bearing), not seen in game.
