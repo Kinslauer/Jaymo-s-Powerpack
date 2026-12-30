@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-29 21:58). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-29 22:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,7 +24,12 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4491 Space: Ommer, the living world (Powers, 2026-12-30)
+- [ ] #4490 Web Slinger: where a Web Shot lands counts (Powers, 2026-12-30)
+- [ ] #4489 Web Slinger: web things shut (Powers, 2026-12-30)
 - [ ] #4488 Space: ten creatures (Powers, 2026-12-30)
+- [ ] #4487 Web Slinger: your view follows the body (Powers, 2026-12-30)
+- [ ] #4486 Web Slinger: swings clear the ground, and a Zip dodges on the tingle (Powers, 2026-12-30)
 - [ ] #4485 Web Slinger: swing through windows (Powers, 2026-12-30)
 - [ ] #4484 Space: trouble to fly into (Powers, 2026-12-30)
 - [ ] #4483 Nobody shut inside a craft that lands on them (Powers, 2026-12-30)
@@ -79,12 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4409 past days - the Farwatch want back what you brought home (Powers, 2026-12-29)
 - [ ] #4408 past days - the Waydial's second ring, a Chrono's leap, and one thing a trip (Powers, 2026-12-29)
 - [ ] #4406 past days - what you change there reaches today (Powers, 2026-12-29)
-- [ ] #4405 past days - one can be walked into (operators only, for now) (Powers, 2026-12-29)
-- [ ] #4404 past days - every day of the Overworld is kept (Powers, 2026-12-29)
-- [ ] #4401 The trash tab matches the powers tab and takes a drop anywhere on it, and the Maw is city (Powers, Kingdoms, 2026-12-29)
-- [ ] #4399 space - land at any level, and no heat or cold for the ki attuned and the Solmeri (Powers, Kingdoms, 2026-12-29)
-- [ ] #4398 Incursions called at a shrine or on the hunt (Powers, Kingdoms, 2026-12-29)
-- …and 1672 older ones.
+- …and 1677 older ones.
 
 ## Health
 
