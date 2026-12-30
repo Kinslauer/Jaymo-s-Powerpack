@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-30 15:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-30 15:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4532 lesson steps for the guided first hour (Powers, Kingdoms, Kitchen, 2026-12-30)
 - [ ] #4531 guided first hour: cutscenes and one road (Kingdoms, 2026-12-30)
 - [ ] #4527 webs bend round corners (Powers, 2026-12-30)
 - [ ] #4517 One thing more each night under the Reef King's sky: light draws his drakes, and he takes animals (Powers, 2026-12-30)
@@ -83,8 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4451 The Spared: the talks, the shot and the trail (Kingdoms, 2026-12-29)
 - [ ] #4449 A ruler at home can take up either of the Spared's laws (Kingdoms, 2026-12-29)
 - [ ] #4448 The Spared: the foundry, the raid on it and the east's drones (Kingdoms, 2026-12-29)
-- [ ] #4446 Flying to the other Overworlds' suns (Powers, 2026-12-29)
-- …and 1686 older ones.
+- …and 1687 older ones.
 
 ## Health
 
