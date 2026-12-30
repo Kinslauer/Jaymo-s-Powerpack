@@ -83,4 +83,31 @@ public final class SparedPrisonTests {
 		}
 		helper.succeed();
 	}
+
+	@GameTest
+	public void theTwoWhoLedLeadStill(final GameTestHelper helper) {
+		final ServerLevel spared = Spared.level(helper.getLevel().getServer());
+		if (spared == null) {
+			// (no such world on a plain test server)
+			check(helper, SparedKnown.led(helper.getLevel().getServer(), true, "").isEmpty() && !SparedEnd.settled(helper.getLevel().getServer()), "there's nobody to lead anything");
+			helper.succeed();
+			return;
+		}
+		final CompoundTag had = SparedBook.read(spared).copy();
+		try {
+			final CompoundTag who = new CompoundTag();
+			who.putString("name", "Maud");
+			who.putBoolean("female", true);
+			SparedBook.person(spared, SparedFolk.LORD, who);
+			check(helper, SparedKnown.led(spared.getServer(), true, "").getStringOr("name", "").equals("Maud"), "it should be Maud");
+			check(helper, SparedKnown.led(spared.getServer(), true, "Maud").getStringOr("name", "").equals("Maud"), "and still Maud");
+			check(helper, SparedKnown.led(spared.getServer(), true, "").isEmpty(), "and somebody else after her");
+		} finally {
+			SparedBook.write(spared, book -> {
+				java.util.List.copyOf(book.keySet()).forEach(book::remove);
+				book.merge(had);
+			});
+		}
+		helper.succeed();
+	}
 }
