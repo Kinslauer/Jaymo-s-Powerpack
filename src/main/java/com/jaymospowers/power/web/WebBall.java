@@ -21,7 +21,8 @@ import net.minecraft.world.phys.HitResult;
 /**
  * The Web Shot: a fast, flat-flying ball of web that bursts where it lands like a splash potion. Everything caught in
  * the splash gets Slowness III and a cobweb at its feet; whatever it hits directly also takes the full damage. All of
- * it grows with how long the shot was charged.
+ * it grows with how long the shot was charged. Where on the body it lands counts, and charged all the way it throws them
+ * ({@link WebShotAim}).
  * <p>
  * The white symbiote's shot is a Mending Shot ({@link #mending}): whatever it hits is healed
  * ({@link WebSymbioteStrains#mend}), with no harm, no Slowness and no cobweb.
@@ -172,6 +173,9 @@ public class WebBall extends ThrowableItemProjectile {
 				direct.hurtServer(level, this.damageSources().thrown(this, this.getOwner()), dark ? DARK_PELLET_DAMAGE : PELLET_DAMAGE);
 				if (direct instanceof LivingEntity living && this.getOwner() != null) {
 					WebStrength.shotHit(level, this.getOwner(), living);
+					// the feet or the face: rooted, or blinded
+					WebShotAim.land(level, living, this.damageSources().thrown(this, this.getOwner()), WebShotAim.meets(living, this.position(), this.getDeltaMovement()),
+						0.0F, dark);
 				}
 			}
 			level.sendParticles(dark ? WebSymbiote.dust(0.9F) : ParticleTypes.ITEM_COBWEB, this.getX(), this.getY(), this.getZ(), 5, 0.1, 0.1, 0.1, 0.03);
@@ -195,6 +199,14 @@ public class WebBall extends ThrowableItemProjectile {
 			}
 			int ticks = (int)(slowTicks * strength);
 			com.jaymospowers.core.trials.PowerTrials.count(living != owner ? owner : null, "web.shot", 1);
+			if (living == direct) {
+				WebShotAim.land(level, living, this.damageSources().thrown(this, owner), WebShotAim.meets(living, this.position(), this.getDeltaMovement()),
+					this.charge, dark);
+			}
+			if (living == direct && this.charge >= WebShotAim.FULL && WebShotAim.fling(level, living, this.getDeltaMovement(), owner, dark)) {
+				// a full blast: off it goes, to stick to whatever wall it meets
+				continue;
+			}
 			if (living == direct && this.charge >= WebStrength.PIN_CHARGE && living.isAlive()) {
 				// an impact web: pinned to the wall behind it, or the floor
 				WebStrength.pin(level, living, this.getDeltaMovement(), this.charge, dark);

@@ -64,6 +64,7 @@
 			"com.jaymospowers.power.zfighter.WaterTakeOffTests",
 			"com.jaymospowers.power.web.WebSwingHelpsTests",
 			"com.jaymospowers.power.web.WebSealsTests",
+			"com.jaymospowers.power.web.WebShotAimTests",
 			"com.jaymospowers.power.web.WebSmashTests",
 			"com.jaymospowers.power.web.WebFistStringTests",
 			"com.jaymospowers.power.xenoform.XenoLungeTests",
