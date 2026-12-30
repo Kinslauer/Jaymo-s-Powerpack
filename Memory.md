@@ -1927,3 +1927,89 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-29 Hollow mercy tales and Elven heritage: Packaged JAR verification passed, but in-game playtesting remains open for final confirmation.
 - 2026-12-29 incursion-bomb: The task is now in progress for the single-use star-metal world-breaking bomb.
 - 2026-12-29 incursion-bomb: It costs the same karma on a living world and works only at a falling world's heart.
+- 2026-12-29 claude-relics-to-find: Andy approved the merge and the lore "Four things worth finding" on 2026-12-29.
+- 2026-12-29 claude-relics-to-find: PR #4384 was merged into master and moved to the Agents/Done folder.
+- 2026-12-29 divided-land: The Spared was split by a line of craters into an east with a list and a west with two rules.
+- 2026-12-29 divided-land: Answers differ from previous plans because both laws can reach rulers at home and a silence lasts until cured.
+- 2026-12-29 divided-land: The task is now stalled because no sign of work appeared for thirty minutes after marking it.
+- 2026-12-29 incursion-bomb: PR #4386 was merged into master.
+- 2026-12-29 incursion-bomb: The task moved to the Agents/Done folder.
+- 2026-12-29 incursion-footprints: Added Footprint class to trim big power wait times between incursions.
+- 2026-12-29 incursion-footprints: Wired Footprint into Future, FutureWindUp, ChronoWormhole, and WorldPower methods.
+- 2026-12-29 incursion-footprints: Linked FarwatchTalk to warn players and offer dialogue options about world arrival.
+- 2026-12-29 incursion-last: PR #4407 merged the LastIncursion state with a 4-world loss threshold and solo run logic.
+- 2026-12-29 incursion-last: Win ends future incursions while loss seals the joined land and closes Oskar's return path.
+- 2026-12-29 incursion-last: Kingdoms SkyTalk now adds specific lines to report the final incursion state at index 13.
+- 2026-12-29 incursion-pace: PR #4366 was merged into master.
+- 2026-12-29 incursion-pace: The task moved to Agents/Done.
+- 2026-12-29 incursion-rulers: PR #4382 was merged into master on 2026-12-29.
+- 2026-12-29 incursion-rulers: The task moved to Agents/Done after completion.
+- 2026-12-29 incursion-stripped: Added Incursion.Kind.STRIPPED to Comings and a new 5th planet disc to the falling world.
+- 2026-12-29 incursion-stripped: Built a gutted city with a raider camp featuring dark tents, a soul campfire, and salvage chests.
+- 2026-12-29 incursion-stripped: Updated Landing to show silent streets until the camp is found and added three powered raider captains.
+- 2026-12-29 incursion-trail: The Heart Shard power was built to hum and pull toward the Gatekeeper's joined land.
+- 2026-12-29 incursion-trail: The Gatekeeper's broken world lore was fixed to explain he did it to stop something worse.
+- 2026-12-29 incursion-trail: Step 7b is held back pending Andy's approval on the women in black's name, look, and lore.
+- 2026-12-29 kingdoms-random-tests: The Downed.canHelp bug was fixed with a new test.
+- 2026-12-29 kingdoms-random-tests: EmptyBatchMixin now ensures every batch begins with nothing left of the previous one.
+- 2026-12-29 kingdoms-random-tests: Ten Parries held the veteran to his ground after he stepped in too close.
+- 2026-12-29 Naturalist beach town: The first increment built locally with checked dialogue and hooks.
+- 2026-12-29 Naturalist beach town: The second increment covers the watch post, veteran paint, and festival dance.
+- 2026-12-29 Naturalist beach town: The third pass adds inland yards, handling, sale, and scout routines.
+- 2026-12-29 patron-incursion: Patron offering extended to Orders, DivineDuel, TableGames, VillageChess, ChessScreen, shrine, town, CloudDecks, and Distant Horizons.
+- 2026-12-29 patron-incursion: Local trials were conducted in build, revisits, and trials.
+- 2026-12-29 patron-incursion: No client or server was started.
+- 2026-12-29 sharks-follow-blood-draft: Lore paragraph "The red thread" was added to Lore.md.
+- 2026-12-29 sharks-follow-blood-draft: PR #4292 merged as Kingdoms 0.26.50 after fixing seven faults.
+- 2026-12-29 sharks-follow-blood-draft: Ship packs now follow prey ranks and game tests added.
+- 2026-12-29 sharks-step5-tideborn: BloodScent.inTidebornPack allows 3+ Tideborn within 16 blocks to ignore wild sharks and ship wake packs.
+- 2026-12-29 sharks-step5-tideborn: BloodScent.GREYFIN_SENSE_RANGE lets Greyfins see blood scent wisps out to 64 blocks in water.
+- 2026-12-29 sharks-step5-tideborn: The feature was merged on 2026-12-27 after review but remains untested in a live game run.
+- 2026-12-29 sharks-steps-6-7: PR #4319 merged big shark fighting, pup scent, and a real bite/breeding bucket.
+- 2026-12-29 sharks-steps-6-7: Art comes from the generator while breeding runs through shared rules.
+- 2026-12-29 sharks-steps-6-7: CI is still watching on PRs #4319 and #4318 before a live game run.
+- 2026-12-29 divided-land: Merged PRs #4433, #4435, #4434, and #4439 for the land.
+- 2026-12-29 divided-land: Open issues #4441 and #4444 address people, laws, and the Fall Line.
+- 2026-12-29 divided-land: Lore.md now contains two approved paragraphs from Andy.
+- 2026-12-29 sky-ships-solid: Solid decks and talk-by-place logic are done, with all sky and space ship picks finalized.
+- 2026-12-29 sky-ships-solid: Powers pass 478 tests, while Kingdoms gametests pass every ship test but lose four random others.
+- 2026-12-29 sky-ships-solid: PR #4338 merged into master, though sixty-person battles and children's snow tests still fail randomly.
+- 2026-12-29 steady-tests: Fixed random test failures in PR #4341 and set specific hours for local test worlds.
+- 2026-12-29 steady-tests: Decided to give the midwinter fight its own batch to prevent other mobs from reaching it.
+- 2026-12-29 steady-tests: Pending Andy's decision on whether to restore combat skills removed by the earlier rebuild.
+- 2026-12-29 their-champions: Idea from Andy suggests upsetting or killing a patron causes an incursion.
+- 2026-12-29 their-champions: Only champions can be fought while the colossus and shade take no damage.
+- 2026-12-29 their-champions: A fight to kill a patron starts an incursion at once.
+- 2026-12-29 two-worlds: PR #4372 was merged into master on 2026-12-28.
+- 2026-12-29 two-worlds: The task step for the second world falling is now done.
+- 2026-12-29 what-they-do-back: PR #4380 was merged into master on 2026-12-29.
+- 2026-12-29 what-they-do-back: The task moved to Agents/Done after the merge.
+- 2026-12-29 wreath-beam: Built the Shoulder Beam and merged beam on gemini/wreath-beam while PR #4387 stayed open.
+- 2026-12-29 wreath-beam: PR #4389 was merged into master and moved to the Agents/Done folder.
+- 2026-12-29 wreath-beam: The harness section was already complete before this step began.
+- 2026-12-29 wreath-blocks: Nine star-iron brazier beacons and a Star-Iron Citadel Core were built at the Farwatch Station round table center.
+- 2026-12-29 wreath-blocks: Solmeri Gilding, Wayfarer's Conduit Staff, survival recipes, loot tables, and 16px art were added to the project.
+- 2026-12-29 wreath-blocks: PR #4392 was merged into master while PRs #4387 and #4389 remain open.
+- 2026-12-29 wreath-calls: Wrath, Dread, Avarice, and Eclipse remain silent until step 4.
+- 2026-12-29 wreath-calls: PR #4371 was merged into master on 2026-12-28.
+- 2026-12-29 wreath-calls: The build is tested but waiting for Andy's word to merge.
+- 2026-12-29 wreath-flight: Merged PR #4387 into master for the Wreath flight step.
+- 2026-12-29 wreath-flight: The work was moved to the Agents/Done folder.
+- 2026-12-29 wreath-villain-calls: Andy approved the task and picked sys-deeds, sys-darkdeath, and sys-hardcore.
+- 2026-12-29 wreath-villain-calls: The build touched core/wounds/Mortality.decide and leftForDead, passing full Powers tests.
+- 2026-12-29 wreath-villain-calls: A real hardcore world playthrough is still pending before the merge is finalized.
+- 2026-12-29 wreath-villains: The four who took theirs lore paragraph was merged into master.
+- 2026-12-29 wreath-villains: Villains' deeds, Eclipse's deep-dark call, and hardcore rising remain as separate PRs.
+- 2026-12-29 wreath-villains: Step 4 of the Farwatch Wreaths Plan is now pending.
+- 2026-12-29 xeno-band-bauble: PR #4396 was merged into master for the Xeno-Band wrist bauble.
+- 2026-12-29 xeno-band-bauble: The build converts Xeno-Band and Rival Band into wearable Baubles.Kind.WRIST items.
+- 2026-12-29 xeno-band-bauble: Powered players wear them at half charge without Ultimates while retaining power.
+- 2026-12-29 cr-11-downed-executions: PR #4290 was merged into master after text passes and a successful build.
+- 2026-12-29 cr-11-downed-executions: Downed marksmen and ranged guards now fire after 3 to 8 seconds of aiming.
+- 2026-12-29 cr-11-downed-executions: The one doorway in front of Downed remains the only item not yet fixed.
+- 2026-12-29 far-shore-art-pass: Eighteen beasts, three peoples' clothes, and six rocks are drawn by scripts for the Far Shore.
+- 2026-12-29 far-shore-art-pass: The six bladders remain on PR #4342 until merged.
+- 2026-12-29 far-shore-art-pass: Generators must be updated to avoid overwriting hand-made pictures.
+- 2026-12-29 divided-land: Merged nine items including shut eyes, scout drones, the land, people and laws, the Fall Line, flying suns, the foundry, home rulers, and the ending.
+- 2026-12-29 divided-land: Open items awaiting merge include silence, the talks, the Roll's calls, the ones under the line, and the ending.
+- 2026-12-29 divided-land: Next tasks are the prison on the Guttering's edge and the piece on Pangaea.

@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-29 17:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-29 18:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,21 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4453 Silence: a gift gone quiet until somebody cures it (Powers, 2026-12-29)
+- [ ] #4451 The Spared: the talks, the shot and the trail (Kingdoms, 2026-12-29)
+- [ ] #4449 A ruler at home can take up either of the Spared's laws (Kingdoms, 2026-12-29)
+- [ ] #4448 The Spared: the foundry, the raid on it and the east's drones (Kingdoms, 2026-12-29)
+- [ ] #4446 Flying to the other Overworlds' suns (Powers, 2026-12-29)
+- [ ] #4445 what lives on the Black Reef, and what it makes of a symbiote's wearer (Powers, 2026-12-29)
+- [ ] #4444 The Fall Line: the gate, the road, the robber and the hunters (Kingdoms, 2026-12-29)
+- [ ] #4443 the Black Reef's new land, its beating light and the star in its belly (Powers, 2026-12-29)
+- [ ] #4441 The Spared, part 2: its people and its two laws (Kingdoms, 2026-12-29)
+- [ ] #4439 the Spared: a door to it (Powers, Kingdoms, 2026-12-29)
+- [ ] #4438 the Black Reef's own galaxy, through the Hollow (Powers, 2026-12-29)
+- [ ] #4435 the last shot - one shot hidden on you (Powers, Kingdoms, 2026-12-29)
+- [ ] #4434 scout drones - a realm at war sends one after you (Kingdoms, 2026-12-29)
+- [ ] #4433 the shut eye - a charm that keeps other minds out of yours (Powers, Kingdoms, 2026-12-29)
+- [ ] #4432 The Parthenon: a star of wrecks that takes hold of a world (Powers, 2026-12-29)
 - [ ] #4421 past days - days before a Pangaea joining (Powers, 2026-12-29)
 - [ ] #4420 The Solmeri, and the rest who fly here, take off from the water (Kingdoms, 2026-12-29)
 - [ ] #4419 Whoever can fly can take off from the water (Powers, 2026-12-29)
@@ -69,26 +84,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4371 How a sigil wreath finds you (Powers, 2026-12-29)
 - [ ] #4370 the Gatekeeper's spells once it's himself (Kingdoms, 2026-12-29)
 - [ ] #4369 a duellist minds the duel, and tests that failed now and then (Kingdoms, 2026-12-29)
-- [ ] #4367 the Gatekeeper's first spells (Kingdoms, 2026-12-29)
-- [ ] #4366 Incursions keep a pace, and the stars go out (Powers, Kingdoms, 2026-12-29)
-- [ ] #4365 Ashen Eclipse is the Gatekeeper's (Powers, Kingdoms, 2026-12-29)
-- [ ] #4360 Boxing and bare-hand stances relax two seconds after a fight's last action (Powers, Kingdoms, 2026-12-29)
-- [ ] #4357 Sigil wreaths can be drained (Powers, Kingdoms, 2026-12-29)
-- [ ] #4359 the sigil wreaths' suits are real armour (Powers, Kingdoms, 2026-12-28)
-- [ ] #4355 The false Gatekeepers: in earnest, it wasn't him (Kingdoms, 2026-12-28)
-- [ ] #4354 The other eight sigil wreaths and their powers (Powers, Kingdoms, 2026-12-28)
-- [ ] #4353 Azure Hope, the first of the nine sigil wreaths (Powers, Kingdoms, 2026-12-28)
-- [ ] #4352 Naturalist animals at work: crab soldiers, races, specialities, companions and wild shapes (Kingdoms, 2026-12-28)
-- [ ] #4350 Worlds burst, gravity turns over, and somebody's behind it (Powers, Kingdoms, 2026-12-28)
-- [ ] #4349 Z Fighter: Sword Technique hits, the ki ward is back, and the ape's tail breaks blocks (Powers, 2026-12-28)
-- [ ] #4348 boxing ends in an uppercut, the kick is back on F + right click, and an F + left click tap always counts (Powers, 2026-12-28)
-- [ ] #4346 boxing you can see - slower, heavier punches, a crossed-arm block, and the string screen's preview (Powers, 2026-12-28)
-- [ ] #4345 blade binds, coaching and drill lessons on the new fight (Powers, Kingdoms, 2026-12-28)
-- …and 1632 older ones.
+- …and 1647 older ones.
 
 ## Health
 
-16 problems in the notes: [[Health]].
+17 problems in the notes: [[Health]].
 
 ## Last week
 
