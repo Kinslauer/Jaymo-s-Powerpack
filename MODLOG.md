@@ -22010,3 +22010,9 @@ Added `Aftermath.skyLook(MinecraftServer)` so Jaymo's Kingdoms can orient the fi
 ## 0.41.22 (2026-12-30): The Unmarked (#4466)
 
 Two masked sisters offer to destroy a falling world for you. Refuse them, accept the cost in lives, or take one prisoner and learn who sent her. They come a few minutes after the world shows, and never to the last incursion.
+
+## 0.41.23 (2026-12-30): The pale burst frees whom the Reef King took (#4514)
+
+- The white symbiote's Burst took the black off somebody the Reef King had taken, but not his hold, so they went on fighting for him. Now it frees them as beating them down does: they stop fighting, and his champion loses the strength he gave them (`WebSymbioteCleanse`, `Taken.free`).
+- Freed without a beating (the Burst, or the Living Blade's word), they keep the health they had. It used to drop to 40%.
+- Game test: `BlackShellTests.thePaleBurstFreesWhomHeTook`. Built; not played.
