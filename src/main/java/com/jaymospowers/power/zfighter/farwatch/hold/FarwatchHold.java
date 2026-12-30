@@ -47,6 +47,7 @@ public final class FarwatchHold {
 			HoldGuide.forget();
 			HoldDoors.forget();
 			HoldCrowd.forget();
+			HoldLamps.forget();
 		});
 	}
 
@@ -83,19 +84,21 @@ public final class FarwatchHold {
 		return player.teleportTo(level, at.x, at.y, at.z, java.util.Set.of(), spot.yaw(), 0.0F, true);
 	}
 
-	/** One of its own things is used: a door in the hall of doors, or the front desk. (On both sides, so nothing's set down against it; sneak to build there.) */
+	/** One of its own things is used: a door in the hall of doors, the front desk, or a lamp in the Well. (On both sides, so nothing's set down against it; sneak to build there.) */
 	private static InteractionResult used(Player player, Level level, InteractionHand hand, BlockHitResult hit) {
 		if (level.dimension() != LEVEL || player.isSpectator() || player.isSecondaryUseActive()) {
 			return InteractionResult.PASS;
 		}
 		int door = HoldDoors.door(level, hit.getBlockPos());
-		boolean desk = HoldGuide.desk(hit.getBlockPos());
-		if (door < 0 && !desk) {
+		boolean desk = HoldGuide.desk(hit.getBlockPos()), lamp = HoldLamps.is(level, hit.getBlockPos());
+		if (door < 0 && !desk && !lamp) {
 			return InteractionResult.PASS;
 		}
 		if (player instanceof ServerPlayer server && hand == InteractionHand.MAIN_HAND) {
 			if (desk) {
 				HoldGuide.ask(server);
+			} else if (lamp) {
+				HoldLamps.use(server, hit.getBlockPos());
 			} else {
 				HoldDoors.use(server, door);
 			}
@@ -106,6 +109,7 @@ public final class FarwatchHold {
 	/** There's no way out over the edge: a fold comes back on itself. */
 	private static void tick(MinecraftServer server) {
 		if (server.getLevel(LEVEL) instanceof ServerLevel hold) {
+			HoldLamps.tick(server, hold, server.getTickCount());
 			HoldCrowd.tick(hold, server.getTickCount(), Incursion.falling(server));
 		}
 		if (server.getLevel(LEVEL) instanceof ServerLevel hold && !hold.players().isEmpty()) {

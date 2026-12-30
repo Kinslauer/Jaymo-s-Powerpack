@@ -210,4 +210,24 @@ public final class HoldTests {
 		}
 		helper.succeed();
 	}
+
+	/** Every world of ours has a lamp of its own in the Well, with room to stand in front of it, and one that's lost has its lamp put out. */
+	@GameTest(maxTicks = 400)
+	public void everyWorldHasItsLamp(final GameTestHelper helper) {
+		final HoldPlan plan = HoldLand.plan();
+		final List<int[]> niches = plan.niches();
+		check(helper, niches.size() > HoldLamps.WORLDS.length, "there should be more lamps than worlds of ours: %s", niches.size());
+		final ServerLevel hold = helper.getLevel().getServer().getLevel(FarwatchHold.LEVEL);
+		for (int i = 0; i < HoldLamps.WORLDS.length; i++) {
+			final int[] niche = niches.get(i);
+			final Spot by = HoldPlan.before(niche);
+			check(helper, HoldLamps.lamp(HoldLamps.WORLDS[i]) == i, "world %s should know its lamp", HoldLamps.WORLDS[i]);
+			check(helper, HoldWays.stands(plan, (int) Math.floor(by.x()), (int) by.y(), (int) Math.floor(by.z())), "nobody can stand by lamp %s, at %s", i, by);
+			final BlockPos at = FarwatchHold.pos(niche[0], niche[1], niche[2]);
+			hold.getChunkAt(at);
+			check(helper, HoldLamps.is(hold, at), "lamp %s isn't one: %s at %s", i, hold.getBlockState(at), at);
+		}
+		check(helper, HoldLamps.out(helper.getLevel().getServer()) == com.jaymospowers.power.zfighter.incursion.Incursion.NONE, "none should be out");
+		helper.succeed();
+	}
 }

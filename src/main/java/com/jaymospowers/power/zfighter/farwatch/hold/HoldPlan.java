@@ -191,6 +191,33 @@ public final class HoldPlan {
 		return new Spot(side * (DOORS_WIDE - 2) + 0.5, 1.0, DOORS_FIRST + i / 2 * DOORS_NEXT + 0.5, side < 0 ? 90.0F : -90.0F);
 	}
 
+	/** The lamps in the Well's wall, one for every world: {x, y, z} each, round the ledge the table's bridges come to, then the ledges over it, then those under it. */
+	public java.util.List<int[]> niches() {
+		java.util.List<int[]> lamps = new java.util.ArrayList<>();
+		for (int up = 0; up < WELL_TOP - WELL_FLOOR; up += STOREY) {
+			int y = up <= WELL_TOP ? up : WELL_TOP - up;
+			for (int i = 0; i < 60; i += 2) {
+				int[] at = niche(i, y + 3);
+				if (i % 5 != 0 && at(at[0], at[1], at[2]) == Stuff.LAMP) {
+					lamps.add(at);
+				}
+			}
+		}
+		return java.util.List.copyOf(lamps);
+	}
+
+	/** The {@code i}th of sixty places round the Well's wall, at {@code y}. */
+	private static int[] niche(int i, int y) {
+		double a = Math.toRadians(i * 6);
+		return new int[] {(int) Math.round(Math.sin(a) * (WELL + 0.6)), y, (int) Math.round(-Math.cos(a) * (WELL + 0.6))};
+	}
+
+	/** Where to stand to look at the lamp {@code niche}, on its ledge. */
+	public static Spot before(int[] niche) {
+		double d = Math.sqrt(niche[0] * niche[0] + niche[2] * niche[2]), in = (d - 2.6) / d;
+		return new Spot(Math.floor(niche[0] * in) + 0.5, niche[1] - 2.0, Math.floor(niche[2] * in) + 0.5, (float) Math.toDegrees(Math.atan2(-niche[0], niche[2])));
+	}
+
 	/** Every floor the stairs and the lifts stop at, lowest first. */
 	public static int[] floors() {
 		int[] floors = new int[(WELL_TOP - WELL_FLOOR) / STOREY + 3];
