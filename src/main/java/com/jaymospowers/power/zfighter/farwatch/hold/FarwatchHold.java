@@ -1,0 +1,76 @@
+package com.jaymospowers.power.zfighter.farwatch.hold;
+
+import com.jaymospowers.JaymosPowers;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Where the Farwatch live (Andy, 2026-12-30: "the farwatch hold is within a temporal anomaly, hiding it from anyone without access from warp dials
+ * or a warp dial drive installed in their ship"): a place of its own, a fold in time, with nothing in it but the hold ({@link HoldLand}).
+ */
+public final class FarwatchHold {
+	public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, JaymosPowers.id("farwatch_hold"));
+	/** How often it looks for anyone who has fallen off it (ticks), and how far out anyone gets (blocks from the plan's edge). */
+	private static final int LOOKS = 10, FAR = 130;
+
+	private FarwatchHold() {
+	}
+
+	public static void init() {
+		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, JaymosPowers.id("farwatch_hold"), HoldLand.CODEC);
+		ServerTickEvents.END_SERVER_TICK.register(FarwatchHold::tick);
+	}
+
+	/** Whether {@code entity} is there. */
+	public static boolean inside(Entity entity) {
+		return entity.level().dimension() == LEVEL;
+	}
+
+	/** {@code (x, y, z)} of the plan, in its world. */
+	public static BlockPos pos(int x, int y, int z) {
+		return new BlockPos(x, y + HoldLand.BASE, z);
+	}
+
+	public static Vec3 at(HoldPlan.Spot spot) {
+		return new Vec3(spot.x(), spot.y() + HoldLand.BASE, spot.z());
+	}
+
+	/** {@code player} is put down in it at {@code spot}. */
+	public static boolean put(ServerPlayer player, HoldPlan.Spot spot) {
+		ServerLevel level = player.level().getServer().getLevel(LEVEL);
+		if (level == null) {
+			return false;
+		}
+		Vec3 at = at(spot);
+		player.resetFallDistance();
+		return player.teleportTo(level, at.x, at.y, at.z, java.util.Set.of(), spot.yaw(), 0.0F, true);
+	}
+
+	/** There's no way out over the edge: a fold comes back on itself. */
+	private static void tick(MinecraftServer server) {
+		ServerLevel level = server.getTickCount() % LOOKS != 0 ? null : server.getLevel(LEVEL);
+		if (level == null || level.players().isEmpty()) {
+			return;
+		}
+		for (ServerPlayer player : java.util.List.copyOf(level.players())) {
+			if (player.isAlive() && !player.isSpectator() && out(player.position())) {
+				put(player, HoldPlan.door());
+			}
+		}
+	}
+
+	/** Whether {@code at} is off the bottom of it, or far out from it. */
+	static boolean out(Vec3 at) {
+		return at.y < HoldLand.BASE + HoldPlan.LOW - 8 || at.y > HoldLand.BASE + HoldPlan.HIGH + FAR || Math.abs(at.x) > HoldPlan.X + FAR || Math.abs(at.z) > HoldPlan.Z + FAR;
+	}
+}

@@ -16,6 +16,7 @@
 			"com.jaymospowers.power.zfighter.pangaea.PangaeaCutTests",
 			"com.jaymospowers.power.zfighter.perrito.PerritoLaidTests",
 			"com.jaymospowers.power.zfighter.parthenon.InsideWorldTests",
+			"com.jaymospowers.power.zfighter.farwatch.hold.HoldTests",
 			"com.jaymospowers.power.zfighter.outer.OuterLaidTests"
 		]
 	},

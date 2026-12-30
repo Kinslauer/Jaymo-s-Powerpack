@@ -193,6 +193,7 @@ public final class Farwatch {
 		PatrolCells.init();
 		KarrowPaper.init();
 		StarIronToken.init();
+		com.jaymospowers.power.zfighter.farwatch.hold.FarwatchHold.init();
 		CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> FarwatchCommand.register(dispatcher));
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			Who who = who(entity);
