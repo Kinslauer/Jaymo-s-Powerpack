@@ -150,7 +150,7 @@ public final class HoldTests {
 				check(helper, stood.size() == 2, "two pods should be on two pads, not %s", stood);
 				check(helper, ZFighterSpace.liftCost(pods.get(0), FarwatchHold.LEVEL) == 0, "there's nothing to lift against in there");
 				pods.forEach(PodEntity::discard);
-				player.discard();
+				gone(helper, player);
 				helper.succeed();
 			}
 		});
@@ -205,7 +205,7 @@ public final class HoldTests {
 		HoldLift.go(player, 0);
 		helper.runAfterDelay(40, () -> {
 			check(helper, Math.abs(player.getY() - HoldLand.BASE - floors[floors.length - 1] - 1.0) < 1.0, "the lift should have gone up to the keep, not to %s", player.position());
-			player.discard();
+			gone(helper, player);
 			helper.succeed();
 		});
 	}
@@ -270,7 +270,7 @@ public final class HoldTests {
 		check(helper, PatrolLaw.fine(player, HoldDesks.CRIME) == 0L, "it should be settled");
 		check(helper, PatrolSquad.lend(player) && PatrolSquad.has(player) && !PatrolSquad.lend(player), "one should be lent, and only one");
 		PatrolSquad.home(player);
-		player.discard();
+		gone(helper, player);
 		helper.succeed();
 	}
 
@@ -297,7 +297,7 @@ public final class HoldTests {
 			// (no Kingdoms here, so nobody to read it out)
 			check(helper, !player.hasAttached(HoldHearing.SUMMONS) && player.level() == helper.getLevel(), "with nobody to hear it they should be sent back");
 			check(helper, PatrolLaw.fine(player, HoldDesks.CRIME) == 0L && HoldFile.of(player).heard() == 2, "with nothing against them");
-			player.discard();
+			gone(helper, player);
 			helper.succeed();
 		});
 	}
@@ -338,8 +338,13 @@ public final class HoldTests {
 		FarwatchHold.put(down, new Spot(0.5, 1.0, -11.5, 0.0F));
 		HoldSickBay.carried(hold, down);
 		check(helper, down.getY() - HoldLand.BASE > HoldPlan.UPPER && down.getX() > 38.0, "they should come round in the sick bay, not at %s", down.position());
-		down.discard();
+		gone(helper, down);
 		helper.succeed();
+	}
+
+	/** {@code player} has left the game, so no later test finds them still in it. */
+	private static void gone(final GameTestHelper helper, final ServerPlayer player) {
+		helper.getLevel().getServer().getPlayerList().remove(player);
 	}
 
 	private static ItemStack item(final String id) {
