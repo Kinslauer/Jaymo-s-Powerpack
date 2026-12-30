@@ -277,4 +277,26 @@ public final class CutsceneTests {
 	private static Vec3 at(final SceneTrack.Place place) {
 		return new Vec3(place.x(), place.y(), place.z());
 	}
+
+	/**
+	 * Longbone's own scene, laid out with a camp's worth of floor: it runs to its end by itself, and the ground gives in it when Powers'
+	 * eye says it does ({@code LongboneDig.GIVES}: 133 ticks in, the dark moment and the shake's own tick).
+	 */
+	@GameTest(maxTicks = 700)
+	public void longboneWakesPlaysToItsEnd(final GameTestHelper helper) {
+		final StoryScenes.Scene scene = StoryScenes.scenes().get("longbone_wakes");
+		check(helper, scene != null, "the scene is there");
+		final int gives = scene.nodes().get("open").play().stream().filter(cue -> cue.get("do").getAsString().equals("shake")).findFirst().orElseThrow().get("at_tick").getAsInt();
+		check(helper, Staging.DARK_SET - 6 + gives == 133, "the ground should give 133 ticks in, not %s", Staging.DARK_SET - 6 + gives);
+		floor(helper);
+		final ServerPlayer you = player(helper, 4, 4);
+		final java.util.Map<String, LivingEntity> cast = new java.util.HashMap<>();
+		int x = 1;
+		for (final String role : new String[] {"wendle", "lathe", "tatter", "kerrec"}) {
+			cast.put(role, (Villager)helper.spawn(EntitiesMCA.MALE_VILLAGER, new BlockPos(x++, 1, 6)));
+		}
+		final Out out = new Out();
+		check(helper, StoryScenes.begin(scene, List.of(you), middle(helper), 0.0F, cast, out), "it begins");
+		helper.succeedWhen(() -> check(helper, out.finished, "it should have played to its end"));
+	}
 }
