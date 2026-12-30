@@ -50,8 +50,9 @@ import org.jspecify.annotations.Nullable;
  * {@code ring} blocks round {@code at}, from {@code far} blocks off. {@code how}: {@code rise} (up out of the ground
  * there, then walking in), {@code walk} or {@code stand}. They're {@code +as} from then on, and with more than one each is
  * {@code +as1}, {@code +as2} too. {@code every}: ticks between one and the next.</li>
- * <li>{@code go} (who, to, ring, pace, spot, came, every): they walk, all of them, to {@code ring} blocks from {@code to}; with
- * {@code spot}, back to where each first stood; with {@code came}, to where {@code to} (one brought on) came from.</li>
+ * <li>{@code go} (who, to, ring, pace, spot, came, side, every): they walk, all of them, to {@code ring} blocks from {@code to}; with
+ * {@code spot}, back to where each first stood; with {@code came}, to where {@code to} (one brought on) came from; with {@code side}
+ * {@code player}, to your side of it.</li>
  * <li>{@code stray} (who, to, far, pace): they walk off {@code far} blocks toward a place, however distant that is.</li>
  * <li>{@code turn} (who, at): they face it (a place, someone, the light), and keep facing it.</li>
  * <li>{@code sink} (who, back, every, here): they go back the way they came and down into the ground, {@code back}wards if it says
@@ -59,7 +60,8 @@ import org.jspecify.annotations.Nullable;
  * <li>{@code off} (who): they walk off the way they came, and are gone.</li>
  * <li>{@code fell} (who, at): one of them strikes another who was brought on, dead.</li>
  * <li>{@code guards} (who, at): from now on whoever stands between them and {@code at} is struck, unless they carry a lit
- * lantern ({@link Revenant#keeper}): shown on something else first, always.</li>
+ * lantern ({@link Revenant#keeper}): shown on something else first, always. With {@code near}, whoever comes that near {@code at} at
+ * all (blocks), from any side, is struck by the nearest of all who guard it.</li>
  * <li>{@code lamp} (secs): the lantern the watch is kept by burns down and goes out in so many seconds, unless it's fed
  * ({@link Lanterns}: oil, coal, tallow). What comes of it is asked by the lines after: {@code lamp:settled} (fed, or out),
  * {@code lamp:fed}, {@code lamp:out} (out on its stone), {@code lamp:dark} (out, and nobody by it carries one lit),
@@ -132,7 +134,7 @@ public final class NightPlay {
 	}
 
 	/** Those of {@code run} called {@code as} keep what's at {@code at}; how long each player has stood in their way. */
-	private record Guard(String run, String as, ServerLevel level, Vec3 at, Map<UUID, Integer> between) {
+	private record Guard(String run, String as, ServerLevel level, Vec3 at, double near, Map<UUID, Integer> between) {
 	}
 
 	/** The lantern of a watch, burning down. */
@@ -297,7 +299,8 @@ public final class NightPlay {
 				Vec3 to = came.isEmpty() ? aim(level, player, run, tale, key) : came.getFirst().from;
 				int after = 0;
 				for (Body b : all(run, who)) {
-					Vec3 spot = Tale.flag(m, "spot") && b.spot != null ? b.spot : to == null ? null : round(level, to, where(b, now), Tale.decimal(m, "ring", 1.6));
+					Vec3 spot = Tale.flag(m, "spot") && b.spot != null ? b.spot : to == null ? null : round(level, to,
+						Tale.string(m, "side", "").equals("player") ? player.position() : where(b, now), Tale.decimal(m, "ring", 1.6));
 					if (spot != null) {
 						walk(b, spot, now + after, Tale.decimal(m, "pace", PACE), false);
 					}
@@ -358,7 +361,7 @@ public final class NightPlay {
 			case "guards" -> {
 				Vec3 at = aim(level, player, run, tale, Tale.string(m, "at", "light"));
 				if (at != null) {
-					GUARDS.add(new Guard(run.instance, who.startsWith("+") ? who.substring(1) : who, level, at, new HashMap<>()));
+					GUARDS.add(new Guard(run.instance, who.startsWith("+") ? who.substring(1) : who, level, at, Tale.decimal(m, "near", 0.0), new HashMap<>()));
 				}
 			}
 			case "silence" -> {
@@ -762,10 +765,17 @@ public final class NightPlay {
 				continue;
 			}
 			Body whose = null;
-			for (Body b : them) {
-				if (between(p.position(), b.mob.position(), g.at)) {
-					whose = b;
-					break;
+			if (g.near > 0.0) {
+				if (p.position().subtract(g.at).horizontalDistanceSqr() < g.near * g.near) {
+					whose = BODIES.stream().filter(b -> b.run.equals(g.run) && !b.walking(now) && sunk(b, now) < 0.05
+						&& GUARDS.stream().anyMatch(o -> o.run.equals(g.run) && named(b, o.as))).min(java.util.Comparator.comparingDouble(b -> b.mob.distanceToSqr(p))).orElse(null);
+				}
+			} else {
+				for (Body b : them) {
+					if (between(p.position(), b.mob.position(), g.at)) {
+						whose = b;
+						break;
+					}
 				}
 			}
 			int had = g.between.getOrDefault(p.getUUID(), 0);

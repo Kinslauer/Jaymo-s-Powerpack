@@ -106,9 +106,9 @@ SCENE_OPS = {
     "gold": {"who", "ticks"}, "wall": {"stage"}, "wall_top": {"who"},
     # (NightPlay.java) a watch played out round you
     "bring": {"as", "kind", "role", "count", "at", "ring", "far", "how", "every", "side", "name", "female", "holds", "head", "pace"},
-    "go": {"who", "to", "ring", "pace", "spot", "came", "every"}, "stray": {"who", "to", "far", "pace"}, "lamp": {"secs"},
+    "go": {"who", "to", "ring", "pace", "spot", "came", "every", "side"}, "stray": {"who", "to", "far", "pace"}, "lamp": {"secs"},
     "turn": {"who", "at"}, "sink": {"who", "back", "every", "here"}, "off": {"who", "pace", "every"},
-    "fell": {"who", "at"}, "guards": {"who", "at"}, "silence": {"ticks"}, "hours": set(),
+    "fell": {"who", "at"}, "guards": {"who", "at", "near"}, "silence": {"ticks"}, "hours": set(),
 }
 BRING_HOW = {"rise", "walk", "stand"}
 # (at most this long, or the tracker cuts it)
