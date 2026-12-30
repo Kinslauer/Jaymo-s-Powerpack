@@ -214,4 +214,25 @@ public final class OuterTests {
 		helper.getLevel().getServer().getPlayerList().remove(player);
 		helper.succeed();
 	}
+
+	@GameTest
+	public void theLawFadesAndRescuesEarnLeave(final GameTestHelper helper) {
+		final net.minecraft.server.level.ServerPlayer player = com.jaymospowers.fight.MonsterBlowTests.real(helper);
+		check(helper, OuterLaw.done(player, null, OuterLaw.Crime.MURDER) == 0 && !OuterLaw.owes(player), "with nobody by, nothing comes of it");
+		OuterLaw.told(player, OuterLaw.Crime.ASSAULT);
+		check(helper, OuterLaw.owes(player) && !OuterLaw.wants(player), "one blow is known, and no warrant");
+		OuterLaw.told(player, OuterLaw.Crime.MURDER);
+		check(helper, OuterLaw.wants(player) && com.jaymospowers.power.zfighter.ZFighterPatrol.wanted(player), "a killing on top of it is a warrant");
+		final OuterLaw.Name hot = OuterLaw.name(player);
+		check(helper, Math.abs(hot.fade(hot.at() + OuterLaw.FADES * 2).heat() - hot.heat() + 2.0) < 1.0E-6 && hot.fade(hot.at() + OuterLaw.FADES * 20).fine() == 0.0, "it should fade, and the fine with it");
+		com.jaymospowers.power.zfighter.PatrolLaw.drops(player);
+		player.removeAttached(OuterLaw.NAME);
+		player.setAttached(OuterTroubles.RESCUES, 1);
+		OuterLaw.told(player, OuterLaw.Crime.MURDER);
+		check(helper, !OuterLaw.wants(player) && OuterLaw.name(player).heat() < 1.5 && OuterLaw.name(player).spent() == 1, "a rescue buys leave: %s", OuterLaw.name(player));
+		OuterLaw.told(player, OuterLaw.Crime.MURDER);
+		check(helper, OuterLaw.wants(player), "but only once");
+		helper.getLevel().getServer().getPlayerList().remove(player);
+		helper.succeed();
+	}
 }

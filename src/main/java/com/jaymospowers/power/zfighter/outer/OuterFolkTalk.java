@@ -105,6 +105,11 @@ public final class OuterFolkTalk {
 			ZFighterNpcs.ask(player, npc, line(npc, "cross"), List.of());
 			return;
 		}
+		if (OuterLaw.wants(player) && !npc.does().equals("speaker")) {
+			// (they've heard)
+			ZFighterNpcs.ask(player, npc, Component.translatable("talk.jaymospowers.law.heard"), List.of());
+			return;
+		}
 		menu(player, npc, npc.does().equals("folk") ? line(npc, npc.people().key() + ".first") : Component.translatable(KEY + npc.people().key() + "." + npc.does()));
 	}
 
@@ -136,7 +141,10 @@ public final class OuterFolkTalk {
 				options.add(ZFighterNpcs.Option.of(KEY + "opt.sell", true, () -> buys(player, npc, Component.translatable(KEY + "buys"))));
 			}
 			case "smith" -> options.add(ZFighterNpcs.Option.of(KEY + "opt.mend", true, () -> mends(player, npc)));
-			case "speaker" -> options.add(ZFighterNpcs.Option.of(KEY + "opt.else", true, () -> elsewhere(player, npc)));
+			case "speaker" -> {
+				options.add(ZFighterNpcs.Option.of(KEY + "opt.else", true, () -> elsewhere(player, npc)));
+				OuterLaw.option(player, npc, options, () -> menu(player, npc, Component.translatable(KEY + "done")));
+			}
 			default -> {
 			}
 		}

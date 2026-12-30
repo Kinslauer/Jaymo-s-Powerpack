@@ -1209,8 +1209,15 @@ public final class ZFighterPatrol {
 		List<ZFighterNpcs.Option> options = new ArrayList<>();
 		options.add(ZFighterNpcs.Option.of("talk.jaymospowers.patrol.opt.travels", true, () -> ZFighterNpcs.ask(player, man, story(man),
 			List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back)))));
+		com.jaymospowers.power.zfighter.outer.OuterLaw.option(player, man, options, back);
 		if (member == null) {
-			options.add(ZFighterNpcs.Option.of("talk.jaymospowers.patrol.opt.join", true, () -> {
+			if (PatrolLaw.warrant(player).crimes() > 0) {
+				options.add(ZFighterNpcs.Option.of("talk.jaymospowers.patrol.opt.quietly", true, () -> {
+					PatrolLaw.served(player, man, true);
+					ZFighterNpcs.ask(player, man, Component.translatable("talk.jaymospowers.patrol.quietly"), List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back)));
+				}));
+			}
+			options.add(ZFighterNpcs.Option.of("talk.jaymospowers.patrol.opt.join", PatrolLaw.warrant(player).crimes() <= 0, () -> {
 				if (ZFighterScouter.powerLevel(player) < RECRUIT_POWER) {
 					ZFighterNpcs.ask(player, man, line("not_yet", NOT_YET_LINES, man), List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back)));
 					return;
