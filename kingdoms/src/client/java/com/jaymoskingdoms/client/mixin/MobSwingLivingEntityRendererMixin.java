@@ -134,6 +134,8 @@ abstract class MobSwingLivingEntityRendererMixin {
 		com.jaymoskingdoms.client.HeritageFaces.extract(entity, state);
 		com.jaymoskingdoms.client.HornkinPlayerLook.extract(entity, state);
 		com.jaymoskingdoms.client.TinkererOutfit.extract(entity, state);
+		// the raised pieces of a patrolman's uniform
+		com.jaymoskingdoms.client.PatrolUniformLayer.extract(entity, state);
 		// what they wear in the harness (HeraldryLayer, UnderArmourLayer)
 		com.jaymoskingdoms.client.HeraldryLayer.extract(entity, state);
 		com.jaymoskingdoms.client.bb.BbBodies.extract(entity, state, partialTicks);

@@ -45,6 +45,8 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Counted in play.</b> Its clock only runs with someone on the server.</li>
  * </ul>
  * The client is told of it now and then ({@link Sync}) and counts on by itself ({@link #seen}). Operators bring it with {@code /parthenon}.
+ * <p>
+ * Its name in the game is Perfection (Andy, 2026-12-30: "Change the parthenon name to Perfection"); the code keeps the name it was built under.
  */
 public final class Parthenon {
 	// ---- tuning ----

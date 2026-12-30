@@ -315,7 +315,7 @@ public final class ZFighterPatrol {
 		});
 	}
 
-	/** Whether {@code e} is a galactic patrolman. */
+	/** Whether {@code e} is one of the Patrol. */
 	static boolean patrolman(Entity e) {
 		return e instanceof LivingEntity && e.entityTags().contains(TAG);
 	}
@@ -343,6 +343,12 @@ public final class ZFighterPatrol {
 			rank--;
 		}
 		return rank;
+	}
+
+	/** {@code man}, one of the Patrol, is of {@code rank}: kept on him, and he is dressed for it. */
+	static void setRank(LivingEntity man, int rank) {
+		man.setAttached(RANK, rank);
+		PatrolDress.issue(man, rank);
 	}
 
 	/** {@code man}'s own rank (0: Rookie). */
@@ -803,7 +809,7 @@ public final class ZFighterPatrol {
 		Gifted.give(man, "zfighter", Gifted.BOLD, true, true);
 		// (NPC fights 1b) his rank: stored on him, shown in his name, and what he's made of; a showdown's officer is at least an Inspector
 		int rank = pickRank(level, feet, cause == Cause.SHOWDOWN ? SHOWDOWN_RANK : 0);
-		man.setAttached(RANK, rank);
+		setRank(man, rank);
 		man.setCustomName(Component.translatable("entity.jaymospowers.patrol_ranked", rankName(rank), Component.translatable("entity.jaymospowers.patrol_name." + f.name)));
 		var health = man.getAttribute(Attributes.MAX_HEALTH);
 		if (health != null) {
@@ -1134,6 +1140,14 @@ public final class ZFighterPatrol {
 				ZFighterNpcs.ask(player, man, Component.translatable("talk.jaymospowers.patrol.partnered"), List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back)));
 			}));
 			options.add(ZFighterNpcs.Option.of("talk.jaymospowers.patrol.opt.relief", true, () -> ZFighterPatrolRelief.ask(player, man, back)));
+			int own = rank(player, member.arrests()), on = PatrolDress.worn(player);
+			if (on != own && PatrolDress.worn(man) >= 0) {
+				// the uniform of your rank, for one in their own clothes or in an old rank's
+				options.add(ZFighterNpcs.Option.of("talk.jaymospowers.patrol.opt.uniform", true, () -> {
+					PatrolDress.issue(player, own);
+					ZFighterNpcs.ask(player, man, Component.translatable("talk.jaymospowers.patrol.uniform"), List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back)));
+				}));
+			}
 			// your Patrol file: rank, arrests on warrant, skip writs drawn, relief runs done
 			options.add(ZFighterNpcs.Option.of("talk.jaymospowers.patrol.opt.report", true, () -> ZFighterNpcs.ask(player, man,
 				Component.translatable("talk.jaymospowers.patrol.file", rankName(rank(player, member.arrests())), member.arrests(),
@@ -1190,6 +1204,7 @@ public final class ZFighterPatrol {
 	/** Sworn in: an officer, with a pod full of fuel and the license. */
 	static void join(ServerPlayer player) {
 		player.setAttached(MEMBER, new Member(0, 0L));
+		PatrolDress.issue(player, 0);
 		ServerLevel level = player.level();
 		// (0.18.49) a pod is no longer an item: a complete one, full of fuel, is set down beside the new officer
 		PodEntity.spawn(level, ZFighterPodTrip.roomFor(level, player.blockPosition()), true, ZFighterSpace.MAX_FUEL)
@@ -1322,6 +1337,7 @@ public final class ZFighterPatrol {
 			// (0.18.54) the arrests are enough for the next rank; the deeds are not
 			owner.sendSystemMessage(Component.translatable("message.jaymospowers.patrol.held_back", rankName(rank(now.arrests()))).withStyle(ChatFormatting.GRAY));
 		}
+		PatrolDress.keepUp(owner, rank);
 		if (rank > was) {
 			owner.sendSystemMessage(Component.translatable("message.jaymospowers.patrol.promoted", rankName(rank)).withStyle(ChatFormatting.GOLD));
 			level.playSound(null, owner.getX(), owner.getY(), owner.getZ(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0F, 1.0F);
@@ -1371,10 +1387,11 @@ public final class ZFighterPatrol {
 		takeOff(level, pod);
 	}
 
-	/** The called patrolman as an MCA villager (null without MCA); {@code tag} keeps him out of the visiting patrolmen's roaming. */
+	/** The called patrolman, a Commander, as an MCA villager (null without MCA); {@code tag} keeps him out of the visiting patrolmen's roaming. */
 	public static @Nullable LivingEntity writMan(ServerLevel level, Vec3 feet, String tag, String nameKey, boolean female) {
 		LivingEntity man = ZFighterNpcs.villager(level, feet, level.getRandom().nextFloat() * 360.0F, tag, nameKey, female);
 		if (man != null) {
+			PatrolDress.issue(man, RANKS.length - 1);
 			Gifted.give(man, "zfighter", Gifted.BOLD, true, true);
 		}
 		return man;
@@ -1382,7 +1399,7 @@ public final class ZFighterPatrol {
 
 	// ---------------------------------------------------------------- the license
 
-	/** The Galactic Patrol License: use it to see your rank, your arrests and any warrant you hold. */
+	/** The Patrol's warrant card: use it to see your rank, your arrests and any warrant you hold. */
 	static final class LicenseItem extends Item {
 		LicenseItem(Item.Properties properties) {
 			super(properties);
