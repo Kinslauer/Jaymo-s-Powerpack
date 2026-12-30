@@ -1,6 +1,6 @@
 # Incursions, closer to the comics: build plan
 
-Status: **approved by Andy 2026-12-28** ("start building, go with your suggestions"). Step 1 is merged (#4366). Step 2 is merged (#4372). Step 3 is merged (#4375). Step 4 is open (#4380, branch claude/what-they-do-back, green, waiting on Andy's review/merge). Step 5 is open (#4382, branch claude/incursion-rulers, green, waiting on Andy's review/merge). Step 6 is open (#4386, branch claude/incursion-bomb, green, waiting on Andy's review/merge). Step 7a is open (#4391, branch claude/incursion-trail, green, waiting on Andy's review/merge); Step 7b (the women in black) awaits Andy's approval on name, look, and lore. Step 8 is open (#4395, branch claude/incursion-footprints, CI running). Steps 12 and 13 were added on 2026-12-28.
+Status: **approved by Andy 2026-12-28** ("start building, go with your suggestions"). Steps 1–6, 7a, 8, and 12 are merged (#4366, #4372, #4375, #4380, #4382, #4386, #4391, #4395, #4398). Step 9 is open (#4403, branch claude/incursion-stripped; 8/9 green, Kingdoms hit pre-existing `solmeri_tests_the_child_who_fell_goes_home` flake). Remaining: Step 7b (awaits approval on name/look/lore), Step 10 (waits for cutscene engine #4358), Step 11 (The last incursion), and Step 13 (Kill a patron — awaits Andy's design decisions).
 Picks: all 19 rows and 3 answers, 2026-12-28, in `Incursions-SecretWars pick-list.md`.
 Checked against `origin/master` at dc5316f3e5 (Kingdoms 0.26.93), by reading the code. Nothing was played.
 
@@ -69,6 +69,7 @@ Rows: the vote, the button, made to forget.
 ### Step 7: The trail to him `M` then `L`
 Rows: the shard, something worse, the women in black. Two pull requests: the shard and his talk, then the order.
 - The order's name, look and lore go to Andy before they're built. They break up once he's dead.
+- 7b approved and implemented in draft PR #4466. The Unmarked serve the Quiet Hand. The first two eligible visits, capture, questioning, town talk, confrontation and disbanding are in the draft. Awaiting playtest.
 - *Suggested lore:* they think they serve a patron nobody else remembers. It fits "The man who knelt": he killed those patrons and could wear their names.
 - *Check:* the shard leads to a gate and goes quiet once he's dead.
 
@@ -83,8 +84,7 @@ Rows: the shard, something worse, the women in black. Two pull requests: the sha
 - Waits for the cutscene engine, pull request 4358, still open today.
 
 ### Step 11: The last incursion `L`
-- Last because it uses all the rest: two champions' worth of talk, the vote, the bomb and the stars.
-- Losing it closes both ways back, Oskar's and the Gatekeeper's.
+- Built in PR #4407 (`claude/incursion-last`, open for review): triggers after 4 lost worlds on the next Overworld fall (or `/incursion start home last`), runs solo with tougher resistance/champions/defenders and faster combined last-day raids, ends all future incursions on win, and seals both Oskar's and the Gatekeeper's/World Making's ways back on loss. Townsfolk recognize it in `SkyTalk`.
 
 ### Step 12: An angry patron `S`
 Andy, 2026-12-28: "another cause for incursion should be upsetting a patron".
