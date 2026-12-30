@@ -2051,3 +2051,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-29 wreath-flight: The task was moved to the Agents/Done folder.
 - 2026-12-29 xeno-band-bauble: PR #4396 was merged into master.
 - 2026-12-29 xeno-band-bauble: The task moved to the Agents/Done folder.
+- 2026-12-30 incursion-first-scene: PR #4511 is open and ready for review with nine CI checks passed.
+- 2026-12-30 incursion-first-scene: The FirstSkyScene plays once per player when a world falls on the Overworld.
+- 2026-12-30 incursion-first-scene: Elevated face targets and a new sky shot were added to the scene camera.
