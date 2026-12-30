@@ -14,7 +14,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 
 /**
- * An operator's {@code /parthenon}, for testing: {@code start <world>} (it's over that world, coming in), {@code day <1-20>} (that day of
+ * An operator's {@code /perfection}, for testing: {@code start <world>} (it's over that world, coming in), {@code day <1-20>} (that day of
  * its hold), {@code leave} (it lets go and looks for the next), {@code stop} (it's been beaten), {@code reset} (as if it had never come)
  * and {@code status}.
  */
