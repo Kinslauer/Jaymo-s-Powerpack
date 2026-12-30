@@ -21572,3 +21572,10 @@ And the people you free from the cells can tell you what it has to do with the B
 - They're on your ship's glass once you've been near, and you can set a course for them. There's no sun out there: you see them by your own light, and red on one side when the Reef's heart beats.
 - Classes: `SpacePlaces` (new kind `DEAD`), client `DeadWorlds`.
 - Built; not played.
+
+## 0.40.73 (2026-12-30): the Farwatch's Patrol: the name and the uniform (#4463)
+
+- **The Galactic Patrol is the Farwatch's Patrol now** (Andy: "they become the lowlevel militiamen and grunts, doing what they did but now affiliated and running out of the Farwatch"): in what they say, on their cards and in the news. The license is the Farwatch Patrol Warrant Card, redrawn with the Farwatch's star.
+- **A uniform for each rank** (Kingdoms draws it): a patrolman steps out of his pod dressed for his rank (`ZFighterPatrol.setRank`, `PatrolDress`), a partner as an Officer, a called Commander in the dark plate. A player gets theirs as they are sworn in and changes with each promotion if they have one on; anyone in the Patrol can ask a patrolman for a spare.
+- **The posts** over the Moon, Rustfall and Glacia have the Farwatch's star lit over their mast.
+- Without Kingdoms or MCA nobody is dressed. Built; not played.
