@@ -1,10 +1,14 @@
 package com.jaymospowers.power.web;
 
+import com.mojang.authlib.GameProfile;
+import java.util.UUID;
+import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.block.Blocks;
@@ -64,6 +68,29 @@ public final class BlackShellTests {
 		check(helper, ShellNights.championNow(level.getServer()) == null, "and nobody's champion");
 		one.discard();
 		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 100)
+	public void thePaleBurstFreesWhomHeTook(final GameTestHelper helper) {
+		floor(helper);
+		final ServerLevel level = helper.getLevel();
+		final Mob one = helper.spawn(EntityTypes.VILLAGER, new BlockPos(5, 2, 3));
+		Taken.take(level, one, Taken.HOME);
+		check(helper, Taken.is(one) && WebInhabit.isHost(one), "he should have them to begin with");
+		final float health = one.getHealth();
+		final UUID id = UUID.randomUUID();
+		final ServerPlayer white = FakePlayer.get(level, new GameProfile(id, "pale" + id.toString().substring(0, 8)));
+		final Vec3 at = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(3, 2, 3)));
+		white.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
+		WebSymbiote.set(white, new WebSymbioteState(true, 100, 0, 0, 0, 0, 50, WebSymbioteStrain.WHITE.id()));
+		WebSymbioteCleanse.burst(white);
+		check(helper, one.isAlive() && !Taken.is(one) && !WebInhabit.isHost(one), "the burst should take the black off them and his hold with it");
+		check(helper, one.getHealth() >= Math.min(health, one.getMaxHealth()), "and not hurt them (from %s to %s)", health, one.getHealth());
+		helper.runAfterDelay(40, () -> {
+			check(helper, one.isAlive() && !Taken.is(one) && !WebInhabit.isHost(one) && one.getTarget() == null, "and they should stay free, fighting nobody");
+			one.discard();
+			helper.succeed();
+		});
 	}
 
 	@GameTest(maxTicks = 200)
