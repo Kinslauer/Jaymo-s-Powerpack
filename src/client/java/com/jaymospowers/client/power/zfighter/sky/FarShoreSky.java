@@ -32,7 +32,7 @@ import net.minecraft.world.phys.Vec3;
  * it costs the server nothing.
  */
 @Environment(EnvType.CLIENT)
-final class FarShoreSky {
+public final class FarShoreSky {
 	// ---- tuning ----
 	/** The same stars, turned right over: another sky. */
 	private static final double TURN = 2.3;
