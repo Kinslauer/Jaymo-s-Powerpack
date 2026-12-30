@@ -210,6 +210,7 @@ public final class PatrolLaw {
 		if (man != null) {
 			man.setAttached(ZFighterPatrol.VISIT, new ZFighterPatrol.Visit(man.blockPosition(), Long.MAX_VALUE, ZFighterPatrol.Cause.PARTNER,
 				java.util.Optional.of(player.getUUID())));
+			ZFighterPatrol.setRank(man, PARTNER_RANK);
 			Gifted.give(man, "zfighter", Gifted.BOLD, true, true);
 		}
 		return man;

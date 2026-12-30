@@ -23,6 +23,7 @@
 			"com.jaymoskingdoms.LooterCocoonTests",
 			"com.jaymoskingdoms.LogHaulTests",
 			"com.jaymoskingdoms.CrouchOverlayTests",
+			"com.jaymoskingdoms.PatrolUniformsTests",
 			"com.jaymoskingdoms.starlight.boss.GatekeeperTests",
 			"com.jaymoskingdoms.starlight.boss.GatekeeperSpellTests",
 			"com.jaymoskingdoms.starlight.boss.GatekeeperLastSpellTests",

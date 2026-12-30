@@ -32451,3 +32451,10 @@ Townsfolk on the Overworld now recognize when four worlds have been lost and the
 - Down the stair on the crater's west side are the ones who've kept the war going, in the faces of people you know from that land, until you hurt them. The eldest holds the Still: step off the line it draws, or your gift goes quiet until somebody cures it.
 - Beaten, the eldest talks, and hands over the Still. There's only the one and it can't be made. Hold it up at somebody gifted and theirs goes quiet, after which it rests ten minutes. The free town's healer knows what wakes a gift.
 - Built and checked by the test server; not played.
+
+## 0.27.60 (2026-12-30): the Patrol's uniforms, one for each rank (#4463)
+
+- **Five uniforms** (Andy's picks, 2026-12-29, "add more depth to the outfits ... and the outfits change with rank"): the Rookie's old suit and white plate in its four colours with the Farwatch's star-iron pin, the Officer's pale plate over charcoal with a short tabard and forearm guards (blue), the Sergeant's with layered shoulders, shin guards and a longer tabard (green), the Inspector's long watch coat under a plate collar with a baldric (gold), the Commander's (his second ask: "the rookie plate in black with the larger pauldrons ... but the half jacket style") black plate over a half jacket that stops at the belt, edged in red, with three-layer shoulders and light in their cracks.
+- Each is a suit and raised pieces over it (`PatrolUniformLayer`, `kingdoms/tools/gen_patrol_uniforms.py`), on patrolmen and players alike. The cloth gives way to the legs and hangs straight when you crouch, and real armour takes off the pieces it covers.
+- `PatrolUniforms.dress` puts a villager or a player in one. For a player it is their clothing, so a tailor can change it.
+- Built; the look was checked in a render of the model files, not in the game.

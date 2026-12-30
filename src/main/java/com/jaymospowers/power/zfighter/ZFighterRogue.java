@@ -162,7 +162,7 @@ public class ZFighterRogue extends Monster {
 		this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
 		this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
 		// only a tyrant picks his own foes: the people of the kingdom, its golems, everyone
-		// sworn foes: a tyrant, or one of a raider band's men, goes for a Galactic Patrolman before anyone else
+		// sworn foes: a tyrant, or one of a raider band's men, goes for a Farwatch's Patrolman before anyone else
 		this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, LivingEntity.class, true,
 			(target, level) -> (tyrant() || raider()) && ZFighterPatrol.patrolman(target)));
 		this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, true, (target, level) -> tyrant()));
@@ -267,7 +267,7 @@ public class ZFighterRogue extends Monster {
 		// (the Ash Rival's road) Hask fights only his rival in a duel, and only the army beside them as an ally
 		super.setTarget(target != null && (ZFighterWords.talking(this) || this.entityTags().contains(ZFighterCrown.CALM_TAG)
 			|| ZFighterRival.refuses(this, target) || ZFighterPlanetBeats.holds(this, target)
-			// (the Galactic Patrol) a wanted man before the bust or on the run, a framed one, a road bandit talking his lure
+			// (the Farwatch's Patrol) a wanted man before the bust or on the run, a framed one, a road bandit talking his lure
 			|| PatrolCases.holds(this, target) || ZFighterPatrolBeats.holds(this, target)
 			// (the side raids) an unaware soldier, a crashed pilot and his hunters
 			|| ZFighterGapBeats.holds(this, target)
