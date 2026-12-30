@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-29 19:25). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-29 19:28). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,8 +24,10 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4458 the worlds the Black Reef put out (Powers, 2026-12-30)
 - [ ] #4455 The Spared: the odd reports, the ones under the line, and the Still (Kingdoms, 2026-12-30)
 - [ ] #4454 The Spared: the Roll calls you up, and gets stolen (Kingdoms, 2026-12-30)
+- [ ] #4452 finishing the Reef King, and taking his place (Powers, 2026-12-30)
 - [ ] #4450 the black comes for our sun (Powers, Kingdoms, 2026-12-30)
 - [ ] #4447 the Reef King, down by the star (Powers, 2026-12-30)
 - [ ] #4453 Silence: a gift gone quiet until somebody cures it (Powers, 2026-12-29)
@@ -82,9 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4377 no diamond blades, anywhere (Powers, Kingdoms, 2026-12-29)
 - [ ] #4376 your own name in the guild - a rank, a mark that shows it, a horn for your company, and the houses' seals (Kingdoms, 2026-12-29)
 - [ ] #4375 Their champions will talk (Powers, Kingdoms, 2026-12-29)
-- [ ] #4374 the three houses - every guild tavern flies one's colours, and each has its own opinion of you (Kingdoms, 2026-12-29)
-- [ ] #4373 the druid and the mage of the Farwatch - Bryony, Cael and their wreaths (Powers, Kingdoms, 2026-12-29)
-- …and 1651 older ones.
+- …and 1653 older ones.
 
 ## Health
 
