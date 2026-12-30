@@ -355,6 +355,167 @@ def coat(slim):
     return cubes
 
 
+# the long coat's skirts: this many strips, each this tall (pixels), from the waist to just off the ground
+COAT_STRIPS, COAT_STRIP, COAT_TOP = 5, 2.5, 10.5
+
+
+def strip_of(paint, i, count):
+    """One strip of a taller cloth: the whole cloth's paint, read at this strip's rows. The cut edges between strips are
+    the cloth's own middle (seen only in the bend), so the shaded top and hem stay at the ends."""
+    def at(face, x, y, w, h):
+        if face == "top" and i > 0 or face == "bottom" and i < count - 1:
+            return d(P, SHADE)
+        return paint(face, x, y if face in ("top", "bottom") else y + i * h, w, h if face in ("top", "bottom") else h * count)
+    return at
+
+
+def coat_skirts():
+    """The long coat's skirts, open in front: one tail behind and one over each thigh, each a chain of strips bent as cloth
+    in the game (client LongCoatCloth), with the coat's side seam open between them."""
+    H = COAT_STRIPS * COAT_STRIP
+    out = []
+
+    def cloth_front(edge):
+        """A front skirt seen from outside; edge: which side its open edge is on (a facing, turned back at the hem)."""
+        def paint(face, x, y, w, h):
+            if face == "back":
+                return d(S, MID - 30 if x % 5 else SHADE - 20)
+            if face != "front":
+                return d(P, SHADE if face != "top" else LIT)
+            k = (w - 1 - x) if edge else x
+            if k == 0:
+                return d(P, LIT)
+            if k == 1:
+                return d(P, SHADE)
+            if y >= h - 2:
+                return d(P, MID - 8 if y == h - 2 else DARK)
+            return d(P, MID - 26 if k == 4 else MID + 10 if k == 5 else MID)
+        return paint
+
+    def cloth_back(face, x, y, w, h):
+        if face == "front":
+            return d(S, MID - 30 if x % 5 else SHADE - 20)
+        if face != "back":
+            return d(P, SHADE if face != "top" else LIT)
+        mid = w // 2
+        if x in (mid - 1, mid) and y >= 6:
+            return d(P, DARK if x == mid - 1 else LIT)  # the vent
+        if y >= h - 2:
+            return d(P, MID - 8 if y == h - 2 else DARK)
+        k = abs(x - mid) % 5
+        return d(P, MID - 26 if k == 3 else MID + 10 if k == 4 else MID)
+
+    def side(right):
+        def paint(face, x, y, w, h):
+            if face in ("left", "right") and not outer(face, right):
+                return d(S, MID - 40)
+            if y >= h - 2 and face in SIDES:
+                return d(P, MID - 14 if y == h - 2 else DARK)
+            return d(P, MID - 12)
+        return paint
+
+    def chain(name, pivot, rot, cubes):
+        """cubes(group, y, i): the strip's cubes with their top at y, hung from group."""
+        above = None
+        for i in range(COAT_STRIPS):
+            y = pivot[1] + i * COAT_STRIP
+            above = Group(name if i == 0 else "next", (pivot[0], y, pivot[2]), rot if i == 0 else (0, 0, 0), above)
+            out.extend(cubes(above, y, i))
+
+    n = COAT_STRIPS
+    assert COAT_TOP + H <= 23.5
+
+    def back(g, y, i):
+        wing = [Cube("body", (x, y, 0.25), (0.5, COAT_STRIP, 2.5), strip_of(side(right), i, n), group=g)
+                for right, x in ((True, -4.85), (False, 4.35))]
+        return [Cube("body", (-4.5, y, 2.5), (9, COAT_STRIP, 0.5), strip_of(cloth_back, i, n), 0.05, group=g)] + wing
+
+    chain("coat_back", (0, COAT_TOP, 2.75), (4, 0, 0), back)
+    for right in (True, False):
+        def front(g, y, i, right=right):
+            x = -4.5 if right else 1.0
+            return [Cube("body", (x, y, -3.0), (3.5, COAT_STRIP, 0.5), strip_of(cloth_front(right), i, n), 0.05, group=g),
+                    Cube("body", (-4.85 if right else 4.35, y, -2.5), (0.5, COAT_STRIP, 2.5), strip_of(side(right), i, n), group=g)]
+        chain("coat_right" if right else "coat_left", (-4.0 if right else 4.0, COAT_TOP, -2.75),
+              (-4, 0, 2 if right else -2), front)
+    return out
+
+
+def long_coat(slim):
+    """A long coat worn open over a secondary shirt and trousers: broad lapels, a tall collar, deep turned-back cuffs, tall
+    boots, and skirts to the ankle that hang and swing as cloth."""
+    def torso(face, x, y, w, h):
+        if face == "front":
+            if x in (7, 8) and y > 1:
+                return Z(S, MID - 34 if y % 4 else MID - 64, 1)  # the shirt's buttons
+            if y >= 19:
+                return Z(F, DARK_LEATHER, 2) if x not in (7, 8) else Z(F, BRASS, 3)
+        return Z(S, MID - 6)
+
+    def shell(face, x, y, w, h):
+        """The coat's body over the shirt: the back and sides whole, the front open down the middle."""
+        if face == "front":
+            gap = 3 if y < 12 else 4  # half of what shows between the edges
+            k = abs(x - (w - 1) / 2) - gap
+            if k < 0:
+                return None
+            if y < 12 and k < 3 and y < 12 - k:
+                # the lapel: a lighter turned-back fold with its edge drawn, a notch where the collar meets it
+                if k >= 2 or y == 11 - int(k):
+                    return Z(P, MID - 30, 1)
+                return None if y in (3, 4) and k >= 1 else Z(P, MID + 22, 2)
+            if k < 1:
+                return Z(P, MID + 16, 1)
+            if y in (13, 17) and 1 <= k < 2:
+                return Z(T, MID, 3)  # the buttons, undone
+            return Z(P, MID)
+        return seams(face, x, y, w, h)
+
+    def sleeve(face, x, y, w, h):
+        if y >= 22 or face == "bottom":
+            return None  # bare hands
+        return creased(y, 9) or Z(P)
+
+    def leg(face, x, y, w, h):
+        if face in ("left", "right") and x == w // 2:
+            return Z(S, MID - 76)
+        return creased(y, 10, S, MID - 46) or Z(S, MID - 46)
+
+    def collar(face, x, y, w, h):
+        if face == "top":
+            return d(P, LIT) if not (2 <= x < w - 2 and 2 <= y < h - 2) else None
+        if face == "front" and 5 <= x < w - 5:
+            return None  # open at the throat
+        if face == "bottom":
+            return None
+        return d(P, HI if y == 0 else MID + 12 if y < h - 1 else SHADE)
+
+    def cuff(face, x, y, w, h):
+        if face in SIDES and y == 0:
+            return d(P, HI)
+        if face in SIDES and y == h - 1:
+            return d(P, DARK)
+        if face in ("left", "right") and y == h // 2 and x == w // 2:
+            return d(T, LIT)
+        return dyed_band(P, MID + 8)(face, x, y, w, h)
+
+    def cap(face, x, y, w, h):
+        """The shoulder: the coat's own cloth, a seam round it."""
+        if face in SIDES and y == h - 1:
+            return d(P, SHADE)
+        return cloth(P, MID + 6, hem=False)(face, x, y, w, h)
+
+    cubes = base_suit(slim, zones(torso), zones(sleeve), zones(leg))
+    cubes += [Cube("body", (-4, 0, -2), (8, 11, 4), zones(shell), 0.6),
+              Cube("body", (-4.5, -1.5, -2.5), (9, 2, 5), collar, 0.25)]
+    cubes += coat_skirts()
+    for right in (True, False):
+        cubes.append(arm(slim, right, -8.5, -0.5, -2.5, 5, 2.5, 5, cap, 0.1))
+    cubes += cuffs(slim, cuff, 7.5, 2.5, 0.75)
+    cubes += boots(leather_boot(DARK_LEATHER), 17, 7, 0.5)
+    return cubes
+
+
 TORN = {"right_arm": (16, 18, 15, 17, 16, 19, 17, 15), "left_arm": (17, 15, 16, 18, 15, 17, 19, 16),
         "right_leg": (18, 20, 17, 19, 21, 18, 17, 20), "left_leg": (19, 17, 20, 18, 17, 21, 19, 18)}
 # fixed holes (face, x, y) in texels and the patches (face, x0, y0, w, h), drawn where cloth wears through
@@ -1191,7 +1352,7 @@ SUITS = {"bodysuit": bodysuit, "armoured": armoured, "robes": robes, "coat": coa
          "resonant": resonant, "tidal": tidal, "ash_wraps": ash_wraps, "gi": gi, "carapace": carapace,
          "assassin": assassin, "wrap_gi": wrap_gi, "sleeveless_gi": sleeveless_gi, "weighted_gi": weighted_gi,
          "battle_armour": battle_armour, "padded_suit": padded_suit,
-         "striped": striped, "harlequin": harlequin, "scaled": scaled}
+         "striped": striped, "harlequin": harlequin, "scaled": scaled, "long_coat": long_coat}
 
 _TINTS = [
     {P: (40, 60, 150), S: (220, 220, 225), T: (214, 160, 50), F: (255, 255, 255)},
@@ -1199,4 +1360,5 @@ _TINTS = [
     {P: (70, 110, 60), S: (120, 80, 50), T: (200, 200, 200), F: (255, 255, 255)},
 ]
 LOOKS = [(n + slim, None, _TINTS[i % 3]) for i, n in enumerate(SUITS) for slim in ("", "_slim")]
+LOOKS += [("long_coat" + slim, "wide_brim", {P: (92, 68, 46), S: (190, 186, 172), T: (222, 178, 52), F: (255, 255, 255)}) for slim in ("", "_slim")]
 LOOKS += [("weighted_gi", None, {P: (40, 60, 160), S: (235, 235, 238), T: (222, 178, 52), F: (255, 255, 255)})]

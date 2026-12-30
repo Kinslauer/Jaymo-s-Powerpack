@@ -231,9 +231,14 @@ class Cube:
 
 
 class Group:
-    """Cubes hung off a bone together, about their own pivot (model space) and turned (degrees x, y, z)."""
-    def __init__(self, name, pivot, rot=(0, 0, 0)):
-        self.name, self.pivot, self.rot = name, pivot, rot
+    """Cubes hung off a bone together, about their own pivot (model space) and turned (degrees x, y, z). With a parent
+    group, hung off that one instead (a chain of strips: each bends from the one above)."""
+    def __init__(self, name, pivot, rot=(0, 0, 0), parent=None):
+        self.name, self.pivot, self.rot, self.parent = name, pivot, rot, parent
+
+    def path(self):
+        """The names from the bone down to this group."""
+        return (self.parent.path() if self.parent else ()) + (self.name,)
 
 
 def pivots(slim):
@@ -408,7 +413,7 @@ def java_method(method, cubes, slim, uv=(UV, UV)):
     # cubes without a group go one to a part; a group's cubes share one part about the group's pivot
     groups, n = {}, 0
     for c in cubes:
-        key = c.group.name if c.group else None
+        key = c.group.path() if c.group else None
         if key is None:
             bx, by, bz = piv[c.bone]
             x, y, z = c.pos
@@ -418,15 +423,16 @@ def java_method(method, cubes, slim, uv=(UV, UV)):
             n += 1
         else:
             groups.setdefault((c.bone, key), []).append(c)
-    for (bone, name), members in groups.items():
-        g = members[0].group
-        bx, by, bz = piv[bone]
+    for (bone, path), members in groups.items():
+        g, name = members[0].group, path[-1]
+        bx, by, bz = g.parent.pivot if g.parent else piv[bone]
+        above = "".join(f'.getChild("{n}")' for n in path[:-1])
         gx, gy, gz = g.pivot
         boxes = "".join(f".texOffs({c.uv[0]}, {c.uv[1]}).addBox({jf(c.pos[0] - gx)}, {jf(c.pos[1] - gy)}, {jf(c.pos[2] - gz)}, "
                         f"{jf(c.size[0])}, {jf(c.size[1])}, {jf(c.size[2])}, new CubeDeformation({jf(c.grow)}))" for c in members)
         rx, ry, rz = (math.radians(a) for a in g.rot)
-        lines.append(f'\t\troot.getChild("{bone}").addOrReplaceChild("{name}", CubeListBuilder.create(){boxes},')
-        if bone == "body" and (gx, gy, gz) == (0, 0, 0) and g.rot == (0, 0, 0):
+        lines.append(f'\t\troot.getChild("{bone}"){above}.addOrReplaceChild("{name}", CubeListBuilder.create(){boxes},')
+        if bone == "body" and not g.parent and (gx, gy, gz) == (0, 0, 0) and g.rot == (0, 0, 0):
             lines[-1] += " PartPose.ZERO);"
         else:
             lines.append(f"\t\t\tPartPose.offsetAndRotation({jf(gx - bx)}, {jf(gy - by)}, {jf(gz - bz)}, {jf(rx)}, {jf(ry)}, {jf(rz)}));")
@@ -564,12 +570,16 @@ def preview(built, looks, out):
 
     def turn(p, c):
         g = c.group
-        if g is None:
-            return p
-        x, y, z = (p[i] - g.pivot[i] for i in range(3))
-        rx, ry, rz = (math.radians(a) for a in g.rot)
-        y, z = y * math.cos(rx) - z * math.sin(rx), y * math.sin(rx) + z * math.cos(rx)
-        return (x + g.pivot[0], y + g.pivot[1], z + g.pivot[2])
+        while g is not None:
+            x, y, z = (p[i] - g.pivot[i] for i in range(3))
+            rx, ry, rz = (math.radians(a) for a in g.rot)
+            # (x, then y, then z, as ModelPart turns a part)
+            y, z = y * math.cos(rx) - z * math.sin(rx), y * math.sin(rx) + z * math.cos(rx)
+            x, z = x * math.cos(ry) + z * math.sin(ry), -x * math.sin(ry) + z * math.cos(ry)
+            x, y = x * math.cos(rz) - y * math.sin(rz), x * math.sin(rz) + y * math.cos(rz)
+            p = (x + g.pivot[0], y + g.pivot[1], z + g.pivot[2])
+            g = g.parent
+        return p
 
     def render(pieces, yaw, size=(300, 340), scale=7.4):
         yr, pr = math.radians(yaw), math.radians(-12)

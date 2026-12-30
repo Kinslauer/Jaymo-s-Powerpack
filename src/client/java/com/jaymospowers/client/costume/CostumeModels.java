@@ -112,6 +112,8 @@ public final class CostumeModels {
 		private final @Nullable ModelPart tailFront, tailBack;
 		/** The Order robe's half cape off the left shoulder: hidden under a costume's own cape. */
 		private final @Nullable ModelPart halfCape;
+		/** The long coat's skirts, when this model has them. */
+		private final @Nullable LongCoatCloth coat;
 		/** (0.15.34) Whether it's being drawn over an MCA body just now (set as it animates, read just before it's drawn). */
 		private boolean mcaBody;
 		/** (0.15.123) For a model worn by another feature ({@link #worn}): run last as it animates, with the wearer's state. */
@@ -137,6 +139,7 @@ public final class CostumeModels {
 			this.tailFront = this.body.hasChild("tail_front") ? this.body.getChild("tail_front") : null;
 			this.tailBack = this.body.hasChild("tail_back") ? this.body.getChild("tail_back") : null;
 			this.halfCape = this.body.hasChild("half_cape") ? this.body.getChild("half_cape") : null;
+			this.coat = LongCoatCloth.of(this.body);
 			this.trim = after == null ? trim() : new Trim[0][];
 			hideSkinLayers();
 		}
@@ -151,6 +154,11 @@ public final class CostumeModels {
 			for (ModelPart special : new ModelPart[] {this.cape, this.bust, this.emblem, this.tailFront, this.tailBack, this.halfCape}) {
 				if (special != null) {
 					skip.addAll(special.getAllParts());
+				}
+			}
+			if (this.coat != null) {
+				for (ModelPart skirt : this.coat.parts()) {
+					skip.addAll(skirt.getAllParts());
 				}
 			}
 			ModelPart[] limbs = {this.body, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg};
@@ -258,6 +266,10 @@ public final class CostumeModels {
 					// it swings back a little behind a leg going back, as the robe's back skirt does
 					this.halfCape.xRot += Math.max(0.0F, Math.max(this.rightLeg.xRot, this.leftLeg.xRot)) * TAIL_SWAY * 0.5F;
 				}
+			}
+			if (this.coat != null) {
+				CostumeDesign worn = state.getData(CostumeClient.KEY);
+				this.coat.pose(state, this.body, this.rightLeg, this.leftLeg, worn != null && worn.cape() != CostumeDesign.Cape.NONE);
 			}
 			if (this.emblem != null) {
 				// over a uniform's chest plate or tabard, not under it
@@ -470,6 +482,7 @@ public final class CostumeModels {
 			case FIELD_UNIFORM, ARMOURED -> 0.8F;
 			case MAN_AT_ARMS, BANDOLIER -> 0.6F;
 			case WEIGHTED_GI -> 0.45F;
+			case LONG_COAT -> 0.35F;
 			case CLOCKWORK -> 0.65F;
 			case RESONANT -> 0.55F;
 			case BATTLE_ARMOUR -> 1.15F;
