@@ -1,6 +1,6 @@
 package com.jaymospowers.client.power.xenoform.mixin;
 
-import com.jaymospowers.client.power.xenoform.SkitterCeiling;
+import com.jaymospowers.client.TurnedView;
 import net.minecraft.client.Camera;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * (0.18.113, Scan E) Skitter on a ceiling: the view rolls over with the body ({@link SkitterCeiling}), and in first
+ * (0.18.113, Scan E) Skitter or a web slinger on a ceiling: the view rolls over with the body ({@link TurnedView}), and in first
  * person the eyes drop to where its upside-down head hangs.
  */
 @Mixin(Camera.class)
@@ -42,14 +42,12 @@ abstract class SkitterCeilingCameraMixin {
 
 	@Inject(method = "alignWithEntity", at = @At("TAIL"))
 	private void jaymospowers$skitterCeiling(float partialTicks, CallbackInfo ci) {
-		float flip = SkitterCeiling.amount(this.entity, partialTicks);
+		float flip = TurnedView.amount(this.entity, partialTicks);
 		if (flip <= 0.001F) {
 			return;
 		}
 		if (!this.detached) {
-			// eyes at the head, which now hangs at the bottom of its box
-			double drop = (this.entity.getBbHeight() - 2.0 * this.entity.getEyeHeight()) * flip;
-			this.setPosition(this.position.add(0.0, drop, 0.0));
+			this.setPosition(this.position.add(0.0, TurnedView.drop(this.entity, flip), 0.0));
 		}
 		this.rotation.rotateZ((float)Math.PI * flip);
 		this.up.set(0.0F, 1.0F, 0.0F).rotate(this.rotation);

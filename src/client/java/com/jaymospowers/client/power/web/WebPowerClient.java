@@ -265,6 +265,7 @@ public final class WebPowerClient implements PowerClient {
 			}
 		});
 		WebSmashClient.init();
+		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(WebView::tick);
 		// the whip (or its pry) took both swing webs over: stop swinging on them
 		ClientPlayNetworking.registerGlobalReceiver(com.jaymospowers.power.web.WebWhip.Taken.TYPE, (payload, context) -> {
 			if (isActive(context.player())) {
