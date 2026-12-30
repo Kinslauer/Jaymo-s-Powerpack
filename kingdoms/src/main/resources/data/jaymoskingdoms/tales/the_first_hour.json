@@ -118,7 +118,7 @@
       "speaks_up": true,
       "goal": "Decide whether to stay for the lesson",
       "say": [
-        "The gate isn't barred. But the last one I let go in your state came back on a cart. Give me an hour first."
+        "The gate's barred, but I'll lift it if you want to go. Only, the last one I let go in your state came back on a cart. Give me an hour first."
       ],
       "replies": [
         {
