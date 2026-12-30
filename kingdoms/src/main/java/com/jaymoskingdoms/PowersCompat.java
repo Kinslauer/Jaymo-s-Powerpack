@@ -34,7 +34,33 @@ public final class PowersCompat {
 	private static java.lang.invoke.@Nullable MethodHandle beheadPinned;
 	private static boolean lookedForDismember;
 
+	/** Powers' {@code BlackShell.dark()}: how much of the sky the black has shut, where the camera is (0 to 1). */
+	private static java.lang.invoke.@Nullable MethodHandle shell;
+	private static boolean lookedForShell;
+
 	private PowersCompat() {
+	}
+
+	/** (Client) How much of the sky Powers' black shell has shut over the camera (0 to 1); none without Powers. */
+	public static float shell() {
+		if (!lookedForShell) {
+			lookedForShell = true;
+			try {
+				shell = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.power.web.BlackShell"), "dark",
+					java.lang.invoke.MethodType.methodType(float.class));
+			} catch (ReflectiveOperationException | LinkageError e) {
+				shell = null;
+			}
+		}
+		if (shell == null) {
+			return 0.0F;
+		}
+		try {
+			return (float) shell.invokeExact();
+		} catch (Throwable e) {
+			shell = null;
+			return 0.0F;
+		}
 	}
 
 	/** How much wider a ship's hull is looked for on the server, which has her a little ahead of where your game sees her. */
@@ -1793,7 +1819,36 @@ public final class PowersCompat {
 	 * can't cast a spell, take a shape, leap or use a forbidden art. False without Powers.
 	 */
 	public static boolean snuffed(net.minecraft.world.entity.Entity body) {
-		return has(body, "snuffed");
+		return has(body, "snuffed") || silenced(body);
+	}
+
+	/** Whether {@code body}'s gift has been silenced (Powers' {@code core/Silence}), till somebody cures it. False without Powers. */
+	public static boolean silenced(net.minecraft.world.entity.Entity body) {
+		return has(body, "silenced");
+	}
+
+	private static java.lang.invoke.@Nullable MethodHandle silence;
+	private static boolean lookedForSilence;
+
+	/** Silences {@code who} till they're cured. Whether they'd anything to silence; false without Powers. */
+	public static boolean silence(LivingEntity who) {
+		if (!lookedForSilence) {
+			lookedForSilence = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					silence = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.Silence"), "put",
+						java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' silence (older Powers?)", e);
+				}
+			}
+		}
+		try {
+			return silence != null && (boolean)silence.invoke(who);
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.debug("Powers' silence failed: {}", e.toString());
+			return false;
+		}
 	}
 
 	/**
