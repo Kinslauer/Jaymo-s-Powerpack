@@ -73,6 +73,8 @@ public final class BlackShellTests {
 		final ReefDrake drake = ReefWorld.DRAKE.create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
 		check(helper, drake != null, "there should be a drake");
 		drake.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
+		// (another test's player far off would have it despawn)
+		drake.setPersistenceRequired();
 		drake.setAttached(ShellNights.GOES, level.getGameTime());
 		level.addFreshEntity(drake);
 		helper.runAfterDelay(40, () -> check(helper, drake.getY() > at.y + 5.0, "its night over, it should be climbing (%s)", drake.getY() - at.y));
