@@ -9,6 +9,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -45,14 +46,21 @@ import org.jspecify.annotations.Nullable;
  * and numbers are ours and its look is the black symbiote's own big suit): the oldest of the black, risen on its throne on the
  * {@link ReefWorld Black Reef} in a raider's body grown to {@link #SCALE} more than its size ({@link WebInhabit}, the black strain),
  * {@link #HEALTH} health, under a boss bar. It fights as the hive's red one does ({@link WebHiveBoss}), readable and punishable,
- * with its own three moves, every one drawn back for {@link #WINDUP} ticks and marked in white on the black ground:
+ * with its own moves, every one drawn back (for {@link #WINDUP} ticks, or {@link #DRAWS}) and marked in white on the black ground:
  * <ul>
  * <li>the <b>slam</b>: both fists down {@link #SLAM_AHEAD} ahead, everyone within {@link #SLAM_RADIUS};</li>
  * <li>the <b>spears</b>: {@link #SPEARS} lines of black spikes torn up out of the ground towards its foe, {@link #SPEAR_REACH} long,
  * fanned {@link #SPEAR_FAN} degrees apart;</li>
- * <li>the <b>draw</b>: tendrils pull everyone within {@link #DRAW_REACH} in, then everyone within {@link #DRAW_RADIUS} is crushed.</li>
+ * <li>the <b>draw</b>: tendrils pull everyone within {@link #DRAW_REACH} in, then everyone within {@link #DRAW_RADIUS} is crushed;</li>
+ * <li>and the Living Blade, poured up out of its shadow in the shape the move wants (Andy's picks, 2026-12-29): a <b>sword</b> swept
+ * wide round it, an <b>axe</b> it leaps with and brings down where it marked, and a <b>whip</b> that hauls in whoever it catches.</li>
  * </ul>
- * A slam or spears that catch nobody, a heavy blow ({@link #HEAVY_BLOW}) while it draws back, or the anti's pale wash leave it
+ * It wears a black <b>plate</b> blows slide off ({@link #PLATE}); fire, a blast, a loud noise or starlight cracks it, and it closes again
+ * after {@link #PLATE_BACK}. Once, it calls the great drake and fights from its back ({@link KingRide}). Below {@link #RIPS_AT} it tears a
+ * symbiote off its wearer ({@link #HELD}: back when it's down). And once a fight, the first player it puts down is got up by the star with
+ * its light in them ({@link #STARRED}).
+ * <p>
+ * A slam, spears or a swing of the blade that catch nobody, a heavy blow ({@link #HEAVY_BLOW}) while it draws back, or the anti's pale wash leave it
  * reeling for {@link #STAGGER_TICKS}, taking {@link #STAGGERED_TAKEN} as much. Below {@link #FRENZY_AT} it is faster and its moves
  * run on. It goes down, not dies (a raider's body: {@link Downed}); downed, the black leaves the body and its living blade
  * ({@link LivingBlade}) falls at its feet. It rises again after {@link ReefWorld#KING_REST}.
@@ -60,7 +68,7 @@ import org.jspecify.annotations.Nullable;
 public final class ReefKing {
 	// ---- tuning ----
 	/** Its body: health, damage, size (scale added) and speed. */
-	static final double HEALTH = 620.0, DAMAGE = 12.0, SCALE = 1.2, SPEED = 0.3;
+	static final double HEALTH = 1000.0, DAMAGE = 12.0, SCALE = 1.2, SPEED = 0.3;
 	/** It goes for anyone within this of it, and keeps within this of its throne (blocks); the boss bar shows this far. */
 	static final double GUARD = 32.0, LEASH = 28.0, SEEN = 64.0;
 	/** Every move's wind-up (ticks: 0.9 s), and the time between moves. */
@@ -77,6 +85,28 @@ public final class ReefKing {
 	static final float DRAW_DAMAGE = 10.0F;
 	/** A foe this near is drawn in rather than speared. */
 	static final double CLOSE = 4.0;
+	/** The Living Blade, drawn out of its shadow: longer drawn back than its bare moves. A sword's sweep: how far, how wide a cut, its blow. */
+	static final int DRAWS = 24;
+	static final double SWORD_REACH = 6.5, SWORD_ARC = 150.0;
+	static final float SWORD_DAMAGE = 15.0F;
+	/** An axe's leap: from how far, when it leaves the ground, how wide it lands, its blow. */
+	static final double AXE_FROM = 15.0, AXE_RADIUS = 5.0;
+	static final int AXE_LEAPS = 10;
+	static final float AXE_DAMAGE = 20.0F;
+	/** A whip's crack: how far, how wide, its blow, and how hard it hauls in whoever it catches. */
+	static final double WHIP_REACH = 18.0, WHIP_WIDTH = 1.5, WHIP_HAUL = 1.5;
+	static final float WHIP_DAMAGE = 9.0F;
+	/** Its black plate: how many steps of resistance it gives, how long till it closes again once cracked (ticks), and in its frenzy. */
+	static final int PLATE = 3, PLATE_BACK = 300, PLATE_BACK_FRENZY = 200;
+	/** The star's own light keeps the plate from closing this near its middle (blocks), and a Star Piece thrown down this near cracks it. */
+	static final double STARLIT = 33.0, PIECE_NEAR = 4.5;
+	/** The rip: below this share of its health it goes for a symbiote's wearer this near, drawing it out of them this long (ticks). */
+	static final float RIPS_AT = 0.5F;
+	static final double RIP_REACH = 12.0;
+	static final int RIP_TICKS = 34;
+	/** The star's light: how long whoever gets up with it has it (ticks), and how much more their blows do him. */
+	static final int LIGHT_TICKS = 1200;
+	static final float LIGHT_MORE = 0.75F;
 	/** A blow this heavy while it draws back staggers it; staggered this long, it takes this much more. */
 	static final float HEAVY_BLOW = 9.0F, STAGGERED_TAKEN = 1.5F;
 	static final int STAGGER_TICKS = 50;
@@ -87,21 +117,36 @@ public final class ReefKing {
 	static final int BLACK = 0x16121C;
 	public static final int BONE_WHITE = 0xE8E0D0;
 
-	static final int READY = 0, SLAM = 1, SPEAR = 2, DRAW = 3, STAGGER = 4;
+	static final int READY = 0, SLAM = 1, SPEAR = 2, DRAW = 3, STAGGER = 4, SWORD = 5, AXE = 6, WHIP = 7, RIP = 8, RIDE = 9;
 
 	/** On the risen body: the throne it rose on. */
 	public static final AttachmentType<Long> KING = AttachmentRegistry.create(JaymosPowers.id("reef_king"),
 		b -> b.persistent(Codec.LONG));
+	/** On a player: the symbiote he tore off them, kept till he's down. */
+	public static final AttachmentType<WebSymbioteState> HELD = AttachmentRegistry.create(JaymosPowers.id("reef_king_held"),
+		b -> b.persistent(WebSymbioteState.CODEC).copyOnDeath());
+	/** On a player: they burn with the star's light until then (the game's time). */
+	public static final AttachmentType<Long> STARRED = AttachmentRegistry.create(JaymosPowers.id("reef_king_starred"),
+		b -> b.persistent(Codec.LONG));
 
-	private static final class Fight {
+	static final class Fight {
 		int state = READY, stateTicks, nextMove = COOLDOWN;
 		boolean frenzy;
+		/** The plate is on; when it was cracked, how long till it's back; how many blows have slid off it. */
+		boolean plated = true;
+		int bare, slid;
+		/** The star has lit somebody already; who has been torn from; and the ride. */
+		boolean lit, rode;
+		final Set<UUID> torn = new HashSet<>();
+		final KingRide ride = new KingRide();
 		@Nullable Vec3 aim;
 		@Nullable ServerBossEvent bar;
 		final Set<Integer> struck = new HashSet<>();
 	}
 
 	private static final Map<Mob, Fight> FIGHTS = new WeakHashMap<>();
+	/** Whoever the star is about to get up, and in how many ticks. */
+	private static final Map<UUID, Integer> RISING = new java.util.HashMap<>();
 	private static final Set<Mob> KINGS = Collections.newSetFromMap(new WeakHashMap<>());
 
 	private ReefKing() {
@@ -134,6 +179,7 @@ public final class ReefKing {
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			KINGS.clear();
+			RISING.clear();
 			FIGHTS.clear();
 		});
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, dealt, taken, blocked) -> {
@@ -144,10 +190,46 @@ public final class ReefKing {
 			if (fight == null) {
 				return;
 			}
-			if (fight.state == STAGGER && taken > 0.0F && king.isAlive()) {
+			if (source.getEntity() instanceof ServerPlayer player && starred(player) && taken > 0.0F && king.isAlive()) {
+				king.setHealth(Math.max(1.0F, king.getHealth() - taken * LIGHT_MORE));
+			}
+			if (fight.state == RIDE) {
+				fight.ride.hurt += taken;
+			} else if (fight.state == STAGGER && taken > 0.0F && king.isAlive()) {
 				king.setHealth(Math.max(1.0F, king.getHealth() - taken * (STAGGERED_TAKEN - 1.0F)));
-			} else if (fight.state != READY && fight.stateTicks < WINDUP && taken >= HEAVY_BLOW) {
+			} else if (fight.state != READY && fight.stateTicks < windup(fight.state) && taken >= HEAVY_BLOW) {
 				stagger(level, king, fight);
+			}
+		});
+		// fire, a blast and starlight crack its plate before the blow is reckoned; anything else slides off
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
+			if (entity instanceof Mob king && is(king) && king.level() instanceof ServerLevel level && FIGHTS.get(king) instanceof Fight fight && fight.plated && amount > 0.0F) {
+				if (cracks(source)) {
+					crack(level, king, fight);
+				} else if (source.getEntity() instanceof ServerPlayer player && king.tickCount % 2 == 0) {
+					level.playSound(null, king.getX(), king.getY() + 1.0, king.getZ(), SoundEvents.NETHERITE_BLOCK_HIT, SoundSource.HOSTILE, 1.4F, 0.6F);
+					level.sendParticles(MagicFx.spark(0x8C84A8, 1.0F), king.getX(), king.getY() + king.getBbHeight() * 0.6, king.getZ(), 6, 0.5, 0.6, 0.5, 0.05);
+					if (++fight.slid == 4) {
+						player.sendOverlayMessage(Component.translatable("message.jaymospowers.reef_king.plate").withStyle(net.minecraft.ChatFormatting.GRAY));
+					}
+				}
+			}
+			return true;
+		});
+		Downed.WENT_DOWN_LISTENERS.add((player, source) -> light(player));
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			for (UUID id : new ArrayList<>(RISING.keySet())) {
+				if (RISING.merge(id, -1, Integer::sum) <= 0) {
+					RISING.remove(id);
+					if (server.getPlayerList().getPlayer(id) instanceof ServerPlayer player) {
+						rise(player.level(), player);
+					}
+				}
+			}
+			if (server.getTickCount() % 20 == 0) {
+				for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+					keep(player);
+				}
 			}
 		});
 	}
@@ -172,7 +254,7 @@ public final class ReefKing {
 		if (body == null) {
 			return false;
 		}
-		body.snapTo(throne.getX() + 0.5, throne.getY(), throne.getZ() + 0.5, 180.0F, 0.0F);
+		body.snapTo(throne.getX() + 0.5, throne.getY(), throne.getZ() + 0.5, 0.0F, 0.0F);
 		body.setAttached(KING, throne.asLong());
 		body.setPersistenceRequired();
 		if (!level.addFreshEntity(body)) {
@@ -220,6 +302,7 @@ public final class ReefKing {
 			return;
 		}
 		bar(level, king, fight);
+		plate(level, king, fight);
 		Vec3 throne = Vec3.atBottomCenterOf(BlockPos.of(king.getAttachedOrElse(KING, 0L)));
 		if (!fight.frenzy && king.getHealth() <= king.getMaxHealth() * FRENZY_AT) {
 			fight.frenzy = true;
@@ -228,7 +311,24 @@ public final class ReefKing {
 			level.playSound(null, king.getX(), king.getY(), king.getZ(), SoundEvents.WARDEN_ROAR, SoundSource.HOSTILE, 3.0F, 0.5F);
 			com.jaymospowers.core.Shakes.around(level, king.position(), 40.0, 1.0F);
 		}
+		if (fight.state == RIDE) {
+			fight.stateTicks++;
+			if (!fight.ride.tick(level, king, throne)) {
+				// off its back, down hard, and open
+				stagger(level, king, fight);
+			}
+			return;
+		}
 		LivingEntity target = pick(level, king, throne);
+		if (!fight.rode && fight.state == READY && target != null && king.getHealth() <= king.getMaxHealth() * KingRide.AT) {
+			fight.rode = true;
+			crack(level, king, fight);
+			if (fight.ride.mount(level, king, throne)) {
+				fight.state = RIDE;
+				fight.stateTicks = 0;
+				return;
+			}
+		}
 		king.setTarget(target);
 		if (target == null && king.position().distanceToSqr(throne) > 4.0 && king.tickCount % 20 == 0) {
 			king.getNavigation().moveTo(throne.x, throne.y, throne.z, 1.0);
@@ -239,7 +339,7 @@ public final class ReefKing {
 				if (target != null && king.tickCount % 10 == 0 && king.distanceTo(target) > SLAM_AHEAD + 1.5) {
 					king.getNavigation().moveTo(target, 1.2);
 				}
-				if (target != null && --fight.nextMove <= 0 && king.distanceTo(target) <= SPEAR_REACH) {
+				if (target != null && --fight.nextMove <= 0 && king.distanceTo(target) <= WHIP_REACH - 1.0) {
 					begin(level, king, fight, target);
 				}
 			}
@@ -275,10 +375,38 @@ public final class ReefKing {
 		return best;
 	}
 
+	/** Which move: the tearing off when there's a symbiote to tear, else one that reaches, by chance. */
+	private static int choose(ServerLevel level, Mob king, Fight fight, LivingEntity target, double d) {
+		if (d <= RIP_REACH - 2.0 && king.getHealth() <= king.getMaxHealth() * RIPS_AT && target instanceof ServerPlayer player && WebSymbiote.isBonded(player)
+			&& !player.hasAttached(HELD) && !fight.torn.contains(player.getUUID())) {
+			return RIP;
+		}
+		int[] moves = d <= CLOSE ? new int[] {DRAW, SLAM, SWORD, SWORD} : d <= SLAM_RADIUS + SLAM_AHEAD ? new int[] {SLAM, SWORD, SWORD, AXE}
+			: d <= SPEAR_REACH ? new int[] {SPEAR, SPEAR, AXE, WHIP} : new int[] {WHIP};
+		return moves[level.getRandom().nextInt(moves.length)];
+	}
+
+	/** How long a move is drawn back (ticks). */
+	private static int windup(int move) {
+		return move == RIP ? RIP_TICKS : move == SWORD || move == AXE || move == WHIP ? DRAWS : WINDUP;
+	}
+
+	/** Turns the Living Blade into what the move wants, pouring up out of its shadow into its hand. */
+	private static void draw(ServerLevel level, Mob king, String shape) {
+		ItemStack blade = new ItemStack(ReefWorld.LIVING_BLADE);
+		if (!shape.isEmpty()) {
+			blade.set(net.minecraft.core.component.DataComponents.ITEM_MODEL, JaymosPowers.id("living_blade_" + shape));
+		}
+		king.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, blade);
+		king.setDropChance(net.minecraft.world.entity.EquipmentSlot.MAINHAND, 0.0F);
+		MagicFx.pool(level, king.position().add(0.0, 0.05, 0.0), 3.0F, BLACK, DRAWS + 6);
+		level.playSound(null, king.getX(), king.getY(), king.getZ(), SoundEvents.HONEY_BLOCK_SLIDE, SoundSource.HOSTILE, 2.0F, 0.5F);
+	}
+
 	/** A move drawn back: which one, and where it will land, marked in white. */
 	private static void begin(ServerLevel level, Mob king, Fight fight, LivingEntity target) {
 		double d = king.distanceTo(target);
-		int move = d <= CLOSE ? (level.getRandom().nextBoolean() ? DRAW : SLAM) : d <= SLAM_RADIUS + SLAM_AHEAD ? SLAM : SPEAR;
+		int move = choose(level, king, fight, target, d);
 		fight.state = move;
 		fight.stateTicks = 0;
 		fight.struck.clear();
@@ -297,6 +425,31 @@ public final class ReefKing {
 				for (int i = 0; i < SPEARS; i++) {
 					Vec3 line = spear(flat, i);
 					MagicFx.stroke(level, feet, feet.add(line.scale(SPEAR_REACH)), (float)SPEAR_WIDTH, BONE_WHITE);
+				}
+			}
+			case SWORD -> {
+				draw(level, king, "");
+				fight.aim = flat;
+				Vec3 side = new Vec3(-flat.z, 0.0, flat.x);
+				MagicFx.swing(level, feet, flat, side, SWORD_REACH, SWORD_ARC, 0.5F, BONE_WHITE, DRAWS);
+				MagicFx.swing(level, feet, flat, side, SWORD_REACH * 0.5, SWORD_ARC, 0.3F, BONE_WHITE, DRAWS);
+			}
+			case AXE -> {
+				draw(level, king, "axe");
+				fight.aim = target.position();
+				MagicFx.sigil(level, fight.aim.add(0.0, 0.05, 0.0), (float)AXE_RADIUS, BONE_WHITE, DRAWS);
+			}
+			case WHIP -> {
+				draw(level, king, "whip");
+				fight.aim = flat;
+				MagicFx.stroke(level, feet, feet.add(flat.scale(WHIP_REACH)), (float)WHIP_WIDTH, BONE_WHITE);
+			}
+			case RIP -> {
+				fight.aim = target.position();
+				fight.torn.add(target.getUUID());
+				king.setTarget(target);
+				if (target instanceof ServerPlayer player) {
+					player.sendOverlayMessage(Component.translatable("message.jaymospowers.reef_king.rip").withStyle(net.minecraft.ChatFormatting.DARK_RED));
 				}
 			}
 			default -> {
@@ -321,7 +474,15 @@ public final class ReefKing {
 			ready(king, fight);
 			return;
 		}
-		if (fight.stateTicks < WINDUP) {
+		if (fight.stateTicks < windup(fight.state)) {
+			if (fight.state == AXE && fight.stateTicks >= AXE_LEAPS) {
+				// up, and down where it marked
+				leap(king, fight, aim);
+				return;
+			}
+			if (fight.state == RIP && !ripping(level, king, fight)) {
+				return;
+			}
 			// drawn back: still, rearing, black welling off it
 			king.getNavigation().stop();
 			king.setDeltaMovement(0.0, king.getDeltaMovement().y, 0.0);
@@ -359,12 +520,244 @@ public final class ReefKing {
 				level.playSound(null, king.getX(), king.getY(), king.getZ(), SoundEvents.EVOKER_FANGS_ATTACK, SoundSource.HOSTILE, 2.0F, 0.6F);
 				finish(level, king, fight, hit);
 			}
+			case SWORD -> {
+				Vec3 at = king.position().add(0.0, 1.1, 0.0), side = new Vec3(-aim.z, 0.0, aim.x);
+				boolean hit = false;
+				for (int i = 0; i <= 6; i++) {
+					double turn = Math.toRadians((i / 6.0 - 0.5) * SWORD_ARC);
+					Vec3 way = aim.scale(Math.cos(turn)).add(side.scale(Math.sin(turn)));
+					for (double t = 1.5; t <= SWORD_REACH; t += 1.6) {
+						hit |= strike(level, king, fight, king.position().add(way.scale(t)), 1.6, SWORD_DAMAGE, 0.7, 0.25);
+					}
+				}
+				MagicFx.swing(level, at, aim, side, SWORD_REACH * 0.8, SWORD_ARC, 1.4F, BLACK, 8);
+				MagicFx.swing(level, at, aim, side, SWORD_REACH * 0.9, SWORD_ARC, 0.35F, 0xD91622, 8);
+				king.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+				level.playSound(null, king.getX(), king.getY(), king.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 2.2F, 0.5F);
+				finish(level, king, fight, hit);
+			}
+			case AXE -> {
+				king.setDeltaMovement(0.0, -0.6, 0.0);
+				boolean hit = strike(level, king, fight, aim, AXE_RADIUS, AXE_DAMAGE, 0.6, 0.5);
+				MagicFx.blast(level, aim.add(0.0, 0.3, 0.0), (float)AXE_RADIUS, BLACK);
+				MagicFx.shardBurst(level, aim, 9, (float)AXE_RADIUS, 1.0F, BLACK, 26);
+				king.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+				level.playSound(null, aim.x, aim.y, aim.z, SoundEvents.MACE_SMASH_GROUND_HEAVY, SoundSource.HOSTILE, 2.5F, 0.6F);
+				com.jaymospowers.core.Shakes.around(level, aim, 26.0, 1.3F);
+				finish(level, king, fight, hit);
+			}
+			case WHIP -> {
+				Vec3 feet = king.position();
+				boolean hit = false;
+				for (double t = 1.5; t <= WHIP_REACH; t += 1.0) {
+					// (it hauls: thrown towards him, not away)
+					hit |= strike(level, king, fight, feet.add(aim.scale(t)), WHIP_WIDTH, WHIP_DAMAGE, -WHIP_HAUL, 0.32);
+				}
+				Vec3 hand = feet.add(0.0, king.getBbHeight() * 0.6, 0.0);
+				MagicFx.stroke(level, hand, feet.add(aim.scale(WHIP_REACH)).add(0.0, 0.6, 0.0), new Vec3(0.0, 2.0, 0.0), 0.5F, 0xD91622, 9);
+				MagicFx.stroke(level, hand, feet.add(aim.scale(WHIP_REACH)).add(0.0, 0.6, 0.0), new Vec3(0.0, 1.6, 0.0), 0.9F, BLACK, 9);
+				king.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+				level.playSound(null, king.getX(), king.getY(), king.getZ(), SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.HOSTILE, 2.0F, 0.6F);
+				finish(level, king, fight, hit);
+			}
+			case RIP -> {
+				if (king.getTarget() instanceof ServerPlayer player) {
+					rip(level, king, player);
+				}
+				ready(king, fight);
+			}
 			default -> {
 				strike(level, king, fight, king.position(), DRAW_RADIUS, DRAW_DAMAGE, 0.6, 0.3);
 				MagicFx.ring(level, king.position().add(0.0, 0.8, 0.0), (float)DRAW_RADIUS, BLACK);
 				level.playSound(null, king.getX(), king.getY(), king.getZ(), SoundEvents.SLIME_ATTACK, SoundSource.HOSTILE, 2.0F, 0.4F);
 				// (the draw that catches nobody leaves no opening: it is the one move it can throw safely)
 				finish(level, king, fight, true);
+			}
+		}
+	}
+
+	/** The axe's leap: carried over to where it marked, up and down again. */
+	private static void leap(Mob king, Fight fight, Vec3 aim) {
+		int left = DRAWS - fight.stateTicks;
+		Vec3 to = aim.subtract(king.position());
+		king.getNavigation().stop();
+		king.setDeltaMovement(to.x / Math.max(1, left), left > (DRAWS - AXE_LEAPS) / 2 ? 0.55 : -0.62, to.z / Math.max(1, left));
+		king.needsSync = true;
+		king.fallDistance = 0.0;
+	}
+
+	/** Drawing the symbiote out of its wearer; false when they got away from it. */
+	private static boolean ripping(ServerLevel level, Mob king, Fight fight) {
+		if (!(king.getTarget() instanceof ServerPlayer player) || !player.isAlive() || Downed.isDowned(player) || !WebSymbiote.isBonded(player) || player.distanceTo(king) > RIP_REACH || !king.hasLineOfSight(player)) {
+			ready(king, fight);
+			return false;
+		}
+		king.getLookControl().setLookAt(player);
+		if (fight.stateTicks % 4 == 0) {
+			Vec3 from = player.position().add(0.0, 1.1, 0.0), to = king.position().add(0.0, king.getBbHeight() * 0.6, 0.0);
+			for (int i = 0; i < 3; i++) {
+				MagicFx.stroke(level, from, to, new Vec3(level.getRandom().nextDouble() - 0.5, 0.8, level.getRandom().nextDouble() - 0.5).scale(1.6), 0.18F, BLACK, 6);
+			}
+			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_SQUISH, SoundSource.HOSTILE, 1.2F, 0.4F);
+			com.jaymospowers.core.Shakes.send(player, 0.4F);
+		}
+		return true;
+	}
+
+	/** Off it comes, and into him. */
+	static void rip(ServerLevel level, Mob king, ServerPlayer player) {
+		WebSymbioteState had = WebSymbiote.state(player);
+		if (!had.bonded()) {
+			return;
+		}
+		player.setAttached(HELD, had);
+		WebSymbiote.withdraw(player).discard();
+		player.hurtServer(level, level.damageSources().mobAttack(king), 6.0F);
+		level.sendParticles(net.minecraft.core.particles.ParticleTypes.SQUID_INK, player.getX(), player.getY() + 1.0, player.getZ(), 40, 0.4, 0.8, 0.4, 0.1);
+		MagicFx.blast(level, player.position().add(0.0, 1.0, 0.0), 2.4F, BLACK);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_BLOCK_BREAK, SoundSource.HOSTILE, 1.8F, 0.4F);
+		player.sendOverlayMessage(Component.translatable("message.jaymospowers.reef_king.torn").withStyle(net.minecraft.ChatFormatting.DARK_RED));
+	}
+
+	/** Gives {@code player} back what he tore off them, as it was. */
+	static void giveBack(ServerPlayer player) {
+		WebSymbioteState had = player.removeAttached(HELD);
+		if (had == null || !had.bonded() || WebSymbiote.isBonded(player)) {
+			return;
+		}
+		WebSymbiote.bond(player, player.position(), had.kind());
+		WebSymbiote.set(player, had);
+		player.sendOverlayMessage(Component.translatable("message.jaymospowers.reef_king.back").withStyle(net.minecraft.ChatFormatting.DARK_PURPLE));
+	}
+
+	/** Once a second: whoever he tore from has it back as soon as there's no King up near them, and the star's light goes out in its time. */
+	private static void keep(ServerPlayer player) {
+		if (player.hasAttached(HELD) && player.isAlive()) {
+			boolean near = false;
+			for (Mob king : KINGS) {
+				near |= king.level() == player.level() && king.isAlive() && !king.isRemoved() && !Downed.isDowned(king) && king.distanceTo(player) < SEEN * 2.5;
+			}
+			if (!near) {
+				giveBack(player);
+			}
+		}
+		Long until = player.getAttached(STARRED);
+		if (until != null) {
+			ServerLevel level = player.level();
+			if (level.getGameTime() >= until || !player.isAlive()) {
+				player.removeAttached(STARRED);
+			} else {
+				level.sendParticles(MagicFx.wisp(0xFFD070, 1.2F), player.getX(), player.getY() + 1.0, player.getZ(), 8, 0.4, 0.7, 0.4, 0.03);
+			}
+		}
+	}
+
+	static boolean starred(ServerPlayer player) {
+		return player.getAttachedOrElse(STARRED, 0L) > player.level().getGameTime();
+	}
+
+	/** Somebody has gone down near him: the first of them in a fight gets up again with the star's light in them. */
+	private static void light(ServerPlayer player) {
+		ServerLevel level = player.level();
+		for (Mob king : KINGS) {
+			Fight fight = FIGHTS.get(king);
+			if (fight == null || fight.lit || king.level() != level || !king.isAlive() || king.distanceTo(player) > SEEN) {
+				continue;
+			}
+			fight.lit = true;
+			player.setAttached(STARRED, level.getGameTime() + LIGHT_TICKS);
+			// (in a moment: they're only just going down)
+			RISING.put(player.getUUID(), 12);
+			return;
+		}
+	}
+
+	private static void rise(ServerLevel level, ServerPlayer player) {
+		if (!player.isAlive() || player.isRemoved()) {
+			return;
+		}
+		Downed.undo(level, player);
+		player.setHealth(player.getMaxHealth());
+		player.clearFire();
+		player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, LIGHT_TICKS, 0, false, false));
+		player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, LIGHT_TICKS, 1, false, false));
+		player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.STRENGTH, LIGHT_TICKS, 1, false, false));
+		player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.GLOWING, LIGHT_TICKS, 0, false, false));
+		Vec3 at = player.position();
+		MagicFx.blast(level, at.add(0.0, 1.0, 0.0), 5.0F, 0xFFD070);
+		MagicFx.ring(level, at.add(0.0, 0.2, 0.0), 9.0F, 0xFFF0C8);
+		MagicFx.beam(level, com.jaymospowers.power.web.reef.ReefLand.belly(at) ? com.jaymospowers.power.web.reef.ReefLand.STAR : at.add(0.0, 40.0, 0.0), at, 0.6F, 0xFFD070, 30);
+		level.playSound(null, at.x, at.y, at.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 2.0F, 1.2F);
+		player.sendOverlayMessage(Component.translatable("message.jaymospowers.reef_king.starred").withStyle(net.minecraft.ChatFormatting.GOLD));
+	}
+
+	// ---- its plate ---------------------------------------------------------------------------------------------------
+
+	private static boolean cracks(net.minecraft.world.damagesource.DamageSource source) {
+		return source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE) || source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION) || source.is(net.minecraft.world.damagesource.DamageTypes.SONIC_BOOM)
+			|| source.getEntity() instanceof ServerPlayer player && (starred(player) || player.getMainHandItem().is(com.jaymospowers.power.zfighter.fuel.PodFuel.STAR_PIECE));
+	}
+
+	/** The plate splits and falls off it. */
+	private static void crack(ServerLevel level, Mob king, Fight fight) {
+		fight.bare = fight.frenzy ? PLATE_BACK_FRENZY : PLATE_BACK;
+		if (!fight.plated) {
+			return;
+		}
+		fight.plated = false;
+		king.removeEffect(net.minecraft.world.effect.MobEffects.RESISTANCE);
+		Vec3 at = king.position().add(0.0, king.getBbHeight() * 0.5, 0.0);
+		MagicFx.shardBurst(level, at, 12, 3.0F, 0.8F, BLACK, 30);
+		MagicFx.ring(level, at, 3.0F, 0xFFB060);
+		level.playSound(null, at.x, at.y, at.z, SoundEvents.SHIELD_BREAK.value(), SoundSource.HOSTILE, 2.5F, 0.5F);
+	}
+
+	/** A loud noise at {@code pos}, heard {@code range} blocks off: his plate can't bear one. */
+	static void heard(ServerLevel level, Vec3 pos, double range) {
+		for (Mob king : new ArrayList<>(KINGS)) {
+			Fight fight = FIGHTS.get(king);
+			if (fight != null && fight.plated && king.level() == level && king.position().distanceToSqr(pos) <= range * range) {
+				crack(level, king, fight);
+			}
+		}
+	}
+
+	/** Keeps the plate on, or off until it closes again; starlight and burning keep it open. */
+	private static void plate(ServerLevel level, Mob king, Fight fight) {
+		if (king.tickCount % 5 == 0) {
+			boolean lit = king.isOnFire() || ReefWorld.is(level) && king.position().add(0.0, 2.0, 0.0).distanceTo(com.jaymospowers.power.web.reef.ReefLand.STAR) < STARLIT;
+			for (ItemEntity piece : level.getEntitiesOfClass(ItemEntity.class, king.getBoundingBox().inflate(PIECE_NEAR), piece -> piece.getItem().is(com.jaymospowers.power.zfighter.fuel.PodFuel.STAR_PIECE))) {
+				if (!lit && fight.plated) {
+					piece.getItem().shrink(1);
+					if (piece.getItem().isEmpty()) {
+						piece.discard();
+					}
+					MagicFx.blast(level, piece.position(), 3.0F, 0xFFD070);
+					lit = true;
+				}
+			}
+			if (lit) {
+				crack(level, king, fight);
+			}
+		}
+		if (!fight.plated && --fight.bare <= 0 && fight.state != STAGGER) {
+			fight.plated = true;
+			MagicFx.ring(level, king.position().add(0.0, 1.0, 0.0), 2.2F, BLACK);
+			level.playSound(null, king.getX(), king.getY(), king.getZ(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), SoundSource.HOSTILE, 2.0F, 0.5F);
+		}
+		if (fight.plated && king.tickCount % 20 == 0) {
+			king.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 60, PLATE, false, false));
+		}
+		if (fight.bar != null) {
+			fight.bar.setColor(fight.plated ? BossEvent.BossBarColor.WHITE : BossEvent.BossBarColor.RED);
+		}
+	}
+
+	/** The great drake he's on has been hurt. */
+	static void mountHurt(GreatDrake drake, float taken) {
+		for (Fight fight : FIGHTS.values()) {
+			if (fight.state == RIDE && fight.ride.drake == drake) {
+				fight.ride.hurt += taken;
 			}
 		}
 	}
@@ -446,6 +839,11 @@ public final class ReefKing {
 		FIGHTS.remove(king);
 		if (fight.bar != null) {
 			fight.bar.removeAllPlayers();
+		}
+		fight.ride.end(king);
+		king.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+		for (ServerPlayer player : level.players()) {
+			giveBack(player);
 		}
 		king.removeAttached(KING);
 		king.setNoAi(false);
