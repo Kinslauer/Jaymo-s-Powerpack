@@ -1,6 +1,7 @@
 package com.jaymospowers.power.zfighter.farwatch.hold;
 
 import com.jaymospowers.JaymosPowers;
+import com.mojang.authlib.GameProfile;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.farwatch.hold.HoldPlan.Spot;
@@ -13,6 +14,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
+import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import com.jaymospowers.power.zfighter.PatrolLaw;
 import com.jaymospowers.power.zfighter.PatrolSquad;
@@ -310,21 +313,23 @@ public final class HoldTests {
 			hold.getChunkAt(BlockPos.containing(FarwatchHold.at(HoldSickBay.bed(i))));
 			check(helper, hold.noCollision(AABB.ofSize(FarwatchHold.at(HoldSickBay.bed(i)).add(0.0, 0.95, 0.0), 0.6, 1.8, 0.6)), "there's no room by bed %s", i);
 		}
-		final ServerPlayer one = helper.makeMockServerPlayerInLevel(), other = helper.makeMockServerPlayerInLevel();
-		FarwatchHold.put(one, new Spot(-4.5, HoldPlan.TRAINING + 1.0, 0.5, 0.0F));
-		FarwatchHold.put(other, new Spot(-3.5, HoldPlan.TRAINING + 1.0, 0.5, 0.0F));
+		final ServerPlayer one = FakePlayer.get(hold, new GameProfile(UUID.randomUUID(), "SparOne")), other = FakePlayer.get(hold, new GameProfile(UUID.randomUUID(), "SparOther"));
+		final Vec3 floor = FarwatchHold.at(new Spot(-4.5, HoldPlan.TRAINING + 1.0, 0.5, 0.0F));
+		hold.getChunkAt(BlockPos.containing(floor));
+		one.setPos(floor.x, floor.y, floor.z);
+		other.setPos(floor.x + 1.0, floor.y, floor.z);
 		check(helper, HoldSpar.on(one) && HoldSpar.on(other), "they should be on the training floor, not at %s", one.position());
-		helper.runAfterDelay(80, () -> {
-			final float health = other.getHealth();
-			other.hurtServer(hold, hold.damageSources().playerAttack(one), 9.0F);
-			check(helper, other.getHealth() == health && HoldSpar.touches(one, other) == 1 && HoldSpar.touches(other, one) == 0, "it should be a touch and nothing worse: %s health, %s touches",
-				other.getHealth(), HoldSpar.touches(one, other));
-			HoldSickBay.carried(hold, one);
-			check(helper, one.getY() - HoldLand.BASE > HoldPlan.UPPER && one.getX() > 38.0, "they should come round in the sick bay, not at %s", one.position());
-			one.discard();
-			other.discard();
-			helper.succeed();
-		});
+		check(helper, !HoldSpar.hurts(other, hold.damageSources().playerAttack(one), 9.0F), "a blow there shouldn't hurt");
+		check(helper, HoldSpar.touches(one, other) == 1 && HoldSpar.touches(other, one) == 0, "it should be one touch, not %s", HoldSpar.touches(one, other));
+		check(helper, HoldSpar.hurts(other, hold.damageSources().fall(), 9.0F), "a fall still hurts");
+		other.setPos(floor.x, floor.y + 40.0, floor.z);
+		check(helper, HoldSpar.hurts(other, hold.damageSources().playerAttack(one), 9.0F), "and so does a blow anywhere else");
+		final ServerPlayer down = helper.makeMockServerPlayerInLevel();
+		FarwatchHold.put(down, new Spot(0.5, 1.0, -11.5, 0.0F));
+		HoldSickBay.carried(hold, down);
+		check(helper, down.getY() - HoldLand.BASE > HoldPlan.UPPER && down.getX() > 38.0, "they should come round in the sick bay, not at %s", down.position());
+		down.discard();
+		helper.succeed();
 	}
 
 	private static ItemStack item(final String id) {

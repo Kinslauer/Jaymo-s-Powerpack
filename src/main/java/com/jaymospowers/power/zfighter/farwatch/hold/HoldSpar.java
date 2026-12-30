@@ -82,13 +82,16 @@ public final class HoldSpar {
 	}
 
 	static void init() {
-		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
-			if (!(source.getEntity() instanceof LivingEntity by) || by == entity || !on(entity) || !(entity instanceof ServerPlayer) && !partner(entity)) {
-				return true;
-			}
-			touch((ServerLevel) entity.level(), by, entity, source, amount);
-			return false;
-		});
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register(HoldSpar::hurts);
+	}
+
+	/** Whether what {@code source} does to {@code entity} hurts them: not a blow on the training floor, which is a touch instead. */
+	static boolean hurts(LivingEntity entity, DamageSource source, float amount) {
+		if (!(source.getEntity() instanceof LivingEntity by) || by == entity || !on(entity) || !(entity instanceof ServerPlayer) && !partner(entity)) {
+			return true;
+		}
+		touch((ServerLevel) entity.level(), by, entity, source, amount);
+		return false;
 	}
 
 	static void forget() {
