@@ -128,6 +128,15 @@ public final class BlackShellTests {
 	}
 
 	@GameTest
+	public void theHoleIsOpenInItsMiddleAndShutsAtNight(final GameTestHelper helper) {
+		final ShellHoles.Hole hole = new ShellHoles.Hole(100, -40, ShellHoles.REACH, 1000L, 9000L);
+		check(helper, hole.open(100.0, -40.0, 1000.0) == 0.0F && hole.open(100.0, -40.0, 1500.0) == 1.0F, "it should open, and not all at once");
+		check(helper, hole.open(100.0 + ShellHoles.REACH - 2.0, -40.0, 1500.0) == 1.0F && hole.open(100.0 + ShellHoles.REACH + 40.0, -40.0, 1500.0) == 0.0F, "over the town and no farther");
+		check(helper, hole.open(100.0, -40.0, 8950.0) < 1.0F && hole.open(100.0, -40.0, 9000.0) == 0.0F, "and be shut at night");
+		helper.succeed();
+	}
+
+	@GameTest
 	public void aBigFireDrawsHisDrakes(final GameTestHelper helper) {
 		final ServerLevel level = helper.getLevel();
 		final BlockPos at = helper.absolutePos(new BlockPos(3, 1, 3));

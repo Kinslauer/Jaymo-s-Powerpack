@@ -14,3 +14,5 @@ His note on the star's host: "this can give a non solmeri their power and gravit
 ## Patches
 
 1. **One thing more each night** (`ShellThings`), **light brings the drakes** (`ShellLight`), **he takes animals too** (`ShellBeasts`).
+2. **Ring a hole in the sky** (`ShellHoles`): by day, the bell of a town with a court wizard's ward (Kingdoms' `CreeperWard`) opens real daylight over it
+   till night. Op test: `/blackshell hole`.
