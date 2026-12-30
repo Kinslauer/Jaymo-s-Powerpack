@@ -1,5 +1,5 @@
 ---
-status: running
+status: stalled
 task: Divided land (Warzone picks) with the Spared and its suns
 branch: claude/divided-land-*
 with: 
@@ -26,3 +26,4 @@ with a list and the west with two rules. All 21 Warzone rows, less the friend th
 - Answers differ from Picklists/Warzone-CivilWar-Plan.md: both laws can reach rulers at home; a silence lasts until cured
   (Solmeri and the Xeno-Band spared); only one device; no craftable one.
 - Small PRs, one per piece, each named claude/divided-land-<piece>.
+- 2026-12-29 19:05 No sign of work for 30 min: marked stalled (whoever ran it stopped).
