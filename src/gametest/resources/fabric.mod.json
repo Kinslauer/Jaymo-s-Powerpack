@@ -138,6 +138,7 @@
 			"com.jaymospowers.power.zfighter.farshore.land.LandHandTests",
 			"com.jaymospowers.power.zfighter.farshore.wakes.LongboneDigTests",
 			"com.jaymospowers.power.zfighter.farshore.wakes.LongboneShelterTests",
+			"com.jaymospowers.power.zfighter.farshore.wakes.LongboneSplinterTests",
 			"com.jaymospowers.power.zfighter.farshore.town.ShoreTongueTests",
 "com.jaymospowers.power.zfighter.farshore.ShoreTownTests",
 			"com.jaymospowers.power.zfighter.farshore.life.ShoreLifeTests",
