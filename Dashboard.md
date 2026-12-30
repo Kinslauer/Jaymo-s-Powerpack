@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-29 22:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-29 22:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,9 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4501 the Farwatch's hold: the land of it (Powers, 2026-12-30)
+- [ ] #4499 Fires: kindling, and torches from a stick (Powers, 2026-12-30)
+- [ ] #4498 Wreaths: fighting ships in deep space (Powers, Kingdoms, 2026-12-30)
 - [ ] #4497 Web shooters: four more shapes, each in any dye (Powers, 2026-12-30)
 - [ ] #4496 Wreaths: a mask for each suit (Powers, Kingdoms, 2026-12-30)
 - [ ] #4495 Costume Table: a long coat and a wide-brimmed hat (Powers, 2026-12-30)
@@ -81,10 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4418 past days - older days are thinned when it's all full (Powers, 2026-12-29)
 - [ ] #4417 the Solmeri's charged punch lands where you aim (Powers, 2026-12-29)
 - [ ] #4416 past days - the Tinkerer's long years (Powers, Kingdoms, 2026-12-29)
-- [ ] #4415 past days - the night of the long defence (Powers, Kingdoms, 2026-12-29)
-- [ ] #4414 past days - the ruined city on the ring (Powers, 2026-12-29)
-- [ ] #4413 past days - the Candlehall, at the end of time (Powers, Kingdoms, 2026-12-29)
-- …and 1683 older ones.
+- …and 1686 older ones.
 
 ## Health
 
