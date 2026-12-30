@@ -221,6 +221,10 @@ public final class ZFighterNpcs {
 				// one of a falling world's champions, there or down here
 				return true;
 			}
+			if (com.jaymospowers.power.zfighter.farwatch.hold.HoldCrowd.talk(player, npc)) {
+				// somebody who works in the Farwatch's hold
+				return true;
+			}
 			if (com.jaymospowers.power.zfighter.farwatch.PatrolCells.talk(player, npc)) {
 				// somebody in the Patrol's cells
 				return true;

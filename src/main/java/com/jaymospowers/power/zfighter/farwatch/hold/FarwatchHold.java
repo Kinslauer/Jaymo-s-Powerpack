@@ -2,6 +2,7 @@ package com.jaymospowers.power.zfighter.farwatch.hold;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.power.zfighter.SpaceFlight;
+import com.jaymospowers.power.zfighter.incursion.Incursion;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -39,11 +40,13 @@ public final class FarwatchHold {
 		ServerTickEvents.END_SERVER_TICK.register(FarwatchHold::tick);
 		Fold.init();
 		HoldMenu.init();
+		HoldCrowd.init();
 		UseBlockCallback.EVENT.register(FarwatchHold::used);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			HoldLift.forget();
 			HoldGuide.forget();
 			HoldDoors.forget();
+			HoldCrowd.forget();
 		});
 	}
 
@@ -102,6 +105,9 @@ public final class FarwatchHold {
 
 	/** There's no way out over the edge: a fold comes back on itself. */
 	private static void tick(MinecraftServer server) {
+		if (server.getLevel(LEVEL) instanceof ServerLevel hold) {
+			HoldCrowd.tick(hold, server.getTickCount(), Incursion.falling(server));
+		}
 		if (server.getLevel(LEVEL) instanceof ServerLevel hold && !hold.players().isEmpty()) {
 			HoldLift.tick(hold, server.getTickCount());
 			HoldGuide.tick(hold, server.getTickCount());

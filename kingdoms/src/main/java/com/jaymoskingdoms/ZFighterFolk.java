@@ -142,6 +142,7 @@ public final class ZFighterFolk {
 		Map.entry(JoinedFolk.TAG, JoinedFolk.KIND),
 		Map.entry(FallingFolk.TAG, FallingFolk.KIND),
 		Map.entry(PastFolk.TAG, PastFolk.KIND),
+		Map.entry(HoldFolk.TAG, HoldFolk.KIND),
 		Map.entry(ShoreTownFolk.TAG, ShoreTownFolk.KIND),
 		Map.entry(SparedPeople.TAG, SparedPeople.KIND),
 		Map.entry(WrothSoul.TWIN_TAG, WrothSoul.TWIN_KIND),
@@ -431,7 +432,7 @@ public final class ZFighterFolk {
 			|| mob.entityTags().contains(TINKERER_ROAD_TAG) || mob.entityTags().contains(BioFarmhand.TAG)
 			|| mob.entityTags().contains(PowersCompat.LED_TAG) || mob.entityTags().contains(DEMON_TAG) || mob.entityTags().contains(SOLMERI_TAG)
 			|| mob.entityTags().contains(FarwatchFolk.TAG) || mob.entityTags().contains(WrothFolk.TAG) || mob.entityTags().contains(WrothSoul.TWIN_TAG) || mob.entityTags().contains(WrothFolk.DEFENDER_TAG)
-			|| mob.entityTags().contains(JoinedFolk.TAG) || mob.entityTags().contains(FallingFolk.TAG) || mob.entityTags().contains(PastFolk.TAG) || mob.entityTags().contains(SparedPeople.TAG)) {
+			|| mob.entityTags().contains(JoinedFolk.TAG) || mob.entityTags().contains(FallingFolk.TAG) || mob.entityTags().contains(PastFolk.TAG) || mob.entityTags().contains(HoldFolk.TAG) || mob.entityTags().contains(SparedPeople.TAG)) {
 			// (0.7.348) an Omen's pilot: Powers walks them to whoever they're curious about, and has them look
 			// ((0.7.359) a patrolman: Powers walks them round the town and into fights)
 			// ((0.7.446) the band hunter: Powers walks him down his prey, and off once he's beaten)
@@ -484,7 +485,7 @@ public final class ZFighterFolk {
 		// (an Omen's pilot keeps MCA's own clothes: no outfits of ours; a trooper's are under the Rig)
 		return kind == null ? null : PILOT_KIND.equals(kind) || TROOPER_KIND.equals(kind) || ANDROID_KIND.equals(kind)
 			|| BioFarmhand.KIND.equals(kind) || SOUL_KIND.equals(kind) || DEMON_KIND.equals(kind) || FarwatchFolk.KIND.equals(kind) || WrothFolk.KIND.equals(kind) || WrothSoul.TWIN_KIND.equals(kind) || WrothFolk.DEFENDER_KIND.equals(kind)
-			|| JoinedFolk.KIND.equals(kind) || FallingFolk.KIND.equals(kind) || PastFolk.KIND.equals(kind) || SparedPeople.KIND.equals(kind) ? List.of()
+			|| JoinedFolk.KIND.equals(kind) || FallingFolk.KIND.equals(kind) || PastFolk.KIND.equals(kind) || HoldFolk.KIND.equals(kind) || SparedPeople.KIND.equals(kind) ? List.of()
 			: PATROL_KIND.equals(kind) ? PatrolUniforms.of(e) : Uniforms.zfighter(kind);
 	}
 
