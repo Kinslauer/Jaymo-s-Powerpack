@@ -254,11 +254,16 @@ public final class SparedEnd {
 
 	/** Saplings in the crater, for those who were promised them: once, when there's somebody near enough for there to be ground there. */
 	private static void plant(ServerLevel level, Country land) {
-		if (!SparedFaces.promised(level) || SparedBook.read(level).getBooleanOr(PLANTED, false) || !level.isLoaded(land.at(Place.UNDER))) {
+		if (!SparedFaces.promised(level) || SparedBook.read(level).getBooleanOr(PLANTED, false)) {
 			return;
 		}
 		int in = 0;
 		BlockPos middle = land.at(Place.UNDER);
+		// (all the ground they could go in, and a block past it: one set by ground still being made waits for it)
+		int out = (int) Math.ceil(6.0 + TREES * 3 * 0.7) + 2;
+		if (!com.jaymoskingdoms.Loaded.made(level, middle.offset(-out, 0, -out), middle.offset(out, 0, out))) {
+			return;
+		}
 		for (int i = 0; i < TREES * 3 && in < TREES; i++) {
 			double a = i * 2.4, r = 6.0 + i * 0.7;
 			BlockPos at = SparedFolk.top(level, middle.getX() + Math.cos(a) * r, middle.getZ() + Math.sin(a) * r);

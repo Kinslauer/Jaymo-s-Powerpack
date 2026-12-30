@@ -4222,6 +4222,32 @@ public final class PowersCompat {
 		}
 	}
 
+	/** Powers' {@code Downed.undo(ServerLevel, LivingEntity)}. */
+	private static java.lang.invoke.@Nullable MethodHandle downedUndo;
+	private static boolean lookedForUndo;
+
+	/** A downed {@code entity} is up and never was down: whatever they'd bled, and with nothing that could keep them there; nothing without Powers. */
+	public static void undown(net.minecraft.server.level.ServerLevel level, net.minecraft.world.entity.LivingEntity entity) {
+		if (!lookedForUndo) {
+			lookedForUndo = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					downedUndo = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.wounds.Downed"), "undo",
+						java.lang.invoke.MethodType.methodType(void.class, net.minecraft.server.level.ServerLevel.class,
+							net.minecraft.world.entity.LivingEntity.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' Downed.undo (older Powers?)", e);
+				}
+			}
+		}
+		try {
+			if (downedUndo != null) {
+				downedUndo.invoke(level, entity);
+			}
+		} catch (Throwable ignored) {
+		}
+	}
+
 	/** Powers' {@code ZFighterDemonHome.trial(ServerPlayer, int, boolean)}. */
 	private static java.lang.invoke.@Nullable MethodHandle demonTrial;
 	private static boolean lookedForDemonTrial;
@@ -10333,7 +10359,7 @@ public final class PowersCompat {
 	private static java.lang.invoke.@Nullable MethodHandle patrolHandedOver;
 	private static boolean lookedForPatrol;
 
-	/** {@code player} handed {@code crook} over to a ruler: with Jaymo's Powers, a Galactic Patrol officer's arrest. */
+	/** {@code player} handed {@code crook} over to a ruler: with Jaymo's Powers, a Farwatch's Patrol officer's arrest. */
 	public static void patrolHandedOver(net.minecraft.server.level.ServerPlayer player, net.minecraft.world.entity.LivingEntity crook) {
 		if (!lookedForPatrol) {
 			lookedForPatrol = true;
