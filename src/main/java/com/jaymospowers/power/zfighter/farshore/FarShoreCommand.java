@@ -5,6 +5,7 @@ import com.jaymospowers.power.zfighter.farshore.wakes.LongboneDig;
 import com.jaymospowers.power.zfighter.farshore.wakes.LongboneRun;
 import com.jaymospowers.power.zfighter.farshore.wakes.LongboneShelter;
 import com.jaymospowers.power.zfighter.farshore.wakes.LongboneSplinter;
+import com.jaymospowers.power.zfighter.farshore.wakes.LongboneTurn;
 import com.jaymospowers.power.zfighter.farwatch.ShoreWatch;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -72,6 +73,7 @@ final class FarShoreCommand {
 					c.getSource().sendFailure(Component.literal("Stand at Longbone's dig (/farshore dig), and not while it's waking or anything else is going on there."));
 					return 0;
 				}))
+				.then(Commands.literal("turn").executes(c -> LongboneTurn.shows(c.getSource().getPlayerOrException()) ? 1 : 0))
 				.then(Commands.literal("lay").executes(c -> {
 					LongboneDig.layAnyway();
 					c.getSource().sendSuccess(() -> Component.literal("Longbone's dig is laid over whatever stands there, while somebody's near enough for it to be loaded."), true);
