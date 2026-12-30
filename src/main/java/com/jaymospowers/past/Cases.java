@@ -8,7 +8,9 @@ import com.jaymospowers.power.arsenal.ArsenalStanding;
 import com.jaymospowers.power.chrono.future.FutureGuns;
 import com.jaymospowers.power.zfighter.ZFighterKingdoms;
 import com.jaymospowers.power.zfighter.ZFighterPatrol;
+import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.farwatch.FarwatchJoining;
+import com.jaymospowers.power.zfighter.farwatch.FarwatchTrial;
 import com.jaymospowers.power.zfighter.others.WayOut;
 import com.jaymospowers.power.zfighter.others.WorldDoors;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -71,18 +73,28 @@ import org.jspecify.annotations.Nullable;
  * <li>{@link Kind#HIDES}: somebody from another world gone to ground where a player walked, on a day gone by. Find them, and beat them.</li>
  * <li>{@link Kind#LEFT}: something from another time in a chest there. Get it out of the day before somebody finds it.</li>
  * <li>{@link Kind#WORLDS}: somebody hiding likewise, on another world you know, today.</li>
+ * <li>{@link Kind#HOME}: somebody the Patrol wants gone to ground near where you last stood on the Overworld, today: what a Rookie or an Officer
+ * of theirs is given.</li>
  * <li>{@link Kind#SELF}: the evil you from the Wroth goes back to the first day your bed stood where it stands, to burn the house round it. Beat
  * them, and what they did there is undone. Fall, or leave them to it, and it's real today ({@link PastChanges}).</li>
  * </ul>
+ * The Farwatch's Patrol work off the same board ({@link #may}): from Sergeant up they're given days and other worlds too, with a gate stood up for
+ * them ({@link #way}), and every case closed counts toward their rank as an arrest does ({@link ZFighterPatrol#caseClosed}).
+ * <p>
  * Closing them earns promotions ({@link #RANKS}): more days on the Waydial's second ring, and more later. A case left alone waits; nothing
  * happens to anybody who isn't there.
  */
 public final class Cases {
 	public enum Kind {
-		HIDES, LEFT, WORLDS, SELF;
+		HIDES, LEFT, WORLDS, SELF, HOME;
 
 		String key() {
 			return this.name().toLowerCase(java.util.Locale.ROOT);
+		}
+
+		/** Whether it's about somebody who's there today, not on a day gone by. */
+		boolean today() {
+			return this == WORLDS || this == HOME;
 		}
 	}
 
@@ -95,6 +107,10 @@ public final class Cases {
 	private static final double STARTS = 64.0, FOUND = 9.0, HOUSE = 12.0;
 	/** How far off, on another world, from where you last stood. */
 	private static final int OFF_LEAST = 50, OFF_MOST = 130;
+	/** From this rank of the Patrol (Sergeant) they're given days and other worlds. */
+	static final int SERGEANT = 2;
+	/** A gate for a case comes out this far from it (blocks). */
+	private static final double GATE_OFF = 40.0;
 	/** How long till something left in the wrong time is found, once you're near it (ticks). */
 	private static final int FINDS = 6000;
 	/** How tough and how hard-hitting whoever's hiding is, and what each promotion adds. */
@@ -183,6 +199,16 @@ public final class Cases {
 		return REACH[rank(player)];
 	}
 
+	/** Whether {@code player} works cases at all: they're one of the Farwatch, or of its Patrol; and not one a realm wants. */
+	public static boolean may(ServerPlayer player) {
+		return (FarwatchJoining.joined(player) || ZFighterPatrol.member(player)) && !(ZFighterPatrol.member(player) && ZFighterPatrol.wanted(player));
+	}
+
+	/** Whether {@code player} may be given days gone by, and other worlds. */
+	private static boolean far(ServerPlayer player) {
+		return FarwatchJoining.joined(player) || ZFighterPatrol.standing(player) >= SERGEANT;
+	}
+
 	private static ResourceKey<Level> realm(Case one) {
 		return ResourceKey.create(Registries.DIMENSION, Identifier.parse(one.realm()));
 	}
@@ -200,14 +226,20 @@ public final class Cases {
 		RandomSource random = player.getRandom();
 		int last = PastDays.today() - 1, reach = reach(player), first = Math.max(PastDays.first(), reach == 0 ? Integer.MIN_VALUE : last + 1 - reach);
 		List<CompletableFuture<@Nullable Case>> all = new ArrayList<>();
-		if (first <= last) {
+		boolean far = far(player);
+		if (far && first <= last) {
 			all.add(walked(player, Kind.HIDES, PastDays.near(random.nextIntBetweenInclusive(first, last)), random.nextInt()));
 			all.add(walked(player, Kind.LEFT, PastDays.near(random.nextIntBetweenInclusive(first, last)), random.nextInt()));
 			if (rank(player) > 0) {
 				all.add(house(player, first));
 			}
 		}
-		all.add(CompletableFuture.completedFuture(elsewhere(player, random)));
+		if (far) {
+			all.add(CompletableFuture.completedFuture(elsewhere(player, random)));
+		}
+		for (int i = ZFighterPatrol.standing(player) < 0 ? 2 : far ? 1 : 0; i < 2; i++) {
+			all.add(CompletableFuture.completedFuture(home(player, Level.OVERWORLD, random)));
+		}
 		return CompletableFuture.allOf(all.toArray(CompletableFuture[]::new)).handleAsync((done, failed) -> {
 			List<Case> cases = new ArrayList<>();
 			for (var one : all) {
@@ -269,17 +301,26 @@ public final class Cases {
 		if (worlds.isEmpty()) {
 			return null;
 		}
-		ResourceKey<Level> realm = worlds.get(random.nextInt(worlds.size()));
-		Vec3 near = WorldDoors.stood(player, realm);
+		return off(player, Kind.WORLDS, worlds.get(random.nextInt(worlds.size())), random);
+	}
+
+	/** One on {@code realm}, today, near where {@code player} is or last stood there. */
+	private static Case home(ServerPlayer player, ResourceKey<Level> realm, RandomSource random) {
+		return off(player, Kind.HOME, realm, random);
+	}
+
+	private static Case off(ServerPlayer player, Kind kind, ResourceKey<Level> realm, RandomSource random) {
+		Vec3 stood = Stacked.realm(player) == realm ? player.position() : WorldDoors.stood(player, realm);
+		Vec3 near = stood != null ? stood : Vec3.atBottomCenterOf(player.level().getServer().overworld().getRespawnData().pos());
 		double a = random.nextDouble() * Math.PI * 2.0;
 		int off = random.nextIntBetweenInclusive(OFF_LEAST, OFF_MOST);
-		return new Case(Kind.WORLDS, PastVisits.NONE, realm.identifier().toString(), BlockPos.containing(near.x + Math.cos(a) * off, near.y, near.z + Math.sin(a) * off));
+		return new Case(kind, PastVisits.NONE, realm.identifier().toString(), BlockPos.containing(near.x + Math.cos(a) * off, near.y, near.z + Math.sin(a) * off));
 	}
 
 	/** {@code player} takes the {@code index}th on the board, or, for -1, gives back the one they're on. */
 	static void take(ServerPlayer player, int index) {
 		Desk desk = desk(player);
-		if (!FarwatchJoining.joined(player) || index >= desk.board().size()) {
+		if (!may(player) || index >= desk.board().size()) {
 			return;
 		}
 		stops(player, false);
@@ -290,14 +331,85 @@ public final class Cases {
 		Case one = desk.board().get(index);
 		List<Case> left = new ArrayList<>(desk.board());
 		left.remove(index);
-		desk.on().ifPresent(left::add);
-		player.setAttached(DESK, new Desk(desk.closed(), Optional.of(one), List.copyOf(left), desk.since()));
+		on(player, one, left);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1.0F, 0.8F);
 		say(player, title(one), ChatFormatting.GOLD);
 	}
 
-	static Component title(Case one) {
-		return one.kind() == Kind.WORLDS ? Component.translatable("case.jaymospowers.worlds", WorldDoors.name(one.realm())) : Component.translatable("case.jaymospowers." + one.kind().key(), one.day());
+	/** {@code player} is on {@code one}, with {@code left} on the board, and whatever they were on before. */
+	private static void on(ServerPlayer player, Case one, List<Case> left) {
+		Desk desk = desk(player);
+		List<Case> board = new ArrayList<>(left);
+		desk.on().ifPresent(board::add);
+		player.setAttached(DESK, new Desk(desk.closed(), Optional.of(one), List.copyOf(board), desk.since()));
+	}
+
+	/** Whether a gate can be stood up to the case {@code player} is on: to its day, or its world. */
+	static boolean hasWay(ServerPlayer player, Case one) {
+		return one.kind() != Kind.HOME && far(player) && !PastVisits.in(player);
+	}
+
+	/** A round gate beside {@code player} to where their case is: to the day it's on, near the place, or to another world. */
+	public static void way(ServerPlayer player) {
+		Case one = desk(player).on().orElse(null);
+		if (one == null || !may(player) || !hasWay(player, one)) {
+			return;
+		}
+		ArsenalStanding.End near = null;
+		for (int i = 0; i < 4 && near == null; i++) {
+			near = ArsenalStanding.near(player, player.getYRot() + 90.0F * i);
+		}
+		if (near == null) {
+			say(player, Component.translatable("message.jaymospowers.world_door.no_room"), ChatFormatting.GOLD);
+			return;
+		}
+		if (one.kind() == Kind.WORLDS) {
+			WorldDoors.open(player, realm(one), near);
+			return;
+		}
+		double a = player.getRandom().nextDouble() * Math.PI * 2.0;
+		Vec3 at = Vec3.atBottomCenterOf(one.at()).subtract(0.0, 16.0 * PastLand.shift(player.level().getServer().overworld()), 0.0),
+			want = at.add(Math.cos(a) * GATE_OFF, 0.0, Math.sin(a) * GATE_OFF);
+		// (only where somebody had been by then is there any land)
+		if (!PastDays.found(ChunkPos.pack(Mth.floor(want.x) >> 4, Mth.floor(want.z) >> 4), one.day())) {
+			want = at;
+		}
+		if (!PastVisits.gate(player, near, one.day(), want)) {
+			say(player, Component.translatable("message.jaymospowers.past.busy"), ChatFormatting.GOLD);
+			return;
+		}
+		player.level().playSound(null, near.pos().x, near.pos().y, near.pos().z, SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 1.0F, 0.6F);
+		player.level().playSound(null, near.pos().x, near.pos().y, near.pos().z, SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 1.0F, 0.6F);
+		say(player, Component.translatable("message.jaymospowers.past.opens", one.day()), ChatFormatting.GOLD);
+	}
+
+	/**
+	 * {@code player} is on a case fit to be watched on ({@code farwatch.FarwatchTrial}): somebody gone to ground on one of the last days, with the gate
+	 * to it stood up; or, with no day to go to, somebody near where they are now. The case, on the server's thread.
+	 */
+	public static CompletableFuture<Case> trial(ServerPlayer player) {
+		int last = PastDays.today() - 1, first = Math.max(PastDays.first(), last + 1 - REACH[0]);
+		CompletableFuture<@Nullable Case> found = first > last || PastVisits.in(player) ? CompletableFuture.completedFuture(null)
+			: walked(player, Kind.HIDES, PastDays.near(player.getRandom().nextIntBetweenInclusive(first, last)), player.getRandom().nextInt());
+		return found.exceptionally(failed -> null).thenApplyAsync(past -> {
+			ResourceKey<Level> realm = Stacked.realm(player);
+			Case one = past != null ? past : home(player, realm == SpaceFlight.DEEP_SPACE ? Level.OVERWORLD : realm, player.getRandom());
+			stops(player, false);
+			on(player, one, desk(player).board());
+			if (past != null) {
+				way(player);
+			}
+			return one;
+		}, player.level().getServer());
+	}
+
+	/** Whether {@code player} is on {@code one} still. */
+	public static boolean on(ServerPlayer player, Case one) {
+		return desk(player).on().filter(one::equals).isPresent();
+	}
+
+	public static Component title(Case one) {
+		return one.kind().today() ? Component.translatable("case.jaymospowers." + one.kind().key(), WorldDoors.name(one.realm())) : Component.translatable("case.jaymospowers." + one.kind().key(), one.day());
 	}
 
 	static Component text(Case one) {
@@ -308,7 +420,7 @@ public final class Cases {
 
 	/** Where {@code one} is, at the heights of the level {@code player} is in; null if they aren't in that day or that world. */
 	private static @Nullable Vec3 here(ServerPlayer player, Case one) {
-		if (one.kind() == Kind.WORLDS) {
+		if (one.kind().today()) {
 			return Stacked.realm(player) == realm(one) ? Vec3.atBottomCenterOf(one.at()) : null;
 		}
 		return PastVisits.in(player) && PastVisits.day(player) == one.day()
@@ -359,7 +471,7 @@ public final class Cases {
 
 	private static Vec3 ground(ServerPlayer player, Case one, Vec3 at) {
 		ServerLevel level = player.level();
-		boolean past = one.kind() != Kind.WORLDS;
+		boolean past = !one.kind().today();
 		MinecraftServer server = level.getServer();
 		int lo = past ? level.getMinY() : Stacked.minY(server, realm(one)), hi = past ? level.getMaxY() + 1 : Stacked.maxY(server, realm(one)) + 1;
 		ArsenalStanding.End end = WayOut.find(level, lo, hi, false, at, player.getRandom().nextFloat() * 360.0F);
@@ -369,7 +481,7 @@ public final class Cases {
 	private static void starts(ServerPlayer player, Going going, Vec3 at) {
 		ServerLevel level = player.level();
 		switch (going.about.kind()) {
-			case HIDES, WORLDS -> {
+			case HIDES, WORLDS, HOME -> {
 				RandomSource random = player.getRandom();
 				Vec3 spot = ground(player, going.about, at);
 				going.who = somebody(() -> KingdomsCompat.call("WrothFolk", "defender",
@@ -557,6 +669,9 @@ public final class Cases {
 		if (going.who != null) {
 			going.who.discard();
 		}
+		if (left) {
+			FarwatchTrial.left(player);
+		}
 		if (left && going.about.kind() == Kind.SELF && going.who != null) {
 			// (what they'd done by then is done)
 			lost(player, "burnt");
@@ -579,13 +694,18 @@ public final class Cases {
 		int before = rank(desk.closed()), after = rank(desk.closed() + 1);
 		player.setAttached(DESK, new Desk(desk.closed() + 1, Optional.empty(), desk.board(), desk.since()));
 		player.giveExperiencePoints(60);
-		if (after > before && after == 2) {
+		boolean joined = FarwatchJoining.joined(player), promoted = joined && after > before;
+		if (promoted && after == 2) {
 			Snuffer.give(player);
 		}
 		ServerLevel level = player.level();
-		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 1.0F, after > before ? 1.4F : 1.0F);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 1.0F, promoted ? 1.4F : 1.0F);
 		level.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.0, player.getZ(), 20, 0.4, 0.8, 0.4, 0.04);
-		say(player, after > before ? Component.translatable("message.jaymospowers.case.promoted." + after) : Component.translatable("message.jaymospowers.case.closed", desk.closed() + 1), ChatFormatting.GOLD);
+		// (and it's an arrest to the Patrol's way of counting, for one of theirs)
+		Component ranked = ZFighterPatrol.caseClosed(player);
+		say(player, promoted ? Component.translatable("message.jaymospowers.case.promoted." + after) : ranked != null ? ranked
+			: Component.translatable("message.jaymospowers.case.closed", desk.closed() + 1), ChatFormatting.GOLD);
+		FarwatchTrial.closed(player);
 	}
 
 	/** Whether {@code who} is somebody a case is about. */
@@ -635,6 +755,7 @@ public final class Cases {
 		CompletableFuture<@Nullable Case> one = switch (kind) {
 			case HIDES, LEFT -> first > last ? CompletableFuture.completedFuture(null) : walked(player, kind, PastDays.near(player.getRandom().nextIntBetweenInclusive(first, last)), player.getRandom().nextInt());
 			case WORLDS -> CompletableFuture.completedFuture(elsewhere(player, player.getRandom()));
+			case HOME -> CompletableFuture.completedFuture(home(player, Level.OVERWORLD, player.getRandom()));
 			case SELF -> house(player, first);
 		};
 		return one.thenApplyAsync(found -> {
