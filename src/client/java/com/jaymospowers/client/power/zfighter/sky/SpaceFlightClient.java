@@ -4,6 +4,7 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.client.power.zfighter.FlightClient;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
+import com.jaymospowers.power.zfighter.dimmet.Dimmet;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
 import com.jaymospowers.power.zfighter.hollow.Hollow;
@@ -69,7 +70,7 @@ public final class SpaceFlightClient {
 	/** The other Overworlds' tears are marked from anywhere on their side. */
 	private static final double OTHERS_SEEN = 20000.0;
 	/** The Hollow's colour, and the Black Reef's. */
-	private static final int HOLLOW_RGB = 0xC8B0FF, REEF_RGB = 0xFF4A3A;
+	private static final int HOLLOW_RGB = 0xC8B0FF, REEF_RGB = 0xFF4A3A, DIMMET_RGB = 0x8E8A98;
 
 	private SpaceFlightClient() {
 	}
@@ -163,6 +164,10 @@ public final class SpaceFlightClient {
 			int[] reef = view.place(Hollow.REEF, Hollow.REEF_RADIUS);
 			if (reef != null) {
 				mark(minecraft, graphics, ZFighterSpace.REEF, REEF_RGB, reef);
+			}
+			int[] dimmet = Dimmet.charted(minecraft.player) ? view.place(Dimmet.CENTRE, Dimmet.RADIUS) : null;
+			if (dimmet != null) {
+				mark(minecraft, graphics, ZFighterSpace.DIMMET, DIMMET_RGB, dimmet);
 			}
 			return;
 		}

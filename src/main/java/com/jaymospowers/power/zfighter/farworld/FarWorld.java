@@ -44,7 +44,7 @@ public enum FarWorld {
 
 	/** Whether it's one of the Far Shore's. */
 	public boolean shore() {
-		return dest >= ZFighterSpace.HALFDAY;
+		return dest >= ZFighterSpace.HALFDAY && dest <= ZFighterSpace.WORKS;
 	}
 
 	/** The first metal as a tool material. */
