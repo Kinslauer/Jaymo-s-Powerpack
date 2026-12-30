@@ -289,8 +289,13 @@
     "jaymospowers:wreck_plating",
     "jaymospowers:hot_weld",
     "jaymospowers:hull_rungs",
+    "jaymospowers:reef_bone",
+    "jaymospowers:reef_hide",
+    "jaymospowers:reef_vein",
+    "jaymospowers:swallowed_star",
     "jaymospowers:root_knot",
     "jaymospowers:heart_cable",
-    "jaymospowers:heart_clamp"
+    "jaymospowers:heart_clamp",
+    "jaymospowers:star_part"
   ]
 }

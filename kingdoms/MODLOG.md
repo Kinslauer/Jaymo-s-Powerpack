@@ -32359,3 +32359,75 @@ Townsfolk on the Overworld now recognize when four worlds have been lost and the
   each player's chunk once a second while there's a war, and one flyer per player at most. Never saved.
 - Second of the divided land's small things that work at home (docs/Divided-Land-Plan.md).
 - Built and game-tested (`ScoutDroneTests`); not played, and its look in the game hasn't been seen.
+
+## 0.27.48 (2026-12-29): the Spared, part 1: the land and what stands on it (#4439)
+
+- **The Spared** is another Overworld (`jaymoskingdoms:spared`): your own hills and rivers, where a falling world was broken overhead
+  and what was left of it came down in a line from north to south. It's made only where you go, and nothing of ours runs while it's empty.
+- **The Fall Line**: craters one into the next, the other world's grey rock, nothing growing, and now and then a piece of its country
+  lying where it fell, upside down.
+- **Seven places** round one middle, near where your own world begins, on dry and fairly level ground: a walled city with one gate to the
+  east, a foundry south of it, a free town with no wall to the west, a field on the line itself for talks, rocks over it, the gate to a
+  prison, and a stair down to a hall under the line. A road runs along the line and another from the free town to the city.
+- Nobody lives there yet: that's the next part.
+- `spared/` (`SparedPlan` where it all is, `SparedLine` the craters and roads, `SparedSites` and `SparedDraw` what's built).
+- Built and tested (`SparedPlanTests`, and drawn on a test server); not played. Op test: `/otherworld spared`.
+
+## 0.27.49 (2026-12-29): Solmeri: three easier ways to land (#4427)
+
+- **Flare**: heading down, let go of Sprint within 8 blocks of the ground and you slow by yourself and end on your feet.
+- **Sink**: hold Sneak in a hover to come down three times as fast, then gently for the last few blocks.
+- **Hard landing**: press Sneak in a fast dive and you stop at the ground in a crouch; it cracks, and whoever is near is hurt and thrown. Without Sneak you still drill in. Anywhere but in a fast dive, Sneak still holds your speed.
+
+## 0.27.50 (2026-12-29): Solmeri: the gold can cover the whole body (#4429)
+
+- The look and the rules for the Solmeri's ultimate: plates over the whole body with their edges alight, the face bare, and dark red bands for a lodestone. Afterwards the arms are bare for a minute.
+- The heritage wheel's All of It stays ten seconds until the ultimate has woken, and is the ultimate after that.
+
+## 0.27.51 (2026-12-29): The Spared, part 2: its people and its two laws (#4441)
+
+- The land that fell on itself has people now: a watch and a clerk at the walled city's gate, townsfolk, the foundry's hands, and the free town's greeter, healer and hunters. Forty at most are awake at once, and only near a player.
+- The two in charge are people you know from home. The east is led by a ruler of yours and the west by one of your smiths, with their names and faces, once you've been near them at home. If you never have, they're strangers.
+- East of the line, the clerk at the gate has you sign the Roll if you've a gift: the guards then leave you be and there's paid work. Refuse, or go about in the city unsigned, and you have 45 seconds before you're wanted; take your name off, or kill one of theirs, and you're wanted there until you sign again.
+- West of it there are two rules. Take them up in the hall and there's work to be done there too. Their hunters come only for somebody gifted who has killed somebody who wasn't, and three good turns call them off.
+- The other you lives there, on the side you didn't join.
+- Built and checked by game tests; not played. Reason only.
+
+## 0.27.52 (2026-12-29): The Fall Line: the gate, the road, the robber and the hunters (#4444)
+
+- The Spared's walled city has machines outside its wall. They shoot anybody the east wants, and anybody gifted without papers who comes at it off the road or over the top, and stop once you're through the gate. A red line shows where one's about to shoot. Tie its arm (string, a lead, a web, ice) and the next shot goes off inside it. Lightning stops one dead.
+- The forged passes sold at home work on the guards there for a day, though a sharp one can spot them.
+- After dark an old seer stands at the gate and looks into your head: they see a gift you never signed for, or that you're the west's, whatever your papers say. The Shut Eye keeps them out. Sometimes they come out with something that wasn't in your head.
+- The border's shut, so each side is short of what the other has. A crate bought on one side sells for much more on the other, three a day, and once a day somebody may be waiting for it on the way over. Hit you and they have it and run; catch them and it's yours again.
+- A gifted robber has the crossroads. Beaten, they give up: walk them to the clerk (worth more alive than dead), to the free town's hall, or let them go.
+- The west's hunters now come for you wherever you are in that land, if you've killed somebody with no gift.
+- Built and checked by game tests; not played. Reason only.
+
+## 0.27.53 (2026-12-29): The Spared: the foundry, the raid on it and the east's drones (#4448)
+
+- The free town will ask you for four pieces of what the east's machines are made of. They're in the foundry's barrels. Go with three of the west's hunters behind you, or take a day's work there under a false name: nobody looks twice at you, unless one of theirs is near enough to see your hand in a barrel. Bring them back and the east's drones stay on the ground for three days.
+- The day's work is real work and pays: four loads of iron from the heap in the yard to the fires in the hall.
+- Whoever runs the foundry has a dead inventor's arms bolted to his back, and they carry him about. They swing at whoever's in front of them and every third time one shoots out and throws you. Break them and he's free of them, and the drones stay down for a week.
+- The east's drones follow anybody who slips over the line without papers. A good look at you brings two of the watch. The core of one says who sent it, and you can throw it back, as at home.
+- Built and checked by game tests; not played. Reason only.
+
+## 0.27.54 (2026-12-29): A ruler at home can take up either of the Spared's laws (#4449)
+
+- Once you've set foot on the Spared, a ruler's town business has "About the gifted here...": tell them about the Roll or the two rules. They take up the one that suits their temper (the gifted never like a list), or either on your word if they think well of you. If you wear the crown, you choose, with anybody of your own realm.
+- Under the Roll the watch asks a gifted stranger's name for the list, the realm's army is a tenth bigger with its gifted called up, and fewer of its people are gifted. Under the two rules more are, and they live openly; a gifted player who kills one of its people who had no gift loses a lot of standing.
+- Realms that take different laws grow tenser every day and can go to war over it. Realms nearby may take one up by themselves.
+- Built and checked by the test server; not played.
+
+## 0.27.55 (2026-12-29): A ruler at home can take up either of the Spared's laws (#4449)
+
+- Once you've set foot on the Spared, a ruler's town business has "About the gifted here...": tell them about the Roll or the two rules. They take up the one that suits their temper (the gifted never like a list), or either on your word if they think well of you. If you wear the crown, you choose, with anybody of your own realm.
+- Under the Roll the watch asks a gifted stranger's name for the list, the realm's army is a tenth bigger with its gifted called up, and fewer of its people are gifted. Under the two rules more are, and they live openly; a gifted player who kills one of its people who had no gift loses a lot of standing.
+- Realms that take different laws grow tenser every day and can go to war over it. Realms nearby may take one up by themselves.
+- Built and checked by the test server; not played.
+
+## 0.27.56 (2026-12-29): The Spared: the talks, the shot and the trail (#4451)
+
+- Once you've done three things for the two sides between them (at least one for each), ask either leader to sit down with the other. They come to the field on the line, by day, when you do, with somebody who lost a son to it. Nobody's touched there.
+- When that one stands up to speak they're shot from the rocks to the west. Stand between them and the rocks and you're hit instead, and they live. Each side is sure it was the other. If nobody asks for the talks for twelve days they're held without you, and it goes the same way.
+- Climb to where it came from for a spent case and a trail of prints, and at the end of it is the one who was paid. They shoot at where you were, so keep moving, and give up when they're nearly beaten. What they have to tell, or what they had in their pocket, goes to both leaders.
+- Built and checked by the test server; not played.

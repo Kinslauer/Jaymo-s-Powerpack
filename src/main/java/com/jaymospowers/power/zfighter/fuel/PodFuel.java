@@ -32,7 +32,7 @@ import net.minecraft.world.level.block.Blocks;
 
 /**
  * (0.18.50, SevTech picks) Fuel grades. Every fuel the pod's tank takes has a grade: 1 is coal, charcoal and coal blocks; 2 is
- * blaze powder and rods and Pod Spirit (the Fuel Still's); 3 is the Cinder Ember, found only on Cinder. Every world needs a grade
+ * blaze powder and rods and Pod Spirit (the Fuel Still's); 3 is the Cinder Ember, found only on Cinder, and a piece of the star in the Black Reef. Every world needs a grade
  * ({@link #NEEDED}); a tank holds the lowest grade that went into it since it was last empty, so one scoop of coal in a grade 2
  * tank drops it to 1 ({@link #mixed}). {@code PodEntity} keeps the number ({@code fuelGrade}), the star map shows what each world
  * needs and greys the ones the tank can't reach, and {@code ZFighterSpace.go} refuses with a line on the action bar.
@@ -43,7 +43,7 @@ import net.minecraft.world.level.block.Blocks;
 public final class PodFuel {
 	// ---- tuning ----
 	/** The grade each world needs, by destination index (moon, Rustfall, Glacia, Cinder, Maw, Verdant, future, the giant's ring, the Black Reef, Solmere). */
-	public static final int[] NEEDED = {1, 2, 2, 2, 3, 2, 3, 2, 3, 3, 3, 3, 3, 3, 3, 3};
+	public static final int[] NEEDED = {1, 2, 2, 2, 3, 2, 3, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3};
 	/** Home needs only this, so nobody is stranded by a poor tank. */
 	public static final int HOME_GRADE = 1;
 	/** A tank filled before grades existed (a Patrol's, a raider's, an old pod block): counts as this. */
@@ -53,12 +53,14 @@ public final class PodFuel {
 	public static final int COAL_BLOCK = 9, BLAZE_ROD = 3, BLAZE_POWDER = 2, COAL = 1, POD_SPIRIT_WORTH = 2, EMBER_WORTH = 4;
 	/** A fuel can (the Fuel Works' coal, tinned): worth this much fuel, grade 1 like the coal it was. Blaze powder stays the rich fuel. */
 	public static final int FUEL_CAN_WORTH = 4;
+	/** A piece of the star the Black Reef swallowed ({@code power.web.reef.SwallowedStar}): the best there is, a whole tank of grade 3. */
+	public static final int STAR_WORTH = ZFighterSpace.MAX_FUEL;
 	/** The Cinder Ember: the chance a block broken beside lava on Cinder gives one. */
 	public static final float EMBER_CHANCE = 0.08F;
 	/** The research that teaches the Fuel Still. */
 	public static final String STILL_RESEARCH = "fuel_still";
 
-	public static Item POD_SPIRIT, CINDER_EMBER, FUEL_CAN;
+	public static Item POD_SPIRIT, CINDER_EMBER, FUEL_CAN, STAR_PIECE;
 
 	private PodFuel() {
 	}
@@ -67,10 +69,12 @@ public final class PodFuel {
 		POD_SPIRIT = register("pod_spirit", Rarity.UNCOMMON);
 		CINDER_EMBER = register("cinder_ember", Rarity.RARE);
 		FUEL_CAN = register("fuel_can", Rarity.COMMON);
+		STAR_PIECE = register("star_piece", Rarity.EPIC);
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> {
 			output.accept(POD_SPIRIT);
 			output.accept(CINDER_EMBER);
 			output.accept(FUEL_CAN);
+			output.accept(STAR_PIECE);
 		});
 		Research.register(new Research.Entry(STILL_RESEARCH, Research.Category.CRUCIBLE, () -> POD_SPIRIT,
 			EssenceList.of(Essence.FIRE, 10, Essence.SPIRIT, 6), List.of("alembic"), 0, 2, 2));
@@ -115,7 +119,7 @@ public final class PodFuel {
 		if (stack.is(Items.BLAZE_ROD) || stack.is(Items.BLAZE_POWDER) || stack.is(POD_SPIRIT)) {
 			return 2;
 		}
-		return stack.is(CINDER_EMBER) ? 3 : 0;
+		return stack.is(CINDER_EMBER) || stack.is(STAR_PIECE) ? 3 : 0;
 	}
 
 	/** How much fuel one of {@code stack} puts in a tank (0: it isn't fuel). */
@@ -137,6 +141,9 @@ public final class PodFuel {
 		}
 		if (stack.is(CINDER_EMBER)) {
 			return EMBER_WORTH;
+		}
+		if (stack.is(STAR_PIECE)) {
+			return STAR_WORTH;
 		}
 		return stack.is(Items.COAL) || stack.is(Items.CHARCOAL) ? COAL : 0;
 	}

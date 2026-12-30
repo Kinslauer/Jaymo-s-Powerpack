@@ -44,7 +44,7 @@ import org.jspecify.annotations.Nullable;
  * <li>a dive that strikes nobody ends in a <b>crash</b> ({@link #CRASH}): it ploughs into the ground and lies stunned for
  * {@link #CRASH_TICKS}, taking {@link #CRASH_TAKEN} as much; one that strikes <b>rises</b> ({@link #RISE}) away again.</li>
  * </ol>
- * It goes for players only, and only ones it can see within {@link #SIGHT}. It dies (it is a beast, not a body); its scales are
+ * It goes for players only, and only ones it can see within {@link #SIGHT} (what symbiote they wear matters: {@link ReefHosts}). It dies (it is a beast, not a body); its scales are
  * its loot (loot_table/entities/reef_drake.json).
  */
 public class ReefDrake extends Monster implements GeoEntity {
@@ -177,14 +177,14 @@ public class ReefDrake extends Monster implements GeoEntity {
 	/** The nearest player it can see. */
 	private @Nullable LivingEntity foe(ServerLevel level) {
 		LivingEntity target = this.getTarget();
-		if (target instanceof Player p && fair(p) && this.distanceTo(p) <= SIGHT) {
+		if (target instanceof Player p && fair(p) && this.distanceTo(p) <= SIGHT * ReefHosts.sight(p) && (!ReefHosts.shuns(p) || p == this.getLastHurtByMob())) {
 			return target;
 		}
 		Player best = null;
 		double bestD = SIGHT * SIGHT;
 		for (Player p : level.players()) {
-			double d = p.distanceToSqr(this);
-			if (fair(p) && d < bestD && this.hasLineOfSight(p)) {
+			double d = p.distanceToSqr(this) / (ReefHosts.sight(p) * ReefHosts.sight(p));
+			if (fair(p) && !ReefHosts.shuns(p) && d < bestD && this.hasLineOfSight(p)) {
 				best = p;
 				bestD = d;
 			}
@@ -194,7 +194,7 @@ public class ReefDrake extends Monster implements GeoEntity {
 	}
 
 	private static boolean fair(Player p) {
-		return p.isAlive() && !p.isCreative() && !p.isSpectator();
+		return p.isAlive() && !p.isCreative() && !p.isSpectator() && !ReefHosts.spares(p);
 	}
 
 	/** Its height to wheel at over the ground at {@code at}. */
@@ -204,6 +204,15 @@ public class ReefDrake extends Monster implements GeoEntity {
 	}
 
 	private void circle(ServerLevel level, @Nullable LivingEntity foe) {
+		Player red = foe == null ? ReefHosts.shy(level, this) : null;
+		if (red != null) {
+			// (it wants nothing to do with the red one: off, and up)
+			Vec3 off = this.position().subtract(red.position()).multiply(1.0, 0.0, 1.0);
+			off = off.lengthSqr() < 1.0E-3 ? new Vec3(1.0, 0.0, 0.0) : off.normalize();
+			this.home = this.position().add(off.scale(24.0));
+			this.steer(this.home.add(0.0, 4.0, 0.0), FLY_SPEED * 1.4);
+			return;
+		}
 		Vec3 middle = foe != null ? foe.position() : this.home;
 		double angle = (this.tickCount + this.getId() * 53) * 0.025;
 		Vec3 goal = new Vec3(middle.x + Math.cos(angle) * ORBIT, 0.0, middle.z + Math.sin(angle) * ORBIT);

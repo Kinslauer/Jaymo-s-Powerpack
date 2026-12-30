@@ -28,8 +28,15 @@
   "message.jaymospowers.parthenon.cable": "Cable broken: %1$s of %2$s",
   "message.jaymospowers.parthenon.heart_blade": "Nothing cuts it. Break its cables, or give it more power than it can hold.",
   "message.jaymospowers.parthenon.people_out": "Out and away. Still in the cells: %s",
-  "message.jaymospowers.parthenon.people_all": "That's all of them out.",
+  "message.jaymospowers.parthenon.people_all": "All of them out. \"It's no kin of the Black Reef,\" says the last. \"That one was hungry.\"",
   "message.jaymospowers.parthenon.stopped": "The heart has stopped. It's all coming down: get out!",
   "message.jaymospowers.parthenon.left": "%1$s:%2$s to get out",
-  "message.jaymospowers.parthenon.gone": "The Parthenon is gone."
+  "message.jaymospowers.parthenon.gone": "The Parthenon is gone.",
+  "message.jaymospowers.parthenon.part": "The Parthenon is gone, all but the one small part you're carrying.",
+  "block.jaymospowers.star_part": "The Part It Grew From",
+  "tooltip.jaymospowers.star_part.mends": "It mends whatever it's fixed to.",
+  "tooltip.jaymospowers.star_part.sleeps": "It lies quiet in a chest. Set down among scrap metal, it won't.",
+  "item.jaymospowers.mendsteel_ingot": "Mendsteel Ingot",
+  "material.jaymospowers.mendsteel": "Mendsteel",
+  "molten.jaymospowers.mendsteel": "Molten Mendsteel"
 }

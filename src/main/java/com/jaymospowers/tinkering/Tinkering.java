@@ -169,6 +169,12 @@ public final class Tinkering {
 		Starlit.init();
 		TraitHits.init();
 		ShoreTraits.init();
+		SelfMending.init();
+	}
+
+	/** An ingot of {@code metal}, of those this makes or knows. */
+	public static Item ingot(Molten metal) {
+		return ALLOY_INGOTS.get(metal);
 	}
 
 	private static void registerMetals() {
@@ -189,6 +195,8 @@ public final class Tinkering {
 			Molten.PALE_ALLOY, Molten.RUST_IRON, Molten.ICE_IRON, Molten.CINDER_BRONZE, Molten.VOID_SHARD, Molten.AMBER_BRONZE,
 			// the Far Shore's six
 			Molten.DUSKIRON, Molten.TIDESTEEL, Molten.TWINSILVER, Molten.STORMGLASS, Molten.MARROWSTEEL, Molten.GEARBRASS,
+			// what the Parthenon's works are held together with
+			Molten.MENDSTEEL,
 			// (GTNH picks) bronze, alloyed from copper and tin (Tin)
 			Molten.BRONZE,
 			// (Hunter's Road, patch 8) silver steel (steel and silver; its nugget is below)

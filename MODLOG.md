@@ -21475,3 +21475,67 @@ Climb the last root and you're inside: ships welded into ships, one winding hall
 Beaten down by one of its own, you may wake wired to the heart instead. Heave yourself off the wires; your things are in crates in the room down the hall.
 The heart hangs on six cables. Break their clamps one by one from the two walks round it, or give it more power than it can hold: any power, spell, lightning or ultimate counts, blades and fists don't. Every root and cable gone and it holds less. Over half full it flares, so watch for it drawing in.
 When it stops, every soldier and copy drops where it stands and you have two minutes to get out before the whole thing goes, and anyone still in the cells goes with it.
+
+## 0.40.62 (2026-12-29): the Spared: a door to it (#4439)
+
+- The Latchlight and the Waydial open on **the Spared** (Jaymo's Kingdoms) once you've stood there, on the very spot you're on, as with
+  the Wroth. The way to get there first, by its own sun, is the next part.
+- Op test: `/otherworld spared`.
+- Built; not played.
+
+## 0.40.63 (2026-12-29): The Parthenon, part 5: what you keep (#4442)
+
+When its heart stops, everybody inside comes away with ingots of mendsteel, the metal its works are held together with, and its soldiers and copies sometimes drop one. It melts, casts and forges like any metal. A tool or a piece of armour with any of it in mends itself slowly, worn or carried, as long as you're not in a fight, even once it's broken.
+Whoever's nearest the heart also comes away with the one small part it all grew from. In a chest it does nothing. Set it down with four blocks of scrap metal by it (iron, copper, raw metal or old anvils) and it starts to grow again: a block of scrap a minute, up to a hull a dozen blocks across. It only takes scrap and never touches what you've built, but by night it sends out soldiers of its own. Full grown, it turns each block of scrap into an ingot of mendsteel.
+To stop it, dig in and take the part out.
+And the people you free from the cells can tell you what it has to do with the Black Reef: nothing.
+
+## 0.40.64 (2026-12-29): the Black Reef's new land, its beating light and the star in its belly (#4443)
+
+- **The Black Reef has new ground**, made fresh (whatever was built on the old one is gone). Black ridged hide with ridges up to about 170 high and canyons, red veins, and patches of the hive's living stone.
+- **It's dark there.** No sky light at all: you see by what you carry. Every half minute its heart beats, you hear it, and red light climbs from the bottom of the world to the top and shows the whole land for a few seconds.
+- **The bones of what it ate**: whole skeletons with ribs 70 blocks high. Each skull has two rooms in it and a chest.
+- **The Throats**: round shafts going down in the dark, lined with rows of teeth, each with a small room at the bottom where a splinter of the star glows.
+- **Pools of the living black** lie in the low ground. They hold and bite whoever steps in, and eat what's dropped in. Fire drives them off. Whoever wears the black walks through.
+- **The star it swallowed still burns in its belly**, under the middle of the land. The ground over it is split and red light comes up. Five great Throats wind down to it and go on round the wall as ledges to the floor, where the throne now stands. It's as hot as Cinder in there.
+- **Star Pieces**: chip the star (diamond pickaxe) and each piece fills a pod's tank with grade 3 fuel. Standing on it burns.
+- **It eats what's left on it.** A block put down there sinks in within a day (a chest spits out what it held), and dropped things go in a few minutes. Ships, pods and the dead stay.
+- You come down a few hundred blocks from the middle.
+- With a shader pack on, the beat is told to it as seeing in the dark (`ReefIrisLightMixin`); how it looks there is the first thing to check.
+- Classes: `power/web/reef/` (`ReefShape` the land in plain numbers, `ReefLand`, `ReefGenerator`, `ReefBlocks`, `LivingBlack`, `SwallowedStar`, `ReefHunger`, `ReefSky`), client `ReefLight`; dimension `deep_reef`; pictures from `tools/gen_reef_land.py`; tests `ReefLandTests`.
+- Built; not played.
+
+## 0.40.65 (2026-12-29): Flying to the other Overworlds' suns (#4446)
+
+- The Hush, the Wroth and the Spared each go by a sun of their own now, each through its own tear out past the last of our orbits. The three tears are marked from the start. Fly into one, on your own or in anything that flies, and you come out by that world's sun.
+- Each world is as big as home out there, and you come down over the same part of it that you came in over. Fly up off one and you're back out in deep space beside it.
+- Once you've stood on one it's on the star map, on a page of its own, and a pod can set course for it.
+- The Hush is green from end to end, the Wroth's seas are red, and the Spared has a burnt line down it with pieces of the world that fell on it still going round.
+- Built and checked by game tests; not played. Reason only.
+
+## 0.40.66 (2026-12-29): what lives on the Black Reef, and what it makes of a symbiote's wearer (#4445)
+
+- **More of its creatures**: up to four drakes near you (it was two), and Xenophages come in pairs.
+- **The great drake**: one drake fifty blocks long, going round far off and high up. Lay out too much light near you (three torches or so, for ten seconds) and it roars, turns and sweeps down over you, breaking the lamps. It comes for whoever hurts it too. Kill it and there's another after a day.
+- **The lost**: people the Reef took long ago walk about in the black and fight for it. They can't be killed in it: beat one down and the black lets go. They rest, give up what they had on them, and the Farwatch takes them home.
+- **In the black symbiote** you breathe there, your wounds close, and the drakes leave you alone until you hit something of the Reef's (then for five minutes you're anybody). **In the red** they keep away from you. **In the white** everything comes for you, from twice as far.
+- Operators: `/powerdebug xenoform reef great`, `lost`, and `belly` (on the Reef: down by the throne).
+- Classes: `power/web/GreatDrake`, `Taken`, `ReefHosts`, `ReefWorld`, `ReefDrake`, `Xenophage`, client `GreatDrakeRenderer`; tests `ReefLifeTests`.
+- Built; not played.
+
+## 0.40.67 (2026-12-29): Silence: a gift gone quiet until somebody cures it (#4453)
+
+- Whoever's silenced has no power, no wreath and no spells, for good: it doesn't wear off, and death and milk don't end it. A gifted villager's gift goes quiet the same way. The Xeno-Band, nanites, the Tinkerer's gear and a Solmeri's strength and flight aren't gifts, and go on working. A great foe shrugs most of it off.
+- Cured by a Verdant Z Fighter's healing (Sneak+B), by asking a grown Verdant villager with an empty hand, or by a new Waking Draught (honey, an open eyeblossom, an echo shard and glow berries).
+- Nothing in the world does it yet: the one thing that can is coming with the Spared.
+- Built and checked by the test server; not played.
+
+## 0.40.68 (2026-12-30): the Reef King, down by the star (#4447)
+
+- **He's far harder to bring down**: 1,000 health (it was 620), and he wears a black plate that blows slide off. **Fire, an explosion, a loud noise (a bell, a horn, metal on metal) or starlight cracks it**, for fifteen seconds. Starlight: fight him close to the star, throw a Star Piece down at his feet, or hit him with one in your hand. His bar is white while the plate is on and red while it's open.
+- **He draws the Living Blade from his shadow** in three shapes: a sword swept wide round him, an axe he leaps with and brings down where he marked, and a whip that hauls in whoever it catches. All marked in white first; one that catches nobody leaves him open.
+- **He rides the great drake** once, at two thirds of his health: round the star, throwing marked spears, and now and then the drake sweeps down at you. Hurt either of them enough and he comes off and lies open.
+- **He tears your symbiote off you** below half health: get more than twelve blocks away, or hit him hard, before it's out. He keeps it till he's down, then it comes back as it was. Leave, and it finds you too.
+- **Once a fight, the first of you he puts down gets up burning with the star's light** for a minute: stronger, fireproof, and your blows crack the plate and do more.
+- Classes: `ReefKing`, new `KingRide`; pictures from `tools/gen_living_blade_shapes.py`; tests `ReefKingTests`. Operators: `/powerdebug xenoform reef king`.
+- Built; not played.

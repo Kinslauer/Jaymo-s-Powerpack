@@ -1,0 +1,38 @@
+{
+  "variants": {
+    "lit=false": [
+      {
+        "model": "jaymospowers:block/reef/reef_vein"
+      },
+      {
+        "model": "jaymospowers:block/reef/reef_vein",
+        "y": 90
+      },
+      {
+        "model": "jaymospowers:block/reef/reef_vein",
+        "y": 180
+      },
+      {
+        "model": "jaymospowers:block/reef/reef_vein",
+        "y": 270
+      }
+    ],
+    "lit=true": [
+      {
+        "model": "jaymospowers:block/reef/reef_vein_lit"
+      },
+      {
+        "model": "jaymospowers:block/reef/reef_vein_lit",
+        "y": 90
+      },
+      {
+        "model": "jaymospowers:block/reef/reef_vein_lit",
+        "y": 180
+      },
+      {
+        "model": "jaymospowers:block/reef/reef_vein_lit",
+        "y": 270
+      }
+    ]
+  }
+}

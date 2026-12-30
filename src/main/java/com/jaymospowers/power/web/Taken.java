@@ -1,0 +1,227 @@
+package com.jaymospowers.power.web;
+
+import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.fx.MagicFx;
+import com.jaymospowers.core.wounds.Downed;
+import com.jaymospowers.power.zfighter.fuel.PodFuel;
+import com.mojang.serialization.Codec;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Set;
+import java.util.WeakHashMap;
+import java.util.function.BiConsumer;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.Brain;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.MemoryStatus;
+import net.minecraft.world.entity.ai.memory.WalkTarget;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Somebody the Reef King's black has taken (Andy's picks, 2026-12-29): they wear it and fight for him, and it never wastes them as a
+ * loose symbiote does its host. They can't be killed in it: beaten down, the black lets go and they stand up themselves again
+ * ({@link #free}). On the Reef these are the lost, people it took long ago; once free they rest a while and the Farwatch takes them home.
+ */
+public final class Taken {
+	// ---- tuning ----
+	/** Somebody lost on the Reef, or taken out in our own world. */
+	public static final int LOST = 1, HOME = 2;
+	/** How far off they see somebody to fight (blocks), how fast they come (times their walk), and how often they look (ticks). */
+	private static final double SEES = 32.0, COMES = 1.25;
+	private static final int LOOKS = 10;
+	/** Freed: the share of their health they get up with, and how long one of the lost rests before they're taken home (ticks). */
+	private static final float UP_WITH = 0.4F;
+	private static final int RESTS = 500;
+	private static final int BLACK = 0x16121C, PALE = 0xFFF0C8;
+	/** Before anything else has its say about dying. */
+	private static final Identifier FIRST = JaymosPowers.id("reef_taken");
+
+	/** On a mob: it's been taken, and where. */
+	public static final AttachmentType<Integer> TAKEN = AttachmentRegistry.create(JaymosPowers.id("reef_taken"), b -> b.persistent(Codec.INT));
+	/** On one of the lost who's been freed: when they're taken home (the game's time). */
+	public static final AttachmentType<Long> GOES = AttachmentRegistry.create(JaymosPowers.id("reef_lost_goes"), b -> b.persistent(Codec.LONG));
+
+	/** Told of everybody cut free, and who did it (null: nobody). */
+	public static final List<BiConsumer<Mob, @Nullable ServerPlayer>> FREED = new ArrayList<>();
+
+	private static final Set<Mob> THEM = Collections.newSetFromMap(new WeakHashMap<>());
+
+	private Taken() {
+	}
+
+	public static boolean is(net.minecraft.world.entity.Entity entity) {
+		return entity.hasAttached(TAKEN);
+	}
+
+	static void register() {
+		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity instanceof Mob mob && (mob.hasAttached(TAKEN) || mob.hasAttached(GOES))) {
+				THEM.add(mob);
+			}
+		});
+		ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
+			if (entity instanceof Mob mob) {
+				THEM.remove(mob);
+			}
+		});
+		ServerLivingEntityEvents.ALLOW_DEATH.addPhaseOrdering(FIRST, net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE);
+		ServerLivingEntityEvents.ALLOW_DEATH.register(FIRST, (entity, source, amount) -> {
+			if (!(entity instanceof Mob mob) || !is(mob) || !(mob.level() instanceof ServerLevel level)) {
+				return true;
+			}
+			free(level, mob, source.getEntity() instanceof ServerPlayer player ? player : null);
+			return false;
+		});
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			for (Mob mob : new ArrayList<>(THEM)) {
+				if (mob.isRemoved() || !(mob.level() instanceof ServerLevel level)) {
+					THEM.remove(mob);
+				} else {
+					tick(level, mob);
+				}
+			}
+		});
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> THEM.clear());
+	}
+
+	/** The black closes over {@code mob}: it's his now. */
+	public static void take(ServerLevel level, Mob mob, int where) {
+		mob.setAttached(TAKEN, where);
+		WebInhabit.inhabit(level, mob, WebSymbioteStrain.BLACK);
+		THEM.add(mob);
+	}
+
+	/** It lets go of {@code mob}, whoever {@code by} beat it out of them. */
+	public static void free(ServerLevel level, Mob mob, @Nullable ServerPlayer by) {
+		int where = mob.getAttachedOrElse(TAKEN, HOME);
+		mob.removeAttached(TAKEN);
+		if (Downed.isDowned(mob)) {
+			Downed.undo(level, mob);
+		}
+		if (WebInhabit.isHost(mob)) {
+			WebInhabit.loosen(level, mob);
+		}
+		mob.setTarget(null);
+		calm(mob);
+		mob.clearFire();
+		mob.setHealth(Math.max(1.0F, mob.getMaxHealth() * UP_WITH));
+		Vec3 at = mob.position();
+		level.sendParticles(ParticleTypes.SQUID_INK, at.x, at.y + 1.0, at.z, 34, 0.4, 0.7, 0.4, 0.1);
+		MagicFx.pool(level, at.add(0.0, 0.05, 0.0), 1.8F, BLACK, 40);
+		MagicFx.ring(level, at.add(0.0, 0.2, 0.0), 2.6F, PALE);
+		level.playSound(null, at.x, at.y, at.z, SoundEvents.SLIME_SQUISH, SoundSource.NEUTRAL, 1.2F, 0.5F);
+		if (where == LOST) {
+			// they sit and get their breath, and give up what they still had on them
+			mob.setAttached(GOES, level.getGameTime() + RESTS);
+			mob.setPermanentlyInvulnerable(true);
+			mob.getNavigation().stop();
+			mob.spawnAtLocation(level, keepsake(mob));
+		} else {
+			THEM.remove(mob);
+		}
+		for (BiConsumer<Mob, @Nullable ServerPlayer> told : FREED) {
+			told.accept(mob, by);
+		}
+	}
+
+	private static ItemStack keepsake(Mob mob) {
+		return switch (mob.getRandom().nextInt(8)) {
+			case 0 -> new ItemStack(PodFuel.STAR_PIECE);
+			case 1, 2 -> new ItemStack(Items.DIAMOND, 1 + mob.getRandom().nextInt(2));
+			case 3 -> new ItemStack(Items.GOLDEN_APPLE);
+			case 4 -> new ItemStack(ReefWorld.SCALE, 1 + mob.getRandom().nextInt(2));
+			default -> new ItemStack(Items.EMERALD, 4 + mob.getRandom().nextInt(6));
+		};
+	}
+
+	private static void tick(ServerLevel level, Mob mob) {
+		Long goes = mob.getAttached(GOES);
+		if (goes != null) {
+			mob.getNavigation().stop();
+			if (level.getGameTime() >= goes) {
+				Vec3 at = mob.position();
+				MagicFx.beam(level, at, at.add(0.0, 60.0, 0.0), 0.9F, PALE, 24);
+				MagicFx.blast(level, at.add(0.0, 1.0, 0.0), 2.0F, PALE);
+				level.playSound(null, at.x, at.y, at.z, SoundEvents.BEACON_ACTIVATE, SoundSource.NEUTRAL, 1.0F, 1.4F);
+				THEM.remove(mob);
+				mob.discard();
+			}
+			return;
+		}
+		if (!is(mob)) {
+			THEM.remove(mob);
+			return;
+		}
+		if (Downed.isDowned(mob)) {
+			// (knocked down some way that never came to dying: that's beaten too)
+			free(level, mob, null);
+			return;
+		}
+		if (mob.tickCount % LOOKS != 0) {
+			return;
+		}
+		LivingEntity foe = foe(level, mob);
+		mob.setTarget(foe);
+		calm(mob);
+		if (foe == null) {
+			return;
+		}
+		mob.getNavigation().moveTo(foe, COMES);
+		Brain<?> brain = mob.getBrain();
+		if (brain.checkMemory(MemoryModuleType.WALK_TARGET, MemoryStatus.REGISTERED)) {
+			// (a villager walks where its brain says, and would undo a path given only to its navigation)
+			brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(foe.position(), (float) COMES * 0.6F, 1));
+		}
+	}
+
+	/** A villager forgets being hurt and any hostile it saw, so it fights on and doesn't run. */
+	private static void calm(Mob mob) {
+		Brain<?> brain = mob.getBrain();
+		brain.eraseMemory(MemoryModuleType.HURT_BY);
+		brain.eraseMemory(MemoryModuleType.HURT_BY_ENTITY);
+		brain.eraseMemory(MemoryModuleType.NEAREST_HOSTILE);
+	}
+
+	/** Who they go for: the nearest player who isn't his, and out in our own world anybody at all who isn't. */
+	private static @Nullable LivingEntity foe(ServerLevel level, Mob mob) {
+		LivingEntity best = null;
+		double near = SEES * SEES;
+		for (Player player : level.players()) {
+			double d = player.distanceToSqr(mob);
+			if (d < near && player.isAlive() && !player.isCreative() && !player.isSpectator() && !Downed.isDowned(player) && !ReefHosts.spares(player)) {
+				best = player;
+				near = d;
+			}
+		}
+		if (best != null || mob.getAttachedOrElse(TAKEN, LOST) == LOST) {
+			return best;
+		}
+		for (Mob other : level.getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(SEES * 0.6), other -> other != mob && other.isAlive() && WebInhabit.humanoid(other)
+			&& !(other instanceof net.minecraft.world.entity.monster.Enemy) && !WebInhabit.isHost(other) && !Downed.isDowned(other))) {
+			double d = other.distanceToSqr(mob);
+			if (d < near) {
+				best = other;
+				near = d;
+			}
+		}
+		return best;
+	}
+}

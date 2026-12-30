@@ -8,6 +8,7 @@ import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.ZFighterSpaceMissions;
 import com.jaymospowers.power.zfighter.fuel.PodFuel;
 import com.jaymospowers.power.zfighter.hollow.Hollow;
+import com.jaymospowers.power.zfighter.others.OtherSun;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.jaymospowers.power.zfighter.parthenon.Parthenon;
 import com.jaymospowers.power.zfighter.incursion.LostWorlds;
@@ -75,6 +76,8 @@ public class ZFighterStarMapScreen extends Screen {
 
 	/** Whether the map up isn't our own sun's (for whoever has been, or may go, anywhere else: {@link #turnBox}): the Far Shore's, or if {@link #reef} the Black Reef's. */
 	private boolean shore, reef;
+	/** Whichever of the other Overworlds' suns the map up is round, or null ({@link #shore} is set with it). */
+	private @org.jspecify.annotations.Nullable OtherSun other;
 
 	private final int fuel;
 	/** The tank's size, the return stages packed, the pod's class, the worlds with a remembered landing, and whether the next landing is to be somewhere new. */
@@ -119,7 +122,11 @@ public class ZFighterStarMapScreen extends Screen {
 		LocalPlayer player = this.minecraft.player;
 		ZFighterSpace.Dest here = player == null ? null : ZFighterSpace.here(player.level());
 		this.reef = player != null && ZFighterSpace.charted(this.read, ZFighterSpace.REEF) && Hollow.there(player);
-		this.shore = this.reef || player != null && ZFighterSpace.charted(this.read, ZFighterSpace.HALFDAY) && com.jaymospowers.power.zfighter.farshore.FarShore.there(player);
+		this.other = player == null ? null : player.level().dimension() == SpaceFlight.DEEP_SPACE ? OtherSun.at(player.position()) : OtherSun.of(player.level());
+		if (this.other != null && !shown(this.other.dest())) {
+			this.other = null;
+		}
+		this.shore = this.reef || this.other != null || player != null && ZFighterSpace.charted(this.read, ZFighterSpace.HALFDAY) && com.jaymospowers.power.zfighter.farshore.FarShore.there(player);
 		first();
 		if (here != null) {
 			for (int i = 0; i < ZFighterSpace.DESTS.length; i++) {
@@ -142,7 +149,7 @@ public class ZFighterStarMapScreen extends Screen {
 	}
 
 	private int[] bodies() {
-		return this.reef ? REEF : this.shore ? SHORE : BODIES;
+		return this.reef ? REEF : this.other != null ? new int[] {this.other.dest()} : this.shore ? SHORE : BODIES;
 	}
 
 	/** The button that turns the map over to the next galaxy's, in its corner. */
@@ -151,16 +158,21 @@ public class ZFighterStarMapScreen extends Screen {
 	}
 
 	private boolean turns() {
-		return ZFighterSpace.charted(this.read, ZFighterSpace.HALFDAY) || ZFighterSpace.charted(this.read, ZFighterSpace.REEF);
+		return next() != 0 || this.shore;
 	}
 
-	/** Which map is next: the Far Shore's after ours, the Reef's after that, then ours again; those not known passed over. */
+	/** Which map is next: the Far Shore's after ours, then the Reef's, then each of the other Overworlds', then ours again; those not known passed over. */
 	private int next() {
-		boolean far = ZFighterSpace.charted(this.read, ZFighterSpace.HALFDAY), dark = ZFighterSpace.charted(this.read, ZFighterSpace.REEF);
-		return !this.shore ? far ? 1 : 2 : this.reef || !dark ? 0 : 2;
+		int up = !this.shore ? 0 : this.reef ? 2 : this.other != null ? 3 + this.other.ordinal() : 1;
+		for (int next = up + 1; next < 3 + OtherSun.values().length; next++) {
+			if (shown(next == 1 ? ZFighterSpace.HALFDAY : next == 2 ? ZFighterSpace.REEF : OtherSun.values()[next - 3].dest())) {
+				return next;
+			}
+		}
+		return 0;
 	}
 
-	private static final String[] NEXT = {"our_sun", "far_shore", "reef_dark"};
+	private static final String[] NEXT = {"our_sun", "far_shore", "reef_dark", "hush_sun", "wroth_sun", "spared_sun"};
 
 	@Override
 	public boolean isPauseScreen() {
@@ -193,7 +205,7 @@ public class ZFighterStarMapScreen extends Screen {
 		}
 		double turn = Math.toRadians(MAP_TURN), c = Math.cos(turn), s = Math.sin(turn);
 		float size = index == ZFighterSpace.HOME_INDEX ? HOME_SIZE : index == ZFighterSpace.GIANT ? GIANT_SIZE : index == ZFighterSpace.REEF ? REEF_SIZE
-			: index == ZFighterSpace.SOLMERE ? SOLMERE_SIZE : index > ZFighterSpace.SOLMERE ? (float) (SpaceFlight.size(index) / 22.0)
+			: index == ZFighterSpace.SOLMERE ? SOLMERE_SIZE : index > ZFighterSpace.SOLMERE ? (float) (SpaceFlight.size(index) / (OtherSun.is(index) ? 12.0 : 22.0))
 			: index == Solar.HOLLOW ? HOLLOW_SIZE : SIZES[index];
 		if (index == Solar.HOLLOW && this.reef) {
 			// (its other end)
@@ -380,7 +392,15 @@ public class ZFighterStarMapScreen extends Screen {
 			return;
 		}
 		graphics.enableScissor(x0, y0, x0 + MAP, y0 + MAP);
-		if (this.shore && !this.reef) {
+		if (this.other != null) {
+			float[] p = at(this.other.dest());
+			int light = this.other.rgb();
+			ZFighterSpaceArt.orbit(graphics, cx, cy, (float) Math.hypot(p[0] - cx, p[1] - cy), 0x40000000 | light);
+			float r = (float) (this.other.sunRadius() / 32.0);
+			ZFighterSpaceArt.disc(graphics, cx, cy, r + 4.0F, 0x30000000 | light);
+			ZFighterSpaceArt.disc(graphics, cx, cy, r, 0xFF000000 | light);
+			ZFighterSpaceArt.disc(graphics, cx, cy, r * 0.65F, 0x70FFFFFF);
+		} else if (this.shore && !this.reef) {
 			for (int index : SHORE) {
 				float[] p = at(index);
 				ZFighterSpaceArt.orbit(graphics, cx, cy, (float) Math.hypot(p[0] - cx, p[1] - cy), SHORE_ORBIT);
@@ -465,7 +485,7 @@ public class ZFighterStarMapScreen extends Screen {
 
 	private void falling(GuiGraphicsExtractor graphics, Incursion.State state) {
 		Vec3 from = Incursion.centre(state), to = state.on() ? SpaceFlight.centre(state.target()) : null;
-		if (from == null || to == null || !shown(state.target()) || this.reef || com.jaymospowers.power.zfighter.farshore.ShoreWorld.is(state.target()) != this.shore) {
+		if (from == null || to == null || !shown(state.target()) || this.reef || this.other != null || com.jaymospowers.power.zfighter.farshore.ShoreWorld.is(state.target()) != this.shore) {
 			return;
 		}
 		float[] p = at(state.target());
@@ -622,6 +642,7 @@ public class ZFighterStarMapScreen extends Screen {
 			int next = next();
 			this.shore = next != 0;
 			this.reef = next == 2;
+			this.other = next < 3 ? null : OtherSun.values()[next - 3];
 			first();
 			click(1.2F);
 			return true;

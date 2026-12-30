@@ -187,6 +187,7 @@ public final class Parthenon {
 		Roots.init();
 		Copies.init();
 		Inside.init();
+		SmallStar.init();
 		ServerTickEvents.END_SERVER_TICK.register(Parthenon::tick);
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ServerPlayNetworking.send(handler.player, new Sync(at(server))));
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> live = at(server));

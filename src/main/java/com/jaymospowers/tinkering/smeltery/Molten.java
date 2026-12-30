@@ -42,6 +42,8 @@ public enum Molten {
 	STORMGLASS("stormglass", 0xFFA9E0D4, TinkerMaterial.STORMGLASS),
 	MARROWSTEEL("marrowsteel", 0xFFD3BF9C, TinkerMaterial.MARROWSTEEL),
 	GEARBRASS("gearbrass", 0xFFB8893C, TinkerMaterial.GEARBRASS),
+	// the Parthenon's (power/zfighter/parthenon)
+	MENDSTEEL("mendsteel", 0xFFD9A25C, TinkerMaterial.MENDSTEEL),
 	SLIME("slime", 0xFF7EBE5A, null, () -> TinkerFluids.earthSlime),
 	HONEY("honey", 0xFFF9A42C, null, () -> slimeknights.mantle.fluid.MantleFluids.honey),
 	BLOOD("blood", 0xFF6B0000, null, () -> TinkerFluids.meatSoup),

@@ -74,6 +74,11 @@ MATERIALS = {
     "deep_tooth": dict(
         tier=2, head=(280, 4.5, 2.25, "iron"), handle=(-.1, 0, .05, .1), limb=(280, .1, -.05, .05), grip=(-.1, .05, 2.25), cast=False,
         arrow=True, repair=1, traits=["jaymospowers:hooked"], ramp="46342C 85755F B0A38B DAD0B6 E5DEC8 F6F2E2"),
+    # what the Parthenon's own soldiers are held together with (power/zfighter/parthenon): it mends whatever it's in
+    "mendsteel": dict(
+        tier=4, head=(1100, 7.5, 3, "netherite"), handle=(.1, .05, .05, 0), limb=(1000, 0, .1, .05), grip=(.1, .05, 3),
+        plating=((280, 3), (410, 7), (380, 6), (330, 3), 1.5, 0, 480), cast=True, temperature=1400, traits=["jaymospowers:self_mending"],
+        ramp="1E2A2C 3A5052 5E7C7C 8FA9A2 D9A25C FFD9A0"),
 }
 
 # molten things that make no tool part: the realm steels, and ash (not a metal)

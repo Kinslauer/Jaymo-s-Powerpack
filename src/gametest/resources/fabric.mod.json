@@ -14,6 +14,7 @@
 			"com.jaymospowers.power.zfighter.parthenon.RootsTests",
 			"com.jaymospowers.power.zfighter.parthenon.CopiesTests",
 			"com.jaymospowers.power.zfighter.parthenon.InsideTests",
+			"com.jaymospowers.power.zfighter.parthenon.SmallStarTests",
 			"com.jaymospowers.power.chrono.future.StrikePodTests",
 			"com.jaymospowers.power.xenoform.forms.ultimate.TitanShotTests",
 			"com.jaymospowers.power.chrono.ChronoGlimpseTests",
@@ -113,6 +114,9 @@
 			"com.jaymospowers.wreaths.WreathBlocksTests",
 			"com.jaymospowers.wreaths.WreathFlightTests",
 			"com.jaymospowers.power.zfighter.farshore.FarShoreTests",
+			"com.jaymospowers.power.web.ReefKingTests",
+			"com.jaymospowers.power.web.reef.ReefLandTests",
+			"com.jaymospowers.power.web.reef.ReefLifeTests",
 			"com.jaymospowers.power.zfighter.hollow.HollowTests",
 			"com.jaymospowers.power.zfighter.farshore.ShoreWorldTests",
 			"com.jaymospowers.power.zfighter.farshore.town.ShoreTongueTests",
@@ -123,8 +127,10 @@
 			"com.jaymospowers.power.zfighter.solmere.SolmereThrowTests",
 			"com.jaymospowers.power.zfighter.wroth.WrothTests",
 			"com.jaymospowers.power.zfighter.others.OthersTests",
+			"com.jaymospowers.power.zfighter.others.OtherSunTests",
 			"com.jaymospowers.power.zfighter.pangaea.PangaeaTests",
-			"com.jaymospowers.power.zfighter.pangaea.PangaeaJoinTests"
+			"com.jaymospowers.power.zfighter.pangaea.PangaeaJoinTests",
+			"com.jaymospowers.core.SilenceTests"
 		],
 		"fabric-client-gametest": [
 			"com.jaymospowers.test.SwingShots",
