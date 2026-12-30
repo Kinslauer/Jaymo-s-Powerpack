@@ -32538,3 +32538,8 @@ When a stripped world hangs over the Overworld, townsfolk asked whether anyone l
 
 - Echo, with any sigil wreath (it comes with Powers).
 - Built; not played.
+
+## 0.27.76 (2026-12-30): talking to the people of the Farwatch's hold (#4509)
+
+- Use one of them and they talk to you straight away, instead of the usual menu first.
+- Built; not played.
