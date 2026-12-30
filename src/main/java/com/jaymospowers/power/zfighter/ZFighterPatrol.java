@@ -414,7 +414,7 @@ public final class ZFighterPatrol {
 		return min;
 	}
 
-	static Component rankName(int rank) {
+	public static Component rankName(int rank) {
 		return Component.translatable("patrol.jaymospowers.rank." + rank);
 	}
 

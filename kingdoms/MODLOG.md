@@ -32528,3 +32528,8 @@ When a stripped world hangs over the Overworld, townsfolk asked whether anyone l
 
 - Work clothes of our own for a clerk, a Snuffer, a medic and a hand of the Farwatch's hold, four of each, for Jaymo's Powers to put its people in.
 - Built; not played.
+
+## 0.27.74 (2026-12-30): robes for the hearing room's bench (#4508)
+
+- Four robes of our own for whoever sits on the bench in the Farwatch's hearing room.
+- Built; not played.

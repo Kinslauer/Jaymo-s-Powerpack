@@ -282,6 +282,19 @@ public final class OuterLaw {
 		return KingdomsMoney.worth(Math.max(1L, Math.round(name(player).fine)));
 	}
 
+	/** What {@code player} owes for what they've done out in space, or 0. */
+	public static long owed(ServerPlayer player) {
+		return owes(player) || wants(player) ? fine(player) : 0L;
+	}
+
+	/** It's paid, at the Farwatch's own desk, and forgotten. */
+	public static void clears(ServerPlayer player) {
+		if (owes(player) || wants(player)) {
+			Name was = name(player);
+			player.setAttached(NAME, new Name(0.0, 0.0, was.at, was.spent, false));
+		}
+	}
+
 	/** Brought in, or come quietly: the fine's taken if they have it, and it's forgotten. If they haven't, their name stays a little warm. */
 	public static void served(ServerPlayer player) {
 		if (!owes(player) && !wants(player)) {

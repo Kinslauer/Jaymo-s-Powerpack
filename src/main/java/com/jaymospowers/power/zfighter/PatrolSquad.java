@@ -37,7 +37,7 @@ public final class PatrolSquad {
 	// ---- tuning ----
 	/** How many come along, the rank from which one leads (Sergeant), and how long two of a player's own stay (ticks). */
 	static final int MANY = 2, LEADS = 2;
-	static final long STAYS = 2 * 24000L;
+	static final long STAYS = 2 * 24000L, LENT = 24000L;
 	/** They close in past this, and are brought to their leader's side past this (blocks). */
 	private static final double KEEPS = 5.0, FAR = 40.0;
 	/** How hard a baton lands. */
@@ -53,11 +53,12 @@ public final class PatrolSquad {
 			UUIDUtil.CODEC.optionalFieldOf("recruit").forGetter(Mate::recruit)).apply(i, Mate::new));
 	}
 
-	/** A player's two, and till when (the Overworld's game time). */
-	record Squad(List<Mate> mates, long until) {
+	/** A player's two, and till when (the Overworld's game time), or the one the watch has lent them, whatever their rank. */
+	record Squad(List<Mate> mates, long until, boolean lent) {
 		static final Codec<Squad> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Mate.CODEC.listOf().fieldOf("mates").forGetter(Squad::mates),
-			Codec.LONG.fieldOf("until").forGetter(Squad::until)).apply(i, Squad::new));
+			Codec.LONG.fieldOf("until").forGetter(Squad::until),
+			Codec.BOOL.optionalFieldOf("lent", false).forGetter(Squad::lent)).apply(i, Squad::new));
 	}
 
 	static final AttachmentType<Squad> SQUAD = AttachmentRegistry.create(JaymosPowers.id("patrol_squad"), b -> b.persistent(Squad.CODEC).copyOnDeath());
@@ -181,12 +182,28 @@ public final class PatrolSquad {
 		for (int i = mates.size(); i < MANY; i++) {
 			mates.add(new Mate((name + i * 3) % ZFighterPatrol.NAMES, i % LEADS, new UUID(0L, 0L), Optional.empty()));
 		}
-		player.setAttached(SQUAD, new Squad(List.copyOf(mates), player.level().getServer().overworld().getGameTime() + STAYS));
+		player.setAttached(SQUAD, new Squad(List.copyOf(mates), player.level().getServer().overworld().getGameTime() + STAYS, false));
 		keeps(player);
 	}
 
+	/** Whether {@code player} has any of the Patrol with them. */
+	public static boolean has(ServerPlayer player) {
+		return player.hasAttached(SQUAD);
+	}
+
+	/** One of the Patrol, a Sergeant, goes along with {@code player} for {@link #LENT}, whoever they are (the watch's desk, {@code farwatch.hold.HoldDesks}). */
+	public static boolean lend(ServerPlayer player) {
+		if (has(player) || ZFighterPatrol.wanted(player)) {
+			return false;
+		}
+		player.setAttached(SQUAD, new Squad(List.of(new Mate(player.getRandom().nextInt(ZFighterPatrol.NAMES), LEADS, new UUID(0L, 0L), Optional.empty())),
+			player.level().getServer().overworld().getGameTime() + LENT, true));
+		keeps(player);
+		return true;
+	}
+
 	/** {@code player}'s two go home. */
-	static void home(ServerPlayer player) {
+	public static void home(ServerPlayer player) {
 		player.removeAttached(SQUAD);
 	}
 
@@ -200,7 +217,7 @@ public final class PatrolSquad {
 			if (squad == null) {
 				continue;
 			}
-			if (time > squad.until() || ZFighterPatrol.wanted(player) || ZFighterPatrol.standing(player) < LEADS) {
+			if (time > squad.until() || ZFighterPatrol.wanted(player) || !squad.lent() && ZFighterPatrol.standing(player) < LEADS) {
 				home(player);
 			} else {
 				keeps(player);
@@ -240,7 +257,7 @@ public final class PatrolSquad {
 			changed |= man != null;
 		}
 		if (changed) {
-			player.setAttached(SQUAD, new Squad(List.copyOf(mates), squad.until()));
+			player.setAttached(SQUAD, new Squad(List.copyOf(mates), squad.until(), squad.lent()));
 		}
 	}
 

@@ -14,6 +14,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import com.jaymospowers.power.zfighter.PatrolLaw;
+import com.jaymospowers.power.zfighter.PatrolSquad;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -229,5 +234,62 @@ public final class HoldTests {
 		}
 		check(helper, HoldLamps.out(helper.getLevel().getServer()) == com.jaymospowers.power.zfighter.incursion.Incursion.NONE, "none should be out");
 		helper.succeed();
+	}
+
+	/** The finds desk pays by the piece and only so much a day, a warrant can be paid off, and the watch lends whoever asks one of the Patrol for a day. */
+	@GameTest(maxTicks = 400)
+	public void theDesksDoWhatTheySay(final GameTestHelper helper) {
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		check(helper, HoldDesks.each(item("moon_rock")) == HoldDesks.FIND && HoldDesks.each(item("fallen_star")) == HoldDesks.RARE_FIND && HoldDesks.each(new ItemStack(Items.STONE)) == 0L,
+			"rock from the moon is a find, a fallen star's a rare one, and stone's neither");
+		check(helper, HoldDesks.left(player) == HoldDesks.DAILY, "nothing has been paid yet");
+		final long today = player.level().getServer().overworld().getGameTime() / 24000L;
+		player.setAttached(HoldDesks.PAID, new HoldDesks.Paid(today, HoldDesks.DAILY));
+		check(helper, HoldDesks.left(player) == 0L, "that was all of it for today");
+		player.setAttached(HoldDesks.PAID, new HoldDesks.Paid(today - 1L, HoldDesks.DAILY));
+		check(helper, HoldDesks.left(player) == HoldDesks.DAILY, "and yesterday's doesn't count");
+		check(helper, !HoldDesks.past(player, item("moon_rock")), "nothing was brought from a day gone by");
+		PatrolLaw.writes(player);
+		PatrolLaw.writes(player);
+		check(helper, PatrolLaw.fine(player, HoldDesks.CRIME) == 2L * HoldDesks.CRIME, "two crimes should be two fines, not %s", PatrolLaw.fine(player, HoldDesks.CRIME));
+		check(helper, !PatrolSquad.lend(player), "nobody's lent to somebody wanted");
+		PatrolLaw.settles(player);
+		check(helper, PatrolLaw.fine(player, HoldDesks.CRIME) == 0L, "it should be settled");
+		check(helper, PatrolSquad.lend(player) && PatrolSquad.has(player) && !PatrolSquad.lend(player), "one should be lent, and only one");
+		PatrolSquad.home(player);
+		player.discard();
+		helper.succeed();
+	}
+
+	/** Whoever's called comes to where there's room to stand, has it in their file, and with nobody to hear it is sent home; and going before that is a warrant. */
+	@GameTest(maxTicks = 700)
+	public void theHearingRoomHearsYou(final GameTestHelper helper) {
+		final ServerLevel hold = helper.getLevel().getServer().getLevel(FarwatchHold.LEVEL);
+		hold.getChunkAt(BlockPos.containing(FarwatchHold.at(HoldHearing.STAND)));
+		check(helper, hold.noCollision(AABB.ofSize(FarwatchHold.at(HoldHearing.STAND).add(0.0, 0.95, 0.0), 0.6, 1.8, 0.6)), "there should be room to stand there");
+		check(helper, HoldHearing.letOff(0, 1) > HoldHearing.letOff(0, 3) && HoldHearing.letOff(5, 1) > HoldHearing.letOff(0, 1), "cases closed should help, and coming back shouldn't");
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		final Vec3 from = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(1, 2, 1)));
+		player.teleportTo(helper.getLevel(), from.x, from.y, from.z, Set.of(), 0.0F, 0.0F, true);
+		HoldHearing.calls(player, 200);
+		check(helper, FarwatchHold.inside(player) && player.hasAttached(HoldHearing.SUMMONS), "they should come to in the hearing room, not at %s", player.position());
+		check(helper, HoldFile.of(player).heard() == 1, "and it should be in their file");
+		player.teleportTo(helper.getLevel(), from.x, from.y, from.z, Set.of(), 0.0F, 0.0F, true);
+		helper.runAfterDelay(30, () -> {
+			check(helper, !player.hasAttached(HoldHearing.SUMMONS) && PatrolLaw.fine(player, HoldDesks.CRIME) == HoldDesks.CRIME, "leaving before it's done should be a warrant");
+			PatrolLaw.settles(player);
+			HoldHearing.calls(player, 200);
+		});
+		helper.runAfterDelay(500, () -> {
+			// (no Kingdoms here, so nobody to read it out)
+			check(helper, !player.hasAttached(HoldHearing.SUMMONS) && player.level() == helper.getLevel(), "with nobody to hear it they should be sent back");
+			check(helper, PatrolLaw.fine(player, HoldDesks.CRIME) == 0L && HoldFile.of(player).heard() == 2, "with nothing against them");
+			player.discard();
+			helper.succeed();
+		});
+	}
+
+	private static ItemStack item(final String id) {
+		return new ItemStack(BuiltInRegistries.ITEM.getValue(JaymosPowers.id(id)));
 	}
 }

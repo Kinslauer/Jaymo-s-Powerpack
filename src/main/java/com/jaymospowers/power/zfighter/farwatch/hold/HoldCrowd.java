@@ -145,6 +145,12 @@ public final class HoldCrowd {
 		one.body.discard();
 	}
 
+	/** Whoever has post {@code i}, if they're in. */
+	static @Nullable LivingEntity at(int i) {
+		One one = HERE.get(i);
+		return one == null || one.body.isRemoved() ? null : one.body;
+	}
+
 	/** How many of them are in. */
 	static int many() {
 		return HERE.size();
@@ -367,6 +373,7 @@ public final class HoldCrowd {
 	private static @Nullable Item held(Post post) {
 		return switch (post.role()) {
 			case CLERK -> post.round().isEmpty() ? null : post.at().hashCode() % 2 == 0 ? Items.BOOK : Items.PAPER;
+			case BENCH -> null;
 			case HAND -> post.round().isEmpty() ? Items.IRON_AXE : null;
 			case MEDIC -> Items.PAPER;
 			case SNUFFER -> post.round().isEmpty() ? null : Items.CANDLE;
@@ -433,7 +440,7 @@ public final class HoldCrowd {
 		double to = Math.atan2(niche[0], -niche[2]);
 		HERE.forEach((i, one) -> {
 			Role role = HoldPosts.posts().get(i).role();
-			if (role == Role.SNUFFER || one.up != null || one.body.isRemoved()) {
+			if (role == Role.SNUFFER || i == HoldPosts.READER || one.up != null || one.body.isRemoved()) {
 				return;
 			}
 			RandomSource random = one.body.getRandom();
@@ -531,16 +538,17 @@ public final class HoldCrowd {
 		ZFighterKingdoms.say(body, Component.translatable(KEY + line, about), COLOR, 16.0);
 	}
 
-	/** {@code player} talks to {@code npc}: a word about their work, and at the front desk, where to. False if they aren't one of them. */
+	/** {@code player} talks to {@code npc}: a word about their work, or what their desk is for. False if they aren't one of them. */
 	public static boolean talk(ServerPlayer player, LivingEntity npc) {
 		if (!npc.entityTags().contains(TAG)) {
 			return false;
 		}
 		for (Map.Entry<Integer, One> entry : HERE.entrySet()) {
 			if (entry.getValue().body == npc) {
-				if (entry.getKey() == HoldPosts.FRONT) {
-					HoldGuide.ask(player);
-				} else if (entry.getKey() == HoldPosts.LAMPS) {
+				if (HoldDesks.talk(player, npc, entry.getKey())) {
+					return true;
+				}
+				if (entry.getKey() == HoldPosts.LAMPS) {
 					says(npc, mourned == Incursion.NONE ? "lamps." + npc.getRandom().nextInt(3) : "mourns." + npc.getRandom().nextInt(3), mourned == Incursion.NONE ? "" : HoldLamps.name(mourned));
 				} else {
 					Role role = HoldPosts.posts().get(entry.getKey()).role();
