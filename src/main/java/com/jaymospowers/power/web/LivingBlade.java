@@ -101,7 +101,8 @@ public final class LivingBlade {
 		}
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			ItemStack held = player.getMainHandItem();
-			if (!held.is(ReefWorld.LIVING_BLADE) || !player.isAlive() || player.isSpectator() || player.isCreative()) {
+			// (it never turns on whoever it answers to)
+			if (!held.is(ReefWorld.LIVING_BLADE) || ReefCrown.has(player) || !player.isAlive() || player.isSpectator() || player.isCreative()) {
 				continue;
 			}
 			long now = player.level().getGameTime();
@@ -130,6 +131,18 @@ public final class LivingBlade {
 	static final class BladeItem extends Item {
 		BladeItem(Item.Properties properties) {
 			super(properties);
+		}
+
+		/** Raised by whoever has the Reef King's place: it calls, or sets free ({@link ReefCrown}). In anybody else's hand it does nothing. */
+		@Override
+		public net.minecraft.world.InteractionResult use(net.minecraft.world.level.Level level, net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand) {
+			if (!ReefCrown.has(player)) {
+				return net.minecraft.world.InteractionResult.PASS;
+			}
+			if (player instanceof ServerPlayer server) {
+				ReefCrown.raise(server, player.getItemInHand(hand));
+			}
+			return net.minecraft.world.InteractionResult.SUCCESS;
 		}
 
 		@Override

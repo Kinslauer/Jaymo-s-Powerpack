@@ -56,6 +56,27 @@ final class ShellCommand {
 				ShellNights.crown(player.level(), mob);
 				return say(c.getSource(), mob.getName().getString() + " is his now.");
 			}))
+			.then(Commands.literal("kneel").executes(c -> {
+				// (the nearest King, beaten as if by you; under the shell or on the Reef he can be taken hold of)
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				for (Mob mob : player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(80.0), ReefKing::is)) {
+					if (KingSeized.can(player.level())) {
+						mob.removeAttached(ReefKing.KING);
+						KingSeized.kneel(player.level(), mob);
+						return say(c.getSource(), "He can't stand. Use your hand on him.");
+					}
+				}
+				return fail(c.getSource(), "No King near, or his cage has never been opened (/blackshell start).");
+			}))
+			.then(Commands.literal("crown").executes(c -> {
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				if (ReefCrown.has(player)) {
+					ReefCrown.lose(player);
+					return say(c.getSource(), "You aren't the Reef's King any more.");
+				}
+				ReefCrown.give(player);
+				return say(c.getSource(), "You're the Reef's King.");
+			}))
 			.then(Commands.literal("stop").executes(c -> {
 				BlackShell.breaks(c.getSource().getServer());
 				return say(c.getSource(), "The sky is open.");
