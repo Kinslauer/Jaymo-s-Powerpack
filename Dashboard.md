@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-29 20:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-29 20:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -25,8 +25,11 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
 - [ ] #4473 No freeze when you arrive somewhere new (Kingdoms, 2026-12-30)
+- [ ] #4465 The Spared: which way everybody is (Kingdoms, 2026-12-30)
 - [ ] #4463 the Farwatch's Patrol: the name and the uniform (Powers, Kingdoms, 2026-12-30)
+- [ ] #4462 The Spared's two lords on the joined land (Kingdoms, 2026-12-30)
 - [ ] #4461 The Spared on the joined land (Powers, 2026-12-30)
+- [ ] #4460 The Spared: the prison, and the piece it takes with it (Kingdoms, 2026-12-30)
 - [ ] #4459 the one world still alive by the Black Reef (Powers, 2026-12-30)
 - [ ] #4458 the worlds the Black Reef put out (Powers, 2026-12-30)
 - [ ] #4456 The Spared: how it ends (Kingdoms, 2026-12-30)
@@ -81,14 +84,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4387 sigil wreath flight - gears, sonic boom, hero landings and craters (Powers, 2026-12-29)
 - [ ] #4386 A world-breaking bomb built from star metal (Powers, 2026-12-29)
 - [ ] #4384 Four relics to find: storm compass, gaze lens, rift shard, tide diadem (Powers, Kingdoms, 2026-12-29)
-- [ ] #4383 The four wreaths villains had first can call you too (Powers, 2026-12-29)
-- [ ] #4382 Hooks for the rulers' vote and hard rulers breaking a living world (Powers, Kingdoms, 2026-12-29)
-- [ ] #4380 What they do back: a charge for the star gun, and one who got out (Powers, Kingdoms, 2026-12-29)
-- …and 1658 older ones.
+- …and 1661 older ones.
 
 ## Health
 
-18 problems in the notes: [[Health]].
+17 problems in the notes: [[Health]].
 
 ## Last week
 
