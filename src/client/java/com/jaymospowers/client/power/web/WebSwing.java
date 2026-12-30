@@ -1,6 +1,7 @@
 package com.jaymospowers.client.power.web;
 
 import com.jaymospowers.power.web.WebAnchors;
+import com.jaymospowers.power.web.WebGroundClear;
 import com.jaymospowers.power.web.WebNet;
 import com.jaymospowers.power.web.WebPower;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
