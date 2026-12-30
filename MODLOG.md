@@ -21759,3 +21759,10 @@ Added a fourth falling-world kind (`STRIPPED`, about one in five non-Wroth incur
 - None that hunt come near a town, and the townsfolk's guards go for any that do. They're stronger the more levels you have. Each leaves something and has a spawn egg.
 - For trying them out (operators): `/uncharted beast <name>`.
 - Built; not played.
+
+## 0.40.96 (2026-12-30): Web Slinger: swings clear the ground, and a Zip dodges on the tingle (#4486)
+
+- Swinging fast and low, the web draws in just before your feet would scrape the ground, so the swing carries over it and keeps its speed. Water counts as ground too. Hold Sneak to let the web out and come down on purpose.
+- A Web Zip pressed just as the danger sense tingles makes the blow miss, the same as a dash or a roll, and opens the counter. It uses a sense charge like any other dodge, and nothing dodges for you.
+- `WebGroundClear`, `WebSenseCue.take`. Three short looks at the ground a tick, for your own swing only. Game tests cover the rope's length and the zip.
+- Built; not played.
