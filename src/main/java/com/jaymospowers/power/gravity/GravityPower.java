@@ -1008,6 +1008,7 @@ public final class GravityPower implements Power {
 			target.setNoGravity(true);
 		}
 		target.setAttached(LIFTED, true);
+		com.jaymospowers.compat.KingdomsCompat.lifted(player, target);
 		state.graspUntil = -1;
 		if (target instanceof LivingEntity living) {
 			touch(living, player);

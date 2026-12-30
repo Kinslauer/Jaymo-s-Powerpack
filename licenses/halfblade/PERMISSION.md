@@ -14,5 +14,8 @@ What is taken from it, rewritten on our own systems:
 - Jaymo's Kingdoms' cutscenes, `StageClient.sway`: the mix of noise that shakes the camera, and the noise itself (`Cam`, `Noise`).
   `SceneCamera`'s `eyes` and `path` shots follow the way its scenes (`*Cut`) are filmed.
 
-None of its voices, sounds, models, textures or scenes are used so far. Vis is credited in
+- Twelve of its recorded voice lines, unchanged but for their names, in `kingdoms/src/main/resources/assets/jaymoskingdoms/sounds/voice/halfblade/`,
+  with their words (`lang/parts/spoken-lines.json`), said by townsfolk (`SpokenLines`).
+
+None of its other sounds, models, textures or scenes are used so far. Vis is credited in
 `src/main/resources/assets/jaymospowers/texts/credits.json` and `docs/PackPage-Credits.md`.

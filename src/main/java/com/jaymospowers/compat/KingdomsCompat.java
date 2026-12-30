@@ -250,6 +250,11 @@ public final class KingdomsCompat {
 		}
 	}
 
+	/** {@code player} has lifted {@code what} with a power (Lift, Nadir's Grip): townsfolk speak up ({@code SpokenLines}). */
+	public static void lifted(net.minecraft.server.level.ServerPlayer player, Entity what) {
+		call("SpokenLines", "lifted", new Class<?>[] {net.minecraft.server.level.ServerPlayer.class, Entity.class}, null, player, what);
+	}
+
 	/**
 	 * {@code player} made a sound or gesture from the ] wheel ({@code core.Emotes}): {@code "whistle"}, {@code "clap"}, a gesture,
 	 * or {@code "wave"}. Kingdoms' ears hear it ({@code Hearing#emote}): monsters, guards and townsfolk turn, and to a whistle

@@ -83,7 +83,7 @@ their name in the credits (`licenses/viltrumite/PERMISSION.md`).
 ## Vis
 
 > **Telekinesis and cutscene camera after Halfblade by Vis.** How a mob swings on Lift and Nadir's Grip, and how a cutscene's
-> camera shakes, travels and looks through someone's eyes, follow Halfblade by Vis, with their permission. Thank you, Vis!
+> camera shakes, travels and looks through someone's eyes, follow Halfblade by Vis, with their permission. Some of what townsfolk say aloud is recorded for Halfblade too. Thank you, Vis!
 
 Why: the jar says All Rights Reserved; Vis gave Andy leave (`licenses/halfblade/PERMISSION.md`).
 

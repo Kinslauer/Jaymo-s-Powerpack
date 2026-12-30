@@ -636,6 +636,7 @@ public final class Captives {
 		// (out of a shallow grave, they climb up onto the ground)
 		Doubles.unearth(level, captive);
 		Sparks.act(player, Sparks.Act.FREED, false);
+		SpokenLines.freed(player, captive);
 		captive.setAttached(CAPTIVE, new Captive(home, Optional.of(player.getUUID()), level.getGameTime(), standing));
 		PLEADED.remove(captive.getUUID());
 		player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);

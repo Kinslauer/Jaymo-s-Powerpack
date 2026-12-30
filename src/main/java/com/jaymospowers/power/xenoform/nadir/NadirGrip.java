@@ -103,6 +103,7 @@ public final class NadirGrip {
 		ServerLevel level = player.level();
 		double distance = Mth.clamp(target.distanceTo(player), HOLD_MIN, HOLD_MAX);
 		GRIPS.put(player.getUUID(), new Grip(target.getId(), distance, level.getGameTime()));
+		com.jaymospowers.compat.KingdomsCompat.lifted(player, target);
 		Vec3 c = target.getBoundingBox().getCenter();
 		MagicFx.blast(level, c, size(target) * 1.4F, ENERGY);
 		level.playSound(null, c.x, c.y, c.z, SoundEvents.EVOKER_CAST_SPELL, SoundSource.PLAYERS, 1.0F, 0.6F);

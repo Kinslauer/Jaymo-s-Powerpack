@@ -81,6 +81,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		OmniCrossbows.register();
 		// (0.7.251) spoken lines: the narrator and the spirits
 		Voices.register();
+		// recorded lines townsfolk say at moments of play
+		SpokenLines.register();
 		// the attachments (registered as their classes load)
 		LOGGER.debug("kingdom attachments: {} {} {}", Factions.ALL, Factions.KEEPS, Reputation.REPUTATION);
 		// (saved or synced, but held by classes nothing loads before a world or a joining player needs them: captains' tempers

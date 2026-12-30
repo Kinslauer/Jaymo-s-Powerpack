@@ -498,4 +498,5 @@ All Otectus unless noted; none have a Fabric 26.3 build, so ideas only. Checklis
 - Asked: "look at it's cutscenes and use that for our mod", "the ragdolls seem good for telekinesis or gravity".
 - Taken: the weighted hold (Lift, Nadir's Grip: `MobRagdolls.hover`), the camera's shake noise, shots through someone's eyes and along a path.
 - Its held mobs are no ragdolls: a stiff body on a weighted spring, tilted by the client. The limp limbs are Kitchen's.
-- Not taken yet: 87 voice lines with mouth movement timings, per-scene sound beds, per-scene sky and fog looks, a dev tool that logs bad shots.
+- Voices: twelve lines are in (`SpokenLines`); the others name its own people, ships and places, or need a scene of their own.
+- Not taken yet: mouth movement timings, per-scene sound beds, per-scene sky and fog looks, a dev tool that logs bad shots.
