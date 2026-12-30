@@ -5,6 +5,7 @@ import com.jaymospowers.power.web.ReefWorld;
 import com.jaymospowers.power.web.reef.ReefLand;
 import com.jaymospowers.power.web.reef.ReefShape;
 import com.jaymospowers.power.web.reef.ReefSky;
+import com.jaymospowers.power.zfighter.dimmet.Dimmet;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
@@ -21,6 +22,9 @@ public final class ReefLight {
 	/** What a shader pack is told of it: this much of the beat, and of the star's. */
 	private static final float SIGHT = 0.8F;
 
+	/** How much of the beat there is to see on Dimmet. */
+	private static final float ACROSS = 0.3F;
+
 	private static float sight;
 
 	private ReefLight() {
@@ -31,6 +35,13 @@ public final class ReefLight {
 	}
 
 	private static void tick(Minecraft minecraft) {
+		if (minecraft.level != null && Dimmet.is(minecraft.level)) {
+			// (the Reef hangs half over the edge of its sky, and lights it a little when it beats)
+			float beat = ReefHeart.glow(minecraft.level.getGameTime(), 0.5) * ACROSS;
+			ReefSky.at(beat, 0.0F);
+			sight = beat * SIGHT;
+			return;
+		}
 		if (minecraft.level == null || !ReefWorld.is(minecraft.level)) {
 			if (sight != 0.0F) {
 				sight = 0.0F;

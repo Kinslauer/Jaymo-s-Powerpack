@@ -34,7 +34,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * A world lost on the Far Shore after the lands have joined comes down on them as a new piece (Andy's pick), only ever where nobody has
  * been: on one of the Overworld's own pieces no part of which has been made yet, or, with none of those left, in the sea off the coast,
- * where it makes land. The Maw's two come the same way on lands that joined without them. So nothing anybody built, or has so much as seen, is touched, and no ground has to be made twice.
+ * where it makes land. The Maw's two come the same way on lands that joined without them, and so do the Spared's two halves once it's lost. So nothing anybody built, or has so much as seen, is touched, and no ground has to be made twice.
  */
 final class PangaeaLanding {
 	private static final int LOOKS_EVERY = 100;
@@ -65,6 +65,10 @@ final class PangaeaLanding {
 	static @Nullable World next(MinecraftServer server, PangaeaJoined joined) {
 		for (World world : World.values()) {
 			if (world.shore() != null && LostWorlds.is(server, world.shore().dest()) && !joined.worlds().contains(world) && joined.landed().stream().noneMatch(l -> l.world() == world)) {
+				return world;
+			}
+			// (the Spared's two halves, one and then the other)
+			if (world.half() && LostWorlds.is(server, PangaeaSource.LOSABLE.get(world)) && !joined.worlds().contains(world) && joined.landed().stream().noneMatch(l -> l.world() == world)) {
 				return world;
 			}
 			// (the Maw's two never were anybody's to lose: they come as soon as there's a cut of them, on lands that joined without)
@@ -144,6 +148,16 @@ final class PangaeaLanding {
 					if (by != null && by != world && by.maw()) {
 						return cell;
 					}
+				}
+			}
+		}
+		if (world.half()) {
+			// the west of it to the west of the east of it, if there's room; the east of it where there's room on that side for the rest
+			int[] east = plan.of(World.SPARED_EAST);
+			for (int[] cell : free) {
+				if (world == World.SPARED_WEST ? east != null && cell[0] == east[0] - 1 && cell[1] == east[1]
+					: free.stream().anyMatch(c -> c[0] == cell[0] - 1 && c[1] == cell[1])) {
+					return cell;
 				}
 			}
 		}

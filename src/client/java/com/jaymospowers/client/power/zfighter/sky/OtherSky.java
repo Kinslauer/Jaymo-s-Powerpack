@@ -89,6 +89,18 @@ final class OtherSky {
 		return cloud > 0.62F ? HighSkyClient.mix(rgb, over == OtherSun.WROTH ? 0x3A2A30 : WHITE, Math.min(0.75F, (cloud - 0.62F) * 5.0F)) : rgb;
 	}
 
+	/** How far out whatever's falling on its world is laid: in front of the world, or behind it. */
+	static float[] shells(OtherSun over, Vec3 camera) {
+		double[] far = new double[FallingWorldClient.AT_ONCE];
+		FallingWorldClient.far(camera, far, 0);
+		double world = over.centre.distanceToSqr(camera) - OtherSun.RADIUS * OtherSun.RADIUS;
+		float[] out = new float[far.length];
+		for (int i = 0; i < far.length; i++) {
+			out[i] = HighSkyClient.FAR_NEAR + (far[i] < world ? -3.0F - i : 3.0F + i);
+		}
+		return out;
+	}
+
 	/** What's still going round the Spared of the world that fell on it. */
 	static void left(VertexConsumer buffer, PoseStack.Pose pose, OtherSun over, Vec3 camera, float time) {
 		if (over != OtherSun.SPARED) {

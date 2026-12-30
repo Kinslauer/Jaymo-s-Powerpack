@@ -28,7 +28,7 @@ public final class ReefSky {
 
 	/** (From the environment's own layers, for every level as it's made.) */
 	public static void addLayers(EnvironmentAttributeSystem.Builder builder, Level level) {
-		if (!level.isClientSide() || !ReefWorld.is(level)) {
+		if (!level.isClientSide() || !ReefWorld.is(level) && !com.jaymospowers.power.zfighter.dimmet.Dimmet.is(level)) {
 			return;
 		}
 		Vector3f red = ARGB.vector3fFromRGB24(BEAT), redFog = ARGB.vector3fFromRGB24(BEAT_FOG), redSky = ARGB.vector3fFromRGB24(BEAT_SKY),
