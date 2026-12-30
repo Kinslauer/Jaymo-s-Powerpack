@@ -21688,3 +21688,141 @@ Added a fourth falling-world kind (`STRIPPED`, about one in five non-Wroth incur
 - Seven strange worlds: Gellymere (slime), Hivemere (one great honeycomb), Blossomdeep (trees in flower), Shardholm (crystals as tall as towers), Corallion (a reef sea), Elderbough (trees a hundred blocks tall, hollow at the foot) and Underglass (a deep sea under a shell of ice).
 - Found, named and flown to as the other new worlds are.
 - Built; not played.
+
+## 0.40.89 (2026-12-30): Weather on the new worlds (#4480)
+
+- Each kind of new world has its own weather, and home's rain never reaches there: dust and heat on the deserts and canyons, blizzards on the ice, downpours and mist over the jungles and marshes, ash on the fire worlds, spores that make you light on your feet, lightning on the crystal world and the giants, petals that mend you on Blossomdeep.
+- It comes on slowly, you're told as it starts, and both players have the same. A roof or a ship keeps it off.
+- Dust and ash scour a bare face, so wear anything on your head. Heat works as Cinder's does (shade, water, cool food), and the frozen worlds chill you as Glacia does.
+- Lightning hums and sparks where it's about to land.
+- For trying it: /uncharted go <world>, /uncharted weather <kind>, /uncharted find (operators).
+- Built; not played.
+
+## 0.40.90 (2026-12-30): Ten peoples, and a town for each (#4481)
+
+- Ten new peoples live on ten of the new worlds, each with its own body, clothes and way of building: the glass-skinned Velari (Corallion), the stone Korrun (Redstair), the four-armed Ixi (Hivemere), the Lumenid (Shardholm), the Sennith with branches in flower (Blossomdeep), the Corundi (Cinderperch), the Thalloi (Tanglewold), the feathered Kaavi (Old Thunder), the Murrel (Hoarfell) and the Ferrik (Crownscar).
+- Each has small towns about its world, the first close to where a ship sets itself down: a square, seven houses and a pad for your ship.
+- Talk to them. Somebody trades (what their world has, and they pay for what it hasn't, so many a day), somebody mends what you hold, two keep watch, and whoever speaks for the town puts another world on your star map, one a day.
+- Hit one and that people won't speak to you for a day. Whoever dies is gone, and after three days somebody else has their place.
+- Built; not played.
+
+## 0.40.91 (2026-12-30): Nobody shut inside a craft that lands on them (#4483)
+
+- A raiders' or Patrol craft that comes down where somebody is standing now puts them beside it. Before, they could be shut inside it for good, since craft are solid.
+- Built; not played.
+
+## 0.40.92 (2026-12-30): Space: trader ships (#4482)
+
+- Each of the ten peoples has two ships now, a freighter and a courier, twenty in all, each people's built its own way: the Velari's are shells grown over with reef, the Korrun's are flying hills, the Ixi's are combs, the Murrel's are longships with a stove in them.
+- They fly real routes, all day and night: between the uncharted worlds, to our trade stops, and to your own world. Couriers leap from galaxy to galaxy. Both players see the same ships in the same places.
+- One that sees you near waits for you, with its trader out on the board. Fly up and talk to them, or slow your ship beside theirs and hold sneak, and they come across on a line.
+- They sell what their people make and what they loaded at the last world they called at, for a little more than it costs there. Freighters pay a little more than the towns do for what they need. Couriers know of worlds you haven't found, one a day.
+- Whoever has struck one of a people finds that people's ships won't speak to them either, for a day.
+- With a ship round you, or a scouter, helm or eyepiece, traders' ships are marked and named.
+- For trying them out (operators): `/uncharted ship <ship>`.
+- Built; not played.
+
+## 0.40.93 (2026-12-30): Space: trouble to fly into (#4484)
+
+- There's always a little trouble about, wherever you are out in space: somebody calling for help, a trader's ship that outlaws have taken, an outlaw with a price on them, or a wreck that's still warm. Each has a light you can see from far off, is marked on the glass, and is on the star map to set a course for.
+- **Distress calls:** a ship lying dead, and one of her crew who needs something to get her going. Bring it and they pay you, and give you some of what their people make. One call in four is a lure.
+- **Hijacked ships:** one of the traders' own ships, stopped on her route. Beat the outlaws and she goes free, and her trader thanks you.
+- **Outlaws:** named, seldom alone, and paid for by the Patrol. One brought in counts for a Patrol officer.
+- **Wrecks:** slow down beside one and hold sneak, or fly up and sneak by it, and go through what's left. Now and then somebody has lived.
+- Come in a ship and the outlaws are in theirs. Come on your own power and they come out to you.
+- The sergeant at the Farwatch's duty desk tells you what's out there today.
+- For trying them out (operators): `/uncharted trouble distress|hijack|outlaw|wreck`.
+- Built; not played.
+
+## 0.40.94 (2026-12-30): Web Slinger: swing through windows (#4485)
+
+- A Zip or a fast swing carries you through a window. Glass blocks and panes break where your body goes, you keep most of your speed, and the pieces fly on ahead of you.
+- Zip aimed at a window goes straight in through it. Hold Sneak to stop and perch at it, as before.
+- Run into anything harder at that speed and it still stops you, but it's left cracked for a while, deeper the faster you came.
+- Nothing breaks on a kingdom's or settlement's land, with mob griefing off, or where you may not build. Glass drops nothing.
+- A symbiote's host swinging on the tendrils does the same.
+- `WebSmash`, `WebSmashClient`. Costs one short look ahead a tick for the slinger's own game, only while going fast, and nothing on the server but the breaking. Game tests cover what breaks and what holds.
+- Built; not played.
+
+## 0.40.95 (2026-12-30): Space: ten creatures (#4488)
+
+- **Void rays** glide through deep space, over the coral seas and up in the gas giants. Climb on one (use it with an empty hand) and it carries you where you look; there's room for two.
+- **Nebula striders** walk on nothing, out in the dark, on their way somewhere. Hit one and it isn't there any more.
+- **Hull leeches** cling to wrecks and go for whoever comes to them outside a ship.
+- **Vapor hounds** hunt in packs in the gas giants. Hurt enough they come apart into mist and gather again behind you.
+- **Cloudbacks** drift through the giants' skies, and nobody near one falls fast.
+- **Shard skitterers** are crystal all over, and burst when they die. Stand back.
+- **Rime stalkers** on the ice worlds stand quite still for as long as you look at them. Don't look away.
+- **Dustmaws** in the deserts go under the sand and come up where you are.
+- **Lantern moths** come to a light and stay by whoever carries a torch or a lantern.
+- **Mirehorns** graze the green worlds, mossy and slow to anger. Leave them be.
+- None that hunt come near a town, and the townsfolk's guards go for any that do. They're stronger the more levels you have. Each leaves something and has a spawn egg.
+- For trying them out (operators): `/uncharted beast <name>`.
+- Built; not played.
+
+## 0.40.96 (2026-12-30): Web Slinger: swings clear the ground, and a Zip dodges on the tingle (#4486)
+
+- Swinging fast and low, the web draws in just before your feet would scrape the ground, so the swing carries over it and keeps its speed. Water counts as ground too. Hold Sneak to let the web out and come down on purpose.
+- A Web Zip pressed just as the danger sense tingles makes the blow miss, the same as a dash or a roll, and opens the counter. It uses a sense charge like any other dodge, and nothing dodges for you.
+- `WebGroundClear`, `WebSenseCue.take`. Three short looks at the ground a tick, for your own swing only. Game tests cover the rope's length and the zip.
+- Built; not played.
+
+## 0.40.97 (2026-12-30): Web Slinger: your view follows the body (#4487)
+
+- In a swing the first-person view leans a few degrees toward the web that carries you.
+- Crawling along a ceiling, or hanging head down from a web, the view turns over with you. The mouse and the strafe keys turn with it, as they already do for a Skitter.
+- A flip off a web takes the first-person view round once, quickly, and sets it down where you were aiming. The aim never moves.
+- Each has its own switch in Settings, under camera and motion. Reduced motion turns all three off.
+- `WebView`, `TurnedView` (one place for whose view is upside down: Skitter's camera, mouse and key mixins now ask it).
+- Built; not played.
+
+## 0.40.98 (2026-12-30): Web Slinger: web things shut (#4489)
+
+- Tap a Web Shot at a door, gate, trapdoor, chest, barrel or shulker box and it's webbed as it stands: nobody opens or closes it, villagers and redstone included.
+- A webbed lever or button stays the way it was. One webbed while it's pressed in stays pressed until the web goes.
+- Tap a shot at a dropped item and it's carried off and hangs on the wall behind. Walk up to it and you can still pick it up.
+- A blade, shears or anything burning takes the web off at once. Bare hands take three punches. Left alone it frays after five minutes. The door under it can't be mined until the web is off.
+- Webs loaded with another kind of cartridge, and charged shots, do what they did.
+- `WebSeals`, `WebSealsRenderer`, `WebSealedDoorMixin`. Each web costs one look at its block a tick, 96 at most in a world. Game tests cover a door, a lever and an item.
+- Built; not played.
+
+## 0.40.99 (2026-12-30): Web Slinger: where a Web Shot lands counts (#4490)
+
+- A Web Shot in the legs webs their feet down where they stand. One in the face covers their eyes: a player goes blind for a few seconds, and anything else loses track of you. Locking on to a part aims for it.
+- They can struggle, cut or burn the web off their feet as usual, and the same thing can't be done to them again for a few seconds after. Bosses only take the web.
+- A shot charged all the way sends its target flying instead of pinning it. It sticks to the first wall it hits, and anyone it crashes into is webbed. With no wall in reach it's webbed where it comes down. Bosses and anything big or heavy are pinned as before.
+- Mending Shots, bombs and other cartridges do what they did.
+- `WebShotAim`. A look at each thrown or blinded body a tick, nothing otherwise. Game tests cover legs, face and the wall.
+- Built; not played.
+
+## 0.41.0 (2026-12-30): Space: Ommer, the living world (#4491)
+
+- In the Tessaly Drift there's a world that's alive: long mossy folds, something pink that glows down between them, and eyes that look up at you as you come down.
+- It'll put a face up out of the ground to see who you are, soon after you first walk on it. After that, kneel anywhere on it with your hands empty and it comes.
+- **Ask it for a rest** and lie still: you get up whole, as after a healer and a good night's sleep, and what you've trained is yours.
+- **Ask what it hears** and it tells you of a world you haven't found, one a day.
+- **Ask what it would like:** eight homely things its first people took away with them. For three it gives you a cutting of itself, to rest with once a day wherever you are. For all eight it leaves you two hearts.
+- It feels what you do to it. Dig too much, kill what lives there or hit it in the face, and it flinches, then throws you, and won't speak to you for two days.
+- Nothing there hunts.
+- For trying it out (operators): `/uncharted go ommer`, `/uncharted mind`.
+- Built; not played.
+
+## 0.41.1 (2026-12-30): Web Slinger: catch bombs, weblines that stay, shooters that load themselves (#4492)
+
+- Yank (B) at a bomb, a splash potion or lit TNT in the air and the web catches it, swings it once round you and throws it back where you look, or at whoever you're locked on to. It's yours then, and a fuse doesn't run out on the line.
+- Walkable weblines stay up until they're cut or burn, and are saved with the world. You can have six at a time: a seventh takes down your oldest. They used to fray after a minute. Shock tripwires still do after five.
+- An empty web shooter loads itself from a cartridge in your pack as you fire: the same kind first, then plain web, then whatever there is. The empty bottle goes back in your pack.
+- The V and B lines on the key guide, and the shooters' and cartridges' tooltips, say so.
+- `WebCatch` (what may be caught is the entity tag `web_catch`), `WebBridges`, `WebShooters.refill`. Lines left up cost a look for fire along each every five ticks while their land is awake.
+- Built; not played.
+
+## 0.41.2 (2026-12-30): Space: one law, with witnesses (#4494)
+
+- Out in space and on other worlds, striking or killing one of its peoples or a patrolman, or breaking up a town, only counts if **somebody saw it and lived**. They have a minute to get away and tell it.
+- What gets out makes you hot, and there's a fine. It fades by itself, about a point every ten minutes, and the fine goes down with it.
+- Hot enough and the Patrol writes one of its warrants for you, whether you're one of theirs or not: patrolmen come down for you and their cutters look for you, as they always have. Nobody out there will trade with you till it's settled.
+- **Every rescue earns you some leave:** each time you've come when somebody called, one crime counts for half.
+- Pay the fine to any patrolman or any town's speaker and it's over. Come quietly, or be brought in, and they take it then.
+- The star map shows how you stand.
+- The realms' law at home is as it was.
+- Built; not played.

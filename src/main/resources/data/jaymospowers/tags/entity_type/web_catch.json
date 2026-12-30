@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:tnt",
+    "minecraft:splash_potion",
+    "minecraft:lingering_potion",
+    "jaymospowers:bomb",
+    "jaymospowers:demolition_bomb",
+    "jaymospowers:thrown_gear",
+    {"id": "jaymoskingdoms:powder_bomb", "required": false},
+    {"id": "jaymoskingdoms:gas_bottle", "required": false},
+    {"id": "jaymoskingdoms:firebomb", "required": false},
+    {"id": "jaymoskingdoms:magma_bomb", "required": false}
+  ]
+}

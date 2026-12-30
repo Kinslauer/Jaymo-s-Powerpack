@@ -201,6 +201,10 @@ final class WebParkourClient {
 		}
 		double along = (input.forward() ? 1.0 : 0.0) - (input.backward() ? 1.0 : 0.0);
 		double strafe = (input.left() ? 1.0 : 0.0) - (input.right() ? 1.0 : 0.0);
+		if (com.jaymospowers.client.TurnedView.overturned(player)) {
+			// the view hangs upside down with you: left and right are what the screen shows
+			strafe = -strafe;
+		}
 		Vec3 want = Vec3.directionFromRotation(0.0F, player.getYRot()).scale(along)
 			.add(Vec3.directionFromRotation(0.0F, player.getYRot() - 90.0F).scale(strafe));
 		want = want.lengthSqr() < 1.0E-4 ? Vec3.ZERO : want.normalize().scale(WebParkour.CEILING_CRAWL);

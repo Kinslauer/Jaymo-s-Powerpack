@@ -833,10 +833,20 @@ public final class ZFighterPatrol {
 		f.pod.removeTag(FLYING_TAG);
 		f.pod.setHovering(false);
 		level.sendParticles(ParticleTypes.CLOUD, f.ground.getX() + 0.5, f.ground.getY() + 0.2, f.ground.getZ() + 0.5, 30, 1.4, 0.1, 1.4, 0.1);
+		clear(level, f.pod);
 		// (first off the list: what steps out may send it straight back up)
 		FLIERS.remove(f);
 		if (f.landed != null) {
 			f.landed.accept(f);
+		}
+	}
+
+	/** Whoever was standing where {@code pod} has come down is put beside it: a craft is solid, and they'd be shut in it for good. */
+	private static void clear(ServerLevel level, PodEntity pod) {
+		int i = 0;
+		for (LivingEntity under : level.getEntitiesOfClass(LivingEntity.class, pod.getBoundingBox(), e -> e.isAlive() && !e.isSpectator() && e.getVehicle() == null)) {
+			Vec3 at = beside(level, pod, i++, 6);
+			under.teleportTo(at.x, at.y, at.z);
 		}
 	}
 

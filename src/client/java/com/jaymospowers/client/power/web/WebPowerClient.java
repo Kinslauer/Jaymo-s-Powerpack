@@ -264,6 +264,8 @@ public final class WebPowerClient implements PowerClient {
 				INSTANCE.swing.rejected(context.player(), payload.hand());
 			}
 		});
+		WebSmashClient.init();
+		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(WebView::tick);
 		// the whip (or its pry) took both swing webs over: stop swinging on them
 		ClientPlayNetworking.registerGlobalReceiver(com.jaymospowers.power.web.WebWhip.Taken.TYPE, (payload, context) -> {
 			if (isActive(context.player())) {
@@ -575,6 +577,7 @@ public final class WebPowerClient implements PowerClient {
 		parkour.tick(player, swing, wallRun);
 		// barrel rolls in a dive after a release (WebDiveRoll), and the ring where a zip would land (WebZipMarker)
 		diveRoll.tick(minecraft, player, swing);
+		swing.smash.tick(player, swing);
 		WebZipMarker.tick(player, swing);
 		grabAim = com.jaymospowers.power.web.WebSymbiote.tendrilKeys(player) ? grabTarget(player) : null;
 		webAim = grabAim != null || com.jaymospowers.power.web.WebSymbiote.tendrilKeys(player) || player.isSpectator()
@@ -605,6 +608,7 @@ public final class WebPowerClient implements PowerClient {
 		}
 		// (Andy, 2026-12-24) every host swings on the tendrils, web slinger or not
 		INSTANCE.swing.hostTick(player);
+		INSTANCE.swing.smash.tick(player, INSTANCE.swing);
 		INSTANCE.grabAim = com.jaymospowers.power.web.WebSymbiote.tendrilKeys(player) ? grabTarget(player) : null;
 		WebSymbioteClient.tick(minecraft, player, INSTANCE.swing);
 	}
