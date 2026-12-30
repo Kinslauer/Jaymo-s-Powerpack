@@ -22,9 +22,9 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * <li><b>Fungal</b>: round hills under mushrooms as big as houses, lit from inside.</li>
  * <li><b>Volcanic</b>: black rock in columns, fire running in the low places, and cones with a lake of it in the top.</li>
  * </ul>
- * Each world has ores of its own ({@link #VEINS}), caves of its own, and what's left of whoever was there before ({@link OuterRuins}).
+ * The stranger ones are {@link OddLand}'s. Each world has ores of its own ({@link #VEINS}), caves of its own, and what's left of whoever was there before ({@link OuterRuins}).
  */
-final class OuterLand extends OuterNoise {
+class OuterLand extends OuterNoise {
 	/** The level of the water, the ice or the fire there. */
 	static final int SEA = 60;
 
@@ -32,11 +32,11 @@ final class OuterLand extends OuterNoise {
 
 	final OuterWorld world;
 	final OuterKind kind;
-	private final int look;
+	final int look;
 	private final long from;
 	private final OuterRuins ruins;
 
-	private OuterLand(OuterWorld world, long seed) {
+	OuterLand(OuterWorld world, long seed) {
 		super(seed ^ (world.ordinal() + 101) * 0x9E3779B97F4A7C15L);
 		this.world = world;
 		this.kind = world.kind;
@@ -49,7 +49,7 @@ final class OuterLand extends OuterNoise {
 	static OuterLand of(OuterWorld world, long seed) {
 		OuterLand last = LAST[world.ordinal()];
 		if (last == null || last.from != seed) {
-			last = new OuterLand(world, seed);
+			last = world.kind.ordinal() >= OuterKind.GIANT.ordinal() ? new OddLand(world, seed) : new OuterLand(world, seed);
 			LAST[world.ordinal()] = last;
 		}
 		return last;
@@ -78,6 +78,7 @@ final class OuterLand extends OuterNoise {
 			case MARSH -> (int) Math.round(SEA - 0.4 + (this.broad(1, x / 58.0, z / 58.0) - 0.5) * 11.0 + (this.broad(4, x / 260.0, z / 260.0) - 0.45) * 13.0);
 			case FUNGAL -> this.fungal(x, z);
 			case VOLCANIC -> this.volcanic(x, z);
+			default -> throw new IllegalStateException(this.kind + " is OddLand's");
 		};
 	}
 
@@ -88,7 +89,7 @@ final class OuterLand extends OuterNoise {
 	}
 
 	/** Whether its low places are full of something. */
-	private boolean wet() {
+	boolean wet() {
 		return this.kind != OuterKind.DESERT && this.kind != OuterKind.MESA;
 	}
 
@@ -219,7 +220,7 @@ final class OuterLand extends OuterNoise {
 
 	// ---------------------------------------------------------------- blocks
 
-	private static final BlockState STONE = Pen.block("stone"), DEEPSLATE = Pen.block("deepslate"), BEDROCK = Pen.block("bedrock"), WATER = Pen.block("water"), LAVA = Pen.block("lava"),
+	static final BlockState STONE = Pen.block("stone"), DEEPSLATE = Pen.block("deepslate"), BEDROCK = Pen.block("bedrock"), WATER = Pen.block("water"), LAVA = Pen.block("lava"),
 		MAGMA = Pen.block("magma_block"), DIRT = Pen.block("dirt"), GRASS = Pen.block("grass_block"), COARSE = Pen.block("coarse_dirt"), PODZOL = Pen.block("podzol"), GRAVEL = Pen.block("gravel"),
 		SNOW = Pen.block("snow_block"), PACKED = Pen.block("packed_ice"), ICE = Pen.block("ice"), BLUE = Pen.block("blue_ice"), CALCITE = Pen.block("calcite"), SAND = Pen.block("sand"),
 		SANDSTONE = Pen.block("sandstone"), CUT = Pen.block("smooth_sandstone"), RED_SAND = Pen.block("red_sand"), RED_SANDSTONE = Pen.block("red_sandstone"), RED_CUT = Pen.block("smooth_red_sandstone"),
@@ -232,10 +233,10 @@ final class OuterLand extends OuterNoise {
 		SHORT = Pen.block("short_grass"), FERN = Pen.block("fern"), DEAD = Pen.block("dead_bush"), DRY = Pen.block("short_dry_grass"), TALL_DRY = Pen.block("tall_dry_grass"), CACTUS = Pen.block("cactus"),
 		RED_SHROOM = Pen.block("red_mushroom"), BROWN_SHROOM = Pen.block("brown_mushroom"), LILY = Pen.block("lily_pad"), CARPET = Pen.block("moss_carpet"), FIREFLIES = Pen.block("firefly_bush"),
 		GLOW = Pen.block("ochre_froglight"), AMETHYST = Pen.block("amethyst_block"), TINTED = Pen.block("light_blue_stained_glass");
-	private static final BlockState[] FLOWERS = {Pen.block("poppy"), Pen.block("cornflower"), Pen.block("orange_tulip"), Pen.block("allium"), Pen.block("oxeye_daisy"), Pen.block("azure_bluet")};
+	static final BlockState[] FLOWERS = {Pen.block("poppy"), Pen.block("cornflower"), Pen.block("orange_tulip"), Pen.block("allium"), Pen.block("oxeye_daisy"), Pen.block("azure_bluet")};
 	private static final BlockState[][] BANDS = {{ORANGE, TERRACOTTA, RED, TERRACOTTA, YELLOW, BROWN, ORANGE, WHITE}, {PURPLE, GRAY, PINK, TERRACOTTA, WHITE, PURPLE, RED, GRAY}};
 	private static final BlockState[][] WOODS = {{Pen.block("jungle_log"), Pen.block("jungle_leaves")}, {Pen.block("dark_oak_log"), Pen.block("azalea_leaves")}};
-	private static final BlockState ACACIA = Pen.block("acacia_log"), ACACIA_LEAF = Pen.block("acacia_leaves"), CHERRY = Pen.block("cherry_log"), MANGROVE = Pen.block("mangrove_log"),
+	static final BlockState ACACIA = Pen.block("acacia_log"), ACACIA_LEAF = Pen.block("acacia_leaves"), CHERRY = Pen.block("cherry_log"), MANGROVE = Pen.block("mangrove_log"),
 		MANGROVE_LEAF = Pen.block("mangrove_leaves"), ROOTS = Pen.block("mangrove_roots"), PALE = Pen.block("pale_oak_log"), PALE_LEAF = Pen.block("pale_oak_leaves"), SPRUCE = Pen.block("spruce_log"),
 		SPRUCE_LEAF = Pen.block("spruce_leaves"), PALM = Pen.block("jungle_log"), PALM_LEAF = Pen.block("jungle_leaves");
 
@@ -245,7 +246,7 @@ final class OuterLand extends OuterNoise {
 	}
 
 	/** The block of the ground {@code deep} under its top at {@code y}. */
-	private BlockState skin(int x, int y, int z, int deep, double patch) {
+	BlockState skin(int x, int y, int z, int deep, double patch) {
 		BlockState rock = y < 0 ? DEEPSLATE : STONE;
 		return switch (this.kind) {
 			case ICE -> {
@@ -272,6 +273,7 @@ final class OuterLand extends OuterNoise {
 			case MARSH -> deep == 0 ? y < SEA ? patch < 0.5 ? MUD : CLAY : patch < 0.38 ? MUD : this.look == 1 ? PALE_MOSS : GRASS : deep < 5 ? MUD : deep < 9 ? PACKED_MUD : rock;
 			case FUNGAL -> deep == 0 ? y < SEA ? CLAY : MYCELIUM : deep < 4 ? DIRT : deep < 18 ? patch < 0.5 ? DRIPSTONE : TUFF : rock;
 			case VOLCANIC -> y < 0 ? DEEPSLATE : deep < 2 ? patch < 0.4 ? BLACKSTONE : patch < 0.62 ? SMOOTH_BASALT : TUFF : patch < 0.5 ? BASALT : BLACKSTONE;
+			default -> throw new IllegalStateException(this.kind + " is OddLand's");
 		};
 	}
 
@@ -304,7 +306,7 @@ final class OuterLand extends OuterNoise {
 	}
 
 	/** How wide its caves are: a share of the usual. */
-	private double wide() {
+	double wide() {
 		return switch (this.kind) {
 			case FUNGAL -> 2.6;
 			case ICE, JUNGLE -> 1.5;
@@ -314,7 +316,7 @@ final class OuterLand extends OuterNoise {
 	}
 
 	/** Caves: winding ways, wider the lower {@code y} is; the top few blocks of ground are left whole but where one comes up. */
-	private boolean cave(int x, int y, int z, int top, double wide) {
+	boolean cave(int x, int y, int z, int top, double wide) {
 		if (y < -58 || y > top) {
 			return false;
 		}
@@ -327,7 +329,7 @@ final class OuterLand extends OuterNoise {
 	}
 
 	/** What a cave's floor is there, or null for bare rock. */
-	private BlockState floor(int x, int y, int z) {
+	BlockState floor(int x, int y, int z) {
 		double roll = this.at(43, x, y, z);
 		return switch (this.kind) {
 			case ICE -> roll < 0.5 ? PACKED : roll < 0.6 ? BLUE : null;
@@ -338,11 +340,12 @@ final class OuterLand extends OuterNoise {
 			case PRAIRIE -> roll < 0.3 ? DRIPSTONE : null;
 			case VOLCANIC -> roll < 0.18 ? MAGMA : roll < 0.21 ? OBSIDIAN : null;
 			case DESERT -> roll < 0.4 ? this.look == 1 ? RED_SANDSTONE : SANDSTONE : null;
+			default -> null;
 		};
 	}
 
 	/** What grows on a cave's floor there, or null. */
-	private BlockState under(int x, int y, int z) {
+	BlockState under(int x, int y, int z) {
 		double roll = this.at(44, x, y, z);
 		return switch (this.kind) {
 			case FUNGAL -> roll < 0.05 ? RED_SHROOM : roll < 0.12 ? BROWN_SHROOM : null;
@@ -351,7 +354,7 @@ final class OuterLand extends OuterNoise {
 		};
 	}
 
-	private void column(Pen pen, int x, int z) {
+	void column(Pen pen, int x, int z) {
 		int top = this.ground(x, z);
 		double patch = this.broad(17, x / 26.0, z / 26.0), wide = this.wide();
 		boolean below = false, drowned = this.wet() && top < SEA + 1 || this.kind == OuterKind.MESA && this.river(x, z) || this.ruins.on(x, z);
@@ -386,7 +389,7 @@ final class OuterLand extends OuterNoise {
 	}
 
 	/** What's on top of the ground there: water, ice or fire in the low places, and what grows by the block. */
-	private void over(Pen pen, int x, int z, int top, double patch) {
+	void over(Pen pen, int x, int z, int top, double patch) {
 		double roll = this.at(18, x, z);
 		boolean bare = this.ruins.on(x, z);
 		switch (this.kind) {
@@ -479,19 +482,21 @@ final class OuterLand extends OuterNoise {
 						pen.set(x, top, z, MAGMA);
 					}
 				}
+			}			default -> {
 			}
+
 		}
 	}
 
 	// ---------------------------------------------------------------- what stands on it
 
-	private interface Stand {
+	interface Stand {
 		/** Something at ({@code x}, {@code z}) on ground {@code top} high, {@code cx} and {@code cz} its square. */
 		void at(int x, int top, int z, int cx, int cz);
 	}
 
 	/** One place to each square {@code apart} wide, for {@code chance} of them, that could reach {@code reach} blocks into the chunk. */
-	private void each(Pen pen, int salt, int apart, int reach, double chance, Stand stand) {
+	void each(Pen pen, int salt, int apart, int reach, double chance, Stand stand) {
 		for (int cx = Math.floorDiv(pen.x0 - reach, apart); cx <= Math.floorDiv(pen.x0 + 15 + reach, apart); cx++) {
 			for (int cz = Math.floorDiv(pen.z0 - reach, apart); cz <= Math.floorDiv(pen.z0 + 15 + reach, apart); cz++) {
 				if (this.at(salt, cx, cz) >= chance) {
@@ -505,7 +510,7 @@ final class OuterLand extends OuterNoise {
 		}
 	}
 
-	private void stands(Pen pen) {
+	void stands(Pen pen) {
 		switch (this.kind) {
 			case ICE -> {
 				this.each(pen, 60, 34, 6, 0.42, (x, top, z, cx, cz) -> this.spike(pen, x, top, z, 5.0 + 22.0 * Math.pow(this.at(63, cx, cz), 2.0), BLUE, PACKED));
@@ -586,11 +591,13 @@ final class OuterLand extends OuterNoise {
 					this.spike(pen, x, top, z, 6.0 + 16.0 * Math.pow(this.at(63, cx, cz), 1.6), this.look == 1 ? AMETHYST : OBSIDIAN, BASALT);
 				}
 			});
+			default -> {
+			}
 		}
 	}
 
 	/** A spike of {@code skin} with {@code heart} in it, leaning a little. */
-	private void spike(Pen pen, int px, int top, int pz, double tall, BlockState heart, BlockState skin) {
+	void spike(Pen pen, int px, int top, int pz, double tall, BlockState heart, BlockState skin) {
 		double lx = (this.at(81, px, pz) - 0.5) * tall * 0.4, lz = (this.at(82, px, pz) - 0.5) * tall * 0.4, foot = 1.2 + tall * 0.12;
 		for (int y = -3; y <= tall; y++) {
 			double t = Math.max(0.0, y / tall), wide = foot * (1.0 - t) + 0.4;
@@ -607,7 +614,7 @@ final class OuterLand extends OuterNoise {
 	}
 
 	/** A round-headed tree. */
-	private void tree(Pen pen, int x, int top, int z, BlockState log, BlockState leaf, int tall, double round, double flat) {
+	void tree(Pen pen, int x, int top, int z, BlockState log, BlockState leaf, int tall, double round, double flat) {
 		int reach = (int) Math.ceil(round) + 1;
 		for (int dx = -reach; dx <= reach; dx++) {
 			for (int dz = -reach; dz <= reach; dz++) {
@@ -625,7 +632,7 @@ final class OuterLand extends OuterNoise {
 		pen.set(x, top, z, DIRT);
 	}
 
-	private void fir(Pen pen, int x, int top, int z, int tall) {
+	void fir(Pen pen, int x, int top, int z, int tall) {
 		for (int y = 3; y <= tall + 1; y++) {
 			double wide = (tall + 1.5 - y) * 0.36 * (y % 2 == 0 ? 1.0 : 0.65);
 			int reach = (int) Math.ceil(wide);
@@ -643,7 +650,7 @@ final class OuterLand extends OuterNoise {
 	}
 
 	/** A palm: a leaning trunk, and leaves in a star. */
-	private void palm(Pen pen, int x, int top, int z, int tall, double lean) {
+	void palm(Pen pen, int x, int top, int z, int tall, double lean) {
 		int hx = x, hz = z;
 		for (int y = 1; y <= tall; y++) {
 			double t = y / (double) tall;
@@ -661,7 +668,7 @@ final class OuterLand extends OuterNoise {
 	}
 
 	/** A trunk four blocks round with roots standing out of it, crowns up its length and leaves hanging off them. */
-	private void giant(Pen pen, int x, int top, int z, int tall, BlockState[] wood, int cx, int cz) {
+	void giant(Pen pen, int x, int top, int z, int tall, BlockState[] wood, int cx, int cz) {
 		for (int y = -2; y <= tall; y++) {
 			double wide = y < 5 ? 3.1 - y * 0.28 : 1.6;
 			int reach = (int) Math.ceil(wide);
@@ -740,7 +747,7 @@ final class OuterLand extends OuterNoise {
 	}
 
 	/** An arch of rock over the sand. */
-	private void arch(Pen pen, int px, int pz, double round, double turn) {
+	void arch(Pen pen, int px, int pz, double round, double turn) {
 		int base = this.ground(px, pz) - 2;
 		double c = Math.cos(turn), s = Math.sin(turn);
 		for (int dx = -21; dx <= 21; dx++) {
@@ -792,7 +799,7 @@ final class OuterLand extends OuterNoise {
 	}
 
 	/** A mushroom's cap over ({@code x}, {@code y}, {@code z}): a dome, a plate or a bell; with a stem down to {@code foot} under it when that's lower. */
-	private void cap(Pen pen, int x, int y, int z, double round, int shape, BlockState cap, int foot) {
+	void cap(Pen pen, int x, int y, int z, double round, int shape, BlockState cap, int foot) {
 		for (int s = foot; s < y; s++) {
 			pen.set(x, s, z, STEM);
 		}
@@ -826,15 +833,15 @@ final class OuterLand extends OuterNoise {
 	// ---------------------------------------------------------------- ore
 
 	/** One ore ({@code id}): how many veins to a chunk, how many blocks at the most, and between what heights. */
-	private record Vein(String id, double count, int size, int least, int most) {
+	record Vein(String id, double count, int size, int least, int most) {
 	}
 
-	private static Vein vein(String id, double count, int size, int least, int most) {
+	static Vein vein(String id, double count, int size, int least, int most) {
 		return new Vein(id, count, size, least, most);
 	}
 
 	/** Each kind of world is rich in ores of its own, and poor in the rest. */
-	private Vein[] veins() {
+	Vein[] veins() {
 		return switch (this.kind) {
 			case ICE -> new Vein[] {vein("diamond", 7.0, 7, -58, 34), vein("lapis", 8.0, 8, -40, 60), vein("iron", 6.0, 8, -30, 70), vein("coal", 4.0, 9, 0, 80)};
 			case DESERT -> new Vein[] {vein("gold", 11.0, 9, -50, 64), vein("copper", 10.0, 12, -10, 80), vein("iron", 6.0, 8, -30, 60), vein("redstone", 4.0, 7, -58, 10)};
@@ -844,7 +851,14 @@ final class OuterLand extends OuterNoise {
 			case MARSH -> new Vein[] {vein("lapis", 10.0, 9, -50, 40), vein("coal", 15.0, 13, -10, 60), vein("gold", 4.0, 7, -50, 30), vein("redstone", 6.0, 8, -58, 20)};
 			case FUNGAL -> new Vein[] {vein("redstone", 15.0, 10, -58, 50), vein("emerald", 6.0, 4, -40, 60), vein("copper", 7.0, 10, -10, 70), vein("diamond", 3.0, 6, -58, 10)};
 			case VOLCANIC -> new Vein[] {vein("diamond", 6.0, 6, -58, 30), vein("iron", 14.0, 11, -40, 90), vein("gold", 7.0, 8, -50, 60), vein("debris", 0.9, 2, -50, 14)};
+			default -> throw new IllegalStateException(this.kind + " is OddLand's");
 		};
+	}
+
+	/** Whether an ore can take the place of {@code was} at {@code y}. */
+	boolean bears(BlockState was, int y) {
+		return was == STONE || was == TUFF || was == BLACKSTONE || was == BASALT || was == GRANITE || was == ANDESITE || was == DRIPSTONE || was == PACKED_MUD
+			|| this.kind == OuterKind.MESA && was != Pen.AIR && was != WATER && y < 60 && was != BEDROCK;
 	}
 
 	private void ores(Pen pen) {
@@ -864,8 +878,7 @@ final class OuterLand extends OuterNoise {
 					BlockState was = pen.get(bx, by, bz);
 					if (was == DEEPSLATE) {
 						pen.set(bx, by, bz, deep);
-					} else if (was == STONE || was == TUFF || was == BLACKSTONE || was == BASALT || was == GRANITE || was == ANDESITE || was == DRIPSTONE || was == PACKED_MUD
-						|| this.kind == OuterKind.MESA && was != Pen.AIR && was != WATER && by < 60 && was != BEDROCK) {
+					} else if (this.bears(was, by)) {
 						pen.set(bx, by, bz, plain);
 					}
 				}
@@ -890,8 +903,8 @@ final class OuterLand extends OuterNoise {
 		return new BlockPos(x, this.top(x, z) + 1, z);
 	}
 
-	private boolean stands(int x, int z, int here) {
-		if (here <= SEA && this.wet() || this.kind == OuterKind.MESA && this.river(x, z) || this.ruins.on(x, z)) {
+	boolean stands(int x, int z, int here) {
+		if (this.top(x, z) > here || here <= SEA && this.wet() || this.kind == OuterKind.MESA && this.river(x, z) || this.ruins.on(x, z)) {
 			return false;
 		}
 		double[] cone = this.kind == OuterKind.VOLCANIC ? this.cone(x, z) : null, pool = this.kind == OuterKind.DESERT ? this.pool(x, z) : null;

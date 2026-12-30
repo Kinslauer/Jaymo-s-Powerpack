@@ -110,6 +110,7 @@ public final class SpaceFlightClient {
 		HollowSky.init();
 		DeadWorlds.init();
 		ShellSky.init();
+		OuterAirClient.init();
 		com.jaymospowers.client.power.zfighter.farshore.ShoreBeastRenderer.init();
 		com.jaymospowers.client.power.zfighter.wroth.WrothTakenClient.register();
 		ClientPlayNetworking.registerGlobalReceiver(SpaceFlight.Seamless.TYPE, (payload, ctx) -> {
@@ -289,7 +290,7 @@ public final class SpaceFlightClient {
 				continue;
 			}
 			boolean known = Outer.knows(minecraft.player, world);
-			int rgb = known ? HighSkyClient.mix(world.kind.high, 0xFFFFFF, 0.3F) : 0x9AA4B8;
+			int rgb = known ? HighSkyClient.mix(world.colours()[1], 0xFFFFFF, 0.3F) : 0x9AA4B8;
 			if (known || here.fresh() || spot[3] < UNKNOWN_SEEN) {
 				bracket(graphics, spot[0], spot[1], spot[2], colour(rgb, 0.85F));
 				graphics.centeredText(minecraft.font, known ? world.title() : Component.translatable("space.jaymospowers.outer.unknown"), spot[0], spot[1] + spot[2] + 4, colour(rgb, 1.0F));
@@ -464,7 +465,7 @@ public final class SpaceFlightClient {
 			}
 		}
 		OuterWorld outer = OuterWorld.of(world);
-		return outer != null ? outer.kind.cloud : world == ZFighterSpace.SOLMERE ? SOLMERE_RGB : world == ZFighterSpace.REEF ? REEF_RGB : ShoreWorld.is(world) ? SHORE_RGB : FallingWorldClient.RGB;
+		return outer != null ? outer.colours()[3] : world == ZFighterSpace.SOLMERE ? SOLMERE_RGB : world == ZFighterSpace.REEF ? REEF_RGB : ShoreWorld.is(world) ? SHORE_RGB : FallingWorldClient.RGB;
 	}
 
 	private static int haze(int rgb) {

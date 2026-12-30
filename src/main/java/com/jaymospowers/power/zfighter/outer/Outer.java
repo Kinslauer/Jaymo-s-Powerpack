@@ -48,6 +48,7 @@ public final class Outer {
 	public static void init() {
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, JaymosPowers.id("outer_worlds"), OuterGenerator.CODEC);
 		ServerTickEvents.END_SERVER_TICK.register(Outer::tick);
+		OuterAir.init();
 	}
 
 	private static void tick(MinecraftServer server) {
