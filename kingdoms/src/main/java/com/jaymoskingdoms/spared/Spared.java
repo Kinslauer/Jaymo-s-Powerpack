@@ -60,6 +60,7 @@ public final class Spared {
 			SparedFaces.clear();
 			SparedEnd.clear();
 			SparedPrison.clear();
+			SparedWay.clear();
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Spared::tick);
 	}
@@ -75,6 +76,7 @@ public final class Spared {
 			SparedFolk.home();
 			SparedGate.home();
 			SparedFoundry.home();
+			SparedWay.clear();
 			return;
 		}
 		level.players().forEach(SparedBook::came);
@@ -92,6 +94,7 @@ public final class Spared {
 			}
 			SparedEnd.tick(level, land);
 			SparedPrison.gate(level, land);
+			SparedWay.tick(level, land);
 		}
 	}
 
