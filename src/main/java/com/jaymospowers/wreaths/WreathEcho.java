@@ -216,6 +216,10 @@ public final class WreathEcho extends PathfinderMob {
 				}
 			}
 			this.trying = 0;
+			if (this.item != null) {
+				// (it may have been on its way back)
+				this.getNavigation().stop();
+			}
 			return;
 		}
 		if (there(this.item.position())) {
@@ -249,6 +253,10 @@ public final class WreathEcho extends PathfinderMob {
 				}
 			}
 			this.trying = 0;
+			if (this.crop != null) {
+				// (it may have been on its way back)
+				this.getNavigation().stop();
+			}
 			return;
 		}
 		BlockState state = level.getBlockState(this.crop);
@@ -371,6 +379,17 @@ public final class WreathEcho extends PathfinderMob {
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
 		return false;
+	}
+
+	/** It weighs nothing: it never comes down on anything, a tilled field least of all. */
+	@Override
+	protected void checkFallDamage(double down, boolean onGround, BlockState on, BlockPos pos) {
+		this.resetFallDistance();
+	}
+
+	@Override
+	public String toString() {
+		return "echo at its " + this.job + ", " + this.position() + " from " + this.spot + ", after " + this.crop + " for " + this.trying;
 	}
 
 	@Override

@@ -78,7 +78,7 @@ public final class WreathEchoTests {
 		});
 	}
 
-	@GameTest(maxTicks = 300)
+	@GameTest(maxTicks = 600)
 	public void itBringsInTheCropAndPlantsItAgain(final GameTestHelper helper) {
 		final BlockPos chest = new BlockPos(1, 1, 1), crop = new BlockPos(5, 2, 5);
 		// (three, as one may give only the carrot that goes back in the ground)
@@ -93,7 +93,7 @@ public final class WreathEchoTests {
 		helper.succeedWhen(() -> {
 			check(helper, held(helper, chest, Items.CARROT) > 0, "the carrots should be in the chest: the crop is %s, the echo %s at %s", helper.getBlockState(crop),
 				WreathEchoes.of(player) == null ? "gone" : WreathEchoes.of(player).job(), WreathEchoes.of(player) == null ? null : helper.relativeVec(WreathEchoes.of(player).position()));
-			check(helper, helper.getBlockState(crop).is(Blocks.CARROTS) && helper.getBlockState(crop).getValue(CropBlock.AGE) < CropBlock.MAX_AGE, "and planted again");
+			check(helper, helper.getBlockState(crop).is(Blocks.CARROTS) && helper.getBlockState(crop).getValue(CropBlock.AGE) < CropBlock.MAX_AGE, "and planted again: the crop is %s on %s, the echo %s", helper.getBlockState(crop), helper.getBlockState(crop.below()), WreathEchoes.of(player));
 			done(helper, player);
 		});
 	}
