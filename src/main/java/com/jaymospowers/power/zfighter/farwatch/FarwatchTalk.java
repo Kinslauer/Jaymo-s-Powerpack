@@ -54,6 +54,10 @@ public final class FarwatchTalk {
 			FarwatchRecovers.talk(player, npc, who);
 			return;
 		}
+		if (FarwatchTrial.asks(player, who) || FarwatchTrial.watches(player, who)) {
+			FarwatchTrial.talk(player, npc, who);
+			return;
+		}
 		if (FarwatchJoining.asks(player, who)) {
 			menu(player, npc, who, spoken(player, who));
 			return;
@@ -74,7 +78,7 @@ public final class FarwatchTalk {
 
 	/** They've spoken for {@code player}. */
 	static Component spoken(ServerPlayer player, Farwatch.Who who) {
-		return Component.translatable(first(player, who) ? key(who, "spoken") : ANY + "spoken");
+		return Component.translatable(FarwatchTrial.passed(player) ? ANY + "trial.spoken" : first(player, who) ? key(who, "spoken") : ANY + "spoken");
 	}
 
 	static void menu(ServerPlayer player, LivingEntity npc, Farwatch.Who who, Component words) {

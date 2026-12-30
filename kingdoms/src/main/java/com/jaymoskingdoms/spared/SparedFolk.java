@@ -77,7 +77,8 @@ public final class SparedFolk {
 		BOSS(Side.EAST, "boss", 0, null, 50.0, 0.0F, 0), SEER(Side.EAST, "seer", 0, null, 20.0, 0.0F, 0), BUYER(Side.EAST, "east", 4, null, 20.0, 0.0F, 0), SELLER(Side.WEST, "west", 4, null, 20.0, 0.0F, 0),
 		ROBBER(null, "robber", 2, Items.IRON_SWORD, 56.0, 6.0F, 4), BANDIT(null, "robber", 2, Items.STONE_SWORD, 24.0, 4.0F, 1),
 		MOURNER(null, "west", 4, null, 20.0, 0.0F, 0), SHOOTER(null, "robber", 2, Items.CROSSBOW, 50.0, 5.0F, 3),
-		FACE(null, "east", 4, Items.STONE_AXE, 34.0, 5.0F, 3), ELDER(null, "seer", 0, null, 130.0, 8.0F, 5);
+		FACE(null, "east", 4, Items.STONE_AXE, 34.0, 5.0F, 3), ELDER(null, "seer", 0, null, 130.0, 8.0F, 5),
+		CHAMPION(Side.EAST, "guard", 2, Items.IRON_AXE, 170.0, 13.0F, 5), PLANTER(null, "face", 0, null, 30.0, 0.0F, 0);
 
 		final @Nullable Side side;
 		final String clothes;
@@ -103,7 +104,7 @@ public final class SparedFolk {
 
 		/** Killed, nobody else is ever in their place. */
 		boolean one() {
-			return this == LORD || this == HEAD || this == OTHER || this == BOSS || this == MOURNER || this == SHOOTER || this == ELDER;
+			return this == LORD || this == HEAD || this == OTHER || this == BOSS || this == MOURNER || this == SHOOTER || this == ELDER || this == CHAMPION;
 		}
 
 		/** On nobody's side. */
@@ -271,10 +272,14 @@ public final class SparedFolk {
 		ABOUT.values().removeIf(mob -> mob.isRemoved() || !mob.isAlive());
 		List<Post> all = new ArrayList<>(POSTS.size() + 12);
 		for (Post post : POSTS) {
-			all.add(SparedParley.now(level, post));
+			Post now = SparedEnd.now(level, SparedParley.now(level, post));
+			if (now != null) {
+				all.add(now);
+			}
 		}
 		all.addAll(SparedParley.posts(level));
 		SparedFaces.posts(level, all);
+		SparedEnd.posts(level, all);
 		for (ServerPlayer player : level.players()) {
 			// (the other you: on the side you didn't join)
 			Side side = SparedBook.of(player).side;
@@ -377,6 +382,9 @@ public final class SparedFolk {
 			mob.setItemSlot(EquipmentSlot.CHEST, new ItemStack(post.role() == Role.CAPTAIN ? Items.IRON_CHESTPLATE : Items.CHAINMAIL_CHESTPLATE));
 			mob.setDropChance(EquipmentSlot.HEAD, 0.05F);
 			mob.setDropChance(EquipmentSlot.CHEST, 0.05F);
+		}
+		if (post.role() == Role.CHAMPION) {
+			SparedEnd.champion(mob);
 		}
 		if (post.role() == Role.HUNTER || post.role() == Role.ROBBER) {
 			PowersCompat.give(mob, post.role() == Role.ROBBER ? "wind" : HUNTS[Math.floorMod(post.id().hashCode(), HUNTS.length)], 0);
@@ -537,6 +545,9 @@ public final class SparedFolk {
 		if (SparedFaces.think(level, post, mob, time)) {
 			return;
 		}
+		if (post.role() == Role.CHAMPION) {
+			SparedEnd.mend(level, mob, time);
+		}
 		if (post.role() == Role.SHOOTER && SparedParley.yielded(level)) {
 			mob.setTarget(null);
 			mob.getNavigation().stop();
@@ -561,7 +572,7 @@ public final class SparedFolk {
 				if (post.role() == Role.SHOOTER && SparedParley.aims(level, mob, foe, time)) {
 					return;
 				}
-				PowersCompat.brawl(level, mob, foe, post.role().blow, post.role().rank);
+				PowersCompat.brawl(level, mob, foe, post.role() == Role.CHAMPION ? SparedEnd.blow(mob) : post.role().blow, post.role().rank);
 				return;
 			}
 			mob.setTarget(null);
@@ -611,11 +622,11 @@ public final class SparedFolk {
 			return e instanceof ServerPlayer player && !player.isCreative() && !player.isSpectator() && angry(side, player, time);
 		}
 		if (e instanceof ServerPlayer player) {
-			return !player.isCreative() && !player.isSpectator() && (angry(side, player, time) || SparedLaw.wants(side, player));
+			return !player.isCreative() && !player.isSpectator() && (angry(side, player, time) || !SparedEnd.forgives(level, side) && SparedLaw.wants(side, player));
 		}
 		Post post = post(e);
 		if (post != null) {
-			return post.role().outlaw() ? !(post.role() == Role.ROBBER && SparedRoad.caught() || post.role().lone()) : post.side() != side && post.role().fights();
+			return post.role().outlaw() ? !(post.role() == Role.ROBBER && SparedRoad.caught() || post.role().lone()) : post.side() != side && post.role().fights() && !SparedEnd.over(level) && !SparedEnd.waiting(level);
 		}
 		return e instanceof Enemy && e instanceof Mob mob && !(mob instanceof net.minecraft.world.entity.monster.Creeper);
 	}

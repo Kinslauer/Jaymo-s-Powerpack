@@ -21583,3 +21583,32 @@ And the people you free from the cells can tell you what it has to do with the B
 ## 0.40.74 (2026-12-30): The Parthenon is now called Perfection (#4467)
 
 The machine star's name is Perfection wherever you see it: in the sky, on the star map, from the pod and in every message. The operator command is `/perfection` now. Nothing else about it has changed.
+
+## 0.40.75 (2026-12-30): the one world still alive by the Black Reef (#4459)
+
+- **Dimmet is a new world out in the Reef's dark, with every light on it put out.** It isn't on your map. The first of the lost you free on the Reef tells you where it is, or you can fly near enough to find it. From a ship it's a black ball you only see when the Reef's heart beats.
+- **You can land there and breathe.** It has dark hills, a dead wood, big mushrooms, black ponds and the usual ores, with the Reef hanging half over the edge of the sky.
+- **Its village has ten people, and they whisper.** They'll tell you who they are, what happened to their sun, what's inside the Reef and how to finish him.
+- **They beg you to put out any light you carry.** Leave one burning by the village for half a minute and the Reef sees it: a drake or two comes down, and can take one of them. You can beat them free.
+- **Once the King is finished, the wool comes off the windows, every lamp is lit and the bell is rung.** They talk out loud, and Wick has something for each of you, once.
+- Classes: new `Dimmet`, `DimmetLand`, `DimmetGenerator`, `DimmetVillage`, `DimmetTalk`; `ZFighterSpace`, `SpaceFlight`, `Solar`, `Hollow`, `ReefWorld`, `ReefSky`; client `DeadWorlds`, `HollowSky`, `ReefLight`, `ZFighterStarMapScreen`; tests `DimmetTests`. Operators: `/blackshell dimmet` takes you there, `/blackshell dimmet seen` brings the drakes.
+- Built; not played.
+
+## 0.40.76 (2026-12-30): The Spared on the joined land (#4461)
+
+- If the Spared is lost, it's part of Pangaea: two pieces side by side, the east of it and the west of it, with the seam between them where its own line ran. If the lands had joined already it comes down on them later, the way a lost world of the Far Shore does.
+- Each half has its own hold and its own lord, and they're still at each other's throats. Raids on one come from the other first, before anybody else's, till one of them has the other's hold or somebody makes peace between them.
+- Another world can fall on the Spared now, once somebody's been there and its war is settled. Never before that. Everybody who's been is told, and it shows on the map of its own sun and out in the dark by it.
+- Reason only. Built and checked by the test server; not played.
+
+## 0.40.77 (2026-12-30): one ladder from Rookie to the Farwatch (#4468)
+
+- **One ladder from Rookie to the Farwatch** (Andy's picks, 2026-12-29). The Patrol work off the Farwatch's board now: a closed case counts toward your rank as an arrest does, is paid and may promote you, and the board shows your rank and how far it is to the next. A warrant on you shuts it. Rookies and Officers are given somebody near where they last stood on the Overworld; from Sergeant up you get other worlds and days gone by, with a button that stands up a round gate to your case.
+- **Spoken for** (`FarwatchTrial`): from Sergeant on, now and then one of the sixteen comes by and takes you on a case, on a past day where there is one, and only watches. Close it and they ask the table, then come back with a chair for you; fall, leave or let it lie, and one of them looks again after three more arrests. Being spoken for at a falling world still makes you one of them straight away.
+- For operators: `/farwatch trial` brings one of them to ask you along now, `/past case home` puts you on one of the new cases.
+
+## 0.40.78 (2026-12-30): the Patrol goes in threes (#4469)
+
+- **Rookies and Officers of the Farwatch's Patrol have no powers** (Andy's pick, 2026-12-29). Whoever leads a pod down after a band, a tyrant or a crooked officer is a Sergeant or higher, who can fly and use ki, and brings two with batons (`PatrolSquad`). They keep by him, go for whoever he's fighting, and leave when he does. A recruiter still comes alone. Your partner is an Officer, so he fights with a baton too.
+- **The Patrol Baton** (`PatrolBaton`): a blow stuns whoever it lands on for two seconds, then the head needs five to charge. You're given one as you're sworn in, and any patrolman has a spare.
+- **Two of your own**: from Sergeant up, ask any patrolman for two. They come wherever you go, through gates, onto other worlds and into past days, for two days or till you send them home.

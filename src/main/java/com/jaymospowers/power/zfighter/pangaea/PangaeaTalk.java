@@ -77,7 +77,7 @@ public final class PangaeaTalk {
 		options.add(ask(player, npc, "place", () -> line(npc, "place", LINES)));
 		options.add(ask(player, npc, "before", () -> line(npc, lord ? "lord.before" : "before", LINES)));
 		options.add(ask(player, npc, "raids", () -> hold.dead() ? line(npc, "raids.leaderless", LINES)
-			: hold.under().isEmpty() ? line(npc, "raids", LINES) : line(npc, "raids.under", LINES, PangaeaHolds.name(World.valueOf(hold.under())))));
+			: hold.under().isEmpty() ? hold.world().half() ? line(npc, "raids." + hold.world().name().toLowerCase(Locale.ROOT), OWN) : line(npc, "raids", LINES) : line(npc, "raids.under", LINES, PangaeaHolds.name(World.valueOf(hold.under())))));
 		if (lord && OskarsWay.asking(player.level().getServer(), hold.world().name())) {
 			options.addFirst(ZFighterNpcs.Option.of(KEY + "opt.way", true, () -> way(player, npc)));
 		}

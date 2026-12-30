@@ -773,7 +773,9 @@ public final class HeritagePaths {
 
 	/** Whether {@code player} stands on a road (King's Roads, paths, cobbles, bridges: {@link Milestones#road}). */
 	static boolean onRoad(Entity entity) {
-		return Milestones.road(entity.level().getBlockState(entity.getOnPos()));
+		BlockPos on = entity.getOnPos();
+		// (just come somewhere whose land isn't made yet: asking what's underfoot would hold the whole server till it was)
+		return Loaded.made(entity.level(), on) && Milestones.road(entity.level().getBlockState(on));
 	}
 
 	/** (From {@link com.jaymoskingdoms.equestrian.Equestrian#drain}) a Wayfarer's horse on a road tires slower. */
@@ -811,7 +813,7 @@ public final class HeritagePaths {
 			return;
 		}
 		try {
-			java.util.function.ToIntFunction<ServerPlayer> bonus = p -> onRoad(p) ? ROAD_FEATHERS * step(p, Path.HL_WAY) : 0;
+			java.util.function.ToIntFunction<ServerPlayer> bonus = p -> step(p, Path.HL_WAY) > 0 && onRoad(p) ? ROAD_FEATHERS * step(p, Path.HL_WAY) : 0;
 			Class.forName("com.jaymospowers.stamina.Feathers").getMethod("addBonus", java.util.function.ToIntFunction.class).invoke(null, bonus);
 		} catch (ReflectiveOperationException | LinkageError e) {
 			JaymosKingdoms.LOGGER.warn("Heritage paths: couldn't reach Jaymo's Powers' feathers; the Wayfarer's road gives none", e);

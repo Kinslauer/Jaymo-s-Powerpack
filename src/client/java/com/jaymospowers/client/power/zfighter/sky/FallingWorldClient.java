@@ -6,7 +6,7 @@ import com.jaymospowers.core.Solar;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterHighSky;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
-import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
+import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.incursion.Endings;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.jaymospowers.power.zfighter.incursion.Upfall;
@@ -180,11 +180,12 @@ public final class FallingWorldClient {
 		}
 	}
 
-	/** In deep space: their balls, lit by the sun as the others are, or what's left of them, on {@code shells} from {@code first} on. {@code shore}: only those by the far shore's worlds. */
-	static void deep(LevelRenderContext context, PoseStack poseStack, Vec3 camera, float[] shells, int first, int alpha, boolean shore) {
+	/** In deep space: their balls, lit by the sun as the others are, or what's left of them, on {@code shells} from {@code first} on. Only those in the same galaxy. */
+	static void deep(LevelRenderContext context, PoseStack poseStack, Vec3 camera, float[] shells, int first, int alpha) {
 		List<Seen> all = falling();
 		for (int i = 0; i < all.size(); i++) {
-			if (!shore || ShoreWorld.is(all.get(i).state().target())) {
+			Vec3 on = SpaceFlight.centre(all.get(i).state().target());
+			if (on != null && FarShore.together(camera, on)) {
 				deep(context, poseStack, all.get(i), camera, shells[first + i], alpha);
 			}
 		}

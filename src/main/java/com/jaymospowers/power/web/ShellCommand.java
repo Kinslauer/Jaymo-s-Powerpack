@@ -1,5 +1,6 @@
 package com.jaymospowers.power.web;
 
+import com.jaymospowers.power.zfighter.dimmet.Dimmet;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import net.minecraft.commands.CommandSourceStack;
@@ -47,6 +48,15 @@ final class ShellCommand {
 				ServerPlayer player = c.getSource().getPlayerOrException();
 				return ShellNights.descends(player.level(), player.position()) ? say(c.getSource(), "He's down.") : fail(c.getSource(), "He found nowhere to stand.");
 			}))
+			.then(Commands.literal("dimmet").executes(c -> Dimmet.visit(c.getSource().getPlayerOrException()) ? say(c.getSource(), "This is Dimmet. /blackshell dimmet seen brings the drakes.")
+				: fail(c.getSource(), "There's no Dimmet in this world.")).then(Commands.literal("seen").executes(c -> {
+					ServerPlayer player = c.getSource().getPlayerOrException();
+					if (!Dimmet.is(player.level())) {
+						return fail(c.getSource(), "You aren't on Dimmet: /blackshell dimmet first.");
+					}
+					Dimmet.seen(player.level(), player.position());
+					return say(c.getSource(), "The Reef has seen you.");
+				})))
 			.then(Commands.literal("champion").executes(c -> {
 				ServerPlayer player = c.getSource().getPlayerOrException();
 				Mob mob = ShellNights.strongest(player.level(), player.position());

@@ -252,6 +252,13 @@ public final class Comings {
 		return worlds;
 	}
 
+	/** Whether one may fall on the Spared again: only once somebody's been there and its war is over, so nobody's story there is cut short by it. */
+	private static boolean spared(MinecraftServer server) {
+		return Incursion.level(server, ZFighterSpace.SPARED) != null && !LostWorlds.is(server, ZFighterSpace.SPARED)
+			&& server.getPlayerList().getPlayers().stream().anyMatch(com.jaymospowers.power.zfighter.others.OtherSun.SPARED::been)
+			&& KingdomsCompat.call("spared.SparedEnd", "settled", new Class<?>[] {MinecraftServer.class}, false, server) instanceof Boolean settled && settled;
+	}
+
 	/** The worlds one may fall on, the likelier ones more than once. */
 	static List<Integer> worlds(MinecraftServer server) {
 		List<Integer> worlds = new ArrayList<>();
@@ -269,6 +276,9 @@ public final class Comings {
 		}
 		if (solmere && !LostWorlds.is(server, ZFighterSpace.SOLMERE)) {
 			worlds.add(ZFighterSpace.SOLMERE);
+		}
+		if (spared(server)) {
+			worlds.add(ZFighterSpace.SPARED);
 		}
 		// (the joined land is what a loss there leaves, and can't be struck again)
 		if (dread && !com.jaymospowers.power.zfighter.pangaea.Pangaea.joined()) {

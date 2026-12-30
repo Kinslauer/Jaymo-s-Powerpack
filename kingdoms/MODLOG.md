@@ -32458,3 +32458,15 @@ Townsfolk on the Overworld now recognize when four worlds have been lost and the
 - Each is a suit and raised pieces over it (`PatrolUniformLayer`, `kingdoms/tools/gen_patrol_uniforms.py`), on patrolmen and players alike. The cloth gives way to the legs and hangs straight when you crouch, and real armour takes off the pieces it covers.
 - `PatrolUniforms.dress` puts a villager or a player in one. For a player it is their clothing, so a tailor can change it.
 - Built; the look was checked in a render of the model files, not in the game.
+
+## 0.27.61 (2026-12-30): No freeze when you arrive somewhere new (#4473)
+
+- Coming out in another world whose land hadn't been made yet could freeze the whole server for half a minute, since a Wayfarer's road was looked for underfoot before there was any ground. Now it waits for the ground.
+- Reason only. Tried on a test server; not played.
+
+## 0.27.62 (2026-12-30): The Spared: how it ends (#4456)
+
+- With whoever was under the line dealt with, the two in charge wait at the field. Everybody who's worked for either side has to come to the table, and there you both say what happens now, and have to say the same: one land under somebody both trust, the Roll over all of it, the two rules over all of it, or two halves that leave each other be. It's a scene, and it's only decided once.
+- It stays that way: who goes for whom, whether the gate wants papers, whether the machines shoot, who walks the free town, and what everybody has to say about it. If you promised those below their trees, there are saplings in the crater and somebody minding them.
+- Leave it long enough after the shot and the east sends its champion to the free town: a head and a half taller than anybody, hits like a giant and mends like a beast. Set him alight, or use the Still on him, and he doesn't.
+- Built and checked by the test server; not played.

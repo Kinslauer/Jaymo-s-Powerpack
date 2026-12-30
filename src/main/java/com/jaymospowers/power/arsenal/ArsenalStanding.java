@@ -291,13 +291,18 @@ public final class ArsenalStanding {
 	 * comes out of it would be.
 	 */
 	public static @Nullable End near(ServerPlayer player) {
-		double rad = Math.toRadians(player.getYRot());
+		return near(player, player.getYRot());
+	}
+
+	/** The same, on the side of them that {@code yaw} faces. */
+	public static @Nullable End near(ServerPlayer player, float yaw) {
+		double rad = Math.toRadians(yaw);
 		Vec3 ahead = new Vec3(-Math.sin(rad), 0.0, Math.cos(rad));
 		Vec3 at = player.position().add(ahead.scale(NEAR_DISTANCE));
 		if (!player.level().noCollision(new AABB(at.x - 0.3, at.y + 0.05, at.z - 0.3, at.x + 0.3, at.y + 1.8, at.z + 0.3))) {
 			return null;
 		}
-		End end = new End(player.level().dimension(), at, player.getYRot() + 180.0F);
+		End end = new End(player.level().dimension(), at, yaw + 180.0F);
 		return player.level() instanceof ServerLevel level && roomAhead(level, end) ? end : null;
 	}
 

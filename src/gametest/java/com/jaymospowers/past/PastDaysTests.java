@@ -5,6 +5,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.component.DataComponents;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import com.mojang.authlib.GameProfile;
+import com.jaymospowers.power.zfighter.ZFighterPatrol;
 import com.jaymospowers.power.zfighter.pangaea.PangaeaDisk;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -308,6 +309,22 @@ public final class PastDaysTests {
 		for (BlockPos pos : BlockPos.betweenClosed(floor.offset(13, 0, -4), floor.offset(20, 5, 4))) {
 			level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
 		}
+		helper.succeed();
+	}
+
+	/** One of the Patrol works off the same board: a closed case counts as an arrest and may promote them, and a warrant on them shuts it. */
+	@GameTest
+	public void aClosedCaseCountsForThePatrol(GameTestHelper helper) {
+		ServerPlayer player = FakePlayer.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "Patrolled"));
+		helper.assertTrue(!Cases.may(player) && ZFighterPatrol.caseClosed(player) == null, "somebody who's neither works cases");
+		player.setAttached(ZFighterPatrol.MEMBER, new ZFighterPatrol.Member(1, 0L));
+		helper.assertTrue(Cases.may(player) && ZFighterPatrol.standing(player) == 0 && ZFighterPatrol.nextRank(player) == 3, "a Rookie should have the board, and two to go");
+		ZFighterPatrol.caseClosed(player);
+		helper.assertTrue(ZFighterPatrol.arrests(player) == 2 && ZFighterPatrol.standing(player) == 0, "a case should count as an arrest");
+		ZFighterPatrol.caseClosed(player);
+		helper.assertTrue(ZFighterPatrol.arrests(player) == 3 && ZFighterPatrol.officerRank(player) == 1, "the third should make an Officer");
+		ZFighterPatrol.shotOneDown(player);
+		helper.assertTrue(!Cases.may(player), "a warrant should shut the board");
 		helper.succeed();
 	}
 

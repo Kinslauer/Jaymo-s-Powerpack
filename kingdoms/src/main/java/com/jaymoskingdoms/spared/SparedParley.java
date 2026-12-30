@@ -71,7 +71,7 @@ public final class SparedParley {
 
 	static final String MOURNER = "mourner", SHOOTER = "shooter";
 	private static final String STAGE = "parley", SINCE = "parley_since", STEP = "parley_step", FIRST = "first_day", CASED = "case", YIELDED = "shooter_yields", SAVED = "mourner_saved",
-		EAST_KNOWS = "east_knows", WEST_KNOWS = "west_knows", TERM = "term";
+		EAST_KNOWS = "east_knows", WEST_KNOWS = "west_knows", TERM = "term", SHOT_AT = "shot_at";
 
 	/** What's said at the table, by whom, before the mourner gets up. */
 	private static final List<String> SAYS = List.of("lord", "head", "lord", "head", MOURNER);
@@ -110,7 +110,15 @@ public final class SparedParley {
 			book.putInt(STAGE, stage);
 			book.putLong(SINCE, level.getGameTime());
 			book.putInt(STEP, 0);
+			if (stage == SHOTS) {
+				book.putLong(SHOT_AT, level.getGameTime());
+			}
 		});
+	}
+
+	/** When the shot was fired (that level's time), for how long the war's gone on since. */
+	static long shotAt(ServerLevel level) {
+		return SparedBook.read(level).getLongOr(SHOT_AT, level.getGameTime());
 	}
 
 	/** Whether {@code player} can ask either leader to sit down with the other. */

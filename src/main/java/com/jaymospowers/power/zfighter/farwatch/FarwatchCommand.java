@@ -45,6 +45,13 @@ final class FarwatchCommand {
 				player.removeAttached(FarwatchJoining.SPOKEN);
 				return 1;
 			}))
+			.then(Commands.literal("trial").executes(c -> {
+				if (!FarwatchTrial.now(c.getSource().getPlayerOrException())) {
+					c.getSource().sendFailure(Component.literal("Nobody could come: stand in the open, with MCA in the game."));
+					return 0;
+				}
+				return 1;
+			}))
 			.then(Commands.literal("station").executes(c -> {
 				BlockPos at = FarwatchStation.centre(c.getSource().getServer());
 				c.getSource().sendSuccess(() -> Component.literal("The Farwatch's station is at " + at.toShortString() + " in deep space."), false);

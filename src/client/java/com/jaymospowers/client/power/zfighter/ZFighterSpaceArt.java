@@ -36,6 +36,8 @@ final class ZFighterSpaceArt {
 			case ZFighterSpace.GIANT -> new Look(0xFF5A8FDA, 0xFF3563B0, 50, 0xFF0C1A38);
 			// the Black Reef: black living stone, split red over the star it ate
 			case ZFighterSpace.REEF -> new Look(0xFF1C1822, 0xFFC03A20, 14, 0xFF08060A);
+			// Dimmet: a dark ball, and you'd not know it was there
+			case ZFighterSpace.DIMMET -> new Look(0xFF17161C, 0xFF22202A, 30, 0xFF060608);
 			// Solmere: one pale land in a carved blue sea
 			case ZFighterSpace.SOLMERE -> new Look(0xFF2A7FB0, 0xFFE8DFC0, 34, 0xFF0A1E30);
 			// the Far Shore's: burning and frozen, all sea, green and red, glass, hide and bone, iron

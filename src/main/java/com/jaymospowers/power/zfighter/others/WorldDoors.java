@@ -493,6 +493,22 @@ public final class WorldDoors {
 			say(player, Component.translatable("message.jaymospowers.world_door.no_room"));
 			return false;
 		}
+		stand(player, from, to, how, near);
+		return true;
+	}
+
+	/** One stood up for {@code player} by the Farwatch, at {@code near}: to the world a case is on ({@code past.Cases}). */
+	public static void open(ServerPlayer player, ResourceKey<Level> to, ArsenalStanding.End near) {
+		ResourceKey<Level> from = Stacked.realm(player);
+		if (from == to || !open(player.level().getServer(), to)) {
+			say(player, Component.translatable("message.jaymospowers.world_door.not_from_here"));
+		} else {
+			stand(player, from, to, DIAL, near);
+		}
+	}
+
+	private static void stand(ServerPlayer player, ResourceKey<Level> from, ResourceKey<Level> to, int how, ArsenalStanding.End near) {
+		MinecraftServer server = player.level().getServer();
 		int now = server.getTickCount();
 		DOORS.add(new Door(player.getUUID(), how, now, server.overworld().getGameTime(), near, from, to, want(server, player, from, to), player.getYRot()));
 		READY.put(player.getUUID(), now + REST);
@@ -500,7 +516,6 @@ public final class WorldDoors {
 		player.level().playSound(null, near.pos().x, near.pos().y, near.pos().z, how == DIAL ? SoundEvents.CHAIN_PLACE : SoundEvents.FLINTANDSTEEL_USE, SoundSource.PLAYERS, 1.0F, 0.7F);
 		player.level().playSound(null, near.pos().x, near.pos().y, near.pos().z, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.2F, how == DIAL ? 0.7F : 1.1F);
 		say(player, Component.translatable("message.jaymospowers.world_door.opens", name(to.identifier().toString())));
-		return true;
 	}
 
 	/** The spot in {@code to}, in that level's own heights, that a door from where {@code player} stands should come out by. */
