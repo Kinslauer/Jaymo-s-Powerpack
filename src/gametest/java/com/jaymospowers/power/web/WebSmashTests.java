@@ -36,9 +36,10 @@ public final class WebSmashTests {
 		ServerPlayer player = PowerFightTests.holder(helper, "web", ItemStack.EMPTY);
 		int broken = WebSmash.through(player, wall, FAST);
 		helper.assertTrue(broken == 6, "the six panes of glass break, not the stone: " + broken);
-		for (BlockPos pos : wall) {
-			boolean stone = helper.relativePos(pos).getX() == 5;
-			helper.assertTrue(helper.getLevel().getBlockState(pos).isAir() != stone, "glass gone, stone there");
+		for (int i = 0; i < wall.size(); i++) {
+			// (the stone went in last: the column at x 5)
+			net.minecraft.world.level.block.state.BlockState there = helper.getLevel().getBlockState(wall.get(i));
+			helper.assertTrue(i < 6 ? there.isAir() : there.is(Blocks.STONE), "glass gone, stone there: " + i + " is " + there);
 		}
 		PowerFightTests.gone(helper, player);
 		helper.succeed();
