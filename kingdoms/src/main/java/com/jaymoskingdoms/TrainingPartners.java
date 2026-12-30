@@ -111,6 +111,13 @@ public final class TrainingPartners {
 
 	/** By player. */
 	private static final Map<UUID, Session> SESSIONS = new HashMap<>();
+	/**
+	 * (Andy's pick for the guided first hour, 2026-12-30) The players a tale's lesson is going slower for, once they've been
+	 * shown it ({@link LessonSteps}): blows come at {@link #SLOW_PACE} of the pace, with {@link #SLOW_GAP} more between them.
+	 */
+	private static final java.util.Set<UUID> SLOWED = new java.util.HashSet<>();
+	static final float SLOW_PACE = 0.6F;
+	static final int SLOW_GAP = 30;
 	/** A session just over: the player, their partner, and when the grace ends. */
 	private record Ended(UUID partner, long until) {
 	}
@@ -131,6 +138,7 @@ public final class TrainingPartners {
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			SESSIONS.clear();
 			ENDED.clear();
+			SLOWED.clear();
 		});
 		// what you did: on the ladder, counted toward its step
 		DrillBridge.onLesson((player, e) -> lessonEvent(player, e.getKey(), e.getValue()));
@@ -155,7 +163,8 @@ public final class TrainingPartners {
 				case RED -> "RED";
 			};
 		};
-		DrillBridge.order(s.partner, player, way, s.line, step == null ? 1.0F : step.pace, s.mode == Mode.REPEAT && s.ripostes);
+		float pace = step == null ? 1.0F : step.pace;
+		DrillBridge.order(s.partner, player, way, s.line, SLOWED.contains(player.getUUID()) ? pace * SLOW_PACE : pace, s.mode == Mode.REPEAT && s.ripostes);
 	}
 
 	// ---- who -------------------------------------------------------------------------------------------------------
@@ -440,8 +449,18 @@ public final class TrainingPartners {
 		into(level, player, s, Mode.REPEAT);
 	}
 
+	/** {@code mob} goes slower with {@code player} from now till this lesson of theirs is over ({@link #SLOWED}). */
+	static void slow(ServerPlayer player, Mob mob) {
+		SLOWED.add(player.getUUID());
+		Session s = SESSIONS.get(player.getUUID());
+		if (s != null && s.partner == mob) {
+			order(player, s);
+		}
+	}
+
 	/** {@code mob}'s lesson for {@code player} is over: they lower their weapon, without a word (the tale has its own). */
 	static void taught(ServerLevel level, ServerPlayer player, Mob mob) {
+		SLOWED.remove(player.getUUID());
 		Session s = SESSIONS.get(player.getUUID());
 		if (s != null && s.partner == mob) {
 			SESSIONS.remove(player.getUUID());
@@ -527,6 +546,10 @@ public final class TrainingPartners {
 		Session s = SESSIONS.get(player.getUUID());
 		if (s == null || who != s.partner || !(player.level() instanceof ServerLevel level)) {
 			return;
+		}
+		if (what.equals("met.block")) {
+			// (a tale's parry lesson: only blocked is a miss)
+			LessonSteps.blocked(player, who);
 		}
 		if (s.mode == Mode.REPEAT && s.ripostes && what.equals("met.parry")) {
 			// (their next repeated blow waits for the riposte, and a moment to answer it)
@@ -742,7 +765,7 @@ public final class TrainingPartners {
 		s.redCounted = false;
 		blow(level, mob, player);
 		if (MobCombat.swinging(mob) || PowersCompat.striking(mob)) {
-			s.nextBlow = now + MobCombat.swingTicks(mob);
+			s.nextBlow = now + MobCombat.swingTicks(mob) + (SLOWED.contains(player.getUUID()) ? SLOW_GAP : 0);
 		}
 	}
 
@@ -792,6 +815,10 @@ public final class TrainingPartners {
 			}
 		} else {
 			amount *= s.mode == Mode.REPEAT || s.mode == Mode.LADDER ? REPEAT_SHARE : SPAR_SHARE[s.intensity];
+			if (target instanceof ServerPlayer player) {
+				// (a blow that got through: a miss at a tale's lesson they're teaching)
+				LessonSteps.missed(player, s.partner);
+			}
 		}
 		if (com.jaymoskingdoms.forms.Wasters.blow(source)) {
 			// (Andy's Kingdom Come pick m4) a waster can't take the last of anyone's health (Powers' Wasters): no floor, and the

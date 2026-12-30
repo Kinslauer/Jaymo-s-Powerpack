@@ -336,6 +336,19 @@ public final class WebNet {
 		}
 	}
 
+	/** Client → server: the corners {@code hand}'s swing web is bent round now, anchor end first ({@link WebBends}), for everyone to draw. */
+	public record Bends(int hand, java.util.List<Vec3> points) implements CustomPacketPayload {
+		public static final Type<Bends> TYPE = new Type<>(JaymosPowers.id("web_bends"));
+		public static final StreamCodec<ByteBuf, Bends> CODEC = StreamCodec.composite(
+			net.minecraft.network.codec.ByteBufCodecs.VAR_INT, Bends::hand,
+			Vec3.STREAM_CODEC.apply(net.minecraft.network.codec.ByteBufCodecs.list(WebBends.MAX)), Bends::points, Bends::new);
+
+		@Override
+		public Type<Bends> type() {
+			return TYPE;
+		}
+	}
+
 	/** Server → client: add to your own velocity (a web line hauling you toward a heavy catch), keeping your momentum. */
 	public record Shove(Vec3 add) implements CustomPacketPayload {
 		public static final Type<Shove> TYPE = new Type<>(JaymosPowers.id("web_shove"));
@@ -448,6 +461,7 @@ public final class WebNet {
 		PayloadTypeRegistry.serverboundPlay().register(Fists.TYPE, Fists.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Swing.TYPE, Swing.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Rope.TYPE, Rope.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Bends.TYPE, Bends.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(SwingReject.TYPE, SwingReject.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Pull.TYPE, Pull.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(LineSnap.TYPE, LineSnap.CODEC);

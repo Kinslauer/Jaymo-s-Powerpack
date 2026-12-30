@@ -62,8 +62,31 @@ same and `/reload` picks it up.
    - places `{ "at": "written", "mark": "cellar", "name": "the cellar" }`: the build's `place:cellar` mark, exactly
      there (`mark` left out: the place's own key). Other places work as in every tale (`other_town` for the nearest
      settlement, `wild` with a distance, ...).
-   - `"opens": ["cellar"]` on any step: those gates open once the step is done.
+   - `"opens": ["cellar"]` on any step: those gates open once the step is done. Until then a gate's doors and fence
+     gates are held shut: a click on one does nothing but rattle it, while the start's tale is still going (not in
+     creative). A story scene can open one partway through with the outcome hook `written_gate.<key>` (the first hour's
+     gate scene lifts the latch on `written_gate.yard`). What has been opened is kept on the player until their next start.
+   - `"tending": { "who": "keeper", "far": 14, "idle": 60, "until": "road" }` at the top: `who` keeps the player in
+     hand until the step `until` is reached. Wander more than `far` blocks from them and they call you back by name, then
+     walk over to you after 12 seconds; stand idle for `idle` seconds on a step and they say its `nudge` (a line or a
+     list of lines, over their head, never in chat). Nothing is said in a fight, a cutscene, a talk or a foe step, and
+     they don't call you back from a step about someone else (`TaleTending`).
    - Its cast are the start's people, set out at their places when the player comes near, as in every tale.
+   - A `"guided": true` start moves the day on to early morning as it's raised (Andy 2026-12-30), only when nobody else is
+     in the Overworld.
+
+   Guided first hour extras (`tales/the_first_hour.json`):
+   - `"remember": "<key>"` on a step keeps the key on the player through every life (`Tales.LIVED`, never wiped on
+     reincarnation); `lived:<key>` asks for it. The first hour uses it to offer "I know this" on a later life.
+   - Lesson steps take `show` and `praise` (the keeper adapts: three misses and she shows it on a straw man and comes
+     slower; none and she says so, and the next lesson asks once). How a lesson ended is `lesson=done` or `lesson=waited`.
+   - Lessons the server sees by looking: `ready.holster`, `body.carry`, `cook.cook`, `fire.out` (no fire near `at`). Told
+     ones: `ready.on`, `ready.off`, `close.grab`, `close.kick` (Powers), `hail.wheel`, `body.search` (Kingdoms),
+     `cook.boil`, `body.search` (Kitchen).
+   - Cast `cut` (a body part, `right_arm`) sets someone out with a cut to bind (Powers' `jaymos:cut`); `same_as` sets out
+     someone met before under the name they had. A foe step with `"yields": true` lets a beast back off too.
+   - Scene op `fire` (`at`, `count`, `radius`) sets fire on burnable tops round a place. A step with `"journal_open": true`
+     opens the journal as it begins.
 
    `python3 tools/tale_check.py` checks it. A written start's tale needn't take days or end two ways.
 

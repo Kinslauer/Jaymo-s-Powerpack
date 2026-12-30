@@ -63,6 +63,7 @@
 			"com.jaymoskingdoms.HonorCityTests",
 			"com.jaymoskingdoms.ChunkWakesTests",
 			"com.jaymoskingdoms.SeatSiteTests",
+			"com.jaymoskingdoms.NaturalGroundTests",
 			"com.jaymoskingdoms.sailing.DeckTests",
 			"com.jaymoskingdoms.ShipLifeTests",
 			"com.jaymoskingdoms.StrikeTests",

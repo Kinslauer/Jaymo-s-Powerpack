@@ -228,8 +228,8 @@ public final class WebArms {
 			return;
 		}
 		for (AbstractClientPlayer player : level.players()) {
-			Vec3 main = lineEnd(minecraft, level, player, WebNet.MAIN, 1.0F);
-			Vec3 off = lineEnd(minecraft, level, player, WebNet.OFF, 1.0F);
+			Vec3 main = lineHold(minecraft, level, player, WebNet.MAIN, 1.0F);
+			Vec3 off = lineHold(minecraft, level, player, WebNet.OFF, 1.0F);
 			boolean zipping = zipping(minecraft, player);
 			boolean winged = isWinged(minecraft, player);
 			boolean braking = winged && isBraking(minecraft, player);
@@ -626,6 +626,21 @@ public final class WebArms {
 			back = new Vec3(Mth.sin(yaw), 0.0, -Mth.cos(yaw));
 		}
 		return back.add(0.0, -ZIP_TRAIL_DROP, 0.0).normalize();
+	}
+
+	/** The corners the hand's swing web is bent round, anchor end first (none while it's straight), for any player. */
+	static java.util.List<Vec3> lineBends(Minecraft minecraft, Player player, int hand) {
+		if (player == minecraft.player && WebPowerClient.isActive(minecraft.player)) {
+			WebSwing.Strand strand = WebPowerClient.INSTANCE.swing.strands[hand];
+			return strand.attached ? strand.bends.points() : java.util.List.of();
+		}
+		return swingLine(minecraft, player, hand) ? player.getAttachedOrElse(WebPower.bends(hand), java.util.List.of()) : java.util.List.of();
+	}
+
+	/** Where the hand's web pulls it to: the corner it's bent round nearest the hand, or its end. */
+	static @Nullable Vec3 lineHold(Minecraft minecraft, ClientLevel level, Player player, int hand, float partialTick) {
+		java.util.List<Vec3> bends = lineBends(minecraft, player, hand);
+		return bends.isEmpty() ? lineEnd(minecraft, level, player, hand, partialTick) : bends.getLast();
 	}
 
 	/** Where the hand's web ends for any player: the local player's own state, else the synced lines. */

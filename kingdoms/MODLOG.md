@@ -32567,3 +32567,70 @@ Added the one-time first-incursion street scene (`FirstSkyScene`, `story_scenes/
 ## 0.27.80 (2026-12-30): A voice at the blank shrine (#4466)
 
 Ask townsfolk about the Unmarked and confront the Gatekeeper with the name a captured sister gave you. Striking a sister in a town is no crime.
+
+## 0.27.81 (2026-12-30): Longbone wakes - its scene, and music for the Far Shore (#4512)
+
+- **The scene** (`story_scenes/longbone_wakes.json`): one more length of drill, the ground gives, everyone turns round, and the hill looks at you.
+- **Music on the Far Shore**: Longbone and the town of Lastlight each have their own, fights out there have theirs, and so does the waking. Four
+  pieces from The End Update by Vis, with permission. They follow the same volume and on/off settings as our other place music.
+- Classes: `DigCrew`, `PlaceThemes`, `ZFighterFolk`; client `PlaceMusic`, `SkirmishMusic`, `StorySceneClient`.
+- Built, with a game test that plays the scene to its end with stand-ins; the shots and the music haven't been seen or heard in the game.
+
+## 0.27.82 (2026-12-30): guided first hour: cutscenes and one road (#4531)
+
+- **Cutscenes at the big beats** of the guided first hour (`tales/the_first_hour.json`), acted on the story-scene camera
+  with your own body in them: waking (the keeper sets the water down by the bed and sits, then you answer her), out to the
+  ring (she walks you there and hands over the practice sword), the thief (she hears the hens, and you see the thief
+  kneeling at them), the parting at the gate (she walks you down and lifts the bar), and walking into the town. Any length
+  the scene needs (`story_scenes/first_hour_*.json`).
+- **Skipping**: a left or right click (or Esc) skips an acted scene, in every acted scene, not just these. A skipped scene
+  still does all it was meant to. When any scene ends, the camera glides back into your eyes instead of cutting, and your own
+  body isn't drawn while it's that close.
+- **One way out**: the yard wall gets a fence rail (no stepping over it) and its gap three fence gates. They're held shut
+  until the keeper opens them, at the parting or when you tell her "I'll take my chances" (`WrittenStarts.held`, kept per
+  player; a scene opens one with the hook `written_gate.<key>`).
+- **She keeps you on the road** (`TaleTending`, a tale's `"tending"`): wander off and she calls you back by your character's
+  name, then walks over to you. Stand a minute without doing the one thing asked and she says it again, over her head,
+  never in chat (a step's `"nudge"`).
+- **Only the one thing to do**: a lesson step in a tale shows just its current move and its keys in the lesson box (the
+  drill card, with the count), not the whole lesson.
+- Tale cutscene steps take `after` (seconds to wait), `toward` (face the stage from `at` toward another place, so a turned
+  build's marks stay right) and wait up to 10 s for a cast member who isn't there yet. A scene and a place's entrance film
+  wait for each other.
+- Story scene speakers: a player is named by their character's name, never the account name, and a real person keeps
+  their own name unless the scene gives them one.
+- The waking scene's choices have your character say their own line, different from the button's.
+- Checks: `tale_check.py` knows `tending`, `nudge`, `after`, `toward` and `who` on a cutscene.
+- Built; not played.
+
+## 0.27.83 (2026-12-30): guided first hour: it changes with you (#4532)
+
+- **The keeper adapts** at the ring: miss a block, parry or dodge three times (her blow lands, or a parry only blocks) and she
+  stops, shows it on a straw man in a short scene, and comes slower after. Get it with no miss and she says so, and the next
+  lesson asks for its move once.
+- **"I know this"**: on a later life she offers to skip the fire and the ring lessons you did before (a step's `remember`,
+  kept through every life, `lived:` to ask).
+- **One of four interruptions**, rolled each time: the hen thief, a wolf at the hens (kill it, or let it back off), a fire in
+  the new woodshed behind the ring (put it out, or it burns), or a hurt traveller at the gate (bind their arm, or turn them
+  away). Each choice is marked.
+- **Payoffs in town**: whoever greets you heard from the keeper you were coming. A spared thief has work there and thanks you;
+  a killed one, someone asks you about it. A short last scene from the square ends the hour.
+- **The road**: a carter with a split wheel and a cut arm. Bind it and he gives you a ride to the edge of town (the scene ends
+  in the dark and you're set down there), or walk on.
+- **Early morning**: a guided start moves the day on to early morning when nobody else is in the Overworld.
+- **New lessons**, done not told: combat mode on and off and standing down (first at the ring), hailing the keeper before you
+  leave the house, boiling water and cooking at the yard fire, grabbing and kicking after the dodge, carrying and searching
+  the thief if he dies, and the journal opens once as you take the road ("write it down").
+- Engine: lesson steps `show`, `praise`, `lesson=done|waited`, looked-at lessons (`ready.holster`, `body.carry`, `cook.cook`,
+  `fire.out`); cast `cut` and `same_as`; foe `yields`; cutscene `ride_to`/`ride_with`, `toward` as two places; scene op
+  `fire`; step `journal_open`; `TrainingPartners.slow`. `tale_check.py` knows them all.
+- Built; not played.
+
+## 0.27.84 (2026-12-30): The guided first hour, the way-hut and wayside inns can stand on grass (#4530)
+
+- **A guided first hour finds its house a site**: on the Deck (2026-12-30) one looked for seven minutes and found nowhere, until the player skipped to the wild. The check for natural ground went by `#minecraft:dirt`, which in 26.3 holds no grass, podzol or mycelium, so one grass block turned a whole site down. It goes by `#substrate_overworld` now, as `Castle.natural` does.
+- The same check sites the way-hut, the Last Lantern, the burned village, wayside inns and caravan halls, so expect more of those on grassland. An inn's path is laid over grass too.
+- Yard grass no longer counts as part of a written start's build when it's asked whether the build still stands.
+- When a written start finds no site, the log says why: too steep, by a town, or which blocks it wouldn't stand on.
+- Classes: `WaysideInns` (`natural`, `groundY`, new `groundTop`, `path`), `WrittenStarts` (`site`, `frame`); game tests `NaturalGroundTests`.
+- Built; the game tests weren't run here, and nobody has played it.

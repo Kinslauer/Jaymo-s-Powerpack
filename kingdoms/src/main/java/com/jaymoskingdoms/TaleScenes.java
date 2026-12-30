@@ -436,6 +436,25 @@ final class TaleScenes {
 					}
 				}
 			}
+			case "fire" -> {
+				// (the guided first hour's fire in the woodshed) fire set on the burnable tops round a spot, up to "count" of them
+				if (at == null) {
+					return;
+				}
+				BlockPos mid = BlockPos.containing(at);
+				int left = Math.min(12, Tale.number(m, "count", 4)), r = Math.min(4, Tale.number(m, "radius", 2));
+				List<BlockPos> tops = new ArrayList<>();
+				for (BlockPos p : BlockPos.betweenClosed(mid.offset(-r, -1, -r), mid.offset(r, 3, r))) {
+					if (level.getBlockState(p).ignitedByLava() && level.getBlockState(p.above()).isAir()) {
+						tops.add(p.above().immutable());
+					}
+				}
+				// (as many as it asks for, wherever they fall among what can burn)
+				net.minecraft.util.Util.shuffle(tops, level.getRandom());
+				for (BlockPos above : tops.subList(0, Math.min(left, tops.size()))) {
+					level.setBlockAndUpdate(above, net.minecraft.world.level.block.BaseFireBlock.getState(level, above));
+				}
+			}
 			case "ring" -> {
 				// (a ring set out round a spot, sacks or stakes, taken up again after)
 				Identifier id = Identifier.tryParse(Tale.string(m, "block", "minecraft:hay_block"));

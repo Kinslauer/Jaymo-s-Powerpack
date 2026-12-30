@@ -394,6 +394,12 @@ public final class StorySceneScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		if (StageClient.playing() && (event.button() == InputConstants.MOUSE_BUTTON_LEFT || event.button() == InputConstants.MOUSE_BUTTON_RIGHT)) {
+			// (Andy's pick, 2026-12-30: a left or right click skips an acted piece as it does a place's film; everything the
+			// piece was for is still done, and the camera glides back into your eyes when the scene lets you go)
+			StageClient.skip();
+			return true;
+		}
 		if (super.mouseClicked(event, doubleClick)) {
 			return true;
 		}

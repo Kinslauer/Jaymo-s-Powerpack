@@ -87,6 +87,7 @@ public final class BlackShell {
 		ServerTickEvents.END_SERVER_TICK.register(BlackShell::tick);
 		CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> ShellCommand.register(dispatcher));
 		ShellNights.register();
+		ShellThings.register();
 		KingSeized.register();
 		ReefCrown.register();
 	}

@@ -22032,3 +22032,113 @@ Two masked sisters offer to destroy a falling world for you. Refuse them, accept
 - Slinger's Gold, the web set's own suit in gold, is on the list too if your power is Web Slinger.
 - `CostumeSuits`, `ReadySuitsScreen`; drawn by `tools/costume_gen/slingers.py`.
 - Built; not played.
+
+## 0.41.26 (2026-12-30): One thing more each night under the Reef King's sky: light draws his drakes, and he takes animals (#4517)
+
+- **One thing more each night** (`ShellThings`): after the first night, his drakes bring one thing more with them, whatever hasn't been seen since he came first, and it gets worse the longer he's up there. All of it is over by dawn, or when the sky breaks. More things follow in their own patches. Plan: `docs/Reef-Invasion-Plan.md`.
+- **Light brings the drakes** (`ShellLight`): under his sky they go for the brightest place about, lamps in the open or a big fire, and move on to it if it gets brighter than where they are. In the dark with no light in your hand they only see you from a third as far off.
+- **He takes animals too** (`ShellBeasts`): horses, wolves and your own pets his drakes strike, and on some nights several at once. Beaten down they get up themselves again, and a pet is still yours.
+- **When the sky breaks he lets go of everybody** he still has out in our own world.
+- Whoever the black lets go of no longer keeps the extra health, strength and speed it lent them (`WebInhabit#loosen`).
+- Op test: `/blackshell thing beasts`. Reason only. Built; not played.
+
+## 0.41.27 (2026-12-30): Longbone wakes - a dig on the Far Shore, and the hill behind it (#4512)
+
+- **The dig**: north along Longbone from Ribstead, four people from home (Wendle, Lathe, Tatter and Kerrec) are drilling into a world everyone
+  takes for dead. Each has things to say before and after. Someone at Ribstead can tell you where they are.
+- **It wakes**: tell Wendle to go on, or walk right up to the hill behind the camp. The ground gives, the drill stops, and the hill opens its
+  eye. Once in a world, for everyone who's there. Afterwards it opens for whoever comes near, and Lathe can take you back through it.
+- **It isn't an enemy**: hit the eye and it shuts for half a minute. That's all it does.
+- **Sounds of Longbone**: breathing, wind, creaking ribs, and a ripple over the screen when the ground gives (not with Reduced motion or in
+  low-end mode). From The End Update by Vis, with permission (`licenses/end-update/`).
+- **Worlds that already have a Longbone** get the dig laid when nobody is within 64 blocks, if nobody has dug or built there.
+  `/farshore dig wake`, `forget` and `lay` for ops.
+- Classes: `farshore/wakes/` (`LongboneDig`, `LongboneEye`, `LongboneCrew`, `LongboneTalk`, `LongboneSounds`), `ShoreLand`, client
+  `LongboneEyeRenderer`, `LongboneRipple`. Plan: `docs/Longbone-Wakes-Plan.md`.
+- Built, with game tests for the land, the camp, the eye's timing and the words; not seen or heard in the game.
+
+## 0.41.28 (2026-12-30): Gravity: the juggle slam works again (#4515)
+
+- **Hit them while they float**: hold something with Lift, strike it where it hangs, then R+B slams it into the ground again instead of pulling
+  it in for the gut punch. 6 damage, and 1.5 more for each blow you landed on it, up to 15. Wait more than 5 seconds after your last blow
+  and it's the gut punch again.
+- It stopped working when the old hit streak was taken out with the combat rebuild. It now counts its own blows, on the held creature only.
+- Classes: `GravityJuggle`. A game test covers the count; the slam itself hasn't been tried in the game.
+
+## 0.41.29 (2026-12-30): Moving land - a trial piece, for ops (#4528)
+
+- **Ground that moves with you on it**: step 2 of Longbone waking (the run along its back and the hand need it). There's nothing in the world
+  yet, only a trial piece for ops: `/movingland rises`, `swells`, `turns`, `leans` or `still` puts one over your head with you on it (it
+  starts after 3 seconds), and `/movingland clear` takes it away.
+- You can walk, jump and sneak on it. A turning piece turns your view with it, but not with Reduced motion on.
+- Mobs and dropped things ride it too. It doesn't push you with its sides yet.
+- Where it is comes from the clock, so nothing is sent while it moves. With no piece about it costs next to nothing; with one, about 4
+  microseconds a tick for each body on it (measured in a game test). Drawing hasn't been measured: some 850 blocks are drawn again each frame.
+- Classes: `farshore/land/` (`LandPiece`, `LandMotion`, `LandShape`), `MovingLandMixin`, `MovingLandSneakMixin`, `MovingLandFloatMixin`, client
+  `LandPieceRenderer`.
+- Game tests ride pigs through every motion, jump, fall onto it from 55 blocks up, and walk into its wall. No player has stood on it yet.
+
+## 0.41.30 (2026-12-30): webs bend round corners (#4527)
+
+- **Swing webs wrap** (Andy, 2026-12-30: "yes please", so the game does what the web film shows): a web swept into a building,
+  a pillar or a ledge catches on the corner it met instead of going through it. You swing from that corner on what's left of
+  the line, so the swing tightens and whips you round; swing back past it and the web comes off again. Up to eight corners a
+  line, and a corner that's broken away lets go.
+- A web that was already out of sight when it stuck goes straight, as before, and so do webs on creatures.
+- Everyone sees the bends, the arms reach for the corner that's holding you, and a bent web can be cut on any stretch.
+  Symbiote cords bend too.
+- Loops, the slingshot, hanging head down and the web coming in over low ground all go by the corner you're swinging from.
+- `WebBends` (the corners), `WebSwing.Strand#hold`/`#free`, `WebNet.Bends`, `WebPower.BENDS`/`BENDS_OFF`; tests in
+  `WebSwingHelpsTests`.
+- Built; not played.
+
+## 0.41.31 (2026-12-30): Longbone's ground moves, and you can be made to run from it (#4529)
+
+- **Swells**: out on Longbone's hide, each beat of its heart (every four minutes) now sends a low swell down the body. You see it coming, it
+  lifts you a block as it goes under you, and puts you down again. It's the ground's own blocks that rise, and nothing is dug or left behind.
+- Only bare hide gives. Ribs, the camps, and anything anybody has built or dug hold it still, and it dies away around them.
+- **The run**: once Longbone has woken, tell Wendle you'll help get the broken bit out. The four haul on it from the big rib to the south while
+  you watch the drill. It hurts, Longbone flinches, and a swell as tall as a house comes after you. Get to the rib: bone doesn't move.
+- If it goes under you, you start again from the camp's edge with a longer lead. Everyone at the dig is in it, and nobody has to wait for anybody.
+- It happens once in a world. Afterwards the four have new things to say, and Lathe can take you back through it.
+- For ops: `/farshore dig run` from the dig; `/farshore dig swell` and `/farshore dig chase` send one swell on any bare hide.
+- Cost: the server looks over about 3,700 columns once for each low swell and 7,200 for each tall one, then sends its ground once. Only the part
+  that's up is drawn. While somebody's running, the way to the rib is kept loaded.
+- Classes: `farshore/ShoreSwell`, `farshore/wakes/LongboneRun`, `farshore/land/LandPiece` (`roll`), `LandMotion.ROLLS`, client `LandPieceRenderer`.
+- Game tests: who's caught and who's safe, the rib and the way to it on four seeds, a pig lifted and put down, what gives and what doesn't.
+  Not seen, felt or heard in the game.
+
+## 0.41.32 (2026-12-30): lesson steps for the guided first hour (#4532)
+
+- Combat mode going on or off, a grab taking hold and a front kick now say so as lesson steps (`ready.on`, `ready.off`,
+  `close.grab`, `close.kick`), for Kingdoms' guided first hour. The lesson box itself shows nothing new.
+- A new object share, `jaymos:cut`, opens a cut on a named body part, so Kingdoms' tale people can start out hurt.
+- Built; not played.
+
+## 0.41.33 (2026-12-30): Longbone puts its hand up: under it while the rocks come down, and what comes in between the fingers (#4533)
+
+- **What starts it**: once somebody has made the run, Tatter has "Could you ask it to let go?" You stand with them on the bare ground south of the
+  drill, and the other three wait at the nearest rib. It lets go of the bit, and everything shut in behind it comes up at once.
+- **The hand** (`farshore/land/LandHand`): four fingers and a thumb of hide come up out of the ground round you and shut overhead, and the rocks break on
+  their backs. Out from under it they hit hard, and a ring shows where each comes down. The fingers are solid, and push aside whoever is in their way.
+- **What lived in the wound** (`wakes/LongboneShelter`): Gorgeticks heave along under the hide and come up between the fingers, two, then three, then
+  two and an old one, and one more each time for each more of you (up to three). When the old one is nearly done for, a finger comes down on it.
+- **After**: it opens and goes back under, the bit is loose, and the four have something new to say. It's kept for the world; Tatter takes you back through
+  it by yourself. If everybody goes down or goes off, it goes back under, and it can be asked again.
+- Three sounds more from The End Update by Vis, with their permission. Ops: `/farshore dig hand`, from the dig.
+- Costs: about 330 blocks drawn a frame while it's up, and 3 for each rock (some 20 in the air at the most; fewer in low-end mode). With no hand about,
+  what moves pays for a look at an empty list. Nothing is sent while it moves.
+- Built; game tests play it from the asking to the opening on a floor of their own. Not played: how it looks, how hard the fight is, two players in it.
+
+## 0.41.34 (2026-12-30): Longbone's splinter: Wendle's bit comes out, in time with its breathing (#4534)
+
+- **What starts it**: once the hand has held somebody, Wendle has "It's loose. Shall we get it out?" You take the end of the cable with him and Kerrec;
+  Lathe calls Longbone's breathing, and Tatter has their hands on the hide.
+- **The haul** (`farshore/wakes/LongboneSplinter`): crouch by the cable while it breathes out, and the bit comes. Hauled on as it breathes in, it hurts,
+  and slips back. With several of you it comes as fast as the share of you hauling. The last of it can't be hauled: everybody lets go, and it pushes
+  the bit out itself, on a heartbeat it has early.
+- **After**: the sore closes over with hide, and the bit (`LongboneBit`) hangs in the drill's tower for good, in place of the shaft. All four have
+  something new to say, and Tatter knows what it wants next. It's kept for the world; Wendle takes you back through it by yourself.
+- Ops: `/farshore dig splinter`, from the dig.
+- Costs: the bit is about 30 blocks drawn a frame while it's in sight, and the cable 26 more while it's hauled on.
+- Built; a game test plays it from the cable to the sore closing at the real drill. Not played: how it looks, whether the breathing is easy to follow, two players on the cable.
