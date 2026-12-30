@@ -7,6 +7,7 @@ import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.dimmet.Dimmet;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
+import com.jaymospowers.power.zfighter.galaxy.Galaxy;
 import com.jaymospowers.power.zfighter.hollow.Hollow;
 import com.jaymospowers.power.zfighter.others.OtherSun;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
@@ -205,6 +206,7 @@ public final class SpaceFlightClient {
 		if (!podded) {
 			shore(minecraft, graphics, view);
 		}
+		galaxies(minecraft, graphics, view);
 		if (Hollow.over(eye)) {
 			int[] reef = view.place(Hollow.REEF, Hollow.REEF_RADIUS);
 			if (reef != null) {
@@ -266,6 +268,28 @@ public final class SpaceFlightClient {
 			graphics.centeredText(minecraft.font, place(SpaceFlight.HOME), home[0], home[1] + home[2] + 4, colour(HOME_RGB, 1.0F));
 			graphics.centeredText(minecraft.font, Component.translatable("hud.jaymospowers.space_flight.away", home[3]), home[0], home[1] + home[2] + 14,
 				colour(HOME_RGB, 0.85F));
+		}
+	}
+
+	/** How near the middle of the view another galaxy is named (cosine). Out in the dark between, any on the view is. */
+	private static final double NAMED = 0.985;
+
+	/** The other galaxies, each named as you look at it, with how far it is to its edge. */
+	private static void galaxies(Minecraft minecraft, GuiGraphicsExtractor graphics, Projection view) {
+		Galaxy here = Galaxy.at(view.eye());
+		boolean out = Galaxy.out(view.eye()) > Galaxy.EDGE;
+		for (Galaxy one : Galaxy.values()) {
+			Vec3 at = one == here ? one.centre() : here.seems(one), rel = at.subtract(view.eye());
+			double far = rel.length();
+			if (one == here ? !out : !one.seen() || !out && rel.dot(view.forward()) < NAMED * far) {
+				continue;
+			}
+			int[] spot = view.place(at, 1.0);
+			if (spot != null) {
+				int rgb = HighSkyClient.mix(one.rgb(), 0xFFFFFF, 0.35F);
+				graphics.centeredText(minecraft.font, one.title(), spot[0], spot[1] + 14, colour(rgb, 1.0F));
+				graphics.centeredText(minecraft.font, Component.translatable("hud.jaymospowers.space_flight.away", (int) Math.max(0.0, far - Galaxy.EDGE)), spot[0], spot[1] + 24, colour(rgb, 0.85F));
+			}
 		}
 	}
 
