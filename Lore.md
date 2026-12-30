@@ -2298,6 +2298,8 @@ The Solmeri keep their own eye on the gold. About one day in eight that one of t
 
 **Who the war is for** (new). The changelings there had their groves where the line fell. Neither side counted them among the dead. So a few of them put on faces, one here and one there, and whenever the two halves come near to peace, somebody who ought to know better does something that can’t be forgiven. They don’t want either side to win. They want the woods back, and nobody in them.
 
+**Perfection** (new). When the Iron-Master was beaten on Rustfall, nobody found all of him. His works were still turning out parts for a fleet, and somewhere past the Maw something had begun to collect them. It had been one small part off a ship, made to mend whatever it was fixed to. It was fixed to nothing, so it mended wreck to wreck until it was the size of a moon. It found what was left of him and mended that too. It takes hold of living worlds for the heat in them, one after another, and leaves them grey.
+
 
 (new) The elves trace their descent to a homeland apart from the Sylvan woods. In the Overworld a Hollow still keeps the knock her family used, and an orc guarding a crossing keeps faith with the ferryman who saved him. Either can take service with someone who spared them.
 
