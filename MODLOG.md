@@ -21705,3 +21705,8 @@ Added a fourth falling-world kind (`STRIPPED`, about one in five non-Wroth incur
 - Talk to them. Somebody trades (what their world has, and they pay for what it hasn't, so many a day), somebody mends what you hold, two keep watch, and whoever speaks for the town puts another world on your star map, one a day.
 - Hit one and that people won't speak to you for a day. Whoever dies is gone, and after three days somebody else has their place.
 - Built; not played.
+
+## 0.40.91 (2026-12-30): Nobody shut inside a craft that lands on them (#4483)
+
+- A raiders' or Patrol craft that comes down where somebody is standing now puts them beside it. Before, they could be shut inside it for good, since craft are solid.
+- Built; not played.
