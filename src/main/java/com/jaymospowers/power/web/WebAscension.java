@@ -210,7 +210,8 @@ public final class WebAscension {
 		if (!(entity instanceof ServerPlayer player) || !Powers.has(player, WebPower.INSTANCE) || amount <= 0.0F || !WebSenseCue.slipping(player)) {
 			return true;
 		}
-		return !slip(player, source, true);
+		// (a zip is already pulling you out of the way: no step on top of it)
+		return !slip(player, source, !WebPower.pulling(player));
 	}
 
 	/**
