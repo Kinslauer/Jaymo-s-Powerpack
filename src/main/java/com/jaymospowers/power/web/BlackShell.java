@@ -50,6 +50,8 @@ public final class BlackShell {
 	static final float STOPS = 0.5F;
 	/** The light the sky gives under all of it (the game's own midnight), for monsters and for the eye. */
 	private static final float NIGHT_LIGHT = 4.0F, NIGHT_SHINE = 0.24F;
+	/** Gone through by somebody with him in hand, no more of it than this is left. */
+	private static final double TORN = 0.45;
 	private static final int SKY = 0x050308, FOG = 0x0B070E;
 	/** How fast the client's sky follows what it's told (a tick): torn open, it takes about ten seconds. */
 	private static final float FOLLOWS = 0.005F;
@@ -85,6 +87,8 @@ public final class BlackShell {
 		ServerTickEvents.END_SERVER_TICK.register(BlackShell::tick);
 		CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> ShellCommand.register(dispatcher));
 		ShellNights.register();
+		KingSeized.register();
+		ReefCrown.register();
 	}
 
 	// ---- how much of it there is -----------------------------------------------------------------------------------
@@ -193,17 +197,36 @@ public final class BlackShell {
 		}
 	}
 
+	/** Somebody has gone out through it with him in hand: half of it comes away. */
+	static void torn(MinecraftServer server) {
+		ServerLevel home = server.overworld();
+		if (over(server) > TORN) {
+			home.setAttached(SINCE, home.getGameTime() - (long) (CLOSES * TORN));
+		}
+	}
+
+	/** He got away from whoever had him: back to his throne, and the shell comes down with nobody to hold it up. */
+	static void away(MinecraftServer server) {
+		breaks(server);
+		ServerLevel reef = server.getLevel(ZFighterSpace.DESTS[ZFighterSpace.REEF].level());
+		if (reef != null) {
+			ReefWorld.kingBeaten(reef);
+		}
+	}
+
+	/** That's the end of him. */
+	static void finish(MinecraftServer server) {
+		server.overworld().setAttached(FINISHED, true);
+		breaks(server);
+	}
+
 	/** The King is down, wherever he was: on his throne that opens the cage, and out here it breaks the shell and sends him back to it. */
 	static void beaten(ServerLevel level) {
 		MinecraftServer server = level.getServer();
 		if (ReefWorld.is(level)) {
 			open(server, AFTER);
 		} else if (level == server.overworld() && here(server)) {
-			breaks(server);
-			ServerLevel reef = server.getLevel(ZFighterSpace.DESTS[ZFighterSpace.REEF].level());
-			if (reef != null) {
-				ReefWorld.kingBeaten(reef);
-			}
+			away(server);
 		}
 	}
 
