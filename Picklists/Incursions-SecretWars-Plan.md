@@ -69,6 +69,7 @@ Rows: the vote, the button, made to forget.
 ### Step 7: The trail to him `M` then `L`
 Rows: the shard, something worse, the women in black. Two pull requests: the shard and his talk, then the order.
 - The order's name, look and lore go to Andy before they're built. They break up once he's dead.
+- 7b approved and implemented in draft PR #4466. The Unmarked serve the Quiet Hand. The first two eligible visits, capture, questioning, town talk, confrontation and disbanding are in the draft. Awaiting playtest.
 - *Suggested lore:* they think they serve a patron nobody else remembers. It fits "The man who knelt": he killed those patrons and could wear their names.
 - *Check:* the shard leads to a gate and goes quiet once he's dead.
 
