@@ -77,6 +77,83 @@ public final class SpaceRoomTests {
 		helper.succeed();
 	}
 
+	private static double apart(final Vec3 a, final Vec3 b) {
+		return Math.toDegrees(Math.acos(Math.clamp(a.normalize().dot(b.normalize()), -1.0, 1.0)));
+	}
+
+	/** Your view turns with you out of a world and back into it: whatever you look at, you still look at. */
+	@GameTest
+	public void yourViewTurnsAtACrossing(final GameTestHelper helper) {
+		for (int x = -3000; x <= 3000; x += 750) {
+			for (int z = -3000; z <= 3000; z += 750) {
+				final Vec3[] axes = SpaceView.axes(SpaceFlight.homeFacing(x, z));
+				for (int yaw = -180; yaw < 180; yaw += 30) {
+					for (int pitch = -90; pitch <= 90; pitch += 15) {
+						final Vec3 look = Vec3.directionFromRotation(pitch, yaw);
+						final float[] out = SpaceView.lookOut(yaw, pitch, axes), back = SpaceView.lookIn(out[0], out[1], axes);
+						final double left = apart(Vec3.directionFromRotation(out[1], out[0]), SpaceView.out(look, axes));
+						final double came = apart(Vec3.directionFromRotation(back[1], back[0]), look);
+						if (left > 0.2 || came > 0.2) {
+							throw helper.assertionException("over %s, %s looking %s, %s the view should turn with you: %s degrees off going out, %s coming back", x, z, yaw, pitch, left, came);
+						}
+					}
+				}
+			}
+		}
+		helper.succeed();
+	}
+
+	/** Whatever you fly up at out of home's sky is ahead of you in deep space, and home isn't in the way of it. */
+	@GameTest
+	public void whatYouFlyAtStaysAhead(final GameTestHelper helper) {
+		final java.util.Map<Vec3, Double> sky = new java.util.HashMap<>();
+		sky.put(SpaceFlight.SUN, SpaceFlight.SUN_SEEN);
+		for (final int world : new int[] {ZFighterSpace.MOON, ZFighterSpace.RUSTFALL, ZFighterSpace.GLACIA}) {
+			sky.put(SpaceFlight.planet(world), SpaceFlight.radius(world));
+		}
+		for (double turn = -0.7; turn <= 0.7; turn += 0.35) {
+			for (double gap = 0.0; gap <= Incursion.FAR; gap += 100.0) {
+				final Incursion.State state = new Incursion.State(SpaceFlight.HOME, 0, gap, turn, 0.0F, 0.0F);
+				sky.put(Incursion.centre(state), state.radius());
+			}
+		}
+		for (final java.util.Map.Entry<Vec3, Double> each : sky.entrySet()) {
+			final Vec3 centre = each.getKey();
+			final double radius = each.getValue();
+			for (int x = -9000; x <= 9000; x += 1500) {
+				for (int z = -9000; z <= 9000; z += 1500) {
+					final Vec3 facing = SpaceView.facing(x, z, centre, radius), from = SpaceView.off(facing);
+					final float[] look = SpaceView.at(SpaceView.seen(x, z, centre, radius)), out = SpaceView.lookOut(look[0], look[1], SpaceView.axes(facing));
+					final double off = apart(Vec3.directionFromRotation(out[1], out[0]), centre.subtract(from));
+					if (off > 0.2) {
+						throw helper.assertionException("from over %s, %s what's at %s should be dead ahead, is %s degrees off", x, z, centre, off);
+					}
+					// (home's edge, from just off it)
+					final double edge = Math.toDegrees(Math.asin(SpaceFlight.HOME_RADIUS / from.distanceTo(SpaceFlight.homeCentre())));
+					if (apart(centre.subtract(from), facing.scale(-1.0)) < edge) {
+						throw helper.assertionException("from over %s, %s what's at %s is behind home", x, z, centre);
+					}
+				}
+			}
+		}
+		helper.succeed();
+	}
+
+	/** A world falling on home hangs in deep space where home's sky has shown it all along. */
+	@GameTest
+	public void aFallingWorldHangsWhereTheSkyHasIt(final GameTestHelper helper) {
+		for (double turn = -0.7; turn <= 0.7; turn += 0.35) {
+			for (double gap = 0.0; gap <= Incursion.FAR; gap += 50.0) {
+				final Incursion.State state = new Incursion.State(SpaceFlight.HOME, 0, gap, turn, 0.0F, 0.0F);
+				final double off = apart(SpaceView.seen(0.0, 0.0, Incursion.centre(state), state.radius()), Incursion.sky(state));
+				if (off > 1.0) {
+					throw helper.assertionException("%s off and turned %s it should be where the sky has it, is %s degrees away", gap, turn, off);
+				}
+			}
+		}
+		helper.succeed();
+	}
+
 	@GameTest
 	public void clothesCharTillMended(final GameTestHelper helper) {
 		final LivingEntity body = helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, 1, 2, 1);

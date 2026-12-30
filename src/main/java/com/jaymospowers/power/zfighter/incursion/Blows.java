@@ -1,6 +1,7 @@
 package com.jaymospowers.power.zfighter.incursion;
 
 import com.jaymospowers.power.zfighter.SpaceFlight;
+import com.jaymospowers.power.zfighter.SpaceView;
 import com.jaymospowers.power.zfighter.farwatch.FarwatchJoining;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -85,7 +86,8 @@ public final class Blows {
 		if (!state.closing() || way.lengthSqr() < 1.0E-9) {
 			return false;
 		}
-		return way.normalize().dot(Incursion.sky(state)) >= Math.cos(Incursion.halfWidth(state));
+		double settled = SpaceView.settled(level, at.y);
+		return way.normalize().dot(Incursion.sky(state, settled, at)) >= Math.cos(Incursion.halfWidth(state, settled, at));
 	}
 
 	// ---------------------------------------------------------------- what it takes

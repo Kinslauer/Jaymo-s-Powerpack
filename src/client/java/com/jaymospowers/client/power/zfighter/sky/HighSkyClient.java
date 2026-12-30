@@ -5,6 +5,7 @@ import com.jaymospowers.compat.Stacked;
 import com.jaymospowers.core.Solar;
 import com.jaymospowers.power.zfighter.FarMap;
 import com.jaymospowers.power.zfighter.SpaceFlight;
+import com.jaymospowers.power.zfighter.SpaceView;
 import com.jaymospowers.power.zfighter.ZFighterHighSky;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
@@ -55,6 +56,8 @@ import org.jspecify.annotations.Nullable;
  * see-through passes), guessing from depth how much of each layer shows, so the stars, the sun, the worlds behind and the clouds
  * on top all bled through home's land in shifting stripes and squares. Only what really is see-through (the air, the clouds, the
  * lights, a world still fading in) is drawn see-through now.
+ * <p>Near the top of home's high sky everything on it slides to where deep space has it ({@link SpaceView}), so what you fly up at is
+ * still ahead of you once you're out.
  */
 public final class HighSkyClient {
 	// ---- tuning ----
@@ -139,6 +142,9 @@ public final class HighSkyClient {
 	static final float DEEP_SUN_SCALE = 1.5F, SUN_MOST = 4.0F, SUN_LEAST = 0.35F;
 	/** A world's night side, seen by starlight (rgb its picture is tinted to), and how wide the soft line from day to night is (the sun's height there, either side). */
 	static final int NIGHT_SIDE = 0x161A26;
+	/** Close on a world its night side comes up to this out of the dark, as it goes from the first of these to the second (degrees, half its width). */
+	static final int NIGHT_NEAR = 0x566078;
+	static final float NIGHT_LIFT_FROM = 45.0F, NIGHT_LIFTED = 75.0F;
 	static final double TWILIGHT = 0.12;
 	/**
 	 * Home's city lights on its night side, turning with home under the still sun once a home day: how many, their colour, their
@@ -242,10 +248,20 @@ public final class HighSkyClient {
 		}
 		for (int down = 4; down <= most; down += 4) {
 			if (Stacked.realm(level, y - down) != ZFighterHighSky.HIGH_SKY) {
-				return down;
+				// (its bottom is at a whole block: from there it's exact, so what goes by it moves smoothly)
+				int bottom = Mth.floor(y - down) + 1;
+				while (bottom < y && Stacked.realm(level, bottom) != ZFighterHighSky.HIGH_SKY) {
+					bottom++;
+				}
+				return Math.min(most, (float) (y - bottom));
 			}
 		}
 		return most;
+	}
+
+	/** How far home's sky has settled into deep space's at the height {@code y} ({@link SpaceView#settled(double)}); 0 anywhere but home's high sky. */
+	static double settled(ClientLevel level, double y) {
+		return level.dimension() == net.minecraft.world.level.Level.OVERWORLD ? SpaceView.settled(above(level, y, BAND)) : 0.0;
 	}
 
 	/** Whether {@code at} is in orbit: high in the high sky. */
@@ -296,7 +312,14 @@ public final class HighSkyClient {
 		// the sun's way: overhead at noon, under the world at midnight
 		float sunX = -s, sunY = c;
 		int alpha = Math.round(255.0F * fade), sky = Math.round(255.0F * air);
-		double slideX = camera.x * SLIDE + (level.getGameTime() + partial) * 0.05, slideZ = camera.z * SLIDE;
+		double settled = !deep && level.dimension() == net.minecraft.world.level.Level.OVERWORLD ? SpaceView.settled(up) : 0.0;
+		double ownX = camera.x * SLIDE + (level.getGameTime() + partial) * 0.05, ownZ = camera.z * SLIDE;
+		if (!deep && leftAt != null && cameKept) {
+			// (back in from deep space: the land goes on from where it was)
+			slipX = cameX - ownX;
+			slipZ = cameZ - ownZ;
+		}
+		double slideX = ownX + slipX, slideZ = ownZ + slipZ;
 		RenderType type = RenderTypes.entityTranslucent(ATLAS), solid = RenderTypes.entityCutout(ATLAS);
 		PoseStack poseStack = context.poseStack();
 		poseStack.pushPose();
@@ -322,6 +345,9 @@ public final class HighSkyClient {
 		}
 		Vec3 gone = deep ? camera.subtract(SpaceFlight.homeCentre()).subtract(leftAt).scale(SLIDE) : Vec3.ZERO;
 		double keptX = slidX + gone.x, keptZ = slidZ + gone.z;
+		cameKept = keptAlpha > 0;
+		cameX = keptX;
+		cameZ = keptZ;
 		// home's turn under deep space's still sun (radians, once a home day)
 		long clock = level.getOverworldClockTime();
 		double spin = Math.PI * 2.0 * (Math.floorMod(clock, Solar.HOME_DAY) + partial) / Solar.HOME_DAY;
@@ -332,7 +358,7 @@ public final class HighSkyClient {
 				: POD_WORLDS[i] != ZFighterSpace.SOLMERE || minecraft.player == null ? alpha : Math.round(alpha * Solmere.seen(minecraft.player, camera));
 		}
 		context.submitNodeCollector().submitCustomGeometry(poseStack, type, (pose, buffer) -> {
-			dome(buffer, pose, sky, alpha, deep);
+			dome(buffer, pose, sky, alpha, deep ? 1.0F : (float) settled);
 			if (dark) {
 				HollowSky.galaxies(buffer, pose);
 				return;
@@ -354,8 +380,7 @@ public final class HighSkyClient {
 				stars(buffer, pose, 1.0F, 0.0F, 1.0F, 1.0F);
 				// the sun stands in the middle of deep space, bigger the nearer you are
 				Vec3 toSun = SpaceFlight.SUN.subtract(camera);
-				float sunScale = Mth.clamp((float) (Solar.HOME_ORBIT * Solar.SCALE / Math.max(1.0, toSun.length())), SUN_LEAST, SUN_MOST);
-				sun(buffer, pose, toSun.normalize(), DEEP_SUN_SCALE * sunScale, alpha);
+				sun(buffer, pose, toSun.normalize(), deepSun(toSun.length()), alpha);
 				// (the worlds themselves are drawn solid, below; only one still fading in is drawn here)
 				for (int i = 0; i < POD_WORLDS.length; i++) {
 					if (shown[i] > 0 && shown[i] < 255) {
@@ -371,7 +396,13 @@ public final class HighSkyClient {
 			}
 			stars(buffer, pose, c, s, air, fade);
 			// (under the planet's edge only as the planet comes up: till then the Aether's islands are there)
-			sun(buffer, pose, new Vec3(sunX, sunY, 0.0), 1.0F, overUnder(sunY, sky, alpha));
+			Vec3 sunWay = new Vec3(sunX, sunY, 0.0);
+			float sunScale = 1.0F;
+			if (settled > 0.0) {
+				sunWay = SpaceView.between(sunWay, SpaceView.seen(camera.x, camera.z, SpaceFlight.SUN, SpaceFlight.SUN_SEEN), settled);
+				sunScale = Mth.lerp((float) settled, 1.0F, deepSun(SpaceFlight.SUN.distanceTo(SpaceFlight.homeCentre())));
+			}
+			sun(buffer, pose, sunWay, sunScale, overUnder((float) sunWay.y, sky, alpha));
 			for (int i = 0; i < WORLDS.length; i++) {
 				// each light where its world is now on its orbit, as home sees it (the Pale Moon on its month, on the sun's way)
 				float[] world = WORLDS[i].clone();
@@ -380,7 +411,7 @@ public final class HighSkyClient {
 					world[1] = 0.0F;
 				}
 				// (each a little nearer than the next, so two that pass don't flicker; the Pale Moon goes before them all, and the sun)
-				world(buffer, pose, world, BODY_R - 0.5F * (WORLDS.length - i), c, s, sky, alpha);
+				world(buffer, pose, i, world, BODY_R - 0.5F * (WORLDS.length - i), c, s, sky, alpha, camera, settled);
 			}
 			if (alpha > 0) {
 				// (once it's fully there the planet is drawn solid, below)
@@ -470,16 +501,16 @@ public final class HighSkyClient {
 	// ---------------------------------------------------------------- the dome and the stars
 
 	/**
-	 * The dark round the camera: black all over in deep space (no air anywhere). In the high sky the part over the planet's
+	 * The dark round the camera: black all over in deep space (no air anywhere; {@code settled} 1). In the high sky the part over the planet's
 	 * edge is as dark as {@code over} (the sky overhead, coming out of the air's blue as you climb) and the part under it as
 	 * {@code under} (the planet's own fade, so the Aether's islands show below till it comes up).
 	 */
-	private static void dome(VertexConsumer buffer, PoseStack.Pose pose, int over, int under, boolean deep) {
+	private static void dome(VertexConsumer buffer, PoseStack.Pose pose, int over, int under, float settled) {
 		int rings = 12, segments = 24;
 		for (int r = 0; r < rings; r++) {
 			// from straight down to straight up
 			double e0 = -Math.PI / 2.0 + Math.PI * r / rings, e1 = -Math.PI / 2.0 + Math.PI * (r + 1) / rings;
-			int k0 = domeAlpha(e0, over, under) << 24 | (deep ? ZENITH : domeColour(e0)), k1 = domeAlpha(e1, over, under) << 24 | (deep ? ZENITH : domeColour(e1));
+			int k0 = domeAlpha(e0, over, under) << 24 | domeColour(e0, settled), k1 = domeAlpha(e1, over, under) << 24 | domeColour(e1, settled);
 			for (int g = 0; g < segments; g++) {
 				double a0 = Math.PI * 2.0 * g / segments, a1 = Math.PI * 2.0 * (g + 1) / segments;
 				quad(buffer, pose,
@@ -512,13 +543,11 @@ public final class HighSkyClient {
 		return t * t * (3.0F - 2.0F * t);
 	}
 
-	/** The dome's colour at elevation {@code e}: the thin blue of the air along the planet's edge, black higher up. */
-	private static int domeColour(double e) {
+	/** The dome's colour at elevation {@code e}: the thin blue of the air along the planet's edge, black higher up, and all black once it's {@code settled} (1) into deep space's. */
+	private static int domeColour(double e, float settled) {
 		double over = e + LIMB_DIP;
-		if (over <= 0.0) {
-			return HORIZON;
-		}
-		return mix(HORIZON, ZENITH, (float) Math.sqrt(Math.min(1.0, over / Math.toRadians(AIR_DEGREES))));
+		float dark = over <= 0.0 ? 0.0F : (float) Math.sqrt(Math.min(1.0, over / Math.toRadians(AIR_DEGREES)));
+		return mix(HORIZON, ZENITH, Math.max(dark, settled));
 	}
 
 	private static float[] at(double elevation, double around, float radius) {
@@ -576,16 +605,35 @@ public final class HighSkyClient {
 		}
 	}
 
-	private static void world(VertexConsumer buffer, PoseStack.Pose pose, float[] world, float at, float c, float s, int over, int under) {
+	/** How big the sun is in deep space {@code off} (blocks) from it, against its size in the high sky. */
+	private static float deepSun(double off) {
+		return DEEP_SUN_SCALE * Mth.clamp((float) (Solar.HOME_ORBIT * Solar.SCALE / Math.max(1.0, off)), SUN_LEAST, SUN_MOST);
+	}
+
+	/** World {@code index} in home's high sky; {@code settled} (0 to 1) of the way to where, how big and how lit deep space has it. */
+	private static void world(VertexConsumer buffer, PoseStack.Pose pose, int index, float[] world, float at, float c, float s, int over, int under, Vec3 camera, double settled) {
 		double ra = Math.toRadians(world[0]), dec = Math.toRadians(world[1]);
 		float x0 = (float) (Math.cos(dec) * Math.sin(ra)), y0 = (float) (Math.cos(dec) * Math.cos(ra)), z0 = (float) Math.sin(dec);
-		float x = x0 * c - y0 * s, y = x0 * s + y0 * c;
-		int alpha = overUnder(y, over, under);
+		Vec3 way = new Vec3(x0 * c - y0 * s, x0 * s + y0 * c, z0);
+		float size = world[2] * 0.5F;
+		int light = 0xFFFFFF;
+		if (settled > 0.0) {
+			Vec3 centre = SpaceFlight.planet(index);
+			double radius = SpaceFlight.radius(index);
+			Vec3 from = SpaceView.off(SpaceView.facing(camera.x, camera.z, centre, radius));
+			way = SpaceView.between(way.normalize(), SpaceView.seen(camera.x, camera.z, centre, radius), settled);
+			// (the picture's paint stops short of its corners, as the ball's does)
+			size = Mth.lerp((float) settled, size, (float) (2.0 * at * Math.tan(SpaceView.halfWidth(centre, radius, from)) / BALL_RIM));
+			// as much of it lit as faces the sun
+			float phase = (float) (0.5 + 0.5 * from.subtract(centre).normalize().dot(sunFrom(centre)));
+			light = mix(0xFFFFFF, mix(NIGHT_SIDE, 0xFFFFFF, phase), (float) settled);
+		}
+		int alpha = overUnder((float) way.y, over, under);
 		if (alpha <= 0) {
 			return;
 		}
 		float u0 = world[3] * 16.0F / 64.0F, v0 = world[4] * 16.0F / 64.0F;
-		billboard(buffer, pose, x * at, y * at, z0 * at, world[2] * 0.5F, alpha << 24 | 0xFFFFFF, u0, v0, u0 + 0.25F, v0 + 0.25F);
+		billboard(buffer, pose, (float) way.x * at, (float) way.y * at, (float) way.z * at, size, alpha << 24 | light, u0, v0, u0 + 0.25F, v0 + 0.25F);
 	}
 
 	/** World {@code i} of {@link #POD_WORLDS} as its ball, {@code alpha} of it showing. The blue giant is a star: it shines, not lit. */
@@ -666,11 +714,18 @@ public final class HighSkyClient {
 	/** The same, of any picture: its disc's middle ({@code midU}, {@code midV}) and how far it reaches from there across and up. */
 	static void ball(VertexConsumer buffer, PoseStack.Pose pose, Vec3 centre, double radius, float midU, float midV, float spreadU, float spreadV,
 		Vec3 camera, float shell, int alpha, boolean lit, double turn) {
+		ball(buffer, pose, centre, radius, midU, midV, spreadU, spreadV, camera, shell, alpha, lit, turn, NIGHT_SIDE);
+	}
+
+	/** The same, its night side no darker than {@code night} (rgb its picture is tinted to). */
+	static void ball(VertexConsumer buffer, PoseStack.Pose pose, Vec3 centre, double radius, float midU, float midV, float spreadU, float spreadV,
+		Vec3 camera, float shell, int alpha, boolean lit, double turn, int night) {
 		Disc disc = disc(centre, radius, camera, shell);
 		if (disc.to().length() <= radius) {
 			return;
 		}
 		Vec3 sun = sunFrom(centre);
+		int dark = night == NIGHT_SIDE ? night(disc.half()) : night;
 		double c = Math.cos(turn), s = Math.sin(turn);
 		// a speck needs few pieces
 		int rings = disc.half() < Math.toRadians(BALL_SPECK) ? 3 : BALL_RINGS, segments = disc.half() < Math.toRadians(BALL_SPECK) ? 8 : BALL_SEGMENTS;
@@ -687,7 +742,7 @@ public final class HighSkyClient {
 				double length = normal.length();
 				Vec3 facing = length < 1.0E-6 ? disc.n().scale(-1.0) : normal.scale(1.0 / length);
 				at[r][g] = onPlane(disc.n(), disc.side(), disc.up(), a, b, disc.at());
-				colour[r][g] = alpha << 24 | (lit ? mix(NIGHT_SIDE, 0xFFFFFF, litFacing(facing, sun)) : 0xFFFFFF);
+				colour[r][g] = alpha << 24 | (lit ? mix(dark, 0xFFFFFF, litFacing(facing, sun)) : 0xFFFFFF);
 				// the ball's own way round (turned back by its turn): the picture straight on across its face, x across and up up the
 				// picture; the back half the same, mirrored front to back
 				double across = facing.x * c - facing.z * s;
@@ -725,6 +780,11 @@ public final class HighSkyClient {
 		return band <= 0.0F ? rgb : mix(rgb, SUNSET_RGB, band * band * SUNSET_MOST * sunsetShare);
 	}
 
+	/** The night side of a world {@code half} (radians) wide in the view: starlight, and close on it enough to see what you're coming down on. */
+	private static int night(double half) {
+		return mix(NIGHT_SIDE, NIGHT_NEAR, ease(((float) Math.toDegrees(half) - NIGHT_LIFT_FROM) / (NIGHT_LIFTED - NIGHT_LIFT_FROM)));
+	}
+
 	/** The light on the part of a world in deep space that faces {@code facing} (a unit vector out from its middle). */
 	private static float litFacing(Vec3 facing, Vec3 sun) {
 		return (float) Mth.clamp((facing.dot(sun) + TWILIGHT) / (2.0 * TWILIGHT), 0.0, 1.0);
@@ -756,20 +816,11 @@ public final class HighSkyClient {
 	 * (Andy, 2026-12-24: "the planets should get larger as you approach, the planetary approach effect is spoiled when it looks
 	 * barely bigger than the player even as they are supposed to be entering orbit") How far each world looks from deep space:
 	 * the worlds are small beside the gulfs between them (Solmere is 80 blocks across its middle), so as you close on one the
-	 * last stretch is drawn shortened ({@link #APPROACH}), and it swells to fill the view as you reach its air. Far off it looks
+	 * last stretch is drawn shortened ({@link SpaceView#seenTo}), and it swells to fill the view as you reach its air. Far off it looks
 	 * about as far as it is; it touches you where it really does.
 	 */
-	static final double APPROACH = 4.0;
-
-	/** The way from {@code camera} to a world of {@code radius} at {@code centre}, as far as it looks ({@link #APPROACH}). */
 	static Vec3 seenTo(Vec3 centre, double radius, Vec3 camera) {
-		Vec3 to = centre.subtract(camera);
-		double distance = to.length(), off = distance - radius;
-		if (off <= 0.0 || distance < 1.0E-3) {
-			return to;
-		}
-		// off its face: off*off / (off + APPROACH radii), so near it every block flown counts for more and far off about one
-		return to.scale((radius + off * off / (off + APPROACH * radius)) / distance);
+		return SpaceView.seenTo(centre, radius, camera);
 	}
 
 	/** A world in deep space as seen from the camera: the way to it, how wide it looks, the plane square to the view, and how far out it's laid. */
@@ -821,6 +872,9 @@ public final class HighSkyClient {
 	/** How far the high sky's land had slid when last seen, and where from home's middle deep space was come out into since (null: not out there). */
 	private static double slidX, slidZ;
 	private static @Nullable Vec3 leftAt;
+	/** Where it had slid to when last seen from deep space, whether it showed there, and how far that is from where the high sky alone would have it. */
+	private static double cameX, cameZ, slipX, slipZ;
+	private static boolean cameKept;
 
 	/** Home's disc ({@link #disc}), as wide as it may be now. */
 	private static Disc homeDisc(Vec3 camera, float at) {
@@ -852,6 +906,7 @@ public final class HighSkyClient {
 		double radius = SpaceFlight.HOME_RADIUS;
 		Disc disc = homeDisc(camera, shell);
 		Vec3 sun = homeSun();
+		int dark = night(disc.half());
 		if (disc.to().length() <= radius) {
 			return;
 		}
@@ -869,7 +924,7 @@ public final class HighSkyClient {
 				double length = normal.length();
 				Vec3 facing = length < 1.0E-6 ? disc.n().scale(-1.0) : normal.scale(1.0 / length);
 				at[r][g] = onPlane(disc.n(), disc.side(), disc.up(), a, b, disc.at());
-				colour[r][g] = alpha << 24 | sunset(mix(NIGHT_SIDE, 0xFFFFFF, litFacing(facing, sun)), facing, sun);
+				colour[r][g] = alpha << 24 | sunset(mix(dark, 0xFFFFFF, litFacing(facing, sun)), facing, sun);
 				uv[r][g] = HomeMapClient.uv(facing);
 				under[r][g] = facing.y < 0.0;
 			}
@@ -907,6 +962,7 @@ public final class HighSkyClient {
 			return;
 		}
 		Vec3 sun = sunFrom(centre);
+		int dark = night(disc.half());
 		double c = Math.cos(turn), s = Math.sin(turn);
 		float[][][] at = new float[LAND_RINGS + 1][LAND_SEGMENTS + 1][];
 		int[][] colour = new int[LAND_RINGS + 1][LAND_SEGMENTS + 1];
@@ -921,7 +977,7 @@ public final class HighSkyClient {
 				double length = normal.length();
 				Vec3 facing = length < 1.0E-6 ? disc.n().scale(-1.0) : normal.scale(1.0 / length);
 				at[r][g] = onPlane(disc.n(), disc.side(), disc.up(), a, b, disc.at());
-				colour[r][g] = alpha << 24 | mix(NIGHT_SIDE, 0xFFFFFF, litFacing(facing, sun));
+				colour[r][g] = alpha << 24 | mix(dark, 0xFFFFFF, litFacing(facing, sun));
 				// the ball's own way round: turned back by its turn
 				uv[r][g] = FarMapClient.uv(new Vec3(facing.x * c - facing.z * s, facing.y, facing.z * c + facing.x * s));
 			}
@@ -978,6 +1034,7 @@ public final class HighSkyClient {
 		double radius = SpaceFlight.HOME_RADIUS;
 		Disc disc = homeDisc(camera, shell);
 		Vec3 sun = homeSun();
+		int dark = night(disc.half());
 		if (disc.to().length() <= radius) {
 			return;
 		}
@@ -1000,7 +1057,7 @@ public final class HighSkyClient {
 				float thick = Mth.clamp((n - from) / Math.max(to - from, 1.0E-3F), 0.0F, 1.0F);
 				thick = thick * thick * (3.0F - 2.0F * thick);
 				at[r][g] = onPlane(disc.n(), disc.side(), disc.up(), a, b, disc.at());
-				colour[r][g] = Math.round(alpha * 0.9F * thick) << 24 | sunset(mix(NIGHT_SIDE, 0xFFFFFF, litFacing(facing, sun)), facing, sun);
+				colour[r][g] = Math.round(alpha * 0.9F * thick) << 24 | sunset(mix(dark, 0xFFFFFF, litFacing(facing, sun)), facing, sun);
 			}
 		}
 		for (int r = 0; r < LAND_RINGS; r++) {
@@ -1152,9 +1209,7 @@ public final class HighSkyClient {
 	 */
 	private static void keptPlanet(VertexConsumer buffer, PoseStack.Pose pose, Disc disc, double slideX, double slideZ, float sunY, int alpha) {
 		Vec3 up = disc.n().scale(-1.0);
-		Vec3 along = Math.abs(up.x) > 0.95 ? new Vec3(0.0, 1.0, 0.0) : new Vec3(1.0, 0.0, 0.0);
-		Vec3 x = along.subtract(up.scale(along.dot(up))).normalize();
-		axes = new Vec3[] {x, up, x.cross(up)};
+		axes = SpaceView.axes(up);
 		planetAt = disc.at();
 		curve((float) (PLANET_R * (1.0 / Math.sin(disc.half()) - 1.0)));
 		try {
