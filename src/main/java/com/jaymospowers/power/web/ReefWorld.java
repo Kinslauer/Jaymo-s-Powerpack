@@ -151,6 +151,7 @@ public final class ReefWorld {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> output.accept(SCALE));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> output.accept(LIVING_BLADE));
 		ReefKing.register();
+		BlackShell.register();
 		ServerTickEvents.END_SERVER_TICK.register(ReefWorld::tick);
 	}
 
@@ -295,7 +296,8 @@ public final class ReefWorld {
 	/** The King rises on its throne once someone comes near, unless it is up already or still resting. */
 	private static void rise(ServerLevel level, long now) {
 		BlockPos throne = level.getAttached(THRONE);
-		if (throne == null || now < level.getAttachedOrElse(KING_BACK, 0L) || ReefKing.up(level)) {
+		// (nor while he's out over our own world, nor ever again once he's finished)
+		if (throne == null || now < level.getAttachedOrElse(KING_BACK, 0L) || ReefKing.up(level) || BlackShell.here(level.getServer()) || BlackShell.finished(level.getServer())) {
 			return;
 		}
 		Vec3 seat = Vec3.atBottomCenterOf(throne);
@@ -402,19 +404,24 @@ public final class ReefWorld {
 
 	/** A drake comes in high over the land some way off {@code near}. */
 	public static void spawnDrake(ServerLevel level, Vec3 near, RandomSource random) {
+		drakeNear(level, near, random);
+	}
+
+	/** The same, and which one it was; null if there's no made land there. */
+	static @Nullable ReefDrake drakeNear(ServerLevel level, Vec3 near, RandomSource random) {
 		double angle = random.nextDouble() * Math.PI * 2.0;
 		double away = DRAKE_AWAY_MIN + random.nextDouble() * (DRAKE_AWAY_MAX - DRAKE_AWAY_MIN);
 		int x = (int)Math.floor(near.x + Math.cos(angle) * away), z = (int)Math.floor(near.z + Math.sin(angle) * away);
 		if (level.getChunkSource().getChunkNow(x >> 4, z >> 4) == null) {
-			return;
+			return null;
 		}
 		int ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
 		ReefDrake drake = DRAKE.create(level, EntitySpawnReason.NATURAL);
 		if (drake == null) {
-			return;
+			return null;
 		}
 		drake.snapTo(x + 0.5, Math.max(ground, (int)near.y) + DRAKE_HIGH, z + 0.5, random.nextFloat() * 360.0F, 0.0F);
-		level.addFreshEntity(drake);
+		return level.addFreshEntity(drake) ? drake : null;
 	}
 
 	/** The test hook's drake: right where it is asked for. */

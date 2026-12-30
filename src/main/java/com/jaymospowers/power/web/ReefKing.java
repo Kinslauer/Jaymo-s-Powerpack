@@ -248,26 +248,43 @@ public final class ReefKing {
 		return false;
 	}
 
+	/** A body for it, standing at {@code at}, not yet in the world. */
+	static @Nullable Mob body(ServerLevel level, Vec3 at, float yaw) {
+		Mob body = EntityTypes.VINDICATOR.create(level, EntitySpawnReason.EVENT);
+		if (body != null) {
+			body.snapTo(at.x, at.y, at.z, yaw, 0.0F);
+			body.setYHeadRot(yaw);
+			body.setYBodyRot(yaw);
+		}
+		return body;
+	}
+
+	/** The black closes over that body and it grows to its size. */
+	static void dress(ServerLevel level, Mob body) {
+		WebInhabit.inhabit(level, body, WebSymbioteStrain.BLACK);
+		modify(body, Attributes.SCALE, "reef_king_scale", SCALE, AttributeModifier.Operation.ADD_VALUE);
+		body.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new ItemStack(ReefWorld.LIVING_BLADE));
+		body.setDropChance(net.minecraft.world.entity.EquipmentSlot.MAINHAND, 0.0F);
+	}
+
 	/** It rises on {@code throne}. */
 	public static boolean rise(ServerLevel level, BlockPos throne) {
-		Mob body = EntityTypes.VINDICATOR.create(level, EntitySpawnReason.EVENT);
+		Mob body = body(level, Vec3.atBottomCenterOf(throne), 0.0F);
 		if (body == null) {
 			return false;
 		}
-		body.snapTo(throne.getX() + 0.5, throne.getY(), throne.getZ() + 0.5, 0.0F, 0.0F);
 		body.setAttached(KING, throne.asLong());
 		body.setPersistenceRequired();
 		if (!level.addFreshEntity(body)) {
 			return false;
 		}
-		WebInhabit.inhabit(level, body, WebSymbioteStrain.BLACK);
+		dress(level, body);
 		AttributeInstance health = body.getAttribute(Attributes.MAX_HEALTH);
 		if (health != null) {
 			health.setBaseValue(HEALTH - WebInhabit.HEALTH_BONUS);
 		}
 		set(body, Attributes.ATTACK_DAMAGE, DAMAGE);
 		set(body, Attributes.MOVEMENT_SPEED, SPEED);
-		modify(body, Attributes.SCALE, "reef_king_scale", SCALE, AttributeModifier.Operation.ADD_VALUE);
 		set(body, Attributes.KNOCKBACK_RESISTANCE, 0.9);
 		body.setHealth(body.getMaxHealth());
 		Vec3 c = body.position();
@@ -299,6 +316,10 @@ public final class ReefKing {
 		Fight fight = FIGHTS.computeIfAbsent(king, k -> new Fight());
 		if (Downed.isDowned(king) || !king.isAlive()) {
 			beaten(level, king, fight);
+			return;
+		}
+		ShellNights.abide(level, king);
+		if (king.isRemoved()) {
 			return;
 		}
 		bar(level, king, fight);
@@ -851,6 +872,7 @@ public final class ReefKing {
 			WebInhabit.loosen(level, king);
 		}
 		ReefWorld.kingBeaten(level);
+		BlackShell.beaten(level);
 		ItemEntity blade = new ItemEntity(level, king.getX(), king.getY() + 0.5, king.getZ(), new ItemStack(ReefWorld.LIVING_BLADE));
 		blade.setDefaultPickUpDelay();
 		level.addFreshEntity(blade);
