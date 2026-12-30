@@ -7,6 +7,7 @@ import com.jaymospowers.client.power.zfighter.pod.ShipView;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.galaxy.Galaxy;
+import com.jaymospowers.power.zfighter.outer.OuterWorld;
 import com.jaymospowers.power.zfighter.pod.PodEntity;
 import com.jaymospowers.power.zfighter.pod.PodFlight;
 import com.jaymospowers.power.zfighter.pod.PodPart;
@@ -534,6 +535,13 @@ public final class FlightClient {
 		}
 		if (SpacePlaces.post(index)) {
 			return Component.translatable("space.jaymospowers.place.post", place(index - SpacePlaces.POSTS));
+		}
+		OuterWorld outer = OuterWorld.of(index);
+		if (outer != null) {
+			return outer.title();
+		}
+		if (SpacePlaces.galaxy(index) != null) {
+			return SpacePlaces.galaxy(index).title();
 		}
 		if (SpacePlaces.is(index)) {
 			return Component.translatable("space.jaymospowers.place." + SpacePlaces.at(index).key());

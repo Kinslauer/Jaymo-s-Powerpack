@@ -115,33 +115,25 @@ public final class FarShore {
 		return ShoreWorld.of(entity.level()) != null || entity.level().dimension() == SpaceFlight.DEEP_SPACE && over(entity.position());
 	}
 
-	/** The galaxies of deep space: ours, this one, the Black Reef's, which has no sun ({@link Hollow}), and one for each of the other Overworlds ({@link OtherSun}). */
-	private static final int OURS = 0, SHORE = 1, REEF = 2, OTHERS = 3;
-
-	private static int galaxy(Vec3 at) {
-		OtherSun other = OtherSun.at(at);
-		return over(at) ? SHORE : Hollow.over(at) ? REEF : other != null ? OTHERS + other.ordinal() : OURS;
-	}
-
 	/** The sun {@code at} is by (in the Reef's galaxy, one too far off to matter), how big it is, and how near its middle it burns. */
 	public static Vec3 sun(Vec3 at) {
 		OtherSun other = OtherSun.at(at);
-		return over(at) ? SUN : Hollow.over(at) ? Hollow.NO_SUN : other != null ? other.sun : SpaceFlight.SUN;
+		return over(at) ? SUN : Hollow.over(at) ? Hollow.NO_SUN : other != null ? other.sun : Galaxy.at(at).fresh() ? Galaxy.at(at).centre() : SpaceFlight.SUN;
 	}
 
 	public static double sunRadius(Vec3 at) {
 		OtherSun other = OtherSun.at(at);
-		return over(at) ? SUN_RADIUS : other != null ? other.sunRadius() : SpaceFlight.SUN_RADIUS;
+		return over(at) ? SUN_RADIUS : other != null ? other.sunRadius() : Galaxy.at(at).fresh() ? Galaxy.at(at).sunRadius() : SpaceFlight.SUN_RADIUS;
 	}
 
 	public static double sunHeat(Vec3 at) {
 		OtherSun other = OtherSun.at(at);
-		return over(at) ? SUN_HEAT : other != null ? other.sunHeat() : SpaceFlight.SUN_HEAT;
+		return over(at) ? SUN_HEAT : other != null ? other.sunHeat() : Galaxy.at(at).fresh() ? Galaxy.at(at).sunRadius() * 1.45 : SpaceFlight.SUN_HEAT;
 	}
 
 	/** Whether {@code a} and {@code b} are in the same galaxy. */
 	public static boolean together(Vec3 a, Vec3 b) {
-		return galaxy(a) == galaxy(b);
+		return Galaxy.at(a) == Galaxy.at(b);
 	}
 
 	/** The end of the tear on {@code at}'s side. */

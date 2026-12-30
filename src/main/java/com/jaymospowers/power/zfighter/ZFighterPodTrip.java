@@ -10,6 +10,8 @@ import com.jaymospowers.power.zfighter.pod.ShipHull;
 import com.jaymospowers.power.zfighter.pod.ShipSounds;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.jaymospowers.power.zfighter.incursion.Landing;
+import com.jaymospowers.power.zfighter.outer.Outer;
+import com.jaymospowers.power.zfighter.outer.OuterWorld;
 import com.jaymospowers.power.zfighter.pod.PodClass;
 import com.jaymospowers.power.zfighter.pod.PodGrades;
 import com.jaymospowers.power.zfighter.pod.PodLegs;
@@ -553,7 +555,7 @@ public final class ZFighterPodTrip {
 					case OVER_LANDING -> {
 						// the autopilot has its flat ground right under it: straight down
 						BlockPos flat = climb.flat;
-						trip.dest = Landing.on(level) ? SpacePlaces.falling(Landing.at(level, player.position()).target()) : ZFighterSpace.indexOf(level.dimension());
+						trip.dest = Landing.on(level) ? SpacePlaces.falling(Landing.at(level, player.position()).target()) : Outer.index(level, player.getX());
 						trip.to = level.dimension();
 						trip.ground = flat;
 						trip.fromSpace = false;
@@ -675,7 +677,7 @@ public final class ZFighterPodTrip {
 		MinecraftServer server = player.level().getServer();
 		ServerLevel space = server.getLevel(SpaceFlight.DEEP_SPACE);
 		trip.from = player.level().dimension();
-		int from = ZFighterSpace.indexOf(trip.from);
+		int from = Outer.index(player.level(), player.getX());
 		boolean out = trip.from == SpaceFlight.DEEP_SPACE, fallen = Landing.on(player.level());
 		boolean turned = !out && !fallen && trip.dest == from;
 		if (turned) {
@@ -695,7 +697,7 @@ public final class ZFighterPodTrip {
 			}
 		}
 		space.getChunkSource().addTicketWithRadius(SpaceFlight.KEEP, net.minecraft.world.level.ChunkPos.containing(BlockPos.containing(start)), 2);
-		Vec3 facing = target.subtract(start).normalize();
+		Vec3 facing = com.jaymospowers.power.zfighter.farshore.FarShore.toward(start, target).subtract(start).normalize();
 		float yaw = (float) Math.toDegrees(Math.atan2(-facing.x, facing.z));
 		Entity moved = out ? pod : pod.teleport(new TeleportTransition(space, start, Vec3.ZERO, yaw, 0.0F, TeleportTransition.DO_NOTHING));
 		if (moved instanceof PodEntity there) {
@@ -724,6 +726,10 @@ public final class ZFighterPodTrip {
 		if (SpacePlaces.falls(index)) {
 			// (anyone may set down on a falling world)
 			return null;
+		}
+		if (OuterWorld.is(index)) {
+			// (nobody's there to say no, and they ask for no better fuel than what got you out here)
+			return Outer.level(server) == null ? Component.translatable("message.jaymospowers.space_unreachable") : null;
 		}
 		if (index == SpacePlaces.STAR) {
 			return Component.translatable("message.jaymospowers.parthenon.hull");
@@ -760,7 +766,8 @@ public final class ZFighterPodTrip {
 		MinecraftServer server = player.level().getServer();
 		boolean home = trip.dest == ZFighterSpace.HOME_INDEX, falling = SpacePlaces.falls(trip.dest);
 		Incursion.State state = falling ? Incursion.state(server, SpacePlaces.under(trip.dest)) : Incursion.State.QUIET;
-		ServerLevel to = home ? server.overworld() : falling ? state.on() ? Landing.level(server, state) : null : server.getLevel(ZFighterSpace.DESTS[trip.dest].level());
+		OuterWorld outer = OuterWorld.of(trip.dest);
+		ServerLevel to = home ? server.overworld() : outer != null ? Outer.level(server) : falling ? state.on() ? Landing.level(server, state) : null : server.getLevel(ZFighterSpace.DESTS[trip.dest].level());
 		if (to == null || to.dimensionType().hasCeiling()) {
 			beginDescent(player, trip);
 			return;
@@ -768,6 +775,8 @@ public final class ZFighterPodTrip {
 		Vec3 start;
 		if (falling) {
 			start = Landing.arrival(server, state, way);
+		} else if (outer != null) {
+			start = Outer.arrival(to, outer, in);
 		} else if (home) {
 			Vec3 spot = SpaceFlight.homeSpot(in);
 			start = new Vec3(spot.x, Math.min(SpaceFlight.gateY(server), to.getMaxY()) - SpaceFlight.HOME_BELOW_GATE, spot.z);
@@ -804,7 +813,7 @@ public final class ZFighterPodTrip {
 		// (named as it comes up, out of deep space)
 		trip.fromSpace = player.level().dimension() == SpaceFlight.DEEP_SPACE;
 		if (player.level() != to) {
-			int named = trip.fromSpace ? SpaceFlight.SPACE : SpaceFlight.NONE, arriving = trip.fromSpace ? ZFighterSpace.indexOf(to.dimension()) : SpaceFlight.NONE;
+			int named = trip.fromSpace ? SpaceFlight.SPACE : SpaceFlight.NONE, arriving = trip.fromSpace ? Outer.index(to, start.x) : SpaceFlight.NONE;
 			SpaceFlight.seamless(player, named, arriving);
 			if (guest != null) {
 				SpaceFlight.seamless(guest, named, arriving);
@@ -824,7 +833,7 @@ public final class ZFighterPodTrip {
 	/** Set down by hand: the trip is over where the pod stands, hard if it came down hard, and worse than that if it fell. */
 	private static boolean down(ServerPlayer player, Trip trip, PodClimb.Flight climb) {
 		ServerLevel level = player.level();
-		trip.dest = Landing.on(level) ? SpacePlaces.falling(Landing.at(level, player.position()).target()) : ZFighterSpace.indexOf(level.dimension());
+		trip.dest = Landing.on(level) ? SpacePlaces.falling(Landing.at(level, player.position()).target()) : Outer.index(level, player.getX());
 		trip.to = level.dimension();
 		trip.ground = trip.pod == null ? player.blockPosition() : trip.pod.blockPosition();
 		trip.battered |= climb.hard();
@@ -901,7 +910,7 @@ public final class ZFighterPodTrip {
 					tell(player, guest, Component.translatable("message.jaymospowers.pod.maw_took").withStyle(ChatFormatting.RED));
 				} else {
 					// the hull is gone: the pod limps down on the nearest world that will have it, engines dead, and waits for a tow
-					int left = ZFighterSpace.indexOf(trip.from);
+					int left = sim == null ? ZFighterSpace.indexOf(trip.from) : sim.from();
 					trip.dest = sim == null ? left : sim.nearest(left);
 					boolean back = trip.dest == left;
 					trip.to = null;
@@ -1136,7 +1145,16 @@ public final class ZFighterPodTrip {
 			// (gone in the meantime: beginDescent takes it home)
 			return;
 		}
-		if (SpacePlaces.is(trip.dest)) {
+		OuterWorld outer = OuterWorld.of(trip.dest);
+		if (outer != null) {
+			ServerLevel to = Outer.level(server);
+			if (to != null) {
+				trip.to = to.dimension();
+				trip.ground = Outer.ground(to, outer, player);
+			}
+			return;
+		}
+		if (SpacePlaces.is(trip.dest) || SpacePlaces.galaxy(trip.dest) != null) {
 			// (out in deep space: nowhere to come down)
 			return;
 		}
@@ -1292,6 +1310,15 @@ public final class ZFighterPodTrip {
 		if (!trip.out || trip.docked || SpacePlaces.falls(trip.dest)) {
 			// up and down again: nowhere has been reached (nor any world of ours, at a trade stop or on one that's falling)
 			forget(trip);
+			return;
+		}
+		OuterWorld outer = OuterWorld.of(trip.dest);
+		if (outer != null) {
+			ZFighterKingdoms.flown(player, guest, level, at);
+			Outer.arrived(player, outer);
+			if (guest != null) {
+				Outer.arrived(guest, outer);
+			}
 			return;
 		}
 		ZFighterSpace.Dest dest = trip.dest == ZFighterSpace.HOME_INDEX ? null : ZFighterSpace.DESTS[trip.dest];
@@ -1460,7 +1487,7 @@ public final class ZFighterPodTrip {
 			at = groundAt(sky, new BlockPos(trip.pod.getBlockX(), sky.getMaxY(), trip.pod.getBlockZ()));
 			fuel = trip.fuelLeft();
 		} else {
-			if (SpacePlaces.is(trip.dest)) {
+			if (SpacePlaces.is(trip.dest) || SpacePlaces.galaxy(trip.dest) != null) {
 				// (bound for somewhere out in the dark: set down at home instead)
 				trip.dest = ZFighterSpace.HOME_INDEX;
 				trip.to = null;

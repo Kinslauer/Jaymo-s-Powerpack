@@ -7,6 +7,8 @@ import com.jaymospowers.power.zfighter.ZFighterPodTrip;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.jaymospowers.power.zfighter.incursion.Landing;
+import com.jaymospowers.power.zfighter.outer.Outer;
+import com.jaymospowers.power.zfighter.outer.OuterWorld;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -367,7 +369,7 @@ public final class Wayfarers {
 	/** At the top of a world's sky she goes out into deep space, as a flyer or a pod does. */
 	private static void gate(MinecraftServer server, ServerLevel level, Entity ship, int now) {
 		boolean falling = Landing.on(level), home = level.dimension() == net.minecraft.world.level.Level.OVERWORLD;
-		int world = ZFighterSpace.indexOf(level.dimension());
+		int world = Outer.index(level, ship.getX());
 		if (!home && !falling && world == ZFighterSpace.HOME_INDEX) {
 			// (no way out to space from here)
 			return;
@@ -600,6 +602,12 @@ public final class Wayfarers {
 			ServerLevel level = server.overworld();
 			Vec3 spot = SpaceFlight.homeSpot(at);
 			return new Sky(level, new Vec3(spot.x, Math.min(SpaceFlight.gateY(server), level.getMaxY()) - UNDER_TOP - size.y, spot.z));
+		}
+		OuterWorld outer = OuterWorld.of(index);
+		if (outer != null) {
+			ServerLevel level = Outer.level(server);
+			Vec3 in = level == null ? null : Outer.arrival(level, outer, at);
+			return in == null ? null : new Sky(level, new Vec3(in.x, Math.min(in.y, SpaceFlight.exitY(level) - UNDER_TOP - size.y), in.z));
 		}
 		ServerLevel level = server.getLevel(ZFighterSpace.DESTS[index].level());
 		if (level == null) {

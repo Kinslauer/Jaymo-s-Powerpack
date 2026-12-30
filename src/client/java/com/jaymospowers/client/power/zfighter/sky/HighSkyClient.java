@@ -9,6 +9,7 @@ import com.jaymospowers.power.zfighter.SpaceView;
 import com.jaymospowers.power.zfighter.ZFighterHighSky;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
+import com.jaymospowers.power.zfighter.galaxy.Galaxy;
 import com.jaymospowers.power.zfighter.hollow.Hollow;
 import com.jaymospowers.power.zfighter.others.OtherSun;
 import com.jaymospowers.power.zfighter.incursion.LostWorlds;
@@ -294,7 +295,8 @@ public final class HighSkyClient {
 		boolean deep = level.dimension() == SpaceFlight.DEEP_SPACE;
 		// (out by the Far Shore, another sky, another sun, and none of our worlds in it; through the Hollow, no sun at all)
 		OtherSun other = deep ? OtherSun.at(camera) : null;
-		boolean dark = deep && Hollow.over(camera), over = dark || other != null || deep && FarShore.over(camera);
+		Galaxy fresh = deep && Galaxy.at(camera).fresh() ? Galaxy.at(camera) : null;
+		boolean dark = deep && Hollow.over(camera), over = dark || other != null || fresh != null || deep && FarShore.over(camera);
 		// how far up the high sky: how dark overhead (air), and how much of the planet below (fade)
 		float up = deep ? BAND : above(level, camera.y, BAND);
 		float air = deep ? 1.0F : ease(up / AIR_SPAN), fade = deep ? 1.0F : ease((up - FADE_FROM) / FADE_OVER);
@@ -367,6 +369,12 @@ public final class HighSkyClient {
 				HollowSky.galaxies(buffer, pose);
 				return;
 			}
+			if (fresh != null) {
+				double way = 2.3 + fresh.ordinal() * 1.3;
+				stars(buffer, pose, (float) Math.cos(way), (float) Math.sin(way), lit, lit);
+				OuterSky.sun(buffer, pose, fresh, camera, level.getGameTime() + partial);
+				return;
+			}
 			if (other != null) {
 				// (each of them has its own way round of the same stars)
 				double way = 1.1 + other.ordinal() * 1.7;
@@ -436,6 +444,8 @@ public final class HighSkyClient {
 				OtherSky.left(buffer, pose, other, camera, level.getGameTime() + partial);
 			});
 			FallingWorldClient.deep(context, poseStack, camera, OtherSky.shells(other, camera), 0, alpha);
+		} else if (fresh != null) {
+			context.submitNodeCollector().submitCustomGeometry(poseStack, solid, (pose, buffer) -> OuterSky.worlds(buffer, pose, camera, level.getGameTime() + partial));
 		} else if (over) {
 			// (theirs, and one falling on one of them)
 			float[] laid = FarShoreSky.shells(camera);
@@ -443,6 +453,8 @@ public final class HighSkyClient {
 			FallingWorldClient.deep(context, poseStack, camera, laid, laid.length - FallingWorldClient.AT_ONCE, alpha);
 		}
 		if (deep && !over) {
+			// (those out on the rim)
+			context.submitNodeCollector().submitCustomGeometry(poseStack, solid, (pose, buffer) -> OuterSky.worlds(buffer, pose, camera, level.getGameTime() + partial));
 			// the worlds with only their painted pictures, solid, so nothing behind them shows through
 			context.submitNodeCollector().submitCustomGeometry(poseStack, solid, (pose, buffer) -> {
 				for (int world = 0; world < FAR_CELLS.length; world++) {

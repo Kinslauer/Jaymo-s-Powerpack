@@ -12,6 +12,8 @@ import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
 import com.jaymospowers.power.zfighter.galaxy.Galaxy;
 import com.jaymospowers.power.zfighter.hollow.Hollow;
+import com.jaymospowers.power.zfighter.outer.Outer;
+import com.jaymospowers.power.zfighter.outer.OuterWorld;
 import com.jaymospowers.power.zfighter.others.OtherSun;
 import com.jaymospowers.power.zfighter.farworld.FarWorld;
 import com.jaymospowers.power.zfighter.pod.PodBeacons;
@@ -258,6 +260,7 @@ public final class SpaceFlight {
 		com.jaymospowers.power.zfighter.farwatch.Farwatch.init();
 		com.jaymospowers.power.zfighter.farshore.FarShore.init();
 		Galaxy.init();
+		Outer.init();
 		ServerTickEvents.END_SERVER_TICK.register(SpaceFlight::tick);
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(entity instanceof ServerPlayer player && source.is(DamageTypeTags.IS_FALL)
 			&& (LANDING.containsKey(player.getUUID()) || player.level().dimension() == DEEP_SPACE)));
@@ -353,6 +356,10 @@ public final class SpaceFlight {
 		if (index == HOME) {
 			return homeCentre(time);
 		}
+		OuterWorld outer = OuterWorld.of(index);
+		if (outer != null) {
+			return outer.centre();
+		}
 		if (index >= 0 && index < RADIUS.length) {
 			return planet(index, time);
 		}
@@ -381,6 +388,10 @@ public final class SpaceFlight {
 		if (index == HOME) {
 			return HOME_RADIUS;
 		}
+		OuterWorld outer = OuterWorld.of(index);
+		if (outer != null) {
+			return outer.radius();
+		}
 		if (index >= 0 && index < RADIUS.length) {
 			return RADIUS[index];
 		}
@@ -405,6 +416,10 @@ public final class SpaceFlight {
 		OtherSun other = OtherSun.of(from);
 		if (other != null) {
 			return other.exit(x, z);
+		}
+		OuterWorld outer = OuterWorld.of(from);
+		if (outer != null) {
+			return outer.exit(x, z);
 		}
 		Vec3 out = FarShore.toward(centre, toward).subtract(centre);
 		out = out.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 1.0, 0.0) : out.normalize();
@@ -532,6 +547,17 @@ public final class SpaceFlight {
 					Vec3 up = hung == null ? new Vec3(0.0, 1.0, 0.0) : out.subtract(hung).normalize();
 					Landing.left(player);
 					move(player, space, out, up.scale(EXIT_SPEED), FALLING, SPACE, lookOut(player, up), now);
+				}
+				continue;
+			}
+			OuterWorld outer = OuterWorld.of(player);
+			if (outer != null) {
+				ServerLevel space = server.getLevel(DEEP_SPACE);
+				if (space != null && player.getY() >= exitY(level) && airborne(player)) {
+					// (as you leave home: off its face, over where you were)
+					Vec3 out = outer.exit(player.getX(), player.getZ()), up = outer.facing(player.getX(), player.getZ());
+					keep(space, out);
+					move(player, space, out, up.scale(Math.max(EXIT_SPEED, player.getRootVehicle().getDeltaMovement().length())), outer.course(), SPACE, lookOut(player, up), now);
 				}
 				continue;
 			}
@@ -695,6 +721,9 @@ public final class SpaceFlight {
 			Galaxy.came(player, across);
 			return;
 		}
+		if (intoOuter(player, space, at, now)) {
+			return;
+		}
 		if (FarShore.over(at)) {
 			intoWorlds(player, space, at, now, SHORE_WORLDS);
 			return;
@@ -793,6 +822,29 @@ public final class SpaceFlight {
 		cross(player, space, out, on, now);
 		Hollow.came(player, out);
 		return true;
+	}
+
+	/** Into the air of whichever of the {@link OuterWorld}s they've come to, over the part of it they came in over. True when they have. */
+	private static boolean intoOuter(ServerPlayer player, ServerLevel space, Vec3 at, int now) {
+		for (OuterWorld world : OuterWorld.values()) {
+			double distance = at.distanceTo(world.centre());
+			ServerLevel level = distance > world.radius() + READY_OFF ? null : Outer.level(space.getServer());
+			if (level == null) {
+				continue;
+			}
+			Vec3 below = Outer.arrival(level, world, at);
+			if (now % 20 == 0) {
+				keep(level, below);
+			}
+			if (distance <= world.radius()) {
+				Vec3 out = at.subtract(world.centre());
+				move(player, level, below, sinking(player, out), SPACE, world.course(), lookIn(player, out, STEEPEST), now);
+				player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, SLOW_FALL_TICKS, 0, false, false, true));
+				arrived(player, world.course(), now);
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** Into the top of {@code other}'s sky, over the part of it they came in over, as home's. */
@@ -1073,12 +1125,22 @@ public final class SpaceFlight {
 		LANDING.put(id, now + (home ? HOME_LANDING_TICKS : LANDING_TICKS));
 		REENTRY.put(id, new Reentry(now + REENTRY_TICKS, now));
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 1.2F, 0.5F);
+		OuterWorld outer = OuterWorld.of(world);
+		if (outer != null) {
+			Outer.arrived(player, outer);
+			return;
+		}
 		ZFighterSpace.arrived(player, home ? null : ZFighterSpace.DESTS[world]);
 	}
 
 	/** Set down in {@code world} by someone who flew them there: its chart read and the arrival told, with no fall and no burn. */
 	public static void broughtDown(ServerPlayer player, int world) {
 		COOLDOWN.put(player.getUUID(), player.level().getServer().getTickCount() + COOLDOWN_TICKS);
+		OuterWorld outer = OuterWorld.of(world);
+		if (outer != null) {
+			Outer.arrived(player, outer);
+			return;
+		}
 		if (world != ZFighterSpace.HOME_INDEX) {
 			Charts.mark(player, world);
 		}

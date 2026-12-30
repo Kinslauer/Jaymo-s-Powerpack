@@ -57,6 +57,11 @@ final class ZFighterSpaceArt {
 
 	/** A world: the disc at ({@code cx}, {@code cy}) of radius {@code r}, lit from ({@code lightX}, {@code lightY}). */
 	static void world(GuiGraphicsExtractor graphics, int index, float cx, float cy, float r, float lightX, float lightY) {
+		com.jaymospowers.power.zfighter.outer.OuterWorld outer = com.jaymospowers.power.zfighter.outer.OuterWorld.of(index);
+		if (outer != null) {
+			outer(graphics, outer, cx, cy, r);
+			return;
+		}
 		if (index == ZFighterSpace.MAW) {
 			maw(graphics, cx, cy, r, lightX, lightY, System.currentTimeMillis() / 1000.0F);
 			return;
@@ -305,6 +310,25 @@ final class ZFighterSpaceArt {
 	}
 
 	/** A filled disc in one colour (rows of fills). */
+	/** One of the outer worlds: its low and high ground in patches, a sea or fire among them, and a shadow down one side. */
+	private static void outer(GuiGraphicsExtractor graphics, com.jaymospowers.power.zfighter.outer.OuterWorld world, float cx, float cy, float r) {
+		int size = Math.max(2, Math.round(r));
+		com.jaymospowers.power.zfighter.outer.OuterKind kind = world.kind;
+		for (int y = -size; y <= size; y++) {
+			for (int x = -size; x <= size; x++) {
+				double u = x / (double) r, v = y / (double) r, off = u * u + v * v;
+				if (off > 1.0) {
+					continue;
+				}
+				double wave = Math.sin(u * 4.1 + world.ordinal() * 2.3 + Math.sin(v * 3.7 + world.ordinal())) + Math.sin(v * 5.3 - u * 1.9 + world.ordinal() * 0.7);
+				int rgb = wave < -0.75 ? kind.sea : wave < 0.35 ? kind.low : wave > 1.55 ? kind.cloud : kind.high;
+				double lit = Math.clamp(0.95 - 0.5 * (u + v) * 0.7 - 0.25 * off, 0.18, 1.0);
+				int px = Math.round(cx) + x, py = Math.round(cy) + y;
+				graphics.fill(px, py, px + 1, py + 1, 0xFF000000 | (int) ((rgb >> 16 & 0xFF) * lit) << 16 | (int) ((rgb >> 8 & 0xFF) * lit) << 8 | (int) ((rgb & 0xFF) * lit));
+			}
+		}
+	}
+
 	static void disc(GuiGraphicsExtractor graphics, float cx, float cy, float r, int colour) {
 		int top = Math.round(cy - r), bottom = Math.round(cy + r);
 		for (int y = top; y < bottom; y++) {

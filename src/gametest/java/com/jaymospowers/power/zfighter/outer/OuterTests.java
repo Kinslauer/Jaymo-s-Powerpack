@@ -1,0 +1,67 @@
+package com.jaymospowers.power.zfighter.outer;
+
+import com.jaymospowers.power.zfighter.SpaceFlight;
+import com.jaymospowers.power.zfighter.ZFighterSpace;
+import com.jaymospowers.power.zfighter.farshore.FarShore;
+import com.jaymospowers.power.zfighter.galaxy.Galaxy;
+import com.jaymospowers.power.zfighter.pod.SpacePlaces;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.phys.Vec3;
+
+/** The uncharted worlds: each hangs clear of everything else in its galaxy, and there's somewhere on it to come down. */
+public final class OuterTests {
+	private static void check(final GameTestHelper helper, final boolean ok, final String what, final Object... args) {
+		if (!ok) {
+			throw helper.assertionException(what, args);
+		}
+	}
+
+	@GameTest
+	public void eachHangsClearOfTheRest(final GameTestHelper helper) {
+		for (final OuterWorld one : OuterWorld.values()) {
+			check(helper, Galaxy.at(one.centre()) == one.galaxy && Galaxy.out(one.centre()) + one.radius() < Galaxy.EDGE, "%s should be inside its own galaxy's edge", one);
+			check(helper, one.centre().distanceTo(FarShore.sun(one.centre())) > FarShore.sunRadius(one.centre()) + one.radius() + 600.0, "%s should be clear of its sun", one);
+			for (final OuterWorld other : OuterWorld.values()) {
+				check(helper, one == other || one.centre().distanceTo(other.centre()) > one.radius() + other.radius() + 400.0, "%s should be clear of %s", one, other);
+			}
+			for (final SpacePlaces.Place place : SpacePlaces.ALL) {
+				check(helper, one.centre().distanceTo(place.centre()) > one.radius() + place.r() + 250.0, "%s should be clear of %s", one, place.key());
+			}
+			for (int world = SpaceFlight.HOME; world < ZFighterSpace.DESTS.length; world++) {
+				for (int step = 0; step < 30; step++) {
+					final Vec3 at = SpaceFlight.centre(world, step * 91733L);
+					check(helper, at == null || at.distanceTo(one.centre()) > one.radius() + SpaceFlight.size(world) + 200.0, "%s should be clear of world %s", one, world);
+				}
+			}
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void eachHasItsOwnGroundToComeDownOn(final GameTestHelper helper) {
+		for (final OuterWorld one : OuterWorld.values()) {
+			check(helper, OuterWorld.of(one.course()) == one && OuterWorld.at(one.middle() + 4000.0) == one && OuterWorld.at(one.middle() - 4000.0) == one, "%s should have its own stretch", one);
+			for (int i = 0; i < 6; i++) {
+				final int x = one.middle() + i * 977 - 2500, z = i * 1531 - 3800;
+				final OuterLand land = OuterLand.of(one, 90210L);
+				final BlockPos at = land.landing(x, z);
+				check(helper, Math.hypot(at.getX() - x, at.getZ() - z) < 820.0, "%s: the way down should be near", one);
+				check(helper, land.top(at.getX(), at.getZ()) == at.getY() - 1 && land.ground(at.getX(), at.getZ()) == at.getY() - 1, "%s: %s should be dry ground", one, at);
+			}
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void upAndBackDownIsTheSamePlace(final GameTestHelper helper) {
+		for (final OuterWorld one : OuterWorld.values()) {
+			final double x = one.middle() + 1200.0, z = -900.0;
+			final Vec3 back = one.spot(one.exit(x, z));
+			check(helper, Math.hypot(back.x - x, back.z - z) < 40.0, "%s: up from %s %s and down again came to %s", one, x, z, back);
+			check(helper, one.exit(x, z).distanceTo(one.centre()) > one.radius(), "%s: out of its air", one);
+		}
+		helper.succeed();
+	}
+}

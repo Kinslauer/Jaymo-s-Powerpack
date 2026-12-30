@@ -351,8 +351,8 @@ final class FarShoreSky {
 			return;
 		}
 		Vec3 camera = context.levelState().cameraRenderState.pos;
-		if (Hollow.over(camera)) {
-			// (it's not in the Reef's dark)
+		if (Hollow.over(camera) || com.jaymospowers.power.zfighter.galaxy.Galaxy.at(camera).fresh()) {
+			// (it's not in the Reef's dark, nor in any that only the dark between leads to)
 			return;
 		}
 		OtherSun by = OtherSun.at(camera);
@@ -426,6 +426,9 @@ final class FarShoreSky {
 	static boolean hidden(Vec3 camera, Vec3 end, double far) {
 		if (Hollow.over(camera)) {
 			return covers(Hollow.REEF, Hollow.REEF_RADIUS, camera, end, far);
+		}
+		if (com.jaymospowers.power.zfighter.galaxy.Galaxy.at(camera).fresh()) {
+			return covers(FarShore.sun(camera), FarShore.sunRadius(camera), camera, end, far);
 		}
 		OtherSun by = OtherSun.at(camera);
 		if (by != null) {

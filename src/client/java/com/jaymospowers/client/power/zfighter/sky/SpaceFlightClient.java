@@ -10,6 +10,8 @@ import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
 import com.jaymospowers.power.zfighter.galaxy.Galaxy;
 import com.jaymospowers.power.zfighter.hollow.Hollow;
 import com.jaymospowers.power.zfighter.others.OtherSun;
+import com.jaymospowers.power.zfighter.outer.Outer;
+import com.jaymospowers.power.zfighter.outer.OuterWorld;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.jaymospowers.power.zfighter.incursion.LostWorlds;
 import com.jaymospowers.power.zfighter.parthenon.Parthenon;
@@ -165,6 +167,10 @@ public final class SpaceFlightClient {
 	}
 
 	private static Component place(int world) {
+		OuterWorld outer = OuterWorld.of(world);
+		if (outer != null) {
+			return outer.title();
+		}
 		if (world == SpaceFlight.FALLING) {
 			return Component.translatable("space.jaymospowers.falling_world");
 		}
@@ -216,6 +222,9 @@ public final class SpaceFlightClient {
 			if (dimmet != null) {
 				mark(minecraft, graphics, ZFighterSpace.DIMMET, DIMMET_RGB, dimmet);
 			}
+			return;
+		}
+		if (outer(minecraft, graphics, view)) {
 			return;
 		}
 		OtherSun other = OtherSun.at(eye);
@@ -270,6 +279,28 @@ public final class SpaceFlightClient {
 				colour(HOME_RGB, 0.85F));
 		}
 	}
+
+	/** The {@link OuterWorld}s of the galaxy you're in: those you've found by name, the rest only as somewhere nobody has been. True when there's nothing else there. */
+	private static boolean outer(Minecraft minecraft, GuiGraphicsExtractor graphics, Projection view) {
+		Galaxy here = Galaxy.at(view.eye());
+		for (OuterWorld world : OuterWorld.values()) {
+			int[] spot = world.galaxy == here ? view.place(world.centre(), world.radius()) : null;
+			if (spot == null) {
+				continue;
+			}
+			boolean known = Outer.knows(minecraft.player, world);
+			int rgb = known ? HighSkyClient.mix(world.kind.high, 0xFFFFFF, 0.3F) : 0x9AA4B8;
+			if (known || here.fresh() || spot[3] < UNKNOWN_SEEN) {
+				bracket(graphics, spot[0], spot[1], spot[2], colour(rgb, 0.85F));
+				graphics.centeredText(minecraft.font, known ? world.title() : Component.translatable("space.jaymospowers.outer.unknown"), spot[0], spot[1] + spot[2] + 4, colour(rgb, 1.0F));
+				graphics.centeredText(minecraft.font, Component.translatable("hud.jaymospowers.space_flight.away", spot[3]), spot[0], spot[1] + spot[2] + 14, colour(rgb, 0.85F));
+			}
+		}
+		return here.fresh();
+	}
+
+	/** Among our own worlds, how near one nobody has been to must be to be marked (blocks). */
+	private static final int UNKNOWN_SEEN = 4500;
 
 	/** How near the middle of the view another galaxy is named (cosine). Out in the dark between, any on the view is. */
 	private static final double NAMED = 0.985;
@@ -334,6 +365,9 @@ public final class SpaceFlightClient {
 
 	/** The tear and the Hollow, for a flyer near them (a pod has them on its glass), and the Farwatch's post on the other side. */
 	private static void shore(Minecraft minecraft, GuiGraphicsExtractor graphics, Projection view) {
+		if (Galaxy.at(view.eye()).fresh()) {
+			return;
+		}
 		OtherSun other = OtherSun.at(view.eye());
 		if (other != null) {
 			shore(minecraft, graphics, view, SpacePlaces.tear(other, true), OtherSun.TEAR, SHORE_RGB, OTHERS_SEEN);
@@ -429,7 +463,8 @@ public final class SpaceFlightClient {
 				return other.rgb();
 			}
 		}
-		return world == ZFighterSpace.SOLMERE ? SOLMERE_RGB : world == ZFighterSpace.REEF ? REEF_RGB : ShoreWorld.is(world) ? SHORE_RGB : FallingWorldClient.RGB;
+		OuterWorld outer = OuterWorld.of(world);
+		return outer != null ? outer.kind.cloud : world == ZFighterSpace.SOLMERE ? SOLMERE_RGB : world == ZFighterSpace.REEF ? REEF_RGB : ShoreWorld.is(world) ? SHORE_RGB : FallingWorldClient.RGB;
 	}
 
 	private static int haze(int rgb) {
@@ -462,6 +497,13 @@ public final class SpaceFlightClient {
 				if (off < nearest) {
 					nearest = off;
 					world = each;
+				}
+			}
+			for (OuterWorld each : OuterWorld.values()) {
+				double off = at.distanceTo(each.centre()) - each.radius();
+				if (off < nearest) {
+					nearest = off;
+					world = each.course();
 				}
 			}
 			for (Incursion.State falling : Incursion.seen()) {
