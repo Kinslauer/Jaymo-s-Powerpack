@@ -186,7 +186,7 @@ public final class DoorThings {
 			}
 			String set = player.getItemInHand(hand).get(SET_TO);
 			if (this.how == WorldDoors.DIAL && set != null && !player.isShiftKeyDown()) {
-				for (ResourceKey<Level> realm : WorldDoors.worlds(server)) {
+				for (ResourceKey<Level> realm : WorldDoors.worlds(server, this.how)) {
 					if (realm.identifier().toString().equals(set)) {
 						WorldDoors.open(server, realm, this.how);
 						return InteractionResult.SUCCESS_SERVER;

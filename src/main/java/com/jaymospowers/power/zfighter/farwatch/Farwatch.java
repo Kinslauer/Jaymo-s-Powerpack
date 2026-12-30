@@ -189,7 +189,6 @@ public final class Farwatch {
 		FarwatchJoining.init();
 		FarwatchRecovers.init();
 		FarwatchTrial.init();
-		PatrolQuarters.init();
 		PatrolCells.init();
 		KarrowPaper.init();
 		StarIronToken.init();

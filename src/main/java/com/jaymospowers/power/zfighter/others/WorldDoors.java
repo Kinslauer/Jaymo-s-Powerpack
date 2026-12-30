@@ -17,6 +17,8 @@ import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.farwatch.FarwatchJoining;
 import com.jaymospowers.power.zfighter.farwatch.FarwatchRecovers;
+import com.jaymospowers.power.zfighter.farwatch.hold.FarwatchHold;
+import com.jaymospowers.power.zfighter.farwatch.hold.HoldPlan;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
 import com.jaymospowers.power.zfighter.incursion.LostWorlds;
@@ -65,7 +67,8 @@ import org.jspecify.annotations.Nullable;
  * A door from one world to another (Andy's picks, 2026-12-29; {@code docs/Other-Overworlds-Plan.md}), opened with the Latchlight or
  * the Waydial ({@link DoorThings}), or by an Arsenal who has learned how with neither.
  * <ul>
- * <li><b>Where to</b>: any world you've stood in ({@link #STOOD}), and the Hush, which nobody was ever there to shut. Not a room
+ * <li><b>Where to</b>: any world you've stood in ({@link #STOOD}), and the Hush, which nobody was ever there to shut; and
+ * with a Waydial, the Farwatch's hold ({@link FarwatchHold}). Not a room
  * out of the world, the dark between the worlds, or another time ({@link #SHUT}).</li>
  * <li><b>Where it comes out</b>: between two worlds of the same land ({@link Others#SAME_LAND}) the very spot you're standing on;
  * anywhere else, where you last stood there. Always the nearest open, solid ground ({@link WayOut}); if that spot is under the
@@ -96,7 +99,7 @@ public final class WorldDoors {
 
 	/** Where no door goes: rooms outside the world, the dark between worlds, a falling one, a trial, and other times. */
 	private static final Set<String> SHUT = Set.of("jaymospowers:arsenal_pocket", "jaymospowers:time_chamber", "jaymospowers:deep_space", "jaymospowers:falling_world", "jaymospowers:parthenon",
-		"jaymospowers:pangaea_trial", "jaymospowers:future", "jaymospowers:past", "jaymospowers:past_too", "jaymospowers:guttering", "jaymospowers:tinkerer_years", "jaymospowers:farwatch_hold", "jaymoskingdoms:long_defence", "jaymospowers:high_sky", "jaymoskingdoms:pocket", "jaymoskingdoms:proving_grounds");
+		"jaymospowers:pangaea_trial", "jaymospowers:future", "jaymospowers:past", "jaymospowers:past_too", "jaymospowers:guttering", "jaymospowers:tinkerer_years", "jaymoskingdoms:long_defence", "jaymospowers:high_sky", "jaymoskingdoms:pocket", "jaymoskingdoms:proving_grounds");
 
 	/** On a player: every world they've stood in, by its id, and where they last did. Kept through death. */
 	public static final AttachmentType<Map<String, Vec3>> STOOD = AttachmentRegistry.create(JaymosPowers.id("world_stood"),
@@ -257,13 +260,14 @@ public final class WorldDoors {
 			case "minecraft:the_end" -> 0xC9A9F0;
 			case "jaymospowers:aether" -> 0xFFF0C0;
 			case "jaymospowers:candlehall" -> 0xFFC46A;
+			case "jaymospowers:farwatch_hold" -> 0xC8B4FF;
 			default -> 0xCFD8E8;
 		};
 	}
 
 	/** Whether {@code realm} is a world, and none of the {@link #SHUT}. */
 	public static boolean outside(ResourceKey<Level> realm) {
-		return !SHUT.contains(realm.identifier().toString());
+		return !SHUT.contains(realm.identifier().toString()) && realm != FarwatchHold.LEVEL;
 	}
 
 	/** Whether a door can go to {@code realm}: it's there, it isn't one of the {@link #SHUT}, and nothing has become of it. */
@@ -282,6 +286,17 @@ public final class WorldDoors {
 	/** Whether {@code player} has ever stood in {@code realm}. */
 	static boolean been(ServerPlayer player, ResourceKey<Level> realm) {
 		return player.getAttachedOrElse(STOOD, Map.of()).containsKey(realm.identifier().toString());
+	}
+
+	/** The same, by a door opened {@code how}: only a Waydial finds the hour the Farwatch have hidden their hold in. */
+	static List<ResourceKey<Level>> worlds(ServerPlayer player, int how) {
+		List<ResourceKey<Level>> all = worlds(player);
+		if (how != DIAL || FarwatchHold.inside(player) || player.level().getServer().getLevel(FarwatchHold.LEVEL) == null) {
+			return all;
+		}
+		List<ResourceKey<Level>> more = new ArrayList<>(all);
+		more.add(FarwatchHold.LEVEL);
+		return List.copyOf(more);
 	}
 
 	/** Every world {@code player} can open a door to from here: those of our own land first. */
@@ -310,7 +325,7 @@ public final class WorldDoors {
 			player.removeAttached(VISITS);
 		}
 		String id = here.identifier().toString();
-		if (SHUT.contains(id) || !player.isAlive() || player.isSpectator()) {
+		if (!outside(here) || !player.isAlive() || player.isSpectator()) {
 			return;
 		}
 		Map<String, Vec3> stood = player.getAttachedOrElse(STOOD, Map.of());
@@ -358,7 +373,7 @@ public final class WorldDoors {
 			}
 			return;
 		}
-		for (ResourceKey<Level> realm : worlds(player)) {
+		for (ResourceKey<Level> realm : worlds(player, pick.how())) {
 			if (realm.identifier().toString().equals(pick.world())) {
 				if (pick.how() == DIAL) {
 					DoorThings.set(player, pick.world());
@@ -374,7 +389,7 @@ public final class WorldDoors {
 		if (resting(player)) {
 			return;
 		}
-		List<ResourceKey<Level>> worlds = worlds(player);
+		List<ResourceKey<Level>> worlds = worlds(player, how);
 		int[] days = how == DIAL ? days(player) : new int[] {1, 0};
 		List<String> times = how == DIAL ? times(player) : List.of();
 		if (worlds.isEmpty() && days[1] < days[0] && times.isEmpty()) {
@@ -522,6 +537,9 @@ public final class WorldDoors {
 	private static Vec3 want(MinecraftServer server, ServerPlayer player, ResourceKey<Level> from, ResourceKey<Level> to) {
 		if (to == Candlehall.LEVEL) {
 			return Candlehall.DOOR;
+		}
+		if (to == FarwatchHold.LEVEL) {
+			return FarwatchHold.at(HoldPlan.door());
 		}
 		Map<String, Vec3> stood = player.getAttachedOrElse(STOOD, Map.of());
 		if (Others.sameLand(to)) {

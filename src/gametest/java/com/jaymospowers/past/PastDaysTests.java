@@ -293,20 +293,23 @@ public final class PastDaysTests {
 		return PastDays.stood(ChunkPos.pack(pos.getX() >> 4, pos.getZ() >> 4), SectionPos.blockToSectionCoord(pos.getY()), day);
 	}
 
-	/** The Farwatch's case room has a way in, its board, and a desk with your name; and the ring turns further as they promote you. */
+	/** A desk with your name in the Farwatch's case room, and crates of what was in their old rock; and the ring turns further as they promote you. */
 	@GameTest
-	public void theCaseRoomHasABoardAndADesk(GameTestHelper helper) {
+	public void theCaseRoomHasADeskAndCrates(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos floor = helper.absolutePos(BlockPos.ZERO).above(100);
-		CaseRoom.raise(level, floor);
 		ServerPlayer player = FakePlayer.get(level, new GameProfile(UUID.randomUUID(), "Runner"));
 		CaseRoom.desk(level, floor, 1, player);
-		helper.assertTrue(level.getBlockState(floor.offset(14, 1, 0)).isAir() && level.getBlockState(floor.offset(14, 3, 1)).isAir() && !level.getBlockState(floor.offset(14, 1, 3)).isAir(), "no door to the room");
-		helper.assertTrue(level.getBlockState(floor.offset(19, 2, 0)).is(CaseRoom.BOARD) && !level.getBlockState(floor.offset(20, 2, 0)).isAir(), "no board on the wall");
-		helper.assertTrue(level.getBlockState(floor.offset(15, 1, -3)).is(Blocks.BARREL) && level.getBlockState(floor.offset(15, 1, -2)).is(Blocks.DARK_OAK_STAIRS), "no desk by the wall");
-		helper.assertTrue(level.getBlockEntity(floor.offset(15, 2, -3)) instanceof net.minecraft.world.level.block.entity.SignBlockEntity, "no name over the desk");
+		helper.assertTrue(level.getBlockState(floor.offset(5, 1, -7)).is(Blocks.BARREL) && level.getBlockState(floor.offset(5, 1, -6)).is(Blocks.DARK_OAK_STAIRS), "no desk by the wall");
+		helper.assertTrue(level.getBlockEntity(floor.offset(5, 2, -7)) instanceof net.minecraft.world.level.block.entity.SignBlockEntity, "no name over the desk");
+		java.util.List<ItemStack> many = new java.util.ArrayList<>();
+		for (int i = 0; i < 16 * 27 + 3; i++) {
+			many.add(new ItemStack(Items.IRON_SWORD));
+		}
+		helper.assertTrue(CaseRoom.crates(level, floor, many).size() == 3, "sixteen crates should take all but three");
+		helper.assertTrue(level.getBlockEntity(floor.offset(1, 1, 3)) instanceof net.minecraft.world.Container crate && crate.getItem(0).is(Items.IRON_SWORD), "the first crate should be full");
 		helper.assertTrue(Cases.rank(0) == 0 && Cases.rank(1) == 0 && Cases.rank(2) == 1 && Cases.rank(5) == 2 && Cases.rank(40) == 3, "promotions come at the wrong count");
-		for (BlockPos pos : BlockPos.betweenClosed(floor.offset(13, 0, -4), floor.offset(20, 5, 4))) {
+		for (BlockPos pos : BlockPos.betweenClosed(floor.offset(1, 0, -7), floor.offset(6, 3, 7))) {
 			level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
 		}
 		helper.succeed();

@@ -2,13 +2,15 @@ package com.jaymospowers.power.zfighter.farwatch;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.compat.KingdomsCompat;
+import com.jaymospowers.core.Loaded;
 import com.jaymospowers.past.Cases;
-import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterNpcs;
+import com.jaymospowers.power.zfighter.farwatch.hold.FarwatchHold;
+import com.jaymospowers.power.zfighter.farwatch.hold.HoldPlan;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -26,13 +28,15 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The cells in the Patrol's floor of the rock (Andy's pick, 2026-12-29: "crooks go to cells in the rock instead of vanishing and you can question them").
+ * The cells under the Patrol's hall (Andy's pick, 2026-12-29: "crooks go to cells in the rock instead of vanishing and you can question them").
  * Whoever's brought in on a case or a warrant is in one the next time you're there, by their own name and face, the last {@link #MANY} of them. Ask, and
  * each gives up one more of their friends: another case on your board.
  */
 public final class PatrolCells {
 	/** How many are held at once: the oldest is moved on when there's another. */
-	static final int MANY = 4;
+	static final int MANY = HoldPlan.cells();
+	/** Somebody's in their cell with a player this near it, and not with nobody this near (blocks). */
+	private static final double IN = 48.0, OUT = 80.0;
 	private static final String TAG = "jaymospowers_patrol_held", ANY = "talk.jaymospowers.cells.";
 	private static final int LINES = 3;
 
@@ -45,11 +49,11 @@ public final class PatrolCells {
 			Codec.BOOL.optionalFieldOf("told", false).forGetter(Held::told)).apply(i, Held::new));
 	}
 
-	/** On deep space: who's held, oldest first. */
+	/** On the hold: who's held, oldest first. */
 	static final AttachmentType<List<Held>> HELD = AttachmentRegistry.create(JaymosPowers.id("farwatch_held"), b -> b.persistent(Held.CODEC.listOf()));
 
 	/** Those standing in their cells now, by who they are. */
-	private static final Map<Held, PathfinderMob> HERE = new HashMap<>();
+	private static final Map<Held, PathfinderMob> HERE = new IdentityHashMap<>();
 	private static boolean making;
 
 	private PatrolCells() {
@@ -75,7 +79,7 @@ public final class PatrolCells {
 	}
 
 	static void take(MinecraftServer server, Held one) {
-		ServerLevel space = server.getLevel(SpaceFlight.DEEP_SPACE);
+		ServerLevel space = server.getLevel(FarwatchHold.LEVEL);
 		if (space == null) {
 			return;
 		}
@@ -90,19 +94,31 @@ public final class PatrolCells {
 		space.setAttached(HELD, List.copyOf(held));
 	}
 
-	/** With somebody in the rock: whoever's held is in their cell. {@code c}: the rock's middle. */
-	static void keep(ServerLevel space, BlockPos c) {
+	/** Whether anybody's in one. */
+	static boolean any() {
+		return !HERE.isEmpty();
+	}
+
+	/** With somebody in the hold: whoever's held near them is in their cell. */
+	static void keep(ServerLevel space) {
 		HERE.values().removeIf(Entity::isRemoved);
 		List<Held> held = space.getAttachedOrElse(HELD, List.of());
 		for (int i = 0; i < held.size(); i++) {
 			Held one = held.get(i);
-			Vec3 at = PatrolQuarters.cell(c, i);
+			HoldPlan.Spot cell = HoldPlan.cell(i);
+			Vec3 at = FarwatchHold.at(cell);
 			PathfinderMob mob = HERE.get(one);
+			if (!FarwatchStation.near(space, at, mob == null ? IN : OUT) || !Loaded.made(space, BlockPos.containing(at))) {
+				if (mob != null) {
+					HERE.remove(one).discard();
+				}
+				continue;
+			}
 			if (mob == null) {
 				making = true;
 				try {
 					if (!(KingdomsCompat.call("WrothFolk", "defender", new Class<?>[] {ServerLevel.class, Vec3.class, float.class, boolean.class, String.class, String.class, CompoundTag.class}, null,
-						space, at, PatrolQuarters.cellYaw(c, i), one.look().getBooleanOr("female", false), "", one.look().isEmpty() ? "" : one.name(), one.look()) instanceof PathfinderMob made)) {
+						space, at, cell.yaw(), one.look().getBooleanOr("female", false), "", one.look().isEmpty() ? "" : one.name(), one.look()) instanceof PathfinderMob made)) {
 						return;
 					}
 					mob = made;
@@ -166,7 +182,7 @@ public final class PatrolCells {
 		}
 		ServerLevel space = (ServerLevel) npc.level();
 		Held told = new Held(now.name(), now.look(), now.why(), true);
-		space.setAttached(HELD, space.getAttachedOrElse(HELD, List.of()).stream().map(held -> held.equals(now) ? told : held).toList());
+		space.setAttached(HELD, space.getAttachedOrElse(HELD, List.of()).stream().map(held -> held == now ? told : held).toList());
 		PathfinderMob mob = HERE.remove(now);
 		if (mob != null) {
 			HERE.put(told, mob);
