@@ -113,6 +113,7 @@ public final class ZFighterPowerClient implements PowerClient {
 		com.jaymospowers.client.power.zfighter.farshore.land.LandPieceRenderer.init();
 		com.jaymospowers.client.power.zfighter.farshore.land.LandHandRenderer.init();
 		com.jaymospowers.client.power.zfighter.farshore.LongboneEyeRenderer.init();
+		com.jaymospowers.client.power.zfighter.farshore.LongboneBitRenderer.init();
 		com.jaymospowers.client.power.zfighter.pod.TraderShips.init();
 		com.jaymospowers.client.power.zfighter.sky.StarHeartRenderer.init();
 		IronCopyRenderer.init();

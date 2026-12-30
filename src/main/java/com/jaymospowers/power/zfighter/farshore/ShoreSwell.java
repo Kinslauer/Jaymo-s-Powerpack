@@ -5,6 +5,7 @@ import com.jaymospowers.power.zfighter.farshore.wakes.LongboneDig;
 import com.jaymospowers.power.zfighter.farshore.wakes.LongboneRun;
 import com.jaymospowers.power.zfighter.farshore.wakes.LongboneShelter;
 import com.jaymospowers.power.zfighter.farshore.wakes.LongboneSounds;
+import com.jaymospowers.power.zfighter.farshore.wakes.LongboneSplinter;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -52,7 +53,7 @@ public final class ShoreSwell {
 
 	/** The heart has beaten: one for everybody who's out on the hide, or one for a few together. */
 	static void beats(ServerLevel level) {
-		if (LongboneRun.on() || LongboneShelter.on()) {
+		if (LongboneRun.on() || LongboneShelter.on() || LongboneSplinter.on()) {
 			return;
 		}
 		List<Vec3> had = new ArrayList<>();

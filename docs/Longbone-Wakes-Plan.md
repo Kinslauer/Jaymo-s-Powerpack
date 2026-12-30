@@ -25,7 +25,7 @@ dragon's bones protruding", and settled on **Longbone**, on the Far Shore ("yes 
 | 2 | Moving land on a small test piece: two players stand on it and turn with it | Built (`farshore/land/`, ops: `/movingland`), ridden by pigs in game tests; no player on it yet |
 | 3 | The run along its back, ahead of a swell in the ground | Built, not played (`wakes/LongboneRun`, `ShoreSwell`): Wendle asks for help, it flinches, and you run to the big rib |
 | 4 | The hand: it closes round you to keep the rocks off, and what lived in the wound comes | Built, not played (`wakes/LongboneShelter`, `land/LandHand`) |
-| 5 | The splinter: Wendle's broken bit, got out with Longbone's help | |
+| 5 | The splinter: Wendle's broken bit, got out with Longbone's help | Built, not played (`wakes/LongboneSplinter`, `wakes/LongboneBit`) |
 | 6 | From space: the whole world turns over | |
 | 7 | After: who was there is remembered; the crew stay or go | |
 
@@ -64,6 +64,16 @@ to change once it's played.
 - **Kept for the world** once it has opened; Tatter takes you back through it. The bit is loose, and still in there: that's step 5.
 - **Ops:** `/farshore dig hand`, from the dig.
 
+## How step 5 works
+Andy settled that the bit comes out with Longbone's help. The rest here is Claude's choice, for Andy to change once it's played.
+- **What starts it:** after the hand, Wendle says how it's to be done, and everybody takes hold of a cable that runs over the top of the tower.
+- **The haul:** crouch by the cable while it breathes out (about 2.5 seconds), stand easy while it breathes in (about 3). Lathe calls each over the
+  hotbar. Hauled in time it's about five breaths. Hauled on the way in, it hurts and slips back a little; nobody can be hurt or fail.
+- **The last of it:** Wendle said it "has to be let". Everybody lets go, and it pushes the bit out on a heartbeat two minutes early.
+- **What's left:** the sore closes, and the bit hangs in the tower where the shaft was. The drill can't run again.
+- **What it leads to:** Longbone wants to turn over, and is waiting till nobody's standing on it. That's step 6.
+- **Kept for the world**; Wendle takes you back through it. **Ops:** `/farshore dig splinter`, from the dig.
+
 ## What was taken from the mod, and what wasn't
 - Taken: four pieces of music (Longbone, Lastlight, fights out there, the waking), 26 sounds, the screen ripple, the drop and click, and how
   it films something huge with small people in front.
@@ -83,5 +93,7 @@ Andy approved it as written on 2026-12-30. It stands in the live vault's `Lore.m
   camp's structure, the eye's timing, everyone's words, the scene from start to end with stand-ins.
 - **Confirmed for step 4** (`LandHandTests`, `LongboneShelterTests`): shut, it's a roof with a way in at every gap; it pushes pigs aside and never
   comes up through one; no rock touches anything under it; the ground for it is bare on four seeds; and it plays from the asking to the opening.
+- **Confirmed for step 5** (`LongboneSplinterTests`): the cable and everybody's places are clear of the camp; hauled at the wrong time the bit slips
+  back, in time it comes, and the last of it comes only once they've let go; the sore closes, and one bit hangs there.
 - **Not checked:** how any of it looks, sounds or feels in the game, the camera shots, the ripple on a real screen or with Iris, the music's
   loudness, the late laying in a real old world, or two players in the scene together.

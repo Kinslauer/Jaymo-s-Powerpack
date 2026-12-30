@@ -85,12 +85,14 @@ public final class LongboneDig {
 		LongboneCrew.init();
 		LongboneRun.init();
 		LongboneShelter.init();
+		LongboneSplinter.init();
 		ServerTickEvents.END_SERVER_TICK.register(LongboneDig::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			eye = null;
 			laying = null;
 			LongboneRun.stops();
 			LongboneShelter.stops();
+			LongboneSplinter.gone();
 		});
 	}
 
@@ -235,6 +237,11 @@ public final class LongboneDig {
 		return eye != null && !eye.isRemoved() && eye.waking();
 	}
 
+	/** Whether anything at all is going on there that nothing else may begin in the middle of. */
+	static boolean busy() {
+		return waking() || LongboneRun.on() || LongboneShelter.on() || LongboneSplinter.on();
+	}
+
 	private static double nearest(ServerLevel level) {
 		double near = Double.MAX_VALUE;
 		for (ServerPlayer player : level.players()) {
@@ -253,6 +260,7 @@ public final class LongboneDig {
 		late(level);
 		LongboneRun.tick();
 		LongboneShelter.tick();
+		LongboneSplinter.tick();
 		int now = server.getTickCount();
 		if (now % 10 != 0) {
 			return;
@@ -260,6 +268,7 @@ public final class LongboneDig {
 		boolean there = laying == null && Boolean.TRUE.equals(server.overworld().getAttached(LAID));
 		double near = there ? nearest(level) : Double.MAX_VALUE;
 		LongboneCrew.tick(level, Math.min(near, LongboneRun.nearest()));
+		LongboneSplinter.keeps(level, near < GONE);
 		if (now % 20 == 0) {
 			airs(level);
 		}
@@ -337,7 +346,7 @@ public final class LongboneDig {
 	/** It wakes, for {@code first} and everyone who's there. False if it already has, or can't now. */
 	static boolean wakes(ServerPlayer first) {
 		ServerLevel level = first.level();
-		if (level.dimension() != ShoreWorld.LONGBONE.level() || woken(level.getServer()) || waking() || LongboneRun.on() || LongboneShelter.on()) {
+		if (level.dimension() != ShoreWorld.LONGBONE.level() || woken(level.getServer()) || busy()) {
 			return false;
 		}
 		List<ServerPlayer> there = new ArrayList<>(List.of(first));
@@ -355,7 +364,7 @@ public final class LongboneDig {
 
 	/** {@code player} goes back through how it was, by themself. */
 	static boolean again(ServerPlayer player) {
-		return !waking() && !LongboneRun.on() && !LongboneShelter.on() && plays(player.level(), List.of(player));
+		return !busy() && plays(player.level(), List.of(player));
 	}
 
 	/** The scene, on whoever's in {@code watching}; without Kingdoms, what happens happens all the same. */
@@ -386,6 +395,7 @@ public final class LongboneDig {
 		server.overworld().removeAttached(WOKEN);
 		LongboneRun.forget(server);
 		LongboneShelter.forget(server);
+		LongboneSplinter.forget(server);
 		if (eye != null) {
 			eye.sleeps();
 		}
