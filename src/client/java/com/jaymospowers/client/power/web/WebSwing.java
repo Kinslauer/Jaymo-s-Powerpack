@@ -286,6 +286,8 @@ public final class WebSwing {
 	private final WebSpring spring = new WebSpring();
 	/** Settled into a balanced crouch on a narrow top ({@link WebPerchClient}). */
 	private final WebPerchClient perch = new WebPerchClient();
+	/** Through windows, and into walls ({@link WebSmashClient}). */
+	final WebSmashClient smash = new WebSmashClient();
 
 	void reset() {
 		for (Strand strand : strands) {
@@ -310,6 +312,7 @@ public final class WebSwing {
 		lineRide.reset();
 		spring.reset();
 		windLanes.reset();
+		smash.reset();
 	}
 
 	private static LocalPlayer player() {
@@ -1573,6 +1576,25 @@ public final class WebSwing {
 			stuckTicks = 0;
 		}
 		lastPos = player.position();
+		if (!pullLedge && smash.zipsThrough(player, pull)) {
+			// aimed at a window: all the way in, and through it (WebSmashClient breaks the glass as the body gets there)
+			Vec3 in = pull.anchor().subtract(player.getBoundingBox().getCenter());
+			if (in.length() < WebSmashClient.ZIP_THROUGH) {
+				this.pull = null;
+				ClientPlayNetworking.send(new WebNet.Swing(WebNet.MAIN, false, Vec3.ZERO));
+				double speed = Mth.clamp(pullPeak, 1.2, WebPower.ZIP_SPEED);
+				player.setDeltaMovement(in.normalize().scale(speed));
+				if (wingsTicks == 0) {
+					flying = true;
+					flightCap = Math.max(momentum, speed);
+				}
+				return;
+			}
+			if (pullTicks <= pull.maxTicks() && stuckTicks < 3 && !player.isInWater()) {
+				player.setDeltaMovement(player.getDeltaMovement().lerp(in.normalize().scale(WebPower.ZIP_SPEED), ZIP_STEER));
+				return;
+			}
+		}
 		// gliding, a block zip is a boost: when its time is up (WebPower.GLIDE_ZIP_TICKS) it lets go with the kick up, wings out
 		boolean flingOut = pull.entityId() < 0 && wingsTicks > 0 && pullTicks > pull.maxTicks() && !player.isInWater();
 		if (!flingOut && (distance < arrive || pullTicks > pull.maxTicks() || stuckTicks >= 3 || player.isInWater())) {
