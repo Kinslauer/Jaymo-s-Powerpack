@@ -77,6 +77,58 @@ public final class FarwatchTests {
 		helper.succeed();
 	}
 
+	/** The Patrol's floor under the hall: a way down to it, open doors to every room, eight bunks, a window, and bars on the cells. */
+	@GameTest(maxTicks = 200)
+	public void thePatrolLivesUnderTheHall(final GameTestHelper helper) {
+		final net.minecraft.server.level.ServerLevel level = helper.getLevel();
+		final net.minecraft.core.BlockPos c = helper.absolutePos(net.minecraft.core.BlockPos.ZERO).atY(level.getMaxY() - 40);
+		FarwatchStation.raise(level, c);
+		PatrolQuarters.raise(level, c);
+		try {
+			int beds = 0, bars = 0, glass = 0;
+			for (final net.minecraft.core.BlockPos at : net.minecraft.core.BlockPos.betweenClosed(c.offset(-14, PatrolQuarters.LOW, -14), c.offset(14, PatrolQuarters.TOP, 14))) {
+				final net.minecraft.world.level.block.state.BlockState state = level.getBlockState(at);
+				beds += state.is(net.minecraft.tags.BlockTags.BEDS) ? 1 : 0;
+				bars += state.is(net.minecraft.world.level.block.Blocks.IRON_BARS) ? 1 : 0;
+				glass += state.is(net.minecraft.world.level.block.Blocks.GLASS) ? 1 : 0;
+			}
+			check(helper, beds == 16 && bars > 40 && glass == 15, "eight bunks, bars and a window, not %s, %s and %s", beds, bars, glass);
+			// (down the stair, through the duty room and the canteen to each room: somebody can walk it, two blocks high all the way)
+			final java.util.Set<net.minecraft.core.BlockPos> been = new java.util.HashSet<>();
+			final java.util.ArrayDeque<net.minecraft.core.BlockPos> left = new java.util.ArrayDeque<>(java.util.List.of(c.offset(-8, FarwatchStation.FLOOR + 1, -9)));
+			while (!left.isEmpty()) {
+				final net.minecraft.core.BlockPos at = left.poll();
+				if (!been.add(at)) {
+					continue;
+				}
+				for (final net.minecraft.core.Direction way : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+					for (int y = -1; y <= 1; y++) {
+						final net.minecraft.core.BlockPos to = at.relative(way).above(y);
+						if (Math.abs(to.getX() - c.getX()) <= 14 && Math.abs(to.getZ() - c.getZ()) <= 14 && level.getBlockState(to).getCollisionShape(level, to).isEmpty()
+							&& level.getBlockState(to.above()).getCollisionShape(level, to.above()).isEmpty() && !level.getBlockState(to.below()).getCollisionShape(level, to.below()).isEmpty()) {
+							left.add(to);
+						}
+					}
+				}
+			}
+			for (int i = 0; i < 4; i++) {
+				check(helper, been.contains(net.minecraft.core.BlockPos.containing(PatrolQuarters.bunk(c, i))), "nobody can walk to bunk %s", i);
+				check(helper, !been.contains(net.minecraft.core.BlockPos.containing(PatrolQuarters.cell(c, i))), "cell %s isn't shut", i);
+			}
+			for (final com.jaymospowers.power.zfighter.PatrolPost.Post post : PatrolQuarters.posts(c)) {
+				check(helper, level.getBlockState(net.minecraft.core.BlockPos.containing(post.at())).getCollisionShape(level, net.minecraft.core.BlockPos.containing(post.at())).isEmpty(), "%s is in a wall", post.key());
+			}
+			check(helper, been.contains(net.minecraft.core.BlockPos.containing(PatrolQuarters.posts(c).get(3).at())), "nobody can walk to the board");
+		} finally {
+			for (final net.minecraft.core.BlockPos at : net.minecraft.core.BlockPos.betweenClosed(c.offset(-26, -16, -26), c.offset(26, 16, 26))) {
+				if (!level.getBlockState(at).isAir()) {
+					level.setBlock(at, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE);
+				}
+			}
+		}
+		helper.succeed();
+	}
+
 	/** A blow with the Patrol's baton stuns, and then it needs a moment. */
 	@GameTest
 	public void theBatonStuns(final GameTestHelper helper) {

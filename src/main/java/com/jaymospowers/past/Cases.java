@@ -11,6 +11,7 @@ import com.jaymospowers.power.zfighter.ZFighterPatrol;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.farwatch.FarwatchJoining;
 import com.jaymospowers.power.zfighter.farwatch.FarwatchTrial;
+import com.jaymospowers.power.zfighter.farwatch.PatrolCells;
 import com.jaymospowers.power.zfighter.others.WayOut;
 import com.jaymospowers.power.zfighter.others.WorldDoors;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -26,6 +27,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.ChatFormatting;
@@ -119,6 +121,8 @@ public final class Cases {
 	/** The evil you: how tough, how far off they come from, and how often they set something alight (ticks). */
 	private static final double SELF_HEALTH = 80.0, SELF_FROM = 14.0;
 	private static final int LIGHTS = 30;
+	/** How long somebody who's given up stands there before they're fetched (ticks), and the most the board holds. */
+	private static final int GIVES_UP = 60, MOST_ON = 6;
 	private static final int EVERY = 5, GUIDES = 40, LINES = 3, COLOR = 0xFFE0C8B0;
 	/** On whoever a case is about: they're gone with it. */
 	private static final String TAG = "jaymospowers_case", EVIDENCE = "jaymospowers_case";
@@ -152,6 +156,8 @@ public final class Cases {
 		@Nullable PathfinderMob who;
 		boolean found;
 		int slot = -1;
+		/** When they're taken off to the cells (the server's tick), once they've given up. */
+		int taken;
 		/** What had been changed in the day before the evil you came ({@link PastChanges#mark}). */
 		PastChanges.@Nullable Mark before;
 
@@ -169,12 +175,47 @@ public final class Cases {
 
 	static void init() {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> GOING.clear());
+		ServerLivingEntityEvents.ALLOW_DEATH.register((dying, source, amount) -> !(dying instanceof PathfinderMob mob && dying.entityTags().contains(TAG)
+			&& !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY) && givesUp(mob)));
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (!making && entity.entityTags().contains(TAG) && GOING.values().stream().noneMatch(going -> going.who == entity)) {
 				// (left standing when the world was last saved)
 				level.getServer().execute(entity::discard);
 			}
 		});
+	}
+
+	/** Whoever {@code mob} is, they've had enough: they give up where they'd have died, and somebody comes for them. False if they're not one to be brought in. */
+	private static boolean givesUp(PathfinderMob mob) {
+		for (Going going : GOING.values()) {
+			if (going.who == mob && going.taken == 0 && (going.about.kind() == Kind.HIDES || going.about.kind().today())) {
+				going.taken = mob.level().getServer().getTickCount() + GIVES_UP;
+				mob.setHealth(1.0F);
+				mob.setPermanentlyInvulnerable(true);
+				mob.setTarget(null);
+				mob.getNavigation().stop();
+				mob.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+				speaks(mob, "caught");
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Another for {@code player}'s board, out of somebody in the cells ({@code farwatch.PatrolCells}): what it's called, or null if there's no room for it. */
+	public static @Nullable Component lead(ServerPlayer player) {
+		Desk desk = desk(player);
+		if (desk.board().size() >= MOST_ON) {
+			return null;
+		}
+		Case one = far(player) && player.getRandom().nextBoolean() ? elsewhere(player, player.getRandom()) : null;
+		if (one == null) {
+			one = home(player, Level.OVERWORLD, player.getRandom());
+		}
+		List<Case> board = new ArrayList<>(desk.board());
+		board.add(one);
+		player.setAttached(DESK, new Desk(desk.closed(), desk.on(), List.copyOf(board), desk.since()));
+		return title(one);
 	}
 
 	static Desk desk(ServerPlayer player) {
@@ -592,6 +633,20 @@ public final class Cases {
 		}
 		if (!mob.isAlive()) {
 			closed(player, going);
+			return;
+		}
+		if (going.taken > 0) {
+			mob.setTarget(null);
+			mob.getNavigation().stop();
+			mob.getLookControl().setLookAt(player, 30.0F, 30.0F);
+			if (now >= going.taken) {
+				// (off to the rock)
+				level.sendParticles(ParticleTypes.REVERSE_PORTAL, mob.getX(), mob.getY() + 1.0, mob.getZ(), 60, 0.3, 0.8, 0.3, 0.05);
+				level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 1.2F, 0.6F);
+				PatrolCells.take(level.getServer(), mob, going.about.kind().key());
+				mob.discard();
+				closed(player, going);
+			}
 			return;
 		}
 		boolean near = mob.distanceTo(player) < FOUND && mob.hasLineOfSight(player) || mob.getLastHurtByMob() == player;

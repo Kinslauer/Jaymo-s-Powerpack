@@ -539,6 +539,7 @@ public final class PatrolCases {
 		}
 		c.done = true;
 		ZFighterPatrol.countArrest(owner, c.wanted(), true);
+		com.jaymospowers.power.zfighter.farwatch.PatrolCells.wanted(level.getServer(), c.wanted().getString());
 		criminal.removeEffect(MobEffects.GLOWING);
 		if (!criminal.isAlive()) {
 			return;

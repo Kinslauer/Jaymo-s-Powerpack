@@ -192,7 +192,7 @@ public final class ZFighterPatrol {
 
 	/** (0.19.1) Why a patrolman came down: there is always a reason. NONE is only an older save's, and he goes home. */
 	public enum Cause {
-		NONE, PURSUIT, RECRUIT, ARREST, PARTNER, SHOWDOWN, SQUAD;
+		NONE, PURSUIT, RECRUIT, ARREST, PARTNER, SHOWDOWN, SQUAD, POST;
 
 		static Cause of(String name) {
 			for (Cause c : values()) {
@@ -292,7 +292,9 @@ public final class ZFighterPatrol {
 
 	static void init() {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, JaymosPowers.id("patrol_license"));
-		LICENSE = Registry.register(BuiltInRegistries.ITEM, key, new LicenseItem(new Item.Properties().setId(key).stacksTo(1).rarity(Rarity.RARE)));
+		LICENSE = Registry.register(BuiltInRegistries.ITEM, key, new LicenseItem(new Item.Properties().setId(key).stacksTo(1).rarity(Rarity.RARE)
+			.component(net.minecraft.core.component.DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(List.of(Component.translatable("item.jaymospowers.patrol_license.desc")
+				.withStyle(style -> style.withItalic(false).withColor(ChatFormatting.GRAY)))))));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> output.accept(LICENSE));
 		ServerTickEvents.END_SERVER_TICK.register(ZFighterPatrol::tick);
 		ServerTickEvents.END_SERVER_TICK.register(PatrolLaw::tick);
@@ -302,6 +304,8 @@ public final class ZFighterPatrol {
 		PatrolCases.init();
 		PatrolBaton.init();
 		PatrolSquad.init();
+		PatrolPost.init();
+		PatrolRides.init();
 		ServerTickEvents.END_SERVER_TICK.register(PatrolSquad::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			FLIERS.clear();
@@ -886,6 +890,10 @@ public final class ZFighterPatrol {
 			visit = new Visit(visit == null ? man.blockPosition() : visit.pod(), now, Cause.NONE, java.util.Optional.empty());
 			man.setAttached(VISIT, visit);
 		}
+		if (visit.cause() == Cause.POST) {
+			PatrolPost.step(level, man, visit);
+			return;
+		}
 		if (visit.cause() == Cause.SQUAD) {
 			PatrolSquad.step(level, man, visit, now);
 			return;
@@ -1162,6 +1170,14 @@ public final class ZFighterPatrol {
 					})));
 			}));
 		} else {
+			if (PatrolPost.desk(man)) {
+				// the duty sergeant: what's on the board, and a lift down
+				options.add(0, ZFighterNpcs.Option.of("talk.jaymospowers.patrol.opt.board", com.jaymospowers.past.Cases.may(player), () -> com.jaymospowers.past.CaseRoom.open(player)));
+				options.add(1, ZFighterNpcs.Option.of("talk.jaymospowers.patrol.opt.down", !PatrolRides.riding(player), () -> {
+					ZFighterKingdoms.say(man, line("down", REST_LINES, man), 0xFFFFFFFF, 24.0);
+					PatrolRides.down(player);
+				}));
+			}
 			Visit visit = man.getAttached(VISIT);
 			long stay = visit == null ? 0L : visit.leave();
 			boolean fuelled = member.fuelled() == stay;
@@ -1503,6 +1519,11 @@ public final class ZFighterPatrol {
 				Member member = server.getAttached(MEMBER);
 				if (member == null) {
 					server.sendOverlayMessage(Component.translatable("message.jaymospowers.patrol.not_yours").withStyle(ChatFormatting.GRAY));
+					return InteractionResult.SUCCESS;
+				}
+				if (server.isSecondaryUseActive()) {
+					// (crouching: a pod to the rock)
+					PatrolRides.up(server);
 					return InteractionResult.SUCCESS;
 				}
 				Component case_ = PatrolCases.held(server);
