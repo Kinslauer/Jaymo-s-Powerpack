@@ -32508,3 +32508,23 @@ When a stripped world hangs over the Overworld, townsfolk asked whether anyone l
 ## 0.27.69 (2026-12-30): Wreath Suit: the mask (#4496)
 
 - The Wreath Suit's description says how to take its new mask off (it comes with Powers).
+
+## 0.27.70 (2026-12-30): Wreath Suit: the mask (#4496)
+
+- The Wreath Suit's description says how to take its new mask off (it comes with Powers).
+
+## 0.27.71 (2026-12-30): Three more powers on a wreath's skill bar (#4498)
+
+- Light Bolts, Shield of Light and Slip Aside, with any sigil wreath (they come with Powers).
+- Built; not played.
+
+## 0.27.72 (2026-12-30): a Waydial drive in a star engine (#4503)
+
+- A star engine takes one of Jaymo's Powers' Waydial drives: use it on the engine, ashore or aboard. Sneak with an empty hand to take it out
+  again. Breaking the engine gives both back, and a ship raised from plans round it keeps it.
+- Built; not played.
+
+## 0.27.73 (2026-12-30): faces and clothes for the Farwatch's hold (#4505)
+
+- Work clothes of our own for a clerk, a Snuffer, a medic and a hand of the Farwatch's hold, four of each, for Jaymo's Powers to put its people in.
+- Built; not played.

@@ -1,0 +1,213 @@
+package com.jaymospowers.power.zfighter.farwatch.hold;
+
+import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.power.zfighter.SpaceFlight;
+import com.jaymospowers.power.zfighter.ZFighterSpace;
+import com.jaymospowers.power.zfighter.farwatch.hold.HoldPlan.Spot;
+import com.jaymospowers.power.zfighter.farwatch.hold.HoldPlan.Stuff;
+import com.jaymospowers.power.zfighter.pod.PodEntity;
+import com.jaymospowers.power.zfighter.pod.PodModules;
+import com.jaymospowers.power.zfighter.pod.SpacePlaces;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/** The Farwatch's hold, whose world only a server with every dimension of ours has. */
+public final class HoldTests {
+	private static void check(final GameTestHelper helper, final boolean ok, final String what, final Object... args) {
+		if (!ok) {
+			throw helper.assertionException(what, args);
+		}
+	}
+
+	/** Every kind of stuff has a block of its own, all of it is laid, and what it cost. */
+	@GameTest(maxTicks = 400)
+	public void theHoldStands(final GameTestHelper helper) {
+		final ServerLevel hold = helper.getLevel().getServer().getLevel(FarwatchHold.LEVEL);
+		check(helper, hold != null, "its world should be there");
+		final long began = System.nanoTime();
+		final HoldPlan plan = HoldLand.plan();
+		final long drawn = System.nanoTime();
+		int chunks = 0;
+		for (int x = -HoldPlan.X >> 4; x <= HoldPlan.X >> 4; x++) {
+			for (int z = -HoldPlan.Z >> 4; z <= HoldPlan.Z >> 4; z++) {
+				hold.getChunk(x, z);
+				chunks++;
+			}
+		}
+		JaymosPowers.LOGGER.info("The Farwatch's hold: drawn in {} ms, {} chunks laid in {} ms", (drawn - began) / 1000000, chunks, (System.nanoTime() - drawn) / 1000000);
+		final Map<Stuff, BlockPos> one = new LinkedHashMap<>();
+		int wrong = 0;
+		for (int y = HoldPlan.LOW; y <= HoldPlan.HIGH; y += 3) {
+			for (int z = -HoldPlan.Z; z <= HoldPlan.Z; z++) {
+				for (int x = -HoldPlan.X; x <= HoldPlan.X; x += 2) {
+					final Stuff stuff = plan.at(x, y, z);
+					if (stuff != Stuff.AIR) {
+						one.putIfAbsent(stuff, FarwatchHold.pos(x, y, z));
+						wrong += hold.getBlockState(FarwatchHold.pos(x, y, z)) == HoldLand.state(plan, x, y, z) ? 0 : 1;
+					}
+				}
+			}
+		}
+		check(helper, wrong == 0, "%s blocks aren't what the plan says", wrong);
+		one.forEach((stuff, at) -> check(helper, !hold.getBlockState(at).isAir(), "%s has no block (at %s)", stuff, at));
+		final BlockState core = hold.getBlockState(FarwatchHold.pos(0, 1, 0));
+		check(helper, core == HoldLand.state(plan, 0, 1, 0), "the core should be in the middle of the table, there's %s", core);
+		check(helper, hold.getBlockEntity(FarwatchHold.pos(0, HoldPlan.GARDEN_FLOOR + 1, HoldPlan.GARDEN_Z)) != null && hold.getBlockState(FarwatchHold.pos(0, HoldPlan.GARDEN_FLOOR + 1, HoldPlan.GARDEN_Z)).is(Blocks.BELL),
+			"the garden's bell should be whole");
+		helper.succeed();
+	}
+
+	/** Everywhere somebody is put has a floor, room to stand, and light. */
+	@GameTest(maxTicks = 400)
+	public void everyPlaceCanBeStoodIn(final GameTestHelper helper) {
+		final ServerLevel hold = helper.getLevel().getServer().getLevel(FarwatchHold.LEVEL);
+		check(helper, hold != null, "its world should be there");
+		final Map<String, Spot> spots = new LinkedHashMap<>();
+		spots.put("the door", HoldPlan.door());
+		spots.put("the bunks", HoldPlan.bunks());
+		for (int i = 0; i < 4; i++) {
+			spots.put("pad " + i, HoldPlan.pad(i));
+			spots.put("bunk " + i, HoldPlan.bunk(i));
+			spots.put("own room " + i, HoldPlan.own(i));
+		}
+		for (int i = 0; i < HoldPlan.DOORS_SIDE * 2; i++) {
+			spots.put("way " + i, HoldPlan.way(i));
+		}
+		for (int i = 0; i < HoldPlan.cells(); i++) {
+			spots.put("cell " + i, HoldPlan.cell(i));
+		}
+		spots.forEach((name, spot) -> {
+			final BlockPos at = BlockPos.containing(FarwatchHold.at(spot));
+			hold.getChunkAt(at);
+			check(helper, hold.getBlockState(at.below()).isFaceSturdy(hold, at.below(), net.minecraft.core.Direction.UP), "%s has no floor at %s", name, at);
+			check(helper, hold.getBlockState(at).getCollisionShape(hold, at).isEmpty() && hold.getBlockState(at.above()).getCollisionShape(hold, at.above()).isEmpty(), "%s has no room at %s", name, at);
+		});
+		helper.runAfterDelay(60, () -> {
+			spots.forEach((name, spot) -> {
+				final BlockPos at = BlockPos.containing(FarwatchHold.at(spot));
+				hold.getChunkAt(at);
+				check(helper, hold.getBrightness(LightLayer.BLOCK, at) > 0, "%s is dark, at %s", name, at);
+			});
+			helper.succeed();
+		});
+	}
+
+	/** A pod with a Waydial drive finds the fold, another doesn't; one flown in stands on a pad in the bay, and the next on another. */
+	@GameTest(maxTicks = 400)
+	public void aDriveFliesIntoTheFold(final GameTestHelper helper) {
+		final ServerLevel space = helper.getLevel().getServer().getLevel(SpaceFlight.DEEP_SPACE), hold = helper.getLevel().getServer().getLevel(FarwatchHold.LEVEL);
+		check(helper, space != null && hold != null, "both worlds should be there");
+		check(helper, Fold.into(Fold.AT.add(-200.0, 0.0, 0.0), new Vec3(300.0, 0.0, 0.0)) && !Fold.into(Fold.AT.add(-200.0, 60.0, 0.0), new Vec3(300.0, 0.0, 0.0)), "it's gone into by flying through its mouth");
+		final Vec3 out = Fold.out(Vec3.ZERO, 30.0);
+		check(helper, !Fold.into(out, Vec3.ZERO.subtract(out).normalize().scale(20.0)), "and out of it isn't into it again");
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		final int bit = 1 << SpacePlaces.FOLD;
+		SpacePlaces.know(player, SpacePlaces.FOLD);
+		check(helper, SpacePlaces.at(SpacePlaces.COURSE + SpacePlaces.FOLD).kind() == SpacePlaces.Kind.FOLD, "it should be the last of the places");
+		check(helper, (SpacePlaces.known(player) & bit) == 0 && (SpacePlaces.known(player, true) & bit) != 0, "only a drive should show it");
+		space.getChunkAt(BlockPos.containing(out));
+		final Set<BlockPos> stood = new HashSet<>();
+		for (int i = 0; i < 2; i++) {
+			final PodEntity pod = PodEntity.spawn(space, out, true, 5);
+			check(helper, PodModules.fit(pod, PodModules.Kind.WAYDIAL_DRIVE) && PodModules.has(pod, PodModules.Kind.WAYDIAL_DRIVE), "a drive should fit a pod");
+			check(helper, Fold.dock(helper.getLevel().getServer(), pod, null, i == 0 ? List.of(player) : List.of()), "it should go in");
+		}
+		check(helper, player.level() == hold && player.position().distanceTo(FarwatchHold.at(HoldPlan.pad(0))) < 6.0, "the pilot should be in the bay, not at %s", player.position());
+		final List<PodEntity> pods = hold.getEntitiesOfClass(PodEntity.class, new AABB(BlockPos.containing(FarwatchHold.at(HoldPlan.pad(0)))).inflate(60.0));
+		pods.forEach(pod -> {
+			stood.add(pod.blockPosition());
+			check(helper, PodModules.has(pod, PodModules.Kind.WAYDIAL_DRIVE) && pod.fuel() == 5, "it should come in as it was");
+		});
+		check(helper, stood.size() == 2, "two pods should be on two pads, not %s", stood);
+		check(helper, ZFighterSpace.liftCost(pods.get(0), FarwatchHold.LEVEL) == 0, "there's nothing to lift against in there");
+		pods.forEach(PodEntity::discard);
+		player.discard();
+		helper.succeed();
+	}
+
+	/** From the front desk there's a way to everywhere it'll show you to, by the lifts and by the stairs alone, with no step higher than a stair. */
+	@GameTest(maxTicks = 400)
+	public void theLightFindsItsWay(final GameTestHelper helper) {
+		final HoldPlan plan = HoldLand.plan();
+		final Spot desk = new Spot(0.5, 1.0, HoldPlan.HALL_FRONT + 6.5, 0.0F);
+		final long began = System.nanoTime();
+		for (final HoldWays.Place place : HoldWays.Place.values()) {
+			for (final boolean lifts : new boolean[] {true, false}) {
+				final List<HoldWays.Step> way = HoldWays.way(plan, desk, place.spot(), lifts);
+				check(helper, !way.isEmpty() && way.getLast().off(place.spot().x(), place.spot().y(), place.spot().z()) < 4.0, "there's no way to %s (%s lifts)", place, lifts ? "with" : "without");
+				int rides = 0;
+				for (int i = 1; i < way.size(); i++) {
+					final double up = Math.abs(way.get(i).y() - way.get(i - 1).y());
+					rides += up > 1.0 ? 1 : 0;
+				}
+				check(helper, rides <= (lifts ? 1 : 0), "the way to %s has %s rides on it", place, rides);
+			}
+		}
+		JaymosPowers.LOGGER.info("The Farwatch's hold: {} ways found in {} ms", HoldWays.Place.values().length * 2, (System.nanoTime() - began) / 1000000);
+		helper.succeed();
+	}
+
+	/** Every round door's glass is its own door's, a gate has room to stand in front of each, and both lifts stop on every floor. */
+	@GameTest(maxTicks = 400)
+	public void theDoorsAndTheLiftsWork(final GameTestHelper helper) {
+		final ServerLevel hold = helper.getLevel().getServer().getLevel(FarwatchHold.LEVEL);
+		for (int i = 0; i < HoldDoors.MANY; i++) {
+			final com.jaymospowers.power.arsenal.ArsenalStanding.End end = HoldDoors.end(i);
+			hold.getChunkAt(BlockPos.containing(end.pos()));
+			final Vec3 behind = end.normal().scale(-2.3);
+			BlockPos glass = BlockPos.containing(end.pos().add(behind).add(0.0, 4.0, 0.0));
+			check(helper, HoldDoors.door(hold, glass) == i, "the glass at %s should be door %s's, not %s's (it's %s)", glass, i, HoldDoors.door(hold, glass), hold.getBlockState(glass));
+			check(helper, hold.noCollision(AABB.ofSize(end.pos().add(0.0, 1.0, 0.0), 0.6, 1.8, 0.6)), "there's no room for a gate at door %s", i);
+		}
+		final int[] floors = HoldPlan.floors();
+		for (int lift = 0; lift < 2; lift++) {
+			for (int floor = 0; floor < floors.length; floor++) {
+				final Vec3 in = FarwatchHold.at(HoldWays.booth(lift, floors[floor]));
+				final int[] booth = HoldLift.booth(in);
+				check(helper, booth != null && booth[0] == lift && booth[1] == floor, "lift %s doesn't know floor %s", lift, floor);
+				hold.getChunkAt(BlockPos.containing(in));
+				check(helper, hold.noCollision(AABB.ofSize(in.add(0.0, 1.0, 0.0), 2.6, 1.8, 2.6)), "lift %s has no room on floor %s", lift, floor);
+			}
+		}
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		FarwatchHold.put(player, HoldWays.booth(0, floors[7]));
+		HoldLift.go(player, 0);
+		helper.runAfterDelay(40, () -> {
+			check(helper, Math.abs(player.getY() - HoldLand.BASE - floors[floors.length - 1] - 1.0) < 1.0, "the lift should have gone up to the keep, not to %s", player.position());
+			player.discard();
+			helper.succeed();
+		});
+	}
+
+	/** Everyone who works there has a seat or a floor under them, and every round comes back to where it began. */
+	@GameTest(maxTicks = 400)
+	public void everyoneThereHasAPlace(final GameTestHelper helper) {
+		final HoldPlan plan = HoldLand.plan();
+		check(helper, HoldPosts.posts().size() > HoldCrowd.MOST, "there should be more of them than are ever seen at once, not %s", HoldPosts.posts().size());
+		for (final HoldPosts.Post post : HoldPosts.posts()) {
+			final int x = (int) Math.floor(post.at().x()), y = (int) post.at().y(), z = (int) Math.floor(post.at().z());
+			if (post.doing() == HoldPosts.Doing.SITS) {
+				check(helper, plan.at(x, y, z).name().startsWith("SEAT"), "there's no seat for %s", post);
+			} else {
+				check(helper, HoldWays.stands(plan, x, y, z), "%s can't stand there", post);
+			}
+			for (int i = 0; i < post.round().size(); i++) {
+				check(helper, !HoldWays.way(plan, post.round().get(i), post.round().get((i + 1) % post.round().size()), false).isEmpty(), "%s can't get on from stop %s", post, i);
+			}
+		}
+		helper.succeed();
+	}
+}

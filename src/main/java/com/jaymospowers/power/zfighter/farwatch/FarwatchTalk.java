@@ -123,7 +123,7 @@ public final class FarwatchTalk {
 		// (they'll say where home is to one of their own, or to somebody they've come to know)
 		if ((FarwatchJoining.joined(player) || Farwatch.met(player, who) >= TRUSTED) && !FarwatchStation.inside(player)) {
 			options.add(ZFighterNpcs.Option.of(ANY + "opt.home", true,
-				() -> menu(player, npc, who, Component.translatable(ANY + "home." + FarwatchStation.bearing(player.level().getServer())))));
+				() -> menu(player, npc, who, Component.translatable(ANY + "home"))));
 		}
 		options.add(ZFighterNpcs.Option.of(SHORE + "opt.tear", true, () -> tear(player, npc, who)));
 		// (with the last one over there's no next for a footprint to bring nearer)

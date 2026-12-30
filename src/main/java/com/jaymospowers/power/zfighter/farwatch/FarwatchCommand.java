@@ -1,6 +1,8 @@
 package com.jaymospowers.power.zfighter.farwatch;
 
 import com.jaymospowers.power.zfighter.SpaceFlight;
+import com.jaymospowers.power.zfighter.farwatch.hold.FarwatchHold;
+import com.jaymospowers.power.zfighter.farwatch.hold.HoldPlan;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -52,12 +54,7 @@ final class FarwatchCommand {
 				}
 				return 1;
 			}))
-			.then(Commands.literal("rock").executes(c -> {
-				ServerPlayer player = c.getSource().getPlayerOrException();
-				net.minecraft.world.phys.Vec3 door = FarwatchStation.ready(c.getSource().getServer());
-				player.teleportTo(c.getSource().getServer().getLevel(SpaceFlight.DEEP_SPACE), door.x, door.y, door.z, java.util.Set.of(), 0.0F, 0.0F, true);
-				return 1;
-			}))
+			.then(Commands.literal("hold").executes(c -> FarwatchHold.put(c.getSource().getPlayerOrException(), HoldPlan.door()) ? 1 : 0))
 			.then(Commands.literal("recruit").executes(c -> {
 				if (!com.jaymospowers.power.zfighter.ZFighterPatrol.enlistNow(c.getSource().getPlayerOrException())) {
 					c.getSource().sendFailure(Component.literal("Nobody within 40 blocks has it in them, or there's nowhere to land. Try a bigger town you don't rule."));
@@ -71,8 +68,8 @@ final class FarwatchCommand {
 				return 1;
 			}))
 			.then(Commands.literal("station").executes(c -> {
-				BlockPos at = FarwatchStation.centre(c.getSource().getServer());
-				c.getSource().sendSuccess(() -> Component.literal("The Farwatch's station is at " + at.toShortString() + " in deep space."), false);
+				BlockPos at = OldRock.centre(c.getSource().getServer());
+				c.getSource().sendSuccess(() -> Component.literal("The way into the Farwatch's hold is at " + at.toShortString() + " in deep space."), false);
 				return 1;
 			}))
 			.then(Commands.literal("bread").then(Commands.argument("how", StringArgumentType.word())
@@ -84,7 +81,7 @@ final class FarwatchCommand {
 						return 0;
 					}
 					PassTheBread.put(c.getSource().getServer(), how);
-					c.getSource().sendSuccess(() -> Component.literal("Vesna and Ondric: " + how + ". (will and warning play at the station's table)"), true);
+					c.getSource().sendSuccess(() -> Component.literal("Vesna and Ondric: " + how + ". (will and warning play at the hold's table)"), true);
 					return 1;
 				})))
 			.then(Commands.literal("whole").executes(c -> {

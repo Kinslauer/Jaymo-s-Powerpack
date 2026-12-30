@@ -5,6 +5,7 @@ import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.farshore.ShoreSky;
 import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
+import com.jaymospowers.power.zfighter.farwatch.hold.Fold;
 import com.jaymospowers.power.zfighter.hollow.Hollow;
 import com.jaymospowers.power.zfighter.others.OtherSun;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
@@ -31,7 +32,7 @@ import net.minecraft.world.phys.Vec3;
  * it costs the server nothing.
  */
 @Environment(EnvType.CLIENT)
-final class FarShoreSky {
+public final class FarShoreSky {
 	// ---- tuning ----
 	/** The same stars, turned right over: another sky. */
 	private static final double TURN = 2.3;
@@ -369,6 +370,14 @@ final class FarShoreSky {
 			for (OtherSun other : OtherSun.values()) {
 				tear(context, minecraft, camera, other.near, other.rgb(), HighSkyClient.mix(other.rgb(), 0x000000, 0.65F));
 			}
+		}
+	}
+
+	/** The fold the Farwatch's hold is in, as a ship with a Waydial drive shows it: a tear in lamplight. */
+	public static void fold(LevelRenderContext context) {
+		Minecraft minecraft = Minecraft.getInstance();
+		if (minecraft.level != null) {
+			tear(context, minecraft, context.levelState().cameraRenderState.pos, Fold.AT, Fold.LIGHT, Fold.DEEP);
 		}
 	}
 

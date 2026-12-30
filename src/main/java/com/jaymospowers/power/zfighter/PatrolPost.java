@@ -1,5 +1,7 @@
 package com.jaymospowers.power.zfighter;
 
+import com.jaymospowers.core.Loaded;
+import com.jaymospowers.power.zfighter.farwatch.FarwatchStation;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Patrol's people in the Farwatch's rock (Andy's pick, 2026-12-29: "bunks in the rock"), each at a post of their own
+ * The Patrol's people in the Farwatch's hold (Andy's pick, 2026-12-29: "bunks in the rock"), each at a post of their own
  * ({@code farwatch.PatrolQuarters}): on the door, at the duty desk, at a table. They're patrolmen like any other to talk to, and whoever's at the desk
  * can do more ({@link #desk}). They're in while somebody's near, the same faces each day, and never saved.
  */
@@ -24,6 +26,8 @@ public final class PatrolPost {
 	private static final String TAG = "jaymospowers.patrol_post";
 	private static final double SLACK = 1.6, LOOKS = 7.0, GUARDS = 14.0;
 	private static final long DAY = 24000L;
+	/** Somebody's at a post with a player this near it, and goes with nobody this near them (blocks). */
+	private static final double IN = 60.0, OUT = 100.0;
 
 	/** One post: what it is, the rank of whoever has it, where, and which way they face. */
 	public record Post(String key, int rank, Vec3 at, float yaw) {
@@ -46,14 +50,19 @@ public final class PatrolPost {
 
 	/** Everyone's at their post; whoever isn't there yet comes in. */
 	public static void keep(ServerLevel level, List<Post> posts) {
-		HERE.values().removeIf(man -> man.isRemoved() || !man.isAlive());
+		HERE.values().removeIf(man -> {
+			if (!man.isRemoved() && man.isAlive() && !FarwatchStation.near(level, man.position(), OUT)) {
+				man.discard();
+			}
+			return man.isRemoved() || !man.isAlive();
+		});
 		// (whoever's joined lately is about the tables and the bunks)
 		List<PatrolRecruits.Recruit> recruits = PatrolRecruits.in(level.getServer());
 		int next = 0;
 		for (int i = 0; i < posts.size(); i++) {
 			Post post = posts.get(i);
 			PatrolRecruits.Recruit one = post.rank() < PatrolSquad.LEADS && !post.key().startsWith("door") && next < recruits.size() ? recruits.get(next++) : null;
-			if (HERE.containsKey(post.key())) {
+			if (HERE.containsKey(post.key()) || !FarwatchStation.near(level, post.at(), IN) || !Loaded.made(level, BlockPos.containing(post.at()))) {
 				continue;
 			}
 			int name = (i * 3 + 1) % ZFighterPatrol.NAMES;
@@ -73,6 +82,11 @@ public final class PatrolPost {
 				making = false;
 			}
 		}
+	}
+
+	/** Whether anybody's at one. */
+	public static boolean any() {
+		return !HERE.isEmpty();
 	}
 
 	/** They go. */

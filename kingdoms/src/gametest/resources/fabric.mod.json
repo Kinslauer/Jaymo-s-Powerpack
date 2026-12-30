@@ -48,6 +48,7 @@
 			"com.jaymoskingdoms.RoadFolkTests",
 			"com.jaymoskingdoms.FarwatchFolkTests",
 			"com.jaymoskingdoms.PastFolkTests",
+			"com.jaymoskingdoms.HoldFolkTests",
 			"com.jaymoskingdoms.GolemGearTests",
 			"com.jaymoskingdoms.ShoreSpawnTests",
 			"com.jaymoskingdoms.seas.NurseryTests",

@@ -98,6 +98,7 @@ CUBES = [
     ("mod_shield", "iron", -2, 0, -1, 4, 7, 2), ("mod_shield", "brass", -1, 7, -1, 2, 1, 2),
     ("mod_mining_beam", "iron", -2, 0, -2, 4, 3, 4), ("mod_mining_beam", "red", -1, 3, -1, 2, 4, 2),
     ("mod_tow_line", "brass", -1, 0, -1, 2, 6, 2), ("mod_tow_line", "iron", -2, 6, -2, 4, 2, 4),
+    ("mod_waydial_drive", "iron", -1, 0, -1, 2, 4, 2), ("mod_waydial_drive", "brass", -2, 4, -2, 4, 3, 4), ("mod_waydial_drive", "beacon", -2, 7, -2, 4, 1, 4),
 ]
 
 
@@ -250,8 +251,7 @@ def main():
     src = open(JAVA).read()
     a = src.index("// cubes:start") + len("// cubes:start\n")
     b = src.index("\t\t// cubes:end")
-    open(JAVA, "w", newline="
-").write(src[:a] + table(spots) + "\n" + src[b:])
+    open(JAVA, "w", newline="\n").write(src[:a] + table(spots) + "\n" + src[b:])
 
 
 main()

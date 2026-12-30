@@ -2,8 +2,8 @@ package com.jaymospowers.power.zfighter.farwatch;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.compat.KingdomsCompat;
-import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterNpcs;
+import com.jaymospowers.power.zfighter.farwatch.hold.FarwatchHold;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -17,7 +17,6 @@ import java.util.Set;
 import java.util.function.BiConsumer;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -198,12 +197,11 @@ final class PassTheBread {
 			|| warned && server.overworld().getGameTime() - bread.since() < KNOWS_AFTER) {
 			return;
 		}
-		ServerLevel space = server.getLevel(SpaceFlight.DEEP_SPACE);
+		ServerLevel space = server.getLevel(FarwatchHold.LEVEL);
 		if (space == null) {
 			return;
 		}
-		BlockPos centre = FarwatchStation.centre(server);
-		Vec3 table = new Vec3(centre.getX() + 0.5, centre.getY() + FarwatchStation.FLOOR + 1.0, centre.getZ() + 0.5);
+		Vec3 table = Vec3.atBottomCenterOf(FarwatchHold.pos(0, 1, 0));
 		List<ServerPlayer> at = new ArrayList<>();
 		for (ServerPlayer p : space.players()) {
 			if (FarwatchStation.inside(p) && p.onGround() && p.position().distanceTo(table) < AT_TABLE && at.size() < 2) {
@@ -226,7 +224,7 @@ final class PassTheBread {
 			PathfinderMob mob = Farwatch.ABOUT.get(who);
 			if (mob == null) {
 				// (out looking: they've come in for supper)
-				mob = Farwatch.come(space, who, table.add(6.0, 0.0, who.ordinal() * 0.1), 0.0F);
+				mob = Farwatch.come(space, who, table.add(8.0, 0.0, who.ordinal() * 0.1), 0.0F);
 				if (mob != null) {
 					FarwatchStation.home(who);
 				}

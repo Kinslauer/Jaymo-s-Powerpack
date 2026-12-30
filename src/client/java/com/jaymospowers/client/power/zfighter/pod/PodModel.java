@@ -90,6 +90,9 @@ final class PodModel {
 		{"mod_mining_beam", 118, 117, -1F, -7F, -1F, 2F, 4F, 2F},
 		{"mod_tow_line", 16, 117, -1F, -6F, -1F, 2F, 6F, 2F},
 		{"mod_tow_line", 126, 117, -2F, -8F, -2F, 4F, 2F, 4F},
+		{"mod_waydial_drive", 110, 117, -1F, -4F, -1F, 2F, 4F, 2F},
+		{"mod_waydial_drive", 36, 117, -2F, -7F, -2F, 4F, 3F, 4F},
+		{"mod_waydial_drive", 158, 117, -2F, -8F, -2F, 4F, 1F, 4F},
 		// cubes:end
 	};
 

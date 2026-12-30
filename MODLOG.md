@@ -21858,3 +21858,87 @@ Added a fourth falling-world kind (`STRIPPED`, about one in five non-Wroth incur
 - The look stays with the pair: on and off your wrists, in your first-person hands, and to other players. It changes nothing they do. Old pairs stay as they were.
 - `WebShooterLooks`, `WebShooterShapes`, `WebShooterLookScreen`; the sheet is painted by `tools/gen_web_shooters.py`. A game test covers the price and that the look stays.
 - Built; not played.
+
+## 0.41.7 (2026-12-30): Fires: kindling, and torches from a stick (#4499)
+
+- Two sticks side by side make a bundle of kindling. Right-click it onto a campfire, firepit or bonfire that's out, and it lies there until the fire's lit. The first strike at that fire always catches, flint on a rock or two rocks alike. It also feeds a firepit or bonfire as its two sticks would. Break the fire before lighting it and the bundle drops.
+- A stick left on a lit fire for half a minute becomes a torch. Right-click a campfire with a stick to set it over the flames. On a firepit or bonfire a right-clicked stick is still fuel, until it's full; then it goes over the flames too. Or drop sticks onto any of them: one turns every half minute.
+- The torch recipes with coal, charcoal and creosote are as they were.
+- `Kindling`, `KindledCampfireRenderer`; art and recipes by `tools/gen_kindling.py`. Game tests cover both.
+- Built; not played.
+
+## 0.41.8 (2026-12-30): Wreaths: a mask for each suit (#4496)
+
+- A wreath's suit now comes on by itself when you put the wreath on, if it has the charge.
+- Each of the nine suits has a mask of its own, drawn over your face as the suit closes.
+- Crouch and use Wreath Suit to take the mask off, or to put it back. It remembers which you like.
+- (Wreath flight already carries you through deep space and between galaxies, and drains as you go.)
+- Built; not played.
+
+## 0.41.9 (2026-12-30): Wreaths: fighting ships in deep space (#4498)
+
+- Fly out among the stars on a wreath and you see the same raiders, cutters and raid ships a pilot does, each framed on your view, and they come for you as they do for a ship.
+- Three new powers with any wreath. Light Bolts: keep a ship near the middle of your view until the frame closes on it, and your bolts follow it. Aimed at somebody within 48 blocks they hit them instead, on the ground too.
+- Shield of Light: takes blows, shots and blasts in your place while the wreath can pay. Throwing bolts lets it down.
+- Slip Aside: throws you the way you're holding. A raider that keeps its nose on you locks on, with a warning and a bar, and looses a shot that follows you. Slip when it says "Slip aside now!" and it goes by.
+- The Shoulder Beam cuts ships it reaches. Ships shot down leave you the same spoils as a pilot, and a wanted wreath wearer gets the Patrol's cutters after them.
+- Raiders find you out in the dark every few minutes, unless you're going fast.
+- Op test: /uncharted raiders, while flying a wreath in deep space.
+- Built; not played.
+
+## 0.41.10 (2026-12-30): the Farwatch's hold: the land of it (#4501)
+
+- **The Farwatch's hold** is a place of its own now, `jaymospowers:farwatch_hold`: a rock 330 blocks long with a keep standing out of it and
+  towers hanging under it. Inside: a bay open to the dark with four pads, the Long Hall with its desks and three storeys of offices, the Well
+  with the round table over nothing in the middle of it, the archive, the cells, the hearing room, the hall of doors, the Patrol's hall and
+  their bunks, the garden under glass, the sick bay, the workshop, the training floor, and rooms in the keep. Two stairs run past every floor.
+- `HoldPlan` is the plan, with none of the game in it; `HoldLand` lays it a chunk at a time, off the server's thread, as somebody comes near.
+  Going over its edge puts you back in the bay.
+- Nobody lives there yet and nothing leads there but `/farwatch hold` (operators): the old rock in deep space is as it was. That comes next.
+- Built; not played.
+
+## 0.41.11 (2026-12-30): the Farwatch move into their hold (#4502)
+
+- **Everyone's moved**: the sixteen and their lamps round the table in the Well (some have a place of their own they'd rather be: the workshop,
+  the training floor, the garden, the sick bay, the keep's lookout), the Patrol at their desk, their tables and on the door, whoever's been
+  arrested in the cells under them (54 now, not 4), and the case room with its board and your desk. Supper at the table is as it was.
+- **A Waydial opens on it**: "The Farwatch's hold" is on every Waydial, whether you've been or not, and on nothing else. A door can be opened
+  from inside it to anywhere you could open one before. A patroller's card still brings a pod, and the pod takes you to the bay.
+- Anyone who starts as a patroller wakes in a bunk in the Patrol's hall, with the sun in the window.
+- **The old rock in deep space goes** the first time the server starts, on worlds that have one. What was in chests there waits in crates by the
+  case room's door; anyone in it finds themselves in the bay.
+- Nobody's there with nobody near them: each comes in when a player's within 60 blocks of their place and goes at 100.
+- `/farwatch rock` is `/farwatch hold` now.
+- Built; not played.
+
+## 0.41.12 (2026-12-30): a Waydial drive for a ship (#4503)
+
+- **Waydial Drive**, a new module for a pod or a small ship: a Waydial, a gearbrass ingot, an ender pearl and a block of redstone, or 40
+  emeralds from the Patrol's quartermaster for a captain. A ship with one sees the fold in time that the Farwatch's hold is in: on the star
+  map, on its glass, and as a tear in lamplight by our sun, high over Cinder's way. Without one there's nothing there, to see or to fly into.
+- **Fly into it** (or set the course and let the autopilot) and the pod stands on a pad in the hold's bay with you out beside it, and anything it
+  had in tow on the next pad. Get in and launch, and it's back out by the fold. No fuel's burned lifting off from there, and home stays home.
+- **A big ship** takes the drive in her star engine (use it on the engine, ashore or aboard). She's too big for the bay, so she waits outside
+  while everyone aboard is put down in it. Step off the end of the bay to go back to her deck.
+- Built; not played.
+
+## 0.41.13 (2026-12-30): lifts, a light on the floor, and the hall of doors (#4504)
+
+- **Two lifts** beside the Well: step in and choose a floor, from the training floor up to the keep. It hums a moment and everyone in it is there.
+- **The front desk** in the Long Hall: use it, choose one of fifteen places, and a line of light runs along the floor ahead of you to it. Only you
+  see it. It goes by the lifts when that's quicker, and finds a new way if you wander off.
+- **The hall of doors opens**: use the glass of any of the fifteen round doors, choose a world you've been to (or a day that's kept, if you're one of
+  theirs), and a gate stands in front of it. It goes by the Waydial's rules, the wait for your next included, and you don't need a Waydial.
+- Sneak to build against any of those.
+- Built; not played.
+
+## 0.41.14 (2026-12-30): the people of the Farwatch's hold (#4505)
+
+- **The hold is full of people**: clerks at the desks of the Long Hall and among the archive's shelves, Snuffers at their candles, medics, hands
+  in the bay and the workshop, and the Patrol at supper, on their rounds and in the training ring. About eighty are round you at once, the sixteen
+  and whoever's in the cells counted, and the rest are there when you get to them.
+- Each has a face, a name and a desk of their own, and it's the same one every time you come. Those on their rounds go by the stairs and wait for you
+  to pass. Talk to any of them.
+- **A clerk stands at the front desk**: talk to them, or use the desk, and choose where to.
+- They need Jaymo's Kingdoms and MCA, as the sixteen do. They leave when a world is falling.
+- Built; not played.
