@@ -1,9 +1,11 @@
 package com.jaymospowers.power.zfighter.farshore;
 
+import com.jaymospowers.power.zfighter.farshore.wakes.LongboneDig;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.biome.BiomeResolver;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -138,7 +140,7 @@ public final class ShoreLand {
 
 	/** Whether that's in the camp, or within {@code more} blocks of it. */
 	private boolean camp(int x, int z, double more) {
-		return this.camp != null && this.camp.off(x, z) < ShoreCamp.REACH + more;
+		return this.camp != null && this.camp.off(x, z) < ShoreCamp.REACH + more || this.world == ShoreWorld.LONGBONE && LongboneDig.off(x, z) < LongboneDig.REACH + more;
 	}
 
 	// ---------------------------------------------------------------- how high
@@ -243,12 +245,21 @@ public final class ShoreLand {
 	}
 
 	private int hide(int x, int z) {
+		return (int) Math.round(LongboneDig.ground(this.wild(x, z), x, z));
+	}
+
+	/** The top block of Longbone's ground as it was before anybody came to dig there. */
+	public int before(int x, int z) {
+		return (int) Math.round(this.wild(x, z));
+	}
+
+	private double wild(int x, int z) {
 		double h = 64.0 + this.broad(1, x / 190.0, z / 190.0) * 34.0;
 		// folds in it
 		h -= (1.0 - ease(this.line(4, x / 46.0, z / 46.0, 0.09))) * 4.0;
 		// it rises along the spine
 		double from = Math.abs(x - Math.rint((double) x / SPINE) * SPINE);
-		return (int) Math.round(this.level(h + 13.0 * ease((60.0 - from) / 60.0), x, z));
+		return this.level(h + 13.0 * ease((60.0 - from) / 60.0), x, z);
 	}
 
 	// ---------------------------------------------------------------- a piece of it, on the joined land ({@code pangaea.PangaeaSource})
@@ -601,6 +612,24 @@ public final class ShoreLand {
 			pen.set(x, y, z, state);
 		}
 		this.bottom(pen, x, z);
+	}
+
+	/** Longbone's ground at a place laid again in a world made before the dig was: what's under the first few blocks is left as it is. */
+	public void again(ServerLevel level, int x, int z) {
+		int was = this.before(x, z), now = this.hide(x, z), from = Math.min(was, now) - 12;
+		Pen pen = new Pen(level.getChunk(x >> 4, z >> 4)) {
+			@Override
+			void set(int px, int py, int pz, BlockState state) {
+				BlockPos at = new BlockPos(px, py, pz);
+				if (py >= from && level.getBlockState(at) != state) {
+					level.setBlock(at, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+				}
+			}
+		};
+		for (int y = now + 1; y <= Math.max(was, now) + 3; y++) {
+			pen.set(x, y, z, Of.AIR);
+		}
+		this.longboneColumn(pen, x, z);
 	}
 
 	private void longboneColumn(Pen pen, int x, int z) {
@@ -1036,7 +1065,7 @@ public final class ShoreLand {
 	// ---------------------------------------------------------------- somewhere to come down
 
 	/** A place to come down near ({@code x}, {@code z}), looked for outward: dry, about level, with room to stand. The block to stand in. */
-	BlockPos landing(int x, int z) {
+	public BlockPos landing(int x, int z) {
 		for (int ring = 0; ring < 90; ring++) {
 			int far = ring * 9, tries = ring == 0 ? 1 : Math.min(28, 6 + ring * 2);
 			for (int i = 0; i < tries; i++) {
@@ -1079,7 +1108,7 @@ public final class ShoreLand {
 	}
 
 	/** One chunk's blocks, written straight in; anything outside it is left alone. */
-	private static final class Pen {
+	private static class Pen {
 		final int x0, z0;
 		private final int first, last;
 		private final LevelChunkSection[] sections;
