@@ -77,6 +77,8 @@ public final class ShellNights {
 	private static final int WAITS = 1200;
 	private static final double NEAR = 96.0;
 	private static final int BLACK = 0x16121C;
+	/** How often they look for somewhere brighter (ticks), and how far off (blocks): {@link ShellLight}. */
+	private static final int LIGHT = 100, LIGHT_FAR = 72;
 
 	/** On the Overworld: how many nights it has been, the day of the last of them, and who his champion is. */
 	private static final AttachmentType<Integer> NIGHTS = AttachmentRegistry.create(JaymosPowers.id("black_shell_nights"), b -> b.persistent(Codec.INT));
@@ -89,7 +91,7 @@ public final class ShellNights {
 
 	/** Tonight's. */
 	private static final class Raid {
-		final Vec3 at;
+		Vec3 at;
 		final @Nullable BlockPos bell;
 		final boolean first;
 		final List<ReefDrake> drakes = new ArrayList<>();
@@ -138,6 +140,7 @@ public final class ShellNights {
 	}
 
 	static void begins(MinecraftServer server) {
+		ShellThings.begins(server);
 		server.overworld().removeAttached(NIGHTS);
 		server.overworld().removeAttached(LAST);
 	}
@@ -149,6 +152,8 @@ public final class ShellNights {
 			raid.he.discard();
 		}
 		raid = null;
+		ShellThings.over(home);
+		Taken.letGo(home);
 		home.removeAttached(NIGHTS);
 		home.removeAttached(LAST);
 		for (ReefDrake drake : home.getEntities(ReefWorld.DRAKE, drake -> true)) {
@@ -176,6 +181,7 @@ public final class ShellNights {
 		ServerLevel home = server.overworld();
 		long day = Math.floorDiv(clock(home), 24_000L);
 		int hour = (int) Math.floorMod(clock(home), 24_000L);
+		ShellThings.tick(home, raid != null || hour >= FALLS && hour < DAWN);
 		if (raid != null) {
 			run(home, raid, hour);
 			return;
@@ -200,7 +206,11 @@ public final class ShellNights {
 		ServerPlayer player = who != null ? who : there.get(random.nextInt(there.size()));
 		Optional<BlockPos> bell = home.getPoiManager().findClosest(type -> type.is(PoiTypes.MEETING), player.blockPosition(), TOWN, PoiManager.Occupancy.ANY)
 			.filter(at -> home.isLoaded(at));
-		BlockPos at = bell.orElseGet(() -> base(home, player));
+		BlockPos at = bell.orElseGet(() -> {
+			// (no town about: the brightest place there is, or where they sleep)
+			ShellLight.Bright bright = ShellLight.brightest(home, player.position(), LIGHT_FAR);
+			return bright != null ? BlockPos.containing(bright.at()) : base(home, player);
+		});
 		int nights = nights(home.getServer());
 		Raid begun = new Raid(Vec3.atCenterOf(at), bell.orElse(null), nights == 0);
 		int many = DRAKES + Math.min(MORE, nights / EVERY);
@@ -221,6 +231,7 @@ public final class ShellNights {
 		home.setAttached(LAST, Math.floorDiv(clock(home), 24_000L));
 		home.playSound(null, at.getX(), at.getY() + 20.0, at.getZ(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 5.0F, 0.6F);
 		champion(home, begun);
+		ShellThings.falls(home, begun.at, player, nights);
 		return true;
 	}
 
@@ -240,6 +251,15 @@ public final class ShellNights {
 		raid.ticks++;
 		if (raid.bell != null && raid.ticks < RINGS && raid.ticks % RING == 1 && home.isLoaded(raid.bell) && home.getBlockState(raid.bell).getBlock() instanceof BellBlock bell) {
 			bell.attemptToRing(home, raid.bell, null);
+		}
+		if (raid.ticks % LIGHT == 0 && raid.he == null) {
+			Vec3 brighter = ShellLight.draws(home, raid.at, LIGHT_FAR);
+			if (brighter != null) {
+				raid.at = brighter;
+				for (ReefDrake drake : raid.drakes) {
+					drake.drawn(brighter);
+				}
+			}
 		}
 		int up = 0;
 		for (ReefDrake drake : raid.drakes) {
@@ -313,7 +333,8 @@ public final class ShellNights {
 		return true;
 	}
 
-	private static @Nullable BlockPos ground(ServerLevel home, Vec3 at) {
+	/** The ground at {@code at}, or null if that land isn't there or it's far above or below. */
+	static @Nullable BlockPos ground(ServerLevel home, Vec3 at) {
 		BlockPos under = BlockPos.containing(at);
 		if (home.getChunkSource().getChunkNow(under.getX() >> 4, under.getZ() >> 4) == null) {
 			return null;
@@ -468,7 +489,7 @@ public final class ShellNights {
 
 	/** A drake out here has struck {@code body}: somebody it can take may get up his. */
 	static void struck(ServerLevel level, LivingEntity body) {
-		if (!(body instanceof Mob mob) || !takeable(mob) || !BlackShell.here(level.getServer()) && !com.jaymospowers.power.zfighter.dimmet.Dimmet.is(level) || level.getRandom().nextFloat() > TAKES) {
+		if (!(body instanceof Mob mob) || !takeable(mob) && !ShellBeasts.takeable(mob) || !BlackShell.here(level.getServer()) && !com.jaymospowers.power.zfighter.dimmet.Dimmet.is(level) || level.getRandom().nextFloat() > TAKES) {
 			return;
 		}
 		if (level.getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(64.0), Taken::is).size() < MOST_TAKEN) {
