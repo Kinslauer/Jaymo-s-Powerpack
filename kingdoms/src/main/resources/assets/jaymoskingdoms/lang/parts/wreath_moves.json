@@ -17,6 +17,8 @@
   "spell.jaymoskingdoms.move_wreath_shield.description": "Light all round you that takes blows, shots and blasts in your place, for as long as the wreath can pay for them. Use it again to let it down. Throwing Light Bolts lets it down too.",
   "spell.jaymoskingdoms.move_wreath_slip.name": "Slip Aside",
   "spell.jaymoskingdoms.move_wreath_slip.description": "Throws you aside, the way you're holding. In deep space it shakes off a ship's lock on you, and the shot that follows you if you wait until it's close.",
+  "spell.jaymoskingdoms.move_wreath_echo.name": "Echo",
+  "spell.jaymoskingdoms.move_wreath_echo.description": "Leaves a copy of you, made of light, where you stand, and asks what it's to do: keep watch, gather what lies about, tend a field, lead you home or take your pack there. Use it again to give it something else to do. Crouch as you use it to call it back.",
   "spell.jaymoskingdoms.move_wreath_resolve_steadfast.name": "Steadfast",
   "spell.jaymoskingdoms.move_wreath_resolve_steadfast.description": "Verdant Resolve. Shakes off everything bad laid on you, and for 8 seconds you're much harder to hurt.",
   "spell.jaymoskingdoms.move_wreath_resolve_blast.name": "Force Blast",
