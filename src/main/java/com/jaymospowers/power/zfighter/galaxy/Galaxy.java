@@ -6,6 +6,7 @@ import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.hollow.Hollow;
 import com.jaymospowers.power.zfighter.others.OtherSun;
+import com.jaymospowers.power.zfighter.outer.OuterWorld;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
 import java.util.Map;
@@ -46,7 +47,11 @@ public enum Galaxy {
 	REEF("reef", new Vec3(4.1, -3.8, 5.3), 0x6A2430, 0xB03A30),
 	HUSH("hush", new Vec3(1.3, 2.3, 9.6), 0xBFE8C8, 0xFFF3D6),
 	WROTH("wroth", new Vec3(8.0, -0.4, -0.5), 0x8E48C0, 0xE0A0F0),
-	SPARED("spared", new Vec3(4.2, 5.9, -1.8), 0xE8B860, 0xFFE8B0);
+	SPARED("spared", new Vec3(4.2, 5.9, -1.8), 0xE8B860, 0xFFE8B0),
+	/** The three nobody had been to (Andy's picks, 2026-12-29): no tear leads there, and what's in them is {@link OuterWorld}'s. */
+	CORVID("corvid", new Vec3(-1.4, 6.2, 3.6), 0x4C6EE0, 0xC4DCFF, new Vec3(-360000.0, 0.0, 0.0), 300.0),
+	TESSALY("tessaly", new Vec3(5.0, 8.3, 7.0), 0x3CC8A8, 0xE4FFE0, new Vec3(-480000.0, 0.0, 0.0), 440.0),
+	CROWN("crown", new Vec3(8.5, 1.9, 8.6), 0xD8689C, 0xFFE0C0, new Vec3(-600000.0, 0.0, 0.0), 560.0);
 
 	// ---- tuning ----
 	/** How far out from its middle a galaxy ends: past all that goes round it (blocks). */
@@ -59,6 +64,8 @@ public enum Galaxy {
 	private static final double PAST = 4000.0;
 	/** The other side is made ready with somebody this near halfway. */
 	private static final double READY = 500.0;
+	/** The new ones all lie past here, and each is this far across at the most (blocks). */
+	private static final double FRESH = -300000.0, WIDE = 60000.0;
 	/** The way back in is told this far inside the edge. */
 	private static final double INSIDE = 300.0;
 
@@ -66,8 +73,17 @@ public enum Galaxy {
 	/** Where it lies among the others, for which way each is from each (never two less than 34 degrees apart on any sky): nothing else goes by it. */
 	private final Vec3 map;
 	private final int rgb, core;
+	/** Where its sun hangs, and how big it is, for one with no class of its own; null for the rest. */
+	private final @Nullable Vec3 sun;
+	private final double sunRadius;
 
 	Galaxy(String key, Vec3 map, int rgb, int core) {
+		this(key, map, rgb, core, null, 0.0);
+	}
+
+	Galaxy(String key, Vec3 map, int rgb, int core, @Nullable Vec3 sun, double sunRadius) {
+		this.sun = sun;
+		this.sunRadius = sunRadius;
 		this.key = key;
 		this.map = map;
 		this.rgb = rgb;
@@ -116,6 +132,13 @@ public enum Galaxy {
 	/** The one {@code at} (in deep space) is in, or out from. */
 	public static Galaxy at(Vec3 at) {
 		OtherSun other = OtherSun.at(at);
+		if (at.x < FRESH) {
+			for (Galaxy one : values()) {
+				if (one.sun != null && Math.abs(at.x - one.sun.x) < WIDE) {
+					return one;
+				}
+			}
+		}
 		return FarShore.over(at) ? SHORE : Hollow.over(at) ? REEF : other != null ? of(other) : OURS;
 	}
 
@@ -136,7 +159,18 @@ public enum Galaxy {
 			case HUSH -> OtherSun.HUSH.sun;
 			case WROTH -> OtherSun.WROTH.sun;
 			case SPARED -> OtherSun.SPARED.sun;
+			case CORVID, TESSALY, CROWN -> this.sun;
 		};
+	}
+
+	/** Whether it's one of the three that only the dark leads to. */
+	public boolean fresh() {
+		return this.sun != null;
+	}
+
+	/** How big the sun of a {@link #fresh} one is. */
+	public double sunRadius() {
+		return this.sunRadius;
 	}
 
 	/** The colours of its arms and of its middle, from outside. */
@@ -250,7 +284,7 @@ public enum Galaxy {
 		if (a == b) {
 			return false;
 		}
-		return FarShore.shut() && (a == SHORE || b == SHORE) || from.subtract(a.centre()).dot(a.way(b)) > EDGE;
+		return a.fresh() || b.fresh() || FarShore.shut() && (a == SHORE || b == SHORE) || from.subtract(a.centre()).dot(a.way(b)) > EDGE;
 	}
 
 	/** Where to steer for from {@code from}, bound through the dark for {@code to}. */

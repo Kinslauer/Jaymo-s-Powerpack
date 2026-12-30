@@ -8,6 +8,7 @@ import com.jaymospowers.power.chrono.future.Future;
 import com.jaymospowers.power.zfighter.dimmet.Dimmet;
 import com.jaymospowers.power.zfighter.dimmet.DimmetLand;
 import com.jaymospowers.power.zfighter.fuel.PodFuel;
+import com.jaymospowers.power.zfighter.outer.Outer;
 import com.jaymospowers.power.zfighter.pod.PodEntity;
 import com.jaymospowers.power.zfighter.pod.PodPart;
 import com.jaymospowers.power.zfighter.pod.PodGrades;
@@ -553,7 +554,7 @@ public final class ZFighterSpace {
 				return true;
 			}
 		}
-		return DESTS[GIANT].level() == level || DESTS[REEF].level() == level || DESTS[SOLMERE].level() == level || DESTS[DIMMET].level() == level
+		return com.jaymospowers.power.zfighter.outer.OuterWorld.LEVEL == level || DESTS[GIANT].level() == level || DESTS[REEF].level() == level || DESTS[SOLMERE].level() == level || DESTS[DIMMET].level() == level
 			|| com.jaymospowers.power.zfighter.farshore.ShoreWorld.is(indexOf(level)) || com.jaymospowers.power.zfighter.others.OtherSun.is(indexOf(level));
 	}
 
@@ -575,7 +576,7 @@ public final class ZFighterSpace {
 				PodSpace ship = PodSpace.flownBy(player);
 				if (ship == null) {
 					go(player, command.arg(), command.action() == GO);
-				} else if (command.arg() == HOME_INDEX || SpacePlaces.knows(player, command.arg()) || command.arg() != FUTURE && charted(readCharts(player), command.arg())) {
+				} else if (command.arg() == HOME_INDEX || SpacePlaces.knows(player, command.arg()) || Outer.knows(player, command.arg()) || SpacePlaces.galaxy(command.arg()) != null || command.arg() != FUTURE && charted(readCharts(player), command.arg())) {
 					ship.order(player, command.arg(), command.action() == GO);
 				}
 			}
@@ -621,8 +622,11 @@ public final class ZFighterSpace {
 		} else if (index == FUTURE) {
 			// (0.18.6) the future is off the star map
 			return;
-		} else if (SpacePlaces.knows(player, index)) {
-			// (nowhere to land there: the ship is out in deep space when it comes to it)
+		} else if (Outer.knows(player, index) && Outer.index(player.level(), player.getX()) == index) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.space_here").withStyle(ChatFormatting.GRAY));
+			return;
+		} else if (SpacePlaces.knows(player, index) || Outer.knows(player, index) || SpacePlaces.galaxy(index) != null) {
+			// (nowhere to land there: the ship is out in deep space when it comes to it; or one of the outer worlds)
 		} else if (index < 0 || index >= DESTS.length || DESTS[index].level() == player.level().dimension()) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.space_here").withStyle(ChatFormatting.GRAY));
 			return;
@@ -634,7 +638,7 @@ public final class ZFighterSpace {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.incursion.gone").withStyle(ChatFormatting.GRAY));
 			return;
 		}
-		if (index != HOME_INDEX && !SpacePlaces.is(index) && !charted(readCharts(player), index)) {
+		if (index != HOME_INDEX && !SpacePlaces.is(index) && !Outer.knows(player, index) && SpacePlaces.galaxy(index) == null && !charted(readCharts(player), index)) {
 			// (0.18.53) a world whose chart is unread is not on the map: the pod will not fly there
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.space_unread").withStyle(ChatFormatting.GRAY));
 			return;
@@ -696,7 +700,7 @@ public final class ZFighterSpace {
 				PodReturn.spend(player, pod);
 			}
 			// the spot lifted off from is where the next landing here can be
-			PodMarks.lifted(player, indexOf(from), pod.blockPosition());
+			PodMarks.lifted(player, Outer.index(player.level(), pod.getX()), pod.blockPosition());
 		} else if (from != SpaceFlight.DEEP_SPACE && !PodBeacons.homeIsBeacon(player)) {
 			// a lit landing beacon keeps being home; otherwise it is where this pod stood
 			player.setAttached(HOME, new Home(from.identifier().toString(), pod.blockPosition()));
@@ -760,7 +764,7 @@ public final class ZFighterSpace {
 		// (someone with the Solmeri's Gravitas is at home on heavy ground)
 		boolean slowed = rustfall && !com.jaymospowers.power.zfighter.solmere.SolmereArms.strong(player);
 		set(player, Attributes.GRAVITY, GRAVITY_ID, (moon ? MOON_GRAVITY - 1.0 : giant ? GIANT_GRAVITY - 1.0 : rustfall ? RUSTFALL_GRAVITY - 1.0
-			: solmere ? Solmere.GRAVITY - 1.0 : deep ? SpaceFlight.GRAVITY - 1.0 : twain) * felt,
+			: solmere ? Solmere.GRAVITY - 1.0 : deep ? SpaceFlight.GRAVITY - 1.0 : piece == null && Outer.weight(player) != 1.0 ? Outer.weight(player) - 1.0 : twain) * felt,
 			AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 		set(player, Attributes.SAFE_FALL_DISTANCE, SAFE_FALL_ID, (moon ? MOON_SAFE_FALL : giant ? GIANT_SAFE_FALL : 0.0) * felt, AttributeModifier.Operation.ADD_VALUE);
 		set(player, Attributes.MOVEMENT_SPEED, SPEED_ID, slowed ? RUSTFALL_SPEED * felt : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);

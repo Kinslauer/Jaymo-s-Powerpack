@@ -3,6 +3,7 @@ package com.jaymospowers.power.zfighter.pod;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
+import com.jaymospowers.power.zfighter.galaxy.Galaxy;
 import com.jaymospowers.power.zfighter.hollow.Hollow;
 import com.jaymospowers.power.zfighter.others.OtherSun;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
@@ -37,6 +38,8 @@ public final class SpacePlaces {
 	public static final int FALLING = 300;
 	/** The course number of the Parthenon ({@code parthenon.Parthenon}), while it's over one of the worlds. */
 	public static final int STAR = 299;
+	/** The course to a galaxy with nowhere in it named is this and its number. */
+	public static final int GALAXIES = 500;
 	/** A course for the Patrol's post by world n is this and n. */
 	public static final int POSTS = 200;
 	/** What is taken from a place comes back after this many days. */
@@ -185,7 +188,17 @@ public final class SpacePlaces {
 
 	/** Whether course {@code index} is to a falling world. */
 	public static boolean falls(int index) {
-		return index >= FALLING;
+		return index >= FALLING && index < GALAXIES;
+	}
+
+	/** The galaxy course {@code index} goes to, with nowhere in it named, or null. */
+	public static @Nullable Galaxy galaxy(int index) {
+		return index >= GALAXIES && index < GALAXIES + Galaxy.values().length ? Galaxy.values()[index - GALAXIES] : null;
+	}
+
+	/** The course to {@code galaxy} itself: in past its edge, no further. */
+	public static int course(Galaxy galaxy) {
+		return GALAXIES + galaxy.ordinal();
 	}
 
 	/** The world that the one course {@code index} goes to is falling on. */
@@ -205,7 +218,8 @@ public final class SpacePlaces {
 
 	/** The middle of course {@code index}: a world, a place or a post (null for a world that isn't out there). */
 	public static @Nullable Vec3 centre(int index) {
-		return index == STAR ? Parthenon.centre(Parthenon.now()) : falls(index) ? Incursion.centre(Incursion.now(under(index))) : post(index) ? PodSpace.postAt(index - POSTS) : is(index) ? at(index).centre() : SpaceFlight.centre(index);
+		Galaxy galaxy = galaxy(index);
+		return galaxy != null ? galaxy.centre() : index == STAR ? Parthenon.centre(Parthenon.now()) : falls(index) ? Incursion.centre(Incursion.now(under(index))) : post(index) ? PodSpace.postAt(index - POSTS) : is(index) ? at(index).centre() : SpaceFlight.centre(index);
 	}
 
 	/** How big course {@code index} is, itself (blocks). */
@@ -215,7 +229,7 @@ public final class SpacePlaces {
 
 	/** How far from its middle course {@code index} is reached (blocks): a world's air, or as near anything else as a ship stops. */
 	static double reach(int index) {
-		return post(index) ? PodSpace.POST_R + 25.0 : is(index) ? at(index).stand() : SpaceFlight.size(index);
+		return galaxy(index) != null ? Galaxy.EDGE - 900.0 : post(index) ? PodSpace.POST_R + 25.0 : is(index) ? at(index).stand() : SpaceFlight.size(index);
 	}
 
 	/** The places {@code player} has marked on the glass, a bit each: those they've been near, and the ways out that anyone can see. */

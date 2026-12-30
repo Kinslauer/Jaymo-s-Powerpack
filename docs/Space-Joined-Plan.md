@@ -25,3 +25,10 @@ same planets, ships and trouble; pods pay fuel for lift-off and boost only.
 1. **Smooth cruise** (`pod/PodSpace`): the fast gear opens to nine times cruise and does it softly, and eases off by what the ship can
    slow by before a world's air. Worlds it will only pass hold it back less. The autopilot sees what stands in the way from far off
    and goes wide round it (`wayRound`). The star map opens under way (V), and the places out there you know of are on it.
+2. **Out by flight** (`galaxy/Galaxy`): every galaxy has an edge 7,000 blocks out. Past it the others hang ahead as whirls
+   (`sky/GalaxySky`), and halfway across you're carried over to the other's side with the same sky about you. The tears stay the
+   short way.
+3. **Uncharted worlds** (`outer/`): seventeen of eight kinds, all in one level, `outer_worlds`, 100,000 blocks to each
+   (`OuterWorld`; never reorder). The land (`OuterLand`, `OuterRuins`) is worked out from the seed and a place, a chunk at a time.
+   Eight on our rim, three in each of three new galaxies: the Corvid Spiral, the Tessaly Drift, the Hollow Crown. Found by coming
+   near (`Outer#KNOWN`), then on the star map. Courses 500 on go to a galaxy, 1000 on to one of these worlds.

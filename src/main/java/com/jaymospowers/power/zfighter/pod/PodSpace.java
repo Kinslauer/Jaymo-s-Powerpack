@@ -9,6 +9,7 @@ import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.galaxy.Galaxy;
 import com.jaymospowers.power.zfighter.hollow.Hollow;
+import com.jaymospowers.power.zfighter.outer.OuterWorld;
 import com.jaymospowers.power.zfighter.others.OtherSun;
 import java.util.ArrayList;
 import java.util.List;
@@ -174,9 +175,10 @@ public final class PodSpace {
 	/** A place is known once a ship has been this near it (blocks). */
 	static final double KNOWS = 420.0;
 	/** Every place in deep space a pod can fly into: home, the six far worlds, the giant, the Black Reef and Solmere. */
-	static final int[] WORLDS = {ZFighterSpace.HOME_INDEX, ZFighterSpace.MOON, ZFighterSpace.RUSTFALL, ZFighterSpace.GLACIA, ZFighterSpace.CINDER,
+	static final int[] WORLDS = java.util.stream.IntStream.concat(java.util.stream.IntStream.of(ZFighterSpace.HOME_INDEX, ZFighterSpace.MOON, ZFighterSpace.RUSTFALL, ZFighterSpace.GLACIA, ZFighterSpace.CINDER,
 		ZFighterSpace.MAW, ZFighterSpace.VERDANT, ZFighterSpace.GIANT, ZFighterSpace.REEF, ZFighterSpace.SOLMERE, ZFighterSpace.HALFDAY,
-		ZFighterSpace.FATHOM, ZFighterSpace.TWAIN, ZFighterSpace.CULLET, ZFighterSpace.LONGBONE, ZFighterSpace.WORKS, ZFighterSpace.HUSH, ZFighterSpace.WROTH, ZFighterSpace.SPARED, ZFighterSpace.DIMMET};
+		ZFighterSpace.FATHOM, ZFighterSpace.TWAIN, ZFighterSpace.CULLET, ZFighterSpace.LONGBONE, ZFighterSpace.WORKS, ZFighterSpace.HUSH, ZFighterSpace.WROTH, ZFighterSpace.SPARED, ZFighterSpace.DIMMET),
+		java.util.Arrays.stream(OuterWorld.values()).mapToInt(OuterWorld::course)).toArray();
 
 	/** What a tick of the crossing came to. */
 	public enum Result {
@@ -344,6 +346,11 @@ public final class PodSpace {
 			}
 		}
 		return found;
+	}
+
+	/** The world it left. */
+	public int from() {
+		return this.from;
 	}
 
 	/** The world marked as the course. */
@@ -569,7 +576,8 @@ public final class PodSpace {
 
 	/** Whose ores the rocks by the course hold. */
 	private int oreAhead() {
-		return SpacePlaces.is(this.to) ? SpacePlaces.at(this.to).ore() : SpacePlaces.post(this.to) ? this.to - SpacePlaces.POSTS : this.to;
+		OuterWorld outer = OuterWorld.of(this.to);
+		return outer != null ? outer.kind.like : SpacePlaces.galaxy(this.to) != null ? ZFighterSpace.HOME_INDEX : SpacePlaces.is(this.to) ? SpacePlaces.at(this.to).ore() : SpacePlaces.post(this.to) ? this.to - SpacePlaces.POSTS : this.to;
 	}
 
 	/** Whether the engine burns this tick, and whether it is boosted. */
@@ -751,7 +759,8 @@ public final class PodSpace {
 			double cx = (this.random.nextDouble() * 2.0 - 1.0) * FIELD_OFF;
 			double cy = (this.random.nextDouble() * 2.0 - 1.0) * FIELD_OFF * 0.6;
 			double cz = this.route * share;
-			int ore = this.random.nextBoolean() ? this.from : oreAhead();
+			OuterWorld left = OuterWorld.of(this.from);
+			int ore = this.random.nextBoolean() ? left != null ? left.kind.like : this.from : oreAhead();
 			int count = ROCKS_MIN + this.random.nextInt(ROCKS_MAX - ROCKS_MIN + 1);
 			rocks(start.add(across.scale(cx)).add(up.scale(cy)).add(along.scale(cz)), across, up, along, ore, count, 1.0);
 		}
@@ -1129,7 +1138,7 @@ public final class PodSpace {
 		if (this.auto) {
 			double left = toWorldAhead();
 			if (left < AUTO_LAST) {
-				top = Math.min(top, cruise * Mth.lerp(left / AUTO_LAST, this.to >= SpacePlaces.COURSE ? 0.15 : PodFlight.AUTO_SLOW_FLOOR, 1.0));
+				top = Math.min(top, cruise * Mth.lerp(left / AUTO_LAST, this.to >= SpacePlaces.COURSE && !OuterWorld.is(this.to) ? 0.15 : PodFlight.AUTO_SLOW_FLOOR, 1.0));
 			}
 		}
 		if (thrown) {
@@ -1372,7 +1381,7 @@ public final class PodSpace {
 			this.docking = this.to;
 			return;
 		}
-		if (this.auto && SpacePlaces.is(this.to) && toWorldAhead() < 4.0) {
+		if (this.auto && (SpacePlaces.is(this.to) || SpacePlaces.galaxy(this.to) != null) && toWorldAhead() < 4.0) {
 			this.auto = false;
 			this.resting = REST;
 			notice(N_THERE, this.to + 1);
