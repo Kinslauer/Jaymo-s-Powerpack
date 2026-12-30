@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-30 00:18). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-30 07:21). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4510 Lift and Nadir's Grip hold mobs limp (Powers, Kingdoms, Kitchen, 2026-12-30)
 - [ ] #4509 rooms of your own, the training floor and the sick bay (Powers, Kingdoms, 2026-12-30)
 - [ ] #4508 your file, and the hearing room (Powers, Kingdoms, 2026-12-30)
 - [ ] #4507 the desks in the Long Hall (Powers, 2026-12-30)
@@ -83,8 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4441 The Spared, part 2: its people and its two laws (Kingdoms, 2026-12-29)
 - [ ] #4439 the Spared: a door to it (Powers, Kingdoms, 2026-12-29)
 - [ ] #4438 the Black Reef's own galaxy, through the Hollow (Powers, 2026-12-29)
-- [ ] #4435 the last shot - one shot hidden on you (Powers, Kingdoms, 2026-12-29)
-- …and 1679 older ones.
+- …and 1680 older ones.
 
 ## Health
 
