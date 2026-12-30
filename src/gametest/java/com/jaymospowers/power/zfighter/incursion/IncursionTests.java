@@ -509,7 +509,7 @@ public final class IncursionTests {
 			check(helper, !SkyWatch.signs(server), "one that nobody sees in time shouldn't");
 			Incursion.begin(server, ZFighterSpace.GLACIA, Incursion.Kind.LIVING);
 			final int[][] falls = SkyWatch.falls(server);
-			check(helper, falls.length == 1 && falls[0][0] == ZFighterSpace.GLACIA && falls[0][2] == 1 && Math.abs(falls[0][3] - Incursion.TICKS) < 40,
+			check(helper, falls.length == 1 && SkyWatch.ours(falls[0][0]) && !SkyWatch.ours(com.jaymospowers.power.zfighter.farshore.ShoreWorld.HALFDAY.dest()) && falls[0][0] == ZFighterSpace.GLACIA && falls[0][2] == 1 && Math.abs(falls[0][3] - Incursion.TICKS) < 40,
 				"it should be seen over Glacia with four days left, is %s", java.util.Arrays.deepToString(falls));
 			home.setAttached(Comings.SUDDEN, false);
 			check(helper, !SkyWatch.signs(server), "with one falling, nobody looks for the next");

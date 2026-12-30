@@ -2,7 +2,9 @@ package com.jaymospowers.power.zfighter.incursion;
 
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
+import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
 import com.jaymospowers.power.zfighter.galaxy.Galaxy;
+import com.jaymospowers.power.zfighter.others.OtherSun;
 import com.jaymospowers.power.zfighter.parthenon.Parthenon;
 import java.util.List;
 import java.util.Set;
@@ -27,9 +29,14 @@ public final class SkyWatch {
 	private SkyWatch() {
 	}
 
-	/** Every falling world, the soonest first: {the world it falls on (-1 the Overworld), what it is ({@link Incursion.Kind}), 1 seen, 2 closing in or 3 the last day, how long it has left (ticks of play)}. */
+	/** Whether world {@code world} can be seen from home, with whatever falls on it: ours, and those round our sun; not the Far Shore's, nor another Overworld by a sun of its own. */
+	public static boolean ours(int world) {
+		return !ShoreWorld.is(world) && OtherSun.of(world) == null;
+	}
+
+	/** Every falling world there is to be seen from home ({@link #ours}), the soonest first: {the world it falls on (-1 the Overworld), what it is ({@link Incursion.Kind}), 1 seen, 2 closing in or 3 the last day, how long it has left (ticks of play)}. */
 	public static int[][] falls(MinecraftServer server) {
-		return Incursion.all(server).stream().sorted(java.util.Comparator.comparingDouble(Incursion.State::gap))
+		return Incursion.all(server).stream().filter(s -> ours(s.target())).sorted(java.util.Comparator.comparingDouble(Incursion.State::gap))
 			.map(s -> new int[] {s.target(), s.kind(), stage(s), left(s)}).toArray(int[][]::new);
 	}
 
