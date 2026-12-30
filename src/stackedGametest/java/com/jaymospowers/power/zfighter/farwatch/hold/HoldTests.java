@@ -1,6 +1,7 @@
 package com.jaymospowers.power.zfighter.farwatch.hold;
 
 import com.jaymospowers.JaymosPowers;
+import com.mojang.authlib.GameProfile;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.farwatch.hold.HoldPlan.Spot;
@@ -13,6 +14,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
+import java.util.stream.IntStream;
+import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import com.jaymospowers.power.zfighter.PatrolLaw;
 import com.jaymospowers.power.zfighter.PatrolSquad;
@@ -23,6 +27,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -123,24 +128,32 @@ public final class HoldTests {
 		SpacePlaces.know(player, SpacePlaces.FOLD);
 		check(helper, SpacePlaces.at(SpacePlaces.COURSE + SpacePlaces.FOLD).kind() == SpacePlaces.Kind.FOLD, "it should be the last of the places");
 		check(helper, (SpacePlaces.known(player) & bit) == 0 && (SpacePlaces.known(player, true) & bit) != 0, "only a drive should show it");
-		space.getChunkAt(BlockPos.containing(out));
-		final Set<BlockPos> stood = new HashSet<>();
-		for (int i = 0; i < 2; i++) {
-			final PodEntity pod = PodEntity.spawn(space, out, true, 5);
-			check(helper, PodModules.fit(pod, PodModules.Kind.WAYDIAL_DRIVE) && PodModules.has(pod, PodModules.Kind.WAYDIAL_DRIVE), "a drive should fit a pod");
-			check(helper, Fold.dock(helper.getLevel().getServer(), pod, null, i == 0 ? List.of(player) : List.of()), "it should go in");
-		}
-		check(helper, player.level() == hold && player.position().distanceTo(FarwatchHold.at(HoldPlan.pad(0))) < 6.0, "the pilot should be in the bay, not at %s", player.position());
-		final List<PodEntity> pods = hold.getEntitiesOfClass(PodEntity.class, new AABB(BlockPos.containing(FarwatchHold.at(HoldPlan.pad(0)))).inflate(60.0));
-		pods.forEach(pod -> {
-			stood.add(pod.blockPosition());
-			check(helper, PodModules.has(pod, PodModules.Kind.WAYDIAL_DRIVE) && pod.fuel() == 5, "it should come in as it was");
+		final boolean[] in = {false};
+		helper.onEachTick(() -> {
+			// (as a ship drawing near does, so the pads are awake)
+			Fold.near(helper.getLevel().getServer(), out);
+			if (!in[0] && IntStream.range(0, 4).allMatch(i -> hold.areEntitiesLoaded(ChunkPos.pack(BlockPos.containing(FarwatchHold.at(HoldPlan.pad(i))))))) {
+				in[0] = true;
+				space.getChunkAt(BlockPos.containing(out));
+				final Set<BlockPos> stood = new HashSet<>();
+				for (int i = 0; i < 2; i++) {
+					final PodEntity pod = PodEntity.spawn(space, out, true, 5);
+					check(helper, PodModules.fit(pod, PodModules.Kind.WAYDIAL_DRIVE) && PodModules.has(pod, PodModules.Kind.WAYDIAL_DRIVE), "a drive should fit a pod");
+					check(helper, Fold.dock(helper.getLevel().getServer(), pod, null, i == 0 ? List.of(player) : List.of()), "it should go in");
+				}
+				check(helper, player.level() == hold && player.position().distanceTo(FarwatchHold.at(HoldPlan.pad(0))) < 6.0, "the pilot should be in the bay, not at %s", player.position());
+				final List<PodEntity> pods = hold.getEntitiesOfClass(PodEntity.class, new AABB(BlockPos.containing(FarwatchHold.at(HoldPlan.pad(0)))).inflate(60.0));
+				pods.forEach(pod -> {
+					stood.add(pod.blockPosition());
+					check(helper, PodModules.has(pod, PodModules.Kind.WAYDIAL_DRIVE) && pod.fuel() == 5, "it should come in as it was");
+				});
+				check(helper, stood.size() == 2, "two pods should be on two pads, not %s", stood);
+				check(helper, ZFighterSpace.liftCost(pods.get(0), FarwatchHold.LEVEL) == 0, "there's nothing to lift against in there");
+				pods.forEach(PodEntity::discard);
+				gone(helper, player);
+				helper.succeed();
+			}
 		});
-		check(helper, stood.size() == 2, "two pods should be on two pads, not %s", stood);
-		check(helper, ZFighterSpace.liftCost(pods.get(0), FarwatchHold.LEVEL) == 0, "there's nothing to lift against in there");
-		pods.forEach(PodEntity::discard);
-		player.discard();
-		helper.succeed();
 	}
 
 	/** From the front desk there's a way to everywhere it'll show you to, by the lifts and by the stairs alone, with no step higher than a stair. */
@@ -192,7 +205,7 @@ public final class HoldTests {
 		HoldLift.go(player, 0);
 		helper.runAfterDelay(40, () -> {
 			check(helper, Math.abs(player.getY() - HoldLand.BASE - floors[floors.length - 1] - 1.0) < 1.0, "the lift should have gone up to the keep, not to %s", player.position());
-			player.discard();
+			gone(helper, player);
 			helper.succeed();
 		});
 	}
@@ -257,7 +270,7 @@ public final class HoldTests {
 		check(helper, PatrolLaw.fine(player, HoldDesks.CRIME) == 0L, "it should be settled");
 		check(helper, PatrolSquad.lend(player) && PatrolSquad.has(player) && !PatrolSquad.lend(player), "one should be lent, and only one");
 		PatrolSquad.home(player);
-		player.discard();
+		gone(helper, player);
 		helper.succeed();
 	}
 
@@ -284,9 +297,54 @@ public final class HoldTests {
 			// (no Kingdoms here, so nobody to read it out)
 			check(helper, !player.hasAttached(HoldHearing.SUMMONS) && player.level() == helper.getLevel(), "with nobody to hear it they should be sent back");
 			check(helper, PatrolLaw.fine(player, HoldDesks.CRIME) == 0L && HoldFile.of(player).heard() == 2, "with nothing against them");
-			player.discard();
+			gone(helper, player);
 			helper.succeed();
 		});
+	}
+
+	/** Everyone who comes has a room with their name by it and frames on its wall; a blow on the training floor's only a touch; and whoever goes down is carried to a bed. */
+	@GameTest(maxTicks = 700)
+	public void theRoomsAreForYou(final GameTestHelper helper) {
+		final ServerLevel hold = helper.getLevel().getServer().getLevel(FarwatchHold.LEVEL);
+		for (int cx = -2; cx <= 1; cx++) {
+			for (int cz = -2; cz <= 1; cz++) {
+				hold.getChunk(cx, cz);
+			}
+		}
+		for (int i = 0; i < HoldRooms.MANY; i++) {
+			check(helper, hold.getBlockState(HoldRooms.sign(i)).isAir(), "there's something where room %s's name goes: %s", i, hold.getBlockState(HoldRooms.sign(i)));
+			HoldRooms.ready(hold, i, "Somebody");
+			check(helper, hold.getBlockState(HoldRooms.sign(i)).is(Blocks.DARK_OAK_WALL_SIGN) && hold.getBlockState(HoldRooms.sign(i)).canSurvive(hold, HoldRooms.sign(i)), "room %s should have a name by it", i);
+			for (final BlockPos pos : HoldRooms.frames(i)) {
+				check(helper, hold.getBlockState(pos).isAir() && hold.getBlockState(pos.west(HoldRooms.sign(i).getX() > 0 ? 1 : -1)).isSolid(), "there's no wall for a frame at %s", pos);
+			}
+		}
+		for (int i = 0; i < 6; i++) {
+			hold.getChunkAt(BlockPos.containing(FarwatchHold.at(HoldSickBay.bed(i))));
+			check(helper, hold.noCollision(AABB.ofSize(FarwatchHold.at(HoldSickBay.bed(i)).add(0.0, 0.95, 0.0), 0.6, 1.8, 0.6)), "there's no room by bed %s", i);
+		}
+		final ServerPlayer one = FakePlayer.get(hold, new GameProfile(UUID.randomUUID(), "SparOne")), other = FakePlayer.get(hold, new GameProfile(UUID.randomUUID(), "SparOther"));
+		final Vec3 floor = FarwatchHold.at(new Spot(-4.5, HoldPlan.TRAINING + 1.0, 0.5, 0.0F));
+		hold.getChunkAt(BlockPos.containing(floor));
+		one.setPos(floor.x, floor.y, floor.z);
+		other.setPos(floor.x + 1.0, floor.y, floor.z);
+		check(helper, HoldSpar.on(one) && HoldSpar.on(other), "they should be on the training floor, not at %s", one.position());
+		check(helper, !HoldSpar.hurts(other, hold.damageSources().playerAttack(one), 9.0F), "a blow there shouldn't hurt");
+		check(helper, HoldSpar.touches(one, other) == 1 && HoldSpar.touches(other, one) == 0, "it should be one touch, not %s", HoldSpar.touches(one, other));
+		check(helper, HoldSpar.hurts(other, hold.damageSources().fall(), 9.0F), "a fall still hurts");
+		other.setPos(floor.x, floor.y + 40.0, floor.z);
+		check(helper, HoldSpar.hurts(other, hold.damageSources().playerAttack(one), 9.0F), "and so does a blow anywhere else");
+		final ServerPlayer down = helper.makeMockServerPlayerInLevel();
+		FarwatchHold.put(down, new Spot(0.5, 1.0, -11.5, 0.0F));
+		HoldSickBay.carried(hold, down);
+		check(helper, down.getY() - HoldLand.BASE > HoldPlan.UPPER && down.getX() > 38.0, "they should come round in the sick bay, not at %s", down.position());
+		gone(helper, down);
+		helper.succeed();
+	}
+
+	/** {@code player} has left the game, so no later test finds them still in it. */
+	private static void gone(final GameTestHelper helper, final ServerPlayer player) {
+		helper.getLevel().getServer().getPlayerList().remove(player);
 	}
 
 	private static ItemStack item(final String id) {

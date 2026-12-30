@@ -525,7 +525,7 @@ public class TheGatekeeper extends StarlightBoss {
 	private void talks(ServerPlayer player) {
 		this.talking = player;
 		ServerPlayNetworking.send(player, new GatekeeperTalk.Open(this.getId(), permitted(player) || done(player, Identifier.withDefaultNamespace("end/kill_dragon")),
-			PowersCompat.incursionsWrong(player.level().getServer()), this.beatenBy != null, player.getUUID().equals(this.beatenBy)));
+			PowersCompat.incursionsWrong(player.level().getServer()), this.beatenBy != null, player.getUUID().equals(this.beatenBy), player.entityTags().contains("jaymospowers_quiet_hand")));
 	}
 
 	private static boolean done(ServerPlayer player, Identifier id) {

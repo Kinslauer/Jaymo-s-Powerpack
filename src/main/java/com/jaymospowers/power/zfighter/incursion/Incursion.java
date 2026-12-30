@@ -198,6 +198,7 @@ public final class Incursion {
 		PayloadTypeRegistry.clientboundPlay().register(Sync.TYPE, Sync.CODEC);
 		ServerTickEvents.END_SERVER_TICK.register(Incursion::tick);
 		Endings.init();
+		Unmarked.init();
 		Upfall.init();
 		Landing.init();
 		LastIncursion.init();
@@ -504,6 +505,7 @@ public final class Incursion {
 		LostWorlds.tick(server);
 		Landing.tick(server);
 		Parley.tick(server);
+		Unmarked.tick(server);
 		Charge.tick(server);
 		Survivor.tick(server);
 		Raids.tick(server);

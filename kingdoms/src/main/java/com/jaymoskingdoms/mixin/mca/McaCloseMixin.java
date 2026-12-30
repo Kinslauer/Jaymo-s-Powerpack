@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.mixin.mca;
 
 import com.jaymoskingdoms.Languages;
+import com.jaymoskingdoms.SpokenLines;
 import java.util.UUID;
 import net.conczin.mca.entity.VillagerEntityMCA;
 import net.conczin.mca.network.c2s.InteractionCloseRequest;
@@ -23,6 +24,7 @@ abstract class McaCloseMixin {
 	private void jaymoskingdoms$farewell(ServerPlayer player, CallbackInfo ci) {
 		if (player.level().getEntity(this.villagerUUID) instanceof VillagerEntityMCA villager) {
 			Languages.farewell(player, villager, villager.getVoicePitch());
+			SpokenLines.leftTalk(player, villager);
 		}
 	}
 }

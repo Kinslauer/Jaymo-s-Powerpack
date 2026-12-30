@@ -169,9 +169,62 @@ public final class StageClient {
 		return most;
 	}
 
+	/** Shots held in a hand, not on a stand or a crane: they sway a little. */
+	private static final java.util.Set<String> HANDHELD = java.util.Set.of("two", "over", "close", "low", "track", "back", "eyes");
+	/** How far a handheld shot sways (degrees). */
+	static final float SWAY = 0.35F;
+
+	/**
+	 * How far the camera is turned off its aim this frame ({yaw, pitch}, degrees): the sway of a hand, and the shakes of the
+	 * piece, each dying away as the square of what's left of it, the hardest leading. The mix of quick and slow is that of
+	 * Vis's Halfblade (its Cam and Noise), used with permission. None with Reduced motion on.
+	 */
+	static float[] sway(float partialTicks) {
+		float allowed = MotionPrefs.shake();
+		if (!playing() || allowed <= 0.0F) {
+			return new float[] {0.0F, 0.0F};
+		}
+		double t = (age + partialTicks) / 20.0;
+		double sum = 0.0;
+		for (Staging.Shake s : reel.shakes()) {
+			float left = 1.0F - (age + partialTicks - s.start()) / s.ticks();
+			if (left > 0.0F && left <= 1.0F) {
+				double now = s.strength() * left * left;
+				sum += now * now;
+			}
+		}
+		double s = Math.sqrt(sum), slow = s * s;
+		double yaw = s * (0.8 * noise(12.1 * t, 4) + 0.7 * noise(5.3 * t, 5)) + slow * 0.8 * noise(1.9 * t, 6);
+		double pitch = s * (0.95 * noise(13.0 * t, 1) + 0.8 * noise(6.1 * t, 2)) + slow * 1.1 * noise(2.3 * t, 3);
+		Staging.Shot now = shot();
+		if (now != null && HANDHELD.contains(now.kind())) {
+			yaw += SWAY * noise(0.45 * t, 7);
+			pitch += SWAY * 0.7 * noise(0.6 * t, 8);
+		}
+		return new float[] {(float)yaw * allowed, (float)pitch * allowed};
+	}
+
+	/** Smooth noise along a line, about -1 to 1 (gradient noise). */
+	private static double noise(double t, int seed) {
+		long i = Mth.lfloor(t);
+		double f = t - i, a = slope(i, seed) * f, b = slope(i + 1, seed) * (f - 1.0);
+		return 2.0 * (a + (b - a) * f * f * f * (f * (f * 6.0 - 15.0) + 10.0));
+	}
+
+	private static double slope(long i, int seed) {
+		long h = i * -7046029254386353131L + seed * -4417276706812531889L;
+		h = (h ^ h >>> 30) * -4658895280553007687L;
+		h = (h ^ h >>> 27) * -7723592293110705685L;
+		return (h >>> 40) / 8388608.0 - 1.0;
+	}
+
 	/** Whether {@code entity} is left out of the picture: no part of the scene, and a monster, or stood in the way of the lens. */
 	public static boolean hides(Entity entity) {
 		Minecraft minecraft = Minecraft.getInstance();
+		if (playing() && shot() instanceof Staging.Shot now && now.kind().equals("eyes") && now.on() == entity.getId()) {
+			// (seen out of their own eyes)
+			return true;
+		}
 		if (!on() || entity == minecraft.player || !(entity instanceof LivingEntity) || reel.cast().contains(entity.getId())) {
 			return false;
 		}

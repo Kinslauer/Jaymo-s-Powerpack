@@ -66,9 +66,14 @@ public final class Opening {
 		}
 	}
 
+	/** Limp because telekinesis holds it up (Lift, Nadir's Grip), not because a blow floored it: no opening of itself. */
+	private static boolean heldUp(LivingEntity body) {
+		return body.getAttached(com.jaymospowers.power.gravity.GravityPower.LIFTED) != null || KitchenCompat.hoveringLimp(body);
+	}
+
 	/** Whether {@code body} has been knocked off its feet just now (not downed): tripped, limp, sprawled or thrown. */
 	public static boolean floored(LivingEntity body) {
-		return Tripped.tripped(body) || KitchenCompat.limp(body) || KitchenCompat.limpMob(body) || ChronoFlow.flung(body)
+		return Tripped.tripped(body) || KitchenCompat.limp(body) || KitchenCompat.limpMob(body) && !heldUp(body) || ChronoFlow.flung(body)
 			|| body instanceof Mob mob && ZombieLunge.sprawled(mob);
 	}
 }

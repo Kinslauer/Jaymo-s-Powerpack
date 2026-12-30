@@ -41,7 +41,9 @@ public final class WebRagdoll {
 	public static void extract(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
 		if (entity.getAttached(WebPower.HELD) == null && entity.getAttached(WebPower.HITCH) == null
 			&& entity.getAttached(com.jaymospowers.power.gravity.GravityPower.LIFTED) == null
-			&& !com.jaymospowers.power.chrono.ChronoFlow.flung(entity)) {
+			&& !com.jaymospowers.power.chrono.ChronoFlow.flung(entity)
+			// really limp (Kitchen's ragdoll moves its limbs): nothing to pretend
+			|| com.jaymospowers.power.web.KitchenCompat.limpMob(entity)) {
 			state.setData(KEY, null);
 			return;
 		}

@@ -37,6 +37,11 @@
       "ahead": 9,
       "side": 8,
       "face": 0
+    },
+    "sweep": {
+      "ahead": 4,
+      "side": 5,
+      "face": 0
     }
   },
   "cast": {
@@ -67,9 +72,16 @@
       "play": [
         {
           "do": "shot",
-          "kind": "wide",
+          "kind": "path",
           "on": "elder",
-          "with": "younger"
+          "with": "younger",
+          "through": [
+            "off",
+            "sweep"
+          ],
+          "up": 4,
+          "up_to": 1.8,
+          "time": 60
         },
         {
           "do": "act",
@@ -210,9 +222,9 @@
         },
         {
           "do": "shot",
-          "kind": "low",
-          "on": "elder",
-          "with": "you"
+          "kind": "eyes",
+          "on": "you",
+          "with": "elder"
         },
         {
           "do": "strike",

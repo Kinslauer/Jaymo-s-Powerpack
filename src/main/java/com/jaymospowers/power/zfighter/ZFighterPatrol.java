@@ -192,7 +192,7 @@ public final class ZFighterPatrol {
 
 	/** (0.19.1) Why a patrolman came down: there is always a reason. NONE is only an older save's, and he goes home. */
 	public enum Cause {
-		NONE, PURSUIT, RECRUIT, ARREST, PARTNER, SHOWDOWN, SQUAD, POST, GUARD, ASK, ENLIST;
+		NONE, PURSUIT, RECRUIT, ARREST, PARTNER, SHOWDOWN, SQUAD, POST, GUARD, ASK, ENLIST, SPAR;
 
 		static Cause of(String name) {
 			for (Cause c : values()) {
@@ -951,6 +951,13 @@ public final class ZFighterPatrol {
 		}
 		if (visit.cause() == Cause.GUARD) {
 			PatrolPost.guards(level, man, visit, now);
+			return;
+		}
+		if (visit.cause() == Cause.SPAR) {
+			// (farwatch.hold.HoldSpar has him, till the bout's over; one left by a save goes)
+			if (now > visit.leave()) {
+				man.discard();
+			}
 			return;
 		}
 		if (visit.cause() == Cause.SQUAD) {

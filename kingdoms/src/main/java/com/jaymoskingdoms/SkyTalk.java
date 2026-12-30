@@ -217,6 +217,9 @@ public final class SkyTalk {
 	private static void menu(ServerPlayer player, Villager v, Component words, Set<String> asked) {
 		Sky sky = over(v);
 		List<Menus.Choice> choices = new ArrayList<>();
+		if (sky != null && player.entityTags().contains("jaymospowers_quiet_hand")) {
+			ask(player, v, asked, choices, "unmarked", () -> Component.translatable(K + (sky.gone() ? "unmarked.gone" : "unmarked")));
+		}
 		if (sky != null && sky.falling()) {
 			falling(player, v, sky, asked, choices);
 		} else if (sky != null && sky.joined()) {

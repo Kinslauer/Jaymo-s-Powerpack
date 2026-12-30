@@ -943,6 +943,45 @@ public final class RagdollSimCheck {
 			check("held in a hand (the point physics), drawn with straight limbs", held.bends() == null, "");
 		}
 
+		System.out.println("Held up in the air by a power (Lift, Nadir's Grip)");
+		RagdollRig someone = RagdollRig.of(RagdollRig.Shape.HUMANOID, 0.6F, 1.8F);
+		for (RagdollRig rig : new RagdollRig[] {someone, cow}) {
+			int point = rig == someone ? RagdollRig.CHEST : RagdollRig.MIDDLE;
+			World w = ground();
+			RagdollBody b = RagdollBody.standing(rig, 0.5, 64, 0.5, 0);
+			double hx = b.x[point], hy = b.y[point], hz = b.z[point], stretch = 0, off = 0;
+			boolean sane = true;
+			for (int t = 0; t < 300; t++) {
+				// up three blocks, then swung from side to side as fast as Lift goes, then held still
+				hy += t < 20 ? 0.15 : 0.0;
+				hx += t >= 40 && t < 160 ? (t / 20 % 2 == 0 ? 0.7 : -0.7) * 0.5 : 0.0;
+				b.grip(0, point, hx, hy, hz);
+				b.gripOne();
+				b.step(w, 0.022F);
+				sane &= b.sane();
+				stretch = Math.max(stretch, worstStretch(b));
+				off = Math.max(off, Math.hypot(b.x[point] - hx, Math.hypot(b.y[point] - hy, b.z[point] - hz)));
+			}
+			String who = rig == someone ? "a person" : "a cow";
+			check(who + " held up stays whole", sane && stretch < 0.5, "worst stretch " + f(stretch));
+			check(who + " hangs from the hold", off < 0.3, "furthest off " + f(off));
+			check(who + " is off the ground", b.bottom() > 64.5, "bottom " + f(b.bottom() - 64));
+			if (rig == someone) {
+				check("its legs hang under it", b.y[RagdollRig.R_FOOT] < b.y[point] - 0.4 && b.y[RagdollRig.L_FOOT] < b.y[point] - 0.4,
+					f(b.y[RagdollRig.R_FOOT] - b.y[point]) + ", " + f(b.y[RagdollRig.L_FOOT] - b.y[point]));
+			}
+			b.release();
+			b.wake();
+			int fell = 0;
+			while (fell < 60 && !b.landed()) {
+				b.step(w);
+				fell++;
+			}
+			check(who + " let go falls to the ground", b.landed() && fell > 3 && b.bottom() < 64.3, fell + " ticks");
+			int slept = run(b, w, 400);
+			check(who + " then lies still", slept >= 0 && slept < 400 && worstDepth(b, w) < 0.1, slept + " ticks, " + f(worstDepth(b, w)) + " deep");
+		}
+
 		System.out.println("Bodies measured from their models in play (modded and GeckoLib mobs)");
 		{
 			// the zombie's game model, as RigMeasure reads it: a measure of the vanilla one the rigs file holds

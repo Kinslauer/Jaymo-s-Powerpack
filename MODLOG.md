@@ -21981,3 +21981,32 @@ Added a fourth falling-world kind (`STRIPPED`, about one in five non-Wroth incur
 - Use Echo again for its window, or crouch as you use it to call it back.
 - (A wreath flyer who beats the guard at the raiders' rock can take their hoard by flying up to it.)
 - Built; not played.
+
+## 0.41.19 (2026-12-30): rooms of your own, the training floor and the sick bay (#4509)
+
+- **A room each** at the top of the keep for the first four who come to the hold: your name by the door, six empty frames over the bed for trophies, a desk, shelves and
+  somewhere to put things. Use the bed and you'll wake there if you die. "Your rooms" at the front desk lights the way to your own.
+- **The training floor**: a blow from anybody lands and does no harm. Each is a touch, and the first to five has it. Spar with each other, or ask anyone
+  training there for a round, easy or meant. They'll lend you a baton to try; it's handed back when you leave the floor.
+- **The sick bay**: go down anywhere in the hold and somebody carries you up there and has you on your feet, healed. Its medics see to you if you ask.
+- A pod flown into the hold never comes down on one that's already standing on a pad: the bay is woken as you draw near.
+- Built; not played.
+
+## 0.41.20 (2026-12-30): Lift and Nadir's Grip hold mobs limp (#4510)
+
+- **Gravity's Lift**: a lifted mob hangs limp in Kitchen's ragdoll and swings after your aim, heavy ones slower. Choked, it hangs by
+  the neck. Let go, it falls limp and the fall hurts it. Slams, the push, the gut punch and the sideways fall stand it up first and
+  work as before.
+- **Nadir's Grip**: the same; a throw flings it limp, and it still takes the slam when it hits something.
+- Townsfolk you lift object aloud, and those who see you lift something remark on it (Kingdoms' `SpokenLines`).
+- Players, bosses, armour stands, very big mobs and mobs in water are held as before. Being held up is not an opening for a finisher.
+- `KitchenCompat.hoverLimp`, `sinkLimp`, `standLimp`. Needs this Kitchen; with an older one mobs are held as before.
+- Built; not played.
+
+## 0.41.21 (2026-12-30): Sky sightline for the first incursion scene (#4511)
+
+Added `Aftermath.skyLook(MinecraftServer)` so Jaymo's Kingdoms can orient the first-incursion street cutscene directly toward the world hanging in the Overworld sky.
+
+## 0.41.22 (2026-12-30): The Unmarked (#4466)
+
+Two masked sisters offer to destroy a falling world for you. Refuse them, accept the cost in lives, or take one prisoner and learn who sent her. They come a few minutes after the world shows, and never to the last incursion.

@@ -1185,6 +1185,89 @@ public final class KitchenCompat {
 		}
 	}
 
+	private static java.lang.reflect.@Nullable Method mobHover, mobHovering, mobSink, mobStand;
+	private static boolean hoverLooked;
+
+	private static void lookHover() {
+		if (hoverLooked) {
+			return;
+		}
+		hoverLooked = true;
+		try {
+			Class<?> ragdolls = Class.forName("com.jaymoskitchen.ragdoll.MobRagdolls");
+			Class<?> mob = net.minecraft.world.entity.Mob.class;
+			java.lang.reflect.Method hover = ragdolls.getMethod("hover", mob, boolean.class, double.class, double.class, double.class, double.class);
+			mobHovering = ragdolls.getMethod("hovering", Entity.class);
+			mobSink = ragdolls.getMethod("sink", mob);
+			mobStand = ragdolls.getMethod("stand", mob);
+			mobHover = hover;
+		} catch (ReflectiveOperationException | LinkageError e) {
+			// a Kitchen too old for telekinesis' hold
+			mobHover = null;
+		}
+	}
+
+	/**
+	 * Telekinesis (Gravity's Lift, Nadir's Grip): {@code body} hangs limp in the air, its chest (its neck, {@code throat})
+	 * drawn to {@code at} no faster than {@code most} blocks a tick (Kitchen's {@code MobRagdolls.hover}). Called every tick
+	 * of the hold. False when it can't go limp (a player, a boss, in water, no such Kitchen): move it yourself then.
+	 */
+	public static boolean hoverLimp(Entity body, boolean throat, net.minecraft.world.phys.Vec3 at, double most) {
+		if (!LOADED || !(body instanceof net.minecraft.world.entity.Mob)) {
+			return false;
+		}
+		lookHover();
+		if (mobHover == null) {
+			return false;
+		}
+		try {
+			return Boolean.TRUE.equals(mobHover.invoke(null, body, throat, at.x, at.y, at.z, most));
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			mobHover = null;
+			GRAB_LOG.warn("[grab] powers: Kitchen's hover failed, so telekinesis moves bodies upright", e);
+			return false;
+		}
+	}
+
+	/** Whether {@code body} hangs limp in a telekinetic hold just now ({@link #hoverLimp}); the server knows. */
+	public static boolean hoveringLimp(Entity body) {
+		return hoverCall(mobHovering(), body);
+	}
+
+	/** Telekinesis lets go of {@code body}: if it hung limp it falls limp, and the fall hurts it. */
+	public static void sinkLimp(Entity body) {
+		lookHoverIfLoaded();
+		hoverCall(mobSink, body);
+	}
+
+	/** Telekinesis lets go of {@code body} to move it some other way at once (a slam, a push): it's upright again, not limp. */
+	public static void standLimp(Entity body) {
+		lookHoverIfLoaded();
+		hoverCall(mobStand, body);
+	}
+
+	private static java.lang.reflect.@Nullable Method mobHovering() {
+		lookHoverIfLoaded();
+		return mobHovering;
+	}
+
+	private static void lookHoverIfLoaded() {
+		if (LOADED) {
+			lookHover();
+		}
+	}
+
+	private static boolean hoverCall(java.lang.reflect.@Nullable Method call, Entity body) {
+		if (call == null || !(body instanceof net.minecraft.world.entity.Mob)) {
+			return false;
+		}
+		try {
+			return Boolean.TRUE.equals(call.invoke(null, body));
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return false;
+		}
+	}
+
 	private static java.lang.reflect.@Nullable Method mobKnockedBack;
 	private static boolean knockedBackLooked;
 
