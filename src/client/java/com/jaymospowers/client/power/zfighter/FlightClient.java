@@ -543,6 +543,9 @@ public final class FlightClient {
 		if (SpacePlaces.galaxy(index) != null) {
 			return SpacePlaces.galaxy(index).title();
 		}
+		if (com.jaymospowers.power.zfighter.outer.OuterTrouble.is(index)) {
+			return com.jaymospowers.power.zfighter.outer.OuterTrouble.title(index);
+		}
 		if (SpacePlaces.is(index)) {
 			return Component.translatable("space.jaymospowers.place." + SpacePlaces.at(index).key());
 		}

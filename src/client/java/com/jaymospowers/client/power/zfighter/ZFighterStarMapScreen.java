@@ -11,6 +11,7 @@ import com.jaymospowers.power.zfighter.galaxy.Galaxy;
 import com.jaymospowers.power.zfighter.hollow.Hollow;
 import com.jaymospowers.power.zfighter.outer.Outer;
 import com.jaymospowers.power.zfighter.outer.OuterPeople;
+import com.jaymospowers.power.zfighter.outer.OuterTrouble;
 import com.jaymospowers.power.zfighter.outer.OuterWorld;
 import com.jaymospowers.power.zfighter.others.OtherSun;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
@@ -230,7 +231,7 @@ public class ZFighterStarMapScreen extends Screen {
 	/** Where {@code index} (or {@link Solar#HOLLOW}) is drawn on the map, and its size: {x, y, size}. */
 	private float[] at(int index) {
 		float cx = 6 + MAP / 2.0F, cy = UiStyle.HEADER + MAP / 2.0F;
-		if (SpacePlaces.is(index)) {
+		if (SpacePlaces.is(index) || OuterTrouble.is(index)) {
 			return place(cx, cy, index);
 		}
 		if (SpacePlaces.galaxy(index) != null) {
@@ -283,6 +284,11 @@ public class ZFighterStarMapScreen extends Screen {
 			if ((this.places & 1 << i) != 0 && SpacePlaces.ALL.get(i).kind() != SpacePlaces.Kind.HOLLOW
 				&& com.jaymospowers.power.zfighter.farshore.FarShore.together(SpacePlaces.ALL.get(i).centre(), middle)) {
 				here.add(SpacePlaces.COURSE + i);
+			}
+		}
+		if (this.fresh != null || !this.shore) {
+			for (OuterTrouble one : OuterTrouble.in(this.fresh != null ? this.fresh : Galaxy.OURS)) {
+				here.add(one.course());
 			}
 		}
 		return here;
@@ -351,7 +357,7 @@ public class ZFighterStarMapScreen extends Screen {
 	}
 
 	private boolean isHere(LocalPlayer player, int index) {
-		if (SpacePlaces.is(index) || SpacePlaces.galaxy(index) != null) {
+		if (SpacePlaces.only(index)) {
 			return false;
 		}
 		if (OuterWorld.is(index)) {
@@ -531,7 +537,7 @@ public class ZFighterStarMapScreen extends Screen {
 		int hover = bodyAt(mx, my);
 		for (int index : placesHere()) {
 			float[] p = at(index);
-			diamond(graphics, p[0], p[1], index == this.picked ? GOLD : index == hover ? 0xFFFFFFFF : 0xFFB8C4D8);
+			diamond(graphics, p[0], p[1], index == this.picked ? GOLD : index == hover ? 0xFFFFFFFF : !OuterTrouble.is(index) ? 0xFFB8C4D8 : System.currentTimeMillis() / 500L % 2L == 0L ? 0xFFFF7A4A : 0xFFA04A30);
 		}
 		for (int index : bodies()) {
 			if (!shown(index)) {
@@ -631,7 +637,8 @@ public class ZFighterStarMapScreen extends Screen {
 			go(graphics, player, mx, my, here);
 			return;
 		}
-		String kind = SpacePlaces.at(this.picked).kind().name().toLowerCase(java.util.Locale.ROOT);
+		OuterTrouble trouble = OuterTrouble.of(this.picked);
+		String kind = trouble != null ? "trouble." + trouble.what().key() : OuterTrouble.is(this.picked) ? "trouble.over" : SpacePlaces.at(this.picked).kind().name().toLowerCase(java.util.Locale.ROOT);
 		graphics.fill(x, y, x + w, y + 46, 0xFF05060E);
 		ZFighterSpaceArt.stars(graphics, x, y, w, 46, 22, 77 + this.picked);
 		diamond(graphics, x + 24, y + 23, GOLD);

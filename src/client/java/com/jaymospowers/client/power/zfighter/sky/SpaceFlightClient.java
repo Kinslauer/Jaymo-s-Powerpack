@@ -13,6 +13,7 @@ import com.jaymospowers.power.zfighter.hollow.Hollow;
 import com.jaymospowers.power.zfighter.others.OtherSun;
 import com.jaymospowers.power.zfighter.outer.Outer;
 import com.jaymospowers.power.zfighter.outer.OuterShips;
+import com.jaymospowers.power.zfighter.outer.OuterTrouble;
 import com.jaymospowers.power.zfighter.outer.OuterWorld;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.jaymospowers.power.zfighter.incursion.LostWorlds;
@@ -217,6 +218,7 @@ public final class SpaceFlightClient {
 		}
 		galaxies(minecraft, graphics, view);
 		traders(minecraft, graphics, view);
+		trouble(minecraft, graphics, view);
 		if (Hollow.over(eye)) {
 			int[] reef = view.place(Hollow.REEF, Hollow.REEF_RADIUS);
 			if (reef != null) {
@@ -308,6 +310,21 @@ public final class SpaceFlightClient {
 
 	/** How near the middle of the view another galaxy is named (cosine). Out in the dark between, any on the view is. */
 	private static final double NAMED = 0.985;
+
+	private static final int TROUBLE_RGB = 0xFF8A50;
+	private static final double TROUBLE_SEEN = 6000.0;
+
+	/** Whatever trouble is out there: what it is and how far. */
+	private static void trouble(Minecraft minecraft, GuiGraphicsExtractor graphics, Projection view) {
+		for (OuterTrouble one : OuterTrouble.in(Galaxy.at(view.eye()))) {
+			int[] spot = one.state() == OuterTrouble.OVER || one.at().distanceTo(view.eye()) > TROUBLE_SEEN ? null : view.place(one.at(), 12.0);
+			if (spot != null) {
+				bracket(graphics, spot[0], spot[1], spot[2], colour(TROUBLE_RGB, minecraft.level.getGameTime() / 8 % 3 == 0 ? 0.45F : 0.95F));
+				graphics.centeredText(minecraft.font, one.title(), spot[0], spot[1] + spot[2] + 4, colour(TROUBLE_RGB, 1.0F));
+				graphics.centeredText(minecraft.font, Component.translatable("hud.jaymospowers.space_flight.away", spot[3]), spot[0], spot[1] + spot[2] + 14, colour(TROUBLE_RGB, 0.85F));
+			}
+		}
+	}
 
 	/** How near a trader's ship is marked (blocks), and named only near the middle of the view from further than this. */
 	private static final double TRADERS_SEEN = 1300.0, TRADERS_NAMED = 300.0;

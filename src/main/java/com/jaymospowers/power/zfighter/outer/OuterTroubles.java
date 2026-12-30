@@ -505,7 +505,7 @@ public final class OuterTroubles {
 			return false;
 		}
 		String key = OuterFolkTalk.KEY + folk.does() + ".";
-		if (live.is.state() == OuterTrouble.OVER) {
+		if (live.is.state() == OuterTrouble.OVER && folk.does().equals("stranded")) {
 			ZFighterNpcs.ask(player, folk, Component.translatable(key + "thanks"), List.of());
 			return true;
 		}

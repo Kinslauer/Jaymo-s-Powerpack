@@ -141,4 +141,18 @@ public final class OuterTests {
 		check(helper, times.at(one, 9000.0).at().distanceTo(waits) < 1.0E-6, "and goes on from there");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void troubleHasACourseWhileItLastsAndAfter(final GameTestHelper helper) {
+		final java.util.List<OuterTrouble> was = OuterTrouble.all();
+		final Vec3 at = new Vec3(3000.0, 200.0, -1000.0);
+		final OuterTrouble one = new OuterTrouble(OuterTrouble.SLOTS - 1, 41, OuterTrouble.What.WRECK, 3, at, OuterTrouble.WAITS);
+		OuterTrouble.set(java.util.List.of(one));
+		check(helper, OuterTrouble.is(one.course()) && OuterTrouble.of(one.course()) == one && OuterTrouble.in(com.jaymospowers.power.zfighter.galaxy.Galaxy.OURS).contains(one), "it should be there");
+		check(helper, at.equals(com.jaymospowers.power.zfighter.pod.SpacePlaces.centre(one.course())) && com.jaymospowers.power.zfighter.pod.SpacePlaces.only(one.course()), "a ship should find it");
+		OuterTrouble.set(java.util.List.of());
+		check(helper, OuterTrouble.of(one.course()) == null && at.equals(com.jaymospowers.power.zfighter.pod.SpacePlaces.centre(one.course())), "once it's over, a ship bound there still comes to where it was");
+		OuterTrouble.set(was);
+		helper.succeed();
+	}
 }
