@@ -173,7 +173,8 @@ public final class CostumeNet {
 		return out;
 	}
 
-	private static Need dye(DyeColor colour) {
+	/** One dye of {@code colour}. */
+	public static Need dye(DyeColor colour) {
 		Predicate<ItemStack> matches = s -> s.getItem() instanceof DyeItem && s.get(DataComponents.DYE) == colour;
 		ItemStack icon = DYE_ICONS.computeIfAbsent(colour, c -> {
 			for (Item item : BuiltInRegistries.ITEM) {
@@ -187,7 +188,8 @@ public final class CostumeNet {
 		return new Need(matches, DYE_EACH, icon);
 	}
 
-	private static boolean atTable(ServerPlayer player, BlockPos pos) {
+	/** Whether {@code player} is at a Costume Table (or a wardrobe with its costume side) at {@code pos}. */
+	public static boolean atTable(ServerPlayer player, BlockPos pos) {
 		return com.jaymospowers.core.Loaded.made(player.level(), pos) && (player.level().getBlockState(pos).is(Costume.TABLE)
 			|| player.level().getBlockState(pos).is(Costume.WARDROBE) && player.level().getBlockState(pos).getValue(WardrobeBlock.COSTUMES))
 			&& player.isWithinBlockInteractionRange(pos, REACH_BUFFER);
@@ -221,7 +223,8 @@ public final class CostumeNet {
 		player.sendOverlayMessage(Component.translatable("message.jaymospowers.costume.sewn", CostumeItem.label(design)));
 	}
 
-	static void take(ServerPlayer player, Need need) {
+	/** Uses up {@code need} from the inventory and offhand. */
+	public static void take(ServerPlayer player, Need need) {
 		int left = need.count();
 		NonNullList<ItemStack> items = player.getInventory().getNonEquipmentItems();
 		for (int i = 0; i < items.size() && left > 0; i++) {

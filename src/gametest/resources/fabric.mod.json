@@ -66,6 +66,7 @@
 			"com.jaymospowers.power.web.WebSealsTests",
 			"com.jaymospowers.power.web.WebShotAimTests",
 			"com.jaymospowers.power.web.WebStaysTests",
+			"com.jaymospowers.power.web.WebShooterLooksTests",
 			"com.jaymospowers.power.web.SpiderBiteTests",
 			"com.jaymospowers.power.web.WebSmashTests",
 			"com.jaymospowers.power.web.WebFistStringTests",
