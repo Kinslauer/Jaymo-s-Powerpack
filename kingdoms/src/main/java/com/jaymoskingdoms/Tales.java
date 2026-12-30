@@ -284,6 +284,14 @@ public final class Tales {
 	static final AttachmentType<State> STATE = AttachmentRegistry.create(JaymosKingdoms.id("tales"),
 		builder -> builder.persistent(State.CODEC).copyOnDeath());
 
+	/**
+	 * Per player, through every life (never wiped on reincarnation, unlike {@link #STATE}): what a step asked to be
+	 * remembered ({@code "remember": "<key>"}, kept once it's done), for {@code lived:<key>}. Andy's pick for the guided first
+	 * hour (2026-12-30): "On a later life, a reply lets you say "I know this" and skip a lesson you've done before."
+	 */
+	static final AttachmentType<List<String>> LIVED = AttachmentRegistry.create(JaymosKingdoms.id("tales_lived"),
+		builder -> builder.persistent(Codec.STRING.listOf()).copyOnDeath());
+
 	/** On the overworld: askers of tales who have died (their UUIDs, the latest {@link #GONE_MAX}), for the players who were away when they did. */
 	static final AttachmentType<List<String>> GONE = AttachmentRegistry.create(JaymosKingdoms.id("tale_givers_gone"),
 		builder -> builder.persistent(Codec.STRING.listOf()));
@@ -489,6 +497,9 @@ public final class Tales {
 			v = run != null && TaleRumours.heard(player, run.tale);
 		} else if (c.startsWith("mark:")) {
 			v = s != null && s.marks.contains(c.substring(5));
+		} else if (c.startsWith("lived:")) {
+			// (remembered from a step done in this life or an earlier one: LIVED)
+			v = player.getAttachedOrElse(LIVED, List.of()).contains(c.substring(6));
 		} else if (c.startsWith("fits:")) {
 			// (Andy's pick c5) you never went against what this one of the recurring cast believes
 			v = Characters.fits(player, c.substring(5));
@@ -1619,6 +1630,12 @@ public final class Tales {
 			state(player).marks.add(done);
 			TaleWays.learnt(player, done);
 		}
+		String kept = left == null || run.scratch.containsKey(TaleWays.UNDONE) ? "" : Tale.string(left, "remember", "");
+		if (!kept.isEmpty() && !player.getAttachedOrElse(LIVED, List.of()).contains(kept)) {
+			List<String> lived = new ArrayList<>(player.getAttachedOrElse(LIVED, List.of()));
+			lived.add(kept);
+			player.setAttached(LIVED, List.copyOf(lived));
+		}
 		JsonElement picked = Tale.pick(then, facts(player, run));
 		String target = picked != null && picked.isJsonPrimitive() ? picked.getAsString() : "";
 		if (target.isEmpty()) {
@@ -1819,6 +1836,10 @@ public final class Tales {
 		TaleWorld.run(level, run, step);
 		// (what's seen as it opens: TaleScenes)
 		TaleScenes.entered(level, player, run, tale, step);
+		if (Tale.flag(step, "journal_open")) {
+			// (the guided first hour's road: "write it down", and the journal's open to it, once)
+			Journal.open(player);
+		}
 		for (JsonObject give : Tale.objects(step.get("give"))) {
 			ItemStack given = thing(player, run, give);
 			// (what they can read of it, they've read)

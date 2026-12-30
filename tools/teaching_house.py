@@ -201,6 +201,19 @@ def yard(g):
     g.put(1, F, 21, "hay_block", {"axis": "y"})
     g.put(1, F + 1, 21, "hay_block", {"axis": "y"})
     g.put(2, F, 21, "composter", {"level": "3"})
+    # the woodshed behind the ring: a stone back, a slab roof on two posts, firewood stacked in it (what can catch, in the
+    # first hour's fire: tales/the_first_hour.json)
+    for x in range(15, 18):
+        g.put(x, F, 21, "cobblestone")
+        g.put(x, F + 1, 21, "cobblestone")
+        g.put(x, F + 2, 20, "spruce_slab", {"type": "bottom", "waterlogged": "false"})
+        g.put(x, F + 2, 21, "spruce_slab", {"type": "bottom", "waterlogged": "false"})
+    fence(g, 15, F, 20)
+    fence(g, 15, F + 1, 20)
+    fence(g, 17, F, 20)
+    fence(g, 17, F + 1, 20)
+    g.put(16, F, 20, "spruce_log", {"axis": "x"})
+    g.put(16, F + 1, 20, "spruce_log", {"axis": "x"})
 
 
 def teaching_house():
@@ -215,6 +228,7 @@ def teaching_house():
     ws.mark(g, 17, F, 16, "place:ring")
     ws.mark(g, 4, F, 20, "place:hens")
     ws.mark(g, 11, F, 21, "place:gate")
+    ws.mark(g, 16, F, 19, "place:shed")
     # the gate's box: its two corners, the three gates between them
     ws.mark(g, 10, F + 1, D - 1, "gate:yard")
     ws.mark(g, 12, F, D - 2, "gate:yard")

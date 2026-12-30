@@ -1112,6 +1112,8 @@ public final class Hails {
 			return;
 		}
 		SAID.put(player.getUUID(), now);
+		// (the guided first hour's lesson before you leave the house: LessonSteps)
+		LessonSteps.did(player, "hail.wheel");
 		if (HAILED.size() < 4096 || HAILED.containsKey(who.getUUID())) {
 			HAILED.computeIfAbsent(who.getUUID(), k -> new java.util.HashSet<>()).add(player.getUUID());
 		}

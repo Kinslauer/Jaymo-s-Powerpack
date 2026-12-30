@@ -14,7 +14,8 @@
       "female": true,
       "heritage": "heartlander",
       "at": {
-        "?mark:first_hour_up": "ring",
+        "?mark:first_hour_out": "ring",
+        "?mark:first_hour_up": "yard",
         "?": "room"
       },
       "health": 80,
@@ -38,6 +39,65 @@
       "damage": 2,
       "armor": 0,
       "hand": "minecraft:wooden_axe"
+    },
+    "wolf": {
+      "body": "minecraft:wolf",
+      "at": "hens",
+      "late": true,
+      "health": 16,
+      "damage": 3
+    },
+    "traveller": {
+      "name": [
+        "Wenna Coyle",
+        "Aldo Brisk",
+        "Petra Lunn"
+      ],
+      "body": "villager",
+      "at": "gate",
+      "late": true,
+      "cut": "left_arm"
+    },
+    "carter": {
+      "name": [
+        "Hob Tanner",
+        "Ines Marl",
+        "Garret Sully"
+      ],
+      "body": "villager",
+      "job": "farmer",
+      "at": "roadside",
+      "late": true,
+      "cut": "right_arm"
+    },
+    "greeter": {
+      "name": [
+        "Ysolde Barr",
+        "Tomas Weald",
+        "Elin Fosse"
+      ],
+      "body": "villager",
+      "at": "town",
+      "late": true
+    },
+    "thief_town": {
+      "same_as": "thief",
+      "body": "villager",
+      "job": "farmer",
+      "at": "town",
+      "late": true,
+      "if": "mark:first_hour_spared"
+    },
+    "asker": {
+      "name": [
+        "Dunstan Pell",
+        "Morwen Hale",
+        "Kit Osgood"
+      ],
+      "body": "villager",
+      "at": "town",
+      "late": true,
+      "if": "mark:first_hour_slain"
     }
   },
   "places": {
@@ -69,7 +129,28 @@
     "town": {
       "at": "other_town",
       "name": "the nearest town"
+    },
+    "shed": {
+      "at": "written",
+      "mark": "shed",
+      "name": "the woodshed"
+    },
+    "roadside": {
+      "at": "road",
+      "dist": [
+        60,
+        90
+      ],
+      "name": "the road"
     }
+  },
+  "roll": {
+    "trouble": [
+      "thief",
+      "wolf",
+      "fire",
+      "traveller"
+    ]
   },
   "tending": {
     "who": "keeper",
@@ -153,10 +234,27 @@
         }
       ],
       "journal": "Clean water before anything. Boiled is safe, still ponds are not.",
-      "then": "eat",
+      "then": "hail",
       "nudge": [
         "Go on, drink. It's boiled, it won't hurt you."
       ]
+    },
+    "hail": {
+      "do": "lesson",
+      "lesson": "hail.wheel",
+      "wait": 120,
+      "goal": "Say something to {keeper}: hold the middle mouse button on her",
+      "scene": [
+        {
+          "op": "tell",
+          "who": "keeper",
+          "line": "Before we go out. When you want a word with someone, catch their eye and say something. Go on, try it on me."
+        }
+      ],
+      "nudge": [
+        "Go on. Look at me and say something."
+      ],
+      "then": "eat"
     },
     "eat": {
       "do": "lesson",
@@ -178,10 +276,83 @@
       ],
       "journal": "Then food. Nothing mends on an empty stomach.",
       "mark": "first_hour_up",
-      "then": "ring",
+      "then": {
+        "?lived:first_hour_cooked": "known_fire",
+        "?": "boil"
+      },
       "nudge": [
         "Eat something. You'll mend faster fed."
       ]
+    },
+    "known_fire": {
+      "do": "talk",
+      "who": "keeper",
+      "speaks_up": true,
+      "goal": "Speak to {keeper} by the fire",
+      "say": [
+        "You've the look of someone who's boiled their own water before. Have you?"
+      ],
+      "replies": [
+        {
+          "say": "I know this.",
+          "i_say": "I've done it before. I know how.",
+          "then": "ring"
+        },
+        {
+          "say": "Show me anyway.",
+          "i_say": "Show me anyway. It's been a while.",
+          "then": "boil"
+        }
+      ]
+    },
+    "boil": {
+      "do": "lesson",
+      "lesson": "cook.boil",
+      "at": "yard",
+      "wait": 150,
+      "goal": "Fill the bottle at the well and boil it on the fire",
+      "give": [
+        {
+          "item": "minecraft:glass_bottle"
+        }
+      ],
+      "scene": [
+        {
+          "op": "tell",
+          "who": "keeper",
+          "line": "Nobody will always hand you water. Fill that at the well, then hold it over the fire till it boils."
+        }
+      ],
+      "journal": "Boil it first. Well water, river water, any of it.",
+      "nudge": [
+        "The well's just there. Fill it, then the fire."
+      ],
+      "then": "cook"
+    },
+    "cook": {
+      "do": "lesson",
+      "lesson": "cook.cook",
+      "at": "yard",
+      "wait": 150,
+      "goal": "Cook the mutton on the fire",
+      "give": [
+        {
+          "item": "minecraft:mutton",
+          "count": 2
+        }
+      ],
+      "scene": [
+        {
+          "op": "tell",
+          "who": "keeper",
+          "line": "And meat. Lay it on the fire and take it off when it's done. Raw will turn your stomach."
+        }
+      ],
+      "remember": "first_hour_cooked",
+      "nudge": [
+        "On the fire with it. It won't cook in your pack."
+      ],
+      "then": "ring"
     },
     "ring": {
       "do": "cutscene",
@@ -193,15 +364,10 @@
         "keeper": "keeper"
       },
       "goal": "Follow {keeper} out to {place:ring}",
-      "then": "guard"
-    },
-    "guard": {
-      "do": "lesson",
-      "lesson": "fight.guard",
-      "who": "keeper",
-      "at": "ring",
-      "goal": "Raise your guard with the practice sword in hand",
-      "then": "block",
+      "then": {
+        "?lived:first_hour_drilled": "known_ring",
+        "?": "ready_on"
+      },
       "give": [
         {
           "item": "minecraft:wooden_sword",
@@ -211,9 +377,101 @@
           ]
         }
       ],
+      "mark": "first_hour_out"
+    },
+    "known_ring": {
+      "do": "talk",
+      "who": "keeper",
+      "speaks_up": true,
+      "goal": "Speak to {keeper}",
+      "say": [
+        "You hold that like you've stood in a ring before."
+      ],
+      "replies": [
+        {
+          "say": "I know this.",
+          "i_say": "I have. I know all this.",
+          "then": "wounds"
+        },
+        {
+          "say": "Show me anyway.",
+          "i_say": "Show me anyway. I'm rusty.",
+          "then": "ready_on"
+        }
+      ]
+    },
+    "ready_on": {
+      "do": "lesson",
+      "lesson": "ready.on",
+      "at": "ring",
+      "wait": 90,
+      "goal": "Go into combat mode",
+      "scene": [
+        {
+          "op": "tell",
+          "who": "keeper",
+          "line": "First: are you fighting, or aren't you? Show me you know the difference. Ready yourself."
+        }
+      ],
+      "nudge": [
+        "Ready yourself. Into it."
+      ],
+      "then": "ready_off"
+    },
+    "ready_off": {
+      "do": "lesson",
+      "lesson": "ready.off",
+      "at": "ring",
+      "wait": 90,
+      "goal": "Come out of combat mode",
+      "scene": [
+        {
+          "op": "tell",
+          "who": "keeper",
+          "line": "Good. And out of it again."
+        }
+      ],
+      "nudge": [
+        "Out of it, now."
+      ],
+      "then": "holster"
+    },
+    "holster": {
+      "do": "lesson",
+      "lesson": "ready.holster",
+      "at": "ring",
+      "wait": 90,
+      "goal": "Put the practice sword away, hands bare",
+      "scene": [
+        {
+          "op": "tell",
+          "who": "keeper",
+          "line": "When you mean no harm, put it away and show your hands. Folk calm down when they see that, even in the middle of a scrap."
+        }
+      ],
+      "journal": "Weapon away, hands bare: people calm down.",
+      "nudge": [
+        "Put it away. Bare hands."
+      ],
+      "then": "guard"
+    },
+    "guard": {
+      "do": "lesson",
+      "lesson": "fight.guard",
+      "who": "keeper",
+      "at": "ring",
+      "goal": "Take up the practice sword again and raise your guard",
+      "then": "block",
       "nudge": [
         "Guard up. Hold it between us.",
         "Get it up. I'm waiting."
+      ],
+      "scene": [
+        {
+          "op": "tell",
+          "who": "keeper",
+          "line": "Now take it up again, and get it up between us before you even think of swinging it. I'll come slowly."
+        }
       ]
     },
     "block": {
@@ -233,6 +491,20 @@
       "then": "parry",
       "nudge": [
         "Keep it up, and let me hit it."
+      ],
+      "show": {
+        "play": "first_hour_show_block",
+        "at": "ring",
+        "toward": [
+          "yard",
+          "gate"
+        ],
+        "cast": {
+          "keeper": "keeper"
+        }
+      },
+      "praise": [
+        "Not bad at all. Let's not waste the morning, then."
       ]
     },
     "parry": {
@@ -252,6 +524,20 @@
       "then": "dodge",
       "nudge": [
         "Late, I said. Bring it up just as I land."
+      ],
+      "show": {
+        "play": "first_hour_show_parry",
+        "at": "ring",
+        "toward": [
+          "yard",
+          "gate"
+        ],
+        "cast": {
+          "keeper": "keeper"
+        }
+      },
+      "praise": [
+        "First time! Somebody's taught you before, or you're quick. On, then."
       ]
     },
     "dodge": {
@@ -269,10 +555,62 @@
         }
       ],
       "journal": "And some blows aren't for stopping at all.",
-      "then": "wounds",
+      "then": "grab",
       "nudge": [
         "When I glow red, don't be there."
+      ],
+      "show": {
+        "play": "first_hour_show_dodge",
+        "at": "ring",
+        "toward": [
+          "yard",
+          "gate"
+        ],
+        "cast": {
+          "keeper": "keeper"
+        }
+      },
+      "praise": [
+        "Like you'd done it all your life. Good."
       ]
+    },
+    "grab": {
+      "do": "lesson",
+      "lesson": "close.grab",
+      "at": "ring",
+      "wait": 90,
+      "goal": "Grab {keeper}",
+      "scene": [
+        {
+          "op": "tell",
+          "who": "keeper",
+          "line": "Up close a stick's no use to anyone. Take hold of me. Go on, I won't break."
+        }
+      ],
+      "nudge": [
+        "Grab me. Hands on."
+      ],
+      "then": "kick"
+    },
+    "kick": {
+      "do": "lesson",
+      "lesson": "close.kick",
+      "at": "ring",
+      "wait": 90,
+      "goal": "Kick a guard aside",
+      "scene": [
+        {
+          "op": "tell",
+          "who": "keeper",
+          "line": "And when someone hides behind their guard, kick it out of the way. Try it on me."
+        }
+      ],
+      "journal": "Too close for a blade: grab. Behind a guard: kick it aside.",
+      "remember": "first_hour_drilled",
+      "nudge": [
+        "Kick. Knock my guard aside."
+      ],
+      "then": "wounds"
     },
     "wounds": {
       "do": "talk",
@@ -287,7 +625,12 @@
         {
           "say": "Understood.",
           "i_say": "Bind it first. Understood.",
-          "then": "hush"
+          "then": {
+            "?trouble=wolf": "wolf",
+            "?trouble=fire": "smoke",
+            "?trouble=traveller": "knock",
+            "?": "hush"
+          }
         }
       ],
       "give": [
@@ -356,11 +699,234 @@
         {
           "say": "He swung first.",
           "i_say": "He swung at me.",
-          "then": "parting"
+          "then": "carry_body"
         },
         {
           "say": "I'm sorry.",
           "i_say": "I didn't mean it to end like that.",
+          "then": "carry_body"
+        }
+      ]
+    },
+    "carry_body": {
+      "do": "lesson",
+      "lesson": "body.carry",
+      "at": "hens",
+      "wait": 120,
+      "goal": "Carry {thief} off the hen run",
+      "scene": [
+        {
+          "op": "tell",
+          "who": "keeper",
+          "line": "He can't stay among my hens. Take him up and carry him out of there."
+        }
+      ],
+      "nudge": [
+        "Pick him up. Over him, and hold."
+      ],
+      "then": "search_body"
+    },
+    "search_body": {
+      "do": "lesson",
+      "lesson": "body.search",
+      "at": "hens",
+      "wait": 120,
+      "goal": "Search {thief}",
+      "scene": [
+        {
+          "op": "tell",
+          "who": "keeper",
+          "line": "Now see what he had on him. My hen, I'd wager, and not much else."
+        }
+      ],
+      "journal": "The dead can be carried, and searched.",
+      "nudge": [
+        "Search him."
+      ],
+      "then": "parting"
+    },
+    "wolf": {
+      "do": "foe",
+      "who": "wolf",
+      "goal": "Drive the wolf off the hens",
+      "scene": [
+        {
+          "op": "tell",
+          "who": "keeper",
+          "line": "Hear that? Something's at my hens. A wolf! Get it off them!"
+        }
+      ],
+      "yields": true,
+      "yield_at": 0.4,
+      "plea": "It drops its tail and backs away from you, whining.",
+      "slain": "wolf_slain",
+      "spared": "wolf_spared"
+    },
+    "wolf_spared": {
+      "do": "talk",
+      "who": "keeper",
+      "goal": "Speak to {keeper}",
+      "mark": "first_hour_wolf_spared",
+      "say": [
+        "You let it go. It'll be back, mind, but it'll think twice about my hens."
+      ],
+      "replies": [
+        {
+          "say": "It was only hungry.",
+          "i_say": "It was hungry, same as anyone.",
+          "then": "parting"
+        }
+      ]
+    },
+    "wolf_slain": {
+      "do": "talk",
+      "who": "keeper",
+      "goal": "Speak to {keeper}",
+      "mark": "first_hour_wolf_slain",
+      "say": [
+        "Good. That's a pelt, if you've a knife for it later. I'll not have it bleeding on my hens, mind."
+      ],
+      "replies": [
+        {
+          "say": "It won't be back.",
+          "i_say": "That one won't come back, anyway.",
+          "then": "parting"
+        }
+      ]
+    },
+    "smoke": {
+      "do": "lesson",
+      "lesson": "fire.out",
+      "at": "shed",
+      "wait": 90,
+      "goal": "Put out the fire in {place:shed}",
+      "scene": [
+        {
+          "op": "fire",
+          "at": "shed",
+          "count": 5,
+          "radius": 2
+        },
+        {
+          "op": "tell",
+          "who": "keeper",
+          "line": "Smoke! The woodshed's caught! Put it out before it takes the roof. Beat it out, or water from the well!"
+        }
+      ],
+      "nudge": [
+        "The roof! Quick!"
+      ],
+      "then": {
+        "?lesson=done": "fire_saved",
+        "?": "fire_lost"
+      }
+    },
+    "fire_saved": {
+      "do": "talk",
+      "who": "keeper",
+      "goal": "Speak to {keeper}",
+      "mark": "first_hour_fire_saved",
+      "say": [
+        "Well done. Roof, wood and all. You keep your head, I'll say that for you."
+      ],
+      "replies": [
+        {
+          "say": "Was it the fire?",
+          "i_say": "Did the fire start itself?",
+          "then": "parting"
+        }
+      ]
+    },
+    "fire_lost": {
+      "do": "talk",
+      "who": "keeper",
+      "goal": "Speak to {keeper}",
+      "mark": "first_hour_fire_lost",
+      "say": [
+        "Gone, the lot. Never mind. Wood grows back, and better the shed than the house."
+      ],
+      "replies": [
+        {
+          "say": "I'm sorry.",
+          "i_say": "I'm sorry. I wasn't quick enough.",
+          "then": "parting"
+        }
+      ]
+    },
+    "knock": {
+      "do": "talk",
+      "who": "traveller",
+      "speaks_up": true,
+      "goal": "See to the traveller at {place:gate}",
+      "scene": [
+        {
+          "op": "tell",
+          "who": "keeper",
+          "line": "Somebody's come in at my gate, and hurt by the look of it. See to them, would you?"
+        }
+      ],
+      "say": [
+        "Please. They set on me on the road, and my arm won't stop bleeding."
+      ],
+      "replies": [
+        {
+          "say": "Hold still. I'll bind it.",
+          "i_say": "Hold still, I've a bandage. Let me see.",
+          "then": "bind_traveller"
+        },
+        {
+          "say": "We've nothing for you.",
+          "i_say": "There's nothing here for you. Move on.",
+          "then": "turned"
+        }
+      ]
+    },
+    "bind_traveller": {
+      "do": "lesson",
+      "lesson": "hurt.bind",
+      "at": "gate",
+      "wait": 120,
+      "goal": "Bind {traveller}'s arm with a bandage",
+      "scene": [
+        {
+          "op": "tell",
+          "who": "keeper",
+          "line": "One of the bandages I gave you. On the cut, and press."
+        }
+      ],
+      "nudge": [
+        "The bandage. On the arm."
+      ],
+      "then": "traveller_helped"
+    },
+    "traveller_helped": {
+      "do": "talk",
+      "who": "traveller",
+      "goal": "Speak to {traveller}",
+      "mark": "first_hour_traveller_helped",
+      "say": [
+        "Thank you. I won't forget a kindness. If you're ever in {place:town}, I'll stand you a drink."
+      ],
+      "replies": [
+        {
+          "say": "Go carefully.",
+          "i_say": "Go carefully on that road.",
+          "then": "parting"
+        }
+      ]
+    },
+    "turned": {
+      "do": "talk",
+      "who": "keeper",
+      "goal": "Speak to {keeper}",
+      "mark": "first_hour_traveller_turned",
+      "say": [
+        "Hard, that. Maybe you're right; the road's full of tricks. Maybe you're not."
+      ],
+      "replies": [
+        {
+          "say": "Maybe.",
+          "i_say": "Maybe I'm not.",
           "then": "parting"
         }
       ]
@@ -372,7 +938,8 @@
       "goal": "Hear {keeper} out",
       "say": [
         "That's all I have to teach. The town is {way:town}. Greet people before you want something from them, and ask the way if you lose it.",
-        "Here's a little to spend. Keepers will bargain, if you're polite about it."
+        "Here's a little to spend. Keepers will bargain, if you're polite about it.",
+        "And write it down, what you've learned. You'll have forgotten half of it by the town."
       ],
       "replies": [
         {
@@ -420,11 +987,62 @@
     },
     "road": {
       "do": "go",
+      "to": "roadside",
+      "radius": 12,
+      "goal": "Follow the road toward {place:town}",
+      "pay": 12,
+      "journal": "I followed the road from the teaching house to {place:town}.",
+      "then": "carter",
+      "journal_open": true
+    },
+    "carter": {
+      "do": "talk",
+      "who": "carter",
+      "speaks_up": true,
+      "goal": "See what the carter wants",
+      "say": [
+        "Hoy! Don't suppose you've a bandage on you? Wheel's split, and I've laid my arm open on it."
+      ],
+      "replies": [
+        {
+          "say": "Let me see it.",
+          "i_say": "Let me see. I've a bandage left.",
+          "then": "bind_carter"
+        },
+        {
+          "say": "Sorry, I can't stop.",
+          "i_say": "Sorry. I can't stop.",
+          "then": "walk_on"
+        }
+      ]
+    },
+    "bind_carter": {
+      "do": "lesson",
+      "lesson": "hurt.bind",
+      "at": "roadside",
+      "wait": 120,
+      "goal": "Bind {carter}'s arm",
+      "then": "ride"
+    },
+    "ride": {
+      "do": "cutscene",
+      "play": "first_hour_carter",
+      "at": "roadside",
+      "near": 16,
+      "cast": {
+        "carter": "carter"
+      },
+      "ride_to": "town",
+      "ride_with": "carter",
+      "mark": "first_hour_carter",
+      "goal": "Ride with {carter}",
+      "then": "arrive"
+    },
+    "walk_on": {
+      "do": "go",
       "to": "town",
       "radius": 40,
       "goal": "Find {place:town} ({way:town})",
-      "pay": 12,
-      "journal": "I followed the road from the teaching house to {place:town}.",
       "then": "arrive"
     },
     "arrive": {
@@ -433,7 +1051,64 @@
       "at": "town",
       "near": 48,
       "goal": "Walk into {place:town}",
-      "then": "meet"
+      "then": "greeter"
+    },
+    "greeter": {
+      "do": "talk",
+      "who": "greeter",
+      "speaks_up": true,
+      "goal": "Speak to whoever's waiting for you",
+      "say": [
+        "You'll be the one {keeper} sent word about. She said you'd come up this road about now. Welcome to {place:town}."
+      ],
+      "replies": [
+        {
+          "say": "That's me.",
+          "i_say": "That's me. She sent word?",
+          "then": {
+            "?mark:first_hour_spared": "thief_again",
+            "?mark:first_hour_slain": "heard",
+            "?": "meet"
+          }
+        }
+      ]
+    },
+    "thief_again": {
+      "do": "talk",
+      "who": "thief_town",
+      "speaks_up": true,
+      "goal": "Speak to {thief_town}",
+      "say": [
+        "You! From the keeper's hens. I've work here now, honest work. I said I'd ask next time, didn't I? Thank you."
+      ],
+      "replies": [
+        {
+          "say": "Glad to see it.",
+          "i_say": "I'm glad. Truly.",
+          "then": "meet"
+        }
+      ]
+    },
+    "heard": {
+      "do": "talk",
+      "who": "asker",
+      "speaks_up": true,
+      "goal": "Speak to {asker}",
+      "say": [
+        "Word came up the road ahead of you. A man killed at the keeper's, over a hen. That was you, was it?"
+      ],
+      "replies": [
+        {
+          "say": "He swung first.",
+          "i_say": "He swung at me first.",
+          "then": "meet"
+        },
+        {
+          "say": "It was.",
+          "i_say": "It was me. I won't pretend otherwise.",
+          "then": "meet"
+        }
+      ]
     },
     "meet": {
       "do": "lesson",
@@ -441,6 +1116,14 @@
       "wait": 240,
       "goal": "Greet somebody in {place:town}",
       "journal": "I said good day to a stranger, and they said it back.",
+      "then": "square"
+    },
+    "square": {
+      "do": "cutscene",
+      "play": "first_hour_square",
+      "at": "town",
+      "near": 48,
+      "goal": "Look around {place:town}",
       "then": "end:arrived"
     }
   },

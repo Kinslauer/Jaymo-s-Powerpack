@@ -97,6 +97,13 @@ is in it. The scene's `result` is the condition `cut=...` for the steps after.
 - It doesn't begin while a place's entrance film is playing for the player, and the film doesn't offer itself while a
   scene is playing. A cast part's `name` overrides a real person's own name on the stage, so leave it out for tale people.
 - The one who speaks is named as they are in play: a player by their character's name, never the account name.
+- `toward` can also be two places, `["yard", "gate"]`: the stage faces along the line from the first to the second, so a
+  stage set at a third place (the ring) still faces as the build does.
+- `ride_to` (a place) and `ride_with` (one of the tale's people): when the scene ends, you're set down that far along,
+  40 blocks short of the place, with them beside you. End the scene in a `dark` so the ride is the time it was dark; the
+  camera cuts home instead of gliding when you're further than 32 blocks from where the last shot was.
+- A lesson step's `show` is the same kind of object (`play`, `at`, `toward`, `cast`): the scene the one teaching plays to
+  show you how, after three misses (`LessonSteps`).
 
 ## From code
 

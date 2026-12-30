@@ -178,6 +178,8 @@ final class TaleCast {
 	private static final Map<Mob, Hold> FETCHING = new IdentityHashMap<>();
 	/** A fetch is over this near the player (blocks). */
 	private static final double FETCHED = 2.5;
+	/** Powers' share that opens a cut on someone ({@code core.Lessons.CUT}). */
+	private static final String CUT = "jaymos:cut";
 
 	private record Hold(ServerPlayer player, int until) {
 	}
@@ -442,11 +444,24 @@ final class TaleCast {
 	private static @Nullable Mob setOut(ServerLevel level, ServerPlayer player, Tales.Run run, String role, JsonObject body, BlockPos ground) {
 		BlockPos at = Construction.standable(level, ground.offset(level.getRandom().nextInt(5) - 2, 0, level.getRandom().nextInt(5) - 2), 3);
 		String character = Tale.string(body, "character", "");
+		// (someone met again elsewhere, as another role: "same_as" the role they were, under the name they had)
+		String as = Tale.string(body, "same_as", "");
+		String name = !as.isEmpty() && run.names.containsKey(as) ? run.names.get(as) : run.names.getOrDefault(role, "");
 		// (one of the recurring cast: the one person, brought: Characters)
-		Mob mob = character.isEmpty() ? spawn(level, run.instance, role, body, run.names.getOrDefault(role, ""), at, false)
+		Mob mob = character.isEmpty() ? spawn(level, run.instance, role, body, name, at, false)
 			: Characters.appear(level, player, run.instance, role, body, character, at);
 		if (mob == null) {
 			return null;
+		}
+		if (!as.isEmpty() && run.names.containsKey(as)) {
+			Tales.each(player, run, r -> r.names.put(role, name));
+		}
+		String cut = Tale.string(body, "cut", "");
+		if (!cut.isEmpty() && net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().get(CUT) instanceof java.util.function.BiConsumer<?, ?> cuts) {
+			// (set out hurt: a cut on that part, for the player to bind: Powers' Lessons.CUT)
+			@SuppressWarnings("unchecked")
+			java.util.function.BiConsumer<LivingEntity, String> opens = (java.util.function.BiConsumer<LivingEntity, String>)cuts;
+			opens.accept(mob, cut);
 		}
 		String id = mob.getUUID().toString();
 		Tales.each(player, run, r -> r.cast.put(role, id));
@@ -916,7 +931,8 @@ final class TaleCast {
 		if (c.fight()) {
 			boolean person = foe instanceof Villager || foe.getType() == EntityTypes.VINDICATOR;
 			double yieldAt = Tale.decimal(step, "yield_at", YIELD_AT);
-			if (step.has("spared") && person && (Downed.isDowned(foe) || foe.getHealth() <= foe.getMaxHealth() * yieldAt)) {
+			// (a beast backs off too, when the step says it may: "yields")
+			if (step.has("spared") && (person || Tale.flag(step, "yields")) && (Downed.isDowned(foe) || foe.getHealth() <= foe.getMaxHealth() * yieldAt)) {
 				foe.setAttached(CAST, c.yielding(now));
 				calm(foe);
 				for (Mob man : men(level, foe, c)) {
