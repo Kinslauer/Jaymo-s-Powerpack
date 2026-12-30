@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-29 23:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-29 23:22). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,8 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4508 your file, and the hearing room (Powers, Kingdoms, 2026-12-30)
+- [ ] #4507 the desks in the Long Hall (Powers, 2026-12-30)
 - [ ] #4506 the lamps in the Well, and the bells (Powers, 2026-12-30)
 - [ ] #4505 the people of the Farwatch's hold (Powers, Kingdoms, 2026-12-30)
 - [ ] #4504 lifts, a light on the floor, and the hall of doors (Powers, 2026-12-30)
@@ -82,9 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4435 the last shot - one shot hidden on you (Powers, Kingdoms, 2026-12-29)
 - [ ] #4434 scout drones - a realm at war sends one after you (Kingdoms, 2026-12-29)
 - [ ] #4433 the shut eye - a charm that keeps other minds out of yours (Powers, Kingdoms, 2026-12-29)
-- [ ] #4432 The Parthenon: a star of wrecks that takes hold of a world (Powers, 2026-12-29)
-- [ ] #4421 past days - days before a Pangaea joining (Powers, 2026-12-29)
-- …and 1691 older ones.
+- …and 1693 older ones.
 
 ## Health
 
