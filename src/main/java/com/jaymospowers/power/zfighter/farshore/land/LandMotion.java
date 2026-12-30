@@ -13,7 +13,9 @@ public enum LandMotion {
 	/** It turns, level, about its middle. */
 	TURNS,
 	/** It leans over one way, then the other. */
-	LEANS;
+	LEANS,
+	/** One swell runs through the real ground, once, lifting its own blocks as it goes by ({@link LandPiece.Ground}). */
+	ROLLS;
 
 	/** How long it takes to get going (ticks). */
 	private static final double GATHERS = 40.0;

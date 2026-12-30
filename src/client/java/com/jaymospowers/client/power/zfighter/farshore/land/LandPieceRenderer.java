@@ -1,6 +1,7 @@
 package com.jaymospowers.client.power.zfighter.farshore.land;
 
 import com.jaymospowers.client.MotionSettings;
+import com.jaymospowers.power.zfighter.farshore.land.LandMotion;
 import com.jaymospowers.power.zfighter.farshore.land.LandPiece;
 import com.jaymospowers.power.zfighter.farshore.land.LandShape;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -20,7 +21,10 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Draws land that moves ({@link LandPiece}), each block where its column is this frame, and turns the view of whoever's riding one that turns.
@@ -37,12 +41,21 @@ public final class LandPieceRenderer extends EntityRenderer<LandPiece, LandPiece
 		LandPiece.Pose pose;
 		LandShape shape;
 		List<MovingBlockRenderState> blocks = List.of();
+		/** (a swell through real ground) Its blocks as they are this frame, in place of all that. */
+		@Nullable List<Risen> risen;
+	}
+
+	/** A block of the real ground, and where it has been lifted to, from the middle of the piece. */
+	private record Risen(MovingBlockRenderState block, double x, double y, double z) {
 	}
 
 	/** The blocks of the piece last drawn, kept between frames. */
 	private LandShape of;
 	private int by, lit;
 	private List<MovingBlockRenderState> blocks = List.of();
+	/** The swell last drawn, and the blocks of the world it has lifted so far. */
+	private @Nullable LandPiece ground;
+	private final it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<MovingBlockRenderState> found = new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<>();
 
 	private LandPieceRenderer(EntityRendererProvider.Context context) {
 		super(context);
@@ -73,6 +86,10 @@ public final class LandPieceRenderer extends EntityRenderer<LandPiece, LandPiece
 		super.extractRenderState(piece, state, partial);
 		state.shape = piece.shape();
 		state.pose = piece.pose(piece.drawn(partial));
+		state.risen = piece.motion() == LandMotion.ROLLS ? this.risen(piece, state.shape, state.pose) : null;
+		if (state.risen != null) {
+			return;
+		}
 		if (this.of != state.shape || this.by != piece.getId() || Math.abs(piece.tickCount - this.lit) >= LIT_EVERY) {
 			this.of = state.shape;
 			this.by = piece.getId();
@@ -81,6 +98,55 @@ public final class LandPieceRenderer extends EntityRenderer<LandPiece, LandPiece
 		}
 		state.blocks = this.blocks;
 		turnsView(partial);
+	}
+
+	/** The ground a swell has under it now: each column's top block, and as many under it as its lower neighbours leave bare. */
+	private List<Risen> risen(LandPiece piece, LandShape shape, LandPiece.Pose pose) {
+		List<Risen> out = new ArrayList<>();
+		if (!(piece.level() instanceof ClientLevel level)) {
+			return out;
+		}
+		if (this.ground != piece) {
+			this.ground = piece;
+			this.found.clear();
+		}
+		for (int x = 0; x < shape.wide; x++) {
+			for (int z = 0; z < shape.across; z++) {
+				double lift = pose.lift(x, z);
+				if (lift < LandPiece.SHOWS) {
+					continue;
+				}
+				double top = shape.top(x, z) + lift, low = shape.top(x, z);
+				for (int side = 0; side < 4; side++) {
+					int nx = x + (side == 0 ? 1 : side == 1 ? -1 : 0), nz = z + (side == 2 ? 1 : side == 3 ? -1 : 0);
+					if (shape.has(nx, nz)) {
+						low = Math.min(low, shape.top(nx, nz) + pose.lift(nx, nz));
+					}
+				}
+				// (never deeper than it's lifted: under that the real ground is still there to be seen)
+				int deep = Math.clamp((int) Math.ceil(Math.min(top - low, lift)), 1, 6);
+				Vec3 at = pose.world(x + 0.5 - shape.wide * 0.5, 0.0, z + 0.5 - shape.across * 0.5);
+				for (int k = 1; k <= deep; k++) {
+					BlockPos pos = BlockPos.containing(at.x, piece.getY() + shape.top(x, z) - k + 0.5, at.z);
+					MovingBlockRenderState block = this.found.get(pos.asLong());
+					if (block == null) {
+						block = new MovingBlockRenderState();
+						block.blockState = level.getBlockState(pos);
+						// (lit as the open air over it is: in the ground it would be black)
+						block.blockPos = pos.above(k + 1);
+						block.randomSeedPos = pos;
+						block.biome = level.getBiome(pos);
+						block.cardinalLighting = level.cardinalLighting();
+						block.lightEngine = level.getLightEngine();
+						this.found.put(pos.asLong(), block);
+					}
+					if (block.blockState.getRenderShape() == RenderShape.MODEL) {
+						out.add(new Risen(block, pos.getX() - piece.getX(), top - k, pos.getZ() - piece.getZ()));
+					}
+				}
+			}
+		}
+		return out;
 	}
 
 	private static List<MovingBlockRenderState> blocks(LandPiece piece) {
@@ -120,6 +186,16 @@ public final class LandPieceRenderer extends EntityRenderer<LandPiece, LandPiece
 
 	@Override
 	public void submit(State state, PoseStack stack, SubmitNodeCollector collector, CameraRenderState camera) {
+		if (state.risen != null) {
+			for (Risen r : state.risen) {
+				stack.pushPose();
+				stack.translate(r.x, r.y, r.z);
+				collector.submitMovingBlock(stack, r.block, state.outlineColor);
+				stack.popPose();
+			}
+			super.submit(state, stack, collector, camera);
+			return;
+		}
 		stack.pushPose();
 		stack.translate(0.0, state.pose.up(), 0.0);
 		stack.rotateDegrees(Axis.YP, (float) Math.toDegrees(state.pose.turn));
@@ -128,7 +204,7 @@ public final class LandPieceRenderer extends EntityRenderer<LandPiece, LandPiece
 		for (int i = 0; i < state.blocks.size(); i++) {
 			LandShape.Cell cell = state.shape.cells.get(i);
 			stack.pushPose();
-			stack.translate(cell.x(), cell.y() + state.pose.lift(cell.x()), cell.z());
+			stack.translate(cell.x(), cell.y() + state.pose.lift(cell.x(), cell.z()), cell.z());
 			collector.submitMovingBlock(stack, state.blocks.get(i), state.outlineColor);
 			stack.popPose();
 		}

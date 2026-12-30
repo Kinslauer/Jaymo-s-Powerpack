@@ -26,13 +26,22 @@ public final class LandShape {
 	}
 
 	/** How high the top of column {@code x}, {@code z} is. */
-	int top(int x, int z) {
+	public int top(int x, int z) {
 		return this.tops[x * this.across + z];
 	}
 
 	/** Whether there's a column there at all. */
-	boolean has(int x, int z) {
+	public boolean has(int x, int z) {
 		return x >= 0 && z >= 0 && x < this.wide && z < this.across;
+	}
+
+	/** Real ground, {@code tops} high; its blocks are the world's own, so none are kept. */
+	static LandShape ground(int wide, int across, byte[] tops) {
+		LandShape shape = new LandShape(wide, across);
+		for (int i = 0; i < shape.tops.length && i < tops.length; i++) {
+			shape.tops[i] = tops[i];
+		}
+		return shape;
 	}
 
 	/** Hide with a rib along one side: something flat to stand on, a step to jump, and a wall to walk into. */

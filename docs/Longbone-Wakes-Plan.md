@@ -21,7 +21,7 @@ dragon's bones protruding", and settled on **Longbone**, on the Far Shore ("yes 
 |---|---|---|
 | **1** | The dig, the breathing hill, the click, the eye, talk before and after, the replay | Built, not played |
 | 2 | Moving land on a small test piece: two players stand on it and turn with it | Built (`farshore/land/`, ops: `/movingland`), ridden by pigs in game tests; no player on it yet |
-| 3 | The run along its back, ahead of a swell in the ground | |
+| 3 | The run along its back, ahead of a swell in the ground | Started: swells through the real ground (`ShoreSwell`), a low one with each heartbeat, and a tall one to run from as a trial (`/farshore dig run`). What starts the run, and where it ends, is still to be settled |
 | 4 | The hand: it closes round you to keep the rocks off, and what lived in the wound comes | |
 | 5 | The splinter: Wendle's broken bit, got out with Longbone's help | |
 | 6 | From space: the whole world turns over | |

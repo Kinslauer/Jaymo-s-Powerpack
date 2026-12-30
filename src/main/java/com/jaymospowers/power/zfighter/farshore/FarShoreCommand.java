@@ -46,6 +46,8 @@ final class FarShoreCommand {
 					c.getSource().sendSuccess(() -> Component.literal("Longbone has never woken."), true);
 					return 1;
 				}))
+				.then(Commands.literal("swell").executes(c -> swell(c.getSource(), false)))
+				.then(Commands.literal("run").executes(c -> swell(c.getSource(), true)))
 				.then(Commands.literal("lay").executes(c -> {
 					LongboneDig.layAnyway();
 					c.getSource().sendSuccess(() -> Component.literal("Longbone's dig is laid over whatever stands there, while somebody's near enough for it to be loaded."), true);
@@ -66,6 +68,15 @@ final class FarShoreCommand {
 				c.getSource().sendSuccess(() -> Component.literal("The tear is open, and stays open."), true);
 				return 1;
 			})));
+	}
+
+	/** A swell through Longbone's hide, now: a heartbeat's, or ({@code chase}) one to run from, from behind the way you look. */
+	private static int swell(CommandSourceStack source, boolean chase) throws CommandSyntaxException {
+		if (ShoreSwell.now(source.getPlayerOrException(), chase)) {
+			return 1;
+		}
+		source.sendFailure(Component.literal("Stand on Longbone's bare hide first, away from the camps."));
+		return 0;
 	}
 
 	/** Onto the deck of the Farwatch's post out there. */

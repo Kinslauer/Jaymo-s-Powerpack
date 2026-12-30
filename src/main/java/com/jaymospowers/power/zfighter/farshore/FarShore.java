@@ -90,6 +90,7 @@ public final class FarShore {
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, JaymosPowers.id("far_shore"), ShoreGenerator.CODEC);
 		TwainWeight.init();
 		ShoreWeather.init();
+		ShoreSwell.init();
 		ShoreCradle.init();
 		ShoreBladder.init();
 		com.jaymospowers.power.zfighter.farshore.town.ShoreFolk.init();
