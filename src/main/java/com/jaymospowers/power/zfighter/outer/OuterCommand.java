@@ -40,7 +40,7 @@ final class OuterCommand {
 		ServerLevel level = Outer.level(source.getServer());
 		for (OuterWorld world : OuterWorld.values()) {
 			if (level != null && world.key.equals(key)) {
-				BlockPos at = world.landing(level.getSeed(), world.middle(), 0);
+				BlockPos at = Outer.down(level, world, 0);
 				player.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, java.util.Set.of(), player.getYRot(), player.getXRot(), true);
 				return 1;
 			}

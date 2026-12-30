@@ -36,3 +36,5 @@ same planets, ships and trouble; pods pay fuel for lift-off and boost only.
    air), each with its own colours, rock and biome, and seven strange worlds. In the same level, after the first seventeen.
 5. **Weather** (`outer/OuterWeather`): by the clock alone, so both sides and both players have the same; a spell in about half the spans of
    9,000 ticks. Heat goes through `breath/Heat`, cold through `breath/BreathCompat`. Op tests: `/uncharted go|weather|find`.
+6. **Ten peoples** (`outer/OuterPeople`, `OuterTowns`, `OuterFolk`, `OuterFolks`, `OuterFolkTalk`): one to a world, towns laid with the land,
+   people out while somebody's near (never saved), the talk window, trade and mending. Shapes and skins: `tools/gen_outer_folk.py`.

@@ -55,6 +55,31 @@ public final class OuterTests {
 	}
 
 	@GameTest
+	public void eachPeopleHasATownAndATrade(final GameTestHelper helper) {
+		for (final OuterPeople people : OuterPeople.values()) {
+			for (final long seed : new long[] {1L, 90210L, -77L}) {
+				final OuterLand land = OuterLand.of(people.home, seed);
+				final OuterTowns.Town town = land.towns().near(people.home.middle(), 0);
+				check(helper, town != null && Math.hypot(town.x() - people.home.middle(), town.z()) < 900.0, "%s should have a town near where ships come down, not %s", people, town);
+				for (int i = 0; i < 8; i++) {
+					check(helper, land.ground(town.house(i)[0], town.house(i)[1]) == town.y() && land.top(town.house(i)[0], town.house(i)[1]) == town.y(), "%s: level, dry ground under house %s", people, i);
+				}
+				check(helper, land.towns().spots(town).size() == 9 && land.towns().in(town.x(), town.z()), "%s should have nine places", people);
+			}
+			for (final OuterFolkTalk.Sold one : OuterFolkTalk.sells(people)) {
+				check(helper, !one.stack().isEmpty(), "%s sell %s, which isn't anything", people, one);
+			}
+			for (final OuterFolkTalk.Sold one : OuterFolkTalk.wants(people)) {
+				check(helper, !one.stack().isEmpty(), "%s want %s, which isn't anything", people, one);
+			}
+			final OuterFolk folk = OuterFolk.TYPE.create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.EVENT);
+			folk.be(people, 5, "guard", "", net.minecraft.network.chat.Component.literal(people.name(5)));
+			check(helper, folk.people() == people && folk.look() == 2, "%s should be one of theirs, not %s", folk, folk.people());
+		}
+		helper.succeed();
+	}
+
+	@GameTest
 	public void eachHasWeatherThatComesAndGoes(final GameTestHelper helper) {
 		for (final OuterWorld one : OuterWorld.values()) {
 			int clear = 0, full = 0;

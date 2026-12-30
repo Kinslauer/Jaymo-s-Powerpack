@@ -93,6 +93,10 @@ final class OuterRuins {
 
 	/** Whether one of them has ({@code x}, {@code z}): nothing else grows there. */
 	boolean on(int x, int z) {
+		if (this.land.towns() != null && this.land.towns().in(x, z)) {
+			// (nor in a town)
+			return true;
+		}
 		int cx = Math.floorDiv(x, APART), cz = Math.floorDiv(z, APART);
 		int[] middle = middle(cx, cz);
 		if (middle == null) {
@@ -106,6 +110,9 @@ final class OuterRuins {
 	private @Nullable Ruin ruin(int cx, int cz) {
 		int[] middle = middle(cx, cz);
 		if (middle == null) {
+			return null;
+		}
+		if (this.land.towns() != null && this.land.towns().at(middle[0], middle[1]) != null) {
 			return null;
 		}
 		int x = middle[0], z = middle[1], low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;

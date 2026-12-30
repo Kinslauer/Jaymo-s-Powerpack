@@ -35,6 +35,7 @@ class OuterLand extends OuterNoise {
 	final int look;
 	private final long from;
 	private final OuterRuins ruins;
+	private final @org.jspecify.annotations.Nullable OuterTowns towns;
 
 	OuterLand(OuterWorld world, long seed) {
 		super(seed ^ (world.ordinal() + 101) * 0x9E3779B97F4A7C15L);
@@ -43,6 +44,7 @@ class OuterLand extends OuterNoise {
 		this.look = world.look;
 		this.from = seed;
 		this.ruins = new OuterRuins(this);
+		this.towns = OuterTowns.of(this);
 	}
 
 	/** {@code world}'s land for the world seed {@code seed}. */
@@ -67,8 +69,29 @@ class OuterLand extends OuterNoise {
 
 	// ---------------------------------------------------------------- how high
 
+	/** Its settlements, or null where nobody lives. */
+	@org.jspecify.annotations.Nullable OuterTowns towns() {
+		return this.towns;
+	}
+
 	/** The top block of the ground at a place. */
-	int ground(int x, int z) {
+	final int ground(int x, int z) {
+		int raw = this.raw(x, z);
+		return this.towns == null ? raw : this.towns.level(x, z, raw);
+	}
+
+	/** Whether a town could stand round there: no fire, no pool and no river under it. */
+	boolean settles(int x, int z) {
+		return switch (this.kind) {
+			case VOLCANIC -> this.cone(x, z) == null && this.raw(x, z) > SEA + 2;
+			case DESERT -> this.pool(x, z) == null || this.pool(x, z)[0] > 5.0;
+			case MESA -> this.canyon(x, z) > 0.99;
+			default -> true;
+		};
+	}
+
+	/** The same as the land has it by itself, with nobody living there. */
+	int raw(int x, int z) {
 		return switch (this.kind) {
 			case ICE -> this.ice(x, z);
 			case DESERT -> this.desert(x, z);
@@ -293,6 +316,9 @@ class OuterLand extends OuterNoise {
 			this.ores(pen);
 			this.stands(pen);
 			this.ruins.lay(pen);
+			if (this.towns != null) {
+				this.towns.lay(pen);
+			}
 			for (int s = 0; s < sections.length; s++) {
 				sections[s].fillBiomesFromNoise(biomes, chunk.getPos().getMinBlockX() >> 2, chunk.getMinSectionY() + s << 2, chunk.getPos().getMinBlockZ() >> 2);
 			}
@@ -470,7 +496,7 @@ class OuterLand extends OuterNoise {
 			}
 			case VOLCANIC -> {
 				double[] cone = this.cone(x, z);
-				if (cone != null && cone[0] < mouth(cone)) {
+				if (cone != null && cone[0] < mouth(cone) && !bare) {
 					for (int y = top + 1; y <= this.fire(cone); y++) {
 						pen.set(x, y, z, LAVA);
 					}
