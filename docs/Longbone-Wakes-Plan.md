@@ -50,7 +50,7 @@ a drill and a great many biscuits, because Wendle had worked out what the marrow
 count, Tatter to carry, and Kerrec because somebody had said there were bones. They had been drilling for nine days when the hill behind the
 camp opened its eye. Nobody has worked out what to say to it. The end of Wendle's drill is still in there.
 
-This paragraph is only here: the live vault drive wasn't connected, so it isn't in `Lore.md` yet. **It needs Andy's yes.**
+Andy approved it as written on 2026-12-30. It stands in the live vault's `Lore.md`.
 
 ## Confirmed and not checked
 - **Confirmed:** what the game tests cover (`LongboneDigTests`, `CutsceneTests.longboneWakesPlaysToItsEnd`): the land's shape on four seeds, the
