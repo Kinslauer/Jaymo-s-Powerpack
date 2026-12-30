@@ -424,9 +424,75 @@ def visored():
     return [shell(z), Cube("head", (-3.5, -5, -4.85), (7, 1.5, 0.5), glass)]
 
 
+def wide_brim():
+    """A felt hat pushed down to the brow, the face showing: a tall crown pinched at the front, a band in the secondary
+    colour with a buckle, and a wide brim that rolls up at the sides and dips before and behind."""
+    def crown(face, x, y, w, h):
+        if face == "bottom":
+            return None
+        if face == "top":
+            return d(P, MID - 10)
+        if y >= h - 3:  # the band
+            if face == "front" and x in (w // 2 - 1, w // 2):
+                return d(T, LIT if y == h - 3 else SHADE if y == h - 1 else MID)
+            return d(S, LIT if y == h - 3 else MID if y == h - 2 else DARK)
+        if y == h - 4:
+            return d(P, SHADE)
+        return d(P, LIT if y == 0 else MID)
+
+    def peak(face, x, y, w, h):
+        if face == "top":
+            # the crease along the crown, deepest in the middle, and the two pinches at the front
+            mid = abs(x - (w - 1) / 2)
+            if mid < 1:
+                return d(P, DARK)
+            if mid < 2:
+                return d(P, SHADE)
+            return d(P, HI if mid > w / 2 - 1.5 else LIT)
+        if face == "front" and x in (1, 2, w - 3, w - 2) and y >= 1:
+            return d(P, SHADE if x in (1, w - 2) else DARK)  # the pinches
+        return d(P, HI if y == 0 else LIT if y == 1 else MID)
+
+    def ridge(face, x, y, w, h):
+        return d(P, HI if face == "top" or y == 0 else MID)
+
+    def brim(face, x, y, w, h):
+        if face == "bottom":
+            return d(P, DARK)
+        if face == "top":
+            edge = min(y, h - 1 - y)
+            return d(P, HI if edge == 0 else SHADE if edge == 1 else MID + 6)  # a stitched edge before and behind
+        return d(P, LIT)
+
+    def roll(outside):
+        """A side of the brim, rolled up; outside: which way its free edge points."""
+        def paint(face, x, y, w, h):
+            if face == "bottom":
+                return d(P, DARK)
+            if face == "top":
+                k = (w - 1 - x) if outside == "left" else x
+                edge = min(k, y, h - 1 - y)
+                return d(P, HI if edge == 0 else SHADE if edge == 1 else MID)
+            return d(P, LIT)
+        return paint
+
+    # the whole hat tips a little forward over the brow
+    hat = Group("hat_felt", (0, -6, 0), (4, 0, 0))
+    right = Group("brim_right", (-5, -6, 0), (0, 0, 24), hat)
+    left = Group("brim_left", (5, -6, 0), (0, 0, -24), hat)
+    return [Cube("head", (-4, -9, -4), (8, 3, 8), crown, 0.75, hat),
+            Cube("head", (-3.5, -11.5, -4), (7, 2.5, 8), peak, 0.45, hat),
+            Cube("head", (-3, -12.5, -3), (1.5, 0.5, 6), ridge, 0.1, hat),
+            Cube("head", (1.5, -12.5, -3), (1.5, 0.5, 6), ridge, 0.1, hat),
+            Cube("head", (-5, -6, -8), (10, 0.5, 16), brim, 0.0, hat),
+            Cube("head", (-8, -6, -7), (3, 0.5, 14), roll("right"), 0.0, right),
+            Cube("head", (5, -6, -7), (3, 0.5, 14), roll("left"), 0.0, left)]
+
+
 MASKS = {"half_mask": half_mask, "full_mask": full_mask, "hood": hood, "helmet": helmet, "goggles": goggles,
          "web_mask": web_mask, "ash_veil": ash_veil, "headband": headband, "peaked_hood": peaked_hood,
-         "domino": domino, "masquerade": masquerade, "scarf": scarf, "cowl": cowl, "skull": skull, "visored": visored}
+         "domino": domino, "masquerade": masquerade, "scarf": scarf, "cowl": cowl, "skull": skull, "visored": visored,
+         "wide_brim": wide_brim}
 
 _T = {P: (60, 70, 150), S: (230, 230, 232), T: (214, 160, 50), F: (255, 255, 255)}
 LOOKS = [("bodysuit", n, _T) for n in MASKS]
