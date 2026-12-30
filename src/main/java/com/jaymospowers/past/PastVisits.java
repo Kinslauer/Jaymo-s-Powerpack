@@ -271,8 +271,12 @@ public final class PastVisits {
 
 	/** A gate to {@code day} opens at {@code near}, in front of {@code player}: anybody can follow through it. False as for {@link #go}. */
 	public static boolean gate(ServerPlayer player, ArsenalStanding.End near, int day) {
+		return gate(player, near, day, want(player, day));
+	}
+
+	/** The same, coming out by {@code want} (at that day's own heights). */
+	static boolean gate(ServerPlayer player, ArsenalStanding.End near, int day, @Nullable Vec3 want) {
 		MinecraftServer server = player.level().getServer();
-		Vec3 want = want(player, day);
 		int slot = want == null ? -1 : open(server, there(day));
 		if (slot < 0) {
 			return false;

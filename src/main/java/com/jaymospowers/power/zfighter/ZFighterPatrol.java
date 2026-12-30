@@ -324,6 +324,24 @@ public final class ZFighterPatrol {
 		return player.getAttached(MEMBER) != null;
 	}
 
+	/** The rank (0 Rookie to 4 Commander) {@code player} goes by, held back to what the world tiers allow; -1 if they're not one of the Patrol. */
+	public static int standing(Player player) {
+		Member member = player.getAttached(MEMBER);
+		return member == null ? -1 : rank(player, member.arrests());
+	}
+
+	/** The arrests {@code player} has made, closed cases counted with them. */
+	public static int arrests(Player player) {
+		Member member = player.getAttached(MEMBER);
+		return member == null ? 0 : member.arrests();
+	}
+
+	/** How many the rank after {@code player}'s takes, or 0 if there's none. */
+	public static int nextRank(Player player) {
+		int rank = standing(player);
+		return rank < 0 || rank + 1 >= RANKS.length ? 0 : RANKS[rank + 1];
+	}
+
 	/** The rank (0: Rookie) an officer with {@code arrests} holds. */
 	static int rank(int arrests) {
 		int rank = 0;
@@ -1314,18 +1332,13 @@ public final class ZFighterPatrol {
 	 * too (an arrest for a realm is paid by the realm). A new rank is announced.
 	 */
 	static void countArrest(ServerPlayer owner, Component name, boolean pay) {
-		ServerLevel level = owner.level();
-		Member member = owner.getAttachedOrElse(MEMBER, new Member(0, 0L));
+		Member member = owner.getAttachedOrElse(MEMBER, new Member(0, 0L)), now = new Member(member.arrests() + 1, member.fuelled());
 		int was = rank(owner, member.arrests());
-		Member now = new Member(member.arrests() + 1, member.fuelled());
 		owner.setAttached(MEMBER, now);
 		if (pay) {
 			ZFighterSagas.paySilver(owner, bounty(was)); // (0.20.0) the bounty is silver coins
 		}
-		int tp = (int)Math.round(BOUNTY_TP * (1.0 + RANK_PAYS * was));
-		if (Powers.has(owner, ZFighterPower.INSTANCE)) {
-			ZFighterTraining.grant(owner, tp);
-		}
+		trains(owner, was);
 		if (pay) {
 			owner.sendSystemMessage(Component.translatable("message.jaymospowers.patrol.arrest", name, KingdomsMoney.text(owner, KingdomsMoney.worth(bounty(was))), now.arrests())
 				.withStyle(ChatFormatting.AQUA));
@@ -1337,11 +1350,42 @@ public final class ZFighterPatrol {
 			// (0.18.54) the arrests are enough for the next rank; the deeds are not
 			owner.sendSystemMessage(Component.translatable("message.jaymospowers.patrol.held_back", rankName(rank(now.arrests()))).withStyle(ChatFormatting.GRAY));
 		}
+		if (promotes(owner, was, rank)) {
+			owner.sendSystemMessage(Component.translatable("message.jaymospowers.patrol.promoted", rankName(rank)).withStyle(ChatFormatting.GOLD));
+		}
+	}
+
+	private static void trains(ServerPlayer owner, int rank) {
+		if (Powers.has(owner, ZFighterPower.INSTANCE)) {
+			ZFighterTraining.grant(owner, (int)Math.round(BOUNTY_TP * (1.0 + RANK_PAYS * rank)));
+		}
+	}
+
+	/** {@code owner}, who was of rank {@code was}, is dressed for {@code rank}; whether that's a promotion. */
+	private static boolean promotes(ServerPlayer owner, int was, int rank) {
 		PatrolDress.keepUp(owner, rank);
 		if (rank > was) {
-			owner.sendSystemMessage(Component.translatable("message.jaymospowers.patrol.promoted", rankName(rank)).withStyle(ChatFormatting.GOLD));
-			level.playSound(null, owner.getX(), owner.getY(), owner.getZ(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0F, 1.0F);
+			owner.level().playSound(null, owner.getX(), owner.getY(), owner.getZ(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0F, 1.0F);
 		}
+		return rank > was;
+	}
+
+	/**
+	 * {@code player} has closed one of the Farwatch's cases ({@code past.Cases}): for one of the Patrol it counts toward their rank as an arrest does, and
+	 * is paid. What to tell them, or null if they're not of the Patrol.
+	 */
+	public static @Nullable Component caseClosed(ServerPlayer player) {
+		Member member = player.getAttached(MEMBER);
+		if (member == null) {
+			return null;
+		}
+		int was = rank(player, member.arrests()), many = member.arrests() + 1;
+		player.setAttached(MEMBER, new Member(many, member.fuelled()));
+		ZFighterSagas.paySilver(player, bounty(was));
+		trains(player, was);
+		int rank = rank(player, many), next = nextRank(player);
+		return promotes(player, was, rank) ? Component.translatable("message.jaymospowers.case.patrol.promoted", rankName(rank))
+			: next > many ? Component.translatable("message.jaymospowers.case.patrol", many, next, rankName(rank + 1)) : Component.translatable("message.jaymospowers.case.patrol.closed");
 	}
 
 	// ---------------------------------------------------------------- (0.18.55) the skip writ (farworld/PatrolWrit)

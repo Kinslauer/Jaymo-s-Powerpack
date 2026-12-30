@@ -1,6 +1,7 @@
 package com.jaymospowers.past;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.power.zfighter.ZFighterPatrol;
 import com.jaymospowers.power.zfighter.farwatch.FarwatchJoining;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
@@ -45,7 +46,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 
 /**
- * The room off the Farwatch's hall where they keep their cases ({@link Cases}): a board across its end wall, and a desk with their name over it
+ * The room off the Farwatch's hall where they and their Patrol keep their cases ({@link Cases}): a board across its end wall, and a desk with their name over it
  * for each player who's one of them. It's built onto the rock the first time somebody's in it, on worlds where the rock stood before the room
  * too, and never touched again but to set a desk for somebody new.
  */
@@ -56,11 +57,21 @@ public final class CaseRoom {
 			ComponentSerialization.STREAM_CODEC, Entry::text, Entry::new);
 	}
 
-	/** Server to player: the board, the case they're on, how many they've closed, and how many the next promotion takes (0: there's none). */
-	public record Board(int closed, int rank, int next, Optional<Entry> on, List<Entry> board) implements CustomPacketPayload {
+	/** One of the Patrol's own standing: their rank, their arrests and closed cases together, and how many the next rank takes (0: there's none). */
+	public record Service(int rank, int arrests, int next) {
+		static final StreamCodec<RegistryFriendlyByteBuf, Service> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Service::rank, ByteBufCodecs.VAR_INT, Service::arrests,
+			ByteBufCodecs.VAR_INT, Service::next, Service::new);
+	}
+
+	/**
+	 * Server to player: the board, the case they're on, how many they've closed, and how many the next promotion takes (0: there's none); whether they're
+	 * one of the Farwatch, what they are in the Patrol, and whether a gate can be stood up to the case they're on.
+	 */
+	public record Board(int closed, int rank, int next, Optional<Entry> on, List<Entry> board, boolean joined, Optional<Service> patrol, boolean way) implements CustomPacketPayload {
 		public static final Type<Board> TYPE = new Type<>(JaymosPowers.id("case_board"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Board> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Board::closed, ByteBufCodecs.VAR_INT, Board::rank,
-			ByteBufCodecs.VAR_INT, Board::next, ByteBufCodecs.optional(Entry.CODEC), Board::on, Entry.CODEC.apply(ByteBufCodecs.list(8)), Board::board, Board::new);
+			ByteBufCodecs.VAR_INT, Board::next, ByteBufCodecs.optional(Entry.CODEC), Board::on, Entry.CODEC.apply(ByteBufCodecs.list(8)), Board::board,
+			ByteBufCodecs.BOOL, Board::joined, ByteBufCodecs.optional(Service.CODEC), Board::patrol, ByteBufCodecs.BOOL, Board::way, Board::new);
 
 		@Override
 		public Type<Board> type() {
@@ -68,7 +79,7 @@ public final class CaseRoom {
 		}
 	}
 
-	/** Player to server: the one they take off the board, or -1 to put back the one they're on. */
+	/** Player to server: the one they take off the board, -1 to put back the one they're on, or {@link #WAY} for a gate to it. */
 	public record Take(int index) implements CustomPacketPayload {
 		public static final Type<Take> TYPE = new Type<>(JaymosPowers.id("case_take"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Take> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Take::index, Take::new);
@@ -79,6 +90,8 @@ public final class CaseRoom {
 		}
 	}
 
+	/** Asks for a gate to the case they're on ({@link Take}). */
+	public static final int WAY = -2;
 	/** On deep space: whether the room's there, and whose the desks are, in order. */
 	public static final AttachmentType<List<UUID>> DESKS = AttachmentRegistry.create(JaymosPowers.id("farwatch_desks"), b -> b.persistent(UUIDUtil.CODEC.listOf()));
 	/** The room, from the middle of the hall's floor: its walls' near and far ends, and its half width; and its height. */
@@ -99,6 +112,10 @@ public final class CaseRoom {
 		PayloadTypeRegistry.clientboundPlay().register(Board.TYPE, Board.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Take.TYPE, Take.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Take.TYPE, (payload, context) -> {
+			if (payload.index() == WAY) {
+				Cases.way(context.player());
+				return;
+			}
 			Cases.take(context.player(), payload.index());
 			open(context.player());
 		});
@@ -106,8 +123,8 @@ public final class CaseRoom {
 
 	/** {@code player} looks at the board. */
 	public static void open(ServerPlayer player) {
-		if (!FarwatchJoining.joined(player)) {
-			player.sendOverlayMessage(Component.translatable("message.jaymospowers.case.theirs").withStyle(ChatFormatting.GRAY));
+		if (!Cases.may(player)) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.case." + (ZFighterPatrol.member(player) ? "shut" : "theirs")).withStyle(ChatFormatting.GRAY));
 			return;
 		}
 		Cases.board(player).thenAccept(desk -> {
@@ -116,8 +133,14 @@ public final class CaseRoom {
 			}
 			int rank = Cases.rank(desk.closed());
 			ServerPlayNetworking.send(player, new Board(desk.closed(), rank, rank + 1 < Cases.RANKS.length ? Cases.RANKS[rank + 1] : 0,
-				desk.on().map(CaseRoom::entry), desk.board().stream().map(CaseRoom::entry).toList()));
+				desk.on().map(CaseRoom::entry), desk.board().stream().map(CaseRoom::entry).toList(),
+				FarwatchJoining.joined(player), service(player), desk.on().filter(one -> Cases.hasWay(player, one)).isPresent()));
 		});
+	}
+
+	private static Optional<Service> service(ServerPlayer player) {
+		int rank = ZFighterPatrol.standing(player);
+		return rank < 0 ? Optional.empty() : Optional.of(new Service(rank, ZFighterPatrol.arrests(player), ZFighterPatrol.nextRank(player)));
 	}
 
 	private static Entry entry(Cases.Case one) {
