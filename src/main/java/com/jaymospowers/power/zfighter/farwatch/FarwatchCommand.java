@@ -1,6 +1,8 @@
 package com.jaymospowers.power.zfighter.farwatch;
 
 import com.jaymospowers.power.zfighter.SpaceFlight;
+import com.jaymospowers.power.zfighter.farwatch.hold.FarwatchHold;
+import com.jaymospowers.power.zfighter.farwatch.hold.HoldPlan;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -58,6 +60,7 @@ final class FarwatchCommand {
 				player.teleportTo(c.getSource().getServer().getLevel(SpaceFlight.DEEP_SPACE), door.x, door.y, door.z, java.util.Set.of(), 0.0F, 0.0F, true);
 				return 1;
 			}))
+			.then(Commands.literal("hold").executes(c -> FarwatchHold.put(c.getSource().getPlayerOrException(), HoldPlan.door()) ? 1 : 0))
 			.then(Commands.literal("recruit").executes(c -> {
 				if (!com.jaymospowers.power.zfighter.ZFighterPatrol.enlistNow(c.getSource().getPlayerOrException())) {
 					c.getSource().sendFailure(Component.literal("Nobody within 40 blocks has it in them, or there's nowhere to land. Try a bigger town you don't rule."));
