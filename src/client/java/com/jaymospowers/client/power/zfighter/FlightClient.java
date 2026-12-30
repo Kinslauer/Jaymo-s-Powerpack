@@ -35,7 +35,7 @@ import org.jspecify.annotations.Nullable;
  * cockpit drawn over the view, in the climb through the sky bands and out in deep space. The client decides nothing: it draws,
  * and the pod is flown with the game's own keys as any rider's (look to steer, forward the engine, sprint to boost, back to brake;
  * in deep space jump fires, sneak works the beam, strips a wreck or docks). Only the autopilot key ({@link #autoCode()}), the
- * slide key and the jump key are read here. A ring marks where the nose points and a cross the way the ship slides, when they part. In deep space the cockpit marks the world ahead (and points the way to it when
+ * slide key, the jump key and the star map's are read here. A ring marks where the nose points and a cross the way the ship slides, when they part. In deep space the cockpit marks the world ahead (and points the way to it when
  * it is behind you), raiders, a derelict pod, the Patrol post, and the Maw's pull; the pod's surroundings themselves are drawn in
  * the world ({@code PodSpaceClient}).
  */
@@ -46,6 +46,8 @@ public final class FlightClient {
 	private static @Nullable KeyMapping slideKey;
 	/** The jump key, rebindable (default G): held in deep space, the drive winds up and leaps to the world you are set for. */
 	private static @Nullable KeyMapping jumpKey;
+	/** The star map's key, rebindable (default V): opens the map under way, to set the course by it. */
+	private static @Nullable KeyMapping mapKey;
 	/** The power keys, rebindable (default the arrow keys): a point to the engines (up), the guns (left) or the shields (right), or all even again (down). */
 	private static final KeyMapping[] POWER_KEYS = new KeyMapping[4];
 	private static final String[] POWER_NAMES = {"engines", "guns", "shields", "even"};
@@ -73,7 +75,7 @@ public final class FlightClient {
 	static PodFlight.@Nullable State last, prev;
 	/** Ticks since the last state came. */
 	static int age;
-	private static boolean autoWas, slideWas, jumpWas;
+	private static boolean autoWas, slideWas, jumpWas, mapWas;
 	/** Whether the world flown to has been told to the night sky this trip. */
 	private static boolean told;
 	private static int lastNotice = -1, noticeAge = NOTICE_TICKS, noticeId, noticeArg, hitFlash, ticks;
@@ -126,6 +128,10 @@ public final class FlightClient {
 		return InputConstants.Type.KEYBOARD.getOrCreate(jumpCode()).getDisplayName();
 	}
 
+	private static int mapCode() {
+		return mapKey == null ? InputConstants.KEY_V : KeyMappingHelper.getBoundKeyOf(mapKey).getValue();
+	}
+
 	private static int jumpCode() {
 		return jumpKey == null ? InputConstants.KEY_G : KeyMappingHelper.getBoundKeyOf(jumpKey).getValue();
 	}
@@ -136,6 +142,8 @@ public final class FlightClient {
 				com.jaymospowers.client.JaymosPowersClient.CATEGORY));
 		}
 		jumpKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.ship_jump", InputConstants.KEY_G,
+			com.jaymospowers.client.JaymosPowersClient.CATEGORY));
+		mapKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.ship_map", InputConstants.KEY_V,
 			com.jaymospowers.client.JaymosPowersClient.CATEGORY));
 		autoKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.pod_autopilot", InputConstants.KEY_I,
 			com.jaymospowers.client.JaymosPowersClient.CATEGORY));
@@ -165,8 +173,8 @@ public final class FlightClient {
 			}
 			if (state.notice() != lastNotice) {
 				lastNotice = state.notice();
-				if ((state.notice() & 63) != 0) {
-					noticeId = state.notice() & 63;
+				if ((state.notice() & 255) != 0) {
+					noticeId = state.notice() & 255;
 					noticeArg = state.noticeArg();
 					noticeAge = 0;
 				}
@@ -184,7 +192,7 @@ public final class FlightClient {
 		lastNotice = -1;
 		noticeAge = NOTICE_TICKS;
 		hitFlash = 0;
-		slideWas = jumpWas = false;
+		slideWas = jumpWas = mapWas = false;
 		veil = 0.0F;
 		flown = 0;
 	}
@@ -207,7 +215,7 @@ public final class FlightClient {
 		}
 		if ((last.flags() & PodFlight.F_DECK) != 0) {
 			// (somebody else is at the wheel, or nobody)
-			autoWas = slideWas = jumpWas = false;
+			autoWas = slideWas = jumpWas = mapWas = false;
 			powerWas = 0;
 			veil = (last.flags() & PodFlight.F_LEAP) != 0 ? Math.min(1.0F, veil + 1.0F / VEIL_IN) : Math.max(0.0F, veil - 1.0F / VEIL_OUT);
 			return;
@@ -226,6 +234,11 @@ public final class FlightClient {
 			ClientPlayNetworking.send(new PodFlight.Input(0, 0, (auto && !autoWas ? PodFlight.AUTO_KEY : 0) | (slide ? PodFlight.SLIDE_KEY : 0)
 				| (jump ? PodFlight.JUMP_KEY : 0) | pressed));
 		}
+		boolean map = free ? held(mapCode()) : mapWas;
+		if (map && !mapWas && last.phase() == PodFlight.PHASE_SPACE) {
+			ClientPlayNetworking.send(new ZFighterSpace.Command(ZFighterSpace.MAP, 0));
+		}
+		mapWas = map;
 		autoWas = auto;
 		slideWas = slide;
 		jumpWas = jump;
@@ -452,6 +465,7 @@ public final class FlightClient {
 		keys.add(Component.translatable("screen.jaymospowers.pod_flight.key.brake"));
 		keys.add(Component.translatable("screen.jaymospowers.pod_flight.key.slide", InputConstants.Type.KEYBOARD.getOrCreate(slideCode()).getDisplayName()));
 		keys.add(Component.translatable("screen.jaymospowers.pod_flight.key.course", autoName()));
+		keys.add(Component.translatable("screen.jaymospowers.pod_flight.key.map", InputConstants.Type.KEYBOARD.getOrCreate(mapCode()).getDisplayName()));
 		keys.add(Component.translatable("screen.jaymospowers.pod_flight.key.jump", jumpName()));
 		keys.add(Component.translatable("screen.jaymospowers.pod_flight.key.power", keyName(0), keyName(1), keyName(2), keyName(3)));
 		if ((s.flags() & PodFlight.F_CANNON) != 0) {
@@ -507,7 +521,7 @@ public final class FlightClient {
 		}
 	}
 
-	private static Component place(int index) {
+	static Component place(int index) {
 		if (index == PodSpace.SUN_ORE) {
 			return Component.translatable("space.jaymospowers.sun");
 		}

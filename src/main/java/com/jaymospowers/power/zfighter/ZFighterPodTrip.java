@@ -681,7 +681,7 @@ public final class ZFighterPodTrip {
 		if (turned) {
 			trip.dest = from == ZFighterSpace.HOME_INDEX ? ZFighterSpace.MOON : ZFighterSpace.HOME_INDEX;
 		}
-		Vec3 target = SpaceFlight.centre(trip.dest);
+		Vec3 target = SpacePlaces.centre(trip.dest);
 		if (pod == null || space == null || target == null) {
 			beginDescent(player, trip);
 			return;
@@ -1136,6 +1136,10 @@ public final class ZFighterPodTrip {
 			// (gone in the meantime: beginDescent takes it home)
 			return;
 		}
+		if (SpacePlaces.is(trip.dest)) {
+			// (out in deep space: nowhere to come down)
+			return;
+		}
 		ZFighterSpace.Dest dest = ZFighterSpace.DESTS[trip.dest];
 		ServerLevel to = server.getLevel(dest.level());
 		if (to == null) {
@@ -1456,6 +1460,12 @@ public final class ZFighterPodTrip {
 			at = groundAt(sky, new BlockPos(trip.pod.getBlockX(), sky.getMaxY(), trip.pod.getBlockZ()));
 			fuel = trip.fuelLeft();
 		} else {
+			if (SpacePlaces.is(trip.dest)) {
+				// (bound for somewhere out in the dark: set down at home instead)
+				trip.dest = ZFighterSpace.HOME_INDEX;
+				trip.to = null;
+				trip.ground = null;
+			}
 			target(player, trip);
 			level = trip.to == null ? null : server.getLevel(trip.to);
 			at = trip.ground;

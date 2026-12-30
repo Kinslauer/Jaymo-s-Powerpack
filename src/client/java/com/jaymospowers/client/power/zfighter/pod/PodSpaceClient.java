@@ -49,7 +49,7 @@ public final class PodSpaceClient {
 	static final int DUST_REACH = 3;
 	static final float DUST_SIZE = 0.05F, DUST_STREAK = 1.6F;
 	/** Faster than this (blocks a tick) isn't flying: a jump's end, or a snare's. */
-	static final double FASTEST = 14.0;
+	static final double FASTEST = 24.0;
 	/** How fast the dark seems to run past in a jump (blocks a tick), for the streaks. */
 	static final double LEAP_RUSH = 7.0;
 	/** How much longer the streaks are at full boost (times as long again). */

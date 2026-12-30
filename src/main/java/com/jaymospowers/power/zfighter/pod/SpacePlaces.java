@@ -218,6 +218,17 @@ public final class SpacePlaces {
 		return post(index) ? PodSpace.POST_R + 25.0 : is(index) ? at(index).stand() : SpaceFlight.size(index);
 	}
 
+	/** The places {@code player} has marked on the glass, a bit each: those they've been near, and the ways out that anyone can see. */
+	public static int known(ServerPlayer player) {
+		int all = player.isCreative() ? (1 << ALL.size()) - 1 : player.getAttachedOrElse(KNOWN, 0) | OTHERS_KNOWN;
+		return FarShore.open() ? all : all & ~(1 << TEAR | 1 << SHORE_TEAR);
+	}
+
+	/** Whether course {@code index} is a place that {@code player} knows of. */
+	public static boolean knows(ServerPlayer player, int index) {
+		return is(index) && (known(player) & 1 << index - COURSE) != 0;
+	}
+
 	/** {@code player} has it marked on the glass from now on. */
 	public static void know(ServerPlayer player, int place) {
 		player.setAttached(KNOWN, player.getAttachedOrElse(KNOWN, 0) | 1 << place);

@@ -1,0 +1,27 @@
+# One space: the outer dark
+
+Andy (2026-12-29), of a second space mod made for the pack (`farwatch-space`, by Gemini): he wanted a more active outer space and
+sleeker travel. That mod has a space of its own, copies of our planets, its own Patrol and another mod's art, so nothing of it is in
+the pack: what he picked is written new, in Powers, on top of `Space-Travel-Plan.md`. Reason only.
+
+| Choice | Pick (saved 2026-12-29) |
+|---|---|
+| Space | One space, the one we have |
+| Flying | Our ships' handling stays; a smooth cruise is added, and the ship flies itself to a place picked on the star map |
+| Without a ship | Wreath wearers too: the wreath carries them and drains |
+| Planets | New ordinary ones (eight kinds), gas giants to fly into, strange worlds, three more galaxies |
+| Out there | Trader ships, ten new peoples with settlements, trouble to fly into, creatures, a living world |
+| Law | One law: our warrants, but a crime in space needs a witness who lived, and rescues earn some leave |
+| Wreaths | Space fights, a suit for each wreath with signs of our own, a copy of yourself. Not picked: the workshop for shapes of light |
+| Made how | New code and art of our own |
+
+His note: "you should be able to leave the galaxy by flight, not just tears."
+
+Settled with it: no player commands and no chat text; no Ender Dragon needed first; K and G keep what they do; both players see the
+same planets, ships and trouble; pods pay fuel for lift-off and boost only.
+
+## Patches
+
+1. **Smooth cruise** (`pod/PodSpace`): the fast gear opens to nine times cruise and does it softly, and eases off by what the ship can
+   slow by before a world's air. Worlds it will only pass hold it back less. The autopilot sees what stands in the way from far off
+   and goes wide round it (`wayRound`). The star map opens under way (V), and the places out there you know of are on it.
