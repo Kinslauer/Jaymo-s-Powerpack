@@ -138,4 +138,18 @@ public final class SparedLineTests {
 		player.discard();
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aCallCanBeTurnedDownOnce(final GameTestHelper helper) {
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+		SparedLaw.sign(player);
+		check(helper, !SparedRoll.gone(helper.getLevel(), SparedBook.of(player)), "their name should be on the list there is");
+		SparedRoll.goes(player);
+		check(helper, SparedBook.of(player).job.equals("road"), "called up, they have the road to clear");
+		check(helper, !SparedRoll.refuses(player) && SparedBook.of(player).signed, "once is let go");
+		check(helper, SparedRoll.refuses(player) && !SparedBook.of(player).signed && SparedBook.of(player).wanted, "twice isn't");
+		player.discard();
+		helper.succeed();
+	}
 }

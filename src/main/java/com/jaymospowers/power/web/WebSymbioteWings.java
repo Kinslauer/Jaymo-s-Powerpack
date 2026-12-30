@@ -77,11 +77,14 @@ public final class WebSymbioteWings {
 
 	/** Its wings are spread. */
 	public static boolean out(Player player) {
-		return WebSymbiote.isBonded(player) && WebSymbiote.state(player).has(WebSymbioteState.WINGS);
+		return WebSymbiote.isBonded(player) && WebSymbiote.state(player).has(WebSymbioteState.WINGS) || ReefCrown.spread(player);
 	}
 
-	/** The bond is whole and it isn't settling in: it can give you wings. */
+	/** The bond is whole and it isn't settling in: it can give you wings. Whoever has the Reef King's place has them always ({@link ReefCrown}). */
 	public static boolean available(Player player) {
+		if (ReefCrown.has(player)) {
+			return true;
+		}
 		return WebSymbiote.isBonded(player) && !WebSymbioteBond.dormant(player)
 			&& (player.isCreative() || WebSymbiote.state(player).bond() >= WebSymbiote.bulkBond(player));
 	}
@@ -116,12 +119,22 @@ public final class WebSymbioteWings {
 		}
 	}
 
+	/** Spread by {@link ReefCrown}, with no symbiote to ask. */
+	static void opened(ServerPlayer player) {
+		LIVE.put(player.getUUID(), new int[] {0, 0});
+		RECHARGED.put(player.getUUID(), player.level().getGameTime());
+		ServerLevel level = player.level();
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PHANTOM_FLAP, SoundSource.PLAYERS, 1.2F, 0.5F);
+		level.sendParticles(WebSymbiote.dust(1.4F), player.getX(), player.getY() + 1.3, player.getZ(), 24, 0.5, 0.5, 0.5, 0.0);
+	}
+
 	/** Folds them away. */
 	static void fold(ServerPlayer player, boolean sound) {
 		WebSymbioteState state = WebSymbiote.state(player);
 		if (state.has(WebSymbioteState.WINGS)) {
 			WebSymbiote.set(player, state.withFlag(WebSymbioteState.WINGS, false));
 		}
+		ReefCrown.folded(player);
 		LIVE.remove(player.getUUID());
 		RECHARGED.remove(player.getUUID());
 		player.removeAttached(FLAPPED);
@@ -138,11 +151,12 @@ public final class WebSymbioteWings {
 		}
 		recharge(player, live);
 		WebSymbioteState state = WebSymbiote.state(player);
-		if (live[0] >= FLAPS || state.satiety() < FLAP_COST && !player.isCreative()) {
+		boolean free = player.isCreative() || ReefCrown.has(player);
+		if (live[0] >= FLAPS || state.satiety() < FLAP_COST && !free) {
 			return;
 		}
 		live[0]++;
-		if (!player.isCreative()) {
+		if (!free) {
 			WebSymbiote.set(player, state.withSatiety(state.satiety() - FLAP_COST));
 		}
 		ServerLevel level = player.level();
@@ -167,7 +181,7 @@ public final class WebSymbioteWings {
 
 	/** Every tick, for a bonded host: the wings fold when they should, and the fall is never the host's. */
 	static void tick(ServerPlayer player) {
-		if (!WebSymbiote.state(player).has(WebSymbioteState.WINGS)) {
+		if (!WebSymbiote.state(player).has(WebSymbioteState.WINGS) && !ReefCrown.spread(player)) {
 			return;
 		}
 		if (!out(player) || !player.isAlive() || player.isSpectator() || player.isPassenger() || com.jaymospowers.core.WaterTakeOff.ends(player) || WebSymbiote.driving(player)

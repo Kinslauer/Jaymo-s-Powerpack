@@ -1,0 +1,117 @@
+package com.jaymospowers.power.web;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
+
+/** For operators, to try the {@link BlackShell} without waiting for it: {@code /blackshell}. */
+final class ShellCommand {
+	private ShellCommand() {
+	}
+
+	static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+		dispatcher.register(Commands.literal("blackshell").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+			.then(Commands.literal("start").executes(c -> {
+				MinecraftServer server = c.getSource().getServer();
+				server.overworld().removeAttached(BlackShell.FINISHED);
+				if (!BlackShell.here(server)) {
+					BlackShell.comes(server);
+				}
+				return say(c.getSource(), "The black is here. /blackshell shut 100 closes the sky at once.");
+			}))
+			.then(Commands.literal("shut").then(Commands.argument("percent", IntegerArgumentType.integer(0, 100)).executes(c -> {
+				ServerLevel home = c.getSource().getServer().overworld();
+				if (!BlackShell.here(c.getSource().getServer())) {
+					return fail(c.getSource(), "The black isn't here: /blackshell start first.");
+				}
+				int percent = IntegerArgumentType.getInteger(c, "percent");
+				home.setAttached(BlackShell.SINCE, home.getGameTime() - (long) BlackShell.CLOSES * percent / 100);
+				return say(c.getSource(), percent + "% of the sky is shut.");
+			})))
+			.then(Commands.literal("raid").executes(c -> {
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				if (!BlackShell.here(c.getSource().getServer()) || player.level() != c.getSource().getServer().overworld() || ShellNights.raiding()) {
+					return fail(c.getSource(), "Stand on the Overworld with the black here (/blackshell start) and no raid on already.");
+				}
+				return ShellNights.falls(player.level(), player) ? say(c.getSource(), "His drakes are coming down (night " + ShellNights.nights(c.getSource().getServer()) + ").")
+					: fail(c.getSource(), "They found nowhere to come down.");
+			}))
+			.then(Commands.literal("king").executes(c -> {
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				return ShellNights.descends(player.level(), player.position()) ? say(c.getSource(), "He's down.") : fail(c.getSource(), "He found nowhere to stand.");
+			}))
+			.then(Commands.literal("champion").executes(c -> {
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				Mob mob = ShellNights.strongest(player.level(), player.position());
+				if (mob == null) {
+					return fail(c.getSource(), "There's nobody about for him to take.");
+				}
+				ShellNights.crown(player.level(), mob);
+				return say(c.getSource(), mob.getName().getString() + " is his now.");
+			}))
+			.then(Commands.literal("kneel").executes(c -> {
+				// (the nearest King, beaten as if by you; under the shell or on the Reef he can be taken hold of)
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				for (Mob mob : player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(80.0), ReefKing::is)) {
+					if (KingSeized.can(player.level())) {
+						mob.removeAttached(ReefKing.KING);
+						KingSeized.kneel(player.level(), mob);
+						return say(c.getSource(), "He can't stand. Use your hand on him.");
+					}
+				}
+				return fail(c.getSource(), "No King near, or his cage has never been opened (/blackshell start).");
+			}))
+			.then(Commands.literal("crown").executes(c -> {
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				if (ReefCrown.has(player)) {
+					ReefCrown.lose(player);
+					return say(c.getSource(), "You aren't the Reef's King any more.");
+				}
+				ReefCrown.give(player);
+				return say(c.getSource(), "You're the Reef's King.");
+			}))
+			.then(Commands.literal("stop").executes(c -> {
+				BlackShell.breaks(c.getSource().getServer());
+				return say(c.getSource(), "The sky is open.");
+			}))
+			.then(Commands.literal("reset").executes(c -> {
+				ServerLevel home = c.getSource().getServer().overworld();
+				BlackShell.breaks(c.getSource().getServer());
+				home.removeAttached(BlackShell.OPENED);
+				home.removeAttached(BlackShell.FINISHED);
+				return say(c.getSource(), "The cage is shut again, as if nobody had ever been there.");
+			}))
+			.then(Commands.literal("status").executes(c -> status(c.getSource()))));
+	}
+
+	private static int status(CommandSourceStack source) {
+		MinecraftServer server = source.getServer();
+		ServerLevel home = server.overworld();
+		if (BlackShell.here(server)) {
+			Entity champion = ShellNights.championNow(server);
+			return say(source, String.format("%d%% of the sky is shut. Nights of it: %d%s. His champion: %s.", Math.round(BlackShell.over(server) * 100.0F), ShellNights.nights(server),
+				ShellNights.raiding() ? ", and his drakes are down now" : "", champion != null ? champion.getName().getString() : home.hasAttached(ShellNights.CHAMPION) ? "somewhere far off" : "nobody"));
+		}
+		Long comes = home.getAttached(BlackShell.COMES);
+		return say(source, BlackShell.finished(server) ? "The King is finished for good."
+			: comes != null ? String.format("The cage is open. The black gets here in %d minutes of play.", Math.max(0L, (comes - home.getGameTime()) / 1200L))
+			: String.format("The cage is shut. He gets out by himself on day %d; this is day %d.", BlackShell.LATE_DAYS, home.getGameTime() / 24_000L));
+	}
+
+	private static int say(CommandSourceStack source, String words) {
+		source.sendSuccess(() -> Component.literal(words), true);
+		return 1;
+	}
+
+	private static int fail(CommandSourceStack source, String words) {
+		source.sendFailure(Component.literal(words));
+		return 0;
+	}
+}

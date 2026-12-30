@@ -32431,3 +32431,23 @@ Townsfolk on the Overworld now recognize when four worlds have been lost and the
 - When that one stands up to speak they're shot from the rocks to the west. Stand between them and the rocks and you're hit instead, and they live. Each side is sure it was the other. If nobody asks for the talks for twelve days they're held without you, and it goes the same way.
 - Climb to where it came from for a spent case and a trail of prints, and at the end of it is the one who was paid. They shoot at where you were, so keep moving, and give up when they're nearly beaten. What they have to tell, or what they had in their pocket, goes to both leaders.
 - Built and checked by the test server; not played.
+
+## 0.27.57 (2026-12-30): dark noons under the black shell (#4450)
+
+- With Powers' black shell over the sky (the Reef King come for our sun), the light under it goes down with it, by day too, and so does the sky light a shader pack is handed: with the sky all shut, noon is about as dark as midnight.
+- Classes: `DarkNights`, `PowersCompat`.
+- Built; not played.
+
+## 0.27.58 (2026-12-30): The Spared: the Roll calls you up, and gets stolen (#4454)
+
+- Sign the Roll and every few days one of the watch tells you your name's come up: the road's yours to clear, for pay. Turn it down once and it's written down; twice and you're off the list and wanted.
+- A few days after anybody signs, the list is stolen, and whoever has it sells the names. Expect callers outside the city, two at a time, until one of them turns out to have the list. The clerk pays well for it back; the free town burns it, and then nobody's name is on anything.
+- Built and checked by the test server; not played.
+
+## 0.27.59 (2026-12-30): The Spared: the odd reports, the ones under the line, and the Still (#4455)
+
+- Four reports that can't all be true turn up on the board behind the free town's war table as things happen. Read three, show the letter to both leaders, and either can be asked who else was there when the line came down.
+- Let the city's seer into your head (a shut eye keeps them out, so take it off), get the free town's leader to do the same, and then ask both to put on a battle over the crater. Nobody's hurt in it, and most of those below go up to watch.
+- Down the stair on the crater's west side are the ones who've kept the war going, in the faces of people you know from that land, until you hurt them. The eldest holds the Still: step off the line it draws, or your gift goes quiet until somebody cures it.
+- Beaten, the eldest talks, and hands over the Still. There's only the one and it can't be made. Hold it up at somebody gifted and theirs goes quiet, after which it rests ten minutes. The free town's healer knows what wakes a gift.
+- Built and checked by the test server; not played.
