@@ -273,3 +273,29 @@ tasks.matching { it.name == "runGametest" }.configureEach {
 		lastTestWorld.deleteDir()
 	}
 }
+
+// Scratch: a night filmed in a real game window (src/film)
+sourceSets {
+	film {
+		compileClasspath += sourceSets.client.compileClasspath + sourceSets.client.output + sourceSets.main.output
+		runtimeClasspath += sourceSets.client.runtimeClasspath.minus(configurations.localRuntime) + sourceSets.main.runtimeClasspath.minus(configurations.localRuntime) +
+			sourceSets.client.output + sourceSets.main.output + configurations.gametestMods
+	}
+}
+loom {
+	mods {
+		"jaymoskingdoms-film" {
+			sourceSet sourceSets.film
+		}
+	}
+	runs {
+		film {
+			client()
+			name "Film"
+			source sourceSets.film
+			runDir "build/film"
+			vmArg "-Xmx5G"
+			property "fabric.client.gametest"
+		}
+	}
+}

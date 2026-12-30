@@ -1,0 +1,326 @@
+{
+ "title": "The Lantern That Went Out",
+ "aim": "Find out why the light went out",
+ "start": {
+  "by": "written"
+ },
+ "roll": {
+  "fate": [
+   "slain",
+   "joined",
+   "fled"
+  ]
+ },
+ "cast": {
+  "keeper": {
+   "name": [
+    "Ansel Varrow",
+    "Corbin Thale",
+    "Jessop Marle"
+   ],
+   "body": "villager",
+   "job": "none",
+   "at": "inner"
+  },
+  "ward": {
+   "name": [
+    "Nessa",
+    "Maud",
+    "Edda"
+   ],
+   "body": "villager",
+   "job": "none",
+   "female": true,
+   "at": "cottage",
+   "gone": "mark:lantern_ward_lost"
+  }
+ },
+ "places": {
+  "barrow": {
+   "at": "written",
+   "name": "the old barrow"
+  },
+  "inner": {
+   "at": "written",
+   "name": "the lord's mound"
+  },
+  "cottage": {
+   "at": "written",
+   "name": "the keeper's cottage"
+  }
+ },
+ "first": "second_night",
+ "steps": {
+  "second_night": {
+   "do": "vigil",
+   "at": "barrow",
+   "when": "night",
+   "radius": 16,
+   "gap": 8,
+   "apart": true,
+   "goal": "Keep the second night's watch by the light",
+   "unlit": "The lantern on the door stone is out. It wants oil, or a lump of coal, before they come.",
+   "scene_near": {
+    "at": "barrow",
+    "range": 20,
+    "do": [
+     {
+      "op": "item",
+      "item": "minecraft:bread",
+      "name": "Half a loaf in a clean cloth",
+      "at": "barrow",
+      "if": "!mark:lantern_lane"
+     }
+    ]
+   },
+   "lines": [
+    {
+     "say": "The light is where I left it. Somebody has been up by day and wiped the glass.",
+     "play": [
+      {
+       "op": "silence",
+       "ticks": 140,
+       "delay": 50
+      }
+     ]
+    },
+    {
+     "say": "They are quicker to come tonight, and they stand in closer.",
+     "play": [
+      {
+       "op": "bring",
+       "as": "knight",
+       "kind": "jaymoskingdoms:zombie_knight",
+       "count": 3,
+       "how": "rise",
+       "at": "light",
+       "ring": 2.0,
+       "far": 6.5,
+       "every": 20
+      }
+     ]
+    },
+    {
+     "gap": 9,
+     "say": "They have left a place in the row, as wide as one man. It isn't for me.",
+     "play": [
+      {
+       "op": "guards",
+       "who": "+knight",
+       "at": "light"
+      }
+     ]
+    },
+    {
+     "gap": 5,
+     "if": "mark:lantern_ward_walked",
+     "say": "{ward} comes up without stopping, this time.",
+     "play": [
+      {
+       "op": "bring",
+       "as": "ward",
+       "role": "ward",
+       "how": "walk",
+       "at": "light",
+       "ring": 5,
+       "far": 15,
+       "side": 180
+      }
+     ]
+    },
+    {
+     "gap": 9,
+     "say": "The flame drops. All three turn their heads, together, and look down at the town.",
+     "play": [
+      {
+       "op": "lamp",
+       "secs": 65
+      },
+      {
+       "op": "turn",
+       "who": "+knight",
+       "at": "home",
+       "delay": 25
+      },
+      {
+       "op": "turn",
+       "who": "+knight",
+       "at": "light",
+       "delay": 150
+      }
+     ]
+    },
+    {
+     "gap": 9,
+     "say": "It picks up, and they turn back to it. There is one window lit down there. That's all they were looking at."
+    },
+    {
+     "gap": 7,
+     "if": "mark:lantern_ward_walked",
+     "who": "ward",
+     "say": "They don't want him. They don't want any of us. They'd follow a light off a cliff."
+    },
+    {
+     "gap": 5,
+     "say": "It is burning down. It wants oil, or a lump of coal, before it goes."
+    },
+    {
+     "until": "lamp:settled",
+     "wait": 90,
+     "gap": 1,
+     "if": "lamp:dark",
+     "say": "It's out. They stand there a moment in the dark. Then they turn, all three, and set off for the window.",
+     "play": [
+      {
+       "op": "stray",
+       "who": "+knight",
+       "to": "home",
+       "far": 22,
+       "pace": 0.04
+      }
+     ]
+    },
+    {
+     "gap": 1,
+     "if": "lamp:out & !lamp:dark",
+     "say": "It's out on the stone, and lit in my hand. They look at my hand."
+    },
+    {
+     "gap": 5,
+     "if": "lamp:dark",
+     "say": "Any light would turn them. One on the stone. One in my hand."
+    },
+    {
+     "until": "lamp:lit",
+     "wait": 40,
+     "gap": 1,
+     "if": "lamp:relit",
+     "say": "They stop, and look round, and come back up to it as if they had never left.",
+     "play": [
+      {
+       "op": "go",
+       "who": "+knight",
+       "to": "light",
+       "spot": true,
+       "pace": 0.09
+      },
+      {
+       "op": "turn",
+       "who": "+knight",
+       "at": "light"
+      }
+     ]
+    },
+    {
+     "gap": 1,
+     "if": "lamp:dark",
+     "say": "They don't stop. The last of them goes out of sight below the second stone.",
+     "after": 6,
+     "lost": "lost",
+     "play": [
+      {
+       "op": "stray",
+       "who": "+knight",
+       "to": "home",
+       "far": 30,
+       "pace": 0.1
+      }
+     ]
+    },
+    {
+     "gap": 6,
+     "if": "lamp:out",
+     "say": "It has to be burning on the stone again, though. She said the stone."
+    },
+    {
+     "until": "lamp:fed",
+     "wait": 45,
+     "gap": 6,
+     "say": {
+      "?lamp:fed": "The flame stands up tall. They lean in to it, all three, the way grass leans.",
+      "?": "I hold it up until my arm shakes. They don't mind whose arm it is."
+     }
+    },
+    {
+     "gap": 8,
+     "if": "mark:lantern_ward_walked",
+     "who": "ward",
+     "say": "He used to go on and on at me about the wick. I thought he was only fussing."
+    },
+    {
+     "gap": 8,
+     "say": "The hours go over. The window down in the town goes dark. They don't look round.",
+     "play": [
+      {
+       "op": "hours"
+      }
+     ]
+    },
+    {
+     "dawn": true,
+     "wait": 60,
+     "say": "They go down. The one by the empty place goes last, and backwards.",
+     "play": [
+      {
+       "op": "sink",
+       "who": "+knight1"
+      },
+      {
+       "op": "sink",
+       "who": "+knight3",
+       "delay": 40
+      },
+      {
+       "op": "sink",
+       "who": "+knight2",
+       "back": true,
+       "delay": 100
+      }
+     ]
+    },
+    {
+     "gap": 13,
+     "if": "mark:lantern_ward_walked",
+     "who": "ward",
+     "say": "One more."
+    },
+    {
+     "gap": 4,
+     "if": "mark:lantern_ward_walked",
+     "play": [
+      {
+       "op": "off",
+       "who": "+ward"
+      }
+     ]
+    }
+   ],
+   "journal": "Two nights kept. When the light burns low they look about for another. They will follow any light there is.",
+   "then": "kept",
+   "aim": "Keep a light for them, three nights"
+  },
+  "kept": {
+   "do": "wait",
+   "days": [
+    9,
+    9
+   ],
+   "goal": "Kept",
+   "then": "end:done"
+  },
+  "lost": {
+   "do": "wait",
+   "days": [
+    9,
+    9
+   ],
+   "goal": "Lost",
+   "then": "end:done"
+  }
+ },
+ "endings": {
+  "done": {
+   "text": "Done."
+  }
+ }
+}

@@ -1,0 +1,9 @@
+{
+	"schemaVersion": 1,
+	"id": "jaymoskingdoms-film",
+	"version": "1.0.0",
+	"name": "Jaymo's Kingdoms film",
+	"environment": "*",
+	"entrypoints": { "fabric-client-gametest": ["com.jaymoskingdoms.NightShots"] },
+	"depends": { "jaymoskingdoms": "*" }
+}

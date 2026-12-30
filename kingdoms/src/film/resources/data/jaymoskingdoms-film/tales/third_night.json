@@ -1,0 +1,502 @@
+{
+ "title": "The Lantern That Went Out",
+ "aim": "Find out why the light went out",
+ "start": {
+  "by": "written"
+ },
+ "roll": {
+  "fate": [
+   "slain",
+   "joined",
+   "fled"
+  ]
+ },
+ "cast": {
+  "keeper": {
+   "name": [
+    "Ansel Varrow",
+    "Corbin Thale",
+    "Jessop Marle"
+   ],
+   "body": "villager",
+   "job": "none",
+   "at": "inner"
+  },
+  "ward": {
+   "name": [
+    "Nessa",
+    "Maud",
+    "Edda"
+   ],
+   "body": "villager",
+   "job": "none",
+   "female": true,
+   "at": "cottage",
+   "gone": "mark:lantern_ward_lost"
+  }
+ },
+ "places": {
+  "barrow": {
+   "at": "written",
+   "name": "the old barrow"
+  },
+  "inner": {
+   "at": "written",
+   "name": "the lord's mound"
+  },
+  "cottage": {
+   "at": "written",
+   "name": "the keeper's cottage"
+  }
+ },
+ "first": "third_night",
+ "steps": {
+  "third_night": {
+   "do": "vigil",
+   "at": "barrow",
+   "when": "night",
+   "radius": 16,
+   "gap": 8,
+   "apart": true,
+   "goal": "Keep the third night's watch by the light",
+   "unlit": "The lantern on the door stone is out. It wants oil, or a lump of coal, before they come.",
+   "scene_near": {
+    "at": "barrow",
+    "range": 20,
+    "do": [
+     {
+      "op": "item",
+      "item": "minecraft:candle",
+      "name": "A candle end, left on the path",
+      "at": "barrow"
+     }
+    ]
+   },
+   "lines": [
+    {
+     "say": "No wind at all. Down in the town they have put out their lamps, every one, as they were told.",
+     "play": [
+      {
+       "op": "silence",
+       "ticks": 200,
+       "delay": 40
+      }
+     ]
+    },
+    {
+     "say": "The three come up, and stand well back, and leave a way between them.",
+     "play": [
+      {
+       "op": "bring",
+       "as": "knight",
+       "kind": "jaymoskingdoms:zombie_knight",
+       "count": 3,
+       "how": "rise",
+       "at": "light",
+       "ring": 2.9,
+       "far": 6.0,
+       "every": 15
+      }
+     ]
+    },
+    {
+     "gap": 9,
+     "say": "And then he does. There is blue light in his helm, and he walks straight up to mine.",
+     "play": [
+      {
+       "op": "silence",
+       "ticks": 160
+      },
+      {
+       "op": "bring",
+       "as": "lord",
+       "kind": "jaymoskingdoms:revenant",
+       "how": "rise",
+       "at": "light",
+       "ring": 1.7,
+       "far": 7.5
+      }
+     ]
+    },
+    {
+     "gap": 9,
+     "say": "{ward} has come up the hill by herself, with a candle in a jar.",
+     "play": [
+      {
+       "op": "bring",
+       "as": "ward",
+       "role": "ward",
+       "how": "walk",
+       "at": "light",
+       "ring": 5,
+       "far": 16,
+       "side": 180,
+       "holds": "minecraft:candle"
+      }
+     ]
+    },
+    {
+     "gap": 8,
+     "who": "ward",
+     "say": {
+      "?mark:lantern_ward_walked": "That's him, then. The one who swore.",
+      "?": "I know what he told me. The foot of the hill. I've been at the foot of it my whole life."
+     }
+    },
+    {
+     "gap": 7,
+     "if": "fate=joined",
+     "say": {
+      "?mark:lantern_lied": "Somebody else is standing in the mouth of the mound, barefoot, with no helm. He sees her, and steps back out of the light.",
+      "?": "Somebody else is standing in the mouth of the mound, barefoot, with no helm. She looks at him a long time, and says nothing, and neither do I."
+     },
+     "play": [
+      {
+       "op": "bring",
+       "as": "keeper",
+       "role": "keeper",
+       "how": "rise",
+       "at": "light",
+       "ring": 6.5,
+       "far": 6.5,
+       "side": 38
+      },
+      {
+       "op": "turn",
+       "who": "+ward",
+       "at": "+keeper",
+       "if": "!mark:lantern_lied",
+       "delay": 40
+      },
+      {
+       "op": "sink",
+       "who": "+keeper",
+       "here": true,
+       "delay": 190
+      },
+      {
+       "op": "turn",
+       "who": "+ward",
+       "at": "light",
+       "delay": 230
+      }
+     ]
+    },
+    {
+     "gap": 8,
+     "say": "He comes round to my side of it, so near that his mail ticks with the heat, and he holds up one hand to me, flat. I give ground.",
+     "play": [
+      {
+       "op": "go",
+       "who": "+lord",
+       "to": "light",
+       "ring": 1.6,
+       "side": "player"
+      },
+      {
+       "op": "turn",
+       "who": "+lord",
+       "at": "player",
+       "delay": 60
+      },
+      {
+       "op": "turn",
+       "who": "+lord",
+       "at": "light",
+       "delay": 130
+      },
+      {
+       "op": "guards",
+       "who": "+knight",
+       "at": "light"
+      },
+      {
+       "op": "guards",
+       "who": "+lord",
+       "at": "light",
+       "near": 4.4,
+       "delay": 150
+      }
+     ]
+    },
+    {
+     "gap": 9,
+     "say": "And it begins to go down.",
+     "play": [
+      {
+       "op": "lamp",
+       "secs": 75
+      }
+     ]
+    },
+    {
+     "gap": 7,
+     "who": "ward",
+     "say": "He never put his down. Not even to open the door. I thought he was only showing off."
+    },
+    {
+     "gap": 7,
+     "say": "It wants feeding, and he's in the way. They let a lantern pass. Not one on a stone. One in somebody's hand."
+    },
+    {
+     "until": "lamp:settled",
+     "wait": 100,
+     "gap": 1,
+     "if": "lamp:dark",
+     "say": "It's out. He lifts his head. There is not one lamp lit in the whole of the town.",
+     "play": [
+      {
+       "op": "silence",
+       "ticks": 120
+      },
+      {
+       "op": "turn",
+       "who": "+knight",
+       "at": "+ward",
+       "delay": 40
+      },
+      {
+       "op": "turn",
+       "who": "+lord",
+       "at": "+ward",
+       "delay": 55
+      }
+     ]
+    },
+    {
+     "gap": 1,
+     "if": "lamp:out & !lamp:dark",
+     "say": "It's out on the stone, and lit in my hand. He turns his whole body to look at my hand."
+    },
+    {
+     "gap": 5,
+     "if": "lamp:dark",
+     "who": "ward",
+     "say": "There's mine. They'll come to this. I can walk them back down with this.",
+     "play": [
+      {
+       "op": "go",
+       "who": "+ward",
+       "to": "+lord",
+       "came": true,
+       "pace": 0.026,
+       "delay": 30
+      },
+      {
+       "op": "go",
+       "who": "+lord",
+       "to": "+lord",
+       "came": true,
+       "ring": 1.8,
+       "pace": 0.02,
+       "delay": 110
+      },
+      {
+       "op": "go",
+       "who": "+knight",
+       "to": "+lord",
+       "came": true,
+       "ring": 2.6,
+       "pace": 0.02,
+       "delay": 130
+      }
+     ]
+    },
+    {
+     "gap": 6,
+     "if": "lamp:dark",
+     "say": "She is going in ahead of them. Any light would stop it. One on the stone. One in my hand."
+    },
+    {
+     "until": "lamp:lit",
+     "wait": 30,
+     "gap": 1,
+     "if": "lamp:relit",
+     "say": "They stop. He turns round first. {ward} stands there with her jar held up, and then she comes back past them, quite slowly, and sits down on the grass all at once.",
+     "play": [
+      {
+       "op": "go",
+       "who": "+ward",
+       "to": "light",
+       "spot": true,
+       "pace": 0.08
+      },
+      {
+       "op": "go",
+       "who": "+lord",
+       "to": "light",
+       "spot": true,
+       "delay": 20
+      },
+      {
+       "op": "go",
+       "who": "+knight",
+       "to": "light",
+       "spot": true,
+       "delay": 30
+      },
+      {
+       "op": "turn",
+       "who": "+ward",
+       "at": "light"
+      },
+      {
+       "op": "turn",
+       "who": "+lord",
+       "at": "light"
+      },
+      {
+       "op": "turn",
+       "who": "+knight",
+       "at": "light"
+      }
+     ]
+    },
+    {
+     "gap": 1,
+     "if": "lamp:dark",
+     "say": "She doesn't look back. The candle goes in, and they go in after it, and the ground shuts with no more noise than a book.",
+     "after": 9,
+     "lost": "lost",
+     "play": [
+      {
+       "op": "sink",
+       "who": "+ward",
+       "here": true
+      },
+      {
+       "op": "sink",
+       "who": "+lord",
+       "here": true,
+       "delay": 30
+      },
+      {
+       "op": "sink",
+       "who": "+knight",
+       "here": true,
+       "every": 15,
+       "delay": 50
+      }
+     ]
+    },
+    {
+     "until": "lamp:fed",
+     "wait": 45,
+     "gap": 5,
+     "say": {
+      "?lamp:fed": "The flame stands up tall. He looks at it.",
+      "?": "I hold it up until my arm shakes. He looks at it."
+     }
+    },
+    {
+     "gap": 7,
+     "say": "And then he looks at me.",
+     "play": [
+      {
+       "op": "silence",
+       "ticks": 100
+      },
+      {
+       "op": "turn",
+       "who": "+lord",
+       "at": "player"
+      }
+     ]
+    },
+    {
+     "gap": 9,
+     "if": "mark:lantern_let_thieves_go",
+     "say": "He looks past me, at the empty cist, and back. He doesn't ask.",
+     "play": [
+      {
+       "op": "turn",
+       "who": "+lord",
+       "at": "light"
+      }
+     ]
+    },
+    {
+     "gap": 8,
+     "who": "ward",
+     "say": "Forty years. If they'd ever once looked at him he would have told me."
+    },
+    {
+     "gap": 8,
+     "say": "The hours go over.",
+     "play": [
+      {
+       "op": "turn",
+       "who": "+lord",
+       "at": "light"
+      },
+      {
+       "op": "hours"
+      }
+     ]
+    },
+    {
+     "dawn": true,
+     "wait": 60,
+     "say": "The three go down. He goes after them, backwards, as far as the edge of the light, and then the ground has him and the moor is only a moor.",
+     "play": [
+      {
+       "op": "sink",
+       "who": "+knight",
+       "every": 25
+      },
+      {
+       "op": "sink",
+       "who": "+lord",
+       "back": true,
+       "delay": 110
+      }
+     ]
+    },
+    {
+     "gap": 16,
+     "who": "ward",
+     "say": "That's three."
+    },
+    {
+     "gap": 5,
+     "play": [
+      {
+       "op": "off",
+       "who": "+ward"
+      }
+     ]
+    }
+   ],
+   "mark": "lantern_nights_kept",
+   "journal": {
+    "?mark:lantern_let_thieves_go": "Three nights kept. On the third their lord came up himself, and looked at the light, and at me, and at the empty cist. Then they went down, and the moor was quiet.",
+    "?": "Three nights kept. On the third their lord came up himself, and looked at the light, and then at me. Then they went down, and the moor was quiet."
+   },
+   "then": "kept",
+   "aim": "Keep a light for them, three nights"
+  },
+  "kept": {
+   "do": "wait",
+   "days": [
+    9,
+    9
+   ],
+   "goal": "Kept",
+   "then": "end:done"
+  },
+  "lost": {
+   "do": "wait",
+   "days": [
+    9,
+    9
+   ],
+   "goal": "Lost",
+   "then": "end:done"
+  }
+ },
+ "endings": {
+  "done": {
+   "text": "Done."
+  }
+ }
+}
