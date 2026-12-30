@@ -96,6 +96,7 @@
 			"com.jaymoskingdoms.spared.SparedFolkTests",
 			"com.jaymoskingdoms.spared.SparedLineTests",
 			"com.jaymoskingdoms.spared.SparedFacesTests",
+			"com.jaymoskingdoms.spared.SparedPrisonTests",
 			"com.jaymoskingdoms.RealmLawsTests",
 			"com.jaymoskingdoms.TailorTests",
 			"com.jaymoskingdoms.GuildHousesTests",
