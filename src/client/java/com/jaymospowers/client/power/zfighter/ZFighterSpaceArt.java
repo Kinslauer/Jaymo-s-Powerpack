@@ -313,7 +313,8 @@ final class ZFighterSpaceArt {
 	/** One of the outer worlds: its low and high ground in patches, a sea or fire among them, and a shadow down one side. */
 	private static void outer(GuiGraphicsExtractor graphics, com.jaymospowers.power.zfighter.outer.OuterWorld world, float cx, float cy, float r) {
 		int size = Math.max(2, Math.round(r));
-		com.jaymospowers.power.zfighter.outer.OuterKind kind = world.kind;
+		int[] of = world.colours();
+		boolean banded = world.kind == com.jaymospowers.power.zfighter.outer.OuterKind.GIANT;
 		for (int y = -size; y <= size; y++) {
 			for (int x = -size; x <= size; x++) {
 				double u = x / (double) r, v = y / (double) r, off = u * u + v * v;
@@ -321,7 +322,7 @@ final class ZFighterSpaceArt {
 					continue;
 				}
 				double wave = Math.sin(u * 4.1 + world.ordinal() * 2.3 + Math.sin(v * 3.7 + world.ordinal())) + Math.sin(v * 5.3 - u * 1.9 + world.ordinal() * 0.7);
-				int rgb = wave < -0.75 ? kind.sea : wave < 0.35 ? kind.low : wave > 1.55 ? kind.cloud : kind.high;
+				int rgb = banded ? of[Math.hypot(u - 0.3, (v - 0.3) * 1.8) < 0.24 ? 2 : Math.sin(v * 9.0 + world.ordinal() + u * 0.8) > 0.0 ? 1 : 0] : wave < -0.75 ? of[2] : wave < 0.35 ? of[0] : wave > 1.55 ? of[3] : of[1];
 				double lit = Math.clamp(0.95 - 0.5 * (u + v) * 0.7 - 0.25 * off, 0.18, 1.0);
 				int px = Math.round(cx) + x, py = Math.round(cy) + y;
 				graphics.fill(px, py, px + 1, py + 1, 0xFF000000 | (int) ((rgb >> 16 & 0xFF) * lit) << 16 | (int) ((rgb >> 8 & 0xFF) * lit) << 8 | (int) ((rgb & 0xFF) * lit));

@@ -32,7 +32,7 @@ import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 
-/** Makes the ground of every {@link OuterWorld} out of {@link OuterLand}: each chunk whole, on its own. One biome to each kind of world, in {@link OuterKind}'s order. */
+/** Makes the ground of every {@link OuterWorld} out of {@link OuterLand}: each chunk whole, on its own. One biome to each kind of world, in {@link OuterKind}'s order, and one more to each giant after the first. */
 public final class OuterGenerator extends ChunkGenerator {
 	public static final MapCodec<OuterGenerator> CODEC = RecordCodecBuilder.mapCodec(in -> in.group(
 		Biome.CODEC.listOf().fieldOf("biomes").forGetter(g -> g.biomes)).apply(in, in.stable(OuterGenerator::new)));
@@ -125,7 +125,10 @@ public final class OuterGenerator extends ChunkGenerator {
 	}
 
 	private static Holder<Biome> biome(List<Holder<Biome>> biomes, int qx) {
-		return biomes.get(OuterWorld.at(QuartPos.toBlock(qx)).kind.ordinal() % biomes.size());
+		OuterWorld world = OuterWorld.at(QuartPos.toBlock(qx));
+		// (each giant has a sky of its own: the first of them the kind's, the rest after all the kinds)
+		int which = world.kind == OuterKind.GIANT && world.look > 0 ? OuterKind.values().length + world.look - 1 : world.kind.ordinal();
+		return biomes.get(which % biomes.size());
 	}
 
 	/** Whose biome lies where, for whatever asks the generator. */

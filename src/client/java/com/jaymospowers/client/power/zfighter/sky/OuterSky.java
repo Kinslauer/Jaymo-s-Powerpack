@@ -87,6 +87,8 @@ final class OuterSky {
 	/** The colour of the part of it that faces {@code own} (its own way round). */
 	static int face(OuterWorld world, Vec3 own) {
 		OuterKind kind = world.kind;
+		int[] of = world.colours();
+		int low = of[0], high = of[1], sea = of[2];
 		double off = world.ordinal() * 5.3;
 		float land = HighSkyClient.cloudNoise(own.x * 2.4 + off, own.y * 2.4, own.z * 2.4 - off), rough = HighSkyClient.cloudNoise(own.x * 7.5 - off, own.y * 7.5 + off, own.z * 7.5),
 			cloud = HighSkyClient.cloudNoise(own.x * 3.8 + off, own.y * 8.5, own.z * 3.8 - off);
@@ -94,19 +96,39 @@ final class OuterSky {
 			case MESA -> {
 				// (banded round, as its cliffs are)
 				float band = 0.5F + 0.5F * (float) Math.sin(own.y * 26.0 + land * 7.0);
-				yield Math.abs(land - 0.5F) < 0.018F ? kind.sea : HighSkyClient.mix(kind.low, kind.high, band * 0.8F + rough * 0.2F);
+				yield Math.abs(land - 0.5F) < 0.018F ? sea : HighSkyClient.mix(low, high, band * 0.8F + rough * 0.2F);
 			}
-			case VOLCANIC -> Math.abs(land - 0.5F) < 0.02F + 0.015F * rough || rough > 0.8F ? kind.sea : HighSkyClient.mix(kind.low, kind.high, rough);
-			case DESERT -> HighSkyClient.mix(kind.low, kind.high, 0.5F + 0.5F * (float) Math.sin(land * 22.0 + own.y * 5.0));
-			case ICE -> Math.abs(rough - 0.5F) < 0.03F ? kind.sea : HighSkyClient.mix(kind.high, kind.low, land * 0.7F + rough * 0.3F);
-			case MARSH -> rough < 0.5F ? kind.sea : HighSkyClient.mix(kind.low, kind.high, land);
-			default -> land < 0.45F ? HighSkyClient.mix(kind.sea, 0x000000, 0.2F * rough) : HighSkyClient.mix(kind.low, kind.high, rough);
+			case GIANT -> {
+				// (bands of wind, the edges of them curling, and one storm that never blows out)
+				double turn = off * 0.37, sx = own.x * Math.cos(turn) + own.z * Math.sin(turn), sy = (own.y + 0.32) * 2.1, sz = -own.x * Math.sin(turn) + own.z * Math.cos(turn);
+				double eye = sx > 0.0 ? Math.sqrt(sz * sz + sy * sy) : 9.0;
+				if (eye < 0.34) {
+					yield HighSkyClient.mix(sea, high, 0.5F + 0.5F * (float) Math.sin(eye * 60.0 + Math.atan2(sy, sz) * 2.0) * (float) (eye / 0.34));
+				}
+				float band = 0.5F + 0.5F * (float) Math.sin(own.y * 19.0 + off + (rough - 0.5F) * 2.2F + (cloud - 0.5F) * 3.0F);
+				yield HighSkyClient.mix(HighSkyClient.mix(low, high, band), of[3], Math.max(0.0F, (float) Math.sin(own.y * 7.0 + off * 2.0)) * 0.45F);
+			}
+			case VOLCANIC -> Math.abs(land - 0.5F) < 0.02F + 0.015F * rough || rough > 0.8F ? sea : HighSkyClient.mix(low, high, rough);
+			case SHARD -> Math.abs(rough - 0.5F) < 0.02F ? of[3] : HighSkyClient.mix(low, high, land * 0.6F + rough * 0.4F);
+			case HONEY -> {
+				// (cells, seen from far off)
+				double u = Math.atan2(own.z, own.x) * 9.0, v = own.y * 13.0, row = Math.floor(v);
+				double du = Math.abs(u + row * 0.5 - Math.floor(u + row * 0.5) - 0.5), dv = Math.abs(v - row - 0.5);
+				yield Math.max(du, dv) > 0.42 ? sea : HighSkyClient.mix(low, high, rough);
+			}
+			case DESERT -> HighSkyClient.mix(low, high, 0.5F + 0.5F * (float) Math.sin(land * 22.0 + own.y * 5.0));
+			case ICE, GLASS -> Math.abs((kind == OuterKind.GLASS ? land : rough) - 0.5F) < 0.03F ? sea : HighSkyClient.mix(high, low, land * 0.7F + rough * 0.3F);
+			case MARSH -> rough < 0.5F ? sea : HighSkyClient.mix(low, high, land);
+			case CORAL -> rough > 0.62F && land > 0.5F ? high : HighSkyClient.mix(sea, low, land);
+			case BLOSSOM, GROVE, SLIME -> land < 0.36F ? sea : HighSkyClient.mix(low, high, rough);
+			default -> land < 0.45F ? HighSkyClient.mix(sea, 0x000000, 0.2F * rough) : HighSkyClient.mix(low, high, rough);
 		};
 		float over = switch (kind) {
-			case DESERT, MESA -> 0.72F;
+			case GIANT, SHARD, HONEY -> 2.0F;
+			case DESERT, MESA, GLASS -> 0.72F;
 			case MARSH, JUNGLE -> 0.54F;
 			default -> 0.62F;
 		};
-		return cloud > over ? HighSkyClient.mix(rgb, kind.cloud, Math.min(0.75F, (cloud - over) * 5.0F)) : rgb;
+		return cloud > over ? HighSkyClient.mix(rgb, of[3], Math.min(0.75F, (cloud - over) * 5.0F)) : rgb;
 	}
 }

@@ -32,3 +32,5 @@ same planets, ships and trouble; pods pay fuel for lift-off and boost only.
    (`OuterWorld`; never reorder). The land (`OuterLand`, `OuterRuins`) is worked out from the seed and a place, a chunk at a time.
    Eight on our rim, three in each of three new galaxies: the Corvid Spiral, the Tessaly Drift, the Hollow Crown. Found by coming
    near (`Outer#KNOWN`), then on the star map. Courses 500 on go to a galaxy, 1000 on to one of these worlds.
+4. **Giants and strange worlds** (`outer/OddLand`, `OuterAir`): five gas giants (islands afloat, the dark floor, pressure, diamonds, rising
+   air), each with its own colours, rock and biome, and seven strange worlds. In the same level, after the first seventeen.

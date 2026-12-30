@@ -42,7 +42,20 @@ public enum OuterWorld {
 	// the Hollow Crown
 	CROWNSCAR("crownscar", Galaxy.CROWN, OuterKind.MESA, 80.0, 2700.0, 310.0, 130.0, 1.15, 1),
 	MOULDERING("mouldering", Galaxy.CROWN, OuterKind.FUNGAL, 205.0, 3700.0, -340.0, 120.0, 0.8, 1),
-	WHITEHOLLOW("whitehollow", Galaxy.CROWN, OuterKind.ICE, 325.0, 5000.0, 90.0, 125.0, 1.0, 2);
+	WHITEHOLLOW("whitehollow", Galaxy.CROWN, OuterKind.ICE, 325.0, 5000.0, 90.0, 125.0, 1.0, 2),
+	// the giants, and the strange ones
+	OLD_THUNDER("old_thunder", Galaxy.OURS, OuterKind.GIANT, 89.0, 6050.0, 1500.0, 290.0, 1.3, 0),
+	PALE_BESS("pale_bess", Galaxy.OURS, OuterKind.GIANT, 270.0, 6000.0, -1700.0, 260.0, 0.8, 1),
+	GELLYMERE("gellymere", Galaxy.OURS, OuterKind.SLIME, 314.0, 5600.0, 1750.0, 120.0, 0.6, 0),
+	THE_ROOK("the_rook", Galaxy.CORVID, OuterKind.GIANT, 105.0, 5400.0, 300.0, 300.0, 1.2, 2),
+	BLOSSOMDEEP("blossomdeep", Galaxy.CORVID, OuterKind.BLOSSOM, 230.0, 2500.0, 340.0, 130.0, 0.85, 0),
+	SHARDHOLM("shardholm", Galaxy.CORVID, OuterKind.SHARD, 340.0, 5700.0, -380.0, 125.0, 1.0, 0),
+	GREAT_TESS("great_tess", Galaxy.TESSALY, OuterKind.GIANT, 75.0, 5600.0, -300.0, 320.0, 1.1, 3),
+	HIVEMERE("hivemere", Galaxy.TESSALY, OuterKind.HONEY, 200.0, 2900.0, 260.0, 120.0, 0.9, 0),
+	CORALLION("corallion", Galaxy.TESSALY, OuterKind.CORAL, 320.0, 3600.0, -420.0, 135.0, 0.95, 0),
+	THE_REGENT("the_regent", Galaxy.CROWN, OuterKind.GIANT, 145.0, 5600.0, 200.0, 310.0, 1.4, 4),
+	ELDERBOUGH("elderbough", Galaxy.CROWN, OuterKind.GROVE, 20.0, 4100.0, -260.0, 145.0, 0.7, 0),
+	UNDERGLASS("underglass", Galaxy.CROWN, OuterKind.GLASS, 265.0, 5200.0, 420.0, 130.0, 0.9, 0);
 
 	/** Where all of them are. */
 	public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, JaymosPowers.id("outer_worlds"));
@@ -75,6 +88,14 @@ public enum OuterWorld {
 	}
 
 	private static final OuterWorld[] ALL = values();
+	/** The giants' own colours, by look, as {@link OuterKind#low} and the rest: dark bands, pale bands, the storm in them, and the haze. */
+	private static final int[][] GIANTS = {{0xB87838, 0xE8C48A, 0x8A4420, 0xF4DCB0}, {0x8AB4D8, 0xDCECF8, 0x4A7CB8, 0xF4FAFF}, {0x2E2440, 0x5A4878, 0x9A5AD0, 0x7A68A0},
+		{0x1E8A88, 0x7CD8C0, 0x0E5468, 0xC8F4E8}, {0x7A1E30, 0xC85A50, 0xF0B060, 0xF0B8A0}};
+
+	/** Its colours from space: low ground, high ground, seas, clouds. */
+	public int[] colours() {
+		return this.kind == OuterKind.GIANT ? GIANTS[this.look % GIANTS.length] : new int[] {this.kind.low, this.kind.high, this.kind.sea, this.kind.cloud};
+	}
 
 	/** A ship's course to it. */
 	public int course() {

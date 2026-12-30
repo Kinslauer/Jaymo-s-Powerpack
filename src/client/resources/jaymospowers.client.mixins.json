@@ -8,6 +8,7 @@
 		"ImbuedItemResolverMixin",
 		"ImbuedTridentMixin",
 		"FarFogEdgeMixin",
+		"OuterAirFogMixin",
 		"UnboundKeyAskMixin",
 		"TwoHeadExtractMixin",
 		"PowerControlsKeyMixin",

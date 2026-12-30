@@ -65,6 +65,14 @@ final class OuterRuins {
 			case MARSH -> new String[] {"mud_bricks", "packed_mud", "ochre_froglight"};
 			case FUNGAL -> new String[] {"end_stone_bricks", "end_stone", "pearlescent_froglight"};
 			case VOLCANIC -> new String[] {"polished_blackstone_bricks", "cracked_polished_blackstone_bricks", "gilded_blackstone"};
+			case GIANT -> new String[] {"deepslate_tiles", "cracked_deepslate_tiles", "waxed_copper_bulb"};
+			case SLIME -> new String[] {"prismarine_bricks", "prismarine", "verdant_froglight"};
+			case HONEY -> new String[] {"cut_sandstone", "honeycomb_block", "ochre_froglight"};
+			case BLOSSOM -> new String[] {"mossy_stone_bricks", "stripped_cherry_wood", "pearlescent_froglight"};
+			case SHARD -> new String[] {"quartz_bricks", "calcite", "crying_obsidian"};
+			case CORAL -> new String[] {"dark_prismarine", "prismarine_bricks", "sea_lantern"};
+			case GROVE -> new String[] {"stripped_dark_oak_wood", "mossy_cobblestone", "shroomlight"};
+			case GLASS -> new String[] {"prismarine_bricks", "packed_ice", "sea_lantern"};
 		};
 		this.main = Pen.block(of[0]);
 		this.worn = Pen.block(of[1]);

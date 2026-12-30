@@ -10,7 +10,19 @@
       "jaymospowers:outer_prairie",
       "jaymospowers:outer_marsh",
       "jaymospowers:outer_fungal",
-      "jaymospowers:outer_volcanic"
+      "jaymospowers:outer_volcanic",
+      "jaymospowers:outer_giant",
+      "jaymospowers:outer_slime",
+      "jaymospowers:outer_honey",
+      "jaymospowers:outer_blossom",
+      "jaymospowers:outer_shard",
+      "jaymospowers:outer_coral",
+      "jaymospowers:outer_grove",
+      "jaymospowers:outer_glass",
+      "jaymospowers:outer_giant_pale",
+      "jaymospowers:outer_giant_dark",
+      "jaymospowers:outer_giant_deep",
+      "jaymospowers:outer_giant_red"
     ]
   }
 }
