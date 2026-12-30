@@ -64,7 +64,7 @@ import org.jspecify.annotations.Nullable;
  * dropped item it hits is carried off and hangs on the wall behind. Web is web: a blade or anything alight takes it off at
  * once, a few punches do too ({@link WebCut#SEAL}), and it frays by itself after {@link #LASTS}.
  * <p>The marks are on each level, synced to everyone: the client draws the web and knows not to guess a door open. They
- * last only as long as the server runs, like {@link WebBridges}'s lines.
+ * last only as long as the server runs: a world comes back with nothing webbed.
  */
 public final class WebSeals {
 	/** How long a web holds (ticks), and the most there may be in one world: the oldest goes first. */

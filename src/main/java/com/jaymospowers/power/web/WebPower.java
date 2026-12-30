@@ -328,6 +328,7 @@ public final class WebPower implements Power {
 		WebSmash.register();
 		WebSeals.register();
 		WebShotAim.register();
+		WebCatch.register();
 		WebTricks.register();
 		WebAirStrikes.register();
 		WebWhip.register();
@@ -366,6 +367,7 @@ public final class WebPower implements Power {
 			WebWhip.forget(handler.player);
 			WebSlam.forget(handler.player);
 			WebSmash.forget(handler.player);
+			WebCatch.forget(handler.player);
 			WebBrute.forget(handler.player);
 			WebSymbioteCollect.forget(handler.player);
 			WebRedToy.forget(handler.player);
@@ -724,6 +726,7 @@ public final class WebPower implements Power {
 		WebWhip.tick(player);
 		WebBlossom.tick(player);
 		WebOrganic.tick(player);
+		WebCatch.tick(player);
 		WebAttacks.tick(player);
 		WebSlam.tick(player);
 		WebBrute.tick(player);
@@ -1242,6 +1245,7 @@ public final class WebPower implements Power {
 					// Sneak + V is the V wheel's (client side): the move it loads is what V does (WebWheel)
 					return;
 				}
+				WebShooters.refillShot(player);
 				int move = WebWheel.current(player);
 				if (move == WebWheel.WEBLINE) {
 					startWeblineOnV(player);
@@ -1393,7 +1397,7 @@ public final class WebPower implements Power {
 		// (Black Panther port, row A4) strung while sneaking, it's a shock tripwire: a bare line that springs on whatever crosses it
 		boolean trip = player.isShiftKeyDown();
 		if (from == null || hit.getType() != HitResult.Type.BLOCK
-			|| !(trip ? WebBridges.trip(player.level(), from, hit.getLocation(), player) : WebBridges.string(player.level(), from, hit.getLocation(), style))) {
+			|| !(trip ? WebBridges.trip(player.level(), from, hit.getLocation(), player) : WebBridges.string(player.level(), from, hit.getLocation(), style, player.getUUID()))) {
 			fwip(player);
 			return;
 		}
@@ -1798,6 +1802,12 @@ public final class WebPower implements Power {
 		}
 		if (WebShooters.blocked(player, WebNet.MAIN)) {
 			WebShooters.fire(player, WebNet.MAIN, false);
+			return;
+		}
+		if (WebCatch.grab(player, WebSymbiote.reachScale(player) * WebShooters.rangeScale(player, WebNet.MAIN))) {
+			// a bomb, a potion or lit TNT in the air: caught, swung round and thrown back
+			player.setAttached(COOLDOWNS, new WebCooldowns(cooldowns.zip(), cooldowns.shot(), now + yankCooldown(player)));
+			thwip(player);
 			return;
 		}
 		// (aimed like a swing web: the creature nearest the crosshair, not only one dead under it)

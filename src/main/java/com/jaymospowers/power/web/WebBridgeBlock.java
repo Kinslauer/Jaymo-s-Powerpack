@@ -1,6 +1,8 @@
 package com.jaymospowers.power.web;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -35,6 +37,12 @@ public class WebBridgeBlock extends Block {
 	@Override
 	protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
 		builder.add(HEIGHT, STYLE);
+	}
+
+	/** One left behind by a line that's gone comes away. */
+	@Override
+	protected void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+		WebBridges.fray(level, pos);
 	}
 
 	/** A plain web's plank is unseen: the webline itself is drawn between its ends (see WebLineRenderer). */
