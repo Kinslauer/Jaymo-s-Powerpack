@@ -84,7 +84,10 @@ public final class Landing {
 	/** How many champions, where they stand (chunks from the square), and how near you come before they show themselves (blocks). */
 	static final int CHAMPIONS = 3;
 	private static final int[][] STANDS = {{3, 1}, {-2, 3}, {-1, -3}};
+	/** On a stripped world the three raider captains hold their camp just north of the square. */
+	private static final int[][] CAMP_STANDS = {{0, -1}, {-1, -1}, {1, -1}};
 	private static final double SHOWS = 44.0;
+	private static final int SPOTTED_LINES = 3;
 	/** How long the heart takes to still (ticks), and how near you must stay (blocks). */
 	static final int STILL = 600;
 	private static final double STILL_NEAR = 6.0;
@@ -213,7 +216,8 @@ public final class Landing {
 
 	/** The middle of its city (chunk x, z). */
 	static int[] city(Site site, Incursion.Kind kind) {
-		return new int[] {site.stretch() * APART, kind == Incursion.Kind.DEAD ? APART : 0};
+		int z = kind == Incursion.Kind.DEAD ? APART : kind == Incursion.Kind.STRIPPED ? -APART : 0;
+		return new int[] {site.stretch() * APART, z};
 	}
 
 	/** {@code state}'s world, to stand on: the Wroth's own if it's that one, else {@link #WORLD}. */
@@ -444,13 +448,14 @@ public final class Landing {
 		BlockPos heart = heart(server, state);
 		int[] city = {heart.getX() >> 4, heart.getZ() >> 4};
 		int floor = floor(server, state);
+		int[][] stands = state.what() == Incursion.Kind.STRIPPED ? CAMP_STANDS : STANDS;
 		for (int i = 0; i < CHAMPIONS; i++) {
 			int bit = 1 << i;
 			if ((site.fallen() & bit) != 0 || Charge.away(state.target(), i)) {
 				continue;
 			}
 			// (the crossing at the corner of that chunk)
-			int x = (city[0] + STANDS[i][0]) * 16 + 2, z = (city[1] + STANDS[i][1]) * 16 + 2;
+			int x = (city[0] + stands[i][0]) * 16 + 2, z = (city[1] + stands[i][1]) * 16 + 2;
 			ServerPlayer near = null;
 			for (ServerPlayer player : there) {
 				if (!player.isSpectator() && Math.hypot(player.getX() - x, player.getZ() - z) < SHOWS && Math.abs(player.getY() - floor) < SHOWS) {
@@ -495,6 +500,11 @@ public final class Landing {
 			level.sendParticles(ParticleTypes.CLOUD, x + 0.5, y + 1.0, z + 0.5, 16, 0.4, 0.8, 0.4, 0.02);
 			return;
 		}
+		if (state.what() == Incursion.Kind.STRIPPED && first) {
+			Component bark = Component.translatable("talk.jaymospowers.incursion.stripped.spotted." + level.getRandom().nextInt(SPOTTED_LINES));
+			com.jaymospowers.power.zfighter.ZFighterKingdoms.say(mob, bark, 0xFFE6C8A0, 48.0);
+			there(level, state).forEach(p -> p.sendOverlayMessage(bark));
+		}
 		level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, true, false, x + 0.5, y + 1.0, z + 0.5, 1, 0.0, 0.0, 0.0, 0.0);
 		level.playSound(null, x, y, z, SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 4.0F, 0.7F);
 	}
@@ -509,6 +519,7 @@ public final class Landing {
 			case WROTH -> "wroth.";
 			case LIVING -> "champion.";
 			case DEAD -> "tyrant.";
+			case STRIPPED -> "raider.";
 		} + name(fall, index));
 	}
 
@@ -554,9 +565,12 @@ public final class Landing {
 		return champion;
 	}
 
-	/** A few more of its soldiers for {@code player}, out of the streets round them. */
+	/** A few more of its soldiers for {@code player}, out of the streets round them. Silent on a stripped world until their camp is found. */
 	private static void soldiers(ServerLevel level, ServerPlayer player, Incursion.State state) {
 		if (player.isSpectator() || player.isCreative() || Parley.quiet(level.getServer(), state.target()) || player.getY() > floor(level.getServer(), state) + 40) {
+			return;
+		}
+		if (state.what() == Incursion.Kind.STRIPPED && site(level.getServer(), state.target()).shown() == 0) {
 			return;
 		}
 		int here = level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(SOLDIERS_FAR * 2.0), e -> e.isAlive() && e.entityTags().contains(TAG)).size();
@@ -582,18 +596,28 @@ public final class Landing {
 		}
 	}
 
-	/** One of a falling world's soldiers, armed, not yet put into {@code level}: a living world's people, or a dead one's. */
+	/** One of a falling world's soldiers, armed, not yet put into {@code level}: a living world's people, a dead one's army, or a stripped world's raiders. */
 	static @Nullable Mob soldier(ServerLevel level, Incursion.Kind kind, double x, double y, double z) {
 		RandomSource random = level.getRandom();
-		boolean far = random.nextInt(3) == 0, living = kind != Incursion.Kind.DEAD;
-		EntityType<? extends Mob> type = living ? far ? EntityTypes.PILLAGER : EntityTypes.VINDICATOR : far ? EntityTypes.STRAY : EntityTypes.WITHER_SKELETON;
+		boolean far = random.nextInt(3) == 0;
+		EntityType<? extends Mob> type = switch (kind) {
+			case DEAD -> far ? EntityTypes.STRAY : EntityTypes.WITHER_SKELETON;
+			case LIVING, WROTH, STRIPPED -> far ? EntityTypes.PILLAGER : EntityTypes.VINDICATOR;
+		};
 		Mob soldier = type.create(level, EntitySpawnReason.EVENT);
 		if (soldier == null) {
 			return null;
 		}
 		soldier.snapTo(x, y, z, random.nextFloat() * 360.0F, 0.0F);
-		hand(soldier, EquipmentSlot.MAINHAND, new ItemStack(living ? far ? Items.CROSSBOW : Items.IRON_AXE : far ? Items.BOW : Items.STONE_SWORD));
+		ItemStack weapon = switch (kind) {
+			case DEAD -> new ItemStack(far ? Items.BOW : Items.STONE_SWORD);
+			case LIVING, WROTH, STRIPPED -> new ItemStack(far ? Items.CROSSBOW : Items.IRON_AXE);
+		};
+		hand(soldier, EquipmentSlot.MAINHAND, weapon);
 		hand(soldier, EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+		if (kind == Incursion.Kind.STRIPPED) {
+			hand(soldier, EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+		}
 		soldier.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, MobEffectInstance.INFINITE_DURATION, 0, false, false));
 		return soldier;
 	}

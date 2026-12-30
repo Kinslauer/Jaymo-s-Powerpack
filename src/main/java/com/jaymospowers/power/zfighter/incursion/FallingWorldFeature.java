@@ -38,13 +38,13 @@ public record FallingWorldFeature() implements Feature {
 	public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource random, BlockPos origin) {
 		int chunkX = origin.getX() >> 4, chunkZ = origin.getZ() >> 4;
 		int cityX = Math.round(chunkX / (float) Landing.APART) * Landing.APART;
-		boolean dead = chunkZ > Landing.APART / 2;
-		int cityZ = dead ? Landing.APART : 0;
+		int cityZ = chunkZ > Landing.APART / 2 ? Landing.APART : chunkZ < -Landing.APART / 2 ? -Landing.APART : 0;
+		int style = cityZ > 0 ? FallingCity.DEAD : cityZ < 0 ? FallingCity.STRIPPED : FallingCity.LIVING;
 		long seed = level.getSeed() * 37L + cityX * 341873128712L + cityZ * 132897987541L;
 		int dx = chunkX - cityX, dz = chunkZ - cityZ;
 		boolean city = dx * dx + dz * dz <= REACH * REACH;
 		if (city) {
-			new FallingCity(level, cityX, cityZ, seed, dead, chunkX, chunkZ, Landing.FLOOR).all();
+			new FallingCity(level, cityX, cityZ, seed, style, chunkX, chunkZ, Landing.FLOOR).all();
 		}
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		BlockPos heart = Landing.heart(cityX, cityZ);
@@ -52,9 +52,9 @@ public record FallingWorldFeature() implements Feature {
 			for (int z = chunkZ * 16; z < chunkZ * 16 + 16; z++) {
 				int deep = Math.hypot(x - heart.getX(), z - heart.getZ()) < HEART_ROOM ? 0 : (int) crater(seed, x, z);
 				if (deep >= 1) {
-					dig(level, pos, seed, x, z, deep, dead);
+					dig(level, pos, seed, x, z, deep, style);
 				} else if (!city) {
-					heap(level, pos, seed, x, z, dead);
+					heap(level, pos, seed, x, z, style);
 				}
 			}
 		}
@@ -65,7 +65,7 @@ public record FallingWorldFeature() implements Feature {
 	public static void city(WorldGenLevel level, int cityX, int cityZ, long seed, boolean dead, int chunkX, int chunkZ, int floor) {
 		int dx = chunkX - cityX, dz = chunkZ - cityZ;
 		if (dx * dx + dz * dz <= REACH * REACH) {
-			new FallingCity(level, cityX, cityZ, seed, dead, chunkX, chunkZ, floor).all();
+			new FallingCity(level, cityX, cityZ, seed, dead ? FallingCity.DEAD : FallingCity.LIVING, chunkX, chunkZ, floor).all();
 		}
 	}
 
@@ -88,27 +88,31 @@ public record FallingWorldFeature() implements Feature {
 		return most;
 	}
 
-	private static void dig(WorldGenLevel level, BlockPos.MutableBlockPos pos, long seed, int x, int z, int deep, boolean dead) {
+	private static void dig(WorldGenLevel level, BlockPos.MutableBlockPos pos, long seed, int x, int z, int deep, int style) {
 		for (int y = Landing.FLOOR + OVER; y > Landing.FLOOR - deep; y--) {
 			if (!level.getBlockState(pos.set(x, y, z)).isAir()) {
 				level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 			}
 		}
 		double roll = hash(seed + 10L, x, z);
-		Block floor = deep > 7 ? roll < 0.5 ? Blocks.MAGMA_BLOCK : Blocks.BASALT
-			: dead ? roll < 0.6 ? Blocks.BLACKSTONE : roll < 0.95 ? Blocks.BASALT : Blocks.MAGMA_BLOCK
-			: roll < 0.45 ? Blocks.COARSE_DIRT : roll < 0.7 ? Blocks.GRAVEL : roll < 0.97 ? Blocks.TUFF : Blocks.MAGMA_BLOCK;
+		Block floor = style == FallingCity.STRIPPED
+			? (roll < 0.45 ? Blocks.TUFF : roll < 0.78 ? Blocks.ANDESITE : Blocks.GRAVEL)
+			: deep > 7 ? (roll < 0.5 ? Blocks.MAGMA_BLOCK : Blocks.BASALT)
+			: style == FallingCity.DEAD ? (roll < 0.6 ? Blocks.BLACKSTONE : roll < 0.95 ? Blocks.BASALT : Blocks.MAGMA_BLOCK)
+			: (roll < 0.45 ? Blocks.COARSE_DIRT : roll < 0.7 ? Blocks.GRAVEL : roll < 0.97 ? Blocks.TUFF : Blocks.MAGMA_BLOCK);
 		level.setBlock(pos.set(x, Landing.FLOOR - deep, z), floor.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 	}
 
 	/** The bare ground: what it's made of, and what has fallen on it. */
-	private static void heap(WorldGenLevel level, BlockPos.MutableBlockPos pos, long seed, int x, int z, boolean dead) {
+	private static void heap(WorldGenLevel level, BlockPos.MutableBlockPos pos, long seed, int x, int z, int style) {
 		double wide = smooth(seed + 12L, x / HEAP_WIDE, z / HEAP_WIDE), fine = smooth(seed + 13L, x / 6.0, z / 6.0);
 		int high = Mth.floor(Math.max(0.0, wide * 1.6 - 0.7 + (fine - 0.5) * 0.5) * HEAP);
 		for (int y = 0; y <= high; y++) {
 			double roll = hash(seed + 14L + y, x, z);
-			Block block = dead ? roll < 0.5 ? Blocks.BLACKSTONE : roll < 0.8 ? Blocks.BASALT : roll < 0.97 ? Blocks.TUFF : Blocks.MAGMA_BLOCK
-				: roll < 0.4 ? Blocks.COARSE_DIRT : roll < 0.65 ? Blocks.GRAVEL : roll < 0.9 ? Blocks.COBBLESTONE : Blocks.CRACKED_STONE_BRICKS;
+			Block block = style == FallingCity.STRIPPED
+				? (roll < 0.4 ? Blocks.GRAVEL : roll < 0.7 ? Blocks.ANDESITE : roll < 0.92 ? Blocks.TUFF : Blocks.BASALT)
+				: style == FallingCity.DEAD ? (roll < 0.5 ? Blocks.BLACKSTONE : roll < 0.8 ? Blocks.BASALT : roll < 0.97 ? Blocks.TUFF : Blocks.MAGMA_BLOCK)
+				: (roll < 0.4 ? Blocks.COARSE_DIRT : roll < 0.65 ? Blocks.GRAVEL : roll < 0.9 ? Blocks.COBBLESTONE : Blocks.CRACKED_STONE_BRICKS);
 			BlockState state = block.defaultBlockState();
 			level.setBlock(pos.set(x, Landing.FLOOR + y, z), state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 		}

@@ -11,6 +11,7 @@ import com.jaymospowers.power.zfighter.galaxy.Galaxy;
 import com.jaymospowers.power.zfighter.hollow.Hollow;
 import com.jaymospowers.power.zfighter.others.OtherSun;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
+import com.jaymospowers.power.zfighter.incursion.LostWorlds;
 import com.jaymospowers.power.zfighter.parthenon.Parthenon;
 import com.jaymospowers.power.zfighter.pod.SpacePlaces;
 import com.jaymospowers.power.zfighter.sky.Charts;
@@ -53,6 +54,20 @@ public final class SpaceFlightClient {
 	/** The dim at a crossing (ticks back to clear, and how dark it starts), and the place's name after it (ticks, fading in and out). */
 	static final int DIM_TICKS = 16, TITLE_TICKS = 80, TITLE_IN = 10, TITLE_OUT = 25;
 	static final float DIM_FROM = 0.85F;
+	/** Flying off a world under your own power: how dark that is instead, and how long it takes to clear (ticks). */
+	static final float LEAVE_FROM = 0.5F;
+	static final int LEAVE_TICKS = 10;
+	/**
+	 * Flying in: from this many blocks off a world's face its air thickens over the view to this much, and on the far side it takes this
+	 * long to clear (ticks). It must start nearer than where you come out on leaving (30 blocks off).
+	 */
+	static final double HAZE_OFF = 26.0;
+	static final float HAZE_MOST = 0.92F;
+	static final int HAZE_TICKS = 36;
+	/** The colour of that air: this much of the world's own, the rest the dark behind it. */
+	static final float HAZE_OWN = 0.6F;
+	/** The longest (ticks) the view waits covered for the far side to be there. */
+	static final int CROSS_WAIT = 60;
 	/** How long (ticks) the heat glow hangs after each second of reentry, and how deep it runs in from the edges (share of the height). */
 	static final int HEAT_HOLD = 24;
 	static final float HEAT_DEPTH = 0.22F;
@@ -61,6 +76,13 @@ public final class SpaceFlightClient {
 	private static long clock;
 	private static long seamlessUntil = -1L;
 	private static long crossedAt = -1L;
+	/** What covers the view at this crossing: its colour, how thick, and how long it takes to clear. */
+	private static int veilRgb;
+	private static float veilFrom = DIM_FROM;
+	private static int veilTicks = DIM_TICKS;
+	/** The world being left, till the far side is there (null: not crossing). */
+	private static net.minecraft.client.multiplayer.@org.jspecify.annotations.Nullable ClientLevel leaving;
+	private static float faceYaw, facePitch;
 	private static Component title, subtitle;
 	private static long heatUntil;
 	private static boolean shelled;
@@ -91,6 +113,13 @@ public final class SpaceFlightClient {
 		ClientPlayNetworking.registerGlobalReceiver(SpaceFlight.Seamless.TYPE, (payload, ctx) -> {
 			seamlessUntil = clock + SEAMLESS_WAIT;
 			crossedAt = clock;
+			boolean flown = !Float.isNaN(payload.yaw()), in = flown && payload.from() == SpaceFlight.SPACE;
+			veilRgb = in ? haze(rgb(payload.to())) : 0x000000;
+			veilFrom = in ? HAZE_MOST : flown ? LEAVE_FROM : DIM_FROM;
+			veilTicks = in ? HAZE_TICKS : flown ? LEAVE_TICKS : DIM_TICKS;
+			leaving = flown ? ctx.client().level : null;
+			faceYaw = payload.yaw();
+			facePitch = payload.pitch();
 			if (payload.to() == SpaceFlight.SPACE) {
 				title = Component.translatable("hud.jaymospowers.space_flight.leaving", place(payload.from()));
 				subtitle = Component.translatable("hud.jaymospowers.space_flight.deep_space");
@@ -108,6 +137,18 @@ public final class SpaceFlightClient {
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			clock++;
+			if (leaving != null) {
+				if (minecraft.level != null && minecraft.level != leaving && minecraft.player != null) {
+					leaving = null;
+					ShoulderCamera.face(faceYaw, facePitch);
+				} else if (clock - crossedAt > CROSS_WAIT) {
+					leaving = null;
+				}
+				if (leaving == null) {
+					// (it clears from when there's something to see)
+					crossedAt = clock;
+				}
+			}
 			// where the Pale Moon is in deep space goes by home's clock
 			if (minecraft.level != null) {
 				SpaceFlight.clock(minecraft.level.getOverworldClockTime());
@@ -124,6 +165,9 @@ public final class SpaceFlightClient {
 	}
 
 	private static Component place(int world) {
+		if (world == SpaceFlight.FALLING) {
+			return Component.translatable("space.jaymospowers.falling_world");
+		}
 		return Component.translatable("space.jaymospowers.dest." + (world < 0 || world >= ZFighterSpace.DESTS.length ? "home" : ZFighterSpace.DESTS[world].key()));
 	}
 
@@ -138,6 +182,7 @@ public final class SpaceFlightClient {
 		if (minecraft.level.dimension() == SpaceFlight.DEEP_SPACE && minecraft.gui.screen() == null && SpaceInstruments.has(minecraft.player)) {
 			marks(minecraft, graphics);
 		}
+		nearing(minecraft, graphics);
 		crossing(minecraft, graphics, partial);
 	}
 
@@ -371,15 +416,78 @@ public final class SpaceFlightClient {
 
 	// ---------------------------------------------------------------- a crossing
 
-	/** The moment's dim after a crossing, and the name of where you are now. */
+	/** The colour of the air of world {@code world} (its index, {@link SpaceFlight#HOME} or {@link SpaceFlight#FALLING}). */
+	private static int rgb(int world) {
+		if (world == SpaceFlight.HOME) {
+			return HOME_RGB;
+		}
+		if (world >= 0 && world < RGB.length) {
+			return RGB[world];
+		}
+		for (OtherSun other : OtherSun.values()) {
+			if (other.dest() == world) {
+				return other.rgb();
+			}
+		}
+		return world == ZFighterSpace.SOLMERE ? SOLMERE_RGB : world == ZFighterSpace.REEF ? REEF_RGB : ShoreWorld.is(world) ? SHORE_RGB : FallingWorldClient.RGB;
+	}
+
+	private static int haze(int rgb) {
+		return HighSkyClient.mix(HighSkyClient.ZENITH, rgb, HAZE_OWN);
+	}
+
+	/** Close on a world in deep space, its air thickening over the view: by the time you're in it that's all there is to see. */
+	private static void nearing(Minecraft minecraft, GuiGraphicsExtractor graphics) {
+		if (leaving != null || minecraft.level.dimension() != SpaceFlight.DEEP_SPACE || FlightClient.inSpace()) {
+			return;
+		}
+		Vec3 eye = minecraft.gameRenderer.mainCamera().position(), at = minecraft.player.getPosition(minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+		double nearest = HAZE_OFF;
+		int world = SpaceFlight.NONE;
+		if (OtherSun.at(eye) instanceof OtherSun other) {
+			nearest = at.distanceTo(other.centre) - OtherSun.RADIUS;
+			world = other.dest();
+		} else {
+			if (!FarShore.over(eye) && !Hollow.over(eye)) {
+				double off = at.distanceTo(SpaceFlight.homeCentre()) - SpaceFlight.HOME_RADIUS;
+				if (off < nearest) {
+					nearest = off;
+					world = SpaceFlight.HOME;
+				}
+			}
+			for (int each = 0; each < ZFighterSpace.DESTS.length; each++) {
+				// (the giant throws a flyer back out: no way in, so no air to fly into)
+				Vec3 centre = each == ZFighterSpace.GIANT || LostWorlds.seen(each) ? null : SpaceFlight.centre(each);
+				double off = centre == null ? Double.MAX_VALUE : at.distanceTo(centre) - SpaceFlight.size(each);
+				if (off < nearest) {
+					nearest = off;
+					world = each;
+				}
+			}
+			for (Incursion.State falling : Incursion.seen()) {
+				Vec3 centre = Incursion.centre(falling);
+				double off = centre == null ? Double.MAX_VALUE : at.distanceTo(centre) - falling.radius();
+				if (off < nearest) {
+					nearest = off;
+					world = SpaceFlight.FALLING;
+				}
+			}
+		}
+		if (nearest < HAZE_OFF && world != SpaceFlight.NONE) {
+			float in = Mth.clamp((float) (1.0 - nearest / HAZE_OFF), 0.0F, 1.0F);
+			graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), colour(haze(rgb(world)), HAZE_MOST * in * in));
+		}
+	}
+
+	/** The moment's dim after a crossing (or the air come in through, clearing), and the name of where you are now. */
 	private static void crossing(Minecraft minecraft, GuiGraphicsExtractor graphics, float partial) {
 		if (crossedAt < 0L) {
 			return;
 		}
-		float since = clock - crossedAt + partial;
+		float since = leaving != null ? 0.0F : clock - crossedAt + partial;
 		int width = graphics.guiWidth(), height = graphics.guiHeight();
-		if (since < DIM_TICKS) {
-			graphics.fill(0, 0, width, height, colour(0x000000, DIM_FROM * (1.0F - since / DIM_TICKS)));
+		if (since < veilTicks) {
+			graphics.fill(0, 0, width, height, colour(veilRgb, veilFrom * (1.0F - since / veilTicks)));
 		}
 		if (title == null || since >= TITLE_TICKS) {
 			return;
@@ -425,5 +533,30 @@ public final class SpaceFlightClient {
 
 	private static int colour(int rgb, float alpha) {
 		return Math.round(Mth.clamp(alpha, 0.0F, 1.0F) * 255.0F) << 24 | rgb & 0xFFFFFF;
+	}
+
+	/** Shoulder Surfing's camera keeps its own way of facing: turned with the player as they cross, or the view would swing back. */
+	private static final class ShoulderCamera {
+		private static final boolean THERE = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("shouldersurfing");
+
+		static void face(float yaw, float pitch) {
+			if (!THERE) {
+				return;
+			}
+			try {
+				Turn.to(yaw, pitch);
+			} catch (LinkageError | RuntimeException e) {
+				JaymosPowers.LOGGER.warn("Shoulder Surfing: couldn't turn its camera at a crossing ({})", e.toString());
+			}
+		}
+
+		/** Kept apart so Shoulder Surfing's classes load only when it's there. */
+		private static final class Turn {
+			static void to(float yaw, float pitch) {
+				var camera = com.github.exopandora.shouldersurfing.api.client.IShoulderSurfing.getInstance().getCamera();
+				camera.setYRot(yaw);
+				camera.setXRot(pitch);
+			}
+		}
 	}
 }
