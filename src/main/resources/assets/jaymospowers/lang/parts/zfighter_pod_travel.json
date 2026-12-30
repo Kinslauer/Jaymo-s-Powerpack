@@ -23,6 +23,8 @@
   "item.jaymospowers.pod_module_mining_beam_blank": "Mining Beam Blank",
   "item.jaymospowers.pod_module_tow_line": "Tow Line",
   "tooltip.jaymospowers.pod_module.tow_line": "A line and hook for hauling. Forged.",
+  "item.jaymospowers.pod_module_waydial_drive": "Waydial Drive",
+  "tooltip.jaymospowers.pod_module.waydial_drive": "Shows a fold in time by our sun on the glass, and flies into it. The Farwatch's hold is inside. Fits a big ship's star engine too.",
   "item.jaymospowers.pod_module_tow_line_blank": "Tow Line Blank",
   "tooltip.jaymospowers.pod_module.fit": "Use it on a pod's bay (low on the hull) to fit it. Sneak with an empty hand there to take one out.",
   "item.jaymospowers.stardust": "Stardust",

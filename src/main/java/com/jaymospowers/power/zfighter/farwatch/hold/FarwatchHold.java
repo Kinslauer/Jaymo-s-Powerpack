@@ -31,6 +31,7 @@ public final class FarwatchHold {
 	public static void init() {
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, JaymosPowers.id("farwatch_hold"), HoldLand.CODEC);
 		ServerTickEvents.END_SERVER_TICK.register(FarwatchHold::tick);
+		Fold.init();
 	}
 
 	/** Whether {@code entity} is there. */
@@ -73,7 +74,7 @@ public final class FarwatchHold {
 			return;
 		}
 		for (ServerPlayer player : java.util.List.copyOf(level.players())) {
-			if (player.isAlive() && !player.isSpectator() && out(player.position())) {
+			if (player.isAlive() && !player.isSpectator() && !Fold.leaves(player) && (out(player.position()) || player.getZ() < -HoldPlan.Z - 4 && player.getY() < HoldLand.BASE - 12)) {
 				put(player, HoldPlan.door());
 			}
 		}

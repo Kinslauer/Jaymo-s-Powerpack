@@ -1,4 +1,7 @@
 {
  "biome.jaymospowers.farwatch_hold": "The Farwatch's hold",
- "world_door.jaymospowers.jaymospowers.farwatch_hold": "The Farwatch's hold"
+ "world_door.jaymospowers.jaymospowers.farwatch_hold": "The Farwatch's hold",
+  "space.jaymospowers.place.farwatch_fold": "The Farwatch's fold",
+  "message.jaymospowers.fold.back": "Your ship waits outside. Step off the end of the bay to go back to her deck.",
+  "message.jaymospowers.fold.no_ship": "Your ship isn't outside yet. Give it a moment."
 }

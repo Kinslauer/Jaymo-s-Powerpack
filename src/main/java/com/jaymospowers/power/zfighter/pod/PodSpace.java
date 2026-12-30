@@ -7,6 +7,7 @@ import com.jaymospowers.power.zfighter.ZFighterPatrol;
 import com.jaymospowers.power.zfighter.ZFighterRaiders;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
+import com.jaymospowers.power.zfighter.farwatch.hold.Fold;
 import com.jaymospowers.power.zfighter.galaxy.Galaxy;
 import com.jaymospowers.power.zfighter.hollow.Hollow;
 import com.jaymospowers.power.zfighter.outer.OuterCrews;
@@ -263,7 +264,9 @@ public final class PodSpace implements Afloat {
 	private int docking = -1, lit = -1, pad;
 	private @Nullable Entity boards;
 	/** It's going in through the Parthenon's hull. */
-	private boolean rams;
+	private boolean rams, folds;
+	/** The fold, for a ship with a Waydial drive; else null. */
+	private @Nullable SpaceBody fold;
 
 	/**
 	 * Out in deep space from world {@code from} (an index; {@link ZFighterSpace#HOME_INDEX} for home) at {@code start}, facing the
@@ -607,6 +610,34 @@ public final class PodSpace implements Afloat {
 	// ---------------------------------------------------------------- what is out there
 
 	/** A mark of this ship's own (the Maw, a post its charts show). */
+	/** The fold the Farwatch's hold is in is there for a ship with a Waydial drive, and for no other. */
+	private void drive() {
+		boolean fitted = this.craft.fitted(PodModules.Kind.WAYDIAL_DRIVE);
+		if (fitted == (this.fold != null)) {
+			return;
+		}
+		if (fitted) {
+			Vec3 at = SpacePlaces.at(SpacePlaces.COURSE + SpacePlaces.FOLD).centre();
+			this.fold = own(PodFlight.PLACE, at.x, at.y, at.z, 0.0);
+			this.fold.ore = SpacePlaces.FOLD;
+			this.places.add(this.fold);
+		} else {
+			this.own.remove(this.fold);
+			this.places.remove(this.fold);
+			this.fold = null;
+		}
+	}
+
+	/** Whether it has a Waydial drive in it. */
+	public boolean drives() {
+		return this.fold != null;
+	}
+
+	/** Whether it has just been flown into the fold. */
+	public boolean folds() {
+		return this.folds;
+	}
+
 	private SpaceBody own(int kind, double x, double y, double z, double r) {
 		SpaceBody body = new SpaceBody(SpaceField.FIELD.id(), kind, x, y, z, r);
 		this.own.add(body);
@@ -749,11 +780,16 @@ public final class PodSpace implements Afloat {
 		}
 		for (int i = 0; i < SpacePlaces.ALL.size(); i++) {
 			SpacePlaces.Place place = SpacePlaces.ALL.get(i);
+			if (i == SpacePlaces.FOLD) {
+				// (only a Waydial drive finds it: drive)
+				continue;
+			}
 			Vec3 centre = place.centre();
 			SpaceBody mark = own(PodFlight.PLACE, centre.x, centre.y, centre.z, place.r() > 0.0 && place.kind() != SpacePlaces.Kind.HULK ? place.r() : 0.0);
 			mark.ore = i;
 			this.places.add(mark);
 		}
+		drive();
 		worldsMove();
 		// the rest lies along the way to the course: across it, up from it, and so far along
 		Vec3 start = shipPos(), along = ahead().subtract(start).normalize();
@@ -885,6 +921,17 @@ public final class PodSpace implements Afloat {
 		others(player, level, guest);
 		hollow(player, level, guest);
 		dark(player, level, guest);
+		this.folds = this.fold != null && Fold.into(new Vec3(this.px - vx, this.py - vy, this.pz - vz), new Vec3(vx, vy, vz));
+		if (this.folds) {
+			if (!pod.walked()) {
+				return Result.DOCKED;
+			}
+			// (too big for the bay: she waits outside while those aboard go in)
+			put(Fold.out(shipPos().add(shipPos().subtract(Fold.AT)).add(0.0, 1.0, 0.0), this.size), Vec3.ZERO);
+			course(ZFighterSpace.HOME_INDEX);
+			this.auto = false;
+			return Result.FLYING;
+		}
 		if (touch(player, level)) {
 			return Result.ARRIVED;
 		}
@@ -1398,11 +1445,12 @@ public final class PodSpace implements Afloat {
 	private void about(ServerPlayer player) {
 		if (this.tick % 20 == 1) {
 			for (SpaceBody place : this.places) {
-				if (place.pos().distanceTo(shipPos()) < KNOWS) {
+				if (place != this.fold && place.pos().distanceTo(shipPos()) < KNOWS) {
 					SpacePlaces.know(player, place.ore);
 				}
 			}
-			this.known = player.getAttachedOrElse(SpacePlaces.KNOWN, 0) | SpacePlaces.OTHERS_KNOWN;
+			drive();
+			this.known = player.getAttachedOrElse(SpacePlaces.KNOWN, 0) | SpacePlaces.OTHERS_KNOWN | (this.fold != null ? 1 << SpacePlaces.FOLD : 0);
 			this.wanted = ZFighterPatrol.wanted(player);
 			this.throned = com.jaymospowers.power.zfighter.solmere.SolmereThrone.holds(player);
 		}

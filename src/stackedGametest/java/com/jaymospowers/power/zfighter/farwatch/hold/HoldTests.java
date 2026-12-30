@@ -1,17 +1,28 @@
 package com.jaymospowers.power.zfighter.farwatch.hold;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.power.zfighter.SpaceFlight;
+import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.farwatch.hold.HoldPlan.Spot;
 import com.jaymospowers.power.zfighter.farwatch.hold.HoldPlan.Stuff;
+import com.jaymospowers.power.zfighter.pod.PodEntity;
+import com.jaymospowers.power.zfighter.pod.PodModules;
+import com.jaymospowers.power.zfighter.pod.SpacePlaces;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /** The Farwatch's hold, whose world only a server with every dimension of ours has. */
 public final class HoldTests {
@@ -92,5 +103,38 @@ public final class HoldTests {
 			});
 			helper.succeed();
 		});
+	}
+
+	/** A pod with a Waydial drive finds the fold, another doesn't; one flown in stands on a pad in the bay, and the next on another. */
+	@GameTest(maxTicks = 400)
+	public void aDriveFliesIntoTheFold(final GameTestHelper helper) {
+		final ServerLevel space = helper.getLevel().getServer().getLevel(SpaceFlight.DEEP_SPACE), hold = helper.getLevel().getServer().getLevel(FarwatchHold.LEVEL);
+		check(helper, space != null && hold != null, "both worlds should be there");
+		check(helper, Fold.into(Fold.AT.add(-200.0, 0.0, 0.0), new Vec3(300.0, 0.0, 0.0)) && !Fold.into(Fold.AT.add(-200.0, 60.0, 0.0), new Vec3(300.0, 0.0, 0.0)), "it's gone into by flying through its mouth");
+		final Vec3 out = Fold.out(Vec3.ZERO, 30.0);
+		check(helper, !Fold.into(out, Vec3.ZERO.subtract(out).normalize().scale(20.0)), "and out of it isn't into it again");
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		final int bit = 1 << SpacePlaces.FOLD;
+		SpacePlaces.know(player, SpacePlaces.FOLD);
+		check(helper, SpacePlaces.at(SpacePlaces.COURSE + SpacePlaces.FOLD).kind() == SpacePlaces.Kind.FOLD, "it should be the last of the places");
+		check(helper, (SpacePlaces.known(player) & bit) == 0 && (SpacePlaces.known(player, true) & bit) != 0, "only a drive should show it");
+		space.getChunkAt(BlockPos.containing(out));
+		final Set<BlockPos> stood = new HashSet<>();
+		for (int i = 0; i < 2; i++) {
+			final PodEntity pod = PodEntity.spawn(space, out, true, 5);
+			check(helper, PodModules.fit(pod, PodModules.Kind.WAYDIAL_DRIVE) && PodModules.has(pod, PodModules.Kind.WAYDIAL_DRIVE), "a drive should fit a pod");
+			check(helper, Fold.dock(helper.getLevel().getServer(), pod, null, i == 0 ? List.of(player) : List.of()), "it should go in");
+		}
+		check(helper, player.level() == hold && player.position().distanceTo(FarwatchHold.at(HoldPlan.pad(0))) < 6.0, "the pilot should be in the bay, not at %s", player.position());
+		final List<PodEntity> pods = hold.getEntitiesOfClass(PodEntity.class, new AABB(BlockPos.containing(FarwatchHold.at(HoldPlan.pad(0)))).inflate(60.0));
+		pods.forEach(pod -> {
+			stood.add(pod.blockPosition());
+			check(helper, PodModules.has(pod, PodModules.Kind.WAYDIAL_DRIVE) && pod.fuel() == 5, "it should come in as it was");
+		});
+		check(helper, stood.size() == 2, "two pods should be on two pads, not %s", stood);
+		check(helper, ZFighterSpace.liftCost(pods.get(0), FarwatchHold.LEVEL) == 0, "there's nothing to lift against in there");
+		pods.forEach(PodEntity::discard);
+		player.discard();
+		helper.succeed();
 	}
 }

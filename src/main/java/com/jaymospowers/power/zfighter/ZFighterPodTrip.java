@@ -3,6 +3,8 @@ package com.jaymospowers.power.zfighter;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.Shakes;
 import com.jaymospowers.core.fx.MagicFx;
+import com.jaymospowers.power.zfighter.farwatch.hold.FarwatchHold;
+import com.jaymospowers.power.zfighter.farwatch.hold.Fold;
 import com.jaymospowers.power.zfighter.fuel.PodFuel;
 import com.jaymospowers.power.zfighter.pod.PodEntity;
 import com.jaymospowers.power.zfighter.pod.PodModules;
@@ -486,6 +488,11 @@ public final class ZFighterPodTrip {
 				if (trip.ticks % 6 == 0) {
 					Shakes.send(player, 0.25F, at);
 				}
+				if (trip.ticks <= 1 && FarwatchHold.inside(player)) {
+					// (no sky over the bay: it's straight out of the fold)
+					beginSpace(player, trip);
+					return false;
+				}
 				if (--trip.ticks <= 0) {
 					trip.phase = Phase.LIFT;
 					trip.ticks = LIFT_TICKS;
@@ -678,8 +685,8 @@ public final class ZFighterPodTrip {
 		ServerLevel space = server.getLevel(SpaceFlight.DEEP_SPACE);
 		trip.from = player.level().dimension();
 		int from = Outer.index(player.level(), player.getX());
-		boolean out = trip.from == SpaceFlight.DEEP_SPACE, fallen = Landing.on(player.level());
-		boolean turned = !out && !fallen && trip.dest == from;
+		boolean out = trip.from == SpaceFlight.DEEP_SPACE, fallen = Landing.on(player.level()), folded = FarwatchHold.inside(player);
+		boolean turned = !out && !fallen && !folded && trip.dest == from;
 		if (turned) {
 			trip.dest = from == ZFighterSpace.HOME_INDEX ? ZFighterSpace.MOON : ZFighterSpace.HOME_INDEX;
 		}
@@ -688,12 +695,13 @@ public final class ZFighterPodTrip {
 			beginDescent(player, trip);
 			return;
 		}
-		Vec3 start = out ? pod.position() : fallen ? Landing.out(player.level(), pod.position()) : SpaceFlight.podStart(from, target, pod.getX(), pod.getZ());
+		Vec3 start = out ? pod.position() : fallen ? Landing.out(player.level(), pod.position()) : folded ? Fold.out(target, 0.0) : SpaceFlight.podStart(from, target, pod.getX(), pod.getZ());
 		ServerPlayer guest = guest(server, trip);
 		if (!out) {
-			SpaceFlight.seamless(player, from, SpaceFlight.SPACE);
+			int named = folded ? SpaceFlight.NONE : from;
+			SpaceFlight.seamless(player, named, SpaceFlight.SPACE);
 			if (guest != null) {
-				SpaceFlight.seamless(guest, from, SpaceFlight.SPACE);
+				SpaceFlight.seamless(guest, named, SpaceFlight.SPACE);
 			}
 		}
 		space.getChunkSource().addTicketWithRadius(SpaceFlight.KEEP, net.minecraft.world.level.ChunkPos.containing(BlockPos.containing(start)), 2);
@@ -871,6 +879,15 @@ public final class ZFighterPodTrip {
 					PodEntity left = left(space, trip);
 					if (left != null) {
 						com.jaymospowers.power.zfighter.parthenon.Inside.breached(server, left, guest == null ? List.of(player) : List.of(player, guest));
+					}
+					return;
+				}
+				if (sim != null && sim.folds() && player.level() instanceof ServerLevel space) {
+					PodTow.Towed towed = trip.towed;
+					trip.towed = null;
+					PodEntity left = left(space, trip);
+					if (left != null) {
+						Fold.dock(server, left, towed, guest == null ? List.of(player) : List.of(player, guest));
 					}
 					return;
 				}
