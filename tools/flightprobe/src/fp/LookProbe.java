@@ -40,7 +40,7 @@ public final class LookProbe implements ModInitializer {
 		Set<Identifier> ids = new LinkedHashSet<>(); Class<?> reg = Class.forName("net.fabricmc.fabric.impl.networking.PayloadTypeRegistryImpl");
 		for (var f : reg.getDeclaredFields()) { if (!java.lang.reflect.Modifier.isStatic(f.getModifiers()) || f.getType() != reg) continue; f.setAccessible(true); Object r = f.get(null);
 			for (var g : reg.getDeclaredFields()) { if (!Map.class.isAssignableFrom(g.getType()) || java.lang.reflect.Modifier.isStatic(g.getModifiers())) continue; g.setAccessible(true); for (Object k : ((Map<?, ?>) g.get(r)).keySet()) if (k instanceof Identifier i) ids.add(i); } }
-		Object addon = Class.forName("net.fabricmc.fabric.impl.networking.server.ServerNetworkingImpl").getMethod("getAddon", ServerGamePacketListenerImpl.class).invoke(null, handler);
+		ids.removeIf(i -> i.getNamespace().equals("jaymoskingdoms") && i.getPath().contains("story")); Object addon = Class.forName("net.fabricmc.fabric.impl.networking.server.ServerNetworkingImpl").getMethod("getAddon", ServerGamePacketListenerImpl.class).invoke(null, handler);
 		for (Class<?> c = addon.getClass(); c != null; c = c.getSuperclass()) for (var f : c.getDeclaredFields()) if (Collection.class.isAssignableFrom(f.getType()) && f.getName().toLowerCase().contains("channel")) { f.setAccessible(true); @SuppressWarnings("unchecked") Collection<Object> all = (Collection<Object>) f.get(addon); all.addAll(ids); }
 	}
 	void join(MinecraftServer server) throws Throwable {
@@ -48,7 +48,7 @@ public final class LookProbe implements ModInitializer {
 		player = new ServerPlayer(server, server.overworld(), profile, cookie.clientInformation()); Connection connection = new Connection(PacketFlow.SERVERBOUND); channel = new EmbeddedChannel(connection);
 		server.getPlayerList().placeNewPlayer(connection, player, cookie); server.getConnection().getConnections().add(connection);
 		try { for (var f : Class.forName("fuzs.forgeconfigapiport.fabric.impl.network.ConfigSync").getDeclaredFields()) if (java.lang.reflect.Modifier.isStatic(f.getModifiers()) && Map.class.isAssignableFrom(f.getType())) { f.setAccessible(true); @SuppressWarnings("unchecked") Map<Object, Object> all = (Map<Object, Object>) f.get(null); boolean set = f.getGenericType().toString().replaceFirst(".*?<", "").contains("java.util.Set"); for (Object key : new Object[] {player, connection, player.connection, player.getUUID()}) all.put(key, set ? new HashSet<>() : new LinkedHashMap<>()); } } catch (ClassNotFoundException none) { }
-		player.setGameMode(GameType.CREATIVE); say("joined"); next(server);
+		player.setGameMode(GameType.CREATIVE); try { Object save = Class.forName("net.conczin.mca.server.world.data.PlayerSaveData").getMethod("get", ServerPlayer.class).invoke(null, player); save.getClass().getMethod("setEntityDataSet", boolean.class).invoke(save, true); } catch (Throwable x) { say("mca " + x); } say("held " + ask("com.jaymoskingdoms.StoryStasis", "owed", new Class<?>[] {ServerPlayer.class}, null, player)); say("joined"); next(server);
 	}
 	void one(Object o) {
 		if (o instanceof ClientboundBundlePacket b) for (var p : b.subPackets()) one(p);
@@ -75,8 +75,8 @@ public final class LookProbe implements ModInitializer {
 		for (Object o; (o = channel.readOutbound()) != null; ) one(o);
 		if (player == null) return;
 		waited++; ServerLevel now = player.level(); boolean prison = now.dimension().identifier().getPath().equals("guttering");
-		if (waited % 200 == 0) say("step " + step + " waited " + waited + " in " + now.dimension().identifier() + " mspt " + server.getAverageTickTimeNanos() / 1000000);
-		if (waited > 6000) { say("STUCK at " + step); who("stuck"); server.halt(false); player = null; return; }
+		if (waited % 200 == 0) say("at " + player.position() + " owed " + ask("com.jaymoskingdoms.StoryStasis", "owed", new Class<?>[] {ServerPlayer.class}, null, player) + " step " + step + " waited " + waited + " in " + now.dimension().identifier() + " mspt " + server.getAverageTickTimeNanos() / 1000000);
+		if (waited > 2400) { say("STUCK at " + step); who("stuck"); server.halt(false); player = null; return; }
 		switch (step) {
 			case 1 -> { player.setPos(stand); player.setDeltaMovement(Vec3.ZERO); hold(level, gate.getX(), gate.getZ(), 7); if (!made(level, gate.getX(), gate.getZ(), 4) || waited < 40) return;
 				Class<?> pl = Class.forName(S + "SparedPlan$Place"), co = Class.forName(S + "SparedPlan$Country"); @SuppressWarnings({"unchecked", "rawtypes"}) Object place = Enum.valueOf((Class) pl, "PRISON");
