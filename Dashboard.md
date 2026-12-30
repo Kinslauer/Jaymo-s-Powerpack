@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-29 23:22). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-29 23:35). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -32,6 +32,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4503 a Waydial drive for a ship (Powers, Kingdoms, 2026-12-30)
 - [ ] #4502 the Farwatch move into their hold (Powers, 2026-12-30)
 - [ ] #4501 the Farwatch's hold: the land of it (Powers, 2026-12-30)
+- [ ] #4500 Wreaths: a copy of yourself (Powers, Kingdoms, 2026-12-30)
 - [ ] #4499 Fires: kindling, and torches from a stick (Powers, 2026-12-30)
 - [ ] #4498 Wreaths: fighting ships in deep space (Powers, Kingdoms, 2026-12-30)
 - [ ] #4497 Web shooters: four more shapes, each in any dye (Powers, 2026-12-30)
@@ -83,8 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4438 the Black Reef's own galaxy, through the Hollow (Powers, 2026-12-29)
 - [ ] #4435 the last shot - one shot hidden on you (Powers, Kingdoms, 2026-12-29)
 - [ ] #4434 scout drones - a realm at war sends one after you (Kingdoms, 2026-12-29)
-- [ ] #4433 the shut eye - a charm that keeps other minds out of yours (Powers, Kingdoms, 2026-12-29)
-- …and 1693 older ones.
+- …and 1694 older ones.
 
 ## Health
 
