@@ -143,7 +143,9 @@ public final class PodSpaceClient {
 				case PodFlight.BOLT -> bolt(collector, poseStack, rel, o.tag() == 1 ? PATROL_BOLT : BOLT_RGB);
 				case PodFlight.HAULER -> hauler(collector, poseStack, rel, o, was.getOrDefault(o.id(), o));
 				case PodFlight.PLACE -> {
-					if (o.r() > 0.0F) {
+					if (o.tag() - 1 == SpacePlaces.FOLD) {
+						com.jaymospowers.client.power.zfighter.sky.FarShoreSky.fold(context);
+					} else if (o.r() > 0.0F) {
 						if (SpacePlaces.ALL.get(o.tag() - 1).kind() == SpacePlaces.Kind.HIDEOUT) {
 							hideout(collector, poseStack, rel, o, time);
 						} else if (SpacePlaces.ALL.get(o.tag() - 1).kind() == SpacePlaces.Kind.DEAD) {

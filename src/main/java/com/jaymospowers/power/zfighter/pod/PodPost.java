@@ -183,6 +183,7 @@ public final class PodPost {
 		if (rank >= RANK_CAPTAIN) {
 			offers.add(offer(Items.EMERALD, cost(PodModules.Kind.MINING_BEAM), new ItemStack(PodModules.item(PodModules.Kind.MINING_BEAM))));
 			offers.add(offer(Items.EMERALD, cost(PodModules.Kind.TOW_LINE), new ItemStack(PodModules.item(PodModules.Kind.TOW_LINE))));
+			offers.add(offer(Items.EMERALD, cost(PodModules.Kind.WAYDIAL_DRIVE), new ItemStack(PodModules.item(PodModules.Kind.WAYDIAL_DRIVE))));
 		}
 		if (rank < RANK_FITTER) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.patrol.post_civilian").withStyle(ChatFormatting.GRAY));
@@ -204,6 +205,7 @@ public final class PodPost {
 			case KI_CANNON, SHIELD -> 24;
 			case MINING_BEAM -> 20;
 			case TOW_LINE -> 16;
+			case WAYDIAL_DRIVE -> 40;
 		};
 	}
 

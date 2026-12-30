@@ -156,6 +156,12 @@ public final class StarShips {
 		return h == null ? 0 : h.starGuns;
 	}
 
+	/** Whether a Waydial drive is wired into her star engine. */
+	public static boolean dial(Entity ship) {
+		Hull h = ship instanceof Ship s ? s.hull() : null;
+		return h != null && h.engine >= 0 && h.pieces.get(h.engine).blockState().getValue(StarEngineBlock.DIAL);
+	}
+
 	/** Her length, beam and height (blocks). */
 	public static Vec3 size(Entity ship) {
 		Hull h = ship instanceof Ship s ? s.hull() : null;

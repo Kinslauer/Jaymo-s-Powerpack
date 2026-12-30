@@ -3,6 +3,7 @@ package com.jaymospowers.power.zfighter.pod;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
+import com.jaymospowers.power.zfighter.farwatch.hold.Fold;
 import com.jaymospowers.power.zfighter.galaxy.Galaxy;
 import com.jaymospowers.power.zfighter.hollow.Hollow;
 import com.jaymospowers.power.zfighter.others.OtherSun;
@@ -69,7 +70,9 @@ public final class SpacePlaces {
 		/** One of the worlds the Black Reef put out: a grey, broken ball with its pieces hanging round it, to be mined from a ship. */
 		DEAD,
 		/** The Farwatch's post at the Far Shore: a stop of theirs, in a lump of rock ({@link SpaceStops}). */
-		WATCH
+		WATCH,
+		/** The fold the Farwatch's hold is hidden in ({@code farwatch.hold.Fold}): only a ship with a Waydial drive sees it, and it's flown into. */
+		FOLD
 	}
 
 	/**
@@ -99,7 +102,7 @@ public final class SpacePlaces {
 
 		/** How near its middle a ship on its way there stops (blocks). */
 		double stand() {
-			return this.kind == Kind.TEAR || this.kind == Kind.HOLLOW ? 0.0 : this.kind == Kind.BELT ? 120.0 : this.r + (decked() ? 30.0 : 60.0);
+			return this.kind == Kind.TEAR || this.kind == Kind.HOLLOW || this.kind == Kind.FOLD ? 0.0 : this.kind == Kind.BELT ? 120.0 : this.r + (decked() ? 30.0 : 60.0);
 		}
 	}
 
@@ -127,11 +130,15 @@ public final class SpacePlaces {
 		new Place(Kind.DEAD, "dead_ember", 35.0, 3900.0, 260.0, 120.0, ZFighterSpace.CINDER, Hollow.REEF),
 		new Place(Kind.DEAD, "dead_rust", 118.0, 4700.0, -420.0, 150.0, ZFighterSpace.RUSTFALL, Hollow.REEF),
 		new Place(Kind.DEAD, "dead_frost", 196.0, 5400.0, 340.0, 105.0, ZFighterSpace.GLACIA, Hollow.REEF),
-		new Place(Kind.DEAD, "dead_twin", 318.0, 4300.0, -180.0, 135.0, ZFighterSpace.MOON, Hollow.REEF));
+		new Place(Kind.DEAD, "dead_twin", 318.0, 4300.0, -180.0, 135.0, ZFighterSpace.MOON, Hollow.REEF),
+		Place.at(Kind.FOLD, "farwatch_fold", Fold.AT, Vec3.ZERO));
 	/** Which of them the tear's two ends are, the post at the Far Shore, and the Hollow's two ends. */
 	public static final int TEAR = 9, SHORE_TEAR = 10, SHORE_WATCH = 11, HOLLOW = 12, HOLLOW_HOME = 13;
 	/** The first of the other Overworlds' tears, two for each; and all of them, a bit each: they're marked from the start. */
 	public static final int OTHER_TEARS = 14, OTHERS_KNOWN = 0b111111 << OTHER_TEARS;
+
+	/** The fold the Farwatch's hold is in. */
+	public static final int FOLD = 24;
 
 	/** The end of {@code other}'s tear on this side of it, or on its own. */
 	public static int tear(OtherSun other, boolean theirs) {
@@ -243,8 +250,18 @@ public final class SpacePlaces {
 
 	/** The places {@code player} has marked on the glass, a bit each: those they've been near, and the ways out that anyone can see. */
 	public static int known(ServerPlayer player) {
-		int all = player.isCreative() ? (1 << ALL.size()) - 1 : player.getAttachedOrElse(KNOWN, 0) | OTHERS_KNOWN;
+		int all = (player.isCreative() ? (1 << ALL.size()) - 1 : player.getAttachedOrElse(KNOWN, 0) | OTHERS_KNOWN) & ~(1 << FOLD);
 		return FarShore.open() ? all : all & ~(1 << TEAR | 1 << SHORE_TEAR);
+	}
+
+	/** The same, for {@code player} in a ship with a Waydial drive ({@code drive}) or without: nothing else shows the fold. */
+	public static int known(ServerPlayer player, boolean drive) {
+		return drive ? known(player) | 1 << FOLD : known(player);
+	}
+
+	/** Whether course {@code index} is the fold. */
+	public static boolean fold(int index) {
+		return index == COURSE + FOLD;
 	}
 
 	/** Whether course {@code index} is a place that {@code player} knows of. */
@@ -336,7 +353,7 @@ public final class SpacePlaces {
 				hulk.maxHp = hulk.hp = 1.0;
 				hulk.done = gone.contains(0);
 			}
-			case TEAR, HOLLOW, STOP, WATCH -> {
+			case TEAR, HOLLOW, FOLD, STOP, WATCH -> {
 				// (nothing loose there: a stop is built of blocks, SpaceStops)
 			}
 			case HIDEOUT, DERELICT -> {

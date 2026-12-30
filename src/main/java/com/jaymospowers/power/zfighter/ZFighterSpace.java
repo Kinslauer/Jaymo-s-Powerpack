@@ -7,6 +7,7 @@ import com.jaymospowers.core.Solar;
 import com.jaymospowers.power.chrono.future.Future;
 import com.jaymospowers.power.zfighter.dimmet.Dimmet;
 import com.jaymospowers.power.zfighter.dimmet.DimmetLand;
+import com.jaymospowers.power.zfighter.farwatch.hold.FarwatchHold;
 import com.jaymospowers.power.zfighter.fuel.PodFuel;
 import com.jaymospowers.power.zfighter.outer.Outer;
 import com.jaymospowers.power.zfighter.outer.OuterTrouble;
@@ -404,7 +405,7 @@ public final class ZFighterSpace {
 		there.add(liftCost(pod, from));
 		int flags = (PodModules.has(pod, PodModules.Kind.KICK_STAGE) ? Open.KICK : 0) | (PodMarks.wantsNew(player) ? Open.NEW_SPOT : 0);
 		ServerPlayNetworking.send(player, new Open(pod.fuel(), pod.maxFuel(), PodFuel.effective(pod), readCharts(player), PodReturn.packed(player, pod), flags,
-			PodMarks.marked(player), PodClass.of(pod).ordinal(), there, back, SpacePlaces.known(player)));
+			PodMarks.marked(player), PodClass.of(pod).ordinal(), there, back, SpacePlaces.known(player, PodModules.has(pod, PodModules.Kind.WAYDIAL_DRIVE))));
 		PodScanner.wind(player, pod);
 		level.playSound(null, pod.getX(), pod.getY() + 1.0, pod.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.NEUTRAL, 0.6F, 1.6F);
 	}
@@ -413,7 +414,7 @@ public final class ZFighterSpace {
 	private static void openFlying(ServerPlayer player, PodSpace ship) {
 		List<Integer> none = java.util.Collections.nCopies(DESTS.length + 1, 0);
 		ServerPlayNetworking.send(player, new Open((int) ship.fuel(), (int) Math.round(ship.fuelMost()), PodFuel.MAX_GRADE, readCharts(player), 0,
-			Open.FLYING | (PodMarks.wantsNew(player) ? Open.NEW_SPOT : 0), PodMarks.marked(player), 0, none, none, SpacePlaces.known(player)));
+			Open.FLYING | (PodMarks.wantsNew(player) ? Open.NEW_SPOT : 0), PodMarks.marked(player), 0, none, none, SpacePlaces.known(player, ship.drives())));
 	}
 
 	/** (0.18.53) The worlds {@code player} may fly to: the charts he has read (a creative pilot has them all). */
@@ -464,7 +465,7 @@ public final class ZFighterSpace {
 
 	/** What lifting off from {@code from} burns from {@code pod}: the world's own ({@link #LIFTS}), less a grade I discount and a kick stage's fifth. */
 	public static int liftCost(PodEntity pod, ResourceKey<Level> from) {
-		if (from == SpaceFlight.DEEP_SPACE) {
+		if (from == SpaceFlight.DEEP_SPACE || from == FarwatchHold.LEVEL) {
 			// (off a trade stop there's nothing to lift against)
 			return 0;
 		}
@@ -577,7 +578,7 @@ public final class ZFighterSpace {
 				PodSpace ship = PodSpace.flownBy(player);
 				if (ship == null) {
 					go(player, command.arg(), command.action() == GO);
-				} else if (command.arg() == HOME_INDEX || SpacePlaces.knows(player, command.arg()) || Outer.knows(player, command.arg()) || SpacePlaces.galaxy(command.arg()) != null || OuterTrouble.is(command.arg()) || command.arg() != FUTURE && charted(readCharts(player), command.arg())) {
+				} else if (command.arg() == HOME_INDEX || SpacePlaces.knows(player, command.arg()) || SpacePlaces.fold(command.arg()) && ship.drives() || Outer.knows(player, command.arg()) || SpacePlaces.galaxy(command.arg()) != null || OuterTrouble.is(command.arg()) || command.arg() != FUTURE && charted(readCharts(player), command.arg())) {
 					ship.order(player, command.arg(), command.action() == GO);
 				}
 			}
@@ -626,6 +627,12 @@ public final class ZFighterSpace {
 		} else if (Outer.knows(player, index) && Outer.index(player.level(), player.getX()) == index) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.space_here").withStyle(ChatFormatting.GRAY));
 			return;
+		} else if (SpacePlaces.fold(index)) {
+			// (the fold: only for a pod with a Waydial drive, and there's no going there from inside it)
+			if (!PodModules.has(pod, PodModules.Kind.WAYDIAL_DRIVE) || FarwatchHold.inside(player)) {
+				player.sendOverlayMessage(Component.translatable("message.jaymospowers.space_here").withStyle(ChatFormatting.GRAY));
+				return;
+			}
 		} else if (SpacePlaces.knows(player, index) || Outer.knows(player, index) || SpacePlaces.galaxy(index) != null || OuterTrouble.is(index)) {
 			// (nowhere to land there: the ship is out in deep space when it comes to it; or one of the outer worlds)
 		} else if (index < 0 || index >= DESTS.length || DESTS[index].level() == player.level().dimension()) {
@@ -702,7 +709,7 @@ public final class ZFighterSpace {
 			}
 			// the spot lifted off from is where the next landing here can be
 			PodMarks.lifted(player, Outer.index(player.level(), pod.getX()), pod.blockPosition());
-		} else if (from != SpaceFlight.DEEP_SPACE && !PodBeacons.homeIsBeacon(player)) {
+		} else if (from != SpaceFlight.DEEP_SPACE && from != FarwatchHold.LEVEL && !PodBeacons.homeIsBeacon(player)) {
 			// a lit landing beacon keeps being home; otherwise it is where this pod stood
 			player.setAttached(HOME, new Home(from.identifier().toString(), pod.blockPosition()));
 		}

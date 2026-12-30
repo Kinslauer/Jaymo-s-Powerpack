@@ -215,11 +215,12 @@ public final class StarDesigns {
 			}
 		}
 		int fuel = level.getBlockState(engine).getValue(StarEngineBlock.FUEL);
+		boolean dial = level.getBlockState(engine).getValue(StarEngineBlock.DIAL);
 		level.setBlockAndUpdate(engine, Blocks.AIR.defaultBlockState());
 		// (its own fire goes into her engine)
 		List<Cell> hers = new ArrayList<>(cells.size());
 		for (Cell c : cells) {
-			hers.add(c.state().getBlock() instanceof StarEngineBlock ? new Cell(c.at(), c.state().setValue(StarEngineBlock.FUEL, fuel)) : c);
+			hers.add(c.state().getBlock() instanceof StarEngineBlock ? new Cell(c.at(), c.state().setValue(StarEngineBlock.FUEL, fuel).setValue(StarEngineBlock.DIAL, dial)) : c);
 		}
 		RISING.add(new Rising(level, hers, keel, bow, player.getUUID()));
 		level.playSound(null, engine, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1.6F, 0.7F);
