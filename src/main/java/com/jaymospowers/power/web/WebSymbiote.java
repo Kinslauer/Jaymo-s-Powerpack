@@ -2162,7 +2162,7 @@ public final class WebSymbiote {
 					// used hard enough, it takes the wheel for no reason but that it can (WebSymbioteHunger)
 					neglect = Math.max(neglect, WebSymbioteHunger.takeoverChance(player));
 				}
-				LivingEntity hurt = strain == WebSymbioteStrain.WHITE && !live.gorging && !sulking(player) ? WebSymbioteStrains.mostHurt(player) : null;
+				LivingEntity hurt = strain == WebSymbioteStrain.WHITE && !KingsWhite.is(player) && !live.gorging && !sulking(player) ? WebSymbioteStrains.mostHurt(player) : null;
 				LivingEntity blood = redFree && !live.gorging && !sulking(player)
 					&& player.getRandom().nextFloat() < WebSymbioteStrains.RED_HUNT_CHANCE ? prey(player, true) : null;
 				// (the red one, bonded under RED_HUNT_BOND: nothing near, it goes hunting far, and you're carried along)

@@ -102,11 +102,17 @@ public final class Taken {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> THEM.clear());
 	}
 
-	/** The black closes over {@code mob}: it's his now. */
+	/** The black closes over {@code mob}: it's his now. A white one already on them he turns instead ({@link KingsWhite}). */
 	public static void take(ServerLevel level, Mob mob, int where) {
+		boolean white = whiteOn(mob);
 		mob.setAttached(TAKEN, where);
-		WebInhabit.inhabit(level, mob, WebSymbioteStrain.BLACK);
+		WebInhabit.inhabit(level, mob, white ? WebSymbioteStrain.WHITE : WebSymbioteStrain.BLACK);
 		THEM.add(mob);
+	}
+
+	/** Whether a loose white symbiote is on {@code mob}. */
+	static boolean whiteOn(Mob mob) {
+		return WebInhabit.isHost(mob) && WebSymbioteStrains.of(mob) == WebSymbioteStrain.WHITE;
 	}
 
 	/** It lets go of {@code mob}, whoever {@code by} beat, washed or called it out of them. Nobody gets up worse than they were. */
@@ -117,7 +123,12 @@ public final class Taken {
 			Downed.undo(level, mob);
 		}
 		if (WebInhabit.isHost(mob)) {
+			boolean white = whiteOn(mob);
 			WebInhabit.loosen(level, mob);
+			if (white) {
+				// (a white one he had turned is itself again too, and goes its own way)
+				WebSymbioteStrains.mark(WebSymbioteBlob.release(level, mob.position()), WebSymbioteStrain.WHITE).spurn(mob);
+			}
 		}
 		mob.setTarget(null);
 		calm(mob);

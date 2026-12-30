@@ -57,7 +57,7 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  * It wears a black <b>plate</b> blows slide off ({@link #PLATE}); fire, a blast, a loud noise or starlight cracks it, and it closes again
  * after {@link #PLATE_BACK}. Once, it calls the great drake and fights from its back ({@link KingRide}). Below {@link #RIPS_AT} it tears a
- * symbiote off its wearer ({@link #HELD}: back when it's down). And once a fight, the first player it puts down is got up by the star with
+ * symbiote off its wearer ({@link #HELD}: back when it's down), or turns a white one ({@link KingsWhite}). And once a fight, the first player it puts down is got up by the star with
  * its light in them ({@link #STARRED}).
  * <p>
  * A slam, spears or a swing of the blade that catch nobody, a heavy blow ({@link #HEAVY_BLOW}) while it draws back, or the anti's pale wash leave it
@@ -153,6 +153,7 @@ public final class ReefKing {
 	}
 
 	static void register() {
+		KingsWhite.register();
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof Mob mob && mob.hasAttached(KING)) {
 				KINGS.add(mob);
@@ -399,7 +400,7 @@ public final class ReefKing {
 	/** Which move: the tearing off when there's a symbiote to tear, else one that reaches, by chance. */
 	private static int choose(ServerLevel level, Mob king, Fight fight, LivingEntity target, double d) {
 		if (d <= RIP_REACH - 2.0 && king.getHealth() <= king.getMaxHealth() * RIPS_AT && target instanceof ServerPlayer player && WebSymbiote.isBonded(player)
-			&& !player.hasAttached(HELD) && !fight.torn.contains(player.getUUID())) {
+			&& !player.hasAttached(HELD) && !KingsWhite.is(player) && !fight.torn.contains(player.getUUID())) {
 			return RIP;
 		}
 		int[] moves = d <= CLOSE ? new int[] {DRAW, SLAM, SWORD, SWORD} : d <= SLAM_RADIUS + SLAM_AHEAD ? new int[] {SLAM, SWORD, SWORD, AXE}
@@ -625,10 +626,14 @@ public final class ReefKing {
 		return true;
 	}
 
-	/** Off it comes, and into him. */
+	/** Off it comes, and into him; a white one he turns where it is. */
 	static void rip(ServerLevel level, Mob king, ServerPlayer player) {
 		WebSymbioteState had = WebSymbiote.state(player);
 		if (!had.bonded()) {
+			return;
+		}
+		if (had.kind() == WebSymbioteStrain.WHITE) {
+			KingsWhite.turn(level, king, player);
 			return;
 		}
 		player.setAttached(HELD, had);
@@ -653,13 +658,16 @@ public final class ReefKing {
 
 	/** Once a second: whoever he tore from has it back as soon as there's no King up near them, and the star's light goes out in its time. */
 	private static void keep(ServerPlayer player) {
-		if (player.hasAttached(HELD) && player.isAlive()) {
+		if ((player.hasAttached(HELD) || player.hasAttached(KingsWhite.TURNED)) && player.isAlive()) {
 			boolean near = false;
 			for (Mob king : KINGS) {
 				near |= king.level() == player.level() && king.isAlive() && !king.isRemoved() && !Downed.isDowned(king) && king.distanceTo(player) < SEEN * 2.5;
 			}
 			if (!near) {
 				giveBack(player);
+				KingsWhite.loose(player);
+			} else if (KingsWhite.is(player)) {
+				KingsWhite.shows(player);
 			}
 		}
 		Long until = player.getAttached(STARRED);
@@ -865,6 +873,7 @@ public final class ReefKing {
 		king.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, ItemStack.EMPTY);
 		for (ServerPlayer player : level.players()) {
 			giveBack(player);
+			KingsWhite.loose(player);
 		}
 		king.removeAttached(KING);
 		king.setNoAi(false);

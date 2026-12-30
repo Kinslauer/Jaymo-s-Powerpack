@@ -38,9 +38,9 @@ public final class WebSymbioteCleanse {
 	private WebSymbioteCleanse() {
 	}
 
-	/** The host is the anti strain, and may throw its wash. */
+	/** The host is the anti strain, and may throw its wash (not while the Reef King has turned it: {@link KingsWhite}). */
 	public static boolean available(Player player) {
-		return WebSymbiote.isBonded(player) && WebSymbiote.state(player).kind() == WebSymbioteStrain.WHITE;
+		return WebSymbiote.isBonded(player) && WebSymbiote.state(player).kind() == WebSymbioteStrain.WHITE && !KingsWhite.is(player);
 	}
 
 	/** The radial menu's Burst chip. */
@@ -86,7 +86,7 @@ public final class WebSymbioteCleanse {
 				host.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 120, 0, false, false));
 				host.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 0, false, false));
 				level.sendParticles(ParticleTypes.SQUID_INK, host.getX(), host.getY() + 1.0, host.getZ(), 30, 0.4, 0.7, 0.4, 0.06);
-			} else if (entity instanceof Mob mob && mob.isAlive() && WebSymbioteStrains.of(mob) != WebSymbioteStrain.WHITE) {
+			} else if (entity instanceof Mob mob && mob.isAlive() && (WebSymbioteStrains.of(mob) != WebSymbioteStrain.WHITE || KingsWhite.is(mob))) {
 				if (WebHiveBoss.is(mob)) {
 					// a hive's risen red one can't be torn out of the body it raised: it reels
 					WebHiveBoss.washed(level, mob);

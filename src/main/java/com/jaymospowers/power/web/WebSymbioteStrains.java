@@ -173,9 +173,9 @@ public final class WebSymbioteStrains {
 		return Boolean.TRUE.equals(player.getAttached(ASLEEP)) && WebSymbioteBond.dormant(player);
 	}
 
-	/** It fires Mending Shots instead of Web Shots: bonded to the white one, awake. */
+	/** It fires Mending Shots instead of Web Shots: bonded to the white one, awake, and not the Reef King's ({@link KingsWhite}). */
 	public static boolean mends(Player player) {
-		return WebSymbiote.isBonded(player) && of(player) == WebSymbioteStrain.WHITE && !asleep(player);
+		return WebSymbiote.isBonded(player) && of(player) == WebSymbioteStrain.WHITE && !asleep(player) && !KingsWhite.is(player);
 	}
 
 	/** A symbiote of any kind: a bonded web slinger, a roaming one, or a mob it has taken. */
@@ -202,6 +202,9 @@ public final class WebSymbioteStrains {
 
 	/** The colour its whispers are written in. */
 	public static ChatFormatting voice(Player player) {
+		if (KingsWhite.is(player)) {
+			return ChatFormatting.DARK_RED;
+		}
 		return switch (of(player)) {
 			case WHITE -> ChatFormatting.WHITE;
 			case RED -> ChatFormatting.DARK_RED;
@@ -382,6 +385,11 @@ public final class WebSymbioteStrains {
 	 * mending came from a web slinger's white symbiote, it pays for it in satiety. Returns how much was healed.
 	 */
 	public static float mend(ServerLevel level, @Nullable Entity from, LivingEntity target, float amount) {
+		if (KingsWhite.is(from)) {
+			// (it's the Reef King's now: nothing good comes of it)
+			level.sendParticles(ParticleTypes.SQUID_INK, target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(), 6, 0.2, 0.3, 0.2, 0.02);
+			return 0.0F;
+		}
 		float before = target.getHealth();
 		target.heal(amount);
 		target.removeEffect(MobEffects.POISON);
@@ -459,7 +467,7 @@ public final class WebSymbioteStrains {
 			if (to.length() > radius + living.getBbWidth() * 0.5) {
 				continue;
 			}
-			if (living instanceof Player) {
+			if (living instanceof Player && !KingsWhite.is(player)) {
 				mend(level, player, living, RECOIL_HEAL);
 				continue;
 			}

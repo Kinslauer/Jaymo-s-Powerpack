@@ -444,9 +444,9 @@ public final class ShellNights {
 		return best;
 	}
 
-	/** One of the townsfolk, guards or travellers, whom the black could take. */
+	/** One of the townsfolk, guards or travellers, whom the black could take: nobody a symbiote is on already, but for a white one ({@link KingsWhite}). */
 	static boolean takeable(Mob mob) {
-		return mob.isAlive() && !mob.isBaby() && WebInhabit.humanoid(mob) && !(mob instanceof Enemy) && !WebInhabit.isHost(mob) && !Taken.is(mob) && !Downed.isDowned(mob)
+		return mob.isAlive() && !mob.isBaby() && WebInhabit.humanoid(mob) && !(mob instanceof Enemy) && (!WebInhabit.isHost(mob) || Taken.whiteOn(mob)) && !Taken.is(mob) && !Downed.isDowned(mob)
 			&& !KingdomsCompat.boss(mob) && !mob.isInvulnerable();
 	}
 

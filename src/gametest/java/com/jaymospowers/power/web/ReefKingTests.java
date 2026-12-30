@@ -85,4 +85,50 @@ public final class ReefKingTests {
 		WebSymbiote.set(player, WebSymbioteState.NONE);
 		helper.succeed();
 	}
+
+	@GameTest
+	public void theWhiteOneHeTurnsHealsNobody(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		final Vec3 at = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(3, 2, 3)));
+		final FakePlayer player = FakePlayer.get(level, new GameProfile(UUID.randomUUID(), "turned"));
+		player.setPos(at);
+		WebSymbiote.set(player, new WebSymbioteState(true, 100, 0, 0, 0, 0, 50, WebSymbioteStrain.WHITE.id()));
+		check(helper, WebSymbioteStrains.mends(player) && WebSymbioteCleanse.available(player), "it should mend and burst to begin with");
+		final Mob king = ReefKing.body(level, at.add(2.0, 0.0, 0.0), 0.0F);
+		ReefKing.rip(level, king, player);
+		check(helper, KingsWhite.is(player) && WebSymbiote.isBonded(player) && !player.hasAttached(ReefKing.HELD), "he should turn it, not tear it off");
+		check(helper, !WebSymbioteStrains.mends(player) && !WebSymbioteCleanse.available(player), "turned, it shouldn't mend or burst");
+		final Mob hurt = helper.spawn(net.minecraft.world.entity.EntityTypes.COW, new BlockPos(5, 2, 5));
+		hurt.setHealth(2.0F);
+		WebSymbioteStrains.mend(level, player, hurt, 4.0F);
+		check(helper, hurt.getHealth() == 2.0F, "nor should a shot already in the air (%s)", hurt.getHealth());
+		KingsWhite.loose(player);
+		check(helper, !KingsWhite.is(player) && WebSymbioteStrains.mends(player) && WebSymbioteCleanse.available(player), "with him down it should be itself again");
+		WebSymbioteStrains.mend(level, player, hurt, 4.0F);
+		check(helper, hurt.getHealth() == 6.0F, "and mend again (%s)", hurt.getHealth());
+		WebSymbiote.set(player, WebSymbioteState.NONE);
+		hurt.discard();
+		helper.succeed();
+	}
+
+	@GameTest
+	public void townsfolkInTheWhiteCanBeTaken(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		final Mob one = helper.spawn(net.minecraft.world.entity.EntityTypes.VILLAGER, new BlockPos(3, 2, 3));
+		WebInhabit.inhabit(level, one, WebSymbioteStrain.WHITE);
+		check(helper, ShellNights.takeable(one) && !KingsWhite.is(one), "somebody a white one is on can be taken");
+		Taken.take(level, one, Taken.HOME);
+		check(helper, KingsWhite.is(one) && WebInhabit.fierce(one) && !ShellNights.takeable(one), "and it should stay white, and be his");
+		final FakePlayer player = FakePlayer.get(level, new GameProfile(UUID.randomUUID(), "washer"));
+		player.setPos(one.position());
+		WebSymbiote.set(player, new WebSymbioteState(true, 100, 0, 0, 0, 0, 50, WebSymbioteStrain.WHITE.id()));
+		WebSymbioteCleanse.burst(player);
+		check(helper, one.isAlive() && !Taken.is(one) && !WebInhabit.isHost(one), "another white one's burst should free them");
+		final var loose = level.getEntitiesOfClass(WebSymbioteBlob.class, one.getBoundingBox().inflate(3.0));
+		check(helper, !loose.isEmpty() && WebSymbioteStrains.of(loose.getFirst()) == WebSymbioteStrain.WHITE, "and the white one should come away as itself");
+		loose.forEach(net.minecraft.world.entity.Entity::discard);
+		WebSymbiote.set(player, WebSymbioteState.NONE);
+		one.discard();
+		helper.succeed();
+	}
 }
