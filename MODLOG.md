@@ -21921,3 +21921,24 @@ Added a fourth falling-world kind (`STRIPPED`, about one in five non-Wroth incur
 - **A big ship** takes the drive in her star engine (use it on the engine, ashore or aboard). She's too big for the bay, so she waits outside
   while everyone aboard is put down in it. Step off the end of the bay to go back to her deck.
 - Built; not played.
+
+## 0.41.13 (2026-12-30): lifts, a light on the floor, and the hall of doors (#4504)
+
+- **Two lifts** beside the Well: step in and choose a floor, from the training floor up to the keep. It hums a moment and everyone in it is there.
+- **The front desk** in the Long Hall: use it, choose one of fifteen places, and a line of light runs along the floor ahead of you to it. Only you
+  see it. It goes by the lifts when that's quicker, and finds a new way if you wander off.
+- **The hall of doors opens**: use the glass of any of the fifteen round doors, choose a world you've been to (or a day that's kept, if you're one of
+  theirs), and a gate stands in front of it. It goes by the Waydial's rules, the wait for your next included, and you don't need a Waydial.
+- Sneak to build against any of those.
+- Built; not played.
+
+## 0.41.14 (2026-12-30): the people of the Farwatch's hold (#4505)
+
+- **The hold is full of people**: clerks at the desks of the Long Hall and among the archive's shelves, Snuffers at their candles, medics, hands
+  in the bay and the workshop, and the Patrol at supper, on their rounds and in the training ring. About eighty are round you at once, the sixteen
+  and whoever's in the cells counted, and the rest are there when you get to them.
+- Each has a face, a name and a desk of their own, and it's the same one every time you come. Those on their rounds go by the stairs and wait for you
+  to pass. Talk to any of them.
+- **A clerk stands at the front desk**: talk to them, or use the desk, and choose where to.
+- They need Jaymo's Kingdoms and MCA, as the sixteen do. They leave when a world is falling.
+- Built; not played.

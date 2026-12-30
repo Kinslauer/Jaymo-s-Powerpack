@@ -32523,3 +32523,8 @@ When a stripped world hangs over the Overworld, townsfolk asked whether anyone l
 - A star engine takes one of Jaymo's Powers' Waydial drives: use it on the engine, ashore or aboard. Sneak with an empty hand to take it out
   again. Breaking the engine gives both back, and a ship raised from plans round it keeps it.
 - Built; not played.
+
+## 0.27.73 (2026-12-30): faces and clothes for the Farwatch's hold (#4505)
+
+- Work clothes of our own for a clerk, a Snuffer, a medic and a hand of the Farwatch's hold, four of each, for Jaymo's Powers to put its people in.
+- Built; not played.
