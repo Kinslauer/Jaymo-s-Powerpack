@@ -21826,3 +21826,11 @@ Added a fourth falling-world kind (`STRIPPED`, about one in five non-Wroth incur
 - The star map shows how you stand.
 - The realms' law at home is as it was.
 - Built; not played.
+
+## 0.41.3 (2026-12-30): Wreaths: a mask for each suit (#4496)
+
+- A wreath's suit now comes on by itself when you put the wreath on, if it has the charge.
+- Each of the nine suits has a mask of its own, drawn over your face as the suit closes.
+- Crouch and use Wreath Suit to take the mask off, or to put it back. It remembers which you like.
+- (Wreath flight already carries you through deep space and between galaxies, and drains as you go.)
+- Built; not played.
