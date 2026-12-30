@@ -238,7 +238,7 @@ public final class PatrolQuarters {
 		for (int i = 0; i < 4; i++) {
 			int d = i / 2 == 0 ? 7 : 11, side = i % 2 == 0 ? 1 : -1;
 			Direction head = side > 0 ? room.out().getClockWise() : room.out().getCounterClockWise();
-			BlockState bed = Blocks.GRAY_BED.defaultBlockState().setValue(BedBlock.FACING, head);
+			BlockState bed = Blocks.BED.pick(net.minecraft.world.item.DyeColor.GRAY).defaultBlockState().setValue(BedBlock.FACING, head);
 			set(level, room.at(d, 3 * side, 1), bed.setValue(BedBlock.PART, BedPart.FOOT));
 			set(level, room.at(d, 4 * side, 1), bed.setValue(BedBlock.PART, BedPart.HEAD));
 			if (i < 2) {
