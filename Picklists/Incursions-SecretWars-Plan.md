@@ -1,6 +1,6 @@
 # Incursions, closer to the comics: build plan
 
-Status: **approved by Andy 2026-12-28** ("start building, go with your suggestions"). Steps 1–6, 7a, 8, and 12 are merged (#4366, #4372, #4375, #4380, #4382, #4386, #4391, #4395, #4398). Step 9 is open (#4403, branch claude/incursion-stripped; 8/9 green, Kingdoms hit pre-existing `solmeri_tests_the_child_who_fell_goes_home` flake). Remaining: Step 7b (awaits approval on name/look/lore), Step 10 (waits for cutscene engine #4358), Step 11 (The last incursion), and Step 13 (Kill a patron — awaits Andy's design decisions).
+Status: **approved by Andy 2026-12-28** ("start building, go with your suggestions"). Steps 1–6, 7a, 8, 9, 11, and 12–13 are merged (#4366, #4372, #4375, #4380, #4382, #4386, #4391, #4395, #4398, #4403, #4407). Remaining open for review/merge: Step 7b (#4466, ready for review, 9/9 green) and Step 10 (#4511, CI running). All steps of the plan are now built.
 Picks: all 19 rows and 3 answers, 2026-12-28, in `Incursions-SecretWars pick-list.md`.
 Checked against `origin/master` at dc5316f3e5 (Kingdoms 0.26.93), by reading the code. Nothing was played.
 
@@ -81,7 +81,7 @@ Rows: the shard, something worse, the women in black. Two pull requests: the sha
 - A new kind beside living, dead and Wroth. Much of the code asks only "dead or not", so each of those places needs its own answer.
 
 ### Step 10: The scene for your first one `M`
-- Waits for the cutscene engine, pull request 4358, still open today.
+- Built in PR #4511 (`claude/incursion-first-scene`, open for review): one-time street-and-sky cutscene (`FirstSkyScene`, `story_scenes/first_incursion.json`) aimed at the falling world via `Aftermath#skyLook` / `PowersCompat#skyLook`, with elevated look targets in `Staging` and a `"sky"` upward camera shot in `SceneCamera`.
 
 ### Step 11: The last incursion `L`
 - Built in PR #4407 (`claude/incursion-last`, open for review): triggers after 4 lost worlds on the next Overworld fall (or `/incursion start home last`), runs solo with tougher resistance/champions/defenders and faster combined last-day raids, ends all future incursions on win, and seals both Oskar's and the Gatekeeper's/World Making's ways back on loss. Townsfolk recognize it in `SkyTalk`.
