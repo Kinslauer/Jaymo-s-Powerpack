@@ -482,10 +482,10 @@ public final class CostumeModels {
 			case FIELD_UNIFORM, ARMOURED -> 0.8F;
 			case MAN_AT_ARMS, BANDOLIER -> 0.6F;
 			case WEIGHTED_GI -> 0.45F;
-			case LONG_COAT -> 0.35F;
+			case LONG_COAT, TORN_VEST -> 0.35F;
 			case CLOCKWORK -> 0.65F;
 			case RESONANT -> 0.55F;
-			case BATTLE_ARMOUR -> 1.15F;
+			case BATTLE_ARMOUR, JUMP_RIG -> 1.15F;
 			case DENSE -> 1.8F;
 			default -> 0.0F;
 		};

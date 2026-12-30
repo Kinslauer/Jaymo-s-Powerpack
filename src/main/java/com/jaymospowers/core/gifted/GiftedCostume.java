@@ -146,7 +146,8 @@ public final class GiftedCostume {
 
 		List<CostumeDesign.Mask> masks = new ArrayList<>();
 		for (CostumeDesign.Mask mask : CostumeDesign.Mask.values()) {
-			if (mask.hidesFace && (mask.power == null || key.equals(mask.power))) {
+			// (a ready-made suit's mask goes with its suit)
+			if (mask.hidesFace && !com.jaymospowers.costume.CostumeSuits.owns(mask) && (mask.power == null || key.equals(mask.power))) {
 				masks.add(mask);
 			}
 		}
