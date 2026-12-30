@@ -1009,6 +1009,17 @@ public final class WebSwing {
 		}
 	}
 
+	/** The way the webs carrying {@code player} pull, one block long, or null while none is taut enough to. */
+	@Nullable Vec3 pulling(LocalPlayer player) {
+		Vec3 body = player.position().add(0.0, ROPE_HEIGHT, 0.0), pull = Vec3.ZERO;
+		for (Strand strand : strands) {
+			if (strand.attached && strand.travel <= 0 && strand.anchor.distanceTo(body) >= strand.rope - 1.0) {
+				pull = pull.add(strand.anchor.subtract(body).normalize());
+			}
+		}
+		return pull.lengthSqr() < 1.0E-4 ? null : pull.normalize();
+	}
+
 	/**
 	 * Takes in the rope where the arc ahead would drag your feet over the ground ({@link WebGroundClear}); true while it does.
 	 * Sneak (which lets rope out) turns it off, so you can still come down on purpose.

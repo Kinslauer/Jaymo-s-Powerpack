@@ -32,6 +32,8 @@ abstract class ScreenShakeMixin {
 		com.jaymospowers.client.armory.GunHandling.applyCamera(poseStack, partialTicks);
 		// drifting down through the sky, the view sways like a leaf (SkyDrift)
 		com.jaymospowers.client.aether.CloudSeaWind.applyCamera(poseStack, partialTicks);
+		// swinging, the view leans toward the web, and goes round once with a flip
+		com.jaymospowers.client.power.web.WebView.applyCamera(poseStack, partialTicks);
 		// flying a ship, the view leans with it and shakes under boost
 		com.jaymospowers.client.power.zfighter.pod.ShipView.applyCamera(poseStack, partialTicks);
 	}

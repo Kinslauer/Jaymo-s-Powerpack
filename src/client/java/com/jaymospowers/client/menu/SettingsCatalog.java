@@ -18,6 +18,7 @@ import com.jaymospowers.client.hud.HudArrange;
 import com.jaymospowers.client.hud.TipCard;
 import com.jaymospowers.client.power.nanite.NanoScreen;
 import com.jaymospowers.client.power.web.WebSymbioteSettingsScreen;
+import com.jaymospowers.client.power.web.WebView;
 import com.jaymospowers.client.power.web.WebZipMarker;
 import com.jaymospowers.client.power.zfighter.ZFighterClientConfig;
 import com.jaymospowers.client.power.zfighter.ZFighterImpactFramesClient;
@@ -143,6 +144,9 @@ final class SettingsCatalog {
 		toggle("motion", "screen_motion", com.jaymospowers.client.ui.ScreenMotion::on, com.jaymospowers.client.ui.ScreenMotion::set);
 		shake("motion");
 		shipSway("motion");
+		toggle("motion", "web_lean", WebView::leans, WebView::setLeans);
+		toggle("motion", "web_over", WebView::turnsOver, WebView::setTurnsOver);
+		toggle("motion", "web_flips", WebView::flips, WebView::setFlips);
 		choice("motion", "hit_reactions", new String[] {"none", "light", "normal", "strong"}, () -> nearest(REACTIONS, MotionSettings.reactionScale()),
 			i -> MotionSettings.setReactionScale(REACTIONS[i]), ALWAYS, false);
 		toggle("motion", "impact_frames", ZFighterImpactFramesClient::enabled, ZFighterImpactFramesClient::set);
