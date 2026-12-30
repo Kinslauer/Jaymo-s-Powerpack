@@ -594,7 +594,8 @@ public final class ZFighterPatrolBeats {
 		return on != null ? on : hit;
 	}
 
-	private static @Nullable LivingEntity valid(ServerLevel level, PathfinderMob man, ServerPlayer officer, @Nullable LivingEntity foe) {
+	/** {@code foe}, if it's one a patrolman with {@code officer} should go for; or null. */
+	static @Nullable LivingEntity valid(ServerLevel level, PathfinderMob man, ServerPlayer officer, @Nullable LivingEntity foe) {
 		return foe != null && foe.isAlive() && foe != man && foe != officer && foe.level() == level && !(foe instanceof ServerPlayer)
 			&& man.distanceTo(foe) < ZFighterPatrol.FIGHT_RANGE && !foe.entityTags().contains(ZFighterPatrol.TAG)
 			&& !(foe instanceof ZFighterRogue rogue && PatrolCases.holds(rogue, man)) ? foe : null;

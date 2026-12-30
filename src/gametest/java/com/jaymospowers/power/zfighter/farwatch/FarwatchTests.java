@@ -77,6 +77,22 @@ public final class FarwatchTests {
 		helper.succeed();
 	}
 
+	/** A blow with the Patrol's baton stuns, and then it needs a moment. */
+	@GameTest
+	public void theBatonStuns(final GameTestHelper helper) {
+		final net.minecraft.world.item.Item baton = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(com.jaymospowers.JaymosPowers.id("patrol_baton"));
+		final net.minecraft.world.entity.Mob one = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.HUSK, new net.minecraft.core.BlockPos(1, 2, 1)),
+			two = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.HUSK, new net.minecraft.core.BlockPos(3, 2, 3));
+		final net.minecraft.server.level.ServerPlayer player = net.fabricmc.fabric.api.entity.FakePlayer.get(helper.getLevel(),
+			new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "Baton"));
+		final net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(baton);
+		baton.hurtEnemy(stack, one, player);
+		check(helper, com.jaymospowers.power.darktide.DarktideStatus.stunned(one), "the first blow should stun");
+		baton.hurtEnemy(stack, two, player);
+		check(helper, !com.jaymospowers.power.darktide.DarktideStatus.stunned(two), "the second should find it still charging");
+		helper.succeed();
+	}
+
 	/** There are {@code many} seats and lamps in the station at {@code c}. */
 	private static void placed(final GameTestHelper helper, final net.minecraft.server.level.ServerLevel level, final net.minecraft.core.BlockPos c, final int many) {
 		int lamps = 0, seats = 0;
