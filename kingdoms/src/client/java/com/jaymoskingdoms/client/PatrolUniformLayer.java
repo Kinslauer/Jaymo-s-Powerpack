@@ -32,7 +32,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The raised pieces of the Patrol's uniforms ({@link PatrolUniforms}), over anyone whose clothes are one: plate, belts and
- * pouches, forearm and shin guards, the tabard and the coat's skirts (which give way to the legs), the Commander's cape and the
+ * pouches, forearm and shin guards, the tabard and the coat's skirts (which give way to the legs), a cape if a uniform has one, and the
  * light in the cracks of the dark plate. Each rank's is a model of its own (kingdoms/tools/gen_patrol_uniforms.py). Real armour
  * worn in a piece's place takes that piece off; wings on the back take only the cape.
  */

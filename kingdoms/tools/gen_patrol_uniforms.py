@@ -7,7 +7,8 @@ over it (a Blockbench project: plate, belt, tabard, coat, cape), all our own.
 - officer, sergeant: the same cut in the Farwatch's colours, pale plate over charcoal, a cloth tabard under it. The officer
   adds forearm guards; the sergeant layered shoulders, knee and shin guards and a longer tabard.
 - inspector: a long watch coat to the shin, a plate gorget over it, a baldric, deep cuffs.
-- commander: dark plate with light in its cracks over a long torn tabard, and a cape.
+- commander: the rookie's plate in black over a half jacket that stops at the ribs, red along its edges, with three-layer
+  shoulders and light in their cracks.
 
 Each rank has its colour (trim, belt plate, seams): gray, blue, green, gold, red.
 
@@ -146,6 +147,16 @@ def strap(m, stud=None):
 		if stud:
 			for x in range(x0 + 1, x1 - 1, 3):
 				dot(img, x, (y0 + y1) // 2, stud)
+	return fx
+
+
+def band(m):
+	"""One even stripe of a colour, a shade darker at its ends."""
+	def fx(img, r):
+		x0, y0, x1, y1 = r
+		for x in range(x0, x1):
+			for y in range(y0, y1):
+				dot(img, x, y, m[2 if x0 < x < x1 - 1 or x1 - x0 < 4 else 1])
 	return fx
 
 
@@ -374,34 +385,30 @@ def inspector():
 
 
 def commander():
+	"""The rookie's plate gone black, cut as a half jacket that stops at the ribs, under three-layer shoulders with light in their cracks."""
 	k = Kit(15)
 	t = TRIM["red"]
 	lit = cracks(k.seams)
-	breast(k, DARK, t, front=lit)
-	k.cube("chest", (-4.6, 13.6, -2.9), (4.6, 16.2, 2.9), plate(DARK), north=plate(DARK, None, seam=3))
-	k.cube("chest", (-4.8, 17.2, -2.6), (-4.4, 23.4, 2.6), plate(DARK))
-	k.cube("chest", (4.4, 17.2, -2.6), (4.8, 23.4, 2.6), plate(DARK))
-	shoulders(k, DARK, None, 3, lit)
-	# a ridge standing up off each shoulder
-	k.both("arm", 7.4, 8.4, 24.6, 27.2, -2.4, 2.4, plate(DARK), (0, 0, -12), (7.9, 25, 0))
-	forearms(k, DARK, None, True)
-	k.both("arm", 8.0, 9.2, 13.6, 18.6, -1.7, 1.7, plate(DARK), outer=cracks(k.seams, 1))
-	belt(k, t, 1)
-	tabard(k, NIGHT, None, 2, torn=3)
-	# plate tassets over the cloth
-	k.cube("front", (1.7, 7.6, -3.6), (4.9, 12, -3.0), plate(DARK, t), (8, 0, 0), (0, 12, -3))
-	k.cube("front", (-4.9, 7.6, -3.6), (-1.7, 12, -3.0), plate(DARK, t), (8, 0, 0), (0, 12, -3))
-	shins(k, DARK, None)
-	k.both("boot", 0.3, 4.1, 1.8, 5.8, -3.3, -2.8, plate(DARK), north=cracks(k.seams, 1))
-	boots(k, DARK)
-	# the cape, from two clasps
-	c = cloth(CAPE, None, torn=6)
-	k.cube("cape", (-5, 1.6, 3.4), (5, 23.6, 3.8), c, (-4, 0, 0), (0, 23.6, 3.4))
+	# the jacket: to just above the belt, a red hem flaring out all round, slightly longer behind
+	k.cube("chest", (-4.6, 14.6, -2.7), (4.6, 23.6, 2.7), cloth(NIGHT))
+	k.cube("chest", (-4.75, 14.9, -2.9), (4.75, 16.4, 2.9), cloth(NIGHT))
+	k.cube("chest", (-4.95, 13.9, -3.05), (4.95, 14.9, 3.05), band(t))
+	breast(k, DARK, t)
+	# the collar's two red points
 	for s in (1, -1):
-		x0, x1 = sorted((s * 2.6, s * 4.8))
-		k.cube("chest", (x0, 22.6, -3.9), (x1, 24.8, 4.0), cloth(CAPE))
-		x0, x1 = sorted((s * 2.9, s * 4.3))
-		k.cube("chest", (x0, 22.0, -4.3), (x1, 23.4, -3.8), plate(TRIM["violet"]))
+		x0, x1 = sorted((s * 0.5, s * 2.5))
+		k.cube("chest", (x0, 22.4, -3.75), (x1, 23.4, -3.35), band(t), (0, 0, s * 14), (s * 1.5, 22.9, -3.5))
+	shoulders(k, DARK, None, 3, lit)
+	# a ridge standing up off each shoulder, and the red edge of the sleeve under the lowest layer
+	k.both("arm", 7.4, 8.4, 24.6, 27.2, -2.4, 2.4, plate(DARK), (0, 0, -12), (7.9, 25, 0))
+	k.both("arm", 3.7, 8.4, 16.5, 17.6, -2.4, 2.4, band(t))
+	# gauntlets and boots as the rookie's
+	k.both("arm", 3.6, 8.4, 13.2, 14.4, -2.5, 2.5, plate(DARK))
+	k.both("arm", 3.5, 8.5, 14.4, 15.4, -2.6, 2.6, band(t))
+	k.both("boot", 0.04, 4.4, 4.0, 5.2, -2.5, 2.5, plate(DARK))
+	k.both("boot", 0.04, 4.5, 5.2, 6.2, -2.6, 2.6, band(t))
+	boots(k, DARK)
+	belt(k, t, 1)
 	return k
 
 
@@ -452,7 +459,7 @@ SUITS = {
 	"rookie_0": suit((30, 34, 60), (232, 234, 238), (232, 234, 238)), "rookie_1": suit((24, 60, 64), (232, 234, 238), (232, 234, 238)),
 	"rookie_2": suit((56, 22, 28), (232, 234, 238), (232, 234, 238)), "rookie_3": suit((36, 26, 54), (232, 234, 238), (232, 234, 238)),
 	"officer_0": suit(CHARCOAL, (30, 28, 36), LEATHER[2], TABARD[2]), "sergeant_0": suit(CHARCOAL, (30, 28, 36), LEATHER[2], TABARD[2]),
-	"inspector_0": suit(CHARCOAL, (30, 28, 36), LEATHER[1], COAT[2]), "commander_0": suit((22, 20, 28), (18, 17, 23), (22, 20, 28), NIGHT[2]),
+	"inspector_0": suit(CHARCOAL, (30, 28, 36), LEATHER[1], COAT[2]), "commander_0": suit((24, 22, 31), (43, 41, 54), (43, 41, 54)),
 }
 # the rookies' four colours: the same pieces, the trim of each
 ROOKIES = [TRIM["gold"], TRIM["teal"], TRIM["crimson"], TRIM["violet"]]
