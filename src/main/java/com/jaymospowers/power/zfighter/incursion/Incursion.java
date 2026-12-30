@@ -534,10 +534,20 @@ public final class Incursion {
 	}
 
 	/**
-	 * What's become of one of the Far Shore's worlds, told to everyone who has been out there, wherever they are now: it's too far off to
-	 * be seen from home.
+	 * What's become of one of the Far Shore's worlds, or another Overworld by a sun of its own, told to everyone who has been out there,
+	 * wherever they are now: it's too far off to be seen from home.
 	 */
 	static void word(MinecraftServer server, int target, String what) {
+		com.jaymospowers.power.zfighter.others.OtherSun other = com.jaymospowers.power.zfighter.others.OtherSun.of(target);
+		if (other != null) {
+			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+				if (other.been(player)) {
+					player.sendSystemMessage(Component.translatable("message.jaymospowers.incursion.other_sun." + (what.equals("dark") ? "lost" : what),
+						Component.translatable("space.jaymospowers.dest." + ZFighterSpace.DESTS[target].key())).withStyle(ChatFormatting.RED));
+				}
+			}
+			return;
+		}
 		if (!ShoreWorld.is(target)) {
 			return;
 		}

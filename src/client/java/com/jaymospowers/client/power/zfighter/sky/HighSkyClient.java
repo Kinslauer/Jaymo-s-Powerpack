@@ -400,11 +400,12 @@ public final class HighSkyClient {
 				OtherSky.world(buffer, pose, other, camera, level.getGameTime() + partial);
 				OtherSky.left(buffer, pose, other, camera, level.getGameTime() + partial);
 			});
+			FallingWorldClient.deep(context, poseStack, camera, OtherSky.shells(other, camera), 0, alpha);
 		} else if (over) {
 			// (theirs, and one falling on one of them)
 			float[] laid = FarShoreSky.shells(camera);
 			context.submitNodeCollector().submitCustomGeometry(poseStack, solid, (pose, buffer) -> FarShoreSky.worlds(buffer, pose, camera, laid, level.getGameTime() + partial));
-			FallingWorldClient.deep(context, poseStack, camera, laid, laid.length - FallingWorldClient.AT_ONCE, alpha, true);
+			FallingWorldClient.deep(context, poseStack, camera, laid, laid.length - FallingWorldClient.AT_ONCE, alpha);
 		}
 		if (deep && !over) {
 			// the worlds with only their painted pictures, solid, so nothing behind them shows through
@@ -429,7 +430,7 @@ public final class HighSkyClient {
 				}
 			});
 			// the worlds falling on them
-			FallingWorldClient.deep(context, poseStack, camera, shells, FALLING_SHELL, alpha, false);
+			FallingWorldClient.deep(context, poseStack, camera, shells, FALLING_SHELL, alpha);
 			ParthenonSky.deep(context, poseStack, camera, shells[STAR_SHELL], alpha);
 			// (Dege's picks) the far worlds' real land, each on its own map, turning as its painted picture did
 			for (int world : FarMap.WORLDS) {

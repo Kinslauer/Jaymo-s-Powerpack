@@ -6,6 +6,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 
 /** The joined land: every world has its share of it. */
@@ -108,6 +109,33 @@ public class PangaeaTests {
 				changed += both.pieces().get(piece.getKey()) == piece.getValue() ? 0 : 1;
 			}
 			check(helper, changed <= 2, "seed %s: %s pieces changed when two came down", seed, changed);
+		}
+		helper.succeed();
+	}
+
+	/** The Spared's two halves lie either side of a seam, the east of it to the east, and each comes for the other first. */
+	@GameTest
+	public void theSparedComesInTwoHalves(final GameTestHelper helper) {
+		List<World> before = List.of(World.NETHER, World.AETHER, World.FELL, World.MAW, World.PERRITO), after = new java.util.ArrayList<>(before);
+		after.add(World.SPARED_WEST);
+		after.add(World.SPARED_EAST);
+		check(helper, World.SPARED_EAST.peopled() && World.SPARED_WEST.peopled() && World.SPARED_EAST.shore() == null && World.SPARED_EAST.other() == World.SPARED_WEST, "both halves have people");
+		for (long seed = 1; seed < 9; seed++) {
+			PangaeaPlan with = new PangaeaPlan(seed * 7919L, 0, 0, after);
+			int[] east = piece(with, World.SPARED_EAST), west = piece(with, World.SPARED_WEST);
+			check(helper, east != null && west != null && east[0] == west[0] + 1 && east[1] == west[1], "seed %s: the east of it should lie just to the east", seed);
+			check(helper, with.pieces().values().stream().filter(World::half).count() == 2, "seed %s: there are only the two", seed);
+			PangaeaHolds.Hold hold = new PangaeaHolds.Hold(World.SPARED_EAST, east[0], east[1], BlockPos.ZERO, "", false, new net.minecraft.nbt.CompoundTag(), false, 8, "", List.of(), 0L, Map.of());
+			PangaeaHolds.Hold first = PangaeaHolds.across(helper.getLevel(), with, hold);
+			check(helper, first != null && first.world() == World.SPARED_WEST && first.cellX() == west[0], "seed %s: the other half comes first", seed);
+			check(helper, PangaeaHolds.across(helper.getLevel(), with, hold.under("SPARED_WEST")) == null, "seed %s: not once they've got it", seed);
+			// (lost after the lands had joined: they come down together)
+			PangaeaPlan without = new PangaeaPlan(seed * 7919L, 0, 0, before);
+			it.unimi.dsi.fastutil.longs.LongArrayList made = new it.unimi.dsi.fastutil.longs.LongArrayList();
+			made.add(net.minecraft.world.level.ChunkPos.pack(0, 0));
+			int[] one = PangaeaLanding.where(without, made, World.SPARED_EAST);
+			int[] two = PangaeaLanding.where(new PangaeaPlan(seed * 7919L, 0, 0, before, List.of(new PangaeaPlan.Landed(World.SPARED_EAST, one[0], one[1]))), made, World.SPARED_WEST);
+			check(helper, two[0] == one[0] - 1 && two[1] == one[1], "seed %s: the west of it came down somewhere else", seed);
 		}
 		helper.succeed();
 	}
