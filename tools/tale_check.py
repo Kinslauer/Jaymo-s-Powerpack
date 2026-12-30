@@ -50,7 +50,7 @@ STEP_FIELDS = {
     "gather": {"at", "target", "count"},
     "talk": {"who", "say", "replies", "voices", "not_now", "speaks_up"},
     "name": {"who", "say", "suspects", "none", "not_now"},
-    "vigil": {"at", "radius", "lines", "gap", "left"},
+    "vigil": {"at", "radius", "lines", "gap", "left", "apart", "unlit"},
     "lesson": {"lesson", "count", "who", "wait", "at", "show", "praise"},
     "tail": {"who", "to", "near", "far", "seen", "lost"},
     "reap": {"at", "count", "crop"},
@@ -81,7 +81,7 @@ UNGATED = {"slay", "wait", "await", "defend", "pack", "build", "blast", "stash",
 # ("remember": kept on the player through every life once the step is done, for "lived:<key>", Tales.LIVED)
 # ("show", "praise": a lesson's straw-man scene after misses, and its line for a first-try success, LessonSteps)
 COMMON = {"do", "goal", "journal", "then", "give", "mark", "pay", "hidden", "within", "late", "until", "clock", "when", "candle", "opens", "effects", "aim",
-          "scene", "scene_talk", "scene_near", "scene_done", "nudge", "remember", "journal_open"}
+          "scene", "scene_talk", "scene_near", "scene_done", "nudge", "remember", "journal_open", "old"}
 # (Hails.java) what a "hail" move answers: a kind of hail, or one act
 HAIL_KEYS = {"friendly", "funny", "mean", "calm", "greet", "wave", "compliment", "thank", "encourage", "joke", "tease", "antagonize", "mock",
              "rude_gesture", "defuse", "apologise", "stand_down"}
@@ -106,7 +106,8 @@ SCENE_OPS = {
     "gold": {"who", "ticks"}, "wall": {"stage"}, "wall_top": {"who"},
     # (NightPlay.java) a watch played out round you
     "bring": {"as", "kind", "role", "count", "at", "ring", "far", "how", "every", "side", "name", "female", "holds", "head", "pace"},
-    "go": {"who", "to", "ring", "pace"}, "turn": {"who", "at"}, "sink": {"who", "back", "every"}, "off": {"who", "pace", "every"},
+    "go": {"who", "to", "ring", "pace", "spot", "came", "every"}, "stray": {"who", "to", "far", "pace"}, "lamp": {"secs"},
+    "turn": {"who", "at"}, "sink": {"who", "back", "every", "here"}, "off": {"who", "pace", "every"},
     "fell": {"who", "at"}, "guards": {"who", "at"}, "silence": {"ticks"}, "hours": set(),
 }
 BRING_HOW = {"rise", "walk", "stand"}
@@ -243,6 +244,11 @@ def check_condition(c, where, cond, tale):
                     given |= story_scene_check.results(DATA / "story_scenes", play)
         if body[4:] not in given:
             c.err(where, f"'{body}': no cutscene of this tale comes out as '{body[4:]}' (they give {sorted(given)})")
+        return
+    if body.startswith("lamp:"):
+        # (a watch's lantern burning down, NightPlay)
+        if body[5:] not in ("lit", "dark", "out", "fed", "relit", "settled"):
+            c.err(where, f"'{body}': lamp:<lit, dark, out, fed, relit or settled>")
         return
     if body in ("night", "day", "evening", "human", "cursed", "companion", "moon:full", "moon:new", "moon:blood", "crouched") or COMPARE.match(body):
         return
@@ -599,7 +605,7 @@ def check_signs(c, tale):
 
 
 def check_target(c, where, key, tale):
-    roles = set(tale.get("cast", {})) | {"player", "giver", "stranger", "companion", "light"}
+    roles = set(tale.get("cast", {})) | {"player", "giver", "stranger", "companion", "light", "home"}
     if key not in roles and key not in tale.get("places", {}) and not key.startswith("+"):
         c.err(where, f"'{key}' is no role, place, player, giver, stranger or companion")
 
@@ -806,7 +812,9 @@ def check_tale(path):
             # (night or day, or any other condition: when they are about)
             check_condition(c, where + ".hours", who["hours"], tale)
         unknown = set(who) - {"name", "body", "job", "female", "child", "at", "if", "late", "hours", "lying", "health", "damage", "armor", "hand", "head", "chest", "men", "men_body",
-                              "character", "as", "heritage", "variant", "wroth", "same_as", "cut"}
+                              "character", "as", "heritage", "variant", "wroth", "same_as", "cut", "gone"}
+        if "gone" in who:
+            check_condition(c, where + ".gone", who["gone"], tale)
         if "same_as" in who and who["same_as"] not in tale.get("cast", {}):
             c.err(where, f"'same_as': no role '{who['same_as']}' in the cast to take the name of")
         if "cut" in who and who["cut"] not in ("head", "body", "left_arm", "right_arm", "left_leg", "right_leg", "left_foot", "right_foot"):
@@ -1036,7 +1044,7 @@ def check_tale(path):
                 check_played(c, where + ".lines", lines, tale)
                 for i, line in enumerate(lines):
                     lw = f"{where}.lines[{i}]"
-                    unknown = set(line) - {"who", "say", "sound", "if", "mark", "until", "wait", "play", "gap", "dawn"}
+                    unknown = set(line) - {"who", "say", "sound", "if", "mark", "until", "wait", "play", "gap", "dawn", "lost", "after"}
                     if unknown:
                         c.err(lw, f"unknown fields {sorted(unknown)}")
                     if not {"say", "sound", "play"} & set(line):
@@ -1053,6 +1061,10 @@ def check_tale(path):
                         check_condition(c, lw, line["if"], tale)
                     if "until" in line:
                         check_condition(c, lw, line["until"], tale)
+                    if "lost" in line:
+                        check_then(c, lw + ".lost", line["lost"], tale, edges)
+            if "unlit" in step:
+                check_text(c, where + ".unlit", step["unlit"], tale)
             if "left" in step:
                 check_then(c, where + ".left", step["left"], tale, edges)
         elif do == "lesson":
@@ -1292,7 +1304,7 @@ def check_tale(path):
             seen.add(s)
             stack.extend(graph.get(s, []))
         for sid in steps:
-            if sid not in seen:
+            if sid not in seen and not steps[sid].get("old"):  # ("old": kept for those already at it)
                 c.err(f"steps.{sid}", "can never be reached")
         first = steps[tale["first"]]
         if by in ("giver", "companion", "notice") and first.get("do") != "talk":
@@ -1319,6 +1331,8 @@ def check_tale(path):
         for r in step.get("replies", []):
             ends(r.get("then"))
             ends(r.get("try", {}).get("fail") if isinstance(r.get("try"), dict) else None)
+        for line in step.get("lines", []) if isinstance(step.get("lines"), list) else []:
+            ends(line.get("lost") if isinstance(line, dict) else None)
         for sus in step.get("suspects", []) if isinstance(step.get("suspects"), list) else []:
             ends(sus.get("then"))
             ends(sus.get("doubted"))

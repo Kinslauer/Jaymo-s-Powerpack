@@ -1,0 +1,23 @@
+{
+  "start": { "by": "written" },
+  "title": "A test of a watch's lamp",
+  "aim": "Keep the light",
+  "first": "watch",
+  "places": { "spot": { "at": "written", "name": "the light" } },
+  "steps": {
+    "watch": {
+      "do": "vigil", "at": "spot", "radius": 16, "gap": 1, "goal": "Keep the light",
+      "lines": [
+        { "say": "One stands there, and the light burns low.", "play": [{ "op": "bring", "as": "knight", "kind": "jaymoskingdoms:zombie_knight", "how": "stand", "at": "light", "ring": 2.0 }, { "op": "lamp", "secs": 4 }] },
+        { "until": "lamp:settled", "wait": 20, "if": "lamp:dark", "say": "It is out, and they go.", "play": [{ "op": "stray", "who": "+knight", "to": "spot", "far": 1.0 }] },
+        { "until": "lamp:lit", "wait": 4, "if": "lamp:relit", "say": "They come back.", "play": [{ "op": "go", "who": "+knight", "to": "light", "spot": true }] },
+        { "if": "lamp:dark", "say": "They are gone.", "play": [{ "op": "sink", "who": "+knight", "here": true }], "after": 1, "lost": "lost" },
+        { "say": "It is quiet." }
+      ],
+      "then": "after"
+    },
+    "after": { "do": "wait", "days": [9, 9], "goal": "Wait", "then": "end:done" },
+    "lost": { "do": "wait", "days": [9, 9], "goal": "Wait", "then": "end:done" }
+  },
+  "endings": { "done": {} }
+}

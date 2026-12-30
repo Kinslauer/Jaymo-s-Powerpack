@@ -8,4 +8,4 @@
 - **Whoever is speaking to you** has a little light on their face, so you can read it in the dark.
 - Two players keeping a watch together now see and hear every line once each. The lines came twice as fast before.
 - Long lines of a watch are no longer cut off after two rows.
-- Built; not played. Nights two and three and the lamp that burns down come next.
+- Built; not played.

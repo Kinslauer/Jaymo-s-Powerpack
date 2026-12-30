@@ -471,6 +471,12 @@ final class TaleCast {
 		return mob;
 	}
 
+	/** Whether one of the cast is gone for good ({@code "gone"}, a condition: lost in a night's watch). */
+	private static boolean gone(ServerPlayer player, Tales.Run run, JsonObject body) {
+		String when = Tale.string(body, "gone", "");
+		return !when.isEmpty() && Tales.holds(player, run, when);
+	}
+
 	/**
 	 * ({@link Tales}, each second, for a run's open step) The tale's people whose places {@code player} has come near are
 	 * set out; the one the step is about is there (again, if they went missing); and a fight's turns are taken: it
@@ -494,8 +500,8 @@ final class TaleCast {
 			if (!e.getKey().equals(who) && (Tale.flag(body, "late") && !with.contains(e.getKey()) || !only.isEmpty() && !Tales.holds(player, run, only))) {
 				continue;
 			}
-			// (someone who keeps hours isn't there outside them)
-			if (!hours(player, run, body)) {
+			// (someone who keeps hours isn't there outside them, nor someone who's gone for good)
+			if (!hours(player, run, body) || gone(player, run, body)) {
 				continue;
 			}
 			// (a captive or a criminal is set out by their kidnapping job, bound or armed at its camp: QuestJobs)
@@ -519,6 +525,11 @@ final class TaleCast {
 			Mob there = find(level, e.getValue());
 			JsonObject theirs = tale.role(e.getKey());
 			if (there == null || theirs == null) {
+				continue;
+			}
+			if (gone(player, run, theirs) && !Staging.held(there)) {
+				// (lost to the tale: nobody finds them at their place any more)
+				McaCompat.vanish(there);
 				continue;
 			}
 			if (there.distanceToSqr(player) <= TaleWays.MEET_RANGE * TaleWays.MEET_RANGE && !away(there) && !run.vars.containsKey(TaleWays.MET + e.getKey())) {
@@ -590,7 +601,7 @@ final class TaleCast {
 		}
 		Mob mob = find(level, run.cast.get(who));
 		if (mob == null) {
-			if (!hours(player, run, body)) {
+			if (!hours(player, run, body) || gone(player, run, body)) {
 				return;
 			}
 			// (gone missing: killed while nobody was by, or lost with their chunk. They're there again when the player is.)

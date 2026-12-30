@@ -3,8 +3,10 @@ package com.jaymoskingdoms;
 import com.jaymoskingdoms.barrow.ZombieKnight;
 import java.util.List;
 import java.util.Map;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -14,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -23,6 +26,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class NightPlayTests {
 	private static final String TALE = "jaymoskingdoms-test:night_play";
+	private static final String LAMP = "jaymoskingdoms-test:night_lamp";
 	private static final BlockPos LIGHT = new BlockPos(4, 1, 4);
 
 	private static void check(final GameTestHelper helper, final boolean ok, final String what, final Object... args) {
@@ -37,6 +41,10 @@ public final class NightPlayTests {
 
 	/** One who has just begun to keep the light, stood on the near side of it. */
 	private static ServerPlayer keeping(final GameTestHelper helper) {
+		return keeping(helper, TALE);
+	}
+
+	private static ServerPlayer keeping(final GameTestHelper helper, final String tale) {
 		for (int x = 0; x < 8; x++) {
 			for (int z = 0; z < 8; z++) {
 				helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
@@ -45,7 +53,7 @@ public final class NightPlayTests {
 		helper.setBlock(LIGHT, Blocks.LANTERN);
 		final ServerPlayer you = SolmeriTests.visitor(helper, new Vec3(4.5, 1.0, 1.5));
 		final BlockPos light = helper.absolutePos(LIGHT);
-		check(helper, Tales.written(you, TALE, light, Map.of("spot", light.asLong())), "the watch begins");
+		check(helper, Tales.written(you, tale, light, Map.of("spot", light.asLong())), "the watch begins");
 		return you;
 	}
 
@@ -96,6 +104,52 @@ public final class NightPlayTests {
 		helper.succeedWhen(() -> {
 			check(helper, helper.getTick() > 420, "wait for the end");
 			over(helper, you);
+		});
+	}
+
+	private static void ends(final GameTestHelper helper, final ServerPlayer you, final String step) {
+		check(helper, step(you).equals(step), "the watch goes to %s, not %s", step, step(you));
+		check(helper, near(helper, ZombieKnight.class).isEmpty(), "nobody is left behind");
+		Tales.state(you).runs.clear();
+		helper.getLevel().getServer().getPlayerList().remove(you);
+		helper.succeed();
+	}
+
+	/** Left alone, the lamp burns down and goes out, and the watch is lost. */
+	@GameTest(maxTicks = 600)
+	public void theLampRunsOutAndTheWatchIsLost(final GameTestHelper helper) {
+		final ServerPlayer you = keeping(helper, LAMP);
+		helper.succeedWhen(() -> {
+			check(helper, helper.getBlockState(LIGHT).is(Lanterns.BURNT_LANTERN), "the lantern has gone out");
+			ends(helper, you, "lost");
+		});
+	}
+
+	/** Fed, it burns steady and the watch is kept. */
+	@GameTest(maxTicks = 600)
+	public void theLampIsFedAndTheWatchIsKept(final GameTestHelper helper) {
+		final ServerPlayer you = keeping(helper, LAMP);
+		helper.runAfterDelay(60, () -> {
+			you.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COAL));
+			final BlockPos at = helper.absolutePos(LIGHT);
+			UseBlockCallback.EVENT.invoker().interact(you, helper.getLevel(), InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false));
+			check(helper, you.getMainHandItem().isEmpty(), "the coal goes in the lantern");
+		});
+		helper.succeedWhen(() -> {
+			check(helper, helper.getTick() > 70, "wait for the coal");
+			check(helper, helper.getBlockState(LIGHT).is(Blocks.LANTERN), "it burns steady");
+			ends(helper, you, "after");
+		});
+	}
+
+	/** It goes out, but one who stands there with a lantern in hand has the light now. */
+	@GameTest(maxTicks = 700)
+	public void aLanternInYourHandWillDo(final GameTestHelper helper) {
+		final ServerPlayer you = keeping(helper, LAMP);
+		you.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.LANTERN));
+		helper.succeedWhen(() -> {
+			check(helper, helper.getBlockState(LIGHT).is(Lanterns.BURNT_LANTERN), "the lantern has gone out");
+			ends(helper, you, "after");
 		});
 	}
 }

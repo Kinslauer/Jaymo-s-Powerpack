@@ -5,7 +5,7 @@
   "roll": { "fate": ["slain", "joined", "fled"] },
   "cast": {
     "keeper": { "name": ["Ansel Varrow", "Corbin Thale", "Jessop Marle"], "body": "villager", "job": "none", "at": "inner" },
-    "ward": { "name": ["Nessa", "Maud", "Edda"], "body": "villager", "job": "none", "female": true, "at": "cottage" },
+    "ward": { "name": ["Nessa", "Maud", "Edda"], "body": "villager", "job": "none", "female": true, "at": "cottage", "gone": "mark:lantern_ward_lost" },
     "robber": { "name": ["Morna Sedge", "Hesper Coyle", "Rill Ashby"], "body": "fighter", "female": true, "at": "hollow", "health": 55, "damage": 6, "armor": 6, "hand": "minecraft:iron_axe", "chest": "minecraft:leather_chestplate", "men": 2 }
   },
   "places": {
@@ -205,6 +205,7 @@
     },
     "first_night": {
       "do": "vigil", "at": "barrow", "when": "night", "radius": 16, "gap": 8, "goal": "Keep the first night's watch by the light",
+      "unlit": "The lantern on the door stone is not lit. Nothing will come up to the dark.",
       "lines": [
         { "say": "The light stands on the door stone. The moor is quiet round it, and the quiet has an edge.", "sound": "minecraft:block.lantern.place",
           "play": [{ "op": "silence", "ticks": 150, "delay": 60 }] },
@@ -227,10 +228,169 @@
         { "gap": 15, "if": "mark:lantern_ward_walked", "who": "ward", "say": "Same again tomorrow, then." },
         { "gap": 4, "play": [{ "op": "off", "who": "+ward" }] }
       ],
-      "then": "vigil"
+      "then": "first_day"
+    },
+    "first_day": {
+      "do": "talk", "who": "ward", "goal": "See {ward} at {place:cottage} before dark",
+      "say": {
+        "?mark:lantern_ward_walked": [
+          "I went up again at noon, by daylight. There is grass where they stood, and not a blade of it bent. If you had not been there I would say I dreamed it.",
+          "This is the last of his jar. Take it up with you. A lantern on a hill drinks more than one in a house, and I do not know what they do when it burns low. He never let it. He never told me why, either, and I am beginning to think that was him telling me."
+        ],
+        "?": [
+          "I stood at the foot of it until the grey. I could see your light. Every so often I could not, and it was not the wind. Something was walking round it, slowly. You need not tell me what.",
+          "This is the last of his jar. Take it up with you. A lantern on a hill drinks more than one in a house, and I do not know what they do when it burns low. He never let it. He never told me why, either, and I am beginning to think that was him telling me."
+        ]
+      },
+      "replies": [
+        { "say": "It won't burn low.", "i_say": "I won't let it burn low.", "then": "second_night", "journal": "One night kept. {ward} gave me the last oil in the keeper's jar. She doesn't know what they do when the light burns low, only that he never let it." },
+        { "say": "Come up with me tonight.", "i_say": "Come up with me tonight, and see for yourself.", "if": "!mark:lantern_ward_walked", "then": "second_night", "mark": "lantern_ward_walked", "journal": "One night kept. {ward} gave me the last oil in the keeper's jar, and she is coming up with me. It is the first time she will have been past the foot of the hill." }
+      ]
+    },
+    "second_night": {
+      "do": "vigil", "at": "barrow", "when": "night", "radius": 16, "gap": 8, "apart": true, "goal": "Keep the second night's watch by the light",
+      "unlit": "The lantern on the door stone is out. It wants oil, or a lump of coal, before they come.",
+      "give": [{ "item": "jaymoskingdoms:whale_oil", "count": 1, "name": "Lamp oil", "lore": ["The jar is older than she is.", "The keeper's thumb has worn a place in the stopper."] }],
+      "scene_near": { "at": "barrow", "range": 20, "do": [{ "op": "item", "item": "minecraft:bread", "name": "Half a loaf in a clean cloth", "at": "barrow", "if": "!mark:lantern_lane" }] },
+      "lines": [
+        { "say": "The light is where I left it. Somebody has been up by day and wiped the glass.", "play": [{ "op": "silence", "ticks": 140, "delay": 50 }] },
+        { "say": "They are quicker to come tonight, and they stand in closer.",
+          "play": [{ "op": "bring", "as": "knight", "kind": "jaymoskingdoms:zombie_knight", "count": 3, "how": "rise", "at": "light", "ring": 2.0, "far": 6.5, "every": 20 }] },
+        { "gap": 9, "say": "They have left a place in the row, as wide as one man. It isn't for me.", "play": [{ "op": "guards", "who": "+knight", "at": "light" }] },
+        { "gap": 5, "if": "mark:lantern_ward_walked", "say": "{ward} comes up without stopping, this time.",
+          "play": [{ "op": "bring", "as": "ward", "role": "ward", "how": "walk", "at": "light", "ring": 5, "far": 15, "side": 180 }] },
+        { "gap": 9, "say": "The flame drops. All three turn their heads, together, and look down at the town.",
+          "play": [{ "op": "lamp", "secs": 65 }, { "op": "turn", "who": "+knight", "at": "home", "delay": 25 }, { "op": "turn", "who": "+knight", "at": "light", "delay": 150 }] },
+        { "gap": 9, "say": "It picks up, and they turn back to it. There is one window lit down there. That's all they were looking at." },
+        { "gap": 7, "if": "mark:lantern_ward_walked", "who": "ward", "say": "They don't want him. They don't want any of us. They'd follow a light off a cliff." },
+        { "gap": 5, "say": "It is burning down. It wants oil, or a lump of coal, before it goes." },
+        { "until": "lamp:settled", "wait": 90, "gap": 1, "if": "lamp:dark", "say": "It's out. They stand there a moment in the dark. Then they turn, all three, and set off for the window.",
+          "play": [{ "op": "stray", "who": "+knight", "to": "home", "far": 22, "pace": 0.04 }] },
+        { "gap": 1, "if": "lamp:out & !lamp:dark", "say": "It's out on the stone, and lit in my hand. They look at my hand." },
+        { "gap": 5, "if": "lamp:dark", "say": "Any light would turn them. One on the stone. One in my hand." },
+        { "until": "lamp:lit", "wait": 40, "gap": 1, "if": "lamp:relit", "say": "They stop, and look round, and come back up to it as if they had never left.",
+          "play": [{ "op": "go", "who": "+knight", "to": "light", "spot": true, "pace": 0.09 }, { "op": "turn", "who": "+knight", "at": "light" }] },
+        { "gap": 1, "if": "lamp:dark", "say": "They don't stop. The last of them goes out of sight below the second stone.", "after": 6, "lost": "second_lost",
+          "play": [{ "op": "stray", "who": "+knight", "to": "home", "far": 30, "pace": 0.1 }] },
+        { "gap": 6, "if": "lamp:out", "say": "It has to be burning on the stone again, though. She said the stone." },
+        { "until": "lamp:fed", "wait": 45, "gap": 6, "say": { "?lamp:fed": "The flame stands up tall. They lean in to it, all three, the way grass leans.", "?": "I hold it up until my arm shakes. They don't mind whose arm it is." } },
+        { "gap": 8, "if": "mark:lantern_ward_walked", "who": "ward", "say": "He used to go on and on at me about the wick. I thought he was only fussing." },
+        { "gap": 8, "say": "The hours go over. The window down in the town goes dark. They don't look round.", "play": [{ "op": "hours" }] },
+        { "dawn": true, "wait": 60, "say": "They go down. The one by the empty place goes last, and backwards.",
+          "play": [{ "op": "sink", "who": "+knight1" }, { "op": "sink", "who": "+knight3", "delay": 40 }, { "op": "sink", "who": "+knight2", "back": true, "delay": 100 }] },
+        { "gap": 13, "if": "mark:lantern_ward_walked", "who": "ward", "say": "One more." },
+        { "gap": 4, "if": "mark:lantern_ward_walked", "play": [{ "op": "off", "who": "+ward" }] }
+      ],
+      "journal": "Two nights kept. When the light burns low they look about for another. They will follow any light there is.",
+      "then": "second_day"
+    },
+    "second_lost": {
+      "do": "talk", "who": "giver", "goal": "Go down to {giver}",
+      "scene": [{ "op": "mark", "mark": "lantern_lane" }],
+      "say": [
+        "Three of them. At my window, from the second bell until I could not stand it. Not looking at me. Looking at the lamp. I put it out in the end, and I sat with my hand on the hot glass and listened to them go.",
+        "{ward} has been. She says that one does not count, and there are still two to keep. She was not unkind about it. Here, it is my own oil. Go back up. Please."
+      ],
+      "journal": "The light went out on the second night and I did not get it lit again. They came down off the hill and stood at {giver}'s window until the lamp there was put out. That night has to be kept again.",
+      "then": "second_night"
+    },
+    "second_day": {
+      "do": "talk", "who": "giver", "goal": "Bring word to {giver}",
+      "say": {
+        "?mark:lantern_lane": [
+          "Nothing at my window last night. I sat up for it with a poker, like a fool, and there was nothing. That is two you have kept, she says.",
+          "I will tell you a thing, since you are up there and I am not. When it stood in my lane I put my lamp out, and it went. Inside a minute. So I have been round every door in the town and told them the same. If they come too near you up there, put out the light. They cannot want what isn't there."
+        ],
+        "?": [
+          "Two nights, and I have heard nothing but the owl. I had a loaf sent up. I don't know who it was for.",
+          "I will tell you a thing, since you are up there and I am not. When it stood in my lane I put my lamp out, and it went. Inside a minute. So I have been round every door in the town and told them the same. If they come too near you up there, put out the light. They cannot want what isn't there."
+        ]
+      },
+      "replies": [
+        { "say": "Where did it go, when yours went out?", "i_say": "And when your lamp was out, where did it go?", "then": "second_day_ask" },
+        { "say": "One more night, then.", "i_say": "One more night. Then we'll see.", "then": "third_night", "journal": "{giver} says that if they come too near I should put out the light, and they'll go. The whole town has been told to do the same tonight." }
+      ]
+    },
+    "second_day_ask": {
+      "do": "talk", "who": "giver",
+      "say": "Where? Next door. They had a candle in the window. I heard it stop there. I never told them. Don't look at me like that, I have not slept in a week.",
+      "journal": "{giver} says that if they come too near I should put out the light, and they'll go. But when {giver}'s own lamp went out, the thing in the lane only went next door, where there was a candle. Tonight every lamp in the town will be out.",
+      "then": "third_night"
+    },
+    "third_night": {
+      "do": "vigil", "at": "barrow", "when": "night", "radius": 16, "gap": 8, "apart": true, "goal": "Keep the third night's watch by the light",
+      "unlit": "The lantern on the door stone is out. It wants oil, or a lump of coal, before they come.",
+      "give": [{ "item": "jaymoskingdoms:whale_oil", "count": 1, "name": "Tithe oil", "lore": ["The first the town has paid in three winters.", "Somebody has washed the jar."] }],
+      "scene_near": { "at": "barrow", "range": 20, "do": [{ "op": "item", "item": "minecraft:candle", "name": "A candle end, left on the path", "at": "barrow" }] },
+      "lines": [
+        { "say": "No wind at all. Down in the town they have put out their lamps, every one, as they were told.", "play": [{ "op": "silence", "ticks": 200, "delay": 40 }] },
+        { "say": "The three come up, and stand well back, and leave a way between them.",
+          "play": [{ "op": "bring", "as": "knight", "kind": "jaymoskingdoms:zombie_knight", "count": 3, "how": "rise", "at": "light", "ring": 2.9, "far": 6.0, "every": 15 }] },
+        { "gap": 9, "say": "And then he does. There is blue light in his helm, and he walks straight up to mine.",
+          "play": [{ "op": "silence", "ticks": 160 }, { "op": "bring", "as": "lord", "kind": "jaymoskingdoms:revenant", "how": "rise", "at": "light", "ring": 1.7, "far": 7.5 }] },
+        { "gap": 9, "say": "{ward} has come up the hill by herself, with a candle in a jar.",
+          "play": [{ "op": "bring", "as": "ward", "role": "ward", "how": "walk", "at": "light", "ring": 5, "far": 16, "side": 180, "holds": "minecraft:candle" }] },
+        { "gap": 8, "who": "ward", "say": { "?mark:lantern_ward_walked": "That's him, then. The one who swore.", "?": "I know what he told me. The foot of the hill. I've been at the foot of it my whole life." } },
+        { "gap": 7, "if": "fate=joined", "say": { "?mark:lantern_lied": "Somebody else is standing in the mouth of the mound, barefoot, with no helm. He sees her, and steps back out of the light.", "?": "Somebody else is standing in the mouth of the mound, barefoot, with no helm. She looks at him a long time, and says nothing, and neither do I." },
+          "play": [{ "op": "bring", "as": "keeper", "role": "keeper", "how": "rise", "at": "light", "ring": 6.5, "far": 6.5, "side": 38 }, { "op": "turn", "who": "+ward", "at": "+keeper", "if": "!mark:lantern_lied", "delay": 40 }, { "op": "sink", "who": "+keeper", "here": true, "delay": 190 }, { "op": "turn", "who": "+ward", "at": "light", "delay": 230 }] },
+        { "gap": 8, "say": "He stands so near it that his mail ticks with the heat. There's no getting to the lamp but past him.",
+          "play": [{ "op": "guards", "who": "+knight", "at": "light" }, { "op": "guards", "who": "+lord", "at": "light" }] },
+        { "gap": 7, "say": "And it begins to go down.", "play": [{ "op": "lamp", "secs": 75 }] },
+        { "gap": 7, "who": "ward", "say": "He never put his down. Not even to open the door. I thought he was only showing off." },
+        { "gap": 7, "say": "It wants feeding, and he's in the way. They let a lantern pass. Not one on a stone. One in somebody's hand." },
+        { "until": "lamp:settled", "wait": 100, "gap": 1, "if": "lamp:dark", "say": "It's out. He lifts his head. There is not one lamp lit in the whole of the town.",
+          "play": [{ "op": "silence", "ticks": 120 }, { "op": "turn", "who": "+knight", "at": "+ward", "delay": 40 }, { "op": "turn", "who": "+lord", "at": "+ward", "delay": 55 }] },
+        { "gap": 1, "if": "lamp:out & !lamp:dark", "say": "It's out on the stone, and lit in my hand. He turns his whole body to look at my hand." },
+        { "gap": 5, "if": "lamp:dark", "who": "ward", "say": "There's mine. They'll come to this. I can walk them back down with this.",
+          "play": [{ "op": "go", "who": "+ward", "to": "+lord", "came": true, "pace": 0.026, "delay": 30 }, { "op": "go", "who": "+lord", "to": "+lord", "came": true, "ring": 1.8, "pace": 0.02, "delay": 110 }, { "op": "go", "who": "+knight", "to": "+lord", "came": true, "ring": 2.6, "pace": 0.02, "delay": 130 }] },
+        { "gap": 6, "if": "lamp:dark", "say": "She is going in ahead of them. Any light would stop it. One on the stone. One in my hand." },
+        { "until": "lamp:lit", "wait": 30, "gap": 1, "if": "lamp:relit", "say": "They stop. He turns round first. {ward} stands there with her jar held up, and then she comes back past them, quite slowly, and sits down on the grass all at once.",
+          "play": [{ "op": "go", "who": "+ward", "to": "light", "spot": true, "pace": 0.08 }, { "op": "go", "who": "+lord", "to": "light", "spot": true, "delay": 20 }, { "op": "go", "who": "+knight", "to": "light", "spot": true, "delay": 30 }, { "op": "turn", "who": "+ward", "at": "light" }, { "op": "turn", "who": "+lord", "at": "light" }, { "op": "turn", "who": "+knight", "at": "light" }] },
+        { "gap": 1, "if": "lamp:dark", "say": "She doesn't look back. The candle goes in, and they go in after it, and the ground shuts with no more noise than a book.", "after": 9, "lost": "third_lost",
+          "play": [{ "op": "sink", "who": "+ward", "here": true }, { "op": "sink", "who": "+lord", "here": true, "delay": 30 }, { "op": "sink", "who": "+knight", "here": true, "every": 15, "delay": 50 }] },
+        { "until": "lamp:fed", "wait": 45, "gap": 5, "say": { "?lamp:fed": "The flame stands up tall. He looks at it.", "?": "I hold it up until my arm shakes. He looks at it." } },
+        { "gap": 7, "say": "And then he looks at me.", "play": [{ "op": "silence", "ticks": 100 }, { "op": "turn", "who": "+lord", "at": "player" }] },
+        { "gap": 9, "if": "mark:lantern_let_thieves_go", "say": "He looks past me, at the empty cist, and back. He doesn't ask.", "play": [{ "op": "turn", "who": "+lord", "at": "light" }] },
+        { "gap": 8, "who": "ward", "say": "Forty years. If they'd ever once looked at him he would have told me." },
+        { "gap": 8, "say": "The hours go over.", "play": [{ "op": "turn", "who": "+lord", "at": "light" }, { "op": "hours" }] },
+        { "dawn": true, "wait": 60, "say": "The three go down. He goes after them, backwards, as far as the edge of the light, and then the ground has him and the moor is only a moor.",
+          "play": [{ "op": "sink", "who": "+knight", "every": 25 }, { "op": "sink", "who": "+lord", "back": true, "delay": 110 }] },
+        { "gap": 16, "who": "ward", "say": "That's three." },
+        { "gap": 5, "play": [{ "op": "off", "who": "+ward" }] }
+      ],
+      "mark": "lantern_nights_kept",
+      "journal": {
+        "?mark:lantern_let_thieves_go": "Three nights kept. On the third their lord came up himself, and looked at the light, and at me, and at the empty cist. Then they went down, and the moor was quiet.",
+        "?": "Three nights kept. On the third their lord came up himself, and looked at the light, and then at me. Then they went down, and the moor was quiet."
+      },
+      "then": { "?fate=joined": "to_inner", "?": "report" }
+    },
+    "third_lost": {
+      "do": "talk", "who": "giver", "aim": "Tell them what the light cost", "goal": "Go down to {giver}",
+      "scene": [{ "op": "mark", "mark": "lantern_ward_lost" }],
+      "say": [
+        "You have come down by yourself.",
+        "I told them to put their lamps out. I went to every door. There was not a light on this moor but hers, and that was my doing. I thought I was being clever. I have been so afraid, and I thought I had found the clever thing."
+      ],
+      "journal": "The light went out on the third night, with every lamp in the town out too. {ward} had the only one. She walked them back down into the mound with it, and she did not come out.",
+      "replies": [
+        { "say": "It was my light that went out.", "i_say": "It was my light to keep, and it went out.", "then": "lost_after" },
+        { "say": "She did it so they wouldn't come here.", "i_say": "She did it so they wouldn't come down here.", "then": "lost_after" }
+      ]
+    },
+    "lost_after": {
+      "do": "talk", "who": "giver",
+      "say": [
+        "I had masons up there this morning. They held a lantern to the ground and it was only ground.",
+        "There will be a light on that stone tonight. There will be one every night, and nobody will ever again tell me what oil costs. I only want to know whose hand. It ought to be mine. I spoke for stopping it. But I am not brave, and you have been up there."
+      ],
+      "replies": [
+        { "say": "It should be yours.", "i_say": "It ought to be your hand.", "then": "end:giver_keeps", "journal": "I told {giver} to carry the light up. It ought to be the hand that stopped it." },
+        { "say": "I'll carry it, while I'm in these parts.", "i_say": "I'll carry it up while I'm in these parts.", "then": "end:lost_bearer", "journal": "I told {giver} I would carry the light up myself." }
+      ]
     },
     "vigil": {
-      "do": "wait", "days": [2, 2], "wake": "none", "goal": "Keep the light three nights", "mark": "lantern_nights_kept",
+      "old": true, "do": "wait", "days": [2, 2], "wake": "none", "goal": "Keep the light three nights", "mark": "lantern_nights_kept",
       "journal": {
         "?mark:lantern_let_thieves_go": "Three nights I kept the light. Each night they stood at the inner door and looked at the empty cist, and they did not go down until the third dawn.",
         "?": "Three nights I kept the light. On the third they went back down, one by one, and the moor was quiet."
@@ -261,10 +421,16 @@
     },
     "report": {
       "do": "talk", "who": "giver", "aim": "Decide who keeps the light now", "goal": "Bring word to {giver}",
-      "say": [
-        "Three nights, and nothing in my lane. I slept. I had forgotten what that was like.",
-        "So. The lantern. The town will pay the tithe again, I will see to it, I owe the hill that much. But pay it to whom? {ward} is fourteen and wants that lamp as a hungry dog wants a bone. Or I could have the door walled in a day and be done with oil for good. You have stood up there and I have not. Say what is to be done and I will back it."
-      ],
+      "say": {
+        "?mark:lantern_lane": [
+          "Three kept, and nothing at my window. I slept. I had forgotten what that was like.",
+          "So. The lantern. The town will pay the tithe again, I will see to it, I owe the hill that much. But pay it to whom? {ward} is fourteen and wants that lamp as a hungry dog wants a bone. Or I could have the door walled in a day and be done with oil for good. You have stood up there and I have not. Say what is to be done and I will back it."
+        ],
+        "?": [
+          "Three nights, and nothing in my lane. I slept. I had forgotten what that was like.",
+          "So. The lantern. The town will pay the tithe again, I will see to it, I owe the hill that much. But pay it to whom? {ward} is fourteen and wants that lamp as a hungry dog wants a bone. Or I could have the door walled in a day and be done with oil for good. You have stood up there and I have not. Say what is to be done and I will back it."
+        ]
+      },
       "replies": [
         { "say": "It is {ward}'s. She has waited long enough.", "i_say": "It belongs to {ward}. She's waited long enough.", "then": "wait_ward", "journal": "I told {giver} the lantern should go to {ward}." },
         { "say": "I'll carry it myself, while I am in these parts.", "i_say": "I'll carry it myself while I'm in these parts.", "then": "wait_self", "journal": "I told {giver} I would carry the lantern myself." },
@@ -417,6 +583,34 @@
           "I went south at the thaw, as I said, and wintered two rivers down, sweeping for a chandler who sells more candles than he burns.",
           "Nobody here keeps a light for anybody. It is restful. I do not sleep. At dusk I still go to the door and stand there until someone asks what I am waiting for.",
           "I hope your wall is holding. I mean that both ways."
+        ] } }
+      ]
+    },
+    "giver_keeps": {
+      "karma": {"light": 2},
+      "text": "{giver}, who spoke for stopping the light, carries it up to {place:barrow} every dusk. One of those who come up to it now is smaller than the rest, and has a jar in her hands.",
+      "reward": { "coins": 8, "hearts": 6, "reputation": 4 },
+      "marks": ["lantern_ward_lost"],
+      "town": ["{giver} carries the hill light now. Goes up shaking and comes down shaking. Every dusk, though. Every dusk.", "We keep our lamps lit all night now, on this side of town. Nobody said to. It's in case she can see them."],
+      "later": [
+        { "days": [24, 36], "letter": { "from": "{giver}", "lines": [
+          "I said I was not brave, and I was right. I have been up there every dusk since, all the same. It turns out the two have less to do with each other than I thought.",
+          "She comes up last. She does not look at me. She looks at the light, as they do, and I hold it a little lower than I need to, since she never had his height.",
+          "Last week I told her that I was sorry. The one beside her turned his head. Only him. But he did turn it."
+        ] } }
+      ]
+    },
+    "lost_bearer": {
+      "karma": {"light": 2},
+      "text": "I carry the light up to {place:barrow} when I am near. One of those who come up to it now is smaller than the rest, and has a jar in her hands. When I am not near, there is no light, and I do not know what she does.",
+      "reward": { "coins": 8, "reputation": 4 },
+      "marks": ["lantern_ward_lost", "barrow_lantern_bearer"],
+      "town": ["There's a light on the hill some nights and not others. I don't like the others.", "Somebody leaves a candle at the keeper's cottage. In the window, on the inside. The door's locked. I tried it."],
+      "later": [
+        { "days": [24, 36], "letter": { "from": "{giver}", "lines": [
+          "There were nights this winter when you were not here and nobody carried it. I said I was not brave.",
+          "On the longest of them I looked out, and there was a light going up the hill with nobody under it that I could see. Quite low down. About as high as a girl would hold a jar.",
+          "I have bought oil. I am going up tonight. If I am to be frightened I would sooner be some use."
         ] } }
       ]
     },
