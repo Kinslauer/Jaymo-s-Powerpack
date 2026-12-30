@@ -22041,3 +22041,26 @@ Two masked sisters offer to destroy a falling world for you. Refuse them, accept
 - **When the sky breaks he lets go of everybody** he still has out in our own world.
 - Whoever the black lets go of no longer keeps the extra health, strength and speed it lent them (`WebInhabit#loosen`).
 - Op test: `/blackshell thing beasts`. Reason only. Built; not played.
+
+## 0.41.27 (2026-12-30): Longbone wakes - a dig on the Far Shore, and the hill behind it (#4512)
+
+- **The dig**: north along Longbone from Ribstead, four people from home (Wendle, Lathe, Tatter and Kerrec) are drilling into a world everyone
+  takes for dead. Each has things to say before and after. Someone at Ribstead can tell you where they are.
+- **It wakes**: tell Wendle to go on, or walk right up to the hill behind the camp. The ground gives, the drill stops, and the hill opens its
+  eye. Once in a world, for everyone who's there. Afterwards it opens for whoever comes near, and Lathe can take you back through it.
+- **It isn't an enemy**: hit the eye and it shuts for half a minute. That's all it does.
+- **Sounds of Longbone**: breathing, wind, creaking ribs, and a ripple over the screen when the ground gives (not with Reduced motion or in
+  low-end mode). From The End Update by Vis, with permission (`licenses/end-update/`).
+- **Worlds that already have a Longbone** get the dig laid when nobody is within 64 blocks, if nobody has dug or built there.
+  `/farshore dig wake`, `forget` and `lay` for ops.
+- Classes: `farshore/wakes/` (`LongboneDig`, `LongboneEye`, `LongboneCrew`, `LongboneTalk`, `LongboneSounds`), `ShoreLand`, client
+  `LongboneEyeRenderer`, `LongboneRipple`. Plan: `docs/Longbone-Wakes-Plan.md`.
+- Built, with game tests for the land, the camp, the eye's timing and the words; not seen or heard in the game.
+
+## 0.41.28 (2026-12-30): Gravity: the juggle slam works again (#4515)
+
+- **Hit them while they float**: hold something with Lift, strike it where it hangs, then R+B slams it into the ground again instead of pulling
+  it in for the gut punch. 6 damage, and 1.5 more for each blow you landed on it, up to 15. Wait more than 5 seconds after your last blow
+  and it's the gut punch again.
+- It stopped working when the old hit streak was taken out with the combat rebuild. It now counts its own blows, on the held creature only.
+- Classes: `GravityJuggle`. A game test covers the count; the slam itself hasn't been tried in the game.
