@@ -191,13 +191,16 @@ public class CostumeScreen extends Screen {
 		// (0.17.60) the suit editor: the gi and armour patterns, gloves, boots, belt, helmet, fins, three colours, chest marks
 		addRenderableWidget(FlatButton.builder(Component.translatable("screen.jaymospowers.costume.suit_editor"),
 			b -> this.minecraft.gui.setScreen(new SuitEditorScreen(this))).bounds(left() + W - 8 - 84, top() + 7, 84, 14).build());
-		// your web shooters' shape and dye, over the preview, while you have a pair
+		// the ready-made suits (CostumeSuits), over the preview
+		addRenderableWidget(FlatButton.builder(Component.translatable("screen.jaymospowers.costume.ready"),
+			b -> this.minecraft.gui.setScreen(new ReadySuitsScreen(this))).bounds(previewX() + 2, contentY() + 2, PREVIEW_W - 4, 12).build());
+		// your web shooters' shape and dye, under it, while you have a pair
 		com.jaymospowers.power.web.WebShooters.Load shooters = this.pos == null || this.minecraft.player == null ? null
 			: com.jaymospowers.power.web.WebShooterLooks.pair(this.minecraft.player);
 		if (shooters != null) {
 			addRenderableWidget(FlatButton.builder(Component.translatable("screen.jaymospowers.costume.web_shooters"), b -> this.minecraft.gui.setScreen(
 				new com.jaymospowers.client.power.web.WebShooterLookScreen(this, this.pos, shooters.look())))
-				.bounds(previewX() + 2, contentY() + 2, PREVIEW_W - 4, 12).build());
+				.bounds(previewX() + 2, contentY() + 16, PREVIEW_W - 4, 12).build());
 		}
 		int by = top() + H - 20;
 		this.sew = addRenderableWidget(FlatButton.builder(Component.translatable("screen.jaymospowers.costume.sew"), b -> {
@@ -420,7 +423,12 @@ public class CostumeScreen extends Screen {
 		graphics.fill(px, py, px + PREVIEW_W, py + PREVIEW_H, UiStyle.ROW_ALT);
 		UiStyle.lineCentred(graphics, this.font, Component.translatable("screen.jaymospowers.costume.turn"), px + PREVIEW_W / 2,
 			py + PREVIEW_H - 10, PREVIEW_W - 4, UiStyle.HINT);
-		EntityRenderer<? super LivingEntity, ?> renderer = this.minecraft.getEntityRenderDispatcher().getRenderer((LivingEntity)player);
+		drawWorn(graphics, player, design, px, py, PREVIEW_W, PREVIEW_H - 12, PREVIEW_SCALE, yaw);
+	}
+
+	/** {@code player} wearing {@code design}, turned by {@code yaw}, in the box at {@code px, py}. */
+	static void drawWorn(GuiGraphicsExtractor graphics, LocalPlayer player, CostumeDesign design, int px, int py, int w, int h, float scale, float yaw) {
+		EntityRenderer<? super LivingEntity, ?> renderer = net.minecraft.client.Minecraft.getInstance().getEntityRenderDispatcher().getRenderer((LivingEntity)player);
 		EntityRenderState[] state = new EntityRenderState[1];
 		CostumeClient.withPreview(design, () -> state[0] = renderer.createRenderState(player, 1.0F));
 		EntityRenderState renderState = state[0];
@@ -438,7 +446,7 @@ public class CostumeScreen extends Screen {
 		Quaternionf camera = new Quaternionf().rotateX(-8.0F * (float)(Math.PI / 180.0));
 		rotation.mul(camera);
 		Vector3f translation = new Vector3f(0.0F, renderState.boundingBoxHeight / 2.0F + 0.0625F, 0.0F);
-		graphics.entity(renderState, PREVIEW_SCALE, translation, rotation, camera, px, py, px + PREVIEW_W, py + PREVIEW_H - 12);
+		graphics.entity(renderState, scale, translation, rotation, camera, px, py, px + w, py + h);
 	}
 
 	/** The name's label and the two colour pickers (the buttons and the name box draw themselves). */

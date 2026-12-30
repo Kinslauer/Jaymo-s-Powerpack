@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from costume_gen import core, uniforms  # noqa: E402
 
 GROUPS = [uniforms]
-for _name in ("cuts", "masks", "capes", "kit"):
+for _name in ("cuts", "masks", "slingers", "capes", "kit"):
     try:
         GROUPS.append(__import__("costume_gen." + _name, fromlist=[_name]))
     except ModuleNotFoundError as e:

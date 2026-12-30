@@ -65,7 +65,11 @@ public record CostumeDesign(String name, Cut cut, DyeColor primary, DyeColor sec
 		// uniform and the man-at-arms' gambeson, mail and tabard
 		ORDER_ROBE, FIELD_UNIFORM, MAN_AT_ARMS,
 		// anyone's: a coat to the ankles worn open, its skirts swinging as cloth (client LongCoatCloth)
-		LONG_COAT;
+		LONG_COAT,
+		// anyone's: the ready-made suits (Andy, 2026-12-29; tools/costume_gen/slingers.py), each put with its mask, dyes and
+		// cape by CostumeSuits
+		TURNCOAT, NIGHTWORK, MANTLED, ROAD_JACKET, COURT_DOUBLET, SCRAP_ARM, RIBBED, PALE_VIGIL, JUMP_RIG, EMBERLINE, TORN_VEST,
+		GILT_BANDED;
 
 		public static final Codec<Cut> CODEC = StringRepresentable.fromEnum(Cut::values);
 		public static final StreamCodec<ByteBuf, Cut> STREAM_CODEC = CostumeDesign.byOrdinal(values());
@@ -126,7 +130,10 @@ public record CostumeDesign(String name, Cut cut, DyeColor primary, DyeColor sec
 		// field cowl over the head and eyes (only the mouth and jaw bare) and a steel kettle hat over a mail coif
 		ORDER_HOOD(false), FIELD_COWL(true), KETTLE_HAT(false),
 		// anyone's: a felt hat with a wide brim; the face shows
-		WIDE_BRIM(false);
+		WIDE_BRIM(false),
+		// anyone's, the ready-made suits' masks (CostumeSuits): the vigil hood has a whole mask under it, so it hides the face
+		LINED_MASK(true), WIDE_EYED_MASK(true), NIGHT_MASK(true), SPECTACLED_MASK(true), PATCHED_MASK(true), VIGIL_HOOD(true),
+		FRAMED_MASK(true);
 
 		public static final Codec<Mask> CODEC = StringRepresentable.fromEnum(Mask::values);
 		public static final StreamCodec<ByteBuf, Mask> STREAM_CODEC = CostumeDesign.byOrdinal(values());
