@@ -14,6 +14,7 @@ import com.jaymospowers.power.zfighter.parthenon.Parthenon;
 import com.jaymospowers.power.zfighter.incursion.LostWorlds;
 import com.jaymospowers.power.zfighter.pod.PodClass;
 import com.jaymospowers.power.zfighter.pod.PodFlight;
+import com.jaymospowers.power.zfighter.pod.SpacePlaces;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -23,6 +24,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -41,6 +43,8 @@ import org.jspecify.annotations.Nullable;
  * Verdant World is.
  * The Hollow, a black hole past the outer orbits, sits in the far corner from the Maw: it can't be picked or flown to, and
  * trips to and from the worlds past it run long ({@link ZFighterSpace#skirtsHollow}).
+ * Under way in deep space the same map opens ({@link ZFighterSpace.Open#FLYING}), and picking somewhere sets the ship's course. The places out
+ * there that the pilot knows of ({@link SpacePlaces}: belts, wrecks, trade stops, tears) are on it too, as small diamonds.
  * The atlas ({@link ZFighterAtlas}): a world you've come down on wears a small gold pin on the map, and its card says how often
  * you've landed there, where you last did, and where your bed is if your respawn point is there.
  */
@@ -91,6 +95,10 @@ public class ZFighterStarMapScreen extends Screen {
 	private final int grade;
 	/** (0.18.53) The star charts read: bit w is destination w. */
 	private final int read;
+	/** Whether the ship is under way out in deep space, and the places out there the pilot knows (a bit each). */
+	private final boolean flying;
+	private final int places;
+	/** What is picked: a world's index, or a place's ({@link SpacePlaces#COURSE} and its number). */
 	private int picked;
 	private float scale = 1.0F;
 	private int ox, oy;
@@ -107,6 +115,8 @@ public class ZFighterStarMapScreen extends Screen {
 		this.newSpot = (open.flags() & ZFighterSpace.Open.NEW_SPOT) != 0;
 		this.there = open.there();
 		this.back = open.back();
+		this.places = open.places();
+		this.flying = (open.flags() & ZFighterSpace.Open.FLYING) != 0;
 	}
 
 	static void register() {
@@ -199,6 +209,9 @@ public class ZFighterStarMapScreen extends Screen {
 	/** Where {@code index} (or {@link Solar#HOLLOW}) is drawn on the map, and its size: {x, y, size}. */
 	private float[] at(int index) {
 		float cx = 6 + MAP / 2.0F, cy = UiStyle.HEADER + MAP / 2.0F;
+		if (SpacePlaces.is(index)) {
+			return place(cx, cy, index);
+		}
 		double[] p = Solar.mapPlace(index, clock());
 		if (p == null) {
 			return new float[] {cx, cy, 0.0F};
@@ -212,6 +225,35 @@ public class ZFighterStarMapScreen extends Screen {
 			p = new double[] {(Hollow.FAR.x - Hollow.REEF.x) / Solar.SCALE, (Hollow.FAR.z - Hollow.REEF.z) / Solar.SCALE};
 		}
 		return new float[] {cx + (float)(p[0] * c - p[1] * s), cy + (float)(p[0] * s + p[1] * c), size};
+	}
+
+	/** How far out from the middle a place can be drawn (pixels): one that's farther stands at the map's edge, the way it lies. */
+	private static final float EDGE = MAP / 2.0F - 5.0F;
+
+	private float[] place(float cx, float cy, int index) {
+		Vec3 off = SpacePlaces.at(index).centre().subtract(middle());
+		double turn = Math.toRadians(MAP_TURN), c = Math.cos(turn), s = Math.sin(turn), x = off.x / Solar.SCALE, z = off.z / Solar.SCALE;
+		float px = (float) (x * c - z * s), py = (float) (x * s + z * c), far = Math.max(Math.abs(px), Math.abs(py)), in = far > EDGE ? EDGE / far : 1.0F;
+		return new float[] {cx + px * in, cy + py * in, 2.0F};
+	}
+
+	/** The middle of the galaxy whose map is up. */
+	private Vec3 middle() {
+		return this.reef ? Hollow.REEF : this.other != null ? this.other.sun : this.shore ? com.jaymospowers.power.zfighter.farshore.FarShore.SUN : Vec3.ZERO;
+	}
+
+	/** The places on the map that's up (their courses). */
+	private List<Integer> placesHere() {
+		List<Integer> here = new java.util.ArrayList<>();
+		Vec3 middle = middle();
+		for (int i = 0; i < SpacePlaces.ALL.size(); i++) {
+			// (the Hollow has a picture of its own, and is only picked as what leads to the Reef)
+			if ((this.places & 1 << i) != 0 && SpacePlaces.ALL.get(i).kind() != SpacePlaces.Kind.HOLLOW
+				&& com.jaymospowers.power.zfighter.farshore.FarShore.together(SpacePlaces.ALL.get(i).centre(), middle)) {
+				here.add(SpacePlaces.COURSE + i);
+			}
+		}
+		return here;
 	}
 
 	private int bodyAt(double mx, double my) {
@@ -228,6 +270,16 @@ public class ZFighterStarMapScreen extends Screen {
 			if (d < reach * reach && d < bestD) {
 				bestD = d;
 				best = index;
+			}
+		}
+		if (best == Integer.MIN_VALUE) {
+			for (int index : placesHere()) {
+				float[] p = at(index);
+				double d = (mx - p[0]) * (mx - p[0]) + (my - p[1]) * (my - p[1]);
+				if (d < 25.0 && d < bestD) {
+					bestD = d;
+					best = index;
+				}
 			}
 		}
 		return best;
@@ -255,8 +307,8 @@ public class ZFighterStarMapScreen extends Screen {
 	private static double way(LocalPlayer player, int index) {
 		boolean out = player.level().dimension() == SpaceFlight.DEEP_SPACE;
 		int from = ZFighterSpace.indexOf(player.level().dimension());
-		Vec3 here = out ? player.position() : SpaceFlight.centre(from), there = SpaceFlight.centre(index);
-		return here == null || there == null ? -1.0 : Math.max(0.0, com.jaymospowers.power.zfighter.farshore.FarShore.way(here, there) - (out ? 0.0 : SpaceFlight.size(from)) - SpaceFlight.size(index));
+		Vec3 here = out ? player.position() : SpaceFlight.centre(from), there = SpacePlaces.centre(index);
+		return here == null || there == null ? -1.0 : Math.max(0.0, com.jaymospowers.power.zfighter.farshore.FarShore.way(here, there) - (out ? 0.0 : SpaceFlight.size(from)) - SpacePlaces.size(index));
 	}
 
 	// ---------------------------------------------------------------- what the card says
@@ -267,6 +319,9 @@ public class ZFighterStarMapScreen extends Screen {
 	}
 
 	private boolean isHere(LocalPlayer player, int index) {
+		if (SpacePlaces.is(index)) {
+			return false;
+		}
 		ZFighterSpace.Dest here = ZFighterSpace.here(player.level());
 		if (index == ZFighterSpace.HOME_INDEX) {
 			// (out on a trade stop, home is somewhere to go)
@@ -286,6 +341,10 @@ public class ZFighterStarMapScreen extends Screen {
 		}
 		if (LostWorlds.seen(index)) {
 			return Component.translatable("screen.jaymospowers.zfighter_space.gone");
+		}
+		if (this.flying) {
+			// (whether a world will have the ship is the server's to say)
+			return null;
 		}
 		if (index != ZFighterSpace.HOME_INDEX && isHere(player, index)) {
 			return Component.translatable("screen.jaymospowers.zfighter_space.you_are_here");
@@ -314,7 +373,7 @@ public class ZFighterStarMapScreen extends Screen {
 		if (player.isCreative()) {
 			return 0;
 		}
-		int at = index == ZFighterSpace.HOME_INDEX ? this.there.size() - 1 : index;
+		int at = index == ZFighterSpace.HOME_INDEX || SpacePlaces.is(index) ? this.there.size() - 1 : index;
 		return at >= 0 && at < this.there.size() ? this.there.get(at) : ZFighterSpace.cost(index, player.level().dimension());
 	}
 
@@ -424,6 +483,10 @@ public class ZFighterStarMapScreen extends Screen {
 			ZFighterSpaceArt.hollow(graphics, hollow[0], hollow[1], HOLLOW_SIZE, time() * 60.0F);
 		}
 		int hover = bodyAt(mx, my);
+		for (int index : placesHere()) {
+			float[] p = at(index);
+			diamond(graphics, p[0], p[1], index == this.picked ? GOLD : index == hover ? 0xFFFFFFFF : 0xFFB8C4D8);
+		}
 		for (int index : bodies()) {
 			if (!shown(index)) {
 				continue;
@@ -473,9 +536,33 @@ public class ZFighterStarMapScreen extends Screen {
 		}
 		if (hover != Integer.MIN_VALUE) {
 			float[] p = at(hover);
-			UiStyle.lineCentred(graphics, this.font, Component.translatable("space.jaymospowers.dest." + key(hover)), Math.round(p[0]),
-				Math.round(p[1] + p[2] + 4), 90, UiStyle.TEXT);
+			// (one by the edge is named inside it)
+			UiStyle.lineCentred(graphics, this.font, FlightClient.place(hover), Mth.clamp(Math.round(p[0]), x0 + 46, x0 + MAP - 46),
+				Math.min(Math.round(p[1] + p[2] + 4), y0 + MAP - 10), 90, UiStyle.TEXT);
 		}
+	}
+
+	private static void diamond(GuiGraphicsExtractor graphics, float cx, float cy, int colour) {
+		int x = Math.round(cx), y = Math.round(cy);
+		for (int i = -2; i <= 2; i++) {
+			int half = 2 - Math.abs(i);
+			graphics.fill(x - half, y + i, x + half + 1, y + i + 1, colour);
+		}
+	}
+
+	/** A place's card: its name, what kind of place it is, how far it is, and the course. */
+	private void placeCard(GuiGraphicsExtractor graphics, LocalPlayer player, double mx, double my) {
+		int x = cardX(), y = UiStyle.HEADER, w = CARD_W;
+		this.aboutHovered = false;
+		String kind = SpacePlaces.at(this.picked).kind().name().toLowerCase(java.util.Locale.ROOT);
+		graphics.fill(x, y, x + w, y + 46, 0xFF05060E);
+		ZFighterSpaceArt.stars(graphics, x, y, w, 46, 22, 77 + this.picked);
+		diamond(graphics, x + 24, y + 23, GOLD);
+		ZFighterSpaceArt.ring(graphics, x + 24, y + 23, 9.0F, 0x60FFD866, 1);
+		UiStyle.line(graphics, this.font, FlightClient.place(this.picked), x + 50, y + 8, w - 54, ACCENT);
+		UiStyle.line(graphics, this.font, Component.translatable("screen.jaymospowers.zfighter_space.place." + kind), x + 50, y + 20, w - 54, UiStyle.DIM);
+		UiStyle.wrapped(graphics, this.font, Component.translatable("screen.jaymospowers.zfighter_space.place." + kind + ".about"), x + 2, y + 52, w - 8, 6, 9, UiStyle.DIM, true);
+		go(graphics, player, mx, my, false);
 	}
 
 	/** Each world an incursion is falling on, ringed in red, and the other world coming in at it from its own side. */
@@ -517,6 +604,10 @@ public class ZFighterStarMapScreen extends Screen {
 	private void card(GuiGraphicsExtractor graphics, LocalPlayer player, double mx, double my, boolean dark) {
 		int x = cardX(), y = UiStyle.HEADER, w = CARD_W;
 		int index = this.picked;
+		if (SpacePlaces.is(index)) {
+			placeCard(graphics, player, mx, my);
+			return;
+		}
 		boolean here = isHere(player, index);
 		ZFighterSpaceMissions.Data data = ZFighterSpaceMissions.of(player);
 		// the world, big
@@ -527,7 +618,7 @@ public class ZFighterStarMapScreen extends Screen {
 		UiStyle.line(graphics, this.font, Component.translatable("space.jaymospowers." + key(index) + ".gravity"), x + 50, y + 20, w - 54, UiStyle.DIM);
 		if (here) {
 			UiStyle.line(graphics, this.font, Component.translatable("screen.jaymospowers.zfighter_space.you_are_here"), x + 50, y + 32, w - 54, 0xFF7CFF7C);
-		} else if (!dark) {
+		} else if (!dark && !this.flying) {
 			// (0.18.50) the grade of fuel the trip needs
 			UiStyle.line(graphics, this.font, Component.translatable("screen.jaymospowers.zfighter_space.needs_grade", PodFuel.roman(PodFuel.needed(index))), x + 50,
 				y + 32, w - 54, tooCoarse(player, index) ? RED : UiStyle.DIM);
@@ -559,12 +650,12 @@ public class ZFighterStarMapScreen extends Screen {
 				ty += 10;
 			}
 		}
-		if (index == ZFighterSpace.HOME_INDEX && !dark) {
+		if (index == ZFighterSpace.HOME_INDEX && !dark && !this.flying) {
 			UiStyle.line(graphics, this.font, Component.translatable("screen.jaymospowers.zfighter_space.pod_class", PodClass.values()[Math.max(0, Math.min(this.clazz, PodClass.values().length - 1))].displayName()), x + 2, ty, w - 6,
 				UiStyle.DIM);
 			ty += 10;
 		}
-		if (index != ZFighterSpace.HOME_INDEX && !here && !dark && index < this.back.size()) {
+		if (index != ZFighterSpace.HOME_INDEX && !here && !dark && !this.flying && index < this.back.size()) {
 			// what it takes to lift off again from there: fuel, or a return stage
 			int home = player.isCreative() ? 0 : this.back.get(index);
 			int need = cost(player, index) + home;
@@ -597,12 +688,19 @@ public class ZFighterStarMapScreen extends Screen {
 			button(graphics, mbox, Component.translatable(this.newSpot ? "screen.jaymospowers.zfighter_space.spot_new" : "screen.jaymospowers.zfighter_space.spot_marked"),
 				true, UiStyle.over((int)mx, (int)my, mbox[0], mbox[1], mbox[2], mbox[3]));
 		}
-		// the fuel and the launch
+		go(graphics, player, mx, my, here);
+	}
+
+	/** The foot of the card: the fuel, how far it is, the autopilot, and the launch (or, under way, the course). */
+	private void go(GuiGraphicsExtractor graphics, LocalPlayer player, double mx, double my, boolean here) {
+		int x = cardX(), w = CARD_W, index = this.picked;
 		int[] box = launchBox();
 		Component why = blocked(player, index);
 		int cost = cost(player, index);
-		UiStyle.line(graphics, this.font, Component.translatable("screen.jaymospowers.zfighter_space.burns", cost, this.fuel), x + 2, box[1] - 11, w - 6,
-			this.fuel >= cost ? UiStyle.DIM : RED);
+		if (!this.flying) {
+			UiStyle.line(graphics, this.font, Component.translatable("screen.jaymospowers.zfighter_space.burns", cost, this.fuel), x + 2, box[1] - 11, w - 6,
+				this.fuel >= cost ? UiStyle.DIM : RED);
+		}
 		if (!here) {
 			double way = way(player, index);
 			if (way >= 0.0) {
@@ -615,7 +713,7 @@ public class ZFighterStarMapScreen extends Screen {
 				true, UiStyle.over((int)mx, (int)my, abox[0], abox[1], abox[2], abox[3]));
 		}
 		if (why == null) {
-			button(graphics, box, Component.translatable("screen.jaymospowers.zfighter_space.launch", Component.translatable("space.jaymospowers.dest." + key(index))),
+			button(graphics, box, Component.translatable(this.flying ? "screen.jaymospowers.zfighter_space.course" : "screen.jaymospowers.zfighter_space.launch", FlightClient.place(index)),
 				true, UiStyle.over((int)mx, (int)my, box[0], box[1], box[2], box[3]));
 		} else {
 			button(graphics, box, why, false, false);
@@ -668,13 +766,13 @@ public class ZFighterStarMapScreen extends Screen {
 			return true;
 		}
 		int[] mbox = missionBox();
-		if (UiStyle.over((int)mx, (int)my, mbox[0], mbox[1], mbox[2], mbox[3]) && !isHere(player, this.picked) && this.picked >= 0 && (this.marked & 1 << this.picked) != 0) {
+		if (UiStyle.over((int)mx, (int)my, mbox[0], mbox[1], mbox[2], mbox[3]) && !isHere(player, this.picked) && this.picked >= 0 && !SpacePlaces.is(this.picked) && (this.marked & 1 << this.picked) != 0) {
 			this.newSpot = !this.newSpot;
 			click(1.0F);
 			ClientPlayNetworking.send(new ZFighterSpace.Command(ZFighterSpace.TOGGLE_SPOT, 0));
 			return true;
 		}
-		int planet = this.picked == ZFighterSpace.HOME_INDEX ? -1 : ZFighterSpaceMissions.planetAt(this.picked);
+		int planet = this.picked == ZFighterSpace.HOME_INDEX || SpacePlaces.is(this.picked) ? -1 : ZFighterSpaceMissions.planetAt(this.picked);
 		if (UiStyle.over((int)mx, (int)my, mbox[0], mbox[1], mbox[2], mbox[3]) && planet >= 0 && isHere(player, this.picked)) {
 			ZFighterSpaceMissions.Data data = ZFighterSpaceMissions.of(player);
 			if (!data.settled(planet)) {

@@ -241,8 +241,8 @@ public final class PodFlight {
 
 	/** About how long a clear run of {@code far} blocks takes (ticks) for a ship cruising at {@code cruise}: up through the fast gear and down again. */
 	public static int runTicks(double far, double cruise) {
-		// (the first and last stretch, getting up to speed and easing off into the air, are flown at about twice cruise)
-		double slow = Math.min(far, 420.0), fast = Math.max(0.0, far - slow), pace = Math.max(0.3, cruise);
-		return (int)Math.round(slow / (pace * 2.0) + fast / (pace * PodSpace.GEAR * 0.92));
+		// (it gains and loses speed at about what it slows by near a world, and takes a while to get going and to ease into the air)
+		double top = Math.max(0.3, cruise) * PodSpace.GEAR, ramps = top * top / PodSpace.WELL_AUTO;
+		return (int)Math.round(60.0 + (far >= ramps ? far / top + top / PodSpace.WELL_AUTO : 2.0 * Math.sqrt(far / PodSpace.WELL_AUTO)));
 	}
 }

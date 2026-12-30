@@ -17,6 +17,8 @@ import com.jaymospowers.power.zfighter.pod.PodModules;
 import com.jaymospowers.power.zfighter.pod.PodBeacons;
 import com.jaymospowers.power.zfighter.pod.PodReturn;
 import com.jaymospowers.power.zfighter.pod.PodTow;
+import com.jaymospowers.power.zfighter.pod.PodSpace;
+import com.jaymospowers.power.zfighter.pod.SpacePlaces;
 import com.jaymospowers.power.zfighter.solmere.Solmere;
 import java.util.ArrayList;
 import java.util.List;
@@ -161,6 +163,8 @@ public final class ZFighterSpace {
 	public static final int GO = 0, BEGIN_MISSION = 1, ABANDON_MISSION = 2, SKIP = 3, TOGGLE_SPOT = 4;
 	/** (Patch 9) Go, but flown by hand: the autopilot is left off (GO engages it; either can be switched in flight). */
 	public static final int GO_MANUAL = 5;
+	/** The star map, opened under way ({@link Open#FLYING}): with it up, go sets the course the ship is on. */
+	public static final int MAP = 6;
 	/** Home, as a destination index. */
 	public static final int HOME_INDEX = -1;
 
@@ -225,8 +229,9 @@ public final class ZFighterSpace {
 	/**
 	 * Server → client: open the star map, for a pod holding {@code fuel} of grade {@code grade} (0.18.48: the tank's grade).
 	 * (0.18.53) {@code read} is the set of star charts the pilot has read (bit w: destination w): only those worlds are on the map.
+	 * {@code places} is the places out there they know of ({@link SpacePlaces}, a bit each).
 	 */
-	public record Open(int fuel, int maxFuel, int grade, int read, int stages, int flags, int marked, int clazz, List<Integer> there, List<Integer> back)
+	public record Open(int fuel, int maxFuel, int grade, int read, int stages, int flags, int marked, int clazz, List<Integer> there, List<Integer> back, int places)
 		implements CustomPacketPayload {
 		public static final Type<Open> TYPE = new Type<>(JaymosPowers.id("zfighter_space_open"));
 		private static final StreamCodec<io.netty.buffer.ByteBuf, List<Integer>> INTS = ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list());
@@ -241,11 +246,12 @@ public final class ZFighterSpace {
 			buf.writeVarInt(p.clazz);
 			INTS.encode(buf, p.there);
 			INTS.encode(buf, p.back);
+			buf.writeVarInt(p.places);
 		}, buf -> new Open(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
-			buf.readVarInt(), INTS.decode(buf), INTS.decode(buf)));
+			buf.readVarInt(), INTS.decode(buf), INTS.decode(buf), buf.readVarInt()));
 
-		/** The flags: a kick stage is fitted (trips cost less, already in {@code there} and {@code back}), the next landing is to be somewhere new. */
-		public static final int KICK = 1, NEW_SPOT = 2;
+		/** The flags: a kick stage is fitted (trips cost less, already in {@code there} and {@code back}), the next landing is to be somewhere new, the ship is under way in deep space. */
+		public static final int KICK = 1, NEW_SPOT = 2, FLYING = 4;
 
 		@Override
 		public Type<Open> type() {
@@ -396,9 +402,16 @@ public final class ZFighterSpace {
 		there.add(liftCost(pod, from));
 		int flags = (PodModules.has(pod, PodModules.Kind.KICK_STAGE) ? Open.KICK : 0) | (PodMarks.wantsNew(player) ? Open.NEW_SPOT : 0);
 		ServerPlayNetworking.send(player, new Open(pod.fuel(), pod.maxFuel(), PodFuel.effective(pod), readCharts(player), PodReturn.packed(player, pod), flags,
-			PodMarks.marked(player), PodClass.of(pod).ordinal(), there, back));
+			PodMarks.marked(player), PodClass.of(pod).ordinal(), there, back, SpacePlaces.known(player)));
 		PodScanner.wind(player, pod);
 		level.playSound(null, pod.getX(), pod.getY() + 1.0, pod.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.NEUTRAL, 0.6F, 1.6F);
+	}
+
+	/** The star map for {@code player}, at the controls of {@code ship} out in deep space: picking somewhere sets its course. */
+	private static void openFlying(ServerPlayer player, PodSpace ship) {
+		List<Integer> none = java.util.Collections.nCopies(DESTS.length + 1, 0);
+		ServerPlayNetworking.send(player, new Open((int) ship.fuel(), (int) Math.round(ship.fuelMost()), PodFuel.MAX_GRADE, readCharts(player), 0,
+			Open.FLYING | (PodMarks.wantsNew(player) ? Open.NEW_SPOT : 0), PodMarks.marked(player), 0, none, none, SpacePlaces.known(player)));
 	}
 
 	/** (0.18.53) The worlds {@code player} may fly to: the charts he has read (a creative pilot has them all). */
@@ -558,8 +571,20 @@ public final class ZFighterSpace {
 
 	private static void command(ServerPlayer player, Command command) {
 		switch (command.action()) {
-			case GO -> go(player, command.arg(), true);
-			case GO_MANUAL -> go(player, command.arg(), false);
+			case GO, GO_MANUAL -> {
+				PodSpace ship = PodSpace.flownBy(player);
+				if (ship == null) {
+					go(player, command.arg(), command.action() == GO);
+				} else if (command.arg() == HOME_INDEX || SpacePlaces.knows(player, command.arg()) || command.arg() != FUTURE && charted(readCharts(player), command.arg())) {
+					ship.order(player, command.arg(), command.action() == GO);
+				}
+			}
+			case MAP -> {
+				PodSpace ship = PodSpace.flownBy(player);
+				if (ship != null) {
+					openFlying(player, ship);
+				}
+			}
 			case BEGIN_MISSION -> ZFighterSpaceMissions.begin(player);
 			case ABANDON_MISSION -> ZFighterSpaceMissions.abandon(player);
 			case TOGGLE_SPOT -> PodMarks.toggle(player);
@@ -596,6 +621,8 @@ public final class ZFighterSpace {
 		} else if (index == FUTURE) {
 			// (0.18.6) the future is off the star map
 			return;
+		} else if (SpacePlaces.knows(player, index)) {
+			// (nowhere to land there: the ship is out in deep space when it comes to it)
 		} else if (index < 0 || index >= DESTS.length || DESTS[index].level() == player.level().dimension()) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.space_here").withStyle(ChatFormatting.GRAY));
 			return;
@@ -607,7 +634,7 @@ public final class ZFighterSpace {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.incursion.gone").withStyle(ChatFormatting.GRAY));
 			return;
 		}
-		if (index != HOME_INDEX && !charted(readCharts(player), index)) {
+		if (index != HOME_INDEX && !SpacePlaces.is(index) && !charted(readCharts(player), index)) {
 			// (0.18.53) a world whose chart is unread is not on the map: the pod will not fly there
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.space_unread").withStyle(ChatFormatting.GRAY));
 			return;
