@@ -1,7 +1,7 @@
 package com.jaymospowers.wreaths;
 
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.core.Downed;
+import com.jaymospowers.core.wounds.Downed;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.power.zfighter.pod.SpaceSolo;
 import java.util.HashMap;
