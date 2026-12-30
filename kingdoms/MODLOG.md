@@ -32417,3 +32417,17 @@ Townsfolk on the Overworld now recognize when four worlds have been lost and the
 - Under the Roll the watch asks a gifted stranger's name for the list, the realm's army is a tenth bigger with its gifted called up, and fewer of its people are gifted. Under the two rules more are, and they live openly; a gifted player who kills one of its people who had no gift loses a lot of standing.
 - Realms that take different laws grow tenser every day and can go to war over it. Realms nearby may take one up by themselves.
 - Built and checked by the test server; not played.
+
+## 0.27.55 (2026-12-29): A ruler at home can take up either of the Spared's laws (#4449)
+
+- Once you've set foot on the Spared, a ruler's town business has "About the gifted here...": tell them about the Roll or the two rules. They take up the one that suits their temper (the gifted never like a list), or either on your word if they think well of you. If you wear the crown, you choose, with anybody of your own realm.
+- Under the Roll the watch asks a gifted stranger's name for the list, the realm's army is a tenth bigger with its gifted called up, and fewer of its people are gifted. Under the two rules more are, and they live openly; a gifted player who kills one of its people who had no gift loses a lot of standing.
+- Realms that take different laws grow tenser every day and can go to war over it. Realms nearby may take one up by themselves.
+- Built and checked by the test server; not played.
+
+## 0.27.56 (2026-12-29): The Spared: the talks, the shot and the trail (#4451)
+
+- Once you've done three things for the two sides between them (at least one for each), ask either leader to sit down with the other. They come to the field on the line, by day, when you do, with somebody who lost a son to it. Nobody's touched there.
+- When that one stands up to speak they're shot from the rocks to the west. Stand between them and the rocks and you're hit instead, and they live. Each side is sure it was the other. If nobody asks for the talks for twelve days they're held without you, and it goes the same way.
+- Climb to where it came from for a spent case and a trail of prints, and at the end of it is the one who was paid. They shoot at where you were, so keep moving, and give up when they're nearly beaten. What they have to tell, or what they had in their pocket, goes to both leaders.
+- Built and checked by the test server; not played.
