@@ -10,6 +10,7 @@ import com.jaymospowers.power.zfighter.fuel.PodFuel;
 import com.jaymospowers.power.zfighter.galaxy.Galaxy;
 import com.jaymospowers.power.zfighter.hollow.Hollow;
 import com.jaymospowers.power.zfighter.outer.Outer;
+import com.jaymospowers.power.zfighter.outer.OuterPeople;
 import com.jaymospowers.power.zfighter.outer.OuterWorld;
 import com.jaymospowers.power.zfighter.others.OtherSun;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
@@ -625,7 +626,8 @@ public class ZFighterStarMapScreen extends Screen {
 			if (outer != null) {
 				UiStyle.line(graphics, this.font, Component.translatable("space.jaymospowers.outer.weight", Math.round(outer.gravity * 100.0)), x + 50, y + 32, w - 54, UiStyle.DIM);
 			}
-			UiStyle.wrapped(graphics, this.font, Component.translatable(about), x + 2, y + 52, w - 8, 7, 9, UiStyle.DIM, true);
+			OuterPeople people = outer == null ? null : OuterPeople.of(outer);
+			UiStyle.wrapped(graphics, this.font, people == null ? Component.translatable(about) : Component.translatable("space.jaymospowers.outer.home", people.title(), Component.translatable(about)), x + 2, y + 52, w - 8, 8, 9, UiStyle.DIM, true);
 			go(graphics, player, mx, my, here);
 			return;
 		}

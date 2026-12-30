@@ -48,6 +48,8 @@ public final class Outer {
 	public static void init() {
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, JaymosPowers.id("outer_worlds"), OuterGenerator.CODEC);
 		ServerTickEvents.END_SERVER_TICK.register(Outer::tick);
+		OuterFolks.init();
+		OuterFolkTalk.init();
 		OuterAir.init();
 		OuterWeather.init();
 		OuterCommand.init();
@@ -119,7 +121,17 @@ public final class Outer {
 			return new BlockPos(mark.getX(), level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, mark.getX(), mark.getZ()), mark.getZ());
 		}
 		// (somewhere new each time it's asked for)
-		int turn = PodMarks.wantsNew(player) ? level.getRandom().nextInt(6000) - 3000 : 0;
+		return down(level, world, PodMarks.wantsNew(player) ? level.getRandom().nextInt(6000) - 3000 : 0);
+	}
+
+	/** Somewhere to come down on {@code world}, {@code turn} blocks off the usual place. */
+	static BlockPos down(ServerLevel level, OuterWorld world, int turn) {
+		OuterTowns towns = OuterLand.of(world, level.getSeed()).towns();
+		OuterTowns.Town town = towns == null || turn != 0 ? null : towns.near(world.middle(), 0);
+		if (town != null) {
+			// (on their pad, if somebody lives there)
+			return new BlockPos(town.house(7)[0], town.y() + 1, town.house(7)[1]);
+		}
 		return world.landing(level.getSeed(), world.middle() + turn, turn / 2);
 	}
 

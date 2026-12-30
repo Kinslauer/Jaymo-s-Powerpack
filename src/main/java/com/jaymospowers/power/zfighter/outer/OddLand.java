@@ -70,7 +70,7 @@ final class OddLand extends OuterLand {
 	}
 
 	@Override
-	int ground(int x, int z) {
+	int raw(int x, int z) {
 		return switch (this.kind) {
 			case GIANT -> {
 				int[] isles = this.isles(x, z);
@@ -116,6 +116,19 @@ final class OddLand extends OuterLand {
 	private int[] isles(int x, int z) {
 		int[] out = new int[4];
 		int many = 0;
+		OuterTowns.Town town = this.towns() == null ? null : this.towns().at(x, z);
+		if (town != null) {
+			// (one of its own for whoever lives here, level on top)
+			double off = town.off(x, z) / (OuterTowns.ROUND + 5.0) + (this.soft(312, x / 9.0, z / 9.0) - 0.5) * 0.08;
+			if (off < 1.0) {
+				out[many++] = town.y();
+				out[many++] = (int) Math.round(town.y() - 3.0 - 30.0 * Math.pow(1.0 - off * off, 1.3) * (0.7 + 0.6 * this.soft(313, x / 8.0, z / 8.0)));
+			}
+			if (town.off(x, z) < OuterTowns.BLENDS) {
+				// (and nothing over it or by it)
+				return java.util.Arrays.copyOf(out, many);
+			}
+		}
 		for (int layer = 0; layer < 2; layer++) {
 			int apart = layer == 0 ? 98 : 82, cx = Math.floorDiv(x, apart), cz = Math.floorDiv(z, apart), salt = 300 + layer * 8;
 			for (int i = -1; i <= 1; i++) {
