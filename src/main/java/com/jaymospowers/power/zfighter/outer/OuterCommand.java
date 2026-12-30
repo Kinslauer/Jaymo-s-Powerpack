@@ -1,5 +1,6 @@
 package com.jaymospowers.power.zfighter.outer;
 
+import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Arrays;
@@ -11,8 +12,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
 
-/** For trying the {@link OuterWorld}s out (operators): {@code /uncharted go <world>}, {@code weather <spell>}, {@code find}. */
+/** For trying the {@link OuterWorld}s out (operators): {@code /uncharted go <world>}, {@code weather <spell>}, {@code ship <ship>}, {@code find}. */
 final class OuterCommand {
 	private OuterCommand() {
 	}
@@ -26,6 +28,9 @@ final class OuterCommand {
 			.then(Commands.literal("weather").then(Commands.argument("spell", StringArgumentType.word())
 				.suggests((c, b) -> SharedSuggestionProvider.suggest(Arrays.stream(OuterWeather.Spell.values()).map(OuterWeather.Spell::key), b))
 				.executes(c -> weather(c.getSource(), StringArgumentType.getString(c, "spell")))))
+			.then(Commands.literal("ship").then(Commands.argument("ship", StringArgumentType.word())
+				.suggests((c, b) -> SharedSuggestionProvider.suggest(OuterShips.ALL.stream().map(OuterShips.Ship::key), b))
+				.executes(c -> ship(c.getSource(), StringArgumentType.getString(c, "ship")))))
 			.then(Commands.literal("find").executes(c -> {
 				ServerPlayer player = c.getSource().getPlayerOrException();
 				for (OuterWorld world : OuterWorld.values()) {
@@ -46,6 +51,21 @@ final class OuterCommand {
 			}
 		}
 		source.sendFailure(Component.literal("No such world: " + key));
+		return 0;
+	}
+
+	/** Beside one of the traders' ships, out in deep space (or where it will come out of its leap). */
+	private static int ship(CommandSourceStack source, String key) throws CommandSyntaxException {
+		ServerPlayer player = source.getPlayerOrException();
+		ServerLevel space = source.getServer().getLevel(SpaceFlight.DEEP_SPACE);
+		for (OuterShips.Ship ship : OuterShips.ALL) {
+			if (space != null && ship.key().equals(key)) {
+				Vec3 at = OuterCrews.where(space, ship).at().add(0.0, 6.0, 40.0);
+				player.teleportTo(space, at.x, at.y, at.z, java.util.Set.of(), 180.0F, 10.0F, true);
+				return 1;
+			}
+		}
+		source.sendFailure(Component.literal("No such ship: " + key));
 		return 0;
 	}
 
