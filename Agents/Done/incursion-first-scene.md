@@ -1,5 +1,5 @@
 ---
-status: review
+status: done
 pr: 4511
 branch: claude/incursion-first-scene
 updated: 2026-12-30
@@ -17,3 +17,6 @@ PR [#4511](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4511) — open, r
 
 ## Not checked
 - Not played in-game; not tested in low-end mode.
+
+## Notes
+- 2026-12-30 07:33 PR #4511 is merged into master; moved to Agents/Done.

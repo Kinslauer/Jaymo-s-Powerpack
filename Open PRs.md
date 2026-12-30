@@ -1,20 +1,15 @@
 ---
-updated: 2026-12-30 07:31
+updated: 2026-12-30 07:33
 ---
 # Open PRs
 
-2 open, as of 2026-12-30 07:31. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+1 open, as of 2026-12-30 07:33. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4466](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4466) Incursions 7b – The Unmarked and the Quiet Hand
 - **Branch:** `codex/incursion-unmarked` · **Updated:** 2026-12-30 (today)
-- **Checks:** ⏳ 2 of 9 running
-- **Agent:** [[incursion-unmarked]]
-
-## [#4511](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4511) Incursions: first incursion street cutscene (Step 10)
-- **Branch:** `claude/incursion-first-scene` · **Updated:** 2026-12-30 (today)
 - **Checks:** ⏳ 1 of 9 running
-- **Agent:** [[incursion-first-scene]]
+- **Agent:** [[incursion-unmarked]]
 
 ## Work with no PR
 
