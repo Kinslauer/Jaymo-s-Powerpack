@@ -66,6 +66,9 @@ public final class FallingWorldClient {
 	/** The five pictures' middles across, and half of one's width. */
 	private static final float LIVING = 1.0F / 10.0F, DEAD = 3.0F / 10.0F, CRACKS = 5.0F / 10.0F, WROTH = 7.0F / 10.0F, STRIPPED = 9.0F / 10.0F, HALF_CELL = 1.0F / 10.0F;
 
+	/** Its night side in deep space (rgb its picture is tinted to): it burns, so it's never lost in the dark. */
+	static final int NIGHT = 0x9A8C88;
+
 	static final Identifier PICTURE = JaymosPowers.id("textures/environment/falling_world.png");
 
 	/** One to be seen: as it stands, or as it stood if it's been beaten, how long ago that was (ticks; -1 while it falls), and whether it was broken. */
@@ -234,7 +237,7 @@ public final class FallingWorldClient {
 
 	private static void ball(VertexConsumer buffer, PoseStack.Pose pose, Vec3 centre, double radius, float mid, Vec3 camera, float shell, int alpha, double turn) {
 		float across = DISC * HighSkyClient.BALL_RIM;
-		HighSkyClient.ball(buffer, pose, centre, radius, mid, 0.5F, HALF_CELL * across, 0.5F * across, camera, shell, alpha, true, turn);
+		HighSkyClient.ball(buffer, pose, centre, radius, mid, 0.5F, HALF_CELL * across, 0.5F * across, camera, shell, alpha, true, turn, NIGHT);
 	}
 
 	/** Whether the camera's {@code level} is the world it's falling on, somewhere with a sky. */
@@ -289,9 +292,11 @@ public final class FallingWorldClient {
 		boolean high = Stacked.realm(level, y) == ZFighterHighSky.HIGH_SKY;
 		float distance = high ? HIGH_SKY_DISTANCE : Math.max(LEAST_DISTANCE, minecraft.options.getEffectiveRenderDistance() * 16.0F * DISTANCE_SHARE);
 		// (pushed off, it goes straight out from where it hung)
-		Vec3 to = Incursion.sky(seen.state());
+		// (near the top of home's high sky it's on its way to where deep space has it: SpaceView)
+		double settled = high ? HighSkyClient.settled(level, y) : 0.0;
+		Vec3 to = Incursion.sky(seen.state(), settled, camera(context));
 		Vec3 side = to.cross(new Vec3(0.0, 1.0, 0.0)).normalize(), up = side.cross(to).normalize();
-		double half = Math.min(Incursion.halfWidth(state), Math.toRadians(MOST_DEGREES));
+		double half = Math.min(Incursion.halfWidth(state, settled, camera(context)), Math.toRadians(MOST_DEGREES));
 		// by that world's own day: paler while its sun is up
 		float sun = high ? -1.0F : (float) Math.cos(Math.PI * 2.0 * ((Solar.dayTime(level) - 6000L) / 24000.0));
 		int alpha = Math.round(255.0F * Mth.lerp(Mth.clamp(sun * 2.0F + 0.5F, 0.0F, 1.0F), 1.0F, DAY_ALPHA));

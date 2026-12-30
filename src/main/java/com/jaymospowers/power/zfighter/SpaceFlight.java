@@ -75,6 +75,7 @@ import org.jspecify.annotations.Nullable;
  * whatever your level (Andy: "remove the level required to touch down on planets"). Arriving reads its chart.</li>
  * <li><b>Back.</b> Fly up past a far world's top and you come out in deep space beside it, facing home. Fly back to home and
  * into its air, and you come down into the top of the high sky over the part of home you went in at ({@link #homeSpot}).</li>
+ * <li><b>Nothing jumps.</b> Your view turns with the crossing, so what you were flying at is still ahead of you ({@link SpaceView}).</li>
  * <li><b>No air out there.</b> The Solmeri and those attuned to ki need no air ({@link #needsNoAir}). A Z Fighter breathes on ki ({@link #KI_AIR} a
  * second); anyone else, or a fighter run dry, chokes
  * ({@link #VACUUM_DAMAGE} a second) for as long as they're out there. The Sky Mask still gives breath, as in the high sky.</li>
@@ -140,6 +141,8 @@ public final class SpaceFlight {
 	/** Every world a flyer can come down on: the six far worlds, and Solmere. */
 	private static final int[] OPEN_WORLDS = {ZFighterSpace.MOON, ZFighterSpace.RUSTFALL, ZFighterSpace.GLACIA, ZFighterSpace.CINDER, ZFighterSpace.MAW,
 		ZFighterSpace.VERDANT, ZFighterSpace.SOLMERE};
+	/** The worlds that hang in home's high sky. */
+	private static final int[] HOME_SKY = {ZFighterSpace.MOON, ZFighterSpace.RUSTFALL, ZFighterSpace.GLACIA};
 	/** The same by the other sun. */
 	private static final int[] SHORE_WORLDS = {ZFighterSpace.HALFDAY, ZFighterSpace.FATHOM, ZFighterSpace.TWAIN, ZFighterSpace.CULLET, ZFighterSpace.LONGBONE, ZFighterSpace.WORKS};
 	/** And through the Hollow. */
@@ -155,11 +158,17 @@ public final class SpaceFlight {
 	static final int COOLDOWN_TICKS = 40, WARN_EVERY = 40;
 	/** How high over the landing you come down: open ground, a wreck's deck in the Maw, a cave floor in Cinder. Home: this far under the way out. */
 	public static final int HOME_BELOW_GATE = 24;
-	static final int ARRIVE_ABOVE = 96, ARRIVE_ABOVE_WRECKS = 20, ARRIVE_ABOVE_FORGE = 3;
+	static final int ARRIVE_ABOVE = 180, ARRIVE_ABOVE_WRECKS = 20, ARRIVE_ABOVE_FORGE = 3;
+	/** Coming down over a far world you look no more steeply down than this (degrees): its ground is ahead of you, and its sky still in view. */
+	private static final float STEEPEST = 60.0F;
+	/** How wide the sun is for somebody flying at it from home (radius, blocks). */
+	public static final double SUN_SEEN = 40.0;
 	/** A far world with a roof (Cinder): the way out is this many blocks under the top of its caves. */
 	static final int ROOF_EXIT = 10;
 	/** Leaving a world: you come out this far off its face, moving away at this speed at least (blocks a tick). */
 	static final double EXIT_OFF = 30.0, EXIT_SPEED = 0.8;
+	/** Out of home you go the way you were looking if it's at least this much away from home (its share of straight up). */
+	private static final double LEAST_OUT = 0.2;
 	/** Thrown back by a world's air: this fast (blocks a tick). */
 	static final double THROWN_BACK = 1.0;
 	/** Where you're going is made ready this far ahead: blocks under the way out, off a world's face. */
@@ -167,8 +176,8 @@ public final class SpaceFlight {
 	/** Chunks kept loaded where you'll come out. */
 	public static final TicketType KEEP = new TicketType(80L, TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION);
 	static final int KEEP_RADIUS = 2;
-	/** What a {@link Seamless} says of a place: home, deep space, or nothing to say (a pod's landing). Far worlds are their index. */
-	public static final int HOME = ZFighterSpace.HOME_INDEX, SPACE = -2, NONE = -3;
+	/** What a {@link Seamless} says of a place: home, deep space, nothing to say (a pod's landing), or a falling world. Far worlds are their index. */
+	public static final int HOME = ZFighterSpace.HOME_INDEX, SPACE = -2, NONE = -3, FALLING = -4;
 
 	/** Home's clock as last seen ({@link #clock(long)}). */
 	private static volatile long clock;
@@ -176,16 +185,18 @@ public final class SpaceFlight {
 	/**
 	 * Server → client, just before a crossing we make: don't show the loading screen for the world change that follows (the
 	 * chunks there are already loading), and name the way: from {@code from} to {@code to} (a far world's index, {@link #HOME},
-	 * {@link #SPACE}, or {@link #NONE}).
+	 * {@link #SPACE}, {@link #FALLING} or {@link #NONE}). They'll face ({@code yaw}, {@code pitch}) on the far side; not a number when they face as they did.
 	 */
-	public record Seamless(int from, int to) implements CustomPacketPayload {
+	public record Seamless(int from, int to, float yaw, float pitch) implements CustomPacketPayload {
 		public static final Type<Seamless> TYPE = new Type<>(JaymosPowers.id("space_seamless"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Seamless> CODEC = CustomPacketPayload.codec(
 			(p, buf) -> {
-				buf.writeVarInt(p.from - NONE);
-				buf.writeVarInt(p.to - NONE);
+				buf.writeVarInt(p.from - FALLING);
+				buf.writeVarInt(p.to - FALLING);
+				buf.writeFloat(p.yaw);
+				buf.writeFloat(p.pitch);
 			},
-			buf -> new Seamless(buf.readVarInt() + NONE, buf.readVarInt() + NONE));
+			buf -> new Seamless(buf.readVarInt() + FALLING, buf.readVarInt() + FALLING, buf.readFloat(), buf.readFloat()));
 
 		@Override
 		public Type<Seamless> type() {
@@ -515,8 +526,10 @@ public final class SpaceFlight {
 				ServerLevel space = server.getLevel(DEEP_SPACE);
 				if (space != null && player.getY() >= exitY(level) && airborne(player)) {
 					keep(space, out);
+					Vec3 hung = Incursion.centre(Landing.at(level, player.position()));
+					Vec3 up = hung == null ? new Vec3(0.0, 1.0, 0.0) : out.subtract(hung).normalize();
 					Landing.left(player);
-					cross(player, space, out, new Vec3(0.0, EXIT_SPEED, 0.0), now);
+					move(player, space, out, up.scale(EXIT_SPEED), FALLING, SPACE, lookOut(player, up), now);
 				}
 				continue;
 			}
@@ -527,7 +540,8 @@ public final class SpaceFlight {
 					// (as you leave home: off its face, over where you were)
 					Vec3 out = other.exit(player.getX(), player.getZ());
 					keep(space, out);
-					move(player, space, out, other.facing(player.getX(), player.getZ()).scale(Math.max(EXIT_SPEED, player.getRootVehicle().getDeltaMovement().length())), other.dest(), SPACE, now);
+					Vec3 up = other.facing(player.getX(), player.getZ());
+					move(player, space, out, up.scale(Math.max(EXIT_SPEED, player.getRootVehicle().getDeltaMovement().length())), other.dest(), SPACE, lookOut(player, up), now);
 				}
 				continue;
 			}
@@ -553,7 +567,7 @@ public final class SpaceFlight {
 		if (space == null) {
 			return;
 		}
-		Vec3 at = homeExit(player.getX(), player.getZ());
+		Vec3 facing = wayOut(server, player), at = SpaceView.off(facing);
 		if (now % 20 == 0) {
 			keep(space, at);
 		}
@@ -565,13 +579,67 @@ public final class SpaceFlight {
 			player.setAttached(ZFighterSpace.HOME, new ZFighterSpace.Home(Level.OVERWORLD.identifier().toString(), player.blockPosition()));
 		}
 		double speed = Math.max(EXIT_SPEED, player.getRootVehicle().getDeltaMovement().length());
-		move(player, space, at, homeFacing(player.getX(), player.getZ()).scale(speed), HOME, SPACE, now);
+		// (on the way they were looking, unless that's back down at home)
+		Vec3 way = SpaceView.out(player.getLookAngle(), SpaceView.axes(facing));
+		move(player, space, at, (way.dot(facing) < LEAST_OUT ? facing : way).scale(speed), HOME, SPACE, lookOut(player, facing), now);
 		space.playSound(null, at.x, at.y, at.z, SoundEvents.ELYTRA_FLYING, SoundSource.PLAYERS, 0.6F, 0.6F);
+	}
+
+	/**
+	 * Which way out of home's middle {@code player} leaves by: straight over where they are, or, flying at something in the sky that
+	 * home would hide out there, as much further round as brings it into view ({@link SpaceView#facing}).
+	 */
+	private static Vec3 wayOut(MinecraftServer server, ServerPlayer player) {
+		double x = player.getX(), z = player.getZ(), best = Double.MAX_VALUE;
+		Vec3 look = player.getLookAngle(), facing = homeFacing(x, z);
+		Map<Vec3, Double> sky = new HashMap<>();
+		sky.put(SUN, SUN_SEEN);
+		for (int world : HOME_SKY) {
+			sky.put(planet(world), radius(world));
+		}
+		Incursion.State falling = Incursion.state(server, HOME);
+		if (falling.on()) {
+			sky.put(Incursion.centre(falling), falling.radius());
+		}
+		for (Map.Entry<Vec3, Double> each : sky.entrySet()) {
+			Vec3 round = SpaceView.facing(x, z, each.getKey(), each.getValue());
+			double off = SpaceView.aim(look, SpaceView.seen(x, z, each.getKey(), each.getValue()), SpaceView.halfWidth(each.getKey(), each.getValue(), SpaceView.off(round)));
+			if (off < best) {
+				best = off;
+				facing = round;
+			}
+		}
+		return facing;
+	}
+
+	/** Which way {@code player} faces out in deep space, leaving a world whose up there is {@code up} there. */
+	private static float[] lookOut(ServerPlayer player, Vec3 up) {
+		return SpaceView.lookOut(player.getYRot(), player.getXRot(), SpaceView.axes(up));
+	}
+
+	/** Which way {@code player} faces coming in out of deep space over the part of a world that's {@code out} from its middle; no more steeply down than {@code steepest}. */
+	private static float[] lookIn(ServerPlayer player, Vec3 out, float steepest) {
+		Vec3 up = out.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 1.0, 0.0) : out.normalize();
+		float[] look = SpaceView.lookIn(player.getYRot(), player.getXRot(), SpaceView.axes(up));
+		look[1] = Math.min(look[1], steepest);
+		return look;
+	}
+
+	/** What hangs over far world {@code world} with {@code player} flying at it in its sky (a falling world, the Parthenon): where it is in deep space; or null. */
+	private static @Nullable Vec3 flownAt(ServerPlayer player, int world) {
+		MinecraftServer server = player.level().getServer();
+		Vec3 look = player.getLookAngle();
+		Incursion.State falling = Incursion.state(server, world);
+		if (falling.on() && SpaceView.aim(look, Incursion.sky(falling), Incursion.halfWidth(falling)) < Double.MAX_VALUE) {
+			return Incursion.centre(falling);
+		}
+		Parthenon.Star star = Parthenon.at(server);
+		return star.on() && star.world() == world && SpaceView.aim(look, Parthenon.sky(star), Parthenon.halfWidth(star)) < Double.MAX_VALUE ? Parthenon.centre(star) : null;
 	}
 
 	// ---------------------------------------------------------------- off a far world
 
-	/** Up past a far world's top: out in deep space beside it, on its side facing home and moving off toward it. */
+	/** Up past a far world's top: out in deep space beside it, on its side facing home and moving off toward it, or toward what they were flying at in its sky. */
 	private static void fromFarWorld(ServerPlayer player, int world, int now) {
 		ServerLevel space = player.level().getServer().getLevel(DEEP_SPACE);
 		if (space == null) {
@@ -579,11 +647,11 @@ public final class SpaceFlight {
 		}
 		Vec3 centre = centre(world);
 		// (off one of the Far Shore's, toward the tear; off the Reef, toward the Hollow)
-		Vec3 out = FarShore.toward(centre, homeCentre()).subtract(centre);
+		Vec3 ahead = flownAt(player, world), out = (ahead == null ? FarShore.toward(centre, homeCentre()) : ahead).subtract(centre);
 		out = out.lengthSqr() < 1.0E-4 ? new Vec3(1.0, 0.0, 0.0) : out.normalize();
 		Vec3 at = centre.add(out.scale(size(world) + EXIT_OFF));
 		keep(space, at);
-		move(player, space, at, out.scale(EXIT_SPEED), world, SPACE, now);
+		move(player, space, at, out.scale(EXIT_SPEED), world, SPACE, ahead == null ? lookOut(player, out) : SpaceView.at(out), now);
 		space.playSound(null, at.x, at.y, at.z, SoundEvents.ELYTRA_FLYING, SoundSource.PLAYERS, 0.6F, 0.6F);
 	}
 
@@ -647,8 +715,8 @@ public final class SpaceFlight {
 				keep(server.overworld(), below);
 			}
 			if (home < HOME_RADIUS) {
-				Vec3 motion = player.getRootVehicle().getDeltaMovement();
-				move(player, server.overworld(), below, new Vec3(motion.x * 0.2, -0.6, motion.z * 0.2), SPACE, HOME, now);
+				Vec3 out = at.subtract(homeCentre());
+				move(player, server.overworld(), below, sinking(player, out), SPACE, HOME, lookIn(player, out, 90.0F), now);
 				arrived(player, ZFighterSpace.HOME_INDEX, now);
 				return;
 			}
@@ -671,14 +739,14 @@ public final class SpaceFlight {
 		Vec3 stranger = Incursion.centre(falling);
 		ServerLevel strange = stranger == null ? null : Landing.level(server, falling);
 		if (strange != null && at.distanceTo(stranger) < falling.radius() + READY_OFF) {
-			// a world that isn't one of ours
-			Vec3 heading = stranger.subtract(at), over = Landing.arrival(server, falling, heading);
+			// a world that isn't one of ours (they come in over its edge, its city ahead of them)
+			float[] look = lookIn(player, at.subtract(stranger), STEEPEST);
+			Vec3 way = Vec3.directionFromRotation(0.0F, look[0]), over = Landing.arrival(server, falling, way);
 			if (now % 20 == 0) {
 				keep(strange, over);
 			}
 			if (at.distanceTo(stranger) < falling.radius()) {
-				Vec3 way = new Vec3(heading.x, 0.0, heading.z).normalize();
-				cross(player, strange, over, new Vec3(way.x * 0.5, -0.3, way.z * 0.5), now);
+				move(player, strange, over, new Vec3(way.x * 0.5, -0.3, way.z * 0.5), SPACE, FALLING, look, now);
 				player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, SLOW_FALL_TICKS, 0, false, false, true));
 				LANDING.put(id, now + (falling.what() == Incursion.Kind.WROTH ? HOME_LANDING_TICKS : LANDING_TICKS));
 				return;
@@ -735,8 +803,8 @@ public final class SpaceFlight {
 			keep(level, below);
 		}
 		if (distance <= OtherSun.RADIUS) {
-			Vec3 motion = player.getRootVehicle().getDeltaMovement();
-			move(player, level, below, new Vec3(motion.x * 0.2, -0.6, motion.z * 0.2), SPACE, other.dest(), now);
+			Vec3 out = at.subtract(other.centre);
+			move(player, level, below, sinking(player, out), SPACE, other.dest(), lookIn(player, out, 90.0F), now);
 			arrived(player, other.dest(), now);
 		}
 	}
@@ -784,14 +852,21 @@ public final class SpaceFlight {
 			if (distance > size(world)) {
 				continue;
 			}
-			Vec3 motion = player.getRootVehicle().getDeltaMovement();
+			Vec3 out = at.subtract(centre);
 			APPROACH.remove(id);
-			move(player, level, landing, new Vec3(motion.x * 0.2, -0.6, motion.z * 0.2), SPACE, world, now);
+			move(player, level, landing, sinking(player, out), SPACE, world, lookIn(player, out, STEEPEST), now);
 			player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, SLOW_FALL_TICKS, 0, false, false, true));
 			Charts.mark(player, world);
 			arrived(player, world, now);
 			return;
 		}
+	}
+
+	/** How {@code player} moves once they're in the air of a world they came to from {@code out} of its middle: down, and slowed. */
+	private static Vec3 sinking(ServerPlayer player, Vec3 out) {
+		Vec3 up = out.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 1.0, 0.0) : out.normalize();
+		Vec3 motion = SpaceView.in(player.getRootVehicle().getDeltaMovement(), SpaceView.axes(up));
+		return new Vec3(motion.x * 0.2, -0.6, motion.z * 0.2);
 	}
 
 	/** Where you come down over home from deep space at {@code at}: the place of home under that part of its face, at the top of its air. */
@@ -938,14 +1013,18 @@ public final class SpaceFlight {
 
 	/** Tells {@code player}'s game not to show the loading screen for the world change about to happen ({@link Seamless}). */
 	public static void seamless(ServerPlayer player, int from, int to) {
+		seamless(player, from, to, Float.NaN, Float.NaN);
+	}
+
+	private static void seamless(ServerPlayer player, int from, int to, float yaw, float pitch) {
 		if (ServerPlayNetworking.canSend(player, Seamless.TYPE)) {
-			ServerPlayNetworking.send(player, new Seamless(from, to));
+			ServerPlayNetworking.send(player, new Seamless(from, to, yaw, pitch));
 		}
 	}
 
-	/** Across to {@code level} at {@code at}, still moving ({@code motion}), with no loading screen. A mount and its riders go together. */
-	private static void move(ServerPlayer player, ServerLevel level, Vec3 at, Vec3 motion, int from, int to, int now) {
-		seamless(player, from, to);
+	/** Across to {@code level} at {@code at}, still moving ({@code motion}) and facing {@code look} (yaw, pitch), with no loading screen. A mount and its riders go together. */
+	private static void move(ServerPlayer player, ServerLevel level, Vec3 at, Vec3 motion, int from, int to, float[] look, int now) {
+		seamless(player, from, to, look[0], look[1]);
 		Entity vehicle = player.getRootVehicle();
 		if (vehicle != player) {
 			for (Entity rider : vehicle.getIndirectPassengers()) {
@@ -954,16 +1033,22 @@ public final class SpaceFlight {
 				}
 			}
 		}
-		cross(player, level, at, motion, now);
+		cross(player, level, at, motion, look, now);
 	}
 
-	/** {@code player}, and what they ride, to {@code at} in {@code level}. */
+	/** {@code player}, and what they ride, to {@code at} in {@code level}, facing as they do. */
 	private static void cross(ServerPlayer player, ServerLevel level, Vec3 at, Vec3 motion, int now) {
+		cross(player, level, at, motion, new float[] {player.getYRot(), player.getXRot()}, now);
+	}
+
+	private static void cross(ServerPlayer player, ServerLevel level, Vec3 at, Vec3 motion, float[] look, int now) {
 		Entity body = player.getRootVehicle();
 		if (body != player) {
-			body.teleport(new TeleportTransition(level, at, motion, body.getYRot(), body.getXRot(), TeleportTransition.DO_NOTHING));
+			// (whoever rides it is turned as much as it is)
+			body.teleport(new TeleportTransition(level, at, motion, body.getYRot() + Mth.wrapDegrees(look[0] - player.getYRot()),
+				Mth.clamp(body.getXRot() + look[1] - player.getXRot(), -90.0F, 90.0F), TeleportTransition.DO_NOTHING));
 		} else {
-			player.teleportTo(level, at.x, at.y, at.z, Set.of(), player.getYRot(), player.getXRot(), true);
+			player.teleportTo(level, at.x, at.y, at.z, Set.of(), look[0], look[1], true);
 			player.setDeltaMovement(motion);
 			player.syncVelocity = true;
 		}
@@ -1007,6 +1092,8 @@ public final class SpaceFlight {
 			// they fly as fast as this themselves: it does nothing to them, only to what they wear (and what they ride)
 			if (now >= reentry.next) {
 				reentry.next = now + 20;
+				// (they still see it)
+				ServerPlayNetworking.send(player, new Heat(false));
 				com.jaymospowers.core.wet.Charred.singe(player, com.jaymospowers.core.wet.Charred.REENTRY);
 				if (player.getRootVehicle() != player) {
 					player.getRootVehicle().setRemainingFireTicks(Math.max(player.getRootVehicle().getRemainingFireTicks(), REENTRY_FIRE));
