@@ -118,6 +118,8 @@ public final class SparedPrison {
 	/** Those of the others whose doors have been opened. */
 	private static final Set<String> FREED = new HashSet<>();
 	private static final List<Entity> STALE = new ArrayList<>();
+	/** Players dragged back who may be lying down still. */
+	private static final Set<UUID> LIES = new HashSet<>();
 	private static @Nullable SparedSketch drawn;
 	private static boolean built;
 	private static int goes = -1;
@@ -149,6 +151,7 @@ public final class SparedPrison {
 		ABOUT.clear();
 		FREED.clear();
 		STALE.clear();
+		LIES.clear();
 		built = false;
 		goes = -1;
 		SparedPiece.clear();
@@ -301,6 +304,9 @@ public final class SparedPrison {
 			return;
 		}
 		boolean watch = watch(id);
+		if (!watch && dead(there, id)) {
+			return;
+		}
 		ServerLevel spared = Spared.level(there.getServer());
 		CompoundTag kept = watch || spared == null ? new CompoundTag() : SparedBook.person(spared, freed(id));
 		boolean female = kept.isEmpty() ? there.getRandom().nextBoolean() : kept.getBooleanOr("female", false);
@@ -337,6 +343,23 @@ public final class SparedPrison {
 
 	private static String freed(String id) {
 		return "freed_" + id;
+	}
+
+	/** Whether one of the others there has died, whichever time it was. */
+	static boolean dead(ServerLevel there, String id) {
+		ServerLevel spared = Spared.level(there.getServer());
+		return spared != null && SparedBook.person(spared, freed(id)).getBooleanOr("dead", false);
+	}
+
+	/** One of the others there is dead, and stays dead: there's no letting them out after that, and nobody by that name in the free town. */
+	private static void died(ServerLevel there, String id) {
+		FREED.remove(id);
+		ServerLevel spared = Spared.level(there.getServer());
+		if (spared != null) {
+			CompoundTag who = SparedBook.person(spared, freed(id)).copy();
+			who.putBoolean("dead", true);
+			SparedBook.person(spared, freed(id), who);
+		}
 	}
 
 	private static @Nullable String who(Entity e) {
@@ -429,6 +452,7 @@ public final class SparedPrison {
 			}
 			return;
 		}
+		held.stream().filter(p -> LIES.remove(p.getUUID())).forEach(p -> patched(there, p));
 		if (goes >= 0) {
 			going(spared, there, held, now);
 			return;
@@ -511,8 +535,19 @@ public final class SparedPrison {
 		held.putBoolean("quiet", PowersCompat.silenced(player));
 		player.setAttached(HELD, held);
 		lock(there, player);
+		patched(there, player);
 		PowersCompat.silence(player);
 		SparedLaw.say(player, "prison.wake", ChatFormatting.GRAY);
+	}
+
+	/** On their feet, and not bleeding: they're no use to anybody dead. */
+	private static void patched(ServerLevel there, ServerPlayer player) {
+		if (PowersCompat.downedState(player) > 0) {
+			PowersCompat.undown(there, player);
+		}
+		for (int i = 0; i < 16 && PowersCompat.closeCut(player); i++) {
+			// (one at a time)
+		}
 	}
 
 	private static CompoundTag kept(ServerPlayer player) {
@@ -638,6 +673,8 @@ public final class SparedPrison {
 	private static void caught(ServerLevel there, ServerPlayer player) {
 		player.setHealth(player.getMaxHealth() * 0.6F);
 		player.clearFire();
+		// (not here: whatever has just let them die isn't done with them yet)
+		LIES.add(player.getUUID());
 		if (goes >= 0) {
 			return;
 		}
@@ -647,6 +684,9 @@ public final class SparedPrison {
 			for (int i = 0; i < CELLS; i++) {
 				PathfinderMob mob = ABOUT.remove(OTHERS[i]);
 				if (mob != null) {
+					if (mob.isDeadOrDying()) {
+						died(there, OTHERS[i]);
+					}
 					mob.discard();
 					door(there, i, false);
 				}
@@ -704,7 +744,7 @@ public final class SparedPrison {
 		}
 		for (int i = 0; i < CELLS; i++) {
 			if (loose(player) && in.getX() == cell(i) && in.getZ() == FRONT && (in.getY() == 1 || in.getY() == 2) && !OTHERS[i].isEmpty()) {
-				if (FREED.add(OTHERS[i])) {
+				if (!dead(there, OTHERS[i]) && FREED.add(OTHERS[i])) {
 					door(there, i, true);
 					PathfinderMob mob = ABOUT.get(OTHERS[i]);
 					if (mob != null) {
@@ -718,6 +758,16 @@ public final class SparedPrison {
 			PathfinderMob old = ABOUT.get("old");
 			if (old != null && old.isAlive()) {
 				talk(player, old);
+				return true;
+			}
+			if (dead(there, "old") && !loose(player)) {
+				// (nobody left to hand it through, but it's still where it was)
+				Item barrel = barrel();
+				boolean has = barrel != null && player.getInventory().contains(stack -> stack.is(barrel)), wait = barrel == null || there.getGameTime() - kept(player).getLongOr("shut", 0L) < BORED;
+				if (!has && !wait) {
+					player.getInventory().add(new ItemStack(barrel));
+				}
+				SparedLaw.say(player, has ? "prison.brick_has" : wait ? "prison.brick_wait" : "prison.brick", ChatFormatting.GRAY);
 				return true;
 			}
 		}
@@ -771,6 +821,7 @@ public final class SparedPrison {
 		if (in < GOES) {
 			return;
 		}
+		buried(there);
 		goes = -1;
 		SparedPiece.goes(spared);
 		SparedBook.write(spared, book -> book.putString(OUT, String.join(",", FREED)));
@@ -779,11 +830,23 @@ public final class SparedPrison {
 
 	// ---------------------------------------------------------------- what the others do
 
+	/** Any of the others who's died and hasn't been written down yet. */
+	private static void buried(ServerLevel there) {
+		ABOUT.forEach((id, mob) -> {
+			if (!watch(id) && mob.isDeadOrDying()) {
+				died(there, id);
+			}
+		});
+	}
+
 	private static void thinks(ServerLevel there, List<ServerPlayer> held) {
 		for (Map.Entry<String, PathfinderMob> e : List.copyOf(ABOUT.entrySet())) {
 			PathfinderMob mob = e.getValue();
 			String id = e.getKey();
 			if (!mob.isAlive() || mob.isRemoved()) {
+				if (!watch(id) && mob.isDeadOrDying()) {
+					died(there, id);
+				}
 				ABOUT.remove(id);
 				continue;
 			}
@@ -831,6 +894,11 @@ public final class SparedPrison {
 		}
 	}
 
+	/** Powers' last shot, or null without it. */
+	private static @Nullable Item barrel() {
+		return BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath("jaymospowers", "last_shot")).orElse(null);
+	}
+
 	/** {@code player} says something to one of those in there. */
 	static void talk(ServerPlayer player, LivingEntity speaker) {
 		String id = who(speaker);
@@ -845,7 +913,7 @@ public final class SparedPrison {
 			SparedTalk.tell(there, player, speaker, FREED.contains(id) ? "prison.old.free" : "prison.old.loose");
 			return;
 		}
-		Item barrel = BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath("jaymospowers", "last_shot")).orElse(null);
+		Item barrel = barrel();
 		if (barrel == null || there.getGameTime() - kept(player).getLongOr("shut", 0L) < BORED) {
 			SparedTalk.tell(there, player, speaker, "prison.old.wait");
 		} else if (player.getInventory().contains(stack -> stack.is(barrel))) {

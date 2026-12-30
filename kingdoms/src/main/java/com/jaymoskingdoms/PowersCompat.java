@@ -4222,6 +4222,32 @@ public final class PowersCompat {
 		}
 	}
 
+	/** Powers' {@code Downed.undo(ServerLevel, LivingEntity)}. */
+	private static java.lang.invoke.@Nullable MethodHandle downedUndo;
+	private static boolean lookedForUndo;
+
+	/** A downed {@code entity} is up and never was down: whatever they'd bled, and with nothing that could keep them there; nothing without Powers. */
+	public static void undown(net.minecraft.server.level.ServerLevel level, net.minecraft.world.entity.LivingEntity entity) {
+		if (!lookedForUndo) {
+			lookedForUndo = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					downedUndo = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.wounds.Downed"), "undo",
+						java.lang.invoke.MethodType.methodType(void.class, net.minecraft.server.level.ServerLevel.class,
+							net.minecraft.world.entity.LivingEntity.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' Downed.undo (older Powers?)", e);
+				}
+			}
+		}
+		try {
+			if (downedUndo != null) {
+				downedUndo.invoke(level, entity);
+			}
+		} catch (Throwable ignored) {
+		}
+	}
+
 	/** Powers' {@code ZFighterDemonHome.trial(ServerPlayer, int, boolean)}. */
 	private static java.lang.invoke.@Nullable MethodHandle demonTrial;
 	private static boolean lookedForDemonTrial;
