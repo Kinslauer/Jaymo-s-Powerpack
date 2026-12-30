@@ -14,7 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
-/** For trying the {@link OuterWorld}s out (operators): {@code /uncharted go <world>}, {@code weather <spell>}, {@code ship <ship>}, {@code trouble <what>}, {@code beast <kind>}, {@code find}. */
+/** For trying the {@link OuterWorld}s out (operators): {@code /uncharted go <world>}, {@code weather <spell>}, {@code ship <ship>}, {@code trouble <what>}, {@code beast <kind>}, {@code mind}, {@code find}. */
 final class OuterCommand {
 	private OuterCommand() {
 	}
@@ -37,6 +37,7 @@ final class OuterCommand {
 			.then(Commands.literal("beast").then(Commands.argument("kind", StringArgumentType.word())
 				.suggests((c, b) -> SharedSuggestionProvider.suggest(Arrays.stream(OuterBeast.Kind.values()).map(kind -> kind.key), b))
 				.executes(c -> beast(c.getSource(), StringArgumentType.getString(c, "kind")))))
+			.then(Commands.literal("mind").executes(c -> OuterMinds.comes(c.getSource().getPlayerOrException()) == null ? 0 : 1))
 			.then(Commands.literal("find").executes(c -> {
 				ServerPlayer player = c.getSource().getPlayerOrException();
 				for (OuterWorld world : OuterWorld.values()) {

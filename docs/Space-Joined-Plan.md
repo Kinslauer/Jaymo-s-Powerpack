@@ -48,3 +48,6 @@ same planets, ships and trouble; pods pay fuel for lift-off and boost only.
 9. **Ten creatures** (`outer/OuterBeast`, `OuterLife`, client `outer/OuterBeastRenderer`): one class, each by its `Kind`; who lives on which kind of
    world is `OuterLife`'s table, and it looks round each player every two seconds. Out in the dark one look in fourteen finds something; leeches come
    to wrecks. Shapes, skins, moves, eggs and what they leave: `tools/gen_outer_beasts.py`. Op test: `/uncharted beast <name>`.
+10. **The living world** (`outer/OuterMind`, `OuterMinds`; land in `OddLand`, kind `LIVING`): Ommer, in the Tessaly Drift. A face of moss comes up to talk; rest,
+    news of worlds not found, eight things it would like, and how sore you've left it, all kept on the player. Shape, words, cutting and biome:
+    `tools/gen_outer_mind.py`. Op tests: `/uncharted go ommer`, `/uncharted mind`.

@@ -79,6 +79,8 @@ public final class OuterLife {
 		lives(OuterKind.BLOSSOM, moth, horn);
 		lives(OuterKind.HONEY, moth);
 		lives(OuterKind.PRAIRIE, horn);
+		// (it won't have anything on it that hunts)
+		lives(OuterKind.LIVING, moth, horn);
 		lives(OuterKind.SLIME, horn);
 		lives(OuterKind.CORAL, new Folk(OuterBeast.Kind.VOID_RAY, 1, 1, 2, 2));
 		lives(OuterKind.GIANT, new Folk(OuterBeast.Kind.VAPOR_HOUND, 4, 3, 4, 5), new Folk(OuterBeast.Kind.CLOUDBACK, 2, 1, 2, 2), new Folk(OuterBeast.Kind.VOID_RAY, 1, 1, 1, 1));
