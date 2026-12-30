@@ -83,10 +83,12 @@ public final class LongboneDig {
 		LongboneSounds.init();
 		LongboneEye.init();
 		LongboneCrew.init();
+		LongboneRun.init();
 		ServerTickEvents.END_SERVER_TICK.register(LongboneDig::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			eye = null;
 			laying = null;
+			LongboneRun.stops();
 		});
 	}
 
@@ -247,13 +249,14 @@ public final class LongboneDig {
 			return;
 		}
 		late(level);
+		LongboneRun.tick();
 		int now = server.getTickCount();
 		if (now % 10 != 0) {
 			return;
 		}
 		boolean there = laying == null && Boolean.TRUE.equals(server.overworld().getAttached(LAID));
 		double near = there ? nearest(level) : Double.MAX_VALUE;
-		LongboneCrew.tick(level, near);
+		LongboneCrew.tick(level, Math.min(near, LongboneRun.nearest()));
 		if (now % 20 == 0) {
 			airs(level);
 		}
@@ -331,7 +334,7 @@ public final class LongboneDig {
 	/** It wakes, for {@code first} and everyone who's there. False if it already has, or can't now. */
 	static boolean wakes(ServerPlayer first) {
 		ServerLevel level = first.level();
-		if (level.dimension() != ShoreWorld.LONGBONE.level() || woken(level.getServer()) || waking()) {
+		if (level.dimension() != ShoreWorld.LONGBONE.level() || woken(level.getServer()) || waking() || LongboneRun.on()) {
 			return false;
 		}
 		List<ServerPlayer> there = new ArrayList<>(List.of(first));
@@ -349,7 +352,7 @@ public final class LongboneDig {
 
 	/** {@code player} goes back through how it was, by themself. */
 	static boolean again(ServerPlayer player) {
-		return !waking() && plays(player.level(), List.of(player));
+		return !waking() && !LongboneRun.on() && plays(player.level(), List.of(player));
 	}
 
 	/** The scene, on whoever's in {@code watching}; without Kingdoms, what happens happens all the same. */
@@ -378,6 +381,7 @@ public final class LongboneDig {
 	/** (an operator's) As if it had never woken. */
 	public static void forget(MinecraftServer server) {
 		server.overworld().removeAttached(WOKEN);
+		LongboneRun.forget(server);
 		if (eye != null) {
 			eye.sleeps();
 		}

@@ -87,7 +87,7 @@ public final class LongboneDigTests {
 			throw helper.assertionException("couldn't read the words: %s", e);
 		}
 		for (final LongboneCrew.Who who : LongboneCrew.Who.values()) {
-			for (final String what : new String[] {"first", "after"}) {
+			for (final String what : new String[] {"first", "after", LongboneTalk.RAN}) {
 				check(helper, words.has(LongboneTalk.KEY + who.key() + "." + what), "%s has no words for %s", who, what);
 			}
 			for (final java.util.List<String> asks : java.util.List.of(LongboneTalk.BEFORE, LongboneTalk.AFTER)) {
@@ -96,6 +96,53 @@ public final class LongboneDigTests {
 				}
 			}
 		}
+		for (final String line : LongboneRun.lines()) {
+			check(helper, words.has(LongboneTalk.KEY + "run." + line), "nobody has words for %s", line);
+		}
+		helper.succeed();
+	}
+
+	/** The ribs along the run are where they're said to be, with ground to run on between, and room to stand and hold on. */
+	@GameTest
+	public void theRunHasARibAtTheEndOfIt(final GameTestHelper helper) {
+		for (final long seed : new long[] {3L, 88L, 12345L, 777L}) {
+			final ShoreLand land = ShoreLand.of(ShoreWorld.LONGBONE, seed);
+			for (final int rib : new int[] {-2, -1}) {
+				final BlockPos foot = land.foot(rib);
+				check(helper, land.bone(rib, foot.getX(), foot.getY() + 1, foot.getZ()), "seed %s: rib %s isn't at its foot, %s", seed, rib, foot);
+				check(helper, Math.abs(foot.getX() - LongboneRun.START_X) < 22, "seed %s: rib %s's foot, %s, is out of the swell's way", seed, rib, foot);
+			}
+			final BlockPos goal = land.foot(-1);
+			check(helper, goal.getZ() - LongboneRun.START_Z > 90, "seed %s: it's no run at all to %s", seed, goal);
+			int was = land.ground(LongboneRun.START_X, LongboneRun.START_Z);
+			for (int z = LongboneRun.START_Z; z <= goal.getZ() + 8; z++) {
+				final int now = land.ground(LongboneRun.START_X, z);
+				check(helper, Math.abs(now - was) <= 2, "seed %s: a cliff at %s", seed, z);
+				check(helper, !land.bone(-2, LongboneRun.START_X, now + 1, z), "seed %s: bone in the middle of the way at %s", seed, z);
+				was = now;
+			}
+			for (final int[] off : LongboneRun.HOLDING.values()) {
+				final int x = goal.getX() + off[0], z = goal.getZ() + off[1], y = land.ground(x, z) + 1;
+				check(helper, Math.hypot(off[0], off[1]) < LongboneRun.SAFE, "somebody holds on where it isn't safe");
+				check(helper, !land.bone(-1, x, y, z) && !land.bone(-1, x, y + 1, z), "seed %s: %s, %s is inside the rib", seed, off[0], off[1]);
+			}
+		}
+		helper.succeed();
+	}
+
+	/** Who it catches, and who's safe. */
+	@GameTest
+	public void boneIsSafeAndTheRestIsNot(final GameTestHelper helper) {
+		final java.util.List<BlockPos> feet = java.util.List.of(new BlockPos(78, 80, -144), new BlockPos(78, 80, -48));
+		final java.util.function.BiFunction<net.minecraft.world.phys.Vec3, Double, LongboneRun.Fate> fate = (at, crest) -> LongboneRun.fate(at, 81.0, crest, 5.0, feet);
+		final net.minecraft.world.phys.Vec3 out = new net.minecraft.world.phys.Vec3(66.0, 81.0, -100.0);
+		check(helper, fate.apply(out, -120.0) == LongboneRun.Fate.RUNS, "ahead of it they're still running");
+		check(helper, fate.apply(out, -98.0) == LongboneRun.Fate.CAUGHT, "it has gone under them");
+		check(helper, fate.apply(out.add(60.0, 0.0, 0.0), -98.0) == LongboneRun.Fate.CAUGHT, "stepping out to the side is no way out");
+		check(helper, fate.apply(out.add(0.0, 12.0, 0.0), -98.0) == LongboneRun.Fate.RUNS, "but over the top of it is");
+		check(helper, fate.apply(new net.minecraft.world.phys.Vec3(71.0, 81.0, -146.0), -98.0) == LongboneRun.Fate.RUNS, "the rib on the way is safe, but it isn't the end");
+		check(helper, fate.apply(new net.minecraft.world.phys.Vec3(72.0, 81.0, -54.0), -40.0) == LongboneRun.Fate.SAFE, "at the big rib they've made it");
+		check(helper, fate.apply(new net.minecraft.world.phys.Vec3(62.0, 81.0, -200.0), -180.0) == LongboneRun.Fate.RUNS, "nobody's caught while it's still under the camp");
 		helper.succeed();
 	}
 }

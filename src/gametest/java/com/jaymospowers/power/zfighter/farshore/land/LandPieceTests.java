@@ -49,7 +49,7 @@ public final class LandPieceTests {
 		final double[][] spots = {{0.0, 0.0}, {4.5, 3.0}, {-5.0, 1.0}};
 		final List<Rider> all = new ArrayList<>();
 		int up = 40;
-		for (final LandMotion motion : LandMotion.values()) {
+		for (final LandMotion motion : java.util.EnumSet.complementOf(java.util.EnumSet.of(LandMotion.ROLLS))) {
 			all.addAll(ride(helper, motion, up, spots));
 			up += 16;
 		}
@@ -120,10 +120,52 @@ public final class LandPieceTests {
 		});
 	}
 
+	/** A strip of stone with a swell sent along it: a pig on it is lifted as it goes by and put down where it was. The far half gives nothing. */
+	@GameTest(maxTicks = 300)
+	public void aSwellThroughTheGroundLiftsAndPutsDown(final GameTestHelper helper) {
+		final int wide = 41, across = 5, up = 260;
+		final net.minecraft.server.level.ServerLevel level = helper.getLevel();
+		final BlockPos middle = helper.absolutePos(new BlockPos(4, up, 4));
+		final byte[] tops = new byte[wide * across], gives = new byte[wide * across];
+		for (int x = 0; x < wide; x++) {
+			for (int z = 0; z < across; z++) {
+				level.setBlock(middle.offset(-(z - 2), -1, x - 20), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+				gives[x * across + z] = (byte) (x < 30 ? 100 : 0);
+			}
+		}
+		// (three quarters round from east: it goes south, which is +z)
+		final LandPiece swell = LandPiece.roll(level, Vec3.atBottomCenterOf(middle), wide, across, 3, new LandPiece.Ground(1.0F, 6.5F, 0.35F, tops, gives));
+		final LivingEntity lifted = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, up, 4)), still = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, up, 4));
+		still.setPos(still.position().add(0.0, 0.0, 14.0));
+		final Vec3 from = lifted.position();
+		final double[] most = {0.0, 0.0};
+		helper.onEachTick(() -> {
+			if (!lifted.isRemoved()) {
+				most[0] = Math.max(most[0], lifted.getY() - middle.getY());
+				most[1] = Math.max(most[1], still.getY() - middle.getY());
+				check(helper, lifted.getY() > middle.getY() - 0.01 && still.getY() > middle.getY() - 0.01, "nobody goes through the ground");
+			}
+		});
+		helper.runAfterDelay(220, () -> {
+			check(helper, swell.isRemoved(), "it should have run its length and gone");
+			check(helper, most[0] > 0.85 && most[0] < 1.1, "it should have lifted the pig a block, not %s", most[0]);
+			check(helper, most[1] < 0.05, "ground that doesn't give shouldn't lift anyone, but %s", most[1]);
+			check(helper, lifted.position().distanceTo(from) < 0.75, "and put it down where it was, not %s off", lifted.position().distanceTo(from));
+			lifted.discard();
+			still.discard();
+			for (int x = 0; x < wide; x++) {
+				for (int z = 0; z < across; z++) {
+					level.setBlock(middle.offset(-(z - 2), -1, x - 20), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+				}
+			}
+			helper.succeed();
+		});
+	}
+
 	@GameTest
 	public void aPlaceOnItIsFoundAgain(final GameTestHelper helper) {
 		final List<LandPiece> pieces = new ArrayList<>();
-		for (final LandMotion motion : LandMotion.values()) {
+		for (final LandMotion motion : java.util.EnumSet.complementOf(java.util.EnumSet.of(LandMotion.ROLLS))) {
 			final LandPiece piece = LandPiece.put(helper.getLevel(), helper.absoluteVec(new Vec3(4.0, 230.0, 4.0)), 13, 11, motion);
 			pieces.add(piece);
 			for (int t = 0; t < 900; t += 37) {
@@ -131,7 +173,7 @@ public final class LandPieceTests {
 				final Vec3 on = new Vec3(4.2, 1.0, -3.7), back = pose.local(pose.world(on.x, on.y, on.z));
 				check(helper, back.distanceTo(on) < 1.0E-6, "%s at %s: %s came back as %s", motion, t, on, back);
 				for (int x = 1; x < 13; x++) {
-					check(helper, Math.abs(pose.lift(x) - pose.lift(x - 1)) <= 0.6, "a swell too steep to walk: %s", pose.lift(x) - pose.lift(x - 1));
+					check(helper, Math.abs(pose.lift(x, 5) - pose.lift(x - 1, 5)) <= 0.6, "a swell too steep to walk: %s", pose.lift(x, 5) - pose.lift(x - 1, 5));
 				}
 			}
 		}

@@ -15,6 +15,8 @@ public final class LongboneTalk {
 	static final String KEY = "talk.jaymospowers.longbone.";
 	/** What can be asked of each of them, before and after ("opt.<who>.<this>" and "<who>.<this>"). */
 	static final List<String> BEFORE = List.of("one", "two"), AFTER = List.of("after.one", "after.two");
+	/** What everyone opens with once somebody has run ("<who>.<this>"). */
+	static final String RAN = "ran";
 
 	private LongboneTalk() {
 	}
@@ -25,7 +27,8 @@ public final class LongboneTalk {
 		if (who == null) {
 			return false;
 		}
-		menu(player, npc, who, Component.translatable(KEY + who.key() + (LongboneDig.woken(player.level().getServer()) ? ".after" : ".first")));
+		net.minecraft.server.MinecraftServer server = player.level().getServer();
+		menu(player, npc, who, Component.translatable(KEY + who.key() + "." + (!LongboneDig.woken(server) ? "first" : LongboneRun.ran(server) ? RAN : "after")));
 		return true;
 	}
 
@@ -41,6 +44,15 @@ public final class LongboneTalk {
 		if (who == LongboneCrew.Who.WENDLE && !woken) {
 			options.add(ZFighterNpcs.Option.of(KEY + "opt.start", true, () -> LongboneDig.wakes(player)));
 		}
+		boolean ran = LongboneRun.ran(player.level().getServer());
+		if (who == LongboneCrew.Who.WENDLE && woken && !ran && !LongboneRun.on()) {
+			options.add(ZFighterNpcs.Option.of(KEY + "opt.pull", true, () -> ZFighterNpcs.ask(player, npc, Component.translatable(KEY + "wendle.pull"),
+				List.of(ZFighterNpcs.Option.of(KEY + "opt.pull.go", true, () -> begins(player, npc, who, false)),
+					ZFighterNpcs.Option.of(KEY + "opt.pull.no", true, () -> menu(player, npc, who, Component.translatable(KEY + "wendle.pull.no")))))));
+		}
+		if (who == LongboneCrew.Who.LATHE && ran) {
+			options.add(ZFighterNpcs.Option.of(KEY + "opt.run.again", true, () -> begins(player, npc, who, true)));
+		}
 		if (who == LongboneCrew.Who.LATHE && woken) {
 			options.add(ZFighterNpcs.Option.of(KEY + "opt.again", true, () -> {
 				if (!LongboneDig.again(player)) {
@@ -49,5 +61,11 @@ public final class LongboneTalk {
 			}));
 		}
 		ZFighterNpcs.ask(player, npc, words, options);
+	}
+
+	private static void begins(ServerPlayer player, LivingEntity npc, LongboneCrew.Who who, boolean alone) {
+		if (!LongboneRun.begins(player, alone)) {
+			menu(player, npc, who, Component.translatable(KEY + who.key() + ".wait"));
+		}
 	}
 }

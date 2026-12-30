@@ -58,6 +58,11 @@ public final class LongboneCrew {
 			this.holds = holds;
 		}
 
+		/** Where they are now: out at the rib, or at the camp. */
+		BlockPos place() {
+			return OUT_THERE.getOrDefault(this, this.spot);
+		}
+
 		String key() {
 			return this.name().toLowerCase(Locale.ROOT);
 		}
@@ -72,6 +77,8 @@ public final class LongboneCrew {
 		b -> b.persistent(Codec.unboundedMap(Codec.STRING, CompoundTag.CODEC)));
 
 	private static final Map<Who, PathfinderMob> ABOUT = new EnumMap<>(Who.class);
+	/** Where they are, while out ({@link LongboneRun}). */
+	private static final Map<Who, BlockPos> OUT_THERE = new EnumMap<>(Who.class);
 	private static final List<Entity> STALE = new ArrayList<>();
 
 	private LongboneCrew() {
@@ -122,7 +129,7 @@ public final class LongboneCrew {
 			return;
 		}
 		for (Who who : Who.values()) {
-			if (!ABOUT.containsKey(who) && level.isLoaded(who.spot) && level.areEntitiesLoaded(ChunkPos.containing(who.spot).pack())) {
+			if (!ABOUT.containsKey(who) && level.isLoaded(who.place()) && level.areEntitiesLoaded(ChunkPos.containing(who.place()).pack())) {
 				come(level, who);
 				// (one at a time: MCA's people aren't cheap to make)
 				return;
@@ -130,11 +137,35 @@ public final class LongboneCrew {
 		}
 	}
 
+	/** They're out there now, each at their own place. */
+	static void out(Map<Who, BlockPos> places) {
+		OUT_THERE.putAll(places);
+		moves();
+	}
+
+	/** Back to the camp. */
+	static void home() {
+		if (!OUT_THERE.isEmpty()) {
+			OUT_THERE.clear();
+			moves();
+		}
+	}
+
+	private static void moves() {
+		ABOUT.forEach((who, mob) -> {
+			if (!mob.isRemoved()) {
+				mob.getNavigation().stop();
+				mob.snapTo(Vec3.atBottomCenterOf(who.place()), who.place() == who.spot ? 90.0F : 180.0F, 0.0F);
+				mob.setHomeTo(who.place(), 2);
+			}
+		});
+	}
+
 	private static void come(ServerLevel level, Who who) {
 		Map<String, CompoundTag> faces = level.getServer().overworld().getAttachedOrElse(FACES, Map.of());
 		CompoundTag look = faces.getOrDefault(who.name(), new CompoundTag());
 		if (!(KingdomsCompat.call("DigCrew", "spawn",
-			new Class<?>[] {ServerLevel.class, Vec3.class, float.class, boolean.class, String.class, String.class, String.class, CompoundTag.class}, null, level, Vec3.atBottomCenterOf(who.spot),
+			new Class<?>[] {ServerLevel.class, Vec3.class, float.class, boolean.class, String.class, String.class, String.class, CompoundTag.class}, null, level, Vec3.atBottomCenterOf(who.place()),
 			90.0F, who.female, who.name, who.blood, who.clothes, look) instanceof PathfinderMob mob)) {
 			return;
 		}
@@ -145,7 +176,7 @@ public final class LongboneCrew {
 			level.getServer().overworld().setAttached(FACES, Map.copyOf(more));
 		}
 		mob.setPermanentlyInvulnerable(true);
-		mob.setHomeTo(who.spot, 2);
+		mob.setHomeTo(who.place(), 2);
 		if (who == Who.LATHE) {
 			// (an android wears its Rig)
 			FutureAndroids.rigUp((Mob) mob, false);

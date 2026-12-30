@@ -3,11 +3,15 @@ package com.jaymospowers.power.zfighter.farshore.land;
 import com.jaymospowers.JaymosPowers;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -15,6 +19,8 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -33,6 +39,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Land that moves with you on it (docs/Longbone-Wakes-Plan.md, step 2): a piece of ground, drawn from its blocks, that rises, turns, leans, or
@@ -45,6 +52,22 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * For now there's only the trial piece, for operators: {@code /movingland <motion>}.
  */
 public final class LandPiece extends Entity {
+	/**
+	 * The real ground a swell runs through ({@link LandMotion#ROLLS}): how high the swell is, how far from its middle to its foot, and how
+	 * far it goes in a tick (blocks); then for each column how high the ground is from the piece's own height, and how much of the swell it
+	 * takes (0 none, 100 all). Worked out once by the server, and told to everyone near.
+	 */
+	public record Ground(float high, float foot, float speed, byte[] tops, byte[] gives) {
+		static final StreamCodec<ByteBuf, Ground> CODEC = StreamCodec.composite(ByteBufCodecs.FLOAT, Ground::high, ByteBufCodecs.FLOAT, Ground::foot, ByteBufCodecs.FLOAT, Ground::speed,
+			ByteBufCodecs.BYTE_ARRAY, Ground::tops, ByteBufCodecs.BYTE_ARRAY, Ground::gives, Ground::new);
+	}
+
+	public static final AttachmentType<Ground> GROUND = AttachmentRegistry.create(JaymosPowers.id("land_ground"), b -> b.syncWith(Ground.CODEC, AttachmentSyncPredicate.all()));
+	private static final EntityDataAccessor<Integer> QUARTERS = SynchedEntityData.defineId(LandPiece.class, EntityDataSerializers.INT);
+	/** Less of a rise than this is left to the real ground (blocks). */
+	public static final double SHOWS = 0.02;
+	/** A swell this high throws whoever its top comes up under: how fast on ahead of it, and up (blocks a tick). */
+	private static final double THROWS = 3.0, THROWN = 0.8, THROWN_UP = 0.5;
 	private static final EntityDataAccessor<Integer> MOTION = SynchedEntityData.defineId(LandPiece.class, EntityDataSerializers.INT),
 		WIDE = SynchedEntityData.defineId(LandPiece.class, EntityDataSerializers.INT), ACROSS = SynchedEntityData.defineId(LandPiece.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Long> START = SynchedEntityData.defineId(LandPiece.class, EntityDataSerializers.LONG);
@@ -84,6 +107,9 @@ public final class LandPiece extends Entity {
 				return many;
 			}));
 			for (LandMotion motion : LandMotion.values()) {
+				if (motion == LandMotion.ROLLS) {
+					continue;
+				}
 				command.then(Commands.literal(motion.name().toLowerCase(Locale.ROOT)).executes(c -> trial(c, motion)));
 			}
 			dispatcher.register(command);
@@ -125,8 +151,39 @@ public final class LandPiece extends Entity {
 		return piece;
 	}
 
+	/**
+	 * A swell through real ground, setting off now. {@code at} is the middle of the ground it runs through (the middle of a column, at the height
+	 * {@code ground} is told from), {@code wide} and {@code across} odd, and it goes east, or that turned anticlockwise by {@code quarters}.
+	 */
+	public static LandPiece roll(ServerLevel level, Vec3 at, int wide, int across, int quarters, Ground ground) {
+		LandPiece piece = new LandPiece(TYPE, level);
+		piece.entityData.set(MOTION, LandMotion.ROLLS.ordinal());
+		piece.entityData.set(WIDE, wide);
+		piece.entityData.set(ACROSS, across);
+		piece.entityData.set(QUARTERS, quarters);
+		piece.entityData.set(START, level.getGameTime());
+		piece.setAttached(GROUND, ground);
+		piece.setPos(at);
+		level.addFreshEntity(piece);
+		SERVER.add(piece);
+		return piece;
+	}
+
+	/** Where the top of a swell is now, on the ground's own height, in the middle of its width. */
+	public Vec3 crest() {
+		Ground ground = this.getAttached(GROUND);
+		double x = ground == null ? 0.0 : from(this.age(this.now()), ground) - this.shape().wide * 0.5;
+		return this.pose(this.now()).world(x, 0.0, 0.0);
+	}
+
+	/** How far along its ground the top of the swell is, {@code age} ticks in. */
+	private static double from(double age, Ground ground) {
+		return age * ground.speed - ground.foot;
+	}
+
 	@Override
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
+		builder.define(QUARTERS, 0);
 		builder.define(MOTION, 0);
 		builder.define(WIDE, 9);
 		builder.define(ACROSS, 9);
@@ -139,6 +196,10 @@ public final class LandPiece extends Entity {
 		List<LandPiece> about = this.level().isClientSide() ? CLIENT : SERVER;
 		if (!about.contains(this)) {
 			about.add(this);
+		}
+		Ground ground = this.getAttached(GROUND);
+		if (ground != null && !this.level().isClientSide() && from(this.age(this.now()), ground) > this.shape().wide + ground.foot) {
+			this.discard();
 		}
 	}
 
@@ -164,7 +225,16 @@ public final class LandPiece extends Entity {
 	public LandShape shape() {
 		int wide = this.entityData.get(WIDE), across = this.entityData.get(ACROSS);
 		if (this.shape == null || this.shape.wide != wide || this.shape.across != across) {
-			this.shape = LandShape.trial(wide, across);
+			if (this.motion() != LandMotion.ROLLS) {
+				this.shape = LandShape.trial(wide, across);
+			} else {
+				Ground ground = this.getAttached(GROUND);
+				if (ground == null) {
+					// (told of it, but not of its ground yet)
+					return LandShape.ground(0, 0, new byte[0]);
+				}
+				this.shape = LandShape.ground(wide, across, ground.tops);
+			}
 		}
 		return this.shape;
 	}
@@ -211,11 +281,12 @@ public final class LandPiece extends Entity {
 		public final double turn, lean;
 		private final double half = LandPiece.this.shape().wide * 0.5, side = LandPiece.this.shape().across * 0.5;
 		private final LandMotion motion = LandPiece.this.motion();
+		private final @Nullable Ground ground = LandPiece.this.getAttached(GROUND);
 
 		Pose(double time) {
 			this.age = LandPiece.this.age(time);
 			this.up = this.motion.up(this.age);
-			this.turn = this.motion.turn(this.age);
+			this.turn = this.motion.turn(this.age) + LandPiece.this.entityData.get(QUARTERS) * Math.PI / 2.0;
 			this.lean = this.motion.lean(this.age);
 			this.turnSin = Math.sin(this.turn);
 			this.turnCos = Math.cos(this.turn);
@@ -227,13 +298,24 @@ public final class LandPiece extends Entity {
 			return this.up;
 		}
 
-		/** How far up the column {@code x} is by itself. */
-		public double lift(int x) {
+		/** How far up the column {@code x}, {@code z} is by itself. */
+		public double lift(int x, int z) {
+			if (this.motion == LandMotion.ROLLS) {
+				if (this.ground == null) {
+					return 0.0;
+				}
+				double from = x + 0.5 - from(this.age, this.ground);
+				int column = x * LandPiece.this.shape().across + z;
+				if (Math.abs(from) >= this.ground.foot || column >= this.ground.gives.length) {
+					return 0.0;
+				}
+				return this.ground.high * 0.5 * (1.0 + Math.cos(from / this.ground.foot * Math.PI)) * this.ground.gives[column] / 100.0;
+			}
 			return this.motion.lift(x + 0.5 - this.half, this.half, this.age);
 		}
 
 		/** A place on the piece, from the middle of its ground, out in the world. */
-		Vec3 world(double x, double y, double z) {
+		public Vec3 world(double x, double y, double z) {
 			double lx = x * this.leanCos - y * this.leanSin, ly = x * this.leanSin + y * this.leanCos;
 			return new Vec3(LandPiece.this.getX() + lx * this.turnCos + z * this.turnSin, LandPiece.this.getY() + this.up + ly,
 				LandPiece.this.getZ() - lx * this.turnSin + z * this.turnCos);
@@ -257,8 +339,12 @@ public final class LandPiece extends Entity {
 			// (wide enough that turned columns leave no gaps between their boxes)
 			double w = 0.5 * (Math.abs(this.turnCos) + Math.abs(this.turnSin));
 			for (int x = x0; x <= x1; x++) {
-				double lift = this.lift(x), cx = x + 0.5 - this.half;
+				double cx = x + 0.5 - this.half;
 				for (int z = z0; z <= z1; z++) {
+					double lift = this.lift(x, z);
+					if (this.motion == LandMotion.ROLLS && lift < SHOWS) {
+						continue;
+					}
 					double top = shape.top(x, z) + lift, cz = z + 0.5 - this.side;
 					Vec3 at = this.world(cx, top, cz);
 					// (leaning, its top is as high as it is at the nearest of it to the feet, so a slope is walked up smoothly)
@@ -286,6 +372,14 @@ public final class LandPiece extends Entity {
 
 	public Pose pose(double time) {
 		return new Pose(time);
+	}
+
+	/** Seen from as far off as its own ground reaches, and as much again as anything its size is: the game goes by its box, which is one block. */
+	@Override
+	public boolean shouldRenderAtSqrDistance(double distance) {
+		LandShape shape = this.shape();
+		double r = Math.hypot(shape.wide, shape.across) * 0.5 + 64.0 * getViewScale();
+		return distance < r * r;
 	}
 
 	/** Whether {@code box} is near enough for any of this to matter to it. */
@@ -363,7 +457,14 @@ public final class LandPiece extends Entity {
 			if (Double.isNaN(high) || Math.abs(high - feet.y) > MOST) {
 				high = feet.y;
 			}
+			if (high > feet.y && !free(e, box.move(by.x, high - feet.y, by.z)) && free(e, box)) {
+				// (something overhead holds them down)
+				high = feet.y;
+			}
 			lands(e, new Vec3(feet.x + by.x, high, feet.z + by.z));
+			if (this.throwsOff(e, is, on)) {
+				return true;
+			}
 			if (!(e instanceof Player)) {
 				float round = (float) -Math.toDegrees(is.turn - was.turn);
 				e.setYRot(e.getYRot() + round);
@@ -390,6 +491,23 @@ public final class LandPiece extends Entity {
 			}
 		}
 		return false;
+	}
+
+	/** A tall swell's top has come up under {@code e} ({@code on}: where on it they are): they're thrown on ahead of it. */
+	private boolean throwsOff(Entity e, Pose is, Vec3 on) {
+		Ground ground = this.getAttached(GROUND);
+		if (ground == null || ground.high < THROWS) {
+			return false;
+		}
+		LandShape shape = this.shape();
+		int x = (int) Math.floor(on.x + shape.wide * 0.5), z = (int) Math.floor(on.z + shape.across * 0.5);
+		if (!shape.has(x, z) || is.lift(x, z) < ground.high * 0.85) {
+			return false;
+		}
+		e.setDeltaMovement(is.turnCos * THROWN, THROWN_UP, -is.turnSin * THROWN);
+		e.setOnGround(false);
+		this.riders.remove(e.getId());
+		return true;
 	}
 
 	private static boolean free(Entity e, AABB box) {
