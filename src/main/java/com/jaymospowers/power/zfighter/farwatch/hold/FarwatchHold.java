@@ -2,7 +2,9 @@ package com.jaymospowers.power.zfighter.farwatch.hold;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.power.zfighter.SpaceFlight;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -11,9 +13,13 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -32,6 +38,13 @@ public final class FarwatchHold {
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, JaymosPowers.id("farwatch_hold"), HoldLand.CODEC);
 		ServerTickEvents.END_SERVER_TICK.register(FarwatchHold::tick);
 		Fold.init();
+		HoldMenu.init();
+		UseBlockCallback.EVENT.register(FarwatchHold::used);
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			HoldLift.forget();
+			HoldGuide.forget();
+			HoldDoors.forget();
+		});
 	}
 
 	/** Whether {@code entity} is there. */
@@ -67,8 +80,32 @@ public final class FarwatchHold {
 		return player.teleportTo(level, at.x, at.y, at.z, java.util.Set.of(), spot.yaw(), 0.0F, true);
 	}
 
+	/** One of its own things is used: a door in the hall of doors, or the front desk. (On both sides, so nothing's set down against it; sneak to build there.) */
+	private static InteractionResult used(Player player, Level level, InteractionHand hand, BlockHitResult hit) {
+		if (level.dimension() != LEVEL || player.isSpectator() || player.isSecondaryUseActive()) {
+			return InteractionResult.PASS;
+		}
+		int door = HoldDoors.door(level, hit.getBlockPos());
+		boolean desk = HoldGuide.desk(hit.getBlockPos());
+		if (door < 0 && !desk) {
+			return InteractionResult.PASS;
+		}
+		if (player instanceof ServerPlayer server && hand == InteractionHand.MAIN_HAND) {
+			if (desk) {
+				HoldGuide.ask(server);
+			} else {
+				HoldDoors.use(server, door);
+			}
+		}
+		return InteractionResult.SUCCESS;
+	}
+
 	/** There's no way out over the edge: a fold comes back on itself. */
 	private static void tick(MinecraftServer server) {
+		if (server.getLevel(LEVEL) instanceof ServerLevel hold && !hold.players().isEmpty()) {
+			HoldLift.tick(hold, server.getTickCount());
+			HoldGuide.tick(hold, server.getTickCount());
+		}
 		ServerLevel level = server.getTickCount() % LOOKS != 0 ? null : server.getLevel(LEVEL);
 		if (level == null || level.players().isEmpty()) {
 			return;

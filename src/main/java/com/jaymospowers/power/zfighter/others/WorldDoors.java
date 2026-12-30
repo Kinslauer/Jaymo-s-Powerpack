@@ -18,6 +18,7 @@ import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.farwatch.FarwatchJoining;
 import com.jaymospowers.power.zfighter.farwatch.FarwatchRecovers;
 import com.jaymospowers.power.zfighter.farwatch.hold.FarwatchHold;
+import com.jaymospowers.power.zfighter.farwatch.hold.HoldDoors;
 import com.jaymospowers.power.zfighter.farwatch.hold.HoldPlan;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
@@ -96,6 +97,8 @@ public final class WorldDoors {
 
 	/** How it was opened. */
 	public static final int LATCH = 0, DIAL = 1, HANDS = 2;
+	/** Or by one of the round doors in the Farwatch's hold ({@link HoldDoors}): what a Waydial finds, without one. */
+	public static final int GATE = 3;
 
 	/** Where no door goes: rooms outside the world, the dark between worlds, a falling one, a trial, and other times. */
 	private static final Set<String> SHUT = Set.of("jaymospowers:arsenal_pocket", "jaymospowers:time_chamber", "jaymospowers:deep_space", "jaymospowers:falling_world", "jaymospowers:parthenon",
@@ -356,7 +359,7 @@ public final class WorldDoors {
 	}
 
 	private static boolean may(ServerPlayer player, int how) {
-		return player.isAlive() && !player.isSpectator() && (how == HANDS ? learned(player) : DoorThings.holds(player, how));
+		return player.isAlive() && !player.isSpectator() && (how == HANDS ? learned(player) : how == GATE ? HoldDoors.by(player) != null : DoorThings.holds(player, how));
 	}
 
 	private static void picked(ServerPlayer player, Pick pick) {
@@ -368,8 +371,8 @@ public final class WorldDoors {
 			return;
 		}
 		if (pick.world().startsWith(DAY) || pick.world().startsWith(TIME)) {
-			if (pick.how() == DIAL) {
-				day(player, pick.world());
+			if (dials(pick.how())) {
+				day(player, pick.world(), pick.how());
 			}
 			return;
 		}
@@ -384,14 +387,24 @@ public final class WorldDoors {
 		}
 	}
 
+	/** Whether a door opened {@code how} has a Waydial's second ring. */
+	private static boolean dials(int how) {
+		return how == DIAL || how == GATE;
+	}
+
+	/** Where one opened {@code how} would stand: the round door they're at, or in front of them; null when there's no room. */
+	private static ArsenalStanding.@Nullable End place(ServerPlayer player, int how) {
+		return how == GATE ? HoldDoors.by(player) : ArsenalStanding.near(player);
+	}
+
 	/** {@code player} is shown the worlds they can open a door to. */
-	static void ask(ServerPlayer player, int how) {
+	public static void ask(ServerPlayer player, int how) {
 		if (resting(player)) {
 			return;
 		}
 		List<ResourceKey<Level>> worlds = worlds(player, how);
-		int[] days = how == DIAL ? days(player) : new int[] {1, 0};
-		List<String> times = how == DIAL ? times(player) : List.of();
+		int[] days = dials(how) ? days(player) : new int[] {1, 0};
+		List<String> times = dials(how) ? times(player) : List.of();
 		if (worlds.isEmpty() && days[1] < days[0] && times.isEmpty()) {
 			say(player, Component.translatable("message.jaymospowers.world_door.none"));
 		} else if (ServerPlayNetworking.canSend(player, Menu.TYPE)) {
@@ -428,6 +441,10 @@ public final class WorldDoors {
 
 	/** A gate to a day gone by, or to another of the {@link #times}, in front of {@code player}. False if there's none such for them (any other reason, they're told). */
 	static boolean day(ServerPlayer player, String which) {
+		return day(player, which, DIAL);
+	}
+
+	private static boolean day(ServerPlayer player, String which, int how) {
 		String key = which.startsWith(TIME) ? which.substring(TIME.length()) : null;
 		int[] days = days(player);
 		int day = 0;
@@ -451,7 +468,7 @@ public final class WorldDoors {
 		if (resting(player)) {
 			return true;
 		}
-		ArsenalStanding.End near = ArsenalStanding.near(player);
+		ArsenalStanding.End near = place(player, how);
 		boolean city = CITY.equals(key) || BACK.equals(key);
 		if (near == null) {
 			say(player, Component.translatable("message.jaymospowers.world_door.no_room"));
@@ -466,7 +483,9 @@ public final class WorldDoors {
 			say(player, Component.translatable("message.jaymospowers.past.busy"));
 			return true;
 		}
-		DoorThings.set(player, which);
+		if (how == DIAL) {
+			DoorThings.set(player, which);
+		}
 		READY.put(player.getUUID(), player.level().getServer().getTickCount() + REST);
 		DoorThings.wait(player, REST);
 		player.level().playSound(null, near.pos().x, near.pos().y, near.pos().z, SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 1.0F, 0.6F);
@@ -503,12 +522,12 @@ public final class WorldDoors {
 			say(player, Component.translatable("message.jaymospowers.world_door.not_from_here"));
 			return false;
 		}
-		ArsenalStanding.End near = ArsenalStanding.near(player);
+		ArsenalStanding.End near = place(player, how);
 		if (near == null) {
 			say(player, Component.translatable("message.jaymospowers.world_door.no_room"));
 			return false;
 		}
-		stand(player, from, to, how, near);
+		stand(player, from, to, how == GATE ? DIAL : how, near);
 		return true;
 	}
 

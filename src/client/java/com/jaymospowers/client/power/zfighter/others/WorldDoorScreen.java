@@ -120,7 +120,7 @@ final class WorldDoorScreen extends Screen {
 	@Override
 	public void tick() {
 		LocalPlayer player = this.minecraft.player;
-		if (player == null || !player.isAlive() || this.how != WorldDoors.HANDS && !holding(player)) {
+		if (player == null || !player.isAlive() || this.how != WorldDoors.HANDS && this.how != WorldDoors.GATE && !holding(player)) {
 			onClose();
 		}
 	}
