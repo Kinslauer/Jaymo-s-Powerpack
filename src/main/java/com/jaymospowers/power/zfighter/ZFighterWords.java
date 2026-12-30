@@ -143,7 +143,7 @@ public final class ZFighterWords {
 			return true;
 		}
 		if (ZFighterPatrolBeats.hailed(player, foe, act)) {
-			// (the Galactic Patrol, GP3 and GP4) where a wanted man was seen, or a word with your partner
+			// (the Farwatch's Patrol, GP3 and GP4) where a wanted man was seen, or a word with your partner
 			return true;
 		}
 		if (ZFighterLookoutBoss.hailed(player, foe, act)) {

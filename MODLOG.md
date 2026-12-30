@@ -21556,3 +21556,30 @@ And the people you free from the cells can tell you what it has to do with the B
 - The Reef's own sky no longer has our sun drawn overhead in it.
 - Classes: new `BlackShell`, `ShellNights`, `ShellCommand`, `ShellStuntsMixin`, client `ShellSky`; `ReefDrake`, `ReefKing`, `ReefWorld`, `Comings`, `FarwatchTalk`; tests `BlackShellTests`. Operators: `/blackshell start`, `shut <percent>`, `raid`, `king`, `champion`, `stop`, `reset`, `status`.
 - Built; not played.
+
+## 0.40.71 (2026-12-30): finishing the Reef King, and taking his place (#4452)
+
+- **Once his cage has been opened, beating the Reef King leaves him unable to stand for three minutes**, on his throne or out under the shell. Use your hand on him and you have him: a bar shows how long you can hold him (twelve minutes), and he wrenches at you now and then. Go down, or run out of time, and he's loose and back on his throne in seven days.
+- **Carry him into our sun**, by wing, power or ship: going out through the shell with him tears it half open. **Or take him down to the star in the Reef's belly.** Either finishes him for good, and the sky opens.
+- **You take his place.** You get the **Living Blade** and the **black and red symbiote wings** (no symbiote needed: Jump again as you fall, Jump to flap, Sneak and Jump to fold them). **Raise the blade** (right click) under the open sky and the great drake takes you on its back and flies where you look (forward to go, sprint for fast and to run monsters down, sneak to get off), with two drakes beside it that go for whoever you've struck. **Raise it sneaking** and everybody near who was taken goes free. Nothing of the black touches you, you can breathe on the Reef, and the blade never goes hungry in your hand.
+- **Only one of you can have it.** Dying doesn't lose it; being put down by the other player's own hand hands it all to them, blade and wings too.
+- Classes: new `KingSeized`, `ReefCrown`, client `ReefCrownClient`; `ReefKing`, `BlackShell`, `GreatDrake`, `ReefDrake`, `ReefHosts`, `LivingBlade`, `WebSymbioteWings`; tests `ReefCrownTests`. Operators: `/blackshell kneel` (the nearest King), `/blackshell crown` (take or give up his place).
+- Built; not played.
+
+## 0.40.72 (2026-12-30): the worlds the Black Reef put out (#4458)
+
+- **Four dead worlds hang in the dark round the Black Reef**, grey and broken in two. Their pieces hang round them to be mined from a ship, forty-odd each, some of them bigger than any belt's: one has Cinder's ores, one Rustfall's, one Glacia's and one the moon's. What you take comes back after eight days, as in the belts.
+- They're on your ship's glass once you've been near, and you can set a course for them. There's no sun out there: you see them by your own light, and red on one side when the Reef's heart beats.
+- Classes: `SpacePlaces` (new kind `DEAD`), client `DeadWorlds`.
+- Built; not played.
+
+## 0.40.73 (2026-12-30): the Farwatch's Patrol: the name and the uniform (#4463)
+
+- **The Galactic Patrol is the Farwatch's Patrol now** (Andy: "they become the lowlevel militiamen and grunts, doing what they did but now affiliated and running out of the Farwatch"): in what they say, on their cards and in the news. The license is the Farwatch Patrol Warrant Card, redrawn with the Farwatch's star.
+- **A uniform for each rank** (Kingdoms draws it): a patrolman steps out of his pod dressed for his rank (`ZFighterPatrol.setRank`, `PatrolDress`), a partner as an Officer, a called Commander in the dark plate. A player gets theirs as they are sworn in and changes with each promotion if they have one on; anyone in the Patrol can ask a patrolman for a spare.
+- **The posts** over the Moon, Rustfall and Glacia have the Farwatch's star lit over their mast.
+- Without Kingdoms or MCA nobody is dressed. Built; not played.
+
+## 0.40.74 (2026-12-30): The Parthenon is now called Perfection (#4467)
+
+The machine star's name is Perfection wherever you see it: in the sky, on the star map, from the pod and in every message. The operator command is `/perfection` now. Nothing else about it has changed.
