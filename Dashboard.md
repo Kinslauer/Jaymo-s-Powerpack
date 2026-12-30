@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-30 18:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-30 18:43). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -29,6 +29,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4532 lesson steps for the guided first hour (Powers, Kingdoms, Kitchen, 2026-12-30)
 - [ ] #4531 guided first hour: cutscenes and one road (Kingdoms, 2026-12-30)
 - [ ] #4527 webs bend round corners (Powers, 2026-12-30)
+- [ ] #4523 The first night at the mound happens round you (Kingdoms, 2026-12-30)
 - [ ] #4517 One thing more each night under the Reef King's sky: light draws his drakes, and he takes animals (Powers, 2026-12-30)
 - [ ] #4516 White symbiotes the Reef King turns (Powers, 2026-12-30)
 - [ ] #4514 The pale burst frees whom the Reef King took (Powers, 2026-12-30)
@@ -83,8 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4450 the black comes for our sun (Powers, Kingdoms, 2026-12-30)
 - [ ] #4447 the Reef King, down by the star (Powers, 2026-12-30)
 - [ ] #4453 Silence: a gift gone quiet until somebody cures it (Powers, 2026-12-29)
-- [ ] #4451 The Spared: the talks, the shot and the trail (Kingdoms, 2026-12-29)
-- …and 1689 older ones.
+- …and 1690 older ones.
 
 ## Health
 
