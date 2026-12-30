@@ -116,6 +116,20 @@ public final class ForgedPapers {
 		return player.getInventory().contains(stack -> stack.is(paper));
 	}
 
+	/** Whether {@code player} carries a forged pass. */
+	public static boolean pass(ServerPlayer player) {
+		return holds(player, PASS);
+	}
+
+	/** {@code player} hands a forged pass to {@code guard}, somewhere no realm of ours has a say: used up either way. Whether it held. */
+	public static boolean abroad(ServerLevel level, ServerPlayer player, LivingEntity guard) {
+		if (!take(player, PASS) || level.getRandom().nextFloat() < spot(player, guard)) {
+			return false;
+		}
+		Skills.grant(player, Skills.Pillar.STEALTH, 2);
+		return true;
+	}
+
 	/** A pass (or a sealed writ) already held up to {@code f}'s guards and still good, or a deed they took for a house there. */
 	public static boolean passed(ServerPlayer player, Faction f) {
 		Long until = GOOD.get(new Seen(player.getUUID(), f.id()));

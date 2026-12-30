@@ -163,7 +163,7 @@ final class HollowSky {
 			return;
 		}
 		Vec3 camera = context.levelState().cameraRenderState.pos;
-		if (FarShore.over(camera)) {
+		if (FarShore.over(camera) || com.jaymospowers.power.zfighter.others.OtherSun.at(camera) != null) {
 			return;
 		}
 		Vec3 end = Hollow.end(camera), rel = end.subtract(camera);

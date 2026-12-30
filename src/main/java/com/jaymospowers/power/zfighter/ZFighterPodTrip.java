@@ -771,6 +771,8 @@ public final class ZFighterPodTrip {
 		} else if (home) {
 			Vec3 spot = SpaceFlight.homeSpot(in);
 			start = new Vec3(spot.x, Math.min(SpaceFlight.gateY(server), to.getMaxY()) - SpaceFlight.HOME_BELOW_GATE, spot.z);
+		} else if (com.jaymospowers.power.zfighter.others.OtherSun.is(trip.dest)) {
+			start = com.jaymospowers.power.zfighter.others.OtherSun.of(trip.dest).arrival(to, in);
 		} else {
 			target(player, trip);
 			BlockPos ground = trip.ground == null ? BlockPos.ZERO : trip.ground;
@@ -1176,6 +1178,11 @@ public final class ZFighterPodTrip {
 		com.jaymospowers.power.zfighter.farshore.ShoreWorld shore = com.jaymospowers.power.zfighter.farshore.ShoreWorld.of(level);
 		if (shore != null) {
 			return shore.landing(level);
+		}
+		com.jaymospowers.power.zfighter.others.OtherSun other = com.jaymospowers.power.zfighter.others.OtherSun.of(level);
+		BlockPos there = other == null ? null : other.landing(level);
+		if (there != null) {
+			return there;
 		}
 		if (com.jaymospowers.power.web.ReefWorld.is(level)) {
 			return com.jaymospowers.power.web.reef.ReefLand.landing(level);

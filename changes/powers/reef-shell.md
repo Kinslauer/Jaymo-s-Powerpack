@@ -6,5 +6,6 @@
 - **Any later night, bring down every drake and he comes down after them to fight.** Beating him out here tears the shell open, and he's back on his throne seven days later.
 - The Farwatch will tell you what they know of him, once the Reef's on your map or he's out.
 - No worlds fall while the black is here.
+- The Reef's own sky no longer has our sun drawn overhead in it.
 - Classes: new `BlackShell`, `ShellNights`, `ShellCommand`, `ShellStuntsMixin`, client `ShellSky`; `ReefDrake`, `ReefKing`, `ReefWorld`, `Comings`, `FarwatchTalk`; tests `BlackShellTests`. Operators: `/blackshell start`, `shut <percent>`, `raid`, `king`, `champion`, `stop`, `reset`, `status`.
 - Built; not played.

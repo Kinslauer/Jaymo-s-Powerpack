@@ -158,6 +158,16 @@ public final class News {
 		known(d, id);
 	}
 
+	/** (From {@link RealmLaws#set}) {@code realm} has taken up {@code law}. */
+	static void law(MinecraftServer server, Faction realm, RealmLaws.Law law) {
+		long now = server.overworld().getGameTime();
+		String id = "law:" + realm.id() + ":" + law.key() + ":" + now / 24000L;
+		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+			carry(p, new Item(id, "law_" + law.key(), realm.name(), "", now));
+		}
+		known(realm, id);
+	}
+
 	/** (From {@link Tales}' ending) {@code player} saw tale {@code title} to its end. */
 	static void tale(ServerPlayer player, String title, String id) {
 		carry(player, new Item("tale:" + player.getUUID() + ":" + id, "tale", title, "", player.level().getGameTime()));

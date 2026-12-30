@@ -76,9 +76,21 @@ public final class TalkErrands {
 			options.add(Component.translatable("talk.jaymoskingdoms.errands.gift_house"));
 			enabled.add(true);
 		}
+		// how the realm deals with its gifted: with its ruler once you've seen how the Spared do, or anybody of it if you rule
+		int lawIdx = options.size();
+		Faction here = Factions.around(server, player.level(), speaker.blockPosition(), Villages.VILLAGE_RADIUS);
+		boolean law = RealmLaws.canTalk(player, speaker, here);
+		if (law) {
+			options.add(Component.translatable("law.jaymoskingdoms.talk"));
+			enabled.add(true);
+		}
 		options.add(Component.translatable("talk.jaymoskingdoms.errands.leave"));
 		enabled.add(true);
 		ZFighterFolk.ask(player, speaker, Component.translatable("talk.jaymoskingdoms.errands.ask"), options, enabled, pick -> {
+			if (law && pick == lawIdx) {
+				RealmLaws.open(player, speaker, here);
+				return;
+			}
 			if (hasDiary && pick == diaryIdx) {
 				VillagerDiary.open(player, speaker);
 				return;

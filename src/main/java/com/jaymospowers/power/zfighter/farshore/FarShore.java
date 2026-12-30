@@ -4,6 +4,7 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.hollow.Hollow;
+import com.jaymospowers.power.zfighter.others.OtherSun;
 import com.mojang.serialization.Codec;
 import java.util.List;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -113,24 +114,28 @@ public final class FarShore {
 		return ShoreWorld.of(entity.level()) != null || entity.level().dimension() == SpaceFlight.DEEP_SPACE && over(entity.position());
 	}
 
-	/** The three galaxies of deep space: ours, this one, and the Black Reef's, which has no sun ({@link Hollow}). */
-	private static final int OURS = 0, SHORE = 1, REEF = 2;
+	/** The galaxies of deep space: ours, this one, the Black Reef's, which has no sun ({@link Hollow}), and one for each of the other Overworlds ({@link OtherSun}). */
+	private static final int OURS = 0, SHORE = 1, REEF = 2, OTHERS = 3;
 
 	private static int galaxy(Vec3 at) {
-		return over(at) ? SHORE : Hollow.over(at) ? REEF : OURS;
+		OtherSun other = OtherSun.at(at);
+		return over(at) ? SHORE : Hollow.over(at) ? REEF : other != null ? OTHERS + other.ordinal() : OURS;
 	}
 
 	/** The sun {@code at} is by (in the Reef's galaxy, one too far off to matter), how big it is, and how near its middle it burns. */
 	public static Vec3 sun(Vec3 at) {
-		return over(at) ? SUN : Hollow.over(at) ? Hollow.NO_SUN : SpaceFlight.SUN;
+		OtherSun other = OtherSun.at(at);
+		return over(at) ? SUN : Hollow.over(at) ? Hollow.NO_SUN : other != null ? other.sun : SpaceFlight.SUN;
 	}
 
 	public static double sunRadius(Vec3 at) {
-		return over(at) ? SUN_RADIUS : SpaceFlight.SUN_RADIUS;
+		OtherSun other = OtherSun.at(at);
+		return over(at) ? SUN_RADIUS : other != null ? other.sunRadius() : SpaceFlight.SUN_RADIUS;
 	}
 
 	public static double sunHeat(Vec3 at) {
-		return over(at) ? SUN_HEAT : SpaceFlight.SUN_HEAT;
+		OtherSun other = OtherSun.at(at);
+		return over(at) ? SUN_HEAT : other != null ? other.sunHeat() : SpaceFlight.SUN_HEAT;
 	}
 
 	/** Whether {@code a} and {@code b} are in the same galaxy. */
@@ -148,7 +153,8 @@ public final class FarShore {
 		if (together(from, to)) {
 			return to;
 		}
-		return over(from) ? FAR : Hollow.over(from) ? Hollow.FAR : over(to) ? NEAR : Hollow.NEAR;
+		OtherSun out = OtherSun.at(from), in = OtherSun.at(to);
+		return over(from) ? FAR : Hollow.over(from) ? Hollow.FAR : out != null ? out.far : over(to) ? NEAR : in != null ? in.near : Hollow.NEAR;
 	}
 
 	/** How far it is from {@code from} to {@code to}, by the tear and the Hollow if need be (blocks). */
@@ -157,7 +163,8 @@ public final class FarShore {
 		while (!together(from, to)) {
 			Vec3 gate = toward(from, to);
 			far += from.distanceTo(gate);
-			from = gate == FAR ? NEAR : gate == NEAR ? FAR : gate == Hollow.FAR ? Hollow.NEAR : Hollow.FAR;
+			Vec3 other = OtherSun.other(gate);
+			from = other != null ? other : gate == FAR ? NEAR : gate == NEAR ? FAR : gate == Hollow.FAR ? Hollow.NEAR : Hollow.FAR;
 		}
 		return far + from.distanceTo(to);
 	}
