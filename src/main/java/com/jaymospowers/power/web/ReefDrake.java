@@ -21,6 +21,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
@@ -66,7 +67,13 @@ public class ReefDrake extends Monster implements GeoEntity {
 	/** Its marks in white on the black ground. */
 	static final int WHITE = ReefKing.BONE_WHITE, BLACK = 0x101014;
 
+	/** A raider going home is gone this long after it turns for the sky (ticks). */
+	private static final int LEAVES = 120;
+
 	public static final int CIRCLE = 0, MARK = 1, DIVE = 2, CRASH = 3, RISE = 4;
+
+	/** One that has come with somebody ({@link ReefCrown#WITH}) goes only for whoever they've struck in this long (ticks). */
+	private static final int REMEMBERS = 200;
 
 	private static final EntityDataAccessor<Integer> STATE = SynchedEntityData.defineId(ReefDrake.class, EntityDataSerializers.INT);
 
@@ -142,6 +149,15 @@ public class ReefDrake extends Monster implements GeoEntity {
 		if (this.home == null) {
 			this.home = this.position();
 		}
+		Long goes = this.getAttached(ShellNights.GOES);
+		if (goes != null && level.getGameTime() >= goes && this.state() != CRASH) {
+			// (its night's over: up through the black and gone)
+			this.steer(this.position().add(0.0, 30.0, 0.0), FLY_SPEED * 1.6);
+			if (level.getGameTime() >= goes + LEAVES) {
+				this.discard();
+			}
+			return;
+		}
 		LivingEntity foe = this.foe(level);
 		this.stateTicks++;
 		switch (this.state()) {
@@ -174,9 +190,31 @@ public class ReefDrake extends Monster implements GeoEntity {
 		}
 	}
 
-	/** The nearest player it can see. */
+	/** It has come down on our own world, for whatever's at {@code at} ({@link ShellNights}). */
+	void raid(Vec3 at) {
+		this.home = at;
+		this.rest = this.random.nextInt(REST_TICKS);
+	}
+
+	/** The nearest player it can see, and out in our own world anybody else in the open. */
 	private @Nullable LivingEntity foe(ServerLevel level) {
+		java.util.UUID with = this.getAttached(ReefCrown.WITH);
+		if (with != null) {
+			Player lead = level.getPlayerByUUID(with);
+			if (lead == null || !ReefCrown.has(lead)) {
+				this.setAttached(ShellNights.GOES, level.getGameTime());
+				return null;
+			}
+			this.home = lead.position();
+			LivingEntity struck = lead.getLastHurtMob();
+			LivingEntity foe = struck != null && struck != lead && struck.isAlive() && struck.level() == level && lead.tickCount - lead.getLastHurtMobTimestamp() < REMEMBERS && !ReefWorld.lives(struck) ? struck : null;
+			this.setTarget(foe);
+			return foe;
+		}
 		LivingEntity target = this.getTarget();
+		if (target instanceof Mob prey && ShellNights.takeable(prey) && this.distanceTo(prey) <= SIGHT && this.stateTicks % 40 != 0) {
+			return prey;
+		}
 		if (target instanceof Player p && fair(p) && this.distanceTo(p) <= SIGHT * ReefHosts.sight(p) && (!ReefHosts.shuns(p) || p == this.getLastHurtByMob())) {
 			return target;
 		}
@@ -188,6 +226,11 @@ public class ReefDrake extends Monster implements GeoEntity {
 				best = p;
 				bestD = d;
 			}
+		}
+		if (best == null && this.tickCount % 10 == 0 && this.hasAttached(ShellNights.GOES)) {
+			Mob prey = ShellNights.prey(level, this, SIGHT);
+			this.setTarget(prey);
+			return prey;
 		}
 		this.setTarget(best);
 		return best;
@@ -257,12 +300,15 @@ public class ReefDrake extends Monster implements GeoEntity {
 		Vec3 d = to.subtract(this.position());
 		this.setDeltaMovement(d.lengthSqr() < 1.0E-4 ? Vec3.ZERO : d.normalize().scale(DIVE_SPEED));
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(0.6),
-			e -> e != this && e.isAlive() && !(e instanceof ReefDrake) && !this.struck.contains(e.getId()))) {
-			if (e instanceof Player p && !fair(p)) {
+			e -> e != this && e.isAlive() && !ReefWorld.lives(e) && !this.struck.contains(e.getId()))) {
+			if (e instanceof Player p && !fair(p) || this.hasAttached(ReefCrown.WITH) && e != this.getTarget()) {
 				continue;
 			}
 			this.struck.add(e.getId());
 			e.hurtServer(level, level.damageSources().mobAttack(this), DIVE_DAMAGE);
+			if (this.hasAttached(ShellNights.GOES) && !this.hasAttached(ReefCrown.WITH)) {
+				ShellNights.struck(level, e);
+			}
 			Vec3 push = this.getDeltaMovement().multiply(0.6, 0.0, 0.6);
 			e.push(push.x, 0.4, push.z);
 			e.needsSync = true;

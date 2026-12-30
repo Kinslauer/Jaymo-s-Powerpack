@@ -225,6 +225,10 @@ public final class ZFighterNpcs {
 				// somebody in the Patrol's cells
 				return true;
 			}
+			if (com.jaymospowers.power.zfighter.dimmet.DimmetTalk.talk(player, npc)) {
+				// one of the last living world's, by the Black Reef
+				return true;
+			}
 			if (com.jaymospowers.power.zfighter.wroth.WrothTalk.talk(player, npc)) {
 				// one of the Wroth's
 				return true;

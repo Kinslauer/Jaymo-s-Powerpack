@@ -197,7 +197,7 @@ public final class SparedRoad {
 	}
 
 	/** {@code n} of {@code role} come for {@code player} from {@code off} blocks away. How many there was room for. */
-	private static int band(ServerLevel level, ServerPlayer player, Role role, int n, double off) {
+	static int band(ServerLevel level, ServerPlayer player, Role role, int n, double off) {
 		int came = 0;
 		double way = level.getRandom().nextDouble() * Math.PI * 2.0;
 		for (int i = 0; i < n * 4 && came < n; i++) {

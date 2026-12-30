@@ -70,8 +70,8 @@ public class ZFighterStarMapScreen extends Screen {
 		ZFighterSpace.GIANT, ZFighterSpace.VERDANT, ZFighterSpace.MAW, ZFighterSpace.SOLMERE};
 	/** The other map: the Far Shore's six, round the red sun. */
 	private static final int[] SHORE = {ZFighterSpace.HALFDAY, ZFighterSpace.FATHOM, ZFighterSpace.TWAIN, ZFighterSpace.CULLET, ZFighterSpace.LONGBONE, ZFighterSpace.WORKS};
-	/** And the last: what's through the Hollow, the Black Reef and nothing else. */
-	private static final int[] REEF = {ZFighterSpace.REEF};
+	/** And the last: what's through the Hollow, the Black Reef, and Dimmet for whoever knows of it. */
+	private static final int[] REEF = {ZFighterSpace.REEF, ZFighterSpace.DIMMET};
 	private static final int SHORE_SUN = 0xFFDA4826, SHORE_ORBIT = 0x40FF8A5A;
 
 	/** Whether the map up isn't our own sun's (for whoever has been, or may go, anywhere else: {@link #turnBox}): the Far Shore's, or if {@link #reef} the Black Reef's. */
@@ -485,7 +485,8 @@ public class ZFighterStarMapScreen extends Screen {
 
 	private void falling(GuiGraphicsExtractor graphics, Incursion.State state) {
 		Vec3 from = Incursion.centre(state), to = state.on() ? SpaceFlight.centre(state.target()) : null;
-		if (from == null || to == null || !shown(state.target()) || this.reef || this.other != null || com.jaymospowers.power.zfighter.farshore.ShoreWorld.is(state.target()) != this.shore) {
+		if (from == null || to == null || !shown(state.target()) || this.reef || OtherSun.of(state.target()) != this.other
+			|| this.other == null && com.jaymospowers.power.zfighter.farshore.ShoreWorld.is(state.target()) != this.shore) {
 			return;
 		}
 		float[] p = at(state.target());

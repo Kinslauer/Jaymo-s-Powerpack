@@ -4,6 +4,8 @@ import com.jaymospowers.core.Powers;
 import com.jaymospowers.past.CaseRoom;
 import com.jaymospowers.past.Snuffer;
 import com.jaymospowers.power.chrono.ChronoPower;
+import com.jaymospowers.power.web.BlackShell;
+import com.jaymospowers.power.web.ReefWorld;
 import com.jaymospowers.power.zfighter.ZFighterKingdoms;
 import com.jaymospowers.power.zfighter.ZFighterNpcs;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
@@ -128,6 +130,10 @@ public final class FarwatchTalk {
 		if (!LastIncursion.over(player.level().getServer())
 			&& (Footprint.seen(player.level().getServer()) || WorldPower.has(player) || Powers.has(player, ChronoPower.INSTANCE))) {
 			options.add(ZFighterNpcs.Option.of(ANY + "opt.footprint", true, () -> menu(player, npc, who, footprintAnswer(player.level().getServer()))));
+		}
+		// (what they know of the King in the Reef: to whoever has it on their map, and to anybody once he's out)
+		if (ReefWorld.charted(player) || BlackShell.opened(player.level().getServer())) {
+			options.add(ZFighterNpcs.Option.of(ANY + "opt.reef", true, () -> menu(player, npc, who, Component.translatable(ANY + "reef." + BlackShell.stands(player.level().getServer())))));
 		}
 		if (who == Farwatch.Who.OSKAR) {
 			options.addAll(0, OskarsWay.options(player, npc));

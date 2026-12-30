@@ -6,6 +6,7 @@ import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.core.Solar;
 import com.jaymospowers.power.web.ReefWorld;
 import com.jaymospowers.core.fx.MagicFx;
+import com.jaymospowers.power.zfighter.dimmet.Dimmet;
 import com.jaymospowers.power.zfighter.breath.Breath;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
@@ -142,7 +143,7 @@ public final class SpaceFlight {
 	/** The same by the other sun. */
 	private static final int[] SHORE_WORLDS = {ZFighterSpace.HALFDAY, ZFighterSpace.FATHOM, ZFighterSpace.TWAIN, ZFighterSpace.CULLET, ZFighterSpace.LONGBONE, ZFighterSpace.WORKS};
 	/** And through the Hollow. */
-	private static final int[] HOLLOW_WORLDS = {ZFighterSpace.REEF};
+	private static final int[] HOLLOW_WORLDS = {ZFighterSpace.REEF, ZFighterSpace.DIMMET};
 	/** Ki a second a Z Fighter breathes on out there, and the choking for anyone without (a second, from the first). */
 	static final float KI_AIR = 1.0F, VACUUM_DAMAGE = 2.0F;
 	/** Reentry: how long it burns (ticks), the burn a second, how long the flames hang on (ticks), and the ki a second that shells you from it. */
@@ -348,6 +349,9 @@ public final class SpaceFlight {
 		if (index == ZFighterSpace.REEF) {
 			return Hollow.REEF;
 		}
+		if (index == ZFighterSpace.DIMMET) {
+			return Dimmet.CENTRE;
+		}
 		if (index == ZFighterSpace.SOLMERE) {
 			return Solmere.centre();
 		}
@@ -371,7 +375,8 @@ public final class SpaceFlight {
 			return OtherSun.RADIUS;
 		}
 		ShoreWorld shore = ShoreWorld.of(index);
-		return shore != null ? shore.radius() : index == ZFighterSpace.GIANT ? GIANT_RADIUS : index == ZFighterSpace.REEF ? Hollow.REEF_RADIUS : index == ZFighterSpace.SOLMERE ? Solmere.RADIUS : 0.0;
+		return shore != null ? shore.radius() : index == ZFighterSpace.GIANT ? GIANT_RADIUS : index == ZFighterSpace.REEF ? Hollow.REEF_RADIUS : index == ZFighterSpace.SOLMERE ? Solmere.RADIUS
+			: index == ZFighterSpace.DIMMET ? Dimmet.RADIUS : 0.0;
 	}
 
 	/**
@@ -527,7 +532,8 @@ public final class SpaceFlight {
 				continue;
 			}
 			FarWorld here = FarWorld.of(level);
-			int world = here != null ? here.dest : level.dimension() == Solmere.LEVEL ? ZFighterSpace.SOLMERE : ReefWorld.is(level) ? ZFighterSpace.REEF : NONE;
+			int world = here != null ? here.dest : level.dimension() == Solmere.LEVEL ? ZFighterSpace.SOLMERE : ReefWorld.is(level) ? ZFighterSpace.REEF
+				: Dimmet.is(level) ? ZFighterSpace.DIMMET : NONE;
 			if (world != NONE && player.getY() >= exitY(level) && airborne(player)) {
 				fromFarWorld(player, world, now);
 			}
