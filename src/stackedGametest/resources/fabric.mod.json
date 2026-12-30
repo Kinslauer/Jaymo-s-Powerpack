@@ -17,7 +17,8 @@
 			"com.jaymospowers.power.zfighter.perrito.PerritoLaidTests",
 			"com.jaymospowers.power.zfighter.parthenon.InsideWorldTests",
 			"com.jaymospowers.power.zfighter.farwatch.hold.HoldTests",
-			"com.jaymospowers.power.zfighter.outer.OuterLaidTests"
+			"com.jaymospowers.power.zfighter.outer.OuterLaidTests",
+			"com.jaymospowers.power.zfighter.pod.SpaceSoloTests"
 		]
 	},
 	"depends": {

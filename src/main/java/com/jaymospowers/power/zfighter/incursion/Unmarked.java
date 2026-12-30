@@ -24,6 +24,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -34,6 +35,8 @@ public final class Unmarked {
 	private static final String HELD = TAG + "_held", KNOWS = "jaymospowers_quiet_hand";
 	// The first two falls witnessed on the ground. A negative stretch means the band has left.
 	static final AttachmentType<List<Integer>> VISITS = AttachmentRegistry.create(JaymosPowers.id("unmarked_visits"), b -> b.persistent(Codec.INT.listOf()));
+	/** How near their world is before they come ({@link Incursion.State#near}): a few minutes of play after it first shows, not over that first sight of it. */
+	static final float COMES = 0.05F;
 	enum Choice { QUESTION, ACCEPT, REFUSE }
 
 	private static final Set<PathfinderMob> HERE = new HashSet<>();
@@ -73,11 +76,12 @@ public final class Unmarked {
 		return true;
 	}
 
+	/** Whether {@code fall} is one they come to: neither the Wroth nor the last incursion, which nobody else can end for you ({@link LastIncursion}). */
 	static boolean due(MinecraftServer server, Falls.Fall fall) {
 		List<Integer> visits = server.overworld().getAttachedOrElse(VISITS, List.of());
 		int id = fall.site().stretch();
 		return visits.size() < 2 && !visits.contains(id) && !visits.contains(-id)
-			&& fall.state().what() != Incursion.Kind.WROTH && !Orchestrator.gone(server);
+			&& fall.state().what() != Incursion.Kind.WROTH && !LastIncursion.active(server, fall.state().target()) && !Orchestrator.gone(server);
 	}
 
 	private static Falls.@Nullable Fall owner(MinecraftServer server, LivingEntity npc) {
@@ -96,7 +100,7 @@ public final class Unmarked {
 		int now = server.getTickCount();
 		if (now % 100 == 0 && Incursion.falling(server) && KingdomsCompat.loaded()) {
 			for (Falls.Fall fall : Falls.all(server)) {
-				if (due(server, fall)) {
+				if (fall.state().near() >= COMES && due(server, fall)) {
 					visit(server, fall);
 				}
 			}
@@ -109,7 +113,7 @@ public final class Unmarked {
 				if (Orchestrator.gone(server)) {
 					say(mob, "silent");
 				}
-				mob.discard();
+				Parley.off(mob);
 				HERE.remove(mob);
 			} else if (!mob.entityTags().contains(HELD) && mob.getLastHurtByMob() instanceof ServerPlayer foe
 					&& foe.isAlive() && foe.level() == mob.level() && mob.distanceToSqr(foe) < 24 * 24) {
@@ -132,7 +136,7 @@ public final class Unmarked {
 	private static boolean visit(MinecraftServer server, Falls.Fall fall, List<ServerPlayer> players) {
 		for (ServerPlayer player : players) {
 			ServerLevel level = player.level();
-			if (player.isSpectator() || !player.isAlive()) {
+			if (player.isSpectator() || !player.isAlive() || inScene(player)) {
 				continue;
 			}
 			BlockPos spot = Charge.spot(level, player.position(), 4, 9);
@@ -167,6 +171,11 @@ public final class Unmarked {
 			return true;
 		}
 		return false;
+	}
+
+	/** Whether {@code player} is in one of Kingdoms' cutscenes: they don't walk into it. */
+	private static boolean inScene(ServerPlayer player) {
+		return KingdomsCompat.call("StoryScenes", "playing", new Class<?>[] {Player.class}, false, player) instanceof Boolean playing && playing;
 	}
 
 	static void mark(PathfinderMob mob, int id) {

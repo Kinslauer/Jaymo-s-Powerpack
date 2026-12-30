@@ -609,7 +609,6 @@ public final class PodSpace implements Afloat {
 
 	// ---------------------------------------------------------------- what is out there
 
-	/** A mark of this ship's own (the Maw, a post its charts show). */
 	/** The fold the Farwatch's hold is in is there for a ship with a Waydial drive, and for no other. */
 	private void drive() {
 		boolean fitted = this.craft.fitted(PodModules.Kind.WAYDIAL_DRIVE);
@@ -638,6 +637,7 @@ public final class PodSpace implements Afloat {
 		return this.folds;
 	}
 
+	/** A mark of this ship's own (the Maw, a post its charts show). */
 	private SpaceBody own(int kind, double x, double y, double z, double r) {
 		SpaceBody body = new SpaceBody(SpaceField.FIELD.id(), kind, x, y, z, r);
 		this.own.add(body);
@@ -921,6 +921,9 @@ public final class PodSpace implements Afloat {
 		others(player, level, guest);
 		hollow(player, level, guest);
 		dark(player, level, guest);
+		if (this.fold != null) {
+			Fold.near(level.getServer(), shipPos());
+		}
 		this.folds = this.fold != null && Fold.into(new Vec3(this.px - vx, this.py - vy, this.pz - vz), new Vec3(vx, vy, vz));
 		if (this.folds) {
 			if (!pod.walked()) {

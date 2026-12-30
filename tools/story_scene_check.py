@@ -22,14 +22,15 @@ TALK_SHOTS = {"wide", "shoulder", "face", "orbit", "low", "high"}
 CAST_FIELDS = {"at", "name", "type", "female", "child", "head", "holds", "maybe"}
 MARK_FIELDS = {"ahead", "side", "up", "face"}
 # (SceneCamera.java)
-SHOTS = {"two", "over", "close", "wide", "low", "high", "track", "back", "still"}
+SHOTS = {"two", "over", "close", "wide", "low", "high", "track", "back", "sky", "still", "eyes", "path"}
 # (Staging.lay) every cue, and what it takes besides "do" and when it begins
 CUES = {
     "pause": {"ticks"}, "walk": {"who", "to", "near", "pace", "ticks", "face"}, "leave": {"who", "to", "pace", "ticks", "face"},
     "put": {"who", "to"}, "face": {"who", "at", "ticks"}, "say": {"who", "line", "names", "ticks", "gesture", "still"},
     "act": {"who", "pose", "ticks"}, "rest": {"who"}, "strike": {"who", "at", "guarded", "misses"}, "hold": {"who", "item"},
     "sound": {"sound", "at", "volume", "pitch"}, "particles": {"kind", "at", "count", "up"}, "dark": {"ticks", "through"},
-    "shot": {"kind", "on", "with", "from", "up", "out", "glide", "ticks"}, "outcome": {"run"},
+    "shot": {"kind", "on", "with", "from", "up", "out", "glide", "ticks", "through", "up_to", "time"},
+    "shake": {"strength", "ticks"}, "outcome": {"run"},
 }
 WHEN = {"do", "wait", "together", "after_all", "at_tick"}
 PLAYERS = {"you", "ally"}
@@ -37,9 +38,8 @@ PLAYERS = {"you", "ally"}
 
 def names(java, enum):
     """The lower-case names of an enum."""
-    src = (JAVA / java).read_text(encoding="utf-8")
+    src = re.sub(r"/\*.*?\*/|//[^\n]*", "", (JAVA / java).read_text(encoding="utf-8"), flags=re.S)
     body = re.search(r"enum\s+" + enum + r"\s*\{(.*?);", src, re.S).group(1)
-    body = re.sub(r"/\*.*?\*/|//[^\n]*", "", body, flags=re.S)
     return {m.lower() for m in re.findall(r"\b([A-Z][A-Z_]+)\s*\(", body)}
 
 
@@ -205,10 +205,22 @@ def check(path):
                     err(at, f"no gesture '{cue['gesture']}'")
             if do == "shot":
                 shots += 1
-                if cue.get("kind", "still" if "from" in cue else "two") not in SHOTS:
+                if cue.get("kind", "path" if "through" in cue else "still" if "from" in cue else "two") not in SHOTS:
                     err(at, f"kind must be one of {sorted(SHOTS)}")
                 if cue.get("kind") == "still" and "from" not in cue:
                     err(at, "a still shot needs 'from', a mark")
+                through = cue.get("through", [])
+                if (cue.get("kind") == "path" or "through" in cue) and (not isinstance(through, list) or len(through) < 2):
+                    err(at, "a path shot needs 'through', two marks or more")
+                elif "through" in cue and cue.get("kind", "path") != "path":
+                    err(at, "'through' is for a path shot")
+                for mark in through if isinstance(through, list) else []:
+                    if mark not in marks:
+                        err(at, f"'through': no such mark '{mark}'")
+                if "time" in cue and not (isinstance(cue["time"], int) and cue["time"] > 0):
+                    err(at, "'time' is how many ticks the path takes, over 0")
+            if do == "shake" and not 0 < cue.get("strength", 0.6) <= 2:
+                err(at, "a shake's strength is over 0, 2 at most")
         if n.get("play") and not shots:
             err(where, "a piece with no 'shot' in it")
         graph[nid] = out

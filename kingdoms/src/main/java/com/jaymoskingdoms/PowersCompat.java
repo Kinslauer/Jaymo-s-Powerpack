@@ -336,7 +336,7 @@ public final class PowersCompat {
 		}
 	}
 
-	private static java.lang.invoke.@Nullable MethodHandle skyWord, skyHand, skyActed;
+	private static java.lang.invoke.@Nullable MethodHandle skyWord, skyHand, skyActed, skyLook;
 	private static boolean lookedForSky;
 
 	private static void lookForSky() {
@@ -353,6 +353,12 @@ public final class PowersCompat {
 					java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.server.MinecraftServer.class, java.util.UUID.class));
 				skyActed = java.lang.invoke.MethodHandles.publicLookup().findStatic(aftermath, "acted",
 					java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.server.MinecraftServer.class));
+				try {
+					skyLook = java.lang.invoke.MethodHandles.publicLookup().findStatic(aftermath, "skyLook",
+						java.lang.invoke.MethodType.methodType(double[].class, net.minecraft.server.MinecraftServer.class));
+				} catch (ReflectiveOperationException | LinkageError ignored) {
+					// (older Powers without skyLook)
+				}
 			} catch (ReflectiveOperationException | LinkageError e) {
 				JaymosKingdoms.LOGGER.warn("Jaymo's Powers' word of the sky isn't there (older Powers?)", e);
 			}
@@ -395,6 +401,19 @@ public final class PowersCompat {
 			return (boolean)skyActed.invokeExact(server);
 		} catch (Throwable e) {
 			return false;
+		}
+	}
+
+	/** Unit vector {x, y, z} toward the world falling on the Overworld in its sky; null if none falls on it or without Powers. */
+	public static double @Nullable [] skyLook(net.minecraft.server.MinecraftServer server) {
+		lookForSky();
+		if (skyLook == null) {
+			return null;
+		}
+		try {
+			return (double[])skyLook.invokeExact(server);
+		} catch (Throwable e) {
+			return null;
 		}
 	}
 

@@ -136,4 +136,14 @@ public final class Aftermath {
 		Falls.Fall fall = Falls.on(server, SpaceFlight.HOME);
 		return fall != null && (!fall.deeds().isEmpty() || fall.lifted() > 0 || fall.talks().deal() != Parley.QUIET);
 	}
+
+	/** (Jaymo's Kingdoms, by name) Unit vector toward the world falling on the Overworld in its sky, or null if none falls on it. */
+	public static double @Nullable [] skyLook(MinecraftServer server) {
+		Incursion.State state = Incursion.state(server, SpaceFlight.HOME);
+		if (!state.on()) {
+			return null;
+		}
+		net.minecraft.world.phys.Vec3 dir = Incursion.sky(state);
+		return new double[] {dir.x, dir.y, dir.z};
+	}
 }

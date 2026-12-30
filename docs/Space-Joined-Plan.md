@@ -58,3 +58,5 @@ same planets, ships and trouble; pods pay fuel for lift-off and boost only.
 13. **Space fights on a wreath** (`pod/SpaceSolo`, `wreaths/WreathDuel`, client `DuelClient`): a wreath flyer in deep space is an `Afloat` like a ship, so the
     raiders, cutters and the raid ship go for them, and `SpaceField` keeps running with nobody in a ship. Light Bolts, Shield of Light and Slip Aside go on the
     bar with every wreath. Op test: `/uncharted raiders`.
+14. **A copy of yourself** (`wreaths/WreathEcho`, `WreathEchoes`, client `WreathEchoScreen`): one a player, not saved, its chunks kept awake while it's out. Jobs are
+    `WreathEcho.Job`; the pack taken home goes straight into the chests by the bed.

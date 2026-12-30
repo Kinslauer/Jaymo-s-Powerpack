@@ -143,7 +143,7 @@ public final class DuelClient {
 				lock(graphics, font, near, p, r, own);
 			}
 		}
-		int y = Math.round(h * 0.68F);
+		int y = Math.round(h * 0.6F);
 		if (near.dodge()) {
 			if (ticks / 3 % 2 == 0) {
 				UiStyle.lineCentred(graphics, font, Component.translatable("hud.jaymospowers.wreath_duel.dodge"), w / 2, y, w - 80, FlightClient.WARN);

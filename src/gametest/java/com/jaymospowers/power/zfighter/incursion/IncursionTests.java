@@ -1324,6 +1324,27 @@ public final class IncursionTests {
 	}
 
 	@GameTest
+	public void theUnmarkedStayOutOfTheLastIncursion(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		final var home = server.overworld();
+		final var old = home.getAttached(Unmarked.VISITS);
+		try {
+			keeping(server, () -> {
+				home.removeAttached(Unmarked.VISITS);
+				home.removeAttached(Orchestrator.GONE);
+				check(helper, Incursion.begin(server, SpaceFlight.HOME, Incursion.Kind.LIVING), "one should come over the Overworld");
+				check(helper, Unmarked.due(server, Falls.on(server, SpaceFlight.HOME)), "they should come to an ordinary one");
+				check(helper, Incursion.state(server, SpaceFlight.HOME).near() < Unmarked.COMES, "but not the moment it shows");
+				LastIncursion.begin(server);
+				check(helper, !Unmarked.due(server, Falls.on(server, SpaceFlight.HOME)), "nobody should offer to end the last one");
+			});
+		} finally {
+			back(home, Unmarked.VISITS, old);
+		}
+		helper.succeed();
+	}
+
+	@GameTest
 	public void theUnmarkedOnlyBreakTheirOwnWorldAndGiveUpTheName(final GameTestHelper helper) {
 		final MinecraftServer server = helper.getLevel().getServer();
 		final var home = server.overworld();

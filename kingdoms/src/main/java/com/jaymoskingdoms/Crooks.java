@@ -343,9 +343,9 @@ public final class Crooks {
 		return f == null ? -1 : f;
 	}
 
-	/** Striking or killing {@code victim} is no crime for {@code attacker}: a known criminal, a crook who owes them, or somebody blowing up the town's star gun. */
+	/** Striking or killing {@code victim} is no crime for {@code attacker}: a known criminal, a crook who owes them, somebody blowing up the town's star gun, or one of the Unmarked. */
 	public static boolean fairGame(LivingEntity victim, @Nullable Entity attacker) {
-		if (isCriminal(victim) || victim.entityTags().contains(FallingFolk.CHARGE_TAG)) {
+		if (isCriminal(victim) || victim.entityTags().contains(FallingFolk.CHARGE_TAG) || victim.entityTags().contains(FallingFolk.UNMARKED_TAG)) {
 			return true;
 		}
 		Pockets p = POCKETS.get(victim.getUUID());

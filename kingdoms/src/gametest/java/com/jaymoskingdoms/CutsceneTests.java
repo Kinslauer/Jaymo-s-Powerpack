@@ -224,6 +224,56 @@ public final class CutsceneTests {
 		helper.getLevel().getServer().getPlayerList().remove(you);
 	}
 
+	/** Somebody off a falling world, or a townsperson who's down, is nobody's neighbour: the scene is left for when real townsfolk are by. */
+	@GameTest
+	public void firstIncursionSceneWaitsForTownsfolk(final GameTestHelper helper) {
+		floor(helper);
+		final Villager stranger = (Villager)helper.spawn(EntitiesMCA.FEMALE_VILLAGER, new BlockPos(3, 1, 5));
+		check(helper, FirstSkyScene.townsperson(stranger), "an ordinary villager should count as one of the townsfolk");
+		stranger.addTag(FallingFolk.TAG);
+		check(helper, !FirstSkyScene.townsperson(stranger), "one of a falling world's people shouldn't");
+		stranger.removeTag(FallingFolk.TAG);
+		stranger.addTag(Downed.DOWNED_TAG);
+		check(helper, !FirstSkyScene.townsperson(stranger), "nor should somebody lying hurt");
+		stranger.discard();
+		helper.succeed();
+	}
+
+	/** One of the Unmarked may be struck in a town: it's no assault. */
+	@GameTest
+	public void strikingOneOfTheUnmarkedIsNoCrime(final GameTestHelper helper) {
+		floor(helper);
+		final Villager sister = (Villager)helper.spawn(EntitiesMCA.FEMALE_VILLAGER, new BlockPos(3, 1, 5));
+		check(helper, !Crooks.fairGame(sister, null), "striking an ordinary villager is a crime");
+		sister.addTag(FallingFolk.UNMARKED_TAG);
+		check(helper, Crooks.fairGame(sister, null), "striking one of the Unmarked isn't");
+		sister.discard();
+		helper.succeed();
+	}
+
+	/** The first-incursion street scene aims toward the falling world, tilts upward, marks players seen on finish, and plays once. */
+	@GameTest(maxTicks = 100)
+	public void firstIncursionScenePlaysOnceAndLooksUp(final GameTestHelper helper) {
+		floor(helper);
+		final ServerPlayer you = player(helper, 4, 4);
+		final Villager watcher = (Villager)helper.spawn(EntitiesMCA.MALE_VILLAGER, new BlockPos(3, 1, 5));
+		final Villager neighbour = (Villager)helper.spawn(EntitiesMCA.FEMALE_VILLAGER, new BlockPos(5, 1, 5));
+		check(helper, Math.abs(FirstSkyScene.skyYaw(new double[] {0.0, 0.5, 1.0}, 90.0F)) < 1.0F, "due south sky vector should give yaw ~0");
+		check(helper, !FirstSkyScene.seen(you), "player starts unseen");
+		check(helper, FirstSkyScene.play(helper.getLevel(), you, new double[] {0.0, 0.5, 1.0}, true), "first incursion scene should start with nearby townsfolk");
+		final StoryScenes.Playing playing = StoryScenes.now(you);
+		check(helper, playing != null && FirstSkyScene.SCENE.equals(playing.id()) && playing.stage != null, "playing first_incursion with stage");
+		final SceneTrack.Place endYou = playing.stage.endOf(Staging.YOU);
+		check(helper, endYou.pitch() < -15.0F, "player should end looking up at the sky, pitch was %s", endYou.pitch());
+		StoryScenes.answer(you, new StoryScenes.Answer(FirstSkyScene.SCENE, "open", StoryScenes.SKIP));
+		check(helper, !StoryScenes.playing(you) && FirstSkyScene.seen(you), "finishing/skipping should mark the player seen");
+		check(helper, !FirstSkyScene.play(helper.getLevel(), you, new double[] {0.0, 0.5, 1.0}, true), "scene must not replay once seen");
+		helper.getLevel().getServer().getPlayerList().remove(you);
+		watcher.discard();
+		neighbour.discard();
+		helper.succeed();
+	}
+
 	private static Vec3 at(final SceneTrack.Place place) {
 		return new Vec3(place.x(), place.y(), place.z());
 	}

@@ -1,0 +1,220 @@
+{
+  "speaker": "story.jaymoskingdoms.first_incursion.townsfolk",
+  "color": "D8C698",
+  "start": "open",
+  "marks": {
+    "here": {
+      "ahead": -1.5,
+      "side": 0,
+      "face": 0
+    },
+    "ally_spot": {
+      "ahead": -2.4,
+      "side": -1.8,
+      "face": 0
+    },
+    "street_start": {
+      "ahead": 2.4,
+      "side": -3.0,
+      "face": 90
+    },
+    "street_stop": {
+      "ahead": 2.4,
+      "side": 0.4,
+      "face": 0
+    },
+    "side_start": {
+      "ahead": 1.2,
+      "side": 3.2,
+      "face": -90
+    },
+    "side_stop": {
+      "ahead": 1.4,
+      "side": 1.8,
+      "face": 0
+    },
+    "far_stop": {
+      "ahead": 3.8,
+      "side": -2.0,
+      "face": 0
+    },
+    "sky": {
+      "ahead": 16,
+      "side": 0,
+      "up": 12
+    }
+  },
+  "cast": {
+    "you": {
+      "at": "here"
+    },
+    "ally": {
+      "at": "ally_spot",
+      "maybe": true
+    },
+    "watcher": {
+      "at": "street_start",
+      "name": "story.jaymoskingdoms.first_incursion.townsfolk"
+    },
+    "neighbour": {
+      "at": "side_start",
+      "name": "story.jaymoskingdoms.first_incursion.neighbour"
+    },
+    "passer": {
+      "at": "far_stop",
+      "name": "story.jaymoskingdoms.first_incursion.townsfolk",
+      "maybe": true
+    }
+  },
+  "nodes": {
+    "open": {
+      "result": "seen",
+      "play": [
+        {
+          "do": "shot",
+          "kind": "wide",
+          "on": "watcher",
+          "with": "you"
+        },
+        {
+          "do": "walk",
+          "who": "watcher",
+          "to": "street_stop",
+          "pace": "walk",
+          "face": "sky"
+        },
+        {
+          "do": "walk",
+          "who": "neighbour",
+          "to": "side_stop",
+          "pace": "walk",
+          "face": "sky",
+          "together": true
+        },
+        {
+          "do": "sound",
+          "sound": "minecraft:entity.warden.heartbeat",
+          "at": "you",
+          "volume": 0.7,
+          "pitch": 0.6,
+          "together": true
+        },
+        {
+          "do": "face",
+          "who": "passer",
+          "at": "sky",
+          "ticks": 12,
+          "together": true
+        },
+        {
+          "do": "act",
+          "who": "watcher",
+          "pose": "sky",
+          "ticks": 28
+        },
+        {
+          "do": "shot",
+          "kind": "over",
+          "on": "watcher",
+          "with": "you"
+        },
+        {
+          "do": "face",
+          "who": "watcher",
+          "at": "you",
+          "ticks": 8
+        },
+        {
+          "do": "say",
+          "who": "watcher",
+          "line": "story.jaymoskingdoms.first_incursion.look",
+          "gesture": "point"
+        },
+        {
+          "do": "face",
+          "who": "watcher",
+          "at": "sky",
+          "ticks": 10
+        },
+        {
+          "do": "act",
+          "who": "watcher",
+          "pose": "point",
+          "ticks": 30,
+          "together": true
+        },
+        {
+          "do": "shot",
+          "kind": "two",
+          "on": "neighbour",
+          "with": "watcher"
+        },
+        {
+          "do": "face",
+          "who": "neighbour",
+          "at": "sky",
+          "ticks": 8
+        },
+        {
+          "do": "act",
+          "who": "neighbour",
+          "pose": "gasp",
+          "ticks": 26,
+          "together": true
+        },
+        {
+          "do": "say",
+          "who": "neighbour",
+          "line": "story.jaymoskingdoms.first_incursion.not_moon",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "you",
+          "with": "watcher"
+        },
+        {
+          "do": "face",
+          "who": "you",
+          "at": "sky",
+          "ticks": 18
+        },
+        {
+          "do": "face",
+          "who": "ally",
+          "at": "sky",
+          "ticks": 18,
+          "together": true
+        },
+        {
+          "do": "act",
+          "who": "you",
+          "pose": "sky",
+          "ticks": 40,
+          "together": true
+        },
+        {
+          "do": "shot",
+          "kind": "sky",
+          "on": "you",
+          "with": "watcher",
+          "glide": true
+        },
+        {
+          "do": "sound",
+          "sound": "minecraft:block.bell.resonate",
+          "at": "you",
+          "volume": 0.45,
+          "pitch": 0.65,
+          "together": true
+        },
+        {
+          "do": "pause",
+          "ticks": 65
+        }
+      ],
+      "end": true
+    }
+  }
+}

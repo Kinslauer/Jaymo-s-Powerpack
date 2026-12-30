@@ -551,7 +551,16 @@ public final class HoldCrowd {
 				if (entry.getKey() == HoldPosts.LAMPS) {
 					says(npc, mourned == Incursion.NONE ? "lamps." + npc.getRandom().nextInt(3) : "mourns." + npc.getRandom().nextInt(3), mourned == Incursion.NONE ? "" : HoldLamps.name(mourned));
 				} else {
-					Role role = HoldPosts.posts().get(entry.getKey()).role();
+					Post post = HoldPosts.posts().get(entry.getKey());
+					Role role = post.role();
+					if (role == Role.MEDIC) {
+						HoldSickBay.talk(player, npc);
+						return true;
+					}
+					if (post.round().isEmpty() && post.at().y() == HoldPlan.TRAINING + 1) {
+						HoldSpar.talk(player, npc);
+						return true;
+					}
 					says(npc, (role.rank >= 0 ? "patrol" : role.clothes) + "." + npc.getRandom().nextInt(LINES));
 				}
 			}

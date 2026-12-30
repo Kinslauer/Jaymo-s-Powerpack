@@ -94,7 +94,7 @@ public final class HoldGuide {
 	// ---------------------------------------------------------------- the light
 
 	private static void find(ServerPlayer player, Lit lit) {
-		HoldPlan.Spot from = new HoldPlan.Spot(player.getX(), player.getY() - HoldLand.BASE, player.getZ(), 0.0F), to = lit.to.spot();
+		HoldPlan.Spot from = new HoldPlan.Spot(player.getX(), player.getY() - HoldLand.BASE, player.getZ(), 0.0F), to = lit.to == Place.ROOMS ? HoldRooms.spot(player) : lit.to.spot();
 		int places = Farwatch.Who.values().length;
 		lit.asked = CompletableFuture.supplyAsync(() -> HoldWays.way(HoldPlan.of(places), from, to, true), Util.backgroundExecutor());
 	}
