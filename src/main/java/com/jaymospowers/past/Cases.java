@@ -93,7 +93,7 @@ public final class Cases {
 		}
 
 		/** Whether it's about somebody who's there today, not on a day gone by. */
-		boolean today() {
+		public boolean today() {
 			return this == WORLDS || this == HOME;
 		}
 	}
