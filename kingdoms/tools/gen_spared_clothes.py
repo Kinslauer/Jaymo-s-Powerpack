@@ -4,7 +4,10 @@ brass, buttoned up and all alike; west of it moss and undyed linen, mended, no t
 Run from the kingdoms project root: python3 tools/gen_spared_clothes.py
 """
 import os
+import random
 import sys
+
+from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gen_wayfarer_looks as wayfarers  # noqa: E402
@@ -45,8 +48,29 @@ OUTFITS = {
 }
 
 
+def bark():
+    """What's under a face that isn't theirs: pale bark over all of them, the grain running down, moss in the cracks, and two holes for eyes."""
+    img, r = Image.new("RGBA", (64, 64), (0, 0, 0, 0)), random.Random(23)
+    ramp = [(238, 232, 216, 255), (217, 209, 190, 255), (190, 180, 158, 255), (150, 139, 118, 255), (104, 94, 78, 255)]
+    parts = [(0, 0, 8, 8, 8), (16, 16, 8, 12, 4), (40, 16, 4, 12, 4), (0, 16, 4, 12, 4), (32, 48, 4, 12, 4), (16, 48, 4, 12, 4)]
+    for u, v, w, h, d in parts:
+        for x0, y0, fw, fh, shade in ((u + d, v, w, d, 0), (u + d + w, v, w, d, 3), (u, v + d, d, h, 2), (u + d, v + d, w, h, 1), (u + d + w, v + d, d, h, 2), (u + 2 * d + w, v + d, w, h, 2)):
+            for x in range(fw):
+                grain = r.choice((-1, 0, 0, 0, 1))
+                for y in range(fh):
+                    s = shade + grain + (1 if r.random() < 0.12 else 0) + (1 if (x * 5 + y) % 11 == 0 else 0)
+                    img.putpixel((x0 + x, y0 + y), ramp[max(0, min(4, s))] if r.random() > 0.03 else (110, 128, 84, 255))
+    ink, deep = (38, 32, 28, 255), (70, 60, 50, 255)
+    for x, y in ((9, 12), (10, 12), (13, 12), (14, 12), (10, 13), (13, 13), (9, 11), (14, 11)):
+        img.putpixel((x, y), ink)
+    for x, y in ((10, 11), (13, 11), (9, 13), (14, 13), (11, 15), (12, 15), (10, 10), (12, 9)):
+        img.putpixel((x, y), deep)
+    return img
+
+
 def main():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    bark().save(OUT.format("face"))
     for name, outfit in OUTFITS.items():
         wayfarers.draw(outfit).save(OUT.format(name))
 

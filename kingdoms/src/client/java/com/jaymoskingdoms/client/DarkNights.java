@@ -59,6 +59,14 @@ public final class DarkNights {
 	/** The share of their fog colour the Nether and the End keep, and the least any of its parts goes to. */
 	static final float NETHER_FOG = 0.5F, END_FOG = 0.6F, FOG_LEAST = 0.03F;
 
+	/**
+	 * Powers' black shell over the sky, all shut, takes this much of whatever light the sky still gives, and this much of the sky light a
+	 * shader pack is handed (it goes by its own sun, which is still up there), so noon under it is as dark as midnight.
+	 */
+	static final float SHELL_TAKES = 0.55F, SHELL_TAKES_SHADERS = 0.93F;
+
+	/** How much of the sky Powers' black shell has shut, as the lightmap last saw it. */
+	private static volatile float lastShell;
 	/** The night and moonlight the lightmap last saw. */
 	private static volatile float lastNight, lastMoon = 1.0F;
 	/** A client tick has passed since the lightmap was last worked out ({@link #takeTick}). */
@@ -180,7 +188,7 @@ public final class DarkNights {
 
 		/** The moonlight multiplier this frame: 1 by day, off the Overworld and under a full or event moon. */
 		public static double factor() {
-			return Mth.lerp(lastNight, 1.0F, lastMoon);
+			return Mth.lerp(lastNight, 1.0F, lastMoon) * (1.0F - SHELL_TAKES_SHADERS * lastShell);
 		}
 
 		/** Iris's stand-in for gl_MultiTexCoord1, with the sky level (y) scaled. */
@@ -238,8 +246,8 @@ public final class DarkNights {
 			state.blockLightTint = com.jaymoskingdoms.client.films.LoreFilmClient.FIRELIGHT;
 			return;
 		}
-		state.skyFactor *= Mth.lerp(lastNight, 1.0F, lastMoon);
-		state.brightness *= Mth.lerp(lastNight * (1.0F - lastMoon), 1.0F, BRIGHTNESS_KEPT);
+		state.skyFactor *= Mth.lerp(lastNight, 1.0F, lastMoon) * (1.0F - SHELL_TAKES * lastShell);
+		state.brightness *= Mth.lerp(Math.max(lastNight * (1.0F - lastMoon), SHELL_TAKES * lastShell), 1.0F, BRIGHTNESS_KEPT);
 	}
 
 	/** {@code nether} in the Nether, {@code end} in the End, else 1. */
@@ -265,6 +273,7 @@ public final class DarkNights {
 	 * so a shader pack never keeps a stale night when the lightmap isn't being worked out. False when nothing darkens.
 	 */
 	static boolean measure(Minecraft minecraft, float partialTicks) {
+		lastShell = minecraft.level == null ? 0.0F : com.jaymoskingdoms.PowersCompat.shell();
 		if (minecraft.level == null || !minecraft.level.dimensionType().hasSkyLight()) {
 			lastNight = 0.0F;
 			return false;
@@ -285,7 +294,7 @@ public final class DarkNights {
 		float night = Mth.clamp((DAY_SUN_Y - sunY) / (DAY_SUN_Y - NIGHT_SUN_Y), 0.0F, 1.0F);
 		if (night <= 0.0F) {
 			lastNight = 0.0F;
-			return false;
+			return lastShell > 0.0F;
 		}
 		float moon = MOONLIGHT[0];
 		if (Moons.clientShown == Moons.Moon.NONE) {

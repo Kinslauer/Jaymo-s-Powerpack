@@ -76,7 +76,8 @@ public final class SparedFolk {
 		HUNTER(Side.WEST, "hunter", 2, Items.IRON_AXE, 38.0, 6.0F, 3), WEST(Side.WEST, "west", 4, null, 20.0, 0.0F, 0), OTHER(null, "", 0, Items.IRON_SWORD, 40.0, 6.0F, 3),
 		BOSS(Side.EAST, "boss", 0, null, 50.0, 0.0F, 0), SEER(Side.EAST, "seer", 0, null, 20.0, 0.0F, 0), BUYER(Side.EAST, "east", 4, null, 20.0, 0.0F, 0), SELLER(Side.WEST, "west", 4, null, 20.0, 0.0F, 0),
 		ROBBER(null, "robber", 2, Items.IRON_SWORD, 56.0, 6.0F, 4), BANDIT(null, "robber", 2, Items.STONE_SWORD, 24.0, 4.0F, 1),
-		MOURNER(null, "west", 4, null, 20.0, 0.0F, 0), SHOOTER(null, "robber", 2, Items.CROSSBOW, 50.0, 5.0F, 3);
+		MOURNER(null, "west", 4, null, 20.0, 0.0F, 0), SHOOTER(null, "robber", 2, Items.CROSSBOW, 50.0, 5.0F, 3),
+		FACE(null, "east", 4, Items.STONE_AXE, 34.0, 5.0F, 3), ELDER(null, "seer", 0, null, 130.0, 8.0F, 5);
 
 		final @Nullable Side side;
 		final String clothes;
@@ -102,12 +103,17 @@ public final class SparedFolk {
 
 		/** Killed, nobody else is ever in their place. */
 		boolean one() {
-			return this == LORD || this == HEAD || this == OTHER || this == BOSS || this == MOURNER || this == SHOOTER;
+			return this == LORD || this == HEAD || this == OTHER || this == BOSS || this == MOURNER || this == SHOOTER || this == ELDER;
 		}
 
 		/** On nobody's side. */
 		boolean outlaw() {
-			return this == ROBBER || this == BANDIT || this == SHOOTER;
+			return this == ROBBER || this == BANDIT || this.lone();
+		}
+
+		/** Goes for anybody who finds them. */
+		boolean lone() {
+			return this == SHOOTER || this == FACE || this == ELDER;
 		}
 	}
 
@@ -127,7 +133,8 @@ public final class SparedFolk {
 				BlockPos camp = SparedParley.camp(level, land);
 				return (camp == null ? land.at(this.place) : camp).below();
 			}
-			return land.at(this.place).atY(ground(level, land, this.place));
+			int down = this.role == Role.FACE || this.role == Role.ELDER ? SparedDraw.HALL_DOWN : 0;
+			return land.at(this.place).atY(ground(level, land, this.place) - down);
 		}
 	}
 
@@ -267,6 +274,7 @@ public final class SparedFolk {
 			all.add(SparedParley.now(level, post));
 		}
 		all.addAll(SparedParley.posts(level));
+		SparedFaces.posts(level, all);
 		for (ServerPlayer player : level.players()) {
 			// (the other you: on the side you didn't join)
 			Side side = SparedBook.of(player).side;
@@ -325,6 +333,12 @@ public final class SparedFolk {
 		}
 		boolean fresh = kept.isEmpty() || kept.contains("back");
 		CompoundTag from = fresh ? SparedKnown.from(level, post.id()) : kept;
+		String wears = SparedFaces.wears(post);
+		if (wears != null && !SparedBook.person(level, wears).isEmpty()) {
+			// (somebody else's face, and their name with it)
+			from = SparedBook.person(level, wears);
+			fresh = false;
+		}
 		RandomSource random = RandomSource.create(level.getSeed() ^ post.id().hashCode() * 31L ^ time * (fresh ? 1L : 0L));
 		BlockPos at = stand(level, land, post, random);
 		if (at != null) {
@@ -340,7 +354,9 @@ public final class SparedFolk {
 			ServerPlayer you = level.getServer().getPlayerList().getPlayer(java.util.UUID.fromString(post.id().substring(OTHER.length())));
 			mob = you == null ? null : SparedPeople.other(you, level, Vec3.atBottomCenterOf(at));
 		} else {
-			String clothes = post.role().looks == 0 ? post.role().clothes : post.role().clothes + "_" + Math.floorMod(post.id().hashCode() >> 3, post.role().looks);
+			String worn = SparedFaces.wears(post);
+			Post as = worn == null ? null : POSTS.stream().filter(p -> p.id().equals(worn)).findFirst().orElse(null);
+			String clothes = as != null ? as.role().looks == 0 ? as.role().clothes : as.role().clothes + "_" + Math.floorMod(as.id().hashCode() >> 3, as.role().looks) : post.role().looks == 0 ? post.role().clothes : post.role().clothes + "_" + Math.floorMod(post.id().hashCode() >> 3, post.role().looks);
 			mob = SparedPeople.spawn(level, Vec3.atBottomCenterOf(at), random.nextFloat() * 360.0F, female, clothes, from.getStringOr("name", ""), from.getCompoundOrEmpty("look"));
 		}
 		if (mob == null) {
@@ -471,6 +487,9 @@ public final class SparedFolk {
 	/** Somewhere to stand at {@code post}'s own spot, or near it for those who go about; null while its land isn't there. */
 	private static @Nullable BlockPos stand(ServerLevel level, Country land, Post post, RandomSource random) {
 		BlockPos middle = post.middle(level, land);
+		if (post.id().startsWith("feint_")) {
+			return top(level, middle.getX() + post.x(), middle.getZ() + post.z());
+		}
 		for (int i = 0; i < 12; i++) {
 			int wide = post.roams() == 0 ? i / 4 : Math.max(1, post.roams());
 			BlockPos feet = floor(level, middle.offset(post.x() + (wide == 0 ? 0 : random.nextInt(wide * 2 + 1) - wide), 1, post.z() + (wide == 0 ? 0 : random.nextInt(wide * 2 + 1) - wide)), 3);
@@ -515,6 +534,9 @@ public final class SparedFolk {
 			chase(level, post, mob, after, time);
 			return;
 		}
+		if (SparedFaces.think(level, post, mob, time)) {
+			return;
+		}
 		if (post.role() == Role.SHOOTER && SparedParley.yielded(level)) {
 			mob.setTarget(null);
 			mob.getNavigation().stop();
@@ -534,7 +556,7 @@ public final class SparedFolk {
 			LivingEntity foe = foe(level, land, post, mob, time);
 			if (foe != null) {
 				if (mob.getTarget() == null && foe instanceof ServerPlayer player) {
-					Speech.say(level, mob, Component.translatable("speech.jaymoskingdoms.spared." + (post.role() == Role.SHOOTER ? "found" : post.role().outlaw() ? "rob" : post.side() == Side.EAST ? "halt" : "hunt") + "." + mob.getRandom().nextInt(3)), Speech.RED, 24.0);
+					Speech.say(level, mob, Component.translatable("speech.jaymoskingdoms.spared." + (post.role() == Role.SHOOTER ? "found" : post.role().lone() ? "under" : post.role().outlaw() ? "rob" : post.side() == Side.EAST ? "halt" : "hunt") + "." + mob.getRandom().nextInt(3)), Speech.RED, 24.0);
 				}
 				if (post.role() == Role.SHOOTER && SparedParley.aims(level, mob, foe, time)) {
 					return;
@@ -574,7 +596,7 @@ public final class SparedFolk {
 		double least = SEES * SEES;
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(SEES), e -> e != mob && e.isAlive())) {
 			double d = e.distanceToSqr(mob);
-			if (d >= least || !(post.role() == Role.SHOOTER ? e instanceof ServerPlayer p && !p.isCreative() && !p.isSpectator() : post.role().outlaw() ? robs(e, time) : hates(level, post.side(), e, time)) || Math.hypot(e.getX() - home.getX(), e.getZ() - home.getZ()) > post.place().clear + CHASES || !mob.hasLineOfSight(e)) {
+			if (d >= least || !(post.role().lone() ? e instanceof ServerPlayer p && !p.isCreative() && !p.isSpectator() : post.role().outlaw() ? robs(e, time) : hates(level, post.side(), e, time)) || Math.hypot(e.getX() - home.getX(), e.getZ() - home.getZ()) > post.place().clear + CHASES || !mob.hasLineOfSight(e)) {
 				continue;
 			}
 			best = e;
@@ -593,7 +615,7 @@ public final class SparedFolk {
 		}
 		Post post = post(e);
 		if (post != null) {
-			return post.role().outlaw() ? !(post.role() == Role.ROBBER && SparedRoad.caught() || post.role() == Role.SHOOTER) : post.side() != side && post.role().fights();
+			return post.role().outlaw() ? !(post.role() == Role.ROBBER && SparedRoad.caught() || post.role().lone()) : post.side() != side && post.role().fights();
 		}
 		return e instanceof Enemy && e instanceof Mob mob && !(mob instanceof net.minecraft.world.entity.monster.Creeper);
 	}
@@ -631,6 +653,12 @@ public final class SparedFolk {
 		}
 		if (post != null && post.role().outlaw()) {
 			if (source.getEntity() instanceof ServerPlayer player) {
+				if (post.role() == Role.FACE || post.role() == Role.ELDER) {
+					if (hurt.level() instanceof ServerLevel level) {
+						SparedFaces.struck(level, post, hurt);
+					}
+					return;
+				}
 				if (post.role() == Role.SHOOTER) {
 					if (hurt.isAlive() && hurt.getHealth() < hurt.getMaxHealth() * SparedParley.GIVES_UP && hurt.level() instanceof ServerLevel level && !SparedParley.yielded(level)) {
 						SparedParley.yield_(level, hurt);
@@ -670,6 +698,13 @@ public final class SparedFolk {
 			who.putLong("back", level.getGameTime() + REPLACED);
 		}
 		SparedBook.person(level, post.id(), who);
+		if (post.role() == Role.ELDER) {
+			SparedFaces.over(level, null, dead.position());
+			return;
+		}
+		if (post.role() == Role.FACE) {
+			return;
+		}
 		if (post.role() == Role.SHOOTER) {
 			SparedParley.killed(level, source.getEntity() instanceof ServerPlayer player ? player : null);
 			return;

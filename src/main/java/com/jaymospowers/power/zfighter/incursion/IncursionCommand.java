@@ -24,7 +24,7 @@ final class IncursionCommand {
 	static {
 		WORLDS.put("home", SpaceFlight.HOME);
 		for (int world : new int[] {ZFighterSpace.MOON, ZFighterSpace.RUSTFALL, ZFighterSpace.GLACIA, ZFighterSpace.CINDER, ZFighterSpace.VERDANT,
-			ZFighterSpace.SOLMERE}) {
+			ZFighterSpace.SOLMERE, ZFighterSpace.SPARED}) {
 			WORLDS.put(ZFighterSpace.DESTS[world].key(), world);
 		}
 		for (com.jaymospowers.power.zfighter.farshore.ShoreWorld world : com.jaymospowers.power.zfighter.farshore.ShoreWorld.values()) {
