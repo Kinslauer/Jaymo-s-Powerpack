@@ -1,7 +1,7 @@
 ---
 branch: claude/incursion-stripped
 pr: 4403
-status: open
+status: done
 updated: 2026-12-29
 ---
 
@@ -14,3 +14,6 @@ Implements Step 9 of `Picklists/Incursions-SecretWars-Plan.md` (row `^iw-strippe
 - Updated `Landing`: silent streets until the camp is found (`site.shown() != 0`), three powered raider captains (`CAMP_STANDS`, `falling_world.raider.0..5`, spotted barks), iron-chestplate armoured raiders (`Landing.soldier`).
 - Updated `Raids` (slightly tighter raid cadence from a stripped world), `Endings` (dedicated stripped pushed/broken messages, no innocent karma penalty, no stars out, no survivor grudge), and Kingdoms `SkyTalk` (`people.stripped.0..2`).
 - Added game test `IncursionTests#aStrippedWorldHasACampItsOwnCrewAndCostsNoInnocentKarma`.
+
+## Notes
+- 2026-12-29 20:27 PR #4403 is merged into master; moved to Agents/Done.
