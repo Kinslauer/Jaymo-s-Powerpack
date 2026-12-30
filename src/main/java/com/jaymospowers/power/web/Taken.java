@@ -37,8 +37,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Somebody the Reef King's black has taken (Andy's picks, 2026-12-29): they wear it and fight for him, and it never wastes them as a
- * loose symbiote does its host. They can't be killed in it: beaten down, the black lets go and they stand up themselves again
- * ({@link #free}). On the Reef these are the lost, people it took long ago; once free they rest a while and the Farwatch takes them home.
+ * loose symbiote does its host. They can't be killed in it: beaten down, or washed by the white's pale burst
+ * ({@link WebSymbioteCleanse}), the black lets go and they stand up themselves again ({@link #free}). On the Reef these are the lost, people it took long ago; once free they rest a while and the Farwatch takes them home.
  */
 public final class Taken {
 	// ---- tuning ----
@@ -109,7 +109,7 @@ public final class Taken {
 		THEM.add(mob);
 	}
 
-	/** It lets go of {@code mob}, whoever {@code by} beat it out of them. */
+	/** It lets go of {@code mob}, whoever {@code by} beat, washed or called it out of them. Nobody gets up worse than they were. */
 	public static void free(ServerLevel level, Mob mob, @Nullable ServerPlayer by) {
 		int where = mob.getAttachedOrElse(TAKEN, HOME);
 		mob.removeAttached(TAKEN);
@@ -122,7 +122,7 @@ public final class Taken {
 		mob.setTarget(null);
 		calm(mob);
 		mob.clearFire();
-		mob.setHealth(Math.max(1.0F, mob.getMaxHealth() * UP_WITH));
+		mob.setHealth(Math.max(mob.getHealth(), Math.max(1.0F, mob.getMaxHealth() * UP_WITH)));
 		Vec3 at = mob.position();
 		level.sendParticles(ParticleTypes.SQUID_INK, at.x, at.y + 1.0, at.z, 34, 0.4, 0.7, 0.4, 0.1);
 		MagicFx.pool(level, at.add(0.0, 0.05, 0.0), 1.8F, BLACK, 40);

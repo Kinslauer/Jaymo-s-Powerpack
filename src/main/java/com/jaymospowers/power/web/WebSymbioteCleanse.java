@@ -20,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
  * The pale burst: the anti (white) strain's host throws out a wash of itself that the black and the red cannot bear
  * (the radial menu's Burst chip). Within {@link #RANGE} blocks it tears the black and the red symbiote off every other
  * host it reaches (players, whatever they were wearing it as, an infection too; a mob a roaming symbiote took is spat
- * out, a risen body one has swollen is brought down), sends every loose symbiote crawling away, and leaves nobody
+ * out, somebody the Reef King took is set free, a risen body one has swollen is brought down), sends every loose symbiote crawling away, and leaves nobody
  * carrying its seed. The anti's own kind is untouched. Costs {@link #COST} satiety, then {@link #COOLDOWN} ticks.
  */
 public final class WebSymbioteCleanse {
@@ -93,6 +93,9 @@ public final class WebSymbioteCleanse {
 				} else if (ReefKing.is(mob)) {
 					// nor can the Reef King be torn out of the body it has worn so long
 					ReefKing.washed(level, mob);
+				} else if (Taken.is(mob)) {
+					// somebody his black took: only stripping it off them would leave them fighting on for him
+					Taken.free(level, mob, player);
 				} else if (WebInhabit.isHost(mob)) {
 					WebInhabit.reject(level, mob);
 				} else if (WebBehemoth.isHost(mob)) {
