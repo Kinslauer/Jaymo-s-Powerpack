@@ -221,6 +221,10 @@ public final class ZFighterNpcs {
 				// one of a falling world's champions, there or down here
 				return true;
 			}
+			if (com.jaymospowers.power.zfighter.farwatch.PatrolCells.talk(player, npc)) {
+				// somebody in the Patrol's cells
+				return true;
+			}
 			if (com.jaymospowers.power.zfighter.dimmet.DimmetTalk.talk(player, npc)) {
 				// one of the last living world's, by the Black Reef
 				return true;

@@ -71,7 +71,9 @@ public final class RoadLocks {
 		Start.VILE_SOUL,
 		// (Andy 2026-12-24) of another blood: the Solmeri are on its page from the first life (Heritage#FROM_THE_START), the
 		// others as they wake
-		Start.BLOODLINE));
+		Start.BLOODLINE,
+		// (Andy 2026-12-29) recruited into the Farwatch's Patrol: open to every people and power from the first game
+		Start.PATROL));
 
 	/**
 	 * (0.7.501, Andy: "Biobuilt start and heritage should be locked ... only unlocked after meeting the tinkerer or becoming an

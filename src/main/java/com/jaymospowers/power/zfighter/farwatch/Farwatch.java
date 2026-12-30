@@ -189,6 +189,9 @@ public final class Farwatch {
 		FarwatchJoining.init();
 		FarwatchRecovers.init();
 		FarwatchTrial.init();
+		PatrolQuarters.init();
+		PatrolCells.init();
+		KarrowPaper.init();
 		StarIronToken.init();
 		CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> FarwatchCommand.register(dispatcher));
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {

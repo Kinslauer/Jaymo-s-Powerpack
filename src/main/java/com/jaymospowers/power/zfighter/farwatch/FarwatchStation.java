@@ -87,7 +87,8 @@ public final class FarwatchStation {
 			return false;
 		}
 		Vec3 off = entity.position().subtract(Vec3.atCenterOf(centre(level.getServer())));
-		return in(off.x, off.y, off.z, ROCK, ROCK_HIGH) < 1.0 && off.y > FLOOR - 1;
+		// (the hall, and the Patrol's floor under it)
+		return in(off.x, off.y, off.z, ROCK, ROCK_HIGH) < 1.0 && off.y > PatrolQuarters.LOW;
 	}
 
 	/** How far out of an egg {@code wide} and {@code high} (x, y, z) from its middle is: under 1 is in it. */
@@ -109,7 +110,7 @@ public final class FarwatchStation {
 	static void tick(MinecraftServer server) {
 		int now = server.getTickCount();
 		ServerLevel space = server.getLevel(SpaceFlight.DEEP_SPACE);
-		if (now % 20 != 0 || space == null || space.players().isEmpty() && HOME.isEmpty()) {
+		if (now % 20 != 0 || space == null || space.players().isEmpty() && HOME.isEmpty() && !PatrolQuarters.in()) {
 			return;
 		}
 		BlockPos centre = centre(server);
@@ -149,6 +150,22 @@ public final class FarwatchStation {
 			}
 		}
 		HOME.clear();
+		PatrolQuarters.empty();
+	}
+
+	/** The rock's there, and all in it, for somebody about to be put down inside its door: where that is. */
+	public static Vec3 ready(MinecraftServer server) {
+		BlockPos centre = centre(server);
+		ServerLevel space = server.getLevel(SpaceFlight.DEEP_SPACE);
+		if (space != null) {
+			if (!space.getAttachedOrElse(RAISED, false)) {
+				raise(space, centre);
+				space.setAttached(RAISED, true);
+				space.setAttached(PLACES, Farwatch.Who.values().length);
+			}
+			PatrolQuarters.ready(space, centre);
+		}
+		return Vec3.atBottomCenterOf(centre.offset(0, FLOOR + 1, -ROCK + 8));
 	}
 
 	/** {@code who} has come in, and goes when the rest do. */
@@ -169,6 +186,7 @@ public final class FarwatchStation {
 		MinecraftServer server = space.getServer();
 		HOME.removeIf(who -> !Farwatch.ABOUT.containsKey(who));
 		CaseRoom.tick(space, centre.above(FLOOR));
+		PatrolQuarters.tick(space, centre);
 		for (Farwatch.Who who : Farwatch.Who.values()) {
 			boolean gone = Farwatch.roll(server).gone(who);
 			lamp(space, centre, who, !gone);

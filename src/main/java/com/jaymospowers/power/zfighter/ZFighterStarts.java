@@ -93,6 +93,7 @@ import org.jspecify.annotations.Nullable;
  * leaving you be ({@link #WARD}) till you first leave the Nether, with an old portal close by.</li>
  * <li><b>Back from the afterlife</b> ({@code afterlife}): you wake among the dead in the Other World
  * ({@link ZFighterAfterlife#strand}), and go back by its own ways. (Kingdoms makes you Divine-born for it.)</li>
+ * <li><b>Recruited into the Patrol</b> ({@code patrol}): you wake in a bunk in the Farwatch's rock, a Rookie ({@link PatrolStart}).</li>
  * </ul>
  * Kingdoms keeps where you landed as your respawn till you first leave that world.
  */
@@ -221,6 +222,7 @@ public final class ZFighterStarts {
 				case "solmere_isles" -> solmere(server, player, true);
 				case "maw" -> maw(server, player, free);
 				case "demon" -> demon(server, player, random, free);
+				case "patrol" -> PatrolStart.land(server, player, back);
 				case "wroth" -> com.jaymospowers.power.zfighter.wroth.WrothStart.land(player);
 				case "afterlife" -> ZFighterAfterlife.strand(player, server.overworld(), back, free);
 				default -> false;

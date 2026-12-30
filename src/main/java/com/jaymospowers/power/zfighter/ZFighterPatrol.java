@@ -192,7 +192,7 @@ public final class ZFighterPatrol {
 
 	/** (0.19.1) Why a patrolman came down: there is always a reason. NONE is only an older save's, and he goes home. */
 	public enum Cause {
-		NONE, PURSUIT, RECRUIT, ARREST, PARTNER, SHOWDOWN, SQUAD;
+		NONE, PURSUIT, RECRUIT, ARREST, PARTNER, SHOWDOWN, SQUAD, POST, GUARD, ASK, ENLIST;
 
 		static Cause of(String name) {
 			for (Cause c : values()) {
@@ -292,7 +292,9 @@ public final class ZFighterPatrol {
 
 	static void init() {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, JaymosPowers.id("patrol_license"));
-		LICENSE = Registry.register(BuiltInRegistries.ITEM, key, new LicenseItem(new Item.Properties().setId(key).stacksTo(1).rarity(Rarity.RARE)));
+		LICENSE = Registry.register(BuiltInRegistries.ITEM, key, new LicenseItem(new Item.Properties().setId(key).stacksTo(1).rarity(Rarity.RARE)
+			.component(net.minecraft.core.component.DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(List.of(Component.translatable("item.jaymospowers.patrol_license.desc")
+				.withStyle(style -> style.withItalic(false).withColor(ChatFormatting.GRAY)))))));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> output.accept(LICENSE));
 		ServerTickEvents.END_SERVER_TICK.register(ZFighterPatrol::tick);
 		ServerTickEvents.END_SERVER_TICK.register(PatrolLaw::tick);
@@ -302,6 +304,13 @@ public final class ZFighterPatrol {
 		PatrolCases.init();
 		PatrolBaton.init();
 		PatrolSquad.init();
+		PatrolPost.init();
+		PatrolRides.init();
+		PatrolRecruits.init();
+		PatrolStart.init();
+		ServerTickEvents.END_SERVER_TICK.register(PatrolRecruits::tick);
+		ServerTickEvents.END_SERVER_TICK.register(PatrolDays::tick);
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> PatrolDays.forget());
 		ServerTickEvents.END_SERVER_TICK.register(PatrolSquad::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			FLIERS.clear();
@@ -666,6 +675,46 @@ public final class ZFighterPatrol {
 		return ZFighterNpcs.villagers() && arrive(level, near, level.getRandom().nextInt(NAMES), Cause.SHOWDOWN, foe, SHOWDOWN_LINGER * 2);
 	}
 
+	/** How long the two who come to ask for something back stay for an answer (ticks). */
+	private static final int ASK_STAY = 4000;
+
+	/** Two of the Patrol come down to ask {@code player} for what they brought out of a day gone by ({@code farwatch.FarwatchRecovers}). False if they can't. */
+	public static boolean asks(ServerPlayer player) {
+		return ZFighterNpcs.villagers() && arrive(player.level(), player.blockPosition(), player.getRandom().nextInt(NAMES), Cause.ASK, player.getUUID(), ASK_STAY);
+	}
+
+	/** (An operator's) a sergeant comes for somebody near {@code player} now. */
+	public static boolean enlistNow(ServerPlayer player) {
+		return PatrolRecruits.comes(player);
+	}
+
+	/** {@code man} has his answer: he goes home. */
+	public static void sent(LivingEntity man) {
+		Visit visit = man.getAttached(VISIT);
+		if (visit != null) {
+			man.setAttached(VISIT, visit.leaving(man.level().getGameTime()));
+		}
+	}
+
+	/** {@code man} has come to ask somebody for something: he walks up and waits for their answer, and goes once he's had it. */
+	private static void asking(ServerLevel level, PathfinderMob man, Visit visit, long now) {
+		man.setTarget(null);
+		ServerPlayer player = visit.target().map(level::getPlayerByUUID).orElse(null) instanceof ServerPlayer p && p.isAlive() && man.distanceTo(p) < RECRUIT_LOST ? p : null;
+		if (player == null || !com.jaymospowers.power.zfighter.farwatch.FarwatchRecovers.wants(player)) {
+			man.setAttached(VISIT, visit.leaving(now + ANSWERED_STAY));
+			return;
+		}
+		man.getLookControl().setLookAt(player, 30.0F, 30.0F);
+		if (man.distanceTo(player) > RECRUIT_CLOSE) {
+			man.getNavigation().moveTo(player, 0.8);
+			return;
+		}
+		man.getNavigation().stop();
+		if (man.addTag("jaymospowers.patrol_hailed")) {
+			ZFighterKingdoms.say(man, com.jaymospowers.power.zfighter.farwatch.FarwatchRecovers.hail(player), 0xFFFFFFFF, 24.0);
+		}
+	}
+
 	/** Whether {@code e} is a patrolman. */
 	public static boolean patrol(Entity e) {
 		return patrolman(e);
@@ -829,8 +878,8 @@ public final class ZFighterPatrol {
 		man.setAttached(VISIT, new Visit(ground, level.getGameTime() + stay, cause, java.util.Optional.of(target)));
 		// (NPC fights 1b) his rank: at least a Sergeant, who has the gift and leads; a showdown's officer is at least an Inspector
 		enlist(man, f.name, pickRank(level, feet, cause == Cause.SHOWDOWN ? SHOWDOWN_RANK : PatrolSquad.LEADS));
-		if (cause != Cause.RECRUIT) {
-			PatrolSquad.with(level, man, f.name, ground, level.getGameTime() + stay);
+		if (cause != Cause.RECRUIT && cause != Cause.ENLIST) {
+			PatrolSquad.with(level, man, f.name, ground, level.getGameTime() + stay, cause == Cause.ASK ? 1 : PatrolSquad.MANY);
 		}
 		ZFighterPatrolBeats.landed(level, man, cause, target);
 	}
@@ -886,6 +935,14 @@ public final class ZFighterPatrol {
 			visit = new Visit(visit == null ? man.blockPosition() : visit.pod(), now, Cause.NONE, java.util.Optional.empty());
 			man.setAttached(VISIT, visit);
 		}
+		if (visit.cause() == Cause.POST) {
+			PatrolPost.step(level, man, visit);
+			return;
+		}
+		if (visit.cause() == Cause.GUARD) {
+			PatrolPost.guards(level, man, visit, now);
+			return;
+		}
 		if (visit.cause() == Cause.SQUAD) {
 			PatrolSquad.step(level, man, visit, now);
 			return;
@@ -907,6 +964,14 @@ public final class ZFighterPatrol {
 		}
 		// the Patrol as lawmen (PatrolLaw): one come for a crooked officer, or an officer's partner
 		if (visit.cause() == Cause.ARREST && PatrolLaw.arrest(level, man, visit)) {
+			return;
+		}
+		if (visit.cause() == Cause.ENLIST) {
+			PatrolRecruits.enlists(level, man, visit, now);
+			return;
+		}
+		if (visit.cause() == Cause.ASK) {
+			asking(level, man, visit, now);
 			return;
 		}
 		if (visit.cause() == Cause.PARTNER) {
@@ -1127,6 +1192,11 @@ public final class ZFighterPatrol {
 		Member member = player.getAttached(MEMBER);
 		// (0.19.1) he says why he is here: the band he chases, or the fighter he came to find
 		Visit visit = man.getAttached(VISIT);
+		if (visit != null && visit.cause() == Cause.ASK && visit.target().filter(player.getUUID()::equals).isPresent()
+			&& com.jaymospowers.power.zfighter.farwatch.FarwatchRecovers.wants(player)) {
+			com.jaymospowers.power.zfighter.farwatch.FarwatchRecovers.patrol(player, man);
+			return;
+		}
 		Cause cause = visit == null ? Cause.NONE : visit.cause();
 		boolean forThem = cause == Cause.RECRUIT && visit.target().filter(player.getUUID()::equals).isPresent();
 		String greet = member != null ? "greet.officer" : forThem ? "greet.recruit" : cause == Cause.PURSUIT ? "greet.pursuit"
@@ -1162,6 +1232,18 @@ public final class ZFighterPatrol {
 					})));
 			}));
 		} else {
+			if (PatrolPost.desk(man)) {
+				// the duty sergeant: what's on the board, and a lift down
+				options.add(0, ZFighterNpcs.Option.of("talk.jaymospowers.patrol.opt.board", com.jaymospowers.past.Cases.may(player), () -> com.jaymospowers.past.CaseRoom.open(player)));
+				options.add(1, ZFighterNpcs.Option.of("talk.jaymospowers.patrol.opt.down", !PatrolRides.riding(player), () -> {
+					if (PatrolStart.waiting(player)) {
+						PatrolStart.goes(player, man);
+						return;
+					}
+					ZFighterKingdoms.say(man, line("down", REST_LINES, man), 0xFFFFFFFF, 24.0);
+					PatrolRides.down(player);
+				}));
+			}
 			Visit visit = man.getAttached(VISIT);
 			long stay = visit == null ? 0L : visit.leave();
 			boolean fuelled = member.fuelled() == stay;
@@ -1180,6 +1262,9 @@ public final class ZFighterPatrol {
 			}
 			boolean partnered = player.getAttached(PatrolLaw.PARTNER) != null;
 			if (ZFighterPatrolBeats.partnerOf(player) == man) {
+				if (PatrolStart.waiting(player)) {
+					options.add(0, ZFighterNpcs.Option.of("talk.jaymospowers.patrol.first.opt.go", !PatrolRides.riding(player), () -> PatrolStart.goes(player, man)));
+				}
 				// (GP4) your own partner: argue how he fights today, or play your parts on a case
 				options.add(ZFighterNpcs.Option.of("patrol.jaymospowers.partner.opt.word", true, () -> ZFighterPatrolBeats.partnerWord(player, man, back)));
 			}
@@ -1294,6 +1379,11 @@ public final class ZFighterPatrol {
 		player.setAttached(PatrolLaw.WARRANT, new PatrolLaw.Warrant(w.crimes() + 1, w.lastUntil(), w.nextLanding()));
 	}
 
+	/** One more thing on the Patrol's warrant for {@code player}, one of theirs (or of the Farwatch's): the board's shut to them, and somebody comes. */
+	static void written(ServerPlayer player) {
+		shotOneDown(player);
+	}
+
 	private static boolean licensed(ServerPlayer player) {
 		if (!member(player)) {
 			return false;
@@ -1387,6 +1477,7 @@ public final class ZFighterPatrol {
 			ZFighterSagas.paySilver(owner, bounty(was)); // (0.20.0) the bounty is silver coins
 		}
 		trains(owner, was);
+		PatrolRecruits.serves(owner);
 		if (pay) {
 			owner.sendSystemMessage(Component.translatable("message.jaymospowers.patrol.arrest", name, KingdomsMoney.text(owner, KingdomsMoney.worth(bounty(was))), now.arrests())
 				.withStyle(ChatFormatting.AQUA));
@@ -1431,6 +1522,8 @@ public final class ZFighterPatrol {
 		player.setAttached(MEMBER, new Member(many, member.fuelled()));
 		ZFighterSagas.paySilver(player, bounty(was));
 		trains(player, was);
+		PatrolRecruits.serves(player);
+		PatrolStart.closed(player);
 		int rank = rank(player, many), next = nextRank(player);
 		return promotes(player, was, rank) ? Component.translatable("message.jaymospowers.case.patrol.promoted", rankName(rank))
 			: next > many ? Component.translatable("message.jaymospowers.case.patrol", many, next, rankName(rank + 1)) : Component.translatable("message.jaymospowers.case.patrol.closed");
@@ -1503,6 +1596,11 @@ public final class ZFighterPatrol {
 				Member member = server.getAttached(MEMBER);
 				if (member == null) {
 					server.sendOverlayMessage(Component.translatable("message.jaymospowers.patrol.not_yours").withStyle(ChatFormatting.GRAY));
+					return InteractionResult.SUCCESS;
+				}
+				if (server.isSecondaryUseActive()) {
+					// (crouching: a pod to the rock)
+					PatrolRides.up(server);
 					return InteractionResult.SUCCESS;
 				}
 				Component case_ = PatrolCases.held(server);

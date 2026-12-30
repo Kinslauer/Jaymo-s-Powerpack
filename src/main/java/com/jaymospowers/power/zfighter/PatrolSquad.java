@@ -44,12 +44,13 @@ public final class PatrolSquad {
 	private static final float BLOW = 4.0F;
 	private static final int EVERY = 40;
 
-	/** One of a player's two: his name, his rank, and the one walking about now. */
-	record Mate(int name, int rank, UUID entity) {
+	/** One of a player's two: his name, his rank, the one walking about now, and which of their own recruits he is ({@link PatrolRecruits}), if he is. */
+	record Mate(int name, int rank, UUID entity, Optional<UUID> recruit) {
 		static final Codec<Mate> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.INT.fieldOf("name").forGetter(Mate::name),
 			Codec.INT.fieldOf("rank").forGetter(Mate::rank),
-			UUIDUtil.CODEC.fieldOf("entity").forGetter(Mate::entity)).apply(i, Mate::new));
+			UUIDUtil.CODEC.fieldOf("entity").forGetter(Mate::entity),
+			UUIDUtil.CODEC.optionalFieldOf("recruit").forGetter(Mate::recruit)).apply(i, Mate::new));
 	}
 
 	/** A player's two, and till when (the Overworld's game time). */
@@ -72,8 +73,13 @@ public final class PatrolSquad {
 
 	/** Two without a gift step out after {@code leader}, whose name is {@code name}, down on {@code pod} till {@code leave}. */
 	static void with(ServerLevel level, LivingEntity leader, int name, BlockPos pod, long leave) {
+		with(level, leader, name, pod, leave, MANY);
+	}
+
+	/** The same, but {@code many} of them. */
+	static void with(ServerLevel level, LivingEntity leader, int name, BlockPos pod, long leave, int many) {
 		double a = Math.toRadians(leader.getYRot());
-		for (int i = 0; i < MANY; i++) {
+		for (int i = 0; i < many; i++) {
 			double side = i == 0 ? 1.6 : -1.6;
 			Vec3 at = leader.position().add(Math.cos(a) * side, 0.0, Math.sin(a) * side);
 			make(level, at, leader.getYRot(), (name + 1 + i * 3) % ZFighterPatrol.NAMES, level.getRandom().nextInt(LEADS),
@@ -168,8 +174,12 @@ public final class PatrolSquad {
 	static void give(ServerPlayer player) {
 		int name = player.getRandom().nextInt(ZFighterPatrol.NAMES);
 		List<Mate> mates = new ArrayList<>();
-		for (int i = 0; i < MANY; i++) {
-			mates.add(new Mate((name + i * 3) % ZFighterPatrol.NAMES, i % LEADS, new UUID(0L, 0L)));
+		// (their own recruits, all of them, and somebody else's to make it two)
+		for (PatrolRecruits.Recruit one : PatrolRecruits.of(player)) {
+			mates.add(new Mate(name, one.rank(), new UUID(0L, 0L), Optional.of(one.id())));
+		}
+		for (int i = mates.size(); i < MANY; i++) {
+			mates.add(new Mate((name + i * 3) % ZFighterPatrol.NAMES, i % LEADS, new UUID(0L, 0L), Optional.empty()));
 		}
 		player.setAttached(SQUAD, new Squad(List.copyOf(mates), player.level().getServer().overworld().getGameTime() + STAYS));
 		keeps(player);
@@ -218,11 +228,15 @@ public final class PatrolSquad {
 					left.discard();
 				}
 			}
-			double a = Math.toRadians(player.getYRot() + 180.0F + (i == 0 ? 40.0F : -40.0F));
+			double a = Math.toRadians(player.getYRot() + 180.0F + (i == 0 ? 40.0F : i == 1 ? -40.0F : 0.0F));
 			Vec3 at = player.position().add(-Math.sin(a) * 2.0, 0.0, Math.cos(a) * 2.0);
 			LivingEntity man = make(level, at, player.getYRot(), mate.name(), mate.rank(),
 				new ZFighterPatrol.Visit(player.blockPosition(), squad.until(), ZFighterPatrol.Cause.SQUAD, Optional.of(player.getUUID())));
-			mates.add(man == null ? mate : new Mate(mate.name(), mate.rank(), man.getUUID()));
+			PatrolRecruits.Recruit own = man == null ? null : mate.recruit().map(id -> PatrolRecruits.byId(level.getServer(), id)).orElse(null);
+			if (own != null) {
+				PatrolRecruits.wear(man, own);
+			}
+			mates.add(man == null ? mate : new Mate(mate.name(), mate.rank(), man.getUUID(), mate.recruit()));
 			changed |= man != null;
 		}
 		if (changed) {

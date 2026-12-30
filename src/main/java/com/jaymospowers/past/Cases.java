@@ -8,9 +8,11 @@ import com.jaymospowers.power.arsenal.ArsenalStanding;
 import com.jaymospowers.power.chrono.future.FutureGuns;
 import com.jaymospowers.power.zfighter.ZFighterKingdoms;
 import com.jaymospowers.power.zfighter.ZFighterPatrol;
+import com.jaymospowers.power.zfighter.PatrolStart;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.farwatch.FarwatchJoining;
 import com.jaymospowers.power.zfighter.farwatch.FarwatchTrial;
+import com.jaymospowers.power.zfighter.farwatch.PatrolCells;
 import com.jaymospowers.power.zfighter.others.WayOut;
 import com.jaymospowers.power.zfighter.others.WorldDoors;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -26,6 +28,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.ChatFormatting;
@@ -116,9 +119,14 @@ public final class Cases {
 	/** How tough and how hard-hitting whoever's hiding is, and what each promotion adds. */
 	private static final double HEALTH = 50.0, HEALTH_MORE = 15.0;
 	private static final float BLOW = 5.0F, BLOW_MORE = 1.0F;
+	/** The same for a new patrolman's first. */
+	private static final double HEALTH_FIRST = 18.0;
+	private static final float BLOW_FIRST = 2.0F;
 	/** The evil you: how tough, how far off they come from, and how often they set something alight (ticks). */
 	private static final double SELF_HEALTH = 80.0, SELF_FROM = 14.0;
 	private static final int LIGHTS = 30;
+	/** How long somebody who's given up stands there before they're fetched (ticks), and the most the board holds. */
+	private static final int GIVES_UP = 60, MOST_ON = 6;
 	private static final int EVERY = 5, GUIDES = 40, LINES = 3, COLOR = 0xFFE0C8B0;
 	/** On whoever a case is about: they're gone with it. */
 	private static final String TAG = "jaymospowers_case", EVIDENCE = "jaymospowers_case";
@@ -152,6 +160,8 @@ public final class Cases {
 		@Nullable PathfinderMob who;
 		boolean found;
 		int slot = -1;
+		/** When they're taken off to the cells (the server's tick), once they've given up. */
+		int taken;
 		/** What had been changed in the day before the evil you came ({@link PastChanges#mark}). */
 		PastChanges.@Nullable Mark before;
 
@@ -169,12 +179,47 @@ public final class Cases {
 
 	static void init() {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> GOING.clear());
+		ServerLivingEntityEvents.ALLOW_DEATH.register((dying, source, amount) -> !(dying instanceof PathfinderMob mob && dying.entityTags().contains(TAG)
+			&& !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY) && givesUp(mob)));
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (!making && entity.entityTags().contains(TAG) && GOING.values().stream().noneMatch(going -> going.who == entity)) {
 				// (left standing when the world was last saved)
 				level.getServer().execute(entity::discard);
 			}
 		});
+	}
+
+	/** Whoever {@code mob} is, they've had enough: they give up where they'd have died, and somebody comes for them. False if they're not one to be brought in. */
+	private static boolean givesUp(PathfinderMob mob) {
+		for (Going going : GOING.values()) {
+			if (going.who == mob && going.taken == 0 && (going.about.kind() == Kind.HIDES || going.about.kind().today())) {
+				going.taken = mob.level().getServer().getTickCount() + GIVES_UP;
+				mob.setHealth(1.0F);
+				mob.setPermanentlyInvulnerable(true);
+				mob.setTarget(null);
+				mob.getNavigation().stop();
+				mob.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+				speaks(mob, "caught");
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Another for {@code player}'s board, out of somebody in the cells ({@code farwatch.PatrolCells}): what it's called, or null if there's no room for it. */
+	public static @Nullable Component lead(ServerPlayer player) {
+		Desk desk = desk(player);
+		if (desk.board().size() >= MOST_ON) {
+			return null;
+		}
+		Case one = far(player) && player.getRandom().nextBoolean() ? elsewhere(player, player.getRandom()) : null;
+		if (one == null) {
+			one = home(player, Level.OVERWORLD, player.getRandom());
+		}
+		List<Case> board = new ArrayList<>(desk.board());
+		board.add(one);
+		player.setAttached(DESK, new Desk(desk.closed(), desk.on(), List.copyOf(board), desk.since()));
+		return title(one);
 	}
 
 	static Desk desk(ServerPlayer player) {
@@ -202,6 +247,12 @@ public final class Cases {
 	/** Whether {@code player} works cases at all: they're one of the Farwatch, or of its Patrol; and not one a realm wants. */
 	public static boolean may(ServerPlayer player) {
 		return (FarwatchJoining.joined(player) || ZFighterPatrol.member(player)) && !(ZFighterPatrol.member(player) && ZFighterPatrol.wanted(player));
+	}
+
+	/** Whether {@code player} is up against themselves over a house on a day gone by, which is burning whatever they do. */
+	public static boolean burning(ServerPlayer player) {
+		Going going = GOING.get(player.getUUID());
+		return going != null && going.about.kind() == Kind.SELF;
 	}
 
 	/** Whether {@code player} may be given days gone by, and other worlds. */
@@ -403,6 +454,14 @@ public final class Cases {
 		}, player.level().getServer());
 	}
 
+	/** {@code player}'s first ({@code PatrolStart}): somebody by {@code at} on the Overworld, today, who goes easy. */
+	public static void first(ServerPlayer player, BlockPos at) {
+		stops(player, false);
+		Case one = new Case(Kind.HOME, PastVisits.NONE, Level.OVERWORLD.identifier().toString(), at);
+		on(player, one, desk(player).board());
+		say(player, title(one), ChatFormatting.GOLD);
+	}
+
 	/** Whether {@code player} is on {@code one} still. */
 	public static boolean on(ServerPlayer player, Case one) {
 		return desk(player).on().filter(one::equals).isPresent();
@@ -486,9 +545,9 @@ public final class Cases {
 				Vec3 spot = ground(player, going.about, at);
 				going.who = somebody(() -> KingdomsCompat.call("WrothFolk", "defender",
 					new Class<?>[] {ServerLevel.class, Vec3.class, float.class, boolean.class, String.class, String.class, CompoundTag.class}, null,
-					level, spot, random.nextFloat() * 360.0F, random.nextBoolean(), "", "", new CompoundTag()), HEALTH + HEALTH_MORE * rank(player));
+					level, spot, random.nextFloat() * 360.0F, random.nextBoolean(), "", "", new CompoundTag()), PatrolStart.easy(player) ? HEALTH_FIRST : HEALTH + HEALTH_MORE * rank(player));
 				if (going.who != null) {
-					going.who.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+					going.who.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(PatrolStart.easy(player) ? Items.STICK : Items.IRON_SWORD));
 				}
 			}
 			case LEFT -> {
@@ -594,6 +653,20 @@ public final class Cases {
 			closed(player, going);
 			return;
 		}
+		if (going.taken > 0) {
+			mob.setTarget(null);
+			mob.getNavigation().stop();
+			mob.getLookControl().setLookAt(player, 30.0F, 30.0F);
+			if (now >= going.taken) {
+				// (off to the rock)
+				level.sendParticles(ParticleTypes.REVERSE_PORTAL, mob.getX(), mob.getY() + 1.0, mob.getZ(), 60, 0.3, 0.8, 0.3, 0.05);
+				level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 1.2F, 0.6F);
+				PatrolCells.take(level.getServer(), mob, going.about.kind().key());
+				mob.discard();
+				closed(player, going);
+			}
+			return;
+		}
 		boolean near = mob.distanceTo(player) < FOUND && mob.hasLineOfSight(player) || mob.getLastHurtByMob() == player;
 		if (going.about.kind() == Kind.SELF) {
 			if (near) {
@@ -615,7 +688,8 @@ public final class Cases {
 			level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.HOSTILE, 1.0F, 0.8F);
 		}
 		if (going.found) {
-			ZFighterPatrol.brawl(level, mob, player, BLOW + BLOW_MORE * rank(player), Math.min(4, 1 + rank(player)));
+			boolean easy = PatrolStart.easy(player);
+			ZFighterPatrol.brawl(level, mob, player, easy ? BLOW_FIRST : BLOW + BLOW_MORE * rank(player), easy ? 0 : Math.min(4, 1 + rank(player)));
 		}
 	}
 

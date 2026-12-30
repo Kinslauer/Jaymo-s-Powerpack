@@ -52,6 +52,24 @@ final class FarwatchCommand {
 				}
 				return 1;
 			}))
+			.then(Commands.literal("rock").executes(c -> {
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				net.minecraft.world.phys.Vec3 door = FarwatchStation.ready(c.getSource().getServer());
+				player.teleportTo(c.getSource().getServer().getLevel(SpaceFlight.DEEP_SPACE), door.x, door.y, door.z, java.util.Set.of(), 0.0F, 0.0F, true);
+				return 1;
+			}))
+			.then(Commands.literal("recruit").executes(c -> {
+				if (!com.jaymospowers.power.zfighter.ZFighterPatrol.enlistNow(c.getSource().getPlayerOrException())) {
+					c.getSource().sendFailure(Component.literal("Nobody within 40 blocks has it in them, or there's nowhere to land. Try a bigger town you don't rule."));
+					return 0;
+				}
+				return 1;
+			}))
+			.then(Commands.literal("start").executes(c -> com.jaymospowers.power.zfighter.PatrolStart.begin(c.getSource().getPlayerOrException()) ? 1 : 0))
+			.then(Commands.literal("cell").executes(c -> {
+				PatrolCells.take(c.getSource().getServer(), new PatrolCells.Held("Somebody", new net.minecraft.nbt.CompoundTag(), "wanted", false));
+				return 1;
+			}))
 			.then(Commands.literal("station").executes(c -> {
 				BlockPos at = FarwatchStation.centre(c.getSource().getServer());
 				c.getSource().sendSuccess(() -> Component.literal("The Farwatch's station is at " + at.toShortString() + " in deep space."), false);
