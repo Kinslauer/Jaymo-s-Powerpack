@@ -5,4 +5,5 @@
 - It can take your pack home from any world: everything but your bar goes in the chests by your bed, and what won't fit stays with you.
 - It works on wherever you go and draws a little of the wreath's charge. It goes back when the wreath is spent, when you take the wreath off or when you leave the game. Nothing hurts it.
 - Use Echo again for its window, or crouch as you use it to call it back.
+- (A wreath flyer who beats the guard at the raiders' rock can take their hoard by flying up to it.)
 - Built; not played.
