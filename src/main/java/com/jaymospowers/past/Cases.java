@@ -227,6 +227,11 @@ public final class Cases {
 		return player.getAttachedOrElse(DESK, Desk.NEW);
 	}
 
+	/** How many cases {@code player} has closed. */
+	public static int closed(ServerPlayer player) {
+		return desk(player).closed();
+	}
+
 	/** {@code player}'s standing (0-3), by the cases they've closed. */
 	public static int rank(ServerPlayer player) {
 		return rank(desk(player).closed());

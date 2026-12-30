@@ -4,6 +4,7 @@ The people who work in the Farwatch's hold (Powers' farwatch.hold.HoldCrowd), al
 - clerk: a midnight waistcoat with brass buttons over a pale shirt, sleeve garters, a dark tie, the Farwatch's star-iron pin.
 - snuffer: an ash-grey robe to the floor under a black mantle, a brass snuffer on a chain, soot on the hem.
 - medic: a pale smock buttoned at the shoulder, a sash with a pouch, sleeves turned up.
+- bench: a midnight robe with a pale mantle and a star on its breast, for whoever sits in the hearing room.
 - hand: the bay's and the workshop's, a boiler suit with a leather apron and thick gloves, a rag at the belt.
 
 Run from the kingdoms project root: python -I tools/gen_hold_folk.py (also writes build/hold-folk-preview.png).
@@ -76,6 +77,25 @@ def snuffer(robe, mantle, seed):
     return zf.drawn(draw, seed)
 
 
+def bench(robe, mantle, seed):
+    def draw(img, rnd, tone):
+        zf.robe(img, rnd, robe, 4)
+        sea.hands(img, rnd, tone)
+        zf.skirt_layer(img, rnd, sea.shade(robe, -8))
+        for part in (JACKET, *SLEEVES):
+            for side in SIDES:
+                x, y, w, h = part[side]
+                sea.paint(img, (x, y, w, 3), mantle, 4, rnd)
+                sea.paint(img, (x, y + 3, w, 1), BRASS, 6, rnd)
+            sea.paint(img, part["top"], mantle, 4, rnd)
+        fx, fy, fw, fh = JACKET["front"]
+        for x, y in ((3, 5), (4, 5), (2, 6), (5, 6), (3, 7), (4, 7), (3, 6), (4, 6)):
+            sea.px(img, fx + x, fy + y, STAR if y == 6 and x in (3, 4) else BRASS)
+        for y in range(8, 12):
+            sea.px(img, fx + 3, fy + y, sea.shade(robe, 26))
+    return zf.drawn(draw, seed)
+
+
 def medic(smock, sash, trousers, seed):
     def draw(img, rnd, tone):
         sea.box(img, BODY, smock, 4, rnd)
@@ -128,6 +148,8 @@ def all_outfits():
                                      clerk((222, 214, 190), (34, 54, 58), (120, 86, 34), (54, 46, 42), 9703), clerk((200, 200, 208), (56, 36, 40), (50, 50, 58), (36, 38, 48), 9704)])
     uni.numbered(out, "hold/snuffer", [snuffer((104, 102, 108), (30, 28, 34), 9711), snuffer((92, 92, 104), (36, 30, 40), 9712), snuffer((116, 110, 104), (34, 30, 28), 9713),
                                        snuffer((84, 86, 92), (24, 26, 32), 9714)])
+    uni.numbered(out, "hold/bench", [bench((30, 30, 52), (206, 198, 178), 9741), bench((40, 28, 44), (198, 194, 190), 9742), bench((26, 38, 46), (210, 200, 172), 9743),
+                                     bench((36, 32, 38), (190, 186, 196), 9744)])
     uni.numbered(out, "hold/medic", [medic((222, 218, 206), (60, 120, 116), (84, 78, 74), 9721), medic((210, 214, 212), (130, 60, 66), (70, 72, 82), 9722),
                                      medic((226, 220, 200), (70, 84, 140), (90, 80, 66), 9723), medic((212, 206, 214), (120, 96, 48), (74, 70, 78), 9724)])
     uni.numbered(out, "hold/hand", [hand((62, 70, 84), (110, 78, 50), (180, 60, 48), 9731), hand((76, 66, 58), (92, 66, 46), (60, 110, 150), 9732), hand((58, 72, 64), (122, 90, 60), (200, 170, 90), 9733),

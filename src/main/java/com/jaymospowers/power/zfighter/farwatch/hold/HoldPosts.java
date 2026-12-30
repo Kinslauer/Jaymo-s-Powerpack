@@ -13,7 +13,7 @@ import java.util.List;
 public final class HoldPosts {
 	/** What somebody there does, and whose clothes they wear: one of four of {@code clothes}, or the Patrol's uniform for {@code rank}. */
 	public enum Role {
-		CLERK("clerk", -1), SNUFFER("snuffer", -1), MEDIC("medic", -1), HAND("hand", -1), ROOKIE("patrol", 0), OFFICER("patrol", 1);
+		CLERK("clerk", -1), SNUFFER("snuffer", -1), MEDIC("medic", -1), HAND("hand", -1), BENCH("bench", -1), ROOKIE("patrol", 0), OFFICER("patrol", 1);
 
 		public final String clothes;
 		public final int rank;
@@ -38,8 +38,8 @@ public final class HoldPosts {
 	public record Post(Role role, Doing doing, Spot at, List<Spot> round) {
 	}
 
-	/** The clerk at the front desk is the first of them, the second walks round looking at the lamps, and the next three have the desks {@link HoldDesks} speaks for. */
-	public static final int FRONT = 0, LAMPS = 1, FINDS = 2, WATCH = 3, WARRANTS = 4;
+	/** The clerk at the front desk is the first of them, the second walks round looking at the lamps, the next four have the desks {@link HoldDesks} speaks for, and the last two of these are the hearing room's ({@link HoldHearing}). */
+	public static final int FRONT = 0, LAMPS = 1, FINDS = 2, WATCH = 3, WARRANTS = 4, FILES = 5, READER = 6, CHAIR = 7;
 	private static final List<Post> ALL = all();
 
 	private HoldPosts() {
@@ -59,6 +59,12 @@ public final class HoldPosts {
 		all.add(sits(Role.CLERK, 6, 1, first + 1, 180.0F));
 		all.add(sits(Role.CLERK, -6, 1, first + 1, 180.0F));
 		all.add(sits(Role.CLERK, 11, 1, first + 1, 180.0F));
+		all.add(sits(Role.CLERK, -59, HoldPlan.ARCHIVE_FLOOR + 1, 0, 90.0F));
+		// the hearing room: whoever reads out what you're there for, and three on the bench, the middle one first
+		all.add(stands(Role.CLERK, 3.5, HoldPlan.HEARING_FLOOR + 1, HoldPlan.HEARING_Z - 3.5, 45.0F));
+		for (int x : new int[] {0, -3, 3}) {
+			all.add(sits(Role.BENCH, x, HoldPlan.HEARING_FLOOR + 4, HoldPlan.HEARING_Z - 17, 0.0F));
+		}
 		for (int row = 0; first + row * 4 <= HoldPlan.HALL_BACK - 6; row++) {
 			for (int k = 0; k < 4; k++) {
 				if ((row * 5 + k * 3) % 7 < 5 && (row > 0 || k == 3)) {
@@ -67,7 +73,7 @@ public final class HoldPosts {
 			}
 		}
 		// and at the long desks down the archive
-		for (int x = -60; x > HoldPlan.ARCHIVE_WEST + 4; x -= 16) {
+		for (int x = -76; x > HoldPlan.ARCHIVE_WEST + 4; x -= 16) {
 			all.add(sits(Role.CLERK, x + 1, HoldPlan.ARCHIVE_FLOOR + 1, 0, 90.0F));
 		}
 		// carrying papers about

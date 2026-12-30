@@ -147,6 +147,7 @@ public final class Endings {
 			LastIncursion.markLost(server);
 		}
 		LostWorlds.strike(server, state.target());
+		com.jaymospowers.power.zfighter.farwatch.hold.HoldFile.lost(server);
 		Pace.landed(server, state.target());
 		Incursion.word(server, state.target(), java.util.Arrays.stream(com.jaymospowers.power.zfighter.farshore.ShoreWorld.values()).allMatch(w -> LostWorlds.is(server, w.dest())) ? "dark" : "lost");
 		com.jaymospowers.power.zfighter.wroth.WrothWorlds.over(server, state.target(), true, state.what() == Incursion.Kind.WROTH);
@@ -181,6 +182,7 @@ public final class Endings {
 				continue;
 			}
 			float share = Math.max(LEAST_SHARE, deed.getValue() / all);
+			com.jaymospowers.power.zfighter.farwatch.hold.HoldFile.saved(player);
 			float weighs = weighs(judged, deed.getKey());
 			if (weighs > 0.0F) {
 				Karma.add(player, karma * weighs);

@@ -14,8 +14,8 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** A short list to choose from in the Farwatch's hold: a lift's floors, or where to at the front desk ({@code client …others.HoldScreen}). */
 public final class HoldMenu {
-	/** What's being chosen: a floor, or somewhere to be shown the way to. */
-	public static final int LIFT = 0, DESK = 1;
+	/** What it is: a choice of floors, or of somewhere to be shown the way to, or a file to read. */
+	public static final int LIFT = 0, DESK = 1, FILE = 2;
 
 	/** Server → client: choose one of {@code rows}; {@code here} (-1: none) is where you are already. */
 	public record Open(int kind, Component title, List<Component> rows, int here) implements CustomPacketPayload {
@@ -58,6 +58,7 @@ public final class HoldMenu {
 			switch (payload.kind()) {
 				case LIFT -> HoldLift.go(player, payload.row());
 				case DESK -> HoldGuide.pick(player, payload.row());
+				// (a file is only read)
 				default -> {
 				}
 			}
