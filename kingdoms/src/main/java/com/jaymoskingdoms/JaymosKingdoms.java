@@ -1357,6 +1357,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		ErrandsAfield.register();
 		BoardScenes.register();
 		TaleScenes.register();
+		NightPlay.register();
 		TaleBeats.register();
 		Glimpses.register();
 		// 0.7.61: villagers react to your deeds (fires put out, lives saved, captives brought home)

@@ -114,7 +114,7 @@ public final class LongboneRun {
 	/** They haul on it, for {@code first} and everyone at the dig, or for {@code first} {@code alone}. False if it can't be now. */
 	public static boolean begins(ServerPlayer first, boolean alone) {
 		ServerLevel here = first.level();
-		if (on() || LongboneShelter.on() || LongboneDig.waking() || here.dimension() != ShoreWorld.LONGBONE.level() || first.position().distanceTo(LongboneDig.STAGE) > THERE) {
+		if (LongboneDig.busy() || here.dimension() != ShoreWorld.LONGBONE.level() || first.position().distanceTo(LongboneDig.STAGE) > THERE) {
 			return false;
 		}
 		for (ServerPlayer player : here.players()) {

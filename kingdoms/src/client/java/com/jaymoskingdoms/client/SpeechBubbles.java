@@ -924,7 +924,7 @@ public final class SpeechBubbles {
 	}
 
 	/** Whether {@code entity}'s words are on screen now, in the talk you're in: the one you talk with, or you. */
-	private static boolean inTalk(Entity entity) {
+	static boolean inTalk(Entity entity) {
 		return DialogueCinematic.subtitled() && (DialogueCinematic.with(entity.getId()) || entity == Minecraft.getInstance().player)
 			|| IllagerTalkScreen.with(entity.getId());
 	}

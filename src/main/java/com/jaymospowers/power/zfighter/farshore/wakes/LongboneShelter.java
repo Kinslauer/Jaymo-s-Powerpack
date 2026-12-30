@@ -120,7 +120,7 @@ public final class LongboneShelter {
 	/** Tatter asks it, for {@code first} and everyone at the dig, or for {@code first} {@code alone}. False if they can't now. */
 	public static boolean begins(ServerPlayer first, boolean alone) {
 		ServerLevel here = first.level();
-		if (on() || LongboneRun.on() || LongboneDig.waking() || here.dimension() != ShoreWorld.LONGBONE.level() || first.position().distanceTo(LongboneDig.STAGE) > THERE) {
+		if (LongboneDig.busy() || here.dimension() != ShoreWorld.LONGBONE.level() || first.position().distanceTo(LongboneDig.STAGE) > THERE) {
 			return false;
 		}
 		List<ServerPlayer> there = here.players().stream()

@@ -136,6 +136,9 @@ public final class Tales {
 	// ================================================================================================================
 	// What's kept
 
+	/** What {@link #aim} is kept as in a run ({@link Run#vars}). */
+	private static final String AIM = "!aim";
+
 	/**
 	 * One player's place in one tale. {@code instance} is shared by a party in it together. {@code giver} is who asked
 	 * (their UUID, or empty for a tale that had no asker), {@code home} where it started, {@code vars} what was rolled,
@@ -1806,6 +1809,9 @@ public final class Tales {
 			}
 		}
 		Quests.drop(player, run.quest());
+		if (step != null && NightPlay.played(step)) {
+			NightPlay.over(run.instance);
+		}
 		run.scratch.clear();
 		run.wake = -1L;
 	}
@@ -1831,6 +1837,10 @@ public final class Tales {
 			|| tale.by().equals("master"));
 		if (!run.taken && !hidden && !hearing) {
 			take(level, player, run, tale);
+		}
+		String aim = Tale.pickString(step, "aim", facts(player, run), "");
+		if (!aim.isEmpty()) {
+			run.vars.put(AIM, aim);
 		}
 		TaleWays.entered(level, run, step);
 		TaleWorld.run(level, run, step);
@@ -2104,6 +2114,23 @@ public final class Tales {
 			goal.append(after);
 		}
 		return goal;
+	}
+
+	/**
+	 * What it's all for (Andy's pick "One plain aim", 2026-12-30): the open step's {@code aim}, or that of the last step that had
+	 * one, or the tale's own; shown over the step in the tracker. Null for a tale without any.
+	 */
+	static @Nullable Component aim(ServerPlayer player, Quest q) {
+		Run run = runOf(player, q);
+		Tale tale = run == null ? null : Tale.get(run.tale);
+		String aim = run == null || tale == null ? "" : run.vars.getOrDefault(AIM, Tale.string(tale.json, "aim", ""));
+		return aim.isEmpty() ? null : text(player, run, aim);
+	}
+
+	/** Whether what the tracker reads for {@code q} is something seen on a watch, not a thing to do. */
+	static boolean watching(ServerPlayer player, Quest q) {
+		Run run = runOf(player, q);
+		return run != null && run.scratch.containsKey("seen");
 	}
 
 	/** Whose head the mark goes over for a tale's step: the one to speak with, if the step has one. */
