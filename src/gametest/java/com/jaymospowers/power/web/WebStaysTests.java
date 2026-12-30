@@ -44,7 +44,7 @@ public final class WebStaysTests {
 	public void aDryShooterLoadsItself(GameTestHelper helper) {
 		PowerFightTests.ground(helper);
 		ServerPlayer player = PowerFightTests.holder(helper, "web", ItemStack.EMPTY);
-		player.setAttached(WebShooters.WORN, new WebShooters.Load(1, 0, 0, 0));
+		player.setAttached(WebShooters.WORN, new WebShooters.Load(1, 0, 0, 0, 0));
 		helper.assertTrue(WebShooters.fire(player, WebNet.MAIN, false) && WebShooters.worn(player).fluid(WebNet.MAIN) == 0, "the last web in it");
 		helper.assertTrue(!WebShooters.fire(player, WebNet.MAIN, false), "none in the pack: a dry click");
 		player.getInventory().add(new ItemStack(WebShooters.CARTRIDGE, 2));

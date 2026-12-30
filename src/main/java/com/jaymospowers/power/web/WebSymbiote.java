@@ -2557,6 +2557,7 @@ public final class WebSymbiote {
 		live.crawlAwayDir = new Vec3(Math.cos(angle), 0.0, Math.sin(angle));
 		live.crawlAwayPos = player.position();
 		live.crawlAwayTicks = CRAWL_AWAY_TICKS;
+		WebSymbioteTrace.leave(player);
 		whisper(player, "reject");
 	}
 
@@ -2605,7 +2606,9 @@ public final class WebSymbiote {
 		level.sendParticles(ParticleTypes.SQUID_INK, player.getX(), player.getY() + 1.0, player.getZ(), 40, 0.4, 0.8, 0.4, 0.08);
 		com.jaymospowers.core.Shakes.send(player, 1.0F);
 		player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 120, 0, false, false));
-		return withdraw(player).spurn(player);
+		WebSymbioteBlob gone = withdraw(player).spurn(player);
+		WebSymbioteTrace.leave(player);
+		return gone;
 	}
 
 	/** (0.17.150) The suit shows itself until {@code until} (game time) though the bond wouldn't have it: a misfire ({@link WebSymbioteLife}). */

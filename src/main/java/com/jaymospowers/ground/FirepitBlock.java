@@ -115,8 +115,11 @@ public class FirepitBlock extends CampfireBlock {
 		return true;
 	}
 
-	/** Fuel an item adds: a stick 1, a plank {@link #PLANK_FUEL}, a log {@link #LOG_FUEL}, else 0. */
+	/** Fuel an item adds: a stick 1, kindling its two sticks, a plank {@link #PLANK_FUEL}, a log {@link #LOG_FUEL}, else 0. */
 	public static int fuelOf(ItemStack stack) {
+		if (stack.is(Kindling.KINDLING)) {
+			return Kindling.FUEL;
+		}
 		if (stack.is(Items.STICK)) {
 			return 1;
 		}
@@ -133,7 +136,8 @@ public class FirepitBlock extends CampfireBlock {
 			return null;
 		}
 		if (state.getValue(prop) >= max) {
-			return InteractionResult.PASS;
+			// (no room for more: a stick goes over the flames instead, to be a torch: Kindling)
+			return stack.is(Items.STICK) && state.getValue(LIT) ? null : InteractionResult.PASS;
 		}
 		if (!level.isClientSide()) {
 			level.setBlock(pos, state.setValue(prop, Math.min(max, state.getValue(prop) + fuel)), Block.UPDATE_ALL);

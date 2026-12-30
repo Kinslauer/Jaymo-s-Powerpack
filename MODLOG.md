@@ -21826,3 +21826,35 @@ Added a fourth falling-world kind (`STRIPPED`, about one in five non-Wroth incur
 - The star map shows how you stand.
 - The realms' law at home is as it was.
 - Built; not played.
+
+## 0.41.3 (2026-12-30): Wreaths: a mask for each suit (#4496)
+
+- A wreath's suit now comes on by itself when you put the wreath on, if it has the charge.
+- Each of the nine suits has a mask of its own, drawn over your face as the suit closes.
+- Crouch and use Wreath Suit to take the mask off, or to put it back. It remembers which you like.
+- (Wreath flight already carries you through deep space and between galaxies, and drains as you go.)
+- Built; not played.
+
+## 0.41.4 (2026-12-30): Web Slinger: a slow spider bite, and the trace a symbiote leaves (#4493)
+
+- A crater spider's bite takes three minutes to wake a Web Slinger. First a fever, weak arms and your own heart pounding in your ears. Halfway through, your hands stick to walls you brush against in the air, and you hear danger just before it lands. Then the power wakes. Die before that and you need biting again.
+- For anyone who can't awaken Web, the bite poisons and sickens as before.
+- Once you've shaken a symbiote off, or one has left you, a trace of it stays. If lightning strikes you while you carry it and you live, it wakes as the white one, whatever strain it was. The bolt wakes nothing else that time. Dying ends the trace.
+- `SpiderBite`, `SpiderBiteClient`, `WebSymbioteTrace`; `AwakeningDeeds.would` says whether a deed would wake a power. Game tests cover both.
+- Built; not played.
+
+## 0.41.5 (2026-12-30): Costume Table: a long coat and a wide-brimmed hat (#4495)
+
+- A new cut, the Long Coat: worn open over a shirt, with a tall collar, deep cuffs and skirts to the ankle. The skirts are cloth. They part before your legs, stream behind a run, swing out of a turn, lift in a fall, and hang straight and spread on the ground when you crouch. Under a cape the back lies still.
+- A new head piece, the Wide-Brimmed Hat: a pinched felt crown with a band and buckle, and a brim that rolls up at the sides. Your face shows, so it hides nothing about who you are.
+- Both are anyone's, take the costume's own dyes, and tear and mend like the rest. Some costumed villains wear the coat too.
+- `CostumeDesign` LONG_COAT and WIDE_BRIM, `LongCoatCloth`; drawn by `tools/gen_costume_models.py`.
+- Built; not played.
+
+## 0.41.6 (2026-12-30): Web shooters: four more shapes, each in any dye (#4497)
+
+- At a Costume Table (or a wardrobe's costume side) with a pair of web shooters on your wrists or in your pack, a Web shooters button opens a page for them. Pick a shape: Plated Bracers, Slim Bands, Twin Barrels, Forearm Dials, or the steel cuffs they're made as. Pick any dye, or bare steel. Your arms turn beside it with the look on.
+- Another shape takes 2 iron nuggets and another dye takes one of that dye. Bare steel is free.
+- The look stays with the pair: on and off your wrists, in your first-person hands, and to other players. It changes nothing they do. Old pairs stay as they were.
+- `WebShooterLooks`, `WebShooterShapes`, `WebShooterLookScreen`; the sheet is painted by `tools/gen_web_shooters.py`. A game test covers the price and that the look stays.
+- Built; not played.
