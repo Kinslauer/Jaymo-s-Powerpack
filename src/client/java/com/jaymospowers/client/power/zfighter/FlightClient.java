@@ -6,6 +6,7 @@ import com.jaymospowers.client.hud.HudZones;
 import com.jaymospowers.client.power.zfighter.pod.ShipView;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
+import com.jaymospowers.power.zfighter.galaxy.Galaxy;
 import com.jaymospowers.power.zfighter.pod.PodEntity;
 import com.jaymospowers.power.zfighter.pod.PodFlight;
 import com.jaymospowers.power.zfighter.pod.PodPart;
@@ -694,7 +695,8 @@ public final class FlightClient {
 		Vec3 centre = FarShore.toward(view.eye, there);
 		double size = centre == there ? SpacePlaces.size(s.to()) : 0.0;
 		int far = (int) Math.max(0.0, centre.distanceTo(view.eye) - size);
-		Component label = Component.translatable("screen.jaymospowers.pod_flight.course", centre == there ? place(s.to()) : place(SpacePlaces.COURSE + SpacePlaces.gate(centre)), far);
+		Component label = Component.translatable("screen.jaymospowers.pod_flight.course", centre == there ? place(s.to()) : Galaxy.dark(view.eye, there) ? Galaxy.at(there).title()
+			: place(SpacePlaces.COURSE + SpacePlaces.gate(centre)), centre != there && Galaxy.dark(view.eye, there) ? (int) FarShore.way(view.eye, there) : far);
 		float[] p = view.project(centre);
 		if (p != null && p[0] >= 0 && p[0] <= view.w && p[1] >= 0 && p[1] <= view.h) {
 			float r = (float) Mth.clamp(size * p[2] + 3.0, 7.0, view.h / 3.0);

@@ -57,6 +57,7 @@ final class FarShoreSky {
 	}
 
 	static void init() {
+		GalaxySky.init();
 		ClientPlayNetworking.registerGlobalReceiver(FarShore.Open.TYPE, (payload, ctx) -> FarShore.seen(payload.open()));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> FarShore.seen(true));
 		LevelRenderEvents.COLLECT_SUBMITS.register(FarShoreSky::tear);

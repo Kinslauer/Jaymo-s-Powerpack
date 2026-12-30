@@ -10,6 +10,7 @@ import com.jaymospowers.power.zfighter.dimmet.Dimmet;
 import com.jaymospowers.power.zfighter.breath.Breath;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
+import com.jaymospowers.power.zfighter.galaxy.Galaxy;
 import com.jaymospowers.power.zfighter.hollow.Hollow;
 import com.jaymospowers.power.zfighter.others.OtherSun;
 import com.jaymospowers.power.zfighter.farworld.FarWorld;
@@ -85,7 +86,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Heat and cold.</b> Neither the sun's heat nor the cold of space touches the Solmeri or the ki attuned ({@link #hardy},
  * {@link #temperate}). The sun's light still throws them back.</li>
  * <li><b>No end to it.</b> Deep space goes on up, down and every other way: nothing turns a body back or hurts it for being far out
- * ({@code DeepSpaceNoFloorMixin}). Far enough out, by a tear in the dark, is another galaxy ({@link FarShore}), and through the
+ * ({@code DeepSpaceNoFloorMixin}). Past the edge of our own galaxy you can fly on to the lights of the others ({@link Galaxy}). Nearer, by a tear in the dark, is another galaxy ({@link FarShore}), and through the
  * black hole past the last of our orbits a third, with no star in it, where the Black Reef is ({@link Hollow}).</li>
  * </ul>
  * The pod trip ({@link ZFighterPodTrip}) still flies its own way for now, without the loading screen; nobody in a pod is taken.
@@ -245,6 +246,7 @@ public final class SpaceFlight {
 		com.jaymospowers.power.zfighter.pangaea.Pangaea.init();
 		com.jaymospowers.power.zfighter.farwatch.Farwatch.init();
 		com.jaymospowers.power.zfighter.farshore.FarShore.init();
+		Galaxy.init();
 		ServerTickEvents.END_SERVER_TICK.register(SpaceFlight::tick);
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(entity instanceof ServerPlayer player && source.is(DamageTypeTags.IS_FALL)
 			&& (LANDING.containsKey(player.getUUID()) || player.level().dimension() == DEEP_SPACE)));
@@ -615,6 +617,14 @@ public final class SpaceFlight {
 			// (the same world still: nothing to load, so nothing to say of it)
 			cross(player, space, through, FarShore.onward(going), now);
 			FarShore.came(player, through);
+			return;
+		}
+		Galaxy.ready(space, at, going, now);
+		Vec3 across = Galaxy.across(at, going);
+		if (across != null && Galaxy.at(across).lets(player)) {
+			// (halfway over the dark: the same sky from the other side of it)
+			cross(player, space, across, going, now);
+			Galaxy.came(player, across);
 			return;
 		}
 		if (FarShore.over(at)) {

@@ -3,6 +3,7 @@ package com.jaymospowers.power.zfighter.farshore;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.power.zfighter.SpaceFlight;
+import com.jaymospowers.power.zfighter.galaxy.Galaxy;
 import com.jaymospowers.power.zfighter.hollow.Hollow;
 import com.jaymospowers.power.zfighter.others.OtherSun;
 import com.mojang.serialization.Codec;
@@ -153,6 +154,9 @@ public final class FarShore {
 		if (together(from, to)) {
 			return to;
 		}
+		if (Galaxy.dark(from, to)) {
+			return Galaxy.steer(from, to);
+		}
 		OtherSun out = OtherSun.at(from), in = OtherSun.at(to);
 		return over(from) ? FAR : Hollow.over(from) ? Hollow.FAR : out != null ? out.far : over(to) ? NEAR : in != null ? in.near : Hollow.NEAR;
 	}
@@ -161,6 +165,9 @@ public final class FarShore {
 	public static double way(Vec3 from, Vec3 to) {
 		double far = 0.0;
 		while (!together(from, to)) {
+			if (Galaxy.dark(from, to)) {
+				return far + Galaxy.far(from, to);
+			}
 			Vec3 gate = toward(from, to);
 			far += from.distanceTo(gate);
 			Vec3 other = OtherSun.other(gate);
@@ -179,6 +186,11 @@ public final class FarShore {
 	/** Whether it's open. */
 	public static boolean open() {
 		return open;
+	}
+
+	/** Whether it's shut, as far as this side knows (the server, or a client as last told). */
+	public static boolean shut() {
+		return !open || !seen;
 	}
 
 	/** (Client) Whether it's open, as last told. */
@@ -300,10 +312,10 @@ public final class FarShore {
 		}
 	}
 
-	/** Anyone still out there with the way shut wakes at home. (Whoever flies a pod or a ship is put out by our end of it, ship and all: {@code pod.PodSpace}.) */
+	/** Anyone still out there with the way shut wakes at home, unless they flew there across the dark and can fly back ({@link Galaxy}). (Whoever flies a pod or a ship is put out by our end of it, ship and all: {@code pod.PodSpace}.) */
 	private static void sendHome(MinecraftServer server) {
 		for (ServerPlayer player : List.copyOf(server.getPlayerList().getPlayers())) {
-			if (there(player) && player.isAlive() && !player.isSpectator() && !player.isCreative() && !SpaceFlight.podded(player)) {
+			if (there(player) && !Galaxy.flew(player) && player.isAlive() && !player.isSpectator() && !player.isCreative() && !SpaceFlight.podded(player)) {
 				player.stopRiding();
 				player.teleport(player.findRespawnPositionAndUseSpawnBlock(false, TeleportTransition.DO_NOTHING));
 				player.resetFallDistance();

@@ -131,6 +131,7 @@
 			"com.jaymospowers.power.zfighter.wroth.WrothTests",
 			"com.jaymospowers.power.zfighter.others.OthersTests",
 			"com.jaymospowers.power.zfighter.others.OtherSunTests",
+			"com.jaymospowers.power.zfighter.galaxy.GalaxyTests",
 			"com.jaymospowers.power.zfighter.pangaea.PangaeaTests",
 			"com.jaymospowers.power.zfighter.pangaea.PangaeaJoinTests",
 			"com.jaymospowers.core.SilenceTests"

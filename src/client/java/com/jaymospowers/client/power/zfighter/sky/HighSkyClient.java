@@ -333,6 +333,10 @@ public final class HighSkyClient {
 		}
 		context.submitNodeCollector().submitCustomGeometry(poseStack, type, (pose, buffer) -> {
 			dome(buffer, pose, sky, alpha, deep);
+			float lit = deep ? GalaxySky.stars(camera) : 1.0F;
+			if (deep) {
+				GalaxySky.draw(buffer, pose, camera, level.getGameTime() + partial);
+			}
 			if (dark) {
 				HollowSky.galaxies(buffer, pose);
 				return;
@@ -340,18 +344,18 @@ public final class HighSkyClient {
 			if (other != null) {
 				// (each of them has its own way round of the same stars)
 				double way = 1.1 + other.ordinal() * 1.7;
-				stars(buffer, pose, (float) Math.cos(way), (float) Math.sin(way), 1.0F, 1.0F);
+				stars(buffer, pose, (float) Math.cos(way), (float) Math.sin(way), lit, lit);
 				OtherSky.sun(buffer, pose, other, camera, level.getGameTime() + partial);
 				return;
 			}
 			if (over) {
-				stars(buffer, pose, FarShoreSky.TURN_C, FarShoreSky.TURN_S, 1.0F, 1.0F);
+				stars(buffer, pose, FarShoreSky.TURN_C, FarShoreSky.TURN_S, lit, lit);
 				FarShoreSky.sky(buffer, pose, camera, level.getGameTime() + partial);
 				return;
 			}
 			if (deep) {
 				// out here nothing turns with home's day: the stars and the sun stand still
-				stars(buffer, pose, 1.0F, 0.0F, 1.0F, 1.0F);
+				stars(buffer, pose, 1.0F, 0.0F, lit, lit);
 				// the sun stands in the middle of deep space, bigger the nearer you are
 				Vec3 toSun = SpaceFlight.SUN.subtract(camera);
 				float sunScale = Mth.clamp((float) (Solar.HOME_ORBIT * Solar.SCALE / Math.max(1.0, toSun.length())), SUN_LEAST, SUN_MOST);

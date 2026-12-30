@@ -7,6 +7,7 @@ import com.jaymospowers.power.zfighter.ZFighterPatrol;
 import com.jaymospowers.power.zfighter.ZFighterRaiders;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
+import com.jaymospowers.power.zfighter.galaxy.Galaxy;
 import com.jaymospowers.power.zfighter.hollow.Hollow;
 import com.jaymospowers.power.zfighter.others.OtherSun;
 import java.util.ArrayList;
@@ -866,6 +867,7 @@ public final class PodSpace {
 		tear(player, level, guest);
 		others(player, level, guest);
 		hollow(player, level, guest);
+		dark(player, level, guest);
 		if (touch(player, level)) {
 			return Result.ARRIVED;
 		}
@@ -1499,7 +1501,7 @@ public final class PodSpace {
 		Vec3 ship = shipPos();
 		FarShore.ready(level, ship, this.tick);
 		Vec3 out = FarShore.through(ship, velocity());
-		boolean put = out == null && FarShore.over(ship) && !FarShore.open() && !player.isCreative();
+		boolean put = out == null && FarShore.over(ship) && !FarShore.open() && !player.isCreative() && !Galaxy.flew(player);
 		if (put) {
 			out = FarShore.NEAR.add(-FarShore.TEAR * 3.0, 0.0, 0.0);
 		}
@@ -1584,6 +1586,26 @@ public final class PodSpace {
 		} else {
 			course(this.to);
 		}
+	}
+
+	/** Halfway over the dark to another galaxy: on toward it, the same sky from the other side, still bound where it was. */
+	private void dark(ServerPlayer player, ServerLevel level, List<ServerPlayer> guests) {
+		Vec3 ship = shipPos();
+		Galaxy.ready(level, ship, velocity(), this.tick);
+		Vec3 out = Galaxy.across(ship, velocity());
+		if (out == null || !Galaxy.at(out).lets(player)) {
+			return;
+		}
+		put(out, velocity());
+		worldsMove();
+		for (ServerPlayer each : aboard(player, guests)) {
+			Galaxy.came(each, out);
+		}
+		if (byTear()) {
+			// (steered across by hand, away from what it was bound for)
+			byHand();
+		}
+		course(this.to);
 	}
 
 	/** The Hollow draws at a ship near it. */
