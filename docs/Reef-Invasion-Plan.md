@@ -1,0 +1,16 @@
+# The Reef King's nights
+
+Andy (2026-12-30), from his picks page "Reef King invasion picks" (Gemini's list from a comic story, ideas only; our own words, names and looks). He
+ticked all 25. It's all on top of the King, the black over our sky and the crown (`ReefKing`, `BlackShell`, `ShellNights`, `KingSeized`, `ReefCrown`).
+Reason only.
+
+**How much at once:** one more thing each night, and it gets worse the longer he's up there.
+
+Settled with it: whatever comes with his sky stops when the sky breaks; nobody he takes dies of it, animals and pets too; only near one of you, one at a
+time, to spare the Deck; no player commands, no discovery text; every one can be started by an operator with `/blackshell thing <name>`.
+
+His note on the star's host: "this can give a non solmeri their power and gravitas, and give a solmeri a new ultimate like Ea or the event horizon".
+
+## Patches
+
+1. **One thing more each night** (`ShellThings`), **light brings the drakes** (`ShellLight`), **he takes animals too** (`ShellBeasts`).

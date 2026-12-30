@@ -93,6 +93,63 @@ public final class BlackShellTests {
 		});
 	}
 
+	@GameTest
+	public void aNewThingComesBeforeAnOldOne(final GameTestHelper helper) {
+		final java.util.List<String> can = java.util.List.of("a", "b", "c", "d");
+		for (int seed = 0; seed < 20; seed++) {
+			final java.util.List<String> order = ShellThings.order(can, java.util.List.of("c", "gone", "a"), new java.util.Random(seed));
+			check(helper, order.size() == 4 && java.util.Set.of("b", "d").equals(java.util.Set.copyOf(order.subList(0, 2))), "what hasn't come yet should go first (%s)", order);
+			check(helper, "c".equals(order.get(2)) && "a".equals(order.get(3)), "then whatever was longest ago (%s)", order);
+		}
+		check(helper, ShellThings.ids().contains("beasts"), "his beasts should be one of them");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aTakenPetIsStillYours(final GameTestHelper helper) {
+		floor(helper);
+		final ServerLevel level = helper.getLevel();
+		final net.minecraft.world.entity.animal.wolf.Wolf dog = helper.spawn(EntityTypes.WOLF, new BlockPos(3, 2, 3));
+		final UUID id = UUID.randomUUID();
+		final ServerPlayer owner = FakePlayer.get(level, new GameProfile(id, "dog" + id.toString().substring(0, 8)));
+		dog.tame(owner);
+		dog.setOrderedToSit(true);
+		final double before = dog.getMaxHealth();
+		check(helper, ShellBeasts.takeable(dog) && !ShellNights.takeable(dog), "he takes a dog for an animal, not for a person");
+		Taken.take(level, dog, Taken.HOME);
+		check(helper, Taken.is(dog) && WebInhabit.isHost(dog) && !dog.isOrderedToSit(), "it should be his, and on its feet");
+		check(helper, !ShellBeasts.takeable(dog), "and not taken twice");
+		dog.hurtServer(level, level.damageSources().generic(), 10000.0F);
+		check(helper, dog.isAlive() && !Taken.is(dog) && !WebInhabit.isHost(dog), "beaten down it should be free, not dead");
+		check(helper, dog.isTame() && dog.isOwnedBy(owner), "and still its owner's");
+		check(helper, Math.abs(dog.getMaxHealth() - before) < 0.01, "with none of his strength left in it (%s, was %s)", dog.getMaxHealth(), before);
+		dog.discard();
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aBigFireDrawsHisDrakes(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		final BlockPos at = helper.absolutePos(new BlockPos(3, 1, 3));
+		final net.minecraft.world.level.chunk.LevelChunk chunk = level.getChunkAt(at);
+		final int before = ShellLight.light(level, chunk);
+		for (int x = 1; x < 5; x++) {
+			for (int z = 1; z < 5; z++) {
+				helper.setBlock(new BlockPos(x, 1, z), Blocks.NETHERRACK);
+				helper.setBlock(new BlockPos(x, 2, z), Blocks.CAMPFIRE);
+			}
+		}
+		int after = 0;
+		for (int x = 0; x < 2; x++) {
+			for (int z = 0; z < 2; z++) {
+				after = Math.max(after, ShellLight.light(level, level.getChunkAt(helper.absolutePos(new BlockPos(1 + x * 3, 2, 1 + z * 3)))));
+			}
+		}
+		check(helper, after >= ShellLight.WORTH && after > before, "a big fire should be worth coming down for (%s, was %s)", after, before);
+		check(helper, ShellLight.brightest(level, Vec3.atCenterOf(at), 16) != null, "and be found");
+		helper.succeed();
+	}
+
 	@GameTest(maxTicks = 200)
 	public void aRaiderGoesHome(final GameTestHelper helper) {
 		final ServerLevel level = helper.getLevel();

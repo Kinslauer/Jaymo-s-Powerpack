@@ -3,8 +3,10 @@ package com.jaymospowers.power.web;
 import com.jaymospowers.power.zfighter.dimmet.Dimmet;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -44,6 +46,16 @@ final class ShellCommand {
 				return ShellNights.falls(player.level(), player) ? say(c.getSource(), "His drakes are coming down (night " + ShellNights.nights(c.getSource().getServer()) + ").")
 					: fail(c.getSource(), "They found nowhere to come down.");
 			}))
+			.then(Commands.literal("thing").then(Commands.argument("which", StringArgumentType.word())
+				.suggests((c, builder) -> SharedSuggestionProvider.suggest(ShellThings.ids(), builder)).executes(c -> {
+					ServerPlayer player = c.getSource().getPlayerOrException();
+					String which = StringArgumentType.getString(c, "which");
+					if (!BlackShell.here(c.getSource().getServer()) || player.level() != c.getSource().getServer().overworld()) {
+						return fail(c.getSource(), "Stand on the Overworld with the black here (/blackshell start).");
+					}
+					return ShellThings.start(player.level(), which, player) ? say(c.getSource(), "Begun: " + which + ". It's over by itself, or in five minutes.")
+						: fail(c.getSource(), "There's no place for that here, or no such thing: " + String.join(", ", ShellThings.ids()));
+				})))
 			.then(Commands.literal("king").executes(c -> {
 				ServerPlayer player = c.getSource().getPlayerOrException();
 				return ShellNights.descends(player.level(), player.position()) ? say(c.getSource(), "He's down.") : fail(c.getSource(), "He found nowhere to stand.");
@@ -107,7 +119,7 @@ final class ShellCommand {
 		if (BlackShell.here(server)) {
 			Entity champion = ShellNights.championNow(server);
 			return say(source, String.format("%d%% of the sky is shut. Nights of it: %d%s. His champion: %s.", Math.round(BlackShell.over(server) * 100.0F), ShellNights.nights(server),
-				ShellNights.raiding() ? ", and his drakes are down now" : "", champion != null ? champion.getName().getString() : home.hasAttached(ShellNights.CHAMPION) ? "somewhere far off" : "nobody"));
+				(ShellNights.raiding() ? ", and his drakes are down now" : "") + (ShellThings.on() != null ? ", with " + ShellThings.on() : ""), champion != null ? champion.getName().getString() : home.hasAttached(ShellNights.CHAMPION) ? "somewhere far off" : "nobody"));
 		}
 		Long comes = home.getAttached(BlackShell.COMES);
 		return say(source, BlackShell.finished(server) ? "The King is finished for good."

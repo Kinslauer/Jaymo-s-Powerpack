@@ -62,7 +62,7 @@ public final class Taken {
 	/** Told of everybody cut free, and who did it (null: nobody). */
 	public static final List<BiConsumer<Mob, @Nullable ServerPlayer>> FREED = new ArrayList<>();
 
-	private static final Set<Mob> THEM = Collections.newSetFromMap(new WeakHashMap<>());
+	private static final Set<Mob> THEM = Collections.newSetFromMap(new WeakHashMap<>()), LATE = Collections.newSetFromMap(new WeakHashMap<>());
 
 	private Taken() {
 	}
@@ -75,6 +75,10 @@ public final class Taken {
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof Mob mob && (mob.hasAttached(TAKEN) || mob.hasAttached(GOES))) {
 				THEM.add(mob);
+				if (level.dimension() == net.minecraft.world.level.Level.OVERWORLD && mob.getAttachedOrElse(TAKEN, LOST) == HOME && !BlackShell.here(level.getServer())) {
+					// (the sky broke while they were somewhere far off)
+					LATE.add(mob);
+				}
 			}
 		});
 		ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
@@ -105,6 +109,7 @@ public final class Taken {
 	/** The black closes over {@code mob}: it's his now. A white one already on them he turns instead ({@link KingsWhite}). */
 	public static void take(ServerLevel level, Mob mob, int where) {
 		boolean white = whiteOn(mob);
+		ShellBeasts.loosed(mob);
 		mob.setAttached(TAKEN, where);
 		WebInhabit.inhabit(level, mob, white ? WebSymbioteStrain.WHITE : WebSymbioteStrain.BLACK);
 		THEM.add(mob);
@@ -153,6 +158,15 @@ public final class Taken {
 		}
 	}
 
+	/** The sky has broken: whoever he still has out in our own world is let go. */
+	static void letGo(ServerLevel home) {
+		for (Mob mob : new ArrayList<>(THEM)) {
+			if (mob.level() == home && mob.isAlive() && !mob.isRemoved() && mob.getAttachedOrElse(TAKEN, LOST) == HOME) {
+				free(home, mob, null);
+			}
+		}
+	}
+
 	private static ItemStack keepsake(Mob mob) {
 		return switch (mob.getRandom().nextInt(8)) {
 			case 0 -> new ItemStack(PodFuel.STAR_PIECE);
@@ -179,6 +193,10 @@ public final class Taken {
 		}
 		if (!is(mob)) {
 			THEM.remove(mob);
+			return;
+		}
+		if (LATE.remove(mob)) {
+			free(level, mob, null);
 			return;
 		}
 		if (Downed.isDowned(mob)) {

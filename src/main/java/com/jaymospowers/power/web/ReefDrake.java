@@ -196,6 +196,17 @@ public class ReefDrake extends Monster implements GeoEntity {
 		this.rest = this.random.nextInt(REST_TICKS);
 	}
 
+	/** Something brighter has drawn it off to {@code at}. */
+	void drawn(Vec3 at) {
+		this.home = at;
+	}
+
+	/** How much of the distance it sees {@code p} from: what they wear matters ({@link ReefHosts}), and under the shell whether they keep in the dark ({@link ShellLight}). */
+	private double sees(ServerLevel level, Player p) {
+		double sees = ReefHosts.sight(p);
+		return this.hasAttached(ShellNights.GOES) && level.dimension() == Level.OVERWORLD && p != this.getLastHurtByMob() ? sees * ShellLight.seen(level, p) : sees;
+	}
+
 	/** The nearest player it can see, and out in our own world anybody else in the open. */
 	private @Nullable LivingEntity foe(ServerLevel level) {
 		java.util.UUID with = this.getAttached(ReefCrown.WITH);
@@ -215,13 +226,13 @@ public class ReefDrake extends Monster implements GeoEntity {
 		if (target instanceof Mob prey && ShellNights.takeable(prey) && this.distanceTo(prey) <= SIGHT && this.stateTicks % 40 != 0) {
 			return prey;
 		}
-		if (target instanceof Player p && fair(p) && this.distanceTo(p) <= SIGHT * ReefHosts.sight(p) && (!ReefHosts.shuns(p) || p == this.getLastHurtByMob())) {
+		if (target instanceof Player p && fair(p) && this.distanceTo(p) <= SIGHT * this.sees(level, p) && (!ReefHosts.shuns(p) || p == this.getLastHurtByMob())) {
 			return target;
 		}
 		Player best = null;
 		double bestD = SIGHT * SIGHT;
 		for (Player p : level.players()) {
-			double d = p.distanceToSqr(this) / (ReefHosts.sight(p) * ReefHosts.sight(p));
+			double sees = this.sees(level, p), d = p.distanceToSqr(this) / (sees * sees);
 			if (fair(p) && !ReefHosts.shuns(p) && d < bestD && this.hasLineOfSight(p)) {
 				best = p;
 				bestD = d;

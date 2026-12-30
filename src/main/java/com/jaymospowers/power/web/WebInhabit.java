@@ -213,6 +213,13 @@ public final class WebInhabit {
 		}
 	}
 
+	private static void unboost(Mob mob, Holder<Attribute> attribute, String id) {
+		AttributeInstance instance = mob.getAttribute(attribute);
+		if (instance != null) {
+			instance.removeModifier(JaymosPowers.id(id));
+		}
+	}
+
 	private static void tick(Mob host) {
 		ServerLevel level = (ServerLevel)host.level();
 		long now = level.getGameTime();
@@ -380,6 +387,12 @@ public final class WebInhabit {
 		host.removeAttached(WebSymbioteStrains.KIND);
 		WebSymbioteStrains.oddUnmark(host);
 		HOSTS.remove(host);
+		// (and the strength it lent goes with it)
+		unboost(host, Attributes.MAX_HEALTH, "inhabit_health");
+		unboost(host, Attributes.ATTACK_DAMAGE, "inhabit_damage");
+		unboost(host, Attributes.MOVEMENT_SPEED, "inhabit_speed");
+		unboost(host, Attributes.KNOCKBACK_RESISTANCE, "inhabit_knockback");
+		host.setHealth(Math.min(host.getHealth(), host.getMaxHealth()));
 		host.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, REJECT_REEL, 1));
 		level.sendParticles(MagicFx.LIGHT, host.getX(), host.getY() + host.getBbHeight() * 0.5, host.getZ(), 12, 0.4, 0.4, 0.4, 0.02);
 	}
