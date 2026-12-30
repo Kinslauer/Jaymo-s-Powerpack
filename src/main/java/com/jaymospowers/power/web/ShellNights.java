@@ -154,6 +154,7 @@ public final class ShellNights {
 		raid = null;
 		ShellThings.over(home);
 		ShellHoles.none(server);
+		home.removeAttached(ShellShadow.LANDS);
 		Taken.letGo(home);
 		home.removeAttached(NIGHTS);
 		home.removeAttached(LAST);
@@ -183,6 +184,7 @@ public final class ShellNights {
 		long day = Math.floorDiv(clock(home), 24_000L);
 		int hour = (int) Math.floorMod(clock(home), 24_000L);
 		ShellHoles.tick(home);
+		ShellShadow.marks(home);
 		ShellThings.tick(home, raid != null || hour >= FALLS && hour < DAWN);
 		if (raid != null) {
 			run(home, raid, hour);
@@ -321,7 +323,7 @@ public final class ShellNights {
 		}
 		Vec3 to = near == null ? at : near.position();
 		double turn = home.getRandom().nextDouble() * Math.PI * 2.0;
-		BlockPos ground = ground(home, to.add(Math.cos(turn) * DOWN_AT, 0.0, Math.sin(turn) * DOWN_AT));
+		BlockPos known = ShellShadow.lands(home, to), ground = known != null ? known : ground(home, to.add(Math.cos(turn) * DOWN_AT, 0.0, Math.sin(turn) * DOWN_AT));
 		if (ground == null) {
 			ground = BlockPos.containing(to);
 		}
@@ -506,6 +508,20 @@ public final class ShellNights {
 		for (Mob mob : level.getEntitiesOfClass(Mob.class, drake.getBoundingBox().inflate(within), ShellNights::takeable)) {
 			double d = mob.distanceToSqr(drake);
 			if (d < near && level.canSeeSky(mob.blockPosition().above()) && drake.hasLineOfSight(mob)) {
+				best = mob;
+				near = d;
+			}
+		}
+		return best;
+	}
+
+	/** The nearest of the townsfolk, guards or travellers {@code from} can see, or null. */
+	static @Nullable Mob nearest(ServerLevel level, Mob from, double within) {
+		Mob best = null;
+		double near = within * within;
+		for (Mob mob : level.getEntitiesOfClass(Mob.class, from.getBoundingBox().inflate(within), ShellNights::takeable)) {
+			double d = mob.distanceToSqr(from);
+			if (d < near && from.hasLineOfSight(mob)) {
 				best = mob;
 				near = d;
 			}

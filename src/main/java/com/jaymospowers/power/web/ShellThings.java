@@ -80,6 +80,7 @@ public final class ShellThings {
 
 	static void register() {
 		add("beasts", 1, new ShellBeasts());
+		add("shadow", 2, new ShellShadow());
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			night = null;
 			now = null;
