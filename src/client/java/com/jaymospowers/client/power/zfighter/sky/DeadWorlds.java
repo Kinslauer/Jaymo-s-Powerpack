@@ -34,7 +34,7 @@ final class DeadWorlds {
 	/** Where it's broken (from its middle, share of its size), how jagged that is, and how far the piece has come away. */
 	private static final double BREAK = 0.34, JAGGED = 0.16, AWAY = 0.42;
 	/** Drawn from this far off at the most (blocks), and laid this share of the way out to the sky when it's farther than that. */
-	private static final double SEEN = 9000.0, LAID = 0.6;
+	private static final double SEEN = 9000.0, LAID = 0.6, BEFORE = 50.0;
 	private static final int PALE = 0x8A888C, DARK = 0x3A393E, INSIDE = 0x242228, RED = 0xB03020;
 
 	/** One of them: its corners (in its own size, round its middle), which piece each belongs to, how rough and light, and its way of breaking. */
@@ -48,6 +48,18 @@ final class DeadWorlds {
 
 	static void init() {
 		LevelRenderEvents.COLLECT_SUBMITS.register(DeadWorlds::draw);
+	}
+
+	/** How far off one of them is laid: inside the sky, and before the Reef when it hangs between you and it (the Reef itself is laid close in, {@code HollowSky}). */
+	private static double laid(Minecraft minecraft, Vec3 camera, Vec3 rel, double far, double radius) {
+		double at = Math.min(far, minecraft.options.getEffectiveRenderDistance() * 16.0 * LAID);
+		Vec3 reef = Hollow.REEF.subtract(camera);
+		double off = reef.length();
+		if (far >= off || at <= BEFORE) {
+			return at;
+		}
+		double apart = Math.acos(Math.clamp(rel.dot(reef) / (far * off), -1.0, 1.0));
+		return apart < Math.asin(Math.min(1.0, Hollow.REEF_RADIUS / off)) + Math.asin(Math.min(1.0, radius / far)) ? BEFORE : at;
 	}
 
 	private static Shape shape(int which) {
@@ -94,7 +106,7 @@ final class DeadWorlds {
 			}
 			Shape shape = SHAPES.computeIfAbsent(i, DeadWorlds::shape);
 			// (from far off it's laid nearer and smaller, so it's always inside the sky)
-			double at = Math.min(far, minecraft.options.getEffectiveRenderDistance() * 16.0 * LAID), size = place.r() * at / far;
+			double at = laid(minecraft, camera, rel, far, place.r()), size = place.r() * at / far;
 			Vec3 middle = rel.scale(at / far), reef = Hollow.REEF.subtract(centre).normalize();
 			context.submitNodeCollector().submitCustomGeometry(context.poseStack(), RenderTypes.entityCutout(HighSkyClient.ATLAS), (pose, buffer) -> ball(buffer, pose, shape, middle, size, reef, beat));
 		}
@@ -107,7 +119,7 @@ final class DeadWorlds {
 		if (far > SEEN || far <= Dimmet.RADIUS + 1.0 || FarShoreSky.hidden(camera, Dimmet.CENTRE, far)) {
 			return;
 		}
-		double at = Math.min(far, minecraft.options.getEffectiveRenderDistance() * 16.0 * LAID), size = Dimmet.RADIUS * at / far;
+		double at = laid(minecraft, camera, rel, far, Dimmet.RADIUS), size = Dimmet.RADIUS * at / far;
 		Vec3 middle = rel.scale(at / far), reef = Hollow.REEF.subtract(Dimmet.CENTRE).normalize();
 		int rings = LowEndMode.on() ? RINGS : RINGS * 2, pieces = LowEndMode.on() ? PIECES : PIECES * 2;
 		context.submitNodeCollector().submitCustomGeometry(context.poseStack(), RenderTypes.entityCutout(HighSkyClient.ATLAS), (pose, buffer) -> {
