@@ -11,6 +11,7 @@ import com.jaymospowers.power.zfighter.farwatch.hold.HoldPlan.Spot;
 import com.jaymospowers.power.zfighter.farwatch.hold.HoldPosts.Doing;
 import com.jaymospowers.power.zfighter.farwatch.hold.HoldPosts.Post;
 import com.jaymospowers.power.zfighter.farwatch.hold.HoldPosts.Role;
+import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -59,6 +60,8 @@ public final class HoldCrowd {
 	/** How often who's in is looked at, and how often they move (ticks); how fast they walk (blocks a tick), and how long they stop at each place. */
 	private static final int LOOKS = 10, MOVES = 2, STOPS = 120, STOPS_MORE = 280;
 	private static final double PACE = 0.11;
+	/** How fast they go when the bells ring: the Patrol to their ships, and the rest to the lamp (blocks a tick). */
+	private static final double RUNS = 0.24, HURRIES = 0.16;
 	/** They look up at somebody this near, and wait for whoever's in their way (blocks). */
 	private static final double GREETS = 5.0, WAITS = 1.6;
 	private static final int LINES = 5, COLOR = 0xFFE8E0D0;
@@ -76,9 +79,28 @@ public final class HoldCrowd {
 	private record Now(Vec3 at, float yaw, boolean walks) {
 	}
 
+	/** Somebody up from their desk because the bells are ringing: the way they go, and whether they leave at the end of it or stand there till it's quiet. */
+	private static final class Up {
+		final boolean leaves;
+		/** When the bells began; when they set out, there and then back. */
+		final int since;
+		final float yaw;
+		@Nullable CompletableFuture<List<Vec3>> asked;
+		List<Vec3> way = List.of();
+		int start;
+		boolean back;
+
+		Up(boolean leaves, int since, float yaw) {
+			this.leaves = leaves;
+			this.since = since;
+			this.yaw = yaw;
+		}
+	}
+
 	private static final class One {
 		final LivingEntity body;
 		boolean greets;
+		@Nullable Up up;
 
 		One(LivingEntity body) {
 			this.body = body;
@@ -88,6 +110,8 @@ public final class HoldCrowd {
 	private static final Map<Integer, One> HERE = new HashMap<>();
 	/** How far behind their rounds somebody is, for having waited (ticks). */
 	private static final Map<Integer, Integer> LATE = new HashMap<>();
+	/** The world that's gone whose lamp a clerk stands by, or {@link Incursion#NONE}. */
+	private static int mourned = Incursion.NONE;
 	private static @Nullable CompletableFuture<Map<Integer, Round>> asked;
 	private static @Nullable Map<Integer, Round> rounds;
 	private static boolean making;
@@ -107,9 +131,10 @@ public final class HoldCrowd {
 	static void forget() {
 		HERE.clear();
 		LATE.clear();
+		mourned = Incursion.NONE;
 	}
 
-	/** Everyone goes: nobody's there to see, or a world is falling. */
+	/** Everyone goes: nobody's there to see. */
 	public static void empty() {
 		HERE.values().forEach(HoldCrowd::goes);
 		HERE.clear();
@@ -125,8 +150,9 @@ public final class HoldCrowd {
 		return HERE.size();
 	}
 
+	/** ({@code falling}: a world is, and the Patrol are out at it.) */
 	static void tick(ServerLevel hold, int now, boolean falling) {
-		if (hold.players().isEmpty() || falling) {
+		if (hold.players().isEmpty()) {
 			if (!HERE.isEmpty()) {
 				empty();
 			}
@@ -136,10 +162,18 @@ public final class HoldCrowd {
 			return;
 		}
 		if (now % LOOKS == 0) {
-			looks(hold, now);
+			mourned = HoldLamps.out(hold.getServer());
+			looks(hold, now, falling);
 		}
 		if (now % MOVES == 0) {
-			HERE.forEach((i, one) -> moves(hold, i, one, now));
+			HERE.entrySet().removeIf(entry -> {
+				One one = entry.getValue();
+				if (one.up != null && !one.body.isRemoved()) {
+					return up(hold, entry.getKey(), one, one.up, now);
+				}
+				moves(hold, entry.getKey(), one, now);
+				return false;
+			});
 		}
 	}
 
@@ -200,6 +234,10 @@ public final class HoldCrowd {
 	/** Where whoever has post {@code i} is at {@code now}. */
 	private static Now where(int i, int now) {
 		Post post = HoldPosts.posts().get(i);
+		if (i == HoldPosts.LAMPS && mourned != Incursion.NONE) {
+			Spot by = HoldPlan.before(HoldLand.plan().niches().get(HoldLamps.lamp(mourned)));
+			return new Now(FarwatchHold.at(by), by.yaw(), false);
+		}
 		Round round = rounds == null ? null : rounds.get(i);
 		if (round == null) {
 			return new Now(FarwatchHold.at(post.at()), post.at().yaw(), false);
@@ -248,14 +286,14 @@ public final class HoldCrowd {
 	}
 
 	/** Those a player's near come in, the nearest first, and those nobody's near go. */
-	private static void looks(ServerLevel hold, int now) {
+	private static void looks(ServerLevel hold, int now, boolean falling) {
 		HERE.entrySet().removeIf(entry -> {
 			One one = entry.getValue();
 			if (one.body.isRemoved()) {
 				goes(one);
 				return true;
 			}
-			if (nearest(hold, one.body.position()) < OUT * OUT) {
+			if (nearest(hold, one.body.position()) < OUT * OUT && (!falling || one.up != null || !HoldPosts.posts().get(entry.getKey()).role().goes())) {
 				return false;
 			}
 			goes(one);
@@ -265,7 +303,7 @@ public final class HoldCrowd {
 		}
 		List<Due> due = new ArrayList<>();
 		for (int i = 0; i < HoldPosts.posts().size(); i++) {
-			if (!HERE.containsKey(i)) {
+			if (!HERE.containsKey(i) && !(falling && HoldPosts.posts().get(i).role().goes())) {
 				Now where = where(i, now);
 				double far = nearest(hold, where.at);
 				if (far < IN * IN && hold.isPositionEntityTicking(BlockPos.containing(where.at)) && Loaded.made(hold, BlockPos.containing(where.at))) {
@@ -312,12 +350,17 @@ public final class HoldCrowd {
 			if (held != null) {
 				body.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(held));
 			}
-			if (post.doing() == Doing.SITS) {
-				KingdomsCompat.call("HoldFolk", "sit", new Class<?>[] {LivingEntity.class, BlockPos.class, float.class}, null, body, BlockPos.containing(where.at), where.yaw);
-			}
+			sits(post, body);
 			HERE.put(i, new One(body));
 		} finally {
 			making = false;
+		}
+	}
+
+	/** They sit down, if theirs is a seat. */
+	private static void sits(Post post, LivingEntity body) {
+		if (post.doing() == Doing.SITS) {
+			KingdomsCompat.call("HoldFolk", "sit", new Class<?>[] {LivingEntity.class, BlockPos.class, float.class}, null, body, BlockPos.containing(FarwatchHold.at(post.at())), post.at().yaw());
 		}
 	}
 
@@ -378,6 +421,81 @@ public final class HoldCrowd {
 		}
 	}
 
+	// ---------------------------------------------------------------- the bells
+
+	/**
+	 * The bells have begun to ring: {@code world} is falling. The Patrol and the hands run for the bay, and the clerks and medics get up and go to look at its lamp till
+	 * it's quiet. (Not the Snuffers: they're wanted when it's over.)
+	 */
+	static void alarm(ServerLevel hold, int now, int world) {
+		HoldPlan plan = HoldLand.plan();
+		int[] niche = plan.niches().get(HoldLamps.lamp(world));
+		double to = Math.atan2(niche[0], -niche[2]);
+		HERE.forEach((i, one) -> {
+			Role role = HoldPosts.posts().get(i).role();
+			if (role == Role.SNUFFER || one.up != null || one.body.isRemoved()) {
+				return;
+			}
+			RandomSource random = one.body.getRandom();
+			double turn = to + (random.nextDouble() - 0.5) * 1.5, off = HoldPlan.WELL - 1.5 - random.nextDouble() * 2.0;
+			Spot end = role.goes() ? new Spot(random.nextInt(19) - 8.5, 1.0, -150.5 - random.nextInt(14), 180.0F) : new Spot(Math.sin(turn) * off, 1.0, -Math.cos(turn) * off, 0.0F);
+			Spot from = new Spot(one.body.getX(), one.body.getY() - HoldLand.BASE, one.body.getZ(), 0.0F);
+			Vec3 lamp = Vec3.atCenterOf(FarwatchHold.pos(niche[0], niche[1], niche[2])), stands = FarwatchHold.at(end);
+			Up up = new Up(role.goes(), now, yaw(stands, lamp));
+			up.asked = CompletableFuture.supplyAsync(() -> HoldWays.way(plan, from, end, false).stream().map(step -> new Vec3(step.x() + 0.5, step.y() + HoldLand.BASE, step.z() + 0.5)).toList(),
+				Util.backgroundExecutor());
+			one.up = up;
+			if (i == HoldPosts.FRONT) {
+				says(one.body, "bells", HoldLamps.name(world));
+			}
+		});
+	}
+
+	/** They run, and stand, and in the end go back to their desk. True when they've left the hold. */
+	private static boolean up(ServerLevel hold, int i, One one, Up up, int now) {
+		LivingEntity body = one.body;
+		if (up.asked != null) {
+			if (!up.asked.isDone()) {
+				return false;
+			}
+			up.way = up.asked.isCompletedExceptionally() ? List.of() : up.asked.join();
+			up.asked = null;
+			up.start = now;
+			if (up.way.isEmpty()) {
+				// (no way from where they are: they stay where they are)
+				one.up = null;
+				LATE.merge(i, now - up.since, Integer::sum);
+				return false;
+			}
+			KingdomsCompat.call("HoldFolk", "stand", new Class<?>[] {LivingEntity.class}, null, body);
+		}
+		Now at = along(up.way, (now - up.start) * (up.back ? PACE : up.leaves ? RUNS : HURRIES));
+		body.setPos(at.at.x, at.at.y, at.at.z);
+		float yaw = Mth.rotLerp(0.3F, body.getYRot(), at.walks || up.back ? at.yaw : up.yaw);
+		body.setYRot(yaw);
+		body.setYBodyRot(yaw);
+		body.setYHeadRot(yaw);
+		body.setXRot(at.walks || up.back ? 0.0F : -12.0F);
+		if (at.walks) {
+			return false;
+		}
+		if (up.leaves) {
+			goes(one);
+			return true;
+		}
+		if (up.back) {
+			// (their round goes on from where the bells broke into it)
+			one.up = null;
+			LATE.merge(i, now - up.since, Integer::sum);
+			sits(HoldPosts.posts().get(i), body);
+		} else if (now - up.since > HoldLamps.RINGS + i % 7 * 20) {
+			up.back = true;
+			up.start = now;
+			up.way = up.way.reversed();
+		}
+		return false;
+	}
+
 	/** Their head turns to {@code player}, as far as a neck goes. */
 	private static void looksAt(LivingEntity body, ServerPlayer player, float yaw) {
 		Vec3 eyes = player.getEyePosition().subtract(body.getEyePosition());
@@ -409,8 +527,8 @@ public final class HoldCrowd {
 
 	// ---------------------------------------------------------------- talk
 
-	private static void says(LivingEntity body, String line) {
-		ZFighterKingdoms.say(body, Component.translatable(KEY + line), COLOR, 16.0);
+	private static void says(LivingEntity body, String line, Object... about) {
+		ZFighterKingdoms.say(body, Component.translatable(KEY + line, about), COLOR, 16.0);
 	}
 
 	/** {@code player} talks to {@code npc}: a word about their work, and at the front desk, where to. False if they aren't one of them. */
@@ -422,6 +540,8 @@ public final class HoldCrowd {
 			if (entry.getValue().body == npc) {
 				if (entry.getKey() == HoldPosts.FRONT) {
 					HoldGuide.ask(player);
+				} else if (entry.getKey() == HoldPosts.LAMPS) {
+					says(npc, mourned == Incursion.NONE ? "lamps." + npc.getRandom().nextInt(3) : "mourns." + npc.getRandom().nextInt(3), mourned == Incursion.NONE ? "" : HoldLamps.name(mourned));
 				} else {
 					Role role = HoldPosts.posts().get(entry.getKey()).role();
 					says(npc, (role.rank >= 0 ? "patrol" : role.clothes) + "." + npc.getRandom().nextInt(LINES));
