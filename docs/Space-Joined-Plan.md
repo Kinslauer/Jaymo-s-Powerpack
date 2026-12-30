@@ -34,3 +34,5 @@ same planets, ships and trouble; pods pay fuel for lift-off and boost only.
    near (`Outer#KNOWN`), then on the star map. Courses 500 on go to a galaxy, 1000 on to one of these worlds.
 4. **Giants and strange worlds** (`outer/OddLand`, `OuterAir`): five gas giants (islands afloat, the dark floor, pressure, diamonds, rising
    air), each with its own colours, rock and biome, and seven strange worlds. In the same level, after the first seventeen.
+5. **Weather** (`outer/OuterWeather`): by the clock alone, so both sides and both players have the same; a spell in about half the spans of
+   9,000 ticks. Heat goes through `breath/Heat`, cold through `breath/BreathCompat`. Op tests: `/uncharted go|weather|find`.

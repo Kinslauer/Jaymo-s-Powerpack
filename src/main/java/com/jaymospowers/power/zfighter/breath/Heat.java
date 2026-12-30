@@ -102,9 +102,9 @@ public final class Heat {
 		}
 	}
 
-	/** On Cinder, or on its piece of the joined land, or by the star in the Black Reef's belly. */
+	/** On Cinder, or on its piece of the joined land, or by the star in the Black Reef's belly, or out in the heat of an uncharted world. */
 	private static boolean there(ServerPlayer player, ServerLevel cinder) {
-		return player.level() == cinder || com.jaymospowers.power.web.reef.ReefLand.hot(player) || com.jaymospowers.power.zfighter.pangaea.PangaeaRules.on(player, cinder.dimension());
+		return player.level() == cinder || com.jaymospowers.power.web.reef.ReefLand.hot(player) || com.jaymospowers.power.zfighter.outer.OuterWeather.hot(player) || com.jaymospowers.power.zfighter.pangaea.PangaeaRules.on(player, cinder.dimension());
 	}
 
 	/** Holding something cool, or eating it right now. */
