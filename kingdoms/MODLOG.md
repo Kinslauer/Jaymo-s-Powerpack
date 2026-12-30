@@ -32508,3 +32508,12 @@ When a stripped world hangs over the Overworld, townsfolk asked whether anyone l
 ## 0.27.69 (2026-12-30): Wreath Suit: the mask (#4496)
 
 - The Wreath Suit's description says how to take its new mask off (it comes with Powers).
+
+## 0.27.70 (2026-12-30): Wreath Suit: the mask (#4496)
+
+- The Wreath Suit's description says how to take its new mask off (it comes with Powers).
+
+## 0.27.71 (2026-12-30): Three more powers on a wreath's skill bar (#4498)
+
+- Light Bolts, Shield of Light and Slip Aside, with any sigil wreath (they come with Powers).
+- Built; not played.
