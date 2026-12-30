@@ -41,3 +41,7 @@ same planets, ships and trouble; pods pay fuel for lift-off and boost only.
 7. **Trader ships** (`outer/OuterShips`, `OuterCrews`, client `pod/TraderShips`): twenty, two to a people, on routes worked out from the game's
    time alone; a ship that waits for somebody is only late, and how late is all that's sent (`OuterShips.Late`). The trader is a real one of
    their people, put out while somebody's near. Shapes: `tools/gen_outer_ships.py`. Op test: `/uncharted ship <ship>`.
+8. **Trouble** (`outer/OuterTrouble`, `OuterTroubles`, `pod/OutlawShips`): distress calls (one in four a lure), hijacked trader ships, wanted
+   outlaws and fresh wrecks, two to a galaxy with somebody out in it. Courses 2000 on, on the glass and the star map (`SpacePlaces#only`).
+   Whoever comes in a ship meets the outlaws in theirs, anybody else meets them in person. `RESCUES` counts who has helped, for the law.
+   Op test: `/uncharted trouble distress|hijack|outlaw|wreck`.

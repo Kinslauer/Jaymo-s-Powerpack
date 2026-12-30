@@ -54,6 +54,10 @@ public final class OuterCrews {
 	/** When each ship was last talked with, and till when it won't wait. */
 	private static final long[] TALKED = new long[OuterShips.ALL.size()], WON_T = new long[OuterShips.ALL.size()];
 	private static final Set<UUID> TOLD = new HashSet<>();
+	/** The ships that outlaws have hold of ({@link OuterTroubles}), and whom each that was freed has to thank. */
+	private static final boolean[] HELD = new boolean[OuterShips.ALL.size()];
+	private static final Map<Integer, UUID> OWES = new HashMap<>();
+	private static boolean changed;
 
 	private OuterCrews() {
 	}
@@ -69,6 +73,8 @@ public final class OuterCrews {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			CREWS.clear();
 			TOLD.clear();
+			OWES.clear();
+			java.util.Arrays.fill(HELD, false);
 			OuterShips.SERVER.clear();
 			java.util.Arrays.fill(TALKED, 0L);
 			java.util.Arrays.fill(WON_T, 0L);
@@ -82,7 +88,6 @@ public final class OuterCrews {
 
 	private static void tick(ServerLevel space) {
 		TOLD.removeIf(id -> !(space.getPlayerByUUID(id) instanceof ServerPlayer));
-		boolean changed = false;
 		long now = space.getGameTime();
 		if (now % 5 == 0 && (!space.players().isEmpty() || !CREWS.isEmpty())) {
 			for (Ship ship : OuterShips.ALL) {
@@ -99,6 +104,7 @@ public final class OuterCrews {
 				ServerPlayNetworking.send(player, late);
 			}
 		}
+		changed = false;
 	}
 
 	private static @Nullable ServerPlayer nearest(ServerLevel space, Vec3 at, double range) {
@@ -118,6 +124,9 @@ public final class OuterCrews {
 	private static boolean waits(ServerLevel space, Ship ship, long now) {
 		OuterShips.Timetable times = OuterShips.SERVER;
 		int n = ship.number();
+		if (HELD[n]) {
+			return false;
+		}
 		Where where = times.at(ship, now);
 		if (times.since[n] < 0L) {
 			if (!where.there() || now < WON_T[n] || nearest(space, where.at(), WAITS) == null) {
@@ -224,6 +233,34 @@ public final class OuterCrews {
 		out.folk.setPos(player.position().add(out.off));
 		player.level().playSound(null, player.blockPosition(), SoundEvents.LEAD_TIED, SoundSource.NEUTRAL, 1.0F, 1.0F);
 		OuterFolkTalk.talk(player, out.folk);
+	}
+
+	/** Outlaws have hold of {@code ship}, or have it no longer: it stays where it is meanwhile, with nobody on the board. */
+	static void held(Ship ship, boolean held, long now) {
+		int n = ship.number();
+		if (HELD[n] == held) {
+			return;
+		}
+		HELD[n] = held;
+		TALKED[n] = now;
+		if (OuterShips.SERVER.since[n] < 0L) {
+			OuterShips.SERVER.since[n] = now;
+		}
+		Out out = held ? CREWS.remove(n) : null;
+		if (out != null) {
+			out.folk.discard();
+		}
+		changed = true;
+	}
+
+	/** {@code ship} has {@code player} to thank. */
+	static void owes(Ship ship, ServerPlayer player) {
+		OWES.put(ship.number(), player.getUUID());
+	}
+
+	/** Whether {@code ship} had {@code player} to thank, and now has. */
+	static boolean thanks(Ship ship, ServerPlayer player) {
+		return OWES.remove(ship.number(), player.getUUID());
 	}
 
 	/** Which ship {@code folk} is off, or null for somebody of a town. */

@@ -1245,7 +1245,12 @@ public final class ZFighterPatrol {
 			if (PatrolPost.desk(man)) {
 				// the duty sergeant: what's on the board, and a lift down
 				options.add(0, ZFighterNpcs.Option.of("talk.jaymospowers.patrol.opt.board", com.jaymospowers.past.Cases.may(player), () -> com.jaymospowers.past.CaseRoom.open(player)));
-				options.add(1, ZFighterNpcs.Option.of("talk.jaymospowers.patrol.opt.down", !PatrolRides.riding(player), () -> {
+				options.add(1, ZFighterNpcs.Option.of("talk.jaymospowers.patrol.opt.trouble", true, () -> {
+					net.minecraft.network.chat.MutableComponent out = Component.translatable("talk.jaymospowers.patrol.trouble");
+					com.jaymospowers.power.zfighter.outer.OuterTroubles.board(player).forEach(one -> out.append("\n").append(one));
+					ZFighterNpcs.ask(player, man, out, List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back)));
+				}));
+				options.add(2, ZFighterNpcs.Option.of("talk.jaymospowers.patrol.opt.down", !PatrolRides.riding(player), () -> {
 					if (PatrolStart.waiting(player)) {
 						PatrolStart.goes(player, man);
 						return;

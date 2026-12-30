@@ -10,6 +10,8 @@ import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.galaxy.Galaxy;
 import com.jaymospowers.power.zfighter.hollow.Hollow;
 import com.jaymospowers.power.zfighter.outer.OuterCrews;
+import com.jaymospowers.power.zfighter.outer.OuterTrouble;
+import com.jaymospowers.power.zfighter.outer.OuterTroubles;
 import com.jaymospowers.power.zfighter.outer.OuterWorld;
 import com.jaymospowers.power.zfighter.others.OtherSun;
 import java.util.ArrayList;
@@ -192,7 +194,7 @@ public final class PodSpace {
 		N_MAW = 18, N_HULL_LOW = 20, N_OFF_COURSE = 21, N_COURSE = 22, N_DRINK = 23, N_HOT = 24, N_DRY = 25,
 		N_JUMP_AIM = 26, N_JUMP_BLOCKED = 27, N_JUMP_NEAR = 28, N_JUMP_FUEL = 29, N_JUMPED = 30, N_SNARED = 31, N_FREE = 32, N_DROPPED = 33, N_TOGETHER = 34,
 		N_TOO_FAST = 35, N_ADRIFT = 36, N_CONVOY = 37, N_AMBUSH = 38, N_RESCUED = 39, N_CONVOY_SAVED = 40, N_CONVOY_LOST = 41, N_THERE = 42, N_STOP = 43, N_PAD = 44, N_BENT = 45, N_TORN = 46,
-		N_PATROL = 47, N_PATROL_AFTER = 48, N_LINER = 49, N_LINER_BROKEN = 50, N_RAID_SHIP = 51, N_BATTERED = 52, N_BREACH = 53, N_BOARD = 54, N_POD_COMING = 55, N_BOARDED = 56, N_ALONGSIDE = 57, N_CRY = 58, N_CRY_FOUND = 59, N_RAM = 60, N_AUTO_TO = 61, N_TRADER = 62, N_ASKED = 63;
+		N_PATROL = 47, N_PATROL_AFTER = 48, N_LINER = 49, N_LINER_BROKEN = 50, N_RAID_SHIP = 51, N_BATTERED = 52, N_BREACH = 53, N_BOARD = 54, N_POD_COMING = 55, N_BOARDED = 56, N_ALONGSIDE = 57, N_CRY = 58, N_CRY_FOUND = 59, N_RAM = 60, N_AUTO_TO = 61, N_TRADER = 62, N_ASKED = 63, N_TROUBLE = 64, N_WRECKED = 68, N_CALLED = 69;
 	/** The sun's mark among the worlds in the way (a world's index otherwise): it bounces the pod off as a world does. */
 	public static final int SUN_ORE = -2;
 
@@ -580,7 +582,7 @@ public final class PodSpace {
 	/** Whose ores the rocks by the course hold. */
 	private int oreAhead() {
 		OuterWorld outer = OuterWorld.of(this.to);
-		return outer != null ? outer.kind.like : SpacePlaces.galaxy(this.to) != null ? ZFighterSpace.HOME_INDEX : SpacePlaces.is(this.to) ? SpacePlaces.at(this.to).ore() : SpacePlaces.post(this.to) ? this.to - SpacePlaces.POSTS : this.to;
+		return outer != null ? outer.kind.like : SpacePlaces.galaxy(this.to) != null || OuterTrouble.is(this.to) ? ZFighterSpace.HOME_INDEX : SpacePlaces.is(this.to) ? SpacePlaces.at(this.to).ore() : SpacePlaces.post(this.to) ? this.to - SpacePlaces.POSTS : this.to;
 	}
 
 	/** Whether the engine burns this tick, and whether it is boosted. */
@@ -931,6 +933,22 @@ public final class PodSpace {
 			}
 		}
 		trader(player, level, in);
+		if (OuterTroubles.wreck(shipPos()) != null) {
+			this.flags |= PodFlight.F_CAN_DOCK;
+			if (in.tool() && this.ship.speed() <= DOCK_SPEED) {
+				OuterTroubles.through(player, shipPos());
+			} else if (this.tick >= this.nextHint) {
+				notice(N_WRECKED, 0);
+				this.nextHint = this.tick + 200;
+			}
+		}
+		if (this.tick % 40 == 0) {
+			OuterTrouble trouble = OuterTroubles.heard(player);
+			if (trouble != null) {
+				notice(N_TROUBLE + trouble.what().ordinal(), 0);
+				level.playSound(null, this.px, this.py, this.pz, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.AMBIENT, 1.4F, 0.6F);
+			}
+		}
 		com.jaymospowers.power.zfighter.parthenon.Parthenon.Star star = com.jaymospowers.power.zfighter.parthenon.Parthenon.now();
 		Vec3 plates = pod.walked() || !star.holds() ? null : com.jaymospowers.power.zfighter.parthenon.Parthenon.centre(star);
 		if (plates != null && plates.distanceTo(shipPos()) - star.radius() <= DOCK_RANGE) {
@@ -983,7 +1001,8 @@ public final class PodSpace {
 	/** By a trader's ship that waits for you ({@link OuterCrews}): slow, and the tool key has its trader come over. Once a press. */
 	private void trader(ServerPlayer player, ServerLevel level, Stick in) {
 		com.jaymospowers.power.zfighter.outer.OuterShips.Ship by = OuterCrews.by(level, shipPos());
-		if (by == null) {
+		boolean calls = by == null && OuterTroubles.calls(shipPos());
+		if (by == null && !calls) {
 			this.asked = in.tool();
 			return;
 		}
@@ -994,13 +1013,17 @@ public final class PodSpace {
 				// (the engines are cut while they're over, or you'd slide away from them)
 				this.ship.vx = this.ship.vy = this.ship.vz = 0.0;
 				notice(N_ASKED, 0);
-				OuterCrews.ask(player, by);
+				if (calls) {
+					OuterTroubles.ask(player, shipPos());
+				} else {
+					OuterCrews.ask(player, by);
+				}
 			}
 			return;
 		}
 		this.asked &= in.tool();
 		if (this.tick >= this.nextHint) {
-			notice(N_TRADER, 0);
+			notice(calls ? N_CALLED : N_TRADER, 0);
 			this.nextHint = this.tick + 300;
 		}
 	}
@@ -1410,7 +1433,7 @@ public final class PodSpace {
 			this.docking = this.to;
 			return;
 		}
-		if (this.auto && (SpacePlaces.is(this.to) || SpacePlaces.galaxy(this.to) != null) && toWorldAhead() < 4.0) {
+		if (this.auto && SpacePlaces.only(this.to) && toWorldAhead() < 4.0) {
 			this.auto = false;
 			this.resting = REST;
 			notice(N_THERE, this.to + 1);

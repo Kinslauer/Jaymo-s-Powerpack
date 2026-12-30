@@ -14,7 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
-/** For trying the {@link OuterWorld}s out (operators): {@code /uncharted go <world>}, {@code weather <spell>}, {@code ship <ship>}, {@code find}. */
+/** For trying the {@link OuterWorld}s out (operators): {@code /uncharted go <world>}, {@code weather <spell>}, {@code ship <ship>}, {@code trouble <what>}, {@code find}. */
 final class OuterCommand {
 	private OuterCommand() {
 	}
@@ -31,6 +31,9 @@ final class OuterCommand {
 			.then(Commands.literal("ship").then(Commands.argument("ship", StringArgumentType.word())
 				.suggests((c, b) -> SharedSuggestionProvider.suggest(OuterShips.ALL.stream().map(OuterShips.Ship::key), b))
 				.executes(c -> ship(c.getSource(), StringArgumentType.getString(c, "ship")))))
+			.then(Commands.literal("trouble").then(Commands.argument("what", StringArgumentType.word())
+				.suggests((c, b) -> SharedSuggestionProvider.suggest(Arrays.stream(OuterTrouble.What.values()).map(OuterTrouble.What::key), b))
+				.executes(c -> trouble(c.getSource(), StringArgumentType.getString(c, "what")))))
 			.then(Commands.literal("find").executes(c -> {
 				ServerPlayer player = c.getSource().getPlayerOrException();
 				for (OuterWorld world : OuterWorld.values()) {
@@ -66,6 +69,20 @@ final class OuterCommand {
 			}
 		}
 		source.sendFailure(Component.literal("No such ship: " + key));
+		return 0;
+	}
+
+	/** Some trouble, a little way off whoever's out in deep space. */
+	private static int trouble(CommandSourceStack source, String key) throws CommandSyntaxException {
+		ServerPlayer player = source.getPlayerOrException();
+		for (OuterTrouble.What what : OuterTrouble.What.values()) {
+			if (what.key().equals(key) && player.level().dimension() == SpaceFlight.DEEP_SPACE) {
+				OuterTrouble one = OuterTroubles.make(player.level(), player.position(), what, player.level().getGameTime());
+				source.sendSuccess(() -> one == null ? Component.literal("No room for it here") : one.title().copy().append(" " + (int) one.at().distanceTo(player.position())), false);
+				return one == null ? 0 : 1;
+			}
+		}
+		source.sendFailure(Component.literal("Only out in deep space, or no such trouble: " + key));
 		return 0;
 	}
 

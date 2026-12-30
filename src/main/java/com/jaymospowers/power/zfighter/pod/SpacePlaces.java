@@ -7,6 +7,7 @@ import com.jaymospowers.power.zfighter.galaxy.Galaxy;
 import com.jaymospowers.power.zfighter.hollow.Hollow;
 import com.jaymospowers.power.zfighter.others.OtherSun;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
+import com.jaymospowers.power.zfighter.outer.OuterTrouble;
 import com.jaymospowers.power.zfighter.parthenon.Parthenon;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.mojang.serialization.Codec;
@@ -219,17 +220,25 @@ public final class SpacePlaces {
 	/** The middle of course {@code index}: a world, a place or a post (null for a world that isn't out there). */
 	public static @Nullable Vec3 centre(int index) {
 		Galaxy galaxy = galaxy(index);
-		return galaxy != null ? galaxy.centre() : index == STAR ? Parthenon.centre(Parthenon.now()) : falls(index) ? Incursion.centre(Incursion.now(under(index))) : post(index) ? PodSpace.postAt(index - POSTS) : is(index) ? at(index).centre() : SpaceFlight.centre(index);
+		return OuterTrouble.is(index) ? OuterTrouble.centre(index) : galaxy != null ? galaxy.centre() : index == STAR ? Parthenon.centre(Parthenon.now()) : falls(index) ? Incursion.centre(Incursion.now(under(index))) : post(index) ? PodSpace.postAt(index - POSTS) : is(index) ? at(index).centre() : SpaceFlight.centre(index);
 	}
+
+	/** Whether there's nothing at course {@code index} to land on or dock with: the ship comes near and stops. */
+	public static boolean only(int index) {
+		return is(index) || galaxy(index) != null || OuterTrouble.is(index);
+	}
+
+	/** How big some trouble is (a ship, about). */
+	private static final double TROUBLE_R = 14.0;
 
 	/** How big course {@code index} is, itself (blocks). */
 	public static double size(int index) {
-		return index == STAR ? Parthenon.now().radius() : falls(index) ? Incursion.now(under(index)).radius() : post(index) ? PodSpace.POST_R : is(index) ? at(index).r() : SpaceFlight.size(index);
+		return OuterTrouble.is(index) ? TROUBLE_R : index == STAR ? Parthenon.now().radius() : falls(index) ? Incursion.now(under(index)).radius() : post(index) ? PodSpace.POST_R : is(index) ? at(index).r() : SpaceFlight.size(index);
 	}
 
 	/** How far from its middle course {@code index} is reached (blocks): a world's air, or as near anything else as a ship stops. */
 	static double reach(int index) {
-		return galaxy(index) != null ? Galaxy.EDGE - 900.0 : post(index) ? PodSpace.POST_R + 25.0 : is(index) ? at(index).stand() : SpaceFlight.size(index);
+		return OuterTrouble.is(index) ? TROUBLE_R * 2.0 : galaxy(index) != null ? Galaxy.EDGE - 900.0 : post(index) ? PodSpace.POST_R + 25.0 : is(index) ? at(index).stand() : SpaceFlight.size(index);
 	}
 
 	/** The places {@code player} has marked on the glass, a bit each: those they've been near, and the ways out that anyone can see. */

@@ -87,6 +87,20 @@ public final class OuterFolkTalk {
 	}
 
 	static void talk(ServerPlayer player, OuterFolk npc) {
+		if (OuterTroubles.talk(player, npc)) {
+			return;
+		}
+		OuterShips.Ship ship = OuterCrews.ship(npc);
+		if (ship != null && OuterCrews.thanks(ship, player)) {
+			// (they had outlaws aboard till a moment ago)
+			OuterFolks.forgiven(player, npc.people());
+			for (int i = 0; i < 3; i++) {
+				OuterTroubles.gift(player, npc.people(), ship.number() + i);
+			}
+			KingdomsMoney.pay(player, KingdomsMoney.worth(OuterTroubles.FREED));
+			menu(player, npc, Component.translatable(KEY + "freed"));
+			return;
+		}
 		if (OuterFolks.cross(player, npc.people())) {
 			ZFighterNpcs.ask(player, npc, line(npc, "cross"), List.of());
 			return;
@@ -215,15 +229,7 @@ public final class OuterFolkTalk {
 				if (npc != null && !npc.isAlive() || player.getInventory().countItem(goods.getItem()) < one.many) {
 					return;
 				}
-				int left = one.many;
-				for (int slot = 0; slot < player.getInventory().getContainerSize() && left > 0; slot++) {
-					ItemStack held = player.getInventory().getItem(slot);
-					if (held.is(goods.getItem())) {
-						int takes = Math.min(left, held.getCount());
-						held.shrink(takes);
-						left -= takes;
-					}
-				}
+				takes(player, goods.getItem(), one.many);
 				Map<String, Long> all = new HashMap<>(player.getAttachedOrElse(TOLD, Map.of()));
 				all.put(key, today * 100 + sold + 1);
 				player.setAttached(TOLD, Map.copyOf(all));
@@ -234,6 +240,23 @@ public final class OuterFolkTalk {
 		}
 		options.add(ZFighterNpcs.Option.of(KEY + "opt.back", true, back));
 		return options;
+	}
+
+	/** Takes {@code many} of {@code item} out of {@code player}'s pack; false, and nothing taken, if they haven't them. */
+	static boolean takes(ServerPlayer player, net.minecraft.world.item.Item item, int many) {
+		if (player.getInventory().countItem(item) < many) {
+			return false;
+		}
+		int left = many;
+		for (int slot = 0; slot < player.getInventory().getContainerSize() && left > 0; slot++) {
+			ItemStack held = player.getInventory().getItem(slot);
+			if (held.is(item)) {
+				int takes = Math.min(left, held.getCount());
+				held.shrink(takes);
+				left -= takes;
+			}
+		}
+		return true;
 	}
 
 	private static void mends(ServerPlayer player, OuterFolk npc) {
