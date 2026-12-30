@@ -80,6 +80,12 @@ public final class SparedEnd {
 		return !end(level).isEmpty();
 	}
 
+	/** Called by Powers (by name): whether the war there is settled, one way or another. Nothing falls on that world before it is. */
+	public static boolean settled(net.minecraft.server.MinecraftServer server) {
+		ServerLevel level = Spared.level(server);
+		return level != null && over(level);
+	}
+
 	/** Whether the two in charge are waiting at the field for somebody to say how it ends. */
 	static boolean waiting(ServerLevel level) {
 		return SparedFaces.stage(level) == SparedFaces.OVER && !over(level);
