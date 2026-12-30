@@ -2,7 +2,6 @@ package com.jaymospowers.power.zfighter;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.compat.KingdomsCompat;
-import com.jaymospowers.core.gifted.Gifted;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.UUID;
@@ -211,7 +210,8 @@ public final class PatrolLaw {
 			man.setAttached(ZFighterPatrol.VISIT, new ZFighterPatrol.Visit(man.blockPosition(), Long.MAX_VALUE, ZFighterPatrol.Cause.PARTNER,
 				java.util.Optional.of(player.getUUID())));
 			ZFighterPatrol.setRank(man, PARTNER_RANK);
-			Gifted.give(man, "zfighter", Gifted.BOLD, true, true);
+			// (an Officer has no gift: his baton, see PatrolBaton)
+			ZFighterPatrol.armed(man);
 		}
 		return man;
 	}
