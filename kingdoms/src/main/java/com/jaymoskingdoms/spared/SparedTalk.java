@@ -32,6 +32,7 @@ public final class SparedTalk {
 	public static void talk(ServerPlayer player, LivingEntity speaker) {
 		Post post = SparedFolk.post(speaker);
 		if (post == null || !(speaker.level() instanceof ServerLevel level)) {
+			SparedPrison.talk(player, speaker);
 			return;
 		}
 		Standing now = SparedBook.of(player);
@@ -86,6 +87,10 @@ public final class SparedTalk {
 	}
 
 	private static void line(ServerLevel level, ServerPlayer player, LivingEntity speaker, Post post) {
+		if (post.id().startsWith("freed_")) {
+			tell(level, player, speaker, "prison." + post.id().substring(6) + ".after");
+			return;
+		}
 		tell(level, player, speaker, post.role().name().toLowerCase(java.util.Locale.ROOT) + "." + Math.floorMod(speaker.getUUID().hashCode() + SparedLaw.day(level), 4));
 	}
 

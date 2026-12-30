@@ -81,6 +81,7 @@ public final class PowersCompat {
 				(java.util.List<java.util.function.BiPredicate<net.minecraft.server.level.ServerPlayer, net.minecraft.core.BlockPos>>) Class
 					.forName("com.jaymospowers.gear.LastShot").getField("LOCKS").get(null);
 			locks.add(StoryHard::shotLoose);
+			locks.add(com.jaymoskingdoms.spared.SparedPrison::shot);
 		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
 			// (no Powers, or an older one without it)
 		}
@@ -1821,6 +1822,19 @@ public final class PowersCompat {
 			return silence != null && (boolean)silence.invoke(who);
 		} catch (Throwable e) {
 			JaymosKingdoms.LOGGER.debug("Powers' silence failed: {}", e.toString());
+			return false;
+		}
+	}
+
+	/** Ends a silence. Whether there was any to end; false without Powers. */
+	public static boolean unsilence(LivingEntity who) {
+		if (!silenced(who)) {
+			return false;
+		}
+		try {
+			return (boolean) Class.forName("com.jaymospowers.core.Silence").getMethod("cure", LivingEntity.class).invoke(null, who);
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.debug("Powers' silence couldn't be ended: {}", e.toString());
 			return false;
 		}
 	}

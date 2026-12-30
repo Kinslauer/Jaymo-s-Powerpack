@@ -280,6 +280,7 @@ public final class SparedFolk {
 		all.addAll(SparedParley.posts(level));
 		SparedFaces.posts(level, all);
 		SparedEnd.posts(level, all);
+		SparedPrison.posts(level, all);
 		for (ServerPlayer player : level.players()) {
 			// (the other you: on the side you didn't join)
 			Side side = SparedBook.of(player).side;
