@@ -37,6 +37,7 @@ final class OuterCommand {
 			.then(Commands.literal("beast").then(Commands.argument("kind", StringArgumentType.word())
 				.suggests((c, b) -> SharedSuggestionProvider.suggest(Arrays.stream(OuterBeast.Kind.values()).map(kind -> kind.key), b))
 				.executes(c -> beast(c.getSource(), StringArgumentType.getString(c, "kind")))))
+			.then(Commands.literal("raiders").executes(c -> com.jaymospowers.power.zfighter.pod.SpaceSolo.raidersNow(c.getSource().getPlayerOrException(), 2) ? 1 : 0))
 			.then(Commands.literal("mind").executes(c -> OuterMinds.comes(c.getSource().getPlayerOrException()) == null ? 0 : 1))
 			.then(Commands.literal("find").executes(c -> {
 				ServerPlayer player = c.getSource().getPlayerOrException();

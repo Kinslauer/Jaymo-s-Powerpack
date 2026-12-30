@@ -133,7 +133,7 @@ final class RaidShips {
 	}
 
 	/** Whether {@code at} is close by a world (she keeps out in the dark). */
-	private static boolean byWorld(Vec3 at) {
+	static boolean byWorld(Vec3 at) {
 		for (int index : PodSpace.WORLDS) {
 			Vec3 centre = SpaceFlight.centre(index);
 			if (centre != null && centre.distanceTo(at) - SpaceFlight.size(index) < FROM * 0.4) {
@@ -156,7 +156,7 @@ final class RaidShips {
 	// ---------------------------------------------------------------- under way
 
 	private void flying(ServerLevel space, SpaceBody b) {
-		PodSpace ship = this.field.nearest(b.pos(), LOSES);
+		Afloat ship = this.field.foe(b.pos(), LOSES);
 		if (ship == null) {
 			SpaceFlyer.go(b, SpaceFlyer.nose(b), SPEED * 0.6);
 			if (++b.lost > LOSES_AFTER) {
@@ -176,9 +176,9 @@ final class RaidShips {
 			this.field.shoot(space, b, ship.shipPos(), ship.velocity(), d, false);
 			b.wait = WAIT;
 		}
-		if (ship.built() != null && d < SENDS_AT && ++b.progress >= SENDS_EVERY) {
+		if (ship instanceof PodSpace pilot && pilot.built() != null && d < SENDS_AT && ++b.progress >= SENDS_EVERY) {
 			b.progress = 0;
-			send(space, b, ship);
+			send(space, b, pilot);
 		}
 		if (b.built == null && d < BUILT) {
 			build(space, b);
@@ -242,7 +242,7 @@ final class RaidShips {
 
 	/** One tick of a breaching pod. */
 	void breacher(ServerLevel space, SpaceBody b) {
-		PodSpace ship = b.after;
+		PodSpace ship = b.after instanceof PodSpace pilot ? pilot : null;
 		b.x += b.vx;
 		b.y += b.vy;
 		b.z += b.vz;

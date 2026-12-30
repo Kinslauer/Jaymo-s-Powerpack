@@ -112,6 +112,14 @@ final class SpaceTraffic {
 					ship.notice(PodSpace.N_PATROL_AFTER, 0);
 				}
 			}
+			for (SpaceSolo solo : this.field.solos) {
+				if (ZFighterPatrol.wanted(solo.player) && this.field.random.nextFloat() < WANTED_FOUND && this.hunting(solo) == 0) {
+					Vec3 from = off(solo.shipPos(), FROM);
+					for (int i = 0; i < CUTTERS; i++) {
+						cutter(from.add(i * 40.0, 0.0, 0.0)).after = solo;
+					}
+				}
+			}
 		}
 		if (now % 20 == 0) {
 			crossing(space);
@@ -122,7 +130,7 @@ final class SpaceTraffic {
 		}
 	}
 
-	private int hunting(PodSpace ship) {
+	private int hunting(Afloat ship) {
 		int n = 0;
 		for (SpaceBody b : this.field.bodies) {
 			n += b.kind == PodFlight.CUTTER && b.after == ship && !b.done ? 1 : 0;
@@ -135,14 +143,18 @@ final class SpaceTraffic {
 	void cutter(ServerLevel space, SpaceBody b) {
 		if (b.after != null) {
 			// after somebody they want
-			if (!this.field.ships.contains(b.after) || b.after.shipPos().distanceTo(b.pos()) > PodSpace.LOSE_RANGE) {
+			if (!this.field.out(b.after) || b.after.shipPos().distanceTo(b.pos()) > PodSpace.LOSE_RANGE) {
 				b.done |= ++b.lost > PodSpace.LOSE_TICKS;
 				SpaceFlyer.go(b, SpaceFlyer.nose(b), CUTTER_SPEED);
 				return;
 			}
 			b.lost = 0;
 			Vec3 aimed = b.after.shipPos();
-			if (SpaceFlyer.chase(this.field, b, aimed, b.after.velocity(), b.after.nose(), CUTTER_SPEED) && --b.wait <= 0) {
+			boolean on = SpaceFlyer.chase(this.field, b, aimed, b.after.velocity(), b.after.nose(), CUTTER_SPEED);
+			if (on && b.after instanceof SpaceSolo solo && aimed.distanceTo(b.pos()) < PodSpace.FIRE_RANGE) {
+				solo.marked(b);
+			}
+			if (on && --b.wait <= 0) {
 				this.field.shoot(space, b, aimed, b.after.velocity(), aimed.distanceTo(b.pos()), false);
 			}
 			return;
@@ -245,14 +257,16 @@ final class SpaceTraffic {
 		b.x += b.vx;
 		b.y += b.vy;
 		b.z += b.vz;
-		PodSpace ship = this.field.nearest(b.pos(), LINER_HEARD);
+		Afloat ship = this.field.foe(b.pos(), LINER_HEARD);
 		if (ship == null) {
 			b.lost = 0;
 			return;
 		}
 		if (b.lost == 0) {
 			b.lost = 1;
-			ship.notice(PodSpace.N_LINER, 0);
+			if (ship instanceof PodSpace pilot) {
+				pilot.notice(PodSpace.N_LINER, 0);
+			}
 		}
 		if (ship.throned()) {
 			return;
