@@ -21539,3 +21539,7 @@ And the people you free from the cells can tell you what it has to do with the B
 - **Once a fight, the first of you he puts down gets up burning with the star's light** for a minute: stronger, fireproof, and your blows crack the plate and do more.
 - Classes: `ReefKing`, new `KingRide`; pictures from `tools/gen_living_blade_shapes.py`; tests `ReefKingTests`. Operators: `/powerdebug xenoform reef king`.
 - Built; not played.
+
+## 0.40.69 (2026-12-30): The Guttering has an edge (#4457)
+
+- North of every visit's ground is a stretch of the Guttering that nothing there minds: no candle to find, no moth. The Spared's prison is going to hang there. Nothing else about it is different.
