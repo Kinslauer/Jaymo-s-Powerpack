@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-30 18:21
+updated: 2026-12-30 18:28
 ---
 # Open PRs
 
-10 open, as of 2026-12-30 18:21. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+9 open, as of 2026-12-30 18:28. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4518](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4518) Ring a hole in the Reef King's sky
@@ -31,9 +31,9 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
-## [#4523](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4523) The first night at the mound plays out round you (draft)
+## [#4523](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4523) The first night at the mound plays out round you
 - **Branch:** `claude/night-play` · **Updated:** 2026-12-30 (today)
-- **Checks:** ✅ 9 passed
+- **Checks:** ⏳ 2 of 9 running
 - **Agent:** no agent note
 
 ## [#4524](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4524) Hermits write to you when another world is coming (draft)
@@ -48,11 +48,6 @@ Andy merges only on "merge", one at a time.
 
 ## [#4526](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4526) A nest to break into, a capsule of the white, and a hound that finds the taken
 - **Branch:** `claude/reef-nest-hound` · **Updated:** 2026-12-30 (today)
-- **Checks:** ✅ 9 passed
-- **Agent:** no agent note
-
-## [#4534](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4534) Longbone's splinter: Wendle's bit comes out, in time with its breathing (draft)
-- **Branch:** `claude/longbone-splinter` · **Updated:** 2026-12-30 (today)
 - **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
