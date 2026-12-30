@@ -1,0 +1,29 @@
+{
+  "start": { "by": "written" },
+  "title": "A test of the well's nights",
+  "aim": "Stand by the well",
+  "first": "watch",
+  "places": {
+    "well": { "at": "steading", "mark": "well", "name": "the well" }, "mouth": { "at": "steading", "mark": "mouth", "name": "the well" },
+    "deep": { "at": "steading", "mark": "deep", "name": "the well" }, "door": { "at": "steading", "mark": "door", "name": "the house" }
+  },
+  "steps": {
+    "watch": {
+      "do": "vigil", "at": "well", "radius": 20, "gap": 1, "goal": "Stand by the well",
+      "lines": [
+        { "say": "It comes up.", "play": [
+          { "op": "well", "does": "open" },
+          { "op": "bring", "as": "it", "kind": "minecraft:drowned", "how": "stand", "at": "mouth", "stand": "deep" },
+          { "op": "up", "who": "+it", "secs": 3, "out": true }] },
+        { "gap": 5, "say": "It goes to the house.", "play": [{ "op": "go", "who": "+it", "to": "door", "ring": 0.2, "pace": 0.04 }, { "op": "heeds", "who": "+it", "secs": 2 }] },
+        { "until": "passed:it", "if": "stood:it", "say": "It stops.", "after": 1, "lost": "stopped" },
+        { "say": "It goes by.", "play": [{ "op": "down", "who": "+it", "secs": 2 }, { "op": "well", "does": "fill" }] },
+        { "gap": 7, "say": "It is quiet." }
+      ],
+      "then": "after"
+    },
+    "after": { "do": "wait", "days": [9, 9], "goal": "Wait", "then": "end:done" },
+    "stopped": { "do": "wait", "days": [9, 9], "goal": "Wait", "then": "end:done" }
+  },
+  "endings": { "done": {} }
+}

@@ -17,6 +17,7 @@ import org.jspecify.annotations.Nullable;
  * people have gone: either way it stands empty and rots, as a cleared camp does ({@link Camps#clearCamp}).</li>
  * <li>{@code towns_friends}, {@code towns_rivals}: the tale's town and its {@code other_town} are allied, or fall out. Never
  * a player's own realm, a lord and their vassal, or two at war: those answer to their own rules.</li>
+ * <li>{@code well_kept}, {@code well_full}: what's left at the Marlows' well ({@link Steading#ends}).</li>
  * </ul>
  */
 final class TaleWorld {
@@ -37,6 +38,7 @@ final class TaleWorld {
 				case "goblins_left" -> empty(level, run, LEFT);
 				case "towns_friends" -> towns(level.getServer(), run, Relation.ALLIED);
 				case "towns_rivals" -> towns(level.getServer(), run, Relation.RIVAL);
+				case "well_kept", "well_full" -> Steading.ends(level, run, what);
 				default -> JaymosKingdoms.LOGGER.warn("Tale {}: nothing is called {}", run.tale, what);
 			}
 		}

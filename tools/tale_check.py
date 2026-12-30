@@ -25,13 +25,15 @@ STARTS = {"giver", "rumour", "book", "letter", "companion", "found", "notice", "
 # ("solmeri": a warrior from Solmere, in their uniform: CameDown, and Jaymo's Powers)
 BODIES = {"villager", "fighter", "solmeri"}
 # ("written": a mark in a written start's build, its "mark" or else its own key; only in a tale a written start begins)
-PLACES = {"portal", "mine", "manor", "hut", "jungle_temple", "sand_temple", "wreck", "home", "town", "other_town", "tavern", "wild", "road", "ruin", "camp", "goblins", "near", "written", "monolith", "monolith_town", "deep_town", "burnt", "wall", "hay"}
+PLACES = {"portal", "mine", "manor", "hut", "jungle_temple", "sand_temple", "wreck", "home", "town", "other_town", "tavern", "wild", "road", "ruin", "camp", "goblins", "near", "written", "monolith", "monolith_town", "deep_town", "burnt", "wall", "hay", "steading"}
 # (BurntCity) the spots of the city the Solmeri left that a place "at": "burnt" can name as its "mark"
 BURNT = {"street", "hooks", "long_table", "rack", "bracket", "horse", "camp", "box", "tower"}
 # (DobsWall) and of the wall a place "at": "wall" can
 WALL = {"wall", "top"}
 # (HayYard) and of the yard a place "at": "hay" can
 HAY = {"hay", "wall", "cart", "calf", "barn"}
+# (Steading) and of the farmhouse and its well a place "at": "steading" can
+STEADING = {"yard", "door", "inside", "hearth", "churn", "loft", "well", "lip", "mouth", "deep", "cover", "bucket", "rope"}
 # ("zf:<key>": a Z Fighter's place that Jaymo's Powers keeps, ZFighterTales.place)
 ZF_PLACES = {"shrine", "tower", "lookout"}
 # (ZFighterTales in Jaymo's Powers) what a "zfighter" step can ask of it, and the conditions it answers ("zf:<key>")
@@ -105,11 +107,15 @@ SCENE_OPS = {
     "circle": {"who", "at", "radius", "lines"}, "mount": {"who", "kind", "back", "to", "ticks"}, "frame": {"at", "item", "name"}, "climb_down": {"who", "up"},
     "gold": {"who", "ticks"}, "wall": {"stage"}, "wall_top": {"who"},
     # (NightPlay.java) a watch played out round you
-    "bring": {"as", "kind", "role", "count", "at", "ring", "far", "how", "every", "side", "name", "female", "holds", "head", "pace"},
+    "bring": {"as", "kind", "role", "count", "at", "ring", "far", "how", "every", "side", "name", "female", "holds", "head", "pace", "from", "stand"},
     "go": {"who", "to", "ring", "pace", "spot", "came", "every", "side"}, "stray": {"who", "to", "far", "pace"}, "lamp": {"secs"},
     "turn": {"who", "at"}, "sink": {"who", "back", "every", "here"}, "off": {"who", "pace", "every"},
     "fell": {"who", "at"}, "guards": {"who", "at", "near"}, "silence": {"ticks"}, "hours": set(),
+    "down": {"who", "secs", "lost"}, "up": {"who", "secs", "out"}, "heeds": {"who", "secs", "follows"}, "tug": set(), "slack": set(),
+    # (Steading.java)
+    "well": {"does"}, "tune": {"at", "slow"},
 }
+WELL_DOES = {"open", "shut", "fill", "knock", "stones", "door", "dark"}
 BRING_HOW = {"rise", "walk", "stand"}
 # (at most this long, or the tracker cuts it)
 AIM_LONGEST = 40
@@ -148,7 +154,7 @@ KIN = {"daughter", "son", "sister", "brother", "wife", "husband", "mother", "fat
 CRIMES = {"theft", "murder", "arson", "smuggling", "poaching", "desertion", "kidnapping", "forgery"}
 ENDING_FIELDS = {"text", "reward", "marks", "failed", "town", "returns", "joins", "against", "later", "supper", "karma", "kills", "story", "effects"}
 # (TaleWorld.java) what a step or an ending does to the places it's about, and the place each needs; (PlayerStory.Kind) the chapters an ending can write
-EFFECTS = {"goblins_burned": "goblins", "goblins_left": "goblins", "towns_friends": "other_town", "towns_rivals": "other_town"}
+EFFECTS = {"goblins_burned": "goblins", "goblins_left": "goblins", "towns_friends": "other_town", "towns_rivals": "other_town", "well_kept": "steading", "well_full": "steading"}
 CHAPTERS = {"truth_told", "truth_kept"}
 NEAR = {"goblins", "other_town"}
 KARMA_FIELDS = {"light", "malice", "blood"}
@@ -249,6 +255,9 @@ def check_condition(c, where, cond, tale):
         # (a watch's lantern burning down, NightPlay)
         if body[5:] not in ("lit", "dark", "out", "fed", "relit", "settled"):
             c.err(where, f"'{body}': lamp:<lit, dark, out, fed, relit or settled>")
+        return
+    if body == "rope:held" or body.startswith(("stood:", "passed:")):
+        # (a watch played out: the well rope in hand; one brought on, stood in front of, or got where they were going)
         return
     if body in ("night", "day", "evening", "human", "cursed", "companion", "moon:full", "moon:new", "moon:blood", "crouched") or COMPARE.match(body):
         return
@@ -675,6 +684,12 @@ def check_scene_moves(c, where, moves, tale, edges=None):
                 c.err(w, "one brought on needs 'as' (what later moves call them)")
             if "kind" in m and not ITEM.match(m["kind"]):
                 c.err(w, f"'{m['kind']}' is not an entity id")
+        if m["op"] == "well" and m.get("does") not in WELL_DOES:
+            c.err(w, f"does must be one of {sorted(WELL_DOES)}")
+        if m["op"] == "bring" and "stand" in m:
+            for f in ("from", "stand"):
+                if f in m:
+                    check_place(c, f"{w}.{f}", m[f], tale)
         if m["op"] == "particles" and m.get("kind", "smoke") not in SCENE_PARTICLES:
             c.err(w, f"kind must be one of {sorted(SCENE_PARTICLES)}")
         if "if" in m:
@@ -812,7 +827,7 @@ def check_tale(path):
             # (night or day, or any other condition: when they are about)
             check_condition(c, where + ".hours", who["hours"], tale)
         unknown = set(who) - {"name", "body", "job", "female", "child", "at", "if", "late", "hours", "lying", "health", "damage", "armor", "hand", "head", "chest", "men", "men_body",
-                              "character", "as", "heritage", "variant", "wroth", "same_as", "cut", "gone"}
+                              "character", "as", "heritage", "variant", "wroth", "same_as", "cut", "gone", "exact"}
         if "gone" in who:
             check_condition(c, where + ".gone", who["gone"], tale)
         if "same_as" in who and who["same_as"] not in tale.get("cast", {}):
@@ -851,6 +866,8 @@ def check_tale(path):
             c.err(where, f"'mark' must be one of {sorted(WALL)}")
         if place.get("at") == "hay" and place.get("mark") not in HAY:
             c.err(where, f"'mark' must be one of {sorted(HAY)}")
+        if place.get("at") == "steading" and place.get("mark") not in STEADING:
+            c.err(where, f"'mark' must be one of {sorted(STEADING)}")
         if place.get("at") in ("wild", "road", "near") and "dist" not in place:
             c.err(where, "needs 'dist': [least, most]")
         if "kind" in place:
@@ -1352,6 +1369,9 @@ def check_tale(path):
         moves_end(step.get("scene_near", {}).get("do") if isinstance(step.get("scene_near"), dict) else None)
         for r in step.get("replies", []):
             moves_end(r.get("scene"))
+        for lines in branches(step.get("lines", [])):
+            for line in lines if isinstance(lines, list) else []:
+                moves_end(line.get("play") if isinstance(line, dict) else None)
     for eid, ending in tale["endings"].items():
         where = f"endings.{eid}"
         if eid not in used:

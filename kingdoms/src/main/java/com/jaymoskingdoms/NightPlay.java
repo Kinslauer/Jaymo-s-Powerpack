@@ -49,7 +49,8 @@ import org.jspecify.annotations.Nullable;
  * {@code kind}, or one of the tale's own people ({@code role}: they're put back where they were after), come to stand
  * {@code ring} blocks round {@code at}, from {@code far} blocks off. {@code how}: {@code rise} (up out of the ground
  * there, then walking in), {@code walk} or {@code stand}. They're {@code +as} from then on, and with more than one each is
- * {@code +as1}, {@code +as2} too. {@code every}: ticks between one and the next.</li>
+ * {@code +as1}, {@code +as2} too. {@code every}: ticks between one and the next. {@code from}, {@code stand}:
+ * two of the tale's places, to come from the one and stand at the other just there, in place of {@code far} and {@code ring}.</li>
  * <li>{@code go} (who, to, ring, pace, spot, came, side, every): they walk, all of them, to {@code ring} blocks from {@code to}; with
  * {@code spot}, back to where each first stood; with {@code came}, to where {@code to} (one brought on) came from; with {@code side}
  * {@code player}, to your side of it.</li>
@@ -66,6 +67,13 @@ import org.jspecify.annotations.Nullable;
  * ({@link Lanterns}: oil, coal, tallow). What comes of it is asked by the lines after: {@code lamp:settled} (fed, or out),
  * {@code lamp:fed}, {@code lamp:out} (out on its stone), {@code lamp:dark} (out, and nobody by it carries one lit),
  * {@code lamp:lit} (not dark), {@code lamp:relit} (it was dark, and there's a light again).</li>
+ * <li>{@code down} (who, secs, lost), {@code up} (who, secs, out): over the lip of the Marlows' well backwards and down the shaft of it
+ * ({@link Steading}), and up again: to stand in the mouth of it, or with {@code out} right out of it, beside it. {@code lost}: one of the
+ * tale's own who isn't put back after. Where there's no such well, into the ground and out of it.</li>
+ * <li>{@code heeds} (who, secs, follows): from now on, as they walk, they stop for whoever stands in their way and look at them, and go on when
+ * they've moved; stood in front of for so long, they stay stopped, and {@code stood:<as>} holds; {@code passed:<as>} holds then too, or
+ * once they've got where they were going. With {@code follows} they only stop
+ * when the one they walk behind does.</li>
  * <li>{@code silence} (ticks): music, wind and the night's sounds all stop.</li>
  * <li>{@code hours}: the night runs on to the morning ({@link Timelapse#hours}), if everybody in the world is at the watch.</li>
  * </ul>
@@ -91,6 +99,10 @@ public final class NightPlay {
 	/** A lantern in someone's hand counts for the one on the stone this near it (blocks), and this long after it was last seen there (ticks). */
 	static final double CARRIED_NEAR = 6.0;
 	static final int CARRIED_FOR = 300;
+	/** One of the tale's own this near where they're to stand walks there from where they are (blocks). */
+	static final double NEAR_BY = 10.0;
+	/** In front of one who stops for that: within this (blocks), and this far to either side of their way. */
+	static final double IN_FRONT = 2.6, BESIDE = 1.1;
 	/** Nobody of the party this near any more (blocks): whoever was brought on goes. */
 	static final double ALONE = 96.0;
 
@@ -116,6 +128,10 @@ public final class NightPlay {
 		@Nullable Vec3 spot;
 		/** What one of the tale's own had in hand before they were given something for the night: given back after. */
 		net.minecraft.world.item.@Nullable ItemStack held;
+		/** Not one to be put back where they were: they're lost. */
+		boolean lost;
+		/** Stops for whoever is in the way: how long they must be stood in front of (ticks; 0: walks on; -1: stops when another does), and how long they have been. */
+		int heeds, stood;
 
 		Body(String run, String as, ServerLevel level, Mob mob, @Nullable Vec3 home, Vec3 from) {
 			this.run = run;
@@ -280,6 +296,13 @@ public final class NightPlay {
 		return b.as.equals(as) || b.as.startsWith(as) && b.as.substring(as.length()).chars().allMatch(Character::isDigit);
 	}
 
+	/** {@code who} isn't put back where they were when {@code run}'s watch is over: they're lost. */
+	static void lose(Tales.Run run, Mob who) {
+		for (Body b : BODIES) {
+			b.lost |= b.run.equals(run.instance) && b.mob == who;
+		}
+	}
+
 	private static List<Body> all(Tales.Run run, String who) {
 		String as = who.startsWith("+") ? who.substring(1) : who;
 		return BODIES.stream().filter(b -> b.run.equals(run.instance) && named(b, as)).toList();
@@ -345,6 +368,29 @@ public final class NightPlay {
 				String as = (who.startsWith("+") ? who.substring(1) : who).replaceAll("\\d+$", "");
 				GUARDS.removeIf(g -> g.run.equals(run.instance) && g.as.equals(as));
 			}
+			case "down", "up" -> {
+				Steading.Farm farm = Steading.of(level, BlockPos.of(run.home));
+				boolean down = Tale.string(m, "op", "").equals("down");
+				for (Body b : all(run, who)) {
+					b.lost |= Tale.flag(m, "lost");
+					int ticks = Math.max(20, Tale.number(m, "secs", 10) * 20);
+					if (farm == null || !farm.stands() || where(b, now).distanceToSqr(Vec3.atCenterOf(farm.at())) > ALONE * ALONE) {
+						// (no well was ever sunk here: into the ground, and out)
+						if (down) {
+							b.sinkAt = now;
+						} else {
+							b.riseAt = now;
+							b.sinkAt = Long.MAX_VALUE;
+						}
+						continue;
+					}
+					shaft(b, farm, down, Tale.flag(m, "out"), now, ticks);
+				}
+			}
+			case "heeds" -> all(run, who).forEach(b -> {
+				b.heeds = Tale.flag(m, "follows") ? -1 : Tale.number(m, "secs", 8) * 20;
+				b.stood = 0;
+			});
 			case "fell" -> {
 				List<Body> hands = all(run, who), prey = all(run, Tale.string(m, "at", ""));
 				if (!hands.isEmpty() && !prey.isEmpty()) {
@@ -399,12 +445,18 @@ public final class NightPlay {
 			double angle = middle + Math.toRadians((i - (count - 1) / 2.0) * SPREAD);
 			Vec3 way = new Vec3(Math.cos(angle), 0.0, Math.sin(angle));
 			Vec3 spot = floor(level, at.add(way.scale(ring))), from = floor(level, at.add(way.scale(Math.max(ring, far))));
-			Vec3 home = null;
-			Mob mob = null;
+			Vec3 stand = spot(level, run, tale, m, "stand"), comes = spot(level, run, tale, m, "from");
+			spot = stand != null ? stand : spot;
 			String role = Tale.string(m, "role", "");
-			if (!role.isEmpty() && TaleScenes.who(level, player, run, role) instanceof Mob own && own.isAlive() && !TaleCast.away(own)) {
-				mob = own;
-				home = own.position();
+			Mob mob = !role.isEmpty() && TaleScenes.who(level, player, run, role) instanceof Mob own && own.isAlive() && !TaleCast.away(own) ? own : null;
+			Vec3 home = mob == null ? null : mob.position();
+			if (comes != null) {
+				from = comes;
+			} else if (stand != null && how.equals("stand")) {
+				from = stand;
+			} else if (home != null && how.equals("walk") && home.distanceToSqr(spot) < NEAR_BY * NEAR_BY) {
+				// (here already: from where they are)
+				from = home;
 			}
 			boolean theirs = mob != null;
 			if (mob == null) {
@@ -437,6 +489,45 @@ public final class NightPlay {
 		}
 	}
 
+	/** Over the edge of {@code farm}'s well and down it, or up it and (with {@code out}) over the edge, in {@code ticks}. */
+	private static void shaft(Body b, Steading.Farm farm, boolean down, boolean out, long now, int ticks) {
+		Vec3 lip = Vec3.atBottomCenterOf(Steading.mark(farm, "lip")), mouth = Vec3.atBottomCenterOf(Steading.mark(farm, "mouth"));
+		Vec3 deep = Vec3.atBottomCenterOf(Steading.mark(farm, "deep")), beside = Vec3.atBottomCenterOf(Steading.mark(farm, "lip").offset(1, -1, 0));
+		// (hung close to the edge of it, not out in the middle)
+		double hang = mouth.x + 0.15;
+		List<Vec3> way = new ArrayList<>();
+		way.add(where(b, now));
+		if (down) {
+			if (way.getFirst().y > lip.y - 1.5 && way.getFirst().x > lip.x) {
+				way.add(beside);
+				way.add(new Vec3(beside.x - 0.3, lip.y, beside.z));
+				way.add(lip);
+			}
+			way.add(new Vec3(hang, way.size() > 1 ? lip.y : way.getFirst().y, mouth.z));
+			way.add(new Vec3(hang, deep.y, deep.z));
+		} else if (out) {
+			way.add(new Vec3(hang, lip.y, mouth.z));
+			way.add(lip);
+			way.add(new Vec3(beside.x - 0.3, lip.y, beside.z));
+			way.add(beside);
+		} else {
+			way.add(new Vec3(hang, mouth.y, mouth.z));
+		}
+		b.way = SceneRoute.of(way.stream().map(v -> new double[] {v.x, v.y, v.z}).toList());
+		b.wayAt = now;
+		b.wayTicks = ticks;
+		b.heeds = 0;
+		// (they face out of it, the house way, going down and coming up)
+		b.backwards = true;
+		b.stands = way.getLast();
+	}
+
+	/** One of the tale's places {@code m} names in {@code field}, just there; null if it names none. */
+	private static @Nullable Vec3 spot(ServerLevel level, Tales.Run run, Tale tale, JsonObject m, String field) {
+		String key = Tale.string(m, field, "");
+		return key.isEmpty() || tale.place(key) == null ? null : Vec3.atBottomCenterOf(Tales.place(level, run, tale, key));
+	}
+
 	/** Somebody or something new for {@code m}, in the world at {@code at}. */
 	private static @Nullable Mob made(ServerLevel level, Tales.Run run, JsonObject m, String role, Vec3 at) {
 		Identifier id = Identifier.tryParse(Tale.string(m, "kind", ""));
@@ -455,6 +546,10 @@ public final class NightPlay {
 			mob.finalizeSpawn(level, level.getCurrentDifficultyAt(BlockPos.containing(at)), EntitySpawnReason.EVENT, null);
 			// (stood where they begin before anyone sees them)
 			mob.setPos(at.x, at.y - (Tale.string(m, "how", "").equals("rise") ? DEEP : 0.0), at.z);
+			String name = run.names.getOrDefault(role, Tale.string(m, "name", ""));
+			if (!name.isEmpty()) {
+				mob.setCustomName(net.minecraft.network.chat.Component.literal(name));
+			}
 			level.addFreshEntity(mob);
 		}
 		if (mob != null) {
@@ -708,16 +803,66 @@ public final class NightPlay {
 		return DEEP * Math.max(1.0 - up * up * (3.0 - 2.0 * up), down * down * (3.0 - 2.0 * down));
 	}
 
+	/** Whether somebody of the watch stands in {@code b}'s way as they walk: the nearest, within {@link #IN_FRONT} and ahead of them. */
+	private static @Nullable ServerPlayer ahead(Body b, long now) {
+		Vec3 at = where(b, now), on = where(b, now + 20).subtract(at).multiply(1.0, 0.0, 1.0);
+		if (on.lengthSqr() < 1.0E-4) {
+			return null;
+		}
+		Vec3 way = on.normalize();
+		ServerPlayer best = null;
+		for (ServerPlayer p : b.level.players()) {
+			Vec3 off = p.position().subtract(at);
+			Vec3 flat = off.multiply(1.0, 0.0, 1.0);
+			if (p.isAlive() && !p.isSpectator() && Math.abs(off.y) < 2.5 && flat.lengthSqr() < IN_FRONT * IN_FRONT && flat.dot(way) > 0.3
+				&& flat.subtract(way.scale(flat.dot(way))).lengthSqr() < BESIDE * BESIDE && (best == null || p.distanceToSqr(at) < best.distanceToSqr(at))) {
+				best = p;
+			}
+		}
+		return best;
+	}
+
+	/** Whether the one brought on for {@code run} as {@code as} is where they were walking to, or has been stopped for good (the {@code passed:} conditions). */
+	static boolean passed(Tales.Run run, String as) {
+		return stood(run, as) || BODIES.stream().noneMatch(b -> b.run.equals(run.instance) && named(b, as) && b.walking(b.level.getGameTime()));
+	}
+
+	/** Whether the one brought on for {@code run} as {@code as} has been stood in front of long enough (the {@code stood:} conditions). */
+	static boolean stood(Tales.Run run, String as) {
+		return BODIES.stream().anyMatch(b -> b.run.equals(run.instance) && named(b, as) && b.heeds > 0 && b.stood >= b.heeds);
+	}
+
 	/** {@code b} put where the clock has them. */
 	private static void stand(Body b, long now) {
+		if (b.heeds > 0 && b.walking(now)) {
+			ServerPlayer p = b.stood >= b.heeds ? null : ahead(b, now);
+			if (p != null) {
+				if (b.stood == 0) {
+					b.lookAt = p;
+				}
+				b.stood++;
+			} else if (b.stood < b.heeds) {
+				b.stood = Math.max(0, b.stood - 2);
+			}
+			if (p != null || b.stood >= b.heeds) {
+				// (stopped: the clock of their walk stops with them, and whoever walks behind them)
+				b.wayAt++;
+				for (Body with : BODIES) {
+					if (with != b && with.run.equals(b.run) && with.way != null && now < with.wayAt + with.wayTicks && with.heeds < 0) {
+						with.wayAt++;
+					}
+				}
+			}
+		}
 		Vec3 at = where(b, now);
 		double sunk = sunk(b, now);
 		Vec3 look = b.lookAt != null && !b.lookAt.isRemoved() ? b.lookAt.getEyePosition() : b.look;
-		float want = b.walking(now) && !b.backwards && b.way != null
+		boolean stopped = b.heeds > 0 && b.stood > 0;
+		float want = b.walking(now) && !b.backwards && !stopped && b.way != null
 			? b.way.yaw(b.way.length() * SceneTrack.gone(now - b.wayAt, b.wayTicks), b.yaw) : look == null ? b.yaw : facing(at, look);
 		b.yaw = SceneTrack.turned(b.yaw, want, 0.18);
 		float pitch = 0.0F;
-		if (look != null && !b.walking(now)) {
+		if (look != null && (stopped || !b.walking(now))) {
 			double flat = Math.sqrt((look.x - at.x) * (look.x - at.x) + (look.z - at.z) * (look.z - at.z));
 			pitch = Mth.clamp((float)-(Mth.atan2(look.y - at.y - b.mob.getEyeHeight(), flat) * Mth.RAD_TO_DEG), -50.0F, 50.0F);
 		}
@@ -745,7 +890,7 @@ public final class NightPlay {
 			return;
 		}
 		Staging.exit(b.mob);
-		if (b.home != null) {
+		if (b.home != null && !b.lost) {
 			if (b.held != null) {
 				b.mob.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, b.held);
 			}

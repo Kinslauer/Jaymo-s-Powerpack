@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -150,6 +151,79 @@ public final class NightPlayTests {
 		helper.succeedWhen(() -> {
 			check(helper, helper.getBlockState(LIGHT).is(Lanterns.BURNT_LANTERN), "the lantern has gone out");
 			ends(helper, you, "after");
+		});
+	}
+
+	// ---- the well ----------------------------------------------------------------------------------------------------------
+
+	/** The Marlows' house and well, high over the other tests, and one who has begun the watch there, stood by the door or behind the well. */
+	private static ServerPlayer atTheWell(final GameTestHelper helper, final BlockPos at, final boolean inTheWay) {
+		final ServerLevel level = helper.getLevel();
+		Steading.build(level, at);
+		Steading.keep(level, new Steading.Farm(at, at, true, true, Steading.DRY, false, 0L));
+		final ServerPlayer you = SolmeriTests.visitor(helper, new Vec3(0.5, 90.0, 0.5));
+		final BlockPos stand = inTheWay ? at.offset(-1, 0, 0) : at.offset(-3, 0, 4);
+		you.snapTo(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, 90.0F, 0.0F);
+		check(helper, Tales.written(you, "jaymoskingdoms-test:night_well", at, Map.of()), "the watch begins");
+		return you;
+	}
+
+	private static void down(final GameTestHelper helper, final BlockPos at, final ServerPlayer you) {
+		final ServerLevel level = helper.getLevel();
+		for (final BlockPos p : BlockPos.betweenClosed(at.offset(-12, -13, -7), at.offset(14, 12, 7))) {
+			level.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
+		}
+		Tales.state(you).runs.clear();
+		level.getServer().getPlayerList().remove(you);
+	}
+
+	/** Room to stand wherever the tale has somebody, a stone that lifts, and a shaft with water in it when it's filled. */
+	@GameTest
+	public void theSteadingIsPutUp(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		final BlockPos at = helper.absolutePos(new BlockPos(0, 90, 0));
+		final Steading.Farm farm = new Steading.Farm(at, at, true, true, Steading.DRY, false, 0L);
+		Steading.build(level, at);
+		String blocked = "";
+		for (final String mark : List.of("yard", "door", "inside", "churn", "loft", "well", "lip", "bucket", "rope", "cover")) {
+			final BlockPos p = Steading.mark(farm, mark);
+			if (!level.getBlockState(p).getCollisionShape(level, p).isEmpty() || !level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()
+				|| level.getBlockState(p.below()).getCollisionShape(level, p.below()).isEmpty()) {
+				blocked += mark + " ";
+			}
+		}
+		final boolean stone = !Steading.bare(level, Steading.mark(farm, "hearth")), shut = level.getBlockState(at.offset(-6, 0, 1)).is(Blocks.DARK_OAK_TRAPDOOR);
+		final boolean rope = level.getBlockState(at.offset(-6, 1, 0)).is(RopeLift.ROPE), light = level.getBlockState(Steading.mark(farm, "loft").offset(-1, 0, 1)).is(Blocks.CANDLE);
+		for (final BlockPos p : BlockPos.betweenClosed(at.offset(-12, -13, -7), at.offset(14, 12, 7))) {
+			level.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
+		}
+		check(helper, blocked.isEmpty(), "nobody could stand at: %s", blocked);
+		check(helper, stone, "the hearthstone is missing");
+		check(helper, shut && rope, "the well has no cover, or no rope: %s %s", shut, rope);
+		check(helper, light, "there is no candle in her window");
+		helper.succeed();
+	}
+
+	/** It comes up out of the well, and stops for one who stands in its way. */
+	@GameTest(maxTicks = 700)
+	public void itStopsForWhoeverIsInItsWay(final GameTestHelper helper) {
+		final BlockPos at = helper.absolutePos(new BlockPos(0, 90, 0));
+		final ServerPlayer you = atTheWell(helper, at, true);
+		helper.succeedWhen(() -> {
+			check(helper, step(you).equals("stopped"), "it stops for you, and isn't at %s, line %s", step(you), Tales.state(you).runs.getFirst().scratch.get("line"));
+			down(helper, at, you);
+		});
+	}
+
+	/** Out of its way, it goes by and back down, and the water comes up after it. */
+	@GameTest(maxTicks = 900)
+	public void itGoesByAndTheWellFills(final GameTestHelper helper) {
+		final BlockPos at = helper.absolutePos(new BlockPos(0, 90, 0));
+		final ServerPlayer you = atTheWell(helper, at, false);
+		helper.succeedWhen(() -> {
+			check(helper, step(you).equals("after"), "it goes by, and isn't at %s, line %s", step(you), Tales.state(you).runs.getFirst().scratch.get("line"));
+			check(helper, helper.getLevel().getBlockState(at.offset(-6, -10, 1)).is(Blocks.WATER), "the well is filling");
+			down(helper, at, you);
 		});
 	}
 }

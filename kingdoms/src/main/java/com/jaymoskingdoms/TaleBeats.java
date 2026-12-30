@@ -181,6 +181,7 @@ public final class TaleBeats {
 		long last;
 		long until;
 		long nextCreak;
+		boolean done;
 		JsonObject m;
 	}
 
@@ -213,6 +214,8 @@ public final class TaleBeats {
 	private static final String VISOR = "jaymos_visor", ROPE = "jaymos_well_rope", DIM = "tale_dim:";
 	/** A use held is let go after this many ticks without one. */
 	private static final int USE_GAP = 10, ROPE_GAP = 16;
+	/** The rope is drawn between two this near at most (blocks): further, the game would snap it. */
+	private static final double ROPE_DRAWN = 11.0;
 	private static final List<Armed> ARMED = new ArrayList<>();
 	private static final List<Search> SEARCHES = new ArrayList<>();
 	private static final List<LieLow> LYING = new ArrayList<>();
@@ -234,6 +237,8 @@ public final class TaleBeats {
 	static void register() {
 		PayloadTypeRegistry.clientboundPlay().register(Hum.TYPE, Hum.CODEC);
 		ServerTickEvents.END_SERVER_TICK.register(TaleBeats::tick);
+		// (nobody is saved with a rope on them)
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> ROPES.forEach(TaleBeats::loose));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			ARMED.clear();
 			SEARCHES.clear();
@@ -457,6 +462,32 @@ public final class TaleBeats {
 				tag.putBoolean(ROPE, true);
 				rope.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
 				put(player, rope);
+			}
+			case "tug" -> {
+				// (something else has hold of the other end of the rope)
+				for (Rope r : ROPES) {
+					if (!r.instance.equals(run.instance) || r.start < 0 || r.who == null) {
+						continue;
+					}
+					ServerPlayer hands = level.getServer().getPlayerList().getPlayer(r.player);
+					Vec3 to = hands == null ? Vec3.ZERO : r.who.position().subtract(hands.position()).multiply(1.0, 0.0, 1.0);
+					if (hands != null) {
+						if (to.lengthSqr() > 1.5 * 1.5) {
+							Vec3 pull = to.normalize().scale(0.42);
+							hands.push(pull.x, 0.08, pull.z);
+							hands.syncVelocity = true;
+						}
+						level.playSound(null, hands.blockPosition(), SoundEvents.LEAD_TIED, SoundSource.PLAYERS, 1.1F, 0.4F);
+					}
+				}
+			}
+			case "slack" -> {
+				// (it's done with: whoever was on it is off it)
+				for (Rope r : ROPES) {
+					if (r.instance.equals(run.instance) && r.start >= 0) {
+						r.done = true;
+					}
+				}
 			}
 			case "hum" -> ServerPlayNetworking.send(player, new Hum(ticks));
 			case "dress" -> dress(level, player, run, m, at);
@@ -936,6 +967,7 @@ public final class TaleBeats {
 				if (player != null) {
 					takeRope(player);
 				}
+				loose(r);
 				it.remove();
 				continue;
 			}
@@ -947,6 +979,7 @@ public final class TaleBeats {
 				}
 				continue;
 			}
+			strung(r, player);
 			if (now - r.last > ROPE_GAP) {
 				// (let go: the rope runs, and the one on it falls)
 				level.playSound(null, player.blockPosition(), SoundEvents.LEAD_BREAK, SoundSource.PLAYERS, 1.0F, 0.6F);
@@ -957,7 +990,13 @@ public final class TaleBeats {
 					}
 				}
 				takeRope(player);
+				loose(r);
 				it.remove();
+				if (r.who != null && r.who.getY() < player.getY() - 1.5) {
+					// (he was on it: a long way down)
+					NightPlay.lose(run, r.who);
+					ErrandScenes.later(level, 16, () -> level.playSound(null, player.getX(), player.getY() - 6.0, player.getZ(), SoundEvents.PLAYER_BIG_FALL, SoundSource.NEUTRAL, 1.4F, 0.6F));
+				}
 				onward(player, run, r.m, "slipped");
 				continue;
 			}
@@ -966,13 +1005,39 @@ public final class TaleBeats {
 				level.playSound(null, player.blockPosition(), SoundEvents.LEAD_TIED, SoundSource.PLAYERS, 0.5F, 0.5F + level.getRandom().nextFloat() * 0.2F);
 				player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 			}
-			if (now >= r.start + Tale.number(r.m, "ticks", 20 * 30)) {
+			if (r.done || now >= r.start + Tale.number(r.m, "ticks", 20 * 30)) {
 				// (held to the end: the rope goes slack, and a tug comes up it)
 				level.playSound(null, player.blockPosition(), SoundEvents.LEAD_UNTIED, SoundSource.PLAYERS, 1.0F, 1.0F);
 				takeRope(player);
+				loose(r);
 				it.remove();
 				onward(player, run, r.m, "then");
 			}
+		}
+	}
+
+	/** Whether the rope of {@code run} has been taken hold of. */
+	static boolean holding(Tales.Run run) {
+		return ROPES.stream().anyMatch(r -> r.instance.equals(run.instance) && r.start >= 0);
+	}
+
+	/** The rope seen, from the hands that hold it to the one on the end of it (as far as a rope can be drawn). */
+	private static void strung(Rope r, ServerPlayer player) {
+		Mob on = r.who;
+		if (on == null || on.isRemoved()) {
+			return;
+		}
+		if (on.distanceToSqr(player) > ROPE_DRAWN * ROPE_DRAWN) {
+			on.removeLeash();
+		} else if (!on.isLeashed()) {
+			on.setLeashedTo(player, true);
+		}
+	}
+
+	private static void loose(Rope r) {
+		Mob on = r.who;
+		if (on != null && on.isLeashed()) {
+			on.removeLeash();
 		}
 	}
 
