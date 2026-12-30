@@ -22064,3 +22064,30 @@ Two masked sisters offer to destroy a falling world for you. Refuse them, accept
   and it's the gut punch again.
 - It stopped working when the old hit streak was taken out with the combat rebuild. It now counts its own blows, on the held creature only.
 - Classes: `GravityJuggle`. A game test covers the count; the slam itself hasn't been tried in the game.
+
+## 0.41.29 (2026-12-30): Moving land - a trial piece, for ops (#4528)
+
+- **Ground that moves with you on it**: step 2 of Longbone waking (the run along its back and the hand need it). There's nothing in the world
+  yet, only a trial piece for ops: `/movingland rises`, `swells`, `turns`, `leans` or `still` puts one over your head with you on it (it
+  starts after 3 seconds), and `/movingland clear` takes it away.
+- You can walk, jump and sneak on it. A turning piece turns your view with it, but not with Reduced motion on.
+- Mobs and dropped things ride it too. It doesn't push you with its sides yet.
+- Where it is comes from the clock, so nothing is sent while it moves. With no piece about it costs next to nothing; with one, about 4
+  microseconds a tick for each body on it (measured in a game test). Drawing hasn't been measured: some 850 blocks are drawn again each frame.
+- Classes: `farshore/land/` (`LandPiece`, `LandMotion`, `LandShape`), `MovingLandMixin`, `MovingLandSneakMixin`, `MovingLandFloatMixin`, client
+  `LandPieceRenderer`.
+- Game tests ride pigs through every motion, jump, fall onto it from 55 blocks up, and walk into its wall. No player has stood on it yet.
+
+## 0.41.30 (2026-12-30): webs bend round corners (#4527)
+
+- **Swing webs wrap** (Andy, 2026-12-30: "yes please", so the game does what the web film shows): a web swept into a building,
+  a pillar or a ledge catches on the corner it met instead of going through it. You swing from that corner on what's left of
+  the line, so the swing tightens and whips you round; swing back past it and the web comes off again. Up to eight corners a
+  line, and a corner that's broken away lets go.
+- A web that was already out of sight when it stuck goes straight, as before, and so do webs on creatures.
+- Everyone sees the bends, the arms reach for the corner that's holding you, and a bent web can be cut on any stretch.
+  Symbiote cords bend too.
+- Loops, the slingshot, hanging head down and the web coming in over low ground all go by the corner you're swinging from.
+- `WebBends` (the corners), `WebSwing.Strand#hold`/`#free`, `WebNet.Bends`, `WebPower.BENDS`/`BENDS_OFF`; tests in
+  `WebSwingHelpsTests`.
+- Built; not played.
