@@ -384,7 +384,6 @@ public final class HopeWreathTests {
 		player.setShiftKeyDown(false);
 		WreathSuit.toggle(player, SigilWreath.HOPE, worn(player));
 		check(helper, !WreathSuit.on(player), "and standing, all of it");
-		helper.getLevel().getServer().getPlayerList().remove(player);
-		helper.succeed();
+		done(helper);
 	}
 }
