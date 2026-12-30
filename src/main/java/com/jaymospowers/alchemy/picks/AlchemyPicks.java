@@ -24,6 +24,7 @@ public final class AlchemyPicks {
 	public static void init() {
 		SkinDraughts.init();
 		Dampening.init();
+		com.jaymospowers.core.Silence.init();
 		GivingUp.init();
 		MettleDraught.init();
 		SizeDraughts.init();
