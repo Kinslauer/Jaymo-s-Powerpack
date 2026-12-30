@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-29 22:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-29 22:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4502 the Farwatch move into their hold (Powers, 2026-12-30)
 - [ ] #4501 the Farwatch's hold: the land of it (Powers, 2026-12-30)
 - [ ] #4499 Fires: kindling, and torches from a stick (Powers, 2026-12-30)
 - [ ] #4498 Wreaths: fighting ships in deep space (Powers, Kingdoms, 2026-12-30)
@@ -83,8 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4419 Whoever can fly can take off from the water (Powers, 2026-12-29)
 - [ ] #4418 past days - older days are thinned when it's all full (Powers, 2026-12-29)
 - [ ] #4417 the Solmeri's charged punch lands where you aim (Powers, 2026-12-29)
-- [ ] #4416 past days - the Tinkerer's long years (Powers, Kingdoms, 2026-12-29)
-- …and 1686 older ones.
+- …and 1687 older ones.
 
 ## Health
 
