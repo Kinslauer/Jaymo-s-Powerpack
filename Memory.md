@@ -2024,3 +2024,8 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-29 Incursions 7b: Two sisters were decided upon and captured for the team.
 - 2026-12-29 Incursions 7b: Both jars and game tests compiled successfully.
 - 2026-12-29 Incursions 7b: The PR, language, and clothing checks all passed.
+- 2026-12-29 divided-land: All items were merged into the final state.
+- 2026-12-29 divided-land: Review fixes from tickets 4456, 4460, and 4461 were included.
+- 2026-12-29 divided-land: The arrival freeze from ticket 4473 was also added.
+- 2026-12-29 incursion-stripped: PR #4403 was merged into master.
+- 2026-12-29 incursion-stripped: The task moved to the Agents/Done folder.

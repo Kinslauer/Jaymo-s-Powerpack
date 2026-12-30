@@ -1,9 +1,9 @@
 ---
-status: working
+status: done
 task: Divided land (Warzone picks) with the Spared and its suns
 branch: claude/divided-land-*
 with: 
-pr: 
+pr: 4465
 mods: Powers, Kingdoms
 versions: 
 started: 2026-12-29
@@ -28,3 +28,4 @@ with a list and the west with two rules. All 21 Warzone rows, less the friend th
 - Small PRs, one per piece, each named claude/divided-land-<piece>.
 - 2026-12-29 19:05 No sign of work for 30 min: marked stalled (whoever ran it stopped).
 - 2026-12-29 19:10 ET Still working. Merged through the talks and the silence; #4454, #4455, #4456 (call-ups, changelings, ending), #4460 (prison), #4461 and #4462 (Pangaea) are in their checks. #4464 fixes the great drake's test, which was failing every Powers test run.
+- 2026-12-29 20:12 ET All of it is merged, last #4465, with the review's fixes in #4456, #4460 and #4461 and the arrival freeze in #4473. Not played.
