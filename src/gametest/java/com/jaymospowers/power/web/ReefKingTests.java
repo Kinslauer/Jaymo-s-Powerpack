@@ -52,7 +52,8 @@ public final class ReefKingTests {
 		});
 	}
 
-	@GameTest(maxTicks = 200)
+	/** (By itself: he takes whichever great drake is about, and there's another in ReefLifeTests.) */
+	@GameTest(environment = "jaymospowers-test:one_great_drake", maxTicks = 200)
 	public void heRidesTheGreatDrakeAndComesOffIt(final GameTestHelper helper) {
 		final ServerLevel level = helper.getLevel();
 		final Mob king = king(helper);
