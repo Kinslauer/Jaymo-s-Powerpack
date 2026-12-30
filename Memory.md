@@ -2054,3 +2054,7 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-30 incursion-first-scene: PR #4511 is open and ready for review with nine CI checks passed.
 - 2026-12-30 incursion-first-scene: The FirstSkyScene plays once per player when a world falls on the Overworld.
 - 2026-12-30 incursion-first-scene: Elevated face targets and a new sky shot were added to the scene camera.
+- 2026-12-30 incursion-first-scene: PR #4511 was merged into master.
+- 2026-12-30 incursion-first-scene: The note was moved to Agents/Done.
+- 2026-12-30 Incursions 7b: PR #4466 was merged into the master branch.
+- 2026-12-30 Incursions 7b: The item was moved to the Agents/Done folder.
