@@ -30,7 +30,8 @@ public final class FarwatchHunting {
 	private static final double LOST = 110.0, FROM = 14.0, HIGH = 48.0;
 	private static final int LINES = 4, COLOR = 0xFFB8D8FF;
 
-	private record Hunt(Farwatch.Who who, UUID player, int until) {
+	/** {@code thing}: they're after something {@code player} took ({@link FarwatchRecovers}), and nothing else. */
+	private record Hunt(Farwatch.Who who, UUID player, int until, boolean thing) {
 	}
 
 	private static final List<Hunt> HUNTS = new ArrayList<>();
@@ -72,10 +73,15 @@ public final class FarwatchHunting {
 			}
 			level.playSound(null, x, y, z, SoundEvents.TRIDENT_THUNDER.value(), SoundSource.HOSTILE, 3.0F, 0.8F);
 			say(mob, player, "comes");
-			HUNTS.add(new Hunt(who, player.getUUID(), level.getServer().getTickCount() + KEEPS_AT_IT));
+			HUNTS.add(new Hunt(who, player.getUUID(), level.getServer().getTickCount() + KEEPS_AT_IT, false));
 			return true;
 		}
 		return false;
+	}
+
+	/** {@code mob}, who came to ask for something back, fights {@code player} for it. */
+	static void takes(ServerPlayer player, PathfinderMob mob, Farwatch.Who who) {
+		HUNTS.add(new Hunt(who, player.getUUID(), player.level().getServer().getTickCount() + KEEPS_AT_IT, true));
 	}
 
 	private static void say(PathfinderMob mob, ServerPlayer player, String what) {
@@ -91,13 +97,19 @@ public final class FarwatchHunting {
 			ServerPlayer player = server.getPlayerList().getPlayer(hunt.player());
 			if (mob == null || mob.isRemoved() || !mob.isAlive()) {
 				HUNTS.remove(hunt);
+				if (hunt.thing() && player != null) {
+					FarwatchRecovers.over(player, false, mob == null || !mob.isAlive());
+				}
 				continue;
 			}
 			boolean won = player != null && !player.isAlive();
 			if (player == null || won || server.getTickCount() > hunt.until() || player.level() != mob.level() || mob.distanceTo(player) > LOST) {
 				HUNTS.remove(hunt);
-				if (won) {
+				if (won && !hunt.thing()) {
 					say(mob, player, "won");
+				}
+				if (hunt.thing() && player != null) {
+					FarwatchRecovers.over(player, won, false);
 				}
 				((ServerLevel) mob.level()).sendParticles(ParticleTypes.END_ROD, true, false, mob.getX(), mob.getY() + 2.0, mob.getZ(), 40, 0.2, 2.0, 0.2, 0.05);
 				mob.discard();

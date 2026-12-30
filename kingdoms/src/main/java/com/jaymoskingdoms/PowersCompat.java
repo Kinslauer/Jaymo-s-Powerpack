@@ -34,7 +34,33 @@ public final class PowersCompat {
 	private static java.lang.invoke.@Nullable MethodHandle beheadPinned;
 	private static boolean lookedForDismember;
 
+	/** Powers' {@code BlackShell.dark()}: how much of the sky the black has shut, where the camera is (0 to 1). */
+	private static java.lang.invoke.@Nullable MethodHandle shell;
+	private static boolean lookedForShell;
+
 	private PowersCompat() {
+	}
+
+	/** (Client) How much of the sky Powers' black shell has shut over the camera (0 to 1); none without Powers. */
+	public static float shell() {
+		if (!lookedForShell) {
+			lookedForShell = true;
+			try {
+				shell = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.power.web.BlackShell"), "dark",
+					java.lang.invoke.MethodType.methodType(float.class));
+			} catch (ReflectiveOperationException | LinkageError e) {
+				shell = null;
+			}
+		}
+		if (shell == null) {
+			return 0.0F;
+		}
+		try {
+			return (float) shell.invokeExact();
+		} catch (Throwable e) {
+			shell = null;
+			return 0.0F;
+		}
 	}
 
 	/** How much wider a ship's hull is looked for on the server, which has her a little ahead of where your game sees her. */
@@ -71,6 +97,16 @@ public final class PowersCompat {
 			java.util.function.Function<net.minecraft.world.entity.player.Player, net.minecraft.network.chat.Component> real =
 				p -> p instanceof net.minecraft.server.level.ServerPlayer sp ? Identities.trueName(sp) : p.getDisplayName();
 			field.set(null, real);
+		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+			// (no Powers, or an older one without it)
+		}
+		try {
+			// the last shot hidden on a prisoner breaks a camp's shackle or a cell's lock
+			@SuppressWarnings("unchecked")
+			java.util.List<java.util.function.BiPredicate<net.minecraft.server.level.ServerPlayer, net.minecraft.core.BlockPos>> locks =
+				(java.util.List<java.util.function.BiPredicate<net.minecraft.server.level.ServerPlayer, net.minecraft.core.BlockPos>>) Class
+					.forName("com.jaymospowers.gear.LastShot").getField("LOCKS").get(null);
+			locks.add(StoryHard::shotLoose);
 		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
 			// (no Powers, or an older one without it)
 		}
@@ -260,7 +296,7 @@ public final class PowersCompat {
 		}
 	}
 
-	/** A patron's hunt, stamp or defeat, or a temple offering. */
+	/** A patron's hunt, stamp or defeat, or a temple offering; {@code ended} once Powers' last incursion is over and no world falls for any of them. */
 	public static String patronOffering(net.minecraft.server.MinecraftServer server, String cause) {
 		if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
 			try {
@@ -1783,7 +1819,36 @@ public final class PowersCompat {
 	 * can't cast a spell, take a shape, leap or use a forbidden art. False without Powers.
 	 */
 	public static boolean snuffed(net.minecraft.world.entity.Entity body) {
-		return has(body, "snuffed");
+		return has(body, "snuffed") || silenced(body);
+	}
+
+	/** Whether {@code body}'s gift has been silenced (Powers' {@code core/Silence}), till somebody cures it. False without Powers. */
+	public static boolean silenced(net.minecraft.world.entity.Entity body) {
+		return has(body, "silenced");
+	}
+
+	private static java.lang.invoke.@Nullable MethodHandle silence;
+	private static boolean lookedForSilence;
+
+	/** Silences {@code who} till they're cured. Whether they'd anything to silence; false without Powers. */
+	public static boolean silence(LivingEntity who) {
+		if (!lookedForSilence) {
+			lookedForSilence = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					silence = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.Silence"), "put",
+						java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' silence (older Powers?)", e);
+				}
+			}
+		}
+		try {
+			return silence != null && (boolean)silence.invoke(who);
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.debug("Powers' silence failed: {}", e.toString());
+			return false;
+		}
 	}
 
 	/**
@@ -5975,6 +6040,36 @@ public final class PowersCompat {
 		try {
 			return giftGive != null && (boolean)giftGive.invoke(entity, power, style);
 		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** Powers' {@code ZFighterPatrol.brawl(ServerLevel, PathfinderMob, LivingEntity, float, int)}, looked up once (null without Powers). */
+	private static java.lang.invoke.@Nullable MethodHandle brawl;
+	private static boolean lookedForBrawl;
+
+	/** {@code mob} closes on {@code foe} and fights with what's in their hand, {@code damage} a blow, as well as {@code rank} (0-4) does. False without Powers. */
+	public static boolean brawl(net.minecraft.server.level.ServerLevel level, net.minecraft.world.entity.PathfinderMob mob, LivingEntity foe, float damage, int rank) {
+		if (!lookedForBrawl) {
+			lookedForBrawl = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					brawl = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.power.zfighter.ZFighterPatrol"), "brawl",
+						java.lang.invoke.MethodType.methodType(void.class, net.minecraft.server.level.ServerLevel.class, net.minecraft.world.entity.PathfinderMob.class,
+							LivingEntity.class, float.class, int.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no brawl", e);
+				}
+			}
+		}
+		if (brawl == null) {
+			return false;
+		}
+		try {
+			brawl.invokeExact(level, mob, foe, damage, rank);
+			return true;
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.warn("Jaymo's Powers couldn't fight for {}", mob, e);
 			return false;
 		}
 	}
@@ -10224,7 +10319,7 @@ public final class PowersCompat {
 	private static java.lang.invoke.@Nullable MethodHandle patrolHandedOver;
 	private static boolean lookedForPatrol;
 
-	/** {@code player} handed {@code crook} over to a ruler: with Jaymo's Powers, a Galactic Patrol officer's arrest. */
+	/** {@code player} handed {@code crook} over to a ruler: with Jaymo's Powers, a Farwatch's Patrol officer's arrest. */
 	public static void patrolHandedOver(net.minecraft.server.level.ServerPlayer player, net.minecraft.world.entity.LivingEntity crook) {
 		if (!lookedForPatrol) {
 			lookedForPatrol = true;
@@ -11066,6 +11161,85 @@ public final class PowersCompat {
 				bathe.invoke(player);
 			} catch (Throwable e) {
 				JaymosKingdoms.LOGGER.debug("Powers' bathing failed: {}", e.toString());
+			}
+		}
+	}
+
+	// ---- the Solmeri's hard landing ({@link SolmeriFlight#slam}) ------------------------------------------------------------
+
+	private static java.lang.invoke.@Nullable MethodHandle slamImpact, slamPose;
+	private static boolean lookedForSlam;
+	/** Powers' {@code RunMoves.SAFETY_TAP}: a landing in a crouch. */
+	private static final int CROUCHED = 4;
+
+	/** {@code player} came down hard, {@code power} (0 to 1): the ground's cracks, dust and shake, and the crouch everyone sees. Nothing without Powers. */
+	static void slammed(net.minecraft.server.level.ServerPlayer player, float power) {
+		if (!lookedForSlam) {
+			lookedForSlam = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					slamImpact = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.brawl.Spectacle"), "impact",
+						java.lang.invoke.MethodType.methodType(void.class, net.minecraft.server.level.ServerLevel.class, net.minecraft.world.phys.Vec3.class, float.class));
+					slamPose = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.freerun.moves.RunMoves"), "pose",
+						java.lang.invoke.MethodType.methodType(void.class, net.minecraft.server.level.ServerPlayer.class, int.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' landings (older Powers?)", e);
+				}
+			}
+		}
+		try {
+			if (slamImpact != null) {
+				slamImpact.invoke(player.level(), player.position(), power);
+			}
+			if (slamPose != null) {
+				slamPose.invoke(player, CROUCHED);
+			}
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.debug("Powers' landings failed: {}", e.toString());
+		}
+	}
+
+	// ---- the shut eye ------------------------------------------------------------------------------------------------------
+
+	private static java.lang.invoke.@Nullable MethodHandle mindClosed, mindRefused;
+	private static boolean lookedForMinds;
+
+	/** Powers' {@code MindWard.closed}: whether {@code who} wears the charm that keeps other minds out of theirs. False without Powers. */
+	public static boolean mindClosed(LivingEntity who) {
+		if (!(who instanceof net.minecraft.server.level.ServerPlayer)) {
+			return false;
+		}
+		if (!lookedForMinds) {
+			lookedForMinds = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					Class<?> ward = Class.forName("com.jaymospowers.baubles.MindWard");
+					var lookup = java.lang.invoke.MethodHandles.publicLookup();
+					mindClosed = lookup.findStatic(ward, "closed", java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class));
+					mindRefused = lookup.findStatic(ward, "refused", java.lang.invoke.MethodType.methodType(void.class,
+						net.minecraft.server.level.ServerLevel.class, LivingEntity.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' shut eye (older Powers?)", e);
+				}
+			}
+		}
+		if (mindClosed == null) {
+			return false;
+		}
+		try {
+			return (boolean)mindClosed.invoke(who);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** The glint and click of a mind found shut, at {@code who}'s brow (after {@link #mindClosed}). */
+	public static void mindRefused(net.minecraft.server.level.ServerLevel level, LivingEntity who) {
+		if (mindRefused != null) {
+			try {
+				mindRefused.invoke(level, who);
+			} catch (Throwable e) {
+				JaymosKingdoms.LOGGER.debug("Powers' shut eye failed: {}", e.toString());
 			}
 		}
 	}

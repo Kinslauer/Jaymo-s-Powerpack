@@ -64,6 +64,7 @@ public final class GearPicks {
 		Throwables.register();
 		SeekingChip.init();
 		ThrowingCards.init();
+		LastShot.init();
 
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> {
 			HEADS.values().forEach(output::accept);

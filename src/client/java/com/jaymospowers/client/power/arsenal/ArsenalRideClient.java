@@ -22,6 +22,8 @@ final class ArsenalRideClient {
 	private static final double MAX_SPEED = 0.85, ACCEL = 0.05, BRAKE = 0.8, STRAFE = 0.22;
 	/** Climb with Jump, the sink over the top, and the skim over the ground. */
 	private static final double CLIMB = 0.22, SINK = 0.15, SKIM = 0.5;
+	/** Stepped on in the water: it carries its rider up out of it this fast. */
+	private static final double SURFACE = 0.3;
 	/** About to go home: how hard it shudders (blocks/tick), and the view's shake. */
 	private static final double SHUDDER = 0.12;
 	private static final float SHAKE = 0.3F;
@@ -76,6 +78,9 @@ final class ArsenalRideClient {
 			vy = Math.min(vy, -SINK);
 		} else if (height < SKIM && vy <= 0.0) {
 			vy = 0.06;
+		}
+		if (player.isInWater()) {
+			vy = Math.max(vy, SURFACE);
 		}
 		double x = motion.x, z = motion.z;
 		float shake = ride.shake(player.level().getGameTime());

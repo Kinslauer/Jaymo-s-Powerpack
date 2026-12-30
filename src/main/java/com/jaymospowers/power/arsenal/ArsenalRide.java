@@ -130,7 +130,7 @@ public final class ArsenalRide {
 	}
 
 	private static void start(ServerPlayer player) {
-		if (!unlocked(player) || player.isPassenger() || player.isInWater() || player.isSleeping() || player.getAbilities().flying) {
+		if (!unlocked(player) || player.isPassenger() || player.isSleeping() || player.getAbilities().flying) {
 			return;
 		}
 		ServerLevel level = player.level();
@@ -141,6 +141,7 @@ public final class ArsenalRide {
 				String.format("%.1f", (next - now) / 20.0)).withStyle(ChatFormatting.GRAY));
 			return;
 		}
+		com.jaymospowers.core.WaterTakeOff.begin(player);
 		boolean corrupted = Fate.isCorrupted(player);
 		ItemStack blade = ArsenalPool.randomBlade(player.getRandom());
 		player.setAttached(RIDE, new Ride(now, now + RIDE_TICKS, corrupted ? ArsenalVoid.voidTouched(blade) : blade));
@@ -164,7 +165,7 @@ public final class ArsenalRide {
 			player.removeAttached(RIDE);
 			return;
 		}
-		if (now >= ride.end() || player.isPassenger() || player.isInWater() || player.isSleeping()) {
+		if (now >= ride.end() || player.isPassenger() || com.jaymospowers.core.WaterTakeOff.ends(player) || player.isSleeping()) {
 			home(player);
 			return;
 		}

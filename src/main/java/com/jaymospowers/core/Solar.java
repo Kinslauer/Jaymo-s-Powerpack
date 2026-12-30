@@ -165,18 +165,18 @@ public final class Solar {
 	public static final float[][] SKY = {
 		{128.0F, 38.0F}, {205.0F, 24.0F}, {245.0F, 46.0F}, {30.0F, 14.0F}, {190.0F, 62.0F}, {105.0F, 22.0F},
 	};
-	/** The Black Reef's right ascension, out past the Hollow (deep space and the map). */
-	public static final double REEF_RA = 290.0;
+	/** The Hollow's right ascension, out past the last of the orbits (deep space and the map). */
+	public static final double HOLLOW_RA = 290.0;
 	/** Solmere's, farthest out of all, in the sun's glare as home sees it. */
 	public static final double SOLMERE_RA = 335.0;
 	/**
 	 * Orbits round the sun on the star map (map pixels): home, Cinder, Rustfall, Glacia, the Verdant World's (where its blue
 	 * giant goes round, with the Verdant World round the giant), and where the still things stand off the sun (the Maw
-	 * outside Glacia's orbit, the Hollow and the Black Reef past the outer orbits). The Pale Moon's round home and the Verdant
+	 * outside Glacia's orbit, the Hollow past the outer orbits). The Pale Moon's round home and the Verdant
 	 * World's round the giant.
 	 */
 	public static final double HOME_ORBIT = 46.0, CINDER_ORBIT = 26.0, RUSTFALL_ORBIT = 64.0, GLACIA_ORBIT = 80.0, VERDANT_ORBIT = 94.0,
-		MAW_ORBIT = 87.0, HOLLOW_ORBIT = 95.0, REEF_ORBIT = 106.0, SOLMERE_ORBIT = 100.0, MOON_ORBIT = 11.0, GIANT_MOON_ORBIT = 15.0;
+		MAW_ORBIT = 87.0, HOLLOW_ORBIT = 95.0, SOLMERE_ORBIT = 100.0, MOON_ORBIT = 11.0, GIANT_MOON_ORBIT = 15.0;
 	/** Index for the Hollow in {@link #mapPlace} (it is no destination). */
 	public static final int HOLLOW = -2;
 
@@ -210,8 +210,8 @@ public final class Solar {
 	 * deep space is; {@link #SCALE} blocks a pixel there). Home, Cinder, Rustfall, Glacia and the blue giant go round the sun
 	 * ({@link #period}, all the same way), each starting at clock 0 from the place home saw it at its right ascension in
 	 * {@link #SKY}. The Pale Moon goes round home on its month ({@link #elongation}, from the sun as home sees it) and the
-	 * Verdant World round its giant once a Verdant day (it keeps one face to it). The Maw, the Hollow, the Black Reef and
-	 * Solmere hold still against the sun (Andy: "Still against the sun"). Null for an index with no place.
+	 * Verdant World round its giant once a Verdant day (it keeps one face to it). The Maw, the Hollow and Solmere hold still
+	 * against the sun (Andy: "Still against the sun"). The Black Reef is the middle of a map of its own. Null for an index with no place.
 	 */
 	public static double[] mapPlace(int index, long clock) {
 		com.jaymospowers.power.zfighter.farshore.ShoreWorld shore = com.jaymospowers.power.zfighter.farshore.ShoreWorld.of(index);
@@ -219,6 +219,11 @@ public final class Solar {
 			// (on a map of its own, round the red sun)
 			net.minecraft.world.phys.Vec3 at = shore.centre(clock).subtract(com.jaymospowers.power.zfighter.farshore.FarShore.SUN);
 			return new double[] {at.x / SCALE, at.z / SCALE};
+		}
+		com.jaymospowers.power.zfighter.others.OtherSun other = com.jaymospowers.power.zfighter.others.OtherSun.of(index);
+		if (other != null) {
+			// (and each of these on its own)
+			return new double[] {(other.centre.x - other.sun.x) / SCALE, (other.centre.z - other.sun.z) / SCALE};
 		}
 		double orbit = orbit(index);
 		if (!Double.isNaN(orbit)) {
@@ -248,13 +253,13 @@ public final class Solar {
 		return Math.atan2(p[0], p[1]);
 	}
 
-	/** The places that hold still against the sun: the Maw, the Black Reef, Solmere and the Hollow; null for any other. */
+	/** The places that hold still: the Maw, Solmere and the Hollow against the sun, the Black Reef in the middle of its own dark; null for any other. */
 	private static double[] still(int index) {
 		return switch (index) {
 			case ZFighterSpace.MAW -> seen(SKY[ZFighterSpace.MAW][0], MAW_ORBIT, false);
-			case ZFighterSpace.REEF -> seen(REEF_RA, REEF_ORBIT, false);
+			case ZFighterSpace.REEF -> new double[] {0.0, 0.0};
 			case ZFighterSpace.SOLMERE -> seen(SOLMERE_RA, SOLMERE_ORBIT, false);
-			case HOLLOW -> seen(REEF_RA, HOLLOW_ORBIT, false);
+			case HOLLOW -> seen(HOLLOW_RA, HOLLOW_ORBIT, false);
 			default -> null;
 		};
 	}

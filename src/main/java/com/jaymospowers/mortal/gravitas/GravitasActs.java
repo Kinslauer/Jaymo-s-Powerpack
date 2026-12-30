@@ -269,7 +269,8 @@ public final class GravitasActs {
 			}
 			return;
 		}
-		if (mob.getRandom().nextInt(NPC_EVERY) != 0) {
+		if (mob.getRandom().nextInt(WholeGold.on(mob) ? Math.max(1, NPC_EVERY / 2) : NPC_EVERY) != 0) {
+			// (twice as often with the gold over the whole of them)
 			return;
 		}
 		int reach = SolmereArms.reach(mob);
@@ -348,12 +349,7 @@ public final class GravitasActs {
 		user.needsSync = true;
 		user.resetFallDistance();
 		AABB box = user.getBoundingBox().expandTowards(way.scale(1.5)).inflate(0.2);
-		boolean landed = false;
-		for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, box, e -> !spares(user, e) && !live.dashHit.contains(e))) {
-			live.dashHit.add(target);
-			landed |= strike(level, user, target, BASE * DASH_HARM * live.dashStrength, new Vec3(way.x * DASH_SHOVE * reach, 0.5 * reach, way.z * DASH_SHOVE * reach), false);
-		}
-		if (landed) {
+		if (through(level, user, box, way, live.dashStrength, live.dashHit)) {
 			practised(user, GravitasMove.DASH, true);
 			if (GravitasKit.perfected(user, GravitasMove.DASH)) {
 				// (fully practised, one that hits somebody can be followed by another at once)
@@ -362,6 +358,17 @@ public final class GravitasActs {
 		}
 		breakBox(level, user, box, live.dashStrength);
 		AirFx.rush(level, user.position().add(0.0, user.getBbHeight() * 0.5, 0.0), user.position().add(way.scale(-2.0)).add(0.0, user.getBbHeight() * 0.5, 0.0));
+	}
+
+	/** Whoever is in {@code box} and not in {@code hit} yet is struck and shoved aside as {@code user} goes through along {@code way}; true if it hurt anyone. */
+	static boolean through(ServerLevel level, LivingEntity user, AABB box, Vec3 way, float strength, Set<LivingEntity> hit) {
+		double reach = reach(strength);
+		boolean landed = false;
+		for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, box, e -> !spares(user, e) && !hit.contains(e))) {
+			hit.add(target);
+			landed |= strike(level, user, target, BASE * DASH_HARM * strength, new Vec3(way.x * DASH_SHOVE * reach, 0.5 * reach, way.z * DASH_SHOVE * reach), false);
+		}
+		return landed;
 	}
 
 	/** Grab and Carry: whoever is in front taken up in the arms ({@link Carry}); the key again throws them. A player's only. */

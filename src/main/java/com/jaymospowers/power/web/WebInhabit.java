@@ -101,9 +101,9 @@ public final class WebInhabit {
 		return isHost(entity) && fierce(entity);
 	}
 
-	/** A host that fights and dies in it: a hostile mob, or anything the red one has taken. */
+	/** A host that fights in it: a hostile mob, anything the red one has taken, or anybody the Reef King's black has. */
 	static boolean fierce(Entity host) {
-		return host instanceof Enemy || WebSymbioteStrains.of(host) == WebSymbioteStrain.RED;
+		return host instanceof Enemy || WebSymbioteStrains.of(host) == WebSymbioteStrain.RED || Taken.is(host);
 	}
 
 	/**
@@ -218,7 +218,8 @@ public final class WebInhabit {
 		long now = level.getGameTime();
 		long until = host.getAttachedOrElse(HOST, now);
 		// (a hive's own, near it: kept whole, never wasting: WebHive)
-		boolean hive = WebHive.kept(level, host) || WebHiveBoss.is(host);
+		// (nor one the Reef King's black has taken: it keeps them for him, Taken)
+		boolean hive = WebHive.kept(level, host) || WebHiveBoss.is(host) || Taken.is(host);
 		// (inhabited, its off hand is the symbiote's: a shield or whatever else it held there falls, WebSymbiote#freeOffHand)
 		if (!host.getOffhandItem().isEmpty()) {
 			net.minecraft.world.item.ItemStack held = host.getOffhandItem();

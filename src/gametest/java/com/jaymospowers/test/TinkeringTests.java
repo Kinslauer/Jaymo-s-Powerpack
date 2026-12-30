@@ -85,7 +85,7 @@ public final class TinkeringTests {
 	public void ourMetalsMakeTools(final GameTestHelper helper) {
 		final String[] ours = {"silver_steel", "star_metal", "bog_iron", "glimmer", "null_iron", "pale_alloy", "rust_iron", "ice_iron", "cinder_bronze",
 			"void_shard", "amber_bronze", "ember_dragon_bone", "rime_dragon_bone", "venom_dragon_bone", "storm_dragon_bone", "deep_tooth", "duskiron", "tidesteel",
-			"twinsilver", "stormglass", "marrowsteel", "gearbrass"};
+			"twinsilver", "stormglass", "marrowsteel", "gearbrass", "mendsteel"};
 		for (final String id : ours) {
 			final TinkerMaterial material = TinkerMaterial.byId(id);
 			check(helper, material != null && material.variant.toString().startsWith("jaymospowers:"), "%s is a material of ours", id);

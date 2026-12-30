@@ -269,11 +269,14 @@ public final class HopeWreathTests {
 		done(helper);
 	}
 
-	@GameTest(maxTicks = 100)
+	/** (Room round it: the circle reaches 8 blocks, over the rooms next door.) */
+	@GameTest(maxTicks = 100, padding = 16)
 	public void monstersCantStayInASanctuary(final GameTestHelper helper) {
 		final ServerPlayer player = wearer(helper);
 		final Mob husk = still(helper, helper.spawn(EntityTypes.HUSK, new Vec3(6.0, 1.0, 4.0), EntitySpawnReason.MOB_SUMMONED));
 		final Mob cow = still(helper, helper.spawn(EntityTypes.COW, new Vec3(2.0, 1.0, 4.0), EntitySpawnReason.MOB_SUMMONED));
+		// (now and then the cow walked off by itself, five blocks by the end; a push from the circle still moves one that can't walk)
+		cow.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).setBaseValue(0.0);
 		check(helper, SigilWreaths.cast(player, HopeWreath.SANCTUARY), "it should be laid");
 		final Vec3 middle = player.position();
 		final int[] ticks = {0};
@@ -283,7 +286,7 @@ public final class HopeWreathTests {
 				check(helper, player.hasEffect(MobEffects.RESISTANCE), "its maker should be hurt less in it");
 				check(helper, !husk.hasEffect(MobEffects.RESISTANCE), "a husk shouldn't");
 				check(helper, husk.position().subtract(middle).horizontalDistance() > 2.5, "the husk should be pushed out, not %s off", husk.position().subtract(middle).horizontalDistance());
-				check(helper, cow.position().subtract(middle).horizontalDistance() < 2.5, "the cow should be let be");
+				check(helper, cow.position().subtract(middle).horizontalDistance() < 2.5, "the cow should be let be, not %s off", cow.position().subtract(middle));
 				done(helper);
 			}
 		});

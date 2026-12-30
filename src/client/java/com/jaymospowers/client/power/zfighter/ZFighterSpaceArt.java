@@ -34,8 +34,8 @@ final class ZFighterSpaceArt {
 			case ZFighterSpace.CINDER -> new Look(0xFF3A2A26, 0xFFFF7A1E, 30, 0xFF120A08);
 			case ZFighterSpace.VERDANT -> new Look(0xFF4FB84A, 0xFF2D7A2E, 45, 0xFF0E2A10);
 			case ZFighterSpace.GIANT -> new Look(0xFF5A8FDA, 0xFF3563B0, 50, 0xFF0C1A38);
-			// the Black Reef: black living stone veined with bone
-			case ZFighterSpace.REEF -> new Look(0xFF16131A, 0xFFD8D0C0, 14, 0xFF040306);
+			// the Black Reef: black living stone, split red over the star it ate
+			case ZFighterSpace.REEF -> new Look(0xFF1C1822, 0xFFC03A20, 14, 0xFF08060A);
 			// Solmere: one pale land in a carved blue sea
 			case ZFighterSpace.SOLMERE -> new Look(0xFF2A7FB0, 0xFFE8DFC0, 34, 0xFF0A1E30);
 			// the Far Shore's: burning and frozen, all sea, green and red, glass, hide and bone, iron
@@ -45,6 +45,10 @@ final class ZFighterSpaceArt {
 			case ZFighterSpace.CULLET -> new Look(0xFFE2D6B0, 0xFF9FE8EC, 34, 0xFF3A3A40);
 			case ZFighterSpace.LONGBONE -> new Look(0xFF7A4E3A, 0xFFE8DEC4, 24, 0xFF26120E);
 			case ZFighterSpace.WORKS -> new Look(0xFF3A3638, 0xFFE07A2C, 16, 0xFF0C0A0C);
+			// the other Overworlds: our own, gone another way
+			case ZFighterSpace.HUSH -> new Look(0xFF2F7FA8, 0xFF3F8A34, 52, 0xFF0C2430);
+			case ZFighterSpace.WROTH -> new Look(0xFF6E1418, 0xFF4A4044, 44, 0xFF1A0608);
+			case ZFighterSpace.SPARED -> new Look(0xFF2A66A4, 0xFF6A8242, 42, 0xFF0E1E3A);
 			default -> new Look(0xFF606060, 0xFF404040, 20, 0xFF101010);
 		};
 	}
@@ -139,6 +143,8 @@ final class ZFighterSpaceArt {
 			case ZFighterSpace.MOON -> hash(i / 3, j / 3, seed) % 100 < 26 && hash(i, j, seed) % 3 != 0;
 			// cloud bands across the giant, wavering
 			case ZFighterSpace.GIANT -> ((j + (hash(i / 5, j / 4, seed) % 3)) / 3) % 2 == 0;
+			// split: a long crack down it, and one off that
+			case ZFighterSpace.REEF -> i == 8 + j / 2 + hash(0, j / 2, seed) % 3 || j > 13 && i == 27 - j / 2 - hash(1, j / 2, seed) % 3;
 			// blobs of land, lava or forest at a coarse scale
 			default -> smooth(i, j, seed) < look(index).share();
 		};

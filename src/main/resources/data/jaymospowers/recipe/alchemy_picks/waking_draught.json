@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:honey_bottle",
+    "minecraft:open_eyeblossom",
+    "minecraft:echo_shard",
+    "minecraft:glow_berries"
+  ],
+  "result": {
+    "id": "jaymospowers:waking_draught",
+    "count": 1
+  }
+}

@@ -134,6 +134,9 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		EntityRenderers.register(com.jaymoskingdoms.GoblinRobot.ROBOT, ClockworkGolemRenderer::new);
 		EntityRenderers.register(com.jaymoskingdoms.GoblinDecoy.SACK, context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 0.9F, false));
 		EntityRenderers.register(com.jaymoskingdoms.GoblinDecoy.DUMMY, net.minecraft.client.renderer.entity.ArmorStandRenderer::new);
+		EntityRenderers.register(com.jaymoskingdoms.ScoutDrones.DRONE, ScoutDroneRenderer::new);
+		EntityRenderers.register(com.jaymoskingdoms.spared.SparedGate.MACHINE_TYPE, SparedMachineRenderer::new);
+		EntityRenderers.register(com.jaymoskingdoms.spared.SparedFoundry.ARMS_TYPE, SparedArmsRenderer::new);
 		// (0.7.529) town golems
 		EntityRenderers.register(com.jaymoskingdoms.TownGolem.TYPE, TownGolemRenderer::new);
 		// RPG classes patch 7: an earth Sorcerer's golem
@@ -177,6 +180,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		// (0.7.310) a Bio-built's buds, small copies of their maker
 		BioBudRenderer.register();
 		RisenOrcRenderer.register();
+		LongDefenceFighterRenderer.register();
 		// (Awakening pick) the Cordon
 		CordonRenderer.register();
 		CampSkins.register();
@@ -507,6 +511,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		HeraldryClient.register();
 		// (Andy, 2026-10-29) the Mad Tinkerer's sanguine outfit (an MCA villager's)
 		TinkererOutfit.register();
+		PatrolUniformLayer.register();
 		// 0.7.23: Verdants' antennae
 		VerdantLook.register();
 		// 0.7.75: the Emberborn's glowing embers and eyes, and flames off their hands

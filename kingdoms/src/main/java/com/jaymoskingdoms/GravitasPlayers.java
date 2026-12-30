@@ -45,10 +45,12 @@ import org.jspecify.annotations.Nullable;
  * hands to the shoulder ({@link #STEPS}), fewer against the strong. With help a win counts for little.</li>
  * <li><b>It slips</b> a step for a day when you go down or run from a fight, and a step at a time once you have been away from
  * heavy ground for long ({@link #AWAY}); never below the hands, and heavy ground puts that right.</li>
- * <li><b>Flight</b>: jump double-tapped in the air, or a charge jump let go in the orange. Short at first, then you must land; free once the plates cover the forearm.</li>
+ * <li><b>Flight</b>: jump double-tapped in the air, held in a fall, or tapped once on the way up in a launch ({@link SolmeriFlight}). Short at first, then you must land; free once the plates cover the forearm.</li>
  * <li><b>The body</b>: on ordinary ground you jump two blocks and fall from twice as high unhurt; whoever you land on takes the
  * fall for you; you mend once a fight is over; fighting makes you hungry.</li>
- * <li><b>All of It</b> (the heritage wheel): ten seconds of the whole of it, when nothing throws you back; then a minute of none.</li>
+ * <li><b>All of It</b> (the heritage wheel): ten seconds of the whole of it, when nothing throws you back; then a minute of none.
+ * Once a player's last move wakes in Powers ({@code mortal.gravitas.WholeGold}) it is their ultimate, on C: fifteen seconds, over the
+ * whole body ({@link #whole}).</li>
  * </ul>
  */
 public final class GravitasPlayers {
@@ -127,8 +129,6 @@ public final class GravitasPlayers {
 	private static final class Live {
 		/** The last blow given or taken, the end of the cushion under a landing, All of It's end and when it may be again (game time). */
 		long blow = Long.MIN_VALUE / 2, cushion, all, ready;
-		/** Till when a take-off keeps the ground from landing them (game time; {@link SolmeriFlight}). */
-		long lift;
 		boolean flying, tired, down;
 		int flown, grounded;
 		@Nullable LivingEntity striker;
@@ -435,13 +435,14 @@ public final class GravitasPlayers {
 			long now = player.level().getGameTime();
 			if (live.flying) {
 				fly(player, live);
-			} else if (live.tired && player.onGround()) {
+			} else if (live.tired && (player.onGround() || player.isInWater())) {
+				// (come down on the water, they've come down: out at sea there's no ground to touch)
 				live.tired = false;
 			}
 			if (live.all != 0L && now >= live.all) {
 				// spent: bare arms till it may be again
 				live.all = 0L;
-				Gravitas.set(player, Gravitas.WHOLE, false);
+				Gravitas.set(player, Gravitas.WHOLE | Gravitas.GOLDEN, false);
 				Gravitas.set(player, Gravitas.GONE, true);
 				player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.4F, 0.7F);
 				Skills.modifier(player, Attributes.KNOCKBACK_RESISTANCE, "gravitas_firm", 0.0, AttributeModifier.Operation.ADD_VALUE);
@@ -519,7 +520,7 @@ public final class GravitasPlayers {
 		return (e.getAttachedOrElse(Gravitas.STATE, 0) & Gravitas.FLIES) != 0;
 	}
 
-	private static void toggle(ServerPlayer player) {
+	static void toggle(ServerPlayer player) {
 		if (Gravitas.of(player) == null || !player.isAlive() || player.isSpectator()) {
 			return;
 		}
@@ -528,9 +529,10 @@ public final class GravitasPlayers {
 			land(player, live, false);
 			return;
 		}
-		if (Scourge.failing(player) || live.tired || player.onGround() || player.isPassenger() || player.isFallFlying() || player.isInWater() || player.getAbilities().mayfly || Downed.isDowned(player)) {
+		if (Scourge.failing(player) || live.tired || player.onGround() || player.isPassenger() || player.isFallFlying() || player.getAbilities().mayfly || Downed.isDowned(player)) {
 			return;
 		}
+		WaterTakeOff.begin(player);
 		live.flying = true;
 		live.flown = 0;
 		live.grounded = 0;
@@ -541,29 +543,7 @@ public final class GravitasPlayers {
 	/** Whether {@code player} stands where, and as, one who flies by it could take off from the ground (either side). */
 	public static boolean mayTakeOff(Player player) {
 		return Gravitas.of(player) != null && player.isAlive() && !player.isSpectator() && !Scourge.failing(player) && player.onGround() && !player.isPassenger()
-			&& !player.isFallFlying() && !player.isInWater() && !player.getAbilities().mayfly && !Downed.isDowned(player);
-	}
-
-	/**
-	 * A take-off from the ground ({@link SolmeriFlight}: the charge jump let go in the orange): flying, as {@link #toggle} starts it
-	 * from the air, with {@code grace} ticks before the ground can land them. False if they can't fly now. (One tired of flying only
-	 * has to touch the ground, and they stand on it.)
-	 */
-	static boolean takeoff(ServerPlayer player, int grace) {
-		if (!mayTakeOff(player)) {
-			return false;
-		}
-		Live live = live(player);
-		if (live.flying) {
-			return false;
-		}
-		live.flying = true;
-		live.tired = false;
-		live.flown = 0;
-		live.grounded = 0;
-		live.lift = player.level().getGameTime() + grace;
-		Gravitas.set(player, Gravitas.FLIES, true);
-		return true;
+			&& !player.isFallFlying() && !player.getAbilities().mayfly && !Downed.isDowned(player);
 	}
 
 	/** Whether {@code player} is in a talk or a scene: a short flight doesn't run out in the middle of one. */
@@ -578,18 +558,27 @@ public final class GravitasPlayers {
 		if (player.level().getGameTime() % 20L == 0L) {
 			SolmeriFlight.learn(player);
 		}
-		if (!player.isAlive() || Downed.isDowned(player) || player.isSpectator() || player.isPassenger() || player.isInWater() || player.isInLava()) {
+		if (!player.isAlive() || Downed.isDowned(player) || player.isSpectator() || player.isPassenger() || WaterTakeOff.ends(player) || player.isInLava()) {
 			land(player, live, false);
 		} else if (limit > 0.0F && !talking(player) && ++live.flown >= limit) {
 			land(player, live, true);
-		} else if (!player.onGround() || player.level().getGameTime() < live.lift) {
+		} else if (!player.onGround()) {
 			live.grounded = 0;
 		} else if (++live.grounded >= LANDED) {
 			land(player, live, false);
 		}
 	}
 
-	/** Out of the air: stopped, or {@code tired} (they must touch the ground before the next). */
+	/** {@code player} is down on their feet at once ({@link SolmeriFlight#slam}), and the fall doesn't hurt them. */
+	static void down(ServerPlayer player) {
+		Live live = live(player);
+		if (live.flying) {
+			land(player, live, false);
+			live.tired = false;
+		}
+	}
+
+	/** Out of the air: stopped, or {@code tired} (they must touch the ground, or the water, before the next). */
 	private static void land(ServerPlayer player, Live live, boolean tired) {
 		live.flying = false;
 		live.tired = SolmeriFlight.limit(player, Gravitas.steady(player)) > 0.0F && !player.onGround();
@@ -625,24 +614,52 @@ public final class GravitasPlayers {
 
 	// ---- All of It ---------------------------------------------------------------------------------------------------------
 
-	/** Ticks till {@code player} can call on All of It again. */
-	static int wait(ServerPlayer player) {
+	/** Ticks till {@code player} can call on All of It again. Called by Powers too (reflection). */
+	public static int wait(ServerPlayer player) {
 		Live live = LIVE.get(player.getUUID());
 		return live == null ? 0 : (int)Math.max(0L, live.ready - player.level().getGameTime());
 	}
 
+	/** From the heritage wheel: ten seconds of it, or the whole of it once that has woken in them. */
 	static void all(ServerPlayer player) {
-		if (Gravitas.of(player) == null || !player.isAlive() || Downed.isDowned(player) || wait(player) > 0) {
-			return;
+		if (!PowersCompat.sprintMove("com.jaymospowers.mortal.gravitas.WholeGold", "wheel", player)) {
+			begin(player, ALL, false);
+		}
+	}
+
+	/** Called by Powers (reflection): the gold covers {@code player}'s whole body for {@code ticks}. False if it can't now. */
+	public static boolean whole(ServerPlayer player, int ticks) {
+		return begin(player, ticks, true);
+	}
+
+	/** How many ticks of the whole gold {@code player} has left (0: none on). Called by Powers (reflection). */
+	public static int wholeLeft(ServerPlayer player) {
+		Live live = LIVE.get(player.getUUID());
+		return live == null || live.all == 0L || !Gravitas.golden(player) ? 0 : (int)Math.max(0L, live.all - player.level().getGameTime());
+	}
+
+	/** Called by Powers (reflection): {@code player} has put what was left of it into one blow, and it's over. */
+	public static void wholeSpent(ServerPlayer player) {
+		Live live = LIVE.get(player.getUUID());
+		if (live != null && live.all != 0L) {
+			live.all = player.level().getGameTime();
+			live.ready = live.all + SPENT;
+		}
+	}
+
+	private static boolean begin(ServerPlayer player, int ticks, boolean golden) {
+		if (Gravitas.of(player) == null || !player.isAlive() || Downed.isDowned(player) || wait(player) > 0 || Scourge.failing(player)) {
+			return false;
 		}
 		Live live = live(player);
 		long now = player.level().getGameTime();
-		live.all = now + ALL;
-		live.ready = now + ALL + SPENT;
-		Gravitas.set(player, Gravitas.WHOLE, true);
-		Gravitas.show(player, ALL);
+		live.all = now + ticks;
+		live.ready = now + ticks + SPENT;
+		Gravitas.set(player, Gravitas.WHOLE | (golden ? Gravitas.GOLDEN : 0), true);
+		Gravitas.show(player, ticks);
 		Skills.modifier(player, Attributes.KNOCKBACK_RESISTANCE, "gravitas_firm", 1.0, AttributeModifier.Operation.ADD_VALUE);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), SoundSource.PLAYERS, 1.2F, 0.5F);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 0.6F, 1.2F);
+		return true;
 	}
 }

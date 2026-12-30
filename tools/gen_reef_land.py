@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""The Black Reef's own blocks and its star's splinter, painted as pixel grids in the pack's look (docs/Vanilla-Style.md):
+
+* `block/reef/reef_hide.png`: the ground, plates of black hide lapping over each other;
+* `block/reef/reef_vein.png`, `reef_vein_lit.png`: the hide with a vein in it, dull, and with the star's light coming up it;
+* `block/reef/living_black.png`: the pools, eight frames of a slow oily swirl;
+* `block/reef/swallowed_star.png`: the star's crust, four frames;
+* `item/star_piece.png`: a splinter of it.
+
+    python3 tools/gen_reef_land.py
+"""
+import math
+import os
+
+from PIL import Image
+
+ART = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "main", "resources", "assets", "jaymospowers", "textures")
+HIDE = [(14, 12, 18), (22, 20, 27), (31, 28, 37), (42, 38, 49), (56, 51, 64)]
+VEIN = [(74, 12, 18), (128, 22, 24), (186, 38, 32)]
+LIT = [(196, 48, 24), (244, 104, 40), (255, 190, 96)]
+OIL = [(8, 6, 12), (15, 12, 22), (26, 20, 38), (48, 38, 70), (120, 108, 150)]
+STAR = [(214, 74, 18), (246, 128, 30), (255, 186, 62), (255, 226, 128), (255, 248, 208)]
+
+# plates, each lit on its upper left edge and dark under its lower right one (0 darkest to 4)
+PLATES = [
+    "2333211223332112",
+    "3222211322222113",
+    "3222110322221103",
+    "2221100222211022",
+    "2211001122110011",
+    "1100123311001233",
+    "0012322200123222",
+    "0132222101322221",
+    "1322221113222211",
+    "1322211013222110",
+    "0222110002221100",
+    "0121100401211002",
+    "1011002310110023",
+    "2100133221001332",
+    "3301322233013222",
+    "3213222132132221",
+]
+# where the vein runs: 1 its edge, 2 it, 3 its middle
+RUNS = [
+    "................",
+    "..1.........1...",
+    "..21.......12...",
+    "...21.....121...",
+    "...121...121....",
+    "....1221121.....",
+    ".....12321......",
+    "......1231......",
+    "......1232111...",
+    ".....12211221...",
+    "....1221...121..",
+    "...121......121.",
+    "..121........21.",
+    ".121..........1.",
+    ".11.............",
+    "................",
+]
+PIECE = [
+    "................",
+    "..........11....",
+    ".........1341...",
+    "........13541...",
+    ".......135431...",
+    "......1354321...",
+    ".....13543321...",
+    "....135433210...",
+    "...1354332210...",
+    "...144332210....",
+    "..0133322100....",
+    "..013322100.....",
+    "..01221100......",
+    "..0111000.......",
+    "...0000.........",
+    "................",
+]
+
+
+def save(image, name):
+    path = os.path.join(ART, name)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    image.save(path)
+
+
+def hide(over=None):
+    image = Image.new("RGB", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            image.putpixel((x, y), HIDE[int(PLATES[y][x])])
+            if over and RUNS[y][x] != ".":
+                image.putpixel((x, y), over[int(RUNS[y][x]) - 1])
+    return image
+
+
+def frames(name, count, paint, time):
+    image = Image.new("RGB", (16, 16 * count))
+    for f in range(count):
+        for y in range(16):
+            for x in range(16):
+                image.putpixel((x, f * 16 + y), paint(x, y, f / count * math.pi * 2.0))
+    save(image, name)
+    with open(os.path.join(ART, name + ".mcmeta"), "w") as out:
+        out.write('{\n  "animation": {\n    "frametime": %d,\n    "interpolate": true\n  }\n}\n' % time)
+
+
+def oil(x, y, t):
+    a, b = x / 16.0 * math.pi * 2.0, y / 16.0 * math.pi * 2.0
+    v = math.sin(a + 1.4 * math.sin(b + t)) + math.sin(b * 2.0 + math.cos(a - t))
+    return OIL[4 if v > 1.86 else 3 if v > 1.5 else 2 if v > 0.7 else 1 if v > -0.7 else 0]
+
+
+CELLS = [(3, 3), (10, 2), (14, 8), (6, 9), (1, 13), (11, 13)]
+
+
+def star(x, y, t):
+    near = sorted(math.hypot((x - cx + 8) % 16 - 8, (y - cy + 8) % 16 - 8) for cx, cy in CELLS)
+    edge = near[1] - near[0]
+    if edge < 1.0:
+        return STAR[0 if math.sin(t + x * 0.8) > 0.2 else 1]
+    return STAR[2 if edge < 2.2 else 4 if near[0] < 1.3 + 0.5 * math.sin(t + y) else 3]
+
+
+def main():
+    save(hide(), "block/reef/reef_hide.png")
+    save(hide(VEIN), "block/reef/reef_vein.png")
+    save(hide(LIT), "block/reef/reef_vein_lit.png")
+    frames("block/reef/living_black.png", 8, oil, 8)
+    frames("block/reef/swallowed_star.png", 4, star, 10)
+    piece = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    ramp = [(150, 44, 14)] + STAR
+    for y, row in enumerate(PIECE):
+        for x, c in enumerate(row):
+            if c != ".":
+                piece.putpixel((x, y), ramp[int(c)] + (255,))
+    save(piece, "item/star_piece.png")
+
+
+if __name__ == "__main__":
+    main()

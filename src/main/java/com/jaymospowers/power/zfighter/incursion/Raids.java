@@ -99,7 +99,10 @@ public final class Raids {
 			} else if (now >= raid.at()) {
 				COMING.remove(raid);
 				Vec3 at = aim(over);
-				if (raid.bombs()) {
+				if (LastIncursion.active(server, raid.world()) && state.near() >= Upfall.Stage.FOLK.from) {
+					fly(over.level(), at);
+					party(over.level(), at, state.what());
+				} else if (raid.bombs()) {
 					fly(over.level(), at);
 				} else {
 					party(over.level(), at, state.what());
@@ -120,15 +123,16 @@ public final class Raids {
 	/** On toward the next raid on the world {@code state} is falling on. */
 	private static void sends(MinecraftServer server, Incursion.State state, int now) {
 		RandomSource random = server.overworld().getRandom();
+		boolean last = LastIncursion.active(server, state.target());
+		boolean stripped = state.what() == Incursion.Kind.STRIPPED;
+		int least = last ? LEAST / 2 : stripped ? LEAST * 3 / 4 : LEAST, most = last ? MOST / 2 : stripped ? MOST * 3 / 4 : MOST;
 		Integer next = NEXT.get(state.target());
 		if (next == null) {
 			// (the first comes soon after it starts to close in; raiders on a stripped world are already eyeing us)
-			int delay = state.what() == Incursion.Kind.STRIPPED ? LEAST / 8 : LEAST / 4;
-			NEXT.put(state.target(), now + delay + random.nextInt(delay));
+			int soon = stripped ? LEAST / 8 : least / 4;
+			NEXT.put(state.target(), now + soon + random.nextInt(soon));
 		} else if (now >= next) {
-			int span = state.what() == Incursion.Kind.STRIPPED ? (MOST - LEAST) * 3 / 4 : MOST - LEAST;
-			int min = state.what() == Incursion.Kind.STRIPPED ? LEAST * 3 / 4 : LEAST;
-			NEXT.put(state.target(), now + min + random.nextInt(span));
+			NEXT.put(state.target(), now + least + random.nextInt(most - least));
 			ServerLevel level = Incursion.level(server, state.target());
 			List<ServerPlayer> there = level == null ? List.of() : level.players().stream().filter(p -> p.isAlive() && !p.isSpectator()).toList();
 			if (!there.isEmpty()) {

@@ -725,6 +725,9 @@ public final class ZFighterPodTrip {
 			// (anyone may set down on a falling world)
 			return null;
 		}
+		if (index == SpacePlaces.STAR) {
+			return Component.translatable("message.jaymospowers.parthenon.hull");
+		}
 		if (com.jaymospowers.power.zfighter.incursion.LostWorlds.is(server, index)) {
 			return Component.translatable("message.jaymospowers.incursion.gone");
 		}
@@ -768,6 +771,8 @@ public final class ZFighterPodTrip {
 		} else if (home) {
 			Vec3 spot = SpaceFlight.homeSpot(in);
 			start = new Vec3(spot.x, Math.min(SpaceFlight.gateY(server), to.getMaxY()) - SpaceFlight.HOME_BELOW_GATE, spot.z);
+		} else if (com.jaymospowers.power.zfighter.others.OtherSun.is(trip.dest)) {
+			start = com.jaymospowers.power.zfighter.others.OtherSun.of(trip.dest).arrival(to, in);
 		} else {
 			target(player, trip);
 			BlockPos ground = trip.ground == null ? BlockPos.ZERO : trip.ground;
@@ -853,6 +858,13 @@ public final class ZFighterPodTrip {
 		PodFlight.forget(player);
 		switch (result) {
 			case DOCKED -> {
+				if (sim != null && sim.rams() && player.level() instanceof ServerLevel space) {
+					PodEntity left = left(space, trip);
+					if (left != null) {
+						com.jaymospowers.power.zfighter.parthenon.Inside.breached(server, left, guest == null ? List.of(player) : List.of(player, guest));
+					}
+					return;
+				}
 				if (sim != null && sim.boards() != null && player.level() instanceof ServerLevel space) {
 					boarded(space, player, guest, trip, sim.boards());
 					return;
@@ -916,14 +928,13 @@ public final class ZFighterPodTrip {
 		beginDescent(player, trip);
 	}
 
-	/** Alongside a ship of blocks: in through her side if she's the raiders', or onto her deck, and the pod is left by her (or put away behind one of her hatches). */
-	private static void boarded(ServerLevel space, ServerPlayer player, @Nullable ServerPlayer guest, Trip trip, Entity ship) {
+	/** The trip's over with its pod hanging where it is, nobody in it and its engines out: that pod, or null if it's gone. */
+	private static @Nullable PodEntity left(ServerLevel space, Trip trip) {
 		trip.over = true;
 		PodEntity pod = trip.pod;
 		if (pod == null) {
-			return;
+			return null;
 		}
-		List<ServerPlayer> who = guest == null ? List.of(player) : List.of(player, guest);
 		pod.ejectPassengers();
 		pod.setFuel(trip.fuelLeft());
 		pod.setDeltaMovement(Vec3.ZERO);
@@ -935,6 +946,16 @@ public final class ZFighterPodTrip {
 			PodTow.land(space, pod.position().add(6.0, 0.0, 0.0), trip.towed);
 			trip.towed = null;
 		}
+		return pod;
+	}
+
+	/** Alongside a ship of blocks: in through her side if she's the raiders', or onto her deck, and the pod is left by her (or put away behind one of her hatches). */
+	private static void boarded(ServerLevel space, ServerPlayer player, @Nullable ServerPlayer guest, Trip trip, Entity ship) {
+		PodEntity pod = left(space, trip);
+		if (pod == null) {
+			return;
+		}
+		List<ServerPlayer> who = guest == null ? List.of(player) : List.of(player, guest);
 		if (com.jaymospowers.power.zfighter.pod.Wayfarers.comeAboard(space, ship, pod, who)) {
 			pod.discard();
 		}
@@ -1157,6 +1178,14 @@ public final class ZFighterPodTrip {
 		com.jaymospowers.power.zfighter.farshore.ShoreWorld shore = com.jaymospowers.power.zfighter.farshore.ShoreWorld.of(level);
 		if (shore != null) {
 			return shore.landing(level);
+		}
+		com.jaymospowers.power.zfighter.others.OtherSun other = com.jaymospowers.power.zfighter.others.OtherSun.of(level);
+		BlockPos there = other == null ? null : other.landing(level);
+		if (there != null) {
+			return there;
+		}
+		if (com.jaymospowers.power.web.ReefWorld.is(level)) {
+			return com.jaymospowers.power.web.reef.ReefLand.landing(level);
 		}
 		int[] made = {ZFighterSpace.NEW_CHUNKS};
 		for (int i = 0; i < LAND_TRIES; i++) {

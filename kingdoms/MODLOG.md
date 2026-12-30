@@ -32280,3 +32280,181 @@ Added a `portal_ruins` structure tag and zero-chunk-gen nearest-gate lookup (`Ga
 - In a hunt for broken commandments, the march draws the next incursion a day closer (out of the same five days as the big powers' footprints, never under a day) and a fatal stamp can start it. Villagers mention the angered patron.
 - CloudDecks gives nearby storm cells their own rising crowns, with room for the eye and a downwind anvil. Low-end mode skips them. The existing shader exclusion still applies.
 - Original gameplay informed by Otectus's Runic Gods and MCA Conversations. No upstream code or assets included. Not played.
+
+## 0.27.36 (2026-12-29): Talk of the last incursion (#4407)
+
+Townsfolk on the Overworld now recognize when four worlds have been lost and the last incursion is hanging overhead (`SkyTalk`), with a new question during the fall, a new answer when asked if more will come after winning it, and a new answer on the joined land when losing it has sealed the seam for good. After either ending a patron can still be challenged and killed at a shrine (`DivineDuel`): no world falls for it, and the warning, the news of the kill and a refused star metal offering say so.
+
+## 0.27.37 (2026-12-29): The game tests' players have names of their own (#4422)
+
+- Nothing changes in the game. The tests' stand-in players were all called the same, and a party is kept by its members' names, so one
+  test's party took in every one of them after it, and the test of The Child Who Fell failed about one run in three.
+
+## 0.27.38 (2026-12-29): The Solmeri, and the rest who fly here, take off from the water (#4420)
+
+- **Solmeri**: double-tap Jump in the water, treading it or right under, and you rise out of it and fly; before, both ways of taking off were refused anywhere in water. In water you can wade in, the jump bar's orange launches you too (`GravitasPlayers`, `GravitasClient`).
+- **Short flights at sea**: one still learning, whose flight runs out, had to touch the ground before the next one. Coming down on the water counts now.
+- **A Skyward Valor's wings** and **the Mage's hanging mantle** take off from the water by the same double tap (`ValorWings`, `MageMantle`).
+- **Thessaly's mana wings** lift you out as you spread them, or by Jump once your head is out (`ManaWings`).
+- A flight begun in the water lasts till you've been out of it for half a second (`WaterTakeOff`); after that, going back in ends it as ever.
+- Tests: `SolmeriTests.theyTakeOffFromTheWater`. Built; not played.
+
+## 0.27.39 (2026-12-29): past days - townspeople as they were (#4410)
+
+- `PastFolk`: what somebody looks like, and a figure of them with their face, clothes and name and nothing else of them, for Jaymo's Powers' past days. Game-tested; not played.
+
+## 0.27.40 (2026-12-29): past days - the old Oskar's look (#4413)
+
+- `farwatch_looks.json` has a seventeenth: `oskar_old`, who keeps the Candlehall at the end of time (Powers `past/Candlehall`). His clothes are drawn by `tools/gen_farwatch_looks.py`.
+
+## 0.27.41 (2026-12-29): Solmeri: one launch to take off or to leap (#4424)
+
+- Stand still, hold Sneak, hold Jump, and let go whenever you like: no orange to hit. Tap Jump once on the way and you fly; don't, and you come down.
+- The ground breaks up under you more the longer you held it, and never takes anything that holds items.
+
+## 0.27.42 (2026-12-29): Solmeri: easier take-offs (#4426)
+
+- **A slower double tap counts**: just over half a second between the two presses of Jump, not a third.
+- **From a run**: double-tap Jump while sprinting and you go straight into a cruise, rising clear of the ground, for as long as you hold Forward or Sprint.
+- **Out of a fall**: hold Jump while falling and you fly. It takes the sky dive's key, so whoever flies by the gold no longer has the sky dive.
+
+## 0.27.43 (2026-12-29): past days - the night of the long defence (#4415)
+
+- **You can stand at the long defence** (Andy's pick, 2026-12-29: "The Keep above the ford, and the sorcerer's legion coming up through the trees. You stand with the defenders"). The film's
+  own ground in real blocks, with the Keep's gate open, its yard and hall to walk in and its walls to stand on, and forest past the edges of it.
+- The line holds the ford in whatever leather, mail and iron it has. The four fight in their pairs, the fifth on his own. The living host comes first, orcs and Warrior-born, in three
+  waves; then the one at the back calls up the dead under lightning, a few at a time, and imps through a rift. One orc is brought to its knees and gets up Varro's. When the last are up the
+  fifth goes for the one at the back, who fades, and what's left goes back into the ground.
+- The five can't fall and the one at the back can't be touched. You can fall. Nobody is named, and nothing is said.
+- **How:** `films/LongDefenceGround` (the film's ground, moved out of the client's `LongDefenceSet`, which plays on it still), `longdefence/LongDefenceLand` (the generator),
+  `LongDefence` (the night) and `LongDefenceFighter`, in the film's skins.
+- Built and game-tested; not played.
+
+## 0.27.44 (2026-12-29): past days - the Tinkerer's long years (#4416)
+
+- What the people of the Tinkerer's city wear (six outfits, `tools/gen_years_clothes.py`), and how he looks in his long years (`farwatch_looks.json`, `FarwatchFolk.dressed`).
+
+## 0.27.45 (2026-12-29): the shut eye against charms and songs (#4433)
+
+- Whoever wears Jaymo's Powers' **Shut Eye** can't be charmed, commanded, scried on, sung to by a harpy or taken over by a blade
+  with a will (`Saves#chance`), a mage's Seer's Sight passes over them and Read the Weakness finds nothing.
+- Built and game-tested (`ShutMindTests`); not played.
+
+## 0.27.46 (2026-12-29): the last shot breaks a shackle or a cell's lock (#4435)
+
+- Jaymo's Powers' **Last Shot**, fired with nobody in its way, breaks a camp's shackle, or the lock of the cell you're kept in if
+  you fire at its door. Out that way you're a fugitive, as if you had picked it (`StoryHard#shotLoose`).
+- Built and game-tested for the shackle (`LastShotTests`); the cell door isn't tested, and none of it is played.
+
+## 0.27.47 (2026-12-29): scout drones - a realm at war sends one after you (#4434)
+
+- **Cross the border of a realm at war** as a stranger (not of its side, nor of a realm it has a treaty with) and about five
+  seconds later a **Scout Drone** comes in from out of sight and hangs behind you: brass, one glass eye, two rotors. It never
+  fires. Once it has had three seconds' look at you, up to four of that realm's guards within 56 blocks come to see, and if
+  you're of the other side in the war the bell rings the alarm. Break its sight for 20 seconds, go back over the border or wait
+  four minutes and it goes home. Not another for ten minutes. It isn't sent after you underground.
+- **A blade breaks it** into copper scrap. **Frost, lightning or a thunderstorm brings it down whole**, and its core says who sent
+  it. Use the core to **throw it back**: it flies home, and that realm sends no more after you for three days.
+- `ScoutDrone`, `ScoutDrones`, client `ScoutDroneModel` and `ScoutDroneRenderer`; art from `tools/gen_scout_drone.py`. Costs a look at
+  each player's chunk once a second while there's a war, and one flyer per player at most. Never saved.
+- Second of the divided land's small things that work at home (docs/Divided-Land-Plan.md).
+- Built and game-tested (`ScoutDroneTests`); not played, and its look in the game hasn't been seen.
+
+## 0.27.48 (2026-12-29): the Spared, part 1: the land and what stands on it (#4439)
+
+- **The Spared** is another Overworld (`jaymoskingdoms:spared`): your own hills and rivers, where a falling world was broken overhead
+  and what was left of it came down in a line from north to south. It's made only where you go, and nothing of ours runs while it's empty.
+- **The Fall Line**: craters one into the next, the other world's grey rock, nothing growing, and now and then a piece of its country
+  lying where it fell, upside down.
+- **Seven places** round one middle, near where your own world begins, on dry and fairly level ground: a walled city with one gate to the
+  east, a foundry south of it, a free town with no wall to the west, a field on the line itself for talks, rocks over it, the gate to a
+  prison, and a stair down to a hall under the line. A road runs along the line and another from the free town to the city.
+- Nobody lives there yet: that's the next part.
+- `spared/` (`SparedPlan` where it all is, `SparedLine` the craters and roads, `SparedSites` and `SparedDraw` what's built).
+- Built and tested (`SparedPlanTests`, and drawn on a test server); not played. Op test: `/otherworld spared`.
+
+## 0.27.49 (2026-12-29): Solmeri: three easier ways to land (#4427)
+
+- **Flare**: heading down, let go of Sprint within 8 blocks of the ground and you slow by yourself and end on your feet.
+- **Sink**: hold Sneak in a hover to come down three times as fast, then gently for the last few blocks.
+- **Hard landing**: press Sneak in a fast dive and you stop at the ground in a crouch; it cracks, and whoever is near is hurt and thrown. Without Sneak you still drill in. Anywhere but in a fast dive, Sneak still holds your speed.
+
+## 0.27.50 (2026-12-29): Solmeri: the gold can cover the whole body (#4429)
+
+- The look and the rules for the Solmeri's ultimate: plates over the whole body with their edges alight, the face bare, and dark red bands for a lodestone. Afterwards the arms are bare for a minute.
+- The heritage wheel's All of It stays ten seconds until the ultimate has woken, and is the ultimate after that.
+
+## 0.27.51 (2026-12-29): The Spared, part 2: its people and its two laws (#4441)
+
+- The land that fell on itself has people now: a watch and a clerk at the walled city's gate, townsfolk, the foundry's hands, and the free town's greeter, healer and hunters. Forty at most are awake at once, and only near a player.
+- The two in charge are people you know from home. The east is led by a ruler of yours and the west by one of your smiths, with their names and faces, once you've been near them at home. If you never have, they're strangers.
+- East of the line, the clerk at the gate has you sign the Roll if you've a gift: the guards then leave you be and there's paid work. Refuse, or go about in the city unsigned, and you have 45 seconds before you're wanted; take your name off, or kill one of theirs, and you're wanted there until you sign again.
+- West of it there are two rules. Take them up in the hall and there's work to be done there too. Their hunters come only for somebody gifted who has killed somebody who wasn't, and three good turns call them off.
+- The other you lives there, on the side you didn't join.
+- Built and checked by game tests; not played. Reason only.
+
+## 0.27.52 (2026-12-29): The Fall Line: the gate, the road, the robber and the hunters (#4444)
+
+- The Spared's walled city has machines outside its wall. They shoot anybody the east wants, and anybody gifted without papers who comes at it off the road or over the top, and stop once you're through the gate. A red line shows where one's about to shoot. Tie its arm (string, a lead, a web, ice) and the next shot goes off inside it. Lightning stops one dead.
+- The forged passes sold at home work on the guards there for a day, though a sharp one can spot them.
+- After dark an old seer stands at the gate and looks into your head: they see a gift you never signed for, or that you're the west's, whatever your papers say. The Shut Eye keeps them out. Sometimes they come out with something that wasn't in your head.
+- The border's shut, so each side is short of what the other has. A crate bought on one side sells for much more on the other, three a day, and once a day somebody may be waiting for it on the way over. Hit you and they have it and run; catch them and it's yours again.
+- A gifted robber has the crossroads. Beaten, they give up: walk them to the clerk (worth more alive than dead), to the free town's hall, or let them go.
+- The west's hunters now come for you wherever you are in that land, if you've killed somebody with no gift.
+- Built and checked by game tests; not played. Reason only.
+
+## 0.27.53 (2026-12-29): The Spared: the foundry, the raid on it and the east's drones (#4448)
+
+- The free town will ask you for four pieces of what the east's machines are made of. They're in the foundry's barrels. Go with three of the west's hunters behind you, or take a day's work there under a false name: nobody looks twice at you, unless one of theirs is near enough to see your hand in a barrel. Bring them back and the east's drones stay on the ground for three days.
+- The day's work is real work and pays: four loads of iron from the heap in the yard to the fires in the hall.
+- Whoever runs the foundry has a dead inventor's arms bolted to his back, and they carry him about. They swing at whoever's in front of them and every third time one shoots out and throws you. Break them and he's free of them, and the drones stay down for a week.
+- The east's drones follow anybody who slips over the line without papers. A good look at you brings two of the watch. The core of one says who sent it, and you can throw it back, as at home.
+- Built and checked by game tests; not played. Reason only.
+
+## 0.27.54 (2026-12-29): A ruler at home can take up either of the Spared's laws (#4449)
+
+- Once you've set foot on the Spared, a ruler's town business has "About the gifted here...": tell them about the Roll or the two rules. They take up the one that suits their temper (the gifted never like a list), or either on your word if they think well of you. If you wear the crown, you choose, with anybody of your own realm.
+- Under the Roll the watch asks a gifted stranger's name for the list, the realm's army is a tenth bigger with its gifted called up, and fewer of its people are gifted. Under the two rules more are, and they live openly; a gifted player who kills one of its people who had no gift loses a lot of standing.
+- Realms that take different laws grow tenser every day and can go to war over it. Realms nearby may take one up by themselves.
+- Built and checked by the test server; not played.
+
+## 0.27.55 (2026-12-29): A ruler at home can take up either of the Spared's laws (#4449)
+
+- Once you've set foot on the Spared, a ruler's town business has "About the gifted here...": tell them about the Roll or the two rules. They take up the one that suits their temper (the gifted never like a list), or either on your word if they think well of you. If you wear the crown, you choose, with anybody of your own realm.
+- Under the Roll the watch asks a gifted stranger's name for the list, the realm's army is a tenth bigger with its gifted called up, and fewer of its people are gifted. Under the two rules more are, and they live openly; a gifted player who kills one of its people who had no gift loses a lot of standing.
+- Realms that take different laws grow tenser every day and can go to war over it. Realms nearby may take one up by themselves.
+- Built and checked by the test server; not played.
+
+## 0.27.56 (2026-12-29): The Spared: the talks, the shot and the trail (#4451)
+
+- Once you've done three things for the two sides between them (at least one for each), ask either leader to sit down with the other. They come to the field on the line, by day, when you do, with somebody who lost a son to it. Nobody's touched there.
+- When that one stands up to speak they're shot from the rocks to the west. Stand between them and the rocks and you're hit instead, and they live. Each side is sure it was the other. If nobody asks for the talks for twelve days they're held without you, and it goes the same way.
+- Climb to where it came from for a spent case and a trail of prints, and at the end of it is the one who was paid. They shoot at where you were, so keep moving, and give up when they're nearly beaten. What they have to tell, or what they had in their pocket, goes to both leaders.
+- Built and checked by the test server; not played.
+
+## 0.27.57 (2026-12-30): dark noons under the black shell (#4450)
+
+- With Powers' black shell over the sky (the Reef King come for our sun), the light under it goes down with it, by day too, and so does the sky light a shader pack is handed: with the sky all shut, noon is about as dark as midnight.
+- Classes: `DarkNights`, `PowersCompat`.
+- Built; not played.
+
+## 0.27.58 (2026-12-30): The Spared: the Roll calls you up, and gets stolen (#4454)
+
+- Sign the Roll and every few days one of the watch tells you your name's come up: the road's yours to clear, for pay. Turn it down once and it's written down; twice and you're off the list and wanted.
+- A few days after anybody signs, the list is stolen, and whoever has it sells the names. Expect callers outside the city, two at a time, until one of them turns out to have the list. The clerk pays well for it back; the free town burns it, and then nobody's name is on anything.
+- Built and checked by the test server; not played.
+
+## 0.27.59 (2026-12-30): The Spared: the odd reports, the ones under the line, and the Still (#4455)
+
+- Four reports that can't all be true turn up on the board behind the free town's war table as things happen. Read three, show the letter to both leaders, and either can be asked who else was there when the line came down.
+- Let the city's seer into your head (a shut eye keeps them out, so take it off), get the free town's leader to do the same, and then ask both to put on a battle over the crater. Nobody's hurt in it, and most of those below go up to watch.
+- Down the stair on the crater's west side are the ones who've kept the war going, in the faces of people you know from that land, until you hurt them. The eldest holds the Still: step off the line it draws, or your gift goes quiet until somebody cures it.
+- Beaten, the eldest talks, and hands over the Still. There's only the one and it can't be made. Hold it up at somebody gifted and theirs goes quiet, after which it rests ten minutes. The free town's healer knows what wakes a gift.
+- Built and checked by the test server; not played.
+
+## 0.27.60 (2026-12-30): the Patrol's uniforms, one for each rank (#4463)
+
+- **Five uniforms** (Andy's picks, 2026-12-29, "add more depth to the outfits ... and the outfits change with rank"): the Rookie's old suit and white plate in its four colours with the Farwatch's star-iron pin, the Officer's pale plate over charcoal with a short tabard and forearm guards (blue), the Sergeant's with layered shoulders, shin guards and a longer tabard (green), the Inspector's long watch coat under a plate collar with a baldric (gold), the Commander's (his second ask: "the rookie plate in black with the larger pauldrons ... but the half jacket style") black plate over a half jacket that stops at the belt, edged in red, with three-layer shoulders and light in their cracks.
+- Each is a suit and raised pieces over it (`PatrolUniformLayer`, `kingdoms/tools/gen_patrol_uniforms.py`), on patrolmen and players alike. The cloth gives way to the legs and hangs straight when you crouch, and real armour takes off the pieces it covers.
+- `PatrolUniforms.dress` puts a villager or a player in one. For a player it is their clothing, so a tailor can change it.
+- Built; the look was checked in a render of the model files, not in the game.

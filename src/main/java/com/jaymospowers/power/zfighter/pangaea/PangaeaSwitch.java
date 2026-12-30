@@ -279,6 +279,7 @@ public final class PangaeaSwitch {
 		}
 		forget(level, next);
 		HomeMap.again(server);
+		com.jaymospowers.past.PastDays.joined();
 		JaymosPowers.LOGGER.info("The Overworld is {}: {} chunks kept ({} of them because they were held), after {} ticks", this.back ? "the old land again" : "the joined land",
 			next.kept().chunks().size(), held.size(), this.waited);
 	}

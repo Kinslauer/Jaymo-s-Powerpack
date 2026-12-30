@@ -3,6 +3,7 @@
 	"package": "com.jaymospowers.client.power.web.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
+		"ReefIrisLightMixin",
 		"WebAvatarRendererMixin",
 		"WebDarkSenseMixin",
 		"WebEntityRendererMixin",

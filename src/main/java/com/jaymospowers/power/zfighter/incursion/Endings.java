@@ -85,6 +85,9 @@ public final class Endings {
 		com.jaymospowers.power.zfighter.others.DoorThings.spared(server, state, deeds.keySet());
 		boolean living = state.what() == Incursion.Kind.LIVING, stripped = state.what() == Incursion.Kind.STRIPPED;
 		Pace.stopped(server);
+		if (LastIncursion.active(server, state.target())) {
+			LastIncursion.markWon(server);
+		}
 		String line = living ? "message.jaymospowers.incursion.pushed" : stripped ? "message.jaymospowers.incursion.pushed_stripped" : "message.jaymospowers.incursion.pushed_dead";
 		over(server, state, false, deeds, deeds, living ? SAVED : STOPPED, line);
 	}
@@ -99,6 +102,9 @@ public final class Endings {
 		if (living) {
 			Survivor.broken(server, state);
 			Pace.broken(server);
+		}
+		if (LastIncursion.active(server, state.target())) {
+			LastIncursion.markWon(server);
 		}
 		String line = living ? "message.jaymospowers.incursion.broken" : stripped ? "message.jaymospowers.incursion.broken_stripped" : "message.jaymospowers.incursion.broken_dead";
 		over(server, state, true, deeds, living ? Aftermath.breaking(server, state.target()) : deeds, living ? KILLED * Ferry.left(server, state.target()) : STOPPED, line);
@@ -120,6 +126,9 @@ public final class Endings {
 		Aftermath.write(server, state, Aftermath.BROKEN, List.of());
 		Pace.stopped(server);
 		Pace.broken(server);
+		if (LastIncursion.active(server, SpaceFlight.HOME)) {
+			LastIncursion.markWon(server);
+		}
 		over(server, state, true, deeds, Map.of(), 0.0F, "message.jaymospowers.incursion.broken_ruler");
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			if (!deeds.containsKey(player.getUUID()) && (player.level().dimension() == SpaceFlight.DEEP_SPACE || player.level() == Incursion.level(server, state.target()))) {
@@ -134,6 +143,9 @@ public final class Endings {
 	static void struck(MinecraftServer server, Incursion.State state) {
 		Answer.over(server, state.target(), true, true, false);
 		Aftermath.write(server, state, Aftermath.LANDED, Falls.deeds(server, state.target()).keySet());
+		if (LastIncursion.active(server, state.target())) {
+			LastIncursion.markLost(server);
+		}
 		LostWorlds.strike(server, state.target());
 		Pace.landed(server, state.target());
 		Incursion.word(server, state.target(), java.util.Arrays.stream(com.jaymospowers.power.zfighter.farshore.ShoreWorld.values()).allMatch(w -> LostWorlds.is(server, w.dest())) ? "dark" : "lost");

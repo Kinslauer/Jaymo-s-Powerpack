@@ -316,6 +316,11 @@ public final class FallingWorldClient {
 
 	/** Its disc on the sky, curved round the camera so however wide it is it stays the one distance off. */
 	private static void disc(VertexConsumer buffer, PoseStack.Pose pose, Vec3 to, Vec3 side, Vec3 up, double half, float distance, float mid, int colour) {
+		disc(buffer, pose, to, side, up, half, distance, mid, HALF_CELL, colour);
+	}
+
+	/** The same, of any picture: its cell's middle across ({@code mid}) and half its width ({@code cell}). */
+	static void disc(VertexConsumer buffer, PoseStack.Pose pose, Vec3 to, Vec3 side, Vec3 up, double half, float distance, float mid, float cell, int colour) {
 		Vec3[][] at = new Vec3[RINGS + 1][SEGMENTS + 1];
 		float[][][] uv = new float[RINGS + 1][SEGMENTS + 1][];
 		for (int r = 0; r <= RINGS; r++) {
@@ -323,7 +328,7 @@ public final class FallingWorldClient {
 			for (int g = 0; g <= SEGMENTS; g++) {
 				double round = Math.PI * 2.0 * g / SEGMENTS, c = Math.cos(round), s = Math.sin(round);
 				at[r][g] = to.scale(Math.cos(out)).add(side.scale(c * Math.sin(out))).add(up.scale(s * Math.sin(out))).scale(distance);
-				uv[r][g] = new float[] {mid + (float) (c * reach) * HALF_CELL * DISC, 0.5F - (float) (s * reach) * 0.5F * DISC};
+				uv[r][g] = new float[] {mid + (float) (c * reach) * cell * DISC, 0.5F - (float) (s * reach) * 0.5F * DISC};
 			}
 		}
 		for (int r = 0; r < RINGS; r++) {

@@ -203,6 +203,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// the field of The Long Defence: the keep above the ford (Act II of the Retaking)
 		Ford.register();
 		SecondDefence.register();
+		com.jaymoskingdoms.longdefence.LongDefence.register();
+		com.jaymoskingdoms.spared.Spared.register();
 		StoryRoads.register();
 		// (0.7.580) mice that raid pantries, chased by cats
 		Mice.register();
@@ -993,6 +995,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Wars.register();
 		// (0.7.519) treaties, envoys, the ruler's desk, elections and regencies
 		Treaties.register();
+		RealmLaws.register();
 		Envoys.register();
 		DiplomacyNet.register();
 		Elections.register();
@@ -1188,6 +1191,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (goblin extras) the engineer's hammer and its robot, the decoy, the mushroom ale
 		GoblinRobot.init();
 		GoblinDecoy.register();
+		// a realm at war sends a scout drone after a stranger over its border
+		ScoutDrones.register();
 		DrunkGoblins.register();
 		Golemworks.register();
 		// (0.7.351) the Skeleton Lord, asleep in some of the rogue golems' lairs

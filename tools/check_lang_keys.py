@@ -53,6 +53,10 @@ FAMILIES = [
 	('talk.jaymoskingdoms.sky.people.{0}.{1}', [['living', 'dead', 'stripped'], ['0', '1', '2']]),
 	('entity.jaymospowers.falling_world.{0}.{1}', [['champion', 'wroth', 'tyrant', 'raider'], ['0', '1', '2', '3', '4', '5']]),
 	('talk.jaymospowers.incursion.stripped.spotted.{0}', [['0', '1', '2']]),
+	('talk.jaymoskingdoms.sky.q.last_one{0}', [['', '.i_say']]),
+	('talk.jaymoskingdoms.sky.last_one.{0}', [['0', '1', '2']]),
+	('talk.jaymoskingdoms.sky.again.done.{0}', [['0', '1']]),
+	('talk.jaymoskingdoms.sky.j_sealed.{0}', [['0', '1', '2']]),
 	# SkyCouncil & ForgottenAdviser (LINES = 3)
 	('message.jaymoskingdoms.sky_council.called.{0}', [['0', '1', '2']]),
 	('talk.jaymoskingdoms.sky_council.{0}.{1}', [['won', 'lost'], ['push', 'break']]),

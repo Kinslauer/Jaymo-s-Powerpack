@@ -99,6 +99,9 @@ public class Xenophage extends Monster implements GeoEntity {
 	@Override
 	protected void registerGoals() {
 		this.goalSelector.addGoal(0, new FloatGoal(this));
+		// (on the Reef it runs from the red one, unless that one has hit it: ReefHosts)
+		this.goalSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.AvoidEntityGoal<>(this, Player.class, (float) ReefHosts.SHY, 1.1D, 1.35D,
+			target -> ReefWorld.is(this.level()) && ReefHosts.shuns(target) && target != this.getLastHurtByMob()));
 		this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.25D, true));
 		this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.85D));
 		this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 12.0F));
@@ -107,12 +110,13 @@ public class Xenophage extends Monster implements GeoEntity {
 		this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
 		// Hunts bonded symbiote hosts first from a long distance
 		this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 5, true, false,
-			(target, level) -> target instanceof Player p && WebSymbiote.isBonded(p)));
+			(target, level) -> target instanceof Player p && WebSymbiote.isBonded(p) && !(ReefWorld.is(level) && ReefHosts.shuns(p))));
 		// Also hunts symbiote-inhabited mobs
 		this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 10, true, false,
-			(target, level) -> !(target instanceof Xenophage) && WebInhabit.isHost(target)));
+			(target, level) -> !(target instanceof Xenophage) && WebInhabit.isHost(target) && !Taken.is(target) && !ReefWorld.lives(target)));
 		// Attacks any player who steps too close
-		this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, null));
+		this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
+			(target, level) -> !(ReefWorld.is(level) && ReefHosts.shuns(target))));
 	}
 
 	@Override

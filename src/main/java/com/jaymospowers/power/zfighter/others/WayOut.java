@@ -20,9 +20,9 @@ import org.jspecify.annotations.Nullable;
  * spot whose top is solid ground with nothing over it, then the nearest under a tree. Where there's a roof on the world, the
  * nearest floor to the height asked for. It reads only land that's there already.
  */
-final class WayOut {
+public final class WayOut {
 	/** How far round the spot it looks (blocks): inside the chunks a door has made ready. */
-	static final int NEAR = 16;
+	public static final int NEAR = 16;
 	/** Under a roof, how far up and down from the height asked for. */
 	private static final int UP_DOWN = 32;
 
@@ -30,7 +30,7 @@ final class WayOut {
 	}
 
 	/** Heights are {@code lo} up to, not with, {@code hi}: the realm's own, in a stacked world. Null when there's nowhere. */
-	static ArsenalStanding.@Nullable End find(ServerLevel level, int lo, int hi, boolean roofed, Vec3 want, float yaw) {
+	public static ArsenalStanding.@Nullable End find(ServerLevel level, int lo, int hi, boolean roofed, Vec3 want, float yaw) {
 		int cx = Mth.floor(want.x), cz = Mth.floor(want.z);
 		for (int pass = 0; pass < (roofed ? 1 : 2); pass++) {
 			for (int n = 0, all = (NEAR * 2 + 1) * (NEAR * 2 + 1); n < all; n++) {

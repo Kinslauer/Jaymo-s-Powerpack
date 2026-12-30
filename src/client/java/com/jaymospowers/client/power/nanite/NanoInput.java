@@ -1064,7 +1064,7 @@ public final class NanoInput {
 		if (state.form() != NanoForm.THRUST && !com.jaymospowers.power.nanite.form.ThrustRules.usable(player, state)) {
 			// (chilled, the same two presses that would light them say why they don't)
 			if (quickAir && !player.onGround() && (FormSwitch.thrustGesture(state.form()) || state.form() == NanoForm.GLIDER)
-				&& NanoSettings.gesture(com.jaymospowers.power.nanite.form.Gestures.THRUST) && !player.getAbilities().mayfly && !player.isInWater() && !player.isPassenger()) {
+				&& NanoSettings.gesture(com.jaymospowers.power.nanite.form.Gestures.THRUST) && !player.getAbilities().mayfly && !player.isPassenger()) {
 				cold(state, NanoFeatures.THRUST);
 			}
 			return;
@@ -1079,14 +1079,14 @@ public final class NanoInput {
 			lastJumpTap = -100;
 			send(new NanoPayloads.Action(NanoPayloads.Action.THRUST));
 		} else if (NanoSettings.gesture(com.jaymospowers.power.nanite.form.Gestures.THRUST) && FormSwitch.thrustGesture(state.form()) && quickAir && !player.onGround()
-			&& !player.getAbilities().mayfly && !player.isInWater() && !player.isPassenger() && !FormRules.hasRealGlider(player)
+			&& !player.getAbilities().mayfly && !player.isPassenger() && !FormRules.hasRealGlider(player)
 			&& (FormRules.elytraInside(player).isEmpty() || !state.feature(NanoFeatures.GLIDER))) {
 			// (with an elytra inside, the second press opens it instead, and one more lights them)
 			// two quick presses, the second one in the air: well clear of the ground they light at once; just above it, the
 			// second one has to be held a moment (see the tick), so the next hop of someone bounding along never lights them
 			// (switched off, they light from their own key instead; jumping twice still turns them off)
 			lastJumpTap = -100;
-			if (player.getDeltaMovement().y > -0.16 || player.level().noCollision(player, player.getBoundingBox().move(0.0, -THRUST_CLEAR, 0.0))) {
+			if (player.isInWater() || player.getDeltaMovement().y > -0.16 || player.level().noCollision(player, player.getBoundingBox().move(0.0, -THRUST_CLEAR, 0.0))) {
 				lightThrusters(player);
 			} else {
 				thrustPending = tick;

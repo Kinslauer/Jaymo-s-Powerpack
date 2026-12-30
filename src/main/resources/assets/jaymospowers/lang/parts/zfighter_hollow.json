@@ -1,4 +1,14 @@
 {
   "space.jaymospowers.hollow": "The Hollow",
-  "screen.jaymospowers.zfighter_flight.hollow": "Passing the Hollow: its pull drags the pod off course"
+  "screen.jaymospowers.zfighter_flight.hollow": "Passing the Hollow: its pull drags the pod off course",
+  "space.jaymospowers.place.hollow": "The Hollow",
+  "space.jaymospowers.place.hollow_home": "The Hollow, and home",
+  "space.jaymospowers.place.dead_ember": "The Cold Forge",
+  "space.jaymospowers.place.dead_rust": "The Broken Mill",
+  "space.jaymospowers.place.dead_frost": "The Grey Lantern",
+  "space.jaymospowers.place.dead_twin": "The Split Moon",
+  "message.jaymospowers.hollow.refused": "The Hollow throws you back. Whatever is past it doesn't know you.",
+  "message.jaymospowers.hollow.there": "No sun. No stars. Something very large, and awake",
+  "message.jaymospowers.hollow.back": "Back under your own sun",
+  "screen.jaymospowers.zfighter_space.reef_dark": "Past the Hollow"
 }

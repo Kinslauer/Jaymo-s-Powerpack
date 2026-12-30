@@ -312,7 +312,7 @@ public final class IncursionTests {
 			Aftermath.breaks(server, SpaceFlight.HOME, pushed, 0.01F);
 			Endings.broken(server, Incursion.state(server));
 			final int[] word = Aftermath.word(server);
-			check(helper, word.length == 13 && word[4] == Aftermath.BROKEN && word[5] == SpaceFlight.HOME && word[6] == 0 && word[7] == 0 && word[12] == 0,
+			check(helper, word.length == 14 && word[4] == Aftermath.BROKEN && word[5] == SpaceFlight.HOME && word[6] == 0 && word[7] == 0 && word[12] == 0 && word[13] == 0,
 				"it should say a living world was broken over the Overworld just now, says %s", java.util.Arrays.toString(word));
 			check(helper, Aftermath.hand(server, broke) && !Aftermath.hand(server, pushed), "whoever broke it had a hand in it, and somebody who barely scratched it didn't");
 		});
@@ -407,6 +407,7 @@ public final class IncursionTests {
 		final Aftermath.Last last = home.getAttached(Aftermath.LAST), ours = home.getAttached(Aftermath.OURS);
 		final Integer second = home.getAttached(Comings.SECOND);
 		final Footprint.State foot = home.getAttached(Footprint.STATE);
+		final LastIncursion.State lastIncursion = home.getAttached(LastIncursion.STATE);
 		Incursion.end(server);
 		try {
 			home.removeAttached(Survivor.GRUDGES);
@@ -417,6 +418,7 @@ public final class IncursionTests {
 			home.removeAttached(Aftermath.OURS);
 			home.removeAttached(Comings.SECOND);
 			home.removeAttached(Footprint.STATE);
+			home.removeAttached(LastIncursion.STATE);
 			test.run();
 		} finally {
 			Incursion.end(server);
@@ -429,6 +431,7 @@ public final class IncursionTests {
 			back(home, Aftermath.OURS, ours);
 			back(home, Comings.SECOND, second);
 			back(home, Footprint.STATE, foot);
+			back(home, LastIncursion.STATE, lastIncursion);
 		}
 	}
 
@@ -1229,6 +1232,94 @@ public final class IncursionTests {
 		} finally {
 			server.getPlayerList().remove(breaker);
 		}
+		helper.succeed();
+	}
+
+	/** After four lost worlds the next Overworld fall is the last incursion: tougher, alone, ends incursions on win, seals both ways back on loss. */
+	@GameTest
+	public void theLastIncursionComesAfterFourLostEndsThemOnWinAndSealsOnLoss(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		final net.minecraft.server.level.ServerLevel home = server.overworld();
+		keeping(server, () -> {
+			// 3 lost worlds: not due yet; 4 lost worlds: due; mending one back down to 3: not due again
+			LostWorlds.strike(server, ZFighterSpace.MOON);
+			LostWorlds.strike(server, ZFighterSpace.RUSTFALL);
+			LostWorlds.strike(server, ZFighterSpace.GLACIA);
+			check(helper, !LastIncursion.due(server), "3 lost worlds should not trigger the last incursion yet");
+			LostWorlds.strike(server, ZFighterSpace.CINDER);
+			check(helper, LastIncursion.due(server), "4 lost worlds should make the last incursion due");
+			LostWorlds.mend(server);
+			check(helper, !LastIncursion.due(server), "mending a world back below 4 should step back from the threshold");
+			LostWorlds.strike(server, ZFighterSpace.SOLMERE);
+			check(helper, LastIncursion.due(server), "4 lost worlds again should make it due");
+
+			// start the last incursion: active, solo (no paired second), tougher to push/break, Aftermath word reports 1
+			check(helper, LastIncursion.start(server), "the last incursion should start");
+			check(helper, LastIncursion.active(server) && LastIncursion.active(server, SpaceFlight.HOME), "the last incursion should be active over Home");
+			check(helper, !Incursion.begin(server, ZFighterSpace.VERDANT, Incursion.Kind.DEAD), "no second incursion should start beside the last incursion");
+			check(helper, LastIncursion.toughness(server, SpaceFlight.HOME) == LastIncursion.HARDER, "the last incursion should be tougher: %s", LastIncursion.toughness(server, SpaceFlight.HOME));
+			check(helper, Aftermath.word(server)[13] == 1, "Aftermath word should report active last incursion");
+
+			final float weight = Blows.PUSH * Blows.among(server) * 0.5F;
+			Blows.push(server, SpaceFlight.HOME, null, weight);
+			final float pushed = Incursion.state(server, SpaceFlight.HOME).pushed();
+			check(helper, pushed > 0.34F && pushed < 0.37F, "half a normal push should only cover ~1/1.4 on the last incursion, got %s", pushed);
+
+			// win: no more incursions ever come
+			Endings.pushedAway(server, Incursion.state(server, SpaceFlight.HOME));
+			check(helper, !LastIncursion.active(server) && LastIncursion.won(server) && LastIncursion.over(server), "winning should mark the last incursion won and over");
+			check(helper, Aftermath.word(server)[13] == 2, "Aftermath word should report won last incursion");
+			for (final String cause : new String[] {"challenge", "deity", "offering", "stamp", "hunt"}) {
+				check(helper, "ended".equals(Comings.offering(server, cause)) && !Incursion.falling(server), "after winning, a patron's %s should bring nothing and say it's ended, not %s",
+					cause, Comings.offering(server, cause));
+			}
+
+			// lose: seals the joined land permanently, closing both ways back
+			home.removeAttached(LastIncursion.STATE);
+			check(helper, LastIncursion.start(server), "the last incursion should start for the loss path");
+			Endings.struck(server, Incursion.state(server, SpaceFlight.HOME));
+			check(helper, !LastIncursion.active(server) && LastIncursion.sealed(server) && LastIncursion.over(server), "losing should seal the joined land and end future incursions");
+			check(helper, Aftermath.word(server)[13] == 3, "Aftermath word should report sealed last incursion");
+			check(helper, !com.jaymospowers.power.zfighter.farwatch.OskarsWay.asking(server, "nether"), "Oskar's way back should be closed when sealed");
+			check(helper, Orchestrator.wrong(server) == Orchestrator.LOST, "the worlds lost before can still be mended, says %s", Orchestrator.wrong(server));
+			check(helper, "ended".equals(Comings.offering(server, "challenge")) && "ended".equals(Comings.offering(server, "deity")), "a patron can still be fought and killed after losing");
+
+			// an operator's fresh start leaves the last ending behind
+			check(helper, LastIncursion.start(server) && !LastIncursion.over(server), "started again, the ending before it shouldn't hold");
+			Incursion.end(server);
+			check(helper, !LastIncursion.active(server) && !LastIncursion.over(server), "stopped by an operator, it's neither won nor lost");
+		});
+		helper.succeed();
+	}
+
+	/** The last incursion is never the second of a pair, and no ordinary one takes the Overworld while it's due. */
+	@GameTest
+	public void theLastIncursionWaitsTillNothingElseFalls(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		final net.minecraft.util.RandomSource random = server.overworld().getRandom();
+		keeping(server, () -> {
+			for (final int world : new int[] {ZFighterSpace.MOON, ZFighterSpace.RUSTFALL, ZFighterSpace.GLACIA, ZFighterSpace.CINDER}) {
+				LostWorlds.strike(server, world);
+			}
+			check(helper, Incursion.begin(server, ZFighterSpace.VERDANT, Incursion.Kind.DEAD), "one should fall on the Verdant World");
+			check(helper, Comings.comes(server, random, only(SpaceFlight.HOME), only()) == Incursion.NONE, "nothing should come over the Overworld beside it");
+			check(helper, !LastIncursion.active(server) && !Incursion.state(server, SpaceFlight.HOME).on(), "the last incursion shouldn't start while another world falls");
+			check(helper, Comings.comes(server, random, only(SpaceFlight.HOME, ZFighterSpace.SOLMERE), only()) == ZFighterSpace.SOLMERE, "a second may still come over another world");
+			Incursion.end(server);
+			check(helper, Comings.comes(server, random, only(SpaceFlight.HOME), only()) == SpaceFlight.HOME && LastIncursion.active(server), "with nothing falling, the next over the Overworld is the last");
+			check(helper, Incursion.all(server).size() == 1, "and it should be alone, %s fall", Incursion.all(server).size());
+		});
+		helper.succeed();
+	}
+
+	private static java.util.List<Integer> only(final Integer... worlds) {
+		return new java.util.ArrayList<>(java.util.List.of(worlds));
+	}
+
+	/** Two things kept on the Overworld under one name would overwrite each other in the save. */
+	@GameTest
+	public void theLastIncursionIsKeptUnderItsOwnName(final GameTestHelper helper) {
+		check(helper, !LastIncursion.STATE.identifier().equals(Aftermath.LAST.identifier()), "both are kept as %s", Aftermath.LAST.identifier());
 		helper.succeed();
 	}
 }

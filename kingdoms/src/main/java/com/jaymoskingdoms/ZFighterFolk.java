@@ -53,7 +53,7 @@ public final class ZFighterFolk {
 	 * (0.7.555) Andy: "the judge, keeper and masters dont need the FULL screen, no reason to tell rumors or hug them". MCA's talk
 	 * menu on one of them keeps only {@link #KEPT}: "Talk about work" (their own menu: the Judge's rebirth and writs, the
 	 * Keeper's blessing...), "Talk about training" on a master, and a chat. Those who roam among people rather than keep a post
-	 * ({@link #SMALL_TALKERS}: an Omen's pilot, a galactic patrolman) keep a joke and a story too ({@link #keeps}).
+	 * ({@link #SMALL_TALKERS}: an Omen's pilot, a patrolman) keep a joke and a story too ({@link #keeps}).
 	 */
 	static final Set<String> KEPT = Set.of(Careers.ANSWER, TRAINING, "chat");
 	static final Set<String> SMALL_TALKERS = Set.of("omen_pilot", "patrolman", "future_survivor", "demon_folk", FarwatchFolk.KIND, WrothFolk.KIND, WrothSoul.TWIN_KIND, WrothFolk.DEFENDER_KIND, JoinedFolk.KIND, FallingFolk.KIND);
@@ -63,8 +63,8 @@ public final class ZFighterFolk {
 
 	/** Powers' Omen pilots (the future's mech pilots): their tag and kind. They roam and watch on Powers' own say, in MCA's own clothes. */
 	static final String PILOT_TAG = "jaymospowers.omen_pilot", PILOT_KIND = "omen_pilot";
-	/** (0.7.359) Powers' galactic patrolmen: they come and go in their pods, roam and fight on Powers' say, in the patrol's uniform. */
-	static final String PATROL_TAG = "jaymospowers.patrolman";
+	/** (0.7.359) Powers' patrolmen (the Farwatch's): they come and go in their pods, roam and fight on Powers' say, in the patrol's uniform. */
+	static final String PATROL_TAG = "jaymospowers.patrolman", PATROL_KIND = "patrolman";
 	/** (0.7.446) Powers' band hunter (and the same man, bandless, running): Powers walks him to his prey and away. */
 	static final String HUNTER_TAG = "jaymospowers_band_hunter", HUNTER_FLED_TAG = "jaymospowers_band_hunter_fled";
 	/** Powers' escort jobs' wards (a courier, a pupil, a trader, a fallen fighter): Powers walks them beside the player. */
@@ -120,7 +120,7 @@ public final class ZFighterFolk {
 		Map.entry("jaymospowers_demon_master", DEMON_MASTER_KIND),
 		// (0.7.348) Andy: an Omen's pilot, out of its mech in Powers' future, a curious villager (Powers moves and talks for them)
 		Map.entry(PILOT_TAG, PILOT_KIND),
-		Map.entry(PATROL_TAG, "patrolman"),
+		Map.entry(PATROL_TAG, PATROL_KIND),
 		// (0.7.442) Powers' star-readers, who come to a fallen star's crater and keep to its rim
 		Map.entry("jaymospowers_star_reader", "star_reader"),
 		// (0.7.444) Powers' star forge smith, who keeps the forge on a far world and reforges Xeno-Bands
@@ -141,7 +141,9 @@ public final class ZFighterFolk {
 		Map.entry(WrothFolk.DEFENDER_TAG, WrothFolk.DEFENDER_KIND),
 		Map.entry(JoinedFolk.TAG, JoinedFolk.KIND),
 		Map.entry(FallingFolk.TAG, FallingFolk.KIND),
+		Map.entry(PastFolk.TAG, PastFolk.KIND),
 		Map.entry(ShoreTownFolk.TAG, ShoreTownFolk.KIND),
+		Map.entry(SparedPeople.TAG, SparedPeople.KIND),
 		Map.entry(WrothSoul.TWIN_TAG, WrothSoul.TWIN_KIND),
 		Map.entry(SOLMERI_TAG, SOLMERI_KIND));
 	/**
@@ -429,9 +431,9 @@ public final class ZFighterFolk {
 			|| mob.entityTags().contains(TINKERER_ROAD_TAG) || mob.entityTags().contains(BioFarmhand.TAG)
 			|| mob.entityTags().contains(PowersCompat.LED_TAG) || mob.entityTags().contains(DEMON_TAG) || mob.entityTags().contains(SOLMERI_TAG)
 			|| mob.entityTags().contains(FarwatchFolk.TAG) || mob.entityTags().contains(WrothFolk.TAG) || mob.entityTags().contains(WrothSoul.TWIN_TAG) || mob.entityTags().contains(WrothFolk.DEFENDER_TAG)
-			|| mob.entityTags().contains(JoinedFolk.TAG) || mob.entityTags().contains(FallingFolk.TAG)) {
+			|| mob.entityTags().contains(JoinedFolk.TAG) || mob.entityTags().contains(FallingFolk.TAG) || mob.entityTags().contains(PastFolk.TAG) || mob.entityTags().contains(SparedPeople.TAG)) {
 			// (0.7.348) an Omen's pilot: Powers walks them to whoever they're curious about, and has them look
-			// ((0.7.359) a galactic patrolman: Powers walks them round the town and into fights)
+			// ((0.7.359) a patrolman: Powers walks them round the town and into fights)
 			// ((0.7.446) the band hunter: Powers walks him down his prey, and off once he's beaten)
 			// (Z Fighter beat sheet L7) the Keeper walking round a fighter through the Unlocked Potential rite
 			return true;
@@ -482,8 +484,8 @@ public final class ZFighterFolk {
 		// (an Omen's pilot keeps MCA's own clothes: no outfits of ours; a trooper's are under the Rig)
 		return kind == null ? null : PILOT_KIND.equals(kind) || TROOPER_KIND.equals(kind) || ANDROID_KIND.equals(kind)
 			|| BioFarmhand.KIND.equals(kind) || SOUL_KIND.equals(kind) || DEMON_KIND.equals(kind) || FarwatchFolk.KIND.equals(kind) || WrothFolk.KIND.equals(kind) || WrothSoul.TWIN_KIND.equals(kind) || WrothFolk.DEFENDER_KIND.equals(kind)
-			|| JoinedFolk.KIND.equals(kind) || FallingFolk.KIND.equals(kind) ? List.of()
-			: Uniforms.zfighter(kind);
+			|| JoinedFolk.KIND.equals(kind) || FallingFolk.KIND.equals(kind) || PastFolk.KIND.equals(kind) || SparedPeople.KIND.equals(kind) ? List.of()
+			: PATROL_KIND.equals(kind) ? PatrolUniforms.of(e) : Uniforms.zfighter(kind);
 	}
 
 	/** (0.7.555) Whether MCA's talk menu keeps {@code answer} on {@code e}, one of them ({@link #KEPT}, {@link #SMALL_TALKERS}). */
@@ -508,7 +510,7 @@ public final class ZFighterFolk {
 	 * here), but for one the player may court, who keeps the whole menu.
 	 */
 	static boolean opensTalk(ServerPlayer player, LivingEntity speaker) {
-		return PowersCompat.zfighterVisits(player, speaker)
+		return PowersCompat.zfighterVisits(player, speaker) || SparedPeople.is(speaker)
 			|| SOLMERI_KIND.equals(kind(speaker)) && !player.level().dimension().equals(GoldenHand.SOLMERE) && !SolmeriKin.courts(player, speaker);
 	}
 
@@ -527,6 +529,10 @@ public final class ZFighterFolk {
 	}
 
 	private static void workTalk(ServerPlayer player, LivingEntity speaker) {
+		if (SparedPeople.is(speaker)) {
+			com.jaymoskingdoms.spared.SparedTalk.talk(player, speaker);
+			return;
+		}
 		if (BioFarmhand.KIND.equals(kind(speaker))) {
 			// (the Tinkerer's runaway unit: what it took in lately, and what's changing in it)
 			BioFarmhand.talk(player, speaker);

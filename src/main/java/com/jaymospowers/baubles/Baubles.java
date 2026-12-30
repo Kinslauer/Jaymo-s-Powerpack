@@ -181,6 +181,8 @@ public final class Baubles {
 		com.jaymospowers.baubles.artifacts.ArtifactBaubles.init();
 		// the ticking charm: clicks faster the nearer the blight
 		TickingCharm.init();
+		// the shut eye: a charm that keeps other minds out of yours
+		MindWard.init();
 		com.jaymospowers.alchemy.toxic.ToxinGaugeItem.init();
 		// belt charms against the heat and the cold, counted in Kitchen's body heat when it is loaded
 		ClimateCharms.init();

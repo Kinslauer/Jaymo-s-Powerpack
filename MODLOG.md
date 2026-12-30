@@ -21222,3 +21222,364 @@ Chrono leaps to the future (or the Wroth), World Breaking, and World Making now 
 
 - Comings brings the next fall forward on a temple offering or a patron's death. A hunt brings it a day nearer, out of the same five days as the big powers' footprints. A stamp can skip the warning. One triggered incursion between natural falls, subject to the travel, world and crisis checks.
 - Not played.
+
+## 0.40.33 (2026-12-29): The last incursion (#4407)
+
+Once four worlds have been lost, the next incursion targeting the Overworld before the lands join becomes the last incursion (`LastIncursion`; operators can also start it with `/incursion start home last`). It only begins with nothing else falling, no paired second incursion runs beside it, and its people know it is the last too: the world is tougher to push or break (1.4×), its champions have 1.6× health and call out on sight, more soldiers turn out in the streets, and raids come twice as fast with bombers and landing parties arriving together on the last day. Winning (pushing it away, breaking it, or stilling its heart) ends incursions for good. Losing seals the joined land permanently, closing both Oskar's way back and the Gatekeeper's / World Making's way back for that ending; World Making still raises hills there, and both still mend a lost world. Its beginning and its two endings come up as a title on the screen, not in chat. Once it's over, `Comings.offering` answers `ended`: a patron can still be fought and killed, and nothing falls for it. `/incursion restore` also lets others come again after an ending.
+
+## 0.40.34 (2026-12-29): Whoever can fly can take off from the water (#4419)
+
+- **The same press works in the water**: treading it, swimming, or right under. A flight used to end the moment its flyer went into the water, and that same rule refused one begun there. A flight begun in the water now lasts till you've been out of it for half a second (`WaterTakeOff`); after that, diving back in ends it as ever.
+- **From under water too**: Wind (R), the Z Fighter's ki flight (Z + scroll), the wreaths (double-tap Jump), Pyre's Flame Jet (G; water still burns it), and Smoke's Vapour Form (with it switched on, press Sprint; the sprint you dive in with doesn't throw you back out).
+- **Refused anywhere in water before**: the nanites' thrusters (and the limb thrusters), Arsenal's ridden blade, the Storm Hammer's flight, the symbiote's wings (spread them in the water, then flap with your head out).
+- **Jump held at the surface** now lifts Talon, Keen, a scattered Hive, and a gliding Wisp or Revenant out of the water.
+- **Flight like creative's** (Nadir, a Druid's hawk): the double tap works while you swim too; vanilla only took it from someone treading water.
+- **The Solmeri's jump bar** comes up in water you can wade in (with the Kingdoms change of the same day).
+- Swim burst, breach and fast swim stay out of the way while you fly out. The nanites' scout swarm and the Flame Avatar's fire feet are still stopped by water, as their own rules say.
+- Tests: `WaterTakeOffTests`. Built; not played.
+
+## 0.40.35 (2026-12-29): the Solmeri's charged punch lands where you aim (#4417)
+
+- **Where the crosshair is** (Andy, 2026-12-29: "the charged punch should cause the impact where the player's crosshair is, it only seems to work on the ground and straight forward"): all three ways of throwing it now go along your look, up, down or level, standing, crouched or in flight. Before, one thrown in the air was always bent downward, a crouched one always went flat ahead, and the impact was always drawn a step in front of you.
+- With nobody in the fist's reach, a full one goes on to what the crosshair is on, up to 9 blocks off however new you are to it: someone there takes the shockwave, and the ground or a wall breaks there, throwing whoever stands by it.
+- **In the air, looking up**, it's thrown straight and sends them up. Looking level or down it is still the one over the top that drives them into the ground.
+- **The Seacarver** starts its trench where the crosshair meets the ground; aimed at a wall, up, or through open air it tears straight along your look. Standing and looking about level, it still starts at your feet.
+- The Solmeri themselves throw it the same way, so one in the air can hit somebody above them.
+- `mortal.gravitas.ChargedPunch` (land, burst, met, carveFrom, take). Three more game tests. Reason only. Built by CI; not played.
+
+## 0.40.36 (2026-12-29): past days - every day of the Overworld is kept (#4404)
+
+- **Nothing to see yet.** This is the first part of going back in time (Andy, 2026-12-29): from the first start with it, every Minecraft day of the
+  Overworld (with the Aether and the Nether stacked on it) is written down, so it can be walked into once the next parts are in. Days before that can't be had.
+- **What's kept** (`past/PastDays`, `PastStore`, `PastSection`, in the world's `jaymospowers/past`): the day each chunk was first in a player's view (land
+  made ahead doesn't count; what was already lived in counts as found on the first day), a copy of each sixteen blocks cubed the first time something in
+  it changes on a new day, chests and all, and where players walked, twice a second.
+- **What isn't:** growing, melting, flowing and grass spreading aren't changes, so those may look like today's. Paintings, item frames and animals aren't kept.
+- **Room:** it stops at 5 GB, or with under 15 GB free on the disk. Each day's cost is in the server's log ("Day 12 is kept: ..."); `/past` says it now (operators).
+- Built and game-tested; not played, and not tried on the Deck.
+
+## 0.40.37 (2026-12-29): past days - one can be walked into (operators only, for now) (#4405)
+
+- **`/past go <day>` and `/past home`** (operators, for testing): the Overworld as it stood at the end of that day, where you're standing or on the nearest
+  ground there was. A door home stays open behind you. It only goes to days that have been kept (`past-days-kept`).
+- **Its edges:** a chunk nobody had found by then isn't there at all. Fall off the edge, or die, and you wake where you left from, with what you had.
+- **Two players** can be in the same day together, or in two different days (`dimension/past`, `past_too`). A third day has to wait until one is empty.
+- **How:** `past/PastLand` lays each chunk from the copies of that day where something has changed since, and from today's land where nothing has. `past/PastVisits`
+  is the going, the door and the way home. Each visit starts afresh; nothing done there reaches today yet.
+- Built and game-tested; not played.
+
+## 0.40.38 (2026-12-29): past days - what you change there reaches today (#4406)
+
+- **Where the ground is still the same** as it was that day, what's built or broken in a past day is so today too, and on every day between (Andy's pick,
+  2026-12-29). Where something else has been done since, that stands, and so it does on the days after it. It happens as the last visitor leaves the day.
+- **Never touched:** a chest or machine with something in it today. What's put in a chest there stays there; signs, banners and heads keep what they say.
+- **New gold blocks and the like** (`tags/block/past_stays_past`) placed there don't come through, or a trip would double them.
+- **How:** `past/PastChanges` notes what changes in a past day; `PastStore` keeps it as edits laid over the copies. Today's land is changed a little at a time, and
+  what's left to do outlives a restart.
+- Built and game-tested; not played.
+
+## 0.40.39 (2026-12-29): past days - the Waydial's second ring, a Chrono's leap, and one thing a trip (#4408)
+
+- **The Farwatch's Waydial has a second ring, for days gone by** (Andy's pick, 2026-12-29). Once you're one of them, sneak and use it: further out than the worlds,
+  the pointer turns a ring of days, and the mouse wheel one day at a time. A round gate opens in front of you for 20 seconds, and anybody can follow through it.
+  Without sneaking it opens on the day it was last turned to. It has the same wait as a door to a world.
+- **A Chrono can turn their leap to a day**: Sneak + B as ever, and while it winds up the mouse wheel goes back a day at a time (faster if you keep turning). Players
+  inside the motes come too. Left alone, it still goes to the ruined city. In a past day, Sneak + B brings you home. The hole a Chrono runs into is as it was.
+- **One thing a trip:** the stack in your hand as you go through the door home. Everything else from there turns to dust, also what's in your ender chest, worn, or in
+  a box you brought. A box you take comes empty. Fall or die there and nothing comes with you but what you brought.
+- **How:** `past/PastLuggage`; gates in `past/PastVisits`; `FutureWindUp` has the leap. Only players leave a past day.
+- Built and game-tested; not played.
+
+## 0.40.40 (2026-12-29): past days - the Farwatch want back what you brought home (#4409)
+
+- **A minute after you come home with something, one of the Farwatch comes down and asks for it** (Andy's pick, 2026-12-29), and again each day till they've had an
+  answer. Give it back and that's the end of it. Say you haven't got it on you, and they come back tomorrow.
+- **Keep it, and if you're one of them** you stand one world lower and your ring of days is shut for three days. **If you're not, they fight you for it:** fall, and they
+  take it; win, and it's yours, but they're dead for good.
+- They need MCA, as the Farwatch always have. Without it nobody asks.
+- **How:** `farwatch/FarwatchRecovers`. Built, not played.
+
+## 0.40.41 (2026-12-29): past days - who you meet there (#4410)
+
+- **The players as they were:** pale figures of you, walking where you walked that day at that time of day, your own skins half there. They can't be touched.
+- **The townspeople as they were:** with their own faces, clothes and names, going where they went. They can't be talked to, traded with or hurt. They're written down
+  from now on, every five seconds while a player is near, so a day from before this has none.
+- **Real monsters at night.** They come as they do today, can kill you, and drop nothing.
+- **How:** `past/PastFigures`, `PastShade`; `PastStore` keeps `folk/` and `faces.dat`. Needs the Kingdoms of the same day for the townspeople.
+- Built and game-tested; not played.
+
+## 0.40.42 (2026-12-29): past days - the Farwatch's case room, the four cases, and promotions (#4411)
+
+- **The Farwatch have work for you once you're one of them** (Andy's picks, 2026-12-29). There's a room off the hall in their rock with a board across the end wall and a
+  desk with your name over it. Use the board, or ask any of them "Have you anything for me?". Up to three cases at a time, new ones each day; you're on one at a time,
+  and nothing happens until you go.
+  - **Gone to ground:** somebody from another world hides on a day you've lived, where you walked that day. Find them and beat them.
+  - **Left behind:** a gun from the ruined city (without TaCZ, a recovery compass) is in a chest on that day. Get it out within five minutes of coming near and walk home. It
+    doesn't count as your one thing, and they keep it.
+  - **Hiding on another world:** the same, today, on the Hush or any world you've stood on, the Wroth and the planets too.
+  - **Your own face** (from the second standing): the evil you goes back to the first day your bed stood there, to burn the house round it. Beat them and it's undone. Fall or leave
+    with them still at it, and it's burnt today too.
+- **Promotions:** Runner (the ring turns back seven days), Warden at 2 cases (thirty days), Snuffer at 5 (every day), Keeper at 9. A Chrono's own leap isn't held to this.
+- A line over the hotbar says which way and how far while you're on one.
+- **How:** `past/Cases`, `past/CaseRoom`, `past/CaseBoardBlock`; `PastChanges.mark` and `undo`. To try: `/past case hides|left|worlds|self`, `/past case closed <many>`.
+- Built and game-tested; not played.
+
+## 0.40.43 (2026-12-29): past days - the snuffer and the Guttering (#4412)
+
+- **At your third standing with the Farwatch you're given a snuffer** (Andy's picks, 2026-12-29). A blow with it puts out something small at once, and anybody else once they're
+  under a third of their health: somebody in a case, a raider, another player where fighting is on. Lose it and any of them gives you another. It never works on
+  townspeople who aren't after you, pets, anybody named, or anything with more than 220 health.
+- **They go to the Guttering:** broken pieces of worlds that fell, hanging side by side with cracks to jump, and a moth the size of a house eating its way through after you.
+  What you've put out is there too.
+- **It happens to you as well.** Keep what you carried out of a day, without being one of them, and two Snuffers come with the one who asked. Whoever they beat isn't
+  dead but put out. One candle still burns, 130 to 180 blocks off, with a light over it and a line over the hotbar saying which way. Reach it and you're back where you were,
+  with all you had. Fall or be beaten and you're put back where you last stood; the third time one of the Farwatch walks you out.
+- **A snuffer taken off a Snuffer** (one in two lets go of theirs) removes something small outright, and does nothing else.
+- **How:** `past/Guttering`, `past/GutterLand` (its generator), `past/WorldMoth`, `past/Snuffer`; `client/past/WorldMothRenderer`, painted by `tools/gen_world_moth.py`. To
+  try: `/guttering`, `/guttering out`.
+- Built and game-tested; not played.
+
+## 0.40.44 (2026-12-29): past days - the Candlehall, at the end of time (#4413)
+
+- **Keepers can go to the Candlehall** (Andy's note, 2026-12-29: "The candlehall should be at the end of time with oskar there as well keeping"). At nine closed cases the
+  Waydial has it among the worlds. Anybody can follow through the door, and whoever has been there once can come again.
+- **A candle for every world** stands down the middle of a long hall, dark if that world's lost. Touch one and a door opens to it, if you could have opened one yourself.
+- **A candle for every day that's kept** burns on the steps along both walls, in order from the first. Touch one and a gate opens to that day, whatever your ring reaches.
+- **The old Oskar keeps it**, white-haired, whatever has become of him before then. He'll tell you what the place is and why he laughs, and he'll see you home.
+- At the far end the wall is open on the dark, with one huge candle in it: the one the others were lit from. It does nothing yet. The First Flame is to be lit there.
+- **How:** `past/Candlehall`, `past/CandleLand` (its generator).
+- Built and game-tested; not played.
+
+## 0.40.45 (2026-12-29): past days - the ruined city on the ring (#4414)
+
+- **The Waydial's second ring has the ruined city on it** (Andy's pick, 2026-12-29), at the top, past the last day. It opens a gate there in front of you as it does to a day, for
+  anybody to follow, once the city's in place. There the ring has one mark: back to where each of you came from. A Chrono's leap still goes there as it did.
+- What you bring out of the city is yours, as before: the one thing a trip is for the days.
+- **How:** `PastVisits.city`, `Future.through`. `PastVisits.TIMES` is for the times to come after it, each with a world of its own that's opened and left as a day's is.
+- Built and game-tested; not played.
+
+## 0.40.46 (2026-12-29): Solmeri: one launch that is the take-off and a super jump (#4425)
+
+- **The keys**: stand still, hold Sneak, hold Jump, and let go whenever you like; there is no orange to hit. You shoot where you look, farther the longer you held.
+- **How far**: up to 40 blocks fully practised, a third of that for a new Solmeri. It is as practised as Dash, and every launch held to the full practises it.
+- It smashes through what Dash breaks, never anything that holds items, and the fall from it never hurts you.
+- Tap Jump once on the way and you fly. Looking level it still lifts you off the ground.
+
+## 0.40.47 (2026-12-29): Solmeri: holding Jump in a fall flies, so no sky dive (#4428)
+
+- Whoever flies by the Solmeri's gold no longer spreads out into a sky dive: its key catches the fall and flies instead. Everyone else keeps it.
+
+## 0.40.48 (2026-12-29): past days - the night of the long defence (#4415)
+
+- **The night of the long defence is on the Waydial's ring of days** (Andy's pick, 2026-12-29), just before the first day. The gate comes out on the road under the Keep; the same rules as a
+  day hold: one thing home, and dying wakes you where you left. It's laid afresh for each visit. The land and the night are Kingdoms'.
+- **How:** `PastVisits.TIMES`, a world of its own (`jaymoskingdoms:long_defence`) opened as a day's is.
+- Built and game-tested; not played.
+
+## 0.40.49 (2026-12-29): The Solmeri's full punch reaches where you aim, up to 64 blocks (#4423)
+
+- **Full charged punch**: lands on whoever or whatever the crosshair is on, up to 64 blocks away, and breaks the ground or wall there.
+- It hits half as hard past arm's reach and a quarter as hard at the far end. A half-drawn one stays short, and the Solmeri's own warriors still throw it close.
+
+## 0.40.50 (2026-12-29): past days - the Tinkerer's long years (#4416)
+
+- **The Tinkerer's city is on the Waydial's ring of days** (Andy's pick, 2026-12-29: "A city still alive, far ahead, where he built his ships before it fell"), at the top, next to the ruined
+  one. White towers with gardens and ladders up the middle, trees and lamps along the streets, parks, people about their morning, ships going over.
+- Over the street from where you come out is his yard: a ship in each of eight berths (the pod, the Dart, the Mule, a Dart half made, the raiders' two, the Patrol's cutter, the Solmeri's
+  copper one) and the big one on its slip. He goes from one to the next, and he talks. Nobody gets into a ship. The chests of parts aren't locked, and one thing goes home as from any day.
+- **How:** `past/YearsLand` (the generator) and `past/TinkererYears`, one of `PastVisits.TIMES`.
+- Built and game-tested; not played.
+
+## 0.40.51 (2026-12-29): past days - older days are thinned when it's all full (#4418)
+
+- **When all the days together pass 5 GB, the older half is thinned to every fifth day** instead of nothing more being kept; the last ten are always whole. A day that's gone leads to the last
+  one before it that's still there, on the ring, by a Chrono's leap and for the Farwatch's cases, and its candle has burnt down.
+- **How:** `PastDays.thins`, `PastStore.thin` (each file of copies written anew beside the old and put in its place, one at a time on the store's own thread).
+- Built and game-tested; not played.
+
+## 0.40.52 (2026-12-29): past days - days before a Pangaea joining (#4421)
+
+- **Days before the lands joined can still be visited** (Andy's pick, 2026-12-29), with the land there was then; and days of the joined land, if it's put back. The day of the joining has the
+  joined land. What you change before a joining reaches today only where the land was kept.
+- **How:** `past/PastAges` notes which land there was from which day; copies and what's been found count only for days with the same land, and land that isn't there now is read where it lies
+  on the disk (`PangaeaDisk.read`).
+- Built and game-tested; not played.
+
+## 0.40.53 (2026-12-29): the shut eye - a charm that keeps other minds out of yours (#4433)
+
+- **The Shut Eye** (charm slot, `baubles/MindWard`): a spider eye, two copper ingots, string and an amethyst shard. It needs a
+  rest spent with it, like any strong bauble. While it's on, Cortex can't read you or fill your eyes with visions: they're told
+  your mind is shut, and you both see a glint at your brow. Its push, lift and lightning still land.
+- First of the divided land's small things that work at home (docs/Divided-Land-Plan.md).
+- Built and game-tested (`MindWardTests`); not played.
+
+## 0.40.54 (2026-12-29): The Parthenon: a star of wrecks that takes hold of a world (#4432)
+
+- Andy's machine-star picks (2026-12-29), first part of five. Ten days of play after somebody settles Rustfall, freed or taken, a ball of welded wrecks comes in over Rustfall, Glacia, Cinder or the Verdant World and takes hold of it for twenty days. It's in that world's sky (not Cinder's, which has a roof), in deep space with its roots down to the world, on the star map and on the flight marks. Then it lets go and takes another, bigger each time, till it has had all four; then it's gone for forty days.
+- **The cry for help**: any pod or ship out by our sun hears one from the world it holds, and a mark shows where from. Whoever sent it is adrift there, to be taken aboard.
+- **Grey land**: the open ground goes to Spent Ground (new block) in patches that spread, plants and leaves go, lava cools, and from day 14 nothing grows. Nothing built is touched, nor the ground within two blocks of it. Once it has gone the land grows back just as it was over four days.
+- No other world falls while it has hold of one, and it never comes while one is falling.
+- For now its hull can't be broken into: it throws flyers and ships off. The roots, what guards them, the copy, the inside and the heart come next.
+- Classes: `power/zfighter/parthenon/` (`Parthenon`, `GreyLand`, `ParthenonCommand`), `ParthenonBarrenMixin`, client `ParthenonSky`; `SpaceSignals.cry`, `Comings.quiet`. Art: `tools/gen_parthenon.py`. Op test: `/parthenon start <world>`, `/parthenon day <1-20>`, `leave`, `stop`, `reset`, `status`.
+- Built and game-tested; not played: how it looks in the sky and in deep space hasn't been seen.
+
+## 0.40.55 (2026-12-29): The Parthenon, part 2: its roots and what guards them (#4436)
+
+Once the Parthenon has hold of a world, four roots of welded wrecks come down round the first of you to stand there, each plated to suit the land (rust, frost, soot or moss). From anywhere on that world you can see them reaching up to the hull. Break the glowing knot in a root's south side, with a pick or any power, and it comes down. Three broken, and the last one is the way up, with rungs on both sides.
+They're guarded. Soldiers with one lamp for a face walk about with the light going from side to side: stay out of it and you can go right by, step into it and it calls the rest. The Iron-Master's Hands are there too, and his Foreman at one of them.
+Now and then a soldier marches villagers off on a rope to be burnt for their heat. Beat it before they're up the root and they go free. Dropped metal, iron golems and unfinished pods near a root are dragged to it, and make soldiers or mend a broken root. Tools and armour are left alone.
+When it lets go of a world its soldiers drop and its roots fall, and the ground under them is put back.
+
+## 0.40.56 (2026-12-29): the last shot - one shot hidden on you (#4435)
+
+- **Last Shot**: a barrel no longer than a thumb (two iron nuggets, gunpowder, a copper nugget, redstone). Use it to hide it on
+  you. It leaves your pack, so no search, jailer or captor finds it, and it's still there when you wake in their chains. One at
+  a time.
+- **Fire it** with Last shot on the ] wheel, under Utility, which is only there while one is hidden. It reaches 10 blocks, does 16
+  damage, throws them back and leaves them reeling for three seconds. It's as loud as any gun. With nobody in the way it breaks
+  what holds you (see Kingdoms).
+- `gear/LastShot`; art and lang from `tools/gen_last_shot.py`. Third of the divided land's small things that work at home
+  (docs/Divided-Land-Plan.md).
+- Built and game-tested (`LastShotTests`); not played.
+
+## 0.40.57 (2026-12-29): Solmeri: All of It, the ultimate, on C (#4430)
+
+- **What it does**: for 15 seconds the gold covers your whole body. Every move hits at full strength, charged punches are drawn twice as fast, and nothing throws you back.
+- **The last punch**: press C again to put what is left into one punch where you aim, up to 45 hearts. A line under the crosshair shows what is left. Then your arms are bare for a minute.
+- **Getting it**: once all eight moves are yours and the gold is over your shoulder, it wakes in a fight as the others did: when you are badly hurt, or with three of them on you. The Gravitas page (H) says so.
+- A lodestone keeps the pole on a tap of C and holds C for this. /unlockall gives it.
+
+## 0.40.58 (2026-12-29): Solmere's ruler calls on All of It (#4431)
+
+- Once in a fight, below half their health, Solmere's ruler stands still with their arms alight for two and a half seconds, and then the gold covers them for 15 seconds: nothing throws them, their punches are drawn twice as fast and their moves come twice as often.
+- Near its end they put the rest of it into one last punch, with the usual yellow warning. Their arms are bare for a minute after.
+
+## 0.40.59 (2026-12-29): the Black Reef's own galaxy, through the Hollow (#4438)
+
+- **The Black Reef is alone in the dark now** (Andy, 2026-12-29: "much larger, and within its own galaxy, with no star, as it devoured it"). It has left our star map: it hangs in a galaxy of its own, 1,800 blocks across (it was 120), with no sun, no stars and a few far galaxies as faint smudges. It's black and ridged, split red and orange where the star it swallowed shows through. Every half minute its heart beats and red light climbs its veins (`ReefHeart`; the land itself follows in a later part).
+- **The way in is the Hollow.** The black hole out past the last of our orbits is a real place in deep space now, with what it has caught going round it. It draws at whoever comes near. Fly into it, in a pod, a ship, or with anything of your own that flies, and you come out in the Reef's galaxy with the Reef ahead of you. Only somebody who was there when a hive's red symbiote was beaten gets through; it throws anyone else back. The hole on the other side always brings you home.
+- **Anybody who can fly in space can come down on the Reef**, not only pods. There's still no air.
+- **The star map has a third page**, "Past the Hollow", for whoever has the way. A pod's course and autopilot go by the Hollow by themselves; a trip there and back costs the same whatever the day. No raiders and no signals out there.
+- Classes: `power/zfighter/hollow/Hollow`, `FarShore` (three galaxies), `SpaceFlight`, `PodSpace`, `SpacePlaces` (two more, at the end), client `HollowSky`, `ZFighterStarMapScreen`; pictures from `tools/gen_black_reef_sky.py`; tests `HollowTests`.
+- Built; not played.
+
+## 0.40.60 (2026-12-29): The Parthenon, part 3: the copies and the ridge (#4437)
+
+Break a root, or stay near one late in its stay, and a copy of the Iron-Master comes down at you: his shape in ships' plating, flying and fighting as he did. Beat it and it falls to pieces, then puts itself together, and whichever move hurt it most does nothing to it from then on. A power's key, a crouched key, the weapon in your hand, your fists and each thing you shoot all count as moves of their own. It gets up twice.
+Arms and legs come off it in the fight and fly back on. Blink about too often near one (Instant Step, a rift, a time hop) and it's standing where you come out.
+Beat one for good and a row of them stands up along the ridge. They keep coming down off it, more at once each time, up to six. You can't win on the ground: the way is up.
+
+## 0.40.61 (2026-12-29): The Parthenon, part 4: inside it, the heart and the way out (#4440)
+
+Climb the last root and you're inside: ships welded into ships, one winding hall, and everybody its soldiers took shut in the cells. Get to them and they're away. You can also bring a pod in slow against its side out in space and break straight in, without touching a root.
+Beaten down by one of its own, you may wake wired to the heart instead. Heave yourself off the wires; your things are in crates in the room down the hall.
+The heart hangs on six cables. Break their clamps one by one from the two walks round it, or give it more power than it can hold: any power, spell, lightning or ultimate counts, blades and fists don't. Every root and cable gone and it holds less. Over half full it flares, so watch for it drawing in.
+When it stops, every soldier and copy drops where it stands and you have two minutes to get out before the whole thing goes, and anyone still in the cells goes with it.
+
+## 0.40.62 (2026-12-29): the Spared: a door to it (#4439)
+
+- The Latchlight and the Waydial open on **the Spared** (Jaymo's Kingdoms) once you've stood there, on the very spot you're on, as with
+  the Wroth. The way to get there first, by its own sun, is the next part.
+- Op test: `/otherworld spared`.
+- Built; not played.
+
+## 0.40.63 (2026-12-29): The Parthenon, part 5: what you keep (#4442)
+
+When its heart stops, everybody inside comes away with ingots of mendsteel, the metal its works are held together with, and its soldiers and copies sometimes drop one. It melts, casts and forges like any metal. A tool or a piece of armour with any of it in mends itself slowly, worn or carried, as long as you're not in a fight, even once it's broken.
+Whoever's nearest the heart also comes away with the one small part it all grew from. In a chest it does nothing. Set it down with four blocks of scrap metal by it (iron, copper, raw metal or old anvils) and it starts to grow again: a block of scrap a minute, up to a hull a dozen blocks across. It only takes scrap and never touches what you've built, but by night it sends out soldiers of its own. Full grown, it turns each block of scrap into an ingot of mendsteel.
+To stop it, dig in and take the part out.
+And the people you free from the cells can tell you what it has to do with the Black Reef: nothing.
+
+## 0.40.64 (2026-12-29): the Black Reef's new land, its beating light and the star in its belly (#4443)
+
+- **The Black Reef has new ground**, made fresh (whatever was built on the old one is gone). Black ridged hide with ridges up to about 170 high and canyons, red veins, and patches of the hive's living stone.
+- **It's dark there.** No sky light at all: you see by what you carry. Every half minute its heart beats, you hear it, and red light climbs from the bottom of the world to the top and shows the whole land for a few seconds.
+- **The bones of what it ate**: whole skeletons with ribs 70 blocks high. Each skull has two rooms in it and a chest.
+- **The Throats**: round shafts going down in the dark, lined with rows of teeth, each with a small room at the bottom where a splinter of the star glows.
+- **Pools of the living black** lie in the low ground. They hold and bite whoever steps in, and eat what's dropped in. Fire drives them off. Whoever wears the black walks through.
+- **The star it swallowed still burns in its belly**, under the middle of the land. The ground over it is split and red light comes up. Five great Throats wind down to it and go on round the wall as ledges to the floor, where the throne now stands. It's as hot as Cinder in there.
+- **Star Pieces**: chip the star (diamond pickaxe) and each piece fills a pod's tank with grade 3 fuel. Standing on it burns.
+- **It eats what's left on it.** A block put down there sinks in within a day (a chest spits out what it held), and dropped things go in a few minutes. Ships, pods and the dead stay.
+- You come down a few hundred blocks from the middle.
+- With a shader pack on, the beat is told to it as seeing in the dark (`ReefIrisLightMixin`); how it looks there is the first thing to check.
+- Classes: `power/web/reef/` (`ReefShape` the land in plain numbers, `ReefLand`, `ReefGenerator`, `ReefBlocks`, `LivingBlack`, `SwallowedStar`, `ReefHunger`, `ReefSky`), client `ReefLight`; dimension `deep_reef`; pictures from `tools/gen_reef_land.py`; tests `ReefLandTests`.
+- Built; not played.
+
+## 0.40.65 (2026-12-29): Flying to the other Overworlds' suns (#4446)
+
+- The Hush, the Wroth and the Spared each go by a sun of their own now, each through its own tear out past the last of our orbits. The three tears are marked from the start. Fly into one, on your own or in anything that flies, and you come out by that world's sun.
+- Each world is as big as home out there, and you come down over the same part of it that you came in over. Fly up off one and you're back out in deep space beside it.
+- Once you've stood on one it's on the star map, on a page of its own, and a pod can set course for it.
+- The Hush is green from end to end, the Wroth's seas are red, and the Spared has a burnt line down it with pieces of the world that fell on it still going round.
+- Built and checked by game tests; not played. Reason only.
+
+## 0.40.66 (2026-12-29): what lives on the Black Reef, and what it makes of a symbiote's wearer (#4445)
+
+- **More of its creatures**: up to four drakes near you (it was two), and Xenophages come in pairs.
+- **The great drake**: one drake fifty blocks long, going round far off and high up. Lay out too much light near you (three torches or so, for ten seconds) and it roars, turns and sweeps down over you, breaking the lamps. It comes for whoever hurts it too. Kill it and there's another after a day.
+- **The lost**: people the Reef took long ago walk about in the black and fight for it. They can't be killed in it: beat one down and the black lets go. They rest, give up what they had on them, and the Farwatch takes them home.
+- **In the black symbiote** you breathe there, your wounds close, and the drakes leave you alone until you hit something of the Reef's (then for five minutes you're anybody). **In the red** they keep away from you. **In the white** everything comes for you, from twice as far.
+- Operators: `/powerdebug xenoform reef great`, `lost`, and `belly` (on the Reef: down by the throne).
+- Classes: `power/web/GreatDrake`, `Taken`, `ReefHosts`, `ReefWorld`, `ReefDrake`, `Xenophage`, client `GreatDrakeRenderer`; tests `ReefLifeTests`.
+- Built; not played.
+
+## 0.40.67 (2026-12-29): Silence: a gift gone quiet until somebody cures it (#4453)
+
+- Whoever's silenced has no power, no wreath and no spells, for good: it doesn't wear off, and death and milk don't end it. A gifted villager's gift goes quiet the same way. The Xeno-Band, nanites, the Tinkerer's gear and a Solmeri's strength and flight aren't gifts, and go on working. A great foe shrugs most of it off.
+- Cured by a Verdant Z Fighter's healing (Sneak+B), by asking a grown Verdant villager with an empty hand, or by a new Waking Draught (honey, an open eyeblossom, an echo shard and glow berries).
+- Nothing in the world does it yet: the one thing that can is coming with the Spared.
+- Built and checked by the test server; not played.
+
+## 0.40.68 (2026-12-30): the Reef King, down by the star (#4447)
+
+- **He's far harder to bring down**: 1,000 health (it was 620), and he wears a black plate that blows slide off. **Fire, an explosion, a loud noise (a bell, a horn, metal on metal) or starlight cracks it**, for fifteen seconds. Starlight: fight him close to the star, throw a Star Piece down at his feet, or hit him with one in your hand. His bar is white while the plate is on and red while it's open.
+- **He draws the Living Blade from his shadow** in three shapes: a sword swept wide round him, an axe he leaps with and brings down where he marked, and a whip that hauls in whoever it catches. All marked in white first; one that catches nobody leaves him open.
+- **He rides the great drake** once, at two thirds of his health: round the star, throwing marked spears, and now and then the drake sweeps down at you. Hurt either of them enough and he comes off and lies open.
+- **He tears your symbiote off you** below half health: get more than twelve blocks away, or hit him hard, before it's out. He keeps it till he's down, then it comes back as it was. Leave, and it finds you too.
+- **Once a fight, the first of you he puts down gets up burning with the star's light** for a minute: stronger, fireproof, and your blows crack the plate and do more.
+- Classes: `ReefKing`, new `KingRide`; pictures from `tools/gen_living_blade_shapes.py`; tests `ReefKingTests`. Operators: `/powerdebug xenoform reef king`.
+- Built; not played.
+
+## 0.40.69 (2026-12-30): The Guttering has an edge (#4457)
+
+- North of every visit's ground is a stretch of the Guttering that nothing there minds: no candle to find, no moth. The Spared's prison is going to hang there. Nothing else about it is different.
+
+## 0.40.70 (2026-12-30): the black comes for our sun (#4450)
+
+- **Beat the Reef King on his throne and his cage opens.** Half a day later he comes for the Overworld: a black shell closes over the sky, the top first and the horizon last, and in **three days** noon is as dark as midnight. Monsters are out at all hours and don't burn, and nothing you've planted grows. It stays until somebody beats him; the world isn't lost.
+- **If nobody ever goes to the Reef he gets out by himself**, late in a world (day 150), once nothing else is going on.
+- **Every night his drakes come down on one place**: the town nearest one of you, or your base. The town's bell rings and its guards turn out. Whoever a drake strikes may get up wearing the black and fight for him; beat them down and they're themselves again. You can't sleep while the drakes are down.
+- **The first night he comes himself**, stands over the strongest fighter living near you, and they end up on his side: bigger, stronger, and back with the drakes every night until you beat them free.
+- **Any later night, bring down every drake and he comes down after them to fight.** Beating him out here tears the shell open, and he's back on his throne seven days later.
+- The Farwatch will tell you what they know of him, once the Reef's on your map or he's out.
+- No worlds fall while the black is here.
+- The Reef's own sky no longer has our sun drawn overhead in it.
+- Classes: new `BlackShell`, `ShellNights`, `ShellCommand`, `ShellStuntsMixin`, client `ShellSky`; `ReefDrake`, `ReefKing`, `ReefWorld`, `Comings`, `FarwatchTalk`; tests `BlackShellTests`. Operators: `/blackshell start`, `shut <percent>`, `raid`, `king`, `champion`, `stop`, `reset`, `status`.
+- Built; not played.
+
+## 0.40.71 (2026-12-30): finishing the Reef King, and taking his place (#4452)
+
+- **Once his cage has been opened, beating the Reef King leaves him unable to stand for three minutes**, on his throne or out under the shell. Use your hand on him and you have him: a bar shows how long you can hold him (twelve minutes), and he wrenches at you now and then. Go down, or run out of time, and he's loose and back on his throne in seven days.
+- **Carry him into our sun**, by wing, power or ship: going out through the shell with him tears it half open. **Or take him down to the star in the Reef's belly.** Either finishes him for good, and the sky opens.
+- **You take his place.** You get the **Living Blade** and the **black and red symbiote wings** (no symbiote needed: Jump again as you fall, Jump to flap, Sneak and Jump to fold them). **Raise the blade** (right click) under the open sky and the great drake takes you on its back and flies where you look (forward to go, sprint for fast and to run monsters down, sneak to get off), with two drakes beside it that go for whoever you've struck. **Raise it sneaking** and everybody near who was taken goes free. Nothing of the black touches you, you can breathe on the Reef, and the blade never goes hungry in your hand.
+- **Only one of you can have it.** Dying doesn't lose it; being put down by the other player's own hand hands it all to them, blade and wings too.
+- Classes: new `KingSeized`, `ReefCrown`, client `ReefCrownClient`; `ReefKing`, `BlackShell`, `GreatDrake`, `ReefDrake`, `ReefHosts`, `LivingBlade`, `WebSymbioteWings`; tests `ReefCrownTests`. Operators: `/blackshell kneel` (the nearest King), `/blackshell crown` (take or give up his place).
+- Built; not played.
+
+## 0.40.72 (2026-12-30): the worlds the Black Reef put out (#4458)
+
+- **Four dead worlds hang in the dark round the Black Reef**, grey and broken in two. Their pieces hang round them to be mined from a ship, forty-odd each, some of them bigger than any belt's: one has Cinder's ores, one Rustfall's, one Glacia's and one the moon's. What you take comes back after eight days, as in the belts.
+- They're on your ship's glass once you've been near, and you can set a course for them. There's no sun out there: you see them by your own light, and red on one side when the Reef's heart beats.
+- Classes: `SpacePlaces` (new kind `DEAD`), client `DeadWorlds`.
+- Built; not played.
+
+## 0.40.73 (2026-12-30): the Farwatch's Patrol: the name and the uniform (#4463)
+
+- **The Galactic Patrol is the Farwatch's Patrol now** (Andy: "they become the lowlevel militiamen and grunts, doing what they did but now affiliated and running out of the Farwatch"): in what they say, on their cards and in the news. The license is the Farwatch Patrol Warrant Card, redrawn with the Farwatch's star.
+- **A uniform for each rank** (Kingdoms draws it): a patrolman steps out of his pod dressed for his rank (`ZFighterPatrol.setRank`, `PatrolDress`), a partner as an Officer, a called Commander in the dark plate. A player gets theirs as they are sworn in and changes with each promotion if they have one on; anyone in the Patrol can ask a patrolman for a spare.
+- **The posts** over the Moon, Rustfall and Glacia have the Farwatch's star lit over their mast.
+- Without Kingdoms or MCA nobody is dressed. Built; not played.
+
+## 0.40.74 (2026-12-30): The Parthenon is now called Perfection (#4467)
+
+The machine star's name is Perfection wherever you see it: in the sky, on the star map, from the pod and in every message. The operator command is `/perfection` now. Nothing else about it has changed.

@@ -46,6 +46,7 @@ public final class ChronoWormholeClient {
 
 	public static void init() {
 		catchKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.speed_catch", InputConstants.KEY_NUMPAD1, JaymosPowersClient.CATEGORY));
+		ChronoDaysClient.init();
 		ClientPlayNetworking.registerGlobalReceiver(ChronoWormhole.Open.TYPE, (payload, context) -> context.client().execute(() -> {
 			ClientLevel level = context.client().level;
 			if (level == null || payload.life() <= 0) {

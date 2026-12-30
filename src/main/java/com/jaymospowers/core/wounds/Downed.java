@@ -1029,6 +1029,11 @@ public final class Downed {
 		return standless(entity) ? key + "_crawl" : key;
 	}
 
+	/** The Parthenon's works have the shape of a man and nothing else of one: they run till they stop, and are never hurt and down, or out cold. */
+	private static boolean scrap(LivingEntity entity) {
+		return entity instanceof com.jaymospowers.power.zfighter.parthenon.IronCopy || entity instanceof com.jaymospowers.power.zfighter.parthenon.LampSoldier;
+	}
+
 	/**
 	 * Whether the blow that would kill {@code entity} downs it instead: a player (not creative or spectator), (0.15.41) any
 	 * humanoid ({@link BodyPlan#HUMANOID}: villagers, folk, illagers, witches, piglins, zombies, skeletons...), one of
@@ -1041,7 +1046,7 @@ public final class Downed {
 		BodyPlan plan = BodyPlan.of(entity);
 		if (!(entity instanceof Mob) || plan == null
 			// (snow doesn't lie wounded: it melts or falls apart)
-			|| entity instanceof net.minecraft.world.entity.animal.golem.SnowGolem) {
+			|| entity instanceof net.minecraft.world.entity.animal.golem.SnowGolem || scrap(entity)) {
 			return false;
 		}
 		// (0.15.41) Andy: "ALL HUMANOIDS go down, if they werent decapitated or otherwise prevented from the downstate"
@@ -1440,7 +1445,7 @@ public final class Downed {
 	 * that isn't a boss, nor wider than 2 blocks or taller than 3 (an ogre, a ravager).
 	 */
 	public static boolean stunnable(LivingEntity entity) {
-		if (!(entity instanceof Mob) || BodyPlan.of(entity) == null || !com.jaymospowers.power.gravity.GravityWeight.liftable(entity)) {
+		if (!(entity instanceof Mob) || BodyPlan.of(entity) == null || scrap(entity) || !com.jaymospowers.power.gravity.GravityWeight.liftable(entity)) {
 			return false;
 		}
 		var size = entity.getType().getDimensions();

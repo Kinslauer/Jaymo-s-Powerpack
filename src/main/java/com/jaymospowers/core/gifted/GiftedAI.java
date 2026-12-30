@@ -190,8 +190,8 @@ public final class GiftedAI {
 				continue;
 			}
 			if (!mob.isAlive() || mob.isBaby() || mob.entityTags().contains(DOWNED)
-				|| com.jaymospowers.power.arsenal.ArsenalSeal.sealed(mob) || com.jaymospowers.core.RuledMute.on(mob)) {
-				// (a Rift Seal round them, or an oath or pact rule) their power sleeps
+				|| com.jaymospowers.power.arsenal.ArsenalSeal.sealed(mob) || com.jaymospowers.core.RuledMute.on(mob) || com.jaymospowers.core.Silence.quiet(mob)) {
+				// (silenced, a Rift Seal round them, or an oath or pact rule) their power sleeps
 				continue;
 			}
 			kit.tick(level, mob, gift);
@@ -217,7 +217,7 @@ public final class GiftedAI {
 
 	/**
 	 * The fighter brain for a gifted villager with a foe: flight if their power flies, dashes and sidesteps, the vanish dodge,
-	 * guard and parry, all in their power's own flavour ({@link GiftKit#color}, {@link GiftKit#trail}). A Galactic Patrolman's
+	 * guard and parry, all in their power's own flavour ({@link GiftKit#color}, {@link GiftKit#trail}). A Farwatch's Patrolman's
 	 * brain is run by the Patrol itself, a Solmeri's by theirs.
 	 */
 	private static void brawl(ServerLevel level, PathfinderMob mob, Gifted.Gift gift, int phase) {

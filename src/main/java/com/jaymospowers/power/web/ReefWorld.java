@@ -2,11 +2,15 @@ package com.jaymospowers.power.web;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.fx.MagicFx;
+import com.jaymospowers.power.web.reef.ReefBlocks;
+import com.jaymospowers.power.web.reef.ReefLand;
+import com.jaymospowers.power.web.reef.ReefShape;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
@@ -24,9 +28,14 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
@@ -44,37 +53,45 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Black Reef (Black Panther port, row B7: after the Black Panther Mod's Klyntar, CC0 1.0, {@code licenses/black-panther-mod/};
  * its land's shape, the bone block's and blade's pictures, the drake's model and the rebreather's picture are ported, the rest is
- * ours): the black symbiote's own world, a ninth place on the pod's star map ({@link ZFighterSpace#REEF}), out past the Hollow and
- * with no air ({@code Breath.AIRLESS}).
+ * ours): the black symbiote's own world, a place on the pod's star map ({@link ZFighterSpace#REEF}), alone in a galaxy with no star
+ * (it ate it; Andy, 2026-12-29), reached through the Hollow ({@code zfighter.hollow.Hollow}), and with no air ({@code Breath.AIRLESS}).
  * <ul>
- * <li><b>The land</b> (data: {@code dimension/black_reef.json} and its noise settings, material rule and biome): rolling hills of
- * the hive's living stone ({@link WebHive#STONE}) with bone showing through, and {@link Bones} grown on it: ribcages arched over
- * the ground and spires.</li>
+ * <li><b>The land</b> ({@code reef.ReefShape}, {@code reef.ReefLand}): its own, made whole by our own generator: hide and living stone,
+ * the Throats, the bones, the pools, and the star burning in its belly. It eats what's put down on it ({@code reef.ReefHunger}), and
+ * it's dark but for its heart's beat ({@link ReefHeart}, {@code reef.ReefSky}).</li>
  * <li><b>Its chart</b>: nobody reads it off a chart. A player near a hive's red one when it is beaten ({@link #chartAround}) finds
- * the Reef on the star map from then on ({@link #CHARTED}, kept through death).</li>
- * <li><b>The throne</b>: built {@link #THRONE_AWAY} blocks north of the landing pad the first time the pad is made; the
+ * the Reef on the star map from then on ({@link #CHARTED}, kept through death), and the Hollow lets them through to it.</li>
+ * <li><b>The throne</b>: in the belly, facing the star, put up the first time anybody comes near it; the
  * {@link ReefKing} rises on it when a player comes within {@link #RISE_RANGE}, and again {@link #KING_REST} after it is beaten.</li>
- * <li><b>Its drakes</b> ({@link ReefDrake}): up to {@link #DRAKES} near each player on the Reef.</li>
+ * <li><b>What lives there</b>: up to {@link #DRAKES} drakes ({@link ReefDrake}) near each player, Xenophages in pairs, one great drake
+ * ({@link GreatDrake}), and people it took long ago ({@link Taken}). What they make of a symbiote's wearer: {@link ReefHosts}.</li>
  * <li>Its things: the bone block, the drakes' scales (the rebreather is made with them: {@code Breath.REBREATHER}) and the
  * living blade ({@link LivingBlade}).</li>
  * </ul>
  */
 public final class ReefWorld {
 	// ---- tuning ----
-	/** The throne stands this far north of the landing pad (blocks). */
-	static final int THRONE_AWAY = 40;
+	/** The throne goes up when a player comes this near where it stands (blocks). */
+	static final double THRONE_NEAR = 130.0;
 	/** The King rises when a player comes this near its throne (blocks), and again this long after it is beaten (ticks: seven days). */
 	static final double RISE_RANGE = 24.0;
 	static final long KING_REST = 168_000L;
 	/** Drakes near each player on the Reef at most, within this (blocks); one is looked for this often (ticks), this far off and this high. */
-	static final int DRAKES = 2;
+	static final int DRAKES = 4;
 	static final double DRAKE_NEAR = 96.0;
 	static final int DRAKE_EVERY = 400;
 	static final double DRAKE_AWAY_MIN = 40.0, DRAKE_AWAY_MAX = 56.0, DRAKE_HIGH = 20.0;
+	/** Xenophages hunt in twos. Of the lost, this many near each player at most, and how likely one is to turn up each time it's looked. */
+	static final int XENOPHAGES = 2, LOST = 3;
+	static final float LOST_CHANCE = 0.35F;
+	/** The great drake comes in this far off, and comes back this long after it's killed (ticks: one day). */
+	static final double GREAT_AWAY = 110.0;
+	static final long GREAT_REST = 24_000L;
 	/** Players this near a hive's red one when it is beaten find the Reef on their star map (blocks). */
 	static final double CHART_RANGE = 64.0;
 
@@ -87,10 +104,15 @@ public final class ReefWorld {
 	public static final AttachmentType<Long> KING_BACK = AttachmentRegistry.create(JaymosPowers.id("black_reef_king_back"),
 		b -> b.persistent(Codec.LONG));
 
+	/** On the Reef: when there may be a great drake again (the game's time). */
+	public static final AttachmentType<Long> GREAT_BACK = AttachmentRegistry.create(JaymosPowers.id("black_reef_great_back"),
+		b -> b.persistent(Codec.LONG));
+
 	public static Block BONE;
 	public static Item SCALE, LIVING_BLADE;
 	public static EntityType<ReefDrake> DRAKE;
 	public static EntityType<Xenophage> XENOPHAGE;
+	public static EntityType<GreatDrake> GREAT;
 
 	private ReefWorld() {
 	}
@@ -112,17 +134,40 @@ public final class ReefWorld {
 		XENOPHAGE = Registry.register(BuiltInRegistries.ENTITY_TYPE, xenoKey, EntityType.Builder.<Xenophage>of(Xenophage::new, MobCategory.MONSTER)
 			.sized(1.4F, 2.6F).eyeHeight(2.2F).clientTrackingRange(10).build(xenoKey));
 		FabricDefaultAttributeRegistry.register(XENOPHAGE, Xenophage.createAttributes());
+		ResourceKey<EntityType<?>> greatKey = ResourceKey.create(Registries.ENTITY_TYPE, JaymosPowers.id("great_drake"));
+		GREAT = Registry.register(BuiltInRegistries.ENTITY_TYPE, greatKey, EntityType.Builder.<GreatDrake>of(GreatDrake::new, MobCategory.MONSTER)
+			.sized(14.0F, 7.0F).eyeHeight(5.0F).passengerAttachments(6.4F).fireImmune().clientTrackingRange(16).build(greatKey));
+		FabricDefaultAttributeRegistry.register(GREAT, GreatDrake.createAttributes());
+		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			if (entity instanceof GreatDrake && entity.level() instanceof ServerLevel level && is(level)) {
+				level.setAttached(GREAT_BACK, level.getGameTime() + GREAT_REST);
+			}
+		});
+		ReefHosts.register();
+		Taken.register();
+		ReefBlocks.register();
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, JaymosPowers.id("reef_bones"), Bones.CODEC);
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS).register(output -> output.accept(BONE));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> output.accept(SCALE));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> output.accept(LIVING_BLADE));
 		ReefKing.register();
+		BlackShell.register();
 		ServerTickEvents.END_SERVER_TICK.register(ReefWorld::tick);
 	}
 
 	/** Whether {@code level} is the Reef. */
 	public static boolean is(Level level) {
 		return level.dimension() == ZFighterSpace.DESTS[ZFighterSpace.REEF].level();
+	}
+
+	/** Whether {@code entity} is of the Reef: its drakes, its Xenophages, its King, and whoever he has taken. */
+	public static boolean lives(Entity entity) {
+		return entity instanceof ReefDrake || entity instanceof GreatDrake || entity instanceof Xenophage || Taken.is(entity) || entity instanceof LivingEntity body && ReefKing.is(body);
+	}
+
+	/** Whether the Reef takes {@code entity} for its own: what lives on it, whoever it has let go, and whoever wears the black. */
+	public static boolean belongs(Entity entity) {
+		return lives(entity) || entity.hasAttached(Taken.GOES) || entity instanceof Player player && ReefHosts.wears(player, WebSymbioteStrain.BLACK);
 	}
 
 	// ---- its chart -------------------------------------------------------------------------------------------------
@@ -153,17 +198,11 @@ public final class ReefWorld {
 
 	// ---- the throne ------------------------------------------------------------------------------------------------
 
-	/** The landing pad at {@code pad} was just made: the throne goes up north of it, once. */
-	public static void build(ServerLevel level, BlockPos pad) {
-		if (level.hasAttached(THRONE)) {
-			return;
-		}
-		int x = pad.getX(), z = pad.getZ() - THRONE_AWAY;
+	/** The throne goes up on the belly's floor, facing the star, once. */
+	private static void build(ServerLevel level) {
+		BlockPos foot = ReefLand.seat();
+		int x = foot.getX(), z = foot.getZ(), ground = foot.getY();
 		level.getChunk(x >> 4, z >> 4);
-		int ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-		if (ground <= level.getMinY() + 4) {
-			ground = pad.getY();
-		}
 		BlockState stone = WebHive.STONE.defaultBlockState();
 		BlockState upright = BONE.defaultBlockState();
 		BlockState across = BONE.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
@@ -215,15 +254,41 @@ public final class ReefWorld {
 			return;
 		}
 		long now = level.getGameTime();
+		ReefHosts.tick(level);
+		if (ReefHeart.beats(now) || ReefHeart.second(now)) {
+			beat(level, ReefHeart.beats(now) ? 1.0F : 0.7F);
+		}
 		if (now % 20 == 0) {
+			if (!level.hasAttached(THRONE)) {
+				Vec3 seat = Vec3.atBottomCenterOf(ReefLand.seat());
+				for (ServerPlayer player : level.players()) {
+					if (player.position().distanceToSqr(seat) < THRONE_NEAR * THRONE_NEAR) {
+						build(level);
+						break;
+					}
+				}
+			}
 			rise(level, now);
 		}
 		if (now % DRAKE_EVERY == 0) {
 			for (ServerPlayer player : level.players()) {
-				if (player.isAlive() && !player.isSpectator()) {
+				if (player.isAlive() && !player.isSpectator() && !ReefLand.inside(level, player.position())) {
 					drakes(level, player);
 					xenophages(level, player);
+					lost(level, player);
 				}
+			}
+			great(level, now);
+		}
+	}
+
+	/** Its heart is heard, and felt a little the nearer the belly you are. */
+	private static void beat(ServerLevel level, float loud) {
+		for (ServerPlayer player : level.players()) {
+			float near = (float) Math.clamp(1.0 - player.position().distanceTo(ReefLand.STAR) / 420.0, 0.0, 1.0);
+			level.playSound(null, player.getX(), player.getY() - 6.0, player.getZ(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.AMBIENT, loud * (0.7F + 1.3F * near), 0.5F);
+			if (near > 0.45F) {
+				com.jaymospowers.core.Shakes.send(player, 0.25F * near * loud, ReefLand.STAR);
 			}
 		}
 	}
@@ -231,7 +296,8 @@ public final class ReefWorld {
 	/** The King rises on its throne once someone comes near, unless it is up already or still resting. */
 	private static void rise(ServerLevel level, long now) {
 		BlockPos throne = level.getAttached(THRONE);
-		if (throne == null || now < level.getAttachedOrElse(KING_BACK, 0L) || ReefKing.up(level)) {
+		// (nor while he's out over our own world, nor ever again once he's finished)
+		if (throne == null || now < level.getAttachedOrElse(KING_BACK, 0L) || ReefKing.up(level) || BlackShell.here(level.getServer()) || BlackShell.finished(level.getServer())) {
 			return;
 		}
 		Vec3 seat = Vec3.atBottomCenterOf(throne);
@@ -258,45 +324,104 @@ public final class ReefWorld {
 		spawnDrake(level, player.position(), level.getRandom());
 	}
 
-	/** Keeps at most one Xenophage prowling the Reef ground near {@code player}. */
+	/** Keeps a pair of Xenophages prowling the Reef ground near {@code player}: they come together. */
 	private static void xenophages(ServerLevel level, ServerPlayer player) {
 		if (level.getEntitiesOfClass(Xenophage.class, new AABB(player.blockPosition()).inflate(DRAKE_NEAR)).size() >= 1) {
 			return;
 		}
+		BlockPos at = groundNear(level, player, 32.0, 56.0);
+		for (int i = 0; at != null && i < XENOPHAGES; i++) {
+			Xenophage xeno = XENOPHAGE.create(level, EntitySpawnReason.NATURAL);
+			if (xeno != null) {
+				xeno.snapTo(at.getX() + 0.5 + i * 2.0, at.getY(), at.getZ() + 0.5, level.getRandom().nextFloat() * 360.0F, 0.0F);
+				level.addFreshEntity(xeno);
+			}
+		}
+	}
+
+	/** Open ground {@code from} to {@code to} blocks off {@code player}, where the land's already made and there's no pool; the block to stand in, or null. */
+	private static @Nullable BlockPos groundNear(ServerLevel level, ServerPlayer player, double from, double to) {
 		RandomSource random = level.getRandom();
-		double angle = random.nextDouble() * Math.PI * 2.0;
-		double away = 32.0 + random.nextDouble() * 24.0;
-		int x = (int)Math.floor(player.getX() + Math.cos(angle) * away);
-		int z = (int)Math.floor(player.getZ() + Math.sin(angle) * away);
+		double angle = random.nextDouble() * Math.PI * 2.0, away = from + random.nextDouble() * (to - from);
+		int x = (int)Math.floor(player.getX() + Math.cos(angle) * away), z = (int)Math.floor(player.getZ() + Math.sin(angle) * away);
 		if (level.getChunkSource().getChunkNow(x >> 4, z >> 4) == null) {
-			return;
+			return null;
 		}
 		int ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-		if (ground <= level.getMinY() + 2) {
+		BlockPos at = new BlockPos(x, ground, z);
+		return ground <= ReefShape.BOTTOM + 2 || !level.getBlockState(at).isAir() ? null : at;
+	}
+
+	/** People it took long ago, still walking about in the black. */
+	private static void lost(ServerLevel level, ServerPlayer player) {
+		if (level.getRandom().nextFloat() > LOST_CHANCE
+			|| level.getEntitiesOfClass(Mob.class, new AABB(player.blockPosition()).inflate(DRAKE_NEAR), Taken::is).size() >= LOST) {
 			return;
 		}
-		Xenophage xeno = XENOPHAGE.create(level, EntitySpawnReason.NATURAL);
-		if (xeno != null) {
-			xeno.snapTo(x + 0.5, ground, z + 0.5, random.nextFloat() * 360.0F, 0.0F);
-			level.addFreshEntity(xeno);
+		BlockPos at = groundNear(level, player, 30.0, 60.0);
+		if (at != null) {
+			spawnLost(level, at);
 		}
+	}
+
+	/** One of the lost, at {@code at}. */
+	public static @Nullable Mob spawnLost(ServerLevel level, BlockPos at) {
+		Mob body = EntityTypes.VILLAGER.create(level, EntitySpawnReason.EVENT);
+		if (body == null) {
+			return null;
+		}
+		body.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.getRandom().nextFloat() * 360.0F, 0.0F);
+		if (!level.addFreshEntity(body)) {
+			return null;
+		}
+		Taken.take(level, body, Taken.LOST);
+		return body;
+	}
+
+	/** Keeps the one great drake about, far off round whoever's there. */
+	private static void great(ServerLevel level, long now) {
+		if (now < level.getAttachedOrElse(GREAT_BACK, 0L) || !level.getEntities(GREAT, drake -> true).isEmpty()) {
+			return;
+		}
+		for (ServerPlayer player : level.players()) {
+			if (player.isAlive() && !player.isSpectator() && !ReefLand.inside(level, player.position())) {
+				double turn = level.getRandom().nextDouble() * Math.PI * 2.0;
+				spawnGreat(level, player.position().add(Math.cos(turn) * GREAT_AWAY, 70.0, Math.sin(turn) * GREAT_AWAY));
+				return;
+			}
+		}
+	}
+
+	/** The great drake, at {@code at}. */
+	public static @Nullable GreatDrake spawnGreat(ServerLevel level, Vec3 at) {
+		GreatDrake drake = GREAT.create(level, EntitySpawnReason.EVENT);
+		if (drake == null) {
+			return null;
+		}
+		drake.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
+		return level.addFreshEntity(drake) ? drake : null;
 	}
 
 	/** A drake comes in high over the land some way off {@code near}. */
 	public static void spawnDrake(ServerLevel level, Vec3 near, RandomSource random) {
+		drakeNear(level, near, random);
+	}
+
+	/** The same, and which one it was; null if there's no made land there. */
+	static @Nullable ReefDrake drakeNear(ServerLevel level, Vec3 near, RandomSource random) {
 		double angle = random.nextDouble() * Math.PI * 2.0;
 		double away = DRAKE_AWAY_MIN + random.nextDouble() * (DRAKE_AWAY_MAX - DRAKE_AWAY_MIN);
 		int x = (int)Math.floor(near.x + Math.cos(angle) * away), z = (int)Math.floor(near.z + Math.sin(angle) * away);
 		if (level.getChunkSource().getChunkNow(x >> 4, z >> 4) == null) {
-			return;
+			return null;
 		}
 		int ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
 		ReefDrake drake = DRAKE.create(level, EntitySpawnReason.NATURAL);
 		if (drake == null) {
-			return;
+			return null;
 		}
 		drake.snapTo(x + 0.5, Math.max(ground, (int)near.y) + DRAKE_HIGH, z + 0.5, random.nextFloat() * 360.0F, 0.0F);
-		level.addFreshEntity(drake);
+		return level.addFreshEntity(drake) ? drake : null;
 	}
 
 	/** The test hook's drake: right where it is asked for. */

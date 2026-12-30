@@ -1,13 +1,18 @@
 package com.jaymospowers.power.zfighter.farwatch;
 
 import com.jaymospowers.core.Powers;
+import com.jaymospowers.past.CaseRoom;
+import com.jaymospowers.past.Snuffer;
 import com.jaymospowers.power.chrono.ChronoPower;
+import com.jaymospowers.power.web.BlackShell;
+import com.jaymospowers.power.web.ReefWorld;
 import com.jaymospowers.power.zfighter.ZFighterKingdoms;
 import com.jaymospowers.power.zfighter.ZFighterNpcs;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.farshore.ShoreCradle;
 import com.jaymospowers.power.zfighter.incursion.Footprint;
+import com.jaymospowers.power.zfighter.incursion.LastIncursion;
 import com.jaymospowers.power.zfighter.incursion.LostWorlds;
 import com.jaymospowers.power.zfighter.incursion.WorldPower;
 import com.jaymospowers.power.zfighter.pod.SpacePlaces;
@@ -43,6 +48,10 @@ public final class FarwatchTalk {
 	public static void talk(ServerPlayer player, LivingEntity npc) {
 		Farwatch.Who who = Farwatch.who(npc);
 		if (who == null) {
+			return;
+		}
+		if (FarwatchRecovers.asks(player, who)) {
+			FarwatchRecovers.talk(player, npc, who);
 			return;
 		}
 		if (FarwatchJoining.asks(player, who)) {
@@ -97,14 +106,30 @@ public final class FarwatchTalk {
 				menu(player, npc, who, Component.translatable(ANY + "again"));
 			}));
 		}
+		if (FarwatchJoining.joined(player)) {
+			options.add(ZFighterNpcs.Option.of(ANY + "opt.days", true, () -> menu(player, npc, who, Component.translatable(ANY + "days"))));
+			options.add(ZFighterNpcs.Option.of(ANY + "opt.cases", true, () -> CaseRoom.open(player)));
+			if (Snuffer.wants(player)) {
+				options.add(ZFighterNpcs.Option.of(ANY + "opt.snuffer", true, () -> {
+					Snuffer.give(player);
+					menu(player, npc, who, Component.translatable(ANY + "snuffer"));
+				}));
+			}
+		}
 		// (they'll say where home is to one of their own, or to somebody they've come to know)
 		if ((FarwatchJoining.joined(player) || Farwatch.met(player, who) >= TRUSTED) && !FarwatchStation.inside(player)) {
 			options.add(ZFighterNpcs.Option.of(ANY + "opt.home", true,
 				() -> menu(player, npc, who, Component.translatable(ANY + "home." + FarwatchStation.bearing(player.level().getServer())))));
 		}
 		options.add(ZFighterNpcs.Option.of(SHORE + "opt.tear", true, () -> tear(player, npc, who)));
-		if (Footprint.seen(player.level().getServer()) || WorldPower.has(player) || Powers.has(player, ChronoPower.INSTANCE)) {
+		// (with the last one over there's no next for a footprint to bring nearer)
+		if (!LastIncursion.over(player.level().getServer())
+			&& (Footprint.seen(player.level().getServer()) || WorldPower.has(player) || Powers.has(player, ChronoPower.INSTANCE))) {
 			options.add(ZFighterNpcs.Option.of(ANY + "opt.footprint", true, () -> menu(player, npc, who, footprintAnswer(player.level().getServer()))));
+		}
+		// (what they know of the King in the Reef: to whoever has it on their map, and to anybody once he's out)
+		if (ReefWorld.charted(player) || BlackShell.opened(player.level().getServer())) {
+			options.add(ZFighterNpcs.Option.of(ANY + "opt.reef", true, () -> menu(player, npc, who, Component.translatable(ANY + "reef." + BlackShell.stands(player.level().getServer())))));
 		}
 		if (who == Farwatch.Who.OSKAR) {
 			options.addAll(0, OskarsWay.options(player, npc));
