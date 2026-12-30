@@ -24,7 +24,7 @@ import org.jspecify.annotations.Nullable;
  * Storm Rage (SevTech-Plan patch 5's note; Andy, 2026-11-12: "add it"). Now and then a rust storm blows over Rustfall, one
  * of Jaymo's Powers' far worlds: a red-brown haze and a howling wind, and while it blows its foes rage, a world tier
  * harder than they were ({@link WorldTiers#raise}; back as they were when it's over). The warning comes only from
- * someone who reads the sky: a sky hermit ({@link Hermits}) or a galactic patrolman ({@code ZFighterFolk}) near you
+ * someone who reads the sky: a sky hermit ({@link Hermits}) or a patrolman ({@code ZFighterFolk}) near you
  * says it, wherever you are, while the storm is brewing. Never a Tidings bird, never a line out of nowhere: no one near,
  * no warning. The storm itself says nothing on screen: you see the haze and hear the wind.
  * <p>
