@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-30 17:38
+updated: 2026-12-30 18:21
 ---
 # Open PRs
 
-9 open, as of 2026-12-30 17:38. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+10 open, as of 2026-12-30 18:21. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4518](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4518) Ring a hole in the Reef King's sky
@@ -51,7 +51,12 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
+## [#4534](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4534) Longbone's splinter: Wendle's bit comes out, in time with its breathing (draft)
+- **Branch:** `claude/longbone-splinter` · **Updated:** 2026-12-30 (today)
+- **Checks:** ✅ 9 passed
+- **Agent:** no agent note
+
 ## Work with no PR
 
-- `claude/spared-look`, **no PR**, 14 commits, last 21 h ago by Claude: scratch: what keeps the stand-in safe
-- `claude/past-days-look`, **no PR**, 6 commits, last 25 h ago by Claude: Look probe: what the workers are at (never merge)
+- `claude/spared-look`, **no PR**, 14 commits, last 22 h ago by Claude: scratch: what keeps the stand-in safe
+- `claude/past-days-look`, **no PR**, 6 commits, last 26 h ago by Claude: Look probe: what the workers are at (never merge)
