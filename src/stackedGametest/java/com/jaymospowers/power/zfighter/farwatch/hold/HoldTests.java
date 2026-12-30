@@ -191,4 +191,23 @@ public final class HoldTests {
 			helper.succeed();
 		});
 	}
+
+	/** Everyone who works there has a seat or a floor under them, and every round comes back to where it began. */
+	@GameTest(maxTicks = 400)
+	public void everyoneThereHasAPlace(final GameTestHelper helper) {
+		final HoldPlan plan = HoldLand.plan();
+		check(helper, HoldPosts.posts().size() > HoldCrowd.MOST, "there should be more of them than are ever seen at once, not %s", HoldPosts.posts().size());
+		for (final HoldPosts.Post post : HoldPosts.posts()) {
+			final int x = (int) Math.floor(post.at().x()), y = (int) post.at().y(), z = (int) Math.floor(post.at().z());
+			if (post.doing() == HoldPosts.Doing.SITS) {
+				check(helper, plan.at(x, y, z).name().startsWith("SEAT"), "there's no seat for %s", post);
+			} else {
+				check(helper, HoldWays.stands(plan, x, y, z), "%s can't stand there", post);
+			}
+			for (int i = 0; i < post.round().size(); i++) {
+				check(helper, !HoldWays.way(plan, post.round().get(i), post.round().get((i + 1) % post.round().size()), false).isEmpty(), "%s can't get on from stop %s", post, i);
+			}
+		}
+		helper.succeed();
+	}
 }
