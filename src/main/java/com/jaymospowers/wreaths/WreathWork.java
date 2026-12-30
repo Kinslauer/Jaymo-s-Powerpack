@@ -52,7 +52,7 @@ final class WreathWork {
 		if (body instanceof ServerPlayer other) {
 			return TeamTime.allied(wearer, other);
 		}
-		if (body instanceof Mob mob && WreathAllies.follows(mob, wearer)) {
+		if (body instanceof WreathEcho || body instanceof Mob mob && WreathAllies.follows(mob, wearer)) {
 			return true;
 		}
 		return body instanceof LivingEntity living && (Roads.friend(wearer, living)
