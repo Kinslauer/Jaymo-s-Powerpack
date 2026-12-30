@@ -77,6 +77,15 @@ public final class OuterFolks {
 		return player.getAttachedOrElse(GRUDGES, Map.of()).getOrDefault(people.key(), 0L) > player.level().getGameTime();
 	}
 
+	/** {@code people} have nothing against {@code player} any more. */
+	static void forgiven(ServerPlayer player, OuterPeople people) {
+		if (cross(player, people)) {
+			Map<String, Long> all = new HashMap<>(player.getAttachedOrElse(GRUDGES, Map.of()));
+			all.remove(people.key());
+			player.setAttached(GRUDGES, Map.copyOf(all));
+		}
+	}
+
 	private static void tick(ServerLevel level) {
 		ABOUT.values().removeIf(folk -> {
 			if (!folk.isRemoved() && level.getNearestPlayer(folk, GONE) == null) {

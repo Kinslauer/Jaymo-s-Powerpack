@@ -9,6 +9,7 @@ import com.jaymospowers.power.zfighter.dimmet.Dimmet;
 import com.jaymospowers.power.zfighter.dimmet.DimmetLand;
 import com.jaymospowers.power.zfighter.fuel.PodFuel;
 import com.jaymospowers.power.zfighter.outer.Outer;
+import com.jaymospowers.power.zfighter.outer.OuterTrouble;
 import com.jaymospowers.power.zfighter.pod.PodEntity;
 import com.jaymospowers.power.zfighter.pod.PodPart;
 import com.jaymospowers.power.zfighter.pod.PodGrades;
@@ -576,7 +577,7 @@ public final class ZFighterSpace {
 				PodSpace ship = PodSpace.flownBy(player);
 				if (ship == null) {
 					go(player, command.arg(), command.action() == GO);
-				} else if (command.arg() == HOME_INDEX || SpacePlaces.knows(player, command.arg()) || Outer.knows(player, command.arg()) || SpacePlaces.galaxy(command.arg()) != null || command.arg() != FUTURE && charted(readCharts(player), command.arg())) {
+				} else if (command.arg() == HOME_INDEX || SpacePlaces.knows(player, command.arg()) || Outer.knows(player, command.arg()) || SpacePlaces.galaxy(command.arg()) != null || OuterTrouble.is(command.arg()) || command.arg() != FUTURE && charted(readCharts(player), command.arg())) {
 					ship.order(player, command.arg(), command.action() == GO);
 				}
 			}
@@ -625,7 +626,7 @@ public final class ZFighterSpace {
 		} else if (Outer.knows(player, index) && Outer.index(player.level(), player.getX()) == index) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.space_here").withStyle(ChatFormatting.GRAY));
 			return;
-		} else if (SpacePlaces.knows(player, index) || Outer.knows(player, index) || SpacePlaces.galaxy(index) != null) {
+		} else if (SpacePlaces.knows(player, index) || Outer.knows(player, index) || SpacePlaces.galaxy(index) != null || OuterTrouble.is(index)) {
 			// (nowhere to land there: the ship is out in deep space when it comes to it; or one of the outer worlds)
 		} else if (index < 0 || index >= DESTS.length || DESTS[index].level() == player.level().dimension()) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.space_here").withStyle(ChatFormatting.GRAY));
@@ -638,7 +639,7 @@ public final class ZFighterSpace {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.incursion.gone").withStyle(ChatFormatting.GRAY));
 			return;
 		}
-		if (index != HOME_INDEX && !SpacePlaces.is(index) && !Outer.knows(player, index) && SpacePlaces.galaxy(index) == null && !charted(readCharts(player), index)) {
+		if (index != HOME_INDEX && !SpacePlaces.is(index) && !Outer.knows(player, index) && SpacePlaces.galaxy(index) == null && !OuterTrouble.is(index) && !charted(readCharts(player), index)) {
 			// (0.18.53) a world whose chart is unread is not on the map: the pod will not fly there
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.space_unread").withStyle(ChatFormatting.GRAY));
 			return;

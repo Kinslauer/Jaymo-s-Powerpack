@@ -228,7 +228,7 @@ public final class OuterShips {
 	}
 
 	/** The worlds that go round our own sun, which may be in the way one day and not another; and how much room they're given (blocks). */
-	private static final int[] MOVING = {HOME, ZFighterSpace.MOON, ZFighterSpace.RUSTFALL, ZFighterSpace.GLACIA, ZFighterSpace.CINDER, ZFighterSpace.MAW, ZFighterSpace.VERDANT, ZFighterSpace.GIANT};
+	static final int[] MOVING = {HOME, ZFighterSpace.MOON, ZFighterSpace.RUSTFALL, ZFighterSpace.GLACIA, ZFighterSpace.CINDER, ZFighterSpace.MAW, ZFighterSpace.VERDANT, ZFighterSpace.GIANT};
 	private static final double ROOM = 70.0;
 
 	/** {@code at}, or if that's in one of the {@link #MOVING}, out over its face. */

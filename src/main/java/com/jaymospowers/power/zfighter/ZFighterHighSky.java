@@ -110,7 +110,7 @@ public final class ZFighterHighSky {
 
 	/** Whether a Warrior-born raider (or any rogue fighter) is in the high sky, where he must fly ({@link #steer}). */
 	static boolean airborne(Mob mob) {
-		return in(mob);
+		return in(mob) || mob.entityTags().contains(com.jaymospowers.power.zfighter.outer.OuterTroubles.TAG);
 	}
 
 	// ---------------------------------------------------------------- thin air

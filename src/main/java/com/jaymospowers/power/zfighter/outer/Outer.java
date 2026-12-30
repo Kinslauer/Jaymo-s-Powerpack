@@ -51,6 +51,7 @@ public final class Outer {
 		OuterFolks.init();
 		OuterFolkTalk.init();
 		OuterCrews.init();
+		OuterTroubles.init();
 		OuterAir.init();
 		OuterWeather.init();
 		OuterCommand.init();

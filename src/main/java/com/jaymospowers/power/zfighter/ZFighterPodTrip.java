@@ -1154,7 +1154,7 @@ public final class ZFighterPodTrip {
 			}
 			return;
 		}
-		if (SpacePlaces.is(trip.dest) || SpacePlaces.galaxy(trip.dest) != null) {
+		if (SpacePlaces.only(trip.dest)) {
 			// (out in deep space: nowhere to come down)
 			return;
 		}
@@ -1487,7 +1487,7 @@ public final class ZFighterPodTrip {
 			at = groundAt(sky, new BlockPos(trip.pod.getBlockX(), sky.getMaxY(), trip.pod.getBlockZ()));
 			fuel = trip.fuelLeft();
 		} else {
-			if (SpacePlaces.is(trip.dest) || SpacePlaces.galaxy(trip.dest) != null) {
+			if (SpacePlaces.only(trip.dest)) {
 				// (bound for somewhere out in the dark: set down at home instead)
 				trip.dest = ZFighterSpace.HOME_INDEX;
 				trip.to = null;
