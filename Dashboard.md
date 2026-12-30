@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-29 21:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-29 21:58). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,8 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4488 Space: ten creatures (Powers, 2026-12-30)
+- [ ] #4485 Web Slinger: swing through windows (Powers, 2026-12-30)
 - [ ] #4484 Space: trouble to fly into (Powers, 2026-12-30)
 - [ ] #4483 Nobody shut inside a craft that lands on them (Powers, 2026-12-30)
 - [ ] #4482 Space: trader ships (Powers, 2026-12-30)
@@ -82,9 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4401 The trash tab matches the powers tab and takes a drop anywhere on it, and the Maw is city (Powers, Kingdoms, 2026-12-29)
 - [ ] #4399 space - land at any level, and no heat or cold for the ki attuned and the Solmeri (Powers, Kingdoms, 2026-12-29)
 - [ ] #4398 Incursions called at a shrine or on the hunt (Powers, Kingdoms, 2026-12-29)
-- [ ] #4397 the Solmeri say why they came, and space by eye (Powers, Kingdoms, 2026-12-29)
-- [ ] #4396 Xeno-Band as a wearable wrist bauble (Powers, Kingdoms, 2026-12-29)
-- …and 1670 older ones.
+- …and 1672 older ones.
 
 ## Health
 
