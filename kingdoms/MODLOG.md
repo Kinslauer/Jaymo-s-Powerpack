@@ -32543,3 +32543,19 @@ When a stripped world hangs over the Overworld, townsfolk asked whether anyone l
 
 - Use one of them and they talk to you straight away, instead of the usual menu first.
 - Built; not played.
+
+## 0.27.77 (2026-12-30): Cutscenes: through someone's eyes, travelling shots, shakes (#4510)
+
+- **New shots**: `eyes` (out of someone's own eyes) and `path` (the camera travels through marks).
+- **Shakes**: every blow that lands in a cutscene shakes the camera, a guarded one less; the `shake` cue does it anywhere.
+- Shots near people sway a little, as if held in a hand. Reduced motion stops all of it; the shake strength setting scales it.
+- The rehearsal scene (`/kingdom scene rehearsal`) shows them. Its way of filming is from Vis's Halfblade, with permission.
+- Built; `story_scene_check` passes; not played.
+
+## 0.27.78 (2026-12-30): Townsfolk say recorded lines (#4510)
+
+- Twelve recorded lines from Vis's Halfblade (used with permission) are said by townsfolk where they fit (`SpokenLines`): lifted by a
+  power, seeing you lift something, struck lightly, freed from chains, a pot or pane broken by them, leaving a talk where it snows,
+  scolding an iron golem, and hearing you creep about outside at night.
+- One line at a time, and only heard by players who know the speaker's tongue; others see the bubble in it.
+- Built; not played.

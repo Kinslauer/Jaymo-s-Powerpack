@@ -21991,3 +21991,14 @@ Added a fourth falling-world kind (`STRIPPED`, about one in five non-Wroth incur
 - **The sick bay**: go down anywhere in the hold and somebody carries you up there and has you on your feet, healed. Its medics see to you if you ask.
 - A pod flown into the hold never comes down on one that's already standing on a pad: the bay is woken as you draw near.
 - Built; not played.
+
+## 0.41.20 (2026-12-30): Lift and Nadir's Grip hold mobs limp (#4510)
+
+- **Gravity's Lift**: a lifted mob hangs limp in Kitchen's ragdoll and swings after your aim, heavy ones slower. Choked, it hangs by
+  the neck. Let go, it falls limp and the fall hurts it. Slams, the push, the gut punch and the sideways fall stand it up first and
+  work as before.
+- **Nadir's Grip**: the same; a throw flings it limp, and it still takes the slam when it hits something.
+- Townsfolk you lift object aloud, and those who see you lift something remark on it (Kingdoms' `SpokenLines`).
+- Players, bosses, armour stands, very big mobs and mobs in water are held as before. Being held up is not an opening for a finisher.
+- `KitchenCompat.hoverLimp`, `sinkLimp`, `standLimp`. Needs this Kitchen; with an older one mobs are held as before.
+- Built; not played.
