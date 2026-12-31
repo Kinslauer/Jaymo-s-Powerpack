@@ -13,6 +13,8 @@ import java.util.UUID;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -43,7 +45,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The Reef King (Black Panther port, row B7; the god-king of the Black Panther Mod's Klyntar, CC0 1.0, in idea only: its fight
- * and numbers are ours and its look is the black symbiote's own big suit): the oldest of the black, risen on its throne on the
+ * and numbers are ours and Xanu wears his Black Reef film likeness): the oldest of the black, risen on its throne on the
  * {@link ReefWorld Black Reef} in a raider's body grown to {@link #SCALE} more than its size ({@link WebInhabit}, the black strain),
  * {@link #HEALTH} health, under a boss bar. It fights as the hive's red one does ({@link WebHiveBoss}), readable and punishable,
  * with its own moves, every one drawn back (for {@link #WINDUP} ticks, or {@link #DRAWS}) and marked in white on the black ground:
@@ -119,6 +121,10 @@ public final class ReefKing {
 
 	static final int READY = 0, SLAM = 1, SPEAR = 2, DRAW = 3, STAGGER = 4, SWORD = 5, AXE = 6, WHIP = 7, RIP = 8, RIDE = 9;
 
+	/** Sync the appearance alone. His throne position stays on the server. */
+	public static final AttachmentType<Boolean> WINGED = AttachmentRegistry.create(JaymosPowers.id("xanu_winged"),
+		builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
+
 	/** On the risen body: the throne it rose on. */
 	public static final AttachmentType<Long> KING = AttachmentRegistry.create(JaymosPowers.id("reef_king"),
 		b -> b.persistent(Codec.LONG));
@@ -156,8 +162,10 @@ public final class ReefKing {
 		KingsWhite.register();
 		KingTug.register();
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity instanceof Mob body && KingSeized.kneeling(body)) body.setAttached(WINGED, false);
 			if (entity instanceof Mob mob && mob.hasAttached(KING)) {
 				KINGS.add(mob);
+				mob.setAttached(WINGED, false);
 				((com.jaymospowers.mixin.MobGoalsAccessor)mob).jaymospowers$goals().removeAllGoals(g -> g instanceof net.minecraft.world.entity.ai.goal.MeleeAttackGoal);
 			}
 		});
@@ -352,6 +360,7 @@ public final class ReefKing {
 		Vec3 throne = Vec3.atBottomCenterOf(BlockPos.of(king.getAttachedOrElse(KING, 0L)));
 		if (!shadow && !fight.frenzy && king.getHealth() <= king.getMaxHealth() * FRENZY_AT) {
 			fight.frenzy = true;
+			king.setAttached(WINGED, true);
 			modify(king, Attributes.MOVEMENT_SPEED, "reef_king_frenzy", FRENZY_SPEED, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 			MagicFx.blast(level, king.position().add(0.0, 2.0, 0.0), 7.0F, BLACK);
 			level.playSound(null, king.getX(), king.getY(), king.getZ(), SoundEvents.WARDEN_ROAR, SoundSource.HOSTILE, 3.0F, 0.5F);
@@ -938,6 +947,7 @@ public final class ReefKing {
 			KingsWhite.loose(player);
 		}
 		king.removeAttached(KING);
+		king.removeAttached(WINGED);
 		king.setNoAi(false);
 		// (what was taken off him was for this fight)
 		level.getServer().overworld().removeAttached(Taken.LOOSED);
