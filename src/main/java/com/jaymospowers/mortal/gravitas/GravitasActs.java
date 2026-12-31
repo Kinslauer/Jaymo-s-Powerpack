@@ -55,6 +55,8 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -385,19 +387,30 @@ public final class GravitasActs {
 		if (Carry.isCarrying(player)) {
 			return Carry.throwChosen(player);
 		}
-		// A locked grab is aimed at the body, even if the crosshair has slipped onto the floor.
-		LivingEntity target = com.jaymospowers.core.LockOn.focus(player);
-		if (target != null) {
-			if (!target.isPickable() || target.getBoundingBox().distanceToSqr(player.getEyePosition()) > 9.0 || !player.hasLineOfSight(target)) {
+		// (Andy, 2026-12-30: "the grab should target whatever is on your cursor") what the crosshair was on as the key went down
+		LivingEntity target;
+		BlockHitResult ground;
+		GrabAim.Aim aim = GrabAim.take(player);
+		if (aim != null && aim.what() != GrabAim.NOTHING) {
+			target = GrabAim.body(player, aim);
+			ground = target == null ? GrabAim.block(player, aim) : null;
+			if (target == null && ground == null) {
+				// (on something, but out of reach or out of sight: nothing else is taken in its place)
 				return false;
 			}
 		} else {
+			// nothing under the crosshair (or an old client that doesn't say): whoever is right in front, else the one locked on
 			target = aimed(player, 3.0);
+			LivingEntity locked = target == null ? com.jaymospowers.core.LockOn.focus(player) : null;
+			if (locked != null && locked.isPickable() && locked.getBoundingBox().distanceToSqr(player.getEyePosition()) <= 9.0 && player.hasLineOfSight(locked)) {
+				target = locked;
+			}
+			ground = target == null && aim == null && player.pick(Boulders.NEAR, 1.0F, false) instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK ? hit : null;
 		}
 		boolean blood = HeavyBlood.is(player);
 		if (target == null) {
 			// (Andy's picks, 2026-12-26) nobody there, and the ground is: a piece of that; only the golden arms can
-			return GravitasKit.has(player) && Boulders.tear(player, strength);
+			return ground != null && GravitasKit.has(player) && Boulders.tear(player, strength, ground);
 		}
 		if (!blood && !Seize.strongEnough(player, target)) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.takedown.too_strong", target.getDisplayName()).withStyle(ChatFormatting.GRAY));
@@ -411,7 +424,8 @@ public final class GravitasActs {
 			// (Andy's picks, 2026-12-26) somebody they're fighting goes by the neck; the arms are for friends and the downed
 			return NeckGrab.take(player, target);
 		}
-		Carry.takeUp(player, target);
+		// (taken up by Grab and Carry, so held as long as the move is theirs, not only while a Gravity user's)
+		Carry.takeUpGripped(player, target);
 		boolean took = Carry.isCarrying(player);
 		if (took) {
 			player.level().playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1.0F, 0.5F);

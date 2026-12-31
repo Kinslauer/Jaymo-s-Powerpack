@@ -102,6 +102,7 @@
 			"com.jaymospowers.mortal.gravitas.ChargedPunchTests",
 			"com.jaymospowers.mortal.gravitas.SuperJumpTests",
 			"com.jaymospowers.mortal.gravitas.FeatsTests",
+			"com.jaymospowers.mortal.gravitas.BoulderTearTests",
 			"com.jaymospowers.core.VariantNbtMatchTests",
 			"com.jaymospowers.core.wounds.PulledArrowTests",
 			"com.jaymospowers.core.wounds.ToughBonesTests",
