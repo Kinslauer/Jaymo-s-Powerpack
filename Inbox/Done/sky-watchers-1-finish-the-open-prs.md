@@ -38,4 +38,4 @@ suggested_owns:
 
 ## Notes
 - 2026-12-31 Claude: handed over on Andy's word ("put all this work on the vault"). Claude's own build is stopped, so nobody else is on this.
-- 2026-12-31 14:46 PR #4525 is merged into master; moved to Inbox/Done.
+- 2026-12-31 14:47 PR #4525 is merged into master; moved to Inbox/Done.
