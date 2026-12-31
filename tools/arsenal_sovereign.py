@@ -75,6 +75,18 @@ def portal(name, frame):
                 c = p[4 if x % 3 else 3]
             atlas.paste(c, (x, y, x + 1, y + 1))
     if name == "convergence":
+        # Five teeth around the circlet. The pale cores stay anchored as the flames flicker.
+        atlas.paste((0, 0, 0, 0), (40, 54, 60, 62))
+        heights = ((7, 4, 5, 3, 8, 6, 4, 6, 4, 7), (6, 5, 6, 4, 7, 8, 3, 5, 5, 6),
+                   (8, 4, 5, 4, 6, 7, 4, 6, 3, 7), (7, 3, 6, 4, 8, 7, 4, 5, 4, 8))
+        for x, height in enumerate(heights[frame]):
+            tooth = (4, 2, 3, 2, 5, 5, 2, 3, 2, 4)[x]
+            for y in range(height):
+                shade = 4 if y == height - 1 else 5 if y >= tooth else 2
+                if y == tooth - 1 or y == 0:
+                    shade = 6 if x in (4, 5) else 5
+                for u in (40 + x, 59 - x):
+                    atlas.paste(p[shade], (u, 61 - y, u + 1, 62 - y))
         # Bevels, dark seams and luminous rivets on the plate faces.
         for u, v, w, h, d in [(62, 0, 9, 8, 7), (64, 16, 10, 3, 8), (64, 28, 8, 3, 6),
                               (64, 38, 7, 2, 5), (94, 0, 9, 4, 8), (100, 13, 7, 3, 7),

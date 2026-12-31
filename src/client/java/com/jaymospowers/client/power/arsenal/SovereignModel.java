@@ -25,7 +25,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.entity.player.PlayerSkin;
 
-/** Three portals unfold from each shoulder. Convergence binds both wings in End plate. */
+/** Infernal and Void carry one pair of wings. Convergence unfolds three pairs. */
 public final class SovereignModel {
 	private static final RenderStateDataKey<Integer> FORM = RenderStateDataKey.create(() -> "jaymospowers:sovereign");
 	private static final RenderStateDataKey<Float> CAST = RenderStateDataKey.create(() -> "jaymospowers:sovereign_cast");
@@ -38,6 +38,13 @@ public final class SovereignModel {
 	private static final ModelPart OBSIDIAN = armor(false);
 	private static final ModelPart FURNACE = armor(true);
 
+	// The four double-sided flame sheets share an animated strip above the circlet.
+	private static final ModelPart CROWN = bake(CubeListBuilder.create()
+		.texOffs(0, 38).addBox(-4.5F, -8, -4.5F, 9, 2, 9)
+		.texOffs(40, 54).addBox(-5, -14, -5, 10, 8, 0)
+		.texOffs(40, 54).addBox(-5, -14, 5, 10, 8, 0)
+		.texOffs(40, 44).addBox(-5, -14, -5, 0, 8, 10)
+		.texOffs(40, 44).addBox(5, -14, -5, 0, 8, 10));
 	private static final ModelPart CHESTPLATE = bake(CubeListBuilder.create()
 		.texOffs(62, 0).addBox(-4.5F, 0, -3.5F, 9, 8, 7)
 		.texOffs(64, 16).addBox(-5, 0.5F, -4, 10, 3, 8)
@@ -76,12 +83,12 @@ public final class SovereignModel {
 		return LayerDefinition.create(mesh, 128, 64).bakeRoot().getChild("gate");
 	}
 
-	private record Door(ModelPart frame, SovereignWindows.Panels cold, SovereignWindows.Panels hot) {}
+	private record Door(ModelPart frame, SovereignWindows.Panels sky) {}
 
 	private static Door door(int index, int w, int h) {
 		ModelPart frame = bake(CubeListBuilder.create().texOffs(0, index * 12).addBox(0, -h / 2F, -0.5F, w, h, 1)
 			.texOffs(0, 40).addBox(0, -h / 2F + 1, -1, w - 6, 1, 2));
-		return new Door(frame, SovereignWindows.wing(w, h, false), SovereignWindows.wing(w, h, true));
+		return new Door(frame, SovereignWindows.wing(w, h, false));
 	}
 
 	private static ModelPart armor(boolean hot) {
@@ -94,7 +101,7 @@ public final class SovereignModel {
 				.texOffs(26, 41).addBox(4, 1, -2.5F, 4, 3, 5);
 		} else {
 			boxes.texOffs(0, 43).addBox(3.5F, -1.6F, -2.5F, 4, 1, 5)
-				.texOffs(24, 40).addBox(7.5F, 0, -2, 1, 4, 4);
+				.texOffs(24, 40).addBox(7, -0.8F, -2, 1, 4, 4);
 		}
 		return bake(boxes);
 	}
@@ -128,6 +135,7 @@ public final class SovereignModel {
 		if (joined) SovereignWindows.limbs(parent, pose, collector, texture, endSky);
 		pose.pushPose();
 		parent.head.translateAndRotate(pose);
+		if (joined && parent.head.visible && !parent.head.skipDraw) draw(CROWN, pose, collector, texture);
 		pose.translate(0, cast * 1.8F / 16, 0);
 		pose.rotateDegrees(Axis.XP, cast * 17);
 		draw(JAW, pose, collector, texture);
@@ -144,18 +152,22 @@ public final class SovereignModel {
 				draw(hot ? FURNACE : OBSIDIAN, pose, collector, texture);
 				pose.popPose();
 			}
-			for (int i = 0; i < 3; i++) {
-				float t = Mth.clamp(open * 1.2F - i * 0.1F, 0, 1);
-				float angle = Mth.lerp(t * t * (3 - 2 * t), -64 + 62 * i, -41 + 36 * i);
-				angle += (hot ? 6 : -3) + (i - 1) * cast * 9;
+			for (int i = 0; i < (joined ? 3 : 1); i++) {
+				float t = joined ? Mth.clamp(open * 1.2F - i * 0.1F, 0, 1) : open;
+				float ease = t * t * (3 - 2 * t);
+				// Nest the tips down the spine, then unfurl from the leading pair outward.
+				float flight = joined ? -44 + 36 * i + (i - 1) * cast * 9 : (hot ? -16 : -26) - cast * 9;
+				float angle = Mth.lerp(ease, joined ? 77 + 6 * i : 80, flight);
 				pose.pushPose();
-				pose.translate(side * 2 / 16F, (1 + i * 1.5F) / 16, (5 + i * 1.25F) / 16);
+				pose.translate(side * 2 / 16F, (1 + i * 1.5F) / 16, (5 + i * 1.4F) / 16);
 				pose.rotateDegrees(Axis.ZP, side * angle);
-				float sweep = Mth.lerp(open, 0.54F, 0.13F);
+				float sweep = Mth.lerp(ease, 0.035F, 0.13F);
 				pose.rotate(Axis.YP, side > 0 ? -sweep : -Mth.PI + sweep);
+				float length = joined ? Mth.lerp(ease, 0.73F, 1.27F) : Mth.lerp(ease, 0.55F, 0.77F);
+				pose.scale(length, Mth.lerp(ease, 0.62F, joined ? 1.18F : 0.85F), 1);
 				Door door = DOORS[i];
 				draw(door.frame(), pose, collector, texture);
-				if (endSky) (hot ? door.hot() : door.cold()).submit(pose, collector);
+				if (endSky) door.sky().submit(pose, collector);
 				pose.popPose();
 			}
 		}
