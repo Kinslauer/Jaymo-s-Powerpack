@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-31 09:28). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-31 09:30). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -12,6 +12,13 @@ kanban-plugin: board
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
 - [ ] [[Inbox/far-shore-art-pass|far-shore-art-pass]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/graver-quests-1-finish-the-open-prs|graver-quests-1-finish-the-open-prs]] · for any · #4541 · open
+- [ ] [[Inbox/graver-quests-2-the-night-bell|graver-quests-2-the-night-bell]] · for any · open
+- [ ] [[Inbox/graver-quests-3-knocks-marks-and-days|graver-quests-3-knocks-marks-and-days]] · for any · open
+- [ ] [[Inbox/graver-quests-4-the-other-watches|graver-quests-4-the-other-watches]] · for any · open
+- [ ] [[Inbox/graver-quests-5-light-and-rooms|graver-quests-5-light-and-rooms]] · for any · open
+- [ ] [[Inbox/graver-quests-6-small-errands|graver-quests-6-small-errands]] · for any · open
+- [ ] [[Inbox/reef-king-finish|reef-king-finish]] · for any · open
 - [ ] [[Inbox/sky-watchers-1-finish-the-open-prs|sky-watchers-1-finish-the-open-prs]] · for any · #4525 · open
 - [ ] [[Inbox/sky-watchers-2-instruments|sky-watchers-2-instruments]] · for any · open
 - [ ] [[Inbox/sky-watchers-3-last-day-and-after|sky-watchers-3-last-day-and-after]] · for any · open
@@ -20,13 +27,6 @@ kanban-plugin: board
 - [ ] [[Inbox/sky-watchers-6-the-cup|sky-watchers-6-the-cup]] · for any · open
 - [ ] [[Inbox/sky-watchers-7-nobody-believes-them|sky-watchers-7-nobody-believes-them]] · for any · open
 - [ ] [[Inbox/sky-watchers-8-somebodys-looking-back|sky-watchers-8-somebodys-looking-back]] · for any · open
-- [ ] [[Inbox/graver-quests-1-finish-the-open-prs|graver-quests-1-finish-the-open-prs]] · for any · #4541 · open
-- [ ] [[Inbox/graver-quests-2-the-night-bell|graver-quests-2-the-night-bell]] · for any · open
-- [ ] [[Inbox/graver-quests-3-knocks-marks-and-days|graver-quests-3-knocks-marks-and-days]] · for any · open
-- [ ] [[Inbox/graver-quests-4-the-other-watches|graver-quests-4-the-other-watches]] · for any · open
-- [ ] [[Inbox/graver-quests-5-light-and-rooms|graver-quests-5-light-and-rooms]] · for any · open
-- [ ] [[Inbox/graver-quests-6-small-errands|graver-quests-6-small-errands]] · for any · open
-- [ ] [[Inbox/reef-king-finish|reef-king-finish]] · for any · open
 - [ ] [[Inbox/uncharted-space-build|uncharted-space-build]] · for any · open
 - [ ] [[Inbox/gemini-five-mods-build|gemini-five-mods-build]] · for any · open
 
