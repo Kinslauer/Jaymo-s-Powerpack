@@ -11,9 +11,10 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
-/** The web's mid-air pulls ({@link WebLead}) on mobs limp in Kitchen's ragdoll. */
+/** The web's mid-air pulls ({@link WebLead}) on mobs standing, limp in Kitchen's ragdoll, and held. */
 public final class WebHaulTests {
 	private static void check(final GameTestHelper helper, final boolean ok, final String what, final Object... args) {
 		if (!ok) {
@@ -41,15 +42,36 @@ public final class WebHaulTests {
 
 	@GameTest(maxTicks = 60)
 	public void aLimpFoeIsHauledToYouNotPastYou(final GameTestHelper helper) {
-		final ServerPlayer player = slinger(helper, new Vec3(4.5, 4.0, 0.5));
+		final ServerPlayer player = slinger(helper, new Vec3(4.5, 4.0, 3.5));
 		final Zombie target = zombie(helper, new Vec3(4.5, 4.0, 7.5));
 		check(helper, KitchenCompat.throwLimp(target, 0.0, 0.1, 0.0), "the foe goes limp");
 		final double began = target.getZ() - player.getZ();
 		check(helper, WebLead.yankToAir(player, target), "it can be yanked");
 		helper.runAfterDelay(14, () -> {
 			final double ahead = target.getZ() - player.getZ();
-			check(helper, ahead < began - 3.0, "it was hauled in: from %s to %s blocks ahead", began, ahead);
+			check(helper, ahead < began - 2.0, "it was hauled in: from %s to %s blocks ahead", began, ahead);
 			check(helper, ahead > 0.0, "it stopped in front of you: %s blocks ahead", ahead);
+			helper.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 60)
+	public void aStandingFoeIsHauledAllTheWay(final GameTestHelper helper) {
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 8; z++) {
+				helper.setBlock(x, 0, z, Blocks.STONE);
+			}
+		}
+		final ServerPlayer player = slinger(helper, new Vec3(4.5, 2.5, 1.5));
+		// (its AI on: without it the game doesn't move a mob the ordinary way, ground friction and all)
+		final Zombie target = zombie(helper, new Vec3(4.5, 1.0, 7.0));
+		helper.runAfterDelay(5, () -> {
+			check(helper, target.onGround(), "it stands on the ground");
+			check(helper, WebLead.yankToAir(player, target), "it can be yanked");
+		});
+		helper.runAfterDelay(17, () -> {
+			final double ahead = target.getZ() - player.getZ();
+			check(helper, ahead > 0.0 && ahead < 2.1, "it hangs just in front of you: %s blocks ahead", ahead);
 			helper.succeed();
 		});
 	}

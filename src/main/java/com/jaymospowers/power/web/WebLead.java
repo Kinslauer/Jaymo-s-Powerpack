@@ -186,6 +186,8 @@ public final class WebLead {
 		double carry = (1.0 - Math.pow(keep, ticks)) / (1.0 - keep);
 		double vy = d.y / ticks + 0.08 * ticks * 0.5;
 		Vec3 vel = new Vec3(d.x / carry, vy, d.z / carry);
+		// (still counted as standing, it would lose nearly half its speed to the ground's friction in the first tick)
+		target.setOnGround(false);
 		launch(target, vel);
 		target.resetFallDistance();
 		JUGGLED.put(target, new Juggle(player.getUUID(), now + ticks, now + ticks + JUGGLE_WINDOW, 0));
@@ -217,7 +219,7 @@ public final class WebLead {
 			move(target, hold);
 		}
 		// (a hit in the middle of a haul ends it, so the hang needn't wait for its arrival)
-		com.jaymospowers.fight.AirFight.markLaunched(player, target);
+		com.jaymospowers.fight.AirFight.heldUp(player, target);
 		target.resetFallDistance();
 		if (!player.onGround() && !player.isInWater()) {
 		}

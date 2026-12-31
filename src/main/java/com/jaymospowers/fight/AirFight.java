@@ -104,7 +104,7 @@ public final class AirFight {
 	/** Ticks after a launch or juggle before the apex hang may begin. */
 	static final int HANG_DELAY = 3;
 	/** The share of its speed along the ground a hauled foe keeps as it arrives. */
-	static final double HAUL_STOP = 0.15;
+	static final double HAUL_STOP = 0.05;
 	public static final double HOLD_REACH = 4.5, HOLD_FALL = 0.08;
 
 	/** Plunge hang ticks, dive speed range (blocks/tick), capture cone, shockwave radius, per-juggle bonus, max duration. */
@@ -495,6 +495,17 @@ public final class AirFight {
 		}
 	}
 
+	/** A power's hit held {@code target} up in the air: its launch is {@code attacker}'s from here, its juggles still counted. */
+	public static void heldUp(ServerPlayer attacker, LivingEntity target) {
+		LaunchTrack track = LAUNCHED.get(target);
+		int juggles = track == null ? 0 : track.juggles;
+		markLaunched(attacker, target);
+		LaunchTrack now = LAUNCHED.get(target);
+		if (now != null) {
+			now.juggles = juggles;
+		}
+	}
+
 	/** Handles an enemy step packet (or direct test call) from {@code player} off {@code targetId}. */
 	static boolean enemyStep(ServerPlayer player, int targetId) {
 		if (!FightModules.enemyStepOn() || !canFollow(player) || player.onGround() || player.isInWater() || player.isPassenger()) {
@@ -717,7 +728,8 @@ public final class AirFight {
 			}
 			long now = level.getGameTime();
 			long age = now - track.startTick;
-			if (age > LAUNCH_MEMORY_TICKS || age > 4 && target.onGround() && target.getDeltaMovement().y <= 0.05) {
+			// (or somebody took hold of it: it's out of the air combo)
+			if (age > LAUNCH_MEMORY_TICKS || KitchenCompat.heldLimp(target) || age > 4 && target.onGround() && target.getDeltaMovement().y <= 0.05) {
 				target.removeAttached(STEPPABLE);
 				target.removeAttached(HANG_BY);
 				it.remove();

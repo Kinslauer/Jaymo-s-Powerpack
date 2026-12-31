@@ -4,4 +4,4 @@
 - **Limp mobs fly** (`WebLead.launch`, `WebRisingKick`, `AirFight.shotJuggle`): Sneak + B, B in mid-air, the web rising kick's throw and air shots now lift a mob that's already a Kitchen ragdoll. An ordinary Yank from the ground still only drags one.
 - **A held mob stays with its holder** (`KitchenCompat.heldLimp`): Yank, leads, tied-off lines, swing webs, the web rising kick, launches, juggles and slams no longer tug a ragdoll somebody is gripping or lifting. A lead on one lets go; Yank on one misses, unless it's too heavy to pull, when it reels you in as always.
 - With swings switched off, Enemy Step works off foes a power launched, and they no longer stay marked for it for good.
-- Built, with game tests for the pull, for two throwers and for limp and held mobs; not played.
+- Built, with game tests for the pull, for two throwers and for standing, limp and held mobs; not played.
