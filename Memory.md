@@ -2144,3 +2144,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-31 gemini-five-mods-build: Permission to ship everything was granted for 23 of 24 rows.
 - 2026-12-31 gemini-five-mods-build: The rivers must be debugged in dynamicwaters before porting Puddles & Floods.
 - 2026-12-31 gemini-five-mods-build: Feudal Chronicles creature models need fixing as Java skins do not fit them.
+- 2026-12-31 model-visual-qa: Ported Opaline pilot and tested heritage looks with fixed-camera review loop.
+- 2026-12-31 model-visual-qa: Detected and restored a copied Dragonblood horn offset without changing player assets.
+- 2026-12-31 model-visual-qa: Offline poses approximate runtime while registered RGBA views handle unsupported models.
