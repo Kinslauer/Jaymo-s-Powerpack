@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -40,6 +41,7 @@ public final class ShellWreckTests {
 			check(helper, ship != null && people.size() == 3, "with three of them (%s)", people.size());
 			for (final Villager v : people) {
 				check(helper, v.getVehicle() == ship, "each of them in her (%s)", v.getVehicle());
+				check(helper, !McaCompat.LOADED || v.getType() != EntityTypes.VILLAGER, "and with MCA, one of its people (%s)", v.getType());
 			}
 			check(helper, ShellWreck.mast() != null && ShellWreck.mast().y > top.getY() + 4.0, "her mast should stand over the water (%s)", ShellWreck.mast());
 			check(helper, ShellWreck.tick(level), "and it goes on while they're in her");

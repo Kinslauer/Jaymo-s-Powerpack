@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.money.Money;
 import com.jaymoskingdoms.sailing.Fleet;
 import com.jaymoskingdoms.sailing.Hull;
 import com.jaymoskingdoms.sailing.Ship;
@@ -27,12 +28,11 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
@@ -116,11 +116,12 @@ public final class ShellWreck {
 		laid.rideAtAnchor(24_000);
 		List<Vec3> below = below(laid);
 		for (int i = 0; i < many && !below.isEmpty(); i++) {
-			Villager v = EntityTypes.VILLAGER.create(level, EntitySpawnReason.EVENT);
+			Vec3 in = laid.position();
+			// (MCA's people, with MCA: it never swaps a plain villager made here for one of its own)
+			Villager v = McaCompat.newVillager(level, in);
 			if (v == null) {
 				continue;
 			}
-			Vec3 in = laid.position();
 			v.snapTo(in.x, in.y + 1.0, in.z, 0.0F, 0.0F);
 			v.finalizeSpawn(level, level.getCurrentDifficultyAt(water), EntitySpawnReason.EVENT, null);
 			v.addTag(TAG);
@@ -273,7 +274,9 @@ public final class ShellWreck {
 		v.removeEffect(MobEffects.WATER_BREATHING);
 		if (id != null && level.getServer().getPlayerList().getPlayer(id) instanceof ServerPlayer by && by.level() == level && by.distanceTo(v) < LOSES) {
 			Speech.sayTo(level, v, by, Component.translatable("talk.jaymoskingdoms.shell_wreck.safe." + level.getRandom().nextInt(4)), 0xE8E0D0);
-			v.spawnAtLocation(level, new ItemStack(Items.EMERALD, 2 + level.getRandom().nextInt(4)));
+			for (ItemStack fare : Money.stacks(level, v.blockPosition(), Money.worth(2 + level.getRandom().nextInt(4)))) {
+				v.spawnAtLocation(level, fare);
+			}
 			Powers.saved(v, by);
 		}
 	}
@@ -288,6 +291,10 @@ public final class ShellWreck {
 			v.removeTag(TAG);
 			v.removeEffect(MobEffects.WATER_BREATHING);
 			BlockPos land = land(level, v.blockPosition());
+			if (land == null && level.getNearestPlayer(v, -1.0) instanceof Player near) {
+				// (too far out for any ground to be loaded: wherever somebody is)
+				land = land(level, near.blockPosition());
+			}
 			if (land == null) {
 				v.discard();
 			} else {
