@@ -108,10 +108,9 @@ public final class WindPush {
 		return r.sheltered;
 	}
 
-	/** Whether every chunk the ray from {@code a} to {@code b} can cross is loaded. */
+	/** Whether every chunk the ray from {@code a} to {@code b} can cross is made and loaded (hasChunksAt is also true of land still being made). */
 	private static boolean loaded(Level level, Vec3 a, Vec3 b) {
-		return level.hasChunksAt(Mth.floor(Math.min(a.x, b.x)), Mth.floor(Math.min(a.z, b.z)), Mth.floor(Math.max(a.x, b.x)),
-			Mth.floor(Math.max(a.z, b.z)));
+		return com.jaymoskingdoms.Loaded.made(level, BlockPos.containing(a), BlockPos.containing(b));
 	}
 
 	/** {@link #sheltered} for a place (a banner on its pole), on the client: the same ray, kept for a few ticks. */

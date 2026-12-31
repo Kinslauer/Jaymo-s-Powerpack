@@ -96,7 +96,12 @@ public final class BogLights {
 		}
 		double angle = random.nextDouble() * Math.PI * 2;
 		int dist = RISES_MIN + random.nextInt(RISES_MAX - RISES_MIN + 1);
-		BlockPos spot = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, player.blockPosition().offset((int) (Math.cos(angle) * dist), 0, (int) (Math.sin(angle) * dist)));
+		BlockPos column = player.blockPosition().offset((int) (Math.cos(angle) * dist), 0, (int) (Math.sin(angle) * dist));
+		if (!com.jaymoskingdoms.Loaded.made(level, column)) {
+			// (reading land that isn't made yet holds the whole server up till it is)
+			return;
+		}
+		BlockPos spot = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
 		BogLight light = Creatures.BOG_LIGHT.create(level, EntitySpawnReason.EVENT);
 		if (light == null) {
 			return;
@@ -149,7 +154,7 @@ public final class BogLights {
 				return under;
 			}
 			// the lip of a drop
-			if (level.getBlockState(under).isSolid() && level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, top.offset(2, 0, 0)).getY() <= top.getY() - 5) {
+			if (level.getBlockState(under).isSolid() && com.jaymoskingdoms.Loaded.made(level, top.offset(2, 0, 0)) && level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, top.offset(2, 0, 0)).getY() <= top.getY() - 5) {
 				return under;
 			}
 		}
