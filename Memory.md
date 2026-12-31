@@ -2090,3 +2090,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-31 biobuilt-vault-upgrade: Six buds grew on the second Opaline tail and three pairs of crystal wings unfolded from beetle covers.
 - 2026-12-31 biobuilt-vault-upgrade: Only Perfect Opaline players gain innate flight, and Kingdoms built successfully.
 - 2026-12-31 biobuilt-vault-upgrade: Verified packaged classes, artwork, controls, 68 preview frames, and isolated flight transitions.
+- 2026-12-31 biobuilt-vault-upgrade: Local commit adds Seamed's Adaptive Evolution and Brassbound's Furnace Overdrive.
+- 2026-12-31 biobuilt-vault-upgrade: Powers and Kingdoms built successfully after checking packaged classes and assets.
+- 2026-12-31 biobuilt-vault-upgrade: Live combat timing and low-end performance remain untested in an isolated harness.
