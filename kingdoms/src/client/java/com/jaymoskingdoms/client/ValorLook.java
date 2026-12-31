@@ -286,11 +286,12 @@ public final class ValorLook {
 			boolean slimArms = slim && mca == null;
 			// (a lost arm hidden, a severed one at rest)
 			try (LostParts.Held held = LostParts.settle(posed, state)) {
+				float[] bends = ValorPlates.bends(posed, state);
 				if (posed.rightArm.visible) {
-					ValorPlates.submit(poseStack, collector, lightCoords, posed.rightArm, true, slimArms, coat, out, glow);
+					ValorPlates.submit(poseStack, collector, lightCoords, posed.rightArm, true, slimArms, coat, out, glow, bends);
 				}
 				if (posed.leftArm.visible) {
-					ValorPlates.submit(poseStack, collector, lightCoords, posed.leftArm, false, slimArms, coat, out, glow);
+					ValorPlates.submit(poseStack, collector, lightCoords, posed.leftArm, false, slimArms, coat, out, glow, bends);
 				}
 			}
 		}
@@ -333,6 +334,6 @@ public final class ValorLook {
 		if (coat.kings()) {
 			collector.order(3).submitModelPart(part, poseStack, RenderTypes.eyes(coat.veins()), light, OverlayTexture.NO_OVERLAY, null, coat.glow(age));
 		}
-		ValorPlates.submit(poseStack, collector, light, arm, arm == source.rightArm, slim, coat, ValorPlates.OUT_BARE, coat.rims(age));
+		ValorPlates.submit(poseStack, collector, light, arm, arm == source.rightArm, slim, coat, ValorPlates.OUT_BARE, coat.rims(age), null);
 	}
 }

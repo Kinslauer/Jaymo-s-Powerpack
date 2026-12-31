@@ -70,7 +70,7 @@ public final class ArrowPickClient {
 		}
 		ItemStack arrow = chosen.create();
 		int count = ArrowPick.count(player, arrow);
-		graphics.fill(at[0], at[1], at[0] + SLOT, at[1] + SLOT, HudStyle.PLATE);
+		HudStyle.plate(graphics, at[0], at[1], SLOT, SLOT);
 		graphics.item(arrow, at[0] + 1, at[1] + 1);
 		graphics.itemDecorations(minecraft.font, arrow.copyWithCount(Math.max(count, 1)), at[0] + 1, at[1] + 1, count > 0 ? null : "0");
 	}

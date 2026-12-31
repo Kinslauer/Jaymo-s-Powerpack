@@ -117,9 +117,9 @@ public final class ErrandsAfield {
 	static final int CLING_TICKS = 60;
 	static final int LINES = 3;
 
-	/** Server → one player: a film ({@link #KNEEL} before entity, {@link #FROM} the spot at entity, {@link #HUSH}) for {@code ticks}. */
+	/** Server → one player: a film ({@link #KNEEL} before entity, {@link #FROM} the spot at entity, {@link #HUSH}, {@link #SILENCE}) for {@code ticks}. */
 	public record Film(int kind, int entityId, double x, double y, double z, int ticks) implements CustomPacketPayload {
-		public static final int KNEEL = 0, FROM = 1, HUSH = 2;
+		public static final int KNEEL = 0, FROM = 1, HUSH = 2, SILENCE = 3;
 		public static final Type<Film> TYPE = new Type<>(JaymosKingdoms.id("errand_film"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Film> CODEC = CustomPacketPayload.codec(
 			(p, buf) -> {

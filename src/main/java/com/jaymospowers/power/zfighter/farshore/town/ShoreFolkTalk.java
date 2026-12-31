@@ -8,6 +8,7 @@ import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.farshore.ShoreCradle;
 import com.jaymospowers.power.zfighter.farshore.ShoreTown;
 import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
+import com.jaymospowers.power.zfighter.farshore.wakes.LongboneDig;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.jaymospowers.power.zfighter.incursion.LostWorlds;
 import com.mojang.serialization.Codec;
@@ -207,6 +208,9 @@ public final class ShoreFolkTalk {
 				if (!LostWorlds.is(server, who.home.dest())) {
 					options.add(says(player, npc, who, "here", "camp." + who.home.key + ".here"));
 					options.add(says(player, npc, who, "mind", "camp." + who.home.key + ".mind"));
+					if (who.home == ShoreWorld.LONGBONE) {
+						options.add(says(player, npc, who, "dig", LongboneDig.woken(server) ? "camp.longbone.dig.after" : "camp.longbone.dig"));
+					}
 				}
 			}
 			case "camp_trader" -> options.add(ZFighterNpcs.Option.of(KEY + "opt.buy", true, () -> sells(player, npc, who, CAMPS.get(who.home.ordinal() - 1), Component.translatable(KEY + "camp.buy"))));

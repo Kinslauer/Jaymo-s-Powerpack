@@ -234,6 +234,9 @@ public final class ShoreLife {
 		if (camp != null && kind != ShoreKind.GAPWING && Math.hypot(x - camp.x, z - camp.z) < ShoreCamp.REACH + 14) {
 			return null;
 		}
+		if (world == ShoreWorld.LONGBONE && com.jaymospowers.power.zfighter.farshore.wakes.LongboneDig.off(x, z) < com.jaymospowers.power.zfighter.farshore.wakes.LongboneDig.REACH + 14) {
+			return null;
+		}
 		switch (kind) {
 			case DUSKSTRIDER, SUNBACK, PALEHOUND -> {
 				double day = ShoreWorld.day(x);

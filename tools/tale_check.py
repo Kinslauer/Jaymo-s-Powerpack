@@ -43,19 +43,20 @@ ZF_KEYS = re.compile(r"^(active|form|band|ward|done:(ashes|sky|crown)|saga:(ashe
                      r"|why:(world|strength|curious)|rival:(saved|lost|dead)|chamber:\d+|moon_seen|letter:ended|letter:read|child:sky|step>=\d+)$")
 # (LessonSteps.java) what a "lesson" step can wait for: the steps Powers' Lessons hears of on the server
 LESSONS = {"fight.guard", "fight.block", "fight.parry", "fight.dodge", "hurt.bind", "down.rise", "talk.talk", "talk.greet", "talk.name",
-           "live.drink", "live.eat", "live.heat"}
+           "live.drink", "live.eat", "live.heat", "ready.on", "ready.off", "ready.holster", "hail.wheel", "close.grab", "close.kick",
+           "body.carry", "body.search", "cook.boil", "cook.cook", "fire.out"}
 STEP_FIELDS = {
     "expedition": {"world", "item", "count"},
     "gather": {"at", "target", "count"},
     "talk": {"who", "say", "replies", "voices", "not_now", "speaks_up"},
     "name": {"who", "say", "suspects", "none", "not_now"},
     "vigil": {"at", "radius", "lines", "gap", "left"},
-    "lesson": {"lesson", "count", "who", "wait", "at"},
+    "lesson": {"lesson", "count", "who", "wait", "at", "show", "praise"},
     "tail": {"who", "to", "near", "far", "seen", "lost"},
     "reap": {"at", "count", "crop"},
     "go": {"to", "radius"},
     "search": {"at", "clues", "need"},
-    "foe": {"who", "slain", "spared", "taunt", "plea", "mercy", "thanks", "yield_at", "stay", "spared_returns", "weak_to", "bestiary_kind"},
+    "foe": {"who", "slain", "spared", "taunt", "plea", "mercy", "thanks", "yield_at", "stay", "spared_returns", "weak_to", "bestiary_kind", "yields"},
     "bring": {"who", "item", "count", "say", "not_now"},
     "slay": {"target", "count"},
     "wait": {"days", "wake", "letter"},
@@ -71,13 +72,16 @@ STEP_FIELDS = {
     "capture": {"who", "at", "crime", "stars", "failed", "let_go"},
     "use": {"item", "near", "at", "radius", "ticks", "take", "beast"},
     "zfighter": {"op", "arg"},
-    "cutscene": {"play", "at", "near", "cast"},
+    "cutscene": {"play", "at", "near", "cast", "after", "toward", "who", "ride_to", "ride_with"},
 }
 # (step kinds whose work is done by other code, which doesn't read the step's hour)
 UNGATED = {"slay", "wait", "await", "defend", "pack", "build", "blast", "stash", "lamps", "rescue", "capture", "use", "lesson"}
 # ("opens": gates of a written start's build that open once the step is done)
-COMMON = {"do", "goal", "journal", "then", "give", "mark", "pay", "hidden", "within", "late", "until", "clock", "when", "candle", "opens", "effects",
-          "scene", "scene_talk", "scene_near", "scene_done"}
+# ("nudge": what the one tending the tale says again to a player who's stood idle at the step, TaleTending)
+# ("remember": kept on the player through every life once the step is done, for "lived:<key>", Tales.LIVED)
+# ("show", "praise": a lesson's straw-man scene after misses, and its line for a first-try success, LessonSteps)
+COMMON = {"do", "goal", "journal", "then", "give", "mark", "pay", "hidden", "within", "late", "until", "clock", "when", "candle", "opens", "effects", "aim",
+          "scene", "scene_talk", "scene_near", "scene_done", "nudge", "remember", "journal_open"}
 # (Hails.java) what a "hail" move answers: a kind of hail, or one act
 HAIL_KEYS = {"friendly", "funny", "mean", "calm", "greet", "wave", "compliment", "thank", "encourage", "joke", "tease", "antagonize", "mock",
              "rude_gesture", "defuse", "apologise", "stand_down"}
@@ -88,7 +92,7 @@ SCENE_OPS = {
     "come": {"who"}, "leave": {"who", "far"}, "hold": {"who", "item", "ticks"}, "swing": {"who"}, "crouch": {"who", "ticks"},
     "sit": {"who", "facing"}, "stand": {"who"}, "follow": {"who", "dist", "ticks"}, "unfollow": {"who"},
     "crowd": {"at", "range", "count", "watch"}, "sound": {"sound", "at", "volume", "pitch", "only"},
-    "particles": {"kind", "at", "count"}, "rain": {"ticks"}, "block": {"at", "block"}, "ring": {"at", "block", "radius", "ticks"}, "beasts": {"kind", "at", "count", "watch"}, "tree": set(), "wear": {"who", "item", "slot", "ticks"}, "page": {"title", "by", "lines"},
+    "particles": {"kind", "at", "count"}, "rain": {"ticks"}, "block": {"at", "block"}, "fire": {"at", "count", "radius"}, "ring": {"at", "block", "radius", "ticks"}, "beasts": {"kind", "at", "count", "watch"}, "tree": set(), "wear": {"who", "item", "slot", "ticks"}, "page": {"title", "by", "lines"},
     "extra": {"as", "name", "at", "ticks", "female", "hooded", "male", "child"}, "effect": {"who", "effect", "ticks", "level"}, "item": {"item", "name", "at"},
     # (TaleBeats.java) moves that answer what you do
     "hail": {"who", "ticks", "again"} | HAIL_KEYS, "mark": {"mark"}, "visor": {"on", "name"},
@@ -100,7 +104,14 @@ SCENE_OPS = {
     "dress": {"at", "range", "kind", "color", "other", "name"}, "trail": {"from", "to", "far", "ticks", "second"},
     "circle": {"who", "at", "radius", "lines"}, "mount": {"who", "kind", "back", "to", "ticks"}, "frame": {"at", "item", "name"}, "climb_down": {"who", "up"},
     "gold": {"who", "ticks"}, "wall": {"stage"}, "wall_top": {"who"},
+    # (NightPlay.java) a watch played out round you
+    "bring": {"as", "kind", "role", "count", "at", "ring", "far", "how", "every", "side", "name", "female", "holds", "head", "pace"},
+    "go": {"who", "to", "ring", "pace"}, "turn": {"who", "at"}, "sink": {"who", "back", "every"}, "off": {"who", "pace", "every"},
+    "fell": {"who", "at"}, "guards": {"who", "at"}, "silence": {"ticks"}, "hours": set(),
 }
+BRING_HOW = {"rise", "walk", "stand"}
+# (at most this long, or the tracker cuts it)
+AIM_LONGEST = 40
 SCENE_PARTICLES = {"smoke", "ash", "crows", "embers", "tears", "sweat", "dust", "leaves", "hearts", "sparks", "bubbles", "splash"}
 # (docs/StoryQuests-Plan.md, section 7) when a step can be done, how a try is made, how someone is dressed
 WHENS = {"night", "day", "evening", "moon:full", "moon:new"}
@@ -207,7 +218,7 @@ def check_condition(c, where, cond, tale):
             check_condition(c, where, part.strip(), tale)
         return
     body = cond[1:] if cond.startswith("!") else cond
-    if body in ("powers", "heard") or body.startswith("mark:") or body.startswith("done:"):
+    if body in ("powers", "heard") or body.startswith("mark:") or body.startswith("done:") or body.startswith("lived:"):
         return
     if body.startswith("fits:") or body.startswith("alive:") or body.startswith("knows:"):
         # one of the recurring cast (Characters): you never went against what they believe; they're alive; you've met them (in any tale)
@@ -253,6 +264,9 @@ def check_condition(c, where, cond, tale):
     if kind in known and "=" not in body:
         if value not in known[kind]:
             c.err(where, f"condition '{cond}': '{value}' is not one of {sorted(known[kind])}")
+        return
+    if body in ("lesson=done", "lesson=waited"):
+        # (how the last lesson ended: done, or its wait ran out: LessonSteps)
         return
     if "=" in body:
         key, value = body.split("=", 1)
@@ -585,9 +599,31 @@ def check_signs(c, tale):
 
 
 def check_target(c, where, key, tale):
-    roles = set(tale.get("cast", {})) | {"player", "giver", "stranger", "companion"}
+    roles = set(tale.get("cast", {})) | {"player", "giver", "stranger", "companion", "light"}
     if key not in roles and key not in tale.get("places", {}) and not key.startswith("+"):
         c.err(where, f"'{key}' is no role, place, player, giver, stranger or companion")
+
+
+def check_aim(c, where, value, tale):
+    check_text(c, where, value, tale)
+    for words in branches(value):
+        if isinstance(words, str) and len(words) > AIM_LONGEST:
+            c.err(where, f"an aim is one short line: at most {AIM_LONGEST} characters, not {len(words)}")
+
+
+def check_played(c, where, lines, tale):
+    """Whoever a line of a watch moves was brought on by one before it."""
+    on = set()
+    for i, line in enumerate(lines):
+        for m in line.get("play", []) if isinstance(line, dict) else []:
+            if not isinstance(m, dict):
+                continue
+            for f in ("who", "at", "to", "watch", "facing"):
+                name = m.get(f, "")
+                if isinstance(name, str) and name.startswith("+") and re.sub(r"\d+$", "", name[1:]) not in on:
+                    c.err(f"{where}[{i}]", f"'{name}' was never brought on")
+            if m.get("op") in ("bring", "extra"):
+                on.add(m.get("as", m.get("role", "extra")))
 
 
 def check_scene_moves(c, where, moves, tale, edges=None):
@@ -624,6 +660,15 @@ def check_scene_moves(c, where, moves, tale, edges=None):
             c.err(w, "kind is one of stride, blow, dig")
         if "line" in m:
             check_text(c, f"{w}.line", m["line"], tale)
+        if m["op"] == "bring":
+            if m.get("how", "walk") not in BRING_HOW:
+                c.err(w, f"how is one of {sorted(BRING_HOW)}")
+            if "role" in m:
+                check_role(c, w, m["role"], tale)
+            if "as" not in m and "role" not in m:
+                c.err(w, "one brought on needs 'as' (what later moves call them)")
+            if "kind" in m and not ITEM.match(m["kind"]):
+                c.err(w, f"'{m['kind']}' is not an entity id")
         if m["op"] == "particles" and m.get("kind", "smoke") not in SCENE_PARTICLES:
             c.err(w, f"kind must be one of {sorted(SCENE_PARTICLES)}")
         if "if" in m:
@@ -642,10 +687,19 @@ def check_tale(path):
             c.err("tale", f"missing '{key}'")
     if c.errors:
         return c.errors
-    unknown = set(tale) - {"title", "arc", "start", "roll", "cast", "places", "first", "steps", "endings", "signs", "overheard", "worry"}
+    unknown = set(tale) - {"title", "arc", "start", "roll", "cast", "places", "first", "steps", "endings", "signs", "overheard", "worry", "tending", "aim"}
     if unknown:
         c.err("tale", f"unknown fields {sorted(unknown)}")
     check_signs(c, tale)
+    if "tending" in tale:
+        # (TaleTending: one of the cast keeps an eye on the player until a step)
+        tending = tale["tending"]
+        if not isinstance(tending, dict) or set(tending) - {"who", "far", "idle", "until"}:
+            c.err("tending", "tending is {who, far, idle, until}")
+        elif tending.get("who") not in tale.get("cast", {}):
+            c.err("tending", f"'{tending.get('who')}' isn't one of the tale's cast")
+        elif "until" in tending and tending["until"] not in tale.get("steps", {}):
+            c.err("tending", f"until '{tending['until']}' isn't one of the steps")
     if tale.get("worry", "count") not in ("count", "bed", "road", "pace"):
         c.err("worry", "worry is one of count, bed, road, pace")
     if "overheard" in tale:
@@ -655,6 +709,8 @@ def check_tale(path):
     if not re.match(r"^[a-z0-9_]+$", path.stem):
         c.err("file", "file name must be lower_snake_case")
     check_text(c, "title", tale["title"], tale)
+    if "aim" in tale:
+        check_aim(c, "aim", tale["aim"], tale)
 
     for key, values in tale.get("roll", {}).items():
         if not (isinstance(values, list) and len(values) >= 2 and all(isinstance(v, str) for v in values)):
@@ -732,7 +788,8 @@ def check_tale(path):
                 c.err(where, "a character's name is rolled once per world: leave 'name' out")
             if who.get("as", "") not in ("", "born"):
                 c.err(where, "'as' is 'born' (the name they were given) or left out")
-        elif "name" not in who:
+        elif "name" not in who and "same_as" not in who and ":" not in who.get("body", "villager"):
+            # (a creature needs no name; one met again goes by the name they had: "same_as")
             c.err(where, "missing 'name'")
         body = who.get("body", "villager")
         if body not in BODIES and not ITEM.match(body):
@@ -749,7 +806,11 @@ def check_tale(path):
             # (night or day, or any other condition: when they are about)
             check_condition(c, where + ".hours", who["hours"], tale)
         unknown = set(who) - {"name", "body", "job", "female", "child", "at", "if", "late", "hours", "lying", "health", "damage", "armor", "hand", "head", "chest", "men", "men_body",
-                              "character", "as", "heritage", "variant", "wroth"}
+                              "character", "as", "heritage", "variant", "wroth", "same_as", "cut"}
+        if "same_as" in who and who["same_as"] not in tale.get("cast", {}):
+            c.err(where, f"'same_as': no role '{who['same_as']}' in the cast to take the name of")
+        if "cut" in who and who["cut"] not in ("head", "body", "left_arm", "right_arm", "left_leg", "right_leg", "left_foot", "right_foot"):
+            c.err(where, f"'cut': '{who['cut']}' is no part of a person (Powers' BodyPart, lower case)")
         if "heritage" in who and (who["heritage"] not in HERITAGES or who.get("body", "villager") not in ("villager", "fighter")):
             c.err(where, "expected a known heritage on a villager or fighter")
         if "variant" in who and who["variant"] not in CAST_LOOKS.get(who.get("heritage"), ()):
@@ -812,6 +873,8 @@ def check_tale(path):
         unknown = set(step) - COMMON - STEP_FIELDS[do]
         if unknown:
             c.err(where, f"unknown fields {sorted(unknown)} for '{do}'")
+        if "aim" in step:
+            check_aim(c, f"{where}.aim", step["aim"], tale)
         for field in ("scene", "scene_talk", "scene_done"):
             if field in step:
                 check_scene_moves(c, f"{where}.{field}", step[field], tale, edges)
@@ -828,7 +891,7 @@ def check_tale(path):
         if missing:
             c.err(where, f"missing {sorted(missing)}")
             continue
-        for field in ("goal", "journal", "until", "not_now"):
+        for field in ("goal", "journal", "until", "not_now", "nudge"):
             if field in step:
                 check_text(c, f"{where}.{field}", step[field], tale)
         if "when" in step and step["when"] not in WHENS:
@@ -970,13 +1033,16 @@ def check_tale(path):
                 if not isinstance(lines, list) or not lines:
                     c.err(where, "a watch needs a list of lines")
                     continue
+                check_played(c, where + ".lines", lines, tale)
                 for i, line in enumerate(lines):
                     lw = f"{where}.lines[{i}]"
-                    unknown = set(line) - {"who", "say", "sound", "if", "mark", "until", "wait"}
+                    unknown = set(line) - {"who", "say", "sound", "if", "mark", "until", "wait", "play", "gap", "dawn"}
                     if unknown:
                         c.err(lw, f"unknown fields {sorted(unknown)}")
-                    if "say" not in line and "sound" not in line:
-                        c.err(lw, "a line needs 'say' or 'sound'")
+                    if not {"say", "sound", "play"} & set(line):
+                        c.err(lw, "a line needs 'say', 'sound' or 'play'")
+                    if "play" in line:
+                        check_scene_moves(c, lw + ".play", line["play"], tale, edges)
                     if "say" in line:
                         check_text(c, lw + ".say", line["say"], tale)
                     if "who" in line:
@@ -992,6 +1058,20 @@ def check_tale(path):
         elif do == "lesson":
             if step["lesson"] not in LESSONS:
                 c.err(where, f"'{step['lesson']}' is no lesson the server hears of: {sorted(LESSONS)}")
+            if "show" in step:
+                show = step["show"]
+                if not isinstance(show, dict) or "play" not in show or set(show) - {"play", "at", "toward", "cast", "near"}:
+                    c.err(where, "'show' is a straw-man scene: {play, at, toward, cast, near}")
+                elif story_scene_check.roles(DATA / "story_scenes", show["play"]) is None:
+                    c.err(where, f"'show': no scene story_scenes/{show['play']}.json")
+                else:
+                    for t in ([show["at"]] if "at" in show else []) + (show.get("toward") if isinstance(show.get("toward"), list) else [show["toward"]] if "toward" in show else []):
+                        check_place(c, where, t, tale)
+                    for r in show.get("cast", {}).values():
+                        check_role(c, where, r, tale)
+            if "praise" in step:
+                for line in (step["praise"] if isinstance(step["praise"], list) else [step["praise"]]):
+                    check_text(c, where + ".praise", line, tale)
             if "who" in step:
                 check_role(c, where, step["who"], tale)
             if "at" in step:
@@ -1064,7 +1144,7 @@ def check_tale(path):
                 body = tale.get("cast", {}).get(w, {}).get("body", "villager")
                 if body == "villager":
                     c.err(where, f"'{w}' is a villager; a foe must be a fighter or a creature")
-                if "spared" in step and body != "fighter":
+                if "spared" in step and body != "fighter" and not (step.get("yields") is True and ":" in body):
                     c.err(where, f"only a fighter can be spared; '{w}' is {body}")
                 if "at" not in tale.get("cast", {}).get(w, {}):
                     c.err(where, f"cast.{w} needs 'at' (where they wait)")
@@ -1115,6 +1195,17 @@ def check_tale(path):
             # (TaleCutscenes: an acted scene of data/jaymoskingdoms/story_scenes, with the tale's people in it)
             if "at" in step:
                 check_place(c, where, step["at"], tale)
+            if "toward" in step:
+                if "at" not in step:
+                    c.err(where, "'toward' turns the stage from 'at' toward another place: it needs 'at'")
+                for t in (step["toward"] if isinstance(step["toward"], list) else [step["toward"]]):
+                    check_place(c, where, t, tale)
+            if "ride_to" in step:
+                check_place(c, where, step["ride_to"], tale)
+            if "ride_with" in step:
+                check_role(c, where, step["ride_with"], tale)
+            if "after" in step and not (isinstance(step["after"], int) and step["after"] >= 0):
+                c.err(where, "'after' is whole seconds from when the step opens")
             cast = step.get("cast", {})
             if not isinstance(cast, dict):
                 c.err(where, "'cast' is { the scene's role: one of the tale's }")

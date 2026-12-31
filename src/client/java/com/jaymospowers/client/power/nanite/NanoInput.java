@@ -340,6 +340,7 @@ public final class NanoInput {
 			} else if (shownLabel != null && hud.nanotech$getOverlayMessage() == shownLabel) {
 				// back to normal: our label fades out quickly (anyone else's message is left alone)
 				hud.nanotech$setOverlayMessageTime(Math.min(hud.nanotech$getOverlayMessageTime(), 10));
+				com.jaymospowers.client.hud.MessageLine.soon(shownLabel);
 			}
 		}
 		if (state.blending() != lastBlending) {
@@ -350,6 +351,7 @@ public final class NanoInput {
 				minecraft.gui.hud.setOverlayMessage(shownLabel, false);
 			} else if (!lastBlending && shownLabel != null && ((HudAccessor) minecraft.gui.hud).nanotech$getOverlayMessage() == shownLabel) {
 				((HudAccessor) minecraft.gui.hud).nanotech$setOverlayMessageTime(Math.min(((HudAccessor) minecraft.gui.hud).nanotech$getOverlayMessageTime(), 10));
+				com.jaymospowers.client.hud.MessageLine.soon(shownLabel);
 			}
 		}
 		if (!minecraft.options.keyUse.isDown()) {

@@ -5513,5 +5513,140 @@
 				"name": "jaymospowers:ship/light"
 			}
 		]
+	},
+	"longbone.breath": {
+		"subtitle": "subtitles.jaymospowers.longbone.breath",
+		"sounds": [
+			{
+				"name": "jaymospowers:longbone/breath_1"
+			},
+			{
+				"name": "jaymospowers:longbone/breath_2"
+			}
+		]
+	},
+	"longbone.look": {
+		"subtitle": "subtitles.jaymospowers.longbone.look",
+		"sounds": [
+			{
+				"name": "jaymospowers:longbone/look_1"
+			},
+			{
+				"name": "jaymospowers:longbone/look_2"
+			}
+		]
+	},
+	"longbone.wake": {
+		"subtitle": "subtitles.jaymospowers.longbone.wake",
+		"sounds": [
+			{
+				"name": "jaymospowers:longbone/wake_1"
+			},
+			{
+				"name": "jaymospowers:longbone/wake_2"
+			},
+			{
+				"name": "jaymospowers:longbone/wake_3"
+			},
+			{
+				"name": "jaymospowers:longbone/wake_4"
+			}
+		]
+	},
+	"longbone.click": {
+		"subtitle": "subtitles.jaymospowers.longbone.click",
+		"sounds": [
+			{
+				"name": "jaymospowers:longbone/click_1"
+			},
+			{
+				"name": "jaymospowers:longbone/click_2"
+			},
+			{
+				"name": "jaymospowers:longbone/click_3"
+			}
+		]
+	},
+	"longbone.thump": {
+		"subtitle": "subtitles.jaymospowers.longbone.thump",
+		"sounds": [
+			{
+				"name": "jaymospowers:longbone/thump_1"
+			},
+			{
+				"name": "jaymospowers:longbone/thump_2"
+			},
+			{
+				"name": "jaymospowers:longbone/thump_3"
+			}
+		]
+	},
+	"longbone.rubble": {
+		"subtitle": "subtitles.jaymospowers.longbone.rubble",
+		"sounds": [
+			{
+				"name": "jaymospowers:longbone/rubble_1"
+			},
+			{
+				"name": "jaymospowers:longbone/rubble_2"
+			},
+			{
+				"name": "jaymospowers:longbone/rubble_3"
+			}
+		]
+	},
+	"longbone.wind": {
+		"subtitle": "subtitles.jaymospowers.longbone.wind",
+		"sounds": [
+			{
+				"name": "jaymospowers:longbone/wind_1",
+				"stream": true
+			},
+			{
+				"name": "jaymospowers:longbone/wind_2",
+				"stream": true
+			}
+		]
+	},
+	"longbone.close": {
+		"subtitle": "subtitles.jaymospowers.longbone.close",
+		"sounds": [
+			{
+				"name": "jaymospowers:longbone/close_1"
+			}
+		]
+	},
+	"longbone.open": {
+		"subtitle": "subtitles.jaymospowers.longbone.open",
+		"sounds": [
+			{
+				"name": "jaymospowers:longbone/open_1"
+			}
+		]
+	},
+	"longbone.flick": {
+		"subtitle": "subtitles.jaymospowers.longbone.flick",
+		"sounds": [
+			{
+				"name": "jaymospowers:longbone/flick_1"
+			}
+		]
+	},
+	"longbone.creak": {
+		"subtitle": "subtitles.jaymospowers.longbone.creak",
+		"sounds": [
+			{
+				"name": "jaymospowers:longbone/creak_1"
+			},
+			{
+				"name": "jaymospowers:longbone/creak_2"
+			},
+			{
+				"name": "jaymospowers:longbone/creak_3"
+			},
+			{
+				"name": "jaymospowers:longbone/creak_4"
+			}
+		]
 	}
 }

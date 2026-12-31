@@ -36,8 +36,8 @@ final class WebUpsideClient {
 			if (!strand.attached || strand.travel > 0 || strand.entityId >= 0) {
 				continue;
 			}
-			double up = strand.anchor.y - body.y;
-			double side = Math.hypot(strand.anchor.x - body.x, strand.anchor.z - body.z);
+			double up = strand.hold().y - body.y;
+			double side = Math.hypot(strand.hold().x - body.x, strand.hold().z - body.z);
 			if (up >= ABOVE && side <= up * SIDEWAYS) {
 				above = true;
 			}

@@ -177,6 +177,11 @@ public final class WebPower implements Power {
 		builder -> builder.syncWith(net.minecraft.network.codec.ByteBufCodecs.FLOAT, AttachmentSyncPredicate.all()));
 	public static final AttachmentType<Float> ROPE_OFF = AttachmentRegistry.create(JaymosPowers.id("web_rope_off"),
 		builder -> builder.syncWith(net.minecraft.network.codec.ByteBufCodecs.FLOAT, AttachmentSyncPredicate.all()));
+	/** The corners each hand's swing web is bent round, anchor end first ({@link WebBends}), for everyone to draw. */
+	public static final AttachmentType<java.util.List<Vec3>> BENDS = AttachmentRegistry.create(JaymosPowers.id("web_bends"),
+		builder -> builder.syncWith(Vec3.STREAM_CODEC.apply(net.minecraft.network.codec.ByteBufCodecs.list(WebBends.MAX)), AttachmentSyncPredicate.all()));
+	public static final AttachmentType<java.util.List<Vec3>> BENDS_OFF = AttachmentRegistry.create(JaymosPowers.id("web_bends_off"),
+		builder -> builder.syncWith(Vec3.STREAM_CODEC.apply(net.minecraft.network.codec.ByteBufCodecs.list(WebBends.MAX)), AttachmentSyncPredicate.all()));
 	/** A whole-body move under way (a Spider-Sense dodge, a ragdoll), for everyone to draw. */
 	public static final AttachmentType<WebPose> POSE = AttachmentRegistry.create(JaymosPowers.id("web_pose"),
 		builder -> builder.syncWith(WebPose.STREAM_CODEC, AttachmentSyncPredicate.all()));
@@ -407,6 +412,19 @@ public final class WebPower implements Power {
 				ctx.player().setAttached(rope(hand), Mth.clamp(payload.length(), 0.0F, 128.0F));
 			}
 		});
+		ServerPlayNetworking.registerGlobalReceiver(WebNet.Bends.TYPE, (payload, ctx) -> {
+			State state = ctx.player().getAttached(STATE);
+			int hand = payload.hand();
+			WebLine line = hand == WebNet.MAIN || hand == WebNet.OFF ? ctx.player().getAttached(line(hand)) : null;
+			if (state == null || line == null || line.kind() != WebLine.SWING || !state.swinging[hand] || !WebBends.sane(payload.points(), line.anchor(), 128.0)) {
+				return;
+			}
+			if (payload.points().isEmpty()) {
+				ctx.player().removeAttached(bends(hand));
+			} else {
+				ctx.player().setAttached(bends(hand), java.util.List.copyOf(payload.points()));
+			}
+		});
 		ServerPlayNetworking.registerGlobalReceiver(WebNet.Fists.TYPE, (payload, ctx) -> {
 			if (Powers.has(ctx.player(), INSTANCE) && ctx.player().isAlive() && !ctx.player().isSpectator() && !Powers.silenced(ctx.player())) {
 				WebStrength.fists(ctx.player());
@@ -541,6 +559,8 @@ public final class WebPower implements Power {
 		player.removeAttached(LINE_OFF);
 		player.removeAttached(ROPE);
 		player.removeAttached(ROPE_OFF);
+		player.removeAttached(BENDS);
+		player.removeAttached(BENDS_OFF);
 		player.removeAttached(WINGS);
 		player.removeAttached(TETHER);
 		player.removeAttached(COOLDOWNS);
@@ -656,6 +676,11 @@ public final class WebPower implements Power {
 		return hand == WebNet.OFF ? LINE_OFF : LINE;
 	}
 
+	/** The corners that hand's swing web is bent round (unset while it's straight). */
+	public static AttachmentType<java.util.List<Vec3>> bends(int hand) {
+		return hand == WebNet.OFF ? BENDS_OFF : BENDS;
+	}
+
 	public static AttachmentType<Float> rope(int hand) {
 		return hand == WebNet.OFF ? ROPE_OFF : ROPE;
 	}
@@ -754,6 +779,8 @@ public final class WebPower implements Power {
 			player.removeAttached(LINE_OFF);
 			player.removeAttached(ROPE);
 			player.removeAttached(ROPE_OFF);
+		player.removeAttached(BENDS);
+		player.removeAttached(BENDS_OFF);
 			player.removeAttached(WINGS);
 			player.removeAttached(WINGS_BRAKE);
 			player.removeAttached(TETHER);
@@ -884,6 +911,8 @@ public final class WebPower implements Power {
 			player.removeAttached(LINE_OFF);
 			player.removeAttached(ROPE);
 			player.removeAttached(ROPE_OFF);
+		player.removeAttached(BENDS);
+		player.removeAttached(BENDS_OFF);
 			return;
 		}
 		if (!hostSwings(player)) {
@@ -982,6 +1011,7 @@ public final class WebPower implements Power {
 		if (hand == WebNet.MAIN) {
 			state.lineTicks = 0;
 		}
+		player.removeAttached(bends(hand));
 		player.setAttached(line(hand), new WebLine(WebLine.SWING, anchor, stuckTo == null ? -1 : stuckTo.getId()));
 		player.setAttached(rope(hand), (float)anchor.distanceTo(player.position().add(0.0, 1.2, 0.0)));
 		ServerLevel level = player.level();
@@ -1054,7 +1084,8 @@ public final class WebPower implements Power {
 			}
 			Vec3 anchor = line.entityId() >= 0 && player.level().getEntity(line.entityId()) != null
 				? player.level().getEntity(line.entityId()).getBoundingBox().getCenter() : line.anchor();
-			if (anchor.distanceTo(end) > 2.5) {
+			// (a web bent round a corner may be cut on any stretch, so what's hit may end at a corner)
+			if (anchor.distanceTo(end) > 2.5 && player.getAttachedOrElse(bends(hand), java.util.List.of()).stream().noneMatch(p -> p.distanceTo(end) <= 2.5)) {
 				continue;
 			}
 			WebNet.snap(player, hand, anchor, at, WebNet.SNAPPED);
@@ -1211,6 +1242,7 @@ public final class WebPower implements Power {
 		State state = state(player);
 		for (int hand = WebNet.MAIN; hand <= WebNet.OFF; hand++) {
 			player.removeAttached(rope(hand));
+			player.removeAttached(bends(hand));
 			state.swingEntity[hand] = -1;
 			state.swinging[hand] = false;
 		}
@@ -1219,6 +1251,7 @@ public final class WebPower implements Power {
 
 	private static void dropSwing(ServerPlayer player, State state, int hand) {
 		player.removeAttached(rope(hand));
+		player.removeAttached(bends(hand));
 		state.swingEntity[hand] = -1;
 		state.swinging[hand] = false;
 		state.graceTicks = 0;
@@ -1653,6 +1686,8 @@ public final class WebPower implements Power {
 		player.removeAttached(LINE_OFF);
 		player.removeAttached(ROPE);
 		player.removeAttached(ROPE_OFF);
+		player.removeAttached(BENDS);
+		player.removeAttached(BENDS_OFF);
 		state.pullTicks = pull.maxTicks() + 5;
 		state.lineTicks = pull.maxTicks() + 2;
 		state.grace = true;

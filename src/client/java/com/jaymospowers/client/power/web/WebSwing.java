@@ -1,6 +1,7 @@
 package com.jaymospowers.client.power.web;
 
 import com.jaymospowers.power.web.WebAnchors;
+import com.jaymospowers.power.web.WebBends;
 import com.jaymospowers.power.web.WebGroundClear;
 import com.jaymospowers.power.web.WebNet;
 import com.jaymospowers.power.web.WebPower;
@@ -35,6 +36,8 @@ public final class WebSwing {
 	static final double ATTACH_SLACK = 1.0;
 	/** Shortest the rope can be reeled to. */
 	public static final double ROPE_MIN = 3.0;
+	/** A web pulled round a corner close by leaves at least this much line to swing on. */
+	private static final double FREE_MIN = 0.5;
 	/**
 	 * (0.12.3) The rope is a true rope, not a spring: slack, it does nothing at all; pulled to its length (taut,
 	 * |body - anchor| >= rope) the body is put back on the sphere of that length round the anchor, and only the speed
@@ -209,9 +212,26 @@ public final class WebSwing {
 		int entityId = -1;
 		/** The rope length the server last heard (for everyone else's drawing of it). */
 		double sentRope;
+		/** The corners it's bent round: you swing from the last one, on what's left of {@link #rope}. */
+		final WebBends bends = new WebBends();
 
 		Strand(int hand) {
 			this.hand = hand;
+		}
+
+		/** What you're swinging from: the last corner the web is bent round, or its anchor. */
+		Vec3 hold() {
+			return bends.hold(anchor);
+		}
+
+		/** The line left between {@link #hold} and you. */
+		double free() {
+			return Math.max(FREE_MIN, rope - bends.used());
+		}
+
+		/** The shortest the whole line may be reeled in to now. */
+		double least() {
+			return Math.min(rope, bends.used() + ROPE_MIN);
 		}
 	}
 
@@ -420,6 +440,7 @@ public final class WebSwing {
 		wasTaut = false;
 		foldWings();
 		strand.anchor = found.pos();
+		strand.bends.clear();
 		strand.entityId = stuckTo == null ? -1 : stuckTo.getId();
 		strand.swingTicks = 0;
 		double distance = strand.anchor.distanceTo(player.position().add(0.0, ROPE_HEIGHT, 0.0));
@@ -790,6 +811,18 @@ public final class WebSwing {
 		}
 	}
 
+	/** The web catches on a corner it's swept into, or comes off one swung back past ({@link WebBends}). */
+	private static void bend(LocalPlayer player, Strand strand) {
+		int before = strand.bends.points().size();
+		if (strand.bends.tick(player.level(), strand.anchor, player.position().add(0.0, ROPE_HEIGHT, 0.0))) {
+			ClientPlayNetworking.send(new WebNet.Bends(strand.hand, strand.bends.points()));
+			if (strand.bends.points().size() > before) {
+				play(player, SoundEvents.LEAD_TIED, 0.45F, 1.5F);
+				puff(player, strand.hold(), 3);
+			}
+		}
+	}
+
 	private void tickSwing(LocalPlayer player) {
 		if (player.isInWater() || player.isInLava()) {
 			detachAll(player, false);
@@ -815,6 +848,9 @@ public final class WebSwing {
 				strand.attached = false;
 				ClientPlayNetworking.send(new WebNet.Swing(strand.hand, false, Vec3.ZERO));
 				play(player, SoundEvents.LEAD_BREAK, 0.6F, 1.6F);
+			}
+			if (strand.attached && strand.travel <= 0) {
+				bend(player, strand);
 			}
 		}
 		if (tickWhipSneak(player)) {
@@ -906,18 +942,18 @@ public final class WebSwing {
 			}
 			if (hang) {
 				if (input.jump() && !input.shift()) {
-					strand.rope = Math.max(ROPE_MIN, strand.rope - HANG_REEL);
+					strand.rope = Math.max(strand.least(), strand.rope - HANG_REEL);
 					reeling = true;
 				} else if (input.shift() && !input.jump()) {
 					strand.rope = Math.min(WebAnchors.SWING_RANGE * com.jaymospowers.power.web.WebSymbiote.swingScale(player), strand.rope + HANG_REEL);
 				}
 			} else if (input.jump()) {
-				strand.rope = Math.max(ROPE_MIN, strand.rope - REEL_IN * boost * com.jaymospowers.power.web.WebShooters.pullScale(player, strand.hand));
+				strand.rope = Math.max(strand.least(), strand.rope - REEL_IN * boost * com.jaymospowers.power.web.WebShooters.pullScale(player, strand.hand));
 				reeling = true;
 			} else if (input.shift()) {
 				strand.rope = Math.min(WebAnchors.SWING_RANGE * com.jaymospowers.power.web.WebSymbiote.swingScale(player), strand.rope + LET_OUT);
 			}
-			Vec3 to = strand.anchor.subtract(body);
+			Vec3 to = strand.hold().subtract(body);
 			if (to.lengthSqr() > 1.0E-8) {
 				pullDir = pullDir.add(to.normalize());
 			}
@@ -962,14 +998,16 @@ public final class WebSwing {
 				if (!strand.attached || strand.travel > 0) {
 					continue;
 				}
-				Vec3 fromAnchor = onRope.subtract(strand.anchor);
+				Vec3 hold = strand.hold();
+				double free = strand.free();
+				Vec3 fromAnchor = onRope.subtract(hold);
 				double distance = fromAnchor.length();
-				if (distance < 1.0E-4 || distance < strand.rope) {
+				if (distance < 1.0E-4 || distance < free) {
 					continue;
 				}
 				taut = true;
 				Vec3 out = fromAnchor.scale(1.0 / distance);
-				onRope = strand.anchor.add(out.scale(strand.rope));
+				onRope = hold.add(out.scale(free));
 				double outward = v.dot(out);
 				if (outward > 0.0) {
 					v = v.subtract(out.scale(outward));
@@ -1013,8 +1051,8 @@ public final class WebSwing {
 	@Nullable Vec3 pulling(LocalPlayer player) {
 		Vec3 body = player.position().add(0.0, ROPE_HEIGHT, 0.0), pull = Vec3.ZERO;
 		for (Strand strand : strands) {
-			if (strand.attached && strand.travel <= 0 && strand.anchor.distanceTo(body) >= strand.rope - 1.0) {
-				pull = pull.add(strand.anchor.subtract(body).normalize());
+			if (strand.attached && strand.travel <= 0 && strand.hold().distanceTo(body) >= strand.free() - 1.0) {
+				pull = pull.add(strand.hold().subtract(body).normalize());
 			}
 		}
 		return pull.lengthSqr() < 1.0E-4 ? null : pull.normalize();
@@ -1034,7 +1072,7 @@ public final class WebSwing {
 			double lowest = Double.POSITIVE_INFINITY;
 			for (Strand strand : strands) {
 				if (strand.attached && strand.travel <= 0) {
-					lowest = Math.min(lowest, strand.anchor.y - strand.rope - ROPE_HEIGHT);
+					lowest = Math.min(lowest, strand.hold().y - strand.free() - ROPE_HEIGHT);
 				}
 			}
 			if (lowest >= body.y) {
@@ -1050,7 +1088,8 @@ public final class WebSwing {
 				if (!strand.attached || strand.travel > 0) {
 					continue;
 				}
-				double rope = WebGroundClear.rope(strand.anchor, strand.rope, ROPE_HEIGHT, x, z, ground.getLocation().y, ROPE_MIN);
+				double rope = strand.bends.used()
+					+ WebGroundClear.rope(strand.hold(), strand.free(), ROPE_HEIGHT, x, z, ground.getLocation().y, ROPE_MIN);
 				if (rope < strand.rope - 1.0E-3) {
 					strand.rope = Math.max(rope, strand.rope - WebGroundClear.TAKE_IN / WebGroundClear.ahead().length);
 					taking = true;
@@ -1071,9 +1110,9 @@ public final class WebSwing {
 			if (!strand.attached || strand.travel > 0) {
 				continue;
 			}
-			Vec3 toAnchor = strand.anchor.subtract(body);
+			Vec3 toAnchor = strand.hold().subtract(body);
 			double distance = toAnchor.length();
-			if (distance > 1.0E-4 && distance >= strand.rope - TAUT_SLACK) {
+			if (distance > 1.0E-4 && distance >= strand.free() - TAUT_SLACK) {
 				taut = true;
 				radial = radial.add(toAnchor.scale(1.0 / distance));
 			}
@@ -1119,7 +1158,7 @@ public final class WebSwing {
 	/** Braced between two webs: hold still; Jump draws back (storing energy), letting Jump go fires. */
 	private void tickSling(LocalPlayer player, Input input) {
 		Vec3 body = player.position().add(0.0, ROPE_HEIGHT, 0.0);
-		Vec3 mid = strands[0].anchor.add(strands[1].anchor).scale(0.5);
+		Vec3 mid = strands[0].hold().add(strands[1].hold()).scale(0.5);
 		Vec3 toMid = mid.subtract(body);
 		Vec3 forward = toMid.lengthSqr() > 1.0E-6 ? toMid.normalize() : player.getLookAngle();
 		if (!slinging) {
@@ -1183,7 +1222,7 @@ public final class WebSwing {
 		player.setDeltaMovement(v);
 		// both lines pulling tight: everyone else sees them tighten too
 		for (Strand strand : strands) {
-			double shown = shownRope(strand, strand.anchor.distanceTo(player.position().add(0.0, ROPE_HEIGHT, 0.0)));
+			double shown = strand.bends.used() + shownRope(strand, strand.hold().distanceTo(player.position().add(0.0, ROPE_HEIGHT, 0.0)));
 			if (strand.attached && Math.abs(shown - strand.sentRope) > ROPE_SYNC_CHANGE && player.tickCount % 2 == 0) {
 				strand.sentRope = shown;
 				ClientPlayNetworking.send(new WebNet.Rope(strand.hand, (float)shown));
@@ -1808,16 +1847,16 @@ public final class WebSwing {
 		if (!strand.attached || strand.travel > 0 || player == null) {
 			return 0.0;
 		}
-		double distance = strand.anchor.distanceTo(player.position().add(0.0, ROPE_HEIGHT, 0.0));
+		double distance = strand.hold().distanceTo(player.position().add(0.0, ROPE_HEIGHT, 0.0));
 		return shownRope(strand, distance) - distance;
 	}
 
 	/**
-	 * (0.11.34) The line's length as it's drawn: its rope, but while a slingshot is drawn both lines pull in from their
+	 * (0.11.34) The length of the line's last stretch as it's drawn: its rope, but while a slingshot is drawn both lines pull in from their
 	 * slack to {@link #SLING_STRETCH} past taut at a full draw. Only how they look (and what everyone else is sent).
 	 */
 	private double shownRope(Strand strand, double distance) {
-		return slinging ? Mth.lerp(slingDraw, strand.rope, distance - SLING_STRETCH) : strand.rope;
+		return slinging ? Mth.lerp(slingDraw, strand.free(), distance - SLING_STRETCH) : strand.free();
 	}
 
 	/** Where the local player's own web from {@code hand} currently ends, or null. Zips and yanks come from the main hand. */
