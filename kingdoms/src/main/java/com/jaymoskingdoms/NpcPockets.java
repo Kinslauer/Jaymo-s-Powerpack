@@ -536,6 +536,8 @@ public final class NpcPockets {
 		if (!(player.level() instanceof ServerLevel level) || !Pickpocket.searchable(body) || !player.isWithinEntityInteractionRange(body, REACH_SLACK)) {
 			return;
 		}
+		// (the guided first hour's lesson with the downed thief: LessonSteps)
+		LessonSteps.did(player, "body.search");
 		pockets(level, body);
 		Belongings belongings = new Belongings(level, body, player);
 		player.openMenu(new net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider<Integer>() {

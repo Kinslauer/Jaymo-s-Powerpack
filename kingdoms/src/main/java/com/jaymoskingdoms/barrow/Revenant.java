@@ -95,7 +95,7 @@ public class Revenant extends ActingMonster {
 	 * Whether {@code e} comes as the lantern-keepers do, a lit lantern in hand, or in the whole of the barrow wardens'
 	 * mail as the knights' own ({@link com.jaymoskingdoms.FantasyArmorCompat}): the barrow's dead let such a one pass.
 	 */
-	static boolean keeper(LivingEntity e) {
+	public static boolean keeper(LivingEntity e) {
 		return lantern(e.getMainHandItem().getItem()) || lantern(e.getOffhandItem().getItem())
 			|| com.jaymoskingdoms.FantasyArmorCompat.whole(e, com.jaymoskingdoms.FantasyArmorCompat.BARROW);
 	}

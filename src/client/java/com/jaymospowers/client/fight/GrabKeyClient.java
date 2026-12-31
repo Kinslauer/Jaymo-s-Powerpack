@@ -75,6 +75,8 @@ public final class GrabKeyClient {
 		}
 		if (pressed) {
 			holding = true;
+			// (Andy, 2026-12-30) Grab and Carry takes what the crosshair is on
+			GrabAimClient.send(minecraft);
 			var keys = minecraft.options;
 			ClientPlayNetworking.send(new GrabPick.Key(GrabPick.Key.DOWN,
 				Strings.direction(keys.keyUp.isDown(), keys.keyDown.isDown(), keys.keyLeft.isDown(), keys.keyRight.isDown())));

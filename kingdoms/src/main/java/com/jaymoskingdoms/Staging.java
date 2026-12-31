@@ -340,6 +340,25 @@ public final class Staging {
 		});
 	}
 
+	/**
+	 * {@code mob} is brought on outside a cutscene ({@link NightPlay}): nothing of its own is done, it can't be hurt and nothing goes
+	 * for it, until {@link #exit}. {@code standIn}: made for it, so one left behind by a stopped game is cleared away.
+	 */
+	static void enter(Mob mob, boolean standIn) {
+		ON.add(mob.getUUID());
+		if (standIn) {
+			STAND_INS.add(mob.getUUID());
+			mob.addTag(TAG);
+		}
+		mob.getNavigation().stop();
+		mob.setTarget(null);
+	}
+
+	static void exit(Mob mob) {
+		ON.remove(mob.getUUID());
+		STAND_INS.remove(mob.getUUID());
+	}
+
 	/** Whether {@code mob} is on a stage: its own AI doesn't run ({@code mixin.SceneHoldMixin}). */
 	public static boolean held(Mob mob) {
 		return !ON.isEmpty() && ON.contains(mob.getUUID());
@@ -460,7 +479,11 @@ public final class Staging {
 		if (a == null) {
 			return Component.empty();
 		}
-		return !a.part.name().isEmpty() && (a.standIn || a.part.type().isEmpty() && !(a.body instanceof ServerPlayer)) ? Component.translatable(a.part.name()) : a.body.getName();
+		if (a.body instanceof ServerPlayer) {
+			// (a player goes by their character's name, never their account's)
+			return CharacterNames.nameOf(a.body);
+		}
+		return !a.part.name().isEmpty() && (a.standIn || a.part.type().isEmpty()) ? Component.translatable(a.part.name()) : a.body.getName();
 	}
 
 	/** Where {@code mark} is, in the air (for an elevated sightline mark). */

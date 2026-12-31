@@ -1,0 +1,186 @@
+{
+  "speaker": "story.jaymoskingdoms.first_hour.keeper",
+  "color": "D8C090",
+  "start": "open",
+  "marks": {
+    "bedside": {
+      "ahead": -9,
+      "side": 2,
+      "face": 135
+    },
+    "room": {
+      "ahead": -6,
+      "side": 2,
+      "face": 0
+    }
+  },
+  "cast": {
+    "you": {},
+    "keeper": {}
+  },
+  "nodes": {
+    "open": {
+      "play": [
+        {
+          "do": "shot",
+          "kind": "wide",
+          "on": "keeper",
+          "with": "you"
+        },
+        {
+          "do": "hold",
+          "who": "keeper",
+          "item": "jaymoskitchen:clean_water"
+        },
+        {
+          "do": "walk",
+          "who": "keeper",
+          "to": "bedside",
+          "face": "you"
+        },
+        {
+          "do": "shot",
+          "kind": "over",
+          "on": "keeper",
+          "with": "you"
+        },
+        {
+          "do": "act",
+          "who": "keeper",
+          "pose": "hold_out"
+        },
+        {
+          "do": "say",
+          "who": "keeper",
+          "line": "story.jaymoskingdoms.first_hour.wake.water",
+          "still": true
+        },
+        {
+          "do": "rest",
+          "who": "keeper"
+        },
+        {
+          "do": "hold",
+          "who": "keeper",
+          "item": ""
+        },
+        {
+          "do": "act",
+          "who": "keeper",
+          "pose": "sit"
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "you",
+          "with": "keeper"
+        },
+        {
+          "do": "pause",
+          "ticks": 20
+        }
+      ],
+      "by": "keeper",
+      "say": "story.jaymoskingdoms.first_hour.wake.who",
+      "names": [
+        "keeper"
+      ],
+      "shot": "shoulder",
+      "replies": [
+        {
+          "text": "story.jaymoskingdoms.first_hour.wake.r.where",
+          "to": "where"
+        },
+        {
+          "text": "story.jaymoskingdoms.first_hour.wake.r.thanks",
+          "to": "thanks"
+        },
+        {
+          "text": "story.jaymoskingdoms.first_hour.wake.r.leaving",
+          "to": "leaving"
+        }
+      ]
+    },
+    "where": {
+      "result": "where",
+      "play": [
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "you",
+          "with": "keeper"
+        },
+        {
+          "do": "say",
+          "who": "you",
+          "line": "story.jaymoskingdoms.first_hour.wake.say.where"
+        }
+      ],
+      "end": true
+    },
+    "thanks": {
+      "result": "thanks",
+      "play": [
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "you",
+          "with": "keeper"
+        },
+        {
+          "do": "say",
+          "who": "you",
+          "line": "story.jaymoskingdoms.first_hour.wake.say.thanks"
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "keeper",
+          "with": "you"
+        },
+        {
+          "do": "act",
+          "who": "keeper",
+          "pose": "nod"
+        },
+        {
+          "do": "rest",
+          "who": "keeper"
+        }
+      ],
+      "end": true
+    },
+    "leaving": {
+      "result": "leaving",
+      "play": [
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "you",
+          "with": "keeper"
+        },
+        {
+          "do": "say",
+          "who": "you",
+          "line": "story.jaymoskingdoms.first_hour.wake.say.leaving"
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "keeper",
+          "with": "you"
+        },
+        {
+          "do": "act",
+          "who": "keeper",
+          "pose": "shake"
+        },
+        {
+          "do": "rest",
+          "who": "keeper"
+        }
+      ],
+      "end": true
+    }
+  }
+}

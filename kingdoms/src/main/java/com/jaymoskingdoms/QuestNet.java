@@ -109,8 +109,12 @@ public final class QuestNet {
 		}
 	}
 
-	/** One quest in the tracker: its id, its giver (for their mark), title, what's left, whether it's ready, and where it leads. */
-	public record Tracked(String id, UUID giver, boolean royal, Component title, Component objective, boolean ready, Optional<BlockPos> target) {
+	/**
+	 * One quest in the tracker: its id, its giver (for their mark), title, what's left, whether it's ready, and where it leads; what a tale's
+	 * steps are all for ({@code aim}), and whether its line is something seen on a watch ({@code watching}) and not a thing to do.
+	 */
+	public record Tracked(String id, UUID giver, boolean royal, Component title, Component objective, boolean ready, Optional<BlockPos> target,
+		Optional<Component> aim, boolean watching) {
 	}
 
 	/** Server → player: their quest log, for the tracker and the givers' marks. {@code pinned}: the id of the one they track alone, or "" ({@link Journal.Pin}). */
@@ -128,6 +132,9 @@ public final class QuestNet {
 					buf.writeBoolean(t.ready);
 					buf.writeBoolean(t.target.isPresent());
 					t.target.ifPresent(buf::writeBlockPos);
+					buf.writeBoolean(t.aim.isPresent());
+					t.aim.ifPresent(a -> ComponentSerialization.STREAM_CODEC.encode(buf, a));
+					buf.writeBoolean(t.watching);
 				}
 				buf.writeUtf(p.pinned);
 			},
@@ -142,7 +149,8 @@ public final class QuestNet {
 					Component objective = ComponentSerialization.STREAM_CODEC.decode(buf);
 					boolean ready = buf.readBoolean();
 					Optional<BlockPos> target = buf.readBoolean() ? Optional.of(buf.readBlockPos()) : Optional.empty();
-					quests.add(new Tracked(id, giver, royal, title, objective, ready, target));
+					Optional<Component> aim = buf.readBoolean() ? Optional.of(ComponentSerialization.STREAM_CODEC.decode(buf)) : Optional.empty();
+					quests.add(new Tracked(id, giver, royal, title, objective, ready, target, aim, buf.readBoolean()));
 				}
 				return new Log(quests, buf.readUtf());
 			});

@@ -246,6 +246,10 @@ public final class ZFighterNpcs {
 				// one of Lastlight's, on the Far Shore
 				return true;
 			}
+			if (com.jaymospowers.power.zfighter.farshore.wakes.LongboneTalk.talk(player, npc)) {
+				// one of the four at Longbone's dig
+				return true;
+			}
 			if (com.jaymospowers.past.TinkererYears.talk(player, npc)) {
 				// somebody in the Tinkerer's city, or him
 				return true;

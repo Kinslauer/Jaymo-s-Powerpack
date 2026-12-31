@@ -132,6 +132,13 @@ public final class WrittenStarts {
 	/** On a player: the written start they woke in this life (kept through a death; a new life's replaces it). */
 	static final AttachmentType<Placed> PLACED = AttachmentRegistry.create(JaymosKingdoms.id("written_start"),
 		builder -> builder.persistent(Placed.CODEC).copyOnDeath());
+	/**
+	 * The gates of a player's written start that its tale has opened ({@link #open}). Until it has, while the tale is still
+	 * going, a gate's doors and fence gates don't open by hand (Andy's pick for the guided first hour, 2026-12-30: "the gate
+	 * is shut until she opens it for you, so nobody wanders out by accident").
+	 */
+	static final AttachmentType<List<String>> OPENED = AttachmentRegistry.create(JaymosKingdoms.id("written_start_opened"),
+		builder -> builder.persistent(Codec.STRING.listOf()).copyOnDeath());
 
 	/** What {@link #raise} set up: where to stand, which way to look, and the start's place. */
 	record Raised(Vec3 feet, float yaw, BlockPos place) {
@@ -142,6 +149,15 @@ public final class WrittenStarts {
 
 	static void register() {
 		net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.clientboundPlay().register(Woke.TYPE, Woke.CODEC);
+		net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, world, hand, hit) ->
+			player instanceof ServerPlayer sp && held(sp, hit.getBlockPos()) ? net.minecraft.world.InteractionResult.FAIL : net.minecraft.world.InteractionResult.PASS);
+		// (a cutscene's cue that opens the build's gate as it plays: "outcome": "written_gate.<key>")
+		for (String key : List.of("yard", "gate")) {
+			StoryScenes.outcome("written_gate." + key, (player, playing) -> {
+				open(player, List.of(key));
+				return List.of();
+			});
+		}
 		ResourceLoader.get(PackType.SERVER_DATA).registerReloadListener(JaymosKingdoms.id("written_starts"),
 			new SimpleJsonResourceReloadListener<>(ExtraCodecs.JSON, FileToIdConverter.json("written_starts")) {
 				@Override
@@ -336,6 +352,10 @@ public final class WrittenStarts {
 		frame(level, box, origin.getY() + def.ground(), frame, frameBlocks);
 		Placed placed = new Placed(def.id(), place.asLong(), Map.copyOf(marks), Map.copyOf(gates), yaw, List.copyOf(frame), List.copyOf(frameBlocks));
 		player.setAttached(PLACED, placed);
+		player.removeAttached(OPENED);
+		if (def.guided()) {
+			morning(level, player);
+		}
 		if (def.shared()) {
 			Map<String, Placed> now = new HashMap<>(shared);
 			now.put(def.id(), placed);
@@ -373,7 +393,7 @@ public final class WrittenStarts {
 		List<BlockPos> all = new ArrayList<>();
 		for (BlockPos p : BlockPos.betweenClosed(box.minX(), Math.max(box.minY(), floor), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
 			BlockState s = level.getBlockState(p);
-			if (s.isAir() || s.canBeReplaced() || !level.getFluidState(p).isEmpty() || s.is(BlockTags.DIRT) || s.is(BlockTags.SAND)
+			if (s.isAir() || s.canBeReplaced() || !level.getFluidState(p).isEmpty() || s.is(BlockTags.SUBSTRATE_OVERWORLD) || s.is(BlockTags.SAND)
 				|| s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(BlockTags.SNOW) || s.is(BlockTags.ICE) || s.is(BlockTags.LEAVES)) {
 				continue;
 			}
@@ -458,6 +478,7 @@ public final class WrittenStarts {
 	 * Where {@code template} can stand, near {@code near}: its origin, the ground layer on the ground's top; or null. A site
 	 * whose land isn't made is asked of {@code wanted} and passed over for now. A site level within {@link #FLAT} is taken
 	 * at once; with none, the flattest dry one within {@link #LEVEL_MOST} (its ground is levelled when the build goes up).
+	 * With none of those either, the log says what turned the sites down.
 	 */
 	private static @Nullable BlockPos site(ServerLevel level, StructureTemplate template, StructurePlaceSettings settings, BlockPos pivot, int ground,
 		BlockPos near, LifeStory.@Nullable Wanted wanted) {
@@ -484,6 +505,9 @@ public final class WrittenStarts {
 		}
 		BlockPos roughest = null;
 		int roughestRise = Integer.MAX_VALUE;
+		// (why sites were passed over, for the log when none will do)
+		int unmade = 0, byTown = 0, steep = 0, tooHigh = 0;
+		Map<String, Integer> badGround = new java.util.TreeMap<>();
 		for (int r = 0; r <= SITE_REACH; r += SITE_STEP) {
 			for (int dx = -r; dx <= r; dx += SITE_STEP) {
 				for (int dz = -r; dz <= r; dz += SITE_STEP) {
@@ -495,6 +519,7 @@ public final class WrittenStarts {
 					BoundingBox box = template.getBoundingBox(settings, at);
 					if (!Loaded.made(level, box.minX() - 1, box.minZ() - 1, box.maxX() + 1, box.maxZ() + 1)) {
 						wantBox(level, box, wanted);
+						unmade++;
 						continue;
 					}
 					boolean nearTown = false;
@@ -504,6 +529,7 @@ public final class WrittenStarts {
 						}
 					}
 					if (nearTown) {
+						byTown++;
 						continue;
 					}
 					int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE, count = 0;
@@ -513,6 +539,10 @@ public final class WrittenStarts {
 							int y = WaysideInns.groundY(level, x, z);
 							if (y == Integer.MIN_VALUE || !dryUnder(level, x, y, z, ground)) {
 								lo = Integer.MIN_VALUE;
+								BlockPos top = WaysideInns.groundTop(level, x, z);
+								String what = y != Integer.MIN_VALUE || !level.getFluidState(top).isEmpty() || !level.getFluidState(top.above()).isEmpty() ? "wet or icy"
+									: net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(top).getBlock()).toString();
+								badGround.merge(what, 1, Integer::sum);
 								break;
 							}
 							lo = Math.min(lo, y);
@@ -521,12 +551,17 @@ public final class WrittenStarts {
 							count++;
 						}
 					}
-					if (lo == Integer.MIN_VALUE || count == 0 || hi - lo > LEVEL_MOST) {
+					if (lo == Integer.MIN_VALUE || count == 0) {
+						continue;
+					}
+					if (hi - lo > LEVEL_MOST) {
+						steep++;
 						continue;
 					}
 					int y = (int)Math.round(sum / (double)count);
 					BlockPos origin = new BlockPos(at.getX(), y - ground, at.getZ());
 					if (!level.isInsideBuildHeight(origin) || !level.isInsideBuildHeight(origin.above(template.getSize().getY()))) {
+						tooHigh++;
 						continue;
 					}
 					if (hi - lo <= FLAT) {
@@ -538,6 +573,10 @@ public final class WrittenStarts {
 					}
 				}
 			}
+		}
+		if (roughest == null) {
+			JaymosKingdoms.LOGGER.info("Written start: no site round {}, {}: {} too steep, {} by a town, {} out of the world's height, {} not made yet, on ground that won't do {}",
+				near.getX(), near.getZ(), steep, byTown, tooHigh, unmade, badGround);
 		}
 		return roughest;
 	}
@@ -785,12 +824,76 @@ public final class WrittenStarts {
 		}
 	}
 
+	/**
+	 * Whether {@code pos} is part of a gate of {@code player}'s written start that's still shut and that its tale hasn't
+	 * opened yet, while that tale is going: then it won't open by hand ({@link #OPENED}).
+	 */
+	static boolean held(ServerPlayer player, BlockPos pos) {
+		Placed placed = player.getAttached(PLACED);
+		if (placed == null || placed.gates().isEmpty() || player.isCreative() || !(player.level() instanceof ServerLevel level)
+			|| level.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
+			return false;
+		}
+		BlockState state = level.getBlockState(pos);
+		if (!state.hasProperty(BlockStateProperties.OPEN) || state.getValue(BlockStateProperties.OPEN)) {
+			return false;
+		}
+		List<String> opened = player.getAttachedOrElse(OPENED, List.of());
+		long at = pos.asLong(), other = (state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)
+			? state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER ? pos.above() : pos.below()
+			: pos).asLong();
+		for (Map.Entry<String, List<Long>> gate : placed.gates().entrySet()) {
+			if (!opened.contains(gate.getKey()) && (gate.getValue().contains(at) || gate.getValue().contains(other))) {
+				Def def = all.get(placed.start());
+				if (def == null || def.tale().isEmpty() || Tales.state(player).runs.stream().noneMatch(r -> r.tale.equals(def.tale()))) {
+					return false;
+				}
+				// (the bar on the far side takes the push)
+				level.playSound(null, pos, SoundEvents.WOODEN_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.6F, 0.55F);
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** The hour a guided start wakes you at (Overworld time of day: 0 is about six in the morning). */
+	static final long MORNING = 0L, MORNING_TO = 2000L;
+
+	/**
+	 * (Andy's pick for the guided first hour, 2026-12-30: "You always wake early morning, so you reach town in daylight and the
+	 * ring scene has low sun") The day is moved on to the next early morning, as sleeping would, only when nobody else is
+	 * in the Overworld to have their day moved for them.
+	 */
+	private static void morning(ServerLevel level, ServerPlayer player) {
+		for (ServerPlayer other : level.players()) {
+			if (other != player && !other.isSpectator()) {
+				return;
+			}
+		}
+		long time = Math.floorMod(level.getDefaultClockTime(), 24000L);
+		if (time >= MORNING && time < MORNING_TO) {
+			return;
+		}
+		java.util.Optional<net.minecraft.core.Holder.Reference<net.minecraft.world.clock.WorldClock>> clock =
+			level.registryAccess().get(net.minecraft.world.clock.WorldClocks.OVERWORLD);
+		if (clock.isPresent()) {
+			level.getServer().clockManager().addTicks(clock.get(), (int)Math.floorMod(MORNING - time, 24000L));
+		}
+	}
+
 	/** The gates {@code keys} of {@code player}'s written start open (a tale step's {@code "opens"}, once it's done). */
 	static void open(ServerPlayer player, List<String> keys) {
 		Placed placed = player.getAttached(PLACED);
 		if (placed == null || keys.isEmpty() || !(player.level() instanceof ServerLevel level) || level.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
 			return;
 		}
+		List<String> opened = new ArrayList<>(player.getAttachedOrElse(OPENED, List.of()));
+		for (String key : keys) {
+			if (!opened.contains(key)) {
+				opened.add(key);
+			}
+		}
+		player.setAttached(OPENED, List.copyOf(opened));
 		for (String key : keys) {
 			List<Long> blocks = placed.gates().get(key);
 			if (blocks == null) {

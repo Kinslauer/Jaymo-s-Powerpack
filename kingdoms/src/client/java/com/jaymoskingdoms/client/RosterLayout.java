@@ -13,7 +13,7 @@ final class RosterLayout {
 	/** The list's width, the gap between the list and the detail, the title strip's height, a list row's height. */
 	static final int LIST_W = 126, GAP = 6, HEAD = 24, ROW = 24, PAD = 8;
 	/** The picked row's tint. */
-	static final int PICKED = 0x40FFD54A;
+	static final int PICKED = (com.jaymoskingdoms.client.Ui.GOLD & 0xFFFFFF | 0x40000000);
 
 	private RosterLayout() {
 	}

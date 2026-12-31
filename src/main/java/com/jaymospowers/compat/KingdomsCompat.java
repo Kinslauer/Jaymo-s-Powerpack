@@ -722,11 +722,12 @@ public final class KingdomsCompat {
 	}
 
 	/**
-	 * Whether {@code player} was born with Kingdoms' Solmeri blood ({@code Heritage.Kind#SOLMERI}), which never takes a power
-	 * ({@code core.HeavyBlood}). Works on both sides (the heritage is synced to every client). False without Kingdoms.
+	 * Whether {@code player} was born with Kingdoms' Solmeri blood ({@code Heritage.goldenBlood}: a Solmeri, or a Hollow who was
+	 * one before they were turned), which never takes a power ({@code core.HeavyBlood}). Works on both sides (the heritage is
+	 * synced to every client). False without Kingdoms.
 	 */
 	public static boolean solmeriBlood(Player player) {
-		return call("Heritage", "of", new Class<?>[] {Player.class}, null, player) instanceof Enum<?> kind && "SOLMERI".equals(kind.name());
+		return Boolean.TRUE.equals(call("Heritage", "goldenBlood", new Class<?>[] {Player.class}, false, player));
 	}
 
 	/** Whether {@code player} is attuned to ki in Kingdoms ({@code Disciplines.KI} is 1: the attuned, and monks). False without Kingdoms. */

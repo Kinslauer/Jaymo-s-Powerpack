@@ -249,7 +249,7 @@ public final class SolmeriFlight {
 
 	/** Whether {@code e} is one born to the blood, who flies by {@link #WINGS} and not by the gold. */
 	public static boolean learns(Player e) {
-		return Heritage.of(e) == Heritage.Kind.SOLMERI;
+		return Heritage.goldenBlood(e);
 	}
 
 	/** How far {@code e} has learned to fly, 0 to 1 ({@link #WINGS}). */

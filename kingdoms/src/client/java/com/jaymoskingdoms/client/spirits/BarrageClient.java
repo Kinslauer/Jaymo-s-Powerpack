@@ -210,7 +210,7 @@ public final class BarrageClient {
 		outline(graphics, cx, cy, FIST / 2 + (int)Math.round(SpiritBarrage.GOOD * CLOSE_PER_TICK), 0x55FFFFFF);
 		if (t < SpiritBarrage.LEAD_IN - SpiritBarrage.GOOD) {
 			Component ready = Component.translatable("message.jaymoskingdoms.spirit.barrage.ready");
-			graphics.text(font, ready, cx - font.width(ready) / 2, cy - FIST - 14, 0xFFFFFFFF, true);
+			graphics.text(font, ready, cx - font.width(ready) / 2, cy - FIST - 14, HudStyle.TEXT, true);
 		}
 		// your tap's timing, beside the fist
 		double age = now - tappedAt;
@@ -246,7 +246,7 @@ public final class BarrageClient {
 		}
 		Component key = SpiritKey.mapping() == null ? Component.literal("L") : SpiritKey.mapping().getTranslatedKeyMessage();
 		Component hint = Component.translatable("message.jaymoskingdoms.spirit.barrage.hint", key);
-		graphics.text(font, hint, (width - font.width(hint)) / 2, tugTop - 16, 0xFFFFFFFF, true);
+		graphics.text(font, hint, (width - font.width(hint)) / 2, tugTop - 16, HudStyle.TEXT, true);
 	}
 
 	private static int fade(int color, double age) {

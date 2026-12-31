@@ -28,7 +28,8 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Reaper:</b> a necromancer's work, or the Wither's.</li>
  * <li>Any other undead: the Pallid, the Hollow's first look.</li>
  * </ul>
- * One who is Hollow already, or an android, isn't turned again.
+ * One who is Hollow already, or an android, isn't turned again. A turned player keeps whatever power they had; one born Solmeri
+ * keeps their gold and all it does ({@link Heritage#goldenBlood}).
  */
 public final class Hollows {
 	/** The chance a kill turns one, by who killed them. */
@@ -92,7 +93,7 @@ public final class Hollows {
 		}
 		Heritage.unlock(player, Heritage.Kind.HOLLOW);
 		Heritage.RISEN.remove(player.getUUID());
-		Heritage.set(player, Heritage.Kind.HOLLOW, true);
+		Heritage.turnHollow(player);
 		HeritageVariants.set(player, turn.look());
 		// (folk who see them now see the dead walking: HollowSighting)
 		HollowSighting.rose(player);
