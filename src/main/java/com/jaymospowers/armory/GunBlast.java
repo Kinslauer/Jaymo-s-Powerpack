@@ -1,6 +1,8 @@
 package com.jaymospowers.armory;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.power.smoke.SmokeField;
+import com.jaymospowers.power.smoke.SmokeParticles;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -33,34 +35,37 @@ import org.jspecify.annotations.Nullable;
  * ({@code client/armory/guns/AnimatedGunModel}). Nothing about the shot itself changes: damage, range and reload are
  * WeaponMod's (or Arsenal's).
  * <pre>
- *   tick 0: flash, a cone of flame, a burst of thick smoke and sparks out of the muzzle
- *   then:   smoke keeps rolling out of the muzzle and drifting up, thinning, for the gun's LINGER ticks
+ *   tick 0: flash, a cone of flame, curls of smoke and sparks out of the muzzle, and a cloud ahead of it
+ *   then:   smoke keeps rolling out of the muzzle and drifting up, for the gun's LINGER ticks
  * </pre>
+ * The smoke is the pack's own ({@link SmokeField}; Andy, 2026-12-31: "can we use our volumetric smoke instead of vanilla
+ * particles?"): it rises, spreads, drifts on the wind, pools under a ceiling and parts as you move through it, and enough of it
+ * hides you like any other smoke.
  */
 public final class GunBlast {
-	/** The guns and how big their blast is: flame, thick smoke, fine smoke, sparks, smoke puffs per tick after, for how long. */
+	/** The guns and how big their blast is: flame, the cloud of smoke (blocks filled thick), curls of it, sparks, and how long it pours after. */
 	public enum Gun {
-		FLINTLOCK(14, 16, 20, 3, 2, 20, 0.9, 0.35),
-		MUSKET(22, 24, 30, 5, 2, 30, 1.6, 0.6),
-		BLUNDERBUSS(34, 36, 40, 8, 3, 40, 1.25, 0.8),
+		FLINTLOCK(14, 0.7F, 3, 3, 20, 0.9, 0.35),
+		MUSKET(22, 1.4F, 5, 5, 30, 1.6, 0.6),
+		BLUNDERBUSS(34, 2.4F, 7, 8, 40, 1.25, 0.8),
 		/** Kingdoms' musketoon, the caravan guards' hand gun: a cannonball's worth of powder. */
-		MUSKETOON(40, 44, 48, 10, 3, 50, 1.1, 0.7),
+		MUSKETOON(40, 3.0F, 8, 10, 50, 1.1, 0.7),
 		/** Kingdoms' fire cannon, the Flame Avatars' gun: blaze fire, so far more flame than smoke. */
-		FIRE_CANNON(60, 12, 18, 16, 1, 20, 1.1, 0.5),
+		FIRE_CANNON(60, 0.8F, 3, 16, 20, 1.1, 0.5),
 		/** Kingdoms' early guns: the handgonne, a pot of loose powder on a pole (more smoke than fire), and the matchlock arquebus. */
-		HANDGONNE(12, 30, 34, 6, 3, 44, 1.3, 0.75),
-		ARQUEBUS(18, 22, 28, 4, 2, 30, 1.45, 0.6);
+		HANDGONNE(12, 2.0F, 6, 6, 44, 1.3, 0.75),
+		ARQUEBUS(18, 1.3F, 5, 4, 30, 1.45, 0.6);
 
-		final int flame, thickSmoke, smoke, sparks, lingerPuffs, linger;
+		final int flame, curls, sparks, linger;
+		final float cloud;
 		/** How far ahead of the eye the muzzle is (blocks), and how wide the flame's cone (its spread per block out). */
 		final double reach, cone;
 
-		Gun(int flame, int thickSmoke, int smoke, int sparks, int lingerPuffs, int linger, double reach, double cone) {
+		Gun(int flame, float cloud, int curls, int sparks, int linger, double reach, double cone) {
 			this.flame = flame;
-			this.thickSmoke = thickSmoke;
-			this.smoke = smoke;
+			this.cloud = cloud;
+			this.curls = curls;
 			this.sparks = sparks;
-			this.lingerPuffs = lingerPuffs;
 			this.linger = linger;
 			this.reach = reach;
 			this.cone = cone;
@@ -101,25 +106,36 @@ public final class GunBlast {
 	/** How fast the flame leaves the muzzle, and the smoke (blocks per tick). */
 	static final double FLAME_SPEED = 0.35;
 	static final double SMOKE_SPEED = 0.12;
+	/** The cloud opens this far ahead of the muzzle (blocks); this share of it pours out after the shot, a puff every so many ticks. */
+	static final double CLOUD_AHEAD = 0.8;
+	static final float LINGER_SHARE = 0.4F;
+	static final int LINGER_EVERY = 5;
 	/** How far the muzzle sits out to the side of the hand holding the gun, and below the eye (blocks). */
 	static final double SIDE = 0.3;
 	static final double DROP = 0.18;
 	/** The flash's colour (ARGB). */
 	static final int FLASH_COLOUR = 0xFFFFE0A0;
 
-	/** The last shot: game time, and whether it was the main hand's gun. Synced, so the gun's model plays its fire. */
-	public record Shot(long time, boolean mainHand) {
+	/**
+	 * When each hand's gun last fired (game time, -1 never). Synced, so that gun's model plays its fire and that arm jumps; one
+	 * for each hand, as both can fire in the same tick.
+	 */
+	public record Shot(long main, long off) {
 		public static final StreamCodec<RegistryFriendlyByteBuf, Shot> STREAM_CODEC = StreamCodec.composite(
-			ByteBufCodecs.VAR_LONG, Shot::time,
-			ByteBufCodecs.BOOL, Shot::mainHand,
+			ByteBufCodecs.LONG, Shot::main,
+			ByteBufCodecs.LONG, Shot::off,
 			Shot::new);
+
+		public long time(boolean mainHand) {
+			return mainHand ? this.main : this.off;
+		}
 	}
 
 	public static final AttachmentType<Shot> SHOT = AttachmentRegistry.create(JaymosPowers.id("gun_shot"),
 		builder -> builder.syncWith(Shot.STREAM_CODEC, AttachmentSyncPredicate.all()));
 
 	/** Smoke still rolling out of a muzzle after its shot. */
-	private record Lingering(ServerLevel level, Vec3 muzzle, Vec3 dir, Gun gun, long start) {
+	private record Lingering(ServerLevel level, Vec3 muzzle, Vec3 dir, Gun gun, long start, LivingEntity shooter) {
 	}
 
 	private static final List<Lingering> LINGERING = new ArrayList<>();
@@ -147,21 +163,23 @@ public final class GunBlast {
 		if (!(shooter.level() instanceof ServerLevel level)) {
 			return;
 		}
-		shooter.setAttached(SHOT, new Shot(level.getGameTime(), hand == InteractionHand.MAIN_HAND));
+		Shot last = shooter.getAttached(SHOT);
+		shooter.setAttached(SHOT, hand == InteractionHand.MAIN_HAND ? new Shot(level.getGameTime(), last == null ? -1L : last.off())
+			: new Shot(last == null ? -1L : last.main(), level.getGameTime()));
 		Vec3 dir = shooter.getLookAngle();
 		Vec3 muzzle = muzzle(shooter, hand, dir, gun);
 		RandomSource random = level.getRandom();
 		level.sendParticles(ColorParticleOption.create(ParticleTypes.FLASH, FLASH_COLOUR), muzzle.x, muzzle.y, muzzle.z, 1, 0.0, 0.0, 0.0, 0.0);
-		level.sendParticles(ParticleTypes.EXPLOSION, muzzle.x + dir.x * 0.4, muzzle.y + dir.y * 0.4, muzzle.z + dir.z * 0.4, 1, 0.0, 0.0, 0.0, 0.0);
 		cone(level, ParticleTypes.FLAME, muzzle, dir, gun.flame, FLAME_SPEED, gun.cone, random);
 		cone(level, ParticleTypes.SMALL_FLAME, muzzle, dir, gun.flame / 2, FLAME_SPEED * 1.3, gun.cone * 0.6, random);
-		cone(level, ParticleTypes.LARGE_SMOKE, muzzle, dir, gun.thickSmoke, SMOKE_SPEED * 1.5, gun.cone * 1.4, random);
-		cone(level, ParticleTypes.SMOKE, muzzle, dir, gun.smoke, SMOKE_SPEED * 2.0, gun.cone * 1.8, random);
+		// the smoke: curls thrown out of the muzzle, and the cloud itself, a real one ({@link SmokeField}), ahead of it
+		cone(level, SmokeParticles.WISP, muzzle, dir, gun.curls, SMOKE_SPEED * 1.5, gun.cone * 1.2, random);
+		SmokeField.powder(level, muzzle.add(dir.scale(CLOUD_AHEAD)), gun.cloud * (1.0F - LINGER_SHARE), shooter);
 		cone(level, ParticleTypes.LAVA, muzzle, dir, gun.sparks, 0.0, 0.0, random);
 		// the pan's flash at the lock, by the shooter's hand
 		Vec3 pan = muzzle.subtract(dir.scale(gun.reach * 0.6));
-		level.sendParticles(ParticleTypes.SMOKE, pan.x, pan.y + 0.05, pan.z, 6, 0.05, 0.05, 0.05, 0.01);
-		LINGERING.add(new Lingering(level, muzzle, dir, gun, level.getGameTime()));
+		level.sendParticles(SmokeParticles.WISP, pan.x, pan.y + 0.05, pan.z, 1, 0.03, 0.03, 0.03, 0.01);
+		LINGERING.add(new Lingering(level, muzzle, dir, gun, level.getGameTime(), shooter));
 	}
 
 	/** Where the muzzle of a gun held in {@code hand} is: ahead of the eye, out to that hand's side, a little low. */
@@ -193,13 +211,13 @@ public final class GunBlast {
 				it.remove();
 				continue;
 			}
-			double left = 1.0 - (double) age / smoke.gun().linger;
-			int puffs = Math.max(1, (int) Math.round(smoke.gun().lingerPuffs * left));
-			Vec3 at = smoke.muzzle().add(smoke.dir().scale(0.2 + age * 0.03)).add(0.0, age * 0.02, 0.0);
-			smoke.level().sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y, at.z, puffs, 0.12, 0.08, 0.12, 0.01);
-			if (age % 4 == 0) {
-				smoke.level().sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, at.x, at.y, at.z, 0, 0.0, 1.0, 0.0, 0.02 * left);
+			if (age == 0 || age % LINGER_EVERY != 0) {
+				continue;
 			}
+			int pours = Math.max(1, smoke.gun().linger / LINGER_EVERY);
+			Vec3 at = smoke.muzzle().add(smoke.dir().scale(0.2 + age * 0.03)).add(0.0, age * 0.02, 0.0);
+			SmokeField.powder(smoke.level(), at, smoke.gun().cloud * LINGER_SHARE / pours, smoke.shooter());
+			smoke.level().sendParticles(SmokeParticles.WISP, at.x, at.y, at.z, 0, 0.0, 1.0, 0.0, 0.03 * (1.0 - (double) age / smoke.gun().linger));
 		}
 	}
 }

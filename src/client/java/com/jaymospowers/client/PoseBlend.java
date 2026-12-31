@@ -255,6 +255,7 @@ public final class PoseBlend {
 
 		/** A frame over {@code h} as it's posed now (vanilla's angles, and whatever earlier poses laid on). */
 		public Frame(HumanoidModel<?> h) {
+			settle(h);
 			read(h, this.base);
 		}
 
@@ -368,6 +369,31 @@ public final class PoseBlend {
 			return found;
 		});
 		return parts.length == 0 ? null : parts;
+	}
+
+	/**
+	 * The limbs' angles in their plain form, the same pose. Another mod's animation can leave a limb turned half way round on two
+	 * axes at once, which looks like a pitch and nothing more, with those two flipping between 180 and -180 from frame to
+	 * frame; a pose's springs, which work from these angles, then chased a whole turn each time and spun the arm.
+	 */
+	private static void settle(HumanoidModel<?> h) {
+		settle(h.rightArm);
+		settle(h.leftArm);
+		settle(h.rightLeg);
+		settle(h.leftLeg);
+	}
+
+	private static void settle(ModelPart part) {
+		if (Math.abs(part.yRot) > Mth.HALF_PI && Math.abs(part.zRot) > Mth.HALF_PI) {
+			part.xRot = turn(part.xRot + Mth.PI);
+			part.yRot = turn(Mth.PI - part.yRot);
+			part.zRot = turn(part.zRot + Mth.PI);
+		}
+	}
+
+	/** {@code angle} within half a turn of nothing. */
+	private static float turn(float angle) {
+		return angle - Mth.TWO_PI * Math.round(angle / Mth.TWO_PI);
 	}
 
 	private static void read(HumanoidModel<?> h, float[] into) {

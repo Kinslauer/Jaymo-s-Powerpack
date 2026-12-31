@@ -1,0 +1,40 @@
+# a weapon in each hand - left click the left one, right click the right one, sneak to steady; real gun smoke
+- **Left click is the left weapon, right click the right one** (Andy, 2026-12-31: "make left click fire the left weapon, and right
+  click fire the right, across all dual wield including melee"). It was turns, whichever was next.
+  - **Pistols** (`TwinGunsClient.triggers`): each button fires its own, both at once if you like. A tap that comes a moment too soon
+    is kept. An empty one clicks; the other doesn't fire for it.
+  - **Blades, and a fist weapon on each hand** (`Wield.eachHand`), in combat mode: each button swings or punches with its own hand,
+    in the air and out of a sprint too. A pair's last stroke of the string is still both blades'. With both buttons yours to pick
+    from, the third no longer crosses both. Right click with a pair out swings, so doors and chests wait until combat mode is off.
+  - F is as it was: the guard, F + left click the grab, F + right click the kick. One weapon alone is as it was too.
+  - Twin batons are one item, and right click stays their trip, cable and wheel.
+- **Sneaking is a pair of pistols' aim, and there's no other** (Andy: "when you sneak the aim tightens, but thats all you get"): both
+  come in toward the middle of the view, side by side, neither looked down. No zoom, and the crosshair stays. Their shots go half
+  way between one aimed gun's spread and the hip's, never as tight as one gun (`TwinGuns.loosened`,
+  `mixin/tacz/TaczTwinSpreadMixin`). A pair of Void Flintlocks now spreads by the same rule (`TwinGuns.scatter`); one by itself still
+  shoots dead straight. In the Far stance sneaking is also what charges a pair of them, as aiming did.
+- **Crouching with two pistols** rolls both in toward each other. In your own view TaCZ drops its crouch when aimed, so
+  ours keeps them canted. Seen from outside, both arms roll too.
+- One rule for any pair: whatever `TwinGuns.brace` counts as a gun in each hand aims, cants, spreads and kicks this way.
+- **The left hand's pistol kicks**: its shots moved neither your view nor the gun. Each gun now jumps in its own hand. Old pistols
+  jump like pistols, not rifles.
+- **Your body's own arms** no longer show in front of you beside the ones holding a gun, standing, crouched or prone.
+- **Arms that spun round** while prone (and in other eased poses): `PoseBlend` straightens out limbs another mod leaves turned half
+  way round on two axes before it works from them.
+- **From outside, both pistols show**: TaCZ draws nothing for a gun in a left hand, so the second pistol was never seen, on players
+  or anyone else (`TaczTwinLeftGunMixin`).
+- **One pistol is held in one hand on players too**: TaCZ's rifle animation was posing players whatever hold a gun asked for, so
+  only villagers and mobs had the one-handed hold (`TaczOneHandAnimMixin`). Each shot jumps the arm that fired. Reloading keeps
+  TaCZ's own animation.
+- **Each hand works by itself** (Andy, 2026-12-31: "each hand needs to be operable separately to do the new honeycomb fire"): each has
+  its own shot mark (`GunBlast.Shot`), its own reload in the Far stance (two quick shots used to leave one pistol spent), and its own
+  kick and arm. Honeycomb's and Twosome Time's shots now kick the pistol that fired; before, neither moved.
+- **Honeycomb crosses the pistols** in your own view, and from outside the arms cross where they used to spread.
+- **Four pistols** (Andy: "fire the four shots all at different targets with the twosome time like ability, or let them all into
+  one target"): locked on, each shot turns you on a foe that hasn't had one yet; it used to go back and forth between two. Sneak
+  (with one pistol, hold aim) to put them all into the one you're locked onto. With one in each hand, each hand draws its own next
+  one, so the other can fire meanwhile. Anyone can, Arsenal or not.
+- **Gun smoke is our own volumetric smoke** (Andy: "can we use our volumetric smoke instead of vanilla particles?"): it rises, spreads,
+  drifts on the wind, pools under a ceiling and parts as you walk through it (`SmokeField.powder`). Every old gun, by its powder: a
+  flintlock leaves a wisp, a musketoon a bank. Enough of it hides you from mobs, as any smoke does. The flame, flash and sparks are
+  as they were. Far fewer particles a shot: a musket's went from 54 smoke particles, and more every tick after, to 5.

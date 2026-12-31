@@ -2,6 +2,7 @@ package com.jaymospowers.client.armory;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.armory.TaczGuns;
+import com.jaymospowers.armory.TwinGuns;
 import com.jaymospowers.core.Crawl;
 import com.jaymospowers.core.Kneel;
 import com.jaymospowers.power.chrono.future.FutureGuns;
@@ -77,6 +78,9 @@ public final class GunHandling {
 	private static float swayYaw, swayPitch, swayYawBefore, swayPitchBefore, tilt, tiltBefore;
 	private static float breath, breathBefore, tuck, tuckBefore, kick, kickBefore;
 	private static int winded, kickKind = FutureGuns.KIND_RIFLE;
+	/** The left hand's pistol of two has its own jump, and each its own kind of it. */
+	private static float offKick, offKickBefore;
+	private static int mainJump = FutureGuns.KIND_RIFLE, offJump = FutureGuns.KIND_PISTOL;
 	private static float lastYRot, lastXRot;
 	private static long lastZoom;
 	/** (ad_scopesway) The drift laid on your aim last tick (degrees), taken off again before the new one goes on. */
@@ -118,6 +122,8 @@ public final class GunHandling {
 		listen("com.tacz.guns.api.event.common.GunFireEvent", event -> {
 			if (local(event)) {
 				shot();
+			} else {
+				seenFiring(event);
 			}
 		});
 	}
@@ -164,11 +170,86 @@ public final class GunHandling {
 	/** Your shot: the gun jumps, and a new view kick starts. */
 	private static void shot() {
 		LocalPlayer player = Minecraft.getInstance().player;
-		int kind = player == null ? -1 : FutureGuns.kindOf(player.getMainHandItem());
-		kickKind = kind < 0 ? FutureGuns.KIND_RIFLE : kind;
+		if (player != null) {
+			TaczOneHand.fired(player, false);
+			TwinGunsClient.mine(false);
+		}
+		kickKind = mainJump = player == null ? FutureGuns.KIND_RIFLE : kind(player.getMainHandItem());
 		kick = 1.0F;
 		peakPitch = 0.0;
 		peakYaw = 0.0;
+	}
+
+	/** The kind of {@code gun} for its kick: the future's as listed, any other pistol a pistol, the rest a rifle's. */
+	private static int kind(ItemStack gun) {
+		int kind = FutureGuns.kindOf(gun);
+		return kind >= 0 ? kind : TwinGuns.pistol(gun) ? FutureGuns.KIND_PISTOL : FutureGuns.KIND_RIFLE;
+	}
+
+	/** A shot of yours you didn't ask for (Honeycomb's): the gun in that hand jumps, your view stays put. */
+	static void jumped(ItemStack gun, boolean off) {
+		if (off) {
+			offJump = kind(gun);
+			offKick = 1.0F;
+		} else {
+			mainJump = kind(gun);
+			kick = 1.0F;
+		}
+	}
+
+	/** Someone else's shot, as TaCZ tells your side of it (a player's brace is told hand by hand: {@link TwinGunsClient}). */
+	private static void seenFiring(Object event) {
+		try {
+			if (event.getClass().getMethod("getShooter").invoke(event) instanceof net.minecraft.world.entity.LivingEntity shooter
+				&& shooter.level().isClientSide() && !TwinGunsClient.told(shooter)) {
+				TaczOneHand.fired(shooter, null);
+			}
+		} catch (ReflectiveOperationException e) {
+			// their arm keeps still
+		}
+	}
+
+	private static boolean lookedKick;
+	private static @Nullable Method kickView;
+	private static java.lang.reflect.@Nullable Constructor<?> fireEvent;
+	private static @Nullable Object clientSide;
+
+	/**
+	 * The left hand's pistol of two fired ({@link TwinGunsClient}). TaCZ only kicks the view for the main hand's, on its own fire
+	 * event, which this shot doesn't raise on your side: its view kick is started here for it (along the main pistol's curve).
+	 */
+	static void offShot(LocalPlayer player, ItemStack gun) {
+		TaczOneHand.fired(player, true);
+		TwinGunsClient.mine(true);
+		kickKind = offJump = kind(gun);
+		offKick = 1.0F;
+		peakPitch = 0.0;
+		peakYaw = 0.0;
+		try {
+			if (!lookedKick) {
+				lookedKick = true;
+				Class<?> event = Class.forName("com.tacz.guns.api.event.common.GunFireEvent");
+				Class<?> side = event.getMethod("getLogicalSide").getReturnType();
+				clientSide = side.getField("CLIENT").get(null);
+				fireEvent = event.getConstructor(net.minecraft.world.entity.LivingEntity.class, ItemStack.class, side);
+				kickView = Class.forName("com.tacz.guns.client.event.CameraSetupEvent").getMethod("initialCameraRecoil", event);
+			}
+			if (kickView != null && fireEvent != null) {
+				kickView.invoke(null, fireEvent.newInstance(player, gun, clientSide));
+			}
+		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+			JaymosPowers.LOGGER.debug("Couldn't kick the view for the left hand's pistol: {}", e.toString());
+		}
+	}
+
+	/** One of two pistols jumps in its own hand ({@link TwinGunsView#hold}). */
+	static void jump(PoseStack poseStack, boolean off, float pt) {
+		float k = off ? Mth.lerp(pt, offKickBefore, offKick) : Mth.lerp(pt, kickBefore, kick);
+		if (k > 0.0F) {
+			int kind = off ? offJump : mainJump;
+			poseStack.translate(0.0F, 0.0F, KICK_BACK[kind] * k * k);
+			pivot(poseStack, KICK_UP[kind] * k * k);
+		}
 	}
 
 	private static net.minecraft.world.item.@Nullable Item gunItem;
@@ -188,6 +269,7 @@ public final class GunHandling {
 		breathBefore = breath;
 		tuckBefore = tuck;
 		kickBefore = kick;
+		offKickBefore = offKick;
 		if (player == null || minecraft.isPaused()) {
 			return;
 		}
@@ -195,6 +277,7 @@ public final class GunHandling {
 		lastYRot = player.getYRot();
 		lastXRot = player.getXRot();
 		kick = Math.max(0.0F, kick - 1.0F / KICK_TICKS);
+		offKick = Math.max(0.0F, offKick - 1.0F / KICK_TICKS);
 		if (!holdingGun(player)) {
 			swayYaw = swayPitch = tilt = tuck = 0.0F;
 			return;
@@ -251,9 +334,10 @@ public final class GunHandling {
 		poseStack.rotateDegrees(Axis.YP, yaw);
 		poseStack.rotateDegrees(Axis.XP, pitch);
 		poseStack.rotateDegrees(Axis.ZP, -roll);
-		if (k > 0.0F) {
-			poseStack.translate(0.0F, 0.0F, KICK_BACK[kickKind] * k);
-			pivot(poseStack, KICK_UP[kickKind] * k);
+		// (one in each hand jump each by itself: TwinGunsView)
+		if (k > 0.0F && !TwinGuns.brace(player)) {
+			poseStack.translate(0.0F, 0.0F, KICK_BACK[mainJump] * k);
+			pivot(poseStack, KICK_UP[mainJump] * k);
 		}
 		if (t > 0.0F) {
 			poseStack.translate(0.0F, -TUCK_DOWN * t, TUCK_BACK * t);

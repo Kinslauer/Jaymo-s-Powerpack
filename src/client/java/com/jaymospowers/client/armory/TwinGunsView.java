@@ -2,12 +2,16 @@ package com.jaymospowers.client.armory;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.armory.TwinGuns;
+import com.jaymospowers.power.arsenal.ArsenalFarMoves;
+import com.jaymospowers.core.Kneel;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Optional;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -25,8 +29,22 @@ import org.jspecify.annotations.Nullable;
  * for every gun as well: the left hand's own are put in their place meanwhile, and the right hand's put back after.
  */
 public final class TwinGunsView {
-	/** While you aim, the right pistol comes to the middle of the view; the left one stays this far left of it and below it (blocks). */
-	private static final float AIM_LEFT = 0.30F, AIM_DOWN = 0.05F;
+	/**
+	 * Aimed, TaCZ brings a gun's sights to the middle of the view; each of the two stays this far out to its own side of that and
+	 * below it (blocks), so neither's sights are looked down.
+	 */
+	private static final float AIM_OUT = 0.13F, AIM_DOWN = 0.05F;
+	/**
+	 * Crouching, each is rolled in toward the other. From the hip that's TaCZ's own crouch ({@link #tick} gives the left one the
+	 * same), which it drops as you aim: then this roll takes over (degrees), eased over about this many ticks.
+	 */
+	static final float CANT = 28.0F, CANT_TICKS = 4.0F;
+	private static float cant, cantBefore;
+	/** Honeycomb: the grips come in this far (blocks), turned in this much (degrees), one over the other (blocks), over this many ticks. */
+	static final float CROSS_IN = 0.08F, CROSS_TURN = 24.0F, CROSS_OVER = 0.03F, CROSS_TICKS = 3.0F;
+	private static float cross, crossBefore;
+	/** The pose was pushed for the gun being drawn ({@link #hold}). */
+	private static boolean held;
 
 	/** The left pistol's own copy of its look, the shared one it was made from, and whether that failed. */
 	private static @Nullable Object copy;
@@ -132,8 +150,107 @@ public final class TwinGunsView {
 		}
 	}
 
-	/** The left hand's pistol fired: it kicks, shakes and flashes by itself. */
-	static void fired() {
+	/** Each tick with one in each hand (or not: they come level at once). */
+	static void tick(LocalPlayer player, boolean brace) {
+		cantBefore = cant;
+		boolean low = brace && !player.isVisuallySwimming() && (player.isCrouching() || Kneel.crouched(player));
+		crossBefore = cross;
+		cross = !brace ? 0.0F : Mth.clamp(cross + (ArsenalFarMoves.pose(player) == ArsenalFarMoves.HONEYCOMB ? 1.0F : -1.0F) / CROSS_TICKS, 0.0F, 1.0F);
+		cant = !brace ? 0.0F : Mth.clamp(cant + (low ? 1.0F : -1.0F) / CANT_TICKS, 0.0F, 1.0F);
+		// the left one's own animations are told how you're moving, as TaCZ tells the right one's each tick
+		if (!brace || copy == null || stateMachine == null || trigger == null) {
+			return;
+		}
+		try {
+			Object machine = stateMachine.invoke(copy);
+			if (machine != null && Boolean.TRUE.equals(initialized.invoke(machine))) {
+				boolean slow = player.isMovingSlowly();
+				trigger.invoke(machine, !slow && player.isSprinting() ? "run"
+					: !slow && player.input.getMoveVector().length() > 0.0F ? "walk" : "idle");
+			}
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			// it holds still
+		}
+	}
+
+	/**
+	 * Right before either pistol is drawn: in toward the middle as you aim, canted as you crouch, and its own shot's jump. The left
+	 * one's pose is already mirrored, so all of it goes the other way for that one.
+	 */
+	public static void hold(LocalPlayer player, PoseStack pose, float partialTick) {
+		held = TwinGuns.brace(player);
+		if (!held) {
+			return;
+		}
+		pose.pushPose();
+		float aim = 0.0F;
+		if (aiming != null && operatorOf != null) {
+			try {
+				aim = (float) aiming.invoke(operatorOf.invoke(null, player), partialTick);
+			} catch (ReflectiveOperationException | RuntimeException e) {
+				// held as from the hip
+			}
+		}
+		pose.translate(AIM_OUT * aim, -AIM_DOWN * aim, 0.0F);
+		float x0 = Mth.lerp(partialTick, crossBefore, cross);
+		if (x0 > 0.0F) {
+			x0 = x0 * x0 * (3.0F - 2.0F * x0);
+			pose.translate(-CROSS_IN * (1.0F - aim) * x0, (drawing ? -CROSS_OVER : CROSS_OVER) * x0, 0.0F);
+			float x = GunHandling.GRIP_X * (1.0F - aim);
+			pose.translate(x, GunHandling.GRIP_Y, GunHandling.GRIP_Z);
+			pose.rotateDegrees(Axis.YP, CROSS_TURN * x0);
+			pose.translate(-x, -GunHandling.GRIP_Y, -GunHandling.GRIP_Z);
+		}
+		GunHandling.jump(pose, drawing, partialTick);
+		float c = Mth.lerp(partialTick, cantBefore, cant) * aim;
+		if (c > 0.0F) {
+			c = c * c * (3.0F - 2.0F * c);
+			// (about its grip: out to the side from the hip, near the middle aimed)
+			float x = GunHandling.GRIP_X * (1.0F - aim), y = GunHandling.GRIP_Y;
+			pose.translate(x, y, 0.0F);
+			pose.rotateDegrees(Axis.ZP, CANT * c);
+			pose.translate(-x, -y, 0.0F);
+		}
+	}
+
+	/** The pistol {@link #hold} was for has been drawn. */
+	public static void letGo(PoseStack pose) {
+		if (held) {
+			held = false;
+			pose.popPose();
+		}
+	}
+
+	/** The left hand's pistol fired: it kicks, shakes and flashes by itself, and your view with it. */
+	static void fired(LocalPlayer player, ItemStack gun) {
+		GunHandling.offShot(player, gun);
+		leftFires();
+	}
+
+	/** A shot of yours the server made with one hand (Honeycomb's): that gun kicks and flashes, your view stays put. */
+	static void firedForYou(ItemStack gun, boolean off) {
+		GunHandling.jumped(gun, off);
+		if (off) {
+			leftFires();
+			return;
+		}
+		if (shot == null || getGunDisplay == null) {
+			return;
+		}
+		try {
+			Object now = ((Optional<?>) getGunDisplay.invoke(null, gun)).orElse(null);
+			Object machine = now == null ? null : stateMachine.invoke(now);
+			if (machine != null && Boolean.TRUE.equals(initialized.invoke(machine))) {
+				trigger.invoke(machine, "shoot");
+			}
+			onShoot.invoke(null);
+			shot[0].set(null, System.currentTimeMillis());
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			// a shot with no kick
+		}
+	}
+
+	private static void leftFires() {
 		if (copy == null || shot == null) {
 			return;
 		}
@@ -182,8 +299,6 @@ public final class TwinGunsView {
 				tryInit.invoke(renderer, gun, player, partialTick);
 			}
 			right = trade(leftShot);
-			float aim = (float) aiming.invoke(operatorOf.invoke(null, player), partialTick);
-			pose.translate(-AIM_LEFT * aim, -AIM_DOWN * aim, 0.0F);
 			pose.scale(-1.0F, 1.0F, 1.0F);
 			renderFirstPerson.invoke(renderer, player, gun, ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, pose, buffers, light, partialTick);
 		} catch (ReflectiveOperationException | RuntimeException e) {

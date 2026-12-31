@@ -665,8 +665,8 @@ public final class TaczFlintlocks {
 						if (gun != null && !early(held)) {
 							// out of the hand it was fired from (the off hand's pistol of a brace: TwinGuns)
 							GunBlast.fired(who, TwinGuns.shotHand(), gun);
-							if (gun == GunBlast.Gun.FLINTLOCK && who instanceof ServerPlayer player && TwinGuns.shotHand() == InteractionHand.MAIN_HAND) {
-								FlintlockString.fired(player);
+							if (gun == GunBlast.Gun.FLINTLOCK && who instanceof ServerPlayer player) {
+								FlintlockString.fired(player, TwinGuns.shotHand());
 							}
 						}
 					}

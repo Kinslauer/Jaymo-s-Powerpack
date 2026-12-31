@@ -51,14 +51,23 @@ public final class Strings {
 		return step != FINISH && FightModules.STEERING && direction >= W && direction <= S;
 	}
 
-	/** Which hands throw the stroke at {@code number} of {@code body}'s string: a pair's take turns, and both at once cross on the third and sweep on the last. */
-	static byte hands(LivingEntity body, Style style, int number, int direction) {
+	/**
+	 * Which hands throw the stroke at {@code number} of {@code body}'s string: the hand {@code asked} for by its own button, with
+	 * both sweeping on the last. With none asked for ({@link Wield#ANY}) a pair's take turns, and both cross on the third too.
+	 */
+	static byte hands(LivingEntity body, Style style, int number, int direction, byte asked) {
 		if (!Wield.pair(body)) {
 			return Wield.MAIN;
 		}
 		int step = step(body, number);
 		boolean picked = steered(step, direction) || body instanceof ServerPlayer player && row(player, style, body.getMainHandItem()).get(place(step, direction)) >= 0;
-		return Wield.together(body, style, step, picked) != null ? Wield.BOTH : number % 2 == 0 ? Wield.OFF : Wield.MAIN;
+		return Wield.together(body, style, step, picked || alone(step, asked)) != null ? Wield.BOTH
+			: asked != Wield.ANY ? asked : number % 2 == 0 ? Wield.OFF : Wield.MAIN;
+	}
+
+	/** Whether a stroke is one hand's because its own button asked for it. */
+	private static boolean alone(int step, byte asked) {
+		return asked != Wield.ANY && step != FINISH;
 	}
 
 	static int place(int number, int direction) {
@@ -81,14 +90,18 @@ public final class Strings {
 	}
 
 	static Move choose(LivingEntity body, Style style, int number, int direction) {
+		return choose(body, style, number, direction, Wield.ANY);
+	}
+
+	static Move choose(LivingEntity body, Style style, int number, int direction, byte asked) {
 		number = step(body, number);
 		if (style == Style.FIST) {
-			return Fists.choose(body, number, direction);
+			return Fists.by(Fists.choose(body, number, direction), asked);
 		}
 		int slot = place(number, direction);
 		int pick = body instanceof ServerPlayer player ? row(player, style, body.getMainHandItem()).get(slot) : NONE;
 		if (pick < 0) {
-			Move together = Wield.together(body, style, number, steered(number, direction));
+			Move together = Wield.together(body, style, number, steered(number, direction) || alone(number, asked));
 			if (together != null) {
 				return together;
 			}

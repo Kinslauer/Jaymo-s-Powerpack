@@ -5,6 +5,7 @@ import com.jaymospowers.fight.FightModules;
 import com.jaymospowers.fight.Fists;
 import com.jaymospowers.fight.Style;
 import com.jaymospowers.fight.Swing;
+import com.jaymospowers.fight.Wield;
 import com.jaymospowers.gear.Greatsword;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
@@ -26,6 +27,8 @@ public final class SwingClient {
 
 	/** The attack button is down on a click that was a swing, and the server hasn't heard it come up. */
 	private static boolean down;
+	/** That click was the use button's (a pair's right hand), not the attack button's; and the use button is still down on one. */
+	private static boolean byUse, useHeld;
 
 	private SwingClient() {
 	}
@@ -72,10 +75,10 @@ public final class SwingClient {
 	/** A left click with a weapon, or into a raised shield: true if it was the new core's (and vanilla's attack is skipped). */
 	public static boolean attack(Minecraft client) {
 		if (GuardClient.bashClaim(client)) {
-			ClientPlayNetworking.send(new Swing.Press(com.jaymospowers.fight.Strings.NONE));
+			ClientPlayNetworking.send(new Swing.Press(com.jaymospowers.fight.Strings.NONE, Wield.ANY));
 			return true;
 		}
-		return (shoots(client) || claims(client) && Fists.style(client.player) != Style.FIST) && press(client);
+		return (shoots(client) || claims(client) && Fists.style(client.player) != Style.FIST) && press(client, false);
 	}
 
 	/** Whether a click now looses an arrow, out of the bow's aimed stance. */
@@ -85,25 +88,33 @@ public final class SwingClient {
 
 	/** A left click with bare hands that nothing else took: true if it was a punch. */
 	public static boolean punch(Minecraft client) {
-		return claims(client) && Fists.style(client.player) == Style.FIST && press(client);
+		return claims(client) && Fists.style(client.player) == Style.FIST && press(client, false);
 	}
 
-	private static boolean press(Minecraft client) {
+	/** With a weapon in each hand the attack button is the left one's and the use button the right one's, whichever is the main hand. */
+	private static byte hand(LocalPlayer player, boolean use) {
+		return !Wield.eachHand(player) ? Wield.ANY
+			: use == (player.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT) ? Wield.MAIN : Wield.OFF;
+	}
+
+	private static boolean press(Minecraft client, boolean use) {
 		var keys = client.options;
 		int direction = com.jaymospowers.fight.Strings.direction(keys.keyUp.isDown(), keys.keyDown.isDown(), keys.keyLeft.isDown(), keys.keyRight.isDown());
-		ClientPlayNetworking.send(new Swing.Press(direction));
+		ClientPlayNetworking.send(new Swing.Press(direction, hand(client.player, use)));
 		down = true;
+		byUse = use;
 		return true;
 	}
 
 	/** Lets the held blow go when the button comes up, or when something else of yours has taken the hold. */
 	private static void tick(Minecraft client) {
+		useHeld &= client.options.keyUse.isDown();
 		if (!down) {
 			return;
 		}
 		if (client.player == null) {
 			down = false;
-		} else if (!client.options.keyAttack.isDown() || client.gui.screen() != null || elsewhere()) {
+		} else if (!(byUse ? client.options.keyUse : client.options.keyAttack).isDown() || client.gui.screen() != null || elsewhere()) {
 			down = false;
 			ClientPlayNetworking.send(new Swing.Release());
 		}
@@ -121,7 +132,10 @@ public final class SwingClient {
 		return claims(client) || shoots(client) || GuardClient.bashClaim(client);
 	}
 
-	/** A right click: true if it picked up a dropped greatsword you were looking at. The guard is the guard key's ({@link GuardKeyClient}). */
+	/**
+	 * A right click: true if it picked up a dropped greatsword you were looking at, or was the right hand's swing with a weapon in
+	 * each hand. Held, it's one swing. The guard is the guard key's ({@link GuardKeyClient}).
+	 */
 	public static boolean use(Minecraft client) {
 		LocalPlayer player = client.player;
 		if (!FightModules.SWINGS || player == null || client.level == null || player.isSpectator()) {
@@ -129,7 +143,14 @@ public final class SwingClient {
 		}
 		ItemEntity item = aimed(client, player);
 		if (item == null) {
-			return false;
+			if (!claims(client) || !Wield.eachHand(player)) {
+				return false;
+			}
+			if (!useHeld) {
+				useHeld = true;
+				press(client, true);
+			}
+			return true;
 		}
 		ClientPlayNetworking.send(new Greatsword.Pick(item.getId()));
 		return true;
