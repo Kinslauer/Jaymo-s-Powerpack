@@ -42,13 +42,13 @@ PROJECT = Path(__file__).resolve().parent.parent
 TEXTURES = PROJECT / "src" / "main" / "resources" / "assets" / "jaymospowers" / "textures" / "entity"
 JAVA = PROJECT / "src" / "client" / "java" / "com" / "jaymospowers" / "client" / "power" / "web" / "WebHulkMesh.java"
 
-TEX_W, TEX_H = 256, 128
+TEX_W, TEX_H = 256, 160
 
-BLACK = (16, 16, 21)
-DEEP = (8, 8, 11)
-SHEEN = (70, 84, 108)
-TEAL = (52, 96, 112)
-VEIN = (44, 38, 64)
+BLACK = (14, 14, 19)
+DEEP = (6, 6, 9)
+SHEEN = (78, 96, 126)
+TEAL = (56, 110, 132)
+VEIN = (48, 38, 76)
 EYE_WHITE = (240, 240, 246)
 EYE_EDGE = (186, 190, 204)
 BONE = (226, 222, 206)
@@ -125,42 +125,48 @@ LEG = 12 + LEG_LIFT
 # back, down the legs, the head swallowed last and its jaws closing over it
 CHEST, ARMS, FOREARMS, SHOULDERS, THIGHS, SHINS, FEET, HEAD, JAWS = range(9)
 
-# ---- the torso (pivot at the neck): a deep ribcage under heavy pecs, lats flaring out of the back, a thick waist and
-# pelvis, the traps humped up behind the head. Every mass grows from the spine. ----
-mass("body", "core", (0, 4.5, 0), (14, 9, 8), "goo", CHEST, 2, 1)
+# ---- the torso (pivot at the neck): a deep, broad V-tapered ribcage under heavy pecs, flaring lats, a tighter
+# athletic waist and pelvis, high arched traps wrapping into the neck, and a spine ridge down the back. ----
+mass("body", "core", (0, 4.0, 0), (15, 8, 8), "goo", CHEST, 2, 1)
 for side, sx in (("r", 1), ("l", -1)):
-    mass("body", "pec_" + side, (-3.5 * sx, 4, -4), (7, 6, 3), "pec", CHEST, 1)
-    mass("body", "lat_" + side, (-7 * sx, 5.5, 0.5), (5, 8, 7), "goo", FOREARMS, 2)
-mass("body", "waist", (0, 10.5, 0), (10, 5, 7), "goo", ARMS, 1)
-mass("body", "abs", (0, 10, -3), (8, 6, 2), "abs", ARMS, 1)
-mass("body", "back", (0, 5, 3.5), (12, 9, 3), "back", FOREARMS, 1)
-mass("body", "hips", (0, 13.5, 0.5), (11, 4, 7), "goo", SHOULDERS, 1)
-mass("body", "traps", (0, -0.5, 1.5), (13, 5, 6), "goo", SHOULDERS, 2, 1)
+    mass("body", "pec_" + side, (-4.0 * sx, 3.5, -4.3), (7, 6, 3), "pec", CHEST, 1)
+    mass("body", "lat_" + side, (-7.5 * sx, 5.2, 0.8), (5, 8, 7), "goo", FOREARMS, 2)
+mass("body", "waist", (0, 10.2, 0.2), (9, 5, 6), "goo", ARMS, 1)
+mass("body", "abs", (0, 9.8, -2.8), (7, 6, 2), "abs", ARMS, 1)
+mass("body", "back", (0, 4.6, 3.8), (13, 9, 3), "back", FOREARMS, 1)
+mass("body", "spine_u", (0, 3.0, 5.3), (3, 5, 2), "goo", SHOULDERS, 1)
+mass("body", "spine_l", (0, 8.2, 4.4), (3, 5, 2), "goo", SHOULDERS, 1)
+mass("body", "hips", (0, 13.5, 0.4), (10, 4, 7), "goo", SHOULDERS, 1)
+mass("body", "traps", (0, -1.2, 1.4), (14, 6, 7), "goo", SHOULDERS, 2, 1)
 
-# ---- the arms (right: pivot at the shoulder; the left is the mirror): great round shoulders, a thick upper arm with
-# the bicep swelling out of it, heavy forearms, big fists; bone spurs breaking out along the outside of each forearm ----
+# ---- the arms (right: pivot at the shoulder; the left is the mirror): huge rounded deltoid shoulders, thick upper arm
+# with bicep and tricep mass, heavy forearms, big clawed fists, and jagged bone/chitin spurs along the outer forearm ----
 for side, part, sx in (("r", "right_arm", 1), ("l", "left_arm", -1)):
-    mass(part, "shoulder", (-1 * sx, -1, 0), (9, 8, 9), "goo", SHOULDERS, 2, 1, pivot=(0, -1, 0))
-    mass(part, "upper", (-0.5 * sx, 6, 0), (7, 8, 7), "goo", ARMS, 1)
-    mass(part, "bicep", (-0.5 * sx, 5.5, -3), (5, 5, 3), "goo", ARMS, 1, pivot=(0, 3, 0))
-    mass(part, "fore", (-0.5 * sx, 12.5, -0.5), (8, 7, 8), "fore", FOREARMS, 2, 1)
-    mass(part, "wrist", (-0.5 * sx, 16, -0.5), (6, 2, 6), "goo", FOREARMS, 1)
-    mass(part, "fist", (-0.5 * sx, 18.5, -0.5), (7, 5, 7), "goo", SHOULDERS, 1)
-    plain(part, "knuckles", (-3.5 if sx > 0 else -2.5, 16.5, -4.75), (6, 3, 1), "knuckle", (0, 17, -4), FEET)
-    for i, (y, h) in enumerate(((10, 2), (12.5, 2), (14.5, 1))):
-        z = (-1.5, 0, -1)[i]
-        plain(part, "spur%d" % i, (-5.25 if sx > 0 else 4.25, y, z), (1, h, 1), "bone", (-4 * sx, 12, 0), FEET)
+    mass(part, "shoulder", (-1.2 * sx, -1.2, 0), (10, 8, 9), "goo", SHOULDERS, 2, 1, pivot=(0, -1, 0))
+    mass(part, "upper", (-0.6 * sx, 5.8, 0), (7, 8, 7), "goo", ARMS, 1)
+    mass(part, "bicep", (-0.6 * sx, 5.2, -3.2), (5, 5, 3), "goo", ARMS, 1, pivot=(0, 3, 0))
+    mass(part, "tricep", (-0.6 * sx, 5.5, 3.0), (5, 5, 2), "goo", ARMS, 1, pivot=(0, 3, 0))
+    mass(part, "fore", (-0.6 * sx, 12.2, -0.5), (8, 7, 8), "fore", FOREARMS, 2, 1)
+    mass(part, "wrist", (-0.6 * sx, 16.0, -0.5), (6, 2, 6), "goo", FOREARMS, 1)
+    mass(part, "fist", (-0.6 * sx, 18.4, -0.5), (7, 5, 7), "goo", SHOULDERS, 1)
+    plain(part, "knuckles", (-3.6 if sx > 0 else -2.4, 16.4, -4.75), (6, 3, 1), "knuckle", (0, 17, -4), FEET)
+    for i, x in enumerate((-3.2, -1.0, 1.2)):
+        cx = x if sx > 0 else -x - 1
+        plain(part, "claw%d" % i, (cx, 20.6, -4.2), (1, 2, 1), "bone", (0, 20, -4), FEET)
+    for i, (y, h) in enumerate(((9.5, 3), (12.2, 2), (14.4, 2))):
+        z = (-1.6, 0.2, -0.8)[i]
+        plain(part, "spur%d" % i, (-5.4 if sx > 0 else 4.4, y, z), (1, h, 1), "bone", (-4 * sx, 12, 0), FEET)
 
 # ---- the legs (pivot at the hip, LEG long): thighs like tree trunks with the quads bulging over the knee, a heavy
 # calf behind the shin, broad feet with clawed toes ----
 for side, part, sx in (("r", "right_leg", 1), ("l", "left_leg", -1)):
     mass(part, "thigh", (0, 3, 0), (9, 9, 8), "goo", THIGHS, 2, 1, pivot=(0, 0, 0))
-    mass(part, "quad", (0, 5.5, -3.5), (6, 5, 2), "goo", THIGHS, 1, pivot=(0, 3, 0))
-    mass(part, "calf", (0, 10.5, 0.5), (7, 6, 7), "goo", SHINS, 1, pivot=(0, 8, 0))
+    mass(part, "quad", (0, 5.2, -3.7), (6, 6, 2), "goo", THIGHS, 1, pivot=(0, 3, 0))
+    mass(part, "calf", (0, 10.2, 0.8), (7, 6, 7), "goo", SHINS, 1, pivot=(0, 8, 0))
     mass(part, "shin", (0, 11.5, -1), (5, 7, 5), "goo", SHINS, 1, pivot=(0, 8, 0))
     mass(part, "foot", (0, LEG - 1, -1.5), (8, 2, 8), "foot", FEET, 1)
     for i, x in enumerate((-3, -0.5, 2)):
-        plain(part, "toe%d" % i, (x if sx > 0 else -x - 1, LEG - 1, -6.5), (1, 1, 2), "bone", (0, LEG - 1, -5), FEET)
+        plain(part, "toe%d" % i, (x if sx > 0 else -x - 1, LEG - 1, -7.2), (1, 1, 3), "bone", (0, LEG - 1, -5), FEET)
 
 # ---- the head (pivot at the neck; it grows up from it): the face (the skull's front, its big eyes), the cranium
 # swelling round and out at the back, a heavy muzzle, a hinged jaw, fangs, a red throat ----
@@ -192,7 +198,7 @@ PART_PIVOTS = {
 ELBOW = (0, 9.5, 2)
 KNEE = (0, 8.5, -2.5)
 HINGES = {"right_arm": ("elbow", ELBOW), "left_arm": ("elbow", ELBOW), "right_leg": ("knee", KNEE), "left_leg": ("knee", KNEE)}
-LOWER = {"fore", "wrist", "fist", "knuckles", "spur0", "spur1", "spur2", "calf", "shin", "foot", "toe0", "toe1", "toe2"}
+LOWER = {"fore", "wrist", "fist", "knuckles", "claw0", "claw1", "claw2", "spur0", "spur1", "spur2", "calf", "shin", "foot", "toe0", "toe1", "toe2"}
 
 
 def hinge(m):
@@ -405,13 +411,13 @@ def goo_shade(b, name, xx, yy, rnd):
     # how far out toward the mass's rim the texel is (1 the middle of a face, more toward the edges and corners)
     r = sum(abs(c) ** ROUNDNESS for c in q) ** (1.0 / ROUNDNESS)
     tuck = max(0.0, min(1.0, (r - 1.04) / 0.22))
-    c = lerp(DEEP, BLACK, 0.55 + 0.45 * lit * (1.0 - 0.6 * tuck) + rnd.random() * 0.1)
-    # the wet sheen: a soft highlight where the mass faces the light, sharp in its middle
-    gloss = lit ** 3 * (1.0 - tuck)
-    c = lerp(c, SHEEN, 0.6 * gloss)
+    c = lerp(DEEP, BLACK, 0.45 + 0.55 * lit * (1.0 - 0.68 * tuck) + rnd.random() * 0.08)
+    # the wet sheen: a soft highlight where the mass faces the light, crisp specular along upper curves
+    gloss = (lit ** 2.6) * (1.0 - tuck)
+    c = lerp(c, SHEEN, 0.72 * gloss)
     # the strain's rim along the mass's upper edges
-    rim = max(0.0, 1.0 - abs(r - 1.12) / 0.05) * max(0.0, -n[1] + 0.2)
-    c = lerp(c, TEAL, 0.2 * min(1.0, rim))
+    rim = max(0.0, 1.0 - abs(r - 1.11) / 0.06) * max(0.0, -n[1] + 0.25)
+    c = lerp(c, TEAL, 0.30 * min(1.0, rim))
     return c
 
 

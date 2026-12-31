@@ -73,7 +73,7 @@ public final class FireVolleys {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register(FireVolleys::afterDamage);
 	}
 
-	private static boolean has(ServerPlayer player, String node) {
+	static boolean has(ServerPlayer player, String node) {
 		return ClassTrees.has(player, node) > 0 && SorcererElements.learnable(player, node);
 	}
 

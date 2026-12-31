@@ -190,7 +190,7 @@ public final class Deck {
 		return this.masts;
 	}
 
-	static long cell(Vec3 p) {
+	public static long cell(Vec3 p) {
 		return BlockPos.asLong(Mth.floor(p.x + 0.5), Mth.floor(p.y + 0.01), Mth.floor(p.z + 0.5));
 	}
 

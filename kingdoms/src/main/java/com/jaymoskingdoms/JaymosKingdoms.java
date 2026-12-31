@@ -1056,6 +1056,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		HighCitadels.register();
 		CastleCourts.register();
 		ShutSky.register();
+		ShellWreck.register();
+		ShellPrisoners.register();
+		ShellDeep.register();
 		CourtWitch.register();
 		PinkCastle.register();
 		// the far places: their people, the seven realms in them, the rulers' meeting, and the ways there
@@ -2070,6 +2073,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		JoinHush.register();
 		AshRot.register();
 		ArtKeys.register();
+		// each ability by itself on the skill bar (after everything it calls)
+		BarAbilities.register();
 		// Hunter's Road 10: the Hunter's signs
 		HunterSigns.register();
 		// the Cleric's medallion board (the medallion key and the number keys as its marks)

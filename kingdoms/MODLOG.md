@@ -32794,3 +32794,27 @@ Andy's Pangaea picks, 2026-12-31, while a world falls on the Overworld.
   the three smudges that turn are.
 - Charts, stardust and Maw dust are sold as before. `SkyWatchers`, `SkyWord`. Needs this Powers; with an older one it's as it was.
 - Built; not played.
+
+## 0.28.4 (2026-12-31): every ability can go on the skill bar by itself (#4578)
+
+- Andy: "Is J the only way to use sorcery? All player abilities from classes heritage or otherwise should be able to put on the skillbar". One key often hides several things, so each of them is now an entry of its own. All of them start hidden: add the ones you want on the Skill Bar page. The whole-key entries (class, second class, heritage, the power keys) stay, and every key works as it did.
+- **Sorcerers**: Sigil, Ward Sigil, Flame Volley, Imbue, Absorb and Barrage (held), Storm Ring, Bolt Step, Raise, Reap, Blood Grip, Hemorrhage, the Brute Rite, Mend, Renewal, Rekindle and Counterspell, each once it is learned. An entry does its one thing: Bolt Step steps with a foe in sight, and Barrage has no three second wait.
+- **The other classes**: both halves of the class key, and what the skill trees add to it (Colossus, Barkskin, Siege Mark, Field Kit, Inspiring Word and Action Surge apart, the Hunter's senses held, the five signs with their strong forms).
+- **Spells**: every spell you have learned, every ritual, the everyday spells but Whisper (it is typed), and your familiar's errand and eyes. A Mage's, Cleric's, Druid's or Warlock's go through the staff or focus in either hand, with no turning it first.
+- **Heritage, arts and spirits**: each tile of the ] wheel's Heritage ring; the Soul, Wild and Sun keys' arts; the Ash's five rots; each move of your mana spirit, its stances, and the Reaper's hand, Harvest and ground.
+- **The rest**: the werewolf's change, leap and howl, Charge, War Cry, Shield Throw, Shove, Valor's three, the boon, the medallion board and the Magic screen.
+- Fixed: a whole key on the bar still worked outside combat mode when its slot had a key of its own. Now nothing on the bar works there. Fixed: a Druid's wheel of shapes closed at once when it was opened from the bar.
+- New `BarAbilities` (whose each is, looked at once a second on the server and sent only when it changes; the bar's per-tick check reads that list), `BarKeyDrive`, small splits in `Absorption`, `BloodBlasts`, `StormArts`, `Necromancy`, `Hemomancy`, `Restoration`, `ClassFeatures`, `GreenArts`, `AshRot`, `ArtKeys` and `Spirits`. `tools/gen_bar_abilities.py` writes the spells, icons and words.
+- Game tests cover that each entry has its spell, icon and name, whose they are, that they start hidden, and a press and a hold. Not played. These entries show no cooldown sweep on the slot; a wait is told above the hotbar as on the key.
+- Test only: the pillager that hears a "Hey!" is tested apart from the others now. In this change's first run something of another test's moved the player 25 blocks before the call.
+
+## 0.28.5 (2026-12-31): A ship going down under the Reef King's sky (#4566)
+
+- Some nights a merchantman lies off the coast, filling with water, with people shut in below. Use your hand on one and they come with you: into your boat if there's room, or swimming behind you. On dry land they're safe, and they thank you for it, in the coin of the nearest land.
+- She goes under after four and a half minutes. Nobody drowns: whoever's still aboard is in the water, and at dawn the sea puts anybody left ashore. If his sky breaks first, she stays afloat and she's anybody's.
+- For testing: `/blackshell thing ship` by the sea. Built; not played.
+
+## 0.28.6 (2026-12-31): The jail and the deep (#4569)
+
+- Under the Reef King's sky, a guard of a town his drakes are down on may ask you to let its prisoners out and arm them. They come on foot: out of their cells and up the jail's stair, or in from the town's outlying lock-ups. Most stand till dawn and are pardoned, some run off, and one may turn on you.
+- By the sea, one of the Deep Ones may walk up and offer to wake what sleeps under it. The giant takes his drakes out of the air and touches nobody that night. In the morning it's hungry: four fish or a body sends it home.
