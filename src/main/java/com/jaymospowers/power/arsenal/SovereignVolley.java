@@ -62,7 +62,7 @@ public final class SovereignVolley {
 					4 + i * 2, fan ? 3F : form == Riftstrider.CONVERGENCE ? 5F : 4F);
 				blade.fromWing(form, hot);
 				level.addFreshEntity(blade);
-				MagicFx.ring(level, from, 0.45F, hot ? MagicFx.EMBER_COLOR : MagicFx.VOID_COLOR);
+				MagicFx.ring(level, from, 0.45F, fan ? MagicFx.EMBER_COLOR : form == Riftstrider.CONVERGENCE ? Riftstrider.END_SKY : MagicFx.VOID_COLOR);
 			}
 		}
 	}
@@ -76,7 +76,7 @@ public final class SovereignVolley {
 		if (form == Riftstrider.CONVERGENCE && owner.isAlive() && Riftstrider.sovereign(owner) == form) {
 			owner.heal(1);
 			MagicFx.bolt(owner.level(), victim.getBoundingBox().getCenter(), owner.getBoundingBox().getCenter(),
-				0.06F, hot ? MagicFx.EMBER_COLOR : MagicFx.VOID_COLOR, 5);
+				0.06F, Riftstrider.END_SKY, 5);
 		}
 	}
 }

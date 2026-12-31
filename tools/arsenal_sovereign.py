@@ -8,6 +8,7 @@ from PIL import Image
 OUT = Path(__file__).resolve().parents[1] / "src/main/resources/assets/jaymospowers/textures/entity"
 VOID = ["#0c091c", "#211439", "#41285c", "#674796", "#a364ed", "#e4a6ff", "#fff6ff"]
 FIRE = ["#1b0d18", "#3e1725", "#712335", "#b63228", "#ff6025", "#ffb135", "#fff6a0"]
+END = ["#03080f", "#091621", "#102b37", "#1b4652", "#33797e", "#69cfc0", "#d4fff4"]
 WINGS = [(28, 10), (25, 9), (19, 8)]
 
 
@@ -18,13 +19,12 @@ def skin(name):
             for b in range(y, y + h):
                 front = 20 <= a < 28 and 20 <= b < 32
                 face = 8 <= a < 16 and 8 <= b < 16
-                left = a >= (12 if face else 24) if face or front else (y == 48)
-                hot = name == "infernal" or (name == "convergence" and left)
-                p = FIRE if hot else VOID
+                hot = name == "infernal"
+                p = END if name == "convergence" else FIRE if hot else VOID
                 color = p[1 if (a * 31 + b * 11) % 7 < 2 else 0]
                 if face:
                     if b == 12 and a not in (11, 12):
-                        color = VOID[6 if a in (9, 14) else 5]
+                        color = (END if name == "convergence" else VOID)[6 if a in (9, 14) else 5]
                     elif b == 11 or (b == 9 and a in (8, 15)):
                         color = p[2]
                 elif front:
@@ -44,8 +44,9 @@ def skin(name):
     im.save(OUT / f"sovereign_{name}.png")
 
 
-def portal(hot, frame):
-    p = FIRE if hot else VOID
+def portal(name, frame):
+    hot = name == "infernal"
+    p = END if name == "convergence" else FIRE if hot else VOID
     atlas = Image.new("RGBA", (128, 64))
     rng = Random(417)
     for i, (w, h) in enumerate(WINGS):
@@ -73,12 +74,28 @@ def portal(hot, frame):
             if y in (42, 51, 60):
                 c = p[4 if x % 3 else 3]
             atlas.paste(c, (x, y, x + 1, y + 1))
-    atlas.save(OUT / f"sovereign_{'infernal' if hot else 'void'}_{frame}.png")
+    if name == "convergence":
+        # Bevels, dark seams and luminous rivets on the plate faces.
+        for u, v, w, h, d in [(62, 0, 9, 8, 7), (64, 16, 10, 3, 8), (64, 28, 8, 3, 6),
+                              (64, 38, 7, 2, 5), (94, 0, 9, 4, 8), (100, 13, 7, 3, 7),
+                              (100, 24, 5, 5, 6), (100, 36, 7, 1, 6), (64, 46, 5, 5, 5),
+                              (84, 46, 5, 2, 6), (106, 46, 5, 3, 6)]:
+            for y in range(d + h):
+                for x in range(2 * (w + d)):
+                    edge = x % (w + d) in (0, d)
+                    shade = 3 if y < d else 2 if x % (w + d) >= d else 1
+                    if y == d:
+                        shade = 5 if edge else 4
+                    elif y == d + h - 1:
+                        shade = 0
+                    elif edge:
+                        shade = 3
+                    atlas.paste(p[shade], (u + x, v + y, u + x + 1, v + y + 1))
+    atlas.save(OUT / f"sovereign_{name}_{frame}.png")
 
 
 if __name__ == "__main__":
     for look in ("void", "infernal", "convergence"):
         skin(look)
-    for tick in range(4):
-        portal(False, tick)
-        portal(True, tick)
+        for tick in range(4):
+            portal(look, tick)

@@ -25,18 +25,35 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.entity.player.PlayerSkin;
 
-/** Each shoulder carries one realm. Its three portals open in sequence when the bearer dives. */
+/** Three portals unfold from each shoulder. Convergence binds both wings in End plate. */
 public final class SovereignModel {
 	private static final RenderStateDataKey<Integer> FORM = RenderStateDataKey.create(() -> "jaymospowers:sovereign");
 	private static final RenderStateDataKey<Float> CAST = RenderStateDataKey.create(() -> "jaymospowers:sovereign_cast");
 	private static final PlayerSkin[] SKINS = {skin("void"), skin("infernal"), skin("convergence")};
-	private static final Identifier[][] FRAMES = {frames("void"), frames("infernal")};
+	private static final Identifier[][] FRAMES = {frames("void"), frames("infernal"), frames("convergence")};
 	private static final Door[] DOORS = {door(0, 28, 10), door(1, 25, 9), door(2, 19, 8)};
 	private static final ModelPart JAW = bake(CubeListBuilder.create().texOffs(0, 52).addBox(-3.5F, -1, -4.5F, 7, 1, 6)
 		.texOffs(32, 52).addBox(-3, -2, -4.3F, 1, 1, 1)
 		.texOffs(32, 52).addBox(2, -2, -4.3F, 1, 1, 1));
 	private static final ModelPart OBSIDIAN = armor(false);
 	private static final ModelPart FURNACE = armor(true);
+
+	private static final ModelPart CHESTPLATE = bake(CubeListBuilder.create()
+		.texOffs(62, 0).addBox(-4.5F, 0, -3.5F, 9, 8, 7)
+		.texOffs(64, 16).addBox(-5, 0.5F, -4, 10, 3, 8)
+		.texOffs(64, 28).addBox(-4, 7.5F, -3, 8, 3, 6)
+		.texOffs(64, 38).addBox(-3.5F, 10, -2.5F, 7, 2, 5)
+		.texOffs(64, 46).addBox(-2.5F, 0.25F, 3, 5, 5, 5));
+	private static final ModelPart PAULDRON = bake(CubeListBuilder.create()
+		.texOffs(94, 0).addBox(-3.5F, -3, -4, 9, 4, 8)
+		.texOffs(100, 13).addBox(-2.5F, 0.75F, -3.5F, 7, 3, 7)
+		.texOffs(100, 24).addBox(-2, 4, -3, 5, 5, 6)
+		.texOffs(100, 36).addBox(-2.5F, -4, -3, 7, 1, 6));
+	private static final ModelPart LEGGING = bake(CubeListBuilder.create()
+		.texOffs(64, 46).addBox(-2.5F, 0, -2.5F, 5, 5, 5)
+		.texOffs(84, 46).addBox(-2.5F, 5, -3.5F, 5, 2, 6)
+		.texOffs(106, 46).addBox(-2.5F, 7, -3, 5, 3, 6)
+		.texOffs(64, 16).addBox(-2.5F, 10, -4, 5, 2, 7));
 
 	private SovereignModel() {}
 
@@ -107,23 +124,26 @@ public final class SovereignModel {
 		int frame = low ? 0 : ((int) (state.ageInTicks / 3) & 3);
 		pose.pushPose();
 		parent.root().translateAndRotate(pose);
-		if (endSky && joined) SovereignWindows.limbs(parent, pose, collector);
+		Identifier texture = FRAMES[form - 1][frame];
+		if (joined) SovereignWindows.limbs(parent, pose, collector, texture, endSky);
 		pose.pushPose();
 		parent.head.translateAndRotate(pose);
 		pose.translate(0, cast * 1.8F / 16, 0);
 		pose.rotateDegrees(Axis.XP, cast * 17);
-		draw(JAW, pose, collector, FRAMES[form == Riftstrider.INFERNAL ? 1 : 0][frame]);
+		draw(JAW, pose, collector, texture);
 		pose.popPose();
 		parent.body.translateAndRotate(pose);
+		if (joined) draw(CHESTPLATE, pose, collector, texture);
 		if (endSky) SovereignWindows.chest(pose, collector, joined);
 		for (int side = -1; side <= 1; side += 2) {
-			boolean hot = form == Riftstrider.INFERNAL || form == Riftstrider.CONVERGENCE && side > 0;
-			Identifier texture = FRAMES[hot ? 1 : 0][frame];
-			pose.pushPose();
-			if (side < 0) pose.scale(-1, 1, 1);
-			if (!hot) pose.translate(0, Mth.sin(state.ageInTicks * 0.1F) * 0.014F, 0);
-			draw(hot ? FURNACE : OBSIDIAN, pose, collector, texture);
-			pose.popPose();
+			boolean hot = form == Riftstrider.INFERNAL;
+			if (!joined) {
+				pose.pushPose();
+				if (side < 0) pose.scale(-1, 1, 1);
+				if (!hot) pose.translate(0, Mth.sin(state.ageInTicks * 0.1F) * 0.014F, 0);
+				draw(hot ? FURNACE : OBSIDIAN, pose, collector, texture);
+				pose.popPose();
+			}
 			for (int i = 0; i < 3; i++) {
 				float t = Mth.clamp(open * 1.2F - i * 0.1F, 0, 1);
 				float angle = Mth.lerp(t * t * (3 - 2 * t), -64 + 62 * i, -41 + 36 * i);
@@ -141,6 +161,10 @@ public final class SovereignModel {
 		}
 		pose.popPose();
 		return true;
+	}
+
+	static void plate(boolean arm, PoseStack pose, SubmitNodeCollector collector, Identifier texture) {
+		draw(arm ? PAULDRON : LEGGING, pose, collector, texture);
 	}
 
 	private static void draw(ModelPart part, PoseStack pose, SubmitNodeCollector collector, Identifier texture) {

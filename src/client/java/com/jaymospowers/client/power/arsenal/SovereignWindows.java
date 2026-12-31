@@ -7,19 +7,20 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
 
 /** Position-only panes for the same moving End sky as Arsenal's rifts. Coordinates are model pixels. */
 final class SovereignWindows {
 	private static final Pane CORE = new Pane(-1.75F, 2.6F, 1.75F, 6.4F, 2.06F);
-	private static final Pane TORSO = new Pane(-2.35F, 2, 2.35F, 7, 2.06F);
-	private static final Pane LEFT_PLATE = new Pane(2.8F, 1.5F, 4.2F, 7.5F, 3.66F, false);
-	private static final Pane RIGHT_PLATE = new Pane(-4.2F, 1.5F, -2.8F, 7.5F, 3.66F, false);
-	private static final Pane ARM = new Pane(-1.15F, 2, 1.15F, 9, 2.06F);
-	private static final Pane LEG = new Pane(-1.4F, 1, 1.4F, 10.5F, 2.06F);
+	private static final Pane TORSO = new Pane(-2.35F, 1, 2.35F, 3.25F, 4.06F);
+	private static final Pane STERNUM = new Pane(-1.65F, 3.5F, 1.65F, 7, 3.56F);
+	private static final Pane KNEE = new Pane(-1.6F, 5.25F, 1.6F, 6.75F, 3.56F, false);
+	private static final Pane ARM = new Pane(-1.15F, 4.5F, 1.15F, 8.5F, 3.06F);
+	private static final Pane LEG = new Pane(-1.4F, 7.2F, 1.4F, 9.8F, 3.06F);
 	private static final Panels VOID = new Panels(CORE);
-	private static final Panels CHEST = new Panels(TORSO, LEFT_PLATE, RIGHT_PLATE);
+	private static final Panels CHEST = new Panels(TORSO, STERNUM);
 	private static final Panels FOREARM = new Panels(ARM);
-	private static final Panels SHIN = new Panels(LEG);
+	private static final Panels SHIN = new Panels(LEG, KNEE);
 
 	private SovereignWindows() {}
 
@@ -84,22 +85,27 @@ final class SovereignWindows {
 		(joined ? CHEST : VOID).submit(pose, collector);
 	}
 
-	static void limbs(PlayerModel model, PoseStack pose, SubmitNodeCollector collector) {
-		limb(model.leftArm, 1, pose, collector);
-		limb(model.rightArm, -1, pose, collector);
-		limb(model.leftLeg, 0, pose, collector);
-		limb(model.rightLeg, 0, pose, collector);
+	static void limbs(PlayerModel model, PoseStack pose, SubmitNodeCollector collector,
+			Identifier texture, boolean endSky) {
+		limb(model.leftArm, 1, pose, collector, texture, endSky);
+		limb(model.rightArm, -1, pose, collector, texture, endSky);
+		limb(model.leftLeg, 0, pose, collector, texture, endSky);
+		limb(model.rightLeg, 0, pose, collector, texture, endSky);
 	}
 
-	private static void limb(ModelPart bone, int side, PoseStack pose, SubmitNodeCollector collector) {
+	private static void limb(ModelPart bone, int side, PoseStack pose, SubmitNodeCollector collector,
+			Identifier texture, boolean endSky) {
 		if (!bone.visible || bone.skipDraw) return;
 		pose.pushPose();
 		// Layer submission precedes the deferred model's RiftstriderLayer.shape pass.
 		if (side != 0) pose.translate(-side * RiftstriderLayer.ARM_INSET / 16, 0, 0);
 		bone.translateAndRotate(pose);
 		pose.scale(RiftstriderLayer.WIDTH, side == 0 ? 1 : RiftstriderLayer.ARM_LENGTH, RiftstriderLayer.DEPTH);
-		if (side != 0) pose.translate(side * 0.5F / 16, 0, 0);
-		(side == 0 ? SHIN : FOREARM).submit(pose, collector);
+		if (side < 0) pose.scale(-1, 1, 1);
+		if (side != 0) pose.translate(1F / 16, 0, 0);
+		SovereignModel.plate(side != 0, pose, collector, texture);
+		if (side < 0) pose.scale(-1, 1, 1);
+		if (endSky) (side == 0 ? SHIN : FOREARM).submit(pose, collector);
 		pose.popPose();
 	}
 }

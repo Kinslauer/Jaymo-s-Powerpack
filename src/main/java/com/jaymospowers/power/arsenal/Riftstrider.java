@@ -46,6 +46,8 @@ public final class Riftstrider {
 	private static final Identifier SPEED_MOD = JaymosPowers.id("arsenal_riftstrider_speed");
 	private static final Identifier DMG_MOD = JaymosPowers.id("arsenal_riftstrider_dmg");
 	private static final float GROWTH = 1.6F;
+	static final int END_SKY = 0x53CABF;
+	private static final MagicFx.Wisp STAR = new MagicFx.Wisp(END_SKY, MagicFx.VOID.size(), MagicFx.VOID.kind());
 	private static final float TALL = 2.15F;
 	public static final int NONE = 0, VOID = 1, INFERNAL = 2, CONVERGENCE = 3;
 
@@ -90,6 +92,11 @@ public final class Riftstrider {
 		player.sendOverlayMessage(Component.translatable("message.jaymospowers.arsenal." + key, args));
 	}
 
+	private static int riftColor(ServerPlayer player) {
+		if (sovereign(player) == CONVERGENCE) return END_SKY;
+		return ArsenalVoid.isVoid(player) ? ArsenalLeaning.VOID_COLOR : ArsenalLeaning.PORTAL_COLOR;
+	}
+
 	private static void enter(ServerPlayer player, int form) {
 		player.setAttached(ArsenalCannons.SOVEREIGN, form);
 		tell(player, switch (form) {
@@ -98,8 +105,8 @@ public final class Riftstrider {
 			default -> "void_sovereign";
 		});
 		var center = player.getBoundingBox().getCenter();
-		if (form != INFERNAL) MagicFx.ring(player.level(), center, 2.2F, MagicFx.VOID_COLOR);
-		if (form != VOID) MagicFx.ring(player.level(), center, 1.8F, MagicFx.EMBER_COLOR);
+		if (form != INFERNAL) MagicFx.ring(player.level(), center, 2.2F, form == CONVERGENCE ? END_SKY : MagicFx.VOID_COLOR);
+		if (form == INFERNAL) MagicFx.ring(player.level(), center, 1.8F, MagicFx.EMBER_COLOR);
 	}
 
 	static void toggle(ServerPlayer player) {
@@ -217,7 +224,7 @@ public final class Riftstrider {
 		}
 		run.demoTargetId = target.getId();
 		run.demoTicks = 16;
-		int color = ArsenalVoid.isVoid(player) ? ArsenalLeaning.VOID_COLOR : ArsenalLeaning.PORTAL_COLOR;
+		int color = riftColor(player);
 		MagicFx.ring(level, target.getBoundingBox().getCenter(), null, 1.8F, color, 14);
 		level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.PORTAL_TRIGGER, SoundSource.PLAYERS, 0.8F, 0.5F);
 		return true;
@@ -263,7 +270,7 @@ public final class Riftstrider {
 			for (Projectile proj : level.getEntitiesOfClass(Projectile.class, player.getBoundingBox().inflate(4.5),
 				p -> p.isAlive() && p.getOwner() != player)) {
 				Vec3 at = proj.position();
-				MagicFx.stroke(level, player.getEyePosition(), at, 0.1F, ArsenalLeaning.PORTAL_COLOR);
+				MagicFx.stroke(level, player.getEyePosition(), at, 0.1F, form == CONVERGENCE ? END_SKY : ArsenalLeaning.PORTAL_COLOR);
 				proj.discard();
 				level.playSound(null, at.x, at.y, at.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.35F, 1.9F);
 				break;
@@ -290,7 +297,7 @@ public final class Riftstrider {
 						foe.syncVelocity = true;
 					}
 					if (run.demoTicks % 4 == 0) {
-						level.sendParticles(MagicFx.VOID, foe.getX(), foe.getY() + foe.getBbHeight() * 0.5, foe.getZ(), 10, 0.3, 0.4, 0.3, 0.05);
+						level.sendParticles(sovereign(player) == CONVERGENCE ? STAR : MagicFx.VOID, foe.getX(), foe.getY() + foe.getBbHeight() * 0.5, foe.getZ(), 10, 0.3, 0.4, 0.3, 0.05);
 					}
 				} else {
 					detonateDemolition(level, player, foe);
@@ -317,7 +324,7 @@ public final class Riftstrider {
 	}
 
 	private static void tickLuceBeam(ServerLevel level, ServerPlayer player, int left) {
-		int color = ArsenalVoid.isVoid(player) ? ArsenalLeaning.VOID_COLOR : ArsenalLeaning.PORTAL_COLOR;
+		int color = riftColor(player);
 		Vec3 origin = player.position().add(0.0, player.getBbHeight() * 0.72, 0.0);
 		Vec3 look = player.getLookAngle();
 		Vec3 right = look.cross(new Vec3(0.0, 1.0, 0.0));
@@ -349,10 +356,10 @@ public final class Riftstrider {
 
 	private static void detonateDemolition(ServerLevel level, ServerPlayer player, LivingEntity foe) {
 		Vec3 at = foe.getBoundingBox().getCenter();
-		int color = ArsenalVoid.isVoid(player) ? ArsenalLeaning.VOID_COLOR : ArsenalLeaning.PORTAL_COLOR;
+		int color = riftColor(player);
 		MagicFx.blast(level, at, 3.8F, color);
 		MagicFx.ring(level, at, null, 3.5F, color, 14);
-		level.sendParticles(MagicFx.VOID, at.x, at.y, at.z, 36, 0.6, 0.8, 0.6, 0.15);
+		level.sendParticles(sovereign(player) == CONVERGENCE ? STAR : MagicFx.VOID, at.x, at.y, at.z, 36, 0.6, 0.8, 0.6, 0.15);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.2F, 0.6F);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.ENDERMAN_SCREAM, SoundSource.PLAYERS, 0.8F, 0.6F);
 		Shakes.send(player, 1.6F, at);
