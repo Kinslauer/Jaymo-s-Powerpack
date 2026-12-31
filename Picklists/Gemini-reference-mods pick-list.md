@@ -380,10 +380,10 @@ Now we can use theirs. Most of the creature pictures below show the mods’ real
   For us: The other mountain beast. Our snow monkeys stay as they are. Suggested.
   Notes:
 
-- [ ] **A long dragon in the sky** `L` ^fc-dragon
+- [x] **A long dragon in the sky** `L` ^fc-dragon
   Whiskers, a red mane, and a gold body that goes on and on.
   For us: I’d leave it. In the mod it takes over the End dragon, and you have plenty of dragons already. Not suggested.
-  Notes: Is it's model already built? Id like something alongside the sunbird
+  Notes: Is it's model already built? Id like something alongside the sunbird | Yes, flying in harmony with the phoenix and worshipped by many on mohknee. Killing it gets you exiled.
 
 
 ## New: more places (port, by permission; Feudal Chronicles); added and picked 2026-12-31

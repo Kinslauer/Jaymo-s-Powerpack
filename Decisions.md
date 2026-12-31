@@ -1686,3 +1686,4 @@ Start with a complete beach town. All picks accepted except compulsory druid tea
 - 2026-12-31 (Andy, five mods): second round picked, 44 more rows (81 in all), notes in [[Picklists/Gemini-reference-mods pick-list]]. The Heirloom Blade start becomes a katana. The hand cannon also goes to Arsenal, with an equippable void cannon.
 - 2026-12-31 (Andy, blood): asked "Can blood puddle the same way?" as the rain puddles; planned with them.
 - 2026-12-31 (Andy, Arsenal) The End portal pattern marks the strongest Arsenal forms. Infernal precedes Void, then Convergence with the End starfield through wings, armor, limbs and chest.
+- 2026-12-31 (Andy, Mohknee dragon): the long dragon flies "in harmony with the phoenix and worshipped by many on mohknee. Killing it gets you exiled."

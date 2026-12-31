@@ -9,7 +9,7 @@ pr:
 suggested_owns:
   - ports/puddleflood
 ---
-# Build the 81 picks from Gemini's five mods
+# Build the 82 picks from Gemini's five mods
 
 **Andy's words (2026-12-31):** "we have permission to ship everything", then ticked 23 of 24 rows.
 
@@ -25,7 +25,7 @@ suggested_owns:
 - Airship: a variant for a middle-sized raid or the illagers' economy, not only a bomber.
 - The jars are in `Desktop\Reference Mods` on the home PC.
 
-**Done when:** all 81 are merged in small PRs, each with a test and a change note. Leave `pr:` empty until the last PR.
+**Done when:** all 82 are merged in small PRs, each with a test and a change note. Leave `pr:` empty until the last PR.
 
 ## Notes
 - 2026-12-31 Claude: picks written back; Ascendant's moves compared with ours by search only, see `docs/Awakening-Plan.md` for the ones Andy picked before.
@@ -43,3 +43,5 @@ suggested_owns:
   - Suit: the Rig already has flight, chest beam, dash, missiles, barrage, scan and suit calling. Found only one thing extra: scanned targets take 35% more from the suit. Give that to the Rig; no second suit.
   - Dragon (not ticked, but asked if the model is built, wanting something alongside Alex's Mobs' sunbird): the mod has the models as separate pieces (head, neck, arms, three body parts, tail) which still need joining and animating. Asked Andy whether that is a yes.
 - 2026-12-31 (Andy): "Can blood puddle the same way?" Yes, as part of `pf-rain`: today's pools (`BloodPuddle`) are flat decals that grow to 1.8 times and stop. Keep decals for small amounts, let a lot of it gather into a real puddle. Keep Andy's 2026-11-07 ruling that blood on the ground lies still unless touched.
+- 2026-12-31 (Andy, dragon): "Yes, flying in harmony with the phoenix and worshipped by many on mohknee. Killing it gets you exiled." So `fc-dragon` is ticked, 82 in all.
+- 2026-12-31 (Andy): yes to starting rain and blood puddles before the rivers are tried. Claude is on it, branch `claude/rain-puddles`. River floods wait for #4583.
