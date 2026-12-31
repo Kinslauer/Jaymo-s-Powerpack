@@ -259,9 +259,10 @@ public final class WreathKeepers {
 	/** {@code mob} has at least {@code health}, and as great a share of it as they had. */
 	private static void hardy(PathfinderMob mob, double health) {
 		AttributeInstance most = mob.getAttribute(Attributes.MAX_HEALTH);
-		if (most != null && most.getBaseValue() < health) {
+		if (most != null && most.getValue() < health) {
 			float share = mob.getHealth() / mob.getMaxHealth();
-			most.setBaseValue(health);
+			// (what they're born to counts: an Elven witch is frailer by a few points, and still gets the whole of it)
+			most.setBaseValue(most.getBaseValue() + health - most.getValue());
 			mob.setHealth(mob.getMaxHealth() * share);
 		}
 	}

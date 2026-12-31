@@ -29,10 +29,11 @@ public record DialogueCue(int villager, @Nullable Speaker speaker) implements Cu
 	/**
 	 * The one talking right now. {@code LAST}: the villager, with their last word: the talk ends once it's been shown
 	 * (bored of you, or left waiting: {@link Conversations}). {@code BROKEN}: something outside pulled them away (a monster, a
-	 * blow, a fire, a cry to arms...): the talk ends at once, their last words left hanging in view a moment.
+	 * blow, a fire, a cry to arms...): the talk ends at once, their last words left hanging in view a moment. {@code SETTLED}: nobody's
+	 * turn: you've had your answer and the list is back up, so the talk closes by itself if you leave it be a moment.
 	 */
 	public enum Speaker {
-		PLAYER, VILLAGER, LAST, BROKEN
+		PLAYER, VILLAGER, LAST, BROKEN, SETTLED
 	}
 
 	private DialogueCue() {
@@ -163,6 +164,16 @@ public record DialogueCue(int villager, @Nullable Speaker speaker) implements Cu
 	static void broken(ServerPlayer player, Entity villager) {
 		if (ServerPlayNetworking.canSend(player, TYPE)) {
 			ServerPlayNetworking.send(player, new DialogueCue(villager.getId(), Speaker.BROKEN));
+		}
+	}
+
+	/**
+	 * (Andy, 2026-12-31: talks "should flow and end organically") {@code player} has had their answer from {@code villager} and what else
+	 * can be said is up: if they leave it be, the talk closes by itself, as if they had walked off with a nod.
+	 */
+	static void settled(ServerPlayer player, Entity villager) {
+		if (ServerPlayNetworking.canSend(player, TYPE)) {
+			ServerPlayNetworking.send(player, new DialogueCue(villager.getId(), Speaker.SETTLED));
 		}
 	}
 

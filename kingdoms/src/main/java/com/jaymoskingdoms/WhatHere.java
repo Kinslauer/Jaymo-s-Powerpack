@@ -31,9 +31,13 @@ public final class WhatHere {
 	/** How many ways there are to say each answer. */
 	static final int WAYS = 4;
 
-	/** Where a talk is: in a town or a home, up in the air, underground, or out at sea and in the wilds. */
+	/**
+	 * Where a talk is: in a town or a home, up in the air, underground, or out at sea and in the wilds; or, wherever they are, with one of the
+	 * Patrol, or another of Powers' own characters, whose work is no town's (Andy, 2026-12-31: he asked the patrolman he'd landed with about
+	 * "any work going in this town").
+	 */
 	public enum Place {
-		HERE, ALOFT, BELOW, OUT;
+		HERE, ALOFT, BELOW, OUT, PATROL, THEIRS;
 
 		public String key() {
 			return this.name().toLowerCase(Locale.ROOT);
@@ -53,6 +57,9 @@ public final class WhatHere {
 
 	/** Where {@code who} is. */
 	public static Place place(ServerLevel level, LivingEntity who) {
+		if (ZFighterFolk.PATROL_KIND.equals(ZFighterFolk.kind(who))) {
+			return Place.PATROL;
+		}
 		Ship ship = Ships.aboard(who);
 		if (ship != null && ship.flying() || who.getY() >= HIGH) {
 			return Place.ALOFT;
@@ -63,7 +70,7 @@ public final class WhatHere {
 			return Place.BELOW;
 		}
 		// (Powers' own characters keep their posts and cities, which aren't towns of ours)
-		return ZFighterFolk.is(who) || StreetFolk.town(level, at) != null ? Place.HERE : Place.OUT;
+		return ZFighterFolk.is(who) ? Place.THEIRS : StreetFolk.town(level, at) != null ? Place.HERE : Place.OUT;
 	}
 
 	/** {@code player}'s talk with {@code who} is coming up: where it is goes with it. */

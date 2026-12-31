@@ -592,8 +592,23 @@ public final class ZFighterFolk {
 			Speech.tell(player.level(), speaker, player, words, Speech.WHITE);
 			return;
 		}
-		MENUS.put(player.getUUID(), new Menu(speaker.getId(), pick));
+		List<Component> said = List.copyOf(options);
+		MENUS.put(player.getUUID(), new Menu(speaker.getId(), i -> {
+			pick.accept(i);
+			if (i >= 0 && i < said.size() && TalkEnds.goodbye(said.get(i))) {
+				// (a goodbye is the end of the whole talk)
+				Conversations.leaves(player, speaker);
+			}
+		}));
 		ServerPlayNetworking.send(player, new TalkNet.Ask(speaker.getId(), speaker.getDisplayName(), words, List.copyOf(options), List.copyOf(enabled)));
+	}
+
+	/**
+	 * Called by Powers (reflection), after {@link #ask}: {@code player} has had their answer from {@code speaker}, and what's up is only
+	 * what else could be asked. The talk closes by itself if they leave it be ({@link DialogueCue#settled}).
+	 */
+	public static void settled(ServerPlayer player, LivingEntity speaker) {
+		DialogueCue.settled(player, speaker);
 	}
 
 	/** An answer to one of their talks; false when it wasn't one ({@link Approaches}). */
