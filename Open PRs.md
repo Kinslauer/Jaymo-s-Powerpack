@@ -1,27 +1,27 @@
 ---
-updated: 2026-12-31 14:45
+updated: 2026-12-31 15:41
 ---
 # Open PRs
 
-16 open, as of 2026-12-31 14:45. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+16 open, as of 2026-12-31 15:41. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
-## [#4535](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4535) The Lantern That Went Out: nights two and three, and a lamp that burns down (draft)
+## [#4535](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4535) The Lantern That Went Out: nights two and three, and a lamp that burns down
 - **Branch:** `claude/lantern-nights` · **Updated:** 2026-12-31 (today)
 - **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
-## [#4538](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4538) The Marlow house, its well and its nights (draft)
+## [#4538](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4538) The Marlow house, its well and its nights
 - **Branch:** `claude/marlow-well` · **Updated:** 2026-12-31 (today)
 - **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
-## [#4540](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4540) The Wolf in the Wood: her night plays out round you (draft)
+## [#4540](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4540) The Wolf in the Wood: her night plays out round you
 - **Branch:** `claude/wolf-nights` · **Updated:** 2026-12-31 (today)
-- **Checks:** ✅ 9 passed
+- **Checks:** ❌ failing: Kingdoms game tests
 - **Agent:** no agent note
 
-## [#4541](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4541) The Last Lantern: somebody comes to see that the lamp is lit (draft)
+## [#4541](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4541) The Last Lantern: somebody comes to see that the lamp is lit
 - **Branch:** `claude/last-lantern` · **Updated:** 2026-12-31 (today)
 - **Checks:** ✅ 9 passed
 - **Agent:** no agent note
@@ -51,14 +51,9 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
-## [#4580](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4580) Guns no longer crash the game beside Hold My Items (draft)
-- **Branch:** `claude/guns-with-hold-my-items` · **Updated:** 2026-12-31 (today)
-- **Checks:** ✅ 9 passed
-- **Agent:** no agent note
-
 ## [#4581](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4581) Both pistols and your hands in first person, and lead that isn't purple (draft)
 - **Branch:** `claude/both-hands-first-person` · **Updated:** 2026-12-31 (today)
-- **Checks:** ✅ 9 passed
+- **Checks:** ⏳ 7 of 7 running
 - **Agent:** no agent note
 
 ## [#4582](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4582) Give Void Arsenal a tall Riftstrider form with folding wings and gliding (draft)
@@ -76,17 +71,22 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
-## [#4585](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4585) Arsenal's guard: a void off hand, and a rift on the shield where the blow lands (draft)
-- **Branch:** `claude/arsenal-void-hand` · **Updated:** 2026-12-31 (today)
+## [#4589](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4589) Kingdoms tidy-up 2: vampires, werewolves, undead and changelings get their own folders (draft)
+- **Branch:** `claude/kingdoms-move-2` · **Updated:** 2026-12-31 (today)
 - **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
-## [#4588](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4588) Kingdoms tidy-up 1: animals, woods, hunters, monsters and bosses get their own folders (draft)
-- **Branch:** `claude/kingdoms-move-1` · **Updated:** 2026-12-31 (today)
-- **Checks:** ⏳ 7 of 7 running
+## [#4590](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4590) Awaken Arsenal into Infernal, Void and armored Convergence Sovereigns (draft)
+- **Branch:** `codex/arsenal-sovereigns` · **Updated:** 2026-12-31 (today)
+- **Checks:** ❌ failing: Change notes, libs jars, item models
+- **Agent:** no agent note
+
+## [#4591](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4591) Fix AirFight Enemy Step and air tracking with Kitchen ragdolls and web launchers (draft)
+- **Branch:** `fix/airfight-kitchen-enemy-step` · **Updated:** 2026-12-31 (today)
+- **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
 ## Work with no PR
 
-- `claude/spared-look`, **no PR**, 14 commits, last 43 h ago by Claude: scratch: what keeps the stand-in safe
-- `claude/past-days-look`, **no PR**, 6 commits, last 46 h ago by Claude: Look probe: what the workers are at (never merge)
+- `claude/spared-look`, **no PR**, 14 commits, last 44 h ago by Claude: scratch: what keeps the stand-in safe
+- `claude/past-days-look`, **no PR**, 6 commits, last 47 h ago by Claude: Look probe: what the workers are at (never merge)
