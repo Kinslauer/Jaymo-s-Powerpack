@@ -102,7 +102,7 @@ public final class ShellDeep {
 		}
 		one.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.SEA_LANTERN));
 		one.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
-		one.setInvulnerable(true);
+		one.setPermanentlyInvulnerable(true);
 		splash(level, one.position());
 	}
 
