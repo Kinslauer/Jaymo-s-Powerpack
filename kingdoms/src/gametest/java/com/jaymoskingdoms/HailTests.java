@@ -162,6 +162,9 @@ public final class HailTests {
 		floor(helper);
 		final ServerPlayer player = SolmeriTests.visitor(helper, new Vec3(1.5, 1.0, 1.5));
 		final Mob raider = helper.spawn(EntityTypes.PILLAGER, new BlockPos(4, 1, 4));
+		// (put where it's meant to be: a fresh one is set down some blocks up and off, behind a wall)
+		final Vec3 spot = helper.absoluteVec(new Vec3(4.5, 1.0, 4.5));
+		raider.snapTo(spot.x, spot.y, spot.z, 0.0F, 0.0F);
 		final String fresh = between(helper, player, raider);
 		// (a moment in the world first, as anyone you'd come across has had)
 		helper.runAfterDelay(2, () -> {
