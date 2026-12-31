@@ -2093,3 +2093,51 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-31 biobuilt-vault-upgrade: Local commit adds Seamed's Adaptive Evolution and Brassbound's Furnace Overdrive.
 - 2026-12-31 biobuilt-vault-upgrade: Powers and Kingdoms built successfully after checking packaged classes and assets.
 - 2026-12-31 biobuilt-vault-upgrade: Live combat timing and low-end performance remain untested in an isolated harness.
+- 2026-12-31 sky-watchers-1-finish-the-open-prs: Rename the `wait` record in `SkyLetters.java` to fix failing checks.
+- 2026-12-31 sky-watchers-1-finish-the-open-prs: Merge the branch into `sky-watchers-callers` and master before merging the three pull requests.
+- 2026-12-31 sky-watchers-1-finish-the-open-prs: Add the approved lore paragraph to the plan at [[Lore]].
+- 2026-12-31 sky-watchers-2-instruments: Order needs sky-watchers-1-finish-the-open-prs merged or a branch from claude/sky-watchers-callers.
+- 2026-12-31 sky-watchers-2-instruments: The observatory building must have a telescope and a sphere standing in it.
+- 2026-12-31 sky-watchers-2-instruments: If missing, those instruments need to be placed in new villages and existing ones.
+- 2026-12-31 sky-watchers-3-last-day-and-after: The last day begins when no Patrol or Farwatch has come and a hermit arrives at the great gun.
+- 2026-12-31 sky-watchers-3-last-day-and-after: HermitCaller walks a hermit to a player and away again, serving as the pattern to reuse.
+- 2026-12-31 sky-watchers-3-last-day-and-after: SkyLetters.FRIEND acts as the hermit who knows you, while ZFighterPatrol and PatrolDays manage the pod.
+- 2026-12-31 sky-watchers-4-rough-charts: Order depends on merging sky-watchers-1-finish-the-open-prs or branching from claude/sky-watchers-callers.
+- 2026-12-31 sky-watchers-4-rough-charts: Hermits sell rough charts for uncharted worlds players can already reach.
+- 2026-12-31 sky-watchers-4-rough-charts: Claude's own build is stopped, leaving nobody else on the task.
+- 2026-12-31 sky-watchers-5-star-that-isnt-there: The hermit tale needs the `sky-watchers-1-finish-the-open-prs` PR merged first.
+- 2026-12-31 sky-watchers-5-star-that-isnt-there: A hermit character asks for a star that vanishes on a clear night.
+- 2026-12-31 sky-watchers-5-star-that-isnt-there: The build is currently stopped on Claude's machine with no other owner.
+- 2026-12-31 sky-watchers-6-the-cup: Andy picked all items from the "Sky-watchers picks" list on 2026-12-30.
+- 2026-12-31 sky-watchers-6-the-cup: The star-reader must find a child's unchipped cup in a crater.
+- 2026-12-31 sky-watchers-6-the-cup: Task is blocked until sky-watchers-1-finish-the-open-prs is merged or a branch is taken.
+- 2026-12-31 sky-watchers-7-nobody-believes-them: The task is open and depends on merging PR sky-watchers-1-finish-the-open-prs first.
+- 2026-12-31 sky-watchers-7-nobody-believes-them: Data lives in the jaymoskingdoms tales folder while StarFolk and SkyWatchers provide the people.
+- 2026-12-31 sky-watchers-7-nobody-believes-them: SkyCriers PR #4525 holds the stargazer's tale for the town and neighbors.
+- 2026-12-31 sky-watchers-8-somebodys-looking-back: Merge sky-watchers-1-finish-the-open-prs or branch from claude/sky-watchers-callers if it compiles.
+- 2026-12-31 sky-watchers-8-somebodys-looking-back: Use existing FallingFolk and SkyDoubles data instead of creating a new double type.
+- 2026-12-31 sky-watchers-8-somebodys-looking-back: Install the observatory's telescope from sky-watchers-2-instruments to complete the big build.
+- 2026-12-31 graver-quests-1-finish-the-open-prs: The Lantern That Went Out is fixed with four specific faults resolved.
+- 2026-12-31 graver-quests-1-finish-the-open-prs: Four pull requests are merged in sequence to propagate the fixes.
+- 2026-12-31 graver-quests-1-finish-the-open-prs: The well, wolf, and Last Lantern remain to be filmed and checked.
+- 2026-12-31 graver-quests-2-the-night-bell: A first version of the bell was written but lost since it was never pushed.
+- 2026-12-31 graver-quests-2-the-night-bell: Nothing of the raid was finished and the rope remains out of reach.
+- 2026-12-31 graver-quests-2-the-night-bell: The tale's hold step is a defend step with eve and after steps surrounding it.
+- 2026-12-31 graver-quests-3-knocks-marks-and-days: #4541 gained the `knock` and `door` moves plus Lantern's day steps.
+- 2026-12-31 graver-quests-3-knocks-marks-and-days: The task needs [[Inbox/graver-quests-1-finish-the-open-prs]] to split well in three.
+- 2026-12-31 graver-quests-3-knocks-marks-and-days: Claude's own build is stopped, leaving nobody else on this work.
+- 2026-12-31 graver-quests-4-the-other-watches: Andy selected "Every tale with a night watch" for the player to experience.
+- 2026-12-31 graver-quests-4-the-other-watches: The build is stopped because Claude handed over the work to Andy.
+- 2026-12-31 graver-quests-4-the-other-watches: Twenty-one specific tales are queued, starting with those containing "vigil" moves.
+- 2026-12-31 graver-quests-5-light-and-rooms: Use existing furniture and blocks to avoid over-detailed models fighting Sodium.
+- 2026-12-31 graver-quests-5-light-and-rooms: Place warm lamps, hearths, and windows by hand in new homes, shops, and tale rooms.
+- 2026-12-31 graver-quests-5-light-and-rooms: Start with the Marlow house and Garth's steading as the pattern for new builds.
+- 2026-12-31 graver-quests-6-small-errands: The 22 small errands are defined by specific names like `a_clock_above_the_door` and `the_cod_clause`.
+- 2026-12-31 graver-quests-6-small-errands: Andy decided to give about half of them something to lose while keeping the funny ones.
+- 2026-12-31 graver-quests-6-small-errands: Claude's own build is stopped, leaving nobody else on the task until the 11 are picked.
+- 2026-12-31 reef-king-finish: Merge commits #4566, #4569, and #4569 are ready to finish five ideas.
+- 2026-12-31 reef-king-finish: Build the remaining five ideas: the spire, symbiote hunters, giant, headless giant, and waking inside the black.
+- 2026-12-31 reef-king-finish: Leave the PR field empty until the final merge closes the card.
+- 2026-12-31 uncharted-space-build: Sixteen space ideas for a fourth galaxy behind a storm are wanted but nothing is built yet.
+- 2026-12-31 uncharted-space-build: The plan lives in Picklists/Unknown-Regions-Plan.md with an order to build the way in first.
+- 2026-12-31 uncharted-space-build: The Reef King half remains its own card, blocked by the separate [[reef-king-finish]] task.

@@ -12,7 +12,7 @@ tags: [inbox, picklist, symbiote, black-reef, king-in-black]
 
 # Reef King Invasion (King in Black): pick-list
 
-**Use the page, not the ticks below:** [Reef King invasion picks](https://claude.ai/artifact/Haj2iqCqiJsWuNH3esb3jV) is this list checked against Powers 0.41.20, and Andy's saved picks are there. The rows keep the same ids. Claude is building them from the page. What follows is the first draft, which was checked against an older version.
+**Use the page, not the ticks below:** [Reef King invasion picks](https://claude.ai/artifact/Haj2iqCqiJsWuNH3esb3jV) is this list checked against Powers 0.41.20, and Andy's saved picks are there. The rows keep the same ids. The build is handed over (2026-12-31): start from [[King-in-Black-Plan]], which has his answers and his ticked rows. 15 of the 25 are in the game, 5 are in open PRs and 5 are left. What follows is the first draft, which was checked against an older version.
 
 Ideas pulled from the full King in Black omnibus transcript, checked against the released pack (Powers 0.40.19, Kingdoms 0.27.23). Verdict up front: **ideas and mechanics only** — no Marvel names, characters, places or looks go into the mod. We already have the Black Reef (`ReefWorld`), the Reef King (`ReefKing`), Black Reef Drakes (`ReefDrake`), the Living Blade (`LivingBlade`), Xenophages (`Xenophage`), and black/red/white symbiote strains, so this lists only what would grow them into a full blackout crisis and its side-stories. Nothing here is built yet.
 
