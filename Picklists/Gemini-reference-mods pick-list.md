@@ -12,16 +12,16 @@ tags: [inbox, picklist, reference-mods]
 
 # Five mods pick-list
 
-Puddles & Floods can be ported (MIT). Every other row is an idea to build ourselves. Rows were checked against the codemap on 2026-12-31.
+Puddles & Floods can be ported (MIT). Every other row is an idea to build ourselves. Rows were searched for in the code, modlogs, plans and vault on 2026-12-31.
 
 ## Questions
 
 ### Should a puddle do anything? ^puddle-use
-In the mod they only look and sound right.
+In the mod they’re only there to look at.
 - (*) **A little** ^matter
   They splash loud enough for a guard to hear, and lightning runs through one to whoever’s standing in it.
 - ( ) **Just for show** ^looks
-  They shine, splash and dry up. The least that can go wrong, and the lightest on the Deck.
+  They shine and dry up. The least that can go wrong, and the lightest on the Deck.
 
 ### How do you deal with Mohknee’s new night things? ^night-rules
 The blossom folk already speak of theirs only by what to do about them.
@@ -34,14 +34,14 @@ The blossom folk already speak of theirs only by what to do about them.
 
 ## Rain that stays (port, MIT, pigcart; Puddles & Floods)
 
-- [ ] **Puddles when it rains** `M` ^pf-rain
-  They spread along the street in a storm, splash when you run through, and dry up afterwards.
-  For us: Today only blood leaves puddles. Suggested.
+- [ ] **Puddles of real water** `M` ^pf-rain
+  They shine, join up along the street in a storm, and dry out afterwards.
+  For us: Today rain leaves small flat wet marks. These would take their place. Suggested.
   Notes:
 
 - [ ] **Puddles from everything else** `S` ^pf-small
   Under melting snow and icicles, round a spilled cauldron, and coloured where a potion broke.
-  For us: New to the pack. Suggested.
+  For us: Today people who’ve been in the water drip and leave wet spots. None of these do. Suggested.
   Notes:
 
 - [ ] **Rivers spill over their banks** `M` ^pf-banks
@@ -64,7 +64,7 @@ The blossom folk already speak of theirs only by what to do about them.
 
 - [ ] **Cargo on the beach** `S` ^sm-cargo
   Containers wash up along the sand. Prise one open and hope it isn’t empty, or occupied.
-  For us: New to the pack. Suggested.
+  For us: Bottles and other small things already wash up at the highest tides. Suggested.
   Notes:
 
 
@@ -72,35 +72,12 @@ The blossom folk already speak of theirs only by what to do about them.
 
 - [ ] **A raider who calls the storm** `M` ^sv-caster
   He gathers a ball of lightning over his head and a ring shows where it’ll land. Hit him first, or run.
-  For us: Raiders already bring a firecaller and an invoker. Nobody among them uses lightning. Suggested.
+  For us: I read through the raiders’ casters and none of them throws lightning. Suggested.
   Notes:
 
 - [ ] **A drill that comes up inside your walls** `L` ^sv-drill
   You feel it through the floor first. Then it breaks through, and raiders climb out of the hole behind it.
-  For us: Today sappers ram the gate, or dig in under the wall with a powder keg. Suggested.
-  Notes:
-
-
-## New tricks for powers you have (ideas only; Ascendant)
-
-- [ ] **Fall through the same hole forever** `M` ^as-loop
-  The Void Arsenal opens one rift under somebody and another above them. They fall faster every time round, until you let them hit the floor.
-  For us: Today its rifts are for blinking and for swords. Suggested.
-  Notes:
-
-- [ ] **Wear one of your dead** `M` ^as-possess
-  A necromancer sits down, shuts their eyes and gets up as the skeleton. Whoever finds the body can end it.
-  For us: Today you can see through a familiar’s eyes, but not steer it. Suggested.
-  Notes:
-
-- [ ] **A beast in a jar** `M` ^as-jar
-  Shrink an animal, carry it home on your belt, and let it out full size.
-  For us: Today you can carry animals in your arms. I’d leave it, because hauling a big one home is half the fun. Not suggested.
-  Notes:
-
-- [ ] **The ground decides what you throw** `S` ^as-ground
-  Sand blinds, gravel scatters, and stone hits hardest.
-  For us: Solmeri can tear up a boulder now, and what it’s made of makes no difference on purpose. This would change that. Not suggested.
+  For us: Today sappers ram the gate or set a powder keg under the wall. We have a Tunnel Digger machine to start from. Suggested.
   Notes:
 
 
@@ -133,7 +110,7 @@ The blossom folk already speak of theirs only by what to do about them.
 
 - [ ] **The crimson gang’s house** `L` ^fc-house
   It looks like any other house. Walls turn, floors lift, and there’s a cellar full of what they stole from you.
-  For us: Today the gang turns up in your towns at night, but you can’t go after them. Suggested.
+  For us: Today the gang comes at night and is gone by morning. Your cities’ thieves have hidden dens, but this gang has no home. Suggested.
   Notes:
 
 
@@ -141,7 +118,7 @@ The blossom folk already speak of theirs only by what to do about them.
 
 - [ ] **Brew sake** `S` ^fc-sake
   Rice, clean water and a few days in the barrel. The longer you leave it, the better it sells.
-  For us: Kitchen already has a brewing keg and a tea kettle to build on. Suggested.
+  For us: The plan for Mohknee had a rice wine brewery, and it never got built. Suggested.
   Notes:
 
 - [ ] **Rake a gravel garden** `S` ^fc-garden
@@ -152,14 +129,14 @@ The blossom folk already speak of theirs only by what to do about them.
 
 ## Already ours
 
-- Hot springs and bath houses: Natural pools in the hills, and baths in the blossom villages.
-- Ginkgo and maple woods: Green all summer, then gold and red in autumn.
+- Falling through the same rift forever: The Void Arsenal’s Endless Fall.
+- A beast in a jar: A Druid can shrink one and bottle it.
+- Taking over another body: Darktide and the Wisp both do it.
+- Rewinding time, planet hopping: Chrono and Gravity.
 - Snow woman, river child, sea monk: The Snow Widow, the River Child and the Black Swell.
-- Two clans, ronin and a sword school: The Akane and the Sumi, their patrols, and three masters to beat.
-- Drawers, futons and sliding doors: And the sunken hearth, in every blossom house.
-- Raiders in the air: Gyrodynes with a hit squad, sky pirates, and bombers under a falling world.
-- Clockwork guards: The clockwork golem, and rogue ones asleep in dungeons.
-- Rewinding time, planet hopping: Chrono and Gravity do both already.
+- Clans, ronin and a sword school: The Akane and the Sumi, and their patrols.
+- Hot springs, futons, sliding doors: And the ginkgo and maple woods.
+- Raiders in the air, clockwork guards: Gyrodynes, sky pirates and the clockwork golem.
 
 ## What happens unless Andy says otherwise
 
@@ -172,6 +149,6 @@ The blossom folk already speak of theirs only by what to do about them.
 ## Left out
 
 - The other four mods belong to other people, who haven’t said we can use them. Feudal Chronicles even has music from Ghost of Tsushima and Sekiro in it.
-- Ascendant’s copies of Gojo, Wolverine, Hulk, Iron Man and Spider-Man.
+- Everything from Ascendant. The moves I liked are ones you already have, and the rest are copies of Gojo, Wolverine, Hulk, Iron Man and Spider-Man.
 - Trading powers or picking one from a list. In Reason they’re woken or inherited.
-- Feudal Chronicles’ new look for all of Minecraft, and its whole land of the dead.
+- Feudal Chronicles’ new look for all of Minecraft, and its whole land of the dead. You have the pale grove.
