@@ -501,7 +501,7 @@ def late_parts(name, form):
             add("rarm", "cuff", (-1, 5, 0), [(5, 2, 5, -2.5, 0, -2.5, "graft")])
         return parts
 
-    # Seven-pixel links meet at a transverse pin. The renderer plants the
+    # Paired links meet at a transverse pin. The renderer plants the
     # foot independently, and uses the same shin and shoe on all four legs.
     add("rear", "rear_thigh", (0, 0, 0), [(4, 12, 4, -2, 0, -2, "hind")])
     pin = 6 if form < 2 else 5
@@ -517,22 +517,26 @@ def late_parts(name, form):
     if form < 2:
         # The torso is a narrow central column. The crossmembers stay full width
         # so the gaps between the ribs, shoulder pins and hip rails show daylight.
-        add("body", "yoke", (0, 1, 0), [(11, 1, 1, -5.5, 0, -0.5, "steel"),
+        add("body", "yoke", (0, 1, 0), [(11 if form == 0 else 14, 1, 1, -5.5 if form == 0 else -7, 0, -0.5, "steel"),
             (6, 1, 1, -3, 9.6, -0.5, "steel")])
         add("body", "cell", (0, 2, 0), [(3, 4, 3, -1.5, 0, -1.5, "core")])
         for side, arm, leg in ((-1, "rarm", "rleg"), (1, "larm", "lleg")):
             add("body", leg + "_rail", (side * 2.35, 10, 0), [(1, 2, 7, -0.5, 0, -3.5, "steel")])
-            add("body", arm + "_rib", (side * 3.5, 1.5, 0), [(1, 6, 1, -0.5, 0, -0.5, "steel")], side * 0.35)
+            add("body", arm + "_rib", (side * (3.5 if form == 0 else 5.5), 1.5, 0), [(1, 6, 1, -0.5, 0, -0.5, "steel")], side * 0.35)
             add(arm, arm + "_pins", (side, 0, 0), [(6, 2, 6, -3, -1.5, -3, "joint"),
                 (5, 1, 5, -2.5, 3, -2.5, "joint"), (6, 2, 6, -3, 7.9, -3, "joint"),
                 (1, 8, 1, side * 3 - 0.5, 0, -0.5, "steel")])
             if form == 1:
                 add(arm, arm + "_cap", (side, -1.5, 0), [(8, 2, 7, -4, -1, -3.5, "plate")], side * 0.18)
-                add(arm, arm + "_cuff", (side, 5, 0), [(6, 3, 1, -3, 0, -3, "plate")])
-                add("body", arm + "_shield", (side * 2.4, 1.5, -1.4),
-                    [(2, 4, 1, -1, 0, -0.5, "plate")], side * 0.24)
+                add(arm, arm + "_cuff", (side, 5, 0), [(6, 4, 5, -3, 0, -2.5, "plate")])
+                add("body", arm + "_shield", (side * 3.4, 1.5, -2.8),
+                    [(4, 5, 2, -2, 0, -1, "plate")], side * 0.16)
         if form == 1:
+            add("body", "breastplate", (0, 0, 0), [(10, 2, 6, -5, 0, -3, "rim"),
+                (3, 4, 1, -1.5, 2, -3.5, "core"), (10, 2, 6, -5, 8, -3, "plate")])
+            add("body", "backplate", (0, 1, 2), [(8, 6, 2, -4, 0, 0.5, "plate")])
             add("head", "visor", (0, -6, -4), [(9, 1, 2, -4.5, 0, -1, "rim")])
+            return sorted(parts, key=lambda part: -max(b[1] + b[2] for b in part[4]))
         return parts
 
     add("body", "gorget", (0, 0, 0), [(9, 2, 6, -4.5, -0.6, -3, "rim")])

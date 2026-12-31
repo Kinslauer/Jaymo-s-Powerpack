@@ -217,6 +217,14 @@ public final class BioBuilt {
 		return form;
 	}
 
+	/** Semi-Perfect Dreadplate stands three blocks high before other size effects. */
+	static double sizeBonus(int palette, int form) {
+		if (palette == DREADPLATE && form == 1) {
+			return 3.0 / 1.8 - 1.0;
+		}
+		return palette == HEARTHWOVEN ? 0.0 : SIZE[form];
+	}
+
 	/** Puts their form's strengths on {@code player}, and takes them off anyone who isn't Bio-built. */
 	static void attributes(ServerPlayer player, Heritage.Kind kind) {
 		boolean bio = kind == Heritage.Kind.BIOBUILT;
@@ -231,7 +239,7 @@ public final class BioBuilt {
 		Skills.modifier(player, Attributes.ARMOR, "heritage_bio_armor", bio ? ARMOR[form] : 0.0, AttributeModifier.Operation.ADD_VALUE);
 		Skills.modifier(player, Attributes.KNOCKBACK_RESISTANCE, "heritage_bio_knock", bio ? KNOCK[form] : 0.0, AttributeModifier.Operation.ADD_VALUE);
 		int palette = bio ? palette(player) : 0;
-		Skills.modifier(player, Attributes.SCALE, "heritage_bio_scale", bio && palette != HEARTHWOVEN ? SIZE[form] : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+		Skills.modifier(player, Attributes.SCALE, "heritage_bio_scale", bio ? sizeBonus(palette, form) : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 		for (int i = 0; i < FORM_AT.length; i++) {
 			if (bio && i == form) {
 				player.addTag(FORM_TAG + i);
