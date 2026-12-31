@@ -48,7 +48,8 @@ public final class LookWord {
 		target = seen;
 		name = Component.literal(title);
 		lastSeen = now;
-		return Glance.hudless() && Glance.fade() <= 0.0F;
+		// (while you're down nothing but the downed screen: no panel, pick w1)
+		return HudZones.hidden() || Glance.hudless() && Glance.fade() <= 0.0F;
 	}
 
 	private static void draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {

@@ -161,7 +161,7 @@ public final class TipCard {
 			showing = null;
 			return;
 		}
-		if (LookSwitch.quiet() || MessageLine.fighting()) {
+		if (LookSwitch.quiet() || MessageLine.fighting() || com.jaymospowers.client.wounds.DownedHud.down()) {
 			// (quiet in a fight, Andy's pick v2: a card waits, or the one up pauses, until 5 s after the last blow)
 			return;
 		}

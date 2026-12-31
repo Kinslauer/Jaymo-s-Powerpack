@@ -22,6 +22,11 @@ import net.minecraft.sounds.SoundSource;
  * (0.19.55) Bleeding out (ideas from Death Engine, rebuilt): a dark red ring closes in from the edges as their strength
  * fades ({@link Downed#strength}), and their heart is heard while still awake: racing on the first adrenaline, then
  * slowing and pounding louder as they weaken, slowest once passed out.
+ * <p>
+ * Andy's UI overhaul pick w1 (2026-12-30): "grey, heartbeat, one line, their words in subtitles, nothing else". While you're
+ * down the rest of the HUD goes: our zoned pieces, the body block, vanilla's hotbar, bars, crosshair and effect icons, Jade,
+ * the tip cards and chat. The one line is the action-bar line (the give-up hold). Words said around you come as subtitles
+ * (Kingdoms' {@code DownedSubtitles}, which reads {@code jaymos:downed}).
  */
 public final class DownedHud {
 	/** The grey laid over the screen (RGB), and how thick (0-255) while down and once passed out. */
@@ -118,14 +123,28 @@ public final class DownedHud {
 	private DownedHud() {
 	}
 
+	/** What goes while you're down (pick w1): vanilla's hotbar, bars, crosshair and effect icons. */
+	private static final net.minecraft.resources.Identifier[] HIDDEN = {VanillaHudElements.CROSSHAIR, VanillaHudElements.HOTBAR,
+		VanillaHudElements.ARMOR_BAR, VanillaHudElements.HEALTH_BAR, VanillaHudElements.FOOD_BAR, VanillaHudElements.AIR_BAR,
+		VanillaHudElements.MOUNT_HEALTH, VanillaHudElements.INFO_BAR, VanillaHudElements.EXPERIENCE_LEVEL,
+		VanillaHudElements.HELD_ITEM_TOOLTIP, VanillaHudElements.MOB_EFFECTS};
+
 	public static void init() {
 		ClientTickEvents.END_CLIENT_TICK.register(DownedHud::tick);
+		net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().put("jaymos:downed", (java.util.function.BooleanSupplier)DownedHud::down);
+		for (net.minecraft.resources.Identifier id : HIDDEN) {
+			HudElementRegistry.replaceElement(id, old -> (graphics, delta) -> {
+				if (!down()) {
+					old.extractRenderState(graphics, delta);
+				}
+			});
+		}
 		HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, JaymosPowers.id("downed_hud"), DownedHud::render);
 		// (0.18.84) over the hotbar and bars too, under only the "mash sneak" line
 		HudElementRegistry.attachElementBefore(VanillaHudElements.OVERLAY_MESSAGE, JaymosPowers.id("knocked_out_hud"), DownedHud::renderBlack);
 		// (the chat draws over everything before it: while a line is on the black it waits, its messages there once it lifts)
 		HudElementRegistry.replaceElement(VanillaHudElements.CHAT, old -> (graphics, delta) -> {
-			if (!scene() || Minecraft.getInstance().gui.screen() != null) {
+			if (!scene() && !down() || Minecraft.getInstance().gui.screen() != null) {
 				old.extractRenderState(graphics, delta);
 			}
 		});
@@ -157,6 +176,12 @@ public final class DownedHud {
 		} finally {
 			intoLimbo = false;
 		}
+	}
+
+	/** Whether the local player is down (not a ghost drifting out of their body): the HUD is only the downed screen. */
+	public static boolean down() {
+		LocalPlayer player = Minecraft.getInstance().player;
+		return player != null && !player.isSpectator() && Downed.isDowned(player) && !OutOfBodyClient.drifting();
 	}
 
 	/** Whether a line is on the black (a death turned away, a turning, a wake) and the screen dark enough to read it alone. */
@@ -235,7 +260,7 @@ public final class DownedHud {
 				minecraft.gui.hud.setOverlayMessage(show, false);
 			}
 		}
-		if (scene()) {
+		if (scene() || down()) {
 			// (and every zoned piece of ours: the body, the badge, the bars)
 			com.jaymospowers.client.hud.HudZones.hideFor(100L);
 		}

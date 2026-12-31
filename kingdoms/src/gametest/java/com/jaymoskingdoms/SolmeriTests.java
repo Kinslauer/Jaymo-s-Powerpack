@@ -341,7 +341,11 @@ public final class SolmeriTests {
 			powers(gravitas + "GravitasKit", "unlockAll", player);
 		}
 		player.setXRot(60.0F);
-		check(helper, Boolean.TRUE.equals(powers(gravitas + "Boulders", "tear", player, 1.0F)), "no piece of the ground came up");
+		// (the crosshair on the dirt in front of their feet: a tear takes what the crosshair is on)
+		final BlockPos ground = helper.absolutePos(new BlockPos(4, 2, 5));
+		final net.minecraft.world.phys.BlockHitResult aim = new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(ground).add(0.0, 0.5, 0.0),
+			net.minecraft.core.Direction.UP, ground, false);
+		check(helper, Boolean.TRUE.equals(powers(gravitas + "Boulders", "tear", player, 1.0F, aim)), "no piece of the ground came up");
 		final Entity chunk = (Entity)powers(gravitas + "Boulders", "chunk", player);
 		check(helper, chunk != null && chunk.hasAttached(aloft(cluster)), "nobody is told whose hands it's in");
 		final List<?> pieces = pieces(chunk);
