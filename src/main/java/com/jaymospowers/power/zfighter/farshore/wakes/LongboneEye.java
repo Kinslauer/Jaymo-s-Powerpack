@@ -155,7 +155,9 @@ public final class LongboneEye extends PathfinderMob implements GeoEntity {
 				this.first = null;
 			}
 		} else if (level.getGameTime() % 10L == 0L) {
-			boolean opens = this.sore <= 0 && LongboneDig.woken(level.getServer()) && level.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), OPENS_FOR);
+			boolean opens = this.sore <= 0 && LongboneDig.woken(level.getServer()) && level.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), OPENS_FOR)
+				// (asleep, it only wakes for somebody it knows)
+				&& (!LongboneTurn.turned(level.getServer()) || level.players().stream().anyMatch(p -> p.isAlive() && !p.isSpectator() && p.distanceTo(this) < OPENS_FOR && LongboneBook.knows(p)));
 			if (opens != this.open()) {
 				this.entityData.set(OPEN, opens);
 				this.sounds(opens ? LongboneSounds.CREAK : LongboneSounds.RUBBLE, 2.0F, 0.6F);

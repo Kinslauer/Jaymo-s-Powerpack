@@ -1,0 +1,7 @@
+{
+  "parent": "jaymoskingdoms:item/harpoon",
+  "textures": {
+    "0": "jaymoskingdoms:item/storm_harpoon_3d",
+    "particle": "jaymoskingdoms:item/storm_harpoon_3d"
+  }
+}

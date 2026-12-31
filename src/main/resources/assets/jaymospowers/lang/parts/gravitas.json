@@ -42,6 +42,7 @@
   "screen.jaymospowers.gravitas.whole_held": "Hold %1$s: %2$s",
   "message.jaymospowers.gravitas.empty": "Nothing on that key. Set your moves on the Gravitas page (H).",
   "message.jaymospowers.gravitas.reach": "%s: the gold doesn't reach far enough up your arm yet",
+  "message.jaymospowers.gravitas.too_hard": "%s is too hard for your arms yet",
   "message.jaymospowers.gravitas.full": "%s is all it can be",
   "message.jaymospowers.gravitas.speed_on": "Super Speed",
   "message.jaymospowers.gravitas.speed_off": "Super Speed off",

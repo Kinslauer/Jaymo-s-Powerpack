@@ -3,6 +3,7 @@ package com.jaymospowers.mortal.gravitas;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.Shakes;
 import com.jaymospowers.core.fx.AirFx;
+import com.jaymospowers.power.web.StarHost;
 import com.jaymospowers.power.zfighter.solmere.SolmereArms;
 import com.jaymospowers.power.zfighter.solmere.Solmeri;
 import com.mojang.serialization.Codec;
@@ -96,12 +97,12 @@ public final class WholeGold {
 
 	/** Whether {@code player} has it: it has woken, and the moves are theirs now. */
 	public static boolean has(Player player) {
-		return player.getAttachedOrElse(WOKE, false) && GravitasKit.has(player);
+		return (player.getAttachedOrElse(WOKE, false) || StarHost.lent(player)) && GravitasKit.has(player);
 	}
 
 	/** Whether {@code player} has earned it, and it only waits for its moment. */
 	public static boolean waking(Player player) {
-		return !player.getAttachedOrElse(WOKE, false) && GravitasKit.has(player) && GravitasKit.nextAny(player) == null && GravitasKit.reach(player) >= SHOULDER;
+		return !player.getAttachedOrElse(WOKE, false) && !StarHost.lent(player) && GravitasKit.has(player) && GravitasKit.nextAny(player) == null && GravitasKit.reach(player) >= SHOULDER;
 	}
 
 	/** Whether the gold covers {@code e}'s whole body now: a player's, or one of the Solmeri's. */
@@ -117,6 +118,17 @@ public final class WholeGold {
 
 	/** C, for one with the blood: this, a lodestone's pole, or both (a tap and a hold). */
 	public static void key(ServerPlayer player, boolean down) {
+		// (the Reef's star is in them: Sneak and held, it's the star's own; tapped, whatever it was)
+		if (StarHost.sunKey(player, down, () -> {
+			ordinary(player, true);
+			ordinary(player, false);
+		})) {
+			return;
+		}
+		ordinary(player, down);
+	}
+
+	private static void ordinary(ServerPlayer player, boolean down) {
 		if (down && Waking.ultimate(player)) {
 			return;
 		}

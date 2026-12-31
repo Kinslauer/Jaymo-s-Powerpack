@@ -58,7 +58,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Campfire circle</b>: other evenings (every evening with no bandstand) folk sit round its fire and talk, as a
  * band's camp does ({@link CampSuppers}).</li>
  * <li><b>School</b>: six mornings in seven the children go to school and sit facing the librarian, who teaches.</li>
- * <li><b>Observatory</b>: on clear nights the cartographer goes up and watches the stars.</li>
+ * <li><b>Observatory</b>: on clear nights the cartographer goes up and watches the stars, and can be asked what's coming ({@link SkyWatchers}).</li>
  * <li><b>Kite hill</b>: on fine afternoons children run about the hill flying kites.</li>
  * <li><b>Wishing well</b>: now and then by day someone passing tosses a coin in, the land's own coin
  * ({@link Currencies#at}; never an emerald), and makes a wish. The coin is gone into the water.</li>
@@ -183,6 +183,7 @@ public final class HearthDays {
 		if (now - marksAt >= LANDMARK_TICKS) {
 			marks = landmarks(level);
 			marksAt = now;
+			watchers(level);
 		}
 		long t = Royals.timeOfDay(level);
 		long day = Production.day(server);
@@ -208,6 +209,18 @@ public final class HearthDays {
 			for (Kind k : Kind.values()) {
 				if (k.lot.equals(m.lot()) && going(level, k, m, t, day)) {
 					gather(level, k, m, t);
+				}
+			}
+		}
+	}
+
+	/** The cartographer of a village with an observatory is the one to ask how long there is left ({@link SkyWatchers#SUMS_TAG}). */
+	private static void watchers(ServerLevel level) {
+		for (Mark m : marks) {
+			if (m.lot().equals(Kind.STARS.lot) && Loaded.made(level, m.box().minX(), m.box().minZ(), m.box().maxX(), m.box().maxZ())) {
+				for (Villager v : level.getEntitiesOfClass(Villager.class, new AABB(m.middle()).inflate(DRAWN),
+					v -> v.isAlive() && v.getVillagerData().profession().is(VillagerProfession.CARTOGRAPHER))) {
+					v.addTag(SkyWatchers.SUMS_TAG);
 				}
 			}
 		}

@@ -1,10 +1,12 @@
 package com.jaymospowers.client.power.zfighter.sky;
 
+import com.jaymospowers.client.LowEndMode;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.farshore.ShoreSky;
 import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
+import com.jaymospowers.power.zfighter.farshore.wakes.LongboneTurn;
 import com.jaymospowers.power.zfighter.farwatch.hold.Fold;
 import com.jaymospowers.power.zfighter.hollow.Hollow;
 import com.jaymospowers.power.zfighter.others.OtherSun;
@@ -60,7 +62,11 @@ public final class FarShoreSky {
 	static void init() {
 		GalaxySky.init();
 		ClientPlayNetworking.registerGlobalReceiver(FarShore.Open.TYPE, (payload, ctx) -> FarShore.seen(payload.open()));
-		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> FarShore.seen(true));
+		ClientPlayNetworking.registerGlobalReceiver(LongboneTurn.State.TYPE, (payload, ctx) -> LongboneTurn.seen(payload));
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+			FarShore.seen(true);
+			LongboneTurn.seen(LongboneTurn.State.NEVER);
+		});
 		LevelRenderEvents.COLLECT_SUBMITS.register(FarShoreSky::tear);
 		LevelRenderEvents.COLLECT_SUBMITS.register(FarShoreSky::overhead);
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
@@ -157,11 +163,16 @@ public final class FarShoreSky {
 
 	/** A world's ball is laid in this many rings of this many pieces (few, when it's only a speck). */
 	private static final int WORLD_RINGS = 14, WORLD_PIECES = 40;
+	/** Longbone's, near to: its ribs are thin, and it's there to be looked at. */
+	private static final int BONE_RINGS = 30, BONE_PIECES = 96;
+	private static final double NEAR_TO = Math.toRadians(7.0);
 	private static final double SPECK = Math.toRadians(1.5);
 	/** How far each turns in a tick (radians): once in about a day and a half. Halfday never does. */
-	private static final double SPINS = Math.PI * 2.0 / 36000.0;
+	private static final double SPINS = LongboneTurn.SPINS;
 	/** What's left of one that's gone. */
 	private static final int CINDER = 0x2A2220, NIGHT = 0x140C10;
+	/** Longbone's ribs, and what's under them. */
+	private static final int BONE = 0xE0D6BC, RAW = 0x4A1C16;
 
 	/** How far out each of theirs is laid (the nearer, the nearer), and last whatever is falling on them: as {@link HighSkyClient} lays ours. */
 	static float[] shells(Vec3 camera) {
@@ -191,8 +202,12 @@ public final class FarShoreSky {
 	static void worlds(VertexConsumer buffer, PoseStack.Pose pose, Vec3 camera, float[] shells, float time) {
 		for (ShoreWorld world : ShoreWorld.values()) {
 			Vec3 centre = world.centre();
-			HighSkyClient.Disc disc = HighSkyClient.disc(centre, world.radius(), camera, shells[world.ordinal()]);
-			if (disc.to().length() <= world.radius()) {
+			// (Longbone turns over, once, breathing in as it goes)
+			boolean turns = world == ShoreWorld.LONGBONE && LongboneTurn.seen().turns() > 0;
+			double roll = turns ? LongboneTurn.seen().roll(time) : 0.0, radius = turns ? world.radius() * LongboneTurn.seen().breath(time) : world.radius();
+			float raw = turns ? (float) LongboneTurn.seen().ribs(time) : 0.0F;
+			HighSkyClient.Disc disc = HighSkyClient.disc(centre, radius, camera, shells[world.ordinal()]);
+			if (disc.to().length() <= radius) {
 				continue;
 			}
 			boolean gone = LostWorlds.seen(world.dest());
@@ -200,6 +215,10 @@ public final class FarShoreSky {
 			double turn = world == ShoreWorld.HALFDAY ? 0.0 : time * SPINS + world.ordinal();
 			double c = Math.cos(turn), s = Math.sin(turn);
 			int rings = disc.half() < SPECK ? 3 : WORLD_RINGS, pieces = disc.half() < SPECK ? 10 : WORLD_PIECES;
+			if (world == ShoreWorld.LONGBONE && disc.half() > NEAR_TO && !LowEndMode.on()) {
+				rings = BONE_RINGS;
+				pieces = BONE_PIECES;
+			}
 			float[][][] at = new float[rings + 1][pieces + 1][];
 			int[][] colour = new int[rings + 1][pieces + 1];
 			for (int r = 0; r <= rings; r++) {
@@ -207,11 +226,15 @@ public final class FarShoreSky {
 				for (int g = 0; g <= pieces; g++) {
 					double round = Math.PI * 2.0 * g / pieces, a = out * Math.cos(round), b = out * Math.sin(round);
 					Vec3 look = disc.n().add(disc.side().scale(a)).add(disc.up().scale(b)).normalize();
-					Vec3 normal = HighSkyClient.surface(look, disc.to(), world.radius());
+					Vec3 normal = HighSkyClient.surface(look, disc.to(), radius);
 					Vec3 facing = normal.lengthSqr() < 1.0E-9 ? disc.n().scale(-1.0) : normal.normalize();
 					double lit = facing.dot(sun);
-					Vec3 own = new Vec3(facing.x * c - facing.z * s, facing.y, facing.x * s + facing.z * c);
+					Vec3 own = turns ? LongboneTurn.body(facing, time, roll) : new Vec3(facing.x * c - facing.z * s, facing.y, facing.x * s + facing.z * c);
 					int rgb = gone ? CINDER : face(world, own, lit, time);
+					if (raw > 0.0F && rgb == BONE && Math.abs(own.x) >= 0.06) {
+						// (what was under a rib that's come up)
+						rgb = HighSkyClient.mix(rgb, RAW, raw);
+					}
 					// (the works and the storm give a light of their own)
 					float day = (float) Mth.clamp(lit * 1.4 + 0.25, world == ShoreWorld.WORKS || world == ShoreWorld.HALFDAY ? 0.35 : 0.1, 1.0);
 					at[r][g] = on(disc, a, b, disc.at());
@@ -227,6 +250,9 @@ public final class FarShoreSky {
 						at[r + 1][g], colour[r + 1][g], HighSkyClient.WHITE_U, HighSkyClient.WHITE_V);
 				}
 			}
+			if (turns && !gone && disc.half() >= SPECK) {
+				LongboneTurnSky.draw(buffer, pose, disc, radius, sun, LongboneTurn.seen(), time, LowEndMode.on());
+			}
 		}
 	}
 
@@ -240,7 +266,7 @@ public final class FarShoreSky {
 			// one land and the other, and the dark between them
 			case TWAIN -> Math.abs(own.y) < 0.07 ? 0x0A0808 : own.y > 0.0 ? HighSkyClient.mix(0x3F7A34, 0x84B85C, n) : HighSkyClient.mix(0x8C3E22, 0xCC7844, n);
 			case CULLET -> HighSkyClient.mix(HighSkyClient.mix(0xC8B888, 0x8FDCE4, n), 0xFFFFFF, flash(own, time));
-			case LONGBONE -> Math.abs(Math.floorMod((long) Math.floor(own.z * 14.0), 4L)) == 0L && Math.abs(own.x) > 0.15 || Math.abs(own.x) < 0.06 ? 0xE0D6BC : HighSkyClient.mix(0x5A3428, 0x8A5C44, n);
+			case LONGBONE -> Math.abs(Math.floorMod((long) Math.floor(own.z * 14.0), 4L)) == 0L && Math.abs(own.x) > 0.15 || Math.abs(own.x) < 0.06 ? BONE : HighSkyClient.mix(0x5A3428, 0x8A5C44, n);
 			case WORKS -> Math.abs(own.y * 9.0 - Math.rint(own.y * 9.0)) < 0.09 || Math.abs(own.x * 9.0 - Math.rint(own.x * 9.0)) < 0.09 ? HighSkyClient.mix(0x8A3A14, 0xFFA048, n)
 				: HighSkyClient.mix(0x242024, 0x4A4244, n);
 		};
@@ -275,6 +301,10 @@ public final class FarShoreSky {
 		float at = (float) Math.max(GROUND_LEAST, minecraft.options.getEffectiveRenderDistance() * 16.0 * GROUND_SHARE);
 		// (over the burning side of Halfday, east; the others have it down their own way)
 		double way = world == ShoreWorld.HALFDAY ? 0.0 : 0.6 + world.ordinal() * 1.1;
+		if (world == ShoreWorld.LONGBONE) {
+			// (once it has turned over it comes from the other side)
+			way += LongboneTurn.seen().roll(minecraft.level.getGameTime() + minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+		}
 		Vec3 n = new Vec3(Math.cos(way) * Math.cos(high), Math.sin(high), Math.sin(way) * Math.cos(high));
 		Vec3 side = n.cross(new Vec3(0.0, 1.0, 0.0)).normalize(), up = side.cross(n).normalize();
 		double size = world == ShoreWorld.CULLET ? GROUND_SIZE * 0.7 : world == ShoreWorld.TWAIN ? GROUND_SIZE * 1.2 : GROUND_SIZE;

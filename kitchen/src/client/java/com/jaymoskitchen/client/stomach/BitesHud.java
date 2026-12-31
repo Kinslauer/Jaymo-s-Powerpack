@@ -41,7 +41,8 @@ public final class BitesHud {
 
 	private static void render(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		LocalPlayer player = Minecraft.getInstance().player;
-		if (player == null || player.isCreative() || player.isSpectator() || player.getVehicle() instanceof LivingEntity) {
+		if (player == null || player.isCreative() || player.isSpectator() || player.getVehicle() instanceof LivingEntity
+			|| com.jaymoskitchen.client.climate.ClimateHud.bodyBlock()) {
 			return;
 		}
 		int bites = Bites.of(player);

@@ -67,7 +67,7 @@ public final class WebSymbioteCanister {
 		return stack;
 	}
 
-	private static void give(ServerPlayer player, ItemStack stack) {
+	static void give(ServerPlayer player, ItemStack stack) {
 		if (!player.getInventory().add(stack)) {
 			player.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY);
 		}
@@ -149,6 +149,10 @@ public final class WebSymbioteCanister {
 			if (!WebSymbiote.isBonded(player)) {
 				return InteractionResult.PASS;
 			}
+			if (player.isShiftKeyDown() && ReefHosts.wears(player, WebSymbioteStrain.WHITE)) {
+				// (the white gives a little of itself, and stays on)
+				return player instanceof ServerPlayer server ? WhiteCapsule.draw(server) : InteractionResult.SUCCESS;
+			}
 			player.startUsingItem(hand);
 			return InteractionResult.CONSUME;
 		}
@@ -174,6 +178,7 @@ public final class WebSymbioteCanister {
 		@Override
 		public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
 			builder.accept(Component.translatable("item.jaymospowers.containment_canister.hint").withStyle(ChatFormatting.DARK_GRAY));
+			builder.accept(Component.translatable("item.jaymospowers.containment_canister.white").withStyle(ChatFormatting.DARK_GRAY));
 		}
 	}
 
@@ -185,6 +190,10 @@ public final class WebSymbioteCanister {
 
 		@Override
 		public InteractionResult use(Level level, Player player, InteractionHand hand) {
+			WebSymbioteJar.Jarred within = player.getItemInHand(hand).get(WebSymbioteJar.JARRED);
+			if (player.isShiftKeyDown() && within != null && WebSymbioteStrain.of(within.strain()) == WebSymbioteStrain.WHITE) {
+				return player instanceof ServerPlayer server ? WhiteCapsule.draw(server) : InteractionResult.SUCCESS;
+			}
 			if (player instanceof ServerPlayer server) {
 				return WebSymbioteJar.letIn(server, player.getItemInHand(hand), new ItemStack(EMPTY));
 			}
@@ -197,6 +206,9 @@ public final class WebSymbioteCanister {
 			if (jarred != null) {
 				builder.accept(Component.translatable("item.jaymospowers.jarred_symbiote.kind." + WebSymbioteStrain.of(jarred.strain()).name().toLowerCase(Locale.ROOT))
 					.withStyle(ChatFormatting.GRAY));
+				if (WebSymbioteStrain.of(jarred.strain()) == WebSymbioteStrain.WHITE) {
+					builder.accept(Component.translatable("item.jaymospowers.sealed_canister.white").withStyle(ChatFormatting.DARK_GRAY));
+				}
 			}
 			builder.accept(Component.translatable("item.jaymospowers.sealed_canister.hint").withStyle(ChatFormatting.DARK_GRAY));
 		}

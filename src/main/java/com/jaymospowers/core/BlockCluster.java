@@ -134,6 +134,41 @@ public class BlockCluster extends Entity {
 	public static final AttachmentType<Vec3> SEAT = AttachmentRegistry.create(JaymosPowers.id("block_cluster_seat"),
 		builder -> builder.syncWith(Vec3.STREAM_CODEC, AttachmentSyncPredicate.all()));
 
+	/**
+	 * Held up over somebody's head in both hands (a Solmeri's boulder): who ({@code holder}, an entity's id), which way they faced
+	 * when they took it (degrees) and since when (game time). Everyone draws it on the holder's palms. Gone once it's let go.
+	 */
+	public record Aloft(int holder, float yaw, long since) {
+		public static final StreamCodec<ByteBuf, Aloft> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Aloft::holder,
+			ByteBufCodecs.FLOAT, Aloft::yaw, ByteBufCodecs.VAR_LONG, Aloft::since, Aloft::new);
+
+		/** How far it has come up into the hands by {@code time} (0 to 1), eased. */
+		public float up(double time) {
+			float up = (float)Math.clamp((time - this.since) / LIFT, 0.0, 1.0);
+			return up * up * (3.0F - 2.0F * up);
+		}
+	}
+
+	public static final AttachmentType<Aloft> ALOFT = AttachmentRegistry.create(JaymosPowers.id("block_cluster_aloft"),
+		builder -> builder.syncWith(Aloft.STREAM_CODEC, AttachmentSyncPredicate.all()));
+
+	/** The ticks a chunk takes to come up overhead. */
+	public static final int LIFT = 12;
+	/** How far over its entity's feet a chunk's middle is drawn (blocks, at its own size). */
+	public static final double MIDDLE = 0.7;
+	/** How high a standing and a crouching body's palms are, arms straight up (blocks, at a player's size). */
+	private static final double PALMS = 1.93, PALMS_CROUCHED = 1.74;
+
+	/** Where the entity of a chunk {@code tall} blocks high has to be, over {@code holder}'s feet, for the chunk to lie on their palms. */
+	public static double aloft(net.minecraft.world.entity.LivingEntity holder, double tall) {
+		double palms = switch (holder.getPose()) {
+			case STANDING -> PALMS * holder.getScale();
+			case CROUCHING -> PALMS_CROUCHED * holder.getScale();
+			default -> holder.getBbHeight() + 0.1;
+		};
+		return palms + tall * 0.5 - MIDDLE;
+	}
+
 	/** How many can sit on one earthboard at once (its rider stands, and isn't one of them). */
 	public static final int SITTERS = 4;
 	/** A sitter is never put closer than this to a ridden board's middle, where its rider stands (blocks). */
@@ -409,6 +444,7 @@ public class BlockCluster extends Entity {
 
 	/** Steered from now on (or let go of): it moves only where it's put, and never crumbles on its own. */
 	public void script(boolean on, boolean steady) {
+		this.removeAttached(ALOFT);
 		this.scripted = on;
 		this.setNoGravity(on);
 		this.noPhysics = on;

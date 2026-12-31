@@ -500,3 +500,29 @@ All Otectus unless noted; none have a Fabric 26.3 build, so ideas only. Checklis
 - Its held mobs are no ragdolls: a stiff body on a weighted spring, tilted by the client. The limp limbs are Kitchen's.
 - Voices: twelve lines are in (`SpokenLines`); the others name its own people, ships and places, or need a scene of their own.
 - Not taken yet: mouth movement timings, per-scene sound beds, per-scene sky and fog looks, a dev tool that logs bad shots.
+
+## Gemini's five reference jars (`OneDrive/Desktop/Reference Mods`), checked 2026-12-31
+Gemini built these for 26.3 Fabric. Four are rebuilds of other people's mods. Andy, 2026-12-31: "we have
+permission to ship everything" (`licenses/<mod>/PERMISSION.md`), so code, models and builds may be used with credit. The commercial game
+audio in Feudal Chronicles is not covered by its maker's word.
+- **Puddles & Floods** 1.1.6+26.2 (`puddleflood`, by pigcart, github.com/PigCart/puddles-floods): **MIT**, portable with
+  its licence and credit. A puddle block from rain, rivers flooding their banks, puddle step sounds, Sodium/Iris hooks.
+  Its `FlowingFluidMixin` meets our Dynamic Waters port's: test the two together. The pack already has flat
+  rain puddles and drips (Powers `client/wet/WetClient`) and burst ponds (`water/Floods`); real puddle water would be new.
+- **Sunken Metropolis** 1.0.0 (`sunken_metropolis`): ARR, original author unknown; its NBTs carry `structure_gel` and
+  `forge` blocks (a Forge mod, rebuilt). 42 jigsaw pieces (skyscrapers, cars, warship, ferris wheel, power plant), each
+  with a waterlogged twin, all on beaches; 10-19 MB per big piece. The eleven pieces opened are all plain vanilla blocks, so they
+  can be used whole: a drowned Mosslorn beside the Strand.
+- **Siege Vanguard** 1.0.0 (`siege_vanguard`, "Siege Vanguard Port", licence "Personal Local Use"): someone else's
+  raid mod rebuilt, original unknown. Storm Caster, Bastion Automaton, Breach Drill, Siege and Skiff airships, impact
+  frames and screen effects. Bedrock models and animations, clean.
+- **Ascendant** 1.0.0 (`ascendant`): ARR, a rebuild of CurseForge's "The Ascension" (its own text names it). About 30
+  powers, many franchise copies (Limitless = Gojo, Regenerator/adamantium = Wolverine, Gamma = Hulk, Spider, Exosavant
+  = Iron Man). Ours already: Endless Fall (`ArsenalFall`), a shrunk beast in a jar (`SizeArts`), possession
+  (Darktide, Wisp), rewind and planets. Nothing taken.
+- **Feudal Chronicles** 1.0.0 (`feudal_chronicles`, by Tanner Staheli): ARR. Its credits list music from Ghost of
+  Tsushima, Ghost of Yotei, Sekiro and Trek to Yomi and League of Legends voice lines, and it repaints vanilla
+  (~1,000 block textures, OptiFine CTM). Leave the repaint and the game audio out.
+  Gemini's Java models don't fit the skins: the real models are the OptiFine `.jem` files in `optifine/cem`, to convert. For Mohknee. Ours already:
+  Snow Widow, River Child, Black Swell, the two clans, ronin, maple and ginkgo woods, hot springs, tansu.
+- Picks page: https://claude.ai/artifact/NsoovfMVKMhoDNJAmQ4k6W (24 rows, waiting for Andy).

@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.conczin.mca.entity.VillagerEntityMCA;
 import net.conczin.mca.entity.ai.relationship.Gender;
@@ -25,6 +26,7 @@ import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.PathfinderMob;
@@ -36,6 +38,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -282,6 +285,103 @@ public final class SolmeriTests {
 			helper.getLevel().getServer().getPlayerList().remove(player);
 			helper.succeed();
 		});
+	}
+
+	/** Turned by what killed them, one born Solmeri is a Hollow with their gold, their moves and their flight; anyone else gets none of it, nor does a new life. */
+	@GameTest
+	public void theTurnedKeepTheirGold(final GameTestHelper helper) {
+		floor(helper);
+		final Hollows.Turn zombie = new Hollows.Turn(HeritageVariants.Variant.ZOMBIE, 1.0F, "zombie");
+		final ServerPlayer player = visitor(helper, new Vec3(2.5, 1.0, 2.5));
+		Heritage.set(player, Heritage.Kind.SOLMERI, true);
+		HeritageVariants.set(player, HeritageVariants.Variant.STAYEDBLOOD);
+		check(helper, moves(player) && SolmeriFlight.learns(player), "one born to the blood has no moves");
+		Hollows.turn(player, zombie);
+		check(helper, Heritage.of(player) == Heritage.Kind.HOLLOW && HeritageVariants.of(player) == HeritageVariants.Variant.ZOMBIE, "turned into %s", Heritage.of(player));
+		check(helper, moves(player) && SolmeriFlight.learns(player) && Gravitas.reach(player) >= 0, "the turn took their gold");
+		check(helper, GravitasPlayers.stayed(player) && Valor.unbound(player), "the turn changed what blood it is");
+		// (turned before the blood was kept: what only the born ever learn tells it)
+		player.removeAttached(Heritage.GOLDEN_BEFORE);
+		check(helper, !moves(player), "moves with nothing to show for them");
+		player.setAttached(SolmeriFlight.WINGS, 1);
+		Heritage.recallGold(player);
+		check(helper, moves(player), "one turned long ago didn't get them back");
+		Heritage.set(player, Heritage.Kind.SYLVAN, true);
+		check(helper, !moves(player), "a Sylvan has them");
+		Hollows.turn(player, zombie);
+		Heritage.recallGold(player);
+		check(helper, !moves(player), "a Sylvan turned has them");
+		helper.getLevel().getServer().getPlayerList().remove(player);
+		helper.succeed();
+	}
+
+	/** The piece of the ground they tear up, one block or eight, lies on both palms until it's thrown. */
+	@GameTest(maxTicks = 60)
+	public void aSmallBoulderLiesOnThePalms(final GameTestHelper helper) {
+		boulder(helper, false);
+	}
+
+	@GameTest(maxTicks = 60)
+	public void aBigBoulderLiesOnThePalms(final GameTestHelper helper) {
+		boulder(helper, true);
+	}
+
+	private static void boulder(final GameTestHelper helper, final boolean practised) {
+		floor(helper);
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 8; z++) {
+				helper.setBlock(new BlockPos(x, 1, z), Blocks.DIRT);
+				helper.setBlock(new BlockPos(x, 2, z), Blocks.DIRT);
+			}
+		}
+		final String gravitas = "com.jaymospowers.mortal.gravitas.", cluster = "com.jaymospowers.core.BlockCluster";
+		final ServerPlayer player = visitor(helper, new Vec3(4.5, 3.0, 4.5));
+		Heritage.set(player, Heritage.Kind.SOLMERI, true);
+		if (practised) {
+			powers(gravitas + "GravitasKit", "unlockAll", player);
+		}
+		player.setXRot(60.0F);
+		// (the crosshair on the dirt in front of their feet: a tear takes what the crosshair is on)
+		final BlockPos ground = helper.absolutePos(new BlockPos(4, 2, 5));
+		final net.minecraft.world.phys.BlockHitResult aim = new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(ground).add(0.0, 0.5, 0.0),
+			net.minecraft.core.Direction.UP, ground, false);
+		check(helper, Boolean.TRUE.equals(powers(gravitas + "Boulders", "tear", player, 1.0F, aim)), "no piece of the ground came up");
+		final Entity chunk = (Entity)powers(gravitas + "Boulders", "chunk", player);
+		check(helper, chunk != null && chunk.hasAttached(aloft(cluster)), "nobody is told whose hands it's in");
+		final List<?> pieces = pieces(chunk);
+		check(helper, practised ? pieces.size() > 1 : pieces.size() == 1, "%s blocks came", pieces.size());
+		helper.runAfterDelay(15, () -> {
+			// (its underside where it's drawn, over the feet: the palms of a body with its arms up are at 1.93)
+			final double under = chunk.getY() + 0.7 - ((AABB)powers(cluster, "bounds", pieces)).getYsize() * 0.5 - player.getY();
+			check(helper, under > 1.85 && under < 2.0, "its underside is %s over the feet", under);
+			check(helper, chunk.position().subtract(player.position()).horizontalDistance() < 0.3, "it isn't over the hands");
+			check(helper, Boolean.TRUE.equals(powers(gravitas + "Boulders", "hurl", player, 1.0F)), "it can't be thrown");
+			check(helper, !chunk.hasAttached(aloft(cluster)), "thrown, it's still in the hands");
+			chunk.discard();
+			helper.getLevel().getServer().getPlayerList().remove(player);
+			helper.succeed();
+		});
+	}
+
+	private static List<?> pieces(final Entity chunk) {
+		try {
+			return (List<?>)chunk.getClass().getMethod("pieces").invoke(chunk);
+		} catch (final ReflectiveOperationException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	private static AttachmentType<?> aloft(final String cluster) {
+		try {
+			return (AttachmentType<?>)Class.forName(cluster).getField("ALOFT").get(null);
+		} catch (final ReflectiveOperationException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	/** Whether Powers gives {@code player} the golden arms' moves. */
+	private static boolean moves(final ServerPlayer player) {
+		return Boolean.TRUE.equals(powers("com.jaymospowers.mortal.gravitas.GravitasKit", "has", player));
 	}
 
 	/** The whole gold, as Powers calls on it: over the whole body, spent at once by the last blow, bare arms after, and not again for a minute. */

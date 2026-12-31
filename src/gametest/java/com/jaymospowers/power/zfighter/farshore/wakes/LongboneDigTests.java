@@ -87,10 +87,10 @@ public final class LongboneDigTests {
 			throw helper.assertionException("couldn't read the words: %s", e);
 		}
 		for (final LongboneCrew.Who who : LongboneCrew.Who.values()) {
-			for (final String what : new String[] {"first", "after", LongboneTalk.RAN, LongboneTalk.HELD, LongboneTalk.OUT}) {
+			for (final String what : new String[] {"first", "after", LongboneTalk.RAN, LongboneTalk.HELD, LongboneTalk.OUT, LongboneTalk.OVER, LongboneTalk.LEFT}) {
 				check(helper, words.has(LongboneTalk.KEY + who.key() + "." + what), "%s has no words for %s", who, what);
 			}
-			for (final java.util.List<String> asks : java.util.List.of(LongboneTalk.BEFORE, LongboneTalk.AFTER, LongboneTalk.SINCE)) {
+			for (final java.util.List<String> asks : java.util.List.of(LongboneTalk.BEFORE, LongboneTalk.AFTER, LongboneTalk.SINCE, LongboneTalk.LAST)) {
 				for (final String what : asks) {
 					check(helper, words.has(LongboneTalk.KEY + who.key() + "." + what) && words.has(LongboneTalk.KEY + "opt." + who.key() + "." + what), "%s has no words for %s", who, what);
 				}
@@ -105,7 +105,20 @@ public final class LongboneDigTests {
 		for (final String line : LongboneSplinter.lines()) {
 			check(helper, words.has(LongboneTalk.KEY + "splinter." + line), "nobody has words for %s", line);
 		}
-		for (final String what : new String[] {"opt.splinter", "opt.splinter.go", "opt.splinter.no", "opt.splinter.again", "wendle.splinter", "wendle.splinter.no", "opt.ask", "opt.ask.go", "opt.ask.no", "opt.hand.again", "tatter.ask", "tatter.ask.no", "tatter.wait"}) {
+		for (final String line : LongboneTurn.lines()) {
+			check(helper, words.has(LongboneTalk.KEY + "turn." + line), "nobody has words for %s", line);
+		}
+		for (final LongboneBook.Deed deed : LongboneBook.Deed.values()) {
+			check(helper, words.has("book.jaymospowers.longbone." + deed.key()), "Kerrec wrote nothing of %s", deed);
+		}
+		for (final String what : new String[] {"begins", "there", "ends"}) {
+			check(helper, words.has("book.jaymospowers.longbone." + what), "the book has no %s", what);
+		}
+		for (final String what : new String[] {"opt.book", "kerrec.book", "kerrec.book.not", "kerrec.book.have", "opt.home", "opt.home.go", "opt.home.stay", "opt.home.no", "wendle.home", "wendle.home.go", "wendle.home.stay",
+			"wendle.home.no", "opt.letter", "kerrec.letter", "opt.back", "kerrec.back", "kerrec.wait"}) {
+			check(helper, words.has(LongboneTalk.KEY + what), "nobody has words for %s", what);
+		}
+		for (final String what : new String[] {"opt.turn", "tatter.turn", "opt.turn.again", "tatter.turn.again", "opt.splinter", "opt.splinter.go", "opt.splinter.no", "opt.splinter.again", "wendle.splinter", "wendle.splinter.no", "opt.ask", "opt.ask.go", "opt.ask.no", "opt.hand.again", "tatter.ask", "tatter.ask.no", "tatter.wait"}) {
 			check(helper, words.has(LongboneTalk.KEY + what), "nobody has words for %s", what);
 		}
 		helper.succeed();

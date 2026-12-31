@@ -200,7 +200,8 @@ final class GaolStair {
 		return false;
 	}
 
-	private static boolean clear(ServerLevel level, ServerPlayer p, Vec3 to) {
+	/** Nothing solid between {@code p}'s eyes and {@code to}. */
+	static boolean clear(ServerLevel level, ServerPlayer p, Vec3 to) {
 		return level.clip(new ClipContext(p.getEyePosition(), to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getType() == HitResult.Type.MISS;
 	}
 

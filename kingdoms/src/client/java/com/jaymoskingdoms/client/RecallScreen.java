@@ -49,7 +49,7 @@ final class RecallScreen extends Screen {
 		int dark = Math.max(0, 255 - (int)((this.age + a) * 255 / FADE_TICKS));
 		g.fill(0, 0, this.width, this.height, 0xFF000000 | 0x0B0A10);
 		int x = (this.width - W) / 2, y = 24;
-		g.centeredText(this.font, this.title, this.width / 2, y, Ui.GOLD);
+		Ui.titleCentred(g, this.font, this.title, this.width / 2, y, Ui.GOLD);
 		y += 18;
 		for (int i = 0; i < this.lines.size(); i++) {
 			// each paragraph comes up in turn, as the memory returns

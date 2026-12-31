@@ -42,7 +42,7 @@ final class ShellBeasts implements ShellThings.Thing {
 
 	/** A horse, a wolf, or somebody's own pet, that he could take. */
 	static boolean takeable(Mob mob) {
-		return mob.isAlive() && !mob.isBaby() && (mob instanceof AbstractHorse || mob instanceof Wolf || mob instanceof TamableAnimal pet && pet.isTame()) && mob.getBbWidth() <= WIDE
+		return mob.isAlive() && !mob.isBaby() && !(mob instanceof PaleHound) && (mob instanceof AbstractHorse || mob instanceof Wolf || mob instanceof TamableAnimal pet && pet.isTame()) && mob.getBbWidth() <= WIDE
 			&& !WebInhabit.isHost(mob) && !Taken.is(mob) && !Downed.isDowned(mob) && !KingdomsCompat.boss(mob) && !mob.isInvulnerable();
 	}
 

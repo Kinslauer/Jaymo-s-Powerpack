@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.combat;
 
+import com.jaymoskitchen.client.hud.HudStyle;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -122,7 +123,7 @@ public final class IncomingBlowsClient {
 	 * The cue's colours. {@code YELLOW} is the unblockable blow's, violet since Andy's accessibility picks (2026-12-19, b2:
 	 * its old yellow was nearly the parry window's gold); the name stays for {@link AttackTells#YELLOW_TELL_COLOR}.
 	 */
-	static final int WHITE = 0xFFFFFF, RED = 0xE02020, GOLD = 0xFFC940, YELLOW = AttackTells.YELLOW_TELL_COLOR, SHADOW = 0x000000;
+	static final int WHITE = 0xFFFFFF, RED = 0xE02020, GOLD = HudStyle.GOLD & 0xFFFFFF, YELLOW = AttackTells.YELLOW_TELL_COLOR, SHADOW = 0x000000;
 	/** A blow landing this soon (ticks) after another's pulses; the pulse's period (ticks) and the ring's size (pixels). */
 	static final int CLOSE_TICKS = 6, PULSE_PERIOD = 4, RING = 4;
 	/** The edge cue's shape: its dot spacing (pixels). */

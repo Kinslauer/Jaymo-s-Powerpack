@@ -28,8 +28,9 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  * <li><b>They meet.</b> A white light, a pale ring going out past you, cracks of fire, and the blocks fly apart, those by the
  * blow first, and hang there drifting.</li>
- * <li><b>They fall in</b> on one point, which burns, and out of it every block goes to its place on the one world that's left,
- * whose own land each now wears.</li>
+ * <li><b>They fall in</b> on each other and melt into one ball of molten rock, whose crust breaks and folds in under a cloud of what's still
+ * falling (Andy's Pangaea picks, 2026-12-31: "melts, folds in, rains back"; no new moon, no rings).</li>
+ * <li><b>It cools</b>, block by block, into the one world that's left, whose own land each then wears.</li>
  * </ul>
  * The same is seen from the ground, with the one that fell coming apart over your head, and when one is broken before it lands.
  * Drawn on the sky's dome as everything out there is, each block as big as it would look, so it costs a few thousand faces for
@@ -40,8 +41,13 @@ final class WorldsBurst {
 	private static final int BLOCKS = 420, BLOCKS_LOW = 140;
 	/** How wide a block of the outside is, of its world's radius, and how much of the blocks are inside it. */
 	private static final double WIDE = 0.23, INSIDE = 0.35;
-	/** The joining: how long the worlds take to touch, to fall in, to burn, and to be one again (ticks). */
-	static final int TOUCH = 45, FALL_IN = 60, BURN = 14, SETTLE = 55;
+	/** The joining: how long the worlds take to touch, to fall in, to churn, and to cool (ticks). The last three fit in what the server waits ({@code PangaeaSwitch}). */
+	static final int TOUCH = 45, FALL_IN = 60, CHURN = 75, COOL = 75;
+	/** Molten: how far its bands slide past each other (radians, all of it), how much it heaves (of the radius), and how much of the outside hangs over it as a cloud, how far out. */
+	private static final double FOLDS = 2.6, HEAVES = 0.05, CLOUD = 0.2, CLOUD_FAR = 0.65;
+	private static final int CRUST = 0x2B1510, LAVA = 0xFF8A26;
+	/** The molten rock's own look: plain, on the sky's sheet. */
+	private static final World MOLTEN = new World(Vec3.ZERO, 1.0, HighSkyClient.ATLAS, HighSkyClient.WHITE_U, HighSkyClient.WHITE_V, 0.0F, 0.0F, false);
 	/** How far a block flies (of its world's radius: least, and up to this much more), how quickly, and how fast it goes on drifting (a tick). */
 	private static final double FLIES = 0.35, FLIES_MORE = 1.75, SPEED = 0.03, DRIFTS = 0.0009;
 	/** The light: how long it takes to come, stays and goes (ticks). The ring: how long it runs, how far (of the radius) and how wide. */
@@ -62,6 +68,8 @@ final class WorldsBurst {
 	/** The lands' joining as last told, and how long each part of it has gone on (ticks, drawn between them); null for none. */
 	private static Impact.@Nullable Meet meet;
 	private static float bursts, joins = -1.0F;
+	/** How big home was as they came apart: it's another size once they've joined. */
+	private static double was = SpaceFlight.HOME_RADIUS;
 	/** The light over everything: how long since it came (ticks), and how strong. */
 	private static float flash = 1000.0F, bright;
 	private static long last;
@@ -76,6 +84,9 @@ final class WorldsBurst {
 			} else if (payload.stage() == Impact.JOINS && meet != null) {
 				joins = 0.0F;
 			} else {
+				if (meet == null) {
+					was = SpaceFlight.homeRadius();
+				}
 				meet = payload;
 				bursts = 0.0F;
 				joins = payload.stage() == Impact.JOINS ? 0.0F : -1.0F;
@@ -113,7 +124,7 @@ final class WorldsBurst {
 		if (joins >= 0.0F) {
 			joins += 1.0F;
 			if (joins == FALL_IN) {
-				flash(0.85F);
+				flash(0.4F);
 			}
 		} else if (++bursts == TOUCH) {
 			flash(1.0F);
@@ -122,7 +133,7 @@ final class WorldsBurst {
 
 	/** Whether home's own ball is away just now, in pieces. */
 	static boolean apart() {
-		return meet != null && (joins >= 0.0F ? joins < FALL_IN + BURN + SETTLE : bursts >= TOUCH);
+		return meet != null && (joins >= 0.0F ? joins < FALL_IN + CHURN + COOL : bursts >= TOUCH);
 	}
 
 	// ---------------------------------------------------------------- the worlds
@@ -165,7 +176,7 @@ final class WorldsBurst {
 			return;
 		}
 		Vec3 middle = SpaceFlight.homeCentre();
-		double radius = SpaceFlight.HOME_RADIUS;
+		double radius = was;
 		// (they come in from either side as you see it, so none hides another)
 		Vec3 view = new Vec3(0.55, 0.62, 0.56).normalize(), side = view.cross(new Vec3(0.0, 1.0, 0.0)).normalize(), up = side.cross(view).normalize();
 		float age = bursts + (joins >= 0.0F ? 0.0F : partial);
@@ -195,20 +206,25 @@ final class WorldsBurst {
 			return;
 		}
 		float join = joins + partial;
-		if (join >= FALL_IN + BURN + SETTLE) {
+		if (join >= FALL_IN + CHURN + COOL) {
 			return;
 		}
 		int from = 0, all = worlds.size() * blocks();
+		World one = home(middle, SpaceFlight.homeRadius());
+		double melted = Mth.clamp(join / FALL_IN, 0.0F, 1.0F), cooled = Mth.clamp((join - FALL_IN - CHURN) / COOL, 0.0F, 1.0F);
+		double size = Mth.lerp(ease(melted), radius, one.radius());
 		for (World world : worlds) {
-			together(context, poseStack, world, world == worlds.getFirst() && worlds.size() > 1 ? side : middle.subtract(world.centre()), join, from, all, home(middle, radius), camera, shell);
+			together(context, poseStack, world, world == worlds.getFirst() && worlds.size() > 1 ? side : middle.subtract(world.centre()), join, from, all, one, size, camera, shell);
 			from += blocks();
 		}
-		float burn = Mth.clamp(join / FALL_IN, 0.0F, 1.0F) * Mth.clamp(1.0F - (join - FALL_IN - BURN) / SETTLE, 0.0F, 1.0F);
-		glow(context, poseStack, middle, radius * (0.35 + 0.9 * burn), FIRE, Math.round(210 * burn), camera, shell * 0.8F);
-		glow(context, poseStack, middle, radius * (0.15 + 0.35 * burn), HOT, Math.round(255 * burn), camera, shell * 0.79F);
-		if (join > FALL_IN) {
-			ring(context, poseStack, middle, radius, view, join - FALL_IN, camera, shell);
-		}
+		// (its own light, behind and round it, for as long as it's molten)
+		float burn = (float) (ease(melted) * (1.0 - ease(cooled)));
+		glow(context, poseStack, middle, size * 1.7, FIRE, Math.round(120 * burn), camera, shell);
+		glow(context, poseStack, middle, size * 0.7, HOT, Math.round(60 * burn), camera, shell * 0.79F);
+	}
+
+	private static double ease(double t) {
+		return t * t * (3.0 - 2.0 * t);
 	}
 
 	private static int blocks() {
@@ -246,35 +262,70 @@ final class WorldsBurst {
 		context.submitNodeCollector().submitCustomGeometry(poseStack, RenderTypes.entityCutout(world.picture()), (pose, buffer) -> {
 			for (int i = 0; i < all; i++) {
 				Bit bit = Bit.of(i, all);
-				cube(buffer, pose, flown(world, bit, blow, age), bit, world.radius() * bit.wide(), age * (0.01 + 0.03 * bit.own()), world, hot * (bit.far() < 0.8 ? 1.0F : 0.55F), camera, shell, world.radius());
+				cube(buffer, pose, flown(world, bit, blow, age), bit, world.radius() * bit.wide(), age * (0.01 + 0.03 * bit.own()), world, hot * (bit.far() < 0.8 ? 1.0F : 0.55F), 0, camera, shell, world.radius());
 			}
 		});
 		glow(context, poseStack, world.centre(), world.radius() * (0.7 + age * 0.004), FIRE, Math.round(170 * Math.max(0.25F, hot)), camera, shell * 1.0F);
 	}
 
-	/** Its blocks fall in on {@code one}'s middle, burn, and go each to its place on {@code one}. */
-	private static void together(LevelRenderContext context, PoseStack poseStack, World world, Vec3 toward, float join, int from, int all, World one, Vec3 camera, float shell) {
+	/**
+	 * Its blocks fall in on {@code one}, {@code size} big by now, melting as they come; there they slide round in bands, sink and rise with a share of them
+	 * still flying over it, which come down again; and each cools into its place on {@code one}.
+	 */
+	private static void together(LevelRenderContext context, PoseStack poseStack, World world, Vec3 toward, float join, int from, int all, World one, double size, Vec3 camera, float shell) {
 		Vec3 blow = toward.lengthSqr() < 1.0E-6 ? new Vec3(0.0, 1.0, 0.0) : toward.normalize();
-		boolean settles = join > FALL_IN + BURN * 0.5F;
-		World wears = settles ? one : world;
-		double in = Mth.clamp(join / FALL_IN, 0.0F, 1.0F), out = Mth.clamp((join - FALL_IN - BURN * 0.5F) / (SETTLE * 0.8F), 0.0F, 1.0F);
-		double fall = in * in * in, settle = 1.0 - Math.pow(1.0 - out, 3.0);
+		double in = Mth.clamp(join / FALL_IN, 0.0F, 1.0F), fall = in * in * in;
+		// (all its sliding is spent by the time the first of it is hard)
+		double slides = 1.0 - ease(Mth.clamp(join / (FALL_IN + CHURN + COOL * 0.25), 0.0, 1.0));
+		double rains = Mth.clamp((join - FALL_IN * 0.7) / (CHURN + COOL * 0.3 + FALL_IN * 0.3), 0.0, 1.0);
 		int mine = blocks();
-		context.submitNodeCollector().submitCustomGeometry(poseStack, RenderTypes.entityCutout(wears.picture()), (pose, buffer) -> {
-			for (int i = 0; i < mine; i++) {
-				Bit bit = Bit.of(i, mine), slot = Bit.of(from + i, all);
-				Vec3 core = one.centre().add(bit.way().scale(one.radius() * 0.16 * bit.far()));
-				Vec3 at = settles ? core.lerp(one.centre().add(slot.way().scale(one.radius() * slot.far())), settle)
-					: flown(world, bit, blow, Math.max(0.0F, bursts - TOUCH) + join).lerp(core, fall);
-				double wide = one.radius() * (settles ? Mth.lerp(settle, bit.wide() * 0.5, slot.wide()) : bit.wide() * (1.0 - 0.5 * fall));
-				double turn = settles ? (1.0 - settle) * 4.0 * bit.own() : (bursts + join) * (0.01 + 0.03 * bit.own());
-				cube(buffer, pose, at, settles ? slot : bit, wide, turn, wears, (float) (settles ? 1.0 - settle : fall), camera, shell, one.radius());
+		List<Drawn> rock = new ArrayList<>(), own = new ArrayList<>(), land = new ArrayList<>();
+		for (int i = 0; i < mine; i++) {
+			Bit bit = Bit.of(i, mine), slot = Bit.of(from + i, all);
+			boolean outside = slot.far() > 0.8;
+			Vec3 way = turned(slot.way(), new Vec3(0.0, 1.0, 0.0), FOLDS * slides * Math.sin(slot.way().y * 7.0 + 0.8));
+			double far = slot.far() + (slides > 0.0 ? HEAVES * Math.min(1.0, slides * 4.0) * Math.sin(join * 0.11 + slot.own() * 40.0) : 0.0);
+			if (outside && slot.own() > 1.0 - CLOUD) {
+				// up in a slow arc and down again
+				far += CLOUD_FAR * (0.4 + 0.6 * bit.own()) * Math.sin(Math.PI * rains);
 			}
-		});
+			Vec3 at = one.centre().add(way.scale(size * far));
+			if (in < 1.0) {
+				at = flown(world, bit, blow, Math.max(0.0F, bursts - TOUCH) + join).lerp(at, fall);
+			}
+			double wide = Mth.lerp(fall, world.radius() * bit.wide(), size * slot.wide()), tumbles = (bursts + join) * (0.01 + 0.03 * bit.own());
+			double melts = 0.45 + 0.5 * bit.own(), sets = FALL_IN + CHURN + COOL * (0.15 + 0.6 * slot.own());
+			if (in < melts) {
+				own.add(new Drawn(at, bit, wide, tumbles, (float) (in / melts), 0));
+			} else if (join < sets) {
+				// (dark crust, broken through to what's bright under it; darker as it sets)
+				double open = outside ? 0.5 + 0.5 * Math.sin(slot.own() * 60.0 + way.y * 5.0 + join * 0.06) : 1.0, set = Mth.clamp((sets - join) / 40.0, 0.0, 1.0);
+				rock.add(new Drawn(at, new Bit(way, slot.far(), slot.wide(), slot.own()), wide, tumbles * slides, (float) (open * set), HighSkyClient.mix(CRUST, LAVA, (float) (open * open * set))));
+			} else {
+				land.add(new Drawn(at, slot, wide, 0.0, (float) (0.5 * Mth.clamp(1.0 - (join - sets) / 15.0, 0.0, 1.0)), 0));
+			}
+		}
+		draw(context, poseStack, world, own, camera, shell, one.radius());
+		draw(context, poseStack, MOLTEN, rock, camera, shell, one.radius());
+		draw(context, poseStack, one, land, camera, shell, one.radius());
 	}
 
-	/** One block, {@code wide} across, its faces cut from {@code world}'s picture where it came from; {@code hot}: how far it glows (0-1). */
-	private static void cube(VertexConsumer buffer, PoseStack.Pose pose, Vec3 at, Bit bit, double wide, double turn, World world, float hot, Vec3 camera, float shell, double radius) {
+	/** A block as it is this frame; {@code rgb}: the colour of it molten, 0 for its picture's own. */
+	private record Drawn(Vec3 at, Bit bit, double wide, double turn, float hot, int rgb) {
+	}
+
+	private static void draw(LevelRenderContext context, PoseStack poseStack, World wears, List<Drawn> blocks, Vec3 camera, float shell, double radius) {
+		if (!blocks.isEmpty()) {
+			context.submitNodeCollector().submitCustomGeometry(poseStack, RenderTypes.entityCutout(wears.picture()), (pose, buffer) -> {
+				for (Drawn b : blocks) {
+					cube(buffer, pose, b.at(), b.bit(), b.wide(), b.turn(), wears, b.hot(), b.rgb(), camera, shell, radius);
+				}
+			});
+		}
+	}
+
+	/** One block, {@code wide} across, its faces cut from {@code world}'s picture where it came from; {@code hot}: how far it glows (0-1); {@code rgb}: molten, this colour (0: not). */
+	private static void cube(VertexConsumer buffer, PoseStack.Pose pose, Vec3 at, Bit bit, double wide, double turn, World world, float hot, int rgb, Vec3 camera, float shell, double radius) {
 		Vec3 to = at.subtract(camera);
 		double far = to.length();
 		if (far < wide) {
@@ -305,7 +356,8 @@ final class WorldsBurst {
 			}
 			Vec3 a = axes[(f / 2 + 1) % 3].scale(h), b = axes[(f / 2 + 2) % 3].scale(f % 2 == 0 ? h : -h);
 			float lit = (float) Mth.clamp(0.42 + 0.58 * n.dot(sun), 0.22, 1.0);
-			int grey = Math.round(255.0F * lit), colour = 0xFF000000 | HighSkyClient.mix(grey << 16 | grey << 8 | grey, FIRE, hot * 0.75F);
+			// (what's molten is its own light)
+			int grey = Math.round(255.0F * lit), colour = 0xFF000000 | (rgb == 0 ? HighSkyClient.mix(grey << 16 | grey << 8 | grey, FIRE, hot * 0.75F) : HighSkyClient.mix(0, rgb, Mth.lerp(hot, lit, 1.0F)));
 			Vec3 face = to.add(n.scale(h));
 			corner(buffer, pose, face.subtract(a).subtract(b), scale, colour, mid[0] - du, mid[1] + dv);
 			corner(buffer, pose, face.add(a).subtract(b), scale, colour, mid[0] + du, mid[1] + dv);
@@ -375,7 +427,7 @@ final class WorldsBurst {
 	}
 
 	/** Four corners laid on the dome, turned to face the camera. */
-	private static void soft(VertexConsumer buffer, PoseStack.Pose pose, Vec3[] at, int[] colour, double shell) {
+	static void soft(VertexConsumer buffer, PoseStack.Pose pose, Vec3[] at, int[] colour, double shell) {
 		Vec3 n = at[1].subtract(at[0]).lengthSqr() < 1.0E-9 ? at[2].subtract(at[0]).cross(at[3].subtract(at[0])) : at[1].subtract(at[0]).cross(at[2].subtract(at[0]));
 		boolean front = n.dot(at[0]) < 0.0;
 		for (int i = 0; i < 4; i++) {

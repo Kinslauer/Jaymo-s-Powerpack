@@ -24,7 +24,7 @@ public final class McaCreatorStyle {
 	private static final int BACK = Ui.GREY ? 0xFF18181C : 0xFF0A0A10;
 	/** The editor opened in the world (not the creator) lets a little of the world through. */
 	private static final int BACK_IN_WORLD = Ui.GREY ? 0xD018181C : 0xD00A0A10;
-	private static final int SLIDER_FILL = 0x38FFD54A, SLIDER_FILL_OFF = 0x20808080, HANDLE_W = 6;
+	private static final int SLIDER_FILL = (com.jaymoskingdoms.client.Ui.GOLD & 0xFFFFFF | 0x38000000), SLIDER_FILL_OFF = 0x20808080, HANDLE_W = 6;
 	/** The frame round MCA's editor: its two 175-wide columns, tabs at {@code height / 2 - 105}, Done at {@code + 98}. */
 	private static final int FRAME_HALF_W = 183, FRAME_TOP_OFF = 113, FRAME_H = 239;
 

@@ -213,6 +213,20 @@ public class DemonLord extends Monster {
 		return this.entityData.get(DATA_COPY);
 	}
 
+	private boolean guest;
+
+	/** He's come to talk, not to fight ({@link AbyssGuest}): on his feet, still, and out of everybody's reach. */
+	void visits() {
+		this.guest = true;
+		setNoAi(true);
+		setPermanentlyInvulnerable(true);
+		setState(FIGHT);
+	}
+
+	boolean guest() {
+		return this.guest;
+	}
+
 	boolean awake() {
 		return state() != IDLE;
 	}
@@ -841,6 +855,7 @@ public class DemonLord extends Monster {
 			var guard = DemonLordPhases.guard(level, at, target);
 			if (guard != null) {
 				this.guards.add(guard.getUUID());
+				com.jaymospowers.power.web.ShellNether.jarred(level, guard);
 				MagicFx.pool(level, at.add(0.0, 0.05, 0.0), 1.2F, SOUL, 30);
 			}
 		}
@@ -1116,6 +1131,9 @@ public class DemonLord extends Monster {
 
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+		if (this.guest) {
+			return false;
+		}
 		Entity attacker = source.getEntity();
 		if (copy()) {
 			// a copy bursts, and burns whoever struck it

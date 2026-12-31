@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.client;
 
+import com.jaymoskingdoms.client.hud.HudStyle;
 import com.jaymoskingdoms.Classes;
 import com.jaymoskingdoms.HunterAdrenaline;
 import com.jaymoskingdoms.HunterBlades;
@@ -117,7 +118,8 @@ public final class HunterWaysClient {
 
 	/** Whether this client has its senses up. */
 	static boolean sensing() {
-		return held[0] >= SENSE_HOLD || held[1] >= SENSE_HOLD;
+		// (or held from the skill bar)
+		return held[0] >= SENSE_HOLD || held[1] >= SENSE_HOLD || com.jaymoskingdoms.client.forms.BarKeyDrive.held("hunter_senses");
 	}
 
 	private static void drawDim(GuiGraphicsExtractor graphics, DeltaTracker delta) {
@@ -151,7 +153,7 @@ public final class HunterWaysClient {
 		int lit = ARGB.color(255, Math.round(ARGB.red(PIP_COLOUR) * glint), Math.round(ARGB.green(PIP_COLOUR) * glint), Math.round(ARGB.blue(PIP_COLOUR) * glint));
 		for (int i = 0; i < HunterAdrenaline.MOST; i++) {
 			int top = bottom - (i + 1) * PIP - i * PIP_GAP;
-			graphics.fill(x - 1, top - 1, x + PIP + 1, top + PIP + 1, 0xA0000000);
+			graphics.fill(x - 1, top - 1, x + PIP + 1, top + PIP + 1, HudStyle.PLATE);
 			graphics.fill(x, top, x + PIP, top + PIP, i < points ? lit : 0xFF3A3020);
 		}
 	}

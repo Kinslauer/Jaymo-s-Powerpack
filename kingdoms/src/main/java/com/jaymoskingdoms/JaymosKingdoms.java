@@ -518,6 +518,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		SelfDefence.register();
 		// (Andy, 2026-12-01) greeting, complimenting and antagonizing whoever the social lock holds, and the tension it makes
 		Hails.register();
+		// (Andy, 2026-12-31) whoever is hailed stops and faces you, and right click gets their attention
+		HailAttention.register();
 		HolsterCalm.register();
 		AnimalHails.register();
 		// (Andy, 2026-12-07) a remark made to you unasked waits for your answer before anyone moves on to something else
@@ -1053,6 +1055,10 @@ public final class JaymosKingdoms implements ModInitializer {
 		JungleCities.register();
 		HighCitadels.register();
 		CastleCourts.register();
+		ShutSky.register();
+		ShellWreck.register();
+		ShellPrisoners.register();
+		ShellDeep.register();
 		CourtWitch.register();
 		PinkCastle.register();
 		// the far places: their people, the seven realms in them, the rulers' meeting, and the ways there
@@ -1679,6 +1685,11 @@ public final class JaymosKingdoms implements ModInitializer {
 		Hermits.register();
 		// 0.7.384: star charts for sale, and lights in the sky in the Tidings
 		StarFolk.register();
+		SkyLetters.register();
+		HermitCaller.register();
+		HermitFire.register();
+		SkyCriers.register();
+		SkyWatchCommand.register();
 		// (Solar day 8) the almanac's tides and the Tideborn elders' tide tables
 		TideTables.register();
 		// 0.7.547: some villagers know of the heavens overhead, and some try to get there
@@ -2067,6 +2078,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		JoinHush.register();
 		AshRot.register();
 		ArtKeys.register();
+		// each ability by itself on the skill bar (after everything it calls)
+		BarAbilities.register();
 		// Hunter's Road 10: the Hunter's signs
 		HunterSigns.register();
 		// the Cleric's medallion board (the medallion key and the number keys as its marks)

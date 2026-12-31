@@ -408,7 +408,7 @@ public final class Familiars {
 		}
 	}
 
-	private static void eyes(ServerPlayer player, boolean on) {
+	static void eyes(ServerPlayer player, boolean on) {
 		if (!on || !alive(player)) {
 			if (EYES.remove(player.getUUID())) {
 				sendSeeing(player, -1);

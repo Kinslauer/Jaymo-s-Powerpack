@@ -277,7 +277,9 @@ final class DarktideMoves {
 		return live.strikeStart < 0L ? 0.0F : Mth.clamp((now - live.strikeStart) / (float) DarktideMove.CHARGE_FULL_TICKS, 0.0F, 1.0F);
 	}
 
-	/** R released: the blow, as hard as the charge built. */
+	private static final java.util.Map<java.util.UUID, long[]> SHEATH_CHAIN = new java.util.HashMap<>(); // [count, windowUntil]
+
+	/** R released: the blow, as hard as the charge built (or Sheath Cut when released on the glint with a katana). */
 	static void releaseStrike(ServerPlayer player) {
 		DarktideLive live = DarktidePower.live(player);
 		if (live.strikeStart < 0L) {
@@ -285,8 +287,47 @@ final class DarktideMoves {
 		}
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
+		long held = now - live.strikeStart;
 		float charge = charge(live, now);
 		live.strikeStart = -1L;
+		boolean katana = DarktideWeapons.kit(player) == DarktideWeapons.Kit.KATANA;
+		// Sheath Cut (Judgement Cut): release on the blade glint (16..24 ticks), chainable up to 3 times
+		if (katana && held >= 16 && held <= 24) {
+			long[] chain = SHEATH_CHAIN.computeIfAbsent(player.getUUID(), id -> new long[] {0, 0});
+			int count = now <= chain[1] ? (int) chain[0] + 1 : 1;
+			if (count <= 3) {
+				LivingEntity farTarget = com.jaymospowers.core.LockOn.target(player);
+				if (farTarget == null || !farTarget.isAlive() || farTarget.distanceToSqr(player) > 24.0 * 24.0) {
+					farTarget = pickWide(player, 24.0, 1.5);
+				}
+				if (farTarget != null && !friendly(player, farTarget) && !player.isAlliedTo(farTarget)) {
+					chain[0] = count;
+					chain[1] = now + 22;
+					Vec3 at = farTarget.getBoundingBox().getCenter();
+					float cutDmg = weapon(player) * (1.25F + 0.15F * count);
+					for (LivingEntity near : around(player, new AABB(at, at).inflate(2.4))) {
+						if (!player.isAlliedTo(near)) {
+							hit(player, near, cutDmg);
+							DarktideMarks.mark(player, near, cutDmg * DarktideMarks.SHARE);
+						}
+					}
+					for (int i = 0; i < 6; i++) {
+						double a = i * Math.PI / 3.0;
+						Vec3 p1 = at.add(Math.cos(a) * 1.6, Math.sin(a) * 1.2, Math.sin(a) * 1.6);
+						Vec3 p2 = at.subtract(Math.cos(a) * 1.6, Math.sin(a) * 1.2, Math.sin(a) * 1.6);
+						MagicFx.stroke(level, p1, p2, 0.12F, DarktideLooks.PALE);
+					}
+					MagicFx.ring(level, at, null, 2.2F, DarktideLooks.DEEP, 10);
+					DarktideLooks.ink(level, at, 16, 0.5);
+					level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.0F, 1.4F + count * 0.15F);
+					level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.9F, 1.5F + count * 0.1F);
+					swing(player);
+					com.jaymospowers.combat.Flourish.note(player, "darktide:sheath_cut_" + count, 10);
+					DarktidePower.cooldown(player, DarktideState.STRIKE, count >= 3 ? STRIKE_COOLDOWN : 4);
+					return;
+				}
+			}
+		}
 		boolean fist = DarktideWeapons.kit(player) == DarktideWeapons.Kit.UNARMED;
 		boolean empowered = now < live.empoweredUntil && live.flow >= EMPOWER_FLOW;
 		DarktideMove.play(player, DarktideMove.STRIKE, DarktideMove.STRIKE_TICKS, (empowered ? 1 : 0) | (fist ? 0 : 2));
@@ -327,6 +368,12 @@ final class DarktideMoves {
 		if (!live.strongDown || now - live.strikeStart >= DarktideMove.CHARGE_HOLD_MAX) {
 			releaseStrike(player);
 			return;
+		}
+		if (now - live.strikeStart == 16 && DarktideWeapons.kit(player) == DarktideWeapons.Kit.KATANA) {
+			// Sheath Cut glint cue
+			Vec3 glint = player.getEyePosition().add(player.getLookAngle().scale(0.9));
+			MagicFx.ring(player.level(), glint, player.getLookAngle(), 0.55F, DarktideLooks.PALE, 5);
+			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.7F, 1.8F);
 		}
 		if (now - live.strikeStart == DarktideMove.CHARGE_FULL_TICKS) {
 			// full: a glint on the blade or fist
@@ -450,6 +497,22 @@ final class DarktideMoves {
 		if (to == null) {
 			foe = null;
 			to = swap != null ? null : destination(player, level, level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, player)));
+		}
+		if (to == null) {
+			// Trick Up / Trick Down: looking straight up pulls you up out of a splash; looking straight down in air drops you into a pool
+			float pitch = player.getXRot();
+			if (pitch <= -55.0F) {
+				Vec3 up = player.position().add(0.0, 7.0, 0.0);
+				BlockHitResult ceil = level.clip(new ClipContext(player.getEyePosition(), up.add(0.0, 1.0, 0.0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+				to = ceil.getType() == HitResult.Type.MISS ? up : ceil.getLocation().subtract(0.0, player.getBbHeight() + 0.2, 0.0);
+			} else if (pitch >= 55.0F && !player.onGround()) {
+				Vec3 downEnd = player.position().subtract(0.0, 24.0, 0.0);
+				BlockHitResult floor = level.clip(new ClipContext(player.position(), downEnd, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, player));
+				if (floor.getType() != HitResult.Type.MISS) {
+					to = floor.getLocation().add(0.0, 0.1, 0.0);
+					player.resetFallDistance();
+				}
+			}
 		}
 		if (to == null) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.no_shadow").withStyle(ChatFormatting.GRAY));

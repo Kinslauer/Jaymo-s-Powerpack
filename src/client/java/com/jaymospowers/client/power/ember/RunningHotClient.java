@@ -50,7 +50,7 @@ public final class RunningHotClient {
 		if (heat > 0) {
 			boolean top = heat >= RunningHot.MAX;
 			int color = top ? lerp(COLOR, HOT, 0.5F + 0.5F * Mth.sin(time * 0.5F)) : heat >= RunningHot.HOT_FROM ? HOT : COLOR;
-			graphics.text(minecraft.font, Component.translatable("hud.jaymospowers.hot").withColor(color), x, y, 0xFFFFFFFF);
+			graphics.text(minecraft.font, Component.translatable("hud.jaymospowers.hot").withColor(color), x, y, HudStyle.TEXT);
 			bar(graphics, x, y + 9, heat / (float)RunningHot.MAX, color);
 		}
 		if (store > 0) {

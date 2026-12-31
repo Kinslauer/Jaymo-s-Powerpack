@@ -191,9 +191,9 @@ public final class StarFolk {
 		return PRICE_BASE + PRICE_STEP * rank(world);
 	}
 
-	/** Whether {@code e} is one who talks of the stars: a floating island's hermit, or a stargazer. */
+	/** Whether {@code e} is one who talks of the stars: a floating island's hermit, a stargazer, or an observatory's cartographer. */
 	public static boolean is(@Nullable Entity e) {
-		return e != null && (Hermits.is(e) || e.entityTags().contains(STARGAZER));
+		return SkyWatchers.who(e) != null;
 	}
 
 	/** "Ask about the stars" shows only on one who talks of them, and only with Powers' charts to talk of. */
@@ -211,9 +211,17 @@ public final class StarFolk {
 		return Money.charge(player, Money.worth(count));
 	}
 
-	/** "Ask about the stars": a few words about the sky, and the charts for sale on the talk screen. */
+	/**
+	 * "Ask about the stars": a few words about the sky, what they've seen up there ({@link SkyWatchers}), and the charts for sale on the talk
+	 * screen. An observatory's cartographer sells none: they have the sky to talk of, and that's all.
+	 */
 	public static void talk(ServerPlayer player, LivingEntity speaker) {
 		if (!(player.level() instanceof ServerLevel level)) {
+			return;
+		}
+		boolean seen = SkyWord.ready();
+		if (seen && SkyWatchers.who(speaker) == SkyWatchers.Who.SUMS) {
+			SkyWatchers.open(player, speaker);
 			return;
 		}
 		boolean hermit = Hermits.is(speaker);
@@ -225,7 +233,7 @@ public final class StarFolk {
 		}
 		Item dust = hermit ? dust() : Items.AIR;
 		boolean hints = !hermit && hasStardust(player);
-		if (worlds.isEmpty() && dust == Items.AIR && !hints) {
+		if (worlds.isEmpty() && dust == Items.AIR && !hints && !seen) {
 			ZFighterFolk.ask(player, speaker, Component.translatable("talk.jaymoskingdoms.stars.none"), List.of(Component.translatable("talk.jaymoskingdoms.stars.leave")),
 				List.of(true), pick -> {
 				});
@@ -236,6 +244,10 @@ public final class StarFolk {
 		}
 		List<Component> options = new ArrayList<>();
 		List<Boolean> enabled = new ArrayList<>();
+		if (seen) {
+			options.add(Component.translatable("talk.jaymoskingdoms.watch.q.up"));
+			enabled.add(true);
+		}
 		for (int world : worlds) {
 			options.add(Component.translatable("talk.jaymoskingdoms.stars.buy", name(world), Money.text(player, Money.worth(price(world)))));
 			enabled.add(canPay(player, price(world)));
@@ -251,7 +263,12 @@ public final class StarFolk {
 		}
 		options.add(Component.translatable("talk.jaymoskingdoms.stars.leave"));
 		enabled.add(true);
-		ZFighterFolk.ask(player, speaker, words, options, enabled, pick -> {
+		ZFighterFolk.ask(player, speaker, words, options, enabled, picked -> {
+			if (seen && picked == 0) {
+				SkyWatchers.open(player, speaker);
+				return;
+			}
+			int pick = seen ? picked - 1 : picked;
 			if (hints && pick == worlds.size() + (sellsDust ? 1 : 0)) {
 				// a pinch of stardust for a line of the sky
 				Component line = hint(player);

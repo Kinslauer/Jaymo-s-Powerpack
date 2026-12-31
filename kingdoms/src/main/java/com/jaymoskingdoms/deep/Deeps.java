@@ -29,6 +29,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.Level;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The deep beasts' types and their rising (Andy, 2026-11-25, from Rim: giant sea beasts "on a schedule, and every attack is a
@@ -155,8 +156,17 @@ public final class Deeps {
 		return false;
 	}
 
+	/** One comes up out of the sea because it was called ({@code ShellDeep}): {@code by}'s friend, and fed, for {@code ticks}; null with no sea to come from. */
+	public static @Nullable DeepBeast call(ServerLevel level, ServerPlayer by, DeepSpecies species, int ticks) {
+		DeepBeast beast = nearSea(level, by) ? rise(level, by, species, level.getRandom(), true) : null;
+		if (beast != null) {
+			beast.call(by.getUUID(), ticks);
+		}
+		return beast;
+	}
+
 	/** One beast comes up out of the dark water some way off. */
-	static void rise(ServerLevel level, ServerPlayer player, DeepSpecies species, RandomSource random, boolean sea) {
+	static @Nullable DeepBeast rise(ServerLevel level, ServerPlayer player, DeepSpecies species, RandomSource random, boolean sea) {
 		for (int i = 0; i < TRIES; i++) {
 			double angle = random.nextDouble() * Math.PI * 2.0;
 			int distance = COME_MIN + random.nextInt(COME_MAX - COME_MIN + 1);
@@ -170,7 +180,7 @@ public final class Deeps {
 			}
 			DeepBeast beast = TYPES.get(species).create(level, EntitySpawnReason.EVENT);
 			if (beast == null) {
-				return;
+				return null;
 			}
 			beast.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
 			if (!level.noCollision(beast)) {
@@ -180,7 +190,8 @@ public final class Deeps {
 			level.addFreshEntity(beast);
 			// it comes up already hungry; and if it has risen on a town's land the town's bell tolls
 			com.jaymoskingdoms.AlarmBells.toll(level, beast);
-			return;
+			return beast;
 		}
+		return null;
 	}
 }

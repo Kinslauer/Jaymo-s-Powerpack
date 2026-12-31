@@ -70,6 +70,11 @@ public final class StormArts {
 		if (Arcana.sighted(player) != null || !Knowledge.has(player, Knowledge.HIGHER_ARTS)) {
 			return false;
 		}
+		return step(player, level);
+	}
+
+	/** Bolt Step itself, whoever is in sight (the skill bar's, {@link BarAbilities}). Always true. */
+	static boolean step(ServerPlayer player, ServerLevel level) {
 		long now = level.getGameTime();
 		if (STEP_READY.getOrDefault(player.getUUID(), 0L) > now) {
 			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.storm.step_wait", (STEP_READY.get(player.getUUID()) - now + 19) / 20));
