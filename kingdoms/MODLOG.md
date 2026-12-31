@@ -32782,3 +32782,28 @@ Andy's Pangaea picks, 2026-12-31, while a world falls on the Overworld.
 - **Leaving a talk** with the one you hold, by Leave, a goodbye or Esc, lets them go (`DialogueCinematic#stop`).
 - Story hint 447 says how it works now. Game tests: `HailTests`.
 - Built by the PR checks; not played.
+
+## 0.28.3 (2026-12-31): Hermits, stargazers and observatories know something of the falling worlds (#4519)
+
+- "Ask about the stars" begins with "What have you seen up there?". Each answers from what they have, by how the sky stands now: nothing, two
+  lights drawing together, one over us (three stages), one over another of our worlds, or that it's gone.
+- **Hermits**: the old charts and how there are always fewer (sheets on the islands, tides at sea, notches and birds in the oaks), how it
+  has ended before, the stranger who stayed for supper, who they write to, the dark patch, and a chart in their own hand they never drew.
+- **Stargazers**: often wrong until it's there, whether anyone believes them, and the star that hums while Perfection has a world.
+- **A cottage village's cartographer**, once it has an observatory, can be asked too: how long is left, how they work it out, and which way
+  the three smudges that turn are.
+- Charts, stardust and Maw dust are sold as before. `SkyWatchers`, `SkyWord`. Needs this Powers; with an older one it's as it was.
+- Built; not played.
+
+## 0.28.4 (2026-12-31): every ability can go on the skill bar by itself (#4578)
+
+- Andy: "Is J the only way to use sorcery? All player abilities from classes heritage or otherwise should be able to put on the skillbar". One key often hides several things, so each of them is now an entry of its own. All of them start hidden: add the ones you want on the Skill Bar page. The whole-key entries (class, second class, heritage, the power keys) stay, and every key works as it did.
+- **Sorcerers**: Sigil, Ward Sigil, Flame Volley, Imbue, Absorb and Barrage (held), Storm Ring, Bolt Step, Raise, Reap, Blood Grip, Hemorrhage, the Brute Rite, Mend, Renewal, Rekindle and Counterspell, each once it is learned. An entry does its one thing: Bolt Step steps with a foe in sight, and Barrage has no three second wait.
+- **The other classes**: both halves of the class key, and what the skill trees add to it (Colossus, Barkskin, Siege Mark, Field Kit, Inspiring Word and Action Surge apart, the Hunter's senses held, the five signs with their strong forms).
+- **Spells**: every spell you have learned, every ritual, the everyday spells but Whisper (it is typed), and your familiar's errand and eyes. A Mage's, Cleric's, Druid's or Warlock's go through the staff or focus in either hand, with no turning it first.
+- **Heritage, arts and spirits**: each tile of the ] wheel's Heritage ring; the Soul, Wild and Sun keys' arts; the Ash's five rots; each move of your mana spirit, its stances, and the Reaper's hand, Harvest and ground.
+- **The rest**: the werewolf's change, leap and howl, Charge, War Cry, Shield Throw, Shove, Valor's three, the boon, the medallion board and the Magic screen.
+- Fixed: a whole key on the bar still worked outside combat mode when its slot had a key of its own. Now nothing on the bar works there. Fixed: a Druid's wheel of shapes closed at once when it was opened from the bar.
+- New `BarAbilities` (whose each is, looked at once a second on the server and sent only when it changes; the bar's per-tick check reads that list), `BarKeyDrive`, small splits in `Absorption`, `BloodBlasts`, `StormArts`, `Necromancy`, `Hemomancy`, `Restoration`, `ClassFeatures`, `GreenArts`, `AshRot`, `ArtKeys` and `Spirits`. `tools/gen_bar_abilities.py` writes the spells, icons and words.
+- Game tests cover that each entry has its spell, icon and name, whose they are, that they start hidden, and a press and a hold. Not played. These entries show no cooldown sweep on the slot; a wait is told above the hotbar as on the key.
+- Test only: the pillager that hears a "Hey!" is tested apart from the others now. In this change's first run something of another test's moved the player 25 blocks before the call.

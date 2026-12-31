@@ -157,7 +157,8 @@ public final class HailTests {
 	}
 
 	/** Andy (2026-12-31): "saying hey to attract a guard or enemy": one with its back to you comes to look. */
-	@GameTest(maxTicks = 40)
+	// (a time of its own, so run apart: beside the others it was carried off 25 blocks by something of another test's before it called)
+	@GameTest(maxTicks = 40, environment = "jaymoskingdoms-test:hail_foe")
 	public void aHeyBringsAFoeToLook(final GameTestHelper helper) {
 		floor(helper);
 		final ServerPlayer player = SolmeriTests.visitor(helper, new Vec3(1.5, 1.0, 1.5));

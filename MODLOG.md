@@ -22403,3 +22403,19 @@ Andy's Pangaea picks, 2026-12-31.
 - `FoliagePreset` and Kingdoms' `FoliageWindMixin` stay in place as no-ops when the mod isn't loaded so it is easy to
   bring back later if wanted.
 - Verified with `gradlew compileJava compileClientJava` and `tools/pr_checks.py`; not played in-game.
+
+## 0.41.66 (2026-12-31): Star-readers say what they've dug out of the ones that fell (#4519)
+
+- "Ask about the sky" on a star-reader goes on to three questions: what they find in them (hinges, a screw that turns the wrong way), whether
+  somebody lived there, and whether there's another one coming. They've never seen one of the people.
+- Whether the next falling world is one that nobody sees in time is settled up to three days before it comes (`Comings.signs`), so
+  those who watch the sky can warn of the others and be caught out by that one. How often each comes hasn't changed.
+- `incursion/SkyWatch` is what Kingdoms asks about the falling worlds, by name. `docs/Sky-Watchers-Plan.md`.
+- Built; not played.
+
+## 0.41.67 (2026-12-31): the rest of the powers' moves can go on the skill bar (#4578)
+
+- Andy: "All player abilities from classes heritage or otherwise should be able to put on the skillbar". Beside the power keys, the Skill Bar page (Jaymo's Kingdoms) now offers every move with a key of its own: the symbiote's and the Web brute's, Chrono's slow, mark, skip and catch, the Wind's storm hammer, Arsenal's four stances, Ki Sense, the Scouter's scan, the rig and its pieces, and the nanites'. A key needs no binding for its entry to work.
+- A rig's moves on R, G, V, B and C for someone with no power; a Flame Avatar's three and an Emberborn's Cinderfall.
+- What only the ] wheel had: Arsenal's places, travel and blades, Darktide's forms and soul menu, rock orders, web moves, the symbiote's, Z Fighter's and nanites' wheels, the rig menu, World Breaking and Making, the Stranger's Gift, boxing styles, Darkvision and Meditate. A menu opened from the bar makes what you pick at once, where the ] wheel readies it for ].
+- `BarKeys` (each player's list is kept for a second, so the bar's per-tick check stays cheap), `BarKeysClient`, `ActionWheelScreen#bar`. Everything starts hidden. Not played.
