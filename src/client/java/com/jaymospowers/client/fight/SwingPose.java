@@ -223,7 +223,7 @@ public final class SwingPose {
 	/** An Arsenal's off hand turned to void in {@code renderState}: how far (0 to 1), below 0 for the right arm. */
 	public static float voidHand(HumanoidRenderState renderState) {
 		Posed posed = renderState.getData(KEY);
-		return posed == null || !posed.ready ? 0.0F : posed.ward * posed.wardSide;
+		return posed == null ? 0.0F : posed.ward * posed.wardSide;
 	}
 
 	/** A boxer at rest stands as their style does: part of the way to its guard. */

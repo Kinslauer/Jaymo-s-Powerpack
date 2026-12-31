@@ -304,7 +304,8 @@ public final class BodyRig {
 		Part arm = side < 0 ? this.rightArm : this.leftArm;
 		float x = arm.x, y = arm.y, z = arm.z;
 		org.joml.Quaternionf from = new org.joml.Quaternionf().rotationZYX(arm.zRot, arm.yRot, arm.xRot);
-		this.center.set(side * (ownView ? 5.0F : 3.5F), ownView ? 4.5F : 3.0F, -9.0F).lerp(to, meeting);
+		// (in your own view out to the side and near the height of the eyes, where they see it)
+		this.center.set(side * (ownView ? 5.5F : 3.5F), ownView ? -1.0F : 1.0F, -9.0F).lerp(to, ownView ? meeting * 0.5F : meeting);
 		this.offset.set(0, 0, 0);
 		aimArm(arm, side, 0, slim);
 		from.slerp(new org.joml.Quaternionf().rotationZYX(arm.zRot, arm.yRot, arm.xRot), amount);
