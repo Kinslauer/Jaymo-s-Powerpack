@@ -343,6 +343,22 @@ public final class WebHive {
 		}
 	}
 
+	/** Whether {@code pos} is part of the spire over a hive's heart, or the heart itself. */
+	static boolean spire(ServerLevel level, BlockPos pos) {
+		Map<String, Hive> all = level.getAttached(HIVES);
+		BlockState state = level.getBlockState(pos);
+		if (all == null || !state.is(STONE) && !state.is(HEART)) {
+			return false;
+		}
+		for (Hive hive : all.values()) {
+			int up = pos.getY() - hive.heart().getY();
+			if (up >= 0 && up <= SPIRE_HEIGHT && Math.abs(pos.getX() - hive.heart().getX()) <= 1 && Math.abs(pos.getZ() - hive.heart().getZ()) <= 1) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** Its reach now (blocks). */
 	static int radius(Hive hive) {
 		return Math.min(MAX_RADIUS, BASE_RADIUS + hive.mass() / MASS_PER_RADIUS);

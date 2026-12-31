@@ -89,6 +89,7 @@ public final class BlackShell {
 		ShellNights.register();
 		ShellThings.register();
 		ShellHoles.register();
+		ShellSpire.register();
 		KingSeized.register();
 		ReefCrown.register();
 	}
