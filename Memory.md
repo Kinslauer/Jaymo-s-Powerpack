@@ -2081,3 +2081,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-30 biobuilt-vault-upgrade: No other facts were added to the note.
 - 2026-12-30 biobuilt-vault-upgrade: Work stopped after 30 minutes with no visible progress.
 - 2026-12-30 biobuilt-vault-upgrade: The task status was marked as stalled.
+- 2026-12-30 biobuilt-vault-upgrade: Local commit 5e030de446 widens the spider stance only on Imperfect.
+- 2026-12-30 biobuilt-vault-upgrade: Semi-Perfect stands three blocks tall with a heavier frame and armour.
+- 2026-12-30 biobuilt-vault-upgrade: Perfect keeps its existing size and model while 17,328 leg poses are verified.

@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-30 21:42). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-31 00:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -25,6 +25,15 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4551 UI overhaul step 4c: other mods in the kit (Powers, 2026-12-31)
+- [ ] #4550 UI overhaul step 4a: menus in the kit, and one Menu look setting (Powers, Kingdoms, Kitchen, 2026-12-31)
+- [ ] #4549 UI overhaul step 3b: the downed screen and a ready chime (Powers, Kingdoms, 2026-12-31)
+- [ ] #4548 UI overhaul step 3a: HUD-less play and the Glance key (Powers, Kingdoms, Kitchen, 2026-12-31)
+- [ ] #4547 Solmeri grab takes what the crosshair is on, keeps people in the arms, and tears stone (Powers, 2026-12-31)
+- [ ] #4546 UI overhaul step 2: one message line, place names, quiet in a fight (Powers, Kitchen, 2026-12-31)
+- [ ] #4545 Fists that don't block your own view, and weapons that lie in the hands (Powers, 2026-12-31)
+- [ ] #4544 A Solmeri's boulder is in their hands (Powers, Kingdoms, 2026-12-31)
+- [ ] #4542 People sitting on stairs, benches and chairs no longer float (Kingdoms, 2026-12-31)
 - [ ] #4539 After Longbone: who was there, and whether the crew go home (Powers, Kingdoms, 2026-12-31)
 - [ ] #4537 UI overhaul step 1: the kit (one HUD look, HUD style setting, title lettering) (Powers, Kingdoms, Kitchen, 2026-12-30)
 - [ ] #4536 Longbone turns over, seen from space (Powers, 2026-12-30)
@@ -76,16 +85,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4473 No freeze when you arrive somewhere new (Kingdoms, 2026-12-30)
 - [ ] #4465 The Spared: which way everybody is (Kingdoms, 2026-12-30)
 - [ ] #4463 the Farwatch's Patrol: the name and the uniform (Powers, Kingdoms, 2026-12-30)
-- [ ] #4462 The Spared's two lords on the joined land (Kingdoms, 2026-12-30)
-- [ ] #4461 The Spared on the joined land (Powers, 2026-12-30)
-- [ ] #4460 The Spared: the prison, and the piece it takes with it (Kingdoms, 2026-12-30)
-- [ ] #4459 the one world still alive by the Black Reef (Powers, 2026-12-30)
-- [ ] #4458 the worlds the Black Reef put out (Powers, 2026-12-30)
-- [ ] #4456 The Spared: how it ends (Kingdoms, 2026-12-30)
-- [ ] #4455 The Spared: the odd reports, the ones under the line, and the Still (Kingdoms, 2026-12-30)
-- [ ] #4454 The Spared: the Roll calls you up, and gets stolen (Kingdoms, 2026-12-30)
-- [ ] #4452 finishing the Reef King, and taking his place (Powers, 2026-12-30)
-- …and 1693 older ones.
+- …and 1654 older ones.
 
 ## Health
 
