@@ -22348,3 +22348,21 @@ Andy's Pangaea picks, 2026-12-31, seen from deep space as the lands join.
 - The third person you get back from the Reef King gives you a Hollow Sapling, and every tenth after that. Plant it in open ground: it lights up when it's dark, and by morning it's a hollow oak with a door, a bed in the loft, a barrel and lamps. It won't grow into anything you've built.
 - From the third night under his sky a green splinter may fall out of the black. Squeeze it (use) and nothing can stand up to you while it stays in your hand, and more so every ten seconds. Let go in time and it only leaves you weak. Hold on for fifty seconds and it tears up the land around you.
 - For testing: `/blackshell thing splinter`, `/give @s jaymospowers:hollow_sapling`. Built; not played.
+
+## 0.41.60 (2026-12-31): the worlds melt into one, and home is a bigger planet after (#4562)
+
+Andy's Pangaea picks, 2026-12-31, seen from deep space as the lands join.
+- **Melts, folds in, rains back**: the pieces of the worlds no longer fall into a white point. They fall in on each other melting, their crust breaks and slides round in bands with the bright rock showing through, a cloud of it hangs over and comes down again, and it cools piece by piece into the joined land. No new moon, no rings. It takes about ten seconds; a third of the pieces in low-end mode.
+- **A bigger planet**: once the lands have joined, home is a fifth wider from space, and you come down on it that much sooner. The land you walk is as big as ever. Undone, it's its old size again.
+- `sky.WorldsBurst#together`, `SpaceFlight#homeRadius`; clients are told with `Incursion.Sync`. Operators: `/pangaea join test-world film` on a trial world.
+- Built; not played.
+
+## 0.41.61 (2026-12-31): the tide climbs higher every day under a falling world (#4564)
+
+Andy's Pangaea picks, 2026-12-31, while a world falls on the Overworld.
+- **The sea moves by itself** for as long as one is falling, whatever `/tides` is set to, within 48 blocks of a player on natural shores. High water comes a block and a half up the shore on the first day, then two, two and a half, and three on the last; each low water drops as far. The hours are the tide table's own. Pushed away or broken, every shore goes back to how the world made it.
+- **The sea can draw back**: four blocks down, twenty blocks out, over about ten seconds, and in again. Kingdoms does it before each wave of the last day.
+- At most 192 blocks change a tick while it moves; `/tides lag` still measures it. `/tides draw` (operators) draws it back while a world is falling.
+- When the lands join, every shore is put back first, so none of the old sea is left in the new land.
+- `water.SeaTides#pulled`, `#climb`, `#drawBack`.
+- Built; not played.
