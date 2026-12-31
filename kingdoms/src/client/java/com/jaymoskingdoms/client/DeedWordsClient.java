@@ -74,6 +74,6 @@ final class DeedWordsClient {
 		int colour = 0xFF000000 | (way < 0 ? Weighs.CRUEL : Weighs.KIND);
 		g.fill(at[0], at[1], at[0] + wide, at[1] + HIGH - 1, Ui.fade(HudStyle.PLATE_SOFT, seen));
 		g.fill(at[0], at[1] + HIGH - 1, at[0] + wide, at[1] + HIGH, Ui.fade(colour, seen));
-		g.text(font, words, at[0] + PAD_X, at[1] + 3, Ui.fade(Ui.mix(colour, 0xFFFFFFFF, 0.55F), seen), true);
+		g.text(font, words, at[0] + PAD_X, at[1] + 3, Ui.fade(Ui.mix(colour, HudStyle.TEXT, 0.55F), seen), true);
 	}
 }

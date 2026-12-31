@@ -205,6 +205,8 @@ public final class MenuCompat {
 			panel.invoke(null, "record", (Supplier<List<Component[]>>)MenuCompat::recordRows);
 			// (mana, among the vitals; an older Powers without bars just leaves it out)
 			reflect(menu, "bars", new Class<?>[] {Supplier.class}, (Supplier<List<Object[]>>)MenuCompat::manaBar);
+			// (the character level's own bar across the top of the page; an older Powers shows the level without it)
+			reflect(menu, "bars", new Class<?>[] {String.class, Supplier.class}, "level", (Supplier<List<Object[]>>)MenuCompat::levelBar);
 			// (Andy, 2026-12-07: "you also need a way to deactivate the nightvision filter ... a button next to knocout in the
 			// character menu"; then "remove the class ability button and put it on the wheel. same with the vision. but it can
 			// stay next to knockout": the class ability is only on Powers' ] wheel now, Darkvision is on both)
@@ -296,7 +298,39 @@ public final class MenuCompat {
 		return rows;
 	}
 
-	/** Who you are, a line each: heritage, class (and second class), and the title renown has earned. */
+	/**
+	 * The character level's bar: {label, value, share, colour, hover text}. The level is every skill's level added up, so it
+	 * rises when any one of them does: the bar is the skill nearest its next level.
+	 */
+	private static List<Object[]> levelBar() {
+		LocalPlayer player = Minecraft.getInstance().player;
+		List<Object[]> bars = new ArrayList<>();
+		if (player == null) {
+			return bars;
+		}
+		Skills.Progress skills = Skills.of(player);
+		Skills.Pillar nearest = null;
+		float best = -1.0F;
+		for (Skills.Pillar p : Skills.Pillar.values()) {
+			int level = skills.level(p);
+			if (!p.web() || level >= p.maxLevel) {
+				continue;
+			}
+			float share = (skills.xp(p) - Skills.total(level)) / (float)Math.max(1, Skills.toNext(level));
+			if (share > best) {
+				best = share;
+				nearest = p;
+			}
+		}
+		Component tip = nearest == null ? Component.translatable("menu.jaymoskingdoms.character.level.tip.top")
+			: Component.translatable("menu.jaymoskingdoms.character.level.tip", Component.translatable("skill.jaymoskingdoms." + nearest.key()));
+		bars.add(new Object[] {Component.translatable("menu.jaymoskingdoms.character.level_label"),
+			Component.literal(Integer.toString(com.jaymoskingdoms.Stats.characterLevel(skills))), nearest == null ? 1.0F : Math.clamp(best, 0.0F, 1.0F),
+			Ui.GOLD, tip});
+		return bars;
+	}
+
+	/** Who you are, a line each: heritage, class (and second class), career, and the title renown has earned. */
 	private static List<Component[]> headerRows() {
 		LocalPlayer player = Minecraft.getInstance().player;
 		List<Component[]> rows = new ArrayList<>();
@@ -313,6 +347,11 @@ public final class MenuCompat {
 			Classes.PlayerClass second = Classes.second(player);
 			rows.add(row("menu.jaymoskingdoms.character.class",
 				second == null ? name : Component.translatable("menu.jaymoskingdoms.character.pair", name, Component.translatable("class.jaymoskingdoms." + second.key()))));
+		}
+		// (under your name with heritage and class: Andy's Character page pick c2)
+		Component career = Careers.title(player);
+		if (career != null) {
+			rows.add(row("menu.jaymoskingdoms.character.career", career));
 		}
 		Integer code = player.getAttached(Renown.TITLE);
 		Skills.Pillar pillar = code == null ? null : Renown.titlePillar(code);
@@ -338,7 +377,7 @@ public final class MenuCompat {
 		return rows;
 	}
 
-	/** The Record panel's Kingdoms rows: career, skills, world tier, patron, realm and what you have seen. */
+	/** The Record panel's Kingdoms rows (the career is in the header): skills, world tier, patron, realm and what you have seen. */
 	private static List<Component[]> recordRows() {
 		LocalPlayer player = Minecraft.getInstance().player;
 		List<Component[]> rows = new ArrayList<>();
@@ -346,8 +385,6 @@ public final class MenuCompat {
 			return rows;
 		}
 		Component none = none();
-		Component career = Careers.title(player);
-		rows.add(row("menu.jaymoskingdoms.character.career", career == null ? none : career));
 		// the heritage paths open to your blood, and how far you are on each (HeritagePaths)
 		for (com.jaymoskingdoms.HeritagePaths.Path p : com.jaymoskingdoms.HeritagePaths.Path.values()) {
 			if (com.jaymoskingdoms.HeritagePaths.ofBlood(player, p)) {

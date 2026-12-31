@@ -40,8 +40,9 @@ import org.jspecify.annotations.Nullable;
  * of ours it is falling on, how far off it still is, and where that puts it in deep space ({@link SpaceFlight#DEEP_SPACE}).
  * <ul>
  * <li><b>Its way in.</b> It starts {@link #FAR} blocks off the face of the world it falls on, out on the side away from the
- * sun (over home, where home's own sky shows it), and comes on at one steady pace for {@link #TICKS} of play (Andy: "about 80 minutes": two days of warning, then two of
- * closing in, {@link #closing}). Its world goes on round its orbit all the while, and it follows.</li>
+ * sun (over home, where home's own sky shows it), and comes on for {@link #TICKS} of play (Andy: "about 80 minutes": two days of warning, then two of
+ * closing in, {@link #closing}). Its clock ({@link State#gap}) runs at one steady pace, and what its pull does goes by that; but where it's seen, out there and in the
+ * sky, it hangs back and rushes in at the end ({@link State#off}). Its world goes on round its orbit all the while, and it follows.</li>
  * <li><b>What it is</b> ({@link Kind}, Andy: "either, rolled each time"): a living world like ours, with lights on its
  * night side, or a dead one that a tyrant has harnessed.</li>
  * <li><b>Counted in play.</b> Its clock only runs with someone on the server.</li>
@@ -62,7 +63,9 @@ public final class Incursion {
 	public static final double FAR = 2600.0;
 	static final long TICKS = 4 * DAY;
 	/** Blocks nearer each tick. */
-	static final double PACE = FAR / TICKS;
+	public static final double PACE = FAR / TICKS;
+	/** It hangs back and then rushes in (Andy's pick, 2026-12-31): out there it has come as much of its way as its share of the time, to this. Half its time gone, it has come less than a fifth. */
+	static final double RUSH = 2.5;
 	/** It is closing in, and no longer only seen, from this near. */
 	public static final double CLOSING = FAR / 2.0;
 	/** Its size (radius, blocks): its target's own, but at least this. */
@@ -102,7 +105,7 @@ public final class Incursion {
 
 	/**
 	 * One as it stands: the world it falls on (a pod destination, or {@link SpaceFlight#HOME}; {@link #NONE} for none), what it
-	 * is, how far off that world's face its own still is, which way it comes from (radians, turned from straight out), and how
+	 * is, how far off that world's face its own still would be at one steady pace (its clock: {@link #off} is how far it really is), which way it comes from (radians, turned from straight out), and how
 	 * much of the pushing and of the breaking is done (0-1 each; at 1 it's over).
 	 */
 	public record State(int target, int kind, double gap, double turn, float pushed, float cracked) {
@@ -139,6 +142,11 @@ public final class Incursion {
 			return (float) Mth.clamp(1.0 - this.gap / FAR, 0.0, 1.0);
 		}
 
+		/** How far off that world's face its own really is now (blocks of deep space). */
+		public double off() {
+			return Incursion.off(this.gap);
+		}
+
 		/** Whether it is past the days of warning and closing in. */
 		public boolean closing() {
 			return on() && this.gap <= CLOSING;
@@ -159,8 +167,8 @@ public final class Incursion {
 		}
 	}
 
-	/** Server → client: every falling world as it stands, and the worlds that are gone ({@link LostWorlds}, a bit each), and how many worlds' stars are out ({@link Pace#out}). */
-	public record Sync(List<State> states, int lost, int out) implements CustomPacketPayload {
+	/** Server → client: every falling world as it stands, and the worlds that are gone ({@link LostWorlds}, a bit each), how many worlds' stars are out ({@link Pace#out}), and whether the lands have joined. */
+	public record Sync(List<State> states, int lost, int out, boolean joined) implements CustomPacketPayload {
 		public static final Type<Sync> TYPE = new Type<>(JaymosPowers.id("incursion"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Sync> CODEC = CustomPacketPayload.codec(
 			(p, buf) -> {
@@ -168,6 +176,7 @@ public final class Incursion {
 				p.states.forEach(s -> State.STREAM.encode(buf, s));
 				buf.writeInt(p.lost);
 				buf.writeVarInt(p.out);
+				buf.writeBoolean(p.joined);
 			},
 			buf -> {
 				int many = buf.readVarInt();
@@ -175,7 +184,7 @@ public final class Incursion {
 				for (int i = 0; i < many; i++) {
 					states.add(State.STREAM.decode(buf));
 				}
-				return new Sync(List.copyOf(states), buf.readInt(), buf.readVarInt());
+				return new Sync(List.copyOf(states), buf.readInt(), buf.readVarInt(), buf.readBoolean());
 			});
 
 		@Override
@@ -212,7 +221,7 @@ public final class Incursion {
 		Lifts.init();
 		Wroth.init();
 		com.jaymospowers.power.zfighter.others.Others.init();
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ServerPlayNetworking.send(handler.player, new Sync(all(server), LostWorlds.all(server), Pace.out(server))));
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ServerPlayNetworking.send(handler.player, sync(server)));
 		ServerLifecycleEvents.SERVER_STARTED.register(Falls::old);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			seen = List.of();
@@ -346,13 +355,23 @@ public final class Incursion {
 
 	// ---------------------------------------------------------------- where it is
 
+	/** How far off it is with {@code gap} left on its clock. (Pushed out past where it began, it's as far off as it says.) */
+	static double off(double gap) {
+		return gap <= 0.0 || gap >= FAR ? gap : FAR * (1.0 - Math.pow(1.0 - gap / FAR, RUSH));
+	}
+
 	/** Where {@code state}'s falling world hangs in deep space now, or null when there's none (or no such world of ours). */
 	public static @Nullable Vec3 centre(State state) {
+		return centre(state, state.off());
+	}
+
+	/** Where it would hang {@code from} blocks off that world's face. */
+	public static @Nullable Vec3 centre(State state, double from) {
 		Vec3 target = state.on() ? SpaceFlight.centre(state.target) : null;
 		if (target == null) {
 			return null;
 		}
-		double off = SpaceFlight.size(state.target) + state.gap + state.radius();
+		double off = SpaceFlight.size(state.target) + from + state.radius();
 		return target.add(clear(state, target, way(state, target, off).scale(off), off));
 	}
 
@@ -441,7 +460,7 @@ public final class Incursion {
 	/** How much of the sky it takes seen from the ground of the world it falls on: half its width (radians). */
 	public static double halfWidth(State state) {
 		double radius = state.radius();
-		return Math.asin(Mth.clamp(radius / (radius + Math.max(0.0, state.gap)), 0.0, 1.0));
+		return Math.asin(Mth.clamp(radius / (radius + Math.max(0.0, state.off())), 0.0, 1.0));
 	}
 
 	// ---------------------------------------------------------------- its clock
@@ -558,8 +577,13 @@ public final class Incursion {
 		}
 	}
 
-	static void tell(MinecraftServer server) {
-		Sync sync = new Sync(all(server), LostWorlds.all(server), Pace.out(server));
+	private static Sync sync(MinecraftServer server) {
+		return new Sync(all(server), LostWorlds.all(server), Pace.out(server), com.jaymospowers.power.zfighter.pangaea.PangaeaView.round() != 0);
+	}
+
+	/** Every client is told how things stand. */
+	public static void tell(MinecraftServer server) {
+		Sync sync = sync(server);
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			ServerPlayNetworking.send(player, sync);
 		}

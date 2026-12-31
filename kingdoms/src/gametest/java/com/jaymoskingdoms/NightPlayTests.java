@@ -1,0 +1,101 @@
+package com.jaymoskingdoms;
+
+import com.jaymoskingdoms.barrow.ZombieKnight;
+import java.util.List;
+import java.util.Map;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.animal.rabbit.Rabbit;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Game tests for a watch played out round you ({@link NightPlay}, a tale of its own: tales/night_play.json): they come up
+ * out of the ground and stand round the light, a hare in their way is cut down and so are you, unless you carry a lantern,
+ * and they go down again and leave nobody behind.
+ */
+public final class NightPlayTests {
+	private static final String TALE = "jaymoskingdoms-test:night_play";
+	private static final BlockPos LIGHT = new BlockPos(4, 1, 4);
+
+	private static void check(final GameTestHelper helper, final boolean ok, final String what, final Object... args) {
+		if (!ok) {
+			throw helper.assertionException(what, args);
+		}
+	}
+
+	private static <T extends Entity> List<T> near(final GameTestHelper helper, final Class<T> kind) {
+		return helper.getLevel().getEntitiesOfClass(kind, AABB.ofSize(helper.absoluteVec(new Vec3(4.5, 1.0, 4.5)), 9.0, 12.0, 9.0), Entity::isAlive);
+	}
+
+	/** One who has just begun to keep the light, stood on the near side of it. */
+	private static ServerPlayer keeping(final GameTestHelper helper) {
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 8; z++) {
+				helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+			}
+		}
+		helper.setBlock(LIGHT, Blocks.LANTERN);
+		final ServerPlayer you = SolmeriTests.visitor(helper, new Vec3(4.5, 1.0, 1.5));
+		final BlockPos light = helper.absolutePos(LIGHT);
+		check(helper, Tales.written(you, TALE, light, Map.of("spot", light.asLong())), "the watch begins");
+		return you;
+	}
+
+	private static String step(final ServerPlayer you) {
+		return Tales.state(you).runs.getFirst().step;
+	}
+
+	/** Between the light and whichever of them is nearest it. */
+	private static void stepBetween(final GameTestHelper helper, final ServerPlayer you) {
+		final Vec3 light = Vec3.atBottomCenterOf(helper.absolutePos(LIGHT));
+		final List<ZombieKnight> knights = near(helper, ZombieKnight.class);
+		check(helper, knights.size() == 2, "two came up, not %s", knights.size());
+		for (final ZombieKnight k : knights) {
+			final double off = k.position().multiply(1.0, 0.0, 1.0).distanceTo(light.multiply(1.0, 0.0, 1.0));
+			check(helper, Math.abs(off - 2.0) < 0.3, "each stands two blocks from the light, not %s", off);
+			check(helper, Math.abs(k.getY() - light.y) < 0.6, "and on the ground, not %s off it", k.getY() - light.y);
+		}
+		check(helper, near(helper, Rabbit.class).isEmpty(), "the hare is dead");
+		final Vec3 at = light.lerp(knights.getFirst().position(), 0.5);
+		you.snapTo(at.x, light.y, at.z, 0.0F, 0.0F);
+	}
+
+	private static void over(final GameTestHelper helper, final ServerPlayer you) {
+		check(helper, step(you).equals("after"), "the watch is kept, not at %s", step(you));
+		check(helper, near(helper, ZombieKnight.class).isEmpty(), "nobody is left behind");
+		Tales.state(you).runs.clear();
+		helper.getLevel().getServer().getPlayerList().remove(you);
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 700)
+	public void whoStandsInTheirLightIsStruck(final GameTestHelper helper) {
+		final ServerPlayer you = keeping(helper);
+		helper.runAfterDelay(200, () -> stepBetween(helper, you));
+		helper.runAfterDelay(255, () -> check(helper, you.getHealth() < you.getMaxHealth(), "you were in their light, and are struck"));
+		helper.succeedWhen(() -> {
+			check(helper, helper.getTick() > 420, "wait for the end");
+			over(helper, you);
+		});
+	}
+
+	@GameTest(maxTicks = 700)
+	public void whoCarriesALightIsLetBy(final GameTestHelper helper) {
+		final ServerPlayer you = keeping(helper);
+		you.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.LANTERN));
+		helper.runAfterDelay(200, () -> stepBetween(helper, you));
+		helper.runAfterDelay(255, () -> check(helper, you.getHealth() >= you.getMaxHealth(), "you carry a light, and are let by"));
+		helper.succeedWhen(() -> {
+			check(helper, helper.getTick() > 420, "wait for the end");
+			over(helper, you);
+		});
+	}
+}

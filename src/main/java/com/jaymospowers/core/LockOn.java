@@ -146,6 +146,12 @@ public final class LockOn {
 			return;
 		}
 		if (player.level().getEntity(id) instanceof LivingEntity living && usable(player, living)) {
+			Lock held = LOCKS.get(player.getUUID());
+			if (held != null && held.target.equals(living.getUUID()) && held.region.ordinal() == region) {
+				// (told again of the one held: the client does so while it holds a hail, LockOnClient.TELL_TICKS)
+				held.blind = 0;
+				return;
+			}
 			LOCKS.put(player.getUUID(), new Lock(living.getUUID(), LockOnRegions.Region.of(region)));
 			fighting(player, FightMode.on(player));
 		}

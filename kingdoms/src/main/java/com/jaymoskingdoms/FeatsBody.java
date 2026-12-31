@@ -205,6 +205,9 @@ public final class FeatsBody {
 		}
 		ServerLevel level = player.level();
 		BlockPos at = player.blockPosition();
+		if (!Loaded.made(level, at.offset(-DELVER_RANGE, 0, -DELVER_RANGE), at.offset(DELVER_RANGE, 0, DELVER_RANGE))) {
+			return;
+		}
 		for (BlockPos p : BlockPos.betweenClosed(at.offset(-DELVER_RANGE, -2, -DELVER_RANGE), at.offset(DELVER_RANGE, 2, DELVER_RANGE))) {
 			var state = level.getBlockState(p);
 			if (state.is(BlockTags.PRESSURE_PLATES) || state.is(Blocks.DISPENSER) || state.is(Blocks.DROPPER) || state.is(Blocks.TRAPPED_CHEST)

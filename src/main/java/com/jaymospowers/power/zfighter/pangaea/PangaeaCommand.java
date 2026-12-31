@@ -86,8 +86,8 @@ final class PangaeaCommand {
 					return 0;
 				}
 				PangaeaPlan.Spot spot = land.plan().at(player.getBlockX(), player.getBlockZ());
-				c.getSource().sendSuccess(() -> Component.literal(String.format(Locale.ROOT, "%s, piece %d %d, %.0f blocks to the next piece, %.0f to the sea",
-					spot.land() ? name(spot.world()) : "sea", spot.cellX(), spot.cellZ(), spot.seam(), spot.shore())), false);
+				c.getSource().sendSuccess(() -> Component.literal(String.format(Locale.ROOT, "%s, piece %d %d, %.0f blocks to the next piece, %.0f to the sea, %.2f times as heavy as home",
+					spot.land() ? name(spot.world()) : "sea", spot.cellX(), spot.cellZ(), spot.seam(), spot.shore(), PangaeaRules.weight(player))), false);
 				return 1;
 			})));
 	}

@@ -61,7 +61,7 @@ public class DownedHarnessScreen extends AbstractContainerScreen<DownedHarnessMe
 
 	@Override
 	protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-		graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, Ui.GOLD);
+		Ui.title(graphics, this.font, this.title, this.titleLabelX, this.titleLabelY, this.imageWidth - 16, Ui.GOLD);
 		graphics.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, Ui.DIM);
 	}
 

@@ -1,5 +1,6 @@
 package com.jaymospowers.power.web;
 
+import com.jaymospowers.baubles.WornTotems;
 import com.mojang.authlib.GameProfile;
 import java.util.UUID;
 import net.fabricmc.fabric.api.entity.FakePlayer;
@@ -48,6 +49,84 @@ public final class ReefKingTests {
 			king.hurtServer(level, level.damageSources().generic(), 20.0F);
 			check(helper, then - king.getHealth() > slid * 2.0F, "and the same blow should do far more: %s, then %s", slid, then - king.getHealth());
 			king.discard();
+			helper.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 200)
+	public void aShadowOfHimIsAThirdOfHim(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 8; z++) {
+				helper.setBlock(new BlockPos(x, 1, z), Blocks.BLACKSTONE);
+			}
+		}
+		final Mob shadow = ShellShadow.rise(level, helper.absolutePos(new BlockPos(3, 2, 3)), ReefKing.SLAM, ShellShadow.STRENGTH);
+		check(helper, shadow != null && ReefKing.is(shadow) && ShellShadow.is(shadow), "it should rise");
+		check(helper, Math.abs(shadow.getMaxHealth() - ReefKing.HEALTH / 3.0) < 2.0, "with a third of his health: %s", shadow.getMaxHealth());
+		helper.runAfterDelay(45, () -> {
+			check(helper, shadow.isAlive() && !shadow.hasEffect(MobEffects.RESISTANCE), "and no plate");
+			shadow.hurtServer(level, level.damageSources().generic(), 10000.0F);
+		});
+		helper.runAfterDelay(55, () -> {
+			check(helper, shadow.isRemoved(), "beaten, it should be gone, and not lie there");
+			helper.succeed();
+		});
+	}
+
+	/** An illager may be carrying a totem, rolled as it comes into the world: a body for him is settled before that, and has none. */
+	@GameTest
+	public void hisBodyCarriesNoTotem(final GameTestHelper helper) {
+		final Mob body = ReefKing.body(helper.getLevel(), helper.absoluteVec(new Vec3(3.5, 2.0, 3.5)), 0.0F);
+		check(helper, body != null && Boolean.FALSE.equals(body.getAttached(WornTotems.CARRIED)), "no totem, and none to be rolled for");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void backingOffHoldsItAndStandingStillLosesIt(final GameTestHelper helper) {
+		check(helper, KingTug.moved(0.5F, 0.0) < 0.5F, "left alone it should slide to him");
+		check(helper, KingTug.moved(0.5F, 0.2) > 0.5F, "backing away should pull it your way");
+		check(helper, KingTug.moved(0.5F, -0.2) < 0.5F, "and going towards him shouldn't");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theBladeWakesOnlyAtHalfAHeart(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		final FakePlayer player = FakePlayer.get(level, new GameProfile(UUID.randomUUID(), "blade"));
+		player.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(3, 2, 3))));
+		final net.minecraft.world.item.ItemStack blade = new net.minecraft.world.item.ItemStack(ReefWorld.LIVING_BLADE);
+		player.setHealth(4.0F);
+		LivingBlade.drinks(player, blade);
+		check(helper, player.getHealth() < 4.0F && !blade.getOrDefault(LivingBlade.AWAKE, false), "it should drink, and sleep on: %s", player.getHealth());
+		for (int i = 0; i < 4; i++) {
+			LivingBlade.drinks(player, blade);
+		}
+		check(helper, player.isAlive() && player.getHealth() >= LivingBlade.LEAVES, "it should never take the last of it: %s", player.getHealth());
+		check(helper, blade.getOrDefault(LivingBlade.AWAKE, false), "and then it should be awake");
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 100)
+	public void lightningBringsADrakeDown(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		final Vec3 at = Vec3.atCenterOf(helper.absolutePos(new BlockPos(3, 20, 3)));
+		final ReefDrake drake = ReefWorld.DRAKE.create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+		check(helper, drake != null, "there should be a drake");
+		drake.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
+		drake.setPersistenceRequired();
+		level.addFreshEntity(drake);
+		for (int i = 0; i < ReefDrake.SHOCKS; i++) {
+			final int shock = i;
+			helper.runAfterDelay(5 + i * 12, () -> {
+				check(helper, drake.state() != ReefDrake.CRASH, "it should keep flying till the last of them (%s)", shock);
+				drake.damageCooldownTime = 0;
+				drake.hurtServer(level, level.damageSources().lightningBolt(), 1.0F);
+			});
+		}
+		helper.runAfterDelay(8 + ReefDrake.SHOCKS * 12, () -> {
+			check(helper, drake.state() == ReefDrake.CRASH, "and then its wings should lock");
+			drake.discard();
 			helper.succeed();
 		});
 	}

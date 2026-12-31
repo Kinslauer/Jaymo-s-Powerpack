@@ -79,8 +79,8 @@ shaders off first; a shader pack only adds to it.
 
 ## Plants and nature
 
-- Plant bending is Interactive Foliage on its **Low** preset for everyone (`client/FoliagePreset`, after Andy's spark
-  profiles of 2026-12-03 and 2026-12-13), off completely in low-end mode. Don't raise it or add another sway system.
+- Interactive Foliage (and SWAY API) were removed from the pack for now (2026-12-30, after spark profile `743RGSZGrl`
+  still had plant meshing at ~10% of every frame on Low). Don't add another plant sway system without profiling first.
 - Ground scatter (rocks, twigs, fallen leaves) is worldgen features only: Andy had Living Horizons' ground bits removed
   ("the living horizons debris should be removed", `client/LivingHorizonsPreset`). New scatter goes through placed
   features with a modest count per chunk, after checking what other worldgen mods already put in that biome.

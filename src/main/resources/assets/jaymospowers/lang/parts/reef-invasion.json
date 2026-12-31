@@ -1,0 +1,23 @@
+{
+  "message.jaymospowers.star_host.lent": "The star has settled in you. The Solmeri's gold is yours till he's gone",
+  "message.jaymospowers.star_host.beside": "The star has settled in you. Its moves are on your keys; the powers screen puts your own back",
+  "message.jaymospowers.star_host.sun": "The star has settled in you. Hold %s and %s for the Weight of the Sun",
+  "power.jaymospowers.web.star_weight.name": "The Weight of the Sun",
+  "screen.jaymospowers.star_host.own": "Use my own power",
+  "screen.jaymospowers.star_host.star": "Use the star's moves",
+  "screen.jaymospowers.star_host.tip": "The Reef's star is in you. Pick what your ability keys do: the Solmeri's moves, or your own power. It leaves when his sky breaks.",
+  "block.jaymospowers.hollow_sapling": "Hollow Sapling",
+  "message.jaymospowers.hollow_sapling.room": "It needs open ground, five blocks every way and twelve up",
+  "item.jaymospowers.wild_splinter": "Splinter of Raw Magic",
+  "item.jaymospowers.wild_splinter.hint": "Squeeze it, and nothing can stand up to you while you hold on. Let go in time.",
+  "hud.jaymospowers.wild_splinter.more": "It offers you more",
+  "hud.jaymospowers.wild_splinter.go": "Let go",
+  "reef.jaymospowers.truce.comes.0": "Put that away. I haven't come for you.",
+  "reef.jaymospowers.truce.comes.1": "Somebody has spilled something in my house.",
+  "reef.jaymospowers.truce.ask": "That black is from over your sky. It's in my people now. I'll offer you this once. A truce, till it's burned out of here. Mine won't touch you, and my fire goes where yours does. After that we're as we were.",
+  "reef.jaymospowers.truce.yes": "A truce, then.",
+  "reef.jaymospowers.truce.no": "Burn it out yourself.",
+  "reef.jaymospowers.truce.agreed": "Good. Leave none of them standing in it.",
+  "reef.jaymospowers.truce.refused": "Then don't be in my way.",
+  "reef.jaymospowers.truce.keeps": "That's the last of it. Nearly. This jar stays with me. Here, for your trouble."
+}

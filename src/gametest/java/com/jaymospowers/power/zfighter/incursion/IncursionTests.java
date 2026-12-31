@@ -26,7 +26,7 @@ public final class IncursionTests {
 				final Vec3 centre = Incursion.centre(state), target = SpaceFlight.centre(world);
 				check(helper, centre != null && target != null, "world %s should have a place in deep space", world);
 				final double off = centre.distanceTo(target) - SpaceFlight.size(world) - state.radius();
-				check(helper, Math.abs(off - gap) < 0.01, "over world %s it should hang %s off, hangs %s", world, gap, off);
+				check(helper, Math.abs(off - state.off()) < 0.01, "over world %s it should hang %s off, hangs %s", world, state.off(), off);
 			}
 		}
 		helper.succeed();
@@ -40,6 +40,22 @@ public final class IncursionTests {
 		check(helper, Incursion.halfWidth(near) > 10.0 * Incursion.halfWidth(far), "it should fill far more of the sky near than far: %s and %s",
 			Incursion.halfWidth(near), Incursion.halfWidth(far));
 		check(helper, Math.abs(Incursion.PACE * Incursion.TICKS - Incursion.FAR) < 0.01, "it should come all its way in its time");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void hangsBackThenRushesIn(final GameTestHelper helper) {
+		final Incursion.State far = new Incursion.State(SpaceFlight.HOME, 0, Incursion.FAR, 0.0, 0.0F, 0.0F);
+		check(helper, far.off() == Incursion.FAR && far.at(0.0).off() == 0.0, "it should start as far off as ever and still get here");
+		check(helper, far.at(Incursion.CLOSING).off() > Incursion.FAR * 0.8, "half its time gone it should have come less than a fifth, is %s off", far.at(Incursion.CLOSING).off());
+		check(helper, far.at(Incursion.CLOSING).near() == 0.5F && far.at(Incursion.CLOSING).closing(), "its pull should go by the clock as it did");
+		double was = Incursion.FAR;
+		for (int i = 1; i <= 100; i++) {
+			final double off = far.at(Incursion.FAR * (1.0 - i / 100.0)).off();
+			check(helper, off < was, "it should never fall back: %s then %s", was, off);
+			was = off;
+		}
+		check(helper, Incursion.halfWidth(far.at(Incursion.FAR * 0.01)) > 2.5 * Incursion.halfWidth(far.at(Incursion.FAR * 0.1)), "in its last minutes it should fill the sky");
 		helper.succeed();
 	}
 
@@ -299,6 +315,54 @@ public final class IncursionTests {
 			Incursion.end(server);
 		}
 		check(helper, !Incursion.state(server).on(), "it should be gone once ended");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void onlyALateBreakComesDown(final GameTestHelper helper) {
+		final Incursion.State far = new Incursion.State(SpaceFlight.HOME, 0, Incursion.CLOSING, 0.0, 0.0F, 0.0F);
+		check(helper, Endings.late(far) < 0.0F, "broken half way it should be only star metal");
+		check(helper, Math.abs(Endings.late(far.at(0.0)) - 1.0F) < 1.0E-4F, "broken as it touches it should be as late as it gets, not %s", Endings.late(far.at(0.0)));
+		check(helper, Blows.PUSH / Blows.EASIER < 1800.0F, "a plain beam should push it away in under a minute and a half");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theHeatComesInTheLastSecondsOnly(final GameTestHelper helper) {
+		final Incursion.State state = new Incursion.State(SpaceFlight.HOME, 0, Incursion.FAR, 0.0, 0.0F, 0.0F);
+		check(helper, !Scorch.met(state) && !Scorch.met(state.at(Incursion.PACE * 260)) && Scorch.met(state.at(Incursion.PACE * 180)) && !Scorch.met(Incursion.State.QUIET), "only in its last ten seconds should it burn");
+		check(helper, Scorch.burns(net.minecraft.world.level.block.Blocks.OAK_LEAVES.defaultBlockState()) && !Scorch.burns(net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState()), "what grows should catch, and roofs not by themselves");
+		helper.succeed();
+	}
+
+	/** The moon goes toward the falling world, never past it or at a bound, and the drawing puts it where it's reckoned to be. */
+	@GameTest
+	public void theMoonIsDrawnOffItsWay(final GameTestHelper helper) {
+		final Vec3 toward = Incursion.sky(new Incursion.State(SpaceFlight.HOME, 0, 100.0, 0.3, 0.0F, 0.0F));
+		Vec3 last = null;
+		double most = 0.0;
+		for (int degrees = 0; degrees <= 360; degrees++) {
+			final double angle = Math.toRadians(degrees);
+			final Vec3 moon = MoonDrift.at(angle), seen = MoonDrift.drawn(moon, toward, 1.0);
+			check(helper, MoonDrift.drawn(moon, toward, 0.0) == moon, "it should keep its place with nothing falling");
+			check(helper, seen.dot(toward) >= moon.dot(toward) - 1.0E-6, "at %s it should be nearer the falling world, not farther", degrees);
+			check(helper, last == null || last.dot(seen) > Math.cos(Math.toRadians(4.0)), "at %s it shouldn't bound over the sky", degrees);
+			most = Math.max(most, Math.acos(Math.min(1.0, moon.dot(seen))));
+			last = seen;
+			final double[] own = MoonDrift.inDrawing(moon, angle);
+			check(helper, Math.abs(own[0]) < 1.0E-6 && Math.abs(own[1] - 1.0) < 1.0E-6 && Math.abs(own[2]) < 1.0E-6, "in its place it should be drawn where it always is, at %s", degrees);
+		}
+		check(helper, most > MoonDrift.MOST * 0.9, "at its most it should be well off its way, not %s", most);
+		check(helper, MoonDrift.share(Incursion.State.QUIET) == 0.0F, "and only while a world falls");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aMineOnlyBuysSeconds(final GameTestHelper helper) {
+		check(helper, Impact.late(0.0, 0.0) == 0, "under a roof at the middle of it the blow should come at once");
+		check(helper, Impact.late(60.0, 0.0) > 20 && Impact.late(60.0, 0.0) < 80, "sixty blocks down should buy a few seconds, not %s ticks", Impact.late(60.0, 0.0));
+		check(helper, Impact.late(120.0, 0.0) > Impact.late(60.0, 0.0) && Impact.late(60.0, 3000.0) > Impact.late(60.0, 0.0), "deeper and farther should each buy more");
+		check(helper, Impact.late(1.0E6, 1.0E6) == Impact.LATEST, "but it should always get there");
 		helper.succeed();
 	}
 

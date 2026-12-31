@@ -101,6 +101,9 @@ public final class GravitasPlayers {
 
 	static final AttachmentType<Growth> GROWTH = AttachmentRegistry.create(JaymosKingdoms.id("gravitas_growth"),
 		builder -> builder.persistent(Growth.CODEC).copyOnDeath());
+	/** On whoever the Reef's star is in ({@link #lend}): the gold they had before it (shape, reach and growth), or nothing. Saved, kept through death. */
+	static final AttachmentType<java.util.List<Long>> LENT = AttachmentRegistry.create(JaymosKingdoms.id("gravitas_lent"),
+		builder -> builder.persistent(Codec.LONG.listOf()).copyOnDeath());
 
 	/**
 	 * On one born to the blood: they have stood on Solmere. Until then the gold stops at the forearm and being away costs them
@@ -197,7 +200,8 @@ public final class GravitasPlayers {
 
 	/** Whether {@code player} is of the blood that stayed: never past the forearm, and none the worse for light ground. */
 	static boolean stayed(Player player) {
-		return HeritageVariants.of(player) == HeritageVariants.Variant.STAYEDBLOOD;
+		return HeritageVariants.of(player) == HeritageVariants.Variant.STAYEDBLOOD
+			|| Heritage.goldenBlood(player) && HeritageVariants.Variant.STAYEDBLOOD.key().equals(player.getAttached(Heritage.GOLDEN_BEFORE));
 	}
 
 	/**
@@ -228,6 +232,7 @@ public final class GravitasPlayers {
 		player.removeAttached(Gravitas.BROKEN);
 		player.removeAttached(GROWTH);
 		player.removeAttached(HOME_FOUND);
+		player.removeAttached(Heritage.GOLDEN_BEFORE);
 		player.removeAttached(SolmeriFlight.WINGS);
 		player.removeAttached(Gravitas.GRAVITAS);
 		for (var gone : java.util.List.of(Attributes.JUMP_STRENGTH, Attributes.SAFE_FALL_DISTANCE, Attributes.KNOCKBACK_RESISTANCE)) {
@@ -250,6 +255,36 @@ public final class GravitasPlayers {
 		Skills.modifier(player, Attributes.JUMP_STRENGTH, "gravitas_jump", 0.0, AttributeModifier.Operation.ADD_VALUE);
 		Skills.modifier(player, Attributes.SAFE_FALL_DISTANCE, "gravitas_fall", 0.0, AttributeModifier.Operation.ADD_VALUE);
 		Skills.modifier(player, Attributes.KNOCKBACK_RESISTANCE, "gravitas_firm", 0.0, AttributeModifier.Operation.ADD_VALUE);
+	}
+
+	/**
+	 * (Andy's picks, 2026-12-30) The Reef's star is in {@code player}, who isn't of the blood (Powers' {@code StarHost}, by reflection): the
+	 * gold to the shoulder till it leaves them. Whatever they had of it before (a throne winner's) is kept in {@link #LENT}.
+	 */
+	public static void lend(ServerPlayer player) {
+		if (player.hasAttached(LENT)) {
+			return;
+		}
+		Gravitas.Data had = Gravitas.of(player);
+		Growth grown = player.getAttachedOrElse(GROWTH, Growth.NONE);
+		player.setAttached(LENT, had == null ? java.util.List.of() : java.util.List.of((long)had.shape(), (long)had.reach(), (long)grown.points(), grown.away(), grown.setback()));
+		player.setAttached(Gravitas.GRAVITAS, new Gravitas.Data(had == null ? player.getRandom().nextInt(Gravitas.Shape.values().length) : had.shape(), Gravitas.SHOULDER));
+		player.setAttached(GROWTH, new Growth(STEPS[Gravitas.SHOULDER], 0L, 0L));
+		risen(player);
+	}
+
+	/** The star has left {@code player}: a flight comes down, and the gold is what it was. Called by Powers (reflection). */
+	public static void takeBack(ServerPlayer player) {
+		java.util.List<Long> before = player.removeAttached(LENT);
+		if (before == null) {
+			return;
+		}
+		failed(player);
+		strip(player);
+		if (before.size() >= 5) {
+			player.setAttached(Gravitas.GRAVITAS, new Gravitas.Data(before.get(0).intValue(), before.get(1).intValue()));
+			player.setAttached(GROWTH, new Growth(before.get(2).intValue(), before.get(3), before.get(4)));
+		}
 	}
 
 	/** The scourge's pulse made {@code player}'s gold fail: a flight comes down. */
@@ -353,7 +388,7 @@ public final class GravitasPlayers {
 
 	/** Whether {@code player} was born to the blood and has never stood on Solmere: held at the forearm till then. */
 	static boolean unhomed(Player player) {
-		return Heritage.of(player) == Heritage.Kind.SOLMERI && !player.getAttachedOrElse(HOME_FOUND, false);
+		return Heritage.goldenBlood(player) && !player.getAttachedOrElse(HOME_FOUND, false);
 	}
 
 	/** {@code player}, of the blood, stands on Solmere for the first time: the rest of the arm is open to them from now on. */

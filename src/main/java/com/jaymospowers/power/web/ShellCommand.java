@@ -3,8 +3,10 @@ package com.jaymospowers.power.web;
 import com.jaymospowers.power.zfighter.dimmet.Dimmet;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -44,6 +46,35 @@ final class ShellCommand {
 				return ShellNights.falls(player.level(), player) ? say(c.getSource(), "His drakes are coming down (night " + ShellNights.nights(c.getSource().getServer()) + ").")
 					: fail(c.getSource(), "They found nowhere to come down.");
 			}))
+			.then(Commands.literal("thing").then(Commands.argument("which", StringArgumentType.word())
+				.suggests((c, builder) -> SharedSuggestionProvider.suggest(ShellThings.ids(), builder)).executes(c -> {
+					ServerPlayer player = c.getSource().getPlayerOrException();
+					String which = StringArgumentType.getString(c, "which");
+					if (!BlackShell.here(c.getSource().getServer()) || player.level() != c.getSource().getServer().overworld()) {
+						return fail(c.getSource(), "Stand on the Overworld with the black here (/blackshell start).");
+					}
+					return ShellThings.start(player.level(), which, player) ? say(c.getSource(), "Begun: " + which + ". It's over by itself, or in five minutes.")
+						: fail(c.getSource(), "There's no place for that here, or no such thing: " + String.join(", ", ShellThings.ids()));
+				})))
+			.then(Commands.literal("hound").executes(c -> {
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				if (!BlackShell.here(c.getSource().getServer()) || player.level() != c.getSource().getServer().overworld() || !ShellNights.dark(player.level())) {
+					return fail(c.getSource(), "It has to be night, on the Overworld, with the black here.");
+				}
+				return PaleHound.comes(player.level(), player) != null ? say(c.getSource(), "It's beside you. It leads you to whoever's held (/blackshell thing nest).") : fail(c.getSource(), "It couldn't come.");
+			}))
+			.then(Commands.literal("nether").executes(c -> {
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				if (!BlackShell.here(c.getSource().getServer()) || !com.jaymospowers.compat.Stacked.players(c.getSource().getServer(), net.minecraft.world.level.Level.NETHER).contains(player)) {
+					return fail(c.getSource(), "You have to be in the Nether, with the black here (/blackshell start).");
+				}
+				return ShellNether.starts(player.level(), player) ? say(c.getSource(), "It's in them. Their Master comes in a few seconds.") : fail(c.getSource(), "There's nothing here for it, or it's here already.");
+			}))
+			.then(Commands.literal("hole").executes(c -> {
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				return ShellHoles.opens(player.level(), player.blockPosition()) ? say(c.getSource(), "The sky is open here till night.")
+					: fail(c.getSource(), "It has to be day, on the Overworld, with the black here and no hole already.");
+			}))
 			.then(Commands.literal("king").executes(c -> {
 				ServerPlayer player = c.getSource().getPlayerOrException();
 				return ShellNights.descends(player.level(), player.position()) ? say(c.getSource(), "He's down.") : fail(c.getSource(), "He found nowhere to stand.");
@@ -70,6 +101,9 @@ final class ShellCommand {
 				// (the nearest King, beaten as if by you; under the shell or on the Reef he can be taken hold of)
 				ServerPlayer player = c.getSource().getPlayerOrException();
 				for (Mob mob : player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(80.0), ReefKing::is)) {
+					if (ShellShadow.is(mob)) {
+						continue;
+					}
 					if (KingSeized.can(player.level())) {
 						mob.removeAttached(ReefKing.KING);
 						KingSeized.kneel(player.level(), mob);
@@ -86,6 +120,18 @@ final class ShellCommand {
 				}
 				ReefCrown.give(player);
 				return say(c.getSource(), "You're the Reef's King.");
+			}))
+			.then(Commands.literal("star").executes(c -> {
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				if (StarHost.is(player)) {
+					StarHost.leaves(player);
+					return say(c.getSource(), "The star has left you.");
+				}
+				if (!BlackShell.here(c.getSource().getServer())) {
+					return fail(c.getSource(), "It only stays while the black is here (/blackshell start).");
+				}
+				StarHost.settles(player);
+				return say(c.getSource(), "The star is in you. By itself it needs " + StarHost.NIGHTS + " nights shut and a Star Piece held up on the Overworld.");
 			}))
 			.then(Commands.literal("stop").executes(c -> {
 				BlackShell.breaks(c.getSource().getServer());
@@ -106,8 +152,8 @@ final class ShellCommand {
 		ServerLevel home = server.overworld();
 		if (BlackShell.here(server)) {
 			Entity champion = ShellNights.championNow(server);
-			return say(source, String.format("%d%% of the sky is shut. Nights of it: %d%s. His champion: %s.", Math.round(BlackShell.over(server) * 100.0F), ShellNights.nights(server),
-				ShellNights.raiding() ? ", and his drakes are down now" : "", champion != null ? champion.getName().getString() : home.hasAttached(ShellNights.CHAMPION) ? "somewhere far off" : "nobody"));
+			return say(source, String.format("%d%% of the sky is shut. Nights of it: %d%s. His champion: %s. Freed ones take %d%% off him.", Math.round(BlackShell.over(server) * 100.0F), ShellNights.nights(server),
+				(ShellNights.raiding() ? ", and his drakes are down now" : "") + (ShellThings.on() != null ? ", with " + ShellThings.on() : ""), champion != null ? champion.getName().getString() : home.hasAttached(ShellNights.CHAMPION) ? "somewhere far off" : "nobody", Math.round(Taken.weakens(server) * 100.0)));
 		}
 		Long comes = home.getAttached(BlackShell.COMES);
 		return say(source, BlackShell.finished(server) ? "The King is finished for good."

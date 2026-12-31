@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.client;
 
+import com.jaymoskingdoms.client.hud.HudStyle;
 import com.jaymoskingdoms.client.hud.HudZones;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Noticers;
@@ -52,7 +53,7 @@ public final class SensesClient {
 	static final int ICON = 8, BAR = 3, SIDE = ICON + 1 + BAR + 2;
 	/** The noise bar is full at this many blocks; it turns amber and red past these. */
 	static final int NOISE_FULL = 44, NOISE_AMBER = 10, NOISE_RED = 24;
-	static final int NOISE_PALE_RGB = 0xD8D8D8, NOISE_AMBER_RGB = 0xE0A030, NOISE_RED_RGB = 0xD04030, LIGHT_RGB = 0xF2D27A, BAR_BACK = 0x80000000;
+	static final int NOISE_PALE_RGB = 0xD8D8D8, NOISE_AMBER_RGB = 0xE0A030, NOISE_RED_RGB = 0xD04030, LIGHT_RGB = 0xF2D27A, BAR_BACK = HudStyle.PLATE;
 	private static final Identifier METER = JaymosKingdoms.id("textures/gui/stealth_meter.png");
 	private static final int METER_FRAMES = 15, SOUND = 0, SUN = 1, BLOOD = 2, MOUTH = 3, ABOVE = 6, KNOWN = 7;
 	/** (t4) What changes how easily you're seen: its bit, its icon, and whether it helps you. */

@@ -1,0 +1,414 @@
+# What each loose Kingdoms class is about, for tools/codemap.py: a subject and what it holds, then its classes.
+# The loose classes are the ones straight in kingdoms/src/main/java/com/jaymoskingdoms. New one? Add its name under the
+# subject it fits (any order). Subjects are the folders these files would sit in if they are ever moved.
+
+start: the two classes that start the mod
+	JaymosKingdoms JaymosKingdomsServer
+
+core/shared: menus, sounds, effects, start-up and dev commands
+	DevCommands Fanfare Fx HudBars JoinHush Loaded MazeGen MenuNet Menus PackAdvancements PackRules ScreenGlow SignIn
+	Soundscape TestUnlocks WorldSounds
+
+core/compat: links to other people's mods
+	AdChimneysPreset AlexsCavesCompat BetterCombatBridge Displays FantasyArmorCompat FantasyMountsCompat
+	ImmersiveArmorsCompat JadeNpcServe JadeNpcTask KitchenCompat KitchenMills KitchenShafts KitchenSpits KnightsCompat
+	MachineryCompat McaBridge McaCompat OmniCrossbows PowersCompat PsithurismCompat SignpostCompat SpookyDoors Stacked
+	Tinkered WeaponModBoomerangs WeaponModFlight WeaponModJavelins
+
+core/powers: what Powers asks Kingdoms for: folk with powers, patrols, future and past worlds
+	DemonFolk DigCrew FallingFolk FarwatchFolk FutureGear FutureLabels FutureWear HoldFolk JoinedFolk OldFace OrbHunt
+	OtherWorldFolk PastFolk PatrolFolk PatrolUniforms RingFolk ScouterBridge ShoreTownFolk SiegeNight SmogFolk
+	SparedPeople StarMuster TailKinds TakeoverFacing UpfallFolk Verdants WaterTakeOff WrothFolk WrothSoul ZFighterFolk
+
+realm/factions: factions, standing, diplomacy, papers
+	Allegiances Customs DiplomacyNet Economy Envoys Faction FactionAllegiance Factions FactionType Focus
+	KingdomCommands KingdomEvents Names Papers Production Rank RealmGifts RealmLaws RealmMap Relation Relations
+	Reputation RulersDesk Salvage SteelRealms StockOrders Storage TownHunger TownSearch TownWakes Treasuries Treaties
+	Villages Wealth Withdrawals
+
+realm/court: rulers, councils, audiences, elections
+	Audiences CastleCourts Council CourtLife Courts CourtWitch CourtWizards Crowns Elections NightRest NobleTyrants
+	Pleas Purists Reforms Regalia Retinue RoyalDress RoyalRemains Royals RulePledges Rulers Standing StolenCrowns
+	Tempers Uprisings Wardens
+
+realm/seats: castles, citadels and holds
+	Castle CastleSeizures Citadel CrownCastles GrandSeats GrimSites HedgeMaze HighCitadels Holds KeepColours Reseats
+	SeatCompounds SeatPlans Seats SiteGround SitePlans
+
+realm/guards: guard duty, drills, searches, ranks
+	ArcherPractice BarracksDrills GuardBeats GuardCries GuardDuty GuardKicks GuardKit GuardMeals GuardSearches
+	GuardWatch HallWatch Levelled MoonWatch RankArms Ranks RankWear ScoutDrone ScoutDrones Sorties WomenAtArms YardLife
+
+realm/war: musters, field battles, border clashes
+	Assault Banners BorderClashes CallToArms Colours Convoys Defences FieldBattles FieldCavalry FieldChallenges
+	FieldHeralds FieldLegacy FieldMusters FieldRansoms GreatWars HomeRaids Hunts Omens Rally ScoutReports WarAlert
+	WarChest WarCommands WarData WarParties WarRearguard Wars WhiteFlags
+
+realm/siege: siege engines and sieges
+	ArrowCart BoltThrower Bombard Cannon Cannonball Cannons CoveredRam Escalade FieldMangonel FieldMortar Haul Mangonel
+	Mantlet Sandbags Sappers SiegeBolt SiegeEngine SiegeEngines SiegeLadder SiegePlanSales Sieges SiegeScars SiegeStone
+	SiegeTakeover SiegeTower SiegeTrain Trebuchet
+
+realm/guns: muskets, cannon shot and gun mods
+	Dynamite EarlyGuns FireCannon GunAim GunBall GunJams McaGunner Musketoon Muskets PowderMagazine PowderMakers
+	ShotSense TaczGuns TaczPerks WeaponModGuns
+
+realm/walls: city walls, gates and free cities
+	CityGates CityMending CitySallies CitySieges CityWallPlan CityWalls Enclosure FallenCities FreeCities SiegeCamps
+	WallArchers WallCrimes WalledTowns WallEngines
+
+law/crime: bounties, crooks, dens, assassins
+	Assassins BodySuspects Bookies Bounties BountyBoard Busts ChalkMarks ChildSnatching CrimeWord Crooks DenRaids
+	DenWays FightPit Fixers ForgedPapers Habits HeldBack Hits HomeTraps Manhunters Muggings NightBurglars Outlaws
+	Pickpocket Placed Poaching SelfDefence Smuggling Speakeasy StabSights StolenGoods Theft Trespass Underworld
+
+law/jail: arrests, hearings, gaols, breakouts
+	Arrests Banishments Brands Breakouts CellTalk CourtWhips Gaols GaolStair Headsmen Hearings JailQuests Pits
+	PrisonTalk Stocks
+
+law/locks: locks, keys, lockpicking, hidden switches
+	HiddenSwitches KeyCopyRecipe KeyRingItem KneelFirst Knocking Lockpicking Locks NightLocks ReinforcedChest
+	SecretHatches
+
+town/civic: festivals, decrees, town halls, hearths
+	Bathhouses Celebrations CivicHalls CrierGrudges CrierTitles Decrees FestivalGames Festivals GiftHouses HearthDays
+	HearthFurniture Hearthstead HearthsteadOptions HearthVillages HearthWork MidwinterGames Missed Newcomers
+	SignalBrazier SquareSeats TownCatchUp TownCrier TownDoings TownFiresides TownLedger TownNeeds TownNotices
+	TownProjects TownTrades TownTroubles
+
+town/building: blueprints, builders, construction
+	Areas Blueprint BuildCommands Builders Buildings BuildNews Chimneys Clearing Commissions Construction Debris
+	Designs DesignUploads Flues Groundwork Hearths Interiors JobHalls Library MasonNet MasonTable Materials Modules
+	Palette Planner PlanSites PlotLines Plots Rebuilds RegionalStyles RoomMarks Rooms RopeLift SchematicFiles
+	SiegeBuilders Spots StillWater Storehouse StreetRoutes Streets Surveyor TownFitting TownPlan TownPlanNet Townscape
+	TownStreets Upkeep WindChimes Wings Works
+
+town/houses: house plans, plots, landlords
+	Homesteads HouseCellars Household HouseholdMca HouseMines HouseOrders HousePlan HousePlanner HouseSites HouseView
+	Landlord
+
+town/post: letters, pigeons, couriers
+	Couriers Letters Pigeon PigeonPost Post Roost WaylaidPost
+
+town/alarm: fires, frights, bells, panic
+	AlarmBells ArmedFright BellRunner BlastFright Bloodshed CreeperFlight Emergencies FightToSafety FireAlarm
+	Firefighting Frights HolsterCalm NightTrouble Panics Prey Retaliation RunForHelp SelfPreservation Sightlines
+	TownAlert Unrest Uproar VampireAlarm
+
+town/havens: havens and their peoples
+	GlowHavenLife GlowWoodHavens HavenBuildings HavenGates HavenGrowth Havens HavenWares Peoples Settlers TribePacts
+
+town/steam: steam towns and their goods
+	ChromedFolk GasLampBlock GasLamps LegendaryParley SteamAirships SteamBuildings SteamGoods SteamHarnesses SteamTowns
+	SteamTrades Swarms TinkererLab TinkererTower
+
+town/golems: golems and golemworks
+	ClockworkGolem GoblinRobot GolemGear GolemLairs GolemLivery GolemOrders GolemPathing Golemworks TownGolem
+
+town/art: paintings, statues, art dealing
+	ArtDealing Artworks Easel EaselPainting HungWorks ImmersiveArt ImmersiveLink Painters PaintingTheft Sculptors
+	Sketches Statue Statues
+
+trade/shops: banks, caravans, currency, haggling
+	Banks BentIngots CaravanHall Caravans CityBank CityCard CityOrders CityStalls CoinToss Currencies Currency Dealings
+	EstateCharters GradedTrades Haggle KnownGoods LeatherTrade LetterOfCredit LootSwap MerchantOrders MoneyTalk
+	OffWorldGoods OwnWants Purse RoadTraders RoamingCaravans Scholars ShopStallEntity ShopStalls ShopWindow Storefronts
+	StoreKind StoreStock Strongbox Titansmiths TradeCities TradeCityBlocks TradeCityStructure TradeRoutes TraderRafts
+	TradeSignBlock TradeSigns Workfronts
+
+trade/jobs: farmers, bakers, anglers and other work
+	AnglerFloat Anglers Bakers Beekeepers BloodHunters Careers ClericHeals ClericRounds EnchanterOrders Enlisted
+	Farmers FarmerWash FieldForge FisherTalk Foragers Gatherers HedgeWitches HomesteadTrades Hunters Jobs KeepingCells
+	Lumberjacks Millers MillHands MillHorses Mills MinePit Mines OpenWater PenRoofs Professions Prospectors Querns
+	Seams SettlerKit SmelteryWork SmithMending SmithRecycling SmithTakesApart SteadingRounds Steadings SteadingTrips
+	SupplyFetch TannerWork ToolGrades TownSmelteries TownWork Trappers Watermills Whetting Worker Workers WorkScenes
+
+trade/food: kitchens, meals, cafes
+	Cafe CafeBoard Feasts FoodVariety HandedFood HotRuns KitchenHands Kitchens LegendLarder Meals Offers OliveLands
+	SharedPot Slaughter WokKitchens WokLessons
+
+trade/taverns: taverns, bards, guild houses, table games
+	AdventurerClasses Adventurers Bards Carousing GuildFurniture GuildHorn GuildHouses GuildRank GuildSeals GuildStores
+	GuildTaverns Lodging TableGames Tables TavernGuild TavernLife TavernLodges TavernMembers TavernRooms Taverns
+	TavernSounds TavernStaff TavernTrips VillageChess WaysideInns
+
+people/daily: routines, families, ageing, errands
+	Aging Attention Bearings BellTime Bodies Bumps ChildLife ChildTempers Curiosity Cushions DailyLife DayPlans Elders
+	Emigrants ErrandWork EveningRoutines Families Folk GroundSeats Grudges HandInHand HeartPops HeartsGuard HomeErrands
+	HomelessNights Homemaking Homes InnerLives Likes Manners Needs Neighbours NpcFocus NpcTasks Oddities OldAge Outings
+	OutOfPlace Pondering Recollections Routines SeatLife SharedBeds SharedHistory SnowBridge SnowFights SnowHands
+	SnowYards Spirits Splatted SpotLife StreetFolk StreetScenes StreetSense Surroundings Tag Temperaments
+	TemperamentWays ThoughtBubbles VillagerDiary VillagerFixes Visitors
+
+people/talk: conversations and chatter
+	AfterTalks Approaches AskTopics BubbleTalk ChatPrompts Chats ChatTalk ComingOver ContextBusy ContextLines
+	Conversations CutTalks DialogueCue Directions Engaged GearTalk GoOn HailAttention Hails Handshakes Heard Heavens
+	HomeWay InteractActions Introductions IntroTones LastWords Liars LifeTalks Mentions NameCards News OpenTopics
+	Outcry Overheard Overhearing OwnWord PassingLines Persuasion PrivateWords ProximityChat Quips RefusalHints Replies
+	SaidLines SitDownTalks SmallTalk Speech SpokenLines StockTalk TalkAsk TalkBook TalkBusy TalkErrands TalkNet TalkOn
+	Talks TalkThreads TroubleTalk VoiceGate VoiceMasks VoiceRange Voices Weighs WhatHere Withholding WorkTalk
+
+people/languages: dialects and tongues
+	DeepbornSigns Dialects GoblinTalk Languages OldenTalk OldKnights RusticTalk TongueWords
+
+people/renown: karma, deeds, titles, opinions
+	Admirers Boasts Crowd CrowdSides Deeds DeedTitles DeedWords Justice Karma KarmaMarks Lifestyle Moments Opinions
+	Purity SettlementThanks TitleChoice TwoStrangers
+
+people/wear: clothes, capes, harnesses
+	Armory Capes ClothesColour ClothingLibrary Everyday Fitting FrontierArmour FrontierPerks FrontierWear HandPlace
+	Harness HarnessMenu HarnessQuickEquip HarnessWarmth HarnessWing HeraldPatterns HeraldryArmour HeraldryWear Holsters
+	LeafCloak LightLeather Liveries MaskedFaces OfficerArmour Outfits Parasols QiviutClothes SetSigns TailorCostumes
+	TailorHats Tailors TailorWear TownWear Uniforms Visors Wardrobe WoolClothes
+
+people/hair: hair and salons
+	BarberChair HairBasket HairCuts HairErrands HairGrowth HairLooks HairSalon HairStyling McaHair
+
+people/survival: warmth, rest, healing, light
+	BedRest CampfireWard CatchBreath Climate ClimateVisits ClimateWear FloorSleep FoulWater Gloom Healing HearthFolk
+	InfirmaryCot Lamplight Lanterns MoteLanterns NightLights NightWatch Notices PackWater PlagueDoctors RainBarrels
+	Remedies SickShunning Stench SurvivalLoot TakeCover Timelapse Torches WaterAsks WaterChores WeatherLife WeatherWise
+	Wells
+
+story/quests: quests, boards, errands, promises
+	AskerShelter BoardScenes BoardTerms BoardWork CauseErrands Crossroads DailyTasks ErrandBooks ErrandsAfield
+	ErrandScenes FriendAsks PairedWork Promises Quest QuestBoard QuestCommands QuestFoes QuestJobs QuestNet QuestPast
+	Quests Rewards RumourChains Rumours
+
+story/tales: the Tales and their nights
+	Characters Glimpses NightPlay Shadowers Suppers Tale TaleAfter TaleBeats TaleBooks TaleCast TaleClocks
+	TaleCutscenes TaleDone TaleRumours Tales TaleScenes TaleTending TaleWays TaleWorld TaleWorries Witnesses
+
+story/life: life aims, past lives, your story
+	CharacterNames Doppelgangers FarmFamily FarmhandHome FarmhandWake Flaws ForgottenLives HomeLands KeptLives LifeAims
+	LifeStory Lineage PastLives PlayerStory PlayerTemperaments RaisedCamps RaisedHands RaisedPeoples Retaking RoadDeeds
+	RoadLocks SecondDefence Shelter StartingSkills StartPerks StoryBegin StoryGround StoryHard StoryHomes StoryIntro
+	StoryKit StoryMeds StoryPay StoryRemarks StoryRoads StoryStasis StoryTalk StoryTellers Unmapped Wakeups
+	WrittenStarts
+
+story/scenes: staged scenes and cutscenes
+	Echoes SceneActs SceneMood SceneRoute SceneTrack StagedScenes Staging StoryScenes
+
+player/skills: classes, their skills and points
+	Abilities ArcaneExtras ArcherGarb ArcherKit ArcherSkills ArcherWays Artificers AttributePractice BarAbilities
+	Berserker Bridges BruteRage BruteSkills CarvingStoneBlock ClassCasters Classes ClassesSeen ClassFeatures ClassForks
+	ClassPerks ClassTrees Discipline FaithExtras Feats FeatsBody FeatsFight FeatsMagic FeatsTrade FightersGarb
+	ForceSkills ForgettingOrb Fury GraveAltarBlock GraveArms GraveKnight GraveSkills HolyUpgrades KiArts Knuckles
+	Learnables Litany Monks NorthmanFurs OathGifts PactArts Paladins Paths Presence RaidingAxes RangedArts Rangers
+	Renown Rests RogueExtras RogueGambits RpgKit RpgSeriesGate SecondClass SiegeMark Sigils SkillCommands SkillRenown
+	Skills Slept SmokeScreen Sparks SpellUpgradeEffects SpellUpgrades Stats StorageEnchanting StrengthSkill
+	StrongBodies SurvivalSkill ThiefSneak Tinkerers TinkerPerks TreeLocks TreePerks WarExtras Warlocks WayOfForce
+	WeaponUpgradePerks Workshop
+
+player/training: teachers, lessons, sparring
+	BoxingTeachers ClassTeachers DisciplineTeachers DrillBridge ExpressionLessons Lessons LessonSteps SchoolHalls
+	StreetBoxers TrainingPartners Watching WithinOpponents WithinTalk
+
+player/magic: spells, elements, sorcery
+	Absorption Academy AirArts Arcana ArtFlights ArtKeys ArtShapes ArtSpirit AshRot Avatar AvatarArts BattleSpells
+	BloodArts BloodBlasts BoltWorks BruteRite CampSpells Cantrips Casters Casting CastingFocus ChargedWand Choices
+	Concentration Counterspell CreeperWard DeathArts Demon DemonFire Dispel Divination EarthArts EarthAvatarArts
+	EarthGolem ElementArts ElementSpells ElementStaves Exposure FamiliarBodies Familiars Fields FireArts FireVolleys
+	ForbiddenArts Forgetting Geas Hair Hemomancy HeroesFeast HushWard IceArts LightningArts MageBands MageLights
+	MageMantle MageSchools MageWand MagicMenu Mana ManaAlchemy ManaFolk ManaSickness ManaWand MidnightBargain
+	MindSpells Moonbeam MountainShrine Necromancy NewSpells Overcome PotionClash RainOfFire Research Restoration
+	RestorationArts Rituals ScrollGamble Scrying ScryingOrb ScryingOrbBlock ScryingOrbBlockEntity SevenArts
+	SorcererElements SorcererJump SorcererRobes Sorcery SorceryPicks SoulArts SoulJars Spellcraft SpellParts StormArts
+	Strides SunArts TomeCasters Tomes Truth VineArts WaterArts WayRing WildArts WildMagic
+
+player/druids: wild shapes and groves
+	BeastCall BeastForms BeastSwarm DruidAnimals DruidCat DruidHandoff Druids GreenArts GreenReturn GroveKeeper Groves
+	NatureRites ShapeFx ShapeMoves ShapeWheel SizeArts Spores WildShapes WoodWalk
+
+player/faith: clerics, temples, blessings
+	Alms Blessings CastOut Clerics Commandments Confessions Cordon CordonFolk CordonMen DarkAltars FaithMutters Faiths
+	GreatPrayers GreatTemple MedallionBoard Orders Patron PatronBooks PatronChampion PatronChampions Patrons
+	PatronWrath Pilgrims RealmFaiths Rites Sermons Services Shrine TempleBuildings Temples TempleSites Turning VowBook
+	Vows
+
+player/gear: gadgets, heirlooms, special gear
+	BondRest Boomerangs BreakingHorn ClimbingRope Crude DeckOfFates EndlessJug FloatingLight FoundQuality GadgetLoot
+	Gadgets GearDemands GearSalvage GhostlyCrossbow Heirlooms ImmovableRod ItemBonds ItemCurses Javelins NamedGear
+	Provenance RelicCurses Relics SalvageYield ScytheMowing SentientBlades SightedShard SmokeBottle SpiltLoot
+	StoneHound TwinbladeSmiths Unknowns WeaponDeeds WeaponForms WeaponNeeds WornGear WornRelics
+
+fight/combat: damage, arts, afflictions
+	Afflictions BladeClash BruteTears Charm CombatArts Cover CripplingBlows CritPower DamageKinds Deafened Disciplines
+	Dread Fear FieldWeather GasBottle HammerSounds HeldFast HitStop LendAHand Menace Nets Opportunity PoisonItems
+	Poisons RecklessBlows Saves ShadowDrain ShieldThrow Shoves Stakes Staredowns Struggles Surprise ThrownNet Toughness
+	UnderWater UpperHand Will WillClash Yielding
+
+fight/tactics: how NPCs fight, in bands and alone
+	Ambushes Arsenal BandLeaders BandStyles BandTallies BeltPouch Blows BreakOff Building Callouts CloseBows Comrades
+	CreedTactics DangerSense DualBlades FanOfKnives FighterPosture FightFoes FightSkill FightStances FindAWay FoeDrop
+	FoeLore FoeStudy Formations Grapples Hiding LegUps MobAmmo MobBlocks MobCombat MobGearTables MobParry MobShields
+	NpcArts NpcDodge NpcGrip NpcGuardLines NpcKits NpcMight NpcSides NpcStamina PackUse Parleys RangedTactics Rearm
+	Scavengers ShieldBearers ShieldSense Sidearms Turns WeaponLeanings WeaponSense
+
+fight/stealth: noise, sight, hiding, searching
+	BodyFound BodySight BodyThuds ChestNoise Farsight Footsteps Hearing HiddenBlade HiddenBladeItem Lean LightsOut
+	Looks LookUps Notice Noticers NpcEyes OnEdge ScentTrails SearchPlans Senses SoundRay SpottedWord StealthKills
+	StealthTiers ThinkFirst TrailReading Wariness Watchfulness
+
+fight/pathing: how NPCs get about
+	Climbing Courses Detours Disembark Doorways Elbowroom GapJumps Grounded Ledges MakeWay NpcPace OffRoofs Pace
+	Passages PathProbes ReachCheck RoadPace ShutIn Stranded TopSpeeds Unstick WalkSearches WayClear
+
+fight/blasts: explosions and mending after them
+	BlastMend BlastSmoke BlastThrow BlastWave Collapse Craters FallSounds FarHeard GlassMend Strikes ThrownBlock
+	WardMend
+
+fight/downed: being downed and rescued
+	DownCauses Downed DownedFoes DownedGuns DownedHarnessMenu FaintWakers FieldMedics HandProps Questioning Rescue
+	Rescues RescueTalk SparedMemory Swoons
+
+fight/death: bodies, graves, funerals
+	AshUrns Bearers BloodChores BodyKeeping BodySearch CallingBack DeadBodies DeadEaters DeadNames DeathCompat
+	DeathRites Funerals GraveBlock Gravediggers GraveGhost Graves Looters LychLanternBlock Mourners Mourning NpcPockets
+	PocketSearchMenu Rebirths Sextons Undertakers Vigils Words
+
+camps/raiders: bandits, orcs, goblins, camps and raids
+	BanditCamps Bandits Barbarians BogIron Brutality CampAlarm CampBeasts CampBuildings CampCalls CampChiefs CampExtras
+	CampLarder CampLayouts CampOutings CampPatrols CampPosts CampRacket CampRaidEnds CampRaiders CampRaids Camps
+	CampSuppers CampWatch Crews Disguise Drummers DrunkGoblins Firesides GoblinBands GoblinBuildings GoblinDecoy
+	Goblins GoblinScout GoblinVillages GreenMarket GreenskinLife Greenskins HordeBuildings HordeCity HordeEconomy
+	Hordes HordeTemplates HuntingParties LeaderRule MeatHooks OgreGrowth OgreHolds OgreRaids OrcBuildings OrcCamps
+	OrcRage Orcs OrcSightings Outbuild Pedlars Plunder RaidBeasts RaidFormation RaidNotices Raids Sides SideWars Slaves
+	Spoils SwampBlocks SwampGoblins Trials Tribes WarBarrel WarDrums WildCamps
+
+camps/captives: prisoners and captors
+	CallForHelp CampChase CampLoot CampNights CaptiveCare CaptiveConduct CaptiveHands CaptiveIdle CaptiveLeads
+	CaptiveOutings CaptiveRations Captives CaptiveTips CaptorRounds Captors CaptorTalk Captures FeignSick Gags Hostages
+	KidnapRaids Manacles RopeMarks Shackles TakenAlive TakenHome WoreTheRope
+
+camps/rivals: nemeses, banes, captains
+	BaneArms BaneCut BaneHolds BaneMarks Banes CaptainGround Captains CaptainSchemes CaptainWays CatchingUp FoeHabits
+	FoeLetters Foes GiftEaters Ladders Nemesis PeopleLedger Rivals SwornCaptains TakenGear Truces
+
+night/vampires: vampires, thralls, blood
+	Accusations BatCloud Batstep BloodAsk BloodBarrier BloodBottling BloodFever BloodGrab BloodLeap BloodPage
+	BloodRequests BloodShards BloodTaste BloodTemptation BloodThralls ClawArts CoffinKit CoffinRest Cures
+	DhampirStruggle Favourites Fledglings Garlic GarlicWreath HolyDread HungryColony Kinship LairHunts Lairs LeechKit
+	LeechKitItems NewMoon NightbornBlood NightCloaks NightFlow NightGifts NightHorrors NightTargets NpcVampires
+	OldBlood Seizures Servants ShutSky Sires SleepingPrey Suspicion ThrallRide VampireBlood VampireMask VampirePlayers
+	Vampires VampireTells VictimMemory
+
+night/werewolves: lycans and the moon
+	Caging ClawMarks CurseRequests Devouring FeralCurse HiddenChange Lycans MoonCurse MoonPull MorningAfter TornCloth
+	WerewolfPlayers
+
+night/undead: the blight, necromancers, crypts
+	Awareness BlightCures BlightQuarantine BlightSigns BlightSpread BoneBodies CryptMaze CryptWords DoorPounding
+	GreatNecromancer HeadlessRider HollowBlight HollowCaptains Hollows HollowSighting HordeDays HordeKinds HordeLure
+	HordeMoves HordeWards LivingNightmare Necropolis NightmareHaunt NightmareTell PallidHollows ReapedHolds ReapedHost
+	Reaper RisenBodies RisenLooks RisenOrc RisenSelves SkeletonBodies SkeletonCurse SkeletonLord Thralls Unlit
+	UnlitCrypts UnlitPlaces UnlitProcessions UnlitRite UnlitTalk Vessel ZombieHordes
+
+night/changelings: changelings, doubles, takers
+	BorrowedFaces ChangelingLures ChangelingVoiceCompat ChangelingVoices Doubles Doubts ShapeshifterAlarm Takers
+	TakersCellar
+
+heritage/bloods: heritages and their gifts
+	BioBud BioBuilt BloodTouch BloodTraits BloodWakes BodySizes Cogtails Darkvision DemonThrone DivineBorn
+	EarthlingSurge EmberHugs Fallen Feasting FrostPrison FrostTech Heritage HeritageHold HeritageKits HeritagePaths
+	HeritagePhysiology HeritageVariants HeritageWheel HornkinBlood IllagerBlood MonsterBorn NamedFollowers Prejudice
+	RubberFolk RubberGlob RubberNewborns RubberStomach SeaBodies Shades SkinTones StoneGrowth StoneSense StoneTrims
+	Tails TideFishing VillagerHeritage WarriorZenkai
+
+heritage/gifted: powered townsfolk, heroes, aliens
+	Aliens AwakenedStrangers BioFarmhand CostumedFolk GiftedFolk GiftTales Gravitas GravitasPlayers Identities
+	PowerTouch Unmasking Valor ValorFolk ValorKings ValorWings VigilanteTrials
+
+heritage/solmeri: the Solmeri
+	BurntCity CameDown DobsWall GoldenHand HayYard Scourge SolmereConquests SolmereRaidShip SolmereShips SolmeriFlight
+	SolmeriKin SolmeriScouts
+
+world/animals: animals, pets, breeds
+	Allays AnimalBonds AnimalFright AnimalHails AnimalMeet AnimalRules AnimalTowns AnimalYards BigCats BoneCharm Breeds
+	CatKeeping CrocWatch Crow DogTricks Encounters FairyWonder FieldCrows Herds Hounds Mice NaturalistWork Passers Pets
+	RarePets ShyDeer SmallLife StrayLeading Strays Vipers WeatherShelter WildCountry
+
+world/woodland: trees, felling, logs
+	BurningTrees CharredLog ChoppedLog ClearCuts FallingTree FelledCompat Felling GrownTrees LogCarry LogHauls LogHook
+	LooseWood SettledTrees TreeDeeds Trees TreeStrikes TreeStump TrunkRot TrunkSaw Windfall WoodVolume
+
+world/hunters: monster hunters, contracts, bestiary
+	AlchemistJournal Bestiary ChangedHunters ContractLairs Contracts DeadWord GlyphStones GuildHall Herbalists
+	HerbalistWares HunterAdrenaline HunterBlades HunterBow HunterDesigns HunterDread HunterGraves HunterKit HunterLink
+	HunterLodges HunterPack HunterPlaces HunterReflexes HunterRolls HunterSenses HunterSigns HunterStrongSigns
+	HunterWays HuntTalk LodgeArmour MonsterKinds Mutagens MutationGifts ToxinLink
+
+world/structures: generated buildings and dungeons
+	AtiCompounds BuriedRooms CompoundStructure CoveExtras CtovHalls DntBuildings DntMine EpicHuts EpicTowns FarBiomes
+	Foundations Lone MapBuilds Outliers OutlyingDesigns Overgrowth PlacementReasons PoolPick ReadySteadings Ruins Scout
+	SharedPools StructuresModSites StyleBuildings TerrainFeatures TidalTowns TreeSites VillaEstates VillagePieces
+	VillageStyles VillageStyleSet VpBuildings
+
+world/sites: single places with a story
+	Agnoia BurnedVillage Cairns Catacombs CaveGardens CaveHollow ChasmTideborn CrabLegion FarFolk FarPlaces FarRealms
+	FarSites FarTowns Ford GutteringLamps HauntedManors HermitAlchemy Hermits HiddenCourt HonorCity HonorHints
+	JungleCities LastCamp LostCastles LostPlaces MapHolds PinkCastle QuietPlaces Remains RemainsBlock RemainsFeature
+	RuinTraps ShorePost SteelWorks WeakFloorBlock WonHolds
+
+world/country: ground, regions, moons, world settings
+	ArrivalGround BeaconWatch ChunkReads Continents EarthSlabs GroundChanges HarshLands HostileMobsTiers IronVeins
+	Isles MaxWorld Moons Nights OutOfView PlaceThemes Pregen PregenPacing PregenPlan PrimordialVerdant PulseSprings
+	TierGate TierHiding ToxicCaves Weathering WorldTiers
+
+travel/roads: roads, bands, rangers, boards
+	Aftermaths BandKits Bands Board BoardLairs BoardLand BoardPlaces CountryRoadsJoinWait CountryRoadsLink
+	CountryRoadsReady CountryRoadsStall CountryRoadsVillageTiles ForestRangers FrontierCast Frontierfolk HidingSpots
+	Journeys LyingInWait Masterless Meetings Milestones NamedParties OutpostRule RideAlong RivalParties RoadParleys
+	RoadPebbles RoadPool Roads RoadWord
+
+travel/wayfarers: wayfarers and their days
+	Landmarks WayfarerBonds WayfarerBreeds WayfarerCallings WayfarerDays WayfarerFeasts WayfarerHelp WayfarerLooks
+	WayfarerNecromancer Wayfarers
+
+travel/companions: followers, parties, bonds
+	Bonds CompanionRoster Company CompanyGroups Convictions Drifters FireAsks Followers Gestures Groups Hush
+	LeaningDrift Learners Loans MarshalStaff Murmur Parties Possession Powderheads QuickOrders RecallHorn
+	RecruitingHalls Remarks ScalebaneArcher Specialties Strangers TableTalk Veterans Wayfinding WonChampions
+
+travel/sky: aircraft, sky court, dragons
+	AircraftCompat AircraftFlights AircraftWinds AircraftWrecks AirPatrols FirstSkyScene ForgottenAdviser LandingYard
+	LastHour SkyBells SkyCouncil SkyCourt SkyCrown SkyDoubles SkyDragonRaids SkyFerries SkyFleets SkyFolk SkyHavens
+	SkyPirates SkyShips SkyTalk SkyTrades SkyUsurpers SkyWatchers SkyWord SkyWrecks Starfall StarFolk VillageShips
+
+sailing: ships, crews and piracy
+	Corsairs Crewmen DeckGuns Ferries Fishers FleetCommands Galleys Helmsmen LavaRovers MooredLife Navies PillagerShips
+	PirateCoves Pirates Provisions SeaPassers SeaPrisoners SeaSites SeaTrade ShipLife ShipMagazine ShipRounds ShipTalk
+	Shipyards TideTables TownsTowersShips TreasureWrecks
+
+blossomland: Blossomland, its clans and schools
+	Blossom BlossomArmour BlossomClans BlossomSteel BlossomTraders BlossomVillages ClanPatrols EasternArms
+	EasternSchools EasternWear GuardianMonks Highwaymen MohkneeBands MohkneeGang MohkneeGear MohkneeTalk
+	MohkneeTravellers OutlawLords RedIronstone RoadRonin Sashimono SwordSchool UnburiedReactions
+
+monsters: monsters, lairs and what they do
+	BeastLairs BurningBeast Feuds FrostArenas GreatLairs ImpWarrens MarkedMonsters MobTweaks MonsterGear MonsterWays
+	MutantRampage MutantTears Sightings Stalkers StarTouched TrollCaves TrollHolds TurnedVillagers VillagerHunters
+	WetCreepers WitchRaids
+
+illagers: illagers, their camps and holds
+	ArenaPosts IllagerBuildings IllagerCamps IllagerCard IllagerHolds IllagerMarks Illagers IllagerSites IllagerTalk
+	IllagerTongue RaiderGear RaiderSitePosts RoadOutposts SitePosts SquadCalls SquadMounts
+
+journal: journals, books and scraps
+	Casebook Crumbs Firsts Journal JournalLog JourneyBook LoreBooks LoreCodex PrivatePapers Scraps SongStoneBlock
+	WarJournal
+
+equestrian: wagons, stables, cavalry
+	Cabs Carriages Cavalry Drivers Hitching Races Rickshaws StableNet Stables Wagon WagonShade
+
+bosses: bosses and what is known of them
+	BossBars BossMoves BossPosture BossTurns Duellists Knowledge LairBeats LairLand Legendary Rematches
+
+disasters: storms, quakes and relief
+	DisasterMemory DisasterRelief QuakeRescue RustStorms StormCellars StormChasers TornadoMissing
+
+whaling: whales and whalers
+	FarGrounds Whalers
+
+spirits: spirits and their keepers
+	InBalming RoadKeepers

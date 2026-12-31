@@ -44,6 +44,8 @@ import org.jspecify.annotations.Nullable;
 public final class QuestClient {
 	/** The goal box: its text's width, and its row on the left rail (under the power badge). */
 	static final int WIDTH = 140, ROW = 15;
+	/** Rows a step takes at most, and what's seen on a watch, which is there to be read. */
+	static final int ROWS = 2, ROWS_SEEN = 6;
 	/** How long the box stays after a change and takes to fade, how long a finished step shows ticked, and a finished quest its "Done" (ms). */
 	static final long STAY_MS = 12000L, FADE_MS = 1500L, TICK_MS = 2500L, OVER_MS = 4000L;
 	/** A goal's rough way: under this many blocks it's "close by", then "near", "some way", "far", and past the last "very far". */
@@ -245,7 +247,7 @@ public final class QuestClient {
 		boolean same = goal != null && next != null && next.id().equals(goal.id());
 		if (same && !next.objective().getString().equals(goal.objective().getString())) {
 			// (a count going up is the same step, further on: only a step left behind is ticked)
-			if (next.ready() || !words(next.objective()).equals(words(goal.objective()))) {
+			if (next.ready() || !goal.watching() && !words(next.objective()).equals(words(goal.objective()))) {
 				finished = goal.objective();
 				finishedAt = ms;
 			}
@@ -301,7 +303,9 @@ public final class QuestClient {
 		Component step = over ? Component.translatable("quest.jaymoskingdoms.tracker.done") : ticking ? finished : goal.objective();
 		boolean green = over || ticking || goal.ready();
 		List<FormattedCharSequence> lines = font.split(green ? Component.literal("\u2714 ").append(step) : step, WIDTH);
-		int rows = Math.min(2, lines.size()), h = 14 + (rows + (where == null ? 0 : 1)) * 10, w = WIDTH + 8;
+		// (what it's all for, over the step: Andy's pick "One plain aim", 2026-12-30)
+		Component aim = over ? null : goal.aim().orElse(null);
+		int rows = Math.min(goal.watching() && !green ? ROWS_SEEN : ROWS, lines.size()), h = 14 + (rows + (where == null ? 0 : 1) + (aim == null ? 0 : 1)) * 10, w = WIDTH + 8;
 		float a = mc.options.keyPlayerList.isDown() ? 1.0F : Ui.clamp01(1.0F - (ms - changedAt - STAY_MS) / (float)FADE_MS);
 		if (a < 0.06F) {
 			HudZones.rest(HudZones.RAIL, "jaymoskingdoms:goal", ROW, w, h);
@@ -316,6 +320,10 @@ public final class QuestClient {
 		graphics.fill(x, y, x + 1, y + h, Ui.fade(accent, a));
 		graphics.text(font, font.split(goal.title(), WIDTH).getFirst(), x + 5, y + 3, Ui.fade(accent, a));
 		int ty = y + 13;
+		if (aim != null) {
+			graphics.text(font, font.split(aim, WIDTH).getFirst(), x + 5, ty, Ui.fade(0xFFFFFFFF, a));
+			ty += 10;
+		}
 		for (int i = 0; i < rows; i++, ty += 10) {
 			graphics.text(font, lines.get(i), x + 5, ty, Ui.fade(green ? 0xFF66EE66 : 0xFFDDDDDD, a));
 		}

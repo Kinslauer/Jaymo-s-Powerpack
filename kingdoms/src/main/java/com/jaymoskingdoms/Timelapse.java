@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -42,7 +43,14 @@ public final class Timelapse {
 	/** Ticks the world takes to speed up from its own pace. */
 	static final int RAMP_TICKS = 40;
 
+	/** A night watch's last hours ({@link #hours}): how many times as fast the clock runs, and how long it takes to get there (ticks). */
+	static final float HOURS_SPEED = 48.0F;
+	static final int HOURS_RAMP = 60;
+
 	private static boolean active;
+	/** A watch's hours are running by; since when, to when. */
+	private static boolean hours;
+	private static long hoursClock, hoursTick, hoursTarget;
 	private static long startClock, startTick, target;
 	private static int ran;
 	/** The server's tick rate before the night ran by, put back after. */
@@ -57,13 +65,22 @@ public final class Timelapse {
 			if (active) {
 				stop(Factions.level(server));
 			}
+			if (hours) {
+				hoursOver(Factions.level(server));
+			}
+		});
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			if (hours) {
+				hoursTick(Factions.level(server));
+			}
 		});
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
 			active = false;
+			hours = false;
 			ServerLevel level = Factions.level(server);
 			level.dimensionType().defaultClock().ifPresent(clock -> {
 				float rate = server.clockManager().getInstance(clock).rate();
-				if (rate > 1.0F && rate <= SPEED) {
+				if (rate > 1.0F && rate <= HOURS_SPEED) {
 					server.clockManager().setRate(clock, 1.0F);
 				}
 			});
@@ -85,6 +102,10 @@ public final class Timelapse {
 				stop(level);
 			}
 			return enough;
+		}
+		if (hours) {
+			// (somebody has gone to bed instead: the night is theirs to run)
+			hoursOver(level);
 		}
 		MinecraftServer server = level.getServer();
 		ServerClockManager clocks = server.clockManager();
@@ -120,7 +141,52 @@ public final class Timelapse {
 
 	/** Whether the Overworld's night is running by just now. */
 	public static boolean running() {
-		return active;
+		return active || hours;
+	}
+
+	/**
+	 * The hours of a night watch go by ({@link NightPlay}): the sky wheels on to the morning while {@code keeping} stand there. Only the
+	 * clock runs on, nobody moves any faster, and only if everybody in the Overworld is one of them: nobody else's night is
+	 * taken from them. Whether it does.
+	 */
+	static boolean hours(ServerLevel level, List<ServerPlayer> keeping) {
+		Optional<Holder<WorldClock>> clock = level.dimensionType().defaultClock();
+		if (active || hours || level.dimension() != Level.OVERWORLD || clock.isEmpty() || !level.getGameRules().get(GameRules.ADVANCE_TIME)
+			|| level.players().stream().anyMatch(p -> !p.isSpectator() && !keeping.contains(p))) {
+			return false;
+		}
+		long now = level.getOverworldClockTime(), wake = wakeTime(level.getServer(), clock.get(), now);
+		if (wake < 0L) {
+			return false;
+		}
+		hours = true;
+		hoursClock = now;
+		hoursTick = level.getGameTime();
+		hoursTarget = wake;
+		return true;
+	}
+
+	private static void hoursTick(ServerLevel level) {
+		Holder<WorldClock> clock = level.dimensionType().defaultClock().orElseThrow();
+		ServerClockManager clocks = level.getServer().clockManager();
+		if (level.getOverworldClockTime() >= hoursTarget) {
+			clocks.setTotalTicks(clock, hoursTarget);
+			hoursOver(level);
+			return;
+		}
+		float k = Math.min(1.0F, (level.getGameTime() - hoursTick) / (float)HOURS_RAMP);
+		// (it slows again as the grey comes, so the dawn is seen)
+		float left = Math.min(1.0F, (hoursTarget - level.getOverworldClockTime()) / 1500.0F);
+		clocks.setRate(clock, 1.0F + (HOURS_SPEED - 1.0F) * k * k * Math.max(0.12F, left));
+	}
+
+	private static void hoursOver(ServerLevel level) {
+		hours = false;
+		level.dimensionType().defaultClock().ifPresent(clock -> level.getServer().clockManager().setRate(clock, 1.0F));
+		long skipped = (level.getOverworldClockTime() - hoursClock) - (level.getGameTime() - hoursTick);
+		if (skipped >= Nights.MIN_JUMP) {
+			Nights.pass(level, Math.min(Nights.MOST, skipped));
+		}
 	}
 
 	/** The clock's next wake-up time from {@code now}, or -1 if it has none. */

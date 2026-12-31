@@ -77,7 +77,7 @@ final class HandbookScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
 		int x = left(), y = top();
 		Ui.panel(graphics, x, y, W, H, Ui.GOLD);
-		graphics.text(this.font, this.title, x + MARGIN, y + 8, Ui.DIM);
+		com.jaymoskingdoms.client.Ui.title(graphics, this.font, this.title, x + MARGIN, y + 8, Integer.MAX_VALUE, Ui.DIM);
 		String count = this.page + " / " + PAGES;
 		graphics.text(this.font, count, x + W - MARGIN - this.font.width(count), y + 8, Ui.HINT);
 		// the page (its title on down) slides; the frame, the book's name and the page count stay

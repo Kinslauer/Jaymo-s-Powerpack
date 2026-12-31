@@ -374,7 +374,7 @@ public final class EquestrianClient {
 		}
 		int cx = at[0] + tagW / 2;
 		int y = at[1];
-		graphics.text(font, label, cx - font.width(label) / 2, y, 0xFFFFFFFF);
+		graphics.text(font, label, cx - font.width(label) / 2, y, HudStyle.TEXT);
 		if (showNeeds) {
 			needs(graphics, b, cx - BAR_WIDTH / 2, y + 11, BAR_WIDTH, time);
 		}
@@ -400,13 +400,13 @@ public final class EquestrianClient {
 		}
 		int cx = at[0] + wildW / 2;
 		int y = at[1];
-		graphics.text(font, label, cx - font.width(label) / 2, y, 0xFFFFFFFF);
+		graphics.text(font, label, cx - font.width(label) / 2, y, HudStyle.TEXT);
 		float[] values = {e.speed(), e.stamina(), e.jump(), e.courage(), e.temper()};
 		int x = cx - 45;
-		graphics.fill(x - 2, y + 10, x + 92, y + 11 + STATS.length * 9 + 1, HudStyle.PLATE);
+		HudStyle.plate(graphics, x - 2, y + 10, 94, STATS.length * 9 + 2);
 		for (int i = 0; i < STATS.length; i++) {
 			int row = y + 12 + i * 9;
-			graphics.text(font, Component.translatable("stat.jaymoskingdoms.horse." + STATS[i]), x + 2, row, com.jaymoskingdoms.client.Ui.TEXT);
+			graphics.text(font, Component.translatable("stat.jaymoskingdoms.horse." + STATS[i]), x + 2, row, HudStyle.TEXT);
 			int bx = x + 46;
 			int bw = 40;
 			graphics.fill(bx, row + 3, bx + bw, row + 6, com.jaymoskingdoms.client.Ui.BAR_BACK);
@@ -464,22 +464,22 @@ public final class EquestrianClient {
 		}
 		Font font = Minecraft.getInstance().font;
 		// (0.7.445) its coat after its breed, sliding when it doesn't fit the box
-		MutableComponent head = Component.translatable(e.breed().key()).withColor(com.jaymoskingdoms.client.Ui.GOLD).append(sex(horse));
+		MutableComponent head = Component.translatable(e.breed().key()).withColor(HudStyle.GOLD).append(sex(horse));
 		if (!e.breed().ass()) {
-			head.append(Component.literal(" · ").withColor(com.jaymoskingdoms.client.Ui.DIM)).append(coat(horse, e));
+			head.append(Component.literal(" · ").withColor(HudStyle.DIM)).append(coat(horse, e));
 		}
-		com.jaymoskingdoms.client.Ui.line(graphics, font, head, x + 2, y + 1, 86, com.jaymoskingdoms.client.Ui.GOLD);
+		com.jaymoskingdoms.client.Ui.line(graphics, font, head, x + 2, y + 1, 86, HudStyle.GOLD);
 		// (0.5.44) a horse shows you what it's made of only once it trusts you
 		Player viewer = Minecraft.getInstance().player;
 		Bond b = horse.getAttached(Bonding.BOND);
 		if (viewer != null && (b == null || b.trustOf(viewer.getUUID()) < Bonding.STATS_TRUST)) {
-			graphics.textWithWordWrap(font, Component.translatable("tack.jaymoskingdoms.wary", (int)Bonding.STATS_TRUST), x + 2, y + 13, 86, com.jaymoskingdoms.client.Ui.DIM, false);
+			graphics.textWithWordWrap(font, Component.translatable("tack.jaymoskingdoms.wary", (int)Bonding.STATS_TRUST), x + 2, y + 13, 86, HudStyle.DIM, false);
 			return;
 		}
 		float[] values = {e.speed(), e.stamina(), e.jump(), e.courage(), e.temper()};
 		for (int i = 0; i < STATS.length; i++) {
 			int row = y + 11 + i * 9;
-			graphics.text(font, Component.translatable("stat.jaymoskingdoms.horse." + STATS[i]), x + 2, row, com.jaymoskingdoms.client.Ui.TEXT);
+			graphics.text(font, Component.translatable("stat.jaymoskingdoms.horse." + STATS[i]), x + 2, row, HudStyle.TEXT);
 			int bx = x + 46;
 			int bw = 40;
 			graphics.fill(bx, row + 3, bx + bw, row + 6, com.jaymoskingdoms.client.Ui.BAR_BACK);

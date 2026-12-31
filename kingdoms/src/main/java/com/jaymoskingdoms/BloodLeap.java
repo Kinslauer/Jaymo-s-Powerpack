@@ -95,7 +95,7 @@ public final class BloodLeap {
 
 	/** Weakened as by day: in the open sun (not a dhampir), or near a holy thing. */
 	static boolean weak(ServerPlayer player) {
-		return !VampirePlayers.dhampir(player) && !Vampires.night(player.level().getOverworldClockTime()) && VampirePlayers.sunlit(player)
+		return !VampirePlayers.dhampir(player) && !Vampires.about(player.level().getServer(), player.level().getOverworldClockTime()) && VampirePlayers.sunlit(player)
 			|| HolyDread.hallowed(player);
 	}
 

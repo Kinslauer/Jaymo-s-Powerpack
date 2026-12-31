@@ -34,6 +34,8 @@ public final class SkirmishMusic {
 	static final int COOLDOWN = 600;
 	static final float VOLUME = 1.0F;
 	static final String[] TRACKS = {"behind_the_sword", "might_magic"};
+	/** A fight on one of the Far Shore's worlds. */
+	private static final String[] FAR_TRACKS = {"far_fight"};
 
 	private static boolean on;
 	private static long lastTold;
@@ -110,11 +112,12 @@ public final class SkirmishMusic {
 	}
 
 	private static void start(Minecraft minecraft) {
+		String[] tracks = com.jaymoskingdoms.PlaceThemes.farShore(minecraft.level) ? FAR_TRACKS : TRACKS;
 		String pick;
 		do {
-			pick = TRACKS[minecraft.level.getRandom().nextInt(TRACKS.length)];
-		} while (pick.equals(lastTrack));
-		if (minecraft.getResourceManager().getResource(Identifier.withDefaultNamespace("sounds/music/" + pick + ".ogg")).isEmpty()) {
+			pick = tracks[minecraft.level.getRandom().nextInt(tracks.length)];
+		} while (tracks.length > 1 && pick.equals(lastTrack));
+		if (minecraft.getResourceManager().getResource(PlaceMusic.file(pick)).isEmpty()) {
 			spent = true;
 			return;
 		}
