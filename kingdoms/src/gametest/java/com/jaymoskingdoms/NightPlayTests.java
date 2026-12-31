@@ -137,7 +137,7 @@ public final class NightPlayTests {
 		final Villager by = (Villager)helper.spawn(EntitiesMCA.MALE_VILLAGER, new BlockPos(5, 1, 5));
 		by.setAge(0);
 		by.setNoAi(true);
-		by.setInvulnerable(true);
+		by.setPermanentlyInvulnerable(true);
 		final ServerPlayer you = keeping(helper, LAMP);
 		helper.succeedWhen(() -> {
 			check(helper, helper.getBlockState(LIGHT).is(Lanterns.BURNT_LANTERN), "the lantern has gone out");
