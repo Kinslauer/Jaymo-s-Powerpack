@@ -1,9 +1,9 @@
 package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.client.hud.HudStyle;
-import com.jaymoskingdoms.FallingTree;
+import com.jaymoskingdoms.world.woodland.FallingTree;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.LogCarry;
+import com.jaymoskingdoms.world.woodland.LogCarry;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;

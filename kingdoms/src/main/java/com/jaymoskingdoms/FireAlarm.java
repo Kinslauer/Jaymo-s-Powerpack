@@ -270,7 +270,7 @@ public final class FireAlarm {
 	}
 
 	/** {@code e} is one of a settlement's people who'd cry a fire: a villager (MCA's too) or our folk, not an attacker. */
-	static boolean townsfolk(LivingEntity e) {
+	public static boolean townsfolk(LivingEntity e) {
 		if (Downed.isDowned(e) || Theft.rioting(e)) {
 			return false;
 		}

@@ -413,6 +413,10 @@ public final class DialogueCinematic {
 		if (running && tell && villager >= 0 && minecraft.getConnection() != null && ClientPlayNetworking.canSend(DialogueCue.Done.TYPE)) {
 			ClientPlayNetworking.send(new DialogueCue.Done(villager));
 		}
+		if (running && tell && !hailCut) {
+			// (Andy 2026-12-31: a hail "stays toggled until ... you leave the conversation through talk")
+			com.jaymoskingdoms.PowersCompat.letGoOfHail(villager);
+		}
 		running = false;
 		replying = false;
 		leaving = false;
@@ -487,6 +491,10 @@ public final class DialogueCinematic {
 			return false;
 		}
 		leaving = true;
+		if (hailCut) {
+			// (Andy 2026-12-31: Esc lets a hail go, its moment on camera and all)
+			com.jaymoskingdoms.PowersCompat.letGoOfHail(villager);
+		}
 		stop(minecraft);
 		return true;
 	}

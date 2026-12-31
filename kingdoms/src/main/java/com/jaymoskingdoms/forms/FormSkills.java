@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.forms;
 
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.NightGifts;
+import com.jaymoskingdoms.night.vampires.NightGifts;
 import com.jaymoskingdoms.PowersCompat;
 import java.util.ArrayList;
 import java.util.List;
@@ -35,7 +35,7 @@ import org.jspecify.annotations.Nullable;
  * and Blood Gaze (the eye laser) are bar spells too ({@code jaymoskingdoms:night_<move>}, {@link NightGifts#move}), with
  * anything or nothing in hand. (Night's Blood, patch 1) Every other move a vampire has is there too: the four shapes (bat, colony,
  * mist, the stare) and the claw moves (Rake, Rend, Pounce, the frenzy roar), and their old keys are gone (O, P, sneak and O, the Claw key).
- * (0.7.634) And Feed ({@code night_feed}, {@link com.jaymoskingdoms.BloodGrab#feed}), the bite and
+ * (0.7.634) And Feed ({@code night_feed}, {@link com.jaymoskingdoms.night.vampires.BloodGrab#feed}), the bite and
  * the grab off right-click.
  * <p>
  * The Chain Axe ({@link Forms#lockOnly}) has no bar until you lock on, so right click stays its whirl and throw; the
@@ -75,6 +75,8 @@ public final class FormSkills {
 	static final Identifier KEY_HANDLER = JaymosKingdoms.id("bar_key");
 	/** The bar keys that are Kingdoms' own. */
 	public static final String CLASS_KEY = "class", SECOND_CLASS_KEY = "second_class", HERITAGE_KEY = "heritage";
+	/** The dark sight's switch, on Jaymo's Powers' ] wheel. */
+	static final String DARKVISION_KEY = "wheel_darkvision";
 
 	static final String HUNT_PREFIX = "hunt_";
 	static final Identifier HUNT_HANDLER = JaymosKingdoms.id("hunter_cut");
@@ -168,7 +170,7 @@ public final class FormSkills {
 					continue;
 				}
 				// (the Blood page) a full vampire's bar shows only the gifts slotted
-				if (!com.jaymoskingdoms.BloodPage.moveOpen(player, i)) {
+				if (!com.jaymoskingdoms.night.vampires.BloodPage.moveOpen(player, i)) {
 					continue;
 				}
 				out.add(JaymosKingdoms.MOD_ID + ":" + NIGHT_PREFIX + NIGHT_MOVES.get(i));
@@ -198,7 +200,10 @@ public final class FormSkills {
 		return out;
 	}
 
-	/** The keys {@code player} could put on the bar: Powers' first, then the class keys and the heritage ability's. */
+	/**
+	 * The keys {@code player} could put on the bar: Powers' first, then the class keys and the heritage ability's, then every
+	 * ability by itself ({@link com.jaymoskingdoms.BarAbilities}).
+	 */
 	public static List<String> barKeys(Player player) {
 		List<String> out = new ArrayList<>(PowersCompat.barKeys(player));
 		if (com.jaymoskingdoms.Classes.classOf(player) != null) {
@@ -209,7 +214,11 @@ public final class FormSkills {
 		}
 		if (com.jaymoskingdoms.Heritage.of(player) != null) {
 			out.add(HERITAGE_KEY);
+			// (Powers' ] wheel has the switch: its client leaves this out for blood that sees no better in the dark)
+			out.add(DARKVISION_KEY);
 		}
+		// what those keys hide, and every other ability, each by itself
+		out.addAll(com.jaymoskingdoms.BarAbilities.of(player));
 		return out;
 	}
 

@@ -2,6 +2,10 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.monsters.Monsters;
 import com.jaymoskingdoms.money.Money;
+import com.jaymoskingdoms.monsters.Sightings;
+import com.jaymoskingdoms.night.vampires.Cures;
+import com.jaymoskingdoms.world.animals.Encounters;
+import com.jaymoskingdoms.world.animals.Vipers;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -174,11 +178,11 @@ public final class Quests {
 
 	// ---- the log ------------------------------------------------------------------------------------------------------
 
-	static List<Quest> log(ServerPlayer player) {
+	public static List<Quest> log(ServerPlayer player) {
 		return player.getAttachedOrElse(LOG, List.of());
 	}
 
-	static @Nullable Quest quest(ServerPlayer player, String id) {
+	public static @Nullable Quest quest(ServerPlayer player, String id) {
 		for (Quest q : log(player)) {
 			if (q.id().equals(id)) {
 				return q;
@@ -277,7 +281,7 @@ public final class Quests {
 	// ---- givers and their offers ----------------------------------------------------------------------------------------
 
 	/** The settlement a giver gives for, or null if they can't give quests (a king of a kingdom; a grown villager in a settlement). */
-	static @Nullable Faction settlement(ServerLevel level, LivingEntity giver) {
+	public static @Nullable Faction settlement(ServerLevel level, LivingEntity giver) {
 		MinecraftServer server = level.getServer();
 		if (giver instanceof Folk folk) {
 			Faction f = folk.role() == Folk.KING ? Factions.get(server, folk.factionId()) : null;

@@ -204,7 +204,7 @@ public final class Identities {
 	 * (0.7.102) The identity {@code e} is fully masked as (Powers' tag), or null. (0.7.125) A bandit mask or bandana is a
 	 * mask too ({@link Bandits}): Powers tags it with the same key, and without Powers it's seen to here.
 	 */
-	static @Nullable String maskKey(Entity e) {
+	public static @Nullable String maskKey(Entity e) {
 		for (String tag : e.entityTags()) {
 			if (tag.startsWith(MASKED)) {
 				return tag.substring(MASKED.length());
@@ -214,7 +214,7 @@ public final class Identities {
 	}
 
 	/** (0.7.102) The identity {@code e} is hooded as (Powers' tag), or null. */
-	static @Nullable String hoodKey(Entity e) {
+	public static @Nullable String hoodKey(Entity e) {
 		for (String tag : e.entityTags()) {
 			if (tag.startsWith(HOODED)) {
 				return tag.substring(HOODED.length());

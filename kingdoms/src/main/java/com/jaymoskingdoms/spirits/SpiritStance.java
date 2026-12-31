@@ -362,7 +362,7 @@ public final class SpiritStance {
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.6F, pitch);
 		if (fights(player) && player.level() instanceof ServerLevel level) {
 			SpiritState state = Spirits.state(player);
-			int color = state == null ? com.jaymoskingdoms.Reaper.RED : Spirits.of(state.kind()).color() & 0xFFFFFF;
+			int color = state == null ? com.jaymoskingdoms.night.undead.Reaper.RED : Spirits.of(state.kind()).color() & 0xFFFFFF;
 			Fx.ring(level, player.position().add(0.0, 0.1, 0.0), 0.9F, color);
 		}
 	}
@@ -644,7 +644,7 @@ public final class SpiritStance {
 			return true;
 		}
 		Entity by = source.getEntity();
-		return by != null && (Grue.taken(by) || by instanceof Player p && com.jaymoskingdoms.Reaper.has(p));
+		return by != null && (Grue.taken(by) || by instanceof Player p && com.jaymoskingdoms.night.undead.Reaper.has(p));
 	}
 
 	/** b8: a blow that struck the spirit lands on its keeper once: false for a second from the same hand in the same tick. */

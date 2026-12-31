@@ -94,6 +94,8 @@ public final class SolmeriFlight {
 	static final int TAKEOFF_RADIUS = 3;
 	/** What's ahead is smashed out of the way in a tube this wide (radius), this far ahead at full throttle, from this far behind. */
 	static final double DRILL_RADIUS = 3.0, DRILL_LENGTH = 15.0, DRILL_BEHIND = 4.0;
+	/** Nothing is broken this near (blocks) land that isn't made yet. */
+	static final int DRILL_EDGE = 2;
 	/** The most blocks one flyer breaks in a tick (Viltrumite Flight's 500 is far too many for our server); also out of the
 	 * shared {@link BlockBudget}. */
 	static final int DRILL_MOST = 160;
@@ -494,8 +496,9 @@ public final class SolmeriFlight {
 		int broken = 0;
 		for (int x = Mth.floor(scan.minX); x <= Mth.floor(scan.maxX) && broken < DRILL_MOST; x++) {
 			for (int z = Mth.floor(scan.minZ); z <= Mth.floor(scan.maxZ) && broken < DRILL_MOST; z++) {
-				if (!Loaded.made(level, x, z)) {
-					// (isLoaded is true of land still being made, and reading that holds the whole server up till it is)
+				if (!Loaded.made(level, x - DRILL_EDGE, z - DRILL_EDGE, x + DRILL_EDGE, z + DRILL_EDGE)) {
+					// (isLoaded is true of land still being made, and reading that holds the whole server up till it is; a block
+					// broken at the edge of it reads over the border too, as its neighbours take their new shapes)
 					continue;
 				}
 				for (int y = low; y <= high && broken < DRILL_MOST; y++) {

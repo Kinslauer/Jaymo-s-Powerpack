@@ -2,6 +2,8 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Captains.Captain;
 import com.jaymoskingdoms.nether.Hornkin;
+import com.jaymoskingdoms.night.undead.HollowCaptains;
+import com.jaymoskingdoms.night.undead.Thralls;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -66,7 +68,7 @@ public final class Rivals {
 	// ================================================================================================================
 
 	/** On a monster that's been weighed once to rise as a captain. */
-	static final String ROLLED_TAG = "jaymoskingdoms.rival_rolled";
+	public static final String ROLLED_TAG = "jaymoskingdoms.rival_rolled";
 	/** The dialect the new sides share. */
 	static final String COMMON = "common";
 	/** The lines each side says in its own voice (the rest are {@link #COMMON}): the last part of the key before its number. */
@@ -77,7 +79,7 @@ public final class Rivals {
 		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.STRING)));
 
 	/** A side that keeps a ladder of captains. */
-	enum Side {
+	public enum Side {
 		GOBLIN(Tribes.GOBLIN, true, true),
 		ORC(Tribes.ORC, true, true),
 		BARBARIAN("barbarian", true, true),
@@ -237,7 +239,7 @@ public final class Rivals {
 	}
 
 	/** The side {@code e} would rise for if it rose as a captain from the land: the risen dead, the Hornkin; null for anything else. */
-	static @Nullable Side roamer(Entity e) {
+	public static @Nullable Side roamer(Entity e) {
 		if (Banes.followerOf(e) != null) {
 			// ((0.7.619) a Bane's own never rise for another ladder)
 			return null;

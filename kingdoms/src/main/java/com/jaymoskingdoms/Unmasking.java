@@ -38,7 +38,7 @@ import org.jspecify.annotations.Nullable;
  * ({@link Identities#corpseUnmasked}).</li>
  * </ul>
  */
-final class Unmasking {
+public final class Unmasking {
 	/** How far a guard is called from (blocks); how close is at their side. */
 	static final double GUARD_RANGE = 24.0, REACH = 1.8;
 	/** How long the guard kneels at their side before the mask comes off; how long he may take altogether (ticks). */
@@ -93,7 +93,7 @@ final class Unmasking {
 	 * Whether what happens to downed {@code player} waits on the guards unmasking them: they're being unmasked now, or
 	 * they lie masked on a settlement's land that doesn't know them, with one of its guards near.
 	 */
-	static boolean awaits(ServerPlayer player) {
+	public static boolean awaits(ServerPlayer player) {
 		if (JOBS.containsKey(player.getUUID())) {
 			return true;
 		}

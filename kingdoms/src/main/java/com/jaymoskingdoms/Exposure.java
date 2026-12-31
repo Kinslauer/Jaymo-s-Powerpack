@@ -1,6 +1,12 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.bosses.Legendary;
 import com.jaymoskingdoms.monsters.Werewolf;
+import com.jaymoskingdoms.night.changelings.Doubles;
+import com.jaymoskingdoms.night.undead.HollowBlight;
+import com.jaymoskingdoms.night.undead.LivingNightmare;
+import com.jaymoskingdoms.night.vampires.Vampires;
+import com.jaymoskingdoms.night.werewolves.Lycans;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -285,11 +291,11 @@ public final class Exposure {
 	}
 
 	/** A sound only {@code player} hears, at their own head. */
-	static void hear(ServerPlayer player, SoundEvent sound, float volume, float pitch) {
+	public static void hear(ServerPlayer player, SoundEvent sound, float volume, float pitch) {
 		hearAt(player, sound, player.getEyePosition(), volume, pitch);
 	}
 
-	static void hearAt(ServerPlayer player, SoundEvent sound, Vec3 at, float volume, float pitch) {
+	public static void hearAt(ServerPlayer player, SoundEvent sound, Vec3 at, float volume, float pitch) {
 		Holder<SoundEvent> holder = BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound);
 		player.connection.send(new ClientboundSoundPacket(holder, SoundSource.AMBIENT, at.x, at.y, at.z, volume, pitch, player.getRandom().nextLong()));
 	}

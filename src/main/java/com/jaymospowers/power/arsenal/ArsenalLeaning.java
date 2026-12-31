@@ -135,15 +135,20 @@ public final class ArsenalLeaning {
 			return;
 		}
 		switch (of(player)) {
-			case FAR -> ArsenalWing.farGuardKey(player, true);
+			case FAR -> {
+				if (!ArsenalFarMoves.tryStartRainStorm(player)) {
+					ArsenalWing.farGuardKey(player, true);
+				}
+			}
 			case FOOTWORK -> ArsenalFootwork.step(player);
 			default -> {
 			}
 		}
 	}
 
-	/** The guard key came up for {@code player}: finishes Far stance's Attendant Blade tap orders. */
+	/** The guard key came up for {@code player}: finishes Far stance's Rain Storm and Attendant Blade tap orders. */
 	static void guardReleased(ServerPlayer player) {
+		ArsenalFarMoves.cancelRainStorm(player);
 		ArsenalWing.farGuardKey(player, false);
 	}
 
@@ -151,6 +156,7 @@ public final class ArsenalLeaning {
 		if (stance < 0 || stance >= COUNT || !Powers.has(player, ArsenalPower.INSTANCE) || !player.isAlive()) {
 			return;
 		}
+		ArsenalFarMoves.cancelRainStorm(player);
 		player.setAttached(LEANING, stance);
 		show(player, stance);
 	}

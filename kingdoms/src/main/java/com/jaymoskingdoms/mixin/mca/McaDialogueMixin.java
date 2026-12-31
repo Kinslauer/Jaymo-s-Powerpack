@@ -60,7 +60,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * (0.7.230) The stranger page's Introduce ({@link Introductions#INTRODUCE}): asks their name, or offers a handshake without a shared tongue.
  * (0.7.227) "Ask about their power" ({@link GiftTales#ANSWER}): they tell of it, and it's on your MCA screen from then.
  * (0.7.246) Opening the menu on a shipmate, or on one who knows how your story started ({@link com.jaymoskingdoms.StoryTalk}): they say so, never MCA's stranger's greeting.
- * (0.7.332) "Accuse someone here" with a priest ({@link com.jaymoskingdoms.Accusations}).
+ * (0.7.332) "Accuse someone here" with a priest ({@link com.jaymoskingdoms.night.vampires.Accusations}).
  * (0.7.254) "Thank them", "Apologise", "Clear the air", "Ask how they are" ({@link SharedHistory}): what your history with them calls for.
  * Andy (2026-11-27): the talk wheel's first spoke answers what they just said ({@link com.jaymoskingdoms.Replies}); they answer back.
  * (0.7.397) Opening the menu on an outlaw ({@link com.jaymoskingdoms.Outlaws}): a curt word, never MCA's stranger's welcome.
@@ -107,9 +107,9 @@ abstract class McaDialogueMixin {
 			ci.cancel();
 			return;
 		}
-		if ("main".equals(question) && com.jaymoskingdoms.NightbornBlood.ANSWERS.contains(answer)) {
+		if ("main".equals(question) && com.jaymoskingdoms.night.vampires.NightbornBlood.ANSWERS.contains(answer)) {
 			// a neck bared, or a back turned
-			com.jaymoskingdoms.NightbornBlood.answered(player, villager, answer);
+			com.jaymoskingdoms.night.vampires.NightbornBlood.answered(player, villager, answer);
 			ci.cancel();
 			return;
 		}
@@ -487,9 +487,9 @@ abstract class McaDialogueMixin {
 			ci.cancel();
 			return;
 		}
-		if ("main".equals(question) && com.jaymoskingdoms.BloodAsk.ANSWER.equals(answer)) {
+		if ("main".equals(question) && com.jaymoskingdoms.night.vampires.BloodAsk.ANSWER.equals(answer)) {
 			// (Night's Blood) a vampire asks a villager who knows or half-knows what they are for a drink: paid, or refused
-			villager.sendChatMessage(com.jaymoskingdoms.BloodAsk.ask(player, villager), player);
+			villager.sendChatMessage(com.jaymoskingdoms.night.vampires.BloodAsk.ask(player, villager), player);
 			villager.getInteractions().stopInteracting();
 			ci.cancel();
 			return;
@@ -501,17 +501,17 @@ abstract class McaDialogueMixin {
 			ci.cancel();
 			return;
 		}
-		if ("main".equals(question) && com.jaymoskingdoms.OldBlood.ANSWER.equals(answer)) {
+		if ("main".equals(question) && com.jaymoskingdoms.night.vampires.OldBlood.ANSWER.equals(answer)) {
 			// (Night's Blood) a bargain with the Elder: a bottle of his blood for silver, or why not
-			villager.sendChatMessage(com.jaymoskingdoms.OldBlood.bargain(player, villager), player);
+			villager.sendChatMessage(com.jaymoskingdoms.night.vampires.OldBlood.bargain(player, villager), player);
 			villager.getInteractions().stopInteracting();
 			ci.cancel();
 			return;
 		}
-		if ("main".equals(question) && com.jaymoskingdoms.Accusations.ANSWER.equals(answer)) {
+		if ("main".equals(question) && com.jaymoskingdoms.night.vampires.Accusations.ANSWER.equals(answer)) {
 			// (0.7.332) the nearest other player named to the priest, who tests them with holy water
 			villager.getInteractions().stopInteracting();
-			com.jaymoskingdoms.Accusations.accuse(player, villager);
+			com.jaymoskingdoms.night.vampires.Accusations.accuse(player, villager);
 			ci.cancel();
 			return;
 		}
@@ -577,10 +577,10 @@ abstract class McaDialogueMixin {
 			ci.cancel();
 			return;
 		}
-		if ("main".equals(question) && com.jaymoskingdoms.HuntTalk.ANSWER.equals(answer)) {
+		if ("main".equals(question) && com.jaymoskingdoms.world.hunters.HuntTalk.ANSWER.equals(answer)) {
 			// (Hunter's Road) a monster contract's questions, answers and fee
 			villager.getInteractions().stopInteracting();
-			com.jaymoskingdoms.HuntTalk.open(player, villager);
+			com.jaymoskingdoms.world.hunters.HuntTalk.open(player, villager);
 			ci.cancel();
 			return;
 		}

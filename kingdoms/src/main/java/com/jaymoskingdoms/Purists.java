@@ -375,7 +375,7 @@ public final class Purists {
 	}
 
 	/** A villager heads away from {@code from}, head down. */
-	static void slink(LivingEntity who, Entity from) {
+	public static void slink(LivingEntity who, Entity from) {
 		Vec3 away = who.position().subtract(from.position()).multiply(1.0, 0.0, 1.0);
 		if (away.lengthSqr() < 1.0E-4 || !(who instanceof Mob m)) {
 			return;

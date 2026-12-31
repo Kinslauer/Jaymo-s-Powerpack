@@ -83,6 +83,10 @@ public final class ShellThings {
 		add("nest", 1, new ShellNest());
 		add("shadow", 2, new ShellShadow());
 		add("splinter", 2, WildSplinter.THING);
+		add("tomb", 2, new ShellTomb());
+		add("ship", 1, new KingdomsThing.Wreck());
+		add("jail", 1, new KingdomsThing.Fought("ShellPrisoners"));
+		add("deep", 2, new KingdomsThing.Fought("ShellDeep"));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			night = null;
 			now = null;

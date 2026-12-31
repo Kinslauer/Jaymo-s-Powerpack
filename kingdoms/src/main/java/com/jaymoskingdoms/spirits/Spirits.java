@@ -218,7 +218,7 @@ public final class Spirits {
 		SpiritWork.register();
 		// (0.7.465) the Grue, who takes the spirits of those who dabble in the dark
 		Grue.register();
-		com.jaymoskingdoms.Reaper.register();
+		com.jaymoskingdoms.night.undead.Reaper.register();
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			OUT_TICKS.clear();
 			IDLE_AT.clear();
@@ -461,7 +461,7 @@ public final class Spirits {
 			return;
 		}
 		if (state == null) {
-			if (com.jaymoskingdoms.Reaper.has(player)) {
+			if (com.jaymoskingdoms.night.undead.Reaper.has(player)) {
 				// (the Reaper has no moves to pick from: the key is its hand; and from its Reach it fights as a stand)
 				ReaperStand.key(player, key.action(), key.held(), key.sneak());
 				return;
@@ -519,6 +519,48 @@ public final class Spirits {
 				}
 			}
 			default -> {
+			}
+		}
+	}
+
+	/** The skill bar's spirit entries ({@code BarAbilities}): as the spirit key would send {@code action}. */
+	public static void bar(ServerPlayer player, int action, int held, boolean sneak) {
+		key(player, new Key(action, held, sneak));
+	}
+
+	/** The moves {@code player}'s spirit can cast now, by id, for the skill bar. */
+	public static List<String> barMoves(net.minecraft.world.entity.Entity player) {
+		SpiritState state = state(player);
+		return state == null ? List.of() : moves(state).stream().map(Move::id).distinct().toList();
+	}
+
+	/** Every move any spirit could have, by id. */
+	public static List<String> everyMove() {
+		List<Move> all = new ArrayList<>(HandMoves.SHARED);
+		for (Spirit spirit : ALL) {
+			all.addAll(spirit.moves());
+		}
+		all.addAll(GrueTrial.MOVES);
+		all.addAll(List.of(VarroBrute.PUMMEL, VarroBrute.EARTHFALL));
+		return all.stream().map(Move::id).distinct().toList();
+	}
+
+	/** Move {@code id} from the skill bar, let go after {@code held} ticks: it is picked and cast; with the spirit away, it is called. */
+	public static void barMove(ServerPlayer player, String id, int held) {
+		SpiritState state = state(player);
+		if (state == null) {
+			return;
+		}
+		if (!state.out()) {
+			bar(player, SUMMON, 0, false);
+			return;
+		}
+		List<Move> list = moves(state);
+		for (int i = 0; i < list.size(); i++) {
+			if (list.get(i).id().equals(id)) {
+				set(player, state.withMove(i));
+				bar(player, CAST, held, false);
+				return;
 			}
 		}
 	}

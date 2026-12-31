@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.monsters.Sightings;
+import com.jaymoskingdoms.night.vampires.Vampires;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -48,7 +50,7 @@ import org.jspecify.annotations.Nullable;
  * And it gets talked about: for days after, a villager's gossip may be of the star that fell to the north, or of the
  * traveller who called the wind down on the square ({@link #gossip}).
  */
-final class Oddities {
+public final class Oddities {
 	/** Powers' tag prefix, and the kinds it marks. */
 	static final String PREFIX = "jaymospowers_odd:";
 	/** Powers' mark of whose a strange thing is (a meteor's caster). */
@@ -506,7 +508,7 @@ final class Oddities {
 	 * The next line of {@code family} (its key, {@code .0} to {@code .11} after it): the lines are dealt like a shuffled
 	 * deck, so each is said once before any is said again, and a new round never starts with the line just said.
 	 */
-	static String line(String family, RandomSource random) {
+	public static String line(String family, RandomSource random) {
 		Deque<Integer> deck = DECKS.computeIfAbsent(family, f -> new ArrayDeque<>());
 		if (deck.isEmpty()) {
 			int[] order = new int[LINES];

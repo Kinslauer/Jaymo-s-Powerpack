@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.undead.HollowCaptains;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -191,7 +192,7 @@ public final class Captains {
 	}
 
 	/** What a captain is good at, bad at, or afraid of. */
-	enum Trait {
+	public enum Trait {
 		/** Melee blows land at {@link #THICK_HIDE}. */
 		THICK_HIDE(Sort.STRENGTH),
 		/** Shots land at {@link #ARROW_PROOF}. */
@@ -351,7 +352,7 @@ public final class Captains {
 	 * or empty), the players he's killed, and his meetings by player id; (patch 4) when a fallen captain comes back (game
 	 * time, −1 never), the parts he came back without (Powers' part names), and his blood brother (a captain id, or empty).
 	 */
-	record Captain(String id, String tribe, String name, int rank, List<String> traits, int post, Optional<UUID> body, boolean chief, boolean fallen,
+	public record Captain(String id, String tribe, String name, int rank, List<String> traits, int post, Optional<UUID> body, boolean chief, boolean fallen,
 		String trophy, List<String> slain, Map<String, Meeting> met, long back, List<String> scars, String brother) {
 		static final Codec<Captain> CODEC = RecordCodecBuilder.create(i -> i.group(
 				Codec.STRING.fieldOf("id").forGetter(Captain::id),
@@ -568,7 +569,7 @@ public final class Captains {
 	}
 
 	/** {@code e} is a captain with {@code t}. */
-	static boolean has(Entity e, Trait t) {
+	public static boolean has(Entity e, Trait t) {
 		return e.entityTags().contains(t.tag());
 	}
 
@@ -586,7 +587,7 @@ public final class Captains {
 		return Factions.level(server).getAttachedOrElse(CAPTAINS, Map.of());
 	}
 
-	static @Nullable Captain get(MinecraftServer server, String id) {
+	public static @Nullable Captain get(MinecraftServer server, String id) {
 		return all(server).get(id);
 	}
 
@@ -633,7 +634,7 @@ public final class Captains {
 		return out;
 	}
 
-	static @Nullable Captain of(Entity e) {
+	public static @Nullable Captain of(Entity e) {
 		String id = idOf(e);
 		MinecraftServer server = e.level().getServer();
 		return id == null || server == null ? null : get(server, id);
@@ -925,7 +926,7 @@ public final class Captains {
 	}
 
 	/** (0.7.614, Rivals) {@code c} in {@code mob} from now on: built, dressed and bound. */
-	static void embodyIn(ServerLevel level, Captain c, PathfinderMob mob) {
+	public static void embodyIn(ServerLevel level, Captain c, PathfinderMob mob) {
 		if (Rivals.side(c.tribe()).bane()) {
 			// ((0.7.621) its own element weapon)
 			Banes.gear(mob, c, c.rank(), Rivals.side(c.tribe()));
@@ -1140,7 +1141,7 @@ public final class Captains {
 	 * (From {@code Workers.step}) a captain's step: his fears, rage and rally, the players he meets, the head he wears;
 	 * on a hunting band, the trail. True if this was his step (his brain waits).
 	 */
-	static boolean step(ServerLevel level, Worker w) {
+	public static boolean step(ServerLevel level, Worker w) {
 		Captain c = of(w.mob());
 		if (c == null || c.fallen()) {
 			return false;

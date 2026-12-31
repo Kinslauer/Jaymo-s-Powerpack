@@ -22,7 +22,7 @@ Once AdamNew releases for 26.3, the pack switches to the official jar and this f
   the 1.20.1 access widener and Forge `.cfg` files) left out.
 - Plain Loom build like `ports/trmt`: Minecraft 26.3, Fabric Loader 0.19.5, Fabric API 0.162.0+26.3, Loom
   1.18-SNAPSHOT, Forge Config API Port 26.3.1 (the pack already ships it), Mod Menu compile-only; version
-  `13.1.1-26.3-jaymo.2`; build output on E:\ on the home PC; Gradle wrapper from `ports/trmt`.
+  `13.1.1-26.3-jaymo.3`; build output on E:\ on the home PC; Gradle wrapper from `ports/trmt`.
 - `fabric.mod.json` written by hand (the original is generated): depends on `minecraft ~26.3`, `fabricloader >=0.19.5`,
   Fabric API and Forge Config API Port; its source link points here.
 - Access widener: `accessWidener v2 official` (26.3 has no remapping), plus three lines that open the 26.3 material
@@ -166,6 +166,22 @@ Once AdamNew releases for 26.3, the pack switches to the official jar and this f
   The walk now reads `WiredRouter.withoutCaves(finalDensity)`: every density function the router takes from a
   `caves/` file stands in as solid rock. Built; not played; new chunks only.
 
+- **Lakes read the real ground across a chunk border** (`CoarseHeightField.trueSurfaceAt`, `LakeHollows.groundAt`,
+  `WiredRouter.Samplers.carved`): a chunk carving a lake knows its own ground, but works out its neighbours' columns
+  from the noise. Since the planner reads the ground with its caves filled in (above), those columns read as solid where
+  a cave had opened them: each chunk took the other's side for a bank, neither built one, and the lake ended in a
+  straight wall of water on the chunk border (Andy, 2026-12-31, "our rivers are very buggy too"; in a server world 221
+  of 225 open lake edges stood exactly on chunk borders). Lakes now read the ground with its caves. Of 1,500 columns, 157
+  were read wrong before and 11 now; over 32 lakes, 235 open edges on chunk borders became 5. About 1.5 ms more for a
+  chunk with a lake in it. New chunks only.
+- **Rivers keep their water beside Flowing Fluids** (`RiverHold`, `RiverHoldFluidMixin`, `RiverHoldRandomTickMixin`,
+  `RiverOpenedMixin`, ours): Flowing Fluids makes water finite and refills only seas, rivers and swamps at the sea's
+  level, so streams and lakes above it ran out over their first step. The levels a chunk was carved to are worked out
+  again (off the server thread, kept in memory), and water at or under them stays full. It pours over steps as vanilla's
+  does, takes in water that lands on it, and fills up again where a bucket or a block is taken out of it. A solid block
+  dug out of its bank lets out up to 128 blocks of ordinary finite water; the count starts again when the server does.
+  Works on chunks made before it too: part-full river water fills as it ticks. Does nothing without Flowing Fluids.
+- **Game tests** (`src/gametest`, `gradlew runGametest`): both of the above. Not played.
 - **Bank guard** (`BankGuard`, `BankGuardMixin`, ours): wraps `wythers:stony_cliffs` (William Wyther's Overhauled
   Overworld) during decoration and puts back the top 6 blocks of low banks next to inland water (within 5 blocks, at most
   8 over it), which that feature read as cliffs and turned to bare stone. Gorges, mountain cliffs and coasts are untouched.

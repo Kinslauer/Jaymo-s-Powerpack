@@ -225,7 +225,7 @@ public final class ClashCinematic {
 	private static int colourOf(@Nullable Entity who) {
 		SpiritState state = who == null ? null : Spirits.state(who);
 		if (state == null && com.jaymoskingdoms.spirits.ReaperStand.out(who)) {
-			return com.jaymoskingdoms.Reaper.RED;
+			return com.jaymoskingdoms.night.undead.Reaper.RED;
 		}
 		return state == null ? 0xFFFFFF : Spirits.of(state.kind()).color() & 0xFFFFFF;
 	}

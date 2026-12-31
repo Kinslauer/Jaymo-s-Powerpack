@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.vampires.Vampires;
+import com.jaymoskingdoms.night.werewolves.Lycans;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -94,7 +96,7 @@ public final class VampireAlarm {
 	}
 
 	/** {@code vampire} just bit {@code victim}: whoever sees it takes alarm. */
-	static void seen(ServerLevel level, PathfinderMob vampire, LivingEntity victim) {
+	public static void seen(ServerLevel level, PathfinderMob vampire, LivingEntity victim) {
 		if (CastleCourts.known(vampire)) {
 			// (a vampire court on its own land: everyone there knows, and nobody dares)
 			return;

@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.bosses.Knowledge;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.HashMap;
@@ -989,7 +990,7 @@ public final class Skills {
 		return player.getAttachedOrElse(PROGRESS, Progress.EMPTY);
 	}
 
-	static int rank(Player player, Perk perk) {
+	public static int rank(Player player, Perk perk) {
 		return of(player).rank(perk);
 	}
 

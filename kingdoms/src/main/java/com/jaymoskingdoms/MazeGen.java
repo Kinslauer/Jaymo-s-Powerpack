@@ -10,7 +10,7 @@ import java.util.Map;
  * seeded recursive backtracker. It keeps its own splitmix64 stream, not the game's random, so the same seed draws the same
  * maze on every machine, and the Python that draws the pictures of it (tools/small_designs/mazes.py) gives the same layout.
  */
-final class MazeGen {
+public final class MazeGen {
 	/** Neighbouring cells in the order they are tried: north, east, south, west (z grows southward). */
 	private static final int[][] DIRS = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
 
@@ -18,7 +18,7 @@ final class MazeGen {
 	}
 
 	/** A block of cells: its first cell and its side in cells. */
-	record Room(int cx, int cz, int size) {
+	public record Room(int cx, int cz, int size) {
 		boolean has(int x, int z) {
 			return x >= this.cx && x < this.cx + this.size && z >= this.cz && z < this.cz + this.size;
 		}
@@ -43,7 +43,7 @@ final class MazeGen {
 	 * set where the walk from the root is longest; {@code sealed} (or null) is a block of cells left closed for the caller
 	 * to fill. Every cell outside the sealed room can be reached from the root, and from the heart.
 	 */
-	static boolean[][] layout(int n, Room heart, Room sealed, long seed, int rootX, int rootZ) {
+	public static boolean[][] layout(int n, Room heart, Room sealed, long seed, int rootX, int rootZ) {
 		boolean[][] open = new boolean[size(n)][size(n)];
 		long[] rng = {seed};
 		Map<Long, Integer> depth = new HashMap<>();

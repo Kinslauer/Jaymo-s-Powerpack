@@ -26,7 +26,7 @@ public final class TrunkCompat {
 			looked = true;
 			if (FabricLoader.getInstance().isModLoaded("jaymoskingdoms")) {
 				try {
-					log = MethodHandles.publicLookup().findStatic(Class.forName("com.jaymoskingdoms.TrunkSaw"), "log",
+					log = MethodHandles.publicLookup().findStatic(Class.forName("com.jaymoskingdoms.world.woodland.TrunkSaw"), "log",
 						MethodType.methodType(BlockState.class, ServerLevel.class, BlockPos.class, boolean.class));
 				} catch (ReflectiveOperationException | LinkageError e) {
 					log = null;

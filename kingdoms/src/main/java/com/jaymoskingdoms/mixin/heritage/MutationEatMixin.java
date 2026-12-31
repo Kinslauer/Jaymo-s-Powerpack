@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin.heritage;
 
-import com.jaymoskingdoms.MutationGifts;
+import com.jaymoskingdoms.world.hunters.MutationGifts;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;

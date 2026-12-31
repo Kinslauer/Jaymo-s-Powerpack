@@ -3,8 +3,8 @@ package com.jaymoskingdoms.reaped;
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.KitchenCompat;
-import com.jaymoskingdoms.Reaper;
-import com.jaymoskingdoms.ZombieHordes;
+import com.jaymoskingdoms.night.undead.Reaper;
+import com.jaymoskingdoms.night.undead.ZombieHordes;
 import com.jaymoskingdoms.mixin.MobAccessor;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -205,7 +205,7 @@ public interface Reaped {
 			}
 			level.addFreshEntity(mob);
 			if (r.killer().isAlive() && !ZombieHordes.enlist(r.killer(), mob)) {
-				com.jaymoskingdoms.ReapedHolds.enrol(r.killer(), mob);
+				com.jaymoskingdoms.night.undead.ReapedHolds.enrol(r.killer(), mob);
 			}
 			Fx.burst(level, r.at().x, r.at().y + 1.0, r.at().z, Reaper.RED, 1.0F, 10, 0.3, 0.5, 0.3);
 			level.playSound(null, r.at().x, r.at().y, r.at().z, SoundEvents.SOUL_ESCAPE.value(), SoundSource.HOSTILE, 1.0F, 0.6F);

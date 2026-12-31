@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.bosses.Legendary;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -163,7 +164,7 @@ public final class HeldFast {
 	}
 
 	/** {@code who} is out cold for {@code ticks} ({@link Poisons}). */
-	static boolean sleep(LivingEntity who, int ticks) {
+	public static boolean sleep(LivingEntity who, int ticks) {
 		return !immune(who) && !Legendary.shrugs(who) && set(who, Kind.ASLEEP, ticks);
 	}
 

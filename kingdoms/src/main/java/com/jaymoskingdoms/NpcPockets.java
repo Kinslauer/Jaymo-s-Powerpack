@@ -328,7 +328,7 @@ public final class NpcPockets {
 	}
 
 	/** {@code coins} go into {@code mob}'s purse (a new one in their pockets if they have none; nothing if they have no pockets). */
-	static void receive(ServerLevel level, Mob mob, PurseContents coins) {
+	public static void receive(ServerLevel level, Mob mob, PurseContents coins) {
 		if (coins.isEmpty() || !has(mob)) {
 			return;
 		}

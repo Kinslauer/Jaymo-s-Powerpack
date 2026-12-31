@@ -92,9 +92,9 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Locks {
 	/** A forged lock's level (Lockpicking's 1-5: "fine"). */
-	static final int FORGED_LEVEL = 3;
+	public static final int FORGED_LEVEL = 3;
 	/** Breaking a locked block without its key: progress times this, by lock level 1..5. */
-	static final float[] BREAK_FACTOR = {0.25F, 0.15F, 0.10F, 0.07F, 0.05F};
+	public static final float[] BREAK_FACTOR = {0.25F, 0.15F, 0.10F, 0.07F, 0.05F};
 	/** Keys stack this high; a key ring (a bundle) holds this many (each key weighs 1/KEY_STACK). */
 	static final int KEY_STACK = 16;
 	/** Worn key rings are read this often (ticks). */
@@ -189,7 +189,7 @@ public final class Locks {
 	}
 
 	/** The kind of lock a key id is cut for. */
-	static int kind(long id) {
+	public static int kind(long id) {
 		return Math.floorMod(Long.hashCode(id), Lockpicking.Kind.values().length);
 	}
 
@@ -247,12 +247,12 @@ public final class Locks {
 	}
 
 	/** The lock record kept at exactly {@code anchor}. */
-	static @Nullable Fitted raw(Level level, BlockPos anchor) {
+	public static @Nullable Fitted raw(Level level, BlockPos anchor) {
 		return level.getChunkAt(anchor).getAttachedOrElse(LOCKS, Map.of()).get(Long.toString(anchor.asLong()));
 	}
 
 	/** Keeps {@code fitted} at {@code anchor}. */
-	static void put(Level level, BlockPos anchor, Fitted fitted) {
+	public static void put(Level level, BlockPos anchor, Fitted fitted) {
 		var chunk = level.getChunkAt(anchor);
 		Map<String, Fitted> map = new HashMap<>(chunk.getAttachedOrElse(LOCKS, Map.of()));
 		map.put(Long.toString(anchor.asLong()), fitted);
@@ -325,7 +325,7 @@ public final class Locks {
 	}
 
 	/** The lock on the block at pos (door: its lower half; chest: either half), or null. Server: forgets one whose block is gone. */
-	static @Nullable Fitted entry(Level level, BlockPos pos) {
+	public static @Nullable Fitted entry(Level level, BlockPos pos) {
 		Hit hit = find(level, pos);
 		return hit == null ? null : hit.fitted();
 	}
@@ -484,7 +484,7 @@ public final class Locks {
 	}
 
 	/** A player's lock (keyed) that keeps faction's own folk out (Storage). */
-	static boolean barredTo(ServerLevel level, BlockPos pos, Faction faction) {
+	public static boolean barredTo(ServerLevel level, BlockPos pos, Faction faction) {
 		Fitted f = entry(level, pos);
 		return f != null && f.locked() && f.keyed() && f.faction() != faction.id();
 	}

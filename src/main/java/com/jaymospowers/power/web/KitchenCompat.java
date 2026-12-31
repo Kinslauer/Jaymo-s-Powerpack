@@ -1080,7 +1080,7 @@ public final class KitchenCompat {
 		}
 	}
 
-	private static java.lang.reflect.@Nullable Method mobThrown, mobLimp;
+	private static java.lang.reflect.@Nullable Method mobThrown, mobLimp, mobSetSpeed;
 	private static boolean mobLooked;
 
 	private static void lookMob() {
@@ -1092,10 +1092,16 @@ public final class KitchenCompat {
 			Class<?> ragdolls = Class.forName("com.jaymoskitchen.ragdoll.MobRagdolls");
 			mobThrown = ragdolls.getMethod("thrown", net.minecraft.world.entity.Mob.class, double.class, double.class, double.class);
 			mobLimp = ragdolls.getMethod("isLimp", Entity.class);
+			try {
+				mobSetSpeed = ragdolls.getMethod("setSpeed", net.minecraft.world.entity.Mob.class, double.class, double.class, double.class);
+			} catch (NoSuchMethodException e) {
+				mobSetSpeed = null;
+			}
 		} catch (ReflectiveOperationException | LinkageError e) {
 			// a Kitchen without mob ragdolls, or without the air combo's throw
 			mobThrown = null;
 			mobLimp = null;
+			mobSetSpeed = null;
 		}
 	}
 
@@ -1114,6 +1120,25 @@ public final class KitchenCompat {
 		}
 		try {
 			return Boolean.TRUE.equals(mobThrown.invoke(null, mob, vx, vy, vz));
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return false;
+		}
+	}
+
+	/**
+	 * Adjusts the velocity of a mob that is already limp in Kitchen's ragdoll (AirFight apex hang, rising spacing,
+	 * enemy-step dip, plunge drag) without re-tumbling it or resetting its limp timer. False if not limp or older Kitchen.
+	 */
+	public static boolean setLimpSpeed(net.minecraft.world.entity.Mob mob, double vx, double vy, double vz) {
+		if (!LOADED) {
+			return false;
+		}
+		lookMob();
+		if (mobSetSpeed == null) {
+			return false;
+		}
+		try {
+			return Boolean.TRUE.equals(mobSetSpeed.invoke(null, mob, vx, vy, vz));
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			return false;
 		}

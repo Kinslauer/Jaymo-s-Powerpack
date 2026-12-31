@@ -296,6 +296,25 @@ public final class BodyRig {
 		aimArm(side < 0 ? this.rightArm : this.leftArm, side, 0, slim);
 	}
 
+	/**
+	 * Holds the empty hand on {@code side} (-1 right, +1 left) out ahead, {@code amount} (0 to 1) of the way from where it is.
+	 * {@code to} is the place it goes to meet, {@code meeting} (0 to 1) of the way, from the neck (pixels, y down, ahead is -z).
+	 */
+	public void poseWardArm(int side, float amount, Vector3f to, float meeting, boolean ownView, boolean slim) {
+		Part arm = side < 0 ? this.rightArm : this.leftArm;
+		float x = arm.x, y = arm.y, z = arm.z;
+		org.joml.Quaternionf from = new org.joml.Quaternionf().rotationZYX(arm.zRot, arm.yRot, arm.xRot);
+		// (in your own view out to the side and near the height of the eyes, where they see it)
+		this.center.set(side * (ownView ? 5.5F : 3.5F), ownView ? -1.0F : 1.0F, -9.0F).lerp(to, ownView ? meeting * 0.5F : meeting);
+		this.offset.set(0, 0, 0);
+		aimArm(arm, side, 0, slim);
+		from.slerp(new org.joml.Quaternionf().rotationZYX(arm.zRot, arm.yRot, arm.xRot), amount);
+		setRotation(arm, this.armRotation.rotation(from));
+		arm.x = Mth.lerp(amount, x, arm.x);
+		arm.y = Mth.lerp(amount, y, arm.y);
+		arm.z = Mth.lerp(amount, z, arm.z);
+	}
+
 	private void aimArm(Part arm, int side, float along, boolean slim) {
 		float shoulder = side * (slim ? 5.25F : 5.5F);
 		float x = this.center.x + along * this.offset.x - shoulder;

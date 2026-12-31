@@ -6,7 +6,7 @@ import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.renderer.base.RenderPassInfo;
 import com.geckolib.model.DefaultedEntityGeoModel;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.SkeletonLord;
+import com.jaymoskingdoms.night.undead.SkeletonLord;
 import com.jaymoskingdoms.inhabitants.BarrowBeetle;
 import com.jaymoskingdoms.inhabitants.Bogre;
 import com.jaymoskingdoms.inhabitants.Draugr;

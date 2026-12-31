@@ -49,6 +49,16 @@ shaders off first; a shader pack only adds to it.
 
 ## Models and detail
 
+Use [the OpenCV review workflow](../tools/model_qa/README.md) for all 3D modeling. Before edits, save
+the approved reference or current model and set a round limit. Lock camera, lighting, resolution and
+pose per view. For motion, sample the same key poses and transition times each round.
+
+After each revision, inspect one or two combined sheets covering front, 45 degrees, side and back.
+Check silhouettes, contour distances, heatmaps, enlarged details and, where available, depth and
+part contacts. Fix problems in the source model. Keep the framing fixed. Record intended changes
+and only advance once the target improves without unexplained regressions. Save two extra angles
+under different lights for final review. Keep the run and notes outside the checkout.
+
 - **Silhouette first.** A mob or landmark has to be known by its outline at 30 blocks in fog. Blockbench and GeckoLib
   models (`.claude/rules/geckolib-mobs.md`, `blockbench-animation.md`) keep detail in a few large forms (horns, crest,
   weapon, banner) rather than many small cubes.
@@ -79,8 +89,8 @@ shaders off first; a shader pack only adds to it.
 
 ## Plants and nature
 
-- Plant bending is Interactive Foliage on its **Low** preset for everyone (`client/FoliagePreset`, after Andy's spark
-  profiles of 2026-12-03 and 2026-12-13), off completely in low-end mode. Don't raise it or add another sway system.
+- Interactive Foliage (and SWAY API) were removed from the pack for now (2026-12-30, after spark profile `743RGSZGrl`
+  still had plant meshing at ~10% of every frame on Low). Don't add another plant sway system without profiling first.
 - Ground scatter (rocks, twigs, fallen leaves) is worldgen features only: Andy had Living Horizons' ground bits removed
   ("the living horizons debris should be removed", `client/LivingHorizonsPreset`). New scatter goes through placed
   features with a modest count per chunk, after checking what other worldgen mods already put in that biome.

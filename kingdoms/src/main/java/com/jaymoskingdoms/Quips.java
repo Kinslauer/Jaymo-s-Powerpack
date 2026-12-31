@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.monsters.Monsters;
 import com.jaymoskingdoms.nether.FortressKnight;
+import com.jaymoskingdoms.night.undead.HeadlessRider;
 import com.jaymoskingdoms.remnants.AetherGiant;
 import java.util.HashMap;
 import java.util.HashSet;

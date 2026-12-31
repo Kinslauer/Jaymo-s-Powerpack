@@ -32,7 +32,7 @@ abstract class LightningBoltMixin {
 	private void jaymoskingdoms$fellTree(CallbackInfo ci) {
 		LightningBolt bolt = (LightningBolt)(Object)this;
 		if (!this.visualOnly && bolt.level() instanceof ServerLevel level) {
-			com.jaymoskingdoms.TreeStrikes.struck(level, this.getStrikePosition());
+			com.jaymoskingdoms.world.woodland.TreeStrikes.struck(level, this.getStrikePosition());
 		}
 	}
 

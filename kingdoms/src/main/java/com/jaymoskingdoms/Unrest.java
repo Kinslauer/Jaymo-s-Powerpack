@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.vampires.Vampires;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -202,7 +203,7 @@ public final class Unrest {
 	}
 
 	/** What a realm says of a night that boiled over, for a few days after; else null. */
-	static @Nullable Component talk(ServerLevel level, Faction f, RandomSource random) {
+	public static @Nullable Component talk(ServerLevel level, Faction f, RandomSource random) {
 		Long last = level.getServer().overworld().getAttachedOrElse(LAST, Map.<String, Long>of()).get(Integer.toString(f.id()));
 		long day = Math.floorDiv(level.getServer().overworld().getOverworldClockTime(), 24000L);
 		if (last == null || day - last > TALK_DAYS) {

@@ -84,7 +84,7 @@ public final class CalamitiesClient {
 		ClientPlayNetworking.registerGlobalReceiver(Calamities.Sync.TYPE, (payload, context) -> {
 			Calamities.CLIENT = new ArrayList<>(payload.calamities());
 		});
-		ClientPlayNetworking.registerGlobalReceiver(com.jaymoskingdoms.Felling.Thump.TYPE, (payload, context) -> {
+		ClientPlayNetworking.registerGlobalReceiver(com.jaymoskingdoms.world.woodland.Felling.Thump.TYPE, (payload, context) -> {
 			thump = Math.max(thump, payload.strength());
 		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {

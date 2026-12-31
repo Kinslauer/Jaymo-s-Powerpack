@@ -708,7 +708,7 @@ final class SkillScreen extends Screen {
 	/** Whether {@code perk} can be learnt (or raised) right now. */
 	private boolean canLearn(Skills.Progress shown, Skills.Perk perk) {
 		var player = this.minecraft.player;
-		return shown.blocked(perk) == null && (player == null || !com.jaymoskingdoms.Knowledge.lockedPerk(player, perk)
+		return shown.blocked(perk) == null && (player == null || !com.jaymoskingdoms.bosses.Knowledge.lockedPerk(player, perk)
 			&& !com.jaymoskingdoms.Learnables.classLocked(player, perk));
 	}
 
@@ -716,7 +716,7 @@ final class SkillScreen extends Screen {
 	private boolean renownLearn(Skills.Progress shown, Skills.Perk perk) {
 		var player = this.minecraft.player;
 		return SkillRenown.available(shown) > 0 && !perk.bridge() && shown.blocked(perk) != null && shown.blocked(perk, true) == null
-			&& (player == null || !com.jaymoskingdoms.Knowledge.lockedPerk(player, perk) && !com.jaymoskingdoms.Learnables.classLocked(player, perk));
+			&& (player == null || !com.jaymoskingdoms.bosses.Knowledge.lockedPerk(player, perk) && !com.jaymoskingdoms.Learnables.classLocked(player, perk));
 	}
 
 	/** Picks {@code perk} for the right panel, and brings it to the middle if it sits near the edge or is too small to read. */
@@ -1430,7 +1430,7 @@ final class SkillScreen extends Screen {
 		}
 		String blocked = shown.blocked(perk);
 		// a higher technique wants Knowledge 4
-		if (blocked == null && player != null && com.jaymoskingdoms.Knowledge.lockedPerk(player, perk)) {
+		if (blocked == null && player != null && com.jaymoskingdoms.bosses.Knowledge.lockedPerk(player, perk)) {
 			blocked = "gui.jaymoskingdoms.skills.blocked.knowledge";
 		}
 		// a class skill of another class

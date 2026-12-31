@@ -178,7 +178,7 @@ public final class Graves {
 	 * Puts a mound at {@code mound} and records {@code body}, saved whole (the Kitchen's {@code Burial}), under it. False if the
 	 * body couldn't be saved.
 	 */
-	static boolean lay(ServerLevel level, Entity body, BlockPos mound) {
+	public static boolean lay(ServerLevel level, Entity body, BlockPos mound) {
 		String owner = DeadBodies.owner(body).map(UUID::toString).orElse("");
 		CompoundTag saved = DeadBodies.lower(body);
 		if (saved == null) {
@@ -222,7 +222,7 @@ public final class Graves {
 	}
 
 	/** Takes the grave at {@code pos} out of the ground: the body lies there again, the entry is gone. Null if there was none. */
-	static @Nullable Entity exhume(ServerLevel level, BlockPos pos) {
+	public static @Nullable Entity exhume(ServerLevel level, BlockPos pos) {
 		List<Grave> graves = new ArrayList<>(all(level));
 		for (Grave g : graves) {
 			if (g.pos == pos.asLong()) {
@@ -257,7 +257,7 @@ public final class Graves {
 	 * (the Unlit's processions, {@link UnlitProcessions}) The mounds within {@code range} of {@code at} laid on day {@code since}
 	 * or after, nearest first.
 	 */
-	static List<BlockPos> fresh(ServerLevel level, Vec3 at, double range, long since) {
+	public static List<BlockPos> fresh(ServerLevel level, Vec3 at, double range, long since) {
 		List<BlockPos> out = new ArrayList<>();
 		for (Grave g : all(level)) {
 			BlockPos pos = BlockPos.of(g.pos);

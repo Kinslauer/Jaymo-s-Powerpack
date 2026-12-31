@@ -341,7 +341,7 @@ public final class BetterCombatBridge {
 	}
 
 	/** Whether the core holds {@code weapon} in both hands, or null when it isn't asked ({@link #styled}). */
-	static @Nullable Boolean twoHanded(ItemStack weapon) {
+	public static @Nullable Boolean twoHanded(ItemStack weapon) {
 		return styled(weapon) ? ask(Core.TWO_HANDED, weapon) : null;
 	}
 

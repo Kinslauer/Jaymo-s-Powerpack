@@ -144,9 +144,9 @@ public final class DarktideFlow {
 		return HIGH_TIDE_REACH + (KING_TIDE_REACH - HIGH_TIDE_REACH) * over;
 	}
 
-	/** {@code reach} as far as it goes at the sea's height now. */
+	/** {@code reach} as far as it goes at the sea's height and Stillness level now (capped together). */
 	static double reach(ServerPlayer player, double reach) {
-		return reach * tideReach(player.level());
+		return reach * DarktideStillness.reachFactor(player);
 	}
 
 	/** {@code reach} for the Black Tide: farther again while the sea is rising. */

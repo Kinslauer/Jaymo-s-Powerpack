@@ -5,6 +5,9 @@ The Release workflow (tools/release.py) runs this after every merge to master an
 them, since every PR touching them conflicted with the next. Run it locally to see your own new classes, then put
 master's maps back before the PR (`git checkout origin/master -- docs/codemap`).
 `python3 tools/codemap.py --check` exits 1 if a map is out of date.
+
+Kingdoms keeps about 2,100 classes loose in one package. tools/kingdoms_subjects.txt says what each is about, and the map
+lists them by it: a heading per subject, with the subject on every line too, so grepping "[fight/stealth]" finds the lot.
 """
 import os
 import re
@@ -19,6 +22,10 @@ PROJECTS = {
 }
 OUT = os.path.join(ROOT, "docs", "codemap")
 SUMMARY_MAX = 170   # characters of the class comment kept
+SUBJECTS = {  # package whose classes are listed by subject -> the list (main side only)
+    "com.jaymoskingdoms": os.path.join(ROOT, "tools", "kingdoms_subjects.txt"),
+}
+UNSORTED = "not sorted yet"
 METHODS_MAX = 10    # method names listed per class
 
 DECL = re.compile(r"^(?:public |protected |private )?(?:static )?(?:abstract |final |sealed |non-sealed )*"
@@ -26,6 +33,24 @@ DECL = re.compile(r"^(?:public |protected |private )?(?:static )?(?:abstract |fi
 METHOD = re.compile(r"^(?:\t| {4}| {2}(?! ))(?:@\w+(?:\([^)]*\))?\s+)*((?:public|protected|static|final|synchronized|default|abstract)\s+)+"
                     r"(?:<[^>]+>\s+)?[\w<>\[\],.? ]+?\s+(\w+)\s*\(", re.M)
 SKIP = {"if", "for", "while", "switch", "return", "new", "catch"}
+
+
+def subjects(path):
+    """The list's subjects in its order, each with what it holds, and every class's subject."""
+    about, of, now = {}, {}, None
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            if line.startswith("#") or not line.strip():
+                continue
+            if not line[0].isspace():
+                now, _, holds = line.partition(":")
+                about[now] = holds.strip()
+                continue
+            for name in line.split():
+                if name in of:
+                    print(f"{os.path.basename(path)}: {name} is under both {of[name]} and {now}", file=sys.stderr)
+                of[name] = now
+    return about, of
 
 
 def summary(text, at):
@@ -82,6 +107,25 @@ def entry(path, src_root):
     return out
 
 
+def by_subject(entries, listed):
+    """A package's lines under a heading for each subject, any class the list hasn't got first."""
+    about, of = subjects(listed)
+    under = {}
+    for e in entries:
+        name = re.match(r"- `(\w+)`", e).group(1)
+        subject = of.pop(name, UNSORTED)
+        under.setdefault(subject, []).append(e.replace("] `", f"] [{subject}] `", 1))
+    if of:
+        print(f"{os.path.basename(listed)} names classes that aren't loose any more: {', '.join(sorted(of))}", file=sys.stderr)
+    out = []
+    for subject in [UNSORTED, *about]:
+        if subject in under:
+            holds = about.get(subject, f"add each to {os.path.relpath(listed, ROOT).replace(os.sep, '/')}")
+            out.append(f"### {subject}: {holds} ({len(under[subject])})")
+            out.extend(sorted(under[subject], key=str.lower))
+    return out
+
+
 def build(project, src):
     base = os.path.join(ROOT, src)
     groups = {}
@@ -100,7 +144,11 @@ def build(project, src):
            " then its main methods. Grep this before searching the code; regenerate after adding classes.", ""]
     for (side, pkg) in sorted(groups):
         out.append(f"## {pkg} ({side})")
-        out.extend(sorted(groups[(side, pkg)], key=str.lower))
+        listed = SUBJECTS.get(pkg) if side == "main" else None
+        if listed and os.path.exists(listed):
+            out.extend(by_subject(groups[(side, pkg)], listed))
+        else:
+            out.extend(sorted(groups[(side, pkg)], key=str.lower))
         out.append("")
     return "\n".join(out)
 

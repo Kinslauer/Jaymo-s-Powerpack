@@ -296,7 +296,7 @@ public final class Scraps {
 	}
 
 	/** The settlement {@code mob} would have had kin in: their own, else the nearest settled one. */
-	static @Nullable Faction homeOf(ServerLevel level, Mob mob) {
+	public static @Nullable Faction homeOf(ServerLevel level, Mob mob) {
 		MinecraftServer server = level.getServer();
 		Faction f = null;
 		if (mob instanceof Folk folk) {

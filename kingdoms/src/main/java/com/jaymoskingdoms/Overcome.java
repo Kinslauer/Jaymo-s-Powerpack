@@ -1,6 +1,10 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Temperaments.Temperament;
+import com.jaymoskingdoms.bosses.Legendary;
+import com.jaymoskingdoms.night.undead.LivingNightmare;
+import com.jaymoskingdoms.night.vampires.Vampires;
+import com.jaymoskingdoms.night.werewolves.Lycans;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;

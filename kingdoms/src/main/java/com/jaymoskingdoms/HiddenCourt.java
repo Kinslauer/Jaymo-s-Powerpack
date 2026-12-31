@@ -25,7 +25,7 @@ import org.jspecify.annotations.Nullable;
  * <li>A vampire player is kin there from the first, as in the haunted castle. Taking the crown is the same as there too.</li>
  * </ul>
  */
-final class HiddenCourt {
+public final class HiddenCourt {
 	private static final String PROVEN = "proven:";
 	private static final int SIGNS = 12, TURNED = 3;
 	private static final long SIGN_GAP = 20L * 240;
@@ -46,7 +46,7 @@ final class HiddenCourt {
 	}
 
 	/** (from {@link Vampires}) {@code self} was burned as only a vampire is, by {@code by}'s own hand. */
-	static void burned(LivingEntity self, @Nullable LivingEntity by) {
+	public static void burned(LivingEntity self, @Nullable LivingEntity by) {
 		if (!(by instanceof ServerPlayer p) || !(self instanceof PathfinderMob mob) || !(self.level() instanceof ServerLevel level) || !mob.hasAttached(CastleCourts.COURTIER)) {
 			return;
 		}

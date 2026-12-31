@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin;
 
-import com.jaymoskingdoms.BurningTrees;
+import com.jaymoskingdoms.world.woodland.BurningTrees;
 import com.jaymoskingdoms.Collapse;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;

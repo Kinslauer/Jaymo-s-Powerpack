@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.bosses.BossBars;
+import com.jaymoskingdoms.night.undead.Thralls;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -336,7 +338,7 @@ public final class Will {
 	 * Whether {@code e} casts: one of the Kingdoms' casters (necromancers, shamans, blood witches, court wizards), a witch,
 	 * an evoker or an illusioner, or a player with a power or attuned to mana.
 	 */
-	static boolean caster(Entity e) {
+	public static boolean caster(Entity e) {
 		if (e instanceof Player p) {
 			return PowersCompat.power(p) != null || Mana.attuned(p);
 		}
@@ -934,7 +936,7 @@ public final class Will {
 	}
 
 	/** {@code mob} runs from {@code from} for {@code ticks}. */
-	static void flee(Mob mob, Player from, long now, int ticks) {
+	public static void flee(Mob mob, Player from, long now, int ticks) {
 		if (HavenGrowth.sworn(mob)) {
 			// (0.7.490) a haven's sworn never run: they stand their ground
 			return;

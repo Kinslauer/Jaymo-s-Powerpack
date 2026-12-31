@@ -173,6 +173,11 @@ public final class AirFight {
 	private static final Map<LivingEntity, LaunchTrack> LAUNCHED = new IdentityHashMap<>();
 	private static final Map<UUID, Dive> DIVES = new HashMap<>();
 
+	/** Listeners notified when a player lands a plunge shockwave (e.g. Arsenal Helm Breaker, Darktide Earth Shatter). */
+	public static final java.util.List<java.util.function.Consumer<ServerPlayer>> PLUNGE_LANDED = new java.util.ArrayList<>();
+	/** Listeners notified when a player performs an enemy step (e.g. Arsenal Rain Storm cancel, Footwork step reset). */
+	public static final java.util.List<java.util.function.Consumer<ServerPlayer>> ENEMY_STEPPED = new java.util.ArrayList<>();
+
 	private AirFight() {
 	}
 
@@ -435,6 +440,28 @@ public final class AirFight {
 		}
 	}
 
+	/**
+	 * Marks a foe launched by a power move (such as Web Lead's yank-up, mid-air pull, or Web Rising Drop Kick) as
+	 * tracked in {@link AirFight} so Enemy Step, aerial juggles, apex hang, and Plunge Slam all chain smoothly off it.
+	 */
+	public static void markLaunched(ServerPlayer attacker, LivingEntity target) {
+		if (!FightModules.AIR_COMBAT || !takesLaunch(target) || !(attacker.level() instanceof ServerLevel level)) {
+			return;
+		}
+		long now = level.getGameTime();
+		LaunchTrack track = LAUNCHED.get(target);
+		if (track == null) {
+			LAUNCHED.put(target, new LaunchTrack(attacker.getUUID(), now, false));
+		} else {
+			track.startTick = now;
+			track.hangUntil = 0;
+		}
+		target.removeAttached(HANG_BY);
+		if (FightModules.enemyStepOn()) {
+			target.setAttached(STEPPABLE, true);
+		}
+	}
+
 	/** Handles an enemy step packet (or direct test call) from {@code player} off {@code targetId}. */
 	static boolean enemyStep(ServerPlayer player, int targetId) {
 		if (!FightModules.enemyStepOn() || !canFollow(player) || player.onGround() || player.isInWater() || player.isPassenger()) {
@@ -462,12 +489,49 @@ public final class AirFight {
 		foe.removeAttached(STEPPABLE);
 		foe.removeAttached(HANG_BY);
 		Vec3 fv = foe.getDeltaMovement();
-		setVelocity(foe, new Vec3(fv.x * 0.5, Math.min(fv.y, STEP_DIP), fv.z * 0.5));
+		setAirVelocity(foe, new Vec3(fv.x * 0.5, Math.min(fv.y, STEP_DIP), fv.z * 0.5));
 		player.resetFallDistance();
 		ServerLevel level = player.level();
 		level.sendParticles(ParticleTypes.CLOUD, foe.getX(), foe.getY() + foe.getBbHeight() * 0.7, foe.getZ(), 8, 0.25, 0.1, 0.25, 0.04);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.7F, 1.45F);
+		for (var listener : ENEMY_STEPPED) {
+			listener.accept(player);
+		}
 		return true;
+	}
+
+	/** Launches {@code target} upward into an air combo from a power move or finisher (e.g. Tide Fists 4th hit). */
+	public static void launchFromHit(ServerPlayer player, LivingEntity target) {
+		if (!takesLaunch(target)) {
+			return;
+		}
+		long now = player.level().getGameTime();
+		LAUNCHED.put(target, new LaunchTrack(player.getUUID(), now, false));
+		target.setAttached(STEPPABLE, true);
+		Vec3 v = target.getDeltaMovement();
+		throwBody(target, new Vec3(v.x * 0.4, LAUNCH_SPEED, v.z * 0.4), false);
+		target.resetFallDistance();
+	}
+
+	/** Keeps an airborne foe juggled when struck by an Arsenal air shot. */
+	public static void shotJuggle(ServerPlayer player, LivingEntity target) {
+		if (!takesLaunch(target) || target.onGround()) {
+			return;
+		}
+		long now = player.level().getGameTime();
+		LaunchTrack track = LAUNCHED.get(target);
+		if (track == null) {
+			track = new LaunchTrack(player.getUUID(), now, false);
+			LAUNCHED.put(target, track);
+		} else {
+			track.startTick = now;
+		}
+		track.hangUntil = now + HANG_TICKS;
+		target.setAttached(STEPPABLE, true);
+		target.setAttached(HANG_BY, player.getId());
+		Vec3 v = target.getDeltaMovement();
+		setVelocity(target, new Vec3(v.x * 0.5, Math.max(v.y, JUGGLE_LIFT * 0.55), v.z * 0.5));
+		target.resetFallDistance();
 	}
 
 	/**
@@ -510,7 +574,7 @@ public final class AirFight {
 					continue;
 				}
 				Vec3 fv = foe.getDeltaMovement();
-				setVelocity(foe, new Vec3(fv.x * 0.4, Math.min(fv.y, dy), fv.z * 0.4));
+				setAirVelocity(foe, new Vec3(fv.x * 0.4, Math.min(fv.y, dy), fv.z * 0.4));
 			}
 		}
 		return false;
@@ -594,6 +658,9 @@ public final class AirFight {
 		if (swing != null && swing.move == swing.style.plunge) {
 			swing.recover(false);
 		}
+		for (var listener : PLUNGE_LANDED) {
+			listener.accept(player);
+		}
 		return hits > 0;
 	}
 
@@ -613,15 +680,15 @@ public final class AirFight {
 			}
 			long now = level.getGameTime();
 			long age = now - track.startTick;
-			if (age > LAUNCH_MEMORY_TICKS || age > 3 && target.onGround()) {
+			if (age > LAUNCH_MEMORY_TICKS || age > 4 && target.onGround() && target.getDeltaMovement().y <= 0.05) {
 				target.removeAttached(STEPPABLE);
 				target.removeAttached(HANG_BY);
 				it.remove();
 				continue;
 			}
 			ServerPlayer attacker = server.getPlayerList().getPlayer(track.attacker);
-			// Apex hang: hold the foe briefly near the top of a launch or juggle so follow-ups connect cleanly.
-			if (!KitchenCompat.limpMob(target) && age >= 3 && !target.onGround()) {
+			// Apex hang: hold the foe briefly near the top of a launch or juggle so follow-ups and Enemy Steps connect cleanly.
+			if (age >= 3 && !target.onGround()) {
 				Vec3 v = target.getDeltaMovement();
 				if (track.hangUntil == 0 && v.y <= 0.05) {
 					track.hangUntil = now + HANG_TICKS;
@@ -630,14 +697,14 @@ public final class AirFight {
 					}
 				}
 				if (track.hangUntil > now) {
-					setVelocity(target, new Vec3(v.x * 0.85, Math.max(v.y, -0.02), v.z * 0.85));
+					setAirVelocity(target, new Vec3(v.x * 0.85, Math.max(v.y, -0.02), v.z * 0.85));
 					continue;
 				} else if (track.hangUntil > 0) {
 					target.removeAttached(HANG_BY);
 				}
 			}
-			// Rising spacing: keep launched foes 2.4–3.0 blocks in front of the rising attacker.
-			if (track.risingFollow && track.juggles == 0 && age < RISING_TRACK_TICKS && !KitchenCompat.limpMob(target)) {
+			// Rising spacing: keep launched foes 2.4–3.0 blocks in front of the rising attacker (including Kitchen-ragdolled mobs).
+			if (track.risingFollow && track.juggles == 0 && age < RISING_TRACK_TICKS) {
 				if (attacker != null && attacker.level() == level && !attacker.onGround() && !target.onGround()
 					&& target.distanceToSqr(attacker) < 25.0 && attacker.hasLineOfSight(target)) {
 					Vec3 gap = target.position().subtract(attacker.position()).multiply(1.0, 0.0, 1.0);
@@ -651,7 +718,7 @@ public final class AirFight {
 						if (Math.abs(heightError) > 0.25) {
 							adjusted = new Vec3(adjusted.x, adjusted.y + Mth.clamp(heightError * 0.12, -0.1, 0.15), adjusted.z);
 						}
-						setVelocity(target, adjusted);
+						setAirVelocity(target, adjusted);
 					}
 				}
 			}
@@ -701,6 +768,16 @@ public final class AirFight {
 		}
 		setVelocity(target, velocity);
 		return false;
+	}
+
+	/** Sets an airborne foe's velocity, steering Kitchen's live ragdoll directly when the mob is limp. */
+	private static void setAirVelocity(LivingEntity entity, Vec3 velocity) {
+		if (entity instanceof Mob mob && KitchenCompat.setLimpSpeed(mob, velocity.x, velocity.y, velocity.z)) {
+			entity.needsSync = true;
+			entity.syncVelocity = true;
+			return;
+		}
+		setVelocity(entity, velocity);
 	}
 
 	private static void setVelocity(LivingEntity entity, Vec3 velocity) {

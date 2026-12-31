@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.world.animals.Crow;
+import com.jaymoskingdoms.world.animals.FieldCrows;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -243,7 +245,7 @@ public final class KarmaMarks {
 	}
 
 	/** (Crow) Whether {@code crow} still has someone to shadow: in reach, by day, their blood at its stage still. */
-	static boolean keeps(ServerLevel level, Crow crow) {
+	public static boolean keeps(ServerLevel level, Crow crow) {
 		UUID id = crow.shadowing();
 		Player p = id == null ? null : level.getPlayerByUUID(id);
 		return p != null && p.isAlive() && !p.isSpectator() && crow.distanceTo(p) < CROW_REACH && FieldCrows.daylight(level)

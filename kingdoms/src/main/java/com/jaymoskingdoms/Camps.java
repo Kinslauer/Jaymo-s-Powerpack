@@ -276,15 +276,15 @@ public final class Camps {
 		return data == null ? BARBARIAN : data.kind();
 	}
 
-	static boolean illager(MinecraftServer server, int id) {
+	public static boolean illager(MinecraftServer server, int id) {
 		return IllagerCamps.KIND.equals(kind(server, id));
 	}
 
-	static boolean goblin(MinecraftServer server, int id) {
+	public static boolean goblin(MinecraftServer server, int id) {
 		return GoblinVillages.KIND.equals(kind(server, id));
 	}
 
-	static boolean orc(MinecraftServer server, int id) {
+	public static boolean orc(MinecraftServer server, int id) {
 		return OrcCamps.KIND.equals(kind(server, id));
 	}
 

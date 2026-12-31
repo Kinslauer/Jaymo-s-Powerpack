@@ -50,9 +50,9 @@ import org.jspecify.annotations.Nullable;
  * he's never heard of any den, and the guard has ({@link Underworld#crackDown}); while the watch cracks down he leads
  * nobody. Come evening he walks home himself.
  */
-final class Bookies {
+public final class Bookies {
 	/** The bookie (scoreboard tag). */
-	static final String TAG = "jaymoskingdoms.bookie";
+	public static final String TAG = "jaymoskingdoms.bookie";
 	/** A bet is placed within this of a bookie. */
 	static final double REACH = 6.0;
 	/** War odds: the chance given each side is its share of the armies squeezed into this range; the house keeps {@link FightPit#HOUSE}. */

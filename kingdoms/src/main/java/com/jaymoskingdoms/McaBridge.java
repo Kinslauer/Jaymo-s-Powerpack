@@ -1,5 +1,8 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.changelings.Doubles;
+import com.jaymoskingdoms.night.undead.Thralls;
+import com.jaymoskingdoms.night.vampires.NightbornBlood;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -54,7 +57,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /** The half of {@link McaCompat} that names MCA's classes: only called while MCA is loaded. */
-final class McaBridge {
+public final class McaBridge {
 	/** An MCA village counts as a faction's when its border (plus this) takes in the faction's seat. */
 	static final int SEAT_MARGIN = 32;
 	/** (0.7.397) Lines an outlaw opens their menu with ({@link #outlawOpening}). */
@@ -752,7 +755,7 @@ final class McaBridge {
 	}
 
 	/** {@code villager} is put in the clothes they should be in now ({@link Uniforms#fit}), their blood just settled. */
-	static void dress(LivingEntity villager) {
+	public static void dress(LivingEntity villager) {
 		if (villager instanceof VillagerEntityMCA v) {
 			Uniforms.fit(v);
 		}
@@ -1707,7 +1710,7 @@ final class McaBridge {
 	}
 
 	/** {@link CordonMen#make}, {@link Unlit#make}: a grown MCA guard of no realm at {@code at}, already in the world, or null. */
-	static @Nullable Villager cordonGuard(ServerLevel level, Vec3 at) {
+	public static @Nullable Villager cordonGuard(ServerLevel level, Vec3 at) {
 		VillagerEntityMCA v = VillagerFactory.newVillager(level).withPosition(at).withAge(0).withProfession(ProfessionsMCA.GUARD)
 			.spawn(EntitySpawnReason.EVENT);
 		if (v != null) {
@@ -1728,7 +1731,7 @@ final class McaBridge {
 		return true;
 	}
 
-	static void arm(LivingEntity villager, EquipmentSlot slot, net.minecraft.world.item.ItemStack stack) {
+	public static void arm(LivingEntity villager, EquipmentSlot slot, net.minecraft.world.item.ItemStack stack) {
 		villager.setItemSlot(slot, stack.copy());
 		if (villager instanceof VillagerEntityMCA v && slot != EquipmentSlot.OFFHAND) {
 			v.getInventory().addItem(stack.copy());
@@ -3100,6 +3103,36 @@ final class McaBridge {
 		RpgKit.robe(villager);
 		villager.setHomeTo(villager.blockPosition(), Hermits.HOME_RADIUS);
 		Hermits.settled(level, villager);
+	}
+
+	/**
+	 * {@link HermitCaller}: a grown villager at {@code at} who's a hermit wizard, out of MCA's family tree, tagged {@code tag}, keeping within {@code
+	 * radius} of {@code home}; {@code where} they live is up in the air (0), at sea (1) or in an oak (2). {@code known} hears who they are before
+	 * they're in the world.
+	 */
+	static @Nullable PathfinderMob visitingHermit(ServerLevel level, Vec3 at, BlockPos home, int radius, int where, String tag, java.util.function.Consumer<java.util.UUID> known) {
+		VillagerEntityMCA villager = VillagerFactory.newVillager(level).withPosition(at).withAge(0).withGender(level.getRandom().nextBoolean() ? Gender.FEMALE : Gender.MALE)
+			.withProfession(Professions.WIZARD).build(EntitySpawnReason.EVENT);
+		if (villager == null) {
+			return null;
+		}
+		villager.snapTo(at.x, at.y, at.z, level.getRandom().nextFloat() * 360.0F, 0.0F);
+		villager.addTag(tag);
+		if (where > 0) {
+			villager.addTag(where == 1 ? Hermits.SEA_HERMIT : Hermits.OAK_HERMIT);
+		}
+		known.accept(villager.getUUID());
+		if (!level.addFreshEntity(villager)) {
+			return null;
+		}
+		FamilyTree.get(level).remove(villager.getUUID());
+		worker(villager).enlist(Sorcery.WIZARD, Hermits.FACTION);
+		villager.setItemSlot(EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(Arcana.WIZARD_STAFF));
+		villager.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+		RpgKit.robe(villager);
+		villager.setHomeTo(home, radius);
+		villager.setPersistenceRequired();
+		return villager;
 	}
 
 	/** The eldest of {@code f}'s villagers who is an elder, isn't its ruler, nor at work, nor a guard or anything MCA keeps; or null. */
