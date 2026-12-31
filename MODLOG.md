@@ -22487,3 +22487,19 @@ Andy's Pangaea picks, 2026-12-31.
 - **A pistol in each hand**: you now see both in first person. The left one has its own arm, and kicks and flashes by itself when it fires. (`TwinGunsView`, `TaczTwinDisplayMixin`, `TaczTwinViewMixin`, `TaczTwinLeftArmMixin`.)
 - **Fixed**: the old guns' shots, and lead stuck in a wall or a body, were purple and black (they asked for a white texture the game doesn't have). The sigil wreaths and suits, and the doors between worlds, asked for the same one.
 - **Fixed**: your own shot no longer fills the view for a moment as it leaves the barrel.
+
+## 0.41.78 (2026-12-31): Rivers and mountain lakes keep their water (#4583)
+
+- **Rivers and lakes above the sea stay full.** They used to run dry over their first step within minutes of somebody
+  coming near. They pour over their steps now, fill up again after a bucket, and half-dry stretches in worlds you already have
+  fill back up as their water moves (a stretch that is bone dry stays dry). (Dynamic Waters port 13.1.1-26.3-jaymo.3: `RiverHold`.)
+- **Dig into a bank and the water comes out**, up to 128 blocks of it, so ditches and moats still fill.
+- **Lakes don't end in a straight wall of water any more.** Where a cave had opened the ground across a chunk border, the
+  lake had no bank there. New land only: lakes already cut square stay as they are. (`CoarseHeightField.trueSurfaceAt`.)
+- Game tests for both, run on every PR that changes the port. Built; not played.
+
+## 0.41.79 (2026-12-31): AirFight enemy step & air tracking with Kitchen ragdolls and web launchers (#4591)
+
+- **AirFight + Kitchen ragdolls** (`AirFight`, `KitchenCompat`): Kitchen-ragdolled launched mobs now keep apex hang, rising spacing, enemy-step dip, and plunge drag via `KitchenCompat.setLimpSpeed` instead of being skipped or losing `STEPPABLE` after 3 ticks.
+- **Web launcher integration** (`WebLead`, `WebRisingKick`, `AirFight.markLaunched`): foes yanked up (`Sneak+B`), pulled up mid-air (`B`), or launched by Web Rising Drop Kick now immediately enter `AirFight` launch tracking so Enemy Step, aerial juggles, and Plunge Slam chain cleanly off them.
+- Built and verified in-game on Steam Deck (`film1` Web Slinger aerial fight).
