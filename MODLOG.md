@@ -22429,3 +22429,9 @@ Andy's Pangaea picks, 2026-12-31.
 - **No more hair spikes** (`ZFighterHair`): a lock that touches an arm or the back only turns aside where it touches, then hangs down again (`HANG`). Before, the push was handed on down the lock, so side locks stood straight out from an arm. Checked in drawings made from the same maths, not in game.
 - **Super 3's crown is a mane** (`tools/zfighter_hair/hair.js`, `ZFighterHairStyles`): the spires on top are gone in all six sets. Rounded tufts now rise off the brow, arch over and overlap down onto the mane, over a domed cap (Andy: "the spikes look too much like spires instead of mounds like a mane"). Each set keeps its own height and width. Super and Super 2 keep their spikes. Seen in drawings, not in game.
 - Built (`compileJava`, `compileClientJava`); not played in-game.
+
+## 0.41.69 (2026-12-31): Something wakes in a crypt, and a ship goes down (#4566)
+
+- From the third night under the Reef King's sky an old tomb may come up near town with a killer in it, wearing the black. He draws the life out of everybody near him in red threads and heals on it, though nobody dies of it. Light on him or a loud noise breaks the threads, and then he can be hurt.
+- On other nights a ship lies off the coast with her lamps lit and his drakes at her masts (Jaymo's Kingdoms has her and her people).
+- For testing: `/blackshell thing tomb`, `/blackshell thing ship`. Built; not played.

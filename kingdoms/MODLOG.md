@@ -32807,3 +32807,9 @@ Andy's Pangaea picks, 2026-12-31, while a world falls on the Overworld.
 - New `BarAbilities` (whose each is, looked at once a second on the server and sent only when it changes; the bar's per-tick check reads that list), `BarKeyDrive`, small splits in `Absorption`, `BloodBlasts`, `StormArts`, `Necromancy`, `Hemomancy`, `Restoration`, `ClassFeatures`, `GreenArts`, `AshRot`, `ArtKeys` and `Spirits`. `tools/gen_bar_abilities.py` writes the spells, icons and words.
 - Game tests cover that each entry has its spell, icon and name, whose they are, that they start hidden, and a press and a hold. Not played. These entries show no cooldown sweep on the slot; a wait is told above the hotbar as on the key.
 - Test only: the pillager that hears a "Hey!" is tested apart from the others now. In this change's first run something of another test's moved the player 25 blocks before the call.
+
+## 0.28.5 (2026-12-31): A ship going down under the Reef King's sky (#4566)
+
+- Some nights a merchantman lies off the coast, filling with water, with people shut in below. Use your hand on one and they come with you: into your boat if there's room, or swimming behind you. On dry land they're safe, and they thank you for it, in the coin of the nearest land.
+- She goes under after four and a half minutes. Nobody drowns: whoever's still aboard is in the water, and at dawn the sea puts anybody left ashore. If his sky breaks first, she stays afloat and she's anybody's.
+- For testing: `/blackshell thing ship` by the sea. Built; not played.
