@@ -1,6 +1,8 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.monsters.GreatLairs;
+import com.jaymoskingdoms.world.hunters.MonsterKinds;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
 import java.util.Map;

@@ -22,7 +22,7 @@ abstract class BlockStateBaseMixin {
 	@ModifyReturnValue(method = "getDestroyProgress", at = @At("RETURN"))
 	private float jaymoskingdoms$locked(float original, Player player, BlockGetter level, BlockPos pos) {
 		// (the ground under a rooted stump, and the stump itself, TreeStump#slowBreak)
-		float progress = com.jaymoskingdoms.TreeStump.slowBreak((BlockState)(Object)this, player, level, pos, original);
+		float progress = com.jaymoskingdoms.world.woodland.TreeStump.slowBreak((BlockState)(Object)this, player, level, pos, original);
 		return Locks.slowBreak((BlockState)(Object)this, player, level, pos, progress);
 	}
 

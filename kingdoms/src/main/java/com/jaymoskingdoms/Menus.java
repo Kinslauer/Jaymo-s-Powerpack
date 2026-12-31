@@ -16,7 +16,7 @@ import net.minecraft.world.entity.LivingEntity;
  * without a screen of its own. One menu is open per player; the next one replaces it, and a pick runs its action only if
  * the speaker is still alive and within {@link #REACH}.
  */
-final class Menus {
+public final class Menus {
 	/** How far the player may step off from the one they are talking to. */
 	static final double REACH = 8.0;
 
@@ -29,18 +29,18 @@ final class Menus {
 	}
 
 	/** A choice: its words, whether it can be picked, and what it does. */
-	record Choice(Component label, boolean enabled, Consumer<ServerPlayer> action) {
-		static Choice of(Component label, Consumer<ServerPlayer> action) {
+	public record Choice(Component label, boolean enabled, Consumer<ServerPlayer> action) {
+		public static Choice of(Component label, Consumer<ServerPlayer> action) {
 			return new Choice(label, true, action);
 		}
 
-		static Choice of(Component label, boolean enabled, Consumer<ServerPlayer> action) {
+		public static Choice of(Component label, boolean enabled, Consumer<ServerPlayer> action) {
 			return new Choice(label, enabled, action);
 		}
 	}
 
 	/** {@code speaker} says {@code words} to {@code player} and offers {@code choices}. */
-	static void ask(ServerPlayer player, LivingEntity speaker, Component words, List<Choice> choices) {
+	public static void ask(ServerPlayer player, LivingEntity speaker, Component words, List<Choice> choices) {
 		ask(player, speaker, Introductions.called(player, speaker), words, choices);
 	}
 

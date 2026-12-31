@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.bosses.Legendary;
 import java.util.List;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;

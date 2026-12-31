@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.monsters;
 
-import com.jaymoskingdoms.ClearCuts;
+import com.jaymoskingdoms.world.woodland.ClearCuts;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;

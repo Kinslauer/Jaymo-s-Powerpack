@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.world.hunters.HunterKit;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -300,7 +301,7 @@ public final class BloodGrab {
 	}
 
 	/** Lets go: {@code toss} throws them if they still live, else they drop where they are. */
-	static void release(ServerPlayer player, boolean toss) {
+	public static void release(ServerPlayer player, boolean toss) {
 		Hold hold = HOLDS.remove(player.getUUID());
 		player.removeAttached(GRABBING);
 		BloodBottling.endHold(player);

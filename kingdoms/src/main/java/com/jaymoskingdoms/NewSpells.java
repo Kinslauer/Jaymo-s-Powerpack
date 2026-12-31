@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.world.animals.Passers;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;

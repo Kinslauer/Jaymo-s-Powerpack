@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.bosses.Legendary;
 import com.jaymoskingdoms.forms.Forms;
 import java.util.ArrayList;
 import java.util.HashMap;

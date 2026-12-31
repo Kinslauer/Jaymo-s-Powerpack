@@ -66,7 +66,7 @@ public final class Crocodiles {
 					}
 					if (!croc.isBaby()) {
 						// (the villagers who see it keep clear, warn the rest and call the guards)
-						com.jaymoskingdoms.CrocWatch.seen(croc);
+						com.jaymoskingdoms.world.animals.CrocWatch.seen(croc);
 					}
 				}
 			}

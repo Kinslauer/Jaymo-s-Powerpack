@@ -195,7 +195,7 @@ public final class Lycans {
 	}
 
 	/** The curse laid on {@code mob}: its beast rolled (the coat by the cold or heat of where they live). */
-	static void curse(ServerLevel level, PathfinderMob mob) {
+	public static void curse(ServerLevel level, PathfinderMob mob) {
 		mob.setAttached(CURSE, roll(level, mob));
 		mob.removeAttached(Vampires.BITTEN);
 		LOADED.put(mob.getUUID(), mob);
@@ -251,7 +251,7 @@ public final class Lycans {
 		return new Curse(coat, scale, build, -1L, 0, false);
 	}
 
-	static void cure(PathfinderMob mob) {
+	public static void cure(PathfinderMob mob) {
 		Werewolf w = BEASTS.get(mob.getUUID());
 		if (w != null) {
 			back(w, false);

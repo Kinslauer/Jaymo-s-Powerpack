@@ -134,7 +134,7 @@ public final class NamedArms {
 			return true;
 		}
 		for (String kind : MAGICAL_KINDS) {
-			if (Boolean.TRUE.equals(KingdomsCompat.call("MonsterKinds", "is", new Class<?>[] {Entity.class, String.class}, Boolean.FALSE, body, kind))) {
+			if (Boolean.TRUE.equals(KingdomsCompat.call("world.hunters.MonsterKinds", "is", new Class<?>[] {Entity.class, String.class}, Boolean.FALSE, body, kind))) {
 				return true;
 			}
 		}

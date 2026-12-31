@@ -8,14 +8,14 @@ import com.geckolib.animation.RawAnimation;
 import com.geckolib.animation.object.PlayState;
 import com.geckolib.util.GeckoLibUtil;
 import com.jaymoskingdoms.Fx;
-import com.jaymoskingdoms.FallingTree;
+import com.jaymoskingdoms.world.woodland.FallingTree;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 
-import com.jaymoskingdoms.Trees;
+import com.jaymoskingdoms.world.woodland.Trees;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -1184,7 +1184,7 @@ public class AetherGiant extends Monster implements GeoEntity {
 			this.bar = new ServerBossEvent(this.getUUID(), this.getDisplayName(), this.element.bar, BossEvent.BossBarOverlay.NOTCHED_10);
 		}
 		this.bar.setProgress(this.getHealth() / this.getMaxHealth());
-		com.jaymoskingdoms.BossBars.show(level, this, this.bar);
+		com.jaymoskingdoms.bosses.BossBars.show(level, this, this.bar);
 	}
 
 	/** Its bar taken from everyone (it died or was unloaded). */

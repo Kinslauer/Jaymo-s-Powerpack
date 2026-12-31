@@ -513,7 +513,7 @@ public final class Economy {
 	}
 
 	/** {@code milli} as a quest's pay: whole emeralds' worth, and the rest in copper bits. */
-	static Quest.Reward pay(long milli, List<String> goods, int hearts, int reputation) {
+	public static Quest.Reward pay(long milli, List<String> goods, int hearts, int reputation) {
 		long m = Math.max(0L, milli);
 		return new Quest.Reward((int)(m / Money.UNIT), goods, java.util.Optional.empty(), java.util.Optional.empty(), hearts, reputation, 0,
 			(int)(m % Money.UNIT / Currency.BIT.base));

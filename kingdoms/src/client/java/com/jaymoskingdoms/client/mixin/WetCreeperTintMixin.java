@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.client.mixin;
 
-import com.jaymoskingdoms.WetCreepers;
+import com.jaymoskingdoms.monsters.WetCreepers;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;

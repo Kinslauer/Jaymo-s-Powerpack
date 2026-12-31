@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.bosses.Knowledge;
 import com.jaymoskingdoms.disasters.Disasters;
 import com.jaymoskingdoms.sailing.Ship;
 import com.mojang.authlib.GameProfile;

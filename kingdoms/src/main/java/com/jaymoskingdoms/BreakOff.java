@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.bosses.Duellists;
 import com.jaymoskingdoms.mixin.MobAccessor;
 import java.util.ArrayList;
 import java.util.Collections;

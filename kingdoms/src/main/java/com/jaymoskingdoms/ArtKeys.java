@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.bosses.Legendary;
 import io.netty.buffer.ByteBuf;
 import java.util.HashMap;
 import java.util.Map;

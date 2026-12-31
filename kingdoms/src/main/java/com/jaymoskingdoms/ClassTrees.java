@@ -1,7 +1,9 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.bosses.Knowledge;
 import com.jaymoskingdoms.trees.TreeLayout;
+import com.jaymoskingdoms.world.hunters.HunterSigns;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.EnumSet;

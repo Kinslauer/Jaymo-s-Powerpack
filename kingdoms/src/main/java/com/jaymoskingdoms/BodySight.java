@@ -19,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
  * off and left in the dark can lie unfound. Used by the townsfolk who cry a body ({@link DeadWord}) and the guards and camp
  * fighters who come to it ({@link BodyFound}).
  */
-final class BodySight {
+public final class BodySight {
 	/** A body in full dark is seen at this share of the reach; in cover and in water at these. */
 	static final double LIGHT_MIN = 0.25, COVER = 0.5, WATER = 0.4;
 	/** The looker's view: the cosine of the half-angle (0: half round them); a body this near is noticed whatever way they face. */
@@ -83,7 +83,7 @@ final class BodySight {
 	}
 
 	/** Whether {@code looker} sees {@code body}, of {@code reach} in good light out in the open. */
-	static boolean sees(ServerLevel level, LivingEntity looker, Entity body, double reach) {
+	public static boolean sees(ServerLevel level, LivingEntity looker, Entity body, double reach) {
 		double d = looker.distanceTo(body);
 		if (d > reach(level, looker, body, reach)) {
 			return false;

@@ -323,21 +323,6 @@ heritage/solmeri: the Solmeri
 	BurntCity CameDown DobsWall GoldenHand HayYard Scourge SolmereConquests SolmereRaidShip SolmereShips SolmeriFlight
 	SolmeriKin SolmeriScouts
 
-world/animals: animals, pets, breeds
-	Allays AnimalBonds AnimalFright AnimalHails AnimalMeet AnimalRules AnimalTowns AnimalYards BigCats BoneCharm Breeds
-	CatKeeping CrocWatch Crow DogTricks Encounters FairyWonder FieldCrows Herds Hounds Mice NaturalistWork Passers Pets
-	RarePets ShyDeer SmallLife StrayLeading Strays Vipers WeatherShelter WildCountry
-
-world/woodland: trees, felling, logs
-	BurningTrees CharredLog ChoppedLog ClearCuts FallingTree FelledCompat Felling GrownTrees LogCarry LogHauls LogHook
-	LooseWood SettledTrees TreeDeeds Trees TreeStrikes TreeStump TrunkRot TrunkSaw Windfall WoodVolume
-
-world/hunters: monster hunters, contracts, bestiary
-	AlchemistJournal Bestiary ChangedHunters ContractLairs Contracts DeadWord GlyphStones GuildHall Herbalists
-	HerbalistWares HunterAdrenaline HunterBlades HunterBow HunterDesigns HunterDread HunterGraves HunterKit HunterLink
-	HunterLodges HunterPack HunterPlaces HunterReflexes HunterRolls HunterSenses HunterSigns HunterStrongSigns
-	HunterWays HuntTalk LodgeArmour MonsterKinds Mutagens MutationGifts ToxinLink
-
 world/structures: generated buildings and dungeons
 	AtiCompounds BuriedRooms CompoundStructure CoveExtras CtovHalls DntBuildings DntMine EpicHuts EpicTowns FarBiomes
 	Foundations Lone MapBuilds Outliers OutlyingDesigns Overgrowth PlacementReasons PoolPick ReadySteadings Ruins Scout
@@ -385,11 +370,6 @@ blossomland: Blossomland, its clans and schools
 	EasternSchools EasternWear GuardianMonks Highwaymen MohkneeBands MohkneeGang MohkneeGear MohkneeTalk
 	MohkneeTravellers OutlawLords RedIronstone RoadRonin Sashimono SwordSchool UnburiedReactions
 
-monsters: monsters, lairs and what they do
-	BeastLairs BurningBeast Feuds FrostArenas GreatLairs ImpWarrens MarkedMonsters MobTweaks MonsterGear MonsterWays
-	MutantRampage MutantTears Sightings Stalkers StarTouched TrollCaves TrollHolds TurnedVillagers VillagerHunters
-	WetCreepers WitchRaids
-
 illagers: illagers, their camps and holds
 	ArenaPosts IllagerBuildings IllagerCamps IllagerCard IllagerHolds IllagerMarks Illagers IllagerSites IllagerTalk
 	IllagerTongue RaiderGear RaiderSitePosts RoadOutposts SitePosts SquadCalls SquadMounts
@@ -400,9 +380,6 @@ journal: journals, books and scraps
 
 equestrian: wagons, stables, cavalry
 	Cabs Carriages Cavalry Drivers Hitching Races Rickshaws StableNet Stables Wagon WagonShade
-
-bosses: bosses and what is known of them
-	BossBars BossMoves BossPosture BossTurns Duellists Knowledge LairBeats LairLand Legendary Rematches
 
 disasters: storms, quakes and relief
 	DisasterMemory DisasterRelief QuakeRescue RustStorms StormCellars StormChasers TornadoMissing

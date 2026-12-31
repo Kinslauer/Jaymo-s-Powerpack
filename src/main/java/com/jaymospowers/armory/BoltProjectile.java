@@ -133,7 +133,7 @@ public class BoltProjectile extends AbstractArrow {
 			}
 			if (bladeOil && this.oil != null && this.getOwner() instanceof ServerPlayer by) {
 				level.sendParticles(ParticleTypes.DAMAGE_INDICATOR, victim.getX(), victim.getY(0.6), victim.getZ(), 3, 0.2, 0.2, 0.2, 0.1);
-				KingdomsCompat.call("Bestiary", "learnFear", new Class<?>[] {ServerPlayer.class, EntityType.class}, null, by, victim.getType());
+				KingdomsCompat.call("world.hunters.Bestiary", "learnFear", new Class<?>[] {ServerPlayer.class, EntityType.class}, null, by, victim.getType());
 			}
 			this.dry();
 		}

@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.bosses.Legendary;
+import com.jaymoskingdoms.world.hunters.MonsterKinds;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;

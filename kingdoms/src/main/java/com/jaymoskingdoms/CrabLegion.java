@@ -1,5 +1,8 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.world.animals.AnimalBonds;
+import com.jaymoskingdoms.world.animals.AnimalTowns;
+import com.jaymoskingdoms.world.animals.WildCountry;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.Comparator;
