@@ -2356,3 +2356,5 @@ The Solmeri keep their own eye on the gold. About one day in eight that one of t
 **The Riftstrider** (new) A Void Arsenal wielder can reach through the pocket for the shape of a step instead of a weapon. They rise as tall as the watchers of the End. Behind each shoulder the way back splits into long black slits with violet edges. Spread wide, those tears carry the wielder through the air. The watchers themselves have no wings.
 
 **The six doors** (new) When an ascended Void Arsenal reaches beyond the pocket, three doors on each shoulder open onto the End. In the Nether, or while following the way home an Emberborn learned there, the doors instead open onto the furnaces below. A master can hold both roads apart for a few heartbeats. Weapons pass through each wing carrying the nature of its far shore.
+
+**What the six doors show** (new) The furnace opens first. Ascension teaches the bearer to draw the deeper dark behind it into the wings. In Convergence the End looks out through every door, through the armor and even through the bearer. The rim of one wing still burns, and its axes carry the furnace with them.

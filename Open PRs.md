@@ -1,20 +1,10 @@
 ---
-updated: 2026-12-31 13:54
+updated: 2026-12-31 14:45
 ---
 # Open PRs
 
-21 open, as of 2026-12-31 13:54. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+16 open, as of 2026-12-31 14:45. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
-
-## [#4524](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4524) Hermits write to you when another world is coming (draft)
-- **Branch:** `claude/sky-watchers-letters` · **Updated:** 2026-12-31 (today)
-- **Checks:** ✅ 9 passed
-- **Agent:** no agent note
-
-## [#4525](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4525) A hermit at your door, violet fires on the islands, and a stargazer nobody believes (draft)
-- **Branch:** `claude/sky-watchers-callers` · **Updated:** 2026-12-31 (today)
-- **Checks:** ✅ 9 passed
-- **Agent:** no agent note
 
 ## [#4535](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4535) The Lantern That Went Out: nights two and three, and a lamp that burns down (draft)
 - **Branch:** `claude/lantern-nights` · **Updated:** 2026-12-31 (today)
@@ -36,23 +26,8 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
-## [#4566](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4566) Something wakes in a crypt, and a ship goes down
-- **Branch:** `claude/reef-crypt-ship` · **Updated:** 2026-12-31 (today)
-- **Checks:** ⏳ 1 of 9 running
-- **Agent:** no agent note
-
 ## [#4568](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4568) Give all five Bio-built lines distinct forms and signature abilities (draft)
 - **Branch:** `codex/biobuilt-vault-upgrade` · **Updated:** 2026-12-31 (today)
-- **Checks:** ✅ 9 passed
-- **Agent:** no agent note
-
-## [#4569](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4569) Kingdoms: arm a town's prisoners, or wake the deep, under the Reef King's sky
-- **Branch:** `claude/reef-jail-deep` · **Updated:** 2026-12-31 (today)
-- **Checks:** ✅ 9 passed
-- **Agent:** no agent note
-
-## [#4570](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4570) The black gets into the Nether, and the Master of the Abyss offers a truce
-- **Branch:** `claude/reef-nether-truce` · **Updated:** 2026-12-31 (today)
 - **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
@@ -106,12 +81,12 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
-## [#4586](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4586) Arsenal & Darktide: stylish combat moves, invisible Flourish aura, Riftstrider Overdrive, Void guns, and Stillness
-- **Branch:** `arsenal-darktide-stylish` · **Updated:** 2026-12-31 (today)
-- **Checks:** ✅ 9 passed
+## [#4588](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4588) Kingdoms tidy-up 1: animals, woods, hunters, monsters and bosses get their own folders (draft)
+- **Branch:** `claude/kingdoms-move-1` · **Updated:** 2026-12-31 (today)
+- **Checks:** ⏳ 7 of 7 running
 - **Agent:** no agent note
 
 ## Work with no PR
 
-- `claude/spared-look`, **no PR**, 14 commits, last 42 h ago by Claude: scratch: what keeps the stand-in safe
-- `claude/past-days-look`, **no PR**, 6 commits, last 45 h ago by Claude: Look probe: what the workers are at (never merge)
+- `claude/spared-look`, **no PR**, 14 commits, last 43 h ago by Claude: scratch: what keeps the stand-in safe
+- `claude/past-days-look`, **no PR**, 6 commits, last 46 h ago by Claude: Look probe: what the workers are at (never merge)
