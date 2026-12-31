@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Arsenal;
+import com.jaymoskingdoms.fight.tactics.DualBlades;
 import com.jaymoskingdoms.world.animals.Allays;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -101,7 +103,7 @@ import org.jspecify.annotations.Nullable;
 public final class IllagerSites {
 	static final String PREFIX = "illager_sites/";
 	/** {@link Camps.CampData#kind} of a bandit hold and of a smugglers' den. */
-	static final String BANDIT = "bandit", SMUGGLER = "smuggler";
+	public static final String BANDIT = "bandit", SMUGGLER = "smuggler";
 	/** The peaceful folk's roles (MCA villagers of no settlement). */
 	public static final int MONK = 110, PRIOR = 111, HERBALIST = 112, RECLUSE = 113;
 	/** On a smugglers' fence; on a realm's soldier holding a tower. */

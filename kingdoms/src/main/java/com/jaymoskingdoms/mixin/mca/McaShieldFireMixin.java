@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.mixin.mca;
 
-import com.jaymoskingdoms.MobAmmo;
-import com.jaymoskingdoms.MobShields;
+import com.jaymoskingdoms.fight.tactics.MobAmmo;
+import com.jaymoskingdoms.fight.tactics.MobShields;
 import net.conczin.mca.entity.VillagerEntityMCA;
 import net.conczin.mca.entity.ai.RangedWeaponHelper;
 import net.minecraft.world.InteractionHand;

@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Sidearms;
 import com.jaymoskingdoms.sailing.Ship;
 import com.jaymoskingdoms.sailing.ShipCannonBlock;
 import java.util.HashMap;

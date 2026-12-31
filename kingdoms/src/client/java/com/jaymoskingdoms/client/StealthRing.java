@@ -1,9 +1,9 @@
 package com.jaymoskingdoms.client;
 
-import com.jaymoskingdoms.Noticers;
+import com.jaymoskingdoms.fight.stealth.Noticers;
 import com.jaymoskingdoms.Pickpocket;
 import com.jaymoskingdoms.PowersCompat;
-import com.jaymoskingdoms.Senses;
+import com.jaymoskingdoms.fight.stealth.Senses;
 import com.jaymoskingdoms.client.hud.HudZones;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;

@@ -47,7 +47,7 @@ public final class ThoughtBubblesClient {
 	 */
 	private static final Map<Integer, Entry> FELT = new HashMap<>();
 	/**
-	 * (Andy's picks h2, h3, 2026-12-18) The ids of those this player is fighting ({@link com.jaymoskingdoms.FightFoes}): no
+	 * (Andy's picks h2, h3, 2026-12-18) The ids of those this player is fighting ({@link com.jaymoskingdoms.fight.tactics.FightFoes}): no
 	 * bubble of any kind over them, so nothing sits over your target.
 	 */
 	private static java.util.Set<Integer> foes = java.util.Set.of();
@@ -126,7 +126,7 @@ public final class ThoughtBubblesClient {
 				ACTIVE.put(payload.entityId(), new Entry(payload.icon(), now, payload.ticks(), payload.item()));
 			}
 		});
-		ClientPlayNetworking.registerGlobalReceiver(com.jaymoskingdoms.FightFoes.Foes.TYPE,
+		ClientPlayNetworking.registerGlobalReceiver(com.jaymoskingdoms.fight.tactics.FightFoes.Foes.TYPE,
 			(payload, context) -> foes = java.util.Set.copyOf(payload.ids()));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			ACTIVE.clear();

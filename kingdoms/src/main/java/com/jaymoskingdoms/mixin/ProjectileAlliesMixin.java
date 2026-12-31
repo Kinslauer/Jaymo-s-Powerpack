@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin;
 
-import com.jaymoskingdoms.Formations;
+import com.jaymoskingdoms.fight.tactics.Formations;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.Projectile;
 import org.spongepowered.asm.mixin.Mixin;

@@ -2,7 +2,7 @@ package com.jaymoskingdoms.nether;
 
 import com.jaymoskingdoms.bosses.BossBars;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.MobCombat;
+import com.jaymoskingdoms.fight.tactics.MobCombat;
 import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.Stacked;
 import com.mojang.brigadier.context.CommandContext;

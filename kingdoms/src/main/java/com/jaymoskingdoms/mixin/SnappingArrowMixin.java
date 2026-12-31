@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin;
 
-import com.jaymoskingdoms.MobAmmo;
+import com.jaymoskingdoms.fight.tactics.MobAmmo;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import org.spongepowered.asm.mixin.Mixin;

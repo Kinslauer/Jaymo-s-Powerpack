@@ -9,12 +9,12 @@ import org.jspecify.annotations.Nullable;
  * the air each tick, for {@link ShieldSense}'s look ahead at a shot in flight. This names WeaponMod's classes, so it's only
  * touched while {@link Javelins#WEAPONMOD_LOADED}.
  */
-final class WeaponModFlight {
+public final class WeaponModFlight {
 	private WeaponModFlight() {
 	}
 
 	/** {@code shot}'s air drag (its speed is multiplied by this each tick), or null if it isn't one of WeaponMod's. */
-	static @Nullable Float drag(Entity shot) {
+	public static @Nullable Float drag(Entity shot) {
 		return shot instanceof EntityProjectile<?> projectile && !shot.isInWater() ? projectile.getAirResistance() : null;
 	}
 }

@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.creatures;
 
-import com.jaymoskingdoms.FindAWay;
+import com.jaymoskingdoms.fight.tactics.FindAWay;
 import com.jaymoskingdoms.InBalming;
 import com.jaymoskingdoms.OgreHolds;
 import com.jaymoskingdoms.PowersCompat;

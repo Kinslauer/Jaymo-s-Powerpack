@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.world.hunters.DeadWord;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -330,7 +331,7 @@ public final class Bearers {
 	}
 
 	/** {@code mob} is busy carrying the dead or mourning them. */
-	static boolean busy(Entity mob) {
+	public static boolean busy(Entity mob) {
 		return DUTIES.containsKey(mob.getUUID()) || MOURNERS.containsKey(mob.getUUID()) || RoyalRemains.busy(mob);
 	}
 

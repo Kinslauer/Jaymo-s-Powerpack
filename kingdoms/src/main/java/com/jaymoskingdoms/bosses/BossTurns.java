@@ -4,7 +4,7 @@ import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.Folk;
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.MobCombat;
+import com.jaymoskingdoms.fight.tactics.MobCombat;
 import com.jaymoskingdoms.OgreHolds;
 import com.jaymoskingdoms.PatronChampion;
 import com.jaymoskingdoms.PowersCompat;

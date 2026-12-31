@@ -517,7 +517,7 @@ public final class McaCompat {
 	}
 
 	/** Clears MCA's cached guard enemy memory so a dropped target isn't immediately re-acquired. */
-	static void clearGuardEnemy(Villager v) {
+	public static void clearGuardEnemy(Villager v) {
 		if (LOADED) {
 			McaBridge.clearGuardEnemy(v);
 		}

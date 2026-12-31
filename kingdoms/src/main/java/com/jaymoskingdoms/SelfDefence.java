@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.night.changelings.ChangelingLures;
 import com.jaymoskingdoms.night.undead.HollowCaptains;
 import com.jaymoskingdoms.night.vampires.VampirePlayers;

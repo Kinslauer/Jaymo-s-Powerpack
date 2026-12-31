@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.Lean;
+import com.jaymoskingdoms.fight.stealth.Lean;
 import com.jaymoskingdoms.PowersCompat;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;

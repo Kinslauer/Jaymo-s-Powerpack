@@ -44,7 +44,7 @@ import org.jspecify.annotations.Nullable;
  * coachmen drafts, and a desert realm's riders desert horses; a wealthy desert realm keeps {@link #ELEPHANTS_ARID}
  * war elephant ridden by one of its guards.
  */
-final class Cavalry {
+public final class Cavalry {
 	/** Every this many ticks each realm's horses are seen to. */
 	static final int CHECK_TICKS = 300;
 	/** Mounted guards about the town: a prosperous realm's, a wealthy one's; a wealthy realm's mounted archers. */
@@ -103,7 +103,7 @@ final class Cavalry {
 		return e != null && e.getVehicle() instanceof AbstractHorse horse ? horse : null;
 	}
 
-	static boolean mounted(Entity folk) {
+	public static boolean mounted(Entity folk) {
 		return horse(folk) != null;
 	}
 

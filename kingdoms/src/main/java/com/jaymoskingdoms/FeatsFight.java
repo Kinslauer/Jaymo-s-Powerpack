@@ -3,6 +3,7 @@ package com.jaymoskingdoms;
 import com.jaymoskingdoms.Feats.Feat;
 import com.jaymoskingdoms.fight.combat.CombatArts;
 import com.jaymoskingdoms.fight.combat.Opportunity;
+import com.jaymoskingdoms.fight.tactics.Blows;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;

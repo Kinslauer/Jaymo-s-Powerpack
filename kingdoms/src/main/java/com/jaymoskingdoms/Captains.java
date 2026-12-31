@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.fight.combat.Will;
+import com.jaymoskingdoms.fight.stealth.Senses;
 import com.jaymoskingdoms.night.undead.HollowCaptains;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;

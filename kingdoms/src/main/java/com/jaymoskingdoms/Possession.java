@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Callouts;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.night.vampires.VampirePlayers;
 import com.jaymoskingdoms.night.vampires.Vampires;
 import com.mojang.serialization.Codec;
@@ -115,7 +117,7 @@ public final class Possession {
 	}
 
 	/** (Comrades.side) the side a held one fights for, or null. */
-	static @Nullable String side(Entity e) {
+	public static @Nullable String side(Entity e) {
 		Held h = e.getAttached(HELD);
 		return h == null ? null : h.side();
 	}

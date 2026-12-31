@@ -3,6 +3,7 @@ package com.jaymoskingdoms;
 import com.jaymoskingdoms.FieldBattles.Battle;
 import com.jaymoskingdoms.FieldBattles.Host;
 import com.jaymoskingdoms.WarData.War;
+import com.jaymoskingdoms.fight.tactics.Formations;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;

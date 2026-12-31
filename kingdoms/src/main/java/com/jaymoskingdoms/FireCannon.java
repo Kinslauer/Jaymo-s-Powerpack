@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.MobAmmo;
+import com.jaymoskingdoms.fight.tactics.MobCombat;
 import com.jaymoskingdoms.nether.AvatarCamps;
 import java.util.Iterator;
 import java.util.List;

@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.spirits.FolkSpirits;
 import com.jaymoskingdoms.spirits.SpiritBarrage;
 import com.jaymoskingdoms.spirits.SpiritStance;

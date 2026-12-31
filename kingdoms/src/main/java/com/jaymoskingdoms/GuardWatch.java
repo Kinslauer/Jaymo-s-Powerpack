@@ -1,5 +1,13 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.stealth.Footsteps;
+import com.jaymoskingdoms.fight.stealth.Looks;
+import com.jaymoskingdoms.fight.stealth.NpcEyes;
+import com.jaymoskingdoms.fight.stealth.OnEdge;
+import com.jaymoskingdoms.fight.stealth.Senses;
+import com.jaymoskingdoms.fight.stealth.SpottedWord;
+import com.jaymoskingdoms.fight.stealth.Watchfulness;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.monsters.MonsterWays;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -60,7 +68,7 @@ public final class GuardWatch {
 	/** Suspicion lost each check without a glimpse. */
 	static final float FADE = 0.01F;
 	/** It stops and looks at this much suspicion, and goes to look at this much. */
-	static final float HEED = 0.25F, INVESTIGATE = 0.6F;
+	public static final float HEED = 0.25F, INVESTIGATE = 0.6F;
 	/** A new glimpse this far (blocks) from the spot it's heading for sends it to the new spot. */
 	static final double RESPOT = 3.0;
 	/** How long (ticks) it looks a player over once found, and how long it doesn't suspect them again. */
@@ -94,7 +102,7 @@ public final class GuardWatch {
 	 * assassins), the illagers, piglins and the villagers who guard or carry a weapon. Monsters keep the simpler way (seen
 	 * or not).
 	 */
-	static boolean person(Mob mob) {
+	public static boolean person(Mob mob) {
 		if (Footsteps.guard(mob) || Outlaws.is(mob) || mob instanceof AbstractIllager || mob instanceof AbstractPiglin) {
 			return true;
 		}
@@ -105,7 +113,7 @@ public final class GuardWatch {
 	}
 
 	/** A person who fights ({@link #person}) keeping watch now: awake (not dozing at a post either), up, after no one and not in the middle of an arrest. */
-	static boolean watching(Mob mob) {
+	public static boolean watching(Mob mob) {
 		// ((Andy's camp posts pick p5) nor asleep or dozing at a camp's night or post: CampNights, CampPosts)
 		return person(mob) && mob.isAlive() && !mob.isNoAi() && !mob.isSleeping() && !mob.isBaby() && !Downed.isDowned(mob)
 			&& Comrades.target(mob) == null && !Arrests.busy(mob) && !CampNights.asleep(mob);
@@ -219,7 +227,7 @@ public final class GuardWatch {
 	}
 
 	/** From {@link Footsteps#heard}: {@code guard} heard {@code player}'s noise at {@code at}, {@code loudness} of {@code reach} left. */
-	static void heard(Mob guard, @Nullable ServerPlayer player, Vec3 at, double reach, double loudness) {
+	public static void heard(Mob guard, @Nullable ServerPlayer player, Vec3 at, double reach, double loudness) {
 		if (player == null || !suspectable(player) || !watching(guard) || reach <= 0.0) {
 			return;
 		}
@@ -308,7 +316,7 @@ public final class GuardWatch {
 	 * (Andy's stealth pick m1) {@code guard} came upon {@code player} searching for them ({@link SearchPlans}): found, as if it
 	 * had seen them properly.
 	 */
-	static void see(Mob guard, ServerPlayer player) {
+	public static void see(Mob guard, ServerPlayer player) {
 		long now = guard.level().getGameTime();
 		Suspect s = WATCH.computeIfAbsent(guard, g -> new HashMap<>()).computeIfAbsent(player.getUUID(), u -> new Suspect());
 		found(guard, player, s, now);
@@ -332,7 +340,7 @@ public final class GuardWatch {
 	}
 
 	/** Whether {@code guard} is looking over someone it just found ({@link #FOUND_LOOK}). */
-	static boolean lookingOver(Mob guard) {
+	public static boolean lookingOver(Mob guard) {
 		Map<UUID, Suspect> suspects = WATCH.get(guard);
 		if (suspects == null) {
 			return false;

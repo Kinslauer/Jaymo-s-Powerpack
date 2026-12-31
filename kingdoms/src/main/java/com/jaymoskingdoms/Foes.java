@@ -4,6 +4,7 @@ import com.jaymoskingdoms.PeopleLedger.Person;
 import com.jaymoskingdoms.PeopleLedger.Tie;
 import com.jaymoskingdoms.Temperaments.Temperament;
 import com.jaymoskingdoms.fight.combat.BladeClash;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;

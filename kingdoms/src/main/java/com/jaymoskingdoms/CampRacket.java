@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.fight.combat.Dread;
+import com.jaymoskingdoms.fight.stealth.Hearing;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;

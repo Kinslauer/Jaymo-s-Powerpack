@@ -5,7 +5,7 @@ import com.jaymoskingdoms.Frights;
 import com.jaymoskingdoms.Levelled;
 import com.jaymoskingdoms.McaCompat;
 import com.jaymoskingdoms.PowersCompat;
-import com.jaymoskingdoms.Senses;
+import com.jaymoskingdoms.fight.stealth.Senses;
 import com.jaymoskingdoms.Speech;
 import com.jaymoskingdoms.Worker;
 import java.util.HashMap;

@@ -1,13 +1,13 @@
 package com.jaymoskingdoms.monsters;
 
 import com.jaymoskingdoms.night.undead.Awareness;
-import com.jaymoskingdoms.Hearing;
+import com.jaymoskingdoms.fight.stealth.Hearing;
 import com.jaymoskingdoms.Heritage;
 import com.jaymoskingdoms.Identities;
 import com.jaymoskingdoms.KitchenCompat;
 import com.jaymoskingdoms.Loaded;
-import com.jaymoskingdoms.ScentTrails;
-import com.jaymoskingdoms.Senses;
+import com.jaymoskingdoms.fight.stealth.ScentTrails;
+import com.jaymoskingdoms.fight.stealth.Senses;
 import com.jaymoskingdoms.night.vampires.Vampires;
 import com.jaymoskingdoms.blossomland.Unburied;
 import com.jaymoskingdoms.creatures.Shadow;

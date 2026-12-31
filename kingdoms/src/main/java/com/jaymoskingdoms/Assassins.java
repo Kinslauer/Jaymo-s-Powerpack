@@ -1,5 +1,9 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.stealth.HiddenBlade;
+import com.jaymoskingdoms.fight.tactics.Arsenal;
+import com.jaymoskingdoms.fight.tactics.DualBlades;
+import com.jaymoskingdoms.fight.tactics.FanOfKnives;
 import com.jaymoskingdoms.money.Money;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -881,7 +885,7 @@ public final class Assassins {
 	}
 
 	/** (0.7.295) {@code e} is an assassin with his cloak off (one the guards may know for what he is). */
-	static boolean revealed(Entity e) {
+	public static boolean revealed(Entity e) {
 		Plot p = is(e) ? PLOTS.get(e.getUUID()) : null;
 		return p != null && p.stage != Stage.STALK;
 	}

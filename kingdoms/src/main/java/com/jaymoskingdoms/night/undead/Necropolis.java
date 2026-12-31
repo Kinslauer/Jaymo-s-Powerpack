@@ -4,7 +4,7 @@ import com.jaymoskingdoms.Factions;
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Loaded;
-import com.jaymoskingdoms.Notice;
+import com.jaymoskingdoms.fight.stealth.Notice;
 import com.jaymoskingdoms.Research;
 import com.jaymoskingdoms.Speech;
 import com.jaymoskingdoms.bosses.BossMoves;

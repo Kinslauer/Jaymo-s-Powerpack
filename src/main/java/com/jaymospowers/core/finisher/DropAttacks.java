@@ -66,7 +66,7 @@ public final class DropAttacks {
 		Method drop = null;
 		if (FabricLoader.getInstance().isModLoaded("jaymoskingdoms")) {
 			try {
-				drop = Class.forName("com.jaymoskingdoms.HiddenBlade").getMethod("drop", ServerPlayer.class, LivingEntity.class);
+				drop = Class.forName("com.jaymoskingdoms.fight.stealth.HiddenBlade").getMethod("drop", ServerPlayer.class, LivingEntity.class);
 			} catch (ReflectiveOperationException | LinkageError e) {
 				drop = null;
 			}

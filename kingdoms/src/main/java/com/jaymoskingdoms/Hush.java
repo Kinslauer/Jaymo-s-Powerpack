@@ -43,7 +43,7 @@ public final class Hush {
 	}
 
 	/** {@code player} shushed: their companions near crouch and go quiet. */
-	static void shushed(ServerPlayer player) {
+	public static void shushed(ServerPlayer player) {
 		ServerLevel level = player.level();
 		long until = level.getGameTime() + TICKS;
 		for (Villager v : level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(RANGE),

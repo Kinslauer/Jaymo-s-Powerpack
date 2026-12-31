@@ -12,7 +12,7 @@ import com.jaymoskingdoms.Mangonel;
 import com.jaymoskingdoms.MaxWorld;
 import com.jaymoskingdoms.Moons;
 import com.jaymoskingdoms.RaiderGear;
-import com.jaymoskingdoms.Senses;
+import com.jaymoskingdoms.fight.stealth.Senses;
 import com.jaymoskingdoms.SquadCalls;
 import com.jaymoskingdoms.SquadMounts;
 import com.jaymoskingdoms.WorldTiers;

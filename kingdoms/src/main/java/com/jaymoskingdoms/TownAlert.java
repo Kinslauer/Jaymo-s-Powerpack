@@ -1,5 +1,10 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.stealth.Footsteps;
+import com.jaymoskingdoms.fight.stealth.SearchPlans;
+import com.jaymoskingdoms.fight.stealth.Senses;
+import com.jaymoskingdoms.fight.stealth.StealthTiers;
+import com.jaymoskingdoms.fight.stealth.Wariness;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -148,7 +153,7 @@ public final class TownAlert {
 	}
 
 	/** How much further {@code looker} sees: {@link #SIGHT} for a guard of a town on alert. */
-	static double sight(Mob looker) {
+	public static double sight(Mob looker) {
 		return looker instanceof Worker w && w.factionId() >= 0 && looker.level() instanceof ServerLevel level && Footsteps.guard(looker) && on(level, w.factionId())
 			? SIGHT : 1.0;
 	}

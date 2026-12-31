@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.fight.pathing;
 
-import com.jaymoskingdoms.FightSkill;
-import com.jaymoskingdoms.FightStances;
+import com.jaymoskingdoms.fight.tactics.FightSkill;
+import com.jaymoskingdoms.fight.tactics.FightStances;
 import com.jaymoskingdoms.JaymosKingdoms;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;

@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Callouts;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.Map;
@@ -68,7 +70,7 @@ public final class Gestures {
 	}
 
 	/** (Comrades) {@code m} has picked {@code foe}: it points first. */
-	static void point(Mob m, LivingEntity foe) {
+	public static void point(Mob m, LivingEntity foe) {
 		if (!(m.level() instanceof ServerLevel level)) {
 			return;
 		}
@@ -85,7 +87,7 @@ public final class Gestures {
 	}
 
 	/** (Comrades) the fight's over and {@code m} is still standing: it takes the win its way. */
-	static void won(Mob m) {
+	public static void won(Mob m) {
 		if (!(m.level() instanceof ServerLevel level) || !Temperaments.humanoid(m)) {
 			return;
 		}

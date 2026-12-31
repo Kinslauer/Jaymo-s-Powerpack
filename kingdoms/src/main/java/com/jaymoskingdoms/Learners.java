@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
 import java.util.Map;
@@ -87,7 +88,7 @@ public final class Learners {
 	}
 
 	/** Steps {@code wins} come to. */
-	static int steps(int wins) {
+	public static int steps(int wins) {
 		int early = MAX_STEPS * WINS_PER_STEP;
 		if (wins < early) {
 			return wins / WINS_PER_STEP;

@@ -63,7 +63,7 @@ public final class Manners {
 	}
 
 	/** Snap: your pets come. */
-	static void snapped(ServerPlayer player) {
+	public static void snapped(ServerPlayer player) {
 		callPets(player, SNAP_RANGE);
 	}
 
@@ -77,7 +77,7 @@ public final class Manners {
 	}
 
 	/** Cheer: heads turn; festival-goers warm to you. */
-	static void cheered(ServerPlayer player) {
+	public static void cheered(ServerPlayer player) {
 		ServerLevel level = player.level();
 		for (Villager v : level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(CHEER_RANGE),
 			v -> v.isAlive() && !v.isSleeping() && v.distanceToSqr(player) <= CHEER_RANGE * CHEER_RANGE && v.hasLineOfSight(player))) {
@@ -93,7 +93,7 @@ public final class Manners {
 	}
 
 	/** Bow: to whoever {@code player} faces. */
-	static void bowed(ServerPlayer player) {
+	public static void bowed(ServerPlayer player) {
 		ServerLevel level = player.level();
 		Mob to = faced(player);
 		if (to == null) {
@@ -140,7 +140,7 @@ public final class Manners {
 	}
 
 	/** Laugh: a hothead near may take it badly. */
-	static void laughed(ServerPlayer player) {
+	public static void laughed(ServerPlayer player) {
 		ServerLevel level = player.level();
 		for (Mob m : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(LAUGH_RANGE),
 			m -> m.isAlive() && !m.isNoAi() && m.distanceToSqr(player) <= LAUGH_RANGE * LAUGH_RANGE && Temperaments.of(m) == Temperament.HOTHEADED

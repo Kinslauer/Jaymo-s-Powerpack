@@ -7,7 +7,7 @@ import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.fight.combat.HeldFast;
 import com.jaymoskingdoms.world.hunters.HunterAdrenaline;
 import com.jaymoskingdoms.world.hunters.HunterLink;
-import com.jaymoskingdoms.NpcDodge;
+import com.jaymoskingdoms.fight.tactics.NpcDodge;
 import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.Rangers;
 import com.jaymoskingdoms.forms.FormBlows.Met;

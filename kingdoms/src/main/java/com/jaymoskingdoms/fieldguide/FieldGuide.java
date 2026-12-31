@@ -47,7 +47,7 @@ public final class FieldGuide {
 		grant(player, type);
 	}
 
-	/** A beast read by its prints ({@link com.jaymoskingdoms.TrailReading}): it gets its page, if it's still about. */
+	/** A beast read by its prints ({@link com.jaymoskingdoms.fight.stealth.TrailReading}): it gets its page, if it's still about. */
 	public static void tracked(ServerPlayer player, @Nullable Entity maker) {
 		if (maker != null && maker.isAlive() && !(maker instanceof Player)) {
 			grant(player, maker.getType());

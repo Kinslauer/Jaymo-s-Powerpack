@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Arsenal;
+import com.jaymoskingdoms.fight.tactics.ShieldBearers;
 import com.jaymoskingdoms.monsters.Feuds;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;

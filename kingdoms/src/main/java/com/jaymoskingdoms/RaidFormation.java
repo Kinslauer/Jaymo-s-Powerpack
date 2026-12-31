@@ -1,5 +1,9 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Ambushes;
+import com.jaymoskingdoms.fight.tactics.Comrades;
+import com.jaymoskingdoms.fight.tactics.Formations;
+import com.jaymoskingdoms.fight.tactics.MobShields;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;

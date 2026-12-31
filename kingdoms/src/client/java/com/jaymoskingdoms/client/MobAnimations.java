@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.client;
 
-import com.jaymoskingdoms.MobCombat;
+import com.jaymoskingdoms.fight.tactics.MobCombat;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
@@ -43,7 +43,7 @@ public final class MobAnimations {
 	static void register() {
 		ClientPlayNetworking.registerGlobalReceiver(MobCombat.MobSwing.TYPE, (payload, context) -> {
 			// (a dodger's roll is our own keyframes, with or without the library: NpcRollPose)
-			if (com.jaymoskingdoms.NpcDodge.ROLL_ANIMATION.equals(payload.animation())) {
+			if (com.jaymoskingdoms.fight.tactics.NpcDodge.ROLL_ANIMATION.equals(payload.animation())) {
 				if (!PAL || !FieryMobAnimations.roll(context.client(), payload.entityId(), payload.length(), payload.mirror())) {
 					NpcRollPose.start(context.client(), payload.entityId(), payload.length(), payload.mirror());
 				}
@@ -84,7 +84,7 @@ public final class MobAnimations {
 		// a blade's swing leads with its point: Powers turns the held blade while a melee swing plays (BladeLead)
 		BladeLeadMark.mark(state, entity.getId(), animation != null);
 		boolean ported = false;
-		if (com.jaymoskingdoms.FightStances.person(entity)) {
+		if (com.jaymoskingdoms.fight.tactics.FightStances.person(entity)) {
 			// (FightSkill) when a blow starts and ends, for the stance's windup and recovery (NpcStances)
 			FieryMobAnimations.Clip stance = FieryMobAnimations.clip(entity);
 			NpcStances.swinging(entity, animation != null, stance);

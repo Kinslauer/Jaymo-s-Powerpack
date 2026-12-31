@@ -9,7 +9,7 @@ import com.geckolib.animation.object.PlayState;
 import com.geckolib.util.GeckoLibUtil;
 import com.jaymoskingdoms.bosses.BossBars;
 import com.jaymoskingdoms.Fx;
-import com.jaymoskingdoms.Hearing;
+import com.jaymoskingdoms.fight.stealth.Hearing;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.fight.combat.Struggles;

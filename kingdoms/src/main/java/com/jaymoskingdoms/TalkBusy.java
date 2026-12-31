@@ -1,5 +1,10 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Blows;
+import com.jaymoskingdoms.fight.tactics.Comrades;
+import com.jaymoskingdoms.fight.tactics.Grapples;
+import com.jaymoskingdoms.fight.tactics.NpcStamina;
+import com.jaymoskingdoms.fight.tactics.Scavengers;
 import com.jaymoskingdoms.forms.Duels;
 import com.jaymoskingdoms.forms.GuardDrills;
 import com.jaymoskingdoms.night.undead.Unlit;

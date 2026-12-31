@@ -1,5 +1,9 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.stealth.Hearing;
+import com.jaymoskingdoms.fight.stealth.Senses;
+import com.jaymoskingdoms.fight.stealth.SoundRay;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import java.lang.reflect.Method;
 
 import com.jaymoskingdoms.Hails.Act;

@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.mixin;
 
-import com.jaymoskingdoms.FightStances;
-import com.jaymoskingdoms.NpcStamina;
+import com.jaymoskingdoms.fight.tactics.FightStances;
+import com.jaymoskingdoms.fight.tactics.NpcStamina;
 import com.jaymoskingdoms.Pondering;
 import net.minecraft.world.entity.Mob;
 import org.spongepowered.asm.mixin.Mixin;

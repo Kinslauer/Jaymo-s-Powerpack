@@ -113,7 +113,7 @@ public final class Aliens {
 	}
 
 	/** Whether {@code faction}'s people take {@code player} for a monster: a shape they haven't seen them take. */
-	static boolean feared(ServerPlayer player, int faction) {
+	public static boolean feared(ServerPlayer player, int faction) {
 		return fearedAs(player, faction) != null;
 	}
 

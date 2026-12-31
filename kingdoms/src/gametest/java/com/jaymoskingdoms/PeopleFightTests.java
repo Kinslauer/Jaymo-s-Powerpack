@@ -1,5 +1,12 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Blows;
+import com.jaymoskingdoms.fight.tactics.Comrades;
+import com.jaymoskingdoms.fight.tactics.CreedTactics;
+import com.jaymoskingdoms.fight.tactics.FightSkill;
+import com.jaymoskingdoms.fight.tactics.MobCombat;
+import com.jaymoskingdoms.fight.tactics.MobShields;
+import com.jaymoskingdoms.fight.tactics.Turns;
 import com.jaymoskingdoms.forms.Duels;
 import com.jaymoskingdoms.forms.FriendlyBouts;
 import java.lang.reflect.Field;

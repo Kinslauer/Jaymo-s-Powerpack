@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin.locks;
 
-import com.jaymoskingdoms.ChestNoise;
+import com.jaymoskingdoms.fight.stealth.ChestNoise;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;

@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.fight.combat.Charm;
 import com.jaymoskingdoms.fight.combat.LendAHand;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.monsters.Sightings;
 import com.jaymoskingdoms.night.undead.ReapedHost;
 import com.jaymoskingdoms.night.vampires.NightGifts;

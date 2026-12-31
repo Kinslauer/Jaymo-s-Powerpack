@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.creatures;
 
 import com.jaymoskingdoms.Loaded;
-import com.jaymoskingdoms.Notice;
+import com.jaymoskingdoms.fight.stealth.Notice;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;

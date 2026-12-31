@@ -4,7 +4,7 @@ import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.night.undead.GreatNecromancer;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.PatronChampion;
-import com.jaymoskingdoms.Senses;
+import com.jaymoskingdoms.fight.stealth.Senses;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;

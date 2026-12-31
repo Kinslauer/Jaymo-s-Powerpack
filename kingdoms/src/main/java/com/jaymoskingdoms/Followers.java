@@ -1,5 +1,8 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.stealth.Senses;
+import com.jaymoskingdoms.fight.tactics.Comrades;
+import com.jaymoskingdoms.fight.tactics.Formations;
 import com.jaymoskingdoms.night.vampires.Fledglings;
 import com.jaymoskingdoms.night.vampires.Servants;
 import com.mojang.serialization.Codec;
@@ -272,7 +275,7 @@ public final class Followers {
 	}
 
 	/** {@code v} takes the order, at the spot they stand on. */
-	static void take(Villager v, ServerPlayer player, int kind) {
+	public static void take(Villager v, ServerPlayer player, int kind) {
 		Attention.heed(v);
 		// (out of a formation's ranks, if they were in one: Formations)
 		Formations.leave(v);

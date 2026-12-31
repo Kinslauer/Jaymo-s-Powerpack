@@ -1,8 +1,8 @@
 package com.jaymoskingdoms.fight.pathing;
 
-import com.jaymoskingdoms.FindAWay;
+import com.jaymoskingdoms.fight.tactics.FindAWay;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.MobCombat;
+import com.jaymoskingdoms.fight.tactics.MobCombat;
 import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.Temperaments;
 import net.minecraft.core.BlockPos;

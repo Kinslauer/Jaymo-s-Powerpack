@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.bosses.BossBars;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.night.undead.Unlit;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
@@ -162,7 +163,7 @@ public final class CordonMen {
 	}
 
 	/** {@code e}'s side if it is one of the Cordon ({@link Comrades#side}), else null. */
-	static @Nullable String side(Entity e) {
+	public static @Nullable String side(Entity e) {
 		return e.hasAttached(RANK) ? SIDE : null;
 	}
 

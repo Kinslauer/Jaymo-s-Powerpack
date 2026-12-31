@@ -2,7 +2,7 @@ package com.jaymoskingdoms.world.woodland;
 
 import com.jaymoskingdoms.Aliens;
 import com.jaymoskingdoms.Captives;
-import com.jaymoskingdoms.Comrades;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.Construction;
 import com.jaymoskingdoms.Currency;
 import com.jaymoskingdoms.Downed;

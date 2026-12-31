@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.world.woodland.FallingTree;
 import com.jaymoskingdoms.world.woodland.LogCarry;
 import com.jaymoskingdoms.world.woodland.LogHauls;

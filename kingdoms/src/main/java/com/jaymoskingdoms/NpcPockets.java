@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Sidearms;
 import com.jaymoskingdoms.money.MoneyItems;
 import com.jaymoskingdoms.money.PurseContents;
 import java.util.ArrayList;

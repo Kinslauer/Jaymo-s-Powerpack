@@ -1,5 +1,8 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Arsenal;
+import com.jaymoskingdoms.fight.tactics.Blows;
+import com.jaymoskingdoms.fight.tactics.FightSkill;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;

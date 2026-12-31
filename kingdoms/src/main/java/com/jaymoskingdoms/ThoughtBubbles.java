@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.FightFoes;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -156,7 +157,7 @@ public final class ThoughtBubbles {
 	}
 
 	/** Andy's pick b2: a fighter's callout shows the weapon in their hand. */
-	static void fightCallout(ServerLevel level, LivingEntity speaker) {
+	public static void fightCallout(ServerLevel level, LivingEntity speaker) {
 		show(level, speaker, FIGHTING, CALLOUT_TICKS, itemId(speaker.getMainHandItem()));
 	}
 

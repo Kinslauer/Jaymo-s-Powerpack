@@ -1,6 +1,8 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.fight.stealth.TrailReading;
+import com.jaymoskingdoms.fight.tactics.FoeStudy;
 import com.jaymoskingdoms.monsters.GreatLairs;
 import com.jaymoskingdoms.world.hunters.MonsterKinds;
 import com.mojang.serialization.Codec;

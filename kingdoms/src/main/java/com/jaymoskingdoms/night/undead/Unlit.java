@@ -2,7 +2,7 @@ package com.jaymoskingdoms.night.undead;
 
 import com.jaymoskingdoms.CaptainWays;
 import com.jaymoskingdoms.Captives;
-import com.jaymoskingdoms.Comrades;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.CordonFolk;
 import com.jaymoskingdoms.CordonMen;
 import com.jaymoskingdoms.fight.combat.Deafened;

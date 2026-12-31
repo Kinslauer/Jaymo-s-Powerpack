@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.stealth.Senses;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.HashMap;
@@ -313,7 +314,7 @@ public final class StoryHard {
 	}
 
 	/** The camp holding {@code player} (or one they slipped from), or -1. */
-	static int shackleCamp(ServerPlayer player) {
+	public static int shackleCamp(ServerPlayer player) {
 		Shackle s = player.getAttached(SHACKLE);
 		return s == null ? -1 : s.camp();
 	}

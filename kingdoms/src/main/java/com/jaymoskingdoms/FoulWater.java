@@ -144,7 +144,7 @@ public final class FoulWater {
 	 * A Ranger or one with Read the Ground, crouched and still, reads the water they look at: a mote on it, clear blue for
 	 * running water, murky grey for a lake or the sea, sickly green for a pond, a swamp or water near filth, and a sound.
 	 */
-	static void read(ServerPlayer player) {
+	public static void read(ServerPlayer player) {
 		ServerLevel level = player.level();
 		Vec3 eye = player.getEyePosition();
 		Vec3 end = eye.add(player.getViewVector(1.0F).scale(player.blockInteractionRange() + 4.0));

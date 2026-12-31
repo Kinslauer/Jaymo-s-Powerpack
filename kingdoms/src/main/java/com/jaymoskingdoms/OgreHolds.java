@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.bosses.BossBars;
+import com.jaymoskingdoms.fight.tactics.MobAmmo;
 import com.jaymoskingdoms.monsters.Monsters;
 import com.jaymoskingdoms.monsters.Ogre;
 import com.mojang.serialization.Codec;

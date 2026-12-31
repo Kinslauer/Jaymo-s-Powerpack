@@ -9,7 +9,7 @@ import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Loaded;
 import com.jaymoskingdoms.Raids;
 import com.jaymoskingdoms.Rangers;
-import com.jaymoskingdoms.TrailReading;
+import com.jaymoskingdoms.fight.stealth.TrailReading;
 import com.jaymoskingdoms.fight.combat.Will;
 import com.jaymoskingdoms.monsters.FrostArenas;
 import com.jaymoskingdoms.monsters.GreatLairs;

@@ -5,6 +5,8 @@ import com.jaymoskingdoms.FieldBattles.Battle;
 import com.jaymoskingdoms.FieldBattles.Book;
 import com.jaymoskingdoms.FieldBattles.Host;
 import com.jaymoskingdoms.beasts.Beasts;
+import com.jaymoskingdoms.fight.tactics.Arsenal;
+import com.jaymoskingdoms.fight.tactics.Formations;
 import com.jaymoskingdoms.inhabitants.fts.Froglin;
 import com.jaymoskingdoms.inhabitants.fts.Fts;
 import com.jaymoskingdoms.monsters.Monsters;

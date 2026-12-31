@@ -4,7 +4,7 @@ import com.jaymoskingdoms.Climate;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.KitchenCompat;
 import com.jaymoskingdoms.Moons;
-import com.jaymoskingdoms.Rearm;
+import com.jaymoskingdoms.fight.tactics.Rearm;
 import com.jaymoskingdoms.Sorcery;
 import com.jaymoskingdoms.forms.GuardDrills;
 import com.mojang.serialization.Codec;

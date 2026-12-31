@@ -1,5 +1,8 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.stealth.Hearing;
+import com.jaymoskingdoms.fight.tactics.Arsenal;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -160,7 +163,7 @@ public final class Drummers {
 	}
 
 	/** {@code m} is a drummer with its bones in its hands: it goes for no one. */
-	static boolean holdsBack(Mob m) {
+	public static boolean holdsBack(Mob m) {
 		if (!is(m)) {
 			return false;
 		}

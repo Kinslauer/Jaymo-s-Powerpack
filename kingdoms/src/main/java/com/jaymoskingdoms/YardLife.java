@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.FightSkill;
 import com.jaymoskingdoms.money.Money;
 import java.util.ArrayList;
 import java.util.HashMap;
