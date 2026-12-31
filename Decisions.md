@@ -1682,3 +1682,4 @@ Start with a complete beach town. All picks accepted except compulsory druid tea
 - 2026-12-31 (Andy, handoffs): "can you just put the new handoffs on the vault from now on? update them there, so any new session can reference it". Films may also be recorded on the Deck.
 - 2026-12-31 (Andy, Arsenal) Before Frostborn, a tall winged Arsenal transformation with the Enderman as its sole creature influence.
 - 2026-12-31 (Andy, Arsenal) Make all three Riftstrider awakenings with distinct abilities. Void Sovereign, Infernal Sovereign and Dimensional Convergence.
+- 2026-12-31 (Andy, five mods): "Yes to the new list": everything left out of the five mods goes on the picks page as rows with pictures. 49 added, not picked yet.
