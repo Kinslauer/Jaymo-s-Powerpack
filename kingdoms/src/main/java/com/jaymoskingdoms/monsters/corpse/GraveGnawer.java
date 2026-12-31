@@ -81,8 +81,8 @@ public class GraveGnawer extends Monster implements GeoEntity {
 	 */
 	static final int CAVE_CHASE = 16, STRAY_GIVE_UP = 18;
 	static final double SEEN_REACH = 64.0;
-	/** With no hive: how far out from a kingdom's land it lurks (blocks); by day it keeps to the outer half of that. */
-	static final int LURK_BAND = 100, LURK_IN = 8;
+	/** With no hive: how far out from a kingdom's land it lurks (blocks); by day it keeps to the outer half of that; how often it looks for its next spot (ticks). */
+	static final int LURK_BAND = 100, LURK_IN = 8, LURK_LOOK = 20;
 	/** Knitting back: below this share of its health, for this long (ticks), mended to this share, at most this often. */
 	static final float KNIT_AT = 0.3F, KNIT_TO = 0.6F;
 	static final int KNIT_TICKS = 70, KNITS_MOST = 2;
@@ -222,6 +222,7 @@ public class GraveGnawer extends Monster implements GeoEntity {
 	protected void registerGoals() {
 		this.goalSelector.addGoal(0, new FloatGoal(this));
 		this.goalSelector.addGoal(1, new LieKnitting());
+		this.goalSelector.addGoal(1, new BackOut());
 		this.goalSelector.addGoal(2, new Lunge());
 		this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.2, true));
 		this.goalSelector.addGoal(5, new KeepToLeader());
@@ -336,7 +337,7 @@ public class GraveGnawer extends Monster implements GeoEntity {
 
 	/**
 	 * Every half second: notes where it last stood in the open; under a roof of rock it lets go of a chase it may not follow
-	 * ({@link #mayChase}) or one that has drawn it in past {@link #CAVE_CHASE}, and heads back out.
+	 * ({@link #mayChase}) or one that has drawn it in past {@link #CAVE_CHASE}, and {@link BackOut} takes it out again.
 	 */
 	private void keepToOpen(ServerLevel level) {
 		LivingEntity target = this.getTarget();
@@ -354,9 +355,6 @@ public class GraveGnawer extends Monster implements GeoEntity {
 		boolean deep = this.deepUnder(level);
 		if (target != null && (deep || !this.mayChase(target))) {
 			super.setTarget(null);
-		}
-		if (deep && this.lastOpen != null && this.getTarget() == null && this.getNavigation().isDone()) {
-			this.getNavigation().moveTo(this.lastOpen.getX() + 0.5, this.lastOpen.getY(), this.lastOpen.getZ() + 0.5, 1.0);
 		}
 	}
 
@@ -513,6 +511,33 @@ public class GraveGnawer extends Monster implements GeoEntity {
 		}
 	}
 
+	/**
+	 * Too far under a roof of rock ({@link #deepUnder}), whatever drew it there (a chase, a body Kitchen led it to): back to where
+	 * it last stood in the open, before anything else it might do.
+	 */
+	class BackOut extends Goal {
+		BackOut() {
+			this.setFlags(EnumSet.of(Flag.MOVE));
+		}
+
+		@Override
+		public boolean canUse() {
+			GraveGnawer g = GraveGnawer.this;
+			return g.catacomb == null && g.lastOpen != null && !g.knitting() && g.level() instanceof ServerLevel level && g.deepUnder(level);
+		}
+
+		@Override
+		public boolean canContinueToUse() {
+			return GraveGnawer.this.lastOpen != null && !GraveGnawer.this.getNavigation().isDone();
+		}
+
+		@Override
+		public void start() {
+			BlockPos out = GraveGnawer.this.lastOpen;
+			GraveGnawer.this.getNavigation().moveTo(out.getX() + 0.5, out.getY(), out.getZ() + 0.5, 1.0);
+		}
+	}
+
 	/** With nothing to fight or eat, a pack gnawer keeps near its leader (a leader roars when it gathers them). */
 	class KeepToLeader extends Goal {
 		private @Nullable GraveGnawer leader;
@@ -618,7 +643,7 @@ public class GraveGnawer extends Monster implements GeoEntity {
 	class LurkRealmGoal extends Goal {
 		private @Nullable BlockPos waypoint;
 		private double heading = Double.NaN;
-		private int pauseTicks;
+		private int nextLook;
 
 		LurkRealmGoal() {
 			this.setFlags(EnumSet.of(Flag.MOVE));
@@ -627,13 +652,11 @@ public class GraveGnawer extends Monster implements GeoEntity {
 		@Override
 		public boolean canUse() {
 			GraveGnawer g = GraveGnawer.this;
-			if (g.nestPos != null || g.catacomb != null || g.getTarget() != null || g.feeding() || g.knitting() || g.tickCount % 20 != 7) {
+			if (g.nestPos != null || g.catacomb != null || g.getTarget() != null || g.feeding() || g.knitting() || g.tickCount < this.nextLook) {
 				return false;
 			}
-			if (this.pauseTicks > 0) {
-				this.pauseTicks--;
-				return false;
-			}
+			// (by the clock, not every so many ticks: goals are only asked every other tick, which one going by the mob's id)
+			this.nextLook = g.tickCount + LURK_LOOK;
 			if (!(g.level() instanceof ServerLevel level)) {
 				return false;
 			}
@@ -658,7 +681,7 @@ public class GraveGnawer extends Monster implements GeoEntity {
 		@Override
 		public void stop() {
 			this.waypoint = null;
-			this.pauseTicks = 20 + GraveGnawer.this.random.nextInt(60);
+			this.nextLook = GraveGnawer.this.tickCount + LURK_LOOK + GraveGnawer.this.random.nextInt(60);
 		}
 
 		private @Nullable BlockPos pick(ServerLevel level, com.jaymoskingdoms.Faction realm) {
@@ -697,12 +720,13 @@ public class GraveGnawer extends Monster implements GeoEntity {
 		}
 	}
 
-	/** The nearest kingdom or fiefdom still standing to {@code at}, across, or null with none. */
+	/** The nearest kingdom or fiefdom still standing to {@code at}, across, in the same band of a stacked world, or null with none. */
 	static com.jaymoskingdoms.@Nullable Faction nearestRealm(ServerLevel level, BlockPos at) {
 		com.jaymoskingdoms.Faction best = null;
 		long bestD = Long.MAX_VALUE;
 		for (com.jaymoskingdoms.Faction f : com.jaymoskingdoms.Factions.all(level.getServer())) {
-			if (f.fallen() || !f.type().isRealm()) {
+			if (f.fallen() || !f.type().isRealm()
+				|| com.jaymoskingdoms.Stacked.band(level.getServer(), f.seat().getY()) != com.jaymoskingdoms.Stacked.band(level.getServer(), at.getY())) {
 				continue;
 			}
 			long d = CorpseEaters.horizontalSqr(f.seat(), at);

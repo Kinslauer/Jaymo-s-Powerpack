@@ -46,6 +46,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
@@ -234,10 +235,18 @@ public final class CorpseEaters {
 
 	/**
 	 * Whether {@code pos} is out of the sky's reach: a cave, a mine or a catacomb, at any height (its sky light, or the light just
-	 * above it, under {@link #OPEN_SKY}). Shade under trees and the first few blocks of a cave's mouth are not underground.
+	 * above it, under {@link #OPEN_SKY}). Shade under trees and the first few blocks of a cave's mouth are not underground. In a
+	 * stacked world an island in the sky keeps the light off the land far under it, so a dark spot with none of its own land's
+	 * ground over it (the height Powers' {@code StackedHeightMixin} answers with) is open too.
 	 */
-	public static boolean underground(net.minecraft.world.level.LevelReader level, BlockPos pos) {
-		return Math.max(level.getBrightness(LightLayer.SKY, pos), level.getBrightness(LightLayer.SKY, pos.above())) < OPEN_SKY;
+	public static boolean underground(LevelReader level, BlockPos pos) {
+		int sky = Math.max(level.getBrightness(LightLayer.SKY, pos), level.getBrightness(LightLayer.SKY, pos.above()));
+		return sky < OPEN_SKY && underground(sky, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ()), pos.getY());
+	}
+
+	/** {@link #underground(LevelReader, BlockPos)} for a spot at {@code y} with this sky light, its land's first open height being {@code top}. */
+	public static boolean underground(int sky, int top, int y) {
+		return sky < OPEN_SKY && top > y + 1;
 	}
 
 	// ---- Kitchen's scavengers -------------------------------------------------------------------------------------------

@@ -88,6 +88,15 @@ public final class GnawerGroundTests {
 		});
 	}
 
+	/** (the test world isn't stacked, so the rule itself is asked: no light, but none of the land's own ground overhead) */
+	@GameTest
+	public void landInAnIslandsShadowIsNotUnderground(final GameTestHelper helper) {
+		check(helper, !CorpseEaters.underground(0, 70, 70), "dark open ground, its land's top, is not underground");
+		check(helper, CorpseEaters.underground(0, 90, 70), "dark with twenty blocks of ground over it is");
+		check(helper, !CorpseEaters.underground(CorpseEaters.OPEN_SKY, 90, 70), "just inside a cave's mouth is not");
+		helper.succeed();
+	}
+
 	@GameTest(skyAccess = true, maxTicks = 200)
 	public void noPatrolComesToAPlayerUnderRock(final GameTestHelper helper) {
 		build(helper);
