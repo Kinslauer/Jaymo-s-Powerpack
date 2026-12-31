@@ -438,10 +438,7 @@ public final class ArsenalPower implements Power {
 
 	@Override
 	public void tick(ServerPlayer player) {
-		if (Riftstrider.active(player) && (!ArsenalBlinks.voided(player) || !ArsenalCannons.unlocked(player)
-				|| !player.isAlive() || player.isSpectator())) {
-			Riftstrider.end(player);
-		}
+		Riftstrider.tick(player);
 		tickBarrage(player);
 		ArsenalStanding.tick(player);
 		if (com.jaymospowers.core.Fate.isCorrupted(player)) {

@@ -102,6 +102,13 @@ public final class ArsenalCannons {
 	public static final AttachmentType<Battery> BATTERY = AttachmentRegistry.create(JaymosPowers.id("arsenal_cannons"),
 		builder -> builder.syncWith(Battery.STREAM_CODEC, AttachmentSyncPredicate.all()));
 	private static final AttachmentType<Long> NEXT_SHIFT = AttachmentRegistry.create(JaymosPowers.id("arsenal_next_shift"), builder -> {});
+	static final AttachmentType<Integer> SOVEREIGN = AttachmentRegistry.create(JaymosPowers.id("arsenal_sovereign"),
+		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
+	public static final AttachmentType<Long> WING_READY = AttachmentRegistry.create(JaymosPowers.id("arsenal_wing_ready"),
+		builder -> builder.persistent(com.mojang.serialization.Codec.LONG).syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.all()));
+	static final AttachmentType<Long> CONVERGENCE_READY = AttachmentRegistry.create(JaymosPowers.id("arsenal_convergence_ready"),
+		builder -> builder.persistent(com.mojang.serialization.Codec.LONG));
+	static final AttachmentType<Long> CONVERGENCE_END = AttachmentRegistry.create(JaymosPowers.id("arsenal_convergence_end"), builder -> {});
 
 	/** Client → server: the Power Skill key (X) went down or up. */
 	public record Hold(boolean down) implements CustomPacketPayload {
@@ -128,6 +135,12 @@ public final class ArsenalCannons {
 							&& Powers.keyed(player) == ArsenalPower.INSTANCE && !com.jaymospowers.core.wounds.Downed.isDowned(player)) {
 						player.setAttached(NEXT_SHIFT, now + 10);
 						Riftstrider.toggle(player);
+					}
+					return;
+				}
+				if (payload.down() && Riftstrider.sovereign(player) != Riftstrider.NONE) {
+					if (Powers.keyed(player) == ArsenalPower.INSTANCE && !com.jaymospowers.core.wounds.Downed.isDowned(player)) {
+						SovereignVolley.fire(player);
 					}
 					return;
 				}

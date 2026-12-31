@@ -1,0 +1,139 @@
+package com.jaymospowers.client.power.arsenal;
+
+import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.client.LowEndMode;
+import com.jaymospowers.power.arsenal.ArsenalCannons;
+import com.jaymospowers.power.arsenal.Riftstrider;
+import com.jaymospowers.power.arsenal.SovereignVolley;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.ClientAsset;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.player.PlayerModelType;
+import net.minecraft.world.entity.player.PlayerSkin;
+
+/** Each shoulder carries one realm. Its three portals open in sequence when the bearer dives. */
+public final class SovereignModel {
+	private static final RenderStateDataKey<Integer> FORM = RenderStateDataKey.create(() -> "jaymospowers:sovereign");
+	private static final RenderStateDataKey<Float> CAST = RenderStateDataKey.create(() -> "jaymospowers:sovereign_cast");
+	private static final PlayerSkin[] SKINS = {skin("void"), skin("infernal"), skin("convergence")};
+	private static final Identifier[][] FRAMES = {frames("void"), frames("infernal")};
+	private static final ModelPart[] DOORS = {door(0, 28, 10), door(1, 25, 9), door(2, 19, 8)};
+	private static final ModelPart JAW = bake(CubeListBuilder.create().texOffs(0, 52).addBox(-3.5F, -1, -4.5F, 7, 1, 6)
+		.texOffs(32, 52).addBox(-3, -2, -4.3F, 1, 1, 1)
+		.texOffs(32, 52).addBox(2, -2, -4.3F, 1, 1, 1));
+	private static final ModelPart OBSIDIAN = armor(false);
+	private static final ModelPart FURNACE = armor(true);
+
+	private SovereignModel() {}
+
+	private static PlayerSkin skin(String name) {
+		Identifier path = JaymosPowers.id("textures/entity/sovereign_" + name + ".png");
+		return PlayerSkin.insecure(new ClientAsset.ResourceTexture(path, path), null, null, PlayerModelType.WIDE);
+	}
+
+	private static Identifier[] frames(String name) {
+		Identifier[] ids = new Identifier[4];
+		for (int i = 0; i < ids.length; i++) {
+			ids[i] = JaymosPowers.id("textures/entity/sovereign_" + name + "_" + i + ".png");
+		}
+		return ids;
+	}
+
+	private static ModelPart bake(CubeListBuilder cubes) {
+		MeshDefinition mesh = new MeshDefinition();
+		mesh.getRoot().addOrReplaceChild("gate", cubes, PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 64).bakeRoot().getChild("gate");
+	}
+
+	private static ModelPart door(int index, int w, int h) {
+		return bake(CubeListBuilder.create().texOffs(0, index * 12).addBox(0, -h / 2F, -0.5F, w, h, 1)
+			.texOffs(0, 40).addBox(0, -h / 2F + 1, -1, w - 6, 1, 2));
+	}
+
+	private static ModelPart armor(boolean hot) {
+		var boxes = CubeListBuilder.create().texOffs(0, 38).addBox(1, 0, 1.5F, 2, 5, 6)
+			.texOffs(22, 38).addBox(2.5F, 1, -3.6F, 2, 7, 2)
+			.texOffs(32, 39).addBox(0, 1, -3.2F, 3, 1, 2)
+			.texOffs(32, 39).addBox(0, 7, -3.2F, 3, 1, 2);
+		if (hot) {
+			boxes.texOffs(0, 42).addBox(3, -2, -3, 6, 4, 6)
+				.texOffs(26, 41).addBox(4, 1, -2.5F, 4, 3, 5);
+		} else {
+			boxes.texOffs(0, 43).addBox(3.5F, -1.6F, -2.5F, 4, 1, 5)
+				.texOffs(24, 40).addBox(7.5F, 0, -2, 1, 4, 4);
+		}
+		return bake(boxes);
+	}
+
+	public static Identifier hand(Player player, Identifier base) {
+		int form = Riftstrider.sovereign(player);
+		return form == Riftstrider.NONE ? base : SKINS[form - 1].body().texturePath();
+	}
+
+	static PlayerSkin extract(Player player, AvatarRenderState state, PlayerSkin base) {
+		int form = Riftstrider.sovereign(player);
+		state.setData(FORM, form);
+		if (form == Riftstrider.NONE) return base;
+		long elapsed = player.level().getGameTime() + SovereignVolley.RECOVERY - player.getAttachedOrElse(ArsenalCannons.WING_READY, 0L);
+		float cast = elapsed >= 0 && elapsed < 14 ? Mth.sin(elapsed * Mth.PI / 14) : 0;
+		state.setData(CAST, Math.max(cast, Mth.sin(state.swingAnimation * Mth.PI)));
+		return SKINS[form - 1];
+	}
+
+	static boolean submit(PlayerModel parent, PoseStack pose, SubmitNodeCollector collector, AvatarRenderState state, float open) {
+		Integer form = state.getData(FORM);
+		if (form == null || form == Riftstrider.NONE) return false;
+		float cast = state.getData(CAST);
+		int frame = LowEndMode.on() ? 0 : ((int) (state.ageInTicks / 3) & 3);
+		pose.pushPose();
+		parent.root().translateAndRotate(pose);
+		pose.pushPose();
+		parent.head.translateAndRotate(pose);
+		pose.translate(0, cast * 1.8F / 16, 0);
+		pose.rotateDegrees(Axis.XP, cast * 17);
+		draw(JAW, pose, collector, FRAMES[form == Riftstrider.INFERNAL ? 1 : 0][frame]);
+		pose.popPose();
+		parent.body.translateAndRotate(pose);
+		for (int side = -1; side <= 1; side += 2) {
+			boolean hot = form == Riftstrider.INFERNAL || form == Riftstrider.CONVERGENCE && side > 0;
+			Identifier texture = FRAMES[hot ? 1 : 0][frame];
+			pose.pushPose();
+			if (side < 0) pose.scale(-1, 1, 1);
+			if (!hot) pose.translate(0, Mth.sin(state.ageInTicks * 0.1F) * 0.014F, 0);
+			draw(hot ? FURNACE : OBSIDIAN, pose, collector, texture);
+			pose.popPose();
+			for (int i = 0; i < 3; i++) {
+				float t = Mth.clamp(open * 1.2F - i * 0.1F, 0, 1);
+				float angle = Mth.lerp(t * t * (3 - 2 * t), -64 + 62 * i, -41 + 36 * i);
+				angle += (hot ? 6 : -3) + (i - 1) * cast * 9;
+				pose.pushPose();
+				pose.translate(side * 2 / 16F, (1 + i * 1.5F) / 16, (5 + i * 1.25F) / 16);
+				pose.rotateDegrees(Axis.ZP, side * angle);
+				float sweep = Mth.lerp(open, 0.54F, 0.13F);
+				pose.rotate(Axis.YP, side > 0 ? -sweep : -Mth.PI + sweep);
+				draw(DOORS[i], pose, collector, texture);
+				pose.popPose();
+			}
+		}
+		pose.popPose();
+		return true;
+	}
+
+	private static void draw(ModelPart part, PoseStack pose, SubmitNodeCollector collector, Identifier texture) {
+		collector.submitModelPart(part, pose, RenderTypes.entityCutout(texture), RiftPortals.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, null);
+	}
+}

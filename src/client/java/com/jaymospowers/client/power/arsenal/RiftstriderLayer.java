@@ -70,7 +70,7 @@ public final class RiftstriderLayer extends RenderLayer<AvatarRenderState, Playe
 		if (!(entity instanceof Player player) || !Riftstrider.active(player) || state.isSpectator) {
 			return;
 		}
-		state.skin = BODY;
+		state.skin = SovereignModel.extract(player, state, BODY);
 		state.showCape = false;
 		Motion motion = MOTION.computeIfAbsent(player, ignored -> new Motion());
 		float dt = Mth.clamp(state.ageInTicks - motion.last, 0, 10);
@@ -96,6 +96,7 @@ public final class RiftstriderLayer extends RenderLayer<AvatarRenderState, Playe
 			return;
 		}
 		PlayerModel parent = getParentModel();
+		if (SovereignModel.submit(parent, pose, collector, state, open)) return;
 		pose.pushPose();
 		parent.root().translateAndRotate(pose);
 		parent.body.translateAndRotate(pose);
