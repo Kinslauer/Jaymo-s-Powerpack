@@ -2,7 +2,7 @@ package com.jaymoskingdoms.world.animals;
 
 import com.jaymoskingdoms.Bearers;
 import com.jaymoskingdoms.BodyKeeping;
-import com.jaymoskingdoms.Devouring;
+import com.jaymoskingdoms.night.werewolves.Devouring;
 import com.jaymoskingdoms.KitchenCompat;
 import com.jaymoskingdoms.Loaded;
 import com.jaymoskingdoms.PowersCompat;

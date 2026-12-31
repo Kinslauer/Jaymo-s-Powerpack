@@ -1,9 +1,9 @@
 package com.jaymoskingdoms.nightforms;
 
 import com.jaymoskingdoms.bosses.BossBars;
-import com.jaymoskingdoms.BloodGrab;
+import com.jaymoskingdoms.night.vampires.BloodGrab;
 import com.jaymoskingdoms.HudBars;
-import com.jaymoskingdoms.NightGifts;
+import com.jaymoskingdoms.night.vampires.NightGifts;
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -11,12 +11,12 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.network.codec.ByteBufCodecs;
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.HungryColony;
-import com.jaymoskingdoms.NightFlow;
-import com.jaymoskingdoms.NightHorrors;
+import com.jaymoskingdoms.night.vampires.HungryColony;
+import com.jaymoskingdoms.night.vampires.NightFlow;
+import com.jaymoskingdoms.night.vampires.NightHorrors;
 import com.jaymoskingdoms.Parties;
 import com.jaymoskingdoms.Skills;
-import com.jaymoskingdoms.VampireBlood;
+import com.jaymoskingdoms.night.vampires.VampireBlood;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;

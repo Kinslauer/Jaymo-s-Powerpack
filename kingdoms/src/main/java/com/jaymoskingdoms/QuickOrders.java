@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.vampires.Fledglings;
+import com.jaymoskingdoms.night.vampires.Servants;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -104,7 +106,7 @@ public final class QuickOrders {
 	}
 
 	/** {@code m}'s quick-order stance, if it has one still running. */
-	static @Nullable Stance stance(Mob m) {
+	public static @Nullable Stance stance(Mob m) {
 		Stance s = STANCES.get(m.getUUID());
 		return s != null && m.level().getGameTime() < s.until() ? s : null;
 	}

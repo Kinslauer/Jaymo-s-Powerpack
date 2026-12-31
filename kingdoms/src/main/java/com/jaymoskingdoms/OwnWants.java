@@ -31,9 +31,9 @@ import net.minecraft.world.item.trading.MerchantOffers;
  * anyone might want; several things per personality, so two of a kind needn't want the same. It goes on their trades as a purchase when a player right-clicks them, like the whale goods
  * ({@code whaling.WhaleTrade}), which now go only to the trades that use them. Not on Powers' Z Fighter characters.
  */
-final class OwnWants {
+public final class OwnWants {
 	/** One want: what, how many at a time, the emeralds paid, and how often before a restock (and what it must be: raw milk). */
-	record Want(Item item, int count, int emeralds, int uses, DataComponentExactPredicate components) {
+	public record Want(Item item, int count, int emeralds, int uses, DataComponentExactPredicate components) {
 		Want(Item item, int count, int emeralds, int uses) {
 			this(item, count, emeralds, uses, DataComponentExactPredicate.EMPTY);
 		}
@@ -172,7 +172,7 @@ final class OwnWants {
 	}
 
 	/** {@code v}'s own want, the same every time they're asked. */
-	static Want of(Villager v) {
+	public static Want of(Villager v) {
 		if (Groves.is(v)) {
 			// (an old druid wants a growing thing of other woods: Groves#want)
 			return new Want(Groves.want(v), 1, 5, 4);

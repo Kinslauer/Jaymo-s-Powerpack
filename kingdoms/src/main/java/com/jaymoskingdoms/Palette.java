@@ -85,7 +85,7 @@ public record Palette(BlockState wall, BlockState mossy, BlockState cracked, Blo
 	 * The palette for the village whose bell is at {@code pos}. A bell often stands on a river, a beach or a shore that runs
 	 * through its town, so those don't count: the town's biome is the commonest other one round the bell.
 	 */
-	static Palette at(ServerLevel level, BlockPos pos) {
+	public static Palette at(ServerLevel level, BlockPos pos) {
 		// all of Mohknee is the Blossom land, whichever of its biomes the bell stands in
 		if (com.jaymoskingdoms.seas.Mohknee.on(level, pos)) {
 			return CHERRY;

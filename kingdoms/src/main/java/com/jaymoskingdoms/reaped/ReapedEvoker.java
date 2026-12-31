@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.reaped;
 
 import net.minecraft.world.damagesource.DamageSource;
-import com.jaymoskingdoms.ReapedHost;
+import com.jaymoskingdoms.night.undead.ReapedHost;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;

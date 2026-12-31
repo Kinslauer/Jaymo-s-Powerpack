@@ -267,7 +267,7 @@ public final class WildShapes {
 	}
 
 	/** The fox is quiet ({@link Awareness#noise}). */
-	static float quiet(Player player) {
+	public static float quiet(Player player) {
 		return FOX.equals(player.getAttachedOrElse(Druids.FORM, "")) ? FOX_QUIET : 1.0F;
 	}
 

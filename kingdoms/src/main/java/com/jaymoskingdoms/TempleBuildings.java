@@ -20,9 +20,9 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
  * doors on its +z side), then turned to face the way out. Halls carved into stone or built in the Nether are walled and roofed
  * in their own stone so nothing floods; containers are left empty (the champion's head is the prize).
  */
-final class TempleBuildings {
+public final class TempleBuildings {
 	/** How far each reaches from its centre (blocks) on each side. */
-	static int radius(Patron p) {
+	public static int radius(Patron p) {
 		return switch (p) {
 			case HEARTHKEEPER, GREEN_HUNTSMAN -> 9;
 			case ANVIL_FATHER, DEEP_MOTHER, CROWNED_SUN -> 10;

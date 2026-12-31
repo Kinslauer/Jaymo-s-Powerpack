@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.client.spirits;
 
-import com.jaymoskingdoms.Reaper;
+import com.jaymoskingdoms.night.undead.Reaper;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.conczin.mca.client.model.GrimReaperEntityModel;
 import net.conczin.mca.client.model.ModelTransformSet;

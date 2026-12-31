@@ -92,7 +92,7 @@ public final class RoadLocks {
 	static final String NAMED_DEED = "monster.named";
 
 	/** The deed that opens the bitten road: bitten by a vampire, or turned (a player's bite, the Elder's blood, any turning). */
-	static final String BITTEN_DEED = "vampire.bitten";
+	public static final String BITTEN_DEED = "vampire.bitten";
 
 	/** (0.7.605) The capital's deed: a journeyman's rank in any trade. The wild's: a night out far from any settlement. Sworn's: a raider slain. */
 	static final String TRADE_DEED = "trade.ranked", WILD_DEED = "wild.night", RAIDER_DEED = "raider.slain";

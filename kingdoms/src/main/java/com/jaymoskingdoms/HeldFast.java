@@ -164,7 +164,7 @@ public final class HeldFast {
 	}
 
 	/** {@code who} is out cold for {@code ticks} ({@link Poisons}). */
-	static boolean sleep(LivingEntity who, int ticks) {
+	public static boolean sleep(LivingEntity who, int ticks) {
 		return !immune(who) && !Legendary.shrugs(who) && set(who, Kind.ASLEEP, ticks);
 	}
 

@@ -1,5 +1,10 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.changelings.ChangelingLures;
+import com.jaymoskingdoms.night.undead.HollowCaptains;
+import com.jaymoskingdoms.night.vampires.VampirePlayers;
+import com.jaymoskingdoms.night.vampires.Vampires;
+import com.jaymoskingdoms.night.werewolves.Lycans;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;

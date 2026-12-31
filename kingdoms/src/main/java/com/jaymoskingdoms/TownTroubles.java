@@ -555,7 +555,7 @@ public final class TownTroubles {
 	 * As above; {@code camp} false: no barbarian camp is named as the one that has them, and {@code at} is only where they
 	 * were last seen (the Unlit's crypts are never told: {@link UnlitCrypts#missed}).
 	 */
-	static void missing(ServerLevel level, Faction home, Villager v, BlockPos at, boolean camp) {
+	public static void missing(ServerLevel level, Faction home, Villager v, BlockPos at, boolean camp) {
 		Faction holder = null;
 		double bestD = MISSING_CAMP_RANGE * MISSING_CAMP_RANGE;
 		for (Faction c : camp ? Factions.all(level.getServer(), FactionType.BARBARIAN) : List.<Faction>of()) {

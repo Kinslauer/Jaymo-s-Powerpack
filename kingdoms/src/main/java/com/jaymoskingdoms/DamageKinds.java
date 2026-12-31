@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.vampires.Vampires;
 import com.jaymoskingdoms.world.hunters.Bestiary;
 import java.util.ArrayList;
 import java.util.EnumMap;

@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.bosses.Legendary;
+import com.jaymoskingdoms.night.vampires.ClawArts;
 import io.netty.buffer.ByteBuf;
 import java.util.HashMap;
 import java.util.Map;
@@ -171,12 +172,12 @@ public final class ArtKeys {
 	}
 
 	/** A word above the hotbar, in grey: why an art did not go. */
-	static void refuse(ServerPlayer player, String key) {
+	public static void refuse(ServerPlayer player, String key) {
 		player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.art." + key).withStyle(ChatFormatting.GRAY));
 	}
 
 	/** The living thing nearest along {@code player}'s look within {@code reach} that passes {@code test} and is in plain sight. */
-	static @Nullable LivingEntity sight(ServerPlayer player, double reach, Predicate<LivingEntity> test) {
+	public static @Nullable LivingEntity sight(ServerPlayer player, double reach, Predicate<LivingEntity> test) {
 		Vec3 eye = player.getEyePosition();
 		Vec3 look = player.getLookAngle();
 		LivingEntity best = null;
@@ -202,7 +203,7 @@ public final class ArtKeys {
 	}
 
 	/** One of {@code player}'s own: a party ally, their pet, their follower. */
-	static boolean mine(ServerPlayer player, LivingEntity e) {
+	public static boolean mine(ServerPlayer player, LivingEntity e) {
 		return e instanceof ServerPlayer other && Parties.allied(player, other)
 			|| e instanceof OwnableEntity pet && pet.getOwnerReference() != null && player.getUUID().equals(pet.getOwnerReference().getUUID())
 			|| Followers.takesOrders(e, player);
@@ -212,7 +213,7 @@ public final class ArtKeys {
 	 * Too great for an art that bottles, shrinks, grabs or kills outright: a boss, whatever shows a boss bar (a ruler, a lord, a
 	 * warlord, a quest's champion), or anything of {@link #GREAT_HEALTH} or more.
 	 */
-	static boolean great(LivingEntity e) {
+	public static boolean great(LivingEntity e) {
 		return e.getMaxHealth() >= GREAT_HEALTH || Legendary.boss(e);
 	}
 
@@ -225,7 +226,7 @@ public final class ArtKeys {
 	 * Someone an art that harms everything near takes for a foe: a monster, a creature that is after {@code player}, or another
 	 * player where players may fight; never {@code player}'s own.
 	 */
-	static boolean foe(ServerPlayer player, LivingEntity e) {
+	public static boolean foe(ServerPlayer player, LivingEntity e) {
 		if (e == player || !e.isAlive() || e.isSpectator() || mine(player, e)) {
 			return false;
 		}

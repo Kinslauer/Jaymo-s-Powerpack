@@ -2,8 +2,8 @@
 // Kingdoms (GPL-3.0). Licence: kingdoms/src/main/resources/licenses/the-graveyard/.
 package com.jaymoskingdoms.graveyard.entities;
 
-import com.jaymoskingdoms.NightmareHaunt;
-import com.jaymoskingdoms.NightmareTell;
+import com.jaymoskingdoms.night.undead.NightmareHaunt;
+import com.jaymoskingdoms.night.undead.NightmareTell;
 import com.jaymoskingdoms.graveyard.init.TGAdvancements;
 import com.jaymoskingdoms.graveyard.init.TGSounds;
 import net.minecraft.network.syncher.EntityDataAccessor;

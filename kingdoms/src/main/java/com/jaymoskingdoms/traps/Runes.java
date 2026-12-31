@@ -4,7 +4,7 @@ import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Loaded;
 import com.jaymoskingdoms.Mana;
-import com.jaymoskingdoms.Reaper;
+import com.jaymoskingdoms.night.undead.Reaper;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;

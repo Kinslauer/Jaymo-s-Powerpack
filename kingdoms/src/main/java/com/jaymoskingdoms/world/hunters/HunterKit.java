@@ -1,14 +1,14 @@
 package com.jaymoskingdoms.world.hunters;
 
 import com.jaymoskingdoms.Banners;
-import com.jaymoskingdoms.BloodGrab;
+import com.jaymoskingdoms.night.vampires.BloodGrab;
 import com.jaymoskingdoms.Faction;
-import com.jaymoskingdoms.GarlicWreath;
+import com.jaymoskingdoms.night.vampires.GarlicWreath;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Patron;
 import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.RealmFaiths;
-import com.jaymoskingdoms.Vampires;
+import com.jaymoskingdoms.night.vampires.Vampires;
 import com.mojang.serialization.Codec;
 import java.util.List;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;

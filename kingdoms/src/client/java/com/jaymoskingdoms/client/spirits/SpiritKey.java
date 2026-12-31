@@ -143,7 +143,7 @@ public final class SpiritKey {
 			} else if (sneak) {
 				if (out) {
 					send(Spirits.NEXT, 0, true);
-				} else if (com.jaymoskingdoms.Reaper.has(player)) {
+				} else if (com.jaymoskingdoms.night.undead.Reaper.has(player)) {
 					// (the Reaper's sneak moves: Harvest, Death's Company)
 					send(Spirits.SUMMON, 0, true);
 				}
