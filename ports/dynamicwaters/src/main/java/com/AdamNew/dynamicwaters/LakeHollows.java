@@ -82,7 +82,7 @@ public final class LakeHollows {
         final long key = pack(x, z);
         int v = g.sampled.getOrDefault(key, Integer.MIN_VALUE);
         if (v == Integer.MIN_VALUE) {
-            v = CoarseHeightField.surfaceAt(x, z, generator, randomState) - 1;
+            v = CoarseHeightField.trueSurfaceAt(x, z, generator, randomState) - 1;
             if (g.sampled.size() >= MEMO_LIMIT) g.sampled.clear();
             g.sampled.put(key, v);
         }

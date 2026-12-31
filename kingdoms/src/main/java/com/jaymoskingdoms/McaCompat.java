@@ -60,12 +60,12 @@ public final class McaCompat {
 	}
 
 	/** Whether MCA's talk menu on {@code entity} is open for {@code player} (false without MCA). */
-	static boolean interactingWith(net.minecraft.world.entity.Entity entity, ServerPlayer player) {
+	public static boolean interactingWith(net.minecraft.world.entity.Entity entity, ServerPlayer player) {
 		return LOADED && McaBridge.interactingWith(entity, player);
 	}
 
 	/** {@code entity} (an MCA villager) says {@code line} to {@code player} in their talk: in the talk box while it runs. */
-	static void talkSay(net.minecraft.world.entity.Entity entity, ServerPlayer player, net.minecraft.network.chat.Component line) {
+	public static void talkSay(net.minecraft.world.entity.Entity entity, ServerPlayer player, net.minecraft.network.chat.Component line) {
 		if (LOADED) {
 			McaBridge.talkSay(entity, player, line);
 		}
@@ -202,12 +202,12 @@ public final class McaCompat {
 	}
 
 	/** {@link McaBridge#wearLook}; null without MCA. */
-	static net.minecraft.nbt.@Nullable CompoundTag wearLook(ServerPlayer player, Villager villager) {
+	public static net.minecraft.nbt.@Nullable CompoundTag wearLook(ServerPlayer player, Villager villager) {
 		return LOADED ? McaBridge.wearLook(player, villager) : null;
 	}
 
 	/** {@link McaBridge#setLook}; nothing without MCA. */
-	static void setLook(ServerPlayer player, net.minecraft.nbt.CompoundTag data) {
+	public static void setLook(ServerPlayer player, net.minecraft.nbt.CompoundTag data) {
 		if (LOADED) {
 			McaBridge.setLook(player, data);
 		}
@@ -231,7 +231,7 @@ public final class McaCompat {
 	}
 
 	/** {@link McaBridge#ownFace}; nothing without MCA. */
-	static void ownFace(Villager villager) {
+	public static void ownFace(Villager villager) {
 		if (LOADED) {
 			McaBridge.ownFace(villager);
 		}
@@ -291,7 +291,7 @@ public final class McaCompat {
 	}
 
 	/** (0.7.490) {@link Peoples#meet}: {@code villager} already knows {@code player} (MCA has memories of them), so a first meeting is long past. */
-	static boolean knows(Villager villager, ServerPlayer player) {
+	public static boolean knows(Villager villager, ServerPlayer player) {
 		return LOADED && McaBridge.knows(villager, player);
 	}
 
@@ -327,7 +327,7 @@ public final class McaCompat {
 	}
 
 	/** {@code villager}'s skin drained of its colour (MCA's melanin and blood both to nothing): the Reaper's risen. Nothing without MCA. */
-	static void pale(Villager villager) {
+	public static void pale(Villager villager) {
 		if (LOADED) {
 			McaBridge.pale(villager);
 		}
@@ -420,10 +420,10 @@ public final class McaCompat {
 	}
 
 	/** (0.7.19) {@link #kin}: no kin, kin (family), partners (married, engaged or promised). */
-	static final int STRANGERS = 0, KIN = 1, PARTNER = 2;
+	public static final int STRANGERS = 0, KIN = 1, PARTNER = 2;
 
 	/** (0.7.19) How {@code a} and {@code b} are related (MCA's family tree); {@link #STRANGERS} without MCA. */
-	static int kin(Villager a, Villager b) {
+	public static int kin(Villager a, Villager b) {
 		return LOADED ? McaBridge.kin(a, b) : STRANGERS;
 	}
 
@@ -441,7 +441,7 @@ public final class McaCompat {
 	}
 
 	/** (0.7.132) How {@code v} was related to someone now dead ({@code dead}, by UUID): {@link #STRANGERS} without MCA. */
-	static int kinOf(Villager v, java.util.UUID dead) {
+	public static int kinOf(Villager v, java.util.UUID dead) {
 		return LOADED ? McaBridge.kinOf(v, dead) : STRANGERS;
 	}
 
@@ -781,18 +781,18 @@ public final class McaCompat {
 	}
 
 	/** With MCA, a Pallid captain's body ({@link HollowCaptains}): the man saved as {@code face}, or a new one; not yet in the world. Null without MCA. */
-	static net.minecraft.world.entity.@Nullable PathfinderMob hollowBody(ServerLevel level, net.minecraft.world.phys.Vec3 at, float yaw, int role,
+	public static net.minecraft.world.entity.@Nullable PathfinderMob hollowBody(ServerLevel level, net.minecraft.world.phys.Vec3 at, float yaw, int role,
 		net.minecraft.nbt.@Nullable CompoundTag face) {
 		return LOADED ? McaBridge.hollowBody(level, at, yaw, role, face) : null;
 	}
 
 	/** With MCA, {@code mob}'s whole saved self, to make it again with {@link #hollowBody}; null if it isn't one of MCA's. */
-	static net.minecraft.nbt.@Nullable CompoundTag saved(net.minecraft.world.entity.LivingEntity mob) {
+	public static net.minecraft.nbt.@Nullable CompoundTag saved(net.minecraft.world.entity.LivingEntity mob) {
 		return LOADED ? McaBridge.saved(mob) : null;
 	}
 
 	/** With MCA, {@code mob} is out of MCA's family tree. */
-	static void untree(ServerLevel level, net.minecraft.world.entity.LivingEntity mob) {
+	public static void untree(ServerLevel level, net.minecraft.world.entity.LivingEntity mob) {
 		if (LOADED) {
 			McaBridge.untree(level, mob);
 		}
@@ -845,7 +845,7 @@ public final class McaCompat {
 	 * With MCA, one of its villagers ({@code mob}) takes on {@code role} for {@code faction} (-1: none) and lives round
 	 * {@code home} ({@link Looters}' looter home again). False if MCA isn't here or it isn't one of MCA's.
 	 */
-	static boolean rehome(net.minecraft.world.entity.LivingEntity mob, int role, int faction, net.minecraft.core.BlockPos home, int radius) {
+	public static boolean rehome(net.minecraft.world.entity.LivingEntity mob, int role, int faction, net.minecraft.core.BlockPos home, int radius) {
 		return LOADED && McaBridge.rehome(mob, role, faction, home, radius);
 	}
 
@@ -1042,7 +1042,7 @@ public final class McaCompat {
 	}
 
 	/** The Elder's offer: his talk screen opens for {@code player} ({@link McaBridge#openNightkin}). */
-	static void openNightkin(net.minecraft.server.level.ServerPlayer player, net.minecraft.world.entity.LivingEntity elder) {
+	public static void openNightkin(net.minecraft.server.level.ServerPlayer player, net.minecraft.world.entity.LivingEntity elder) {
 		if (LOADED) {
 			McaBridge.openNightkin(player, elder);
 		}

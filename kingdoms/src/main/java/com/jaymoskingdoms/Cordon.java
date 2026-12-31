@@ -94,7 +94,7 @@ public final class Cordon {
 		SENTINEL(26.0, 5.0, 4.0, 0.35), STALKER(22.0, 4.0, 2.0, 0.42), ENFORCER(36.0, 6.0, 8.0, 0.32), OVERSEER(60.0, 7.0, 8.0, 0.35),
 		ARBITER(320.0, 11.0, 12.0, 0.36);
 
-		final double health, damage, armour, speed;
+		public final double health, damage, armour, speed;
 
 		Rank(double health, double damage, double armour, double speed) {
 			this.health = health;

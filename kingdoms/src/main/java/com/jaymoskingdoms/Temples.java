@@ -86,7 +86,7 @@ public final class Temples {
 				Optional.of(champion));
 		}
 
-		@Nullable Patron patronOf() {
+		@Nullable public Patron patronOf() {
 			return Patron.byKey(this.patron);
 		}
 	}

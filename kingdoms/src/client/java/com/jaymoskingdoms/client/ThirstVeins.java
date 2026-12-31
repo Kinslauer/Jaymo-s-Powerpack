@@ -1,8 +1,8 @@
 package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.VampirePlayers;
-import com.jaymoskingdoms.Vampires;
+import com.jaymoskingdoms.night.vampires.VampirePlayers;
+import com.jaymoskingdoms.night.vampires.Vampires;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
@@ -19,7 +19,7 @@ import net.minecraft.util.Mth;
  * (0.7.471) Andy: "veins should encroach on your screen the thirstier you get". A vampire player's blood thirst shows as
  * dark veins creeping in from the screen's edges: stubs at the corners soon after they last fed, reaching further in as
  * the thirst grows ({@link Vampires#pallor}), and as far as they go (about two thirds of the way in, the middle left
- * clear) once they're starving or the blood fever burns ({@link VampirePlayers#starving}, {@link com.jaymoskingdoms.BloodFever#burning}).
+ * clear) once they're starving or the blood fever burns ({@link VampirePlayers#starving}, {@link com.jaymoskingdoms.night.vampires.BloodFever#burning}).
  * They swell darker with the vampire's own heartbeat ({@link BloodVision#beat}) and draw back over a few seconds after
  * a drink. Dhampirs never thirst, so never see them. Only the vampire sees any of it.
  *
@@ -60,7 +60,7 @@ public final class ThirstVeins {
 		if (!Vampires.isVampire(player) || Vampires.dhampir(player) || player.isSpectator()) {
 			return 0.0F;
 		}
-		if (VampirePlayers.starving(player) || com.jaymoskingdoms.BloodFever.burning(player)) {
+		if (VampirePlayers.starving(player) || com.jaymoskingdoms.night.vampires.BloodFever.burning(player)) {
 			return 1.0F;
 		}
 		return Vampires.pallor(player);

@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.undead.Reaper;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -35,13 +36,13 @@ import org.jspecify.annotations.Nullable;
  * the march and put up {@link #TREBUCHET_STANDOFF} short of the seat by its crew, who then work it as a player's crew
  * would ({@link SiegeEngine}): their own stones, at the foe in reach, else at the seat.
  */
-final class SiegeTrain {
+public final class SiegeTrain {
 	/** Soldiers pushing each engine, and how many the party keeps marching beside them. */
-	static final int CREW = 2, MARCHERS_KEPT = 3;
+	public static final int CREW = 2, MARCHERS_KEPT = 3;
 	/** A realm brings siege engines only with at least this in its treasury at the muster (emeralds; see {@link Sappers#KEG_TREASURY}). */
 	static final long ENGINE_TREASURY = 400L;
 	/** How far short of the enemy's seat each engine is set down (blocks). */
-	static final double MANGONEL_STANDOFF = 34.0, CANNON_STANDOFF = 20.0, MORTAR_STANDOFF = 28.0;
+	public static final double MANGONEL_STANDOFF = 34.0, CANNON_STANDOFF = 20.0, MORTAR_STANDOFF = 28.0;
 	/** (siege-war-trains) A trebuchet is put up this far off: beyond a bow's reach, well within its own. */
 	static final double TREBUCHET_STANDOFF = 48.0;
 	/** (siege-war-ram) A covered ram is pushed on the march to this near the seat, then its rammers take it to the gate. */
@@ -55,7 +56,7 @@ final class SiegeTrain {
 	/** Where engines muster: this far behind the soldiers, this far apart. */
 	static final double MUSTER_BEHIND = 4.0, MUSTER_APART = 4.0;
 	/** Its crew push from this far behind its middle, this far to either side (blocks); set down, they keep within this of it. */
-	static final double PUSH_BEHIND = 1.9, PUSH_ASIDE = 0.7;
+	public static final double PUSH_BEHIND = 1.9, PUSH_ASIDE = 0.7;
 	static final int CREW_KEEP = 4;
 	/** An engine looks this far up and down for its mark (blocks). */
 	static final double MARK_HEIGHT = 24.0;

@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.monsters;
 
-import com.jaymoskingdoms.Awareness;
+import com.jaymoskingdoms.night.undead.Awareness;
 import com.jaymoskingdoms.Hearing;
 import com.jaymoskingdoms.Heritage;
 import com.jaymoskingdoms.Identities;
@@ -8,7 +8,7 @@ import com.jaymoskingdoms.KitchenCompat;
 import com.jaymoskingdoms.Loaded;
 import com.jaymoskingdoms.ScentTrails;
 import com.jaymoskingdoms.Senses;
-import com.jaymoskingdoms.Vampires;
+import com.jaymoskingdoms.night.vampires.Vampires;
 import com.jaymoskingdoms.blossomland.Unburied;
 import com.jaymoskingdoms.creatures.Shadow;
 import com.jaymoskingdoms.creatures.Troll;

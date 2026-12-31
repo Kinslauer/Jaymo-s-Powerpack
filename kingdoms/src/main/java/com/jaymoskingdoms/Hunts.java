@@ -38,7 +38,7 @@ import org.jspecify.annotations.Nullable;
  * seat), and at most once every {@link #GAP_TICKS} (saved on you, {@link #HUNTED_AT}). They give up after
  * {@link #HUNT_TICKS}, or if they lose you.
  */
-final class Hunts {
+public final class Hunts {
 	/** On a player: when they were last hunted (game time). Saved. */
 	static final AttachmentType<Long> HUNTED_AT = AttachmentRegistry.create(JaymosKingdoms.id("hunted_at"),
 		builder -> builder.persistent(Codec.LONG));
@@ -78,7 +78,7 @@ final class Hunts {
 	private static final List<Entity> STRAYS = new ArrayList<>();
 
 	/** The men of the hunt sent after {@code player}, those loaded; empty if none are out ({@link Fledglings} come to their sire's side). */
-	static List<Mob> men(MinecraftServer server, UUID player) {
+	public static List<Mob> men(MinecraftServer server, UUID player) {
 		Hunt hunt = ACTIVE.get(player);
 		List<Mob> out = new ArrayList<>();
 		if (hunt != null) {
@@ -220,7 +220,7 @@ final class Hunts {
 	}
 
 	/** One of {@code from}'s hunters at {@code at}: a realm's guard (MCA's with MCA), or a camp's raider. */
-	static @Nullable Mob man(ServerLevel level, Faction from, int i, BlockPos at) {
+	public static @Nullable Mob man(ServerLevel level, Faction from, int i, BlockPos at) {
 		float yaw = level.getRandom().nextFloat() * 360.0F;
 		if (from.type() == FactionType.BARBARIAN) {
 			return Raids.member(level, from, i, at, at, (int)LOSE, false);

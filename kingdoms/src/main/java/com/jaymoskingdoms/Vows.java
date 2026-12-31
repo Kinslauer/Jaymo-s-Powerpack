@@ -188,7 +188,7 @@ public final class Vows {
 	 * Whether {@code player} may do what {@code term} names: true if no vow of theirs forbids it, or if this is the second
 	 * try, sneaking, that breaks it on purpose. False (and the action bar says why) if it's refused.
 	 */
-	static boolean allows(ServerPlayer player, String term) {
+	public static boolean allows(ServerPlayer player, String term) {
 		return allows(player, term, true);
 	}
 

@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.nightfall;
 
-import com.jaymoskingdoms.Vampires;
+import com.jaymoskingdoms.night.vampires.Vampires;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;

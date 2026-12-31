@@ -537,7 +537,7 @@ public final class Gaols {
 	 * {@code with} (where a fellow prisoner stands), in that one's cell. The door is shut on them; returns where they stand.
 	 * The caller puts them there and keeps the sentence ({@link Busts#JAILED}).
 	 */
-	static BlockPos lockUp(ServerLevel level, Faction f, ServerPlayer player, @Nullable BlockPos with) {
+	public static BlockPos lockUp(ServerLevel level, Faction f, ServerPlayer player, @Nullable BlockPos with) {
 		Gaol g = of(level, f);
 		if (g.pit()) {
 			Speakeasy.cellDoor(level, g.at());

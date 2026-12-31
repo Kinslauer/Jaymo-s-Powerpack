@@ -714,7 +714,7 @@ public final class SpiritBarrage {
 		}
 		SpiritState state = Spirits.state(who);
 		if (state == null && ReaperStand.out(who)) {
-			return com.jaymoskingdoms.Reaper.RED;
+			return com.jaymoskingdoms.night.undead.Reaper.RED;
 		}
 		return state == null ? 0x4C8DFF : Spirits.of(state.kind()).color() & 0xFFFFFF;
 	}

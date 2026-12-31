@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin.hordes;
 
-import com.jaymoskingdoms.BoneBodies;
+import com.jaymoskingdoms.night.undead.BoneBodies;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.world.entity.ai.goal.RangedBowAttackGoal;
 import net.minecraft.world.entity.monster.Monster;

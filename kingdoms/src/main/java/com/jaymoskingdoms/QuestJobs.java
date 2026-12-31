@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.forms.Lasso;
+import com.jaymoskingdoms.night.undead.BlightSpread;
 import com.jaymoskingdoms.world.animals.Encounters;
 import com.jaymoskingdoms.world.hunters.Contracts;
 import com.mojang.serialization.Codec;
@@ -1166,7 +1167,7 @@ public final class QuestJobs {
 	}
 
 	/** {@code player} cured one of the sick {@code v}: it counts toward their work curing that town's sick. */
-	static void curedSick(ServerLevel level, ServerPlayer player, Villager v) {
+	public static void curedSick(ServerLevel level, ServerPlayer player, Villager v) {
 		Faction f = Theft.lawAt(level, v.blockPosition());
 		if (f == null) {
 			return;

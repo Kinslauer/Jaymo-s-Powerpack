@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin.nightgifts;
 
-import com.jaymoskingdoms.BloodPage;
+import com.jaymoskingdoms.night.vampires.BloodPage;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;

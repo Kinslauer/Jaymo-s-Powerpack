@@ -215,7 +215,7 @@ public final class SpiritGrowth {
 			return;
 		}
 		player.setAttached(Spirits.FLASH, world.getGameTime() * 8L + Spirits.FLASH_GROW);
-		Fx.ring(world, player.position().add(0.0, 0.1, 0.0), RING, kind < 0 ? com.jaymoskingdoms.Reaper.RED : Spirits.of(kind).color() & 0xFFFFFF);
+		Fx.ring(world, player.position().add(0.0, 0.1, 0.0), RING, kind < 0 ? com.jaymoskingdoms.night.undead.Reaper.RED : Spirits.of(kind).color() & 0xFFFFFF);
 		player.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.WARDEN_HEARTBEAT), SoundSource.PLAYERS,
 			player.getX(), player.getEyeY(), player.getZ(), BEAT, 1.0F, world.getRandom().nextLong()));
 		if (level && kind >= 0 && kind != Spirits.QUIET) {

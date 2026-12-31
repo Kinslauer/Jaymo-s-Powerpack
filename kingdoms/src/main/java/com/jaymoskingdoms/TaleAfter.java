@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.vampires.Lairs;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;

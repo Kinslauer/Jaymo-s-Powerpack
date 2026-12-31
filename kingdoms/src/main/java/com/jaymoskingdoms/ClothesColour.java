@@ -43,7 +43,7 @@ public final class ClothesColour {
 	}
 
 	/** {@code player}'s clothes' colour, if their client has told it. */
-	static @Nullable Integer of(Player player) {
+	public static @Nullable Integer of(Player player) {
 		return player.getAttached(COLOUR);
 	}
 }

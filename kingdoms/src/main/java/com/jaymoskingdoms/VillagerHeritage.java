@@ -193,7 +193,7 @@ public final class VillagerHeritage {
 	}
 
 	/** A heritage for one born at {@code pos}: by the weights, leaned by the land. */
-	static Heritage.Kind roll(Level level, BlockPos pos, RandomSource random) {
+	public static Heritage.Kind roll(Level level, BlockPos pos, RandomSource random) {
 		if (level.dimension().identifier().equals(Verdants.WORLD)) {
 			return Heritage.Kind.VERDANT;
 		}

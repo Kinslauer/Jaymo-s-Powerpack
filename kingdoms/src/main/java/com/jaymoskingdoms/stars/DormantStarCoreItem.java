@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.stars;
 
 import com.jaymoskingdoms.Fx;
-import com.jaymoskingdoms.Vampires;
+import com.jaymoskingdoms.night.vampires.Vampires;
 import com.jaymoskingdoms.bosses.StagedBoss;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;

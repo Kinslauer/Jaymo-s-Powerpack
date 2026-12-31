@@ -5,7 +5,7 @@ import com.jaymoskingdoms.Goblins;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.OgreHolds;
 import com.jaymoskingdoms.Post;
-import com.jaymoskingdoms.SkeletonLord;
+import com.jaymoskingdoms.night.undead.SkeletonLord;
 import com.jaymoskingdoms.Skills;
 import com.jaymoskingdoms.Stats;
 import com.jaymoskingdoms.WorldTiers;

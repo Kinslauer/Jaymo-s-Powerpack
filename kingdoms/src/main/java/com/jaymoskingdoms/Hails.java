@@ -1,6 +1,8 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Temperaments.Temperament;
+import com.jaymoskingdoms.night.undead.Thralls;
+import com.jaymoskingdoms.night.undead.UnlitTalk;
 import com.jaymoskingdoms.world.animals.AnimalHails;
 import com.jaymoskingdoms.world.woodland.LogHauls;
 import java.util.ArrayList;

@@ -3,7 +3,7 @@ package com.jaymoskingdoms.spirits;
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.Mana;
 import com.jaymoskingdoms.PowersCompat;
-import com.jaymoskingdoms.Thralls;
+import com.jaymoskingdoms.night.undead.Thralls;
 import com.jaymoskingdoms.Worker;
 import java.util.HashMap;
 import java.util.Iterator;

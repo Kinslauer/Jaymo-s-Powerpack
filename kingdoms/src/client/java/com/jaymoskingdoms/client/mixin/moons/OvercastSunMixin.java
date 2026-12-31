@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.client.mixin.moons;
 
-import com.jaymoskingdoms.HordeDays;
+import com.jaymoskingdoms.night.undead.HordeDays;
 import net.minecraft.client.renderer.SkyRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

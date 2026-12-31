@@ -56,7 +56,7 @@ import org.jspecify.annotations.Nullable;
  * not when her people move in: the helm, and on a long ship her guns in the rails ({@link #guns}), each with a barrel of
  * powder and round shot behind its breech that her pillagers load it from ({@link DeckGuns}).
  */
-final class SeaSites {
+public final class SeaSites {
 	static final String MOD = "mos", PREFIX = "mos/";
 	static final String LONG_SHIP = PREFIX + "long_ship", HAULER_SHIP = PREFIX + "hauling_ship_1", SMALL_SHIP = PREFIX + "ship_small",
 		TRAVEL_SHIP = PREFIX + "rare_travel_ship", RAFT = PREFIX + "wanderer_raft";
@@ -566,7 +566,7 @@ final class SeaSites {
 	 * Places to stand on the boat in {@code box}: above the waterline, something solid underfoot, two blocks of room, dry;
 	 * the highest such spot of each column, spread out, at most {@link #SPOTS}.
 	 */
-	static List<BlockPos> deck(ServerLevel level, BoundingBox box, RandomSource random) {
+	public static List<BlockPos> deck(ServerLevel level, BoundingBox box, RandomSource random) {
 		return deck(level, box, random, SPOTS);
 	}
 
