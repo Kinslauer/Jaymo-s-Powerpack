@@ -12,6 +12,7 @@ import com.jaymospowers.power.zfighter.mixin.PangaeaEntityManagerAccessor;
 import com.jaymospowers.power.zfighter.mixin.PangaeaLevelAccessor;
 import com.jaymospowers.power.zfighter.mixin.PangaeaSectionsAccessor;
 import com.jaymospowers.power.zfighter.pangaea.PangaeaPlan.World;
+import com.jaymospowers.water.SeaTides;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.io.IOException;
@@ -71,6 +72,7 @@ public final class PangaeaSwitch {
 	private @Nullable CompletableFuture<LongOpenHashSet> finding;
 	private LongOpenHashSet kept = new LongOpenHashSet();
 	private int waited;
+	private boolean rested;
 
 	private PangaeaSwitch(boolean back, boolean seen, List<World> worlds) {
 		this.back = back;
@@ -119,6 +121,11 @@ public final class PangaeaSwitch {
 		ServerLevel level = server.overworld();
 		if (this.turned > 0) {
 			return this.after(server);
+		}
+		if (!this.rested) {
+			// (while its chunks are still there to be put right: the falling world had the sea well up or down the shore)
+			this.rested = true;
+			SeaTides.rest(server);
 		}
 		if (this.finding != null) {
 			if (!this.finding.isDone()) {
@@ -255,6 +262,7 @@ public final class PangaeaSwitch {
 	}
 
 	private void turn(MinecraftServer server, ServerLevel level, LongOpenHashSet held) {
+		SeaTides.rest(server);
 		// all of it down on the disk, and nothing left waiting to be written, before the disk is looked at in another place
 		if (!server.saveEverything(true, true, true)) {
 			JaymosPowers.LOGGER.error("The lands were left as they are: the world couldn't be saved first");
