@@ -1055,6 +1055,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		CastleCourts.register();
 		ShutSky.register();
 		ShellWreck.register();
+		ShellPrisoners.register();
+		ShellDeep.register();
 		CourtWitch.register();
 		PinkCastle.register();
 		// the far places: their people, the seven realms in them, the rulers' meeting, and the ways there

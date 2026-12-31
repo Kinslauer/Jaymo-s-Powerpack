@@ -64,4 +64,34 @@ class KingdomsThing implements ShellThings.Thing {
 			}
 		}
 	}
+
+	/** Something he sends his drakes against, once whoever it is has said yes: a town's prisoners, or what the deep sent up. */
+	static final class Fought extends KingdomsThing {
+		private static final int LEAST = 2, MOST = 4, AGAIN = 1000, STAYS = 3600;
+		private final String cls;
+		private int since;
+
+		Fought(String cls) {
+			super(cls);
+			this.cls = cls;
+		}
+
+		@Override
+		public boolean begins(ServerLevel home, ShellThings.Night night) {
+			this.since = 0;
+			return super.begins(home, night);
+		}
+
+		@Override
+		public boolean tick(ServerLevel home, ShellThings.Night night) {
+			if (Boolean.TRUE.equals(KingdomsCompat.call(this.cls, "fighting", new Class<?>[0], false)) && this.since++ % AGAIN == 0) {
+				int many = this.since == 1 ? night.more(LEAST, 2, MOST) : 1;
+				Vec3 at = night.who != null && night.who.isAlive() && night.who.level() == home ? night.who.position() : night.at;
+				for (int i = 0; i < many; i++) {
+					ReefWorld.hunts(home, at, STAYS);
+				}
+			}
+			return super.tick(home, night);
+		}
+	}
 }
