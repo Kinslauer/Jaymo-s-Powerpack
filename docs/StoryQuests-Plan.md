@@ -515,6 +515,15 @@ once they've got where they were going; hold a line `until` it). `"follows": tru
 Promised. Its moves: `well` (`does`: `open`, `shut`, `fill`, `knock`, `stones`, `door`, `dark`), `down` and `up` (over the lip and down the shaft; `lost`: they aren't put
 back after), `tune`. A clue whose `spot` is under a block nobody has lifted isn't laid until they do.
 
+The lantern of a watch needn't be the nearest: `"lamp": "<place>"` on the step says where it stands. `lamp:failed` holds once it has gone dark, relit or not; `relight` lights it again
+for good. `knock` and `door` (`at`, `shut`): the door nearest a place. A line's `who` may be somebody brought on (`"+keeper"`).
+
+`shake` (`who`, `ticks`) and `change` (`who`, `into`: `beast`, `wolf` or `self`, `at_once`): the moon has them, seen. `nerve` (`secs`, `far`): everybody at the watch is
+to stay where they are now; `nerve:settled` holds when that's decided, `nerve:broke` if somebody moved. Somebody always says so beforehand. One of the cast who
+isn't about at that hour is fetched out by `bring`, and goes in again after.
+
+**A place that is really there** (`TaleGrounds.java`): `"built": "hollow"`, `"fold"` or `"cottage"` on a `wild`, `near` or `road` place puts it up the first time somebody of the tale comes near.
+
 ### following someone: `"do": "tail"`
 
 `{ "do": "tail", "who": role, "to": place, "when": "night", "near": 6, "far": 28, "seen": <then>, "lost": <then>,

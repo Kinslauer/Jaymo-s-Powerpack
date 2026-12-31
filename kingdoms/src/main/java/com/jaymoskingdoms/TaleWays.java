@@ -247,6 +247,10 @@ public final class TaleWays {
 			// (somebody has stood in the way of one brought on for a watch, and not moved: NightPlay)
 			return run != null && NightPlay.stood(run, c.substring(6));
 		}
+		if (c.startsWith("nerve:")) {
+			// (told to stay where they are, whatever comes: NightPlay)
+			return run != null && NightPlay.nerve(level, run, c.substring(6));
+		}
 		if (c.startsWith("passed:")) {
 			return run != null && NightPlay.passed(run, c.substring(7));
 		}
@@ -864,7 +868,7 @@ public final class TaleWays {
 			}
 			return;
 		}
-		if (played && n == 0 && NightPlay.light(level, run, at) == null && step.toString().contains("\"light\"")) {
+		if (played && n == 0 && NightPlay.light(level, run, Tales.place(level, run, tale, NightPlay.lampAt(step, facts))) == null && step.toString().contains("\"light\"")) {
 			// (no lantern lit there: there's nothing to keep, and nothing comes)
 			MutableComponent unlit = Tales.words(player, run, step, "unlit");
 			if (unlit != null && !unlit.getString().equals(run.scratch.get("seen"))) {
@@ -926,8 +930,9 @@ public final class TaleWays {
 			});
 		}
 		MutableComponent words = Tales.words(player, run, line, "say");
+		// (one of the tale's people, or somebody brought on for the night: "+as")
 		String role = Tale.string(line, "who", "");
-		LivingEntity who = role.isEmpty() ? null : NightPlay.body(run, role);
+		LivingEntity who = role.isEmpty() ? null : NightPlay.body(run, role.startsWith("+") ? role.substring(1) : role);
 		if (who == null && !role.isEmpty()) {
 			who = Tales.entity(level, role.equals("giver") ? run.giverId() : Tales.uuid(run.cast.get(role)));
 		}

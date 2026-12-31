@@ -3,6 +3,8 @@ package com.jaymoskingdoms;
 import com.google.gson.JsonObject;
 import com.jaymoskingdoms.barrow.Revenant;
 import com.jaymoskingdoms.barrow.ZombieKnight;
+import com.jaymoskingdoms.monsters.Werewolf;
+import com.jaymoskingdoms.night.werewolves.Lycans;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -31,8 +33,10 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.component.SwingAnimation;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -66,7 +70,11 @@ import org.jspecify.annotations.Nullable;
  * <li>{@code lamp} (secs): the lantern the watch is kept by burns down and goes out in so many seconds, unless it's fed
  * ({@link Lanterns}: oil, coal, tallow). What comes of it is asked by the lines after: {@code lamp:settled} (fed, or out),
  * {@code lamp:fed}, {@code lamp:out} (out on its stone), {@code lamp:dark} (out, and nobody by it carries one lit),
- * {@code lamp:lit} (not dark), {@code lamp:relit} (it was dark, and there's a light again).</li>
+ * {@code lamp:lit} (not dark), {@code lamp:relit} (it was dark, and there's a light again), {@code lamp:failed} (it was dark, if only for a
+ * while). The step's {@code lamp} names the place it stands at, where that isn't the watch's own; any other lit near it when it
+ * begins to burn down isn't it, and doesn't do instead.</li>
+ * <li>{@code relight}: somebody lights it again, for good. {@code knock} (at): three knocks at the door nearest a place;
+ * {@code door} (at, shut): that door opened, or shut.</li>
  * <li>{@code down} (who, secs, lost), {@code up} (who, secs, out): over the lip of the Marlows' well backwards and down the shaft of it
  * ({@link Steading}), and up again: to stand in the mouth of it, or with {@code out} right out of it, beside it. {@code lost}: one of the
  * tale's own who isn't put back after. Where there's no such well, into the ground and out of it.</li>
@@ -74,6 +82,10 @@ import org.jspecify.annotations.Nullable;
  * they've moved; stood in front of for so long, they stay stopped, and {@code stood:<as>} holds; {@code passed:<as>} holds then too, or
  * once they've got where they were going. With {@code follows} they only stop
  * when the one they walk behind does.</li>
+ * <li>{@code shake} (who, ticks): doubled over, their bones cracking, as the moon has the cursed; {@code change} (who, into, at_once):
+ * into the {@code beast} of it ({@link Werewolf}), a common {@code wolf} that sits, or back to their own {@code self}.</li>
+ * <li>{@code nerve} (secs, far): everybody at the watch is to stay where they are now, within so far, for so long: {@code nerve:settled}
+ * holds once that's decided, {@code nerve:broke} if anyone didn't. Said beforehand by somebody, always.</li>
  * <li>{@code silence} (ticks): music, wind and the night's sounds all stop.</li>
  * <li>{@code hours}: the night runs on to the morning ({@link Timelapse#hours}), if everybody in the world is at the watch.</li>
  * </ul>
@@ -110,7 +122,13 @@ public final class NightPlay {
 	private static final class Body {
 		final String run, as;
 		final ServerLevel level;
-		final Mob mob;
+		Mob mob;
+		/** The person inside, while they're changed. */
+		@Nullable Mob inside;
+		/** Doubled over from when till when. */
+		long shakes = Long.MAX_VALUE, shakesTill;
+		/** Left where they are when it's over (they were fetched out for it). */
+		boolean stays;
 		/** One of the tale's own, and where they were before: put back there after. */
 		final @Nullable Vec3 home;
 		/** Where they came from. */
@@ -153,6 +171,22 @@ public final class NightPlay {
 	private record Guard(String run, String as, ServerLevel level, Vec3 at, double near, Map<UUID, Integer> between) {
 	}
 
+	/** Everybody at {@code run}'s watch is to stay where they were ({@code at}) till {@code until}. */
+	private static final class Nerve {
+		final Map<UUID, Vec3> at = new HashMap<>();
+		final long until;
+		final double far;
+		boolean broke;
+
+		Nerve(long until, double far) {
+			this.until = until;
+			this.far = far;
+		}
+	}
+
+	/** Run → what's asked of those at its watch. */
+	private static final Map<String, Nerve> NERVES = new HashMap<>();
+
 	/** The lantern of a watch, burning down. */
 	private static final class Lamp {
 		final ServerLevel level;
@@ -194,7 +228,10 @@ public final class NightPlay {
 
 	static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(NightPlay::tick);
+		// (nobody is saved as they were on the stage: hidden in a beast, or halfway down a well)
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> List.copyOf(BODIES).forEach(NightPlay::gone));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			NERVES.clear();
 			BODIES.clear();
 			GUARDS.clear();
 			BEGUN.clear();
@@ -223,6 +260,7 @@ public final class NightPlay {
 	static void over(String instance) {
 		BEGUN.remove(instance);
 		LIGHTS.remove(instance);
+		NERVES.remove(instance);
 		Lamp lamp = LAMPS.remove(instance);
 		if (lamp != null && lamp.level.isLoaded(lamp.at) && Lanterns.burns(lamp.level.getBlockState(lamp.at))) {
 			steady(lamp);
@@ -239,8 +277,18 @@ public final class NightPlay {
 		}
 	}
 
+	/** Where the lantern of {@code step}'s watch stands: its {@code lamp}, or where it's kept. */
+	static String lampAt(@Nullable JsonObject step, java.util.function.Predicate<String> facts) {
+		String key = step == null ? "" : Tale.pickString(step, "lamp", facts, "");
+		return step == null || !key.isEmpty() ? key : Tale.pickString(step, "at", facts, "");
+	}
+
 	/** The lit lantern {@code run}'s watch at {@code at} is kept by: the nearest to its place; null if there's none. */
 	static @Nullable BlockPos light(ServerLevel level, Tales.Run run, BlockPos at) {
+		Lamp lamp = LAMPS.get(run.instance);
+		if (lamp != null) {
+			return level.isLoaded(lamp.at) && lit(level.getBlockState(lamp.at)) ? lamp.at : null;
+		}
 		BlockPos known = LIGHTS.get(run.instance);
 		if (known != null && level.isLoaded(known) && lit(level.getBlockState(known))) {
 			return known;
@@ -286,7 +334,7 @@ public final class NightPlay {
 	/** Where {@code light} is for a move of {@code run}'s open step: the lantern's flame, or its place if there's no lantern. */
 	static @Nullable Vec3 lightAt(ServerLevel level, ServerPlayer player, Tales.Run run, Tale tale) {
 		JsonObject step = tale.step(run.step);
-		String key = step == null ? "" : Tale.pickString(step, "at", Tales.facts(player, run), "");
+		String key = lampAt(step, Tales.facts(player, run));
 		if (key.isEmpty()) {
 			return null;
 		}
@@ -403,6 +451,21 @@ public final class NightPlay {
 					shaft(b, farm, down, Tale.flag(m, "out"), now, ticks);
 				}
 			}
+			case "shake" -> all(run, who).forEach(b -> {
+				GroundSeats.standUp(b.mob);
+				b.shakes = now;
+				b.shakesTill = now + Tale.number(m, "ticks", 160);
+			});
+			case "change" -> all(run, who).forEach(b -> change(b, Tale.string(m, "into", "beast"), Tale.flag(m, "at_once")));
+			case "nerve" -> {
+				Nerve nerve = new Nerve(now + Tale.number(m, "secs", 8) * 20L, Tale.decimal(m, "far", 2.0));
+				for (ServerPlayer p : Tales.sharers(player, run)) {
+					if (p.level() == level && p.distanceToSqr(player) < 24.0 * 24.0) {
+						nerve.at.put(p.getUUID(), p.position());
+					}
+				}
+				NERVES.put(run.instance, nerve);
+			}
 			case "heeds" -> all(run, who).forEach(b -> {
 				b.heeds = Tale.flag(m, "follows") ? -1 : Tale.number(m, "secs", 8) * 20;
 				b.stood = 0;
@@ -432,6 +495,18 @@ public final class NightPlay {
 				}
 			}
 			case "lamp" -> lamp(level, run, tale, player, Tale.number(m, "secs", 60) * 20);
+			case "relight" -> relight(level, run);
+			case "knock", "door" -> {
+				Vec3 at = aim(level, player, run, tale, Tale.string(m, "at", "home"));
+				if (at != null && Tale.string(m, "op", "").equals("knock")) {
+					knock(level, at);
+				} else if (at != null) {
+					BlockPos door = door(level, at);
+					if (door != null && level.getBlockState(door).getBlock() instanceof DoorBlock d) {
+						d.setOpen(null, level, level.getBlockState(door), door, !Tale.flag(m, "shut"));
+					}
+				}
+			}
 			case "hours" -> Timelapse.hours(level, Tales.sharers(player, run));
 			default -> {
 				return false;
@@ -464,13 +539,18 @@ public final class NightPlay {
 			Vec3 stand = spot(level, run, tale, m, "stand"), comes = spot(level, run, tale, m, "from");
 			spot = stand != null ? stand : spot;
 			String role = Tale.string(m, "role", "");
-			Mob mob = !role.isEmpty() && TaleScenes.who(level, player, run, role) instanceof Mob own && own.isAlive() && !TaleCast.away(own) ? own : null;
+			Mob mob = !role.isEmpty() && TaleScenes.who(level, player, run, role) instanceof Mob own && own.isAlive() ? own : null;
+			boolean fetched = mob != null && TaleCast.away(mob);
+			if (fetched) {
+				// (not about at this hour: out for this, and in again after)
+				TaleCast.back(mob);
+			}
 			Vec3 home = mob == null ? null : mob.position();
 			if (comes != null) {
 				from = comes;
 			} else if (stand != null && how.equals("stand")) {
 				from = stand;
-			} else if (home != null && how.equals("walk") && home.distanceToSqr(spot) < NEAR_BY * NEAR_BY) {
+			} else if (home != null && !fetched && how.equals("walk") && home.distanceToSqr(spot) < NEAR_BY * NEAR_BY) {
 				// (here already: from where they are)
 				from = home;
 			}
@@ -486,6 +566,7 @@ public final class NightPlay {
 			b.yaw = facing(from, at);
 			b.look = at;
 			b.spot = spot;
+			b.stays = fetched;
 			if (theirs && m.has("holds")) {
 				b.held = mob.getMainHandItem().copy();
 			}
@@ -503,6 +584,98 @@ public final class NightPlay {
 			BODIES.add(b);
 			stand(b, now);
 		}
+	}
+
+	/** Whether those at {@code run}'s watch have stayed where they were ({@code settled}, {@code held}, {@code broke}: the {@code nerve:} conditions). */
+	static boolean nerve(ServerLevel level, Tales.Run run, String what) {
+		Nerve n = NERVES.get(run.instance);
+		boolean over = n != null && (n.broke || level.getGameTime() >= n.until);
+		return switch (what) {
+			case "broke" -> n != null && n.broke;
+			case "held" -> over && !n.broke;
+			default -> n == null || over;
+		};
+	}
+
+	private static void nerves(MinecraftServer server) {
+		for (Nerve n : NERVES.values()) {
+			if (n.broke || Factions.level(server).getGameTime() >= n.until) {
+				continue;
+			}
+			for (Map.Entry<UUID, Vec3> e : n.at.entrySet()) {
+				ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
+				n.broke |= p != null && p.position().subtract(e.getValue()).horizontalDistanceSqr() > n.far * n.far;
+			}
+		}
+	}
+
+	/** {@code b} changed: the person hidden inside it, and it stood where they are; or the person again. */
+	private static void change(Body b, String into, boolean atOnce) {
+		Mob person = b.inside != null ? b.inside : b.mob;
+		b.shakes = Long.MAX_VALUE;
+		GroundSeats.standUp(b.mob);
+		if (into.equals("self")) {
+			if (b.mob instanceof Werewolf w && !atOnce) {
+				// (it goes back the way it came: they're themselves again when it's done)
+				w.changeBack();
+			} else {
+				self(b);
+			}
+			return;
+		}
+		Mob beast;
+		if (into.equals("wolf")) {
+			net.minecraft.world.entity.animal.wolf.Wolf wolf = net.minecraft.world.entity.EntityTypes.WOLF.create(b.level, EntitySpawnReason.EVENT);
+			if (wolf != null) {
+				wolf.setInSittingPose(true);
+			}
+			beast = wolf;
+		} else {
+			beast = Lycans.beast(b.level, person, new Lycans.Curse(2, 0.96F, 0, -1L, 0, false));
+		}
+		if (beast == null) {
+			return;
+		}
+		beast.snapTo(b.mob.getX(), b.mob.getY(), b.mob.getZ(), b.yaw, 0.0F);
+		beast.setPermanentlyInvulnerable(true);
+		beast.setPersistenceRequired();
+		b.level.addFreshEntity(beast);
+		if (beast instanceof Werewolf w) {
+			// (only once it's in the world: one that comes in with somebody inside it is taken for a night cut short)
+			w.curse(person.getUUID(), 0, Lycans.look(person), Lycans.clothes(person));
+			w.setLean(true);
+			for (int i = 0; atOnce && w.change() != 0 && i < 200; i++) {
+				w.stepChange();
+			}
+		}
+		Staging.enter(beast, true);
+		if (b.inside != null) {
+			Staging.exit(b.mob);
+			McaCompat.vanish(b.mob);
+		}
+		if (!atOnce) {
+			Lycans.tearFx(b.level, person);
+		}
+		b.inside = person;
+		b.mob = beast;
+		person.setInvisible(true);
+		person.setNoGravity(true);
+	}
+
+	/** The person inside {@code b} again, where it stands. */
+	private static void self(Body b) {
+		if (b.inside == null) {
+			return;
+		}
+		Mob beast = b.mob;
+		b.mob = b.inside;
+		b.inside = null;
+		b.mob.setInvisible(false);
+		b.mob.setNoGravity(false);
+		b.mob.snapTo(beast.getX(), beast.getY(), beast.getZ(), b.yaw, 0.0F);
+		b.level.sendParticles(ParticleTypes.LARGE_SMOKE, beast.getX(), beast.getY() + 0.6, beast.getZ(), 12, 0.3, 0.4, 0.3, 0.02);
+		Staging.exit(beast);
+		McaCompat.vanish(beast);
 	}
 
 	/** Over the edge of {@code farm}'s well and down it, or up it and (with {@code out}) over the edge, in {@code ticks}. */
@@ -551,7 +724,7 @@ public final class NightPlay {
 		Mob mob;
 		if (type == null) {
 			String name = role.isEmpty() ? Tale.string(m, "name", "") : run.names.getOrDefault(role, "");
-			mob = McaCompat.talePerson(level, at, null, Tale.flag(m, "female") ? Boolean.TRUE : null, name, false);
+			mob = McaCompat.talePerson(level, at, null, m.has("female") ? (Boolean)Tale.flag(m, "female") : null, name, false);
 		} else {
 			Entity e = type.create(level, EntitySpawnReason.EVENT);
 			if (!(e instanceof Mob made)) {
@@ -609,6 +782,7 @@ public final class NightPlay {
 
 	private static void walk(Body b, Vec3 to, long at, double pace, boolean backwards) {
 		Vec3 from = where(b, b.level.getGameTime());
+		GroundSeats.standUp(b.mob);
 		SceneRoute way = SceneRoute.find(Staging.ground(b.level), from.x, from.y, from.z, to.x, to.y, to.z);
 		if (way == null) {
 			// (no way on foot: straight there, over the ground, through whatever stands on it; they're dead, or it's a bush)
@@ -650,7 +824,7 @@ public final class NightPlay {
 	/** The lantern {@code run}'s watch is kept by has {@code ticks} left in it. */
 	private static void lamp(ServerLevel level, Tales.Run run, Tale tale, ServerPlayer player, int ticks) {
 		JsonObject step = tale.step(run.step);
-		BlockPos place = Tales.place(level, run, tale, step == null ? "" : Tale.pickString(step, "at", Tales.facts(player, run), ""));
+		BlockPos place = Tales.place(level, run, tale, lampAt(step, Tales.facts(player, run)));
 		BlockPos at = light(level, run, place);
 		long now = level.getGameTime();
 		if (at == null) {
@@ -672,6 +846,54 @@ public final class NightPlay {
 		LAMPS.put(run.instance, lamp);
 	}
 
+	/** Somebody has lit {@code run}'s lamp again (or set another where it stood), and it lasts. */
+	private static void relight(ServerLevel level, Tales.Run run) {
+		Lamp lamp = LAMPS.get(run.instance);
+		if (lamp == null || !level.isLoaded(lamp.at) || lit(level.getBlockState(lamp.at))) {
+			return;
+		}
+		BlockState state = level.getBlockState(lamp.at);
+		if (state.is(Lanterns.BURNT_LANTERN)) {
+			Lanterns.relight(level, lamp.at, state);
+		} else if (Lanterns.burns(state)) {
+			Lanterns.unsnuff(level, lamp.at, state);
+		} else if (state.canBeReplaced()) {
+			level.setBlockAndUpdate(lamp.at, net.minecraft.world.level.block.Blocks.LANTERN.defaultBlockState());
+		} else {
+			return;
+		}
+		Lanterns.lasts(level, lamp.at, level.getGameTime() + Lanterns.KEPT_FILL);
+		lamp.burning = lamp.fed = true;
+		level.playSound(null, lamp.at, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 0.6F, 0.8F);
+		level.sendParticles(ParticleTypes.SMALL_FLAME, lamp.at.getX() + 0.5, lamp.at.getY() + 0.4, lamp.at.getZ() + 0.5, 4, 0.05, 0.05, 0.05, 0.01);
+	}
+
+	/** The lower half of the door nearest {@code at}, or null. */
+	private static @Nullable BlockPos door(ServerLevel level, Vec3 at) {
+		BlockPos mid = BlockPos.containing(at), best = null;
+		for (BlockPos p : BlockPos.betweenClosed(mid.offset(-3, -2, -3), mid.offset(3, 1, 3))) {
+			BlockState s = level.getBlockState(p);
+			if (s.getBlock() instanceof DoorBlock && s.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER && (best == null || p.distSqr(mid) < best.distSqr(mid))) {
+				best = p.immutable();
+			}
+		}
+		return best;
+	}
+
+	/** Three knocks at the door nearest {@code at}, slow. */
+	private static void knock(ServerLevel level, Vec3 at) {
+		BlockPos door = door(level, at);
+		Vec3 on = door == null ? at : Vec3.atCenterOf(door);
+		for (int i = 0; i < 3; i++) {
+			ErrandScenes.later(level, 1 + i * 16, () -> {
+				level.playSound(null, on.x, on.y, on.z, SoundEvents.WOOD_HIT, SoundSource.NEUTRAL, 1.6F, 0.7F);
+				if (door != null) {
+					level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(door)), on.x, on.y + 0.5, on.z, 3, 0.1, 0.1, 0.1, 0.02);
+				}
+			});
+		}
+	}
+
 	/** Whether the lamp of {@code run}'s watch is {@code what} (the {@code lamp:} conditions); with none burning down, it's lit and that's all. */
 	static boolean lamp(Tales.Run run, String what) {
 		Lamp lamp = LAMPS.get(run.instance);
@@ -681,6 +903,7 @@ public final class NightPlay {
 			case "out" -> lamp != null && !lamp.burning;
 			case "fed" -> lamp != null && lamp.fed;
 			case "relit" -> lamp != null && lamp.wasDark && !lamp.dark();
+			case "failed" -> lamp != null && lamp.wasDark;
 			case "settled" -> lamp == null || lamp.fed || !lamp.burning;
 			default -> false;
 		};
@@ -775,6 +998,7 @@ public final class NightPlay {
 
 	private static void tick(MinecraftServer server) {
 		LAMPS.forEach(NightPlay::burn);
+		nerves(server);
 		if (BODIES.isEmpty() && GUARDS.isEmpty()) {
 			return;
 		}
@@ -882,13 +1106,34 @@ public final class NightPlay {
 			double flat = Math.sqrt((look.x - at.x) * (look.x - at.x) + (look.z - at.z) * (look.z - at.z));
 			pitch = Mth.clamp((float)-(Mth.atan2(look.y - at.y - b.mob.getEyeHeight(), flat) * Mth.RAD_TO_DEG), -50.0F, 50.0F);
 		}
+		if (b.mob.isPassenger()) {
+			// (sat down)
+			b.mob.setYHeadRot(b.yaw);
+			return;
+		}
 		b.mob.setPos(at.x, at.y - sunk, at.z);
+		b.mob.setOnGround(sunk < 0.01);
+		if (b.inside != null) {
+			b.inside.setPos(at.x, at.y - sunk, at.z);
+			b.inside.setDeltaMovement(Vec3.ZERO);
+		}
 		b.mob.setDeltaMovement(Vec3.ZERO);
 		b.mob.resetFallDistance();
 		b.mob.setYRot(b.yaw);
 		b.mob.setYHeadRot(b.yaw);
 		b.mob.setYBodyRot(b.yaw);
 		b.mob.setXRot(pitch);
+		if (now >= b.shakes && now < b.shakesTill) {
+			Lycans.convulse(b.level, b.mob, now - b.shakes);
+		}
+		if (b.mob instanceof Werewolf w && w.change() != 0) {
+			w.stepChange();
+			if (w.change() > 0) {
+				Lycans.changingIn(b.level, w, w.change());
+			} else if (w.change() == 0) {
+				self(b);
+			}
+		}
 		if (sunk > 0.05 && sunk < DEEP - 0.02 && now % 4 == 0) {
 			// (the ground broken as they come through it)
 			BlockState ground = b.level.getBlockState(BlockPos.containing(at.x, at.y - 0.5, at.z));
@@ -905,12 +1150,16 @@ public final class NightPlay {
 		if (!BODIES.remove(b)) {
 			return;
 		}
+		self(b);
 		Staging.exit(b.mob);
+		GroundSeats.standUp(b.mob);
 		if (b.home != null && !b.lost) {
 			if (b.held != null) {
 				b.mob.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, b.held);
 			}
-			b.mob.setPos(b.home.x, b.home.y, b.home.z);
+			if (!b.stays) {
+				b.mob.setPos(b.home.x, b.home.y, b.home.z);
+			}
 		} else {
 			McaCompat.vanish(b.mob);
 		}
