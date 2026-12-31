@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.creatures;
 
+import com.jaymoskingdoms.Loaded;
 import com.jaymoskingdoms.Notice;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
@@ -49,6 +50,10 @@ public final class BogLights {
 		Notice.add((player, into) -> {
 			ServerLevel level = player.level();
 			BlockPos at = player.blockPosition();
+			// (just after a long move the land round them can still be being made: reading it would wait on the server thread)
+			if (!Loaded.made(level, at.offset(-5, 0, -5), at.offset(5, 0, 5))) {
+				return;
+			}
 			for (BlockPos p : BlockPos.betweenClosed(at.offset(-5, -2, -5), at.offset(5, 1, 5))) {
 				if (level.getBlockState(p).is(Creatures.QUICKSAND) && !level.getBlockState(p.above()).is(Creatures.QUICKSAND)) {
 					into.add(new Notice.Spot(p.asLong() ^ 0x51CCL << 40, Vec3.atCenterOf(p).add(0, 0.4, 0), SoundEvents.SAND_STEP));
@@ -97,7 +102,7 @@ public final class BogLights {
 		double angle = random.nextDouble() * Math.PI * 2;
 		int dist = RISES_MIN + random.nextInt(RISES_MAX - RISES_MIN + 1);
 		BlockPos column = player.blockPosition().offset((int) (Math.cos(angle) * dist), 0, (int) (Math.sin(angle) * dist));
-		if (!com.jaymoskingdoms.Loaded.made(level, column)) {
+		if (!Loaded.made(level, column)) {
 			// (reading land that isn't made yet holds the whole server up till it is)
 			return;
 		}
@@ -143,7 +148,7 @@ public final class BogLights {
 			double a = random.nextDouble() * Math.PI * 2;
 			int d = GOAL_MIN + random.nextInt(GOAL_MAX - GOAL_MIN + 1);
 			BlockPos top = com.jaymoskingdoms.Loaded.top(level, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, player.blockPosition().offset((int) (Math.cos(a) * d), 0, (int) (Math.sin(a) * d)));
-			if (!com.jaymoskingdoms.Loaded.made(level, top)) {
+			if (!Loaded.made(level, top)) {
 				continue;
 			}
 			BlockPos under = top.below();
@@ -154,7 +159,7 @@ public final class BogLights {
 				return under;
 			}
 			// the lip of a drop
-			if (level.getBlockState(under).isSolid() && com.jaymoskingdoms.Loaded.made(level, top.offset(2, 0, 0)) && level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, top.offset(2, 0, 0)).getY() <= top.getY() - 5) {
+			if (level.getBlockState(under).isSolid() && Loaded.made(level, top.offset(2, 0, 0)) && level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, top.offset(2, 0, 0)).getY() <= top.getY() - 5) {
 				return under;
 			}
 		}
@@ -167,7 +172,7 @@ public final class BogLights {
 			double a = random.nextDouble() * Math.PI * 2;
 			int d = GOAL_MIN + random.nextInt(GOAL_MAX - GOAL_MIN + 1);
 			BlockPos top = com.jaymoskingdoms.Loaded.top(level, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, player.blockPosition().offset((int) (Math.cos(a) * d), 0, (int) (Math.sin(a) * d)));
-			if (!com.jaymoskingdoms.Loaded.made(level, top) || !bog(level, top)) {
+			if (!Loaded.made(level, top) || !bog(level, top)) {
 				continue;
 			}
 			BlockPos surface = top.below();

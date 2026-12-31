@@ -206,11 +206,8 @@ public final class Rooms {
 			&& Seats.roofed(level, at, roof);
 	}
 
-	/** Nothing to bump into but a carpet, a pressure plate, a torch or the like. Land that isn't made yet is no way through: reading it holds the whole server up till it is. */
+	/** Nothing to bump into but a carpet, a pressure plate, a torch or the like. */
 	static boolean passable(ServerLevel level, BlockPos at) {
-		if (!Loaded.made(level, at)) {
-			return false;
-		}
 		BlockState state = level.getBlockState(at);
 		if (state.isAir()) {
 			return true;
