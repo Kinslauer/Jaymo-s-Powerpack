@@ -1,33 +1,13 @@
 ---
-updated: 2026-12-31 01:34
+updated: 2026-12-31 03:42
 ---
 # Open PRs
 
-13 open, as of 2026-12-31 01:34. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+14 open, as of 2026-12-31 03:42. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
-
-## [#4518](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4518) Ring a hole in the Reef King's sky
-- **Branch:** `claude/reef-ward-hole` · **Updated:** 2026-12-30 (today)
-- **Checks:** ✅ 9 passed
-- **Agent:** no agent note
 
 ## [#4519](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4519) Hermits, stargazers, star-readers and observatories know something of the falling worlds (draft)
 - **Branch:** `claude/sky-watchers-know` · **Updated:** 2026-12-30 (today)
-- **Checks:** ✅ 9 passed
-- **Agent:** no agent note
-
-## [#4520](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4520) Shadows of the Reef King
-- **Branch:** `claude/reef-shadows` · **Updated:** 2026-12-30 (today)
-- **Checks:** ✅ 9 passed
-- **Agent:** no agent note
-
-## [#4521](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4521) Everyone you free weakens the Reef King, and you can pull your symbiote back
-- **Branch:** `claude/reef-freed` · **Updated:** 2026-12-30 (today)
-- **Checks:** ✅ 9 passed
-- **Agent:** no agent note
-
-## [#4522](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4522) Wake the Living Blade, and ride a drake into a wall
-- **Branch:** `claude/reef-blade-drakes` · **Updated:** 2026-12-30 (today)
 - **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
@@ -39,11 +19,6 @@ Andy merges only on "merge", one at a time.
 ## [#4525](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4525) A hermit at your door, violet fires on the islands, and a stargazer nobody believes (draft)
 - **Branch:** `claude/sky-watchers-callers` · **Updated:** 2026-12-30 (today)
 - **Checks:** ❌ failing: Kingdoms game tests, Build Kingdoms
-- **Agent:** no agent note
-
-## [#4526](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4526) A nest to break into, a capsule of the white, and a hound that finds the taken
-- **Branch:** `claude/reef-nest-hound` · **Updated:** 2026-12-30 (today)
-- **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
 ## [#4535](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4535) The Lantern That Went Out: nights two and three, and a lamp that burns down (draft)
@@ -71,7 +46,37 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
+## [#4552](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4552) The joined land is a fifth heavier: falls, throws and training know it
+- **Branch:** `claude/pangaea-weight` · **Updated:** 2026-12-31 (today)
+- **Checks:** ✅ 9 passed
+- **Agent:** no agent note
+
+## [#4553](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4553) A storm harpoon holds a drake on its line while lightning runs through it
+- **Branch:** `claude/reef-storm-harpoon` · **Updated:** 2026-12-31 (today)
+- **Checks:** ❌ failing: Kingdoms game tests
+- **Agent:** no agent note
+
+## [#4554](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4554) Pushing a falling world is easier, and breaking it late rains it on you
+- **Branch:** `claude/pangaea-late-break` · **Updated:** 2026-12-31 (today)
+- **Checks:** ✅ 9 passed
+- **Agent:** no agent note
+
+## [#4555](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4555) Vampires come out at noon under the Reef King's sky
+- **Branch:** `claude/reef-vampire-noon` · **Updated:** 2026-12-31 (today)
+- **Checks:** ❌ failing: Kingdoms game tests
+- **Agent:** no agent note
+
+## [#4556](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4556) UI overhaul step 4b: the Character page on one page (draft)
+- **Branch:** `claude/project-thread-tprpb2` · **Updated:** 2026-12-31 (today)
+- **Checks:** ✅ 9 passed
+- **Agent:** no agent note
+
+## [#4557](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4557) A falling world hangs back, then rushes in and fills the sky
+- **Branch:** `claude/pangaea-rush` · **Updated:** 2026-12-31 (today)
+- **Checks:** ✅ 9 passed
+- **Agent:** no agent note
+
 ## Work with no PR
 
-- `claude/spared-look`, **no PR**, 14 commits, last 29 h ago by Claude: scratch: what keeps the stand-in safe
-- `claude/past-days-look`, **no PR**, 6 commits, last 33 h ago by Claude: Look probe: what the workers are at (never merge)
+- `claude/spared-look`, **no PR**, 14 commits, last 32 h ago by Claude: scratch: what keeps the stand-in safe
+- `claude/past-days-look`, **no PR**, 6 commits, last 35 h ago by Claude: Look probe: what the workers are at (never merge)
