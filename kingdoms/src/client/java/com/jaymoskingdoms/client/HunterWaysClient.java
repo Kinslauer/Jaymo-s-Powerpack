@@ -2,9 +2,9 @@ package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.client.hud.HudStyle;
 import com.jaymoskingdoms.Classes;
-import com.jaymoskingdoms.HunterAdrenaline;
-import com.jaymoskingdoms.HunterBlades;
-import com.jaymoskingdoms.HunterSenses;
+import com.jaymoskingdoms.world.hunters.HunterAdrenaline;
+import com.jaymoskingdoms.world.hunters.HunterBlades;
+import com.jaymoskingdoms.world.hunters.HunterSenses;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Rangers;
 import com.jaymoskingdoms.SecondClass;
@@ -23,7 +23,7 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 
 /**
- * A Hunter's ways on this client (RPG classes, patch 1; {@link com.jaymoskingdoms.HunterWays} on the server):
+ * A Hunter's ways on this client (RPG classes, patch 1; {@link com.jaymoskingdoms.world.hunters.HunterWays} on the server):
  * <ul>
  * <li><b>The senses</b> ({@link HunterSenses}): the Ranger's class key (J, or the second class's key for a Ranger taken
  * second) held, not sneaking, for {@link #SENSE_HOLD} ticks takes them up, and letting go puts them down; let go sooner it
@@ -118,7 +118,8 @@ public final class HunterWaysClient {
 
 	/** Whether this client has its senses up. */
 	static boolean sensing() {
-		return held[0] >= SENSE_HOLD || held[1] >= SENSE_HOLD;
+		// (or held from the skill bar)
+		return held[0] >= SENSE_HOLD || held[1] >= SENSE_HOLD || com.jaymoskingdoms.client.forms.BarKeyDrive.held("hunter_senses");
 	}
 
 	private static void drawDim(GuiGraphicsExtractor graphics, DeltaTracker delta) {

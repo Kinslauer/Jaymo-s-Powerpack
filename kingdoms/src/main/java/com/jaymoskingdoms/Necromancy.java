@@ -1,6 +1,9 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.night.undead.Reaper;
+import com.jaymoskingdoms.night.undead.RisenBodies;
+import com.jaymoskingdoms.night.undead.Thralls;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -66,7 +69,7 @@ public final class Necromancy {
 	static final float REAP_MANA = 25.0F;
 	/** Raise the Fallen: how far a body may lie, how long a thrall stands (ticks), the most at once, its cooldown (ticks). */
 	static final double RAISE_REACH = 8.0;
-	static final int RAISE_LIFE = 20 * 180, MAX_THRALLS = 3, RAISE_COOLDOWN = 20 * 20;
+	public static final int RAISE_LIFE = 20 * 180, MAX_THRALLS = 3, RAISE_COOLDOWN = 20 * 20;
 	/**
 	 * Andy (2026-11-14): "death sorcerers should get a weak reanimation of a single corpse". The Death Sorcerer keeps one
 	 * risen at a time ({@link #MAX_THRALLS} is the Reaper's sweep), and it stands up a shadow of what it was: its health and
@@ -149,7 +152,7 @@ public final class Necromancy {
 	// ---- who ---------------------------------------------------------------------------------------------------------
 
 	/** A Death Sorcerer. */
-	static boolean necromancer(Player player) {
+	public static boolean necromancer(Player player) {
 		return "death".equals(Classes.optionOf(player, PlayerClass.SORCERER));
 	}
 
@@ -223,6 +226,16 @@ public final class Necromancy {
 		return true;
 	}
 
+	/** The skill bar's Reap ({@link BarAbilities}): the downed one in sight and in reach, or a word that there is none. */
+	static void reapKey(ServerPlayer player, ServerLevel level) {
+		LivingEntity target = Arcana.sighted(player);
+		if (target != null && Downed.isDowned(target) && player.distanceTo(target) <= REAP_REACH) {
+			reap(player, level, target);
+		} else {
+			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.scroll_no_target"));
+		}
+	}
+
 	private static void reap(ServerPlayer player, ServerLevel level, LivingEntity target) {
 		ItemStack key = Arcana.BONE_STAFF.getDefaultInstance();
 		if (player.getCooldowns().isOnCooldown(key) || ForbiddenArts.stayed(player) || !Mana.cast(player, "reap")) {
@@ -246,7 +259,7 @@ public final class Necromancy {
 	private static boolean lookedForExecute;
 
 	/** Jaymo's Powers' {@code Downed.execute}: the downed die as a finisher kills them. False without Powers. */
-	static boolean execute(ServerLevel level, LivingEntity target, Player by) {
+	public static boolean execute(ServerLevel level, LivingEntity target, Player by) {
 		if (!lookedForExecute) {
 			lookedForExecute = true;
 			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
@@ -325,7 +338,7 @@ public final class Necromancy {
 	 * The body gets up as {@code player}'s thrall as a raised one does ({@link #weaken}), without the spell's mana, wait or crime
 	 * (the caller's own: a raising thorn, {@link LeechKit}). Null, and the body stays, if it won't rise.
 	 */
-	static @Nullable Mob riseFor(ServerPlayer player, ServerLevel level, Entity corpse) {
+	public static @Nullable Mob riseFor(ServerPlayer player, ServerLevel level, Entity corpse) {
 		EntityType<? extends Mob> type = risesAs(level, corpse);
 		if (type == null || Thralls.count(player.getUUID()) >= SORCERER_THRALLS) {
 			return null;
@@ -363,7 +376,7 @@ public final class Necromancy {
 	 * ({@link Sorcery#risenAs}); any other of the game's monsters and beasts as itself; bosses and golems never.
 	 */
 	@SuppressWarnings("unchecked")
-	static @Nullable EntityType<? extends Mob> risesAs(@Nullable EntityType<?> type, Climate climate) {
+	public static @Nullable EntityType<? extends Mob> risesAs(@Nullable EntityType<?> type, Climate climate) {
 		if (type == null || type == EntityTypes.WITHER || type == EntityTypes.ENDER_DRAGON || type == EntityTypes.WARDEN
 			|| type == EntityTypes.ELDER_GUARDIAN || type == EntityTypes.IRON_GOLEM || type == EntityTypes.SNOW_GOLEM) {
 			return null;

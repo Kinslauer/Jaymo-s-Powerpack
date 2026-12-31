@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.bosses.Legendary;
+import com.jaymoskingdoms.night.vampires.NightGifts;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -184,33 +186,92 @@ public final class GreenArts {
 		switch (gesture) {
 			case TAP -> tap(player, level);
 			case SNEAK -> {
-				LivingEntity foe = ArtKeys.sight(player, VINE_REACH, e -> !ArtKeys.friend(player, e));
-				if (foe != null) {
-					if (ClassTrees.check(player, GREEN) && !ArtKeys.cooling(player, "green_vine", VINE_COOLDOWN)) {
-						vine(player, level, foe, false);
-					}
-				} else if (ClassTrees.check(player, BLOOM) && !ArtKeys.cooling(player, "green_patch", PATCH_COOLDOWN)) {
-					PATCHES.add(new Patch(level, player, player.position(), level.getGameTime() + PATCH_TICKS, plant(level, player, player.position())));
-					Fx.pool(level, player.position().add(0.0, 0.05, 0.0), PATCH_RADIUS, SUN, PATCH_TICKS);
-					level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BONE_MEAL_USE, SoundSource.PLAYERS, 1.0F, 0.8F);
+				if (!drain(player, level)) {
+					patch(player, level);
 				}
 			}
 			case SPRINT -> {
 				// (Avatar Addon pick) sprint + tap at a foe: Vine Hook, poison vines drag in every foe near
 				LivingEntity foe = ArtKeys.sight(player, VineArts.HOOK_RANGE, e -> !ArtKeys.friend(player, e));
 				if (foe != null && ClassTrees.check(player, GREEN)) {
-					if (!ArtKeys.cooling(player, "green_hook", HOOK_COOLDOWN)) {
-						VineArts.hook(level, player, 1.0F);
-					}
+					hook(player, level);
 				} else if (ClassTrees.check(player, BLOOM)) {
-					LivingEntity ally = ArtKeys.sight(player, COCOON_REACH, e -> ArtKeys.friend(player, e));
-					if (!ArtKeys.cooling(player, "green_cocoon", COCOON_COOLDOWN)) {
-						cocoon(level, ally == null ? player : ally);
-					}
+					wrap(player, level);
 				}
 			}
 			case HOLD -> SizeArts.ray(player, level, false);
 			case SNEAK_HOLD -> SizeArts.ray(player, level, true);
+		}
+	}
+
+	/** The draining vine at the foe in sight; false with none. */
+	private static boolean drain(ServerPlayer player, ServerLevel level) {
+		LivingEntity foe = ArtKeys.sight(player, VINE_REACH, e -> !ArtKeys.friend(player, e));
+		if (foe == null) {
+			return false;
+		}
+		if (ClassTrees.check(player, GREEN) && !ArtKeys.cooling(player, "green_vine", VINE_COOLDOWN)) {
+			vine(player, level, foe, false);
+		}
+		return true;
+	}
+
+	/** The patch of sunflowers at {@code player}'s feet. */
+	private static void patch(ServerPlayer player, ServerLevel level) {
+		if (ClassTrees.check(player, BLOOM) && !ArtKeys.cooling(player, "green_patch", PATCH_COOLDOWN)) {
+			PATCHES.add(new Patch(level, player, player.position(), level.getGameTime() + PATCH_TICKS, plant(level, player, player.position())));
+			Fx.pool(level, player.position().add(0.0, 0.05, 0.0), PATCH_RADIUS, SUN, PATCH_TICKS);
+			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BONE_MEAL_USE, SoundSource.PLAYERS, 1.0F, 0.8F);
+		}
+	}
+
+	/** Vine Hook, once its wait is over. */
+	private static void hook(ServerPlayer player, ServerLevel level) {
+		if (!ArtKeys.cooling(player, "green_hook", HOOK_COOLDOWN)) {
+			VineArts.hook(level, player, 1.0F);
+		}
+	}
+
+	/** The cocoon round the friend in sight, or {@code player}. */
+	private static void wrap(ServerPlayer player, ServerLevel level) {
+		LivingEntity ally = ArtKeys.sight(player, COCOON_REACH, e -> ArtKeys.friend(player, e));
+		if (!ArtKeys.cooling(player, "green_cocoon", COCOON_COOLDOWN)) {
+			cocoon(level, ally == null ? player : ally);
+		}
+	}
+
+	/**
+	 * One of the Wild key's arts by itself, for the skill bar ({@link BarAbilities}): {@code vine} (the key's tap), {@code drain},
+	 * {@code patch}, {@code hook} or {@code cocoon}. As on the key, only out of a shape and at one's own size.
+	 */
+	static void one(ServerPlayer player, String what) {
+		if (!Classes.is(player, Classes.PlayerClass.DRUID) || !(player.level() instanceof ServerLevel level)) {
+			return;
+		}
+		if (Druids.shaped(player) || SizeArts.size(player) != SizeArts.NATURAL) {
+			ArtKeys.refuse(player, "own_shape");
+			return;
+		}
+		switch (what) {
+			case "vine" -> tap(player, level);
+			case "drain" -> {
+				if (!drain(player, level)) {
+					ArtKeys.refuse(player, "no_foe");
+				}
+			}
+			case "patch" -> patch(player, level);
+			case "hook" -> {
+				if (ArtKeys.sight(player, VineArts.HOOK_RANGE, e -> !ArtKeys.friend(player, e)) == null) {
+					ArtKeys.refuse(player, "no_foe");
+				} else if (ClassTrees.check(player, GREEN)) {
+					hook(player, level);
+				}
+			}
+			default -> {
+				if (ClassTrees.check(player, BLOOM)) {
+					wrap(player, level);
+				}
+			}
 		}
 	}
 

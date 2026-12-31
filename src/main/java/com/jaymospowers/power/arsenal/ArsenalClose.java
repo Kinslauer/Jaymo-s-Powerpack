@@ -101,10 +101,10 @@ public final class ArsenalClose {
 
 	/** Whether {@code player}'s F + left click is the throw just now (an Arsenal in Close with something to throw): no lunge with it. */
 	public static boolean throwsOnTap(Player player) {
-		return ArsenalLeaning.close(player) && false;
+		return ArsenalLeaning.close(player) && (ArsenalCloseMoves.hasRoundTrip(player) || Dismember.blade(player.getMainHandItem()));
 	}
 
-	/** A tap of F + left click (from {@code Bash}): true when Close took it (a throw or a call home), false for the shove. */
+	/** A tap of F + left click (from {@code GrabPick}): true when Close took it (a throw or a call home), false for the grab. */
 	public static boolean tap(ServerPlayer player) {
 		if (!ArsenalLeaning.close(player) || !player.isAlive() || player.isSpectator()) {
 			return false;
@@ -113,6 +113,10 @@ public final class ArsenalClose {
 		if (RelicWeapons.sunfang(main)) {
 			stopGuard(player);
 			RelicWeapons.throwSunfang(player);
+			return true;
+		}
+		if (ArsenalCloseMoves.tryRoundTrip(player)) {
+			stopGuard(player);
 			return true;
 		}
 		return callHome(player) > 0;
@@ -195,6 +199,7 @@ public final class ArsenalClose {
 		}
 		stopGuard(player);
 		SPINS.put(player, new Spin(now, player.getMainHandItem().getItem(), new HashSet<>()));
+		player.setAttached(ArsenalCloseMoves.POSE, ArsenalCloseMoves.POSE_SPIN);
 		AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
 		if (speed != null) {
 			speed.removeModifier(SLOW_ID);
@@ -252,6 +257,13 @@ public final class ArsenalClose {
 			target.resetFallDistance();
 			target.needsSync = true;
 		}
+		// Knock arrows and small projectiles away while spinning
+		for (var proj : level.getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class, player.getBoundingBox().inflate(SPIN_REACH),
+			p -> p.isAlive() && p.getOwner() != player)) {
+			Vec3 away = proj.position().subtract(player.position()).normalize();
+			proj.setDeltaMovement(away.scale(1.1));
+			proj.syncVelocity = true;
+		}
 		Vec3 at = player.getEyePosition().add(look.scale(1.4)).add(0.0, -0.4, 0.0);
 		level.sendParticles(ParticleTypes.SWEEP_ATTACK, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
 		int color = ArsenalVoid.isVoid(player) ? ArsenalLeaning.VOID_COLOR : ArsenalLeaning.PORTAL_COLOR;
@@ -266,6 +278,9 @@ public final class ArsenalClose {
 	/** The spin is over ({@code cut} short: its pose comes off now too). */
 	private static void end(ServerPlayer player, boolean cut) {
 		SPINS.remove(player);
+		if (ArsenalCloseMoves.pose(player) == ArsenalCloseMoves.POSE_SPIN) {
+			player.removeAttached(ArsenalCloseMoves.POSE);
+		}
 		NEXT.put(player, player.level().getGameTime() + SPIN_COOLDOWN);
 		AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
 		if (speed != null) {

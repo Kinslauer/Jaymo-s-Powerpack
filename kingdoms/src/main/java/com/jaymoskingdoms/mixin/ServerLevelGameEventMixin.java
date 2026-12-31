@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin;
 
-import com.jaymoskingdoms.Awareness;
+import com.jaymoskingdoms.night.undead.Awareness;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.gameevent.GameEvent;

@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.remnants;
 
 import com.jaymoskingdoms.Fx;
-import com.jaymoskingdoms.Encounters;
+import com.jaymoskingdoms.world.animals.Encounters;
 import com.jaymoskingdoms.Factions;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Stacked;

@@ -51,7 +51,7 @@ public final class ShieldBearers {
 	}
 
 	/** A melee weapon in the main hand (not a bow or the like) and nothing in the other. */
-	static boolean canBear(Mob mob) {
+	public static boolean canBear(Mob mob) {
 		ItemStack main = mob.getMainHandItem();
 		return !main.isEmpty() && !(main.getItem() instanceof ProjectileWeaponItem) && !main.is(Items.TRIDENT) && mob.getOffhandItem().isEmpty();
 	}

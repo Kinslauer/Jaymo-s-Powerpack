@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.equestrian;
 
-import com.jaymoskingdoms.Encounters;
+import com.jaymoskingdoms.world.animals.Encounters;
 import com.jaymoskingdoms.Factions;
 import com.jaymoskingdoms.Stacked;
 import java.util.ArrayList;

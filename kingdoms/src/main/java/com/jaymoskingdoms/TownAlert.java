@@ -80,7 +80,7 @@ public final class TownAlert {
 	}
 
 	/** Town {@code f} has found one of its own dead ({@code body}, at {@code at}): the bell, the alert, a watch by the body. */
-	static void raise(ServerLevel level, Faction f, Vec3 at, @Nullable UUID body) {
+	public static void raise(ServerLevel level, Faction f, Vec3 at, @Nullable UUID body) {
 		long now = level.getGameTime();
 		Alert a = ALERTS.computeIfAbsent(f.id(), Alert::new);
 		boolean fresh = a.until <= now;

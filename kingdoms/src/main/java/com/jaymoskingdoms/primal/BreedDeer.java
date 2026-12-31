@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.primal;
 
-import com.jaymoskingdoms.ShyDeer;
+import com.jaymoskingdoms.world.animals.ShyDeer;
 import java.util.EnumSet;
 import java.util.List;
 import net.minecraft.core.BlockPos;

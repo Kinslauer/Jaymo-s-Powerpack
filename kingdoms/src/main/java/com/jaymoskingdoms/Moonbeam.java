@@ -2,6 +2,8 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.dragons.Disguises;
 import com.jaymoskingdoms.monsters.Werewolf;
+import com.jaymoskingdoms.night.changelings.Doubles;
+import com.jaymoskingdoms.night.werewolves.WerewolfPlayers;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.server.level.ServerLevel;

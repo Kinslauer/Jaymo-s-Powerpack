@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.creatures;
 
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.TrollHolds;
+import com.jaymoskingdoms.monsters.TrollHolds;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;

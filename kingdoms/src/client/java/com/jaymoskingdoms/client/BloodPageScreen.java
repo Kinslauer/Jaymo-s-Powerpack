@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.client;
 
-import com.jaymoskingdoms.BloodPage;
-import com.jaymoskingdoms.NightGifts;
+import com.jaymoskingdoms.night.vampires.BloodPage;
+import com.jaymoskingdoms.night.vampires.NightGifts;
 import com.jaymoskingdoms.Skills;
 import java.util.ArrayList;
 import java.util.List;

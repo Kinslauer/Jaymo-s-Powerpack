@@ -18,7 +18,11 @@
 		"TaczOffhandPistolMixin",
 		"TaczTwinShootMixin",
 		"TaczTwinReloadMixin",
-		"TaczTwinHoldMixin"
+		"TaczTwinHoldMixin",
+		"TaczTwinDisplayMixin",
+		"TaczTwinViewMixin",
+		"TaczTwinLeftArmMixin",
+		"HmiLuaSafetyMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0

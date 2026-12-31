@@ -39,7 +39,7 @@ import org.jspecify.annotations.Nullable;
  * ({@link #AWARE}), and the other band, Powers' dark-red rival band ({@link #RIVAL_TAG} on its wearer), is a crime to
  * wear where such a realm's people see it ({@link #rivalBand}): heavy, once each {@link #RIVAL_GAP} ticks per realm.
  */
-final class Aliens {
+public final class Aliens {
 	/** The tag Powers puts on a changed player; who has seen a player change (faction ids), kept across deaths. */
 	static final String TAG = "jaymospowers_xenoform";
 	static final AttachmentType<List<String>> KNOWN = AttachmentRegistry.create(JaymosKingdoms.id("alien_known"),
@@ -227,7 +227,7 @@ final class Aliens {
 	}
 
 	/** The kingdom {@code e} belongs to: a folk's own, a villager's by the land they stand on. */
-	static @Nullable Faction factionOf(MinecraftServer server, LivingEntity e) {
+	public static @Nullable Faction factionOf(MinecraftServer server, LivingEntity e) {
 		if (e instanceof Folk folk) {
 			return Factions.get(server, folk.factionId());
 		}

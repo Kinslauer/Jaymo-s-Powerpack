@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.world.hunters.DeadWord;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -132,7 +133,7 @@ public final class Bearers {
 	static final int ROYAL_MOURNERS = 8, ROYAL_GUARDS = 3, ROYAL_RITE_LINES = 3;
 
 	/** A grave: whose settlement, its headstone, who lies there (their name, their UUID or ""), and the day they were buried. */
-	record Grave(int realm, long head, Component name, String dead, long day) {
+	public record Grave(int realm, long head, Component name, String dead, long day) {
 		static final Codec<Grave> CODEC = RecordCodecBuilder.create(i -> i.group(
 				Codec.INT.fieldOf("realm").forGetter(Grave::realm),
 				Codec.LONG.fieldOf("head").forGetter(Grave::head),
@@ -155,15 +156,15 @@ public final class Bearers {
 	}
 
 	/** Every settlement's graves (on the Overworld). */
-	static final AttachmentType<List<Grave>> GRAVES = AttachmentRegistry.create(JaymosKingdoms.id("graves"),
+	public static final AttachmentType<List<Grave>> GRAVES = AttachmentRegistry.create(JaymosKingdoms.id("graves"),
 		builder -> builder.persistent(Grave.CODEC.listOf()));
 
 	/**
 	 * Who a body was, read from its saved data: what it was, its UUID, its name, and if it was one of the realms' folk,
 	 * whose ({@code realm}, -1 for none) and what ({@code role}).
 	 */
-	record Dead(@Nullable EntityType<?> type, Optional<UUID> id, Component name, int realm, int role) {
-		boolean villager() {
+	public record Dead(@Nullable EntityType<?> type, Optional<UUID> id, Component name, int realm, int role) {
+		public boolean villager() {
 			if (type == EntityTypes.VILLAGER || type == EntityTypes.WANDERING_TRADER) {
 				return true;
 			}
@@ -179,7 +180,7 @@ public final class Bearers {
 		}
 
 		/** A person (not a monster, not an animal). */
-		boolean person() {
+		public boolean person() {
 			return villager() || folk();
 		}
 
@@ -307,7 +308,7 @@ public final class Bearers {
 	}
 
 	/** {@code corpse} is being seen to by a bearer (so a golem, a guard or a looter leaves it be). */
-	static boolean claimed(UUID corpse) {
+	public static boolean claimed(UUID corpse) {
 		if (RoyalRemains.claimed(corpse)) {
 			return true;
 		}
@@ -394,7 +395,7 @@ public final class Bearers {
 
 	// ---- who the dead were ----------------------------------------------------------------------------------------------
 
-	static Dead who(ServerLevel level, Entity corpse) {
+	public static Dead who(ServerLevel level, Entity corpse) {
 		Dead known = WHO.get(corpse.getUUID());
 		if (known != null) {
 			return known;

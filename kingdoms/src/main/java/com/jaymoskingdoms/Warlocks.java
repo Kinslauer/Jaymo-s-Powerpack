@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.night.undead.Reaper;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
@@ -327,7 +328,7 @@ public final class Warlocks {
 	}
 
 	/** {@code player} has killed: a death owed to the Reaper is paid ({@link Reaper}). */
-	static void killed(ServerPlayer player) {
+	public static void killed(ServerPlayer player) {
 		Pact pact = pact(player);
 		if (pact.owing() && pact.kind().equals("death") && Classes.is(player, PlayerClass.WARLOCK)) {
 			settled(player);

@@ -201,7 +201,7 @@ public final class HungerCurse {
 
 	/** The curse comes on {@code player} (the Gaunt's bite, its heart, rotten flesh in the snow). */
 	public static void curse(ServerPlayer player) {
-		if (cursed(player) || player.isCreative() || player.isSpectator() || com.jaymoskingdoms.Vampires.isVampire(player) || com.jaymoskingdoms.Lycans.cursed(player)) {
+		if (cursed(player) || player.isCreative() || player.isSpectator() || com.jaymoskingdoms.night.vampires.Vampires.isVampire(player) || com.jaymoskingdoms.night.werewolves.Lycans.cursed(player)) {
 			// (a vampire or a werewolf has a hunger of its own)
 			return;
 		}

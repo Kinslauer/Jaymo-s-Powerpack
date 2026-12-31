@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.night.undead.Reaper;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashSet;

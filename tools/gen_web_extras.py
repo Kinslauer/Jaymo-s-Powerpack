@@ -25,19 +25,19 @@ def clamp(v):
 
 
 # ---- the wing membrane ----------------------------------------------------------------------------------------------
-# The layer maps a point (x, y) of the wing (pixels, +x out, +y down) to u = x / 64, v = (y + 32) / 72 of this 64x64
-# picture, so a pixel here is (x, y + 32) * 64 / 72 vertically. The wrist and the rib tips below are the wing's own.
+# The layer maps a point (x, y) of the wing (pixels, +x out, +y down) to u = x / 72, v = (y + 34) / 80 of this 64x64
+# picture, so a pixel here is (x * 64 / 72, (y + 34) * 64 / 80). The wrist and the rib tips below match WebSymbioteWingsLayer.
 SIZE = 64
 
 
 def uv(x, y):
-    return x, (y + 32.0) * SIZE / 72.0
+    return x * SIZE / 72.0, (y + 34.0) * SIZE / 80.0
 
 
-WRIST = uv(36, -26)
-TIPS = [uv(58, -8), uv(50, 14), uv(36, 32), uv(20, 40)]
-SHOULDER = uv(3, 3)
-HIP = uv(3, 26)
+WRIST = uv(40, -30)
+TIPS = [uv(68, -14), uv(60, 8), uv(46, 26), uv(30, 38), uv(15, 42)]
+SHOULDER = uv(3.2, 2.5)
+HIP = uv(3.2, 24)
 
 
 def line_dist(px, py, a, b):

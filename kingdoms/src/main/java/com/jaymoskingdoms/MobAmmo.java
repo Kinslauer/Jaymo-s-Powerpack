@@ -105,7 +105,7 @@ public final class MobAmmo {
 		ARROWS("arrows"), JAVELINS("javelins"), SHOT("shot"), POTIONS("potions"), BOMBS("bombs"), ROCKS("rocks"), KNIVES("knives"), BALLS("balls"), BLAZE("blaze"),
 		BOOMERANGS("boomerangs");
 
-		final String key;
+		public final String key;
 
 		Kind(String key) {
 			this.key = key;
@@ -176,7 +176,7 @@ public final class MobAmmo {
 	/** Of the bow skeletons, one in this many wears a quiver. */
 	static final int QUIVER_ONE_IN = 4;
 	/** Bow skeletons that may wear a tattered quiver (matches {@code client/QuiverLayer}). */
-	static final Set<EntityType<?>> QUIVER_CARRIERS = Set.of(EntityTypes.SKELETON, EntityTypes.STRAY, EntityTypes.BOGGED, EntityTypes.PARCHED);
+	public static final Set<EntityType<?>> QUIVER_CARRIERS = Set.of(EntityTypes.SKELETON, EntityTypes.STRAY, EntityTypes.BOGGED, EntityTypes.PARCHED);
 	/** Rare chance a dying bow skeleton's quiver is still usable (Kitchen's real quiver) instead of tattered scrap. */
 	static final float USABLE_QUIVER_CHANCE = 0.02F;
 	private static final Identifier KITCHEN_QUIVER_ID = Identifier.fromNamespaceAndPath("jaymoskitchen", "quiver");

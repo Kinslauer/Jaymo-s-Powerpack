@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.client.nightforms;
 
-import com.jaymoskingdoms.NightHorrors;
+import com.jaymoskingdoms.night.vampires.NightHorrors;
 import com.jaymoskingdoms.nightforms.NightForms;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -34,8 +34,8 @@ public final class NightFormsClient {
 		});
 	}
 
-	/** Whether {@code entity} is a player in a shape (the puppet is drawn in their place), or a cloud of bats for their dodge ({@link com.jaymoskingdoms.BatCloud}). */
+	/** Whether {@code entity} is a player in a shape (the puppet is drawn in their place), or a cloud of bats for their dodge ({@link com.jaymoskingdoms.night.vampires.BatCloud}). */
 	public static boolean shaped(Entity entity) {
-		return entity instanceof Player player && (!NightForms.form(player).isEmpty() || com.jaymoskingdoms.BatCloud.clouded(player));
+		return entity instanceof Player player && (!NightForms.form(player).isEmpty() || com.jaymoskingdoms.night.vampires.BatCloud.clouded(player));
 	}
 }

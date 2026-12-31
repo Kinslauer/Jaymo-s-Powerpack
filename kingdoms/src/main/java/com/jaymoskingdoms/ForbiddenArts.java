@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.night.undead.Reaper;
 import java.util.List;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -32,7 +33,7 @@ public final class ForbiddenArts {
 	private ForbiddenArts() {
 	}
 
-	static boolean death(String spellOrElement) {
+	public static boolean death(String spellOrElement) {
 		// (and death's four arts, SevenArts)
 		return "death".equals(spellOrElement) || DEATH_SPELLS.contains(spellOrElement) || SevenArts.death(spellOrElement);
 	}
@@ -65,7 +66,7 @@ public final class ForbiddenArts {
 	}
 
 	/** A forbidden cast by {@code player}: its corruption ({@code extra} on top), and the crime if a realm's people see it. */
-	static void cast(ServerPlayer player, ServerLevel level, boolean blood, int extra) {
+	public static void cast(ServerPlayer player, ServerLevel level, boolean blood, int extra) {
 		// (the Reaper's keeper is the Grue's already: his magic leaves no mark on them)
 		if (!Reaper.has(player)) {
 			PowersCompat.corrupt(player, (blood ? BLOOD_CORRUPTION : DEATH_CORRUPTION) + extra);

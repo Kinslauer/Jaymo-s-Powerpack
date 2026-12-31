@@ -1,6 +1,8 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.monsters.corpse.GraveGnawer;
+import com.jaymoskingdoms.night.undead.HollowCaptains;
+import com.jaymoskingdoms.night.vampires.Vampires;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -604,7 +606,7 @@ public final class Frights {
 	}
 
 	/** {@code v} doesn't run from monsters: it keeps a post or is fighting, or it's one of a camp's people and not timid. */
-	static boolean standsFirm(MinecraftServer server, Villager v) {
+	public static boolean standsFirm(MinecraftServer server, Villager v) {
 		if (Oddities.monstrous(v)) {
 			// (one the symbiote has got into is the monster here: it hunts, it doesn't run)
 			return true;

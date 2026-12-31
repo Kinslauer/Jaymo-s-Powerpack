@@ -2,7 +2,7 @@ package com.jaymoskingdoms.nightfall;
 
 import com.jaymoskingdoms.BedRest;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.Vampires;
+import com.jaymoskingdoms.night.vampires.Vampires;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.HashMap;

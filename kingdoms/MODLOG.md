@@ -32768,3 +32768,94 @@ Andy's Pangaea picks, 2026-12-31, while a world falls on the Overworld.
 - **Solmeri flight** (`SolmeriFlight`): at full speed it no longer breaks blocks within 2 blocks of land that isn't there yet.
 - These held the Deck's server up for about two minutes in all between Dec 27 and 31, up to 6 seconds at a time.
 - Game tests: `UnmadeLandTests`. Not played.
+
+## 0.28.2 (2026-12-31): hails: choices that work, and none that get stuck (#4572)
+
+- **What fits comes first** (Andy: "there arent applicable selections on the list"): what only this person offers just now (buy water, any news, spare them, take the bet, help out) comes before what anyone can be told, which used to fill the list and leave the rest under More. Once you've greeted someone, Greet makes room (`HailsClient#fit`).
+- **Only what comes to something**: someone too busy to stop is offered a greeting, which gets their reason, and not a list they won't answer; someone who doesn't share your tongue isn't offered questions they can't follow. A few people busy with something they had no line for said nothing at all to any hail; they answer now (`Hails#fitting`, `TalkBusy#turnsAway`).
+- **Talk always reaches them**: the Talk, Bow and Introduce yourself choices are done to the one you hold. They were a right click at whatever was under the crosshair, often a wall.
+- **Nothing gets lost**: picked too soon after your last words, a choice is said a moment later. One that can't be said brings the choices straight back with a word on why, and with nothing to say, or too far away, the dot says that too (`Hails.Unsaid`).
+- **The light stays on your choice** while the list changes round it, and a click no longer goes missing because it just did. A click made before their choices have come in isn't a punch.
+- **Your mouse is your own** while you're turned away from the one you hold: the choices fold to their name and take no clicks or scrolling.
+- **They stop and face you** (Andy: "They stop and face you"): one of the people you hail in earshot stands turned to you for eight seconds, and eight more after each thing you say, then goes on with their day; let go of, they go on at once. Not in a fight, in danger, late, hand in hand, at a lesson or on their way to someone. Sneaking, you only stop one who can see you (`HailAttention`).
+- **Right click gets their attention** (Andy: "waving if they can see you, stopping to face you or saying hey to attract a guard or enemy or npc period"): you wave to one who can see you, silently, and say "Hey!" to one who can't. People stop, face you and nod, or walk over if a wall is between you; one too busy says why. A foe who isn't after you stops and looks at a wave, and comes to look for a "Hey!", which others near hear too. In More's lists right click is still Back, and on an animal it's what it always was. It used to close the list.
+- **Leaving a talk** with the one you hold, by Leave, a goodbye or Esc, lets them go (`DialogueCinematic#stop`).
+- Story hint 447 says how it works now. Game tests: `HailTests`.
+- Built by the PR checks; not played.
+
+## 0.28.3 (2026-12-31): Hermits, stargazers and observatories know something of the falling worlds (#4519)
+
+- "Ask about the stars" begins with "What have you seen up there?". Each answers from what they have, by how the sky stands now: nothing, two
+  lights drawing together, one over us (three stages), one over another of our worlds, or that it's gone.
+- **Hermits**: the old charts and how there are always fewer (sheets on the islands, tides at sea, notches and birds in the oaks), how it
+  has ended before, the stranger who stayed for supper, who they write to, the dark patch, and a chart in their own hand they never drew.
+- **Stargazers**: often wrong until it's there, whether anyone believes them, and the star that hums while Perfection has a world.
+- **A cottage village's cartographer**, once it has an observatory, can be asked too: how long is left, how they work it out, and which way
+  the three smudges that turn are.
+- Charts, stardust and Maw dust are sold as before. `SkyWatchers`, `SkyWord`. Needs this Powers; with an older one it's as it was.
+- Built; not played.
+
+## 0.28.4 (2026-12-31): every ability can go on the skill bar by itself (#4578)
+
+- Andy: "Is J the only way to use sorcery? All player abilities from classes heritage or otherwise should be able to put on the skillbar". One key often hides several things, so each of them is now an entry of its own. All of them start hidden: add the ones you want on the Skill Bar page. The whole-key entries (class, second class, heritage, the power keys) stay, and every key works as it did.
+- **Sorcerers**: Sigil, Ward Sigil, Flame Volley, Imbue, Absorb and Barrage (held), Storm Ring, Bolt Step, Raise, Reap, Blood Grip, Hemorrhage, the Brute Rite, Mend, Renewal, Rekindle and Counterspell, each once it is learned. An entry does its one thing: Bolt Step steps with a foe in sight, and Barrage has no three second wait.
+- **The other classes**: both halves of the class key, and what the skill trees add to it (Colossus, Barkskin, Siege Mark, Field Kit, Inspiring Word and Action Surge apart, the Hunter's senses held, the five signs with their strong forms).
+- **Spells**: every spell you have learned, every ritual, the everyday spells but Whisper (it is typed), and your familiar's errand and eyes. A Mage's, Cleric's, Druid's or Warlock's go through the staff or focus in either hand, with no turning it first.
+- **Heritage, arts and spirits**: each tile of the ] wheel's Heritage ring; the Soul, Wild and Sun keys' arts; the Ash's five rots; each move of your mana spirit, its stances, and the Reaper's hand, Harvest and ground.
+- **The rest**: the werewolf's change, leap and howl, Charge, War Cry, Shield Throw, Shove, Valor's three, the boon, the medallion board and the Magic screen.
+- Fixed: a whole key on the bar still worked outside combat mode when its slot had a key of its own. Now nothing on the bar works there. Fixed: a Druid's wheel of shapes closed at once when it was opened from the bar.
+- New `BarAbilities` (whose each is, looked at once a second on the server and sent only when it changes; the bar's per-tick check reads that list), `BarKeyDrive`, small splits in `Absorption`, `BloodBlasts`, `StormArts`, `Necromancy`, `Hemomancy`, `Restoration`, `ClassFeatures`, `GreenArts`, `AshRot`, `ArtKeys` and `Spirits`. `tools/gen_bar_abilities.py` writes the spells, icons and words.
+- Game tests cover that each entry has its spell, icon and name, whose they are, that they start hidden, and a press and a hold. Not played. These entries show no cooldown sweep on the slot; a wait is told above the hotbar as on the key.
+- Test only: the pillager that hears a "Hey!" is tested apart from the others now. In this change's first run something of another test's moved the player 25 blocks before the call.
+
+## 0.28.5 (2026-12-31): A ship going down under the Reef King's sky (#4566)
+
+- Some nights a merchantman lies off the coast, filling with water, with people shut in below. Use your hand on one and they come with you: into your boat if there's room, or swimming behind you. On dry land they're safe, and they thank you for it, in the coin of the nearest land.
+- She goes under after four and a half minutes. Nobody drowns: whoever's still aboard is in the water, and at dawn the sea puts anybody left ashore. If his sky breaks first, she stays afloat and she's anybody's.
+- For testing: `/blackshell thing ship` by the sea. Built; not played.
+
+## 0.28.6 (2026-12-31): The jail and the deep (#4569)
+
+- Under the Reef King's sky, a guard of a town his drakes are down on may ask you to let its prisoners out and arm them. They come on foot: out of their cells and up the jail's stair, or in from the town's outlying lock-ups. Most stand till dawn and are pardoned, some run off, and one may turn on you.
+- By the sea, one of the Deep Ones may walk up and offer to wake what sleeps under it. The giant takes his drakes out of the air and touches nobody that night. In the morning it's hungry: four fish or a body sends it home.
+
+## 0.28.7 (2026-12-31): Hermits write to you when another world is coming (#4524)
+
+- Some days before a world shows, a hermit (now and then a stargazer) writes that two lights are drawing together. The night it shows,
+  they write what it is, how long it takes and what it does on its way, for our own world and for any other round our sun.
+- Now and then a worry comes over nothing, more often from a stargazer, with an apology a couple of days later. The one in eight that nobody
+  sees in time catches them out too, and the letter says so.
+- A hermit you've met writes by name, from the island, the tower or the oak. Letters come by messenger or bird, as any do.
+- For the Far Shore's worlds and the other suns', the Farwatch's post writes a letter to whoever has been there. The red line in chat is gone.
+- `SkyLetters`. Operators: `/skywatch letter worry|wrong|sorry|home|late|world|post`.
+- Built; not played.
+
+## 0.28.8 (2026-12-31): A hermit at your door, violet fires on the islands, and a stargazer nobody believes (#4525)
+
+- **The first time** a falling world can be seen from home, a hermit walks to your door (or finds you out of doors, once it's closing in), knocks
+  if there's one in the way, says what's coming, and leaves you the oldest of their charts. Ask them anything a hermit knows. Once ever for
+  each player; from then on it's they who write (`HermitCaller`).
+- **Violet fires**: while a world is falling, the hermits on the floating islands and at the sea towers keep a tall violet flame out in the
+  open, seen from 320 blocks. It's put away when the sky is clear again (`HermitFire`). Never in an oak.
+- **In town**, a stargazer out of a night puts a spyglass to it and tells whoever's nearest, who mostly doesn't believe it until it's close, and
+  drawings of it go up on the town boards (`SkyCriers`).
+- Operators: `/skywatch caller`.
+- Built; not played.
+
+## 0.28.9 (2026-12-31): Kingdoms' animals, woods, hunters, monsters and bosses in folders of their own (#4588)
+
+- **Nothing changes in play.** 117 loose classes moved out of the first package, by subject (tools/kingdoms_subjects.txt): `world/animals` (32), `world/woodland` (21), `world/hunters` (33), `monsters` (21) and `bosses` (10).
+- 574 classes, methods and fields that only neighbours could use are public now, since those neighbours are a folder away. Names other mods and notices know them by follow.
+- `tools/kingdoms_move.py` did it, and does the next ones: it reads who uses what with `tools/KingdomsRefs.java`.
+- Built, not played.
+
+## 0.28.10 (2026-12-31): Your hands hold guns and tools again in first person (#4581)
+
+- **Fixed**: with a villager look and First-person Model installed, guns, muskets and rods floated in first person with no hand or arm. Your own arm, skin and sleeve hold them now. (`McaVanillaHandMixin`, `McaFirstPersonArmsMixin`.)
+
+## 0.28.11 (2026-12-31): the class screen no longer crashes with no class picked (#4579)
+
+- **Class screen**: opening it before you had picked a class (a heritage but no class yet) could crash the game, and again
+  every time you joined, since it opens by itself then. The list of classes was asked where "nothing" stands in it, which
+  Java's fixed lists answer with a crash. It now opens with nothing marked (`ClassScreen.rowOf`).
+- Built; not played.

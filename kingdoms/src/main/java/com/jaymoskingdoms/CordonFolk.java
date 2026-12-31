@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.bosses.BossBars;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
@@ -68,10 +69,10 @@ public class CordonFolk extends Monster {
 	static final double RALLY_RANGE = 16.0;
 	static final int RALLY_TICKS = 400;
 	/** The Arbiter: harm of one kind it must take to learn it fully, the least share of it it then takes. */
-	static final float LEARN_FULL = 60.0F, MOST_RESIST = 0.75F;
+	public static final float LEARN_FULL = 60.0F, MOST_RESIST = 0.75F;
 	/** What it soaks before it overloads, the burst's reach and harm, the stagger, and the harm it takes while staggered. */
-	static final float OVERLOAD_AT = 80.0F, BURST_RANGE = 6.0F, BURST_HARM = 8.0F, STAGGERED_TAKEN = 2.0F;
-	static final int STAGGER_TICKS = 100;
+	public static final float OVERLOAD_AT = 80.0F, BURST_RANGE = 6.0F, BURST_HARM = 8.0F, STAGGERED_TAKEN = 2.0F;
+	public static final int STAGGER_TICKS = 100;
 
 	private Cordon.@Nullable Rank rank;
 	/** The Arbiter's court (packed position), 0 for none. */

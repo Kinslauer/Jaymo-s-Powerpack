@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.night.undead.Thralls;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -164,6 +165,8 @@ public final class Absorption {
 		boolean counted, dry, gathering;
 		/** Begun with a double tap: throws at once, never gathers. */
 		final boolean quick;
+		/** Begun from the skill bar's Absorb ({@link #barHold}): it only ever gathers. */
+		boolean only;
 
 		Holding(long from, boolean quick) {
 			this.from = from;
@@ -284,6 +287,28 @@ public final class Absorption {
 
 	// ---- the hold ------------------------------------------------------------------------------------------------------
 
+	/**
+	 * The skill bar's Absorb and Element Barrage ({@link BarAbilities}), held down or let go: one of the two things J's hold
+	 * is, at once, and never the sigil or the Imbue. {@code throwing}: the barrage (empty-handed), else the gathering.
+	 */
+	static void barHold(ServerPlayer player, boolean throwing, boolean down) {
+		if (!down) {
+			HOLDING.remove(player.getUUID());
+			return;
+		}
+		if (!absorber(player) || !player.isAlive() || !TreeLocks.check(player, TreeLocks.Lock.SORCERY)) {
+			return;
+		}
+		if (throwing && !player.getMainHandItem().isEmpty()) {
+			player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.jaymoskingdoms.art.empty_hand")
+				.withStyle(net.minecraft.ChatFormatting.GRAY));
+			return;
+		}
+		Holding h = new Holding(player.level().getGameTime(), throwing);
+		h.only = !throwing;
+		HOLDING.put(player.getUUID(), h);
+	}
+
 	private static void hold(ServerPlayer player, boolean down) {
 		long now = player.level().getGameTime();
 		if (down) {
@@ -372,6 +397,13 @@ public final class Absorption {
 			// a double tap: straight to the throwing
 			if (player.getMainHandItem().isEmpty()) {
 				fire(level, player, h, element, look, held);
+			}
+			return;
+		}
+		if (h.only) {
+			// the skill bar's Absorb: a pulse at once, then one every so often
+			if (held % GATHER_EVERY == 0) {
+				gather(level, player, element, look);
 			}
 			return;
 		}

@@ -1,7 +1,10 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.bosses.Knowledge;
 import com.jaymoskingdoms.forms.Forms;
 import com.jaymoskingdoms.forms.Styles;
+import com.jaymoskingdoms.world.hunters.Bestiary;
+import com.jaymoskingdoms.world.hunters.MonsterKinds;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;

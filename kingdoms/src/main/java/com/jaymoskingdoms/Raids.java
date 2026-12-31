@@ -45,7 +45,7 @@ import org.jspecify.annotations.Nullable;
  * ({@link Illagers}: one vindicator to every {@link #PILLAGERS_PER_VINDICATOR} pillagers), who carry their plunder in
  * their off hands.
  */
-final class Raids {
+public final class Raids {
 	/** How often a camp considers a raid (ticks), the chance it does when it can, and the wait after one (ticks: two days). */
 	static final int CHECK_TICKS = 200;
 	static final float RAID_CHANCE = 0.12F;
@@ -181,16 +181,16 @@ final class Raids {
 	}
 
 	/** (0.7.443) Settlement {@code target} has a raid on it just now. */
-	static boolean raided(int target) {
+	public static boolean raided(int target) {
 		return ACTIVE.values().stream().anyMatch(r -> r.target == target);
 	}
 
-	static boolean isRaider(Folk folk) {
+	public static boolean isRaider(Folk folk) {
 		return folk.task().equals(TASK);
 	}
 
 	/** A raider of either kind: a barbarian on a raid (a folk or (0.7.295) an MCA villager), or an illager mustered for one. */
-	static boolean isRaider(Entity entity) {
+	public static boolean isRaider(Entity entity) {
 		if (entity instanceof Worker folk) {
 			return TASK.equals(folk.task());
 		}
@@ -940,7 +940,7 @@ final class Raids {
 	 * have no road between them ({@link Stacked#band}), so they are {@link #NO_ROAD} apart: nothing that goes by this
 	 * (wars, raids, rivalries, spacing) reaches from one to the other.
 	 */
-	static double horizontal(BlockPos a, BlockPos b) {
+	public static double horizontal(BlockPos a, BlockPos b) {
 		if (a.getY() != b.getY()) {
 			MinecraftServer server = Rulers.server();
 			if (server != null && Stacked.band(server, a.getY()) != Stacked.band(server, b.getY())) {
@@ -951,7 +951,7 @@ final class Raids {
 		return dx * dx + dz * dz;
 	}
 
-	static boolean playerNear(ServerLevel level, BlockPos pos, double range) {
+	public static boolean playerNear(ServerLevel level, BlockPos pos, double range) {
 		return !players(level, pos, range).isEmpty();
 	}
 

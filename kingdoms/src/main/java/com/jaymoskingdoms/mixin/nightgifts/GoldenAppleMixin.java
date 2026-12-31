@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin.nightgifts;
 
-import com.jaymoskingdoms.VampirePlayers;
+import com.jaymoskingdoms.night.vampires.VampirePlayers;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -21,12 +21,12 @@ abstract class GoldenAppleMixin {
 		if (!(entity instanceof ServerPlayer player)) {
 			return;
 		}
-		com.jaymoskingdoms.BlightCures.ate(player, self); // raw rotten flesh may carry the Hollow's blight
+		com.jaymoskingdoms.night.undead.BlightCures.ate(player, self); // raw rotten flesh may carry the Hollow's blight
 		if (self.is(Items.GOLDEN_APPLE) || self.is(Items.ENCHANTED_GOLDEN_APPLE)) {
 			VampirePlayers.ateGold(player);
 			if (player.hasEffect(MobEffects.WEAKNESS)) {
-				com.jaymoskingdoms.HollowBlight.ateGold(player); // (0.7.643) burns out a Hollow's blight only while the player is Weakened
-				com.jaymoskingdoms.SkeletonCurse.ateGold(player); // and lifts the Skeleton Lord's curse the same way
+				com.jaymoskingdoms.night.undead.HollowBlight.ateGold(player); // (0.7.643) burns out a Hollow's blight only while the player is Weakened
+				com.jaymoskingdoms.night.undead.SkeletonCurse.ateGold(player); // and lifts the Skeleton Lord's curse the same way
 			}
 		}
 	}

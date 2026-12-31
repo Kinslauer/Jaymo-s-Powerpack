@@ -1,5 +1,9 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.bosses.BossBars;
+import com.jaymoskingdoms.night.vampires.Accusations;
+import com.jaymoskingdoms.night.vampires.Vampires;
+import com.jaymoskingdoms.world.woodland.LogHauls;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -837,7 +841,7 @@ public class Folk extends PathfinderMob implements net.minecraft.world.entity.mo
 	}
 
 	/** Its role shows a boss bar (a ruler, a chief): a boss, never handed over by {@link McaCompat#mayHandOver}. */
-	boolean boss() {
+	public boolean boss() {
 		Role role = ROLES.get(this.role());
 		return role != null && role.bar() != null;
 	}

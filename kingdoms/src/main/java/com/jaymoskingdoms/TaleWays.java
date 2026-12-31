@@ -5,6 +5,10 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.jaymoskingdoms.money.Money;
+import com.jaymoskingdoms.night.vampires.Vampires;
+import com.jaymoskingdoms.night.werewolves.Lycans;
+import com.jaymoskingdoms.night.werewolves.MoonCurse;
+import com.jaymoskingdoms.world.hunters.Bestiary;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -68,7 +72,7 @@ import org.jspecify.annotations.Nullable;
  * its listener, naming who did it, a night's watch, what a beast is weak to, what a companion makes of a choice, a
  * letter in a tongue the player can't read, a lie that comes out, and what an ending brings weeks later.
  */
-final class TaleWays {
+public final class TaleWays {
 	// ================================================================================================================
 	// Tuning
 	/** Armour this heavy is "armoured"; a worn piece this far gone is rags. */
@@ -149,7 +153,7 @@ final class TaleWays {
 	 * Something an ending (or a lie) brings later: on {@code day}, in the settlement {@code faction}, {@code what} (a
 	 * letter, town talk, a scene, someone who moves there, a mark, a lie found out), its words already filled in.
 	 */
-	record Later(long day, int faction, String what) {
+	public record Later(long day, int faction, String what) {
 		static final Codec<Later> CODEC = RecordCodecBuilder.create(i -> i.group(
 				Codec.LONG.fieldOf("day").forGetter(Later::day),
 				Codec.INT.optionalFieldOf("faction", -1).forGetter(Later::faction),

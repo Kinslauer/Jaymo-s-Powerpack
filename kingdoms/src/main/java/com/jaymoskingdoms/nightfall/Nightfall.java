@@ -2,7 +2,7 @@ package com.jaymoskingdoms.nightfall;
 
 import com.jaymoskingdoms.Skills;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.Vampires;
+import com.jaymoskingdoms.night.vampires.Vampires;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;

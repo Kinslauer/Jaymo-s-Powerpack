@@ -3,6 +3,8 @@ package com.jaymoskingdoms;
 import com.jaymoskingdoms.glowwood.creatures.Mycosis;
 import com.jaymoskingdoms.inhabitants.fts.Fts;
 import com.jaymoskingdoms.inhabitants.fts.PlagueOutfit;
+import com.jaymoskingdoms.night.undead.BlightSigns;
+import com.jaymoskingdoms.night.undead.HollowBlight;
 import com.jaymoskingdoms.nightfall.Nightfall;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
@@ -84,7 +86,7 @@ public final class SickShunning {
 	private SickShunning() {
 	}
 
-	static void register() {
+	public static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(SickShunning::tick);
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			REFUSED.remove(handler.player.getUUID());

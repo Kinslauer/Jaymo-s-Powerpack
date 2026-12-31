@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.storm;
 
-import com.jaymoskingdoms.BossPosture;
+import com.jaymoskingdoms.bosses.BossPosture;
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.HeldFast;
 import com.jaymoskingdoms.Heritage;

@@ -61,7 +61,7 @@ public final class Havens {
 	 */
 	static final float SCALEBOUND_SHARE = 0.25F, SCALEBOUND_WET_SHARE = 0.5F, SCALEBOUND_BIRTHS = 0.2F;
 
-	static final String MIXED = "mixed", NONE = "", MIGRATED = "_migrated";
+	public static final String MIXED = "mixed", NONE = "", MIGRATED = "_migrated";
 	/** Faction id → its haven ("" none, "mixed", or a heritage key), "|" the game time it was drawn. On the Overworld. */
 	static final AttachmentType<Map<String, String>> HAVENS = AttachmentRegistry.create(JaymosKingdoms.id("havens"),
 		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.STRING)));
@@ -87,7 +87,7 @@ public final class Havens {
 	}
 
 	/** {@code f}'s haven: "" none, {@link #MIXED}, or a heritage key (drawn and kept the first time it's asked). */
-	static String of(MinecraftServer server, @Nullable Faction f) {
+	public static String of(MinecraftServer server, @Nullable Faction f) {
 		if (f == null) {
 			return NONE;
 		}
@@ -271,7 +271,7 @@ public final class Havens {
 	}
 
 	/** {@code f} is a haven. */
-	static boolean is(MinecraftServer server, @Nullable Faction f) {
+	public static boolean is(MinecraftServer server, @Nullable Faction f) {
 		return !of(server, f).isEmpty();
 	}
 

@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.bosses.Legendary;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;

@@ -176,7 +176,7 @@ public final class AmbroseStand {
 		if (by instanceof Player other) {
 			// (a person yields: a player's arms go weak a while)
 			other.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, YIELD_TICKS, 1, false, true), player);
-		} else if (com.jaymoskingdoms.Reaper.person(by)) {
+		} else if (com.jaymoskingdoms.night.undead.Reaper.person(by)) {
 			// (people only yield: they give up the fight with you and step back)
 			if (by instanceof Mob mob) {
 				mob.setTarget(null);

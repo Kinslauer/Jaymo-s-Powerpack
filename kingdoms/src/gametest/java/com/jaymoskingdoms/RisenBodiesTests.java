@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
-import com.jaymoskingdoms.RisenBodies.Body;
+import com.jaymoskingdoms.night.undead.RisenBodies.Body;
+import com.jaymoskingdoms.night.undead.RisenBodies;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;

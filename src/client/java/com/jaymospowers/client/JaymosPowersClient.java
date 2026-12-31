@@ -90,6 +90,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		// (Z Fighter beat sheet V1) the demons' country: the dark at the edges, and the chant as you cross
 		com.jaymospowers.client.power.zfighter.DemonRealmClient.init();
 		com.jaymospowers.client.hud.MoveHints.init();
+		com.jaymospowers.client.combat.FlourishAuraClient.init();
 		com.jaymospowers.client.menu.MinimapHud.init();
 		// Ember's Atlas's minimap in the top-left corner pushes the badge rail down under it
 		EmbersAtlasHud.init();

@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.undead.Awareness;
+import com.jaymoskingdoms.night.vampires.Vampires;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;

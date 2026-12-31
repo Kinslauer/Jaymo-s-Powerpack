@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.undead.PallidHollows;
+import com.jaymoskingdoms.world.hunters.HunterBow;
 import java.lang.reflect.Method;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.world.entity.Entity;
@@ -12,7 +14,7 @@ import org.jspecify.annotations.Nullable;
  * call fails soft: nothing is a corpse.
  */
 public final class KitchenCompat {
-	static final String MOD = "jaymoskitchen";
+	public static final String MOD = "jaymoskitchen";
 	private static final @Nullable Class<?> CORPSE;
 	private static final @Nullable Method HOSTILE, CARRIER, CARRY_BY, THROW_AT;
 	/** (0.5.37) For necromancers: what a corpse was, and whether it's a player's. */
@@ -581,7 +583,7 @@ public final class KitchenCompat {
 	 * (0.7.594) {@code player} drinks {@code water} of clean water (Kitchen's {@code Thirst.drink}); false without Kitchen,
 	 * or for one who drinks fire, not water (an Emberborn).
 	 */
-	static boolean drink(net.minecraft.server.level.ServerPlayer player, int water) {
+	public static boolean drink(net.minecraft.server.level.ServerPlayer player, int water) {
 		try {
 			Class<?> thirst = Class.forName("com.jaymoskitchen.climate.Thirst");
 			if ((boolean)thirst.getMethod("fireDrinker", net.minecraft.world.entity.player.Player.class).invoke(null, player)) {
@@ -701,7 +703,7 @@ public final class KitchenCompat {
 	 * (0.7.312) Lays down the body {@code mob} would leave if it died now (nothing it carried in it), and returns it; null
 	 * if it would leave none, or without Kitchen.
 	 */
-	static @Nullable Entity corpseOf(net.minecraft.world.entity.LivingEntity mob) {
+	public static @Nullable Entity corpseOf(net.minecraft.world.entity.LivingEntity mob) {
 		if (!lookedForSpawn) {
 			lookedForSpawn = true;
 			if (CORPSE != null) {
@@ -856,7 +858,7 @@ public final class KitchenCompat {
 	}
 
 	/** Kitchen is here, and new enough. */
-	static boolean loaded() {
+	public static boolean loaded() {
 		return CORPSE != null;
 	}
 
@@ -909,7 +911,7 @@ public final class KitchenCompat {
 	}
 
 	/** Whether {@code corpse} still has its head on (Kitchen's {@code CorpseEntity.missing()}, bit 1); false for anything else. */
-	static boolean headOn(Entity corpse) {
+	public static boolean headOn(Entity corpse) {
 		if (CORPSE == null || !CORPSE.isInstance(corpse)) {
 			return false;
 		}
@@ -1095,7 +1097,7 @@ public final class KitchenCompat {
 	}
 
 	/** A player's body gets up now as the zombie wearing their face, with what was left on it (the body is gone); null if it can't. */
-	static net.minecraft.world.entity.@Nullable Mob riseNow(Entity corpse, net.minecraft.server.level.ServerLevel level) {
+	public static net.minecraft.world.entity.@Nullable Mob riseNow(Entity corpse, net.minecraft.server.level.ServerLevel level) {
 		if (CORPSE == null || !CORPSE.isInstance(corpse)) {
 			return null;
 		}
@@ -1108,7 +1110,7 @@ public final class KitchenCompat {
 	}
 
 	/** Kitchen's {@code CorpseEntity.twitch()}: the body twitches where it lies, a limb jerking. Nothing without Kitchen. */
-	static void twitch(Entity corpse) {
+	public static void twitch(Entity corpse) {
 		if (CORPSE == null || !CORPSE.isInstance(corpse)) {
 			return;
 		}
@@ -1120,7 +1122,7 @@ public final class KitchenCompat {
 	}
 
 	/** A body the Reaper can raise: any a necromancer can ({@link #isRaisableCorpse}), and a player's too. */
-	static boolean isReapableCorpse(Entity entity) {
+	public static boolean isReapableCorpse(Entity entity) {
 		return isRaisableCorpse(entity) || CORPSE != null && CORPSE.isInstance(entity) && !entity.isRemoved() && !entity.isPassenger()
 			&& call(CARRIER, entity) == null && isPlayerCorpse(entity) && !BodyKeeping.isPreserved(entity)
 			&& !entity.entityTags().contains(Litany.RITES_TAG);
@@ -1132,7 +1134,7 @@ public final class KitchenCompat {
 	}
 
 	/** A player's corpse's owner (their UUID as text), or null (not a corpse, or Kitchen too old). */
-	static @Nullable String corpseOwner(Entity corpse) {
+	public static @Nullable String corpseOwner(Entity corpse) {
 		if (CORPSE == null || !CORPSE.isInstance(corpse)) {
 			return null;
 		}
@@ -1219,7 +1221,7 @@ public final class KitchenCompat {
 	}
 
 	/** (0.7.132) The dead mob's saved data (a fresh copy), or null. */
-	static net.minecraft.nbt.@Nullable CompoundTag lookTag(Entity corpse) {
+	public static net.minecraft.nbt.@Nullable CompoundTag lookTag(Entity corpse) {
 		return call(LOOK_TAG, corpse) instanceof net.minecraft.nbt.CompoundTag tag ? tag : null;
 	}
 
@@ -1237,7 +1239,7 @@ public final class KitchenCompat {
 	}
 
 	/** (0.7.132) The body {@code player} is carrying in their arms, if any. */
-	static @Nullable Entity carriedBy(net.minecraft.world.entity.player.Player player) {
+	public static @Nullable Entity carriedBy(net.minecraft.world.entity.player.Player player) {
 		if (CARRIED_BY == null) {
 			return null;
 		}
@@ -1302,7 +1304,7 @@ public final class KitchenCompat {
 	}
 
 	/** A corpse a necromancer can raise: lying free, not a player's (their things stay safe), and not kept fresh by a rite or a wrap. */
-	static boolean isRaisableCorpse(Entity entity) {
+	public static boolean isRaisableCorpse(Entity entity) {
 		return CORPSE != null && SOURCE_TYPE != null && CORPSE.isInstance(entity) && !entity.isRemoved() && !entity.isPassenger()
 			&& call(CARRIER, entity) == null && !Boolean.TRUE.equals(call(PLAYER_CORPSE, entity))
 			// (class trees) nothing raises a body the rites were read over
@@ -1611,7 +1613,7 @@ public final class KitchenCompat {
 	 * A bottle of {@code name}'s blood (Kitchen's blood bottle, filled from someone), or an empty stack when Kitchen is missing or
 	 * too old to have one.
 	 */
-	static net.minecraft.world.item.ItemStack filledBottle(String name, java.util.@Nullable UUID id, String taste, boolean great) {
+	public static net.minecraft.world.item.ItemStack filledBottle(String name, java.util.@Nullable UUID id, String taste, boolean great) {
 		butchery();
 		if (filledBottle == null) {
 			return net.minecraft.world.item.ItemStack.EMPTY;
@@ -1660,7 +1662,7 @@ public final class KitchenCompat {
 	}
 
 	/** One more reason the winter cold can't touch someone (Kitchen's {@code WinterCold.addColdProof}); nothing without a Kitchen that has it. */
-	static void addColdProof(java.util.function.Predicate<net.minecraft.world.entity.player.Player> proof) {
+	public static void addColdProof(java.util.function.Predicate<net.minecraft.world.entity.player.Player> proof) {
 		if (!FabricLoader.getInstance().isModLoaded(MOD)) {
 			return;
 		}
@@ -1672,7 +1674,7 @@ public final class KitchenCompat {
 	}
 
 	/** Whether Kitchen is in (for a vampire's bottles to be filled). */
-	static boolean hasBottles() {
+	public static boolean hasBottles() {
 		butchery();
 		return filledBottle != null;
 	}
@@ -1711,7 +1713,7 @@ public final class KitchenCompat {
 
 	/** Whether {@code player} is at least {@code from} drunk points drunk (Kitchen's {@code Drunk.POINTS}); never without that Kitchen. */
 	@SuppressWarnings("unchecked")
-	static boolean drunk(net.minecraft.server.level.ServerPlayer player, int from) {
+	public static boolean drunk(net.minecraft.server.level.ServerPlayer player, int from) {
 		if (!FabricLoader.getInstance().isModLoaded(MOD)) {
 			return false;
 		}
@@ -1779,7 +1781,7 @@ public final class KitchenCompat {
 	private static boolean guardedLooked;
 
 	/** For {@link ShyDeer}: whether one of Kitchen's scarecrows (with its pumpkin) watches over {@code pos}. False without Kitchen. */
-	static boolean scarecrowed(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) {
+	public static boolean scarecrowed(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) {
 		if (!guardedLooked) {
 			guardedLooked = true;
 			if (FabricLoader.getInstance().isModLoaded(MOD)) {

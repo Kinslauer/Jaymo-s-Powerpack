@@ -1,6 +1,8 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.money.Money;
+import com.jaymoskingdoms.night.undead.ReapedHolds;
+import com.jaymoskingdoms.night.undead.ZombieHordes;
 import com.jaymoskingdoms.reaped.Reaped;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
@@ -81,7 +83,7 @@ public final class RaiderGear {
 	/** The most a mark grows to, where squads start coming by day, and what adds to it and takes from it. */
 	static final int MOST = 100, MARKED = 30, KILL = 6, WARLORD = 20, PINNED = 40, TORN = 25, BEATEN = 15, FADE = 3;
 	/** By day a marked player's squads come this often against the night's rate, and a horde that rolls for them is a squad this often. */
-	static final float DAY_SHARE = 0.6F, SQUAD_SHARE = 0.5F;
+	public static final float DAY_SHARE = 0.6F, SQUAD_SHARE = 0.5F;
 	/** Emeralds' worth to buy a point of the mark back. */
 	static final int PRICE = 1;
 	/** A beaten horn's quiet: how far round (blocks) and how long (days). */
@@ -90,7 +92,7 @@ public final class RaiderGear {
 	/** The horn: its uses, and how long between them (ticks). */
 	static final int HORN_USES = 6, HORN_WAIT = 20 * 120;
 	/** How often a key, and an evoker's notes, are on a body; the hardest lock a key opens. */
-	static final float KEY_CHANCE = 0.06F, NOTES_CHANCE = 0.35F, HORN_CHANCE = 0.2F;
+	public static final float KEY_CHANCE = 0.06F, NOTES_CHANCE = 0.35F, HORN_CHANCE = 0.2F;
 	static final int KEY_LEVEL = 2;
 	/** Notes for the working, how often it comes off, and the tongue a reading teaches. */
 	static final int WORKING = 5, READ_POINTS = 2;
@@ -168,7 +170,7 @@ public final class RaiderGear {
 	}
 
 	/** The illagers want {@code player} enough to come by day. */
-	static boolean wanted(Player player) {
+	public static boolean wanted(Player player) {
 		return mark(player) >= MARKED;
 	}
 
@@ -238,7 +240,7 @@ public final class RaiderGear {
 	// ---- the horn's quiet ---------------------------------------------------------------------------------------------
 
 	/** The illagers leave the ground round {@code at} alone for now (a horn's squad was beaten there). */
-	static boolean quiet(ServerLevel level, BlockPos at) {
+	public static boolean quiet(ServerLevel level, BlockPos at) {
 		ServerLevel overworld = level.getServer().overworld();
 		if (level != overworld) {
 			return false;
@@ -253,7 +255,7 @@ public final class RaiderGear {
 	}
 
 	/** A horn's squad was killed to the last round {@code at}: the ground is left alone, and {@code hunted} is wanted a little less. */
-	static void beaten(ServerLevel level, BlockPos at, @Nullable ServerPlayer hunted) {
+	public static void beaten(ServerLevel level, BlockPos at, @Nullable ServerPlayer hunted) {
 		ServerLevel overworld = level.getServer().overworld();
 		if (level == overworld) {
 			Map<String, Long> quiet = new HashMap<>(overworld.getAttachedOrElse(QUIET, Map.of()));
@@ -269,7 +271,7 @@ public final class RaiderGear {
 	// ---- posters ------------------------------------------------------------------------------------------------------
 
 	/** A poster of {@code name}. */
-	static ItemStack poster(String name) {
+	public static ItemStack poster(String name) {
 		ItemStack stack = new ItemStack(POSTER);
 		CompoundTag tag = new CompoundTag();
 		tag.putString("wanted", name);

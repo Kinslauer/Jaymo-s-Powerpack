@@ -7,8 +7,6 @@ import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
 import com.geckolib.animation.object.PlayState;
 import com.geckolib.util.GeckoLibUtil;
-import com.jaymoskingdoms.BossBars;
-import com.jaymoskingdoms.BossPosture;
 import com.jaymoskingdoms.Fx;
 import java.util.ArrayList;
 import java.util.HashMap;

@@ -161,7 +161,7 @@ public final class ThoughtBubbles {
 	}
 
 	/** Andy's pick b2: calling out about a stray beast shows that beast (its spawn egg). */
-	static void beastCallout(ServerLevel level, LivingEntity speaker, net.minecraft.world.entity.Entity beast) {
+	public static void beastCallout(ServerLevel level, LivingEntity speaker, net.minecraft.world.entity.Entity beast) {
 		String egg = net.minecraft.world.item.SpawnEggItem.byId(beast.getType())
 			.map(holder -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(holder.value()).toString()).orElse("");
 		show(level, speaker, SHOOING, CALLOUT_TICKS, egg);

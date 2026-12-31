@@ -4,6 +4,7 @@ import com.jaymoskingdoms.Captains.Captain;
 import com.jaymoskingdoms.Captains.Meeting;
 import com.jaymoskingdoms.nether.Hornkin;
 import com.jaymoskingdoms.nether.Nether;
+import com.jaymoskingdoms.night.undead.Thralls;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;

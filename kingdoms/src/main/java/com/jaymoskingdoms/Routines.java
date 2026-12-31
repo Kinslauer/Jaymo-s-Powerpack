@@ -49,7 +49,7 @@ import org.jspecify.annotations.Nullable;
  * Night is MCA's (they sleep). Anyone afraid, fighting, talking to a player, at work, on guard or playing tag is left be.
  * (0.7.175) A realm's ruler and guards join in on their hours off ({@link Rulers#offDuty}).
  */
-final class Routines {
+public final class Routines {
 	/** How often routines are thought about (ticks); how far from a seat its villagers are looked at; how far landmarks are sought. */
 	static final int EVERY = 20;
 	static final double WATCHED = 96.0;
@@ -104,7 +104,7 @@ final class Routines {
 	/** (g2) A place this near one that couldn't be got to is passed over too (blocks). */
 	static final double TRIED_NEAR = 6.0;
 	/** Working hours, by the time of day: anyone with a trade is at it then (vanilla's schedule). */
-	static final long WORK_FROM = 2000L, WORK_TO = 9000L, EVENING = 9000L, NIGHT = 12000L;
+	public static final long WORK_FROM = 2000L, WORK_TO = 9000L, EVENING = 9000L, NIGHT = 12000L;
 
 	enum Kind {
 		WATER, GARDEN, MARKET, CHAT, STROLL, FIRE, HOME, PLAY,
@@ -209,7 +209,7 @@ final class Routines {
 	}
 
 	/** {@code v} is about one of its routines just now. */
-	static boolean busy(Villager v) {
+	public static boolean busy(Villager v) {
 		return DOING.containsKey(v.getUUID());
 	}
 
@@ -436,7 +436,7 @@ final class Routines {
 	}
 
 	/** Free for a routine at {@code t}: awake, unafraid, not working, guarding, fighting or talking (nor at a festival or a service). */
-	static boolean free(Villager v, long t) {
+	public static boolean free(Villager v, long t) {
 		return !Festivals.going(v) && !Services.attending(v) && freeOf(v, t);
 	}
 
@@ -495,7 +495,7 @@ final class Routines {
 	 * (0.7.299) Nothing else has {@code v} just now: awake, unafraid, not fighting, talking, carrying, rioting or playing
 	 * ({@link Meals} asks this of a meal, which a trade breaks off for).
 	 */
-	static boolean idle(Villager v) {
+	public static boolean idle(Villager v) {
 		return !(RunForHelp.running(v) || Gravediggers.busy(v) || Neighbours.meeting(v) || Overheard.inScene(v) || SceneMood.held(v) || Couriers.carrying(v) || Envoys.is(v) || Grudges.busy(v) || v.isSleeping() || v.isPassenger() || v.isNoAi() || Comrades.target(v) != null || v.hurtTime > 0 || Frights.afraid(v.getUUID())
 			|| Theft.rioting(v) || Approaches.talking(v) || Quests.listening(v) || Tag.playing(v) || Trespass.watching(v) || McaCompat.busy(v)
 			|| McaCompat.panicking(v) || Hermits.is(v) || Rickshaws.onDuty(v) || WarAlert.carrying(v) || Downed.helping(v)

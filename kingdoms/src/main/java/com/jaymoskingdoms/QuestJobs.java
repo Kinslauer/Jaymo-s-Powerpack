@@ -1,6 +1,9 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.forms.Lasso;
+import com.jaymoskingdoms.night.undead.BlightSpread;
+import com.jaymoskingdoms.world.animals.Encounters;
+import com.jaymoskingdoms.world.hunters.Contracts;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -78,7 +81,7 @@ public final class QuestJobs {
 	// ================================================================================================================
 	// Tuning
 	/** How often (ticks) each player's jobs are looked at; how near (blocks) its place a job is set out, and how far around it its foes are counted. */
-	static final int WATCH_TICKS = 20;
+	public static final int WATCH_TICKS = 20;
 	static final double SET_OUT = 56.0, AROUND = 80.0;
 	/** A foe's health grows by this share for each star above one; a leader has this many times a follower's. */
 	static final double STAR_HEALTH = 0.2, LEADER_HEALTH = 1.8;
@@ -184,7 +187,7 @@ public final class QuestJobs {
 	}
 
 	/** How hard {@code q} is, one to five stars: from its notice, or its tale's step. */
-	static int stars(ServerPlayer player, Quest q) {
+	public static int stars(ServerPlayer player, Quest q) {
 		if (Tales.ofTale(q)) {
 			return Tales.stars(player, q);
 		}
@@ -287,7 +290,7 @@ public final class QuestJobs {
 		return q.withObjective(new Quest.Objective(o.target(), o.count(), Math.min(progress, o.count()), pos, other, otherName, o.place(), spawned));
 	}
 
-	static Quest progress(Quest q, int progress) {
+	public static Quest progress(Quest q, int progress) {
 		return with(q, progress, q.objective().otherName(), q.objective().spawned(), q.objective().pos(), q.objective().other());
 	}
 
@@ -295,13 +298,13 @@ public final class QuestJobs {
 		return with(q, q.objective().progress(), otherName, spawned, q.objective().pos(), q.objective().other());
 	}
 
-	static void save(ServerPlayer player, Quest q) {
+	public static void save(ServerPlayer player, Quest q) {
 		Quests.put(player, q);
 		Quests.sync(player, true);
 	}
 
 	/** {@code q}'s count is made up: a tale goes on; board work is to be brought back to whoever posted it. */
-	static void done(ServerLevel level, ServerPlayer player, Quest q) {
+	public static void done(ServerLevel level, ServerPlayer player, Quest q) {
 		level.playSound(null, player.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.8F, 0.8F);
 		if (Tales.ofTale(q)) {
 			Tales.jobDone(player, q);
@@ -313,7 +316,7 @@ public final class QuestJobs {
 	}
 
 	/** {@code q} can't be done any more ({@code why}: a key under {@code work.jaymoskingdoms.failed.}). */
-	static void fail(ServerLevel level, ServerPlayer player, Quest q, String why) {
+	public static void fail(ServerLevel level, ServerPlayer player, Quest q, String why) {
 		player.sendOverlayMessage(Component.translatable("work.jaymoskingdoms.failed." + why).withStyle(ChatFormatting.RED));
 		if (Tales.ofTale(q)) {
 			over(level, player, q);
@@ -416,7 +419,7 @@ public final class QuestJobs {
 	}
 
 	/** One of a job's foes at {@code at}: made tougher by the job's {@code stars}, the {@code leader} more so and named. */
-	static @Nullable Mob foe(ServerLevel level, ServerPlayer owner, Quest q, EntityType<?> type, BlockPos at, int stars, boolean leader, @Nullable Component name) {
+	public static @Nullable Mob foe(ServerLevel level, ServerPlayer owner, Quest q, EntityType<?> type, BlockPos at, int stars, boolean leader, @Nullable Component name) {
 		if (!(type.create(level, EntitySpawnReason.EVENT) instanceof Mob mob)) {
 			return null;
 		}
@@ -1164,7 +1167,7 @@ public final class QuestJobs {
 	}
 
 	/** {@code player} cured one of the sick {@code v}: it counts toward their work curing that town's sick. */
-	static void curedSick(ServerLevel level, ServerPlayer player, Villager v) {
+	public static void curedSick(ServerLevel level, ServerPlayer player, Villager v) {
 		Faction f = Theft.lawAt(level, v.blockPosition());
 		if (f == null) {
 			return;

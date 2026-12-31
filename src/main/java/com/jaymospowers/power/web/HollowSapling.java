@@ -114,6 +114,13 @@ public final class HollowSapling extends VegetationBlock {
 		}
 	}
 
+	/** Called by Kingdoms (reflection): {@code by} got {@code mob} ashore off a ship of his ({@code ShellWreck}). */
+	public static void saved(Mob mob, ServerPlayer by) {
+		if (mob.level() instanceof ServerLevel level) {
+			thanks(level, mob, by);
+		}
+	}
+
 	static boolean due(int saved) {
 		return saved == FIRST || saved > FIRST && (saved - FIRST) % EACH == 0;
 	}

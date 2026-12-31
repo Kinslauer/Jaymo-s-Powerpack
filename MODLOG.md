@@ -22375,3 +22375,115 @@ Andy's Pangaea picks, 2026-12-31.
 - A telescope finds the moon where you see it, and so does Nadir when it reaches up for it.
 - `incursion.MoonDrift`, client `mixin.MoonDriftSkyMixin`. It costs a few sums a frame.
 - Built; not played.
+
+## 0.41.63 (2026-12-31): hails: middle mouse holds someone till you let them go (#4572)
+
+- **The dot** (Andy: "i want the dot outside of combat to only appear while holding the mmb, then after locking on a target it stays toggled until you use mmb again or escape or you leave the conversation through talk"): out of combat mode it shows only while middle mouse is down, takes whoever it rests on, and stays on them when you let the button go. Middle mouse again lets them go, and so does Esc (which then doesn't pause; Esc again does). Looking away no longer does (`LockOnClient`, `HailKey`, `HailEscapeMixin`).
+- **Changing over**: kept down after letting someone go, middle mouse brings the dot back for someone else. Pressed while you're turned away from the one held, it goes straight to whoever is in front of you.
+- **Close up**: the dot takes someone you stand face to face with. It measured to the middle of their body, so with your eyes on their face they counted as out of the way.
+- **Who it takes**: a person or an animal in reach of the dot before a golem or an armour stand nearer the middle.
+- **It ends by itself** only when there's nobody to talk to: they're dead, down, asleep, or haven't been able to hear you for ten seconds. A monster still locked as combat mode ends is let go.
+- **The dot with no choices**: the server drops a lock it can't see for a while, and was never told again, so the dot stayed on someone nobody could talk to. It's told once a second now (`LockOn#set`).
+- **Combat mode** locks as it did. If it comes on while someone is hailed and you're looking elsewhere, they're let go, not fought. Tapping middle mouse with a foe about squares up to them only when they're by the crosshair, so it no longer stops the dot coming up.
+- **Jade** follows the one hailed while you're turned toward them, and shows blocks again when you turn away.
+- Not played. `HailKey` alone was run through its cases outside the game.
+
+## 0.41.64 (2026-12-31): The Reef King can't be saved by a totem (#4577)
+
+- The Reef King and his shadows wear an illager's body, and one illager in 40 carries a hidden Totem of Undying. When that body had one, the blow that should have beaten him left him standing at half a heart. They never carry one now.
+- It's also why the game test for his shadow failed now and then.
+- Classes: `ReefKing`, `ReefKingTests`.
+- Not played.
+
+## 0.41.65 (2026-12-31): remove Interactive Foliage and SWAY API for now (#4543)
+
+- **Pack**: removed Interactive Foliage (`mc2-interactive-foliage`) and its library SWAY API (`sway`) from the modpack
+  for now (`build.gradle`). Andy's spark profile `743RGSZGrl` (2026-12-30) still showed Interactive Foliage's
+  `GpuFoliageRenderer` taking ~10% of the render thread even on its Low preset.
+- `FoliagePreset` and Kingdoms' `FoliageWindMixin` stay in place as no-ops when the mod isn't loaded so it is easy to
+  bring back later if wanted.
+- Verified with `gradlew compileJava compileClientJava` and `tools/pr_checks.py`; not played in-game.
+
+## 0.41.66 (2026-12-31): Star-readers say what they've dug out of the ones that fell (#4519)
+
+- "Ask about the sky" on a star-reader goes on to three questions: what they find in them (hinges, a screw that turns the wrong way), whether
+  somebody lived there, and whether there's another one coming. They've never seen one of the people.
+- Whether the next falling world is one that nobody sees in time is settled up to three days before it comes (`Comings.signs`), so
+  those who watch the sky can warn of the others and be caught out by that one. How often each comes hasn't changed.
+- `incursion/SkyWatch` is what Kingdoms asks about the falling worlds, by name. `docs/Sky-Watchers-Plan.md`.
+- Built; not played.
+
+## 0.41.67 (2026-12-31): the rest of the powers' moves can go on the skill bar (#4578)
+
+- Andy: "All player abilities from classes heritage or otherwise should be able to put on the skillbar". Beside the power keys, the Skill Bar page (Jaymo's Kingdoms) now offers every move with a key of its own: the symbiote's and the Web brute's, Chrono's slow, mark, skip and catch, the Wind's storm hammer, Arsenal's four stances, Ki Sense, the Scouter's scan, the rig and its pieces, and the nanites'. A key needs no binding for its entry to work.
+- A rig's moves on R, G, V, B and C for someone with no power; a Flame Avatar's three and an Emberborn's Cinderfall.
+- What only the ] wheel had: Arsenal's places, travel and blades, Darktide's forms and soul menu, rock orders, web moves, the symbiote's, Z Fighter's and nanites' wheels, the rig menu, World Breaking and Making, the Stranger's Gift, boxing styles, Darkvision and Meditate. A menu opened from the bar makes what you pick at once, where the ] wheel readies it for ].
+- `BarKeys` (each player's list is kept for a second, so the bar's per-tick check stays cheap), `BarKeysClient`, `ActionWheelScreen#bar`. Everything starts hidden. Not played.
+
+## 0.41.68 (2026-12-31): symbiote models rework and ZFighter hair body collisions (#4571)
+
+- **Big Suit** (`WebHulk`, `WebHulkMesh`, `WebBigHead`, `tools/gen_web_hulk.py`): reworked proportions into a stronger V-tapered silhouette with broader upper ribcage/pecs/lats, tighter waist, higher arched traps wrapping into the neck, dorsal spine ridges, larger deltoid shoulders, rear triceps, clawed fists, longer forearm spurs, and higher-contrast wet-goo shading (`web_symbiote_hulk*.png`, `web_symbiote_hulk_chest.png`, `web_symbiote_flesh*.png`, `web_symbiote_mouth*.png`). Tuned head placement and back tendril crown offsets to match.
+- **Symbiote Wings** (`WebSymbioteWingsLayer`, `tools/gen_web_extras.py`): upgraded to a wider 5-rib cambered 3D airfoil with 2-segment curved finger ribs, scalloped two-stage bays, double wrist thumb-claws and joint spurs, outer-wingtip flap lag, and regenerated `web_symbiote_wings.png`.
+- **Loose Symbiote Blob** (`WebBlobRenderer`): higher-detail heaving body (`9x14`), 3-segment arched tendril legs, and 4 writhing dorsal wisps.
+- **Hair Collisions** (`ZFighterHair`): solved hair locks in body-local space with segment-by-segment collision against the torso box, upper-arm capsules, and skull sphere so long hair contacts the back and flows smoothly around shoulder and torso collisions instead of clipping through.
+- **No more hair spikes** (`ZFighterHair`): a lock that touches an arm or the back only turns aside where it touches, then hangs down again (`HANG`). Before, the push was handed on down the lock, so side locks stood straight out from an arm. Checked in drawings made from the same maths, not in game.
+- **Super 3's crown is a mane** (`tools/zfighter_hair/hair.js`, `ZFighterHairStyles`): the spires on top are gone in all six sets. Rounded tufts now rise off the brow, arch over and overlap down onto the mane, over a domed cap (Andy: "the spikes look too much like spires instead of mounds like a mane"). Each set keeps its own height and width. Super and Super 2 keep their spikes. Seen in drawings, not in game.
+- Built (`compileJava`, `compileClientJava`); not played in-game.
+
+## 0.41.69 (2026-12-31): Something wakes in a crypt, and a ship goes down (#4566)
+
+- From the third night under the Reef King's sky an old tomb may come up near town with a killer in it, wearing the black. He draws the life out of everybody near him in red threads and heals on it, though nobody dies of it. Light on him or a loud noise breaks the threads, and then he can be hurt.
+- On other nights a ship lies off the coast with her lamps lit and his drakes at her masts (Jaymo's Kingdoms has her and her people).
+- For testing: `/blackshell thing tomb`, `/blackshell thing ship`. Built; not played.
+
+## 0.41.70 (2026-12-31): The jail and the deep (#4569)
+
+- Two more things can happen on a night under the Reef King's sky, both with Jaymo's Kingdoms: a town's prisoners fight beside you, and a sea giant comes up against his drakes.
+
+## 0.41.71 (2026-12-31): The black gets into the Nether (#4570)
+
+- From the third night the sky's shut, the Reef King's black comes up once a day round somebody who's in the Nether and takes whatever stands near them. The Master of the Abyss offers a truce: nothing that lives there goes for you till it's burned out, and his fire comes down with yours. He pays you, and keeps a jar of it.
+- Once he has his jar, his guards wear the black in his own fight.
+- Fixed: the killer out of the crypt wasted away in under a minute like any other host. He stays now.
+- Built; not played.
+
+## 0.41.72 (2026-12-31): Arsenal & Darktide stylish combat, invisible Flourish aura, Riftstrider Overdrive, Void guns, and Stillness (#4586)
+
+- Restored Arsenal's Close stance F + left/right click (Round Trip spinning blade throw, blade spin, relic arts), unlimited mid-air gun suspension and juggle, Darktide's Mirror Shade (with selectable pace), and Tide Fists' 4th-hit launcher.
+- Added an invisible Flourish style meter for Pocket Arsenal and Darktide with a faint aura (ender/void glow for Arsenal, inky shadow for Darktide).
+- Added Void Blunderbuss and Void Musket for Void Arsenal (non-void Arsenal pulls regular firearms with generated ammo and manual reload) plus all Far stance gun moves (Rain Storm, Honeycomb, Twosome Time, Fireworks, Gun Stinger, Cluster Volley).
+- Added Close stance moves (Round Trip for all blades, Drive & Over Drive, Million Stab, Dance Macabre, Helm Breaker rift pop, Real Impact), Footwork moves (Air Trick recovery cancel, Wall Hike, double air dash Sky Star, Mustang Vault), and Guard moves (Royal Revenge, Air Guard hang, Dreadnaught rift plates).
+- Upgraded Riftstrider into full Overdrive with Quadruple S (4 s free burst at 90%+ Flourish), Swords Formation across all stances, Luce wing beams (C), and Demolition internal rift finisher (Sneak + C).
+- Added Darktide's Stillness (3 marks on the Flow bar), Sheath Cut (3-chain), World Cut (Stillwater simultaneous shatter, ignoring allies), Deep Stinger water drill, Trick Up/Down, Rain & Storm Needles, and Tide Fists moves (Starfall, Wheel Kick, Earth Shatter).
+
+## 0.41.73 (2026-12-31): The Farwatch's post writes letters (#4524)
+
+- Word of a world falling on the Far Shore's worlds, or by another sun, comes as a letter in place of a red line in chat (Kingdoms'
+  `SkyLetters`; without Kingdoms it's still the line).
+- Built; not played.
+
+## 0.41.74 (2026-12-31): follow Kingdoms' moved classes (#4588)
+
+- Nothing changes in play. Where Powers calls Kingdoms by a class's name as text, it has the new folder in it: `MonsterKinds`, `Bestiary`, `MonsterWays`, `MarkedMonsters`, `Knowledge`, `BossBars`, `Legendary`, `Trees`, `FallingTree`.
+- **Update Powers and Kingdoms together**: an older one of either doesn't find the other's trees, bestiary and boss bars.
+- Built, not played.
+
+## 0.41.75 (2026-12-31): guns no longer crash the game beside Hold My Items (#4580)
+
+- **Every TaCZ gun** (our flintlocks and muskets, and the modern ones) crashed the game when it came into your hand in
+  first person, and again on every join while you held it. Hold My Items and TaCZ share one Lua engine, and Hold My Items'
+  safety check answered "nothing" to TaCZ's own gun scripts when they asked how much ammo there was. TaCZ's own methods
+  now skip that check; Hold My Items' scripts are still checked (`client/mixin/tacz/HmiLuaSafetyMixin`).
+- Checked in the game with both mods in: a wooden bayonet musket and an AK held in first person, no crash.
+
+## 0.41.76 (2026-12-31): Arsenal's guard - the void hand and the shield's rift (#4585)
+
+- **Weapon guard**: raise your guard as an Arsenal and your off hand leaves the weapon and turns to void. When a blow is met, the hand goes to it and a rift swallows it there.
+- **Shield guard**: a rift opens on the shield's face where the blow lands. In your own view it opens at the edge of the shield nearest the blow.
+- Only the look and the sound: what a guard stops, parries and costs is as before. With a weapon in each hand nothing changes. (`ArsenalWard`, `ArsenalWardClient`, `BodyRig.poseWardArm`.)
+
+## 0.41.77 (2026-12-31): Both pistols in first person, and lead that looks like lead (#4581)
+
+- **A pistol in each hand**: you now see both in first person. The left one has its own arm, and kicks and flashes by itself when it fires. (`TwinGunsView`, `TaczTwinDisplayMixin`, `TaczTwinViewMixin`, `TaczTwinLeftArmMixin`.)
+- **Fixed**: the old guns' shots, and lead stuck in a wall or a body, were purple and black (they asked for a white texture the game doesn't have). The sigil wreaths and suits, and the doors between worlds, asked for the same one.
+- **Fixed**: your own shot no longer fills the view for a moment as it leaves the barrel.
