@@ -76,6 +76,10 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.hud.TipCard.init();
 		com.jaymospowers.client.hud.MessageLine.init();
 		com.jaymospowers.client.hud.PlaceTitle.init();
+		// (Andy's UI overhaul picks d2, d3, l3) HUD-less play: hold Caps Lock to glance at every number; the body block
+		com.jaymospowers.client.hud.Glance.init();
+		com.jaymospowers.client.hud.BodyBlock.init();
+		com.jaymospowers.client.hud.LookWord.init();
 		// (Andy, 2026-11-27) /autohud on|off
 		com.jaymospowers.client.compat.AutoHudToggle.init();
 		com.jaymospowers.client.hud.PowerTips.init();

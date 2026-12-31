@@ -159,7 +159,8 @@ public final class HudBars {
 
 	private static void gauge(GuiGraphicsExtractor graphics, Font font, String id, Bar bar, float fill) {
 		int left = bar.caption == null ? 0 : font.width(bar.caption) + 4, right = bar.number == null ? 0 : font.width(bar.number) + 4;
-		int[] at = HudZones.place(HudZones.FOCUS, id, 5, left + GAUGE_W + 2 + right, 9);
+		// (in HUD-less play a gauge waits for Glance, or its fill changing by a twentieth)
+		int[] at = HudZones.place(HudZones.FOCUS, id, 5, left + GAUGE_W + 2 + right, 9, Math.round(fill * 20.0F));
 		if (at == null) {
 			return;
 		}

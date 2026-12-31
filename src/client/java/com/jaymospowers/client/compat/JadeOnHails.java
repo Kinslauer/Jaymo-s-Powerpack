@@ -21,6 +21,24 @@ public final class JadeOnHails implements IWailaPlugin {
 	@Override
 	public void registerClient(IWailaClientRegistration registration) {
 		registration.addRayTraceCallback((hit, accessor, original) -> panelFor(registration, accessor));
+		// HUD-less play (Andy's pick l2): one word under the crosshair stands in for the panel unless Glance is held
+		registration.addBeforeRenderCallback((box, animation, graphics, accessor) ->
+			com.jaymospowers.client.hud.LookWord.jade(accessor.getTarget(), title(box, accessor)));
+	}
+
+	/** The name Jade heads its panel with, else the thing's own name. */
+	private static String title(snownee.jade.api.ui.BoxElement box, Accessor<?> accessor) {
+		String name = box.getTooltip().getString(snownee.jade.api.JadeIds.CORE_OBJECT_NAME);
+		if (name != null && !name.isBlank()) {
+			return name.strip();
+		}
+		if (accessor instanceof EntityAccessor entity) {
+			return entity.getEntity().getDisplayName().getString();
+		}
+		if (accessor instanceof BlockAccessor block) {
+			return block.getBlock().getName().getString();
+		}
+		return "";
 	}
 
 	private static @Nullable Accessor<?> panelFor(IWailaClientRegistration registration, @Nullable Accessor<?> accessor) {

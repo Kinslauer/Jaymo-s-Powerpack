@@ -47,6 +47,12 @@ public final class FeathersHud {
 	private static final int PIP_SPENT = 0xFF3A3A40;
 	private static final String ID = "jaymospowers:stamina";
 	private static final int ROW = 4;
+	/**
+	 * In a fight (combat mode, or a blow in the last 5 s) the bar sits under the crosshair, in this row of the zone under
+	 * it, and stays up (Andy's UI overhaul pick f1, 2026-12-30). Out of a fight, while the body block holds your wind (our
+	 * HUD style, HUD-less play), it doesn't show here.
+	 */
+	private static final int FIGHT_ROW = 11;
 	/** A cause's picture (5 x 5), the gap before the first and between them; the word line's height under the bar. */
 	private static final int ICON = 5, ICONS_GAP = 3, ICON_GAP = 2, WORD_H = 10;
 	/** The causes, in the order their pictures sit: hunger, drowned lungs, heat, cold, wounds. */
@@ -143,6 +149,9 @@ public final class FeathersHud {
 			|| (view.heat() + view.water() + view.hunger() + view.wounds()) * 4 >= view.max()) {
 			hold = Math.max(hold, LINGER);
 		}
+		if (fighting()) {
+			hold = Math.max(hold, LINGER);
+		}
 		alpha = Mth.clamp(alpha + (hold > 0 ? FADE : -FADE), 0.0F, 1.0F);
 	}
 
@@ -164,11 +173,14 @@ public final class FeathersHud {
 		int iconsW = icons == 0 ? 0 : ICONS_GAP + icons * (ICON + 2 + ICON_GAP) - ICON_GAP;
 		int w = barW + 2 + iconsW + (count == 0 ? 0 : PIPS_GAP + count * (PIP + GAP) - GAP);
 		int h = H + 2 + (words ? WORD_H : 0);
-		if (alpha <= 0.01F) {
-			HudZones.rest(HudZones.FOCUS, ID, ROW, w, h);
+		boolean fight = fighting();
+		String zone = fight ? HudZones.BELOW : HudZones.FOCUS;
+		int row = fight ? FIGHT_ROW : ROW;
+		if (alpha <= 0.01F || !fight && com.jaymospowers.client.hud.BodyBlock.on()) {
+			HudZones.rest(zone, ID, row, w, h);
 			return;
 		}
-		int[] at = HudZones.place(HudZones.FOCUS, ID, ROW, w, h);
+		int[] at = HudZones.place(zone, ID, row, w, h);
 		if (at == null) {
 			return;
 		}
@@ -232,6 +244,11 @@ public final class FeathersHud {
 	}
 
 	/** Pixels for {@code points} of the bar: {@link #UNIT} for each {@link Feathers#SCALE} points. */
+	/** In a fight: combat mode on, or a blow given or taken in the last few seconds. */
+	private static boolean fighting() {
+		return com.jaymospowers.client.fight.FightModeClient.active() || com.jaymospowers.client.hud.MessageLine.fighting();
+	}
+
 	private static int px(int points) {
 		return Math.round(points * (float)UNIT / Feathers.SCALE);
 	}
