@@ -2087,3 +2087,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-31 biobuilt-vault-upgrade: Local commit f5ea7b92e3 gives all five Semi-Perfect player forms uneven shoulders, a forward head, and a heavier arm.
 - 2026-12-31 biobuilt-vault-upgrade: Dreadplate has split jaw plates, knuckle guards, and a hunched back.
 - 2026-12-31 biobuilt-vault-upgrade: The second stage trades 20% speed for a stronger blow and better footing.
+- 2026-12-31 biobuilt-vault-upgrade: Six buds grew on the second Opaline tail and three pairs of crystal wings unfolded from beetle covers.
+- 2026-12-31 biobuilt-vault-upgrade: Only Perfect Opaline players gain innate flight, and Kingdoms built successfully.
+- 2026-12-31 biobuilt-vault-upgrade: Verified packaged classes, artwork, controls, 68 preview frames, and isolated flight transitions.
