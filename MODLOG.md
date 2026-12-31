@@ -22387,3 +22387,10 @@ Andy's Pangaea picks, 2026-12-31.
 - **Combat mode** locks as it did. If it comes on while someone is hailed and you're looking elsewhere, they're let go, not fought. Tapping middle mouse with a foe about squares up to them only when they're by the crosshair, so it no longer stops the dot coming up.
 - **Jade** follows the one hailed while you're turned toward them, and shows blocks again when you turn away.
 - Not played. `HailKey` alone was run through its cases outside the game.
+
+## 0.41.64 (2026-12-31): The Reef King can't be saved by a totem (#4577)
+
+- The Reef King and his shadows wear an illager's body, and one illager in 40 carries a hidden Totem of Undying. When that body had one, the blow that should have beaten him left him standing at half a heart. They never carry one now.
+- It's also why the game test for his shadow failed now and then.
+- Classes: `ReefKing`, `ReefKingTests`.
+- Not played.
