@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Arsenal;
+import com.jaymoskingdoms.fight.tactics.ShieldBearers;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -212,7 +214,7 @@ public final class Barbarians {
 	}
 
 	/** What {@code camp}'s raiders attack on sight: (0.7.148) not an outlaw it spares ({@link #spares}). */
-	static boolean prey(int camp, LivingEntity target) {
+	public static boolean prey(int camp, LivingEntity target) {
 		MinecraftServer server = target.level().getServer();
 		if (server != null && IllagerSites.wary(server, camp)) {
 			// a smugglers' den lets everyone be but whoever struck one of them or touched their goods

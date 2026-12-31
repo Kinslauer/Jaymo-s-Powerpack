@@ -1,6 +1,9 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.bosses.BossBars;
+import com.jaymoskingdoms.fight.tactics.Comrades;
+import com.jaymoskingdoms.fight.tactics.FightSkill;
+import com.jaymoskingdoms.fight.tactics.MobGearTables;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;

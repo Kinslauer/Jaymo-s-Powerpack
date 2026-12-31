@@ -1,5 +1,8 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.stealth.Hearing;
+import com.jaymoskingdoms.fight.stealth.SoundRay;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.night.undead.HollowCaptains;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -231,7 +234,7 @@ public final class Emergencies {
 	}
 
 	/** Whether {@code e} is hurrying ({@link #hurry}). */
-	static boolean hurrying(Entity e) {
+	public static boolean hurrying(Entity e) {
 		Long until = HURRYING.get(e.getUUID());
 		return until != null && until > e.level().getGameTime();
 	}

@@ -4,7 +4,7 @@ import com.jaymoskingdoms.Captains;
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.FightToSafety;
 import com.jaymoskingdoms.GuildHorn;
-import com.jaymoskingdoms.MobCombat;
+import com.jaymoskingdoms.fight.tactics.MobCombat;
 import com.jaymoskingdoms.Speech;
 import com.jaymoskingdoms.Temperaments.Temperament;
 import com.jaymoskingdoms.Temperaments;

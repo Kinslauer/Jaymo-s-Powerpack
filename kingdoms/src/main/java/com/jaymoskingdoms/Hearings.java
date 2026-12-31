@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Rearm;
 import com.jaymoskingdoms.forms.Lasso;
 import com.jaymoskingdoms.money.Coinage;
 import com.jaymoskingdoms.money.Money;

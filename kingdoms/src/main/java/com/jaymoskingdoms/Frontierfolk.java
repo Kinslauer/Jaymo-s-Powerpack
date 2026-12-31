@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.money.Money;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;

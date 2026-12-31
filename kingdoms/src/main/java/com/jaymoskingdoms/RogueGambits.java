@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.stealth.Senses;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;

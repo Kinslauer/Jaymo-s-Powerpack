@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.fight.combat;
 
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.Lean;
+import com.jaymoskingdoms.fight.stealth.Lean;
 import com.jaymoskingdoms.PowersCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;

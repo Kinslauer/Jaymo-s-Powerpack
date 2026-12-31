@@ -2,6 +2,8 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.fight.pathing.ShutIn;
 import com.jaymoskingdoms.fight.pathing.WalkSearches;
+import com.jaymoskingdoms.fight.stealth.Senses;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.monsters.corpse.GraveGnawer;
 import com.jaymoskingdoms.night.undead.HollowCaptains;
 import com.jaymoskingdoms.night.vampires.Vampires;

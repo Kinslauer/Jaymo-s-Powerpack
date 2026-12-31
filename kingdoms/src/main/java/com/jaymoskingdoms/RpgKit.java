@@ -22,7 +22,7 @@ public final class RpgKit {
 	private RpgKit() {
 	}
 
-	static Optional<Item> item(String id) {
+	public static Optional<Item> item(String id) {
 		return BuiltInRegistries.ITEM.getOptional(Identifier.parse(id));
 	}
 

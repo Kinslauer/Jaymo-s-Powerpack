@@ -106,7 +106,7 @@ public final class CreeperFlight {
 	}
 
 	/** About to blow: its fuse is burning (it hisses and swells). */
-	static boolean hissing(Creeper creeper) {
+	public static boolean hissing(Creeper creeper) {
 		return creeper.isAlive() && !creeper.isRemoved() && (creeper.getSwellDir() > 0 || creeper.isIgnited());
 	}
 

@@ -1,5 +1,8 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.BandLeaders;
+import com.jaymoskingdoms.fight.tactics.Callouts;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
 import java.util.Map;
@@ -163,12 +166,12 @@ public final class TableTalk {
 	// ---- what the answers change ---------------------------------------------------------------------------------------
 
 	/** -1 talk less, 0 as now, 1 more. */
-	static int chatter(Entity m) {
+	public static int chatter(Entity m) {
 		return m.getAttachedOrElse(CHATTER, 0);
 	}
 
 	/** The voice {@code m} takes a win or a rescue in ({@code kind} "won" or "thanks"), else {@code voice}. */
-	static Callouts.Voice voice(Entity m, String kind, Callouts.Voice voice) {
+	public static Callouts.Voice voice(Entity m, String kind, Callouts.Voice voice) {
 		Integer style = m.getAttached(STYLE);
 		if (style == null || !kind.equals("won") && !kind.equals("thanks")) {
 			return voice;
@@ -177,7 +180,7 @@ public final class TableTalk {
 	}
 
 	/** (Comrades) the leaning {@code m}'s band leader, a sworn captain, told his men to take, or null. */
-	static Comrades.@Nullable Leaning menLeaning(Mob m, String side) {
+	public static Comrades.@Nullable Leaning menLeaning(Mob m, String side) {
 		if (!(m.level() instanceof ServerLevel level)) {
 			return null;
 		}

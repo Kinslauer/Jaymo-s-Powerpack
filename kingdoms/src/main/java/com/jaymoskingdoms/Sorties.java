@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Comrades;
+import com.jaymoskingdoms.fight.tactics.Formations;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;

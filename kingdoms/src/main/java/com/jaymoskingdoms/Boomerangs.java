@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.MobAmmo;
+import com.jaymoskingdoms.fight.tactics.MobShields;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.server.level.ServerLevel;
@@ -23,7 +25,7 @@ import org.jspecify.annotations.Nullable;
  * that doesn't (it struck something and fell, or landed short) lies where it falls, and the thrower goes to pick it up when its foe
  * isn't on top of it ({@link WeaponSense}, {@link MobAmmo}): a thrown weapon is gone until it is picked up.
  */
-final class Boomerangs {
+public final class Boomerangs {
 	/** Between throws (ticks), plus up to {@link #JITTER} more. */
 	static final int COOLDOWN = 50, JITTER = 30;
 	/** How hard it is thrown, and how wide it may stray (degrees). */
@@ -74,12 +76,12 @@ final class Boomerangs {
 	}
 
 	/** Whether {@code mob} carries boomerangs and has one left. */
-	static boolean armed(Mob mob) {
+	public static boolean armed(Mob mob) {
 		return material(mob) != null && MobAmmo.has(mob, MobAmmo.Kind.BOOMERANGS);
 	}
 
 	/** Throws one at {@code foe} if it is ready and there is one left; true if thrown. The caller has checked the range, the line and the foe. */
-	static boolean throwAt(ServerLevel level, Mob mob, LivingEntity foe) {
+	public static boolean throwAt(ServerLevel level, Mob mob, LivingEntity foe) {
 		String material = material(mob);
 		long now = level.getGameTime();
 		// ((sh-busy) and the shield down first: MobShields#holdsFire)
@@ -109,7 +111,7 @@ final class Boomerangs {
 	}
 
 	/** From the server tick: a boomerang back at its thrower is caught (and counts again), one that is gone or past its time is forgotten. */
-	static void tick() {
+	public static void tick() {
 		for (int i = FLIGHTS.size() - 1; i >= 0; i--) {
 			Flight f = FLIGHTS.get(i);
 			Projectile b = f.boomerang();

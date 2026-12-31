@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Blows;
 import com.jaymoskingdoms.forms.Forms;
 import java.util.ArrayList;
 import java.util.HashMap;

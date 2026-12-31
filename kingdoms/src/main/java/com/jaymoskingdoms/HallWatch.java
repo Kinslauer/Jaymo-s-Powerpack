@@ -35,7 +35,7 @@ import org.jspecify.annotations.Nullable;
  * door of the ruler's bedchamber, the rest of the hall ({@link #posts}). At midnight the relief comes to each post; the
  * two have a word, and the one relieved goes to bed. A guard is woken for the second watch.
  */
-final class HallWatch {
+public final class HallWatch {
 	/** How far from their post a hall guard, and a gate guard, may be before they walk back to it (blocks). */
 	static final double HALL_LEASH = 2.5, GATE_LEASH = 3.5;
 	/** A guard is the hall's when their home is this near its middle, and with at most this home radius; the gate's likewise. */
@@ -84,7 +84,7 @@ final class HallWatch {
 	}
 
 	/** The post {@code guard} keeps in their realm's keep (its hall's or its gate's), or null if they're a town guard. */
-	static @Nullable BlockPos post(ServerLevel level, PathfinderMob guard, Worker w) {
+	public static @Nullable BlockPos post(ServerLevel level, PathfinderMob guard, Worker w) {
 		if (w.role() != Folk.GUARD || w.factionId() < 0 || !guard.hasHome()) {
 			return null;
 		}

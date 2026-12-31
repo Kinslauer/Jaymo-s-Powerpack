@@ -5667,3 +5667,8 @@ Andy's pick: big schools show as dark patches moving under the water.
 
 - Nothing changes in play. `PassiveBlocks` looks for Kingdoms' `Disciplines` in its new folder, `fight/combat`; update both mods together.
 - Built, not played.
+
+## 0.10.48 (2026-12-31): follow Kingdoms' moved fighters (#4600)
+
+- Nothing changes in play. Kitchen's combat looks for Kingdoms' `MobShields`, `MobBlocks`, `MobCombat`, `FightSkill` and `NpcMight` in their new folder, `fight/tactics`; update both mods together.
+- Built, not played.

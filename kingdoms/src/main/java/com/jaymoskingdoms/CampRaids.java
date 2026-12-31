@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.money.Money;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -560,7 +561,7 @@ public final class CampRaids {
 	}
 
 	/** (l3, a quiet raid) {@code player} waved or shouted for help: the signal to go in. */
-	static void signal(ServerPlayer player) {
+	public static void signal(ServerPlayer player) {
 		Raid r = RAIDS.get(player.getUUID());
 		if (r != null && r.phase == Phase.HOLD && (r.plan == Plan.QUIET || r.plan == Plan.FREE_FIRST)) {
 			charge(level(player), r, "go.signal");

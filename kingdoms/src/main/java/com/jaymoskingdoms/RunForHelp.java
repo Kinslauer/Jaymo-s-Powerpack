@@ -75,7 +75,7 @@ public final class RunForHelp {
 	}
 
 	/** {@code mob} is running for help, or a guard on the way to whoever they told of: their brain waits ({@link Workers#step}). */
-	static boolean running(Entity mob) {
+	public static boolean running(Entity mob) {
 		return RUNS.containsKey(mob.getUUID());
 	}
 

@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Temperaments.Temperament;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.world.hunters.Bestiary;
 import java.util.HashMap;
 import java.util.HashSet;

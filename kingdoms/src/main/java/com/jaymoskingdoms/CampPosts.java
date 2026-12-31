@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -155,7 +156,7 @@ public final class CampPosts {
 	}
 
 	/** {@code m} keeps a post that watches: a lookout, the gate, a picket, the palisade walk. */
-	static boolean posted(Mob m) {
+	public static boolean posted(Mob m) {
 		return ON.containsKey(m);
 	}
 
@@ -821,7 +822,7 @@ public final class CampPosts {
 	}
 
 	/** (Andy's pick p5) {@code post} saw a stranger: it shouts, and a lookout blows the horn. */
-	static void spotted(ServerLevel level, Mob post, ServerPlayer player) {
+	public static void spotted(ServerLevel level, Mob post, ServerPlayer player) {
 		Speech.say(level, post, Dialects.trShared(post, "speech.jaymoskingdoms.camp_posts." + (lookout(post) ? "horn" : "spotted") + "."
 			+ level.getRandom().nextInt(LINES)), Speech.RED, SPEECH * 1.5);
 		if (lookout(post) && !CampAlarm.alert(ON.get(post).camp)) {

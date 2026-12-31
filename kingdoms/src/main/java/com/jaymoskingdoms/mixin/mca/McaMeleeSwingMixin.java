@@ -1,9 +1,9 @@
 package com.jaymoskingdoms.mixin.mca;
 
-import com.jaymoskingdoms.Blows;
-import com.jaymoskingdoms.MobCombat;
-import com.jaymoskingdoms.MobShields;
-import com.jaymoskingdoms.NpcDodge;
+import com.jaymoskingdoms.fight.tactics.Blows;
+import com.jaymoskingdoms.fight.tactics.MobCombat;
+import com.jaymoskingdoms.fight.tactics.MobShields;
+import com.jaymoskingdoms.fight.tactics.NpcDodge;
 import net.conczin.mca.entity.VillagerLike;
 import net.conczin.mca.entity.ai.brain.tasks.ExtendedMeleeAttackTask;
 import net.minecraft.server.level.ServerLevel;

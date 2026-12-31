@@ -58,11 +58,14 @@ public final class Journal {
 	static final AttachmentType<String> PINNED = AttachmentRegistry.create(JaymosKingdoms.id("journal_pinned"),
 		builder -> builder.persistent(Codec.STRING).copyOnDeath());
 
-	/** One quest as the journal shows it. {@code quest}: its id in the player's log (it can be tracked), or "" for anything else written here. */
+	/**
+	 * One quest as the journal shows it. {@code quest}: its id in the player's log (it can be tracked), or "" for anything else written here.
+	 * {@code target}: roughly which way it lies; {@code mark}: where it's numbered on the map, only what's been found ({@link QuestMarks}).
+	 */
 	public record Entry(boolean royal, boolean ready, Component title, Component giver, Component text, Component objective, Optional<BlockPos> target,
-		String quest) {
+		String quest, Optional<BlockPos> mark) {
 		public Entry(boolean royal, boolean ready, Component title, Component giver, Component text, Component objective, Optional<BlockPos> target) {
-			this(royal, ready, title, giver, text, objective, target, "");
+			this(royal, ready, title, giver, text, objective, target, "", target);
 		}
 	}
 
@@ -95,6 +98,8 @@ public final class Journal {
 				buf.writeBoolean(e.target.isPresent());
 				e.target.ifPresent(buf::writeBlockPos);
 				buf.writeUtf(e.quest);
+				buf.writeBoolean(e.mark.isPresent());
+				e.mark.ifPresent(buf::writeBlockPos);
 			}
 			buf.writeVarInt(places.size());
 			for (Place p : places) {
@@ -144,7 +149,8 @@ public final class Journal {
 				Component text = ComponentSerialization.STREAM_CODEC.decode(buf);
 				Component objective = ComponentSerialization.STREAM_CODEC.decode(buf);
 				Optional<BlockPos> target = buf.readBoolean() ? Optional.of(buf.readBlockPos()) : Optional.empty();
-				entries.add(new Entry(royal, ready, title, giver, text, objective, target, buf.readUtf()));
+				String quest = buf.readUtf();
+				entries.add(new Entry(royal, ready, title, giver, text, objective, target, quest, buf.readBoolean() ? Optional.of(buf.readBlockPos()) : Optional.empty()));
 			}
 			n = buf.readVarInt();
 			List<Place> places = new ArrayList<>();
@@ -327,7 +333,10 @@ public final class Journal {
 			Component text = Quests.storyErrand(q)
 				? Quests.text(q).copy().append("\n\n").append(Component.translatable("journal.jaymoskingdoms.story_errand").withStyle(net.minecraft.ChatFormatting.DARK_GREEN))
 				: Quests.text(q);
-			entries.add(new Entry(q.royal(), ready, Quests.title(q), giver, text, Quests.objective(level, player, q), target, q.id()));
+			// (the map is of the settlements' world)
+			Optional<BlockPos> mark = Optional.ofNullable(QuestMarks.mark(player, q))
+				.filter(m -> m.dimension().equals(Factions.level(server).dimension().identifier().toString())).map(QuestMarks.Mark::pos);
+			entries.add(new Entry(q.royal(), ready, Quests.title(q), giver, text, Quests.objective(level, player, q), target, q.id(), mark));
 		}
 		// (0.7.220) your jobs' orders
 		entries.addAll(Careers.journal(player));

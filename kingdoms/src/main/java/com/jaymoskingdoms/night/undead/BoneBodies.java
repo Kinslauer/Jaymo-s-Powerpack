@@ -2,10 +2,10 @@ package com.jaymoskingdoms.night.undead;
 
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.MobAmmo;
+import com.jaymoskingdoms.fight.tactics.MobAmmo;
 import com.jaymoskingdoms.Moons;
 import com.jaymoskingdoms.PowersCompat;
-import com.jaymoskingdoms.Rearm;
+import com.jaymoskingdoms.fight.tactics.Rearm;
 import com.jaymoskingdoms.forms.GuardDrills;
 import com.jaymoskingdoms.mixin.MobAccessor;
 import com.jaymoskingdoms.monsters.MonsterGear;

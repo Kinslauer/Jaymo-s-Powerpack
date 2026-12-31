@@ -110,7 +110,7 @@ public final class ClericHeals {
 	 * Throws {@code potion} (a splash potion the thrower has already spent from what it carries) at {@code at}'s feet: a healer's
 	 * healing, and a fighter's harmful splash ({@link WeaponSense}).
 	 */
-	static void throwSplash(ServerLevel level, LivingEntity thrower, LivingEntity at, ItemStack potion, float power, float stray) {
+	public static void throwSplash(ServerLevel level, LivingEntity thrower, LivingEntity at, ItemStack potion, float power, float stray) {
 		double xd = at.getX() - thrower.getX(), zd = at.getZ() - thrower.getZ();
 		double yd = at.getY() - thrower.getEyeY() + 0.5;
 		double dist = Math.sqrt(xd * xd + zd * zd);

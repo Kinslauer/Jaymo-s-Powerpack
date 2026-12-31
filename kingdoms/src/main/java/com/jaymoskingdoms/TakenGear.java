@@ -98,7 +98,7 @@ public final class TakenGear {
 	}
 
 	/** Where a robber lives: a camp ({@code den} false: the camp's faction id) or a realm's speakeasy ({@code den} true: the realm's id). */
-	record Home(int id, boolean den) {
+	public record Home(int id, boolean den) {
 		static final Codec<Home> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.INT.fieldOf("id").forGetter(Home::id),
 			Codec.BOOL.optionalFieldOf("den", false).forGetter(Home::den)
@@ -164,7 +164,7 @@ public final class TakenGear {
 	}
 
 	/** Marks {@code stack} as taken from {@code owner} (called {@code name}) by {@code by}. */
-	static void mark(ServerLevel level, ItemStack stack, UUID owner, String name, String by) {
+	public static void mark(ServerLevel level, ItemStack stack, UUID owner, String name, String by) {
 		if (TAKEN != null && !stack.isEmpty()) {
 			stack.set(TAKEN, new Taken(owner, name, by, level.getGameTime() / DAY_TICKS));
 		}
@@ -186,7 +186,7 @@ public final class TakenGear {
 	}
 
 	/** The name a robber's home goes by ("" for none). */
-	static String byName(MinecraftServer server, @Nullable Home home) {
+	public static String byName(MinecraftServer server, @Nullable Home home) {
 		if (home == null) {
 			return "";
 		}
@@ -195,7 +195,7 @@ public final class TakenGear {
 	}
 
 	/** The name {@code robber}'s people go by: his home's, else his camp's or settlement's, else "". */
-	static String byName(MinecraftServer server, Mob robber) {
+	public static String byName(MinecraftServer server, Mob robber) {
 		Home home = robber.getAttached(HOME);
 		if (home != null) {
 			return byName(server, home);
@@ -277,7 +277,7 @@ public final class TakenGear {
 	}
 
 	/** {@code robber} knows {@code owner}'s face from now on. */
-	static void knows(Mob robber, UUID owner) {
+	public static void knows(Mob robber, UUID owner) {
 		List<UUID> known = new ArrayList<>(robber.getAttachedOrElse(KNOWS, List.of()));
 		if (!known.contains(owner)) {
 			known.add(owner);

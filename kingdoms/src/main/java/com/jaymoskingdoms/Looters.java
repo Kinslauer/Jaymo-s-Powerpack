@@ -270,7 +270,7 @@ public final class Looters {
 	}
 
 	/** {@code mob} is out robbing the dead. */
-	static boolean busy(Entity mob) {
+	public static boolean busy(Entity mob) {
 		return PLOTS.containsKey(mob.getUUID());
 	}
 

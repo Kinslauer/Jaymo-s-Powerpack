@@ -2,7 +2,7 @@ package com.jaymoskingdoms.night.vampires;
 
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.PowersCompat;
-import com.jaymoskingdoms.Senses;
+import com.jaymoskingdoms.fight.stealth.Senses;
 import com.jaymoskingdoms.TreeLocks;
 import com.jaymoskingdoms.bosses.BossBars;
 import com.jaymoskingdoms.creatures.OldRules;

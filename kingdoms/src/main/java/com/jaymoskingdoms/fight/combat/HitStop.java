@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.fight.combat;
 
-import com.jaymoskingdoms.MobBlocks;
+import com.jaymoskingdoms.fight.tactics.MobBlocks;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;

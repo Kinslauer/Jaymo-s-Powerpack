@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.money.Coinage;
 import com.jaymoskingdoms.money.Money;
 import com.jaymoskingdoms.sailing.Crew;

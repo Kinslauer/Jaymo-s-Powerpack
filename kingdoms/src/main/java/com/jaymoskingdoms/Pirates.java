@@ -1,5 +1,10 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.stealth.Hearing;
+import com.jaymoskingdoms.fight.tactics.Arsenal;
+import com.jaymoskingdoms.fight.tactics.MobAmmo;
+import com.jaymoskingdoms.fight.tactics.MobCombat;
+import com.jaymoskingdoms.fight.tactics.RangedTactics;
 import com.jaymoskingdoms.sailing.Ship;
 import java.util.EnumSet;
 import java.util.Map;
@@ -272,7 +277,7 @@ public final class Pirates {
 	}
 
 	/** Whether {@code pirate}'s flintlock is loaded and ready to fire at {@code now} (game time); false for one that has never been looked at. */
-	static boolean pistolReady(PathfinderMob pirate, long now) {
+	public static boolean pistolReady(PathfinderMob pirate, long now) {
 		Long ready = PISTOL.get(pirate);
 		return ready != null && now >= ready;
 	}

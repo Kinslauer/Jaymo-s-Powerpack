@@ -104,8 +104,8 @@ public final class FieryCombat {
 		if (body instanceof Player player) {
 			guarding(body, Guard.raised(player) || player instanceof ServerPlayer server && com.jaymoskitchen.pw.combat.CombatMode.blocking(server));
 		} else if (body instanceof Mob mob && Boolean.TRUE.equals(body.getAttached(GUARDING)) && body.getItemBlockingWith() == null) {
-			Object shield = com.jaymoskitchen.pw.compat.KingdomsCompat.call("MobShields", "guarding", new Class<?>[] {Mob.class}, false, mob);
-			Object reflex = com.jaymoskitchen.pw.compat.KingdomsCompat.call("MobBlocks", "caughtNow", new Class<?>[] {Mob.class}, false, mob);
+			Object shield = com.jaymoskitchen.pw.compat.KingdomsCompat.call("fight.tactics.MobShields", "guarding", new Class<?>[] {Mob.class}, false, mob);
+			Object reflex = com.jaymoskitchen.pw.compat.KingdomsCompat.call("fight.tactics.MobBlocks", "caughtNow", new Class<?>[] {Mob.class}, false, mob);
 			if (shield != Boolean.TRUE && reflex != Boolean.TRUE) {
 				guarding(mob, false);
 			}

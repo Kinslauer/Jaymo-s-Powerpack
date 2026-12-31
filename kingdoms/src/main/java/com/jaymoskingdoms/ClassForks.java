@@ -127,7 +127,7 @@ public final class ClassForks {
 	}
 
 	/** How many times as far a Hunter reads the favoured foe's trail (1 for anyone else). */
-	static double trackReach(Player player) {
+	public static double trackReach(Player player) {
 		return ClassTrees.has(player, HUNTER) > 0 ? HUNTER_TRACK : 1.0;
 	}
 

@@ -93,7 +93,7 @@ public final class PyreKeeperTests {
 			if (++at[1] > move.ticks + 3) {
 				check(helper, landed[0] >= move.hits.length, "%s lands %s times, not %s", move, move.hits.length, landed[0]);
 				check(helper, burnt[0] == move.fire, "%s burns: %s", move, burnt[0]);
-				check(helper, !keeper.entityTags().contains(com.jaymoskingdoms.MobCombat.UNPARRYABLE_TAG), "%s leaves no red mark", move);
+				check(helper, !keeper.entityTags().contains(com.jaymoskingdoms.fight.tactics.MobCombat.UNPARRYABLE_TAG), "%s leaves no red mark", move);
 				body.clearFire();
 				at[0]++;
 				at[1] = 0;

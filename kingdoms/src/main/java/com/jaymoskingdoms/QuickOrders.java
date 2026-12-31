@@ -1,5 +1,8 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Callouts;
+import com.jaymoskingdoms.fight.tactics.Comrades;
+import com.jaymoskingdoms.fight.tactics.Formations;
 import com.jaymoskingdoms.night.vampires.Fledglings;
 import com.jaymoskingdoms.night.vampires.Servants;
 import java.util.ArrayList;
@@ -112,7 +115,7 @@ public final class QuickOrders {
 	}
 
 	/** {@code v} keeps close to {@code player} for {@code ticks}, as told Come (readying before a fight, {@link Ambushes}). */
-	static void close(Villager v, ServerPlayer player, int ticks) {
+	public static void close(Villager v, ServerPlayer player, int ticks) {
 		Stance s = stance(v);
 		if (s == null || s.kind() == COME) {
 			STANCES.put(v.getUUID(), new Stance(COME, player.getUUID(), v.level().getGameTime() + ticks, null));

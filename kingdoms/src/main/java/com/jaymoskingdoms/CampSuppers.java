@@ -1,5 +1,8 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.BandLeaders;
+import com.jaymoskingdoms.fight.tactics.Callouts;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -127,7 +130,7 @@ public final class CampSuppers {
 	}
 
 	/** {@code m} sits at its band's supper. */
-	static boolean eating(LivingEntity m) {
+	public static boolean eating(LivingEntity m) {
 		return m instanceof Mob mob && EATING.containsKey(mob);
 	}
 

@@ -3,6 +3,7 @@ package com.jaymoskingdoms;
 import com.jaymoskingdoms.Feats.Feat;
 import com.jaymoskingdoms.fight.combat.Saves;
 import com.jaymoskingdoms.fight.combat.Surprise;
+import com.jaymoskingdoms.fight.stealth.Notice;
 import com.mojang.serialization.Codec;
 import java.util.List;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -177,7 +178,7 @@ public final class FeatsBody {
 	}
 
 	/** What Observant and Dungeon Delver add to the chance a second of noticing. */
-	static float noticing(ServerPlayer player) {
+	public static float noticing(ServerPlayer player) {
 		return (Feats.has(player, Feat.OBSERVANT) ? OBSERVANT_NOTICE : 0.0F) + (Feats.has(player, Feat.DUNGEON_DELVER) ? DELVER_NOTICE : 0.0F);
 	}
 
@@ -187,7 +188,7 @@ public final class FeatsBody {
 	}
 
 	/** The factor Skulker puts on how far a mob sees {@code player}, given the light at their eyes (0 to 1). */
-	static double sight(ServerPlayer player, double light) {
+	public static double sight(ServerPlayer player, double light) {
 		if (!Feats.has(player, Feat.SKULKER)) {
 			return 1.0;
 		}

@@ -100,7 +100,7 @@ public final class TannerWork {
 	}
 
 	/** {@code e} is going the round of their yard ({@link Routines#idle}, {@link Comrades#busy} leave them to it). */
-	static boolean busy(net.minecraft.world.entity.Entity e) {
+	public static boolean busy(net.minecraft.world.entity.Entity e) {
 		return ROUNDS.containsKey(e.getUUID());
 	}
 

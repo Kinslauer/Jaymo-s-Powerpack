@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin;
 
-import com.jaymoskingdoms.MobAmmo;
+import com.jaymoskingdoms.fight.tactics.MobAmmo;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.illager.Illusioner;
@@ -25,7 +25,7 @@ abstract class MobAmmoShotMixin {
 			return;
 		}
 		// (and none with the shield held up: MobShields#holdsFire)
-		if (com.jaymoskingdoms.MobShields.holdsFire((Mob) (Object) this, false) || !MobAmmo.spend((Mob) (Object) this, MobAmmo.Kind.ARROWS)) {
+		if (com.jaymoskingdoms.fight.tactics.MobShields.holdsFire((Mob) (Object) this, false) || !MobAmmo.spend((Mob) (Object) this, MobAmmo.Kind.ARROWS)) {
 			ci.cancel();
 		}
 	}

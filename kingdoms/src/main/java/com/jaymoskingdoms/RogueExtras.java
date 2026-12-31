@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.stealth.HiddenBlade;
+import com.jaymoskingdoms.fight.stealth.Senses;
 import com.jaymoskingdoms.money.Coinage;
 import com.jaymoskingdoms.money.Money;
 import java.util.HashMap;
@@ -101,7 +103,7 @@ public final class RogueExtras {
 	static final int FLETCH_SET = 6, PLAIN_SET = 4;
 	static final float FLETCH_BACK = 0.5F;
 	/** A shot already looked at (saved with the arrow). Kitchen's tag for an arrow's chance to come out of a body whole, and its plain chance. */
-	static final String SEEN_TAG = "jaymoskingdoms_shot_seen", SALVAGE_TAG = "jaymoskitchen.salvage.";
+	public static final String SEEN_TAG = "jaymoskingdoms_shot_seen", SALVAGE_TAG = "jaymoskitchen.salvage.";
 	static final float PLAIN_SALVAGE = 0.6F;
 	/** Stalker: nothing sees them past this (blocks). */
 	static final double STALK_RANGE = 6.0;
@@ -333,7 +335,7 @@ public final class RogueExtras {
 	}
 
 	/** Stalker: what a mob's range for noticing {@code player} is multiplied by, from {@code f} ({@link Senses#factor}). */
-	static double stalked(ServerPlayer player, Mob looker, boolean still, double f) {
+	public static double stalked(ServerPlayer player, Mob looker, boolean still, double f) {
 		if (!still || !player.isCrouching() || Senses.boss(looker)) {
 			return f;
 		}
@@ -346,7 +348,7 @@ public final class RogueExtras {
 	}
 
 	/** In grass or leaves: grass, ferns or a bush at the feet or the eyes, or leaves against them. */
-	static boolean inCover(ServerPlayer player) {
+	public static boolean inCover(ServerPlayer player) {
 		ServerLevel level = player.level();
 		BlockPos feet = player.blockPosition();
 		if (grassy(level.getBlockState(feet)) || grassy(level.getBlockState(BlockPos.containing(player.getEyePosition())))) {
@@ -360,7 +362,7 @@ public final class RogueExtras {
 		return false;
 	}
 
-	static boolean grassy(BlockState state) {
+	public static boolean grassy(BlockState state) {
 		return state.is(Blocks.SHORT_GRASS) || state.is(Blocks.TALL_GRASS) || state.is(Blocks.FERN) || state.is(Blocks.LARGE_FERN) || state.is(Blocks.BUSH)
 			|| state.is(Blocks.SWEET_BERRY_BUSH) || state.is(BlockTags.LEAVES);
 	}
@@ -428,7 +430,7 @@ public final class RogueExtras {
 	}
 
 	/** Second Storey: how far {@code player}'s footsteps carry, as a share. */
-	static double steps(Player player) {
+	public static double steps(Player player) {
 		return 1.0 - (1.0 - STOREY_STEPS) * Math.min(1.0F, ClassTrees.power(player, STOREY));
 	}
 

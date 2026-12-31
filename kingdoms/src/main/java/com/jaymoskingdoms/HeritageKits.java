@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.fight.combat.Fear;
+import com.jaymoskingdoms.fight.tactics.NpcKits;
 import com.jaymoskingdoms.night.changelings.BorrowedFaces;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -104,23 +105,23 @@ public final class HeritageKits {
 	/** Cooldowns are on each {@link Move}. Durations in seconds, amplifiers from 0. */
 	static final int SHADOWMELD_SECONDS = 8, TREMOR_SECONDS = 10, TREMOR_RANGE = 24, FORGE_SECONDS = 12, WALL_SECONDS = 6, WARD_SECONDS = 15;
 	static final float FORGE_MEND = 0.25F;
-	static final double LEAP_UP = 0.9, LEAP_FORWARD = 1.0, DASH = 1.7, POUNCE_FORWARD = 1.3, POUNCE_UP = 0.45, WIND_UP = 1.4, STEP_RANGE = 12.0;
+	public static final double LEAP_UP = 0.9, LEAP_FORWARD = 1.0, DASH = 1.7, POUNCE_FORWARD = 1.3, POUNCE_UP = 0.45, WIND_UP = 1.4, STEP_RANGE = 12.0;
 	/** Breaths: reach, how wide the cone (dot of look and the line to the foe), harm, seconds alight or chilled. */
-	static final double BREATH_RANGE = 8.0, BREATH_CONE = 0.7;
+	public static final double BREATH_RANGE = 8.0, BREATH_CONE = 0.7;
 	static final float FIRE_BREATH_DAMAGE = 5.0F, FROST_BREATH_DAMAGE = 4.0F;
 	static final int FIRE_BREATH_BURN = 6, FROST_BREATH_SECONDS = 5;
 	/** The storm and acid breaths: harm, and seconds of slowing or poison. A storm-blooded body takes this share of lightning. */
 	static final float STORM_BREATH_DAMAGE = 5.0F, ACID_BREATH_DAMAGE = 3.0F, STORM_SCALES_TAKEN = 0.4F;
 	static final int STORM_BREATH_SECONDS = 3, ACID_BREATH_SECONDS = 6;
-	static final double QUAKE_RANGE = 5.0;
+	public static final double QUAKE_RANGE = 5.0;
 	static final float QUAKE_DAMAGE = 4.0F;
 	static final float TIDAL_HEAL = 4.0F;
 	static final int TIDAL_SECONDS = 10, SNARE_SECONDS = 4, WEB_SECONDS = 5;
-	static final double SNARE_RANGE = 8.0, WEB_RANGE = 14.0;
+	public static final double SNARE_RANGE = 8.0, WEB_RANGE = 14.0;
 	static final int CRY_SECONDS = 10, WIND_SECONDS = 8;
-	static final double CRY_RANGE = 8.0, HOWL_RANGE = 12.0, WOLF_RANGE = 16.0;
+	public static final double CRY_RANGE = 8.0, HOWL_RANGE = 12.0, WOLF_RANGE = 16.0;
 	static final float WIND_HEAL = 6.0F, HALO_HEAL = 4.0F, HALO_SMITE = 6.0F, REAP_DAMAGE = 3.0F, REAP_HEAL = 1.5F, REAP_HEAL_MAX = 6.0F, BLOOM_HEAL = 4.0F;
-	static final double HALO_RANGE = 8.0, HALO_SMITE_RANGE = 6.0, REAP_RANGE = 6.0, BLOOM_RANGE = 6.0, CHILL_RANGE = 6.0, FOXFIRE_RANGE = 12.0, CHARM_RANGE = 12.0;
+	public static final double HALO_RANGE = 8.0, HALO_SMITE_RANGE = 6.0, REAP_RANGE = 6.0, BLOOM_RANGE = 6.0, CHILL_RANGE = 6.0, FOXFIRE_RANGE = 12.0, CHARM_RANGE = 12.0;
 	static final int BLOOM_GROWS = 12, BLOOM_REACH = 4;
 	/** Lifesteal (Undying Hunger, Blood Frenzy): how long (ticks) and the share of a blow's harm that comes back. */
 	static final int HUNGER_TICKS = 200, FRENZY_TICKS = 200;
@@ -130,7 +131,7 @@ public final class HeritageKits {
 	static final float POUNCE_DAMAGE = 1.5F;
 	/** Conscript the Dead: how many rise, how long they stand (ticks), how near they are called, how far they look for a foe. */
 	static final int CONSCRIPT_COUNT = 2, CONSCRIPT_TICKS = 600;
-	static final double CONSCRIPT_REACH = 16.0;
+	public static final double CONSCRIPT_REACH = 16.0;
 	/** Phasing (Spectral Phase, Phase Shift): how long (ticks) nothing can touch them. */
 	static final int SPECTRAL_TICKS = 80, PHASE_TICKS = 40;
 	/** Arcane Reflex: how long (ticks) blows land at {@code REFLEX_TAKEN}. */
@@ -139,8 +140,8 @@ public final class HeritageKits {
 	/** (0.7.490) Arcane Reflex: how hard a blow that lands throws its striker back, and up. */
 	static final double REFLEX_SHOVE = 0.6, REFLEX_LIFT = 0.2;
 	/** Faerie Bargain: the health paid (it needs more than {@code BARGAIN_FLOOR} to strike) and the seconds of strength bought. */
-	static final float BARGAIN_COST = 4.0F, BARGAIN_FLOOR = 8.0F;
-	static final int BARGAIN_SECONDS = 15, MIRROR_RANGE = 16, VEIL_SECONDS = 8, VEIL_NIGHT_SECONDS = 12;
+	public static final float BARGAIN_COST = 4.0F, BARGAIN_FLOOR = 8.0F;
+	public static final int BARGAIN_SECONDS = 15, MIRROR_RANGE = 16, VEIL_SECONDS = 8, VEIL_NIGHT_SECONDS = 12;
 	// ---- tuning: the gifts and flaws ----
 	static final float FIRE_FRAIL_TAKEN = 1.5F, TRIPLE_FIRE_TAKEN = 3.0F, COLD_IRON_TAKEN = 1.35F, WARDED_TAKEN = 0.7F, SPIRIT_MAGIC_TAKEN = 1.4F;
 	static final float GLACIAL_TAKEN = 0.85F, BONES_TAKEN = 1.1F, GLASS_TAKEN = 1.2F, GLASS_DEALT = 1.2F, BRITTLE_TAKEN = 1.5F, HOLY_TAKEN = 1.3F;
@@ -544,7 +545,7 @@ public final class HeritageKits {
 
 	private static final Map<UUID, Conscript> CONSCRIPTS = new HashMap<>();
 	/** (0.7.490) The scoreboard tag on a risen skeleton, so one that outlives its entry is found and dropped when it loads. */
-	static final String CONSCRIPT_TAG = "jaymoskingdoms_conscript";
+	public static final String CONSCRIPT_TAG = "jaymoskingdoms_conscript";
 
 	private HeritageKits() {
 	}
@@ -1937,7 +1938,7 @@ public final class HeritageKits {
 	 * player's heritage key would: the same move, the same numbers, and awakened as a player's is once it has lived long
 	 * enough ({@link NpcKits#awakened}). {@link NpcKits} picks when.
 	 */
-	static boolean castNpc(Mob npc, ServerLevel level, Move move, LivingEntity foe, boolean awakened) {
+	public static boolean castNpc(Mob npc, ServerLevel level, Move move, LivingEntity foe, boolean awakened) {
 		if (move == Move.NONE || move.existing()) {
 			return false;
 		}

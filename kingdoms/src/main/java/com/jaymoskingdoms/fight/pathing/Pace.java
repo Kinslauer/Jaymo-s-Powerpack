@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.fight.pathing;
 
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.Notice;
+import com.jaymoskingdoms.fight.stealth.Notice;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;

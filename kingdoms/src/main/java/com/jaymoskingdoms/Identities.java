@@ -224,7 +224,7 @@ public final class Identities {
 	}
 
 	/** (0.7.102) {@code e} wears a hood and no full mask. */
-	static boolean hooded(Entity e) {
+	public static boolean hooded(Entity e) {
 		return maskKey(e) == null && hoodKey(e) != null;
 	}
 
@@ -234,7 +234,7 @@ public final class Identities {
 	}
 
 	/** (0.7.102) How far {@code e} is seen, as a share of the usual: {@link #HOOD_SIGHT} under a hood, 1 otherwise. */
-	static double hoodSight(Entity e) {
+	public static double hoodSight(Entity e) {
 		return hooded(e) ? HOOD_SIGHT : 1.0;
 	}
 

@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin.locks;
 
-import com.jaymoskingdoms.ChestNoise;
+import com.jaymoskingdoms.fight.stealth.ChestNoise;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;

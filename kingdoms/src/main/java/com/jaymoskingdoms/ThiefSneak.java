@@ -3,6 +3,8 @@ package com.jaymoskingdoms;
 import com.jaymoskingdoms.Classes.PlayerClass;
 import com.jaymoskingdoms.fight.combat.CombatArts;
 import com.jaymoskingdoms.fight.combat.CritPower;
+import com.jaymoskingdoms.fight.stealth.HiddenBlade;
+import com.jaymoskingdoms.fight.stealth.Senses;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;

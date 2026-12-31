@@ -83,7 +83,7 @@ public final class Stats {
 	/** (0.7.540) What a full 100 gives against the old full 10. */
 	static final double TOP_SHARE = 1.5;
 	/** Might: attack damage per point (a share; 100: +37.5%). */
-	static final double MIGHT = 0.025 / STEP * TOP_SHARE;
+	public static final double MIGHT = 0.025 / STEP * TOP_SHARE;
 	/** Agility: movement speed per point (a share; 100: +15%). */
 	static final double AGILITY = 0.01 / STEP * TOP_SHARE;
 	/** Finesse: attack speed per point (a share; 100: +37.5%). */

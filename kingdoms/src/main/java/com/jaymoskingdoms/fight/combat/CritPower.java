@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.fight.combat;
 
-import com.jaymoskingdoms.HiddenBlade;
+import com.jaymoskingdoms.fight.stealth.HiddenBlade;
 import com.jaymoskingdoms.JaymosKingdoms;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.Holder;

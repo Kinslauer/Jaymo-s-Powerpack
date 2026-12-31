@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.starlight.boss;
 
-import com.jaymoskingdoms.Comrades;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.JaymosKingdoms;
 import java.util.ArrayList;

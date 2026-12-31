@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.mixin;
 
-import com.jaymoskingdoms.Blows;
-import com.jaymoskingdoms.DualBlades;
+import com.jaymoskingdoms.fight.tactics.Blows;
+import com.jaymoskingdoms.fight.tactics.DualBlades;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;

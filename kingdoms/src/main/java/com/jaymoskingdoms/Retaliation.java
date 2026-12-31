@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.night.undead.Thralls;
 import com.jaymoskingdoms.night.undead.Unlit;
 import com.jaymoskingdoms.night.vampires.VampirePlayers;

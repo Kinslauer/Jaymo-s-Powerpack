@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.fight.combat;
 
 import com.jaymoskingdoms.ClassPerks;
-import com.jaymoskingdoms.HiddenBlade;
+import com.jaymoskingdoms.fight.stealth.HiddenBlade;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.Sigils;

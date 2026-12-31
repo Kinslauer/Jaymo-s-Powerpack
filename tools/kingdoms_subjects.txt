@@ -173,7 +173,7 @@ people/survival: warmth, rest, healing, light
 
 story/quests: quests, boards, errands, promises
 	AskerShelter BoardScenes BoardTerms BoardWork CauseErrands Crossroads DailyTasks ErrandBooks ErrandsAfield
-	ErrandScenes FriendAsks PairedWork Promises Quest QuestBoard QuestCommands QuestFoes QuestJobs QuestNet QuestPast
+	ErrandScenes FriendAsks PairedWork Promises Quest QuestBoard QuestCommands QuestFoes QuestJobs QuestMarks QuestNet QuestPast
 	Quests Rewards RumourChains Rumours
 
 story/tales: the Tales and their nights
@@ -233,18 +233,6 @@ player/gear: gadgets, heirlooms, special gear
 	Gadgets GearDemands GearSalvage GhostlyCrossbow Heirlooms ImmovableRod ItemBonds ItemCurses Javelins NamedGear
 	Provenance RelicCurses Relics SalvageYield ScytheMowing SentientBlades SightedShard SmokeBottle SpiltLoot
 	StoneHound TwinbladeSmiths Unknowns WeaponDeeds WeaponForms WeaponNeeds WornGear WornRelics
-
-fight/tactics: how NPCs fight, in bands and alone
-	Ambushes Arsenal BandLeaders BandStyles BandTallies BeltPouch Blows BreakOff Building Callouts CloseBows Comrades
-	CreedTactics DangerSense DualBlades FanOfKnives FighterPosture FightFoes FightSkill FightStances FindAWay FoeDrop
-	FoeLore FoeStudy Formations Grapples Hiding LegUps MobAmmo MobBlocks MobCombat MobGearTables MobParry MobShields
-	NpcArts NpcDodge NpcGrip NpcGuardLines NpcKits NpcMight NpcSides NpcStamina PackUse Parleys RangedTactics Rearm
-	Scavengers ShieldBearers ShieldSense Sidearms Turns WeaponLeanings WeaponSense
-
-fight/stealth: noise, sight, hiding, searching
-	BodyFound BodySight BodyThuds ChestNoise Farsight Footsteps Hearing HiddenBlade HiddenBladeItem Lean LightsOut
-	Looks LookUps Notice Noticers NpcEyes OnEdge ScentTrails SearchPlans Senses SoundRay SpottedWord StealthKills
-	StealthTiers ThinkFirst TrailReading Wariness Watchfulness
 
 fight/downed: being downed and rescued
 	DownCauses Downed DownedFoes DownedGuns DownedHarnessMenu FaintWakers FieldMedics HandProps Questioning Rescue

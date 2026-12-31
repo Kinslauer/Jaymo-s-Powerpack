@@ -1,5 +1,10 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Arsenal;
+import com.jaymoskingdoms.fight.tactics.MobAmmo;
+import com.jaymoskingdoms.fight.tactics.MobShields;
+import com.jaymoskingdoms.fight.tactics.RangedTactics;
+import com.jaymoskingdoms.fight.tactics.WeaponSense;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -67,7 +72,7 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  * A realm's MCA guard does the same with rocks only ({@link #rockThrower}): he has no javelins.
  */
-final class Javelins {
+public final class Javelins {
 	/** It's thrown from this far to this far (blocks). */
 	static final double NEAREST = 4.0, FURTHEST = 22.0;
 	/** A foe this much higher counts as out of reach (up on a wall). */
@@ -106,7 +111,7 @@ final class Javelins {
 	static final String WEAPONMOD = "weaponmod";
 	/** Jaymo's Powers, whose loose rocks lie on the ground. */
 	static final String POWERS = "jaymospowers";
-	static final boolean WEAPONMOD_LOADED = FabricLoader.getInstance().isModLoaded(WEAPONMOD);
+	public static final boolean WEAPONMOD_LOADED = FabricLoader.getInstance().isModLoaded(WEAPONMOD);
 
 	private static final Map<PathfinderMob, Long> NEXT = new WeakHashMap<>();
 	private static final Map<PathfinderMob, Boolean> UNREACHABLE = new WeakHashMap<>();
@@ -123,14 +128,14 @@ final class Javelins {
 	}
 
 	/** Its role throws: guards, barbarians (with their chiefs), and orc grunts. */
-	static boolean thrower(Folk folk) {
+	public static boolean thrower(Folk folk) {
 		int role = folk.role();
 		return (role == Folk.GUARD || role == Folk.BARBARIAN || role == Folk.CHIEF || role == Orcs.GRUNT || role == Goblins.GOBLIN) && !Muskets.armed(folk)
 			&& !EarlyGuns.holds(folk);
 	}
 
 	/** (0.7.184) A camp's MCA villager throws too (a raider as its folk did; the pirates with a pistol or dynamite in hand don't). */
-	static boolean thrower(Worker w) {
+	public static boolean thrower(Worker w) {
 		// ((0.7.292) and an orc camp's grunts; (0.7.293) and a chief)
 		// ((Andy 2026-12-16, w2) and a goblin: its throwing sticks)
 		return w.role() == Folk.BARBARIAN || w.role() == Folk.CHIEF || w.role() == Orcs.GRUNT || w.role() == Goblins.GOBLIN;
@@ -315,7 +320,7 @@ final class Javelins {
 	}
 
 	/** Whether {@code stack} is one of Jaymo's Powers' loose rocks ({@code *_rock}). */
-	static boolean looseRock(ItemStack stack) {
+	public static boolean looseRock(ItemStack stack) {
 		Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());
 		return id.getNamespace().equals(POWERS) && id.getPath().endsWith("_rock");
 	}

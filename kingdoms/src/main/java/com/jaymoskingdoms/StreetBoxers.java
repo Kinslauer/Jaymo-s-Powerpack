@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.FightStances;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -40,13 +41,13 @@ public final class StreetBoxers {
 	private StreetBoxers() {
 	}
 
-	static void register() {
+	public static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(StreetBoxers::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> BOXERS.clear());
 	}
 
 	/** Whether {@code mob}'s plain blow is a boxer's: a fighting person bare-handed, with Powers' boxing here, not on a pit's card. */
-	static boolean boxes(Mob mob) {
+	public static boolean boxes(Mob mob) {
 		if (!PowersCompat.boxing() || !FightStances.person(mob) && !WithinOpponents.figure(mob) || !mob.getMainHandItem().isEmpty()) {
 			return false;
 		}
@@ -54,7 +55,7 @@ public final class StreetBoxers {
 	}
 
 	/** Whether {@code mob} is boxing just now ({@link #punch} put it in its pose). */
-	static boolean boxing(Mob mob) {
+	public static boolean boxing(Mob mob) {
 		return mob.entityTags().contains(TAG) && mob.getMainHandItem().isEmpty();
 	}
 
@@ -62,7 +63,7 @@ public final class StreetBoxers {
 	 * {@code mob} throws its style's next punch, landing in {@code ticks}: it stands in its style's guard now, the punch shows
 	 * so it lands with the blow (the pose's own wind-up, {@link FightPit#PIT_WINDUP}, before it), and Powers' ledger is told.
 	 */
-	static void punch(Mob mob, int ticks) {
+	public static void punch(Mob mob, int ticks) {
 		long now = mob.level().getGameTime();
 		// (the Within's opponent boxing a string you set: its style and its punches, WithinOpponents)
 		String scripted = WithinOpponents.boxStyle(mob);
@@ -93,7 +94,7 @@ public final class StreetBoxers {
 	}
 
 	/** {@code mob}'s punch landed on {@code on}: everyone who saw it counts the style. */
-	static void landed(ServerLevel level, Mob mob, LivingEntity on) {
+	public static void landed(ServerLevel level, Mob mob, LivingEntity on) {
 		Watching.sawBoxing(level, mob, on);
 	}
 
