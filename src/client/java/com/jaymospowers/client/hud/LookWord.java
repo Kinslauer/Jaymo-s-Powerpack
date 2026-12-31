@@ -13,7 +13,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * What you look at, in HUD-less play (Andy's UI overhaul pick l2, 2026-12-30): one word under the crosshair after half a
  * second on the same thing ("Corpse", "Unknown"), the name Jade would head its panel with; Jade's whole panel only while
- * Glance is held. Never in a fight (pick v2). Jade hands over what it would show through {@code compat.JadeOnHails}.
+ * Glance is held. Never in a fight (pick v2) or in combat mode, where only the lock's marks are by the crosshair. Jade
+ * hands over what it would show through {@code compat.JadeOnHails}.
  */
 public final class LookWord {
 	/** How long you look at one thing before its word shows (ms). */
@@ -54,7 +55,7 @@ public final class LookWord {
 		Minecraft minecraft = Minecraft.getInstance();
 		long now = System.currentTimeMillis();
 		if (target == null || now - lastSeen > GONE_MS || now - since < LOOK_MS || !Glance.hudless() || Glance.fade() > 0.0F
-			|| MessageLine.fighting() || name.getString().isBlank()) {
+			|| MessageLine.fighting() || com.jaymospowers.client.fight.FightModeClient.active() || name.getString().isBlank()) {
 			return;
 		}
 		float fade = HudStyle.fade(now - since - LOOK_MS, true);

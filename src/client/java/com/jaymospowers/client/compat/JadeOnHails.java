@@ -15,6 +15,8 @@ import snownee.jade.api.WailaPlugin;
 /**
  * Jade follows the living target of the active social hail, even when the crosshair moves away.
  * Releasing the hail or entering combat hides the living target. Items and corpses use normal hover targeting.
+ * In HUD-less play (Powers' {@code client.hud.Glance}) anyone you look at is offered too, and the panel gives way to one
+ * word under the crosshair ({@code client.hud.LookWord}) unless Glance is held.
  */
 @WailaPlugin
 public final class JadeOnHails implements IWailaPlugin {
@@ -50,6 +52,10 @@ public final class JadeOnHails implements IWailaPlugin {
 				return accessor;
 			}
 			return registration.entityAccessor().hit(new EntityHitResult(hailed)).entity(hailed).requireVerification().build();
+		}
+		if (seen != null && com.jaymospowers.client.hud.Glance.hudless()) {
+			// (HUD-less play: whoever you look at gets the one word, and the panel with Glance)
+			return accessor;
 		}
 		return seen != null || accessor instanceof BlockAccessor ? null : accessor;
 	}
