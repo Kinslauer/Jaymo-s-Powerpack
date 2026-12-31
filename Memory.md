@@ -2141,3 +2141,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-31 uncharted-space-build: Sixteen space ideas for a fourth galaxy behind a storm are wanted but nothing is built yet.
 - 2026-12-31 uncharted-space-build: The plan lives in Picklists/Unknown-Regions-Plan.md with an order to build the way in first.
 - 2026-12-31 uncharted-space-build: The Reef King half remains its own card, blocked by the separate [[reef-king-finish]] task.
+- 2026-12-31 gemini-five-mods-build: Permission to ship everything was granted for 23 of 24 rows.
+- 2026-12-31 gemini-five-mods-build: The rivers must be debugged in dynamicwaters before porting Puddles & Floods.
+- 2026-12-31 gemini-five-mods-build: Feudal Chronicles creature models need fixing as Java skins do not fit them.
