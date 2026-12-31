@@ -2065,3 +2065,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-30 biobuilt-vault-upgrade: Local commit 2b806c3853 gives six Brassbound and Opaline forms distinct faces, armor, tails, and silhouettes.
 - 2026-12-30 biobuilt-vault-upgrade: Seamed files match master byte for byte while Kingdoms built successfully.
 - 2026-12-30 biobuilt-vault-upgrade: No in-game or low-end profiling run was performed.
+- 2026-12-30 biobuilt-vault-upgrade: Local commit adds Hearthwoven and Dreadplate skins.
+- 2026-12-30 biobuilt-vault-upgrade: Perfect Hearthwoven uses the player's own appearance, while future Bio-built uses an armoured shell.
+- 2026-12-30 biobuilt-vault-upgrade: Kingdoms built and packaged assets were verified.
