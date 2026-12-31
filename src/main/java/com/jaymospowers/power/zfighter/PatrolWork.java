@@ -61,7 +61,8 @@ final class PatrolWork {
 			// (an officer's asked to lend a hand; anybody else gets his old word on the band)
 			case PURSUIT -> chasing(man) && ZFighterPatrol.member(player) ? say(man, "pursuit") : null;
 			case SHOWDOWN -> target != null && man.level().getEntity(target) instanceof LivingEntity tyrant && tyrant.isAlive() ? say(man, "showdown") : null;
-			case NONE -> null;
+			// (ARREST has had its say above)
+			case NONE, ARREST -> null;
 		};
 	}
 
