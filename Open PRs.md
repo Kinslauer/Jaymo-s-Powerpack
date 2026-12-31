@@ -1,14 +1,14 @@
 ---
-updated: 2026-12-31 18:09
+updated: 2026-12-31 18:13
 ---
 # Open PRs
 
-3 open, as of 2026-12-31 18:09. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+4 open, as of 2026-12-31 18:13. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4595](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4595) Air combos: web pulls arrive before the hang, the last thrower owns the foe, limp mobs lift (draft)
 - **Branch:** `fix/airfight-review-followups` · **Updated:** 2026-12-31 (today)
-- **Checks:** ⏳ 5 of 8 running
+- **Checks:** ⏳ 1 of 10 running
 - **Agent:** no agent note
 
 ## [#4597](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4597) Puddles of real water, and of blood (draft)
@@ -19,6 +19,11 @@ Andy merges only on "merge", one at a time.
 ## [#4599](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4599) Kingdoms: quests marked on the map, only what you've found
 - **Branch:** `claude/project-thread-1tpzmf` · **Updated:** 2026-12-31 (today)
 - **Checks:** ❌ failing: Kingdoms game tests
+- **Agent:** no agent note
+
+## [#4601](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4601) Kingdoms tidy-up 5: gear, faith and training get their own folders (draft)
+- **Branch:** `claude/kingdoms-move-5` · **Updated:** 2026-12-31 (today)
+- **Checks:** ⏳ 4 of 8 running
 - **Agent:** no agent note
 
 ## Work with no PR
