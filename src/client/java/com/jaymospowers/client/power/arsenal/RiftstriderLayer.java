@@ -113,7 +113,7 @@ public final class RiftstriderLayer extends RenderLayer<AvatarRenderState, Playe
 				pose.pushPose();
 				pose.translate(0, 0, i * 1.1F / 16);
 				pose.rotateDegrees(Axis.ZP, side * angle);
-				pose.rotate(Axis.YP, side > 0 ? -0.18F : -Mth.PI + 0.18F);
+				pose.rotateDegrees(Axis.YP, side > 0 ? -10.313F : -169.687F);
 				collector.submitModelPart(vanes[i], pose, cutout, light, OverlayTexture.NO_OVERLAY, null);
 				pose.popPose();
 			}

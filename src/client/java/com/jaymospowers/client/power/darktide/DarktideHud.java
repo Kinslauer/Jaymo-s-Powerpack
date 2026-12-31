@@ -70,7 +70,7 @@ final class DarktideHud {
 		int[] dock = com.jaymospowers.client.hud.PowerDock.origin(CHIP);
 		int x = dock[0];
 		int y = dock[1];
-		flowChip(graphics, font, hud, x, y, time, drowned);
+		flowChip(graphics, font, player, hud, x, y, time, drowned);
 		int cx2 = x + FLOW_WIDTH + CHIP_GAP;
 		for (Chip chip : chips) {
 			chip(graphics, font, chip, hud, now, cx2, y, time, drowned);
@@ -159,8 +159,8 @@ final class DarktideHud {
 		return JaymosPowersClient.keyMapping(key).getTranslatedKeyMessage().getString();
 	}
 
-	/** Flow: water rising in the chip, a line of ink riding on top, the number over it. */
-	private static void flowChip(GuiGraphicsExtractor graphics, Font font, DarktideState.Hud hud, int x, int y, float time, boolean drowned) {
+	/** Flow: water rising in the chip, a line of ink riding on top, 3 stillness marks at the top, the number over it. */
+	private static void flowChip(GuiGraphicsExtractor graphics, Font font, LocalPlayer player, DarktideState.Hud hud, int x, int y, float time, boolean drowned) {
 		float share = Mth.clamp(hud.flow() / (float) DarktideFlow.MAX, 0.0F, 1.0F);
 		int water = drowned ? DROWNED : WATER;
 		graphics.fill(x, y, x + FLOW_WIDTH, y + CHIP, 0x90000000);
@@ -178,6 +178,13 @@ final class DarktideHud {
 			}
 		}
 		tideMark(graphics, x, y);
+		// Three small stillness marks along the top edge of the Flow bar
+		int still = com.jaymospowers.power.darktide.DarktideStillness.level(player);
+		for (int i = 0; i < 3; i++) {
+			int mx = x + 9 + i * 10;
+			int col = i < still ? (0xFF000000 | WATER_LIGHT) : 0x55223344;
+			graphics.fill(mx, y + 2, mx + 6, y + 4, col);
+		}
 		String number = Integer.toString(hud.flow());
 		graphics.text(font, number, x + FLOW_WIDTH / 2 - font.width(number) / 2, y + 6, 0xFFFFFFFF);
 	}

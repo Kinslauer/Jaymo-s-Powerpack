@@ -1,0 +1,8 @@
+{
+  "name": "jaymospowers.gun.void_blunderbuss.name",
+  "display": "jaymospowers:void_blunderbuss_display",
+  "data": "jaymospowers:void_blunderbuss_data",
+  "tooltip": "jaymospowers.gun.void_blunderbuss.desc",
+  "type": "shotgun",
+  "sort": 2
+}

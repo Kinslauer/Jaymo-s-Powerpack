@@ -42,8 +42,12 @@ abstract class ArsenalLivingEntityMixin {
 
 	@ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
 	private float jaymospowers$arsenalVoidEdge(float damage, @Local(argsOnly = true) DamageSource source) {
-		// (and the Far stance's charged shots land harder: ArsenalFar)
-		return com.jaymospowers.power.arsenal.ArsenalFar.modifyDamage(source, ArsenalVoid.modifyDamage((LivingEntity) (Object) this, source, damage));
+		// (and the Far stance's charged shots land harder: ArsenalFar; Dreadnaught reduces incoming hits: ArsenalGuard)
+		float out = com.jaymospowers.power.arsenal.ArsenalFar.modifyDamage(source, ArsenalVoid.modifyDamage((LivingEntity) (Object) this, source, damage));
+		if ((Object) this instanceof net.minecraft.server.level.ServerPlayer player) {
+			out = com.jaymospowers.power.arsenal.ArsenalGuard.modifyDamage(player, out);
+		}
+		return out;
 	}
 
 	/** The Void Crown won't go on a head the void hasn't taken (armour slot clicks and shift-clicks, both sides). */

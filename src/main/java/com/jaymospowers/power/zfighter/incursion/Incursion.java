@@ -591,13 +591,13 @@ public final class Incursion {
 
 	/**
 	 * What's become of one of the Far Shore's worlds, or another Overworld by a sun of its own, told to everyone who has been out there,
-	 * wherever they are now: it's too far off to be seen from home.
+	 * wherever they are now: it's too far off to be seen from home. The Farwatch's post writes to them ({@link #written}).
 	 */
 	static void word(MinecraftServer server, int target, String what) {
 		com.jaymospowers.power.zfighter.others.OtherSun other = com.jaymospowers.power.zfighter.others.OtherSun.of(target);
 		if (other != null) {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-				if (other.been(player)) {
+				if (other.been(player) && !written(player, "other_sun", what.equals("dark") ? "lost" : what, target)) {
 					player.sendSystemMessage(Component.translatable("message.jaymospowers.incursion.other_sun." + (what.equals("dark") ? "lost" : what),
 						Component.translatable("space.jaymospowers.dest." + ZFighterSpace.DESTS[target].key())).withStyle(ChatFormatting.RED));
 				}
@@ -608,11 +608,17 @@ public final class Incursion {
 			return;
 		}
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-			if (FarShore.been(player)) {
+			if (FarShore.been(player) && !written(player, "shore", what, target)) {
 				player.sendSystemMessage(Component.translatable("message.jaymospowers.incursion.shore." + what, Component.translatable("space.jaymospowers.dest." + ZFighterSpace.DESTS[target].key()))
 					.withStyle(ChatFormatting.RED));
 			}
 		}
+	}
+
+	/** The Farwatch's post has written to {@code player} of it (Jaymo's Kingdoms' {@code SkyLetters}); without Kingdoms there are no letters, and it's a line in chat. */
+	private static boolean written(ServerPlayer player, String kind, String what, int target) {
+		return com.jaymospowers.compat.KingdomsCompat.call("SkyLetters", "post", new Class<?>[] {ServerPlayer.class, String.class, String.class, Component.class}, false,
+			player, kind, what, SkyWatch.name(target)) instanceof Boolean written && written;
 	}
 
 	/** A long low note, felt by everyone on the world it's falling on. */

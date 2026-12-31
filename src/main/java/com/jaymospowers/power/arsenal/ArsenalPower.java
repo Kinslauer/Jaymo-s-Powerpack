@@ -165,7 +165,9 @@ public final class ArsenalPower implements Power {
 		ArsenalRelics.init();
 		ArsenalLeaning.init();
 		ArsenalClose.init();
+		ArsenalCloseMoves.init();
 		ArsenalFar.init();
+		ArsenalFarMoves.init();
 		ArsenalFootwork.init();
 		ArsenalRack.init();
 		ArsenalAirGuns.init();
@@ -438,7 +440,11 @@ public final class ArsenalPower implements Power {
 
 	@Override
 	public void tick(ServerPlayer player) {
-		Riftstrider.tick(player);
+		if (Riftstrider.active(player) && (!ArsenalCannons.unlocked(player) || !player.isAlive() || player.isSpectator())) {
+			Riftstrider.end(player);
+		} else {
+			Riftstrider.tick(player);
+		}
 		tickBarrage(player);
 		ArsenalStanding.tick(player);
 		if (com.jaymospowers.core.Fate.isCorrupted(player)) {

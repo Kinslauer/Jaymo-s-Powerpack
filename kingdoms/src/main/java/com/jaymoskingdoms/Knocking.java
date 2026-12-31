@@ -137,7 +137,7 @@ public final class Knocking {
 		}
 	}
 
-	private static void rap(ServerLevel level, BlockPos door) {
+	static void rap(ServerLevel level, BlockPos door) {
 		level.playSound(null, door, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 1.6F, 0.9F + level.getRandom().nextFloat() * 0.2F);
 	}
 

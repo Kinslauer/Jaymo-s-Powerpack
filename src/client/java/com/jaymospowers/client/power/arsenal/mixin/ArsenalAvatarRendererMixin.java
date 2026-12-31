@@ -30,6 +30,7 @@ abstract class ArsenalAvatarRendererMixin {
 	private void jaymospowers$arsenalReachArm(Avatar entity, AvatarRenderState state, float partialTicks, CallbackInfo ci) {
 		ArsenalArmPose.extract(entity, state, partialTicks);
 		RiftstriderLayer.extract(entity, state);
+		com.jaymospowers.client.power.arsenal.ArsenalMovesPose.extract(entity, state);
 		com.jaymospowers.client.power.arsenal.ArsenalStanceShow.extract(entity, state, partialTicks);
 	}
 }

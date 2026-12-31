@@ -173,6 +173,11 @@ public final class AirFight {
 	private static final Map<LivingEntity, LaunchTrack> LAUNCHED = new IdentityHashMap<>();
 	private static final Map<UUID, Dive> DIVES = new HashMap<>();
 
+	/** Listeners notified when a player lands a plunge shockwave (e.g. Arsenal Helm Breaker, Darktide Earth Shatter). */
+	public static final java.util.List<java.util.function.Consumer<ServerPlayer>> PLUNGE_LANDED = new java.util.ArrayList<>();
+	/** Listeners notified when a player performs an enemy step (e.g. Arsenal Rain Storm cancel, Footwork step reset). */
+	public static final java.util.List<java.util.function.Consumer<ServerPlayer>> ENEMY_STEPPED = new java.util.ArrayList<>();
+
 	private AirFight() {
 	}
 
@@ -467,7 +472,44 @@ public final class AirFight {
 		ServerLevel level = player.level();
 		level.sendParticles(ParticleTypes.CLOUD, foe.getX(), foe.getY() + foe.getBbHeight() * 0.7, foe.getZ(), 8, 0.25, 0.1, 0.25, 0.04);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.7F, 1.45F);
+		for (var listener : ENEMY_STEPPED) {
+			listener.accept(player);
+		}
 		return true;
+	}
+
+	/** Launches {@code target} upward into an air combo from a power move or finisher (e.g. Tide Fists 4th hit). */
+	public static void launchFromHit(ServerPlayer player, LivingEntity target) {
+		if (!takesLaunch(target)) {
+			return;
+		}
+		long now = player.level().getGameTime();
+		LAUNCHED.put(target, new LaunchTrack(player.getUUID(), now, false));
+		target.setAttached(STEPPABLE, true);
+		Vec3 v = target.getDeltaMovement();
+		throwBody(target, new Vec3(v.x * 0.4, LAUNCH_SPEED, v.z * 0.4), false);
+		target.resetFallDistance();
+	}
+
+	/** Keeps an airborne foe juggled when struck by an Arsenal air shot. */
+	public static void shotJuggle(ServerPlayer player, LivingEntity target) {
+		if (!takesLaunch(target) || target.onGround()) {
+			return;
+		}
+		long now = player.level().getGameTime();
+		LaunchTrack track = LAUNCHED.get(target);
+		if (track == null) {
+			track = new LaunchTrack(player.getUUID(), now, false);
+			LAUNCHED.put(target, track);
+		} else {
+			track.startTick = now;
+		}
+		track.hangUntil = now + HANG_TICKS;
+		target.setAttached(STEPPABLE, true);
+		target.setAttached(HANG_BY, player.getId());
+		Vec3 v = target.getDeltaMovement();
+		setVelocity(target, new Vec3(v.x * 0.5, Math.max(v.y, JUGGLE_LIFT * 0.55), v.z * 0.5));
+		target.resetFallDistance();
 	}
 
 	/**
@@ -593,6 +635,9 @@ public final class AirFight {
 		}
 		if (swing != null && swing.move == swing.style.plunge) {
 			swing.recover(false);
+		}
+		for (var listener : PLUNGE_LANDED) {
+			listener.accept(player);
 		}
 		return hits > 0;
 	}

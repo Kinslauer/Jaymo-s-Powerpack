@@ -85,6 +85,11 @@ final class SkyWord {
 		return ask("signs", server) instanceof Boolean signs && signs;
 	}
 
+	/** Whether worlds have begun to come at all: not before somebody has been to another planet. */
+	static boolean counting(MinecraftServer server) {
+		return ask("counting", server) instanceof Boolean counting && counting;
+	}
+
 	/** {the world the humming star has hold of, which day of it}, or null while it has none. */
 	static int @Nullable [] star(MinecraftServer server) {
 		return ask("star", server) instanceof int[] star && star.length == 2 ? star : null;
