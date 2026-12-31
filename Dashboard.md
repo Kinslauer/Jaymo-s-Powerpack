@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-31 02:23). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-31 02:41). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -35,6 +35,9 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4544 A Solmeri's boulder is in their hands (Powers, Kingdoms, 2026-12-31)
 - [ ] #4542 People sitting on stairs, benches and chairs no longer float (Kingdoms, 2026-12-31)
 - [ ] #4539 After Longbone: who was there, and whether the crew go home (Powers, Kingdoms, 2026-12-31)
+- [ ] #4521 Everyone you free weakens the Reef King, and you can pull your symbiote back (Powers, 2026-12-31)
+- [ ] #4520 Shadows of the Reef King (Powers, 2026-12-31)
+- [ ] #4518 Ring a hole in the Reef King's sky (Powers, 2026-12-31)
 - [ ] #4537 UI overhaul step 1: the kit (one HUD look, HUD style setting, title lettering) (Powers, Kingdoms, Kitchen, 2026-12-30)
 - [ ] #4536 Longbone turns over, seen from space (Powers, 2026-12-30)
 - [ ] #4534 Longbone's splinter: Wendle's bit comes out, in time with its breathing (Powers, 2026-12-30)
@@ -82,10 +85,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4478 Seventeen new worlds, and three new galaxies (Powers, 2026-12-30)
 - [ ] #4477 Leave the galaxy by flight (Powers, 2026-12-30)
 - [ ] #4476 space: a smooth cruise, and the star map under way (Powers, 2026-12-30)
-- [ ] #4473 No freeze when you arrive somewhere new (Kingdoms, 2026-12-30)
-- [ ] #4465 The Spared: which way everybody is (Kingdoms, 2026-12-30)
-- [ ] #4463 the Farwatch's Patrol: the name and the uniform (Powers, Kingdoms, 2026-12-30)
-- …and 1654 older ones.
+- …and 1657 older ones.
 
 ## Health
 
