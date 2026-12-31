@@ -304,7 +304,7 @@ public final class SpiritWork {
 		reach(player, to);
 		if (DeadBodies.isBody(what) && Graves.layIn(level, what)) {
 			// (r9) laid in, and the earth over it
-			Fx.ring(level, to.add(0.0, 1.0, 0.0), 0.8F, com.jaymoskingdoms.Reaper.RED);
+			Fx.ring(level, to.add(0.0, 1.0, 0.0), 0.8F, com.jaymoskingdoms.night.undead.Reaper.RED);
 			return;
 		}
 		level.playSound(null, to.x, to.y, to.z, SoundEvents.AMETHYST_BLOCK_STEP, SoundSource.PLAYERS, 0.7F, 1.0F);

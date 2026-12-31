@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.client;
 
-import com.jaymoskingdoms.HiddenChange;
+import com.jaymoskingdoms.night.werewolves.HiddenChange;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.HashMap;

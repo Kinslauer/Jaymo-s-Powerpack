@@ -1,5 +1,8 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.undead.Thralls;
+import com.jaymoskingdoms.night.vampires.BloodFever;
+import com.jaymoskingdoms.night.vampires.VampirePlayers;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;

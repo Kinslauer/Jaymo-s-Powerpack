@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.world.animals;
 
-import com.jaymoskingdoms.BorrowedFaces;
-import com.jaymoskingdoms.Doubles;
+import com.jaymoskingdoms.night.changelings.BorrowedFaces;
+import com.jaymoskingdoms.night.changelings.Doubles;
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.Folk;
 import com.jaymoskingdoms.Heirlooms;

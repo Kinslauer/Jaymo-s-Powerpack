@@ -141,7 +141,7 @@ public final class GuildSeals {
 	}
 
 	/** The Syndicate's: how far {@code player}'s steps carry, as a share. */
-	static double steps(Player player) {
+	public static double steps(Player player) {
 		return wears(player, GuildHouses.House.SYNDICATE) ? STEPS : 1.0;
 	}
 

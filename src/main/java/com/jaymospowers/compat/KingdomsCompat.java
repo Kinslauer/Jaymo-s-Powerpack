@@ -304,7 +304,7 @@ public final class KingdomsCompat {
 	 * gift learned). Synced to its owner, so it answers alike on the client (for yourself) and the server. False without Kingdoms.
 	 */
 	public static boolean batCloudUnlocked(Player player) {
-		return call("BatCloud", "unlocked", new Class<?>[] {Player.class}, false, player) instanceof Boolean on && on;
+		return call("night.vampires.BatCloud", "unlocked", new Class<?>[] {Player.class}, false, player) instanceof Boolean on && on;
 	}
 
 	/**
@@ -325,12 +325,12 @@ public final class KingdomsCompat {
 
 	/** Whether {@code player} is a cloud of bats now (Kingdoms' {@code BatCloud}), either side. False without Kingdoms. */
 	public static boolean batCloud(Player player) {
-		return call("BatCloud", "clouded", new Class<?>[] {net.minecraft.world.entity.Entity.class}, false, player) instanceof Boolean on && on;
+		return call("night.vampires.BatCloud", "clouded", new Class<?>[] {net.minecraft.world.entity.Entity.class}, false, player) instanceof Boolean on && on;
 	}
 
 	/** {@code player}'s roll, lasting {@code ticks}, becomes Kingdoms' bat cloud if theirs is one: true if it did. */
 	public static boolean startBatCloud(net.minecraft.server.level.ServerPlayer player, int ticks) {
-		return call("BatCloud", "roll", new Class<?>[] {net.minecraft.server.level.ServerPlayer.class, int.class}, false, player, ticks)
+		return call("night.vampires.BatCloud", "roll", new Class<?>[] {net.minecraft.server.level.ServerPlayer.class, int.class}, false, player, ticks)
 			instanceof Boolean on && on;
 	}
 
@@ -642,7 +642,7 @@ public final class KingdomsCompat {
 		if (!grabbedLooked) {
 			grabbedLooked = true;
 			try {
-				grabbed = Class.forName("com.jaymoskingdoms.BloodGrab").getMethod("grabbed", Entity.class);
+				grabbed = Class.forName("com.jaymoskingdoms.night.vampires.BloodGrab").getMethod("grabbed", Entity.class);
 			} catch (ReflectiveOperationException | LinkageError e) {
 				grabbed = null;
 			}

@@ -4,7 +4,7 @@ import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.money.Money;
 import com.jaymoskingdoms.money.Coinage;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.Vampires;
+import com.jaymoskingdoms.night.vampires.Vampires;
 import com.mojang.serialization.Codec;
 import java.util.Locale;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;

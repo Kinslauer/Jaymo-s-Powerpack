@@ -24,7 +24,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Villages {
 	/** A village's people and golems are those this close to its bell. */
-	static final double VILLAGE_RADIUS = 48.0;
+	public static final double VILLAGE_RADIUS = 48.0;
 	/** Land claimed round a village's bell (chunks out each way; only chunks nobody holds). */
 	static final int CLAIM_RADIUS = 2;
 	/** (0.7.598) A new village sides with the nearest kingdom this near its bell (blocks). */

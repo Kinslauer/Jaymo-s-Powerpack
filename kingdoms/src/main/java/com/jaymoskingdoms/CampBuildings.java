@@ -376,7 +376,7 @@ public final class CampBuildings {
 			return this.at(offset.getX(), offset.getY(), offset.getZ());
 		}
 
-		BlockState turn(BlockState state) {
+		public BlockState turn(BlockState state) {
 			return state.rotate(switch (this.facing) {
 				case EAST -> net.minecraft.world.level.block.Rotation.CLOCKWISE_90;
 				case SOUTH -> net.minecraft.world.level.block.Rotation.CLOCKWISE_180;

@@ -3,6 +3,7 @@ package com.jaymoskingdoms;
 import com.jaymoskingdoms.monsters.Monsters;
 import com.jaymoskingdoms.money.Money;
 import com.jaymoskingdoms.monsters.Sightings;
+import com.jaymoskingdoms.night.vampires.Cures;
 import com.jaymoskingdoms.world.animals.Encounters;
 import com.jaymoskingdoms.world.animals.Vipers;
 import com.mojang.serialization.Codec;

@@ -397,7 +397,7 @@ public final class Bounties {
 	 * (0.7.491) A greenskin realm goes on the warpath against {@code target}: its court posts the realm's king as wanted
 	 * ({@code name}, last seen at his seat) for {@code price}, unless it already has. {@link HordeCity}.
 	 */
-	static void warlord(MinecraftServer server, Faction realm, Faction target, String name, int price) {
+	public static void warlord(MinecraftServer server, Faction realm, Faction target, String name, int price) {
 		Faction court = court(server, target);
 		if (court == null || realm.leader().isEmpty()) {
 			return;

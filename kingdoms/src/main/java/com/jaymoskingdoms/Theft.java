@@ -116,7 +116,7 @@ public final class Theft {
 	static final int RIOT_CROWD_TICKS = 10;
 
 	/** How bad a crime is. */
-	enum Weight {
+	public enum Weight {
 		LIGHT(REP_LIGHT), MEDIUM(REP_MEDIUM), HEAVY(REP_HEAVY);
 
 		final int rep;
@@ -127,7 +127,7 @@ public final class Theft {
 	}
 
 	/** The crimes, each with its weight (taking can be made heavy by how much) and the kind of cry it draws. */
-	enum Crime {
+	public enum Crime {
 		RUMMAGE(Weight.LIGHT, "rummage"), TAKE(Weight.MEDIUM, "theft"), CROP(Weight.LIGHT, "vandal"), BED(Weight.MEDIUM, "vandal"),
 		JOB_BLOCK(Weight.MEDIUM, "vandal"), CHEST(Weight.MEDIUM, "theft"), STOREHOUSE(Weight.HEAVY, "theft"), BELL(Weight.HEAVY, "vandal"),
 		ARSON(Weight.MEDIUM, "arson"), PICKPOCKET(Weight.MEDIUM, "pickpocket"), SORCERY(Weight.MEDIUM, "sorcery"), LIVESTOCK(Weight.LIGHT, "livestock"), FOLK(Weight.MEDIUM, "murder"), VILLAGER(Weight.HEAVY, "murder"), GOLEM(Weight.HEAVY, "murder"),
@@ -399,7 +399,7 @@ public final class Theft {
 	}
 
 	/** (0.7.211) {@code faction} calls off its hunt for {@code player} (or for the costume they're masked in there): they've been dealt with ({@link Busts}). */
-	static void clearWanted(ServerPlayer player, int faction) {
+	public static void clearWanted(ServerPlayer player, int faction) {
 		String persona = Identities.persona(player, faction);
 		if (persona != null) {
 			Identities.clearWanted(player.level().getServer(), persona, faction);
@@ -432,7 +432,7 @@ public final class Theft {
 	}
 
 	/** {@code player} answers to no one here: creative, or of rank enough in the faction to take from its stores. */
-	static boolean exempt(ServerPlayer player, Faction f) {
+	public static boolean exempt(ServerPlayer player, Faction f) {
 		// (0.7.62: not in a mask they don't see through)
 		return player.isSpectator() || !Identities.hidden(player, f.id()) && Storage.mayTake(player, f);
 	}
@@ -827,7 +827,7 @@ public final class Theft {
 	 * {@code player} did {@code crime} against {@code f} at {@code pos}. If anyone of its people saw it: reputation, a
 	 * cry, guards after them (medium), outlawry (heavy). If not, and it was a theft ({@code noticeable}), it's noticed later.
 	 */
-	static void commit(ServerPlayer player, ServerLevel level, Faction f, Crime crime, BlockPos pos, @Nullable Weight weight, boolean noticeable) {
+	public static void commit(ServerPlayer player, ServerLevel level, Faction f, Crime crime, BlockPos pos, @Nullable Weight weight, boolean noticeable) {
 		if (Wars.enemy(player, f)) {
 			// (no crime against a realm at war with yours)
 			return;
@@ -878,7 +878,7 @@ public final class Theft {
 	}
 
 	/** {@link #commit}, with who saw it already worked out (a pickpocket's mark knows, or doesn't, whatever way they face). */
-	static void commit(ServerPlayer player, ServerLevel level, Faction f, Crime crime, @Nullable Weight weight, boolean noticeable, List<LivingEntity> seen) {
+	public static void commit(ServerPlayer player, ServerLevel level, Faction f, Crime crime, @Nullable Weight weight, boolean noticeable, List<LivingEntity> seen) {
 		// (0.7.225) nor against your own realm, if you wear its crown
 		if (Wars.enemy(player, f) || Crowns.rules(level.getServer(), f, player.getUUID())) {
 			return;
@@ -990,7 +990,7 @@ public final class Theft {
 	 * (0.6.2) {@code f}'s guards are set on {@code player} for {@code ticks} without a crime (defying a tyrant's guard,
 	 * slandering a paranoid king): wanted, and the guards nearby come for them.
 	 */
-	static void arrest(ServerPlayer player, ServerLevel level, Faction f, long ticks) {
+	public static void arrest(ServerPlayer player, ServerLevel level, Faction f, long ticks) {
 		if (Wars.enemy(player, f)) {
 			return;
 		}

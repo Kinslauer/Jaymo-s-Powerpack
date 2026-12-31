@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.bosses.BossBars;
+import com.jaymoskingdoms.night.undead.ReapedHolds;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -90,7 +91,7 @@ public final class Illagers {
 	}
 
 	/** On every camp illager (saved with it). */
-	static final AttachmentType<Tag> TAG = AttachmentRegistry.create(JaymosKingdoms.id("illager"), builder -> builder.persistent(Tag.CODEC));
+	public static final AttachmentType<Tag> TAG = AttachmentRegistry.create(JaymosKingdoms.id("illager"), builder -> builder.persistent(Tag.CODEC));
 
 	/** The camp illagers loaded now. */
 	private static final Set<Mob> LOADED = new HashSet<>();
@@ -122,7 +123,7 @@ public final class Illagers {
 
 	// ---- who they are ------------------------------------------------------------------------------------------------
 
-	static @Nullable Tag tag(Entity entity) {
+	public static @Nullable Tag tag(Entity entity) {
 		return entity.getAttached(TAG);
 	}
 
@@ -136,7 +137,7 @@ public final class Illagers {
 	}
 
 	/** The camp's fighting illagers on its roster (pillagers and vindicators). */
-	static int fighters(Faction camp) {
+	public static int fighters(Faction camp) {
 		return camp.holdings().count(PILLAGER) + camp.holdings().count(VINDICATOR);
 	}
 
@@ -280,7 +281,7 @@ public final class Illagers {
 	}
 
 	/** Seats a new warlord at {@code spot} and makes him the camp's leader. Returns the camp as stored. */
-	static Faction crown(ServerLevel level, Faction camp, BlockPos spot) {
+	public static Faction crown(ServerLevel level, Faction camp, BlockPos spot) {
 		Mob warlord = spawn(level, camp, WARLORD, spot, spot, WARLORD_HOME_RADIUS, false);
 		return Factions.update(level.getServer(), camp.id(), f -> f.withLeader(warlord == null ? java.util.Optional.empty() : java.util.Optional.of(warlord.getUUID())));
 	}

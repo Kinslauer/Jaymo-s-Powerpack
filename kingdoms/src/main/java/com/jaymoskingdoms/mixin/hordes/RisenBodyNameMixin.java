@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.mixin.hordes;
 
-import com.jaymoskingdoms.BoneBodies;
-import com.jaymoskingdoms.RisenBodies;
+import com.jaymoskingdoms.night.undead.BoneBodies;
+import com.jaymoskingdoms.night.undead.RisenBodies;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;

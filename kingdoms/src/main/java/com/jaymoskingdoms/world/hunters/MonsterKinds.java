@@ -1,10 +1,10 @@
 package com.jaymoskingdoms.world.hunters;
 
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.Lycans;
-import com.jaymoskingdoms.VampirePlayers;
-import com.jaymoskingdoms.Vampires;
-import com.jaymoskingdoms.WerewolfPlayers;
+import com.jaymoskingdoms.night.werewolves.Lycans;
+import com.jaymoskingdoms.night.vampires.VampirePlayers;
+import com.jaymoskingdoms.night.vampires.Vampires;
+import com.jaymoskingdoms.night.werewolves.WerewolfPlayers;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;

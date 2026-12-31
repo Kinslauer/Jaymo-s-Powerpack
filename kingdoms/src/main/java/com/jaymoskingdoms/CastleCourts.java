@@ -1,5 +1,8 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.vampires.ShutSky;
+import com.jaymoskingdoms.night.vampires.Vampires;
+import com.jaymoskingdoms.night.werewolves.Lycans;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -72,7 +75,7 @@ import org.jspecify.annotations.Nullable;
  * Cost: once a second, a look at each player's place against the courts standing (a handful in a world); once every five
  * seconds, a court with a player near looks over its guards. Kept in the Overworld attachment {@code castle_courts}.
  */
-final class CastleCourts {
+public final class CastleCourts {
 	static final String HAUNTED = "haunted_castle", FANTASY = "fantasy_castle", ICE = "ice_castle", STONEHILL = "stonehill";
 	/** The high elves' price for outsiders, and for one who has earned their thanks (times the usual). */
 	static final double OUTSIDER_PRICE = 5.0, THANKED_PRICE = 1.5;
@@ -91,7 +94,7 @@ final class CastleCourts {
 	/** One in this many of the court's guards flies out to hunt on a given night; how far past the walls (blocks). */
 	private static final int OUTRIDER_IN = 4, OUT_NEAR = 40, OUT_FAR = 80;
 	/** As many of the court hunt one intruder at once. */
-	static final int HUNTERS = 3;
+	public static final int HUNTERS = 3;
 	/** A monster with this much health, killed within this of the elves' land, is a great one (health, blocks). */
 	private static final float GREAT_HEALTH = 100.0F;
 	private static final double GREAT_RANGE = 96.0;
@@ -508,7 +511,7 @@ final class CastleCourts {
 		}
 	}
 
-	static @Nullable PathfinderMob nearest(ServerLevel level, Faction f, Entity to, double range) {
+	public static @Nullable PathfinderMob nearest(ServerLevel level, Faction f, Entity to, double range) {
 		return Workers.near(level, to.getBoundingBox().inflate(range), w -> w.factionId() == f.id() && w.role() == Folk.GUARD && w.mob().isAlive()
 			&& !w.mob().isSleeping()).stream().map(Worker::mob).min(Comparator.comparingDouble(m -> m.distanceToSqr(to))).orElse(null);
 	}
@@ -526,13 +529,13 @@ final class CastleCourts {
 	}
 
 	/** {@code mob} is one of the vampire court's, inside its own walls. */
-	static boolean home(PathfinderMob mob) {
+	public static boolean home(PathfinderMob mob) {
 		Court c = courtOf(mob);
 		return c != null && c.inside(mob) || FarTowns.red(mob);
 	}
 
 	/** Who one of the court in its walls goes for now: the nearest of the living in them who isn't of the realm, or null. */
-	static @Nullable LivingEntity quarry(ServerLevel level, PathfinderMob mob, double range, long nightNo) {
+	public static @Nullable LivingEntity quarry(ServerLevel level, PathfinderMob mob, double range, long nightNo) {
 		Court c = courtOf(mob);
 		if (c == null && !FarTowns.red(mob)) {
 			return null;
@@ -563,18 +566,18 @@ final class CastleCourts {
 	}
 
 	/** Still fair game for one of the court in its walls. */
-	static boolean still(ServerLevel level, PathfinderMob mob, LivingEntity prey) {
+	public static boolean still(ServerLevel level, PathfinderMob mob, LivingEntity prey) {
 		Court c = courtOf(mob);
 		return (c != null || FarTowns.red(mob)) && intruder(level, mob, c, prey);
 	}
 
 	/** The court has had {@code prey}: it leaves them be until tomorrow night. */
-	static void had(LivingEntity prey, long nightNo) {
+	public static void had(LivingEntity prey, long nightNo) {
 		SPARED.put(prey.getUUID(), nightNo);
 	}
 
 	/** {@code mob}, one of the court out of its walls, leaves {@code e} alone: they're on the court's own land. */
-	static boolean spares(PathfinderMob mob, LivingEntity e) {
+	public static boolean spares(PathfinderMob mob, LivingEntity e) {
 		Court c = courtOf(mob);
 		if (c == null) {
 			return false;
@@ -592,7 +595,7 @@ final class CastleCourts {
 	}
 
 	/** A vampire player on a vampire court's land: hidden from nobody, minded by nobody. */
-	static boolean refuge(ServerPlayer p) {
+	public static boolean refuge(ServerPlayer p) {
 		MinecraftServer server = p.level().getServer();
 		if (server == null || all(server).isEmpty() || p.level() != server.overworld() || !kin(p)) {
 			return false;

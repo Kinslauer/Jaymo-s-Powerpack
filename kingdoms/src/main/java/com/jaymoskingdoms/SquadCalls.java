@@ -66,7 +66,7 @@ public final class SquadCalls {
 	static final int[] MARCH_LIGHT = {12, 19}, ON_LIGHT = {8};
 
 	/** A loud squad's horn: not yet blown, blown as it came into sight, the charge blown. */
-	static final int UNSEEN = 0, SEEN = 1, CHARGED = 2;
+	public static final int UNSEEN = 0, SEEN = 1, CHARGED = 2;
 
 	static final Identifier HORN_ID = JaymosKingdoms.id("squad.horn"), CHARGE_ID = JaymosKingdoms.id("squad.charge");
 	static final Holder<SoundEvent> HORN = Registry.registerForHolder(BuiltInRegistries.SOUND_EVENT, HORN_ID, SoundEvent.createVariableRangeEvent(HORN_ID));
@@ -100,7 +100,7 @@ public final class SquadCalls {
 	 * A squad has just mustered ({@code members}, its leader first): whether it comes loud. If so one of its pillagers
 	 * (not the leader) takes the drum, where it has one to spare.
 	 */
-	static boolean muster(List<Mob> members, RandomSource random) {
+	public static boolean muster(List<Mob> members, RandomSource random) {
 		if (random.nextFloat() >= LOUD_CHANCE) {
 			return false;
 		}
@@ -122,7 +122,7 @@ public final class SquadCalls {
 	 * Every tick for a loud squad: its drummer minded and the drum beaten, and the horn blown as it should be. Returns the
 	 * horn's state ({@link #UNSEEN}, {@link #SEEN}, {@link #CHARGED}) as it is now.
 	 */
-	static int tick(ServerLevel level, List<Mob> members, @Nullable ServerPlayer quarry, int horn, long now) {
+	public static int tick(ServerLevel level, List<Mob> members, @Nullable ServerPlayer quarry, int horn, long now) {
 		if (members.isEmpty()) {
 			return horn;
 		}
@@ -157,7 +157,7 @@ public final class SquadCalls {
 	}
 
 	/** The squad's night is over: {@code m}, if its drummer, slings the drum off and takes up his own arms. */
-	static void leave(Mob m) {
+	public static void leave(Mob m) {
 		if (!drummer(m)) {
 			return;
 		}

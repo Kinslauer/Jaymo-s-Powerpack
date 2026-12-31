@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.undead.HollowCaptains;
 import net.minecraft.world.entity.Entity;
 
 /**

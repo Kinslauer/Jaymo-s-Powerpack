@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.night.vampires.Accusations;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;

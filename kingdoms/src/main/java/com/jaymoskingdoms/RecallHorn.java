@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.vampires.Fledglings;
+import com.jaymoskingdoms.night.vampires.Servants;
 import com.jaymoskingdoms.sailing.Ship;
 import java.util.HashMap;
 import java.util.Iterator;

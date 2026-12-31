@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.creatures;
 
 import com.jaymoskingdoms.Captives;
-import com.jaymoskingdoms.Doubles;
+import com.jaymoskingdoms.night.changelings.Doubles;
 import com.jaymoskingdoms.Factions;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;

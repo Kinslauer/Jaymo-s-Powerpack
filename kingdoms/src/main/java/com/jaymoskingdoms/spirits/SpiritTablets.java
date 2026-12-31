@@ -4,7 +4,7 @@ import com.jaymoskingdoms.Hermits;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Karma;
 import com.jaymoskingdoms.Mana;
-import com.jaymoskingdoms.Reaper;
+import com.jaymoskingdoms.night.undead.Reaper;
 import com.jaymoskingdoms.Research;
 import com.jaymoskingdoms.RoadKeepers;
 import com.jaymoskingdoms.Rumours;

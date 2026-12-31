@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.undead.LivingNightmare;
+import com.jaymoskingdoms.night.werewolves.MoonCurse;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.particles.ParticleOptions;
@@ -8665,7 +8667,7 @@ public final class PowersCompat {
 
 	/** (0.7.525) Hands Powers' death by cause what a kill may turn one into ({@link Hollows}); nothing without Powers (or an older one). */
 	@SuppressWarnings("unchecked")
-	static void tellTurnings(java.util.function.BiFunction<net.minecraft.server.level.ServerPlayer, net.minecraft.world.entity.Entity,
+	public static void tellTurnings(java.util.function.BiFunction<net.minecraft.server.level.ServerPlayer, net.minecraft.world.entity.Entity,
 		@Nullable Runnable> turning) {
 		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
 			return;
@@ -8684,7 +8686,7 @@ public final class PowersCompat {
 	 * the vignette's colour and what finishes the turning. Nothing without Powers (or an older one).
 	 */
 	@SuppressWarnings("unchecked")
-	static void tellMidTurns(java.util.function.Function<net.minecraft.server.level.ServerPlayer, java.util.Map.@Nullable Entry<Integer, Runnable>> mid) {
+	public static void tellMidTurns(java.util.function.Function<net.minecraft.server.level.ServerPlayer, java.util.Map.@Nullable Entry<Integer, Runnable>> mid) {
 		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
 			return;
 		}
@@ -8720,7 +8722,7 @@ public final class PowersCompat {
 	 * {@code fading} and {@code woke} its two lines (translation keys). Nothing without Powers (or an older one).
 	 */
 	@SuppressWarnings("unchecked")
-	static void tellDeathless(java.util.function.Function<net.minecraft.server.level.ServerPlayer, @Nullable Runnable> back, int tint,
+	public static void tellDeathless(java.util.function.Function<net.minecraft.server.level.ServerPlayer, @Nullable Runnable> back, int tint,
 		String fading, String woke) {
 		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
 			return;
@@ -8780,7 +8782,7 @@ public final class PowersCompat {
 	private static boolean wakingLooked;
 
 	/** (0.7.643) Whether {@code player} lies left for dead, waiting to wake (Powers' {@code Mortality.waking}). False without Powers. */
-	static boolean waking(net.minecraft.world.entity.player.Player player) {
+	public static boolean waking(net.minecraft.world.entity.player.Player player) {
 		if (!wakingLooked) {
 			wakingLooked = true;
 			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
@@ -11226,7 +11228,7 @@ public final class PowersCompat {
 	 * Plays Powers' claw clip {@code rake} (its name after {@code fiery_claw_}) on {@code player}'s bare hand, the off hand's if
 	 * {@code offHand}, its blow {@code impact} ticks in. False without Powers or Better Combat (then swing the arm instead).
 	 */
-	static boolean clawRake(net.minecraft.server.level.ServerPlayer player, String rake, boolean offHand, int impact, double range) {
+	public static boolean clawRake(net.minecraft.server.level.ServerPlayer player, String rake, boolean offHand, int impact, double range) {
 		if (!lookedForClawRake) {
 			lookedForClawRake = true;
 			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {

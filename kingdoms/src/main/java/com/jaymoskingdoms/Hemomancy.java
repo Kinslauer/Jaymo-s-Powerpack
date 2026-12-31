@@ -1,6 +1,12 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.night.undead.Thralls;
+import com.jaymoskingdoms.night.vampires.BloodFever;
+import com.jaymoskingdoms.night.vampires.BloodRequests;
+import com.jaymoskingdoms.night.vampires.BloodTaste;
+import com.jaymoskingdoms.night.vampires.VampireBlood;
+import com.jaymoskingdoms.night.vampires.VampirePlayers;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -490,12 +496,12 @@ public final class Hemomancy {
 	}
 
 	/** (0.7.481) Blood drawn up out of a stain at {@code from}: a thread of red motes rising from the ground to {@code to}. */
-	static void rise(ServerLevel level, Vec3 from, LivingEntity to) {
+	public static void rise(ServerLevel level, Vec3 from, LivingEntity to) {
 		rise(level, from, to.getBoundingBox().getCenter());
 	}
 
 	/** (0.7.554) The same thread of red, rising to a point (a Blood Sorcerer's hands, {@link BloodBlasts}). */
-	static void rise(ServerLevel level, Vec3 from, Vec3 end) {
+	public static void rise(ServerLevel level, Vec3 from, Vec3 end) {
 		Vec3 step = end.subtract(from);
 		int n = Math.max(2, (int) (step.length() * 2.0));
 		for (int i = 0; i <= n; i += 2) {

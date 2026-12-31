@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.bosses.Legendary;
+import com.jaymoskingdoms.night.undead.Thralls;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;

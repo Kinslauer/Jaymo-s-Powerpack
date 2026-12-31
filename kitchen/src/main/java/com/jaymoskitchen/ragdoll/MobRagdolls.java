@@ -271,7 +271,31 @@ public final class MobRagdolls {
 		limp.ticks = 0;
 		limp.still = 0;
 		write(mob, limp);
+		if (vy > 0.05) {
+			mob.setOnGround(false);
+		}
 		send(mob, limp);
+		return true;
+	}
+
+	/**
+	 * Adjusts the velocity of an already-limp mob in flight (used by Jaymo's Powers' AirFight for apex hang, rising
+	 * spacing, enemy-step dip, and plunge drag) without adding another tumble impulse or resetting its limp timer.
+	 * Returns true if {@code mob} was limp and updated.
+	 */
+	public static boolean setSpeed(Mob mob, double vx, double vy, double vz) {
+		Limp limp = LIMPS.get(mob);
+		if (limp == null || !mob.isAlive() || !(mob.level() instanceof ServerLevel)) {
+			return false;
+		}
+		limp.body.setSpeed(vx, vy, vz);
+		limp.still = 0;
+		double[] v = limp.body.speed();
+		mob.setDeltaMovement(v[0], v[1], v[2]);
+		if (vy > 0.05) {
+			mob.setOnGround(false);
+		}
+		limp.wroteVel = mob.getDeltaMovement();
 		return true;
 	}
 
@@ -771,7 +795,7 @@ public final class MobRagdolls {
 		}
 		double[] v = limp.body.speed();
 		mob.setDeltaMovement(v[0], v[1], v[2]);
-		mob.setOnGround(limp.hovering || limp.falls ? limp.body.landed() : limp.body.grounded());
+		mob.setOnGround(limp.body.landed());
 		mob.fallDistance = 0.0;
 		limp.wrotePos = mob.position();
 		limp.wroteVel = mob.getDeltaMovement();

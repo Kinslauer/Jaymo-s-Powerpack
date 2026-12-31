@@ -51,6 +51,7 @@ public class HydrologyManager {
 
     public static void resetForServer() {
         com.AdamNew.dynamicwaters.compat.OneDimension.reset();
+        RiverHold.reset();
         globalGenerator = null;
         globalRandomState = null;
         riverBiomeHolder = null;

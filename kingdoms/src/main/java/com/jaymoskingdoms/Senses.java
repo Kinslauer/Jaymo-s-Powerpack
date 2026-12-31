@@ -2,6 +2,8 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.bosses.BossBars;
 import com.jaymoskingdoms.monsters.MonsterWays;
+import com.jaymoskingdoms.night.undead.Awareness;
+import com.jaymoskingdoms.night.undead.GreatNecromancer;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Map;
@@ -146,7 +148,7 @@ public final class Senses {
 	static final double MOVING_SQR = 0.0004;
 
 	/** Ticks without line of sight before a mob drops its target; Slip the Net divides it by this. */
-	static final int LOSE_TRACK_TICKS = 100, SLIP_THE_NET_DIVISOR = 2;
+	public static final int LOSE_TRACK_TICKS = 100, SLIP_THE_NET_DIVISOR = 2;
 	/** Ticks before dropping a target that was never in line of sight, ticks stalled before dropping an unreachable target, and cooldown before re-acquiring a dropped target. */
 	static final int UNSEEN_NEW_TICKS = 20, UNREACHABLE_TICKS = 120, DROP_COOLDOWN = 200;
 	/**
@@ -1295,7 +1297,7 @@ public final class Senses {
 	}
 
 	/** {@code mob} is hunting for {@code player}, who slipped away. */
-	static boolean searchingFor(Mob mob, Player player) {
+	public static boolean searchingFor(Mob mob, Player player) {
 		Track t = TRACKS.get(mob);
 		return t != null && t.searching && player.getUUID().equals(t.who);
 	}
