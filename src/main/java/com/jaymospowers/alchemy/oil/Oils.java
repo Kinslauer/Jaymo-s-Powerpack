@@ -227,7 +227,7 @@ public final class Oils {
 		TagKey<EntityType<?>> tag = TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("jaymoskingdoms", "kind/" + kind.monsterKind));
 		// the cursed are mostly players and villagers, not entity types: Kingdoms' MonsterKinds reads a vampire or a werewolf in beast form
 		return victim.is(tag) || kind == OilKind.DEAD && victim.is(EntityTypeTags.UNDEAD)
-			|| kind == OilKind.CURSED && Boolean.TRUE.equals(KingdomsCompat.call("MonsterKinds", "is", new Class<?>[] {net.minecraft.world.entity.Entity.class, String.class},
+			|| kind == OilKind.CURSED && Boolean.TRUE.equals(KingdomsCompat.call("world.hunters.MonsterKinds", "is", new Class<?>[] {net.minecraft.world.entity.Entity.class, String.class},
 				Boolean.FALSE, victim, kind.monsterKind));
 	}
 
@@ -254,7 +254,7 @@ public final class Oils {
 						level.sendParticles(ParticleTypes.DAMAGE_INDICATOR, victim.getX(), victim.getY(0.6), victim.getZ(), 3, 0.2, 0.2, 0.2, 0.1);
 					}
 					if (o.swings() == 1) {
-						KingdomsCompat.call("Bestiary", "learnFear", new Class<?>[] {ServerPlayer.class, EntityType.class}, null, by, victim.getType());
+						KingdomsCompat.call("world.hunters.Bestiary", "learnFear", new Class<?>[] {ServerPlayer.class, EntityType.class}, null, by, victim.getType());
 					}
 				}
 			}

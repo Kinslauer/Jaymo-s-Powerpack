@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.forms.GuardDrills;
 import com.jaymoskingdoms.mixin.MobAccessor;
+import com.jaymoskingdoms.monsters.MonsterGear;
 import com.mojang.serialization.Codec;
 import java.util.EnumMap;
 import java.util.EnumSet;

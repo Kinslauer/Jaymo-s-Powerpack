@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Hails.Act;
+import com.jaymoskingdoms.world.animals.AnimalHails;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;

@@ -4982,6 +4982,29 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle reefTaken;
+	private static boolean lookedForReefTaken;
+
+	/** Powers' {@code Taken.is}: {@code e} wears the Reef King's black. False without Powers. */
+	public static boolean reefTaken(net.minecraft.world.entity.Entity e) {
+		if (!lookedForReefTaken) {
+			lookedForReefTaken = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					reefTaken = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.power.web.Taken"), "is",
+						java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.world.entity.Entity.class));
+				} catch (ReflectiveOperationException | LinkageError ex) {
+					reefTaken = null;
+				}
+			}
+		}
+		try {
+			return reefTaken != null && (boolean) reefTaken.invoke(e);
+		} catch (Throwable ex) {
+			return false;
+		}
+	}
+
 	private static java.lang.invoke.@Nullable MethodHandle slungOn;
 	private static boolean lookedForSlungOn;
 
@@ -8459,7 +8482,7 @@ public final class PowersCompat {
 	 * weigh against a player as killing a villager does. Nothing happens without Powers (or an older one).
 	 */
 	@SuppressWarnings("unchecked")
-	static void tellGuilty(java.util.function.Predicate<net.minecraft.world.entity.Entity> guilty) {
+	public static void tellGuilty(java.util.function.Predicate<net.minecraft.world.entity.Entity> guilty) {
 		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
 			return;
 		}
@@ -8476,7 +8499,7 @@ public final class PowersCompat {
 	 * boss bar ({@link BossBars#boss}), so a death to one is a boss's. Nothing happens without Powers (or an older one).
 	 */
 	@SuppressWarnings("unchecked")
-	static void tellBosses(java.util.function.Predicate<net.minecraft.world.entity.Entity> boss) {
+	public static void tellBosses(java.util.function.Predicate<net.minecraft.world.entity.Entity> boss) {
 		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
 			return;
 		}

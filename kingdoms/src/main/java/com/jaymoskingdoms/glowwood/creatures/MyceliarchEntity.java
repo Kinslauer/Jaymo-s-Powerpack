@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.glowwood.creatures;
 
-import com.jaymoskingdoms.BossBars;
+import com.jaymoskingdoms.bosses.BossBars;
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.JaymosKingdoms;
 import net.minecraft.ChatFormatting;

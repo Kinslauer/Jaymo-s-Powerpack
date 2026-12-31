@@ -22403,3 +22403,67 @@ Andy's Pangaea picks, 2026-12-31.
 - `FoliagePreset` and Kingdoms' `FoliageWindMixin` stay in place as no-ops when the mod isn't loaded so it is easy to
   bring back later if wanted.
 - Verified with `gradlew compileJava compileClientJava` and `tools/pr_checks.py`; not played in-game.
+
+## 0.41.66 (2026-12-31): Star-readers say what they've dug out of the ones that fell (#4519)
+
+- "Ask about the sky" on a star-reader goes on to three questions: what they find in them (hinges, a screw that turns the wrong way), whether
+  somebody lived there, and whether there's another one coming. They've never seen one of the people.
+- Whether the next falling world is one that nobody sees in time is settled up to three days before it comes (`Comings.signs`), so
+  those who watch the sky can warn of the others and be caught out by that one. How often each comes hasn't changed.
+- `incursion/SkyWatch` is what Kingdoms asks about the falling worlds, by name. `docs/Sky-Watchers-Plan.md`.
+- Built; not played.
+
+## 0.41.67 (2026-12-31): the rest of the powers' moves can go on the skill bar (#4578)
+
+- Andy: "All player abilities from classes heritage or otherwise should be able to put on the skillbar". Beside the power keys, the Skill Bar page (Jaymo's Kingdoms) now offers every move with a key of its own: the symbiote's and the Web brute's, Chrono's slow, mark, skip and catch, the Wind's storm hammer, Arsenal's four stances, Ki Sense, the Scouter's scan, the rig and its pieces, and the nanites'. A key needs no binding for its entry to work.
+- A rig's moves on R, G, V, B and C for someone with no power; a Flame Avatar's three and an Emberborn's Cinderfall.
+- What only the ] wheel had: Arsenal's places, travel and blades, Darktide's forms and soul menu, rock orders, web moves, the symbiote's, Z Fighter's and nanites' wheels, the rig menu, World Breaking and Making, the Stranger's Gift, boxing styles, Darkvision and Meditate. A menu opened from the bar makes what you pick at once, where the ] wheel readies it for ].
+- `BarKeys` (each player's list is kept for a second, so the bar's per-tick check stays cheap), `BarKeysClient`, `ActionWheelScreen#bar`. Everything starts hidden. Not played.
+
+## 0.41.68 (2026-12-31): symbiote models rework and ZFighter hair body collisions (#4571)
+
+- **Big Suit** (`WebHulk`, `WebHulkMesh`, `WebBigHead`, `tools/gen_web_hulk.py`): reworked proportions into a stronger V-tapered silhouette with broader upper ribcage/pecs/lats, tighter waist, higher arched traps wrapping into the neck, dorsal spine ridges, larger deltoid shoulders, rear triceps, clawed fists, longer forearm spurs, and higher-contrast wet-goo shading (`web_symbiote_hulk*.png`, `web_symbiote_hulk_chest.png`, `web_symbiote_flesh*.png`, `web_symbiote_mouth*.png`). Tuned head placement and back tendril crown offsets to match.
+- **Symbiote Wings** (`WebSymbioteWingsLayer`, `tools/gen_web_extras.py`): upgraded to a wider 5-rib cambered 3D airfoil with 2-segment curved finger ribs, scalloped two-stage bays, double wrist thumb-claws and joint spurs, outer-wingtip flap lag, and regenerated `web_symbiote_wings.png`.
+- **Loose Symbiote Blob** (`WebBlobRenderer`): higher-detail heaving body (`9x14`), 3-segment arched tendril legs, and 4 writhing dorsal wisps.
+- **Hair Collisions** (`ZFighterHair`): solved hair locks in body-local space with segment-by-segment collision against the torso box, upper-arm capsules, and skull sphere so long hair contacts the back and flows smoothly around shoulder and torso collisions instead of clipping through.
+- **No more hair spikes** (`ZFighterHair`): a lock that touches an arm or the back only turns aside where it touches, then hangs down again (`HANG`). Before, the push was handed on down the lock, so side locks stood straight out from an arm. Checked in drawings made from the same maths, not in game.
+- **Super 3's crown is a mane** (`tools/zfighter_hair/hair.js`, `ZFighterHairStyles`): the spires on top are gone in all six sets. Rounded tufts now rise off the brow, arch over and overlap down onto the mane, over a domed cap (Andy: "the spikes look too much like spires instead of mounds like a mane"). Each set keeps its own height and width. Super and Super 2 keep their spikes. Seen in drawings, not in game.
+- Built (`compileJava`, `compileClientJava`); not played in-game.
+
+## 0.41.69 (2026-12-31): Something wakes in a crypt, and a ship goes down (#4566)
+
+- From the third night under the Reef King's sky an old tomb may come up near town with a killer in it, wearing the black. He draws the life out of everybody near him in red threads and heals on it, though nobody dies of it. Light on him or a loud noise breaks the threads, and then he can be hurt.
+- On other nights a ship lies off the coast with her lamps lit and his drakes at her masts (Jaymo's Kingdoms has her and her people).
+- For testing: `/blackshell thing tomb`, `/blackshell thing ship`. Built; not played.
+
+## 0.41.70 (2026-12-31): The jail and the deep (#4569)
+
+- Two more things can happen on a night under the Reef King's sky, both with Jaymo's Kingdoms: a town's prisoners fight beside you, and a sea giant comes up against his drakes.
+
+## 0.41.71 (2026-12-31): The black gets into the Nether (#4570)
+
+- From the third night the sky's shut, the Reef King's black comes up once a day round somebody who's in the Nether and takes whatever stands near them. The Master of the Abyss offers a truce: nothing that lives there goes for you till it's burned out, and his fire comes down with yours. He pays you, and keeps a jar of it.
+- Once he has his jar, his guards wear the black in his own fight.
+- Fixed: the killer out of the crypt wasted away in under a minute like any other host. He stays now.
+- Built; not played.
+
+## 0.41.72 (2026-12-31): Arsenal & Darktide stylish combat, invisible Flourish aura, Riftstrider Overdrive, Void guns, and Stillness (#4586)
+
+- Restored Arsenal's Close stance F + left/right click (Round Trip spinning blade throw, blade spin, relic arts), unlimited mid-air gun suspension and juggle, Darktide's Mirror Shade (with selectable pace), and Tide Fists' 4th-hit launcher.
+- Added an invisible Flourish style meter for Pocket Arsenal and Darktide with a faint aura (ender/void glow for Arsenal, inky shadow for Darktide).
+- Added Void Blunderbuss and Void Musket for Void Arsenal (non-void Arsenal pulls regular firearms with generated ammo and manual reload) plus all Far stance gun moves (Rain Storm, Honeycomb, Twosome Time, Fireworks, Gun Stinger, Cluster Volley).
+- Added Close stance moves (Round Trip for all blades, Drive & Over Drive, Million Stab, Dance Macabre, Helm Breaker rift pop, Real Impact), Footwork moves (Air Trick recovery cancel, Wall Hike, double air dash Sky Star, Mustang Vault), and Guard moves (Royal Revenge, Air Guard hang, Dreadnaught rift plates).
+- Upgraded Riftstrider into full Overdrive with Quadruple S (4 s free burst at 90%+ Flourish), Swords Formation across all stances, Luce wing beams (C), and Demolition internal rift finisher (Sneak + C).
+- Added Darktide's Stillness (3 marks on the Flow bar), Sheath Cut (3-chain), World Cut (Stillwater simultaneous shatter, ignoring allies), Deep Stinger water drill, Trick Up/Down, Rain & Storm Needles, and Tide Fists moves (Starfall, Wheel Kick, Earth Shatter).
+
+## 0.41.73 (2026-12-31): The Farwatch's post writes letters (#4524)
+
+- Word of a world falling on the Far Shore's worlds, or by another sun, comes as a letter in place of a red line in chat (Kingdoms'
+  `SkyLetters`; without Kingdoms it's still the line).
+- Built; not played.
+
+## 0.41.74 (2026-12-31): follow Kingdoms' moved classes (#4588)
+
+- Nothing changes in play. Where Powers calls Kingdoms by a class's name as text, it has the new folder in it: `MonsterKinds`, `Bestiary`, `MonsterWays`, `MarkedMonsters`, `Knowledge`, `BossBars`, `Legendary`, `Trees`, `FallingTree`.
+- **Update Powers and Kingdoms together**: an older one of either doesn't find the other's trees, bestiary and boss bars.
+- Built, not played.

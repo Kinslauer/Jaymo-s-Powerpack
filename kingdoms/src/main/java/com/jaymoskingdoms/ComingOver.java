@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.monsters.Sightings;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;

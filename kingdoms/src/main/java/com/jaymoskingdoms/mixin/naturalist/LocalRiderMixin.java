@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin.naturalist;
 
-import com.jaymoskingdoms.AnimalMeet;
+import com.jaymoskingdoms.world.animals.AnimalMeet;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;

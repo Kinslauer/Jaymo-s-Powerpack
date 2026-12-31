@@ -309,7 +309,7 @@ public final class WerewolfPlayers {
 	// ---- the change ----------------------------------------------------------------------------------------------------
 
 	/** {@code U}: at will, once they've mastered it (never under a full moon). */
-	private static void shift(ServerPlayer player) {
+	static void shift(ServerPlayer player) {
 		Lycans.Curse curse = player.getAttached(Lycans.CURSE);
 		if (curse == null || !player.isAlive()) {
 			return;

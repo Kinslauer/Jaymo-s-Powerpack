@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.bosses.BossBars;
 import com.jaymoskingdoms.nightfall.Blightwing;
 import com.jaymoskingdoms.nightfall.NightBleeder;
 import com.jaymoskingdoms.nightfall.Nightfall;

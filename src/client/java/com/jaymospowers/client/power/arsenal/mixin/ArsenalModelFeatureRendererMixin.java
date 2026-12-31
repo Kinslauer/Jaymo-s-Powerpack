@@ -14,6 +14,8 @@ abstract class ArsenalModelFeatureRendererMixin {
 		shift = At.Shift.AFTER))
 	private void jaymospowers$arsenalReachArm(ModelFeatureRenderer.Submit<?> submit, CallbackInfo ci) {
 		ArsenalArmPose.applyModel(submit.model(), submit.state());
+		com.jaymospowers.client.power.arsenal.RiftstriderLayer.shape(submit.model(), submit.state());
+		com.jaymospowers.client.power.arsenal.ArsenalMovesPose.applyModel(submit.model(), submit.state());
 		com.jaymospowers.client.power.arsenal.ArsenalStanceShow.applyModel(submit.model(), submit.state());
 	}
 }

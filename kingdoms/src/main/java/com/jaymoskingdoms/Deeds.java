@@ -180,7 +180,7 @@ public final class Deeds {
 	}
 
 	/** Today, as the settlements count days. */
-	static long today(MinecraftServer server) {
+	public static long today(MinecraftServer server) {
 		return Math.floorDiv(Factions.level(server).getOverworldClockTime(), 24000L);
 	}
 

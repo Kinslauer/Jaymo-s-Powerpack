@@ -320,6 +320,29 @@ public final class AshRot {
 		}
 	}
 
+	/** The rot's arts by themselves, for the skill bar ({@link BarAbilities}), in the order of their numbers, and the tier each comes with. */
+	static final java.util.List<String> ARTS = java.util.List.of("grip", "spread", "rush", "breach", "collapse");
+	static final int[] ART_TIER = {TIER_GRIP, TIER_GRIP, TIER_RUSH, TIER_RUSH, TIER_COLLAPSE};
+
+	/** Whether {@code player} has art {@code which} of {@link #ARTS}. */
+	static boolean has(Player player, int which) {
+		return Patrons.blessed(player, Patron.ASH_WHISPERER, ART_TIER[which]);
+	}
+
+	/** Art {@code which} of {@link #ARTS}, whatever is aimed at and whether or not {@code player} runs or sneaks. */
+	static void one(ServerPlayer player, int which) {
+		if (!player.isAlive() || player.isSpectator() || !has(player, which)) {
+			return;
+		}
+		switch (which) {
+			case GRIP -> use(player, GRIP, GRIP_COOLDOWN, () -> grip(player));
+			case SPREAD -> use(player, SPREAD, SPREAD_COOLDOWN, () -> spread(player));
+			case RUSH -> use(player, RUSH, RUSH_COOLDOWN, () -> rush(player));
+			case BREACH -> use(player, BREACH, BREACH_COOLDOWN, () -> breach(player));
+			default -> use(player, COLLAPSE, COLLAPSE_COOLDOWN, () -> collapse(player));
+		}
+	}
+
 	private static void use(ServerPlayer player, int art, int cooldown, java.util.function.BooleanSupplier act) {
 		long now = player.level().getGameTime();
 		long[] ready = READY.computeIfAbsent(player.getUUID(), k -> new long[5]);

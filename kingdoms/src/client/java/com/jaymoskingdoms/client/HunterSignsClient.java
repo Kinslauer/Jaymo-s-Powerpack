@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.client;
 
-import com.jaymoskingdoms.HunterSigns;
-import com.jaymoskingdoms.HunterStrongSigns;
+import com.jaymoskingdoms.world.hunters.HunterSigns;
+import com.jaymoskingdoms.world.hunters.HunterStrongSigns;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;

@@ -1,6 +1,8 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.money.Money;
+import com.jaymoskingdoms.world.hunters.Contracts;
+import com.jaymoskingdoms.world.hunters.HunterDread;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -32,7 +34,7 @@ import org.jspecify.annotations.Nullable;
  * a level, by anyone). A higher board posts work more often, holds one more notice, posts harder work (more stars, and
  * the kinds that need a name for themselves: cave-ins and incursions, then elites and night watches) and pays more.
  */
-final class BoardWork {
+public final class BoardWork {
 	// ---- tuning ----
 	/** The share of a board's town notices that are paid work. */
 	static final float CHANCE = 0.45F;
@@ -58,7 +60,7 @@ final class BoardWork {
 		Map.entry("defend", 3), Map.entry("cure_sick", 1), Map.entry("burn_dead", 1), Map.entry("contract", 2), Map.entry("witness", 1),
 		Map.entry("cart", 1));
 	/** How far from the town its work lies: hunts and dens, cave-ins, stashes, building. */
-	static final int HUNT_NEAR = 140, HUNT_FAR = 320, BUILD_NEAR = 44, BUILD_FAR = 70;
+	public static final int HUNT_NEAR = 140, HUNT_FAR = 320, BUILD_NEAR = 44, BUILD_FAR = 70;
 	/** An escort goes to a town at least this far off. */
 	static final double TREK_LEAST = 120.0;
 	/** How many things a town held through the night has to say to the one who held it. */
@@ -260,7 +262,7 @@ final class BoardWork {
 	 * {@code player} pulls the work notice {@code key} off {@code f}'s board: it's a quest from {@code giver}, who
 	 * posted it. False if it stays up (their log is full, or the work can't be set out).
 	 */
-	static boolean take(ServerLevel level, ServerPlayer player, LivingEntity giver, Faction f, String key) {
+	public static boolean take(ServerLevel level, ServerPlayer player, LivingEntity giver, Faction f, String key) {
 		String template = key.split("\\|")[1];
 		String kind = kind(template);
 		if (kind == null) {

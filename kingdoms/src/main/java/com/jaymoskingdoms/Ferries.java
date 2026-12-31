@@ -6,6 +6,7 @@ import com.jaymoskingdoms.sailing.Fleet;
 import com.jaymoskingdoms.sailing.Ship;
 import com.jaymoskingdoms.sailing.Ships;
 import com.jaymoskingdoms.seas.Offshore;
+import com.jaymoskingdoms.world.animals.AnimalTowns;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;

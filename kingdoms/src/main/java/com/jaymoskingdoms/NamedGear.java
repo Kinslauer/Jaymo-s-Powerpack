@@ -84,7 +84,7 @@ public final class NamedGear {
 
 	// ---- the name on it ---------------------------------------------------------------------------------------------------
 
-	static @Nullable Owner owner(ItemStack stack) {
+	public static @Nullable Owner owner(ItemStack stack) {
 		return OWNER == null ? null : stack.get(OWNER);
 	}
 

@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.world.hunters.HunterGraves;
+import com.jaymoskingdoms.world.hunters.HunterPlaces;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -63,20 +65,20 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  * Each is built once, remembered in {@link #SITES} (for spacing and for the towers' watch).
  */
-final class Outliers {
+public final class Outliers {
 	/** How often (ticks) one may rise near a player, and the chance each time. */
 	static final int RISE_TICKS = 20 * 100;
 	static final float RISE_CHANCE = 0.3F;
 	/** Kinds tried each time. */
 	static final int TRIES = 4;
 	/** No player this near (blocks); no other outlying building this near; none of the same kind this near. */
-	static final double HIDE_RANGE = 48.0, APART = 70.0, APART_SAME = 160.0;
+	public static final double HIDE_RANGE = 48.0, APART = 70.0, APART_SAME = 160.0;
 	/** A home out by the work: a settlement within this of the player is looked at, and the home stands this far out from its seat. */
-	static final int VILLAGE_REACH = 140, HOME_MIN = 48, HOME_MAX = 84;
+	public static final int VILLAGE_REACH = 140, HOME_MIN = 48, HOME_MAX = 84;
 	/** Most outlying homes to a settlement. */
 	static final int HOMES_PER_VILLAGE = 3;
 	/** Trees (of 16 points round) a woodcutter's cabin needs about it; and a deep forest's, for an exile's. */
-	static final int TREES_WOOD = 5, TREES_DEEP = 9;
+	public static final int TREES_WOOD = 5, TREES_DEEP = 9;
 	/** A road this long (blocks) has a middle worth a post; a post stands this far off the road; no settlement's seat this near. */
 	static final double LONG_ROAD = 300.0;
 	static final int POST_BESIDE = 7, POST_CLEAR = 110, POST_APART = 220;
@@ -96,7 +98,7 @@ final class Outliers {
 	/** An exile's cabin: no settlement this near (blocks); the same kind no nearer. */
 	static final double EXILE_CLEAR = 220.0, EXILE_APART = 500.0;
 
-	enum Kind {
+	public enum Kind {
 		FARMHOUSE("farmhouse"), SHEPHERD("shepherd"), WOODCUTTER("woodcutter"), TRADING_POST("trading_post"), VILLAGE_TOWER("village_tower"),
 		LOOKOUT("illager_lookout"), EVOKER_TOWER("evoker_tower"), EXILE_CABIN("exile_cabin"),
 		ALCHEMIST_HOUSE("alchemist_house"), HUNTER_WATCH("hunter_watch"), SILVER_MINE("silver_mine"), MOUNTAIN_SHRINE("mountain_shrine"),
@@ -106,7 +108,7 @@ final class Outliers {
 		// (the Unlit's places, {@link UnlitPlaces}: raised by their own rising, kept here so the two keep apart)
 		UNLIT_PLACE("unlit_place");
 
-		final String id;
+		public final String id;
 
 		Kind(String id) {
 			this.id = id;
@@ -148,7 +150,7 @@ final class Outliers {
 
 	// ---- the record ----------------------------------------------------------------------------------------------------
 
-	static Map<String, String> sites(ServerLevel level) {
+	public static Map<String, String> sites(ServerLevel level) {
 		return level.getAttachedOrElse(SITES, Map.of());
 	}
 
@@ -161,14 +163,14 @@ final class Outliers {
 		return new BlockPos(Integer.parseInt(p[0]), y, Integer.parseInt(p[1]));
 	}
 
-	static void mark(ServerLevel level, BlockPos at, Kind kind, int settlement) {
+	public static void mark(ServerLevel level, BlockPos at, Kind kind, int settlement) {
 		Map<String, String> next = new HashMap<>(sites(level));
 		next.put(key(at), kind.id + ":" + settlement + ":" + at.getY());
 		level.setAttached(SITES, Map.copyOf(next));
 	}
 
 	/** Outlying buildings (of {@code kind}, or any if null) standing within {@code range} of {@code at}. */
-	static int near(ServerLevel level, BlockPos at, @Nullable Kind kind, double range) {
+	public static int near(ServerLevel level, BlockPos at, @Nullable Kind kind, double range) {
 		int n = 0;
 		for (var e : sites(level).entrySet()) {
 			BlockPos p = keyPos(e.getKey(), at.getY());
@@ -229,7 +231,7 @@ final class Outliers {
 	}
 
 	/** {@code at} is free for an outlying building: loaded and entity-ticking, no realm's land, nobody watching, nothing of ours close. */
-	static boolean free(ServerLevel level, BlockPos at, Kind kind) {
+	public static boolean free(ServerLevel level, BlockPos at, Kind kind) {
 		MinecraftServer server = level.getServer();
 		if (!level.isPositionEntityTicking(at) || Raids.playerNear(level, at, HIDE_RANGE)) {
 			return false;
@@ -243,7 +245,7 @@ final class Outliers {
 	}
 
 	/** The ground round {@code center} (within {@code half}) is loaded, dry and no more than {@code spread} high from lowest to highest. */
-	static boolean flat(ServerLevel level, BlockPos center, int half, int spread) {
+	public static boolean flat(ServerLevel level, BlockPos center, int half, int spread) {
 		int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE;
 		for (int dx = -half; dx <= half; dx += 3) {
 			for (int dz = -half; dz <= half; dz += 3) {
@@ -264,7 +266,7 @@ final class Outliers {
 	}
 
 	/** Standing trees (leaves or logs on top of the ground) among 16 points eight blocks round {@code at}. */
-	static int trees(ServerLevel level, BlockPos at) {
+	public static int trees(ServerLevel level, BlockPos at) {
 		int n = 0;
 		for (int i = 0; i < 16; i++) {
 			double a = Math.PI * 2.0 * i / 16.0;
@@ -281,13 +283,13 @@ final class Outliers {
 	}
 
 	/** Stamps {@code bp}, its front middle at {@code at} (on the ground there), its front toward {@code facing}. */
-	static CampBuildings.Placer stamp(ServerLevel level, Blueprint bp, BlockPos at, Direction facing) {
+	public static CampBuildings.Placer stamp(ServerLevel level, Blueprint bp, BlockPos at, Direction facing) {
 		BlockPos anchor = at.atY(VillageStyles.groundY(level, at.getX(), at.getZ()));
 		VillageStyles.stamp(level, bp, anchor, facing, Blocks.COBBLESTONE.defaultBlockState());
 		return new CampBuildings.Placer(anchor, facing, bp.width());
 	}
 
-	static @Nullable Faction settlementNear(ServerLevel level, ServerPlayer player, RandomSource random, int reach) {
+	public static @Nullable Faction settlementNear(ServerLevel level, ServerPlayer player, RandomSource random, int reach) {
 		List<Faction> near = new ArrayList<>();
 		for (Faction f : Factions.all(level.getServer())) {
 			if (!f.fallen() && f.type() != FactionType.BARBARIAN && Raids.horizontal(f.seat(), player.blockPosition()) <= (double)reach * reach) {

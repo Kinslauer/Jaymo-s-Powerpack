@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.money.Money;
+import com.jaymoskingdoms.world.hunters.Bestiary;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;

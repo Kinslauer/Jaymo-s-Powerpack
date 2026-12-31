@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.wild;
 
-import com.jaymoskingdoms.MonsterWays;
+import com.jaymoskingdoms.monsters.MonsterWays;
 import com.jaymoskingdoms.creatures.Shadow;
 import com.jaymoskingdoms.creatures.Troll;
 import com.jaymoskingdoms.monsters.corpse.GraveGnawer;

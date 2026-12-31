@@ -79,7 +79,7 @@ public class Tarantula extends Monster implements WildLook {
 		this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
 		// like the game's spiders, it only hunts in the dark; in daylight it only fights back (HurtByTargetGoal)
 		this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true, (target, at) -> this.dark()));
-		// (0.7.217) villagers too, for less ({@link com.jaymoskingdoms.VillagerHunters#VILLAGER_DAMAGE})
+		// (0.7.217) villagers too, for less ({@link com.jaymoskingdoms.monsters.VillagerHunters#VILLAGER_DAMAGE})
 		this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, net.minecraft.world.entity.npc.villager.AbstractVillager.class, true,
 			(target, at) -> this.dark()));
 	}

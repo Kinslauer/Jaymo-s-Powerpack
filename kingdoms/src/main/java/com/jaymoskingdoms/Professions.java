@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.google.common.collect.ImmutableSet;
+import com.jaymoskingdoms.world.hunters.Herbalists;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import java.util.List;
 import net.minecraft.core.Holder;

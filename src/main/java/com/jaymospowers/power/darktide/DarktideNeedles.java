@@ -41,13 +41,46 @@ final class DarktideNeedles {
 	/** One player's needles: when the key went down (-1 not down), whether the ring is up, and the volley still to go. */
 	private static final class State {
 		long downAt = -1L;
+		long lastTapAt = -100L;
 		boolean ring;
 		int volleyLeft;
 		long nextAt;
 		long readyAt;
 	}
 
+	/** Heavy Rain Swords: black sheet overhead raining pinning needles. */
+	private static final class RainSheet {
+		final UUID owner;
+		final ServerLevel level;
+		final Vec3 center;
+		int ticksLeft;
+
+		RainSheet(UUID owner, ServerLevel level, Vec3 center, int ticksLeft) {
+			this.owner = owner;
+			this.level = level;
+			this.center = center;
+			this.ticksLeft = ticksLeft;
+		}
+	}
+
+	/** Storm Swords: closing ring of needles around a target. */
+	private static final class StormRing {
+		final UUID owner;
+		final ServerLevel level;
+		final int targetId;
+		int ticksLeft;
+
+		StormRing(UUID owner, ServerLevel level, int targetId, int ticksLeft) {
+			this.owner = owner;
+			this.level = level;
+			this.targetId = targetId;
+			this.ticksLeft = ticksLeft;
+		}
+	}
+
 	private static final Map<UUID, State> STATES = new HashMap<>();
+	private static final java.util.List<RainSheet> RAINS = new java.util.ArrayList<>();
+	private static final java.util.List<StormRing> STORMS = new java.util.ArrayList<>();
 	/** Needles in flight: whose, at whom, and when they land. */
 	private record Needle(UUID owner, ServerLevel level, int target, long at) {
 	}
@@ -62,6 +95,8 @@ final class DarktideNeedles {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			STATES.clear();
 			FLYING.clear();
+			RAINS.clear();
+			STORMS.clear();
 		});
 	}
 
@@ -69,7 +104,7 @@ final class DarktideNeedles {
 		STATES.remove(id);
 	}
 
-	/** The skill key (X) went {@code down} or up: plain X with a katana fires needles (tap volley, hold ring). */
+	/** The skill key (X) went {@code down} or up: Sneak+X Rain Needles, double-tap X Storm Needles, tap volley, hold ring. */
 	static boolean key(ServerPlayer player, boolean down) {
 		State state = STATES.get(player.getUUID());
 		if (!down) {
@@ -77,7 +112,14 @@ final class DarktideNeedles {
 				return false;
 			}
 			if (!state.ring) {
-				volley(player, state);
+				long now = player.level().getGameTime();
+				if (now - state.lastTapAt <= 10) {
+					stormRing(player);
+					state.lastTapAt = -100L;
+				} else {
+					volley(player, state);
+					state.lastTapAt = now;
+				}
 			}
 			state.downAt = -1L;
 			state.ring = false;
@@ -86,9 +128,37 @@ final class DarktideNeedles {
 		if (DarktideWeapons.kit(player) != DarktideWeapons.Kit.KATANA) {
 			return false;
 		}
+		if (player.isShiftKeyDown()) {
+			rainDownpour(player);
+			return true;
+		}
 		state = STATES.computeIfAbsent(player.getUUID(), id -> new State());
 		state.downAt = player.level().getGameTime();
 		return true;
+	}
+
+	/** Heavy Rain Swords (Sneak + X): opens a dark water sheet overhead that pins and slows foes beneath. */
+	private static void rainDownpour(ServerPlayer player) {
+		if (!DarktidePower.spend(player, 20.0F)) {
+			return;
+		}
+		LivingEntity target = target(player);
+		Vec3 at = target != null ? target.position() : player.getEyePosition().add(player.getLookAngle().scale(10.0));
+		RAINS.add(new RainSheet(player.getUUID(), player.level(), at, 40));
+		MagicFx.ring(player.level(), at.add(0.0, 5.0, 0.0), null, 3.6F, DarktideLooks.DEEP, 40);
+		player.level().playSound(null, at.x, at.y + 4.0, at.z, SoundEvents.WEATHER_RAIN_ABOVE, SoundSource.PLAYERS, 0.9F, 0.6F);
+		com.jaymospowers.combat.Flourish.note(player, "darktide:rain_needles", 10);
+	}
+
+	/** Storm Swords (double-tap X): rings needles around target then drives them inward, popping airborne foes higher. */
+	private static void stormRing(ServerPlayer player) {
+		LivingEntity target = target(player);
+		if (target == null || !DarktidePower.spendFlowQuietly(player, 14.0F)) {
+			return;
+		}
+		STORMS.add(new StormRing(player.getUUID(), player.level(), target.getId(), 12));
+		player.level().playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8F, 1.6F);
+		com.jaymospowers.combat.Flourish.note(player, "darktide:storm_needles", 10);
 	}
 
 	/** A blow of {@code player}'s string started: with the ring up, it sends a needle. */
@@ -140,6 +210,61 @@ final class DarktideNeedles {
 		}
 		while (!FLYING.isEmpty() && FLYING.peekFirst().level.getGameTime() >= FLYING.peekFirst().at) {
 			land(server, FLYING.pollFirst());
+		}
+		// Tick Rain Sheets (Heavy Rain Swords)
+		for (var it = RAINS.iterator(); it.hasNext(); ) {
+			RainSheet rain = it.next();
+			ServerPlayer owner = server.getPlayerList().getPlayer(rain.owner);
+			if (owner == null || owner.level() != rain.level || --rain.ticksLeft < 0) {
+				it.remove();
+				continue;
+			}
+			if (rain.ticksLeft % 4 == 0) {
+				var rng = rain.level.getRandom();
+				for (int i = 0; i < 3; i++) {
+					double dx = (rng.nextDouble() - 0.5) * 6.0;
+					double dz = (rng.nextDouble() - 0.5) * 6.0;
+					Vec3 top = rain.center.add(dx, 5.2, dz);
+					Vec3 bot = rain.center.add(dx, 0.2, dz);
+					MagicFx.shard(rain.level, top, bot, 0.85F, DarktideLooks.DEEP, 4);
+				}
+				for (LivingEntity foe : rain.level.getEntitiesOfClass(LivingEntity.class,
+					new net.minecraft.world.phys.AABB(rain.center, rain.center).inflate(3.5, 4.0, 3.5),
+					e -> e.isAlive() && !e.isSpectator() && !DarktideMoves.friendly(owner, e) && !owner.isAlliedTo(e))) {
+					DarktideMoves.hit(owner, foe, DAMAGE * 0.75F);
+					foe.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, 25, 2), owner);
+					foe.setDeltaMovement(foe.getDeltaMovement().scale(0.25));
+					foe.needsSync = true;
+				}
+			}
+		}
+		// Tick Storm Rings (Storm Swords)
+		for (var it = STORMS.iterator(); it.hasNext(); ) {
+			StormRing storm = it.next();
+			ServerPlayer owner = server.getPlayerList().getPlayer(storm.owner);
+			if (owner == null || owner.level() != storm.level || !(storm.level.getEntity(storm.targetId) instanceof LivingEntity target) || !target.isAlive()) {
+				it.remove();
+				continue;
+			}
+			Vec3 center = target.getBoundingBox().getCenter();
+			if (storm.ticksLeft > 0) {
+				if (storm.ticksLeft % 3 == 0) {
+					for (int i = 0; i < 6; i++) {
+						double a = i * Math.PI / 3.0 + storm.ticksLeft * 0.2;
+						Vec3 p = center.add(Math.cos(a) * 2.0, 0.0, Math.sin(a) * 2.0);
+						MagicFx.shard(storm.level, p, center, 0.8F, DarktideLooks.PALE, 4);
+					}
+				}
+				storm.ticksLeft--;
+			} else {
+				it.remove();
+				DarktideMoves.hit(owner, target, DAMAGE * 3.5F);
+				if (!target.onGround()) {
+					com.jaymospowers.fight.AirFight.shotJuggle(owner, target);
+				}
+				MagicFx.ring(storm.level, center, null, 2.0F, DarktideLooks.DEEP, 8);
+				storm.level.playSound(null, center.x, center.y, center.z, SoundEvents.TRIDENT_HIT, SoundSource.PLAYERS, 0.9F, 1.5F);
+			}
 		}
 	}
 

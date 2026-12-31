@@ -3,6 +3,7 @@ package com.jaymoskingdoms;
 import com.jaymoskingdoms.Captains.Captain;
 import com.jaymoskingdoms.Captains.Sort;
 import com.jaymoskingdoms.Captains.Trait;
+import com.jaymoskingdoms.monsters.MarkedMonsters;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.Collections;

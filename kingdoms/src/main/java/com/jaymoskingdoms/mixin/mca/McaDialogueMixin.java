@@ -577,10 +577,10 @@ abstract class McaDialogueMixin {
 			ci.cancel();
 			return;
 		}
-		if ("main".equals(question) && com.jaymoskingdoms.HuntTalk.ANSWER.equals(answer)) {
+		if ("main".equals(question) && com.jaymoskingdoms.world.hunters.HuntTalk.ANSWER.equals(answer)) {
 			// (Hunter's Road) a monster contract's questions, answers and fee
 			villager.getInteractions().stopInteracting();
-			com.jaymoskingdoms.HuntTalk.open(player, villager);
+			com.jaymoskingdoms.world.hunters.HuntTalk.open(player, villager);
 			ci.cancel();
 			return;
 		}

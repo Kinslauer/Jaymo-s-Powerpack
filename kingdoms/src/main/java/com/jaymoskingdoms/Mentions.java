@@ -111,7 +111,7 @@ public final class Mentions {
 	 * The floor is {@code speaker}'s to say something to {@code player} unasked just now: no mention to the player stands
 	 * open, and none {@code speaker} made to anyone else.
 	 */
-	static boolean turn(ServerLevel level, Entity speaker, ServerPlayer player) {
+	public static boolean turn(ServerLevel level, Entity speaker, ServerPlayer player) {
 		if (Conversations.busy(speaker) || Conversations.busy(player)) {
 			// (either is in a talk: a remark now would cut across it, and land in its box as if it were the reply)
 			return false;
@@ -133,7 +133,7 @@ public final class Mentions {
 	}
 
 	/** {@code speaker} brought something up with {@code player}, unasked: it stands open until answered. */
-	static void made(ServerLevel level, Entity speaker, ServerPlayer player) {
+	public static void made(ServerLevel level, Entity speaker, ServerPlayer player) {
 		OPEN.put(player.getUUID(), new Open(speaker.getUUID(), level.getGameTime(), -1L));
 		// (a remark on them: the stranger's Confront can take it up, IntroTones)
 		LastWords.aimed(speaker, player);

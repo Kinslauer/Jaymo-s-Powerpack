@@ -45,7 +45,7 @@ import org.jspecify.annotations.Nullable;
  * ({@link Wars#seatTaken}). Enemy folk near a banner go to tear it down; anyone breaking it ends the claim. Progress shows
  * as a boss bar to players nearby. NPC war parties plant banners the same way ({@link #plantFor}). Saved in {@link WarData}.
  */
-final class Banners {
+public final class Banners {
 	/** How long a banner must be held to take its chunk, or the seat (ticks). */
 	static final long HOLD_TICKS = 20 * 60, SEAT_HOLD_TICKS = 20 * 240;
 	/** No enemy folk (or sworn players) within this of the banner, or the holding pauses. */
@@ -117,7 +117,7 @@ final class Banners {
 	}
 
 	/** Who holds {@code chunk} (a standing faction), if anyone. */
-	static @Nullable Faction owner(MinecraftServer server, ChunkPos chunk) {
+	public static @Nullable Faction owner(MinecraftServer server, ChunkPos chunk) {
 		for (Faction f : Factions.all(server)) {
 			if (f.claims(chunk)) {
 				return f;

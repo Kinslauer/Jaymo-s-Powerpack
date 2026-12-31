@@ -142,6 +142,8 @@ public final class DarktidePower implements Power {
 		DarktideEdge.init();
 		DarktideNeedles.init();
 		DarktideMirror.init();
+		DarktideStillness.init();
+		DarktideFistMoves.init();
 		ServerLivingEntityEvents.ALLOW_DEATH.register(DarktideTide::allowDeath);
 		ServerLivingEntityEvents.ALLOW_DEATH.register(DarktideShade::allowDeath);
 		ServerLivingEntityEvents.AFTER_DEATH.register(DarktideShade::afterDeath);
@@ -506,7 +508,11 @@ public final class DarktidePower implements Power {
 			DarktideTide.modeKey(player, false);
 			return;
 		}
-		// Sneak + Z: the soul menu
+		// Sneak + Z: the soul menu; Sprint + Z while Mirror Shade is up: cycle the shade's beat
+		if (player.isSprinting() && DarktideMirror.up(player)) {
+			DarktideMirror.cyclePace(player);
+			return;
+		}
 		if (player.isShiftKeyDown()) {
 			DarktideSouls.openMenu(player);
 			return;
@@ -541,8 +547,10 @@ public final class DarktidePower implements Power {
 
 	// ---- fate ---------------------------------------------------------------------------------------------------------
 
-	/** Parries are tracked for stats; Darktide no longer ascends. */
+	/** Parries feed Stillness and Flourish, and are tracked for stats. */
 	static void countParry(ServerPlayer player) {
+		DarktideStillness.onParry(player);
+		com.jaymospowers.combat.Flourish.note(player, "darktide:parry", 12);
 		if (Mastery.unlocked(player) < Mastery.ALL) {
 			return;
 		}

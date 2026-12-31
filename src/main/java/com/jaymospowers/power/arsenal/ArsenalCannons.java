@@ -101,6 +101,12 @@ public final class ArsenalCannons {
 
 	public static final AttachmentType<Battery> BATTERY = AttachmentRegistry.create(JaymosPowers.id("arsenal_cannons"),
 		builder -> builder.syncWith(Battery.STREAM_CODEC, AttachmentSyncPredicate.all()));
+	private static final AttachmentType<Long> NEXT_SHIFT = AttachmentRegistry.create(JaymosPowers.id("arsenal_next_shift"), builder -> {});
+	/** Players who held Sneak on release for a high-arcing Cluster Volley. */
+	private static final java.util.Set<java.util.UUID> CLUSTER = new java.util.HashSet<>();
+	/** Cluster shells waiting to burst overhead into sub-munitions. */
+	private record ClusterShell(RiftCannonball shell, ServerPlayer owner, long burstAt, boolean corrupted) {}
+	private static final java.util.List<ClusterShell> CLUSTER_SHELLS = new java.util.ArrayList<>();
 
 	/** Client → server: the Power Skill key (X) went down or up. */
 	public record Hold(boolean down) implements CustomPacketPayload {
@@ -121,6 +127,14 @@ public final class ArsenalCannons {
 		ServerPlayNetworking.registerGlobalReceiver(Hold.TYPE, (payload, ctx) -> {
 			ServerPlayer player = ctx.player();
 			if (Powers.has(player, ArsenalPower.INSTANCE) && player.isAlive() && !player.isSpectator()) {
+				if (payload.down() && player.isShiftKeyDown() && unlocked(player)) {
+					long now = player.level().getGameTime();
+					if (now >= player.getAttachedOrElse(NEXT_SHIFT, 0L) && player.getAttached(BATTERY) == null) {
+						player.setAttached(NEXT_SHIFT, now + 10);
+						Riftstrider.toggle(player);
+					}
+					return;
+				}
 				if (payload.down() && ArsenalBlinks.special(player)) {
 					// the Void Arsenal's Footwork X: Sky Drop, never the battery (its let-go finds no battery held)
 					return;
@@ -161,12 +175,18 @@ public final class ArsenalCannons {
 
 	private static void release(ServerPlayer player, Battery battery) {
 		long now = player.level().getGameTime();
+		if (player.isShiftKeyDown()) {
+			CLUSTER.add(player.getUUID());
+		} else {
+			CLUSTER.remove(player.getUUID());
+		}
 		player.setAttached(BATTERY, new Battery(battery.start(), now));
 		player.setAttached(ArsenalPower.COOLDOWNS, ArsenalPower.cooldowns(player).withCannons(now + COOLDOWN));
 	}
 
 	/** Every tick for the holder: cannons coming out while held, firing in turn once let go. */
 	static void tick(ServerPlayer player) {
+		tickClusterShells(player);
 		Battery battery = player.getAttached(BATTERY);
 		if (battery == null) {
 			return;
@@ -175,6 +195,7 @@ public final class ArsenalCannons {
 		long now = level.getGameTime();
 		if (now < battery.start() || now >= battery.over() || !player.isAlive() && battery.held()) {
 			player.removeAttached(BATTERY);
+			CLUSTER.remove(player.getUUID());
 			return;
 		}
 		if (battery.held()) {
@@ -205,8 +226,13 @@ public final class ArsenalCannons {
 		Vec3 dir = aim.subtract(at).normalize();
 		Vec3 muzzle = at.add(dir.scale(BARREL_LENGTH));
 		boolean corrupted = Fate.isCorrupted(player);
-		RiftCannonball ball = RiftCannonball.create(level, player, muzzle, dir, BALL_DAMAGE * (corrupted ? ArsenalVoid.DAMAGE_MULTIPLIER : 1.0F), corrupted);
+		boolean cluster = CLUSTER.contains(player.getUUID());
+		Vec3 launchDir = cluster ? dir.add(0.0, 0.72, 0.0).normalize() : dir;
+		RiftCannonball ball = RiftCannonball.create(level, player, muzzle, launchDir, BALL_DAMAGE * (corrupted ? ArsenalVoid.DAMAGE_MULTIPLIER : 1.0F), corrupted);
 		level.addFreshEntity(ball);
+		if (cluster) {
+			CLUSTER_SHELLS.add(new ClusterShell(ball, player, level.getGameTime() + 12, corrupted));
+		}
 		level.sendParticles(ParticleTypes.EXPLOSION, muzzle.x, muzzle.y, muzzle.z, 1, 0.0, 0.0, 0.0, 0.0);
 		level.sendParticles(ParticleTypes.LARGE_SMOKE, muzzle.x, muzzle.y, muzzle.z, 8, 0.15, 0.15, 0.15, 0.05);
 		level.sendParticles(ParticleTypes.FLAME, muzzle.x, muzzle.y, muzzle.z, 4, 0.1, 0.1, 0.1, 0.05);
@@ -275,8 +301,42 @@ public final class ArsenalCannons {
 		return hit.getType() == HitResult.Type.MISS ? end : hit.getLocation();
 	}
 
+	private static void tickClusterShells(ServerPlayer player) {
+		if (CLUSTER_SHELLS.isEmpty()) {
+			return;
+		}
+		ServerLevel level = player.level();
+		long now = level.getGameTime();
+		var it = CLUSTER_SHELLS.iterator();
+		while (it.hasNext()) {
+			ClusterShell cs = it.next();
+			if (cs.owner != player) {
+				continue;
+			}
+			if (!cs.shell.isAlive() || cs.shell.isRemoved()) {
+				it.remove();
+				continue;
+			}
+			if (now >= cs.burstAt) {
+				it.remove();
+				Vec3 at = cs.shell.position();
+				cs.shell.discard();
+				MagicFx.blast(level, at, 2.2F, cs.corrupted ? ArsenalLeaning.VOID_COLOR : ArsenalLeaning.PORTAL_COLOR);
+				level.playSound(null, at.x, at.y, at.z, SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, SoundSource.PLAYERS, 1.0F, 0.85F);
+				float subDmg = BALL_DAMAGE * 0.55F * (cs.corrupted ? ArsenalVoid.DAMAGE_MULTIPLIER : 1.0F);
+				for (int j = 0; j < 4; j++) {
+					double a = j * Math.PI * 0.5 + level.getRandom().nextDouble() * 0.4;
+					Vec3 subDir = new Vec3(Math.cos(a) * 0.45, -0.85, Math.sin(a) * 0.45).normalize();
+					RiftCannonball sub = RiftCannonball.create(level, player, at, subDir, subDmg, cs.corrupted);
+					level.addFreshEntity(sub);
+				}
+			}
+		}
+	}
+
 	/** The power went away: the cannons with it. */
 	static void onLost(ServerPlayer player) {
 		player.removeAttached(BATTERY);
+		CLUSTER.remove(player.getUUID());
 	}
 }

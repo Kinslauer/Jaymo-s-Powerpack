@@ -615,7 +615,7 @@ public final class Stables {
 	}
 
 	/** {@code player} pays {@code cost} silver coins into {@code f}'s treasury (nothing in creative); false (and told) if they can't. */
-	static boolean pay(ServerPlayer player, Faction f, int cost) {
+	public static boolean pay(ServerPlayer player, Faction f, int cost) {
 		if (player.isCreative() || cost <= 0) {
 			return true;
 		}

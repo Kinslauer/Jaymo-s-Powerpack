@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.wild.nest;
 
 import com.jaymoskingdoms.Hearing;
-import com.jaymoskingdoms.Knowledge;
+import com.jaymoskingdoms.bosses.Knowledge;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;

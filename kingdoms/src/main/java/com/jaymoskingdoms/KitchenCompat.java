@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.world.hunters.HunterBow;
 import java.lang.reflect.Method;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.world.entity.Entity;
@@ -701,7 +702,7 @@ public final class KitchenCompat {
 	 * (0.7.312) Lays down the body {@code mob} would leave if it died now (nothing it carried in it), and returns it; null
 	 * if it would leave none, or without Kitchen.
 	 */
-	static @Nullable Entity corpseOf(net.minecraft.world.entity.LivingEntity mob) {
+	public static @Nullable Entity corpseOf(net.minecraft.world.entity.LivingEntity mob) {
 		if (!lookedForSpawn) {
 			lookedForSpawn = true;
 			if (CORPSE != null) {
@@ -1237,7 +1238,7 @@ public final class KitchenCompat {
 	}
 
 	/** (0.7.132) The body {@code player} is carrying in their arms, if any. */
-	static @Nullable Entity carriedBy(net.minecraft.world.entity.player.Player player) {
+	public static @Nullable Entity carriedBy(net.minecraft.world.entity.player.Player player) {
 		if (CARRIED_BY == null) {
 			return null;
 		}
@@ -1779,7 +1780,7 @@ public final class KitchenCompat {
 	private static boolean guardedLooked;
 
 	/** For {@link ShyDeer}: whether one of Kitchen's scarecrows (with its pumpkin) watches over {@code pos}. False without Kitchen. */
-	static boolean scarecrowed(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) {
+	public static boolean scarecrowed(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) {
 		if (!guardedLooked) {
 			guardedLooked = true;
 			if (FabricLoader.getInstance().isModLoaded(MOD)) {

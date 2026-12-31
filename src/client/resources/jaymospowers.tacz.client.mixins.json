@@ -21,7 +21,8 @@
 		"TaczTwinHoldMixin",
 		"TaczTwinDisplayMixin",
 		"TaczTwinViewMixin",
-		"TaczTwinLeftArmMixin"
+		"TaczTwinLeftArmMixin",
+		"HmiLuaSafetyMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0

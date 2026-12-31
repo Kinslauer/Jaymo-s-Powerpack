@@ -1,5 +1,72 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.bosses.BossBars;
+import com.jaymoskingdoms.bosses.BossPosture;
+import com.jaymoskingdoms.bosses.BossTurns;
+import com.jaymoskingdoms.bosses.Duellists;
+import com.jaymoskingdoms.bosses.Knowledge;
+import com.jaymoskingdoms.bosses.Legendary;
+import com.jaymoskingdoms.bosses.Rematches;
+import com.jaymoskingdoms.monsters.BeastLairs;
+import com.jaymoskingdoms.monsters.Feuds;
+import com.jaymoskingdoms.monsters.MarkedMonsters;
+import com.jaymoskingdoms.monsters.MobTweaks;
+import com.jaymoskingdoms.monsters.MonsterWays;
+import com.jaymoskingdoms.monsters.MutantRampage;
+import com.jaymoskingdoms.monsters.MutantTears;
+import com.jaymoskingdoms.monsters.Sightings;
+import com.jaymoskingdoms.monsters.Stalkers;
+import com.jaymoskingdoms.monsters.StarTouched;
+import com.jaymoskingdoms.monsters.TurnedVillagers;
+import com.jaymoskingdoms.monsters.VillagerHunters;
+import com.jaymoskingdoms.monsters.WetCreepers;
+import com.jaymoskingdoms.monsters.WitchRaids;
+import com.jaymoskingdoms.world.animals.Allays;
+import com.jaymoskingdoms.world.animals.AnimalFright;
+import com.jaymoskingdoms.world.animals.AnimalHails;
+import com.jaymoskingdoms.world.animals.Breeds;
+import com.jaymoskingdoms.world.animals.CrocWatch;
+import com.jaymoskingdoms.world.animals.DogTricks;
+import com.jaymoskingdoms.world.animals.Encounters;
+import com.jaymoskingdoms.world.animals.FairyWonder;
+import com.jaymoskingdoms.world.animals.FieldCrows;
+import com.jaymoskingdoms.world.animals.Herds;
+import com.jaymoskingdoms.world.animals.Hounds;
+import com.jaymoskingdoms.world.animals.Mice;
+import com.jaymoskingdoms.world.animals.Pets;
+import com.jaymoskingdoms.world.animals.RarePets;
+import com.jaymoskingdoms.world.animals.ShyDeer;
+import com.jaymoskingdoms.world.animals.StrayLeading;
+import com.jaymoskingdoms.world.animals.Strays;
+import com.jaymoskingdoms.world.animals.WeatherShelter;
+import com.jaymoskingdoms.world.hunters.AlchemistJournal;
+import com.jaymoskingdoms.world.hunters.Bestiary;
+import com.jaymoskingdoms.world.hunters.ChangedHunters;
+import com.jaymoskingdoms.world.hunters.Contracts;
+import com.jaymoskingdoms.world.hunters.DeadWord;
+import com.jaymoskingdoms.world.hunters.GlyphStones;
+import com.jaymoskingdoms.world.hunters.GuildHall;
+import com.jaymoskingdoms.world.hunters.HerbalistWares;
+import com.jaymoskingdoms.world.hunters.Herbalists;
+import com.jaymoskingdoms.world.hunters.HunterBow;
+import com.jaymoskingdoms.world.hunters.HunterDread;
+import com.jaymoskingdoms.world.hunters.HunterKit;
+import com.jaymoskingdoms.world.hunters.HunterLodges;
+import com.jaymoskingdoms.world.hunters.HunterPack;
+import com.jaymoskingdoms.world.hunters.HunterSigns;
+import com.jaymoskingdoms.world.hunters.LodgeArmour;
+import com.jaymoskingdoms.world.hunters.Mutagens;
+import com.jaymoskingdoms.world.woodland.CharredLog;
+import com.jaymoskingdoms.world.woodland.ChoppedLog;
+import com.jaymoskingdoms.world.woodland.FallingTree;
+import com.jaymoskingdoms.world.woodland.Felling;
+import com.jaymoskingdoms.world.woodland.LogHook;
+import com.jaymoskingdoms.world.woodland.LooseWood;
+import com.jaymoskingdoms.world.woodland.TreeDeeds;
+import com.jaymoskingdoms.world.woodland.TreeStump;
+import com.jaymoskingdoms.world.woodland.Trees;
+import com.jaymoskingdoms.world.woodland.TrunkRot;
+import com.jaymoskingdoms.world.woodland.Windfall;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -1056,6 +1123,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		HighCitadels.register();
 		CastleCourts.register();
 		ShutSky.register();
+		ShellWreck.register();
+		ShellPrisoners.register();
+		ShellDeep.register();
 		CourtWitch.register();
 		PinkCastle.register();
 		// the far places: their people, the seven realms in them, the rulers' meeting, and the ways there
@@ -1682,6 +1752,11 @@ public final class JaymosKingdoms implements ModInitializer {
 		Hermits.register();
 		// 0.7.384: star charts for sale, and lights in the sky in the Tidings
 		StarFolk.register();
+		SkyLetters.register();
+		HermitCaller.register();
+		HermitFire.register();
+		SkyCriers.register();
+		SkyWatchCommand.register();
 		// (Solar day 8) the almanac's tides and the Tideborn elders' tide tables
 		TideTables.register();
 		// 0.7.547: some villagers know of the heavens overhead, and some try to get there
@@ -2070,6 +2145,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		JoinHush.register();
 		AshRot.register();
 		ArtKeys.register();
+		// each ability by itself on the skill bar (after everything it calls)
+		BarAbilities.register();
 		// Hunter's Road 10: the Hunter's signs
 		HunterSigns.register();
 		// the Cleric's medallion board (the medallion key and the number keys as its marks)
