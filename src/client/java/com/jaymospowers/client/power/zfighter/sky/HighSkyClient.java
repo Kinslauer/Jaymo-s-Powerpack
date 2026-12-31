@@ -14,6 +14,7 @@ import com.jaymospowers.power.zfighter.hollow.Hollow;
 import com.jaymospowers.power.zfighter.others.OtherSun;
 import com.jaymospowers.power.zfighter.incursion.LostWorlds;
 import com.jaymospowers.power.zfighter.solmere.Solmere;
+import com.jaymospowers.power.zfighter.incursion.MoonDrift;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -632,6 +633,9 @@ public final class HighSkyClient {
 		double ra = Math.toRadians(world[0]), dec = Math.toRadians(world[1]);
 		float x0 = (float) (Math.cos(dec) * Math.sin(ra)), y0 = (float) (Math.cos(dec) * Math.cos(ra)), z0 = (float) Math.sin(dec);
 		Vec3 way = new Vec3(x0 * c - y0 * s, x0 * s + y0 * c, z0);
+		if (index == ZFighterSpace.MOON && Minecraft.getInstance().level != null) {
+			way = MoonDrift.seen(Minecraft.getInstance().level, way.normalize());
+		}
 		float size = world[2] * 0.5F;
 		int light = 0xFFFFFF;
 		if (settled > 0.0) {

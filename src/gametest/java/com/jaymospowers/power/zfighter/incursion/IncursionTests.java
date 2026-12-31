@@ -335,6 +335,28 @@ public final class IncursionTests {
 		helper.succeed();
 	}
 
+	/** The moon goes toward the falling world, never past it or at a bound, and the drawing puts it where it's reckoned to be. */
+	@GameTest
+	public void theMoonIsDrawnOffItsWay(final GameTestHelper helper) {
+		final Vec3 toward = Incursion.sky(new Incursion.State(SpaceFlight.HOME, 0, 100.0, 0.3, 0.0F, 0.0F));
+		Vec3 last = null;
+		double most = 0.0;
+		for (int degrees = 0; degrees <= 360; degrees++) {
+			final double angle = Math.toRadians(degrees);
+			final Vec3 moon = MoonDrift.at(angle), seen = MoonDrift.drawn(moon, toward, 1.0);
+			check(helper, MoonDrift.drawn(moon, toward, 0.0) == moon, "it should keep its place with nothing falling");
+			check(helper, seen.dot(toward) >= moon.dot(toward) - 1.0E-6, "at %s it should be nearer the falling world, not farther", degrees);
+			check(helper, last == null || last.dot(seen) > Math.cos(Math.toRadians(4.0)), "at %s it shouldn't bound over the sky", degrees);
+			most = Math.max(most, Math.acos(Math.min(1.0, moon.dot(seen))));
+			last = seen;
+			final double[] own = MoonDrift.inDrawing(moon, angle);
+			check(helper, Math.abs(own[0]) < 1.0E-6 && Math.abs(own[1] - 1.0) < 1.0E-6 && Math.abs(own[2]) < 1.0E-6, "in its place it should be drawn where it always is, at %s", degrees);
+		}
+		check(helper, most > MoonDrift.MOST * 0.9, "at its most it should be well off its way, not %s", most);
+		check(helper, MoonDrift.share(Incursion.State.QUIET) == 0.0F, "and only while a world falls");
+		helper.succeed();
+	}
+
 	@GameTest
 	public void aMineOnlyBuysSeconds(final GameTestHelper helper) {
 		check(helper, Impact.late(0.0, 0.0) == 0, "under a roof at the middle of it the blow should come at once");
