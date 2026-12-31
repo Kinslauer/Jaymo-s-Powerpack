@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-31 03:58). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-31 04:06). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -25,6 +25,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4557 a falling world hangs back, then fills the sky (Powers, 2026-12-31)
 - [ ] #4556 UI overhaul step 4b: the Character page on one page (Powers, Kingdoms, 2026-12-31)
 - [ ] #4554 pushing a falling world away is the easier way out, and breaking it late rains it on you (Powers, Kingdoms, 2026-12-31)
 - [ ] #4552 the joined land is heavier, and you feel it in falls, throws and training (Powers, 2026-12-31)
@@ -84,8 +85,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4484 Space: trouble to fly into (Powers, 2026-12-30)
 - [ ] #4483 Nobody shut inside a craft that lands on them (Powers, 2026-12-30)
 - [ ] #4482 Space: trader ships (Powers, 2026-12-30)
-- [ ] #4481 Ten peoples, and a town for each (Powers, 2026-12-30)
-- …and 1662 older ones.
+- …and 1663 older ones.
 
 ## Health
 
