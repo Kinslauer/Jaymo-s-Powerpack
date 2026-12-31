@@ -2093,3 +2093,27 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-31 biobuilt-vault-upgrade: Local commit adds Seamed's Adaptive Evolution and Brassbound's Furnace Overdrive.
 - 2026-12-31 biobuilt-vault-upgrade: Powers and Kingdoms built successfully after checking packaged classes and assets.
 - 2026-12-31 biobuilt-vault-upgrade: Live combat timing and low-end performance remain untested in an isolated harness.
+- 2026-12-31 sky-watchers-1-finish-the-open-prs: Rename the `wait` record in `SkyLetters.java` to fix failing checks.
+- 2026-12-31 sky-watchers-1-finish-the-open-prs: Merge the branch into `sky-watchers-callers` and master before merging the three pull requests.
+- 2026-12-31 sky-watchers-1-finish-the-open-prs: Add the approved lore paragraph to the plan at [[Lore]].
+- 2026-12-31 sky-watchers-2-instruments: Order needs sky-watchers-1-finish-the-open-prs merged or a branch from claude/sky-watchers-callers.
+- 2026-12-31 sky-watchers-2-instruments: The observatory building must have a telescope and a sphere standing in it.
+- 2026-12-31 sky-watchers-2-instruments: If missing, those instruments need to be placed in new villages and existing ones.
+- 2026-12-31 sky-watchers-3-last-day-and-after: The last day begins when no Patrol or Farwatch has come and a hermit arrives at the great gun.
+- 2026-12-31 sky-watchers-3-last-day-and-after: HermitCaller walks a hermit to a player and away again, serving as the pattern to reuse.
+- 2026-12-31 sky-watchers-3-last-day-and-after: SkyLetters.FRIEND acts as the hermit who knows you, while ZFighterPatrol and PatrolDays manage the pod.
+- 2026-12-31 sky-watchers-4-rough-charts: Order depends on merging sky-watchers-1-finish-the-open-prs or branching from claude/sky-watchers-callers.
+- 2026-12-31 sky-watchers-4-rough-charts: Hermits sell rough charts for uncharted worlds players can already reach.
+- 2026-12-31 sky-watchers-4-rough-charts: Claude's own build is stopped, leaving nobody else on the task.
+- 2026-12-31 sky-watchers-5-star-that-isnt-there: The hermit tale needs the `sky-watchers-1-finish-the-open-prs` PR merged first.
+- 2026-12-31 sky-watchers-5-star-that-isnt-there: A hermit character asks for a star that vanishes on a clear night.
+- 2026-12-31 sky-watchers-5-star-that-isnt-there: The build is currently stopped on Claude's machine with no other owner.
+- 2026-12-31 sky-watchers-6-the-cup: Andy picked all items from the "Sky-watchers picks" list on 2026-12-30.
+- 2026-12-31 sky-watchers-6-the-cup: The star-reader must find a child's unchipped cup in a crater.
+- 2026-12-31 sky-watchers-6-the-cup: Task is blocked until sky-watchers-1-finish-the-open-prs is merged or a branch is taken.
+- 2026-12-31 sky-watchers-7-nobody-believes-them: The task is open and depends on merging PR sky-watchers-1-finish-the-open-prs first.
+- 2026-12-31 sky-watchers-7-nobody-believes-them: Data lives in the jaymoskingdoms tales folder while StarFolk and SkyWatchers provide the people.
+- 2026-12-31 sky-watchers-7-nobody-believes-them: SkyCriers PR #4525 holds the stargazer's tale for the town and neighbors.
+- 2026-12-31 sky-watchers-8-somebodys-looking-back: Merge sky-watchers-1-finish-the-open-prs or branch from claude/sky-watchers-callers if it compiles.
+- 2026-12-31 sky-watchers-8-somebodys-looking-back: Use existing FallingFolk and SkyDoubles data instead of creating a new double type.
+- 2026-12-31 sky-watchers-8-somebodys-looking-back: Install the observatory's telescope from sky-watchers-2-instruments to complete the big build.
