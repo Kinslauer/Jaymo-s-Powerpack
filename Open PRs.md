@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-30 21:14
+updated: 2026-12-30 21:42
 ---
 # Open PRs
 
-12 open, as of 2026-12-30 21:14. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+14 open, as of 2026-12-30 21:42. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4518](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4518) Ring a hole in the Reef King's sky
@@ -66,7 +66,17 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
+## [#4542](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4542) People sitting on stairs, benches and chairs no longer float (draft)
+- **Branch:** `claude/seats-no-float` · **Updated:** 2026-12-31 (today)
+- **Checks:** ⏳ 7 of 7 running
+- **Agent:** no agent note
+
+## [#4543](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4543) Remove Interactive Foliage and SWAY API for now
+- **Branch:** `remove-interactive-foliage` · **Updated:** 2026-12-31 (today)
+- **Checks:** ⏳ 2 of 9 running
+- **Agent:** no agent note
+
 ## Work with no PR
 
-- `claude/spared-look`, **no PR**, 14 commits, last 25 h ago by Claude: scratch: what keeps the stand-in safe
+- `claude/spared-look`, **no PR**, 14 commits, last 26 h ago by Claude: scratch: what keeps the stand-in safe
 - `claude/past-days-look`, **no PR**, 6 commits, last 29 h ago by Claude: Look probe: what the workers are at (never merge)

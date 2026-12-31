@@ -1,5 +1,5 @@
 ---
-status: running
+status: stalled
 task: Upgrade Bio-built skins from the vault redesigns
 branch: codex/biobuilt-vault-upgrade
 mods: Kingdoms, Powers
@@ -37,3 +37,6 @@ Local commit `d63f86e0b6` gives every Dreadplate form and its buds four walking 
 Local commit `27f4d34c68` exposes the Dreadplate frame in Imperfect and adds partial plating in Semi-Perfect. The Perfect model and art stay unchanged. Updated the offline preview in [[Bio-built redesigns]]. Verified the packed texture coordinates, skin coverage and glow masks. No in-game run.
 
 Local commit `97c87feca2` splits all four Dreadplate legs into articulated thighs, shins and feet. With Powers, the three forms grip walls and ceilings and hostile future Dreadplates can climb in pursuit. [[Bio-built redesigns]] includes the controls and offline gait preview. Checked 5,776 leg poses and the texture layouts. Surface transitions, NPC pursuit and foot contact still need a live playtest.
+
+## Notes
+- 2026-12-30 21:42 No sign of work for 30 min: marked stalled (whoever ran it stopped).
