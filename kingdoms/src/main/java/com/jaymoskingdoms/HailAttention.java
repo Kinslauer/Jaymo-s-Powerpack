@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Hails.Act;
 import com.jaymoskingdoms.Hails.Topic;
+import com.jaymoskingdoms.world.animals.AnimalHails;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Map;

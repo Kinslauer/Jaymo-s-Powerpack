@@ -17,7 +17,7 @@ abstract class BoltRingMixin {
 		if (bolt.tickCount == 0 && bolt.level() instanceof ServerLevel level) {
 			Deafened.blast(level, bolt.position(), Deafened.BOLT);
 			// and the animals about bolt (AnimalFright)
-			com.jaymoskingdoms.AnimalFright.bolt(level, bolt.position());
+			com.jaymoskingdoms.world.animals.AnimalFright.bolt(level, bolt.position());
 		}
 	}
 }

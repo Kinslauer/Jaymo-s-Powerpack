@@ -170,7 +170,7 @@ final class ClassTreeTab {
 			g.fill(x, y, x + TILE, y + TILE, rim);
 			g.fill(x + 2, y + 2, x + TILE - 2, y + TILE - 2, rank > 0 ? darker(colour(cls)) : over ? 0xFF2A2A34 : 0xFF16161C);
 			String label = rank > 0 && n.maxRank() > 1 ? rank + "/" + n.maxRank() : n.maxRank() > 1 ? "0/" + n.maxRank() : rank > 0 ? "✓" : "";
-			Identifier icon = com.jaymoskingdoms.HunterSigns.SIGNS.contains(n.key())
+			Identifier icon = com.jaymoskingdoms.world.hunters.HunterSigns.SIGNS.contains(n.key())
 				? com.jaymoskingdoms.JaymosKingdoms.id("textures/gui/sign/" + n.key().substring("hunter_".length()) + ".png") : null;
 			if (icon != null) {
 				// a Hunter's sign: its picture on the tile, a ring when learned

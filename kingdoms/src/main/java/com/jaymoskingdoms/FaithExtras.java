@@ -158,7 +158,7 @@ public final class FaithExtras {
 		return ClassTrees.has(player, TONGUE) > 0 && studied(player, FoeStudy.kind(beast));
 	}
 
-	static boolean studied(Player player, String kind) {
+	public static boolean studied(Player player, String kind) {
 		for (String form : Druids.FORMS) {
 			List<String> kin = Druids.KIN.get(form);
 			if (kin != null && kin.contains(kind) && Druids.knows(player, form)) {

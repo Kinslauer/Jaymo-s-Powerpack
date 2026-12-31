@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.bosses.BossBars;
 import com.jaymoskingdoms.graveyard.entities.CorruptedIllager;
 import com.jaymoskingdoms.graveyard.init.TGItems;
 import com.jaymoskingdoms.graveyard.item.DiaryPageItem;
@@ -265,7 +266,7 @@ public final class Unlit {
 	}
 
 	/** The Hierophant on its feet (a boss: {@link BossBars#boss}). */
-	static boolean hierophant(Entity e) {
+	public static boolean hierophant(Entity e) {
 		return rank(e) == Rank.HIEROPHANT && !Downed.isDowned(e) && !Boolean.TRUE.equals(e.getAttached(FALLEN));
 	}
 

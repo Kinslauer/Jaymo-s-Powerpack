@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.disasters;
 
 import com.jaymoskingdoms.Collapse;
-import com.jaymoskingdoms.Herds;
+import com.jaymoskingdoms.world.animals.Herds;
 import com.jaymoskingdoms.Loaded;
 import java.util.ArrayDeque;
 import java.util.ArrayList;

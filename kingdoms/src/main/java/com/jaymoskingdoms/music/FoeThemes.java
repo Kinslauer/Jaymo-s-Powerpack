@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.music;
 
-import com.jaymoskingdoms.BossBars;
+import com.jaymoskingdoms.bosses.BossBars;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.monsters.Monsters;
 import com.jaymoskingdoms.remnants.AetherGiant;

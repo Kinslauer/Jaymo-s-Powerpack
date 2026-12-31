@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.monsters.burrow;
 
-import com.jaymoskingdoms.ImpWarrens;
+import com.jaymoskingdoms.monsters.ImpWarrens;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.beasts.Beasts;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;

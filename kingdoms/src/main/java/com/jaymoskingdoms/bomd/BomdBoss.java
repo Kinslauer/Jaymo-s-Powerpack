@@ -3,7 +3,7 @@ package com.jaymoskingdoms.bomd;
 import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.util.GeckoLibUtil;
-import com.jaymoskingdoms.BossBars;
+import com.jaymoskingdoms.bosses.BossBars;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;

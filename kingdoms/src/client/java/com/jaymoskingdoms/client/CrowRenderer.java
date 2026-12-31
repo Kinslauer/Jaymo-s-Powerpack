@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.client;
 
-import com.jaymoskingdoms.Crow;
+import com.jaymoskingdoms.world.animals.Crow;
 import com.jaymoskingdoms.JaymosKingdoms;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.ParrotRenderer;

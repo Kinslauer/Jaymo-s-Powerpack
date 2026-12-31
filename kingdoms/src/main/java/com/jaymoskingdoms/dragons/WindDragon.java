@@ -1667,7 +1667,7 @@ public abstract class WindDragon extends AbstractHorse {
 			this.bar = new ServerBossEvent(this.getUUID(), this.getDisplayName(), barColor(), BossEvent.BossBarOverlay.NOTCHED_10);
 		}
 		this.bar.setProgress(this.getHealth() / this.getMaxHealth());
-		com.jaymoskingdoms.BossBars.show(level, this, this.bar);
+		com.jaymoskingdoms.bosses.BossBars.show(level, this, this.bar);
 	}
 
 	// ---- tamed ----------------------------------------------------------------------------------------------------------

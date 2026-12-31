@@ -165,7 +165,7 @@ public final class HuntersGear {
 	/** Whether {@code victim} is a monster (a kind of Kingdoms' {@code MonsterKinds} other than people; false without Kingdoms). */
 	public static boolean monster(Entity victim) {
 		for (String kind : MONSTER_KINDS) {
-			if (Boolean.TRUE.equals(KingdomsCompat.call("MonsterKinds", "is", new Class<?>[] {Entity.class, String.class}, Boolean.FALSE, victim, kind))) {
+			if (Boolean.TRUE.equals(KingdomsCompat.call("world.hunters.MonsterKinds", "is", new Class<?>[] {Entity.class, String.class}, Boolean.FALSE, victim, kind))) {
 				return true;
 			}
 		}

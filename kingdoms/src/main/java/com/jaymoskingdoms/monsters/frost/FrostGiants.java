@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.monsters.frost;
 
-import com.jaymoskingdoms.FrostArenas;
+import com.jaymoskingdoms.monsters.FrostArenas;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.beasts.Beasts;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;

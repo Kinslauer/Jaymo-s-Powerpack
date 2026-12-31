@@ -40,7 +40,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
  * the ground. Growth blueprints use only what a camp has: its land's logs, cobblestone, and what {@link Camps} gives it
  * each day (hides of wool, fences, planks, ladders, hay, bone).
  */
-final class CampBuildings {
+public final class CampBuildings {
 	/** The palisade's radius round the fire, and how far the ground is levelled and cleared. */
 	static final int PALISADE_RADIUS = 14, CLEAR_RADIUS = PALISADE_RADIUS + 2, CLEAR_HEIGHT = 12;
 	/** The palisade's height (logs), with every other one this much taller; the gate's half-width and its posts' height. */
@@ -364,8 +364,8 @@ final class CampBuildings {
 	 * A local frame: {@code anchor} is the world position of offset ({@code width} / 2, 0, 0), the building's front
 	 * faces {@code facing}, x runs to its right and z away from its front.
 	 */
-	record Placer(BlockPos anchor, Direction facing, int width) {
-		BlockPos at(int x, int y, int z) {
+	public record Placer(BlockPos anchor, Direction facing, int width) {
+		public BlockPos at(int x, int y, int z) {
 			Direction right = this.facing.getClockWise();
 			Direction back = this.facing.getOpposite();
 			int lx = x - this.width / 2;

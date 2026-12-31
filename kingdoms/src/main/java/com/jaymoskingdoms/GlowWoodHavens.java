@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.glowwood.FungusWood;
 import com.jaymoskingdoms.glowwood.GlowWoods;
+import com.jaymoskingdoms.world.animals.Allays;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayDeque;
@@ -75,7 +76,7 @@ public final class GlowWoodHavens {
 	/** Whether a platform: of the footprint's cells at platform height, this many must be solid. */
 	static final int PLATFORM_CELLS = 60, PLATFORM_HEIGHT = HavenBuildings.BOUGH;
 	/** A season is 21 days of Kitchen's year; an unlooked-after haven is dark by then. */
-	static final long SEASON_TICKS = 21L * 24000L;
+	public static final long SEASON_TICKS = 21L * 24000L;
 	/** The chance a cap or gill block rots away in a check while the haven is dark (more in winter). */
 	static final double ROT_CHANCE = 0.0015;
 	/** The most blocks the search for one giant's own caps looks at (its 15x18x15 reach). */
@@ -85,7 +86,7 @@ public final class GlowWoodHavens {
 	static final double BEE_RANGE = 14.0;
 
 	/** One standing giant: where its stem starts, and which feature it was grown from. */
-	record Giant(BlockPos pos, String kind) {
+	public record Giant(BlockPos pos, String kind) {
 		static final Codec<Giant> CODEC = RecordCodecBuilder.create(i -> i.group(
 				BlockPos.CODEC.fieldOf("pos").forGetter(Giant::pos),
 				Codec.STRING.fieldOf("kind").forGetter(Giant::kind))
@@ -93,7 +94,7 @@ public final class GlowWoodHavens {
 	}
 
 	/** A haven's glow: its giants, whether the fairy ring is made, and since when it has gone dark (-1: it hasn't). */
-	record Glow(List<Giant> giants, boolean ring, long dark) {
+	public record Glow(List<Giant> giants, boolean ring, long dark) {
 		static final Glow NONE = new Glow(List.of(), false, -1L);
 		static final Codec<Glow> CODEC = RecordCodecBuilder.create(i -> i.group(
 				Giant.CODEC.listOf().optionalFieldOf("giants", List.of()).forGetter(Glow::giants),
@@ -172,7 +173,7 @@ public final class GlowWoodHavens {
 		return false;
 	}
 
-	static Glow glowOf(MinecraftServer server, int faction) {
+	public static Glow glowOf(MinecraftServer server, int faction) {
 		return Factions.level(server).getAttachedOrElse(GLOW, Map.<String, Glow>of()).getOrDefault(Integer.toString(faction), Glow.NONE);
 	}
 

@@ -513,7 +513,7 @@ public final class Stats {
 	}
 
 	/** Puts every attribute on {@code player} as it stands now. */
-	static void attributes(ServerPlayer player) {
+	public static void attributes(ServerPlayer player) {
 		Skills.Progress p = Skills.of(player);
 		Skills.modifier(player, Attributes.ATTACK_DAMAGE, "stat_might", mightShare(player, p), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 		Skills.modifier(player, Attributes.MOVEMENT_SPEED, "stat_agility", AGILITY * value(player, p, Stat.AGILITY), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);

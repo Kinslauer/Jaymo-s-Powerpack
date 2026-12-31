@@ -48,7 +48,7 @@ import net.minecraft.world.level.storage.loot.BuiltInLootTables;
  * the town, watchtowers stand at the kingdom's edge. Each piece is built in its own frame (x across, z inward from
  * its gate, y from its floor) and turned to face the bell.
  */
-final class Castle {
+public final class Castle {
 	/** {@code CITADEL}: a seat built from nothing (a grand seat, else the citadel); {@code WALLED}: the citadel itself. */
 	enum Kind { KEEP, CASTLE, TOWER, CITADEL, WALLED }
 
@@ -62,7 +62,7 @@ final class Castle {
 	static final int CELLAR_HALF = 3, CELLAR_DEPTH = 5;
 
 	/** Where a built seat's king and guards belong; {@code posts}: where archers stand (walls, towers). */
-	record Keep(BlockPos throne, BlockPos cellar, BlockPos gate, BlockPos hall, List<BlockPos> posts) {
+	public record Keep(BlockPos throne, BlockPos cellar, BlockPos gate, BlockPos hall, List<BlockPos> posts) {
 		static final Codec<Keep> CODEC = RecordCodecBuilder.create(i -> i.group(
 				BlockPos.CODEC.fieldOf("throne").forGetter(Keep::throne),
 				BlockPos.CODEC.fieldOf("cellar").forGetter(Keep::cellar),

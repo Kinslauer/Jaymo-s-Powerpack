@@ -190,7 +190,7 @@ public final class GroveKeeper {
 		return false;
 	}
 
-	static boolean foe(LivingEntity v, LivingEntity e) {
+	public static boolean foe(LivingEntity v, LivingEntity e) {
 		return e != v && e.isAlive() && !e.isRemoved() && !e.isInvulnerable() && !e.isSpectator() && !Downed.isDowned(e) && !v.isAlliedTo(e)
 			&& !Groves.is(e) && !(e instanceof Player p && p.isCreative())
 			&& (e instanceof Enemy && !(e instanceof Villager) || v.getLastHurtByMob() == e);

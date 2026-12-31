@@ -78,7 +78,7 @@ public final class MobGearTables {
 		return server.reloadableRegistries().getLootTable(key(Identifier.fromNamespaceAndPath(type.getNamespace(), FOLDER + type.getPath())));
 	}
 
-	static ResourceKey<LootTable> key(Identifier id) {
+	public static ResourceKey<LootTable> key(Identifier id) {
 		return ResourceKey.create(Registries.LOOT_TABLE, id);
 	}
 
@@ -146,7 +146,7 @@ public final class MobGearTables {
 	}
 
 	/** What {@code table} gives {@code mob} (the equipment context: the mob, where it stands), with {@code luck}. */
-	static List<ItemStack> roll(ServerLevel level, Mob mob, LootTable table, float luck) {
+	public static List<ItemStack> roll(ServerLevel level, Mob mob, LootTable table, float luck) {
 		LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, mob.position())
 			.withParameter(LootContextParams.THIS_ENTITY, mob).withLuck(luck).create(LootContextParamSets.EQUIPMENT);
 		return new ArrayList<>(table.getRandomItems(params));

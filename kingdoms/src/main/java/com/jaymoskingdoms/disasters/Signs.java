@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.disasters;
 
-import com.jaymoskingdoms.Herds;
+import com.jaymoskingdoms.world.animals.Herds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;

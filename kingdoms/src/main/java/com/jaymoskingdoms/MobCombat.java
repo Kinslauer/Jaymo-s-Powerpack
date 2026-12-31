@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.bosses.Duellists;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -75,7 +76,7 @@ public final class MobCombat {
 	/** Mobs swing this much slower than a player with the same weapon (time to see it coming). */
 	static final double MOB_TEMPO = 1.35;
 	/** The shortest and longest swing (ticks). */
-	static final int MIN_SWING_TICKS = 10, MAX_SWING_TICKS = 40;
+	public static final int MIN_SWING_TICKS = 10, MAX_SWING_TICKS = 40;
 	/** How much longer a blow's wind-up is than its weapon's own pace gives ({@link #slowed}). */
 	static final double WINDUP_SCALE = 2.0;
 	/** The blow lands no sooner than this into the swing (ticks). */
@@ -181,7 +182,7 @@ public final class MobCombat {
 	/** The tag Jaymo's Powers reads while a weapon's own swing lands: the blow answers to the weapon's distance, as a player's does. */
 	public static final String WEAPON_SWING_TAG = "jaymospowers.weapon_swing";
 	/** (0.7.622) Powers' Crowds: a foe waiting its turn in a crowd. */
-	static final String WAITING_TAG = "jaymospowers.waiting_turn";
+	public static final String WAITING_TAG = "jaymospowers.waiting_turn";
 	/** (0.7.267) A gun's red glint comes this long (ticks) before the shot; an aim not fired this long after goes stale. */
 	static final int GUN_WINDUP = 10, AIM_STALE = 20;
 	/**
@@ -669,7 +670,7 @@ public final class MobCombat {
 	}
 
 	/** ({@link Duellists}) Its next swing, if it starts within {@link #QUICK_WINDOW} ticks, takes {@link #QUICK_SWING} of the time. */
-	static void quicken(Mob mob) {
+	public static void quicken(Mob mob) {
 		SWINGS.computeIfAbsent(mob, m -> new Swing()).quickUntil = mob.level().getGameTime() + QUICK_WINDOW;
 	}
 
@@ -1030,7 +1031,7 @@ public final class MobCombat {
 	}
 
 	/** (0.7.267) The glint as a swing begins, at the weapon hand, for the usual wind-up. */
-	static void tell(ServerLevel level, Mob mob, boolean heavy) {
+	public static void tell(ServerLevel level, Mob mob, boolean heavy) {
 		tell(level, mob, heavy, 0);
 	}
 
@@ -1128,7 +1129,7 @@ public final class MobCombat {
 	}
 
 	/** (0.7.267) Its next swing may start at once (a parry answered, {@link MobParry}). */
-	static void hasten(Mob mob) {
+	public static void hasten(Mob mob) {
 		Swing swing = SWINGS.get(mob);
 		if (swing != null && swing.hitAt < 0) {
 			swing.endsAt = Math.min(swing.endsAt, mob.level().getGameTime() - RECOVERY_TICKS);
@@ -1385,7 +1386,7 @@ public final class MobCombat {
 	}
 
 	/** Distance from the mob's eyes to the nearest point of the target's box. */
-	static double gap(LivingEntity from, LivingEntity to) {
+	public static double gap(LivingEntity from, LivingEntity to) {
 		Vec3 eye = from.getEyePosition();
 		AABB box = to.getBoundingBox();
 		double x = Mth.clamp(eye.x, box.minX, box.maxX);

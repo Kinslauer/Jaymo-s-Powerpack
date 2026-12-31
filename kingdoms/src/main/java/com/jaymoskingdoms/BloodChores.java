@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.world.animals.Strays;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
