@@ -1,0 +1,234 @@
+---
+type: handoff
+topic: films
+updated: 2026-12-31
+---
+# Film handoff: fights in the real game
+
+**This vault note is the one to read and to update.** The copy in `farwatch-film/` only points here.
+
+Written 2026-12-31, for agents making more scenes of **The Retaking**. The commands are for Andy's Windows PC, where all of it was made; Andy also wants to film on the Steam Deck, see "On the Steam Deck".
+It covers real game footage only. For drawn scenes read [[Film handoff - drawn scenes]]; for falls and throws read [[Film handoff - ragdolls]].
+Read `LESSONS.md` before any scene, and add every new note from Andy to it.
+
+## Where things stand
+
+- The method below works. The Arsenal against the Skeleton Lord (first person) is the test scene and **Andy hasn't approved it yet**. The first version (`retaking/fight-first-person.mp4`) was rejected; the new takes are `game/film/duel2.mp4` to `duel7.mp4`, all test takes.
+- Working on film: rift katana, sheathed katana (iai) with the first cut from the scabbard, rift steps out and back in, sword parry, storing blows on the rift arms and giving them back, crescent sweep, both void flintlocks firing, thrown blades (Barrage), chains and drag, cannons.
+- Not solved: see "Open problems".
+
+## Rules you can't break
+
+1. **One game at a time.** The computer has 16 GB and the film game takes most of it. Take your turn first (below). While you wait, read code and write your driver.
+2. **Never touch Andy's own game** (the `Jaymos-Powers-Prism` instance or its saves). Everything runs in `farwatch-film/game`, world `film1`.
+3. **Stop only programs you started, by their id.** Other sessions run Gradle, `llama-server` and python here. Leave them alone.
+4. **Nothing from this folder goes into the repo**, above all the Fantasy Armor art and Minecraft's own files.
+5. **Leave the main checkout alone** (`C:\Users\toopo\Jaymo-s-Powerpack`): another session's branch is out there. Read code with `git show origin/master:<path>`, or make your own worktree.
+6. Finished films stay as they are.
+7. Downloads need Andy's yes.
+8. If a take shows a bug in the game, tell Andy. Don't hide it with film tricks: the film must match the game.
+
+## What Andy wants from a fight
+
+In Andy's words:
+- "a realistic fight, simulated with all in game abilities like before" (all five kings get a full fight)
+- "i dont think you were swinging in combat mode either"
+- "remember the defense, you can block attacks, and switch grips"
+- "arsenal also has other moves, be sure to showcase them ... the simple back dash everytime isnt going to cut it"
+- "i watched as he teleported back to avoid an attack, but he walked back in instead of just teleporting again"
+- "doesnt look like you used guard either, the footwork was great though"
+- "the arsenal took a hit and got knocked way back outside of the rehearsed area"
+- "the lord finally spawned his minions ... the arsenal should handle them with one of it's abilities, setting blades on one, the barrage mixed with rainstorm is a great way to deal damage to the lord and staying in the air avoids damage from the other mobs"
+- "the void flintlocks should be dual wielded"
+- "there are also skeleton lord corpses flying around for some reason"
+- "The first person scenes show very thin arms, it should be just like it looks in game."
+- "nO DIAMOND SWORDS, WE DONT HAVE THOSE ANYWHERE"
+
+So, for every fight:
+- List the power's **whole** move set from the code before writing anything, and use it. No way of dodging twice in a row.
+- A defence has to be **seen**. Check the frame: a move that ran in the log can be invisible on screen.
+- Let the boss use everything too, his called-up minions included, and give the hero an answer to it.
+- Keep the fight inside the space you planned.
+- Don't film it all from the side. Hold one side of the line for a scene. Most shots 5 to 8 seconds, a few long.
+
+### The matchups
+
+| King | Stranger | Note |
+|---|---|---|
+| Goblin King | no power, sword and shield | |
+| Ogre King | Bio-built | |
+| Skeleton Lord | Arsenal | whole fight first person, uncut, about 30 s; **taken, lord-fight** |
+| Piglin King | Smoke | |
+| Wither | Arcanist | falls before the ford, so the film ends on dawn |
+
+About 7 minutes in all, 720p. Order of work: tests, then a storyboard of real stills for Andy to check, then the film.
+
+## Quick start
+
+All in Git Bash.
+
+```bash
+cd /c/Users/toopo/farwatch-film/rig
+bash turn.sh who                 # FREE, or who has the game
+bash turn.sh take my-scene       # YOURS, or TAKEN (then wait)
+bash go.sh                       # run in the background; waits until no build runs and 4.8 GB is free
+bash join.sh                     # says IN when the player is in the world; run again if NOT YET
+bash cls.sh                      # compiles every order in rig/orders; says ok
+bash turn.sh give my-scene       # when you're done
+```
+
+If somebody hands you a running game, skip `go.sh`. `go.sh` wipes `out.log` and the order folder, so never run it while a game is up.
+To end the game, send the order `quit`.
+
+Your own Gradle build leaves a daemon holding about 2 GB, and `go.sh` waits for it. Stop yours, by its id.
+
+## How the rig works
+
+A small mod in the film copy ("filmrig", source `rig/src/rig/Rig.java`) reads order files from `game/film/in/` and writes what happened to `game/film/out.log`.
+
+**Write the file as `.tmp`, then `mv` it to `.txt`.** The rig reads half-written files.
+
+```bash
+cd /c/Users/toopo/farwatch-film/game/film
+printf 'cmd time set night\nwait 20\nshot look\npos\n' > in/50-a.tmp && mv in/50-a.tmp in/50-a.txt
+```
+
+| Order | What it does |
+|---|---|
+| `wait N` | N ticks |
+| `cmd ...` | a command, as an operator; the answer goes to `out.log` |
+| `cam x y z tx ty tz` | camera standing at a point, looking at another |
+| `path TICKS x,y,z,tx,ty,tz ...` | camera gliding through points, easing in and out |
+| `on ENTITY dx dy dz` | camera riding along with the nearest of that kind (`on me` for the player) |
+| `camoff` | back to the player's eyes |
+| `view first` / `view third` | which side of the player |
+| `track ENTITY HEIGHT` / `track off` | the player's own look follows a foe |
+| `face x y z`, `fov N` | turn the player; the lens (0 is the game's own) |
+| `hud hands` / `hud off` / `hud on` | only the hands / nothing / everything |
+| `key NAME down` / `up` / `tap` | one of the game's keys; `keys WORD` lists their names |
+| `near R`, `pos` | what's around; where the player is |
+| `shot NAME`, `rec NAME`, `stop` | a still; start and stop filming |
+| `java NAME args` | runs one of our orders from `rig/orders/` |
+
+`cam`, `path` and `on` give free cameras already. The pack also has Freecam, which Andy says you may use; I haven't used it for a shot.
+
+### Useful orders in `rig/orders/`
+
+- `Stop`: ends the last take's driver and lets go of every key. **Run it before every take** (`take.sh` does).
+- `Clear`: takes away old Lords, their skeletons, bodies, thrown blades and dropped things. Add your king and its minions to the list inside.
+- `Wipe`: the blood off the floor.
+- `Lord x y z`: a fresh Skeleton Lord, asleep. Copy it for your king.
+- `Plan x0 x1 z0 z1 y`: a floor plan as text. Run it before you place anybody.
+- `Rack :katana.iron`: what the Arsenal's rift gives; also takes diamond, gold and wooden blades out of the thrown ones.
+- `Train MIGHT=14 FINESSE=20 ...`: attribute points, spent by the game's own rule.
+- `ArmsBack`: gives the player their first-person hands back (see "Open problems"). Once per start.
+- `AskArm`, `AskHands void_flintlock`: whether MCA draws the arms; puts a pistol in each hand.
+- `Bright 1`, `NoBox`, `Steady`, `Told`, `Holds`: brightness, no block outline, and story things that would hold the player.
+
+`rig/dress2.txt` dresses the Arsenal stranger (power, level, rack, points, Weapon Forms). Run your version once after a fresh start.
+
+## How to film a fight
+
+### 1. Read the code first
+For your power and your king, note every move, its key, how long it takes, when the blow lands and how long until it's ready again. Start at `docs/codemap/powers.md` and `docs/codemap/kingdoms.md`. Numbers from the code beat guessing from pictures.
+
+The Skeleton Lord, as an example: 260 health; wakes at 8 blocks; slam takes 30 ticks and lands with 15 left; spell takes 19 and lands with about 10 left; calls skeletons at 75% and 40% health. My early takes stopped at 196 health, one point above the 195 where he calls them, so no minions ever came. **Work out how much damage your fight must do for each of the boss's phases to show.**
+
+### 2. Write a driver, not a list of key presses
+`rig/orders/Duel.java` is the pattern. It runs every client tick, reads what the boss is doing on the server (his own counters, such as `slamming` and `casting`) and presses **the game's own keys**. Copy it to a file of your own, such as `FightOgre.java`; don't edit somebody else's.
+
+What's in it that you'll want:
+- **Steps** (`step`, `t`, `to(...)`): each beat of the fight, and what ends it. Every beat also has a time limit, so a missed blow can't hang the take.
+- **Evading comes before everything** (`evade`): it looks at the wind-up and answers in time. `room()` checks there is floor behind before stepping back; if not, he goes over the foe's head.
+- **Way back in**: after stepping out, or if knocked more than 5.5 blocks off, he rifts in again. He never walks back.
+- **Distance** (`space`): backs off a little when closer than 1.3 blocks. Without it the camera ends up inside the boss.
+- **Look** (`level`): eases the view back to the boss's chest. Without it the camera stays pointed at the floor after a move from above.
+- **`say(...)` at every beat**, with distance, both healths and what's in hand. The log tells you what failed long before the picture does.
+
+### 3. Prepare the take
+`rig/take.sh` is the Lord's take, start to finish. Copy it for your king. In order: stop the old driver, clear the hall, wipe blood, empty the pack, set health and effects, reset the power's waits (`powerdebug arsenal ready`), place the player and the boss, hide the interface but keep the hands, slow the game, film, stop.
+
+The player has 60 health, resistance and healing so a take never dies. Knockback resistance is 0.5, so a hit still shows but doesn't throw them out of the hall.
+
+### 4. Film at half speed
+`/tick rate 10` while filming, then play at 2x. That gives real speed at 30 pictures a second even with shaders on. 700 ticks is about 71 seconds raw and 35 finished. One take needs about two minutes, so run it in the background.
+
+```bash
+bash take.sh duel8 > ../game/film/duel8.txt   # also makes a contact sheet, duel8.jpg
+```
+
+Anything timed in milliseconds instead of ticks (TaCZ's guns are) runs twice as fast in the finished film. Space those by game ticks yourself.
+
+### 5. Look at it properly
+1. The log: did every beat happen, and did it do damage?
+2. A dense sheet of the whole take:
+   ```bash
+   ffmpeg -y -loglevel error -i duel8.mp4 -vf "fps=1.4,scale=400:-1,eq=gamma=1.3,tile=8x14" -frames:v 1 duel8s.jpg </dev/null
+   ```
+3. Close frames of each important beat (`-ss START`, `fps=5`, `tile=4x4`). A sheet hides missing hands, a boss clipping through the camera and guards nobody can see.
+
+### 6. Finish it
+- 2x: `setpts=PTS/2` at 30 fps. Dark halls: `eq=gamma=1.33:contrast=1.05`, about.
+- Sound is built separately, because the game runs muted: `retaking/fightmix.py` places the game's own sounds at the moment of each move, from the times in the log (finished second = `duel` tick / 20, plus about 0.4 because filming starts 8 ticks before the driver). Its times belong to the old take, so change them all.
+- Watch it whole before sending. Send with SendUserFile, under 30 MB.
+
+## Things that cost me time
+
+- **The old driver keeps playing.** Take 7 started 14 blocks off because take 6's driver was still pressing keys during the set-up. `Stop` fixes it.
+- **Combat mode doesn't start by itself** until a blow lands. The driver calls `FightModeClient.engage()`.
+- **Iai** needs a one-handed katana, a Weapon Form learned (`/forms teach @s sheath_draw`) and then the grip switch, which sheathes it. I first told Andy the katana had no iai. That was wrong.
+- **Weapon Forms are refused** without the attribute points: a katana needs Might 10, Finesse 16, Agility 4.
+- **Linking a string**: click about every 9 ticks with a katana. Faster clicks break it.
+- **Reach** (R) needs 160 ticks between pulls. In Far stance it brings the two void flintlocks. Arrow keys pick the stance; wait about 4 ticks before the next key.
+- **Taking the second pistol** into the off hand: pick its slot, send the swap packet, then pick the first one's slot (`swap(m)` in the driver). Pressing the number and swap keys emptied both hands.
+- **TaCZ won't fire from the mouse button** here, because it wants the window in front with the mouse caught. `shoot(m)` calls TaCZ's own shot.
+- **Each void flintlock holds one ball** outside Far stance. In Far it's never spent, but leaving Footwork ends the hang in the air.
+- **The hang over the foe's head** lasts 30 ticks, needs a lock-on (`key.jaymospowers.lock_on`) and ends if you leave Footwork.
+- **V tapped is Barrage, V held is Blade Storm.** The blades aim at the foe in the middle of the view, so look at him first.
+- **Setting blades on one foe** is the Attendant Blades: Far stance, Sneak + F calls them, F at a foe sends them all until it falls. Read in the code (`ArsenalWing.java`), not filmed yet.
+- **Never `/kill` a boss** between takes: it leaves a body.
+- **`cls.sh` compiles every file in `orders/`**, so one broken file stops everybody. Check that yours says ok.
+
+## Open problems
+
+1. **The left pistol isn't drawn in first person.** Both are held and both fire, but TaCZ draws only one gun; the pack's own notes in `TwinGunsClient.java` say so. The game needs a change. lord-fight is on it.
+2. **Hands missing in first person, in the film copy only.** Andy sees their hands in their own game, with a sword and with a gun (asked 2026-12-31), so **this is the film copy's fault and the game may not need changing**. Known so far:
+   - The film player had never been given a character. `java Face 0` (or `1`) gives a random one, saved in the world. Done once.
+   - `java ArmsBack` after a start makes an arm show with a sword (still `hands7.png`). It isn't proven to be the same arm Andy sees.
+   - With a TaCZ gun there are no hands even then: TaCZ asks for the arm and nothing is drawn. Cause not found.
+   - The two games have the same Kingdoms, MCA and First-person Model files and settings (one unrelated MCA line apart). Different: the player, the Powers version, the resource packs that are on.
+   - Every take up to duel7 was filmed without hands. **Don't send Andy a first-person shot without them.**
+3. **The rift arms are almost invisible.** The code only sends a couple of purple dots a tick to the hand. Andy has asked for a new look (2026-12-31): with a weapon out, the off hand turns to void and swallows the blow; with a shield, a portal opens on its face where the blow would land. Until that's in, use the sword parry (F in Close stance, just before the blow), which throws sparks.
+4. **The Arsenal's Close stance specials** (blade spin, Sunfang throw, relic arts) have no key since the combat rebuild. They're coming back through `Picklists/Dante-Arsenal pick-list.md`. Don't plan shots with them until that's built.
+5. **Last hits**: I haven't seen the Lord die in any take yet, so the end of the fight isn't staged.
+
+## On the Steam Deck
+
+Andy says films can be recorded there too (2026-12-31). **Nobody has done it yet, and nothing below has been tried.** I only looked at the Deck over ssh; how to get in is in [[Deck server handoff]].
+
+What's there: 14 GB of memory (9 GB free when I looked, no server running), ffmpeg, python3 and git, and the Prism launcher as a Flatpak. No `java` on the path. **Only 20 GB of disk was free, 98% full**; the film copy alone is 5.6 GB, so check first and ask Andy before clearing anything.
+
+**Never film while the server runs**: both want most of the memory. Ask Andy before stopping the server.
+
+What has to change, because the tool was written for Windows:
+
+| File | Tied to Windows by |
+|---|---|
+| `rig/launch.py` | the Prism path, `java.exe`, `;` between libraries (Linux wants `:`), the `windows` native libraries, and the memory and running-build checks (`windll`, `powershell`, `tasklist`) |
+| `rig/src/rig/Rig.java` | records with `h264_nvenc`, which needs an NVIDIA card. The Deck's is AMD: try `h264_vaapi`, or `libx264`, which needs no card but slows the game. Then run `build.sh` |
+| `rig/cls.sh`, `rig/build.sh` | paths, `;` between libraries, the compiler's folder. Needs JDK 25 |
+| `go.sh`, `join.sh`, `take.sh`, `turn.sh`, `sheet.sh`, `env.sh` | `/c/Users/toopo/...` paths |
+
+Copy over `rig/`, `retaking/`, `LESSONS.md` and `game/` (mods, config, `saves/film1`, shaders, options). Copy it by network or drive, **never through the repo**. Get Minecraft's own files from Prism on the Deck. If something has to be downloaded, ask Andy.
+
+Try it in this order: the game starts and joins `film1`; one still; ten seconds of film without shaders; then with them. If shaders are too slow, use a lower `/tick rate` and speed the film up by the same amount: rate 5 played at 4x is still real speed. Write down here what worked.
+
+`turn.sh` only knows about its own computer. The PC and the Deck can each run one game at the same time, but keep to one king per agent.
+
+## Working side by side
+
+- Pick one king and tell Andy which. Use your scene's name in `turn.sh` and on every file: `Fight<King>.java`, `take-<king>.sh`, `<king>1.mp4`.
+- Shared, so change with care: `Rig.java`, `Clear.java`, `cls.sh`, `game/mods/`. Changing the mods affects everybody's takes.
+- `game/mods/jaymos-powers-0.41.65.jar` is my own build with the gun crash fix (PR https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4580). Without it, the game crashes when a TaCZ gun is in hand.
+- Keep your turn short: one take, then look at it with the game given back.
+- Andy watches the game window while you film and sends notes as they come. Add them to `LESSONS.md` so the next agent has them.
