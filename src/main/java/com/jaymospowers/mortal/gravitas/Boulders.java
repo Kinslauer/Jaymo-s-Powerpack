@@ -35,9 +35,11 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Boulders {
 	static final int BLOCKS = 8;
-	/** How near the ground has to be, and the ticks it takes to come up overhead. */
+	/** How near the ground has to be. */
 	static final double NEAR = 4.5;
-	static final int LIFT = 12;
+	/** The ticks it takes to come up overhead, and how far ahead of the body's middle the hands have it. */
+	static final int LIFT = BlockCluster.LIFT;
+	private static final double AHEAD = 0.12;
 	/** Its harm (times {@link GravitasActs#BASE}) at full strength, how fast it leaves the hands at the least and the most. */
 	static final float HARM = 1.5F;
 	static final double SLOW = 1.2, FAST = 2.1;
@@ -115,6 +117,7 @@ public final class Boulders {
 			return false;
 		}
 		chunk.script(true, true);
+		chunk.setAttached(BlockCluster.ALOFT, new BlockCluster.Aloft(player.getId(), player.getYRot(), level.getGameTime()));
 		HELD.put(player.getUUID(), new Held(chunk.getId(), level.getGameTime()));
 		Hands.set(player, Hands.BOULDER);
 		Vec3 from = Vec3.atCenterOf(at);
@@ -124,7 +127,7 @@ public final class Boulders {
 		return true;
 	}
 
-	/** Every tick: up overhead, and there until it's thrown. */
+	/** Every tick: up overhead on both palms, and there until it's thrown. */
 	private static void hold(ServerPlayer player, Held held) {
 		BlockCluster chunk = chunk(player);
 		if (chunk == null) {
@@ -139,8 +142,8 @@ public final class Boulders {
 		}
 		double up = Math.min(1.0, (player.level().getGameTime() - held.since()) / (double)LIFT);
 		up = up * up * (3.0 - 2.0 * up);
-		// (a little ahead of the head, so its underside is in your own view)
-		Vec3 over = player.position().add(0.0, player.getBbHeight() + 0.55, 0.0).add(GravitasActs.forward(player).scale(0.45));
+		// (what each client draws on the hands it sees: BlockClusterRenderer)
+		Vec3 over = player.position().add(0.0, BlockCluster.aloft(player, BlockCluster.bounds(chunk.pieces()).getYsize()), 0.0).add(GravitasActs.forward(player).scale(AHEAD));
 		Vec3 to = chunk.position().lerp(over, up < 1.0 ? 0.2 + 0.6 * up : 1.0);
 		chunk.setPos(to.x, to.y, to.z);
 		chunk.setDeltaMovement(Vec3.ZERO);

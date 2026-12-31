@@ -99,6 +99,7 @@
 			"com.jaymospowers.ground.KindlingTests",
 			"com.jaymospowers.core.RestedTests",
 			"com.jaymospowers.mortal.gravitas.GravitasSlotTests",
+			"com.jaymospowers.mortal.gravitas.BouldersTests",
 			"com.jaymospowers.mortal.gravitas.ChargedPunchTests",
 			"com.jaymospowers.mortal.gravitas.SuperJumpTests",
 			"com.jaymospowers.mortal.gravitas.FeatsTests",
