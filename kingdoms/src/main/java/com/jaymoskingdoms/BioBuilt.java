@@ -80,7 +80,7 @@ public final class BioBuilt {
 	/** (0.7.313) The tag a Bio-built player carries for their form ({@code _0} to {@code _2}), read by Jaymo's Powers. */
 	public static final String FORM_TAG = "jaymoskingdoms_bio_form_";
 	/**
-	 * (0.7.363) The tag for their palette (by variant: 0 the first look, 1 Brassbound, 2 Opaline). With the form's, it
+	 * (0.7.363) The tag for their palette (by variant: stable indices shared with the renderer). With the form's, it
 	 * goes with them onto their corpse (Kitchen keeps a dead player's {@code jaymoskingdoms_bio_} tags), so the body keeps
 	 * the form they died in.
 	 */
@@ -187,6 +187,19 @@ public final class BioBuilt {
 		return Mth.clamp(entity.getAttachedOrElse(FORM, 0), 0, FORM_AT.length - 1);
 	}
 
+	// Saved in corpse tags. Keep the old palette indices stable.
+	public static final int HEARTHWOVEN = 3, DREADPLATE = 4, PALETTE_COUNT = 5;
+
+	public static int palette(net.minecraft.world.entity.Entity entity) {
+		return switch (HeritageVariants.of(entity)) {
+			case BRASSBOUND -> 1;
+			case OPALINE -> 2;
+			case HEARTHWOVEN -> HEARTHWOVEN;
+			case DREADPLATE -> DREADPLATE;
+			case null, default -> 0;
+		};
+	}
+
 	/** The form that {@code worth} has earned. */
 	static int formFor(int worth) {
 		int form = 0;
@@ -211,7 +224,8 @@ public final class BioBuilt {
 		Skills.modifier(player, Attributes.ATTACK_DAMAGE, "heritage_bio_damage", bio ? DAMAGE[form] * Heritage.grow(player) : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 		Skills.modifier(player, Attributes.ARMOR, "heritage_bio_armor", bio ? ARMOR[form] : 0.0, AttributeModifier.Operation.ADD_VALUE);
 		Skills.modifier(player, Attributes.KNOCKBACK_RESISTANCE, "heritage_bio_knock", bio ? KNOCK[form] : 0.0, AttributeModifier.Operation.ADD_VALUE);
-		Skills.modifier(player, Attributes.SCALE, "heritage_bio_scale", bio ? SIZE[form] : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+		int palette = bio ? palette(player) : 0;
+		Skills.modifier(player, Attributes.SCALE, "heritage_bio_scale", bio && palette != HEARTHWOVEN ? SIZE[form] : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 		for (int i = 0; i < FORM_AT.length; i++) {
 			if (bio && i == form) {
 				player.addTag(FORM_TAG + i);
@@ -219,9 +233,7 @@ public final class BioBuilt {
 				player.removeTag(FORM_TAG + i);
 			}
 		}
-		HeritageVariants.Variant variant = bio ? HeritageVariants.of(player) : null;
-		int palette = variant == HeritageVariants.Variant.BRASSBOUND ? 1 : variant == HeritageVariants.Variant.OPALINE ? 2 : 0;
-		for (int i = 0; i < 3; i++) {
+		for (int i = 0; i < PALETTE_COUNT; i++) {
 			if (bio && i == palette) {
 				player.addTag(PALETTE_TAG + i);
 			} else {

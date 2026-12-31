@@ -3,7 +3,6 @@ package com.jaymoskingdoms.client;
 import com.jaymoskingdoms.BioBuilt;
 import com.jaymoskingdoms.Heritage;
 import com.jaymoskingdoms.HeritageHold;
-import com.jaymoskingdoms.HeritageVariants;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
@@ -60,7 +59,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class BioForms {
 	/** The palettes, by variant: the first look, the Brassbound, the Opaline. */
-	static final String[] PALETTES = {"seamed", "brassbound", "opaline"};
+	static final String[] PALETTES = {"seamed", "brassbound", "opaline", "hearthwoven", "dreadplate"};
 	/** The second form's bulk (body and arms, wide and deep) and how far out its arms sit (model pixels). */
 	static final float BULK = 1.14F, BULK_SHOULDER = 0.98F;
 	/** The first form's hunch: the head forward and down (pixels), the arms forward (pixels) and swung forward (radians). */
@@ -90,6 +89,14 @@ public final class BioForms {
 				44, 11, new int[][] {{0, 20}, {10, 20}}),
 			new Tail(3.1F, 3.4F, 0.94F, 0.09F, new float[] {-0.58F, 0.18F, 0.27F, 0.32F, 0.35F, 0.4F, 0.43F},
 				40, 21, new int[][] {{54, 21}, {0, 29}}),
+			null
+		},
+		{null, null, null}, // Hearthwoven only unfurls its tail to feed.
+		{
+			new Tail(2.6F, 2.5F, 0.93F, 0.08F, new float[] {-0.75F, -0.1F, 0.1F, 0.25F, 0.3F, 0.32F, 0.33F, 0.36F},
+				0, 27, new int[][] {{14, 27}, {24, 27}}),
+			new Tail(3.2F, 3.6F, 0.94F, 0.07F, new float[] {-0.4F, 0.12F, 0.22F, 0.35F, 0.4F, 0.46F, 0.48F},
+				42, 39, new int[][] {{0, 46}, {10, 46}}),
 			null
 		}
 	};
@@ -240,7 +247,61 @@ public final class BioForms {
 			part(2, Attach.LEFT_ARM, "larm_collar", null, 1.0F, -2.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(18, 11, -2.5F, -1.0F, -2.5F, 5.0F, 2.0F, 5.0F)),
 			part(2, Attach.LEFT_ARM, "larm_blade", null, 3.0F, 9.0F, 0.0F, -0.24F, 0.0F, 0.37F, box(38, 11, -0.5F, -5.0F, -0.5F, 1.0F, 5.0F, 1.0F), box(42, 11, -0.5F, -7.0F, -0.5F, 1.0F, 2.0F, 1.0F)),
 	};
-	private static final Part[][] DESIGNS = {PARTS, BRASSBOUND, OPALINE};
+	private static final Part[] HEARTHWOVEN = {
+			part(0, Attach.HEAD, "temple", null, -4.0F, -4.0F, -2.0F, 0.0F, 0.0F, 0.0F, box(0, 0, -0.7F, -2.0F, -1.0F, 1.0F, 4.0F, 3.0F)),
+			part(0, Attach.RIGHT_ARM, "socket", null, -1.0F, -2.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(8, 0, -2.5F, -0.6F, -2.5F, 5.0F, 3.0F, 5.0F)),
+			part(0, Attach.BODY, "vertebrae", null, 0.0F, 1.0F, 2.0F, 0.0F, 0.0F, 0.0F, box(28, 0, -1.0F, 0.0F, 0.0F, 2.0F, 8.0F, 1.0F)),
+			part(0, Attach.RIGHT_ARM, "cuff", null, -1.0F, 5.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(34, 0, -2.5F, 0.0F, -2.5F, 5.0F, 2.0F, 5.0F)),
+			part(1, Attach.RIGHT_ARM, "cuff", null, -1.0F, 5.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(0, 0, -2.5F, 0.0F, -2.5F, 5.0F, 2.0F, 5.0F)),
+	};
+	private static final Part[] DREADPLATE = {
+			part(0, Attach.RIGHT_ARM, "rarm_fist", null, -1.0F, 4.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(0, 0, -2.5F, 0.0F, -2.5F, 5.0F, 6.0F, 5.0F)),
+			part(0, Attach.LEFT_ARM, "larm_fist", null, 1.0F, 4.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(20, 0, -2.5F, 0.0F, -2.5F, 5.0F, 6.0F, 5.0F)),
+			part(0, Attach.BODY, "reactor", null, 0.0F, 1.0F, 2.0F, 0.0F, 0.0F, 0.0F, box(40, 0, -2.0F, 0.0F, 0.0F, 4.0F, 8.0F, 2.0F)),
+			part(0, Attach.BODY, "gorget", null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(0, 11, -4.5F, -0.6F, -3.0F, 9.0F, 2.0F, 6.0F)),
+			part(0, Attach.HEAD, "rarm_cheek", null, -4.0F, -3.0F, -2.0F, 0.0F, 0.0F, -0.12F, box(30, 11, -0.5F, -1.5F, -2.3F, 1.0F, 4.0F, 4.0F)),
+			part(0, Attach.RIGHT_ARM, "rarm_cap", null, -1.0F, -2.0F, 0.0F, 0.0F, 0.0F, -0.13F, box(40, 11, -2.5F, -0.5F, -2.5F, 5.0F, 3.0F, 5.0F)),
+			part(0, Attach.HEAD, "larm_cheek", null, 4.0F, -3.0F, -2.0F, 0.0F, 0.0F, 0.12F, box(0, 19, -0.5F, -1.5F, -2.3F, 1.0F, 4.0F, 4.0F)),
+			part(0, Attach.LEFT_ARM, "larm_cap", null, 1.0F, -2.0F, 0.0F, 0.0F, 0.0F, 0.13F, box(10, 19, -2.5F, -0.5F, -2.5F, 5.0F, 3.0F, 5.0F)),
+			part(0, Attach.RIGHT_LEG, "rleg_greave", null, 0.0F, 5.0F, -2.0F, 0.0F, 0.0F, 0.0F, box(30, 19, -2.0F, 0.0F, -0.8F, 4.0F, 6.0F, 1.0F)),
+			part(0, Attach.LEFT_LEG, "lleg_greave", null, 0.0F, 5.0F, -2.0F, 0.0F, 0.0F, 0.0F, box(40, 19, -2.0F, 0.0F, -0.8F, 4.0F, 6.0F, 1.0F)),
+			part(0, Attach.BODY, "keel", null, 0.0F, 2.0F, -2.0F, 0.0F, 0.0F, 0.0F, box(50, 19, -2.0F, 0.0F, -1.0F, 4.0F, 5.0F, 1.0F)),
+			// tail segment uv 0,27; stinger [(14, 27), (24, 27)]
+			part(1, Attach.RIGHT_ARM, "rarm_fist", null, -1.0F, 4.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(0, 0, -2.5F, 0.0F, -2.5F, 5.0F, 6.0F, 5.0F)),
+			part(1, Attach.LEFT_ARM, "larm_fist", null, 1.0F, 4.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(20, 0, -2.5F, 0.0F, -2.5F, 5.0F, 6.0F, 5.0F)),
+			part(1, Attach.BODY, "reactor", null, 0.0F, 1.0F, 2.0F, 0.0F, 0.0F, 0.0F, box(40, 0, -2.0F, 0.0F, 0.0F, 4.0F, 8.0F, 2.0F)),
+			part(1, Attach.RIGHT_ARM, "rarm_wall", null, -1.0F, -2.0F, 0.0F, 0.0F, 0.0F, -0.18F, box(0, 11, -3.5F, -1.5F, -3.0F, 7.0F, 4.0F, 6.0F), box(26, 11, -2.5F, -3.5F, -2.5F, 5.0F, 2.0F, 5.0F)),
+			part(1, Attach.BODY, "rarm_vent", null, -3.0F, 2.0F, 3.0F, -0.25F, 0.0F, -0.2F, box(46, 11, -1.0F, -5.0F, 0.0F, 2.0F, 7.0F, 3.0F)),
+			part(1, Attach.LEFT_ARM, "larm_wall", null, 1.0F, -2.0F, 0.0F, 0.0F, 0.0F, 0.18F, box(0, 21, -3.5F, -1.5F, -3.0F, 7.0F, 4.0F, 6.0F), box(26, 21, -2.5F, -3.5F, -2.5F, 5.0F, 2.0F, 5.0F)),
+			part(1, Attach.BODY, "larm_vent", null, 3.0F, 2.0F, 3.0F, -0.25F, 0.0F, 0.2F, box(46, 21, -1.0F, -5.0F, 0.0F, 2.0F, 7.0F, 3.0F)),
+			part(1, Attach.BODY, "gorget", null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(0, 31, -4.5F, -0.6F, -3.0F, 9.0F, 2.0F, 6.0F)),
+			part(1, Attach.HEAD, "rarm_cheek", null, -4.0F, -3.0F, -2.0F, 0.0F, 0.0F, -0.12F, box(30, 31, -0.5F, -1.5F, -2.3F, 1.0F, 4.0F, 4.0F)),
+			part(1, Attach.HEAD, "larm_cheek", null, 4.0F, -3.0F, -2.0F, 0.0F, 0.0F, 0.12F, box(40, 31, -0.5F, -1.5F, -2.3F, 1.0F, 4.0F, 4.0F)),
+			part(1, Attach.RIGHT_LEG, "rleg_greave", null, 0.0F, 5.0F, -2.0F, 0.0F, 0.0F, 0.0F, box(50, 31, -2.0F, 0.0F, -0.8F, 4.0F, 6.0F, 1.0F)),
+			part(1, Attach.LEFT_LEG, "lleg_greave", null, 0.0F, 5.0F, -2.0F, 0.0F, 0.0F, 0.0F, box(0, 39, -2.0F, 0.0F, -0.8F, 4.0F, 6.0F, 1.0F)),
+			part(1, Attach.BODY, "keel", null, 0.0F, 2.0F, -2.0F, 0.0F, 0.0F, 0.0F, box(10, 39, -2.0F, 0.0F, -1.0F, 4.0F, 5.0F, 1.0F)),
+			part(1, Attach.HEAD, "bastion", null, 0.0F, -6.0F, -4.0F, 0.0F, 0.0F, 0.0F, box(20, 39, -4.5F, -1.0F, -1.0F, 9.0F, 2.0F, 2.0F)),
+			// tail segment uv 42,39; stinger [(0, 46), (10, 46)]
+			part(2, Attach.BODY, "rarm_train", null, -2.3F, 1.0F, 4.3F, 0.19F, 0.0F, 0.13F, box(0, 0, -2.0F, 0.0F, 0.0F, 4.0F, 17.0F, 1.0F)),
+			part(2, Attach.BODY, "larm_train", null, 2.3F, 1.0F, 4.3F, 0.19F, 0.0F, -0.13F, box(10, 0, -2.0F, 0.0F, 0.0F, 4.0F, 17.0F, 1.0F)),
+			part(2, Attach.BODY, "rarm_tasset", null, -3.7F, 9.0F, 0.0F, 0.0F, 0.0F, 0.18F, box(20, 0, -0.5F, 0.0F, -2.5F, 1.0F, 8.0F, 5.0F)),
+			part(2, Attach.BODY, "larm_tasset", null, 3.7F, 9.0F, 0.0F, 0.0F, 0.0F, -0.18F, box(32, 0, -0.5F, 0.0F, -2.5F, 1.0F, 8.0F, 5.0F)),
+			part(2, Attach.RIGHT_ARM, "rarm_fist", null, -1.0F, 4.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(44, 0, -2.5F, 0.0F, -2.5F, 5.0F, 6.0F, 5.0F)),
+			part(2, Attach.LEFT_ARM, "larm_fist", null, 1.0F, 4.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(0, 18, -2.5F, 0.0F, -2.5F, 5.0F, 6.0F, 5.0F)),
+			part(2, Attach.BODY, "reactor", null, 0.0F, 1.0F, 2.0F, 0.0F, 0.0F, 0.0F, box(20, 18, -2.0F, 0.0F, 0.0F, 4.0F, 8.0F, 2.0F)),
+			part(2, Attach.HEAD, "rarm_crest", null, -3.8F, -6.0F, 2.0F, -0.38F, 0.0F, -0.22F, box(32, 18, -0.5F, -5.0F, -1.5F, 1.0F, 6.0F, 3.0F)),
+			part(2, Attach.RIGHT_ARM, "rarm_mantle", null, -1.0F, -2.0F, 0.0F, 0.0F, 0.0F, -0.29F, box(40, 18, -3.0F, -1.0F, -3.0F, 6.0F, 3.0F, 6.0F), box(0, 29, -3.5F, -2.0F, -3.0F, 7.0F, 1.0F, 6.0F)),
+			part(2, Attach.HEAD, "larm_crest", null, 3.8F, -6.0F, 2.0F, -0.38F, 0.0F, 0.22F, box(26, 29, -0.5F, -5.0F, -1.5F, 1.0F, 6.0F, 3.0F)),
+			part(2, Attach.LEFT_ARM, "larm_mantle", null, 1.0F, -2.0F, 0.0F, 0.0F, 0.0F, 0.29F, box(34, 29, -3.0F, -1.0F, -3.0F, 6.0F, 3.0F, 6.0F), box(0, 38, -3.5F, -2.0F, -3.0F, 7.0F, 1.0F, 6.0F)),
+			part(2, Attach.BODY, "gorget", null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(26, 38, -4.5F, -0.6F, -3.0F, 9.0F, 2.0F, 6.0F)),
+			part(2, Attach.HEAD, "rarm_cheek", null, -4.0F, -3.0F, -2.0F, 0.0F, 0.0F, -0.12F, box(0, 46, -0.5F, -1.5F, -2.3F, 1.0F, 4.0F, 4.0F)),
+			part(2, Attach.HEAD, "larm_cheek", null, 4.0F, -3.0F, -2.0F, 0.0F, 0.0F, 0.12F, box(10, 46, -0.5F, -1.5F, -2.3F, 1.0F, 4.0F, 4.0F)),
+			part(2, Attach.RIGHT_LEG, "rleg_greave", null, 0.0F, 5.0F, -2.0F, 0.0F, 0.0F, 0.0F, box(20, 46, -2.0F, 0.0F, -0.8F, 4.0F, 6.0F, 1.0F)),
+			part(2, Attach.LEFT_LEG, "lleg_greave", null, 0.0F, 5.0F, -2.0F, 0.0F, 0.0F, 0.0F, box(30, 46, -2.0F, 0.0F, -0.8F, 4.0F, 6.0F, 1.0F)),
+			part(2, Attach.BODY, "keel", null, 0.0F, 2.0F, -2.0F, 0.0F, 0.0F, 0.0F, box(40, 46, -2.0F, 0.0F, -1.0F, 4.0F, 5.0F, 1.0F)),
+			part(2, Attach.HEAD, "seal", null, 0.0F, -7.0F, -4.0F, 0.0F, 0.0F, 0.0F, box(50, 46, -1.0F, -2.0F, -0.7F, 2.0F, 3.0F, 1.0F)),
+	};
+	private static final Part[][] DESIGNS = {PARTS, BRASSBOUND, OPALINE, HEARTHWOVEN, DREADPLATE};
 
 	/** Per palette, form and bone: its parts, baked (null: none on that bone). */
 	private static final List<Map<Attach, ModelPart>> BAKED = new ArrayList<>();
@@ -263,8 +324,14 @@ public final class BioForms {
 
 	/** {@code entity}'s palette: by its variant. */
 	static int palette(@Nullable Entity entity) {
-		HeritageVariants.Variant variant = entity == null ? null : HeritageVariants.of(entity);
-		return variant == HeritageVariants.Variant.BRASSBOUND ? 1 : variant == HeritageVariants.Variant.OPALINE ? 2 : 0;
+		return entity == null ? 0 : BioBuilt.palette(entity);
+	}
+
+	/** Hearthwoven grows over the player's own face and clothes. */
+	public static boolean replacesSkin(LivingEntityRenderState state, @Nullable Entity source) {
+		Shape shape = state.getData(KEY);
+		return shape != null ? shape.palette() != BioBuilt.HEARTHWOVEN
+			: source instanceof Player && bio(source) && palette(source) != BioBuilt.HEARTHWOVEN;
 	}
 
 	/** Render-state extraction (after {@link HeritageLooks#extract}): a Bio-built player's form, and their wear hidden under it. */
@@ -272,15 +339,26 @@ public final class BioForms {
 		if (!(entity instanceof Player)) {
 			// (0.7.363) a Bio-built player's corpse: MCA's villager look of them, wearing the tags they died with (Kitchen
 			// puts them on it while it's taken), keeps the form and palette they died in
-			Shape dead = fromTags(entity);
-			state.setData(KEY, dead);
+			// Living villagers also carry heritage tags. Their synced design and form take priority.
+			if (bio(entity)) {
+				int palette = palette(entity);
+				if (palette == BioBuilt.HEARTHWOVEN || palette == BioBuilt.DREADPLATE) {
+					state.setData(KEY, new Shape(BioBuilt.form(entity), palette, false));
+					return;
+				}
+			}
+			state.setData(KEY, fromTags(entity));
 			return;
 		}
 		if (!bio(entity)) {
 			state.setData(KEY, null);
 			return;
 		}
-		state.setData(KEY, new Shape(BioBuilt.form(entity), palette(entity), entity.hasAttached(HeritageHold.ABSORBING)));
+		int palette = palette(entity);
+		state.setData(KEY, new Shape(BioBuilt.form(entity), palette, entity.hasAttached(HeritageHold.ABSORBING)));
+		if (palette == BioBuilt.HEARTHWOVEN) {
+			return;
+		}
 		state.setData(STRIKE, TailStrikeLook.of(entity, state.ageInTicks));
 		if (state instanceof AvatarRenderState avatar) {
 			// (the form is the whole body: a skin's own hat, jacket and sleeves would stand out of it)
@@ -320,6 +398,17 @@ public final class BioForms {
 		}
 		Shape shape = living.getData(KEY);
 		if (shape == null) {
+			return;
+		}
+		if (shape.palette() == BioBuilt.HEARTHWOVEN) {
+			return;
+		}
+		if (shape.palette() == BioBuilt.DREADPLATE) {
+			switch (shape.form()) {
+				case 0 -> width(m, 1.06F, 1.04F, 1.04F, 0.32F);
+				case 1 -> width(m, 1.22F, 1.16F, 1.16F, 1.2F);
+				case 2 -> width(m, 1.12F, 1.08F, 1.08F, 0.72F);
+			}
 			return;
 		}
 		if (shape.form() == 0) {
@@ -375,6 +464,10 @@ public final class BioForms {
 		// tail are placed on the bones now, the body is posed again from the state when it's drawn later; a pose left over
 		// from another draw (the world's, or another player's: the model is shared) put the head, horns and bracers askew
 		// of the body. So the bones are posed from this state first, the same way the draw will pose them.
+		if (palette == BioBuilt.HEARTHWOVEN && form == 2) {
+			// Consume the heritage layer without drawing even the default eyes or seams.
+			return true;
+		}
 		ModelPoses.now(marks, state);
 		if (!bodyCovered) {
 			collector.order(1).submitModel(marks, state, poseStack, RenderTypes.entityCutout(texture(palette, form + "_skin")), light,
@@ -405,6 +498,9 @@ public final class BioForms {
 	/** The form's parts on {@code model}'s bones (a bud's too). */
 	static void parts(PoseStack poseStack, SubmitNodeCollector collector, int light, HumanoidModel<?> model, int form, int palette, boolean headCovered,
 		boolean bodyCovered) {
+		if (palette == BioBuilt.HEARTHWOVEN && form == 2) {
+			return;
+		}
 		Map<Attach, ModelPart> baked = baked(form, palette);
 		Identifier skin = texture(palette, form + "_parts"), glow = texture(palette, form + "_parts_glow");
 		for (Map.Entry<Attach, ModelPart> entry : baked.entrySet()) {
@@ -416,7 +512,9 @@ public final class BioForms {
 			poseStack.pushPose();
 			bone.translateAndRotate(poseStack);
 			collector.order(1).submitModelPart(entry.getValue(), poseStack, RenderTypes.entityCutout(skin), light, OverlayTexture.NO_OVERLAY, null, -1);
-			collector.order(2).submitModelPart(entry.getValue(), poseStack, RenderTypes.eyes(glow), light, OverlayTexture.NO_OVERLAY, null, -1);
+			if (palette != BioBuilt.HEARTHWOVEN && (palette != BioBuilt.DREADPLATE || attach == Attach.BODY)) {
+				collector.order(2).submitModelPart(entry.getValue(), poseStack, RenderTypes.eyes(glow), light, OverlayTexture.NO_OVERLAY, null, -1);
+			}
 			poseStack.popPose();
 		}
 	}
@@ -456,7 +554,7 @@ public final class BioForms {
 			poseStack.scale(tail.taper(), tail.taper(), tail.taper());
 		}
 		if (palette != 0 && form == 1) {
-			float radius = palette == 1 ? 1.9F : 2.7F;
+			float radius = palette == 2 ? 2.7F : 1.9F;
 			poseStack.scale(radius, radius, 1.6F);
 		}
 		collector.order(1).submitModelPart(stinger[index], poseStack, RenderTypes.entityCutout(skin), light, OverlayTexture.NO_OVERLAY, null, -1);

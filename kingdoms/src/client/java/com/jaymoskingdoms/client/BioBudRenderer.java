@@ -1,6 +1,9 @@
 package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.BioBud;
+import com.jaymoskingdoms.BioBuilt;
+import net.minecraft.client.player.AbstractClientPlayer;
+import org.jspecify.annotations.Nullable;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.UUID;
 import net.minecraft.client.model.HumanoidModel;
@@ -30,6 +33,7 @@ final class BioBudRenderer extends HumanoidMobRenderer<BioBud, BioBudRenderer.St
 
 	static final class State extends HumanoidRenderState {
 		int palette;
+		@Nullable Identifier makerSkin;
 	}
 
 	private BioBudRenderer(EntityRendererProvider.Context context) {
@@ -48,11 +52,16 @@ final class BioBudRenderer extends HumanoidMobRenderer<BioBud, BioBudRenderer.St
 		UUID maker = BioBud.maker(bud);
 		Player player = maker == null || bud.level() == null ? null : bud.level().getPlayerByUUID(maker);
 		state.palette = BioForms.palette(player);
+		state.makerSkin = state.palette == BioBuilt.HEARTHWOVEN && player instanceof AbstractClientPlayer owner
+			? owner.getSkin().body().texturePath() : null;
+		if (state.palette == BioBuilt.HEARTHWOVEN && state.makerSkin == null) {
+			state.palette = 0;
+		}
 	}
 
 	@Override
 	public Identifier getTextureLocation(State state) {
-		return BioForms.texture(state.palette, FORM + "_skin");
+		return state.makerSkin != null ? state.makerSkin : BioForms.texture(state.palette, FORM + "_skin");
 	}
 
 	/** The form's glow (nodes, beads, eyes) and its parts (horns, wings, stinger). */
@@ -63,7 +72,7 @@ final class BioBudRenderer extends HumanoidMobRenderer<BioBud, BioBudRenderer.St
 
 		@Override
 		public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, State state, float yRot, float xRot) {
-			if (state.isInvisible) {
+			if (state.isInvisible || state.makerSkin != null) {
 				return;
 			}
 			HumanoidModel<State> model = this.getParentModel();

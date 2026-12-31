@@ -258,7 +258,12 @@ public final class ZFighterFolk {
 		}
 		LivingEntity android = McaBridge.tagged(level, at, yaw, female, ANDROID_TAG);
 		if (android != null) {
-			VillagerHeritage.born(android, level.getRandom().nextFloat() < ANDROID_BIOBUILT ? Heritage.Kind.BIOBUILT : Heritage.Kind.EARTHLING, null);
+			boolean bio = level.getRandom().nextFloat() < ANDROID_BIOBUILT;
+			if (bio && level.dimension() == FutureLabels.FUTURE) {
+				// The field chassis only. The completed antagonist is not a patrol spawn.
+				HeritageVariants.set(android, HeritageVariants.Variant.DREADPLATE);
+			}
+			VillagerHeritage.born(android, bio ? Heritage.Kind.BIOBUILT : Heritage.Kind.EARTHLING, null);
 		}
 		return android;
 	}

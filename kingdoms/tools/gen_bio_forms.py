@@ -17,7 +17,7 @@ Writes textures/entity/heritage/bioform/<palette>_<form>_skin.png, _glow.png (th
 <palette>_<form>_parts.png, _parts_glow.png (the model parts) and <palette>_tail.png (the absorbing tail drawn in the
 world), and prints the parts table for client/BioForms.java. Everything is our own, drawn from plain ramps and noise.
 Run from the kingdoms folder:  python -I tools/gen_bio_forms.py
-Use --variants to rebuild only Brassbound and Opaline. Add --java to print their model tables.
+Use --variants to rebuild the non-Seamed designs. Add --java to print their model tables.
 """
 import math
 import os
@@ -414,7 +414,138 @@ SHINS = {
 }
 
 
+# Hearthwoven leaves the wearer's features visible through gaps in the graft.
+# Perfect uses the real skin and clothing, with no model or texture override.
+RAMPS.update({
+    "hearthwoven": dict(zip("dsmhvwab", (0x283137, 0x475654, 0x8B7362, 0xD6A777, 0x388F81, 0xF3DFB8, 0x7FF8D7, 0xF5B95C))),
+    "dreadplate": dict(zip("dsmhvwab", (0x111421, 0x262B40, 0x465570, 0x8195A9, 0x762F43, 0xC1D1D5, 0x78D9FF, 0xD9FAFF))),
+})
+MASKS["hearthwoven"] = (
+    ("mm......", "hsm.....", "vds.....", "saa.....", "hvds....", "msv.....", "ds......", ".m......"),
+    ("........", "........", "s.......", "a.......", "v.......", "........", "........", "........"))
+CHESTS["hearthwoven"] = (
+    ("sh....ms", "mvs..sm.", ".hdssd..", "..vabv..", "..shm...", ".md.....", "vs......", "s.......", "m.......", "........", "........", "........"),
+    ("m......s", ".s....m.", "..m..s..", "...bv...", "........", "........", "........", "........", "........", "........", "........", "........"))
+MASKS["dreadplate"] = (
+    ("shmmmmsd", "mmssmmms", "hmmssdsh", "dddaabbd", "ssmddsss", "msdssdsm", "dshmmhsd", "dsmssmsd"),
+    ("hmsddsmh", "smhmmhms", "msshhssm", "dsdaadsd", "daaddaad", "msmddmsm", "smdssdms", "dsmmmmsd"),
+    ("shmwwmhs", "mshmmhsm", "hmsddsmh", "daabbaad", "smdhhdms", "smdaadms", "dsmhhmsd", "ddsmmsdd"))
+CHESTS["dreadplate"] = (
+    ("hmsddsmh", "mhhmmhhm", "ssmhhmss", "dssabssd", "hmsaasmh", "smhmmhms", "dsmmmmsd", "mdssssdm", "smmddmms", "ddssssdd", "hmsvvsmh", "dsmmmmsd"),
+    ("smmddmms", "hhmssmhh", "msmhhmsm", "smhaahms", "dsabbasd", "msmaamsm", "hmsddsmh", "smhmmhms", "dsmmmmsd", "mvsddsvm", "hmmhhmmh", "dsmmmmsd"),
+    ("hmhddhmh", "wmshhsmw", "hmhaahmh", "mhabbahm", "shmaamhs", "dshaahsd", "msshhssm", "vhmddmhv", "dmhmmhmd", "dsmmmmsd", "hmswwsmh", "vdsmmsdv"))
+
+
+def late_skin(name, form):
+    woven = name == "hearthwoven"
+
+    def key(part, face, i, j, w, h):
+        if face == "front" and part in ("head", "body"):
+            return (MASKS if part == "head" else CHESTS)[name][form][j][i]
+        if woven:
+            if face in ("top", "bottom"):
+                return "."
+            if part == "head" and face == "right" and i >= 5:
+                return ("..smvs.." if form == 0 else "...m....")[j]
+            if part == "body" and face == "back" and i in (3, 4):
+                return ("svhvamsms..." if form == 0 else "mv..........")[j]
+            if part == "rarm" and (form == 0 or j in (7, 8)):
+                return ("mhvssdmhvsmm" if i in (0, 3) else "ssmdsdmavdhh")[j]
+            if form == 0 and part in ("larm", "rleg"):
+                return ".....smv...."[j]
+            return "."
+        if face in ("top", "bottom"):
+            return "s" if face == "bottom" else "h" if i == 0 or j == 0 else "m"
+        if part == "head":
+            return ("hmmdssms" if i in (1, 6) else "mssddsms")[j]
+        if part == "body":
+            if face == "back" and i in (3, 4):
+                return "dsamsamsasmd"[j]
+            return ("mhmsdmsmsvmd" if i in (0, w - 1) else "smssmssdsmsd")[j]
+        edge = i in (0, w - 1)
+        if part.endswith("arm"):
+            return ("mmsddsmhmsds" if edge else ("hmsvdshmamsd", "mhmsddmhhasd", "whmvsshmamhs")[form])[j]
+        return ("msssdsmmsdsd" if edge else ("shmsdhmsmsmd", "mmssmhhmmsmd", "hmmvdwhmhsmd")[form])[j]
+
+    def paint(*args):
+        k = key(*args)
+        if k != ".":
+            return shade(hexc(RAMPS[name][k]), 0.86 if args[1] in ("right", "back") else 1)
+
+    def glow(*args):
+        k = key(*args)
+        if k in "ab":
+            return hexc(RAMPS[name][k])
+
+    return paint, glow
+
+
+def late_parts(name, form):
+    parts = []
+
+    def add(bone, label, pivot, boxes, roll=0, pitch=0):
+        parts.append((bone, label, pivot, (pitch, 0, roll), boxes, None))
+
+    if name == "hearthwoven":
+        if form == 0:
+            add("head", "temple", (-4, -4, -2), [(1, 4, 3, -0.7, -2, -1, "graft")])
+            add("rarm", "socket", (-1, -2, 0), [(5, 3, 5, -2.5, -0.6, -2.5, "graft")])
+            add("body", "vertebrae", (0, 1, 2), [(2, 8, 1, -1, 0, 0, "graft")])
+        if form < 2:
+            add("rarm", "cuff", (-1, 5, 0), [(5, 2, 5, -2.5, 0, -2.5, "graft")])
+        return parts
+
+    add("body", "gorget", (0, 0, 0), [(9, 2, 6, -4.5, -0.6, -3, "rim")])
+    add("body", "keel", (0, 2, -2), [(4, 5, 1, -2, 0, -1, "core")])
+    add("body", "reactor", (0, 1, 2), [(4, 8, 2, -2, 0, 0, "core")])
+    for side, arm, leg in ((-1, "rarm", "rleg"), (1, "larm", "lleg")):
+        add("head", arm + "_cheek", (side * 4, -3, -2), [(1, 4, 4, -0.5, -1.5, -2.3, "plate")], side * 0.12)
+        add(arm, arm + "_fist", (side, 4, 0), [(5, 6, 5, -2.5, 0, -2.5, "plate")])
+        add(leg, leg + "_greave", (0, 5, -2), [(4, 6, 1, -2, 0, -0.8, "plate")])
+        if form == 0:
+            add(arm, arm + "_cap", (side, -2, 0), [(5, 3, 5, -2.5, -0.5, -2.5, "plate")], side * 0.13)
+        elif form == 1:
+            add(arm, arm + "_wall", (side, -2, 0), [(7, 4, 6, -3.5, -1.5, -3, "plate"),
+                (5, 2, 5, -2.5, -3.5, -2.5, "rim")], side * 0.18)
+            add("body", arm + "_vent", (side * 3, 2, 3), [(2, 7, 3, -1, -5, 0, "core")], side * 0.2, -0.25)
+        else:
+            add("head", arm + "_crest", (side * 3.8, -6, 2), [(1, 6, 3, -0.5, -5, -1.5, "rim")], side * 0.22, -0.38)
+            add(arm, arm + "_mantle", (side, -2, 0), [(6, 3, 6, -3, -1, -3, "plate"),
+                (7, 1, 6, -3.5, -2, -3, "rim")], side * 0.29)
+            add("body", arm + "_tasset", (side * 3.7, 9, 0), [(1, 8, 5, -0.5, 0, -2.5, "plate")], -side * 0.18)
+            add("body", arm + "_train", (side * 2.3, 1, 4.3), [(4, 17, 1, -2, 0, 0, "train")], -side * 0.13, 0.19)
+    if form == 1:
+        add("head", "bastion", (0, -6, -4), [(9, 2, 2, -4.5, -1, -1, "rim")])
+    if form == 2:
+        add("head", "seal", (0, -7, -4), [(2, 3, 1, -1, -2, -0.7, "rim")])
+    # Pack the tallest boxes first to keep the armour on one sheet.
+    return sorted(parts, key=lambda part: -max(b[1] + b[2] for b in part[4]))
+
+
+def late_color(name, paint, face, i, j, w, h):
+    if paint == "graft":
+        key = "h" if j == 0 else "v" if i == w // 2 else "s" if j == h - 1 else "m"
+    elif paint in ("sting", "tail"):
+        key = ("svmh" if name == "hearthwoven" else "dmas")[i % 4] if j else "s"
+    elif paint == "core":
+        key = "h" if j == 0 else "a" if i in (1, 2) and j % 3 != 0 else "d" if i in (1, 2) else "s"
+    elif paint == "train":
+        key = "v" if i == 0 or j >= h - 2 else "m" if i == w - 1 else "s" if j % 4 else "d"
+    elif paint == "rim":
+        key = "h" if not j else "s" if j == h - 1 else "m"
+    elif j == 0 or (i == 0 and j < h - 1):
+        key = "h"
+    elif j == h - 1 or i == w - 1:
+        key = "s"
+    else:
+        key = "v" if j == h - 2 else "m" if i + j < h else "s"
+    return shade(hexc(RAMPS[name][key]), 0.8 if face in ("right", "bottom") else 1)
+
+
+
 def variant_skin(name, form):
+    if name in ("hearthwoven", "dreadplate"):
+        return late_skin(name, form)
     brass = name == "brassbound"
 
     def material(part, face, i, j, w, h):
@@ -467,6 +598,8 @@ def variant_skin(name, form):
 
 
 def variant_parts(name, form):
+    if name in ("hearthwoven", "dreadplate"):
+        return late_parts(name, form)
     parts = []
 
     def add(bone, label, pivot, boxes, roll=0, pitch=0):
@@ -530,6 +663,8 @@ def variant_parts(name, form):
 
 
 def variant_color(name, paint, face, i, j, w, h):
+    if name in ("hearthwoven", "dreadplate"):
+        return late_color(name, paint, face, i, j, w, h)
     brass = name == "brassbound"
     key = "m"
     if paint == "spine" and face == "back":
@@ -731,7 +866,7 @@ def uv_faces(u, v, w, h, d):
 
 def build(pname, form):
     """The parts sheet and its layout (every box's texture offset) for one palette and form."""
-    p = pal(pname)
+    p = pal(pname) if pname == "seamed" else None
     sheet = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
     glow = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
     pack = Packer(64)
@@ -753,6 +888,8 @@ def build(pname, form):
                 for j in range(fh):
                     for i in range(fw):
                         sheet.putpixel((x0 + i, y0 + j), color(paint, face, i, j, fw, fh, k))
+                        if paint == "core" and sheet.getpixel((x0 + i, y0 + j)) == hexc(RAMPS[pname]["a"]):
+                            glow.putpixel((x0 + i, y0 + j), hexc(RAMPS[pname]["a"]))
                         if paint in ("gem", "lens") and face == "front":
                             glow.putpixel((x0 + i, y0 + j), sheet.getpixel((x0 + i, y0 + j)))
                         if paint == "spine" and face == "back" and j < 10:
@@ -760,7 +897,7 @@ def build(pname, form):
             k += 1
         layout.append((attach, name, pivot, rot, placed, parent))
     tail_uv = None
-    if form in TAILS:
+    if form in TAILS and pname != "hearthwoven":
         w, h, d = SEGMENT
         u, v = pack.place(w, h, d)
         tail_uv = (u, v)
@@ -769,7 +906,7 @@ def build(pname, form):
                 for i in range(fw):
                     sheet.putpixel((x0 + i, y0 + j), color("tail", face, i, j, fw, fh, 40))
     sting_uv = []
-    if form in TAILS:
+    if form in TAILS and pname != "hearthwoven":
         for (w, h, d, x, y, z) in STING:
             u, v = pack.place(w, h, d)
             sting_uv.append((u, v))
@@ -783,7 +920,7 @@ def build(pname, form):
 def tail_strip(pname):
     """The absorbing tail drawn in the world: 16 wide round it, 64 along it (body end at the top), the stinger's sheath
     from row 48 down."""
-    p = pal(pname)
+    p = pal(pname) if pname == "seamed" else None
     img = Image.new("RGBA", (16, 64), (0, 0, 0, 0))
     for j in range(64):
         for i in range(16):
@@ -836,10 +973,10 @@ def fx(v):
 def main():
     os.makedirs(OUT, exist_ok=True)
     tables = []
-    for pname in PALETTES:
+    for pname in ("seamed", *RAMPS):
         if "--variants" in sys.argv and pname == "seamed":
             continue
-        for form in range(3):
+        for form in range(2 if pname == "hearthwoven" else 3):
             fn, gfn = body_fn(pname, form) if pname == "seamed" else variant_skin(pname, form)
             skin, glow = paint_skin(fn, gfn)
             skin.save(os.path.join(OUT, "%s_%d_skin.png" % (pname, form)))

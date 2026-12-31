@@ -12,7 +12,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -44,7 +43,7 @@ abstract class McaBioFormLayerMixin {
 	 */
 	private static boolean jaymoskingdoms$bio(HumanoidRenderState state) {
 		if (state.getData(BioForms.KEY) != null) {
-			return true;
+			return BioForms.replacesSkin(state, null);
 		}
 		Minecraft minecraft = Minecraft.getInstance();
 		if (minecraft.level == null) {
@@ -52,7 +51,7 @@ abstract class McaBioFormLayerMixin {
 		}
 		try {
 			Entity entity = minecraft.level.getEntity(VillagerVisuals.require(state).entityId());
-			return entity instanceof Player && BioForms.bio(entity);
+			return BioForms.replacesSkin(state, entity);
 		} catch (RuntimeException e) {
 			// (no visuals on this state: not MCA's to draw)
 			return false;
