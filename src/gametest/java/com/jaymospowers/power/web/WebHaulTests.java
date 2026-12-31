@@ -37,6 +37,11 @@ public final class WebHaulTests {
 	private static Zombie zombie(final GameTestHelper helper, final Vec3 at) {
 		final Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, at, EntitySpawnReason.MOB_SUMMONED);
 		zombie.setBaby(false);
+		if (zombie.getVehicle() != null) {
+			// (now and then one spawns riding a chicken)
+			zombie.getVehicle().discard();
+			zombie.stopRiding();
+		}
 		return zombie;
 	}
 

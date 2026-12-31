@@ -184,6 +184,10 @@ public final class WebLead {
 		// (a ragdoll loses far less speed to the air than a mob on its feet)
 		double keep = KitchenCompat.limpMob(target) ? 0.98 : 0.91;
 		double carry = (1.0 - Math.pow(keep, ticks)) / (1.0 - keep);
+		if (target instanceof Player && target.onGround()) {
+			// (their own game moves them, and there they still stand: the ground's friction takes its share of the first tick)
+			carry = 1.0 + 0.6 * (carry - 1.0);
+		}
 		double vy = d.y / ticks + 0.08 * ticks * 0.5;
 		Vec3 vel = new Vec3(d.x / carry, vy, d.z / carry);
 		// (still counted as standing, it would lose nearly half its speed to the ground's friction in the first tick)
