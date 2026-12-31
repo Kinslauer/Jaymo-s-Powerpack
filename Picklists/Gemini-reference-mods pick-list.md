@@ -183,6 +183,85 @@ Now we can use theirs. Most of the creature pictures below show the mods’ real
   Notes:
 
 
+## New: Mohknee’s land; added 2026-12-31 and waiting for Andy (port, by permission; Feudal Chronicles)
+
+- [ ] **Fields of one flower** `S` ^fw-fields
+  Whole meadows of yellow, red or white, one colour to a field, and you can see them from the next hill.
+  For us: Mohknee already has a vale of red spider lilies. This gives it others. Suggested.
+  Notes:
+
+- [ ] **Bamboo woods that turn gold** `S` ^fw-goldbamboo
+  Tall bamboo under gold and orange leaves, with the path buried in them.
+  For us: Our bamboo is green, with a dark kind in the damp valleys. This would turn in autumn with the maples. Suggested.
+  Notes:
+
+- [ ] **Willows and wisteria by the water** `M` ^fw-willow
+  Great trees that trail their branches in slow rivers, blue-green willow and purple wisteria.
+  For us: We have wisteria hanging under leaves, but no tree of it, and no willows. Suggested.
+  Notes:
+
+- [ ] **Crystal caves** `M` ^fw-crystal
+  Deep caves hung with amethyst that lights the dark, over still pools.
+  For us: Alex’s Caves already puts strange caves under Mohknee, so I’d keep these rare and small. Suggested.
+  Notes:
+
+- [ ] **Old stones along the way** `S` ^fw-stones
+  Weathered gates, stone lanterns and mossy boulders, out where nobody lives any more.
+  For us: Today you mostly see gates and lanterns in villages. Suggested.
+  Notes:
+
+
+## New: places to find in Mohknee; added 2026-12-31 and waiting for Andy (port, by permission; Feudal Chronicles)
+
+- [ ] **The great stone teacher** `M` ^fw-statue
+  A seated figure eighty blocks tall, cut from the hill. You see him long before you reach him.
+  For us: We’d give him our own name, and one of the eight faiths to keep him. Suggested.
+  Notes:
+
+- [ ] **Roadside inns with a hot bath** `M` ^fw-inn
+  A warm two-storey inn a day’s walk from anywhere. Pay for a bed, and soak out back.
+  For us: The plan for Mohknee had these, and they never got built. The one bathhouse is all there is today. Suggested.
+  Notes:
+
+- [ ] **Lighthouses on the shore** `S` ^fw-lighthouse
+  A dark wooden tower with a lit top, so you can find land at the end of the crossing.
+  For us: This was in the plan too, and never got built. Suggested.
+  Notes:
+
+- [ ] **The fox and the frog** `S` ^fw-shrines
+  Two giant stone animals with little shrines at their feet, the fox in the woods and the frog in the marsh.
+  For us: Leave food at one and it might do you a small kindness. That part would be ours. Suggested.
+  Notes:
+
+- [ ] **A temple in the blossom** `M` ^fw-temple
+  A great hall, a tall pagoda and small houses behind one wall, with monks living in it.
+  For us: We have a lone pagoda and the monks. They’ve no temple this size. Suggested.
+  Notes:
+
+
+## New: bigger and stranger places; added 2026-12-31 and waiting for Andy (port, by permission; Feudal Chronicles)
+
+- [ ] **Houses nobody went back to** `M` ^fw-manor
+  Rotting farmhouses and a manor with moss through the roof, each with something left behind.
+  For us: Good places for the three heads and the woman you mustn’t look at to turn up. Suggested.
+  Notes:
+
+- [ ] **A whole court under the sea** `L` ^fw-seacourt
+  Pagodas, shrines and a sea dragon in green stone, all round the sunken palace.
+  For us: Today the palace stands alone on the seabed. The fish with a woman’s face would live here. Suggested.
+  Notes:
+
+- [ ] **A castle hung from the Nether’s roof** `L` ^fw-hangcastle
+  It hangs over the pale grove like a wasps’ nest, and the ogres live in it.
+  For us: This one isn’t in Mohknee. You picked an ogre keep for the pale grove in November, and it never got built. Suggested.
+  Notes:
+
+- [ ] **A white castle in the snow** `M` ^fw-snowcastle
+  Roof over roof on a white stone base, up in the cold hills.
+  For us: I’d leave it. Mohknee already has the high castle, the outlaw castle and the two clan forts. Not suggested.
+  Notes:
+
+
 ## Already ours
 
 - Falling through the same rift forever: The Void Arsenal’s Endless Fall.
