@@ -478,12 +478,25 @@ leads wherever the tale sends it, and its ending's `marks` remember it.
 `talk.talk`, `talk.greet`, `talk.name`, `live.drink`, `live.eat`, `live.heat`). `who` drills them in it meanwhile, one light
 blow at a time (`TrainingPartners.teach`). After `wait` seconds it goes on anyway, so nobody is stuck. (`LessonSteps.java`)
 
+### what it's all for: `aim`
+
+On a tale, or on any step (it holds until another says otherwise): one short line, 40 letters at most, shown over the step while
+the tale is followed. "Find out why the light went out", not what to do next.
+
 ### a night's watch: `"do": "vigil"`
 
 `{ "do": "vigil", "at": place, "radius": 12, "gap": 10, "when": "night", "lines": [ { "who": role, "say": ... } |
 { "say": ..., "sound": "minecraft:entity.wolf.growl" } ], "left": <then>, "then": ... }`. While the player keeps near
 the place at its hour the lines come one at a time: a cast member's as a speech bubble; the rest (what's seen and
 heard) as the tracker's line while the watch lasts and a line in the journal, with a sound if given. A line may have `if` and `mark`. Walking well away once it's begun goes `left`.
+
+**Played out round you** (`NightPlay.java`): a line may also have `play`, a list of moves (`TaleScenes`), done as it comes. Its
+own ones bring people and creatures on and take them off, and nothing is taken from the player meanwhile:
+`bring` (`as`, `kind` or `role`, `count`, `how`: `rise`, `walk` or `stand`, `at`, `ring`, `far`, `every`, `side`), `go`, `turn`,
+`sink`, `off`, `fell` (one strikes another dead), `guards` (whoever stands between them and it is struck, unless they carry a
+lantern: show it on something else first), `silence`, `hours` (the night runs on). They are `+as` in later moves (`+knight`, or
+`+knight1`), and `light` is the lit lantern nearest the watch's place: nothing begins until there is one. A line may have its own
+`gap`, and `"dawn": true` waits for the morning (or its `wait` seconds). If the game stops or everybody leaves, it begins again.
 
 ### following someone: `"do": "tail"`
 

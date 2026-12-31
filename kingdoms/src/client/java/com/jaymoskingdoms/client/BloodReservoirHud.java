@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.client;
 
+import com.jaymoskingdoms.client.hud.HudStyle;
 import com.jaymoskingdoms.Absorption;
 import com.jaymoskingdoms.Hemomancy;
 import com.jaymoskingdoms.JaymosKingdoms;
@@ -51,7 +52,7 @@ public final class BloodReservoirHud {
 		}
 		int x = graphics.guiWidth() / 2 + 91 + GAP, bottom = graphics.guiHeight() - 1;
 		int top = bottom - HEIGHT;
-		graphics.fill(x - 1, top - 1, x + WIDTH + 1, bottom + 1, 0xA0000000);
+		graphics.fill(x - 1, top - 1, x + WIDTH + 1, bottom + 1, HudStyle.PLATE);
 		int filled = Math.max(1, Math.round(HEIGHT * shown));
 		if (!blood) {
 			int rgb = Absorption.colour(Absorption.element(self));

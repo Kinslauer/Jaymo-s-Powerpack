@@ -445,7 +445,7 @@ public final class NightGifts {
 	/** (Blood) The open sun by day drains a full vampire's reserve ({@link VampireBlood}): under the open sky, not in rain. */
 	static boolean sunDrains(ServerPlayer player) {
 		ServerLevel level = player.level();
-		return level.dimension() == Level.OVERWORLD && !Vampires.night(level.getOverworldClockTime()) && !level.isRainingAt(player.blockPosition())
+		return level.dimension() == Level.OVERWORLD && !Vampires.about(level.getServer(), level.getOverworldClockTime()) && !level.isRainingAt(player.blockPosition())
 			&& level.canSeeSky(BlockPos.containing(player.getEyePosition()));
 	}
 

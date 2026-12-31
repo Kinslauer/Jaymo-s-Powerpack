@@ -1,0 +1,31 @@
+# The Reef King's nights
+
+Andy (2026-12-30), from his picks page "Reef King invasion picks" (Gemini's list from a comic story, ideas only; our own words, names and looks). He
+ticked all 25. It's all on top of the King, the black over our sky and the crown (`ReefKing`, `BlackShell`, `ShellNights`, `KingSeized`, `ReefCrown`).
+Reason only.
+
+**How much at once:** one more thing each night, and it gets worse the longer he's up there.
+
+Settled with it: whatever comes with his sky stops when the sky breaks; nobody he takes dies of it, animals and pets too; only near one of you, one at a
+time, to spare the Deck; no player commands, no discovery text; every one can be started by an operator with `/blackshell thing <name>`.
+
+His note on the star's host: "this can give a non solmeri their power and gravitas, and give a solmeri a new ultimate like Ea or the event horizon".
+
+## Patches
+
+1. **One thing more each night** (`ShellThings`), **light brings the drakes** (`ShellLight`), **he takes animals too** (`ShellBeasts`).
+2. **Ring a hole in the sky** (`ShellHoles`): by day, the bell of a town with a court wizard's ward (Kingdoms' `CreeperWard`) opens real daylight over it
+   till night. Op test: `/blackshell hole`.
+3. **Shadows of him** (`ShellShadow`; `ReefKing` runs their fight): from the third night. One move, a third of his strength, a little more each night. Beaten,
+   it shows where he'll come down (`LANDS`), and he comes there. Op test: `/blackshell thing shadow`.
+4. **Everyone you free weakens him** (`Taken#LOOSED`): 1.5% off his health each, 30% at most, for his next fight. A bell (three a ring) or lightning frees them with no
+   beating. For a day they still hear him, and left alone may be his again (`Taken#hears`).
+5. **Pull your symbiote back** (`KingTug`): after he tears it off you it hangs between you; blows and backing away pull it your way.
+6. **Wake the Living Blade** (`LivingBlade#drinks`, `#cut`): held up, it drinks down to half a heart; awake, a blow held to the full (`fight/Hold#FULLY`) throws a cut.
+7. **Ride a drake into a wall** (`DrakeReins`, `ReefDrake#REINED`): a web slinger landing on its back steers it. Lightning, four shocks close together, locks its wings.
+8. **The nest, the capsule and the hound** (`ShellNest`, `ReefCocoon`, `WhiteCapsule`, `PaleHound`): a mound of living black with townsfolk in cocoons; a capsule drawn off the white lets anybody through it for a minute; a ghost of a dog leads whoever has saved somebody to who's still held. Op tests: `/blackshell thing nest`, `/blackshell hound`, `/give @s jaymospowers:white_capsule`.
+9. **A harpoon with lightning in it** (Kingdoms' `whaling/Harpoon`): a storm harpoon lodges in a drake, holds it on its line and shocks it eight times. `/give @s jaymoskingdoms:storm_harpoon`.
+10. **Vampires come out at noon** (Kingdoms' `ShutSky`; `Vampires#about`): no sun, no hiding. The haunted castle's court offers its help for three hearts' worth of blood; three of them come whenever he or a shadow of him is near. Out in the sun as the sky breaks, they burn.
+11. **The star takes a host** (`StarHost`, `StarWeight`; Kingdoms' `GravitasPlayers#lend`): after five nights shut, a Star Piece dug out of the Reef's star and held up on the Overworld settles in whoever holds it, one at a time, till the sky breaks. Their blows burn, and free the taken in one. Without the blood they get the gold to the shoulder, its flight, all eight moves and All of It (the powers screen swaps the keys with their own power). A Solmeri gets the Weight of the Sun on Sneak + C. Op test: `/blackshell star`.
+12. **A sapling that grows into a house** (`HollowSapling`): from the third person you free, and every tenth after. Planted in open ground it lights at night, and by morning is a hollow oak with a door, a bed in a loft and a lamp. `/give @s jaymospowers:hollow_sapling`.
+13. **A splinter of raw magic** (`WildSplinter`): from the third night one may fall where his drakes come down. Squeezed, it gives more every ten seconds while it stays in that hand; let go it crumbles; held fifty seconds it tears up the ground. Op test: `/blackshell thing splinter`.

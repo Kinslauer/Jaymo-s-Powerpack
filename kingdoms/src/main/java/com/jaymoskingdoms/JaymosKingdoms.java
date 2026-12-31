@@ -518,6 +518,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		SelfDefence.register();
 		// (Andy, 2026-12-01) greeting, complimenting and antagonizing whoever the social lock holds, and the tension it makes
 		Hails.register();
+		// (Andy, 2026-12-31) whoever is hailed stops and faces you, and right click gets their attention
+		HailAttention.register();
 		HolsterCalm.register();
 		AnimalHails.register();
 		// (Andy, 2026-12-07) a remark made to you unasked waits for your answer before anyone moves on to something else
@@ -1053,6 +1055,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		JungleCities.register();
 		HighCitadels.register();
 		CastleCourts.register();
+		ShutSky.register();
 		CourtWitch.register();
 		PinkCastle.register();
 		// the far places: their people, the seven realms in them, the rulers' meeting, and the ways there
@@ -1357,6 +1360,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		ErrandsAfield.register();
 		BoardScenes.register();
 		TaleScenes.register();
+		NightPlay.register();
 		TaleBeats.register();
 		Glimpses.register();
 		// 0.7.61: villagers react to your deeds (fires put out, lives saved, captives brought home)

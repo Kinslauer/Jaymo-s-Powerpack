@@ -87,6 +87,8 @@ public final class BlackShell {
 		ServerTickEvents.END_SERVER_TICK.register(BlackShell::tick);
 		CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> ShellCommand.register(dispatcher));
 		ShellNights.register();
+		ShellThings.register();
+		ShellHoles.register();
 		KingSeized.register();
 		ReefCrown.register();
 	}
@@ -117,6 +119,11 @@ public final class BlackShell {
 	/** Whether nothing grows on {@code level} for want of a sun. */
 	public static boolean stunts(ServerLevel level) {
 		return level.dimension() == Level.OVERWORLD && level.hasAttached(SINCE) && over(level.getServer()) >= STOPS;
+	}
+
+	/** Whether nothing grows at {@code pos} for want of a sun: not where a hole's been rung in it ({@link ShellHoles}). */
+	public static boolean stunts(ServerLevel level, net.minecraft.core.BlockPos pos) {
+		return stunts(level) && !ShellHoles.over(level, Vec3.atCenterOf(pos));
 	}
 
 	public static boolean finished(MinecraftServer server) {
@@ -190,6 +197,7 @@ public final class BlackShell {
 			return;
 		}
 		ShellNights.ends(server);
+		com.jaymospowers.compat.KingdomsCompat.call("ShutSky", "broke", new Class<?>[] {ServerLevel.class}, null, home);
 		for (ServerPlayer player : home.players()) {
 			Vec3 at = player.position();
 			MagicFx.beam(home, at.add(0.0, 90.0, 0.0), at.add(0.0, 40.0, 0.0), 6.0F, 0xFFF0C8, 60);

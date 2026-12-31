@@ -244,7 +244,7 @@ public final class Dimmet {
 		return stack.is(Items.LAVA_BUCKET) || stack.getItem() instanceof BlockItem item && item.getBlock().defaultBlockState().getLightEmission() >= BRIGHT;
 	}
 
-	static boolean carries(Player player) {
+	public static boolean carries(Player player) {
 		return shines(player.getMainHandItem()) || shines(player.getOffhandItem()) || player.isOnFire();
 	}
 

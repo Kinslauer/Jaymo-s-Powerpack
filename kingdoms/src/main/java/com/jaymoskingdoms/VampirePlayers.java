@@ -282,6 +282,9 @@ public final class VampirePlayers {
 
 	static boolean sunlit(ServerPlayer player) {
 		ServerLevel level = player.level();
+		if (ShutSky.sunless(level, player.position())) {
+			return false;
+		}
 		// (an open umbrella in hand shades them, and wears)
 		return !level.isRainingAt(player.blockPosition()) && level.canSeeSky(BlockPos.containing(player.getEyePosition())) && !Parasols.shade(player);
 	}

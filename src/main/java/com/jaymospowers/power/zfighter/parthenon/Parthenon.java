@@ -264,8 +264,8 @@ public final class Parthenon {
 			return null;
 		}
 		// (as a falling world would hang over that world, clear of all the others: only its size and how far off are its own)
-		double gap = Mth.lerp((double) star.near(), FROM, GAP) + star.radius();
-		return Incursion.centre(new Incursion.State(star.world, 0, gap - new Incursion.State(star.world, 0, 0.0, 0.0, 0.0F, 0.0F).radius(), star.turn, 0.0F, 0.0F));
+		double gap = Mth.lerp((double) star.near(), FROM, GAP) + star.radius() - new Incursion.State(star.world, 0, 0.0, 0.0, 0.0F, 0.0F).radius();
+		return Incursion.centre(new Incursion.State(star.world, 0, gap, star.turn, 0.0F, 0.0F), gap);
 	}
 
 	/** The way to it in the sky of the world it holds (unit). */

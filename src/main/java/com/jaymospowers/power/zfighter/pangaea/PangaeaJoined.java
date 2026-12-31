@@ -44,6 +44,12 @@ record PangaeaJoined(int round, boolean on, long seed, int x, int z, List<World>
 		return joined != null && joined.on ? joined : null;
 	}
 
+	/** What holds from here on; home's ball in deep space is as wide as it makes it. */
+	private static void now(@Nullable PangaeaJoined joined) {
+		last = joined;
+		com.jaymospowers.power.zfighter.SpaceFlight.joined(joined != null && joined.on);
+	}
+
 	/** Whether this chunk of the Overworld is joined land, not the old. */
 	boolean remade(long chunk) {
 		return !this.kept.has(chunk);
@@ -75,12 +81,12 @@ record PangaeaJoined(int round, boolean on, long seed, int x, int z, List<World>
 		Path fresh = file.resolveSibling(FILE + "_new");
 		NbtIo.writeCompressed(tag, fresh);
 		Files.move(fresh, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
-		last = joined;
+		now(joined);
 	}
 
 	/** Reads what this world has, as its server starts. Without it the joined land would be read as the old: so if it can't be, the server stops. */
 	static void read(MinecraftServer server) {
-		last = null;
+		now(null);
 		Path file = file(server);
 		if (!Files.isRegularFile(file)) {
 			return;
@@ -98,15 +104,15 @@ record PangaeaJoined(int round, boolean on, long seed, int x, int z, List<World>
 					Arrays.stream(World.values()).filter(world -> world.name().equals(parts[0])).forEach(world -> landed.add(new PangaeaPlan.Landed(world, Integer.parseInt(parts[1]), Integer.parseInt(parts[2]))));
 				}
 			}
-			last = new PangaeaJoined(tag.getIntOr("round", 1), tag.getBooleanOr("on", false), tag.getLongOr("seed", 0L), tag.getIntOr("x", 0), tag.getIntOr("z", 0),
-				List.copyOf(worlds), new PangaeaKept(new LongOpenHashSet(tag.getLongArray("kept").orElseGet(() -> new long[0]))), List.copyOf(landed));
+			now(new PangaeaJoined(tag.getIntOr("round", 1), tag.getBooleanOr("on", false), tag.getLongOr("seed", 0L), tag.getIntOr("x", 0), tag.getIntOr("z", 0),
+				List.copyOf(worlds), new PangaeaKept(new LongOpenHashSet(tag.getLongArray("kept").orElseGet(() -> new long[0]))), List.copyOf(landed)));
 		} catch (IOException e) {
 			throw new IllegalStateException("This world's joined land (" + file + ") can't be read; a copy of the world from before is needed", e);
 		}
 	}
 
 	static void forget() {
-		last = null;
+		now(null);
 	}
 
 	private static Path file(MinecraftServer server) {

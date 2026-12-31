@@ -411,6 +411,9 @@ final class TalkScreen extends Screen {
 				// (Andy, 2026-12-09: "Esc or Leave always ends the talk at once") shut unanswered, the talk is over, even one
 				// this box was opened from: no waiting on a reply that isn't coming
 				DialogueCinematic.left();
+			} else {
+				// (Andy 2026-12-31) the talk left, the hail on them goes too (with MCA, DialogueCinematic#stop sees to it)
+				com.jaymoskingdoms.PowersCompat.letGoOfHail(this.ask.entityId());
 			}
 		} else if (this.turnedAt != 0L) {
 			AskHails.leftBox(this.ask.entityId());

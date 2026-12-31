@@ -96,10 +96,15 @@ public final class FightMode {
 		PayloadTypeRegistry.serverboundPlay().register(Mode.TYPE, Mode.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Ready.TYPE, Ready.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Mode.TYPE, (payload, context) -> {
+			boolean was = on(context.player());
 			if (payload.on() && FightModules.COMBAT_MODE) {
 				context.player().setAttached(MODE, true);
 			} else {
 				context.player().removeAttached(MODE);
+			}
+			if (was != on(context.player())) {
+				// (the guided first hour's first lesson at the ring: Kingdoms' LessonSteps)
+				com.jaymospowers.core.Lessons.did(context.player(), was ? "ready.off" : "ready.on");
 			}
 		});
 		AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) ->

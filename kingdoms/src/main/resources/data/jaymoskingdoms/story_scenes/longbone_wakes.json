@@ -1,0 +1,258 @@
+{
+  "speaker": "story.jaymoskingdoms.longbone_wakes.name.wendle",
+  "color": "E8B070",
+  "start": "open",
+  "marks": {
+    "here": {
+      "ahead": 1,
+      "side": 0,
+      "face": 0
+    },
+    "second": {
+      "ahead": -0.6,
+      "side": -1.6,
+      "face": 0
+    },
+    "drill": {
+      "ahead": 2,
+      "side": -4,
+      "face": 60
+    },
+    "book": {
+      "ahead": 1,
+      "side": 4,
+      "face": -70
+    },
+    "clock": {
+      "ahead": -1,
+      "side": 3,
+      "face": -20
+    },
+    "back": {
+      "ahead": -3,
+      "side": -4,
+      "face": 30
+    },
+    "hill": {
+      "ahead": 26,
+      "side": 0,
+      "up": 4
+    },
+    "behind": {
+      "ahead": -10,
+      "side": 3
+    },
+    "further": {
+      "ahead": -14,
+      "side": 4
+    },
+    "beside": {
+      "ahead": 17,
+      "side": 12
+    }
+  },
+  "cast": {
+    "you": {
+      "at": "here"
+    },
+    "ally": {
+      "at": "second",
+      "maybe": true
+    },
+    "wendle": {
+      "at": "drill",
+      "name": "story.jaymoskingdoms.longbone_wakes.name.wendle"
+    },
+    "lathe": {
+      "at": "clock",
+      "name": "story.jaymoskingdoms.longbone_wakes.name.lathe",
+      "female": true
+    },
+    "tatter": {
+      "at": "back",
+      "name": "story.jaymoskingdoms.longbone_wakes.name.tatter"
+    },
+    "kerrec": {
+      "at": "book",
+      "name": "story.jaymoskingdoms.longbone_wakes.name.kerrec",
+      "female": true
+    },
+    "eye": {
+      "type": "jaymospowers:longbone_eye",
+      "name": "story.jaymoskingdoms.longbone_wakes.name.eye",
+      "maybe": true
+    }
+  },
+  "nodes": {
+    "open": {
+      "play": [
+        {
+          "do": "shot",
+          "at_tick": 0,
+          "kind": "two",
+          "on": "wendle",
+          "with": "kerrec"
+        },
+        {
+          "do": "say",
+          "at_tick": 6,
+          "who": "wendle",
+          "line": "story.jaymoskingdoms.longbone_wakes.marrow",
+          "ticks": 56,
+          "gesture": "point"
+        },
+        {
+          "do": "shot",
+          "at_tick": 64,
+          "kind": "close",
+          "on": "lathe"
+        },
+        {
+          "do": "say",
+          "at_tick": 67,
+          "who": "lathe",
+          "line": "story.jaymoskingdoms.longbone_wakes.early",
+          "ticks": 48,
+          "still": true
+        },
+        {
+          "do": "shot",
+          "at_tick": 115,
+          "kind": "wide",
+          "on": "you",
+          "with": "wendle"
+        },
+        {
+          "do": "shake",
+          "at_tick": 115,
+          "strength": 1.8,
+          "ticks": 45
+        },
+        {
+          "do": "act",
+          "at_tick": 116,
+          "who": "wendle",
+          "pose": "stagger"
+        },
+        {
+          "do": "act",
+          "at_tick": 116,
+          "who": "tatter",
+          "pose": "stagger"
+        },
+        {
+          "do": "face",
+          "at_tick": 134,
+          "who": "tatter",
+          "at": "hill",
+          "ticks": 12
+        },
+        {
+          "do": "face",
+          "at_tick": 136,
+          "who": "you",
+          "at": "hill",
+          "ticks": 12
+        },
+        {
+          "do": "face",
+          "at_tick": 138,
+          "who": "ally",
+          "at": "hill",
+          "ticks": 12
+        },
+        {
+          "do": "face",
+          "at_tick": 140,
+          "who": "kerrec",
+          "at": "hill",
+          "ticks": 12
+        },
+        {
+          "do": "face",
+          "at_tick": 142,
+          "who": "lathe",
+          "at": "hill",
+          "ticks": 12
+        },
+        {
+          "do": "face",
+          "at_tick": 144,
+          "who": "wendle",
+          "at": "hill",
+          "ticks": 12
+        },
+        {
+          "do": "shot",
+          "at_tick": 148,
+          "kind": "path",
+          "on": "eye",
+          "through": [
+            "behind",
+            "further"
+          ],
+          "up": 1.2,
+          "up_to": 6.5,
+          "time": 110
+        },
+        {
+          "do": "shot",
+          "at_tick": 262,
+          "kind": "close",
+          "on": "kerrec"
+        },
+        {
+          "do": "say",
+          "at_tick": 264,
+          "who": "kerrec",
+          "line": "story.jaymoskingdoms.longbone_wakes.off",
+          "ticks": 44,
+          "still": true
+        },
+        {
+          "do": "shot",
+          "at_tick": 310,
+          "kind": "close",
+          "on": "wendle"
+        },
+        {
+          "do": "say",
+          "at_tick": 312,
+          "who": "wendle",
+          "line": "story.jaymoskingdoms.longbone_wakes.stopped",
+          "ticks": 52,
+          "still": true
+        },
+        {
+          "do": "shot",
+          "at_tick": 366,
+          "kind": "still",
+          "on": "you",
+          "from": "beside",
+          "up": 10.0
+        },
+        {
+          "do": "shot",
+          "at_tick": 430,
+          "kind": "eyes",
+          "on": "you",
+          "with": "eye"
+        },
+        {
+          "do": "say",
+          "at_tick": 444,
+          "who": "tatter",
+          "line": "story.jaymoskingdoms.longbone_wakes.knows",
+          "ticks": 52,
+          "still": true
+        },
+        {
+          "do": "pause",
+          "at_tick": 500,
+          "ticks": 16
+        }
+      ],
+      "end": true
+    }
+  }
+}

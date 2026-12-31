@@ -36,6 +36,9 @@ import org.jspecify.annotations.Nullable;
  * less than not at all (MCA hearts below zero), or one a Tideborn saw fishing within {@link #GRUDGE_DAYS} days
  * ({@link TideFishing}).</li>
  * </ul>
+ * While another world falls on ours its pull lifts every high water ({@link PowersCompat#seaClimb}), more each day: then the almanac and the book say how far up
+ * the shore it comes, and between which hours the shore is safe ({@link #safe}).
+ * <p>
  * Being a book, the table is what the tides were going to do when it was written: it goes out of date like any printed one.
  */
 public final class TideTables {
@@ -73,8 +76,33 @@ public final class TideTables {
 		long clock = level.getOverworldClockTime();
 		long[] high = PowersCompat.highWaters(clock, clock + HOME_DAY);
 		Component when = high.length == 0 ? Component.literal("-") : at(high[0], clock);
-		return List.of(Component.translatable("tides.jaymoskingdoms.almanac.high", when, size(clock)),
-			Component.translatable("tides.jaymoskingdoms.almanac." + kingKey(clock), kingDays(clock)));
+		List<Component> lines = new ArrayList<>();
+		lines.add(Component.translatable("tides.jaymoskingdoms.almanac.high", when, size(clock)));
+		lines.add(Component.translatable("tides.jaymoskingdoms.almanac." + kingKey(clock), kingDays(clock)));
+		int climb = PowersCompat.seaClimb(level.getServer(), 0);
+		if (climb > 0) {
+			long[] safe = safe(clock);
+			lines.add(safe == null ? Component.translatable("tides.jaymoskingdoms.almanac.pulled", blocks(climb))
+				: Component.translatable("tides.jaymoskingdoms.almanac.pulled_safe", blocks(climb), at(safe[0], clock), at(safe[1], clock)));
+		}
+		return List.copyOf(lines);
+	}
+
+	/** Eighths of a block, as blocks and halves. */
+	static String blocks(int eighths) {
+		return eighths % 8 == 0 ? String.valueOf(eighths / 8) : String.format(Locale.ROOT, "%.1f", eighths / 8.0);
+	}
+
+	/** From when to when the sea next stands below its own level (the middle half of the way from one high water to the next), as home clock times: now's, if it's low now. Null without tides. */
+	static long @Nullable [] safe(long clock) {
+		long[] highs = PowersCompat.highWaters(clock - HOME_DAY, clock + 2L * HOME_DAY);
+		for (int i = 0; i + 1 < highs.length; i++) {
+			long quarter = (highs[i + 1] - highs[i]) / 4L;
+			if (highs[i + 1] - quarter > clock) {
+				return new long[] {highs[i] + quarter, highs[i + 1] - quarter};
+			}
+		}
+		return null;
 	}
 
 	/** Springs, neaps or between, at home clock time {@code clock}. */
@@ -145,7 +173,7 @@ public final class TideTables {
 			return;
 		}
 		player.setAttached(LAST_TABLE, today);
-		ItemStack book = book(clock, elder.getName().getString());
+		ItemStack book = book(clock, elder.getName().getString(), pulled(level.getServer(), clock));
 		if (!player.getInventory().add(book)) {
 			player.drop(book, false, net.minecraft.util.Prediction.SERVER_ONLY);
 		}
@@ -153,12 +181,37 @@ public final class TideTables {
 		say.accept(Component.translatable("tides.jaymoskingdoms.elder.give." + level.getRandom().nextInt(3)));
 	}
 
-	/** A written tide table for the {@link #BOOK_DAYS} days from {@code clock}, signed by {@code author}. */
-	static ItemStack book(long clock, String author) {
-		long first = dayOf(clock);
-		long start = first * HOME_DAY - 6000L, end = start + BOOK_DAYS * HOME_DAY;
+	/** While a world falls on ours: for each day until it's here, how high the sea will come and when the shore is safe. Else null. */
+	private static @Nullable Component pulled(net.minecraft.server.MinecraftServer server, long clock) {
+		int climb = PowersCompat.seaClimb(server, 0);
+		if (climb <= 0) {
+			return null;
+		}
+		net.minecraft.network.chat.MutableComponent page = Component.translatable("tides.jaymoskingdoms.book.pulled");
+		for (int d = 0; d < DAYS_A_PAGE && climb > 0; climb = PowersCompat.seaClimb(server, ++d)) {
+			long[] safe = safe(d == 0 ? clock : dayOf(clock) * HOME_DAY + d * HOME_DAY);
+			Component day = d == 0 ? Component.translatable("tides.jaymoskingdoms.book.today") : d == 1 ? Component.translatable("tides.jaymoskingdoms.book.tomorrow")
+				: Component.translatable("tides.jaymoskingdoms.book.day", d);
+			page.append("\n").append(safe == null ? Component.translatable("tides.jaymoskingdoms.book.pulled_day", day, blocks(climb))
+				: Component.translatable("tides.jaymoskingdoms.book.pulled_safe", day, blocks(climb), hour(safe[0]), hour(safe[1])));
+		}
+		return page;
+	}
+
+	/** Home clock time {@code at} as an hour, 06:00 at sunrise, to the quarter. */
+	private static String hour(long at) {
+		int minutes = (int) ((Math.floorMod(at, HOME_DAY) * 1440L / HOME_DAY + 360L) % 1440L);
+		return String.format(Locale.ROOT, "%02d:%02d", minutes / 60, minutes % 60 / 15 * 15);
+	}
+
+	/** A written tide table for the {@link #BOOK_DAYS} days from {@code clock}, signed by {@code author}; {@code first}: a page to go before the rest. */
+	static ItemStack book(long clock, String author, @Nullable Component first) {
+		long start = dayOf(clock) * HOME_DAY - 6000L, end = start + BOOK_DAYS * HOME_DAY;
 		long[] highs = PowersCompat.highWaters(start, end);
 		List<Filterable<Component>> pages = new ArrayList<>();
+		if (first != null) {
+			pages.add(Filterable.passThrough(first));
+		}
 		net.minecraft.network.chat.MutableComponent page = Component.empty();
 		for (int d = 0; d < BOOK_DAYS; d++) {
 			long dayStart = start + d * HOME_DAY, dayEnd = dayStart + HOME_DAY;

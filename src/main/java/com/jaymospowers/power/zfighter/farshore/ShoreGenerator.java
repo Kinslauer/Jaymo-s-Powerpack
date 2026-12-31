@@ -91,6 +91,9 @@ public final class ShoreGenerator extends ChunkGenerator {
 			ShoreTown.lay(level, chunk);
 		} else {
 			ShoreCamp.of(this.world).lay(level, chunk);
+			if (this.world == ShoreWorld.LONGBONE) {
+				com.jaymospowers.power.zfighter.farshore.wakes.LongboneDig.lay(level, chunk.getPos());
+			}
 		}
 	}
 

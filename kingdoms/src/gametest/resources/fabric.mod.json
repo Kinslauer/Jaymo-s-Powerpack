@@ -9,6 +9,8 @@
 			"com.jaymoskingdoms.CloseWatch"
 		],
 		"fabric-gametest": [
+			"com.jaymoskingdoms.whaling.StormHarpoonTests",
+			"com.jaymoskingdoms.ShutSkyTests",
 			"com.jaymoskingdoms.PlotGroundTests",
 			"com.jaymoskingdoms.SkyWatchersTests",
 			"com.jaymoskingdoms.PeopleFightTests",
@@ -36,6 +38,8 @@
 			"com.jaymoskingdoms.PeopleLedgerTests",
 			"com.jaymoskingdoms.PlayerStoryTests",
 			"com.jaymoskingdoms.CutsceneTests",
+			"com.jaymoskingdoms.HailTests",
+			"com.jaymoskingdoms.NightPlayTests",
 			"com.jaymoskingdoms.ShopWindowTests",
 			"com.jaymoskingdoms.DeedWordsTests",
 			"com.jaymoskingdoms.StorefrontTests",
@@ -63,11 +67,14 @@
 			"com.jaymoskingdoms.HonorCityTests",
 			"com.jaymoskingdoms.ChunkWakesTests",
 			"com.jaymoskingdoms.SeatSiteTests",
+			"com.jaymoskingdoms.NaturalGroundTests",
 			"com.jaymoskingdoms.sailing.DeckTests",
 			"com.jaymoskingdoms.ShipLifeTests",
 			"com.jaymoskingdoms.StrikeTests",
 			"com.jaymoskingdoms.WeatherFrontsTests",
 			"com.jaymoskingdoms.disasters.NearestThunderTests",
+			"com.jaymoskingdoms.disasters.FallingWorldLandTests",
+			"com.jaymoskingdoms.sailing.GaleTests",
 			"com.jaymoskingdoms.SolmereTests",
 			"com.jaymoskingdoms.PregenPacingTests",
 			"com.jaymoskingdoms.SolmeriTests",
@@ -103,6 +110,7 @@
 			"com.jaymoskingdoms.TailorTests",
 			"com.jaymoskingdoms.GuildHousesTests",
 			"com.jaymoskingdoms.GuildNameTests",
+			"com.jaymoskingdoms.UnmadeLandTests",
 			"com.jaymoskingdoms.colossus.DivineDuelTests"
 		]
 	},

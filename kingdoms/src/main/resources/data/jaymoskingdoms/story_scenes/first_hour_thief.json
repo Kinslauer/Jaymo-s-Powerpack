@@ -1,0 +1,101 @@
+{
+  "speaker": "story.jaymoskingdoms.first_hour.keeper",
+  "color": "D8C090",
+  "start": "open",
+  "marks": {
+    "hens": {
+      "ahead": 7,
+      "side": 7,
+      "face": 0
+    }
+  },
+  "cast": {
+    "you": {},
+    "keeper": {},
+    "thief": {}
+  },
+  "nodes": {
+    "open": {
+      "play": [
+        {
+          "do": "shot",
+          "kind": "two",
+          "on": "keeper",
+          "with": "you"
+        },
+        {
+          "do": "sound",
+          "sound": "minecraft:entity.chicken.hurt",
+          "at": "thief",
+          "volume": 1.0,
+          "pitch": 1.0
+        },
+        {
+          "do": "face",
+          "who": "keeper",
+          "at": "thief"
+        },
+        {
+          "do": "say",
+          "who": "keeper",
+          "line": "story.jaymoskingdoms.first_hour.thief.hush",
+          "gesture": "point"
+        },
+        {
+          "do": "shot",
+          "kind": "eyes",
+          "on": "you",
+          "with": "thief"
+        },
+        {
+          "do": "face",
+          "who": "you",
+          "at": "thief"
+        },
+        {
+          "do": "act",
+          "who": "thief",
+          "pose": "kneel"
+        },
+        {
+          "do": "sound",
+          "sound": "minecraft:entity.chicken.ambient",
+          "at": "thief",
+          "volume": 1.0,
+          "pitch": 1.2
+        },
+        {
+          "do": "pause",
+          "ticks": 30
+        },
+        {
+          "do": "act",
+          "who": "thief",
+          "pose": "look_around"
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "keeper",
+          "with": "you"
+        },
+        {
+          "do": "face",
+          "who": "keeper",
+          "at": "you"
+        },
+        {
+          "do": "say",
+          "who": "keeper",
+          "line": "story.jaymoskingdoms.first_hour.thief.go"
+        },
+        {
+          "do": "rest",
+          "who": "thief"
+        }
+      ],
+      "result": "seen",
+      "end": true
+    }
+  }
+}

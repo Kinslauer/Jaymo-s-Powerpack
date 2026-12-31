@@ -1313,7 +1313,7 @@ public final class GravityPower implements Power {
 
 	/**
 	 * Power parity 4: the juggle's finisher (B on a held creature you've struck, {@link GravityJuggle}). Let go of and
-	 * driven straight into the ground as Lift's own slam is, after a short haul up, for the streak's damage
+	 * driven straight into the ground as Lift's own slam is, after a short haul up, for the blows' damage
 	 * ({@link GravityJuggle#damage}); it sinks it one block deep, as Lift's weakest slam does.
 	 */
 	private static void juggleSlam(ServerPlayer player, State state, LivingEntity target) {
