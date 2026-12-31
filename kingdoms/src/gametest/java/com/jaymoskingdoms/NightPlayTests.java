@@ -141,8 +141,9 @@ public final class NightPlayTests {
 		helper.succeedWhen(() -> {
 			check(helper, helper.getBlockState(LIGHT).is(Lanterns.BURNT_LANTERN), "the lantern has gone out");
 			check(helper, by.isAlive(), "with somebody stood beside it");
-			by.discard();
 			ends(helper, you, "lost");
+			// (last: this is asked over again till the watch has ended)
+			by.discard();
 		});
 	}
 
