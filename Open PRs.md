@@ -1,13 +1,13 @@
 ---
-updated: 2026-12-31 08:51
+updated: 2026-12-31 09:29
 ---
 # Open PRs
 
-16 open, as of 2026-12-31 08:51. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+18 open, as of 2026-12-31 09:29. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4519](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4519) Hermits, stargazers, star-readers and observatories know something of the falling worlds (draft)
-- **Branch:** `claude/sky-watchers-know` · **Updated:** 2026-12-30 (today)
+- **Branch:** `claude/sky-watchers-know` · **Updated:** 2026-12-30 (1 day ago)
 - **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
@@ -76,12 +76,27 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
-## [#4572](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4572) Hails: middle mouse holds someone till you let them go, and only choices that work (draft)
-- **Branch:** `claude/hails-rework` · **Updated:** 2026-12-31 (today)
-- **Checks:** ✅ 9 passed
-- **Agent:** no agent note
-
 ## [#4573](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4573) Talks end of their own accord, and a patrolman knows what job they're on (draft)
 - **Branch:** `claude/talks-end-and-patrol-work` · **Updated:** 2026-12-31 (today)
 - **Checks:** ✅ 9 passed
 - **Agent:** no agent note
+
+## [#4575](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4575) Standardize six-view OpenCV review for 3D models (draft)
+- **Branch:** `codex/model-visual-qa` · **Updated:** 2026-12-31 (today)
+- **Checks:** ✅ 9 passed
+- **Agent:** no agent note
+
+## [#4576](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4576) Give all five Dragonblood looks distinct horns and facial scales (draft)
+- **Branch:** `codex/dragonblood-faces` · **Updated:** 2026-12-31 (today)
+- **Checks:** ❌ failing: Change notes, libs jars, item models
+- **Agent:** no agent note
+
+## [#4577](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4577) The Reef King can't be saved by a totem (draft)
+- **Branch:** `claude/reef-king-totem` · **Updated:** 2026-12-31 (today)
+- **Checks:** ⏳ 2 of 7 running
+- **Agent:** no agent note
+
+## Work with no PR
+
+- `claude/spared-look`, **no PR**, 14 commits, last 37 h ago by Claude: scratch: what keeps the stand-in safe
+- `claude/past-days-look`, **no PR**, 6 commits, last 41 h ago by Claude: Look probe: what the workers are at (never merge)
