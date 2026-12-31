@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.undead.RisenBodies;
+import com.jaymoskingdoms.night.undead.Thralls;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -152,7 +154,7 @@ public final class Sorcery {
 	 * (0.7.291) Whoever casts: one of our folk ({@link #of}), or (with MCA) a villager in the office ({@link Casters}).
 	 * Andy (2026-10-28): "no more folk im retiring the folk. all mca please."
 	 */
-	interface Caster {
+	public interface Caster {
 		PathfinderMob mob();
 
 		int role();
@@ -459,12 +461,12 @@ public final class Sorcery {
 	}
 
 	/** A spell at {@code target} (from {@link Folk#performRangedAttack}, as an archer looses). */
-	static void cast(Folk folk, LivingEntity target) {
+	public static void cast(Folk folk, LivingEntity target) {
 		cast(of(folk), target);
 	}
 
 	/** (0.7.291) {@code caster}'s spell at {@code target}: a folk's, or a villager's in the office ({@link Casters}). */
-	static void cast(Caster caster, LivingEntity target) {
+	public static void cast(Caster caster, LivingEntity target) {
 		PathfinderMob mob = caster.mob();
 		// ((0.7.342) not while a Spellbreaker Blow has them hushed: Will)
 		if (!(mob.level() instanceof ServerLevel level) || Will.hushed(mob)) {
@@ -685,7 +687,7 @@ public final class Sorcery {
 		level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, folk.getX(), folk.getY() + 1.0, folk.getZ(), 20, 0.4, 0.8, 0.4, 0.02);
 	}
 
-	static EntityType<? extends Mob> zombieOf(Climate climate) {
+	public static EntityType<? extends Mob> zombieOf(Climate climate) {
 		return climate == Climate.DESERT || climate == Climate.BADLANDS ? EntityTypes.HUSK : EntityTypes.ZOMBIE;
 	}
 

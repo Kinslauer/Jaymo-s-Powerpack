@@ -291,7 +291,7 @@ public final class StoryHard {
 	// ---- still in chains -----------------------------------------------------------------------------------------------
 
 	/** {@code player} woke in chains at {@code at}, held by camp {@code camp}. */
-	static void shackle(ServerPlayer player, BlockPos at, int camp) {
+	public static void shackle(ServerPlayer player, BlockPos at, int camp) {
 		player.setAttached(SHACKLE, new Shackle(at, camp));
 		// (Andy, 2026-12-18) their fight with the camp ended when it took them: the horn's call no longer counts them a foe (CampAlarm)
 		CampAlarm.pardon(camp, player.getUUID());
@@ -308,7 +308,7 @@ public final class StoryHard {
 	}
 
 	/** {@code e} is a player still in a shackle: a camp's raiders let them be. */
-	static boolean shackled(Entity e) {
+	public static boolean shackled(Entity e) {
 		return e instanceof Player && e.hasAttached(SHACKLE);
 	}
 
@@ -635,7 +635,7 @@ public final class StoryHard {
 	}
 
 	/** The shackle comes off quietly, with no hunt: a captive their captors killed ({@link CaptiveConduct#executed}). */
-	static void release(ServerPlayer player) {
+	public static void release(ServerPlayer player) {
 		player.removeAttached(SHACKLE);
 		Shackles.untie(player);
 		SLIPPING.remove(player.getUUID());

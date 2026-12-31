@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.forms.FriendlyBouts;
+import com.jaymoskingdoms.night.vampires.Vampires;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -423,7 +424,7 @@ public final class Downed {
 	}
 
 	/** {@code mob} lets go of downed {@code body}: no longer its target. */
-	static void letGo(Mob mob, LivingEntity body) {
+	public static void letGo(Mob mob, LivingEntity body) {
 		if (mob.getTarget() == body) {
 			mob.setTarget(null);
 		}

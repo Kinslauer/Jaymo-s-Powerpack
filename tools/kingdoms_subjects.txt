@@ -285,29 +285,6 @@ camps/rivals: nemeses, banes, captains
 	BaneArms BaneCut BaneHolds BaneMarks Banes CaptainGround Captains CaptainSchemes CaptainWays CatchingUp FoeHabits
 	FoeLetters Foes GiftEaters Ladders Nemesis PeopleLedger Rivals SwornCaptains TakenGear Truces
 
-night/vampires: vampires, thralls, blood
-	Accusations BatCloud Batstep BloodAsk BloodBarrier BloodBottling BloodFever BloodGrab BloodLeap BloodPage
-	BloodRequests BloodShards BloodTaste BloodTemptation BloodThralls ClawArts CoffinKit CoffinRest Cures
-	DhampirStruggle Favourites Fledglings Garlic GarlicWreath HolyDread HungryColony Kinship LairHunts Lairs LeechKit
-	LeechKitItems NewMoon NightbornBlood NightCloaks NightFlow NightGifts NightHorrors NightTargets NpcVampires
-	OldBlood Seizures Servants ShutSky Sires SleepingPrey Suspicion ThrallRide VampireBlood VampireMask VampirePlayers
-	Vampires VampireTells VictimMemory
-
-night/werewolves: lycans and the moon
-	Caging ClawMarks CurseRequests Devouring FeralCurse HiddenChange Lycans MoonCurse MoonPull MorningAfter TornCloth
-	WerewolfPlayers
-
-night/undead: the blight, necromancers, crypts
-	Awareness BlightCures BlightQuarantine BlightSigns BlightSpread BoneBodies CryptMaze CryptWords DoorPounding
-	GreatNecromancer HeadlessRider HollowBlight HollowCaptains Hollows HollowSighting HordeDays HordeKinds HordeLure
-	HordeMoves HordeWards LivingNightmare Necropolis NightmareHaunt NightmareTell PallidHollows ReapedHolds ReapedHost
-	Reaper RisenBodies RisenLooks RisenOrc RisenSelves SkeletonBodies SkeletonCurse SkeletonLord Thralls Unlit
-	UnlitCrypts UnlitPlaces UnlitProcessions UnlitRite UnlitTalk Vessel ZombieHordes
-
-night/changelings: changelings, doubles, takers
-	BorrowedFaces ChangelingLures ChangelingVoiceCompat ChangelingVoices Doubles Doubts ShapeshifterAlarm Takers
-	TakersCellar
-
 heritage/bloods: heritages and their gifts
 	BioBud BioBuilt BloodTouch BloodTraits BloodWakes BodySizes Cogtails Darkvision DemonThrone DivineBorn
 	EarthlingSurge EmberHugs Fallen Feasting FrostPrison FrostTech Heritage HeritageHold HeritageKits HeritagePaths
@@ -331,7 +308,8 @@ world/structures: generated buildings and dungeons
 
 world/sites: single places with a story
 	Agnoia BurnedVillage Cairns Catacombs CaveGardens CaveHollow ChasmTideborn CrabLegion FarFolk FarPlaces FarRealms
-	FarSites FarTowns Ford GutteringLamps HauntedManors HermitAlchemy Hermits HiddenCourt HonorCity HonorHints
+	FarSites FarTowns Ford GutteringLamps HauntedManors HermitAlchemy HermitCaller HermitFire Hermits HiddenCourt
+	HonorCity HonorHints
 	JungleCities LastCamp LostCastles LostPlaces MapHolds PinkCastle QuietPlaces Remains RemainsBlock RemainsFeature
 	RuinTraps ShorePost SteelWorks WeakFloorBlock WonHolds
 
@@ -358,7 +336,8 @@ travel/companions: followers, parties, bonds
 travel/sky: aircraft, sky court, dragons
 	AircraftCompat AircraftFlights AircraftWinds AircraftWrecks AirPatrols FirstSkyScene ForgottenAdviser LandingYard
 	LastHour SkyBells SkyCouncil SkyCourt SkyCrown SkyDoubles SkyDragonRaids SkyFerries SkyFleets SkyFolk SkyHavens
-	SkyPirates SkyShips SkyTalk SkyTrades SkyUsurpers SkyWatchers SkyWord SkyWrecks Starfall StarFolk VillageShips
+	SkyCriers SkyLetters SkyPirates SkyShips SkyTalk SkyTrades SkyUsurpers SkyWatchCommand SkyWatchers SkyWord
+	SkyWrecks Starfall StarFolk VillageShips
 
 sailing: ships, crews and piracy
 	Corsairs Crewmen DeckGuns Ferries Fishers FleetCommands Galleys Helmsmen LavaRovers MooredLife Navies PillagerShips

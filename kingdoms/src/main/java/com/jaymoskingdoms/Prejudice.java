@@ -166,12 +166,12 @@ public final class Prejudice {
 	 * (0.7.357) Whether {@code p}'s blood is hidden from townsfolk: a full mask hides it, but never a Bio-built's (their
 	 * whole body shows what they are).
 	 */
-	static boolean masked(Player p) {
+	public static boolean masked(Player p) {
 		return behindMask(p) || passesAsHuman(p);
 	}
 
 	/** Whether {@code p} wears a full mask that hides their blood (never a Bio-built's). */
-	static boolean behindMask(Player p) {
+	public static boolean behindMask(Player p) {
 		return Identities.masked(p) && !Heritage.is(p, Heritage.Kind.BIOBUILT);
 	}
 

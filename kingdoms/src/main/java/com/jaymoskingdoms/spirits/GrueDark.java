@@ -4,7 +4,7 @@ import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Mana;
 import com.jaymoskingdoms.Production;
-import com.jaymoskingdoms.Thralls;
+import com.jaymoskingdoms.night.undead.Thralls;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
 import java.util.List;

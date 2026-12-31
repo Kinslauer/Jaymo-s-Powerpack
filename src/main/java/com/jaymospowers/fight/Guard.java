@@ -711,7 +711,7 @@ public final class Guard {
 		send(parry ? Event.PARRY : Event.BLOCK);
 		com.jaymospowers.core.Lessons.did(this.owner, parry ? "fight.parry" : "fight.block");
 		Coaching.met(this.owner, attacker, parry, this.owner.tickCount - this.raised <= HEAVY_PARRY_TICKS, this.stance);
-		boolean paid = GuardArt.tell(this.owner, attacker == this.owner ? null : attacker, shot, parry, power);
+		boolean paid = GuardArt.tell(this.owner, attacker == this.owner ? null : attacker, shot, at, parry, power);
 		if (!parry) {
 			Posture.strain(this.owner, attacker, kind != null ? power * kind.postureShare
 				: bare() && this.owner instanceof Player player ? power * com.jaymospowers.boxing.BoxingGear.wornBlockCostShare(player) : power, heavy, !paid);

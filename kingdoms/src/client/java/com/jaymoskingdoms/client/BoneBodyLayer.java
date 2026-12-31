@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.client;
 
-import com.jaymoskingdoms.BoneBodies;
-import com.jaymoskingdoms.BoneBodies.Body;
+import com.jaymoskingdoms.night.undead.BoneBodies;
+import com.jaymoskingdoms.night.undead.BoneBodies.Body;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.EnumMap;

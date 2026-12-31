@@ -56,7 +56,7 @@ public final class Busts {
 		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.STRING)).copyOnDeath());
 
 	/** A prisoner: whose cells, where, and until when. */
-	record Jail(int realm, BlockPos cell, long until) {
+	public record Jail(int realm, BlockPos cell, long until) {
 		static final Codec<Jail> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.INT.fieldOf("realm").forGetter(Jail::realm),
 			BlockPos.CODEC.fieldOf("cell").forGetter(Jail::cell),
@@ -65,7 +65,7 @@ public final class Busts {
 	}
 
 	/** Per player: their sentence in the cells, while it runs. Saved. */
-	static final AttachmentType<Jail> JAILED = AttachmentRegistry.create(JaymosKingdoms.id("jailed"),
+	public static final AttachmentType<Jail> JAILED = AttachmentRegistry.create(JaymosKingdoms.id("jailed"),
 		builder -> builder.persistent(Jail.CODEC).copyOnDeath());
 
 	/** Player → ticks they've been yielding. */
@@ -122,7 +122,7 @@ public final class Busts {
 	}
 
 	/** A prisoner is let out now, the cell door opened for them (a forged writ that held). */
-	static void letOut(ServerLevel level, ServerPlayer player) {
+	public static void letOut(ServerLevel level, ServerPlayer player) {
 		Jail jail = player.getAttached(JAILED);
 		if (jail != null) {
 			player.removeAttached(JAILED);

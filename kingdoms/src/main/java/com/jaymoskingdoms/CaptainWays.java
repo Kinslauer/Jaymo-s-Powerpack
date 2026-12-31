@@ -140,7 +140,7 @@ public final class CaptainWays {
 	record Answer(Trait gains, List<Trait> loses, String mark) {
 	}
 
-	enum Cause {
+	public enum Cause {
 		FIRE, SHOT, BLUNT, BLADE, MAGIC, BEAST
 	}
 
@@ -291,7 +291,7 @@ public final class CaptainWays {
 	// ---- learning from how he lost -------------------------------------------------------------------------------------------
 
 	/** What kind of blow {@code source} is, as a captain learns from it; null if it's none he'd learn from. */
-	static @Nullable Cause cause(DamageSource source) {
+	public static @Nullable Cause cause(DamageSource source) {
 		Entity by = source.getEntity(), direct = source.getDirectEntity();
 		if (source.is(DamageTypeTags.IS_FIRE)) {
 			return Cause.FIRE;

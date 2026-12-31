@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.changelings.Doubles;
+import com.jaymoskingdoms.night.undead.LivingNightmare;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;

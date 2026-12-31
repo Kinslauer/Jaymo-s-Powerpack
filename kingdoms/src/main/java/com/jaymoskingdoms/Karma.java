@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.undead.Reaper;
+import com.jaymoskingdoms.night.vampires.DhampirStruggle;
 import com.jaymoskingdoms.spirits.Grue;
 import com.jaymoskingdoms.spirits.SpiritState;
 import com.jaymoskingdoms.spirits.Spirits;
@@ -167,7 +169,7 @@ public final class Karma {
 	/** Malice for breaking out of the cells. */
 	static final float ESCAPE = 5.0F;
 	/** Light for a fire put out, a life saved, a captive freed or brought home, a promise kept, a quest done, a true accusation. */
-	static final float FIRE = 1.0F, SAVE = 4.0F, RESCUE = 6.0F, KEPT_WORD = 3.0F, QUEST = 2.0F, ACCUSATION = 3.0F;
+	public static final float FIRE = 1.0F, SAVE = 4.0F, RESCUE = 6.0F, KEPT_WORD = 3.0F, QUEST = 2.0F, ACCUSATION = 3.0F;
 	/** Atonement: giving yourself up (malice, blood off), taking the sentence, serving it out. */
 	static final float YIELD_MALICE = 10.0F, YIELD_BLOOD = 4.0F, SENTENCED_MALICE = 6.0F, SENTENCED_BLOOD = 2.0F, SERVED_MALICE = 15.0F,
 		SERVED_BLOOD = 8.0F;

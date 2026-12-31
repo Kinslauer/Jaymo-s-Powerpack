@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.undead.HollowCaptains;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Map;
