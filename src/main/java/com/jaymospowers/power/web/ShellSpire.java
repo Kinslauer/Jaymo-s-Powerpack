@@ -84,12 +84,12 @@ public final class ShellSpire {
 	public static final int DRAKE = 0, TAKEN = 1, HIVE = 2, SPIRE = 3;
 
 	/** One thing heard: which it is (the same from one telling to the next), what, and where. */
-	public record Mark(int id, int kind, float x, float y, float z) {
-		static final StreamCodec<ByteBuf, Mark> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Mark::id, ByteBufCodecs.VAR_INT, Mark::kind, ByteBufCodecs.FLOAT, Mark::x,
-			ByteBufCodecs.FLOAT, Mark::y, ByteBufCodecs.FLOAT, Mark::z, Mark::new);
+	public record Mark(int id, int kind, double x, double y, double z) {
+		static final StreamCodec<ByteBuf, Mark> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Mark::id, ByteBufCodecs.VAR_INT, Mark::kind, ByteBufCodecs.DOUBLE, Mark::x,
+			ByteBufCodecs.DOUBLE, Mark::y, ByteBufCodecs.DOUBLE, Mark::z, Mark::new);
 
 		static Mark of(int id, int kind, Vec3 at) {
-			return new Mark(id, kind, (float) at.x, (float) at.y, (float) at.z);
+			return new Mark(id, kind, at.x, at.y, at.z);
 		}
 	}
 

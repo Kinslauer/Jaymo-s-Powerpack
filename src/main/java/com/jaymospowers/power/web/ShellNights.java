@@ -362,11 +362,11 @@ public final class ShellNights {
 	}
 
 	/**
-	 * He comes for {@code player}, whom he heard ({@link ShellSpire}), whether or not his drakes are down. False if it can't be yet: the first
-	 * night is for his champion, and his drakes get here before him.
+	 * He comes for {@code player}, whom he heard ({@link ShellSpire}), whether or not his drakes are down. False if it can't be yet: his
+	 * drakes get here before him, and on the first night he sees to his champion first.
 	 */
 	static boolean comesFor(ServerLevel home, ServerPlayer player) {
-		if (raid != null && (raid.first || raid.ticks < COMES)) {
+		if (raid != null && raid.ticks < (raid.first ? COMES + STAYS + FOLLOWS : COMES)) {
 			return false;
 		}
 		if (ReefKing.up(home)) {
