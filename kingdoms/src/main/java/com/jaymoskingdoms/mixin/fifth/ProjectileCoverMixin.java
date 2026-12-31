@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin.fifth;
 
-import com.jaymoskingdoms.Cover;
+import com.jaymoskingdoms.fight.combat.Cover;
 import com.jaymoskingdoms.RangedTactics;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;

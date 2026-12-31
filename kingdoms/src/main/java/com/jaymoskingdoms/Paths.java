@@ -455,16 +455,16 @@ public final class Paths {
 	}
 
 	/** Swashbucklers and shadow Monks break off with no free blow. */
-	static boolean slipsAway(LivingEntity mover) {
+	public static boolean slipsAway(LivingEntity mover) {
 		return mover instanceof ServerPlayer p && (strength(p, PlayerClass.THIEF, "swashbuckler") > 0.0F || strength(p, PlayerClass.MONK, "shadow") > 0.0F);
 	}
 
-	static float shoveOdds(ServerPlayer player) {
+	public static float shoveOdds(ServerPlayer player) {
 		return WRESTLER_SHOVE * strength(player, PlayerClass.BRUTE, "wrestler") + OPEN_HAND_SHOVE * strength(player, PlayerClass.MONK, "open_hand");
 	}
 
 	/** A guardian's friends near (and the guardian) save better. */
-	static float guardSaves(LivingEntity who) {
+	public static float guardSaves(LivingEntity who) {
 		if (!(who.level() instanceof ServerLevel level) || who instanceof Enemy) {
 			return 0.0F;
 		}
@@ -534,11 +534,11 @@ public final class Paths {
 		return (1.0F - DIVINATION_MANA * strength(player, PlayerClass.MAGE, "divination")) * HeritageKits.kitsuneMana(player);
 	}
 
-	static float lockWidth(Player player) {
+	public static float lockWidth(Player player) {
 		return 1.0F + BURGLAR_LOCK * strength(player, PlayerClass.THIEF, "burglar");
 	}
 
-	static float lockStrain(Player player) {
+	public static float lockStrain(Player player) {
 		return 1.0F - BURGLAR_STRAIN * strength(player, PlayerClass.THIEF, "burglar");
 	}
 
@@ -560,7 +560,7 @@ public final class Paths {
 	}
 
 	/** A good draught drunk by an alchemist lasts longer. */
-	static MobEffectInstance draught(LivingEntity who, MobEffectInstance effect) {
+	public static MobEffectInstance draught(LivingEntity who, MobEffectInstance effect) {
 		if (!(who instanceof ServerPlayer p) || effect.getDuration() < ALCHEMIST_FROM || !effect.getEffect().value().isBeneficial()) {
 			return effect;
 		}

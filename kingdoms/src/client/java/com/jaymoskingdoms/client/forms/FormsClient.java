@@ -2,7 +2,7 @@ package com.jaymoskingdoms.client.forms;
 
 import com.jaymoskingdoms.client.hud.HudStyle;
 import com.jaymoskingdoms.client.hud.HudZones;
-import com.jaymoskingdoms.CombatArts;
+import com.jaymoskingdoms.fight.combat.CombatArts;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.forms.Forms;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;

@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin.mca;
 
-import com.jaymoskingdoms.Doorways;
+import com.jaymoskingdoms.fight.pathing.Doorways;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.conczin.mca.entity.ai.brain.tasks.SmarterOpenDoorsTask;

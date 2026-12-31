@@ -278,7 +278,7 @@ public final class Comrades {
 	}
 
 	/** Bowmen, crossbowmen, spear throwers and casters. */
-	static boolean ranged(LivingEntity e) {
+	public static boolean ranged(LivingEntity e) {
 		if (e instanceof Folk folk) {
 			return folk.ranged();
 		}
@@ -589,7 +589,7 @@ public final class Comrades {
 	}
 
 	/** Left to what they're doing. */
-	static boolean busy(Mob m) {
+	public static boolean busy(Mob m) {
 		if (BreakOff.away(m) || FieldMedics.busy(m) || Downed.helping(m) || Arrests.busy(m) || Grapples.busy(m) || Grapples.held(m) || Scavengers.busy(m) || Loans.working(m) || Hunters.busy(m)
 			|| CaptiveOutings.busy(m) || FeignSick.busy(m) || WaterChores.busy(m) || TannerWork.busy(m)) {
 			return true;
@@ -599,7 +599,7 @@ public final class Comrades {
 	}
 
 	/** Hit in the last two seconds: a companion told to wait still hits back. */
-	static boolean justHurt(Mob m) {
+	public static boolean justHurt(Mob m) {
 		return m.getLastHurtByMob() != null && m.tickCount - m.getLastHurtByMobTimestamp() < 40;
 	}
 
@@ -627,7 +627,7 @@ public final class Comrades {
 	}
 
 	/** Fighters near a level's players this tick (for the other comrade classes). */
-	static List<Mob> fighters(ServerLevel level) {
+	public static List<Mob> fighters(ServerLevel level) {
 		return FIGHTERS.getOrDefault(level, List.of());
 	}
 

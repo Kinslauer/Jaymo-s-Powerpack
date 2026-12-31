@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.Cover;
 import com.jaymoskingdoms.mixin.MobAccessor;
 import com.jaymoskingdoms.nether.Hornkin;
 import java.util.ArrayList;
@@ -611,7 +612,7 @@ public final class RangedTactics {
 	}
 
 	/** Standing room (air to stand in, a floor under) near {@code at}, within a few blocks of {@code y}. */
-	static @Nullable BlockPos ground(ServerLevel level, Vec3 at, int y) {
+	public static @Nullable BlockPos ground(ServerLevel level, Vec3 at, int y) {
 		BlockPos column = BlockPos.containing(at.x, y, at.z);
 		if (!Loaded.made(level, column)) {
 			// (never ground in a chunk that isn't loaded: reading it would load it, and the server stood waiting on it, Andy's
@@ -712,7 +713,7 @@ public final class RangedTactics {
 	// ---- driving a plan ------------------------------------------------------------------------------------------------------
 
 	/** It is following a plan just now (the shooter's goals and brain leave its legs to this). */
-	static boolean active(Mob mob) {
+	public static boolean active(Mob mob) {
 		State s = STATES.get(mob);
 		return s != null && s.plan != Plan.NONE;
 	}

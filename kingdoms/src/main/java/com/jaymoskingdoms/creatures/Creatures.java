@@ -1,10 +1,10 @@
 package com.jaymoskingdoms.creatures;
 
-import com.jaymoskingdoms.DamageKinds;
+import com.jaymoskingdoms.fight.combat.DamageKinds;
 import com.jaymoskingdoms.night.changelings.Doubles;
-import com.jaymoskingdoms.Deafened;
+import com.jaymoskingdoms.fight.combat.Deafened;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.ShadowDrain;
+import com.jaymoskingdoms.fight.combat.ShadowDrain;
 import com.jaymoskingdoms.WorldTiers;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
@@ -97,7 +97,7 @@ public final class Creatures {
 		FabricDefaultAttributeRegistry.register(RUST_BEAST, RustBeast.createAttributes());
 		FabricDefaultAttributeRegistry.register(BASILISK, Basilisk.createAttributes());
 		FabricDefaultAttributeRegistry.register(CLEAR_CUBE, ClearCube.createAttributes());
-		com.jaymoskingdoms.Struggles.add(ClearCube::heave);
+		com.jaymoskingdoms.fight.combat.Struggles.add(ClearCube::heave);
 		FabricDefaultAttributeRegistry.register(PIERCER, Piercer.createAttributes());
 		FabricDefaultAttributeRegistry.register(CLOAK_FLIER, CloakFlier.createAttributes());
 		FabricDefaultAttributeRegistry.register(BLOOD_BAT, BloodBat.createAttributes());

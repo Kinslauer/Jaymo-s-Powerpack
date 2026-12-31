@@ -777,7 +777,7 @@ public final class KingdomsCompat {
 
 	/** Whether {@code player} is attuned to ki in Kingdoms ({@code Disciplines.KI} is 1: the attuned, and monks). False without Kingdoms. */
 	public static boolean kiAttuned(Player player) {
-		return Boolean.TRUE.equals(call("Disciplines", "attuned", new Class<?>[] {Player.class, int.class}, false, player, 1));
+		return Boolean.TRUE.equals(call("fight.combat.Disciplines", "attuned", new Class<?>[] {Player.class, int.class}, false, player, 1));
 	}
 
 	/** Whether {@code player} is at sonic speed on the Solmeri's flight ({@code SolmeriFlight.SONIC_AT} of their throttle). False without Kingdoms. */

@@ -289,7 +289,7 @@ public final class NpcPockets {
 	 * Takes up to {@code milli} out of {@code payer}'s own purse, smallest coins first: the coins taken (none if their purse
 	 * is empty or gone: nothing comes from nothing).
 	 */
-	static PurseContents take(ServerLevel level, Mob payer, long milli) {
+	public static PurseContents take(ServerLevel level, Mob payer, long milli) {
 		List<ItemStack> from = pockets(level, payer);
 		int slot = purseSlot(from);
 		if (slot < 0 || milli <= 0L) {

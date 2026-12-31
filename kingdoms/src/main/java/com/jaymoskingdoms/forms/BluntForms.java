@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.forms;
 
-import com.jaymoskingdoms.CombatArts;
+import com.jaymoskingdoms.fight.combat.CombatArts;
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.PowersCompat;

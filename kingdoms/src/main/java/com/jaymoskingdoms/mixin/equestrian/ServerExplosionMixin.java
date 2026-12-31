@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.mixin.equestrian;
 
 import com.jaymoskingdoms.BlastFright;
-import com.jaymoskingdoms.BlastMend;
+import com.jaymoskingdoms.fight.blasts.BlastMend;
 import com.jaymoskingdoms.CreeperWard;
 import com.jaymoskingdoms.equestrian.Equestrian;
 import java.util.List;
@@ -38,10 +38,10 @@ abstract class ServerExplosionMixin {
 			CreeperWard.recordRewindBlocks(level, creeper, targets);
 		} else if (self.level() instanceof ServerLevel level && self.getBlockInteraction() != net.minecraft.world.level.Explosion.BlockInteraction.KEEP) {
 			// any other blast inside a court wizard's ward: what it breaks comes back by itself (WardMend)
-			com.jaymoskingdoms.WardMend.explosion(level, targets);
+			com.jaymoskingdoms.fight.blasts.WardMend.explosion(level, targets);
 		}
 		BlastMend.noted(self.level(), self.center(), targets, self.getIndirectSourceEntity() instanceof Player);
 		// (Andy's destruction picks) a player's blast on a settlement: part of their strike on it
-		com.jaymoskingdoms.Strikes.blast(self.level(), self.center(), self.radius(), targets, self.getIndirectSourceEntity());
+		com.jaymoskingdoms.fight.blasts.Strikes.blast(self.level(), self.center(), self.radius(), targets, self.getIndirectSourceEntity());
 	}
 }

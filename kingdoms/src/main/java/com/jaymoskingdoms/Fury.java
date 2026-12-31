@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.fight.combat.CombatArts;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;

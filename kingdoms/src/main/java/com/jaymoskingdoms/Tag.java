@@ -95,7 +95,7 @@ public final class Tag {
 	}
 
 	/** {@code mob} is playing tag just now (other work leaves it be). */
-	static boolean playing(Entity mob) {
+	public static boolean playing(Entity mob) {
 		return GAMES.containsKey(mob.getUUID());
 	}
 

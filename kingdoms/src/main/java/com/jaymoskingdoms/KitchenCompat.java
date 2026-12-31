@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.LendAHand;
+import com.jaymoskingdoms.fight.combat.Struggles;
 import com.jaymoskingdoms.night.undead.PallidHollows;
 import com.jaymoskingdoms.world.hunters.HunterBow;
 import java.lang.reflect.Method;

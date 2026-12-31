@@ -1,6 +1,8 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.bosses.Legendary;
+import com.jaymoskingdoms.fight.combat.CombatArts;
+import com.jaymoskingdoms.fight.combat.HeldFast;
 import com.jaymoskingdoms.night.undead.RisenBodies;
 import com.jaymoskingdoms.night.undead.Thralls;
 import com.jaymoskingdoms.night.vampires.NightGifts;

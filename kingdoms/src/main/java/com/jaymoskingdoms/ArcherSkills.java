@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.CombatArts;
 import com.jaymoskingdoms.night.vampires.NightGifts;
 import java.util.ArrayList;
 import java.util.HashMap;

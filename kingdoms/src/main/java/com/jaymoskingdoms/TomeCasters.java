@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.Deafened;
+import com.jaymoskingdoms.fight.combat.Will;
 import com.jaymoskingdoms.night.undead.Thralls;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;

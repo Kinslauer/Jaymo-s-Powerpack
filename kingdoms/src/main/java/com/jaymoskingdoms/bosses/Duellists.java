@@ -11,7 +11,7 @@ import com.jaymoskingdoms.MobCombat;
 import com.jaymoskingdoms.MobShields;
 import com.jaymoskingdoms.Temperaments;
 import com.jaymoskingdoms.WeaponForms;
-import com.jaymoskingdoms.Will;
+import com.jaymoskingdoms.fight.combat.Will;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.WeakHashMap;

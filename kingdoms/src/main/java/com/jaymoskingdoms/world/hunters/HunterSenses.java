@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.world.hunters;
 
-import com.jaymoskingdoms.CombatArts;
+import com.jaymoskingdoms.fight.combat.CombatArts;
 import com.jaymoskingdoms.Counterspell;
 import com.jaymoskingdoms.Factions;
 import com.jaymoskingdoms.Fields;
@@ -10,7 +10,7 @@ import com.jaymoskingdoms.Loaded;
 import com.jaymoskingdoms.Raids;
 import com.jaymoskingdoms.Rangers;
 import com.jaymoskingdoms.TrailReading;
-import com.jaymoskingdoms.Will;
+import com.jaymoskingdoms.fight.combat.Will;
 import com.jaymoskingdoms.monsters.FrostArenas;
 import com.jaymoskingdoms.monsters.GreatLairs;
 import com.jaymoskingdoms.monsters.ImpWarrens;

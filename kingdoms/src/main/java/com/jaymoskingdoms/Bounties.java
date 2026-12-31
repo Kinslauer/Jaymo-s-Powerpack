@@ -471,7 +471,7 @@ public final class Bounties {
 	 * and puts the bill on them: their bounty there grows by that much ({@code cry}: the crime it's for), and a copy of the
 	 * notice finds its way to them by the post.
 	 */
-	static void bill(ServerPlayer player, ServerLevel level, Faction f, String cry, int emeralds) {
+	public static void bill(ServerPlayer player, ServerLevel level, Faction f, String cry, int emeralds) {
 		MinecraftServer server = level.getServer();
 		Faction court = court(server, f);
 		if (court == null || emeralds <= 0) {
@@ -526,7 +526,7 @@ public final class Bounties {
 	}
 
 	/** (0.7.395) {@code body} has a live bounty on them, with any court (Stare Down makes them kneel). */
-	static boolean wanted(MinecraftServer server, LivingEntity body) {
+	public static boolean wanted(MinecraftServer server, LivingEntity body) {
 		return !onAnywhere(server, body).isEmpty();
 	}
 

@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.Dread;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -165,7 +166,7 @@ public final class FightToSafety {
 	 * One look at {@code m} (every few ticks), running in fright ({@link Dread}): true while it's fighting its way out, set on
 	 * the foe so its own fight goals strike (its run waits meanwhile).
 	 */
-	static boolean mobStep(ServerLevel level, PathfinderMob m) {
+	public static boolean mobStep(ServerLevel level, PathfinderMob m) {
 		if (m instanceof Villager) {
 			// (a villager turns in its own step, brainStep)
 			return TURNED.containsKey(m);
@@ -193,7 +194,7 @@ public final class FightToSafety {
 	}
 
 	/** {@code m}'s run (from {@link Dread}) is over. */
-	static void ranOut(Mob m) {
+	public static void ranOut(Mob m) {
 		RAN_SINCE.remove(m);
 		if (TURNED.remove(m) != null) {
 			m.getNavigation().stop();

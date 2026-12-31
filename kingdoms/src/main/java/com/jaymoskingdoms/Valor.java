@@ -1,6 +1,8 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.bosses.BossBars;
+import com.jaymoskingdoms.fight.combat.CombatArts;
+import com.jaymoskingdoms.fight.combat.Will;
 import com.jaymoskingdoms.night.undead.Thralls;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -837,7 +839,7 @@ public final class Valor {
 	}
 
 	/** Refuse to Fall held {@code sp} up (Will): a feat, or Valor's waking (Rooted). */
-	static void refused(ServerPlayer sp) {
+	public static void refused(ServerPlayer sp) {
 		if (!has(sp)) {
 			if (canWake(sp)) {
 				wake(sp, sp.isOnFire() ? Origin.EMBER : Origin.ROOTED);
@@ -848,7 +850,7 @@ public final class Valor {
 	}
 
 	/** A Spellbreaker Blow landed (Will). */
-	static void spellbroke(ServerPlayer sp, LivingEntity caster) {
+	public static void spellbroke(ServerPlayer sp, LivingEntity caster) {
 		if (has(sp)) {
 			feat(sp, Feat.SPELLBREAK, caster);
 		}

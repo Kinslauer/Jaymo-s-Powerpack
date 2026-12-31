@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.Deafened;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;

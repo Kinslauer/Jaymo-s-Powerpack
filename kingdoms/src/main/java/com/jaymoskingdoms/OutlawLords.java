@@ -166,7 +166,7 @@ public final class OutlawLords {
 	}
 
 	/** {@code e} is one of a lord's men. */
-	static boolean man(Entity e) {
+	public static boolean man(Entity e) {
 		return e instanceof Villager && e.entityTags().contains(MAN_TAG);
 	}
 

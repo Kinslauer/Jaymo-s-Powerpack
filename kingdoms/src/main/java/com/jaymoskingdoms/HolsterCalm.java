@@ -54,7 +54,7 @@ import org.jspecify.annotations.Nullable;
  * and one you struck within two minutes of calming them, for five minutes after ({@link PowersCompat#mayCalm}). That blow is
  * remembered as a threat ({@link Recollections.Kind#THREATENED}).
  */
-final class HolsterCalm {
+public final class HolsterCalm {
 	// ===== the knobs ================================================================================================
 	/** How far (blocks) round you standing down reaches, and how often (ticks) it is looked at. */
 	static final double RANGE = 24.0;
@@ -211,7 +211,7 @@ final class HolsterCalm {
 	}
 
 	/** The chance one in a scrap they started lets it go when you stand down, by nature (Andy's pick n2). */
-	static float calming(@Nullable Temperament t) {
+	public static float calming(@Nullable Temperament t) {
 		return t == null ? 0.4F : switch (t) {
 			case TIMID -> 0.8F;
 			case KINDHEARTED -> 0.75F;

@@ -1,6 +1,8 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.fight.combat.Fear;
+import com.jaymoskingdoms.fight.combat.HeldFast;
 import com.jaymoskingdoms.night.vampires.Accusations;
 import java.util.ArrayList;
 import java.util.HashMap;

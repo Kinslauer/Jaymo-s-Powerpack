@@ -93,7 +93,7 @@ public final class NpcDodge {
 	// ---- who -------------------------------------------------------------------------------------------------------------
 
 	/** A bandit: in a bandit's mask, or a raider or chief of a bandits' camp (folk or MCA villager). */
-	static boolean bandit(Mob mob) {
+	public static boolean bandit(Mob mob) {
 		if (Bandits.MASK != null && mob.getItemBySlot(EquipmentSlot.HEAD).is(Bandits.MASK)) {
 			return true;
 		}

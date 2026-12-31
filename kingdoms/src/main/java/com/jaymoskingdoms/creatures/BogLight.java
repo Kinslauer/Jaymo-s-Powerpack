@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.creatures;
 
-import com.jaymoskingdoms.Fear;
+import com.jaymoskingdoms.fight.combat.Fear;
 import com.jaymoskingdoms.Fx;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;

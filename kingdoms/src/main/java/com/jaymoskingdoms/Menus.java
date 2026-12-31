@@ -82,7 +82,7 @@ public final class Menus {
 	 * {@link #ask}, for a talk {@code player} started themselves (they clicked or greeted {@code speaker}): the talk box opens
 	 * on it the moment it arrives ({@link TalkNet.Opens}), not as a hail waiting to be clicked.
 	 */
-	static void askNow(ServerPlayer player, LivingEntity speaker, Component words, List<Component> more, List<Choice> choices) {
+	public static void askNow(ServerPlayer player, LivingEntity speaker, Component words, List<Component> more, List<Choice> choices) {
 		if (ServerPlayNetworking.canSend(player, TalkNet.Opens.TYPE)) {
 			ServerPlayNetworking.send(player, new TalkNet.Opens(speaker.getId()));
 		}

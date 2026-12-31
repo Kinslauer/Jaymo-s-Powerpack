@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.bosses.Legendary;
+import com.jaymoskingdoms.fight.combat.Fear;
 import com.jaymoskingdoms.monsters.Werewolf;
 import com.jaymoskingdoms.night.changelings.Doubles;
 import com.jaymoskingdoms.night.undead.HollowBlight;

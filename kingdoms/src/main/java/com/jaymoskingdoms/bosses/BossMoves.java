@@ -1,12 +1,12 @@
 package com.jaymoskingdoms.bosses;
 
-import com.jaymoskingdoms.Charm;
-import com.jaymoskingdoms.Deafened;
+import com.jaymoskingdoms.fight.combat.Charm;
+import com.jaymoskingdoms.fight.combat.Deafened;
 import com.jaymoskingdoms.Folk;
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.night.undead.GreatNecromancer;
-import com.jaymoskingdoms.HeldFast;
-import com.jaymoskingdoms.Nets;
+import com.jaymoskingdoms.fight.combat.HeldFast;
+import com.jaymoskingdoms.fight.combat.Nets;
 import com.jaymoskingdoms.PowersCompat;
 import java.util.ArrayList;
 import java.util.Iterator;

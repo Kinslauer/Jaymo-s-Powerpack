@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.Will;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;

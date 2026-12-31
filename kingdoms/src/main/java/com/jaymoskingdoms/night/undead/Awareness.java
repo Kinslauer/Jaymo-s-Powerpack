@@ -4,7 +4,7 @@ import com.jaymoskingdoms.Curiosity;
 import com.jaymoskingdoms.GuildSeals;
 import com.jaymoskingdoms.Hearing;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.Pace;
+import com.jaymoskingdoms.fight.pathing.Pace;
 import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.Rangers;
 import com.jaymoskingdoms.RogueExtras;

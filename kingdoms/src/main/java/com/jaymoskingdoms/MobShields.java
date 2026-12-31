@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.HitStop;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.WeakHashMap;

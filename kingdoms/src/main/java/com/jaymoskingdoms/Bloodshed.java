@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Temperaments.Temperament;
+import com.jaymoskingdoms.fight.combat.Dread;
 import com.jaymoskingdoms.night.undead.HollowCaptains;
 import java.util.ArrayList;
 import java.util.HashSet;

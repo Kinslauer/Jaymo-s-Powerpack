@@ -2,9 +2,9 @@ package com.jaymoskingdoms.night.vampires;
 
 import com.jaymoskingdoms.ArtKeys;
 import com.jaymoskingdoms.Downed;
-import com.jaymoskingdoms.Fear;
+import com.jaymoskingdoms.fight.combat.Fear;
 import com.jaymoskingdoms.Fx;
-import com.jaymoskingdoms.HeldFast;
+import com.jaymoskingdoms.fight.combat.HeldFast;
 import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.bosses.Legendary;
 import java.util.ArrayList;

@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.blasts.Strikes;
 import com.jaymoskingdoms.monsters.Sightings;
 import com.jaymoskingdoms.night.vampires.Vampires;
 import java.util.ArrayDeque;

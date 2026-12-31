@@ -713,7 +713,7 @@ public final class HavenGrowth {
 	}
 
 	/** (0.7.490) {@code sworn} took the haven's oath: it never runs. */
-	static boolean sworn(Entity sworn) {
+	public static boolean sworn(Entity sworn) {
 		return sworn.entityTags().contains(SWORN);
 	}
 

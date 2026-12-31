@@ -145,8 +145,9 @@ people/talk: conversations and chatter
 	Conversations CutTalks DialogueCue Directions Engaged GearTalk GoOn HailAttention Hails Handshakes Heard Heavens
 	HomeWay InteractActions Introductions IntroTones LastWords Liars LifeTalks Mentions NameCards News OpenTopics
 	Outcry Overheard Overhearing OwnWord PassingLines Persuasion PrivateWords ProximityChat Quips RefusalHints Replies
-	SaidLines SitDownTalks SmallTalk Speech SpokenLines StockTalk TalkAsk TalkBook TalkBusy TalkErrands TalkNet TalkOn
-	Talks TalkThreads TroubleTalk VoiceGate VoiceMasks VoiceRange Voices Weighs WhatHere Withholding WorkTalk
+	SaidLines SitDownTalks SmallTalk Speech SpokenLines StockTalk TalkAsk TalkBook TalkBusy TalkEnds TalkErrands
+	TalkNet TalkOn Talks TalkThreads TroubleTalk VoiceGate VoiceMasks VoiceRange Voices Weighs WhatHere Withholding
+	WorkTalk
 
 people/languages: dialects and tongues
 	DeepbornSigns Dialects GoblinTalk Languages OldenTalk OldKnights RusticTalk TongueWords
@@ -177,7 +178,8 @@ story/quests: quests, boards, errands, promises
 
 story/tales: the Tales and their nights
 	Characters Glimpses NightPlay Shadowers Suppers Tale TaleAfter TaleBeats TaleBooks TaleCast TaleClocks
-	TaleCutscenes TaleDone TaleRumours Tales TaleScenes TaleTending TaleWays TaleWorld TaleWorries Witnesses
+	TaleCutscenes TaleDone TaleGrounds TaleRumours Tales TaleScenes TaleTending TaleWays TaleWorld TaleWorries
+	Witnesses
 
 story/life: life aims, past lives, your story
 	CharacterNames Doppelgangers FarmFamily FarmhandHome FarmhandWake Flaws ForgottenLives HomeLands KeptLives LifeAims
@@ -232,12 +234,6 @@ player/gear: gadgets, heirlooms, special gear
 	Provenance RelicCurses Relics SalvageYield ScytheMowing SentientBlades SightedShard SmokeBottle SpiltLoot
 	StoneHound TwinbladeSmiths Unknowns WeaponDeeds WeaponForms WeaponNeeds WornGear WornRelics
 
-fight/combat: damage, arts, afflictions
-	Afflictions BladeClash BruteTears Charm CombatArts Cover CripplingBlows CritPower DamageKinds Deafened Disciplines
-	Dread Fear FieldWeather GasBottle HammerSounds HeldFast HitStop LendAHand Menace Nets Opportunity PoisonItems
-	Poisons RecklessBlows Saves ShadowDrain ShieldThrow Shoves Stakes Staredowns Struggles Surprise ThrownNet Toughness
-	UnderWater UpperHand Will WillClash Yielding
-
 fight/tactics: how NPCs fight, in bands and alone
 	Ambushes Arsenal BandLeaders BandStyles BandTallies BeltPouch Blows BreakOff Building Callouts CloseBows Comrades
 	CreedTactics DangerSense DualBlades FanOfKnives FighterPosture FightFoes FightSkill FightStances FindAWay FoeDrop
@@ -249,14 +245,6 @@ fight/stealth: noise, sight, hiding, searching
 	BodyFound BodySight BodyThuds ChestNoise Farsight Footsteps Hearing HiddenBlade HiddenBladeItem Lean LightsOut
 	Looks LookUps Notice Noticers NpcEyes OnEdge ScentTrails SearchPlans Senses SoundRay SpottedWord StealthKills
 	StealthTiers ThinkFirst TrailReading Wariness Watchfulness
-
-fight/pathing: how NPCs get about
-	Climbing Courses Detours Disembark Doorways Elbowroom GapJumps Grounded Ledges MakeWay NpcPace OffRoofs Pace
-	Passages PathProbes ReachCheck RoadPace ShutIn Stranded TopSpeeds Unstick WalkSearches WayClear
-
-fight/blasts: explosions and mending after them
-	BlastMend BlastSmoke BlastThrow BlastWave Collapse Craters FallSounds FarHeard GlassMend Strikes ThrownBlock
-	WardMend
 
 fight/downed: being downed and rescued
 	DownCauses Downed DownedFoes DownedGuns DownedHarnessMenu FaintWakers FieldMedics HandProps Questioning Rescue
@@ -286,11 +274,11 @@ camps/rivals: nemeses, banes, captains
 	FoeLetters Foes GiftEaters Ladders Nemesis PeopleLedger Rivals SwornCaptains TakenGear Truces
 
 heritage/bloods: heritages and their gifts
-	BioBud BioBuilt BloodTouch BloodTraits BloodWakes BodySizes Cogtails Darkvision DemonThrone DivineBorn
+	BioBud BioBuilt BioResponses BloodTouch BloodTraits BloodWakes BodySizes Cogtails Darkvision DemonThrone DivineBorn
 	EarthlingSurge EmberHugs Fallen Feasting FrostPrison FrostTech Heritage HeritageHold HeritageKits HeritagePaths
-	HeritagePhysiology HeritageVariants HeritageWheel HornkinBlood IllagerBlood MonsterBorn NamedFollowers Prejudice
-	RubberFolk RubberGlob RubberNewborns RubberStomach SeaBodies Shades SkinTones StoneGrowth StoneSense StoneTrims
-	Tails TideFishing VillagerHeritage WarriorZenkai
+	HeritagePhysiology HeritageVariants HeritageWheel HornkinBlood IllagerBlood MonsterBorn NamedFollowers
+	OpalineFlight Prejudice RubberFolk RubberGlob RubberNewborns RubberStomach SeaBodies Shades SkinTones StoneGrowth
+	StoneSense StoneTrims Tails TideFishing VillagerHeritage WarriorZenkai
 
 heritage/gifted: powered townsfolk, heroes, aliens
 	Aliens AwakenedStrangers BioFarmhand CostumedFolk GiftedFolk GiftTales Gravitas GravitasPlayers Identities
@@ -309,9 +297,8 @@ world/structures: generated buildings and dungeons
 world/sites: single places with a story
 	Agnoia BurnedVillage Cairns Catacombs CaveGardens CaveHollow ChasmTideborn CrabLegion FarFolk FarPlaces FarRealms
 	FarSites FarTowns Ford GutteringLamps HauntedManors HermitAlchemy HermitCaller HermitFire Hermits HiddenCourt
-	HonorCity HonorHints
-	JungleCities LastCamp LostCastles LostPlaces MapHolds PinkCastle QuietPlaces Remains RemainsBlock RemainsFeature
-	RuinTraps ShorePost SteelWorks WeakFloorBlock WonHolds
+	HonorCity HonorHints JungleCities LastCamp LostCastles LostPlaces MapHolds PinkCastle QuietPlaces Remains
+	RemainsBlock RemainsFeature RuinTraps ShorePost Steading SteelWorks WeakFloorBlock WonHolds
 
 world/country: ground, regions, moons, world settings
 	ArrivalGround BeaconWatch ChunkReads Continents EarthSlabs GroundChanges HarshLands HostileMobsTiers IronVeins
@@ -361,7 +348,8 @@ equestrian: wagons, stables, cavalry
 	Cabs Carriages Cavalry Drivers Hitching Races Rickshaws StableNet Stables Wagon WagonShade
 
 disasters: storms, quakes and relief
-	DisasterMemory DisasterRelief QuakeRescue RustStorms StormCellars StormChasers TornadoMissing
+	DisasterMemory DisasterRelief QuakeRescue RustStorms ShellDeep ShellNightFolk ShellPrisoners ShellWreck
+	StormCellars StormChasers TornadoMissing
 
 whaling: whales and whalers
 	FarGrounds Whalers

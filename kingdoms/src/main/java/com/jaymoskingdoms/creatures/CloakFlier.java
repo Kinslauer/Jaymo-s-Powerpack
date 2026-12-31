@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.creatures;
 
-import com.jaymoskingdoms.Saves;
+import com.jaymoskingdoms.fight.combat.Saves;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;

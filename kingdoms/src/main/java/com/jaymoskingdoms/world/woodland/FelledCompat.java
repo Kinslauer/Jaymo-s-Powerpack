@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.world.woodland;
 
-import com.jaymoskingdoms.FarHeard;
+import com.jaymoskingdoms.fight.blasts.FarHeard;
 import com.jaymoskingdoms.JaymosKingdoms;
 import java.lang.reflect.Method;
 import it.unimi.dsi.fastutil.ints.IntList;

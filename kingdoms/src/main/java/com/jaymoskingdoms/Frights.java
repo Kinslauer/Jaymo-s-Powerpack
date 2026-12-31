@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.pathing.ShutIn;
+import com.jaymoskingdoms.fight.pathing.WalkSearches;
 import com.jaymoskingdoms.monsters.corpse.GraveGnawer;
 import com.jaymoskingdoms.night.undead.HollowCaptains;
 import com.jaymoskingdoms.night.vampires.Vampires;
@@ -220,7 +222,7 @@ public final class Frights {
 	}
 
 	/** It's frightened: running from a monster, a blast, a twister or a war party, not only going in out of the weather. */
-	static boolean scared(UUID villager) {
+	public static boolean scared(UUID villager) {
 		Fright f = FRIGHTS.get(villager);
 		return f != null && !f.cover();
 	}
@@ -277,13 +279,13 @@ public final class Frights {
 	}
 
 	/** Where it's going in out of the rain or the night ({@link #cover}); null if it isn't, or is frightened instead. */
-	static @Nullable BlockPos covering(UUID villager) {
+	public static @Nullable BlockPos covering(UUID villager) {
 		Fright f = FRIGHTS.get(villager);
 		return f != null && f.cover() ? f.to() : null;
 	}
 
 	/** Every spot someone is running to or going in to just now (so two aren't sent to the same one: {@link TakeCover}, {@link Elbowroom}). */
-	static java.util.Set<BlockPos> headedTo() {
+	public static java.util.Set<BlockPos> headedTo() {
 		java.util.Set<BlockPos> to = new java.util.HashSet<>();
 		for (Fright f : FRIGHTS.values()) {
 			to.add(f.to());
@@ -295,7 +297,7 @@ public final class Frights {
 	 * {@code villager}, running or going in to a spot it shares with others, is given its own spot {@code to} instead
 	 * ({@link Elbowroom}): the same fright or cover, held as long, only somewhere else. Nothing if it has none.
 	 */
-	static void redirect(UUID villager, BlockPos to) {
+	public static void redirect(UUID villager, BlockPos to) {
 		Fright f = FRIGHTS.get(villager);
 		if (f == null) {
 			return;
@@ -1005,7 +1007,7 @@ public final class Frights {
 	}
 
 	/** A spot on the ground {@link #RUN} blocks from {@code monster}, the way {@code v} already is from it. */
-	static BlockPos away(ServerLevel level, Villager v, Vec3 monster) {
+	public static BlockPos away(ServerLevel level, Villager v, Vec3 monster) {
 		Vec3 off = v.position().subtract(monster).multiply(1.0, 0.0, 1.0);
 		if (off.lengthSqr() < 1.0E-3) {
 			off = new Vec3(1.0, 0.0, 0.0);

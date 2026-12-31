@@ -224,7 +224,7 @@ public final class Firesides {
 	}
 
 	/** {@code m} sits at its camp's fire just now. */
-	static boolean sitting(LivingEntity m) {
+	public static boolean sitting(LivingEntity m) {
 		for (Fire f : FIRES.values()) {
 			if (f.sitters.containsKey(m) || f.cook == m) {
 				return true;

@@ -243,7 +243,7 @@ public final class McaCompat {
 	}
 
 	/** (0.5.50) An MCA villager running scared. */
-	static boolean panicking(Villager villager) {
+	public static boolean panicking(Villager villager) {
 		return LOADED && McaBridge.panicking(villager);
 	}
 
@@ -258,7 +258,7 @@ public final class McaCompat {
 	}
 
 	/** {@link FarmFamily}: an MCA villager someone set to one of MCA's chores; false without MCA. */
-	static boolean choring(Villager villager) {
+	public static boolean choring(Villager villager) {
 		return LOADED && McaBridge.choring(villager);
 	}
 
@@ -284,7 +284,7 @@ public final class McaCompat {
 	}
 
 	/** (0.7.490) {@code villager} gives up their bed (to look for another, {@link Peoples}); nothing without MCA. */
-	static void leaveHome(Villager villager) {
+	public static void leaveHome(Villager villager) {
 		if (LOADED) {
 			McaBridge.leaveHome(villager);
 		}
@@ -505,7 +505,7 @@ public final class McaCompat {
 	}
 
 	/** (0.7.21) The player an MCA villager was asked to follow (their menu's Follow), while they're following; else null. */
-	static java.util.@Nullable UUID following(Villager v) {
+	public static java.util.@Nullable UUID following(Villager v) {
 		return LOADED ? McaBridge.following(v) : null;
 	}
 

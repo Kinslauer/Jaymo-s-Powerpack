@@ -40,7 +40,7 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  * Either way the enemy runs off afterwards, and the two think even less of each other.
  */
-final class Grudges {
+public final class Grudges {
 	/** The chance a sour meeting that leaves a hater sets them looking for someone to settle it; then once a day at most each. */
 	static final float BREW_CHANCE = 0.3F;
 	/** Blows a beating takes; the chance a grudge is a beating (else a lure). */
@@ -89,7 +89,7 @@ final class Grudges {
 	}
 
 	/** {@code v} is being led along, or lying in wait: their routines and meetings leave them be. */
-	static boolean busy(Villager v) {
+	public static boolean busy(Villager v) {
 		return LURED.containsKey(v.getUUID()) || WAITING_AT.containsKey(v.getUUID());
 	}
 

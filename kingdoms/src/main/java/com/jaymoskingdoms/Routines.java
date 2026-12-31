@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.pathing.Courses;
+import com.jaymoskingdoms.fight.pathing.Grounded;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -52,7 +54,7 @@ import org.jspecify.annotations.Nullable;
 public final class Routines {
 	/** How often routines are thought about (ticks); how far from a seat its villagers are looked at; how far landmarks are sought. */
 	static final int EVERY = 20;
-	static final double WATCHED = 96.0;
+	public static final double WATCHED = 96.0;
 	static final int LANDMARK_RANGE = 40;
 	/** How often a settlement's landmarks are looked for again (ticks). */
 	static final long LANDMARK_TICKS = 6000L;
@@ -417,7 +419,7 @@ public final class Routines {
 	}
 
 	/** (b3, {@link Courses#line}) The errand {@code v} is about, or was stopped from a moment ago ({@link Kind#key}); null if none. */
-	static @Nullable String errand(Villager v) {
+	public static @Nullable String errand(Villager v) {
 		Doing d = DOING.get(v.getUUID());
 		if (d == null) {
 			Cut c = CUT.get(v.getUUID());

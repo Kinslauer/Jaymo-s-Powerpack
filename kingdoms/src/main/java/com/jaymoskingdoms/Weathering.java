@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.blasts.Craters;
 import java.util.Map;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.gamerule.v1.GameRuleBuilder;
@@ -48,7 +49,7 @@ public final class Weathering {
 	/** Cracking: frost (cold land or winter, open sky), heat (fire or lava beside), and anywhere. */
 	static final float FROST_CRACK = 0.15F, HEAT_CRACK = 0.3F, CRACK = 0.02F;
 	/** Lands this cold at their base count as frosty; this hot are too dry for moss. */
-	static final float FROSTY = 0.3F, DRY = 1.5F;
+	public static final float FROSTY = 0.3F, DRY = 1.5F;
 	static final float MUD = 0.4F, DRY_MUD = 0.3F;
 	/** Leaf litter under trees: in autumn, the rest of the year, and rotting away out of autumn. */
 	static final float LITTER_AUTUMN = 0.5F, LITTER = 0.04F, ROT = 0.15F;

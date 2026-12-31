@@ -126,7 +126,7 @@ public final class FighterPosture {
 	}
 
 	/** (gv_kick) A guard's kick on {@code mob} ({@link Shoves#kick}) wears its stance by {@code amount}, as a parry does. */
-	static void kicked(ServerLevel level, Mob mob, float amount) {
+	public static void kicked(ServerLevel level, Mob mob, float amount) {
 		if (applies(mob)) {
 			wear(level, mob, amount);
 		}

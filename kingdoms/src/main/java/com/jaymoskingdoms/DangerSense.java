@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.pathing.PathProbes;
 import com.jaymoskingdoms.mixin.MobAccessor;
 import java.util.Collections;
 import java.util.EnumSet;
@@ -193,7 +194,7 @@ public final class DangerSense {
 	}
 
 	/** Whether this has {@code m}'s legs just now. */
-	static boolean running(Mob m) {
+	public static boolean running(Mob m) {
 		State s = STATES.get(m);
 		return s != null && s.run != Run.NONE;
 	}

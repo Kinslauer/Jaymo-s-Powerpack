@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.Cover;
+import com.jaymoskingdoms.fight.pathing.PathProbes;
 import com.jaymoskingdoms.mixin.MobAccessor;
 import java.util.Collections;
 import java.util.EnumSet;
@@ -100,7 +102,7 @@ public final class Hiding {
 	}
 
 	/** Whether {@code m} is going to cover or waiting behind it. */
-	static boolean hiding(Mob m) {
+	public static boolean hiding(Mob m) {
 		return STATES.containsKey(m);
 	}
 

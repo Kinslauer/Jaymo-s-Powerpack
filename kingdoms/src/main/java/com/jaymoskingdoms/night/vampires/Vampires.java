@@ -9,7 +9,7 @@ import com.jaymoskingdoms.GroundSeats;
 import com.jaymoskingdoms.HiddenCourt;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.PowersCompat;
-import com.jaymoskingdoms.Stakes;
+import com.jaymoskingdoms.fight.combat.Stakes;
 import com.jaymoskingdoms.VampireAlarm;
 import com.jaymoskingdoms.night.changelings.Takers;
 import com.jaymoskingdoms.night.changelings.TakersCellar;

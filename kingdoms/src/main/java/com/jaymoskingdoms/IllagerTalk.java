@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.Fear;
 import com.jaymoskingdoms.money.Coinage;
 import com.jaymoskingdoms.money.Money;
 import com.mojang.serialization.Codec;

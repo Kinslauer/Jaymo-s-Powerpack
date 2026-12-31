@@ -1,6 +1,10 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.bosses.BossBars;
+import com.jaymoskingdoms.fight.combat.CombatArts;
+import com.jaymoskingdoms.fight.combat.CritPower;
+import com.jaymoskingdoms.fight.combat.FieldWeather;
+import com.jaymoskingdoms.fight.pathing.Pace;
 import com.jaymoskingdoms.monsters.MonsterWays;
 import com.jaymoskingdoms.night.undead.Awareness;
 import com.jaymoskingdoms.night.undead.GreatNecromancer;
@@ -436,7 +440,7 @@ public final class Senses {
 	}
 
 	/** {@code player} is in front of {@code looker}, inside its view cone (a boss's is wider). */
-	static boolean inCone(LivingEntity looker, LivingEntity player) {
+	public static boolean inCone(LivingEntity looker, LivingEntity player) {
 		Vec3 to = player.getEyePosition().subtract(looker.getEyePosition());
 		double len = to.length();
 		if (len < 1.0E-4) {
@@ -1567,7 +1571,7 @@ public final class Senses {
 	}
 
 	/** {@code target} is still in its hurt cooldown and would turn this blow away (vanilla's {@code hurtServer}): no bonus, no feedback. */
-	static boolean cooling(LivingEntity target, DamageSource source) {
+	public static boolean cooling(LivingEntity target, DamageSource source) {
 		return target.damageCooldownTime > 10 && !source.is(DamageTypeTags.BYPASSES_COOLDOWN);
 	}
 

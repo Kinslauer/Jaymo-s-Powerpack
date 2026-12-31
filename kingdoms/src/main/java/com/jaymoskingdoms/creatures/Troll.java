@@ -7,7 +7,7 @@ import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
 import com.geckolib.animation.object.PlayState;
 import com.geckolib.util.GeckoLibUtil;
-import com.jaymoskingdoms.DamageKinds;
+import com.jaymoskingdoms.fight.combat.DamageKinds;
 import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.Speech;
 import java.util.EnumSet;

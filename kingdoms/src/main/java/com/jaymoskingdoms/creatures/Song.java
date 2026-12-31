@@ -1,8 +1,8 @@
 package com.jaymoskingdoms.creatures;
 
-import com.jaymoskingdoms.Deafened;
+import com.jaymoskingdoms.fight.combat.Deafened;
 import com.jaymoskingdoms.BloodTraits;
-import com.jaymoskingdoms.Saves;
+import com.jaymoskingdoms.fight.combat.Saves;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.network.protocol.game.ClientboundPlayerRotationPacket;
 import net.minecraft.server.MinecraftServer;

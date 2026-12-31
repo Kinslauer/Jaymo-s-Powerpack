@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.UpperHand;
 import com.jaymoskingdoms.night.vampires.Vampires;
 import com.jaymoskingdoms.night.werewolves.Lycans;
 import com.mojang.serialization.Codec;

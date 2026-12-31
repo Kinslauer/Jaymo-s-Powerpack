@@ -49,7 +49,7 @@ public final class ZFighterKiWard implements GuardArt {
 		if (Powers.has(player, ZFighterPower.INSTANCE)) {
 			return !ZFighterLineage.ape(player) && (player.isCreative() || ZFighterPower.live(player).ki >= LEAST_KI);
 		}
-		if (KingdomsCompat.call("Disciplines", "blocks", new Class<?>[] {ServerPlayer.class}, null, player) instanceof int[] blocks) {
+		if (KingdomsCompat.call("fight.combat.Disciplines", "blocks", new Class<?>[] {ServerPlayer.class}, null, player) instanceof int[] blocks) {
 			for (int discipline : blocks) {
 				if (discipline == KI) {
 					return true;
@@ -103,10 +103,10 @@ public final class ZFighterKiWard implements GuardArt {
 			return player.isCreative() || ZFighterHooks.spendKi(player, caught * KI_PER_DAMAGE * ZFighterAndroid.costFactor(player));
 		}
 		Class<?>[] types = {ServerPlayer.class, int.class};
-		if (!Boolean.TRUE.equals(KingdomsCompat.call("Disciplines", "spend", types, false, player, KI))) {
+		if (!Boolean.TRUE.equals(KingdomsCompat.call("fight.combat.Disciplines", "spend", types, false, player, KI))) {
 			return false;
 		}
-		KingdomsCompat.call("Disciplines", "trained", types, null, player, KI);
+		KingdomsCompat.call("fight.combat.Disciplines", "trained", types, null, player, KI);
 		return true;
 	}
 

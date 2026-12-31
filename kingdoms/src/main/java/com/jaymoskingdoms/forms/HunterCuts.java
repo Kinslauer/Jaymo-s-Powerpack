@@ -1,10 +1,10 @@
 package com.jaymoskingdoms.forms;
 
 import com.jaymoskingdoms.ClassTrees;
-import com.jaymoskingdoms.CombatArts;
+import com.jaymoskingdoms.fight.combat.CombatArts;
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.Fx;
-import com.jaymoskingdoms.HeldFast;
+import com.jaymoskingdoms.fight.combat.HeldFast;
 import com.jaymoskingdoms.world.hunters.HunterAdrenaline;
 import com.jaymoskingdoms.world.hunters.HunterLink;
 import com.jaymoskingdoms.NpcDodge;

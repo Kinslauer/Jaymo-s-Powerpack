@@ -2,6 +2,9 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Temperaments.Temperament;
 import com.jaymoskingdoms.bosses.Legendary;
+import com.jaymoskingdoms.fight.combat.Dread;
+import com.jaymoskingdoms.fight.combat.Fear;
+import com.jaymoskingdoms.fight.combat.HeldFast;
 import com.jaymoskingdoms.night.undead.LivingNightmare;
 import com.jaymoskingdoms.night.vampires.Vampires;
 import com.jaymoskingdoms.night.werewolves.Lycans;

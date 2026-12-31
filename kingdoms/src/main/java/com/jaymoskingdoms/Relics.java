@@ -303,7 +303,7 @@ public final class Relics {
 	}
 
 	/** The passive a stack carries, if it's a relic. */
-	static @Nullable Passive passive(@Nullable ItemStack stack) {
+	public static @Nullable Passive passive(@Nullable ItemStack stack) {
 		if (stack == null || stack.isEmpty()) {
 			return null;
 		}

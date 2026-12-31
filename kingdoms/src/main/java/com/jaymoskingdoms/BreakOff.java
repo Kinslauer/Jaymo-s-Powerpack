@@ -191,7 +191,7 @@ public final class BreakOff {
 	// ---- who ---------------------------------------------------------------------------------------------------------
 
 	/** {@code m} is falling back, mending, or on its way back. */
-	static boolean away(Mob m) {
+	public static boolean away(Mob m) {
 		if (!STATES.containsKey(m)) {
 			return false;
 		}
@@ -414,7 +414,7 @@ public final class BreakOff {
 	}
 
 	/** Lava or fire on the spot or next to it, or a magma floor. */
-	static boolean harmful(ServerLevel level, BlockPos at) {
+	public static boolean harmful(ServerLevel level, BlockPos at) {
 		if (level.getBlockState(at.below()).is(Blocks.MAGMA_BLOCK)) {
 			return true;
 		}

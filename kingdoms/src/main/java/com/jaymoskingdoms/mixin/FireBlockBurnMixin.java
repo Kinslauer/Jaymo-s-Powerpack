@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.mixin;
 
 import com.jaymoskingdoms.world.woodland.BurningTrees;
-import com.jaymoskingdoms.Collapse;
+import com.jaymoskingdoms.fight.blasts.Collapse;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.core.BlockPos;

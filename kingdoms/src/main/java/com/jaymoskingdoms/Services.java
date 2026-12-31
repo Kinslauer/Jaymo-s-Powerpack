@@ -121,7 +121,7 @@ public final class Services {
 	}
 
 	/** {@code v} is at a service just now. */
-	static boolean attending(Villager v) {
+	public static boolean attending(Villager v) {
 		return ATTENDING.contains(v.getUUID());
 	}
 

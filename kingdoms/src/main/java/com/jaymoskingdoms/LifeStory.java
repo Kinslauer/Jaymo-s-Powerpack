@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.pathing.Grounded;
+import com.jaymoskingdoms.fight.pathing.OffRoofs;
 import com.jaymoskingdoms.money.Money;
 import com.jaymoskingdoms.money.PurseContents;
 import com.jaymoskingdoms.night.vampires.VampirePlayers;

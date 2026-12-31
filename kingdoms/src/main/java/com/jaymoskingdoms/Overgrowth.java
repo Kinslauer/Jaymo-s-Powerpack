@@ -105,7 +105,7 @@ public final class Overgrowth {
 	}
 
 	/** Solid overhead within {@link #ROOF_SCAN} (not leaves, not a tree's branch): indoors. */
-	static boolean roofed(BlockGetter level, BlockPos at) {
+	public static boolean roofed(BlockGetter level, BlockPos at) {
 		BlockPos.MutableBlockPos up = new BlockPos.MutableBlockPos();
 		for (int dy = 1; dy <= ROOF_SCAN; dy++) {
 			BlockState s = level.getBlockState(up.setWithOffset(at, 0, dy, 0));
@@ -216,7 +216,7 @@ public final class Overgrowth {
 	}
 
 	/** Brushes aside the overgrowth in folk's way ({@link #inTheWay}) within {@link #PUSH_REACH} of {@code at}. */
-	static boolean brushAround(ServerLevel level, BlockPos at) {
+	public static boolean brushAround(ServerLevel level, BlockPos at) {
 		boolean any = false;
 		for (BlockPos p : BlockPos.betweenClosed(at.offset(-PUSH_REACH, 0, -PUSH_REACH), at.offset(PUSH_REACH, 1, PUSH_REACH))) {
 			BlockState s = level.getBlockState(p);
@@ -229,7 +229,7 @@ public final class Overgrowth {
 	}
 
 	/** Takes {@code s} out at {@code at}, with its sound and a puff of its bits. Nothing drops. */
-	static void clear(ServerLevel level, BlockPos at, BlockState s) {
+	public static void clear(ServerLevel level, BlockPos at, BlockState s) {
 		level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 		SoundType sound = s.getSoundType();
 		level.playSound(null, at, sound.getBreakSound(), SoundSource.BLOCKS, (sound.getVolume() + 1.0F) / 2.0F, sound.getPitch() * 0.8F);

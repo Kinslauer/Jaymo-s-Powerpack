@@ -1,6 +1,8 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.fight.combat.CombatArts;
+import com.jaymoskingdoms.fight.combat.HeldFast;
 import com.jaymoskingdoms.mixin.LivingEntityLastHurtAccessor;
 import java.util.HashMap;
 import java.util.HashSet;

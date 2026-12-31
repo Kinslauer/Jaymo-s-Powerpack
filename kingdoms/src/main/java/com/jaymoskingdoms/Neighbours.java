@@ -70,7 +70,7 @@ import org.jspecify.annotations.Nullable;
  * ({@link #emote}): hands going as they talk, a laugh at a joke, a clap for a gift, a finger jabbed in a quarrel, the
  * head shaken, the back of the head rubbed. Hurt by one (a fight lost, a snub), one brought low weeps ({@link Chats#sorrow}).
  */
-final class Neighbours {
+public final class Neighbours {
 	/** How often pairs are thought about (ticks); how often a meeting under way is (ticks). */
 	static final int EVERY = 20, STEP = 2;
 	/**
@@ -215,7 +215,7 @@ final class Neighbours {
 	}
 
 	/** {@code v} is meeting someone just now (an argument, a hug...). */
-	static boolean meeting(Villager v) {
+	public static boolean meeting(Villager v) {
 		return MEETING.containsKey(v.getUUID());
 	}
 

@@ -46,7 +46,7 @@ public final class Standing {
 	 * {@code w}'s lines brought up to date (from {@link Workers#step}), or taken off if they're neither ruler nor guard
 	 * (nor, 0.7.242, one of a ship's crew aboard her: {@link Crewmen#lines}).
 	 */
-	static void update(ServerLevel level, Worker w) {
+	public static void update(ServerLevel level, Worker w) {
 		PathfinderMob mob = w.mob();
 		Faction f = Factions.get(level.getServer(), w.factionId());
 		boolean crew = Crewmen.tagged(mob);

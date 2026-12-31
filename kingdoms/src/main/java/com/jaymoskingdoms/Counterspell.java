@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.Will;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;

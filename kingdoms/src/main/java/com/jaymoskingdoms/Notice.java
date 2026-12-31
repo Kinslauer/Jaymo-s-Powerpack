@@ -2,6 +2,9 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.creatures.Creatures;
 import com.jaymoskingdoms.creatures.Piercer;
+import com.jaymoskingdoms.fight.combat.Deafened;
+import com.jaymoskingdoms.fight.combat.Saves;
+import com.jaymoskingdoms.fight.pathing.Pace;
 import com.jaymoskingdoms.monsters.Mimic;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -52,7 +55,7 @@ public final class Notice {
 	/** Sneaking adds this; sprinting or riding fast keeps this share of it. */
 	static final float SNEAKING = 0.15F, RUSHING = 0.3F;
 	/** A mount moving this fast (blocks a tick) is riding hard. */
-	static final double HARD_RIDE = 0.25;
+	public static final double HARD_RIDE = 0.25;
 	/** How near (blocks) a tripwire, a sleeping mimic, and a hunter may be. */
 	static final int WIRE = 5;
 	static final double MIMIC = 8.0, HUNTER = 14.0;

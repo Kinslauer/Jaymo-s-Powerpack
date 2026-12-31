@@ -1,7 +1,9 @@
 package com.jaymoskingdoms;
 
-import com.jaymoskingdoms.DamageKinds.Kind;
+import com.jaymoskingdoms.fight.combat.DamageKinds.Kind;
 import com.jaymoskingdoms.Feats.Feat;
+import com.jaymoskingdoms.fight.combat.DamageKinds;
+import com.jaymoskingdoms.fight.combat.Saves;
 import java.util.Set;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.level.ServerPlayer;
@@ -66,7 +68,7 @@ public final class FeatsMagic {
 	}
 
 	/** Whether {@code source} is an Elemental Adept's spell of {@code kind}, which what resists the element does not lessen. */
-	static boolean adept(DamageSource source, Kind kind) {
+	public static boolean adept(DamageSource source, Kind kind) {
 		return element(kind) && spell(source, kind) && source.getEntity() instanceof ServerPlayer p && Feats.has(p, Feat.ELEMENTAL_ADEPT);
 	}
 

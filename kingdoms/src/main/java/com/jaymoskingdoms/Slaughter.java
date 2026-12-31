@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.pathing.ShutIn;
 import com.jaymoskingdoms.world.animals.StrayLeading;
 import java.util.HashMap;
 import java.util.List;

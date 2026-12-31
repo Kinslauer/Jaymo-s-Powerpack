@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.pathing.NpcPace;
 import com.jaymoskingdoms.mixin.MobAccessor;
 import java.util.Map;
 import java.util.Optional;

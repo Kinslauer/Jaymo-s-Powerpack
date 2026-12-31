@@ -39,7 +39,7 @@ import org.jspecify.annotations.Nullable;
  * its buildings to the torch now and then: wood, wool, hay and thatch of anything built (not trees). Burnt buildings
  * are put up again by their builders ({@link Rebuilds}), and villagers fight the fires ({@link Firefighting}).
  */
-final class Assault {
+public final class Assault {
 	/** No nearer for this long (ticks) and it clears the way. */
 	static final int STUCK_TICKS = 60;
 	/** It's stuck only with its goal further than this. */
@@ -63,7 +63,7 @@ final class Assault {
 	}
 
 	/** On the attack: a war party's soldier or a raider. */
-	static boolean attacker(Folk folk) {
+	public static boolean attacker(Folk folk) {
 		return WarParties.isSoldier(folk) || Raids.isRaider(folk);
 	}
 

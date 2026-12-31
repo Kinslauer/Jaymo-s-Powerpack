@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.world.woodland;
 
-import com.jaymoskingdoms.FallSounds;
-import com.jaymoskingdoms.FarHeard;
+import com.jaymoskingdoms.fight.blasts.FallSounds;
+import com.jaymoskingdoms.fight.blasts.FarHeard;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.KitchenCompat;
 import com.jaymoskingdoms.Loaded;

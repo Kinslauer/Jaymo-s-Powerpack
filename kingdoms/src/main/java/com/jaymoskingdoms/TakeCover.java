@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.pathing.Elbowroom;
+import com.jaymoskingdoms.fight.pathing.WalkSearches;
 import com.jaymoskingdoms.night.undead.Thralls;
 import com.jaymoskingdoms.night.vampires.Vampires;
 import java.util.ArrayList;

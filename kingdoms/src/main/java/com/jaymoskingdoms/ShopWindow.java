@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.Fear;
 import com.jaymoskingdoms.mixin.VillagerPricesInvoker;
 import com.jaymoskingdoms.money.Money;
 import java.util.Optional;

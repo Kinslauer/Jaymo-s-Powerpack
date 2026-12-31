@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.disasters;
 
-import com.jaymoskingdoms.Collapse;
+import com.jaymoskingdoms.fight.blasts.Collapse;
 import com.jaymoskingdoms.Loaded;
 import com.jaymoskingdoms.creatures.Creatures;
 import java.util.ArrayList;

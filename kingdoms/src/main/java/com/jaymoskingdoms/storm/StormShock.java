@@ -2,7 +2,7 @@ package com.jaymoskingdoms.storm;
 
 import com.jaymoskingdoms.bosses.BossPosture;
 import com.jaymoskingdoms.Fx;
-import com.jaymoskingdoms.HeldFast;
+import com.jaymoskingdoms.fight.combat.HeldFast;
 import com.jaymoskingdoms.Heritage;
 import com.jaymoskingdoms.VillagerHeritage;
 import java.util.ArrayList;

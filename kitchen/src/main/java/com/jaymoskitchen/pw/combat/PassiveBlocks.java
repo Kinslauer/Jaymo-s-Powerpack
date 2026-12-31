@@ -122,7 +122,7 @@ public final class PassiveBlocks {
 		Method blocks = null, spend = null, valor = null, keen = null, snatch = null, iron = null, trained = null, mobBroken = null, mobCaught = null;
 		if (FabricLoader.getInstance().isModLoaded("jaymoskingdoms")) {
 			try {
-				Class<?> c = Class.forName("com.jaymoskingdoms.Disciplines");
+				Class<?> c = Class.forName("com.jaymoskingdoms.fight.combat.Disciplines");
 				blocks = c.getMethod("blocks", ServerPlayer.class);
 				spend = c.getMethod("spend", ServerPlayer.class, int.class);
 				valor = c.getMethod("valorFists", ServerPlayer.class);

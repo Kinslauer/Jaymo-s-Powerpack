@@ -56,7 +56,7 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  * The sandbags it put up are saved (a restart mid-war doesn't lose them); the rest is worked out afresh.
  */
-final class WarAlert {
+public final class WarAlert {
 	/** How often the alert is kept (ticks). */
 	static final int EVERY = 20;
 	/** All through the war, the bell tolls this many strokes, every this many ticks; when war comes, it peals this many. */
@@ -126,7 +126,7 @@ final class WarAlert {
 	}
 
 	/** {@code v} is carrying a sandbag out (its routines wait). */
-	static boolean carrying(Villager v) {
+	public static boolean carrying(Villager v) {
 		return CARRIERS_NOW.contains(v.getUUID());
 	}
 

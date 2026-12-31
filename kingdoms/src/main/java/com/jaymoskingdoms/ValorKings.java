@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.bosses.BossBars;
+import com.jaymoskingdoms.fight.combat.Will;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;

@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.pathing.Courses;
+import com.jaymoskingdoms.fight.pathing.Grounded;
 import com.mojang.math.Transformation;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -49,7 +51,7 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * While it cooks, a few with nothing to do come and sit by the fire, and they and the cook pass a word or two.
  */
-final class SharedPot {
+public final class SharedPot {
 	// ---- tuning ----
 	static final int EVERY = 10;
 	/** When the pot is put on (time of day): mid-morning, mid-afternoon; each once a day. */
@@ -159,7 +161,7 @@ final class SharedPot {
 	}
 
 	/** {@code v} is cooking the shared pot, or eating from it. */
-	static boolean busy(Villager v) {
+	public static boolean busy(Villager v) {
 		if (EATERS.containsKey(v.getUUID())) {
 			return true;
 		}

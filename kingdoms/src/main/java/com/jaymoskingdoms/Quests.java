@@ -542,7 +542,7 @@ public final class Quests {
 	}
 
 	/** Whether {@code giver} is standing still for a player reading their screen. */
-	static boolean listening(LivingEntity giver) {
+	public static boolean listening(LivingEntity giver) {
 		return HELD.containsKey(giver);
 	}
 
