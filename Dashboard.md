@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-31 16:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-31 16:55). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4590 Void Arsenal's three Sovereigns, and Xanu gets his Black Reef body (Powers, 2026-12-31)
 - [ ] #4589 follow Kingdoms' moved vampires (Powers, Kingdoms, 2026-12-31)
 - [ ] #4588 follow Kingdoms' moved classes (Powers, Kingdoms, Kitchen, 2026-12-31)
 - [ ] #4583 Rivers and mountain lakes keep their water (Powers, 2026-12-31)
@@ -34,6 +35,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4572 hails: middle mouse holds someone till you let them go (Powers, Kingdoms, 2026-12-31)
 - [ ] #4571 symbiote models rework and ZFighter hair body collisions (Powers, 2026-12-31)
 - [ ] #4570 The black gets into the Nether (Powers, 2026-12-31)
+- [ ] #4568 Dreadplate Bio-built walk walls and ceilings (Powers, Kingdoms, 2026-12-31)
 - [ ] #4567 the moon loses its place while a world is falling (Powers, 2026-12-31)
 - [ ] #4566 Something wakes in a crypt, and a ship goes down (Powers, Kingdoms, 2026-12-31)
 - [ ] #4564 the tide climbs higher every day under a falling world (Powers, Kingdoms, 2026-12-31)
@@ -60,6 +62,8 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4543 remove Interactive Foliage and SWAY API for now (Powers, 2026-12-31)
 - [ ] #4542 People sitting on stairs, benches and chairs no longer float (Kingdoms, 2026-12-31)
 - [ ] #4539 After Longbone: who was there, and whether the crew go home (Powers, Kingdoms, 2026-12-31)
+- [ ] #4538 What the Well Was Promised (Kingdoms, 2026-12-31)
+- [ ] #4535 The Lantern That Went Out: nights two and three (Kingdoms, 2026-12-31)
 - [ ] #4526 A nest to break into, a capsule to do it with, and a hound that finds the taken (Powers, 2026-12-31)
 - [ ] #4525 A hermit at your door, violet fires on the islands, and a stargazer nobody believes (Kingdoms, 2026-12-31)
 - [ ] #4524 The Farwatch's post writes letters (Powers, Kingdoms, 2026-12-31)
@@ -80,11 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4516 White symbiotes the Reef King turns (Powers, 2026-12-30)
 - [ ] #4514 The pale burst frees whom the Reef King took (Powers, 2026-12-30)
 - [ ] #4513 Costume Table: thirteen ready-made suits (Powers, 2026-12-30)
-- [ ] #4510 Lift and Nadir's Grip hold mobs limp (Powers, Kingdoms, Kitchen, 2026-12-30)
-- [ ] #4509 rooms of your own, the training floor and the sick bay (Powers, Kingdoms, 2026-12-30)
-- [ ] #4508 your file, and the hearing room (Powers, Kingdoms, 2026-12-30)
-- [ ] #4507 the desks in the Long Hall (Powers, 2026-12-30)
-- …and 1688 older ones.
+- …and 1692 older ones.
 
 ## Health
 
