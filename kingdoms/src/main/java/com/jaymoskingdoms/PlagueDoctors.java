@@ -2,6 +2,8 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.inhabitants.fts.Fts;
 import com.jaymoskingdoms.inhabitants.fts.PlagueOutfit;
+import com.jaymoskingdoms.night.undead.BlightSpread;
+import com.jaymoskingdoms.night.undead.HollowBlight;
 import com.jaymoskingdoms.nightfall.Nightfall;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;

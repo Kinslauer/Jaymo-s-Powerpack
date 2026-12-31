@@ -5,7 +5,7 @@ import com.jaymoskingdoms.Hails;
 import com.jaymoskingdoms.IntroTones;
 import com.jaymoskingdoms.Introductions;
 import com.jaymoskingdoms.LastWords;
-import com.jaymoskingdoms.NightbornBlood;
+import com.jaymoskingdoms.night.vampires.NightbornBlood;
 import com.jaymoskingdoms.OpenTopics;
 import com.jaymoskingdoms.Questioning;
 import com.jaymoskingdoms.Replies;

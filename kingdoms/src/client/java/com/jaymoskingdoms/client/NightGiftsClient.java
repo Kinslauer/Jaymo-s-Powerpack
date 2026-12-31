@@ -3,7 +3,7 @@ package com.jaymoskingdoms.client;
 import com.jaymoskingdoms.client.hud.HudStyle;
 import com.jaymoskingdoms.client.hud.HudZones;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.NightGifts;
+import com.jaymoskingdoms.night.vampires.NightGifts;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.HashMap;
 import java.util.List;

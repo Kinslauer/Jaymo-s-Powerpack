@@ -1,6 +1,10 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.monsters.Sightings;
+import com.jaymoskingdoms.night.undead.ReapedHost;
+import com.jaymoskingdoms.night.vampires.NightGifts;
+import com.jaymoskingdoms.night.vampires.OldBlood;
+import com.jaymoskingdoms.night.vampires.Suspicion;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -363,7 +367,7 @@ public final class Approaches {
 		SUSPECTS.computeIfAbsent(Identities.suspectId(player, faction), k -> new HashMap<>()).put(faction, now);
 	}
 
-	static boolean suspected(ServerPlayer player, int faction, long now) {
+	public static boolean suspected(ServerPlayer player, int faction, long now) {
 		Map<Integer, Long> mine = SUSPECTS.get(Identities.suspectId(player, faction));
 		Long at = mine == null ? null : mine.get(faction);
 		return at != null && now - at < SUSPECT_TICKS;
@@ -704,7 +708,7 @@ public final class Approaches {
 	}
 
 	/** Whether {@code mob} is free to come over: awake, not working, fighting, riding, or already talking to someone. */
-	static boolean free(Mob mob) {
+	public static boolean free(Mob mob) {
 		if (!mob.isAlive() || mob.isSleeping() || mob.isPassenger() || mob.isVehicle() || Comrades.target(mob) != null || GuardCries.crying(mob) || mob.isNoAi()
 			// (0.7.591) nor someone down, carried off or in chains
 			|| PowersCompat.outOfPlay(mob) || Captives.bound(mob)

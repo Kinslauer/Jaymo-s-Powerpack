@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.monsters.Sightings;
+import com.jaymoskingdoms.night.vampires.Vampires;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;

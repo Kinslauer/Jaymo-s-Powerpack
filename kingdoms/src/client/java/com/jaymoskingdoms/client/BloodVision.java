@@ -2,8 +2,8 @@ package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.PowersCompat;
-import com.jaymoskingdoms.VampirePlayers;
-import com.jaymoskingdoms.Vampires;
+import com.jaymoskingdoms.night.vampires.VampirePlayers;
+import com.jaymoskingdoms.night.vampires.Vampires;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
@@ -27,7 +27,7 @@ import net.minecraft.world.entity.decoration.ArmorStand;
  * walls, beating in time. Starving, the beat quickens, the red deepens, and they smell blood from further off. Only
  * the vampire sees any of it. Undead, golems and armour stands have no blood to see.
  *
- * <p>(0.7.332) Another mortal player in their sight, up to 150 blocks off ({@link com.jaymoskingdoms.BloodFever#HEARTBEAT}),
+ * <p>(0.7.332) Another mortal player in their sight, up to 150 blocks off ({@link com.jaymoskingdoms.night.vampires.BloodFever#HEARTBEAT}),
  * beats for them day or night: the edges pulse red and a heartbeat pounds in their ears, louder and quicker the
  * closer the player is.
  */
@@ -51,7 +51,7 @@ public final class BloodVision {
 	static final float HEART_QUIET = 0.25F, HEART_LOUD = 0.8F, HEART_PITCH = 1.0F;
 
 	/**
-	 * (0.7.332) Their favourite's heartbeat ({@link com.jaymoskingdoms.Favourites}): the volume at the range's edge is raised to this (the
+	 * (0.7.332) Their favourite's heartbeat ({@link com.jaymoskingdoms.night.vampires.Favourites}): the volume at the range's edge is raised to this (the
 	 * maximum, {@link #HEART_LOUD}, stays the cap).
 	 */
 	static final float FAVOURITE_QUIET = 0.55F;
@@ -104,14 +104,14 @@ public final class BloodVision {
 		thrall(minecraft, player);
 		vampire = Vampires.isVampire(player) && !player.isSpectator();
 		on = vampire && Vampires.night(minecraft.level.getOverworldClockTime());
-		// (0.7.185) a fever past the urge's line runs as hot as starving ({@link com.jaymoskingdoms.BloodFever})
-		starving = vampire && (VampirePlayers.starving(player) || com.jaymoskingdoms.BloodFever.burning(player));
+		// (0.7.185) a fever past the urge's line runs as hot as starving ({@link com.jaymoskingdoms.night.vampires.BloodFever})
+		starving = vampire && (VampirePlayers.starving(player) || com.jaymoskingdoms.night.vampires.BloodFever.burning(player));
 		strength = Mth.clamp(strength + (on ? FADE : -FADE), 0.0F, 1.0F);
 		lastSeen = seen;
-		float target = vampire ? com.jaymoskingdoms.BloodFever.heartbeat(player) : 0.0F;
+		float target = vampire ? com.jaymoskingdoms.night.vampires.BloodFever.heartbeat(player) : 0.0F;
 		seen = target > seen ? Math.min(target, seen + SEEN_FADE) : Math.max(target, seen - SEEN_FADE);
 		period = Mth.lerp(seen, starving ? STARVING_BEAT : BEAT, SEEN_BEAT);
-		int give = vampire ? com.jaymoskingdoms.BloodFever.surrender(player) : 0;
+		int give = vampire ? com.jaymoskingdoms.night.vampires.BloodFever.surrender(player) : 0;
 		surrender = give / 100.0F;
 		warm = Mth.clamp(1.0F - give / RESTRAINED, 0.0F, 1.0F);
 		phase += 1.0F / period;
@@ -119,7 +119,7 @@ public final class BloodVision {
 			phase -= 1.0F;
 			if (seen > 0.05F) {
 				// (0.7.332) their favourite's floor is higher; surrender curdles the pitch; a restrained one beats softer
-				float quiet = com.jaymoskingdoms.Favourites.seen(player) ? FAVOURITE_QUIET : HEART_QUIET;
+				float quiet = com.jaymoskingdoms.night.vampires.Favourites.seen(player) ? FAVOURITE_QUIET : HEART_QUIET;
 				float volume = Mth.lerp(seen, quiet, HEART_LOUD) * Mth.lerp(warm, 1.0F, SOFT_VOLUME);
 				minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
 					net.minecraft.sounds.SoundEvents.WARDEN_HEARTBEAT, Mth.lerp(surrender, HEART_PITCH, CURDLED_PITCH), Math.min(HEART_LOUD, volume)));
@@ -129,7 +129,7 @@ public final class BloodVision {
 
 	/** (0.7.332) A thrall (not a vampire) hears their master's heartbeat while the master is in sight: lower and slower than the vampire's own. */
 	private static void thrall(Minecraft minecraft, LocalPlayer player) {
-		float beat = Vampires.isVampire(player) ? 0.0F : com.jaymoskingdoms.BloodThralls.beat(player);
+		float beat = Vampires.isVampire(player) ? 0.0F : com.jaymoskingdoms.night.vampires.BloodThralls.beat(player);
 		if (beat <= 0.0F) {
 			masterPhase = 0.0F;
 			return;

@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.MoonCurse;
+import com.jaymoskingdoms.night.werewolves.MoonCurse;
 import com.jaymoskingdoms.Moons;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;

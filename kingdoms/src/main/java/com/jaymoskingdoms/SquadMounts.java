@@ -42,7 +42,7 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  * A mount whose rider dies is left for whoever wants it.
  */
-final class SquadMounts {
+public final class SquadMounts {
 	/** How often a squad comes by balloon, and by boat when there is water by. */
 	static final float BALLOON_CHANCE = 0.2F, BOAT_CHANCE = 0.6F;
 	/** How often a squad comes with gyrodynes over it (Immersive Aircraft), and the most it brings. */
@@ -57,7 +57,7 @@ final class SquadMounts {
 	}
 
 	/** The squad {@code members}, just mustered round {@code centre} to come for {@code wanted}, mount up as the land has it. */
-	static void mount(ServerLevel level, List<Mob> members, BlockPos centre, ServerPlayer wanted, RandomSource random) {
+	public static void mount(ServerLevel level, List<Mob> members, BlockPos centre, ServerPlayer wanted, RandomSource random) {
 		List<Mob> foot = new ArrayList<>();
 		for (Mob m : members) {
 			if (!(m instanceof Reaped) && !m.isPassenger() && m instanceof net.minecraft.world.entity.monster.illager.AbstractIllager) {
@@ -155,7 +155,7 @@ final class SquadMounts {
 	 * Every tick: the squad's boats are rowed toward {@code goal} and emptied where they ground; a landed balloon is climbed
 	 * out of.
 	 */
-	static void row(List<Mob> members, Vec3 goal) {
+	public static void row(List<Mob> members, Vec3 goal) {
 		for (Mob m : members) {
 			Entity carrier = m.getVehicle();
 			if (carrier == null || carrier.getFirstPassenger() != m) {

@@ -1,6 +1,8 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.bosses.BossBars;
+import com.jaymoskingdoms.night.vampires.Accusations;
+import com.jaymoskingdoms.night.vampires.Vampires;
 import com.jaymoskingdoms.world.woodland.LogHauls;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;

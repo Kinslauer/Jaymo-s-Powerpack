@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.forms.Duels;
 import com.jaymoskingdoms.forms.GuardDrills;
+import com.jaymoskingdoms.night.undead.Unlit;
 import com.jaymoskingdoms.spirits.SpiritBarrage;
 import java.util.HashMap;
 import java.util.Map;

@@ -3,6 +3,7 @@ package com.jaymoskingdoms;
 import com.jaymoskingdoms.Captains.Captain;
 import com.jaymoskingdoms.Captains.Meeting;
 import com.jaymoskingdoms.Captains.Trait;
+import com.jaymoskingdoms.night.undead.HollowCaptains;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;

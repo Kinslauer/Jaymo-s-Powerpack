@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.bosses.Legendary;
+import com.jaymoskingdoms.night.undead.Thralls;
 import java.util.List;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;

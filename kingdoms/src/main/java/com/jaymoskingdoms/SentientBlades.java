@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.money.Money;
+import com.jaymoskingdoms.night.vampires.Seizures;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -140,7 +141,7 @@ public final class SentientBlades {
 	}
 
 	/** Whether {@code player} holds a blade with a will, bonded to them. */
-	static boolean wields(ServerPlayer player) {
+	public static boolean wields(ServerPlayer player) {
 		ItemStack held = player.getMainHandItem();
 		return will(held) != null && ItemBonds.works(player, held);
 	}
@@ -294,7 +295,7 @@ public final class SentientBlades {
 	}
 
 	/** The takeover ended. */
-	static void released(ServerPlayer player, Seizures.Hold hold, Seizures.End how) {
+	public static void released(ServerPlayer player, Seizures.Hold hold, Seizures.End how) {
 		Mood m = MOODS.computeIfAbsent(player.getUUID(), k -> new Mood());
 		ItemStack blade = player.getMainHandItem();
 		if (how == Seizures.End.BROKE_FREE) {

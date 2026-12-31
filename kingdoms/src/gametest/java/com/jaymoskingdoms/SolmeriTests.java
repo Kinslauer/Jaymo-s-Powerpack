@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.bosses.Knowledge;
 import com.jaymoskingdoms.disasters.Disasters;
+import com.jaymoskingdoms.night.undead.Hollows;
 import com.jaymoskingdoms.sailing.Ship;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;

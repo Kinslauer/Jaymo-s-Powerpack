@@ -1,5 +1,8 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.vampires.Accusations;
+import com.jaymoskingdoms.night.vampires.Vampires;
+import com.jaymoskingdoms.night.werewolves.Lycans;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -96,7 +99,7 @@ public final class CastOut {
 	}
 
 	/** A priest, or one of the devout temperament. */
-	static boolean devout(LivingEntity e) {
+	public static boolean devout(LivingEntity e) {
 		return Accusations.priest(e) || Temperaments.is(e, Temperaments.Temperament.DEVOUT);
 	}
 
@@ -189,7 +192,7 @@ public final class CastOut {
 	 * {@code who} has come to know (or, {@code sure} not, suspects: from {@link Suspicion}) what {@code player} is. A Truth
 	 * follower turns on them at once if it is so, cries it aloud, and every Truth follower in earshot hears it.
 	 */
-	static void learned(LivingEntity who, ServerPlayer player, boolean sure) {
+	public static void learned(LivingEntity who, ServerPlayer player, boolean sure) {
 		if (!Commandments.truth(who) || EVIL.equals(why(who, player)) || !sure && !partakes(player) || player.isCreative() || player.isSpectator()) {
 			return;
 		}

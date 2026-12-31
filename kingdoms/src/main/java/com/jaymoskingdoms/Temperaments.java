@@ -275,7 +275,7 @@ public final class Temperaments {
 	}
 
 	/** They'd come to the downed though they're frightened (the brave). */
-	static boolean fearless(LivingEntity helper) {
+	public static boolean fearless(LivingEntity helper) {
 		return is(helper, Temperament.BRAVE);
 	}
 

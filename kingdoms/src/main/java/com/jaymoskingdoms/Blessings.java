@@ -1,5 +1,10 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.undead.Thralls;
+import com.jaymoskingdoms.night.vampires.Accusations;
+import com.jaymoskingdoms.night.vampires.HolyDread;
+import com.jaymoskingdoms.night.vampires.Vampires;
+import com.jaymoskingdoms.night.werewolves.Lycans;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -319,17 +324,17 @@ public final class Blessings {
 	}
 
 	/** Iron Certainty (tier 3): a true accusation wins more. */
-	static int accuseGain(Player accuser, int gain) {
+	public static int accuseGain(Player accuser, int gain) {
 		return Math.round((has(accuser, Patron.TRUTH, 3) ? Math.round(gain * BELIEVED_GAIN) : gain) * Turning.accuse(accuser));
 	}
 
 	/** Iron Certainty (tier 3): a false one costs less. */
-	static int accuseLoss(Player accuser, int loss) {
+	public static int accuseLoss(Player accuser, int loss) {
 		return has(accuser, Patron.TRUTH, 3) ? Math.round(loss * BELIEVED_LOSS) : loss;
 	}
 
 	/** Iron Certainty (tier 3): the priests are deaf for half as long. */
-	static long deafTicks(Player accuser, long ticks) {
+	public static long deafTicks(Player accuser, long ticks) {
 		return has(accuser, Patron.TRUTH, 3) ? ticks / 2 : ticks;
 	}
 

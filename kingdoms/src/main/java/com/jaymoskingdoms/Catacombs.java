@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.monsters.corpse.CorpseEaters;
+import com.jaymoskingdoms.night.vampires.Lairs;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -188,7 +189,7 @@ public final class Catacombs {
 	// ---- finding the graveyards ------------------------------------------------------------------------------------------
 
 	/** Whether the structure with this id is a graveyard or an old chapel: The Graveyard's by the words in its id, and the Darkened Chapel. */
-	static boolean places(@Nullable Identifier id) {
+	public static boolean places(@Nullable Identifier id) {
 		if (id == null) {
 			return false;
 		}

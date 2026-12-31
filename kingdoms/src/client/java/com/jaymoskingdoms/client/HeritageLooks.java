@@ -8,7 +8,7 @@ import com.jaymoskingdoms.Heritage;
 import com.jaymoskingdoms.HeritageVariants;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.McaCompat;
-import com.jaymoskingdoms.NightbornBlood;
+import com.jaymoskingdoms.night.vampires.NightbornBlood;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.HashMap;
 import java.util.Map;

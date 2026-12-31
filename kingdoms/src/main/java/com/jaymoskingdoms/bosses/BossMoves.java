@@ -4,7 +4,7 @@ import com.jaymoskingdoms.Charm;
 import com.jaymoskingdoms.Deafened;
 import com.jaymoskingdoms.Folk;
 import com.jaymoskingdoms.Fx;
-import com.jaymoskingdoms.GreatNecromancer;
+import com.jaymoskingdoms.night.undead.GreatNecromancer;
 import com.jaymoskingdoms.HeldFast;
 import com.jaymoskingdoms.Nets;
 import com.jaymoskingdoms.PowersCompat;

@@ -3,7 +3,7 @@ package com.jaymoskingdoms.longdefence;
 import static com.jaymoskingdoms.films.LongDefenceGround.road;
 
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.RisenOrc;
+import com.jaymoskingdoms.night.undead.RisenOrc;
 import com.jaymoskingdoms.longdefence.LongDefenceFighter.Kind;
 import com.jaymoskingdoms.nether.Imps;
 import com.jaymoskingdoms.spirits.Grue;

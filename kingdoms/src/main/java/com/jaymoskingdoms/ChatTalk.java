@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.changelings.Takers;
+import com.jaymoskingdoms.night.vampires.Suspicion;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;

@@ -271,7 +271,7 @@ public final class Havens {
 	}
 
 	/** {@code f} is a haven. */
-	static boolean is(MinecraftServer server, @Nullable Faction f) {
+	public static boolean is(MinecraftServer server, @Nullable Faction f) {
 		return !of(server, f).isEmpty();
 	}
 

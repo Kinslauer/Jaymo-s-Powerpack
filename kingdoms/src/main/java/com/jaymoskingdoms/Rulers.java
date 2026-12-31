@@ -164,7 +164,7 @@ public final class Rulers {
 	}
 
 	/** {@code e}'s role ({@link Folk#role}, a villager's job for a settlement), or -1. */
-	static int role(@Nullable Entity e) {
+	public static int role(@Nullable Entity e) {
 		return e instanceof Worker w ? w.role() : -1;
 	}
 

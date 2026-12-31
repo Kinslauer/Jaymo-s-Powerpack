@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.vampires.NightbornBlood;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
@@ -86,7 +87,7 @@ import org.joml.Vector3fc;
  */
 public final class Moons {
 	/** A night runs from this time of day till {@link #NIGHT_END}. */
-	static final long NIGHT_START = 12500L, NIGHT_END = 23500L;
+	public static final long NIGHT_START = 12500L, NIGHT_END = 23500L;
 	/** No lunar events in the world's first nights. */
 	static final long QUIET_NIGHTS = 4;
 	/** Chances a night is a Blood Moon (any night); on a full moon instead, the chances of each full-moon event. */
@@ -148,7 +149,7 @@ public final class Moons {
 			return this.name().toLowerCase(Locale.ROOT);
 		}
 
-		static Moon parse(String id) {
+		public static Moon parse(String id) {
 			for (Moon m : values()) {
 				if (m.id().equals(id)) {
 					return m;
@@ -157,19 +158,19 @@ public final class Moons {
 			return NONE;
 		}
 
-		boolean blood() {
+		public boolean blood() {
 			return this == BLOOD || this == SUPER_BLOOD;
 		}
 	}
 
 	/** The Overworld's roll: the night it was for (see {@link #nightOf}) and what came up. */
-	record Roll(long night, String moon) {
+	public record Roll(long night, String moon) {
 		static final Codec<Roll> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.LONG.fieldOf("night").forGetter(Roll::night),
 			Codec.STRING.fieldOf("moon").forGetter(Roll::moon)).apply(i, Roll::new));
 	}
 
-	static final AttachmentType<Roll> ROLL = AttachmentRegistry.create(JaymosKingdoms.id("moon"), builder -> builder.persistent(Roll.CODEC));
+	public static final AttachmentType<Roll> ROLL = AttachmentRegistry.create(JaymosKingdoms.id("moon"), builder -> builder.persistent(Roll.CODEC));
 
 	/** Server → player: tonight's moon over the Overworld (NONE by day). */
 	public record Sync(int moon) implements CustomPacketPayload {
@@ -218,7 +219,7 @@ public final class Moons {
 	// ---- the roll -------------------------------------------------------------------------------------------------------
 
 	/** The night {@code clock} falls in (counted from the world's first), or -1 by day. */
-	static long nightOf(long clock) {
+	public static long nightOf(long clock) {
 		long t = Math.floorMod(clock, 24000L);
 		return t >= NIGHT_START && t < NIGHT_END ? Math.floorDiv(clock, 24000L) : -1;
 	}
@@ -228,7 +229,7 @@ public final class Moons {
 		return shown;
 	}
 
-	static boolean blood(MinecraftServer server) {
+	public static boolean blood(MinecraftServer server) {
 		return shown.blood();
 	}
 

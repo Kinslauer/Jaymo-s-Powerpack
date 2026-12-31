@@ -2,7 +2,7 @@ package com.jaymoskingdoms.titans;
 
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.Vampires;
+import com.jaymoskingdoms.night.vampires.Vampires;
 import com.jaymoskingdoms.beasts.Beasts;
 import com.jaymoskingdoms.bosses.BossConstellations;
 import com.jaymoskingdoms.bosses.BossStages;
