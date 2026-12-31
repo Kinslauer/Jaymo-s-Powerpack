@@ -27,7 +27,7 @@ public final class RiftPortals {
 	private static final int PORTAL_RIM = 0xC0F2D8FF;
 	private static final int VOID_RIM_INNER = 0xF07A28D0;
 	private static final int VOID_RIM_OUTER = 0xA0140620;
-	private static final double RIM = 1.18;
+	static final double RIM = 1.18;
 	private static final double VOID_RIM = 1.12;
 	private static final double VOID_HAZE = 1.4;
 
