@@ -386,7 +386,7 @@ public final class SpaceFlightClient {
 			bracket(graphics, other[0], other[1], other[2], colour(FallingWorldClient.RGB, 0.85F));
 			graphics.centeredText(minecraft.font, Component.translatable("space.jaymospowers.falling_world"), other[0], other[1] + other[2] + 4,
 				colour(FallingWorldClient.RGB, 1.0F));
-			graphics.centeredText(minecraft.font, Component.translatable("hud.jaymospowers.incursion.off", Math.round(falling.gap()), place(falling.target())),
+			graphics.centeredText(minecraft.font, Component.translatable("hud.jaymospowers.incursion.off", Math.round(falling.off()), place(falling.target())),
 				other[0], other[1] + other[2] + 14, colour(FallingWorldClient.RGB, 0.85F));
 			if (falling.pushed() > 0.0F || falling.cracked() > 0.0F) {
 				graphics.centeredText(minecraft.font, Component.translatable("hud.jaymospowers.incursion.fought", (int) (falling.pushed() * 100.0F),
