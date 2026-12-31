@@ -66,7 +66,8 @@ public final class FieldWeather {
 
 	/** Whether the wind at {@code pos} is a gale and the place is open to the sky. */
 	static boolean gale(Level level, BlockPos pos) {
-		return level.canSeeSky(pos) && Winds.strength(level, pos.getX() + 0.5, pos.getZ() + 0.5) >= GALE;
+		// (a falling world's pull isn't counted: it would put out every torch in the land in a day)
+		return level.canSeeSky(pos) && Winds.steady(level, pos.getX() + 0.5, pos.getZ() + 0.5) >= GALE;
 	}
 
 	private static void tick(MinecraftServer server) {
