@@ -693,6 +693,7 @@ public final class BlossomVillages {
 			if (f.fallen() || f.type() == FactionType.BARBARIAN || !level.isPositionEntityTicking(f.seat()) || climate(level, f) != Climate.CHERRY) {
 				continue;
 			}
+			hats(level, f);
 			DyeColor colour = f.styleColor(server);
 			BlossomClans.Clan clan = BlossomClans.of(server, f);
 			for (Villager v : level.getEntitiesOfClass(Villager.class, new AABB(f.seat()).inflate(GUARD_RANGE),
@@ -715,6 +716,28 @@ public final class BlossomVillages {
 					v.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SPEAR));
 				}
 			}
+		}
+	}
+
+	/** On a farmer once their straw hat was put on them: one that was taken off since stays off. */
+	private static final String HAT_TAG = "jaymoskingdoms.paddy_hat";
+
+	/** The farmers of a settlement among the cherry trees wear straw hats in the fields (Andy's Mohknee pick mo-watch). */
+	private static void hats(ServerLevel level, Faction f) {
+		for (Villager v : level.getEntitiesOfClass(Villager.class, new AABB(f.seat()).inflate(GUARD_RANGE),
+			v -> v.isAlive() && !v.isBaby() && farmer(v) && v.getItemBySlot(EquipmentSlot.HEAD).isEmpty())) {
+			hat(v);
+		}
+	}
+
+	private static boolean farmer(Villager v) {
+		return net.minecraft.core.registries.BuiltInRegistries.VILLAGER_PROFESSION.getKey(v.getVillagerData().profession().value()).getPath().equals("farmer");
+	}
+
+	static void hat(Villager v) {
+		if (v.addTag(HAT_TAG)) {
+			v.setItemSlot(EquipmentSlot.HEAD, new ItemStack(com.jaymoskingdoms.blossomland.BlossomDress.STRAW_HAT));
+			v.setDropChance(EquipmentSlot.HEAD, 0.0F);
 		}
 	}
 
