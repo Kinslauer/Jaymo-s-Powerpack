@@ -9,6 +9,7 @@ import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.incursion.Endings;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
+import com.jaymospowers.power.zfighter.incursion.MoonDrift;
 import com.jaymospowers.power.zfighter.incursion.Upfall;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -116,6 +117,7 @@ public final class FallingWorldClient {
 			if (minecraft.level != null && !minecraft.isPaused()) {
 				WorldsBurst.tick();
 				Incursion.drift();
+				MoonDrift.tick(minecraft.level);
 				Upfall.drift();
 				if (!over.isEmpty()) {
 					over = over.stream().map(s -> new Seen(s.state(), s.overFor() + 1, s.broken())).filter(s -> s.overFor() < OVER_TICKS).toList();
