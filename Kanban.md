@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-31 09:09). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-31 09:17). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -40,6 +40,7 @@ kanban-plugin: board
 - [ ] [[Agents/biobuilt-vault-upgrade|biobuilt-vault-upgrade]] · 💻 Odysseus · in-review
 - [ ] [[Agents/chrono-tunnel-windows|chrono-tunnel-windows]] · 💻 Odysseus · in-review
 - [ ] [[Agents/combat-rebuild-cleave-air|combat-rebuild-cleave-air]] · 💻 Odysseus · #4125 · in-review
+- [ ] [[Agents/dragonblood-models|dragonblood-models]] · 💻 Odysseus · in-review
 - [ ] [[Agents/gemini-ck-4|gemini-ck-4]] · 💻 Odysseus · #4164 · in-review
 - [ ] [[Agents/gemini-ck-5|gemini-ck-5]] · 💻 Odysseus · #4166 · in-review
 - [ ] [[Agents/model-visual-qa|model-visual-qa]] · 💻 Odysseus · in-review
