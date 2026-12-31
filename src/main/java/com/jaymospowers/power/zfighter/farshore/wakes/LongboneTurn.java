@@ -300,6 +300,8 @@ public final class LongboneTurn {
 			watching.forEach(p -> Shakes.send(p, 1.6F));
 		} else if (age == OPENS) {
 			sounds(watching, LongboneSounds.WAKE, 1.0F, 0.6F);
+			// (each time: it really does turn over again)
+			LongboneBook.marks(server, watching, LongboneBook.Deed.SAW);
 		} else if (age == SHUTS) {
 			sounds(watching, LongboneSounds.BREATH, 1.0F, 0.42F);
 		} else if (age == OVER - 40) {
