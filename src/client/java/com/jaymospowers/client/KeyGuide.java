@@ -27,7 +27,7 @@ public final class KeyGuide {
 	static final int COLOR_TEXT = 0xFFFFFFFF;
 	static final int COLOR_DIM = 0xFFA8A8B8;
 	static final int COLOR_STARTER = 0xFFE8D8A0;
-	static final int COLOR_ULTIMATE = 0xFFFFD54A;
+	static final int COLOR_ULTIMATE = com.jaymospowers.client.UiStyle.GOLD;
 	static final int COLOR_SPECIAL = 0xFF9FD8FF;
 	/** {@link Line#slot} for a line that isn't one of the power's own keys. */
 	static final String OTHER = "other";

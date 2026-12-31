@@ -2694,6 +2694,10 @@ public final class WebSymbiote {
 			range = BELL_RANGE;
 			// (a host holding a glass bottle, close by, is stunned instead of flinching: WebSymbioteJar)
 			WebSymbioteJar.onBell(level, pos);
+			// (and it frees whoever the Reef King has taken, unless it's only the town's own alarm: Taken)
+			if (!ShellNights.tolling) {
+				Taken.rung(level, pos);
+			}
 		} else {
 			return;
 		}
@@ -2707,6 +2711,7 @@ public final class WebSymbiote {
 	public static void noise(ServerLevel level, Vec3 pos, double range) {
 		// (the Reef King's plate can't bear one either)
 		ReefKing.heard(level, pos, range);
+		ShellTomb.heard(level, pos, range);
 		for (ServerPlayer player : level.players()) {
 			if (isBonded(player) && player.isAlive() && !player.isSpectator() && player.position().distanceToSqr(pos) <= range * range
 				&& !WebSymbioteJar.stunned(player)) {

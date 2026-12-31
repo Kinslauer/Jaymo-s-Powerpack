@@ -1,0 +1,51 @@
+{
+  "speaker": "story.jaymoskingdoms.first_hour.keeper",
+  "color": "D8C090",
+  "start": "open",
+  "marks": {
+    "middle": {
+      "ahead": 0,
+      "side": 0
+    }
+  },
+  "cast": {
+    "you": {}
+  },
+  "nodes": {
+    "open": {
+      "play": [
+        {
+          "do": "shot",
+          "kind": "back",
+          "on": "you"
+        },
+        {
+          "do": "pause",
+          "ticks": 30
+        },
+        {
+          "do": "shot",
+          "kind": "sky",
+          "on": "you",
+          "glide": true
+        },
+        {
+          "do": "pause",
+          "ticks": 50
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "you"
+        },
+        {
+          "do": "say",
+          "who": "you",
+          "line": "story.jaymoskingdoms.first_hour.square.here"
+        }
+      ],
+      "result": "home",
+      "end": true
+    }
+  }
+}

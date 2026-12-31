@@ -303,7 +303,7 @@ public final class FishingRealClient {
         int x = cx - PLAQUE_W / 2;
         int y = h / 2 + READOUT_BELOW;
         float strain = state.strain();
-        int moodColour = state.mood() == FishFight.TAKING ? MOOD_TAKING : state.easeOff() ? UiStyle.GOLD : UiStyle.GOOD;
+        int moodColour = state.mood() == FishFight.TAKING ? MOOD_TAKING : state.easeOff() ? HudStyle.GOLD : UiStyle.GOOD;
         plate(graphics, x, y, PLAQUE_W, PLAQUE_H, moodColour);
         // the fish, its weight, and what it's doing
         com.jaymospowers.fishing.Species sp = com.jaymospowers.fishing.Species.of(state.fishKind());
@@ -311,7 +311,7 @@ public final class FishingRealClient {
         Component mood = Component.translatable("hud.jaymospowers.fishing.mood." + state.mood());
         int moodW = font.width(mood);
         Component title = Component.translatable("hud.jaymospowers.fishing.title", name, String.format(java.util.Locale.ROOT, "%.1f", state.kg()));
-        UiStyle.line(graphics, font, title, x + 7, y + 5, PLAQUE_W - 18 - moodW, UiStyle.GOLD);
+        UiStyle.line(graphics, font, title, x + 7, y + 5, PLAQUE_W - 18 - moodW, HudStyle.GOLD);
         graphics.text(font, mood, x + PLAQUE_W - 7 - moodW, y + 5, moodColour, true);
         // the line: hemp, reddening near its breaking point, the drag's slip point notched on it, a run's way at its end
         int ropeX = x + 14, ropeW = PLAQUE_W - 28, ropeY = y + 19;
@@ -321,7 +321,7 @@ public final class FishingRealClient {
         int slipX = ropeX + Math.round(ropeW * FishRun.DRAG_SLIP[drag - 1]);
         graphics.fill(slipX, ropeY - 2, slipX + 1, ropeY + ROPE_H + 2, UiStyle.FRAME);
         if (state.run() != 0) {
-            chevron(graphics, state.run() > 0 ? ropeX + ropeW + 4 : ropeX - 5, ropeY + ROPE_H / 2, state.run(), UiStyle.GOLD);
+            chevron(graphics, state.run() > 0 ? ropeX + ropeW + 4 : ropeX - 5, ropeY + ROPE_H / 2, state.run(), HudStyle.GOLD);
         }
         // its fight left, the drag, and the line out
         int rowY = y + 29;
@@ -353,7 +353,7 @@ public final class FishingRealClient {
 
     /** The plate the fight and the cast sit on: the tip cards' dark plate in the screens' gold frame, ticked in {@code accent}. */
     private static void plate(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int accent) {
-        graphics.fill(x, y, x + w, y + h, HudStyle.PLATE);
+        HudStyle.plate(graphics, x, y, w, h);
         UiStyle.frame(graphics, x, y, w, h, accent);
     }
 
@@ -362,7 +362,7 @@ public final class FishingRealClient {
      * a slanted twist every few pixels.
      */
     private static void rope(GuiGraphicsExtractor graphics, int x, int y, int w, float share, int colour) {
-        graphics.fill(x - 1, y - 1, x + w + 1, y + ROPE_H + 1, 0xC0000000);
+        graphics.fill(x - 1, y - 1, x + w + 1, y + ROPE_H + 1, HudStyle.PLATE);
         graphics.fill(x, y, x + w, y + ROPE_H, ROPE_SLACK);
         int filled = Math.round(w * Mth.clamp(share, 0.0F, 1.0F));
         graphics.fill(x, y, x + filled, y + ROPE_H, colour);

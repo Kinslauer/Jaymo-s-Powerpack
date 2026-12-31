@@ -32567,3 +32567,254 @@ Added the one-time first-incursion street scene (`FirstSkyScene`, `story_scenes/
 ## 0.27.80 (2026-12-30): A voice at the blank shrine (#4466)
 
 Ask townsfolk about the Unmarked and confront the Gatekeeper with the name a captured sister gave you. Striking a sister in a town is no crime.
+
+## 0.27.81 (2026-12-30): Longbone wakes - its scene, and music for the Far Shore (#4512)
+
+- **The scene** (`story_scenes/longbone_wakes.json`): one more length of drill, the ground gives, everyone turns round, and the hill looks at you.
+- **Music on the Far Shore**: Longbone and the town of Lastlight each have their own, fights out there have theirs, and so does the waking. Four
+  pieces from The End Update by Vis, with permission. They follow the same volume and on/off settings as our other place music.
+- Classes: `DigCrew`, `PlaceThemes`, `ZFighterFolk`; client `PlaceMusic`, `SkirmishMusic`, `StorySceneClient`.
+- Built, with a game test that plays the scene to its end with stand-ins; the shots and the music haven't been seen or heard in the game.
+
+## 0.27.82 (2026-12-30): guided first hour: cutscenes and one road (#4531)
+
+- **Cutscenes at the big beats** of the guided first hour (`tales/the_first_hour.json`), acted on the story-scene camera
+  with your own body in them: waking (the keeper sets the water down by the bed and sits, then you answer her), out to the
+  ring (she walks you there and hands over the practice sword), the thief (she hears the hens, and you see the thief
+  kneeling at them), the parting at the gate (she walks you down and lifts the bar), and walking into the town. Any length
+  the scene needs (`story_scenes/first_hour_*.json`).
+- **Skipping**: a left or right click (or Esc) skips an acted scene, in every acted scene, not just these. A skipped scene
+  still does all it was meant to. When any scene ends, the camera glides back into your eyes instead of cutting, and your own
+  body isn't drawn while it's that close.
+- **One way out**: the yard wall gets a fence rail (no stepping over it) and its gap three fence gates. They're held shut
+  until the keeper opens them, at the parting or when you tell her "I'll take my chances" (`WrittenStarts.held`, kept per
+  player; a scene opens one with the hook `written_gate.<key>`).
+- **She keeps you on the road** (`TaleTending`, a tale's `"tending"`): wander off and she calls you back by your character's
+  name, then walks over to you. Stand a minute without doing the one thing asked and she says it again, over her head,
+  never in chat (a step's `"nudge"`).
+- **Only the one thing to do**: a lesson step in a tale shows just its current move and its keys in the lesson box (the
+  drill card, with the count), not the whole lesson.
+- Tale cutscene steps take `after` (seconds to wait), `toward` (face the stage from `at` toward another place, so a turned
+  build's marks stay right) and wait up to 10 s for a cast member who isn't there yet. A scene and a place's entrance film
+  wait for each other.
+- Story scene speakers: a player is named by their character's name, never the account name, and a real person keeps
+  their own name unless the scene gives them one.
+- The waking scene's choices have your character say their own line, different from the button's.
+- Checks: `tale_check.py` knows `tending`, `nudge`, `after`, `toward` and `who` on a cutscene.
+- Built; not played.
+
+## 0.27.83 (2026-12-30): guided first hour: it changes with you (#4532)
+
+- **The keeper adapts** at the ring: miss a block, parry or dodge three times (her blow lands, or a parry only blocks) and she
+  stops, shows it on a straw man in a short scene, and comes slower after. Get it with no miss and she says so, and the next
+  lesson asks for its move once.
+- **"I know this"**: on a later life she offers to skip the fire and the ring lessons you did before (a step's `remember`,
+  kept through every life, `lived:` to ask).
+- **One of four interruptions**, rolled each time: the hen thief, a wolf at the hens (kill it, or let it back off), a fire in
+  the new woodshed behind the ring (put it out, or it burns), or a hurt traveller at the gate (bind their arm, or turn them
+  away). Each choice is marked.
+- **Payoffs in town**: whoever greets you heard from the keeper you were coming. A spared thief has work there and thanks you;
+  a killed one, someone asks you about it. A short last scene from the square ends the hour.
+- **The road**: a carter with a split wheel and a cut arm. Bind it and he gives you a ride to the edge of town (the scene ends
+  in the dark and you're set down there), or walk on.
+- **Early morning**: a guided start moves the day on to early morning when nobody else is in the Overworld.
+- **New lessons**, done not told: combat mode on and off and standing down (first at the ring), hailing the keeper before you
+  leave the house, boiling water and cooking at the yard fire, grabbing and kicking after the dodge, carrying and searching
+  the thief if he dies, and the journal opens once as you take the road ("write it down").
+- Engine: lesson steps `show`, `praise`, `lesson=done|waited`, looked-at lessons (`ready.holster`, `body.carry`, `cook.cook`,
+  `fire.out`); cast `cut` and `same_as`; foe `yields`; cutscene `ride_to`/`ride_with`, `toward` as two places; scene op
+  `fire`; step `journal_open`; `TrainingPartners.slow`. `tale_check.py` knows them all.
+- Built; not played.
+
+## 0.27.84 (2026-12-30): The guided first hour, the way-hut and wayside inns can stand on grass (#4530)
+
+- **A guided first hour finds its house a site**: on the Deck (2026-12-30) one looked for seven minutes and found nowhere, until the player skipped to the wild. The check for natural ground went by `#minecraft:dirt`, which in 26.3 holds no grass, podzol or mycelium, so one grass block turned a whole site down. It goes by `#substrate_overworld` now, as `Castle.natural` does.
+- The same check sites the way-hut, the Last Lantern, the burned village, wayside inns and caravan halls, so expect more of those on grassland. An inn's path is laid over grass too.
+- Yard grass no longer counts as part of a written start's build when it's asked whether the build still stands.
+- When a written start finds no site, the log says why: too steep, by a town, or which blocks it wouldn't stand on.
+- Classes: `WaysideInns` (`natural`, `groundY`, new `groundTop`, `path`), `WrittenStarts` (`site`, `frame`); game tests `NaturalGroundTests`.
+- Built; the game tests weren't run here, and nobody has played it.
+
+## 0.27.85 (2026-12-30): The first night at the mound happens round you (#4523)
+
+- **The Lantern That Went Out:** on the first night the dead come up out of the mound, walk in and stand round your lantern, and go back down at dawn. They were three statues before. If you asked the girl along, she comes up the hill and stands beside you.
+- **Stand in their light and they strike.** You see it happen to something else first, and carrying a lantern lets you pass.
+- **One plain aim** over a story quest's step says what it is all for, where the quest has one.
+- **The night runs on** to the morning once a watch has nothing more to show, if everyone in the Overworld is keeping it.
+- **Music, wind and night sounds stop** just before something comes.
+- **Whoever is speaking to you** has a little light on their face, so you can read it in the dark.
+- Two players keeping a watch together now see and hear every line once each. The lines came twice as fast before.
+- Long lines of a watch are no longer cut off after two rows.
+- Built; not played. Nights two and three and the lamp that burns down come next.
+
+## 0.27.86 (2026-12-30): UI overhaul step 1: the kit (one HUD look) (#4537)
+
+- `HudStyle` is generated from `tools/ui_style/HudStyle.java.txt` (the same kit as Powers and Kitchen): warm plates with a bronze line and corner ticks, six colours; or the vanilla tooltip look when the player picks the vanilla HUD style in Powers' Settings page or `/hudlook` (file `config/jaymospowers-hud-look`; with none it follows the texture look).
+- Jacquard 24 title lettering as the `jaymoskingdoms:title` font (OFL 1.1).
+- Moved onto the kit: party list, Way of Force, brute rage, blood reservoir, composure, hunter ways pips, log carry, senses bars, scan lines, horse stats card (framed plate and kit colours), barrage, spirit HUD and deed words text.
+- Built; not played.
+
+## 0.27.87 (2026-12-31): The name you go by, for Longbone's book (#4539)
+
+- `DigCrew.goesBy` tells Powers what a player goes by to anyone looking (their character's name, or their costume's while masked), for the book Kerrec
+  writes at Longbone.
+
+## 0.27.88 (2026-12-31): People sitting on stairs, benches and chairs no longer float (#4542)
+
+- **Anyone sat on a stair, a bench, a chair, a throne or a tree stump sits on it**, not a quarter of a block above it: the Farwatch hold's clerks at their desks, townsfolk, rulers, moored crews, and you. Cushions you can see are as they were.
+- `mixin.CushionSeatMixin`: an unseen cushion seats its rider on what it lies on, not on its own top.
+- Game test: a clerk's hips are at the step of their stair. Built; not played.
+
+## 0.27.89 (2026-12-31): A turned Solmeri keeps their gold, and the plates follow the elbow (#4544)
+
+- **Turned into a Hollow (a zombie or any other), one born Solmeri keeps every Gravitas move**, their fists, their boulder and the flight they learned. Being turned changed their heritage, which the moves were tied to, so all that was left was flying. Those turned already get it back on joining. Nobody else gains the gold by being turned, and a new blood or a new life still leaves it behind.
+- **The raised plates of the gold, and of every Valor coat, bend with the elbow.** They ran on in a straight line where the forearm folded away, and stuck out through the arm.
+- `Heritage.goldenBlood` (asked by everything of the gold, Powers too) and `GOLDEN_BEFORE`, `Hollows`, `ValorPlates.bends`. Game tests in `SolmeriTests`. Built and game tested; the plates not seen in game.
+
+## 0.27.90 (2026-12-31): UI overhaul step 3a: HUD-less play (#4548)
+
+- **Ember's Atlas** (Andy's UI overhaul pick m2, 2026-12-30): the parchment minimap stays; its coordinate and world lines show only while the Glance key (Caps Lock, in Powers) is held. Without Powers they follow Ember's Atlas's own settings (`client/mixin/embersatlas/EmbersInfoGlanceMixin`).
+- The party list and the kin sense wait for Glance, or something on them changing, while Powers' HUD-less play is on.
+- A vampire's blood vials step aside for Powers' body block in our HUD style, which shows the blood as its food bar.
+- The guided hour's combat mode lesson names the Tab key (combat mode came off Caps Lock).
+- Built; not played.
+
+## 0.27.91 (2026-12-31): UI overhaul step 3b: skill boxes and downed subtitles (#4549)
+
+- **Skill boxes** (Andy's UI overhaul pick f2, 2026-12-30): the nine numbered boxes in combat mode, and the skill bar beside the hotbar, now come in the HUD style. In ours that's the kit's plate with a bronze line between the boxes, and the hands' box is a plate too. In vanilla they stay the hotbar's own boxes. A cooldown is now a dark fill whose level falls as it runs out, in place of the white veil. The Skill Bar page is unchanged.
+- **Downed subtitles** (pick w1): while you're down (Powers' downed screen), words said around you show low in the middle as subtitles, the speaker's name in gold ahead of them, two lines at most (`client/DownedSubtitles`). They still float over the speaker's head as well.
+- Built; not played.
+
+## 0.27.92 (2026-12-31): UI overhaul step 4a: menus in the kit (#4550)
+
+- On the Reason look, Kingdoms' screens take the HUD kit's look, as Powers' do (Andy's UI overhaul picks k1-k4, 2026-12-30): a warm plate with a bronze line and corner brackets, no stripe, the kit's colours, and titles in the title lettering. Charcoal and Vanilla light stay as they are. The talk box, hail prompts and wheels lost their cold blue-black for the kit's warm one.
+- Built; not played.
+
+## 0.27.93 (2026-12-31): pieces of a falling world broken late come down on the land (#4554)
+
+- **Wreckage** (Andy's Pangaea picks, 2026-12-31): when the world falling on the Overworld is broken once it fills the sky, pieces of it come down 28 to 110 blocks from somebody for a minute and a half. Each is seen coming, and leaves a crater, a quake and fires; towns it hits are put back up in time. Broken as it touches, one comes about every six seconds and the odd one is catastrophic; broken eight minutes out, about one every eighteen.
+- Off with the disaster damage rule (they still land, but dig nothing), and `/kingdom disaster clear` stops it. `disasters.Wreckage`, called by Jaymo's Powers. Built; not played.
+
+## 0.27.94 (2026-12-31): UI overhaul step 4b: the Character page on one page (#4556)
+
+- The Character page's top now shows your character level with its own bar: the skill nearest its next level, which its hover box names. With every skill at its top the bar is full.
+- Your career moved up beside your heritage and class under your name, out of the Record panel.
+- Built; not played.
+
+## 0.27.95 (2026-12-31): Storm harpoon - it holds a drake on a line while the lightning runs through it (#4553)
+
+- **Storm Harpoon**: a harpoon, a lightning rod and an amethyst shard. Thrown into anything big, it lodges, and eight shocks run down the line and through it. Its line holds whatever it's in, a Reef drake too: it can't climb away, and four shocks lock its wings. Lightning jumps between wet bodies, so bring one down over water.
+- Spent, it comes away a plain harpoon. One that hits nothing keeps its lightning. Anybody can throw it: it needs no whaler's skill.
+- `Harpoon` (`STORM`, `#shock`), `HarpoonItem`, `Whaling#STORM_HARPOON_ITEM`.
+- Built, with a game test; not played.
+
+## 0.27.96 (2026-12-31): the last day under a falling world: quakes, slides and gales (#4558)
+
+Andy's Pangaea picks, 2026-12-31. All of it on the Overworld, on a falling world's last day, near players only. It stops when the world is pushed away or broken, and none of it comes with the disaster damage rule off.
+- **The ground won't keep still**: one low rumble as the day begins. The shocks come closer together and harder all day, from about one in four minutes to hardly a gap. They're the pack's own quakes, so buildings, cracks and loose rock behave as in any other, and towns rebuild. They bring no aftershocks, so nothing is left to come once the world is gone.
+- **Hillsides let go**: snow and loose earth come down on whoever is in or by the mountains, every two and a half minutes at first and under one at the end.
+- **Gales on the high ground**: the wind turns to blow toward the other world. A bare ridge shoves you along (crouch and it shoves about a third as hard), the open ground a little, and behind a hill, a wood or a wall there's next to none. Ships, arrows and airborne things feel it too. It never blows torches out by itself.
+- `disasters.LastDay`, `Earthquakes#sky`, `Storms#pull`, `sailing.WindPush#groundDrift`. Operators: `/incursion start home`, `/incursion near 76` to `99`, and `/kingdom disaster sky` brings the next shock and slide at once.
+- Built; not played.
+
+## 0.27.97 (2026-12-31): Toasts and the life aim's page wait for your first steps (#4559)
+
+- **After joining or a new life**, the advancement toasts earned on joining (and new-recipe, heritage and other toasts) no
+  longer come up over the opening: they wait until the story, MCA's creator and every opening film (the farmhand's wake,
+  a place's entrance, story scenes, a Z Fighter start's opening, the eyes opening on a wake) are over and you press a
+  movement key (walk, strafe, jump or sneak). Then they come up in the order they were earned, each for its full time.
+  Recipe toasts held meanwhile still gather into one toast.
+- **The life aim's page** ("You are <name>, a <class> of <heritage> heritage", the scrap or the book page) waits the same
+  way, so it opens as you take your first steps, never over a cinematic.
+- **Later on**, a toast that comes while any film, cutscene or talk camera plays waits for it to end (no step needed).
+- If no step ever comes (keys held dead by something unknown), everything is let through after two minutes in the clear.
+- The heritage toast's chime now sounds as the toast shows, not when it was earned.
+- Client only: `client/FirstSteps`, `mixin/tweaks/HeldToastsMixin` (ToastManager addToast/getToast), `AimPageClient`,
+  `HeritageToast`. Built; not played.
+
+## 0.27.98 (2026-12-31): Vampires come out at noon under the Reef King's sky, and the haunted castle offers a bargain (#4555)
+
+- With the black over the whole sky there's no sun, so vampires go about by day as they do by night. The haunted castle's court hunts whoever's inside its walls at any hour, and sends its outriders out by day too. A vampire player isn't weakened or drained by a sun that isn't there.
+- **The court's bargain** (`ShutSky`): come to the haunted castle's land while the sky's shut and one of the court makes you an offer. Pay three hearts' worth of blood, gone till the sky opens, and whenever the King or a shadow of him is near you, three of them come out of the mist and fight him. They don't hunt you either.
+- When the sky breaks open in daylight, vampires still out in it burn. They burn in a hole rung in it too.
+- For operators: `/blackshell start`, `/blackshell shut 100`, then walk up to one of the castle's guards.
+- Built, with game tests; not played.
+
+## 0.27.99 (2026-12-31): The Solmeri's gold can be lent (#4561)
+
+- While the Reef's star is in somebody who isn't of the blood, they have the gold to the shoulder and its flight. When it leaves, what they had before is back as it was.
+- Built; not played.
+
+## 0.28.0 (2026-12-31): waves on the last day, and a tide table that says when the shore is safe (#4564)
+
+Andy's Pangaea picks, 2026-12-31, while a world falls on the Overworld.
+- **Waves on the coast**: on its last day the sea draws back from the shore near players for twenty seconds, and that's the warning. Then one wave comes in, the size the pack's own tsunamis are up to severe. About every five minutes at first, under two at the end, only for players within 192 blocks of the sea, and none with disaster damage off.
+- **The almanac and a Tideborn elder's tide table** say how far up the shore high water will come, day by day, and between which hours the shore is safe.
+- A tsunami passes over a sea bed the water has drawn off as it does over the sea.
+- `disasters.LastDay`, `TideTables#safe`. Operators: `/incursion start home`, `/incursion near 80`, then `/kingdom disaster sky` brings the next shock, slide and wave.
+- Built; not played.
+
+## 0.28.1 (2026-12-31): The server no longer stops to wait for land that isn't made yet (#4574)
+
+- **Ore veins** (`GroundChanges`): a chunk gets its new ore only once every chunk round it is there. Ore laid at the edge
+  asked the block over the border about its shape, and the whole server waited while that land was made. The chunk gets
+  the same ore on a later walk round you.
+- **Every mob's paths** (`mixin/PathNavigationMixin`): a new path that runs into land still being made no longer reads the
+  blocks there. Tree spiders climbing to a perch did it most; a mob on the wing hunting did too.
+- **Wind** (`sailing/WindPush`): sleepers and anyone by land still being made are passed over before the "in water?" look,
+  which read a sleeper's bed. The look upwind for shelter skips such land too.
+- **Quicksand and trap noticing, a captive's post, tree spiders, bog lights** (`creatures/BogLights`, `FeatsBody`,
+  `Shackles`, `wild/SpiderKinds`): each leaves land alone until it is made.
+- **Solmeri flight** (`SolmeriFlight`): at full speed it no longer breaks blocks within 2 blocks of land that isn't there yet.
+- These held the Deck's server up for about two minutes in all between Dec 27 and 31, up to 6 seconds at a time.
+- Game tests: `UnmadeLandTests`. Not played.
+
+## 0.28.2 (2026-12-31): hails: choices that work, and none that get stuck (#4572)
+
+- **What fits comes first** (Andy: "there arent applicable selections on the list"): what only this person offers just now (buy water, any news, spare them, take the bet, help out) comes before what anyone can be told, which used to fill the list and leave the rest under More. Once you've greeted someone, Greet makes room (`HailsClient#fit`).
+- **Only what comes to something**: someone too busy to stop is offered a greeting, which gets their reason, and not a list they won't answer; someone who doesn't share your tongue isn't offered questions they can't follow. A few people busy with something they had no line for said nothing at all to any hail; they answer now (`Hails#fitting`, `TalkBusy#turnsAway`).
+- **Talk always reaches them**: the Talk, Bow and Introduce yourself choices are done to the one you hold. They were a right click at whatever was under the crosshair, often a wall.
+- **Nothing gets lost**: picked too soon after your last words, a choice is said a moment later. One that can't be said brings the choices straight back with a word on why, and with nothing to say, or too far away, the dot says that too (`Hails.Unsaid`).
+- **The light stays on your choice** while the list changes round it, and a click no longer goes missing because it just did. A click made before their choices have come in isn't a punch.
+- **Your mouse is your own** while you're turned away from the one you hold: the choices fold to their name and take no clicks or scrolling.
+- **They stop and face you** (Andy: "They stop and face you"): one of the people you hail in earshot stands turned to you for eight seconds, and eight more after each thing you say, then goes on with their day; let go of, they go on at once. Not in a fight, in danger, late, hand in hand, at a lesson or on their way to someone. Sneaking, you only stop one who can see you (`HailAttention`).
+- **Right click gets their attention** (Andy: "waving if they can see you, stopping to face you or saying hey to attract a guard or enemy or npc period"): you wave to one who can see you, silently, and say "Hey!" to one who can't. People stop, face you and nod, or walk over if a wall is between you; one too busy says why. A foe who isn't after you stops and looks at a wave, and comes to look for a "Hey!", which others near hear too. In More's lists right click is still Back, and on an animal it's what it always was. It used to close the list.
+- **Leaving a talk** with the one you hold, by Leave, a goodbye or Esc, lets them go (`DialogueCinematic#stop`).
+- Story hint 447 says how it works now. Game tests: `HailTests`.
+- Built by the PR checks; not played.
+
+## 0.28.3 (2026-12-31): Hermits, stargazers and observatories know something of the falling worlds (#4519)
+
+- "Ask about the stars" begins with "What have you seen up there?". Each answers from what they have, by how the sky stands now: nothing, two
+  lights drawing together, one over us (three stages), one over another of our worlds, or that it's gone.
+- **Hermits**: the old charts and how there are always fewer (sheets on the islands, tides at sea, notches and birds in the oaks), how it
+  has ended before, the stranger who stayed for supper, who they write to, the dark patch, and a chart in their own hand they never drew.
+- **Stargazers**: often wrong until it's there, whether anyone believes them, and the star that hums while Perfection has a world.
+- **A cottage village's cartographer**, once it has an observatory, can be asked too: how long is left, how they work it out, and which way
+  the three smudges that turn are.
+- Charts, stardust and Maw dust are sold as before. `SkyWatchers`, `SkyWord`. Needs this Powers; with an older one it's as it was.
+- Built; not played.
+
+## 0.28.4 (2026-12-31): every ability can go on the skill bar by itself (#4578)
+
+- Andy: "Is J the only way to use sorcery? All player abilities from classes heritage or otherwise should be able to put on the skillbar". One key often hides several things, so each of them is now an entry of its own. All of them start hidden: add the ones you want on the Skill Bar page. The whole-key entries (class, second class, heritage, the power keys) stay, and every key works as it did.
+- **Sorcerers**: Sigil, Ward Sigil, Flame Volley, Imbue, Absorb and Barrage (held), Storm Ring, Bolt Step, Raise, Reap, Blood Grip, Hemorrhage, the Brute Rite, Mend, Renewal, Rekindle and Counterspell, each once it is learned. An entry does its one thing: Bolt Step steps with a foe in sight, and Barrage has no three second wait.
+- **The other classes**: both halves of the class key, and what the skill trees add to it (Colossus, Barkskin, Siege Mark, Field Kit, Inspiring Word and Action Surge apart, the Hunter's senses held, the five signs with their strong forms).
+- **Spells**: every spell you have learned, every ritual, the everyday spells but Whisper (it is typed), and your familiar's errand and eyes. A Mage's, Cleric's, Druid's or Warlock's go through the staff or focus in either hand, with no turning it first.
+- **Heritage, arts and spirits**: each tile of the ] wheel's Heritage ring; the Soul, Wild and Sun keys' arts; the Ash's five rots; each move of your mana spirit, its stances, and the Reaper's hand, Harvest and ground.
+- **The rest**: the werewolf's change, leap and howl, Charge, War Cry, Shield Throw, Shove, Valor's three, the boon, the medallion board and the Magic screen.
+- Fixed: a whole key on the bar still worked outside combat mode when its slot had a key of its own. Now nothing on the bar works there. Fixed: a Druid's wheel of shapes closed at once when it was opened from the bar.
+- New `BarAbilities` (whose each is, looked at once a second on the server and sent only when it changes; the bar's per-tick check reads that list), `BarKeyDrive`, small splits in `Absorption`, `BloodBlasts`, `StormArts`, `Necromancy`, `Hemomancy`, `Restoration`, `ClassFeatures`, `GreenArts`, `AshRot`, `ArtKeys` and `Spirits`. `tools/gen_bar_abilities.py` writes the spells, icons and words.
+- Game tests cover that each entry has its spell, icon and name, whose they are, that they start hidden, and a press and a hold. Not played. These entries show no cooldown sweep on the slot; a wait is told above the hotbar as on the key.
+- Test only: the pillager that hears a "Hey!" is tested apart from the others now. In this change's first run something of another test's moved the player 25 blocks before the call.
+
+## 0.28.5 (2026-12-31): A ship going down under the Reef King's sky (#4566)
+
+- Some nights a merchantman lies off the coast, filling with water, with people shut in below. Use your hand on one and they come with you: into your boat if there's room, or swimming behind you. On dry land they're safe, and they thank you for it, in the coin of the nearest land.
+- She goes under after four and a half minutes. Nobody drowns: whoever's still aboard is in the water, and at dawn the sea puts anybody left ashore. If his sky breaks first, she stays afloat and she's anybody's.
+- For testing: `/blackshell thing ship` by the sea. Built; not played.
+
+## 0.28.6 (2026-12-31): The jail and the deep (#4569)
+
+- Under the Reef King's sky, a guard of a town his drakes are down on may ask you to let its prisoners out and arm them. They come on foot: out of their cells and up the jail's stair, or in from the town's outlying lock-ups. Most stand till dawn and are pardoned, some run off, and one may turn on you.
+- By the sea, one of the Deep Ones may walk up and offer to wake what sleeps under it. The giant takes his drakes out of the air and touches nobody that night. In the morning it's hungry: four fish or a body sends it home.

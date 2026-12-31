@@ -154,6 +154,9 @@ public final class GroundChanges {
 			return false;
 		}
 		ChunkPos pos = chunk.getPos();
+		if (!settled(level, pos)) {
+			return false;
+		}
 		boolean laid = false;
 		// (0.7.528) a One Dimension world: the Overworld's chunks hold the stacked Nether's band too, which gets its own veins
 		boolean nether = table == OVERWORLD && Stacked.joined(level.getServer(), Level.NETHER);
@@ -176,6 +179,14 @@ public final class GroundChanges {
 		chunk.setAttached(SEEDED, tier);
 		chunk.markUnsaved();
 		return laid;
+	}
+
+	/**
+	 * Every chunk round {@code pos} is made and loaded. A block laid at a chunk's edge asks the block over the border about
+	 * its shape, and where that land is still being made the whole server waits for it; such a chunk waits for a later walk.
+	 */
+	static boolean settled(ServerLevel level, ChunkPos pos) {
+		return Loaded.made(level, pos.getMinBlockX() - 1, pos.getMinBlockZ() - 1, pos.getMaxBlockX() + 1, pos.getMaxBlockZ() + 1);
 	}
 
 	/** One pocket ({@code shift}: added to the vein's heights, for a stacked band): a short random walk from a point in the chunk, turning each replaceable stone block it meets into ore. */

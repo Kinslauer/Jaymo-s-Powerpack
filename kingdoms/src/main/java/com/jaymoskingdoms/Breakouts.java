@@ -604,10 +604,19 @@ final class Breakouts {
 
 	/** {@code crook} let out by the law (a fine paid, a pardon begged, their name cleared): up the stair, owing whoever did it. */
 	static void release(ServerLevel level, PathfinderMob crook, Faction f, @Nullable ServerPlayer by) {
+		release(level, crook, f, by, false);
+	}
+
+	/** As above; {@code onFoot}: they're left standing in their cell, for the caller to walk up the stair ({@link GaolStair#go}). */
+	static void release(ServerLevel level, PathfinderMob crook, Faction f, @Nullable ServerPlayer by, boolean onFoot) {
 		Hearings.Crook held = Hearings.crook(level.getServer(), crook.getUUID());
 		JailQuests.freed(level, crook, by);
 		forgetSpoken(level.getServer(), crook.getUUID());
-		Hearings.upTheStair(level, crook, f);
+		if (onFoot) {
+			Hearings.letGo(level.getServer(), crook.getUUID());
+		} else {
+			Hearings.upTheStair(level, crook, f);
+		}
 		if (held != null && FieldRansoms.CRIME.equals(held.crime())) {
 			// (Andy's a3) a knight let go: home to their own realm
 			FieldRansoms.homeward(level, crook);

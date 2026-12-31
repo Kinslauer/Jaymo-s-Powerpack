@@ -247,7 +247,7 @@ final class HorseWheelScreen extends Screen implements com.jaymoskingdoms.client
 			Ui.wheelTile(graphics, x, y, TILE, i, picked, picked ? ACCENT : on ? 0xA0000000 | Ui.GOLD & 0xFFFFFF : usable ? 0x60FFFFFF : Ui.ROW_ALT);
 			graphics.item(slice.icon(), x + (TILE - 16) / 2, y + (TILE - 16) / 2);
 			if (!usable) {
-				graphics.fill(x + 1, y + 1, x + TILE - 1, y + TILE - 1, 0xA0101018);
+				graphics.fill(x + 1, y + 1, x + TILE - 1, y + TILE - 1, 0xA014100C);
 			}
 			if (on) {
 				graphics.fill(x + 2, y + TILE - 3, x + TILE - 2, y + TILE - 1, ACCENT);

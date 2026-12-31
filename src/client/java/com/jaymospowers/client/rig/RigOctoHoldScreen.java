@@ -165,7 +165,7 @@ public class RigOctoHoldScreen extends AbstractContainerScreen<RigOctoHoldMenu> 
 	@Override
 	protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 		if (this.menu.harness()) {
-			graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, BRASS);
+			com.jaymospowers.client.UiStyle.title(graphics, this.font, this.title, this.titleLabelX, this.titleLabelY, this.imageWidth - 16, BRASS);
 			graphics.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, DIM);
 			graphics.text(this.font, Component.translatable("gui.jaymospowers.rig_octo_hold.fuel"), RigOctoHoldMenu.FUEL_X, RigOctoHoldMenu.FUEL_Y - 10, DIM, false);
 			if (this.minecraft.player != null) {
@@ -174,7 +174,7 @@ public class RigOctoHoldScreen extends AbstractContainerScreen<RigOctoHoldMenu> 
 			}
 			return;
 		}
-		graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, ACCENT);
+		com.jaymospowers.client.UiStyle.title(graphics, this.font, this.title, this.titleLabelX, this.titleLabelY, this.imageWidth - 16, ACCENT);
 		graphics.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, DIM);
 		graphics.text(this.font, Component.translatable("gui.jaymospowers.rig_octo_hold.fuel"), RigOctoHoldMenu.FUEL_X, RigOctoHoldMenu.FUEL_Y - 10, DIM, false);
 		if (this.minecraft.player != null) {

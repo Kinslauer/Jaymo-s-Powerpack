@@ -104,6 +104,22 @@ final class SettingsCatalog {
 		return Minecraft.getInstance().player;
 	}
 
+	/** The menu look: 0 Reason (its retextures and dark screens), 1 Charcoal, 2 Vanilla light (both on the game's own textures). */
+	static int screenLook() {
+		return !TextureLook.vanilla() ? 0 : UiLook.dark() ? 1 : 2;
+	}
+
+	/** Picks a menu look: the texture look switches (and reloads) only when it changes; the screens follow from the next start. */
+	static void setScreenLook(int look) {
+		boolean vanilla = look > 0;
+		if (vanilla) {
+			UiLook.set(look == 1);
+		}
+		if (vanilla != TextureLook.vanilla()) {
+			TextureLook.set(Minecraft.getInstance(), vanilla);
+		}
+	}
+
 	/** The index in {@code steps} nearest {@code value}. */
 	private static int nearest(float[] steps, float value) {
 		int best = 0;
@@ -132,9 +148,11 @@ final class SettingsCatalog {
 		link("access", "game_accessibility", SettingsCatalog::openGameAccessibility, ALWAYS);
 
 		// ---- the look ----
-		choice("look", "texture_look", new String[] {"reason", "vanilla"}, () -> TextureLook.vanilla() ? 1 : 0,
-			i -> TextureLook.set(Minecraft.getInstance(), i == 1), ALWAYS, true);
-		choice("look", "ui_look", new String[] {"light", "dark"}, () -> UiLook.dark() ? 1 : 0, i -> UiLook.set(i == 1), ALWAYS, true);
+		// (Andy's UI overhaul pick h2, 2026-12-30: the three menu looks in one row, beside the HUD style)
+		choice("look", "screen_look", new String[] {"reason", "charcoal", "light"}, SettingsCatalog::screenLook, SettingsCatalog::setScreenLook,
+			ALWAYS, true);
+		choice("look", "hud_look", new String[] {"auto", "ours", "vanilla"}, com.jaymospowers.client.hud.HudLook::picked,
+			com.jaymospowers.client.hud.HudLook::set, ALWAYS, true);
 		choice("look", "menu_look", new String[] {"bar", "side"}, () -> MenuTabs.side() ? 1 : 0, i -> MenuTabs.setLook(i == 1), ALWAYS, false);
 		toggle("look", "low_end", LowEndMode::on, on -> LowEndMode.set(Minecraft.getInstance(), on));
 

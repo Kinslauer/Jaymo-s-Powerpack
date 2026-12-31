@@ -69,7 +69,8 @@ public final class Abilities {
 		answer(player, cls, sneak);
 	}
 
-	private static boolean answer(ServerPlayer player, PlayerClass cls, boolean sneak) {
+	/** The class key as {@code cls} answers it (the skill bar asks for each half by itself, {@link BarAbilities}). */
+	static boolean answer(ServerPlayer player, PlayerClass cls, boolean sneak) {
 		if (cls == null || player.isSpectator() || !player.isAlive()) {
 			return false;
 		}

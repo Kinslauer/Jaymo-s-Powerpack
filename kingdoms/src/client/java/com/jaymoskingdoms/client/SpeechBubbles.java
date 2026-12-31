@@ -567,6 +567,8 @@ public final class SpeechBubbles {
 	private static void put(int entityId, Component text, int color, boolean toYou, long lasts, int tint, int manner, boolean cried) {
 		// (the Reading time setting, Andy's accessibility pick i4: every line stays up longer by its share, SpeechSettings)
 		lasts = SpeechSettings.reading(lasts);
+		// (while you're down, the words come as subtitles too: DownedSubtitles)
+		DownedSubtitles.heard(entityId, text, lasts);
 		Font font = Minecraft.getInstance().font;
 		long now = Util.getMillis();
 		Deque<Line> lines = SAID.computeIfAbsent(entityId, id -> new ArrayDeque<>());
@@ -924,7 +926,7 @@ public final class SpeechBubbles {
 	}
 
 	/** Whether {@code entity}'s words are on screen now, in the talk you're in: the one you talk with, or you. */
-	private static boolean inTalk(Entity entity) {
+	static boolean inTalk(Entity entity) {
 		return DialogueCinematic.subtitled() && (DialogueCinematic.with(entity.getId()) || entity == Minecraft.getInstance().player)
 			|| IllagerTalkScreen.with(entity.getId());
 	}

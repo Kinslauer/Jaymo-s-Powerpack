@@ -52,7 +52,11 @@ def ground(g):
 
 
 def wall(g):
-    """A field-stone wall round the yard, knee-high, its posts capped, open at the south gate and behind the house."""
+    """A field-stone wall round the yard, knee-high under a spruce rail, its posts capped, shut at the south by a gate.
+
+    The rail and the gate keep a newcomer in the yard until the keeper opens the gate for them (Andy's pick, 2026-12-30:
+    "the gate is shut until she opens it for you, so nobody wanders out by accident"): a fence rail can't be jumped, and
+    the gate (`gate:yard`) doesn't open by hand while the tale hasn't opened it (WrittenStarts.held)."""
     for x in range(W):
         for z in range(D):
             if not (x in (0, W - 1) or z in (0, D - 1)) or z == D - 1 and 10 <= x <= 12:
@@ -65,6 +69,18 @@ def wall(g):
         g.put(x, F + 1, D - 1, "spruce_log", {"axis": "y"})
         g.put(x, F + 2, D - 1, "spruce_log", {"axis": "y"})
         lantern(g, x, F + 3, D - 1)
+    # the rail along the top of the wall, joined to its neighbours, the corners and the gate posts
+    rail = [(x, z) for x in range(W) for z in range(D)
+            if (x in (0, W - 1) or z in (0, D - 1)) and g.get(x, F + 1, z) in (None, "air") and g.get(x, F, z) not in (None, "air")]
+    held = set(rail) | {(x, z) for x in range(W) for z in range(D)
+                        if (x in (0, W - 1) or z in (0, D - 1)) and g.get(x, F + 1, z) not in (None, "air")}
+    for x, z in rail:
+        joined = [d for d, (dx, dz) in (("north", (0, -1)), ("south", (0, 1)), ("east", (1, 0)), ("west", (-1, 0)))
+                  if (x + dx, z + dz) in held]
+        fence(g, x, F + 1, z, *joined)
+    # the gate: three spruce gates across the gap, shut
+    for x in range(10, 13):
+        g.put(x, F, D - 1, "spruce_fence_gate", {"facing": "south", "in_wall": "false", "open": "false", "powered": "false"})
 
 
 def house(g):
@@ -185,6 +201,19 @@ def yard(g):
     g.put(1, F, 21, "hay_block", {"axis": "y"})
     g.put(1, F + 1, 21, "hay_block", {"axis": "y"})
     g.put(2, F, 21, "composter", {"level": "3"})
+    # the woodshed behind the ring: a stone back, a slab roof on two posts, firewood stacked in it (what can catch, in the
+    # first hour's fire: tales/the_first_hour.json)
+    for x in range(15, 18):
+        g.put(x, F, 21, "cobblestone")
+        g.put(x, F + 1, 21, "cobblestone")
+        g.put(x, F + 2, 20, "spruce_slab", {"type": "bottom", "waterlogged": "false"})
+        g.put(x, F + 2, 21, "spruce_slab", {"type": "bottom", "waterlogged": "false"})
+    fence(g, 15, F, 20)
+    fence(g, 15, F + 1, 20)
+    fence(g, 17, F, 20)
+    fence(g, 17, F + 1, 20)
+    g.put(16, F, 20, "spruce_log", {"axis": "x"})
+    g.put(16, F + 1, 20, "spruce_log", {"axis": "x"})
 
 
 def teaching_house():
@@ -199,6 +228,10 @@ def teaching_house():
     ws.mark(g, 17, F, 16, "place:ring")
     ws.mark(g, 4, F, 20, "place:hens")
     ws.mark(g, 11, F, 21, "place:gate")
+    ws.mark(g, 16, F, 19, "place:shed")
+    # the gate's box: its two corners, the three gates between them
+    ws.mark(g, 10, F + 1, D - 1, "gate:yard")
+    ws.mark(g, 12, F, D - 2, "gate:yard")
     return g
 
 

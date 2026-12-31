@@ -772,56 +772,103 @@ final class TaleWays {
 	 * A watch ({@code "do": "vigil"}): while {@code player} keeps near its place at its hour, its {@code lines} come one
 	 * at a time (said by one of the tale's people, or seen and heard: the tracker reads it, and it's written down), and when the
 	 * last has, the tale goes on. Walking well away once it's begun goes the step's {@code left} way, if it has one.
+	 * <p>
+	 * A line may have {@code play}: what is seen as it comes ({@link TaleScenes}'s moves and {@link NightPlay}'s), and a
+	 * {@code gap} of its own. One marked {@code dawn} waits for the morning (or for its {@code wait}, in seconds), and when the morning
+	 * comes first the watch goes straight on to it, so nobody is left standing about in the daylight. A watch with anything
+	 * played in it goes on once it's begun whatever the hour, and begins again if the game was stopped or everyone went away.
 	 */
 	static void vigil(ServerLevel level, ServerPlayer player, Tales.Run run, Tale tale, JsonObject step) {
-		if (!now(player, run, step)) {
+		Predicate<String> facts = Tales.facts(player, run);
+		List<JsonObject> lines = Tale.objects(Tale.pick(step.get("lines"), facts));
+		boolean played = NightPlay.played(step);
+		int n = Tales.parse(run.scratch.getOrDefault("line", "0"), 0);
+		if (played && n > 0 && !NightPlay.begun(run)) {
+			again(player, run);
+			n = 0;
+		}
+		boolean now = now(player, run, step);
+		if (!now && (!played || n == 0)) {
 			return;
 		}
-		Predicate<String> facts = Tales.facts(player, run);
+		if (!now && n < lines.size()) {
+			for (int i = n; i < lines.size(); i++) {
+				if (Tale.flag(lines.get(i), "dawn")) {
+					// (the morning has come first)
+					n = i;
+					String at = Integer.toString(i);
+					Tales.each(player, run, r -> r.scratch.put("line", at));
+					break;
+				}
+			}
+		}
 		BlockPos at = Tales.place(level, run, tale, Tale.pickString(step, "at", facts, ""));
 		double dx = at.getX() + 0.5 - player.getX(), dz = at.getZ() + 0.5 - player.getZ();
 		double far = Math.sqrt(dx * dx + dz * dz);
 		int radius = Tale.number(step, "radius", VIGIL_RADIUS);
-		int n = Tales.parse(run.scratch.getOrDefault("line", "0"), 0);
 		if (far > radius) {
-			if (n > 0 && step.has("left") && far > radius * VIGIL_LEFT) {
-				Tales.each(player, run, r -> r.scratch.put(UNDONE, "1"));
-				Tales.go(player, run, step.get("left"), null);
+			if (n > 0 && far > radius * VIGIL_LEFT && Tales.sharers(player, run).stream().noneMatch(p -> p != player && p.level() == level
+				&& p.blockPosition().distSqr(at) < radius * radius)) {
+				if (step.has("left")) {
+					Tales.each(player, run, r -> r.scratch.put(UNDONE, "1"));
+					Tales.go(player, run, step.get("left"), null);
+				} else if (played) {
+					again(player, run);
+				}
 			}
 			return;
 		}
+		if (played && n == 0 && NightPlay.light(level, run, at) == null && step.toString().contains("\"light\"")) {
+			// (no lantern lit there: there's nothing to keep, and nothing comes)
+			return;
+		}
+		JsonObject next = n < lines.size() ? lines.get(n) : null;
 		int waited = Tales.parse(run.scratch.getOrDefault("waited", "0"), 0) + 1;
-		if (waited < Tale.number(step, "gap", VIGIL_GAP) && n > 0) {
+		if (waited < Tale.number(next == null ? step : next, "gap", Tale.number(step, "gap", VIGIL_GAP)) && n > 0) {
 			run.scratch.put("waited", Integer.toString(waited));
 			return;
 		}
-		List<JsonObject> lines = Tale.objects(Tale.pick(step.get("lines"), facts));
-		if (n >= lines.size()) {
+		if (next == null) {
 			Tales.go(player, run, step.get("then"), null);
 			return;
 		}
-		JsonObject line = lines.get(n);
+		JsonObject line = next;
 		String until = Tale.string(line, "until", "");
-		if (!until.isEmpty() && !facts.test(until)) {
-			// (the watch holds here until it does, someone called in, a door kept; or a while, if it says, and goes on without)
+		if (!until.isEmpty() && !facts.test(until) || Tale.flag(line, "dawn") && now) {
+			// (the watch holds here until it does, someone called in, a door kept, the morning; or a while, if it says, and goes on without)
 			int held = Tales.parse(run.scratch.getOrDefault("held", "0"), 0) + 1;
 			if (!line.has("wait") || held < Tale.number(line, "wait", 0)) {
 				run.scratch.put("held", Integer.toString(held));
 				return;
 			}
 		}
-		run.scratch.remove("held");
+		if (played) {
+			NightPlay.begin(run);
+		}
 		String cond = Tale.string(line, "if", "");
-		run.scratch.put("line", Integer.toString(n + 1));
-		run.scratch.put("waited", "0");
+		String count = Integer.toString(n + 1);
+		// (one count for everyone keeping it: two together hear and see each line once, not once each)
+		Tales.each(player, run, r -> {
+			r.scratch.put("line", count);
+			r.scratch.put("waited", "0");
+			r.scratch.remove("held");
+		});
 		if (!cond.isEmpty() && !facts.test(cond)) {
 			return;
 		}
+		TaleScenes.play(level, player, run, tale, line.get("play"), false);
 		MutableComponent words = Tales.words(player, run, line, "say");
 		String role = Tale.string(line, "who", "");
-		LivingEntity who = role.isEmpty() ? null : Tales.entity(level, role.equals("giver") ? run.giverId() : Tales.uuid(run.cast.get(role)));
+		LivingEntity who = role.isEmpty() ? null : NightPlay.body(run, role);
+		if (who == null && !role.isEmpty()) {
+			who = Tales.entity(level, role.equals("giver") ? run.giverId() : Tales.uuid(run.cast.get(role)));
+		}
 		if (words != null && who != null && !TaleCast.away(who)) {
-			Speech.tell(level, who, player, words, Speech.WHITE);
+			for (ServerPlayer p : Tales.sharers(player, run)) {
+				if (p == player || p.level() == level && p.distanceTo(player) < radius * 2) {
+					Speech.tell(level, who, p, words, Speech.WHITE);
+				}
+			}
 		} else if (words != null && role.isEmpty()) {
 			// (what's seen and heard is the player's own to write: the tracker reads it, and the journal keeps it, for
 			// everyone keeping the watch; a line a person would say, with that person not there, is let go)
@@ -848,6 +895,19 @@ final class TaleWays {
 				Tales.state(p).marks.add(mark);
 				learnt(p, run, mark);
 			}
+		}
+	}
+
+	/** {@code run}'s watch begins again from its first line, with nobody brought on: it was left, or the game was stopped halfway. */
+	private static void again(ServerPlayer player, Tales.Run run) {
+		NightPlay.over(run.instance);
+		Tales.each(player, run, r -> {
+			for (String key : List.of("line", "waited", "held", "seen")) {
+				r.scratch.remove(key);
+			}
+		});
+		for (ServerPlayer p : Tales.sharers(player, run)) {
+			Quests.sync(p, true);
 		}
 	}
 

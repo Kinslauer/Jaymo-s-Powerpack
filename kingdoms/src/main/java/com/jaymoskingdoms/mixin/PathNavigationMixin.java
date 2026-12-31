@@ -3,6 +3,7 @@ package com.jaymoskingdoms.mixin;
 import com.jaymoskingdoms.Climbing;
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.GapJumps;
+import com.jaymoskingdoms.Loaded;
 import com.jaymoskingdoms.Passages;
 import com.jaymoskingdoms.Unstick;
 import com.jaymoskingdoms.VillagerFixes;
@@ -11,6 +12,9 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Path;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -66,6 +70,16 @@ abstract class PathNavigationMixin {
 		// a fighter climbs the ladder its path takes, and opens the doors on it
 		Climbing.tick(this.mob, (PathNavigation) (Object) this, this.speedModifier);
 		Passages.tick(this.mob, (PathNavigation) (Object) this);
+	}
+
+	/**
+	 * A new path is trimmed by reading the block at every step of it (for cauldrons). Its end can lie in land still being
+	 * made, and that read held the whole server up till it was (over 4 s on the Deck): there it's taken for air, untrimmed.
+	 */
+	@WrapOperation(method = "trimPath",
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;getBlockState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;"))
+	private BlockState jaymoskingdoms$trimLoaded(Level level, BlockPos pos, Operation<BlockState> original) {
+		return Loaded.made(level, pos) ? original.call(level, pos) : Blocks.AIR.defaultBlockState();
 	}
 
 	@WrapOperation(method = "followThePath", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/pathfinder/Path;advance()V"))

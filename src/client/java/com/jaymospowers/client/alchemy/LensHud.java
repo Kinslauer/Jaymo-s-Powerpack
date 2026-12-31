@@ -1,5 +1,6 @@
 package com.jaymospowers.client.alchemy;
 
+import com.jaymospowers.client.hud.HudStyle;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.alchemy.Essence;
 import com.jaymospowers.alchemy.Knowledge;
@@ -28,7 +29,7 @@ import org.jspecify.annotations.Nullable;
  * held on it, and the whole panel is the same reading the server will do ({@link Lens#aim}).
  */
 final class LensHud {
-	private static final int ACCENT = 0xFFC9B8FF, PANEL = 0x90081018, ROW = 11, ICON = 10, MAX_W = 130, GAP = 14;
+	private static final int ACCENT = 0xFFC9B8FF, PANEL = HudStyle.PLATE, ROW = 11, ICON = 10, MAX_W = 130, GAP = 14;
 
 	private static Lens.@Nullable Thing thing;
 
@@ -81,9 +82,9 @@ final class LensHud {
 		}
 		int x = at[0];
 		int y = at[1];
-		graphics.fill(x, y, x + width, y + height, PANEL);
+		HudStyle.plate(graphics, x, y, width, height, PANEL, HudStyle.LINE);
 		graphics.fill(x, y, x + 2, y + height, ACCENT);
-		UiStyle.line(graphics, font, now.name(), x + 6, y + 4, width - 10, UiStyle.TEXT);
+		UiStyle.line(graphics, font, now.name(), x + 6, y + 4, width - 10, HudStyle.TEXT);
 		if (player.isUsingItem() && player.getUseItem().is(Codex.LENS)) {
 			UiStyle.bar(graphics, x + 6, y + 14, width - 12, 1, (float) player.getTicksUsingItem() / LensItem.USE_TICKS, ACCENT);
 		}

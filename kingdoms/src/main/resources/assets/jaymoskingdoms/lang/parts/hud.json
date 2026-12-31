@@ -24,5 +24,6 @@
   "hud.jaymoskingdoms.chain.good": "Good",
   "hud.jaymoskingdoms.chain.fierce": "Fierce",
   "hud.jaymoskingdoms.chain.relentless": "Relentless",
-  "hud.jaymoskingdoms.grue.taken": "It has you. You can only eat and drink."
+  "hud.jaymoskingdoms.grue.taken": "It has you. You can only eat and drink.",
+	"hud.jaymoskingdoms.downed.said": "%s: %s"
 }

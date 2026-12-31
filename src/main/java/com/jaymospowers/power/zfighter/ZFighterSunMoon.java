@@ -111,7 +111,7 @@ final class ZFighterSunMoon {
 	static boolean inHomeShadow(Vec3 at) {
 		Vec3 home = SpaceFlight.homeCentre(), off = at.subtract(home), sun = SpaceFlight.SUN.subtract(home).normalize();
 		double along = off.dot(sun);
-		return along < 0.0 && off.lengthSqr() - along * along < SpaceFlight.HOME_RADIUS * SpaceFlight.HOME_RADIUS;
+		return along < 0.0 && off.lengthSqr() - along * along < SpaceFlight.homeRadius() * SpaceFlight.homeRadius();
 	}
 
 	/** The sun's bonus on {@code level}: scaled by how big the sun looks there (Andy: "scaled by the sun's size there"). */

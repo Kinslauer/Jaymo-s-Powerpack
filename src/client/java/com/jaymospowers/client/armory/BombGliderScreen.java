@@ -60,7 +60,7 @@ public class BombGliderScreen extends AbstractContainerScreen<BombGliderMenu> {
 
 	@Override
 	protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-		graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, ACCENT);
+		com.jaymospowers.client.UiStyle.title(graphics, this.font, this.title, this.titleLabelX, this.titleLabelY, this.imageWidth - 16, ACCENT);
 		graphics.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, DIM);
 		graphics.text(this.font, Component.translatable("gui.jaymospowers.bomb_glider.fuel"), BombGliderMenu.FUEL_X - 2, BombGliderMenu.FUEL_Y - 12, DIM,
 			false);

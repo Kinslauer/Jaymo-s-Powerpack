@@ -229,6 +229,22 @@ public final class Restoration {
 		}
 	}
 
+	/** One of a healer's keys by itself, for the skill bar ({@link BarAbilities}): {@code mend}, {@code renewal} or {@code rekindle}. */
+	static void one(ServerPlayer player, ServerLevel level, String what) {
+		LivingEntity target = Arcana.sighted(player);
+		switch (what) {
+			case "mend" -> mend(player, level, target != null && player.distanceTo(target) <= MEND_REACH ? target : null);
+			case "renewal" -> renewal(player, level);
+			default -> {
+				if (target != null && Downed.isDowned(target) && player.distanceTo(target) <= REKINDLE_REACH + 1.0) {
+					rekindle(player, level, target);
+				} else {
+					player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.scroll_no_target"));
+				}
+			}
+		}
+	}
+
 	private static boolean ready(ServerPlayer player, Map<UUID, Long> cooldowns, String what, long now) {
 		Long at = cooldowns.get(player.getUUID());
 		if (at != null && at > now && !player.isCreative()) {

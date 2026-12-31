@@ -90,7 +90,7 @@ public final class Shoves {
 		return stack.has(DataComponents.BLOCKS_ATTACKS) || stack.getItem() instanceof net.minecraft.world.item.ShieldItem;
 	}
 
-	private static void press(ServerPlayer player) {
+	static void press(ServerPlayer player) {
 		if (!(player.level() instanceof ServerLevel level) || !player.isAlive() || player.isSpectator() || HeldFast.locked(player) || Nets.netted(player)
 			|| PowersCompat.helpless(player) || player.isPassenger()) {
 			return;

@@ -9825,5 +9825,41 @@
 				"name": "jaymoskingdoms:voice/halfblade/there_you_are"
 			}
 		]
+	},
+	"place_music.far_longbone": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:music/far_longbone",
+				"stream": true,
+				"volume": 0.6
+			}
+		]
+	},
+	"place_music.far_lastlight": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:music/far_lastlight",
+				"stream": true,
+				"volume": 0.55
+			}
+		]
+	},
+	"place_music.far_fight": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:music/far_fight",
+				"stream": true,
+				"volume": 0.6
+			}
+		]
+	},
+	"scene_music.longbone_wakes": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:music/far_wakes",
+				"stream": true,
+				"volume": 0.8
+			}
+		]
 	}
 }

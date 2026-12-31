@@ -13,6 +13,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -70,7 +71,11 @@ public class ReefDrake extends Monster implements GeoEntity {
 	/** A raider going home is gone this long after it turns for the sky (ticks). */
 	private static final int LEAVES = 120;
 
-	public static final int CIRCLE = 0, MARK = 1, DIVE = 2, CRASH = 3, RISE = 4;
+	public static final int CIRCLE = 0, MARK = 1, DIVE = 2, CRASH = 3, RISE = 4, REINED = 5;
+
+	/** This many shocks of lightning, each within this long of the last (ticks), bring it down where it is. */
+	static final int SHOCKS = 4;
+	private static final int SHOCK_GAP = 60;
 
 	/** One that has come with somebody ({@link ReefCrown#WITH}) goes only for whoever they've struck in this long (ticks). */
 	private static final int REMEMBERS = 200;
@@ -85,7 +90,7 @@ public class ReefDrake extends Monster implements GeoEntity {
 	static final RawAnimation DEATH = RawAnimation.begin().thenPlayAndHold("animation.grendel_dragon.death");
 
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
-	private int stateTicks, rest = REST_TICKS / 2;
+	private int stateTicks, rest = REST_TICKS / 2, lies = CRASH_TICKS, shocks, shockedAt, free;
 	private @Nullable Vec3 home, locked;
 	private final Set<Integer> struck = new HashSet<>();
 
@@ -137,8 +142,52 @@ public class ReefDrake extends Monster implements GeoEntity {
 
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-		return super.hurtServer(level, source, this.state() == CRASH ? amount * CRASH_TAKEN : amount);
+		boolean hurt = super.hurtServer(level, source, this.state() == CRASH ? amount * CRASH_TAKEN : amount);
+		if (source.is(net.minecraft.tags.DamageTypeTags.IS_LIGHTNING) && this.isAlive() && this.state() != CRASH) {
+			this.shocks = this.tickCount - this.shockedAt <= SHOCK_GAP ? this.shocks + 1 : 1;
+			this.shockedAt = this.tickCount;
+			if (this.shocks >= SHOCKS) {
+				// (its wings lock)
+				this.shocks = 0;
+				this.falls(level, CRASH_TICKS);
+			}
+		}
+		return hurt;
 	}
+
+	/** Down it goes, and lies stunned for {@code ticks} of it. */
+	private void falls(ServerLevel level, int ticks) {
+		this.ejectPassengers();
+		this.locked = null;
+		this.lies = ticks;
+		this.state(CRASH);
+		level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.PHANTOM_HURT, SoundSource.HOSTILE, 2.0F, 0.5F);
+	}
+
+	/** Somebody has its jaws webbed and is steering ({@link DrakeReins}). */
+	private void reined(ServerLevel level) {
+		if (!(this.getFirstPassenger() instanceof ServerPlayer rider) || this.stateTicks >= DrakeReins.HOLDS) {
+			// (off, or shaken off)
+			this.ejectPassengers();
+			this.free = this.tickCount + 100;
+			this.state(RISE);
+			return;
+		}
+		double was = this.getDeltaMovement().length();
+		if (this.stateTicks > 4 && (this.horizontalCollision || this.verticalCollision)) {
+			float blow = DrakeReins.hits(level, this, rider, Math.max(was, this.reinedAt));
+			this.falls(level, DrakeReins.STUNNED);
+			this.hurtServer(level, level.damageSources().playerAttack(rider), blow);
+			return;
+		}
+		this.reinedAt = was;
+		this.setDeltaMovement(DrakeReins.steered(this, rider));
+		if (this.stateTicks % 3 == 0) {
+			DrakeReins.lines(level, this, rider);
+		}
+	}
+
+	private double reinedAt;
 
 	@Override
 	public void aiStep() {
@@ -150,7 +199,11 @@ public class ReefDrake extends Monster implements GeoEntity {
 			this.home = this.position();
 		}
 		Long goes = this.getAttached(ShellNights.GOES);
-		if (goes != null && level.getGameTime() >= goes && this.state() != CRASH) {
+		if (this.state() != REINED && this.tickCount >= this.free && DrakeReins.lands(level, this) instanceof ServerPlayer rider && DrakeReins.takes(level, this, rider)) {
+			this.reinedAt = 0.0;
+			this.state(REINED);
+		}
+		if (goes != null && level.getGameTime() >= goes && this.state() != CRASH && this.state() != REINED) {
 			// (its night's over: up through the black and gone)
 			this.steer(this.position().add(0.0, 30.0, 0.0), FLY_SPEED * 1.6);
 			if (level.getGameTime() >= goes + LEAVES) {
@@ -163,12 +216,14 @@ public class ReefDrake extends Monster implements GeoEntity {
 		switch (this.state()) {
 			case MARK -> this.mark(level, foe);
 			case DIVE -> this.dive(level);
+			case REINED -> this.reined(level);
 			case CRASH -> {
 				this.setDeltaMovement(this.getDeltaMovement().multiply(0.6, 1.0, 0.6));
 				if (this.stateTicks % 6 == 0) {
 					level.sendParticles(MagicFx.wisp(0xFFE070, 0.8F), this.getX(), this.getY() + 1.2, this.getZ(), 2, 0.6, 0.2, 0.6, 0.02);
 				}
-				if (this.stateTicks >= CRASH_TICKS) {
+				if (this.stateTicks >= this.lies) {
+					this.lies = CRASH_TICKS;
 					this.state(RISE);
 				}
 			}
@@ -196,6 +251,17 @@ public class ReefDrake extends Monster implements GeoEntity {
 		this.rest = this.random.nextInt(REST_TICKS);
 	}
 
+	/** Something brighter has drawn it off to {@code at}. */
+	void drawn(Vec3 at) {
+		this.home = at;
+	}
+
+	/** How much of the distance it sees {@code p} from: what they wear matters ({@link ReefHosts}), and under the shell whether they keep in the dark ({@link ShellLight}). */
+	private double sees(ServerLevel level, Player p) {
+		double sees = ReefHosts.sight(p);
+		return this.hasAttached(ShellNights.GOES) && level.dimension() == Level.OVERWORLD && p != this.getLastHurtByMob() ? sees * ShellLight.seen(level, p) : sees;
+	}
+
 	/** The nearest player it can see, and out in our own world anybody else in the open. */
 	private @Nullable LivingEntity foe(ServerLevel level) {
 		java.util.UUID with = this.getAttached(ReefCrown.WITH);
@@ -215,13 +281,13 @@ public class ReefDrake extends Monster implements GeoEntity {
 		if (target instanceof Mob prey && ShellNights.takeable(prey) && this.distanceTo(prey) <= SIGHT && this.stateTicks % 40 != 0) {
 			return prey;
 		}
-		if (target instanceof Player p && fair(p) && this.distanceTo(p) <= SIGHT * ReefHosts.sight(p) && (!ReefHosts.shuns(p) || p == this.getLastHurtByMob())) {
+		if (target instanceof Player p && fair(p) && this.distanceTo(p) <= SIGHT * this.sees(level, p) && (!ReefHosts.shuns(p) || p == this.getLastHurtByMob())) {
 			return target;
 		}
 		Player best = null;
 		double bestD = SIGHT * SIGHT;
 		for (Player p : level.players()) {
-			double d = p.distanceToSqr(this) / (ReefHosts.sight(p) * ReefHosts.sight(p));
+			double sees = this.sees(level, p), d = p.distanceToSqr(this) / (sees * sees);
 			if (fair(p) && !ReefHosts.shuns(p) && d < bestD && this.hasLineOfSight(p)) {
 				best = p;
 				bestD = d;
@@ -237,7 +303,7 @@ public class ReefDrake extends Monster implements GeoEntity {
 	}
 
 	private static boolean fair(Player p) {
-		return p.isAlive() && !p.isCreative() && !p.isSpectator() && !ReefHosts.spares(p);
+		return !(p.level() instanceof ServerLevel level && ShellHoles.over(level, p.position())) && p.isAlive() && !p.isCreative() && !p.isSpectator() && !ReefHosts.spares(p);
 	}
 
 	/** Its height to wheel at over the ground at {@code at}. */
@@ -260,6 +326,10 @@ public class ReefDrake extends Monster implements GeoEntity {
 		double angle = (this.tickCount + this.getId() * 53) * 0.025;
 		Vec3 goal = new Vec3(middle.x + Math.cos(angle) * ORBIT, 0.0, middle.z + Math.sin(angle) * ORBIT);
 		goal = new Vec3(goal.x, this.high(level, middle), goal.z);
+		if (foe == null) {
+			// (never into daylight)
+			goal = ShellHoles.round(level, goal);
+		}
 		this.steer(goal, FLY_SPEED);
 		if (this.rest > 0) {
 			this.rest--;
@@ -380,7 +450,7 @@ public class ReefDrake extends Monster implements GeoEntity {
 			}
 			return test.setAndContinue(switch (drake.state()) {
 				case MARK -> HOVER;
-				case DIVE -> DIVING;
+				case DIVE, REINED -> DIVING;
 				case CRASH -> CRASHED;
 				case RISE -> FLY;
 				default -> drake.getDeltaMovement().y < -0.05 ? GLIDE : FLY;

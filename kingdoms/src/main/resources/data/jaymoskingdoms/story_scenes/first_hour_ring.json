@@ -1,0 +1,128 @@
+{
+  "speaker": "story.jaymoskingdoms.first_hour.keeper",
+  "color": "D8C090",
+  "start": "open",
+  "marks": {
+    "ring_keeper": {
+      "ahead": 3,
+      "side": -7,
+      "face": 90
+    },
+    "ring_you": {
+      "ahead": 3,
+      "side": -4,
+      "face": -90
+    },
+    "yard_high": {
+      "ahead": 0,
+      "side": 2,
+      "face": 0,
+      "up": 4
+    }
+  },
+  "cast": {
+    "you": {},
+    "keeper": {}
+  },
+  "nodes": {
+    "open": {
+      "play": [
+        {
+          "do": "shot",
+          "kind": "two",
+          "on": "keeper",
+          "with": "you"
+        },
+        {
+          "do": "face",
+          "who": "keeper",
+          "at": "you"
+        },
+        {
+          "do": "say",
+          "who": "keeper",
+          "line": "story.jaymoskingdoms.first_hour.ring.up",
+          "gesture": "point"
+        },
+        {
+          "do": "shot",
+          "kind": "back",
+          "on": "keeper"
+        },
+        {
+          "do": "walk",
+          "who": "keeper",
+          "to": "ring_keeper"
+        },
+        {
+          "do": "walk",
+          "who": "you",
+          "to": "ring_you",
+          "wait": 20,
+          "together": true
+        },
+        {
+          "do": "shot",
+          "kind": "still",
+          "on": "you",
+          "from": "yard_high",
+          "up": 4,
+          "after_all": true
+        },
+        {
+          "do": "pause",
+          "ticks": 30
+        },
+        {
+          "do": "shot",
+          "kind": "over",
+          "on": "keeper",
+          "with": "you"
+        },
+        {
+          "do": "face",
+          "who": "keeper",
+          "at": "you"
+        },
+        {
+          "do": "hold",
+          "who": "keeper",
+          "item": "minecraft:wooden_sword"
+        },
+        {
+          "do": "act",
+          "who": "keeper",
+          "pose": "hold_out"
+        },
+        {
+          "do": "say",
+          "who": "keeper",
+          "line": "story.jaymoskingdoms.first_hour.ring.stick",
+          "still": true
+        },
+        {
+          "do": "rest",
+          "who": "keeper"
+        },
+        {
+          "do": "hold",
+          "who": "keeper",
+          "item": ""
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "keeper",
+          "with": "you"
+        },
+        {
+          "do": "say",
+          "who": "keeper",
+          "line": "story.jaymoskingdoms.first_hour.ring.guard"
+        }
+      ],
+      "result": "out",
+      "end": true
+    }
+  }
+}

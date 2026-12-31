@@ -3,9 +3,12 @@ package com.jaymospowers.client.hud;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.BooleanSupplier;
+import java.util.function.DoubleSupplier;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.Minecraft;
@@ -41,6 +44,12 @@ import org.jspecify.annotations.Nullable;
  * answer {@code null}: the piece doesn't draw.
  * <p>
  * The player can drag any piece off its spot ({@link #offsets}); the zone still keeps its place for the others.
+ * <p>
+ * HUD-less play (Andy's UI overhaul picks d2 and d3, 2026-12-30): while it's on (Powers' {@code client.hud.Glance} says
+ * so through the object share), the pieces in {@link #QUIET} wait out of sight. One shows for {@link #CHANGED_NANOS} after
+ * its number changes (it passes the number to {@link #place(String, String, int, int, int, long)}, or calls
+ * {@link #poke}), and every one shows while the Glance key is held, sliding in with Glance's fade. Without Powers nothing
+ * waits.
  */
 public final class HudZones {
 	public static final String DOCK_RIGHT = "dock_right", DOCK_LEFT = "dock_left", FOCUS = "focus", ABOVE = "above", BELOW = "below",
@@ -74,6 +83,22 @@ public final class HudZones {
 	/** A piece not seen this long is gone (ns). */
 	static final long FRESH_NANOS = 150_000_000L;
 
+	/** A quiet piece stays up this long after its number last changed (ns): Andy's pick d3, 3 s. */
+	public static final long CHANGED_NANOS = 3_000_000_000L;
+	/**
+	 * The pieces that wait for Glance or a change while HUD-less play is on: the power's badge, block and controls, the
+	 * stomach, the party and the kin sense. HudBars' gauges (the focus band's row 5) wait too ({@link #quiet}). Pieces that
+	 * already come and go by themselves (stance, wounds, valor, wind, body heat) and anything you act on (charge bars,
+	 * struggles, guard, timings) aren't here.
+	 */
+	public static final Set<String> QUIET = Set.of("jaymospowers:power_badge", "jaymospowers:swallowed_badge", "jaymospowers:power",
+		"jaymospowers:swallowed_power", "jaymospowers:power_controls", "jaymosnanites:control_hints", "jaymoskitchen:stomach",
+		"jaymoskingdoms:party", "jaymoskingdoms:kin_sense");
+	/** A value that means "no number" for {@link #place(String, String, int, int, int, long)}. */
+	public static final long NO_VALUE = Long.MIN_VALUE;
+	private static final String SHARE_HUDLESS = "jaymos:hudless", SHARE_GLANCE = "jaymos:glance", SHARE_CHANGED = "jaymos:hud_changed";
+	/** piece id -> {its last number, when it last changed (ns)}. */
+	private static @Nullable Map<String, long[]> changed;
 	private static final String SHARE_TABLE = "jaymos:hud_zones", SHARE_HIDE = "jaymos:hud_hidden_until", SHARE_OFFSETS = "jaymos:hud_offsets",
 		SHARE_TOP = "jaymos:hud_top_taken", SHARE_RAIL = "jaymos:hud_rail_taken";
 	private static @Nullable Map<String, int[]> offsets;
@@ -183,7 +208,23 @@ public final class HudZones {
 	 * HUD. {@code row}: lower rows sit nearer the zone's anchor; the same row puts pieces side by side (ordered by id).
 	 */
 	public static int @Nullable [] place(String zone, String id, int row, int width, int height) {
+		return place(zone, id, row, width, height, NO_VALUE);
+	}
+
+	/**
+	 * {@link #place(String, String, int, int, int)} for a piece that shows a number ({@code value}: anything that changes
+	 * when what it shows does). A {@link #QUIET quiet} piece shows for {@link #CHANGED_NANOS} after it changes.
+	 */
+	public static int @Nullable [] place(String zone, String id, int row, int width, int height, long value) {
 		long now = System.nanoTime();
+		if (value != NO_VALUE) {
+			noteValue(id, value, now);
+		}
+		float shown = shown(zone, id, row, now);
+		if (shown <= 0.0F) {
+			rest(zone, id, row, width, height);
+			return null;
+		}
 		Map<String, long[]> pieces = table().computeIfAbsent(zone, z -> new ConcurrentHashMap<>());
 		pieces.put(id, new long[] {row, width, height, now});
 		if (hidden()) {
@@ -191,7 +232,72 @@ public final class HudZones {
 		}
 		Minecraft minecraft = Minecraft.getInstance();
 		int w = minecraft.getWindow().getGuiScaledWidth(), h = minecraft.getWindow().getGuiScaledHeight();
-		return shifted(zone, id, locate(zone, id, w, h, now));
+		int[] at = shifted(zone, id, locate(zone, id, w, h, now));
+		if (at != null && shown < 1.0F) {
+			// (coming in with Glance: it slides the last few pixels into place)
+			at[1] += Math.round(SLIDE * (1.0F - shown));
+		}
+		return at;
+	}
+
+	/** How far a piece slides in with Glance (gui px), as the kit's pieces do. */
+	static final int SLIDE = 4;
+
+	/** Whether HUD-less play is on: Powers says so through the object share. Off without Powers. */
+	public static boolean hudless() {
+		return FabricLoader.getInstance().getObjectShare().get(SHARE_HUDLESS) instanceof BooleanSupplier on && on.getAsBoolean();
+	}
+
+	/** How far in Glance is, 0 (not held) to 1 (held and faded in). */
+	public static float glance() {
+		return FabricLoader.getInstance().getObjectShare().get(SHARE_GLANCE) instanceof DoubleSupplier fade ? (float)fade.getAsDouble() : 0.0F;
+	}
+
+	/** Whether this piece is one that waits for Glance or a change ({@link #QUIET}, or a gauge in the focus band). */
+	public static boolean quiet(String zone, String id, int row) {
+		return QUIET.contains(id) || FOCUS.equals(zone) && row == 5;
+	}
+
+	/** How much of a piece shows this frame: 1 in full, 0 out of sight, in between while Glance fades it in. */
+	private static float shown(String zone, String id, int row, long now) {
+		if (!quiet(zone, id, row) || !hudless()) {
+			return 1.0F;
+		}
+		long[] seen = changed().get(id);
+		if (seen != null && seen[1] != 0L && now - seen[1] < CHANGED_NANOS) {
+			return 1.0F;
+		}
+		return glance();
+	}
+
+	@SuppressWarnings("unchecked")
+	private static Map<String, long[]> changed() {
+		if (changed == null) {
+			Object shared = FabricLoader.getInstance().getObjectShare().get(SHARE_CHANGED);
+			if (shared == null) {
+				FabricLoader.getInstance().getObjectShare().putIfAbsent(SHARE_CHANGED, new ConcurrentHashMap<String, long[]>());
+				shared = FabricLoader.getInstance().getObjectShare().get(SHARE_CHANGED);
+			}
+			changed = (Map<String, long[]>)shared;
+		}
+		return changed;
+	}
+
+	private static void noteValue(String id, long value, long now) {
+		long[] seen = changed().get(id);
+		if (seen == null) {
+			// (first sight: nothing changed yet)
+			changed().put(id, new long[] {value, 0L});
+		} else if (seen[0] != value) {
+			seen[0] = value;
+			seen[1] = now;
+		}
+	}
+
+	/** A quiet piece's number changed, or something else about it matters now: it shows for {@link #CHANGED_NANOS}. */
+	public static void poke(String id) {
+		long[] seen = changed().computeIfAbsent(id, i -> new long[] {NO_VALUE, 0L});
+		seen[1] = System.nanoTime();
 	}
 
 	/**

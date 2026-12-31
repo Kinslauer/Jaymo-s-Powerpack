@@ -417,6 +417,47 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.reflect.@Nullable Method seaClimbs, seaDraws;
+	private static boolean lookedForSea;
+
+	private static void lookForSea() {
+		if (lookedForSea) {
+			return;
+		}
+		lookedForSea = true;
+		if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			try {
+				Class<?> sea = Class.forName("com.jaymospowers.water.SeaTides");
+				seaClimbs = sea.getMethod("climb", net.minecraft.server.MinecraftServer.class, int.class);
+				seaDraws = sea.getMethod("drawBack", net.minecraft.server.level.ServerLevel.class, int.class);
+			} catch (ReflectiveOperationException | LinkageError e) {
+				JaymosKingdoms.LOGGER.warn("Jaymo's Powers' sea doesn't answer a falling world (older Powers?)", e);
+			}
+		}
+	}
+
+	/** How far up the shore high water comes {@code days} from now for the world falling on the Overworld (eighths of a block, Powers' {@code SeaTides#climb}); 0 with none, or without Powers. */
+	public static int seaClimb(net.minecraft.server.MinecraftServer server, int days) {
+		lookForSea();
+		try {
+			return seaClimbs == null ? 0 : (int)seaClimbs.invoke(null, server, days);
+		} catch (ReflectiveOperationException e) {
+			return 0;
+		}
+	}
+
+	/** Under a falling world: the sea draws back from the shore for so long (ticks), then comes in again. */
+	public static void seaDraws(net.minecraft.server.level.ServerLevel level, int ticks) {
+		lookForSea();
+		try {
+			if (seaDraws != null) {
+				seaDraws.invoke(null, level, ticks);
+			}
+		} catch (ReflectiveOperationException e) {
+			JaymosKingdoms.LOGGER.debug("The sea didn't draw back: {}", e.toString());
+		}
+	}
+
 	private static java.lang.reflect.@Nullable Method rulerHelpMethod, rulerBreaksMethod;
 	private static boolean lookedForRulerSky;
 
@@ -4941,6 +4982,29 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle reefTaken;
+	private static boolean lookedForReefTaken;
+
+	/** Powers' {@code Taken.is}: {@code e} wears the Reef King's black. False without Powers. */
+	public static boolean reefTaken(net.minecraft.world.entity.Entity e) {
+		if (!lookedForReefTaken) {
+			lookedForReefTaken = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					reefTaken = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.power.web.Taken"), "is",
+						java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.world.entity.Entity.class));
+				} catch (ReflectiveOperationException | LinkageError ex) {
+					reefTaken = null;
+				}
+			}
+		}
+		try {
+			return reefTaken != null && (boolean) reefTaken.invoke(e);
+		} catch (Throwable ex) {
+			return false;
+		}
+	}
+
 	private static java.lang.invoke.@Nullable MethodHandle slungOn;
 	private static boolean lookedForSlungOn;
 
@@ -7381,6 +7445,52 @@ public final class PowersCompat {
 			return lockSoftId == null ? -1 : (int)lockSoftId.invoke(null);
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			return -1;
+		}
+	}
+
+	/** Powers' {@code LockOnClient.attending()} and {@code letGoOf(int)} (Powers since 2026-12-31). */
+	private static java.lang.reflect.@Nullable Method lockAttending, lockLetGoOf;
+	private static boolean lookedForHail;
+
+	private static void lookForHail() {
+		if (lookedForHail) {
+			return;
+		}
+		lookedForHail = true;
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Class<?> client = Class.forName("com.jaymospowers.client.LockOnClient");
+			lockAttending = client.getMethod("attending");
+			lockLetGoOf = client.getMethod("letGoOf", int.class);
+		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+			JaymosKingdoms.LOGGER.debug("Jaymo's Powers' hail doesn't stay held (older Powers?)", e);
+		}
+	}
+
+	/**
+	 * Client side: the one the social lock holds is by the crosshair, so the hail takes the mouse; looked away from, they stay
+	 * held and it doesn't. True with a Powers older than that (its lock let go when looked away from).
+	 */
+	public static boolean attendingHail() {
+		lookForHail();
+		try {
+			return lockAttending == null || (boolean)lockAttending.invoke(null);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return true;
+		}
+	}
+
+	/** Client side: the social lock lets go of entity {@code id}, if it's them it holds. */
+	public static void letGoOfHail(int id) {
+		lookForHail();
+		try {
+			if (lockLetGoOf != null) {
+				lockLetGoOf.invoke(null, id);
+			}
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			JaymosKingdoms.LOGGER.debug("Jaymo's Powers' hail wouldn't let go", e);
 		}
 	}
 

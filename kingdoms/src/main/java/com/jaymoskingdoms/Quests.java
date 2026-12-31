@@ -1802,10 +1802,11 @@ public final class Quests {
 			Optional<BlockPos> target = ready ? Optional.empty() : q.kind() == Quest.SLAY || q.kind() == Quest.GATHER ? Optional.empty() : q.objective().pos();
 			if (Tales.ofTale(q)) {
 				// (a tale's step: the mark goes over whoever is next to speak with, gold when it's a talk)
-				tracked.add(new QuestNet.Tracked(q.id(), Tales.markOn(q), false, title(q), objective(level, player, q), Tales.spoken(q), target));
+				tracked.add(new QuestNet.Tracked(q.id(), Tales.markOn(q), false, title(q), objective(level, player, q), Tales.spoken(q), target,
+					Optional.ofNullable(Tales.aim(player, q)), Tales.watching(player, q)));
 				continue;
 			}
-			tracked.add(new QuestNet.Tracked(q.id(), q.giver().uuid(), q.royal(), title(q), objective(level, player, q), ready, target));
+			tracked.add(new QuestNet.Tracked(q.id(), q.giver().uuid(), q.royal(), title(q), objective(level, player, q), ready, target, Optional.empty(), false));
 		}
 		// (the one quest they track alone, if it's still in their log)
 		String pinned = Journal.pinned(player);

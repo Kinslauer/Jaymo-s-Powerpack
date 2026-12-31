@@ -36,8 +36,16 @@ public final class Winds {
 	private Winds() {
 	}
 
-	/** How hard the wind blows at (x, z) for a ship's sails (about 0.45 to 1.5). */
+	/** What another world falling on this one adds to the wind on its last day, at its hardest ({@link Storms#pull}). */
+	static final float PULLED = 0.8F;
+
+	/** How hard the wind blows at (x, z) for a ship's sails (about 0.45 to 1.5; more under a falling world). */
 	public static float strength(Level level, double x, double z) {
+		return steady(level, x, z) + PULLED * Storms.pull(level);
+	}
+
+	/** The weather's own share of it: what a falling world's pull adds left out. */
+	public static float steady(Level level, double x, double z) {
 		float rain = Math.max(level.getRainLevel(1.0F), Storms.cover(level, x, z));
 		// the sea's own weather: dead calm in the doldrums, harder in a squall
 		return (LEAST + (MOST - LEAST) * Mth.clamp(Storms.windStrength(), 0.0F, 1.0F) + RAIN * rain + THUNDER * Storms.thunder(level, x, z))
@@ -122,7 +130,7 @@ public final class Winds {
 	public static float clientStrength(Level level, double x, double z) {
 		float rain = Math.max(level.getRainLevel(1.0F), Storms.cover(level, x, z));
 		return (LEAST + (MOST - LEAST) * Storms.clientWindStrength() + RAIN * rain + THUNDER * Storms.thunder(level, x, z)) * SeaEvents.wind(level, x, z)
-			* gust(level, x, z, Storms.clientWindAngle);
+			* gust(level, x, z, Storms.clientWindAngle) + PULLED * Storms.pull(level);
 	}
 
 	// ---- gusts and shelter (after Hoarfrost by Pocky, MIT: its living wind; our own code) -----------------------------
