@@ -1673,3 +1673,4 @@ Start with a complete beach town. All picks accepted except compulsory druid tea
 - 2026-12-31 (Andy, Gemini's five reference mods): "we have permission to ship everything" (all five; `licenses/<mod>/PERMISSION.md`, PR #4565). Ticked 23 of 24 rows, all but the sea dogs. Puddles matter a little; Mohknee's night things are "a tale, and very rare"; creatures keep the mods' own look. Rivers: "our rivers are very buggy too". Airship: "this can be another variant that fits an intermediary raid / illager economy". Asked whether Ascendant has moves we lack. List: [[Picklists/Gemini-reference-mods pick-list]].
 
 - 2026-12-31 (Andy, 3D models) Use fixed-camera OpenCV review for all future 3D modeling, including other heritages. Check four primary views after each revision, save two angles for final review, log changes and limit iterations. See tools/model_qa/README.md on codex/model-visual-qa.
+- 2026-12-31 (Andy, heritage models) Dragonblood is next after Bio-built.

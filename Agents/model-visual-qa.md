@@ -16,3 +16,4 @@ Local commit 31f34def96. Added AGENTS and Craft Guide instructions, adapters and
 119 six-view exports passed across master and the Bio-built branch. Four unit tests and Kingdoms build passed.
 A copied Dragonblood horn offset was detected and restored. No player assets changed.
 Offline poses approximate runtime. Use registered RGBA views for unsupported models. No game launch.
+Draft PR https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4575
