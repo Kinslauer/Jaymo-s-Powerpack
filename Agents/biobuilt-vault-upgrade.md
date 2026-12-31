@@ -5,6 +5,13 @@ branch: codex/biobuilt-vault-upgrade
 mods: Kingdoms
 started: 2026-12-30
 owns:
+  - kingdoms/src/main/java/com/jaymoskingdoms/BioBuilt.java
+  - kingdoms/src/main/java/com/jaymoskingdoms/HeritageVariants.java
+  - kingdoms/src/main/java/com/jaymoskingdoms/Prejudice.java
+  - kingdoms/src/main/java/com/jaymoskingdoms/ZFighterFolk.java
+  - kingdoms/src/client/java/com/jaymoskingdoms/client/BioBudRenderer.java
+  - kingdoms/src/client/java/com/jaymoskingdoms/client/mixin/mca/McaBioFormLayerMixin.java
+  - kingdoms/src/main/resources/assets/jaymoskingdoms/lang/parts/bio-variants.json
   - kingdoms/tools/gen_bio_forms.py
   - kingdoms/src/client/java/com/jaymoskingdoms/client/BioForms.java
   - kingdoms/src/main/resources/assets/jaymoskingdoms/textures/entity/heritage/bioform/
@@ -14,3 +21,5 @@ Keep Seamed intact and implement the Brassbound and Opaline designs.
 
 ## Done
 Local commit `2b806c3853` gives all six Brassbound and Opaline forms distinct faces, armor, tails and silhouettes. [[Bio-built redesigns]] includes the new offline preview. Seamed files match master byte for byte. Kingdoms built successfully. No in-game or low-end profiling run.
+
+Local commit `22d27a0705` adds Hearthwoven and Dreadplate. Perfect Hearthwoven uses the player's own appearance and passes for human. The future's hostile Bio-built use the first armoured shell. The antagonist's story is deferred. The offline preview is in [[Bio-built redesigns]], and two new paragraphs await approval in [[Lore]]. Kingdoms built and packaged assets were verified. In-game visuals and NPC reactions have not been playtested.

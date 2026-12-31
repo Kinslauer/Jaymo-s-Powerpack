@@ -3,13 +3,19 @@ updated: 2026-12-30
 ---
 # Bio-built redesigns
 
-Two distinct Bio-built android redesigns (**Brassbound** and **Opaline**), keeping the current Cell-inspired look as the **Seamed** (`base`) variant.
+Five Bio-built designs share the same three stages. **Seamed** remains the original (`base`) variant.
 
 ## Upgraded skins
 
 Front and back views rendered offline from the generated textures and model parts on `codex/biobuilt-vault-upgrade`. Seamed keeps its existing skin and model.
 
 ![[bio-built-upgrade.png]]
+
+### Hearthwoven and Dreadplate
+
+![[bio-built-future.png]]
+
+The left column uses a sample skin to show how the grafts close. In play, Hearthwoven keeps the wearer's own appearance. These are offline model previews.
 
 ## Original reference
 
@@ -32,6 +38,18 @@ Green, amber, and black Cell-inspired bio-organic forms:
 - **Form 0 (Prism-Mantis)**: Subtly slender proportions (`0.94x` body, `0.90x` arms), mint-pearl brow over a dark-indigo recessed eye-band with wide-set glowing cyan/lilac eyes, pale cheeks, dark recessed jaw framed by crystal mandibles, asymmetric crystal crown-fin and companion shard, four dorsal prism-spires fanning outward, forearm crystal blades, dark-indigo forearms/shins, and a high-arched scorpion crystal tail.
 - **Form 1 (Living-Geode Colossus)**: Bulked silhouette (`1.16x` body, `1.14x` arms), faceted geode helm framing a recessed dark-indigo visor with four glowing eyes and a lilac jaw-guard, asymmetric crystal monolith crown, tiered geode left shoulder, fitted crystal right gauntlet, four diamond prism-wings fanning outward, and a heavy crystal-mace tail.
 - **Form 2 (Ethereal Prism-Sovereign)**: Sleek full-width poise (`0.96x` arms), crystal brow with a glowing cyan forehead gem, dark masquerade eye-mask with bright cyan/lilac eyes, smooth pearl lower face with lilac cheek marks and mouth, cohesive diamond crystal halo behind the head, shoulder collars, wrist prism-fins, swept crystalline hip-wings, and a folded crystal-lancet stinger.
+
+### 4. Hearthwoven
+
+- **Imperfect** wears a copper temple socket, a lit graft down one arm and a short exposed spine. The tail stays inside until feeding.
+- **Semi-Perfect** keeps a cuff, a few seams and a point of light beside the eye. The face, hair and clothes underneath are already the wearer's.
+- **Perfect** has a Heartlander's appearance and passes among townsfolk. The Bio-built skin, glow, height bonus and raised parts are gone. Feeding can still give the game away.
+
+### 5. Dreadplate
+
+- **Imperfect** is the field body used by hostile Bio-built androids in the future. A slit of blue light cuts through a gunmetal helm above a plated chest and segmented tail.
+- **Semi-Perfect** carries stacked shoulders, two cooling vents and a heavy tail.
+- **Perfect** seals the joints behind high shoulder plates, a crested helm and a split metal mantle. This is the design for the future villain. The named encounter, quest and wider role remain open.
 
 ## Files
 - `kingdoms/tools/gen_bio_forms.py`

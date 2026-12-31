@@ -1653,3 +1653,5 @@ Start with a complete beach town. All picks accepted except compulsory druid tea
 - 2026-12-30 (Andy, Longbone wakes, Claude Code): "Those are good", to how the run along its back starts and ends. It starts when you help Wendle haul on the broken bit and Longbone flinches. It ends at the next big rib to the south, with the crew already holding on: ribs do not move, so bone is safe, which also sets up the hand. PR 4529.
 
 - 2026-12-30 (Andy, Shockfront transcript) Planets can still shatter. On collision the worlds break open and fold into one molten globe that cools into Pangaea. Other changes await [[Picklists/Incursion-Physics pick-list]].
+
+- 2026-12-30 (Andy, Bio-built skins) The Tinkerer made an adaptive android that looks less monstrous with each form and passes for a Heartlander at Perfect. A second, mostly armoured variant lives in the future and is primarily a villain like the Gatekeeper. Quest and larger role deferred.
