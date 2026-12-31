@@ -114,6 +114,7 @@
 			"com.jaymoskingdoms.GuildHousesTests",
 			"com.jaymoskingdoms.GuildNameTests",
 			"com.jaymoskingdoms.UnmadeLandTests",
+			"com.jaymoskingdoms.speed.SpeedTests",
 			"com.jaymoskingdoms.colossus.DivineDuelTests"
 		]
 	},
