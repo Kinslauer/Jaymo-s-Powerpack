@@ -151,6 +151,7 @@ public final class ReefWorld {
 		PaleHound.register();
 		HollowSapling.register();
 		WildSplinter.register();
+		ShellTomb.register();
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, JaymosPowers.id("reef_bones"), Bones.CODEC);
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS).register(output -> output.accept(BONE));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> output.accept(SCALE));
