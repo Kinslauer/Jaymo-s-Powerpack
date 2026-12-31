@@ -730,7 +730,7 @@ public final class ReefKing {
 	}
 
 	static boolean starred(ServerPlayer player) {
-		return player.getAttachedOrElse(STARRED, 0L) > player.level().getGameTime();
+		return StarHost.is(player) || player.getAttachedOrElse(STARRED, 0L) > player.level().getGameTime();
 	}
 
 	/** Somebody has gone down near him: the first of them in a fight gets up again with the star's light in them. */

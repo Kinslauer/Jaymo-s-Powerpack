@@ -1,0 +1,9 @@
+{
+  "message.jaymospowers.star_host.lent": "The star has settled in you. The Solmeri's gold is yours till he's gone",
+  "message.jaymospowers.star_host.beside": "The star has settled in you. Its moves are on your keys; the powers screen puts your own back",
+  "message.jaymospowers.star_host.sun": "The star has settled in you. Hold %s and %s for the Weight of the Sun",
+  "power.jaymospowers.web.star_weight.name": "The Weight of the Sun",
+  "screen.jaymospowers.star_host.own": "Use my own power",
+  "screen.jaymospowers.star_host.star": "Use the star's moves",
+  "screen.jaymospowers.star_host.tip": "The Reef's star is in you. Pick what your ability keys do: the Solmeri's moves, or your own power. It leaves when his sky breaks."
+}

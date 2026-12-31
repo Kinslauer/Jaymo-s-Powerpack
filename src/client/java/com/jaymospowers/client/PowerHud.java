@@ -69,7 +69,8 @@ final class PowerHud {
 		if (at != null) {
 			badge(graphics, delta, minecraft, player, power, fate, beside, name, right, pips, at);
 		}
-		PowerClient client = PowerClients.get(power.id());
+		// (its chips aren't what the keys do while the Reef's star has them)
+		PowerClient client = com.jaymospowers.power.web.StarHost.keys(player) ? null : PowerClients.get(power.id());
 		if (client != null) {
 			// (HUD rework) the power's own block (chips, and its lines over them) is the right dock's bottom row; in HUD-less
 			// play it shows while a power key is held, a cooldown runs or combat mode is on (and 3 s after), or with Glance

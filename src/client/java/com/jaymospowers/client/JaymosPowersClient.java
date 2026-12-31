@@ -612,7 +612,9 @@ public class JaymosPowersClient implements ClientModInitializer {
 			}
 			lastPower = powerId;
 		}
-		PowerClient client = PowerClients.get(powerId);
+		// (the Reef's star has put its moves on the keys: their own power's half of them is still)
+		power = Powers.keyed(player);
+		PowerClient client = power == null ? null : PowerClients.get(powerId);
 
 		// while the symbiote holds the body every power key is "up" and a fresh press struggles against it instead
 		boolean seized = com.jaymospowers.client.power.web.WebSymbioteClient.inputLocked();
@@ -685,7 +687,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		// (Andy's nanite mob pick u2) Back + C as the scout swarm, and C as The Unbound, are the nanites'
 		// (Andy's picks, 2026-12-24) the Solmeri blood, with no power: C is All of It once it has woken or as it wakes, and a lodestone's is Lodestar's pole
 		boolean ultimate = (power != null && power.ultimateAnswers(player) || power == null && (com.jaymospowers.mortal.gravitas.Lodestones.has(player)
-			|| com.jaymospowers.mortal.gravitas.WholeGold.has(player) || WakingClient.ultimate()))
+			|| com.jaymospowers.mortal.gravitas.WholeGold.has(player) || com.jaymospowers.power.web.StarHost.sun(player) || WakingClient.ultimate()))
 			&& !com.jaymospowers.client.power.nanite.unbound.UnboundClient.takes(player) && !seized && minecraft.gui.screen() == null && (ultimateHeld || tapped[TAP_ULTIMATE] > 0);
 		if (ultimate != ultimateWasDown) {
 			ultimateWasDown = ultimate;
@@ -704,8 +706,9 @@ public class JaymosPowersClient implements ClientModInitializer {
 				}
 			}
 		}
-		if (client != null && !minecraft.isPaused()) {
-			client.tick(minecraft, player);
+		PowerClient ticks = PowerClients.get(powerId);
+		if (ticks != null && !minecraft.isPaused()) {
+			ticks.tick(minecraft, player);
 		}
 		if (!minecraft.isPaused()) {
 			// a symbiote in someone who isn't a web slinger still drives, hangs and crawls them (a web slinger's ticks above)

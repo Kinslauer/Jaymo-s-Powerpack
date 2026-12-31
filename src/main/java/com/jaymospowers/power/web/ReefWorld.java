@@ -155,6 +155,7 @@ public final class ReefWorld {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> output.accept(LIVING_BLADE));
 		ReefKing.register();
 		BlackShell.register();
+		StarHost.register();
 		ServerTickEvents.END_SERVER_TICK.register(ReefWorld::tick);
 	}
 

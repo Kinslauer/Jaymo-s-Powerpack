@@ -114,6 +114,18 @@ final class ShellCommand {
 				ReefCrown.give(player);
 				return say(c.getSource(), "You're the Reef's King.");
 			}))
+			.then(Commands.literal("star").executes(c -> {
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				if (StarHost.is(player)) {
+					StarHost.leaves(player);
+					return say(c.getSource(), "The star has left you.");
+				}
+				if (!BlackShell.here(c.getSource().getServer())) {
+					return fail(c.getSource(), "It only stays while the black is here (/blackshell start).");
+				}
+				StarHost.settles(player);
+				return say(c.getSource(), "The star is in you. By itself it needs " + StarHost.NIGHTS + " nights shut and a Star Piece held up on the Overworld.");
+			}))
 			.then(Commands.literal("stop").executes(c -> {
 				BlackShell.breaks(c.getSource().getServer());
 				return say(c.getSource(), "The sky is open.");

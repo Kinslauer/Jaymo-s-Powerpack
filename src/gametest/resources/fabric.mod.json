@@ -127,6 +127,7 @@
 			"com.jaymospowers.wreaths.WreathFlightTests",
 			"com.jaymospowers.power.zfighter.farshore.FarShoreTests",
 			"com.jaymospowers.power.web.BlackShellTests",
+			"com.jaymospowers.power.web.StarHostTests",
 			"com.jaymospowers.power.web.ReefCrownTests",
 			"com.jaymospowers.power.web.ReefKingTests",
 			"com.jaymospowers.power.web.reef.ReefLandTests",
