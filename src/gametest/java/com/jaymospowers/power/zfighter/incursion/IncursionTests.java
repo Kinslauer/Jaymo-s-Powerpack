@@ -26,7 +26,7 @@ public final class IncursionTests {
 				final Vec3 centre = Incursion.centre(state), target = SpaceFlight.centre(world);
 				check(helper, centre != null && target != null, "world %s should have a place in deep space", world);
 				final double off = centre.distanceTo(target) - SpaceFlight.size(world) - state.radius();
-				check(helper, Math.abs(off - gap) < 0.01, "over world %s it should hang %s off, hangs %s", world, gap, off);
+				check(helper, Math.abs(off - state.off()) < 0.01, "over world %s it should hang %s off, hangs %s", world, state.off(), off);
 			}
 		}
 		helper.succeed();
@@ -40,6 +40,22 @@ public final class IncursionTests {
 		check(helper, Incursion.halfWidth(near) > 10.0 * Incursion.halfWidth(far), "it should fill far more of the sky near than far: %s and %s",
 			Incursion.halfWidth(near), Incursion.halfWidth(far));
 		check(helper, Math.abs(Incursion.PACE * Incursion.TICKS - Incursion.FAR) < 0.01, "it should come all its way in its time");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void hangsBackThenRushesIn(final GameTestHelper helper) {
+		final Incursion.State far = new Incursion.State(SpaceFlight.HOME, 0, Incursion.FAR, 0.0, 0.0F, 0.0F);
+		check(helper, far.off() == Incursion.FAR && far.at(0.0).off() == 0.0, "it should start as far off as ever and still get here");
+		check(helper, far.at(Incursion.CLOSING).off() > Incursion.FAR * 0.8, "half its time gone it should have come less than a fifth, is %s off", far.at(Incursion.CLOSING).off());
+		check(helper, far.at(Incursion.CLOSING).near() == 0.5F && far.at(Incursion.CLOSING).closing(), "its pull should go by the clock as it did");
+		double was = Incursion.FAR;
+		for (int i = 1; i <= 100; i++) {
+			final double off = far.at(Incursion.FAR * (1.0 - i / 100.0)).off();
+			check(helper, off < was, "it should never fall back: %s then %s", was, off);
+			was = off;
+		}
+		check(helper, Incursion.halfWidth(far.at(Incursion.FAR * 0.01)) > 2.5 * Incursion.halfWidth(far.at(Incursion.FAR * 0.1)), "in its last minutes it should fill the sky");
 		helper.succeed();
 	}
 

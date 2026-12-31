@@ -30,8 +30,8 @@ public final class BlackShellTests {
 		}
 	}
 
-	/** (All in one tick, and put back: the other tests run under the same sky.) */
-	@GameTest
+	/** (All in one tick, and put back; and on its own, since breaking the sky lets go of everybody the other tests have had him take.) */
+	@GameTest(environment = "jaymospowers-test:black_shell")
 	public void theSkyShutsInThreeDays(final GameTestHelper helper) {
 		final MinecraftServer server = helper.getLevel().getServer();
 		final ServerLevel home = server.overworld();

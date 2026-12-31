@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
 
 /**
  * An operator's {@code /incursion}, for testing: {@code start <world> [living|dead]}, {@code near <percent> [world]} (how much of its
- * way it has come; 100 brings it down; the soonest if no world is named), {@code stop [world]} (or all of them), {@code push} and {@code break} (it's beaten that way, now), {@code restore} (the worlds that were lost), {@code charge} (one of a
+ * time has gone; 100 brings it down; the soonest if no world is named), {@code stop [world]} (or all of them), {@code push} and {@code break} (it's beaten that way, now), {@code restore} (the worlds that were lost), {@code charge} (one of a
  * living world's champions comes for the gun near you), {@code survivor} (one who got out of a broken world comes for you) and {@code status}.
  */
 final class IncursionCommand {
@@ -200,8 +200,8 @@ final class IncursionCommand {
 	private static void status(CommandSourceStack source, Incursion.State s) {
 		String on = WORLDS.entrySet().stream().filter(e -> e.getValue() == s.target()).map(Map.Entry::getKey).findFirst().orElse("?");
 		long minutes = Math.round(s.gap() / Incursion.PACE / 1200.0);
-		source.sendSuccess(() -> Component.literal(String.format("A %s world is falling on %s: %d%% of the way, %d blocks off, about %d minutes left%s.",
-			s.what().name().toLowerCase(java.util.Locale.ROOT), on, Math.round(s.near() * 100.0F), Math.round(s.gap()), minutes,
+		source.sendSuccess(() -> Component.literal(String.format("A %s world is falling on %s: %d%% of its time gone, %d blocks off, about %d minutes left%s.",
+			s.what().name().toLowerCase(java.util.Locale.ROOT), on, Math.round(s.near() * 100.0F), Math.round(s.off()), minutes,
 			s.closing() ? ", closing in" : "")), false);
 	}
 }
