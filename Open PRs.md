@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-31 10:32
+updated: 2026-12-31 11:00
 ---
 # Open PRs
 
-16 open, as of 2026-12-31 10:32. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+18 open, as of 2026-12-31 11:00. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4519](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4519) Hermits, stargazers, star-readers and observatories know something of the falling worlds (draft)
@@ -86,7 +86,17 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ❌ failing: Kingdoms game tests
 - **Agent:** no agent note
 
+## [#4579](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4579) The class screen opens with no class picked instead of crashing (draft)
+- **Branch:** `claude/class-screen-no-class` · **Updated:** 2026-12-31 (today)
+- **Checks:** ✅ 9 passed
+- **Agent:** no agent note
+
+## [#4580](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4580) Guns no longer crash the game beside Hold My Items (draft)
+- **Branch:** `claude/guns-with-hold-my-items` · **Updated:** 2026-12-31 (today)
+- **Checks:** ⏳ 1 of 9 running
+- **Agent:** no agent note
+
 ## Work with no PR
 
-- `claude/spared-look`, **no PR**, 14 commits, last 38 h ago by Claude: scratch: what keeps the stand-in safe
-- `claude/past-days-look`, **no PR**, 6 commits, last 42 h ago by Claude: Look probe: what the workers are at (never merge)
+- `claude/spared-look`, **no PR**, 14 commits, last 39 h ago by Claude: scratch: what keeps the stand-in safe
+- `claude/past-days-look`, **no PR**, 6 commits, last 43 h ago by Claude: Look probe: what the workers are at (never merge)

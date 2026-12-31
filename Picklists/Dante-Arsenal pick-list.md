@@ -1,185 +1,225 @@
 ---
 type: picklist
-source: Devil May Cry (Dante's styles, Ebony & Ivory, Rebellion/DSD, Royal Guard, Trickster, Devil Trigger) -> Pocket Arsenal
-url:
-licence: Capcom IP · verdict: ideas only (built from scratch on our own Arsenal & fight classes)
+source: Dante's moves in Devil May Cry 3 to 5 (styles, guns, sword, guard, demon form), for Pocket Arsenal
+url: none (from what's known of the games)
+licence: Capcom, all rights reserved · verdict: ideas only, our own names, looks and sounds (as you ruled for stylish combat, 2026-12-02)
 status: waiting-for-picks
 created: 2026-12-31
-tags: [inbox, picklist, arsenal, combat, dmc]
+tags: [inbox, picklist, arsenal, combat, stylish-combat]
 ---
 
-# Dante (DMC) -> Pocket Arsenal pick-list
+# Dante's moves for Arsenal pick-list
 
-Pocket Arsenal already shares Dante's core skeleton: four stances (`ArsenalLeaning`: Close / Far / Footwork / Guard), twin Void Flintlocks (`ArsenalFlintlock`), Prop Shredder (`ArsenalClose`), Rift Step & Quick Feet (`ArsenalFootwork`), Royal Guard & Release (`ArsenalGuard`), Attendant Blades (`ArsenalWing`), the 4-slot Rift Rack (`ArsenalRack`), and the universal combat core's launchers, plunges, and Enemy Step (`AirFight`).
+Dante's moves that Arsenal doesn't have yet, checked against the pack (Powers 0.41.62) and the stylish combat picks you made on 2026-12-02. Ideas only: every name below is ours and can change, and nothing uses the games' names, rank words, sounds or art. Nothing here is built yet.
 
-Everything below is **ideas only**—Dante's remaining signature moves and style mechanics adapted to our own Arsenal and Void Arsenal classes. Tick what you want built, add notes on any row, and answer the three quick setup questions.
+Sizes: S is small, M is a normal pull request, L is several.
 
 ## Questions
 
-### How should new stance moves trigger? ^dmc-q-input
-`ArsenalFootwork` already uses `S + F` for Back Step and `ArsenalClose` uses `F + left/right click` for throw and Prop Shredder.
-- (*) **Context & directional F inside each stance (like DMC's direction + Style)** ^dmc-q-dir-f
-  No new keybinds: air + F triggers air moves (like Rain Storm), forward/back + F triggers ground moves (like Honeycomb Fire or Royal Revenge), and F + click stays for Close moves.
-- ( ) **Add a dedicated Stance Special key** ^dmc-q-newkey
-  Keeps F strictly for basic stance action / guard and puts the new Dante moves on a separate rebindable key.
-- ( ) **Automatic air moves on F, ground moves on directional + F** ^dmc-q-mix
-  Mid-air F with flintlocks automatically starts Rain Storm, while ground specials use forward/back + F or F + click.
+### Where do the new moves go on the keys? ^dmc-q-input
+Each stance already has its move on F, and Close uses F + left and F + right click.
+- (*) **F again, changed by where you are and which way you push** ^dmc-q-dir-f
+  F in the air, forward + F and back + F each do something different, as Dante's moves do. No new keys to learn.
+- ( ) **One new key for the stance specials** ^dmc-q-newkey
+  F stays as it is. The new moves all go on one key you can rebind.
+- ( ) **In the air on F, on the ground with a direction** ^dmc-q-mix
+  F in the air with the flintlocks is always the rain of shots. On the ground you push a direction with F.
 
-### Who gets the Void Flintlock gun-kata moves (Rain Storm, Twosome Time, Honeycomb Fire)? ^dmc-q-flintlock
-Right now, Far stance pulls the twin Void Flintlocks on Reach for any Arsenal user (`ArsenalFlintlock#pairFor`), while Void Arsenal (corrupted) adds its damage multiplier and void visuals.
-- (*) **Any Arsenal in Far stance** ^dmc-q-any-far
-  Works as soon as you hold the flintlocks in Far stance; Void Arsenal keeps its extra corruption damage and deeper void FX.
-- ( ) **Void Arsenal (corrupted) only** ^dmc-q-void-only
-  Keeps the twin-pistol gun-kata moves exclusive to the corrupted Void Armory path.
+### Who gets the flintlock moves? ^dmc-q-flintlock
+Today every Arsenal pulls the pair of void flintlocks in the Far stance. The Void Arsenal hits harder with them.
+- (*) **Every Arsenal, in the Far stance** ^dmc-q-any-far
+  Hold the pair in Far and the moves are there. The Void Arsenal keeps its extra damage and darker look.
+- ( ) **Only the Void Arsenal** ^dmc-q-void-only
+  The gun moves become part of what corruption gives you.
 
-### Should Arsenal get a Devil Trigger-style Overdrive state? ^dmc-q-dt
-Arsenal already has `Flourish` gating ultimates (`HundredBlades`, `ArsenalSeal`) at 90%+.
-- (*) **Yes — timed Rift Overdrive fueled by Flourish** ^dmc-q-overdrive
-  High Flourish lets you ignite a timed Overdrive (regen, faster cadence, empowered stance moves, rift wings/aura) without replacing Hundred Blades or Rift Seal.
-- ( ) **Passive Flourish rank perks only (no toggle form)** ^dmc-q-passive
-  Climbing Flourish automatically buffs stance moves and fire rate without a separate transformation state.
-- ( ) **Skip Devil Trigger — focus purely on the stance moves** ^dmc-q-no-dt
-  Keep Arsenal focused on weapon-swapping, stances, and existing ultimates.
+### Should Arsenal have a form it bursts into? ^dmc-q-dt
+Dante turns into a demon for a while. Today a high meter only makes Arsenal's waits shorter, and opens the ultimates over 90%.
+- (*) **Yes, for a short time, paid for with the meter** ^dmc-q-overdrive
+  Rifts open behind you like wings, you heal, and you hit faster. Hundred Blades and the Rift Seal stay as they are.
+- ( ) **No form, but a higher meter makes the stances stronger** ^dmc-q-passive
+  Nothing to switch on. Your moves just get better as the meter climbs.
+- ( ) **Neither** ^dmc-q-no-dt
+  Arsenal stays about weapons and stances. The rows under The rift takes over drop out.
 
-## Far stance (Gunslinger — Void Flintlocks & ranged)
+## The picks
 
-- [ ] **Rain Storm (overhead flintlock spin)** `M` ^dmc-rain-storm
-  Hold F (or fire) while airborne with twin Void Flintlocks: you flip upside-down and spin in place, raining a vertical hail of void balls straight down onto enemies below while slowing your fall and letting you steer slightly with WASD.
-  For us: Airborne channel in `ArsenalFar` / `ArsenalFlintlock` firing rapid downward `LeadShot` volleys with a spinning inverted player pose and `MagicFx.VOID` spiral trails.
+### Far: the flintlocks
+What two pistols can do besides shoot straight.
+
+- [ ] **Spin upside down and rain shots on them** `M` ^dmc-rain-storm
+  In DMC: Rain Storm. Dante flips over in the air and fires straight down as he spins.
+  We have: The pair of void flintlocks in Far, which never run dry there.
+  I'd pick this: Your own example, and the move people remember.
+  For us: In the air with the pair, hold F. You turn head down, spin, and a ring of void shots pours down on everything under you. You fall slowly and can drift a little.
   Notes:
 
-- [ ] **Honeycomb Fire (rapid crossed-pistol stream)** `M` ^dmc-honeycomb
-  Forward + F (or rapid-tap F) on the ground in Far with twin flintlocks: cross both pistols in front of you and unload a furious straight stream of void shots into one target, melting single-target HP and building Flourish fast.
-  For us: Channeled rapid-fire burst in `ArsenalFar` / `ArsenalFlintlock` spending Feathers per volley with light stun/stagger on lesser mobs.
+- [ ] **Cross the pistols and unload into one foe** `M` ^dmc-honeycomb
+  In DMC: Honeycomb Fire.
+  We have: Charged shots in Far (hold to charge, a full one goes off like TNT).
+  For us: Forward + F on the ground. Shots as fast as you can tap, all into the one in front of you. Small foes can't move while it lasts. Costs feathers as it goes.
   Notes:
 
-- [ ] **Twosome Time (two-direction split fire)** `M` ^dmc-twosome
-  While firing twin flintlocks in Far, your main hand shoots where you aim while your off-hand automatically tracks and fires at a second nearby enemy to your flank or behind you.
-  For us: Secondary target scan in `ArsenalFlintlock.Flintlock#fire` when dual-wielding in Far, firing a second `LeadShot` with an off-hand split-aim pose.
+- [ ] **Shoot two foes at once** `M` ^dmc-twosome
+  In DMC: Twosome Time. One gun points ahead, the other at someone beside or behind.
+  We have: Firing two guns together, one from each hand.
+  For us: With the pair out in Far, the off hand finds the nearest other foe and shoots it while you aim at your own.
   Notes:
 
-- [ ] **Fireworks (360° crowd-clear spin)** `S` ^dmc-fireworks
-  Ground spin in Far with flintlocks, shotgun, or crossbow: whirl once and blast shots outward in a full circle, knocking back surrounding mobs to make breathing room.
-  For us: Radial `LeadShot` / knockback pulse in `ArsenalFar` with `MagicFx.ring` and a quick spin pose.
+- [ ] **Spin and shoot all round you** `S` ^dmc-fireworks
+  In DMC: Fireworks.
+  We have: Nothing that clears a crowd with guns.
+  For us: One quick turn on the spot, a shot every way, and everyone close gets pushed back.
   Notes:
 
-- [ ] **Gun Stinger (sliding point-blank blast)** `S` ^dmc-gun-stinger
-  Forward dash + fire in Far: slide rapidly into a foe and loose a point-blank shockwave shot that sends them flying backward.
-  For us: `DashBlow` hook for ranged weapons in `ArsenalFar`, firing a short-range high-shove `LeadShot` burst.
+- [ ] **Slide in and shoot from point blank** `S` ^dmc-gun-stinger
+  In DMC: Gun Stinger.
+  We have: The rift lunge, a blow out of a forward dash. With a gun in hand it does nothing special.
+  For us: Dash forward with a gun and the shot goes off as you reach them, throwing them back hard.
   Notes:
 
-- [ ] **Reconnect Air Guns juggle hover** `S` ^dmc-air-guns-fix
-  `ArsenalAirGuns` is currently dormant after the combat rebuild swapped `AirCombo` for `AirFight`. Reconnect it so shooting flintlocks or bows mid-air holds you up for up to 4 shots and keeps launched foes juggled.
-  For us: Wire `ArsenalAirGuns` into `AirFight` so shots apply brief lift and aerial juggle knockback.
+- [ ] **Cannons that burst over their heads** `S` ^dmc-cluster
+  In DMC: Cluster Bomb, from his rocket launcher.
+  We have: Cannon Battery (hold X, let go to fire).
+  For us: Sneak as you let go and the balls go high and break apart overhead, so small bursts fall over a wide patch.
   Notes:
 
-- [ ] **Cluster Volley (overhead mortar rain on Cannon Battery)** `S` ^dmc-cluster
-  Like Kalina Ann's Cluster Bomb: sneaking while releasing `ArsenalCannons` lobs the shells high into an arc that splits overhead into smaller explosive micro-shells across a wide area.
-  For us: Alternate high-arc split mode in `ArsenalCannons` / `RiftCannonball`.
+### Close: the blade
+Sword moves that reach further or hit more times.
+
+- [ ] **A cut that flies along the ground** `M` ^dmc-drive
+  In DMC: Drive and Over Drive.
+  We have: Arsenal hits from range only by sending weapons through rifts (Barrage, Blade Storm) or throwing them.
+  I'd pick this: It gives Close something to do at a distance.
+  For us: Hold the swing, let go, and a wave of rift light runs along the ground through everyone in a line. Swing again as it leaves for two smaller waves after it.
   Notes:
 
-## Close stance (Swordmaster — blades & melee)
-
-- [ ] **Drive & Over Drive (ranged sword shockwave)** `M` ^dmc-drive
-  Charge a Close-stance slash (or Sneak + F + right-click with a blade) to send a crescent wave of portal/void energy skimming along the ground through a line of foes; tapping attack again at release sends two quick follow-up waves (Over Drive).
-  For us: Ground-skimming crescent wave in `ArsenalClose` scaling with `Hold` charge, drawn with `MagicFx` ribbons/motes.
+- [ ] **A storm of stabs after the lunge** `M` ^dmc-million-stab
+  In DMC: Million Stab, after Stinger.
+  We have: The rift lunge, and Chrono's flurry out of a dash to copy from.
+  Needs: Nothing.
+  For us: Keep tapping attack as the lunge lands. Stab after stab keeps them where they are, then one last heavy one throws them off.
   Notes:
 
-- [ ] **Million Stab (rapid thrust flurry out of Rift Lunge)** `M` ^dmc-million-stab
-  Tapping attack repeatedly right as your Rift Lunge (`ArsenalFootwork#riftLunge`) lands unleashes a high-speed flurry of piercing thrusts that pin the target in place before a heavy knockback finisher.
-  For us: Multi-hit follow-up channel in `ArsenalClose` chained directly off `DashBlow` / Rift Lunge.
+- [ ] **Throw the blade and let it spin there** `M` ^dmc-round-trip
+  In DMC: Round Trip. The sword hangs spinning in the enemy while Dante shoots.
+  We have: Sunfang's spinning throw, the Q throw, and calling relics home. F + left click is meant to throw any blade in Close, but today it only throws Sunfang.
+  I'd pick this: It fixes what F + left click should already do, and leaves your hands free for the flintlocks.
+  For us: F + left click throws the blade. It stops in the air, spins and cuts whatever is close for a few seconds, then comes back through a rift.
   Notes:
 
-- [ ] **Round Trip (hovering boomerang blade)** `M` ^dmc-round-trip
-  Re-enable and upgrade `ArsenalClose` F + left-click throw so any Close-stance blade can be hurled spinning forward; it hovers in place grinding nearby foes for a couple seconds—leaving your hands free for flintlocks or another weapon—before rifting back to your hand.
-  For us: Re-enable `ArsenalClose#throwsOnTap` on `ThrownWeapon` with a short spinning-hover damage phase before `summonHome`.
+- [ ] **A long string of cuts with a big finish** `L` ^dmc-dance-macabre
+  In DMC: Dance Macabre.
+  We have: The fight core's strings, the meter that climbs when you vary your blows.
+  For us: Forward + F + attack in Close. Eight or so cuts, steps and turns, ending in a swing that sends them up. A rift step or a dodge breaks out of it at any point.
   Notes:
 
-- [ ] **Dance Macabre (choreographed multi-hit combo)** `L` ^dmc-dance-macabre
-  A flashy Close-stance melee chain (forward + F + attack) weaving dashes, rapid slashes, and a heavy bat-swing launch finisher—huge Flourish gain, cancellable mid-chain with a Footwork step or dodge.
-  For us: Multi-beat combo sequence in `ArsenalClose` driving `Swing` / `BodyRig` clips.
+- [ ] **The air slam opens a rift** `S` ^dmc-helm-breaker
+  In DMC: Helm Breaker.
+  We have: Everyone's plunge (Sneak + attack in the air) already dives and slams in a shockwave.
+  I'd leave it: The slam is most of this already. It only adds a pop that throws foes back up.
+  For us: In Close, a rift tears open where you land and throws everyone near up for more.
   Notes:
 
-- [ ] **Helm Breaker rift slam (empowered aerial plunge)** `S` ^dmc-helm-breaker
-  In Close stance, landing `AirFight`'s plunge attack rips a small rift shockwave on impact that pops nearby mobs upward for follow-up juggles.
-  For us: `AirFight#isPlunge` landing hook in `ArsenalClose` with `MagicFx.ring` and upward `Knock`.
+- [ ] **An uppercut that takes you both up** `M` ^dmc-real-impact
+  In DMC: Real Impact, with his gauntlets.
+  We have: The glass gauntlet, and held blows that charge.
+  For us: In Close, with bare hands or the glass gauntlet, a fully held blow hits several times and carries you and the foe up together with a burst of void.
   Notes:
 
-- [ ] **Real Impact (charged gauntlet uppercut)** `M` ^dmc-real-impact
-  With bare hands or the `GlassGauntlet` in Close stance, a full-charged blow unleashes a multi-hit rising uppercut that launches both you and the foe skyward with a heavy void burst.
-  For us: `FistArt` / `GlassGauntlet` charged-hit hook in `ArsenalClose`.
+### Footwork: getting around
+Ways to move that Dante has and Arsenal doesn't.
+
+- [ ] **A second air dash through a rift** `S` ^dmc-sky-star
+  In DMC: Sky Star.
+  We have: One air dash a jump for everyone in combat mode, and Footwork's three quick dodges.
+  For us: In Footwork you get two air dashes a jump, each through a small rift, and nothing can hit you while you're in one.
   Notes:
 
-## Footwork stance (Trickster — mobility & evasion)
-
-- [ ] **Sky Star (mid-air horizontal rift dash)** `S` ^dmc-sky-star
-  While airborne in Footwork, tapping Dodge triggers a crisp horizontal rift dash with i-frames (2 charges when ascended), separate from the targeted Rift Step on F.
-  For us: Hook `ArsenalFootwork` into `Dodge#canAirDash` with `ArsenalBlinks.rifts` slit visuals.
+- [ ] **Vault over a foe mid-dash** `S` ^dmc-mustang
+  In DMC: Mustang.
+  We have: Stepping off a foe's head in the air, and the web slingers' vaults over blocks.
+  For us: Dash straight into someone in Footwork and you go over their shoulders and land behind them.
   Notes:
 
-- [ ] **Mustang Vault (springboard over enemies mid-dash)** `S` ^dmc-mustang
-  Dashing straight into an enemy in Footwork vaults cleanly over their shoulders with i-frames and a small upward pop, putting you behind them ready to slash or Rain Storm down.
-  For us: Entity contact check during `Dodge` in `ArsenalFootwork`, flipping you over the target's hitbox.
+- [ ] **Kick off a wall to go up** `S` ^dmc-wall-hike
+  In DMC: Wall Hike.
+  We have: Wall runs and parkour for web slingers. Nothing for Arsenal.
+  I'd pick this: It gets you in the air for the rain of shots without needing a foe to launch.
+  For us: Run or dash into a wall in Footwork and you kick off it straight up. Once, till you touch the ground or step off a head.
   Notes:
 
-- [ ] **Wall Hike (vertical wall kick-off)** `S` ^dmc-wall-hike
-  Running or dashing into a vertical wall in Footwork lets you kick straight upward off it for instant height—great for setting up Rain Storm or Helm Breaker without needing a launcher.
-  For us: Footwork vertical wall-kick hook (reusing `Ledge` / wall-contact checks), resetting on ground or Enemy Step.
+- [ ] **The rift step cuts any move short** `S` ^dmc-air-trick-cancel
+  In DMC: canceling a move into Air Trick.
+  We have: The rift step over a foe's head, once till you land.
+  I'd pick this: Small, and it's what makes the stances feel like one fight.
+  For us: F in Footwork works even while a swing, a spin or a cannon kick is still finishing, so you can follow someone you just knocked away.
   Notes:
 
-- [ ] **Instant Air Trick cancel** `S` ^dmc-air-trick-cancel
-  Let Footwork's Rift Step (F) cancel recovery frames on any Arsenal move (Prop Shredder, Million Stab, Cannon recoil, heavy swings) so you can snap right onto a knocked-back foe to keep the combo alive.
-  For us: Allow `ArsenalFootwork#step` to interrupt active `Swing` and `ArsenalClose` recovery.
+### Guard: blocking and paying back
+More from the rift arms.
+
+- [ ] **A counter that waits for the blow** `M` ^dmc-royal-revenge
+  In DMC: Royal Revenge.
+  We have: The rift arms, which keep what they block. The release sends it back, but only if you press it as the blow lands.
+  For us: Back + F spends what you've kept to stand ready. The next blow that comes is stopped and answered with a rift cut on its own. Easier than the release, but it costs the store.
   Notes:
 
-## Guard stance (Royal Guard — defense & counter)
-
-- [ ] **Royal Revenge (automatic counter-slash stance)** `M` ^dmc-royal-revenge
-  Spend stored Rift Guard energy with Back + F to enter a brief counter-ready stance: the next attack that hits you is negated and instantly answered by a rift-slash counter (safer than timed Release, costs stored meter).
-  For us: Alternate counter window in `ArsenalGuard` consuming `State#stored` on hit.
+- [ ] **Blocking in the air holds you up** `S` ^dmc-air-guard
+  In DMC: Royal Guard in the air.
+  We have: The rift arms already block in the air, but you keep falling.
+  For us: A block or parry in the air stops your fall for a moment, so you can keep fighting up there.
   Notes:
 
-- [ ] **Air Guard & Air Release** `S` ^dmc-air-guard
-  Allow Rift Arms (`ArsenalGuard`) to be raised and released in mid-air, briefly halting your fall on a successful block or parry so you can Royal Guard airborne attacks and stay in the sky.
-  For us: Permit `ArsenalGuard` mid-air with a brief zero-gravity tick on `warp` / `parry`.
+- [ ] **Rift plate when the store is full** `M` ^dmc-dreadnaught
+  In DMC: Dreadnaught.
+  We have: The store of blocked damage, 40 at most.
+  For us: With a full store, hold Sneak + F. Dark plates close over you for a few seconds: nothing knocks you back or makes you flinch, and blows do much less. The store drains while it lasts.
   Notes:
 
-- [ ] **Dreadnaught (full-meter Rift Armour)** `M` ^dmc-dreadnaught
-  At max stored Rift Guard energy (40/40), hold Sneak + F to wrap yourself in dark rift plates for a few seconds—immune to knockback and flinching with heavy damage reduction while the stored meter drains.
-  For us: Timed armored state in `ArsenalGuard` draining `State#stored`, drawn with `ArsenalAura` / void plate overlay.
+### The rift takes over
+A form to burst into, and what it opens. These drop out if you answer Neither above.
+
+- [ ] **Burst into the rift** `L` ^dmc-devil-trigger
+  In DMC: Devil Trigger.
+  We have: The meter, which shortens Arsenal's waits and opens the ultimates over 90%.
+  For us: Spend the meter to burst into rift light for a while: rifts open behind you like wings, you heal, you hit and shoot faster, and every stance's move gets stronger.
   Notes:
 
-## Overdrive, Swords Formation & Sin-style finishers
-
-- [ ] **Rift Overdrive (Devil Trigger state)** `L` ^dmc-devil-trigger
-  Spend high Flourish to ignite a timed Rift Overdrive: glowing rift wings/aura, steady health regen, faster attack and fire cadence, extra Sky Star charge, and empowered stance moves.
-  For us: Timed Overdrive state on `ArsenalPower` tied to `Flourish`, syncing wings/aura on client and boosting `ArsenalLeaning` stances.
+- [ ] **A free burst at the top of the meter** `S` ^dmc-quad-s
+  In DMC: Quadruple S.
+  Needs: Burst into the rift.
+  For us: Over 90%, you can burst for four seconds and drop back out without losing any meter.
   Notes:
 
-- [ ] **Quadruple S (free brief Overdrive bursts at 90%+ Flourish)** `S` ^dmc-quad-s
-  While Flourish is at 90%+, tapping Overdrive lets you flash into Rift Overdrive for 4 seconds and drop out cleanly without draining your meter—rewarding aggressive, stylish play.
-  For us: Grace-window toggle on `ArsenalPower` Overdrive when `Flourish` is above 90%.
+- [ ] **The blades follow your stance** `M` ^dmc-swords-formation
+  In DMC: Swords Formation.
+  We have: The attendant blades, which you ruled are Far's only (Sneak + F).
+  For us: The blades stay out when you switch stance and change what they do: in Close they cut after each swing, in Far they shoot down what's thrown at you, in Footwork they give you an extra step, and in Guard they hang in front of you as a shield. This changes your ruling, so only tick it if you want that.
   Notes:
 
-- [ ] **Swords Formation (stance-shaped Attendant Blades)** `M` ^dmc-swords-formation
-  Like Devil Sword Dante's Swords Formation: your `ArsenalWing` Attendant Blades automatically shift behavior to match your active stance—Close adds follow-up slashes to every swing, Far auto-fires intercept shots, Footwork grants an extra step/air-dash, and Guard forms a passive blade-shield that trims incoming hits.
-  For us: Stance-aware passive modes in `ArsenalWing` reading `ArsenalLeaning.of(player)`.
+- [ ] **Beams from the rift wings** `L` ^dmc-luce
+  In DMC: one of his last-form moves.
+  Needs: Burst into the rift.
+  For us: While burst, hold the ultimate key and beams of void sweep out of the wings behind you.
   Notes:
 
-- [ ] **Sin-style Void finisher: Luce or Demolition** `L` ^dmc-judgment
-  An alternate high-Flourish Void Arsenal spectacle: either **Luce** (channel sweeping void beams from rift wings behind you) or **Demolition** (rift-grab a single foe and implode them from within).
-  For us: New high-rank Void move alongside `ArsenalSeal` / `HeavensArmoury` (note which one you prefer in Notes).
+- [ ] **Tear one foe open from inside** `L` ^dmc-demolition
+  In DMC: another of his last-form moves.
+  Needs: Burst into the rift.
+  For us: While burst, grab one foe, open a rift inside it, and it bursts. Bosses take a huge hit instead.
   Notes:
 
-## Already ours
+## Already ours, so not listed
 
-These Dante mechanics are already built in Pocket Arsenal or the universal combat core, so they aren't repeated above:
-- **Four Stances (`ArsenalLeaning`)**: Close (Swordmaster), Far (Gunslinger), Footwork (Trickster), Guard (Royal Guard) with stance-switch flash, poses, and shouted hail.
-- **Prop Shredder (`ArsenalClose`)**: F + right-click spins any non-relic blade in front of you, lifting and grinding foes before flinging them off.
-- **Twin Void Flintlocks & Charged Shots (`ArsenalFlintlock`, `ArsenalFar`)**: Ebony & Ivory equivalent—dual pistols out of the rift, infinite portal ammo in Far, hold-to-charge TNT-sized blast.
-- **Air Trick / Rift Step & Back Step (`ArsenalFootwork`)**: F teleports over a locked foe's head (with linger + one-time confuse stun) or ahead; S + F teleports backward; Quick Feet gives 3 rapid dodges on Alt.
-- **Stinger-style Rift Lunge (`ArsenalFootwork#riftLunge`)**: Attacking out of a forward dash steps through a rift into the foe.
-- **Royal Guard, Royal Release & Red Sliver (`ArsenalGuard`)**: Rift Arms block/parry everything, store absorbed damage, release it on Sneak/Sprint + F timed with impact, and sever arms or void-swallow mobs on the 2-tick red sliver.
-- **Summoned Swords (`ArsenalWing`, `ArsenalWingMoves`)**: Attendant Blades with formations, Closing Ring, Whirl, and Step-to-Blade.
-- **Weapon Switching (`ArsenalRack`)**: 4-slot rift rack (2 close, 2 ranged) for instant mid-combo swaps.
-- **High Time, Air Combos, Plunge & Enemy Step (`AirFight`, `EnemyStepClient`)**: Already part of the universal combat core.
+**Four stances:** Close, Far, Footwork and Guard, each flashing and calling its name as you switch. **The pair of pistols:** Void flintlocks out of the rift, never empty in Far, and charged shots. **A spinning blade:** F + right click in Close spins the blade in front of you and holds them up on it. **Teleporting to a foe:** The rift step over their head, the back step, three quick dodges, and the rift lunge out of a dash. **Blocking and sending it back:** The rift arms keep what they block, the release sends it back, and the red sliver takes an arm or swallows the foe. **Swords that float round you:** The attendant blades, their ring and their orders. **Swapping weapons mid-fight:** The rift rack, and swaps that keep your string. **A style meter and a taunt:** The Flourish meter (Keen to Legendary) and the taunt on ]. **Air combos:** The launch, air slashes, the plunge and stepping off heads, for everyone. **A shadow that fights with you:** Darktide's mirror shade.
+
+## What happens unless Andy says otherwise
+
+- I fix guns in the air, which you picked on 2026-12-02 (a shot in an air combo holds you up and keeps the foe up). Since the fight was rebuilt it does nothing. The rain of shots needs it.
+- Every move gets our own name, a rift or void look, and our own sounds.
+- Keys go in the stylish combat plan's table, and nothing takes a key another move already uses.
+- Smallest first. Reason only.
+
+## Left out of this list
+
+Every Devil May Cry name, character, rank word, sound and look. Dante's other weapons as weapons (the motorcycle, the hat, the ice nunchaku, the guitar, the rocket launcher): the rift already gives Arsenal whatever weapon comes, so only their moves are above. Vergil's moves, which went to Darktide on 2026-12-02. Nero's mechanical arm, which is down for the spirits.
