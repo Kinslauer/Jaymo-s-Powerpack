@@ -1638,7 +1638,8 @@ public final class Quests {
 		};
 	}
 
-	private static Component ruin(String id) {
+	/** What the kind of ruin {@code id} (a structure) is called. */
+	static Component ruin(String id) {
 		Identifier key = Identifier.tryParse(id);
 		if (key == null) {
 			return Component.literal(id);
@@ -1804,6 +1805,7 @@ public final class Quests {
 		if (!ServerPlayNetworking.canSend(player, QuestNet.Log.TYPE) || !(player.level() instanceof ServerLevel level)) {
 			return;
 		}
+		QuestMarks.sync(player, force);
 		List<QuestNet.Tracked> tracked = new ArrayList<>();
 		for (Quest q : log(player)) {
 			boolean ready = ready(player, q);

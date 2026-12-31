@@ -447,6 +447,23 @@
 			}
 		]
 	},
+	"immersive.step.puddle": {
+		"subtitle": "subtitles.jaymospowers.immersive.puddle",
+		"sounds": [
+			{
+				"name": "jaymospowers:immersive/step/puddle_1"
+			},
+			{
+				"name": "jaymospowers:immersive/step/puddle_2"
+			},
+			{
+				"name": "jaymospowers:immersive/step/puddle_3"
+			},
+			{
+				"name": "jaymospowers:immersive/step/puddle_4"
+			}
+		]
+	},
 	"immersive.step.mud.walk": {
 		"subtitle": "subtitles.jaymospowers.immersive.step",
 		"sounds": [

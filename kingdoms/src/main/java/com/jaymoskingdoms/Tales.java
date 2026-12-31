@@ -2150,6 +2150,39 @@ public final class Tales {
 		return run != null && run.scratch.containsKey("seen");
 	}
 
+	/** Whether {@code q} is a step of a guided tale ({@code "guided": true}): its marks show where to go, found or not ({@link QuestMarks}). */
+	static boolean guided(Quest q) {
+		Tale tale = ofTale(q) ? Tale.get(q.template().substring(QUEST.length())) : null;
+		return tale != null && Tale.flag(tale.json, "guided");
+	}
+
+	/**
+	 * The place {@code q}'s step itself names ({@link QuestMarks}), or null: it names none, or it isn't settled yet. Someone
+	 * who's walked off elsewhere doesn't move it: where they've gone is for the player to see.
+	 */
+	static @Nullable BlockPos spot(ServerPlayer player, Quest q) {
+		Run run = runOf(player, q);
+		Tale tale = run == null ? null : Tale.get(run.tale);
+		JsonObject step = tale == null ? null : tale.step(run.step);
+		if (step == null) {
+			return null;
+		}
+		if (run.places.containsKey("@" + Tale.pickString(step, "who", facts(player, run), ""))) {
+			return null;
+		}
+		String key = placeKey(player, run, tale, step, Tale.string(step, "do", ""));
+		if (key == null) {
+			return null;
+		}
+		BlockPos at = place(Factions.level(player.level().getServer()), run, tale, key);
+		JsonObject p = tale.place(key);
+		// (a place still being looked for answers with home for a second or two)
+		return at.asLong() == run.home && (p == null || !AT_HOME.contains(Tale.string(p, "at", "near"))) ? null : at;
+	}
+
+	/** Kinds of tale place that may well be the tale's own home. */
+	private static final Set<String> AT_HOME = Set.of("home", "town", "tavern", "written");
+
 	/** Whose head the mark goes over for a tale's step: the one to speak with, if the step has one. */
 	static UUID markOn(Quest q) {
 		return q.kind() == Quest.TALE && q.objective().other().isPresent() ? q.objective().other().get() : q.giver().uuid();

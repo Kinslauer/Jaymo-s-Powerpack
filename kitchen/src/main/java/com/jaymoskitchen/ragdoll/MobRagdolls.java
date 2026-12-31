@@ -284,8 +284,11 @@ public final class MobRagdolls {
 	 * Returns true if {@code mob} was limp and updated.
 	 */
 	public static boolean setSpeed(Mob mob, double vx, double vy, double vz) {
+		if (!Double.isFinite(vx) || !Double.isFinite(vy) || !Double.isFinite(vz)) {
+			return false;
+		}
 		Limp limp = LIMPS.get(mob);
-		if (limp == null || !mob.isAlive() || !(mob.level() instanceof ServerLevel)) {
+		if (limp == null || limp.gripped || limp.hovering || !mob.isAlive() || !(mob.level() instanceof ServerLevel)) {
 			return false;
 		}
 		limp.body.setSpeed(vx, vy, vz);
@@ -502,6 +505,11 @@ public final class MobRagdolls {
 		limp.ticks = 0;
 		limp.still = 0;
 		return true;
+	}
+
+	/** Whether {@code mob} is limp in somebody's hold just now, by hand ({@link #grip}) or by a power ({@link #hover}); the server knows. */
+	public static boolean held(Entity mob) {
+		return mob instanceof Mob m && LIMPS.get(m) instanceof Limp limp && (limp.gripped || limp.hovering);
 	}
 
 	/** Whether a power holds {@code mob} up limp just now ({@link #hover}); the server knows. */

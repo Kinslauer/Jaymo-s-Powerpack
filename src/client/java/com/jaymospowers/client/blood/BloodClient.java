@@ -1,5 +1,6 @@
 package com.jaymospowers.client.blood;
 
+import com.jaymospowers.client.wet.BloodPools;
 import com.jaymospowers.core.blood.BloodParticles;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -60,6 +61,9 @@ public final class BloodClient {
 
 	/** (0.20.86) A cut's drip is drawn this many times its spray's size. */
 	static final float DRIP_DROP = 0.5F;
+	/** A stain younger than this (ticks) was spilt just now; one drawn up takes the standing blood this near (blocks) with it. */
+	static final int JUST_SPILT = 40;
+	static final double DRAWN_UP = 0.4;
 
 	public static void init() {
 		// our blood painted into Kitchen's block-pixel stains, where Kitchen has them
@@ -194,7 +198,15 @@ public final class BloodClient {
 		STAINS.values().removeIf(stain -> !stain.isAlive());
 		BloodPuddle known = STAINS.get(options.mark());
 		if (known != null) {
+			float was = known.grownSize();
 			known.restain(options.scale(), options.age(), options.life());
+			float now = known.grownSize();
+			if (now > was) {
+				BloodPools.pour(level, x, y, z, options.color(), (float) Math.sqrt(now * now - was * was));
+			} else if (now < was * 0.5F) {
+				// (scrubbed, washed or drawn up by blood magic: what stood on it goes too)
+				BloodPools.wipe(level, new Vec3(x, y, z), DRAWN_UP);
+			}
 			return null;
 		}
 		// the blood setting's most stains drawn at once: the oldest laid goes first
@@ -206,6 +218,10 @@ public final class BloodClient {
 		BloodPuddle stain = new BloodPuddle(level, x, y, z, sprites, options.color(), options.scale(), options.age(), options.life(),
 			options.shape());
 		STAINS.put(options.mark(), stain);
+		if (options.age() < JUST_SPILT && options.shape() == BloodParticles.Puddle.ROUND) {
+			// (one spilt now, not an old one sent to somebody who has just come near)
+			BloodPools.pour(level, x, y, z, options.color(), BloodPuddle.SIZE * options.scale());
+		}
 		return stain;
 	}
 
@@ -221,6 +237,7 @@ public final class BloodClient {
 			poolsIn = level;
 		}
 		float size = BloodPuddle.SIZE * options.scale();
+		BloodPools.pour(level, x, y, z, options.color(), size);
 		BloodPuddle pool = nearestPool(x, y, z, size, options.color(), null);
 		if (pool != null) {
 			pool.pool(size);
@@ -294,7 +311,7 @@ public final class BloodClient {
 				}
 			}
 		}
-		return BloodWallMark.any(level, at, range) || KitchenStains.on() && KitchenStains.near(level, at, range);
+		return BloodPools.near(at, range) || BloodWallMark.any(level, at, range) || KitchenStains.on() && KitchenStains.near(level, at, range);
 	}
 
 	/**
@@ -313,6 +330,7 @@ public final class BloodClient {
 			}
 		}
 		BloodWallMark.wipe(level, at, range);
+		BloodPools.wipe(level, at, range);
 		if (KitchenStains.on()) {
 			KitchenStains.fade(level, at.x, at.y, at.z, range, BloodWallMark.WIPED);
 		}

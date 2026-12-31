@@ -22578,3 +22578,23 @@ Andy's Pangaea picks, 2026-12-31.
 - For testing: `/blackshell start`, then `/blackshell spire`. Not played.
 - Classes: `ShellSpire`, client `SpireMarks`; hooks in `ShellNights`, `Taken`, `WebHive`, `WebSymbioteBlob`; tests `ShellSpireTests`.
 - Cost: a look every two seconds while the black is here. While somebody's listening, one look through the loaded drakes and taken a second, and at most 72 small marks a frame on their screen (thinner in low-end mode).
+
+## 0.41.88 (2026-12-31): air combo fixes - web pulls, shared foes, ragdolls (#4595)
+
+- **Web pulls in mid-air** (`WebLead.yankToAir`, `AirFight`): a foe pulled up to you now arrives and stops in front of you to hang, limp or not, instead of being braked part of the way or sailing past.
+- **Whoever hit it last has it** (`AirFight`): a foe launched, juggled or shot by one player and then by another now belongs to the second's combo, and an earlier Rising launch no longer pushes it away from a web pull.
+- **Limp mobs fly** (`WebLead.launch`, `WebRisingKick`, `AirFight.shotJuggle`): Sneak + B, B in mid-air, the web rising kick's throw and air shots now lift a mob that's already a Kitchen ragdoll. An ordinary Yank from the ground still only drags one.
+- **A held mob stays with its holder** (`KitchenCompat.heldLimp`): Yank, leads, tied-off lines, swing webs, the web rising kick, launches, juggles and slams no longer tug a ragdoll somebody is gripping or lifting. A lead on one lets go; Yank on one misses, unless it's too heavy to pull, when it reels you in as always.
+- With swings switched off, Enemy Step works off foes a power launched, and they no longer stay marked for it for good.
+- Built, with game tests for the pull, for two throwers and for standing, limp and held mobs; not played.
+
+## 0.41.89 (2026-12-31): puddles of real water, and of blood (#4597)
+
+- Andy (from the five mods): "Puddles of real water" and "Puddles from everything else", and "Can blood puddle the same way?". The puddle block, its joined-up edges, the map of where puddles gather and the splash sounds are ported from **Puddles & Floods** by pigcart (MIT, `licenses/puddles-floods`).
+- **Rain**: water gathers in the low places first, spreads and joins up over a few minutes (more in a thunderstorm), then dries from the edges in once it stops. It lies on open ground, under dripping leaves and on dirt paths, not on sand or farmland and not where it would run off an edge. This takes the place of the flat wet marks rain used to leave (`WetClient`); wet people still drip.
+- **Everything else**: under icicles and other high drips, where snow melts, round a broken water cauldron, and in its colour where a splash potion broke.
+- **Blood**: a little is a stain as before. Once about a block and a half's worth lands in one place it stands as a puddle in its own colour, and more of it runs down a step or into the next block. It lies still unless more is poured in. It darkens and dries in time, and rain pales it away. Scrubbing and blood magic take it up. Magma blood still cools to a crust.
+- **They do a little** (Andy: "A little"): feet splash in them, guards hear that further, and lightning that hits a puddle or anyone in it hurts everyone else standing in it, at half.
+- How: `core/wet/Puddles` holds one water height per world, sent to clients when it has moved 8 of 255, and both sides work out the same rain puddles from it. The blocks are only on clients (`client/wet/PuddlesClient`, `BloodPools`), so nothing is saved in the world. One chunk is gone over a tick, fewer chunks in low-end mode, and a chunk is redrawn once for all its puddles. With Iris, shader packs draw them as water. F3 has a line for them.
+- Not in: puddles from flowing water, and rivers over their banks (that waits for the river fix).
+- Game tests cover where rain lies, paths, the map, the joined edges and lightning. Not played: the look, the sounds, shaders and frame cost are unseen.

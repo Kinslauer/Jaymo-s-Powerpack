@@ -210,7 +210,7 @@ public final class WebHitches {
 					return;
 				}
 			}
-			if (distance > hitch.length()) {
+			if (distance > hitch.length() && !KitchenCompat.heldLimp(entity)) {
 				Vec3 dir = to.scale(1.0 / distance);
 				Vec3 v = entity.getDeltaMovement();
 				double inward = v.dot(dir);

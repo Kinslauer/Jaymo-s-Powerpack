@@ -1490,6 +1490,8 @@ public final class PeopleFightTests {
 		final boolean[] busy = new boolean[60];
 		final double[] walked = new double[60];
 		final float[] health = new float[60];
+		/** Who has lost health at any moment: a sun-blooded guard's Sunflare mends their whole side, so the last tick can't say. */
+		final boolean[] hurt = new boolean[60];
 		int hits;
 		final Vec3[] last = new Vec3[60];
 		final long[] times = new long[TICKS - WARM];
@@ -1531,6 +1533,7 @@ public final class PeopleFightTests {
 				this.busy[i] = now;
 				if (body.getHealth() < this.health[i] - 0.01F) {
 					this.hits++;
+					this.hurt[i] = true;
 				}
 				this.health[i] = body.getHealth();
 				this.walked[i] += body.position().distanceTo(this.last[i]);
@@ -1574,7 +1577,7 @@ public final class PeopleFightTests {
 				if (body.getMainHandItem().getDamageValue() > 0) {
 					worn++;
 				}
-				if (body.getHealth() < body.getMaxHealth()) {
+				if (this.hurt[i]) {
 					damaged++;
 				}
 			}
