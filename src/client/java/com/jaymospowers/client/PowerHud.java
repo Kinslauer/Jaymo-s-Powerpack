@@ -1,6 +1,7 @@
 package com.jaymospowers.client;
 
 import com.jaymospowers.api.Power;
+import com.jaymospowers.api.PowerKey;
 import com.jaymospowers.core.Fate;
 import com.jaymospowers.core.Mastery;
 import com.jaymospowers.core.Powers;
@@ -63,11 +64,53 @@ final class PowerHud {
 		Component name = title(power, fate, player);
 		int right = 24 + minecraft.font.width(name) + 4;
 		int pips = 4 * 5;
-		// (HUD rework) the badge heads the top-left rail, under Xaero's minimap (it sat on top of it)
+		// (HUD rework) the badge heads the top-left rail, under Xaero's minimap (it sat on top of it); in HUD-less play it waits for Glance
 		int[] at = HudZones.place(HudZones.RAIL, "jaymospowers:power_badge", 10, right + pips + 2, 25);
-		if (at == null) {
-			return;
+		if (at != null) {
+			badge(graphics, delta, minecraft, player, power, fate, beside, name, right, pips, at);
 		}
+		PowerClient client = PowerClients.get(power.id());
+		if (client != null) {
+			// (HUD rework) the power's own block (chips, and its lines over them) is the right dock's bottom row; in HUD-less
+			// play it shows while a power key is held, a cooldown runs or combat mode is on (and 3 s after), or with Glance
+			if (busy(player)) {
+				HudZones.poke("jaymospowers:power");
+				HudZones.poke("jaymospowers:power_controls");
+				HudZones.poke("jaymosnanites:control_hints");
+			}
+			if (!PowerDock.begin(client.hudHeight(player), cooldowns(client, player))) {
+				return;
+			}
+			client.renderHud(graphics, delta, player);
+		}
+	}
+
+	/** A power key held, or combat mode on: the power's block and controls are wanted now. */
+	private static boolean busy(LocalPlayer player) {
+		if (com.jaymospowers.client.fight.FightModeClient.active()) {
+			return true;
+		}
+		for (PowerKey key : PowerKey.values()) {
+			net.minecraft.client.KeyMapping mapping = JaymosPowersClient.keyMapping(key);
+			if (mapping != null && mapping.isDown()) {
+				return true;
+			}
+		}
+		net.minecraft.client.KeyMapping mode = JaymosPowersClient.modeKey(), ultimate = JaymosPowersClient.ultimateKey();
+		return mode != null && mode.isDown() || ultimate != null && ultimate.isDown();
+	}
+
+	/** Every key's cooldown, in twentieths, folded into one number: it changes while any cooldown runs. */
+	private static long cooldowns(PowerClient client, LocalPlayer player) {
+		long sum = 0;
+		for (PowerKey key : PowerKey.values()) {
+			sum = sum * 31 + Math.round(client.cooldown(player, key) * 20.0F);
+		}
+		return sum;
+	}
+
+	private static void badge(GuiGraphicsExtractor graphics, DeltaTracker delta, Minecraft minecraft, LocalPlayer player, Power power,
+		Fate.State fate, boolean beside, Component name, int right, int pips, int[] at) {
 		int ox = at[0] - 2, oy = at[1] - 1;
 		graphics.fill(ox + 2, oy + 2, ox + right + pips + 2, oy + 22, fate.corrupted() ? 0x90140A1E : HudStyle.PLATE_SOFT);
 		if (fate.ascended()) {
@@ -105,14 +148,6 @@ final class PowerHud {
 		if (!fate.corrupted() && fate.corruption() > 0) {
 			int width = Math.round((right + pips) * fate.corruption() / (float)Fate.MAX_CORRUPTION);
 			graphics.fill(ox + 2, barY, ox + 2 + width, barY + 1, 0xFF000000 | CORRUPT_COLOR);
-		}
-		PowerClient client = PowerClients.get(power.id());
-		if (client != null) {
-			// (HUD rework) the power's own block (chips, and its lines over them) is the right dock's bottom row
-			if (!PowerDock.begin(client.hudHeight(player))) {
-				return;
-			}
-			client.renderHud(graphics, delta, player);
 		}
 	}
 

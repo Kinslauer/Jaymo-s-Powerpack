@@ -177,7 +177,9 @@ public final class NightGiftsClient {
 			textW = Math.max(textW, font.width(c));
 		}
 		int boxW = textW + 4, boxH = lines.size() * 11 - 2 + 4;
-		int[] at = HudZones.place(HudZones.RAIL, "jaymoskingdoms:kin_sense", 20, boxW, boxH);
+		// (in HUD-less play it waits for Glance, or what it senses changing)
+		int[] at = HudZones.place(HudZones.RAIL, "jaymoskingdoms:kin_sense", 20, boxW, boxH,
+			kinCount * 961L + bearings.size() * 31L + faintBearings.size());
 		if (at == null) {
 			return;
 		}

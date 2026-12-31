@@ -62,16 +62,19 @@ public final class PartyClient {
 		Font font = minecraft.font;
 		String here = player.level().dimension().identifier().toString();
 		int others = 0;
+		// (in HUD-less play the list waits for Glance, or someone's health or the party changing)
+		long health = 0;
 		for (Parties.Entry e : party) {
 			if (!e.id().equals(player.getUUID())) {
 				others++;
+				health = health * 31 + Math.round(e.health());
 			}
 		}
 		if (others == 0) {
 			return;
 		}
 		// (HUD rework) top-left rail, row 30 (under the kin-sense compass); the plates run 2 px out of the text box on each side
-		int[] at = HudZones.place(HudZones.RAIL, "jaymoskingdoms:party", 30, WIDTH + 4, others * (ROW + 2) - 2);
+		int[] at = HudZones.place(HudZones.RAIL, "jaymoskingdoms:party", 30, WIDTH + 4, others * (ROW + 2) - 2, health * 31 + others);
 		if (at == null) {
 			return;
 		}
