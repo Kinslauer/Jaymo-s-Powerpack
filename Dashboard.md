@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-30 23:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-31 00:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -25,6 +25,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4549 UI overhaul step 3b: the downed screen and a ready chime (Powers, Kingdoms, 2026-12-31)
 - [ ] #4548 UI overhaul step 3a: HUD-less play and the Glance key (Powers, Kingdoms, Kitchen, 2026-12-31)
 - [ ] #4547 Solmeri grab takes what the crosshair is on, keeps people in the arms, and tears stone (Powers, 2026-12-31)
 - [ ] #4546 UI overhaul step 2: one message line, place names, quiet in a fight (Powers, Kitchen, 2026-12-31)
@@ -84,8 +85,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4463 the Farwatch's Patrol: the name and the uniform (Powers, Kingdoms, 2026-12-30)
 - [ ] #4462 The Spared's two lords on the joined land (Kingdoms, 2026-12-30)
 - [ ] #4461 The Spared on the joined land (Powers, 2026-12-30)
-- [ ] #4460 The Spared: the prison, and the piece it takes with it (Kingdoms, 2026-12-30)
-- …and 1699 older ones.
+- …and 1652 older ones.
 
 ## Health
 
