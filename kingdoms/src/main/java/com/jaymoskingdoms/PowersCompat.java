@@ -4982,6 +4982,29 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle reefTaken;
+	private static boolean lookedForReefTaken;
+
+	/** Powers' {@code Taken.is}: {@code e} wears the Reef King's black. False without Powers. */
+	public static boolean reefTaken(net.minecraft.world.entity.Entity e) {
+		if (!lookedForReefTaken) {
+			lookedForReefTaken = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					reefTaken = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.power.web.Taken"), "is",
+						java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.world.entity.Entity.class));
+				} catch (ReflectiveOperationException | LinkageError ex) {
+					reefTaken = null;
+				}
+			}
+		}
+		try {
+			return reefTaken != null && (boolean) reefTaken.invoke(e);
+		} catch (Throwable ex) {
+			return false;
+		}
+	}
+
 	private static java.lang.invoke.@Nullable MethodHandle slungOn;
 	private static boolean lookedForSlungOn;
 
