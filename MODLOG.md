@@ -22554,3 +22554,9 @@ Andy's Pangaea picks, 2026-12-31.
 - `PatrolWork` (new), `Cases.stands`, `ZFighterPatrol.talk`, `ZFighterNpcs.ask`, `opening`, `with`. Game tests in Kingdoms (`TalkEndsTests`).
 - **The castle's blood witch has her full 200 health** whatever blood she's born to: an Elven one came 4 short, and Kingdoms' game test for her failed whenever that came up. `WreathKeepers.hardy`.
 - Built; not played.
+
+## 0.41.85 (2026-12-31): follow Kingdoms' moved fighting rules (#4596)
+
+- Nothing changes in play. Where Powers calls Kingdoms by a class's name as text, it has the new folder in it: `Disciplines`, `BruteTears`, `Fear`, `Will`.
+- **Update Powers and Kingdoms together**: an older one of either doesn't find the other's disciplines, fear and will.
+- Built, not played.
