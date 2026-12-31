@@ -47,8 +47,10 @@ Green, amber, and black Cell-inspired bio-organic forms:
 
 ### 5. Dreadplate
 
-- **Imperfect** is the field body used by hostile Bio-built androids in the future. A slit of blue light cuts through a gunmetal helm above a plated chest and segmented tail.
-- **Semi-Perfect** carries stacked shoulders, two cooling vents and a heavy tail.
+All three forms stand on four splayed, armoured legs. Diagonal feet move together. There is no tail on the back. During absorption a concealed appendage extends from the dominant forearm, opens over the target and draws the swallowed mass into the gauntlet.
+
+- **Imperfect** is the field body used by hostile Bio-built androids in the future. A slit of blue light cuts through a gunmetal helm above a plated chest.
+- **Semi-Perfect** carries stacked shoulders and two cooling vents.
 - **Perfect** seals the joints behind high shoulder plates, a crested helm and a split metal mantle. This is the design for the future villain. The named encounter, quest and wider role remain open.
 
 ## Files

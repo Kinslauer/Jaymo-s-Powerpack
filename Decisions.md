@@ -1655,3 +1655,5 @@ Start with a complete beach town. All picks accepted except compulsory druid tea
 - 2026-12-30 (Andy, Shockfront transcript) Planets can still shatter. On collision the worlds break open and fold into one molten globe that cools into Pangaea. Other changes await [[Picklists/Incursion-Physics pick-list]].
 
 - 2026-12-30 (Andy, Bio-built skins) The Tinkerer made an adaptive android that looks less monstrous with each form and passes for a Heartlander at Perfect. A second, mostly armoured variant lives in the future and is primarily a villain like the Gatekeeper. Quest and larger role deferred.
+
+- 2026-12-30 (Andy, Dreadplate) Four legs set a little farther out, no visible tail. Absorption extends a concealed appendage from the arm.

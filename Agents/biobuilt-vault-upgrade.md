@@ -5,6 +5,9 @@ branch: codex/biobuilt-vault-upgrade
 mods: Kingdoms
 started: 2026-12-30
 owns:
+  - kingdoms/src/client/java/com/jaymoskingdoms/client/BioTailEngulf.java
+  - kingdoms/src/client/java/com/jaymoskingdoms/client/RubberEngulf.java
+  - kingdoms/src/client/java/com/jaymoskingdoms/client/BioAbsorbPose.java
   - kingdoms/src/main/java/com/jaymoskingdoms/BioBuilt.java
   - kingdoms/src/main/java/com/jaymoskingdoms/HeritageVariants.java
   - kingdoms/src/main/java/com/jaymoskingdoms/Prejudice.java
@@ -23,3 +26,5 @@ Keep Seamed intact and implement the Brassbound and Opaline designs.
 Local commit `2b806c3853` gives all six Brassbound and Opaline forms distinct faces, armor, tails and silhouettes. [[Bio-built redesigns]] includes the new offline preview. Seamed files match master byte for byte. Kingdoms built successfully. No in-game or low-end profiling run.
 
 Local commit `22d27a0705` adds Hearthwoven and Dreadplate. Perfect Hearthwoven uses the player's own appearance and passes for human. The future's hostile Bio-built use the first armoured shell. The antagonist's story is deferred. The offline preview is in [[Bio-built redesigns]], and two new paragraphs await approval in [[Lore]]. Kingdoms built and packaged assets were verified. In-game visuals and NPC reactions have not been playtested.
+
+Local commit `d63f86e0b6` gives every Dreadplate form and its buds four walking legs. A concealed appendage extends from the dominant forearm to absorb. Updated the model preview and [[Lore]]. Client compilation, texture checks and sampled walk poses passed. First-person contact and walking still need an in-game check.
