@@ -32670,3 +32670,11 @@ Ask townsfolk about the Unmarked and confront the Gatekeeper with the name a cap
 - **Turned into a Hollow (a zombie or any other), one born Solmeri keeps every Gravitas move**, their fists, their boulder and the flight they learned. Being turned changed their heritage, which the moves were tied to, so all that was left was flying. Those turned already get it back on joining. Nobody else gains the gold by being turned, and a new blood or a new life still leaves it behind.
 - **The raised plates of the gold, and of every Valor coat, bend with the elbow.** They ran on in a straight line where the forearm folded away, and stuck out through the arm.
 - `Heritage.goldenBlood` (asked by everything of the gold, Powers too) and `GOLDEN_BEFORE`, `Hollows`, `ValorPlates.bends`. Game tests in `SolmeriTests`. Built and game tested; the plates not seen in game.
+
+## 0.27.90 (2026-12-31): UI overhaul step 3a: HUD-less play (#4548)
+
+- **Ember's Atlas** (Andy's UI overhaul pick m2, 2026-12-30): the parchment minimap stays; its coordinate and world lines show only while the Glance key (Caps Lock, in Powers) is held. Without Powers they follow Ember's Atlas's own settings (`client/mixin/embersatlas/EmbersInfoGlanceMixin`).
+- The party list and the kin sense wait for Glance, or something on them changing, while Powers' HUD-less play is on.
+- A vampire's blood vials step aside for Powers' body block in our HUD style, which shows the blood as its food bar.
+- The guided hour's combat mode lesson names the Tab key (combat mode came off Caps Lock).
+- Built; not played.
