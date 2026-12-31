@@ -36,12 +36,22 @@ The left column uses a sample skin to show how the grafts close. In play, Hearth
 ## Variants
 
 ### 1. Seamed
+
+**Adaptive Evolution** grows chitin over the ribs, forearms and shoulders in that order. The first injury lands in full. Each plate reduces the next hit of the same damage type by 10%, up to 30%. A different injury replaces the adaptation, and eight seconds without a qualifying hit clears it. Blocked hits and damage that bypasses resistance do not teach the shell.
+
+![[seamed-growth.gif]]
+
 Green, amber, and black Cell-inspired bio-organic forms:
 - **Form 0 (Imperfect)**: Hunched insectoid with V-horns, beak, beetle wings, claws, and segmented tail.
 - **Form 1 (Semi-Perfect)**: Bulked silhouette with crown horns, pauldrons, steel gauntlets, and thick plated tail.
 - **Form 2 (Perfect)**: Sleek armored warrior with crown horns, shoulder plates, dorsal blades, and folded stinger.
 
 ### 2. Brassbound (Industrial Clockwork & Steam-Furnace)
+
+**Furnace Overdrive** banks up to four pressure charges from melee hits landed or taken. Stored pressure cools after eight seconds out of melee. In combat mode, hold Attack with a fist or weapon. At full draw the blow releases itself and the two shoulder vents puff steam with a hiss. A full draw works from cold and gives two seconds of Overdrive, plus one second per banked charge. Releasing early after a charge has started spends any banked pressure for a shorter burst. Taps save the pressure.
+
+During Overdrive, attack damage and attack speed rise by 25% and blows shove harder. Fully charged strikes still vent while hot, without extending the timer. With Kingdoms alone, the next fully recovered melee hit after filling the boiler triggers the burst.
+
 - **Form 0 (Scrap-Vat Automaton)**: Dark-iron furnace-cage helm with a single glowing amber cyclops-lens, tilted brass smokestack on the right temple, winding key on the left, asymmetric copper turbine backpack, heavier right pile-driver arm (`1.14x`) vs. leaner left skeletal claw (`0.90x`), and a low-dragging cable tail.
 - **Form 1 (Furnace Siege-Juggernaut)**: An oversized hammer arm and raised furnace shoulder, sunken anvil-hooded helm with a glowing horizontal furnace-slit visor, twin shoulder-mounted exhaust cannons, riveted copper gauntlets and forearm gear-shields, twin-cylinder back steam engine, and an arched scorpion-cannon tail.
 - **Form 2 (Grand Clockwork Seraph)**: Broad-shouldered automaton (`1.04x`), porcelain-bronze theater-mask face with verdigris cheek marks, copper sun-crown with an amber center jewel, four mechanical pinion wings fanning outward, forearm blades, and a folded pendulum stinger.

@@ -1,5 +1,5 @@
 ---
-status: stalled
+status: in-review
 task: Upgrade Bio-built skins from the vault redesigns
 branch: codex/biobuilt-vault-upgrade
 mods: Kingdoms, Powers
@@ -59,3 +59,5 @@ Local commit `5e030de446` widens the spider stance only on Imperfect. Semi-Perfe
 Local commit `f5ea7b92e3` gives all five Semi-Perfect player forms uneven shoulders, a forward head and a heavier arm. Dreadplate has split jaw plates, knuckle guards and a hunched back. The second stage trades 20% speed for a stronger blow and better footing. Perfect recovers speed and keeps the knockback. Checked the stage logic in an isolated Java harness, the model textures and the offline previews. In-game feel and balance still need playtesting.
 
 Local commit `048b963d18` grows six buds on the second Opaline tail and unfolds three pairs of crystal wings from beetle covers at Perfect. Only Perfect Opaline players gain innate flight. Kingdoms built successfully. Verified packaged classes, artwork, controls, 68 preview frames and isolated flight transitions. Updated [[Bio-built redesigns]] and [[Lore]]. No multiplayer, flight feel or low-end profiling run.
+
+Local commit `ca8cabf3b8` adds Seamed's Adaptive Evolution and Brassbound's Furnace Overdrive. The held blow releases at full draw with a steam puff. [[Bio-built redesigns]] lists tuning and controls and shows the offline armour growth preview. Powers and Kingdoms built successfully. Checked packaged classes and assets, repeated hits and expiry, manual and full charge, airborne release and reset in an isolated harness. Live combat timing and low-end performance remain untested.
