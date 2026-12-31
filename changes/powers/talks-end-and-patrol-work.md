@@ -7,4 +7,5 @@
 - **An answer flows on to the rest** ("they should flow and end organically"): an answer that led only to "Ask something else" or "Farewell" now puts what else you can ask straight back up under it, in every one of Powers' talks.
 - New spoken lines, for Andy to look over: `lang/parts/patrol-work.json`.
 - `PatrolWork` (new), `Cases.stands`, `ZFighterPatrol.talk`, `ZFighterNpcs.ask`, `opening`, `with`. Game tests in Kingdoms (`TalkEndsTests`).
+- **The castle's blood witch has her full 200 health** whatever blood she's born to: an Elven one came 4 short, and Kingdoms' game test for her failed whenever that came up. `WreathKeepers.hardy`.
 - Built; not played.
