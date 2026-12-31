@@ -22227,3 +22227,9 @@ Two masked sisters offer to destroy a falling world for you. Refuse them, accept
 - **Ready chime** (pick d4, the HUD-less board's "a chime when a move is ready"): in HUD-less play a power's move that comes off cooldown gives a soft chime, since its chip may be out of sight.
 - The body cues the board names were already built: red edges on the hit side, the heartbeat and the grey at low health (PainHud, HurtGrey), the music dip (MusicFilter), and the wind bar's tremble when winded. There's still no breathing sound when you're winded, because the pack has no sound for it.
 - Built; not played.
+
+## 0.41.44 (2026-12-31): UI overhaul step 4a: menus in the kit, and one Menu look setting (#4550)
+
+- **Reason-look menus in the kit** (Andy's UI overhaul picks k1-k4, 2026-12-30): on the Reason look every screen of ours now draws its panels and windows the way the HUD does. That's a warm near-black plate, solid on menus, with a 1 px bronze line and small corner brackets. The coloured stripe along the top is gone; a power's colour stays on its own chips. Text, gold and red are the kit's, and "good" is the kit's teal. Screen titles use the title lettering (Jacquard 24) at half size. The H menu's bar is bronze too, and the hover boxes are the same plate. Charcoal and Vanilla light keep vanilla's windows and colours, so each look stays consistent with itself.
+- **Menu look** (pick h2): the Settings page now has one "Menu look" row (Reason, Charcoal or Vanilla light) beside "HUD style". It replaces the separate "Texture look" and "Screens on the vanilla look" rows. The bar or side-list row is renamed "Menu layout". /texturelook and /uilook still work.
+- Built; not played.

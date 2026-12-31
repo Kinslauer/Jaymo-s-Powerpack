@@ -5639,3 +5639,8 @@ Andy's pick: big schools show as dark patches moving under the water.
 - With Powers, in our HUD style and HUD-less play, Powers' body block shows thirst, warmth (as a word) and soaked, so the thirst drops, bites row, thermometer and wetness glass step aside (Andy's UI overhaul pick l3, 2026-12-30). The heat edges on screen stay.
 - The stomach and HudBars' gauges wait for Glance (Caps Lock, in Powers), or a change, while Powers' HUD-less play is on. Kitchen alone (Vanilla+) is unchanged: nothing waits there.
 - Built; not played.
+
+## 0.10.43 (2026-12-31): UI overhaul step 4a: menus in the kit (#4550)
+
+- On the Reason look, Kitchen's screens take the HUD kit's look, as Powers' do (Andy's UI overhaul picks k1-k4, 2026-12-30): a warm plate with a bronze line and corner brackets, no stripe, the kit's colours, and titles in the title lettering. Charcoal and Vanilla light stay as they are.
+- Built; not played.
