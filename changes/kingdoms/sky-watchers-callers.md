@@ -4,7 +4,7 @@
   each player; from then on it's they who write (`HermitCaller`).
 - **Violet fires**: while a world is falling, the hermits on the floating islands and at the sea towers keep a tall violet flame out in the
   open, seen from 320 blocks. It's put away when the sky is clear again (`HermitFire`). Never in an oak.
-- **In town**, a stargazer out of a night puts a telescope to it and tells whoever's nearest, who mostly doesn't believe it until it's close, and
+- **In town**, a stargazer out of a night puts a spyglass to it and tells whoever's nearest, who mostly doesn't believe it until it's close, and
   drawings of it go up on the town boards (`SkyCriers`).
 - Operators: `/skywatch caller`.
 - Built; not played.

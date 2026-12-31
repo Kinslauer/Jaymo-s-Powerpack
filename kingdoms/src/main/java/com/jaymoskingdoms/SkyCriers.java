@@ -15,6 +15,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -113,7 +114,8 @@ final class SkyCriers {
 		double[] way = PowersCompat.skyLook(level.getServer());
 		Vec3 to = way == null ? new Vec3(4.0, 10.0, 0.0) : new Vec3(way[0], way[1], way[2]).scale(16.0);
 		gazer.getLookControl().setLookAt(gazer.getX() + to.x, gazer.getEyeY() + to.y, gazer.getZ() + to.z);
-		Item glass = BuiltInRegistries.ITEM.getValue(JaymosKingdoms.id("telescope"));
+		// (the telescope is only drawn so far, not an item: a spyglass till it is)
+		Item glass = BuiltInRegistries.ITEM.getOptional(JaymosKingdoms.id("telescope")).orElse(Items.SPYGLASS);
 		if (gazer.getItemBySlot(EquipmentSlot.OFFHAND).isEmpty()) {
 			gazer.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(glass));
 			gazer.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
