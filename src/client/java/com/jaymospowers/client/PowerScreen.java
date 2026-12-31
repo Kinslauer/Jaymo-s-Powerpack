@@ -11,6 +11,7 @@ import com.jaymospowers.mortal.gravitas.GravitasMove;
 import com.jaymospowers.mortal.gravitas.LodeMove;
 import com.jaymospowers.mortal.gravitas.Lodestones;
 import com.jaymospowers.mortal.gravitas.WholeGold;
+import com.jaymospowers.power.web.StarHost;
 import com.jaymospowers.net.PowerPayloads;
 import com.jaymospowers.power.chrono.ChronoDirectives;
 import com.jaymospowers.power.chrono.ChronoPower;
@@ -69,15 +70,16 @@ public class PowerScreen extends Screen {
 	public static final int COLOR_SHADE = UiStyle.WINDOW_SHADE;
 	public static final int COLOR_BODY = UiStyle.WINDOW_BODY;
 	public static final int COLOR_CANVAS = UiStyle.WINDOW_CANVAS;
-	public static final int COLOR_WELL = 0xFF242429;
+	// (on the Reason look the HUD kit's warm ink, dim ink and gold, Andy's UI overhaul pick k3; the vanilla looks keep their own)
+	public static final int COLOR_WELL = UiStyle.GREY ? 0xFF242429 : UiStyle.WELL;
 	public static final int COLOR_WELL_LIGHT = UiStyle.WINDOW_WELL_LIGHT;
-	public static final int COLOR_TAB = 0xFF222226;
-	public static final int COLOR_TEXT = 0xFFE0E0E8;
-	public static final int COLOR_DIM = 0xFF8A8A98;
-	public static final int COLOR_GOLD = 0xFFFFD54A;
+	public static final int COLOR_TAB = UiStyle.GREY ? 0xFF222226 : 0xFF1C1610;
+	public static final int COLOR_TEXT = UiStyle.GREY ? 0xFFE0E0E8 : UiStyle.TEXT;
+	public static final int COLOR_DIM = UiStyle.GREY ? 0xFF8A8A98 : UiStyle.DIM;
+	public static final int COLOR_GOLD = UiStyle.GOLD;
 	/** A lodestone's moves on the Gravitas page: the dark red of their bands. */
 	private static final int LODE_COLOR = 0xFFD8504A;
-	public static final int COLOR_BAR_BACK = 0xFF141418;
+	public static final int COLOR_BAR_BACK = UiStyle.GREY ? 0xFF141418 : UiStyle.BAR_BACK;
 	/** The inner canvas: inset from the window's edges, below the title. */
 	private static final int CANVAS_X = 7, CANVAS_Y = 18;
 	private static final int ROW = 18;
@@ -98,7 +100,7 @@ public class PowerScreen extends Screen {
 	private Tab tab = Tab.OVERVIEW;
 	/** How many rows of the creative list are scrolled past. */
 	private int scroll;
-	private @Nullable Button useButton, chooseButton, clearButton, defaultsButton;
+	private @Nullable Button useButton, chooseButton, clearButton, defaultsButton, starButton;
 	/** The Gravitas slot whose drop-down is open (-1: none), and how many of its rows are scrolled past. */
 	private int openSlot = -1, dropScroll;
 	/** The Abilities tab: the power guide (Andy's picks, 2026-12-12), a picture and a paragraph for each ability. */
@@ -164,13 +166,13 @@ public class PowerScreen extends Screen {
 
 	/** Whether {@code player} has the Gravitas moves (one born to the Solmeri blood, with no power on them). */
 	private static boolean gravitas(Player player) {
-		return GravitasKit.has(player);
+		return GravitasKit.page(player);
 	}
 
 	/** The tabs there are for the power shown. */
 	private List<Tab> tabs() {
 		List<Tab> tabs = new ArrayList<>();
-		if (this.minecraft != null && this.minecraft.player != null && current() == null && gravitas(this.minecraft.player)) {
+		if (this.minecraft != null && this.minecraft.player != null && (current() == null || StarHost.lent(this.minecraft.player)) && gravitas(this.minecraft.player)) {
 			tabs.add(Tab.GRAVITAS);
 		}
 		if (this.selected != null) {
@@ -244,6 +246,7 @@ public class PowerScreen extends Screen {
 		this.chooseButton = null;
 		this.clearButton = null;
 		this.defaultsButton = null;
+		this.starButton = null;
 		this.openSlot = -1;
 		int bottom = cy() + canvasH() - 20;
 		if (this.tab == Tab.ABILITIES) {
@@ -257,6 +260,15 @@ public class PowerScreen extends Screen {
 				this.openSlot = -1;
 				ClientPlayNetworking.send(new GravitasKit.DefaultSlots());
 			}).bounds(left() + w() - 7 - bw, top() + 3, bw, 13).tooltip(UiStyle.tipOf(Component.translatable("screen.jaymospowers.gravitas.defaults.tip"))).build());
+			if (current() != null && StarHost.lent(this.minecraft.player)) {
+				// (the Reef's star is in someone with a power of their own: which of the two their keys work)
+				int sw = Math.max(this.font.width(Component.translatable("screen.jaymospowers.star_host.own")), this.font.width(Component.translatable("screen.jaymospowers.star_host.star"))) + 12;
+				this.starButton = addRenderableWidget(FlatButton.builder(starLabel(), b -> {
+					if (this.minecraft.player != null) {
+						ClientPlayNetworking.send(new StarHost.PutKeys(!StarHost.keys(this.minecraft.player)));
+					}
+				}).bounds(left() + w() - 11 - bw - sw, top() + 3, sw, 13).tooltip(UiStyle.tipOf(Component.translatable("screen.jaymospowers.star_host.tip"))).build());
+			}
 		} else if (this.tab == Tab.POWERS) {
 			this.chooseButton = addRenderableWidget(FlatButton.builder(Component.translatable("screen.jaymospowers.choose"), b -> {
 				if (this.selected != null) {
@@ -971,6 +983,11 @@ public class PowerScreen extends Screen {
 		return -1;
 	}
 
+	/** What the button beside the title would put on the keys: their own power, or the star's moves. */
+	private Component starLabel() {
+		return Component.translatable(this.minecraft.player != null && StarHost.keys(this.minecraft.player) ? "screen.jaymospowers.star_host.own" : "screen.jaymospowers.star_host.star");
+	}
+
 	/** Puts {@code move} ("" for nothing) on Gravitas slot {@code slot}. */
 	private void setGravitas(int slot, String move) {
 		clickSound();
@@ -1082,6 +1099,9 @@ public class PowerScreen extends Screen {
 			return;
 		}
 		var kit = GravitasKit.of(player);
+		if (this.starButton != null) {
+			this.starButton.setMessage(starLabel());
+		}
 		int x = cx() + 4, y = cy() + 4, w = canvasW() - 8;
 		int reach = GravitasKit.reach(player);
 		wrapped(graphics, Component.translatable("screen.jaymospowers.gravitas.intro",

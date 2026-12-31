@@ -139,6 +139,20 @@ public final class SpaceRoomTests {
 		helper.succeed();
 	}
 
+	/** Once the lands have joined home is a fifth wider out there, and there's still room between it and the moon. */
+	@GameTest
+	public void joinedHomeIsWiderAndClearOfTheMoon(final GameTestHelper helper) {
+		final double old = SpaceFlight.homeRadius(false), wide = SpaceFlight.homeRadius(true);
+		helper.assertTrue(old == SpaceFlight.HOME_RADIUS && Math.abs(wide / old - 1.2) < 1.0E-6, "it should be a fifth wider once they've joined, and only then");
+		for (long time = 0L; time < 24000L * 60L; time += 3000L) {
+			final double room = SpaceFlight.planet(ZFighterSpace.MOON, time).distanceTo(SpaceFlight.homeCentre(time)) - wide - SpaceFlight.radius(ZFighterSpace.MOON);
+			if (room < 2.0 * SpaceFlight.EXIT_OFF) {
+				throw helper.assertionException("at %s there's only %s between home and the moon", time, room);
+			}
+		}
+		helper.succeed();
+	}
+
 	/** A world falling on home hangs in deep space where home's sky has shown it all along. */
 	@GameTest
 	public void aFallingWorldHangsWhereTheSkyHasIt(final GameTestHelper helper) {

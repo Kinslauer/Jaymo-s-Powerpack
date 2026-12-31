@@ -57,8 +57,14 @@ source `stylish-combat/stylish-combat-picklist.html` in the project files) and a
 | Darktide sheathe (opens your marks) | raising the guard |
 | Arsenal rack: cycle / open wheel | the weapon wheel key (0) tapped / held |
 | Arsenal reel yourself in | Sneak + B with chains on |
-| Arsenal stance button (Andy, 2026-12-03) | the guard key (F): Close the held relic's art (Sneak + F Sunfang's throw), Far hold to draw and charge / let go to loose, Footwork the rift step, Guard the rift arms (the red sliver opens the parry window); the plain guard when the stance has nothing to do |
+| Arsenal stance button (Andy, 2026-12-03) | the guard key (F): Close F + left click throws spinning blade / recalls (Round Trip), F + right click spins blade / relic art; Far hold F on ground charges / hold F in air Rain Storm; Footwork rift step (cuts swing recovery short); Guard rift arms (Back + F Royal Revenge, Sneak + F held at full store Dreadnaught) |
 | Arsenal stances (Close / Far / Footwork / Guard) | right / left / up / down arrow |
+| Arsenal Riftstrider Overdrive | Sneak + X (4 s free burst over 90% invisible Flourish; while active: C wing beams, Sneak + C internal rift finisher, Attendant Blades follow all stances) |
+| Arsenal Cluster Volley | Sneak + release X on Cannon Battery |
+| Darktide Sheath Cut / World Cut | release Dark Strike on glint (chain x3) / hold B past full at full Flow (ignores allies) |
+| Darktide Trick Up / Trick Down | R looking straight up / R looking straight down in mid-air |
+| Darktide Rain / Storm Needles | Sneak + X downpour / double-tap X closing ring |
+| Darktide Tide Fists | air attack looking down (Starfall), dash attack (Wheel Kick), high-Flow plunge (Earth Shatter) |
 
 Keys still to be checked against the live layout as each patch is built; any change goes in this table.
 

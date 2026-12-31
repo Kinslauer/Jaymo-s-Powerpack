@@ -76,6 +76,16 @@ It follows `docs/Incursions-Plan.md`: this replaces "losing the Overworld is the
   hope, a different one each; five raiders put down on their wall is worth more than any of it. People with no world to go home to are taken
   in by the Farwatch.
 
+## Two worlds, one Pangaea (Andy's picks, 2026-12-31)
+
+All sixteen ideas of his "Two worlds, one Pangaea" list, the upward pull kept as it was, and the joined land a fifth heavier. What happens before the
+landing is in `docs/Incursions-Plan.md`, 12.
+
+- Built: the joining seen from space (client `WorldsBurst`): the worlds' blocks melt into one ball, its crust breaks and slides in bands under a cloud
+  of rock that comes down again, and it cools block by block into the joined land. No new moon and no rings. Home is a fifth wider out there from then on
+  (`SpaceFlight#homeRadius`); the land itself is as big as ever.
+- Built: the weight (`PangaeaRules#weight`): a fifth more than each piece's own world weighs, in falls, throws and a Z Fighter's training too.
+
 ## The new galaxy
 
 Andy picked it out on 2026-12-27: it's the Far Shore, and has a plan of its own, `docs/Far-Shore-Plan.md`.

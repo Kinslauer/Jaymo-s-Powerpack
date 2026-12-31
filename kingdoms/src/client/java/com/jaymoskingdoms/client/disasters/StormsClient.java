@@ -76,6 +76,7 @@ public final class StormsClient {
 			Storms.CLIENT_TORNADOES = new ArrayList<>(payload.tornadoes());
 			Storms.clientWindAngle = payload.windAngle();
 			Storms.clientWindSpeed = payload.windSpeed();
+			Storms.clientPull = payload.pull();
 			Storms.clientFronts = payload.fronts();
 		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
@@ -83,6 +84,7 @@ public final class StormsClient {
 			Storms.CLIENT_TORNADOES = List.of();
 			Storms.clientRain = 0.0F;
 			Storms.clientThunder = 0.0F;
+			Storms.clientPull = 0.0F;
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(StormsClient::tick);
 	}

@@ -18,7 +18,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A title card: the one centred card for a big moment (a level, a heritage chosen, a realm sworn to, a ladder king
- * felled): a big title with one line under it on a thin plate with gold rules, fading in and out. It takes over
+ * felled): a big title in the title lettering ({@link HudStyle#TITLE}, gold) with one line under it on a thin plate in the
+ * kit's frame, fading in and out. It takes over
  * vanilla's title (a mixin on {@code Hud} sends the title, subtitle and timings of every title packet here), so each
  * mod's fanfare and a command's {@code /title} look the same.
  *
@@ -28,7 +29,8 @@ import org.jspecify.annotations.Nullable;
 public final class TitleCard {
 	/** Vanilla's default timing (ticks): fade in, stay, fade out. */
 	static final int FADE_IN = 10, STAY = 70, FADE_OUT = 20;
-	static final float TITLE_SCALE = 2.0F;
+	/** The title's largest scale: 1, since it's in the title lettering ({@link HudStyle#TITLE}), already twice the game's font. */
+	static final float TITLE_SCALE = 1.0F;
 	/** How far down the screen the card's centre sits (share of its height), and the space inside its edge. */
 	static final float CENTRE_AT = 0.32F;
 	/** The same for someone's name as they give it (Jaymo's Kingdoms' name cards): higher, clear of their face. */
@@ -100,7 +102,7 @@ public final class TitleCard {
 			clear();
 			return;
 		}
-		Component title = TitleCard.title, subtitle = TitleCard.subtitle;
+		Component title = TitleCard.title == null ? null : HudStyle.title(TitleCard.title), subtitle = TitleCard.subtitle;
 		boolean named = FabricLoader.getInstance().getObjectShare().get(NAMED) instanceof AtomicLong until && System.nanoTime() - until.get() < 0L;
 		if (title == null || UltimateCinematic.filming() || HudZones.hidden() && !named || LookSwitch.quiet()) {
 			return;
@@ -125,18 +127,18 @@ public final class TitleCard {
 		int titleW = Math.round(font.width(title) * titleScale);
 		int subW = subtitle == null ? 0 : Math.round(font.width(subtitle) * subScale);
 		int w = Math.max(titleW, subW) + 2 * PAD_X;
-		int titleH = Math.round(font.lineHeight * TITLE_SCALE);
+		int titleH = Math.round(HudStyle.TITLE_H * TITLE_SCALE);
 		int h = PAD_Y + titleH + (subtitle == null ? 0 : GAP + font.lineHeight) + PAD_Y;
 		int x = (graphics.guiWidth() - w) / 2;
 		int y = Math.round(graphics.guiHeight() * (named ? NAME_AT : CENTRE_AT) - h / 2.0F - (1.0F - fade) * DRIFT);
 		HudStyle.plate(graphics, x, y, w, h, withAlpha(HudStyle.PLATE, fade * PLATE_SHARE), 0);
-		int gold = withAlpha(HudStyle.GOLD, fade);
-		graphics.fill(x, y, x + w, y + 1, gold);
-		graphics.fill(x, y + h - 1, x + w, y + h, gold);
+		HudStyle.frame(graphics, x, y, w, h, fade);
 		graphics.pose().pushMatrix();
-		graphics.pose().translate(graphics.guiWidth() / 2.0F, y + PAD_Y + font.lineHeight * (TITLE_SCALE - titleScale) / 2.0F);
+		// the title lettering's caps start TITLE_DROP under a line's top (its glyphs stand on the game font's baseline)
+		graphics.pose().translate(graphics.guiWidth() / 2.0F, y + PAD_Y + HudStyle.TITLE_H * (TITLE_SCALE - titleScale) / 2.0F
+			+ HudStyle.TITLE_DROP * titleScale);
 		graphics.pose().scale(titleScale, titleScale);
-		graphics.centeredText(font, title, 0, 0, alpha << 24 | 0xFFFFFF);
+		graphics.centeredText(font, title, 0, 0, withAlpha(HudStyle.GOLD, fade));
 		graphics.pose().popMatrix();
 		if (subtitle != null) {
 			graphics.pose().pushMatrix();

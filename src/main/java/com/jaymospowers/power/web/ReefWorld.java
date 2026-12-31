@@ -128,7 +128,7 @@ public final class ReefWorld {
 		LIVING_BLADE = LivingBlade.register();
 		ResourceKey<EntityType<?>> drakeKey = ResourceKey.create(Registries.ENTITY_TYPE, JaymosPowers.id("reef_drake"));
 		DRAKE = Registry.register(BuiltInRegistries.ENTITY_TYPE, drakeKey, EntityType.Builder.<ReefDrake>of(ReefDrake::new, MobCategory.MONSTER)
-			.sized(3.0F, 2.0F).eyeHeight(1.4F).clientTrackingRange(12).build(drakeKey));
+			.sized(3.0F, 2.0F).eyeHeight(1.4F).passengerAttachments(1.7F).clientTrackingRange(12).build(drakeKey));
 		FabricDefaultAttributeRegistry.register(DRAKE, ReefDrake.createAttributes());
 		ResourceKey<EntityType<?>> xenoKey = ResourceKey.create(Registries.ENTITY_TYPE, JaymosPowers.id("xenophage"));
 		XENOPHAGE = Registry.register(BuiltInRegistries.ENTITY_TYPE, xenoKey, EntityType.Builder.<Xenophage>of(Xenophage::new, MobCategory.MONSTER)
@@ -146,12 +146,20 @@ public final class ReefWorld {
 		ReefHosts.register();
 		Taken.register();
 		ReefBlocks.register();
+		ReefCocoon.register();
+		WhiteCapsule.register();
+		PaleHound.register();
+		HollowSapling.register();
+		WildSplinter.register();
+		ShellTomb.register();
+		ShellNether.register();
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, JaymosPowers.id("reef_bones"), Bones.CODEC);
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS).register(output -> output.accept(BONE));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> output.accept(SCALE));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> output.accept(LIVING_BLADE));
 		ReefKing.register();
 		BlackShell.register();
+		StarHost.register();
 		ServerTickEvents.END_SERVER_TICK.register(ReefWorld::tick);
 	}
 

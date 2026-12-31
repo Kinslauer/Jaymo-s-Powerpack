@@ -75,6 +75,8 @@ public final class FormSkills {
 	static final Identifier KEY_HANDLER = JaymosKingdoms.id("bar_key");
 	/** The bar keys that are Kingdoms' own. */
 	public static final String CLASS_KEY = "class", SECOND_CLASS_KEY = "second_class", HERITAGE_KEY = "heritage";
+	/** The dark sight's switch, on Jaymo's Powers' ] wheel. */
+	static final String DARKVISION_KEY = "wheel_darkvision";
 
 	static final String HUNT_PREFIX = "hunt_";
 	static final Identifier HUNT_HANDLER = JaymosKingdoms.id("hunter_cut");
@@ -198,7 +200,10 @@ public final class FormSkills {
 		return out;
 	}
 
-	/** The keys {@code player} could put on the bar: Powers' first, then the class keys and the heritage ability's. */
+	/**
+	 * The keys {@code player} could put on the bar: Powers' first, then the class keys and the heritage ability's, then every
+	 * ability by itself ({@link com.jaymoskingdoms.BarAbilities}).
+	 */
 	public static List<String> barKeys(Player player) {
 		List<String> out = new ArrayList<>(PowersCompat.barKeys(player));
 		if (com.jaymoskingdoms.Classes.classOf(player) != null) {
@@ -209,7 +214,11 @@ public final class FormSkills {
 		}
 		if (com.jaymoskingdoms.Heritage.of(player) != null) {
 			out.add(HERITAGE_KEY);
+			// (Powers' ] wheel has the switch: its client leaves this out for blood that sees no better in the dark)
+			out.add(DARKVISION_KEY);
 		}
+		// what those keys hide, and every other ability, each by itself
+		out.addAll(com.jaymoskingdoms.BarAbilities.of(player));
 		return out;
 	}
 

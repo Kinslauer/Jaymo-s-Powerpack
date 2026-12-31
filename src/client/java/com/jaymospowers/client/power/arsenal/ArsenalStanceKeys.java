@@ -49,7 +49,8 @@ final class ArsenalStanceKeys {
 				guardSent = guard;
 				ClientPlayNetworking.send(new com.jaymospowers.power.arsenal.ArsenalGuard.Hold(guard));
 			}
-			draw(minecraft, player, guard && ArsenalLeaning.of(player) == ArsenalLeaning.FAR && !player.isShiftKeyDown());
+			draw(minecraft, player, guard && ArsenalLeaning.of(player) == ArsenalLeaning.FAR && !player.isShiftKeyDown()
+				&& player.onGround() && !com.jaymospowers.power.arsenal.ArsenalFarMoves.raining(player));
 			for (int i = 0; i < KEYS.length; i++) {
 				while (KEYS[i].consumeClick()) {
 					if (minecraft.player != null && minecraft.gui.screen() == null && Powers.has(minecraft.player, ArsenalPower.INSTANCE)

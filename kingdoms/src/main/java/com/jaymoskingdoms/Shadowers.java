@@ -309,7 +309,7 @@ final class Shadowers {
 		return BlockPos.containing(mob.position().add(off.scale(far)));
 	}
 
-	private static void walk(Mob mob, BlockPos to, float speed) {
+	static void walk(Mob mob, BlockPos to, float speed) {
 		if (mob instanceof Villager v) {
 			v.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(to, speed, 1));
 		} else {

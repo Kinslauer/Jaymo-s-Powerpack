@@ -22,6 +22,7 @@ jobs:
       - run: python3 tools/pr_checks.py origin/${{ github.base_ref }}
       - run: python3 tools/check_data_refs.py
       - run: python3 tools/check_lang_keys.py
+      - run: python3 tools/name_links.py
       # Warnings only, never red: other unmerged branches that change the same files, and files master has changed since.
       - name: Who else changes these files
         env:

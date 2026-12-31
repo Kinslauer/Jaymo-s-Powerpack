@@ -30,23 +30,30 @@ final class GuardView {
 		}
 	}
 
-	/** Both forearms crossed in front of the view, depth-separated so they read clearly at every guard height. */
+	/**
+	 * Bare fists, each boxing style's guard with the middle of the view left open. The high one (the Arrow Slit) stands a
+	 * forearm up on either side of what you look at, with a narrow slot between to see through; the middle one (the Long Guard)
+	 * holds the off hand out ahead, under the aim; the low one (the Bastion) lays the main forearm along the bottom.
+	 */
 	private static void fists(GuardStance stance, float[] pose) {
-		float lift = switch (stance) {
-			case HIGH -> 28.0F;
-			case LOW -> 10.0F;
-			default -> 19.0F;
-		};
 		pose[BodyClips.TWIST] = 0.0F;
-		pose[BodyClips.LEAN] = stance == GuardStance.HIGH ? 4.0F : stance == GuardStance.LOW ? 0.0F : 2.0F;
 		pose[BodyClips.BANK] = 0.0F;
-		pose[BodyClips.REACH_YAW] = -60.0F;
-		pose[BodyClips.REACH_LIFT] = lift;
-		pose[BodyClips.REACH] = 8.4F;
-		pose[BodyClips.OFF_YAW] = -60.0F;
-		pose[BodyClips.OFF_LIFT] = lift + 4.0F;
-		pose[BodyClips.OFF_REACH] = 7.8F;
 		pose[BodyClips.ELBOWS] = 0.5F;
+		switch (stance) {
+			case HIGH -> fists(pose, 9, -14, 33, 9.5F, -14, 33, 9.5F);
+			case LOW -> fists(pose, -2, -60, -10, 8, -49, 6, 5.6F);
+			default -> fists(pose, -4, -49, 6, 5.6F, -4, -8, 9);
+		}
+	}
+
+	private static void fists(float[] pose, float lean, float yaw, float lift, float reach, float offYaw, float offLift, float offReach) {
+		pose[BodyClips.LEAN] = lean;
+		pose[BodyClips.REACH_YAW] = yaw;
+		pose[BodyClips.REACH_LIFT] = lift;
+		pose[BodyClips.REACH] = reach;
+		pose[BodyClips.OFF_YAW] = offYaw;
+		pose[BodyClips.OFF_LIFT] = offLift;
+		pose[BodyClips.OFF_REACH] = offReach;
 	}
 
 	/** Whether the arms would only be in the way: both raised before your eyes. */

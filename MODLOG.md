@@ -22142,3 +22142,322 @@ Two masked sisters offer to destroy a falling world for you. Refuse them, accept
 - Ops: `/farshore dig splinter`, from the dig.
 - Costs: the bit is about 30 blocks drawn a frame while it's in sight, and the cable 26 more while it's hauled on.
 - Built; a game test plays it from the cable to the sore closing at the real drill. Not played: how it looks, whether the breathing is easy to follow, two players on the cable.
+
+## 0.41.35 (2026-12-30): Longbone turns over, seen from space (#4536)
+
+- **What starts it**: with Wendle's bit out, Longbone wants to turn over, and waits till nobody's standing on it. Leave it whatever way you like. Out in
+  the dark, from about 220 blocks off, you hear its heart behind you; when somebody looks back at it, it goes.
+- **What you see** (`farshore/wakes/LongboneTurn`, `LongboneTurnSky`): its ribs lift off it like fingers, the whole world rolls onto its other side
+  shedding hide and bone, and an eye as wide as a country opens, looks at each of you, blinks, and shuts. About 36 seconds. You keep the controls.
+- **After**: the shut eye stays on its face, and on the ground the red sun comes from the other side. Nothing built there is touched. All four have
+  something new to say, and Tatter can ask it to do it again. It's kept for the world.
+- Longbone's ball is drawn finer when you're near it, so its ribs are lines and not saw teeth (not in low-end mode).
+- Ops: `/farshore dig turn` puts you out there and starts it. There's no air: be in creative.
+- Costs: only in deep space by the red sun. Near to, Longbone is about 2,900 faces a frame in place of 560, and up to 900 more while it turns; the
+  shut eye is 130. In low-end mode the ball stays as it was. The server looks once every half second.
+- Built; game tests cover the waiting, the turning and the eye, and its drawing was checked in still pictures made outside the game. Not played.
+
+## 0.41.36 (2026-12-30): UI overhaul step 1: the kit (one HUD look, HUD style setting, title lettering) (#4537)
+
+- **One HUD look for all three mods** (Andy's UI overhaul picks, 2026-12-30). `HudStyle` is now generated for Powers, Kingdoms and Kitchen from `tools/ui_style/HudStyle.java.txt` by `tools/ui_style.py` (the PR check fails on a hand edit). Ours: warm near-black plates with a 1 px bronze line and corner ticks, six colours (ink, dim ink, gold, red, teal, bronze line). Vanilla: the game's tooltip box and text colours.
+- **HUD style setting**: Settings page, Look, "HUD style" (Auto, Ours, Vanilla), and `/hudlook auto|ours|vanilla` (`client/hud/HudLook`, file `config/jaymospowers-hud-look`). Auto follows the texture look, so new players (vanilla look) get the vanilla style. Shows from the next start, like the screens' look.
+- **Title lettering**: Jacquard 24 (OFL 1.1, `docs/licenses/Jacquard24-OFL-1.1.txt`) as the `jaymospowers:title` font. Title cards use it, in gold, inside the kit's frame (`TitleCard`).
+- **0.15 s fade with a 4 px slide** helpers (`HudStyle.fade`, `slide`, `alpha`) for the HUD-less step to use.
+- HUD pieces moved onto the kit's plates and colours: hint and carry cards, stance, toxin gauge, lens, web symbiote lines and bars, jewellery, beam clash, fishing plaque and rope, boss share card, arrow pick, resonance chips, ember chips' words, smithing, brewing, flight HUD gold, waking screen gold, bars (`HudBars`).
+- Built (Powers, Kingdoms and Kitchen compile); not played. The font's placement against the text line is worked out from Minecraft's glyph code (`GlyphBitmap.getTop` = 7 - bearing), not seen in game.
+
+## 0.41.37 (2026-12-31): After Longbone: who was there, and whether the crew go home (#4539)
+
+- **Kerrec's book** (`farshore/wakes/LongboneBook`): everybody who was at each part of it when it really happened is written down, by the name they go
+  by (a costume's name while masked). Once Longbone has turned over, she gives anyone a copy, "The Hill That Looked".
+- **Longbone knows them**: its hide gives under anybody in the book who falls on it, so the fall doesn't hurt. Bone still does. Asleep, the eye at the
+  camp opens only for them.
+- **Missed it?** Going back through it isn't being there, but it really does turn over again when Tatter asks: see that, and you're in.
+- **Stay or go**: Wendle asks you what he should do. Told to go, he and Lathe slip off once nobody's near; Tatter and Kerrec always stay. Kerrec has a
+  letter from him, takes you back through the parts that were his and Lathe's, and can ask them back.
+- `/farshore dig forget` forgets all of it.
+- Costs: nothing each tick beyond the eye's own look, twice a second, at who's by it.
+- Built and covered by game tests. Not played, and the crew's going and coming hasn't been seen with real villagers.
+
+## 0.41.38 (2026-12-31): A Solmeri's boulder is in their hands (#4544)
+
+- **The piece of ground a Solmeri tears up lies on both palms**, one block or eight. It floated well over the head, a block or so clear of the hands, and trailed behind when they moved.
+- It turns as they turn, keeps up with them, and the arms stay up under it wherever they look. In first person you see it on your hands when you look up, and never over what you aim at ahead.
+- A Solmeri turned into a Hollow keeps the moves of their golden arms (see Kingdoms' note).
+- `BlockCluster.ALOFT` (who holds it, synced) and `aloft` (where the palms are), `Boulders`, `BlockClusterRenderer`, `HandsPose`. `LimbBends`: every pose's folded elbows and knees in one place, and how each arm is folded for what is laid over it. Built and game tested (in Kingdoms' `SolmeriTests`, where the blood is); not played.
+
+## 0.41.39 (2026-12-31): Fists that don't block your own view, and weapons that lie in the hands (#4545)
+
+- **Blocking with bare fists leaves your view open.** The Arrow Slit stands a forearm up on either side of what you look at with a narrow slot between; the Long Guard holds the off hand out ahead, under your aim; the Bastion lays its forearm along the bottom. Both forearms used to cross right over the middle in all three. Only your own first person view: what each guard blocks and costs, and how others see it, are as they were.
+- **A weapon in a fight runs straight up through the fists.** Most leaned ten degrees off the line of the stroke and stood a pixel or two off the middle of the hand, so a two-handed haft missed the second hand and a blade wasn't quite where it cut. The swings themselves are untouched.
+- **A claymore looks bigger in your own first person view**: 15% longer and 30% wider. Its real length and reach, and how others see it, are as they were.
+- `GuardView`, `HeldLine` (told from each item's own hold, so any resource pack's model lines up), `SwingPose.submitItem`. Built; the guards and every weapon's line checked by measuring; not seen in game.
+
+## 0.41.40 (2026-12-31): UI overhaul step 2: one message line, place names, quiet in a fight (#4546)
+
+- **One message line** (Andy's UI overhaul picks v1, 2026-12-30): every action-bar line from any mod now goes through `client/hud/MessageLine` (generated from `tools/ui_style/MessageLine.java.txt`). One line shows, low in the middle where vanilla's action bar sits, on the kit's soft plate (no plate in the vanilla HUD style), with the 0.15 s fade. Lines from the same source (the same words key, or the same words except for numbers and a hold's bar) update in place, so charge bars and counts still read live. A warning (red words, or a key saying can't, broken, too much, hostile...) takes over at once. Anything else waits until the line up has had 0.7 s. A line still waiting after 3 s is dropped. Vanilla keeps the line, so code that reads it back still works. The nanite form label fades early, as it did before.
+- **Place names** (pick e1): Kingdoms' "Entering Kelhollow (Friendly)", camp and illager hold lines now show big at the top middle in the title lettering and the kit's gold, with how they take you underneath, then fade after 3 s (`client/hud/PlaceTitle`). They no longer go on the bar.
+- **Quiet in a fight** (pick v2): from your first blow, given or taken, until 5 s after the last, no tip cards come up (a card waits, or the one up pauses), the context hints at the right edge hide, and tip-type lines are dropped. Threats and your own state still show. The quiet is shared with Kingdoms and Kitchen through Fabric Loader's object share (`jaymos:fight_quiet_until`).
+- Tip cards now use the kit's frame and fade, and a card left waiting more than 60 s is dropped.
+- Built; not played.
+
+## 0.41.41 (2026-12-31): Solmeri grab takes what the crosshair is on, keeps people in the arms, and tears stone (#4547)
+
+- **Grab and Carry takes what your crosshair is on**: the body or the block marked, in first or third person. Your lock-on target and whoever stands near your line of sight no longer come first; with nothing under the crosshair it still takes whoever is right in front, then the one you're locked on.
+- **People stay in your arms.** A villager on their feet taken up with Grab and Carry was let go the very next tick (any level, not only level 1). Now they stay while the move is yours; big ones go overhead.
+- **The neck grab is for somebody you're fighting** (Andy's pick): monsters, anyone after you, anyone you or they hit in the last 10 seconds, or another player in combat mode too. Combat mode alone no longer makes every villager a foe, so F + left click carries calm folk in your arms.
+- **Tearing a boulder out**: stone, cobblestone and deepslate from the first day (before, only blocks as soft as dirt); harder ones come as the move grows. The block you look at is always the one that comes; looking at grass or a flower tears the ground under it; a block too hard for you says so. The Body page's "heaviest thing you lift" follows it.
+- `mortal.gravitas.GrabAim` (+ client `fight.GrabAimClient`), `core.Carry#takeUpGripped`/`GRIP_LASTS`, `NeckGrab#foe`, `Boulders#tear`/`LEAST_HARDNESS`, `Feats#hardest`.
+- Game tests: villager carried and still held, crosshair pick, struck villager by the neck, stone/obsidian/grass tears. Built; not played.
+
+## 0.41.42 (2026-12-31): UI overhaul step 3a: HUD-less play and the Glance key (#4548)
+
+- **Glance** (Andy's UI overhaul picks d3, g1, n1, n2, 2026-12-30): hold Caps Lock to see every number. Everything that waits out of sight fades in over 0.15 s, a little dimmed: the power's badge, block and controls, the stomach, the party list, the kin sense, HudBars' gauges, the effect icons, the body block, Auto HUD's bars and hotbar (its peek), Jade's whole panel and Ember's Atlas's coordinate and world lines. A line under the awareness eye says where you are and your coordinates. Let go and it all fades out. Nothing pauses (`client/hud/Glance`, key "Glance (hold)").
+- **Combat mode off Caps Lock** (Andy: "Combat mode can stay on tab"): a tap of Tab still toggles it. Its own key starts unbound (Controls can set it), and installs that had it on Caps Lock get it unbound once (key move v24). The guided hour's combat mode lesson names the Tab key.
+- **HUD-less play** (picks d2, d3): while "Hide the HUD until it matters" is on (the Settings toggle that was "Auto HUD hiding", and `/autohud`), the pieces above stay out of sight until their number changes, then show for 3 s (`HudZones.QUIET`, `HudZones.place(..., value)`, `HudZones.poke`). The power's block also shows while a power key is held, a cooldown runs or combat mode is on. The power's other pieces (charge bars, crosshair marks) are drawn as before. Auto HUD keeps a changed bar up for 3 s instead of its own 2 s (only when it's still on its default). The crosshair already shows only while you aim or hold a weapon (from 12-21), so it isn't changed.
+- **The body block** (pick l3, our HUD style only): your health, armour, food (a vampire's blood), thirst and wind as bars in the bottom-left corner, warmth as a word, and the effects that change how you play under them (burning, poisoned, slowed, soaked, pick e2). It shows when one of those changes (3 s), with Glance, and while health, food, thirst or air runs low or one of those effects lasts. It takes over from vanilla's heart, armour, food and air rows, our heart crystal count, Kitchen's thirst drops, bites, thermometer and wetness glass, and Kingdoms' blood vials. In the vanilla HUD style those rows stay, and Auto HUD hides and shows them as before (`client/hud/BodyBlock`).
+- **What you look at** (pick l2): one word under the crosshair after half a second on the same thing (the name Jade heads its panel with). Jade's panel shows only with Glance. No word in a fight (`client/hud/LookWord`, `compat/JadeOnHails`).
+- **Effect icons** (pick e2): vanilla's effect icons wait for Glance.
+- **Wind in a fight** (pick f1): in combat mode, or within 5 s of a blow, the wind bar sits under the crosshair and stays up. Out of a fight, in our HUD style, the body block holds your wind instead.
+- Built; not played.
+
+## 0.41.43 (2026-12-31): UI overhaul step 3b: the downed screen and a ready chime (#4549)
+
+- **The downed screen** (Andy's UI overhaul pick w1, 2026-12-30: "grey, heartbeat, one line, their words in subtitles, nothing else"): while you're down, the rest of the HUD goes. That means our zoned pieces, the body block, vanilla's hotbar, bars, crosshair and effect icons, Jade, tip cards and chat. The grey, the heartbeat and the action-bar line (the give-up hold) stay. Words said around you come as subtitles (Kingdoms). Other mods can read whether you're down through the object share (`jaymos:downed`).
+- **Ready chime** (pick d4, the HUD-less board's "a chime when a move is ready"): in HUD-less play a power's move that comes off cooldown gives a soft chime, since its chip may be out of sight.
+- The body cues the board names were already built: red edges on the hit side, the heartbeat and the grey at low health (PainHud, HurtGrey), the music dip (MusicFilter), and the wind bar's tremble when winded. There's still no breathing sound when you're winded, because the pack has no sound for it.
+- Built; not played.
+
+## 0.41.44 (2026-12-31): UI overhaul step 4a: menus in the kit, and one Menu look setting (#4550)
+
+- **Reason-look menus in the kit** (Andy's UI overhaul picks k1-k4, 2026-12-30): on the Reason look every screen of ours now draws its panels and windows the way the HUD does. That's a warm near-black plate, solid on menus, with a 1 px bronze line and small corner brackets. The coloured stripe along the top is gone; a power's colour stays on its own chips. Text, gold and red are the kit's, and "good" is the kit's teal. Screen titles use the title lettering (Jacquard 24) at half size. The H menu's bar is bronze too, and the hover boxes are the same plate. Charcoal and Vanilla light keep vanilla's windows and colours, so each look stays consistent with itself.
+- **Menu look** (pick h2): the Settings page now has one "Menu look" row (Reason, Charcoal or Vanilla light) beside "HUD style". It replaces the separate "Texture look" and "Screens on the vanilla look" rows. The bar or side-list row is renamed "Menu layout". /texturelook and /uilook still work.
+- Built; not played.
+
+## 0.41.45 (2026-12-31): UI overhaul step 4c: other mods in the kit (#4551)
+
+Andy's UI overhaul pick m1 (2026-12-30): other mods go into the kit wherever a mod lets us. Nothing of theirs is copied or shipped; their own pictures are recoloured as they load.
+- **JEI:** its item list, bookmarks, recipe window, tabs and slots now take the dark window tones on the Reason look and the charcoal look, so they match the inventory beside them. The recipe window's grey labels turn light.
+- **Trinkets:** the extra-slot pop-ups beside the inventory get the same dark tones.
+- **Item tooltips:** on the Reason look every item tooltip is the kit's plate: warm, with a bronze line and corner brackets. Legendary Tooltips still frames rare gear its own way. The vanilla looks keep vanilla's tooltip.
+- **Toasts:** on the Reason look, Fancy Toasts' default toast swaps its cold navy for the kit's warm plate and bronze rim.
+- **Jade:** with our HUD style, its box uses the kit's plate; with the vanilla HUD style it goes back to Jade's own dark box. A theme you picked yourself in Jade's settings is kept.
+- The inventory, Trash Slot and voice chat's panels were already painted dark on the Reason look; they now use the kit's warm tones since step 4a. Ember's Atlas keeps its parchment, as picked. TaCZ is left as it is.
+- Built; not played.
+
+## 0.41.46 (2026-12-31): Ring a hole in the Reef King's sky (#4518)
+
+- **By day, ring the bell of a town that has a court wizard's ward over it** and real daylight opens over that town until night (`ShellHoles`): crops grow in it, the undead burn in it, and his drakes stay out and leave anybody standing in it alone. A shaft of light shows it from far off.
+- Needs a Kingdoms town with its court wizard at home. Ring it again the next day.
+- Op test: `/blackshell hole`. Reason only. Built; not played.
+
+## 0.41.47 (2026-12-31): Shadows of the Reef King (#4520)
+
+- **On later nights a shadow of the King can walk into the town his drakes are down on** (`ShellShadow`): it fights as he does, but it knows only one of his moves, has a third of his strength (a little more the longer he's up there) and wears no plate.
+- **Beat it and you learn where he'll come down:** a dark column with red in it stands over the place, and when he comes to fight, he comes there.
+- Op test: `/blackshell thing shadow`. Reason only. Built; not played.
+
+## 0.41.48 (2026-12-31): Everyone you free weakens the Reef King, and you can pull your symbiote back (#4521)
+
+- **Each person or animal you free takes a little off him in his next fight** (1.5% of his health each, 30% at most).
+- **A bell rung beside them or lightning frees them without a beating** (three to a ring), as the white symbiote's burst already did.
+- **They still hear him for a day.** Leave one with nobody near and he may have them back (`Taken`).
+- **When he tears your symbiote off you, you can fight him for it there and then** (`KingTug`): it hangs between you, and hitting him or backing away pulls it your way, hitting him while he reels most of all. Win it and he's thrown open. Lose and it's his till he's down, as before.
+- `/blackshell status` says how much the freed have taken off him. Reason only. Built; not played.
+
+## 0.41.49 (2026-12-31): Wake the Living Blade, and ride a drake into a wall (#4522)
+
+- **Hold the Living Blade up (use) and it drinks from you.** If you haven't let go by the time you're down to half a heart, it's awake for good. It never takes the last of it. Awake, a blow held to the full throws a black cut that goes through whatever it meets and splits the Reef King's plate (`LivingBlade`).
+- **Web slingers can ride a drake** (`DrakeReins`): land on its back and you have its jaws webbed; it goes where you look, fast. Steer it into rock and it takes the whole of it and lies stunned twice as long. Sneak to jump off; left too long it shakes you off.
+- **Lightning locks a drake's wings**: four shocks close together and it falls where it is.
+- Reason only. Built; not played.
+
+## 0.41.50 (2026-12-31): A nest to break into, a capsule to do it with, and a hound that finds the taken (#4526)
+
+- **A nest** (`ShellNest`), one of the things a night under the black sky can bring: a mound of living black not far from town, beating like a heart, with a few of the townsfolk in cocoons inside. Cut a cocoon open and they're free. At dawn it sinks away, and whoever's still in it walks out his.
+- **Capsule of the White** (`WhiteCapsule`): sneak and use a Containment Canister while you wear the white symbiote, or a sealed canister with a white one in it, once a day. Anybody can break one over themselves: for a minute the living black lets them through and cocoons open at a touch.
+- **The Pale Hound** (`PaleHound`): once you've got somebody back from the King, a ghost of a dog may be beside you on a night when somebody's still held. It leads you to them, waits when you fall behind, and is gone by morning.
+- For operators: `/blackshell thing nest`, `/blackshell hound`.
+- Reason only. Built; not played.
+
+## 0.41.51 (2026-12-31): the joined land is heavier, and you feel it in falls, throws and training (#4552)
+
+- **A fifth heavier** (Andy's Pangaea picks, 2026-12-31): once the lands have joined, everything on them weighs a fifth more than it did, over what each piece's own world weighs. An ordinary jump still clears a block (1.10 blocks, was 1.25).
+- **Falls hurt more** on the joined land, by as much as the ground is heavier, up to twice as much on Rustfall's piece. Somebody with the Solmeri's gold is at home on heavy ground and falls as before.
+- **Throws land short**: arrows, thrown weapons, everything thrown and dropped items come down as the ground there weighs, and people and things you throw with Grab and Carry go less far. On the Moon's piece they go farther.
+- **Heavy pieces train a Z Fighter faster**: Rustfall's piece as Rustfall itself does (twice as fast), Solmere's piece about 1.4 times.
+- `pangaea.PangaeaRules#weight` (server and client; `PangaeaSky.Over` tells the client), `ZFighterSpace#weigh`/`#fallHurts`/`#training`, `mixin/UpfallShotMixin`, `core.Carry#fling`. Operators: `/pangaea here` says how heavy it is where you stand.
+- Game tests: the sums, and an arrow's fall before and after the lands join. Built; not played.
+
+## 0.41.52 (2026-12-31): pushing a falling world away is the easier way out, and breaking it late rains it on you (#4554)
+
+- **Pushing is easier** (Andy's Pangaea picks, 2026-12-31): your beam on a falling world pushes twice as hard as it did, so one plain fighter in space needs about a minute and a quarter of it (was two and a half). Breaking takes what it took: about ten full Meteors.
+- **Break it late over the Overworld and it comes down in pieces.** Broken early, only its star metal reaches you, as before. From its last eight minutes on, when it fills the sky, pieces big enough to crater a town come down as well (Jaymo's Kingdoms, `disasters.Wreckage`), more and bigger the nearer it was.
+- `incursion.Blows#EASIER`, `Endings#late`/`#comesDown`. Operators: `/incursion push` and `/incursion break` end the soonest one that way at once, so `/incursion near 97` then `/incursion break` shows the rock.
+- Built; not played.
+
+## 0.41.53 (2026-12-31): UI overhaul step 4b: the Character page on one page (#4556)
+
+Andy's Character page picks (2026-12-31), all as suggested on the mock-up:
+- **One page.** The Overview, Attributes, Resistances and Record buttons are gone: everything shows at once. You and your gear stand on the left, then the Power, Body, Attributes, Resistances and Record panels in two columns, split so neither runs much longer than the other. A narrower window folds them into one column, then puts everything in one column under you, and the page scrolls.
+- **Who you are, at the top.** Your name in the title lettering, with heritage, class, career and title under it. Your level sits on the right with its own bar: the character level with Kingdoms (the bar is the skill nearest its next level, named in its hover box), the experience level without it.
+- **Body panel.** Health, Armour, Food and Wind (the HUD's words now, not Hunger and Stamina), each a bar between its name and its numbers. With Kingdoms, vanilla experience is a row here, since the top shows the character level. Ki and mana follow, as before. The rows that say what is holding your wind back use the same word.
+- **One frame, colour only in the bars.** Every panel has the menu look's frame, with no coloured tick for each panel. The bars use the HUD body block's colours: red health, dim armour, gold food, light wind.
+- **No glow behind you.** The shadow under your feet stays.
+- **One bottom line.** Switches on the left (Knockout, Darkvision, where your weapons sit), page links on the right as buttons (Show my papers, Your hair, Reincarnate while you can choose it). When they don't all fit on one line, they wrap onto a second.
+- Built; not played.
+
+## 0.41.54 (2026-12-31): a falling world hangs back, then fills the sky (#4557)
+
+- **It hangs back, then rushes in** (Andy's Pangaea picks, 2026-12-31): halfway through its four days a falling world has come less than a fifth of the way, and it stays small in the sky for days. In its last few minutes it swells until the horizon goes. Deep space has it at the same place, so flying out to it early is a longer trip.
+- What its pull does, and on which day (drops, leaves, ground, people, surges), goes by the time left and is just as it was; so do the sirens, the raids, the red sky and the Farwatch's slowing, holding and winding back.
+- `incursion.Incursion.State#off` (its real distance; `gap` stays its clock). Operators: `/incursion status` gives both. Built; not played.
+
+## 0.41.55 (2026-12-31): The Reef King's sky tells Kingdoms when it breaks, and where he is (#4555)
+
+- `BlackShell#breaks` tells Kingdoms' `ShutSky`, and `ReefKing#nearest` finds him or a shadow of him for the vampires sworn to fight him.
+- Built; not played.
+
+## 0.41.56 (2026-12-31): the last ten seconds: white fire, heat, and a blow that finds you underground (#4560)
+
+Andy's Pangaea picks, 2026-12-31, on whichever world is being fallen on.
+- **White fire crosses the sky**: ten seconds before two worlds touch, a jagged line of white fire runs from one horizon to the other and widens. It's only on the sky, so you still see the ground and the way out. In low-end mode the sky just pales.
+- **Anyone outside gets burned**: over those ten seconds grass, leaves and trunks near players catch fire, a couple of places a tick, and anyone in the open burns for about a heart a second. A roof or water keeps it off. With mob griefing off nothing catches fire.
+- **The blow finds you underground**: it still throws whoever is in the open; now it also comes through the stone, with a jolt, dust off the ceiling and two and a half hearts, to whoever is under a roof or in a mine. Sixty blocks down buys about two seconds, and the deepest and farthest place about five. In the open it does the same harm now. A Gravity holder's Immense Field still stands against it.
+- `incursion.Scorch`, `Impact#through`/`#late`, client `sky.SkySeam`, `FallingSky#white`. Operators: `/incursion start home`, then `/incursion seconds` leaves fifteen seconds.
+- Built; not played.
+
+## 0.41.57 (2026-12-31): the worlds melt into one, and home is a bigger planet after (#4562)
+
+Andy's Pangaea picks, 2026-12-31, seen from deep space as the lands join.
+- **Melts, folds in, rains back**: the pieces of the worlds no longer fall into a white point. They fall in on each other melting, their crust breaks and slides round in bands with the bright rock showing through, a cloud of it hangs over and comes down again, and it cools piece by piece into the joined land. No new moon, no rings. It takes about ten seconds; a third of the pieces in low-end mode.
+- **A bigger planet**: once the lands have joined, home is a fifth wider from space, and you come down on it that much sooner. The land you walk is as big as ever. Undone, it's its old size again.
+- `sky.WorldsBurst#together`, `SpaceFlight#homeRadius`; clients are told with `Incursion.Sync`. Operators: `/pangaea join test-world film` on a trial world.
+- Built; not played.
+
+## 0.41.58 (2026-12-31): The Reef's star takes a host (#4561)
+
+- After five nights under the Reef King's sky, hold up a Star Piece on the Overworld and the star settles in you till his sky breaks. One of you at a time.
+- Whatever you hit with burns, his own take half as much again, his plate cracks for you, and one blow burns the black out of anyone he's taken.
+- If you aren't a Solmeri, you get their power for as long: the gold, all eight Gravitas moves at full strength, their flight, and All of It on C. If you have a power of your own, a button on the powers screen's Gravitas page puts it back on your keys.
+- If you are one, you get a new ultimate, the Weight of the Sun (hold Sneak and C): a small sun lifts everyone under it off the ground, then all its weight comes back at once. By day it tears a hole in his sky.
+- For testing: `/blackshell star`. Built; not played.
+
+## 0.41.59 (2026-12-31): A sapling that grows into a house, and a splinter of raw magic (#4563)
+
+- The third person you get back from the Reef King gives you a Hollow Sapling, and every tenth after that. Plant it in open ground: it lights up when it's dark, and by morning it's a hollow oak with a door, a bed in the loft, a barrel and lamps. It won't grow into anything you've built.
+- From the third night under his sky a green splinter may fall out of the black. Squeeze it (use) and nothing can stand up to you while it stays in your hand, and more so every ten seconds. Let go in time and it only leaves you weak. Hold on for fifty seconds and it tears up the land around you.
+- For testing: `/blackshell thing splinter`, `/give @s jaymospowers:hollow_sapling`. Built; not played.
+
+## 0.41.60 (2026-12-31): the worlds melt into one, and home is a bigger planet after (#4562)
+
+Andy's Pangaea picks, 2026-12-31, seen from deep space as the lands join.
+- **Melts, folds in, rains back**: the pieces of the worlds no longer fall into a white point. They fall in on each other melting, their crust breaks and slides round in bands with the bright rock showing through, a cloud of it hangs over and comes down again, and it cools piece by piece into the joined land. No new moon, no rings. It takes about ten seconds; a third of the pieces in low-end mode.
+- **A bigger planet**: once the lands have joined, home is a fifth wider from space, and you come down on it that much sooner. The land you walk is as big as ever. Undone, it's its old size again.
+- `sky.WorldsBurst#together`, `SpaceFlight#homeRadius`; clients are told with `Incursion.Sync`. Operators: `/pangaea join test-world film` on a trial world.
+- Built; not played.
+
+## 0.41.61 (2026-12-31): the tide climbs higher every day under a falling world (#4564)
+
+Andy's Pangaea picks, 2026-12-31, while a world falls on the Overworld.
+- **The sea moves by itself** for as long as one is falling, whatever `/tides` is set to, within 48 blocks of a player on natural shores. High water comes a block and a half up the shore on the first day, then two, two and a half, and three on the last; each low water drops as far. The hours are the tide table's own. Pushed away or broken, every shore goes back to how the world made it.
+- **The sea can draw back**: four blocks down, twenty blocks out, over about ten seconds, and in again. Kingdoms does it before each wave of the last day.
+- At most 192 blocks change a tick while it moves; `/tides lag` still measures it. `/tides draw` (operators) draws it back while a world is falling.
+- When the lands join, every shore is put back first, so none of the old sea is left in the new land.
+- `water.SeaTides#pulled`, `#climb`, `#drawBack`.
+- Built; not played.
+
+## 0.41.62 (2026-12-31): the moon loses its place while a world is falling (#4567)
+
+Andy's Pangaea picks, 2026-12-31.
+- **The moon is drawn off its way** toward the other world for as long as one is falling, a little on the first day and up to forty degrees at the end: in the sky of the world it falls on, in home's high sky, and seen from the falling world itself. When it's over it wanders back within half a minute.
+- The sun and the stars keep their places, and so do the month, the tide table and the blood, harvest and blue moons: they still come on their nights.
+- A telescope finds the moon where you see it, and so does Nadir when it reaches up for it.
+- `incursion.MoonDrift`, client `mixin.MoonDriftSkyMixin`. It costs a few sums a frame.
+- Built; not played.
+
+## 0.41.63 (2026-12-31): hails: middle mouse holds someone till you let them go (#4572)
+
+- **The dot** (Andy: "i want the dot outside of combat to only appear while holding the mmb, then after locking on a target it stays toggled until you use mmb again or escape or you leave the conversation through talk"): out of combat mode it shows only while middle mouse is down, takes whoever it rests on, and stays on them when you let the button go. Middle mouse again lets them go, and so does Esc (which then doesn't pause; Esc again does). Looking away no longer does (`LockOnClient`, `HailKey`, `HailEscapeMixin`).
+- **Changing over**: kept down after letting someone go, middle mouse brings the dot back for someone else. Pressed while you're turned away from the one held, it goes straight to whoever is in front of you.
+- **Close up**: the dot takes someone you stand face to face with. It measured to the middle of their body, so with your eyes on their face they counted as out of the way.
+- **Who it takes**: a person or an animal in reach of the dot before a golem or an armour stand nearer the middle.
+- **It ends by itself** only when there's nobody to talk to: they're dead, down, asleep, or haven't been able to hear you for ten seconds. A monster still locked as combat mode ends is let go.
+- **The dot with no choices**: the server drops a lock it can't see for a while, and was never told again, so the dot stayed on someone nobody could talk to. It's told once a second now (`LockOn#set`).
+- **Combat mode** locks as it did. If it comes on while someone is hailed and you're looking elsewhere, they're let go, not fought. Tapping middle mouse with a foe about squares up to them only when they're by the crosshair, so it no longer stops the dot coming up.
+- **Jade** follows the one hailed while you're turned toward them, and shows blocks again when you turn away.
+- Not played. `HailKey` alone was run through its cases outside the game.
+
+## 0.41.64 (2026-12-31): The Reef King can't be saved by a totem (#4577)
+
+- The Reef King and his shadows wear an illager's body, and one illager in 40 carries a hidden Totem of Undying. When that body had one, the blow that should have beaten him left him standing at half a heart. They never carry one now.
+- It's also why the game test for his shadow failed now and then.
+- Classes: `ReefKing`, `ReefKingTests`.
+- Not played.
+
+## 0.41.65 (2026-12-31): remove Interactive Foliage and SWAY API for now (#4543)
+
+- **Pack**: removed Interactive Foliage (`mc2-interactive-foliage`) and its library SWAY API (`sway`) from the modpack
+  for now (`build.gradle`). Andy's spark profile `743RGSZGrl` (2026-12-30) still showed Interactive Foliage's
+  `GpuFoliageRenderer` taking ~10% of the render thread even on its Low preset.
+- `FoliagePreset` and Kingdoms' `FoliageWindMixin` stay in place as no-ops when the mod isn't loaded so it is easy to
+  bring back later if wanted.
+- Verified with `gradlew compileJava compileClientJava` and `tools/pr_checks.py`; not played in-game.
+
+## 0.41.66 (2026-12-31): Star-readers say what they've dug out of the ones that fell (#4519)
+
+- "Ask about the sky" on a star-reader goes on to three questions: what they find in them (hinges, a screw that turns the wrong way), whether
+  somebody lived there, and whether there's another one coming. They've never seen one of the people.
+- Whether the next falling world is one that nobody sees in time is settled up to three days before it comes (`Comings.signs`), so
+  those who watch the sky can warn of the others and be caught out by that one. How often each comes hasn't changed.
+- `incursion/SkyWatch` is what Kingdoms asks about the falling worlds, by name. `docs/Sky-Watchers-Plan.md`.
+- Built; not played.
+
+## 0.41.67 (2026-12-31): the rest of the powers' moves can go on the skill bar (#4578)
+
+- Andy: "All player abilities from classes heritage or otherwise should be able to put on the skillbar". Beside the power keys, the Skill Bar page (Jaymo's Kingdoms) now offers every move with a key of its own: the symbiote's and the Web brute's, Chrono's slow, mark, skip and catch, the Wind's storm hammer, Arsenal's four stances, Ki Sense, the Scouter's scan, the rig and its pieces, and the nanites'. A key needs no binding for its entry to work.
+- A rig's moves on R, G, V, B and C for someone with no power; a Flame Avatar's three and an Emberborn's Cinderfall.
+- What only the ] wheel had: Arsenal's places, travel and blades, Darktide's forms and soul menu, rock orders, web moves, the symbiote's, Z Fighter's and nanites' wheels, the rig menu, World Breaking and Making, the Stranger's Gift, boxing styles, Darkvision and Meditate. A menu opened from the bar makes what you pick at once, where the ] wheel readies it for ].
+- `BarKeys` (each player's list is kept for a second, so the bar's per-tick check stays cheap), `BarKeysClient`, `ActionWheelScreen#bar`. Everything starts hidden. Not played.
+
+## 0.41.68 (2026-12-31): symbiote models rework and ZFighter hair body collisions (#4571)
+
+- **Big Suit** (`WebHulk`, `WebHulkMesh`, `WebBigHead`, `tools/gen_web_hulk.py`): reworked proportions into a stronger V-tapered silhouette with broader upper ribcage/pecs/lats, tighter waist, higher arched traps wrapping into the neck, dorsal spine ridges, larger deltoid shoulders, rear triceps, clawed fists, longer forearm spurs, and higher-contrast wet-goo shading (`web_symbiote_hulk*.png`, `web_symbiote_hulk_chest.png`, `web_symbiote_flesh*.png`, `web_symbiote_mouth*.png`). Tuned head placement and back tendril crown offsets to match.
+- **Symbiote Wings** (`WebSymbioteWingsLayer`, `tools/gen_web_extras.py`): upgraded to a wider 5-rib cambered 3D airfoil with 2-segment curved finger ribs, scalloped two-stage bays, double wrist thumb-claws and joint spurs, outer-wingtip flap lag, and regenerated `web_symbiote_wings.png`.
+- **Loose Symbiote Blob** (`WebBlobRenderer`): higher-detail heaving body (`9x14`), 3-segment arched tendril legs, and 4 writhing dorsal wisps.
+- **Hair Collisions** (`ZFighterHair`): solved hair locks in body-local space with segment-by-segment collision against the torso box, upper-arm capsules, and skull sphere so long hair contacts the back and flows smoothly around shoulder and torso collisions instead of clipping through.
+- **No more hair spikes** (`ZFighterHair`): a lock that touches an arm or the back only turns aside where it touches, then hangs down again (`HANG`). Before, the push was handed on down the lock, so side locks stood straight out from an arm. Checked in drawings made from the same maths, not in game.
+- **Super 3's crown is a mane** (`tools/zfighter_hair/hair.js`, `ZFighterHairStyles`): the spires on top are gone in all six sets. Rounded tufts now rise off the brow, arch over and overlap down onto the mane, over a domed cap (Andy: "the spikes look too much like spires instead of mounds like a mane"). Each set keeps its own height and width. Super and Super 2 keep their spikes. Seen in drawings, not in game.
+- Built (`compileJava`, `compileClientJava`); not played in-game.
+
+## 0.41.69 (2026-12-31): Something wakes in a crypt, and a ship goes down (#4566)
+
+- From the third night under the Reef King's sky an old tomb may come up near town with a killer in it, wearing the black. He draws the life out of everybody near him in red threads and heals on it, though nobody dies of it. Light on him or a loud noise breaks the threads, and then he can be hurt.
+- On other nights a ship lies off the coast with her lamps lit and his drakes at her masts (Jaymo's Kingdoms has her and her people).
+- For testing: `/blackshell thing tomb`, `/blackshell thing ship`. Built; not played.
+
+## 0.41.70 (2026-12-31): The jail and the deep (#4569)
+
+- Two more things can happen on a night under the Reef King's sky, both with Jaymo's Kingdoms: a town's prisoners fight beside you, and a sea giant comes up against his drakes.
+
+## 0.41.71 (2026-12-31): The black gets into the Nether (#4570)
+
+- From the third night the sky's shut, the Reef King's black comes up once a day round somebody who's in the Nether and takes whatever stands near them. The Master of the Abyss offers a truce: nothing that lives there goes for you till it's burned out, and his fire comes down with yours. He pays you, and keeps a jar of it.
+- Once he has his jar, his guards wear the black in his own fight.
+- Fixed: the killer out of the crypt wasted away in under a minute like any other host. He stays now.
+- Built; not played.
+
+## 0.41.72 (2026-12-31): Arsenal & Darktide stylish combat, invisible Flourish aura, Riftstrider Overdrive, Void guns, and Stillness (#4586)
+
+- Restored Arsenal's Close stance F + left/right click (Round Trip spinning blade throw, blade spin, relic arts), unlimited mid-air gun suspension and juggle, Darktide's Mirror Shade (with selectable pace), and Tide Fists' 4th-hit launcher.
+- Added an invisible Flourish style meter for Pocket Arsenal and Darktide with a faint aura (ender/void glow for Arsenal, inky shadow for Darktide).
+- Added Void Blunderbuss and Void Musket for Void Arsenal (non-void Arsenal pulls regular firearms with generated ammo and manual reload) plus all Far stance gun moves (Rain Storm, Honeycomb, Twosome Time, Fireworks, Gun Stinger, Cluster Volley).
+- Added Close stance moves (Round Trip for all blades, Drive & Over Drive, Million Stab, Dance Macabre, Helm Breaker rift pop, Real Impact), Footwork moves (Air Trick recovery cancel, Wall Hike, double air dash Sky Star, Mustang Vault), and Guard moves (Royal Revenge, Air Guard hang, Dreadnaught rift plates).
+- Upgraded Riftstrider into full Overdrive with Quadruple S (4 s free burst at 90%+ Flourish), Swords Formation across all stances, Luce wing beams (C), and Demolition internal rift finisher (Sneak + C).
+- Added Darktide's Stillness (3 marks on the Flow bar), Sheath Cut (3-chain), World Cut (Stillwater simultaneous shatter, ignoring allies), Deep Stinger water drill, Trick Up/Down, Rain & Storm Needles, and Tide Fists moves (Starfall, Wheel Kick, Earth Shatter).
+
+## 0.41.73 (2026-12-31): The Farwatch's post writes letters (#4524)
+
+- Word of a world falling on the Far Shore's worlds, or by another sun, comes as a letter in place of a red line in chat (Kingdoms'
+  `SkyLetters`; without Kingdoms it's still the line).
+- Built; not played.

@@ -6,6 +6,7 @@ import com.jaymospowers.power.zfighter.farshore.ShoreLand;
 import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -86,6 +87,8 @@ public final class LongboneDig {
 		LongboneRun.init();
 		LongboneShelter.init();
 		LongboneSplinter.init();
+		LongboneTurn.init();
+		LongboneBook.init();
 		ServerTickEvents.END_SERVER_TICK.register(LongboneDig::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			eye = null;
@@ -253,6 +256,7 @@ public final class LongboneDig {
 	}
 
 	private static void tick(MinecraftServer server) {
+		LongboneTurn.tick(server);
 		ServerLevel level = server.getLevel(ShoreWorld.LONGBONE.level());
 		if (level == null) {
 			return;
@@ -359,6 +363,7 @@ public final class LongboneDig {
 			return false;
 		}
 		level.getServer().overworld().setAttached(WOKEN, level.getServer().overworld().getGameTime());
+		LongboneBook.marks(level.getServer(), there, LongboneBook.Deed.WOKE);
 		return true;
 	}
 
@@ -383,8 +388,9 @@ public final class LongboneDig {
 		cast.put("eye", opens);
 		BiConsumer<String, Boolean> ended = (result, finished) -> {
 		};
-		// (without all four of them there's nobody to say it)
-		boolean staged = cast.size() == LongboneCrew.Who.values().length + 1 && Boolean.TRUE.equals(KingdomsCompat.call("StoryScenes", "playFor",
+		// (without all four of them there's nobody to say it; whoever has gone home is played by a stand-in)
+		boolean all = Arrays.stream(LongboneCrew.Who.values()).allMatch(who -> cast.containsKey(who.key()) || who.goes && LongboneCrew.left(level.getServer()));
+		boolean staged = all && Boolean.TRUE.equals(KingdomsCompat.call("StoryScenes", "playFor",
 			new Class<?>[] {List.class, String.class, Vec3.class, float.class, Map.class, BiConsumer.class}, false, watching, "longbone_wakes", STAGE, EAST, cast, ended));
 		opens.wakes(staged ? GIVES : GIVES_ALONE, watching.get(0), staged);
 		return true;
@@ -396,6 +402,9 @@ public final class LongboneDig {
 		LongboneRun.forget(server);
 		LongboneShelter.forget(server);
 		LongboneSplinter.forget(server);
+		LongboneTurn.forget(server);
+		LongboneBook.forget(server);
+		LongboneCrew.forget(server);
 		if (eye != null) {
 			eye.sleeps();
 		}

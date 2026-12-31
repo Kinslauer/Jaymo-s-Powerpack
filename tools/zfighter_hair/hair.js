@@ -89,7 +89,8 @@ const CAP3 = [
   [-4, -7, -2, 1, 4, 1.5, 0.5],
   [3, -7, -2, 1, 4, 1.5, 0.5],
 ];
-const MASS3 = [[-4, -12, -2.5, 8, 4.5, 7, 0.5]];
+// a dome, so the top is round where it shows between the tufts
+const MASS3 = [[-4, -10, -2.5, 8, 3, 7, 0.5], [-3, -11, -1.5, 6, 1.5, 5, 0.5]];
 function mane(spread, len) {
   return [
     L(0, -7, 4, PI + 0.14, 0, 6, 4, len, -0.12, 0, 3),
@@ -101,14 +102,39 @@ function mane(spread, len) {
     S(2.6, -3, 4.4, PI + 0.34, -0.2 * spread, 5, 3, len - 8, -0.1, -0.1, 2),
   ];
 }
-function s3crown(up) {
+// The crown of every Super 3: rounded tufts, not spikes (Andy: "the spikes look too much like spires instead of mounds like a
+// mane"). Each stays wide nearly to its end, rounds off there and arches over (arc), so the rows overlap like shingles and
+// the last one falls onto the mane.
+function tuft(w, d, len, arc, bz) {
+  const n = Math.max(4, Math.round(len / 2));
+  const seg = [];
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1), k = 1 - 0.6 * t ** 2.5;
+    seg.push([Math.max(2, Math.round(w * k)), Math.max(2, Math.round(d * k)), Math.round(len / n * 2) / 2 + 0.5, i === 0 ? 0 : arc / (n - 1), i === 0 ? 0 : bz / (n - 1)]);
+  }
+  return seg;
+}
+// turn: which way it falls (0 straight back, more is out toward +x)
+const T = (x, y, z, rx, turn, w, d, len, arc, bz = 0) => ({p: [x, y, z], r: [rx, turn, 0], seg: tuft(w, d, len, arc, bz)});
+const ST = (...a) => sym(T(...a));
+// up: how high the mounds stand before they fall; wide: how far they roll out to the sides
+function moundCrown(up, wide) {
   return [
-    L(0, -10, -2.6, 0.15 + up / 2, 0, 6, 4, 11, -0.75, 0, 1),
-    S(2.6, -10, -2.4, 0.1 + up / 2, 0.4, 5, 4, 10, -0.7, 0.1, 1),
-    L(0, -10.5, 0, -1.0 + up, 0, 6, 5, 12, -0.35),
-    S(2.8, -10.3, 0.5, -1.0 + up, 0.55, 5, 4, 11, -0.3, 0.1),
-    S(4.2, -8.5, 0, -0.9 + up, 1.1, 4, 4, 8, -0.2, -0.1),
-    L(0, -10, 2.8, -1.45 + up, 0, 6, 5, 11, -0.2),
+    // over the brow
+    T(-0.4, -9.6, -2.2, -0.25 + up, -0.05, 6, 4, 8, -2 - up),
+    ST(2.6, -9, -2, -0.4 + up, 0.4 * wide, 5, 4, 8, -2 - up),
+    // the top
+    T(0.3, -10.2, 0.4, -0.5 + up, 0.05, 7, 5, 8, -2.1 - up),
+    ST(2.6, -9.6, 0.6, -0.6 + up, 0.6 * wide, 6, 4, 8, -2.1 - up),
+    // the sides, lying back over the ears
+    ST(3.6, -7.8, -1.2, -1.1 + up / 2, 0.6 * wide, 4, 3, 8, -1.6 - up / 2),
+    ST(3.8, -6.2, 0.8, -1.3 + up / 2, 0.7 * wide, 5, 3, 8, -1.6 - up / 2),
+    // the back, falling onto the mane: staggered, so no two end level
+    T(-0.3, -9.2, 2.2, -0.9 + up, -0.05, 6, 5, 9, -2 - up),
+    ST(2.6, -8.4, 2.2, -1 + up, 0.45 * wide, 5, 4, 9, -1.9 - up),
+    T(-1.7, -6.4, 3, -1.4, -0.2 * wide, 5, 4, 9, -1.6),
+    T(1.6, -6.6, 3, -1.4, 0.2 * wide, 5, 4, 11, -1.6),
+    T(0, -4, 3.6, -1.7, 0, 6, 4, 10, -1.2),
   ];
 }
 
@@ -127,17 +153,6 @@ function sweptTight(g, st) {
     S(2.4, -4, 3.9, -1.75, 0.25, 4, 3, 6, 0.15),
   ];
 }
-function s3tight() {
-  return [
-    L(0, -10, -2.6, -0.1, 0, 6, 4, 11, -0.9, 0, 1),
-    S(2.4, -10, -2.4, -0.15, 0.2, 5, 4, 10, -0.85, 0.04, 1),
-    L(0, -10.5, 0, -1.1, 0, 6, 5, 12, -0.3),
-    S(2.5, -10.3, 0.5, -1.1, 0.3, 5, 4, 11, -0.25, 0.04),
-    S(3.9, -8.5, 0, -1.0, 0.6, 4, 4, 9, -0.2, 0),
-    L(0, -10, 2.8, -1.5, 0, 6, 5, 11, -0.15),
-  ];
-}
-
 // Wild (after the reference sheet): long locks curling up and off to one side, Super 2 sharper and busier,
 // Super 3 a huge mane flaring out sideways and back
 function wild1(g, st) {
@@ -168,31 +183,26 @@ const BANGS_W1 = [L(-2, -7.4, -4.5, PI - 0.2, -0.3, 2, 1, 4.5, -0.4), L(0, -7.4,
   L(2.2, -7.4, -4.5, PI - 0.25, 0.35, 2, 1, 4, -0.4)];
 function wild3() {
   return [
-    // crown: big locks thrown up and back
-    L(0, -10, -2.6, 0.1, 0, 6, 4, 13, -0.9, 0.15, 1),
-    S(2.5, -10, -2.4, 0.05, 0.45, 5, 4, 12, -0.8, 0.15, 1),
-    L(0, -11, 0.5, -0.8, 0, 7, 5, 15, -0.35),
-    S(2.8, -10.8, 0.8, -0.8, 0.7, 6, 5, 14, -0.3, 0.15),
-    S(4.3, -8.5, 0, -0.6, 1.3, 5, 4, 12, -0.2, -0.2),
-    L(0, -10.5, 3, -1.3, 0, 7, 5, 14, -0.15),
+    // crown: the biggest mounds, rolling out to the sides
+    ...moundCrown(0.3, 1.5),
     // mane: long, wide, billowing back, the outer locks thrown out to the sides like flame
     L(0, -7, 4, PI + 0.5, 0, 7, 5, 30, -0.3, 0, 3),
     S(2.4, -7, 3.9, PI + 0.5, -0.4, 6, 5, 28, -0.3, -0.25, 3),
     S(4, -7, 2.6, PI + 0.4, -0.8, 6, 4, 25, -0.2, -0.35, 3),
     S(4.3, -7.5, 0.5, PI + 0.25, -1.1, 5, 4, 20, -0.1, -0.4, 2),
-    S(4.3, -9, 1.5, -1.2, 1.5, 5, 4, 17, 0.2, 0.3),
+    ST(3.8, -7.5, 1.5, -0.9, 1, 5, 4, 14, -1.3),
+    ST(3.4, -6, 2.5, -1.2, 0.75, 6, 4, 13, -1.2),
     S(4.4, -6.5, -1.8, PI - 0.05, -0.35, 3, 3, 14, 0.1, -0.15, 2),
     L(0, -3, 4.6, PI + 0.75, 0, 7, 4, 24, -0.25, 0, 2),
     S(2.8, -3, 4.4, PI + 0.75, -0.5, 6, 4, 22, -0.2, -0.3, 2),
-    L(0, -10, 3.5, -1.5, 0, 7, 5, 20, 0.35),
-    S(2.6, -9.5, 3.4, -1.45, 0.55, 6, 4, 18, 0.3, 0.2),
+    ST(2.2, -5, 3.4, -1.4, 0.4, 6, 4, 13, -1.1),
   ];
 }
-const MASS_W3 = [[-4.5, -12.5, -2.5, 9, 5, 7.5, 0.5]];
+const MASS_W3 = [[-4.5, -10.5, -2.5, 9, 3.5, 7.5, 0.5], [-3.5, -11.5, -1.5, 7, 1.5, 5.5, 0.5]];
 
 const SW1 = spec('Swept 1', 1, COL[1], [...CAP, ...MASS], [...sweptTight(0, 1), ...BANGS1B]);
 const SW2 = spec('Swept 2', 2, COL[2], [...CAP, ...MASS], [...sweptTight(3, 0.6), ...BANG2]);
-const SW3 = spec('Swept 3', 3, COL[3], [...CAP3, ...MASS3], [...s3tight(), ...mane(0.6, 22)]);
+const SW3 = spec('Swept 3', 3, COL[3], [...CAP3, ...MASS3], [...moundCrown(0, 0.7), ...mane(0.6, 22)]);
 const WI1 = spec('Wild 1', 1, COL[1], [...CAP, ...MASS], [...wild1(0, 1), ...BANGS_W1]);
 const WI2 = spec('Wild 2', 2, COL[2], [...CAP, ...MASS], [...wild1(3, 0.55), ...wild2extra(), ...BANG2]);
 const WI3 = spec('Wild 3', 3, COL[3], [...CAP3, ...MASS_W3], [...wild3()]);
@@ -217,16 +227,16 @@ const FRINGE = [L(-1.5, -7.6, -4.5, PI - 0.1, -0.15, 3, 1, 6, -0.35), L(1.5, -7.
 
 const FL1 = spec('Flame 1', 1, COL[1], [...CAP, ...MASS], [...upright(1, 0, 1), ...BANG1]);
 const FL2 = spec('Flame 2', 2, COL[2], [...CAP, ...MASS], [...upright(2, 3, 0.6), ...BANG2]);
-const FL3 = spec('Flame 3', 3, COL[3], [...CAP3, ...MASS3], [...s3crown(0.5), ...mane(1.0, 24)]);
+const FL3 = spec('Flame 3', 3, COL[3], [...CAP3, ...MASS3], [...moundCrown(0.5, 0.9), ...mane(1.0, 24)]);
 const GA1 = spec('Gale 1', 1, COL[1], [...CAP, ...MASS], [...swept(1, 0, 1), ...BANGS1B]);
 const GA2 = spec('Gale 2', 2, COL[2], [...CAP, ...MASS], [...swept(2, 3, 0.6), ...BANG2]);
-const GA3 = spec('Gale 3', 3, COL[3], [...CAP3, ...MASS3], [...s3crown(0), ...mane(0.8, 26)]);
+const GA3 = spec('Gale 3', 3, COL[3], [...CAP3, ...MASS3], [...moundCrown(0.1, 1), ...mane(0.8, 26)]);
 const CR1 = spec('Crown 1', 1, COL[1], [...CAP, ...MASS], [...crown(0, 1), ...BANGS_W1]);
 const CR2 = spec('Crown 2', 2, COL[2], [...CAP, ...MASS], [...crown(3, 0.6), ...BANGS_W1]);
-const CR3 = spec('Crown 3', 3, COL[3], [...CAP3, ...MASS3], [...s3crown(0.7), ...mane(1.4, 20)]);
+const CR3 = spec('Crown 3', 3, COL[3], [...CAP3, ...MASS3], [...moundCrown(0.35, 1.4), ...mane(1.4, 20)]);
 const FR1 = spec('Fringe 1', 1, COL[1], [...CAP, ...MASS], [...upright(1, 2, 1.3), ...FRINGE]);
 const FR2 = spec('Fringe 2', 2, COL[2], [...CAP, ...MASS], [...upright(2, 5, 0.8), ...FRINGE]);
-const FR3 = spec('Fringe 3', 3, COL[3], [...CAP3, ...MASS3], [...s3tight(), ...mane(0.3, 28), ...FRINGE.slice(0, 2)]);
+const FR3 = spec('Fringe 3', 3, COL[3], [...CAP3, ...MASS3], [...moundCrown(0.1, 0.8), ...mane(0.3, 28), ...FRINGE.slice(0, 2)]);
 
 console.log('hair loaded');
 window.SPECS = [SW1, SW2, SW3, WI1, WI2, WI3, FL1, FL2, FL3, GA1, GA2, GA3, CR1, CR2, CR3, FR1, FR2, FR3];

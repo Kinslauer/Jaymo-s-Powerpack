@@ -82,11 +82,11 @@ public final class PodScope {
 	/**
 	 * The direction to the Pale Moon from {@code at} on {@code level}: the moon, where the sky draws it (east is +x, up is +y).
 	 * With Jaymo's Kingdoms loaded that is its way round home on the eight-day month, the same as {@code core.Solar} and the
-	 * moon's place in deep space; without it, the game's own moon, always opposite the sun.
+	 * moon's place in deep space; without it, the game's own moon, always opposite the sun. While a world
+	 * is falling, off its way ({@code incursion.MoonDrift}).
 	 */
 	public static Vec3 moon(Level level, Vec3 at) {
-		float rad = level.environmentAttributes().getValue(EnvironmentAttributes.MOON_ANGLE, at) * Mth.DEG_TO_RAD;
-		return new Vec3(-Mth.sin(rad), Mth.cos(rad), 0.0);
+		return com.jaymospowers.power.zfighter.incursion.MoonDrift.moon(level, at);
 	}
 
 	/** Whether the moon can be seen through a telescope: up, not lost in the sun's glare, and no rain. By day too, as the real one. */

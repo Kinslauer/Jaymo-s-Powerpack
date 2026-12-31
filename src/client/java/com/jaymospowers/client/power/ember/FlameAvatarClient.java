@@ -243,7 +243,7 @@ public final class FlameAvatarClient {
 		graphics.fill(x, barY, x + Mth.ceil(total * Mth.clamp(flame, 0.0F, 1.0F)), barY + 3, 0xFF000000 | color);
 		String amount = Integer.toString(Mth.ceil(flame * FlameAvatar.MAX_FLAME));
 		Component label = Component.translatable("hud.jaymospowers.avatar.flame").append(" " + amount);
-		graphics.text(font, label.copy().withColor(color), x, barY - 10, 0xFFFFFFFF);
+		graphics.text(font, label.copy().withColor(color), x, barY - 10, HudStyle.TEXT);
 		long now = player.level().getGameTime();
 		long[] cd = player.getAttached(AvatarMoves.COOLDOWNS);
 		Item[] icons = {Items.FIRE_CHARGE, Items.BLAZE_POWDER, Items.FLINT_AND_STEEL};
@@ -264,7 +264,7 @@ public final class FlameAvatarClient {
 			int shade = (int)Math.ceil(16 * Math.min(1.0, left / (double)Math.max(1, length)));
 			graphics.fill(x + 2, y + 2 + 16 - shade, x + 18, y + 18, HudStyle.PLATE);
 			String seconds = left >= 200 ? Long.toString((left + 19) / 20) : String.format(Locale.ROOT, "%.1f", left / 20.0);
-			graphics.text(font, seconds, x + CHIP / 2 - font.width(seconds) / 2, y + 4, 0xFFFFFFFF);
+			graphics.text(font, seconds, x + CHIP / 2 - font.width(seconds) / 2, y + 4, HudStyle.TEXT);
 		}
 		graphics.text(font, label, x + CHIP - 1 - font.width(label), y + CHIP - 8, ready ? 0xFFFFFFFF : 0xFF909090);
 	}

@@ -113,6 +113,15 @@ public final class DeepBeast extends Monster {
 	static final int BITE_TICKS = 12;
 	/** Strength of its swim toward prey (blocks a tick, up and along). */
 	static final double SWIM_PUSH = 0.05;
+	/**
+	 * Called up under the Reef King's sky ({@code ShellDeep}): it goes for his drakes and nobody else till the night's over, snapping at one
+	 * this near (blocks along, and up) every so often (ticks), for this much. After that it's hungry, and this much food (ticks of a full
+	 * belly: four fish, or a body) sends it back down.
+	 */
+	static final double SNAPS_AT = 22.0, SNAPS_UP = 44.0;
+	static final int SNAPS_EVERY = 30, SENDS_DOWN = 4 * SNACK_TICKS;
+	static final float SNAP = 45.0F;
+	private static final net.minecraft.resources.Identifier DRAKE = net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymospowers", "reef_drake");
 	/** The scoreboard tag Darktide puts on what it raises ({@code DarktideTide.NO_CORPSE_TAG}, read by name). */
 	public static final String RISEN_TAG = "jaymoskitchen.no_corpse";
 
@@ -124,6 +133,9 @@ public final class DeepBeast extends Monster {
 	private boolean retreating;
 	private @Nullable UUID friend;
 	private long friendUntil;
+	/** Called up against his drakes; the night it was called for is over; and what it's eaten since. */
+	private boolean called, let;
+	private int eaten;
 	private @Nullable LivingEntity lastTarget;
 	/** A body → the player who last carried or dragged it near, and when. */
 	private final java.util.Map<UUID, UUID> broughtBy = new java.util.HashMap<>();
@@ -184,6 +196,81 @@ public final class DeepBeast extends Monster {
 		this.lair = pos;
 	}
 
+	/** Called up by {@code by} for {@code ticks}: fed till then, and their friend for a day after. */
+	void call(UUID by, int ticks) {
+		long now = this.level().getGameTime();
+		this.called = true;
+		this.let = false;
+		this.eaten = 0;
+		this.fedUntil = now + ticks;
+		this.friend = by;
+		this.friendUntil = now + ticks + FRIEND_TICKS;
+		this.setPersistenceRequired();
+	}
+
+	/** (For the tests, in another package.) */
+	public void callForTest(UUID by, int ticks) {
+		call(by, ticks);
+	}
+
+	/** What it was called up for is over: it's hungry, and somebody has to feed it before it'll go. */
+	public void letGo() {
+		if (this.called && !this.let) {
+			this.let = true;
+			this.fedUntil = 0L;
+		}
+	}
+
+	/** Called up, and not gone back down yet. */
+	public boolean called() {
+		return this.called;
+	}
+
+	private static boolean drake(LivingEntity e) {
+		return DRAKE.equals(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()));
+	}
+
+	/** It has eaten {@code ticks} worth: one let go has had enough at {@link #SENDS_DOWN}. */
+	private void ate(int ticks) {
+		if (this.called && this.let) {
+			this.eaten += ticks;
+			if (goesDown()) {
+				this.fedUntil = this.level().getGameTime() + FULL_TICKS;
+				this.setTarget(null);
+			}
+		}
+	}
+
+	/** Full, and on its way home. */
+	public boolean goesDown() {
+		return this.called && this.let && this.eaten >= SENDS_DOWN;
+	}
+
+	/** Called up: the nearest drake in reach over it is snapped out of the air; full, and home, it goes under for good. */
+	private void calledTick(ServerLevel level) {
+		if (goesDown()) {
+			if (this.tickCount % 20 == 0 && this.isInWater() && lairDistance() < 30.0) {
+				level.sendParticles(ParticleTypes.BUBBLE_COLUMN_UP, this.getX(), this.getY() + 2.0, this.getZ(), 120, this.getBbWidth(), 2.0, this.getBbWidth(), 0.2);
+				level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.PLAYER_SPLASH_HIGH_SPEED, SoundSource.NEUTRAL, 4.0F, 0.4F);
+				this.discard();
+			}
+		} else if (!this.let && this.tickCount % SNAPS_EVERY == 0) {
+			LivingEntity best = null;
+			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(SNAPS_AT, 0.0, SNAPS_AT).expandTowards(0.0, SNAPS_UP, 0.0),
+				e -> e.isAlive() && drake(e))) {
+				if (best == null || e.distanceToSqr(this) < best.distanceToSqr(this)) {
+					best = e;
+				}
+			}
+			if (best != null) {
+				this.getLookControl().setLookAt(best, 60.0F, 60.0F);
+				this.entityData.set(DATA_BITE, BITE_TICKS);
+				best.hurtServer(level, level.damageSources().mobAttack(this), SNAP);
+				level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.RAVAGER_ATTACK, SoundSource.HOSTILE, 4.0F, 0.5F);
+			}
+		}
+	}
+
 	double lairDistance() {
 		BlockPos l = lair();
 		return Math.sqrt(this.distanceToSqr(l.getX() + 0.5, l.getY(), l.getZ() + 0.5));
@@ -207,7 +294,7 @@ public final class DeepBeast extends Monster {
 
 	/** Whether {@code e} is a rig or a buster it would go for now: always, fed or not, unless it is breaking off. */
 	boolean foe(LivingEntity e) {
-		if (retreating || commanded() || !e.isAlive() || !e.getType().builtInRegistryHolder().is(FOES)) {
+		if (retreating || commanded() || !e.isAlive() || !(e.getType().builtInRegistryHolder().is(FOES) || this.called && !this.let && drake(e))) {
 			return false;
 		}
 		BlockPos l = lair();
@@ -269,6 +356,9 @@ public final class DeepBeast extends Monster {
 			return;
 		}
 		lair();
+		if (this.called && this.isAlive()) {
+			calledTick(level);
+		}
 		LivingEntity target = this.getTarget();
 		// in the water it swims straight at what it hunts, where its legs would only walk the bottom
 		if (target != null && this.isInWater() && !commanded()) {
@@ -390,6 +480,7 @@ public final class DeepBeast extends Monster {
 		long now = level.getGameTime();
 		this.fedUntil = Math.min(Math.max(this.fedUntil, now) + ticks, now + FULL_TICKS);
 		level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.GENERIC_EAT, SoundSource.HOSTILE, 3.0F, 0.5F);
+		ate(ticks);
 		if (friend == null) {
 			return;
 		}
@@ -428,6 +519,7 @@ public final class DeepBeast extends Monster {
 			this.fedUntil = Math.min(Math.max(this.fedUntil, now) + SNACK_TICKS, now + FULL_TICKS);
 			this.friend = player.getUUID();
 			this.friendUntil = now + FRIEND_TICKS;
+			ate(SNACK_TICKS);
 			if (this.getTarget() == player) {
 				this.setTarget(null);
 			}
@@ -463,6 +555,10 @@ public final class DeepBeast extends Monster {
 		super.addAdditionalSaveData(output);
 		output.putLong("FedUntil", this.fedUntil);
 		output.putBoolean("Retreating", this.retreating);
+		if (this.called) {
+			output.putBoolean("Called", true);
+			output.putInt("Eaten", this.eaten);
+		}
 		BlockPos l = lair();
 		output.putInt("LairX", l.getX());
 		output.putInt("LairY", l.getY());
@@ -478,6 +574,10 @@ public final class DeepBeast extends Monster {
 		super.readAdditionalSaveData(input);
 		this.fedUntil = input.getLongOr("FedUntil", 0L);
 		this.retreating = input.getBooleanOr("Retreating", false);
+		this.called = input.getBooleanOr("Called", false);
+		// (one that comes back from a save has nobody left who called it: it's hungry once its night's up)
+		this.let = this.called;
+		this.eaten = input.getIntOr("Eaten", 0);
 		if (input.getInt("LairX").isPresent()) {
 			this.lair = new BlockPos(input.getIntOr("LairX", 0), input.getIntOr("LairY", 0), input.getIntOr("LairZ", 0));
 		}

@@ -44,11 +44,42 @@ final class DarktideEbb {
 	}
 
 	private static boolean thrown(ServerPlayer player, Vec3 way, boolean dashed) {
-		if (!dashed && !CHAINS.containsKey(player.getUUID()) || !DarktidePower.has(player) || !DarktideWeapons.isKatana(player.getMainHandItem())) {
+		boolean trident = DarktideMaelstrom.inMode(player) && player.getMainHandItem().is(net.minecraft.world.item.Items.TRIDENT);
+		boolean katana = DarktideWeapons.isKatana(player.getMainHandItem());
+		if (!dashed && !CHAINS.containsKey(player.getUUID()) || !DarktidePower.has(player) || (!katana && !trident)) {
 			return false;
 		}
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
+		// Deep Stinger: corkscrew drill of dark water when wielding Maelstrom trident or at full Stillness (level 3)
+		boolean deepStinger = dashed && (trident || DarktideStillness.level(player) >= DarktideStillness.MAX_LEVEL);
+		if (deepStinger && DarktidePower.spendFlowQuietly(player, FLOW * 1.5F)) {
+			Vec3 dir = way.normalize();
+			double dist = 11.0;
+			Vec3 from = player.position().add(0.0, player.getBbHeight() * 0.55, 0.0);
+			Vec3 dest = player.position().add(dir.scale(dist));
+			net.minecraft.world.phys.HitResult wall = level.clip(new net.minecraft.world.level.ClipContext(from, dest.add(0.0, 0.5, 0.0),
+				net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, player));
+			if (wall.getType() != net.minecraft.world.phys.HitResult.Type.MISS) {
+				dest = wall.getLocation().subtract(dir.scale(0.8));
+			}
+			float drillDmg = DarktideMoves.weapon(player) * 0.65F;
+			for (LivingEntity foe : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().expandTowards(dest.subtract(player.position())).inflate(1.6),
+				e -> e.isAlive() && !e.isSpectator() && !DarktideMoves.friendly(player, e) && !player.isAlliedTo(e))) {
+				for (int h = 0; h < 3 && foe.isAlive(); h++) {
+					DarktideMoves.hit(player, foe, drillDmg);
+				}
+				foe.setDeltaMovement(dir.scale(0.9).add(0.0, 0.25, 0.0));
+				foe.needsSync = true;
+			}
+			player.teleportTo(dest.x, dest.y, dest.z);
+			MagicFx.beam(level, from, dest.add(0.0, 0.6, 0.0), 0.45F, DarktideLooks.DEEP, 10);
+			MagicFx.ring(level, dest.add(0.0, 0.6, 0.0), dir, 2.0F, DarktideLooks.PALE, 10);
+			DarktideLooks.ink(level, dest.add(0.0, 0.5, 0.0), 20, 0.6);
+			level.playSound(null, dest.x, dest.y, dest.z, SoundEvents.TRIDENT_RIPTIDE_3, SoundSource.PLAYERS, 1.0F, 0.85F);
+			com.jaymospowers.combat.Flourish.note(player, "darktide:deep_stinger", 14);
+			return true;
+		}
 		Chain chain = CHAINS.get(player.getUUID());
 		if (dashed || chain == null || now > chain.until || chain.thrusts >= CHAIN) {
 			CHAINS.remove(player.getUUID());

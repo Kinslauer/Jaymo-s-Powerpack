@@ -116,6 +116,9 @@ public final class GrabPick {
 		if (!player.isAlive() || player.isSpectator() || !FightMode.on(player) || Downed.isDowned(player) || Tripped.tripped(player)) {
 			return;
 		}
+		if (com.jaymospowers.power.arsenal.ArsenalClose.tap(player)) {
+			return;
+		}
 		if (Ripostes.ready(player) && Fists.style(player) != null) {
 			Swing.press(player, direction >= Byte.MIN_VALUE && direction <= Byte.MAX_VALUE ? direction : Strings.NONE);
 			Hold.press(player);

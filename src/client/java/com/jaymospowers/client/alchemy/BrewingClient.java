@@ -160,7 +160,7 @@ public final class BrewingClient {
 		TimingBar.draw(graphics, left, y, BAR_HALF, BAR_HEIGHT, centre, good, perfect, at, border);
 		Component label = Component.translatable(s.game() == BrewQuality.GRIND_GAME ? "hud.jaymospowers.brewing.grind"
 			: "hud.jaymospowers.brewing.stir", s.done() + 1, s.total());
-		graphics.text(minecraft.font, label, cx - minecraft.font.width(label) / 2, y + BAR_HEIGHT + 4, 0xFFFFFFFF, true);
+		graphics.text(minecraft.font, label, cx - minecraft.font.width(label) / 2, y + BAR_HEIGHT + 4, HudStyle.TEXT, true);
 	}
 
 	/** The grade under the name (Masterwork's name in gold), "Distilled", and how finely an ingredient is ground. */

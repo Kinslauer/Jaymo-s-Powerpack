@@ -48,6 +48,11 @@ public final class Comings {
 	/** How long till the next (ticks somebody plays); not there until somebody has been to another planet. */
 	public static final AttachmentType<Integer> DUE = AttachmentRegistry.create(JaymosPowers.id("incursion_due"), b -> b.persistent(Codec.INT));
 
+	/** The next comes this near before it gives itself away to somebody counting the stars ({@link #signs}; ticks). */
+	static final int SIGNS = 3 * DAY;
+	/** Whether the next will be one that nobody sees in time, once that's been settled; not there before. */
+	static final AttachmentType<Boolean> SUDDEN = AttachmentRegistry.create(JaymosPowers.id("incursion_sudden"), b -> b.persistent(Codec.BOOL));
+
 	/** With one falling, how long till a second does (ticks somebody plays); not there when none will. */
 	static final AttachmentType<Integer> SECOND = AttachmentRegistry.create(JaymosPowers.id("incursion_second"), b -> b.persistent(Codec.INT));
 	/** The second comes this long after the first, and up to this much more. */
@@ -97,6 +102,7 @@ public final class Comings {
 		}
 		home.setAttached(OFFERED, true);
 		home.removeAttached(SECOND);
+		home.removeAttached(SUDDEN);
 		home.setAttached(DUE, days(random, Pace.wait(server)));
 		Footprint.reset(server);
 		return "called";
@@ -131,7 +137,8 @@ public final class Comings {
 		}
 		home.setAttached(DUE, days(random, Pace.wait(server)));
 		Footprint.reset(server);
-		boolean sudden = Pace.sudden(server, random);
+		Boolean settled = home.removeAttached(SUDDEN);
+		boolean sudden = settled != null ? settled : Pace.sudden(server, random);
 		int target = comes(server, random);
 		if (target != Incursion.NONE) {
 			home.removeAttached(OFFERED);
@@ -142,6 +149,25 @@ public final class Comings {
 				home.setAttached(SECOND, SECOND_LEAST + random.nextInt(SECOND_MORE));
 			}
 		}
+	}
+
+	/**
+	 * Whether the next is near enough that somebody who counts the stars can tell ({@link #SIGNS}): two lights drawing together. Not for one that
+	 * nobody is to see in time ({@link Pace#sudden}), which is settled here, so what's told beforehand and what comes agree; nor while anything
+	 * holds the next one off.
+	 */
+	static boolean signs(MinecraftServer server) {
+		ServerLevel home = server.overworld();
+		Integer due = home.getAttached(DUE);
+		if (due == null || due > SIGNS || Incursion.falling(server) || ShoreCradle.stayed(server) || LastIncursion.over(server) || !quiet(server)) {
+			return false;
+		}
+		Boolean sudden = home.getAttached(SUDDEN);
+		if (sudden == null) {
+			sudden = Pace.sudden(server, home.getRandom());
+			home.setAttached(SUDDEN, sudden);
+		}
+		return !sudden;
 	}
 
 	/** With one falling: on toward the second, if there's to be one. */

@@ -77,6 +77,8 @@ public final class LongboneRun {
 	}
 
 	private static final Map<UUID, Runner> RUNNERS = new LinkedHashMap<>();
+	/** Whether it's the first time, and no going back through it. */
+	private static boolean fresh;
 	private static @Nullable ServerLevel level;
 	private static List<BlockPos> feet = List.of();
 	private static @Nullable LandPiece last;
@@ -124,6 +126,7 @@ public final class LongboneRun {
 			}
 		}
 		level = here;
+		fresh = !ran(here.getServer());
 		ShoreLand land = ShoreLand.of(ShoreWorld.LONGBONE, here.getSeed());
 		feet = List.of(land.foot(PASSED), land.foot(LAST));
 		last = null;
@@ -207,7 +210,7 @@ public final class LongboneRun {
 					int x = foot.getX() + off[0], z = foot.getZ() + off[1];
 					out.put(who, new BlockPos(x, land.ground(x, z) + 1, z));
 				});
-				LongboneCrew.out(out);
+				LongboneCrew.out(level, out);
 			}
 			case HAUL -> {
 				says(LongboneCrew.Who.WENDLE, "haul");
@@ -290,6 +293,9 @@ public final class LongboneRun {
 			Shakes.send(player, 3.0F);
 		} else if (runner.fate == Fate.SAFE) {
 			level.getServer().overworld().setAttached(RAN, true);
+			if (fresh) {
+				LongboneBook.marks(level.getServer(), List.of(player), LongboneBook.Deed.RAN);
+			}
 			player.sendSystemMessage(line(LongboneCrew.Who.KERREC, "safe"));
 			level.playSound(null, player.blockPosition(), LongboneSounds.THUMP, SoundSource.AMBIENT, 1.0F, 1.2F);
 		} else if (clock % 10 == 0 && crest > player.getZ() - 45.0 && crest < player.getZ() + 20.0) {

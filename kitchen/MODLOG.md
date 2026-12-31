@@ -5620,3 +5620,27 @@ Andy's pick: big schools show as dark patches moving under the water.
 - Boiling water (on a fire, or drawn from a boiled cauldron) and finishing a corpse search now say so as lesson steps
   (`cook.boil`, `body.search`), for Kingdoms' guided first hour.
 - Built; not played.
+
+## 0.10.40 (2026-12-30): UI overhaul step 1: the kit (one HUD look) (#4537)
+
+- `HudStyle` is generated from `tools/ui_style/HudStyle.java.txt` (the same kit as Powers and Kingdoms): warm plates with a bronze line and corner ticks, six colours; or the vanilla tooltip look when the player picks it (`config/jaymospowers-hud-look`, written by Powers; with none it follows the texture look, so Vanilla+ without Powers gets ours).
+- Jacquard 24 title lettering as the `jaymoskitchen:title` font (OFL 1.1).
+- Moved onto the kit: HUD bars, fishing plaque and rope, the perfect-parry gold of the incoming-blow marks (marks unchanged otherwise, Andy 2026-12-30), interact key words.
+- Built; not played.
+
+## 0.10.41 (2026-12-31): UI overhaul step 2: one message line for Vanilla+ (#4546)
+
+- Kitchen's own copy of the one message line (`client/hud/MessageLine`, generated from `tools/ui_style/MessageLine.java.txt`) runs when Jaymo's Powers isn't installed (Vanilla+). Every action-bar line shows as one line low in the middle in the kit. The same source updates in place, warnings take over at once, nothing stacks, and old lines drop. Tip-type lines are dropped for 5 s after a blow. With Powers installed, Powers' copy does all of this and Kitchen's stays off.
+- The carry card uses the kit's frame and fade.
+- Built; not played.
+
+## 0.10.42 (2026-12-31): UI overhaul step 3a: HUD-less play (#4548)
+
+- With Powers, in our HUD style and HUD-less play, Powers' body block shows thirst, warmth (as a word) and soaked, so the thirst drops, bites row, thermometer and wetness glass step aside (Andy's UI overhaul pick l3, 2026-12-30). The heat edges on screen stay.
+- The stomach and HudBars' gauges wait for Glance (Caps Lock, in Powers), or a change, while Powers' HUD-less play is on. Kitchen alone (Vanilla+) is unchanged: nothing waits there.
+- Built; not played.
+
+## 0.10.43 (2026-12-31): UI overhaul step 4a: menus in the kit (#4550)
+
+- On the Reason look, Kitchen's screens take the HUD kit's look, as Powers' do (Andy's UI overhaul picks k1-k4, 2026-12-30): a warm plate with a bronze line and corner brackets, no stripe, the kit's colours, and titles in the title lettering. Charcoal and Vanilla light stay as they are.
+- Built; not played.

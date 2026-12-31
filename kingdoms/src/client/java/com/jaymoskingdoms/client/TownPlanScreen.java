@@ -51,7 +51,7 @@ final class TownPlanScreen extends Screen {
 	/** Steps drawn along one line segment, at most. */
 	static final int MOST_STEPS = 600;
 	/** Colours: ground not yet seen; outside the realm's land; land it may claim (and the one under the mouse). */
-	static final int UNKNOWN = 0xFF2B2520, OUTSIDE = 0x80000000, CLAIMABLE = 0x50FFD54A, CLAIMABLE_HOVER = 0xA0FFD54A;
+	static final int UNKNOWN = 0xFF2B2520, OUTSIDE = 0x80000000, CLAIMABLE = (com.jaymoskingdoms.client.Ui.GOLD & 0xFFFFFF | 0x50000000), CLAIMABLE_HOVER = (com.jaymoskingdoms.client.Ui.GOLD & 0xFFFFFF | 0xA0000000);
 	/** The ground's texture (one at a time: the plan open). */
 	static final Identifier GROUND = Identifier.fromNamespaceAndPath("jaymoskingdoms", "town_plan_ground");
 
@@ -896,7 +896,7 @@ final class TownPlanScreen extends Screen {
 		return switch (kind) {
 			case "built" -> new int[] {0x66D8C8A0, 0xFFE8D8B0};
 			case "ruin" -> new int[] {0x447A5A40, 0xFF8A6A50};
-			case "project" -> new int[] {0x55FFD54A, Ui.GOLD};
+			case "project" -> new int[] {(com.jaymoskingdoms.client.Ui.GOLD & 0xFFFFFF | 0x55000000), Ui.GOLD};
 			case "wall", "gate" -> new int[] {0xAA8A8A8A, 0xFFC0C0C0};
 			default -> new int[] {0x40FFFFFF, 0xFFFFFFFF};
 		};

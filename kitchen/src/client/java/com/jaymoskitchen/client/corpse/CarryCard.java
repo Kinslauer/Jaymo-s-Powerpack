@@ -67,8 +67,9 @@ public final class CarryCard {
 			lines.addAll(font.split(Component.translatable("hint.jaymoskitchen.carry_card." + what + "." + action), WIDTH - 2 * PAD));
 		}
 		int h = PAD + 10 + lines.size() * 9 + PAD - 2;
-		int x = graphics.guiWidth() - WIDTH - MARGIN, y = MARGIN - Math.round((1.0F - fade) * 6);
-		HudStyle.plate(graphics, x, y, WIDTH, h, fade(HudStyle.PLATE, fade), fade(HudStyle.RIM_DIM, fade));
+		int x = graphics.guiWidth() - WIDTH - MARGIN, y = MARGIN - HudStyle.slide(fade);
+		HudStyle.plate(graphics, x, y, WIDTH, h, fade(HudStyle.PLATE, fade), 0);
+		HudStyle.frame(graphics, x, y, WIDTH, h, fade);
 		graphics.fill(x, y, x + WIDTH, y + 1, fade(HudStyle.GOLD, fade));
 		graphics.text(font, Component.translatable("hint.jaymoskitchen.carry_card." + what), x + PAD, y + PAD, fade(HudStyle.GOLD, fade), true);
 		for (int i = 0; i < lines.size(); i++) {

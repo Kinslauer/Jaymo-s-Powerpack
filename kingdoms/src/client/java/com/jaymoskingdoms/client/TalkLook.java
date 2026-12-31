@@ -31,11 +31,11 @@ public final class TalkLook {
 	public static final int TEXT = LIGHT ? 0xFF404040 : 0xFFFFFFFF, NAME = LIGHT ? 0xFF6B4A00 : 0xFFFFD27A,
 		FAINT = LIGHT ? 0xFF707070 : 0xFFA8A8A8;
 	/** The wheel: its disc, rim and inner ring; an arm, and the lit one; the dot in the middle. */
-	public static final int DISC = Ui.NIGHT ? 0xE82C2C2C : VANILLA ? 0xE8C6C6C6 : 0xC0101018, RIM = VANILLA ? 0xFF000000 : 0xFF4A4A52,
+	public static final int DISC = Ui.NIGHT ? 0xE82C2C2C : VANILLA ? 0xE8C6C6C6 : 0xC014100C, RIM = VANILLA ? 0xFF000000 : 0xFF4A4A52,
 		RING = Ui.NIGHT ? 0xFF4A4A4A : VANILLA ? 0xFFFFFFFF : 0x30FFFFFF, ARM = LIGHT ? 0xFF8B8B8B : 0x70FFFFFF,
 		ARM_LIT = LIGHT ? 0xFF404040 : Ui.NIGHT ? 0xFFFFFFFF : Ui.GOLD, ARM_DIM = LIGHT ? 0x608B8B8B : 0x30FFFFFF;
 	/** An option on the Reason look: its plate, rim, lit rim, words, lit words and dimmed words. */
-	private static final int PLATE = 0xC0101018, PLATE_RIM = 0xFF4A4A52, PLATE_TEXT = 0xFFE0E0E0, PLATE_TEXT_DIM = 0x66FFFFFF;
+	private static final int PLATE = 0xC014100C, PLATE_RIM = 0xFF4A4A52, PLATE_TEXT = 0xFFE0E0E0, PLATE_TEXT_DIM = 0x66FFFFFF;
 	/** Text at least this bright (0..255, perceived) is darkened on the vanilla look, as Powers' GreyInk does on our screens. */
 	private static final int BRIGHT = 120;
 

@@ -144,4 +144,56 @@ public final class GrabPickTests {
 			done(helper, player);
 		});
 	}
+	/** (Andy, 2026-12-30) A calm villager is taken up in the arms, combat mode or not, and stays there: it was let go the next tick. */
+	@GameTest(maxTicks = 60)
+	public void aCalmVillagerGoesUpInTheArmsAndStays(final GameTestHelper helper) {
+		final ServerPlayer player = fighter(helper);
+		final Mob villager = foe(helper, EntityTypes.VILLAGER);
+		GrabPick.pick(player, GrabPick.CARRY);
+		helper.runAfterDelay(2, () -> {
+			press(player, GrabPick.Key.DOWN);
+			press(player, GrabPick.Key.UP);
+			GuardTests.check(helper, NeckGrab.body(player) == null, "a villager who isn't fighting shouldn't go by the neck");
+			GuardTests.check(helper, com.jaymospowers.core.Carry.inArms(player) == villager, "the villager should be in the arms, not %s", com.jaymospowers.core.Carry.inArms(player));
+		});
+		helper.runAfterDelay(40, () -> {
+			GuardTests.check(helper, com.jaymospowers.core.Carry.inArms(player) == villager, "and still there after two seconds, not %s", com.jaymospowers.core.Carry.inArms(player));
+			done(helper, player);
+		});
+	}
+
+	/** (Andy, 2026-12-30) The grab takes whoever the crosshair is on, not whoever stands nearest the eyes' line. */
+	@GameTest(maxTicks = 40)
+	public void theGrabTakesWhoTheCrosshairIsOn(final GameTestHelper helper) {
+		final ServerPlayer player = fighter(helper);
+		final Mob ahead = foe(helper, EntityTypes.VILLAGER);
+		final Mob aside = helper.spawn(EntityTypes.VILLAGER, new Vec3(5.0, 1.0, 3.5), EntitySpawnReason.MOB_SUMMONED);
+		aside.setBaby(false);
+		aside.removeFreeWill();
+		GrabPick.pick(player, GrabPick.CARRY);
+		helper.runAfterDelay(2, () -> {
+			com.jaymospowers.mortal.gravitas.GrabAim.sent(player, new com.jaymospowers.mortal.gravitas.GrabAim.Aim(com.jaymospowers.mortal.gravitas.GrabAim.BODY,
+				aside.getId(), net.minecraft.core.BlockPos.ZERO, 0));
+			press(player, GrabPick.Key.DOWN);
+			press(player, GrabPick.Key.UP);
+			GuardTests.check(helper, com.jaymospowers.core.Carry.inArms(player) == aside, "the one under the crosshair should be taken, not %s (ahead: %s)",
+				com.jaymospowers.core.Carry.inArms(player), ahead);
+			done(helper, player);
+		});
+	}
+
+	/** (Andy, 2026-12-30) Somebody who was hit lately is still a foe, and goes by the neck. */
+	@GameTest(maxTicks = 40)
+	public void aVillagerYouStruckGoesByTheNeck(final GameTestHelper helper) {
+		final ServerPlayer player = fighter(helper);
+		final Mob villager = foe(helper, EntityTypes.VILLAGER);
+		GrabPick.pick(player, GrabPick.CARRY);
+		helper.runAfterDelay(2, () -> {
+			player.setLastHurtMob(villager);
+			press(player, GrabPick.Key.DOWN);
+			press(player, GrabPick.Key.UP);
+			GuardTests.check(helper, NeckGrab.body(player) == villager, "one you've been fighting should hang by the neck, not %s", NeckGrab.body(player));
+			done(helper, player);
+		});
+	}
 }
