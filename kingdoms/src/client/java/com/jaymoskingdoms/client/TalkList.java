@@ -79,6 +79,11 @@ public final class TalkList {
 	private TalkList() {
 	}
 
+	/** What the list last showed, and which page of it: something else is up when it changes. */
+	static String showing() {
+		return page + "/" + pageOf;
+	}
+
 	/** One row: its words, its colour (0: plain), whether it opens a list of its own, whether it can't be picked now. */
 	/** One row. {@code weighs}: 1 for a kind reply, -1 for a cruel one, that will be felt ({@link com.jaymoskingdoms.Weighs}). */
 	public record Entry(String label, int accent, boolean opens, boolean dim, int weighs) {

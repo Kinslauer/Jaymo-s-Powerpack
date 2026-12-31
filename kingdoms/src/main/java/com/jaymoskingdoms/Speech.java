@@ -199,6 +199,7 @@ public final class Speech {
 		Component heard = Languages.heard(player, speaker, words);
 		LastWords.heard(speaker, player, heard);
 		LastWords.toYou(speaker, player, heard);
+		Conversations.heard(player, speaker, words);
 		if (ServerPlayNetworking.canSend(player, Said.TYPE)) {
 			ServerPlayNetworking.send(player, new Said(speaker.getId(), heard, color, true));
 		}

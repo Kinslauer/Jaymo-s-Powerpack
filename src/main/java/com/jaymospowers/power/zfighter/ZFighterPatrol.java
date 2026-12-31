@@ -1216,9 +1216,15 @@ public final class ZFighterPatrol {
 		}
 		Cause cause = visit == null ? Cause.NONE : visit.cause();
 		boolean forThem = cause == Cause.RECRUIT && visit.target().filter(player.getUUID()::equals).isPresent();
-		String greet = member != null ? "greet.officer" : forThem ? "greet.recruit" : cause == Cause.PURSUIT ? "greet.pursuit"
-			: ZFighterScouter.powerLevel(player) >= RECRUIT_POWER ? "greet.strong" : "greet";
-		menu(player, man, line(greet, GREET_LINES, man), member);
+		// (Andy, 2026-12-31: "the lines were not accurate") what they're really here on, or the job you're on together
+		Component work = PatrolWork.line(player, man);
+		if (work == null) {
+			String greet = member != null ? "greet.officer" : forThem ? "greet.recruit" : PatrolWork.chasing(man) ? "greet.pursuit"
+				: ZFighterScouter.powerLevel(player) >= RECRUIT_POWER ? "greet.strong" : "greet";
+			// (an officer's asked after their warrants only while they hold one: the last of those lines)
+			work = line(greet, member != null && !PatrolWork.working(player) ? GREET_LINES - 1 : GREET_LINES, man);
+		}
+		menu(player, man, work, member);
 	}
 
 	private static void menu(ServerPlayer player, LivingEntity man, Component words, @Nullable Member member) {

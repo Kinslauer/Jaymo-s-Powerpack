@@ -653,6 +653,9 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 				} else if (payload.speaker() == DialogueCue.Speaker.BROKEN) {
 					// (something pulled them away: the talk ends now, their last words left in view a moment)
 					DialogueCinematic.broken(context.client(), payload.villager());
+				} else if (payload.speaker() == DialogueCue.Speaker.SETTLED) {
+					// (you've had your answer: the talk closes by itself if you leave it be)
+					TalkRest.settled(payload.villager());
 				} else {
 					DialogueCinematic.cue(context.client(), payload.villager(), payload.speaker());
 				}

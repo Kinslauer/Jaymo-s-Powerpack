@@ -108,6 +108,7 @@
 			"com.jaymoskingdoms.TailorTests",
 			"com.jaymoskingdoms.GuildHousesTests",
 			"com.jaymoskingdoms.GuildNameTests",
+			"com.jaymoskingdoms.TalkEndsTests",
 			"com.jaymoskingdoms.colossus.DivineDuelTests"
 		]
 	},

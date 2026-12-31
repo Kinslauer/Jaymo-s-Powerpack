@@ -93,8 +93,10 @@ final class Menus {
 	static void open(ServerPlayer player, LivingEntity speaker, List<Choice> choices) {
 		List<Consumer<ServerPlayer>> actions = new ArrayList<>();
 		for (Choice c : choices) {
-			actions.add(c.enabled() ? c.action() : p -> {
-			});
+			Consumer<ServerPlayer> act = c.enabled() ? c.action() : p -> {
+			};
+			// (a goodbye is the end of the whole talk: TalkEnds)
+			actions.add(TalkEnds.goodbye(c.label()) ? act.andThen(p -> Conversations.leaves(p, speaker)) : act);
 		}
 		OPEN.put(player.getUUID(), new Open(speaker.getId(), actions));
 	}

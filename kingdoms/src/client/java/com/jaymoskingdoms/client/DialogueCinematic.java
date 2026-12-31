@@ -380,6 +380,7 @@ public final class DialogueCinematic {
 		}
 		if (speaker == Speaker.PLAYER) {
 			// the player's line gets its moment on camera; a reply sent the same tick waits for it
+			TalkRest.clear();
 			DialogueCinematic.speaker = speaker;
 			pending = null;
 			holdUntil = ticks + PLAYER_HOLD;
@@ -399,6 +400,7 @@ public final class DialogueCinematic {
 	}
 
 	private static void stop(Minecraft minecraft, boolean tell) {
+		TalkRest.clear();
 		openTrade = null;
 		Component linger = lastShown != null ? lastShown : theirLast;
 		if (running && tell && villager >= 0 && linger != null) {
@@ -1195,6 +1197,7 @@ public final class DialogueCinematic {
 			}
 			if (running) {
 				react(minecraft);
+				TalkRest.tick(minecraft, villager, answersUp());
 			}
 		}
 		bars += ((running ? 1.0F : 0.0F) - bars) * BAR_EASE;

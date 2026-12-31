@@ -53,7 +53,7 @@ public final class ZFighterNpcs {
 	}
 
 	private static final boolean MCA = FabricLoader.getInstance().isModLoaded("mca");
-	private static @Nullable Method SPAWN, ASK;
+	private static @Nullable Method SPAWN, ASK, SETTLED;
 
 	static {
 		if (MCA && FabricLoader.getInstance().isModLoaded("jaymoskingdoms")) {
@@ -64,6 +64,13 @@ public final class ZFighterNpcs {
 			} catch (ReflectiveOperationException | LinkageError e) {
 				SPAWN = null;
 				ASK = null;
+			}
+			try {
+				Class<?> folk = Class.forName("com.jaymoskingdoms.ZFighterFolk");
+				SETTLED = folk.getMethod("settled", ServerPlayer.class, LivingEntity.class);
+			} catch (ReflectiveOperationException | LinkageError e) {
+				// (an older Kingdoms: its talks don't close by themselves)
+				SETTLED = null;
 			}
 		}
 	}
@@ -297,6 +304,19 @@ public final class ZFighterNpcs {
 		return com.jaymospowers.power.zfighter.solmere.SolmereTesters.visits(player, npc) || com.jaymospowers.power.zfighter.solmere.SolmereCampaign.visits(player, npc);
 	}
 
+	/**
+	 * Called by Kingdoms (reflection): what {@code npc} says as {@code player} turns to them, when they came along together (a partner in
+	 * the Patrol, one of your two); null for anyone else, who opens with their part's own line.
+	 */
+	public static @Nullable Component opening(ServerPlayer player, LivingEntity npc) {
+		return ZFighterPatrol.patrolman(npc) ? PatrolWork.opening(player, npc) : null;
+	}
+
+	/** Called by Kingdoms (reflection): whether {@code npc} is out with {@code player}, and so never has somewhere else to be. */
+	public static boolean with(ServerPlayer player, LivingEntity npc) {
+		return ZFighterPatrol.patrolman(npc) && PatrolWork.with(player, npc);
+	}
+
 	/** (0.19.33) Whether the talk screen is there (Kingdoms and MCA), so a choice can be put to a player. */
 	public static boolean canAsk() {
 		return ASK != null;
@@ -313,6 +333,10 @@ public final class ZFighterNpcs {
 	/** Whose answer is being acted on right now, and whether it was one of {@link #BACK}. */
 	private static @Nullable ServerPlayer answering;
 	private static boolean turnedBack;
+	/** An answer with nothing to ask after it, on its way to being said over the options it goes back to ({@link #goesOn}). */
+	private static @Nullable Component carried;
+	/** Something was put to the player since {@link #carried} was set. */
+	private static boolean asked;
 
 	/**
 	 * Whether {@code options} are ones {@code player} has just turned back to: nothing is said over them again (Andy: "it should
@@ -355,11 +379,36 @@ public final class ZFighterNpcs {
 	}
 
 	/**
-	 * {@code npc} says {@code words}, with these answers and a farewell; only the answers, if the player turned back to them
-	 * ({@link #seenBefore}). Without the talk screen, the words go to chat.
+	 * Andy (2026-12-31): "they should flow and end organically". An answer that only leads back to what else can be asked doesn't stop to
+	 * have you say so: {@code words} are said over those options themselves ({@code back} puts them up). False when it put nothing up.
+	 */
+	private static boolean goesOn(ServerPlayer player, Option back, Component words) {
+		carried = words;
+		asked = false;
+		try {
+			pick(player, back);
+			return asked;
+		} finally {
+			carried = null;
+		}
+	}
+
+	/**
+	 * {@code npc} says {@code words}, with these answers and a farewell, which ends the talk (Kingdoms has that); only the answers, if the player turned back
+	 * to them ({@link #seenBefore}). Without the talk screen, the words go to chat.
 	 */
 	public static void ask(ServerPlayer player, LivingEntity npc, Component words, List<Option> options) {
-		if (seenBefore(player, npc, options)) {
+		if (ASK != null && answering == player && carried == null && options.size() == 1 && options.getFirst().enabled() && BACK.contains(key(options.getFirst()))
+			&& goesOn(player, options.getFirst(), words)) {
+			return;
+		}
+		boolean seen = seenBefore(player, npc, options);
+		Component answer = answering == player ? carried : null;
+		if (answer != null) {
+			carried = null;
+			asked = true;
+			words = seen ? answer : Component.empty().append(answer).append("\n").append(words);
+		} else if (seen) {
 			words = Component.empty();
 		}
 		List<Option> all = new ArrayList<>(options);
@@ -384,6 +433,10 @@ public final class ZFighterNpcs {
 		};
 		try {
 			ASK.invoke(null, player, npc, words, labels, enabled, pick);
+			if (answer != null && SETTLED != null) {
+				// (you've had your answer: the options are up in case there's more, and the talk closes by itself if there isn't)
+				SETTLED.invoke(null, player, npc);
+			}
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			player.sendSystemMessage(Component.translatable("talk.jaymospowers.zfighter.says", npc.getDisplayName(), words));
 		}

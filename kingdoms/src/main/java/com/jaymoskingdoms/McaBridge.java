@@ -2359,7 +2359,11 @@ final class McaBridge {
 		if (kind == null || main == null) {
 			return false;
 		}
-		Component line = Component.translatable("dialogue.chat.jaymoskingdoms.zfighter_opening." + kind + "." + villager.getRandom().nextInt(ZFIGHTER_OPENINGS));
+		// (one who came along with you turns to you as that: your partner in the Patrol never tells you it's "patrol business")
+		Component line = PowersCompat.zfighterOpening(player, villager);
+		if (line == null) {
+			line = Component.translatable("dialogue.chat.jaymoskingdoms.zfighter_opening." + kind + "." + villager.getRandom().nextInt(ZFIGHTER_OPENINGS));
+		}
 		met(villager, player);
 		Introductions.learn(player, villager);
 		openOn(villager, player, line);

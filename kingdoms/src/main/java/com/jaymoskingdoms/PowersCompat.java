@@ -6868,6 +6868,61 @@ public final class PowersCompat {
 		}
 	}
 
+	/** Powers' {@code ZFighterNpcs.opening} and {@code with}. */
+	private static java.lang.invoke.@Nullable MethodHandle zfighterOpening, zfighterWith;
+	private static boolean lookedForZFighterWith;
+
+	private static void lookForZFighterWith() {
+		if (lookedForZFighterWith) {
+			return;
+		}
+		lookedForZFighterWith = true;
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Class<?> npcs = Class.forName("com.jaymospowers.power.zfighter.ZFighterNpcs");
+			java.lang.invoke.MethodHandles.Lookup lookup = java.lang.invoke.MethodHandles.publicLookup();
+			zfighterOpening = lookup.findStatic(npcs, "opening",
+				java.lang.invoke.MethodType.methodType(net.minecraft.network.chat.Component.class, net.minecraft.server.level.ServerPlayer.class, LivingEntity.class));
+			zfighterWith = lookup.findStatic(npcs, "with",
+				java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.server.level.ServerPlayer.class, LivingEntity.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find who's out with whom in Jaymo's Powers (older Powers?)", e);
+		}
+	}
+
+	/** What {@code speaker} says as {@code player} turns to them, if they came along together (a partner in the Patrol); else null. */
+	public static net.minecraft.network.chat.@Nullable Component zfighterOpening(net.minecraft.server.level.ServerPlayer player, LivingEntity speaker) {
+		lookForZFighterWith();
+		if (zfighterOpening == null) {
+			return null;
+		}
+		try {
+			return (net.minecraft.network.chat.Component)zfighterOpening.invoke(player, speaker);
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't ask how {} opens", speaker.getName().getString(), e);
+			return null;
+		}
+	}
+
+	/** Whether {@code speaker} is out with {@code player} (their partner in the Patrol, or one of their two). False without Powers. */
+	public static boolean zfighterWith(net.minecraft.server.level.ServerPlayer player, LivingEntity speaker) {
+		if (!ZFighterFolk.is(speaker)) {
+			return false;
+		}
+		lookForZFighterWith();
+		if (zfighterWith == null) {
+			return false;
+		}
+		try {
+			return (boolean)zfighterWith.invoke(player, speaker);
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't ask who {} is with", speaker.getName().getString(), e);
+			return false;
+		}
+	}
+
 	// ---- (0.7.342) Will (Will) --------------------------------------------------------------------------------------
 
 	/** Powers' {@code Downed.knockOut} and {@code ZFighterScouter.powerLevel}. */
