@@ -2117,3 +2117,27 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-31 sky-watchers-8-somebodys-looking-back: Merge sky-watchers-1-finish-the-open-prs or branch from claude/sky-watchers-callers if it compiles.
 - 2026-12-31 sky-watchers-8-somebodys-looking-back: Use existing FallingFolk and SkyDoubles data instead of creating a new double type.
 - 2026-12-31 sky-watchers-8-somebodys-looking-back: Install the observatory's telescope from sky-watchers-2-instruments to complete the big build.
+- 2026-12-31 graver-quests-1-finish-the-open-prs: The Lantern That Went Out is fixed with four specific faults resolved.
+- 2026-12-31 graver-quests-1-finish-the-open-prs: Four pull requests are merged in sequence to propagate the fixes.
+- 2026-12-31 graver-quests-1-finish-the-open-prs: The well, wolf, and Last Lantern remain to be filmed and checked.
+- 2026-12-31 graver-quests-2-the-night-bell: A first version of the bell was written but lost since it was never pushed.
+- 2026-12-31 graver-quests-2-the-night-bell: Nothing of the raid was finished and the rope remains out of reach.
+- 2026-12-31 graver-quests-2-the-night-bell: The tale's hold step is a defend step with eve and after steps surrounding it.
+- 2026-12-31 graver-quests-3-knocks-marks-and-days: #4541 gained the `knock` and `door` moves plus Lantern's day steps.
+- 2026-12-31 graver-quests-3-knocks-marks-and-days: The task needs [[Inbox/graver-quests-1-finish-the-open-prs]] to split well in three.
+- 2026-12-31 graver-quests-3-knocks-marks-and-days: Claude's own build is stopped, leaving nobody else on this work.
+- 2026-12-31 graver-quests-4-the-other-watches: Andy selected "Every tale with a night watch" for the player to experience.
+- 2026-12-31 graver-quests-4-the-other-watches: The build is stopped because Claude handed over the work to Andy.
+- 2026-12-31 graver-quests-4-the-other-watches: Twenty-one specific tales are queued, starting with those containing "vigil" moves.
+- 2026-12-31 graver-quests-5-light-and-rooms: Use existing furniture and blocks to avoid over-detailed models fighting Sodium.
+- 2026-12-31 graver-quests-5-light-and-rooms: Place warm lamps, hearths, and windows by hand in new homes, shops, and tale rooms.
+- 2026-12-31 graver-quests-5-light-and-rooms: Start with the Marlow house and Garth's steading as the pattern for new builds.
+- 2026-12-31 graver-quests-6-small-errands: The 22 small errands are defined by specific names like `a_clock_above_the_door` and `the_cod_clause`.
+- 2026-12-31 graver-quests-6-small-errands: Andy decided to give about half of them something to lose while keeping the funny ones.
+- 2026-12-31 graver-quests-6-small-errands: Claude's own build is stopped, leaving nobody else on the task until the 11 are picked.
+- 2026-12-31 reef-king-finish: Merge commits #4566, #4569, and #4569 are ready to finish five ideas.
+- 2026-12-31 reef-king-finish: Build the remaining five ideas: the spire, symbiote hunters, giant, headless giant, and waking inside the black.
+- 2026-12-31 reef-king-finish: Leave the PR field empty until the final merge closes the card.
+- 2026-12-31 uncharted-space-build: Sixteen space ideas for a fourth galaxy behind a storm are wanted but nothing is built yet.
+- 2026-12-31 uncharted-space-build: The plan lives in Picklists/Unknown-Regions-Plan.md with an order to build the way in first.
+- 2026-12-31 uncharted-space-build: The Reef King half remains its own card, blocked by the separate [[reef-king-finish]] task.
