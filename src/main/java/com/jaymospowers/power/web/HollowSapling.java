@@ -130,7 +130,7 @@ public final class HollowSapling extends VegetationBlock {
 
 	@Override
 	protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
-		return state.is(BlockTags.DIRT) || state.is(BlockTags.SUBSTRATE);
+		return state.is(BlockTags.DIRT) || state.is(BlockTags.SUBSTRATE_OVERWORLD);
 	}
 
 	@Override
