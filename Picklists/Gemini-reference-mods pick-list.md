@@ -149,6 +149,6 @@ The blossom folk already speak of theirs only by what to do about them.
 ## Left out
 
 - The other four mods belong to other people, who haven’t said we can use them. Feudal Chronicles even has music from Ghost of Tsushima and Sekiro in it.
-- Everything from Ascendant. The moves I liked are ones you already have, and the rest are copies of Gojo, Wolverine, Hulk, Iron Man and Spider-Man.
+- Everything from Ascendant. The moves I liked are ones you already have, and many of the rest copy Gojo, Wolverine, Hulk, Iron Man and Spider-Man.
 - Trading powers or picking one from a list. In Reason they’re woken or inherited.
 - Feudal Chronicles’ new look for all of Minecraft, and its whole land of the dead. You have the pale grove.
