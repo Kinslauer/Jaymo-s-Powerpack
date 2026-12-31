@@ -202,24 +202,19 @@ Anything timed in milliseconds instead of ticks (TaCZ's guns are) runs twice as 
 
 ## On the Steam Deck
 
-Andy says films can be recorded there too (2026-12-31). **Nobody has done it yet, and nothing below has been tried.** I only looked at the Deck over ssh; how to get in is in [[Deck server handoff]].
+**Working as of 2026-12-31.** `farwatch-film` is copied to `/home/deck/farwatch-film` (~4.9 GB, skipping old videos/logs/teaser) and ported to Linux + AMD VAAPI:
 
-What's there: 14 GB of memory (9 GB free when I looked, no server running), ffmpeg, python3 and git, and the Prism launcher as a Flatpak. No `java` on the path. **Only 20 GB of disk was free, 98% full**; the film copy alone is 5.6 GB, so check first and ask Andy before clearing anything.
-
-**Never film while the server runs**: both want most of the memory. Ask Andy before stopping the server.
-
-What has to change, because the tool was written for Windows:
-
-| File | Tied to Windows by |
-|---|---|
-| `rig/launch.py` | the Prism path, `java.exe`, `;` between libraries (Linux wants `:`), the `windows` native libraries, and the memory and running-build checks (`windll`, `powershell`, `tasklist`) |
-| `rig/src/rig/Rig.java` | records with `h264_nvenc`, which needs an NVIDIA card. The Deck's is AMD: try `h264_vaapi`, or `libx264`, which needs no card but slows the game. Then run `build.sh` |
-| `rig/cls.sh`, `rig/build.sh` | paths, `;` between libraries, the compiler's folder. Needs JDK 25 |
-| `go.sh`, `join.sh`, `take.sh`, `turn.sh`, `sheet.sh`, `env.sh` | `/c/Users/toopo/...` paths |
-
-Copy over `rig/`, `retaking/`, `LESSONS.md` and `game/` (mods, config, `saves/film1`, shaders, options). Copy it by network or drive, **never through the repo**. Get Minecraft's own files from Prism on the Deck. If something has to be downloaded, ask Andy.
-
-Try it in this order: the game starts and joins `film1`; one still; ten seconds of film without shaders; then with them. If shaders are too slow, use a lower `/tick rate` and speed the film up by the same amount: rate 5 played at 4x is still real speed. Write down here what worked.
+- **Java & Prism:** `/home/deck/jaymos-server/jdk/bin/java` (Temurin 25.0.4.1) and Prism Flatpak at `/home/deck/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher` (already had all 26.3 / LWJGL 3.4.3 / Fabric 0.20.1 Linux libraries, zero downloads needed).
+- **Video encoding (`Rig.java`):** `-vaapi_device /dev/dri/renderD128 -vf format=nv12,hwupload -c:v h264_vaapi -qp 20` works cleanly on the Deck's AMD APU with zero errors.
+- **Ported files:** `env.sh`, `rig/launch.py` (reads `/proc/meminfo`, checks `ps -eo args` for `org.gradle.appname`, `llama-server`, and `fabric-server-launch`), `rig/build.sh`, `rig/cls.sh`, `rig/go.sh` (`4608M` heap), `rig/join.sh`, `rig/turn.sh`, `rig/sheet.sh`.
+- **Measured performance (`film1`, 1280×720):**
+  - **Without shaders (`java Shade off`):** 10–28 FPS raw depending on mob count (`web1` hit 20.6 real FPS -> 41 FPS effective at `/tick rate 10` played at 2x; `web5` cleanly ran a full 7-shot Web Slinger → Symbiote fight in `take-web.sh` / `FightWeb.java`).
+  - **With Complementary Unbound shaders:** 4–5 FPS raw (~3.8 real FPS); use `/tick rate 4` (5x) or `/tick rate 3` (6.67x) for smooth final shaded takes.
+- **Watch out for:**
+  - **Never film while the server runs**: `launch.py` blocks on `fabric-server-launch`. Ask Andy before stopping the server.
+  - **Disk space:** ~14 GB free on `/home` after the copy; delete raw un-sped rehearsal `.mp4`s between takes.
+  - **Kingdoms captive shackles:** if the player ever gets downed by hostiles during a test, `StoryHard` shackles them to a camp stake and teleports them back when they leave (`StoryHard.free(player, "film")` in `WebDress.java` clears it).
+  - **Symbiote mid-fight bond:** set `WebMeeting.SEEN = true` and `WebSymbioteBond.setDormant(me, 0)` before maxing bond, and wait >10 ticks (`ARMOR_TOGGLE_GAP`) between `WebSymbiote.use(me, 1)` calls so Living Armor + tendrils come up cleanly without triggering the black-screen meeting cutscene.
 
 `turn.sh` only knows about its own computer. The PC and the Deck can each run one game at the same time, but keep to one king per agent.
 

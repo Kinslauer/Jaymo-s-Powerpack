@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-31 12:28). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-31 12:45). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4578 the rest of the powers' moves can go on the skill bar (Powers, Kingdoms, 2026-12-31)
 - [ ] #4577 The Reef King can't be saved by a totem (Powers, 2026-12-31)
 - [ ] #4574 The server no longer stops to wait for land that isn't made yet (Kingdoms, 2026-12-31)
 - [ ] #4572 hails: middle mouse holds someone till you let them go (Powers, Kingdoms, 2026-12-31)
@@ -83,8 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4500 Wreaths: a copy of yourself (Powers, Kingdoms, 2026-12-30)
 - [ ] #4499 Fires: kindling, and torches from a stick (Powers, 2026-12-30)
 - [ ] #4498 Wreaths: fighting ships in deep space (Powers, Kingdoms, 2026-12-30)
-- [ ] #4497 Web shooters: four more shapes, each in any dye (Powers, 2026-12-30)
-- …and 1678 older ones.
+- …and 1679 older ones.
 
 ## Health
 
