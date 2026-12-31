@@ -2397,7 +2397,8 @@ public final class Carry {
 		int brawn = Math.min(BRAWN_THROW_MAX, KitchenCompat.brawn(thrower));
 		// how heavy it is: a person goes a few blocks, a cricket far
 		double scale = ThrowWeight.throwScale(thrown);
-		double fast = speed * scale * (1.0 + BRAWN_THROW * brawn);
+		// (on the heavy ground of the joined land it goes less far by as much as it's heavier)
+		double fast = speed * scale * (1.0 + BRAWN_THROW * brawn) / Math.sqrt(com.jaymospowers.power.zfighter.pangaea.PangaeaRules.weight(thrower));
 		if (SolmereArms.strong(thrower)) {
 			fast *= STRONG_THROW;
 		} else if (com.jaymospowers.power.zfighter.solmere.SolmereCameDown.taught(thrower)) {
