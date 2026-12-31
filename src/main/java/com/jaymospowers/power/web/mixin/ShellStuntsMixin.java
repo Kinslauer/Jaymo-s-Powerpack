@@ -24,7 +24,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class ShellStuntsMixin {
 	@Inject(method = "randomTick", at = @At("HEAD"), cancellable = true)
 	private void jaymospowers$noSun(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, CallbackInfo ci) {
-		if (BlackShell.stunts(level)) {
+		if (BlackShell.stunts(level, pos)) {
 			ci.cancel();
 		}
 	}

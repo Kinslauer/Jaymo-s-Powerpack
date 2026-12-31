@@ -32689,3 +32689,21 @@ Ask townsfolk about the Unmarked and confront the Gatekeeper with the name a cap
 
 - On the Reason look, Kingdoms' screens take the HUD kit's look, as Powers' do (Andy's UI overhaul picks k1-k4, 2026-12-30): a warm plate with a bronze line and corner brackets, no stripe, the kit's colours, and titles in the title lettering. Charcoal and Vanilla light stay as they are. The talk box, hail prompts and wheels lost their cold blue-black for the kit's warm one.
 - Built; not played.
+
+## 0.27.93 (2026-12-31): pieces of a falling world broken late come down on the land (#4554)
+
+- **Wreckage** (Andy's Pangaea picks, 2026-12-31): when the world falling on the Overworld is broken once it fills the sky, pieces of it come down 28 to 110 blocks from somebody for a minute and a half. Each is seen coming, and leaves a crater, a quake and fires; towns it hits are put back up in time. Broken as it touches, one comes about every six seconds and the odd one is catastrophic; broken eight minutes out, about one every eighteen.
+- Off with the disaster damage rule (they still land, but dig nothing), and `/kingdom disaster clear` stops it. `disasters.Wreckage`, called by Jaymo's Powers. Built; not played.
+
+## 0.27.94 (2026-12-31): UI overhaul step 4b: the Character page on one page (#4556)
+
+- The Character page's top now shows your character level with its own bar: the skill nearest its next level, which its hover box names. With every skill at its top the bar is full.
+- Your career moved up beside your heritage and class under your name, out of the Record panel.
+- Built; not played.
+
+## 0.27.95 (2026-12-31): Storm harpoon - it holds a drake on a line while the lightning runs through it (#4553)
+
+- **Storm Harpoon**: a harpoon, a lightning rod and an amethyst shard. Thrown into anything big, it lodges, and eight shocks run down the line and through it. Its line holds whatever it's in, a Reef drake too: it can't climb away, and four shocks lock its wings. Lightning jumps between wet bodies, so bring one down over water.
+- Spent, it comes away a plain harpoon. One that hits nothing keeps its lightning. Anybody can throw it: it needs no whaler's skill.
+- `Harpoon` (`STORM`, `#shock`), `HarpoonItem`, `Whaling#STORM_HARPOON_ITEM`.
+- Built, with a game test; not played.

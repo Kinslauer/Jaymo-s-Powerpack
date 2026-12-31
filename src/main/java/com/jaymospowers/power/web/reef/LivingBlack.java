@@ -19,7 +19,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * A pool of the living black (Andy's pick, 2026-12-29): it looks like water in the dark, and it takes hold of whoever steps in. It
  * drags at them and bites ({@link #BITE}) until they pull themselves out; a thing dropped in is gone. It can't bear fire: somebody
- * burning goes straight through it, and it shrinks from them. What belongs to the Reef, and whoever wears the black, walks in it freely.
+ * burning goes straight through it, and it shrinks from them. What belongs to the Reef, whoever wears the black, and
+ * whoever has the white's light round them, walks in it freely.
  */
 public final class LivingBlack extends Block {
 	// ---- tuning ----
@@ -43,7 +44,7 @@ public final class LivingBlack extends Block {
 			}
 			return;
 		}
-		if (!(entity instanceof LivingEntity body) || entity.isSpectator() || ReefWorld.belongs(entity)) {
+		if (!(entity instanceof LivingEntity body) || entity.isSpectator() || ReefWorld.belongs(entity) || com.jaymospowers.power.web.WhiteCapsule.on(entity)) {
 			return;
 		}
 		if (entity.isOnFire()) {
