@@ -1,3 +1,0 @@
-# pieces of a falling world broken late come down on the land
-- **Wreckage** (Andy's Pangaea picks, 2026-12-31): when the world falling on the Overworld is broken once it fills the sky, pieces of it come down 28 to 110 blocks from somebody for a minute and a half. Each is seen coming, and leaves a crater, a quake and fires; towns it hits are put back up in time. Broken as it touches, one comes about every six seconds and the odd one is catastrophic; broken eight minutes out, about one every eighteen.
-- Off with the disaster damage rule (they still land, but dig nothing), and `/kingdom disaster clear` stops it. `disasters.Wreckage`, called by Jaymo's Powers. Built; not played.

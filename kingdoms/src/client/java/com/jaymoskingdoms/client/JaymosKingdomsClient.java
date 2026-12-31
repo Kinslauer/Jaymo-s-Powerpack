@@ -272,6 +272,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		CompanionsScreen.register();
 		// 0.5.50: the traveller's journal on M
 		JournalClient.register();
+		// toasts and the life aim's page wait for the first steps after joining, and for any film's end
+		FirstSteps.register();
 		AimPageClient.register();
 		// (village mods 5) what the town is doing, on a book page
 		TownDoingsClient.register();
