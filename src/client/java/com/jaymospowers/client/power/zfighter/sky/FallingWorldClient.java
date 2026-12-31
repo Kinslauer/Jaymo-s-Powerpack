@@ -93,7 +93,10 @@ public final class FallingWorldClient {
 	}
 
 	static void init() {
-		ClientPlayNetworking.registerGlobalReceiver(Incursion.Sync.TYPE, (payload, ctx) -> Incursion.seen(payload.states(), payload.lost(), payload.out()));
+		ClientPlayNetworking.registerGlobalReceiver(Incursion.Sync.TYPE, (payload, ctx) -> {
+			Incursion.seen(payload.states(), payload.lost(), payload.out());
+			SpaceFlight.joined(payload.joined());
+		});
 		ClientPlayNetworking.registerGlobalReceiver(PangaeaSky.Over.TYPE, (payload, ctx) -> PangaeaSky.seen(payload));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> PangaeaSky.forget());
 		ClientPlayNetworking.registerGlobalReceiver(Endings.Over.TYPE, (payload, ctx) -> {
@@ -105,6 +108,7 @@ public final class FallingWorldClient {
 		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, minecraft) -> {
 			Incursion.seen(List.of(), 0, 0);
+			SpaceFlight.joined(false);
 			over = List.of();
 			Upfall.unseen();
 		});
