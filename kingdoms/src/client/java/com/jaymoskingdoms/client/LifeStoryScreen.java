@@ -881,7 +881,7 @@ final class LifeStoryScreen extends Screen {
 	private static void cycleLook(int step) {
 		Heritage.Kind kind = heritage();
 		if (kind != null) {
-			draft.look = Math.floorMod(lookIndex() + step, HeritageVariants.of(kind).size() + 1);
+			draft.look = Math.floorMod(lookIndex() + step, HeritageVariants.looks(kind) + 1);
 		}
 	}
 
@@ -910,7 +910,7 @@ final class LifeStoryScreen extends Screen {
 			}
 		}
 		if (allowed.isEmpty()) {
-			for (int i = 0; i <= HeritageVariants.of(kind).size(); i++) {
+			for (int i = 0; i <= HeritageVariants.looks(kind); i++) {
 				allowed.add(i);
 			}
 		}
@@ -1540,7 +1540,7 @@ final class LifeStoryScreen extends Screen {
 		draft.heritage = -1;
 		draft.cls = -1;
 		Heritage.Kind kind = heritage();
-		draft.look = kind == null ? -1 : random.nextInt(HeritageVariants.of(kind).size() + 1);
+		draft.look = kind == null ? -1 : random.nextInt(HeritageVariants.looks(kind) + 1);
 		Classes.PlayerClass cls = youthClass();
 		draft.option = cls == null || cls.options.isEmpty() ? -1 : random.nextInt(cls.options.size());
 		settle();
@@ -2152,7 +2152,7 @@ final class LifeStoryScreen extends Screen {
 			this.look.visible = s.summary() && !draft.explicit && kind != null && !vile();
 			if (kind != null) {
 				this.look.setMessage(Component.translatable("gui.jaymoskingdoms.heritage.variant", HeritageVariants.title(kind, lookIndex()),
-					lookIndex() + 1, HeritageVariants.of(kind).size() + 1));
+					lookIndex() + 1, HeritageVariants.looks(kind) + 1));
 			}
 		}
 		Heritage.Kind kind = heritage();
@@ -3289,7 +3289,7 @@ final class LifeStoryScreen extends Screen {
 		}
 		Heritage.Kind kind = heritage();
 		if (kind != null) {
-			draft.look = Math.clamp(draft.look, 0, HeritageVariants.of(kind).size());
+			draft.look = Math.clamp(draft.look, 0, HeritageVariants.looks(kind));
 		}
 		Classes.PlayerClass cls = youthClass();
 		draft.option = cls == null || cls.options.isEmpty() ? -1 : Math.clamp(draft.option, 0, cls.options.size() - 1);
@@ -4167,7 +4167,7 @@ final class LifeStoryScreen extends Screen {
 			// another blood shows a stranger of it (a look drawn at random each time the road is shown)
 			if (road != null && road.makes() != null) {
 				if (this.strangerLook < 0) {
-					this.strangerLook = player.getRandom().nextInt(HeritageVariants.of(road.makes()).size() + 1);
+					this.strangerLook = player.getRandom().nextInt(HeritageVariants.looks(road.makes()) + 1);
 				}
 				int gender = LifeStory.FEMALE.equals(player.getAttached(LifeStory.GENDER)) ? 1 : 0;
 				StoryFigure.draw(graphics, player, road.makes(), this.strangerLook, scenes, icon, x0, y0, x1, y1, gender);

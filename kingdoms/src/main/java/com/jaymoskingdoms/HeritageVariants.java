@@ -203,9 +203,11 @@ public final class HeritageVariants {
 		// ---- (0.7.262, Andy's NOEA picks) Divine-born: the starlit and the feathered
 		STARLIT(Heritage.Kind.DIVINE, 0xCFE0FF, 0.3F, Land.HIGH, null, null, Trait.add(Attributes.LUCK, 1.0)),
 		SERAPHIC(Heritage.Kind.DIVINE, 0xFFF4DC, 0.35F, Land.NONE, null, null, Trait.add(Attributes.SAFE_FALL_DISTANCE, 2.0)),
-		// ---- Bio-built: brass-bound and pearly
+		// ---- Bio-built: the four designs after Seamed
 		BRASSBOUND(Heritage.Kind.BIOBUILT, 0xC0865A, 0.3F, Land.NONE, null, null, Trait.add(Attributes.ARMOR, 1.5)),
 		OPALINE(Heritage.Kind.BIOBUILT, 0xD8E4E0, 0.35F, Land.NONE, null, null, Trait.share(Attributes.MOVEMENT_SPEED, 0.03)),
+		HEARTHWOVEN(Heritage.Kind.BIOBUILT, 0, 0, Land.NONE, null, null),
+		DREADPLATE(Heritage.Kind.BIOBUILT, 0x394458, 0.35F, Land.NONE, null, null, Trait.add(Attributes.ARMOR, 1.5)),
 		// ---- Rubber-folk: candy-striped and berry-glossed (over the pink every one of them wears)
 		CANDYSTRIPE(Heritage.Kind.RUBBERFOLK, 0xFFD0DC, 0.35F, Land.PLAINS, null, null, Trait.share(Attributes.MOVEMENT_SPEED, 0.03)),
 		BERRYGLOSS(Heritage.Kind.RUBBERFOLK, 0xB04C88, 0.45F, Land.SWAMP, null, null, Trait.share(Attributes.ATTACK_DAMAGE, 0.04)),
@@ -336,6 +338,25 @@ public final class HeritageVariants {
 		return out;
 	}
 
+	/**
+	 * Whether a person can be born to {@code v} or pick it. Dreadplate is only ever built, in the ruined future: nobody is born one.
+	 * Such looks come last in their heritage's list, so the looks that can be picked are {@link #of} up to {@link #looks}.
+	 */
+	public static boolean born(Variant v) {
+		return v != Variant.DREADPLATE;
+	}
+
+	/** How many of {@code kind}'s looks past its first a person can pick or be born to (look numbers 1 to this). */
+	public static int looks(Heritage.Kind kind) {
+		int n = 0;
+		for (Variant v : of(kind)) {
+			if (born(v)) {
+				n++;
+			}
+		}
+		return n;
+	}
+
 	/** {@code kind}'s look number {@code index} (0: the first, High Elf for elves and null otherwise), or null past its last. */
 	public static @Nullable Variant at(Heritage.Kind kind, int index) {
 		if (index == 0 && kind == Heritage.Kind.ELVEN) {
@@ -374,6 +395,9 @@ public final class HeritageVariants {
 		}
 		entity.setAttached(VARIANT, v == null ? BASE : v.key());
 		traits(entity);
+		if (entity instanceof ServerPlayer player && Heritage.is(player, Heritage.Kind.BIOBUILT)) {
+			BioBuilt.attributes(player, Heritage.Kind.BIOBUILT);
+		}
 		// (0.7.490) and the look's own kit attributes (the heritage's were put on before the look was)
 		HeritageKits.attributes(entity);
 		// (Cogtail picks) a Cogtail is fitted with their tail and the parts they started with, once
@@ -420,7 +444,7 @@ public final class HeritageVariants {
 			color = blend(color, RUBBER_PINK, RUBBER_PINK_AMOUNT);
 		} else if (kind == Heritage.Kind.DIVINE) {
 			color = blend(color, DIVINE_GOLD, DIVINE_GOLD_AMOUNT);
-		} else if (kind == Heritage.Kind.BIOBUILT) {
+		} else if (kind == Heritage.Kind.BIOBUILT && v != Variant.HEARTHWOVEN) {
 			color = blend(color, BIO_GREY, BIO_AMOUNT[BioBuilt.form(entity)]);
 		}
 		return v == null || v.tintAmount <= 0.0F ? color : blend(color, v.tint, v.tintAmount);
@@ -450,7 +474,7 @@ public final class HeritageVariants {
 		List<Variant> all = of(kind);
 		float[] weights = new float[all.size()];
 		// (Cogtail picks) the Cogtails are rare at birth: they don't count toward the first look's share either
-		long common = all.stream().filter(v -> !Cogtails.is(v)).count();
+		long common = all.stream().filter(v -> !Cogtails.is(v) && born(v)).count();
 		float base = W_BASE * Math.max(1.0F, common / (float) BASE_SHARE_VARIANTS);
 		if (kind == Heritage.Kind.ELVEN) {
 			// High Elf occupies the first slot but keeps its affinity for heights and Highfield.
@@ -462,6 +486,10 @@ public final class HeritageVariants {
 		float total = base;
 		for (int i = 0; i < all.size(); i++) {
 			Variant v = all.get(i);
+			// Dreadplate is built in the future. Keep it out of random birth rolls.
+			if (!born(v)) {
+				continue;
+			}
 			float w = Cogtails.is(v) ? Cogtails.birthWeight(level, pos, v) : W_VARIANT;
 			if (fits(level, pos, v.land)) {
 				w *= LEAN;
@@ -551,7 +579,10 @@ public final class HeritageVariants {
 			}
 		}
 		if (!same.isEmpty() && random.nextFloat() < INHERIT_CHANCE) {
-			return of(same.get(random.nextInt(same.size())));
+			Variant had = of(same.get(random.nextInt(same.size())));
+			if (had == null || born(had)) {
+				return had;
+			}
 		}
 		return roll(at.level(), at.blockPosition(), kind, random);
 	}
@@ -604,7 +635,8 @@ public final class HeritageVariants {
 
 	/** A player picks look {@code index} of their heritage (on the heritage screen). */
 	static void choose(ServerPlayer player, Heritage.Kind kind, int index) {
-		set(player, at(kind, index));
+		Variant v = at(kind, index);
+		set(player, v == null || born(v) ? v : null);
 	}
 
 	/**
@@ -622,7 +654,7 @@ public final class HeritageVariants {
 		}
 		MutableComponent line = Component.translatable("message.jaymoskingdoms.variant.offer", Component.translatable("heritage.jaymoskingdoms." + kind.key()))
 			.withStyle(ChatFormatting.GOLD);
-		for (int i = 0; i <= of(kind).size(); i++) {
+		for (int i = 0; i <= looks(kind); i++) {
 			int index = i;
 			Variant v = at(kind, i);
 			String command = "/kingdom blood " + (v == null ? BASE : v.key());
@@ -647,7 +679,7 @@ public final class HeritageVariants {
 			return 0;
 		}
 		Variant v = Variant.byKey(key);
-		if (!BASE.equals(key) && (v == null || v.heritage != kind)) {
+		if (!BASE.equals(key) && (v == null || v.heritage != kind || !born(v))) {
 			source.sendFailure(Component.translatable("message.jaymoskingdoms.variant.unknown"));
 			return 0;
 		}

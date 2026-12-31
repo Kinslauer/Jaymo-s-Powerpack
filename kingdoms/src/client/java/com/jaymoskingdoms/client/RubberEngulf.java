@@ -196,7 +196,7 @@ public final class RubberEngulf {
 	 * Where your reaching fist is in the world this frame (first person): the fist as the game last drew it, moved out to
 	 * the same spot on screen through the world's own field of view. Null before the arm's been drawn (hand hidden).
 	 */
-	private static Vec3 firstPersonFist(CameraRenderState cameraState, float clock) {
+	static Vec3 firstPersonFist(CameraRenderState cameraState, float clock) {
 		if (fistAt < 0.0F || Math.abs(clock - fistAt) > 2.0F) {
 			return null;
 		}
@@ -217,7 +217,10 @@ public final class RubberEngulf {
 		if (player == null || avatar.id != player.getId() || avatar.isInvisible || hand != net.minecraft.world.InteractionHand.MAIN_HAND) {
 			return 0.0F;
 		}
-		Float started = STARTED.get(player.getId());
+		Float started = BioTailEngulf.armStarted(player);
+		if (started == null) {
+			started = STARTED.get(player.getId());
+		}
 		if (started == null || player.getAttached(HeritageHold.ABSORBING) == null && melting(player) == null) {
 			return 0.0F;
 		}
@@ -249,10 +252,12 @@ public final class RubberEngulf {
 		}
 		Matrix4f at = new Matrix4f(poseStack.last().pose());
 		at.translate(arm.x / 16.0F, arm.y / 16.0F, arm.z / 16.0F).rotate(new Quaternionf().rotationZYX(arm.zRot, arm.yRot, arm.xRot));
-		Vector3f fist = at.transformPosition(new Vector3f((right ? -FIST_IN : FIST_IN) / 16.0F, FIST_DOWN / 16.0F, 0.0F));
+		Minecraft minecraft = Minecraft.getInstance();
+		boolean gauntlet = minecraft.player != null && BioTailEngulf.armStarted(minecraft.player) != null;
+		float down = gauntlet ? BioTailEngulf.GAUNTLET : FIST_DOWN;
+		Vector3f fist = at.transformPosition(new Vector3f((right ? -FIST_IN : FIST_IN) / 16.0F, down / 16.0F, 0.0F));
 		// the hand pass starts from the camera's turn: take it off, leaving the fist in view space
 		FIST_VIEW.set(fist).rotate(new Quaternionf(ORIENTATION).conjugate());
-		Minecraft minecraft = Minecraft.getInstance();
 		fistAt = minecraft.player == null ? -1.0F : minecraft.player.tickCount + minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 	}
 

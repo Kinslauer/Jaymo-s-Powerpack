@@ -1,11 +1,14 @@
 package com.jaymospowers.client.power.gravity;
 
+import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.power.gravity.GravityPower;
 import com.jaymospowers.power.gravity.GravityWalk;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -22,6 +25,15 @@ final class GravityWalkClient {
 	/** Facing a wall at least this squarely (look · its side) to step onto it. */
 	private static final double FACING = 0.35;
 
+	private static final Identifier BIO_WEIGHT = Identifier.fromNamespaceAndPath("jaymoskingdoms", "heritage_bio_weight");
+
+	// Surface walking sets velocity directly. Carry over the same synced weight penalty as on foot.
+	private static double stride(LocalPlayer player) {
+		var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
+		var weight = speed == null ? null : speed.getModifier(BIO_WEIGHT);
+		return weight == null ? 1.0 : 1.0 + weight.amount();
+	}
+
 	private static @Nullable Direction face;
 	private static boolean sneakWasDown, jumpWasDown;
 	/** Ticks on the surface (the server's word, its attachment, may take a few to arrive). */
@@ -35,6 +47,9 @@ final class GravityWalkClient {
 		boolean sneakPressed = input.shift() && !sneakWasDown, jumpPressed = input.jump() && !jumpWasDown;
 		sneakWasDown = input.shift();
 		jumpWasDown = input.jump();
+		if (face == null && !sneakPressed) {
+			return;
+		}
 		boolean free = player.isAlive() && !player.isSpectator() && !player.isPassenger() && !player.isInWater() && !player.isInLava()
 			&& !player.isFallFlying() && !player.getAbilities().flying && player.getAttached(GravityPower.ROCK_FLIGHT) == null
 			&& player.getAttached(com.jaymospowers.power.gravity.GravityForward.FALLING) == null && GravityWalk.allowed(player);
@@ -75,6 +90,16 @@ final class GravityWalkClient {
 		}
 		// the way you look, laid flat on the surface; W/S along it, A/D across it
 		Vec3 look = player.getLookAngle();
+		// Carry an ascending chassis around an inside corner without a second sneak tap.
+		if (face != Direction.UP && input.forward() && look.y > 0.1 && KingdomsCompat.dreadplate(player)
+			&& GravityWalk.surfaceAt(player.level(), player, Direction.UP, REACH_START)) {
+			face = Direction.UP;
+			ticks = 0;
+			ClientPlayNetworking.send(new GravityWalk.Walk(face.get3DDataValue()));
+			player.setDeltaMovement(n.scale(GravityWalk.SPEED * stride(player)).add(0, GravityWalk.STICK, 0));
+			player.resetFallDistance();
+			return;
+		}
 		Vec3 forward = flatten(look, n);
 		if (forward.lengthSqr() < 0.01) {
 			forward = face == Direction.UP ? flatten(look.horizontal(), n) : new Vec3(0.0, 1.0, 0.0);
@@ -95,9 +120,9 @@ final class GravityWalkClient {
 		double speed = player.isSprinting() || input.sprint() ? GravityWalk.SPRINT_SPEED : GravityWalk.SPEED;
 		// (still crouched from the sneak that stepped on: hang just under a ceiling until you can stand up against it)
 		double stick = face == Direction.UP && player.isCrouching() ? 0.0 : GravityWalk.STICK;
-		player.setDeltaMovement(move.scale(speed).add(into.scale(stick)));
+		player.setDeltaMovement(move.scale(speed * stride(player)).add(into.scale(stick)));
 		player.resetFallDistance();
-		if (move.lengthSqr() > 0.0 && player.tickCount % 5 == 0) {
+		if (move.lengthSqr() > 0.0 && player.tickCount % 5 == 0 && !KingdomsCompat.dreadplate(player)) {
 			Vec3 at = player.position().add(0.0, face == Direction.UP ? player.getBbHeight() : player.getBbHeight() * 0.5, 0.0).add(into.scale(0.35));
 			player.level().addParticle(MagicFx.VOID, at.x, at.y, at.z, n.x * 0.02, n.y * 0.02, n.z * 0.02);
 		}

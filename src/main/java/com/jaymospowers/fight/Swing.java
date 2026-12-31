@@ -1,5 +1,6 @@
 package com.jaymospowers.fight;
 
+import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.fight.anim.BodyClips;
 import com.jaymospowers.fight.anim.BodyRig;
@@ -563,6 +564,11 @@ public final class Swing {
 		this.rushing = 0;
 		this.measured = string && this.style == Style.FIST && this.rush == 0 && this.owner instanceof Player;
 		this.paced = this.rush > 0 ? Fists.LEAST : string && this.style == Style.FIST ? Fists.ticks(Fists.cycle(this.owner) * Fists.slowness(this.owner, next), this.punches++) : Wield.ticks(this.grip, this.style, next);
+		float boost = KingdomsCompat.furnaceBoost(this.owner);
+		if (boost > 0) {
+			int duration = this.paced > 0 ? this.paced : next.duration();
+			this.paced = Math.max(Fists.LEAST, Math.round(duration / (1 + boost)));
+		}
 		this.paced = Drill.slowed(this.owner, this.paced, next);
 		if (this.owed > 0) {
 			if ((int) time(this.owed + 1) <= next.liveTo()) {

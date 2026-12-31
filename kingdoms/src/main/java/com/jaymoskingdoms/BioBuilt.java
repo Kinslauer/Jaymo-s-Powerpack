@@ -67,7 +67,9 @@ public final class BioBuilt {
 	 */
 	static final int[] FORM_AT = {0, 16, 48};
 	/** Each form's max health change (half-hearts), blow share, armour, and knockback resistance. */
-	static final double[] HEALTH = {-4.0, 2.0, 8.0}, DAMAGE = {0.0, 0.10, 0.22}, ARMOR = {0.0, 1.0, 3.0}, KNOCK = {0.0, 0.0, 0.2};
+	static final double[] HEALTH = {-4.0, 2.0, 8.0}, DAMAGE = {0.0, 0.18, 0.22}, ARMOR = {0.0, 1.0, 3.0}, KNOCK = {0.0, 0.15, 0.2};
+	/** The second frame grows its striking mass before it can carry it efficiently. */
+	private static final double HEAVY_SLOW = 0.20, HEAVY_BLOW = 0.5;
 	/** The share of each blow they take back as life, by form. */
 	static final float[] DRAIN = {0.08F, 0.12F, 0.18F};
 	/** The most one blow drains. */
@@ -81,7 +83,7 @@ public final class BioBuilt {
 	/** (0.7.313) The tag a Bio-built player carries for their form ({@code _0} to {@code _2}), read by Jaymo's Powers. */
 	public static final String FORM_TAG = "jaymoskingdoms_bio_form_";
 	/**
-	 * (0.7.363) The tag for their palette (by variant: 0 the first look, 1 Brassbound, 2 Opaline). With the form's, it
+	 * (0.7.363) The tag for their palette (by variant: stable indices shared with the renderer). With the form's, it
 	 * goes with them onto their corpse (Kitchen keeps a dead player's {@code jaymoskingdoms_bio_} tags), so the body keeps
 	 * the form they died in.
 	 */
@@ -159,6 +161,8 @@ public final class BioBuilt {
 
 	static void register() {
 		BioBud.register();
+		OpalineFlight.register();
+		BioResponses.register();
 		ServerTickEvents.END_SERVER_TICK.register(BioBuilt::tick);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
 			if (taken > 0.0F && source.getEntity() instanceof ServerPlayer player && source.getDirectEntity() == player && entity != player
@@ -188,6 +192,25 @@ public final class BioBuilt {
 		return Mth.clamp(entity.getAttachedOrElse(FORM, 0), 0, FORM_AT.length - 1);
 	}
 
+	// Saved in corpse tags. Keep the old palette indices stable.
+	public static final int OPALINE = 2, HEARTHWOVEN = 3, DREADPLATE = 4, PALETTE_COUNT = 5;
+
+	/** Powers asks on both sides before letting the four legs grip a wall or ceiling. */
+	public static boolean dreadplate(net.minecraft.world.entity.Entity entity) {
+		return HeritageVariants.Variant.DREADPLATE.key().equals(entity.getAttached(HeritageVariants.VARIANT))
+			&& Heritage.Kind.BIOBUILT.key().equals(entity.getAttached(Heritage.HERITAGE));
+	}
+
+	public static int palette(net.minecraft.world.entity.Entity entity) {
+		return switch (HeritageVariants.of(entity)) {
+			case BRASSBOUND -> 1;
+			case OPALINE -> OPALINE;
+			case HEARTHWOVEN -> HEARTHWOVEN;
+			case DREADPLATE -> DREADPLATE;
+			case null, default -> 0;
+		};
+	}
+
 	/** The form that {@code worth} has earned. */
 	static int formFor(int worth) {
 		int form = 0;
@@ -197,6 +220,14 @@ public final class BioBuilt {
 			}
 		}
 		return form;
+	}
+
+	/** Semi-Perfect Dreadplate stands three blocks high before other size effects. */
+	static double sizeBonus(int palette, int form) {
+		if (palette == DREADPLATE && form == 1) {
+			return 3.0 / 1.8 - 1.0;
+		}
+		return palette == HEARTHWOVEN ? 0.0 : SIZE[form];
 	}
 
 	/** Puts their form's strengths on {@code player}, and takes them off anyone who isn't Bio-built. */
@@ -212,7 +243,10 @@ public final class BioBuilt {
 		Skills.modifier(player, Attributes.ATTACK_DAMAGE, "heritage_bio_damage", bio ? DAMAGE[form] * Heritage.grow(player) : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 		Skills.modifier(player, Attributes.ARMOR, "heritage_bio_armor", bio ? ARMOR[form] : 0.0, AttributeModifier.Operation.ADD_VALUE);
 		Skills.modifier(player, Attributes.KNOCKBACK_RESISTANCE, "heritage_bio_knock", bio ? KNOCK[form] : 0.0, AttributeModifier.Operation.ADD_VALUE);
-		Skills.modifier(player, Attributes.SCALE, "heritage_bio_scale", bio ? SIZE[form] : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+		Skills.modifier(player, Attributes.MOVEMENT_SPEED, "heritage_bio_weight", bio && form == 1 ? -HEAVY_SLOW : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+		Skills.modifier(player, Attributes.ATTACK_KNOCKBACK, "heritage_bio_blow", bio && form >= 1 ? HEAVY_BLOW : 0.0, AttributeModifier.Operation.ADD_VALUE);
+		int palette = bio ? palette(player) : 0;
+		Skills.modifier(player, Attributes.SCALE, "heritage_bio_scale", bio ? sizeBonus(palette, form) : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 		for (int i = 0; i < FORM_AT.length; i++) {
 			if (bio && i == form) {
 				player.addTag(FORM_TAG + i);
@@ -220,9 +254,7 @@ public final class BioBuilt {
 				player.removeTag(FORM_TAG + i);
 			}
 		}
-		HeritageVariants.Variant variant = bio ? HeritageVariants.of(player) : null;
-		int palette = variant == HeritageVariants.Variant.BRASSBOUND ? 1 : variant == HeritageVariants.Variant.OPALINE ? 2 : 0;
-		for (int i = 0; i < 3; i++) {
+		for (int i = 0; i < PALETTE_COUNT; i++) {
 			if (bio && i == palette) {
 				player.addTag(PALETTE_TAG + i);
 			} else {
@@ -236,6 +268,8 @@ public final class BioBuilt {
 
 	private static void tick(MinecraftServer server) {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			OpalineFlight.tick(player);
+			BioResponses.tick(player);
 			if (!Heritage.is(player, Heritage.Kind.BIOBUILT)) {
 				if (GRABS.containsKey(player.getUUID())) {
 					letGo(player, null);
