@@ -1,7 +1,0 @@
-# Arsenal & Darktide stylish combat, invisible Flourish aura, Riftstrider Overdrive, Void guns, and Stillness
-- Restored Arsenal's Close stance F + left/right click (Round Trip spinning blade throw, blade spin, relic arts), unlimited mid-air gun suspension and juggle, Darktide's Mirror Shade (with selectable pace), and Tide Fists' 4th-hit launcher.
-- Added an invisible Flourish style meter for Pocket Arsenal and Darktide with a faint aura (ender/void glow for Arsenal, inky shadow for Darktide).
-- Added Void Blunderbuss and Void Musket for Void Arsenal (non-void Arsenal pulls regular firearms with generated ammo and manual reload) plus all Far stance gun moves (Rain Storm, Honeycomb, Twosome Time, Fireworks, Gun Stinger, Cluster Volley).
-- Added Close stance moves (Round Trip for all blades, Drive & Over Drive, Million Stab, Dance Macabre, Helm Breaker rift pop, Real Impact), Footwork moves (Air Trick recovery cancel, Wall Hike, double air dash Sky Star, Mustang Vault), and Guard moves (Royal Revenge, Air Guard hang, Dreadnaught rift plates).
-- Upgraded Riftstrider into full Overdrive with Quadruple S (4 s free burst at 90%+ Flourish), Swords Formation across all stances, Luce wing beams (C), and Demolition internal rift finisher (Sneak + C).
-- Added Darktide's Stillness (3 marks on the Flow bar), Sheath Cut (3-chain), World Cut (Stillwater simultaneous shatter, ignoring allies), Deep Stinger water drill, Trick Up/Down, Rain & Storm Needles, and Tide Fists moves (Starfall, Wheel Kick, Earth Shatter).
