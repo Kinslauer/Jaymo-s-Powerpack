@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.monsters.Sightings;
+import com.jaymoskingdoms.world.animals.Vipers;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;

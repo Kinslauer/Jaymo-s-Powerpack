@@ -1,6 +1,9 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.bosses.BossBars;
+import com.jaymoskingdoms.bosses.Knowledge;
 import com.jaymoskingdoms.journal.RungJournal;
+import com.jaymoskingdoms.monsters.MonsterGear;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -275,7 +278,7 @@ public final class WorldTiers {
 	/** (0.7.145) The world's floor tier (its ordinal), on the Overworld: no player's tier is below it. */
 	static final AttachmentType<Integer> FLOOR = AttachmentRegistry.create(JaymosKingdoms.id("world_tier_floor"), builder -> builder.persistent(Codec.INT));
 	/** The tier a hostile has taken (its ordinal). Saved with it. */
-	static final AttachmentType<Integer> MOB_TIER = AttachmentRegistry.create(JaymosKingdoms.id("mob_world_tier"), builder -> builder.persistent(Codec.INT));
+	public static final AttachmentType<Integer> MOB_TIER = AttachmentRegistry.create(JaymosKingdoms.id("mob_world_tier"), builder -> builder.persistent(Codec.INT));
 	/** The last game time a player of at least a hostile's tier was near it (old saves: none, so it starts counting when next seen). Saved with it. */
 	static final AttachmentType<Long> MOB_TIER_SEEN = AttachmentRegistry.create(JaymosKingdoms.id("mob_world_tier_seen"), builder -> builder.persistent(Codec.LONG));
 
@@ -576,7 +579,7 @@ public final class WorldTiers {
 	}
 
 	/** Monsters (not a player's own) and the folk who are always foes: camps' raiders, orcs, goblins, assassins. */
-	static boolean hostile(Mob mob) {
+	public static boolean hostile(Mob mob) {
 		// (0.7.518) champions scale themselves, and their adds are not tiered
 		if (mob instanceof PatronChampion || PatronChampions.isAdd(mob)) {
 			return false;
@@ -672,7 +675,7 @@ public final class WorldTiers {
 	}
 
 	/** (0.7.492) Adds the feat bits {@code bits} to {@code player}'s progress (and their party's), quietly but for what it opens. */
-	static void grant(ServerPlayer player, int bits) {
+	public static void grant(ServerPlayer player, int bits) {
 		Progress p = progress(player);
 		update(player, new Progress(p.foes(), p.feats() | bits, p.unlocked()));
 	}

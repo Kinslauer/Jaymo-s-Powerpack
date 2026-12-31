@@ -76,7 +76,7 @@ public final class FantasyArmorCompat {
 		SKY_ROBES = "wind_worshipper", WELL_WARDEN = "fog_guard", ASHEN = "dark_lord", HUNTER = "evening_ghost", FOLDED = "ronin",
 		PIT = "dead_gladiator", TWINNED = "twinned";
 	/** The sets the risen dead come up in. */
-	static final List<String> UNDEAD_SETS = List.of("dark_cover", BARROW);
+	public static final List<String> UNDEAD_SETS = List.of("dark_cover", BARROW);
 	/**
 	 * The sets a king may wear. Andy (2026-11-15): "kings can wear whatever they want, except dawncrest" (the dawnwatch's):
 	 * every set but that one and those taken out of the pack (the ones named after other games' characters).
@@ -334,12 +334,12 @@ public final class FantasyArmorCompat {
 	}
 
 	/** One of {@code sets}, at random, or null where the mod isn't loaded. */
-	static String pick(List<String> sets, RandomSource random) {
+	public static String pick(List<String> sets, RandomSource random) {
 		return LOADED ? sets.get(random.nextInt(sets.size())) : null;
 	}
 
 	/** {@code set}'s piece for slot {@code i} (0 the helm to 3 the boots), if it's there and anyone may wear it. */
-	static Optional<Item> piece(String set, int i) {
+	public static Optional<Item> piece(String set, int i) {
 		if (set == null || i == 0 && set.equals(NO_HELM)) {
 			return Optional.empty();
 		}

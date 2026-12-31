@@ -58,7 +58,7 @@ import org.jspecify.annotations.Nullable;
  * and a few blocks off it lowers its horned brow and paws the ground (a red glint and the incoming-blow cue: block it or get
  * out of its line), then charges in a straight line, breaking through softer stone in its way (as long as mob griefing is
  * on), and smashes what it meets. A charge into a wall it can't break stuns it a moment. It has a boss bar shown to those who
- * fight it ({@link com.jaymoskingdoms.BossBars}), and so counts as a great foe for the world tiers; it is never one of the
+ * fight it ({@link com.jaymoskingdoms.bosses.BossBars}), and so counts as a great foe for the world tiers; it is never one of the
  * knowledge ladder's bosses.
  */
 public class GraveBrute extends Monster implements GeoEntity {
@@ -174,7 +174,7 @@ public class GraveBrute extends Monster implements GeoEntity {
 				this.bar = new ServerBossEvent(this.getUUID(), this.getDisplayName(), BossEvent.BossBarColor.WHITE, BossEvent.BossBarOverlay.NOTCHED_10);
 			}
 			this.bar.setProgress(this.getHealth() / this.getMaxHealth());
-			com.jaymoskingdoms.BossBars.show(level, this, this.bar);
+			com.jaymoskingdoms.bosses.BossBars.show(level, this, this.bar);
 		}
 	}
 

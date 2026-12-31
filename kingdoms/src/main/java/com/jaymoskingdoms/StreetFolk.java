@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.world.woodland.LogCarry;
+import com.jaymoskingdoms.world.woodland.LogHauls;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;

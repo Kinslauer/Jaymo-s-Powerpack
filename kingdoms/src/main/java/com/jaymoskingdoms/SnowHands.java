@@ -2,6 +2,8 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.money.Money;
 import com.jaymoskingdoms.money.PurseContents;
+import com.jaymoskingdoms.world.woodland.LogCarry;
+import com.jaymoskingdoms.world.woodland.LogHauls;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;

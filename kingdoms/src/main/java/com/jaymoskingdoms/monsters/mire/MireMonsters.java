@@ -152,7 +152,7 @@ public final class MireMonsters {
 
 	/** Whether {@code entity} is one of the people (the {@code kind/people} tag): MCA villagers, the folk and the rest. */
 	static boolean isPerson(LivingEntity entity) {
-		return com.jaymoskingdoms.MonsterKinds.is(entity, "people");
+		return com.jaymoskingdoms.world.hunters.MonsterKinds.is(entity, "people");
 	}
 
 	/** Someone drowned at {@code pos}: the river remembers it a while. */

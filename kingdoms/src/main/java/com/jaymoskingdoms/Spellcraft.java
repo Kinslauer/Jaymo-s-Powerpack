@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.bosses.Knowledge;
 import com.jaymoskingdoms.storm.StormShock;
 import java.util.ArrayList;
 import java.util.HashMap;

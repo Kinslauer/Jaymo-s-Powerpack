@@ -179,7 +179,7 @@ public final class McaCompat {
 	 * {@code fighter}) an armed one; a woman or a man if {@code female} says, called {@code name} if it isn't empty. MCA's
 	 * villager with MCA; without it a plain villager, and no fighter (null).
 	 */
-	static @Nullable Villager talePerson(ServerLevel level, net.minecraft.world.phys.Vec3 at, net.minecraft.world.entity.npc.villager.@Nullable VillagerProfession job,
+	public static @Nullable Villager talePerson(ServerLevel level, net.minecraft.world.phys.Vec3 at, net.minecraft.world.entity.npc.villager.@Nullable VillagerProfession job,
 		@Nullable Boolean female, String name, boolean fighter) {
 		if (LOADED) {
 			return McaBridge.talePerson(level, at, job, female, name, fighter);
@@ -197,7 +197,7 @@ public final class McaCompat {
 	}
 
 	/** (0.5.29) An MCA villager (their own menu has the Quests button). */
-	static boolean isMca(net.minecraft.world.entity.Entity entity) {
+	public static boolean isMca(net.minecraft.world.entity.Entity entity) {
 		return LOADED && entity instanceof Villager v && McaBridge.isMca(v);
 	}
 
@@ -469,7 +469,7 @@ public final class McaCompat {
 	}
 
 	/** (0.7.19) An MCA villager's mood goes up (or down) by {@code by}. */
-	static void cheer(Villager v, int by) {
+	public static void cheer(Villager v, int by) {
 		if (LOADED) {
 			McaBridge.cheer(v, by);
 		}
@@ -510,7 +510,7 @@ public final class McaCompat {
 	}
 
 	/** (0.7.21) An MCA villager following someone goes back to going about their day. */
-	static void stopFollowing(Villager v) {
+	public static void stopFollowing(Villager v) {
 		if (LOADED) {
 			McaBridge.stopFollowing(v);
 		}
@@ -524,7 +524,7 @@ public final class McaCompat {
 	}
 
 	/** (0.7.220) An MCA villager follows {@code player} (MCA's own Follow, as a hired guard does). False without MCA. */
-	static boolean follow(Villager v, ServerPlayer player) {
+	public static boolean follow(Villager v, ServerPlayer player) {
 		return LOADED && McaBridge.follow(v, player);
 	}
 
@@ -554,7 +554,7 @@ public final class McaCompat {
 	}
 
 	/** (0.5.39) {@code player}'s hearts with {@code villager} (0 without MCA, or for a plain villager). */
-	static int heartsOf(Villager villager, ServerPlayer player) {
+	public static int heartsOf(Villager villager, ServerPlayer player) {
 		return LOADED ? McaBridge.heartsOf(villager, player) : 0;
 	}
 
@@ -585,7 +585,7 @@ public final class McaCompat {
 	}
 
 	/** (0.7.218) {@code e}'s mother and father (an MCA villager's, those it knows of); none without MCA. */
-	static java.util.List<java.util.UUID> parents(net.minecraft.world.entity.Entity e) {
+	public static java.util.List<java.util.UUID> parents(net.minecraft.world.entity.Entity e) {
 		return LOADED ? McaBridge.parents(e) : java.util.List.of();
 	}
 
@@ -701,12 +701,12 @@ public final class McaCompat {
 	}
 
 	/** (0.7.250) {@code mob} is one of MCA's guards (never without MCA). */
-	static boolean isGuard(PathfinderMob mob) {
+	public static boolean isGuard(PathfinderMob mob) {
 		return LOADED && McaBridge.isGuard(mob);
 	}
 
 	/** Someone's talking to it (MCA's menu is open on it). */
-	static boolean busy(PathfinderMob mob) {
+	public static boolean busy(PathfinderMob mob) {
 		return LOADED && McaBridge.busy(mob);
 	}
 
@@ -727,7 +727,7 @@ public final class McaCompat {
 	 * (0.7.294) {@code e} leaves the world for good (a caravan's man gone home, a coachman whose trip is over): an MCA
 	 * villager is taken out of MCA's family tree too, so the comings and goings don't fill it.
 	 */
-	static void vanish(net.minecraft.world.entity.Entity e) {
+	public static void vanish(net.minecraft.world.entity.Entity e) {
 		if (LOADED) {
 			McaBridge.forgetVillager(e);
 		}
@@ -752,7 +752,7 @@ public final class McaCompat {
 	}
 
 	/** (0.7.299) A visitor for the day ({@link Visitors}) at {@code at}: MCA's villager with MCA, else the game's; already in the world, or null. */
-	static @Nullable Villager visitor(ServerLevel level, net.minecraft.world.phys.Vec3 at, net.minecraft.world.entity.npc.villager.@Nullable VillagerProfession job, boolean child) {
+	public static @Nullable Villager visitor(ServerLevel level, net.minecraft.world.phys.Vec3 at, net.minecraft.world.entity.npc.villager.@Nullable VillagerProfession job, boolean child) {
 		if (LOADED) {
 			return McaBridge.visitor(level, at, job, child);
 		}

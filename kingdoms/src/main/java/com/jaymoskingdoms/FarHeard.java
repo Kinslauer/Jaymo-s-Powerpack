@@ -13,7 +13,7 @@ import org.jspecify.annotations.Nullable;
  * to the players out there, and dulls and delays them on their side; Kingdoms only says what fell, through the object
  * share {@link #SHARE}. Without Powers there are no far sounds.
  */
-final class FarHeard {
+public final class FarHeard {
 	static final String SHARE = "jaymospowers:far_sound";
 	/** A building's landing (not a tree's) carries only when this many blocks come down together. */
 	static final int FEWEST = 6;
@@ -33,12 +33,12 @@ final class FarHeard {
 	}
 
 	/** {@code blocks} of a tree or building give way at {@code at}. */
-	static void crack(ServerLevel level, Vec3 at, int blocks) {
+	public static void crack(ServerLevel level, Vec3 at, int blocks) {
 		heard(level, at, "crack", blocks);
 	}
 
 	/** {@code blocks} of a tree or building land at {@code at}. */
-	static void thud(ServerLevel level, Vec3 at, int blocks) {
+	public static void thud(ServerLevel level, Vec3 at, int blocks) {
 		heard(level, at, "thud", blocks);
 	}
 

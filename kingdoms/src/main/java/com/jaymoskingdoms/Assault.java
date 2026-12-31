@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.world.woodland.Trees;
 import java.util.Map;
 import java.util.WeakHashMap;
 

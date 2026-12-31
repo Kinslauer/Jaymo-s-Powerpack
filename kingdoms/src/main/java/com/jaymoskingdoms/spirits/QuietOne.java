@@ -2,7 +2,7 @@ package com.jaymoskingdoms.spirits;
 
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.Arcana;
-import com.jaymoskingdoms.BossBars;
+import com.jaymoskingdoms.bosses.BossBars;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Lockpicking;
 import com.jaymoskingdoms.Mana;

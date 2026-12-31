@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin.tweaks;
 
-import com.jaymoskingdoms.ShyDeer;
+import com.jaymoskingdoms.world.animals.ShyDeer;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
@@ -22,7 +22,7 @@ abstract class DeerSpawnMixin {
 	@ModifyReturnValue(method = "checkSpawnRules", at = @At("RETURN"))
 	private static boolean jaymoskingdoms$fewerDeer(boolean ok, EntityType<?> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos, RandomSource random) {
 		if (ok && reason == EntitySpawnReason.NATURAL && level instanceof net.minecraft.server.level.ServerLevel world
-			&& !com.jaymoskingdoms.WildCountry.canReturn(world, type, pos)) return false;
+			&& !com.jaymoskingdoms.world.animals.WildCountry.canReturn(world, type, pos)) return false;
 		if (!ok || reason != EntitySpawnReason.NATURAL && reason != EntitySpawnReason.CHUNK_GENERATION || !ShyDeer.shy(type)) {
 			return ok;
 		}

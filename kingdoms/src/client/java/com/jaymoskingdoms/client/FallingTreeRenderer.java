@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.client;
 
-import com.jaymoskingdoms.FallingTree;
-import com.jaymoskingdoms.LogCarry;
+import com.jaymoskingdoms.world.woodland.FallingTree;
+import com.jaymoskingdoms.world.woodland.LogCarry;
 import com.mojang.blaze3d.vertex.PoseStack;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.ArrayList;

@@ -3,7 +3,7 @@ package com.jaymoskingdoms.primal;
 import com.jaymoskingdoms.Armory;
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.ShyDeer;
+import com.jaymoskingdoms.world.animals.ShyDeer;
 import com.jaymoskingdoms.wild.FedPredators;
 import java.util.List;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;

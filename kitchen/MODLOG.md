@@ -5644,3 +5644,8 @@ Andy's pick: big schools show as dark patches moving under the water.
 
 - On the Reason look, Kitchen's screens take the HUD kit's look, as Powers' do (Andy's UI overhaul picks k1-k4, 2026-12-30): a warm plate with a bronze line and corner brackets, no stripe, the kit's colours, and titles in the title lettering. Charcoal and Vanilla light stay as they are.
 - Built; not played.
+
+## 0.10.44 (2026-12-31): follow Kingdoms' moved trunk saw (#4588)
+
+- Nothing changes in play. `TrunkCompat` looks for Kingdoms' `TrunkSaw` in its new folder, `world/woodland`; update both mods together.
+- Built, not played.

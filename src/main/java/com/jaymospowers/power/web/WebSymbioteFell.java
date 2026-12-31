@@ -127,7 +127,7 @@ public final class WebSymbioteFell {
 		if (!looked) {
 			looked = true;
 			try {
-				fellAtOnce = Class.forName("com.jaymoskingdoms.Trees").getMethod("fellAtOnce", ServerLevel.class, BlockPos.class, ServerPlayer.class);
+				fellAtOnce = Class.forName("com.jaymoskingdoms.world.woodland.Trees").getMethod("fellAtOnce", ServerLevel.class, BlockPos.class, ServerPlayer.class);
 			} catch (ReflectiveOperationException | LinkageError e) {
 				fellAtOnce = null;
 			}

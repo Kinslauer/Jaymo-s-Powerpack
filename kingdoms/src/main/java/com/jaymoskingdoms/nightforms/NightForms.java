@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.nightforms;
 
-import com.jaymoskingdoms.BossBars;
+import com.jaymoskingdoms.bosses.BossBars;
 import com.jaymoskingdoms.BloodGrab;
 import com.jaymoskingdoms.HudBars;
 import com.jaymoskingdoms.NightGifts;

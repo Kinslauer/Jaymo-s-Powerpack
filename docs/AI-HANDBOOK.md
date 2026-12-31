@@ -20,6 +20,7 @@ Written 2026-11-06, at Powers/pack 0.21.40, Kingdoms 0.7.642, Kitchen 0.5.84.
    before searching the code, then open only what you need. Regenerate with `python3 tools/codemap.py`.
    Kingdoms' loose classes are listed by subject (`grep "\[fight/stealth\]" docs/codemap/kingdoms.md`); a new loose one gets
    its name in `tools/kingdoms_subjects.txt`.
+   They move into folders of those names a few subjects at a time, one PR each, with `tools/kingdoms_move.py` (never by hand).
 5. `MODLOG.md`, `kingdoms/MODLOG.md`, `kitchen/MODLOG.md`: recent design log. Older entries are in `docs/modlog/`.
 6. `docs/ai-bundle/`: the exported project memory (one file per topic), the reference notes and the modpack readout.
    See `docs/ai-bundle/README.md`.

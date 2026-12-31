@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.money.Money;
+import com.jaymoskingdoms.world.animals.Strays;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;

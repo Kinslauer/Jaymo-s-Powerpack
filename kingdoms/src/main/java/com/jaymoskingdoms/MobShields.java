@@ -246,7 +246,7 @@ public final class MobShields {
 	}
 
 	/** (0.7.267) Lowers a raised guard now (a parry answered, {@link MobParry}). */
-	static void drop(Mob mob) {
+	public static void drop(Mob mob) {
 		long[] s = STATE.get(mob);
 		if (s != null && guarding(mob)) {
 			lower(mob, s, mob.level().getGameTime());
