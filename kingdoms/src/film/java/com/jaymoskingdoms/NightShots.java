@@ -32,13 +32,6 @@ public class NightShots implements FabricClientGameTest {
 	public void runTest(final ClientGameTestContext context) {
 		final String night = System.getenv("NIGHT"), way = System.getenv("WAY");
 		context.getInput().resizeWindow(854, 480);
-		// (a character already made: nobody is held up in the sky to tell their story)
-		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.INIT.register((handler, server) -> {
-			final ServerPlayer you = handler.player;
-			net.conczin.mca.server.world.data.PlayerSaveData.get(you).setEntityDataSet(true);
-			you.setAttached(Heritage.HERITAGE, Heritage.Kind.HEARTLANDER.key());
-			you.setAttached(Classes.CLASS, new Classes.Chosen(Classes.NONE_KEY, "", java.util.List.of(), 0));
-		});
 		try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
 			singleplayer.getConnection().waitForChunksRender();
 			final TestServerContext server = singleplayer.getServer();
@@ -48,8 +41,20 @@ public class NightShots implements FabricClientGameTest {
 			server.runOnServer(s -> {
 				final ServerPlayer you = s.getPlayerList().getPlayers().getFirst();
 				final ServerLevel level = you.level();
+				// (a character already made: let down out of the sky, where they are held to tell their story)
 				net.conczin.mca.server.world.data.PlayerSaveData.get(you).setEntityDataSet(true);
+				you.setAttached(Heritage.HERITAGE, Heritage.Kind.HEARTLANDER.key());
+				you.setAttached(Classes.CLASS, new Classes.Chosen(Classes.NONE_KEY, "", java.util.List.of(), 0));
+			});
+			for (int i = 0; i < 40; i++) {
+				context.waitTicks(10);
+				clear(context);
+			}
+			server.runOnServer(s -> {
+				final ServerPlayer you = s.getPlayerList().getPlayers().getFirst();
+				final ServerLevel level = you.level();
 				stand = you.blockPosition();
+				System.out.println("[night] let down at " + stand + " held " + StoryStasis.holding(you));
 				light = stand.offset(0, 0, 6);
 				hill(level, stand.offset(0, -4, 21));
 				level.setBlockAndUpdate(light, Blocks.LANTERN.defaultBlockState());
@@ -127,6 +132,13 @@ public class NightShots implements FabricClientGameTest {
 				final var skip = Class.forName("com.jaymospowers.client.KeyClashes").getDeclaredMethod("skipAll");
 				skip.setAccessible(true);
 				skip.invoke(null);
+			} catch (ReflectiveOperationException e) {
+				System.out.println("[night] " + e);
+			}
+			try {
+				final var owed = Class.forName("com.jaymoskingdoms.client.LifeStoryScreen").getDeclaredField("owed");
+				owed.setAccessible(true);
+				owed.setBoolean(null, false);
 			} catch (ReflectiveOperationException e) {
 				System.out.println("[night] " + e);
 			}
