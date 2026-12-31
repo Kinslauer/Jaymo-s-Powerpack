@@ -32658,3 +32658,15 @@ Ask townsfolk about the Unmarked and confront the Gatekeeper with the name a cap
 
 - `DigCrew.goesBy` tells Powers what a player goes by to anyone looking (their character's name, or their costume's while masked), for the book Kerrec
   writes at Longbone.
+
+## 0.27.88 (2026-12-31): People sitting on stairs, benches and chairs no longer float (#4542)
+
+- **Anyone sat on a stair, a bench, a chair, a throne or a tree stump sits on it**, not a quarter of a block above it: the Farwatch hold's clerks at their desks, townsfolk, rulers, moored crews, and you. Cushions you can see are as they were.
+- `mixin.CushionSeatMixin`: an unseen cushion seats its rider on what it lies on, not on its own top.
+- Game test: a clerk's hips are at the step of their stair. Built; not played.
+
+## 0.27.89 (2026-12-31): A turned Solmeri keeps their gold, and the plates follow the elbow (#4544)
+
+- **Turned into a Hollow (a zombie or any other), one born Solmeri keeps every Gravitas move**, their fists, their boulder and the flight they learned. Being turned changed their heritage, which the moves were tied to, so all that was left was flying. Those turned already get it back on joining. Nobody else gains the gold by being turned, and a new blood or a new life still leaves it behind.
+- **The raised plates of the gold, and of every Valor coat, bend with the elbow.** They ran on in a straight line where the forearm folded away, and stuck out through the arm.
+- `Heritage.goldenBlood` (asked by everything of the gold, Powers too) and `GOLDEN_BEFORE`, `Hollows`, `ValorPlates.bends`. Game tests in `SolmeriTests`. Built and game tested; the plates not seen in game.
