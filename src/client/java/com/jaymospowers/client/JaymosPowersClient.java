@@ -74,6 +74,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		// Powers' training on the experience meter (Kingdoms' SkillMeter)
 		com.jaymospowers.client.hud.MeterFeed.init();
 		com.jaymospowers.client.hud.TipCard.init();
+		com.jaymospowers.client.hud.MessageLine.init();
+		com.jaymospowers.client.hud.PlaceTitle.init();
 		// (Andy, 2026-11-27) /autohud on|off
 		com.jaymospowers.client.compat.AutoHudToggle.init();
 		com.jaymospowers.client.hud.PowerTips.init();

@@ -115,6 +115,7 @@
 		"HeldInputOverlayMixin",
 		"SceneBlackOverlayMixin",
 		"HintCardOverlayMixin",
+		"MessageLineOverlayMixin",
 		"BombGliderAvatarRendererMixin",
 		"BombGliderInputMixin",
 		"BodyCoverAvatarRendererMixin",
