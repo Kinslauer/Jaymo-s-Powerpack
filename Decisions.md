@@ -1689,3 +1689,5 @@ Start with a complete beach town. All picks accepted except compulsory druid tea
 - 2026-12-31 (Andy, Mohknee dragon): the long dragon flies "in harmony with the phoenix and worshipped by many on mohknee. Killing it gets you exiled."
 - 2026-12-31 (Andy, Black Reef) The Reef King's personal name is Xanu. Reef King remains his title.
 - 2026-12-31 (Andy, Arsenal) Void and Infernal each have two smaller wings. Convergence has six larger wings and a crown wreathed in void fire. The wings fold close to the body outside flight.
+- 2026-12-31 (Andy, Black Reef) Xanu's gameplay appearance follows Black Reef v2, including long white hair. See the rooftop at 3m40s, the ember at 5m02s, and the red wing reveal at 5m11s.
+- 2026-12-31 (Andy, Arsenal) At full extension Convergence spans 15 blocks with opaque shimmering portal wings. Infernal and Void each span 9 blocks.
