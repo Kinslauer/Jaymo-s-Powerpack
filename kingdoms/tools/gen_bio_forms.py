@@ -440,6 +440,12 @@ def late_skin(name, form):
     woven = name == "hearthwoven"
 
     def key(part, face, i, j, w, h):
+        if name == "dreadplate" and form < 2 and part not in ("head", "body"):
+            if face in ("top", "bottom"):
+                return "s"
+            if j in (0, 4, 9):
+                return "d"
+            return "shmd"[i]
         if face == "front" and part in ("head", "body"):
             return (MASKS if part == "head" else CHESTS)[name][form][j][i]
         if woven:
@@ -495,6 +501,35 @@ def late_parts(name, form):
             add("rarm", "cuff", (-1, 5, 0), [(5, 2, 5, -2.5, 0, -2.5, "graft")])
         return parts
 
+    if form < 2:
+        # The torso is a narrow central column. The crossmembers stay full width
+        # so the gaps between the ribs, shoulder pins and hip rails show daylight.
+        add("body", "yoke", (0, 1, 0), [(11, 1, 1, -5.5, 0, -0.5, "steel"),
+            (6, 1, 1, -3, 9.6, -0.5, "steel")])
+        add("body", "cell", (0, 2, 0), [(3, 4, 3, -1.5, 0, -1.5, "core")])
+        for side, arm, leg in ((-1, "rarm", "rleg"), (1, "larm", "lleg")):
+            add("body", leg + "_rail", (side * 2.35, 10, 0), [(1, 2, 7, -0.5, 0, -3.5, "steel")])
+            add("body", arm + "_rib", (side * 3.5, 1.5, 0), [(1, 6, 1, -0.5, 0, -0.5, "steel")], side * 0.35)
+            add(arm, arm + "_pins", (side, 0, 0), [(6, 2, 6, -3, -1.5, -3, "joint"),
+                (5, 1, 5, -2.5, 3, -2.5, "joint"), (6, 2, 6, -3, 7.9, -3, "joint"),
+                (1, 8, 1, side * 3 - 0.5, 0, -0.5, "steel")])
+            if form == 1:
+                add(arm, arm + "_cap", (side, -1.5, 0), [(8, 2, 7, -4, -1, -3.5, "plate")], side * 0.18)
+                add(arm, arm + "_cuff", (side, 5, 0), [(6, 3, 1, -3, 0, -3, "plate")])
+                add("body", arm + "_shield", (side * 2.4, 1.5, -1.4),
+                    [(2, 4, 1, -1, 0, -0.5, "plate")], side * 0.24)
+        for bone in ("rleg", "lleg", "rear"):
+            direction = 1 if bone == "rear" else -1
+            boxes = [(4, 12, 4, -2, 0, -2, "hind")] if bone == "rear" else []
+            boxes.extend([(6, 2, 6, -3, 4, -3, "joint"), (6, 2, 7, -3, 10, -3.5, "plate"),
+                          (1, 10, 1, -0.5, 0, -direction * 3 - 0.5, "steel")])
+            if form == 1:
+                boxes.append((5, 4, 1, -2.5, 6, direction * 2.5 - 0.5, "plate"))
+            add(bone, bone + "_piston", (0, 0, 0), boxes)
+        if form == 1:
+            add("head", "visor", (0, -6, -4), [(9, 1, 2, -4.5, 0, -1, "rim")])
+        return parts
+
     # Both rear legs use this same cast, with the greave facing back.
     add("rear", "rear_leg", (0, 0, 0), [(4, 12, 4, -2, 0, -2, "hind"),
                                         (4, 6, 1, -2, 5, 1.8, "plate")])
@@ -505,28 +540,22 @@ def late_parts(name, form):
         add("head", arm + "_cheek", (side * 4, -3, -2), [(1, 4, 4, -0.5, -1.5, -2.3, "plate")], side * 0.12)
         add(arm, arm + "_fist", (side, 4, 0), [(5, 6, 5, -2.5, 0, -2.5, "plate")])
         add(leg, leg + "_greave", (0, 5, -2), [(4, 6, 1, -2, 0, -0.8, "plate")])
-        if form == 0:
-            add(arm, arm + "_cap", (side, -2, 0), [(5, 3, 5, -2.5, -0.5, -2.5, "plate")], side * 0.13)
-        elif form == 1:
-            add(arm, arm + "_wall", (side, -2, 0), [(7, 4, 6, -3.5, -1.5, -3, "plate"),
-                (5, 2, 5, -2.5, -3.5, -2.5, "rim")], side * 0.18)
-            add("body", arm + "_vent", (side * 3, 2, 3), [(2, 7, 3, -1, -5, 0, "core")], side * 0.2, -0.25)
-        else:
-            add("head", arm + "_crest", (side * 3.8, -6, 2), [(1, 6, 3, -0.5, -5, -1.5, "rim")], side * 0.22, -0.38)
-            add(arm, arm + "_mantle", (side, -2, 0), [(6, 3, 6, -3, -1, -3, "plate"),
-                (7, 1, 6, -3.5, -2, -3, "rim")], side * 0.29)
-            add("body", arm + "_tasset", (side * 3.7, 9, 0), [(1, 8, 5, -0.5, 0, -2.5, "plate")], -side * 0.18)
-            add("body", arm + "_train", (side * 2.3, 1, 4.3), [(4, 14, 1, -2, 0, 0, "train")], -side * 0.13, 0.34)
-    if form == 1:
-        add("head", "bastion", (0, -6, -4), [(9, 2, 2, -4.5, -1, -1, "rim")])
-    if form == 2:
-        add("head", "seal", (0, -7, -4), [(2, 3, 1, -1, -2, -0.7, "rim")])
+        add("head", arm + "_crest", (side * 3.8, -6, 2), [(1, 6, 3, -0.5, -5, -1.5, "rim")], side * 0.22, -0.38)
+        add(arm, arm + "_mantle", (side, -2, 0), [(6, 3, 6, -3, -1, -3, "plate"),
+            (7, 1, 6, -3.5, -2, -3, "rim")], side * 0.29)
+        add("body", arm + "_tasset", (side * 3.7, 9, 0), [(1, 8, 5, -0.5, 0, -2.5, "plate")], -side * 0.18)
+        add("body", arm + "_train", (side * 2.3, 1, 4.3), [(4, 14, 1, -2, 0, 0, "train")], -side * 0.13, 0.34)
+    add("head", "seal", (0, -7, -4), [(2, 3, 1, -1, -2, -0.7, "rim")])
     # Pack the tallest boxes first to keep the armour on one sheet.
     return sorted(parts, key=lambda part: -max(b[1] + b[2] for b in part[4]))
 
 
 def late_color(name, paint, face, i, j, w, h):
-    if paint == "hind":
+    if paint == "steel":
+        key = "h" if face in ("top", "front", "left") else "m"
+    elif paint == "joint":
+        key = "m" if j == 0 else "v" if i in (1, w - 2) else "s"
+    elif paint == "hind":
         if face in ("top", "bottom"):
             key = "s"
         else:
@@ -887,10 +916,18 @@ def build(pname, form):
             return part_color(p, role, form, face, i, j, w, h, index)
         return variant_color(pname, role, face, i, j, w, h)
 
+    # Matching pistons and pins are cast from the same metal on every limb.
+    shared = {}
     for attach, name, pivot, rot, boxes, parent in parts:
         placed = []
         for (w, h, d, x, y, z, paint) in boxes:
-            u, v = pack.place(w, h, d)
+            if pname == "dreadplate" and form < 2:
+                key = (w, h, d, paint)
+                if key not in shared:
+                    shared[key] = pack.place(w, h, d)
+                u, v = shared[key]
+            else:
+                u, v = pack.place(w, h, d)
             placed.append((u, v, w, h, d, x, y, z, paint))
             for face, (x0, y0, fw, fh) in uv_faces(u, v, w, h, d).items():
                 for j in range(fh):
