@@ -303,6 +303,15 @@ public final class IncursionTests {
 	}
 
 	@GameTest
+	public void onlyALateBreakComesDown(final GameTestHelper helper) {
+		final Incursion.State far = new Incursion.State(SpaceFlight.HOME, 0, Incursion.CLOSING, 0.0, 0.0F, 0.0F);
+		check(helper, Endings.late(far) < 0.0F, "broken half way it should be only star metal");
+		check(helper, Math.abs(Endings.late(far.at(0.0)) - 1.0F) < 1.0E-4F, "broken as it touches it should be as late as it gets, not %s", Endings.late(far.at(0.0)));
+		check(helper, Blows.PUSH / Blows.EASIER < 1800.0F, "a plain beam should push it away in under a minute and a half");
+		helper.succeed();
+	}
+
+	@GameTest
 	public void isRememberedAfterItEnds(final GameTestHelper helper) {
 		final MinecraftServer server = helper.getLevel().getServer();
 		final java.util.UUID broke = java.util.UUID.randomUUID(), pushed = java.util.UUID.randomUUID();

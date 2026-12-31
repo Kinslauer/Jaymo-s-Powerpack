@@ -1,6 +1,7 @@
 package com.jaymospowers.power.zfighter.incursion;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.core.KingdomsMoney;
 import com.jaymospowers.core.Powers;
 import com.jaymospowers.core.wounds.Karma;
@@ -34,7 +35,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
  * How a falling world ends when it's beaten ({@link Blows}): pushed back into the dark, its people alive, or broken, which
- * rains star metal on the world it was falling on and, if it was a living one, is killing everyone on it (Andy's pick). The
+ * rains star metal on the world it was falling on and, if it was a living one, is killing everyone on it (Andy's pick). Broken only once it
+ * fills the sky, big pieces of it come down too ({@link #comesDown}). The
  * prize goes to whoever fought it, shared by what each did, as at a siege: training for a Z Fighter or experience for anyone
  * else, and coin. A living world's people are on whoever broke it, and on nobody who only pushed.
  */
@@ -64,6 +66,9 @@ public final class Endings {
 			return TYPE;
 		}
 	}
+
+	/** Broken from this near on (how much of its way it has come), it fills the sky, and what's left of it comes down on the Overworld. */
+	static final float FILLS_THE_SKY = 0.9F;
 
 	/** The worlds star metal is falling on, and for how much longer (ticks). A world left before it's done has had its rain. */
 	private static final Map<Integer, Integer> RAINS = new HashMap<>();
@@ -110,6 +115,20 @@ public final class Endings {
 		over(server, state, true, deeds, living ? Aftermath.breaking(server, state.target()) : deeds, living ? KILLED * Ferry.left(server, state.target()) : STOPPED, line);
 		HeartShard.drop(server, deeds.keySet());
 		RAINS.put(state.target(), RAIN_TICKS);
+		comesDown(server, state);
+	}
+
+	/** How late {@code state} was broken: 0 as it began to fill the sky, 1 as it touched, and less than nothing before that. */
+	static float late(Incursion.State state) {
+		return (state.near() - FILLS_THE_SKY) / (1.0F - FILLS_THE_SKY);
+	}
+
+	/** Broken late over the Overworld, it comes down in pieces big enough to crater a town (Jaymo's Kingdoms, {@code disasters.Wreckage}). */
+	private static void comesDown(MinecraftServer server, Incursion.State state) {
+		float late = late(state);
+		if (state.target() == SpaceFlight.HOME && late >= 0.0F) {
+			KingdomsCompat.call("disasters.Wreckage", "broke", new Class<?>[] {MinecraftServer.class, float.class}, null, server, late);
+		}
 	}
 
 	/**
@@ -136,6 +155,7 @@ public final class Endings {
 			}
 		}
 		RAINS.put(state.target(), RAIN_TICKS);
+		comesDown(server, state);
 		return true;
 	}
 
