@@ -3,7 +3,7 @@ type: picklist
 source: Gemini's five reference jars (Andy's Desktop, Reference Mods): Sunken Metropolis, Siege Vanguard, Puddles & Floods, Ascendant, Feudal Chronicles
 url: https://github.com/PigCart/puddles-floods · https://www.curseforge.com/minecraft/mc-mods/the-ascension
 licence: Puddles & Floods MIT (pigcart) · Sunken Metropolis All Rights Reserved (author unknown) · Siege Vanguard "Personal Local Use" (author unknown) · Ascendant All Rights Reserved (a rebuild of The Ascension) · Feudal Chronicles All Rights Reserved (Tanner Staheli) · verdict: port all, by permission (Andy, 2026-12-31), except the commercial game audio in Feudal Chronicles
-status: waiting-for-picks
+status: picked
 created: 2026-12-31
 tags: [inbox, picklist, reference-mods]
 picked: 2026-12-31
@@ -262,120 +262,120 @@ Now we can use theirs. Most of the creature pictures below show the mods’ real
   Notes: but do we have one in the cold?
 
 
-## New: picked in November, never built (ours; November Mohknee picks); added 2026-12-31, waiting for picks
+## New: picked in November, never built (ours; November Mohknee picks); added and picked 2026-12-31
 
-- [ ] **The hermit with a crow’s wings** `L` ^mo-hermit
+- [x] **The hermit with a crow’s wings** `L` ^mo-hermit
   He lives on a high rock and fights better than anyone alive. Beat him, or be polite, and he teaches you.
   For us: New to the pack. Suggested.
   Notes:
 
-- [ ] **Snow villages and stilt villages** `L` ^mo-villages
+- [x] **Snow villages and stilt villages** `L` ^mo-villages
   Deep white roofs up in the cold, and houses on legs over the water, with boats tied underneath.
   For us: Mohknee has hamlets, market villages and temple villages. Feudal Chronicles has real snow huts we can use. Suggested.
   Notes:
 
-- [ ] **A festival on the full moon** `S` ^mo-moon
+- [x] **A festival on the full moon** `S` ^mo-moon
   Rice cakes, lanterns and dancing by the water, once a month, all night.
   For us: Realms already keep festival days. None of them follows the moon. Suggested.
   Notes:
 
-- [ ] **A blade that stays in one house** `S` ^mo-heirloom
+- [x] **A blade that stays in one house** `S` ^mo-heirloom
   Each great house has one named sword. You can earn it, be left it, or steal it and be hunted for it.
   For us: Your own family’s gear already keeps the names of whoever carried it. Suggested.
-  Notes:
+  Notes: Tie the family blade start to this and its now a katana
 
-- [ ] **Every house its own crest** `S` ^mo-crest
+- [x] **Every house its own crest** `S` ^mo-crest
   A mark on its banners, its gate and its people’s clothes, so you know whose land you’re on.
   For us: The two clans have their colours and standards. The houses under them have no mark of their own. Suggested.
   Notes:
 
-- [ ] **Guns for Mohknee’s foot soldiers** `S` ^mo-matchlock
+- [x] **Guns for Mohknee’s foot soldiers** `S` ^mo-matchlock
   A line of straw hats, a slow match, and a lot of smoke.
   For us: I told you this was missing, but the gun isn’t: we have a matchlock already. Mohknee’s soldiers just don’t carry it. Suggested.
   Notes:
 
-- [ ] **A navy, and a proper harbour town** `L` ^mo-navy
+- [x] **A navy, and a proper harbour town** `L` ^mo-navy
   Warships stop strange boats near the coast and ask what you want. The town behind them is where the crossing ends.
   For us: New to the pack. Suggested.
   Notes:
 
-- [ ] **Guards up in the towers, hats in the fields** `S` ^mo-watch
+- [x] **Guards up in the towers, hats in the fields** `S` ^mo-watch
   Somebody in each watchtower with a lamp, and straw hats on the farmers.
   For us: The towers are there but empty. Today only the soldiers wear the hats. Suggested.
   Notes:
 
-- [ ] **Monkeys at the stall, cranes on a nest** `S` ^mo-life
+- [x] **Monkeys at the stall, cranes on a nest** `S` ^mo-life
   Monkeys rob the market, cranes raise chicks in the paddy, and boar come out of the woods to dig it up.
   For us: Monkeys only eat from the fields today, and cranes have no nests. Suggested.
   Notes:
 
-- [ ] **Hills of pink moss, and bare trees** `S` ^mo-moss
+- [x] **Hills of pink moss, and bare trees** `S` ^mo-moss
   Whole slopes go pink in spring. In winter the trees drop everything and stand black.
   For us: New to the pack. Suggested.
   Notes:
 
 
-## New: more night creatures (port, by permission; Feudal Chronicles); added 2026-12-31, waiting for picks
+## New: more night creatures (port, by permission; Feudal Chronicles); added and picked 2026-12-31
 
-- [ ] **The wronged lord** `M` ^fc-goryo
+- [x] **The wronged lord** `M` ^fc-goryo
   A dead nobleman in glowing green armour, back to settle a score. He knows how to use a sword.
   For us: He could haunt the war camps and the ruined cemetery. Suggested.
   Notes:
 
-- [ ] **The ones who are always hungry** `S` ^fc-gaki
+- [x] **The ones who are always hungry** `S` ^fc-gaki
   Thin, big-bellied things that come to the graves for food. Leave some out and they let you by.
   For us: In the mod they only attack. The food would be ours. Suggested.
   Notes:
 
-- [ ] **The dead who still keep shop** `M` ^fc-shiryo
+- [x] **The dead who still keep shop** `M` ^fc-shiryo
   Pale villagers in the Nether, each still doing the job they had. They buy and sell things nobody else will.
   For us: They’d live in the houses further down the page. Suggested.
   Notes:
 
-- [ ] **The toll at the river of the dead** `M` ^fc-hag
+- [x] **The toll at the river of the dead** `M` ^fc-hag
   She waits where the dead cross over. Pay her a coin, or she takes your clothes and hangs them on her tree.
   For us: The mod gives her a body and a story, and a stone knife. The toll would be ours. Suggested.
   Notes:
 
-- [ ] **The burning wheel** `M` ^fc-wheel
+- [x] **The burning wheel** `M` ^fc-wheel
   A woman bound to a cartwheel, rolling over the lava in blue fire.
   For us: In the Nether, near the pale grove. Suggested.
   Notes:
 
-- [ ] **The woman by the well** `S` ^fc-yurei
+- [x] **The woman by the well** `S` ^fc-yurei
   White robe, long black hair, and she’s furious if you meet her eye.
   For us: I’d leave it. You picked the woman you mustn’t look at, and she does the same. Not suggested.
-  Notes:
+  Notes: This can be another
 
-- [ ] **The drowned who climb aboard** `M` ^fc-funa
+- [x] **The drowned who climb aboard** `M` ^fc-funa
   Hands on the side of the boat, and more of them each time you look.
   For us: I’d leave it. The Black Swell sinks boats already, and you have the serpent coming. Not suggested.
-  Notes:
+  Notes: They can be visual only and dissappear after landing a hit or being hit. Affecting a single player at a time, the linger they spend at sea. Npcs speak of it
 
 
-## New: beasts and small spirits (port, by permission; Feudal Chronicles); added 2026-12-31, waiting for picks
+## New: beasts and small spirits (port, by permission; Feudal Chronicles); added and picked 2026-12-31
 
-- [ ] **The palace’s shark guards** `M` ^fc-kojin
+- [x] **The palace’s shark guards** `M` ^fc-kojin
   Ink-black sea people with eyes like jade. They stand watch over the sunken palace.
   For us: I got this one wrong before and called it a fire spirit. You picked palace keepers in November, and these fit. Suggested.
   Notes:
 
-- [ ] **Small tree spirits** `S` ^fc-kodama
+- [x] **Small tree spirits** `S` ^fc-kodama
   Little white things with holes for eyes that sit in old woods and rattle. They leave if you cut the big trees.
   For us: The mod only changes how the allay looks. The rest would be ours. Suggested.
   Notes:
 
-- [ ] **Songbirds in the blossom** `S` ^fc-birds
+- [x] **Songbirds in the blossom** `S` ^fc-birds
   An oriole, a flycatcher, a redstart, a tit and a white-eye. You hear them before you see them.
   For us: New to the pack. Suggested.
   Notes:
 
-- [ ] **The ogre bear** `M` ^fc-bear
+- [x] **The ogre bear** `M` ^fc-bear
   A bear that lived too long and learned to walk upright. It comes down to the villages in a bad winter.
   For us: You wanted mountain beasts in November. This can be one. Suggested.
   Notes:
 
-- [ ] **The ape cult** `M` ^fc-ape
+- [x] **The ape cult** `M` ^fc-ape
   Monkeys who once kept a shrine and went bad when people stopped coming. They’ll fight you for it, and daylight burns them.
   For us: The other mountain beast. Our snow monkeys stay as they are. Suggested.
   Notes:
@@ -383,37 +383,37 @@ Now we can use theirs. Most of the creature pictures below show the mods’ real
 - [ ] **A long dragon in the sky** `L` ^fc-dragon
   Whiskers, a red mane, and a gold body that goes on and on.
   For us: I’d leave it. In the mod it takes over the End dragon, and you have plenty of dragons already. Not suggested.
-  Notes:
+  Notes: Is it's model already built? Id like something alongside the sunbird
 
 
-## New: more places (port, by permission; Feudal Chronicles); added 2026-12-31, waiting for picks
+## New: more places (port, by permission; Feudal Chronicles); added and picked 2026-12-31
 
-- [ ] **The hidden fortress** `L` ^fp-dojo
+- [x] **The hidden fortress** `L` ^fp-dojo
   An ordinary house on top, and halls of killers underneath it, with false doors all the way down.
   For us: This is the crimson gang’s house, already built. You picked the gang, so I wouldn’t need to make one. Suggested.
   Notes:
 
-- [ ] **A village of the dead** `M` ^fp-yomi
+- [x] **A village of the dead** `M` ^fp-yomi
   Leaning houses under the Nether’s roof, with tall black gates and blue lanterns.
   For us: For the dead who still keep shop, and the woman at the river. Suggested.
   Notes:
 
-- [ ] **A castle that lost** `M` ^fp-ruin
+- [x] **A castle that lost** `M` ^fp-ruin
   Broken walls and two towers going green, and you can still tell where the gate was.
   For us: We have ruined castles, but none in Mohknee’s style. Suggested.
   Notes:
 
-- [ ] **An old battlefield** `S` ^fp-battle
+- [x] **An old battlefield** `S` ^fp-battle
   Torn banners, a broken cart and arrows still in the ground. Dig, and you find things.
   For us: We have old battlefields elsewhere. These would carry the two clans’ banners. Suggested.
   Notes:
 
-- [ ] **An outlaw stockade** `M` ^fp-bandit
+- [x] **An outlaw stockade** `M` ^fp-bandit
   A ring of sharpened logs with huts, a fire and two lookouts. Go in loud or go in at night.
   For us: Our bandits have camps by the roads. This one has walls, and it’s Mohknee’s own. Suggested.
   Notes:
 
-- [ ] **The pagoda the jungle took** `M` ^fp-green
+- [x] **The pagoda the jungle took** `M` ^fp-green
   Red and green, five roofs high, with vines through the floors.
   For us: New to the pack. Suggested.
   Notes:
@@ -428,97 +428,97 @@ Now we can use theirs. Most of the creature pictures below show the mods’ real
   For us: I’d leave it. Mohknee has farmsteads. Not suggested.
   Notes:
 
-- [ ] **A mine with a great open shaft** `M` ^fp-mine
+- [x] **A mine with a great open shaft** `M` ^fp-mine
   A pit with a hoist over it, and stairs going round and down.
   For us: I’d leave it. Our mines already have miners, cave-ins and things living in them. Not suggested.
-  Notes:
+  Notes: Is it already built? Add it if it is, if not leave it
 
 
-## New: things to hold and build with (port, by permission; Feudal Chronicles); added 2026-12-31, waiting for picks
+## New: things to hold and build with (port, by permission; Feudal Chronicles); added and picked 2026-12-31
 
-- [ ] **Studded clubs** `S` ^fg-clubs
+- [x] **Studded clubs** `S` ^fg-clubs
   Long iron-bound clubs that go through a guard. The ogres would carry them too.
   For us: We have maces and hammers, and nothing like these. Suggested.
   Notes:
 
-- [ ] **Eight weapons with a name** `M` ^fg-legends
+- [x] **Eight weapons with a name** `M` ^fg-legends
   A blade, a glaive, a great sword, a spear, a dagger, an axe and two clubs, one of each in the world, each held by somebody.
   For us: They could be the swords that stay in the great houses. Suggested.
-  Notes:
+  Notes: The blade goes to the heirloom start
 
-- [ ] **Paper walls and cabinets in every wood** `M` ^fg-woods
+- [x] **Paper walls and cabinets in every wood** `M` ^fg-woods
   Black pine, cherry, red maple, cedar and more, so a house can match all the way through.
   For us: We have one kind of each today. Suggested.
   Notes:
 
-- [ ] **Nets, baskets and a cooking pot** `S` ^fg-nets
+- [x] **Nets, baskets and a cooking pot** `S` ^fg-nets
   Small things for the fishing villages, to dress the shore.
   For us: New to the pack. Suggested.
   Notes:
 
-- [ ] **Poisoned throwing knives** `S` ^fg-kunai
+- [x] **Poisoned throwing knives** `S` ^fg-kunai
   One poisons, one slows, one weakens.
   For us: Our poison vials work on a blade in your hand, and not on one you throw. I’d make the vials do both. Suggested.
   Notes:
 
 
-## New: the raiders’ gear in your hands (port, by permission; Siege Vanguard); added 2026-12-31, waiting for picks
+## New: the raiders’ gear in your hands (port, by permission; Siege Vanguard); added and picked 2026-12-31
 
-- [ ] **Your own little airship** `M` ^sv-skiff
+- [x] **Your own little airship** `M` ^sv-skiff
   Any boat and a kit, and you can fly it home.
   For us: You liked the small airship for raiders. This is the one you’d own. Suggested.
   Notes:
 
-- [ ] **A cannon you carry** `S` ^sv-cannon
+- [x] **A cannon you carry** `S` ^sv-cannon
   It fires one bomb, which goes through a wall.
   For us: I searched our guns, and none of them throws a bomb. Suggested.
-  Notes:
+  Notes: Ooooh yeah add this to arsenal too, as one of his cannons, and a new equippable void cannon
 
-- [ ] **The storm raider’s staff** `S` ^sv-arc
+- [x] **The storm raider’s staff** `S` ^sv-arc
   Throw a ball of lightning, or point it at the ground and bolts come down all round you.
   For us: It would drop from the raider who calls the storm. Suggested.
   Notes:
 
 
-## New: from Ascendant (port, by permission; Ascendant); added 2026-12-31, waiting for picks
+## New: from Ascendant (port, by permission; Ascendant); added and picked 2026-12-31
 
-- [ ] **Rewind somebody else** `S` ^as-rewind
+- [x] **Rewind somebody else** `S` ^as-rewind
   Point at them and they go back to where they stood three seconds ago. A friend gets their health back too.
   For us: Chrono can only rewind itself today. Suggested.
   Notes:
 
-- [ ] **A beam that melts the wall** `M` ^as-forge
+- [x] **A beam that melts the wall** `M` ^as-forge
   Hold it and stone runs, ore comes out smelted, and it bounces off glass.
   For us: I’d give it to the Crowned Sun. Suggested.
   Notes:
 
-- [ ] **Draw a constellation** `M` ^as-stars
+- [x] **Draw a constellation** `M` ^as-stars
   Sweep your eyes over a crowd to mark them, let go, and a star falls on each one.
   For us: Gravity can bring one meteor down. This picks out up to seven. Suggested.
   Notes:
 
-- [ ] **The buried vault** `M` ^as-vault
+- [x] **The buried vault** `M` ^as-vault
   A broken tower out on the plain, with a hall and rows of cells under the ground, and nine chests to find.
   For us: The picture is my own drawing. The mod has the whole place built. Suggested.
   Notes:
 
-- [ ] **A flying suit of armour** `L` ^as-suit
+- [x] **A flying suit of armour** `L` ^as-suit
   Built piece by piece, until you can call the whole thing to you.
   For us: I’d leave it, because it’s Iron Man almost exactly. The spider suit already comes to you when called. Not suggested.
-  Notes:
+  Notes: Is there anything this has that the rig doesnt?
 
 
-## You said no to these in November (port, by permission; Ascendant); added 2026-12-31, waiting for picks
+## You said no to these in November (port, by permission; Ascendant); added and picked 2026-12-31
 
-- [ ] **The Evoker’s Spire** `L` ^as-spire
+- [x] **The Evoker’s Spire** `L` ^as-spire
   A stone tower two hundred blocks high.
   For us: I’d change this one to yes. You’ve since picked the Arch-Evoker, and this is where he lives. Suggested.
   Notes:
 
-- [ ] **A walking siege engine** `L` ^as-colossus
+- [x] **A walking siege engine** `L` ^as-colossus
   Four legs and two cannons. Break both and it can’t shoot any more, so it tries to blow itself up.
   For us: New to the pack. Not suggested.
-  Notes:
+  Notes: Is there any model similar?  It shpuld build on the vlockwork golem of not
 
 - [ ] **The duellist at the post** `M` ^as-duel
   Hang your challenge on a post and he comes, one against one.

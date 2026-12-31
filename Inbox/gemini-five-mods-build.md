@@ -9,7 +9,7 @@ pr:
 suggested_owns:
   - ports/puddleflood
 ---
-# Build the 23 picks from Gemini's five mods
+# Build the 81 picks from Gemini's five mods
 
 **Andy's words (2026-12-31):** "we have permission to ship everything", then ticked 23 of 24 rows.
 
@@ -25,7 +25,7 @@ suggested_owns:
 - Airship: a variant for a middle-sized raid or the illagers' economy, not only a bomber.
 - The jars are in `Desktop\Reference Mods` on the home PC.
 
-**Done when:** all 23 are merged in small PRs, each with a test and a change note. Leave `pr:` empty until the last PR.
+**Done when:** all 81 are merged in small PRs, each with a test and a change note. Leave `pr:` empty until the last PR.
 
 ## Notes
 - 2026-12-31 Claude: picks written back; Ascendant's moves compared with ours by search only, see `docs/Awakening-Plan.md` for the ones Andy picked before.
@@ -34,3 +34,12 @@ suggested_owns:
 - 2026-12-31 Claude: rivers fixed in draft PR #4583 (branch `claude/rivers-hold`): rivers above the sea stay full beside Flowing Fluids; lakes no longer cut off at chunk borders (new land only). Eight game tests pass; not played. Next: the Puddles & Floods port.
 - 2026-12-31 Claude: Andy asked what else was left out. Told them, not yet on the page: Siege Vanguard's skiff, Breach Cannon, Arc Conduit; Ascendant's Sunken Vault, exo-suit and five moves (rewind another, Starforge, Constellation, Death Mark, Cradle of Roots); Feudal's gaki, goryo, katawaguruma, funayurei, datsueba, kojin, sarugami, shiryo, songbirds, abandoned dojo, bandit outpost, battlefield, castle ruin, big mineshaft, jungle and wasteland pagodas, outcast, yomi houses and gates, war clubs, named weapons, coated kunai, wood block sets. Never built from the November Mohknee picks: matchlocks, heirlooms, house crests, snow and stilt villages, the crow-winged hermit, full moon festivals.
 - 2026-12-31 Claude: Andy said yes to seeing everything left out, so 49 more rows are on the page and in the pick-list, waiting for picks (the first 37 stay picked). Corrections to the note above, all checked in the code: already built are Death Mark (the Reaper's Brand), Cradle of Roots (the Druid's cocoon), the matchlock (the arquebus; Mohknee's soldiers just don't carry it), hired killers for rulers (`Assassins`), the speed prism and energy bar. The kojin is a shark person, not a fire spirit. Ascendant's Sunken Vault has no water in it. The mod's dojo builds are a ready-made house for the crimson gang.
+- 2026-12-31 Claude: second round picked: 44 of the 49 new rows, 81 ticked in all. Left: dragon (see below), desert pagoda, outcast farms, duellist, roll for a power. What the notes mean for the build:
+  - Heirloom: the Heirloom Blade start (`StoryKit`, `LifeStory.Start.HEIRLOOM`) gives a katana, and it is the named blade of the eight weapons.
+  - Drowned who climb aboard: seen by one player at a time, tied to how long they have been at sea, gone after one hit given or taken; NPCs talk of it.
+  - Mine: the builds exist (`minecraft/structure/mineshaft`, 58 files, two big entry shafts, a big surface entrance), so it goes in.
+  - Cannon: also one of Arsenal's cannons, plus an equippable void cannon. PR #4586 is changing Arsenal's cannons and void guns: build after it.
+  - Siege engine: the mod has its own model (`LeviathanModel`, two legs, two cannons, sensor head, 'leviathan.png'), so no need to build on `ClockworkGolem`. The page's picture and words say four legs: wrong.
+  - Suit: the Rig already has flight, chest beam, dash, missiles, barrage, scan and suit calling. Found only one thing extra: scanned targets take 35% more from the suit. Give that to the Rig; no second suit.
+  - Dragon (not ticked, but asked if the model is built, wanting something alongside Alex's Mobs' sunbird): the mod has the models as separate pieces (head, neck, arms, three body parts, tail) which still need joining and animating. Asked Andy whether that is a yes.
+- 2026-12-31 (Andy): "Can blood puddle the same way?" Yes, as part of `pf-rain`: today's pools (`BloodPuddle`) are flat decals that grow to 1.8 times and stop. Keep decals for small amounts, let a lot of it gather into a real puddle. Keep Andy's 2026-11-07 ruling that blood on the ground lies still unless touched.
