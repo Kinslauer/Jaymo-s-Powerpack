@@ -46,3 +46,5 @@ suggested_owns:
 - 2026-12-31 (Andy, dragon): "Yes, flying in harmony with the phoenix and worshipped by many on mohknee. Killing it gets you exiled." So `fc-dragon` is ticked, 82 in all.
 - 2026-12-31 (Andy): yes to starting rain and blood puddles before the rivers are tried. Claude is on it, branch `claude/rain-puddles`. River floods wait for #4583.
 - 2026-12-31 Claude: rain puddles, other puddles and blood puddles built in draft PR #4597 (branch `claude/rain-puddles`), inside Powers and not `ports/puddleflood`: `core/wet/Puddles`, `client/wet/PuddlesClient`, `client/wet/BloodPools`. Game tests pass; no client has been started, so look, sound, shaders and frame cost are unseen. River floods (`pf-banks`) still wait for #4583 to be tried.
+- 2026-12-31 Claude: Andy said merge: #4597 (rain and blood puddles: `pf-rain`, `pf-small`) goes into master once green. Still to be seen in the game.
+- 2026-12-31 Claude: `mo-watch` (tower lookouts with a lantern, straw hats on farmers) is in draft PR #4603, branch `claude/tower-lookouts`: `TowerWatch`. Next: `mo-crest`, not started.
