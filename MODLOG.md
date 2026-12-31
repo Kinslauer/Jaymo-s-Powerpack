@@ -22503,3 +22503,9 @@ Andy's Pangaea picks, 2026-12-31.
 - **AirFight + Kitchen ragdolls** (`AirFight`, `KitchenCompat`): Kitchen-ragdolled launched mobs now keep apex hang, rising spacing, enemy-step dip, and plunge drag via `KitchenCompat.setLimpSpeed` instead of being skipped or losing `STEPPABLE` after 3 ticks.
 - **Web launcher integration** (`WebLead`, `WebRisingKick`, `AirFight.markLaunched`): foes yanked up (`Sneak+B`), pulled up mid-air (`B`), or launched by Web Rising Drop Kick now immediately enter `AirFight` launch tracking so Enemy Step, aerial juggles, and Plunge Slam chain cleanly off them.
 - Built and verified in-game on Steam Deck (`film1` Web Slinger aerial fight).
+
+## 0.41.80 (2026-12-31): follow Kingdoms' moved vampires (#4589)
+
+- Nothing changes in play. Where Powers calls Kingdoms by a class's name as text, it has the new folder in it: `BatCloud`, `BloodGrab`, `Vampires`, `VampirePlayers`, `ShutSky`.
+- **Update Powers and Kingdoms together**: an older one of either doesn't find the other's vampires.
+- Built, not played.

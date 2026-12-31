@@ -32859,3 +32859,10 @@ Andy's Pangaea picks, 2026-12-31, while a world falls on the Overworld.
   every time you joined, since it opens by itself then. The list of classes was asked where "nothing" stands in it, which
   Java's fixed lists answer with a crash. It now opens with nothing marked (`ClassScreen.rowOf`).
 - Built; not played.
+
+## 0.28.12 (2026-12-31): Kingdoms' creatures of the night in folders of their own (#4589)
+
+- **Nothing changes in play.** 118 loose classes moved out of the first package, by subject (tools/kingdoms_subjects.txt): `night/vampires` (53), `night/werewolves` (12), `night/undead` (44) and `night/changelings` (9).
+- 602 classes, methods and fields that only neighbours could use are public now, since those neighbours are a folder away. Names Powers and `fabric.mod.json` know them by follow.
+- The sky-watchers' five new classes are on the subject list.
+- Built, not played.
