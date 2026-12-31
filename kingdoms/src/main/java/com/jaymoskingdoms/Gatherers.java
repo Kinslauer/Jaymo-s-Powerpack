@@ -1,5 +1,11 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.world.woodland.ChoppedLog;
+import com.jaymoskingdoms.world.woodland.FallingTree;
+import com.jaymoskingdoms.world.woodland.Felling;
+import com.jaymoskingdoms.world.woodland.LogHauls;
+import com.jaymoskingdoms.world.woodland.TreeStump;
+import com.jaymoskingdoms.world.woodland.Trees;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -66,7 +72,7 @@ public final class Gatherers {
 	static final float NOTCH_SHARE = 0.4F;
 	static final int ROUND_MOST = 160, WARN_TICKS = 30, WARNINGS = 3;
 	static final double WARN_RANGE = 24.0;
-	static final double REACH = 4.5, STAND_REACH = 1.5, DEPOT_REACH = 2.5, VERTICAL_SLACK = 3.0;
+	public static final double REACH = 4.5, STAND_REACH = 1.5, DEPOT_REACH = 2.5, VERTICAL_SLACK = 3.0;
 	/** With nothing else to dig, a miner quarries the rock this far round the mine's end. */
 	static final int QUARRY_REACH = 6;
 	/** Side tunnels: off every {@link Mines#SUPPORT_EVERY}th step (between the posts), both ways, this long, two high. */
@@ -868,7 +874,7 @@ public final class Gatherers {
 	}
 
 	/** The sapling a log's tree grows from (an oak's if it can't tell). */
-	static @Nullable BlockState sapling(BlockState log) {
+	public static @Nullable BlockState sapling(BlockState log) {
 		String name = BuiltInRegistries.BLOCK.getKey(log.getBlock()).getPath().replace("stripped_", "");
 		String wood = name.endsWith("_log") ? name.substring(0, name.length() - 4) : name.endsWith("_wood") ? name.substring(0, name.length() - 5) : "oak";
 		Block sapling = Castle.byName(wood.equals("mangrove") ? "mangrove_propagule" : wood + "_sapling", Blocks.OAK_SAPLING).getBlock();

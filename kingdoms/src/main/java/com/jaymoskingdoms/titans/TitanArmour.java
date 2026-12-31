@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.titans;
 
-import com.jaymoskingdoms.BossBars;
+import com.jaymoskingdoms.bosses.BossBars;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.bosses.StagedBoss;
 import com.mojang.serialization.Codec;

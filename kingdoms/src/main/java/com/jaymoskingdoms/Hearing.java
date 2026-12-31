@@ -1,6 +1,8 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.monsters.MonsterWays;
 import com.jaymoskingdoms.wild.SpiderMinds;
+import com.jaymoskingdoms.world.animals.ShyDeer;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -87,7 +89,7 @@ public final class Hearing {
 		/** A whistle ({@link #emote}): a call, so those who hear it come. */
 		CALL(true);
 
-		final boolean urgent;
+		public final boolean urgent;
 
 		Kind(boolean urgent) {
 			this.urgent = urgent;

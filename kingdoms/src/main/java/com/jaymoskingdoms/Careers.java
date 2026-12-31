@@ -598,7 +598,7 @@ public final class Careers {
 	}
 
 	/** {@code player}'s rank in {@code job} while they hold it, or -1. */
-	static int heldRank(Player player, Job job) {
+	public static int heldRank(Player player, Job job) {
 		return of(player).heldRank(job);
 	}
 
@@ -1178,7 +1178,7 @@ public final class Careers {
 	}
 
 	/** (from {@link Trees}) A tree felled by {@code player}: its logs count. */
-	static void felled(ServerLevel level, ServerPlayer player, BlockPos cut, int logs) {
+	public static void felled(ServerLevel level, ServerPlayer player, BlockPos cut, int logs) {
 		work(level, player, "fell", logs, cut);
 	}
 
@@ -1186,7 +1186,7 @@ public final class Careers {
 	 * (from {@link Trees#chop}) How much one of {@code cutter}'s chops counts: a Journeyman Woodcutter's for
 	 * {@link #JOURNEYMAN_CHOP}, a Master's fells the tree at once.
 	 */
-	static int chop(@Nullable Entity cutter) {
+	public static int chop(@Nullable Entity cutter) {
 		if (!(cutter instanceof Player p)) {
 			return 1;
 		}
@@ -1270,7 +1270,7 @@ public final class Careers {
 		return amount;
 	}
 
-	static boolean beast(LivingEntity e) {
+	public static boolean beast(LivingEntity e) {
 		return (e instanceof Animal || e instanceof Enemy) && !(e instanceof Player) && !(e instanceof Villager) && !(e instanceof Folk)
 			&& !(e instanceof net.minecraft.world.entity.monster.illager.AbstractIllager);
 	}
@@ -1291,7 +1291,7 @@ public final class Careers {
 	}
 
 	/** The meat {@code e} gives, or null. */
-	static @Nullable Item cut(LivingEntity e) {
+	public static @Nullable Item cut(LivingEntity e) {
 		String id = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath();
 		return switch (id) {
 			case "cow", "mooshroom" -> Items.BEEF;

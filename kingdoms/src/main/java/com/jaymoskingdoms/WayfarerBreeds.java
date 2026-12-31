@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.world.animals.Breeds;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -413,7 +414,7 @@ public final class WayfarerBreeds {
 	// ---- crossbreeds --------------------------------------------------------------------------------------------------
 
 	/** (from {@link Breeds#bred}) A crossbreed is born by {@code mother}: a breed wayfarer of its kind near names it. */
-	static void crossBorn(ServerLevel level, Entity mother, String cross, String a, String b) {
+	public static void crossBorn(ServerLevel level, Entity mother, String cross, String a, String b) {
 		String kind = Breeds.kind(cross);
 		LivingEntity owner = mother instanceof TamableAnimal t ? t.getOwner() : null;
 		if (!(owner instanceof ServerPlayer player)) {

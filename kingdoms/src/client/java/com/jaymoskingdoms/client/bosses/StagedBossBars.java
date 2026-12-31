@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.client.bosses;
 
-import com.jaymoskingdoms.BossPosture;
+import com.jaymoskingdoms.bosses.BossPosture;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.bosses.BossStages;
 import com.jaymoskingdoms.bosses.StagedBoss;

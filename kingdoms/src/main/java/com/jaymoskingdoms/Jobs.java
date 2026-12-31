@@ -30,11 +30,11 @@ import net.minecraft.world.phys.Vec3;
  * forge the town's working tools ({@link ToolGrades}), make a steel realm's steel ({@link SteelRealms}) and smelt the miners' raw ore with coal, the butcher cooks the farmer's meat, the mason cuts spare cobblestone into
  * bricks, the fletcher makes arrows, the fisherman fishes the water by their barrel (none near, no fish), and a farmer hands over the harvest it doesn't need.
  */
-final class Jobs {
+public final class Jobs {
 	/** How often the villagers are looked over (ticks). */
 	static final int CHECK_TICKS = 100;
 	/** Working hours (time of day; vanilla villagers work from about 2000 to 9000). */
-	static final long WORK_FROM = 2000L, WORK_TO = 9000L;
+	public static final long WORK_FROM = 2000L, WORK_TO = 9000L;
 	/** How near its job site a villager counts as at work. */
 	static final double AT_SITE = 3.0;
 	/** How far a villager without a trade is sent for a job site. */

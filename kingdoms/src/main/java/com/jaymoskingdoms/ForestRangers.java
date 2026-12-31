@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
 import com.jaymoskingdoms.forms.Lasso;
+import com.jaymoskingdoms.world.animals.BoneCharm;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;

@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.world.woodland.LogHauls;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -23,7 +24,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Workers {
 	/** What an idle worker's task says: nothing in hand and nothing to do, so they live as villagers meanwhile. */
-	static final Set<String> IDLE = Set.of("", "idle", "resting", "waiting for materials", "waiting for the mine", "the mine is worked out",
+	public static final Set<String> IDLE = Set.of("", "idle", "resting", "waiting for materials", "waiting for the mine", "the mine is worked out",
 		"no trees to fell");
 	/** How often a villager's job is squared with its profession (ticks). */
 	static final int RECONCILE_TICKS = 20;
@@ -64,7 +65,7 @@ public final class Workers {
 	}
 
 	/** The workers in {@code box} that pass {@code test}: folk, and (with MCA) villagers in a job. */
-	static List<Worker> near(ServerLevel level, AABB box, Predicate<Worker> test) {
+	public static List<Worker> near(ServerLevel level, AABB box, Predicate<Worker> test) {
 		List<Worker> found = new ArrayList<>(level.getEntitiesOfClass(Folk.class, box, test::test));
 		if (McaCompat.LOADED) {
 			found.addAll(McaCompat.workers(level, box, test));

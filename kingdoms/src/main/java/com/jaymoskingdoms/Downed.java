@@ -87,7 +87,7 @@ public final class Downed {
 	 */
 	public static final String BANDAGED_TAG = "jaymospowers_bandaged";
 	/** Powers' mark on one whose death is being let come (given up, bled out, an execution: its {@code Downed.FINISHING_TAG}). */
-	static final String FINISHING_TAG = "jaymospowers.finishing";
+	public static final String FINISHING_TAG = "jaymospowers.finishing";
 	/**
 	 * On one whose weapons a player took ({@link #disarm}): from then on they hold only what they own (an MCA villager's
 	 * pack), so nothing hands them a fresh blade or shield out of thin air for the next tap to take again.

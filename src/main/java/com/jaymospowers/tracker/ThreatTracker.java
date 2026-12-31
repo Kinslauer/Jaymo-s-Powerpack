@@ -57,7 +57,7 @@ public final class ThreatTracker extends Item {
 	static boolean threat(LivingEntity entity) {
 		return entity.isAlive() && !(entity instanceof net.minecraft.world.entity.player.Player)
 			&& (BlightMobs.isBlighted(entity) || Relics.boss(entity)
-				|| Boolean.TRUE.equals(KingdomsCompat.call("MarkedMonsters", "barred", new Class<?>[] {Entity.class}, false, entity)));
+				|| Boolean.TRUE.equals(KingdomsCompat.call("monsters.MarkedMonsters", "barred", new Class<?>[] {Entity.class}, false, entity)));
 	}
 
 	static @Nullable LivingEntity nearest(ServerLevel level, Entity from) {

@@ -21,7 +21,7 @@ import org.jspecify.annotations.Nullable;
  * builders still have to do there: the pieces to clear of rubble ({@link Debris}), whether that's done, and whether
  * they've raised a second Grim building nearby. Kept on the Overworld, by faction id.
  */
-final class Holds {
+public final class Holds {
 	/**
 	 * {@code guarded}: buildings never torn down; {@code grim}: the Grim structure's id ("" for a village seat);
 	 * {@code rubble}: the pieces to clear; {@code founded}: game time; {@code cleared}: the rubble's gone (or there was
@@ -101,7 +101,7 @@ final class Holds {
 	}
 
 	/** {@code pos} lies in a building some standing faction holds. */
-	static boolean guarded(MinecraftServer server, BlockPos pos) {
+	public static boolean guarded(MinecraftServer server, BlockPos pos) {
 		for (var e : all(server).entrySet()) {
 			for (BoundingBox box : e.getValue().guarded()) {
 				if (box.isInside(pos) && standing(server, e.getKey())) {

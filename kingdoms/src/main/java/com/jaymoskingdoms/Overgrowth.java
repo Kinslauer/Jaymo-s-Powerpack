@@ -53,7 +53,7 @@ public final class Overgrowth {
 	/** Room kept clear round a pasted template's box (blocks across): a trunk can't stand flush against a wall. */
 	static final int MARGIN = 1;
 	/** A grown tree's leaves reach this far past its wood (across and up) when its room is checked. */
-	static final int LEAF_ROOM = 2;
+	public static final int LEAF_ROOM = 2;
 	/** A stuck walker brushes aside the overgrowth this far (across) round the end of its path, or round itself. */
 	static final int PUSH_REACH = 1;
 	/** Solid overhead within this many blocks is a roof. */

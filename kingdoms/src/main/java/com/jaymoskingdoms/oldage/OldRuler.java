@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.oldage;
 
 import com.jaymoskingdoms.Armory;
-import com.jaymoskingdoms.BossBars;
+import com.jaymoskingdoms.bosses.BossBars;
 import com.jaymoskingdoms.Fx;
 import java.util.List;
 import net.minecraft.core.BlockPos;
