@@ -81,7 +81,7 @@ public final class WebRisingKick {
 		foe.damageCooldownTime = 0;
 		foe.hurtServer(level, player.damageSources().mobAttack(player), DAMAGE);
 		if (foe.isAlive()) {
-			WebHaul.push(foe, look.scale(THROW_AHEAD).add(0.0, THROW_UP, 0.0));
+			WebLead.launch(foe, look.scale(THROW_AHEAD).add(0.0, THROW_UP, 0.0));
 			com.jaymospowers.fight.AirFight.markLaunched(player, foe);
 		}
 		ServerPlayNetworking.send(player, new WebNet.Nudge(new Vec3(0.0, RISE, 0.0)));

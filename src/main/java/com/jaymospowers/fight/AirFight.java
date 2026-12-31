@@ -101,6 +101,8 @@ public final class AirFight {
 	static final int MAX_JUGGLES = 6;
 	/** Apex hang duration for a launched/juggled foe (ticks), and attacker hold reach/fall cap. */
 	public static final int HANG_TICKS = 10;
+	/** Ticks after a launch or juggle before the apex hang may begin. */
+	static final int HANG_DELAY = 3;
 	public static final double HOLD_REACH = 4.5, HOLD_FALL = 0.08;
 
 	/** Plunge hang ticks, dive speed range (blocks/tick), capture cone, shockwave radius, per-juggle bonus, max duration. */
@@ -146,13 +148,26 @@ public final class AirFight {
 		final UUID attacker;
 		long startTick;
 		final boolean risingFollow;
+		/** Ticks after {@link #startTick} before the apex hang may begin. */
+		int hangDelay;
 		int juggles;
 		long hangUntil;
 
 		LaunchTrack(UUID attacker, long startTick, boolean risingFollow) {
+			this(attacker, startTick, risingFollow, HANG_DELAY);
+		}
+
+		LaunchTrack(UUID attacker, long startTick, boolean risingFollow, int hangDelay) {
 			this.attacker = attacker;
 			this.startTick = startTick;
 			this.risingFollow = risingFollow;
+			this.hangDelay = Math.max(HANG_DELAY, hangDelay);
+		}
+
+		/** A hit, shot or step takes over from whatever launched it: the clock starts again, with no haul left to wait for. */
+		void restart(long now) {
+			startTick = now;
+			hangDelay = HANG_DELAY;
 		}
 	}
 
@@ -182,7 +197,7 @@ public final class AirFight {
 	}
 
 	public static void init() {
-		if (!FightModules.SWINGS) {
+		if (!FightModules.AIR_COMBAT) {
 			return;
 		}
 		PayloadTypeRegistry.serverboundPlay().register(Step.TYPE, Step.CODEC);
@@ -422,7 +437,7 @@ public final class AirFight {
 			track.juggles++;
 			track.hangUntil = 0;
 			if (swing.owner.level() instanceof ServerLevel level) {
-				track.startTick = level.getGameTime();
+				track.restart(level.getGameTime());
 			}
 		}
 		if (FightModules.enemyStepOn()) {
@@ -445,17 +460,24 @@ public final class AirFight {
 	 * tracked in {@link AirFight} so Enemy Step, aerial juggles, apex hang, and Plunge Slam all chain smoothly off it.
 	 */
 	public static void markLaunched(ServerPlayer attacker, LivingEntity target) {
+		markLaunched(attacker, target, HANG_DELAY);
+	}
+
+	/**
+	 * Overload of {@link #markLaunched(ServerPlayer, LivingEntity)} that delays apex hang until {@code hangDelay} ticks
+	 * after the launch (for ballistic hauls like {@code WebLead.yankToAir} that should finish arriving before hanging).
+	 */
+	public static void markLaunched(ServerPlayer attacker, LivingEntity target, int hangDelay) {
 		if (!FightModules.AIR_COMBAT || !takesLaunch(target) || !(attacker.level() instanceof ServerLevel level)) {
 			return;
 		}
 		long now = level.getGameTime();
-		LaunchTrack track = LAUNCHED.get(target);
-		if (track == null) {
-			LAUNCHED.put(target, new LaunchTrack(attacker.getUUID(), now, false));
-		} else {
-			track.startTick = now;
-			track.hangUntil = 0;
+		LaunchTrack existing = LAUNCHED.get(target);
+		LaunchTrack fresh = new LaunchTrack(attacker.getUUID(), now, false, hangDelay);
+		if (existing != null && existing.attacker.equals(attacker.getUUID())) {
+			fresh.juggles = existing.juggles;
 		}
+		LAUNCHED.put(target, fresh);
 		target.removeAttached(HANG_BY);
 		if (FightModules.enemyStepOn()) {
 			target.setAttached(STEPPABLE, true);
@@ -483,7 +505,7 @@ public final class AirFight {
 			LAUNCHED.put(foe, track);
 		} else {
 			track.juggles = 0;
-			track.startTick = now;
+			track.restart(now);
 			track.hangUntil = 0;
 		}
 		foe.removeAttached(STEPPABLE);
@@ -505,9 +527,8 @@ public final class AirFight {
 		if (!takesLaunch(target)) {
 			return;
 		}
-		long now = player.level().getGameTime();
-		LAUNCHED.put(target, new LaunchTrack(player.getUUID(), now, false));
-		target.setAttached(STEPPABLE, true);
+		LAUNCHED.remove(target); // (a finisher's launch opens a new combo: its juggles are counted afresh)
+		markLaunched(player, target);
 		Vec3 v = target.getDeltaMovement();
 		throwBody(target, new Vec3(v.x * 0.4, LAUNCH_SPEED, v.z * 0.4), false);
 		target.resetFallDistance();
@@ -518,19 +539,24 @@ public final class AirFight {
 		if (!takesLaunch(target) || target.onGround()) {
 			return;
 		}
-		long now = player.level().getGameTime();
-		LaunchTrack track = LAUNCHED.get(target);
-		if (track == null) {
-			track = new LaunchTrack(player.getUUID(), now, false);
-			LAUNCHED.put(target, track);
-		} else {
-			track.startTick = now;
+		// (with every air module off nothing ticks the tracks, so only the lift is given)
+		if (FightModules.AIR_COMBAT) {
+			long now = player.level().getGameTime();
+			LaunchTrack track = LAUNCHED.get(target);
+			if (track == null) {
+				track = new LaunchTrack(player.getUUID(), now, false);
+				LAUNCHED.put(target, track);
+			} else {
+				track.restart(now);
+			}
+			track.hangUntil = now + HANG_TICKS;
+			if (FightModules.enemyStepOn()) {
+				target.setAttached(STEPPABLE, true);
+			}
+			target.setAttached(HANG_BY, player.getId());
 		}
-		track.hangUntil = now + HANG_TICKS;
-		target.setAttached(STEPPABLE, true);
-		target.setAttached(HANG_BY, player.getId());
 		Vec3 v = target.getDeltaMovement();
-		setVelocity(target, new Vec3(v.x * 0.5, Math.max(v.y, JUGGLE_LIFT * 0.55), v.z * 0.5));
+		setAirVelocity(target, new Vec3(v.x * 0.5, Math.max(v.y, JUGGLE_LIFT * 0.55), v.z * 0.5));
 		target.resetFallDistance();
 	}
 
@@ -688,7 +714,7 @@ public final class AirFight {
 			}
 			ServerPlayer attacker = server.getPlayerList().getPlayer(track.attacker);
 			// Apex hang: hold the foe briefly near the top of a launch or juggle so follow-ups and Enemy Steps connect cleanly.
-			if (age >= 3 && !target.onGround()) {
+			if (age >= track.hangDelay && !target.onGround()) {
 				Vec3 v = target.getDeltaMovement();
 				if (track.hangUntil == 0 && v.y <= 0.05) {
 					track.hangUntil = now + HANG_TICKS;
@@ -770,11 +796,17 @@ public final class AirFight {
 		return false;
 	}
 
-	/** Sets an airborne foe's velocity, steering Kitchen's live ragdoll directly when the mob is limp. */
+	/**
+	 * Sets an airborne foe's velocity, steering Kitchen's live ragdoll directly when the mob is limp.
+	 * If a limp mob is gripped/hovering (or running against an older Kitchen without {@code setSpeed}), leaves it alone
+	 * rather than falling back to {@link #setVelocity}, which would feed clamped shoves into {@code MobRagdolls.takeIn}.
+	 */
 	private static void setAirVelocity(LivingEntity entity, Vec3 velocity) {
-		if (entity instanceof Mob mob && KitchenCompat.setLimpSpeed(mob, velocity.x, velocity.y, velocity.z)) {
-			entity.needsSync = true;
-			entity.syncVelocity = true;
+		if (entity instanceof Mob mob && KitchenCompat.limpMob(mob)) {
+			if (KitchenCompat.setLimpSpeed(mob, velocity.x, velocity.y, velocity.z)) {
+				entity.needsSync = true;
+				entity.syncVelocity = true;
+			}
 			return;
 		}
 		setVelocity(entity, velocity);
@@ -792,7 +824,7 @@ public final class AirFight {
 		target.removeAttached(HANG_BY);
 	}
 
-	private static void clear(ServerPlayer player) {
+	static void clear(ServerPlayer player) {
 		DIVES.remove(player.getUUID());
 		player.removeAttached(PLUNGE_START);
 		player.removeAttached(AERIAL_UNTIL);

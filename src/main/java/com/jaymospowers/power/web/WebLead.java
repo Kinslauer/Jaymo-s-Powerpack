@@ -149,14 +149,7 @@ public final class WebLead {
 			? new Vec3(toward.x, 0.0, toward.z).normalize().scale(Math.min(YANK_UP_INWARD, (horiz - YANK_UP_PULL_BEYOND) * 0.08))
 			: Vec3.ZERO;
 		Vec3 vel = new Vec3(pull.x, YANK_UP_LIFT, pull.z);
-		if (!false) {
-			target.setDeltaMovement(vel);
-			target.needsSync = true;
-			target.syncVelocity = true;
-			if (target instanceof ServerPlayer other) {
-				ServerPlayNetworking.send(other, new WebNet.Nudge(vel));
-			}
-		}
+		launch(target, vel);
 		target.resetFallDistance();
 		JUGGLED.put(target, new Juggle(player.getUUID(), now, now + JUGGLE_WINDOW, 0));
 		com.jaymospowers.fight.AirFight.markLaunched(player, target);
@@ -191,17 +184,10 @@ public final class WebLead {
 		double carry = (1.0 - Math.pow(0.91, ticks)) / (1.0 - 0.91);
 		double vy = d.y / ticks + 0.08 * ticks * 0.5;
 		Vec3 vel = new Vec3(d.x / carry, vy, d.z / carry);
-		if (!false) {
-			target.setDeltaMovement(vel);
-			target.needsSync = true;
-			target.syncVelocity = true;
-			if (target instanceof ServerPlayer other) {
-				ServerPlayNetworking.send(other, new WebNet.Nudge(vel));
-			}
-		}
+		launch(target, vel);
 		target.resetFallDistance();
 		JUGGLED.put(target, new Juggle(player.getUUID(), now + ticks, now + ticks + JUGGLE_WINDOW, 0));
-		com.jaymospowers.fight.AirFight.markLaunched(player, target);
+		com.jaymospowers.fight.AirFight.markLaunched(player, target, ticks);
 		WebPower.showLine(player, new WebLine(WebLine.YANK, target.getBoundingBox().getCenter(), target.getId()), 12);
 		level.sendParticles(ParticleTypes.CLOUD, target.getX(), target.getY() + 0.1, target.getZ(), 6, 0.3, 0.05, 0.3, 0.03);
 		return true;
@@ -221,16 +207,37 @@ public final class WebLead {
 		JUGGLED.put(target, new Juggle(j.by(), j.since(), now + JUGGLE_WINDOW, j.holds() + 1));
 		Vec3 v = target.getDeltaMovement();
 		Vec3 hold = new Vec3(v.x * 0.35, Math.max(v.y, HIT_HOLD_LIFT), v.z * 0.35);
-		if (!false) {
-			target.setDeltaMovement(hold);
+		// (a limp one is steered, not thrown again: a hold shouldn't set it tumbling)
+		if (target instanceof Mob mob && KitchenCompat.setLimpSpeed(mob, hold.x, hold.y, hold.z)) {
 			target.needsSync = true;
 			target.syncVelocity = true;
-			if (target instanceof ServerPlayer other) {
-				ServerPlayNetworking.send(other, new WebNet.Nudge(hold));
-			}
+		} else {
+			move(target, hold);
 		}
 		target.resetFallDistance();
 		if (!player.onGround() && !player.isInWater()) {
+		}
+	}
+
+	/**
+	 * Throws {@code target} at this speed. A mob already limp in Kitchen's ragdoll is thrown as a ragdoll: set as plain
+	 * motion, Kitchen would take it for a blow's knockback and cut the lift to almost nothing.
+	 */
+	static void launch(LivingEntity target, Vec3 velocity) {
+		if (target instanceof Mob mob && KitchenCompat.limpMob(mob) && KitchenCompat.throwLimp(mob, velocity.x, velocity.y, velocity.z)) {
+			target.needsSync = true;
+			target.syncVelocity = true;
+			return;
+		}
+		move(target, velocity);
+	}
+
+	private static void move(LivingEntity target, Vec3 velocity) {
+		target.setDeltaMovement(velocity);
+		target.needsSync = true;
+		target.syncVelocity = true;
+		if (target instanceof ServerPlayer other) {
+			ServerPlayNetworking.send(other, new WebNet.Nudge(velocity));
 		}
 	}
 

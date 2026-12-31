@@ -284,8 +284,11 @@ public final class MobRagdolls {
 	 * Returns true if {@code mob} was limp and updated.
 	 */
 	public static boolean setSpeed(Mob mob, double vx, double vy, double vz) {
+		if (!Double.isFinite(vx) || !Double.isFinite(vy) || !Double.isFinite(vz)) {
+			return false;
+		}
 		Limp limp = LIMPS.get(mob);
-		if (limp == null || !mob.isAlive() || !(mob.level() instanceof ServerLevel)) {
+		if (limp == null || limp.gripped || limp.hovering || !mob.isAlive() || !(mob.level() instanceof ServerLevel)) {
 			return false;
 		}
 		limp.body.setSpeed(vx, vy, vz);
