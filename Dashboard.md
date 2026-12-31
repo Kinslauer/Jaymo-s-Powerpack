@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-31 14:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-31 14:46). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -18,7 +18,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-21 waiting for a bot, 0 being built, 0 in review: see [[Kanban]].
+20 waiting for a bot, 0 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
@@ -57,6 +57,8 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4542 People sitting on stairs, benches and chairs no longer float (Kingdoms, 2026-12-31)
 - [ ] #4539 After Longbone: who was there, and whether the crew go home (Powers, Kingdoms, 2026-12-31)
 - [ ] #4526 A nest to break into, a capsule to do it with, and a hound that finds the taken (Powers, 2026-12-31)
+- [ ] #4525 A hermit at your door, violet fires on the islands, and a stargazer nobody believes (Kingdoms, 2026-12-31)
+- [ ] #4524 The Farwatch's post writes letters (Powers, Kingdoms, 2026-12-31)
 - [ ] #4522 Wake the Living Blade, and ride a drake into a wall (Powers, 2026-12-31)
 - [ ] #4521 Everyone you free weakens the Reef King, and you can pull your symbiote back (Powers, 2026-12-31)
 - [ ] #4520 Shadows of the Reef King (Powers, 2026-12-31)
@@ -82,9 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4505 the people of the Farwatch's hold (Powers, Kingdoms, 2026-12-30)
 - [ ] #4504 lifts, a light on the floor, and the hall of doors (Powers, 2026-12-30)
 - [ ] #4503 a Waydial drive for a ship (Powers, Kingdoms, 2026-12-30)
-- [ ] #4502 the Farwatch move into their hold (Powers, 2026-12-30)
-- [ ] #4501 the Farwatch's hold: the land of it (Powers, 2026-12-30)
-- …and 1682 older ones.
+- …and 1684 older ones.
 
 ## Health
 
