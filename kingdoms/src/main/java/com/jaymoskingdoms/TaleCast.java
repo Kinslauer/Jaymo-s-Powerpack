@@ -119,6 +119,8 @@ final class TaleCast {
 	static final int REVENGE_MEN = 2, REVENGE_TICKS = 20 * 300;
 	/** Someone a player is talking with stands still this long at most (ticks). */
 	static final int HOLD_TICKS = 20 * 120;
+	/** How long one who's fetched a player stands with them before going back to their place (ticks). */
+	static final int FETCH_HOLD_TICKS = 20 * 8;
 	/** A runner waits this long for an answer to carry back (ticks). */
 	static final int ANSWER_TICKS = 20 * 20;
 	/** How often (ticks) visitors and held talkers are looked at, and the tale's people kept in place. */
@@ -172,6 +174,12 @@ final class TaleCast {
 	private static final Map<Mob, Hold> HELD = new IdentityHashMap<>();
 	/** Who's on their way to a player. */
 	private static final List<Visit> VISITS = new ArrayList<>();
+	/** Who's walking over to fetch a player who wandered off from them ({@link TaleTending}): them → the player, until when. */
+	private static final Map<Mob, Hold> FETCHING = new IdentityHashMap<>();
+	/** A fetch is over this near the player (blocks). */
+	private static final double FETCHED = 2.5;
+	/** Powers' share that opens a cut on someone ({@code core.Lessons.CUT}). */
+	private static final String CUT = "jaymos:cut";
 
 	private record Hold(ServerPlayer player, int until) {
 	}
@@ -240,11 +248,13 @@ final class TaleCast {
 			if (entity instanceof Mob mob) {
 				LOADED.remove(mob);
 				HELD.remove(mob);
+				FETCHING.remove(mob);
 			}
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			LOADED.clear();
 			HELD.clear();
+			FETCHING.clear();
 			VISITS.clear();
 			JOINED.clear();
 		});
@@ -434,11 +444,24 @@ final class TaleCast {
 	private static @Nullable Mob setOut(ServerLevel level, ServerPlayer player, Tales.Run run, String role, JsonObject body, BlockPos ground) {
 		BlockPos at = Construction.standable(level, ground.offset(level.getRandom().nextInt(5) - 2, 0, level.getRandom().nextInt(5) - 2), 3);
 		String character = Tale.string(body, "character", "");
+		// (someone met again elsewhere, as another role: "same_as" the role they were, under the name they had)
+		String as = Tale.string(body, "same_as", "");
+		String name = !as.isEmpty() && run.names.containsKey(as) ? run.names.get(as) : run.names.getOrDefault(role, "");
 		// (one of the recurring cast: the one person, brought: Characters)
-		Mob mob = character.isEmpty() ? spawn(level, run.instance, role, body, run.names.getOrDefault(role, ""), at, false)
+		Mob mob = character.isEmpty() ? spawn(level, run.instance, role, body, name, at, false)
 			: Characters.appear(level, player, run.instance, role, body, character, at);
 		if (mob == null) {
 			return null;
+		}
+		if (!as.isEmpty() && run.names.containsKey(as)) {
+			Tales.each(player, run, r -> r.names.put(role, name));
+		}
+		String cut = Tale.string(body, "cut", "");
+		if (!cut.isEmpty() && net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().get(CUT) instanceof java.util.function.BiConsumer<?, ?> cuts) {
+			// (set out hurt: a cut on that part, for the player to bind: Powers' Lessons.CUT)
+			@SuppressWarnings("unchecked")
+			java.util.function.BiConsumer<LivingEntity, String> opens = (java.util.function.BiConsumer<LivingEntity, String>)cuts;
+			opens.accept(mob, cut);
 		}
 		String id = mob.getUUID().toString();
 		Tales.each(player, run, r -> r.cast.put(role, id));
@@ -908,7 +931,8 @@ final class TaleCast {
 		if (c.fight()) {
 			boolean person = foe instanceof Villager || foe.getType() == EntityTypes.VINDICATOR;
 			double yieldAt = Tale.decimal(step, "yield_at", YIELD_AT);
-			if (step.has("spared") && person && (Downed.isDowned(foe) || foe.getHealth() <= foe.getMaxHealth() * yieldAt)) {
+			// (a beast backs off too, when the step says it may: "yields")
+			if (step.has("spared") && (person || Tale.flag(step, "yields")) && (Downed.isDowned(foe) || foe.getHealth() <= foe.getMaxHealth() * yieldAt)) {
 				foe.setAttached(CAST, c.yielding(now));
 				calm(foe);
 				for (Mob man : men(level, foe, c)) {
@@ -1482,6 +1506,13 @@ final class TaleCast {
 		return made;
 	}
 
+	/** {@code mob} walks over to {@code player} (for up to {@code ticks}), then stands facing them a while, before going back to their place. */
+	static void fetch(Mob mob, ServerPlayer player, int ticks) {
+		if (player.level().getServer() != null && !HELD.containsKey(mob)) {
+			FETCHING.put(mob, new Hold(player, player.level().getServer().getTickCount() + ticks));
+		}
+	}
+
 	/** {@code who} stands and faces {@code player} while they talk. */
 	static void hold(LivingEntity who, ServerPlayer player) {
 		if (who instanceof Mob mob && player.level().getServer() != null) {
@@ -1504,6 +1535,21 @@ final class TaleCast {
 			}
 			mob.getNavigation().stop();
 			mob.getLookControl().setLookAt(player, 30.0F, 30.0F);
+			return false;
+		});
+		FETCHING.entrySet().removeIf(e -> {
+			Mob mob = e.getKey();
+			ServerPlayer player = e.getValue().player();
+			if (!mob.isAlive() || player.isRemoved() || player.level() != mob.level() || e.getValue().until() < tick || Downed.isDowned(mob)) {
+				return true;
+			}
+			if (mob.distanceToSqr(player) <= FETCHED * FETCHED) {
+				// (come up to them: they stand and face them a moment, then go back)
+				mob.getNavigation().stop();
+				HELD.put(mob, new Hold(player, tick + FETCH_HOLD_TICKS));
+				return true;
+			}
+			mob.getNavigation().moveTo(player, 0.7);
 			return false;
 		});
 		for (Visit v : new ArrayList<>(VISITS)) {
@@ -1580,7 +1626,7 @@ final class TaleCast {
 				}
 				continue;
 			}
-			if (c.instance().startsWith("visit:") || c.fight() || HELD.containsKey(mob) || away(mob)) {
+			if (c.instance().startsWith("visit:") || c.fight() || HELD.containsKey(mob) || FETCHING.containsKey(mob) || away(mob)) {
 				continue;
 			}
 			BlockPos anchor = BlockPos.of(c.anchor());

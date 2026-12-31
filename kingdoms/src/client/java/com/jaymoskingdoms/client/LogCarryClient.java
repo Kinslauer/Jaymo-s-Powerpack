@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.client;
 
+import com.jaymoskingdoms.client.hud.HudStyle;
 import com.jaymoskingdoms.FallingTree;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.LogCarry;
@@ -251,7 +252,7 @@ public final class LogCarryClient {
 			return;
 		}
 		int width = 20, x = graphics.guiWidth() / 2 - width / 2, y = graphics.guiHeight() / 2 + 9;
-		graphics.fill(x - 1, y - 1, x + width + 1, y + 3, 0x90000000);
+		graphics.fill(x - 1, y - 1, x + width + 1, y + 3, HudStyle.PLATE);
 		graphics.fill(x, y, x + Math.max(1, Math.round(width * fill)), y + 2, colour);
 	}
 

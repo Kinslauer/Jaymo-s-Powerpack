@@ -38,7 +38,12 @@ public final class Feats {
 
 	/** The hardness {@code player}'s {@code move} goes through; 0 for a move they don't know. */
 	public static float hardest(Player player, @Nullable GravitasMove move) {
-		return move == null || !golden(player) || !GravitasKit.of(player).knows(move) ? 0.0F : GravitasActs.HARDEST * GravitasKit.strength(player, move);
+		if (move == null || !golden(player) || !GravitasKit.of(player).knows(move)) {
+			return 0.0F;
+		}
+		float strength = GravitasKit.strength(player, move);
+		// (a boulder torn out: stone from the first day)
+		return move == GravitasMove.GRAB ? Boulders.hardest(strength) : GravitasActs.HARDEST * strength;
 	}
 
 	/** The hardness the hardest blows go through at full strength. */

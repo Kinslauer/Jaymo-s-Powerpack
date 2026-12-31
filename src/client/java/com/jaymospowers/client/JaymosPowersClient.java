@@ -74,6 +74,12 @@ public class JaymosPowersClient implements ClientModInitializer {
 		// Powers' training on the experience meter (Kingdoms' SkillMeter)
 		com.jaymospowers.client.hud.MeterFeed.init();
 		com.jaymospowers.client.hud.TipCard.init();
+		com.jaymospowers.client.hud.MessageLine.init();
+		com.jaymospowers.client.hud.PlaceTitle.init();
+		// (Andy's UI overhaul picks d2, d3, l3) HUD-less play: hold Caps Lock to glance at every number; the body block
+		com.jaymospowers.client.hud.Glance.init();
+		com.jaymospowers.client.hud.BodyBlock.init();
+		com.jaymospowers.client.hud.LookWord.init();
 		// (Andy, 2026-11-27) /autohud on|off
 		com.jaymospowers.client.compat.AutoHudToggle.init();
 		com.jaymospowers.client.hud.PowerTips.init();
@@ -273,6 +279,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		TextureLook.init();
 		// /uilook dark|light (and the pause menu's corner button): the vanilla look's screens in charcoal, from the next start
 		UiLook.init();
+		com.jaymospowers.client.hud.HudLook.init();
 		// (0.15.124) Iris (with a shader pack on) first asks for the enchantment glint textures while a render pass is
 		// open, and loading them then crashes the game ("Close the existing render pass"). Load them up front instead.
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STARTED.register(client -> {
@@ -643,6 +650,10 @@ public class JaymosPowersClient implements ClientModInitializer {
 				&& !(key == PowerKey.ABILITY_1 && steeringDragon(player));
 			if (down != wasDown[key.ordinal()]) {
 				wasDown[key.ordinal()] = down;
+				if (down && power == null && com.jaymospowers.mortal.gravitas.GravitasKit.has(player)) {
+					// (Andy, 2026-12-30) Grab and Carry, on whichever key it sits, takes what the crosshair is on
+					com.jaymospowers.client.fight.GrabAimClient.send(minecraft);
+				}
 				ClientPlayNetworking.send(new PowerPayloads.KeyInput(key.ordinal(), down));
 				if (down && key == PowerKey.ABILITY_1) {
 					com.jaymospowers.client.hud.LessonBox.step(player, com.jaymospowers.client.hud.LessonBox.Lesson.POWER, "first");

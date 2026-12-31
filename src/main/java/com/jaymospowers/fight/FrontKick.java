@@ -57,6 +57,7 @@ public final class FrontKick {
 			return false;
 		}
 		LAST.put(player, player.tickCount);
+		com.jaymospowers.core.Lessons.did(player, "close.kick");
 		return true;
 	}
 }

@@ -22032,3 +22032,215 @@ Two masked sisters offer to destroy a falling world for you. Refuse them, accept
 - Slinger's Gold, the web set's own suit in gold, is on the list too if your power is Web Slinger.
 - `CostumeSuits`, `ReadySuitsScreen`; drawn by `tools/costume_gen/slingers.py`.
 - Built; not played.
+
+## 0.41.26 (2026-12-30): One thing more each night under the Reef King's sky: light draws his drakes, and he takes animals (#4517)
+
+- **One thing more each night** (`ShellThings`): after the first night, his drakes bring one thing more with them, whatever hasn't been seen since he came first, and it gets worse the longer he's up there. All of it is over by dawn, or when the sky breaks. More things follow in their own patches. Plan: `docs/Reef-Invasion-Plan.md`.
+- **Light brings the drakes** (`ShellLight`): under his sky they go for the brightest place about, lamps in the open or a big fire, and move on to it if it gets brighter than where they are. In the dark with no light in your hand they only see you from a third as far off.
+- **He takes animals too** (`ShellBeasts`): horses, wolves and your own pets his drakes strike, and on some nights several at once. Beaten down they get up themselves again, and a pet is still yours.
+- **When the sky breaks he lets go of everybody** he still has out in our own world.
+- Whoever the black lets go of no longer keeps the extra health, strength and speed it lent them (`WebInhabit#loosen`).
+- Op test: `/blackshell thing beasts`. Reason only. Built; not played.
+
+## 0.41.27 (2026-12-30): Longbone wakes - a dig on the Far Shore, and the hill behind it (#4512)
+
+- **The dig**: north along Longbone from Ribstead, four people from home (Wendle, Lathe, Tatter and Kerrec) are drilling into a world everyone
+  takes for dead. Each has things to say before and after. Someone at Ribstead can tell you where they are.
+- **It wakes**: tell Wendle to go on, or walk right up to the hill behind the camp. The ground gives, the drill stops, and the hill opens its
+  eye. Once in a world, for everyone who's there. Afterwards it opens for whoever comes near, and Lathe can take you back through it.
+- **It isn't an enemy**: hit the eye and it shuts for half a minute. That's all it does.
+- **Sounds of Longbone**: breathing, wind, creaking ribs, and a ripple over the screen when the ground gives (not with Reduced motion or in
+  low-end mode). From The End Update by Vis, with permission (`licenses/end-update/`).
+- **Worlds that already have a Longbone** get the dig laid when nobody is within 64 blocks, if nobody has dug or built there.
+  `/farshore dig wake`, `forget` and `lay` for ops.
+- Classes: `farshore/wakes/` (`LongboneDig`, `LongboneEye`, `LongboneCrew`, `LongboneTalk`, `LongboneSounds`), `ShoreLand`, client
+  `LongboneEyeRenderer`, `LongboneRipple`. Plan: `docs/Longbone-Wakes-Plan.md`.
+- Built, with game tests for the land, the camp, the eye's timing and the words; not seen or heard in the game.
+
+## 0.41.28 (2026-12-30): Gravity: the juggle slam works again (#4515)
+
+- **Hit them while they float**: hold something with Lift, strike it where it hangs, then R+B slams it into the ground again instead of pulling
+  it in for the gut punch. 6 damage, and 1.5 more for each blow you landed on it, up to 15. Wait more than 5 seconds after your last blow
+  and it's the gut punch again.
+- It stopped working when the old hit streak was taken out with the combat rebuild. It now counts its own blows, on the held creature only.
+- Classes: `GravityJuggle`. A game test covers the count; the slam itself hasn't been tried in the game.
+
+## 0.41.29 (2026-12-30): Moving land - a trial piece, for ops (#4528)
+
+- **Ground that moves with you on it**: step 2 of Longbone waking (the run along its back and the hand need it). There's nothing in the world
+  yet, only a trial piece for ops: `/movingland rises`, `swells`, `turns`, `leans` or `still` puts one over your head with you on it (it
+  starts after 3 seconds), and `/movingland clear` takes it away.
+- You can walk, jump and sneak on it. A turning piece turns your view with it, but not with Reduced motion on.
+- Mobs and dropped things ride it too. It doesn't push you with its sides yet.
+- Where it is comes from the clock, so nothing is sent while it moves. With no piece about it costs next to nothing; with one, about 4
+  microseconds a tick for each body on it (measured in a game test). Drawing hasn't been measured: some 850 blocks are drawn again each frame.
+- Classes: `farshore/land/` (`LandPiece`, `LandMotion`, `LandShape`), `MovingLandMixin`, `MovingLandSneakMixin`, `MovingLandFloatMixin`, client
+  `LandPieceRenderer`.
+- Game tests ride pigs through every motion, jump, fall onto it from 55 blocks up, and walk into its wall. No player has stood on it yet.
+
+## 0.41.30 (2026-12-30): webs bend round corners (#4527)
+
+- **Swing webs wrap** (Andy, 2026-12-30: "yes please", so the game does what the web film shows): a web swept into a building,
+  a pillar or a ledge catches on the corner it met instead of going through it. You swing from that corner on what's left of
+  the line, so the swing tightens and whips you round; swing back past it and the web comes off again. Up to eight corners a
+  line, and a corner that's broken away lets go.
+- A web that was already out of sight when it stuck goes straight, as before, and so do webs on creatures.
+- Everyone sees the bends, the arms reach for the corner that's holding you, and a bent web can be cut on any stretch.
+  Symbiote cords bend too.
+- Loops, the slingshot, hanging head down and the web coming in over low ground all go by the corner you're swinging from.
+- `WebBends` (the corners), `WebSwing.Strand#hold`/`#free`, `WebNet.Bends`, `WebPower.BENDS`/`BENDS_OFF`; tests in
+  `WebSwingHelpsTests`.
+- Built; not played.
+
+## 0.41.31 (2026-12-30): Longbone's ground moves, and you can be made to run from it (#4529)
+
+- **Swells**: out on Longbone's hide, each beat of its heart (every four minutes) now sends a low swell down the body. You see it coming, it
+  lifts you a block as it goes under you, and puts you down again. It's the ground's own blocks that rise, and nothing is dug or left behind.
+- Only bare hide gives. Ribs, the camps, and anything anybody has built or dug hold it still, and it dies away around them.
+- **The run**: once Longbone has woken, tell Wendle you'll help get the broken bit out. The four haul on it from the big rib to the south while
+  you watch the drill. It hurts, Longbone flinches, and a swell as tall as a house comes after you. Get to the rib: bone doesn't move.
+- If it goes under you, you start again from the camp's edge with a longer lead. Everyone at the dig is in it, and nobody has to wait for anybody.
+- It happens once in a world. Afterwards the four have new things to say, and Lathe can take you back through it.
+- For ops: `/farshore dig run` from the dig; `/farshore dig swell` and `/farshore dig chase` send one swell on any bare hide.
+- Cost: the server looks over about 3,700 columns once for each low swell and 7,200 for each tall one, then sends its ground once. Only the part
+  that's up is drawn. While somebody's running, the way to the rib is kept loaded.
+- Classes: `farshore/ShoreSwell`, `farshore/wakes/LongboneRun`, `farshore/land/LandPiece` (`roll`), `LandMotion.ROLLS`, client `LandPieceRenderer`.
+- Game tests: who's caught and who's safe, the rib and the way to it on four seeds, a pig lifted and put down, what gives and what doesn't.
+  Not seen, felt or heard in the game.
+
+## 0.41.32 (2026-12-30): lesson steps for the guided first hour (#4532)
+
+- Combat mode going on or off, a grab taking hold and a front kick now say so as lesson steps (`ready.on`, `ready.off`,
+  `close.grab`, `close.kick`), for Kingdoms' guided first hour. The lesson box itself shows nothing new.
+- A new object share, `jaymos:cut`, opens a cut on a named body part, so Kingdoms' tale people can start out hurt.
+- Built; not played.
+
+## 0.41.33 (2026-12-30): Longbone puts its hand up: under it while the rocks come down, and what comes in between the fingers (#4533)
+
+- **What starts it**: once somebody has made the run, Tatter has "Could you ask it to let go?" You stand with them on the bare ground south of the
+  drill, and the other three wait at the nearest rib. It lets go of the bit, and everything shut in behind it comes up at once.
+- **The hand** (`farshore/land/LandHand`): four fingers and a thumb of hide come up out of the ground round you and shut overhead, and the rocks break on
+  their backs. Out from under it they hit hard, and a ring shows where each comes down. The fingers are solid, and push aside whoever is in their way.
+- **What lived in the wound** (`wakes/LongboneShelter`): Gorgeticks heave along under the hide and come up between the fingers, two, then three, then
+  two and an old one, and one more each time for each more of you (up to three). When the old one is nearly done for, a finger comes down on it.
+- **After**: it opens and goes back under, the bit is loose, and the four have something new to say. It's kept for the world; Tatter takes you back through
+  it by yourself. If everybody goes down or goes off, it goes back under, and it can be asked again.
+- Three sounds more from The End Update by Vis, with their permission. Ops: `/farshore dig hand`, from the dig.
+- Costs: about 330 blocks drawn a frame while it's up, and 3 for each rock (some 20 in the air at the most; fewer in low-end mode). With no hand about,
+  what moves pays for a look at an empty list. Nothing is sent while it moves.
+- Built; game tests play it from the asking to the opening on a floor of their own. Not played: how it looks, how hard the fight is, two players in it.
+
+## 0.41.34 (2026-12-30): Longbone's splinter: Wendle's bit comes out, in time with its breathing (#4534)
+
+- **What starts it**: once the hand has held somebody, Wendle has "It's loose. Shall we get it out?" You take the end of the cable with him and Kerrec;
+  Lathe calls Longbone's breathing, and Tatter has their hands on the hide.
+- **The haul** (`farshore/wakes/LongboneSplinter`): crouch by the cable while it breathes out, and the bit comes. Hauled on as it breathes in, it hurts,
+  and slips back. With several of you it comes as fast as the share of you hauling. The last of it can't be hauled: everybody lets go, and it pushes
+  the bit out itself, on a heartbeat it has early.
+- **After**: the sore closes over with hide, and the bit (`LongboneBit`) hangs in the drill's tower for good, in place of the shaft. All four have
+  something new to say, and Tatter knows what it wants next. It's kept for the world; Wendle takes you back through it by yourself.
+- Ops: `/farshore dig splinter`, from the dig.
+- Costs: the bit is about 30 blocks drawn a frame while it's in sight, and the cable 26 more while it's hauled on.
+- Built; a game test plays it from the cable to the sore closing at the real drill. Not played: how it looks, whether the breathing is easy to follow, two players on the cable.
+
+## 0.41.35 (2026-12-30): Longbone turns over, seen from space (#4536)
+
+- **What starts it**: with Wendle's bit out, Longbone wants to turn over, and waits till nobody's standing on it. Leave it whatever way you like. Out in
+  the dark, from about 220 blocks off, you hear its heart behind you; when somebody looks back at it, it goes.
+- **What you see** (`farshore/wakes/LongboneTurn`, `LongboneTurnSky`): its ribs lift off it like fingers, the whole world rolls onto its other side
+  shedding hide and bone, and an eye as wide as a country opens, looks at each of you, blinks, and shuts. About 36 seconds. You keep the controls.
+- **After**: the shut eye stays on its face, and on the ground the red sun comes from the other side. Nothing built there is touched. All four have
+  something new to say, and Tatter can ask it to do it again. It's kept for the world.
+- Longbone's ball is drawn finer when you're near it, so its ribs are lines and not saw teeth (not in low-end mode).
+- Ops: `/farshore dig turn` puts you out there and starts it. There's no air: be in creative.
+- Costs: only in deep space by the red sun. Near to, Longbone is about 2,900 faces a frame in place of 560, and up to 900 more while it turns; the
+  shut eye is 130. In low-end mode the ball stays as it was. The server looks once every half second.
+- Built; game tests cover the waiting, the turning and the eye, and its drawing was checked in still pictures made outside the game. Not played.
+
+## 0.41.36 (2026-12-30): UI overhaul step 1: the kit (one HUD look, HUD style setting, title lettering) (#4537)
+
+- **One HUD look for all three mods** (Andy's UI overhaul picks, 2026-12-30). `HudStyle` is now generated for Powers, Kingdoms and Kitchen from `tools/ui_style/HudStyle.java.txt` by `tools/ui_style.py` (the PR check fails on a hand edit). Ours: warm near-black plates with a 1 px bronze line and corner ticks, six colours (ink, dim ink, gold, red, teal, bronze line). Vanilla: the game's tooltip box and text colours.
+- **HUD style setting**: Settings page, Look, "HUD style" (Auto, Ours, Vanilla), and `/hudlook auto|ours|vanilla` (`client/hud/HudLook`, file `config/jaymospowers-hud-look`). Auto follows the texture look, so new players (vanilla look) get the vanilla style. Shows from the next start, like the screens' look.
+- **Title lettering**: Jacquard 24 (OFL 1.1, `docs/licenses/Jacquard24-OFL-1.1.txt`) as the `jaymospowers:title` font. Title cards use it, in gold, inside the kit's frame (`TitleCard`).
+- **0.15 s fade with a 4 px slide** helpers (`HudStyle.fade`, `slide`, `alpha`) for the HUD-less step to use.
+- HUD pieces moved onto the kit's plates and colours: hint and carry cards, stance, toxin gauge, lens, web symbiote lines and bars, jewellery, beam clash, fishing plaque and rope, boss share card, arrow pick, resonance chips, ember chips' words, smithing, brewing, flight HUD gold, waking screen gold, bars (`HudBars`).
+- Built (Powers, Kingdoms and Kitchen compile); not played. The font's placement against the text line is worked out from Minecraft's glyph code (`GlyphBitmap.getTop` = 7 - bearing), not seen in game.
+
+## 0.41.37 (2026-12-31): After Longbone: who was there, and whether the crew go home (#4539)
+
+- **Kerrec's book** (`farshore/wakes/LongboneBook`): everybody who was at each part of it when it really happened is written down, by the name they go
+  by (a costume's name while masked). Once Longbone has turned over, she gives anyone a copy, "The Hill That Looked".
+- **Longbone knows them**: its hide gives under anybody in the book who falls on it, so the fall doesn't hurt. Bone still does. Asleep, the eye at the
+  camp opens only for them.
+- **Missed it?** Going back through it isn't being there, but it really does turn over again when Tatter asks: see that, and you're in.
+- **Stay or go**: Wendle asks you what he should do. Told to go, he and Lathe slip off once nobody's near; Tatter and Kerrec always stay. Kerrec has a
+  letter from him, takes you back through the parts that were his and Lathe's, and can ask them back.
+- `/farshore dig forget` forgets all of it.
+- Costs: nothing each tick beyond the eye's own look, twice a second, at who's by it.
+- Built and covered by game tests. Not played, and the crew's going and coming hasn't been seen with real villagers.
+
+## 0.41.38 (2026-12-31): A Solmeri's boulder is in their hands (#4544)
+
+- **The piece of ground a Solmeri tears up lies on both palms**, one block or eight. It floated well over the head, a block or so clear of the hands, and trailed behind when they moved.
+- It turns as they turn, keeps up with them, and the arms stay up under it wherever they look. In first person you see it on your hands when you look up, and never over what you aim at ahead.
+- A Solmeri turned into a Hollow keeps the moves of their golden arms (see Kingdoms' note).
+- `BlockCluster.ALOFT` (who holds it, synced) and `aloft` (where the palms are), `Boulders`, `BlockClusterRenderer`, `HandsPose`. `LimbBends`: every pose's folded elbows and knees in one place, and how each arm is folded for what is laid over it. Built and game tested (in Kingdoms' `SolmeriTests`, where the blood is); not played.
+
+## 0.41.39 (2026-12-31): Fists that don't block your own view, and weapons that lie in the hands (#4545)
+
+- **Blocking with bare fists leaves your view open.** The Arrow Slit stands a forearm up on either side of what you look at with a narrow slot between; the Long Guard holds the off hand out ahead, under your aim; the Bastion lays its forearm along the bottom. Both forearms used to cross right over the middle in all three. Only your own first person view: what each guard blocks and costs, and how others see it, are as they were.
+- **A weapon in a fight runs straight up through the fists.** Most leaned ten degrees off the line of the stroke and stood a pixel or two off the middle of the hand, so a two-handed haft missed the second hand and a blade wasn't quite where it cut. The swings themselves are untouched.
+- **A claymore looks bigger in your own first person view**: 15% longer and 30% wider. Its real length and reach, and how others see it, are as they were.
+- `GuardView`, `HeldLine` (told from each item's own hold, so any resource pack's model lines up), `SwingPose.submitItem`. Built; the guards and every weapon's line checked by measuring; not seen in game.
+
+## 0.41.40 (2026-12-31): UI overhaul step 2: one message line, place names, quiet in a fight (#4546)
+
+- **One message line** (Andy's UI overhaul picks v1, 2026-12-30): every action-bar line from any mod now goes through `client/hud/MessageLine` (generated from `tools/ui_style/MessageLine.java.txt`). One line shows, low in the middle where vanilla's action bar sits, on the kit's soft plate (no plate in the vanilla HUD style), with the 0.15 s fade. Lines from the same source (the same words key, or the same words except for numbers and a hold's bar) update in place, so charge bars and counts still read live. A warning (red words, or a key saying can't, broken, too much, hostile...) takes over at once. Anything else waits until the line up has had 0.7 s. A line still waiting after 3 s is dropped. Vanilla keeps the line, so code that reads it back still works. The nanite form label fades early, as it did before.
+- **Place names** (pick e1): Kingdoms' "Entering Kelhollow (Friendly)", camp and illager hold lines now show big at the top middle in the title lettering and the kit's gold, with how they take you underneath, then fade after 3 s (`client/hud/PlaceTitle`). They no longer go on the bar.
+- **Quiet in a fight** (pick v2): from your first blow, given or taken, until 5 s after the last, no tip cards come up (a card waits, or the one up pauses), the context hints at the right edge hide, and tip-type lines are dropped. Threats and your own state still show. The quiet is shared with Kingdoms and Kitchen through Fabric Loader's object share (`jaymos:fight_quiet_until`).
+- Tip cards now use the kit's frame and fade, and a card left waiting more than 60 s is dropped.
+- Built; not played.
+
+## 0.41.41 (2026-12-31): Solmeri grab takes what the crosshair is on, keeps people in the arms, and tears stone (#4547)
+
+- **Grab and Carry takes what your crosshair is on**: the body or the block marked, in first or third person. Your lock-on target and whoever stands near your line of sight no longer come first; with nothing under the crosshair it still takes whoever is right in front, then the one you're locked on.
+- **People stay in your arms.** A villager on their feet taken up with Grab and Carry was let go the very next tick (any level, not only level 1). Now they stay while the move is yours; big ones go overhead.
+- **The neck grab is for somebody you're fighting** (Andy's pick): monsters, anyone after you, anyone you or they hit in the last 10 seconds, or another player in combat mode too. Combat mode alone no longer makes every villager a foe, so F + left click carries calm folk in your arms.
+- **Tearing a boulder out**: stone, cobblestone and deepslate from the first day (before, only blocks as soft as dirt); harder ones come as the move grows. The block you look at is always the one that comes; looking at grass or a flower tears the ground under it; a block too hard for you says so. The Body page's "heaviest thing you lift" follows it.
+- `mortal.gravitas.GrabAim` (+ client `fight.GrabAimClient`), `core.Carry#takeUpGripped`/`GRIP_LASTS`, `NeckGrab#foe`, `Boulders#tear`/`LEAST_HARDNESS`, `Feats#hardest`.
+- Game tests: villager carried and still held, crosshair pick, struck villager by the neck, stone/obsidian/grass tears. Built; not played.
+
+## 0.41.42 (2026-12-31): UI overhaul step 3a: HUD-less play and the Glance key (#4548)
+
+- **Glance** (Andy's UI overhaul picks d3, g1, n1, n2, 2026-12-30): hold Caps Lock to see every number. Everything that waits out of sight fades in over 0.15 s, a little dimmed: the power's badge, block and controls, the stomach, the party list, the kin sense, HudBars' gauges, the effect icons, the body block, Auto HUD's bars and hotbar (its peek), Jade's whole panel and Ember's Atlas's coordinate and world lines. A line under the awareness eye says where you are and your coordinates. Let go and it all fades out. Nothing pauses (`client/hud/Glance`, key "Glance (hold)").
+- **Combat mode off Caps Lock** (Andy: "Combat mode can stay on tab"): a tap of Tab still toggles it. Its own key starts unbound (Controls can set it), and installs that had it on Caps Lock get it unbound once (key move v24). The guided hour's combat mode lesson names the Tab key.
+- **HUD-less play** (picks d2, d3): while "Hide the HUD until it matters" is on (the Settings toggle that was "Auto HUD hiding", and `/autohud`), the pieces above stay out of sight until their number changes, then show for 3 s (`HudZones.QUIET`, `HudZones.place(..., value)`, `HudZones.poke`). The power's block also shows while a power key is held, a cooldown runs or combat mode is on. The power's other pieces (charge bars, crosshair marks) are drawn as before. Auto HUD keeps a changed bar up for 3 s instead of its own 2 s (only when it's still on its default). The crosshair already shows only while you aim or hold a weapon (from 12-21), so it isn't changed.
+- **The body block** (pick l3, our HUD style only): your health, armour, food (a vampire's blood), thirst and wind as bars in the bottom-left corner, warmth as a word, and the effects that change how you play under them (burning, poisoned, slowed, soaked, pick e2). It shows when one of those changes (3 s), with Glance, and while health, food, thirst or air runs low or one of those effects lasts. It takes over from vanilla's heart, armour, food and air rows, our heart crystal count, Kitchen's thirst drops, bites, thermometer and wetness glass, and Kingdoms' blood vials. In the vanilla HUD style those rows stay, and Auto HUD hides and shows them as before (`client/hud/BodyBlock`).
+- **What you look at** (pick l2): one word under the crosshair after half a second on the same thing (the name Jade heads its panel with). Jade's panel shows only with Glance. No word in a fight (`client/hud/LookWord`, `compat/JadeOnHails`).
+- **Effect icons** (pick e2): vanilla's effect icons wait for Glance.
+- **Wind in a fight** (pick f1): in combat mode, or within 5 s of a blow, the wind bar sits under the crosshair and stays up. Out of a fight, in our HUD style, the body block holds your wind instead.
+- Built; not played.
+
+## 0.41.43 (2026-12-31): UI overhaul step 3b: the downed screen and a ready chime (#4549)
+
+- **The downed screen** (Andy's UI overhaul pick w1, 2026-12-30: "grey, heartbeat, one line, their words in subtitles, nothing else"): while you're down, the rest of the HUD goes. That means our zoned pieces, the body block, vanilla's hotbar, bars, crosshair and effect icons, Jade, tip cards and chat. The grey, the heartbeat and the action-bar line (the give-up hold) stay. Words said around you come as subtitles (Kingdoms). Other mods can read whether you're down through the object share (`jaymos:downed`).
+- **Ready chime** (pick d4, the HUD-less board's "a chime when a move is ready"): in HUD-less play a power's move that comes off cooldown gives a soft chime, since its chip may be out of sight.
+- The body cues the board names were already built: red edges on the hit side, the heartbeat and the grey at low health (PainHud, HurtGrey), the music dip (MusicFilter), and the wind bar's tremble when winded. There's still no breathing sound when you're winded, because the pack has no sound for it.
+- Built; not played.
+
+## 0.41.44 (2026-12-31): UI overhaul step 4a: menus in the kit, and one Menu look setting (#4550)
+
+- **Reason-look menus in the kit** (Andy's UI overhaul picks k1-k4, 2026-12-30): on the Reason look every screen of ours now draws its panels and windows the way the HUD does. That's a warm near-black plate, solid on menus, with a 1 px bronze line and small corner brackets. The coloured stripe along the top is gone; a power's colour stays on its own chips. Text, gold and red are the kit's, and "good" is the kit's teal. Screen titles use the title lettering (Jacquard 24) at half size. The H menu's bar is bronze too, and the hover boxes are the same plate. Charcoal and Vanilla light keep vanilla's windows and colours, so each look stays consistent with itself.
+- **Menu look** (pick h2): the Settings page now has one "Menu look" row (Reason, Charcoal or Vanilla light) beside "HUD style". It replaces the separate "Texture look" and "Screens on the vanilla look" rows. The bar or side-list row is renamed "Menu layout". /texturelook and /uilook still work.
+- Built; not played.
+
+## 0.41.45 (2026-12-31): UI overhaul step 4c: other mods in the kit (#4551)
+
+Andy's UI overhaul pick m1 (2026-12-30): other mods go into the kit wherever a mod lets us. Nothing of theirs is copied or shipped; their own pictures are recoloured as they load.
+- **JEI:** its item list, bookmarks, recipe window, tabs and slots now take the dark window tones on the Reason look and the charcoal look, so they match the inventory beside them. The recipe window's grey labels turn light.
+- **Trinkets:** the extra-slot pop-ups beside the inventory get the same dark tones.
+- **Item tooltips:** on the Reason look every item tooltip is the kit's plate: warm, with a bronze line and corner brackets. Legendary Tooltips still frames rare gear its own way. The vanilla looks keep vanilla's tooltip.
+- **Toasts:** on the Reason look, Fancy Toasts' default toast swaps its cold navy for the kit's warm plate and bronze rim.
+- **Jade:** with our HUD style, its box uses the kit's plate; with the vanilla HUD style it goes back to Jade's own dark box. A theme you picked yourself in Jade's settings is kept.
+- The inventory, Trash Slot and voice chat's panels were already painted dark on the Reason look; they now use the kit's warm tones since step 4a. Ember's Atlas keeps its parchment, as picked. TaCZ is left as it is.
+- Built; not played.

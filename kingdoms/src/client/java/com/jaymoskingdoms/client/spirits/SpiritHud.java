@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.client.spirits;
 
+import com.jaymoskingdoms.client.hud.HudStyle;
 import com.jaymoskingdoms.client.hud.HudZones;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.spirits.Move;
@@ -182,7 +183,7 @@ public final class SpiritHud {
 		int stanceColor = SpiritStance.broken(player) ? ARGB.opaque(GREY) : spirit.color() | 0xFF000000;
 		icon(graphics, x, y + 1, SpiritStance.effective(player, state), stanceColor);
 		x += ICON + GAP;
-		graphics.text(font, name, x, y, 0xFFFFFFFF, true);
+		graphics.text(font, name, x, y, HudStyle.TEXT, true);
 		x += font.width(name) + GAP;
 		graphics.text(font, moveName, x, y, ARGB.opaque(moveColor), true);
 		x += font.width(moveName) + GAP;

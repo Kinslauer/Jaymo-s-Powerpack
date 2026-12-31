@@ -59,7 +59,12 @@ public final class StomachHud {
 		List<Stomach.Meal> meals = Stomach.meals(player);
 		int slots = Stomach.slots(player);
 		// (HUD rework) left dock, row 10 (food slots left to right, then the drink slot after a 4 px gap); 17x19 each
-		int[] at = HudZones.place(HudZones.DOCK_LEFT, "jaymoskitchen:stomach", 10, slots * SLOT + 4 + 17 + 3 + 3, 19);
+		// (in HUD-less play it waits for Glance, or a meal eaten or gone: the meals, not how far each is digested)
+		long eatenNow = slots;
+		for (Stomach.Meal meal : meals) {
+			eatenNow = eatenNow * 31 + meal.item().hashCode() + (meal.drink() ? 1 : 0);
+		}
+		int[] at = HudZones.place(HudZones.DOCK_LEFT, "jaymoskitchen:stomach", 10, slots * SLOT + 4 + 17 + 3 + 3, 19, eatenNow);
 		if (at == null) {
 			return;
 		}

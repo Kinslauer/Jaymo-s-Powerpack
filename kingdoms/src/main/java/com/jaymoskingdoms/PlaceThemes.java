@@ -43,6 +43,13 @@ public final class PlaceThemes {
 	/** The place said where a wayfarer Musician is playing (their song after it): heard as that landmark's song, and soon. */
 	public static final String PLAYED = "played:";
 
+	/** What the Far Shore's places begin with ("far_longbone", "far_lastlight"), and so do their tracks. */
+	public static final String FAR = "far_";
+	/** Powers' worlds of the Far Shore ({@code farshore.ShoreWorld}). */
+	private static final java.util.Set<String> FAR_WORLDS = java.util.Set.of("halfday", "fathom", "twain", "cullet", "longbone", "works");
+	/** The survivors' town on Halfday (Powers' {@code farshore.ShoreTown}): its middle, and how far off it's still heard (blocks). */
+	private static final int LASTLIGHT_X = 0, LASTLIGHT_Z = 130, LASTLIGHT_REACH = 60;
+
 	/** "You are in this place", or an empty one: none. */
 	public record Play(String place) implements CustomPacketPayload {
 		public static final Type<Play> TYPE = new Type<>(JaymosKingdoms.id("place_theme"));
@@ -86,8 +93,26 @@ public final class PlaceThemes {
 		}
 	}
 
+	/** Whether {@code level} is one of the Far Shore's worlds. */
+	public static boolean farShore(net.minecraft.world.level.Level level) {
+		net.minecraft.resources.Identifier id = level.dimension().identifier();
+		return id.getNamespace().equals("jaymospowers") && FAR_WORLDS.contains(id.getPath());
+	}
+
+	/** The place {@code player} is in out on the Far Shore, or "". */
+	private static String far(ServerPlayer player) {
+		return switch (player.level().dimension().identifier().getPath()) {
+			case "longbone" -> "far_longbone";
+			case "halfday" -> Math.hypot(player.getX() - LASTLIGHT_X, player.getZ() - LASTLIGHT_Z) < LASTLIGHT_REACH ? "far_lastlight" : "";
+			default -> "";
+		};
+	}
+
 	/** The place {@code player} is in, or "". */
 	static String place(MinecraftServer server, ServerPlayer player) {
+		if (!player.isSpectator() && farShore(player.level())) {
+			return far(player);
+		}
 		if (!(player.level() instanceof ServerLevel level) || level != Factions.level(server) || player.isSpectator()) {
 			return "";
 		}

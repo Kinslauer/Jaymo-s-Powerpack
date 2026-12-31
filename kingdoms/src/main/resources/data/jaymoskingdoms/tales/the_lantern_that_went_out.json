@@ -1,16 +1,15 @@
 {
   "title": "The Lantern That Went Out",
+  "aim": "Find out why the light went out",
   "start": { "by": "giver", "jobs": ["cleric", "mason", "librarian"], "weight": 1 },
   "roll": { "fate": ["slain", "joined", "fled"] },
   "cast": {
     "keeper": { "name": ["Ansel Varrow", "Corbin Thale", "Jessop Marle"], "body": "villager", "job": "none", "at": "inner" },
     "ward": { "name": ["Nessa", "Maud", "Edda"], "body": "villager", "job": "none", "female": true, "at": "cottage" },
-    "robber": { "name": ["Morna Sedge", "Hesper Coyle", "Rill Ashby"], "body": "fighter", "female": true, "at": "hollow", "health": 55, "damage": 6, "armor": 6, "hand": "minecraft:iron_axe", "chest": "minecraft:leather_chestplate", "men": 2 },
-    "knights": { "if": "mark:lantern_light_set & !mark:lantern_nights_kept", "name": "a knight of the mound", "body": "jaymoskingdoms:zombie_knight", "at": "door", "hours": "night", "men": 2 }
+    "robber": { "name": ["Morna Sedge", "Hesper Coyle", "Rill Ashby"], "body": "fighter", "female": true, "at": "hollow", "health": 55, "damage": 6, "armor": 6, "hand": "minecraft:iron_axe", "chest": "minecraft:leather_chestplate", "men": 2 }
   },
   "places": {
     "barrow": { "at": "ruin", "name": "the old barrow" },
-    "door": { "at": "near", "from": "barrow", "dist": [6, 12], "name": "the mound door" },
     "inner": { "at": "near", "from": "barrow", "dist": [24, 40], "name": "the lord's mound" },
     "cottage": { "at": "near", "from": "home", "dist": [40, 80], "name": "the keeper's cottage" },
     "hollow": { "at": "wild", "from": "barrow", "dist": [160, 300], "name": "the charcoal burners' hollow" }
@@ -188,7 +187,7 @@
       "then": "ward_oath"
     },
     "ward_oath": {
-      "do": "talk", "who": "ward",
+      "do": "talk", "who": "ward", "aim": "Keep a light for them, three nights",
       "say": [
         "Then hear the one thing he did teach me. When the light has been let go out, it must stand at the mound door three nights running, dusk to dawn, carried up by a living hand, before they will lie down again.",
         "It should be my hand. But I have never once been let past the foot of the hill, and you have walked in and out of it twice. Set the light. Keep it three nights. Then we will see whose it is."
@@ -205,15 +204,28 @@
       "then": "first_night"
     },
     "first_night": {
-      "do": "vigil",
-      "scene": [{"op": "extra", "as": "shade", "at": "barrow", "hooded": true, "ticks": 1600, "delay": 300}, {"op": "notice", "at": "+shade", "ticks": 30, "delay": 320}, {"op": "walk", "who": "ward", "to": "barrow", "speed": 0.5, "delay": 600}, {"op": "hold", "who": "ward", "item": "minecraft:bread", "ticks": 600, "delay": 600}], "at": "barrow", "when": "night", "radius": 16, "gap": 14, "goal": "Keep the first night's vigil by the light",
+      "do": "vigil", "at": "barrow", "when": "night", "radius": 16, "gap": 8, "goal": "Keep the first night's watch by the light",
       "lines": [
-        { "say": "The light stands on the door stone. The moor is quiet round it, and the quiet has an edge.", "sound": "minecraft:block.lantern.place" },
-        { "say": "Three come up out of the mound in kettle helms and old mail, and take their places by the door. They do not hurry.", "sound": "minecraft:entity.skeleton.step" },
-        { "say": "They look at the lantern. Not one of them looks at who carried it." },
-        { "say": "When a lantern is carried across in front of them, the nearest draws back his sword arm to let the light go by." },
-        { "say": "A wind gets up and the flame leans. All three lean with it, a little, as men do at a hearth." },
-        { "say": "Grey in the east. They go down as they came up, the last one backwards, facing the light.", "sound": "minecraft:entity.skeleton.step" }
+        { "say": "The light stands on the door stone. The moor is quiet round it, and the quiet has an edge.", "sound": "minecraft:block.lantern.place",
+          "play": [{ "op": "silence", "ticks": 150, "delay": 60 }] },
+        { "say": "Three come up out of the mound in kettle helms and old mail. They do not hurry.",
+          "play": [{ "op": "bring", "as": "knight", "kind": "jaymoskingdoms:zombie_knight", "count": 3, "how": "rise", "at": "light", "ring": 2.6, "far": 6.5, "every": 45 }] },
+        { "gap": 13, "say": "They look at the lantern. Not one of them looks at who carried it.", "play": [{ "op": "turn", "who": "+knight", "at": "light" }] },
+        { "gap": 4, "if": "mark:lantern_ward_walked", "say": "Someone is coming up the hill behind me, and stopping, and coming on.",
+          "play": [{ "op": "bring", "as": "ward", "role": "ward", "how": "walk", "at": "light", "ring": 5, "far": 18, "side": 180 }] },
+        { "gap": 9, "if": "mark:lantern_ward_walked", "who": "ward", "say": "I thought they'd have faces I could be angry at." },
+        { "say": "A hare comes out of the heather and sits down in the warm, between them and the light.",
+          "play": [{ "op": "bring", "as": "hare", "kind": "minecraft:rabbit", "how": "walk", "at": "light", "ring": 1.3, "far": 9, "side": 24 }] },
+        { "gap": 7, "say": "The nearest cuts it down where it sits. Then he goes back to looking at the light.",
+          "play": [{ "op": "silence", "ticks": 40 }, { "op": "fell", "who": "+knight", "at": "+hare", "delay": 30 }, { "op": "guards", "who": "+knight", "at": "light", "delay": 90 }] },
+        { "gap": 7, "if": "mark:lantern_ward_walked", "who": "ward", "say": "So nobody stands in their light. He never told me that. He told me a great deal about oil." },
+        { "gap": 8, "say": "A wind gets up and the flame leans. All three come a step nearer, as men do at a hearth.", "sound": "minecraft:item.elytra.flying",
+          "play": [{ "op": "go", "who": "+knight", "to": "light", "ring": 1.9 }] },
+        { "gap": 9, "say": "The hours go over. They do not sit down, and they do not sleep.", "play": [{ "op": "hours" }] },
+        { "dawn": true, "wait": 60, "say": { "?night": "They have had their fill of it. They go down as they came up, the last one backwards, facing the light.", "?": "Grey in the east. They go down as they came up, the last one backwards, facing the light." },
+          "play": [{ "op": "sink", "who": "+knight1", "delay": 0 }, { "op": "sink", "who": "+knight3", "delay": 50 }, { "op": "sink", "who": "+knight2", "back": true, "delay": 110 }] },
+        { "gap": 15, "if": "mark:lantern_ward_walked", "who": "ward", "say": "Same again tomorrow, then." },
+        { "gap": 4, "play": [{ "op": "off", "who": "+ward" }] }
       ],
       "then": "vigil"
     },
@@ -248,7 +260,7 @@
       "then": "report"
     },
     "report": {
-      "do": "talk", "who": "giver", "goal": "Bring word to {giver}",
+      "do": "talk", "who": "giver", "aim": "Decide who keeps the light now", "goal": "Bring word to {giver}",
       "say": [
         "Three nights, and nothing in my lane. I slept. I had forgotten what that was like.",
         "So. The lantern. The town will pay the tithe again, I will see to it, I owe the hill that much. But pay it to whom? {ward} is fourteen and wants that lamp as a hungry dog wants a bone. Or I could have the door walled in a day and be done with oil for good. You have stood up there and I have not. Say what is to be done and I will back it."

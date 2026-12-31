@@ -1,0 +1,131 @@
+{
+  "speaker": "story.jaymoskingdoms.first_hour.keeper",
+  "color": "D8C090",
+  "start": "walk",
+  "marks": {
+    "gate_you": {
+      "ahead": 7,
+      "side": 0,
+      "face": 0
+    },
+    "gate_keeper": {
+      "ahead": 8,
+      "side": -1,
+      "face": 0
+    },
+    "beyond": {
+      "ahead": 15,
+      "side": 0,
+      "face": 0
+    },
+    "watch": {
+      "ahead": 3,
+      "side": 0,
+      "face": 0,
+      "up": 2.4
+    }
+  },
+  "cast": {
+    "you": {},
+    "keeper": {}
+  },
+  "nodes": {
+    "walk": {
+      "play": [
+        {
+          "do": "shot",
+          "kind": "track",
+          "on": "keeper",
+          "with": "you"
+        },
+        {
+          "do": "walk",
+          "who": "keeper",
+          "to": "gate_keeper"
+        },
+        {
+          "do": "walk",
+          "who": "you",
+          "to": "gate_you",
+          "together": true
+        },
+        {
+          "do": "shot",
+          "kind": "two",
+          "on": "keeper",
+          "with": "you",
+          "after_all": true
+        },
+        {
+          "do": "face",
+          "who": "keeper",
+          "at": "you"
+        },
+        {
+          "do": "say",
+          "who": "keeper",
+          "line": "story.jaymoskingdoms.first_hour.gate.lift"
+        },
+        {
+          "do": "face",
+          "who": "keeper",
+          "at": "ahead"
+        },
+        {
+          "do": "act",
+          "who": "keeper",
+          "pose": "push"
+        },
+        {
+          "do": "sound",
+          "sound": "minecraft:block.fence_gate.open",
+          "at": "keeper",
+          "volume": 1.0,
+          "pitch": 0.8
+        }
+      ],
+      "outcome": "written_gate.yard",
+      "next": "out"
+    },
+    "out": {
+      "play": [
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "keeper",
+          "with": "you"
+        },
+        {
+          "do": "face",
+          "who": "keeper",
+          "at": "you"
+        },
+        {
+          "do": "say",
+          "who": "keeper",
+          "line": "story.jaymoskingdoms.first_hour.gate.mind"
+        },
+        {
+          "do": "shot",
+          "kind": "still",
+          "on": "you",
+          "from": "watch",
+          "up": 2.4
+        },
+        {
+          "do": "walk",
+          "who": "you",
+          "to": "beyond"
+        },
+        {
+          "do": "act",
+          "who": "keeper",
+          "pose": "beckon",
+          "together": true
+        }
+      ],
+      "result": "gone",
+      "end": true
+    }
+  }
+}

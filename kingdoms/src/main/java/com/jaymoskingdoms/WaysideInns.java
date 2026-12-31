@@ -318,9 +318,13 @@ final class WaysideInns {
 		return new Site(template, centre, front, rotation, settings, (int)Math.round(sum / (double)count), box);
 	}
 
-	/** Ground nobody built: what an inn may stand on (the same as a road may be laid on, {@code Roads.natural}). */
+	/**
+	 * Ground nobody built: what an inn or a written start may stand on. By {@code #substrate_overworld}, not {@code #dirt}:
+	 * in 26.3 {@code #dirt} holds no grass, podzol or mycelium, so every grassy site was turned down (Deck, 2026-12-30: a
+	 * guided first hour looked for a site for seven minutes and found none).
+	 */
 	static boolean natural(BlockState s) {
-		return s.is(BlockTags.DIRT) || s.is(BlockTags.SAND) || s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(BlockTags.SNOW)
+		return s.is(BlockTags.SUBSTRATE_OVERWORLD) || s.is(BlockTags.SAND) || s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(BlockTags.SNOW)
 			|| s.is(BlockTags.TERRACOTTA) || s.is(BlockTags.MUD) || s.is(Blocks.GRAVEL) || s.is(Blocks.CLAY) || s.is(Blocks.SANDSTONE)
 			|| s.is(Blocks.RED_SANDSTONE) || s.is(Blocks.ICE) || s.is(Blocks.PACKED_ICE) || s.is(Castle.NATURAL_GROUND);
 	}
@@ -330,6 +334,15 @@ final class WaysideInns {
 	 * them out), or {@link Integer#MIN_VALUE} if it is built, wet or not there. The column's chunk must be made.
 	 */
 	static int groundY(ServerLevel level, int x, int z) {
+		BlockPos top = groundTop(level, x, z);
+		if (!natural(level.getBlockState(top)) || !level.getFluidState(top).isEmpty() || !level.getFluidState(top.above()).isEmpty()) {
+			return Integer.MIN_VALUE;
+		}
+		return top.getY();
+	}
+
+	/** The topmost block at {@code x, z} under any trunks and plants, natural ground or not. The column's chunk must be made. */
+	static BlockPos groundTop(ServerLevel level, int x, int z) {
 		BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z)).below();
 		for (int i = 0; i < 12; i++) {
 			BlockState s = level.getBlockState(top);
@@ -338,10 +351,7 @@ final class WaysideInns {
 			}
 			top = top.below();
 		}
-		if (!natural(level.getBlockState(top)) || !level.getFluidState(top).isEmpty() || !level.getFluidState(top.above()).isEmpty()) {
-			return Integer.MIN_VALUE;
-		}
-		return top.getY();
+		return top;
 	}
 
 	/** Puts the inn up at {@code site}: the template, the footing filled down, the sign, the board, the path and the keeper. */
@@ -427,7 +437,7 @@ final class WaysideInns {
 			}
 			BlockPos top = new BlockPos(col.getX(), ground, col.getZ());
 			BlockState above = level.getBlockState(top.above());
-			if (level.getBlockState(top).is(BlockTags.DIRT) && (above.isAir() || above.canBeReplaced())) {
+			if (level.getBlockState(top).is(BlockTags.SUBSTRATE_OVERWORLD) && (above.isAir() || above.canBeReplaced())) {
 				level.setBlock(top.above(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 				level.setBlock(top, Blocks.DIRT_PATH.defaultBlockState(), Block.UPDATE_ALL);
 			}

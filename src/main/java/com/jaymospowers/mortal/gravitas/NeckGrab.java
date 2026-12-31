@@ -134,8 +134,9 @@ public final class NeckGrab {
 	}
 
 	/**
-	 * Whether {@code target} is one to take by the neck rather than up in the arms: somebody {@code player} is fighting (in combat
-	 * mode anyone not on their side; else only what is hostile by nature or after them), awake, on their feet and with a neck in reach.
+	 * Whether {@code target} is one to take by the neck rather than up in the arms: somebody {@code player} is fighting (hostile by
+	 * nature, after them, hurt by them or hurting them lately, or another player with combat mode on as well), awake, on their feet and
+	 * with a neck in reach.
 	 */
 	static boolean foe(ServerPlayer player, LivingEntity target) {
 		if (Downed.isDowned(target) || Carry.limp(target) || Tripped.tripped(target) || target.isSleeping() || target.isAlliedTo(player)
@@ -145,8 +146,15 @@ public final class NeckGrab {
 		if (target.getBbHeight() > TALL || target.getBbHeight() < LOW || target.getBbWidth() > BROAD || !(target instanceof Player) && BodyPlan.of(target) != BodyPlan.HUMANOID) {
 			return false;
 		}
-		return FightMode.on(player) || target instanceof Enemy || target instanceof Mob mob && mob.getTarget() == player || player.getLastHurtByMob() == target;
+		// (Andy, 2026-12-30) only somebody truly in a fight with them: combat mode by itself made every villager a foe, so F + left
+		// click (combat mode only) could never take anyone up in the arms
+		return target instanceof Enemy || target instanceof Mob mob && mob.getTarget() == player || player.getLastHurtByMob() == target
+			|| player.getLastHurtMob() == target && player.tickCount - player.getLastHurtMobTimestamp() < FOUGHT
+			|| target instanceof Player other && FightMode.on(player) && FightMode.on(other);
 	}
+
+	/** How long after {@code player} last struck somebody that one still counts as fought (ticks). */
+	static final int FOUGHT = 200;
 
 	/** {@code player} takes {@code target} by the throat; false if they can't. */
 	static boolean take(ServerPlayer player, LivingEntity target) {

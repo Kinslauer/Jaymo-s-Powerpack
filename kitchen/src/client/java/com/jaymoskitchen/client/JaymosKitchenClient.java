@@ -40,6 +40,10 @@ public class JaymosKitchenClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		// the one message line (the UI overhaul's queue) for Vanilla+: Powers runs its own when it's installed
+		if (!net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			com.jaymoskitchen.client.hud.MessageLine.init();
+		}
 		// Powers' freerunning, for players without Powers (off when Powers is installed)
 		com.jaymoskitchen.client.freerun.KitchenFreerunClient.init();
 		com.jaymoskitchen.client.combat.KitchenCombatClient.init();

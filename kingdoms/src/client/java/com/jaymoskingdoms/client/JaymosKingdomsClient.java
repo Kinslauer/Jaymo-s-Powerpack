@@ -261,6 +261,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		DialogueCinematic.register();
 		TalkBreak.register();
 		SpeechBubbles.register();
+		DownedSubtitles.register();
 		Earshot.register();
 		// (0.7.454) which Interact-page actions a villager offers
 		InteractActionsClient.register();

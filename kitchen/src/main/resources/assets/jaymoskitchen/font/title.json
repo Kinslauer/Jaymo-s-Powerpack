@@ -1,0 +1,12 @@
+{
+	"providers": [
+		{
+			"type": "ttf",
+			"file": "jaymoskitchen:title/jacquard24.ttf",
+			"size": 21.5,
+			"oversample": 2.0,
+			"shift": [0.0, 0.0],
+			"skip": ""
+		}
+	]
+}

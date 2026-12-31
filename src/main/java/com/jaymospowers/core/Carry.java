@@ -428,6 +428,8 @@ public final class Carry {
 		Vec3 heaveSpeed = Vec3.ZERO;
 		/** (Andy 2026-12-16) A child snatched with the F grab ({@link #snatch}): over the shoulder, never thrown, dropped when you're hit. */
 		boolean snatched;
+		/** Only Grab and Carry could pick this up ({@link #takeUpGripped}): if the carrier can't any more, it's dropped. */
+		boolean gripOnly;
 
 		Entry(UUID carrier, Entity carried, int hold, boolean flying, Vec3 at, boolean gravityOnly, boolean windOnly) {
 			this.carrier = carrier;
@@ -1167,6 +1169,21 @@ public final class Carry {
 		}
 	}
 
+	/**
+	 * Taken up with Grab and Carry ({@code mortal.gravitas.GravitasActs}): whoever it is, a villager on their feet or a bear, is held
+	 * for as long as the carrier can still Grab and Carry ({@link #GRIP_LASTS}). Without this, anyone only a Gravity user may lift was
+	 * let go the very next tick (Andy, 2026-12-30: "is the solmeri grab at level 1 unable to carry npcs?"). A big one goes overhead,
+	 * as in a Gravity user's hands.
+	 */
+	public static void takeUpGripped(ServerPlayer player, Entity target) {
+		if (armsFree(player)) {
+			pickUp(player, target, false, false, true);
+		}
+	}
+
+	/** Whether a carrier can still Grab and Carry, so what they took up with it stays in their arms; set by {@code GravitasKit}. */
+	public static java.util.function.Predicate<ServerPlayer> GRIP_LASTS = player -> false;
+
 	/** What {@code player} has in their arms (or drags), if anything. */
 	public static @Nullable Entity inArms(ServerPlayer player) {
 		Entry entry = CARRIES.get(player.getUUID());
@@ -1678,20 +1695,25 @@ public final class Carry {
 	}
 
 	private static void pickUp(ServerPlayer carrier, Entity target, boolean byTail, boolean snatched) {
+		pickUp(carrier, target, byTail, snatched, false);
+	}
+
+	private static void pickUp(ServerPlayer carrier, Entity target, boolean byTail, boolean snatched, boolean gripped) {
 		boolean flying = flying(carrier);
 		boolean light = GravityWeight.lightens(carrier);
 		boolean block = CarryBlock.is(target);
 		boolean part = target instanceof SeveredPart;
-		boolean overhead = light && !block && !part && !com.jaymospowers.fishing.LiveFish.isFish(target) && GravityWeight.overhead(target);
+		boolean overhead = (light || gripped) && !block && !part && !com.jaymospowers.fishing.LiveFish.isFish(target) && GravityWeight.overhead(target);
 		// a web slinger holds whoever it is at its side the whole way, swinging or not (see webHold)
 		// (Andy, 2026-12-09: "it was floating instead of sitting in my hand flopping from the tail") a fish hangs by its tail
 		// from the right hand, as a head or a limb does
 		int hold = snatched ? FIREMAN : part || byTail ? PART : block ? BLOCK : com.jaymospowers.fishing.LiveFish.isFish(target) ? PART : overhead ? OVERHEAD : Powers.of(carrier) == WebPower.INSTANCE ? SHOULDER
 			: carrier.getRandom().nextInt(flying ? FLIGHT_HOLDS : FOOT_HOLDS);
 		boolean outside = !snatched && !block && !canBeCarried(target) && !willing(carrier, target);
-		Entry entry = new Entry(carrier.getUUID(), target, hold, flying, carrier.position(), outside && !windCarries(carrier, target) && !webCarries(carrier, target),
-			outside && windCarries(carrier, target));
-		entry.webOnly = outside && !windCarries(carrier, target) && webCarries(carrier, target);
+		Entry entry = new Entry(carrier.getUUID(), target, hold, flying, carrier.position(), outside && !gripped && !windCarries(carrier, target) && !webCarries(carrier, target),
+			outside && !gripped && windCarries(carrier, target));
+		entry.webOnly = outside && !gripped && !windCarries(carrier, target) && webCarries(carrier, target);
+		entry.gripOnly = outside && gripped;
 		entry.since = carrier.level().getGameTime();
 		entry.snatched = snatched;
 		CARRIES.put(carrier.getUUID(), entry);
@@ -2598,7 +2620,7 @@ public final class Carry {
 		boolean safe = keptSafe(carried);
 		if (!carrier.isAlive() || carrier.isSpectator() || carrier.isSleeping() || carrier.isPassenger() && !(safe && entry.hold != DRAG)
 			|| entry.gravityOnly && !GravityWeight.lightens(carrier) || entry.windOnly && Powers.of(carrier) != WindPower.INSTANCE
-			|| entry.webOnly && Powers.of(carrier) != WebPower.INSTANCE) {
+			|| entry.webOnly && Powers.of(carrier) != WebPower.INSTANCE || entry.gripOnly && !GRIP_LASTS.test(carrier)) {
 			// ((Andy, 2026-11-27) a person in your arms stays there when you mount up; dragged, they're let go where they lie)
 			end(carrier, entry, entry.hold == DRAG ? Let.SET_DOWN : letFall(entry));
 			return;

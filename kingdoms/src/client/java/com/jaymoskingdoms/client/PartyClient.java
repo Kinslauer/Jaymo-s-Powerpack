@@ -29,7 +29,7 @@ public final class PartyClient {
 	/** A row's height, and the bar heights (health, hunger). */
 	static final int ROW = 18, BAR = 3, THIN = 1;
 	static final int LEADER = HudStyle.GOLD, NAME = 0xFFFFFFFF, FAR = 0xFFB0B0B0, HEALTH = 0xFFD84040, LOW = 0xFFFF9020, HUNGER = 0xFFC8872A;
-	static final int BACK = 0x60000000, EMPTY = 0xA0202020;
+	static final int BACK = HudStyle.PLATE_SOFT, EMPTY = 0xA0202020;
 
 	/** The party as last sent (empty without one). */
 	private static List<Parties.Entry> party = List.of();
@@ -62,16 +62,19 @@ public final class PartyClient {
 		Font font = minecraft.font;
 		String here = player.level().dimension().identifier().toString();
 		int others = 0;
+		// (in HUD-less play the list waits for Glance, or someone's health or the party changing)
+		long health = 0;
 		for (Parties.Entry e : party) {
 			if (!e.id().equals(player.getUUID())) {
 				others++;
+				health = health * 31 + Math.round(e.health());
 			}
 		}
 		if (others == 0) {
 			return;
 		}
 		// (HUD rework) top-left rail, row 30 (under the kin-sense compass); the plates run 2 px out of the text box on each side
-		int[] at = HudZones.place(HudZones.RAIL, "jaymoskingdoms:party", 30, WIDTH + 4, others * (ROW + 2) - 2);
+		int[] at = HudZones.place(HudZones.RAIL, "jaymoskingdoms:party", 30, WIDTH + 4, others * (ROW + 2) - 2, health * 31 + others);
 		if (at == null) {
 			return;
 		}

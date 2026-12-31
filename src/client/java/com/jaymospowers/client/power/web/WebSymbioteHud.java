@@ -39,7 +39,7 @@ final class WebSymbioteHud {
 	private static final int PIP_BACK = 0xC0100818, PIP_RIM = 0xFF5A2A80;
 	/** The plate: widest it gets (gui pixels), the padding round the text, the line height, and the bottom's distance from the screen's bottom. */
 	private static final int PLATE_MAX_W = 260, PLATE_PAD = 4, PLATE_LINE = 10, PLATE_BOTTOM = 70;
-	private static final int PLATE_FILL = 0xB0000000, PLATE_RIM = 0x60404050;
+	private static final int PLATE_FILL = HudStyle.PLATE;
 	/** How much larger its words are drawn at full hold on the host (WebSymbioteHunger.loudness), and the shake then (gui pixels). */
 	private static final float PLATE_LOUD_SCALE = 0.6F, PLATE_LOUD_SHAKE = 0.8F;
 	/** How long a line stays: a base, and more for each character (ms), the cap, and the fade in and out. */
@@ -163,7 +163,7 @@ final class WebSymbioteHud {
 		int x = -w / 2;
 		int y = -h;
 		graphics.fill(x, y, x + w, y + h, fade(PLATE_FILL, alpha));
-		graphics.outline(x, y, w, h, fade(PLATE_RIM, alpha));
+		HudStyle.frame(graphics, x, y, w, h, alpha);
 		for (int i = 0; i < lines.size(); i++) {
 			FormattedCharSequence line = lines.get(i);
 			graphics.text(font, line, -font.width(line) / 2, y + PLATE_PAD + i * PLATE_LINE, text << 24 | 0xFFFFFF, true);

@@ -891,7 +891,7 @@ final class JournalScreen extends Screen {
 	// ---- a tale's map (Andy's pick e1) -------------------------------------------------------------------------------------
 
 	static final int MAP_SPINE = 14, MAP_TEXT = 24;
-	static final int COLOR_SPINE = 0xFF7A6A48, COLOR_STUB = 0x667A6A48, COLOR_FORK = 0xFFFFD54A;
+	static final int COLOR_SPINE = 0xFF7A6A48, COLOR_STUB = 0x667A6A48, COLOR_FORK = com.jaymoskingdoms.client.Ui.GOLD;
 
 	/** The Notes and Map chips at the page's top right: their boxes, {x, y, w, h} each. */
 	private int[][] storyToggleBoxes() {

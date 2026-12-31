@@ -1,0 +1,105 @@
+{
+  "speaker": "story.jaymoskingdoms.first_hour.keeper",
+  "color": "D8C090",
+  "start": "open",
+  "marks": {
+    "by_straw": {
+      "ahead": -1,
+      "side": -2
+    },
+    "straw": {
+      "ahead": -1,
+      "side": -3,
+      "up": 1.0
+    },
+    "aside": {
+      "ahead": 0,
+      "side": -1
+    }
+  },
+  "cast": {
+    "you": {},
+    "keeper": {}
+  },
+  "nodes": {
+    "open": {
+      "play": [
+        {
+          "do": "shot",
+          "kind": "wide",
+          "on": "keeper",
+          "with": "you"
+        },
+        {
+          "do": "say",
+          "who": "keeper",
+          "line": "story.jaymoskingdoms.first_hour.show.stop"
+        },
+        {
+          "do": "walk",
+          "who": "keeper",
+          "to": "by_straw"
+        },
+        {
+          "do": "face",
+          "who": "keeper",
+          "at": "straw"
+        },
+        {
+          "do": "shot",
+          "kind": "two",
+          "on": "keeper",
+          "with": "you"
+        },
+        {
+          "do": "act",
+          "who": "keeper",
+          "pose": "strike"
+        },
+        {
+          "do": "say",
+          "who": "keeper",
+          "line": "story.jaymoskingdoms.first_hour.show.block.1"
+        },
+        {
+          "do": "act",
+          "who": "keeper",
+          "pose": "guard"
+        },
+        {
+          "do": "say",
+          "who": "keeper",
+          "line": "story.jaymoskingdoms.first_hour.show.block.2"
+        },
+        {
+          "do": "rest",
+          "who": "keeper"
+        },
+        {
+          "do": "walk",
+          "who": "keeper",
+          "to": "you",
+          "near": 2.5
+        },
+        {
+          "do": "face",
+          "who": "keeper",
+          "at": "you"
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "keeper",
+          "with": "you"
+        },
+        {
+          "do": "say",
+          "who": "keeper",
+          "line": "story.jaymoskingdoms.first_hour.show.again"
+        }
+      ],
+      "result": "shown",
+      "end": true
+    }
+  }
+}

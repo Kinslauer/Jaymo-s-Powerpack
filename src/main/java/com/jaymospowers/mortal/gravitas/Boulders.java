@@ -15,7 +15,9 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -35,9 +37,16 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Boulders {
 	static final int BLOCKS = 8;
-	/** How near the ground has to be, and the ticks it takes to come up overhead. */
+	/**
+	 * The hardest block the arms tear out however new they are (Andy, 2026-12-30: "seemingly doesnt grab stone"): stone, cobblestone and
+	 * deepslate from the first day; past that it is the move's strength, as for every other move ({@link GravitasActs#HARDEST}).
+	 */
+	static final float LEAST_HARDNESS = 3.0F;
+	/** How near the ground has to be. */
 	static final double NEAR = 4.5;
-	static final int LIFT = 12;
+	/** The ticks it takes to come up overhead, and how far ahead of the body's middle the hands have it. */
+	static final int LIFT = BlockCluster.LIFT;
+	private static final double AHEAD = 0.12;
 	/** Its harm (times {@link GravitasActs#BASE}) at full strength, how fast it leaves the hands at the least and the most. */
 	static final float HARM = 1.5F;
 	static final double SLOW = 1.2, FAST = 2.1;
@@ -91,23 +100,43 @@ public final class Boulders {
 		return held != null && player.level().getEntity(held.id()) instanceof BlockCluster chunk && !chunk.isRemoved() ? chunk : null;
 	}
 
-	/** {@code player} tears one out of the ground they look at; false if there is none near, or it won't come. */
-	static boolean tear(ServerPlayer player, float strength) {
+	/**
+	 * {@code player} tears one out of the ground at {@code hit} (the block under their crosshair, {@link GrabAim}); false if it won't
+	 * come. That block always comes first, and the rest of the boulder from round it.
+	 */
+	static boolean tear(ServerPlayer player, float strength, BlockHitResult hit) {
 		if (!(player.level() instanceof ServerLevel level) || !Carry.armsFree(player) || Carry.isCarrying(player) || player.isPassenger()
-			|| !(player.pick(NEAR, 1.0F, false) instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) {
+			|| hit.getType() != HitResult.Type.BLOCK) {
 			return false;
 		}
 		BlockPos at = hit.getBlockPos();
+		if (level.getBlockState(at).getCollisionShape(level, at).isEmpty() && !level.getBlockState(at.below()).getCollisionShape(level, at.below()).isEmpty()) {
+			// (the crosshair on grass, a flower or a snow layer: the ground it grows from)
+			at = at.below();
+		}
+		float hardest = hardest(strength);
+		if (!BlockCluster.takeable(level, at, hardest, player) || !GravitasActs.canBreak(level, player, at, hardest / GravitasActs.HARDEST)) {
+			BlockState state = level.getBlockState(at);
+			float hard = state.getDestroySpeed(level, at);
+			if (!state.isAir() && hard > hardest && state.getFluidState().isEmpty()) {
+				// (say why: it's only too hard for the arms as they are now)
+				player.sendOverlayMessage(Component.translatable("message.jaymospowers.gravitas.too_hard", state.getBlock().getName()).withStyle(ChatFormatting.GRAY));
+			}
+			return false;
+		}
 		List<BlockPos> taken = new ArrayList<>();
+		taken.add(at);
 		int practice = GravitasKit.of(player).skill().getOrDefault(GravitasMove.GRAB.id(), 0);
 		int blocks = 1 + (BLOCKS - 1) * Math.clamp(practice, 0, GravitasKit.FULL) / GravitasKit.FULL;
-		for (BlockPos pos : BlockCluster.crater(level, at, blocks, GravitasActs.HARDEST * strength, player)) {
-			if (GravitasActs.canBreak(level, player, pos, strength)) {
-				taken.add(pos);
+		if (blocks > 1) {
+			for (BlockPos pos : BlockCluster.crater(level, at, blocks, hardest, player)) {
+				if (taken.size() >= blocks) {
+					break;
+				}
+				if (!pos.equals(at) && GravitasActs.canBreak(level, player, pos, hardest / GravitasActs.HARDEST)) {
+					taken.add(pos);
+				}
 			}
-		}
-		if (taken.isEmpty()) {
-			return false;
 		}
 		BlockState ground = level.getBlockState(at);
 		BlockCluster chunk = BlockCluster.of(level, taken, hit.getDirection().getUnitVec3().scale(0.6), player);
@@ -115,6 +144,7 @@ public final class Boulders {
 			return false;
 		}
 		chunk.script(true, true);
+		chunk.setAttached(BlockCluster.ALOFT, new BlockCluster.Aloft(player.getId(), player.getYRot(), level.getGameTime()));
 		HELD.put(player.getUUID(), new Held(chunk.getId(), level.getGameTime()));
 		Hands.set(player, Hands.BOULDER);
 		Vec3 from = Vec3.atCenterOf(at);
@@ -124,7 +154,12 @@ public final class Boulders {
 		return true;
 	}
 
-	/** Every tick: up overhead, and there until it's thrown. */
+	/** The hardest block a tear at {@code strength} takes. */
+	static float hardest(float strength) {
+		return Math.max(LEAST_HARDNESS, GravitasActs.HARDEST * strength);
+	}
+
+	/** Every tick: up overhead on both palms, and there until it's thrown. */
 	private static void hold(ServerPlayer player, Held held) {
 		BlockCluster chunk = chunk(player);
 		if (chunk == null) {
@@ -139,8 +174,8 @@ public final class Boulders {
 		}
 		double up = Math.min(1.0, (player.level().getGameTime() - held.since()) / (double)LIFT);
 		up = up * up * (3.0 - 2.0 * up);
-		// (a little ahead of the head, so its underside is in your own view)
-		Vec3 over = player.position().add(0.0, player.getBbHeight() + 0.55, 0.0).add(GravitasActs.forward(player).scale(0.45));
+		// (what each client draws on the hands it sees: BlockClusterRenderer)
+		Vec3 over = player.position().add(0.0, BlockCluster.aloft(player, BlockCluster.bounds(chunk.pieces()).getYsize()), 0.0).add(GravitasActs.forward(player).scale(AHEAD));
 		Vec3 to = chunk.position().lerp(over, up < 1.0 ? 0.2 + 0.6 * up : 1.0);
 		chunk.setPos(to.x, to.y, to.z);
 		chunk.setDeltaMovement(Vec3.ZERO);

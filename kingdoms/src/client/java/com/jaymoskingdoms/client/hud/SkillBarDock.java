@@ -113,7 +113,7 @@ public final class SkillBarDock {
 			if (at == null) {
 				return;
 			}
-			SkillBoxes.longRow(graphics, at[0], at[1], places.size());
+			SkillBoxes.hudLongRow(graphics, at[0], at[1], places.size());
 			for (int i = 0; i < places.size(); i++) {
 				SkillBoxes.place(graphics, minecraft.font, at[0], at[1], i, places.get(i));
 			}
@@ -123,7 +123,12 @@ public final class SkillBarDock {
 		private static void combatRow(GuiGraphicsExtractor graphics, Minecraft minecraft, LocalPlayer player, float a) {
 			int x = graphics.guiWidth() / 2 - HALF;
 			int y = graphics.guiHeight() - BAR_H + Math.round((1.0F - over) * SLIDE_DROP);
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HANDS, x - HANDS_W, y - 1, HANDS_W, HANDS_H);
+			if (HudStyle.VANILLA) {
+				graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HANDS, x - HANDS_W, y - 1, HANDS_W, HANDS_H);
+			} else {
+				// (our HUD style: the hands' box is a plate of its own, like the skill boxes beside it)
+				HudStyle.plate(graphics, x - HANDS_W, y, SkillBoxes.HEIGHT, SkillBoxes.HEIGHT, HudStyle.PLATE, HudStyle.LINE);
+			}
 			ItemStack main = player.getMainHandItem(), off = player.getOffhandItem();
 			int hx = x - HANDS_W + 3, hy = y + 3;
 			if (!main.isEmpty()) {
@@ -137,14 +142,14 @@ public final class SkillBarDock {
 				graphics.item(player, off, 0, 0, 2);
 				graphics.pose().popMatrix();
 			}
-			SkillBoxes.row(graphics, x, y, 9);
+			SkillBoxes.hudRow(graphics, x, y, 9);
 			List<SkillBoxes.Place> places = SkillBoxes.places(player, a, true, 9);
 			for (int i = 0; i < 9; i++) {
 				if (i < places.size()) {
 					SkillBoxes.place(graphics, minecraft.font, x, y, i, places.get(i));
 				} else {
 					// an empty place keeps its number, dim
-					SkillBoxes.label(graphics, minecraft.font, x + 2 + i * SkillBoxes.BOX, y + 2, String.valueOf(i + 1), 0x80B0B0B0);
+					SkillBoxes.emptyNumber(graphics, minecraft.font, x, y, i);
 				}
 			}
 		}
