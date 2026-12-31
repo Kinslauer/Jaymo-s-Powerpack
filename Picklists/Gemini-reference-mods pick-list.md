@@ -2,7 +2,7 @@
 type: picklist
 source: Gemini's five reference jars (Andy's Desktop, Reference Mods): Sunken Metropolis, Siege Vanguard, Puddles & Floods, Ascendant, Feudal Chronicles
 url: https://github.com/PigCart/puddles-floods · https://www.curseforge.com/minecraft/mc-mods/the-ascension
-licence: Puddles & Floods MIT (pigcart) · Sunken Metropolis All Rights Reserved (author unknown) · Siege Vanguard "Personal Local Use" (author unknown) · Ascendant All Rights Reserved (a rebuild of The Ascension) · Feudal Chronicles All Rights Reserved (Tanner Staheli) · verdict: Puddles & Floods port, the rest ideas only
+licence: Puddles & Floods MIT (pigcart) · Sunken Metropolis All Rights Reserved (author unknown) · Siege Vanguard "Personal Local Use" (author unknown) · Ascendant All Rights Reserved (a rebuild of The Ascension) · Feudal Chronicles All Rights Reserved (Tanner Staheli) · verdict: port all, by permission (Andy, 2026-12-31), except the commercial game audio in Feudal Chronicles
 status: waiting-for-picks
 created: 2026-12-31
 tags: [inbox, picklist, reference-mods]
@@ -12,7 +12,7 @@ tags: [inbox, picklist, reference-mods]
 
 # Five mods pick-list
 
-Puddles & Floods can be ported (MIT). Every other row is an idea to build ourselves. Rows were searched for in the code, modlogs, plans and vault on 2026-12-31.
+Andy said on 2026-12-31 that we have permission to ship everything in all five mods, so code, models, builds and sounds can come over, with credit. Not covered: the commercial game music and voices inside Feudal Chronicles. Rows were searched for in the code, modlogs, plans and vault on 2026-12-31.
 
 ## Questions
 
@@ -32,6 +32,15 @@ The blossom folk already speak of theirs only by what to do about them.
 - ( ) **A tale, and very rare** ^rare
   The same, but you might go a month without meeting one.
 
+### Whose look should the creatures have? ^whose-art
+Now we can use theirs. Most of the creature pictures below show the mods’ real models.
+- (*) **Theirs, as they are** ^theirs
+  The quickest, and they already look good next to ours.
+- ( ) **Theirs, repainted** ^repaint
+  Same shapes, with new colours to match Mohknee and our raiders.
+- ( ) **Ours from scratch** ^ours
+  Slowest. We’d only keep the ideas.
+
 ## Rain that stays (port, MIT, pigcart; Puddles & Floods)
 
 - [ ] **Puddles of real water** `M` ^pf-rain
@@ -46,29 +55,34 @@ The blossom folk already speak of theirs only by what to do about them.
 
 - [ ] **Rivers spill over their banks** `M` ^pf-banks
   In heavy rain the river creeps up over the low fields and the road, then goes back down.
-  For us: Today only a small pond floods, when you break its wall. I’d wait on this one, because it changes the same water as our rivers. Not suggested.
+  For us: You said our rivers are buggy too, so I’ll start by finding out why. This changes the same water. Suggested.
   Notes:
 
 
-## The bay south of Mosslorn (ideas only; Sunken Metropolis)
+## The bay south of Mosslorn (port, by permission; Sunken Metropolis)
 
 - [ ] **Drowned towers you can swim into** `L` ^sm-towers
-  Roofs break the surface, and the floors go down into the dark. Rooms with trapped air let you catch your breath.
+  Three real towers, over a hundred blocks tall, with every floor built. Rooms with trapped air let you catch your breath.
   For us: New to the pack. Suggested.
   Notes:
 
 - [ ] **A warship on the sea floor** `M` ^sm-ship
-  Broken in two, with its guns still pointing up. The good stores are in the half that’s hardest to reach.
+  A whole warship, a hundred and fifty blocks long, lying where it sank. You can go in through the deck.
   For us: The Overworld has treasure wrecks. The future has none. Suggested.
   Notes:
 
 - [ ] **Cargo on the beach** `S` ^sm-cargo
-  Containers wash up along the sand. Prise one open and hope it isn’t empty, or occupied.
+  Stacks of containers half buried in the sand. Prise one open and hope it isn’t empty, or occupied.
   For us: Bottles and other small things already wash up at the highest tides. Suggested.
   Notes:
 
+- [ ] **The rest of the drowned city** `L` ^sm-city
+  A ferris wheel, a power plant, shops, a warehouse and a car park with the cars still in it, along the shore by the Strand.
+  For us: These are finished builds in plain Minecraft blocks, so they come over whole. Suggested.
+  Notes:
 
-## When the raiders come (ideas only; Siege Vanguard)
+
+## When the raiders come (port, by permission; Siege Vanguard)
 
 - [ ] **A raider who calls the storm** `M` ^sv-caster
   He gathers a ball of lightning over his head and a ring shows where it’ll land. Hit him first, or run.
@@ -80,12 +94,27 @@ The blossom folk already speak of theirs only by what to do about them.
   For us: Today sappers ram the gate or set a powder keg under the wall. We have a Tunnel Digger machine to start from. Suggested.
   Notes:
 
+- [ ] **The raiders’ iron giant** `M` ^sv-guard
+  It winds up one huge punch that goes through walls. When it falls it blows apart, so don’t stand close.
+  For us: We have clockwork golems. This one comes with the raiders. Suggested.
+  Notes:
 
-## What walks in Mohknee at night (ideas only; Feudal Chronicles)
+- [ ] **The Arch-Evoker** `M` ^as-evoker
+  He splits into copies of himself and calls up an alligator made of fangs. His vexes explode.
+  For us: This one’s from Ascendant. Suggested.
+  Notes:
+
+- [ ] **A raid airship** `M` ^sv-airship
+  It hangs over your town dropping bombs, and comes down in pieces when you shoot it enough.
+  For us: I’d leave it. Sky pirates and the falling worlds’ bombers already do this. Not suggested.
+  Notes:
+
+
+## What walks in Mohknee at night (port, by permission; Feudal Chronicles)
 
 - [ ] **The one that rides on your back** `M` ^fc-rider
   It jumps on in the dark and gets heavier with every step. Carry it all the way home and it pays you. Drop it and it bites.
-  For us: New to the pack. Suggested.
+  For us: The mod only tells the tale, so we’d make this one ourselves. Suggested.
   Notes:
 
 - [ ] **The woman you mustn’t look at** `M` ^fc-look
@@ -93,28 +122,46 @@ The blossom folk already speak of theirs only by what to do about them.
   For us: New to the pack. Suggested.
   Notes:
 
+- [ ] **Three heads, still arguing** `M` ^fc-heads
+  They float over the old graves, spitting fire at each other and at anyone who comes to look.
+  For us: New to the pack. Suggested.
+  Notes:
+
+- [ ] **The great centipede** `L` ^fc-centipede
+  A long black and red thing that pours out of the hills and poisons you. Every piece you break off makes it shorter and angrier.
+  For us: Today nothing in the pack is a centipede. Suggested.
+  Notes:
+
+- [ ] **The crimson gang’s house** `L` ^fc-house
+  It looks like any other house. Walls turn, floors lift, and their masked lord waits at the bottom with what they stole from you.
+  For us: The lord comes from the mod, the house from us. Today this gang has no home. Suggested.
+  Notes:
+
+
+## In the sea round Mohknee (port, by permission; Feudal Chronicles)
+
+- [ ] **The sea serpent** `L` ^fc-serpent
+  It loops up over the waves beside your boat. Stay near the rail and it takes a bite out of you and the hull.
+  For us: Deep beasts already rise from the Abyssal Chasm. This one would live off Mohknee. Suggested.
+  Notes:
+
+- [ ] **The fish with a woman’s face** `M` ^fc-fish
+  As big as a house, horned, and gold behind. It keeps the sunken palace and doesn’t like visitors.
+  For us: Today the palace only has guardians. Suggested.
+  Notes:
+
 - [ ] **The light that brings you home** `S` ^fc-lights
   Lost in the fog at sea, you see something shining under the water. Follow it and it takes you to shore.
-  For us: Mohknee’s other sea spirit, the Black Swell, only wants to sink you. This one’s kind. Suggested.
+  For us: In the mod she attacks you. I’d make her kind, because the Black Swell already sinks boats. Suggested.
   Notes:
 
 - [ ] **Sea dogs that chew your boat** `M` ^fc-dogs
   A pack comes alongside and tears the planks off. Throw them fish and they lose interest.
-  For us: I’d leave it, because the Black Swell already makes that crossing dangerous. Not suggested.
-  Notes:
-
-- [ ] **The great centipede** `L` ^fc-centipede
-  Long enough to wind round a pagoda. Every piece you break off makes it shorter and angrier.
-  For us: New to the pack. Suggested.
-  Notes:
-
-- [ ] **The crimson gang’s house** `L` ^fc-house
-  It looks like any other house. Walls turn, floors lift, and there’s a cellar full of what they stole from you.
-  For us: Today the gang comes at night and is gone by morning. Your cities’ thieves have hidden dens, but this gang has no home. Suggested.
+  For us: I’d leave it if you take the serpent, so the crossing doesn’t get tiring. Not suggested.
   Notes:
 
 
-## Quieter things in Mohknee (ideas only; Feudal Chronicles)
+## Quieter things in Mohknee (port, by permission; Feudal Chronicles)
 
 - [ ] **Brew sake** `S` ^fc-sake
   Rice, clean water and a few days in the barrel. The longer you leave it, the better it sells.
@@ -126,13 +173,18 @@ The blossom folk already speak of theirs only by what to do about them.
   For us: New to the pack. Suggested.
   Notes:
 
+- [ ] **Wide paper doors** `S` ^fc-doors
+  Two or three panels wide, in many patterns, and they tear when somebody’s thrown through them.
+  For us: Today we have one sliding door, one panel wide. Suggested.
+  Notes:
+
 
 ## Already ours
 
 - Falling through the same rift forever: The Void Arsenal’s Endless Fall.
 - A beast in a jar: A Druid can shrink one and bottle it.
 - Taking over another body: Darktide and the Wisp both do it.
-- Rewinding time, planet hopping: Chrono and Gravity.
+- The judge and his hunters: Ascendant’s Arbiter is the Cordon.
 - Snow woman, river child, sea monk: The Snow Widow, the River Child and the Black Swell.
 - Clans, ronin and a sword school: The Akane and the Sumi, and their patrols.
 - Hot springs, futons, sliding doors: And the ginkgo and maple woods.
@@ -140,15 +192,15 @@ The blossom folk already speak of theirs only by what to do about them.
 
 ## What happens unless Andy says otherwise
 
-- Puddles & Floods comes in as our own 26.3 copy, with pigcart’s name and licence on it. Yours is made for 26.2, and I haven’t run it on ours.
-- It gets tested beside our rivers before it goes on the Deck, and low-end mode gets fewer puddles.
-- Everything else is built from scratch: our code, art, sounds and names.
+- I write down your permission for all five, with today’s date, in the pack’s licence files, and credit the makers.
+- Gemini’s Feudal Chronicles draws most of its creatures wrong, because it skipped their real models. The real ones are in the file, so I’ll convert those.
+- Puddles & Floods is made for 26.2, so I’ll build our own 26.3 copy and test it beside our rivers before it goes on the Deck.
 - Each new creature or place gets a paragraph in the lore for you to approve.
-- I build the smallest ones first. Reason only.
+- Smallest first. Reason only.
 
 ## Left out
 
-- The other four mods belong to other people, who haven’t said we can use them. Feudal Chronicles even has music from Ghost of Tsushima and Sekiro in it.
-- Everything from Ascendant. The moves I liked are ones you already have, and many of the rest copy Gojo, Wolverine, Hulk, Iron Man and Spider-Man.
-- Trading powers or picking one from a list. In Reason they’re woken or inherited.
-- Feudal Chronicles’ new look for all of Minecraft, and its whole land of the dead. You have the pale grove.
+- Music from Ghost of Tsushima, Ghost of Yotei, Sekiro and Trek to Yomi, and the League of Legends voices. They’re inside Feudal Chronicles, but its maker doesn’t own them. If Sony, Riot and the others said yes too, tell me.
+- Everything else from Ascendant. The moves I liked are ones you already have, and many of the rest copy Gojo, Wolverine, Hulk, Iron Man and Spider-Man.
+- Feudal Chronicles’ new look for all of Minecraft. It would repaint every block in the pack.
+- Its snow woman, one-eyed giant, cranes, monkeys and clan soldiers. You have your own.
