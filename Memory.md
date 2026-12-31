@@ -2074,3 +2074,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-30 biobuilt-vault-upgrade: Local commit exposes the Dreadplate frame in Imperfect and adds partial plating in Semi-Perfect.
 - 2026-12-30 biobuilt-vault-upgrade: The Perfect model and art remain unchanged.
 - 2026-12-30 biobuilt-vault-upgrade: Offline preview was updated with verified texture coordinates, skin coverage, and glow masks.
+- 2026-12-30 biobuilt-vault-upgrade: Local commit splits four Dreadplate legs into articulated thighs, shins, and feet.
+- 2026-12-30 biobuilt-vault-upgrade: Powers enable three forms to grip walls and ceilings for climbing pursuit.
+- 2026-12-30 biobuilt-vault-upgrade: Surface transitions, NPC pursuit, and foot contact still need a live playtest.
