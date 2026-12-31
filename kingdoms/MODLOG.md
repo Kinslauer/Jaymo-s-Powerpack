@@ -32848,3 +32848,7 @@ Andy's Pangaea picks, 2026-12-31, while a world falls on the Overworld.
 - 574 classes, methods and fields that only neighbours could use are public now, since those neighbours are a folder away. Names other mods and notices know them by follow.
 - `tools/kingdoms_move.py` did it, and does the next ones: it reads who uses what with `tools/KingdomsRefs.java`.
 - Built, not played.
+
+## 0.28.10 (2026-12-31): Your hands hold guns and tools again in first person (#4581)
+
+- **Fixed**: with a villager look and First-person Model installed, guns, muskets and rods floated in first person with no hand or arm. Your own arm, skin and sleeve hold them now. (`McaVanillaHandMixin`, `McaFirstPersonArmsMixin`.)
