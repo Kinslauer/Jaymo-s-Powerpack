@@ -148,21 +148,35 @@ public final class HailTests {
 
 	/** Andy (2026-12-31): "saying hey to attract a guard or enemy": one with its back to you comes to look. */
 	@GameTest(maxTicks = 40)
-	public void aHeyBringsAFoeToLook(final GameTestHelper helper) throws ReflectiveOperationException {
+	public void aHeyBringsAFoeToLook(final GameTestHelper helper) {
 		floor(helper);
 		final ServerPlayer player = SolmeriTests.visitor(helper, new Vec3(1.5, 1.0, 1.5));
-		final Mob raider = helper.spawn(EntityTypes.PILLAGER, new BlockPos(6, 1, 6));
-		raider.setYRot(0.0F);
-		raider.setYHeadRot(0.0F);
-		raider.setYBodyRot(0.0F);
-		check(helper, !HailAttention.sees(raider, player), "it hasn't seen you");
-		lock(player, raider.getId());
-		check(helper, !HailAttention.waiting(raider, player) && !Senses.searchingFor(raider, player), "the dot alone gives nothing away");
-		HailAttention.call(player, raider.getId());
-		check(helper, Senses.searchingFor(raider, player), "a Hey! brings it to look");
-		check(helper, !HailAttention.waiting(raider, player), "a foe doesn't stand waiting on you");
-		raider.discard();
-		player.discard();
-		helper.succeed();
+		final Mob raider = helper.spawn(EntityTypes.PILLAGER, new BlockPos(4, 1, 4));
+		JaymosKingdoms.LOGGER.info("Hail test: a pillager fresh in the world has its senses {}, weather for sounds {}", Senses.track(raider) != null,
+			Hearing.weather(helper.getLevel(), player.getEyePosition()));
+		// (a moment in the world first, as anyone you'd come across has had)
+		helper.runAfterDelay(2, () -> {
+			raider.setTarget(null);
+			raider.getNavigation().stop();
+			raider.setYRot(0.0F);
+			raider.setYHeadRot(0.0F);
+			raider.setYBodyRot(0.0F);
+			check(helper, !HailAttention.sees(raider, player), "it hasn't seen you");
+			check(helper, Senses.track(raider) != null, "it has its wits about it");
+			try {
+				lock(player, raider.getId());
+			} catch (final ReflectiveOperationException e) {
+				throw new IllegalStateException(e);
+			}
+			check(helper, PowersCompat.lockFocus(player) == raider, "it's hailed");
+			check(helper, !HailAttention.waiting(raider, player) && !Senses.searchingFor(raider, player), "the dot alone gives nothing away");
+			HailAttention.call(player, raider.getId());
+			check(helper, Senses.searchingFor(raider, player), "a Hey! brings it to look: %s blocks off, weather %s, after %s, heeding %s", player.distanceTo(raider),
+				Hearing.weather(helper.getLevel(), player.getEyePosition()), String.valueOf(raider.getTarget()), Senses.heeding(raider, player));
+			check(helper, !HailAttention.waiting(raider, player), "a foe doesn't stand waiting on you");
+			raider.discard();
+			player.discard();
+			helper.succeed();
+		});
 	}
 }
