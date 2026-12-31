@@ -2079,3 +2079,5 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-30 biobuilt-vault-upgrade: Surface transitions, NPC pursuit, and foot contact still need a live playtest.
 - 2026-12-30 biobuilt-vault-upgrade: The status changed from in-review to running.
 - 2026-12-30 biobuilt-vault-upgrade: No other facts were added to the note.
+- 2026-12-30 biobuilt-vault-upgrade: Work stopped after 30 minutes with no visible progress.
+- 2026-12-30 biobuilt-vault-upgrade: The task status was marked as stalled.

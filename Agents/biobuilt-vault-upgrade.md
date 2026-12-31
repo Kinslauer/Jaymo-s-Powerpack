@@ -39,4 +39,4 @@ Local commit `27f4d34c68` exposes the Dreadplate frame in Imperfect and adds par
 Local commit `97c87feca2` splits all four Dreadplate legs into articulated thighs, shins and feet. With Powers, the three forms grip walls and ceilings and hostile future Dreadplates can climb in pursuit. [[Bio-built redesigns]] includes the controls and offline gait preview. Checked 5,776 leg poses and the texture layouts. Surface transitions, NPC pursuit and foot contact still need a live playtest.
 
 ## Notes
-- 2026-12-30 21:42 No sign of work for 30 min: marked stalled (whoever ran it stopped).
+- 2026-12-30 21:47 No sign of work for 30 min: marked stalled (whoever ran it stopped).
