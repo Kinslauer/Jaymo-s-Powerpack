@@ -32931,3 +32931,16 @@ them but the server.
 - Sporelings and trufflers born with new land look for a giant mushroom only in that land, not in chunks beside it that may
   not be there yet (`GlowCreatures.nearGiant`).
 - Tested by `SpeedTests` (8 game tests). Not played, and what it saves on the Deck isn't measured.
+
+## 0.28.18 (2026-12-31): talks end of their own accord (#4573)
+
+- Andy (2026-12-31): "some lines should end conversations, I shouldnt have to say, okay leaving you... etc everytime. they should flow and end organically."
+- **One goodbye is enough**: a goodbye on any talk screen (Farewell, Nothing for now, That's all, Nothing today, Enjoy your meal...) ends the whole talk. It used to shut that screen and put you back on the first list, to take your leave a second time.
+- **A parting of theirs is their last word**: "Right. Off with you.", "Come back when it's done.", "Get out of my sight." and the like end the talk once you've read them, unless they say more or ask you something after.
+- **A talk with nothing left in it closes by itself**: after any answer the list comes back up as ever. Leave it be for 7 seconds and the talk ends as Leave would have it, camera and all. Move the mouse, turn the list or pick something and it waits on you as before. A question of theirs, a gift held out or a box to type in is never closed on you.
+- **Somebody out with you has nowhere else to be**: one following you, or your partner in the Patrol, no longer excuses themselves mid-talk because they've "work waiting".
+- **What your character asks fits who they ask**: a patrolman is asked about the job, and Powers' other characters about what they do, not about "any work going in this town".
+- **A town's work talk**: the watch no longer says "Evening" at noon, and nobody says "You've 0 orders open".
+- New spoken lines, for Andy to look over: `lang/parts/talk-ends.json`.
+- `TalkEnds` (new: which answers are goodbyes, which lines partings), `Conversations.leaves`, `heard`, `DialogueCue.Speaker.SETTLED`, `TalkRest` (new, client: `REST_TICKS`), `WhatHere`, `WorkTalk`. Game tests: `TalkEndsTests`.
+- Built; not played.
