@@ -1,22 +1,22 @@
 ---
 type: picklist
-source: Dante's moves in Devil May Cry 3 to 5 (styles, guns, sword, guard, demon form), for Pocket Arsenal
+source: Dante and Vergil's moves in Devil May Cry 3 to 5 (styles, guns, blades, guard, demon forms), for Pocket Arsenal and Darktide
 url: none (from what's known of the games)
 licence: Capcom, all rights reserved · verdict: ideas only, our own names, looks and sounds (as you ruled for stylish combat, 2026-12-02)
 status: waiting-for-picks
 created: 2026-12-31
-tags: [inbox, picklist, arsenal, combat, stylish-combat]
+tags: [inbox, picklist, arsenal, darktide, combat, stylish-combat]
 ---
 
-# Dante's moves for Arsenal pick-list
+# Dante & Vergil's moves for Arsenal and Darktide pick-list
 
-Dante's moves that Arsenal doesn't have yet, checked against the pack (Powers 0.41.62) and the stylish combat picks you made on 2026-12-02. Ideas only: every name below is ours and can change, and nothing uses the games' names, rank words, sounds or art. Nothing here is built yet.
+Dante's moves that Pocket Arsenal doesn't have yet, and Vergil's moves that Darktide doesn't have yet, checked against the pack (Powers 0.41.62) and the stylish combat picks you made on 2026-12-02. Ideas only: every name below is ours and can change, and nothing uses the games' names, rank words, sounds or art. Nothing here is built yet.
 
 Sizes: S is small, M is a normal pull request, L is several.
 
 ## Questions
 
-### Where do the new moves go on the keys? ^dmc-q-input
+### Where do Arsenal's new moves go on the keys? ^dmc-q-input
 Each stance already has its move on F, and Close uses F + left and F + right click.
 - (*) **F again, changed by where you are and which way you push** ^dmc-q-dir-f
   F in the air, forward + F and back + F each do something different, as Dante's moves do. No new keys to learn.
@@ -25,7 +25,7 @@ Each stance already has its move on F, and Close uses F + left and F + right cli
 - ( ) **In the air on F, on the ground with a direction** ^dmc-q-mix
   F in the air with the flintlocks is always the rain of shots. On the ground you push a direction with F.
 
-### Who gets the flintlock moves? ^dmc-q-flintlock
+### Who gets Arsenal's flintlock moves? ^dmc-q-flintlock
 Today every Arsenal pulls the pair of void flintlocks in the Far stance. The Void Arsenal hits harder with them.
 - (*) **Every Arsenal, in the Far stance** ^dmc-q-any-far
   Hold the pair in Far and the moves are there. The Void Arsenal keeps its extra damage and darker look.
@@ -41,7 +41,16 @@ Dante turns into a demon for a while. Today a high meter only makes Arsenal's wa
 - ( ) **Neither** ^dmc-q-no-dt
   Arsenal stays about weapons and stances. The rows under The rift takes over drop out.
 
-## The picks
+### How should Darktide's stillness bonus work with Flow? ^dmc-q-stillness
+Vergil's Concentration rewards walking calmly, parrying and not missing. Darktide already has Flow and the Flourish meter.
+- (*) **Built into Flow (no extra bar on screen)** ^dmc-q-flow
+  Keeps the HUD clean: calm footwork and clean parries build a three-step edge that widens cuts and deepens ink marks.
+- ( ) **Its own small three-step bar beside Flow** ^dmc-q-own-bar
+  Shows the three steps clearly so you can see when you're at full stillness.
+- ( ) **Skip stillness — keep Flow as Darktide's only meter** ^dmc-q-no-stillness
+  Drops the stillness row and leaves Flow and Flourish as they are.
+
+## Arsenal (from Dante)
 
 ### Far: the flintlocks
 What two pistols can do besides shoot straight.
@@ -96,7 +105,6 @@ Sword moves that reach further or hit more times.
 - [ ] **A storm of stabs after the lunge** `M` ^dmc-million-stab
   In DMC: Million Stab, after Stinger.
   We have: The rift lunge, and Chrono's flurry out of a dash to copy from.
-  Needs: Nothing.
   For us: Keep tapping attack as the lunge lands. Stab after stab keeps them where they are, then one last heavy one throws them off.
   Notes:
 
@@ -209,17 +217,101 @@ A form to burst into, and what it opens. These drop out if you answer Neither ab
   For us: While burst, grab one foe, open a rift inside it, and it bursts. Bosses take a huge hit instead.
   Notes:
 
+## Darktide (from Vergil)
+
+### Katana & stillness
+Precision cuts, timing, and calm footwork.
+
+- [ ] **Timed sheath cut, chained up to three** `M` ^dmc-dt-sheath-cut
+  In DMC: Judgement Cut, and chaining three Perfect Judgement Cuts back to back.
+  We have: Dark Strike (held R overhead) and ink marks that open when you raise your guard. Nothing that cuts a foe at range on a timed release.
+  I'd pick this: Vergil's signature move, and it fits Darktide's timing feel better than anything else.
+  For us: Hold a katana strike and let go on the glint as the blade meets the sheath: a sphere of ink cuts opens right on your target from across the room. Catch the next glint twice more to chain up to three.
+  Notes:
+
+- [ ] **Stillwater cuts the whole field at once** `L` ^dmc-dt-world-cut
+  In DMC: Judgement Cut End.
+  We have: Gedan: Stillwater (hold X, sink, slash each foe one after another).
+  For us: At high meter and full Flow with a katana, holding X past full stills the water in the field for a beat, then shatters it—every foe inside is cut all at once in a storm of ink lines as you sheathe.
+  Notes:
+
+- [ ] **A still mind widens the blade** `M` ^dmc-dt-stillness
+  In DMC: Vergil's Concentration gauge.
+  We have: Flow (rises in water, in the dark, and on parries) and the Flourish meter. Neither rewards calm, unhurried movement.
+  I'd pick this: Gives Darktide its own rhythm, distinct from Arsenal's rush.
+  For us: Three steps of stillness: walking instead of sprinting, parrying cleanly and not missing swings widens your katana's reach and makes your ink marks hit harder. Getting hit or whiffing drops a step.
+  Notes:
+
+- [ ] **Corkscrew water drill through a line** `M` ^dmc-dt-deep-stinger
+  In DMC: Deep Stinger (Mirage Edge spinning thrust).
+  We have: The Ebb thrust (passes through up to three foes) and Riptide Dash on knives.
+  For us: In Maelstrom mode (or at full stillness), holding the Ebb thrust turns it into a spinning drill of dark water that bores through a line of enemies and drags them along.
+  Notes:
+
+### Dark water steps & needles
+Moving through the water and shaping the needles.
+
+- [ ] **Step straight up, or drop back down** `S` ^dmc-dt-trick-up-down
+  In DMC: Trick Up and Trick Down.
+  We have: Undertow's step to a foe (face, behind, or over its head from the air). No quick upward hop or downward escape without a target.
+  I'd pick this: Small, and it gives Darktide a clean way into and out of air fights.
+  For us: Jump + V pulls you straight up out of a splash of dark water; Back + Sneak + V drops you straight down and back into a pool, out of reach.
+  Notes:
+
+- [ ] **Downpour of needles that pins them** `M` ^dmc-dt-rain-needles
+  In DMC: Heavy Rain Swords.
+  We have: Water needles (Sneak + X) as a straight volley or a ring round you.
+  For us: Sneak + Back + X opens a dark sheet of water over the spot you aim at and drops a heavy rain of needles that slows and pins everyone under it for a few seconds.
+  Notes:
+
+- [ ] **Ring of needles round the foe** `S` ^dmc-dt-storm-needles
+  In DMC: Storm Swords.
+  We have: Water needles round yourself, and Arsenal's Closing Ring on Attendant Blades.
+  For us: Sneak + Forward + X rings your locked target with dark needles that hang a moment, then all drive inward together—or pop them higher if they're already in the air.
+  Notes:
+
+### Tide fists & mirror shade
+Fleshing out Darktide's third arm and its shadow copy.
+
+- [ ] **Angled dive kick with the tide fists** `S` ^dmc-dt-starfall
+  In DMC: Starfall (Beowulf dive kick).
+  We have: The tide fists (Tide Arms' third set), whose fourth ground blow launches, and everyone's straight-down plunge.
+  For us: Attacking while looking down in the air with the tide fists sends you into a fast angled dive kick trailing dark water, bouncing off the foe on hit so you stay in the air.
+  Notes:
+
+- [ ] **Spinning wheel of kicks, and a double rising kick** `M` ^dmc-dt-wheel-kick
+  In DMC: Lunar Phase and Rising Sun.
+  We have: Tide fists only add a launcher on the fourth blow of a ground string.
+  For us: Forward + attack with the tide fists spins you in a tight wheel of kicks that carries light foes along; holding the launcher adds a second rising kick that takes you both higher.
+  Notes:
+
+- [ ] **Shatter the ground with the tide fists** `L` ^dmc-dt-earth-shatter
+  In DMC: Hell on Earth.
+  We have: Dark Strike (held R punch up to 10 damage) and Maelstrom's dome.
+  For us: At high Flow (or in Maelstrom mode), fully charging R with the tide fists drives your fist into the ground, sending a pillar of black water and ink shockwaves up through everything around you.
+  Notes:
+
+- [ ] **Set the mirror shade's pace** `S` ^dmc-dt-mirror-pace
+  In DMC: Adjusting Doppelganger's delay (haste, normal, slow).
+  We have: The mirror shade, which always replays your blows at one fixed delay once your meter stays high.
+  For us: Toggle the shade on the ] wheel between matching your beat, trailing half a second behind to catch foes trying to move, or rushing a step ahead.
+  Notes:
+
 ## Already ours, so not listed
 
-**Four stances:** Close, Far, Footwork and Guard, each flashing and calling its name as you switch. **The pair of pistols:** Void flintlocks out of the rift, never empty in Far, and charged shots. **A spinning blade:** F + right click in Close spins the blade in front of you and holds them up on it. **Teleporting to a foe:** The rift step over their head, the back step, three quick dodges, and the rift lunge out of a dash. **Blocking and sending it back:** The rift arms keep what they block, the release sends it back, and the red sliver takes an arm or swallows the foe. **Swords that float round you:** The attendant blades, their ring and their orders. **Swapping weapons mid-fight:** The rift rack, and swaps that keep your string. **A style meter and a taunt:** The Flourish meter (Keen to Legendary) and the taunt on ]. **Air combos:** The launch, air slashes, the plunge and stepping off heads, for everyone. **A shadow that fights with you:** Darktide's mirror shade.
+**Arsenal (from Dante):** Four stances (Close, Far, Footwork, Guard) with flash and hail. Twin void flintlocks, infinite ammo in Far, and charged TNT shots. F + right click spinning blade (Prop Shredder). Rift step over a foe's head, back step, three quick dodges, and rift lunge out of a dash. Rift arms guard, stored release, and the red sliver. Attendant blades, their ring and their orders. The 4-slot rift rack and string-keeping swaps.
+
+**Darktide (from Vergil):** Three Tide Arms (katana, twin knives, tide fists) swapping mid-string on Sneak + C. Ink marks on katana hits that open when you raise your guard to sheathe. Gedan: Stillwater's field and murky bursts. Undertow's step to a foe (face, behind, or over its head). The Ebb thrust chaining through up to three foes. Water needles (volley and ring round you). The mirror shade at the top two meter tiers. Maelstrom's dome and extendable enchanted trident mode.
+
+**Shared:** The Flourish meter (Keen to Legendary), the taunt on ], air combos (launch, air slashes, plunge, stepping off heads), blade lock, weapon hand-off, and Undertow stepping out of an ally's rifts.
 
 ## What happens unless Andy says otherwise
 
-- I fix guns in the air, which you picked on 2026-12-02 (a shot in an air combo holds you up and keeps the foe up). Since the fight was rebuilt it does nothing. The rain of shots needs it.
-- Every move gets our own name, a rift or void look, and our own sounds.
+- I fix Arsenal's guns in the air, which you picked on 2026-12-02 (a shot in an air combo holds you up and keeps the foe up). Since the fight was rebuilt it does nothing. The rain of shots needs it.
+- Every move gets our own name, a rift/void look for Arsenal or ink/dark-water look for Darktide, and our own sounds.
 - Keys go in the stylish combat plan's table, and nothing takes a key another move already uses.
 - Smallest first. Reason only.
 
 ## Left out of this list
 
-Every Devil May Cry name, character, rank word, sound and look. Dante's other weapons as weapons (the motorcycle, the hat, the ice nunchaku, the guitar, the rocket launcher): the rift already gives Arsenal whatever weapon comes, so only their moves are above. Vergil's moves, which went to Darktide on 2026-12-02. Nero's mechanical arm, which is down for the spirits.
+Every Devil May Cry name, character, rank word, sound and look. Dante's novelty weapons as standalone items (the motorcycle, the hat, the ice nunchaku, the guitar, the rocket launcher): the rift already gives Arsenal whatever weapon comes, so only their moves are above. Nero's mechanical arm: say if you want a list for that too.
