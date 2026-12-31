@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-31 12:08). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-31 12:28). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -56,6 +56,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4522 Wake the Living Blade, and ride a drake into a wall (Powers, 2026-12-31)
 - [ ] #4521 Everyone you free weakens the Reef King, and you can pull your symbiote back (Powers, 2026-12-31)
 - [ ] #4520 Shadows of the Reef King (Powers, 2026-12-31)
+- [ ] #4519 Star-readers say what they've dug out of the ones that fell (Powers, Kingdoms, 2026-12-31)
 - [ ] #4518 Ring a hole in the Reef King's sky (Powers, 2026-12-31)
 - [ ] #4537 UI overhaul step 1: the kit (one HUD look, HUD style setting, title lettering) (Powers, Kingdoms, Kitchen, 2026-12-30)
 - [ ] #4536 Longbone turns over, seen from space (Powers, 2026-12-30)
@@ -83,12 +84,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4499 Fires: kindling, and torches from a stick (Powers, 2026-12-30)
 - [ ] #4498 Wreaths: fighting ships in deep space (Powers, Kingdoms, 2026-12-30)
 - [ ] #4497 Web shooters: four more shapes, each in any dye (Powers, 2026-12-30)
-- [ ] #4496 Wreaths: a mask for each suit (Powers, Kingdoms, 2026-12-30)
-- …and 1677 older ones.
+- …and 1678 older ones.
 
 ## Health
 
-19 problems in the notes: [[Health]].
+20 problems in the notes: [[Health]].
 
 ## Last week
 

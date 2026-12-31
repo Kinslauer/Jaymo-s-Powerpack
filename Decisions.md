@@ -1681,3 +1681,4 @@ Start with a complete beach town. All picks accepted except compulsory druid tea
 - 2026-12-31 (Andy, Close's lost moves): the blade spin, the relics' arts and Sunfang's throw have no key since the fight was rebuilt; yes to bringing them back. They go through the Dante-Arsenal pick-list, which Andy builds on the Deck: "can you revamp it 5.6 style, then i'll build it on the deck?" Page: https://claude.ai/artifact/FNG6zbQ5FxEMwWzth6k7LP (not picked yet).
 - 2026-12-31 (Andy, handoffs): "can you just put the new handoffs on the vault from now on? update them there, so any new session can reference it". Films may also be recorded on the Deck.
 - 2026-12-31 (Andy, Arsenal) Before Frostborn, a tall winged Arsenal transformation with the Enderman as its sole creature influence.
+- 2026-12-31 (Andy, Arsenal) Make all three Riftstrider awakenings with distinct abilities. Void Sovereign, Infernal Sovereign and Dimensional Convergence.

@@ -121,7 +121,8 @@ printf 'cmd time set night\nwait 20\nshot look\npos\n' > in/50-a.tmp && mv in/50
 - `Plan x0 x1 z0 z1 y`: a floor plan as text. Run it before you place anybody.
 - `Rack :katana.iron`: what the Arsenal's rift gives; also takes diamond, gold and wooden blades out of the thrown ones.
 - `Train MIGHT=14 FINESSE=20 ...`: attribute points, spent by the game's own rule.
-- `ArmsBack`: gives the player their first-person hands back (see "Open problems"). Once per start.
+- `ArmsBack`: gave the player their hands back before the Kingdoms fix; not needed any more.
+- `Mode`: combat mode on. `Met RIGHT UP AHEAD [parry]`: plays the Arsenal guard's "blow met here" with no foe needed. `Smite`: a husk in front that hits you; `Smite off`.
 - `AskArm`, `AskHands void_flintlock`: whether MCA draws the arms; puts a pistol in each hand.
 - `Bright 1`, `NoBox`, `Steady`, `Told`, `Holds`: brightness, no block outline, and story things that would hold the player.
 
@@ -182,6 +183,8 @@ Anything timed in milliseconds instead of ticks (TaCZ's guns are) runs twice as 
 - **Reach** (R) needs 160 ticks between pulls. In Far stance it brings the two void flintlocks. Arrow keys pick the stance; wait about 4 ticks before the next key.
 - **Taking the second pistol** into the off hand: pick its slot, send the swap packet, then pick the first one's slot (`swap(m)` in the driver). Pressing the number and swap keys emptied both hands.
 - **TaCZ won't fire from the mouse button** here, because it wants the window in front with the mouse caught. `shoot(m)` calls TaCZ's own shot.
+- **F does something else in each stance.** Set the stance first (`key key.jaymospowers.arsenal_stance_close tap`, then 15 ticks) or no guard ever goes up. I lost several test runs to this.
+- **The launcher waits while any session is building** (Gradle) or memory is short. If `film/out.log` stays empty, that's why; don't stop somebody else's build.
 - **Each void flintlock holds one ball** outside Far stance. In Far it's never spent, but leaving Footwork ends the hang in the air.
 - **The hang over the foe's head** lasts 30 ticks, needs a lock-on (`key.jaymospowers.lock_on`) and ends if you leave Footwork.
 - **V tapped is Barrage, V held is Blade Storm.** The blades aim at the foe in the middle of the view, so look at him first.
@@ -191,14 +194,9 @@ Anything timed in milliseconds instead of ticks (TaCZ's guns are) runs twice as 
 
 ## Open problems
 
-1. **The left pistol isn't drawn in first person.** Both are held and both fire, but TaCZ draws only one gun; the pack's own notes in `TwinGunsClient.java` say so. The game needs a change. lord-fight is on it.
-2. **Hands missing in first person, in the film copy only.** Andy sees their hands in their own game, with a sword and with a gun (asked 2026-12-31), so **this is the film copy's fault and the game may not need changing**. Known so far:
-   - The film player had never been given a character. `java Face 0` (or `1`) gives a random one, saved in the world. Done once.
-   - `java ArmsBack` after a start makes an arm show with a sword (still `hands7.png`). It isn't proven to be the same arm Andy sees.
-   - With a TaCZ gun there are no hands even then: TaCZ asks for the arm and nothing is drawn. Cause not found.
-   - The two games have the same Kingdoms, MCA and First-person Model files and settings (one unrelated MCA line apart). Different: the player, the Powers version, the resource packs that are on.
-   - Every take up to duel7 was filmed without hands. **Don't send Andy a first-person shot without them.**
-3. **The rift arms are almost invisible.** The code only sends a couple of purple dots a tick to the hand. Andy has asked for a new look (2026-12-31): with a weapon out, the off hand turns to void and swallows the blow; with a shield, a portal opens on its face where the blow would land. Until that's in, use the sword parry (F in Close stance, just before the blow), which throws sparks.
+1. **Solved: both pistols and your hands show in first person** (PR https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4581, draft; the film copy already runs it). The hands were a real fault in the pack, not in the film copy: Kingdoms dropped the arm of any character with a villager look when First-person Model handed the view back. It needs `jaymos-kingdoms-0.28.2.jar` in `game/mods`, not 0.28.0. The purple and black wedge at each shot was our lead ball asking for a texture the game doesn't have; fixed in the same PR.
+2. **Every take up to duel7 was filmed without hands.** Don't send Andy a first-person shot without them.
+3. **The Arsenal's plain guard has its new look** (branch `claude/arsenal-void-hand`; the film copy runs it): with a weapon out, the off hand turns to void, goes to the blow and a rift swallows it; with a shield, the rift opens on its face. Only in the **Close** stance: in Footwork F is a rift step, in Far it orders blades, in Guard it raises the rift arms, which are still almost invisible.
 4. **The Arsenal's Close stance specials** (blade spin, Sunfang throw, relic arts) have no key since the combat rebuild. They're coming back through `Picklists/Dante-Arsenal pick-list.md`. Don't plan shots with them until that's built.
 5. **Last hits**: I haven't seen the Lord die in any take yet, so the end of the fight isn't staged.
 
@@ -224,6 +222,6 @@ Anything timed in milliseconds instead of ticks (TaCZ's guns are) runs twice as 
 
 - Pick one king and tell Andy which. Use your scene's name in `turn.sh` and on every file: `Fight<King>.java`, `take-<king>.sh`, `<king>1.mp4`.
 - Shared, so change with care: `Rig.java`, `Clear.java`, `cls.sh`, `game/mods/`. Changing the mods affects everybody's takes.
-- `game/mods/jaymos-powers-0.41.65.jar` is my own build with the gun crash fix (PR https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4580). Without it, the game crashes when a TaCZ gun is in hand.
+- `game/mods/jaymos-powers-0.41.65.jar` is my own build from `C:\Users\toopo\jp-film-build` with the gun crash fix (PR https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4580), both pistols and the void hand. `rig/filmbuild.sh` rebuilds it (about 3 minutes, in the background), `rig/swap.sh` puts it in and starts the game. Without the crash fix, the game crashes when a TaCZ gun is in hand.
 - Keep your turn short: one take, then look at it with the game given back.
 - Andy watches the game window while you film and sends notes as they come. Add them to `LESSONS.md` so the next agent has them.
