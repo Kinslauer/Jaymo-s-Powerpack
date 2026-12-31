@@ -201,7 +201,12 @@ final class ClassScreen extends Screen {
 				.bounds(l[0], l[1], l[2], l[3]).build());
 		}
 		List<PlayerClass> rows = rows();
-		this.layout.reveal(rows.size(), Math.max(0, rows.indexOf(this.picked)));
+		this.layout.reveal(rows.size(), Math.max(0, rowOf(rows, this.picked)));
+	}
+
+	/** Where {@code cls} is in the list, or -1: with none picked yet too (a {@code List.of} throws when asked for null). */
+	private static int rowOf(List<PlayerClass> rows, @Nullable PlayerClass cls) {
+		return cls == null ? -1 : rows.indexOf(cls);
 	}
 
 	private @Nullable PlayerClass rowAt(int mouseX, int mouseY) {
@@ -305,7 +310,7 @@ final class ClassScreen extends Screen {
 			entries.add(new PickerLayout.Entry(icon(c), null, Component.translatable("class.jaymoskingdoms." + c.key()),
 				PickerLayout.tag("class.jaymoskingdoms." + c.key() + ".tag"), colour(c), false));
 		}
-		this.layout.list(graphics, this.font, entries, all.indexOf(this.reading != null ? this.reading : this.picked), hover == null ? -1 : all.indexOf(hover), Ui.GOLD);
+		this.layout.list(graphics, this.font, entries, rowOf(all, this.reading != null ? this.reading : this.picked), rowOf(all, hover), Ui.GOLD);
 
 		// the figure, in the gear of the class (and the option) shown
 		String shownOption = cls == this.picked && this.option >= 0 && this.option < cls.options.size() ? cls.options.get(this.option) : cls.options.isEmpty() ? "" : cls.options.getFirst();
