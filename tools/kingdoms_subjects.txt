@@ -173,7 +173,7 @@ people/survival: warmth, rest, healing, light
 
 story/quests: quests, boards, errands, promises
 	AskerShelter BoardScenes BoardTerms BoardWork CauseErrands Crossroads DailyTasks ErrandBooks ErrandsAfield
-	ErrandScenes FriendAsks PairedWork Promises Quest QuestBoard QuestCommands QuestFoes QuestJobs QuestNet QuestPast
+	ErrandScenes FriendAsks PairedWork Promises Quest QuestBoard QuestCommands QuestFoes QuestJobs QuestMarks QuestNet QuestPast
 	Quests Rewards RumourChains Rumours
 
 story/tales: the Tales and their nights

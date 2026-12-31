@@ -86,6 +86,10 @@ public final class QuestClient {
 			log = List.copyOf(payload.quests());
 			pinned = payload.pinned();
 			follow(before, log, !joined);
+			if (joined && goal != null && !over && before.stream().noneMatch(t -> t.id().equals(goal.id())) && log.stream().anyMatch(t -> t.id().equals(goal.id()))) {
+				// (just taken, and the one the box shows)
+				QuestMarksClient.beam(goal.id());
+			}
 			joined = true;
 			GIVERS.clear();
 			for (QuestNet.Tracked t : log) {
@@ -120,6 +124,14 @@ public final class QuestClient {
 	static void pin(String id) {
 		pinned = id;
 		ClientPlayNetworking.send(new Journal.Pin(id));
+		if (!id.isEmpty()) {
+			QuestMarksClient.beam(id);
+		}
+	}
+
+	/** The id of the quest the goal box shows, or "": the one marked in the world ({@link QuestMarksClient}). */
+	static String goal() {
+		return goal == null || over ? "" : goal.id();
 	}
 
 	// ---- marks ---------------------------------------------------------------------------------------------------------
