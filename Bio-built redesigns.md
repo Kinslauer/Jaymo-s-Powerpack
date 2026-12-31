@@ -5,6 +5,14 @@ updated: 2026-12-30
 
 Two distinct Bio-built android redesigns (**Brassbound** and **Opaline**), keeping the current Cell-inspired look as the **Seamed** (`base`) variant.
 
+## Upgraded skins
+
+Front and back views rendered offline from the generated textures and model parts on `codex/biobuilt-vault-upgrade`. Seamed keeps its existing skin and model.
+
+![[bio-built-upgrade.png]]
+
+## Original reference
+
 ![[bio-built-redesigns-preview.png]]
 
 ## Variants
