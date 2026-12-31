@@ -248,7 +248,7 @@ public class ReefDrake extends Monster implements GeoEntity {
 	}
 
 	private static boolean fair(Player p) {
-		return p.isAlive() && !p.isCreative() && !p.isSpectator() && !ReefHosts.spares(p);
+		return !(p.level() instanceof ServerLevel level && ShellHoles.over(level, p.position())) && p.isAlive() && !p.isCreative() && !p.isSpectator() && !ReefHosts.spares(p);
 	}
 
 	/** Its height to wheel at over the ground at {@code at}. */
@@ -271,6 +271,10 @@ public class ReefDrake extends Monster implements GeoEntity {
 		double angle = (this.tickCount + this.getId() * 53) * 0.025;
 		Vec3 goal = new Vec3(middle.x + Math.cos(angle) * ORBIT, 0.0, middle.z + Math.sin(angle) * ORBIT);
 		goal = new Vec3(goal.x, this.high(level, middle), goal.z);
+		if (foe == null) {
+			// (never into daylight)
+			goal = ShellHoles.round(level, goal);
+		}
 		this.steer(goal, FLY_SPEED);
 		if (this.rest > 0) {
 			this.rest--;

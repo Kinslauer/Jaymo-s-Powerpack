@@ -153,6 +153,7 @@ public final class ShellNights {
 		}
 		raid = null;
 		ShellThings.over(home);
+		ShellHoles.none(server);
 		Taken.letGo(home);
 		home.removeAttached(NIGHTS);
 		home.removeAttached(LAST);
@@ -181,6 +182,7 @@ public final class ShellNights {
 		ServerLevel home = server.overworld();
 		long day = Math.floorDiv(clock(home), 24_000L);
 		int hour = (int) Math.floorMod(clock(home), 24_000L);
+		ShellHoles.tick(home);
 		ShellThings.tick(home, raid != null || hour >= FALLS && hour < DAWN);
 		if (raid != null) {
 			run(home, raid, hour);

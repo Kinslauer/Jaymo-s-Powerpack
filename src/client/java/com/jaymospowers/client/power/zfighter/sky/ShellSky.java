@@ -3,6 +3,7 @@ package com.jaymospowers.client.power.zfighter.sky;
 import com.jaymospowers.client.LowEndMode;
 import com.jaymospowers.compat.Stacked;
 import com.jaymospowers.power.web.BlackShell;
+import com.jaymospowers.power.web.ShellHoles;
 import com.jaymospowers.power.web.ReefHeart;
 import com.jaymospowers.power.zfighter.ZFighterHighSky;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -76,12 +77,18 @@ final class ShellSky {
 
 	static void init() {
 		ClientPlayNetworking.registerGlobalReceiver(BlackShell.Sync.TYPE, (payload, context) -> BlackShell.hear(payload.over()));
-		ClientPlayConnectionEvents.DISCONNECT.register((handler, minecraft) -> BlackShell.forget());
+		ClientPlayNetworking.registerGlobalReceiver(ShellHoles.Sync.TYPE, (payload, context) -> ShellHoles.hear(payload.holes()));
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, minecraft) -> {
+			BlackShell.forget();
+			ShellHoles.hear(java.util.List.of());
+		});
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			if (minecraft.level != null) {
 				boolean above = minecraft.level.dimension() != Level.OVERWORLD
 					|| Stacked.realm(minecraft.level, minecraft.gameRenderer.mainCamera().position().y) == ZFighterHighSky.HIGH_SKY;
-				BlackShell.ease(above ? 0.0F : 1.0F);
+				Vec3 eye = minecraft.gameRenderer.mainCamera().position();
+				// (a hole rung in it lets the day in where it's rung)
+				BlackShell.ease(above ? 0.0F : 1.0F - ShellHoles.open(eye.x, eye.z, minecraft.level.getGameTime()));
 			}
 		});
 		LevelRenderEvents.COLLECT_SUBMITS.register(ShellSky::draw);

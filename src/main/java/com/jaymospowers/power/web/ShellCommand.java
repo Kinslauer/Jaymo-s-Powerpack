@@ -56,6 +56,11 @@ final class ShellCommand {
 					return ShellThings.start(player.level(), which, player) ? say(c.getSource(), "Begun: " + which + ". It's over by itself, or in five minutes.")
 						: fail(c.getSource(), "There's no place for that here, or no such thing: " + String.join(", ", ShellThings.ids()));
 				})))
+			.then(Commands.literal("hole").executes(c -> {
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				return ShellHoles.opens(player.level(), player.blockPosition()) ? say(c.getSource(), "The sky is open here till night.")
+					: fail(c.getSource(), "It has to be day, on the Overworld, with the black here and no hole already.");
+			}))
 			.then(Commands.literal("king").executes(c -> {
 				ServerPlayer player = c.getSource().getPlayerOrException();
 				return ShellNights.descends(player.level(), player.position()) ? say(c.getSource(), "He's down.") : fail(c.getSource(), "He found nowhere to stand.");
