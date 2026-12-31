@@ -1659,3 +1659,5 @@ Start with a complete beach town. All picks accepted except compulsory druid tea
 - 2026-12-30 (Andy, Dreadplate) Four legs set a little farther out, no visible tail. Absorption extends a concealed appendage from the arm.
 
 - 2026-12-30 (Andy, Dreadplate) The first two forms should look spindly, like a wire frame before the plates are complete.
+
+- 2026-12-30 (Andy, Dreadplate) The four legs need articulated joints. Dreadplate can walk up walls and upside down.

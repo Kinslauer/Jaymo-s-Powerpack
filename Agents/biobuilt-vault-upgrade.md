@@ -2,9 +2,14 @@
 status: in-review
 task: Upgrade Bio-built skins from the vault redesigns
 branch: codex/biobuilt-vault-upgrade
-mods: Kingdoms
+mods: Kingdoms, Powers
 started: 2026-12-30
 owns:
+  - src/main/java/com/jaymospowers/power/chrono/future/FutureAndroids.java
+  - src/main/java/com/jaymospowers/compat/KingdomsCompat.java
+  - src/main/java/com/jaymospowers/power/gravity/GravityWalk.java
+  - src/client/java/com/jaymospowers/client/power/gravity/GravityWalkClient.java
+  - src/client/java/com/jaymospowers/client/power/gravity/GravityWalkPose.java
   - kingdoms/src/client/java/com/jaymoskingdoms/client/BioTailEngulf.java
   - kingdoms/src/client/java/com/jaymoskingdoms/client/RubberEngulf.java
   - kingdoms/src/client/java/com/jaymoskingdoms/client/BioAbsorbPose.java
@@ -30,3 +35,5 @@ Local commit `22d27a0705` adds Hearthwoven and Dreadplate. Perfect Hearthwoven u
 Local commit `d63f86e0b6` gives every Dreadplate form and its buds four walking legs. A concealed appendage extends from the dominant forearm to absorb. Updated the model preview and [[Lore]]. Client compilation, texture checks and sampled walk poses passed. First-person contact and walking still need an in-game check.
 
 Local commit `27f4d34c68` exposes the Dreadplate frame in Imperfect and adds partial plating in Semi-Perfect. The Perfect model and art stay unchanged. Updated the offline preview in [[Bio-built redesigns]]. Verified the packed texture coordinates, skin coverage and glow masks. No in-game run.
+
+Local commit `97c87feca2` splits all four Dreadplate legs into articulated thighs, shins and feet. With Powers, the three forms grip walls and ceilings and hostile future Dreadplates can climb in pursuit. [[Bio-built redesigns]] includes the controls and offline gait preview. Checked 5,776 leg poses and the texture layouts. Surface transitions, NPC pursuit and foot contact still need a live playtest.
