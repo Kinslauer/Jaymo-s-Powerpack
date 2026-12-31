@@ -1,0 +1,73 @@
+package com.jaymospowers.client;
+
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.Model;
+import net.minecraft.client.model.geom.ModelPart;
+
+/** Every pose's folded elbows and knees ({@link KneeBend}), laid on a model right before it is drawn. */
+public final class LimbBends {
+	private LimbBends() {
+	}
+
+	/** Folds {@code model}'s limbs as {@code state} has them, until {@link KneeBend#restore}. */
+	public static void lay(Model<?> model, Object state) {
+		// a Rig leg's side kick or roundhouse: the chamber's knee (first, so the kick's bends win)
+		com.jaymospowers.client.rig.RigPose.bendLimbs(model, state);
+		CrouchPose.bendKnee(model, state);
+		// and every other kneel's knees (tending, drinking, finishers, executions, Gravity's crush)
+		KneelLegs.bend(model, state);
+		// and the crawl's elbows and knees
+		CrawlPose.bendLimbs(model, state);
+		// and a sitter's knees
+		MeditatePose.bendKnees(model, state);
+		// and a climber's elbows and knees
+		com.jaymospowers.client.power.web.WebParkourPose.bendLimbs(model, state);
+		// and a wall runner's knees and elbows, along the wall and up it
+		com.jaymospowers.client.power.web.WebWallRunPose.bendLimbs(model, state);
+		com.jaymospowers.client.freerun.UpRunPose.bendLimbs(model, state);
+		com.jaymospowers.client.freerun.WeaponStabPose.bendLimbs(model, state);
+		// and a ladder climber's knees
+		com.jaymospowers.client.body.BodyAnim.bendLimbs(model, state);
+		// and a boxer's elbows
+		com.jaymospowers.client.fight.SwingPose.bendLimbs(model, state);
+		// and the elbows of a Better Combat swing (the longsword trial's)
+		// and the dodge roll's tuck, knees to the chest (before the running knees: a roll's bends win)
+		com.jaymospowers.client.fight.EvadePose.bendLimbs(model, state);
+		// and a ledge hang's and climb's elbows and knees (the freerun clips)
+		LedgePose.bendLimbs(model, state);
+		// and a body hanging limp in the Octo arms (its knees and elbows give)
+		com.jaymospowers.client.power.web.WebHangPose.bendLimbs(model, state);
+		// and a bar swing's and a balance's (track 4)
+		com.jaymospowers.client.freerun.BarHangPose.bendLimbs(model, state);
+		com.jaymospowers.client.freerun.BalancePose.bendLimbs(model, state);
+		// and the walk's knees giving under the weight, a landing's squash and a jump's tuck (the run's bend under them)
+		com.jaymospowers.client.moving.BodyWeight.bendLimbs(model, state);
+		// and running knees, slides, long jumps, safety taps and sky dives (track 5)
+		com.jaymospowers.client.freerun.RunPose.bendLimbs(model, state);
+		com.jaymospowers.client.freerun.moves.RunMovesPose.bendLimbs(model, state);
+	}
+
+	/**
+	 * How {@code state} folds each arm of {@code model}, for what is laid on the arms but isn't part of the model: the right
+	 * arm's angle (radians), joint (pixels down it) and 1 if it folds sideways ({@link KneeBend#bend}), then the left's.
+	 * Called by Jaymo's Kingdoms too (its raised plates).
+	 */
+	public static float[] arms(HumanoidModel<?> model, Object state) {
+		float[] out = new float[6];
+		try {
+			lay(model, state);
+			read(model.rightArm, out, 0);
+			read(model.leftArm, out, 3);
+		} finally {
+			KneeBend.restore();
+		}
+		return out;
+	}
+
+	private static void read(ModelPart arm, float[] out, int at) {
+		float[] bend = KneeBend.of(arm);
+		if (bend != null) {
+			System.arraycopy(bend, 0, out, at, 3);
+		}
+	}
+}

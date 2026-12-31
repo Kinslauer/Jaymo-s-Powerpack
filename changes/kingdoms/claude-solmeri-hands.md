@@ -1,0 +1,4 @@
+# A turned Solmeri keeps their gold, and the plates follow the elbow
+- **Turned into a Hollow (a zombie or any other), one born Solmeri keeps every Gravitas move**, their fists, their boulder and the flight they learned. Being turned changed their heritage, which the moves were tied to, so all that was left was flying. Those turned already get it back on joining. Nobody else gains the gold by being turned, and a new blood or a new life still leaves it behind.
+- **The raised plates of the gold, and of every Valor coat, bend with the elbow.** They ran on in a straight line where the forearm folded away, and stuck out through the arm.
+- `Heritage.goldenBlood` (asked by everything of the gold, Powers too) and `GOLDEN_BEFORE`, `Hollows`, `ValorPlates.bends`. Game tests in `SolmeriTests`. Built and game tested; the plates not seen in game.

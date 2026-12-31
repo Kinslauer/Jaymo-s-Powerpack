@@ -83,6 +83,12 @@ public final class KneeBend {
 		}
 	}
 
+	/** How {@code part} is bent now: the angle, the joint and 1 if sideways, or null if it's straight. */
+	static float @org.jspecify.annotations.Nullable [] of(ModelPart part) {
+		return SWAPPED.containsKey(part) && ((ModelPartCubesAccessor) (Object) part).jaymospowers$cubes().getFirst() instanceof Bent b
+			? new float[] {b.angle, b.joint, b.sideways ? 1.0F : 0.0F} : null;
+	}
+
 	/** Every bent part back to its own boxes. */
 	public static void restore() {
 		if (SWAPPED.isEmpty()) {
