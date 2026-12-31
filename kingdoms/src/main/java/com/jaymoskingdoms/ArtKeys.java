@@ -134,6 +134,20 @@ public final class ArtKeys {
 		}
 	}
 
+	/** Whether {@code player} can use an art now (alive, up, not watching). */
+	static boolean able(ServerPlayer player) {
+		return player.isAlive() && !player.isSpectator() && !Downed.isDowned(player);
+	}
+
+	/**
+	 * {@code art}'s key held down plain, or let go, by the skill bar ({@link BarAbilities}): it counts as held for {@link #HOLD_TICKS}
+	 * almost at once, so an art that lasts as long as the hold (the Reaper's drift) starts with the press.
+	 */
+	static void barHold(ServerPlayer player, int art, boolean down) {
+		Press[] presses = DOWN.computeIfAbsent(player.getUUID(), id -> new Press[ARTS]);
+		presses[art] = down && able(player) ? new Press(player.level().getGameTime() - HOLD_TICKS + 2, false, false) : null;
+	}
+
 	/** How long (ticks) {@code player} has had {@code art}'s key down, or -1 when it is up. */
 	static long heldFor(ServerPlayer player, int art) {
 		Press[] presses = DOWN.get(player.getUUID());

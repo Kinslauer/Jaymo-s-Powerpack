@@ -280,6 +280,14 @@ public final class TaleBeats {
 
 	// ---- hails ---------------------------------------------------------------------------------------------------------------
 
+	/** Whether a tale of {@code player}'s waits on a word to {@code mob}, as {@link #hailed} would take one. */
+	static boolean awaits(ServerPlayer player, Mob mob) {
+		long now = player.level().getGameTime();
+		return SEARCHES.stream().anyMatch(s -> s.player.equals(player.getUUID()) && s.men.contains(mob))
+			|| LYING.stream().anyMatch(l -> l.player.equals(player.getUUID()) && l.who == mob)
+			|| ARMED.stream().anyMatch(a -> a.player().equals(player.getUUID()) && a.mob().equals(mob.getUUID()) && now <= a.until());
+	}
+
 	/**
 	 * (Hails) {@code player} hailed {@code mob} with {@code act}: true if a tale took it (a searcher steered, the one lying
 	 * up with you calmed, or someone armed to answer it), and the usual answer is skipped.

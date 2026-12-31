@@ -118,7 +118,8 @@ public final class HunterWaysClient {
 
 	/** Whether this client has its senses up. */
 	static boolean sensing() {
-		return held[0] >= SENSE_HOLD || held[1] >= SENSE_HOLD;
+		// (or held from the skill bar)
+		return held[0] >= SENSE_HOLD || held[1] >= SENSE_HOLD || com.jaymoskingdoms.client.forms.BarKeyDrive.held("hunter_senses");
 	}
 
 	private static void drawDim(GuiGraphicsExtractor graphics, DeltaTracker delta) {

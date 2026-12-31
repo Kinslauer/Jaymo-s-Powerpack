@@ -223,6 +223,16 @@ public final class Necromancy {
 		return true;
 	}
 
+	/** The skill bar's Reap ({@link BarAbilities}): the downed one in sight and in reach, or a word that there is none. */
+	static void reapKey(ServerPlayer player, ServerLevel level) {
+		LivingEntity target = Arcana.sighted(player);
+		if (target != null && Downed.isDowned(target) && player.distanceTo(target) <= REAP_REACH) {
+			reap(player, level, target);
+		} else {
+			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.scroll_no_target"));
+		}
+	}
+
 	private static void reap(ServerPlayer player, ServerLevel level, LivingEntity target) {
 		ItemStack key = Arcana.BONE_STAFF.getDefaultInstance();
 		if (player.getCooldowns().isOnCooldown(key) || ForbiddenArts.stayed(player) || !Mana.cast(player, "reap")) {

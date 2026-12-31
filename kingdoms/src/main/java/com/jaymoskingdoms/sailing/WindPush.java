@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.sailing;
 
+import com.jaymoskingdoms.Loaded;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -108,10 +109,9 @@ public final class WindPush {
 		return r.sheltered;
 	}
 
-	/** Whether every chunk the ray from {@code a} to {@code b} can cross is loaded. */
+	/** Whether every chunk the ray from {@code a} to {@code b} can cross is made and loaded (hasChunksAt is also true of land still being made). */
 	private static boolean loaded(Level level, Vec3 a, Vec3 b) {
-		return level.hasChunksAt(Mth.floor(Math.min(a.x, b.x)), Mth.floor(Math.min(a.z, b.z)), Mth.floor(Math.max(a.x, b.x)),
-			Mth.floor(Math.max(a.z, b.z)));
+		return Loaded.made(level, BlockPos.containing(a), BlockPos.containing(b));
 	}
 
 	/** {@link #sheltered} for a place (a banner on its pole), on the client: the same ray, kept for a few ticks. */
@@ -186,8 +186,10 @@ public final class WindPush {
 		level.getAllEntities().forEach(all::add);
 		for (Entity e : all) {
 			// (only where entities tick: the rest of the loaded list, at the edge of what's loaded or being generated, doesn't move)
-			if (e == null || e.isRemoved() || e instanceof Player || e.isPassenger() || e.isInWater() || e.isNoGravity() && !(e instanceof ItemEntity)
-				|| !level.isPositionEntityTicking(e.blockPosition())) {
+			// (all that before isInWater: it can read the land round them, a sleeper's bed too, and wait for it to be made)
+			if (e == null || e.isRemoved() || e instanceof Player || e.isPassenger() || e.isNoGravity() && !(e instanceof ItemEntity)
+				|| e instanceof LivingEntity sleeper && sleeper.isSleeping() || !level.isPositionEntityTicking(e.blockPosition())
+				|| !Loaded.made(level, e.blockPosition().offset(-1, 0, -1), e.blockPosition().offset(1, 0, 1)) || e.isInWater()) {
 				continue;
 			}
 			if (e instanceof ItemEntity item) {

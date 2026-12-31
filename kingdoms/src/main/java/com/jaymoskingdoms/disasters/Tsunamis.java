@@ -192,6 +192,12 @@ public final class Tsunamis {
 		return !Loaded.made(level, at) || level.getFluidState(at).is(FluidTags.WATER);
 	}
 
+	/** Whether {@code at} lies where the sea does. */
+	private static boolean bed(ServerLevel level, BlockPos at) {
+		var biome = level.getBiome(at);
+		return biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_BEACH);
+	}
+
 	/** The nearest shore to {@code near}, or null (no sea in reach). */
 	static @Nullable Coast coastNear(ServerLevel level, BlockPos near) {
 		Coast best = null;
@@ -395,7 +401,8 @@ public final class Tsunamis {
 		}
 		int ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
 		BlockPos below = new BlockPos(x, ground - 1, z);
-		if (ground <= sea + 1 && level.getFluidState(below).is(FluidTags.WATER)) {
+		// (the bed of the sea is the sea too, though it has drawn back off it: it's coming in with the wave)
+		if (ground <= sea + 1 && level.getFluidState(below).is(FluidTags.WATER) || ground < sea && bed(level, below)) {
 			// still the sea: it passes as a swell (and spray where it rises)
 			if (w.shore[i] >= 0 || level.getRandom().nextInt(40) == 0) {
 				level.sendParticles(ParticleTypes.SPLASH, x + 0.5, sea + 1.0, z + 0.5, 4, 0.5, 0.3, 0.5, 0.2);

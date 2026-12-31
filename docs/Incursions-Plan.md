@@ -182,6 +182,13 @@ chat. No player commands; operators have `/incursion`. Reason only (Vanilla+ has
      far off it is, in deep space and in the sky, is the time gone to the power of 2.5: half its time gone, it has come 18% of its way.
    - Built: the last day underneath it (Kingdoms `disasters.LastDay`): shocks from one rumble to hardly a gap, slides in the mountains, and a gale toward the other
      world that shoves whoever stands on a crest and leaves the valleys alone (`Winds`, `WindPush#groundDrift`). Overworld only, like the disasters it uses.
+   - Built: the moon wanders (`MoonDrift`): drawn off its way toward the falling world, by up to 40 degrees at the end, in the sky it falls through, the high sky
+     and on the falling world; a telescope and Nadir find it where it's seen. The sun, the stars, the month and the lunar nights are left alone.
+   - Built: the sea (Powers `SeaTides`, on its own while a world falls on the Overworld, whatever `/tides` says): each high water higher than the day before's, a
+     block and a half up the shore the first day and three the last, each low water as far down, at the hours the tide table has. The almanac and a Tideborn
+     elder's table say how high and when the shore is safe. On the last day (`LastDay`) the sea draws back for twenty seconds, then a wave comes in.
+   - Built: the last ten seconds (`Scorch`, client `SkySeam`): a line of white fire from horizon to horizon, and heat that burns whoever is in the open and sets
+     what grows alight; a roof keeps it off. Then the blow comes through the ground too (`Impact#through`), late by how deep and how far you are.
    - Built: pushing is easier (`Blows#EASIER`), and broken from 90% of its time on it comes down in pieces (`Endings#comesDown`, Kingdoms `Wreckage`).
 
 - **The Unmarked (7b).** On the first two falls where they can reach a player (never the Wroth's, and never the last incursion, which nobody ends for you), about four minutes after the world shows in the sky, two women descend near somebody under the falling world or on its streets. They wear a hood and a blank silver disc. Accepting breaks that world with the ordinary consequences for the stars and anyone who helped break it. Refusal dismisses both for that fall. Striking one is no crime in a town. A blow that would leave a sister at a quarter health or less disarms her. Question her to learn the name the Gatekeeper uses, then ask townsfolk or confront him. His death scatters the order. Each visit belongs to one stretch of the falling land, including across saves and paired falls.

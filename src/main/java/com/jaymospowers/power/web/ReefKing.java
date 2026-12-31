@@ -271,6 +271,8 @@ public final class ReefKing {
 			body.snapTo(at.x, at.y, at.z, yaw, 0.0F);
 			body.setYHeadRot(yaw);
 			body.setYBodyRot(yaw);
+			// (it's an illager's body, and one of those in so many carries a totem: this one never does, or he'd be saved from his own end)
+			body.setAttached(com.jaymospowers.baubles.WornTotems.CARRIED, false);
 		}
 		return body;
 	}

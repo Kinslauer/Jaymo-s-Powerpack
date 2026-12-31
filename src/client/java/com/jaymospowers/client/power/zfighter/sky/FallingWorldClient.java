@@ -9,6 +9,7 @@ import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.incursion.Endings;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
+import com.jaymospowers.power.zfighter.incursion.MoonDrift;
 import com.jaymospowers.power.zfighter.incursion.Upfall;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -93,7 +94,10 @@ public final class FallingWorldClient {
 	}
 
 	static void init() {
-		ClientPlayNetworking.registerGlobalReceiver(Incursion.Sync.TYPE, (payload, ctx) -> Incursion.seen(payload.states(), payload.lost(), payload.out()));
+		ClientPlayNetworking.registerGlobalReceiver(Incursion.Sync.TYPE, (payload, ctx) -> {
+			Incursion.seen(payload.states(), payload.lost(), payload.out());
+			SpaceFlight.joined(payload.joined());
+		});
 		ClientPlayNetworking.registerGlobalReceiver(PangaeaSky.Over.TYPE, (payload, ctx) -> PangaeaSky.seen(payload));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> PangaeaSky.forget());
 		ClientPlayNetworking.registerGlobalReceiver(Endings.Over.TYPE, (payload, ctx) -> {
@@ -105,6 +109,7 @@ public final class FallingWorldClient {
 		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, minecraft) -> {
 			Incursion.seen(List.of(), 0, 0);
+			SpaceFlight.joined(false);
 			over = List.of();
 			Upfall.unseen();
 		});
@@ -112,6 +117,7 @@ public final class FallingWorldClient {
 			if (minecraft.level != null && !minecraft.isPaused()) {
 				WorldsBurst.tick();
 				Incursion.drift();
+				MoonDrift.tick(minecraft.level);
 				Upfall.drift();
 				if (!over.isEmpty()) {
 					over = over.stream().map(s -> new Seen(s.state(), s.overFor() + 1, s.broken())).filter(s -> s.overFor() < OVER_TICKS).toList();
@@ -313,6 +319,9 @@ public final class FallingWorldClient {
 		}
 		context.submitNodeCollector().submitCustomGeometry(context.poseStack(), type, (pose, buffer) ->
 			disc(buffer, pose, to, side, up, half, distance, mid, alpha << 24 | 0xFFFFFF));
+		if (seen.falls()) {
+			SkySeam.render(context, context.poseStack(), state, to, side, up, distance);
+		}
 		int cracks = Math.round(alpha * cracks(state));
 		if (cracks > 0) {
 			context.submitNodeCollector().order(1).submitCustomGeometry(context.poseStack(), RenderTypes.entityTranslucent(PICTURE), (pose, buffer) ->

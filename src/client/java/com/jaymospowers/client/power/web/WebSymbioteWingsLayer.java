@@ -37,20 +37,38 @@ final class WebSymbioteWingsLayer extends RenderLayer<AvatarRenderState, PlayerM
 
 	/** Ticks to spread or fold. */
 	static final float SPREAD_TICKS = 12.0F;
-	/** How far a flap sweeps (radians) and how much a glide flutters. */
-	static final float FLAP_SWEEP = 0.7F, FLUTTER = 0.05F;
+	/** How far a flap sweeps (radians), how much the outer wingtips lag behind the shoulder stroke, and glide flutter. */
+	static final float FLAP_SWEEP = 0.72F, FLAP_LAG = 0.28F, FLUTTER = 0.055F;
 	/** The membrane's trailing edge is pulled in toward the wrist this much between ribs. */
-	static final double SCALLOP = 0.22;
+	static final double SCALLOP = 0.26;
+	/** Upward/forward 3D airfoil camber at the mid-rib knuckle (model pixels). */
+	private static final double CAMBER_Y = -4.2, CAMBER_Z = -3.8;
 	/** The wings are drawn this much bigger on the big body. */
-	static final float BIG_BODY_SCALE = 1.25F;
+	static final float BIG_BODY_SCALE = 1.28F;
 
-	// the joints, spread (S shoulder, E elbow, W wrist, F1-F4 rib tips from the outermost in, B hip) and folded (on the back)
-	private static final Vec3 S = new Vec3(3, 3, 2.5);
-	private static final Vec3[] OPEN = {new Vec3(18, -12, 6), new Vec3(36, -26, 9), new Vec3(58, -8, 14), new Vec3(50, 14, 16), new Vec3(36, 32, 16),
-		new Vec3(20, 40, 14), new Vec3(3, 26, 4)};
-	private static final Vec3[] SHUT = {new Vec3(6, -4, 5), new Vec3(5, -14, 6), new Vec3(5, -10, 7), new Vec3(5, -2, 7.5), new Vec3(5, 6, 7.5),
-		new Vec3(4, 12, 6.5), new Vec3(3, 12, 4)};
-	private static final int E = 0, W = 1, F1 = 2, F2 = 3, F3 = 4, F4 = 5, B = 6;
+	// the joints, spread (S shoulder, E elbow, W wrist, F1-F5 curved rib tips from outermost in, B hip) and folded (on the back)
+	private static final Vec3 S = new Vec3(3.2, 2.5, 2.8);
+	private static final Vec3[] OPEN = {
+		new Vec3(19, -15, 6.5),   // E elbow
+		new Vec3(40, -30, 8.5),   // W wrist
+		new Vec3(68, -14, 15.0),  // F1 primary tip
+		new Vec3(60, 8, 18.5),    // F2 outer finger
+		new Vec3(46, 26, 19.0),   // F3 mid finger
+		new Vec3(30, 38, 17.0),   // F4 inner finger
+		new Vec3(15, 42, 13.5),   // F5 trailing finger
+		new Vec3(3.2, 24, 4.0)    // B hip anchor
+	};
+	private static final Vec3[] SHUT = {
+		new Vec3(6.5, -5, 5.5),
+		new Vec3(5.5, -16, 6.5),
+		new Vec3(5.5, -12, 8.0),
+		new Vec3(5.5, -3, 8.5),
+		new Vec3(5.0, 5, 8.5),
+		new Vec3(4.5, 11, 7.5),
+		new Vec3(4.0, 15, 6.0),
+		new Vec3(3.2, 12, 4.0)
+	};
+	private static final int E = 0, W = 1, F1 = 2, F2 = 3, F3 = 4, F4 = 5, F5 = 6, B = 7;
 
 	/** Each entity's spread now (a float's bits) and the nanotime it was last moved at. */
 	private static final Map<Integer, long[]> SPREADS = new HashMap<>();
@@ -101,6 +119,8 @@ final class WebSymbioteWingsLayer extends RenderLayer<AvatarRenderState, PlayerM
 		Float beat = state.getData(FLAP);
 		float angle = beat != null ? FLAP_SWEEP * Mth.cos(beat * Mth.TWO_PI)
 			: FLUTTER * Mth.sin(state.ageInTicks * 0.2F);
+		float tipLag = beat != null ? FLAP_LAG * Mth.sin(beat * Mth.TWO_PI)
+			: FLUTTER * 0.65F * Mth.cos(state.ageInTicks * 0.2F);
 		boolean big = WebSuitGrowth.bigBody(state);
 		PlayerModel parent = this.getParentModel();
 		poseStack.pushPose();
@@ -110,7 +130,7 @@ final class WebSymbioteWingsLayer extends RenderLayer<AvatarRenderState, PlayerM
 		if (big && !WebSuitGrowth.slender(state)) {
 			poseStack.scale(BIG_BODY_SCALE, BIG_BODY_SCALE, BIG_BODY_SCALE);
 		}
-		Vec3[][] wings = {pose(ease, angle, 1.0), pose(ease, angle, -1.0)};
+		Vec3[][] wings = {pose(ease, angle, tipLag, 1.0), pose(ease, angle, tipLag, -1.0)};
 		int light = state.lightCoords;
 		collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(WebTubes.TEXTURE), (pose, buffer) -> {
 			for (Vec3[] wing : wings) {
@@ -119,22 +139,29 @@ final class WebSymbioteWingsLayer extends RenderLayer<AvatarRenderState, PlayerM
 		});
 		collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(TEXTURE), (pose, buffer) -> {
 			for (Vec3[] wing : wings) {
-				membrane(buffer, pose, wing, light);
+				membrane(buffer, pose, wing, ease, light);
 			}
 		});
 		poseStack.popPose();
 	}
 
-	/** The joints of one wing now (side +1 right, -1 left): spread to {@code ease}, swept by {@code angle}; index 0 is the shoulder. */
-	private static Vec3[] pose(float ease, float angle, double side) {
+	/**
+	 * The joints of one wing now (side +1 right, -1 left): spread to {@code ease}, swept by {@code angle} with outer
+	 * wingtip lag {@code tipLag}; index 0 is the shoulder.
+	 */
+	private static Vec3[] pose(float ease, float angle, float tipLag, double side) {
 		Vec3[] out = new Vec3[OPEN.length + 1];
 		out[0] = mirror(S, side);
 		float sin = Mth.sin(angle), cos = Mth.cos(angle);
 		for (int i = 0; i < OPEN.length; i++) {
 			Vec3 p = SHUT[i].lerp(OPEN[i], ease);
-			// the sweep turns it about the shoulder, in the plane across the back (raising the tip is up: -Y)
+			// outer wingtips whip slightly behind the shoulder stroke for organic bat/dragon wing flight
+			float localAngle = i >= F1 && i <= F5 ? angle + tipLag * (1.0F - (i - F1) * 0.14F) : angle;
+			float s = i >= F1 && i <= F5 ? Mth.sin(localAngle) : sin;
+			float c = i >= F1 && i <= F5 ? Mth.cos(localAngle) : cos;
 			double dx = p.x - S.x, dy = p.y - S.y;
-			Vec3 swept = new Vec3(S.x + dx * cos + dy * sin, S.y + dy * cos - dx * sin, p.z);
+			double zLift = i >= F1 && i <= F5 ? tipLag * (3.5 - (i - F1) * 0.5) * ease : 0.0;
+			Vec3 swept = new Vec3(S.x + dx * c + dy * s, S.y + dy * c - dx * s, p.z + zLift);
 			out[i + 1] = mirror(swept, side);
 		}
 		return out;
@@ -144,22 +171,42 @@ final class WebSymbioteWingsLayer extends RenderLayer<AvatarRenderState, PlayerM
 		return new Vec3(p.x * side, p.y, p.z);
 	}
 
-	/** The frame: the leading arm, four ribs fanning from the wrist, and spikes at the joints. */
+	/** Curved mid-rib knuckle between the wrist and a finger tip, bowed upward and forward for 3D airfoil camber. */
+	private static Vec3 knuckle(Vec3 wrist, Vec3 tip, float ease, double weight) {
+		return wrist.lerp(tip, 0.48).add(0.0, CAMBER_Y * ease * weight, CAMBER_Z * ease * weight);
+	}
+
+	/** The frame: the muscular leading arm, five arched 2-segment finger ribs from the wrist, and predatory joint claws. */
 	private static void bones(VertexConsumer buffer, PoseStack.Pose pose, Vec3[] w, float ease, int light) {
 		Vec3 shoulder = w[0], elbow = w[1 + E], wrist = w[1 + W];
-		tube(buffer, pose, shoulder, elbow, 2.1, 1.6, WebTubes.BLACK, light);
-		tube(buffer, pose, elbow, wrist, 1.6, 1.2, WebTubes.BLACK, light);
-		for (int i = F1; i <= F4; i++) {
-			tube(buffer, pose, wrist, w[1 + i], 1.3, 0.35, WebTubes.BLACK, light);
-		}
-		// the trailing edge's last rib runs down to the hip
-		tube(buffer, pose, w[1 + F4], w[1 + B], 0.8, 0.5, WebTubes.BLACK, light);
-		// spikes: at the elbow and the wrist, up and back; the rib tips carry on a little
-		spike(buffer, pose, elbow, new Vec3(0.2 * Math.signum(elbow.x), -1.0, 0.5), 7.0 * ease, 1.8, light);
-		spike(buffer, pose, wrist, new Vec3(0.4 * Math.signum(wrist.x), -1.0, 0.25), 11.0 * ease, 2.0, light);
-		for (int i = F1; i <= F4; i++) {
+		double side = Math.signum(elbow.x);
+		// thick muscular leading edge arm
+		tube(buffer, pose, shoulder, elbow, 2.5, 1.9, WebTubes.BLACK, light);
+		tube(buffer, pose, elbow, wrist, 1.9, 1.4, WebTubes.BLACK, light);
+		// five arched ribs with mid-knuckles
+		for (int i = F1; i <= F5; i++) {
 			Vec3 tip = w[1 + i];
-			spike(buffer, pose, tip, tip.subtract(wrist), 4.0 * ease, 0.5, light);
+			double weight = 1.0 - (i - F1) * 0.12;
+			Vec3 mid = knuckle(wrist, tip, ease, weight);
+			double rBase = 1.4 - (i - F1) * 0.12;
+			double rMid = 0.85 - (i - F1) * 0.07;
+			tube(buffer, pose, wrist, mid, rBase, rMid, WebTubes.BLACK, light);
+			tube(buffer, pose, mid, tip, rMid, 0.32, WebTubes.BLACK, light);
+		}
+		// trailing edge tendon running from the innermost finger down to the hip
+		Vec3 hip = w[1 + B];
+		Vec3 hipMid = w[1 + F5].lerp(hip, 0.5).add(0.0, 1.5 * ease, -1.2 * ease);
+		tube(buffer, pose, w[1 + F5], hipMid, 0.85, 0.65, WebTubes.BLACK, light);
+		tube(buffer, pose, hipMid, hip, 0.65, 0.55, WebTubes.BLACK, light);
+		// predatory joint spurs: double wrist thumb-claw, elbow barb, shoulder crest, and rib tip spines
+		spike(buffer, pose, shoulder, new Vec3(0.45 * side, -0.9, 0.4), 5.5 * ease, 1.5, light);
+		spike(buffer, pose, elbow, new Vec3(0.25 * side, -1.0, 0.5), 8.5 * ease, 2.0, light);
+		spike(buffer, pose, wrist, new Vec3(0.35 * side, -1.0, -0.25), 13.5 * ease, 2.2, light);
+		spike(buffer, pose, wrist, new Vec3(0.65 * side, -0.85, 0.35), 8.5 * ease, 1.4, light);
+		for (int i = F1; i <= F5; i++) {
+			Vec3 tip = w[1 + i];
+			Vec3 mid = knuckle(wrist, tip, ease, 1.0 - (i - F1) * 0.12);
+			spike(buffer, pose, tip, tip.subtract(mid), (5.0 - (i - F1) * 0.5) * ease, 0.55, light);
 		}
 	}
 
@@ -175,21 +222,32 @@ final class WebSymbioteWingsLayer extends RenderLayer<AvatarRenderState, PlayerM
 		WebTubes.prism(buffer, pose, at.scale(1.0 / 16.0), tip.scale(1.0 / 16.0), null, radius / 16.0, radius / 16.0, 0.0, 0.0, WebTubes.SHEEN, light);
 	}
 
-	/** The membrane: a fan of scalloped panels from the wrist, and the inner panels down to the shoulder and hip. */
-	private static void membrane(VertexConsumer buffer, PoseStack.Pose pose, Vec3[] w, int light) {
-		Vec3 shoulder = w[0], wrist = w[1 + W];
-		Vec3 f1 = w[1 + F1], f2 = w[1 + F2], f3 = w[1 + F3], f4 = w[1 + F4], hip = w[1 + B];
-		Vec3 m12 = scallop(f1, f2, wrist), m23 = scallop(f2, f3, wrist), m34 = scallop(f3, f4, wrist);
-		// (the right wing's texture coordinates are laid from the open pose; the left mirrors them)
+	/** The membrane: cambered two-stage scalloped bays across all five ribs, plus inner shoulder-to-hip sail. */
+	private static void membrane(VertexConsumer buffer, PoseStack.Pose pose, Vec3[] w, float ease, int light) {
+		Vec3 shoulder = w[0], elbow = w[1 + E], wrist = w[1 + W], hip = w[1 + B];
 		boolean left = shoulder.x < 0.0;
-		tri(buffer, pose, wrist, f1, m12, left, light);
-		tri(buffer, pose, wrist, m12, f2, left, light);
-		tri(buffer, pose, wrist, f2, m23, left, light);
-		tri(buffer, pose, wrist, m23, f3, left, light);
-		tri(buffer, pose, wrist, f3, m34, left, light);
-		tri(buffer, pose, wrist, m34, f4, left, light);
-		tri(buffer, pose, shoulder, wrist, f4, left, light);
-		tri(buffer, pose, shoulder, f4, hip, left, light);
+		Vec3[] tips = new Vec3[5];
+		Vec3[] mids = new Vec3[5];
+		for (int i = 0; i < 5; i++) {
+			tips[i] = w[1 + F1 + i];
+			mids[i] = knuckle(wrist, tips[i], ease, 1.0 - i * 0.12);
+		}
+		for (int i = 0; i < 4; i++) {
+			Vec3 sc = scallop(tips[i], tips[i + 1], wrist);
+			// upper cambered bay (wrist -> mid_i -> mid_next)
+			tri(buffer, pose, wrist, mids[i], mids[i + 1], left, light);
+			// lower scalloped bay (mids -> tips + recessed scallop midpoint)
+			tri(buffer, pose, mids[i], tips[i], sc, left, light);
+			tri(buffer, pose, mids[i], sc, mids[i + 1], left, light);
+			tri(buffer, pose, mids[i + 1], sc, tips[i + 1], left, light);
+		}
+		// inner sail connecting elbow, wrist, innermost rib, and hip
+		Vec3 hipSc = scallop(tips[4], hip, shoulder);
+		tri(buffer, pose, elbow, wrist, mids[4], left, light);
+		tri(buffer, pose, shoulder, elbow, mids[4], left, light);
+		tri(buffer, pose, shoulder, mids[4], hipSc, left, light);
+		tri(buffer, pose, mids[4], tips[4], hipSc, left, light);
+		tri(buffer, pose, shoulder, hipSc, hip, left, light);
 	}
 
 	/** The point halfway between two rib tips, pulled in toward the wrist. */
@@ -215,12 +273,12 @@ final class WebSymbioteWingsLayer extends RenderLayer<AvatarRenderState, PlayerM
 
 	/**
 	 * A vertex, its picture coordinates from where it is now seen as the open wing's plane (so a spread wing shows the
-	 * texture as drawn, and a folding one stretches it): u = x / 64, v = (y + 32) / 72, as the generator lays the veins.
+	 * texture as drawn, and a folding one stretches it): u = x / 72, v = (y + 34) / 80, matching gen_web_extras.py.
 	 */
 	private static void vertex(VertexConsumer buffer, PoseStack.Pose pose, Vec3 p, boolean left, Vec3 n, int light) {
 		float x = (float)(left ? -p.x : p.x);
-		float u = Mth.clamp(x / 64.0F, 0.0F, 1.0F);
-		float v = Mth.clamp(((float)p.y + 32.0F) / 72.0F, 0.0F, 1.0F);
+		float u = Mth.clamp(x / 72.0F, 0.0F, 1.0F);
+		float v = Mth.clamp(((float)p.y + 34.0F) / 80.0F, 0.0F, 1.0F);
 		WebTubes.vertex(buffer, pose, p.scale(1.0 / 16.0), u, v, n, light);
 	}
 
