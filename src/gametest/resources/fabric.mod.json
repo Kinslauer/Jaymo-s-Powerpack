@@ -128,6 +128,7 @@
 			"com.jaymospowers.power.zfighter.farshore.FarShoreTests",
 			"com.jaymospowers.power.web.BlackShellTests",
 			"com.jaymospowers.power.web.StarHostTests",
+			"com.jaymospowers.power.web.ShellTombTests",
 			"com.jaymospowers.power.web.ReefGiftTests",
 			"com.jaymospowers.power.web.ReefCrownTests",
 			"com.jaymospowers.power.web.ReefKingTests",
