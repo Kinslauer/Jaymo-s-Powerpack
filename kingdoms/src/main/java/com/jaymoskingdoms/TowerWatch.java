@@ -10,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.item.ItemStack;
@@ -126,6 +127,54 @@ final class TowerWatch {
 		} else if (!lit && mob.removeTag(LAMP_TAG) && held.is(Items.LANTERN)) {
 			mob.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
 		}
+	}
+
+	/** The lookout's way up: how fast they climb, and how hard they step off at the top (blocks a tick). */
+	private static final double CLIMB = 0.2, STEP_OFF = 0.15;
+
+	/**
+	 * A lookout down off the deck goes to the foot of the tower's ladder and up it (a villager's own way-finding has no climb
+	 * up a ladder in the middle of a tower: they'd stand under the deck). True while they're on their way; false on the
+	 * deck, or on any post but a tower's ({@link WallArchers#step}).
+	 */
+	static boolean climb(ServerLevel level, PathfinderMob mob, BlockPos post) {
+		boolean low = mob.getY() < post.getY() - 1.5;
+		if (!low && mob.getBlockX() == post.getX() && mob.getBlockZ() == post.getZ() || !stands(level, post)) {
+			return false;
+		}
+		BlockPos top = null;
+		for (Direction d : Direction.Plane.HORIZONTAL) {
+			BlockPos at = post.relative(d).below();
+			if (level.getBlockState(at).is(BlockTags.CLIMBABLE)) {
+				top = at;
+			}
+		}
+		if (top == null) {
+			return false;
+		}
+		BlockPos foot = top;
+		while (level.getBlockState(foot.below()).is(BlockTags.CLIMBABLE)) {
+			foot = foot.below();
+		}
+		double x = top.getX() + 0.5 - mob.getX(), z = top.getZ() + 0.5 - mob.getZ();
+		if (mob.getBlockX() == top.getX() && mob.getBlockZ() == top.getZ() && mob.getY() > foot.getY() - 0.5 && mob.getY() < post.getY() + 1.0) {
+			// on the ladder: up it, and off onto the deck
+			mob.getNavigation().stop();
+			boolean up = mob.getY() >= post.getY();
+			mob.setDeltaMovement(up ? (post.getX() - top.getX()) * STEP_OFF : x * CLIMB, up ? 0.0 : CLIMB, up ? (post.getZ() - top.getZ()) * STEP_OFF : z * CLIMB);
+			mob.resetFallDistance();
+			return true;
+		}
+		if (!low) {
+			return false;
+		}
+		if (x * x + z * z < 4.0 && Math.abs(mob.getY() - foot.getY()) < 1.0) {
+			mob.getNavigation().stop();
+			mob.getMoveControl().setWantedPosition(top.getX() + 0.5, foot.getY(), top.getZ() + 0.5, WallArchers.RETURN_SPEED);
+		} else if (mob.getNavigation().isDone() || mob.tickCount % 20 == 0) {
+			mob.getNavigation().moveTo(foot.getX() + 0.5, foot.getY(), foot.getZ() + 0.5, WallArchers.RETURN_SPEED);
+		}
+		return true;
 	}
 
 	private static Direction front(ServerLevel level, Faction f) {

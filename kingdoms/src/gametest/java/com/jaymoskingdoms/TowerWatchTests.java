@@ -80,15 +80,17 @@ public final class TowerWatchTests {
 		TowerWatch.lamp(mob, false);
 		check(helper, mob.getItemBySlot(EquipmentSlot.OFFHAND).isEmpty(), "and none by day");
 
-		helper.runAfterDelay(100, () -> {
+		helper.startSequence().thenExecuteAfter(100, () -> {
 			check(helper, mob.isAlive() && mob.position().closerThan(Vec3.atBottomCenterOf(deck), WallArchers.LEASH + 1.0), "still on the deck, not %s from it",
 				mob.position().subtract(Vec3.atBottomCenterOf(deck)));
-			// down on the ground, by the foot of the ladder: they climb back up to it
+			// down on the ground, out in front of the tower: they go round to the ladder and climb back up
 			final Vec3 foot = Vec3.atBottomCenterOf(middle.relative(front, 3));
 			mob.snapTo(foot.x, foot.y, foot.z);
-			helper.succeedWhen(() -> check(helper, mob.getY() > deck.getY() - 0.6, "back up on the deck, not at %s from it, path %s",
-				mob.position().subtract(Vec3.atBottomCenterOf(deck)), mob.getNavigation().getPath()));
-		});
+		}).thenExecuteAfter(2, () -> check(helper, mob.getY() < deck.getY() - 3.0, "down on the ground, not at %s", mob.getY() - deck.getY()))
+			.thenWaitUntil(() -> {
+				check(helper, mob.onGround() && mob.getY() > deck.getY() - 0.6, "back up on the deck, not %s from it, path %s",
+				mob.position().subtract(Vec3.atBottomCenterOf(deck)), mob.getNavigation().getPath());
+			}).thenSucceed();
 		helper.runBeforeTestEnd(() -> {
 			mob.discard();
 			clear(helper, village);
