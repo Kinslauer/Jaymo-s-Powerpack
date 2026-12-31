@@ -1,3 +1,4 @@
+# Arsenal & Darktide stylish combat, invisible Flourish aura, Riftstrider Overdrive, Void guns, and Stillness
 - Restored Arsenal's Close stance F + left/right click (Round Trip spinning blade throw, blade spin, relic arts), unlimited mid-air gun suspension and juggle, Darktide's Mirror Shade (with selectable pace), and Tide Fists' 4th-hit launcher.
 - Added an invisible Flourish style meter for Pocket Arsenal and Darktide with a faint aura (ender/void glow for Arsenal, inky shadow for Darktide).
 - Added Void Blunderbuss and Void Musket for Void Arsenal (non-void Arsenal pulls regular firearms with generated ammo and manual reload) plus all Far stance gun moves (Rain Storm, Honeycomb, Twosome Time, Fireworks, Gun Stinger, Cluster Volley).
