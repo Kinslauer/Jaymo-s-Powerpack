@@ -99,6 +99,12 @@ public final class WebHostBody {
 			body.swimAmount = humanoid.swimAmount;
 			body.isPassenger = humanoid.isPassenger;
 		}
+		if (Xanu.extract(entity, body)) {
+			state.setData(BODY, body);
+			state.isInvisible = true;
+			state.isInvisibleToPlayer = true;
+			return;
+		}
 		// its strain, and either its matched intermediary mutation (if strong enough & healthy) or the unleashed Big Suit
 		com.jaymospowers.power.web.WebSymbioteStrain strain = com.jaymospowers.power.web.WebSymbioteStrains.of(entity);
 		body.setData(WebStrainLook.STRAIN, state.getData(WebStrainLook.STRAIN));
@@ -116,6 +122,7 @@ public final class WebHostBody {
 
 	/** Draws a taken humanoid's body (from WebBehemothClient's layer, in the mob's model space). */
 	static void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, AvatarRenderState body) {
+		if (Xanu.submit(poseStack, collector, lightCoords, body)) return;
 		if (hulk == null) {
 			hulk = new WebHulk.Model();
 			head = new WebBigHead.HeadModel();

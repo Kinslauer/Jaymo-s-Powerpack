@@ -90,10 +90,13 @@ def last_lantern():
     g.put(9, 5, 6, "white_bed", {"facing": "east", "occupied": "false", "part": "foot"})
     g.put(10, 5, 6, "white_bed", {"facing": "east", "occupied": "false", "part": "head"})
     g.put(2, 5, 6, "crafting_table")
-    g.put(2, 5, 7, "lantern", {"hanging": "false", "waterlogged": "false"})
+    # the keeper's lamp: on the end of the table, in the window that looks down on the road
+    g.put(2, 5, 7, "spruce_slab", {"type": "top", "waterlogged": "false"})
+    g.put(2, 6, 7, "lantern", {"hanging": "false", "waterlogged": "false"})
     ws.mark(g, 9, 5, 5, "spawn:west")
     ws.mark(g, 2, 6, 6, "place:board")
     ws.mark(g, 6, 5, 5, "place:hearth")
+    ws.mark(g, 6, 5, 10, "place:porch")
     ws.mark(g, 3, 5, 3, "gate:cellar")
     return g
 

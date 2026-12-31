@@ -570,7 +570,7 @@ final class TaleScenes {
 				level.addFreshEntity(drop);
 			}
 			default -> {
-				if (!NightPlay.move(level, player, run, tale, m) && !TaleBeats.move(level, player, run, tale, m, op)) {
+				if (!NightPlay.move(level, player, run, tale, m) && !Steading.move(level, player, run, tale, m) && !TaleBeats.move(level, player, run, tale, m, op)) {
 					JaymosKingdoms.LOGGER.warn("Tale {}: no scene move '{}'", run.tale, op);
 				}
 			}

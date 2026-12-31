@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.undead.LivingNightmare;
+import com.jaymoskingdoms.night.werewolves.MoonCurse;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.particles.ParticleOptions;
@@ -6891,6 +6893,61 @@ public final class PowersCompat {
 		}
 	}
 
+	/** Powers' {@code ZFighterNpcs.opening} and {@code with}. */
+	private static java.lang.invoke.@Nullable MethodHandle zfighterOpening, zfighterWith;
+	private static boolean lookedForZFighterWith;
+
+	private static void lookForZFighterWith() {
+		if (lookedForZFighterWith) {
+			return;
+		}
+		lookedForZFighterWith = true;
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Class<?> npcs = Class.forName("com.jaymospowers.power.zfighter.ZFighterNpcs");
+			java.lang.invoke.MethodHandles.Lookup lookup = java.lang.invoke.MethodHandles.publicLookup();
+			zfighterOpening = lookup.findStatic(npcs, "opening",
+				java.lang.invoke.MethodType.methodType(net.minecraft.network.chat.Component.class, net.minecraft.server.level.ServerPlayer.class, LivingEntity.class));
+			zfighterWith = lookup.findStatic(npcs, "with",
+				java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.server.level.ServerPlayer.class, LivingEntity.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find who's out with whom in Jaymo's Powers (older Powers?)", e);
+		}
+	}
+
+	/** What {@code speaker} says as {@code player} turns to them, if they came along together (a partner in the Patrol); else null. */
+	public static net.minecraft.network.chat.@Nullable Component zfighterOpening(net.minecraft.server.level.ServerPlayer player, LivingEntity speaker) {
+		lookForZFighterWith();
+		if (zfighterOpening == null) {
+			return null;
+		}
+		try {
+			return (net.minecraft.network.chat.Component)zfighterOpening.invoke(player, speaker);
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't ask how {} opens", speaker.getName().getString(), e);
+			return null;
+		}
+	}
+
+	/** Whether {@code speaker} is out with {@code player} (their partner in the Patrol, or one of their two). False without Powers. */
+	public static boolean zfighterWith(net.minecraft.server.level.ServerPlayer player, LivingEntity speaker) {
+		if (!ZFighterFolk.is(speaker)) {
+			return false;
+		}
+		lookForZFighterWith();
+		if (zfighterWith == null) {
+			return false;
+		}
+		try {
+			return (boolean)zfighterWith.invoke(player, speaker);
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't ask who {} is with", speaker.getName().getString(), e);
+			return false;
+		}
+	}
+
 	// ---- (0.7.342) Will (Will) --------------------------------------------------------------------------------------
 
 	/** Powers' {@code Downed.knockOut} and {@code ZFighterScouter.powerLevel}. */
@@ -8665,7 +8722,7 @@ public final class PowersCompat {
 
 	/** (0.7.525) Hands Powers' death by cause what a kill may turn one into ({@link Hollows}); nothing without Powers (or an older one). */
 	@SuppressWarnings("unchecked")
-	static void tellTurnings(java.util.function.BiFunction<net.minecraft.server.level.ServerPlayer, net.minecraft.world.entity.Entity,
+	public static void tellTurnings(java.util.function.BiFunction<net.minecraft.server.level.ServerPlayer, net.minecraft.world.entity.Entity,
 		@Nullable Runnable> turning) {
 		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
 			return;
@@ -8684,7 +8741,7 @@ public final class PowersCompat {
 	 * the vignette's colour and what finishes the turning. Nothing without Powers (or an older one).
 	 */
 	@SuppressWarnings("unchecked")
-	static void tellMidTurns(java.util.function.Function<net.minecraft.server.level.ServerPlayer, java.util.Map.@Nullable Entry<Integer, Runnable>> mid) {
+	public static void tellMidTurns(java.util.function.Function<net.minecraft.server.level.ServerPlayer, java.util.Map.@Nullable Entry<Integer, Runnable>> mid) {
 		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
 			return;
 		}
@@ -8720,7 +8777,7 @@ public final class PowersCompat {
 	 * {@code fading} and {@code woke} its two lines (translation keys). Nothing without Powers (or an older one).
 	 */
 	@SuppressWarnings("unchecked")
-	static void tellDeathless(java.util.function.Function<net.minecraft.server.level.ServerPlayer, @Nullable Runnable> back, int tint,
+	public static void tellDeathless(java.util.function.Function<net.minecraft.server.level.ServerPlayer, @Nullable Runnable> back, int tint,
 		String fading, String woke) {
 		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
 			return;
@@ -8780,7 +8837,7 @@ public final class PowersCompat {
 	private static boolean wakingLooked;
 
 	/** (0.7.643) Whether {@code player} lies left for dead, waiting to wake (Powers' {@code Mortality.waking}). False without Powers. */
-	static boolean waking(net.minecraft.world.entity.player.Player player) {
+	public static boolean waking(net.minecraft.world.entity.player.Player player) {
 		if (!wakingLooked) {
 			wakingLooked = true;
 			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
@@ -11226,7 +11283,7 @@ public final class PowersCompat {
 	 * Plays Powers' claw clip {@code rake} (its name after {@code fiery_claw_}) on {@code player}'s bare hand, the off hand's if
 	 * {@code offHand}, its blow {@code impact} ticks in. False without Powers or Better Combat (then swing the arm instead).
 	 */
-	static boolean clawRake(net.minecraft.server.level.ServerPlayer player, String rake, boolean offHand, int impact, double range) {
+	public static boolean clawRake(net.minecraft.server.level.ServerPlayer player, String rake, boolean offHand, int impact, double range) {
 		if (!lookedForClawRake) {
 			lookedForClawRake = true;
 			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {

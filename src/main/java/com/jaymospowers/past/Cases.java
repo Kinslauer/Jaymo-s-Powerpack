@@ -129,6 +129,8 @@ public final class Cases {
 	/** How long somebody who's given up stands there before they're fetched (ticks), and the most the board holds. */
 	private static final int GIVES_UP = 60, MOST_ON = 6;
 	private static final int EVERY = 5, GUIDES = 40, LINES = 3, COLOR = 0xFFE0C8B0;
+	/** Nearer than this (blocks) it's "close", with no way given. */
+	private static final int CLOSE = 20;
 	/** On whoever a case is about: they're gone with it. */
 	private static final String TAG = "jaymospowers_case", EVIDENCE = "jaymospowers_case";
 
@@ -477,6 +479,50 @@ public final class Cases {
 		return one.kind().today() ? Component.translatable("case.jaymospowers." + one.kind().key(), WorldDoors.name(one.realm())) : Component.translatable("case.jaymospowers." + one.kind().key(), one.day());
 	}
 
+	/** How a case stands: a name for the point it's at, and what a line about it names (the way there, the day), if anything. */
+	public record Stand(String at, @Nullable Component names) {
+	}
+
+	/** How the case {@code player} is on stands just now, for whoever is with them to speak of; null if they're on none. */
+	public static @Nullable Stand stands(ServerPlayer player) {
+		Case one = player.hasAttached(DESK) ? desk(player).on().orElse(null) : null;
+		if (one == null) {
+			return null;
+		}
+		Vec3 at = here(player, one);
+		if (at == null) {
+			return one.kind().today() ? new Stand("away", null) : new Stand("day", Component.literal(Integer.toString(one.day())));
+		}
+		Going going = GOING.get(player.getUUID());
+		if (one.kind() == Kind.SELF) {
+			return new Stand("self", null);
+		}
+		boolean thing = one.kind() == Kind.LEFT;
+		if (thing && player.getInventory().contains(Cases::evidence)) {
+			return new Stand("have", null);
+		}
+		if (!thing && going != null && going.taken > 0) {
+			return new Stand("caught", null);
+		}
+		if (!thing && going != null && going.found) {
+			return new Stand("found", null);
+		}
+		Vec3 to = going != null && going.who != null ? going.who.position() : at;
+		return away(player, to) < CLOSE ? new Stand(thing ? "thing_near" : "near", null) : new Stand(thing ? "thing" : "search", way(player, to));
+	}
+
+	/** How far off {@code to} is over the ground (blocks). */
+	private static int away(ServerPlayer player, Vec3 to) {
+		double dx = to.x - player.getX(), dz = to.z - player.getZ();
+		return (int) Math.sqrt(dx * dx + dz * dz);
+	}
+
+	/** "About so many blocks north." */
+	private static Component way(ServerPlayer player, Vec3 to) {
+		double dx = to.x - player.getX(), dz = to.z - player.getZ();
+		return Component.translatable("message.jaymospowers.case.way." + Math.floorMod((int) Math.round(Math.atan2(dx, -dz) / (Math.PI / 4.0)), 8), away(player, to) / 10 * 10);
+	}
+
 	static Component text(Case one) {
 		return Component.translatable("case.jaymospowers." + one.kind().key() + ".text");
 	}
@@ -528,10 +574,7 @@ public final class Cases {
 
 	/** Which way, and how far. */
 	private static void guide(ServerPlayer player, Vec3 to, Case one) {
-		double dx = to.x - player.getX(), dz = to.z - player.getZ();
-		int far = (int) Math.sqrt(dx * dx + dz * dz);
-		say(player, far < 20 ? Component.translatable("message.jaymospowers.case.near")
-			: Component.translatable("message.jaymospowers.case.way." + Math.floorMod((int) Math.round(Math.atan2(dx, -dz) / (Math.PI / 4.0)), 8), far / 10 * 10), ChatFormatting.GRAY);
+		say(player, away(player, to) < CLOSE ? Component.translatable("message.jaymospowers.case.near") : way(player, to), ChatFormatting.GRAY);
 	}
 
 	private static Vec3 ground(ServerPlayer player, Case one, Vec3 at) {

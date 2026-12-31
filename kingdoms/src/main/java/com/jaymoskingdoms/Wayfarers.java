@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Likes.Thing;
 import com.jaymoskingdoms.Temperaments.Temperament;
+import com.jaymoskingdoms.night.undead.Reaper;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -602,7 +603,7 @@ public final class Wayfarers {
 	 * (from {@link RisenSelves#raise}) {@code body}, raised from the body of {@code was}: if that was a wayfarer who died and the
 	 * body lost who they were (it kept only its id), they're marked as that wayfarer again, and named.
 	 */
-	static void knownBy(ServerLevel level, Entity body, UUID was) {
+	public static void knownBy(ServerLevel level, Entity body, UUID was) {
 		if (is(body)) {
 			return;
 		}
@@ -624,7 +625,7 @@ public final class Wayfarers {
 	 * (from {@link RisenSelves#raise}, before the body is added) A wayfarer raised from their body takes up their place in the
 	 * world again, as it was when they died: living with their host, or visiting (a fresh visit). Anyone else: nothing.
 	 */
-	static void cameBack(ServerLevel level, Entity body) {
+	public static void cameBack(ServerLevel level, Entity body) {
 		if (!is(body)) {
 			return;
 		}

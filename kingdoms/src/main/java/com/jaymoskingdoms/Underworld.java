@@ -1161,7 +1161,7 @@ public final class Underworld {
 	}
 
 	/** {@code f}'s guards (folk and its MCA guards, not its ruler) in {@code box}, standing. */
-	static List<Worker> guards(ServerLevel level, Faction f, AABB box) {
+	public static List<Worker> guards(ServerLevel level, Faction f, AABB box) {
 		return Workers.near(level, box, w -> w.mob().isAlive() && w.factionId() == f.id() && !Downed.isDowned(w.mob())
 			&& (w instanceof Folk folk ? folk.combatant() && !folk.leader() : w.role() == Folk.GUARD));
 	}

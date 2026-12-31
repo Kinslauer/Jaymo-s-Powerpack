@@ -1,5 +1,9 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.undead.Reaper;
+import com.jaymoskingdoms.night.undead.RisenBodies;
+import com.jaymoskingdoms.night.undead.RisenSelves;
+import com.jaymoskingdoms.night.undead.Thralls;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;

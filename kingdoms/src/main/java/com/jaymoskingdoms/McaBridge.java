@@ -1,5 +1,8 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.changelings.Doubles;
+import com.jaymoskingdoms.night.undead.Thralls;
+import com.jaymoskingdoms.night.vampires.NightbornBlood;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -54,7 +57,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /** The half of {@link McaCompat} that names MCA's classes: only called while MCA is loaded. */
-final class McaBridge {
+public final class McaBridge {
 	/** An MCA village counts as a faction's when its border (plus this) takes in the faction's seat. */
 	static final int SEAT_MARGIN = 32;
 	/** (0.7.397) Lines an outlaw opens their menu with ({@link #outlawOpening}). */
@@ -752,7 +755,7 @@ final class McaBridge {
 	}
 
 	/** {@code villager} is put in the clothes they should be in now ({@link Uniforms#fit}), their blood just settled. */
-	static void dress(LivingEntity villager) {
+	public static void dress(LivingEntity villager) {
 		if (villager instanceof VillagerEntityMCA v) {
 			Uniforms.fit(v);
 		}
@@ -1707,7 +1710,7 @@ final class McaBridge {
 	}
 
 	/** {@link CordonMen#make}, {@link Unlit#make}: a grown MCA guard of no realm at {@code at}, already in the world, or null. */
-	static @Nullable Villager cordonGuard(ServerLevel level, Vec3 at) {
+	public static @Nullable Villager cordonGuard(ServerLevel level, Vec3 at) {
 		VillagerEntityMCA v = VillagerFactory.newVillager(level).withPosition(at).withAge(0).withProfession(ProfessionsMCA.GUARD)
 			.spawn(EntitySpawnReason.EVENT);
 		if (v != null) {
@@ -1728,7 +1731,7 @@ final class McaBridge {
 		return true;
 	}
 
-	static void arm(LivingEntity villager, EquipmentSlot slot, net.minecraft.world.item.ItemStack stack) {
+	public static void arm(LivingEntity villager, EquipmentSlot slot, net.minecraft.world.item.ItemStack stack) {
 		villager.setItemSlot(slot, stack.copy());
 		if (villager instanceof VillagerEntityMCA v && slot != EquipmentSlot.OFFHAND) {
 			v.getInventory().addItem(stack.copy());
@@ -2359,7 +2362,11 @@ final class McaBridge {
 		if (kind == null || main == null) {
 			return false;
 		}
-		Component line = Component.translatable("dialogue.chat.jaymoskingdoms.zfighter_opening." + kind + "." + villager.getRandom().nextInt(ZFIGHTER_OPENINGS));
+		// (one who came along with you turns to you as that: your partner in the Patrol never tells you it's "patrol business")
+		Component line = PowersCompat.zfighterOpening(player, villager);
+		if (line == null) {
+			line = Component.translatable("dialogue.chat.jaymoskingdoms.zfighter_opening." + kind + "." + villager.getRandom().nextInt(ZFIGHTER_OPENINGS));
+		}
 		met(villager, player);
 		Introductions.learn(player, villager);
 		openOn(villager, player, line);

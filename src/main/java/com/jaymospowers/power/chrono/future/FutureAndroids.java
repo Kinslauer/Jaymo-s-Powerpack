@@ -1,6 +1,9 @@
 package com.jaymospowers.power.chrono.future;
 
 import com.jaymospowers.compat.ButterfingersCompat;
+import com.jaymospowers.compat.KingdomsCompat;
+import com.jaymospowers.power.gravity.GravityWalk;
+import net.minecraft.core.Direction;
 import com.jaymospowers.rig.Rig;
 import com.jaymospowers.rig.RigFrame;
 import java.lang.reflect.Method;
@@ -258,11 +261,64 @@ public final class FutureAndroids {
 			if ((now + man.getId()) % STEP_EVERY == 0) {
 				step(level, man);
 			}
+			if (man.horizontalCollision || man.hasAttached(GravityWalk.SURFACE)) {
+				climb(level, man);
+			}
 			if ((now + man.getId()) % SWEEP_EVERY == 0 && FutureFolk.stray(level, man, GONE_FAR)) {
 				NEXT_BLOW.remove(man.getUUID());
 				MEN.remove(man);
 				man.discard();
 			}
+		}
+	}
+
+	/** A blocked Dreadplate can pursue over a wall or along the underside of a roof. */
+	private static void climb(ServerLevel level, Mob man) {
+		Integer held = man.getAttached(GravityWalk.SURFACE);
+		LivingEntity target = man.getTarget();
+		if (target == null || !target.isAlive() || man.isNoAi() || man.isPassenger() || man.isInWater() || man.isInLava()
+			|| !KingdomsCompat.dreadplate(man) || man.distanceToSqr(target) <= REACH * REACH) {
+			if (held != null) {
+				man.removeAttached(GravityWalk.SURFACE);
+			}
+			return;
+		}
+		Vec3 toward = target.position().subtract(man.position()).horizontal();
+		Direction face;
+		if (held == null) {
+			if (Math.abs(toward.x) > Math.abs(toward.z)) {
+				face = toward.x > 0 ? Direction.EAST : Direction.WEST;
+			} else {
+				face = toward.z > 0 ? Direction.SOUTH : Direction.NORTH;
+			}
+		} else {
+			face = Direction.from3DDataValue(held);
+		}
+		if (!GravityWalk.surfaceAt(level, man, face, 0.15)) {
+			if (held != null) {
+				man.removeAttached(GravityWalk.SURFACE);
+				if (face != Direction.UP) {
+					man.setDeltaMovement(toward.normalize().scale(GravityWalk.MANTLE_IN).add(0, GravityWalk.MANTLE_UP, 0));
+				}
+			}
+			return;
+		}
+		if (face != Direction.UP && GravityWalk.surfaceAt(level, man, Direction.UP, 0.12)) {
+			face = Direction.UP;
+		}
+		if (face == Direction.UP && toward.lengthSqr() < 1.0) {
+			man.removeAttached(GravityWalk.SURFACE);
+			return;
+		}
+		if (held == null || held != face.get3DDataValue()) {
+			man.setAttached(GravityWalk.SURFACE, face.get3DDataValue());
+		}
+		man.getNavigation().stop();
+		man.resetFallDistance();
+		if (face == Direction.UP) {
+			man.setDeltaMovement(toward.normalize().scale(GravityWalk.SPEED).add(0, GravityWalk.STICK, 0));
+		} else {
+			man.setDeltaMovement(face.getStepX() * GravityWalk.STICK, GravityWalk.SPEED, face.getStepZ() * GravityWalk.STICK);
 		}
 	}
 

@@ -1,5 +1,8 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.undead.HollowCaptains;
+import com.jaymoskingdoms.night.undead.Reaper;
+import com.jaymoskingdoms.night.undead.Thralls;
 import com.jaymoskingdoms.world.woodland.LogHauls;
 import java.util.ArrayList;
 import java.util.List;

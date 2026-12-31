@@ -29,7 +29,8 @@ import net.minecraft.world.phys.Vec3;
  * <p><b>Passing.</b> Folk on their way somewhere (villagers, MCA's too, and a settlement's guards, carters and workers)
  * look after the {@link Lanterns lanterns} and {@link Torches torches} they walk by, without stopping: a lit lantern
  * under half of {@link Lanterns#KEPT_FILL} is filled back up to it, and a burnt lantern or torch is lit again. So the
- * lights along the paths people use never go out, and a caravan coming down a road lights it as it goes.
+ * lights along the paths people use never go out, and a caravan coming down a road lights it as it goes. The one lantern they
+ * leave alone is one a tale's night is kept by ({@link NightPlay#keeps}).
  *
  * <p><b>Unseen.</b> Where no player is near to see it, a place people use is assumed to be looked after
  * ({@link #kept}): a settlement's land, and a King's Road that caravans travel (one end serves the other, or a caravan is
@@ -163,7 +164,7 @@ public final class Lamplight {
 				if (fuel != null) {
 					for (String key : List.copyOf(fuel.keySet())) {
 						BlockPos pos = BlockPos.of(Long.parseLong(key));
-						if (reaches(mob, pos, PASS_REACH) && Lanterns.topUp(level, pos, now)) {
+						if (reaches(mob, pos, PASS_REACH) && !NightPlay.keeps(level, pos) && Lanterns.topUp(level, pos, now)) {
 							tend(mob, pos);
 							level.playSound(null, pos, SoundEvents.LANTERN_HIT, SoundSource.NEUTRAL, 0.5F, 1.2F);
 							return;
@@ -175,7 +176,7 @@ public final class Lamplight {
 					for (long packed : List.copyOf(burnt)) {
 						BlockPos pos = BlockPos.of(packed);
 						BlockState state = level.getBlockState(pos);
-						if (Torches.burnt(state) && reaches(mob, pos, PASS_REACH)) {
+						if (Torches.burnt(state) && reaches(mob, pos, PASS_REACH) && !NightPlay.keeps(level, pos)) {
 							tend(mob, pos);
 							Torches.kindle(level, pos, state);
 							return;

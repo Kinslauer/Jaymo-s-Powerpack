@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.vampires.Vampires;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -173,7 +174,7 @@ public final class Stakes {
 	}
 
 	/** The throwing stick {@code source}'s blow was thrown with, or empty. */
-	static ItemStack thrownStick(net.minecraft.world.damagesource.DamageSource source) {
+	public static ItemStack thrownStick(net.minecraft.world.damagesource.DamageSource source) {
 		return source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile p
 			&& p instanceof net.minecraft.world.entity.projectile.ItemSupplier thrown && isStick(thrown.getItem()) ? thrown.getItem() : ItemStack.EMPTY;
 	}

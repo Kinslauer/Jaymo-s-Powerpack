@@ -131,7 +131,7 @@ final class HeritageScreen extends Screen {
 		int[] v = this.layout.button(this.forced ? 1 : 2);
 		this.variant = addRenderableWidget(FlatButton.builder(Component.empty(), x -> {
 			if (this.picked != null) {
-				this.pickedVariant = (this.pickedVariant + 1) % (HeritageVariants.of(this.picked).size() + 1);
+				this.pickedVariant = (this.pickedVariant + 1) % (HeritageVariants.looks(this.picked) + 1);
 			}
 		}).bounds(v[0], v[1], v[2], v[3]).build());
 		if (!this.forced) {
@@ -171,7 +171,7 @@ final class HeritageScreen extends Screen {
 		}
 		// right click on the look button steps back through the looks
 		if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT && this.variant != null && this.variant.visible && this.variant.isMouseOver(event.x(), event.y()) && this.picked != null) {
-			int n = HeritageVariants.of(this.picked).size() + 1;
+			int n = HeritageVariants.looks(this.picked) + 1;
 			this.pickedVariant = Math.floorMod(this.pickedVariant - 1, n);
 			this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
 			return true;
@@ -220,7 +220,7 @@ final class HeritageScreen extends Screen {
 		this.layout.caption(graphics, this.font, hidden ? Component.translatable("gui.jaymoskingdoms.heritage.unknown")
 			: Component.translatable("gui.jaymoskingdoms.picker.as", name(kind)),
 			kind == this.picked && !hidden ? Component.translatable("gui.jaymoskingdoms.picker.look_of", HeritageVariants.title(kind, this.pickedVariant),
-				this.pickedVariant + 1, HeritageVariants.of(kind).size() + 1) : null);
+				this.pickedVariant + 1, HeritageVariants.looks(kind) + 1) : null);
 
 		// the info panel
 		// (Andy: "all bio built info should be hidden except unlock method") the Bio-built's panel only says how it wakes
@@ -241,7 +241,7 @@ final class HeritageScreen extends Screen {
 			this.variant.visible = this.picked != null;
 			if (this.picked != null) {
 				this.variant.setMessage(Component.translatable("gui.jaymoskingdoms.heritage.variant", HeritageVariants.title(this.picked, this.pickedVariant),
-					this.pickedVariant + 1, HeritageVariants.of(this.picked).size() + 1));
+					this.pickedVariant + 1, HeritageVariants.looks(this.picked) + 1));
 			}
 		}
 		if (this.later != null) {
@@ -269,7 +269,7 @@ final class HeritageScreen extends Screen {
 				List.of(Component.translatable("heritage.jaymoskingdoms." + kind.key() + ".hint"))));
 			return new PickerLayout.Info(ItemStack.EMPTY, null, name(kind), tag, Ui.HINT, pills, story, sections, null, paths, -1);
 		}
-		int looks = HeritageVariants.of(kind).size() + 1;
+		int looks = HeritageVariants.looks(kind) + 1;
 		HeritageVariants.Variant look = HeritageVariants.at(kind, kind == this.picked ? this.pickedVariant : 0);
 		pills.addAll(statPills(kind));
 		pills.add(new PickerLayout.Pill(Component.translatable("gui.jaymoskingdoms.picker.looks").getString(), String.valueOf(looks), Ui.DIM));

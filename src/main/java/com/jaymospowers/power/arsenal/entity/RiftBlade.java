@@ -2,6 +2,8 @@ package com.jaymospowers.power.arsenal.entity;
 
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.power.arsenal.Summoned;
+import com.jaymospowers.power.arsenal.SovereignVolley;
+import net.minecraft.server.level.ServerPlayer;
 import java.util.Collection;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
@@ -56,6 +58,13 @@ public class RiftBlade extends AbstractArrow implements ItemSupplier {
 	private int hoverTicks;
 	private @Nullable Vec3 aim;
 	private int targetId = -1;
+	private int wingForm;
+
+	public void fromWing(int form, boolean hot) {
+		wingForm = form;
+		makeSkyBlade(!hot);
+		if (hot) igniteForSeconds(6);
+	}
 
 	public RiftBlade(EntityType<? extends RiftBlade> type, Level level) {
 		super(type, level);
@@ -207,6 +216,8 @@ public class RiftBlade extends AbstractArrow implements ItemSupplier {
 
 	@Override
 	protected boolean canHitEntity(Entity entity) {
+		if (wingForm != 0 && (!(getOwner() instanceof ServerPlayer caster)
+				|| !(entity instanceof LivingEntity living) || !SovereignVolley.valid(caster, living))) return false;
 		return super.canHitEntity(entity) && entity != this.getOwner();
 	}
 
@@ -230,6 +241,9 @@ public class RiftBlade extends AbstractArrow implements ItemSupplier {
 			com.jaymospowers.power.arsenal.ArsenalVoid.voidHit(living, owner, !isSkyBlade());
 		}
 		if (hurt && entity instanceof LivingEntity living && owner instanceof LivingEntity by && this.level() instanceof ServerLevel server) {
+			if (wingForm != 0 && by instanceof ServerPlayer caster) {
+				SovereignVolley.hit(wingForm, !isVoid(), caster, living);
+			}
 			// a relic in flight keeps its gift
 			com.jaymospowers.power.arsenal.RelicWeapons.flyingCut(server, this.getItem(), living, by, impactDamage);
 		}

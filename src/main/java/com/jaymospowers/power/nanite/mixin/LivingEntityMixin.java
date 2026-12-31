@@ -129,7 +129,8 @@ public abstract class LivingEntityMixin {
 	@Inject(method = "updateFallFlyingMovement", at = @At("HEAD"), cancellable = true)
 	private void nanotech$gliderFlight(final Vec3 movement, final CallbackInfoReturnable<Vec3> cir) {
 		this.nanotech$lastFlight = movement;
-		if ((Object) this instanceof Player player && !FormRules.hasRealGlider(player) && FormRules.elytraInside(player).isEmpty()) {
+		if ((Object) this instanceof Player player && !FormRules.hasRealGlider(player) && FormRules.elytraInside(player).isEmpty()
+				&& !com.jaymospowers.power.arsenal.Riftstrider.active(player)) {
 			cir.setReturnValue(FormRules.glide(player, movement));
 		}
 	}

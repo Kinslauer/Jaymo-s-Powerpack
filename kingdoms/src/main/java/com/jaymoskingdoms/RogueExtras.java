@@ -276,7 +276,7 @@ public final class RogueExtras {
 	}
 
 	/** Ghost: no blood is left behind while Vanish's cover lasts and the moments after. */
-	static boolean bloodless(ServerPlayer thief) {
+	public static boolean bloodless(ServerPlayer thief) {
 		Long until = GHOST_UNTIL.get(thief.getUUID());
 		return until != null && until >= thief.level().getGameTime();
 	}

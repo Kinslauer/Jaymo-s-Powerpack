@@ -1,8 +1,8 @@
 package com.jaymoskingdoms.client;
 
-import com.jaymoskingdoms.GreatNecromancer;
+import com.jaymoskingdoms.night.undead.GreatNecromancer;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.Necropolis;
+import com.jaymoskingdoms.night.undead.Necropolis;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.builders.CubeDeformation;

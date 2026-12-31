@@ -32852,3 +32852,111 @@ Andy's Pangaea picks, 2026-12-31, while a world falls on the Overworld.
 ## 0.28.10 (2026-12-31): Your hands hold guns and tools again in first person (#4581)
 
 - **Fixed**: with a villager look and First-person Model installed, guns, muskets and rods floated in first person with no hand or arm. Your own arm, skin and sleeve hold them now. (`McaVanillaHandMixin`, `McaFirstPersonArmsMixin`.)
+
+## 0.28.11 (2026-12-31): the class screen no longer crashes with no class picked (#4579)
+
+- **Class screen**: opening it before you had picked a class (a heritage but no class yet) could crash the game, and again
+  every time you joined, since it opens by itself then. The list of classes was asked where "nothing" stands in it, which
+  Java's fixed lists answer with a crash. It now opens with nothing marked (`ClassScreen.rowOf`).
+- Built; not played.
+
+## 0.28.12 (2026-12-31): Kingdoms' creatures of the night in folders of their own (#4589)
+
+- **Nothing changes in play.** 118 loose classes moved out of the first package, by subject (tools/kingdoms_subjects.txt): `night/vampires` (53), `night/werewolves` (12), `night/undead` (44) and `night/changelings` (9).
+- 602 classes, methods and fields that only neighbours could use are public now, since those neighbours are a folder away. Names Powers and `fabric.mod.json` know them by follow.
+- The sky-watchers' five new classes are on the subject list.
+- Built, not played.
+
+## 0.28.13 (2026-12-31): The Lantern That Went Out: nights two and three (#4535)
+
+- **The second and third nights are nights now**, not a wait of two days. Each has one new thing in it, and between them the keeper's girl and whoever asked you have something new to say.
+- **Your lamp burns down.** On the second night the lantern on the stone gutters and goes out in about a minute unless you feed it (lamp oil, coal or tallow; you're given a jar). With no light there the dead go after the next one they can see. Light it again, or stand there with a lantern in your hand, and they come back.
+- **Some of what you're told is wrong.** Listen to what everybody says about the dead, and then to what you saw.
+- **On the third night their lord comes up himself**, and stands between you and the lamp.
+- **You can lose somebody.** It takes a lamp left dark, and then half a minute more of doing nothing about it. Two new endings.
+- A night that's lost has to be kept again, and there's something to answer for in town. Only one night can be kept each night.
+- If the lantern on the stone is out before you start, the tracker says so.
+- If you were already waiting out the nights, the wait goes on as it was.
+- **Nobody else feeds your lamp.** Townsfolk leave the lantern you're keeping alone, and nobody walks over to light it again if it goes out, and one that already stood nearby won't do in its place.
+- The keeper's girl stands to one side, so she doesn't hide the light, and you no longer faint at the sight of their lord.
+- The tracker shows a long aim whole, and stops saying "(after dark)" once the watch has begun.
+- Not played. Not found yet: why townsfolk near the light sometimes hit you.
+
+## 0.28.14 (2026-12-31): Bio-built: five lines, each with its own body and its own gift (#4568)
+
+- **Five bodies.** Seamed, Brassbound, Opaline, Hearthwoven and Dreadplate each look different at every form. Dreadplate walks on four legs. At Perfect, Hearthwoven wears your own face and clothes, and townsfolk take you for a Heartlander.
+- **Semi-Perfect** is 20% slower, hits harder and drives enemies back. Perfect gets the speed back and keeps the weight.
+- **Seamed** grows a plate at each hit: 10% less from that kind of damage, up to 30%, for 8 seconds. A new kind of damage starts it over.
+- **Brassbound** builds pressure as its blows land. Hold an attack to vent it, for 25% more damage and speed.
+- **Opaline** flies at Perfect: double-tap Jump to open or fold the wings, Jump climbs, Sneak descends.
+- **Dreadplate** has 1.5 more armour, feeds through its gauntlet, and is only ever met in the ruined future: nobody is born one.
+- Classes: `BioForms`, `BioResponses`, `OpalineFlight`, `OpalineWings`, `SeamedPlates`, `BioTailEngulf`.
+- **Nobody picks Dreadplate either**: the heritage screen, the life-story creator, its "surprise me", the old chat offer and
+  `/kingdom blood` leave it out, and no child takes it from a parent (`HeritageVariants.born`, `looks`). A random look for a
+  Vile soul or a reborn body can now be the last look of its blood too, which it never could before.
+- Not played.
+
+## 0.28.15 (2026-12-31): the five Dragonblood looks each get their own horns and face scales (#4576)
+
+- **Dragonblood faces**: the five looks no longer share one set of horns. Dragonblood sweeps back to a charcoal point,
+  Goldscale wears a gilded crown of tines, Rimewyrm a fan of ice shards, Stormwyrm forked horns whose outer tips light in
+  a thunderstorm, and Venomscale low swept horns with acid-stained fangs. Each also gets a keystone between the eyes,
+  stepped brows and cheek guards that leave the eyes clear (`tools/heritage_faces_game.py`, `heritage_faces/looks.json`).
+- Art only: nothing in play changes. Not checked in game under helmets, moving, or in a thunderstorm.
+
+## 0.28.16 (2026-12-31): What the Well Was Promised (#4538)
+
+- **The Marlow house and the well are really there now.** They were only spots on open ground. The first time the tale asks, a small farmhouse goes up near whoever told you about it, with a well you can look down, and climb down by its rope.
+- **It knocks.** At night, three at a time, from under the cover, and the boards jump.
+- **The night you hold the rope** happens in front of you: he goes over the lip, the rope runs from your hands down the shaft to him, and something else pulls on it while he's down there. Keep hold of it.
+- **So do the other two ways of paying**, each with its own night at the well.
+- **The seventh night is a night now.** If nothing has been carried down by then, go and stand by the well: there is one last thing you can do.
+- Lift the odd stone in the hearth with a right click. What lies by the well lies where it belongs, and not scattered about.
+- The house stays as the tale left it. Every old ending still works. If you're halfway through the tale, its people move to the new house.
+- Built; not played.
+
+## 0.28.17 (2026-12-31): a lighter server - saves spread out, far land at rest (#4592)
+
+Ideas from the Antimatter mod's notes, written from scratch here (none of its code read or used). Nobody should notice any of
+them but the server.
+- **Autosave** (`speed/SpreadSave`): with someone on, the five-minute save hands its chunks and creatures out over 60 ticks
+  instead of one. Players and world data are still saved at once; `/save-all`, a stop or any other save still saves
+  everything there and then. A creature that walks into another chunk meanwhile is saved again with it.
+- **Water and leaves too far away to run** (`RestingTicksMixin`): overdue ticks in land that isn't running are asked about
+  every half second, not every tick.
+- **Chunks already held** (`HeldChunksMixin`): asking for land that is loaded and running no longer adds a one-tick ticket.
+- **"Which blocks am I in"** (`speed/InsideBlocks`): the walk over every block a creature touches is skipped where no kind of
+  block in those 16-cubes does anything to whoever stands in it. Spooky Doors' doors and Powers' leaves count as doing so.
+- **Two villagers after one job** (`JobRivalsMixin`): the full contest runs only when there is a rival.
+- Sporelings and trufflers born with new land look for a giant mushroom only in that land, not in chunks beside it that may
+  not be there yet (`GlowCreatures.nearGiant`).
+- Tested by `SpeedTests` (8 game tests). Not played, and what it saves on the Deck isn't measured.
+
+## 0.28.18 (2026-12-31): talks end of their own accord (#4573)
+
+- Andy (2026-12-31): "some lines should end conversations, I shouldnt have to say, okay leaving you... etc everytime. they should flow and end organically."
+- **One goodbye is enough**: a goodbye on any talk screen (Farewell, Nothing for now, That's all, Nothing today, Enjoy your meal...) ends the whole talk. It used to shut that screen and put you back on the first list, to take your leave a second time.
+- **A parting of theirs is their last word**: "Right. Off with you.", "Come back when it's done.", "Get out of my sight." and the like end the talk once you've read them, unless they say more or ask you something after.
+- **A talk with nothing left in it closes by itself**: after any answer the list comes back up as ever. Leave it be for 7 seconds and the talk ends as Leave would have it, camera and all. Move the mouse, turn the list or pick something and it waits on you as before. A question of theirs, a gift held out or a box to type in is never closed on you.
+- **Somebody out with you has nowhere else to be**: one following you, or your partner in the Patrol, no longer excuses themselves mid-talk because they've "work waiting".
+- **What your character asks fits who they ask**: a patrolman is asked about the job, and Powers' other characters about what they do, not about "any work going in this town".
+- **A town's work talk**: the watch no longer says "Evening" at noon, and nobody says "You've 0 orders open".
+- New spoken lines, for Andy to look over: `lang/parts/talk-ends.json`.
+- `TalkEnds` (new: which answers are goodbyes, which lines partings), `Conversations.leaves`, `heard`, `DialogueCue.Speaker.SETTLED`, `TalkRest` (new, client: `REST_TICKS`), `WhatHere`, `WorkTalk`. Game tests: `TalkEndsTests`.
+- Built; not played.
+
+## 0.28.19 (2026-12-31): The Wolf in the Wood (#4541)
+
+- **You see her change.** Sit the night with her and she says her children's names against the oak until she can't, and then what's under it gets up. She'll have told you what to do. Do it.
+- If you don't, she runs. You can try again with another sprig, if there are days left before the hunt.
+- **The priest's rite plays out round you too**: she's there at the edge of the light from the start.
+- **Garth's steading, the reeve's fold and the hollow in the wood are really there now**: a house with three small beds, a fold with a hurdle down, and an old oak with a wood round it.
+- Every old ending still works. If you're partway through the tale, places you've already been to stay as they are.
+- Built; not played.
+
+## 0.28.20 (2026-12-31): The Last Lantern (#4541)
+
+- **The first night in the Hearthkeeper's shelter plays out round you.** The lamp in the window burns low, and somebody comes up off the road to see whether it's lit. Feed it, or don't: there's coal in the cellar.
+- There's something on the step in the morning that says who it was.
+- It's one of the ways a new character can wake up ("Brought in from the dark"). Characters already past it are untouched.
+- Built; not played.

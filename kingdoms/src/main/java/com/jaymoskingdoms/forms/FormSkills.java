@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.forms;
 
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.NightGifts;
+import com.jaymoskingdoms.night.vampires.NightGifts;
 import com.jaymoskingdoms.PowersCompat;
 import java.util.ArrayList;
 import java.util.List;
@@ -35,7 +35,7 @@ import org.jspecify.annotations.Nullable;
  * and Blood Gaze (the eye laser) are bar spells too ({@code jaymoskingdoms:night_<move>}, {@link NightGifts#move}), with
  * anything or nothing in hand. (Night's Blood, patch 1) Every other move a vampire has is there too: the four shapes (bat, colony,
  * mist, the stare) and the claw moves (Rake, Rend, Pounce, the frenzy roar), and their old keys are gone (O, P, sneak and O, the Claw key).
- * (0.7.634) And Feed ({@code night_feed}, {@link com.jaymoskingdoms.BloodGrab#feed}), the bite and
+ * (0.7.634) And Feed ({@code night_feed}, {@link com.jaymoskingdoms.night.vampires.BloodGrab#feed}), the bite and
  * the grab off right-click.
  * <p>
  * The Chain Axe ({@link Forms#lockOnly}) has no bar until you lock on, so right click stays its whirl and throw; the
@@ -170,7 +170,7 @@ public final class FormSkills {
 					continue;
 				}
 				// (the Blood page) a full vampire's bar shows only the gifts slotted
-				if (!com.jaymoskingdoms.BloodPage.moveOpen(player, i)) {
+				if (!com.jaymoskingdoms.night.vampires.BloodPage.moveOpen(player, i)) {
 					continue;
 				}
 				out.add(JaymosKingdoms.MOD_ID + ":" + NIGHT_PREFIX + NIGHT_MOVES.get(i));

@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.mixin.nightgifts;
 
-import com.jaymoskingdoms.HollowBlight;
-import com.jaymoskingdoms.HollowCaptains;
+import com.jaymoskingdoms.night.undead.HollowBlight;
+import com.jaymoskingdoms.night.undead.HollowCaptains;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.entity.LivingEntity;

@@ -166,13 +166,13 @@ public final class Prejudice {
 	 * (0.7.357) Whether {@code p}'s blood is hidden from townsfolk: a full mask hides it, but never a Bio-built's (their
 	 * whole body shows what they are).
 	 */
-	static boolean masked(Player p) {
+	public static boolean masked(Player p) {
 		return behindMask(p) || passesAsHuman(p);
 	}
 
 	/** Whether {@code p} wears a full mask that hides their blood (never a Bio-built's). */
-	static boolean behindMask(Player p) {
-		return Identities.masked(p) && !Heritage.is(p, Heritage.Kind.BIOBUILT);
+	public static boolean behindMask(Player p) {
+		return Identities.masked(p) && !shows(p);
 	}
 
 	/**
@@ -180,12 +180,17 @@ public final class Prejudice {
 	 * Hollow passes for human, bare-faced: townsfolk see no dead walking, mind no blood, and take them in as one of their own.
 	 */
 	public static boolean passesAsHuman(Player p) {
-		return Heritage.is(p, Heritage.Kind.HOLLOW) && TreeLocks.awakened(p);
+		return Heritage.is(p, Heritage.Kind.HOLLOW) && TreeLocks.awakened(p) || woven(p);
+	}
+
+	/** The Tinkerer grew a living face. Only the finished body passes without a mask. */
+	private static boolean woven(Entity entity) {
+		return BioBuilt.form(entity) == 2 && HeritageVariants.of(entity) == HeritageVariants.Variant.HEARTHWOVEN;
 	}
 
 	/** (0.7.357) {@code p} shows their blood whatever they wear: the Bio-built. */
 	public static boolean shows(Player p) {
-		return Heritage.is(p, Heritage.Kind.BIOBUILT);
+		return Heritage.is(p, Heritage.Kind.BIOBUILT) && !woven(p);
 	}
 
 	/** How far from human {@code e} is seen to be: a player's or villager's blood (a full mask hides a player's). */
@@ -193,7 +198,7 @@ public final class Prejudice {
 		if (e instanceof Player p) {
 			return Math.max(GreenskinLife.degree(p), masked(p) ? 0 : degree(Heritage.of(p)) + (lizardKin(p) ? LIZARD_KIN : 0));
 		}
-		return degree(VillagerHeritage.of(e)) + (lizardKin(e) ? LIZARD_KIN : 0);
+		return woven(e) ? 0 : degree(VillagerHeritage.of(e)) + (lizardKin(e) ? LIZARD_KIN : 0);
 	}
 
 	/** Whether {@code e} is of the lizard kin (Serpen or Scalebound beastfolk), and shows it (a full mask hides a player's). */

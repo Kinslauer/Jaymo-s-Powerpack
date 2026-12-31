@@ -399,7 +399,7 @@ static final int WAVE_TICKS = 10;
 		}
 		Vec3 hit = target.getBoundingBox().getCenter();
 		if (Spirits.state(player) == null) {
-			level.sendParticles(Fx.miasma(com.jaymoskingdoms.Reaper.SMOKE, 1.2F), hit.x, hit.y, hit.z, 4, 0.3, 0.3, 0.3, 0.02);
+			level.sendParticles(Fx.miasma(com.jaymoskingdoms.night.undead.Reaper.SMOKE, 1.2F), hit.x, hit.y, hit.z, 4, 0.3, 0.3, 0.3, 0.02);
 		} else {
 			Mana.sendSeen(level, Mana.MOTE, hit.x, hit.y, hit.z, 6, 0.3, 0.3, 0.3, 0.1);
 		}

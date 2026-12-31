@@ -1,9 +1,9 @@
 package com.jaymoskingdoms.client;
 
-import com.jaymoskingdoms.FeralCurse;
+import com.jaymoskingdoms.night.werewolves.FeralCurse;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.MoonPull;
-import com.jaymoskingdoms.MorningAfter;
+import com.jaymoskingdoms.night.werewolves.MoonPull;
+import com.jaymoskingdoms.night.werewolves.MorningAfter;
 import com.mojang.blaze3d.platform.NativeImage;
 import java.util.Random;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;

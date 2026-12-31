@@ -64,6 +64,7 @@ def read(path):
 
 
 def write(path, text):
+    read.cache_clear()
     with open(path, "w", encoding="utf-8", newline="") as f:
         f.write(text)
 

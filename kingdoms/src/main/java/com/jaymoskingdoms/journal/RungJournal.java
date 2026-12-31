@@ -143,8 +143,8 @@ public final class RungJournal extends Item {
 				page.append(Component.translatable("journal.jaymoskingdoms." + tiers[t].key() + "." + n).withStyle(ChatFormatting.BLACK));
 			}
 			// the hordes, on the page of the tier they're on: how bold the dead have grown (a hint, never a number)
-			if (t == WorldTiers.of(player).ordinal() && com.jaymoskingdoms.ZombieHordes.begun(player.level().getServer())) {
-				int bold = Math.min(HORDE_LINES - 1, (int) (com.jaymoskingdoms.ZombieHordes.danger(player) * HORDE_LINES));
+			if (t == WorldTiers.of(player).ordinal() && com.jaymoskingdoms.night.undead.ZombieHordes.begun(player.level().getServer())) {
+				int bold = Math.min(HORDE_LINES - 1, (int) (com.jaymoskingdoms.night.undead.ZombieHordes.danger(player) * HORDE_LINES));
 				page.append("\n\n").append(Component.translatable("journal.jaymoskingdoms.hordes." + bold).withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
 			}
 			pages.add(Filterable.passThrough(page));

@@ -494,9 +494,35 @@ heard) as the tracker's line while the watch lasts and a line in the journal, wi
 own ones bring people and creatures on and take them off, and nothing is taken from the player meanwhile:
 `bring` (`as`, `kind` or `role`, `count`, `how`: `rise`, `walk` or `stand`, `at`, `ring`, `far`, `every`, `side`), `go`, `turn`,
 `sink`, `off`, `fell` (one strikes another dead), `guards` (whoever stands between them and it is struck, unless they carry a
-lantern: show it on something else first), `silence`, `hours` (the night runs on). They are `+as` in later moves (`+knight`, or
+lantern: show it on something else first; with `near`, whoever comes that near it from any side), `stray` (off toward a far place), `lamp`, `silence`, `hours` (the night runs on). They are `+as` in later moves (`+knight`, or
 `+knight1`), and `light` is the lit lantern nearest the watch's place: nothing begins until there is one. A line may have its own
 `gap`, and `"dawn": true` waits for the morning (or its `wait` seconds). If the game stops or everybody leaves, it begins again.
+
+`{ "op": "lamp", "secs": 60 }`: the lantern the watch is kept by gutters and goes out in so many seconds, unless somebody feeds it
+(`Lanterns`: oil, coal, tallow). Later lines ask what came of it: `lamp:settled` (fed or out: hold a line `until` it), `lamp:fed`, `lamp:out`
+(out on its stone), `lamp:dark` (out, and nobody by it has a lantern in hand), `lamp:lit`, `lamp:relit` (it was dark and isn't now). A line
+with `"lost": <then>` is the end of the watch: what it plays is seen, and `after` seconds on the tale goes that way, the step left undone.
+`"apart": true` on the step: not on the same night as the last watch. `"unlit"`: what the tracker says while no lantern is lit there.
+A cast member's `"gone"` is a condition: once it holds they're at their place no more. `"old": true` on a step nothing leads to any more keeps it
+for those already at it.
+
+More moves of a watch: `bring` with `from` and `stand` (places of the tale: from just there, to just there); `heeds` (`who`, `secs`): as they walk they stop
+for whoever stands in their way and look at them, and go on when they move; stood in front of for that long, `stood:<as>` holds (`passed:<as>`: then, or
+once they've got where they were going; hold a line `until` it). `"follows": true`: stops only when the one they walk behind does. The well rope
+(`rope`): `rope:held` once it's in somebody's hands, `tug` pulls whoever holds it, `slack` when it's done with. A cast member's `"exact": true`: set out just at their place, not about it.
+
+**The Marlow steading** (`Steading.java`, `"at": "steading"` with a `mark`): a farmhouse and a well that are really built, for What the Well Was
+Promised. Its moves: `well` (`does`: `open`, `shut`, `fill`, `knock`, `stones`, `door`, `dark`), `down` and `up` (over the lip and down the shaft; `lost`: they aren't put
+back after), `tune`. A clue whose `spot` is under a block nobody has lifted isn't laid until they do.
+
+The lantern of a watch needn't be the nearest: `"lamp": "<place>"` on the step says where it stands. `lamp:failed` holds once it has gone dark, relit or not; `relight` lights it again
+for good. `knock` and `door` (`at`, `shut`): the door nearest a place. A line's `who` may be somebody brought on (`"+keeper"`).
+
+`shake` (`who`, `ticks`) and `change` (`who`, `into`: `beast`, `wolf` or `self`, `at_once`): the moon has them, seen. `nerve` (`secs`, `far`): everybody at the watch is
+to stay where they are now; `nerve:settled` holds when that's decided, `nerve:broke` if somebody moved. Somebody always says so beforehand. One of the cast who
+isn't about at that hour is fetched out by `bring`, and goes in again after.
+
+**A place that is really there** (`TaleGrounds.java`): `"built": "hollow"`, `"fold"` or `"cottage"` on a `wild`, `near` or `road` place puts it up the first time somebody of the tale comes near.
 
 ### following someone: `"do": "tail"`
 

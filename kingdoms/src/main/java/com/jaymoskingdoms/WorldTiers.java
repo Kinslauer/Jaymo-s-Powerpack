@@ -4,6 +4,8 @@ import com.jaymoskingdoms.bosses.BossBars;
 import com.jaymoskingdoms.bosses.Knowledge;
 import com.jaymoskingdoms.journal.RungJournal;
 import com.jaymoskingdoms.monsters.MonsterGear;
+import com.jaymoskingdoms.night.undead.Thralls;
+import com.jaymoskingdoms.night.werewolves.WerewolfPlayers;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;

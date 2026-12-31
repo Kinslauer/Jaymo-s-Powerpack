@@ -2,6 +2,8 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
 import com.jaymoskingdoms.Skills.Perk;
+import com.jaymoskingdoms.night.vampires.BloodPage;
+import com.jaymoskingdoms.night.vampires.NightGifts;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Locale;

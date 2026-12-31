@@ -1,5 +1,8 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.vampires.VampirePlayers;
+import com.jaymoskingdoms.night.vampires.Vampires;
+import com.jaymoskingdoms.night.werewolves.Lycans;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -30,7 +33,7 @@ import net.minecraft.world.entity.player.Player;
  * </ul>
  * Being seen doesn't matter: the spirits and the gods see what the guards don't.
  */
-final class Justice {
+public final class Justice {
 	/** Blood for a murder, more for a child, more for a sleeper, for a downed one finished, for one who could have been spared, for a guard killed by one he hunted. */
 	static final float MURDER = 12.0F, CHILD = 30.0F, ASLEEP = 6.0F, HELPLESS = 4.0F, SPARED = 2.0F, LAWMAN = 10.0F;
 	/** Light for a criminal or an outlaw brought down on their feet. */
@@ -63,7 +66,7 @@ final class Justice {
 	}
 
 	/** A person: a villager, one of a realm's folk, or a player. */
-	static boolean person(LivingEntity e) {
+	public static boolean person(LivingEntity e) {
 		return e instanceof Villager || e instanceof Folk || e instanceof Player;
 	}
 

@@ -305,7 +305,9 @@ public final class QuestClient {
 		List<FormattedCharSequence> lines = font.split(green ? Component.literal("\u2714 ").append(step) : step, WIDTH);
 		// (what it's all for, over the step: Andy's pick "One plain aim", 2026-12-30)
 		Component aim = over ? null : goal.aim().orElse(null);
-		int rows = Math.min(goal.watching() && !green ? ROWS_SEEN : ROWS, lines.size()), h = 14 + (rows + (where == null ? 0 : 1) + (aim == null ? 0 : 1)) * 10, w = WIDTH + 8;
+		List<FormattedCharSequence> aims = aim == null ? List.of() : font.split(aim, WIDTH);
+		int aimed = Math.min(2, aims.size());
+		int rows = Math.min(goal.watching() && !green ? ROWS_SEEN : ROWS, lines.size()), h = 14 + (rows + (where == null ? 0 : 1) + aimed) * 10, w = WIDTH + 8;
 		float a = mc.options.keyPlayerList.isDown() ? 1.0F : Ui.clamp01(1.0F - (ms - changedAt - STAY_MS) / (float)FADE_MS);
 		if (a < 0.06F) {
 			HudZones.rest(HudZones.RAIL, "jaymoskingdoms:goal", ROW, w, h);
@@ -320,9 +322,8 @@ public final class QuestClient {
 		graphics.fill(x, y, x + 1, y + h, Ui.fade(accent, a));
 		graphics.text(font, font.split(goal.title(), WIDTH).getFirst(), x + 5, y + 3, Ui.fade(accent, a));
 		int ty = y + 13;
-		if (aim != null) {
-			graphics.text(font, font.split(aim, WIDTH).getFirst(), x + 5, ty, Ui.fade(0xFFFFFFFF, a));
-			ty += 10;
+		for (int i = 0; i < aimed; i++, ty += 10) {
+			graphics.text(font, aims.get(i), x + 5, ty, Ui.fade(0xFFFFFFFF, a));
 		}
 		for (int i = 0; i < rows; i++, ty += 10) {
 			graphics.text(font, lines.get(i), x + 5, ty, Ui.fade(green ? 0xFF66EE66 : 0xFFDDDDDD, a));

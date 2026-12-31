@@ -27,3 +27,9 @@ Fabric. What differs from the originals, and what was checked: `PORT.md`. Entrie
   only the world itself (`MobFinalizeSpawnMixin`).
 - Found in a memory dump of the Deck server, where about four in five of the chunks held were held this way. Game test:
   `readiedMobsKeepNoLand`. Not yet run through a long pre-generation.
+
+## 0.1.4 (2026-12-31): ichor geodes stay in reach (#4592)
+
+- Ichor geodes looked 24 blocks out, further than the land being made reaches (3,781 log warnings in four days). They now look
+  16 out like the other geodes and amethyst; their size settings are the same.
+- Not played.

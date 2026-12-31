@@ -11,7 +11,8 @@ pitched spruce roof, a covered porch with a lantern, a cold hearth, a cot, a tab
 1. Wake beside the cot with no story kit. Find bread, apples and flint and steel in the room's chest.
 2. Pick up the keeper's note from the table. This opens the iron trapdoor to the cellar.
 3. Go down the ladder and pick up the packing slip. Take the tools, boots and food if wanted.
-4. Keep a short watch by the hearth at night. Howls and door noises accompany the tale; these are sounds, not scripted attackers.
+4. Keep a short watch by the hearth at night. The lamp in the window burns down unless it's fed (coal, from the cellar), and the keeper comes to see that it's lit (docs/tale-notes/the_last_lantern.md).
+   In the morning his daybook is on the porch.
 5. After the watch, wait for daylight (sleeping is allowed), then follow the tracker to the nearest town.
 
 Leaving the watch after it begins also advances to the town journey. The hut is ordinary, breakable Minecraft blocks;
@@ -38,7 +39,7 @@ Choose **Brought in from the dark** in a new life. No changes to a live server a
 - `kingdoms/src/main/resources/data/jaymoskingdoms/written_starts/last_lantern.json`: placement and tale selection.
 - `kingdoms/src/main/resources/data/jaymoskingdoms/tales/the_last_lantern.json`: the words and progression.
 
-The Data-mode structure-block marks are `spawn:west`, `place:board`, `place:store`, `place:hearth` and `gate:cellar`.
+The Data-mode structure-block marks are `spawn:west`, `place:board`, `place:store`, `place:hearth`, `place:porch` and `gate:cellar`.
 A build that lacks any mark its tale names (a `place:` mark for each place `"at": "written"`, a `gate:` mark for each
 `opens`) is never raised: the server logs an error and draws another start, and `tools/check_data_refs.py` fails the PR.
 If the build is knocked down later (under a third of it left) while the tale still points into it, the tale tells the

@@ -419,7 +419,7 @@ public final class Outliers {
 	// ---- V17: watchtowers on both sides ---------------------------------------------------------------------------------
 
 	/** The highest ground within {@link #HIGH_LOOK} of {@code around} (a 5 x 5 spread of columns), or null if any is unloaded. */
-	static @Nullable BlockPos high(ServerLevel level, BlockPos around) {
+	public static @Nullable BlockPos high(ServerLevel level, BlockPos around) {
 		BlockPos best = null;
 		for (int dx = -HIGH_LOOK; dx <= HIGH_LOOK; dx += 6) {
 			for (int dz = -HIGH_LOOK; dz <= HIGH_LOOK; dz += 6) {

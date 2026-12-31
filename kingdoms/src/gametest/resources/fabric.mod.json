@@ -113,7 +113,9 @@
 			"com.jaymoskingdoms.TailorTests",
 			"com.jaymoskingdoms.GuildHousesTests",
 			"com.jaymoskingdoms.GuildNameTests",
+			"com.jaymoskingdoms.TalkEndsTests",
 			"com.jaymoskingdoms.UnmadeLandTests",
+			"com.jaymoskingdoms.speed.SpeedTests",
 			"com.jaymoskingdoms.colossus.DivineDuelTests"
 		]
 	},
