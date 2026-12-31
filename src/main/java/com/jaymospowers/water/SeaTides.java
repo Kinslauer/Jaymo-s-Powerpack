@@ -217,9 +217,8 @@ public final class SeaTides {
 		drawnUntil = 0L;
 	}
 
-	private static void stopping(MinecraftServer server) {
-		ServerLevel home = server.overworld();
-		// put back all that can be now; what's in an unloaded chunk is written down and put back next time
+	/** Puts back all that can be now. */
+	private static void putBack(ServerLevel home) {
 		for (int i = 0; i < ORDER.size(); i++) {
 			long at = ORDER.getLong(i);
 			Cell cell = CELLS.get(at);
@@ -227,6 +226,28 @@ public final class SeaTides {
 				set(home, at, cell, made(cell.layer));
 			}
 		}
+	}
+
+	/**
+	 * The Overworld's land is about to be another ({@code pangaea.PangaeaSwitch}): every shore goes back at once to how the world made it, and none of them is
+	 * remembered, or the old sea would be put down in the new land.
+	 */
+	public static void rest(MinecraftServer server) {
+		ServerLevel home = server.overworld();
+		putBack(home);
+		CELLS.clear();
+		ORDER.clear();
+		HELD.clear();
+		SURVEYED.clear();
+		cursor = 0;
+		running = null;
+		keep(home);
+	}
+
+	private static void stopping(MinecraftServer server) {
+		ServerLevel home = server.overworld();
+		// what's in an unloaded chunk is written down and put back next time
+		putBack(home);
 		keep(home);
 		// a bench's forced chunks are never left forced
 		if (bench != null) {

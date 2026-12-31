@@ -10,6 +10,7 @@
 		],
 		"fabric-gametest": [
 			"com.jaymoskingdoms.whaling.StormHarpoonTests",
+			"com.jaymoskingdoms.ShutSkyTests",
 			"com.jaymoskingdoms.PlotGroundTests",
 			"com.jaymoskingdoms.PeopleFightTests",
 			"com.jaymoskingdoms.WreathTests",

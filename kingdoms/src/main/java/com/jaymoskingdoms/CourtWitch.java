@@ -124,7 +124,7 @@ final class CourtWitch {
 
 	/** Whether {@code mob} is her and goes for {@code e}: somebody the court would hunt, by night, inside its walls. */
 	static boolean hunts(PathfinderMob mob, LivingEntity e) {
-		return is(mob) && mob.level() instanceof ServerLevel level && Vampires.night(level.getOverworldClockTime()) && CastleCourts.still(level, mob, e);
+		return is(mob) && mob.level() instanceof ServerLevel level && Vampires.about(level.getServer(), level.getOverworldClockTime()) && CastleCourts.still(level, mob, e);
 	}
 
 	/** (from {@link Casters}) {@code mob} is fighting {@code foe}: hers is the wreath's fight too. */

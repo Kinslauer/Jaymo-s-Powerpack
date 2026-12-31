@@ -1053,6 +1053,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		JungleCities.register();
 		HighCitadels.register();
 		CastleCourts.register();
+		ShutSky.register();
 		CourtWitch.register();
 		PinkCastle.register();
 		// the far places: their people, the seven realms in them, the rulers' meeting, and the ways there

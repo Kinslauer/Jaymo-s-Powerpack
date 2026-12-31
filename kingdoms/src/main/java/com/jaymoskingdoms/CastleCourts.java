@@ -374,8 +374,10 @@ final class CastleCourts {
 
 	private static void court(ServerLevel level, Faction f, Court c, long now) {
 		long clock = level.getOverworldClockTime();
-		boolean night = Vampires.night(clock);
+		boolean night = Vampires.night(clock), about = night || ShutSky.shut(level.getServer());
 		long nightNo = Vampires.nightIndex(clock);
+		// (with no sun they fly out by day as well, others of them)
+		long flight = nightNo * 2L + (night ? 0L : 1L);
 		for (Worker w : own(level, f)) {
 			PathfinderMob mob = w.mob();
 			if (!Vampires.isVampire(mob)) {
@@ -385,11 +387,11 @@ final class CastleCourts {
 				continue;
 			}
 			mob.setAttached(COURTIER, f.id());
-			if (night && w.role() == Folk.GUARD && Math.floorMod(mob.getUUID().getLeastSignificantBits() ^ nightNo * 31L, (long)OUTRIDER_IN) == 0
-				&& OUT.getOrDefault(mob.getUUID(), -1L) != nightNo && Vampires.prey(mob) == null && mob.getTarget() == null && !Downed.isDowned(mob)) {
+			if (about && w.role() == Folk.GUARD && Math.floorMod(mob.getUUID().getLeastSignificantBits() ^ flight * 31L, (long)OUTRIDER_IN) == 0
+				&& OUT.getOrDefault(mob.getUUID(), -1L) != flight && Vampires.prey(mob) == null && mob.getTarget() == null && !Downed.isDowned(mob)) {
 				Vec3 to = afield(level, c);
 				if (to != null && Vampires.searchFlight(level, mob, to)) {
-					OUT.put(mob.getUUID(), nightNo);
+					OUT.put(mob.getUUID(), flight);
 				}
 			}
 		}
@@ -483,8 +485,11 @@ final class CastleCourts {
 			HiddenCourt.visit(level, f, c, p, now);
 			return;
 		}
+		if (ShutSky.offers(level, f, p, now)) {
+			return;
+		}
 		long t = Math.floorMod(level.getOverworldClockTime(), 24000L);
-		if (inside && t >= 11000L && t < 13000L) {
+		if (inside && t >= 11000L && t < 13000L && !ShutSky.shut(level.getServer())) {
 			// (the last of the daylight: one of the court sees them politely to the gate, in words)
 			if (now - WARNED.getOrDefault(p.getUUID(), Long.MIN_VALUE / 2) >= WARN_GAP && nearest(level, f, p, 20.0) instanceof PathfinderMob by) {
 				WARNED.put(p.getUUID(), now);
@@ -551,7 +556,7 @@ final class CastleCourts {
 		}
 		if (e instanceof ServerPlayer p) {
 			Faction f = Factions.get(level.getServer(), id);
-			return Vampires.mortal(p) && f != null && !f.members().containsKey(p.getUUID()) && !Careers.passes(p, id) && !Audiences.passing(id, p.getUUID(), level.getGameTime());
+			return Vampires.mortal(p) && !ShutSky.spared(p) && f != null && !f.members().containsKey(p.getUUID()) && !Careers.passes(p, id) && !Audiences.passing(id, p.getUUID(), level.getGameTime());
 		}
 		// (its townsfolk live by the court's leave: only strangers, travellers and raiders)
 		return Vampires.person(e) && Rulers.faction(e) != id && e instanceof Worker w && w.role() >= 0 && w.factionId() != id;

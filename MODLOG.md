@@ -22312,3 +22312,8 @@ Andy's Character page picks (2026-12-31), all as suggested on the mock-up:
 - **It hangs back, then rushes in** (Andy's Pangaea picks, 2026-12-31): halfway through its four days a falling world has come less than a fifth of the way, and it stays small in the sky for days. In its last few minutes it swells until the horizon goes. Deep space has it at the same place, so flying out to it early is a longer trip.
 - What its pull does, and on which day (drops, leaves, ground, people, surges), goes by the time left and is just as it was; so do the sirens, the raids, the red sky and the Farwatch's slowing, holding and winding back.
 - `incursion.Incursion.State#off` (its real distance; `gap` stays its clock). Operators: `/incursion status` gives both. Built; not played.
+
+## 0.41.55 (2026-12-31): The Reef King's sky tells Kingdoms when it breaks, and where he is (#4555)
+
+- `BlackShell#breaks` tells Kingdoms' `ShutSky`, and `ReefKing#nearest` finds him or a shadow of him for the vampires sworn to fight him.
+- Built; not played.
