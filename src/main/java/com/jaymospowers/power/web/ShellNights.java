@@ -108,6 +108,8 @@ public final class ShellNights {
 	}
 
 	private static @Nullable Raid raid;
+	/** The town's bell is ringing by itself, for the raid. */
+	static boolean tolling;
 	/** How long nobody has been near the King out here (ticks). */
 	private static int alone;
 
@@ -254,7 +256,9 @@ public final class ShellNights {
 	private static void run(ServerLevel home, Raid raid, int hour) {
 		raid.ticks++;
 		if (raid.bell != null && raid.ticks < RINGS && raid.ticks % RING == 1 && home.isLoaded(raid.bell) && home.getBlockState(raid.bell).getBlock() instanceof BellBlock bell) {
+			tolling = true;
 			bell.attemptToRing(home, raid.bell, null);
+			tolling = false;
 		}
 		if (raid.ticks % LIGHT == 0 && raid.he == null) {
 			Vec3 brighter = ShellLight.draws(home, raid.at, LIGHT_FAR);

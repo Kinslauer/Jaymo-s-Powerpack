@@ -73,6 +73,14 @@ public final class ReefKingTests {
 		});
 	}
 
+	@GameTest
+	public void backingOffHoldsItAndStandingStillLosesIt(final GameTestHelper helper) {
+		check(helper, KingTug.moved(0.5F, 0.0) < 0.5F, "left alone it should slide to him");
+		check(helper, KingTug.moved(0.5F, 0.2) > 0.5F, "backing away should pull it your way");
+		check(helper, KingTug.moved(0.5F, -0.2) < 0.5F, "and going towards him shouldn't");
+		helper.succeed();
+	}
+
 	/** (By itself: he takes whichever great drake is about, and there's another in ReefLifeTests.) */
 	@GameTest(environment = "jaymospowers-test:one_great_drake", maxTicks = 200)
 	public void heRidesTheGreatDrakeAndComesOffIt(final GameTestHelper helper) {

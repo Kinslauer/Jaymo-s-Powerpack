@@ -18,3 +18,6 @@ His note on the star's host: "this can give a non solmeri their power and gravit
    till night. Op test: `/blackshell hole`.
 3. **Shadows of him** (`ShellShadow`; `ReefKing` runs their fight): from the third night. One move, a third of his strength, a little more each night. Beaten,
    it shows where he'll come down (`LANDS`), and he comes there. Op test: `/blackshell thing shadow`.
+4. **Everyone you free weakens him** (`Taken#LOOSED`): 1.5% off his health each, 30% at most, for his next fight. A bell (three a ring) or lightning frees them with no
+   beating. For a day they still hear him, and left alone may be his again (`Taken#hears`).
+5. **Pull your symbiote back** (`KingTug`): after he tears it off you it hangs between you; blows and backing away pull it your way.
