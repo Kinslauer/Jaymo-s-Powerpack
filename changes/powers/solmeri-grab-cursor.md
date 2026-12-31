@@ -1,7 +1,0 @@
-# Solmeri grab takes what the crosshair is on, keeps people in the arms, and tears stone
-- **Grab and Carry takes what your crosshair is on**: the body or the block marked, in first or third person. Your lock-on target and whoever stands near your line of sight no longer come first; with nothing under the crosshair it still takes whoever is right in front, then the one you're locked on.
-- **People stay in your arms.** A villager on their feet taken up with Grab and Carry was let go the very next tick (any level, not only level 1). Now they stay while the move is yours; big ones go overhead.
-- **The neck grab is for somebody you're fighting** (Andy's pick): monsters, anyone after you, anyone you or they hit in the last 10 seconds, or another player in combat mode too. Combat mode alone no longer makes every villager a foe, so F + left click carries calm folk in your arms.
-- **Tearing a boulder out**: stone, cobblestone and deepslate from the first day (before, only blocks as soft as dirt); harder ones come as the move grows. The block you look at is always the one that comes; looking at grass or a flower tears the ground under it; a block too hard for you says so. The Body page's "heaviest thing you lift" follows it.
-- `mortal.gravitas.GrabAim` (+ client `fight.GrabAimClient`), `core.Carry#takeUpGripped`/`GRIP_LASTS`, `NeckGrab#foe`, `Boulders#tear`/`LEAST_HARDNESS`, `Feats#hardest`.
-- Game tests: villager carried and still held, crosshair pick, struck villager by the neck, stone/obsidian/grass tears. Built; not played.
