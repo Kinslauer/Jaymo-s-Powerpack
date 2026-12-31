@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-30 21:42
+updated: 2026-12-30 21:50
 ---
 # Open PRs
 
-14 open, as of 2026-12-30 21:42. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+14 open, as of 2026-12-30 21:50. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4518](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4518) Ring a hole in the Reef King's sky
@@ -68,12 +68,12 @@ Andy merges only on "merge", one at a time.
 
 ## [#4542](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4542) People sitting on stairs, benches and chairs no longer float (draft)
 - **Branch:** `claude/seats-no-float` · **Updated:** 2026-12-31 (today)
-- **Checks:** ⏳ 7 of 7 running
+- **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
 ## [#4543](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4543) Remove Interactive Foliage and SWAY API for now
 - **Branch:** `remove-interactive-foliage` · **Updated:** 2026-12-31 (today)
-- **Checks:** ⏳ 2 of 9 running
+- **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
 ## Work with no PR
