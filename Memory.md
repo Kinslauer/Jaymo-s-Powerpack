@@ -2084,3 +2084,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-30 biobuilt-vault-upgrade: Local commit 5e030de446 widens the spider stance only on Imperfect.
 - 2026-12-30 biobuilt-vault-upgrade: Semi-Perfect stands three blocks tall with a heavier frame and armour.
 - 2026-12-30 biobuilt-vault-upgrade: Perfect keeps its existing size and model while 17,328 leg poses are verified.
+- 2026-12-31 biobuilt-vault-upgrade: Local commit f5ea7b92e3 gives all five Semi-Perfect player forms uneven shoulders, a forward head, and a heavier arm.
+- 2026-12-31 biobuilt-vault-upgrade: Dreadplate has split jaw plates, knuckle guards, and a hunched back.
+- 2026-12-31 biobuilt-vault-upgrade: The second stage trades 20% speed for a stronger blow and better footing.
