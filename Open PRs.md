@@ -1,20 +1,10 @@
 ---
-updated: 2026-12-31 14:13
+updated: 2026-12-31 14:45
 ---
 # Open PRs
 
-18 open, as of 2026-12-31 14:13. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+16 open, as of 2026-12-31 14:45. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
-
-## [#4524](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4524) Hermits write to you when another world is coming (draft)
-- **Branch:** `claude/sky-watchers-letters` · **Updated:** 2026-12-31 (today)
-- **Checks:** ✅ 9 passed
-- **Agent:** no agent note
-
-## [#4525](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4525) A hermit at your door, violet fires on the islands, and a stargazer nobody believes (draft)
-- **Branch:** `claude/sky-watchers-callers` · **Updated:** 2026-12-31 (today)
-- **Checks:** ✅ 9 passed
-- **Agent:** no agent note
 
 ## [#4535](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4535) The Lantern That Went Out: nights two and three, and a lamp that burns down (draft)
 - **Branch:** `claude/lantern-nights` · **Updated:** 2026-12-31 (today)
@@ -91,12 +81,12 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
-## [#4586](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4586) Arsenal & Darktide: stylish combat moves, invisible Flourish aura, Riftstrider Overdrive, Void guns, and Stillness
-- **Branch:** `arsenal-darktide-stylish` · **Updated:** 2026-12-31 (today)
-- **Checks:** ✅ 9 passed
+## [#4588](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4588) Kingdoms tidy-up 1: animals, woods, hunters, monsters and bosses get their own folders (draft)
+- **Branch:** `claude/kingdoms-move-1` · **Updated:** 2026-12-31 (today)
+- **Checks:** ⏳ 7 of 7 running
 - **Agent:** no agent note
 
 ## Work with no PR
 
-- `claude/spared-look`, **no PR**, 14 commits, last 42 h ago by Claude: scratch: what keeps the stand-in safe
+- `claude/spared-look`, **no PR**, 14 commits, last 43 h ago by Claude: scratch: what keeps the stand-in safe
 - `claude/past-days-look`, **no PR**, 6 commits, last 46 h ago by Claude: Look probe: what the workers are at (never merge)
