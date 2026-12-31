@@ -112,6 +112,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		ChunkReads.register();
 		Factions.register();
 		PregenPacing.register();
+		com.jaymoskingdoms.speed.SpreadSave.register();
 		FantasyArmorCompat.register();
 		Headsmen.register();
 		SetSigns.register();
