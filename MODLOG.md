@@ -22288,3 +22288,10 @@ Andy's UI overhaul pick m1 (2026-12-30): other mods go into the kit wherever a m
 - **Heavy pieces train a Z Fighter faster**: Rustfall's piece as Rustfall itself does (twice as fast), Solmere's piece about 1.4 times.
 - `pangaea.PangaeaRules#weight` (server and client; `PangaeaSky.Over` tells the client), `ZFighterSpace#weigh`/`#fallHurts`/`#training`, `mixin/UpfallShotMixin`, `core.Carry#fling`. Operators: `/pangaea here` says how heavy it is where you stand.
 - Game tests: the sums, and an arrow's fall before and after the lands join. Built; not played.
+
+## 0.41.52 (2026-12-31): pushing a falling world away is the easier way out, and breaking it late rains it on you (#4554)
+
+- **Pushing is easier** (Andy's Pangaea picks, 2026-12-31): your beam on a falling world pushes twice as hard as it did, so one plain fighter in space needs about a minute and a quarter of it (was two and a half). Breaking takes what it took: about ten full Meteors.
+- **Break it late over the Overworld and it comes down in pieces.** Broken early, only its star metal reaches you, as before. From its last eight minutes on, when it fills the sky, pieces big enough to crater a town come down as well (Jaymo's Kingdoms, `disasters.Wreckage`), more and bigger the nearer it was.
+- `incursion.Blows#EASIER`, `Endings#late`/`#comesDown`. Operators: `/incursion push` and `/incursion break` end the soonest one that way at once, so `/incursion near 97` then `/incursion break` shows the rock.
+- Built; not played.
