@@ -221,6 +221,10 @@ public final class StageClient {
 	/** Whether {@code entity} is left out of the picture: no part of the scene, and a monster, or stood in the way of the lens. */
 	public static boolean hides(Entity entity) {
 		Minecraft minecraft = Minecraft.getInstance();
+		if (StorySceneClient.hidesSelf(entity)) {
+			// (the camera gliding back into your eyes after the scene)
+			return true;
+		}
 		if (playing() && shot() instanceof Staging.Shot now && now.kind().equals("eyes") && now.on() == entity.getId()) {
 			// (seen out of their own eyes)
 			return true;

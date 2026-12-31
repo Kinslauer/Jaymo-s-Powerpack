@@ -90,12 +90,16 @@ public final class FarShore {
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, JaymosPowers.id("far_shore"), ShoreGenerator.CODEC);
 		TwainWeight.init();
 		ShoreWeather.init();
+		ShoreSwell.init();
 		ShoreCradle.init();
 		ShoreBladder.init();
 		com.jaymospowers.power.zfighter.farshore.town.ShoreFolk.init();
 		com.jaymospowers.power.zfighter.farshore.town.ShoreFolkTalk.init();
 		com.jaymospowers.power.zfighter.farshore.town.ShoreThrowers.init();
 		com.jaymospowers.power.zfighter.farshore.life.ShoreLife.init();
+		com.jaymospowers.power.zfighter.farshore.land.LandPiece.init();
+		com.jaymospowers.power.zfighter.farshore.land.LandHand.init();
+		com.jaymospowers.power.zfighter.farshore.wakes.LongboneDig.init();
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> open = closing(server) != SHUT);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> open = true);
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> tell(handler.player));

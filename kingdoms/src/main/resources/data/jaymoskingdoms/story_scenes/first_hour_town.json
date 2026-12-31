@@ -1,0 +1,52 @@
+{
+  "speaker": "story.jaymoskingdoms.first_hour.keeper",
+  "color": "D8C090",
+  "start": "open",
+  "marks": {
+    "edge": {
+      "ahead": -8,
+      "side": 0,
+      "face": 0
+    }
+  },
+  "cast": {
+    "you": {}
+  },
+  "nodes": {
+    "open": {
+      "play": [
+        {
+          "do": "shot",
+          "kind": "back",
+          "on": "you"
+        },
+        {
+          "do": "walk",
+          "who": "you",
+          "to": "edge"
+        },
+        {
+          "do": "shot",
+          "kind": "sky",
+          "on": "you",
+          "glide": true
+        },
+        {
+          "do": "pause",
+          "ticks": 60
+        },
+        {
+          "do": "shot",
+          "kind": "wide",
+          "on": "you"
+        },
+        {
+          "do": "pause",
+          "ticks": 40
+        }
+      ],
+      "result": "arrived",
+      "end": true
+    }
+  }
+}

@@ -63,7 +63,7 @@ public class CookingScreen extends Screen {
 	private static final int DECOYS = 3;
 
 	/** See-through, so the stove and what's cooking on it show behind the panel. */
-	private static final int COLOR_PANEL = 0x80101018;
+	private static final int COLOR_PANEL = 0x8014100C;
 	private static final int COLOR_TEXT = KitchenUi.TEXT;
 	private static final int COLOR_DIM = KitchenUi.DIM;
 	private static final int COLOR_DONE = KitchenUi.GOOD;

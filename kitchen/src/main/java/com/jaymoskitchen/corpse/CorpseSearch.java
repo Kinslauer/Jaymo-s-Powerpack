@@ -138,6 +138,7 @@ public final class CorpseSearch {
 			if (held >= ticks) {
 				it.remove();
 				body.openSearch(player, sneaking);
+				com.jaymoskitchen.LessonSteps.did(player, "body.search");
 			}
 		}
 	}

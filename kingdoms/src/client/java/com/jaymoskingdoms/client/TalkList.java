@@ -54,7 +54,7 @@ public final class TalkList {
 	/** Rows a page held as last drawn (for the number keys). */
 	private static int perPage = PER_PAGE;
 	/** The words and the faint words: on every look the pale ones, as they stand on the world and not on a box; a button's plate. */
-	private static final int TEXT = 0xFFFFFFFF, FAINT = 0xFFB4B4BC, CHIP_PLATE = 0x90101018;
+	private static final int TEXT = 0xFFFFFFFF, FAINT = 0xFFB4B4BC, CHIP_PLATE = 0x9014100C;
 	/** A list this new (ms since it came up or turned) takes no click. */
 	static final long SETTLE_MS = 300L;
 	/** What {@link #draw} and {@link #key} give for the More row. */

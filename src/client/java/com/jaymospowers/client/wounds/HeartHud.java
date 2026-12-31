@@ -28,6 +28,10 @@ public final class HeartHud {
         if (player == null || !player.isAlive()) {
             return;
         }
+        // (the body block holds the hearts in our HUD style: this count waits for Glance with it)
+        if (com.jaymospowers.client.hud.BodyBlock.on() && !com.jaymospowers.client.hud.Glance.held()) {
+            return;
+        }
         int hearts = HeartCrystals.getHearts(player);
         if (hearts <= 0) {
             return;

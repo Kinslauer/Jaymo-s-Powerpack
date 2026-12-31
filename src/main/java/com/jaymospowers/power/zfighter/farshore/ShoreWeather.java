@@ -28,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
  * <b>Cullet's storm.</b> The lightning there never stops, and the ground tells you first: where it's about to come down it hums and
  * sparks for {@link #WARNS} ticks. Where it hits open sand it leaves a small spire of glass, never near anything somebody built.
  * <p>
- * <b>Longbone's heart.</b> Every few minutes something far down beats, once. The ground jumps, and anyone deep in its caves is
+ * <b>Longbone's heart.</b> Every few minutes something far down beats, once. The ground jumps, a low swell runs through it ({@link ShoreSwell}), and anyone deep in its caves is
  * swept along by what comes through them.
  */
 public final class ShoreWeather {
@@ -68,9 +68,13 @@ public final class ShoreWeather {
 			}
 			ServerLevel longbone = server.getLevel(ShoreWorld.LONGBONE.level());
 			if (longbone != null && !longbone.players().isEmpty()) {
+				ShoreSwell.tick(longbone);
 				long beat = longbone.getGameTime() % BEAT;
 				if (beat == 0L || beat == 9L) {
 					beats(longbone, beat == 0L);
+				}
+				if (beat == 9L) {
+					ShoreSwell.beats(longbone);
 				}
 			}
 		});

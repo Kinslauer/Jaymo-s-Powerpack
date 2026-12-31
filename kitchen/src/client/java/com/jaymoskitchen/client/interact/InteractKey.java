@@ -595,7 +595,7 @@ public final class InteractKey {
 		graphics.fill(x, y, x + w, y + h, HudStyle.PLATE_SOFT);
 		int ty = y + PAD;
 		for (Component line : lines) {
-			graphics.text(minecraft.font, line, x + PAD, ty, 0xFFFFFFFF, true);
+			graphics.text(minecraft.font, line, x + PAD, ty, HudStyle.TEXT, true);
 			ty += LINE;
 		}
 	}

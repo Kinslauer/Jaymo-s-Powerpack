@@ -1,5 +1,6 @@
 package com.jaymospowers.client;
 
+import com.jaymospowers.client.hud.HudStyle;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.Stance;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -26,7 +27,7 @@ final class StanceHud {
 	static final int LINGER = 60, FADE = 10;
 	/** Pixels per figure unit, and the gap from the screen's edges. */
 	static final int SCALE = 2, MARGIN = 6;
-	static final int FIGURE_COLOR = 0xE6E6E6, LIT_COLOR = 0xFFD54A, DIM_COLOR = 0x50FFFFFF, BACK_COLOR = 0x60000000;
+	static final int FIGURE_COLOR = HudStyle.TEXT & 0xFFFFFF, LIT_COLOR = HudStyle.GOLD & 0xFFFFFF, DIM_COLOR = 0x50FFFFFF, BACK_COLOR = HudStyle.PLATE_SOFT;
 	/** The marker slides this share of the way to its stance each tick. */
 	static final float SLIDE = 0.25F;
 

@@ -125,7 +125,7 @@ public final class BeamClashTimingClient {
 		float centre = BeamClashTiming.centre(pass);
 		long now = minecraft.level == null ? 0L : minecraft.level.getGameTime();
 		boolean result = grade >= 0 && now - gradeAt < RESULT_TICKS;
-		graphics.fill(x - 1, y - 1, x + w + 1, y + BAR_H + 1, 0xC0000000);
+		graphics.fill(x - 1, y - 1, x + w + 1, y + BAR_H + 1, HudStyle.PLATE);
 		int goodFrom = x + Math.round(w * (centre - BeamClashTiming.GOOD_HALF)), goodTo = x + Math.round(w * (centre + BeamClashTiming.GOOD_HALF));
 		int perfectFrom = x + Math.round(w * (centre - BeamClashTiming.PERFECT_HALF)), perfectTo = x + Math.round(w * (centre + BeamClashTiming.PERFECT_HALF));
 		graphics.fill(x, y, x + w, y + BAR_H, 0xFF202028);

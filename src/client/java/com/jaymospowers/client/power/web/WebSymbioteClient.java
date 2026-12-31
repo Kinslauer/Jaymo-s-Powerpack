@@ -1,5 +1,6 @@
 package com.jaymospowers.client.power.web;
 
+import com.jaymospowers.client.hud.HudStyle;
 import com.jaymospowers.client.JaymosPowersClient;
 import com.jaymospowers.core.Fate;
 import com.jaymospowers.power.web.WebNet;
@@ -2562,7 +2563,7 @@ public final class WebSymbioteClient {
 			}
 			int bx = at[0];
 			int by = at[1] + 2;
-			graphics.fill(bx - 1, by - 1, bx + barWidth + 1, by + 4, 0xA0000000);
+			graphics.fill(bx - 1, by - 1, bx + barWidth + 1, by + 4, HudStyle.PLATE);
 			graphics.fill(bx, by, bx + Math.round(barWidth * struggleShare(player)), by + 3, 0xFFB050E0);
 			return;
 		}
@@ -2583,7 +2584,7 @@ public final class WebSymbioteClient {
 			if (at != null) {
 				int bx = at[0];
 				int by = at[1] + 2;
-				graphics.fill(bx - 1, by - 1, bx + barWidth + 1, by + 4, 0xA0000000);
+				graphics.fill(bx - 1, by - 1, bx + barWidth + 1, by + 4, HudStyle.PLATE);
 				graphics.fill(bx, by, bx + filled, by + 3, 0xFFB050E0);
 				// halfway: get past it twice and you tear yourself out of it (WebSymbiote.LOCKOUT_SURGE)
 				int half = bx + Math.round(barWidth * WebSymbiote.LOCKOUT_SURGE);

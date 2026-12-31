@@ -247,7 +247,7 @@ final class WebLineRenderer {
 				continue;
 			}
 			for (int handIndex = WebNet.MAIN; handIndex <= WebNet.OFF; handIndex++) {
-				Vec3 end = WebArms.lineEnd(minecraft, level, player, handIndex, 1.0F);
+				Vec3 end = WebArms.lineHold(minecraft, level, player, handIndex, 1.0F);
 				if (end == null || random.nextFloat() > DRIP_CHANCE) {
 					continue;
 				}
@@ -373,7 +373,25 @@ final class WebLineRenderer {
 				// (one stuck to something that moves, a whip's catch or a yank, keeps growing however fast that flies: it
 				// isn't a fresh web each time its end jumps between frames)
 				float out = WebGrowth.fraction(key, end, length, speed, WebSpentLines.onEntity(minecraft, player, handIndex));
-				end = hand.lerp(end, out);
+				// bent round corners: from its anchor to the last of them it's tight; what hangs from the hand is the rest
+				java.util.List<Vec3> bends = out < 1.0F ? java.util.List.of() : WebArms.lineBends(minecraft, player, handIndex);
+				if (bends.isEmpty()) {
+					end = hand.lerp(end, out);
+				} else {
+					for (Vec3 corner : bends) {
+						Vec3 a = corner.subtract(camera), b = end.subtract(camera);
+						WebLineShape.Shape tight = WebLineShape.straight(a, b);
+						boolean last = corner == bends.getFirst();
+						if (!dark) {
+							braid(context, level, camera, tight, a, b, width, 1.0F, nozzle, last, level.getGameTime() + partialTick, player.getId() * 31 + handIndex);
+						} else if (last) {
+							bundle(context, tight, a, b, width);
+						} else {
+							rope(context, tight, a, b, ROPE_STRANDS, ROPE_STRAND_RADIUS, ROPE_TWIST_RADIUS);
+						}
+						end = corner;
+					}
+				}
 				// how it hangs: slack sags, a fresh or just-caught line twangs, a stretched one hums and thins
 				double slack = slack(minecraft, player, handIndex, hand, end);
 				double time = level.getGameTime() + partialTick;
@@ -387,14 +405,18 @@ final class WebLineRenderer {
 				float lineWidth = width * WebLineShape.thin(-slack);
 				// a symbiote's lines are thick, living cords: most of that side's tendrils at once
 				if (dark) {
-					bundle(context, shape, from, to, lineWidth);
+					if (bends.isEmpty()) {
+						bundle(context, shape, from, to, lineWidth);
+					} else {
+						rope(context, shape, from, to, ROPE_STRANDS, ROPE_STRAND_RADIUS, ROPE_TWIST_RADIUS);
+					}
 					// and the whole arm streams into it: the suit's arm comes apart into tendrils from the shoulder down,
 					// which run out along the line and braid into it
 					if (!twoHanded && !(player == minecraft.player && minecraft.options.getCameraType().isFirstPerson())) {
 						armSheath(context, minecraft, player, handIndex, shape, from, to, time, partialTick, camera);
 					}
 				} else {
-					braid(context, level, camera, shape, from, to, width, WebLineShape.thin(-slack), nozzle, out >= 1.0F, time,
+					braid(context, level, camera, shape, from, to, width, WebLineShape.thin(-slack), nozzle, out >= 1.0F && bends.isEmpty(), time,
 						player.getId() * 31 + handIndex);
 				}
 			}
@@ -730,6 +752,12 @@ final class WebLineRenderer {
 		Float rope = player.getAttached(com.jaymospowers.power.web.WebPower.rope(handIndex));
 		if (line != null && line.kind() == com.jaymospowers.power.web.WebLine.SWING && rope != null) {
 			// measured as the swinger's game does, from about hand height
+			// (what lies round its corners is spent: end is the last of them)
+			Vec3 from = line.anchor();
+			for (Vec3 corner : player.getAttachedOrElse(com.jaymospowers.power.web.WebPower.bends(handIndex), java.util.List.<Vec3>of())) {
+				rope -= (float)from.distanceTo(corner);
+				from = corner;
+			}
 			return rope - end.distanceTo(player.getPosition(minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false)).add(0.0, 1.2, 0.0));
 		}
 		if (handIndex == WebNet.MAIN && line == null

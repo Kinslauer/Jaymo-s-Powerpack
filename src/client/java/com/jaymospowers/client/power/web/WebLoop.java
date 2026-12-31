@@ -67,8 +67,8 @@ final class WebLoop {
 		int count = 0;
 		for (WebSwing.Strand strand : strands) {
 			if (strand.attached && strand.travel <= 0) {
-				anchor = anchor.add(strand.anchor);
-				rope += strand.rope;
+				anchor = anchor.add(strand.hold());
+				rope += strand.free();
 				count++;
 			}
 		}
@@ -118,7 +118,7 @@ final class WebLoop {
 		int count = 0;
 		for (WebSwing.Strand strand : strands) {
 			if (strand.attached && strand.travel <= 0) {
-				anchor = anchor.add(strand.anchor);
+				anchor = anchor.add(strand.hold());
 				count++;
 			}
 		}

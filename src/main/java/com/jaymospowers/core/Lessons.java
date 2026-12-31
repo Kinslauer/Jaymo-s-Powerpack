@@ -31,6 +31,12 @@ public final class Lessons {
 	public static final String SHARE = "jaymos:lesson";
 	/** A {@code List<BiConsumer<ServerPlayer, String>>}: told of every step anybody does (Kingdoms' teaching house counts them). */
 	public static final String HEARD = "jaymos:lesson_heard";
+	/**
+	 * A {@code BiConsumer<LivingEntity, String>}: opens a cut on a body's part, named as {@code BodyPart} is
+	 * ({@code "right_arm"}), for Kingdoms' tale people who start out hurt (the guided first hour's carter and traveller, whose
+	 * cut you bind).
+	 */
+	public static final String CUT = "jaymos:cut";
 	private static final java.util.List<BiConsumer<ServerPlayer, String>> LISTENERS = new java.util.concurrent.CopyOnWriteArrayList<>();
 	/** The same step said again within this many ticks is one doing of it. */
 	private static final int GAP = 10;
@@ -54,6 +60,7 @@ public final class Lessons {
 		PayloadTypeRegistry.clientboundPlay().register(Did.TYPE, Did.CODEC);
 		FabricLoader.getInstance().getObjectShare().put(SHARE, (BiConsumer<ServerPlayer, String>)Lessons::did);
 		FabricLoader.getInstance().getObjectShare().put(HEARD, LISTENERS);
+		FabricLoader.getInstance().getObjectShare().put(CUT, (BiConsumer<LivingEntity, String>)Lessons::cut);
 		Dodge.onDodge((player, direction) -> did(player, "fight.dodge"));
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, dealt, taken, blocked) -> {
 			// (somebody's come at you: that's when a guard matters)
@@ -62,6 +69,15 @@ public final class Lessons {
 			}
 		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> LAST.remove(handler.player.getUUID()));
+	}
+
+	/** {@link #CUT}: a clean cut on {@code part} of {@code body}, if it has that part and bleeds. */
+	private static void cut(LivingEntity body, String part) {
+		try {
+			com.jaymospowers.core.wounds.Bleeding.open(body, com.jaymospowers.core.wounds.BodyPart.valueOf(part.toUpperCase(java.util.Locale.ROOT)), false);
+		} catch (IllegalArgumentException e) {
+			JaymosPowers.LOGGER.warn("No body part {} to cut", part);
+		}
 	}
 
 	/** {@code who} did {@code step}, or ran into what a lesson is about (its name alone). Nothing for a mob. */

@@ -807,6 +807,7 @@ public final class Seize {
 		state.phase = HOLD;
 		state.since = now;
 		HELD_FOES.add(foe.getUUID());
+		com.jaymospowers.core.Lessons.did(holder, "close.grab");
 		if (FriendThrow.willing(holder, foe)) {
 			FriendThrow.taken(foe);
 		}

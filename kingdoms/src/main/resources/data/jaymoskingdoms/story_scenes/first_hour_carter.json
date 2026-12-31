@@ -1,0 +1,77 @@
+{
+  "speaker": "story.jaymoskingdoms.first_hour.carter",
+  "color": "B89868",
+  "start": "open",
+  "marks": {
+    "cart": {
+      "ahead": 2,
+      "side": 1
+    }
+  },
+  "cast": {
+    "you": {},
+    "carter": {}
+  },
+  "nodes": {
+    "open": {
+      "play": [
+        {
+          "do": "shot",
+          "kind": "two",
+          "on": "carter",
+          "with": "you"
+        },
+        {
+          "do": "face",
+          "who": "carter",
+          "at": "you"
+        },
+        {
+          "do": "say",
+          "who": "carter",
+          "line": "story.jaymoskingdoms.first_hour.carter.thanks"
+        },
+        {
+          "do": "act",
+          "who": "carter",
+          "pose": "beckon"
+        },
+        {
+          "do": "walk",
+          "who": "carter",
+          "to": "cart"
+        },
+        {
+          "do": "walk",
+          "who": "you",
+          "to": "cart",
+          "near": 1.5,
+          "together": true
+        },
+        {
+          "do": "shot",
+          "kind": "wide",
+          "on": "you",
+          "with": "carter",
+          "after_all": true
+        },
+        {
+          "do": "act",
+          "who": "you",
+          "pose": "sit"
+        },
+        {
+          "do": "say",
+          "who": "carter",
+          "line": "story.jaymoskingdoms.first_hour.carter.off"
+        },
+        {
+          "do": "dark",
+          "ticks": 50
+        }
+      ],
+      "result": "rode",
+      "end": true
+    }
+  }
+}

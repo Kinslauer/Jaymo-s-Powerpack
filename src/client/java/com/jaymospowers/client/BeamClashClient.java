@@ -314,13 +314,13 @@ public final class BeamClashClient {
 		float time = state.age() + delta.getGameTimeDeltaPartialTick(false);
 		boolean losing = state.balance() < -0.5F;
 		int rim = losing ? pulse(0xFF5050, 0xFFFFFF, time * 0.5F) : 0xFFFFFF;
-		graphics.fill(x, y, x + PANEL_W, y + PANEL_H, HudStyle.PLATE);
+		HudStyle.plate(graphics, x, y, PANEL_W, PANEL_H);
 		graphics.outline(x, y, PANEL_W, PANEL_H, 0xC0000000 | rim);
 		// the title, and the key to mash
 		boolean ki = state.kind() == BeamClash.KIND_KI;
 		KeyMapping mapping = key(minecraft, ki ? KI_KEY_NAME : state.kind() == BeamClash.KIND_FIRE ? FIRE_KEY_NAME : cold(state.kind()) ? FROST_KEY_NAME : KEY_NAME);
 		String keyLabel = mapping == null ? (ki ? "V" : cold(state.kind()) ? "G" : "X") : mapping.getTranslatedKeyMessage().getString();
-		graphics.text(font, Component.translatable("hud.jaymospowers.beam_clash.title"), x + 3, y + 3, 0xFFFFFFFF, true);
+		graphics.text(font, Component.translatable("hud.jaymospowers.beam_clash.title"), x + 3, y + 3, HudStyle.TEXT, true);
 		Component mash = Component.translatable("hud.jaymospowers.beam_clash.mash", keyLabel);
 		int mashColor = (int)(time * 0.5F) % 2 == 0 ? 0xFFFFE070 : 0xFFFFFFFF;
 		graphics.text(font, mash, x + PANEL_W - 3 - font.width(mash), y + 3, mashColor, true);

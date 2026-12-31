@@ -1,5 +1,6 @@
 package com.jaymospowers.client.power.zfighter;
 
+import com.jaymospowers.client.hud.HudStyle;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.client.UiStyle;
 import com.jaymospowers.client.hud.HudZones;
@@ -70,7 +71,7 @@ public final class FlightClient {
 	static final int GAUGE_W = 92, GAUGE_ROW = 17, HINT_TICKS = 500;
 	/** Under this height the ground is near (blocks), and a landing slower than this is gentle (blocks a tick, as {@code PodClimb}'s). */
 	static final float LOW = 32.0F, GENTLE = 0.6F;
-	static final int GOLD = 0xFFFFD866, GREEN = 0xFF7CFC9A, POST = 0xFFB8C4D8, MAW_PULL = 0x60FF8040, MAW_BAND = 0xA0FFD866, SIGNAL = 0xFFB890FF;
+	static final int GOLD = HudStyle.GOLD, GREEN = 0xFF7CFC9A, POST = 0xFFB8C4D8, MAW_PULL = 0x60FF8040, MAW_BAND = 0xA0FFD866, SIGNAL = 0xFFB890FF;
 	/** A place is named within this share of the view's height from its middle. */
 	static final float NAMED = 0.22F;
 
@@ -281,9 +282,9 @@ public final class FlightClient {
 		gauges.add(new Gauge("fuel", state.fuel(), state.fuel() < 0.15F ? WARN : FUEL));
 		gauges(graphics, font, gauges);
 		boolean auto = (state.flags() & PodFlight.F_AUTO) != 0;
-		UiStyle.lineCentred(graphics, font, autoLine(state), w / 2, 24, w - 80, auto ? GREEN : UiStyle.DIM);
+		UiStyle.lineCentred(graphics, font, autoLine(state), w / 2, 24, w - 80, auto ? GREEN : HudStyle.DIM);
 		if (!landing) {
-			UiStyle.lineCentred(graphics, font, Component.translatable("screen.jaymospowers.pod_flight.eta", Math.max(0, state.eta() / 20)), w / 2, 14, w - 80, UiStyle.DIM);
+			UiStyle.lineCentred(graphics, font, Component.translatable("screen.jaymospowers.pod_flight.eta", Math.max(0, state.eta() / 20)), w / 2, 14, w - 80, HudStyle.DIM);
 		}
 		if (state.rel() >= 0.0F && (landing || state.rel() < LOW)) {
 			// how high over the ground, and whether you'd set down gently now
@@ -325,7 +326,7 @@ public final class FlightClient {
 		int wide = GAUGE_W / 3;
 		for (int i = 0; i < 3; i++) {
 			int x = at[0] + 1 + i * wide, halves = power >> 4 * i & 15;
-			graphics.text(font, Component.translatable("screen.jaymospowers.pod_flight.power." + POWER_NAMES[i]), x, at[1], halves > 4 ? 0xFFFFFFFF : UiStyle.DIM, true);
+			graphics.text(font, Component.translatable("screen.jaymospowers.pod_flight.power." + POWER_NAMES[i]), x, at[1], halves > 4 ? 0xFFFFFFFF : HudStyle.DIM, true);
 			for (int point = 0; point < 4; point++) {
 				int px = x + point * 7;
 				graphics.fill(px, at[1] + 11, px + 6, at[1] + 16, FRAME_DARK);
@@ -434,9 +435,9 @@ public final class FlightClient {
 		UiStyle.lineCentred(graphics, font, Component.translatable("screen.jaymospowers.zfighter_flight.to", name), w / 2, 12, w - 80, GOLD);
 		int barW = Math.min(240, w - 120);
 		UiStyle.bar(graphics, (w - barW) / 2, 24, barW, 4, s.progress(), LIT);
-		UiStyle.lineCentred(graphics, font, Component.translatable("screen.jaymospowers.pod_flight.eta", Math.max(0, s.eta() / 20)), w / 2, 31, w - 80, UiStyle.DIM);
+		UiStyle.lineCentred(graphics, font, Component.translatable("screen.jaymospowers.pod_flight.eta", Math.max(0, s.eta() / 20)), w / 2, 31, w - 80, HudStyle.DIM);
 		boolean auto = (s.flags() & PodFlight.F_AUTO) != 0;
-		UiStyle.lineCentred(graphics, font, autoLine(s), w / 2, 41, w - 80, auto ? GREEN : UiStyle.DIM);
+		UiStyle.lineCentred(graphics, font, autoLine(s), w / 2, 41, w - 80, auto ? GREEN : HudStyle.DIM);
 		if ((s.flags() & PodFlight.F_ALERT) != 0 && ticks / 6 % 2 == 0) {
 			UiStyle.lineCentred(graphics, font, Component.translatable("screen.jaymospowers.pod_flight.alert"), w / 2, 52, w - 80, WARN);
 		}
