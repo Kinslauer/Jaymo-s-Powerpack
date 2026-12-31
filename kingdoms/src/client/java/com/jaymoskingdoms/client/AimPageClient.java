@@ -13,7 +13,9 @@ import net.minecraft.network.chat.Component;
  * The life aim's page ({@link LifeAims.Page}), opened as the player lands, in place of the one-page book that used to go
  * in their pack: on a torn scrap ({@link ScrapScreen}) for a rough start, on Minecraft's own book page for a town one.
  * Either way it's headed by who they are, then the aim. It waits until no screen has been open for {@link #CLEAR_TICKS},
- * so the landing's loading screen (StoryHoldScreen) and the creator are gone and nothing opens straight over it.
+ * so the landing's loading screen (StoryHoldScreen) and the creator are gone and nothing opens straight over it, and
+ * (Andy, 2026-12-31: "it should come after any cinematic, when the player starts to move, so nothing is lost") until
+ * every opening film is over and the player has taken their first steps ({@link FirstSteps}).
  */
 public final class AimPageClient {
 	/** Ticks with no screen open before the page shows. */
@@ -45,7 +47,7 @@ public final class AimPageClient {
 			clear = 0;
 			return;
 		}
-		if (++clear < CLEAR_TICKS) {
+		if (++clear < CLEAR_TICKS || !FirstSteps.taken() || FirstSteps.filmOrStory(minecraft)) {
 			return;
 		}
 		Component heading = Component.translatable("aim.jaymoskingdoms.sheet.heading").withStyle(ChatFormatting.UNDERLINE);
