@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-31 09:29). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-31 09:45). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -18,12 +18,13 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-21 waiting for a bot, 0 being built, 0 in review: see [[Kanban]].
+20 waiting for a bot, 1 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4577 The Reef King can't be saved by a totem (Powers, 2026-12-31)
 - [ ] #4574 The server no longer stops to wait for land that isn't made yet (Kingdoms, 2026-12-31)
 - [ ] #4572 hails: middle mouse holds someone till you let them go (Powers, Kingdoms, 2026-12-31)
 - [ ] #4567 the moon loses its place while a world is falling (Powers, 2026-12-31)
@@ -83,8 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4497 Web shooters: four more shapes, each in any dye (Powers, 2026-12-30)
 - [ ] #4496 Wreaths: a mask for each suit (Powers, Kingdoms, 2026-12-30)
 - [ ] #4495 Costume Table: a long coat and a wide-brimmed hat (Powers, 2026-12-30)
-- [ ] #4494 Space: one law, with witnesses (Powers, 2026-12-30)
-- …and 1675 older ones.
+- …and 1676 older ones.
 
 ## Health
 
