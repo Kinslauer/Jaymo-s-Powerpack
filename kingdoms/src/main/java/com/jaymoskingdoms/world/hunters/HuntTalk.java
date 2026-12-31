@@ -13,7 +13,7 @@ import com.jaymoskingdoms.Quests;
 import com.jaymoskingdoms.Raids;
 import com.jaymoskingdoms.Reputation;
 import com.jaymoskingdoms.SaidLines;
-import com.jaymoskingdoms.Skills;
+import com.jaymoskingdoms.player.skills.Skills;
 import com.jaymoskingdoms.Speech;
 import java.util.ArrayList;
 import java.util.Collections;

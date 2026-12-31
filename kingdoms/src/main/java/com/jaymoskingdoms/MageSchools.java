@@ -1,8 +1,12 @@
 package com.jaymoskingdoms;
 
-import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.ClassTrees;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
 import com.jaymoskingdoms.bosses.Legendary;
 import com.jaymoskingdoms.fight.combat.Fear;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.Skills;
+import com.jaymoskingdoms.player.skills.Slept;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -236,7 +240,7 @@ public final class MageSchools {
 
 	/** Whether {@code spell} is one of these. */
 	/** Every school's spells, by id. */
-	static List<String> ids() {
+	public static List<String> ids() {
 		return SPELLS.stream().map(Spell::id).toList();
 	}
 
@@ -291,7 +295,7 @@ public final class MageSchools {
 	}
 
 	/** Why tree node {@code key} cannot be learned for want of school points (a translation key), or null. */
-	static @Nullable String blocked(Player player, String key) {
+	public static @Nullable String blocked(Player player, String key) {
 		Spell s = BY_NODE.get(key);
 		if (s == null || player.isCreative() || points(player, s.school()) >= s.index()) {
 			return null;
@@ -300,7 +304,7 @@ public final class MageSchools {
 	}
 
 	/** A rank of tree node {@code key} was just paid for: if it is a school spell, it goes on the staff's list. */
-	static void learned(ServerPlayer player, String key) {
+	public static void learned(ServerPlayer player, String key) {
 		Spell s = BY_NODE.get(key);
 		if (s == null) {
 			return;

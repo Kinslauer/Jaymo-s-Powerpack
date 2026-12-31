@@ -2,7 +2,7 @@ package com.jaymoskingdoms.client.hud;
 
 import com.jaymoskingdoms.Careers;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.Skills;
+import com.jaymoskingdoms.player.skills.Skills;
 import com.jaymoskingdoms.client.mixin.tweaks.BossHealthOverlayAccessor;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;

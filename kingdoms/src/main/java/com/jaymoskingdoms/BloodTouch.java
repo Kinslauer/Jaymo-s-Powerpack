@@ -18,7 +18,7 @@ public final class BloodTouch {
 	}
 
 	/** {@code player}'s pick on the screen, or null (another blood, or no Jaymo's Powers). */
-	static @Nullable String of(ServerPlayer player) {
+	public static @Nullable String of(ServerPlayer player) {
 		if (!net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jaymospowers")) {
 			return null;
 		}
@@ -26,7 +26,7 @@ public final class BloodTouch {
 	}
 
 	/** Does it where {@code player} looks, or says why nothing happened. */
-	static void cast(ServerPlayer player) {
+	public static void cast(ServerPlayer player) {
 		String id = of(player);
 		if (id != null && !PowersCompat.sprintMove(id.equals(EMBER) ? "com.jaymospowers.power.ember.EmberKindle"
 			: "com.jaymospowers.power.zfighter.FrostBeam", "touch", player)) {

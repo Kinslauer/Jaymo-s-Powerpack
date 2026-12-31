@@ -5,6 +5,8 @@ import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.player.faith.Blessings;
 import com.jaymoskingdoms.player.faith.Commandments;
 import com.jaymoskingdoms.player.faith.Turning;
+import com.jaymoskingdoms.player.skills.Paladins;
+import com.jaymoskingdoms.player.skills.Skills;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -792,7 +794,7 @@ public final class Theft {
 	}
 
 	/** The faction's people who see {@code player} now, nearest first (everyone, fond or not). */
-	static List<LivingEntity> witnesses(ServerLevel level, Faction f, ServerPlayer player) {
+	public static List<LivingEntity> witnesses(ServerLevel level, Faction f, ServerPlayer player) {
 		// (0.7.509) the Ash Whisperer's Smoke and Whispers: nobody bears witness
 		if (Blessings.unseen(player)) {
 			return new ArrayList<>();

@@ -173,8 +173,8 @@ people/survival: warmth, rest, healing, light
 
 story/quests: quests, boards, errands, promises
 	AskerShelter BoardScenes BoardTerms BoardWork CauseErrands Crossroads DailyTasks ErrandBooks ErrandsAfield
-	ErrandScenes FriendAsks PairedWork Promises Quest QuestBoard QuestCommands QuestFoes QuestJobs QuestMarks QuestNet QuestPast
-	Quests Rewards RumourChains Rumours
+	ErrandScenes FriendAsks PairedWork Promises Quest QuestBoard QuestCommands QuestFoes QuestJobs QuestMarks QuestNet
+	QuestPast Quests Rewards RumourChains Rumours
 
 story/tales: the Tales and their nights
 	Characters Glimpses NightPlay Shadowers Suppers Tale TaleAfter TaleBeats TaleBooks TaleCast TaleClocks
@@ -190,17 +190,6 @@ story/life: life aims, past lives, your story
 
 story/scenes: staged scenes and cutscenes
 	Echoes SceneActs SceneMood SceneRoute SceneTrack StagedScenes Staging StoryScenes
-
-player/skills: classes, their skills and points
-	Abilities ArcaneExtras ArcherGarb ArcherKit ArcherSkills ArcherWays Artificers AttributePractice BarAbilities
-	Berserker Bridges BruteRage BruteSkills CarvingStoneBlock ClassCasters Classes ClassesSeen ClassFeatures ClassForks
-	ClassPerks ClassTrees Discipline FaithExtras Feats FeatsBody FeatsFight FeatsMagic FeatsTrade FightersGarb
-	ForceSkills ForgettingOrb Fury GraveAltarBlock GraveArms GraveKnight GraveSkills HolyUpgrades KiArts Knuckles
-	Learnables Litany Monks NorthmanFurs OathGifts PactArts Paladins Paths Presence RaidingAxes RangedArts Rangers
-	Renown Rests RogueExtras RogueGambits RpgKit RpgSeriesGate SecondClass SiegeMark Sigils SkillCommands SkillRenown
-	Skills Slept SmokeScreen Sparks SpellUpgradeEffects SpellUpgrades Stats StorageEnchanting StrengthSkill
-	StrongBodies SurvivalSkill ThiefSneak Tinkerers TinkerPerks TreeLocks TreePerks WarExtras Warlocks WayOfForce
-	WeaponUpgradePerks Workshop
 
 player/magic: spells, elements, sorcery
 	Absorption Academy AirArts Arcana ArtFlights ArtKeys ArtShapes ArtSpirit AshRot Avatar AvatarArts BattleSpells

@@ -1,6 +1,8 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.money.Money;
+import com.jaymoskingdoms.player.skills.Sparks;
+import com.jaymoskingdoms.player.skills.Stats;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;

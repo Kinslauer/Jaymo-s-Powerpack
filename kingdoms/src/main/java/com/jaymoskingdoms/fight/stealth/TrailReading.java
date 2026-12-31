@@ -1,12 +1,12 @@
 package com.jaymoskingdoms.fight.stealth;
 
-import com.jaymoskingdoms.ClassForks;
-import com.jaymoskingdoms.ClassTrees;
-import com.jaymoskingdoms.Classes;
+import com.jaymoskingdoms.player.skills.ClassForks;
+import com.jaymoskingdoms.player.skills.ClassTrees;
+import com.jaymoskingdoms.player.skills.Classes;
 import com.jaymoskingdoms.FoulWater;
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.Skills;
+import com.jaymoskingdoms.player.skills.Skills;
 import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.Iterator;

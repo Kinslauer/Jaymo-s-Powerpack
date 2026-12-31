@@ -2,7 +2,7 @@ package com.jaymoskingdoms.world.hunters;
 
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.PowersCompat;
-import com.jaymoskingdoms.Rangers;
+import com.jaymoskingdoms.player.skills.Rangers;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;

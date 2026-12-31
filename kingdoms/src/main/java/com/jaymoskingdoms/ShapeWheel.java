@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.skills.Classes;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;

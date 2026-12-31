@@ -252,7 +252,7 @@ public final class SoulArts {
 
 	// ---- the key --------------------------------------------------------------------------------------------------------------
 
-	static void key(ServerPlayer player, ArtKeys.Gesture gesture) {
+	public static void key(ServerPlayer player, ArtKeys.Gesture gesture) {
 		if (!Reaper.has(player) || !(player.level() instanceof ServerLevel level)) {
 			return;
 		}

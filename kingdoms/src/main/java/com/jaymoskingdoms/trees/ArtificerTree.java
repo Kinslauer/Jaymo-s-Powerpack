@@ -1,10 +1,10 @@
 package com.jaymoskingdoms.trees;
 
-import static com.jaymoskingdoms.Classes.PlayerClass.ARTIFICER;
+import static com.jaymoskingdoms.player.skills.Classes.PlayerClass.ARTIFICER;
 
-import com.jaymoskingdoms.Artificers;
-import com.jaymoskingdoms.ClassTrees;
-import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.Artificers;
+import com.jaymoskingdoms.player.skills.ClassTrees;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
 import java.util.List;
 import java.util.Set;
 

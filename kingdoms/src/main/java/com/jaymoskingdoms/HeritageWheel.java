@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.skills.TreeLocks;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -27,7 +28,7 @@ public final class HeritageWheel {
 	public static final String KIT = "kit", SEARCH = "search", VINES = "vines", GRAB = "grab", REGROW = "regrow", CRASH = "crash",
 		WARD = "ward", ALIGHT = "alight", TAIL = "tail", ABSORB = "absorb", BUD = "bud", SWALLOW = "swallow", GRAVITAS = "all_of_it";
 	/** All of them. */
-	static final List<String> ALL = List.of(KIT, SEARCH, VINES, GRAB, REGROW, CRASH, WARD, ALIGHT, TAIL, ABSORB, BUD, SWALLOW, GRAVITAS);
+	public static final List<String> ALL = List.of(KIT, SEARCH, VINES, GRAB, REGROW, CRASH, WARD, ALIGHT, TAIL, ABSORB, BUD, SWALLOW, GRAVITAS);
 	/** How often (ticks) a player's tiles are looked at again, and sent if they changed. */
 	static final int EVERY = 20;
 
@@ -100,7 +101,7 @@ public final class HeritageWheel {
 	}
 
 	/** {@code player}'s tiles now, in order: none without a heritage. */
-	static List<String> entries(ServerPlayer player) {
+	public static List<String> entries(ServerPlayer player) {
 		List<String> out = new ArrayList<>();
 		Heritage.Kind kind = Heritage.of(player);
 		if (!player.isAlive() || player.isSpectator()) {
@@ -209,7 +210,7 @@ public final class HeritageWheel {
 	}
 
 	/** A tile picked: what the heritage key does for it, with nothing held. */
-	static void use(ServerPlayer player, String id) {
+	public static void use(ServerPlayer player, String id) {
 		if (!entries(player).contains(id)) {
 			send(player);
 			return;

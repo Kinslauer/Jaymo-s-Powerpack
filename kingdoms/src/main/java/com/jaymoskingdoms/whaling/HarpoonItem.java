@@ -45,7 +45,7 @@ public final class HarpoonItem extends Item {
 
 	@Override
 	public InteractionResult use(Level level, Player player, InteractionHand hand) {
-		if (!this.storm && !com.jaymoskingdoms.TreeLocks.check(player, com.jaymoskingdoms.TreeLocks.Lock.WHALER)) {
+		if (!this.storm && !com.jaymoskingdoms.player.skills.TreeLocks.check(player, com.jaymoskingdoms.player.skills.TreeLocks.Lock.WHALER)) {
 			// (Andy's skill-tree locks) whaling is learned: Whaler, on Survival's Trades page
 			return InteractionResult.FAIL;
 		}

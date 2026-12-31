@@ -124,7 +124,7 @@ public final class ValorFolk {
 	private ValorFolk() {
 	}
 
-	static void register() {
+	public static void register() {
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (!(entity instanceof Player) && entity instanceof LivingEntity living && Valor.has(living)) {
 				HOLDERS.add(living);

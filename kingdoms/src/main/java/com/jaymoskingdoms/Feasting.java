@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.night.werewolves.Devouring;
+import com.jaymoskingdoms.player.skills.Skills;
 import com.mojang.serialization.Codec;
 import java.util.List;
 import java.util.Map;

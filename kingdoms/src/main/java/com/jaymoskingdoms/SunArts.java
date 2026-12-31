@@ -3,6 +3,7 @@ package com.jaymoskingdoms;
 import com.jaymoskingdoms.fight.combat.HeldFast;
 import com.jaymoskingdoms.player.faith.Patron;
 import com.jaymoskingdoms.player.faith.Patrons;
+import com.jaymoskingdoms.player.skills.ClassTrees;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -269,7 +270,7 @@ public final class SunArts {
 
 	// ---- the key --------------------------------------------------------------------------------------------------------------
 
-	static void key(ServerPlayer player, ArtKeys.Gesture gesture) {
+	public static void key(ServerPlayer player, ArtKeys.Gesture gesture) {
 		if (!holds(player) || !(player.level() instanceof ServerLevel level)) {
 			if (Heritage.is(player, Heritage.Kind.DAWNBORN) || learned(player)) {
 				// theirs by blood or by learning, and refused: they are told why

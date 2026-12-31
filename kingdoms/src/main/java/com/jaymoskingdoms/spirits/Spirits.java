@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.spirits;
 
-import com.jaymoskingdoms.Classes;
+import com.jaymoskingdoms.player.skills.Classes;
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.Folk;
 import com.jaymoskingdoms.JaymosKingdoms;

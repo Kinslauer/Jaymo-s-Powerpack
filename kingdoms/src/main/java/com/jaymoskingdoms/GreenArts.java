@@ -2,6 +2,8 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.bosses.Legendary;
 import com.jaymoskingdoms.night.vampires.NightGifts;
+import com.jaymoskingdoms.player.skills.ClassTrees;
+import com.jaymoskingdoms.player.skills.Classes;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -244,7 +246,7 @@ public final class GreenArts {
 	 * One of the Wild key's arts by itself, for the skill bar ({@link BarAbilities}): {@code vine} (the key's tap), {@code drain},
 	 * {@code patch}, {@code hook} or {@code cocoon}. As on the key, only out of a shape and at one's own size.
 	 */
-	static void one(ServerPlayer player, String what) {
+	public static void one(ServerPlayer player, String what) {
 		if (!Classes.is(player, Classes.PlayerClass.DRUID) || !(player.level() instanceof ServerLevel level)) {
 			return;
 		}

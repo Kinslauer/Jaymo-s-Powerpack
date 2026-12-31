@@ -18,6 +18,6 @@ abstract class NpcStaminaMixin {
 		FightStances.aiStep((Mob) (Object) this);
 		Pondering.aiStep((Mob) (Object) this);
 		// its build: taller and broader with its Might
-		com.jaymoskingdoms.StrongBodies.aiStep((Mob) (Object) this);
+		com.jaymoskingdoms.player.skills.StrongBodies.aiStep((Mob) (Object) this);
 	}
 }

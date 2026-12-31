@@ -1,9 +1,9 @@
 package com.jaymoskingdoms.world.hunters;
 
-import com.jaymoskingdoms.ClassTrees;
+import com.jaymoskingdoms.player.skills.ClassTrees;
 import com.jaymoskingdoms.fight.combat.CombatArts;
 import com.jaymoskingdoms.Fx;
-import com.jaymoskingdoms.Rangers;
+import com.jaymoskingdoms.player.skills.Rangers;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;

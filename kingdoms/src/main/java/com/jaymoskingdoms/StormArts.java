@@ -75,7 +75,7 @@ public final class StormArts {
 	}
 
 	/** Bolt Step itself, whoever is in sight (the skill bar's, {@link BarAbilities}). Always true. */
-	static boolean step(ServerPlayer player, ServerLevel level) {
+	public static boolean step(ServerPlayer player, ServerLevel level) {
 		long now = level.getGameTime();
 		if (STEP_READY.getOrDefault(player.getUUID(), 0L) > now) {
 			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.storm.step_wait", (STEP_READY.get(player.getUUID()) - now + 19) / 20));
@@ -140,7 +140,7 @@ public final class StormArts {
 	/**
 	 * Sneak and {@code J} held for a lightning Sorcerer: the Storm Ring. Always handles the key.
 	 */
-	static boolean ring(ServerPlayer player, ServerLevel level) {
+	public static boolean ring(ServerPlayer player, ServerLevel level) {
 		if (!Knowledge.has(player, Knowledge.HIGHER_ARTS)) {
 			// (0.7.492) a higher art: Knowledge 4
 			Knowledge.refuse(player, Knowledge.HIGHER_ARTS);

@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.client.compat;
 
-import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
 import com.jaymoskingdoms.JaymosKingdoms;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;

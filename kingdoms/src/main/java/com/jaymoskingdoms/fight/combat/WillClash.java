@@ -4,7 +4,7 @@ import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.HudBars;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.PowersCompat;
-import com.jaymoskingdoms.Skills;
+import com.jaymoskingdoms.player.skills.Skills;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;

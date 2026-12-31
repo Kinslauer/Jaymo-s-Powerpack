@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.client;
 
-import com.jaymoskingdoms.GraveArms;
-import com.jaymoskingdoms.GraveKnight;
+import com.jaymoskingdoms.player.skills.GraveArms;
+import com.jaymoskingdoms.player.skills.GraveKnight;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;

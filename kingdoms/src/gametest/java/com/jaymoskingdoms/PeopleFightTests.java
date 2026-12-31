@@ -11,6 +11,7 @@ import com.jaymoskingdoms.forms.Duels;
 import com.jaymoskingdoms.forms.FriendlyBouts;
 import com.jaymoskingdoms.player.faith.Cordon;
 import com.jaymoskingdoms.player.faith.CordonFolk;
+import com.jaymoskingdoms.player.skills.Skills;
 import com.jaymoskingdoms.player.training.DrillBridge;
 import com.jaymoskingdoms.player.training.TrainingPartners;
 import java.lang.reflect.Field;

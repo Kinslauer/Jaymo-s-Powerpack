@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.skills.Classes;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;

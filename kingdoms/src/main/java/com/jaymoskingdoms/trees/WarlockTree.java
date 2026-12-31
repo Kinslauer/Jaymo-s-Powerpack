@@ -1,11 +1,11 @@
 package com.jaymoskingdoms.trees;
 
-import static com.jaymoskingdoms.Classes.PlayerClass.WARLOCK;
+import static com.jaymoskingdoms.player.skills.Classes.PlayerClass.WARLOCK;
 
-import com.jaymoskingdoms.ArcaneExtras;
-import com.jaymoskingdoms.ClassTrees;
-import com.jaymoskingdoms.Classes.PlayerClass;
-import com.jaymoskingdoms.PactArts;
+import com.jaymoskingdoms.player.skills.ArcaneExtras;
+import com.jaymoskingdoms.player.skills.ClassTrees;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.PactArts;
 import java.util.List;
 import java.util.Set;
 

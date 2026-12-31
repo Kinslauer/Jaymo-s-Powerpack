@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.fight.combat;
 
 import com.jaymoskingdoms.player.gear.Relics;
-import com.jaymoskingdoms.Skills;
+import com.jaymoskingdoms.player.skills.Skills;
 import com.jaymoskingdoms.WorldSounds;
 import com.mojang.math.Transformation;
 import java.util.ArrayList;

@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
-import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.Classes;
 import com.mojang.serialization.Codec;
 import java.util.Collections;
 import java.util.Set;
@@ -87,7 +88,7 @@ public final class DruidCat {
 	private DruidCat() {
 	}
 
-	static void register() {
+	public static void register() {
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
 			if (hand != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer sp) || !(entity instanceof Ocelot ocelot) || !ocelot.isAlive()) {
 				return InteractionResult.PASS;

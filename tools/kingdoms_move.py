@@ -263,14 +263,22 @@ def by_name(new):
 
 
 def by_path(new):
-    path = re.compile(r"(com/jaymoskingdoms/)(" + "|".join(sorted(new, key=len, reverse=True)) + r")(?=\.java\b)")
-    listed = subprocess.run(["git", "grep", "-lI", "com/jaymoskingdoms/", "--", "tools", "kingdoms/tools", "docs", ".claude", ".agents",
+    one = "(" + "|".join(sorted(new, key=len, reverse=True)) + ")"
+    path = re.compile(r"(com/jaymoskingdoms/)" + one + r"(?=\.java\b)")
+    joined = re.compile(r"(\"com\", \"jaymoskingdoms\", )\"" + one + r"(?=\.java\b)")            # os.path.join's
+    dotted = re.compile(r"(com\.jaymoskingdoms\.)" + one + r"\b")
+    listed = subprocess.run(["git", "grep", "-lIE", 'com[/.]jaymoskingdoms[/.]|"jaymoskingdoms", "', "--", "tools", "kingdoms/tools", "docs", ".claude", ".agents",
                              "*.md", "*.txt", "*LICENSE*", ":!docs/codemap", ":!changes", ":!*MODLOG.md", ":!docs/modlog"],
                             cwd=ROOT, capture_output=True, text=True).stdout.split("\n")
     changed = 0
     for f in filter(None, listed):
         was = read(ROOT / f)
         text = path.sub(lambda m: m[1] + new[m[2]][len(HOME) + 1:].replace(".", "/") + "/" + m[2], was)
+        text = joined.sub(lambda m: m[1] + "".join(f'"{part}", ' for part in new[m[2]][len(HOME) + 1:].split(".")) + '"' + m[2], text)
+        if f.endswith(".py"):
+            text = dotted.sub(lambda m: f"{new[m[2]]}.{m[2]}", text)
+            if text != was and f"package {HOME};" in text:
+                print(f"look at {f}: it writes a class for Kingdoms' first package")
         if text != was:
             write(ROOT / f, text)
             changed += 1

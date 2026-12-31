@@ -166,7 +166,7 @@ public final class KillingCleave {
 	 * Nothing else counts yet.
 	 */
 	public static boolean enraged(Player player) {
-		return KingdomsCompat.call("BruteRage", "raging", new Class<?>[] {Player.class}, 0, player) instanceof Integer ticks && ticks > 0;
+		return KingdomsCompat.call("player.skills.BruteRage", "raging", new Class<?>[] {Player.class}, 0, player) instanceof Integer ticks && ticks > 0;
 	}
 
 	/**

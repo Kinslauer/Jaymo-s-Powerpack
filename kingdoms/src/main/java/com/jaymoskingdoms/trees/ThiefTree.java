@@ -1,13 +1,13 @@
 package com.jaymoskingdoms.trees;
 
-import static com.jaymoskingdoms.Classes.PlayerClass.RANGER;
-import static com.jaymoskingdoms.Classes.PlayerClass.THIEF;
+import static com.jaymoskingdoms.player.skills.Classes.PlayerClass.RANGER;
+import static com.jaymoskingdoms.player.skills.Classes.PlayerClass.THIEF;
 
-import com.jaymoskingdoms.ClassForks;
-import com.jaymoskingdoms.ClassTrees;
+import com.jaymoskingdoms.player.skills.ClassForks;
+import com.jaymoskingdoms.player.skills.ClassTrees;
 import com.jaymoskingdoms.fight.combat.Disciplines;
-import com.jaymoskingdoms.RogueExtras;
-import com.jaymoskingdoms.Skills.Perk;
+import com.jaymoskingdoms.player.skills.RogueExtras;
+import com.jaymoskingdoms.player.skills.Skills.Perk;
 import java.util.List;
 import java.util.Set;
 
@@ -46,6 +46,6 @@ final class ThiefTree {
 		// the string, and the next blow comes quick (Jaymo's Powers' combat.SwapString reads this node; Darktide and Arsenal have it free)
 		ClassTrees.add(SWITCH, Set.of(THIEF), 1, 2, 3, 0, 2, List.of(), List.of());
 		// (Mythos c2) Smoke Screen: a smoke bomb hides only your side, and the foes in it glow for you and your party
-		ClassTrees.add(com.jaymoskingdoms.SmokeScreen.NODE, Set.of(THIEF), 1, 2, 10, 4, 2, List.of(), List.of());
+		ClassTrees.add(com.jaymoskingdoms.player.skills.SmokeScreen.NODE, Set.of(THIEF), 1, 2, 10, 4, 2, List.of(), List.of());
 	}
 }
