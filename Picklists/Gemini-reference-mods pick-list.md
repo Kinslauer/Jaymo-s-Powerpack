@@ -8,6 +8,8 @@ created: 2026-12-31
 tags: [inbox, picklist, reference-mods]
 ---
 
+**Pick on the page, not here:** https://claude.ai/artifact/NsoovfMVKMhoDNJAmQ4k6W (claude.ai, opens on a phone). This file is the source draft.
+
 # Gemini's reference mods pick-list
 
 Gemini built these five jars for 26.3 Fabric, but four of them are rebuilds of other people's mods, so their licence is the original author's, not Gemini's. **Only Puddles & Floods (MIT) can be ported.** Every other row is an idea we'd build ourselves, with our own art and sound. Left out on purpose: Ascendant's powers that copy famous characters (Gojo, Wolverine, Hulk, Iron Man, Spider-Man) or repeat ours, Feudal Chronicles' music, voices and repaint of vanilla, and Sunken Metropolis' own structure files (Structure Gel blocks, 10-19 MB a piece). Things Reason already has are listed at the end.
