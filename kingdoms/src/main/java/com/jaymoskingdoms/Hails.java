@@ -88,6 +88,8 @@ public final class Hails {
 	public static final double RANGE = 12.0;
 	/** The server allows this much more, so the two sides never disagree at the edge. */
 	static final double SLACK = 2.0;
+	/** The furthest anyone hears you, both sides ({@link #within}). */
+	public static final double EARSHOT = RANGE + SLACK;
 	/** How far (blocks) the words are seen, yours and theirs. */
 	static final double SPEECH_RANGE = 16.0;
 	/** Ticks between two things you say (and the most one held use key can say). */
@@ -418,6 +420,26 @@ public final class Hails {
 		}
 	}
 
+	/**
+	 * Server to client: what you picked for entity {@code id} wasn't said: they couldn't hear it ({@code far}), or it wasn't a
+	 * thing to say to them any more. Andy (2026-12-31): "Too often will i try to interact and it gets stuck": it went only to
+	 * the server's log, and the choices stayed away as if it had been said.
+	 */
+	public record Unsaid(int id, boolean far) implements CustomPacketPayload {
+		public static final Type<Unsaid> TYPE = new Type<>(JaymosKingdoms.id("hail_unsaid"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Unsaid> CODEC = CustomPacketPayload.codec(
+			(p, buf) -> {
+				buf.writeVarInt(p.id);
+				buf.writeBoolean(p.far);
+			},
+			buf -> new Unsaid(buf.readVarInt(), buf.readBoolean()));
+
+		@Override
+		public Type<Unsaid> type() {
+			return TYPE;
+		}
+	}
+
 	/** One's tension with one player, and what's been said between them lately. */
 	private static final class Mood {
 		/** Tension as of {@link #at}; it eases from there. */
@@ -441,6 +463,10 @@ public final class Hails {
 	private record Reply(UUID player, UUID who, Act act, long at) {
 	}
 
+	/** What a player picked too soon after their last words ({@link #SAY_TICKS}), said once they've had their moment. */
+	private record Next(int id, int act, long at) {
+	}
+
 	/** Someone → each player → their mood with them. */
 	private static final Map<UUID, Map<UUID, Mood>> MOODS = new HashMap<>();
 	/** A foe → each player → the game time the truce lasts till. */
@@ -448,8 +474,12 @@ public final class Hails {
 	private static final List<Reply> REPLIES = new ArrayList<>();
 	/** Player → when they last said something. */
 	private static final Map<UUID, Long> SAID = new HashMap<>();
+	/** Player → what they'll say next (the last thing they picked too soon). */
+	private static final Map<UUID, Next> NEXT = new HashMap<>();
 	/** Player → what they were last told they could say. */
 	private static final Map<UUID, Offer> OFFERED = new HashMap<>();
+	/** Player → whom their social lock was last looked at on, between the fifth ticks ({@link #tick}). */
+	private static final Map<UUID, UUID> LOOKED = new HashMap<>();
 	/** Someone → the players who have hailed them (so their thought bubbles show to them: ThoughtBubbles#met). */
 	private static final Map<UUID, java.util.Set<UUID>> HAILED = new HashMap<>();
 
@@ -459,11 +489,14 @@ public final class Hails {
 	static void register() {
 		PayloadTypeRegistry.serverboundPlay().register(Hail.TYPE, Hail.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Offer.TYPE, Offer.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Unsaid.TYPE, Unsaid.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Hail.TYPE, (payload, context) -> hail(context.player(), payload.id(), payload.act(), null));
 		ServerTickEvents.END_SERVER_TICK.register(Hails::tick);
 		shareSenses();
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			SAID.remove(handler.player.getUUID());
+			NEXT.remove(handler.player.getUUID());
+			LOOKED.remove(handler.player.getUUID());
 			OFFERED.remove(handler.player.getUUID());
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
@@ -472,6 +505,8 @@ public final class Hails {
 			REPLIES.clear();
 			HAILED.clear();
 			SAID.clear();
+			NEXT.clear();
+			LOOKED.clear();
 			OFFERED.clear();
 		});
 	}
@@ -612,6 +647,49 @@ public final class Hails {
 			return CaptorTalk.options(player, mob);
 		}
 		return new long[] { acts(player, who), more(player, who), last(player, who) };
+	}
+
+	/** The acts {@link #answer} hears from someone too busy to stop, before it comes to that. */
+	private static final java.util.Set<Act> HEARD_BUSY = java.util.EnumSet.of(Act.HELP, Act.THANK_HELP, Act.HELP_ME, Act.MANAGE, Act.WATCH_OUT,
+		Act.LEAVE_ME, Act.YIELD_SPARE, Act.YIELD_ROB, Act.LEARN_LETTERS, Act.BUY_MANUAL, Act.TAKE_BET, Act.ARCHERY_MATCH, Act.MOMENT_HELP,
+		Act.MOMENT_TAKE, Act.SAY_SORRY, Act.PUSH_BACK, Act.HOSTAGE_BACK, Act.HOSTAGE_PASS);
+
+	/**
+	 * {@code can} ({@link #sayable}) less what would come to nothing with {@code who} just now, for the hail's choices. Andy
+	 * (2026-12-31): "there arent applicable selections on the list". Someone too busy to stop ({@link TalkBusy#turnsAway})
+	 * answers everything with the one line, so a greeting is left to get it, and what they do hear ({@link #HEARD_BUSY}). To
+	 * one who doesn't share your tongue ({@link Languages#sharesTongue}) a thing asked is lost, so only words whose tone
+	 * carries ({@link #misheard}) and those that need no words are left. One already in it with you (a fight, chains, a tale
+	 * waiting on a word) has only what fits as it is. Only the choices shown are fewer: anything in {@code can} said all the
+	 * same (from a talk's wheel) is answered as ever.
+	 */
+	static long[] fitting(ServerPlayer player, LivingEntity who, long[] can) {
+		if (!(who instanceof Mob mob) || Downed.isDowned(player) || AnimalHails.animal(mob) || Captives.bound(mob) || Engaged.with(mob, player)
+			|| CaptorTalk.holds(player, mob) || CellTalk.talks(player, mob) || TaleBeats.awaits(player, mob)
+			|| mob.entityTags().contains(PowersCompat.WORDS_TAG)) {
+			return can;
+		}
+		boolean foe = foe(mob, player);
+		if (!foe && mob instanceof PathfinderMob pm && TalkBusy.turnsAway(pm, player)) {
+			return only(can, act -> act == Act.GREET || HEARD_BUSY.contains(act) || act.topic == Topic.TRAIN || act.topic == Topic.SIGNS);
+		}
+		if (!Languages.sharesTongue(player, mob)) {
+			return only(can, act -> !SPOKEN.contains(act) || !foe && TONED.contains(act));
+		}
+		return can;
+	}
+
+	/** {@code can} with only the acts {@code keep} says yes to. */
+	private static long[] only(long[] can, java.util.function.Predicate<Act> keep) {
+		long[] out = new long[3];
+		for (Act act : Act.values()) {
+			if (act.in(can[0], can[1], last(can)) && keep.test(act)) {
+				out[0] |= act.bit();
+				out[1] |= act.hiBit();
+				out[2] |= act.lastBit();
+			}
+		}
+		return out;
 	}
 
 	private static long wayfarers(ServerPlayer player, LivingEntity who) {
@@ -1086,19 +1164,23 @@ public final class Hails {
 		hail(player, speaker.getId(), act.ordinal(), speaker);
 	}
 
-	private static void hail(ServerPlayer player, int id, int actIndex, @Nullable Mob speaker) {
+	static void hail(ServerPlayer player, int id, int actIndex, @Nullable Mob speaker) {
 		Act act = Act.of(actIndex);
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
 		Long last = SAID.get(player.getUUID());
-		if (act == null || last != null && now - last < SAY_TICKS || player.isSpectator()) {
-			if (act != null && !player.isSpectator()) {
-				// (Andy 2026-12-12: Antagonize and Mock did nothing on the Deck) why a hail went unsaid, in the server log
-				JaymosKingdoms.LOGGER.info("Hail {} from {} to #{} ignored: too soon after the last ({} ticks)", act.key(),
-					player.getName().getString(), id, now - last);
+		if (act == null || player.isSpectator()) {
+			return;
+		}
+		if (last != null && now - last < SAY_TICKS) {
+			if (speaker == null) {
+				// (too soon after the last: it's said once that has had its moment, the newest picked if there were more. It used
+				// to come to nothing, with the choices away as if it had been said)
+				NEXT.put(player.getUUID(), new Next(id, actIndex, last + SAY_TICKS));
 			}
 			return;
 		}
+		NEXT.remove(player.getUUID());
 		// Only a server-created menu supplies a speaker. Network hails need a social lock or an active conversation.
 		LivingEntity who = speaker != null ? speaker : PowersCompat.lockFocus(player);
 		boolean locked = speaker != null || who != null && who.getId() == id && PowersCompat.lockTarget(player) == null;
@@ -1109,6 +1191,9 @@ public final class Hails {
 		long[] can = locked ? sayable(player, who) : null;
 		if (can == null || !act.in(can[0], can[1], last(can))) {
 			ignored(player, level, id, act, locked ? who : null, can);
+			if (speaker == null && ServerPlayNetworking.canSend(player, Unsaid.TYPE)) {
+				ServerPlayNetworking.send(player, new Unsaid(id, locked && can == null));
+			}
 			return;
 		}
 		SAID.put(player.getUUID(), now);
@@ -1175,7 +1260,7 @@ public final class Hails {
 	/**
 	 * (Andy 2026-12-12: Antagonize and Mock did nothing in a talk on the Deck, with nothing in the client's log) Why a hail
 	 * {@code act} to entity {@code id} went unsaid, one line in the server log: no one held or talked to, or what about the one
-	 * that kept them from hearing it, or that it isn't a thing to say to them just now. Nothing is shown in game.
+	 * that kept them from hearing it, or that it isn't a thing to say to them just now. The player gets {@link Unsaid}.
 	 */
 	private static void ignored(ServerPlayer player, ServerLevel level, int id, Act act, @Nullable LivingEntity who, long @Nullable [] can) {
 		String from = player.getName().getString();
@@ -1271,7 +1356,7 @@ public final class Hails {
 			CellTalk.answer(level, player, fellow, act);
 			return;
 		}
-		if (mob instanceof PathfinderMob pm && TalkBusy.occupied(pm, player) && !foe(mob, player)) {
+		if (mob instanceof PathfinderMob pm && !foe(mob, player) && TalkBusy.turnsAway(pm, player)) {
 			// in the middle of something that can't wait: (busy-fighting pick s3) they say so in the one line a right click
 			// gets, the foe named if it's a fight, and the hail goes no further (their talk with you is no such thing: the
 			// talk wheel's Friendly, Funny and Mean picks are said to them, TalkFirst)
@@ -1424,6 +1509,9 @@ public final class Hails {
 		Act.BRIBE_JAILER, Act.HUSH_WITNESS, Act.BRIBE_OUT, Act.PAY_FINE_FOR, Act.SPEAK_FOR, Act.BEG_PARDON_FOR, Act.HEAR_PRISONER, Act.PRESS_CULPRIT,
 		Act.ASK_NEWS, Act.PARTY_WHO, Act.PARTY_TRADE, Act.PARTY_WALK, Act.PARTY_PART, Act.RIDE_ALONG, Act.RIDE_SLEEP, Act.RIDE_LEAVE,
 		Act.UNLIT_FREE, Act.UNLIT_SELL, Act.RECRUIT_SQUAD, Act.GIVE_HAND, Act.OFFER_TRUCE, Act.ASK_BURIAL, Act.ASK_JOIN, Act.TELL_TAKEN);
+	/** Of those, the ones whose tone does something not understood ({@link #misheard}). */
+	private static final java.util.Set<Act> TONED = java.util.EnumSet.of(Act.COMPLIMENT, Act.ENCOURAGE, Act.JOKE, Act.APOLOGISE, Act.DEFUSE,
+		Act.ANTAGONIZE, Act.MOCK);
 	/** Words not understood still carry their tone: this share of what the words would have done to their tension. */
 	static final float TONE_SHARE = 0.25F;
 
@@ -1941,15 +2029,35 @@ public final class Hails {
 				answer(player.level(), player, mob, r.act);
 			}
 		}
-		if (now % 5L != 0L) {
-			return;
+		// what they picked too soon after their last words, now it's time
+		if (!NEXT.isEmpty()) {
+			for (Map.Entry<UUID, Next> e : List.copyOf(NEXT.entrySet())) {
+				ServerPlayer player = server.getPlayerList().getPlayer(e.getKey());
+				if (player == null) {
+					NEXT.remove(e.getKey());
+				} else if (e.getValue().at <= now) {
+					NEXT.remove(e.getKey());
+					hail(player, e.getValue().id, e.getValue().act, null);
+				}
+			}
 		}
-		// what each player can say to whom their social lock holds
+		// what each player can say to whom their social lock holds; somebody new at once, not up to five ticks on
+		boolean fifth = now % 5L == 0L;
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			LivingEntity who = PowersCompat.lockFocus(player);
+			if (!fifth) {
+				if (who == null) {
+					LOOKED.remove(player.getUUID());
+					continue;
+				}
+				if (who.getUUID().equals(LOOKED.put(player.getUUID(), who.getUUID()))) {
+					continue;
+				}
+			}
 			Offer offer = Offer.NONE;
 			long[] can = who != null && PowersCompat.lockTarget(player) == null ? sayable(player, who) : null;
 			if (can != null) {
+				can = fitting(player, who, can);
 				Mood m = mood(who, player, false);
 				int tension = (int)Math.max(0.0F, m == null ? KarmaMarks.lean(player, who) : level(m, who, player.level().getGameTime()));
 				// (an animal's middle of the wheel: whose it is, and how it feels about you)
@@ -1960,6 +2068,9 @@ public final class Hails {
 				OFFERED.put(player.getUUID(), offer);
 				ServerPlayNetworking.send(player, offer);
 			}
+		}
+		if (!fifth) {
+			return;
 		}
 		// those squaring up stand and face you
 		for (var e : MOODS.entrySet()) {
