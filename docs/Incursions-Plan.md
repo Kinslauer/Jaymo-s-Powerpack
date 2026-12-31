@@ -180,6 +180,10 @@ chat. No player commands; operators have `/incursion`. Reason only (Vanilla+ has
    `docs/Pangaea-Plan.md`.
    - Built: it hangs back, then rushes in (`Incursion.State#off`). Its clock (`gap`, `near`) runs steadily as before and everything the pull does goes by that; how
      far off it is, in deep space and in the sky, is the time gone to the power of 2.5: half its time gone, it has come 18% of its way.
+   - Built: the last day underneath it (Kingdoms `disasters.LastDay`): shocks from one rumble to hardly a gap, slides in the mountains, and a gale toward the other
+     world that shoves whoever stands on a crest and leaves the valleys alone (`Winds`, `WindPush#groundDrift`). Overworld only, like the disasters it uses.
+   - Built: the last ten seconds (`Scorch`, client `SkySeam`): a line of white fire from horizon to horizon, and heat that burns whoever is in the open and sets
+     what grows alight; a roof keeps it off. Then the blow comes through the ground too (`Impact#through`), late by how deep and how far you are.
    - Built: pushing is easier (`Blows#EASIER`), and broken from 90% of its time on it comes down in pieces (`Endings#comesDown`, Kingdoms `Wreckage`).
 
 - **The Unmarked (7b).** On the first two falls where they can reach a player (never the Wroth's, and never the last incursion, which nobody ends for you), about four minutes after the world shows in the sky, two women descend near somebody under the falling world or on its streets. They wear a hood and a blank silver disc. Accepting breaks that world with the ordinary consequences for the stars and anyone who helped break it. Refusal dismisses both for that fall. Striking one is no crime in a town. A blow that would leave a sister at a quarter health or less disarms her. Question her to learn the name the Gatekeeper uses, then ask townsfolk or confront him. His death scatters the order. Each visit belongs to one stretch of the falling land, including across saves and paired falls.

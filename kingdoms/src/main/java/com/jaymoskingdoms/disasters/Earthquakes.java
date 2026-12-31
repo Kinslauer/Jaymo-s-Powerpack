@@ -145,6 +145,24 @@ public final class Earthquakes {
 		return begin(level, near, magnitude, random, quiet, false);
 	}
 
+	/**
+	 * (A world falling on this one, {@link LastDay}) A shock of just {@code magnitude}: no word of it, and none of its own to follow, so nothing is left to
+	 * come once that world is gone.
+	 */
+	static void sky(ServerLevel level, Vec3 near, int magnitude, RandomSource random) {
+		begin(level, near, Magnitude.clamp(magnitude), random, true, true);
+	}
+
+	/** Whether a quake is coming or going on at (x, z). */
+	static boolean shaking(double x, double z) {
+		for (Calamity c : Calamities.SERVER) {
+			if (c.kind == Calamity.QUAKE && c.age < c.life && near(c, x, z, 1.0)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** A quake of {@code magnitude} begins near {@code near}: its prelude first, the shaking after. */
 	private static Calamity begin(ServerLevel level, Vec3 near, int magnitude, RandomSource random, boolean quiet, boolean aftershock) {
 		double a = random.nextDouble() * Math.PI * 2.0, d = random.nextDouble() * 30.0;

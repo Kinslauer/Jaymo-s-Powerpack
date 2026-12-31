@@ -375,7 +375,7 @@ final class WorldsBurst {
 	}
 
 	/** Four corners laid on the dome, turned to face the camera. */
-	private static void soft(VertexConsumer buffer, PoseStack.Pose pose, Vec3[] at, int[] colour, double shell) {
+	static void soft(VertexConsumer buffer, PoseStack.Pose pose, Vec3[] at, int[] colour, double shell) {
 		Vec3 n = at[1].subtract(at[0]).lengthSqr() < 1.0E-9 ? at[2].subtract(at[0]).cross(at[3].subtract(at[0])) : at[1].subtract(at[0]).cross(at[2].subtract(at[0]));
 		boolean front = n.dot(at[0]) < 0.0;
 		for (int i = 0; i < 4; i++) {

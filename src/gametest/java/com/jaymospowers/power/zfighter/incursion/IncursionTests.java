@@ -328,6 +328,23 @@ public final class IncursionTests {
 	}
 
 	@GameTest
+	public void theHeatComesInTheLastSecondsOnly(final GameTestHelper helper) {
+		final Incursion.State state = new Incursion.State(SpaceFlight.HOME, 0, Incursion.FAR, 0.0, 0.0F, 0.0F);
+		check(helper, !Scorch.met(state) && !Scorch.met(state.at(Incursion.PACE * 260)) && Scorch.met(state.at(Incursion.PACE * 180)) && !Scorch.met(Incursion.State.QUIET), "only in its last ten seconds should it burn");
+		check(helper, Scorch.burns(net.minecraft.world.level.block.Blocks.OAK_LEAVES.defaultBlockState()) && !Scorch.burns(net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState()), "what grows should catch, and roofs not by themselves");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aMineOnlyBuysSeconds(final GameTestHelper helper) {
+		check(helper, Impact.late(0.0, 0.0) == 0, "under a roof at the middle of it the blow should come at once");
+		check(helper, Impact.late(60.0, 0.0) > 20 && Impact.late(60.0, 0.0) < 80, "sixty blocks down should buy a few seconds, not %s ticks", Impact.late(60.0, 0.0));
+		check(helper, Impact.late(120.0, 0.0) > Impact.late(60.0, 0.0) && Impact.late(60.0, 3000.0) > Impact.late(60.0, 0.0), "deeper and farther should each buy more");
+		check(helper, Impact.late(1.0E6, 1.0E6) == Impact.LATEST, "but it should always get there");
+		helper.succeed();
+	}
+
+	@GameTest
 	public void isRememberedAfterItEnds(final GameTestHelper helper) {
 		final MinecraftServer server = helper.getLevel().getServer();
 		final java.util.UUID broke = java.util.UUID.randomUUID(), pushed = java.util.UUID.randomUUID();

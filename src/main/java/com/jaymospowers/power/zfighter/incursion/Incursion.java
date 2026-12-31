@@ -63,7 +63,7 @@ public final class Incursion {
 	public static final double FAR = 2600.0;
 	static final long TICKS = 4 * DAY;
 	/** Blocks nearer each tick. */
-	static final double PACE = FAR / TICKS;
+	public static final double PACE = FAR / TICKS;
 	/** It hangs back and then rushes in (Andy's pick, 2026-12-31): out there it has come as much of its way as its share of the time, to this. Half its time gone, it has come less than a fifth. */
 	static final double RUSH = 2.5;
 	/** It is closing in, and no longer only seen, from this near. */
