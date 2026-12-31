@@ -1,5 +1,6 @@
 package com.jaymospowers.client.power.gravity;
 
+import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.power.gravity.GravityForward;
 import com.jaymospowers.power.gravity.GravityWalk;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -31,7 +32,8 @@ public final class GravityWalkPose {
 
 	public static void extract(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
 		state.setData(KEY, null);
-		if (!(entity instanceof Player player) || player.isPassenger()) {
+		Integer surface = entity.getAttached(GravityWalk.SURFACE);
+		if ((surface == null && !(entity instanceof Player)) || entity.isPassenger()) {
 			return;
 		}
 		// your own first-person view stays upright, so does the body First-person Model draws under it (turned, it
@@ -40,20 +42,19 @@ public final class GravityWalkPose {
 		if (entity == minecraft.player && minecraft.options.getCameraType().isFirstPerson()) {
 			return;
 		}
-		Integer surface = player.getAttached(GravityWalk.SURFACE);
 		boolean wallRun = false;
 		if (surface == null) {
-			surface = player.getAttached(com.jaymospowers.power.chrono.ChronoSpeed.WALL_RUN);
+			surface = entity.getAttached(com.jaymospowers.power.chrono.ChronoSpeed.WALL_RUN);
 			wallRun = surface != null;
 		}
-		Vec3 look = player.getViewVector(partialTicks);
-		float height = player.getBbHeight();
+		Vec3 look = entity.getViewVector(partialTicks);
+		float height = entity.getBbHeight();
 		if (surface != null && surface >= 0 && surface < Direction.values().length) {
 			Direction face = Direction.from3DDataValue(surface);
 			Vec3 into = new Vec3(face.getStepX(), face.getStepY(), face.getStepZ());
 			Vec3 up = into.scale(-1.0);
 			// a wall run always faces straight up the wall
-			Vec3 front = wallRun ? new Vec3(0.0, 1.0, 0.0) : look.subtract(up.scale(look.dot(up)));
+			Vec3 front = wallRun || (!(entity instanceof Player) && face != Direction.UP) ? new Vec3(0.0, 1.0, 0.0) : look.subtract(up.scale(look.dot(up)));
 			if (front.lengthSqr() < 0.01) {
 				front = face == Direction.UP ? look.horizontal() : new Vec3(0.0, 1.0, 0.0);
 			}
@@ -61,15 +62,23 @@ public final class GravityWalkPose {
 				front = new Vec3(0.0, 0.0, 1.0);
 			}
 			// feet against the surface: the ceiling over the head, or the wall beside the body's middle
-			Vec3 feet = face == Direction.UP ? new Vec3(0.0, height, 0.0) : new Vec3(0.0, height * 0.5, 0.0).add(into.scale(player.getBbWidth() * 0.5));
+			Vec3 feet = face == Direction.UP ? new Vec3(0.0, height, 0.0) : new Vec3(0.0, height * 0.5, 0.0).add(into.scale(entity.getBbWidth() * 0.5));
 			state.setData(KEY, new Turn(up, front.normalize(), feet));
+			// Vanilla measures horizontal steps, so a purely vertical climb would freeze the knees.
+			if (!wallRun && face != Direction.UP && KingdomsCompat.dreadplate(entity)) {
+				float speed = (float) Math.abs(entity.getY() - entity.yo);
+				if (speed > 0.01F) {
+					state.walkAnimationPos = entity.tickCount + partialTicks;
+					state.walkAnimationSpeed = Math.min(1.0F, speed / (float) GravityWalk.SPEED);
+				}
+			}
 			if (wallRun) {
 				// climbing doesn't move the legs by itself (the walk animation only counts sideways movement): run
-				state.walkAnimationPos = (player.tickCount + partialTicks) * com.jaymospowers.power.chrono.ChronoSpeed.WALL_STRIDE;
+				state.walkAnimationPos = (entity.tickCount + partialTicks) * com.jaymospowers.power.chrono.ChronoSpeed.WALL_STRIDE;
 				state.walkAnimationSpeed = 1.0F;
 			}
-		} else if (player.getAttached(GravityForward.FALLING) != null) {
-			Vec3 motion = player.getDeltaMovement();
+		} else if (entity.getAttached(GravityForward.FALLING) != null) {
+			Vec3 motion = entity.getDeltaMovement();
 			Vec3 up = motion.lengthSqr() > 0.04 ? motion.normalize() : look;
 			Vec3 down = new Vec3(0.0, -1.0, 0.0);
 			Vec3 front = down.subtract(up.scale(down.dot(up)));

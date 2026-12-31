@@ -501,6 +501,19 @@ def late_parts(name, form):
             add("rarm", "cuff", (-1, 5, 0), [(5, 2, 5, -2.5, 0, -2.5, "graft")])
         return parts
 
+    # Seven-pixel links meet at a transverse pin. The renderer plants the
+    # foot independently, and uses the same shin and shoe on all four legs.
+    add("rear", "rear_thigh", (0, 0, 0), [(4, 12, 4, -2, 0, -2, "hind")])
+    pin = 6 if form < 2 else 5
+    shin = [(pin, 2, pin, -pin / 2, -1, -pin / 2, "joint"),
+            (3, 7, 3, -1.5, 0, -1.5, "hind"),
+            (1, 5, 1, -0.5, 1, 1.75, "steel")]
+    if form > 0:
+        shin.append((4, 5, 1, -2, 1, -2.25, "plate"))
+    add("shin", "knee_and_shin", (0, 0, 0), shin)
+    foot = 6 if form < 2 else 4
+    add("foot", "shoe", (0, 0, 0), [(foot, 2, foot + 1, -foot / 2, -1, -foot / 2 - 1, "plate")])
+
     if form < 2:
         # The torso is a narrow central column. The crossmembers stay full width
         # so the gaps between the ribs, shoulder pins and hip rails show daylight.
@@ -518,28 +531,16 @@ def late_parts(name, form):
                 add(arm, arm + "_cuff", (side, 5, 0), [(6, 3, 1, -3, 0, -3, "plate")])
                 add("body", arm + "_shield", (side * 2.4, 1.5, -1.4),
                     [(2, 4, 1, -1, 0, -0.5, "plate")], side * 0.24)
-        for bone in ("rleg", "lleg", "rear"):
-            direction = 1 if bone == "rear" else -1
-            boxes = [(4, 12, 4, -2, 0, -2, "hind")] if bone == "rear" else []
-            boxes.extend([(6, 2, 6, -3, 4, -3, "joint"), (6, 2, 7, -3, 10, -3.5, "plate"),
-                          (1, 10, 1, -0.5, 0, -direction * 3 - 0.5, "steel")])
-            if form == 1:
-                boxes.append((5, 4, 1, -2.5, 6, direction * 2.5 - 0.5, "plate"))
-            add(bone, bone + "_piston", (0, 0, 0), boxes)
         if form == 1:
             add("head", "visor", (0, -6, -4), [(9, 1, 2, -4.5, 0, -1, "rim")])
         return parts
 
-    # Both rear legs use this same cast, with the greave facing back.
-    add("rear", "rear_leg", (0, 0, 0), [(4, 12, 4, -2, 0, -2, "hind"),
-                                        (4, 6, 1, -2, 5, 1.8, "plate")])
     add("body", "gorget", (0, 0, 0), [(9, 2, 6, -4.5, -0.6, -3, "rim")])
     add("body", "keel", (0, 2, -2), [(4, 5, 1, -2, 0, -1, "core")])
     add("body", "reactor", (0, 1, 2), [(4, 8, 2, -2, 0, 0, "core")])
     for side, arm, leg in ((-1, "rarm", "rleg"), (1, "larm", "lleg")):
         add("head", arm + "_cheek", (side * 4, -3, -2), [(1, 4, 4, -0.5, -1.5, -2.3, "plate")], side * 0.12)
         add(arm, arm + "_fist", (side, 4, 0), [(5, 6, 5, -2.5, 0, -2.5, "plate")])
-        add(leg, leg + "_greave", (0, 5, -2), [(4, 6, 1, -2, 0, -0.8, "plate")])
         add("head", arm + "_crest", (side * 3.8, -6, 2), [(1, 6, 3, -0.5, -5, -1.5, "rim")], side * 0.22, -0.38)
         add(arm, arm + "_mantle", (side, -2, 0), [(6, 3, 6, -3, -1, -3, "plate"),
             (7, 1, 6, -3.5, -2, -3, "rim")], side * 0.29)
@@ -921,7 +922,7 @@ def build(pname, form):
     for attach, name, pivot, rot, boxes, parent in parts:
         placed = []
         for (w, h, d, x, y, z, paint) in boxes:
-            if pname == "dreadplate" and form < 2:
+            if pname == "dreadplate":
                 key = (w, h, d, paint)
                 if key not in shared:
                     shared[key] = pack.place(w, h, d)
@@ -1003,7 +1004,7 @@ def java_table(layout, tail_uv, sting_uv, form):
         boxes = ", ".join("box(%d, %d, %sF, %sF, %sF, %sF, %sF, %sF)" % (u, v, fx(x), fx(y), fx(z), fx(w), fx(h), fx(d))
                           for (u, v, w, h, d, x, y, z, paint) in placed)
         out.append('\t\t\tpart(%d, Attach.%s, "%s", %s, %sF, %sF, %sF, %sF, %sF, %sF, %s),' % (
-            form, {"head": "HEAD", "body": "BODY", "rarm": "RIGHT_ARM", "larm": "LEFT_ARM", "rleg": "RIGHT_LEG", "lleg": "LEFT_LEG", "rear": "REAR_LEG"}[attach],
+            form, {"head": "HEAD", "body": "BODY", "rarm": "RIGHT_ARM", "larm": "LEFT_ARM", "rleg": "RIGHT_LEG", "lleg": "LEFT_LEG", "rear": "REAR_LEG", "shin": "SHIN", "foot": "FOOT"}[attach],
             name, "null" if parent is None else '"%s"' % parent, fx(pivot[0]), fx(pivot[1]), fx(pivot[2]), fx(rot[0]), fx(rot[1]), fx(rot[2]), boxes))
     if tail_uv:
         out.append("\t\t\t// tail segment uv %d,%d; stinger %s" % (tail_uv[0], tail_uv[1], sting_uv))

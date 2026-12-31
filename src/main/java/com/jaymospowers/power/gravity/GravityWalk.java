@@ -1,5 +1,6 @@
 package com.jaymospowers.power.gravity;
 
+import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.Fate;
@@ -27,6 +28,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.SoundType;
@@ -79,14 +81,14 @@ public final class GravityWalk {
 	private GravityWalk() {
 	}
 
-	/** Whether this player may walk on walls: Gravity fully mastered, or past it (ascended, corrupted). */
+	/** Dreadplate grips with its feet. Gravity users need mastery, ascension or corruption. */
 	public static boolean allowed(Player player) {
-		return Powers.has(player, GravityPower.INSTANCE)
+		return KingdomsCompat.dreadplate(player) || Powers.has(player, GravityPower.INSTANCE)
 			&& (Mastery.unlocked(player) >= Mastery.ALL || Fate.isAscended(player) || Fate.isCorrupted(player));
 	}
 
 	/** Whether there's something solid against the player on side {@code face}, within {@code reach}. */
-	public static boolean surfaceAt(Level level, Player player, Direction face, double reach) {
+	public static boolean surfaceAt(Level level, LivingEntity player, Direction face, double reach) {
 		// the standing body, even while crouched (sneak is how you step on, and crouching would pull your head off a ceiling)
 		AABB box = player.getDimensions(net.minecraft.world.entity.Pose.STANDING).makeBoundingBox(player.position());
 		if (face == Direction.UP) {
@@ -117,7 +119,7 @@ public final class GravityWalk {
 		WALKING.put(player.getUUID(), side);
 		player.setAttached(SURFACE, side.get3DDataValue());
 		player.resetFallDistance();
-		if (fresh) {
+		if (fresh && !KingdomsCompat.dreadplate(player)) {
 			ServerLevel level = player.level();
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.4F, 1.9F);
 			level.sendParticles(MagicFx.VOID, player.getX(), player.getY() + 0.9, player.getZ(), 14, 0.3, 0.5, 0.3, 0.05);

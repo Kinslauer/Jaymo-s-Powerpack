@@ -44,6 +44,22 @@ public final class KingdomsCompat {
 		}
 	}
 
+	private static final class Dreadplate {
+		static final @Nullable MethodHandle GRIP = Fight.find("BioBuilt", "dreadplate", MethodType.methodType(boolean.class, Entity.class));
+	}
+
+	/** Use the synced heritage and variant, since server entity tags are unavailable to the local player. */
+	public static boolean dreadplate(Entity entity) {
+		if (Dreadplate.GRIP == null) {
+			return false;
+		}
+		try {
+			return (boolean) Dreadplate.GRIP.invokeExact(entity);
+		} catch (Throwable ignored) {
+			return false;
+		}
+	}
+
 	/** The pit or street boxer's style during a recent exchange, or -1 while relaxed. */
 	public static int recentBoxer(LivingEntity body, int linger) {
 		if (Fight.BOXER == null) {

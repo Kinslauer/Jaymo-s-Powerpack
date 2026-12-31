@@ -108,7 +108,7 @@ public final class BioForms {
 	/** (Andy's tail fighting picks, 2026-12-14) A tail move under way ({@link TailStrikeLook}), or null. */
 	static final RenderStateDataKey<float[]> STRIKE = RenderStateDataKey.create(() -> "jaymoskingdoms:bio_tail_strike");
 
-	enum Attach { HEAD, BODY, RIGHT_ARM, LEFT_ARM, RIGHT_LEG, LEFT_LEG, REAR_LEG }
+	enum Attach { HEAD, BODY, RIGHT_ARM, LEFT_ARM, RIGHT_LEG, LEFT_LEG, REAR_LEG, SHIN, FOOT }
 
 	/** One box of a part: its place on the parts sheet, its corner and size (pixels). */
 	record Box(int u, int v, float x, float y, float z, float w, float h, float d) {
@@ -249,54 +249,54 @@ public final class BioForms {
 			part(1, Attach.RIGHT_ARM, "cuff", null, -1.0F, 5.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(0, 0, -2.5F, 0.0F, -2.5F, 5.0F, 2.0F, 5.0F)),
 	};
 	private static final Part[] DREADPLATE = {
-			part(0, Attach.BODY, "yoke", null, 0.0F, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(0, 0, -5.5F, 0.0F, -0.5F, 11.0F, 1.0F, 1.0F), box(24, 0, -3.0F, 9.6F, -0.5F, 6.0F, 1.0F, 1.0F)),
-			part(0, Attach.BODY, "cell", null, 0.0F, 2.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(38, 0, -1.5F, 0.0F, -1.5F, 3.0F, 4.0F, 3.0F)),
-			part(0, Attach.BODY, "rleg_rail", null, -2.35F, 10.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(0, 7, -0.5F, 0.0F, -3.5F, 1.0F, 2.0F, 7.0F)),
-			part(0, Attach.BODY, "rarm_rib", null, -3.5F, 1.5F, 0.0F, 0.0F, 0.0F, -0.35F, box(16, 7, -0.5F, 0.0F, -0.5F, 1.0F, 6.0F, 1.0F)),
-			part(0, Attach.RIGHT_ARM, "rarm_pins", null, -1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(20, 7, -3.0F, -1.5F, -3.0F, 6.0F, 2.0F, 6.0F), box(44, 7, -2.5F, 3.0F, -2.5F, 5.0F, 1.0F, 5.0F), box(20, 7, -3.0F, 7.9F, -3.0F, 6.0F, 2.0F, 6.0F), box(0, 16, -3.5F, 0.0F, -0.5F, 1.0F, 8.0F, 1.0F)),
-			part(0, Attach.BODY, "lleg_rail", null, 2.35F, 10.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(0, 7, -0.5F, 0.0F, -3.5F, 1.0F, 2.0F, 7.0F)),
-			part(0, Attach.BODY, "larm_rib", null, 3.5F, 1.5F, 0.0F, 0.0F, 0.0F, 0.35F, box(16, 7, -0.5F, 0.0F, -0.5F, 1.0F, 6.0F, 1.0F)),
-			part(0, Attach.LEFT_ARM, "larm_pins", null, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(20, 7, -3.0F, -1.5F, -3.0F, 6.0F, 2.0F, 6.0F), box(44, 7, -2.5F, 3.0F, -2.5F, 5.0F, 1.0F, 5.0F), box(20, 7, -3.0F, 7.9F, -3.0F, 6.0F, 2.0F, 6.0F), box(0, 16, 2.5F, 0.0F, -0.5F, 1.0F, 8.0F, 1.0F)),
-			part(0, Attach.RIGHT_LEG, "rleg_piston", null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(20, 7, -3.0F, 4.0F, -3.0F, 6.0F, 2.0F, 6.0F), box(4, 16, -3.0F, 10.0F, -3.5F, 6.0F, 2.0F, 7.0F), box(30, 16, -0.5F, 0.0F, 2.5F, 1.0F, 10.0F, 1.0F)),
-			part(0, Attach.LEFT_LEG, "lleg_piston", null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(20, 7, -3.0F, 4.0F, -3.0F, 6.0F, 2.0F, 6.0F), box(4, 16, -3.0F, 10.0F, -3.5F, 6.0F, 2.0F, 7.0F), box(30, 16, -0.5F, 0.0F, 2.5F, 1.0F, 10.0F, 1.0F)),
-			part(0, Attach.REAR_LEG, "rear_piston", null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(34, 16, -2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F), box(20, 7, -3.0F, 4.0F, -3.0F, 6.0F, 2.0F, 6.0F), box(4, 16, -3.0F, 10.0F, -3.5F, 6.0F, 2.0F, 7.0F), box(30, 16, -0.5F, 0.0F, -3.5F, 1.0F, 10.0F, 1.0F)),
-			part(1, Attach.BODY, "yoke", null, 0.0F, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(0, 0, -5.5F, 0.0F, -0.5F, 11.0F, 1.0F, 1.0F), box(24, 0, -3.0F, 9.6F, -0.5F, 6.0F, 1.0F, 1.0F)),
-			part(1, Attach.BODY, "cell", null, 0.0F, 2.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(38, 0, -1.5F, 0.0F, -1.5F, 3.0F, 4.0F, 3.0F)),
-			part(1, Attach.BODY, "rleg_rail", null, -2.35F, 10.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(0, 7, -0.5F, 0.0F, -3.5F, 1.0F, 2.0F, 7.0F)),
-			part(1, Attach.BODY, "rarm_rib", null, -3.5F, 1.5F, 0.0F, 0.0F, 0.0F, -0.35F, box(16, 7, -0.5F, 0.0F, -0.5F, 1.0F, 6.0F, 1.0F)),
-			part(1, Attach.RIGHT_ARM, "rarm_pins", null, -1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(20, 7, -3.0F, -1.5F, -3.0F, 6.0F, 2.0F, 6.0F), box(44, 7, -2.5F, 3.0F, -2.5F, 5.0F, 1.0F, 5.0F), box(20, 7, -3.0F, 7.9F, -3.0F, 6.0F, 2.0F, 6.0F), box(0, 16, -3.5F, 0.0F, -0.5F, 1.0F, 8.0F, 1.0F)),
-			part(1, Attach.RIGHT_ARM, "rarm_cap", null, -1.0F, -1.5F, 0.0F, 0.0F, 0.0F, -0.18F, box(4, 16, -4.0F, -1.0F, -3.5F, 8.0F, 2.0F, 7.0F)),
-			part(1, Attach.RIGHT_ARM, "rarm_cuff", null, -1.0F, 5.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(34, 16, -3.0F, 0.0F, -3.0F, 6.0F, 3.0F, 1.0F)),
-			part(1, Attach.BODY, "rarm_shield", null, -2.4F, 1.5F, -1.4F, 0.0F, 0.0F, -0.24F, box(48, 16, -1.0F, 0.0F, -0.5F, 2.0F, 4.0F, 1.0F)),
-			part(1, Attach.BODY, "lleg_rail", null, 2.35F, 10.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(0, 7, -0.5F, 0.0F, -3.5F, 1.0F, 2.0F, 7.0F)),
-			part(1, Attach.BODY, "larm_rib", null, 3.5F, 1.5F, 0.0F, 0.0F, 0.0F, 0.35F, box(16, 7, -0.5F, 0.0F, -0.5F, 1.0F, 6.0F, 1.0F)),
-			part(1, Attach.LEFT_ARM, "larm_pins", null, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(20, 7, -3.0F, -1.5F, -3.0F, 6.0F, 2.0F, 6.0F), box(44, 7, -2.5F, 3.0F, -2.5F, 5.0F, 1.0F, 5.0F), box(20, 7, -3.0F, 7.9F, -3.0F, 6.0F, 2.0F, 6.0F), box(0, 16, 2.5F, 0.0F, -0.5F, 1.0F, 8.0F, 1.0F)),
-			part(1, Attach.LEFT_ARM, "larm_cap", null, 1.0F, -1.5F, 0.0F, 0.0F, 0.0F, 0.18F, box(4, 16, -4.0F, -1.0F, -3.5F, 8.0F, 2.0F, 7.0F)),
-			part(1, Attach.LEFT_ARM, "larm_cuff", null, 1.0F, 5.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(34, 16, -3.0F, 0.0F, -3.0F, 6.0F, 3.0F, 1.0F)),
-			part(1, Attach.BODY, "larm_shield", null, 2.4F, 1.5F, -1.4F, 0.0F, 0.0F, 0.24F, box(48, 16, -1.0F, 0.0F, -0.5F, 2.0F, 4.0F, 1.0F)),
-			part(1, Attach.RIGHT_LEG, "rleg_piston", null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(20, 7, -3.0F, 4.0F, -3.0F, 6.0F, 2.0F, 6.0F), box(0, 25, -3.0F, 10.0F, -3.5F, 6.0F, 2.0F, 7.0F), box(26, 25, -0.5F, 0.0F, 2.5F, 1.0F, 10.0F, 1.0F), box(30, 25, -2.5F, 6.0F, -3.0F, 5.0F, 4.0F, 1.0F)),
-			part(1, Attach.LEFT_LEG, "lleg_piston", null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(20, 7, -3.0F, 4.0F, -3.0F, 6.0F, 2.0F, 6.0F), box(0, 25, -3.0F, 10.0F, -3.5F, 6.0F, 2.0F, 7.0F), box(26, 25, -0.5F, 0.0F, 2.5F, 1.0F, 10.0F, 1.0F), box(30, 25, -2.5F, 6.0F, -3.0F, 5.0F, 4.0F, 1.0F)),
-			part(1, Attach.REAR_LEG, "rear_piston", null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(42, 25, -2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F), box(20, 7, -3.0F, 4.0F, -3.0F, 6.0F, 2.0F, 6.0F), box(0, 25, -3.0F, 10.0F, -3.5F, 6.0F, 2.0F, 7.0F), box(26, 25, -0.5F, 0.0F, -3.5F, 1.0F, 10.0F, 1.0F), box(30, 25, -2.5F, 6.0F, 2.0F, 5.0F, 4.0F, 1.0F)),
-			part(1, Attach.HEAD, "visor", null, 0.0F, -6.0F, -4.0F, 0.0F, 0.0F, 0.0F, box(0, 41, -4.5F, 0.0F, -1.0F, 9.0F, 1.0F, 2.0F)),
-			part(2, Attach.REAR_LEG, "rear_leg", null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(0, 0, -2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F), box(16, 0, -2.0F, 5.0F, 1.8F, 4.0F, 6.0F, 1.0F)),
-			part(2, Attach.BODY, "rarm_train", null, -2.3F, 1.0F, 4.3F, 0.34F, 0.0F, 0.13F, box(26, 0, -2.0F, 0.0F, 0.0F, 4.0F, 14.0F, 1.0F)),
-			part(2, Attach.BODY, "larm_train", null, 2.3F, 1.0F, 4.3F, 0.34F, 0.0F, -0.13F, box(36, 0, -2.0F, 0.0F, 0.0F, 4.0F, 14.0F, 1.0F)),
-			part(2, Attach.BODY, "rarm_tasset", null, -3.7F, 9.0F, 0.0F, 0.0F, 0.0F, 0.18F, box(46, 0, -0.5F, 0.0F, -2.5F, 1.0F, 8.0F, 5.0F)),
-			part(2, Attach.BODY, "larm_tasset", null, 3.7F, 9.0F, 0.0F, 0.0F, 0.0F, -0.18F, box(0, 16, -0.5F, 0.0F, -2.5F, 1.0F, 8.0F, 5.0F)),
-			part(2, Attach.RIGHT_ARM, "rarm_fist", null, -1.0F, 4.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(12, 16, -2.5F, 0.0F, -2.5F, 5.0F, 6.0F, 5.0F)),
-			part(2, Attach.LEFT_ARM, "larm_fist", null, 1.0F, 4.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(32, 16, -2.5F, 0.0F, -2.5F, 5.0F, 6.0F, 5.0F)),
-			part(2, Attach.BODY, "reactor", null, 0.0F, 1.0F, 2.0F, 0.0F, 0.0F, 0.0F, box(52, 16, -2.0F, 0.0F, 0.0F, 4.0F, 8.0F, 2.0F)),
-			part(2, Attach.HEAD, "rarm_crest", null, -3.8F, -6.0F, 2.0F, -0.38F, 0.0F, -0.22F, box(0, 29, -0.5F, -5.0F, -1.5F, 1.0F, 6.0F, 3.0F)),
-			part(2, Attach.RIGHT_ARM, "rarm_mantle", null, -1.0F, -2.0F, 0.0F, 0.0F, 0.0F, -0.29F, box(8, 29, -3.0F, -1.0F, -3.0F, 6.0F, 3.0F, 6.0F), box(32, 29, -3.5F, -2.0F, -3.0F, 7.0F, 1.0F, 6.0F)),
-			part(2, Attach.HEAD, "larm_crest", null, 3.8F, -6.0F, 2.0F, -0.38F, 0.0F, 0.22F, box(0, 38, -0.5F, -5.0F, -1.5F, 1.0F, 6.0F, 3.0F)),
-			part(2, Attach.LEFT_ARM, "larm_mantle", null, 1.0F, -2.0F, 0.0F, 0.0F, 0.0F, 0.29F, box(8, 38, -3.0F, -1.0F, -3.0F, 6.0F, 3.0F, 6.0F), box(32, 38, -3.5F, -2.0F, -3.0F, 7.0F, 1.0F, 6.0F)),
-			part(2, Attach.BODY, "gorget", null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(0, 47, -4.5F, -0.6F, -3.0F, 9.0F, 2.0F, 6.0F)),
-			part(2, Attach.HEAD, "rarm_cheek", null, -4.0F, -3.0F, -2.0F, 0.0F, 0.0F, -0.12F, box(30, 47, -0.5F, -1.5F, -2.3F, 1.0F, 4.0F, 4.0F)),
-			part(2, Attach.HEAD, "larm_cheek", null, 4.0F, -3.0F, -2.0F, 0.0F, 0.0F, 0.12F, box(40, 47, -0.5F, -1.5F, -2.3F, 1.0F, 4.0F, 4.0F)),
-			part(2, Attach.RIGHT_LEG, "rleg_greave", null, 0.0F, 5.0F, -2.0F, 0.0F, 0.0F, 0.0F, box(50, 47, -2.0F, 0.0F, -0.8F, 4.0F, 6.0F, 1.0F)),
-			part(2, Attach.LEFT_LEG, "lleg_greave", null, 0.0F, 5.0F, -2.0F, 0.0F, 0.0F, 0.0F, box(0, 55, -2.0F, 0.0F, -0.8F, 4.0F, 6.0F, 1.0F)),
-			part(2, Attach.BODY, "keel", null, 0.0F, 2.0F, -2.0F, 0.0F, 0.0F, 0.0F, box(10, 55, -2.0F, 0.0F, -1.0F, 4.0F, 5.0F, 1.0F)),
-			part(2, Attach.HEAD, "seal", null, 0.0F, -7.0F, -4.0F, 0.0F, 0.0F, 0.0F, box(20, 55, -1.0F, -2.0F, -0.7F, 2.0F, 3.0F, 1.0F)),
+			part(0, Attach.REAR_LEG, "rear_thigh", null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(0, 0, -2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F)),
+			part(0, Attach.SHIN, "knee_and_shin", null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(16, 0, -3.0F, -1.0F, -3.0F, 6.0F, 2.0F, 6.0F), box(40, 0, -1.5F, 0.0F, -1.5F, 3.0F, 7.0F, 3.0F), box(52, 0, -0.5F, 1.0F, 1.75F, 1.0F, 5.0F, 1.0F)),
+			part(0, Attach.FOOT, "shoe", null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(0, 16, -3.0F, -1.0F, -4.0F, 6.0F, 2.0F, 7.0F)),
+			part(0, Attach.BODY, "yoke", null, 0.0F, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(26, 16, -5.5F, 0.0F, -0.5F, 11.0F, 1.0F, 1.0F), box(50, 16, -3.0F, 9.6F, -0.5F, 6.0F, 1.0F, 1.0F)),
+			part(0, Attach.BODY, "cell", null, 0.0F, 2.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(0, 25, -1.5F, 0.0F, -1.5F, 3.0F, 4.0F, 3.0F)),
+			part(0, Attach.BODY, "rleg_rail", null, -2.35F, 10.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(12, 25, -0.5F, 0.0F, -3.5F, 1.0F, 2.0F, 7.0F)),
+			part(0, Attach.BODY, "rarm_rib", null, -3.5F, 1.5F, 0.0F, 0.0F, 0.0F, -0.35F, box(28, 25, -0.5F, 0.0F, -0.5F, 1.0F, 6.0F, 1.0F)),
+			part(0, Attach.RIGHT_ARM, "rarm_pins", null, -1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(16, 0, -3.0F, -1.5F, -3.0F, 6.0F, 2.0F, 6.0F), box(32, 25, -2.5F, 3.0F, -2.5F, 5.0F, 1.0F, 5.0F), box(16, 0, -3.0F, 7.9F, -3.0F, 6.0F, 2.0F, 6.0F), box(52, 25, -3.5F, 0.0F, -0.5F, 1.0F, 8.0F, 1.0F)),
+			part(0, Attach.BODY, "lleg_rail", null, 2.35F, 10.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(12, 25, -0.5F, 0.0F, -3.5F, 1.0F, 2.0F, 7.0F)),
+			part(0, Attach.BODY, "larm_rib", null, 3.5F, 1.5F, 0.0F, 0.0F, 0.0F, 0.35F, box(28, 25, -0.5F, 0.0F, -0.5F, 1.0F, 6.0F, 1.0F)),
+			part(0, Attach.LEFT_ARM, "larm_pins", null, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(16, 0, -3.0F, -1.5F, -3.0F, 6.0F, 2.0F, 6.0F), box(32, 25, -2.5F, 3.0F, -2.5F, 5.0F, 1.0F, 5.0F), box(16, 0, -3.0F, 7.9F, -3.0F, 6.0F, 2.0F, 6.0F), box(52, 25, 2.5F, 0.0F, -0.5F, 1.0F, 8.0F, 1.0F)),
+			part(1, Attach.REAR_LEG, "rear_thigh", null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(0, 0, -2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F)),
+			part(1, Attach.SHIN, "knee_and_shin", null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(16, 0, -3.0F, -1.0F, -3.0F, 6.0F, 2.0F, 6.0F), box(40, 0, -1.5F, 0.0F, -1.5F, 3.0F, 7.0F, 3.0F), box(52, 0, -0.5F, 1.0F, 1.75F, 1.0F, 5.0F, 1.0F), box(0, 16, -2.0F, 1.0F, -2.25F, 4.0F, 5.0F, 1.0F)),
+			part(1, Attach.FOOT, "shoe", null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(10, 16, -3.0F, -1.0F, -4.0F, 6.0F, 2.0F, 7.0F)),
+			part(1, Attach.BODY, "yoke", null, 0.0F, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(36, 16, -5.5F, 0.0F, -0.5F, 11.0F, 1.0F, 1.0F), box(0, 25, -3.0F, 9.6F, -0.5F, 6.0F, 1.0F, 1.0F)),
+			part(1, Attach.BODY, "cell", null, 0.0F, 2.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(14, 25, -1.5F, 0.0F, -1.5F, 3.0F, 4.0F, 3.0F)),
+			part(1, Attach.BODY, "rleg_rail", null, -2.35F, 10.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(26, 25, -0.5F, 0.0F, -3.5F, 1.0F, 2.0F, 7.0F)),
+			part(1, Attach.BODY, "rarm_rib", null, -3.5F, 1.5F, 0.0F, 0.0F, 0.0F, -0.35F, box(42, 25, -0.5F, 0.0F, -0.5F, 1.0F, 6.0F, 1.0F)),
+			part(1, Attach.RIGHT_ARM, "rarm_pins", null, -1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(16, 0, -3.0F, -1.5F, -3.0F, 6.0F, 2.0F, 6.0F), box(0, 34, -2.5F, 3.0F, -2.5F, 5.0F, 1.0F, 5.0F), box(16, 0, -3.0F, 7.9F, -3.0F, 6.0F, 2.0F, 6.0F), box(20, 34, -3.5F, 0.0F, -0.5F, 1.0F, 8.0F, 1.0F)),
+			part(1, Attach.RIGHT_ARM, "rarm_cap", null, -1.0F, -1.5F, 0.0F, 0.0F, 0.0F, -0.18F, box(24, 34, -4.0F, -1.0F, -3.5F, 8.0F, 2.0F, 7.0F)),
+			part(1, Attach.RIGHT_ARM, "rarm_cuff", null, -1.0F, 5.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(0, 43, -3.0F, 0.0F, -3.0F, 6.0F, 3.0F, 1.0F)),
+			part(1, Attach.BODY, "rarm_shield", null, -2.4F, 1.5F, -1.4F, 0.0F, 0.0F, -0.24F, box(14, 43, -1.0F, 0.0F, -0.5F, 2.0F, 4.0F, 1.0F)),
+			part(1, Attach.BODY, "lleg_rail", null, 2.35F, 10.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(26, 25, -0.5F, 0.0F, -3.5F, 1.0F, 2.0F, 7.0F)),
+			part(1, Attach.BODY, "larm_rib", null, 3.5F, 1.5F, 0.0F, 0.0F, 0.0F, 0.35F, box(42, 25, -0.5F, 0.0F, -0.5F, 1.0F, 6.0F, 1.0F)),
+			part(1, Attach.LEFT_ARM, "larm_pins", null, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(16, 0, -3.0F, -1.5F, -3.0F, 6.0F, 2.0F, 6.0F), box(0, 34, -2.5F, 3.0F, -2.5F, 5.0F, 1.0F, 5.0F), box(16, 0, -3.0F, 7.9F, -3.0F, 6.0F, 2.0F, 6.0F), box(20, 34, 2.5F, 0.0F, -0.5F, 1.0F, 8.0F, 1.0F)),
+			part(1, Attach.LEFT_ARM, "larm_cap", null, 1.0F, -1.5F, 0.0F, 0.0F, 0.0F, 0.18F, box(24, 34, -4.0F, -1.0F, -3.5F, 8.0F, 2.0F, 7.0F)),
+			part(1, Attach.LEFT_ARM, "larm_cuff", null, 1.0F, 5.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(0, 43, -3.0F, 0.0F, -3.0F, 6.0F, 3.0F, 1.0F)),
+			part(1, Attach.BODY, "larm_shield", null, 2.4F, 1.5F, -1.4F, 0.0F, 0.0F, 0.24F, box(14, 43, -1.0F, 0.0F, -0.5F, 2.0F, 4.0F, 1.0F)),
+			part(1, Attach.HEAD, "visor", null, 0.0F, -6.0F, -4.0F, 0.0F, 0.0F, 0.0F, box(20, 43, -4.5F, 0.0F, -1.0F, 9.0F, 1.0F, 2.0F)),
+			part(2, Attach.REAR_LEG, "rear_thigh", null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(0, 0, -2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F)),
+			part(2, Attach.BODY, "rarm_train", null, -2.3F, 1.0F, 4.3F, 0.34F, 0.0F, 0.13F, box(16, 0, -2.0F, 0.0F, 0.0F, 4.0F, 14.0F, 1.0F)),
+			part(2, Attach.BODY, "larm_train", null, 2.3F, 1.0F, 4.3F, 0.34F, 0.0F, -0.13F, box(16, 0, -2.0F, 0.0F, 0.0F, 4.0F, 14.0F, 1.0F)),
+			part(2, Attach.BODY, "rarm_tasset", null, -3.7F, 9.0F, 0.0F, 0.0F, 0.0F, 0.18F, box(26, 0, -0.5F, 0.0F, -2.5F, 1.0F, 8.0F, 5.0F)),
+			part(2, Attach.BODY, "larm_tasset", null, 3.7F, 9.0F, 0.0F, 0.0F, 0.0F, -0.18F, box(26, 0, -0.5F, 0.0F, -2.5F, 1.0F, 8.0F, 5.0F)),
+			part(2, Attach.RIGHT_ARM, "rarm_fist", null, -1.0F, 4.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(38, 0, -2.5F, 0.0F, -2.5F, 5.0F, 6.0F, 5.0F)),
+			part(2, Attach.LEFT_ARM, "larm_fist", null, 1.0F, 4.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(38, 0, -2.5F, 0.0F, -2.5F, 5.0F, 6.0F, 5.0F)),
+			part(2, Attach.SHIN, "knee_and_shin", null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(0, 16, -2.5F, -1.0F, -2.5F, 5.0F, 2.0F, 5.0F), box(20, 16, -1.5F, 0.0F, -1.5F, 3.0F, 7.0F, 3.0F), box(32, 16, -0.5F, 1.0F, 1.75F, 1.0F, 5.0F, 1.0F), box(36, 16, -2.0F, 1.0F, -2.25F, 4.0F, 5.0F, 1.0F)),
+			part(2, Attach.BODY, "reactor", null, 0.0F, 1.0F, 2.0F, 0.0F, 0.0F, 0.0F, box(46, 16, -2.0F, 0.0F, 0.0F, 4.0F, 8.0F, 2.0F)),
+			part(2, Attach.HEAD, "rarm_crest", null, -3.8F, -6.0F, 2.0F, -0.38F, 0.0F, -0.22F, box(0, 26, -0.5F, -5.0F, -1.5F, 1.0F, 6.0F, 3.0F)),
+			part(2, Attach.RIGHT_ARM, "rarm_mantle", null, -1.0F, -2.0F, 0.0F, 0.0F, 0.0F, -0.29F, box(8, 26, -3.0F, -1.0F, -3.0F, 6.0F, 3.0F, 6.0F), box(32, 26, -3.5F, -2.0F, -3.0F, 7.0F, 1.0F, 6.0F)),
+			part(2, Attach.HEAD, "larm_crest", null, 3.8F, -6.0F, 2.0F, -0.38F, 0.0F, 0.22F, box(0, 26, -0.5F, -5.0F, -1.5F, 1.0F, 6.0F, 3.0F)),
+			part(2, Attach.LEFT_ARM, "larm_mantle", null, 1.0F, -2.0F, 0.0F, 0.0F, 0.0F, 0.29F, box(8, 26, -3.0F, -1.0F, -3.0F, 6.0F, 3.0F, 6.0F), box(32, 26, -3.5F, -2.0F, -3.0F, 7.0F, 1.0F, 6.0F)),
+			part(2, Attach.BODY, "gorget", null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(0, 35, -4.5F, -0.6F, -3.0F, 9.0F, 2.0F, 6.0F)),
+			part(2, Attach.HEAD, "rarm_cheek", null, -4.0F, -3.0F, -2.0F, 0.0F, 0.0F, -0.12F, box(30, 35, -0.5F, -1.5F, -2.3F, 1.0F, 4.0F, 4.0F)),
+			part(2, Attach.HEAD, "larm_cheek", null, 4.0F, -3.0F, -2.0F, 0.0F, 0.0F, 0.12F, box(30, 35, -0.5F, -1.5F, -2.3F, 1.0F, 4.0F, 4.0F)),
+			part(2, Attach.FOOT, "shoe", null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(40, 35, -2.0F, -1.0F, -3.0F, 4.0F, 2.0F, 5.0F)),
+			part(2, Attach.BODY, "keel", null, 0.0F, 2.0F, -2.0F, 0.0F, 0.0F, 0.0F, box(0, 43, -2.0F, 0.0F, -1.0F, 4.0F, 5.0F, 1.0F)),
+			part(2, Attach.HEAD, "seal", null, 0.0F, -7.0F, -4.0F, 0.0F, 0.0F, 0.0F, box(10, 43, -1.0F, -2.0F, -0.7F, 2.0F, 3.0F, 1.0F)),
 	};
 	private static final Part[][] DESIGNS = {PARTS, BRASSBOUND, OPALINE, HEARTHWOVEN, DREADPLATE};
 
@@ -394,7 +394,7 @@ public final class BioForms {
 			return;
 		}
 		if (living instanceof BioBudRenderer.State bud && bud.palette == BioBuilt.DREADPLATE) {
-			frontLegs(m);
+			frontLegs(m, living);
 			return;
 		}
 		Shape shape = living.getData(KEY);
@@ -405,7 +405,7 @@ public final class BioForms {
 			return;
 		}
 		if (shape.palette() == BioBuilt.DREADPLATE) {
-			frontLegs(m);
+			frontLegs(m, living);
 			switch (shape.form()) {
 				case 0, 1 -> openFrame(m, shape.form());
 				case 2 -> width(m, 1.12F, 1.08F, 1.08F, 0.72F);
@@ -459,35 +459,71 @@ public final class BioForms {
 		model.leftLeg.zScale *= leg;
 	}
 
-	// Keep the original legs for the front pair, including equipped boots. Raise the
-	// hip one pixel so the longer, outward-angled legs still meet the ground.
-	private static final float HIP_DEPTH = 2.6F, SPLAY = 0.22F;
+	// Two equal links in the hip's local plane. The rear knees point backwards.
+	private static final float HIP_DEPTH = 2.6F, LINK = 7.0F;
 
-	private static void frontLegs(HumanoidModel<?> model) {
-		frontLeg(model.rightLeg, -1);
-		frontLeg(model.leftLeg, 1);
+	private record Step(float thigh, float shin) {}
+
+	private static Step step(float phase, float speed, int side, boolean rear) {
+		// Feet on a diagonal lift together. The other pair stays planted and pushes back.
+		int direction = rear ? 1 : -1;
+		float stride = side * direction * Mth.clamp(speed, 0, 1);
+		float lift = Math.max(0, stride * Mth.sin(phase));
+		float down = 12.0F - 2.1F * lift * lift;
+		float out = direction * 3.2F + 1.9F * stride * Mth.cos(phase);
+		float aim = (float)Math.atan2(out, down);
+		float bend = direction * (float)Math.acos(Math.min(1, Math.hypot(out, down) / (2 * LINK)));
+		return new Step(aim + bend, aim - bend);
 	}
 
-	private static void frontLeg(ModelPart leg, int side) {
+	private static void frontLegs(HumanoidModel<?> model, HumanoidRenderState state) {
+		frontLeg(model.rightLeg, -1, state);
+		frontLeg(model.leftLeg, 1, state);
+	}
+
+	private static void frontLeg(ModelPart leg, int side, HumanoidRenderState state) {
 		leg.x += side * 0.35F;
 		leg.y -= 1.0F;
 		leg.z -= HIP_DEPTH;
-		leg.yScale *= 1.10F;
+		leg.yScale *= LINK / 12.0F;
 		leg.zRot -= side * 0.085F;
-		leg.xRot = Mth.clamp(leg.xRot * 0.18F, -SPLAY, SPLAY) - SPLAY;
+		leg.xRot = step(state.walkAnimationPos * 0.6662F, state.walkAnimationSpeed, side, false).thigh();
 	}
 
-	/** The rear foot moves with the opposite front foot, using the same baked armour on both sides. */
-	private static void rearLeg(PoseStack stack, SubmitNodeCollector collector, int light, Identifier skin, ModelPart cast,
-		ModelPart front, ModelPart diagonal) {
-		if (!front.visible) {
+	/** Keep the existing player legs as thighs. Each knee, shin and shoe follows its own hip. */
+	private static void leg(PoseStack stack, SubmitNodeCollector collector, int light, Identifier skin, Map<Attach, ModelPart> parts,
+		ModelPart hip, int side, boolean rear, float phase, float speed) {
+		if (!hip.visible) {
 			return;
 		}
+		Step step = step(phase, speed, side, rear);
+		float thigh = rear ? step.thigh() : hip.xRot;
 		stack.pushPose();
-		stack.translate(front.x / 16.0F, front.y / 16.0F, (front.z + 2 * HIP_DEPTH) / 16.0F);
-		stack.rotate(new org.joml.Quaternionf().rotationZYX(front.zRot, front.yRot, diagonal.xRot + 2 * SPLAY));
-		stack.scale(front.xScale, front.yScale, front.zScale);
-		collector.order(1).submitModelPart(cast, stack, RenderTypes.entityCutout(skin), light, OverlayTexture.NO_OVERLAY, null, -1);
+		stack.translate(hip.x / 16, hip.y / 16, (hip.z + (rear ? 2 * HIP_DEPTH : 0)) / 16);
+		stack.rotate(new org.joml.Quaternionf().rotationZYX(hip.zRot, hip.yRot, thigh));
+		if (rear) {
+			stack.pushPose();
+			stack.scale(hip.xScale, hip.yScale, hip.zScale);
+			collector.order(1).submitModelPart(parts.get(Attach.REAR_LEG), stack, RenderTypes.entityCutout(skin), light, OverlayTexture.NO_OVERLAY, null, -1);
+			stack.popPose();
+		}
+		stack.translate(0, LINK / 16, 0);
+		stack.rotate(new org.joml.Quaternionf().rotationX(step.shin() - thigh));
+		stack.pushPose();
+		if (rear) {
+			stack.rotate(new org.joml.Quaternionf().rotationY((float)Math.PI));
+		}
+		stack.scale(hip.xScale, 1, hip.zScale);
+		collector.order(1).submitModelPart(parts.get(Attach.SHIN), stack, RenderTypes.entityCutout(skin), light, OverlayTexture.NO_OVERLAY, null, -1);
+		stack.popPose();
+		stack.translate(0, LINK / 16, 0);
+		// Counter-rotate the ankle to plant the flat sole against the walking surface.
+		stack.rotate(new org.joml.Quaternionf().rotationX(-step.shin()).rotateY(-hip.yRot).rotateZ(-hip.zRot));
+		if (rear) {
+			stack.rotate(new org.joml.Quaternionf().rotationY((float)Math.PI));
+		}
+		stack.scale(hip.xScale, 1, hip.zScale);
+		collector.order(1).submitModelPart(parts.get(Attach.FOOT), stack, RenderTypes.entityCutout(skin), light, OverlayTexture.NO_OVERLAY, null, -1);
 		stack.popPose();
 	}
 
@@ -528,7 +564,7 @@ public final class BioForms {
 			collector.order(2).submitModel(glowing, state, poseStack, RenderTypes.eyes(texture(palette, form + "_glow")), light,
 				OverlayTexture.NO_OVERLAY, -1, null, state.outlineColor);
 		}
-		parts(poseStack, collector, light, marks, form, palette, headCovered, bodyCovered);
+		parts(poseStack, collector, light, marks, form, palette, headCovered, bodyCovered, state);
 		Tail tail = DESIGN_TAILS[palette][form];
 		if (tail != null && !shape.absorbing() && !bodyCovered && marks.body.visible) {
 			tail(poseStack, collector, light, marks.body, form, palette, tail, state.ageInTicks, state.getData(STRIKE));
@@ -542,7 +578,7 @@ public final class BioForms {
 	 */
 	static void villagerForm(PoseStack poseStack, SubmitNodeCollector collector, int light, HumanoidModel<?> model, int form, int palette, float age) {
 		form = Math.clamp(form, 0, TAILS.length - 1);
-		parts(poseStack, collector, light, model, form, palette, false, false);
+		parts(poseStack, collector, light, model, form, palette, false, false, null);
 		if (model.body.visible && DESIGN_TAILS[palette][form] != null) {
 			tail(poseStack, collector, light, model.body, form, palette, DESIGN_TAILS[palette][form], age, null);
 		}
@@ -550,7 +586,7 @@ public final class BioForms {
 
 	/** The form's parts on {@code model}'s bones (a bud's too). */
 	static void parts(PoseStack poseStack, SubmitNodeCollector collector, int light, HumanoidModel<?> model, int form, int palette, boolean headCovered,
-		boolean bodyCovered) {
+		boolean bodyCovered, @Nullable HumanoidRenderState state) {
 		if (palette == BioBuilt.HEARTHWOVEN && form == 2) {
 			return;
 		}
@@ -558,10 +594,17 @@ public final class BioForms {
 		Identifier skin = texture(palette, form + "_parts"), glow = texture(palette, form + "_parts_glow");
 		for (Map.Entry<Attach, ModelPart> entry : baked.entrySet()) {
 			Attach attach = entry.getKey();
+			if (attach == Attach.SHIN || attach == Attach.FOOT) {
+				continue;
+			}
 			if (attach == Attach.REAR_LEG) {
 				if (!bodyCovered) {
-					rearLeg(poseStack, collector, light, skin, entry.getValue(), model.rightLeg, model.leftLeg);
-					rearLeg(poseStack, collector, light, skin, entry.getValue(), model.leftLeg, model.rightLeg);
+					float phase = state == null ? 0 : state.walkAnimationPos * 0.6662F;
+					float speed = state == null ? 0 : state.walkAnimationSpeed;
+					leg(poseStack, collector, light, skin, baked, model.rightLeg, -1, false, phase, speed);
+					leg(poseStack, collector, light, skin, baked, model.leftLeg, 1, false, phase, speed);
+					leg(poseStack, collector, light, skin, baked, model.rightLeg, -1, true, phase, speed);
+					leg(poseStack, collector, light, skin, baked, model.leftLeg, 1, true, phase, speed);
 				}
 				continue;
 			}
@@ -592,7 +635,7 @@ public final class BioForms {
 			case LEFT_ARM -> model.leftArm;
 			case RIGHT_LEG -> model.rightLeg;
 			case LEFT_LEG -> model.leftLeg;
-			case REAR_LEG -> throw new IllegalArgumentException("Rear legs use both front legs");
+			case REAR_LEG, SHIN, FOOT -> throw new IllegalArgumentException("Articulated legs use their own pivots");
 		};
 	}
 

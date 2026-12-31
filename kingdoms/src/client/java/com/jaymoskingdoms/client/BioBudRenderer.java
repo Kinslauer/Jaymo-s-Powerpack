@@ -81,7 +81,7 @@ final class BioBudRenderer extends HumanoidMobRenderer<BioBud, BioBudRenderer.St
 			}
 			collector.order(2).submitModel(model, state, poseStack, RenderTypes.eyes(BioForms.texture(state.palette, FORM + "_glow")), lightCoords,
 				OverlayTexture.NO_OVERLAY, -1, null, state.outlineColor);
-			BioForms.parts(poseStack, collector, lightCoords, model, FORM, state.palette, false, false);
+			BioForms.parts(poseStack, collector, lightCoords, model, FORM, state.palette, false, false, state);
 		}
 	}
 

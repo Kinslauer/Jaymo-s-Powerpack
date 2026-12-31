@@ -190,6 +190,12 @@ public final class BioBuilt {
 	// Saved in corpse tags. Keep the old palette indices stable.
 	public static final int HEARTHWOVEN = 3, DREADPLATE = 4, PALETTE_COUNT = 5;
 
+	/** Powers asks on both sides before letting the four legs grip a wall or ceiling. */
+	public static boolean dreadplate(net.minecraft.world.entity.Entity entity) {
+		return HeritageVariants.Variant.DREADPLATE.key().equals(entity.getAttached(HeritageVariants.VARIANT))
+			&& Heritage.Kind.BIOBUILT.key().equals(entity.getAttached(Heritage.HERITAGE));
+	}
+
 	public static int palette(net.minecraft.world.entity.Entity entity) {
 		return switch (HeritageVariants.of(entity)) {
 			case BRASSBOUND -> 1;
