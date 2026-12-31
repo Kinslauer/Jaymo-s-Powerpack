@@ -1687,3 +1687,5 @@ Start with a complete beach town. All picks accepted except compulsory druid tea
 - 2026-12-31 (Andy, blood): asked "Can blood puddle the same way?" as the rain puddles; planned with them.
 - 2026-12-31 (Andy, Arsenal) The End portal pattern marks the strongest Arsenal forms. Infernal precedes Void, then Convergence with the End starfield through wings, armor, limbs and chest.
 - 2026-12-31 (Andy, Mohknee dragon): the long dragon flies "in harmony with the phoenix and worshipped by many on mohknee. Killing it gets you exiled."
+- 2026-12-31 (Andy, Black Reef) The Reef King's personal name is Xanu. Reef King remains his title.
+- 2026-12-31 (Andy, Arsenal) Void and Infernal each have two smaller wings. Convergence has six larger wings and a crown wreathed in void fire. The wings fold close to the body outside flight.
