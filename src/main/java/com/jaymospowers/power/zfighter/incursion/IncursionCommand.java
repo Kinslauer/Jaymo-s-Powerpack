@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
 
 /**
  * An operator's {@code /incursion}, for testing: {@code start <world> [living|dead]}, {@code near <percent> [world]} (how much of its
- * time has gone; 100 brings it down; the soonest if no world is named), {@code stop [world]} (or all of them), {@code push} and {@code break} (it's beaten that way, now), {@code restore} (the worlds that were lost), {@code charge} (one of a
+ * time has gone; 100 brings it down; the soonest if no world is named), {@code stop [world]} (or all of them), {@code seconds} (the soonest has fifteen seconds left), {@code push} and {@code break} (it's beaten that way, now), {@code restore} (the worlds that were lost), {@code charge} (one of a
  * living world's champions comes for the gun near you), {@code survivor} (one who got out of a broken world comes for you) and {@code status}.
  */
 final class IncursionCommand {
@@ -54,6 +54,15 @@ final class IncursionCommand {
 				return status(c.getSource());
 			})).executes(c -> {
 				Incursion.end(c.getSource().getServer());
+				return status(c.getSource());
+			}))
+			.then(Commands.literal("seconds").executes(c -> {
+				Incursion.State s = Incursion.state(c.getSource().getServer());
+				if (!s.on()) {
+					c.getSource().sendFailure(Component.literal("Nothing is falling."));
+					return 0;
+				}
+				Incursion.set(c.getSource().getServer(), s.at(Incursion.PACE * (Scorch.LASTS + 100)));
 				return status(c.getSource());
 			}))
 			.then(Commands.literal("push").executes(c -> beaten(c.getSource(), false)))
