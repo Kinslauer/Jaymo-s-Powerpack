@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-31 11:00
+updated: 2026-12-31 11:13
 ---
 # Open PRs
 
-18 open, as of 2026-12-31 11:00. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+18 open, as of 2026-12-31 11:13. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4519](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4519) Hermits, stargazers, star-readers and observatories know something of the falling worlds (draft)
@@ -93,7 +93,7 @@ Andy merges only on "merge", one at a time.
 
 ## [#4580](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4580) Guns no longer crash the game beside Hold My Items (draft)
 - **Branch:** `claude/guns-with-hold-my-items` · **Updated:** 2026-12-31 (today)
-- **Checks:** ⏳ 1 of 9 running
+- **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
 ## Work with no PR
