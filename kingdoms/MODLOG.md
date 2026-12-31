@@ -32852,3 +32852,10 @@ Andy's Pangaea picks, 2026-12-31, while a world falls on the Overworld.
 ## 0.28.10 (2026-12-31): Your hands hold guns and tools again in first person (#4581)
 
 - **Fixed**: with a villager look and First-person Model installed, guns, muskets and rods floated in first person with no hand or arm. Your own arm, skin and sleeve hold them now. (`McaVanillaHandMixin`, `McaFirstPersonArmsMixin`.)
+
+## 0.28.11 (2026-12-31): the class screen no longer crashes with no class picked (#4579)
+
+- **Class screen**: opening it before you had picked a class (a heritage but no class yet) could crash the game, and again
+  every time you joined, since it opens by itself then. The list of classes was asked where "nothing" stands in it, which
+  Java's fixed lists answer with a crash. It now opens with nothing marked (`ClassScreen.rowOf`).
+- Built; not played.
