@@ -219,7 +219,7 @@ public class DemonLord extends Monster {
 	void visits() {
 		this.guest = true;
 		setNoAi(true);
-		setInvulnerable(true);
+		setPermanentlyInvulnerable(true);
 		setState(FIGHT);
 	}
 
