@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
 
 /**
  * An operator's {@code /incursion}, for testing: {@code start <world> [living|dead]}, {@code near <percent> [world]} (how much of its
- * way it has come; 100 brings it down; the soonest if no world is named), {@code stop [world]} (or all of them), {@code restore} (the worlds that were lost), {@code charge} (one of a
+ * way it has come; 100 brings it down; the soonest if no world is named), {@code stop [world]} (or all of them), {@code push} and {@code break} (it's beaten that way, now), {@code restore} (the worlds that were lost), {@code charge} (one of a
  * living world's champions comes for the gun near you), {@code survivor} (one who got out of a broken world comes for you) and {@code status}.
  */
 final class IncursionCommand {
@@ -56,6 +56,8 @@ final class IncursionCommand {
 				Incursion.end(c.getSource().getServer());
 				return status(c.getSource());
 			}))
+			.then(Commands.literal("push").executes(c -> beaten(c.getSource(), false)))
+			.then(Commands.literal("break").executes(c -> beaten(c.getSource(), true)))
 			.then(Commands.literal("land").executes(c -> {
 				if (!Landing.drop(c.getSource().getPlayerOrException(), Incursion.state(c.getSource().getServer()))) {
 					c.getSource().sendFailure(Component.literal("Nothing is falling."));
@@ -124,6 +126,21 @@ final class IncursionCommand {
 		}
 		Incursion.set(source.getServer(), s.at(gap));
 		return status(source);
+	}
+
+	/** The soonest is pushed away, or broken, as if somebody had just done the last of it; so what comes after can be looked at (broken from 90 on, it comes down in pieces). */
+	private static int beaten(CommandSourceStack source, boolean breaks) {
+		Incursion.State s = Incursion.state(source.getServer());
+		if (!s.on()) {
+			source.sendFailure(Component.literal("Nothing is falling."));
+			return 0;
+		}
+		if (breaks) {
+			Endings.broken(source.getServer(), s.fought(s.pushed(), 1.0F));
+		} else {
+			Endings.pushedAway(source.getServer(), s.fought(1.0F, s.cracked()));
+		}
+		return 1;
 	}
 
 	/** How often they come now, how long till the next, and how many worlds' stars are out. */

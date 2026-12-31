@@ -94,7 +94,7 @@ public final class FallingWorldClient {
 
 	static void init() {
 		ClientPlayNetworking.registerGlobalReceiver(Incursion.Sync.TYPE, (payload, ctx) -> Incursion.seen(payload.states(), payload.lost(), payload.out()));
-		ClientPlayNetworking.registerGlobalReceiver(PangaeaSky.Over.TYPE, (payload, ctx) -> PangaeaSky.seen(payload.world()));
+		ClientPlayNetworking.registerGlobalReceiver(PangaeaSky.Over.TYPE, (payload, ctx) -> PangaeaSky.seen(payload));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> PangaeaSky.forget());
 		ClientPlayNetworking.registerGlobalReceiver(Endings.Over.TYPE, (payload, ctx) -> {
 			over = Stream.concat(Stream.of(new Seen(payload.state(), 0, payload.broken())), over.stream()).toList();

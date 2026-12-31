@@ -136,6 +136,7 @@ public final class Disasters {
 		ServerTickEvents.END_SERVER_TICK.register(StormHorns::tick);
 		ServerTickEvents.END_SERVER_TICK.register(Shockwaves::tick);
 		ServerTickEvents.END_SERVER_TICK.register(Bolides::tick);
+		ServerTickEvents.END_SERVER_TICK.register(Wreckage::tick);
 		ServerTickEvents.END_SERVER_TICK.register(Doomsday::tick);
 		ServerTickEvents.END_SERVER_TICK.register(HighGround::tick);
 		ServerTickEvents.END_SERVER_TICK.register(RedSky::tick);
@@ -152,6 +153,7 @@ public final class Disasters {
 			Hurricanes.clear();
 			Avalanches.clear();
 			Bolides.clear();
+			Wreckage.clear();
 			Earthquakes.clearWork();
 			StormHorns.clear();
 			Shockwaves.clear();
@@ -222,6 +224,7 @@ public final class Disasters {
 				Hurricanes.clear();
 				Avalanches.clear();
 				Bolides.clear();
+				Wreckage.clear();
 				Snowfall.force(c.getSource().getServer(), Snowfall.NONE, 0);
 				c.getSource().sendSuccess(() -> Component.translatable("disaster.jaymoskingdoms.cleared"), true);
 				return 1;
