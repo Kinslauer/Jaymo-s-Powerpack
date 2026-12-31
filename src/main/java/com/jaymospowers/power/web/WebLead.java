@@ -159,6 +159,7 @@ public final class WebLead {
 		}
 		target.resetFallDistance();
 		JUGGLED.put(target, new Juggle(player.getUUID(), now, now + JUGGLE_WINDOW, 0));
+		com.jaymospowers.fight.AirFight.markLaunched(player, target);
 		WebPower.pose(player, WebPose.WEB_YANK_UP, player.getRandom().nextBoolean() ? 1 : -1);
 		WebPower.showLine(player, new WebLine(WebLine.YANK, target.getBoundingBox().getCenter(), target.getId()), 12);
 		Vec3 at = target.getBoundingBox().getCenter();
@@ -200,6 +201,7 @@ public final class WebLead {
 		}
 		target.resetFallDistance();
 		JUGGLED.put(target, new Juggle(player.getUUID(), now + ticks, now + ticks + JUGGLE_WINDOW, 0));
+		com.jaymospowers.fight.AirFight.markLaunched(player, target);
 		WebPower.showLine(player, new WebLine(WebLine.YANK, target.getBoundingBox().getCenter(), target.getId()), 12);
 		level.sendParticles(ParticleTypes.CLOUD, target.getX(), target.getY() + 0.1, target.getZ(), 6, 0.3, 0.05, 0.3, 0.03);
 		return true;
