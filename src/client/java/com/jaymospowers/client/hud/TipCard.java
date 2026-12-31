@@ -34,15 +34,18 @@ import org.jspecify.annotations.Nullable;
 public final class TipCard {
 	/** The card: its width, the space inside its edge, and how far it sits from the screen's corner. */
 	static final int WIDTH = 160, PAD = 6, MARGIN = 4;
-	/** How long a card stays (ms) and how long it takes to fade in and out. */
-	static final long STAY_MS = 9000L, FADE_MS = 300L;
+	/** How long a card stays (ms), how long it takes to fade in and out (the kit's), and how long one may wait before it's dropped. */
+	static final long STAY_MS = 9000L, FADE_MS = HudStyle.FADE_MS, WAIT_MS = 60_000L;
 	/** The chime: vanilla's toast, pitched low and kept quiet (as the experience meter's). */
 	static final float CHIME_PITCH = 0.7F, CHIME_VOLUME = 0.5F;
 	static final int QUEUE_MAX = 6;
 	/** The setting that turns tip cards off, in {@code config/jaymospowers-client.properties}. */
 	static final String OFF = "tips.off";
 
-	private record Card(Component title, Component text) {
+	private record Card(Component title, Component text, long since) {
+		Card(Component title, Component text) {
+			this(title, text, Util.getMillis());
+		}
 	}
 
 	private static final Deque<Card> WAITING = new ArrayDeque<>();
@@ -158,9 +161,11 @@ public final class TipCard {
 			showing = null;
 			return;
 		}
-		if (LookSwitch.quiet()) {
+		if (LookSwitch.quiet() || MessageLine.fighting()) {
+			// (quiet in a fight, Andy's pick v2: a card waits, or the one up pauses, until 5 s after the last blow)
 			return;
 		}
+		WAITING.removeIf(card -> now - card.since() > WAIT_MS);
 		if (showing == null) {
 			showing = WAITING.poll();
 			if (showing == null) {
@@ -184,9 +189,9 @@ public final class TipCard {
 		Font font = minecraft.font;
 		List<FormattedCharSequence> lines = font.split(showing.text(), WIDTH - 2 * PAD);
 		int h = PAD + 10 + lines.size() * 9 + PAD - 1;
-		int x = graphics.guiWidth() - WIDTH - MARGIN, y = MARGIN - Math.round((1.0F - fade) * 6);
-		HudStyle.plate(graphics, x, y, WIDTH, h, fade(HudStyle.PLATE, fade), fade(HudStyle.RIM_DIM, fade));
-		graphics.fill(x, y, x + WIDTH, y + 1, fade(HudStyle.GOLD, fade));
+		int x = graphics.guiWidth() - WIDTH - MARGIN, y = MARGIN - HudStyle.slide(fade);
+		HudStyle.plate(graphics, x, y, WIDTH, h, fade(HudStyle.PLATE, fade), 0);
+		HudStyle.frame(graphics, x, y, WIDTH, h, fade);
 		graphics.text(font, showing.title(), x + PAD, y + PAD, fade(HudStyle.GOLD, fade));
 		for (int i = 0; i < lines.size(); i++) {
 			graphics.text(font, lines.get(i), x + PAD, y + PAD + 10 + i * 9, fade(HudStyle.TEXT, fade));

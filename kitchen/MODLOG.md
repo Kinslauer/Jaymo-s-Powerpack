@@ -5627,3 +5627,9 @@ Andy's pick: big schools show as dark patches moving under the water.
 - Jacquard 24 title lettering as the `jaymoskitchen:title` font (OFL 1.1).
 - Moved onto the kit: HUD bars, fishing plaque and rope, the perfect-parry gold of the incoming-blow marks (marks unchanged otherwise, Andy 2026-12-30), interact key words.
 - Built; not played.
+
+## 0.10.41 (2026-12-31): UI overhaul step 2: one message line for Vanilla+ (#4546)
+
+- Kitchen's own copy of the one message line (`client/hud/MessageLine`, generated from `tools/ui_style/MessageLine.java.txt`) runs when Jaymo's Powers isn't installed (Vanilla+). Every action-bar line shows as one line low in the middle in the kit. The same source updates in place, warnings take over at once, nothing stacks, and old lines drop. Tip-type lines are dropped for 5 s after a blow. With Powers installed, Powers' copy does all of this and Kitchen's stays off.
+- The carry card uses the kit's frame and fade.
+- Built; not played.
