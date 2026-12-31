@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.monsters.corpse.CorpseEaters;
+import com.jaymoskingdoms.monsters.corpse.GraveGnawer;
 import com.jaymoskingdoms.night.vampires.Lairs;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -756,15 +757,26 @@ public final class Catacombs {
 		}
 
 		void spawn(EntityType<?> type, BlockPos spot) {
-			Catacombs.spawn(level, type, spot, true);
+			Catacombs.spawn(level, type, spot, true, this.o);
 		}
 	}
 
-	/** One of {@code type} at {@code spot}; kept for good if {@code kept}. */
-	static void spawn(ServerLevel level, EntityType<?> type, BlockPos spot, boolean kept) {
+	/** The room a catacombs whose maze starts at {@code origin} takes up: its whole box, floor to over the ossuary's roof. */
+	public static AABB box(BlockPos origin) {
+		return new AABB(origin.getX(), origin.getY(), origin.getZ(), origin.getX() + SIZE, origin.getY() + OSSUARY_HIGH + 2, origin.getZ() + SIZE);
+	}
+
+	/**
+	 * One of {@code type} at {@code spot} in the catacombs at {@code origin}; kept for good if {@code kept}. A gnawer is bound to
+	 * it ({@link GraveGnawer#setCatacomb}): the catacombs are its hive, and it never leaves them (Andy, 2026-12-31).
+	 */
+	static void spawn(ServerLevel level, EntityType<?> type, BlockPos spot, boolean kept, BlockPos origin) {
 		Entity e = type.create(level, EntitySpawnReason.EVENT);
 		if (!(e instanceof Mob mob)) {
 			return;
+		}
+		if (mob instanceof GraveGnawer gnawer) {
+			gnawer.setCatacomb(origin);
 		}
 		mob.snapTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, level.getRandom().nextFloat() * 360.0F, 0.0F);
 		mob.finalizeSpawn(level, level.getCurrentDifficultyAt(spot), EntitySpawnReason.EVENT, null);
@@ -790,7 +802,7 @@ public final class Catacombs {
 			}
 			for (Dug d : dug) {
 				BlockPos o = d.origin();
-				AABB box = new AABB(o.getX(), o.getY(), o.getZ(), o.getX() + SIZE, o.getY() + OSSUARY_HIGH + 2, o.getZ() + SIZE);
+				AABB box = box(o);
 				if (!d.made() || !box.contains(p.position())) {
 					continue;
 				}
@@ -808,7 +820,7 @@ public final class Catacombs {
 					}
 					EntityType<?> type = ghoul != null && random.nextFloat() < GHOUL ? ghoul
 						: random.nextFloat() < LEADER ? CorpseEaters.GRAVE_GNAWER_LEADER : CorpseEaters.GRAVE_GNAWER;
-					spawn(level, type, spot, false);
+					spawn(level, type, spot, false, o);
 					break;
 				}
 			}

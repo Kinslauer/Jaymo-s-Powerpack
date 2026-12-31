@@ -46,6 +46,8 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -105,8 +107,15 @@ public final class CorpseEaters {
 	static final int BRUTE_WEIGHT = 1;
 	/** Burrowers and the bloated keep below this height (and out of the sky); the brute below this one. */
 	static final int CAVE_TOP = 40, DEEP_TOP = 0;
+	/**
+	 * Sky light at least this counts as out under the sky: open ground, under trees, or sheltering just inside a cave's mouth.
+	 * Less is underground, at any height ({@link #underground}).
+	 */
+	public static final int OPEN_SKY = 8;
 	/** How far from their surface nest grave-gnawers patrol and answer unburied bodies (blocks). */
 	public static final int PATROL_RADIUS = 200;
+	/** A gnawer with no hive takes the nearest one within this many blocks as its own; with none that near, it lurks round the nearest kingdom. */
+	public static final int ADOPT_REACH = 100;
 	/** At most this many gnawers out for a single nest across loaded ground, and the chance a patrol appears at night. */
 	static final int NEST_PATROL_CAP = 5;
 	static final float PATROL_CHANCE = 0.04F;
@@ -224,9 +233,20 @@ public final class CorpseEaters {
 		return t == GRAVE_GNAWER || t == GRAVE_GNAWER_LEADER || t == BONE_BURROWER || t == BONE_BURROWER_HEAVY;
 	}
 
-	/** Whether {@code pos} is under the open sky's reach: a cave or a mine has none. */
-	static boolean underground(Level level, BlockPos pos) {
-		return !level.canSeeSky(pos) && pos.getY() < CAVE_TOP;
+	/**
+	 * Whether {@code pos} is out of the sky's reach: a cave, a mine or a catacomb, at any height (its sky light, or the light just
+	 * above it, under {@link #OPEN_SKY}). Shade under trees and the first few blocks of a cave's mouth are not underground. In a
+	 * stacked world an island in the sky keeps the light off the land far under it, so a dark spot with none of its own land's
+	 * ground over it (the height Powers' {@code StackedHeightMixin} answers with) is open too.
+	 */
+	public static boolean underground(LevelReader level, BlockPos pos) {
+		int sky = Math.max(level.getBrightness(LightLayer.SKY, pos), level.getBrightness(LightLayer.SKY, pos.above()));
+		return sky < OPEN_SKY && underground(sky, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ()), pos.getY());
+	}
+
+	/** {@link #underground(LevelReader, BlockPos)} for a spot at {@code y} with this sky light, its land's first open height being {@code top}. */
+	public static boolean underground(int sky, int top, int y) {
+		return sky < OPEN_SKY && top > y + 1;
 	}
 
 	// ---- Kitchen's scavengers -------------------------------------------------------------------------------------------
@@ -374,7 +394,7 @@ public final class CorpseEaters {
 			if (level.isDarkOutside() && random.nextFloat() < GIBBET_NEST_CHANCE) {
 				gibbet(level, player.blockPosition(), random);
 			}
-			if (!level.isDarkOutside()) {
+			if (!level.isDarkOutside() || !patrolsReach(level, player)) {
 				continue;
 			}
 			BlockPos nest = surfaceNestNear(level, player.blockPosition(), PATROL_RADIUS);
@@ -385,6 +405,11 @@ public final class CorpseEaters {
 				patrol(level, player, nest, random);
 			}
 		}
+	}
+
+	/** Whether a night's pack or patrol may come to {@code player}: only out under the sky, never to one underground. */
+	public static boolean patrolsReach(ServerLevel level, ServerPlayer player) {
+		return !underground(level, player.blockPosition());
 	}
 
 	/** A pack comes in from {@code nest}'s territory where the dead have lain a while after dark. */
@@ -430,7 +455,7 @@ public final class CorpseEaters {
 			int r = PACK_NEAR + random.nextInt(PACK_FAR - PACK_NEAR + 1);
 			int x = player.getBlockX() + (int) Math.round(Math.cos(angle) * r);
 			int z = player.getBlockZ() + (int) Math.round(Math.sin(angle) * r);
-			BlockPos at = groundNear(level, new BlockPos(x, hintY, z));
+			BlockPos at = openGroundNear(level, new BlockPos(x, hintY, z));
 			if (at == null || level.getMaxLocalRawBrightness(at) > 7 || at.distSqr(player.blockPosition()) < PACK_NEAR * PACK_NEAR * 0.6
 				|| horizontalSqr(at, nest) > (long) PATROL_RADIUS * PATROL_RADIUS) {
 				continue;
@@ -571,6 +596,22 @@ public final class CorpseEaters {
 			BlockState here = level.getBlockState(p), below = level.getBlockState(p.below());
 			if (here.canBeReplaced() && here.getFluidState().isEmpty() && level.getBlockState(p.above()).canBeReplaced()
 				&& below.isFaceSturdy(level, p.below(), net.minecraft.core.Direction.UP)) {
+				return p.immutable();
+			}
+		}
+		return null;
+	}
+
+	/** As {@link #groundNear}, but only footing out under the sky ({@link #underground}): where the gnawers go. */
+	public static @Nullable BlockPos openGroundNear(ServerLevel level, BlockPos pos) {
+		if (!Loaded.made(level, pos)) {
+			return null;
+		}
+		BlockPos.MutableBlockPos p = pos.mutable().move(0, 6, 0);
+		for (int i = 0; i < 14; i++, p.move(0, -1, 0)) {
+			BlockState here = level.getBlockState(p), below = level.getBlockState(p.below());
+			if (here.canBeReplaced() && here.getFluidState().isEmpty() && level.getBlockState(p.above()).canBeReplaced()
+				&& below.isFaceSturdy(level, p.below(), Direction.UP) && !underground(level, p)) {
 				return p.immutable();
 			}
 		}
