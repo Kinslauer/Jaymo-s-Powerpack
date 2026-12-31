@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-31 03:42
+updated: 2026-12-31 04:05
 ---
 # Open PRs
 
-14 open, as of 2026-12-31 03:42. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+14 open, as of 2026-12-31 04:05. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4519](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4519) Hermits, stargazers, star-readers and observatories know something of the falling worlds (draft)
@@ -46,37 +46,37 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
-## [#4552](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4552) The joined land is a fifth heavier: falls, throws and training know it
-- **Branch:** `claude/pangaea-weight` · **Updated:** 2026-12-31 (today)
-- **Checks:** ✅ 9 passed
-- **Agent:** no agent note
-
 ## [#4553](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4553) A storm harpoon holds a drake on its line while lightning runs through it
 - **Branch:** `claude/reef-storm-harpoon` · **Updated:** 2026-12-31 (today)
-- **Checks:** ❌ failing: Kingdoms game tests
-- **Agent:** no agent note
-
-## [#4554](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4554) Pushing a falling world is easier, and breaking it late rains it on you
-- **Branch:** `claude/pangaea-late-break` · **Updated:** 2026-12-31 (today)
-- **Checks:** ✅ 9 passed
+- **Checks:** ⏳ 1 of 9 running
 - **Agent:** no agent note
 
 ## [#4555](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4555) Vampires come out at noon under the Reef King's sky
 - **Branch:** `claude/reef-vampire-noon` · **Updated:** 2026-12-31 (today)
-- **Checks:** ❌ failing: Kingdoms game tests
+- **Checks:** ⏳ 1 of 9 running
 - **Agent:** no agent note
 
-## [#4556](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4556) UI overhaul step 4b: the Character page on one page (draft)
-- **Branch:** `claude/project-thread-tprpb2` · **Updated:** 2026-12-31 (today)
-- **Checks:** ✅ 9 passed
+## [#4558](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4558) The last day under a falling world: quakes, slides and gales
+- **Branch:** `claude/pangaea-last-day` · **Updated:** 2026-12-31 (today)
+- **Checks:** ⏳ 1 of 9 running
 - **Agent:** no agent note
 
-## [#4557](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4557) A falling world hangs back, then rushes in and fills the sky
-- **Branch:** `claude/pangaea-rush` · **Updated:** 2026-12-31 (today)
-- **Checks:** ✅ 9 passed
+## [#4559](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4559) Toasts and the life aim's page wait for your first steps (draft)
+- **Branch:** `claude/project-thread-hoterf` · **Updated:** 2026-12-31 (today)
+- **Checks:** ⏳ 2 of 9 running
+- **Agent:** no agent note
+
+## [#4560](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4560) The last ten seconds before two worlds touch: white fire, heat, and a blow that finds you underground
+- **Branch:** `claude/pangaea-last-seconds` · **Updated:** 2026-12-31 (today)
+- **Checks:** ⏳ 4 of 7 running
+- **Agent:** no agent note
+
+## [#4561](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4561) The Reef's star takes a host
+- **Branch:** `claude/reef-star-host` · **Updated:** 2026-12-31 (today)
+- **Checks:** ⏳ 7 of 7 running
 - **Agent:** no agent note
 
 ## Work with no PR
 
 - `claude/spared-look`, **no PR**, 14 commits, last 32 h ago by Claude: scratch: what keeps the stand-in safe
-- `claude/past-days-look`, **no PR**, 6 commits, last 35 h ago by Claude: Look probe: what the workers are at (never merge)
+- `claude/past-days-look`, **no PR**, 6 commits, last 36 h ago by Claude: Look probe: what the workers are at (never merge)

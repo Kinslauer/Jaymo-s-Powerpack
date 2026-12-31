@@ -5,6 +5,12 @@ branch: codex/biobuilt-vault-upgrade
 mods: Kingdoms, Powers
 started: 2026-12-30
 owns:
+  - src/main/java/com/jaymospowers/fight/Hold.java
+  - src/main/java/com/jaymospowers/fight/Swing.java
+  - src/main/java/com/jaymospowers/fight/BladeSweep.java
+  - kingdoms/src/main/java/com/jaymoskingdoms/Heritage.java
+  - kingdoms/src/main/java/com/jaymoskingdoms/BioResponses.java
+  - kingdoms/src/client/java/com/jaymoskingdoms/client/SeamedPlates.java
   - kingdoms/src/main/java/com/jaymoskingdoms/OpalineFlight.java
   - kingdoms/src/main/java/com/jaymoskingdoms/mixin/ValorFlightMixin.java
   - kingdoms/src/main/resources/assets/jaymoskingdoms/lang/parts/variant.json
