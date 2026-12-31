@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.world.hunters.Bestiary;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashSet;
@@ -113,7 +114,7 @@ public final class DamageKinds {
 	/** A body tells how a blow went at most once in this many ticks. */
 	static final int TELL_GAP = 6;
 	/** A player who has struck a kind of creature this many times one way that it takes well or badly has it in the bestiary. */
-	static final int LEARN_HITS = 3;
+	public static final int LEARN_HITS = 3;
 	/** A slime splits only above this size, off a slime this size at least; the cut-off bit is this share of its size. */
 	static final int SPLIT_MIN_SIZE = 2;
 	static final float SPLIT_SHARE = 0.5F;

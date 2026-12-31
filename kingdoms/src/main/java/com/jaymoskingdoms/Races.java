@@ -3,6 +3,7 @@ package com.jaymoskingdoms;
 import com.jaymoskingdoms.equestrian.Equestrian;
 import com.jaymoskingdoms.equestrian.Riders;
 import com.jaymoskingdoms.money.Money;
+import com.jaymoskingdoms.world.animals.AnimalMeet;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -44,7 +45,7 @@ public final class Races {
 	/** The average pace (blocks a tick) for gold and silver, and below which the race is lost. */
 	static final double GOLD_PACE = 0.5, SILVER_PACE = 0.36, LOST_PACE = 0.15;
 	/** How close to the post counts as over the line (blocks, flat). */
-	static final double FINISH_REACH = 5.0;
+	public static final double FINISH_REACH = 5.0;
 	/** A Rider's prize, as a share of the course's. */
 	public static final double RIDER_PRIZE = 1.5;
 
@@ -70,7 +71,7 @@ public final class Races {
 	}
 
 	/** The same steered, owned mount must enter and finish. */
-	static @Nullable Mob mount(ServerPlayer player) {
+	public static @Nullable Mob mount(ServerPlayer player) {
 		if (!(player.getVehicle() instanceof Mob animal) || animal.isBaby() || animal.getControllingPassenger() != player) {
 			return null;
 		}
@@ -172,7 +173,7 @@ public final class Races {
 			.withStyle(ChatFormatting.GOLD));
 	}
 
-	static String time(long ticks) {
+	public static String time(long ticks) {
 		long s = ticks / 20;
 		return s / 60 + ":" + (s % 60 < 10 ? "0" : "") + s % 60;
 	}

@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.bosses.Legendary;
 import com.jaymoskingdoms.monsters.Werewolf;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;

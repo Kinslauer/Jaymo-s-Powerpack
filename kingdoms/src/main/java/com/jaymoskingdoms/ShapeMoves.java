@@ -29,7 +29,7 @@ import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.phys.Vec3;
 
 /** Intent comes from movement. The beast following the player remains a visual stand-in. */
-final class ShapeMoves {
+public final class ShapeMoves {
 	private static final AttachmentType<List<ItemStack>> CARGO = AttachmentRegistry.create(
 		JaymosKingdoms.id("elephant_load"), b -> b.persistent(ItemStack.OPTIONAL_CODEC.listOf()).copyOnDeath());
 	private static final Identifier REACH = JaymosKingdoms.id("giraffe_reach");
@@ -273,7 +273,7 @@ final class ShapeMoves {
 		return level.getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(radius), e -> GroveKeeper.foe(p, e) && !Druids.standIn(e));
 	}
 
-	static void guard(ServerLevel level, LivingEntity bear) {
+	public static void guard(ServerLevel level, LivingEntity bear) {
 		for (LivingEntity friend : level.getEntitiesOfClass(LivingEntity.class, bear.getBoundingBox().inflate(5),
 			e -> e != bear && (bear.isAlliedTo(e) || e instanceof Villager && !GroveKeeper.foe(bear, e))
 				&& e.isAlive() && e.getHealth() < e.getMaxHealth() && e.getLastHurtByMob() != null)) {

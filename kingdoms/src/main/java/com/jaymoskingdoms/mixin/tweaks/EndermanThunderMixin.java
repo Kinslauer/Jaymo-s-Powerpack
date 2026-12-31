@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin.tweaks;
 
-import com.jaymoskingdoms.MobTweaks;
+import com.jaymoskingdoms.monsters.MobTweaks;
 import net.minecraft.world.entity.monster.Enderman;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

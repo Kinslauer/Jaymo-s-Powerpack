@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.bosses.BossPosture;
+import com.jaymoskingdoms.bosses.Legendary;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;

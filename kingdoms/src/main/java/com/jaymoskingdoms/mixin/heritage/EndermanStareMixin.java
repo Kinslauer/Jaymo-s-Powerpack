@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.mixin.heritage;
 
 import com.jaymoskingdoms.Heritage;
-import com.jaymoskingdoms.MonsterWays;
+import com.jaymoskingdoms.monsters.MonsterWays;
 import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;

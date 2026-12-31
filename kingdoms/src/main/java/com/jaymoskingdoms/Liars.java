@@ -123,7 +123,7 @@ public final class Liars {
 	}
 
 	/** If {@code player} is sharp enough, {@code liar} gives themselves away in a bubble (once a day per kind); true if shown. */
-	static boolean tell(ServerPlayer player, LivingEntity liar, Kind kind) {
+	public static boolean tell(ServerPlayer player, LivingEntity liar, Kind kind) {
 		if (!(liar.level() instanceof ServerLevel level)) {
 			return false;
 		}

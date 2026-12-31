@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.client.dog;
 
-import com.jaymoskingdoms.Hounds;
+import com.jaymoskingdoms.world.animals.Hounds;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.client.mixin.tweaks.WolfModelAccessor;
 import com.mojang.blaze3d.vertex.PoseStack;

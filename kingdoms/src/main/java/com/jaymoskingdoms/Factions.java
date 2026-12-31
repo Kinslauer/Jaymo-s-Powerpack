@@ -245,7 +245,7 @@ public final class Factions {
 	}
 
 	/** The faction with a seat near {@code pos} (within {@code radius}), if any. */
-	static @Nullable Faction near(MinecraftServer server, BlockPos pos, double radius) {
+	public static @Nullable Faction near(MinecraftServer server, BlockPos pos, double radius) {
 		for (Faction f : all(server)) {
 			if (f.seat().distSqr(pos) <= radius * radius) {
 				return f;

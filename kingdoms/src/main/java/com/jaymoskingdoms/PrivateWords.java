@@ -136,7 +136,7 @@ public final class PrivateWords {
 		}
 	}
 
-	enum Why {
+	public enum Why {
 		/** A tale on offer, to be told. */
 		TALE,
 		/** A tale of the player's has woken, and it's this one's to speak. */
@@ -214,7 +214,7 @@ public final class PrivateWords {
 	 * {@code mob} wants a word with {@code player} now ({@code then}: what's said once you're both there, for an
 	 * {@link Why#ERRAND}): they ask, and lead you off. False if either is taken already.
 	 */
-	static boolean begin(ServerPlayer player, Mob mob, Why why, @Nullable Consumer<ServerPlayer> then) {
+	public static boolean begin(ServerPlayer player, Mob mob, Why why, @Nullable Consumer<ServerPlayer> then) {
 		if (busy(player.getUUID()) || taken(mob) || !(player.level() instanceof ServerLevel level)) {
 			return false;
 		}

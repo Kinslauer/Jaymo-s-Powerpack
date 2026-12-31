@@ -3,7 +3,7 @@ package com.jaymoskingdoms.nether;
 import com.jaymoskingdoms.Heritage;
 import java.util.EnumSet;
 import java.util.List;
-import com.jaymoskingdoms.BossBars;
+import com.jaymoskingdoms.bosses.BossBars;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;

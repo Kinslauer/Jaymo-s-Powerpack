@@ -1,6 +1,8 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.mineshafts.ShaftMiners;
+import com.jaymoskingdoms.world.animals.AnimalBonds;
+import com.jaymoskingdoms.world.animals.AnimalTowns;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -42,7 +44,7 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  */
 public final class DruidHandoff {
-	static final String DRUID_TAG = "jaymoskingdoms_town_druid";
+	public static final String DRUID_TAG = "jaymoskingdoms_town_druid";
 	static final int EVERY = 40;
 	static final double WATCHED = 88.0, REACH = 3.2, MINER_WAIT_RANGE = 10.0;
 	static final float WALK = 0.58F;
@@ -139,7 +141,7 @@ public final class DruidHandoff {
 		});
 	}
 
-	static @Nullable Villager findOrPickDruid(ServerLevel level, Faction f, @Nullable Mob captain) {
+	public static @Nullable Villager findOrPickDruid(ServerLevel level, Faction f, @Nullable Mob captain) {
 		List<Villager> villagers = level.getEntitiesOfClass(Villager.class, new AABB(f.seat()).inflate(WATCHED),
 			v -> v != captain && v.isAlive() && !v.isBaby() && !Downed.isGuard(v) && !Rulers.is(v) && !Visitors.is(v) && !Envoys.is(v));
 		for (Villager v : villagers) {

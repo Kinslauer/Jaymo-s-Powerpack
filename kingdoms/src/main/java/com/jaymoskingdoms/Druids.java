@@ -581,7 +581,7 @@ public final class Druids {
 		return scanned(player, player.level(), net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath());
 	}
 
-	static boolean standIn(LivingEntity e) {
+	public static boolean standIn(LivingEntity e) {
 		for (Shape shape : SHAPES_WORN.values()) {
 			if (shape.beast == e) {
 				return true;

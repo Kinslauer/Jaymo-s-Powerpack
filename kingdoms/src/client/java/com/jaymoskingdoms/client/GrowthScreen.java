@@ -3,7 +3,7 @@ package com.jaymoskingdoms.client;
 import com.jaymoskingdoms.Classes;
 import com.jaymoskingdoms.Classes.PlayerClass;
 import com.jaymoskingdoms.Feats;
-import com.jaymoskingdoms.Knowledge;
+import com.jaymoskingdoms.bosses.Knowledge;
 import com.jaymoskingdoms.Paths;
 import java.util.ArrayList;
 import java.util.List;

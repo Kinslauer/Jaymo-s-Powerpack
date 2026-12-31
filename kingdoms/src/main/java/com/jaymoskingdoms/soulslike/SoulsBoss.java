@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.soulslike;
 
-import com.jaymoskingdoms.BossBars;
+import com.jaymoskingdoms.bosses.BossBars;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;

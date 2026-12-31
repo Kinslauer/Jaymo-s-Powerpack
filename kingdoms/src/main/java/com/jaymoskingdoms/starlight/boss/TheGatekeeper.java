@@ -3,7 +3,7 @@ package com.jaymoskingdoms.starlight.boss;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.network.chat.Component;
-import com.jaymoskingdoms.BossPosture;
+import com.jaymoskingdoms.bosses.BossPosture;
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.bosses.BossStages;

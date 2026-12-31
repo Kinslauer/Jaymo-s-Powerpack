@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.bosses.Legendary;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;

@@ -4,10 +4,10 @@ import static com.jaymoskingdoms.Classes.PlayerClass.HUNTER;
 
 import com.jaymoskingdoms.ClassForks;
 import com.jaymoskingdoms.ClassTrees;
-import com.jaymoskingdoms.HunterAdrenaline;
-import com.jaymoskingdoms.HunterRolls;
-import com.jaymoskingdoms.HunterSigns;
-import com.jaymoskingdoms.HunterStrongSigns;
+import com.jaymoskingdoms.world.hunters.HunterAdrenaline;
+import com.jaymoskingdoms.world.hunters.HunterRolls;
+import com.jaymoskingdoms.world.hunters.HunterSigns;
+import com.jaymoskingdoms.world.hunters.HunterStrongSigns;
 import com.jaymoskingdoms.forms.HunterCuts;
 import java.util.List;
 import java.util.Set;

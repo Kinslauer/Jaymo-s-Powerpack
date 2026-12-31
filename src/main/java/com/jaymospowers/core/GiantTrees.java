@@ -158,7 +158,7 @@ public final class GiantTrees {
 		if (!looked) {
 			looked = true;
 			try {
-				Class<?> c = Class.forName("com.jaymoskingdoms.FallingTree");
+				Class<?> c = Class.forName("com.jaymoskingdoms.world.woodland.FallingTree");
 				mNear = c.getMethod("treeNear", ServerLevel.class, Vec3.class, double.class, int.class);
 				mTake = c.getMethod("take", ServerLevel.class, Vec3.class, double.class, Entity.class, int.class);
 				mHold = c.getMethod("hold", Entity.class, Vec3.class, float.class);

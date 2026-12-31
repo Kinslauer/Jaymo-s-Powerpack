@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.monsters.MonsterWays;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;

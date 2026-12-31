@@ -484,7 +484,7 @@ public final class Locks {
 	}
 
 	/** A player's lock (keyed) that keeps faction's own folk out (Storage). */
-	static boolean barredTo(ServerLevel level, BlockPos pos, Faction faction) {
+	public static boolean barredTo(ServerLevel level, BlockPos pos, Faction faction) {
 		Fitted f = entry(level, pos);
 		return f != null && f.locked() && f.keyed() && f.faction() != faction.id();
 	}

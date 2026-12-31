@@ -7,7 +7,7 @@ import com.evandev.fieldguide.api.seasons.SeasonsAPI;
 import com.evandev.fieldguide.client.ClientFieldGuideManager;
 import com.evandev.fieldguide.entry.EntryResolver;
 import com.jaymoskingdoms.BeastForms;
-import com.jaymoskingdoms.Bestiary;
+import com.jaymoskingdoms.world.hunters.Bestiary;
 import com.jaymoskingdoms.Classes;
 import com.jaymoskingdoms.Classes.PlayerClass;
 import com.jaymoskingdoms.FoeStudy;

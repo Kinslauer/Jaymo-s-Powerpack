@@ -191,7 +191,7 @@ public final class Temperaments {
 	/** A greedy one overlooks your blood while you carry this much (silver), as {@link Introductions#wary} has it. */
 	static final int GREEDY_OVERLOOKS = 20;
 
-	static boolean is(Entity e, Temperament t) {
+	public static boolean is(Entity e, Temperament t) {
 		return humanoid(e) && Temperament.byKey(e.getAttached(TEMPERAMENT)) == t;
 	}
 

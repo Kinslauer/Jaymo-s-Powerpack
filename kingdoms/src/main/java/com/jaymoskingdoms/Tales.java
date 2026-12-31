@@ -244,7 +244,7 @@ public final class Tales {
 	 * ended, the ones told, who's still to come back, the letters due (tale to the day), and the companion who has
 	 * something to ask ({@code tale|companion uuid|day}).
 	 */
-	static final class State {
+	public static final class State {
 		final List<Run> runs;
 		final Set<String> marks;
 		final Map<String, String> done;
@@ -252,7 +252,7 @@ public final class Tales {
 		final List<Return> returns;
 		final Map<String, Long> due;
 		/** What endings and lies have left for a later day ({@link TaleWays#later}). */
-		final List<TaleWays.Later> later;
+		public final List<TaleWays.Later> later;
 		String ask;
 
 		State(List<Run> runs, List<String> marks, Map<String, String> done, List<Told> told, List<Return> returns, Map<String, Long> due, String ask,
@@ -381,7 +381,7 @@ public final class Tales {
 
 	// ---- a player's tales ---------------------------------------------------------------------------------------------
 
-	static State state(ServerPlayer player) {
+	public static State state(ServerPlayer player) {
 		State s = player.getAttached(STATE);
 		if (s == null) {
 			s = new State();
@@ -472,7 +472,7 @@ public final class Tales {
 		}
 	}
 
-	static long day(ServerLevel level) {
+	public static long day(ServerLevel level) {
 		return Quests.day(level);
 	}
 
@@ -782,7 +782,7 @@ public final class Tales {
 	}
 
 	/** Open ground about {@code dist} blocks from {@code from}: dry land if any direction has it. Its height is the land's as the world would make it. */
-	static BlockPos wild(ServerLevel level, BlockPos from, int dist, RandomSource random) {
+	public static BlockPos wild(ServerLevel level, BlockPos from, int dist, RandomSource random) {
 		// (the Overworld's own ground in a One Dimension world: the level's generator reads the clouds overhead)
 		Stacked.Ground ground = Stacked.overworldGround(level);
 		net.minecraft.world.level.chunk.ChunkGenerator generator = ground.generator();
