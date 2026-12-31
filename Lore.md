@@ -1168,6 +1168,8 @@ Every grudge below rests on something the game already does to a blood, or on an
 
 **Dreadplate** (new, 2026-12-30, for Andy to approve). In the future the Tinkerer's work grows the other way. A skin of gunmetal closes over the joints until there is scarcely a finger's breadth of living flesh to see. The cold light of the Frostborn drawings still shows through the slit in the helm. The holdouts know the early shells by the double beat of four iron feet. They listen at the ceiling as often as the street. A seam inside the gauntlet opens when they feed. The widest tracks belong to the frail scouts. Behind them come the heavy shells, tall enough to scrape the lintels of the old city gates. The one in the long, split mantle has never needed to march with them.
 
+**The heavy stage** (new, 2026-12-31, for Andy to approve). In every line the Tinkerer made, the fist outgrows the stride. One shoulder rides up by the ear. The neck sinks between the plates. A holdout who hears that slow, uneven tread knows to keep out of reach. The dangerous day is the one when the steps go light again. The hand still hits just as hard.
+
 **What runs in a Bio-built** (Andy approved, 2026-11-19; Andy, 2026-11-19: "verdants and bio built should now have green blood"). Of all the bloods the Tinkerer poured into his work, the Verdant's sap was the one that took. So a Bio-built bleeds green like a Verdant, and grows a lost limb back the way a Verdant does. Other bloodlines see their own in that green and call it the Tinkerer's joke; the Verdant take it worst of all.
 
 **The plain folk and every marked blood.** Heartlanders and Earthlings have nothing in their blood, which is exactly why they are the ones who keep the tally of what every other blood has done to them.

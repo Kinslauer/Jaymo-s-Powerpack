@@ -1,13 +1,25 @@
 ---
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 # Bio-built redesigns
 
 Five Bio-built designs share the same three stages. **Seamed** remains the original (`base`) variant.
 
+## How the three stages feel
+
+Imperfect is frail and quick on its feet. At Semi-Perfect the shoulders grow unevenly. The head juts forward and one fist hangs lower than the other. The frame has grown strong enough to throw an enemy back, but its own weight slows it down. Perfect straightens up and recovers its stride without giving up that force.
+
+| Player form | Base attack damage bonus | Movement speed | Added attack knockback | Knockback resistance bonus | Life drain |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Imperfect | 0% | 100% | 0 | 0 | 8% |
+| Semi-Perfect | 18% | 80% | 0.5 | 0.15 | 12% |
+| Perfect | 22% | 100% | 0.5 | 0.20 | 18% |
+
+These are starting values before knowledge growth and other effects. The movement penalty follows Dreadplate onto walls and ceilings. All five lines share the progression. Only Semi-Perfect Dreadplate stands three blocks tall.
+
 ## Upgraded skins
 
-Front and back views rendered offline from the generated textures and model parts on `codex/biobuilt-vault-upgrade`. Seamed keeps its existing skin and model.
+Front and back views rendered offline from the generated textures and model parts on `codex/biobuilt-vault-upgrade`. Seamed keeps its original skin and shares the heavier second-stage pose.
 
 ![[bio-built-upgrade.png]]
 
@@ -23,7 +35,7 @@ The left column uses a sample skin to show how the grafts close. In play, Hearth
 
 ## Variants
 
-### 1. Seamed (Current — kept intact)
+### 1. Seamed
 Green, amber, and black Cell-inspired bio-organic forms:
 - **Form 0 (Imperfect)**: Hunched insectoid with V-horns, beak, beetle wings, claws, and segmented tail.
 - **Form 1 (Semi-Perfect)**: Bulked silhouette with crown horns, pauldrons, steel gauntlets, and thick plated tail.
@@ -31,18 +43,18 @@ Green, amber, and black Cell-inspired bio-organic forms:
 
 ### 2. Brassbound (Industrial Clockwork & Steam-Furnace)
 - **Form 0 (Scrap-Vat Automaton)**: Dark-iron furnace-cage helm with a single glowing amber cyclops-lens, tilted brass smokestack on the right temple, winding key on the left, asymmetric copper turbine backpack, heavier right pile-driver arm (`1.14x`) vs. leaner left skeletal claw (`0.90x`), and a low-dragging cable tail.
-- **Form 1 (Furnace Siege-Juggernaut)**: Wide tank proportions (`1.20x` body, `1.18x` arms), sunken anvil-hooded helm with a glowing horizontal furnace-slit visor, twin shoulder-mounted exhaust cannons, riveted copper gauntlets and forearm gear-shields, twin-cylinder back steam engine, and an arched scorpion-cannon tail.
+- **Form 1 (Furnace Siege-Juggernaut)**: An oversized hammer arm and raised furnace shoulder, sunken anvil-hooded helm with a glowing horizontal furnace-slit visor, twin shoulder-mounted exhaust cannons, riveted copper gauntlets and forearm gear-shields, twin-cylinder back steam engine, and an arched scorpion-cannon tail.
 - **Form 2 (Grand Clockwork Seraph)**: Broad-shouldered automaton (`1.04x`), porcelain-bronze theater-mask face with verdigris cheek marks, copper sun-crown with an amber center jewel, four mechanical pinion wings fanning outward, forearm blades, and a folded pendulum stinger.
 
 ### 3. Opaline (Eldritch Crystalline & Prism-Chitin)
 - **Form 0 (Prism-Mantis)**: Subtly slender proportions (`0.94x` body, `0.90x` arms), mint-pearl brow over a dark-indigo recessed eye-band with wide-set glowing cyan/lilac eyes, pale cheeks, dark recessed jaw framed by crystal mandibles, asymmetric crystal crown-fin and companion shard, four dorsal prism-spires fanning outward, forearm crystal blades, dark-indigo forearms/shins, and a high-arched scorpion crystal tail.
-- **Form 1 (Living-Geode Colossus)**: Bulked silhouette (`1.16x` body, `1.14x` arms), faceted geode helm framing a recessed dark-indigo visor with four glowing eyes and a lilac jaw-guard, asymmetric crystal monolith crown, tiered geode left shoulder, fitted crystal right gauntlet, four diamond prism-wings fanning outward, and a heavy crystal-mace tail.
+- **Form 1 (Living-Geode Colossus)**: Hunched silhouette with uneven crystal growth, faceted geode helm framing a recessed dark-indigo visor with four glowing eyes and a lilac jaw-guard, asymmetric crystal monolith crown, tiered geode left shoulder, fitted crystal right gauntlet, four diamond prism-wings fanning outward, and a heavy crystal-mace tail.
 - **Form 2 (Ethereal Prism-Sovereign)**: Sleek full-width poise (`0.96x` arms), crystal brow with a glowing cyan forehead gem, dark masquerade eye-mask with bright cyan/lilac eyes, smooth pearl lower face with lilac cheek marks and mouth, cohesive diamond crystal halo behind the head, shoulder collars, wrist prism-fins, swept crystalline hip-wings, and a folded crystal-lancet stinger.
 
 ### 4. Hearthwoven
 
 - **Imperfect** wears a copper temple socket, a lit graft down one arm and a short exposed spine. The tail stays inside until feeding.
-- **Semi-Perfect** keeps a cuff, a few seams and a point of light beside the eye. The face, hair and clothes underneath are already the wearer's.
+- **Semi-Perfect** has a swollen shoulder under the clothing and keeps a cuff, a few seams and a point of light beside the eye. The face, hair and clothes underneath are already the wearer's.
 - **Perfect** has a Heartlander's appearance and passes among townsfolk. The Bio-built skin, glow, height bonus and raised parts are gone. Feeding can still give the game away.
 
 ### 5. Dreadplate
@@ -56,7 +68,7 @@ With Powers installed, all three forms can climb. Face a wall within reach and t
 There is no tail on the back. During absorption a concealed appendage extends from the dominant forearm, opens over the target and draws the swallowed mass into the gauntlet.
 
 - **Imperfect** is the field body used by hostile Bio-built androids in the future. Long, widely planted legs brace a fragile open rib cage beneath a narrow visor. The blue core shines between the struts, and the pistons on all four legs are exposed.
-- **Semi-Perfect** stands three blocks tall, larger than Perfect. Broad shoulders, a plated chest and back, heavy cuffs and thick legs give it the build of a tank. The hinges and pistons are still visible.
+- **Semi-Perfect** stands three blocks tall, larger than Perfect. Its split jaw hangs over the chest light. Plates buckle up behind its head, and one shoulder rises above the other. Heavy knuckles hang level with the tops of the legs. The hinges and pistons are still visible.
 - **Perfect** seals the joints behind high shoulder plates, a crested helm and a split metal mantle. This is the design for the future villain. The named encounter, quest and wider role remain open.
 
 ## Files

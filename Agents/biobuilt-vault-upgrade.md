@@ -5,6 +5,7 @@ branch: codex/biobuilt-vault-upgrade
 mods: Kingdoms, Powers
 started: 2026-12-30
 owns:
+  - kingdoms/src/main/resources/assets/jaymoskingdoms/lang/parts/message.json
   - src/main/java/com/jaymospowers/power/chrono/future/FutureAndroids.java
   - src/main/java/com/jaymospowers/compat/KingdomsCompat.java
   - src/main/java/com/jaymospowers/power/gravity/GravityWalk.java
@@ -42,3 +43,5 @@ Local commit `97c87feca2` splits all four Dreadplate legs into articulated thigh
 - 2026-12-30 21:47 No sign of work for 30 min: marked stalled (whoever ran it stopped).
 
 Local commit `5e030de446` widens the spider stance only on Imperfect. Semi-Perfect now stands three blocks tall at standard player scale, with a heavier frame and armour. Perfect keeps its existing size and model. Updated [[Bio-built redesigns]] with a shared-scale animation and [[Lore]] with the scouts and heavy shells. Verified 17,328 leg poses, texture coordinates, height math and Perfect geometry. In-game clearance and wall walking at the new scale still need a playtest.
+
+Local commit `f5ea7b92e3` gives all five Semi-Perfect player forms uneven shoulders, a forward head and a heavier arm. Dreadplate has split jaw plates, knuckle guards and a hunched back. The second stage trades 20% speed for a stronger blow and better footing. Perfect recovers speed and keeps the knockback. Checked the stage logic in an isolated Java harness, the model textures and the offline previews. In-game feel and balance still need playtesting.
