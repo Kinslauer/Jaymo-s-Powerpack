@@ -5,6 +5,8 @@ import com.jaymoskingdoms.blossomland.Unburied;
 import com.jaymoskingdoms.bosses.BossBars;
 import com.jaymoskingdoms.bosses.Legendary;
 import com.jaymoskingdoms.fight.combat.Dread;
+import com.jaymoskingdoms.fight.stealth.Senses;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.monsters.corpse.GraveGnawer;
 import java.util.Map;
 import java.util.UUID;

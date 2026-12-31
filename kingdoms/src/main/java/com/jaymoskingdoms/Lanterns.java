@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.stealth.LightsOut;
 import com.jaymoskingdoms.whaling.Whaling;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
@@ -246,7 +247,7 @@ public final class Lanterns {
 	}
 
 	/** The snuffed lantern at {@code pos} is lit again, on the fuel it kept. */
-	static void unsnuff(ServerLevel level, BlockPos pos, BlockState state) {
+	public static void unsnuff(ServerLevel level, BlockPos pos, BlockState state) {
 		long left = snuffedLeft(level, pos);
 		List<Long> entry = entry(level, pos);
 		long filled = entry != null && entry.size() == 3 ? entry.get(1) : left;

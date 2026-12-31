@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.NpcKits;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -165,7 +166,7 @@ public final class VillagerHeritage {
 	}
 
 	/** The folk roles that are townsfolk of flesh and blood (orcs, goblins, illagers, pirates and casters aren't). */
-	static boolean humanFolk(int role) {
+	public static boolean humanFolk(int role) {
 		return switch (role) {
 			case Folk.GUARD, Folk.KING, Folk.ARCHER, Folk.LORD, Folk.FOREMAN, Folk.WORKER, Folk.FARMER, Folk.MINER, Folk.WOODCUTTER, Folk.CARTER,
 				Folk.PULLER, Folk.STABLEHAND, Folk.FARRIER -> true;

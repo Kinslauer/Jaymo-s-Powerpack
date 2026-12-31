@@ -364,7 +364,7 @@ public final class Castle {
 
 	// ---- the keep (also the castle's inner keep) ----------------------------------------------------------------
 
-	static final int KEEP_HALF = 7, KEEP_DEPTH = 14, KEEP_WALL = 10, KEEP_UPPER = 5;
+	public static final int KEEP_HALF = 7, KEEP_DEPTH = 14, KEEP_WALL = 10, KEEP_UPPER = 5;
 
 	/** The keep, its gate at frame z = {@code z0}. */
 	private static Keep keep(ServerLevel level, Frame f, Palette p, Faction kingdom, RandomSource random, int z0) {

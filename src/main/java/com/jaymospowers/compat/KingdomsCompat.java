@@ -27,9 +27,9 @@ public final class KingdomsCompat {
 		static final @Nullable MethodHandle DAMAGE = find("BetterCombatBridge", "damage", MethodType.methodType(float.class, Mob.class, LivingEntity.class, float.class));
 		static final @Nullable MethodHandle LANDED = find("BetterCombatBridge", "landed", MethodType.methodType(void.class, Mob.class, LivingEntity.class));
 		static final @Nullable MethodHandle BOUND = find("Captives", "bound", MethodType.methodType(boolean.class, Entity.class));
-		static final @Nullable MethodHandle STAGGERED = find("ShieldSense", "staggered", MethodType.methodType(boolean.class, Mob.class));
-		static final @Nullable MethodHandle WAITING = find("Turns", "waiting", MethodType.methodType(boolean.class, Mob.class));
-		static final @Nullable MethodHandle HOLDS_BACK = find("CreedTactics", "holdsBack", MethodType.methodType(boolean.class, Mob.class, LivingEntity.class));
+		static final @Nullable MethodHandle STAGGERED = find("fight.tactics.ShieldSense", "staggered", MethodType.methodType(boolean.class, Mob.class));
+		static final @Nullable MethodHandle WAITING = find("fight.tactics.Turns", "waiting", MethodType.methodType(boolean.class, Mob.class));
+		static final @Nullable MethodHandle HOLDS_BACK = find("fight.tactics.CreedTactics", "holdsBack", MethodType.methodType(boolean.class, Mob.class, LivingEntity.class));
 
 		static final @Nullable MethodHandle HUMAN = find("WrothFolk", "human", MethodType.methodType(boolean.class, LivingEntity.class));
 		static final @Nullable MethodHandle TURNED = find("forms.GuardDrills", "turned", MethodType.methodType(void.class, ServerPlayer.class, LivingEntity.class));
@@ -306,7 +306,7 @@ public final class KingdomsCompat {
 	 * some come; a captive's wave calls for help. Nothing without Kingdoms.
 	 */
 	public static void emoteHeard(net.minecraft.server.level.ServerPlayer player, String what) {
-		call("Hearing", "emote", new Class<?>[] {net.minecraft.server.level.ServerPlayer.class, String.class}, null, player, what);
+		call("fight.stealth.Hearing", "emote", new Class<?>[] {net.minecraft.server.level.ServerPlayer.class, String.class}, null, player, what);
 	}
 
 	/**

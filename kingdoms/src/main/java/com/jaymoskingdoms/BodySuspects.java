@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.fight.combat.BladeClash;
+import com.jaymoskingdoms.fight.stealth.BodyFound;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -103,7 +104,7 @@ public final class BodySuspects {
 	}
 
 	/** (b3) {@code searchers} are out looking for the killer of the body found at {@code at}. */
-	static void searching(List<? extends Mob> searchers, long now) {
+	public static void searching(List<? extends Mob> searchers, long now) {
 		for (Mob m : searchers) {
 			SEEKING.put(m.getUUID(), now + SEEK_TICKS);
 		}
@@ -113,7 +114,7 @@ public final class BodySuspects {
 	 * (b1) {@code finder}, {@code f}'s guard, has found {@code body}, one of its own dead: if he sees someone who'd have done it,
 	 * he points them out and comes to take them. Whether he did (then the pointing is his cry).
 	 */
-	static boolean accuse(ServerLevel level, Mob finder, Entity body, Faction f) {
+	public static boolean accuse(ServerLevel level, Mob finder, Entity body, Faction f) {
 		if (!(finder instanceof PathfinderMob guard) || !(finder instanceof Worker w) || w.role() != Folk.GUARD && w.role() != Folk.ARCHER
 			|| Arrests.busy(finder) || Hearings.busy(finder)) {
 			return false;

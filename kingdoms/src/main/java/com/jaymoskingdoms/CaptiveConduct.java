@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
 import java.util.Map;
@@ -350,7 +351,7 @@ public final class CaptiveConduct {
 	}
 
 	/** Whether {@code e} is a captive in camp {@code camp}'s chains (keeping their place or not). */
-	static boolean heldBy(Entity e, int camp) {
+	public static boolean heldBy(Entity e, int camp) {
 		return camp >= 0 && e instanceof ServerPlayer player && StoryHard.shackled(player) && StoryHard.shackleCamp(player) == camp;
 	}
 
@@ -359,7 +360,7 @@ public final class CaptiveConduct {
 	 * creature the camp keeps ({@link CampBeasts#hiredCamp}): a hired scalebane kept the aim it had before the capture and
 	 * shot the captive down again and again, as none of the calming reached it.
 	 */
-	static boolean captor(LivingEntity who, int camp) {
+	public static boolean captor(LivingEntity who, int camp) {
 		if (Captors.sentient(who)) {
 			return true;
 		}

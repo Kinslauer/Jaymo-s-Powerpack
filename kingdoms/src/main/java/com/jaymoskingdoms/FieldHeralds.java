@@ -6,6 +6,8 @@ import com.jaymoskingdoms.FieldBattles.Live;
 import com.jaymoskingdoms.FieldBattles.Unit;
 import com.jaymoskingdoms.equestrian.Breed;
 import com.jaymoskingdoms.equestrian.Equestrian;
+import com.jaymoskingdoms.fight.tactics.Comrades;
+import com.jaymoskingdoms.fight.tactics.Formations;
 import com.jaymoskingdoms.money.Money;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -678,7 +680,7 @@ public final class FieldHeralds {
 	 * host's (the shape key picks the next part; go-there advances, or looses for bows and engines; charge, hold, break
 	 * ranks to fall back; the auto toggle gives the part back to the captain). Their company's part: false, theirs as ever.
 	 */
-	static boolean formationOrder(ServerPlayer player, int kind) {
+	public static boolean formationOrder(ServerPlayer player, int kind) {
 		Battle b = leading(player);
 		if (b == null) {
 			return false;

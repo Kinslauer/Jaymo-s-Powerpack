@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * ({@link com.jaymoskingdoms.night.werewolves.Lycans#hidden}). (0.7.584) Nor a captor at a captive keeping their place
  * ({@link com.jaymoskingdoms.CaptiveConduct#spares}). Nor a villager, guard, golem or captor at a downed player
  * ({@link Downed#holdsFire}). Nor a band at someone who paid its tongue-speaker's toll, or is hearing it out
- * ({@link com.jaymoskingdoms.Parleys#spares}). Nor a masterless bandit's men their leader, or each other
+ * ({@link com.jaymoskingdoms.fight.tactics.Parleys#spares}). Nor a masterless bandit's men their leader, or each other
  * ({@link com.jaymoskingdoms.Masterless#sameBand}). Nor an illager at someone it is hearing out or keeping a truce with
  * ({@link com.jaymoskingdoms.IllagerTalk#spares}). Nor the dead at one who wears the Reaper's shroud ({@link com.jaymoskingdoms.night.undead.Reaper#spares}).
  * Nor a siege's side at one it leaves be ({@link com.jaymoskingdoms.Sieges#spares}), anyone at one standing under a white
@@ -51,7 +51,7 @@ public abstract class ThrallTargetMixin {
 			|| com.jaymoskingdoms.night.werewolves.Lycans.hidden(target)
 			|| com.jaymoskingdoms.CaptiveConduct.spares((LivingEntity)(Object)this, target)
 			|| com.jaymoskingdoms.Loans.sameBand((LivingEntity)(Object)this, target)
-			|| com.jaymoskingdoms.Parleys.spares((LivingEntity)(Object)this, target)
+			|| com.jaymoskingdoms.fight.tactics.Parleys.spares((LivingEntity)(Object)this, target)
 			|| com.jaymoskingdoms.Masterless.sameBand((LivingEntity)(Object)this, target)
 			|| com.jaymoskingdoms.IllagerTalk.spares((LivingEntity)(Object)this, target)
 			|| com.jaymoskingdoms.IllagerBlood.spares((LivingEntity)(Object)this, target)

@@ -159,7 +159,7 @@ public final class Rulers {
 	}
 
 	/** A ruler's role: a king, a lord. */
-	static boolean leaderRole(int role) {
+	public static boolean leaderRole(int role) {
 		return role == Folk.KING || role == Folk.LORD;
 	}
 

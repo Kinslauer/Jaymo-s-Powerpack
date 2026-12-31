@@ -2,7 +2,7 @@ package com.jaymoskingdoms.mixin;
 
 import com.jaymoskingdoms.Echoes;
 import com.jaymoskingdoms.MageSchools;
-import com.jaymoskingdoms.MobAmmo;
+import com.jaymoskingdoms.fight.tactics.MobAmmo;
 import com.jaymoskingdoms.NamedGear;
 import com.jaymoskingdoms.NpcPockets;
 import com.jaymoskingdoms.Scraps;

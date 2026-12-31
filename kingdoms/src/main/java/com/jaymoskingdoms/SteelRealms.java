@@ -246,7 +246,7 @@ public final class SteelRealms {
 	}
 
 	/** {@code iron}, an iron blade, made a steel one: named so, lasting longer and hitting a little harder. */
-	static ItemStack blade(ItemStack iron) {
+	public static ItemStack blade(ItemStack iron) {
 		ItemStack out = iron.copy();
 		if (steelBlade(out)) {
 			return out;
@@ -264,7 +264,7 @@ public final class SteelRealms {
 	}
 
 	/** Whether {@code stack} is a steel blade ({@link #blade}). */
-	static boolean steelBlade(ItemStack stack) {
+	public static boolean steelBlade(ItemStack stack) {
 		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
 		return data != null && data.copyTag().getBooleanOr(MARK, false);
 	}

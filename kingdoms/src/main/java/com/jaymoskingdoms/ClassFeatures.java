@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.fight.stealth.Senses;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;

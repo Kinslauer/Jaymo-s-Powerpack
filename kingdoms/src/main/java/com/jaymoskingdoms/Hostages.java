@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Temperaments.Temperament;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.forms.Forms;
 import com.jaymoskingdoms.forms.SchooledGuards;
 import java.util.ArrayList;

@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.client;
 
-import com.jaymoskingdoms.HiddenBlade;
+import com.jaymoskingdoms.fight.stealth.HiddenBlade;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;

@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.Company;
-import com.jaymoskingdoms.Formations;
+import com.jaymoskingdoms.fight.tactics.Formations;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.QuickOrders;
 import com.mojang.blaze3d.platform.InputConstants;

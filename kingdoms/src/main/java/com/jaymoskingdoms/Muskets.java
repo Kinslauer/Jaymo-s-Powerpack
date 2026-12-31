@@ -1,5 +1,10 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.stealth.Hearing;
+import com.jaymoskingdoms.fight.tactics.MobAmmo;
+import com.jaymoskingdoms.fight.tactics.MobCombat;
+import com.jaymoskingdoms.fight.tactics.RangedTactics;
+import com.jaymoskingdoms.fight.tactics.WeaponSense;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -32,7 +37,7 @@ import org.jspecify.annotations.Nullable;
  * to say (a wealthy kingdom's picked guards, by {@link Wealth}), and a realm short of that hands its picked guards an
  * arquebus or a handgonne instead. {@link #ARM_TREASURY} and {@link #KEEP_TREASURY} still say who can afford cannon.
  */
-final class Muskets {
+public final class Muskets {
 	/** A kingdom with this many emeralds arms its musketeers; they keep their muskets till it has fewer than {@link #KEEP_TREASURY}. */
 	static final long ARM_TREASURY = 1000L, KEEP_TREASURY = 800L;
 	/** One guard in this many carries a musket (picked by who he is, so always the same men). */
@@ -61,7 +66,7 @@ final class Muskets {
 	}
 
 	/** WeaponMod's musket with an iron bayonet (or its plain musket); a crossbow without WeaponMod. */
-	static Item musket() {
+	public static Item musket() {
 		if (musket == null) {
 			Item found = Items.AIR;
 			if (Javelins.WEAPONMOD_LOADED) {
@@ -89,7 +94,7 @@ final class Muskets {
 	}
 
 	/** Whether {@code stack} is a musket a guard carries: the TaCZ one or WeaponMod's (or the crossbow standing in). */
-	static boolean isMusket(ItemStack stack) {
+	public static boolean isMusket(ItemStack stack) {
 		return stack.is(musket()) || TaczGuns.is(stack, "musket") || TaczGuns.bayonet(stack);
 	}
 
@@ -99,7 +104,7 @@ final class Muskets {
 	}
 
 	/** A guard with his musket in hand. */
-	static boolean armed(Folk folk) {
+	public static boolean armed(Folk folk) {
 		ItemStack held = folk.getMainHandItem();
 		return folk.role() == Folk.GUARD && isMusket(held);
 	}

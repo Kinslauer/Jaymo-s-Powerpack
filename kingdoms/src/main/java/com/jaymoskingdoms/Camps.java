@@ -177,7 +177,7 @@ public final class Camps {
 	}
 
 	/** {@link CampData#kind} of a barbarian camp. */
-	static final String BARBARIAN = "barbarian";
+	public static final String BARBARIAN = "barbarian";
 
 	/** Every camp's data (faction id → it), kept on the Overworld. */
 	static final AttachmentType<Map<String, CampData>> CAMPS = AttachmentRegistry.create(JaymosKingdoms.id("camps"),
@@ -249,7 +249,7 @@ public final class Camps {
 		return Factions.level(server).getAttachedOrElse(CAMPS, Map.of());
 	}
 
-	static @Nullable CampData data(MinecraftServer server, int id) {
+	public static @Nullable CampData data(MinecraftServer server, int id) {
 		return all(server).get(Integer.toString(id));
 	}
 
@@ -271,7 +271,7 @@ public final class Camps {
 	}
 
 	/** What kind of camp {@code id} is ({@link #BARBARIAN} for anything unknown). */
-	static String kind(MinecraftServer server, int id) {
+	public static String kind(MinecraftServer server, int id) {
 		CampData data = data(server, id);
 		return data == null ? BARBARIAN : data.kind();
 	}

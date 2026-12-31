@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.MobCombat;
+import com.jaymoskingdoms.fight.tactics.WeaponSense;
 import com.jaymoskingdoms.forms.Duels;
 import com.jaymoskingdoms.forms.GuardDrills;
 import com.jaymoskingdoms.forms.LessonLadder;
@@ -251,7 +253,7 @@ public final class TrainingPartners {
 	}
 
 	/** ({@link MobCombat}) Whether {@code mob}'s swing is red: as {@code rolled}, unless a ladder step wants every one red or none. */
-	static boolean red(Mob mob, boolean rolled) {
+	public static boolean red(Mob mob, boolean rolled) {
 		Session s = sessionOf(mob);
 		if (s == null || s.mode != Mode.LADDER) {
 			return rolled;
@@ -260,13 +262,13 @@ public final class TrainingPartners {
 	}
 
 	/** ({@link MobCombat#swingTicks}) How much slower than a real fight {@code mob} swings: a ladder step's pace, else 1. */
-	static float pace(Mob mob) {
+	public static float pace(Mob mob) {
 		Session s = sessionOf(mob);
 		return s == null || s.mode != Mode.LADDER ? 1.0F : LessonLadder.step(s.step).pace;
 	}
 
 	/** ({@link MobCombat}) {@code mob}'s red swing hit nobody: on the ladder's last step, you stepped out of it. */
-	static void redMissed(Mob mob) {
+	public static void redMissed(Mob mob) {
 		if (SESSIONS.isEmpty()) {
 			return;
 		}

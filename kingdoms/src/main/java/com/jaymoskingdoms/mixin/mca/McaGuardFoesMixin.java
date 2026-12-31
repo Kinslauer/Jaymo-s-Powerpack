@@ -35,7 +35,7 @@ abstract class McaGuardFoesMixin {
 			// nor one of the same band, whatever mask they wear (raiders are guards by trade: FrontierCast)
 			|| entity != null && com.jaymoskingdoms.Loans.sameBand(guard, entity)
 			// skip targets this guard recently dropped as unreachable or out of sight
-			|| guard instanceof net.minecraft.world.entity.Mob m && com.jaymoskingdoms.Senses.ignored(m, entity))) {
+			|| guard instanceof net.minecraft.world.entity.Mob m && com.jaymoskingdoms.fight.stealth.Senses.ignored(m, entity))) {
 			// (0.7.433) a sworn captain never goes for his lord; (0.7.474) a goblin or an orc never for an ogre; and a guard
 			// never for a downed player (Downed#holdsFire)
 			cir.setReturnValue(-1);

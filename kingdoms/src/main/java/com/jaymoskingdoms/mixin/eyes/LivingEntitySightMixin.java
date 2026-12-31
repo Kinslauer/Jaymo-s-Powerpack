@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin.eyes;
 
-import com.jaymoskingdoms.NpcEyes;
+import com.jaymoskingdoms.fight.stealth.NpcEyes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;

@@ -20,7 +20,7 @@ import org.jspecify.annotations.Nullable;
  * What's saved of the wars (on the Overworld, with the factions): every war declared or under way with its two sides'
  * scores, the banners being held, and the truces that follow a peace. Immutable records, written back whole.
  */
-final class WarData {
+public final class WarData {
 	private WarData() {
 	}
 
@@ -101,7 +101,7 @@ final class WarData {
 	 * whose land it stands in ({@code target}), whether it stands at the enemy's seat ({@code seat}: holding it takes the
 	 * seat), how long it has been held (ticks), and who planted it (empty: an NPC war party).
 	 */
-	record Banner(BlockPos pos, int faction, int war, int target, boolean seat, long held, Optional<UUID> planter) {
+	public record Banner(BlockPos pos, int faction, int war, int target, boolean seat, long held, Optional<UUID> planter) {
 		static final Codec<Banner> CODEC = RecordCodecBuilder.create(i -> i.group(
 				BlockPos.CODEC.fieldOf("pos").forGetter(Banner::pos),
 				Codec.INT.fieldOf("faction").forGetter(Banner::faction),
@@ -199,7 +199,7 @@ final class WarData {
 		});
 	}
 
-	static List<Banner> banners(MinecraftServer server) {
+	public static List<Banner> banners(MinecraftServer server) {
 		return book(server).banners();
 	}
 

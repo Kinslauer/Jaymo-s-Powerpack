@@ -1,8 +1,8 @@
 package com.jaymoskingdoms.night.undead;
 
-import com.jaymoskingdoms.Building;
+import com.jaymoskingdoms.fight.tactics.Building;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.Senses;
+import com.jaymoskingdoms.fight.stealth.Senses;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;

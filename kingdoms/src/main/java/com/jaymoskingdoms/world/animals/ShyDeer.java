@@ -4,7 +4,7 @@ import com.jaymoskingdoms.ClassTrees;
 import com.jaymoskingdoms.Faction;
 import com.jaymoskingdoms.Factions;
 import com.jaymoskingdoms.FaithExtras;
-import com.jaymoskingdoms.Hearing;
+import com.jaymoskingdoms.fight.stealth.Hearing;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.KarmaMarks;
 import com.jaymoskingdoms.KitchenCompat;

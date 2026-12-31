@@ -1,10 +1,10 @@
 package com.jaymoskingdoms.mixin;
 
-import com.jaymoskingdoms.MobAmmo;
+import com.jaymoskingdoms.fight.tactics.MobAmmo;
 import net.minecraft.world.entity.ai.goal.RangedCrossbowAttackGoal;
 import net.minecraft.world.entity.monster.Monster;
 import org.spongepowered.asm.mixin.Final;
-import com.jaymoskingdoms.WeaponSense;
+import com.jaymoskingdoms.fight.tactics.WeaponSense;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Shadow;

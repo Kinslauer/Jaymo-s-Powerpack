@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.mixin.eyes;
 
-import com.jaymoskingdoms.Comrades;
-import com.jaymoskingdoms.NpcEyes;
+import com.jaymoskingdoms.fight.tactics.Comrades;
+import com.jaymoskingdoms.fight.stealth.NpcEyes;
 import java.util.List;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;

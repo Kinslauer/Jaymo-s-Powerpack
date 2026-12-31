@@ -1,5 +1,8 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Arsenal;
+import com.jaymoskingdoms.fight.tactics.FightSkill;
+import com.jaymoskingdoms.fight.tactics.MobCombat;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -55,7 +58,7 @@ public final class WithinOpponents {
 	}
 
 	/** Whether {@code mob} is Powers' shadow figure. */
-	static boolean figure(Mob mob) {
+	public static boolean figure(Mob mob) {
 		Optional<EntityType<?>> type = figureType;
 		if (type == null) {
 			type = BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.parse(FIGURE));
@@ -137,7 +140,7 @@ public final class WithinOpponents {
 	// ---- for MobCombat and StreetBoxers -------------------------------------------------------------------------------
 
 	/** Whether {@code mob} throws a set string of swings. */
-	static boolean scripted(Mob mob) {
+	public static boolean scripted(Mob mob) {
 		Script script = SCRIPTS.isEmpty() ? null : SCRIPTS.get(mob);
 		return script != null && !script.swings().isEmpty();
 	}
@@ -146,7 +149,7 @@ public final class WithinOpponents {
 	 * (MobCombat) The move a scripted {@code mob} throws next: its string's swing, found among {@code pool} (its weapon's moves and the
 	 * swings offered after them), or that swing on the first move's reach and timing where the pool hasn't it. Null if not scripted.
 	 */
-	static MobCombat.@Nullable Move move(Mob mob, List<MobCombat.Move> pool) {
+	public static MobCombat.@Nullable Move move(Mob mob, List<MobCombat.Move> pool) {
 		Script script = SCRIPTS.get(mob);
 		if (script == null || script.swings().isEmpty() || pool.isEmpty()) {
 			return null;
@@ -163,7 +166,7 @@ public final class WithinOpponents {
 	}
 
 	/** (MobCombat) A scripted swing was started: whether it's thrown mirrored (the left version). The string goes on to its next. */
-	static boolean thrown(Mob mob) {
+	public static boolean thrown(Mob mob) {
 		Script script = SCRIPTS.get(mob);
 		if (script == null || script.swings().isEmpty()) {
 			return false;

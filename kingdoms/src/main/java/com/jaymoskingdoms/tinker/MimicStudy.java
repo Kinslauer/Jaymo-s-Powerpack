@@ -2,7 +2,7 @@ package com.jaymoskingdoms.tinker;
 
 import com.jaymoskingdoms.Classes;
 import com.jaymoskingdoms.Classes.PlayerClass;
-import com.jaymoskingdoms.FoeStudy;
+import com.jaymoskingdoms.fight.tactics.FoeStudy;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.fight.pathing.Pace;
 import com.mojang.serialization.Codec;

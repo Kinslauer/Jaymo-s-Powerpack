@@ -102,7 +102,7 @@ public final class CourtWizards {
 	}
 
 	/** Whole days {@code v} has been grown, or -1 if they're young or not seen yet. */
-	static long grownDays(ServerLevel level, Aging v) {
+	public static long grownDays(ServerLevel level, Aging v) {
 		long since = v.grownSince();
 		return since == UNKNOWN || since == CHILD ? -1 : Math.max(0, (level.getGameTime() - since) / DAY_TICKS);
 	}

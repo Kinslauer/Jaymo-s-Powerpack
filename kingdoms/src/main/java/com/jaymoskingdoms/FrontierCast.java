@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -38,7 +39,7 @@ import org.jspecify.annotations.Nullable;
  * server stopped, their chunk unloaded) they leave as soon as they load again, so none is left standing about.</li>
  * </ul>
  */
-final class FrontierCast {
+public final class FrontierCast {
 	static final int EVERY = 10;
 	/** A foe this far off (blocks) has got away; one further than {@link #CLOSE} and out of sight is walked toward. */
 	static final double LOST = 72.0, CLOSE = 12.0;
@@ -166,7 +167,7 @@ final class FrontierCast {
 	}
 
 	/** (Comrades.side) the side of {@code e}'s encounter, or null. */
-	static @Nullable String side(Entity e) {
+	public static @Nullable String side(Entity e) {
 		Part part = e.getAttached(PART);
 		return part == null ? null : part.side();
 	}

@@ -5,7 +5,7 @@ import com.jaymoskingdoms.Assault;
 import com.jaymoskingdoms.Attention;
 import com.jaymoskingdoms.Captives;
 import com.jaymoskingdoms.Caravans;
-import com.jaymoskingdoms.Comrades;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.Folk;
 import com.jaymoskingdoms.KeepingCells;

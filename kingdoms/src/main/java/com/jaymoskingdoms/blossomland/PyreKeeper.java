@@ -12,7 +12,7 @@ import com.jaymoskingdoms.bosses.BossPosture;
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.world.hunters.HunterLink;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.MobCombat;
+import com.jaymoskingdoms.fight.tactics.MobCombat;
 import com.jaymoskingdoms.beasts.ActingMonster;
 import java.util.Map;
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;

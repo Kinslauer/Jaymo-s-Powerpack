@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.fight.combat;
 
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.Senses;
+import com.jaymoskingdoms.fight.stealth.Senses;
 import com.jaymoskingdoms.bosses.Legendary;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;

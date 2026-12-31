@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin.mca;
 
-import com.jaymoskingdoms.BandStyles;
+import com.jaymoskingdoms.fight.tactics.BandStyles;
 import net.conczin.mca.entity.VillagerEntityMCA;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;

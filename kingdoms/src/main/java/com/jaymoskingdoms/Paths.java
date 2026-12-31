@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.fight.stealth.Senses;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -444,12 +445,12 @@ public final class Paths {
 	// ---- the hooks other systems ask -------------------------------------------------------------------------------
 
 	/** Divination and burglars notice more. */
-	static float noticing(ServerPlayer player) {
+	public static float noticing(ServerPlayer player) {
 		return DIVINATION_NOTICE * strength(player, PlayerClass.MAGE, "divination") + BURGLAR_NOTICE * strength(player, PlayerClass.THIEF, "burglar");
 	}
 
 	/** A shadow Monk is seen from less far in the dim. */
-	static double sight(ServerPlayer player, double light) {
+	public static double sight(ServerPlayer player, double light) {
 		float shadow = strength(player, PlayerClass.MONK, "shadow");
 		return light < 0.5 ? 1.0 - SHADOW_DIM * shadow : 1.0;
 	}

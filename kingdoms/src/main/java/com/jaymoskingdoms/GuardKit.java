@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Arsenal;
+import com.jaymoskingdoms.fight.tactics.Blows;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -238,7 +240,7 @@ public final class GuardKit {
 	 * The settlement {@code e} keeps guard for (a guard or archer in its service, not a player's recruit), or null. One
 	 * not in a settlement's service is left as they are, so no one pays for a guard just walking through.
 	 */
-	static @Nullable Faction serves(LivingEntity e) {
+	public static @Nullable Faction serves(LivingEntity e) {
 		if (!(e instanceof Mob) || e.isBaby() || e.hasAttached(Ranks.RANK) || !(e.level() instanceof ServerLevel level) || role(e) < 0
 			|| !(e instanceof Worker w) || w.factionId() < 0) {
 			return null;

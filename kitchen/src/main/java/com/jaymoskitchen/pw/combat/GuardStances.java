@@ -275,7 +275,7 @@ public final class GuardStances {
 		if (veteran(mob)) {
 			return true;
 		}
-		Object step = com.jaymoskitchen.pw.compat.KingdomsCompat.call("FightSkill", "step", new Class<?>[] {Entity.class}, -1, mob);
+		Object step = com.jaymoskitchen.pw.compat.KingdomsCompat.call("fight.tactics.FightSkill", "step", new Class<?>[] {Entity.class}, -1, mob);
 		return step instanceof Integer i && i >= 1;
 	}
 

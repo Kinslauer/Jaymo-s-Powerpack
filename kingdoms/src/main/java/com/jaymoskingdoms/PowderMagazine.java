@@ -20,7 +20,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
  * The realm's gunmen draw their powder here ({@link MobAmmo}); its weaponsmith keeps it filled, carrying over powder
  * the storehouse got in trade and milling more ({@code Jobs}). Anyone who gets in can take what's in the barrels.
  */
-final class PowderMagazine {
+public final class PowderMagazine {
 	static final String ID = "powder_magazine";
 	/** Its size: width and depth (door in the middle of the north wall), wall height. */
 	static final int W = 7, D = 7, WALL = 3;
@@ -83,7 +83,7 @@ final class PowderMagazine {
 	}
 
 	/** Where {@code f}'s nearest standing magazine's door side is to {@code from}, or null if it has none. */
-	static @org.jspecify.annotations.Nullable BlockPos nearest(ServerLevel level, Faction f, BlockPos from) {
+	public static @org.jspecify.annotations.Nullable BlockPos nearest(ServerLevel level, Faction f, BlockPos from) {
 		BlockPos best = null;
 		for (Works.Built b : Works.of(level.getServer(), f.id()).built()) {
 			if (!b.entry().equals(ID) || b.ruined() != 0) {
@@ -112,7 +112,7 @@ final class PowderMagazine {
 	}
 
 	/** Takes up to {@code max} gunpowder out of {@code f}'s magazines; returns how much it took. */
-	static int take(ServerLevel level, Faction f, int max) {
+	public static int take(ServerLevel level, Faction f, int max) {
 		int took = 0;
 		for (Container c : barrels(level, f)) {
 			for (int i = 0; i < c.getContainerSize() && took < max; i++) {
