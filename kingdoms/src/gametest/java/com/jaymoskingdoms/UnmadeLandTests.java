@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -36,7 +37,7 @@ public final class UnmadeLandTests {
 		BlockPos far = helper.absolutePos(BlockPos.ZERO).offset(FAR, 0, -FAR);
 		Cow cow = helper.spawn(EntityTypes.COW, new BlockPos(2, 2, 2));
 		helper.assertFalse(Loaded.made(level, far), "the far land was already there");
-		Path path = new Path(List.of(new Node(cow.getBlockX() + 1, cow.getBlockY(), cow.getBlockZ()), new Node(far.getX(), far.getY(), far.getZ())), far, true);
+		Path path = new Path(new ArrayList<>(List.of(new Node(cow.getBlockX() + 1, cow.getBlockY(), cow.getBlockZ()), new Node(far.getX(), far.getY(), far.getZ()))), far, true);
 		cow.getNavigation().moveTo(path, 1.0);
 		helper.assertFalse(Loaded.made(level, far), "setting off along the path made the land at its end");
 		helper.succeed();
@@ -49,7 +50,7 @@ public final class UnmadeLandTests {
 		helper.setBlock(cauldron, Blocks.CAULDRON);
 		Cow cow = helper.spawn(EntityTypes.COW, new BlockPos(2, 2, 2));
 		BlockPos at = helper.absolutePos(cauldron);
-		Path path = new Path(List.of(new Node(at.getX(), at.getY(), at.getZ()), new Node(at.getX() + 1, at.getY(), at.getZ())), at.east(), true);
+		Path path = new Path(new ArrayList<>(List.of(new Node(at.getX(), at.getY(), at.getZ()), new Node(at.getX() + 1, at.getY(), at.getZ()))), at.east(), true);
 		cow.getNavigation().moveTo(path, 1.0);
 		helper.assertTrue(path.getNode(0).y == at.getY() + 1, "the step into the cauldron wasn't lifted to its rim");
 		helper.succeed();
