@@ -179,7 +179,12 @@ public final class CharredBones {
 		}
 		// the meat on it rotted with it: the bones carry rotten flesh, not fresh meat
 		body.rotFlesh();
-		return remains(level, body, false, ROTTED_SCRAPS, true);
+		CorpseEntity bones = remains(level, body, false, ROTTED_SCRAPS, true);
+		if (bones != null) {
+			// what's left on them dried there as it rotted: old hide, not raw meat
+			bones.setWear(Wear.withFlag(bones.wear(), Wear.DRY_BIT, true));
+		}
+		return bones;
 	}
 
 	/**

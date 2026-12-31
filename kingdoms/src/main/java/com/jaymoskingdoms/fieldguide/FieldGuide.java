@@ -27,6 +27,7 @@ public final class FieldGuide {
 	/** Called from Kingdoms' init. */
 	public static void init() {
 		FieldGuideTies.init();
+		Studying.init();
 		if (ON) {
 			FieldGuideHooks.init();
 		}
@@ -35,6 +36,11 @@ public final class FieldGuide {
 	/** Whether {@code player} has a page for {@code type}. */
 	public static boolean has(ServerPlayer player, EntityType<?> type) {
 		return ON && FieldGuideHooks.has(player, type);
+	}
+
+	/** Whether the guide has a page for {@code type} that looking at one can give (not one only a kill gives). */
+	public static boolean studyable(EntityType<?> type) {
+		return ON && FieldGuideHooks.studyable(type);
 	}
 
 	/** Gives {@code player} the page for {@code type}, if the guide has one. True if it was new. */

@@ -163,6 +163,27 @@ public final class MimicStudy {
 		}
 	}
 
+	/**
+	 * How far {@code player} is through what {@code e} is showing now and they don't know yet (percent, the one nearest done),
+	 * or -1 when there's nothing there to learn ({@code fieldguide.Studying}).
+	 */
+	public static int noting(ServerPlayer player, Entity e) {
+		int most = -1;
+		for (Mimic m : showing(e, e.level().getGameTime())) {
+			if (!knows(player, m)) {
+				most = Math.max(most, progress(player, m) * 100 / STUDY_TICKS);
+			}
+		}
+		return most;
+	}
+
+	/** {@code player}, holding the study key on {@code e}, notes down what it's showing: {@code ticks} more of watching. */
+	public static void note(ServerPlayer player, Entity e, int ticks) {
+		if (player.level() instanceof ServerLevel level) {
+			add(player, level, showing(e, level.getGameTime()), ticks);
+		}
+	}
+
 	/** The abilities {@code e} is using right now. */
 	static Set<Mimic> showing(Entity e, long now) {
 		EnumSet<Mimic> out = EnumSet.noneOf(Mimic.class);

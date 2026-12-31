@@ -47,6 +47,20 @@ public final class Severed {
 		return null;
 	}
 
+	/** The names a model's trunk goes by, in the order looked for. */
+	private static final String[] TRUNKS = {"body", "torso", "Body", "Torso", "tulow", "chest"};
+
+	/** The model's trunk: the first of its names it has that draws a box, or null. */
+	static @Nullable ModelPart trunk(ModelPart root) {
+		for (String name : TRUNKS) {
+			ModelPart found = find(root, name);
+			if (found != null && !((com.jaymoskitchen.client.mixin.ModelPartAccessor) (Object) found).jaymoskitchen$cubes().isEmpty()) {
+				return found;
+			}
+		}
+		return null;
+	}
+
 	/** The model part names of part bit {@code index} (0 head, 1 right arm, 2 left arm, 3 right leg, 4 left leg). */
 	static String[] names(int index) {
 		return NAMES[index];

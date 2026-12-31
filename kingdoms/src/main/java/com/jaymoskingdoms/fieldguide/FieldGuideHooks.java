@@ -44,6 +44,12 @@ final class FieldGuideHooks {
 		return progress != null && progress.isUnlocked(key(type));
 	}
 
+	static boolean studyable(EntityType<?> type) {
+		ServerFieldGuideManager guide = ServerFieldGuideManager.getInstance();
+		Identifier key = key(type);
+		return guide != null && guide.hasEntry(key) && !guide.isKillToUnlock(key);
+	}
+
 	static boolean grant(ServerPlayer player, EntityType<?> type) {
 		PlayerFieldGuideProgress progress = progress(player);
 		Identifier key = key(type);

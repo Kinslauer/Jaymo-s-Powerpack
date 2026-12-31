@@ -51,29 +51,12 @@ public final class Dressed {
 	 */
 	static final int SCRAPS_SHIFT = 6, SCRAPS_MASK = 3;
 	private static final float SCRAPS_COVER = 0.17F, SCRAPS_STAIN = 0.14F;
-	/** Rot's darkest, bare bone, charcoal and ice, the colours a weathered body is painted toward. */
-	private static final int ROT = 0x4A4228, BONE = 0xE6DFCB, CHARCOAL = 0x1A1512, ICE = 0xD2EEFF;
+	/** The scraps dried there as the body rotted ({@link Wear#DRY_BIT}): old hide, not raw meat. */
+	static final int DRY_SCRAPS = 1 << 11;
+	private static final int CHARCOAL = 0x1A1512;
 	/** Lava's scorch: how far toward charcoal (its darker ring round each face, nearly all the way), and one ember-dark fleck in this many pixels. */
 	private static final float SCORCH_SHARE = 0.82F, SCORCH_RING = 0.95F;
 	private static final int EMBER = 0x3A1608, SCORCH_EMBER_ONE_IN = 9;
-	/** How far toward charcoal each char level goes, and the greyest a body gets (share of its colour lost, at the last level). */
-	private static final float[] CHAR_SHARE = {0.25F, 0.5F, 0.75F, 0.9F};
-	private static final float GREY_MOST = 0.8F, ROT_SHARE = 0.6F, ICE_SHARE = 0.7F;
-	/**
-	 * Patches of rot and bared bone: soft blobs about this many pixels across (a smooth noise, with a finer one for a ragged
-	 * edge). Andy (2026-11-27), a rotting black bear: "the bear texture on the ground is broken". They were hard 3-pixel
-	 * squares scattered over the whole skin, so bone-white checks on black fur and thin legs striped like a ladder.
-	 */
-	private static final int BLOTCH = 6, RAGGED = 2;
-	private static final float RAGGED_SHARE = 0.3F;
-	/** The noise bunches round its middle: spread out about this middle by this much, so each level of rot bares about its share. */
-	private static final float NOISE_MIDDLE = 0.47F, NOISE_SPREAD = 1.9F;
-	/** Round a patch of bare bone, a rim of raw, dried flesh this wide (in the noise's 0-1), so it reads as torn back to the bone. */
-	private static final float RIM = 0.06F;
-	private static final int RAW = 0x6E2C24;
-	/** Bone's grain: each pixel up to this much darker. */
-	private static final float GRAIN = 0.12F;
-
 	/** Painted copies: per model, original texture and state to copy. */
 	private static final Map<Object, Map<String, Identifier>> DONE = new IdentityHashMap<>();
 	private static int made;
@@ -103,7 +86,7 @@ public final class Dressed {
 		if (dressed == null) {
 			return texture;
 		}
-		return DONE.computeIfAbsent(model, m -> new HashMap<>()).computeIfAbsent(texture + "#" + dressed, k -> paint(model, texture, dressed));
+		return DONE.computeIfAbsent(model, m -> new HashMap<>()).computeIfAbsent(texture + "#" + dressed, k -> paint(model, texture, dressed, RotPaint.Coat.SKIN));
 	}
 
 	/**
@@ -116,10 +99,10 @@ public final class Dressed {
 		if (dressed == null) {
 			return texture;
 		}
-		return DONE.computeIfAbsent(texture, m -> new HashMap<>()).computeIfAbsent(texture + "#" + dressed, k -> paint(null, texture, dressed));
+		return DONE.computeIfAbsent(texture, m -> new HashMap<>()).computeIfAbsent(texture + "#" + dressed, k -> paint(null, texture, dressed, RotPaint.Coat.SKIN));
 	}
 
-	private static Identifier paint(@org.jspecify.annotations.Nullable Model<?> model, Identifier texture, int dressed) {
+	private static Identifier paint(@org.jspecify.annotations.Nullable Model<?> model, Identifier texture, int dressed, RotPaint.Coat coat) {
 		NativeImage painted = ClosedEyes.pixels(texture);
 		if (painted == null) {
 			return texture;
@@ -142,10 +125,12 @@ public final class Dressed {
 			roast(painted, ROAST, 0.35F);
 		}
 		if ((dressed >> WEAR_SHIFT & Wear.PAINT_MASK) != 0) {
-			weather(painted, dressed >> WEAR_SHIFT & Wear.PAINT_MASK);
+			RotPaint.Regions regions = model == null ? null : regions(model.root(), painted.getWidth(), painted.getHeight());
+			repaint(painted, pixels -> RotPaint.weather(pixels, painted.getWidth(), regions, dressed >> WEAR_SHIFT & Wear.PAINT_MASK, coat));
 		}
 		if ((dressed >> SCRAPS_SHIFT & SCRAPS_MASK) != 0) {
-			scraps(painted, dressed >> SCRAPS_SHIFT & SCRAPS_MASK);
+			int level = dressed >> SCRAPS_SHIFT & SCRAPS_MASK;
+			repaint(painted, pixels -> RotPaint.scraps(pixels, painted.getWidth(), SCRAPS_COVER * level, SCRAPS_STAIN * level, (dressed & DRY_SCRAPS) != 0));
 		}
 		int scorched = dressed >> com.jaymoskitchen.corpse.Scorch.SHIFT & com.jaymoskitchen.corpse.Scorch.MASK;
 		if (model != null && scorched != 0) {
@@ -154,6 +139,102 @@ public final class Dressed {
 		Identifier id = JaymosKitchen.id("dressed/" + texture.getNamespace() + "/" + texture.getPath().replace(".png", "") + "_" + made++);
 		Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(id::toString, painted));
 		return id;
+	}
+
+	/**
+	 * One of the layers MCA draws a person with (it draws no body of its own under them): its skin, clothes, hair or face,
+	 * each rotting its own way ({@link RotPaint.Coat}). {@code texture} itself for anyone alive.
+	 */
+	static Identifier layer(Model<?> model, Object state, Identifier texture, RotPaint.Coat coat) {
+		Integer dressed = state instanceof EntityRenderState renderState ? renderState.getData(KEY) : null;
+		int wear = dressed == null ? 0 : dressed & Wear.PAINT_MASK << WEAR_SHIFT;
+		if (wear == 0) {
+			return texture;
+		}
+		return DONE.computeIfAbsent(model, m -> new HashMap<>()).computeIfAbsent(texture + "#" + wear + coat, k -> paint(model, texture, wear, coat));
+	}
+
+	/** {@code tint} (a skin's or hair's own colour, which MCA lays over a pale texture) as the rot takes it: gone by bare bone. */
+	static int tint(Object state, int tint) {
+		Integer dressed = state instanceof EntityRenderState renderState ? renderState.getData(KEY) : null;
+		if (dressed == null) {
+			return tint;
+		}
+		int wear = dressed >> WEAR_SHIFT;
+		float k = Math.max(Wear.get(wear, Wear.DARK) * 0.15F, Math.min(Wear.get(wear, Wear.BARE), Wear.LEVELS) / (float) Wear.LEVELS);
+		return k <= 0.0F ? tint : ARGB.srgbLerp(Math.min(1.0F, k), tint, tint | 0xFFFFFF);
+	}
+
+	/** Every painted copy let go (you left the world). */
+	public static void clear() {
+		for (Map<String, Identifier> copies : DONE.values()) {
+			for (Identifier id : copies.values()) {
+				if (id.getPath().startsWith("dressed/")) {
+					Minecraft.getInstance().getTextureManager().release(id);
+				}
+			}
+		}
+		DONE.clear();
+	}
+
+	private static void repaint(NativeImage image, java.util.function.Consumer<int[]> painter) {
+		int w = image.getWidth(), h = image.getHeight();
+		int[] pixels = new int[w * h];
+		for (int i = 0; i < pixels.length; i++) {
+			pixels[i] = image.getPixel(i % w, i / w);
+		}
+		painter.accept(pixels);
+		for (int i = 0; i < pixels.length; i++) {
+			image.setPixel(i % w, i / w, pixels[i]);
+		}
+	}
+
+	/** The parts of a player's second layer of skin: clothes or hair, painted as such. */
+	private static final java.util.Set<String> COVERS = java.util.Set.of("jacket", "right_sleeve", "left_sleeve", "right_pants", "left_pants", "hat");
+
+	/** Which part of the body each pixel of {@code root}'s texture is drawn on, and how late the rot gets there ({@link RotPaint.Regions}). */
+	static RotPaint.Regions regions(ModelPart root, int width, int height) {
+		RotPaint.Regions regions = new RotPaint.Regions(width * height);
+		boolean person = Severed.part(root, 1) != null && root.hasChild("right_arm");
+		root.visit(new PoseStack(), (pose, path, index, cube) -> {
+			int bit = scorchPart(path);
+			if (bit == 0) {
+				return;
+			}
+			int part = bit == com.jaymoskitchen.corpse.Scorch.TRUNK ? RotPaint.TRUNK : bit == com.jaymoskitchen.corpse.Scorch.HEAD ? RotPaint.HEAD : RotPaint.LIMB;
+			int cover = COVERS.contains(path.substring(path.lastIndexOf('/') + 1)) ? RotPaint.COVER : 0;
+			for (ModelPart.Polygon polygon : cube.polygons) {
+				float[] uv = rect(polygon);
+				int x0 = Math.max(0, Math.round(uv[0] * width)), y0 = Math.max(0, Math.round(uv[1] * height));
+				int x1 = Math.min(width, Math.round(uv[2] * width)), y1 = Math.min(height, Math.round(uv[3] * height));
+				boolean end = y1 - y0 <= x1 - x0;
+				boolean face = person && part == RotPaint.HEAD && cover == 0 && path.endsWith("head") && polygon.normal().z() < -0.5F;
+				for (int y = y0; y < y1; y++) {
+					for (int x = x0; x < x1; x++) {
+						float across = Math.abs((x + 0.5F - x0) / (x1 - x0) * 2.0F - 1.0F), down = (y + 0.5F - y0) / (y1 - y0);
+						int i = y * width + x;
+						boolean eye = face && down > 0.42F && down < 0.68F && across > 0.22F && across < 0.8F;
+						regions.part[i] = (byte) (part | cover | (eye ? RotPaint.EYE : 0));
+						// a belly from its middle out, a skull all over, a limb from where it joins down to the hand or foot
+						regions.far[i] = part == RotPaint.TRUNK ? Math.min(1.0F, (float) Math.hypot(across, down * 2.0F - 1.1F) * 0.8F)
+							: part == RotPaint.HEAD ? 0.2F : end ? 0.8F : down;
+					}
+				}
+			}
+		});
+		return regions;
+	}
+
+	/** A face's place on the texture (u0, v0, u1, v1, shares of it). */
+	private static float[] rect(ModelPart.Polygon polygon) {
+		float u0 = Float.MAX_VALUE, v0 = Float.MAX_VALUE, u1 = -Float.MAX_VALUE, v1 = -Float.MAX_VALUE;
+		for (ModelPart.Vertex vertex : polygon.vertices()) {
+			u0 = Math.min(u0, vertex.u());
+			v0 = Math.min(v0, vertex.v());
+			u1 = Math.max(u1, vertex.u());
+			v1 = Math.max(v1, vertex.v());
+		}
+		return new float[] {u0, v0, u1, v1};
 	}
 
 	private static int hash(int x, int y, int salt) {
@@ -178,125 +259,12 @@ public final class Dressed {
 		}
 	}
 
-	/**
-	 * A body's weathering ({@link Wear}): bone where the rot has bared it (patches, the same cells that darkened first, so
-	 * the flesh falls away from where it went dark), dark rot-brown in patches, grey with age, charred, or frozen pale blue.
-	 */
-	private static void weather(NativeImage image, int wear) {
-		int charred = Wear.get(wear, Wear.CHAR), dark = Wear.get(wear, Wear.DARK), bare = Wear.get(wear, Wear.BARE), grey = Wear.get(wear, Wear.GREY);
-		boolean frozen = Wear.frozen(wear);
-		for (int y = 0; y < image.getHeight(); y++) {
-			for (int x = 0; x < image.getWidth(); x++) {
-				int argb = image.getPixel(x, y);
-				if (ARGB.alpha(argb) == 0) {
-					continue;
-				}
-				float r = ARGB.red(argb), g = ARGB.green(argb), b = ARGB.blue(argb);
-				float lum = (r * 299 + g * 587 + b * 114) / 1000.0F;
-				float shade = 0.75F + 0.25F * lum / 255.0F;
-				float cell = patch(x, y);
-				if (grey > 0) {
-					float k = GREY_MOST * grey / Wear.LEVELS;
-					r += (lum - r) * k;
-					g += (lum - g) * k;
-					b += (lum - b) * k;
-				}
-				if (dark > 0 && cell < dark / (float) Wear.LEVELS) {
-					r += ((ROT >> 16 & 0xFF) * shade - r) * ROT_SHARE;
-					g += ((ROT >> 8 & 0xFF) * shade - g) * ROT_SHARE;
-					b += ((ROT & 0xFF) * shade - b) * ROT_SHARE;
-				}
-				float bared = bare / (float) Wear.LEVELS;
-				if (bare >= Wear.LEVELS || bare > 0 && cell < bared) {
-					float bone = shade * (1.0F - GRAIN * (hash(x, y, 12) % 5) / 4.0F);
-					r = (BONE >> 16 & 0xFF) * bone;
-					g = (BONE >> 8 & 0xFF) * bone;
-					b = (BONE & 0xFF) * bone;
-				} else if (bare > 0 && cell < bared + RIM) {
-					r = (RAW >> 16 & 0xFF) * shade;
-					g = (RAW >> 8 & 0xFF) * shade;
-					b = (RAW & 0xFF) * shade;
-				}
-				if (charred > 0) {
-					float k = Math.min(1.0F, CHAR_SHARE[charred - 1] + (hash(x, y, 8) % 7 - 3) * 0.02F);
-					r += ((CHARCOAL >> 16 & 0xFF) * shade - r) * k;
-					g += ((CHARCOAL >> 8 & 0xFF) * shade - g) * k;
-					b += ((CHARCOAL & 0xFF) * shade - b) * k;
-				}
-				if (frozen) {
-					r += ((ICE >> 16 & 0xFF) * shade - r) * ICE_SHARE;
-					g += ((ICE >> 8 & 0xFF) * shade - g) * ICE_SHARE;
-					b += ((ICE & 0xFF) * shade - b) * ICE_SHARE;
-				}
-				image.setPixel(x, y, ARGB.color(ARGB.alpha(argb), Math.min(255, (int) r), Math.min(255, (int) g), Math.min(255, (int) b)));
-			}
-		}
-	}
-
-	/**
-	 * Andy (2026-12-17, the Flesh and Bone video): bones fresh from the rot, an eater or the butcher are red, with scraps of
-	 * meat still on them ({@link Wear#SCRAPS}, {@code level} 1 to {@link Wear#SCRAPS_MOST}): torn muscle in the same soft
-	 * patches rot uses (so it sits in clumps, not specks), a rim of dried blood round each, and the bare bone between stained
-	 * toward blood. Each step of bleaching ({@code Decay}) takes a share of it away.
-	 */
-	private static void scraps(NativeImage image, int level) {
-		float cover = SCRAPS_COVER * level, stain = SCRAPS_STAIN * level;
-		for (int y = 0; y < image.getHeight(); y++) {
-			for (int x = 0; x < image.getWidth(); x++) {
-				int argb = image.getPixel(x, y);
-				if (ARGB.alpha(argb) == 0) {
-					continue;
-				}
-				float r = ARGB.red(argb), g = ARGB.green(argb), b = ARGB.blue(argb);
-				float lum = (r * 299 + g * 587 + b * 114) / 1000.0F;
-				float shade = 0.7F + 0.3F * lum / 255.0F;
-				float cell = patch(x + 31, y + 17);
-				int colour;
-				if (cell < cover) {
-					colour = hash(x, y / 2, 21) % DARK_ONE_IN == 0 ? DARK_MUSCLE : MUSCLE;
-					r = (colour >> 16 & 0xFF) * shade;
-					g = (colour >> 8 & 0xFF) * shade;
-					b = (colour & 0xFF) * shade;
-				} else if (cell < cover + RIM) {
-					r = (RAW >> 16 & 0xFF) * shade;
-					g = (RAW >> 8 & 0xFF) * shade;
-					b = (RAW & 0xFF) * shade;
-				} else {
-					float k = Math.min(1.0F, stain + (hash(x, y, 22) % 5 - 2) * 0.02F);
-					r += ((RAW >> 16 & 0xFF) * shade - r) * k;
-					g += ((RAW >> 8 & 0xFF) * shade - g) * k;
-					b += ((RAW & 0xFF) * shade - b) * k;
-				}
-				image.setPixel(x, y, ARGB.color(ARGB.alpha(argb), Math.min(255, (int) r), Math.min(255, (int) g), Math.min(255, (int) b)));
-			}
-		}
-	}
-
-	/** {@code texture} (a skeleton's, drawn without its model's parts) with {@code level} of scraps on it; as it is at 0. */
-	static Identifier withScraps(Identifier texture, int level) {
-		if (level <= 0) {
+	/** {@code texture} (a skeleton's, drawn without its model's parts) with the scraps of {@code dressed} on it ({@link CorpseRenderer#scraps}); as it is at 0. */
+	static Identifier withScraps(Identifier texture, int dressed) {
+		if (dressed == 0) {
 			return texture;
 		}
-		int dressed = Math.min(level, SCRAPS_MASK) << SCRAPS_SHIFT;
-		return DONE.computeIfAbsent(texture, m -> new HashMap<>()).computeIfAbsent(texture + "#" + dressed, k -> paint(null, texture, dressed));
-	}
-
-	/** Where the rot and the bone come through first (0 to 1, low first): soft blobs with a ragged edge, the same on every copy. */
-	private static float patch(int x, int y) {
-		float v = smooth(x, y, BLOTCH, 7) * (1.0F - RAGGED_SHARE) + smooth(x, y, RAGGED, 13) * RAGGED_SHARE;
-		return Math.clamp((v - NOISE_MIDDLE) * NOISE_SPREAD + 0.5F, 0.0F, 1.0F);
-	}
-
-	/** Value noise: a random level at each corner of a {@code size}-pixel grid, eased smoothly between them. */
-	private static float smooth(int x, int y, int size, int salt) {
-		int cx = Math.floorDiv(x, size), cy = Math.floorDiv(y, size);
-		float fx = (x - cx * size + 0.5F) / size, fy = (y - cy * size + 0.5F) / size;
-		fx = fx * fx * (3.0F - 2.0F * fx);
-		fy = fy * fy * (3.0F - 2.0F * fy);
-		float a = hash(cx, cy, salt) / 65535.0F, b = hash(cx + 1, cy, salt) / 65535.0F;
-		float c = hash(cx, cy + 1, salt) / 65535.0F, d = hash(cx + 1, cy + 1, salt) / 65535.0F;
-		float top = a + (b - a) * fx, bottom = c + (d - c) * fx;
-		return top + (bottom - top) * fy;
+		return DONE.computeIfAbsent(texture, m -> new HashMap<>()).computeIfAbsent(texture + "#" + dressed, k -> paint(null, texture, dressed, RotPaint.Coat.SKIN));
 	}
 
 	private static void roast(NativeImage image, int colour, float amount) {

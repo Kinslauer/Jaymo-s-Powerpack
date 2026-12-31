@@ -127,19 +127,27 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 		}
 		// and the parts lava scorched (in its dressed number), on a player's body too
 		int scorched = corpse.dressed() & com.jaymoskitchen.corpse.Scorch.MASK << com.jaymoskitchen.corpse.Scorch.SHIFT;
-		return wear << Dressed.WEAR_SHIFT | scorched | scraps(corpse) << Dressed.SCRAPS_SHIFT;
+		return wear << Dressed.WEAR_SHIFT | scorched | scraps(corpse);
 	}
 
 	/**
 	 * The scraps of flesh on bones left lying ({@link Wear#SCRAPS}); none with Blood Off or streamer safe on (Andy's pick,
-	 * 2026-12-17: "the skeleton still shows, but the bloody stage is drawn clean").
+	 * 2026-12-17: "the skeleton still shows, but the bloody stage is drawn clean"). As {@link Dressed} takes them: the level, and
+	 * {@link Dressed#DRY_SCRAPS} for flesh that dried there. Dried hide isn't blood, so Blood Off leaves it.
 	 */
 	static int scraps(CorpseEntity corpse) {
 		int wear = corpse.wear();
-		if (!Wear.flag(wear, Wear.FRAME_BIT) || StreamerSafe.on() || GibRenderer.bloodOff()) {
+		boolean dry = Wear.flag(wear, Wear.DRY_BIT);
+		int level = Math.min(Wear.get(wear, Wear.SCRAPS), Dressed.SCRAPS_MASK);
+		if (level == 0 || !Wear.flag(wear, Wear.FRAME_BIT) || StreamerSafe.on() || GibRenderer.bloodOff() && !dry) {
 			return 0;
 		}
-		return Math.min(Wear.get(wear, Wear.SCRAPS), Dressed.SCRAPS_MASK);
+		return level << Dressed.SCRAPS_SHIFT | (dry ? Dressed.DRY_SCRAPS : 0);
+	}
+
+	/** The model a body's own renderer draws it with; null for one not built of the game's model parts. */
+	private static net.minecraft.client.model.@Nullable Model<?> model(EntityRenderer<?, ?> renderer) {
+		return renderer instanceof LivingEntityRenderer<?, ?, ?> living ? living.getModel() : null;
 	}
 
 	/** (0.5.23) How far a pinned body slumps forward off its wall (degrees). */
@@ -296,6 +304,7 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 			extractPlayer(corpse, state, carrier, yaw, partialTicks);
 			state.avatar.setData(Severed.KEY, Severed.of(corpse.missing(), Wear.hidden(corpse.wear())));
 			Dressed.mark(state.avatar, paint(corpse));
+			Swell.mark(corpse, state.avatar, state.avatar.skin.model() == PlayerModelType.SLIM ? slim : wide);
 			physics(corpse, state, state.avatar, baseX, baseY, baseZ, partialTicks);
 			return;
 		}
@@ -399,6 +408,7 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 		CorpseDressing.body(corpse, bodyState);
 		ClosedEyes.mark(bodyState);
 		Dressed.mark(bodyState, corpse.dressed() | paint(corpse));
+		Swell.mark(corpse, bodyState, model(renderer));
 		bodyState.setData(com.jaymoskitchen.client.archery.StuckArrowsLayer.KEY, arrows(corpse));
 		state.body = bodyState;
 		state.bodyRenderer = renderer;
@@ -433,6 +443,7 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 			avatar.setData(Pinned.KEY, Pinned.HANGING);
 			avatar.setData(Severed.KEY, Severed.of(corpse.missing(), Wear.hidden(corpse.wear())));
 			Dressed.mark(avatar, paint(corpse));
+			Swell.mark(corpse, avatar, avatar.skin.model() == PlayerModelType.SLIM ? slim : wide);
 			return;
 		}
 		Entity body = look != null ? look : corpse.clientBody(yaw);
@@ -464,6 +475,7 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 		bodyState.setData(Pinned.KEY, Pinned.HANGING);
 		ClosedEyes.mark(bodyState);
 		Dressed.mark(bodyState, corpse.dressed() | paint(corpse));
+		Swell.mark(corpse, bodyState, model(renderer));
 		bodyState.setData(com.jaymoskitchen.client.archery.StuckArrowsLayer.KEY, arrows(corpse));
 		state.body = bodyState;
 		state.bodyRenderer = renderer;
@@ -532,6 +544,7 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 			avatar.setData(RagdollPose.KEY, pose);
 			avatar.setData(Severed.KEY, Severed.of(corpse.missing(), Wear.hidden(corpse.wear())));
 			Dressed.mark(avatar, paint(corpse));
+			Swell.mark(corpse, avatar, avatar.skin.model() == PlayerModelType.SLIM ? slim : wide);
 			return;
 		}
 		Entity body = look != null ? look : corpse.clientBody(0.0F);
@@ -575,6 +588,7 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 			dressing |= Dressed.OPEN_RIBS;
 		}
 		Dressed.mark(bodyState, dressing);
+		Swell.mark(corpse, bodyState, model(renderer));
 		bodyState.setData(com.jaymoskitchen.client.archery.StuckArrowsLayer.KEY, arrows(corpse));
 		// (0.5.40) whatever the ragdoll doesn't drive (a vulture's wings and neck, a modded mob's legs) hangs loose
 		pose.loosen(com.jaymoskitchen.client.ragdoll.LooseParts.motion(corpse), state.age, !corpse.isTumbling(),
