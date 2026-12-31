@@ -135,7 +135,7 @@ final class PowerHud {
 		graphics.fill(ox + 2, oy + 2, ox + right + pips + 2, oy + 22, fate.corrupted() ? 0x90140A1E : HudStyle.PLATE_SOFT);
 		if (fate.ascended()) {
 			// ascended: a gold rim
-			graphics.outline(ox + 1, oy + 1, right + pips + 2, 22, 0xFFFFD54A);
+			graphics.outline(ox + 1, oy + 1, right + pips + 2, 22, com.jaymospowers.client.hud.HudStyle.GOLD);
 		}
 		graphics.item(power.icon(), ox + 4, oy + 4);
 		int accent = 0xFF000000 | (fate.corrupted() ? CORRUPT_COLOR : power.color());

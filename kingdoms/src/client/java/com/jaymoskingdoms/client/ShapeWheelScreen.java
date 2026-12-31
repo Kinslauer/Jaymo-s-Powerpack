@@ -175,7 +175,7 @@ final class ShapeWheelScreen extends Screen implements com.jaymoskingdoms.client
 			Ui.wheelTile(graphics, x, y, TILE, i, picked, picked ? ACCENT : slice.star() ? STAR : 0x60FFFFFF);
 			graphics.item(icon(slice.form()), x + (TILE - 16) / 2, y + (TILE - 16) / 2);
 			if (slice.locked()) {
-				graphics.fill(x + 1, y + 1, x + TILE - 1, y + TILE - 1, 0xA0101018);
+				graphics.fill(x + 1, y + 1, x + TILE - 1, y + TILE - 1, 0xA014100C);
 			}
 			if (slice.star()) {
 				graphics.fill(x + TILE - 6, y + 2, x + TILE - 2, y + 6, STAR);

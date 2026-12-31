@@ -23,6 +23,11 @@ curtains, film bars) is placed by one of eight zones. Previews: project files `a
   its power's colour (a power's colour only on its own chips). 20 px chips 2 apart, flat 3 px bars over a faint track,
   shadowed vanilla text, `HudStyle.TITLE` (Jacquard 24) only for title cards, place names and screen titles, and
   `fade`/`slide` for the 0.15 s, 4 px way in and out. Never hard-code a plate, gold or red in a HUD piece.
+- Screens share the kit's look per menu look (picks k1-k4; Settings "Menu look": Reason, Charcoal or Vanilla light). On
+  Reason, `UiStyle`/`Ui`/`KitchenUi` (from `tools/ui_style/core.java.txt`) draw `panel`, `window` and `frame` as the kit's
+  plate (warm `PANEL`/`WINDOW_BODY`, a 1 px bronze `FRAME` line, `TICK` corner brackets, no stripe), use the kit's ink,
+  gold, red and teal (`GOOD` is teal there), and set titles in the title lettering at half size (`title`, `titleCentred`,
+  and `header`). Charcoal and Vanilla light keep vanilla's windows and colours. Never hard-code a panel or gold on a screen.
 - `client/hud/PowerDock`: the power's own block is the right dock's row 10; powers put their chip row on its bottom
   edge with `PowerDock.origin(CHIP)` and their lines over it. `PowerClient.hudHeight` (default 48) sizes the block.
 
