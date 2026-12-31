@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-31 04:05
+updated: 2026-12-31 04:18
 ---
 # Open PRs
 
-14 open, as of 2026-12-31 04:05. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+15 open, as of 2026-12-31 04:18. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4519](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4519) Hermits, stargazers, star-readers and observatories know something of the falling worlds (draft)
@@ -46,33 +46,38 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
-## [#4553](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4553) A storm harpoon holds a drake on its line while lightning runs through it
-- **Branch:** `claude/reef-storm-harpoon` · **Updated:** 2026-12-31 (today)
-- **Checks:** ⏳ 1 of 9 running
-- **Agent:** no agent note
-
-## [#4555](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4555) Vampires come out at noon under the Reef King's sky
-- **Branch:** `claude/reef-vampire-noon` · **Updated:** 2026-12-31 (today)
-- **Checks:** ⏳ 1 of 9 running
-- **Agent:** no agent note
-
-## [#4558](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4558) The last day under a falling world: quakes, slides and gales
-- **Branch:** `claude/pangaea-last-day` · **Updated:** 2026-12-31 (today)
-- **Checks:** ⏳ 1 of 9 running
-- **Agent:** no agent note
-
-## [#4559](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4559) Toasts and the life aim's page wait for your first steps (draft)
-- **Branch:** `claude/project-thread-hoterf` · **Updated:** 2026-12-31 (today)
-- **Checks:** ⏳ 2 of 9 running
-- **Agent:** no agent note
-
-## [#4560](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4560) The last ten seconds before two worlds touch: white fire, heat, and a blow that finds you underground
-- **Branch:** `claude/pangaea-last-seconds` · **Updated:** 2026-12-31 (today)
-- **Checks:** ⏳ 4 of 7 running
-- **Agent:** no agent note
-
 ## [#4561](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4561) The Reef's star takes a host
 - **Branch:** `claude/reef-star-host` · **Updated:** 2026-12-31 (today)
+- **Checks:** ⏳ 3 of 7 running
+- **Agent:** no agent note
+
+## [#4562](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4562) The worlds melt into one, and home is a bigger planet after
+- **Branch:** `claude/pangaea-molten` · **Updated:** 2026-12-31 (today)
+- **Checks:** ⏳ 1 of 9 running
+- **Agent:** no agent note
+
+## [#4563](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4563) A sapling that grows into a house, and a splinter of raw magic
+- **Branch:** `claude/reef-sapling-splinter` · **Updated:** 2026-12-31 (today)
+- **Checks:** ⏳ 5 of 9 running
+- **Agent:** no agent note
+
+## [#4564](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4564) The sea climbs higher every day under a falling world, and draws back before each wave
+- **Branch:** `claude/pangaea-sea` · **Updated:** 2026-12-31 (today)
+- **Checks:** ⏳ 4 of 9 running
+- **Agent:** no agent note
+
+## [#4565](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4565) Reference notes: Gemini's five reference jars (draft)
+- **Branch:** `claude/gemini-mods-picklist` · **Updated:** 2026-12-31 (today)
+- **Checks:** ❌ failing: Nanite game tests
+- **Agent:** no agent note
+
+## [#4566](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4566) Something wakes in a crypt, and a ship goes down
+- **Branch:** `claude/reef-crypt-ship` · **Updated:** 2026-12-31 (today)
+- **Checks:** ⏳ 7 of 7 running
+- **Agent:** no agent note
+
+## [#4567](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4567) The moon loses its place while a world is falling
+- **Branch:** `claude/pangaea-moons` · **Updated:** 2026-12-31 (today)
 - **Checks:** ⏳ 7 of 7 running
 - **Agent:** no agent note
 
