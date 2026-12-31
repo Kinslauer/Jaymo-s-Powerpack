@@ -127,6 +127,8 @@
 		"StanceScrollMixin",
 		"StanceSpeedMixin",
 		"TnmFollowModelFeatureRendererMixin",
+		"ItemLayerAccessor",
+		"ItemStateLayersAccessor",
 		"ModelPartCubesAccessor",
 		"LedgeAvatarRendererMixin",
 		"LedgeFirstPersonMixin",

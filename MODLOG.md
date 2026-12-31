@@ -22165,3 +22165,30 @@ Two masked sisters offer to destroy a falling world for you. Refuse them, accept
 - **0.15 s fade with a 4 px slide** helpers (`HudStyle.fade`, `slide`, `alpha`) for the HUD-less step to use.
 - HUD pieces moved onto the kit's plates and colours: hint and carry cards, stance, toxin gauge, lens, web symbiote lines and bars, jewellery, beam clash, fishing plaque and rope, boss share card, arrow pick, resonance chips, ember chips' words, smithing, brewing, flight HUD gold, waking screen gold, bars (`HudBars`).
 - Built (Powers, Kingdoms and Kitchen compile); not played. The font's placement against the text line is worked out from Minecraft's glyph code (`GlyphBitmap.getTop` = 7 - bearing), not seen in game.
+
+## 0.41.37 (2026-12-31): After Longbone: who was there, and whether the crew go home (#4539)
+
+- **Kerrec's book** (`farshore/wakes/LongboneBook`): everybody who was at each part of it when it really happened is written down, by the name they go
+  by (a costume's name while masked). Once Longbone has turned over, she gives anyone a copy, "The Hill That Looked".
+- **Longbone knows them**: its hide gives under anybody in the book who falls on it, so the fall doesn't hurt. Bone still does. Asleep, the eye at the
+  camp opens only for them.
+- **Missed it?** Going back through it isn't being there, but it really does turn over again when Tatter asks: see that, and you're in.
+- **Stay or go**: Wendle asks you what he should do. Told to go, he and Lathe slip off once nobody's near; Tatter and Kerrec always stay. Kerrec has a
+  letter from him, takes you back through the parts that were his and Lathe's, and can ask them back.
+- `/farshore dig forget` forgets all of it.
+- Costs: nothing each tick beyond the eye's own look, twice a second, at who's by it.
+- Built and covered by game tests. Not played, and the crew's going and coming hasn't been seen with real villagers.
+
+## 0.41.38 (2026-12-31): A Solmeri's boulder is in their hands (#4544)
+
+- **The piece of ground a Solmeri tears up lies on both palms**, one block or eight. It floated well over the head, a block or so clear of the hands, and trailed behind when they moved.
+- It turns as they turn, keeps up with them, and the arms stay up under it wherever they look. In first person you see it on your hands when you look up, and never over what you aim at ahead.
+- A Solmeri turned into a Hollow keeps the moves of their golden arms (see Kingdoms' note).
+- `BlockCluster.ALOFT` (who holds it, synced) and `aloft` (where the palms are), `Boulders`, `BlockClusterRenderer`, `HandsPose`. `LimbBends`: every pose's folded elbows and knees in one place, and how each arm is folded for what is laid over it. Built and game tested (in Kingdoms' `SolmeriTests`, where the blood is); not played.
+
+## 0.41.39 (2026-12-31): Fists that don't block your own view, and weapons that lie in the hands (#4545)
+
+- **Blocking with bare fists leaves your view open.** The Arrow Slit stands a forearm up on either side of what you look at with a narrow slot between; the Long Guard holds the off hand out ahead, under your aim; the Bastion lays its forearm along the bottom. Both forearms used to cross right over the middle in all three. Only your own first person view: what each guard blocks and costs, and how others see it, are as they were.
+- **A weapon in a fight runs straight up through the fists.** Most leaned ten degrees off the line of the stroke and stood a pixel or two off the middle of the hand, so a two-handed haft missed the second hand and a blade wasn't quite where it cut. The swings themselves are untouched.
+- **A claymore looks bigger in your own first person view**: 15% longer and 30% wider. Its real length and reach, and how others see it, are as they were.
+- `GuardView`, `HeldLine` (told from each item's own hold, so any resource pack's model lines up), `SwingPose.submitItem`. Built; the guards and every weapon's line checked by measuring; not seen in game.

@@ -38,6 +38,10 @@ public final class HoldFolkTests {
 		check(helper, one != null && McaBridge.clothesOf(one).endsWith("hold/clerk_1.png"), "a clerk should come in a clerk's clothes");
 		final CompoundTag face = HoldFolk.face(one);
 		check(helper, HoldFolk.sit(one, seat, 90.0F) && one.isPassenger(), "they should sit at their desk");
+		// (their hips on the step of the stair, half a block up, with no gap under them)
+		one.getVehicle().positionRider(one);
+		final double hips = one.getY() + one.getVehicleAttachmentPoint(one.getVehicle()).y - seat.getY();
+		check(helper, Math.abs(hips - 0.5) < 1.0E-4, "they should sit on the stair, not %s up it", hips);
 		HoldFolk.stand(one);
 		one.discard();
 		final LivingEntity again = HoldFolk.make(level, at, 0.0F, false, "", face);

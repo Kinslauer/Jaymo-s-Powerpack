@@ -223,7 +223,7 @@ public final class LongboneSplinter {
 		shaft(level, hole);
 		Map<LongboneCrew.Who, BlockPos> out = new EnumMap<>(LongboneCrew.Who.class);
 		PLACES.forEach((who, off) -> out.put(who, hole.offset(off[0], 0, off[1])));
-		LongboneCrew.out(out);
+		LongboneCrew.out(level, out);
 		int i = 0;
 		for (ServerPlayer player : players()) {
 			// (behind them, one to a side, looking up the cable; a long line of them doubles up)
@@ -326,6 +326,9 @@ public final class LongboneSplinter {
 		} else if (beat == COMES) {
 			bit.out(1.0F);
 			bit.cable(false, false);
+			if (!out(level.getServer())) {
+				LongboneBook.marks(level.getServer(), players(), LongboneBook.Deed.HAULED);
+			}
 			level.getServer().overworld().setAttached(OUT, true);
 			sounds(sore, SoundEvents.WARDEN_HEARTBEAT, 6.0F, 0.42F);
 			sounds(sore, LongboneSounds.CLICK, 3.0F, 0.7F);
