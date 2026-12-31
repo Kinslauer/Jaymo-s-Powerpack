@@ -22435,3 +22435,7 @@ Andy's Pangaea picks, 2026-12-31.
 - From the third night under the Reef King's sky an old tomb may come up near town with a killer in it, wearing the black. He draws the life out of everybody near him in red threads and heals on it, though nobody dies of it. Light on him or a loud noise breaks the threads, and then he can be hurt.
 - On other nights a ship lies off the coast with her lamps lit and his drakes at her masts (Jaymo's Kingdoms has her and her people).
 - For testing: `/blackshell thing tomb`, `/blackshell thing ship`. Built; not played.
+
+## 0.41.70 (2026-12-31): The jail and the deep (#4569)
+
+- Two more things can happen on a night under the Reef King's sky, both with Jaymo's Kingdoms: a town's prisoners fight beside you, and a sea giant comes up against his drakes.

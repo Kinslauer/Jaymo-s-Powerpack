@@ -32813,3 +32813,8 @@ Andy's Pangaea picks, 2026-12-31, while a world falls on the Overworld.
 - Some nights a merchantman lies off the coast, filling with water, with people shut in below. Use your hand on one and they come with you: into your boat if there's room, or swimming behind you. On dry land they're safe, and they thank you for it, in the coin of the nearest land.
 - She goes under after four and a half minutes. Nobody drowns: whoever's still aboard is in the water, and at dawn the sea puts anybody left ashore. If his sky breaks first, she stays afloat and she's anybody's.
 - For testing: `/blackshell thing ship` by the sea. Built; not played.
+
+## 0.28.6 (2026-12-31): The jail and the deep (#4569)
+
+- Under the Reef King's sky, a guard of a town his drakes are down on may ask you to let its prisoners out and arm them. They come on foot: out of their cells and up the jail's stair, or in from the town's outlying lock-ups. Most stand till dawn and are pardoned, some run off, and one may turn on you.
+- By the sea, one of the Deep Ones may walk up and offer to wake what sleeps under it. The giant takes his drakes out of the air and touches nobody that night. In the morning it's hungry: four fish or a body sends it home.
