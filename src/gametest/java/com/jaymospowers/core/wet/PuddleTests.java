@@ -3,10 +3,15 @@ package com.jaymospowers.core.wet;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.commands.FillBiomeCommand;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -21,14 +26,22 @@ public final class PuddleTests {
 		}
 	}
 
-	/** A 7 by 7 floor of {@code floor}, and the middle of it (where a puddle would lie). */
+	/** A 7 by 7 floor of {@code floor} in a land where it rains, and the middle of it (where a puddle would lie). */
 	private static BlockPos ground(GameTestHelper helper, BlockState floor) {
+		land(helper, Biomes.PLAINS);
 		for (int x = 0; x < 7; x++) {
 			for (int z = 0; z < 7; z++) {
 				helper.setBlock(x, 1, z, floor);
 			}
 		}
 		return helper.absolutePos(new BlockPos(3, 2, 3));
+	}
+
+	/** (The test world may be a desert here, where it never rains.) */
+	private static void land(GameTestHelper helper, ResourceKey<Biome> biome) {
+		ServerLevel level = helper.getLevel();
+		check(helper, FillBiomeCommand.fill(level, helper.absolutePos(new BlockPos(-1, 0, -1)), helper.absolutePos(new BlockPos(8, 8, 8)),
+			level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(biome)).left().isPresent(), "the land is changed");
 	}
 
 	/** (All in one tick and put back after, so no other test's ground gets wet.) */
@@ -43,7 +56,7 @@ public final class PuddleTests {
 		}
 	}
 
-	@GameTest
+	@GameTest(skyAccess = true)
 	public void rainLiesOnFlatOpenGround(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos middle = ground(helper, Blocks.STONE.defaultBlockState());
@@ -62,11 +75,14 @@ public final class PuddleTests {
 			check(helper, Puddles.at(level, middle), "and lies again once that's filled");
 			helper.setBlock(3, 1, 3, Blocks.SAND);
 			check(helper, !Puddles.at(level, middle), "sand drinks it");
+			helper.setBlock(3, 1, 3, Blocks.STONE);
+			land(helper, Biomes.DESERT);
+			check(helper, !Puddles.at(level, middle), "no puddles where it never rains");
 		});
 		helper.succeed();
 	}
 
-	@GameTest
+	@GameTest(skyAccess = true)
 	public void rainRunsOntoAPathNotOffIt(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos middle = ground(helper, Blocks.GRASS_BLOCK.defaultBlockState());
@@ -81,7 +97,7 @@ public final class PuddleTests {
 		helper.succeed();
 	}
 
-	@GameTest
+	@GameTest(skyAccess = true)
 	public void puddlesFillFromTheMapsLowestPlaces(GameTestHelper helper) {
 		int rain = 0, storm = 0;
 		for (int x = 0; x < 64; x++) {
@@ -104,7 +120,7 @@ public final class PuddleTests {
 		return body;
 	}
 
-	@GameTest
+	@GameTest(skyAccess = true)
 	public void lightningRunsThroughAPuddle(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		ground(helper, Blocks.STONE.defaultBlockState());
@@ -130,7 +146,7 @@ public final class PuddleTests {
 		helper.succeed();
 	}
 
-	@GameTest
+	@GameTest(skyAccess = true)
 	public void aPuddleLosesItsPlaceWithItsFloor(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos middle = ground(helper, Blocks.STONE.defaultBlockState());
