@@ -2,7 +2,6 @@ package com.jaymospowers.client.power.arsenal;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import java.util.ArrayList;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -58,27 +57,6 @@ final class SovereignWindows {
 		public void render(PoseStack.Pose pose, VertexConsumer out) {
 			for (Pane pane : panes) pane.draw(pose, out);
 		}
-	}
-
-	/** Match the tapered edges in tools/arsenal_sovereign.py. Merge adjacent columns once at bake time. */
-	static Panels wing(int width, int height, boolean hot) {
-		var spans = new ArrayList<Pane>();
-		for (int x = 1; x < width - 1; x++) {
-			double t = x / (width - 1.0);
-			int start = (int) Math.rint(hot ? 2 * (1 - t) : 2 * Math.sin(t * 3.14));
-			int stop = height - (int) Math.rint((height - 1) * Math.max(0, (t - 0.55) / 0.45));
-			if (hot && (x % 7 == 4 || x % 7 == 5) && t < 0.8) stop -= 2;
-			if (stop - start <= 2) continue;
-			float top = start + 1 - height * 0.5F;
-			float bottom = stop - 1 - height * 0.5F;
-			float left = x;
-			if (!spans.isEmpty()) {
-				Pane prev = spans.getLast();
-				if (prev.x1 == x && prev.y0 == top && prev.y1 == bottom) left = spans.removeLast().x0;
-			}
-			spans.add(new Pane(left, top, x + 1, bottom, 0.56F));
-		}
-		return new Panels(spans.toArray(Pane[]::new));
 	}
 
 	static void chest(PoseStack pose, SubmitNodeCollector collector, boolean joined) {

@@ -1,22 +1,84 @@
 """Bake Xanu from Black Reef v2 for the pack's animated Blockbench renderer.
 
-Run with Python, Pillow and NumPy. Body dimensions, paint and pivots come from
-the film's king2 rig. Group simulated hair ribbons into animated locks
-and bake the ember and seams into an emissive mask.
+Runs with Python's standard library alone. Body dimensions, paint and pivots
+come from the film's king2 rig. Front locks, back mane and mantle ribbons are
+two-segment chains driven by a traveling rooftop wind wave, and the ember and
+seams bake into an emissive mask.
 """
 
 import base64
 import json
 import math
+import struct
 import uuid
+import zlib
 from pathlib import Path
 
-import numpy as np
-from PIL import Image
+
+class Vec:
+    __slots__ = ("x", "y", "z")
+
+    def __init__(self, x, y, z):
+        self.x = float(x)
+        self.y = float(y)
+        self.z = float(z)
+
+    def __add__(self, o):
+        return Vec(self.x + o.x, self.y + o.y, self.z + o.z)
+
+    def __sub__(self, o):
+        return Vec(self.x - o.x, self.y - o.y, self.z - o.z)
+
+    def __mul__(self, k):
+        return Vec(self.x * k, self.y * k, self.z * k)
+
+    __rmul__ = __mul__
+
+    def rgb(self):
+        return (
+            max(0, min(255, int(self.x * 285))),
+            max(0, min(255, int(self.y * 285))),
+            max(0, min(255, int(self.z * 285))),
+            255,
+        )
 
 
-def V(*args):
-    return np.array(args)
+def V(x, y, z):
+    return Vec(x, y, z)
+
+
+class Canvas:
+    """Minimal RGBA image buffer with pure-Python PNG export."""
+
+    def __init__(self, w, h):
+        self.w = w
+        self.h = h
+        self.buf = bytearray(w * h * 4)
+
+    def putpixel(self, xy, rgba):
+        i = (xy[1] * self.w + xy[0]) * 4
+        self.buf[i : i + 4] = bytes(rgba)
+
+    def save(self, path):
+        raw = bytearray()
+        stride = self.w * 4
+        for row_y in range(self.h):
+            raw.append(0)
+            start = row_y * stride
+            raw.extend(self.buf[start : start + stride])
+
+        def chunk(tag, data):
+            crc = zlib.crc32(tag + data) & 0xFFFFFFFF
+            return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", crc)
+
+        ihdr = struct.pack(">IIBBBBB", self.w, self.h, 8, 6, 0, 0, 0)
+        png = (
+            b"\x89PNG\r\n\x1a\n"
+            + chunk(b"IHDR", ihdr)
+            + chunk(b"IDAT", zlib.compress(bytes(raw), 9))
+            + chunk(b"IEND", b"")
+        )
+        path.write_bytes(png)
 
 
 PALE, SHADE, INK, INK2, HAIRC = (
@@ -26,15 +88,20 @@ PALE, SHADE, INK, INK2, HAIRC = (
     V(0.075, 0.065, 0.095),
     V(0.8, 0.81, 0.9),
 )
-h2 = lambda *a: (
-    math.sin(sum((x * k for x, k in zip(a, (12.9898, 78.233, 37.719, 9.17)))) + 4.1)
-    * 43758.5453
-    % 1
-)
+
+
+def h2(*a):
+    return (
+        math.sin(sum((v * k for v, k in zip(a, (12.9898, 78.233, 37.719, 9.17)))) + 4.1)
+        * 43758.5453
+        % 1
+    )
+
+
 root = Path(__file__).resolve().parents[1] / "src/main/resources/assets/jaymospowers"
 tex = root / "textures/entity/symbiote_models"
-im = Image.new("RGBA", (256, 256))
-glow = Image.new("RGBA", im.size)
+im = Canvas(256, 256)
+glow = Canvas(256, 256)
 groups = {}
 nodes = {}
 elements = []
@@ -47,7 +114,7 @@ def uid(k):
 
 
 def bone(name, org, parent=None):
-    groups[name] = {"uuid": uid(name), "name": name, "origin": org}
+    groups[name] = {"uuid": uid(name), "name": name, "origin": [round(v, 3) for v in org]}
     nodes[name] = {"uuid": uid(name), "children": []}
     if parent:
         nodes[parent]["children"].append(nodes[name])
@@ -63,36 +130,45 @@ for g, s in ((1, "right"), (-1, "left")):
     bone(s + "_shin", [g * 2.9, 8, 0], s + "_leg")
 
 
-def bx(bone, c, s, paint, taper=1, rotation=(0, 0, 0)):
+def bx(bone_name, c, s, paint, taper=1, rotation=(0, 0, 0)):
     global x, y, row
-    c = np.array(c)
-    s = np.array(s, float)
-    s[0] *= (1 + taper) / 2
+    cx, cy, cz = float(c[0]), float(c[1]), float(c[2])
+    sx, sy, sz = float(s[0]) * (1 + taper) / 2, float(s[1]), float(s[2])
     n = uid(len(elements))
-    nodes[bone]["children"].append(n)
+    nodes[bone_name]["children"].append(n)
     faces = {}
     for f, k in enumerate(("south", "north", "east", "west", "up", "down")):
         w, h = [
             max(1, round(v))
             for v in (
-                (s[0], s[1]) if f < 2 else (s[2], s[1]) if f < 4 else (s[0], s[2])
+                (sx, sy) if f < 2 else (sz, sy) if f < 4 else (sx, sz)
             )
         ]
-        if bone == "head" and s[1] == 7.4:
+        if bone_name == "head" and s[1] == 7.4:
             w = h = 8
         if x + w >= 256:
             x = 1
             y += row + 2
             row = 0
-        assert y + h < 256
+        assert y + h < 256, f"Atlas overflow at y={y}, h={h}"
         for j in range(h):
             for i in range(w):
                 a = paint(f, i, j, w, h)
                 if a is None:
                     continue
-                rgb = tuple(np.clip(np.array(a[:3]) * 285, 0, 255).astype(int)) + (255,)
+                if isinstance(a, Vec):
+                    rgb = a.rgb()
+                    emissive = False
+                else:
+                    rgb = (
+                        max(0, min(255, int(a[0] * 285))),
+                        max(0, min(255, int(a[1] * 285))),
+                        max(0, min(255, int(a[2] * 285))),
+                        255,
+                    )
+                    emissive = len(a) > 3
                 im.putpixel((x + i, y + j), rgb)
-                if len(a) > 3:
+                if emissive:
                     glow.putpixel((x + i, y + j), rgb)
         faces[k] = {"uv": [x, y, x + w, y + h], "texture": 0}
         x += w + 2
@@ -100,19 +176,19 @@ def bx(bone, c, s, paint, taper=1, rotation=(0, 0, 0)):
     elements.append(
         {
             "uuid": n,
-            "name": bone,
+            "name": bone_name,
             "type": "cube",
-            "from": (c - s / 2).round(3).tolist(),
-            "to": (c + s / 2).round(3).tolist(),
+            "from": [round(cx - sx / 2, 3), round(cy - sy / 2, 3), round(cz - sz / 2, 3)],
+            "to": [round(cx + sx / 2, 3), round(cy + sy / 2, 3), round(cz + sz / 2, 3)],
             "rotation": list(rotation),
-            "origin": c.round(3).tolist(),
+            "origin": [round(cx, 3), round(cy, 3), round(cz, 3)],
             "faces": faces,
         }
     )
 
 
 def skin(k, *s):
-    return PALE * k * (0.95 + 0.09 * h2(*s))
+    return PALE * (k * (0.95 + 0.09 * h2(*s)))
 
 
 def ink(k, *s):
@@ -145,7 +221,7 @@ def head(f, u, v, nu, nv):
             "m": V(0.17, 0.1, 0.13),
         }.get(c, None)
         if c != "r"
-        else np.array([1.0, 0.12, 0.1, 1.8])
+        else (1.0, 0.12, 0.1, 1.8)
     )
 
 
@@ -176,7 +252,6 @@ def belly(f, u, v, nu, nv):
 
 
 def arm(side):
-
     def p(f, u, v, nu, nv):
         if v < 5:
             edge = v > 3 - 2 * h2(u, f)
@@ -191,7 +266,6 @@ def arm(side):
 
 
 def dark(k=1.0):
-
     def p(f, u, v, nu, nv):
         e = 1.7 if u in (0, nu - 1) and f < 2 or v == 0 else 1.0
         return ink(k * e, u, v, f)
@@ -204,7 +278,7 @@ def leg(f, u, v, nu, nv):
 
 
 def hairp(f, u, v, nu, nv):
-    return HAIRC * (0.74 + 0.26 * h2(u * 1.7, 1, f)) * (1 - 0.05 * (v % 3 == 0))
+    return HAIRC * ((0.74 + 0.26 * h2(u * 1.7, 1, f)) * (1 - 0.05 * (v % 3 == 0)))
 
 
 def make():
@@ -275,53 +349,67 @@ for g in (1, -1):
                 lambda *a: (0.85, 0.26, 0.13, 1),
                 rotation=(0, 0, g * (21 if j == 0 else -21)),
             )
+    # Front/side locks: all four frame the temples and sweep organically back past the cheekbones/shoulders in the wind.
     for i in range(4):
-        name = "lock" + str(g) + "_" + str(i)
-        bone(name, [g * 3.1, 38, -4], "head")
-        for j, (xx, yy, zz, ww, hh, rz) in enumerate(
-            [
-                (3.15, 36.4, -4.4, 1.25, 5.8, 23),
-                (4.28, 31.55, -5, 1.15, 5, 1),
-                (3.95, 27.1, -5.6, 0.9, 4.8, -9),
-                (3.3, 23.2, -5.7, 0.58, 3.65, -10),
-                (2.85, 20.45, -5.6, 0.35, 2.4, -7),
-            ]
-        ):
+        root_name = f"lock{g}_{i}"
+        tip_name = f"lock{g}_{i}_tip"
+        rz0 = -4.25 + i * 0.62
+        rx0 = 3.65 + i * 0.46
+        bone(root_name, [g * rx0, 38.0 + i * 0.16, rz0], "head")
+        bone(tip_name, [g * (rx0 + 0.72), 30.6 + i * 0.22, rz0 + 0.15], root_name)
+        segs = [
+            (rx0 + 0.15, 35.9, rz0 - 0.12, 1.20, 5.1, -2, 8),
+            (rx0 + 0.52, 32.1, rz0 + 0.08, 1.08, 4.7, -5, 5),
+            (rx0 + 0.85, 28.2, rz0 + 0.42, 0.90, 4.5, -9, 1),
+            (rx0 + 1.02, 24.5, rz0 + 1.05, 0.64, 3.8, -13, -2),
+            (rx0 + 1.05, 21.5, rz0 + 1.85, 0.40, 2.7, -16, -2),
+        ]
+        for j, (xx, yy, zz, ww, hh, seg_rx, seg_rz) in enumerate(segs):
+            target = root_name if j < 2 else tip_name
             bx(
-                name,
-                (g * (xx + i * 0.55), yy + i * 0.6, zz + i * 0.39),
+                target,
+                (g * xx, yy + i * 0.30, zz),
                 (ww, hh, 0.55),
-                lambda *a, i=i, j=j: HAIRC * (0.98 - 0.09 * i - 0.06 * j),
-                rotation=(0, 0, g * rz),
+                lambda *a, i=i, j=j: HAIRC * (0.98 - 0.08 * i - 0.055 * j),
+                rotation=(seg_rx, 0, g * seg_rz),
             )
+    # Back mane: two-segment white-to-black curtains streaming behind the shoulders.
     for i in range(5):
-        name = "mane" + str(g) + "_" + str(i)
-        bone(name, [g * i, 36, 3.4], "head")
+        root_name = f"mane{g}_{i}"
+        tip_name = f"mane{g}_{i}_tip"
+        bone(root_name, [g * (0.55 + i * 0.92), 36.2, 3.45], "head")
+        bone(tip_name, [g * (0.65 + i * 0.96), 24.4 + i * 0.25, 5.45 + i * 0.18], root_name)
         for j in range(4):
+            target = root_name if j < 2 else tip_name
             bx(
-                name,
+                target,
                 (
-                    g * (0.45 + i * 0.95 + j * 0.08),
-                    34 - j * 6 + i * 0.34,
-                    4.4 + j * 0.94 + i * 0.18,
+                    g * (0.48 + i * 0.95 + j * 0.08),
+                    33.8 - j * 5.8 + i * 0.32,
+                    4.45 + j * 1.08 + i * 0.18,
                 ),
-                (1.75 - j * 0.18, 6.6, 0.9),
+                (1.75 - j * 0.18, 6.5, 0.9),
                 lambda *a, i=i, j=j: (
                     HAIRC * (0.96 - i * 0.045 - j * 0.05) if j < 3 else INK2 * 1.6
                 ),
-                rotation=(-9, 0, g * 3),
+                rotation=(-10 - j * 3, 0, g * 2),
             )
+    # Dark back mantle tendrils: two-segment ribbons rippling in the same breeze.
     for i in range(3):
-        name = "mantle" + str(g) + "_" + str(i)
-        bone(name, [g * 5, 28, 3], "body")
+        root_name = f"mantle{g}_{i}"
+        tip_name = f"mantle{g}_{i}_tip"
+        bone(root_name, [g * (4.8 + i * 0.6), 28.2, 3.1], "body")
+        bone(tip_name, [g * (6.2 + i * 1.5), 17.5, 6.4 + i * 0.9], root_name)
         for j in range(3):
+            target = root_name if j < 2 else tip_name
             bx(
-                name,
-                (g * (5.5 + i * 1.2 + j * (0.65 + i)), 25 - j * 6, 4 + j * 2 + i),
-                (1.5 - 0.38 * j, 7.2, 1.2),
+                target,
+                (g * (5.5 + i * 1.15 + j * (0.55 + i * 0.7)), 25.0 - j * 5.9, 4.1 + j * 2.1 + i * 0.9),
+                (1.5 - 0.36 * j, 7.0, 1.15),
                 dark(1.7),
-                rotation=(-18, 0, g * (6 + i * 9)),
+                rotation=(-18 - j * 4, 0, g * (5 + i * 7)),
             )
+
 for g in (1, -1):
     for dy in (-1, 1):
         bx(
@@ -346,45 +434,103 @@ for g in (-1, 1):
         lambda *a: (1, 0.06, 0.03, 1),
         rotation=(0, 0, g * 10),
     )
+
+
+def hair_wind(k, t, mode):
+    """Traveling rooftop wind wave for two-segment locks, mane and mantle."""
+    tip = k.endswith("_tip")
+    base_name = k[:-4] if tip else k
+    idx = int(base_name.split("_")[-1])
+    side = -1 if "-1_" in base_name else 1
+    # Unified cross-breeze (sweeping back +Z and slightly to Xanu's right +X) with staggered strand phase.
+    phase = t * math.tau - idx * 0.68 - (0.0 if side > 0 else 0.95)
+    lag = -1.18 if tip else 0.0
+    gust = math.sin(phase + lag)
+    cross = math.sin(phase + lag + 0.45)
+    twist = math.sin(phase + lag - 0.35)
+    if base_name.startswith("lock"):
+        # Unified wind sweep past the cheekbones and over the collar/shoulders, synchronized with the back mane.
+        back = (-11 if mode == "walk" else -14 if mode == "attack" else -6) - idx * 2.2
+        clear = side * (4.0 if idx < 2 else 7.0)
+        if tip:
+            return [
+                (back * 0.75) - 9.0 * gust,
+                6.5 * twist,
+                9.5 + 9.5 * cross,
+            ]
+        return [
+            back - 5.0 * gust,
+            4.0 * twist,
+            clear + 8.0 + 6.0 * cross,
+        ]
+    if base_name.startswith("mane"):
+        back = (-20 if mode == "walk" else -24 if mode == "attack" else -13) - idx * 1.4
+        if tip:
+            return [
+                (back * 0.85) - 12.5 * gust,
+                5.5 * twist,
+                6.0 + 9.0 * cross,
+            ]
+        return [
+            back - 7.5 * gust,
+            3.5 * twist,
+            6.5 + 5.0 * cross,
+        ]
+    # Mantle ribbons: heavier dark tendrils undulating behind the shoulders.
+    back = (-18 if mode == "walk" else -22 if mode == "attack" else -11) - idx * 2.0
+    if tip:
+        return [
+            (back * 0.75) - 11.0 * gust,
+            4.0 * twist,
+            5.0 + 10.0 * cross,
+        ]
+    return [
+        back - 6.0 * gust,
+        2.5 * twist,
+        4.5 + 6.0 * cross,
+    ]
+
+
 animations = []
-for mode, dur in [("idle", 3), ("walk", 1.2), ("attack", 1)]:
+STEPS = 16
+for mode, dur in [("idle", 3.0), ("walk", 1.2), ("attack", 1.0)]:
     anim = {}
     for k in groups:
         keys = []
-        for i in range(9):
-            t = i / 8
+        for i in range(STEPS + 1):
+            t = i / STEPS
             v = math.sin(t * math.tau)
             g = -1 if k.startswith("left") else 1
-            r = [0, 0, 0]
+            r = [0.0, 0.0, 0.0]
             if k == "body":
-                r = [1.5 * v, 0, 0] if mode != "attack" else [8 * v, 26 * v, 0]
+                r = [1.5 * v, 0.0, 0.0] if mode != "attack" else [8.0 * v, 26.0 * v, 0.0]
             if k.endswith("_leg") and mode == "walk":
-                r = [g * 30 * v, 0, g * 2]
+                r = [g * 30.0 * v, 0.0, g * 2.0]
             if k.endswith("_shin") and mode == "walk":
-                r = [-max(0, g * 24 * v), 0, 0]
+                r = [-max(0.0, g * 24.0 * v), 0.0, 0.0]
             if k.endswith("_arm"):
-                r = [8 - g * (23 if mode == "walk" else 3) * v, 0, g * 9]
+                r = [8.0 - g * (23.0 if mode == "walk" else 3.0) * v, 0.0, g * 9.0]
             if k.endswith("_forearm"):
-                r = [12 + v * 4, 0, 0]
+                r = [12.0 + v * 4.0, 0.0, 0.0]
             if mode == "attack" and k == "right_arm":
-                r = [(10, 48, 108, 130, 86, 32, 12, 8, 10)[i], 0, 18]
+                # Smooth 16-step overhead cleave curve matching the original 8-step silhouette.
+                swing = (10, 29, 48, 78, 108, 122, 130, 112, 86, 58, 32, 20, 12, 10, 8, 9, 10)[i]
+                r = [float(swing), 0.0, 18.0]
             if k.startswith(("mane", "lock", "mantle")):
-                a = math.sin(t * math.tau + int(k[-1]) * 1.2)
-                r = [
-                    (5 if k.startswith("mantle") else 2) * a,
-                    0,
-                    a * (10 if k.startswith("mantle") else 3),
-                ]
+                r = hair_wind(k, t, mode)
             keys.append(
                 {
                     "channel": "rotation",
-                    "time": t * dur,
+                    "time": round(t * dur, 4),
                     "interpolation": "linear",
-                    "data_points": [dict(zip("xyz", r))],
+                    "data_points": [
+                        {"x": round(r[0], 3), "y": round(r[1], 3), "z": round(r[2], 3)}
+                    ],
                 }
             )
         anim[uid(k)] = {"name": k, "type": "bone", "keyframes": keys}
     animations.append({"name": mode, "length": dur, "loop": "loop", "animators": anim})
+
 im.save(tex / "xanu.png")
 glow.save(tex / "xanu_emissive.png")
 d = {
@@ -403,4 +549,4 @@ d = {
     ],
 }
 (root / "symbiote_models/xanu.bbmodel").write_text(json.dumps(d, separators=(",", ":")))
-print(len(elements), len(groups))
+print("xanu baked:", len(elements), "elements,", len(groups), "bones")
