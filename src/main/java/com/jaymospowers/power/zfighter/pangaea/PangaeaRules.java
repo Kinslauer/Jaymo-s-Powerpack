@@ -4,9 +4,11 @@ import com.jaymospowers.compat.Stacked;
 import com.jaymospowers.power.zfighter.pangaea.PangaeaPlan.Spot;
 import com.jaymospowers.power.zfighter.pangaea.PangaeaPlan.World;
 import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
+import com.jaymospowers.power.zfighter.ZFighterSpace;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -19,6 +21,10 @@ import org.jspecify.annotations.Nullable;
  */
 public final class PangaeaRules {
 	private static final double EASE = 14.0;
+	/** How much heavier everything is on the joined land, over what each piece's own world weighs (Andy's pick: a fifth). An ordinary jump still clears a block. */
+	public static final double HEAVIER = 1.2;
+	/** (Client) What the server last said the land weighs where its own player is. */
+	private static volatile double felt = 1.0;
 
 	private PangaeaRules() {
 	}
@@ -33,6 +39,31 @@ public final class PangaeaRules {
 		Spot spot = spot(entity);
 		PangaeaSource source = spot == null || spot.world() == World.FELL ? null : land.source(spot.world());
 		return source == null ? null : new Piece(source.realm, Math.min(1.0, Math.min(spot.seam(), spot.shore()) / EASE));
+	}
+
+	/** Whether {@code level} at the height {@code y} is the joined land, its sea and what was kept of the old ground included. */
+	static boolean joined(Level level, double y) {
+		return level.dimension() == Pangaea.TRIAL || level.dimension() == Level.OVERWORLD && PangaeaJoined.now() != null && Stacked.realm(level, y) == Level.OVERWORLD;
+	}
+
+	/**
+	 * How much heavier than the old land {@code entity} is where it is (1 off the joined land): {@link #HEAVIER}, times what its piece's own
+	 * world weighs. On a client it's the same for everything near: what the server said of its own player ({@link PangaeaSky.Over}).
+	 */
+	public static double weight(Entity entity) {
+		if (entity.level().isClientSide()) {
+			return entity.level().dimension() == Level.OVERWORLD || entity.level().dimension() == Pangaea.TRIAL ? felt : 1.0;
+		}
+		if (!joined(entity.level(), entity.getY())) {
+			return 1.0;
+		}
+		Piece piece = under(entity);
+		return piece == null ? HEAVIER : HEAVIER * Mth.lerp(piece.strength(), 1.0, ZFighterSpace.weight(piece.world()));
+	}
+
+	/** (Client) The land weighs this much where its player is. */
+	static void feel(double weight) {
+		felt = weight;
 	}
 
 	/** The Far Shore's world whose piece {@code entity} is on, or null: its beasts came down with it ({@code farshore.life.ShoreLife}). */

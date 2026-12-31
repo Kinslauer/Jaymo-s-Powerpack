@@ -70,6 +70,7 @@
 			"com.jaymoskingdoms.StrikeTests",
 			"com.jaymoskingdoms.WeatherFrontsTests",
 			"com.jaymoskingdoms.disasters.NearestThunderTests",
+			"com.jaymoskingdoms.disasters.FallingWorldLandTests",
 			"com.jaymoskingdoms.SolmereTests",
 			"com.jaymoskingdoms.PregenPacingTests",
 			"com.jaymoskingdoms.SolmeriTests",

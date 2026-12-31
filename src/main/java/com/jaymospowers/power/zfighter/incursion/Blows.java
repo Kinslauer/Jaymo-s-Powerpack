@@ -16,7 +16,7 @@ import org.jspecify.annotations.Nullable;
  * either with all the energy attacks like meteors and sprit bombs, any destructive attack on that tier"; and "you choose: push
  * it away, or break it").
  * <ul>
- * <li><b>Pushing</b>: a beam held on it. Slower, and the people on it live. Every push also throws it back a little.</li>
+ * <li><b>Pushing</b>: a beam held on it. The easier way for a tired team ({@link #EASIER}), and the people on it live. Every push also throws it back a little.</li>
  * <li><b>Breaking</b>: any blast on its face, whoever's and whatever's, by the square of its size, so what counts is the big
  * ones: a Spirit Bomb, a full Meteor.</li>
  * <li><b>From the ground</b> of the world it's falling on, once it's closing in, a wave or a Spirit Bomb thrown at it in the sky
@@ -31,6 +31,8 @@ public final class Blows {
 	static final float BREAK = 4000.0F, PUSH = 3000.0F;
 	/** For each player on the server past the first, it takes this much more. */
 	static final float EACH_MORE = 0.6F;
+	/** Pushing is the easier way out (Andy's pick): a player's beam is worth this much more than a plain fighter's was, so one of them alone needs under a minute and a half of it. */
+	static final float EASIER = 2.0F;
 	/** From the ground, a blow is worth this share. */
 	static final float FROM_GROUND = 0.35F;
 	/** A full Meteor's blow (its blast is only the middle of it). */
@@ -143,12 +145,12 @@ public final class Blows {
 
 	/** A tick of {@code by}'s beam in deep space, on whose face {@code at} is, {@code power} behind it (1 a plain fighter's). */
 	public static void push(ServerLevel space, Vec3 at, ServerPlayer by, float power) {
-		push(space.getServer(), at(space, at), by, Math.min(MOST_PUSH, power));
+		push(space.getServer(), at(space, at), by, Math.min(MOST_PUSH, power) * EASIER);
 	}
 
 	/** The same from the ground, at the one falling on {@code level}. */
 	public static void pushFromGround(ServerLevel level, ServerPlayer by, float power) {
-		push(level.getServer(), Incursion.on(level).target(), by, Math.min(MOST_PUSH, power) * FROM_GROUND);
+		push(level.getServer(), Incursion.on(level).target(), by, Math.min(MOST_PUSH, power) * EASIER * FROM_GROUND);
 	}
 
 	/** {@code by} at one of Halfday's lights ({@code town.ShoreThrowers}), throwing at the one falling on {@code level}: the light loses nothing on the way. */

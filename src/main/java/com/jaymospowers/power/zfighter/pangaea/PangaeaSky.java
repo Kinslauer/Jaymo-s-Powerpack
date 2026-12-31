@@ -34,10 +34,14 @@ public final class PangaeaSky {
 	/** How much of the sky and of the haze is the piece's own. */
 	private static final float SKY = 0.9F, HAZE = 0.75F;
 
-	/** Server to client: whose piece you're on (which of {@link World}, and one more), or 0 for none with a sky of its own. */
-	public record Over(int world) implements CustomPacketPayload {
+	/** Server to client: whose piece you're on (which of {@link World}, and one more), or 0 for none with a sky of its own; and what the land weighs there ({@link PangaeaRules#weight}). */
+	public record Over(int world, float weight) implements CustomPacketPayload {
+		private static final Over NONE = new Over(0, 1.0F);
 		public static final Type<Over> TYPE = new Type<>(JaymosPowers.id("pangaea_sky"));
-		public static final StreamCodec<RegistryFriendlyByteBuf, Over> CODEC = CustomPacketPayload.codec((p, buf) -> buf.writeVarInt(p.world), buf -> new Over(buf.readVarInt()));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Over> CODEC = CustomPacketPayload.codec((p, buf) -> {
+			buf.writeVarInt(p.world);
+			buf.writeFloat(p.weight);
+		}, buf -> new Over(buf.readVarInt(), buf.readFloat()));
 
 		@Override
 		public Type<Over> type() {
@@ -45,7 +49,7 @@ public final class PangaeaSky {
 		}
 	}
 
-	private static final Map<UUID, Integer> TOLD = new HashMap<>();
+	private static final Map<UUID, Over> TOLD = new HashMap<>();
 
 	/** (Client) The sky as it was, the one it's going over to, and when that began. */
 	private static volatile int before, now;
@@ -64,20 +68,22 @@ public final class PangaeaSky {
 			}
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				Spot spot = PangaeaRules.spot(player);
-				int over = spot == null || spot.world() == World.OVERWORLD ? 0 : spot.world().ordinal() + 1;
-				if (TOLD.getOrDefault(player.getUUID(), 0) != over && ServerPlayNetworking.canSend(player, Over.TYPE)) {
+				// (the weight in twentieths, so crossing a border sends a few and not one each step)
+				Over over = new Over(spot == null || spot.world() == World.OVERWORLD ? 0 : spot.world().ordinal() + 1, Math.round(PangaeaRules.weight(player) * 20.0) / 20.0F);
+				if (!TOLD.getOrDefault(player.getUUID(), Over.NONE).equals(over) && ServerPlayNetworking.canSend(player, Over.TYPE)) {
 					TOLD.put(player.getUUID(), over);
-					ServerPlayNetworking.send(player, new Over(over));
+					ServerPlayNetworking.send(player, over);
 				}
 			}
 		});
 	}
 
 	/** (Client) Whose piece they're on now. */
-	public static void seen(int over) {
-		if (over != now) {
+	public static void seen(Over over) {
+		PangaeaRules.feel(over.weight());
+		if (over.world() != now) {
 			before = now;
-			now = over;
+			now = over.world();
 			turned = System.currentTimeMillis();
 		}
 	}
@@ -86,6 +92,7 @@ public final class PangaeaSky {
 	public static void forget() {
 		before = 0;
 		now = 0;
+		PangaeaRules.feel(1.0);
 	}
 
 	private static float turn() {
