@@ -554,7 +554,7 @@ public class ZFighterStarMapScreen extends Screen {
 			ZFighterSpaceArt.world(graphics, LostWorlds.seen(index) ? ZFighterSpace.MAW : index, p[0], p[1], p[2], cx, cy);
 			if (index != ZFighterSpace.HOME_INDEX && !isHere(player, index) && tooCoarse(player, index)) {
 				// (0.18.50) the tank's fuel can't reach it: greyed over
-				ZFighterSpaceArt.disc(graphics, p[0], p[1], p[2], 0xB0101018);
+				ZFighterSpaceArt.disc(graphics, p[0], p[1], p[2], 0xB014100C);
 			}
 			if (index == this.picked) {
 				ZFighterSpaceArt.ring(graphics, p[0], p[1], p[2] + 3.0F, GOLD, 1);

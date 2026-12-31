@@ -47,7 +47,7 @@ public class TackleBenchScreen extends AbstractContainerScreen<TackleBenchMenu> 
 
 	@Override
 	protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-		graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, ACCENT);
+		com.jaymoskitchen.client.KitchenUi.title(graphics, this.font, this.title, this.titleLabelX, this.titleLabelY, this.imageWidth - 16, ACCENT);
 		graphics.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, UiStyle.DIM);
 	}
 }

@@ -2,11 +2,11 @@
 
     python3 tools/gen_hover_box.py      (needs Pillow)
 
-Andy's menu picks (2026-12-03): the hover boxes take "our dark panel with the bronze stripe", the H menu's look. Writes
+Andy's menu picks (2026-12-03): the hover boxes take our dark panel, the H menu's look; since the UI overhaul (picks k2,
+k3, 2026-12-30) that is the HUD kit's plate: warm near-black, a 1 px bronze line with a bracket at each corner, no stripe. Writes
 textures/gui/sprites/tooltip/hover_background.png and hover_frame.png (with their .mcmeta) into each mod. Vanilla draws a
 tooltip's sprites 12 px out from its text (3 px of padding, 9 px of margin), so pixel 12 of a sprite is the text's edge:
-the panel starts at pixel 8, the rim sits on pixel 9, and the bronze stripe takes pixels 8 and 9 along the top, two
-pixels clear of the title.
+the panel starts at pixel 8 and the line sits on pixel 9, with 3 px brackets at its corners.
 """
 import json
 import os
@@ -20,9 +20,10 @@ MODS = {
     "jaymoskitchen": "kitchen/src/main/resources",
 }
 SIZE = 100
-PANEL = (17, 18, 21, 245)
-RIM = (47, 50, 54, 255)
-BRONZE = (215, 154, 82, 255)
+PANEL = (20, 16, 12, 245)
+RIM = (132, 106, 58, 255)
+TICK = (206, 166, 88, 255)
+ARM = 3
 
 
 def background():
@@ -39,10 +40,12 @@ def frame():
     for i in range(lo, hi + 1):
         im.putpixel((lo, i), RIM)
         im.putpixel((hi, i), RIM)
+        im.putpixel((i, lo), RIM)
         im.putpixel((i, hi), RIM)
-    for x in range(8, SIZE - 8):
-        im.putpixel((x, 8), BRONZE)
-        im.putpixel((x, 9), BRONZE)
+    for k in range(ARM):
+        for cx, cy, dx, dy in ((lo, lo, 1, 1), (hi, lo, -1, 1), (lo, hi, 1, -1), (hi, hi, -1, -1)):
+            im.putpixel((cx + dx * k, cy), TICK)
+            im.putpixel((cx, cy + dy * k), TICK)
     return im
 
 

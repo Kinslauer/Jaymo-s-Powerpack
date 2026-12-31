@@ -15,7 +15,7 @@ import net.minecraft.world.inventory.Slot;
  */
 public class PocketSearchScreen extends AbstractContainerScreen<PocketSearchMenu> {
 	private static final int WIDTH = 176, HEIGHT = 150;
-	private static final int COVER = 0xC0101014, COVER_MARK = 0xFF4A4F5A, SEARCH_FILL = 0x60FFD54A, SPINNER_LIT = 0xFFFFD54A;
+	private static final int COVER = 0xC0101014, COVER_MARK = 0xFF4A4F5A, SEARCH_FILL = (com.jaymoskingdoms.client.Ui.GOLD & 0xFFFFFF | 0x60000000), SPINNER_LIT = com.jaymoskingdoms.client.Ui.GOLD;
 	/** The light's places round a slot's edge. */
 	private static final int[][] RING = {{0, 0}, {5, 0}, {10, 0}, {15, 0}, {15, 5}, {15, 10}, {15, 15}, {10, 15}, {5, 15}, {0, 15}, {0, 10}, {0, 5}};
 

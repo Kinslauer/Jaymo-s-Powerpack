@@ -88,7 +88,7 @@ public final class ColorPickerScreen extends Screen {
 	@Override
 	public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float partial) {
 		super.extractRenderState(graphics, mouseX, mouseY, partial);
-		graphics.centeredText(this.font, this.title, this.width / 2, 10, 0xFFFFFFFF);
+		com.jaymospowers.client.UiStyle.titleCentred(graphics, this.font, this.title, this.width / 2, 10, 0xFFFFFFFF);
 		final int hovered = this.at(this.mouseX, this.mouseY);
 		final int picked = this.picked();
 		for (int hue = 0; hue < SuitColors.HUES; hue++) {
