@@ -12,7 +12,7 @@ tags: [inbox, picklist, space, unknown-regions, far-shore]
 
 # Uncharted Space (The Unknown Regions): pick-list
 
-**Use the page, not the ticks below:** [Uncharted space picks](https://claude.ai/artifact/7TkNvuEtphwMAPF7z6JgpD) is this list checked against Powers 0.41.20, and Andy's saved picks are there. The rows keep the same ids. Claude is building them from the page. What follows is the first draft, which was checked against an older version.
+**Use the page, not the ticks below:** [Uncharted space picks](https://claude.ai/artifact/7TkNvuEtphwMAPF7z6JgpD) is this list checked against Powers 0.41.20, and Andy's saved picks are there. The rows keep the same ids. The build is handed over (2026-12-31): start from [[Unknown-Regions-Plan]], which has his answers and his ticked rows. None of the 16 he picked is built yet. What follows is the first draft, which was checked against an older version.
 
 Ideas pulled from your Unknown Regions lore video transcript, checked against the released pack (Powers 0.40.19, Kingdoms 0.27.23). Verdict up front: **ideas, world concepts and mechanics only** — no Star Wars names, species, planets or looks go into the mod, and what we already have in deep space (hand-flown pods, Patrol posts, boardable raider ships, the Hollow, the Maw, the six far worlds and the six Far Shore worlds) is listed at the bottom instead of repeated. Nothing here is built yet.
 
