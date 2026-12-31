@@ -95,6 +95,9 @@ public final class WallArchers {
 			return false;
 		}
 		BlockPos post = mob.getHomePosition();
+		if (TowerWatch.climb(level, mob, post)) {
+			return true;
+		}
 		if (mob.position().closerThan(net.minecraft.world.phys.Vec3.atBottomCenterOf(post), LEASH)) {
 			return false;
 		}
