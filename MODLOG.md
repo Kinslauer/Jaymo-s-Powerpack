@@ -22256,3 +22256,11 @@ Andy's UI overhaul pick m1 (2026-12-30): other mods go into the kit wherever a m
 - **On later nights a shadow of the King can walk into the town his drakes are down on** (`ShellShadow`): it fights as he does, but it knows only one of his moves, has a third of his strength (a little more the longer he's up there) and wears no plate.
 - **Beat it and you learn where he'll come down:** a dark column with red in it stands over the place, and when he comes to fight, he comes there.
 - Op test: `/blackshell thing shadow`. Reason only. Built; not played.
+
+## 0.41.48 (2026-12-31): Everyone you free weakens the Reef King, and you can pull your symbiote back (#4521)
+
+- **Each person or animal you free takes a little off him in his next fight** (1.5% of his health each, 30% at most).
+- **A bell rung beside them or lightning frees them without a beating** (three to a ring), as the white symbiote's burst already did.
+- **They still hear him for a day.** Leave one with nobody near and he may have them back (`Taken`).
+- **When he tears your symbiote off you, you can fight him for it there and then** (`KingTug`): it hangs between you, and hitting him or backing away pulls it your way, hitting him while he reels most of all. Win it and he's thrown open. Lose and it's his till he's down, as before.
+- `/blackshell status` says how much the freed have taken off him. Reason only. Built; not played.
