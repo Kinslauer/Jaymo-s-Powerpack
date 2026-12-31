@@ -160,8 +160,8 @@ public final class Dodge {
 	private int struckOut = -2000;
 	/** A step was held on into a roll, or a landing rolled, since the owner was last upright. */
 	private boolean rolled;
-	/** The dash in the air: spent till the ground, and when the next may go. */
-	private boolean airSpent;
+	/** The dash in the air: uses since last touching ground, and when the next may go. */
+	private int airUsed;
 	private int airReady = -1000;
 	private final ArrayDeque<Long> run = new ArrayDeque<>();
 	/** The body as it stood when it began to move ({@link #left}; a step held into a roll began with the step), for the blades that come through there. */
@@ -572,7 +572,8 @@ public final class Dodge {
 			return false;
 		}
 		Dodge dodge = of(player);
-		if (dodge.airSpent || player.tickCount < dodge.airReady - COOLDOWN_SLACK) {
+		int maxAir = quickFeet.test(player) ? 2 : 1;
+		if (dodge.airUsed >= maxAir || !quickFeet.test(player) && player.tickCount < dodge.airReady - COOLDOWN_SLACK) {
 			return false;
 		}
 		boolean string = Swing.busy(player);
@@ -580,9 +581,10 @@ public final class Dodge {
 		dodge.go(AIR);
 		dodge.paid = 0;
 		dodge.backward = false;
-		dodge.airSpent = true;
-		dodge.airReady = player.tickCount + (string ? AIR_STRING_COOLDOWN : AIR_COOLDOWN);
+		dodge.airUsed++;
+		dodge.airReady = player.tickCount + (quickFeet.test(player) ? QUICK_GAP : string ? AIR_STRING_COOLDOWN : AIR_COOLDOWN);
 		dodge.show(player, way, AIR);
+		tell(player, way);
 		dodge.sound(SoundEvents.PHANTOM_FLAP, 0.7F, 1.6F);
 		player.level().sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.3, player.getZ(), 6, 0.2, 0.1, 0.2, 0.02);
 		return true;
@@ -718,9 +720,11 @@ public final class Dodge {
 				dodge.settle();
 			}
 			if (owner.onGround() || owner.isInWater() || owner.isPassenger()) {
-				dodge.airSpent &= dodge.kind == AIR && dodge.since() < AIR_TICKS;
+				if (!(dodge.kind == AIR && dodge.since() < AIR_TICKS)) {
+					dodge.airUsed = 0;
+				}
 			}
-			return dodge.since() > QUICK_SPAN + COOLDOWN && !dodge.airSpent && owner.tickCount > dodge.airReady && owner.tickCount > dodge.openingUntil;
+			return dodge.since() > QUICK_SPAN + COOLDOWN && dodge.airUsed == 0 && owner.tickCount > dodge.airReady && owner.tickCount > dodge.openingUntil;
 		});
 	}
 
