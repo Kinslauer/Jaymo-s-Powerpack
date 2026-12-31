@@ -137,6 +137,7 @@ public final class Disasters {
 		ServerTickEvents.END_SERVER_TICK.register(Shockwaves::tick);
 		ServerTickEvents.END_SERVER_TICK.register(Bolides::tick);
 		ServerTickEvents.END_SERVER_TICK.register(Wreckage::tick);
+		ServerTickEvents.END_SERVER_TICK.register(LastDay::tick);
 		ServerTickEvents.END_SERVER_TICK.register(Doomsday::tick);
 		ServerTickEvents.END_SERVER_TICK.register(HighGround::tick);
 		ServerTickEvents.END_SERVER_TICK.register(RedSky::tick);
@@ -154,6 +155,7 @@ public final class Disasters {
 			Avalanches.clear();
 			Bolides.clear();
 			Wreckage.clear();
+			LastDay.clear();
 			Earthquakes.clearWork();
 			StormHorns.clear();
 			Shockwaves.clear();
@@ -174,6 +176,7 @@ public final class Disasters {
 	 * {@code /kingdom disaster storm|thunder|supercell|dust_devil|tornado|monster|clear} (ops): a storm cell right
 	 * overhead (and {@code snow <grade> [seconds]}, {@link Snowfall}),
 	 * overhead, or a tornado touching down 60 blocks ahead of you (under a supercell of its own); or clear them all.
+	 * {@code sky}: the next shock and slide of a falling world's last day come now ({@link LastDay}).
 	 * {@code doom start|stop}: the world's ending, now, or passing (the test switch, {@link Doomsday}).
 	 */
 	public static LiteralArgumentBuilder<CommandSourceStack> command() {
@@ -216,6 +219,15 @@ public final class Disasters {
 					c.getSource().sendSuccess(() -> Component.translatable("disaster.jaymoskingdoms.doom.stop"), true);
 					return 1;
 				})))
+			.then(Commands.literal("sky").executes(c -> {
+				if (LastDay.into(com.jaymoskingdoms.SkyTalk.left(c.getSource().getServer().overworld())) < 0.0F) {
+					c.getSource().sendFailure(Component.literal("Nothing is in its last day over the Overworld: /incursion start home, then /incursion near 80."));
+					return 0;
+				}
+				LastDay.now();
+				c.getSource().sendSuccess(() -> Component.literal("What a falling world does to the land on its last day comes now: a shock, and a slide if you're in the mountains."), true);
+				return 1;
+			}))
 			.then(Commands.literal("clear").executes(c -> {
 				Storms.clear();
 				Calamities.clear(c.getSource().getServer().overworld());

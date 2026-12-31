@@ -417,6 +417,47 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.reflect.@Nullable Method seaClimbs, seaDraws;
+	private static boolean lookedForSea;
+
+	private static void lookForSea() {
+		if (lookedForSea) {
+			return;
+		}
+		lookedForSea = true;
+		if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			try {
+				Class<?> sea = Class.forName("com.jaymospowers.water.SeaTides");
+				seaClimbs = sea.getMethod("climb", net.minecraft.server.MinecraftServer.class, int.class);
+				seaDraws = sea.getMethod("drawBack", net.minecraft.server.level.ServerLevel.class, int.class);
+			} catch (ReflectiveOperationException | LinkageError e) {
+				JaymosKingdoms.LOGGER.warn("Jaymo's Powers' sea doesn't answer a falling world (older Powers?)", e);
+			}
+		}
+	}
+
+	/** How far up the shore high water comes {@code days} from now for the world falling on the Overworld (eighths of a block, Powers' {@code SeaTides#climb}); 0 with none, or without Powers. */
+	public static int seaClimb(net.minecraft.server.MinecraftServer server, int days) {
+		lookForSea();
+		try {
+			return seaClimbs == null ? 0 : (int)seaClimbs.invoke(null, server, days);
+		} catch (ReflectiveOperationException e) {
+			return 0;
+		}
+	}
+
+	/** Under a falling world: the sea draws back from the shore for so long (ticks), then comes in again. */
+	public static void seaDraws(net.minecraft.server.level.ServerLevel level, int ticks) {
+		lookForSea();
+		try {
+			if (seaDraws != null) {
+				seaDraws.invoke(null, level, ticks);
+			}
+		} catch (ReflectiveOperationException e) {
+			JaymosKingdoms.LOGGER.debug("The sea didn't draw back: {}", e.toString());
+		}
+	}
+
 	private static java.lang.reflect.@Nullable Method rulerHelpMethod, rulerBreaksMethod;
 	private static boolean lookedForRulerSky;
 

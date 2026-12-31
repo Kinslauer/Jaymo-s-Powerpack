@@ -128,6 +128,12 @@ public final class SkyTalk {
 			w.length > 12 ? w[12] : w[0] > 0 ? 1 : 0, w.length > 13 ? w[13] : 0);
 	}
 
+	/** How long the world falling on the Overworld has left (ticks somebody plays); -1 with none, or without Powers. */
+	public static int left(ServerLevel level) {
+		Sky sky = sky(level);
+		return sky != null && sky.falling() ? sky.left() : -1;
+	}
+
 	/** The sky as {@code who} could speak of it: they live under it, and something is falling or lately was; else null. */
 	private static @Nullable Sky over(LivingEntity who) {
 		if (!(who instanceof Villager v) || v.isBaby() || !(v.level() instanceof ServerLevel level) || !Stacked.in(v, Level.OVERWORLD)) {

@@ -9,6 +9,8 @@
 			"com.jaymoskingdoms.CloseWatch"
 		],
 		"fabric-gametest": [
+			"com.jaymoskingdoms.whaling.StormHarpoonTests",
+			"com.jaymoskingdoms.ShutSkyTests",
 			"com.jaymoskingdoms.PlotGroundTests",
 			"com.jaymoskingdoms.PeopleFightTests",
 			"com.jaymoskingdoms.WreathTests",
@@ -70,6 +72,7 @@
 			"com.jaymoskingdoms.WeatherFrontsTests",
 			"com.jaymoskingdoms.disasters.NearestThunderTests",
 			"com.jaymoskingdoms.disasters.FallingWorldLandTests",
+			"com.jaymoskingdoms.sailing.GaleTests",
 			"com.jaymoskingdoms.SolmereTests",
 			"com.jaymoskingdoms.PregenPacingTests",
 			"com.jaymoskingdoms.SolmeriTests",
