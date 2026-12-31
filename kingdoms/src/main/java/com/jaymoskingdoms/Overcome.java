@@ -58,7 +58,7 @@ import org.jspecify.annotations.Nullable;
  * and run from what overcame them, as one who withdraws does.</li>
  * <li><b>Facing it</b>: unease that ebbs away again after being uneasy counts as having faced it ({@link #FACED}).</li>
  * </ul>
- * Never: the Brave, the Unveiled ({@link Exposure#UNVEILED}), bosses, players out of play (creative, spectating, downed),
+ * Never: at one on a stage ({@link Staging#held}), the Brave, the Unveiled ({@link Exposure#UNVEILED}), bosses, players out of play (creative, spectating, downed),
  * anyone kept fearless by a hero's feast or a paladin's aura ({@link Fear#can}), the dead and the other side's own.
  */
 public final class Overcome {
@@ -197,7 +197,9 @@ public final class Overcome {
 		Map<LivingEntity, LivingEntity> seeing = new HashMap<>();
 		List<LivingEntity> things = new ArrayList<>();
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-			for (LivingEntity e : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(AROUND), Exposure::overwhelming)) {
+			for (LivingEntity e : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(AROUND),
+				// (nobody faints at one brought on for a tale's night: they'd miss it lying down)
+				t -> Exposure.overwhelming(t) && !(t instanceof Mob mob && Staging.held(mob)))) {
 				if (!things.contains(e)) {
 					things.add(e);
 				}

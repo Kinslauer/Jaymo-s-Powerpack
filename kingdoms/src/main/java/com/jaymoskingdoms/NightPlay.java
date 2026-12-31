@@ -31,6 +31,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.component.SwingAnimation;
+import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -49,13 +50,22 @@ import org.jspecify.annotations.Nullable;
  * {@code ring} blocks round {@code at}, from {@code far} blocks off. {@code how}: {@code rise} (up out of the ground
  * there, then walking in), {@code walk} or {@code stand}. They're {@code +as} from then on, and with more than one each is
  * {@code +as1}, {@code +as2} too. {@code every}: ticks between one and the next.</li>
- * <li>{@code go} (who, to, ring, pace): they walk, all of them, to {@code ring} blocks from {@code to}.</li>
- * <li>{@code turn} (who, at): they face it, and keep facing it.</li>
- * <li>{@code sink} (who, back, every): they go back the way they came and down into the ground, {@code back}wards if it says so.</li>
+ * <li>{@code go} (who, to, ring, pace, spot, came, side, every): they walk, all of them, to {@code ring} blocks from {@code to}; with
+ * {@code spot}, back to where each first stood; with {@code came}, to where {@code to} (one brought on) came from; with {@code side}
+ * {@code player}, to your side of it.</li>
+ * <li>{@code stray} (who, to, far, pace): they walk off {@code far} blocks toward a place, however distant that is.</li>
+ * <li>{@code turn} (who, at): they face it (a place, someone, the light), and keep facing it.</li>
+ * <li>{@code sink} (who, back, every, here): they go back the way they came and down into the ground, {@code back}wards if it says
+ * so; with {@code here}, down where they stand.</li>
  * <li>{@code off} (who): they walk off the way they came, and are gone.</li>
  * <li>{@code fell} (who, at): one of them strikes another who was brought on, dead.</li>
  * <li>{@code guards} (who, at): from now on whoever stands between them and {@code at} is struck, unless they carry a lit
- * lantern ({@link Revenant#keeper}): shown on something else first, always.</li>
+ * lantern ({@link Revenant#keeper}): shown on something else first, always. With {@code near}, whoever comes that near {@code at} at
+ * all (blocks), from any side, is struck by the nearest of all who guard it.</li>
+ * <li>{@code lamp} (secs): the lantern the watch is kept by burns down and goes out in so many seconds, unless it's fed
+ * ({@link Lanterns}: oil, coal, tallow). What comes of it is asked by the lines after: {@code lamp:settled} (fed, or out),
+ * {@code lamp:fed}, {@code lamp:out} (out on its stone), {@code lamp:dark} (out, and nobody by it carries one lit),
+ * {@code lamp:lit} (not dark), {@code lamp:relit} (it was dark, and there's a light again).</li>
  * <li>{@code silence} (ticks): music, wind and the night's sounds all stop.</li>
  * <li>{@code hours}: the night runs on to the morning ({@link Timelapse#hours}), if everybody in the world is at the watch.</li>
  * </ul>
@@ -77,7 +87,10 @@ public final class NightPlay {
 	static final int GUARD_TURNS = 14, GUARD_STRIKES = 34, GUARD_AGAIN = -50;
 	static final float GUARD_BLOW = 6.0F;
 	/** When a guard's blow lands, from the start of it (ticks). */
-	static final int BLOW_LANDS = 11;
+	static final int BLOW_LANDS = 11, LORD_LANDS = 22;
+	/** A lantern in someone's hand counts for the one on the stone this near it (blocks), and this long after it was last seen there (ticks). */
+	static final double CARRIED_NEAR = 6.0;
+	static final int CARRIED_FOR = 300;
 	/** Nobody of the party this near any more (blocks): whoever was brought on goes. */
 	static final double ALONE = 96.0;
 
@@ -99,6 +112,10 @@ public final class NightPlay {
 		float yaw;
 		@Nullable Entity lookAt;
 		@Nullable Vec3 look;
+		/** Where they first stood. */
+		@Nullable Vec3 spot;
+		/** What one of the tale's own had in hand before they were given something for the night: given back after. */
+		net.minecraft.world.item.@Nullable ItemStack held;
 
 		Body(String run, String as, ServerLevel level, Mob mob, @Nullable Vec3 home, Vec3 from) {
 			this.run = run;
@@ -117,9 +134,38 @@ public final class NightPlay {
 	}
 
 	/** Those of {@code run} called {@code as} keep what's at {@code at}; how long each player has stood in their way. */
-	private record Guard(String run, String as, ServerLevel level, Vec3 at, Map<UUID, Integer> between) {
+	private record Guard(String run, String as, ServerLevel level, Vec3 at, double near, Map<UUID, Integer> between) {
 	}
 
+	/** The lantern of a watch, burning down. */
+	private static final class Lamp {
+		final ServerLevel level;
+		BlockPos at;
+		/** When it runs out as things stand, when it would have if it had been left alone, and how long it was given (ticks). */
+		long out;
+		final long before;
+		final int given;
+		/** The other lanterns that already stood about, lit or not: only one brought there will do instead of it. */
+		final Set<BlockPos> stood;
+		boolean burning = true, fed, wasDark, low;
+		long flipAt, carried = Long.MIN_VALUE / 2;
+
+		Lamp(ServerLevel level, BlockPos at, long out, long before, int given) {
+			this.level = level;
+			this.at = at;
+			this.out = out;
+			this.before = before;
+			this.given = given;
+			this.stood = lanterns(level, at);
+		}
+
+		boolean dark() {
+			return !this.burning && this.level.getGameTime() - this.carried > CARRIED_FOR;
+		}
+	}
+
+	/** Run → the lamp of its watch, once it has begun to burn down. */
+	private static final Map<String, Lamp> LAMPS = new HashMap<>();
 	private static final List<Body> BODIES = new ArrayList<>();
 	private static final List<Guard> GUARDS = new ArrayList<>();
 	/** Run → the watch (its step) that has begun, as far as this game knows. */
@@ -137,6 +183,7 @@ public final class NightPlay {
 			GUARDS.clear();
 			BEGUN.clear();
 			LIGHTS.clear();
+			LAMPS.clear();
 		});
 	}
 
@@ -160,6 +207,14 @@ public final class NightPlay {
 	static void over(String instance) {
 		BEGUN.remove(instance);
 		LIGHTS.remove(instance);
+		Lamp lamp = LAMPS.remove(instance);
+		if (lamp != null && lamp.level.isLoaded(lamp.at) && Lanterns.burns(lamp.level.getBlockState(lamp.at))) {
+			steady(lamp);
+			if (!lamp.fed) {
+				// (broken off before it ran out: it has what was in it before)
+				Lanterns.lasts(lamp.level, lamp.at, Math.max(lamp.before, lamp.level.getGameTime() + Lanterns.TALLOW_TICKS));
+			}
+		}
 		GUARDS.removeIf(g -> g.run.equals(instance));
 		for (Body b : List.copyOf(BODIES)) {
 			if (b.run.equals(instance)) {
@@ -174,17 +229,36 @@ public final class NightPlay {
 		if (known != null && level.isLoaded(known) && lit(level.getBlockState(known))) {
 			return known;
 		}
-		if (!Loaded.made(level, at.getX() - LIGHT_NEAR, at.getZ() - LIGHT_NEAR, at.getX() + LIGHT_NEAR, at.getZ() + LIGHT_NEAR)) {
-			return null;
-		}
-		BlockPos best = null;
-		for (BlockPos p : BlockPos.betweenClosed(at.offset(-LIGHT_NEAR, -LIGHT_UP, -LIGHT_NEAR), at.offset(LIGHT_NEAR, LIGHT_UP, LIGHT_NEAR))) {
-			if (lit(level.getBlockState(p)) && (best == null || p.distSqr(at) < best.distSqr(at))) {
-				best = p.immutable();
-			}
-		}
+		BlockPos best = lantern(level, at, Set.of());
 		if (best != null) {
 			LIGHTS.put(run.instance, best);
+		}
+		return best;
+	}
+
+	/** Whether the lantern at {@code pos} is one a watch is kept by, burning down or out: the townsfolk leave it be ({@link Lamplight}). */
+	static boolean keeps(ServerLevel level, BlockPos pos) {
+		return !LAMPS.isEmpty() && LAMPS.values().stream().anyMatch(lamp -> lamp.level == level && lamp.at.equals(pos));
+	}
+
+	/** Every lantern near {@code at}, lit or not, but the one there; and every place there whose land isn't loaded, as one may stand there. */
+	private static Set<BlockPos> lanterns(ServerLevel level, BlockPos at) {
+		Set<BlockPos> out = new HashSet<>();
+		for (BlockPos p : BlockPos.betweenClosed(at.offset(-LIGHT_NEAR, -LIGHT_UP, -LIGHT_NEAR), at.offset(LIGHT_NEAR, LIGHT_UP, LIGHT_NEAR))) {
+			if (!p.equals(at) && (!Loaded.made(level, p) || lit(level.getBlockState(p)) || level.getBlockState(p).is(Lanterns.BURNT_LANTERN))) {
+				out.add(p.immutable());
+			}
+		}
+		return out;
+	}
+
+	/** The lit lantern nearest {@code at} that isn't one of {@code but}, or null. */
+	private static @Nullable BlockPos lantern(ServerLevel level, BlockPos at, Set<BlockPos> but) {
+		BlockPos best = null;
+		for (BlockPos p : BlockPos.betweenClosed(at.offset(-LIGHT_NEAR, -LIGHT_UP, -LIGHT_NEAR), at.offset(LIGHT_NEAR, LIGHT_UP, LIGHT_NEAR))) {
+			if (Loaded.made(level, p) && lit(level.getBlockState(p)) && (best == null || p.distSqr(at) < best.distSqr(at)) && !but.contains(p)) {
+				best = p.immutable();
+			}
 		}
 		return best;
 	}
@@ -201,6 +275,10 @@ public final class NightPlay {
 			return null;
 		}
 		BlockPos place = Tales.place(level, run, tale, key), light = light(level, run, place);
+		if (light == null) {
+			// (it has gone out: where it stood)
+			light = LIGHTS.get(run.instance);
+		}
 		return Vec3.atCenterOf(light != null ? light : Construction.standable(level, place, 4));
 	}
 
@@ -232,18 +310,36 @@ public final class NightPlay {
 		switch (Tale.string(m, "op", "")) {
 			case "bring" -> bring(level, player, run, tale, m);
 			case "go" -> {
-				Vec3 to = aim(level, player, run, tale, Tale.string(m, "to", "light"));
-				List<Body> them = all(run, who);
-				for (int i = 0; to != null && i < them.size(); i++) {
-					Body b = them.get(i);
-					walk(b, round(level, to, b.stands, Tale.decimal(m, "ring", 1.6)), now, Tale.decimal(m, "pace", PACE), false);
+				String key = Tale.string(m, "to", "light");
+				List<Body> came = Tale.flag(m, "came") ? all(run, key) : List.of();
+				Vec3 to = came.isEmpty() ? aim(level, player, run, tale, key) : came.getFirst().from;
+				int after = 0;
+				for (Body b : all(run, who)) {
+					Vec3 spot = Tale.flag(m, "spot") && b.spot != null ? b.spot : to == null ? null : round(level, to,
+						Tale.string(m, "side", "").equals("player") ? player.position() : where(b, now), Tale.decimal(m, "ring", 1.6));
+					if (spot != null) {
+						walk(b, spot, now + after, Tale.decimal(m, "pace", PACE), false);
+					}
+					after += Tale.number(m, "every", 0);
+				}
+			}
+			case "stray" -> {
+				BlockPos far = Tales.place(level, run, tale, Tale.string(m, "to", "home"));
+				for (Body b : all(run, who)) {
+					Vec3 from = where(b, now), way = Vec3.atCenterOf(far).subtract(from).multiply(1.0, 0.0, 1.0);
+					way = way.lengthSqr() < 1.0 ? new Vec3(1.0, 0.0, 0.0) : way.normalize();
+					walk(b, floor(level, from.add(way.scale(Tale.decimal(m, "far", 20.0)))), now, Tale.decimal(m, "pace", PACE), false);
 				}
 			}
 			case "turn" -> {
-				Vec3 at = aim(level, player, run, tale, Tale.string(m, "at", "light"));
-				Entity on = Tale.string(m, "at", "light").equals("light") ? null : TaleScenes.who(level, player, run, Tale.string(m, "at", ""));
+				String key = Tale.string(m, "at", "light");
+				boolean place = key.equals("home") || tale.place(key) != null;
+				Vec3 at = place ? null : aim(level, player, run, tale, key);
+				Entity on = place || key.equals("light") ? null : TaleScenes.who(level, player, run, key);
 				for (Body b : all(run, who)) {
-					b.look = at;
+					// (a place may be far off, its ground not even loaded: that way, level with their eyes)
+					Vec3 far = place ? Vec3.atCenterOf(Tales.place(level, run, tale, key)).subtract(b.stands).multiply(1.0, 0.0, 1.0) : Vec3.ZERO;
+					b.look = place ? b.stands.add(far.normalize().scale(40.0)).add(0.0, b.mob.getEyeHeight(), 0.0) : at;
 					b.lookAt = on;
 				}
 			}
@@ -251,7 +347,7 @@ public final class NightPlay {
 				boolean sinks = Tale.string(m, "op", "").equals("sink");
 				int after = 0;
 				for (Body b : all(run, who)) {
-					walk(b, b.from, now + after, sinks ? PACE : Tale.decimal(m, "pace", 0.12), Tale.flag(m, "back"));
+					walk(b, Tale.flag(m, "here") ? where(b, now) : b.from, now + after, sinks ? PACE : Tale.decimal(m, "pace", 0.12), Tale.flag(m, "back"));
 					long there = b.wayAt + b.wayTicks;
 					if (sinks) {
 						b.sinkAt = there;
@@ -270,8 +366,7 @@ public final class NightPlay {
 				if (!hands.isEmpty() && !prey.isEmpty()) {
 					Body struck = prey.getFirst();
 					Body by = hands.stream().min(java.util.Comparator.comparingDouble(b -> b.mob.distanceToSqr(struck.mob))).orElseThrow();
-					hew(by);
-					ErrandScenes.later(level, BLOW_LANDS, () -> {
+					ErrandScenes.later(level, hew(by), () -> {
 						if (BODIES.remove(struck)) {
 							Staging.exit(struck.mob);
 							struck.mob.hurtServer(level, level.damageSources().mobAttack(by.mob), 1000.0F);
@@ -282,7 +377,7 @@ public final class NightPlay {
 			case "guards" -> {
 				Vec3 at = aim(level, player, run, tale, Tale.string(m, "at", "light"));
 				if (at != null) {
-					GUARDS.add(new Guard(run.instance, who.startsWith("+") ? who.substring(1) : who, level, at, new HashMap<>()));
+					GUARDS.add(new Guard(run.instance, who.startsWith("+") ? who.substring(1) : who, level, at, Tale.decimal(m, "near", 0.0), new HashMap<>()));
 				}
 			}
 			case "silence" -> {
@@ -290,6 +385,7 @@ public final class NightPlay {
 					ErrandsAfield.film(p, ErrandsAfield.Film.SILENCE, null, Vec3.ZERO, Tale.number(m, "ticks", 60));
 				}
 			}
+			case "lamp" -> lamp(level, run, tale, player, Tale.number(m, "secs", 60) * 20);
 			case "hours" -> Timelapse.hours(level, Tales.sharers(player, run));
 			default -> {
 				return false;
@@ -326,6 +422,7 @@ public final class NightPlay {
 				mob = own;
 				home = own.position();
 			}
+			boolean theirs = mob != null;
 			if (mob == null) {
 				mob = made(level, run, m, role, from);
 			}
@@ -336,6 +433,11 @@ public final class NightPlay {
 			Body b = new Body(run.instance, count == 1 ? as : as + (i + 1), level, mob, home, from);
 			b.yaw = facing(from, at);
 			b.look = at;
+			b.spot = spot;
+			if (theirs && m.has("holds")) {
+				b.held = mob.getMainHandItem().copy();
+			}
+			dress(mob, m);
 			long begins = now + (long)i * every;
 			switch (how) {
 				case "rise" -> {
@@ -373,14 +475,18 @@ public final class NightPlay {
 		}
 		if (mob != null) {
 			mob.setPersistenceRequired();
-			if (m.has("holds")) {
-				mob.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(TaleScenes.item(Tale.string(m, "holds", ""))));
-			}
 			if (m.has("head")) {
 				mob.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(TaleScenes.item(Tale.string(m, "head", ""))));
 			}
 		}
 		return mob;
+	}
+
+	/** What {@code m} has them carry. */
+	private static void dress(Mob mob, JsonObject m) {
+		if (m.has("holds")) {
+			mob.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(TaleScenes.item(Tale.string(m, "holds", ""))));
+		}
 	}
 
 	/** The spot {@code ring} blocks from {@code to}, on the side {@code from} is. */
@@ -410,8 +516,19 @@ public final class NightPlay {
 		Vec3 from = where(b, b.level.getGameTime());
 		SceneRoute way = SceneRoute.find(Staging.ground(b.level), from.x, from.y, from.z, to.x, to.y, to.z);
 		if (way == null) {
-			// (no way on foot: straight there, through whatever it is; they're dead, or it's a bush)
-			way = SceneRoute.of(List.of(new double[] {from.x, from.y, from.z}, new double[] {to.x, to.y, to.z}));
+			// (no way on foot: straight there, over the ground, through whatever stands on it; they're dead, or it's a bush)
+			List<double[]> steps = new ArrayList<>();
+			steps.add(new double[] {from.x, from.y, from.z});
+			int legs = Math.min(64, Mth.floor(Math.sqrt(to.subtract(from).multiply(1.0, 0.0, 1.0).lengthSqr()) / 1.5));
+			for (int i = 1; i < legs; i++) {
+				Vec3 leg = from.lerp(to, (double)i / legs);
+				Vec3 on = floor(b.level, new Vec3(leg.x, steps.getLast()[1] + 0.01, leg.z));
+				if (on.distanceToSqr(leg.x, on.y, leg.z) < 0.01 && Math.abs(on.y - steps.getLast()[1]) < 3.5) {
+					steps.add(new double[] {on.x, on.y, on.z});
+				}
+			}
+			steps.add(new double[] {to.x, to.y, to.z});
+			way = SceneRoute.of(steps);
 		}
 		b.way = way;
 		b.wayAt = at;
@@ -420,18 +537,149 @@ public final class NightPlay {
 		b.stands = to;
 	}
 
-	/** Its blow: the knights' own hew, or a swing of the arm. */
-	private static void hew(Body b) {
+	/** Its blow: the knights' own hew, their lord's cleave, or a swing of the arm. How long till it lands (ticks). */
+	private static int hew(Body b) {
 		if (b.mob instanceof ZombieKnight knight) {
 			knight.hew();
+		} else if (b.mob instanceof Revenant lord) {
+			lord.hew();
+			return LORD_LANDS;
 		} else {
 			b.mob.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+		}
+		return BLOW_LANDS;
+	}
+
+	// ---- the lamp ----------------------------------------------------------------------------------------------------------
+
+	/** The lantern {@code run}'s watch is kept by has {@code ticks} left in it. */
+	private static void lamp(ServerLevel level, Tales.Run run, Tale tale, ServerPlayer player, int ticks) {
+		JsonObject step = tale.step(run.step);
+		BlockPos place = Tales.place(level, run, tale, step == null ? "" : Tale.pickString(step, "at", Tales.facts(player, run), ""));
+		BlockPos at = light(level, run, place);
+		long now = level.getGameTime();
+		if (at == null) {
+			// (taken away already)
+			Lamp lamp = new Lamp(level, LIGHTS.getOrDefault(run.instance, place), now, now, ticks);
+			went(lamp);
+			LAMPS.put(run.instance, lamp);
+			return;
+		}
+		if (!Lanterns.burns(level.getBlockState(at))) {
+			// (a soul lantern never burns down)
+			Lamp lamp = new Lamp(level, at, Long.MAX_VALUE, Long.MAX_VALUE, ticks);
+			lamp.fed = true;
+			LAMPS.put(run.instance, lamp);
+			return;
+		}
+		Lamp lamp = new Lamp(level, at, now + ticks, Lanterns.end(level, at), ticks);
+		Lanterns.lasts(level, at, lamp.out);
+		LAMPS.put(run.instance, lamp);
+	}
+
+	/** Whether the lamp of {@code run}'s watch is {@code what} (the {@code lamp:} conditions); with none burning down, it's lit and that's all. */
+	static boolean lamp(Tales.Run run, String what) {
+		Lamp lamp = LAMPS.get(run.instance);
+		return switch (what) {
+			case "lit" -> lamp == null || !lamp.dark();
+			case "dark" -> lamp != null && lamp.dark();
+			case "out" -> lamp != null && !lamp.burning;
+			case "fed" -> lamp != null && lamp.fed;
+			case "relit" -> lamp != null && lamp.wasDark && !lamp.dark();
+			case "settled" -> lamp == null || lamp.fed || !lamp.burning;
+			default -> false;
+		};
+	}
+
+	/** It has gone out: whoever stands by it with a lantern lit has the light now. */
+	private static void went(Lamp lamp) {
+		lamp.burning = false;
+		lamp.carried = Long.MIN_VALUE / 2;
+		carried(lamp);
+		lamp.wasDark |= lamp.dark();
+	}
+
+	private static void carried(Lamp lamp) {
+		Vec3 at = Vec3.atCenterOf(lamp.at);
+		if (lamp.level.players().stream().anyMatch(p -> p.isAlive() && !p.isSpectator() && p.position().distanceToSqr(at) < CARRIED_NEAR * CARRIED_NEAR && Revenant.carries(p))) {
+			lamp.carried = lamp.level.getGameTime();
+		}
+	}
+
+	/** It burns steady again. */
+	private static void steady(Lamp lamp) {
+		BlockState state = lamp.level.getBlockState(lamp.at);
+		if (state.is(GutteringLamps.LANTERN)) {
+			lamp.level.setBlockAndUpdate(lamp.at, as(net.minecraft.world.level.block.Blocks.LANTERN.defaultBlockState(), state));
+		}
+	}
+
+	private static BlockState as(BlockState lantern, BlockState was) {
+		return lantern.setValue(LanternBlock.HANGING, was.getValue(LanternBlock.HANGING)).setValue(LanternBlock.WATERLOGGED, was.getValue(LanternBlock.WATERLOGGED));
+	}
+
+	private static void burn(String run, Lamp lamp) {
+		ServerLevel level = lamp.level;
+		if (!level.isLoaded(lamp.at)) {
+			return;
+		}
+		long now = level.getGameTime();
+		BlockState state = level.getBlockState(lamp.at);
+		if (lamp.burning && !lit(state)) {
+			// (snuffed, or taken away)
+			went(lamp);
+		} else if (!lamp.burning && lit(state)) {
+			lamp.burning = true;
+			if (Lanterns.burns(state) && Lanterns.end(level, lamp.at) - now <= lamp.given) {
+				// (only lit again, on what little it had)
+				lamp.out = Lanterns.end(level, lamp.at);
+			}
+		}
+		if (!lamp.burning) {
+			if (now % 10 == 0) {
+				carried(lamp);
+				lamp.wasDark |= lamp.dark();
+				BlockPos other = lantern(level, lamp.at, lamp.stood);
+				if (other != null) {
+					// (another one set down there does as well)
+					lamp.at = other;
+					lamp.burning = true;
+					lamp.fed = true;
+					LIGHTS.put(run, other);
+				}
+			}
+			return;
+		}
+		if (lamp.fed || !Lanterns.burns(state)) {
+			return;
+		}
+		long end = Lanterns.end(level, lamp.at);
+		if (end > lamp.out + 20) {
+			lamp.fed = true;
+			steady(lamp);
+			return;
+		}
+		if (now >= end) {
+			Lanterns.goOut(level, lamp.at, state);
+			went(lamp);
+			return;
+		}
+		if (now >= lamp.flipAt) {
+			// (it gutters, oftener and longer the less there is in it)
+			float left = Mth.clamp((end - now) / (float)Math.max(1, lamp.given), 0.0F, 1.0F);
+			lamp.low = !lamp.low;
+			lamp.flipAt = now + (lamp.low ? 3 + Math.round((1.0F - left) * 16.0F) : 6 + Math.round(left * 60.0F)) + level.getRandom().nextInt(5);
+			level.setBlockAndUpdate(lamp.at, as(GutteringLamps.LANTERN.defaultBlockState().setValue(GutteringLamps.LIT, !lamp.low), state));
+			if (lamp.low) {
+				level.playSound(null, lamp.at, SoundEvents.CANDLE_AMBIENT, SoundSource.BLOCKS, 1.6F, 0.7F);
+			}
 		}
 	}
 
 	// ---- the clock ---------------------------------------------------------------------------------------------------------
 
 	private static void tick(MinecraftServer server) {
+		LAMPS.forEach(NightPlay::burn);
 		if (BODIES.isEmpty() && GUARDS.isEmpty()) {
 			return;
 		}
@@ -514,6 +762,9 @@ public final class NightPlay {
 		}
 		Staging.exit(b.mob);
 		if (b.home != null) {
+			if (b.held != null) {
+				b.mob.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, b.held);
+			}
 			b.mob.setPos(b.home.x, b.home.y, b.home.z);
 		} else {
 			McaCompat.vanish(b.mob);
@@ -530,10 +781,17 @@ public final class NightPlay {
 				continue;
 			}
 			Body whose = null;
-			for (Body b : them) {
-				if (between(p.position(), b.mob.position(), g.at)) {
-					whose = b;
-					break;
+			if (g.near > 0.0) {
+				if (p.position().subtract(g.at).horizontalDistanceSqr() < g.near * g.near) {
+					whose = BODIES.stream().filter(b -> b.run.equals(g.run) && !b.walking(now) && sunk(b, now) < 0.05
+						&& GUARDS.stream().anyMatch(o -> o.run.equals(g.run) && named(b, o.as))).min(java.util.Comparator.comparingDouble(b -> b.mob.distanceToSqr(p))).orElse(null);
+				}
+			} else {
+				for (Body b : them) {
+					if (between(p.position(), b.mob.position(), g.at)) {
+						whose = b;
+						break;
+					}
 				}
 			}
 			int had = g.between.getOrDefault(p.getUUID(), 0);
@@ -551,8 +809,7 @@ public final class NightPlay {
 			} else if (had + 1 >= GUARD_STRIKES) {
 				g.between.put(p.getUUID(), GUARD_AGAIN);
 				Body by = whose;
-				hew(by);
-				ErrandScenes.later(g.level, BLOW_LANDS, () -> {
+				ErrandScenes.later(g.level, hew(by), () -> {
 					if (p.isAlive() && !by.mob.isRemoved() && p.distanceToSqr(by.mob) < GUARD_REACH * GUARD_REACH) {
 						p.hurtServer(g.level, g.level.damageSources().mobAttack(by.mob), GUARD_BLOW);
 						p.knockback(0.8, by.mob.getX() - p.getX(), by.mob.getZ() - p.getZ(), g.level.damageSources().mobAttack(by.mob), GUARD_BLOW);

@@ -161,6 +161,9 @@ public final class TaleWays {
 			.apply(i, Later::new));
 	}
 
+	/** The night the last watch was kept (a run var: the watch, then {@code @} and the day), and how long till one that's lost is over (scratch). */
+	private static final String WATCHED = "watched", LOSING = "losing";
+
 	private TaleWays() {
 	}
 
@@ -235,6 +238,10 @@ public final class TaleWays {
 		}
 		if (c.startsWith("met:")) {
 			return run != null && run.vars.containsKey(MET + c.substring(4));
+		}
+		if (c.startsWith("lamp:")) {
+			// (the lantern a watch is kept by, burning down: NightPlay)
+			return run != null && NightPlay.lamp(run, c.substring(5));
 		}
 		if (c.equals("crouched")) {
 			// (down at someone's height: a child in a corner talks to you then)
@@ -448,7 +455,8 @@ public final class TaleWays {
 	static @Nullable Component after(ServerLevel level, ServerPlayer player, Tales.Run run, JsonObject step) {
 		MutableComponent out = Component.empty();
 		String when = Tale.string(step, "when", "");
-		if (!when.isEmpty()) {
+		// (a watch under way has its hour already)
+		if (!when.isEmpty() && Tales.parse(run.scratch.getOrDefault("line", "0"), 0) == 0) {
 			out.append(Component.translatable("tale.jaymoskingdoms.when." + when.replace(':', '_')));
 		}
 		long due = due(run, step);
@@ -781,6 +789,10 @@ public final class TaleWays {
 	 * {@code gap} of its own. One marked {@code dawn} waits for the morning (or for its {@code wait}, in seconds), and when the morning
 	 * comes first the watch goes straight on to it, so nobody is left standing about in the daylight. A watch with anything
 	 * played in it goes on once it's begun whatever the hour, and begins again if the game was stopped or everyone went away.
+	 * A line with {@code lost} is the end of it: what it plays is seen, and {@code after} seconds on the tale goes that way instead.
+	 * <p>
+	 * {@code apart} (on the step): it isn't kept on the same night as the last watch. {@code unlit}: what the tracker says while
+	 * there's no lantern lit to keep it by.
 	 */
 	static void vigil(ServerLevel level, ServerPlayer player, Tales.Run run, Tale tale, JsonObject step) {
 		Predicate<String> facts = Tales.facts(player, run);
@@ -791,8 +803,27 @@ public final class TaleWays {
 			again(player, run);
 			n = 0;
 		}
+		if (run.scratch.containsKey(LOSING)) {
+			int left = Tales.parse(run.scratch.get(LOSING), 0) - 1;
+			if (left > 0) {
+				run.scratch.put(LOSING, Integer.toString(left));
+				return;
+			}
+			JsonObject last = n > 0 && n <= lines.size() ? lines.get(n - 1) : null;
+			if (last != null && last.has("lost")) {
+				Tales.each(player, run, r -> r.scratch.put(UNDONE, "1"));
+				Tales.go(player, run, last.get("lost"), null);
+				return;
+			}
+			run.scratch.remove(LOSING);
+		}
 		boolean now = now(player, run, step);
 		if (!now && (!played || n == 0)) {
+			return;
+		}
+		String tonight = "@" + Tales.day(level);
+		if (n == 0 && Tale.flag(step, "apart") && run.vars.getOrDefault(WATCHED, "").endsWith(tonight) && !run.vars.get(WATCHED).equals(run.step + tonight)) {
+			// (one watch a night: the next is tomorrow's)
 			return;
 		}
 		if (!now && n < lines.size()) {
@@ -824,9 +855,21 @@ public final class TaleWays {
 		}
 		if (played && n == 0 && NightPlay.light(level, run, at) == null && step.toString().contains("\"light\"")) {
 			// (no lantern lit there: there's nothing to keep, and nothing comes)
+			MutableComponent unlit = Tales.words(player, run, step, "unlit");
+			if (unlit != null && !unlit.getString().equals(run.scratch.get("seen"))) {
+				run.scratch.put("seen", unlit.getString());
+				Quests.sync(player, true);
+			}
 			return;
 		}
 		JsonObject next = n < lines.size() ? lines.get(n) : null;
+		String told = next == null ? "" : Tale.string(next, "if", "");
+		if (played && n > 0 && !told.isEmpty() && !next.has("until") && !Tale.flag(next, "dawn") && !facts.test(told)) {
+			// (a line for another telling of the night: nobody's kept waiting for it)
+			String on = Integer.toString(n + 1);
+			Tales.each(player, run, r -> r.scratch.put("line", on));
+			return;
+		}
 		int waited = Tales.parse(run.scratch.getOrDefault("waited", "0"), 0) + 1;
 		if (waited < Tale.number(next == null ? step : next, "gap", Tale.number(step, "gap", VIGIL_GAP)) && n > 0) {
 			run.scratch.put("waited", Integer.toString(waited));
@@ -848,6 +891,9 @@ public final class TaleWays {
 		}
 		if (played) {
 			NightPlay.begin(run);
+			if (n == 0) {
+				Tales.each(player, run, r -> r.vars.put(WATCHED, r.step + tonight));
+			}
 		}
 		String cond = Tale.string(line, "if", "");
 		String count = Integer.toString(n + 1);
@@ -861,6 +907,13 @@ public final class TaleWays {
 			return;
 		}
 		TaleScenes.play(level, player, run, tale, line.get("play"), false);
+		if (line.has("lost")) {
+			String after = Integer.toString(Math.max(1, Tale.number(line, "after", 5)));
+			Tales.each(player, run, r -> {
+				r.scratch.put(LOSING, after);
+				r.vars.put(WATCHED, LOSING + tonight);
+			});
+		}
 		MutableComponent words = Tales.words(player, run, line, "say");
 		String role = Tale.string(line, "who", "");
 		LivingEntity who = role.isEmpty() ? null : NightPlay.body(run, role);

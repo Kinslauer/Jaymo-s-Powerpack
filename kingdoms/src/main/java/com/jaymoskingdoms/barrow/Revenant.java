@@ -96,8 +96,19 @@ public class Revenant extends ActingMonster {
 	 * mail as the knights' own ({@link com.jaymoskingdoms.FantasyArmorCompat}): the barrow's dead let such a one pass.
 	 */
 	public static boolean keeper(LivingEntity e) {
-		return lantern(e.getMainHandItem().getItem()) || lantern(e.getOffhandItem().getItem())
+		return carries(e)
 			|| com.jaymoskingdoms.FantasyArmorCompat.whole(e, com.jaymoskingdoms.FantasyArmorCompat.BARROW);
+	}
+
+	/** Whether {@code e} has a lit lantern in hand. */
+	public static boolean carries(LivingEntity e) {
+		return lantern(e.getMainHandItem().getItem()) || lantern(e.getOffhandItem().getItem());
+	}
+
+	/** He cleaves at whatever stands before him, for a tale's night ({@link com.jaymoskingdoms.NightPlay}); what it does is the tale's to say. */
+	public void hew() {
+		this.act("attack_1", CLEAVE_TICKS);
+		this.playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.2F, 0.6F);
 	}
 
 	private static boolean lantern(net.minecraft.world.item.Item item) {
