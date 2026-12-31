@@ -52,6 +52,35 @@ public final class ReefKingTests {
 		});
 	}
 
+	@GameTest(maxTicks = 200)
+	public void aShadowOfHimIsAThirdOfHim(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 8; z++) {
+				helper.setBlock(new BlockPos(x, 1, z), Blocks.BLACKSTONE);
+			}
+		}
+		final Mob shadow = ShellShadow.rise(level, helper.absolutePos(new BlockPos(3, 2, 3)), ReefKing.SLAM, ShellShadow.STRENGTH);
+		check(helper, shadow != null && ReefKing.is(shadow) && ShellShadow.is(shadow), "it should rise");
+		check(helper, Math.abs(shadow.getMaxHealth() - ReefKing.HEALTH / 3.0) < 2.0, "with a third of his health: %s", shadow.getMaxHealth());
+		helper.runAfterDelay(45, () -> {
+			check(helper, shadow.isAlive() && !shadow.hasEffect(MobEffects.RESISTANCE), "and no plate");
+			shadow.hurtServer(level, level.damageSources().generic(), 10000.0F);
+		});
+		helper.runAfterDelay(55, () -> {
+			check(helper, shadow.isRemoved(), "beaten, it should be gone, and not lie there");
+			helper.succeed();
+		});
+	}
+
+	@GameTest
+	public void backingOffHoldsItAndStandingStillLosesIt(final GameTestHelper helper) {
+		check(helper, KingTug.moved(0.5F, 0.0) < 0.5F, "left alone it should slide to him");
+		check(helper, KingTug.moved(0.5F, 0.2) > 0.5F, "backing away should pull it your way");
+		check(helper, KingTug.moved(0.5F, -0.2) < 0.5F, "and going towards him shouldn't");
+		helper.succeed();
+	}
+
 	/** (By itself: he takes whichever great drake is about, and there's another in ReefLifeTests.) */
 	@GameTest(environment = "jaymospowers-test:one_great_drake", maxTicks = 200)
 	public void heRidesTheGreatDrakeAndComesOffIt(final GameTestHelper helper) {

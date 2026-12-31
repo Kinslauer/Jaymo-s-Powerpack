@@ -128,6 +128,33 @@ public final class BlackShellTests {
 	}
 
 	@GameTest
+	public void theHoleIsOpenInItsMiddleAndShutsAtNight(final GameTestHelper helper) {
+		final ShellHoles.Hole hole = new ShellHoles.Hole(100, -40, ShellHoles.REACH, 1000L, 9000L);
+		check(helper, hole.open(100.0, -40.0, 1000.0) == 0.0F && hole.open(100.0, -40.0, 1500.0) == 1.0F, "it should open, and not all at once");
+		check(helper, hole.open(100.0 + ShellHoles.REACH - 2.0, -40.0, 1500.0) == 1.0F && hole.open(100.0 + ShellHoles.REACH + 40.0, -40.0, 1500.0) == 0.0F, "over the town and no farther");
+		check(helper, hole.open(100.0, -40.0, 8950.0) < 1.0F && hole.open(100.0, -40.0, 9000.0) == 0.0F, "and be shut at night");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aBellAndLightningFreeWhomHeTook(final GameTestHelper helper) {
+		floor(helper);
+		final ServerLevel level = helper.getLevel();
+		final Mob one = helper.spawn(EntityTypes.VILLAGER, new BlockPos(2, 2, 2)), other = helper.spawn(EntityTypes.VILLAGER, new BlockPos(5, 2, 5));
+		Taken.take(level, one, Taken.HOME);
+		check(helper, Taken.rung(level, one.position()) == 1 && one.isAlive() && !Taken.is(one), "a bell by them should free them");
+		Taken.take(level, other, Taken.HOME);
+		final float health = other.getHealth();
+		other.hurtServer(level, level.damageSources().lightningBolt(), 5.0F);
+		check(helper, other.isAlive() && !Taken.is(other) && !WebInhabit.isHost(other), "and so should lightning");
+		check(helper, other.getHealth() >= Math.min(health, other.getMaxHealth()) - 0.01F, "without hurting them (%s, was %s)", other.getHealth(), health);
+		check(helper, Taken.weakens(level.getServer()) > 0.0 && Taken.weakens(level.getServer()) <= 0.3, "and he should be the weaker for it (%s)", Taken.weakens(level.getServer()));
+		one.discard();
+		other.discard();
+		helper.succeed();
+	}
+
+	@GameTest
 	public void aBigFireDrawsHisDrakes(final GameTestHelper helper) {
 		final ServerLevel level = helper.getLevel();
 		final BlockPos at = helper.absolutePos(new BlockPos(3, 1, 3));

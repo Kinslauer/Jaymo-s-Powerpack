@@ -22233,3 +22233,26 @@ Two masked sisters offer to destroy a falling world for you. Refuse them, accept
 - **Reason-look menus in the kit** (Andy's UI overhaul picks k1-k4, 2026-12-30): on the Reason look every screen of ours now draws its panels and windows the way the HUD does. That's a warm near-black plate, solid on menus, with a 1 px bronze line and small corner brackets. The coloured stripe along the top is gone; a power's colour stays on its own chips. Text, gold and red are the kit's, and "good" is the kit's teal. Screen titles use the title lettering (Jacquard 24) at half size. The H menu's bar is bronze too, and the hover boxes are the same plate. Charcoal and Vanilla light keep vanilla's windows and colours, so each look stays consistent with itself.
 - **Menu look** (pick h2): the Settings page now has one "Menu look" row (Reason, Charcoal or Vanilla light) beside "HUD style". It replaces the separate "Texture look" and "Screens on the vanilla look" rows. The bar or side-list row is renamed "Menu layout". /texturelook and /uilook still work.
 - Built; not played.
+
+## 0.41.45 (2026-12-31): UI overhaul step 4c: other mods in the kit (#4551)
+
+Andy's UI overhaul pick m1 (2026-12-30): other mods go into the kit wherever a mod lets us. Nothing of theirs is copied or shipped; their own pictures are recoloured as they load.
+- **JEI:** its item list, bookmarks, recipe window, tabs and slots now take the dark window tones on the Reason look and the charcoal look, so they match the inventory beside them. The recipe window's grey labels turn light.
+- **Trinkets:** the extra-slot pop-ups beside the inventory get the same dark tones.
+- **Item tooltips:** on the Reason look every item tooltip is the kit's plate: warm, with a bronze line and corner brackets. Legendary Tooltips still frames rare gear its own way. The vanilla looks keep vanilla's tooltip.
+- **Toasts:** on the Reason look, Fancy Toasts' default toast swaps its cold navy for the kit's warm plate and bronze rim.
+- **Jade:** with our HUD style, its box uses the kit's plate; with the vanilla HUD style it goes back to Jade's own dark box. A theme you picked yourself in Jade's settings is kept.
+- The inventory, Trash Slot and voice chat's panels were already painted dark on the Reason look; they now use the kit's warm tones since step 4a. Ember's Atlas keeps its parchment, as picked. TaCZ is left as it is.
+- Built; not played.
+
+## 0.41.46 (2026-12-31): Ring a hole in the Reef King's sky (#4518)
+
+- **By day, ring the bell of a town that has a court wizard's ward over it** and real daylight opens over that town until night (`ShellHoles`): crops grow in it, the undead burn in it, and his drakes stay out and leave anybody standing in it alone. A shaft of light shows it from far off.
+- Needs a Kingdoms town with its court wizard at home. Ring it again the next day.
+- Op test: `/blackshell hole`. Reason only. Built; not played.
+
+## 0.41.47 (2026-12-31): Shadows of the Reef King (#4520)
+
+- **On later nights a shadow of the King can walk into the town his drakes are down on** (`ShellShadow`): it fights as he does, but it knows only one of his moves, has a third of his strength (a little more the longer he's up there) and wears no plate.
+- **Beat it and you learn where he'll come down:** a dark column with red in it stands over the place, and when he comes to fight, he comes there.
+- Op test: `/blackshell thing shadow`. Reason only. Built; not played.

@@ -154,6 +154,7 @@ public final class ReefKing {
 
 	static void register() {
 		KingsWhite.register();
+		KingTug.register();
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof Mob mob && mob.hasAttached(KING)) {
 				KINGS.add(mob);
@@ -242,7 +243,7 @@ public final class ReefKing {
 	/** Whether a King is up (and loaded) on {@code level}. */
 	static boolean up(ServerLevel level) {
 		for (Mob king : KINGS) {
-			if (king.level() == level && king.isAlive() && !king.isRemoved() && !Downed.isDowned(king)) {
+			if (king.level() == level && king.isAlive() && !king.isRemoved() && !Downed.isDowned(king) && !ShellShadow.is(king)) {
 				return true;
 			}
 		}
@@ -282,7 +283,7 @@ public final class ReefKing {
 		dress(level, body);
 		AttributeInstance health = body.getAttribute(Attributes.MAX_HEALTH);
 		if (health != null) {
-			health.setBaseValue(HEALTH - WebInhabit.HEALTH_BONUS);
+			health.setBaseValue(HEALTH * (1.0 - Taken.weakens(level.getServer())) - WebInhabit.HEALTH_BONUS);
 		}
 		set(body, Attributes.ATTACK_DAMAGE, DAMAGE);
 		set(body, Attributes.MOVEMENT_SPEED, SPEED);
@@ -319,14 +320,21 @@ public final class ReefKing {
 			beaten(level, king, fight);
 			return;
 		}
-		ShellNights.abide(level, king);
-		if (king.isRemoved()) {
-			return;
+		boolean shadow = ShellShadow.is(king);
+		if (shadow) {
+			// (only a shadow of him: no plate, no ride, nothing to lose)
+			fight.plated = false;
+			fight.rode = fight.lit = true;
+		} else {
+			ShellNights.abide(level, king);
+			if (king.isRemoved()) {
+				return;
+			}
+			plate(level, king, fight);
 		}
 		bar(level, king, fight);
-		plate(level, king, fight);
 		Vec3 throne = Vec3.atBottomCenterOf(BlockPos.of(king.getAttachedOrElse(KING, 0L)));
-		if (!fight.frenzy && king.getHealth() <= king.getMaxHealth() * FRENZY_AT) {
+		if (!shadow && !fight.frenzy && king.getHealth() <= king.getMaxHealth() * FRENZY_AT) {
 			fight.frenzy = true;
 			modify(king, Attributes.MOVEMENT_SPEED, "reef_king_frenzy", FRENZY_SPEED, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 			MagicFx.blast(level, king.position().add(0.0, 2.0, 0.0), 7.0F, BLACK);
@@ -342,6 +350,10 @@ public final class ReefKing {
 			return;
 		}
 		LivingEntity target = pick(level, king, throne);
+		if (shadow && target == null) {
+			// (with nobody of you by, whoever's in the street)
+			target = king.getTarget() instanceof Mob one && one.isAlive() && one.distanceTo(king) < GUARD ? one : king.tickCount % 20 == 0 ? ShellNights.nearest(level, king, GUARD) : null;
+		}
 		if (!fight.rode && fight.state == READY && target != null && king.getHealth() <= king.getMaxHealth() * KingRide.AT) {
 			fight.rode = true;
 			crack(level, king, fight);
@@ -361,7 +373,7 @@ public final class ReefKing {
 				if (target != null && king.tickCount % 10 == 0 && king.distanceTo(target) > SLAM_AHEAD + 1.5) {
 					king.getNavigation().moveTo(target, 1.2);
 				}
-				if (target != null && --fight.nextMove <= 0 && king.distanceTo(target) <= WHIP_REACH - 1.0) {
+				if (target != null && --fight.nextMove <= 0 && king.distanceTo(target) <= (shadow ? reach(king.getAttachedOrElse(ShellShadow.MOVE, SLAM)) : WHIP_REACH - 1.0)) {
 					begin(level, king, fight, target);
 				}
 			}
@@ -399,6 +411,10 @@ public final class ReefKing {
 
 	/** Which move: the tearing off when there's a symbiote to tear, else one that reaches, by chance. */
 	private static int choose(ServerLevel level, Mob king, Fight fight, LivingEntity target, double d) {
+		Integer only = king.getAttached(ShellShadow.MOVE);
+		if (only != null) {
+			return only;
+		}
 		if (d <= RIP_REACH - 2.0 && king.getHealth() <= king.getMaxHealth() * RIPS_AT && target instanceof ServerPlayer player && WebSymbiote.isBonded(player)
 			&& !player.hasAttached(HELD) && !KingsWhite.is(player) && !fight.torn.contains(player.getUUID())) {
 			return RIP;
@@ -406,6 +422,17 @@ public final class ReefKing {
 		int[] moves = d <= CLOSE ? new int[] {DRAW, SLAM, SWORD, SWORD} : d <= SLAM_RADIUS + SLAM_AHEAD ? new int[] {SLAM, SWORD, SWORD, AXE}
 			: d <= SPEAR_REACH ? new int[] {SPEAR, SPEAR, AXE, WHIP} : new int[] {WHIP};
 		return moves[level.getRandom().nextInt(moves.length)];
+	}
+
+	/** From how near a move is made by something that knows no other (blocks). */
+	private static double reach(int move) {
+		return switch (move) {
+			case SPEAR -> SPEAR_REACH - 2.0;
+			case SWORD -> SWORD_REACH - 1.5;
+			case AXE -> AXE_FROM - 3.0;
+			case WHIP -> WHIP_REACH - 3.0;
+			default -> SLAM_RADIUS + SLAM_AHEAD - 1.0;
+		};
 	}
 
 	/** How long a move is drawn back (ticks). */
@@ -642,7 +669,8 @@ public final class ReefKing {
 		level.sendParticles(net.minecraft.core.particles.ParticleTypes.SQUID_INK, player.getX(), player.getY() + 1.0, player.getZ(), 40, 0.4, 0.8, 0.4, 0.1);
 		MagicFx.blast(level, player.position().add(0.0, 1.0, 0.0), 2.4F, BLACK);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_BLOCK_BREAK, SoundSource.HOSTILE, 1.8F, 0.4F);
-		player.sendOverlayMessage(Component.translatable("message.jaymospowers.reef_king.torn").withStyle(net.minecraft.ChatFormatting.DARK_RED));
+		player.sendOverlayMessage(Component.translatable("message.jaymospowers.reef_king.tug").withStyle(net.minecraft.ChatFormatting.DARK_RED));
+		KingTug.begins(player, king);
 	}
 
 	/** Gives {@code player} back what he tore off them, as it was. */
@@ -661,7 +689,7 @@ public final class ReefKing {
 		if ((player.hasAttached(HELD) || player.hasAttached(KingsWhite.TURNED)) && player.isAlive()) {
 			boolean near = false;
 			for (Mob king : KINGS) {
-				near |= king.level() == player.level() && king.isAlive() && !king.isRemoved() && !Downed.isDowned(king) && king.distanceTo(player) < SEEN * 2.5;
+				near |= !ShellShadow.is(king) && king.level() == player.level() && king.isAlive() && !king.isRemoved() && !Downed.isDowned(king) && king.distanceTo(player) < SEEN * 2.5;
 			}
 			if (!near) {
 				giveBack(player);
@@ -679,6 +707,12 @@ public final class ReefKing {
 				level.sendParticles(MagicFx.wisp(0xFFD070, 1.2F), player.getX(), player.getY() + 1.0, player.getZ(), 8, 0.4, 0.7, 0.4, 0.03);
 			}
 		}
+	}
+
+	/** Whether he's lying open. */
+	static boolean reeling(Mob king) {
+		Fight fight = FIGHTS.get(king);
+		return fight != null && fight.state == STAGGER;
 	}
 
 	static boolean starred(ServerPlayer player) {
@@ -813,7 +847,7 @@ public final class ReefKing {
 				continue;
 			}
 			fight.struck.add(e.getId());
-			e.hurtServer(level, level.damageSources().mobAttack(king), damage);
+			e.hurtServer(level, level.damageSources().mobAttack(king), damage * ShellShadow.share(king));
 			Vec3 away = e.position().subtract(king.position()).multiply(1.0, 0.0, 1.0);
 			away = away.lengthSqr() < 1.0E-4 ? Vec3.ZERO : away.normalize().scale(throwOut);
 			e.push(away.x, throwUp, away.z);
@@ -869,6 +903,10 @@ public final class ReefKing {
 		if (fight.bar != null) {
 			fight.bar.removeAllPlayers();
 		}
+		if (ShellShadow.is(king)) {
+			ShellShadow.beaten(level, king);
+			return;
+		}
 		fight.ride.end(king);
 		king.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, ItemStack.EMPTY);
 		for (ServerPlayer player : level.players()) {
@@ -877,6 +915,8 @@ public final class ReefKing {
 		}
 		king.removeAttached(KING);
 		king.setNoAi(false);
+		// (what was taken off him was for this fight)
+		level.getServer().overworld().removeAttached(Taken.LOOSED);
 		ReefWorld.kingBeaten(level);
 		if (KingSeized.can(level)) {
 			// (he can't stand, and he can be taken hold of)
@@ -896,7 +936,7 @@ public final class ReefKing {
 
 	private static void bar(ServerLevel level, Mob king, Fight fight) {
 		if (fight.bar == null) {
-			fight.bar = new ServerBossEvent(king.getUUID(), Component.translatable("boss.jaymospowers.reef_king"), BossEvent.BossBarColor.WHITE,
+			fight.bar = new ServerBossEvent(king.getUUID(), Component.translatable(ShellShadow.is(king) ? "boss.jaymospowers.reef_king.shadow" : "boss.jaymospowers.reef_king"), BossEvent.BossBarColor.WHITE,
 				BossEvent.BossBarOverlay.NOTCHED_10);
 		}
 		fight.bar.setProgress(Math.max(0.0F, king.getHealth() / king.getMaxHealth()));

@@ -14,3 +14,10 @@ His note on the star's host: "this can give a non solmeri their power and gravit
 ## Patches
 
 1. **One thing more each night** (`ShellThings`), **light brings the drakes** (`ShellLight`), **he takes animals too** (`ShellBeasts`).
+2. **Ring a hole in the sky** (`ShellHoles`): by day, the bell of a town with a court wizard's ward (Kingdoms' `CreeperWard`) opens real daylight over it
+   till night. Op test: `/blackshell hole`.
+3. **Shadows of him** (`ShellShadow`; `ReefKing` runs their fight): from the third night. One move, a third of his strength, a little more each night. Beaten,
+   it shows where he'll come down (`LANDS`), and he comes there. Op test: `/blackshell thing shadow`.
+4. **Everyone you free weakens him** (`Taken#LOOSED`): 1.5% off his health each, 30% at most, for his next fight. A bell (three a ring) or lightning frees them with no
+   beating. For a day they still hear him, and left alone may be his again (`Taken#hears`).
+5. **Pull your symbiote back** (`KingTug`): after he tears it off you it hangs between you; blows and backing away pull it your way.
