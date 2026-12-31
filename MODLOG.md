@@ -22455,3 +22455,9 @@ Andy's Pangaea picks, 2026-12-31.
 - Added Close stance moves (Round Trip for all blades, Drive & Over Drive, Million Stab, Dance Macabre, Helm Breaker rift pop, Real Impact), Footwork moves (Air Trick recovery cancel, Wall Hike, double air dash Sky Star, Mustang Vault), and Guard moves (Royal Revenge, Air Guard hang, Dreadnaught rift plates).
 - Upgraded Riftstrider into full Overdrive with Quadruple S (4 s free burst at 90%+ Flourish), Swords Formation across all stances, Luce wing beams (C), and Demolition internal rift finisher (Sneak + C).
 - Added Darktide's Stillness (3 marks on the Flow bar), Sheath Cut (3-chain), World Cut (Stillwater simultaneous shatter, ignoring allies), Deep Stinger water drill, Trick Up/Down, Rain & Storm Needles, and Tide Fists moves (Starfall, Wheel Kick, Earth Shatter).
+
+## 0.41.73 (2026-12-31): The Farwatch's post writes letters (#4524)
+
+- Word of a world falling on the Far Shore's worlds, or by another sun, comes as a letter in place of a red line in chat (Kingdoms'
+  `SkyLetters`; without Kingdoms it's still the line).
+- Built; not played.
