@@ -76,6 +76,8 @@ public final class GnawerGroundTests {
 		final Vec3 spot = Vec3.atBottomCenterOf(helper.absolutePos(at));
 		g.snapTo(spot.x, spot.y, spot.z, 0.0F, 0.0F);
 		g.finalizeSpawn(level, level.getCurrentDifficultyAt(g.blockPosition()), EntitySpawnReason.EVENT, null);
+		// (with another test's player far off, it would be gone the next tick)
+		g.setPersistenceRequired();
 		level.addFreshEntity(g);
 		return g;
 	}
@@ -186,8 +188,13 @@ public final class GnawerGroundTests {
 		leader.setNoGravity(true);
 		final Vec3 high = Vec3.atBottomCenterOf(helper.absolutePos(OPEN.above(14)));
 		leader.snapTo(high.x, high.y, high.z, 0.0F, 0.0F);
+		leader.setPersistenceRequired();
 		level.addFreshEntity(leader);
 		final GraveGnawer[] pack = {gnawer(helper, OPEN, null), gnawer(helper, new BlockPos(6, 1, 4), null)};
+		for (final GraveGnawer g : pack) {
+			// (nobody of the tests beside this one is to draw them off)
+			((MobAccessor)g).jaymoskingdoms$targets().removeAllGoals(goal -> true);
+		}
 		check(helper, (pack[0].getId() + pack[1].getId()) % 2 != 0, "one with an even id and one with an odd");
 		final boolean[] kept = new boolean[2];
 		helper.onEachTick(() -> {
@@ -197,7 +204,7 @@ public final class GnawerGroundTests {
 			}
 		});
 		helper.succeedWhen(() -> {
-			check(helper, kept[0] && kept[1], "both make for their leader: %s, %s", kept[0], kept[1]);
+			check(helper, kept[0] && kept[1], "both make for their leader: %s, %s (gone: %s, %s, %s)", kept[0], kept[1], leader.getRemovalReason(), pack[0].getRemovalReason(), pack[1].getRemovalReason());
 			leader.discard();
 			pack[0].discard();
 			pack[1].discard();
