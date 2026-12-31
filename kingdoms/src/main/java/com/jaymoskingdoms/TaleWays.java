@@ -243,6 +243,17 @@ public final class TaleWays {
 			// (the lantern a watch is kept by, burning down: NightPlay)
 			return run != null && NightPlay.lamp(run, c.substring(5));
 		}
+		if (c.startsWith("stood:")) {
+			// (somebody has stood in the way of one brought on for a watch, and not moved: NightPlay)
+			return run != null && NightPlay.stood(run, c.substring(6));
+		}
+		if (c.startsWith("passed:")) {
+			return run != null && NightPlay.passed(run, c.substring(7));
+		}
+		if (c.equals("rope:held")) {
+			// (the well rope is in somebody's hands: TaleBeats)
+			return run != null && TaleBeats.holding(run);
+		}
 		if (c.equals("crouched")) {
 			// (down at someone's height: a child in a corner talks to you then)
 			return player.isCrouching();

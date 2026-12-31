@@ -918,6 +918,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		GoldenHand.register();
 		DobsWall.register();
 		HayYard.register();
+		Steading.register();
 		Gravitas.register();
 		GravitasPlayers.register();
 		// the plague that eats the Solmeri's strength, its blood samples and its brewing

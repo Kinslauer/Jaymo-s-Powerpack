@@ -506,6 +506,15 @@ with `"lost": <then>` is the end of the watch: what it plays is seen, and `after
 A cast member's `"gone"` is a condition: once it holds they're at their place no more. `"old": true` on a step nothing leads to any more keeps it
 for those already at it.
 
+More moves of a watch: `bring` with `from` and `stand` (places of the tale: from just there, to just there); `heeds` (`who`, `secs`): as they walk they stop
+for whoever stands in their way and look at them, and go on when they move; stood in front of for that long, `stood:<as>` holds (`passed:<as>`: then, or
+once they've got where they were going; hold a line `until` it). `"follows": true`: stops only when the one they walk behind does. The well rope
+(`rope`): `rope:held` once it's in somebody's hands, `tug` pulls whoever holds it, `slack` when it's done with. A cast member's `"exact": true`: set out just at their place, not about it.
+
+**The Marlow steading** (`Steading.java`, `"at": "steading"` with a `mark`): a farmhouse and a well that are really built, for What the Well Was
+Promised. Its moves: `well` (`does`: `open`, `shut`, `fill`, `knock`, `stones`, `door`, `dark`), `down` and `up` (over the lip and down the shaft; `lost`: they aren't put
+back after), `tune`. A clue whose `spot` is under a block nobody has lifted isn't laid until they do.
+
 ### following someone: `"do": "tail"`
 
 `{ "do": "tail", "who": role, "to": place, "when": "night", "near": 6, "far": 28, "seen": <then>, "lost": <then>,

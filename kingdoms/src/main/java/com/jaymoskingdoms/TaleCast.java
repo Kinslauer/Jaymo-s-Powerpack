@@ -442,7 +442,9 @@ final class TaleCast {
 	}
 
 	private static @Nullable Mob setOut(ServerLevel level, ServerPlayer player, Tales.Run run, String role, JsonObject body, BlockPos ground) {
-		BlockPos at = Construction.standable(level, ground.offset(level.getRandom().nextInt(5) - 2, 0, level.getRandom().nextInt(5) - 2), 3);
+		// (or just where the tale says: up in a loft, at a window)
+		BlockPos at = Tale.flag(body, "exact") ? ground
+			: Construction.standable(level, ground.offset(level.getRandom().nextInt(5) - 2, 0, level.getRandom().nextInt(5) - 2), 3);
 		String character = Tale.string(body, "character", "");
 		// (someone met again elsewhere, as another role: "same_as" the role they were, under the name they had)
 		String as = Tale.string(body, "same_as", "");
