@@ -55,7 +55,7 @@ public final class SkyLetters {
 	 * nothing; that of the last apology; each world that something is falling on, and its number; and how long (ticks) till the next worry over
 	 * nothing, or till this one is taken back (0: not settled yet).
 	 */
-	record Kept(int last, int worry, boolean wrong, int sorry, Map<String, Integer> falls, int wait) {
+	record Kept(int last, int worry, boolean wrong, int sorry, Map<String, Integer> falls, int till) {
 		static final Kept NONE = new Kept(0, 0, false, 0, Map.of(), 0);
 		static final Codec<Kept> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.INT.optionalFieldOf("last", 0).forGetter(Kept::last),
@@ -63,7 +63,7 @@ public final class SkyLetters {
 			Codec.BOOL.optionalFieldOf("wrong", false).forGetter(Kept::wrong),
 			Codec.INT.optionalFieldOf("sorry", 0).forGetter(Kept::sorry),
 			Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("falls", Map.of()).forGetter(Kept::falls),
-			Codec.INT.optionalFieldOf("wait", 0).forGetter(Kept::wait)).apply(i, Kept::new));
+			Codec.INT.optionalFieldOf("wait", 0).forGetter(Kept::till)).apply(i, Kept::new));
 	}
 
 	/** On the Overworld. */
@@ -157,16 +157,16 @@ public final class SkyLetters {
 				: new Kept(k.last() + 1, k.last() + 1, false, k.sorry(), Map.of(), 0);
 		}
 		if (k.wrong()) {
-			return k.wait() > EVERY ? new Kept(k.last(), k.worry(), true, k.sorry(), Map.of(), k.wait() - EVERY)
+			return k.till() > EVERY ? new Kept(k.last(), k.worry(), true, k.sorry(), Map.of(), k.till() - EVERY)
 				: new Kept(k.last() + 1, 0, false, k.last() + 1, Map.of(), 0);
 		}
 		if (!counting) {
 			return k.falls().isEmpty() && k.worry() == 0 ? k : new Kept(k.last(), 0, false, k.sorry(), Map.of(), 0);
 		}
-		if (k.wait() == 0) {
+		if (k.till() == 0) {
 			return new Kept(k.last(), 0, false, k.sorry(), Map.of(), (WRONG_LEAST + random.nextInt(WRONG_MORE + 1)) * SkyWord.DAY);
 		}
-		return k.wait() > EVERY ? new Kept(k.last(), 0, false, k.sorry(), Map.of(), k.wait() - EVERY)
+		return k.till() > EVERY ? new Kept(k.last(), 0, false, k.sorry(), Map.of(), k.till() - EVERY)
 			: new Kept(k.last() + 1, k.last() + 1, true, k.sorry(), Map.of(), SORRY);
 	}
 
