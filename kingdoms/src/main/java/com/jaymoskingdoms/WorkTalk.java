@@ -73,7 +73,7 @@ public final class WorkTalk {
 			}
 			Careers.Post watch = c.post(Careers.Job.WATCH.key);
 			if (watch != null && watch.faction() == f.id()) {
-				return Component.translatable("talk.jaymoskingdoms.work.ctx.guard_watch", titled(c, watch));
+				return Component.translatable("talk.jaymoskingdoms.work.ctx.guard_watch" + (player.level().isBrightOutside() ? "_day" : ""), titled(c, watch));
 			}
 			return open.contains(Careers.Job.WATCH) ? Component.translatable("talk.jaymoskingdoms.work.ctx.guard") : null;
 		}
@@ -89,9 +89,14 @@ public final class WorkTalk {
 		}
 		if (best != null) {
 			int orders = c.posts().stream().filter(p -> p.faction() == f.id()).mapToInt(p -> p.orders().size()).sum();
-			return Component.translatable("talk.jaymoskingdoms.work.ctx.posted", titled(c, best), orders);
+			return Component.translatable(counted("talk.jaymoskingdoms.work.ctx.posted", orders), titled(c, best), orders);
 		}
 		return null;
+	}
+
+	/** The line {@code key} for {@code orders} open: one of its own for none and for one ("You've 0 orders open" is nobody's way of saying it). */
+	static String counted(String key, int orders) {
+		return orders == 0 ? key + "_none" : orders == 1 ? key + "_one" : key;
 	}
 
 	/** "Journeyman Smith". */

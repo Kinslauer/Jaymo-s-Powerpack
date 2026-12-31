@@ -51,6 +51,9 @@ import org.jspecify.annotations.Nullable;
  * nature, worked out once when the talk starts, so they keep one attitude all through it), a refused pick spends more,
  * and leaving them waiting on the wheel ({@link #IDLE_TICKS}) does it too. They say so, and won't start another talk
  * with you for a while ({@link #WORN_OUT_TICKS});</li>
+ * <li>one of you says goodbye: any goodbye of yours on one of our talk screens ({@link #leaves}), or a line of theirs that's a parting
+ * ({@link TalkEnds}); or, with the wheel back up after their answer, you leave it be a moment (Andy, 2026-12-31: "they should flow and end
+ * organically", {@link DialogueCue.Speaker#SETTLED});</li>
  * <li>they refuse to talk to you: a grudge turns a chat down, they've talked enough today (MCA's fatigue), they turn
  * their back on you ({@link #refusedTalk}); or what you asked ends it by its nature (an audience, a duel: {@link #ends});</li>
  * <li>something outside breaks in: either of you hurt or set upon, a monster close or coming for either of you, fire on
@@ -99,6 +102,8 @@ public final class Conversations {
 	 * shut.
 	 */
 	static final int WATCH_TICKS = 20 * 60 * 5;
+	/** You've said goodbye: your words have this long on screen (ticks), and the talk is over ({@link #leaves}). */
+	static final int LEAVING_TICKS = 40;
 	/** A talk broken off is remembered this long (ticks), so the screen it shuts isn't taken for walking off ({@link #brokeOff}). */
 	static final int BROKE_TICKS = 20 * 5;
 	/** How many lines each way of ending has, per tone. */
@@ -140,6 +145,10 @@ public final class Conversations {
 		int changedAt = -1;
 		/** Set once the talk is to end after the reply on screen; null while it goes on. */
 		@Nullable End ending;
+		/** The last thing they said was a parting ({@link TalkEnds#parting}): with that read, the talk is over. */
+		boolean parted;
+		/** You've said goodbye: when the talk ends (game time); 0 while it goes on ({@link #leaves}). */
+		long leavesAt;
 		/** Set aside for another screen (Family Tree, one of our talk screens); gone back to the wheel, menu not yet open. */
 		boolean aside, resumed;
 		/**
@@ -357,6 +366,7 @@ public final class Conversations {
 	static void picked(ServerPlayer player, Entity villager) {
 		Talk talk = of(player, villager);
 		if (talk != null) {
+			talk.parted = false;
 			talk.picks++;
 			talk.lastPick = villager.level().getGameTime();
 			tire(talk);
@@ -430,6 +440,37 @@ public final class Conversations {
 		ends(player, villager);
 	}
 
+	/**
+	 * {@code player} said goodbye to {@code villager} on one of our talk screens ({@link TalkEnds#goodbye}): the whole talk ends once their
+	 * words have had a moment, with no second goodbye on the first list (Andy, 2026-12-31).
+	 */
+	static void leaves(ServerPlayer player, Entity villager) {
+		Talk talk = of(player, villager);
+		if (talk != null) {
+			talk.ending = End.PARTED;
+			talk.leavesAt = villager.level().getGameTime() + LEAVING_TICKS;
+		}
+	}
+
+	/** {@code villager} said {@code words} to {@code player}: the last thing they say in a talk ends it, if it's a parting. */
+	public static void heard(ServerPlayer player, Entity villager, Component words) {
+		Talk talk = of(player, villager);
+		if (talk != null) {
+			talk.parted = TalkEnds.parting(words);
+		}
+	}
+
+	/** Whether {@code player}'s talk with {@code villager} ends with what's on screen now (their goodbye, or yours). */
+	static boolean ending(ServerPlayer player, Entity villager) {
+		Talk talk = of(player, villager);
+		return talk != null && (talk.ending != null || talk.parted && !Menus.asking(player));
+	}
+
+	/** Whether {@code mob} came along with {@code player} (one following them, their partner in the Patrol): they've nowhere else to be. */
+	private static boolean together(ServerPlayer player, Mob mob) {
+		return mob instanceof Villager v && player.getUUID().equals(McaCompat.following(v)) || PowersCompat.zfighterWith(player, mob);
+	}
+
 	private static void tire(Talk talk) {
 		if (talk.ending == null && talk.picks >= talk.patience) {
 			talk.ending = End.BORED;
@@ -480,11 +521,12 @@ public final class Conversations {
 			DialogueCue.last(player, mob);
 			return;
 		}
-		if (talk.ending != null) {
+		if (ending(player, mob)) {
+			// (what they were asked ends it, or they've said their goodbyes)
 			end(player, true);
 			return;
 		}
-		if (talk.picks >= EXCUSE_FROM && !TalkThreads.busy(mob) && mob.getRandom().nextFloat() < EXCUSE_CHANCE * (talk.picks - 1)) {
+		if (talk.picks >= EXCUSE_FROM && !TalkThreads.busy(mob) && !together(player, mob) && mob.getRandom().nextFloat() < EXCUSE_CHANCE * (talk.picks - 1)) {
 			String why = excuse(mob);
 			if (why != null) {
 				// (Andy's note on b2) they end it their own way: what they have to get to, in their own words
@@ -505,6 +547,9 @@ public final class Conversations {
 			if (!McaCompat.talkReopen(mob, player)) {
 				talk.resumed = false;
 				end(player, true);
+			} else if (!Menus.asking(player)) {
+				// (Andy, 2026-12-31) you've had your answer: the list is there if you want more, and the talk closes by itself if you don't
+				DialogueCue.settled(player, mob);
 			}
 		} finally {
 			reopening = false;
@@ -620,8 +665,8 @@ public final class Conversations {
 			Mob mob = talk.villager;
 			Pull pull = player == null ? APART : pulledAway(talk, player, look);
 			boolean broken = pull != null;
-			boolean over = broken;
 			long now = mob.level().getGameTime();
+			boolean over = broken || talk.leavesAt > 0L && now >= talk.leavesAt;
 			if (talk.watched) {
 				// (one of our talks: nothing held, no menu to wait on; let go quietly once it's long gone)
 				if (!over && now - talk.started > WATCH_TICKS) {

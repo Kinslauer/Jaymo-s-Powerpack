@@ -1255,6 +1255,9 @@ public final class Heritage {
 			amount *= RubberFolk.taken(source);
 		}
 		// (0.7.490) the kits: what each look's flaws and gifts do to a blow taken, and to one dealt
+		if (mine == Kind.BIOBUILT && target instanceof ServerPlayer player) {
+			amount = BioResponses.taken(player, source, amount);
+		}
 		amount = HeritageKits.taken(target, source, amount);
 		amount = BloodTraits.taken(target, source, amount);
 		amount = HornkinBlood.taken(target, source, amount);

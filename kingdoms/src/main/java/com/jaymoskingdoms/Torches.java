@@ -361,6 +361,10 @@ public final class Torches {
 			forget(level, pos);
 			return;
 		}
+		if (NightPlay.keeps(level, pos)) {
+			// (the lantern a tale's night is kept by: nobody comes to light it till the night's over)
+			return;
+		}
 		Spot spot = new Spot(level.dimension(), pos.asLong());
 		Sent last = SENT.get(spot);
 		if (last != null && now < last.until()) {

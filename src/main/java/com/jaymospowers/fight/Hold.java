@@ -1,5 +1,6 @@
 package com.jaymospowers.fight;
 
+import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.combat.AttackTells;
 import com.jaymospowers.fight.anim.BodyClips;
 import net.minecraft.server.level.ServerLevel;
@@ -85,7 +86,11 @@ public final class Hold {
 	static boolean tick(Swing swing) {
 		if (swing.holding) {
 			int held = swing.owner.tickCount - swing.heldFrom;
-			boolean spent = swing.airborne && held >= AIR;
+			// Vent before the live frames so the charged blow itself benefits. A held
+			// button can only trip once, even on an airborne or same-tick manual release.
+			boolean vented = (held == FULL || swing.let && held > TAP && held < FULL)
+				&& swing.owner instanceof ServerPlayer smith && KingdomsCompat.ventFurnace(smith, share(held));
+			boolean spent = swing.airborne && held >= AIR || vented && held >= FULL;
 			if (!swing.let && !spent) {
 				if (held >= FULL && (held - FULL) % STAR == 0) {
 					full(swing, held == FULL);

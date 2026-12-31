@@ -22509,3 +22509,48 @@ Andy's Pangaea picks, 2026-12-31.
 - Nothing changes in play. Where Powers calls Kingdoms by a class's name as text, it has the new folder in it: `BatCloud`, `BloodGrab`, `Vampires`, `VampirePlayers`, `ShutSky`.
 - **Update Powers and Kingdoms together**: an older one of either doesn't find the other's vampires.
 - Built, not played.
+
+## 0.41.81 (2026-12-31): Void Arsenal's three Sovereigns, and Xanu gets his Black Reef body (#4590)
+
+- **Sovereigns** (`Riftstrider`, `SovereignVolley`): with Void Arsenal and Cannon Battery unlocked, look up and press
+  Sneak + X. On the Nether road (or standing in the Nether) you become the **Infernal Sovereign**, before ascension too; on
+  the other road the **Void Sovereign**, after ascension only. Escaped Emberborn pick the road with Sneak + their Nether
+  switch. Ascended, at the last rank and with the Nether open, do it once more for 20 seconds of **Convergence** (90 s
+  before it comes again). Look level and Sneak + X to leave.
+- **Wing attack**: tap X. Infernal fans out burning axes (Furnace Fan), Void sends slowing swords that pin (Stillpoint),
+  Convergence does both and heals you a little on each hit (Twin Harvest). One 8-second wait for all three.
+- **The look** (`SovereignModel`, `SovereignWindows`): Infernal and Void grow one pair of wings 9 blocks across, Convergence
+  six bigger End wings 15 across, blue-black plate and a crown of void fire. Wings fold down the back at rest; Void and
+  Convergence show the moving End sky through them (a painted one in low-end mode).
+- **Xanu, the Reef King** (`Xanu`, `ReefKing`): wears his Black Reef film body, long white locks and red eyes, and spreads
+  four-ribbed wings when he goes into his frenzy; folds them when he's beaten. His fight and numbers are unchanged.
+- Built; not played.
+
+## 0.41.82 (2026-12-31): Dreadplate Bio-built walk walls and ceilings (#4568)
+
+- With Kingdoms, a Dreadplate Bio-built can tap Sneak against a wall or ceiling to grip it and walk there. Jump pushes off.
+- The ruined future's hostile Dreadplate androids climb after you.
+- A Brassbound's held attack vents its boiler. Its swings then come faster and push harder for a while.
+- Classes: `GravityWalk`, `GravityWalkClient`, `GravityWalkPose`, `FutureAndroids`, `Hold`, `Swing`, `BladeSweep`, `KingdomsCompat`.
+- Not played.
+
+## 0.41.83 (2026-12-31): conduit monuments keep to their own land (#4592)
+
+- Earth and Water's conduit monuments raised every pillar again for each chunk they touch, also far outside the land being
+  made (1,565 log warnings in four days). Each chunk now raises only the pillars that start in it, and the brines are
+  looked for only within reach (`ConduitMonumentReachMixin`). A brine spot too far away is left out, so a monument at the
+  edge of a chunk may start with one fewer.
+- Tested by `ConduitMonumentTests`. Not played.
+
+## 0.41.84 (2026-12-31): one of the Patrol knows what job they're on, and Powers' talks flow (#4573)
+
+- **Asked about work, a patrolman answers for the job at hand** (Andy, 2026-12-31: "When i landed to do a warrant with a patrolman, I asked him about work, and the lines were not accurate"). It went by nothing but your pin, so the partner who had flown you down asked if you needed anything "before I head off". Now:
+  - your partner, or one of your two, speaks of the case you're on: the flight still to come, which way and how far, that they're close, that it's come to blows, that they've given up, the wrong world or day for it, a thing in a chest and not a person, your own face; a warrant on the far worlds from asking the locals to the camp; or that there's nothing on.
+  - somebody else's partner or squad says whose they are. One at the desk, on post, on guard, at a bout, or down with a warrant or a question says that. With a warrant on you, they bring it up.
+  - one after a raider band or a tyrant says so while it's going on, and is only on the way home once it's done. "Any warrants giving you trouble?" is asked only of an officer who holds one.
+- **Your partner turns to you as your partner**, by their nature, never with "Patrol business. Keep it short, citizen."
+- **An answer flows on to the rest** ("they should flow and end organically"): an answer that led only to "Ask something else" or "Farewell" now puts what else you can ask straight back up under it, in every one of Powers' talks.
+- New spoken lines, for Andy to look over: `lang/parts/patrol-work.json`.
+- `PatrolWork` (new), `Cases.stands`, `ZFighterPatrol.talk`, `ZFighterNpcs.ask`, `opening`, `with`. Game tests in Kingdoms (`TalkEndsTests`).
+- **The castle's blood witch has her full 200 health** whatever blood she's born to: an Elven one came 4 short, and Kingdoms' game test for her failed whenever that came up. `WreathKeepers.hardy`.
+- Built; not played.

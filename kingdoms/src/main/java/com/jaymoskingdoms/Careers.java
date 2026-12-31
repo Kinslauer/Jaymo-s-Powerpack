@@ -1808,6 +1808,8 @@ public final class Careers {
 			case "hand" -> hand(level, player, speaker, f);
 			case "mine" -> mine(player, speaker, f);
 			case "back" -> main(player, speaker, f, Component.empty());
+			// (a goodbye is the end of the whole talk: TalkEnds)
+			case "close" -> Conversations.leaves(player, speaker);
 			case "tell" -> {
 				Component asked = WorkTalk.greeting(player, speaker, f, offers(level, player, f));
 				main(player, speaker, f, TalkAsk.answer(asked));
@@ -1906,7 +1908,7 @@ public final class Careers {
 		actions.add("back");
 		options.add(Component.translatable("talk.jaymoskingdoms.work.back"));
 		enabled.add(true);
-		send(player, speaker, Component.translatable("talk.jaymoskingdoms.work.mine_words", orders(c, f.id())), actions, options, enabled);
+		send(player, speaker, Component.translatable(WorkTalk.counted("talk.jaymoskingdoms.work.mine_words", orders(c, f.id())), orders(c, f.id())), actions, options, enabled);
 	}
 
 	/** How many orders {@code c} has open with {@code faction}. */

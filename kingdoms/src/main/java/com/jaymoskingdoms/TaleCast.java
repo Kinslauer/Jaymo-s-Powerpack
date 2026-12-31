@@ -442,7 +442,9 @@ final class TaleCast {
 	}
 
 	private static @Nullable Mob setOut(ServerLevel level, ServerPlayer player, Tales.Run run, String role, JsonObject body, BlockPos ground) {
-		BlockPos at = Construction.standable(level, ground.offset(level.getRandom().nextInt(5) - 2, 0, level.getRandom().nextInt(5) - 2), 3);
+		// (or just where the tale says: up in a loft, at a window)
+		BlockPos at = Tale.flag(body, "exact") ? ground
+			: Construction.standable(level, ground.offset(level.getRandom().nextInt(5) - 2, 0, level.getRandom().nextInt(5) - 2), 3);
 		String character = Tale.string(body, "character", "");
 		// (someone met again elsewhere, as another role: "same_as" the role they were, under the name they had)
 		String as = Tale.string(body, "same_as", "");
@@ -471,6 +473,12 @@ final class TaleCast {
 		return mob;
 	}
 
+	/** Whether one of the cast is gone for good ({@code "gone"}, a condition: lost in a night's watch). */
+	private static boolean gone(ServerPlayer player, Tales.Run run, JsonObject body) {
+		String when = Tale.string(body, "gone", "");
+		return !when.isEmpty() && Tales.holds(player, run, when);
+	}
+
 	/**
 	 * ({@link Tales}, each second, for a run's open step) The tale's people whose places {@code player} has come near are
 	 * set out; the one the step is about is there (again, if they went missing); and a fight's turns are taken: it
@@ -494,8 +502,8 @@ final class TaleCast {
 			if (!e.getKey().equals(who) && (Tale.flag(body, "late") && !with.contains(e.getKey()) || !only.isEmpty() && !Tales.holds(player, run, only))) {
 				continue;
 			}
-			// (someone who keeps hours isn't there outside them)
-			if (!hours(player, run, body)) {
+			// (someone who keeps hours isn't there outside them, nor someone who's gone for good)
+			if (!hours(player, run, body) || gone(player, run, body)) {
 				continue;
 			}
 			// (a captive or a criminal is set out by their kidnapping job, bound or armed at its camp: QuestJobs)
@@ -519,6 +527,15 @@ final class TaleCast {
 			Mob there = find(level, e.getValue());
 			JsonObject theirs = tale.role(e.getKey());
 			if (there == null || theirs == null) {
+				continue;
+			}
+			if (Staging.held(there)) {
+				// (on for a night's watch: where they are and what they do is its own)
+				continue;
+			}
+			if (gone(player, run, theirs)) {
+				// (lost to the tale: nobody finds them at their place any more)
+				McaCompat.vanish(there);
 				continue;
 			}
 			if (there.distanceToSqr(player) <= TaleWays.MEET_RANGE * TaleWays.MEET_RANGE && !away(there) && !run.vars.containsKey(TaleWays.MET + e.getKey())) {
@@ -590,7 +607,7 @@ final class TaleCast {
 		}
 		Mob mob = find(level, run.cast.get(who));
 		if (mob == null) {
-			if (!hours(player, run, body)) {
+			if (!hours(player, run, body) || gone(player, run, body)) {
 				return;
 			}
 			// (gone missing: killed while nobody was by, or lost with their chunk. They're there again when the player is.)
@@ -837,7 +854,7 @@ final class TaleCast {
 	}
 
 	/** Back out again: seen and heard, and with the AI they had before they went in. */
-	private static void back(Mob mob) {
+	static void back(Mob mob) {
 		boolean wasAway = away(mob);
 		mob.removeTag(AWAY_TAG);
 		mob.removeTag(GOING_TAG);

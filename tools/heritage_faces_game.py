@@ -453,6 +453,9 @@ MATS = {
     "iscale": scales(hexc(0xA8C8DC), hexc(0x5A7A90), hexc(0xF0FAFF)),
     "sscale": scales(hexc(0x6A68C0), hexc(0x34327A), hexc(0xB0B0F0)),
     "vscale": scales(hexc(0x6E9038), hexc(0x3A5418), hexc(0xB8E070)),
+    "rime_tip": crystal(hexc(0x80C9E8), hexc(0xECFFFF)),
+    "storm_tip": crystal(hexc(0x8272DE), hexc(0xDAD5FF), lit=hexc(0xC4C2FF)),
+    "acid_tip": crystal(hexc(0x9EBE38), hexc(0xDCFA87)),
     "horn": rock(hexc(0x4A4038), hexc(0x221C18), hexc(0x8A7A68)),
     "ghorn": metal(hexc(0xB89040), hexc(0x6A4A1A), hexc(0xF0D890)),
     "deep": rock(hexc(0x4E5A5A), hexc(0x222A2A), hexc(0x7E8C8A)),
@@ -780,9 +783,40 @@ def endborn(shape, m="end", nub="chorus", grown=False):
 
 def dragonblood(m, hm):
     def make(shape):
-        bx = horns(hm, 100 + shape * 7)
-        bx += [H(-4.2, -5.6, -4.8, 8, 1, 1, m, 1), H(-0.5, -4.4, -4.9, 1, 3, 1, m, 2)]
-        bx += pair(-4.8, -3.0, -4.6, 2, 1, 2, m, 3) + pair(-4.8, -2.0, -3.2, 1, 1, 3, m, 4)
+        # A keystone between the eyes, stepped brows and cheek guards leave the eye rows open.
+        bx = [H(-1, -6.5, -5.1, 2, 2, 2, m, 1), H(-0.5, -4.7, -5.3, 1, 2, 2, m, 2)]
+        bx += pair(-3, -0.5, -1, 3, 1, 2, m, 3, piv=(-0.8, -5.55, -3.85), rot=(0, 0, 16))
+        bx += pair(-4.5, -2.9, -4.7, 2, 1, 3, m, 4)
+        bx += pair(-4.7, -2.3, -2.1, 1, 2, 4, m, 5)
+        bx += pair(-4.6, -8.4, -3.3, 2, 3, 3, m, 6)
+        if m == "gscale":
+            # The hoard forms a crown, gilded tines flanking a central peak.
+            bx += pair(-4.9, -10.2, -2.8, 2, 2, 3, hm, 7)
+            bx += pair(-4.8, -11.9, -2.5, 1, 2, 2, "gold", 8)
+            bx += pair(-2.7, -9.6, -4.3, 1, 2, 2, hm, 9)
+            bx += [H(-1, -9.2, -4.6, 2, 3, 2, hm, 10), H(-0.5, -10.9, -4.4, 1, 2, 1, "gold", 11)]
+        elif m == "iscale":
+            # A fan of long ice shards with short secondary tines.
+            bx += pair(-1, -3.6, -1, 2, 4, 2, m, 7, piv=(-3.6, -8, -1.6), rot=(-28, 0, -24))
+            bx += pair(-0.5, -5.3, -0.5, 1, 2, 1, "rime_tip", 8, piv=(-3.6, -8, -1.6), rot=(-28, 0, -24))
+            bx += pair(-0.5, -3.6, -0.5, 1, 4, 1, "rime_tip", 9, piv=(-3.9, -7, -0.9), rot=(-61, 0, -46))
+        elif m == "sscale":
+            # Lightning forks. Only the outer tips spark in thunder.
+            bx += pair(-6.2, -9.7, -2.5, 3, 2, 2, hm, 7)
+            bx += pair(-6, -11.4, -1.9, 1, 2, 2, m, 8)
+            bx += pair(-7.3, -11.9, -0.5, 2, 1, 3, "storm_tip", 9)
+            bx += pair(-7.6, -9.2, -1.1, 2, 1, 2, "storm_tip", 10)
+        elif m == "vscale":
+            # Low swept horns and paired acid-stained fangs below the cheeks.
+            bx += pair(-5.1, -8.8, -0.7, 2, 2, 4, hm, 7)
+            bx += pair(-5, -8.3, 3, 1, 1, 3, "acid_tip", 8)
+            bx += pair(-5.9, -6.7, -1.2, 2, 2, 3, m, 9)
+            bx += pair(-3.8, -2.4, -5.2, 1, 2, 1, "acid_tip", 10)
+        else:
+            # Fire blood. A heavy backward sweep curves up to a charcoal point.
+            bx += pair(-5, -9.4, -1.5, 2, 2, 4, hm, 7)
+            bx += pair(-5.4, -10.6, 1.8, 2, 2, 3, hm, 8)
+            bx += pair(-5.2, -12.1, 4.1, 1, 2, 2, hm, 9)
         return bx
     return make
 

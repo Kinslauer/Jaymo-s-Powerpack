@@ -15,6 +15,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
@@ -190,6 +191,10 @@ public final class GlowCreatures {
 	public static boolean nearGiant(LevelAccessor level, BlockPos pos, RandomSource random) {
 		for (int i = 0; i < GIANT_PROBES; i++) {
 			BlockPos probe = pos.offset(random.nextInt(GIANT_REACH * 2 + 1) - GIANT_REACH, random.nextInt(18) + 1, random.nextInt(GIANT_REACH * 2 + 1) - GIANT_REACH);
+			// while land is being made only its own part may be read: the land beside it may not be there yet
+			if (level instanceof WorldGenRegion region && !region.isWithinWriteZone(probe)) {
+				continue;
+			}
 			if (GlowWoods.isCapOrGill(level.getBlockState(probe))) {
 				return true;
 			}

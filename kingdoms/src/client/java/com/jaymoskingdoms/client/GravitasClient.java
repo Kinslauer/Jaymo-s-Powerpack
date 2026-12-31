@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.client;
 
+import com.jaymoskingdoms.OpalineFlight;
 import com.jaymoskingdoms.Gravitas;
 import com.jaymoskingdoms.GravitasPlayers;
 import com.jaymoskingdoms.HeritagePaths;
@@ -70,7 +71,7 @@ public final class GravitasClient {
 	/** Whether {@code player} can launch off the ground now, and fly from it. Called by Powers (reflection). */
 	public static boolean canTakeOff(Player player) {
 		Valor.Data valor = Valor.of(player);
-		return GravitasPlayers.mayTakeOff(player) && !GravitasPlayers.flying(player) && !(valor != null && ValorWings.canFly(valor))
+		return GravitasPlayers.mayTakeOff(player) && !GravitasPlayers.flying(player) && !OpalineFlight.mature(player) && !(valor != null && ValorWings.canFly(valor))
 			&& ClientPlayNetworking.canSend(SolmeriFlight.Takeoff.TYPE);
 	}
 
@@ -104,7 +105,7 @@ public final class GravitasClient {
 		if (launched && (since < 0 || flying || player.isPassenger() || since > LAUNCH_LEAVES && (player.onGround() || player.isInWater()))) {
 			launched = false;
 		}
-		if (jump && !jumpWas && minecraft.gui.screen() == null && !(valor != null && ValorWings.canFly(valor))) {
+		if (jump && !jumpWas && minecraft.gui.screen() == null && !OpalineFlight.mature(player) && !(valor != null && ValorWings.canFly(valor))) {
 			if (!player.getAbilities().mayfly && !player.isPassenger() && (launched || player.tickCount - lastTap <= DOUBLE_TAP)) {
 				if ((flying || !player.onGround()) && ClientPlayNetworking.canSend(GravitasPlayers.Fly.TYPE)) {
 					fly(player, flying);
@@ -119,7 +120,7 @@ public final class GravitasClient {
 		asked &= jump;
 		if (!flying && !asked && jumpHeld >= CATCHES && player.fallDistance >= FALLING && player.getDeltaMovement().y <= -FALLING_AT && !player.onGround()
 			&& !player.isInWater() && !player.isPassenger() && !player.isFallFlying() && !player.getAbilities().mayfly && minecraft.gui.screen() == null
-			&& !(valor != null && ValorWings.canFly(valor)) && ClientPlayNetworking.canSend(GravitasPlayers.Fly.TYPE)) {
+			&& !OpalineFlight.mature(player) && !(valor != null && ValorWings.canFly(valor)) && ClientPlayNetworking.canSend(GravitasPlayers.Fly.TYPE)) {
 			fly(player, false);
 		}
 		boolean rising = WaterTakeOff.rising(player);

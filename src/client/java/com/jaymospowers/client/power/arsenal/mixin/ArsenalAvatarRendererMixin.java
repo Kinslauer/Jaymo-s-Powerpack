@@ -20,7 +20,8 @@ abstract class ArsenalAvatarRendererMixin {
 	@ModifyVariable(method = "renderHand", at = @At("HEAD"), argsOnly = true)
 	private Identifier jaymospowers$riftHand(Identifier skin) {
 		var player = Minecraft.getInstance().player;
-		return player != null && Riftstrider.active(player) ? RiftstriderLayer.SKIN : skin;
+		return player != null && Riftstrider.active(player)
+			? com.jaymospowers.client.power.arsenal.SovereignModel.hand(player, RiftstriderLayer.SKIN) : skin;
 	}
 
 	@Inject(

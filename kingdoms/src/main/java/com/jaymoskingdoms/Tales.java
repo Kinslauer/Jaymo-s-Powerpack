@@ -649,6 +649,12 @@ public final class Tales {
 		Long known = run.places.get(key);
 		BlockPos home = BlockPos.of(run.home);
 		JsonObject p = tale.place(key);
+		if (p != null && Tale.string(p, "at", "").equals("steading")) {
+			// (the Marlows' house and their well, put up the first time it's asked for; read off its layout even in a tale begun
+			// when it was only a spot on open ground)
+			Steading.Farm farm = Steading.wanted(level, home);
+			return farm == null ? home : Steading.mark(farm, Tale.string(p, "mark", "yard"));
+		}
 		if (known != null) {
 			BlockPos was = BlockPos.of(known);
 			if (!strayed(level.getServer(), p, home, was)) {
@@ -829,6 +835,9 @@ public final class Tales {
 		if (p != null && Tale.string(p, "at", "").equals("hay")) {
 			return HayYard.of(level, BlockPos.of(run.home)) != null ? at : null;
 		}
+		if (p != null && Tale.string(p, "at", "").equals("steading")) {
+			return Steading.of(level, BlockPos.of(run.home)) != null ? at : null;
+		}
 		String kind = p == null ? "near" : Tale.string(p, "at", "near");
 		BlockPos stand;
 		if (kind.equals("home") || kind.equals("town") || kind.equals("other_town") || kind.equals("tavern")) {
@@ -852,6 +861,12 @@ public final class Tales {
 			if (stand == null) {
 				stand = Construction.standable(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at), 6);
 			}
+		}
+		String built = p == null ? "" : Tale.string(p, "built", "");
+		if (!built.isEmpty()) {
+			// (the house or the wood it's called after, put there now)
+			BlockPos beside = TaleGrounds.lay(level, stand, built);
+			stand = beside != null ? beside : stand;
 		}
 		run.places.put(key, stand.asLong());
 		run.places.put("~" + key, 1L);
@@ -3260,6 +3275,12 @@ public final class Tales {
 					lies = e;
 				}
 			}
+			String spot = Tale.string(clue, "spot", "");
+			BlockPos exact = spot.isEmpty() ? null : place(level, run, tale, spot);
+			if (exact != null && !Steading.bare(level, exact)) {
+				// (under a stone nobody has lifted yet)
+				continue;
+			}
 			if (lies == null) {
 				// (something keeps taking it: after a few it's counted as seen, so nothing is farmed and nobody is stuck)
 				int laid = parse(run.scratch.getOrDefault("laid" + i, "0"), 0);
@@ -3280,8 +3301,7 @@ public final class Tales {
 				stack.set(DataComponents.MAX_STACK_SIZE, 1);
 				// (on a written start's mark, just where its maker put it)
 				// (a clue with a "spot" lies at that place of the tale's)
-				String spot = Tale.string(clue, "spot", "");
-				BlockPos at = !spot.isEmpty() ? place(level, run, tale, spot) : written(tale, key) ? site : Construction.standable(level, site.offset(level.getRandom().nextInt(CLUE_SPREAD * 2 + 1) - CLUE_SPREAD, 0,
+				BlockPos at = exact != null ? exact : written(tale, key) ? site : Construction.standable(level, site.offset(level.getRandom().nextInt(CLUE_SPREAD * 2 + 1) - CLUE_SPREAD, 0,
 					level.getRandom().nextInt(CLUE_SPREAD * 2 + 1) - CLUE_SPREAD), 3);
 				lies = new ItemEntity(level, at.getX() + 0.5, at.getY() + 0.2, at.getZ() + 0.5, stack, 0.0, 0.0, 0.0);
 				lies.setUnlimitedLifetime();

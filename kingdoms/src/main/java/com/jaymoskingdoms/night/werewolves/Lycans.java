@@ -216,13 +216,13 @@ public final class Lycans {
 	private static final int[] PLAIN_CLOTHES = {0xB8A27A, 0x7A6A55, 0x5A6A7A, 0x8A5A4A, 0x9A9A8A, 0x4A5A3A};
 
 	/** (0.7.1) How {@code who}'s beast wears its coat and what's left of their clothes: fixed by who they are. */
-	static int look(Entity who) {
+	public static int look(Entity who) {
 		long bits = who.getUUID().getLeastSignificantBits() ^ who.getUUID().getMostSignificantBits() >>> 7;
 		return 1 + (int) Math.floorMod(bits, (long) Werewolf.WEARS * Werewolf.RAG_SETS);
 	}
 
 	/** (0.7.1) The colour of the clothes {@code who} wore when they changed. */
-	static int clothes(Entity who) {
+	public static int clothes(Entity who) {
 		if (who instanceof net.minecraft.world.entity.player.Player p && ClothesColour.of(p) != null) {
 			// (0.7.332) a player's own MCA clothes, as their client reads them: the rags and the torn cloth match what they wore
 			return ClothesColour.of(p);
@@ -452,7 +452,7 @@ public final class Lycans {
 	}
 
 	/** {@code who}'s beast, changing in, where they stand (not yet in the world). */
-	static @Nullable Werewolf beast(ServerLevel level, LivingEntity who, Curse curse) {
+	public static @Nullable Werewolf beast(ServerLevel level, LivingEntity who, Curse curse) {
 		Werewolf w = Monsters.WEREWOLF.create(level, EntitySpawnReason.TRIGGERED);
 		if (w == null) {
 			return null;
@@ -479,7 +479,7 @@ public final class Lycans {
 	}
 
 	/** The beast's bursting out: smoke, blood, a crack. */
-	static void tearFx(ServerLevel level, LivingEntity mob) {
+	public static void tearFx(ServerLevel level, LivingEntity mob) {
 		level.sendParticles(ParticleTypes.LARGE_SMOKE, mob.getX(), mob.getY(0.5), mob.getZ(), 20, 0.4, 0.6, 0.4, 0.03);
 		level.sendParticles(PowersCompat.blood(0x8A0303, 2.0F), mob.getX(), mob.getY(0.6), mob.getZ(),
 			16, 0.3, 0.4, 0.3, 0.1);
@@ -487,7 +487,7 @@ public final class Lycans {
 	}
 
 	/** The beast changing on: shaking, swelling, growling. */
-	static void changingIn(ServerLevel level, Werewolf w, int left) {
+	public static void changingIn(ServerLevel level, Werewolf w, int left) {
 		RandomSource random = level.getRandom();
 		WorldSounds.cracking(level, w, 5, 9, 1.0F - left / (float)Werewolf.CURSE_IN_TICKS);
 		if (left == Werewolf.CURSE_IN_TICKS / 2) {

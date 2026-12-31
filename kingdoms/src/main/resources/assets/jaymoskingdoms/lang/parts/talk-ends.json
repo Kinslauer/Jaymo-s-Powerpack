@@ -1,0 +1,13 @@
+{
+  "talkwheel.jaymoskingdoms.jaymoskingdoms_work.patrol.v.0": "What's the job?",
+  "talkwheel.jaymoskingdoms.jaymoskingdoms_work.patrol.v.1": "Talk me through the job.",
+  "talkwheel.jaymoskingdoms.jaymoskingdoms_work.patrol.v.2": "What's the Patrol got you on today?",
+  "talkwheel.jaymoskingdoms.jaymoskingdoms_work.theirs.v.0": "What is it you do?",
+  "talkwheel.jaymoskingdoms.jaymoskingdoms_work.theirs.v.1": "I wanted to ask about your work.",
+  "talkwheel.jaymoskingdoms.jaymoskingdoms_work.theirs.v.2": "Is there anything you need done?",
+  "talk.jaymoskingdoms.work.ctx.guard_watch_day": "%s. Rest while it's light. Come dark it's the same as ever: walk the streets, and put down whatever comes over the wall.",
+  "talk.jaymoskingdoms.work.ctx.posted_none": "%s. All your orders are filled, for now. What do you need?",
+  "talk.jaymoskingdoms.work.ctx.posted_one": "Back to it, %s? There's one order of yours still open.",
+  "talk.jaymoskingdoms.work.mine_words_none": "What is it? You've nothing open with us.",
+  "talk.jaymoskingdoms.work.mine_words_one": "What is it? You've one order open with us."
+}

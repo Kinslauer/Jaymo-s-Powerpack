@@ -254,7 +254,7 @@ public class WorldgenProvider {
     configureGeode(context, configuredSkyGeode, skyGeode, Blocks.CALCITE, Blocks.MOSSY_COBBLESTONE, TinkerWorld.steelCluster,
                    new GeodeLayerSettings(1.7D, 2.2D, 3.2D, 4.2D), new GeodeCrackSettings(0.95D, 2.0D, 2), UniformInt.of(4, 7), UniformInt.of(3, 4), UniformInt.of(1, 2), 16, 1);
     configureGeode(context, configuredIchorGeode, ichorGeode, Blocks.CALCITE, Blocks.NETHERRACK, TinkerWorld.cobaltCluster,
-                   new GeodeLayerSettings(1.7D, 2.2D, 3.2D, 4.2D), new GeodeCrackSettings(0.75D, 2.0D, 2), UniformInt.of(4, 6), UniformInt.of(3, 4), UniformInt.of(1, 2), 24, 2);
+                   new GeodeLayerSettings(1.7D, 2.2D, 3.2D, 4.2D), new GeodeCrackSettings(0.75D, 2.0D, 2), UniformInt.of(4, 6), UniformInt.of(3, 4), UniformInt.of(1, 2), 16, 2);
     configureGeode(context, configuredEnderGeode, enderGeode, Blocks.CALCITE, Blocks.END_STONE, TinkerWorld.knightmetalCluster,
                    new GeodeLayerSettings(1.7D, 2.2D, 3.2D, 5.2D), new GeodeCrackSettings(0.45, 1.0D, 2), UniformInt.of(4, 10), UniformInt.of(3, 4), UniformInt.of(1, 2), 16, 10000);
   }

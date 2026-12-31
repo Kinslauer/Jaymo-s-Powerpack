@@ -30,6 +30,7 @@ import net.minecraft.world.entity.player.PlayerSkin;
 
 /** Four staggered tears in space on each shoulder, hinged to the torso through flight and landing. */
 public final class RiftstriderLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
+	static final float WIDTH = 0.72F, DEPTH = 0.78F, ARM_LENGTH = 1.12F, ARM_INSET = 0.4F;
 	public static final Identifier SKIN = JaymosPowers.id("textures/entity/riftstrider.png");
 	private static final Identifier WINGS = JaymosPowers.id("textures/entity/riftstrider_wings.png");
 	private static final PlayerSkin BODY = PlayerSkin.insecure(new ClientAsset.ResourceTexture(SKIN, SKIN), null, null, PlayerModelType.WIDE);
@@ -70,7 +71,7 @@ public final class RiftstriderLayer extends RenderLayer<AvatarRenderState, Playe
 		if (!(entity instanceof Player player) || !Riftstrider.active(player) || state.isSpectator) {
 			return;
 		}
-		state.skin = BODY;
+		state.skin = SovereignModel.extract(player, state, BODY);
 		state.showCape = false;
 		Motion motion = MOTION.computeIfAbsent(player, ignored -> new Motion());
 		float dt = Mth.clamp(state.ageInTicks - motion.last, 0, 10);
@@ -81,11 +82,11 @@ public final class RiftstriderLayer extends RenderLayer<AvatarRenderState, Playe
 
 	public static void shape(Object model, Object state) {
 		if (model instanceof PlayerModel body && state instanceof AvatarRenderState avatar && avatar.getData(OPEN) != null) {
-			body.leftArm.xScale = body.rightArm.xScale = body.leftLeg.xScale = body.rightLeg.xScale = 0.72F;
-			body.leftArm.zScale = body.rightArm.zScale = body.leftLeg.zScale = body.rightLeg.zScale = 0.78F;
-			body.leftArm.yScale = body.rightArm.yScale = 1.12F;
-			body.leftArm.x -= 0.4F;
-			body.rightArm.x += 0.4F;
+			body.leftArm.xScale = body.rightArm.xScale = body.leftLeg.xScale = body.rightLeg.xScale = WIDTH;
+			body.leftArm.zScale = body.rightArm.zScale = body.leftLeg.zScale = body.rightLeg.zScale = DEPTH;
+			body.leftArm.yScale = body.rightArm.yScale = ARM_LENGTH;
+			body.leftArm.x -= ARM_INSET;
+			body.rightArm.x += ARM_INSET;
 		}
 	}
 
@@ -96,6 +97,7 @@ public final class RiftstriderLayer extends RenderLayer<AvatarRenderState, Playe
 			return;
 		}
 		PlayerModel parent = getParentModel();
+		if (SovereignModel.submit(parent, pose, collector, state, open)) return;
 		pose.pushPose();
 		parent.root().translateAndRotate(pose);
 		parent.body.translateAndRotate(pose);

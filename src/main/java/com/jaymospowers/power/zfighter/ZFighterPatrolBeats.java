@@ -559,7 +559,12 @@ public final class ZFighterPatrolBeats {
 		if (back != null) {
 			options.add(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back));
 		}
-		ZFighterNpcs.ask(player, man, Component.translatable(key("patrol.jaymospowers.partner." + nature + ".word", LINES, man)), options);
+		ZFighterNpcs.ask(player, man, partnerGreets(player, man), options);
+	}
+
+	/** What {@code officer}'s partner says as they turn to him, by his nature. */
+	static Component partnerGreets(ServerPlayer officer, LivingEntity man) {
+		return Component.translatable(key("patrol.jaymospowers.partner." + nature(officer) + ".word", LINES, man));
 	}
 
 	/** The argument: "My way" turns him against his nature for the day, "Your way" lets him be. */
