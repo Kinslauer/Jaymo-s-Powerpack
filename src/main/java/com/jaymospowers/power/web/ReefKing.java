@@ -891,6 +891,14 @@ public final class ReefKing {
 		level.sendParticles(MagicFx.wisp(0xFFE070, 1.0F), king.getX(), king.getEyeY() + 0.5, king.getZ(), 12, 0.5, 0.2, 0.5, 0.05);
 	}
 
+	/** The black cut of a woken Living Blade has gone through him: his plate splits. */
+	static void split(ServerLevel level, Mob king) {
+		Fight fight = FIGHTS.get(king);
+		if (fight != null) {
+			crack(level, king, fight);
+		}
+	}
+
 	/** The anti's pale wash reached it: it reels (it can't be torn out of a body it has worn this long). */
 	static void washed(ServerLevel level, Mob king) {
 		stagger(level, king, null);

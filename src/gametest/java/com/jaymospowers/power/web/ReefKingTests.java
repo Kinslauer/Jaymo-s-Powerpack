@@ -81,6 +81,47 @@ public final class ReefKingTests {
 		helper.succeed();
 	}
 
+	@GameTest
+	public void theBladeWakesOnlyAtHalfAHeart(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		final FakePlayer player = FakePlayer.get(level, new GameProfile(UUID.randomUUID(), "blade"));
+		player.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(3, 2, 3))));
+		final net.minecraft.world.item.ItemStack blade = new net.minecraft.world.item.ItemStack(ReefWorld.LIVING_BLADE);
+		player.setHealth(4.0F);
+		LivingBlade.drinks(player, blade);
+		check(helper, player.getHealth() < 4.0F && !blade.getOrDefault(LivingBlade.AWAKE, false), "it should drink, and sleep on: %s", player.getHealth());
+		for (int i = 0; i < 4; i++) {
+			LivingBlade.drinks(player, blade);
+		}
+		check(helper, player.isAlive() && player.getHealth() >= LivingBlade.LEAVES, "it should never take the last of it: %s", player.getHealth());
+		check(helper, blade.getOrDefault(LivingBlade.AWAKE, false), "and then it should be awake");
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 100)
+	public void lightningBringsADrakeDown(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		final Vec3 at = Vec3.atCenterOf(helper.absolutePos(new BlockPos(3, 20, 3)));
+		final ReefDrake drake = ReefWorld.DRAKE.create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+		check(helper, drake != null, "there should be a drake");
+		drake.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
+		drake.setPersistenceRequired();
+		level.addFreshEntity(drake);
+		for (int i = 0; i < ReefDrake.SHOCKS; i++) {
+			final int shock = i;
+			helper.runAfterDelay(5 + i * 12, () -> {
+				check(helper, drake.state() != ReefDrake.CRASH, "it should keep flying till the last of them (%s)", shock);
+				drake.damageCooldownTime = 0;
+				drake.hurtServer(level, level.damageSources().lightningBolt(), 1.0F);
+			});
+		}
+		helper.runAfterDelay(8 + ReefDrake.SHOCKS * 12, () -> {
+			check(helper, drake.state() == ReefDrake.CRASH, "and then its wings should lock");
+			drake.discard();
+			helper.succeed();
+		});
+	}
+
 	/** (By itself: he takes whichever great drake is about, and there's another in ReefLifeTests.) */
 	@GameTest(environment = "jaymospowers-test:one_great_drake", maxTicks = 200)
 	public void heRidesTheGreatDrakeAndComesOffIt(final GameTestHelper helper) {

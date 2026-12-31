@@ -35,6 +35,9 @@ public final class Hold {
 	private static final float TURNED = 30.0F;
 	private static final int STAR = 10;
 
+	/** Told of every blow a player held to the full and let go. */
+	public static final java.util.List<java.util.function.Consumer<ServerPlayer>> FULLY = new java.util.ArrayList<>();
+
 	private Hold() {
 	}
 
@@ -93,6 +96,11 @@ public final class Hold {
 				swing.down = false;
 			}
 			swing.letGo(held);
+			if (held >= FULL && swing.owner instanceof ServerPlayer player) {
+				for (java.util.function.Consumer<ServerPlayer> told : FULLY) {
+					told.accept(player);
+				}
+			}
 			return false;
 		}
 		if (!swing.down || swing.waited || swing.guardKick || !FightModules.CHARGE || !(swing.owner instanceof ServerPlayer)) {

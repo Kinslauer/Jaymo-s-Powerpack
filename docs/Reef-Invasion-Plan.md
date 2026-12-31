@@ -21,3 +21,5 @@ His note on the star's host: "this can give a non solmeri their power and gravit
 4. **Everyone you free weakens him** (`Taken#LOOSED`): 1.5% off his health each, 30% at most, for his next fight. A bell (three a ring) or lightning frees them with no
    beating. For a day they still hear him, and left alone may be his again (`Taken#hears`).
 5. **Pull your symbiote back** (`KingTug`): after he tears it off you it hangs between you; blows and backing away pull it your way.
+6. **Wake the Living Blade** (`LivingBlade#drinks`, `#cut`): held up, it drinks down to half a heart; awake, a blow held to the full (`fight/Hold#FULLY`) throws a cut.
+7. **Ride a drake into a wall** (`DrakeReins`, `ReefDrake#REINED`): a web slinger landing on its back steers it. Lightning, four shocks close together, locks its wings.
