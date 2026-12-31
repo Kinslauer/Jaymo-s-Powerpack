@@ -828,7 +828,7 @@
         "who": "husband",
         "days": [3, 6],
         "as": "thanks",
-        "say": "She's in the kitchen. She's shouting at Ebba about the bread. I stood in the yard and listened to it for an hour. This is from the back pasture. It's all I have that's worth the carrying.",
+        "say": "She's in the kitchen. She's shouting at {daughter.first} about the bread. I stood in the yard and listened to it for an hour. This is from the back pasture. It's all I have that's worth the carrying.",
         "gift": ["minecraft:mutton*4", "minecraft:white_wool*6"]
       },
       "later": [
@@ -848,7 +848,7 @@
             "from": "{wife}",
             "lines": [
               "The moon was full last night and I slept through it, in a bed, with a child's foot in my back.",
-              "They caught the pack that killed Dickon, up on the scar. Nine of them. Godwin Pell brought me the news himself and could not look at me.",
+              "They caught the pack that killed Dickon, up on the scar. Nine of them. {hunter} brought me the news himself and could not look at me.",
               "Wilkin bites. I am told it is his teeth, and nothing else."
             ]
           }
@@ -905,7 +905,7 @@
             "lines": [
               "She will not come in, and I have stopped asking her to.",
               "But the fox has not been near the hens since the first frost, and twice now I have found the ewes gathered in before a storm, with nobody near them.",
-              "Ebba leaves a loaf on the stump. It is not burned. Some of them are not burned."
+              "{daughter.first} leaves a loaf on the stump. It is not burned. Some of them are not burned."
             ]
           }
         }
