@@ -103,6 +103,8 @@ public final class AirFight {
 	public static final int HANG_TICKS = 10;
 	/** Ticks after a launch or juggle before the apex hang may begin. */
 	static final int HANG_DELAY = 3;
+	/** The share of its speed along the ground a hauled foe keeps as it arrives. */
+	static final double HAUL_STOP = 0.15;
 	public static final double HOLD_REACH = 4.5, HOLD_FALL = 0.08;
 
 	/** Plunge hang ticks, dive speed range (blocks/tick), capture cone, shockwave radius, per-juggle bonus, max duration. */
@@ -145,9 +147,9 @@ public final class AirFight {
 	}
 
 	private static final class LaunchTrack {
-		final UUID attacker;
+		UUID attacker;
 		long startTick;
-		final boolean risingFollow;
+		boolean risingFollow;
 		/** Ticks after {@link #startTick} before the apex hang may begin. */
 		int hangDelay;
 		int juggles;
@@ -164,8 +166,17 @@ public final class AirFight {
 			this.hangDelay = Math.max(HANG_DELAY, hangDelay);
 		}
 
+		/** Whether it is being hauled to a spot, where the hang should stop it. */
+		boolean hauled() {
+			return hangDelay > HANG_DELAY;
+		}
+
 		/** A hit, shot or step takes over from whatever launched it: the clock starts again, with no haul left to wait for. */
-		void restart(long now) {
+		void restart(UUID by, long now) {
+			if (!attacker.equals(by)) {
+				attacker = by;
+				risingFollow = false;
+			}
 			startTick = now;
 			hangDelay = HANG_DELAY;
 		}
@@ -437,7 +448,7 @@ public final class AirFight {
 			track.juggles++;
 			track.hangUntil = 0;
 			if (swing.owner.level() instanceof ServerLevel level) {
-				track.restart(level.getGameTime());
+				track.restart(swing.owner.getUUID(), level.getGameTime());
 			}
 		}
 		if (FightModules.enemyStepOn()) {
@@ -505,7 +516,7 @@ public final class AirFight {
 			LAUNCHED.put(foe, track);
 		} else {
 			track.juggles = 0;
-			track.restart(now);
+			track.restart(track.attacker, now);
 			track.hangUntil = 0;
 		}
 		foe.removeAttached(STEPPABLE);
@@ -547,7 +558,7 @@ public final class AirFight {
 				track = new LaunchTrack(player.getUUID(), now, false);
 				LAUNCHED.put(target, track);
 			} else {
-				track.restart(now);
+				track.restart(player.getUUID(), now);
 			}
 			track.hangUntil = now + HANG_TICKS;
 			if (FightModules.enemyStepOn()) {
@@ -716,8 +727,12 @@ public final class AirFight {
 			// Apex hang: hold the foe briefly near the top of a launch or juggle so follow-ups and Enemy Steps connect cleanly.
 			if (age >= track.hangDelay && !target.onGround()) {
 				Vec3 v = target.getDeltaMovement();
-				if (track.hangUntil == 0 && v.y <= 0.05) {
+				if (track.hangUntil == 0 && (track.hauled() || v.y <= 0.05)) {
 					track.hangUntil = now + HANG_TICKS;
+					if (track.hauled()) {
+						// (it's where it was hauled to: stopped there, not left to sail on past)
+						v = new Vec3(v.x * HAUL_STOP, Math.min(v.y, 0.1), v.z * HAUL_STOP);
+					}
 					if (attacker != null) {
 						target.setAttached(HANG_BY, attacker.getId());
 					}
@@ -780,11 +795,14 @@ public final class AirFight {
 
 	private static boolean takesLaunch(LivingEntity target) {
 		return target.isAlive() && !target.isSpectator() && target.getBbHeight() <= BIGGEST_LAUNCH
-			&& target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) < 1.0;
+			&& target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) < 1.0 && !KitchenCompat.heldLimp(target);
 	}
 
 	/** Launches or throws {@code target}, using Kitchen's ragdoll throw for mobs when available. */
 	private static boolean throwBody(LivingEntity target, Vec3 velocity, boolean slam) {
+		if (KitchenCompat.heldLimp(target)) {
+			return true; // (in somebody's hold: it stays with them)
+		}
 		if (target instanceof Mob mob) {
 			boolean limp = slam ? KitchenCompat.knockBackLimp(mob, velocity.x, velocity.y, velocity.z)
 				: KitchenCompat.throwLimp(mob, velocity.x, velocity.y, velocity.z);

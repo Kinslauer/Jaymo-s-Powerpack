@@ -181,7 +181,9 @@ public final class WebLead {
 		Vec3 to = player.position().add(flat.scale(AIR_HAUL_AHEAD)).add(0.0, AIR_HAUL_RISE, 0.0);
 		Vec3 d = to.subtract(target.position());
 		int ticks = Mth.clamp(Mth.ceil(d.length() / AIR_HAUL_SPEED), AIR_HAUL_MIN_TICKS, AIR_HAUL_MAX_TICKS);
-		double carry = (1.0 - Math.pow(0.91, ticks)) / (1.0 - 0.91);
+		// (a ragdoll loses far less speed to the air than a mob on its feet)
+		double keep = KitchenCompat.limpMob(target) ? 0.98 : 0.91;
+		double carry = (1.0 - Math.pow(keep, ticks)) / (1.0 - keep);
 		double vy = d.y / ticks + 0.08 * ticks * 0.5;
 		Vec3 vel = new Vec3(d.x / carry, vy, d.z / carry);
 		launch(target, vel);
@@ -214,6 +216,8 @@ public final class WebLead {
 		} else {
 			move(target, hold);
 		}
+		// (a hit in the middle of a haul ends it, so the hang needn't wait for its arrival)
+		com.jaymospowers.fight.AirFight.markLaunched(player, target);
 		target.resetFallDistance();
 		if (!player.onGround() && !player.isInWater()) {
 		}

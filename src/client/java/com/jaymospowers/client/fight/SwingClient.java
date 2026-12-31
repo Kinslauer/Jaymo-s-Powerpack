@@ -32,6 +32,9 @@ public final class SwingClient {
 
 	public static void init() {
 		if (!FightModules.SWINGS) {
+			// (Enemy Step works without swings, off a foe a power launched)
+			AirFightClient.init();
+			EnemyStepClient.init();
 			return;
 		}
 		SwingAnim.init();

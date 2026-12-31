@@ -1,0 +1,75 @@
+package com.jaymospowers.power.web;
+
+import com.jaymospowers.fight.AirFight;
+import com.mojang.authlib.GameProfile;
+import java.util.UUID;
+import net.fabricmc.fabric.api.entity.FakePlayer;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
+
+/** The web's mid-air pulls ({@link WebLead}) on mobs limp in Kitchen's ragdoll. */
+public final class WebHaulTests {
+	private static void check(final GameTestHelper helper, final boolean ok, final String what, final Object... args) {
+		if (!ok) {
+			throw helper.assertionException(what, args);
+		}
+	}
+
+	/** Hangs in the air where it's put (nothing ticks it), looking along +z. */
+	private static ServerPlayer slinger(final GameTestHelper helper, final Vec3 at) {
+		final UUID id = UUID.randomUUID();
+		final ServerPlayer player = FakePlayer.get(helper.getLevel(), new GameProfile(id, "web" + id.toString().substring(0, 8)));
+		player.setGameMode(GameType.SURVIVAL);
+		final Vec3 pos = helper.absoluteVec(at);
+		player.snapTo(pos.x, pos.y, pos.z, 0.0F, 0.0F);
+		player.setYHeadRot(0.0F);
+		player.setOnGround(false);
+		return player;
+	}
+
+	private static Zombie zombie(final GameTestHelper helper, final Vec3 at) {
+		final Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, at, EntitySpawnReason.MOB_SUMMONED);
+		zombie.setBaby(false);
+		return zombie;
+	}
+
+	@GameTest(maxTicks = 60)
+	public void aLimpFoeIsHauledToYouNotPastYou(final GameTestHelper helper) {
+		final ServerPlayer player = slinger(helper, new Vec3(4.5, 4.0, 0.5));
+		final Zombie target = zombie(helper, new Vec3(4.5, 4.0, 7.5));
+		check(helper, KitchenCompat.throwLimp(target, 0.0, 0.1, 0.0), "the foe goes limp");
+		final double began = target.getZ() - player.getZ();
+		check(helper, WebLead.yankToAir(player, target), "it can be yanked");
+		helper.runAfterDelay(14, () -> {
+			final double ahead = target.getZ() - player.getZ();
+			check(helper, ahead < began - 3.0, "it was hauled in: from %s to %s blocks ahead", began, ahead);
+			check(helper, ahead > 0.0, "it stopped in front of you: %s blocks ahead", ahead);
+			helper.succeed();
+		});
+	}
+
+	@GameTest
+	public void aHeldFoeStaysWithItsHolder(final GameTestHelper helper) {
+		final ServerPlayer player = slinger(helper, new Vec3(4.5, 2.0, 1.5));
+		final Zombie target = zombie(helper, new Vec3(4.5, 2.0, 5.0));
+		final Vec3 hands = target.position().add(0.0, 1.5, 0.0);
+		check(helper, KitchenCompat.gripLimp(target, false, hands, hands), "somebody takes hold of it");
+		check(helper, KitchenCompat.heldLimp(target), "it counts as held");
+		final Vec3 before = target.getDeltaMovement();
+		check(helper, !WebLead.yankUp(player, target) && !WebLead.yankToAir(player, target), "no yank takes it");
+		AirFight.launchFromHit(player, target);
+		check(helper, !Boolean.TRUE.equals(target.getAttached(AirFight.STEPPABLE)), "a launch leaves it be");
+		check(helper, target.getDeltaMovement().equals(before), "nothing moved it: %s, was %s", target.getDeltaMovement(), before);
+		KitchenCompat.letGoLimp(target);
+		check(helper, !KitchenCompat.heldLimp(target), "let go of, it's free");
+		check(helper, WebLead.yankUp(player, target) && target.getDeltaMovement().y > 0.3, "and flies when yanked: %s", target.getDeltaMovement());
+		check(helper, Boolean.TRUE.equals(target.getAttached(AirFight.STEPPABLE)), "and can be stepped off");
+		helper.succeed();
+	}
+}
