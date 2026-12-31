@@ -14,6 +14,7 @@ import com.jaymospowers.power.zfighter.hollow.Hollow;
 import com.jaymospowers.power.zfighter.others.OtherSun;
 import com.jaymospowers.power.zfighter.incursion.LostWorlds;
 import com.jaymospowers.power.zfighter.solmere.Solmere;
+import com.jaymospowers.power.zfighter.incursion.MoonDrift;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -401,8 +402,8 @@ public final class HighSkyClient {
 				}
 				// home's air and city lights over its picture, till its real land comes (then they're drawn after it, below)
 				if (!HomeMapClient.ready() && !WorldsBurst.apart()) {
-					far(buffer, pose, SpaceFlight.homeCentre(), SpaceFlight.HOME_RADIUS, null, camera, shells[HOME_SHELL], alpha, true, true);
-					cities(buffer, pose, seenTo(SpaceFlight.homeCentre(), SpaceFlight.HOME_RADIUS, camera), SpaceFlight.HOME_RADIUS, shells[HOME_SHELL] - 0.6F, spin, alpha);
+					far(buffer, pose, SpaceFlight.homeCentre(), SpaceFlight.homeRadius(), null, camera, shells[HOME_SHELL], alpha, true, true);
+					cities(buffer, pose, seenTo(SpaceFlight.homeCentre(), SpaceFlight.homeRadius(), camera), SpaceFlight.homeRadius(), shells[HOME_SHELL] - 0.6F, spin, alpha);
 				}
 				return;
 			}
@@ -473,7 +474,7 @@ public final class HighSkyClient {
 				// home's picture holds still (Andy: "only its city lights turn"), so flying up still comes out over where you left;
 				// once its real land has come it's drawn after the rest (below), its air and lights over it
 				if (!HomeMapClient.ready() && !WorldsBurst.apart()) {
-					far(buffer, pose, SpaceFlight.homeCentre(), SpaceFlight.HOME_RADIUS, HOME_CELL, camera, shells[HOME_SHELL], alpha, false, true);
+					far(buffer, pose, SpaceFlight.homeCentre(), SpaceFlight.homeRadius(), HOME_CELL, camera, shells[HOME_SHELL], alpha, false, true);
 				}
 			});
 			// the worlds falling on them
@@ -507,9 +508,9 @@ public final class HighSkyClient {
 				if (ownAlpha > 0) {
 					clouds(buffer, pose, camera, shells[HOME_SHELL] - 0.25F, ownAlpha, drift);
 				}
-				far(buffer, pose, SpaceFlight.homeCentre(), SpaceFlight.HOME_RADIUS, null, camera, shells[HOME_SHELL], alpha, true, true);
+				far(buffer, pose, SpaceFlight.homeCentre(), SpaceFlight.homeRadius(), null, camera, shells[HOME_SHELL], alpha, true, true);
 				// (Dege's picks) the lights stand on the real towns, lit when it's night at home
-				towns(buffer, pose, seenTo(SpaceFlight.homeCentre(), SpaceFlight.HOME_RADIUS, camera), SpaceFlight.HOME_RADIUS, shells[HOME_SHELL] - 0.6F, ownAlpha, Mth.clamp((0.1F - sunY) / 0.3F, 0.0F, 1.0F));
+				towns(buffer, pose, seenTo(SpaceFlight.homeCentre(), SpaceFlight.homeRadius(), camera), SpaceFlight.homeRadius(), shells[HOME_SHELL] - 0.6F, ownAlpha, Mth.clamp((0.1F - sunY) / 0.3F, 0.0F, 1.0F));
 			});
 		}
 		poseStack.popPose();
@@ -632,6 +633,9 @@ public final class HighSkyClient {
 		double ra = Math.toRadians(world[0]), dec = Math.toRadians(world[1]);
 		float x0 = (float) (Math.cos(dec) * Math.sin(ra)), y0 = (float) (Math.cos(dec) * Math.cos(ra)), z0 = (float) Math.sin(dec);
 		Vec3 way = new Vec3(x0 * c - y0 * s, x0 * s + y0 * c, z0);
+		if (index == ZFighterSpace.MOON && Minecraft.getInstance().level != null) {
+			way = MoonDrift.seen(Minecraft.getInstance().level, way.normalize());
+		}
 		float size = world[2] * 0.5F;
 		int light = 0xFFFFFF;
 		if (settled > 0.0) {
@@ -857,7 +861,7 @@ public final class HighSkyClient {
 		for (int i = 0; i < POD_WORLDS.length; i++) {
 			far[FAR_CELLS.length + i] = depth(SpaceFlight.centre(POD_WORLDS[i]), SpaceFlight.size(POD_WORLDS[i]), camera);
 		}
-		far[HOME_SHELL] = depth(SpaceFlight.homeCentre(), SpaceFlight.HOME_RADIUS, camera);
+		far[HOME_SHELL] = depth(SpaceFlight.homeCentre(), SpaceFlight.homeRadius(), camera);
 		FallingWorldClient.far(camera, far, FALLING_SHELL);
 		far[STAR_SHELL] = ParthenonSky.far(camera);
 		float[] shells = new float[SHELLS];
@@ -895,7 +899,7 @@ public final class HighSkyClient {
 
 	/** Home's disc ({@link #disc}), as wide as it may be now. */
 	private static Disc homeDisc(Vec3 camera, float at) {
-		return disc(SpaceFlight.homeCentre(), SpaceFlight.HOME_RADIUS, camera, at, homeMost);
+		return disc(SpaceFlight.homeCentre(), SpaceFlight.homeRadius(), camera, at, homeMost);
 	}
 
 	static Disc disc(Vec3 centre, double radius, Vec3 camera, float at) {
@@ -920,7 +924,7 @@ public final class HighSkyClient {
 	 * top seen from above, so the land lies the way flying up and coming down go; a piece of the underside is all deep ocean.
 	 */
 	private static void land(VertexConsumer buffer, PoseStack.Pose pose, Vec3 camera, float shell, int alpha) {
-		double radius = SpaceFlight.HOME_RADIUS;
+		double radius = SpaceFlight.homeRadius();
 		Disc disc = homeDisc(camera, shell);
 		Vec3 sun = homeSun();
 		int dark = night(disc.half());
@@ -1048,7 +1052,7 @@ public final class HighSkyClient {
 	 * cloudy as the noise over the part of the ball under it, and lit the same.
 	 */
 	private static void clouds(VertexConsumer buffer, PoseStack.Pose pose, Vec3 camera, float shell, int alpha, double time) {
-		double radius = SpaceFlight.HOME_RADIUS;
+		double radius = SpaceFlight.homeRadius();
 		Disc disc = homeDisc(camera, shell);
 		Vec3 sun = homeSun();
 		int dark = night(disc.half());

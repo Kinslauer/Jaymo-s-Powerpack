@@ -125,6 +125,7 @@ public final class Upfall {
 		Globe.forget();
 		Swept.forget();
 		Impact.forget();
+		Scorch.forget();
 	}
 
 	/** The pull on {@code level}, or null where there is none. */
@@ -185,6 +186,7 @@ public final class Upfall {
 	static void tick(MinecraftServer running) {
 		server = less(server);
 		Impact.tick(running);
+		Scorch.tick(running);
 		Orchestrator.tick(running);
 		Adrift.tick(running);
 		Footing.tick(running);

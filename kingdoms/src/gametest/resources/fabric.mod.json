@@ -12,7 +12,9 @@
 			"com.jaymoskingdoms.whaling.StormHarpoonTests",
 			"com.jaymoskingdoms.ShutSkyTests",
 			"com.jaymoskingdoms.ShellWreckTests",
+			"com.jaymoskingdoms.BarAbilitiesTests",
 			"com.jaymoskingdoms.PlotGroundTests",
+			"com.jaymoskingdoms.SkyWatchersTests",
 			"com.jaymoskingdoms.PeopleFightTests",
 			"com.jaymoskingdoms.WreathTests",
 			"com.jaymoskingdoms.PowerRingTests",
@@ -38,6 +40,7 @@
 			"com.jaymoskingdoms.PeopleLedgerTests",
 			"com.jaymoskingdoms.PlayerStoryTests",
 			"com.jaymoskingdoms.CutsceneTests",
+			"com.jaymoskingdoms.HailTests",
 			"com.jaymoskingdoms.NightPlayTests",
 			"com.jaymoskingdoms.ShopWindowTests",
 			"com.jaymoskingdoms.DeedWordsTests",
@@ -109,6 +112,7 @@
 			"com.jaymoskingdoms.TailorTests",
 			"com.jaymoskingdoms.GuildHousesTests",
 			"com.jaymoskingdoms.GuildNameTests",
+			"com.jaymoskingdoms.UnmadeLandTests",
 			"com.jaymoskingdoms.colossus.DivineDuelTests"
 		]
 	},

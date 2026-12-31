@@ -28,7 +28,9 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.player.Player;
+import org.joml.Matrix4f;
 import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 /**
  * Super's hair ({@code textures/entity/zfighter_hair.png}, pale strands tinted the form's colour, lit from within): a mass
@@ -145,6 +147,96 @@ public final class ZFighterHair {
 		return pose == null ? 0.0F : ZFighterFlightPose.smooth(Mth.clamp(pose.amount(), 0.0F, 1.0F));
 	}
 
+	/** Torso and limb collider bounds in body-local pixel space (torso is 8x12x4 around y 0..12). */
+	private static final float TORSO_HALF_X = 4.1F;
+	private static final float TORSO_MIN_Y = -0.3F;
+	private static final float TORSO_MAX_Y = 12.5F;
+	private static final float TORSO_HALF_Z = 2.1F;
+	private static final float ARM_RADIUS = 2.15F;
+	private static final float HEAD_RADIUS = 3.85F;
+	/** The most a lock that has been pushed aside turns to hang down the body at each joint that touches it (0-1); a light touch turns it less. */
+	private static final float HANG = 0.5F;
+
+	private static void partMatrix(ModelPart part, Matrix4f out) {
+		out.identity()
+			.translate(part.x, part.y, part.z)
+			.rotateZYX(part.zRot, part.yRot, part.xRot);
+	}
+
+	/** Pushes {@code p} out of the torso box; back locks prefer sliding onto the back (+Z) or sides (±X), never through the chest. */
+	private static boolean collideTorso(Vector3f p, float margin, boolean backLock, Vector3f pushOut) {
+		float maxX = TORSO_HALF_X + margin;
+		float maxZ = TORSO_HALF_Z + margin;
+		if (p.x <= -maxX || p.x >= maxX || p.y <= TORSO_MIN_Y || p.y >= TORSO_MAX_Y + margin || p.z <= -maxZ || p.z >= maxZ) {
+			return false;
+		}
+		float dRight = p.x + maxX;
+		float dLeft = maxX - p.x;
+		float dSide = Math.min(dRight, dLeft);
+		if (backLock) {
+			float dBack = maxZ - p.z;
+			if (dBack <= dSide + 1.2F) {
+				pushOut.set(0.0F, 0.0F, dBack);
+			} else if (dRight < dLeft) {
+				pushOut.set(-dRight, 0.0F, 0.0F);
+			} else {
+				pushOut.set(dLeft, 0.0F, 0.0F);
+			}
+		} else {
+			float dFront = p.z + maxZ;
+			if (dFront <= dSide + 0.8F) {
+				pushOut.set(0.0F, 0.0F, -dFront);
+			} else if (dRight < dLeft) {
+				pushOut.set(-dRight, 0.0F, 0.0F);
+			} else {
+				pushOut.set(dLeft, 0.0F, 0.0F);
+			}
+		}
+		p.add(pushOut);
+		return true;
+	}
+
+	/** Pushes {@code p} out of an arm capsule {@code a..b} of radius {@code radius}, biasing back locks behind the shoulder. */
+	private static boolean collideCapsule(Vector3f p, Vector3f a, Vector3f b, float radius, boolean backLock, Vector3f tmp) {
+		float abx = b.x - a.x, aby = b.y - a.y, abz = b.z - a.z;
+		float lenSq = abx * abx + aby * aby + abz * abz;
+		float t = lenSq < 1.0E-5F ? 0.0F : Mth.clamp(((p.x - a.x) * abx + (p.y - a.y) * aby + (p.z - a.z) * abz) / lenSq, 0.0F, 1.0F);
+		float cx = a.x + abx * t, cy = a.y + aby * t, cz = a.z + abz * t;
+		tmp.set(p.x - cx, p.y - cy, p.z - cz);
+		float dSq = tmp.lengthSquared();
+		if (dSq >= radius * radius) {
+			return false;
+		}
+		if (dSq < 1.0E-6F) {
+			tmp.set(p.x >= 0.0F ? 1.0F : -1.0F, 0.0F, backLock ? 0.6F : -0.4F).normalize();
+		} else {
+			tmp.div((float)Math.sqrt(dSq));
+		}
+		// Keep back mane locks flowing behind the shoulder top instead of popping forward over the chest
+		if (backLock && p.y < 3.5F && tmp.z < 0.2F) {
+			tmp.z = Math.max(tmp.z, 0.35F);
+			tmp.normalize();
+		}
+		p.set(cx + tmp.x * radius, cy + tmp.y * radius, cz + tmp.z * radius);
+		return true;
+	}
+
+	/** Pushes {@code p} out of the skull sphere so long locks never fold back into the head when looking up. */
+	private static boolean collideSphere(Vector3f p, Vector3f center, float radius, Vector3f tmp) {
+		tmp.set(p).sub(center);
+		float dSq = tmp.lengthSquared();
+		if (dSq >= radius * radius) {
+			return false;
+		}
+		if (dSq < 1.0E-6F) {
+			tmp.set(0.0F, 0.0F, 1.0F);
+		} else {
+			tmp.div((float)Math.sqrt(dSq));
+		}
+		p.set(center).fma(radius, tmp);
+		return true;
+	}
+
 	static final class Layer extends RenderLayer<AvatarRenderState, PlayerModel> {
 		Layer(RenderLayerParent<AvatarRenderState, PlayerModel> renderer) {
 			super(renderer);
@@ -165,21 +257,68 @@ public final class ZFighterHair {
 			float time = state.ageInTicks;
 			float flutter = FLUTTER_IDLE + FLUTTER_WIND * wind + FLUTTER_CHARGE * charge;
 			float speed = FLUTTER_SPEED + FLUTTER_SPEED_WIND * wind + FLUTTER_SPEED_CHARGE * charge;
+
+			PlayerModel parent = this.getParentModel();
 			poseStack.pushPose();
-			this.getParentModel().head.translateAndRotate(poseStack);
+			parent.head.translateAndRotate(poseStack);
 			collector.submitModelPart(cap(index), poseStack, RenderTypes.entityCutout(TEXTURE), FULL_BRIGHT, OverlayTexture.NO_OVERLAY, null, color);
+			poseStack.popPose();
+
+			// Solve hair locks in body space so each segment contacts the back and flows smoothly around torso and arm collisions
+			Matrix4f bodyMat = new Matrix4f();
+			partMatrix(parent.body, bodyMat);
+			Matrix4f bodyInv = new Matrix4f(bodyMat).invert();
+
+			Matrix4f headToBody = new Matrix4f();
+			partMatrix(parent.head, headToBody);
+			headToBody.mulLocal(bodyInv);
+			Quaternionf headToBodyRot = headToBody.getUnnormalizedRotation(new Quaternionf()).normalize();
+			Vector3f headCenter = headToBody.transformPosition(new Vector3f(0.0F, -4.0F, 0.0F));
+
+			Matrix4f armMat = new Matrix4f();
+			partMatrix(parent.rightArm, armMat);
+			armMat.mulLocal(bodyInv);
+			Vector3f rArmA = armMat.transformPosition(new Vector3f(-1.0F, 0.0F, 0.0F));
+			Vector3f rArmB = armMat.transformPosition(new Vector3f(-1.0F, 9.5F, 0.0F));
+
+			partMatrix(parent.leftArm, armMat);
+			armMat.mulLocal(bodyInv);
+			Vector3f lArmA = armMat.transformPosition(new Vector3f(1.0F, 0.0F, 0.0F));
+			Vector3f lArmB = armMat.transformPosition(new Vector3f(1.0F, 9.5F, 0.0F));
+
+			Vector3f currPos = new Vector3f();
+			Vector3f dir = new Vector3f();
+			Vector3f tip = new Vector3f();
+			Vector3f mid = new Vector3f();
+			Vector3f newDir = new Vector3f();
+			Vector3f push = new Vector3f();
+			Vector3f hang = new Vector3f();
+			Quaternionf currRot = new Quaternionf();
+			Quaternionf stepRot = new Quaternionf();
+			Quaternionf deltaRot = new Quaternionf();
+			Quaternionf segRot = new Quaternionf();
+
+			poseStack.pushPose();
+			parent.body.translateAndRotate(poseStack);
 			float[][] locks = style.locks();
 			for (int l = 0; l < locks.length; l++) {
 				float[] lock = locks[l];
 				int n = (lock.length - 6) / 5;
 				// "back" is toward +z: an upright lock leans back with less xRot, one hanging down (the mane) with more
 				float back = Mth.cos(lock[3]) >= 0.0F ? -1.0F : 1.0F;
+				boolean backLock = lock[2] >= -0.5F;
 				float blow = wind * BLOW_PER_JOINT + (back > 0.0F ? charge * CHARGE_LIFT : 0.0F);
 				float phase = l * 1.7F;
-				poseStack.pushPose();
-				poseStack.translate(lock[0] / 16.0F, lock[1] / 16.0F, lock[2] / 16.0F);
+
+				currPos.set(lock[0], lock[1], lock[2]);
+				headToBody.transformPosition(currPos);
+				currRot.set(headToBodyRot);
+
 				for (int i = 0; i < n; i++) {
 					int s = 6 + i * 5;
+					float segW = lock[s];
+					float segD = lock[s + 1];
+					float segLen = lock[s + 2];
 					float wave = flutter * Mth.sin(time * speed + phase + i * 0.7F);
 					float sway = flutter * 0.6F * Mth.cos(time * speed * 1.3F + phase + i * 0.5F);
 					float x, z;
@@ -187,16 +326,63 @@ public final class ZFighterHair {
 						x = lock[3] + back * wind * BLOW_ROOT + wave * 0.5F;
 						z = lock[5] + sway * 0.5F;
 					} else {
-						poseStack.translate(0.0F, (-lock[s - 3] + 0.5F) / 16.0F, 0.0F);
 						x = lock[s + 3] * (1.0F - CHARGE_STRAIGHTEN * charge) + back * blow + wave;
 						z = lock[s + 4] * (1.0F - CHARGE_STRAIGHTEN * charge) + sway;
 					}
-					poseStack.rotate(new Quaternionf().rotationZYX(z, i == 0 ? lock[4] : 0.0F, x));
+					stepRot.rotationZYX(z, i == 0 ? lock[4] : 0.0F, x);
+					currRot.mul(stepRot);
+
+					dir.set(0.0F, -1.0F, 0.0F);
+					currRot.transform(dir);
+					segRot.set(currRot);
+					tip.set(currPos).fma(segLen, dir);
+
+					float margin = Math.min(segW, segD) * 0.45F + 0.35F;
+					boolean hit = false;
+					if (tip.y > -1.2F || currPos.y > -1.2F) {
+						for (int pass = 0; pass < 2; pass++) {
+							hit |= collideTorso(tip, margin, backLock, push);
+							// Check midpoint so long segments don't cut across the shoulder/back corner
+							mid.set(currPos).add(tip).mul(0.5F);
+							if (collideTorso(mid, margin * 0.85F, backLock, push)) {
+								tip.add(push);
+								hit = true;
+							}
+							hit |= collideCapsule(tip, rArmA, rArmB, ARM_RADIUS + margin * 0.75F, backLock, push);
+							hit |= collideCapsule(tip, lArmA, lArmB, ARM_RADIUS + margin * 0.75F, backLock, push);
+							if (i >= 2) {
+								hit |= collideSphere(tip, headCenter, HEAD_RADIUS + margin * 0.4F, push);
+							}
+						}
+					}
+					if (hit) {
+						newDir.set(tip).sub(currPos);
+						if (newDir.lengthSquared() > 1.0E-6F) {
+							newDir.normalize();
+							// Only this segment turns aside. The push is not handed down the lock (that threw the rest of it straight out
+							// from an arm): the next one goes on the way the lock grew, turned a little toward hanging down the body
+							deltaRot.rotationTo(dir, newDir);
+							segRot.premul(deltaRot).normalize();
+							float share = Math.min(HANG, dir.distance(newDir));
+							hang.set(dir).mul(1.0F - share).add(0.0F, share, 0.0F);
+							if (hang.lengthSquared() > 1.0E-6F) {
+								deltaRot.rotationTo(dir, hang.normalize());
+								currRot.premul(deltaRot).normalize();
+							}
+							dir.set(newDir);
+						}
+					}
+
+					poseStack.pushPose();
+					poseStack.translate(currPos.x / 16.0F, currPos.y / 16.0F, currPos.z / 16.0F);
+					poseStack.rotate(segRot);
 					int band = Math.min(BANDS - 1, i * BANDS / n);
-					collector.submitModelPart(segment(lock[s], lock[s + 1], lock[s + 2], band), poseStack, RenderTypes.entityCutout(TEXTURE), FULL_BRIGHT,
+					collector.submitModelPart(segment(segW, segD, segLen, band), poseStack, RenderTypes.entityCutout(TEXTURE), FULL_BRIGHT,
 						OverlayTexture.NO_OVERLAY, null, color);
+					poseStack.popPose();
+
+					currPos.fma(Math.max(0.5F, segLen - 0.5F), dir);
 				}
-				poseStack.popPose();
 			}
 			poseStack.popPose();
 		}

@@ -63,7 +63,7 @@ public final class Incursion {
 	public static final double FAR = 2600.0;
 	static final long TICKS = 4 * DAY;
 	/** Blocks nearer each tick. */
-	static final double PACE = FAR / TICKS;
+	public static final double PACE = FAR / TICKS;
 	/** It hangs back and then rushes in (Andy's pick, 2026-12-31): out there it has come as much of its way as its share of the time, to this. Half its time gone, it has come less than a fifth. */
 	static final double RUSH = 2.5;
 	/** It is closing in, and no longer only seen, from this near. */
@@ -167,8 +167,8 @@ public final class Incursion {
 		}
 	}
 
-	/** Server → client: every falling world as it stands, and the worlds that are gone ({@link LostWorlds}, a bit each), and how many worlds' stars are out ({@link Pace#out}). */
-	public record Sync(List<State> states, int lost, int out) implements CustomPacketPayload {
+	/** Server → client: every falling world as it stands, and the worlds that are gone ({@link LostWorlds}, a bit each), how many worlds' stars are out ({@link Pace#out}), and whether the lands have joined. */
+	public record Sync(List<State> states, int lost, int out, boolean joined) implements CustomPacketPayload {
 		public static final Type<Sync> TYPE = new Type<>(JaymosPowers.id("incursion"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Sync> CODEC = CustomPacketPayload.codec(
 			(p, buf) -> {
@@ -176,6 +176,7 @@ public final class Incursion {
 				p.states.forEach(s -> State.STREAM.encode(buf, s));
 				buf.writeInt(p.lost);
 				buf.writeVarInt(p.out);
+				buf.writeBoolean(p.joined);
 			},
 			buf -> {
 				int many = buf.readVarInt();
@@ -183,7 +184,7 @@ public final class Incursion {
 				for (int i = 0; i < many; i++) {
 					states.add(State.STREAM.decode(buf));
 				}
-				return new Sync(List.copyOf(states), buf.readInt(), buf.readVarInt());
+				return new Sync(List.copyOf(states), buf.readInt(), buf.readVarInt(), buf.readBoolean());
 			});
 
 		@Override
@@ -220,7 +221,7 @@ public final class Incursion {
 		Lifts.init();
 		Wroth.init();
 		com.jaymospowers.power.zfighter.others.Others.init();
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ServerPlayNetworking.send(handler.player, new Sync(all(server), LostWorlds.all(server), Pace.out(server))));
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ServerPlayNetworking.send(handler.player, sync(server)));
 		ServerLifecycleEvents.SERVER_STARTED.register(Falls::old);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			seen = List.of();
@@ -576,8 +577,13 @@ public final class Incursion {
 		}
 	}
 
-	static void tell(MinecraftServer server) {
-		Sync sync = new Sync(all(server), LostWorlds.all(server), Pace.out(server));
+	private static Sync sync(MinecraftServer server) {
+		return new Sync(all(server), LostWorlds.all(server), Pace.out(server), com.jaymospowers.power.zfighter.pangaea.PangaeaView.round() != 0);
+	}
+
+	/** Every client is told how things stand. */
+	public static void tell(MinecraftServer server) {
+		Sync sync = sync(server);
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			ServerPlayNetworking.send(player, sync);
 		}

@@ -32739,3 +32739,71 @@ Andy's Pangaea picks, 2026-12-31. All of it on the Overworld, on a falling world
 - When the sky breaks open in daylight, vampires still out in it burn. They burn in a hole rung in it too.
 - For operators: `/blackshell start`, `/blackshell shut 100`, then walk up to one of the castle's guards.
 - Built, with game tests; not played.
+
+## 0.27.99 (2026-12-31): The Solmeri's gold can be lent (#4561)
+
+- While the Reef's star is in somebody who isn't of the blood, they have the gold to the shoulder and its flight. When it leaves, what they had before is back as it was.
+- Built; not played.
+
+## 0.28.0 (2026-12-31): waves on the last day, and a tide table that says when the shore is safe (#4564)
+
+Andy's Pangaea picks, 2026-12-31, while a world falls on the Overworld.
+- **Waves on the coast**: on its last day the sea draws back from the shore near players for twenty seconds, and that's the warning. Then one wave comes in, the size the pack's own tsunamis are up to severe. About every five minutes at first, under two at the end, only for players within 192 blocks of the sea, and none with disaster damage off.
+- **The almanac and a Tideborn elder's tide table** say how far up the shore high water will come, day by day, and between which hours the shore is safe.
+- A tsunami passes over a sea bed the water has drawn off as it does over the sea.
+- `disasters.LastDay`, `TideTables#safe`. Operators: `/incursion start home`, `/incursion near 80`, then `/kingdom disaster sky` brings the next shock, slide and wave.
+- Built; not played.
+
+## 0.28.1 (2026-12-31): The server no longer stops to wait for land that isn't made yet (#4574)
+
+- **Ore veins** (`GroundChanges`): a chunk gets its new ore only once every chunk round it is there. Ore laid at the edge
+  asked the block over the border about its shape, and the whole server waited while that land was made. The chunk gets
+  the same ore on a later walk round you.
+- **Every mob's paths** (`mixin/PathNavigationMixin`): a new path that runs into land still being made no longer reads the
+  blocks there. Tree spiders climbing to a perch did it most; a mob on the wing hunting did too.
+- **Wind** (`sailing/WindPush`): sleepers and anyone by land still being made are passed over before the "in water?" look,
+  which read a sleeper's bed. The look upwind for shelter skips such land too.
+- **Quicksand and trap noticing, a captive's post, tree spiders, bog lights** (`creatures/BogLights`, `FeatsBody`,
+  `Shackles`, `wild/SpiderKinds`): each leaves land alone until it is made.
+- **Solmeri flight** (`SolmeriFlight`): at full speed it no longer breaks blocks within 2 blocks of land that isn't there yet.
+- These held the Deck's server up for about two minutes in all between Dec 27 and 31, up to 6 seconds at a time.
+- Game tests: `UnmadeLandTests`. Not played.
+
+## 0.28.2 (2026-12-31): hails: choices that work, and none that get stuck (#4572)
+
+- **What fits comes first** (Andy: "there arent applicable selections on the list"): what only this person offers just now (buy water, any news, spare them, take the bet, help out) comes before what anyone can be told, which used to fill the list and leave the rest under More. Once you've greeted someone, Greet makes room (`HailsClient#fit`).
+- **Only what comes to something**: someone too busy to stop is offered a greeting, which gets their reason, and not a list they won't answer; someone who doesn't share your tongue isn't offered questions they can't follow. A few people busy with something they had no line for said nothing at all to any hail; they answer now (`Hails#fitting`, `TalkBusy#turnsAway`).
+- **Talk always reaches them**: the Talk, Bow and Introduce yourself choices are done to the one you hold. They were a right click at whatever was under the crosshair, often a wall.
+- **Nothing gets lost**: picked too soon after your last words, a choice is said a moment later. One that can't be said brings the choices straight back with a word on why, and with nothing to say, or too far away, the dot says that too (`Hails.Unsaid`).
+- **The light stays on your choice** while the list changes round it, and a click no longer goes missing because it just did. A click made before their choices have come in isn't a punch.
+- **Your mouse is your own** while you're turned away from the one you hold: the choices fold to their name and take no clicks or scrolling.
+- **They stop and face you** (Andy: "They stop and face you"): one of the people you hail in earshot stands turned to you for eight seconds, and eight more after each thing you say, then goes on with their day; let go of, they go on at once. Not in a fight, in danger, late, hand in hand, at a lesson or on their way to someone. Sneaking, you only stop one who can see you (`HailAttention`).
+- **Right click gets their attention** (Andy: "waving if they can see you, stopping to face you or saying hey to attract a guard or enemy or npc period"): you wave to one who can see you, silently, and say "Hey!" to one who can't. People stop, face you and nod, or walk over if a wall is between you; one too busy says why. A foe who isn't after you stops and looks at a wave, and comes to look for a "Hey!", which others near hear too. In More's lists right click is still Back, and on an animal it's what it always was. It used to close the list.
+- **Leaving a talk** with the one you hold, by Leave, a goodbye or Esc, lets them go (`DialogueCinematic#stop`).
+- Story hint 447 says how it works now. Game tests: `HailTests`.
+- Built by the PR checks; not played.
+
+## 0.28.3 (2026-12-31): Hermits, stargazers and observatories know something of the falling worlds (#4519)
+
+- "Ask about the stars" begins with "What have you seen up there?". Each answers from what they have, by how the sky stands now: nothing, two
+  lights drawing together, one over us (three stages), one over another of our worlds, or that it's gone.
+- **Hermits**: the old charts and how there are always fewer (sheets on the islands, tides at sea, notches and birds in the oaks), how it
+  has ended before, the stranger who stayed for supper, who they write to, the dark patch, and a chart in their own hand they never drew.
+- **Stargazers**: often wrong until it's there, whether anyone believes them, and the star that hums while Perfection has a world.
+- **A cottage village's cartographer**, once it has an observatory, can be asked too: how long is left, how they work it out, and which way
+  the three smudges that turn are.
+- Charts, stardust and Maw dust are sold as before. `SkyWatchers`, `SkyWord`. Needs this Powers; with an older one it's as it was.
+- Built; not played.
+
+## 0.28.4 (2026-12-31): every ability can go on the skill bar by itself (#4578)
+
+- Andy: "Is J the only way to use sorcery? All player abilities from classes heritage or otherwise should be able to put on the skillbar". One key often hides several things, so each of them is now an entry of its own. All of them start hidden: add the ones you want on the Skill Bar page. The whole-key entries (class, second class, heritage, the power keys) stay, and every key works as it did.
+- **Sorcerers**: Sigil, Ward Sigil, Flame Volley, Imbue, Absorb and Barrage (held), Storm Ring, Bolt Step, Raise, Reap, Blood Grip, Hemorrhage, the Brute Rite, Mend, Renewal, Rekindle and Counterspell, each once it is learned. An entry does its one thing: Bolt Step steps with a foe in sight, and Barrage has no three second wait.
+- **The other classes**: both halves of the class key, and what the skill trees add to it (Colossus, Barkskin, Siege Mark, Field Kit, Inspiring Word and Action Surge apart, the Hunter's senses held, the five signs with their strong forms).
+- **Spells**: every spell you have learned, every ritual, the everyday spells but Whisper (it is typed), and your familiar's errand and eyes. A Mage's, Cleric's, Druid's or Warlock's go through the staff or focus in either hand, with no turning it first.
+- **Heritage, arts and spirits**: each tile of the ] wheel's Heritage ring; the Soul, Wild and Sun keys' arts; the Ash's five rots; each move of your mana spirit, its stances, and the Reaper's hand, Harvest and ground.
+- **The rest**: the werewolf's change, leap and howl, Charge, War Cry, Shield Throw, Shove, Valor's three, the boon, the medallion board and the Magic screen.
+- Fixed: a whole key on the bar still worked outside combat mode when its slot had a key of its own. Now nothing on the bar works there. Fixed: a Druid's wheel of shapes closed at once when it was opened from the bar.
+- New `BarAbilities` (whose each is, looked at once a second on the server and sent only when it changes; the bar's per-tick check reads that list), `BarKeyDrive`, small splits in `Absorption`, `BloodBlasts`, `StormArts`, `Necromancy`, `Hemomancy`, `Restoration`, `ClassFeatures`, `GreenArts`, `AshRot`, `ArtKeys` and `Spirits`. `tools/gen_bar_abilities.py` writes the spells, icons and words.
+- Game tests cover that each entry has its spell, icon and name, whose they are, that they start hidden, and a press and a hold. Not played. These entries show no cooldown sweep on the slot; a wait is told above the hotbar as on the key.
+- Test only: the pillager that hears a "Hey!" is tested apart from the others now. In this change's first run something of another test's moved the player 25 blocks before the call.

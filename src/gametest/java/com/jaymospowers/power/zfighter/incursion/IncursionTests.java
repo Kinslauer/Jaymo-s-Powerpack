@@ -328,6 +328,45 @@ public final class IncursionTests {
 	}
 
 	@GameTest
+	public void theHeatComesInTheLastSecondsOnly(final GameTestHelper helper) {
+		final Incursion.State state = new Incursion.State(SpaceFlight.HOME, 0, Incursion.FAR, 0.0, 0.0F, 0.0F);
+		check(helper, !Scorch.met(state) && !Scorch.met(state.at(Incursion.PACE * 260)) && Scorch.met(state.at(Incursion.PACE * 180)) && !Scorch.met(Incursion.State.QUIET), "only in its last ten seconds should it burn");
+		check(helper, Scorch.burns(net.minecraft.world.level.block.Blocks.OAK_LEAVES.defaultBlockState()) && !Scorch.burns(net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState()), "what grows should catch, and roofs not by themselves");
+		helper.succeed();
+	}
+
+	/** The moon goes toward the falling world, never past it or at a bound, and the drawing puts it where it's reckoned to be. */
+	@GameTest
+	public void theMoonIsDrawnOffItsWay(final GameTestHelper helper) {
+		final Vec3 toward = Incursion.sky(new Incursion.State(SpaceFlight.HOME, 0, 100.0, 0.3, 0.0F, 0.0F));
+		Vec3 last = null;
+		double most = 0.0;
+		for (int degrees = 0; degrees <= 360; degrees++) {
+			final double angle = Math.toRadians(degrees);
+			final Vec3 moon = MoonDrift.at(angle), seen = MoonDrift.drawn(moon, toward, 1.0);
+			check(helper, MoonDrift.drawn(moon, toward, 0.0) == moon, "it should keep its place with nothing falling");
+			check(helper, seen.dot(toward) >= moon.dot(toward) - 1.0E-6, "at %s it should be nearer the falling world, not farther", degrees);
+			check(helper, last == null || last.dot(seen) > Math.cos(Math.toRadians(4.0)), "at %s it shouldn't bound over the sky", degrees);
+			most = Math.max(most, Math.acos(Math.min(1.0, moon.dot(seen))));
+			last = seen;
+			final double[] own = MoonDrift.inDrawing(moon, angle);
+			check(helper, Math.abs(own[0]) < 1.0E-6 && Math.abs(own[1] - 1.0) < 1.0E-6 && Math.abs(own[2]) < 1.0E-6, "in its place it should be drawn where it always is, at %s", degrees);
+		}
+		check(helper, most > MoonDrift.MOST * 0.9, "at its most it should be well off its way, not %s", most);
+		check(helper, MoonDrift.share(Incursion.State.QUIET) == 0.0F, "and only while a world falls");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aMineOnlyBuysSeconds(final GameTestHelper helper) {
+		check(helper, Impact.late(0.0, 0.0) == 0, "under a roof at the middle of it the blow should come at once");
+		check(helper, Impact.late(60.0, 0.0) > 20 && Impact.late(60.0, 0.0) < 80, "sixty blocks down should buy a few seconds, not %s ticks", Impact.late(60.0, 0.0));
+		check(helper, Impact.late(120.0, 0.0) > Impact.late(60.0, 0.0) && Impact.late(60.0, 3000.0) > Impact.late(60.0, 0.0), "deeper and farther should each buy more");
+		check(helper, Impact.late(1.0E6, 1.0E6) == Impact.LATEST, "but it should always get there");
+		helper.succeed();
+	}
+
+	@GameTest
 	public void isRememberedAfterItEnds(final GameTestHelper helper) {
 		final MinecraftServer server = helper.getLevel().getServer();
 		final java.util.UUID broke = java.util.UUID.randomUUID(), pushed = java.util.UUID.randomUUID();
@@ -431,6 +470,7 @@ public final class IncursionTests {
 		final Boolean gone = home.getAttached(Orchestrator.GONE), seen = home.getAttached(Orchestrator.SEEN);
 		final Aftermath.Last last = home.getAttached(Aftermath.LAST), ours = home.getAttached(Aftermath.OURS);
 		final Integer second = home.getAttached(Comings.SECOND);
+		final Boolean sudden = home.getAttached(Comings.SUDDEN);
 		final Footprint.State foot = home.getAttached(Footprint.STATE);
 		final LastIncursion.State lastIncursion = home.getAttached(LastIncursion.STATE);
 		Incursion.end(server);
@@ -442,6 +482,7 @@ public final class IncursionTests {
 			home.removeAttached(Orchestrator.SEEN);
 			home.removeAttached(Aftermath.OURS);
 			home.removeAttached(Comings.SECOND);
+			home.removeAttached(Comings.SUDDEN);
 			home.removeAttached(Footprint.STATE);
 			home.removeAttached(LastIncursion.STATE);
 			test.run();
@@ -455,6 +496,7 @@ public final class IncursionTests {
 			back(home, Aftermath.LAST, last);
 			back(home, Aftermath.OURS, ours);
 			back(home, Comings.SECOND, second);
+			back(home, Comings.SUDDEN, sudden);
 			back(home, Footprint.STATE, foot);
 			back(home, LastIncursion.STATE, lastIncursion);
 		}
@@ -515,6 +557,28 @@ public final class IncursionTests {
 			final double left = Incursion.state(server).gap() / Incursion.PACE;
 			check(helper, !Incursion.state(server).closing() && left > 48_000 && left < 48_100, "it should have two days left and be about to close in, has %s ticks", left);
 		});
+		helper.succeed();
+	}
+
+	@GameTest
+	public void whoeverCountsTheStarsCanTell(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		final net.minecraft.server.level.ServerLevel home = server.overworld();
+		keeping(server, () -> {
+			home.setAttached(Comings.DUE, Comings.SIGNS + 1);
+			check(helper, !SkyWatch.signs(server) && !home.hasAttached(Comings.SUDDEN), "there should be nothing to see so long before");
+			home.setAttached(Comings.DUE, Comings.SIGNS - 1);
+			check(helper, SkyWatch.signs(server), "the first should always be seen coming");
+			home.setAttached(Comings.SUDDEN, true);
+			check(helper, !SkyWatch.signs(server), "one that nobody sees in time shouldn't");
+			Incursion.begin(server, ZFighterSpace.GLACIA, Incursion.Kind.LIVING);
+			final int[][] falls = SkyWatch.falls(server);
+			check(helper, falls.length == 1 && SkyWatch.ours(falls[0][0]) && !SkyWatch.ours(com.jaymospowers.power.zfighter.farshore.ShoreWorld.HALFDAY.dest()) && falls[0][0] == ZFighterSpace.GLACIA && falls[0][2] == 1 && Math.abs(falls[0][3] - Incursion.TICKS) < 40,
+				"it should be seen over Glacia with four days left, is %s", java.util.Arrays.deepToString(falls));
+			home.setAttached(Comings.SUDDEN, false);
+			check(helper, !SkyWatch.signs(server), "with one falling, nobody looks for the next");
+		});
+		check(helper, SkyWatch.smudges().length == 3 && SkyWatch.star(server).length == 0, "three smudges, and no star that hums");
 		helper.succeed();
 	}
 

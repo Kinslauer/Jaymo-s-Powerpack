@@ -81,6 +81,9 @@ It follows `docs/Incursions-Plan.md`: this replaces "losing the Overworld is the
 All sixteen ideas of his "Two worlds, one Pangaea" list, the upward pull kept as it was, and the joined land a fifth heavier. What happens before the
 landing is in `docs/Incursions-Plan.md`, 12.
 
+- Built: the joining seen from space (client `WorldsBurst`): the worlds' blocks melt into one ball, its crust breaks and slides in bands under a cloud
+  of rock that comes down again, and it cools block by block into the joined land. No new moon and no rings. Home is a fifth wider out there from then on
+  (`SpaceFlight#homeRadius`); the land itself is as big as ever.
 - Built: the weight (`PangaeaRules#weight`): a fifth more than each piece's own world weighs, in falls, throws and a Z Fighter's training too.
 
 ## The new galaxy
