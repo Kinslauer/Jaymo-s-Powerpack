@@ -32,6 +32,10 @@ public final class SovereignModel {
 	private static final PlayerSkin[] SKINS = {skin("void"), skin("infernal"), skin("convergence")};
 	private static final Identifier[][] FRAMES = {frames("void"), frames("infernal"), frames("convergence")};
 	private static final Door[] DOORS = {door(0, 28, 10), door(1, 25, 9), door(2, 19, 8)};
+	// AvatarRenderer scales players by 15/16. Measure across both hinges in the neutral flight pose.
+	private static final float BLOCK = 16 / (Riftstrider.TALL * 0.9375F);
+	private static final float SWEEP = 0.13F;
+
 	private static final ModelPart JAW = bake(CubeListBuilder.create().texOffs(0, 52).addBox(-3.5F, -1, -4.5F, 7, 1, 6)
 		.texOffs(32, 52).addBox(-3, -2, -4.3F, 1, 1, 1)
 		.texOffs(32, 52).addBox(2, -2, -4.3F, 1, 1, 1));
@@ -161,10 +165,12 @@ public final class SovereignModel {
 				pose.pushPose();
 				pose.translate(side * 2 / 16F, (1 + i * 1.5F) / 16, (5 + i * 1.4F) / 16);
 				pose.rotateDegrees(Axis.ZP, side * angle);
-				float sweep = Mth.lerp(ease, 0.035F, 0.13F);
+				float sweep = Mth.lerp(ease, 0.035F, SWEEP);
 				pose.rotate(Axis.YP, side > 0 ? -sweep : -Mth.PI + sweep);
-				float length = joined ? Mth.lerp(ease, 0.73F, 1.27F) : Mth.lerp(ease, 0.55F, 0.77F);
-				pose.scale(length, Mth.lerp(ease, 0.62F, joined ? 1.18F : 0.85F), 1);
+				float height = joined ? 2.25F : 1.32F;
+				// The central pair sets the span. The other two pairs rake above and below it.
+				float length = spanScale(joined, flight, height);
+				pose.scale(Mth.lerp(ease, joined ? 0.73F : 0.55F, length), Mth.lerp(ease, 0.62F, height), 1);
 				Door door = DOORS[i];
 				draw(door.frame(), pose, collector, texture);
 				if (endSky) door.sky().submit(pose, collector);
@@ -173,6 +179,15 @@ public final class SovereignModel {
 		}
 		pose.popPose();
 		return true;
+	}
+
+	private static float spanScale(boolean joined, float flight, float height) {
+		float radians = (joined ? -8 : flight) * Mth.DEG_TO_RAD;
+		float reach = (joined ? 7.5F : 4.5F) * BLOCK - 2;
+		// Last painted column of the tapered tip ends one pixel below the top.
+		float tip = (joined ? 3.5F : 4) * height;
+		return ((reach - tip * Mth.sin(radians)) / Mth.cos(radians) - 0.5F * Mth.sin(SWEEP))
+			/ ((joined ? 25 : 28) * Mth.cos(SWEEP));
 	}
 
 	static void plate(boolean arm, PoseStack pose, SubmitNodeCollector collector, Identifier texture) {

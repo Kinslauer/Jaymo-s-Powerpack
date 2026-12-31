@@ -61,6 +61,10 @@ def portal(name, frame):
                 dx, dy = (x - w / 2) * 0.42, y - h / 2
                 if y == start or y == stop - 1:
                     c = p[3 if y == start else 5]
+                    if name == "convergence":
+                        # Travelling highlights outline the opaque End sky on both faces.
+                        pulse = (x - 2 * frame + i * 3) % 8
+                        c = p[6 if pulse == 0 else 5 if pulse < 3 or y == stop - 1 else 4]
                 elif hot:
                     c = p[round(2.5 + 1.4 * sin(hypot(dx, dy) * 2 - atan2(dy, dx) + frame * tau / 4))]
                 else:
