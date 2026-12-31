@@ -2,6 +2,7 @@ package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.client.hud.HudZones;
 import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.OpalineFlight;
 import com.jaymoskingdoms.Valor;
 import com.jaymoskingdoms.ValorWings;
 import com.jaymoskingdoms.WaterTakeOff;
@@ -84,6 +85,8 @@ public final class ValorClient {
 			VAMPIRES.clear();
 			held = -1;
 			lastRank = -2;
+			lastTap = -100;
+			jumpWas = false;
 			return;
 		}
 		// the key: a tap toggles, a held second releases King's Valor
@@ -130,12 +133,26 @@ public final class ValorClient {
 	private static void fly(Minecraft minecraft, LocalPlayer player) {
 		Valor.Data data = Valor.of(player);
 		boolean jump = player.input.keyPresses.jump();
-		boolean flying = ValorWings.flying(player);
-		if (jump && !jumpWas && minecraft.gui.screen() == null && data != null && ValorWings.canFly(data)) {
+		boolean valor = ValorWings.flying(player);
+		boolean opaline = OpalineFlight.flying(player);
+		boolean flying = valor || opaline;
+		boolean canUseValor = data != null && ValorWings.canFly(data);
+		// A Skyward Opaline can still choose Valor by holding Sneak on takeoff.
+		boolean useShell = opaline || !valor && OpalineFlight.mature(player) && !(canUseValor && player.input.keyPresses.shift());
+		if (lastTap > player.tickCount) {
+			lastTap = -100;
+		}
+		if (jump && !jumpWas && minecraft.gui.screen() == null && (useShell || canUseValor)) {
 			if ((flying || !player.onGround()) && !player.getAbilities().mayfly && !player.isPassenger() && player.tickCount - lastTap <= DOUBLE_TAP) {
-				send(2);
-				if (!flying) {
-					WaterTakeOff.begin(player);
+				if (useShell) {
+					if (ClientPlayNetworking.canSend(OpalineFlight.Spread.TYPE)) {
+						ClientPlayNetworking.send(new OpalineFlight.Spread(!opaline));
+					}
+				} else {
+					send(2);
+					if (!flying) {
+						WaterTakeOff.begin(player);
+					}
 				}
 				lastTap = -100;
 			} else {
@@ -144,7 +161,7 @@ public final class ValorClient {
 		}
 		jumpWas = jump;
 		boolean rising = WaterTakeOff.rising(player);
-		if (!flying || data == null || player.isPassenger()) {
+		if (!flying || !opaline && data == null || player.isPassenger()) {
 			return;
 		}
 		player.resetFallDistance();
@@ -153,7 +170,10 @@ public final class ValorClient {
 			return;
 		}
 		Vec2 move = player.input.getMoveVector();
-		float speed = ValorWings.FLY_SPEED[Mth.clamp(data.rank(), 0, ValorWings.FLY_SPEED.length - 1)] * (player.isSprinting() ? ValorWings.FLY_SPRINT : 1.0F);
+		float speed = opaline ? OpalineFlight.SPEED : ValorWings.FLY_SPEED[Mth.clamp(data.rank(), 0, ValorWings.FLY_SPEED.length - 1)];
+		if (player.isSprinting() || opaline && player.input.keyPresses.sprint()) {
+			speed *= ValorWings.FLY_SPRINT;
+		}
 		float yaw = player.getYRot() * Mth.DEG_TO_RAD;
 		Vec3 look = player.getLookAngle();
 		Vec3 strafe = new Vec3(Mth.cos(yaw), 0.0, Mth.sin(yaw));
@@ -162,7 +182,9 @@ public final class ValorClient {
 			want = want.normalize();
 		}
 		want = want.scale(speed).add(0.0, jump || rising && !shift ? ValorWings.FLY_CLIMB : shift ? -ValorWings.FLY_CLIMB : 0.0, 0.0);
-		player.setDeltaMovement(player.getDeltaMovement().lerp(want, FLY_EASE));
+		Vec3 motion = player.getDeltaMovement().lerp(want, FLY_EASE);
+		// Cancel gravity between beats when hovering, without changing the player's abilities.
+		player.setDeltaMovement(opaline ? new Vec3(motion.x, want.y, motion.z) : motion);
 	}
 
 	private static void send(int what) {

@@ -681,7 +681,7 @@ def variant_parts(name, form):
         add("head", "brow", (0, -6, -4), [(8, 1, 1, -4, -1, -0.7, "facet")])
         if form == 1:
             add("head", "jaw", (0, -1, -4), [(6, 2, 1, -3, -1, -0.6, "violet")])
-    if form == 2:
+    if brass and form == 2:
         add("body", "folded", (0, 10, 2), [(3, 3, 2, -1.5, -1, 0, "facet"), (1, 3, 1, -0.5, 2, 0.5, "tip")], pitch=0.26)
     for side, arm in ((-1, "rarm"), (1, "larm")):
         if brass and form == 1:
@@ -706,7 +706,9 @@ def variant_parts(name, form):
             for y in (-1, 1):
                 add("head", "halo" + arm + str(y), (side * 3.5, -6 + y * 3.5, 4.8),
                     [(1, 10, 1, -0.5, -5, -0.5, "facet")], side * y * 0.7854)
-            ray("body", "train" + arm, (side * 3, 8, 2.8), 7, side * 2.62, -0.52)
+            # The tail's paired roots grow up the back into the wing hinges.
+            add("body", "root" + arm, (side * 0.75, 10, 2.6),
+                [(1, 9, 1, -0.5, -8, -0.5, "facet"), (2, 2, 2, -1, -8, -1, "gem")], side * 0.18)
             add(arm, "collar", (side, -2, 0), [(5, 2, 5, -2.5, -1, -2.5, "facet")])
         if form == 2 or (not brass and form == 0):
             ray(arm, "blade", (side * 3, 9, 0), 5, side * 0.37, -0.24, 1)
@@ -1010,6 +1012,50 @@ def tail_strip(pname):
     return img
 
 
+# Joined crystal facets, in the same order as the hinged pieces in OpalineWings.
+# u, v, width, height, depth, x, y, z
+WING_PARTS = {
+    "case": [(0, 0, 5, 11, 2, -2.5, 0, -1), (14, 0, 3, 2, 2, -1.5, 11, -1),
+             (24, 0, 1, 1, 1, -0.5, 13, -0.5)],
+    "spar": [(0, 16, 4, 10, 1, -2, 0, -0.5), (10, 16, 2, 8, 1, -1, 1, 0.5)],
+    "fan": [(0, 28, 6, 7, 1, -3, 0, -0.5), (14, 28, 4, 3, 1, -2, 7, -0.5),
+            (24, 28, 2, 2, 1, -1, 10, -0.5), (30, 28, 1, 2, 1, -0.5, 12, -0.5)],
+    "bud": [(0, 40, 2, 5, 2, -1, 0, -1), (8, 40, 1, 2, 1, -0.5, 5, -0.5)]
+}
+
+
+def opaline_wings():
+    sheet = Image.new("RGBA", (64, 64))
+    for kind, boxes in WING_PARTS.items():
+        for u, v, w, h, d, x, y, z in boxes:
+            for face, (x0, y0, fw, fh) in box_faces(u, v, w, h, d).items():
+                for j in range(fh):
+                    for i in range(fw):
+                        edge = min(i, fw - i - 1)
+                        if kind == "case":
+                            # Paired hard covers with an indigo border and a lilac ocellus.
+                            key = "d" if edge == 0 else "m" if edge == 1 else "h"
+                            if w == 5 and face in ("front", "back"):
+                                ring = abs(i - 2) + abs(j - 4)
+                                if ring <= 2:
+                                    key = "bvd"[ring]
+                                elif i == 2 and j > 6:
+                                    key = "a"
+                        else:
+                            # Mineral veins split from the central rib into alternating facets.
+                            key = "h" if edge == 0 else "m"
+                            if i == fw // 2:
+                                key = "w" if j % 4 else "a"
+                            elif (j + abs(i - fw // 2)) % 5 == 0:
+                                key = "s"
+                            if kind in ("fan", "bud") and y + j > (6 if kind == "fan" else 3):
+                                key = "v" if edge == 0 else "b"
+                            if fw == 1:
+                                key = "b" if kind != "spar" else "s"
+                        sheet.putpixel((x0 + i, y0 + j), hexc(RAMPS["opaline"][key]))
+    return sheet
+
+
 def java_table(layout, tail_uv, sting_uv, form):
     """The parts as Java lines for client/BioForms.java."""
     out = []
@@ -1031,6 +1077,7 @@ def fx(v):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
+    opaline_wings().save(os.path.join(OUT, "opaline_wings.png"))
     tables = []
     for pname in ("seamed", *RAMPS):
         if "--variants" in sys.argv and pname == "seamed":

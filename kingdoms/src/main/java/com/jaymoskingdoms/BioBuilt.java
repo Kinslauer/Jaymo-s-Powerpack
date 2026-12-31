@@ -160,6 +160,7 @@ public final class BioBuilt {
 
 	static void register() {
 		BioBud.register();
+		OpalineFlight.register();
 		ServerTickEvents.END_SERVER_TICK.register(BioBuilt::tick);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
 			if (taken > 0.0F && source.getEntity() instanceof ServerPlayer player && source.getDirectEntity() == player && entity != player
@@ -190,7 +191,7 @@ public final class BioBuilt {
 	}
 
 	// Saved in corpse tags. Keep the old palette indices stable.
-	public static final int HEARTHWOVEN = 3, DREADPLATE = 4, PALETTE_COUNT = 5;
+	public static final int OPALINE = 2, HEARTHWOVEN = 3, DREADPLATE = 4, PALETTE_COUNT = 5;
 
 	/** Powers asks on both sides before letting the four legs grip a wall or ceiling. */
 	public static boolean dreadplate(net.minecraft.world.entity.Entity entity) {
@@ -201,7 +202,7 @@ public final class BioBuilt {
 	public static int palette(net.minecraft.world.entity.Entity entity) {
 		return switch (HeritageVariants.of(entity)) {
 			case BRASSBOUND -> 1;
-			case OPALINE -> 2;
+			case OPALINE -> OPALINE;
 			case HEARTHWOVEN -> HEARTHWOVEN;
 			case DREADPLATE -> DREADPLATE;
 			case null, default -> 0;
@@ -265,6 +266,7 @@ public final class BioBuilt {
 
 	private static void tick(MinecraftServer server) {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			OpalineFlight.tick(player);
 			if (!Heritage.is(player, Heritage.Kind.BIOBUILT)) {
 				if (GRABS.containsKey(player.getUUID())) {
 					letGo(player, null);

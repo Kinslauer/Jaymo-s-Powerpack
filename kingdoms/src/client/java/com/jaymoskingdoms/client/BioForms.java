@@ -229,17 +229,16 @@ public final class BioForms {
 			part(1, Attach.LEFT_ARM, "larm_geode", null, 1.0F, -2.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(0, 21, -3.0F, -1.0F, -3.0F, 6.0F, 2.0F, 6.0F), box(24, 21, -2.0F, -3.0F, -2.0F, 4.0F, 2.0F, 4.0F)),
 			// tail segment uv 40,21; stinger [(54, 21), (0, 29)]
 			part(2, Attach.BODY, "body_strand", null, 0.0F, 0.0F, 2.2F, 0.0F, 0.0F, 0.0F, box(0, 0, -0.5F, 0.0F, 0.0F, 1.0F, 10.0F, 1.0F)),
-			part(2, Attach.BODY, "body_folded", null, 0.0F, 10.0F, 2.0F, 0.26F, 0.0F, 0.0F, box(4, 0, -1.5F, -1.0F, 0.0F, 3.0F, 3.0F, 2.0F), box(14, 0, -0.5F, 2.0F, 0.5F, 1.0F, 3.0F, 1.0F)),
-			part(2, Attach.HEAD, "head_halorarm-1", null, -3.5F, -9.5F, 4.8F, 0.0F, 0.0F, 0.785F, box(18, 0, -0.5F, -5.0F, -0.5F, 1.0F, 10.0F, 1.0F)),
-			part(2, Attach.HEAD, "head_halorarm1", null, -3.5F, -2.5F, 4.8F, 0.0F, 0.0F, -0.785F, box(22, 0, -0.5F, -5.0F, -0.5F, 1.0F, 10.0F, 1.0F)),
-			part(2, Attach.BODY, "body_trainrarm", null, -3.0F, 8.0F, 2.8F, -0.52F, 0.0F, -2.62F, box(26, 0, -1.0F, -7.0F, -0.5F, 2.0F, 7.0F, 1.0F), box(32, 0, -0.5F, -9.0F, -0.5F, 1.0F, 2.0F, 1.0F)),
-			part(2, Attach.RIGHT_ARM, "rarm_collar", null, -1.0F, -2.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(36, 0, -2.5F, -1.0F, -2.5F, 5.0F, 2.0F, 5.0F)),
-			part(2, Attach.RIGHT_ARM, "rarm_blade", null, -3.0F, 9.0F, 0.0F, -0.24F, 0.0F, -0.37F, box(56, 0, -0.5F, -5.0F, -0.5F, 1.0F, 5.0F, 1.0F), box(60, 0, -0.5F, -7.0F, -0.5F, 1.0F, 2.0F, 1.0F)),
-			part(2, Attach.HEAD, "head_halolarm-1", null, 3.5F, -9.5F, 4.8F, 0.0F, 0.0F, -0.785F, box(0, 11, -0.5F, -5.0F, -0.5F, 1.0F, 10.0F, 1.0F)),
-			part(2, Attach.HEAD, "head_halolarm1", null, 3.5F, -2.5F, 4.8F, 0.0F, 0.0F, 0.785F, box(4, 11, -0.5F, -5.0F, -0.5F, 1.0F, 10.0F, 1.0F)),
-			part(2, Attach.BODY, "body_trainlarm", null, 3.0F, 8.0F, 2.8F, -0.52F, 0.0F, 2.62F, box(8, 11, -1.0F, -7.0F, -0.5F, 2.0F, 7.0F, 1.0F), box(14, 11, -0.5F, -9.0F, -0.5F, 1.0F, 2.0F, 1.0F)),
-			part(2, Attach.LEFT_ARM, "larm_collar", null, 1.0F, -2.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(18, 11, -2.5F, -1.0F, -2.5F, 5.0F, 2.0F, 5.0F)),
-			part(2, Attach.LEFT_ARM, "larm_blade", null, 3.0F, 9.0F, 0.0F, -0.24F, 0.0F, 0.37F, box(38, 11, -0.5F, -5.0F, -0.5F, 1.0F, 5.0F, 1.0F), box(42, 11, -0.5F, -7.0F, -0.5F, 1.0F, 2.0F, 1.0F)),
+			part(2, Attach.HEAD, "head_halorarm-1", null, -3.5F, -9.5F, 4.8F, 0.0F, 0.0F, 0.785F, box(4, 0, -0.5F, -5.0F, -0.5F, 1.0F, 10.0F, 1.0F)),
+			part(2, Attach.HEAD, "head_halorarm1", null, -3.5F, -2.5F, 4.8F, 0.0F, 0.0F, -0.785F, box(8, 0, -0.5F, -5.0F, -0.5F, 1.0F, 10.0F, 1.0F)),
+			part(2, Attach.BODY, "body_rootrarm", null, -0.75F, 10.0F, 2.6F, 0.0F, 0.0F, -0.18F, box(12, 0, -0.5F, -8.0F, -0.5F, 1.0F, 9.0F, 1.0F), box(16, 0, -1.0F, -8.0F, -1.0F, 2.0F, 2.0F, 2.0F)),
+			part(2, Attach.RIGHT_ARM, "rarm_collar", null, -1.0F, -2.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(24, 0, -2.5F, -1.0F, -2.5F, 5.0F, 2.0F, 5.0F)),
+			part(2, Attach.RIGHT_ARM, "rarm_blade", null, -3.0F, 9.0F, 0.0F, -0.24F, 0.0F, -0.37F, box(44, 0, -0.5F, -5.0F, -0.5F, 1.0F, 5.0F, 1.0F), box(48, 0, -0.5F, -7.0F, -0.5F, 1.0F, 2.0F, 1.0F)),
+			part(2, Attach.HEAD, "head_halolarm-1", null, 3.5F, -9.5F, 4.8F, 0.0F, 0.0F, -0.785F, box(52, 0, -0.5F, -5.0F, -0.5F, 1.0F, 10.0F, 1.0F)),
+			part(2, Attach.HEAD, "head_halolarm1", null, 3.5F, -2.5F, 4.8F, 0.0F, 0.0F, 0.785F, box(56, 0, -0.5F, -5.0F, -0.5F, 1.0F, 10.0F, 1.0F)),
+			part(2, Attach.BODY, "body_rootlarm", null, 0.75F, 10.0F, 2.6F, 0.0F, 0.0F, 0.18F, box(60, 0, -0.5F, -8.0F, -0.5F, 1.0F, 9.0F, 1.0F), box(0, 11, -1.0F, -8.0F, -1.0F, 2.0F, 2.0F, 2.0F)),
+			part(2, Attach.LEFT_ARM, "larm_collar", null, 1.0F, -2.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(8, 11, -2.5F, -1.0F, -2.5F, 5.0F, 2.0F, 5.0F)),
+			part(2, Attach.LEFT_ARM, "larm_blade", null, 3.0F, 9.0F, 0.0F, -0.24F, 0.0F, 0.37F, box(28, 11, -0.5F, -5.0F, -0.5F, 1.0F, 5.0F, 1.0F), box(32, 11, -0.5F, -7.0F, -0.5F, 1.0F, 2.0F, 1.0F)),
 	};
 	private static final Part[] HEARTHWOVEN = {
 			part(0, Attach.HEAD, "temple", null, -4.0F, -4.0F, -2.0F, 0.0F, 0.0F, 0.0F, box(0, 0, -0.7F, -2.0F, -1.0F, 1.0F, 4.0F, 3.0F)),
@@ -341,6 +340,7 @@ public final class BioForms {
 
 	/** Render-state extraction (after {@link HeritageLooks#extract}): a Bio-built player's form, and their wear hidden under it. */
 	public static void extract(LivingEntity entity, LivingEntityRenderState state) {
+		OpalineWings.extract(entity, state);
 		if (!(entity instanceof Player)) {
 			// (0.7.363) a Bio-built player's corpse: MCA's villager look of them, wearing the tags they died with (Kitchen
 			// puts them on it while it's taken), keeps the form and palette they died in
@@ -633,6 +633,9 @@ public final class BioForms {
 		if (palette == BioBuilt.HEARTHWOVEN && form == 2) {
 			return;
 		}
+		if (palette == BioBuilt.OPALINE && form == 2 && !bodyCovered && model.body.visible) {
+			OpalineWings.draw(poseStack, collector, light, model.body, state);
+		}
 		Map<Attach, ModelPart> baked = baked(form, palette);
 		Identifier skin = texture(palette, form + "_parts"), glow = texture(palette, form + "_parts_glow");
 		for (Map.Entry<Attach, ModelPart> entry : baked.entrySet()) {
@@ -704,6 +707,9 @@ public final class BioForms {
 			poseStack.popPose();
 			poseStack.translate(0.0F, 0.0F, tail.length() / 16.0F);
 			poseStack.scale(tail.taper(), tail.taper(), tail.taper());
+		}
+		if (palette == BioBuilt.OPALINE && form == 1) {
+			OpalineWings.buds(poseStack, collector, light);
 		}
 		if (palette != 0 && form == 1) {
 			float radius = palette == 2 ? 2.7F : 1.9F;
