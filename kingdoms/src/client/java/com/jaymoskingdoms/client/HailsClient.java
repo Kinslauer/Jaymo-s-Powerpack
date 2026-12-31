@@ -115,8 +115,8 @@ import org.jspecify.annotations.Nullable;
  * reach, they say something) neither moves the light to another row nor eats your click.</li>
  * <li>The plain right click is done to them, wherever on them the crosshair is ({@link #use}); it used to go to whatever was
  * under the crosshair, so it often did nothing.</li>
- * <li>Right click on the first list folds it to the name line; it used to close with nothing to show for it, and the next
- * left click was a punch.</li>
+ * <li>Right click gets their attention ({@link #back}: a wave, or "Hey!"), and is still Back in More's lists; on the first
+ * list it used to close the column with nothing to show for it, and the next left click was a punch.</li>
  * <li>What only this one offers, just now, comes before what anyone can be told ({@link #fit}).</li>
  * <li>With nothing to be said to them, or too far off to hear you, the column says so ({@link #note}); so does a choice the
  * server couldn't let you say ({@link Hails.Unsaid}).</li>
@@ -1024,9 +1024,11 @@ public final class HailsClient {
 	}
 
 	/**
-	 * Right click (from {@code HailUseMixin}): with a topic open, back to the topics; with what you just said in the wheel's
-	 * place, the wheel back; on the first list, it folds to their name (another click of either sort, or a scroll, opens it).
-	 * False when it isn't ours to take (no wheel, sneaking, a screen open), and the click uses as ever.
+	 * Right click (from {@code HailUseMixin}) on the one you hold: with More's lists open, back a list; otherwise it gets their
+	 * attention, whether or not there's anything to pick ({@code HailAttention}, on the server: a wave if they can see you, else
+	 * "Hey!"), and brings the choices back if they'd folded or your words stood in their place. Andy (2026-12-31): "while
+	 * holding the hail, right clicking should "get their attention"". False when it isn't ours to take (nobody held or you're
+	 * turned away, an animal, sneaking, a screen open), and the click uses as ever.
 	 */
 	public static boolean back() {
 		Minecraft minecraft = Minecraft.getInstance();
@@ -1036,41 +1038,38 @@ public final class HailsClient {
 		if (minecraft.gui.screen() != null || minecraft.player == null || minecraft.player.isShiftKeyDown() || minecraft.player.isSpectator()) {
 			return false;
 		}
-		LivingEntity animal = held();
-		if (animal != null && AnimalHails.animal(animal)) {
+		LivingEntity who = attending() ? hailed() : null;
+		if (who == null || AnimalHails.animal(who)) {
 			// (Andy, 2026-12-04: on an animal right click rides, feeds, milks or sits it as ever)
 			return false;
 		}
-		LivingEntity who = current();
-		if (who == null) {
+		boolean choices = held() != null;
+		if (!choices && selfDowned()) {
 			return false;
 		}
 		if (useHeld) {
-			// (holding use repeats the click: one step back a press)
+			// (holding use repeats the click: one a press)
 			return true;
 		}
 		useHeld = true;
-		if (unfold(who)) {
-			// (Andy's pick h6) a right click opens a folded column
-			click(1.0F, 0.3F);
-			return true;
-		}
+		boolean folded = unfold(who);
 		activeAt = Util.getMillis();
-		if (hushed()) {
-			if (Util.getMillis() - saidAt >= PRESS_MS) {
-				saidAt = 0;
-				wheel = 0.0;
-				turned();
+		if (choices && hushed()) {
+			if (Util.getMillis() - saidAt < PRESS_MS) {
+				return true;
 			}
-			return true;
-		}
-		if ((open != null || tree != null || treesOpen) && spokes(who).contains(BACK)) {
+			saidAt = 0;
+			wheel = 0.0;
+			turned();
+		} else if (choices && !folded && (open != null || tree != null || treesOpen) && spokes(who).contains(BACK)) {
 			goBack(who);
 			return true;
+		} else {
+			click(1.0F, 0.3F);
 		}
-		// on the first list: it folds to their name (Andy, 2026-12-03: another right click opens it again)
-		activeAt = Util.getMillis() - FOLD_MS;
-		click(0.8F, 0.3F);
+		if (!selfDowned() && ClientPlayNetworking.canSend(com.jaymoskingdoms.HailAttention.Call.TYPE)) {
+			ClientPlayNetworking.send(new com.jaymoskingdoms.HailAttention.Call(who.getId()));
+		}
 		return true;
 	}
 

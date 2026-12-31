@@ -80,6 +80,8 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * Another player gets your line and answers for themselves.
  * <p>
+ * Whoever is hailed stops and faces you, and right click gets their attention with a wave or a "Hey!": {@link HailAttention}.
+ * <p>
  * An animal hears you too (Andy, 2026-12-04: "you can speak to them too, and pet your pets from there"): what it can be
  * told, and how it answers, are {@link AnimalHails}'.
  */
@@ -1202,6 +1204,8 @@ public final class Hails {
 		if (HAILED.size() < 4096 || HAILED.containsKey(who.getUUID())) {
 			HAILED.computeIfAbsent(who.getUUID(), k -> new java.util.HashSet<>()).add(player.getUUID());
 		}
+		// (they stay to hear more: HailAttention)
+		HailAttention.said(player, who, act);
 		// (a word back answers whatever they'd brought up with you: Mentions)
 		Mentions.answered(player, who);
 		// (Andy 2026-12-11) a word with one of a people opens their start (RaisedPeoples)
@@ -1988,6 +1992,7 @@ public final class Hails {
 
 	/** They step away from you a few blocks. */
 	private static void backOff(Mob mob, ServerPlayer player) {
+		HailAttention.let(mob);
 		if (mob instanceof PathfinderMob pm && !(mob instanceof Villager)) {
 			Vec3 to = DefaultRandomPos.getPosAway(pm, BACK_OFF, 4, player.position());
 			if (to != null) {

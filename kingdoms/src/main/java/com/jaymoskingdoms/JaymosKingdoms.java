@@ -518,6 +518,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		SelfDefence.register();
 		// (Andy, 2026-12-01) greeting, complimenting and antagonizing whoever the social lock holds, and the tension it makes
 		Hails.register();
+		// (Andy, 2026-12-31) whoever is hailed stops and faces you, and right click gets their attention
+		HailAttention.register();
 		HolsterCalm.register();
 		AnimalHails.register();
 		// (Andy, 2026-12-07) a remark made to you unasked waits for your answer before anyone moves on to something else

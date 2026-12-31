@@ -5,7 +5,8 @@
 - **Nothing gets lost**: picked too soon after your last words, a choice is said a moment later. One that can't be said brings the choices straight back with a word on why, and with nothing to say, or too far away, the dot says that too (`Hails.Unsaid`).
 - **The light stays on your choice** while the list changes round it, and a click no longer goes missing because it just did. A click made before their choices have come in isn't a punch.
 - **Your mouse is your own** while you're turned away from the one you hold: the choices fold to their name and take no clicks or scrolling.
-- **Right click** on the first list folds it to their name instead of hiding it (the next left click was a punch).
+- **They stop and face you** (Andy: "They stop and face you"): one of the people you hail in earshot stands turned to you for eight seconds, and eight more after each thing you say, then goes on with their day; let go of, they go on at once. Not in a fight, in danger, late, hand in hand, at a lesson or on their way to someone. Sneaking, you only stop one who can see you (`HailAttention`).
+- **Right click gets their attention** (Andy: "waving if they can see you, stopping to face you or saying hey to attract a guard or enemy or npc period"): you wave to one who can see you, silently, and say "Hey!" to one who can't. People stop, face you and nod, or walk over if a wall is between you; one too busy says why. A foe who isn't after you stops and looks at a wave, and comes to look for a "Hey!", which others near hear too. In More's lists right click is still Back, and on an animal it's what it always was. It used to close the list.
 - **Leaving a talk** with the one you hold, by Leave, a goodbye or Esc, lets them go (`DialogueCinematic#stop`).
 - Story hint 447 says how it works now. Game tests: `HailTests`.
 - Built by the PR checks; not played.

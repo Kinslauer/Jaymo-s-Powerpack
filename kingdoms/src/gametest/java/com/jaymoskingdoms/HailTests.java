@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.phys.Vec3;
 
@@ -19,7 +20,8 @@ import static com.jaymoskingdoms.SnowPlayTests.floor;
 
 /**
  * Andy (2026-12-31): "Too often will i try to interact and it gets stuck or there arent applicable selections on the list":
- * a hail's choices are ones that come to something with whoever is held, and what's picked is always said.
+ * a hail's choices are ones that come to something with whoever is held, and what's picked is always said. Whoever is hailed
+ * stops and faces you, and right click gets their attention ({@link HailAttention}).
  */
 public final class HailTests {
 	private static Villager person(final GameTestHelper helper, final double x, final double z) {
@@ -76,9 +78,7 @@ public final class HailTests {
 		floor(helper);
 		final ServerPlayer player = SolmeriTests.visitor(helper, new Vec3(1.5, 1.0, 1.5));
 		final Villager v = person(helper, 4.5, 4.5);
-		final Method lock = Class.forName("com.jaymospowers.core.LockOn").getDeclaredMethod("set", ServerPlayer.class, int.class, int.class);
-		lock.setAccessible(true);
-		lock.invoke(null, player, v.getId(), 0);
+		lock(player, v.getId());
 		check(helper, PowersCompat.lockFocus(player) == v, "they're hailed");
 		Hails.hail(player, v.getId(), Act.WAVE.ordinal(), null);
 		check(helper, Hails.hailed(v, player), "the wave is seen");
@@ -89,5 +89,80 @@ public final class HailTests {
 			v.discard();
 			player.discard();
 		});
+	}
+
+	/** {@code player}'s social lock on entity {@code id} (-1: let go), as their client asks for it. */
+	private static void lock(final ServerPlayer player, final int id) throws ReflectiveOperationException {
+		final Method lock = Class.forName("com.jaymospowers.core.LockOn").getDeclaredMethod("set", ServerPlayer.class, int.class, int.class);
+		lock.setAccessible(true);
+		lock.invoke(null, player, id, 0);
+	}
+
+	/** Andy (2026-12-31): "They stop and face you". With their back to you they turn round and stand there; let go, they're free again. */
+	@GameTest(maxTicks = 200)
+	public void theyStopAndFaceYou(final GameTestHelper helper) throws ReflectiveOperationException {
+		floor(helper);
+		final ServerPlayer player = SolmeriTests.visitor(helper, new Vec3(1.5, 1.0, 1.5));
+		final Villager v = person(helper, 4.5, 4.5);
+		// (one following you stops for you with trouble about too: the next test's monsters)
+		McaCompat.follow(v, player);
+		check(helper, !HailAttention.sees(v, player), "their back is to you");
+		lock(player, v.getId());
+		final boolean[] stood = {false};
+		helper.succeedWhen(() -> {
+			if (!stood[0]) {
+				// (called to as well: whatever else had them a moment, they stop for it)
+				HailAttention.call(player, v.getId());
+				check(helper, HailAttention.waiting(v, player), "they stop for you");
+				check(helper, v.getAttributeValue(Attributes.MOVEMENT_SPEED) == 0.0, "and stay where they are");
+				check(helper, Senses.inCone(v, player), "turned to you");
+				stood[0] = true;
+				try {
+					lock(player, -1);
+				} catch (final ReflectiveOperationException e) {
+					throw new IllegalStateException(e);
+				}
+			}
+			check(helper, !HailAttention.waiting(v, player) && v.getAttributeValue(Attributes.MOVEMENT_SPEED) > 0.0, "let go of, they go on with their day");
+			v.discard();
+			player.discard();
+		});
+	}
+
+	/** Someone with a fight on their hands doesn't stop, called to or not. */
+	@GameTest(maxTicks = 40)
+	public void someoneFightingDoesntStop(final GameTestHelper helper) throws ReflectiveOperationException {
+		floor(helper);
+		final ServerPlayer player = SolmeriTests.visitor(helper, new Vec3(1.5, 1.0, 1.5));
+		final Villager v = person(helper, 4.5, 4.5);
+		final Mob foe = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new BlockPos(6, 1, 6));
+		v.setTarget(foe);
+		lock(player, v.getId());
+		HailAttention.call(player, v.getId());
+		check(helper, !HailAttention.waiting(v, player), "they've a husk to see to");
+		foe.discard();
+		v.discard();
+		player.discard();
+		helper.succeed();
+	}
+
+	/** Andy (2026-12-31): "saying hey to attract a guard or enemy": one with its back to you comes to look. */
+	@GameTest(maxTicks = 40)
+	public void aHeyBringsAFoeToLook(final GameTestHelper helper) throws ReflectiveOperationException {
+		floor(helper);
+		final ServerPlayer player = SolmeriTests.visitor(helper, new Vec3(1.5, 1.0, 1.5));
+		final Mob raider = helper.spawn(EntityTypes.PILLAGER, new BlockPos(6, 1, 6));
+		raider.setYRot(0.0F);
+		raider.setYHeadRot(0.0F);
+		raider.setYBodyRot(0.0F);
+		check(helper, !HailAttention.sees(raider, player), "it hasn't seen you");
+		lock(player, raider.getId());
+		check(helper, !HailAttention.waiting(raider, player) && !Senses.searchingFor(raider, player), "the dot alone gives nothing away");
+		HailAttention.call(player, raider.getId());
+		check(helper, Senses.searchingFor(raider, player), "a Hey! brings it to look");
+		check(helper, !HailAttention.waiting(raider, player), "a foe doesn't stand waiting on you");
+		raider.discard();
+		player.discard();
+		helper.succeed();
 	}
 }
