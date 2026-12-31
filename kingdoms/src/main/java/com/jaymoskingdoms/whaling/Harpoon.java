@@ -43,6 +43,10 @@ import org.jspecify.annotations.Nullable;
  * after it; slack is taken in as the boat closes, so a tiring whale is hauled up to. A line strained past
  * {@link #SNAP} parts. A harpoon that misses drops where it lands to be picked up again.
  *
+ * <p>A <b>storm harpoon</b> (Andy's pick, 2026-12-30: "a harpoon with lightning in it") carries lightning in its iron. Lodged, it lets it
+ * out down the line in {@link #PULSES} shocks, and its line holds whatever it's in: a drake of the Black Reef can't climb away from it. Spent,
+ * it's only a harpoon again.
+ *
  * <p>The pull on the boat is worked out on whichever side moves the boat (the steering player's game, for a boat or
  * the player themself; the server for ships and anything else), the pull back on the whale on the server.
  */
@@ -73,6 +77,15 @@ public final class Harpoon extends Projectile {
 	/** Where its line is made fast aboard a ship (her frame). */
 	private static final EntityDataAccessor<org.joml.Vector3fc> KNOT = SynchedEntityData.defineId(Harpoon.class, EntityDataSerializers.VECTOR3);
 
+	/** Whether there's still lightning in it. */
+	private static final EntityDataAccessor<Boolean> STORM = SynchedEntityData.defineId(Harpoon.class, EntityDataSerializers.BOOLEAN);
+	/** A storm harpoon: how many shocks are in it, how long between them (ticks), what each does, and how hard its line holds (blocks a tick, at most). */
+	static final int PULSES = 8, BETWEEN = 18;
+	static final float SHOCK = 4.0F;
+	static final double HOLDS = 0.7;
+	private static final int STORM_BLUE = 0x9FD8FF;
+
+	private int pulses, sinceShock;
 	private @Nullable EntityReference<Entity> lodged, anchor;
 	private int life;
 
@@ -83,8 +96,12 @@ public final class Harpoon extends Projectile {
 	}
 
 	/** Throws one from {@code thrower}, its line made fast to their boat, their ship or them. */
-	static void thrown(ServerLevel level, LivingEntity thrower) {
+	static void thrown(ServerLevel level, LivingEntity thrower, boolean storm) {
 		Harpoon h = new Harpoon(Whaling.HARPOON, level);
+		if (storm) {
+			h.entityData.set(STORM, true);
+			h.pulses = PULSES;
+		}
 		h.setOwner(thrower);
 		h.setPos(thrower.getX(), thrower.getEyeY() - 0.1, thrower.getZ());
 		h.shootFromRotation(thrower, thrower.getXRot(), thrower.getYRot(), 0.0F, SPEED, SPREAD);
@@ -133,6 +150,7 @@ public final class Harpoon extends Projectile {
 		builder.define(LINE, (float)FIRST_LINE);
 		builder.define(SPOT, new Vector3f());
 		builder.define(KNOT, new Vector3f());
+		builder.define(STORM, false);
 	}
 
 	/** What it's lodged in (null: in flight, or not yet found again after loading). */
@@ -216,8 +234,12 @@ public final class Harpoon extends Projectile {
 			}
 			this.setPos(this.spot(in, 1.0F));
 			this.tether(in);
-			if (this.level() instanceof ServerLevel level && in.isRemoved()) {
-				this.loose(level);
+			if (this.level() instanceof ServerLevel level) {
+				if (in.isRemoved()) {
+					this.loose(level);
+				} else if (this.storm()) {
+					this.shock(level, in);
+				}
 			}
 			return;
 		}
@@ -358,13 +380,47 @@ public final class Harpoon extends Projectile {
 			} else if (skyWhale(in) || Quarry.other(in) != null) {
 				// (the sky's whale, and the other mods' whales of the sea: Quarry)
 				in.setDeltaMovement(in.getDeltaMovement().add(dir.scale(pull * WHALE_SHARE)));
+			} else if (this.storm()) {
+				// (whatever way it's flying, it gets no farther than the line)
+				in.move(net.minecraft.world.entity.MoverType.SELF, dir.scale(Math.min(HOLDS, strain)));
 			}
+		}
+	}
+
+	/** Whether there's lightning in it yet. */
+	public boolean storm() {
+		return this.entityData.get(STORM);
+	}
+
+	/** The current runs down the line and through what it's in; the last of it, and it's plain iron that comes away. */
+	private void shock(ServerLevel level, Entity in) {
+		if (++this.sinceShock < BETWEEN) {
+			if (this.sinceShock % 3 == 0) {
+				level.sendParticles(com.jaymoskingdoms.Fx.spark(STORM_BLUE, 0.8F), this.getX(), this.getY(), this.getZ(), 2, 0.3, 0.3, 0.3, 0.02);
+			}
+			return;
+		}
+		this.sinceShock = 0;
+		Vec3 at = this.position();
+		Entity anchorEntity = this.anchor();
+		if (anchorEntity != null) {
+			com.jaymoskingdoms.Fx.bolt(level, this.knot(anchorEntity, 1.0F), at, 0.14F, STORM_BLUE, 8);
+		}
+		com.jaymoskingdoms.Fx.bolt(level, at, in.position().add(0.0, in.getBbHeight() * 0.5, 0.0), 0.3F, STORM_BLUE, 8);
+		level.playSound(null, at.x, at.y, at.z, SoundEvents.TRIDENT_THUNDER.value(), SoundSource.PLAYERS, 0.5F, 1.7F);
+		if (in instanceof LivingEntity living && living.isAlive()) {
+			living.hurtServer(level, this.damageSources().lightningBolt(), SHOCK);
+		}
+		if (--this.pulses <= 0) {
+			this.entityData.set(STORM, false);
+			this.loose(level);
 		}
 	}
 
 	/** It drops free as a harpoon to pick up (and its line goes with it). */
 	private void loose(ServerLevel level) {
-		this.spawnAtLocation(level, new ItemStack(Whaling.HARPOON_ITEM));
+		// (one that struck nothing still has all its lightning)
+		this.spawnAtLocation(level, new ItemStack(this.storm() && this.pulses >= PULSES ? Whaling.STORM_HARPOON_ITEM : Whaling.HARPOON_ITEM));
 		this.discard();
 	}
 
@@ -424,6 +480,7 @@ public final class Harpoon extends Projectile {
 		EntityReference.store(this.lodged, output, "Lodged");
 		EntityReference.store(this.anchor, output, "Anchor");
 		output.putFloat("Line", this.line());
+		output.putInt("Pulses", this.pulses);
 		org.joml.Vector3fc s = this.entityData.get(SPOT), k = this.entityData.get(KNOT);
 		output.putFloat("SpotX", s.x());
 		output.putFloat("SpotY", s.y());
@@ -439,6 +496,8 @@ public final class Harpoon extends Projectile {
 		this.lodged = EntityReference.read(input, "Lodged");
 		this.anchor = EntityReference.read(input, "Anchor");
 		this.entityData.set(LINE, input.getFloatOr("Line", (float)FIRST_LINE));
+		this.pulses = input.getIntOr("Pulses", 0);
+		this.entityData.set(STORM, this.pulses > 0);
 		this.entityData.set(SPOT, new Vector3f(input.getFloatOr("SpotX", 0.0F), input.getFloatOr("SpotY", 0.0F), input.getFloatOr("SpotZ", 0.0F)));
 		this.entityData.set(KNOT, new Vector3f(input.getFloatOr("KnotX", 0.0F), input.getFloatOr("KnotY", 0.0F), input.getFloatOr("KnotZ", 0.0F)));
 	}

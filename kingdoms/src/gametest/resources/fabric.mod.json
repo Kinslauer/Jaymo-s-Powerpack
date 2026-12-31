@@ -9,6 +9,7 @@
 			"com.jaymoskingdoms.CloseWatch"
 		],
 		"fabric-gametest": [
+			"com.jaymoskingdoms.whaling.StormHarpoonTests",
 			"com.jaymoskingdoms.PlotGroundTests",
 			"com.jaymoskingdoms.PeopleFightTests",
 			"com.jaymoskingdoms.WreathTests",
