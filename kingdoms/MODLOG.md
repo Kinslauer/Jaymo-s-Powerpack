@@ -32716,3 +32716,18 @@ Andy's Pangaea picks, 2026-12-31. All of it on the Overworld, on a falling world
 - **Gales on the high ground**: the wind turns to blow toward the other world. A bare ridge shoves you along (crouch and it shoves about a third as hard), the open ground a little, and behind a hill, a wood or a wall there's next to none. Ships, arrows and airborne things feel it too. It never blows torches out by itself.
 - `disasters.LastDay`, `Earthquakes#sky`, `Storms#pull`, `sailing.WindPush#groundDrift`. Operators: `/incursion start home`, `/incursion near 76` to `99`, and `/kingdom disaster sky` brings the next shock and slide at once.
 - Built; not played.
+
+## 0.27.97 (2026-12-31): Toasts and the life aim's page wait for your first steps (#4559)
+
+- **After joining or a new life**, the advancement toasts earned on joining (and new-recipe, heritage and other toasts) no
+  longer come up over the opening: they wait until the story, MCA's creator and every opening film (the farmhand's wake,
+  a place's entrance, story scenes, a Z Fighter start's opening, the eyes opening on a wake) are over and you press a
+  movement key (walk, strafe, jump or sneak). Then they come up in the order they were earned, each for its full time.
+  Recipe toasts held meanwhile still gather into one toast.
+- **The life aim's page** ("You are <name>, a <class> of <heritage> heritage", the scrap or the book page) waits the same
+  way, so it opens as you take your first steps, never over a cinematic.
+- **Later on**, a toast that comes while any film, cutscene or talk camera plays waits for it to end (no step needed).
+- If no step ever comes (keys held dead by something unknown), everything is let through after two minutes in the clear.
+- The heritage toast's chime now sounds as the toast shows, not when it was earned.
+- Client only: `client/FirstSteps`, `mixin/tweaks/HeldToastsMixin` (ToastManager addToast/getToast), `AimPageClient`,
+  `HeritageToast`. Built; not played.
