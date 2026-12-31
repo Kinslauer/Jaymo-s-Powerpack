@@ -412,6 +412,8 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.core.wet.Charred.init();
 		// wet and soaked, rust on metal armour, scrubbing with a straw wisp or sand
 		com.jaymospowers.core.wet.Wet.init();
+		// where rain puddles lie (drawn by client/wet/PuddlesClient), and lightning running through them
+		com.jaymospowers.core.wet.Puddles.init();
 		com.jaymospowers.core.wet.Rust.init();
 		com.jaymospowers.core.wet.RustingIron.init();
 		// holes worn into armour by hard blows (core/ArmourHoles), wiped by a repair

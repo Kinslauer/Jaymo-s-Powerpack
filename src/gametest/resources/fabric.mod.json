@@ -94,6 +94,7 @@
 			"com.jaymospowers.core.MasteryTests",
 			"com.jaymospowers.core.ChunkTidyTests",
 			"com.jaymospowers.core.LandUnderTests",
+			"com.jaymospowers.core.wet.PuddleTests",
 			"com.jaymospowers.water.PulledSeaTests",
 			"com.jaymospowers.core.RoadAheadTests",
 			"com.jaymospowers.core.WhereYouStandTests",
