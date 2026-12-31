@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-31 16:55). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-31 17:08). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -18,12 +18,13 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-20 waiting for a bot, 0 being built, 0 in review: see [[Kanban]].
+19 waiting for a bot, 0 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4592 conduit monuments keep to their own land (Powers, Kingdoms, Kitchen, 2026-12-31)
 - [ ] #4590 Void Arsenal's three Sovereigns, and Xanu gets his Black Reef body (Powers, 2026-12-31)
 - [ ] #4589 follow Kingdoms' moved vampires (Powers, Kingdoms, 2026-12-31)
 - [ ] #4588 follow Kingdoms' moved classes (Powers, Kingdoms, Kitchen, 2026-12-31)
@@ -32,6 +33,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4578 the rest of the powers' moves can go on the skill bar (Powers, Kingdoms, 2026-12-31)
 - [ ] #4577 The Reef King can't be saved by a totem (Powers, 2026-12-31)
 - [ ] #4574 The server no longer stops to wait for land that isn't made yet (Kingdoms, 2026-12-31)
+- [ ] #4573 one of the Patrol knows what job they're on, and Powers' talks flow (Powers, Kingdoms, 2026-12-31)
 - [ ] #4572 hails: middle mouse holds someone till you let them go (Powers, Kingdoms, 2026-12-31)
 - [ ] #4571 symbiote models rework and ZFighter hair body collisions (Powers, 2026-12-31)
 - [ ] #4570 The black gets into the Nether (Powers, 2026-12-31)
@@ -82,9 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4523 The first night at the mound happens round you (Kingdoms, 2026-12-30)
 - [ ] #4517 One thing more each night under the Reef King's sky: light draws his drakes, and he takes animals (Powers, 2026-12-30)
 - [ ] #4516 White symbiotes the Reef King turns (Powers, 2026-12-30)
-- [ ] #4514 The pale burst frees whom the Reef King took (Powers, 2026-12-30)
-- [ ] #4513 Costume Table: thirteen ready-made suits (Powers, 2026-12-30)
-- …and 1692 older ones.
+- …and 1694 older ones.
 
 ## Health
 
