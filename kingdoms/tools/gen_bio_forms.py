@@ -17,6 +17,7 @@ Writes textures/entity/heritage/bioform/<palette>_<form>_skin.png, _glow.png (th
 <palette>_<form>_parts.png, _parts_glow.png (the model parts) and <palette>_tail.png (the absorbing tail drawn in the
 world), and prints the parts table for client/BioForms.java. Everything is our own, drawn from plain ramps and noise.
 Run from the kingdoms folder:  python -I tools/gen_bio_forms.py
+Use --variants to rebuild only Brassbound and Opaline. Add --java to print their model tables.
 """
 import math
 import os
@@ -368,6 +369,206 @@ def head(p, face, i, j, form, c, seed):
 # ---- the parts: (attach, name, pivot, rotation, [(w, h, d, x, y, z, paint)], child-of) ------------------------------------
 # paint: a role name the part's faces are painted in (ramped, banded)
 
+# Each row is a face of the player mesh. The same material keys carry into the raised parts.
+# d iron/indigo, s shaded metal/crystal, m midtone, h highlight, v patina/lilac, w enamel,
+# a and b are the hot core and its rim.
+RAMPS = {
+    "brassbound": dict(zip("dsmhvwab", (0x252432, 0x77402C, 0xC27440, 0xFFBF68, 0x48AD99, 0xFFE3AA, 0xFFF48B, 0xFF891E))),
+    "opaline": dict(zip("dsmhvwab", (0x262043, 0x564E89, 0x70C8C7, 0xB5F5E8, 0xB18AE6, 0xFBFAFF, 0x60FFFF, 0xF6ADFF))),
+}
+MASKS = {
+    "brassbound": [
+        ("hmmmmmmh", "msvssvsm", "sdddddds", "dddbbddd", "sdbawbds", "sddbbdds", "mddsddmm", "sdmdmdms"),
+        ("hmmmmmmh", "mmhmmhmm", "ssmhhmss", "dddddddd", "dbaaaabd", "sdddddds", "msdssdsm", "dsmmmmsd"),
+        ("mmhmmhmm", "mhwwwwhm", "mwwhhwwm", "sdaddads", "mvwhhwvm", "mvwwwwvm", "smwsswms", "dsmwwmsd"),
+    ],
+    "opaline": [
+        ("whhhhhhw", "hhmmmmhh", "mssssssm", "dabddbad", "wdvddvdw", "hwddddwh", "mwsddswm", "smvssvms"),
+        ("hwwhhwwh", "mhwwwwhm", "smhhhhms", "dadbbdad", "dsaddasd", "msddddsm", "hmvvvvmh", "smvwwvms"),
+        ("hwwmmwwh", "whmaamhw", "mmhaahmm", "sddssdds", "dabddbad", "wvwwwwvw", "hwwvvwwh", "mhwwwwhm"),
+    ],
+}
+CHESTS = {
+    "brassbound": [
+        ("sddhhdds", "mhsddshm", "hmmbbmmh", "mmbaabmm", "ssmbbmss", "vmsddsmv", "ddssssdd", "sdddddds", "dssssssd", "sdddddds", "mmhvvhmm", "sshmmhss"),
+        ("hssddssh", "mhmmmmhm", "smdhhdms", "mdabbadm", "mddddddm", "mdabbadm", "mddddddm", "mdabbadm", "smdssdms", "hmmmmmmh", "mvsddsvm", "ssdmmdss"),
+        ("hmsddsmh", "whmvvmhw", "mwhmmhwm", "vmhabhmv", "smhaahms", "dsmhhmsd", "mdsmmsdm", "dmdssdmd", "dsddddsd", "sdvvvvds", "mmhhhhmm", "dsmhhmsd"),
+    ],
+    "opaline": [
+        ("hmsddsmh", "whmssmhw", "hwwhhwwh", "mhhaahhm", "smhbbhms", "dsmhhmsd", "dsvmmvsd", "dvvvvvvd", "dsvvvvsd", "dsmvvmsd", "mhhmmhhm", "smhhhhms"),
+        ("mhsddshm", "wwhmmhww", "hwwvvwwh", "mhwbbwhm", "hmvaavmh", "whwbbwhw", "mhwvvwhm", "smhwwhms", "dvmhhmvd", "dsmvvmsd", "hmhwwhmh", "smhhhhms"),
+        ("whsddshw", "hwmssmwh", "mhwvvwhm", "dmhaahmd", "dsmbbmsd", "mhwmmwhm", "hmhwwhmh", "wmhvvhmw", "whmhhmhw", "hwmvvmwh", "mhwwwwhm", "smhhhhms"),
+    ],
+}
+
+
+SHINS = {
+    "brassbound": (
+        ("smms", "mhms", "mvms", "smms", "dddd", "shhs", "smms", "dmhd", "dmmd", "dvvd", "smms", "dddd"),
+        ("hmms", "mvvs", "smms", "dddd", "shhs", "hmmh", "mssm", "shms", "shms", "svvs", "hmms", "sdds"),
+        ("shms", "mhmm", "smms", "dvvd", "shhs", "mhwm", "smms", "dmhd", "dmhd", "smms", "hvvm", "dssd")),
+    "opaline": (
+        ("hmms", "whhm", "mhhm", "smms", "dssd", "svvs", "dssd", "dmsd", "dvsd", "dvsd", "smms", "dddd"),
+        ("whhm", "hwwh", "mhhm", "svvs", "dssd", "mhhm", "hvvm", "smms", "dvsd", "dvsd", "svvs", "dddd"),
+        ("whhm", "hwwm", "whhm", "smms", "mvvh", "hwwh", "mhwm", "shwm", "smhm", "svvs", "mhhm", "ssms")),
+}
+
+
+def variant_skin(name, form):
+    brass = name == "brassbound"
+
+    def material(part, face, i, j, w, h):
+        if face == "front" and part in ("head", "body"):
+            return (MASKS if part == "head" else CHESTS)[name][form][j][i]
+        if face in ("top", "bottom"):
+            return "s" if face == "bottom" else ("h" if i == 0 or j == 0 else "m" if brass else "w")
+        if part == "head":
+            if face != "back" and j in (3, 4):
+                return "d" if i not in (3, 4) else "v"
+            return ("hmmssdms" if brass else "whhmmsvh")[j]
+        if part == "body":
+            if face == "back" and i in (3, 4):
+                return "d"
+            return ("mhmsmvdsdsms" if brass else "whhmhmsvsvhm")[j]
+        if part.endswith("leg"):
+            # Recessed knee joints, then a raised central shin guard or cut crystal.
+            if face == "front":
+                return SHINS[name][form][j][i]
+            return ("smmmdsmmmsds" if brass else ("hhmmsvdddsmd" if form < 2 else "wwhmvhhhmmhs"))[j]
+        if brass:
+            band = ("hmmsddmhmsdd", "mhmsdsmhmhms", "hmvsdmhhmsvd")[form]
+            if form == 0 and part == "larm":
+                band = "msddvddmsddd"
+            if j in (1, 7) and i in (0, w - 1):
+                return "w"
+            if j == 9 and i in (1, 2):
+                return "v"
+            return band[j]
+        band = ("whmssddvddsm", "whhmsdvmhhms", "hwwmswhhmvwh")[form]
+        if j in (2, 8) and i in (1, 2):
+            return "v" if j == 2 else "h"
+        return band[j]
+
+    def pixel(part, face, i, j, w, h):
+        key = material(part, face, i, j, w, h)
+        color = hexc(RAMPS[name][key])
+        if key in "ab":
+            return color
+        factor = 1.07 if i == 0 else 0.81 if i == w - 1 else 1.0
+        if face in ("right", "back"):
+            factor *= 0.89
+        return shade(color, factor * (0.96 + 0.08 * hsh(i, j, form)))
+
+    def glow(*args):
+        key = material(*args)
+        return hexc(RAMPS[name][key]) if key in "ab" else None
+
+    return pixel, glow
+
+
+def variant_parts(name, form):
+    parts = []
+
+    def add(bone, label, pivot, boxes, roll=0, pitch=0):
+        parts.append((bone, bone + "_" + label, pivot, (pitch, 0, roll), boxes, None))
+
+    def ray(bone, label, pivot, length, roll, pitch=0, width=2):
+        add(bone, label, pivot, [(width, length, 1, -width / 2, -length, -0.5, "facet"),
+                                 (1, 2, 1, -0.5, -length - 2, -0.5, "tip")], roll, pitch)
+
+    brass = name == "brassbound"
+    add("body", "strand", (0, 0, 2.2), [(1, 10, 1, -0.5, 0, 0, "spine")])
+    if brass and form == 0:
+        add("head", "stack", (-2.7, -7, 0), [(2, 6, 2, -1, -6, -1, "pipe"), (3, 1, 3, -1.5, -7, -1.5, "iron")], -0.28)
+        add("head", "key", (4, -4, 0), [(2, 1, 1, 0, 0, -0.5, "rim"), (1, 3, 1, 2, -1, -0.5, "rim"),
+                                         (1, 1, 3, 2, -2, -1.5, "rim"), (1, 1, 3, 2, 2, -1.5, "rim")])
+        add("head", "lens", (0, -4, -4), [(4, 3, 1, -2, -1, -1, "lens")])
+        add("body", "turbine", (1.9, 4, 2), [(5, 6, 3, -2.5, -3, 0, "plate"), (5, 5, 1, -2.5, -2.5, 3, "gear")])
+        add("rarm", "hammer", (-1, 5, 0), [(5, 5, 5, -2.5, 0, -2.5, "pipe"), (4, 2, 4, -2, 5, -2, "iron")])
+        add("larm", "pincer", (1, 9, 0), [(1, 4, 2, -2, 0, -1, "rim"), (1, 3, 2, 1, 0, -1, "rim")])
+    if brass and form == 1:
+        add("head", "hood", (0, -7, 0), [(9, 2, 9, -4.5, -1.5, -4.5, "plate"), (8, 1, 2, -4, 0.5, -5, "iron")])
+    if brass and form == 2:
+        add("head", "diadem", (0, -7, -4), [(8, 1, 1, -4, -1, -0.7, "rim"), (2, 2, 1, -1, -2, -1.2, "gem")])
+        ray("head", "zenith", (0, -8, -3.5), 3, 0)
+    if not brass and form < 2:
+        ray("head", "crest", (2, -7, 0), 5 + form, 0.35, -0.22, 2 + form)
+        ray("head", "shard", (-2, -7, 1), 2, -0.45)
+        add("head", "brow", (0, -6, -4), [(8, 1, 1, -4, -1, -0.7, "facet")])
+        if form == 1:
+            add("head", "jaw", (0, -1, -4), [(6, 2, 1, -3, -1, -0.6, "violet")])
+    if form == 2:
+        add("body", "folded", (0, 10, 2), [(3, 3, 2, -1.5, -1, 0, "facet"), (1, 3, 1, -0.5, 2, 0.5, "tip")], pitch=0.26)
+    for side, arm in ((-1, "rarm"), (1, "larm")):
+        if brass and form == 1:
+            add(arm, "mortar", (side, -2, 0), [(3, 5, 3, -1.5, -4, -1.5, "pipe"), (4, 1, 4, -2, -5, -2, "iron")], side * 0.32, -0.24)
+            add(arm, "gauntlet", (side, 5, 0), [(5, 5, 5, -2.5, 0, -2.5, "plate"), (1, 5, 5, 2.5 if side > 0 else -3.5, 0, -2.5, "gear")])
+            add("body", "boiler" + arm, (side * 2.3, 0, 2), [(3, 9, 3, -1.5, 0, 0, "pipe")])
+        if brass and form == 2:
+            ray("head", "sun" + arm, (side * 2, -7, -3.5), 3, side * 0.65)
+            ray("body", "pinion" + arm, (side * 2, 4, 3.8), 12, side * 0.91, -0.28, 3)
+            ray("body", "vane" + arm, (side * 2, 5, 3.4), 10, side * 1.97, -0.34)
+        if not brass and form < 2:
+            ray("body", "spire" + arm, (side, 5, 3.7), 8 + form, side * 0.72, -0.32, 2 + form)
+            ray("body", "prism" + arm, (side, 7, 3.6), 6 + form, side * 1.37, -0.38)
+            if form == 0:
+                add("head", "fang" + arm, (side * 3, -3, -4), [(1, 3, 1, -0.5, 0, -1, "facet")], side * 0.36, -0.42)
+            elif side > 0:
+                add(arm, "geode", (1, -2, 0), [(6, 2, 6, -3, -1, -3, "facet"), (4, 2, 4, -2, -3, -2, "facet")])
+            else:
+                add(arm, "bracer", (-1, 5, 0), [(5, 5, 5, -2.5, 0, -2.5, "facet")])
+        if not brass and form == 2:
+            # Four equal bars meet at the corners of a diamond behind the head.
+            for y in (-1, 1):
+                add("head", "halo" + arm + str(y), (side * 3.5, -6 + y * 3.5, 4.8),
+                    [(1, 10, 1, -0.5, -5, -0.5, "facet")], side * y * 0.7854)
+            ray("body", "train" + arm, (side * 3, 8, 2.8), 7, side * 2.62, -0.52)
+            add(arm, "collar", (side, -2, 0), [(5, 2, 5, -2.5, -1, -2.5, "facet")])
+        if form == 2 or (not brass and form == 0):
+            ray(arm, "blade", (side * 3, 9, 0), 5, side * 0.37, -0.24, 1)
+    return parts
+
+
+def variant_color(name, paint, face, i, j, w, h):
+    brass = name == "brassbound"
+    key = "m"
+    if paint == "spine" and face == "back":
+        return hexc(DNA[j % len(DNA)])
+    if paint == "iron" and face == "top" and w >= 3:
+        key = "s" if i in (0, w - 1) or j in (0, h - 1) else "d"
+    elif paint in ("iron", "spine"):
+        key = "d" if j else "s"
+    elif paint in ("lens", "gem"):
+        key = ("a" if i in (1, 2) and j == 1 else "b") if face == "front" else "s"
+    elif paint == "gear" and w == h == 5:
+        key = ("sdhds", "dhhhd", "hhvhh", "dhhhd", "sdhds")[j][i]
+    elif paint in ("plate", "pipe", "rim"):
+        key = "h" if j == 0 or i == 0 else "s" if j == h - 1 else "m"
+        if paint == "pipe" and (j == 1 or j == h - 2):
+            key = "d" if i != 1 else "v"
+        if paint == "plate" and i in (1, w - 2) and j in (1, h - 2):
+            key = "w"
+    elif paint == "tail":
+        key = ("dhds" if brass else "mhvw")[i % 4]
+        if face in ("front", "back") or j == 0 and face in ("left", "right"):
+            key = "s" if brass else "v"
+    elif paint == "violet":
+        key = "v" if j else "s"
+    elif paint == "sting" and w == 2:
+        key = ("d" if brass else "v") if face == "back" else ("m" if brass else "h")
+    elif paint in ("tip", "sting"):
+        key = ("h" if brass else "w") if i == 0 else "v"
+    elif paint == "facet":
+        if brass:
+            key = "h" if i == 0 else "s" if i == w - 1 else "m"
+            if j % 5 == 3:
+                key = "v"
+        else:
+            key = ("w", "h", "m", "v")[min(3, (i * 2 + j * 2 // h) % 4)]
+    return shade(hexc(RAMPS[name][key]), 0.82 if face in ("right", "bottom") else 1.0)
+
+
+
 def parts_for(form):
     P = []
     if form == 0:
@@ -536,7 +737,14 @@ def build(pname, form):
     pack = Packer(64)
     layout = []
     k = 0
-    for attach, name, pivot, rot, boxes, parent in parts_for(form):
+    parts = parts_for(form) if pname == "seamed" else variant_parts(pname, form)
+
+    def color(role, face, i, j, w, h, index):
+        if pname == "seamed":
+            return part_color(p, role, form, face, i, j, w, h, index)
+        return variant_color(pname, role, face, i, j, w, h)
+
+    for attach, name, pivot, rot, boxes, parent in parts:
         placed = []
         for (w, h, d, x, y, z, paint) in boxes:
             u, v = pack.place(w, h, d)
@@ -544,7 +752,9 @@ def build(pname, form):
             for face, (x0, y0, fw, fh) in uv_faces(u, v, w, h, d).items():
                 for j in range(fh):
                     for i in range(fw):
-                        sheet.putpixel((x0 + i, y0 + j), part_color(p, paint, form, face, i, j, fw, fh, k))
+                        sheet.putpixel((x0 + i, y0 + j), color(paint, face, i, j, fw, fh, k))
+                        if paint in ("gem", "lens") and face == "front":
+                            glow.putpixel((x0 + i, y0 + j), sheet.getpixel((x0 + i, y0 + j)))
                         if paint == "spine" and face == "back" and j < 10:
                             glow.putpixel((x0 + i, y0 + j), hexc(DNA[j % len(DNA)]))
             k += 1
@@ -557,7 +767,7 @@ def build(pname, form):
         for face, (x0, y0, fw, fh) in uv_faces(u, v, w, h, d).items():
             for j in range(fh):
                 for i in range(fw):
-                    sheet.putpixel((x0 + i, y0 + j), part_color(p, "tail", form, face, i, j, fw, fh, 40))
+                    sheet.putpixel((x0 + i, y0 + j), color("tail", face, i, j, fw, fh, 40))
     sting_uv = []
     if form in TAILS:
         for (w, h, d, x, y, z) in STING:
@@ -566,7 +776,7 @@ def build(pname, form):
             for face, (x0, y0, fw, fh) in uv_faces(u, v, w, h, d).items():
                 for j in range(fh):
                     for i in range(fw):
-                        sheet.putpixel((x0 + i, y0 + j), part_color(p, "sting", form, face, i, j, fw, fh, 41))
+                        sheet.putpixel((x0 + i, y0 + j), color("sting", face, i, j, fw, fh, 41))
     return sheet, glow, layout, tail_uv, sting_uv
 
 
@@ -577,7 +787,12 @@ def tail_strip(pname):
     img = Image.new("RGBA", (16, 64), (0, 0, 0, 0))
     for j in range(64):
         for i in range(16):
-            if j < 48:
+            if pname != "seamed":
+                role = "tail" if j < 48 else "sting"
+                band = variant_color(pname, role, "left", i % 4, j % 4, 4, 4)
+                if j >= 48 and (i + j // 3) % 4:
+                    band = shade(band, 0.55)
+            elif j < 48:
                 band = mix(p["mid"], p["light"], 0.3 + 0.3 * hsh(i, j, 77))
                 if j % 4 == 3:
                     band = shade(band, 0.72)
@@ -622,16 +837,19 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     tables = []
     for pname in PALETTES:
+        if "--variants" in sys.argv and pname == "seamed":
+            continue
         for form in range(3):
-            fn, gfn = body_fn(pname, form)
+            fn, gfn = body_fn(pname, form) if pname == "seamed" else variant_skin(pname, form)
             skin, glow = paint_skin(fn, gfn)
             skin.save(os.path.join(OUT, "%s_%d_skin.png" % (pname, form)))
             glow.save(os.path.join(OUT, "%s_%d_glow.png" % (pname, form)))
             sheet, pglow, layout, tail_uv, sting_uv = build(pname, form)
             sheet.save(os.path.join(OUT, "%s_%d_parts.png" % (pname, form)))
             pglow.save(os.path.join(OUT, "%s_%d_parts_glow.png" % (pname, form)))
-            if pname == "seamed":
-                tables.append(java_table(layout, tail_uv, sting_uv, form))
+            if form == 0:
+                tables.append("// " + pname)
+            tables.append(java_table(layout, tail_uv, sting_uv, form))
         tail_strip(pname).save(os.path.join(OUT, "%s_tail.png" % pname))
     if "--java" in sys.argv:
         print("\n".join(tables))
