@@ -138,8 +138,11 @@ public final class NightPlayTests {
 		by.setNoAi(true);
 		by.setPermanentlyInvulnerable(true);
 		final ServerPlayer you = keeping(helper, LAMP);
+		// (once the watch is lost the lantern is only a lantern, and they may light it again)
+		final boolean[] out = new boolean[1];
+		helper.onEachTick(() -> out[0] |= helper.getBlockState(LIGHT).is(Lanterns.BURNT_LANTERN));
 		helper.succeedWhen(() -> {
-			check(helper, helper.getBlockState(LIGHT).is(Lanterns.BURNT_LANTERN), "the lantern has gone out");
+			check(helper, out[0], "the lantern has gone out");
 			check(helper, by.isAlive(), "with somebody stood beside it, not %s", by.getRemovalReason());
 			ends(helper, you, "lost");
 			// (last: this is asked over again till the watch has ended)
