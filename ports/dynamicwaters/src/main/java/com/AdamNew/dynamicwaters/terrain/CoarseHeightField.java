@@ -211,7 +211,24 @@ public final class CoarseHeightField {
         return b;
     }
 
+    /** The ground as the river planner reads it: caves filled in ({@link WiredRouter#withoutCaves}). */
     public static int surfaceAt(int x, int z, ChunkGenerator generator, RandomState randomState) {
+        return surfaceAt(x, z, generator, randomState, false);
+    }
+
+    /** How far apart {@link #trueSurfaceAt} looks: a cave can leave a crust thinner than {@link #CELL_HEIGHT}. */
+    private static final int TRUE_STEP = 2;
+
+    /**
+     * The ground as the chunk there is made, cave mouths and all (Jaymo's Powers): what a chunk being carved must take for
+     * its neighbours' columns. With the caves filled in, a lake's edge column read its neighbour across the chunk border
+     * as solid ground, built nothing to hold the water, and the lake ended in a straight wall of water on the border.
+     */
+    public static int trueSurfaceAt(int x, int z, ChunkGenerator generator, RandomState randomState) {
+        return surfaceAt(x, z, generator, randomState, true);
+    }
+
+    private static int surfaceAt(int x, int z, ChunkGenerator generator, RandomState randomState, boolean caves) {
         if (generator == null || randomState == null) return HydrologyManager.getSeaLevel();
         final int minY = generator.getMinY();
         final int maxY = minY + generator.getGenDepth();
@@ -221,7 +238,8 @@ public final class CoarseHeightField {
         try {
             if (generator instanceof NoiseBasedChunkGenerator) {
                 return surfaceFromDensity(randomState, WiredRouter.of(randomState),
-                        SamplerContext.builder().enableCaches().build(), x, z, minY, maxY, CELL_HEIGHT);
+                        SamplerContext.builder().enableCaches().build(), x, z, minY, maxY,
+                        caves ? TRUE_STEP : CELL_HEIGHT, caves);
             }
             return generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG,
                     LevelHeightAccessor.create(minY, generator.getGenDepth()), randomState);
@@ -243,9 +261,14 @@ public final class CoarseHeightField {
 
     static int surfaceFromDensity(RandomState randomState, NoiseRouter router, SamplerContext ctx, int x, int z,
             int minY, int maxY, int cellHeight) {
+        return surfaceFromDensity(randomState, router, ctx, x, z, minY, maxY, cellHeight, false);
+    }
+
+    private static int surfaceFromDensity(RandomState randomState, NoiseRouter router, SamplerContext ctx, int x, int z,
+            int minY, int maxY, int cellHeight, boolean caves) {
         final WiredRouter.Samplers samplers = WiredRouter.samplers(randomState);
         final DensitySampler preliminary = samplers.surface();
-        final DensitySampler density = samplers.density();
+        final DensitySampler density = caves ? samplers.carved() : samplers.density();
 
         int bracket = Math.max(minY, Math.min(maxY - 1, Mth.floor(preliminary.sampleValue(ctx, x, 0, z))));
 

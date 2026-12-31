@@ -5,6 +5,8 @@
 - Not Claude Code? Before editing, open every `.claude/rules/*.md` whose `paths:` match the files you'll touch.
 - Planning or building something players see, walk through, feel or hear, or that runs every frame or tick? Read
   `docs/Craft-Guide.md` first (lighting, materials, places, feel, sound, performance, for this pack).
+- For every 3D model or pose change, follow `tools/model_qa/README.md` before editing. Lock a reference,
+  check each revision with OpenCV and review the two reserved views last. Record any coverage gaps.
 - Build to check your work. Don't start dev client or server runs unless Andy asks.
 - No version numbers in code comments (`(0.21.62)`): say what the code does. Leave the old ones as they are.
 

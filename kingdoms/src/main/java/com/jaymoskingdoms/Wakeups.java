@@ -1,6 +1,10 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.monsters.TrollHolds;
+import com.jaymoskingdoms.night.undead.GreatNecromancer;
+import com.jaymoskingdoms.night.undead.Necropolis;
+import com.jaymoskingdoms.night.vampires.NpcVampires;
+import com.jaymoskingdoms.night.vampires.Vampires;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;

@@ -15,6 +15,10 @@ public interface GuardArt {
 	/** A blow of {@code power} was blocked, or parried ({@code parry}). True if the power paid for the block, which then takes no stamina. */
 	boolean met(ServerPlayer player, @Nullable LivingEntity attacker, @Nullable Projectile shot, boolean parry, float power);
 
+	/** The same blow was met at {@code at}, for what a power shows there. */
+	default void metAt(ServerPlayer player, net.minecraft.world.phys.Vec3 at, boolean parry) {
+	}
+
 	/** Whether {@code player} lets every blow in just now, to do something else with it. */
 	default boolean open(ServerPlayer player) {
 		return false;
@@ -31,11 +35,12 @@ public interface GuardArt {
 		ARTS.add(art);
 	}
 
-	static boolean tell(LivingEntity owner, @Nullable LivingEntity attacker, @Nullable Projectile shot, boolean parry, float power) {
+	static boolean tell(LivingEntity owner, @Nullable LivingEntity attacker, @Nullable Projectile shot, net.minecraft.world.phys.Vec3 at, boolean parry, float power) {
 		boolean paid = false;
 		if (owner instanceof ServerPlayer player) {
 			for (GuardArt art : ARTS) {
 				paid |= art.met(player, attacker, shot, parry, power);
+				art.metAt(player, at, parry);
 			}
 		}
 		return paid;

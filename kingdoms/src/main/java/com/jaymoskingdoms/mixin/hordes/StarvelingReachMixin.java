@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin.hordes;
 
-import com.jaymoskingdoms.RisenBodies;
+import com.jaymoskingdoms.night.undead.RisenBodies;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.AABB;

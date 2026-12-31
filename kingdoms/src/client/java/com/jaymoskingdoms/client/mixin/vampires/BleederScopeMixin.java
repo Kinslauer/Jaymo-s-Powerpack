@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.client.mixin.vampires;
 
-import com.jaymoskingdoms.NpcVampires;
+import com.jaymoskingdoms.night.vampires.NpcVampires;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;

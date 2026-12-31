@@ -229,7 +229,7 @@ public class GraveGhost extends PathfinderMob implements Acting {
 	}
 
 	/** The Reaper harvested it ({@link Reaper}): gone for good, with no thanks and nothing earned. */
-	void reaped(ServerLevel level) {
+	public void reaped(ServerLevel level) {
 		if (this.hasGrave) {
 			ServerLevel home = Factions.level(level.getServer());
 			List<Long> rested = new ArrayList<>(home.getAttachedOrElse(RESTED, List.of()));

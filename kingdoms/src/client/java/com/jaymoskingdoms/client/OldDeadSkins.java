@@ -1,8 +1,8 @@
 package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.RisenBodies;
-import com.jaymoskingdoms.RisenLooks;
+import com.jaymoskingdoms.night.undead.RisenBodies;
+import com.jaymoskingdoms.night.undead.RisenLooks;
 import java.util.UUID;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;

@@ -1,6 +1,8 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.bosses.Duellists;
+import com.jaymoskingdoms.night.vampires.Accusations;
+import com.jaymoskingdoms.night.vampires.Vampires;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;

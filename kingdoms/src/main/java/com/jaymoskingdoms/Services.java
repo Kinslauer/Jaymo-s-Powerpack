@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.vampires.Accusations;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;

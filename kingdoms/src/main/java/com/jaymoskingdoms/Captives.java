@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.money.Money;
+import com.jaymoskingdoms.night.changelings.Doubles;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.serialization.Codec;
@@ -85,9 +86,9 @@ public final class Captives {
 	/** Andy (2026-11-30): "they should never be captive so close to home": nobody is taken from a settlement whose seat is nearer than this. */
 	public static final double HOME_LEAST = 200.0;
 	/** On a villager held in a taker's locked cellar ({@link TakersCellar}): no neighbour knows to free them. Saved. */
-	static final AttachmentType<Boolean> CELLARED = AttachmentRegistry.create(JaymosKingdoms.id("captive_cellared"), builder -> builder.persistent(Codec.BOOL));
+	public static final AttachmentType<Boolean> CELLARED = AttachmentRegistry.create(JaymosKingdoms.id("captive_cellared"), builder -> builder.persistent(Codec.BOOL));
 	/** A bound captive cries out to anyone this near (blocks), at most this often (ticks). */
-	static final double PLEAD_RANGE = 12.0;
+	public static final double PLEAD_RANGE = 12.0;
 	static final long PLEAD_GAP = 160L;
 	/** A freed captive keeps this close to their rescuer (blocks), at this pace. */
 	static final double FOLLOW_CLOSE = 3.0;
@@ -155,7 +156,7 @@ public final class Captives {
 	}
 
 	/** On a villager: they're a captive (bound or being led home). Saved. */
-	static final AttachmentType<Captive> CAPTIVE = AttachmentRegistry.create(JaymosKingdoms.id("captive"), builder -> builder.persistent(Captive.CODEC));
+	public static final AttachmentType<Captive> CAPTIVE = AttachmentRegistry.create(JaymosKingdoms.id("captive"), builder -> builder.persistent(Captive.CODEC));
 	/** (Andy 2026-12-18, picks h2 and h3) On a captive: they know the way home from here on (they knew the land, or asked a local, {@link HomeWay}). Saved. */
 	static final AttachmentType<Boolean> KNOWS_WAY = AttachmentRegistry.create(JaymosKingdoms.id("knows_way_home"), builder -> builder.persistent(Codec.BOOL));
 	/** On a villager while in chains: synced, so clients know a right-click goes to us (and opens no MCA screen). */
@@ -262,7 +263,7 @@ public final class Captives {
 	// ---- taking captives -------------------------------------------------------------------------------------------
 
 	/** A villager taken from the settlement nearest {@code at}, put there in chains. */
-	static @Nullable Villager take(ServerLevel level, BlockPos at) {
+	public static @Nullable Villager take(ServerLevel level, BlockPos at) {
 		if (Theft.lawAt(level, at) != null) {
 			// (on a settlement's own ground its people would have them out of their chains)
 			return null;
@@ -276,7 +277,7 @@ public final class Captives {
 	}
 
 	/** As above; {@code report} false: their town isn't told it's missing one (a taker's cellar keeps its own secret, {@link TakersCellar}). */
-	static @Nullable Villager take(ServerLevel level, BlockPos at, @Nullable Faction home, boolean report) {
+	public static @Nullable Villager take(ServerLevel level, BlockPos at, @Nullable Faction home, boolean report) {
 		Vec3 pos = Vec3.atBottomCenterOf(at);
 		Villager v = McaCompat.newVillager(level, pos);
 		if (v == null) {
@@ -302,7 +303,7 @@ public final class Captives {
 	 * (0.7.439) {@code v}, carried off from {@code home} by raiders ({@link BorderClashes}), held in chains where they are,
 	 * to be brought home.
 	 */
-	static void hold(ServerLevel level, Villager v, Faction home) {
+	public static void hold(ServerLevel level, Villager v, Faction home) {
 		hold(level, v, home, FOLK);
 	}
 
@@ -365,7 +366,7 @@ public final class Captives {
 	}
 
 	/** The nearest settlement someone held at {@code at} may have been taken from: none within {@link #HOME_LEAST}. */
-	static @Nullable Faction farSettlement(MinecraftServer server, BlockPos at) {
+	public static @Nullable Faction farSettlement(MinecraftServer server, BlockPos at) {
 		return nearest(server, at, HOME_LEAST);
 	}
 

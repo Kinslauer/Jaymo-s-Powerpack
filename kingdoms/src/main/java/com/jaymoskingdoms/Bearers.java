@@ -133,7 +133,7 @@ public final class Bearers {
 	static final int ROYAL_MOURNERS = 8, ROYAL_GUARDS = 3, ROYAL_RITE_LINES = 3;
 
 	/** A grave: whose settlement, its headstone, who lies there (their name, their UUID or ""), and the day they were buried. */
-	record Grave(int realm, long head, Component name, String dead, long day) {
+	public record Grave(int realm, long head, Component name, String dead, long day) {
 		static final Codec<Grave> CODEC = RecordCodecBuilder.create(i -> i.group(
 				Codec.INT.fieldOf("realm").forGetter(Grave::realm),
 				Codec.LONG.fieldOf("head").forGetter(Grave::head),
@@ -156,7 +156,7 @@ public final class Bearers {
 	}
 
 	/** Every settlement's graves (on the Overworld). */
-	static final AttachmentType<List<Grave>> GRAVES = AttachmentRegistry.create(JaymosKingdoms.id("graves"),
+	public static final AttachmentType<List<Grave>> GRAVES = AttachmentRegistry.create(JaymosKingdoms.id("graves"),
 		builder -> builder.persistent(Grave.CODEC.listOf()));
 
 	/**

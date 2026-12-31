@@ -133,7 +133,7 @@ public final class Roads {
 			this(a, b, points, laid, stoneA, stoneB, false);
 		}
 
-		String key() {
+		public String key() {
 			return Roads.key(this.a, this.b);
 		}
 	}

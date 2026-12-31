@@ -276,7 +276,7 @@ public final class Camps {
 		return data == null ? BARBARIAN : data.kind();
 	}
 
-	static boolean illager(MinecraftServer server, int id) {
+	public static boolean illager(MinecraftServer server, int id) {
 		return IllagerCamps.KIND.equals(kind(server, id));
 	}
 

@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.creatures;
 
 import com.jaymoskingdoms.DamageKinds;
-import com.jaymoskingdoms.Doubles;
+import com.jaymoskingdoms.night.changelings.Doubles;
 import com.jaymoskingdoms.Deafened;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.ShadowDrain;

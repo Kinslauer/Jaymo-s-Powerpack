@@ -27,7 +27,7 @@ import org.jspecify.annotations.Nullable;
  * Flintlock loads itself, so it's never traded in for that, nor are the flintlocks, which load themselves in the off hand
  * ({@code armory/DualFlintlocks}).
  * <p>
- * In first person only the main hand's pistol is drawn (TaCZ draws one gun); the off hand's shot is heard and flies.
+ * In first person TaCZ draws the main hand's pistol, and {@link TwinGunsView} the other.
  */
 public final class TwinGunsClient {
 	/** The off hand fires next (after a main-hand shot). */
@@ -142,6 +142,7 @@ public final class TwinGunsClient {
 		offReady = now + interval(off);
 		offNext = false;
 		sound(player, off);
+		TwinGunsView.fired();
 		return result("SUCCESS");
 	}
 
@@ -224,6 +225,7 @@ public final class TwinGunsClient {
 			chain = false;
 			pending = 0;
 			offNext = false;
+			TwinGunsView.putAway();
 			return;
 		}
 		if (chain && !busy(player) && TwinGuns.full(player.getMainHandItem())) {

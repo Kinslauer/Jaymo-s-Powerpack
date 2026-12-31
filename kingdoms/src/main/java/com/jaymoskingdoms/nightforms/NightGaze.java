@@ -1,10 +1,10 @@
 package com.jaymoskingdoms.nightforms;
 
-import com.jaymoskingdoms.BloodPage;
+import com.jaymoskingdoms.night.vampires.BloodPage;
 import com.jaymoskingdoms.Folk;
-import com.jaymoskingdoms.NightTargets;
+import com.jaymoskingdoms.night.vampires.NightTargets;
 import com.jaymoskingdoms.Saves;
-import com.jaymoskingdoms.Servants;
+import com.jaymoskingdoms.night.vampires.Servants;
 import com.jaymoskingdoms.Will;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -97,7 +97,7 @@ public final class NightGaze {
 
 	/**
 	 * Whether {@code player}'s gaze holds {@code target} now: their eyes are fixed and have been on it long enough that it walks
-	 * to them ({@link #NEEDED}). A drink from one so held is the calm drink that binds a servant ({@link com.jaymoskingdoms.Servants}).
+	 * to them ({@link #NEEDED}). A drink from one so held is the calm drink that binds a servant ({@link com.jaymoskingdoms.night.vampires.Servants}).
 	 */
 	public static boolean holds(ServerPlayer player, net.minecraft.world.entity.Entity target) {
 		Fix fix = FIXES.get(player.getUUID());
@@ -121,9 +121,9 @@ public final class NightGaze {
 		return e instanceof AbstractVillager || e instanceof Folk || e instanceof AbstractIllager || e instanceof AbstractSkeleton || e instanceof Zombie;
 	}
 
-	/** A tamed horse or wolf: it has no will to hold against the gaze ({@link com.jaymoskingdoms.Servants#beast}). */
+	/** A tamed horse or wolf: it has no will to hold against the gaze ({@link com.jaymoskingdoms.night.vampires.Servants#beast}). */
 	private static boolean willing(LivingEntity e) {
-		return com.jaymoskingdoms.Servants.willing(e);
+		return com.jaymoskingdoms.night.vampires.Servants.willing(e);
 	}
 
 	private static void tick(MinecraftServer server) {

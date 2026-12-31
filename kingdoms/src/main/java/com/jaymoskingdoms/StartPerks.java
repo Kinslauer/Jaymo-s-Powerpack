@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.LifeStory.Start;
+import com.jaymoskingdoms.night.vampires.Accusations;
 import com.mojang.serialization.Codec;
 import java.util.EnumMap;
 import java.util.HashMap;

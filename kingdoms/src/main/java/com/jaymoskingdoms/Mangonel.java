@@ -58,12 +58,12 @@ public final class Mangonel extends Entity {
 
 	public static EntityType<Mangonel> TYPE;
 
-	final Haul haul = new Haul();
+	public final Haul haul = new Haul();
 	private long next;
 	private float damage;
 	private @Nullable LivingEntity mark;
 	/** The enemy seat it's set down before, to batter when no foe is in reach; null on the march. */
-	@Nullable BlockPos seat;
+	@Nullable public BlockPos seat;
 
 	/** Client side: ticks since it last threw, and how far it has rolled (blocks, forward positive). */
 	public int sinceThrown = THROW_TICKS + REST_TICKS + WINCH_TICKS;

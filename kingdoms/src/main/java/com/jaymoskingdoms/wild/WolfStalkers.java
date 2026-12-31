@@ -7,7 +7,7 @@ import com.jaymoskingdoms.disasters.Calamities;
 import com.jaymoskingdoms.disasters.Calamity;
 import com.jaymoskingdoms.disasters.Mist;
 import com.jaymoskingdoms.sailing.Winds;
-import com.jaymoskingdoms.Vampires;
+import com.jaymoskingdoms.night.vampires.Vampires;
 import com.jaymoskingdoms.mixin.MobAccessor;
 import java.util.ArrayList;
 import java.util.Collections;

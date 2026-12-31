@@ -1,5 +1,10 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.undead.BlightCures;
+import com.jaymoskingdoms.night.undead.BlightSigns;
+import com.jaymoskingdoms.night.undead.BlightSpread;
+import com.jaymoskingdoms.night.undead.HollowBlight;
+import com.jaymoskingdoms.night.undead.Hollows;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -158,7 +163,7 @@ public final class KeepingCells {
 	private KeepingCells() {
 	}
 
-	static void register() {
+	public static void register() {
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof Villager v) {
 				if (v.entityTags().contains(SMITH_TAG) && !v.hasAttached(MASTER)) {
@@ -608,7 +613,7 @@ public final class KeepingCells {
 	 * (BlightSpread) {@code v} was cured by {@code player}. Asleep, he never knows who; awake, the tale goes on to his thanks.
 	 * True if he was asleep under his keeping (so he remembers nobody for it).
 	 */
-	static boolean cured(ServerLevel level, Villager v, ServerPlayer player) {
+	public static boolean cured(ServerLevel level, Villager v, ServerPlayer player) {
 		if (!v.entityTags().contains(SMITH_TAG)) {
 			return false;
 		}
@@ -621,7 +626,7 @@ public final class KeepingCells {
 	}
 
 	/** (BlightSpread) {@code v} rose as one of the dead. */
-	static void turned(Villager v) {
+	public static void turned(Villager v) {
 		if (v.entityTags().contains(SMITH_TAG) && v.level() instanceof ServerLevel level) {
 			for (ServerPlayer p : level.getServer().getPlayerList().getPlayers()) {
 				Tales.advance(p, TALE, v, TURNED, null);
