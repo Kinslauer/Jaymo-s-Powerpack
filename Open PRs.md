@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-31 09:29
+updated: 2026-12-31 09:35
 ---
 # Open PRs
 
-18 open, as of 2026-12-31 09:29. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+18 open, as of 2026-12-31 09:35. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4519](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4519) Hermits, stargazers, star-readers and observatories know something of the falling worlds (draft)
@@ -93,7 +93,7 @@ Andy merges only on "merge", one at a time.
 
 ## [#4577](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4577) The Reef King can't be saved by a totem (draft)
 - **Branch:** `claude/reef-king-totem` · **Updated:** 2026-12-31 (today)
-- **Checks:** ⏳ 2 of 7 running
+- **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
 ## Work with no PR
