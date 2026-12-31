@@ -2077,3 +2077,5 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-30 biobuilt-vault-upgrade: Local commit splits four Dreadplate legs into articulated thighs, shins, and feet.
 - 2026-12-30 biobuilt-vault-upgrade: Powers enable three forms to grip walls and ceilings for climbing pursuit.
 - 2026-12-30 biobuilt-vault-upgrade: Surface transitions, NPC pursuit, and foot contact still need a live playtest.
+- 2026-12-30 biobuilt-vault-upgrade: The status changed from in-review to running.
+- 2026-12-30 biobuilt-vault-upgrade: No other facts were added to the note.
