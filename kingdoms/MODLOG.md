@@ -32866,3 +32866,40 @@ Andy's Pangaea picks, 2026-12-31, while a world falls on the Overworld.
 - 602 classes, methods and fields that only neighbours could use are public now, since those neighbours are a folder away. Names Powers and `fabric.mod.json` know them by follow.
 - The sky-watchers' five new classes are on the subject list.
 - Built, not played.
+
+## 0.28.13 (2026-12-31): The Lantern That Went Out: nights two and three (#4535)
+
+- **The second and third nights are nights now**, not a wait of two days. Each has one new thing in it, and between them the keeper's girl and whoever asked you have something new to say.
+- **Your lamp burns down.** On the second night the lantern on the stone gutters and goes out in about a minute unless you feed it (lamp oil, coal or tallow; you're given a jar). With no light there the dead go after the next one they can see. Light it again, or stand there with a lantern in your hand, and they come back.
+- **Some of what you're told is wrong.** Listen to what everybody says about the dead, and then to what you saw.
+- **On the third night their lord comes up himself**, and stands between you and the lamp.
+- **You can lose somebody.** It takes a lamp left dark, and then half a minute more of doing nothing about it. Two new endings.
+- A night that's lost has to be kept again, and there's something to answer for in town. Only one night can be kept each night.
+- If the lantern on the stone is out before you start, the tracker says so.
+- If you were already waiting out the nights, the wait goes on as it was.
+- **Nobody else feeds your lamp.** Townsfolk leave the lantern you're keeping alone, and nobody walks over to light it again if it goes out, and one that already stood nearby won't do in its place.
+- The keeper's girl stands to one side, so she doesn't hide the light, and you no longer faint at the sight of their lord.
+- The tracker shows a long aim whole, and stops saying "(after dark)" once the watch has begun.
+- Not played. Not found yet: why townsfolk near the light sometimes hit you.
+
+## 0.28.14 (2026-12-31): Bio-built: five lines, each with its own body and its own gift (#4568)
+
+- **Five bodies.** Seamed, Brassbound, Opaline, Hearthwoven and Dreadplate each look different at every form. Dreadplate walks on four legs. At Perfect, Hearthwoven wears your own face and clothes, and townsfolk take you for a Heartlander.
+- **Semi-Perfect** is 20% slower, hits harder and drives enemies back. Perfect gets the speed back and keeps the weight.
+- **Seamed** grows a plate at each hit: 10% less from that kind of damage, up to 30%, for 8 seconds. A new kind of damage starts it over.
+- **Brassbound** builds pressure as its blows land. Hold an attack to vent it, for 25% more damage and speed.
+- **Opaline** flies at Perfect: double-tap Jump to open or fold the wings, Jump climbs, Sneak descends.
+- **Dreadplate** has 1.5 more armour, feeds through its gauntlet, and is only ever met in the ruined future: nobody is born one.
+- Classes: `BioForms`, `BioResponses`, `OpalineFlight`, `OpalineWings`, `SeamedPlates`, `BioTailEngulf`.
+- **Nobody picks Dreadplate either**: the heritage screen, the life-story creator, its "surprise me", the old chat offer and
+  `/kingdom blood` leave it out, and no child takes it from a parent (`HeritageVariants.born`, `looks`). A random look for a
+  Vile soul or a reborn body can now be the last look of its blood too, which it never could before.
+- Not played.
+
+## 0.28.15 (2026-12-31): the five Dragonblood looks each get their own horns and face scales (#4576)
+
+- **Dragonblood faces**: the five looks no longer share one set of horns. Dragonblood sweeps back to a charcoal point,
+  Goldscale wears a gilded crown of tines, Rimewyrm a fan of ice shards, Stormwyrm forked horns whose outer tips light in
+  a thunderstorm, and Venomscale low swept horns with acid-stained fangs. Each also gets a keystone between the eyes,
+  stepped brows and cheek guards that leave the eyes clear (`tools/heritage_faces_game.py`, `heritage_faces/looks.json`).
+- Art only: nothing in play changes. Not checked in game under helmets, moving, or in a thunderstorm.

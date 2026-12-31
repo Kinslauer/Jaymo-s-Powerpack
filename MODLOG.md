@@ -22525,3 +22525,11 @@ Andy's Pangaea picks, 2026-12-31.
 - **Xanu, the Reef King** (`Xanu`, `ReefKing`): wears his Black Reef film body, long white locks and red eyes, and spreads
   four-ribbed wings when he goes into his frenzy; folds them when he's beaten. His fight and numbers are unchanged.
 - Built; not played.
+
+## 0.41.82 (2026-12-31): Dreadplate Bio-built walk walls and ceilings (#4568)
+
+- With Kingdoms, a Dreadplate Bio-built can tap Sneak against a wall or ceiling to grip it and walk there. Jump pushes off.
+- The ruined future's hostile Dreadplate androids climb after you.
+- A Brassbound's held attack vents its boiler. Its swings then come faster and push harder for a while.
+- Classes: `GravityWalk`, `GravityWalkClient`, `GravityWalkPose`, `FutureAndroids`, `Hold`, `Swing`, `BladeSweep`, `KingdomsCompat`.
+- Not played.
