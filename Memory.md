@@ -2062,3 +2062,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-30 Incursions 7b: The item was moved to Agents/Done.
 - 2026-12-30 Incursion physics pick list: Generated and checked 16 choices across seven topics and two questions.
 - 2026-12-30 Incursion physics pick list: No gameplay edits or playtest were performed.
+- 2026-12-30 biobuilt-vault-upgrade: Local commit 2b806c3853 gives six Brassbound and Opaline forms distinct faces, armor, tails, and silhouettes.
+- 2026-12-30 biobuilt-vault-upgrade: Seamed files match master byte for byte while Kingdoms built successfully.
+- 2026-12-30 biobuilt-vault-upgrade: No in-game or low-end profiling run was performed.
