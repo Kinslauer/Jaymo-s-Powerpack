@@ -190,6 +190,18 @@ Anything timed in milliseconds instead of ticks (TaCZ's guns are) runs twice as 
 - **V tapped is Barrage, V held is Blade Storm.** The blades aim at the foe in the middle of the view, so look at him first.
 - **Setting blades on one foe** is the Attendant Blades: Far stance, Sneak + F calls them, F at a foe sends them all until it falls. Read in the code (`ArsenalWing.java`), not filmed yet.
 - **Never `/kill` a boss** between takes: it leaves a body.
+- **Dress him again after every start** (`rig/setup.txt`), or the katana has no scabbard and the blows are weak. `roll.sh NAME` does it all: joins, dresses, checks the compile, films. `take.sh NAME` is for the takes after that, and `look.sh NAME` gives the log and a contact sheet.
+- **Restart the game after 3 or 4 takes.** It drops from 30 pictures a second to 10.
+- **A character who dies for good starts a new life** somewhere else, sometimes shackled in an ogre camp, and is pulled back there after every teleport. `java Unshackle` and `java Uncurse` undo it (both are in `setup.txt`). The new life also has other hair and clothes: `java Crop 1` keeps long hair out of the first-person view.
+- **Wounds knock him out long before his health runs out**, and resistance doesn't help. For the film he has 500 health (parts take their toughness from it) and the driver heals his wounds every half second.
+- **A pistol ball through a bare head kills any mob at once**, the Skeleton Lord too, however much health he has. For the film he wears a helmet, which doesn't show on him.
+- **`/wounds heal` also refills health.** To heal only the wounds, note the health, heal, and set it back (`mend` in `Duel.java`).
+- **What a pull brings is luck** until he is ascended: other weapons, burning blocks, the glass gauntlet. `java Pin weaponmod:katana.iron` ascends him and pins the katana.
+- **F within a few ticks of a sword stroke throws the weapon** in Close stance. Wait about 10 ticks.
+- **While guarding, keep stepping in to about 1.9 blocks.** Further out the Lord never swings, so there is nothing to parry.
+- **The Lord's dead need floor to climb out of.** Near the terrace edge none may come, so the driver lets him call again until two are up.
+- **A beaten foe is downed, not dead** (it lies there on 1 health). Finish it: aim at the body, sneak, hold attack.
+- **Check a compile before a take.** Four takes ran on old code because the error was hidden; `roll.sh` stops now.
 - **`cls.sh` compiles every file in `orders/`**, so one broken file stops everybody. Check that yours says ok.
 
 ## Open problems
