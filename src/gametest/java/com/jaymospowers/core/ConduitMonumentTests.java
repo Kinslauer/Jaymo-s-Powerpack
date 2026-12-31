@@ -34,7 +34,7 @@ public final class ConduitMonumentTests {
 		final BlockPos at = helper.absolutePos(BlockPos.ZERO).above(UP);
 		final Class<?> kind = Class.forName(PIECE);
 		final Constructor<?> make = kind.getConstructor(StructureTemplateManager.class, Identifier.class, BlockPos.class, Rotation.class, int.class);
-		final StructurePiece piece = (StructurePiece) make.newInstance(level.getStructureManager(),
+		final StructurePiece piece = (StructurePiece) make.newInstance(level.getServer().getStructureTemplateManager(),
 			Identifier.fromNamespaceAndPath("earth-and-water", "conduit_monument/center_1"), at, Rotation.NONE, 0);
 		final BoundingBox box = piece.getBoundingBox();
 		check(helper, box.getXSpan() >= 14, "the monument's middle is %s wide, too small to tell", box.getXSpan());
