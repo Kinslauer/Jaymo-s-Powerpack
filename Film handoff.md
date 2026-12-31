@@ -221,7 +221,11 @@ Anything timed in milliseconds instead of ticks (TaCZ's guns are) runs twice as 
 - **Ported files:** `env.sh`, `rig/launch.py` (reads `/proc/meminfo`, checks `ps -eo args` for `org.gradle.appname`, `llama-server`, and `fabric-server-launch`), `rig/build.sh`, `rig/cls.sh`, `rig/go.sh` (`4608M` heap), `rig/join.sh`, `rig/turn.sh`, `rig/sheet.sh`.
 - **Measured performance (`film1`, 1280×720):**
   - **Without shaders (`java Shade off`):** 10–28 FPS raw depending on mob count (`web1` hit 20.6 real FPS -> 41 FPS effective at `/tick rate 10` played at 2x; `web5` cleanly ran a full 7-shot Web Slinger → Symbiote fight in `take-web.sh` / `FightWeb.java`).
-  - **With Complementary Unbound shaders:** 4–5 FPS raw (~3.8 real FPS); use `/tick rate 4` (5x) or `/tick rate 3` (6.67x) for smooth final shaded takes.
+  - **With Complementary Unbound shaders:** ~10–12 FPS raw in a compact courtyard (`slinger5` hit 1,111 real pictures in 116 s at `/tick rate 5` -> 38 FPS effective at 4x, 16 MB final clip).
+- **Entity / Villager POV (`Rig.java`, `EntityHideMixin.java`, `PovDraw.java`):**
+  - `pov <nameOrType> <target> [fwd]` locks an interpolated eye-level camera onto any NPC (e.g., `witness` villager or `raider1` bandit), hides the NPC's entire body/clothing/armor via `EntityHideMixin` so it never clips into its own lens, and logs per-frame state to `<name>_pov.csv`.
+  - `PovDraw.java` (pure JDK 25 + ffmpeg, reading real 26.3 textures from Prism's client jar) composites pixel-crisp villager forearms/hands (flinching on close dives, relaxing at outro) or a bandit's iron axe arm + cobweb corners onto POV frames.
+  - Note: MCA converts vanilla `minecraft:villager` into `mca:*_villager` and can rename/relocate it; use `minecraft:wandering_trader` for a stationary villager witness that keeps its custom name and spot reliably.
 - **Watch out for:**
   - **Never film while the server runs**: `launch.py` blocks on `fabric-server-launch`. Ask Andy before stopping the server.
   - **Disk space:** ~14 GB free on `/home` after the copy; delete raw un-sped rehearsal `.mp4`s between takes.
