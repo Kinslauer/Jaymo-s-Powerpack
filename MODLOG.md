@@ -22264,3 +22264,10 @@ Andy's UI overhaul pick m1 (2026-12-30): other mods go into the kit wherever a m
 - **They still hear him for a day.** Leave one with nobody near and he may have them back (`Taken`).
 - **When he tears your symbiote off you, you can fight him for it there and then** (`KingTug`): it hangs between you, and hitting him or backing away pulls it your way, hitting him while he reels most of all. Win it and he's thrown open. Lose and it's his till he's down, as before.
 - `/blackshell status` says how much the freed have taken off him. Reason only. Built; not played.
+
+## 0.41.49 (2026-12-31): Wake the Living Blade, and ride a drake into a wall (#4522)
+
+- **Hold the Living Blade up (use) and it drinks from you.** If you haven't let go by the time you're down to half a heart, it's awake for good. It never takes the last of it. Awake, a blow held to the full throws a black cut that goes through whatever it meets and splits the Reef King's plate (`LivingBlade`).
+- **Web slingers can ride a drake** (`DrakeReins`): land on its back and you have its jaws webbed; it goes where you look, fast. Steer it into rock and it takes the whole of it and lies stunned twice as long. Sneak to jump off; left too long it shakes you off.
+- **Lightning locks a drake's wings**: four shocks close together and it falls where it is.
+- Reason only. Built; not played.
