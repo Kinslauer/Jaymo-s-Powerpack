@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-31 18:38). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-31 18:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -27,7 +27,9 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4600 follow Kingdoms' moved tactics and stealth (Powers, Kingdoms, Kitchen, 2026-12-31)
 - [ ] #4599 quests are marked on the map, but only what you've found (Kingdoms, 2026-12-31)
 - [ ] #4598 A spire that hears everything, under the Reef King's sky (Powers, 2026-12-31)
+- [ ] #4597 puddles of real water, and of blood (Powers, Kingdoms, 2026-12-31)
 - [ ] #4596 follow Kingdoms' moved fighting rules (Powers, Kingdoms, Kitchen, 2026-12-31)
+- [ ] #4595 air combo fixes - web pulls, shared foes, ragdolls (Powers, Kitchen, 2026-12-31)
 - [ ] #4594 a new life starts with a blank map (Kingdoms, 2026-12-31)
 - [ ] #4593 grave-gnawers keep out in the open (Kingdoms, 2026-12-31)
 - [ ] #4592 conduit monuments keep to their own land (Powers, Kingdoms, Kitchen, 2026-12-31)
@@ -82,9 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4519 Star-readers say what they've dug out of the ones that fell (Powers, Kingdoms, 2026-12-31)
 - [ ] #4518 Ring a hole in the Reef King's sky (Powers, 2026-12-31)
 - [ ] #4537 UI overhaul step 1: the kit (one HUD look, HUD style setting, title lettering) (Powers, Kingdoms, Kitchen, 2026-12-30)
-- [ ] #4536 Longbone turns over, seen from space (Powers, 2026-12-30)
-- [ ] #4534 Longbone's splinter: Wendle's bit comes out, in time with its breathing (Powers, 2026-12-30)
-- …and 1701 older ones.
+- …and 1703 older ones.
 
 ## Health
 
