@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-31 17:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-31 17:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,8 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4596 follow Kingdoms' moved fighting rules (Powers, Kingdoms, Kitchen, 2026-12-31)
+- [ ] #4594 a new life starts with a blank map (Kingdoms, 2026-12-31)
 - [ ] #4592 conduit monuments keep to their own land (Powers, Kingdoms, Kitchen, 2026-12-31)
 - [ ] #4590 Void Arsenal's three Sovereigns, and Xanu gets his Black Reef body (Powers, 2026-12-31)
 - [ ] #4589 follow Kingdoms' moved vampires (Powers, Kingdoms, 2026-12-31)
@@ -82,9 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4532 lesson steps for the guided first hour (Powers, Kingdoms, Kitchen, 2026-12-30)
 - [ ] #4531 guided first hour: cutscenes and one road (Kingdoms, 2026-12-30)
 - [ ] #4527 webs bend round corners (Powers, 2026-12-30)
-- [ ] #4523 The first night at the mound happens round you (Kingdoms, 2026-12-30)
-- [ ] #4517 One thing more each night under the Reef King's sky: light draws his drakes, and he takes animals (Powers, 2026-12-30)
-- …and 1695 older ones.
+- …and 1697 older ones.
 
 ## Health
 
