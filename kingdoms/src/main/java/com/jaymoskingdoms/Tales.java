@@ -862,6 +862,12 @@ public final class Tales {
 				stand = Construction.standable(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at), 6);
 			}
 		}
+		String built = p == null ? "" : Tale.string(p, "built", "");
+		if (!built.isEmpty()) {
+			// (the house or the wood it's called after, put there now)
+			BlockPos beside = TaleGrounds.lay(level, stand, built);
+			stand = beside != null ? beside : stand;
+		}
 		run.places.put(key, stand.asLong());
 		run.places.put("~" + key, 1L);
 		return stand;

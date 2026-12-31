@@ -6,72 +6,41 @@
     "rumour": "There's a farmer out {way:steading} who puts a shoulder of mutton on a stump at the wood's edge every dusk, and takes the bone in every morning. His wife walked into those trees at the last full moon. He's told the priest she died of a fever. So why has the reeve got six men sharpening hay forks? I'm only saying what I've seen."
   },
   "roll": {
-    "blood": [
-      "clean",
-      "killed"
-    ]
+    "blood": ["clean", "killed"]
   },
   "cast": {
     "husband": {
-      "name": [
-        "Hugh Garth",
-        "Simon Garth",
-        "Alard Garth"
-      ],
+      "name": ["Hugh Garth", "Simon Garth", "Alard Garth"],
       "body": "villager",
       "job": "farmer",
       "female": false,
       "at": "steading"
     },
     "daughter": {
-      "name": [
-        "Ebba Garth",
-        "Linnet Garth",
-        "Joan Garth"
-      ],
+      "name": ["Ebba Garth", "Linnet Garth", "Joan Garth"],
       "body": "villager",
       "job": "none",
       "female": true,
       "at": "steading"
     },
     "wife": {
-      "name": [
-        "Maud Garth",
-        "Ysolt Garth",
-        "Agnes Garth"
-      ],
+      "name": ["Maud Garth", "Ysolt Garth", "Agnes Garth"],
       "body": "villager",
       "job": "none",
       "female": true,
       "at": "hollow",
       "hours": "day"
     },
-    "beast": {
-      "late": true,
-      "name": "the wolf in the wood",
-      "body": "jaymoskingdoms:werewolf",
-      "at": "hollow",
-      "health": 90,
-      "damage": 9,
-      "armor": 4
-    },
+    "beast": {"late": true, "name": "the wolf in the wood", "body": "jaymoskingdoms:werewolf", "at": "hollow", "health": 90, "damage": 9, "armor": 4},
     "hunter": {
-      "name": [
-        "Godwin Pell",
-        "Harald Pell",
-        "Osmund Pell"
-      ],
+      "name": ["Godwin Pell", "Harald Pell", "Osmund Pell"],
       "body": "villager",
       "job": "fletcher",
       "female": false,
       "at": "green"
     },
     "priest": {
-      "name": [
-        "Benet Ashlock",
-        "Hubert Ashlock",
-        "Wystan Ashlock"
-      ],
+      "name": ["Benet Ashlock", "Hubert Ashlock", "Wystan Ashlock"],
       "body": "villager",
       "job": "cleric",
       "female": false,
@@ -82,41 +51,29 @@
     "steading": {
       "at": "wild",
       "from": "home",
-      "dist": [
-        140,
-        240
-      ],
-      "name": "Garth's steading"
+      "dist": [140, 240],
+      "name": "Garth's steading",
+      "built": "cottage"
     },
     "hollow": {
       "at": "wild",
       "from": "steading",
-      "dist": [
-        90,
-        160
-      ],
-      "name": "the hollow in the wood"
+      "dist": [90, 160],
+      "name": "the hollow in the wood",
+      "built": "hollow"
     },
     "fold": {
       "at": "near",
       "from": "steading",
-      "dist": [
-        50,
-        90
-      ],
-      "name": "the reeve's sheep fold"
+      "dist": [50, 90],
+      "name": "the reeve's sheep fold",
+      "built": "fold"
     },
-    "green": {
-      "at": "town",
-      "name": "the green"
-    },
+    "green": {"at": "town", "name": "the green"},
     "chapel": {
       "at": "near",
       "from": "green",
-      "dist": [
-        20,
-        50
-      ],
+      "dist": [20, 50],
       "name": "the chapel"
     }
   },
@@ -131,14 +88,14 @@
     },
     "meet": {
       "do": "talk",
-      "scene_talk": [{"op": "hold", "who": "husband", "item": "minecraft:mutton", "ticks": 200}, {"op": "crouch", "who": "husband", "ticks": 60, "delay": 10}],
+      "scene_talk": [
+        {"op": "hold", "who": "husband", "item": "minecraft:mutton", "ticks": 200},
+        {"op": "crouch", "who": "husband", "ticks": 60, "delay": 10}
+      ],
       "who": "husband",
       "goal": "Speak with the man at {place:steading}",
       "clock": {
-        "hunt": [
-          4,
-          5
-        ]
+        "hunt": [4, 5]
       },
       "say": [
         "You've been listening to talk in {town}. Then you know, or you've guessed it. I haven't the strength left to lie to one more person.",
@@ -158,16 +115,14 @@
           "then": "see_daughter",
           "journal": "{husband}'s wife {wife} carries the wolf's curse and has hidden in the wood since the last full moon. A lad is dead at the reeve's fold, and {hunter} leads a hunt into the wood in a few days."
         },
-        {
-          "say": "This is past my mending. I'm sorry.",
-          "i_say": "I can't mend this. I'm sorry.",
-          "then": "end:refused"
-        }
+        {"say": "This is past my mending. I'm sorry.", "i_say": "I can't mend this. I'm sorry.", "then": "end:refused"}
       ]
     },
     "see_daughter": {
       "do": "talk",
-      "scene_talk": [{"op": "hold", "who": "daughter", "item": "minecraft:bone", "ticks": 120}],
+      "scene_talk": [
+        {"op": "hold", "who": "daughter", "item": "minecraft:bone", "ticks": 120}
+      ],
       "who": "daughter",
       "goal": "Speak with {daughter}",
       "say": [
@@ -183,7 +138,9 @@
     },
     "see_wife": {
       "do": "talk",
-      "scene_talk": [{"op": "hold", "who": "wife", "item": "minecraft:cooked_mutton", "ticks": 400}],
+      "scene_talk": [
+        {"op": "hold", "who": "wife", "item": "minecraft:cooked_mutton", "ticks": 400}
+      ],
       "who": "wife",
       "when": "day",
       "goal": "Find {wife} in {place:hollow}, by day",
@@ -224,7 +181,13 @@
     },
     "search_fold": {
       "do": "search",
-      "scene_near": {"at": "fold", "range": 12, "do": [{"op": "glimpse", "at": "fold", "ticks": 40}]},
+      "scene_near": {
+        "at": "fold",
+        "range": 12,
+        "do": [
+          {"op": "glimpse", "at": "fold", "ticks": 40}
+        ]
+      },
       "at": "fold",
       "need": 2,
       "when": "day",
@@ -233,10 +196,7 @@
         {
           "name": "A Shepherd's Horn",
           "item": "minecraft:goat_horn",
-          "lore": [
-            "Dropped in the mud by the hurdle, never blown.",
-            "He had no time to sound it."
-          ],
+          "lore": ["Dropped in the mud by the hurdle, never blown.", "He had no time to sound it."],
           "journal": "The lad's horn lay in the mud at the fold, unblown. Whatever came, came fast."
         },
         {
@@ -255,10 +215,7 @@
           "name": "A Half-Grown Wolf",
           "item": "minecraft:bone",
           "mark": "wolf_proof_pack",
-          "lore": [
-            "A young wolf with its back broken by a crook.",
-            "The lad got one of them before the rest got him."
-          ],
+          "lore": ["A young wolf with its back broken by a crook.", "The lad got one of them before the rest got him."],
           "journal": "A half-grown wolf lies dead by the fold wall, its back broken by a shepherd's crook. The lad killed one of a pack before the rest reached him."
         },
         {
@@ -266,10 +223,7 @@
           "name": "A Print as Wide as a Platter",
           "item": "minecraft:clay_ball",
           "mark": "wolf_proof_her",
-          "lore": [
-            "One set of prints, each as wide as a platter.",
-            "They go to the stream. On the far bank they are a woman's bare feet."
-          ],
+          "lore": ["One set of prints, each as wide as a platter.", "They go to the stream. On the far bank they are a woman's bare feet."],
           "journal": "One set of great prints leads from the fold to the stream. On the far bank they are the prints of a woman's bare feet."
         },
         {
@@ -277,10 +231,7 @@
           "name": "A Torn Kerchief",
           "item": "minecraft:white_wool",
           "mark": "wolf_proof_her",
-          "lore": [
-            "A woman's kerchief, caught on the fold's hurdle and split along the hem.",
-            "The same weave as the ones drying at Garth's steading."
-          ],
+          "lore": ["A woman's kerchief, caught on the fold's hurdle and split along the hem.", "The same weave as the ones drying at Garth's steading."],
           "journal": "A torn kerchief hangs on the fold's hurdle. It is of the same weave as the washing at {place:steading}."
         }
       ],
@@ -316,13 +267,8 @@
           "if": "!mark:wolf_held & !mark:wolf_priest_refused",
           "say": "There are priests with a rite for this. I'll fetch one.",
           "i_say": "Priests keep a rite for this. I'll go and fetch one.",
-          "then": {
-            "?cursed": "priest_no",
-            "?": "see_priest"
-          },
-          "for": [
-            "faith"
-          ],
+          "then": {"?cursed": "priest_no", "?": "see_priest"},
+          "for": ["faith"],
           "journal": "I told {wife} I would bring a priest who knows the rite against the wolf's curse."
         },
         {
@@ -330,16 +276,9 @@
           "say": "Some who carry it learn to hold it, and keep their own mind when it comes. I'll sit the night with you.",
           "i_say": "Some who carry it learn to hold it, and keep their own mind when it comes. I'll sit up the night with you.",
           "then": "hold_ask",
-          "for": [
-            "courage",
-            "mercy"
-          ]
+          "for": ["courage", "mercy"]
         },
-        {
-          "say": "I'll go and speak to the hunt.",
-          "i_say": "I'll go and talk to the hunt.",
-          "then": "see_hunter"
-        }
+        {"say": "I'll go and speak to the hunt.", "i_say": "I'll go and talk to the hunt.", "then": "see_hunter"}
       ],
       "within": "hunt",
       "late": "end:hunted",
@@ -382,11 +321,7 @@
           "mark": "wolf_knows_bane",
           "journal": "{priest} can lift the curse, at night, in the hollow, if {wife} is willing. He needs three fresh sprigs of wolfsbane, which grows among fern."
         },
-        {
-          "say": "Not yet. I'll think on it.",
-          "i_say": "Not yet. I need to think about it.",
-          "then": "tell_wife"
-        }
+        {"say": "Not yet. I'll think on it.", "i_say": "Not yet. I need to think about it.", "then": "tell_wife"}
       ],
       "within": "hunt",
       "late": "end:hunted",
@@ -418,36 +353,76 @@
     },
     "rite": {
       "do": "vigil",
-      "scene": [{"op": "hush", "ticks": 2400}, {"op": "sound", "sound": "minecraft:entity.villager.hurt", "at": "wife", "volume": 0.8, "pitch": 0.8, "delay": 300}, {"op": "sound", "sound": "minecraft:entity.wolf.growl", "at": "wife", "volume": 0.8, "delay": 600}, {"op": "particles", "kind": "embers", "at": "hollow", "count": 10, "delay": 700}, {"op": "sound", "sound": "minecraft:entity.villager.hurt", "at": "wife", "volume": 0.9, "pitch": 0.7, "delay": 900}],
       "at": "hollow",
       "when": "night",
-      "gap": 11,
+      "gap": 8,
       "goal": "Stand by {priest} while he says the rite",
       "lines": [
         {
           "who": "priest",
-          "say": "Set the lantern down there. She's close. Don't look for her. Let her look at us."
+          "say": "Set the lantern down there. She's close. Don't look for her. Let her look at us.",
+          "play": [
+            {"op": "hush", "ticks": 2400},
+            {"op": "bring", "role": "priest", "how": "walk", "at": "hollow", "ring": 1.4}
+          ]
         },
         {
+          "gap": 8,
           "say": "Something large moves at the edge of the light. It does not come nearer. It does not go away.",
-          "sound": "minecraft:entity.wolf.growl"
+          "play": [
+            {"op": "bring", "role": "wife", "how": "stand", "at": "hollow", "ring": 12},
+            {"op": "change", "who": "+wife", "into": "beast", "at_once": true},
+            {"op": "turn", "who": "+wife", "at": "player"},
+            {"op": "sound", "sound": "minecraft:entity.wolf.growl", "at": "+wife", "volume": 1.4, "pitch": 0.5, "delay": 10},
+            {"op": "go", "who": "+wife", "to": "hollow", "ring": 10, "side": "player", "pace": 0.05, "delay": 30},
+            {"op": "turn", "who": "+priest", "at": "+wife", "delay": 60}
+          ]
         },
         {
+          "gap": 11,
           "who": "priest",
           "say": "{wife}. You were bitten at lambing. You have three children, and a husband who leaves you meat on a stump. Come and be rid of it."
         },
         {
+          "gap": 10,
           "say": "The priest burns the wolfsbane in the lantern flame, sprig by sprig. The smoke is blue and bitter, and it goes toward the trees as if something there were breathing it in.",
-          "sound": "minecraft:block.fire.ambient"
+          "play": [
+            {"op": "swing", "who": "+priest"},
+            {"op": "particles", "kind": "smoke", "at": "+priest", "count": 10},
+            {"op": "particles", "kind": "smoke", "at": "+priest", "count": 10, "delay": 40},
+            {"op": "sound", "sound": "minecraft:block.fire.ambient", "at": "+priest", "volume": 1.0, "pitch": 1.0},
+            {"op": "go", "who": "+wife", "to": "+priest", "ring": 4, "pace": 0.045, "delay": 30}
+          ]
         },
         {
+          "gap": 10,
+          "say": "It comes right in to the light with its head down. It's a good deal bigger than it was at the edge.",
+          "play": [
+            {"op": "silence", "ticks": 120},
+            {"op": "sound", "sound": "minecraft:entity.wolf.growl", "at": "+wife", "volume": 1.4, "pitch": 0.45, "delay": 20},
+            {"op": "particles", "kind": "smoke", "at": "+priest", "count": 12, "delay": 50}
+          ]
+        },
+        {
+          "gap": 9,
           "say": "A howl, very near, that breaks in the middle and comes down into a woman's voice.",
-          "sound": "minecraft:entity.wolf.whine"
+          "play": [
+            {"op": "sound", "sound": "minecraft:entity.wolf.howl", "at": "+wife", "volume": 1.6, "pitch": 0.6},
+            {"op": "shake", "who": "+wife", "ticks": 70},
+            {"op": "change", "who": "+wife", "into": "self", "delay": 70},
+            {"op": "sound", "sound": "minecraft:entity.villager.hurt", "at": "+wife", "volume": 1.0, "pitch": 0.8, "delay": 130}
+          ]
         },
         {
+          "gap": 10,
           "who": "priest",
           "say": "There. There, it's out. Don't touch her yet. Give me your cloak for her.",
-          "mark": "wolf_rite_done"
+          "mark": "wolf_rite_done",
+          "play": [
+            {"op": "crouch", "who": "+wife", "ticks": 300},
+            {"op": "wear", "who": "+wife", "item": "minecraft:leather_chestplate", "ticks": 600, "delay": 60},
+            {"op": "go", "who": "+priest", "to": "+wife", "ring": 1.0, "delay": 20}
+          ]
         }
       ],
       "left": "end:hunted",
@@ -455,7 +430,9 @@
       "then": "after_rite",
       "within": "hunt",
       "late": "end:hunted",
-      "until": "before the hunt goes into the wood"
+      "until": "before the hunt goes into the wood",
+      "aim": "Draw nothing, whatever you hear",
+      "radius": 16
     },
     "after_rite": {
       "do": "talk",
@@ -503,25 +480,14 @@
           "then": "bring_sprig",
           "try": {
             "how": "persuade",
-            "helps": [
-              "mark:wolf_proof_pack",
-              "mark:wolf_message",
-              "patron:lantern_warden"
-            ],
-            "hurts": [
-              "mark:wolf_proof_her",
-              "dress:bloodied"
-            ],
+            "helps": ["mark:wolf_proof_pack", "mark:wolf_message", "patron:lantern_warden"],
+            "hurts": ["mark:wolf_proof_her", "dress:bloodied"],
             "fail": "hold_no",
             "refuse": "No. I'll not try it on a stranger's guess. Not with someone sat beside me who has a face."
           },
           "journal": "I told {wife} I had heard the curse can be held: wolfsbane under the tongue, and someone to say her name through the night. She agreed to try."
         },
-        {
-          "say": "You're right. It's too much to stake on a night.",
-          "i_say": "You're right. It's too much to risk on one night.",
-          "then": "tell_wife"
-        }
+        {"say": "You're right. It's too much to stake on a night.", "i_say": "You're right. It's too much to risk on one night.", "then": "tell_wife"}
       ],
       "within": "hunt",
       "late": "end:hunted",
@@ -545,45 +511,143 @@
       "count": 1,
       "when": "day",
       "goal": "Bring {wife} a sprig of wolfsbane, by day",
-      "say": "Under the tongue. Oh, that's foul. Good. I want it foul. Come back at dusk, and sit where I can see you.",
+      "say": {
+        "?mark:wolf_ran": ["Again, then. You brought it. I wasn't sure you would.", "Under the tongue. Come back at dusk. And this time, when I get up, sit still."],
+        "?": [
+          "Under the tongue. Oh, that's foul. Good. I want it foul. Come back at dusk, and sit where I can see you.",
+          "And if I get up, whatever I look like, sit still. I've learned that much out here. It's what runs that gets run down."
+        ]
+      },
       "then": "night_watch",
       "within": "hunt",
       "late": "end:hunted",
-      "until": "before the hunt goes into the wood"
+      "until": "before the hunt goes into the wood",
+      "journal": "{wife} will hold a sprig of wolfsbane under her tongue tonight. If she gets up, I am to sit still, whatever she looks like. It is what runs that gets run down."
     },
     "night_watch": {
       "do": "vigil",
-      "scene": [{"op": "sit", "who": "wife", "facing": "player", "delay": 20}, {"op": "particles", "kind": "sweat", "at": "wife", "count": 6, "delay": 400}, {"op": "sound", "sound": "minecraft:entity.wolf.growl", "at": "wife", "volume": 0.6, "delay": 800}],
       "at": "hollow",
       "when": "night",
-      "gap": 12,
+      "gap": 8,
       "goal": "Sit the night with {wife} in {place:hollow}",
       "lines": [
         {
-          "say": "{wife} sits against the oak with the sprig under her tongue, saying her children's names in order, eldest first."
+          "say": "{wife} sits against the oak with the sprig under her tongue, saying her children's names in order, eldest first.",
+          "play": [
+            {"op": "hush", "ticks": 2400},
+            {"op": "bring", "role": "wife", "how": "walk", "at": "hollow", "ring": 0.7, "far": 7, "pace": 0.08},
+            {"op": "turn", "who": "+wife", "at": "player", "delay": 80},
+            {"op": "sit", "who": "+wife", "facing": "player", "delay": 110}
+          ]
         },
+        {"gap": 9, "who": "wife", "say": "{daughter.first}. Hal. Wilkin. {daughter.first}. Hal. Wilkin."},
         {
+          "gap": 8,
           "say": "The moon clears the trees. She stops at the second name and cannot find the third.",
-          "sound": "minecraft:entity.wolf.growl"
+          "play": [
+            {"op": "sound", "sound": "minecraft:entity.wolf.growl", "at": "+wife", "volume": 0.5, "pitch": 0.7, "delay": 40},
+            {"op": "particles", "kind": "sweat", "at": "+wife", "count": 6}
+          ]
+        },
+        {"gap": 6, "who": "wife", "say": "{daughter.first}. Hal. And. And."},
+        {"gap": 6, "say": "I say the third name for her. She says it after me, in a voice with too much breath in it."},
+        {"gap": 6, "who": "wife", "say": "Wilkin. Wilkin."},
+        {
+          "gap": 7,
+          "say": "Her hands are wrong, and then they are not hands.",
+          "play": [
+            {"op": "silence", "ticks": 120},
+            {"op": "shake", "who": "+wife", "ticks": 180}
+          ]
         },
         {
-          "say": "I say the third name for her. She says it after me, in a voice with too much breath in it."
+          "gap": 9,
+          "say": "It's up on its feet, and it is a good deal taller than I am. She said to sit still.",
+          "play": [
+            {"op": "change", "who": "+wife", "into": "beast"},
+            {"op": "turn", "who": "+wife", "at": "player"},
+            {"op": "nerve", "secs": 17, "far": 2.0},
+            {"op": "go", "who": "+wife", "to": "player", "ring": 1.7, "pace": 0.045, "delay": 85},
+            {"op": "sound", "sound": "minecraft:entity.wolf.growl", "at": "+wife", "volume": 1.2, "pitch": 0.5, "delay": 120},
+            {"op": "sound", "sound": "minecraft:entity.wolf.growl", "at": "+wife", "volume": 1.3, "pitch": 0.45, "delay": 210}
+          ]
         },
         {
-          "say": "Her hands are wrong, and then they are not hands. She is still saying the names. They are not words any more, but there are three of them, and they come in order.",
-          "sound": "minecraft:entity.wolf.whine"
+          "until": "nerve:settled",
+          "wait": 30,
+          "gap": 1,
+          "if": "nerve:broke",
+          "say": "I'm moving before I know it, and so is it.",
+          "after": 5,
+          "lost": "night_broke",
+          "play": [
+            {"op": "sound", "sound": "minecraft:entity.wolf.growl", "at": "+wife", "volume": 1.6, "pitch": 0.6},
+            {"op": "effect", "who": "player", "effect": "minecraft:slowness", "ticks": 60, "level": 1},
+            {"op": "swing", "who": "+wife"},
+            {"op": "stray", "who": "+wife", "to": "steading", "far": 40, "pace": 0.42, "delay": 8}
+          ]
         },
         {
-          "say": "A lean grey wolf sits against the oak where she sat, no bigger than a sheepdog. It looks at me with her eyes. It does not get up.",
-          "mark": "wolf_held"
+          "gap": 1,
+          "say": "Its breath is on my face. It's saying something. They are not words any more, but there are three of them, and they come in order.",
+          "play": [
+            {"op": "sound", "sound": "minecraft:entity.wolf.whine", "at": "+wife", "volume": 0.9, "pitch": 0.6, "delay": 10},
+            {"op": "sound", "sound": "minecraft:entity.wolf.whine", "at": "+wife", "volume": 0.9, "pitch": 0.55, "delay": 35},
+            {"op": "sound", "sound": "minecraft:entity.wolf.whine", "at": "+wife", "volume": 0.9, "pitch": 0.5, "delay": 60}
+          ]
         },
         {
-          "say": "It lies down with its chin on my boot, and stays there until the light comes."
-        }
+          "gap": 9,
+          "say": "A lean grey wolf sits against the oak where she sat, no bigger than a sheepdog. It looks at me with her eyes.",
+          "mark": "wolf_held",
+          "play": [
+            {"op": "go", "who": "+wife", "to": "hollow", "ring": 0.7, "pace": 0.09},
+            {"op": "change", "who": "+wife", "into": "wolf", "delay": 55},
+            {"op": "turn", "who": "+wife", "at": "player", "delay": 60}
+          ]
+        },
+        {
+          "gap": 10,
+          "say": "It gets up, and comes over, and lies down with its chin on my boot.",
+          "play": [
+            {"op": "go", "who": "+wife", "to": "player", "ring": 0.9, "pace": 0.07},
+            {"op": "hours", "delay": 120}
+          ]
+        },
+        {
+          "dawn": true,
+          "wait": 60,
+          "say": "The light comes. It's a hand on my boot.",
+          "play": [
+            {"op": "change", "who": "+wife", "into": "self", "at_once": true},
+            {"op": "crouch", "who": "+wife", "ticks": 160},
+            {"op": "turn", "who": "+wife", "at": "player"}
+          ]
+        },
+        {"gap": 6, "who": "wife", "say": "{daughter.first}. Hal. Wilkin."}
       ],
       "left": "end:hunted",
       "journal": "I sat the night with {wife}. When the change came she kept her children's names, and what sat against the oak afterward was a lean grey wolf that knew me.",
       "then": "held_morning",
+      "within": "hunt",
+      "late": "end:hunted",
+      "until": "before the hunt goes into the wood",
+      "aim": "Sit still, whatever she looks like",
+      "radius": 14
+    },
+    "night_broke": {
+      "do": "talk",
+      "who": "wife",
+      "when": "day",
+      "goal": "Find {wife} in {place:hollow}, by day",
+      "mark": "wolf_ran",
+      "say": [
+        "You moved. I'd have moved.",
+        "I went as far as the scar and lay down in the heather, and I knew all night long where you were. It was a hare I had, in the end. I found its ears in my hair.",
+        "Bring me another sprig, if you can stand to. I got as far as two names. I never got as far as two before."
+      ],
+      "journal": "I moved, and she ran. She says she had two of the three names. She will try again if I bring another sprig.",
+      "then": "bring_sprig",
       "within": "hunt",
       "late": "end:hunted",
       "until": "before the hunt goes into the wood"
@@ -607,7 +671,9 @@
     },
     "see_hunter": {
       "do": "talk",
-      "scene_talk": [{"op": "hold", "who": "hunter", "item": "minecraft:wooden_spear", "ticks": 400}],
+      "scene_talk": [
+        {"op": "hold", "who": "hunter", "item": "minecraft:wooden_spear", "ticks": 400}
+      ],
       "who": "hunter",
       "goal": "Speak with {hunter} on {place:green}",
       "say": {
@@ -630,19 +696,12 @@
           "say": "A pack killed the lad. A dozen sets of small prints, and a half-grown wolf dead by his crook. And she holds it now. I sat the night with her.",
           "i_say": "It was a pack that killed the lad. A dozen small prints, and a half-grown wolf dead beside his crook. She holds it now. I sat up with her all night.",
           "then": "end:held",
-          "for": [
-            "honour",
-            "mercy"
-          ],
+          "for": ["honour", "mercy"],
           "try": {
             "how": "persuade",
             "odds": 1,
-            "helps": [
-              "reputation>=20"
-            ],
-            "hurts": [
-              "dress:bloodied"
-            ],
+            "helps": ["reputation>=20"],
+            "hurts": ["dress:bloodied"],
             "fail": "hunter_no",
             "refuse": "A wolf that sits when it's told. My grandfather had that story, from a man who was eaten."
           }
@@ -652,18 +711,12 @@
           "say": "She did it, and she knows it. She holds it now. She'll live at the wood's edge and never come into the street.",
           "i_say": "It was her, and she knows. She holds it now. She'll keep to the wood's edge and never walk the street again.",
           "then": "end:held_away",
-          "for": [
-            "honour"
-          ],
+          "for": ["honour"],
           "try": {
             "how": "persuade",
             "odds": -1,
-            "helps": [
-              "reputation>=30"
-            ],
-            "hurts": [
-              "dress:bloodied"
-            ],
+            "helps": ["reputation>=30"],
+            "hurts": ["dress:bloodied"],
             "fail": "hunter_no",
             "refuse": "And Dickon's mother is to see smoke from that hut every morning of her life? No."
           }
@@ -674,15 +727,10 @@
           "i_say": "She's gone. Over the ridge and off north. I followed the tracks myself.",
           "mark": "wolf_said_north",
           "then": "end:held_away",
-          "irks": [
-            "honour"
-          ],
+          "irks": ["honour"],
           "lie": {
             "name": "wolf_gone_north",
-            "days": [
-              8,
-              16
-            ],
+            "days": [8, 16],
             "reputation": 12,
             "town": [
               "{player} swore to the hunt that Garth's wife had gone north over the ridge. Then who is it that Garth's children walk out to see of a Sunday?",
@@ -696,19 +744,10 @@
           "say": "I'll come in with you. I want it done properly.",
           "i_say": "I'm coming in with you. This gets done right.",
           "then": "join_hunt",
-          "for": [
-            "law",
-            "vengeance"
-          ],
-          "irks": [
-            "mercy"
-          ]
+          "for": ["law", "vengeance"],
+          "irks": ["mercy"]
         },
-        {
-          "say": "Not yet. I'll be back before you go in.",
-          "i_say": "Not yet. Don't go in till I'm back.",
-          "then": "tell_wife"
-        }
+        {"say": "Not yet. I'll be back before you go in.", "i_say": "Not yet. Don't go in till I'm back.", "then": "tell_wife"}
       ],
       "within": "hunt",
       "late": "end:hunted",
@@ -743,7 +782,10 @@
     },
     "hunt": {
       "do": "foe",
-      "scene": [{"op": "particles", "kind": "embers", "at": "hollow", "count": 20}, {"op": "say", "who": "hunter", "line": "Spread out! Torches high!", "color": "red", "range": 48, "delay": 20}],
+      "scene": [
+        {"op": "particles", "kind": "embers", "at": "hollow", "count": 20},
+        {"op": "say", "who": "hunter", "line": "Spread out! Torches high!", "color": "red", "range": 48, "delay": 20}
+      ],
       "who": "beast",
       "when": "night",
       "goal": "Hunt the wolf at {place:hollow}, after dark",
@@ -769,66 +811,38 @@
     }
   },
   "endings": {
-    "refused": {
-      "text": "I left the man to his stump and his shoulder of mutton. Some things are past a stranger's mending."
-    },
+    "refused": {"text": "I left the man to his stump and his shoulder of mutton. Some things are past a stranger's mending."},
     "rite": {
       "karma": {"light": 6},
       "text": {
         "?mark:wolf_proof_her": "The priest's rite took the wolf out of {wife}. She went home, and went first to the dead lad's mother to say what she had done.",
         "?": "The priest's rite took the wolf out of {wife}. She never went near the fold. She has gone home to her children."
       },
-      "reward": {
-        "coins": 8,
-        "reputation": 12
-      },
-      "marks": [
-        "wolf_rite"
-      ],
+      "reward": {"coins": 8, "reputation": 12},
+      "marks": ["wolf_rite"],
       "town": [
         "Garth's wife is back. Thin as a rake, and she'll not say where she's been. The priest walked her home himself, so nobody's asking.",
         "Pell has stood his men down. He looked ten years younger doing it."
       ],
       "returns": {
         "who": "husband",
-        "days": [
-          3,
-          6
-        ],
+        "days": [3, 6],
         "as": "thanks",
         "say": "She's in the kitchen. She's shouting at Ebba about the bread. I stood in the yard and listened to it for an hour. This is from the back pasture. It's all I have that's worth the carrying.",
-        "gift": [
-          "minecraft:mutton*4",
-          "minecraft:white_wool*6"
-        ]
+        "gift": ["minecraft:mutton*4", "minecraft:white_wool*6"]
       },
       "later": [
         {
-          "days": [
-            18,
-            30
-          ],
+          "days": [18, 30],
           "if": "blood=killed",
           "scene": [
-            [
-              "a",
-              "Garth's wife went to the reeve's door on her knees. Told the lad's mother it was her. Before the whole street."
-            ],
-            [
-              "b",
-              "And what did the mother do?"
-            ],
-            [
-              "a",
-              "Shut the door. Then opened it again. They've sat together every evening since. I don't understand it either."
-            ]
+            ["a", "Garth's wife went to the reeve's door on her knees. Told the lad's mother it was her. Before the whole street."],
+            ["b", "And what did the mother do?"],
+            ["a", "Shut the door. Then opened it again. They've sat together every evening since. I don't understand it either."]
           ]
         },
         {
-          "days": [
-            18,
-            30
-          ],
+          "days": [18, 30],
           "if": "blood=clean",
           "letter": {
             "from": "{wife}",
@@ -844,53 +858,27 @@
     "held": {
       "karma": {"light": 4},
       "text": "{wife} learned to hold the wolf, and {hunter} called off his hunt. She has gone home. On full-moon nights her husband bars the door from the inside.",
-      "reward": {
-        "coins": 6,
-        "reputation": 10
-      },
-      "marks": [
-        "wolf_held_home"
-      ],
+      "reward": {"coins": 6, "reputation": 10},
+      "marks": ["wolf_held_home"],
       "town": [
         "Pell called his hunt off. He says it was a common pack killed the reeve's lad, and he's gone up the scar after them instead.",
         "Garth's wife is home. She keeps to the house, mostly. There's a new grey dog sleeps across their threshold some nights. I've never once seen it by day."
       ],
       "returns": {
         "who": "husband",
-        "days": [
-          3,
-          6
-        ],
+        "days": [3, 6],
         "as": "thanks",
         "say": "She's home. I'll not pretend it's as it was. But she's home, and the little ones sleep. I don't know what you did out there and she'll not tell me. Take this.",
-        "gift": [
-          "minecraft:mutton*4",
-          "minecraft:white_wool*6"
-        ]
+        "gift": ["minecraft:mutton*4", "minecraft:white_wool*6"]
       },
       "later": [
         {
-          "days": [
-            20,
-            32
-          ],
+          "days": [20, 32],
           "scene": [
-            [
-              "a",
-              "Full moon last night. Did you hear anything from Garth's?"
-            ],
-            [
-              "b",
-              "Not a sound. Only that grey dog of theirs, sat on the step, looking at the moon."
-            ],
-            [
-              "a",
-              "Just sat?"
-            ],
-            [
-              "b",
-              "All night. Good as gold. I never saw a dog so pleased with itself."
-            ]
+            ["a", "Full moon last night. Did you hear anything from Garth's?"],
+            ["b", "Not a sound. Only that grey dog of theirs, sat on the step, looking at the moon."],
+            ["a", "Just sat?"],
+            ["b", "All night. Good as gold. I never saw a dog so pleased with itself."]
           ]
         }
       ]
@@ -903,22 +891,15 @@
         "?blood=killed": "{wife} holds the wolf now, but will not go home to the street where the dead lad's mother lives. She keeps the charcoal burner's hut at the wood's edge, and her children come on Sundays.",
         "?": "{wife} holds the wolf now, but the hunt would not be turned. They found the hollow empty. She keeps to the wood's edge, a lean grey shape at dusk, and her children know where to leave the bread."
       },
-      "reward": {
-        "reputation": 4
-      },
-      "marks": [
-        "wolf_held_away"
-      ],
+      "reward": {"reputation": 4},
+      "marks": ["wolf_held_away"],
       "town": [
         "There's smoke from the old charcoal burner's hut again. Nobody goes up to ask whose.",
         "Garth walks his children up to the wood's edge of a Sunday. They come back singing. Make of that what you like."
       ],
       "later": [
         {
-          "days": [
-            20,
-            34
-          ],
+          "days": [20, 34],
           "letter": {
             "from": "{husband}",
             "lines": [
@@ -933,63 +914,37 @@
     "hunted_down": {
       "text": "I went into the hollow after dark and killed the wolf that was {wife}. The hunt came up with their fire and found it done.",
       "reward": {
-        "items": [
-          "jaymospowers:bleeding_blade"
-        ],
+        "items": ["jaymospowers:bleeding_blade"],
         "coins": 14,
         "reputation": 8
       },
-      "marks": [
-        "wolf_slain"
-      ],
+      "marks": ["wolf_slain"],
       "town": [
         "It's done. {player} put down the thing in Garth's wood. Pell paid out of the reeve's purse and nobody cheered.",
         "They buried her at the wood's edge, not the yard. Garth dug it himself and would not be helped."
       ],
       "later": [
         {
-          "days": [
-            10,
-            22
-          ],
+          "days": [10, 22],
           "if": "blood=clean",
           "scene": [
-            [
-              "a",
-              "They've caught a pack up on the scar. Nine wolves. The reeve's lad's own crook was in the den, chewed."
-            ],
-            [
-              "b",
-              "A pack? Then it was never Garth's wife at the fold."
-            ],
-            [
-              "a",
-              "No. It never was."
-            ],
-            [
-              "b",
-              "Don't say that where Pell can hear you."
-            ]
+            ["a", "They've caught a pack up on the scar. Nine wolves. The reeve's lad's own crook was in the den, chewed."],
+            ["b", "A pack? Then it was never Garth's wife at the fold."],
+            ["a", "No. It never was."],
+            ["b", "Don't say that where Pell can hear you."]
           ]
         },
         {
-          "days": [
-            10,
-            22
-          ],
+          "days": [10, 22],
           "if": "blood=killed",
-          "town": [
-            "Garth has sold the steading and taken the children to his sister's. The eldest left a loaf on that stump before they went."
-          ]
+          "town": ["Garth has sold the steading and taken the children to his sister's. The eldest left a loaf on that stump before they went."]
         }
       ]
     },
     "hunted": {
       "failed": true,
       "text": "The hunt went into the wood with forks and fire. In the morning {wife} was dead in the hollow, and two of {hunter}'s men with her.",
-      "reward": {
-        "reputation": -5
-      },
+      "reward": {"reputation": -5},
       "town": [
         "Three burials in one week, and one of them outside the yard. Pell hasn't spoken since they came down out of that wood.",
         "Garth's little ones still think their mother is at Tarn End, nursing."

@@ -529,7 +529,11 @@ final class TaleCast {
 			if (there == null || theirs == null) {
 				continue;
 			}
-			if (gone(player, run, theirs) && !Staging.held(there)) {
+			if (Staging.held(there)) {
+				// (on for a night's watch: where they are and what they do is its own)
+				continue;
+			}
+			if (gone(player, run, theirs)) {
 				// (lost to the tale: nobody finds them at their place any more)
 				McaCompat.vanish(there);
 				continue;
@@ -850,7 +854,7 @@ final class TaleCast {
 	}
 
 	/** Back out again: seen and heard, and with the AI they had before they went in. */
-	private static void back(Mob mob) {
+	static void back(Mob mob) {
 		boolean wasAway = away(mob);
 		mob.removeTag(AWAY_TAG);
 		mob.removeTag(GOING_TAG);

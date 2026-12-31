@@ -197,12 +197,43 @@ final class Steading {
 	/** The ground evened, the house put up, the well sunk, with {@code at} its middle. */
 	static void build(ServerLevel level, BlockPos at) {
 		DobsWall.even(level, at);
-		house(level, at);
+		house(level, at, true);
 		loft(level, at);
-		hearth(level, at);
+		hearth(level, at, true);
 		rooms(level, at);
 		well(level, at);
 		yard(level, at);
+		joined(level, at);
+	}
+
+	/**
+	 * The same house without the well: somebody else's (Garth's, in The Wolf in the Wood). Three small beds up the ladder; two laid
+	 * together below, and only one of them slept in; a stump at the end of the yard, where the meat is left.
+	 */
+	static void cottage(ServerLevel level, BlockPos at) {
+		DobsWall.even(level, at);
+		house(level, at, false);
+		loft(level, at);
+		bed(level, at, 3, 4, -1, DyeColor.YELLOW);
+		bed(level, at, 3, 4, -2, DyeColor.GREEN);
+		set(level, at, X0 + 1, 4, 0, Blocks.AIR.defaultBlockState());
+		hearth(level, at, false);
+		bed(level, at, 3, 0, 2, DyeColor.BROWN);
+		bed(level, at, 3, 0, 3, DyeColor.PURPLE);
+		BlockState top = Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
+		for (int x = 7; x <= 9; x++) {
+			set(level, at, x, 0, 2, top);
+			set(level, at, x, 0, 3, stair(Blocks.SPRUCE_STAIRS, Direction.SOUTH));
+		}
+		set(level, at, 6, 0, 2, stair(Blocks.SPRUCE_STAIRS, Direction.WEST));
+		set(level, at, 8, 1, 2, candle(1));
+		set(level, at, 3, 0, -3, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP));
+		set(level, at, 4, 0, -3, Blocks.SMOKER.defaultBlockState());
+		set(level, at, 9, 0, -3, Blocks.LOOM.defaultBlockState());
+		set(level, at, -8, 0, -3, Blocks.OAK_WOOD.defaultBlockState());
+		for (int x = -7; x < X0; x++) {
+			set(level, at, x, -1, 0, Blocks.COARSE_DIRT.defaultBlockState());
+		}
 		joined(level, at);
 	}
 
@@ -224,7 +255,7 @@ final class Steading {
 		return of.defaultBlockState().setValue(TrapDoorBlock.FACING, facing).setValue(TrapDoorBlock.OPEN, true).setValue(TrapDoorBlock.HALF, Half.BOTTOM);
 	}
 
-	private static void house(ServerLevel level, BlockPos at) {
+	private static void house(ServerLevel level, BlockPos at, boolean boarded) {
 		BlockState post = Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState(), pane = Blocks.GLASS_PANE.defaultBlockState();
 		for (int x = X0; x <= X1; x++) {
 			for (int z = -Z; z <= Z; z++) {
@@ -257,7 +288,9 @@ final class Steading {
 		for (int z : new int[] {-2, 2}) {
 			// (boarded, on the side the well is)
 			set(level, at, X0, 1, z, pane);
-			set(level, at, X0 - 1, 1, z, board(Blocks.DARK_OAK_TRAPDOOR, Direction.WEST));
+			if (boarded) {
+				set(level, at, X0 - 1, 1, z, board(Blocks.DARK_OAK_TRAPDOOR, Direction.WEST));
+			}
 		}
 		set(level, at, 8, 1, Z, pane);
 		// (hers, over the door: nobody has boarded that)
@@ -300,7 +333,7 @@ final class Steading {
 		return Blocks.CANDLE.defaultBlockState().setValue(net.minecraft.world.level.block.CandleBlock.CANDLES, count).setValue(AbstractCandleBlock.LIT, true);
 	}
 
-	private static void hearth(ServerLevel level, BlockPos at) {
+	private static void hearth(ServerLevel level, BlockPos at, boolean odd) {
 		BlockState brick = Blocks.BRICKS.defaultBlockState();
 		for (int z = -1; z <= 1; z++) {
 			set(level, at, X1 - 1, -1, z, brick);
@@ -319,8 +352,10 @@ final class Steading {
 		// (its smoke)
 		set(level, at, X1, 10, 0, Blocks.CAMPFIRE.defaultBlockState());
 		// (the one stone that isn't like the others)
-		set(level, at, X1 - 2, -1, 0, Blocks.POLISHED_DEEPSLATE.defaultBlockState());
-		set(level, at, X1 - 2, -2, 0, Blocks.COARSE_DIRT.defaultBlockState());
+		if (odd) {
+			set(level, at, X1 - 2, -1, 0, Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+			set(level, at, X1 - 2, -2, 0, Blocks.COARSE_DIRT.defaultBlockState());
+		}
 	}
 
 	private static void rooms(ServerLevel level, BlockPos at) {

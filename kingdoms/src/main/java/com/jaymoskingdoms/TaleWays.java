@@ -243,6 +243,10 @@ final class TaleWays {
 			// (somebody has stood in the way of one brought on for a watch, and not moved: NightPlay)
 			return run != null && NightPlay.stood(run, c.substring(6));
 		}
+		if (c.startsWith("nerve:")) {
+			// (told to stay where they are, whatever comes: NightPlay)
+			return run != null && NightPlay.nerve(level, run, c.substring(6));
+		}
 		if (c.startsWith("passed:")) {
 			return run != null && NightPlay.passed(run, c.substring(7));
 		}
