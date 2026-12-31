@@ -101,6 +101,7 @@ public final class ArsenalCannons {
 
 	public static final AttachmentType<Battery> BATTERY = AttachmentRegistry.create(JaymosPowers.id("arsenal_cannons"),
 		builder -> builder.syncWith(Battery.STREAM_CODEC, AttachmentSyncPredicate.all()));
+	private static final AttachmentType<Long> NEXT_SHIFT = AttachmentRegistry.create(JaymosPowers.id("arsenal_next_shift"), builder -> {});
 
 	/** Client → server: the Power Skill key (X) went down or up. */
 	public record Hold(boolean down) implements CustomPacketPayload {
@@ -121,6 +122,15 @@ public final class ArsenalCannons {
 		ServerPlayNetworking.registerGlobalReceiver(Hold.TYPE, (payload, ctx) -> {
 			ServerPlayer player = ctx.player();
 			if (Powers.has(player, ArsenalPower.INSTANCE) && player.isAlive() && !player.isSpectator()) {
+				if (payload.down() && player.isShiftKeyDown() && ArsenalBlinks.voided(player) && unlocked(player)) {
+					long now = player.level().getGameTime();
+					if (now >= player.getAttachedOrElse(NEXT_SHIFT, 0L) && player.getAttached(BATTERY) == null
+							&& Powers.keyed(player) == ArsenalPower.INSTANCE && !com.jaymospowers.core.wounds.Downed.isDowned(player)) {
+						player.setAttached(NEXT_SHIFT, now + 10);
+						Riftstrider.toggle(player);
+					}
+					return;
+				}
 				if (payload.down() && ArsenalBlinks.special(player)) {
 					// the Void Arsenal's Footwork X: Sky Drop, never the battery (its let-go finds no battery held)
 					return;
