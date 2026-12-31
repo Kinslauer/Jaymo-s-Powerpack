@@ -2068,3 +2068,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-30 biobuilt-vault-upgrade: Local commit adds Hearthwoven and Dreadplate skins.
 - 2026-12-30 biobuilt-vault-upgrade: Perfect Hearthwoven uses the player's own appearance, while future Bio-built uses an armoured shell.
 - 2026-12-30 biobuilt-vault-upgrade: Kingdoms built and packaged assets were verified.
+- 2026-12-30 biobuilt-vault-upgrade: Local commit d63f86e0b6 gave every Dreadplate form and its buds four walking legs.
+- 2026-12-30 biobuilt-vault-upgrade: A concealed appendage extends from the dominant forearm to absorb impact.
+- 2026-12-30 biobuilt-vault-upgrade: Client compilation, texture checks, and sampled walk poses passed successfully.
