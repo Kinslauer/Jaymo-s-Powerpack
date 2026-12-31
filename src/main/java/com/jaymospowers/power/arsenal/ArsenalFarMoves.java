@@ -400,7 +400,9 @@ public final class ArsenalFarMoves {
 		Vec3 eye = player.getEyePosition();
 		Vec3 dir = target.getBoundingBox().getCenter().subtract(eye).normalize();
 		float dmg = damage * (Fate.isCorrupted(player) ? ArsenalVoid.DAMAGE_MULTIPLIER : 1.0F);
-		LeadShot ball = LeadShot.of(level, player, LeadShot.Kind.PISTOL, eye, dir.scale(ArsenalFlintlock.SPEED), at -> dmg).biting(1.0F, 0.0F, shove);
+		// (told where it lands, so ArsenalFar doesn't take it for a shot of the player's own: that would fire another, without end)
+		LeadShot ball = LeadShot.of(level, player, LeadShot.Kind.PISTOL, eye, dir.scale(ArsenalFlintlock.SPEED), at -> dmg).biting(1.0F, 0.0F, shove)
+			.landing((hit, at) -> { });
 		level.addFreshEntity(ball);
 		GunBlast.fired(player, hand, GunBlast.Gun.FLINTLOCK);
 		int color = ArsenalVoid.isVoid(player) ? ArsenalLeaning.VOID_COLOR : ArsenalLeaning.PORTAL_COLOR;

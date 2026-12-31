@@ -249,7 +249,8 @@ public final class ArsenalFar {
 			CHARGED.put(projectile, charge);
 		}
 		ItemStack main = player.getMainHandItem();
-		if (com.jaymospowers.armory.OldGuns.is(main) && !ArsenalFlintlock.isFlintlock(main)) {
+		if (com.jaymospowers.armory.OldGuns.is(main) && !ArsenalFlintlock.isFlintlock(main)
+			&& !projectile.entityTags().contains(com.jaymospowers.armory.LeadShot.THROUGH_TAG)) { // (a ball flying on out of a body is no new shot)
 			ArsenalFarMoves.onShot(player, net.minecraft.world.InteractionHand.MAIN_HAND, main);
 		}
 		if (projectile instanceof AbstractArrow arrow && !(projectile instanceof net.minecraft.world.entity.projectile.arrow.ThrownTrident)) {

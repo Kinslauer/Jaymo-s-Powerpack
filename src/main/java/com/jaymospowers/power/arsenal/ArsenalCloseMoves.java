@@ -123,6 +123,8 @@ public final class ArsenalCloseMoves {
 
 	private static final Map<UUID, RoundTrip> THROWN = new HashMap<>();
 	private static final List<Wave> WAVES = new ArrayList<>();
+	/** A wave is striking right now: its blows aren't swings of the player's, so they send no Over Drive wave of their own. */
+	private static boolean waveStrikes;
 	private static final Map<UUID, int[]> OVERDRIVE = new HashMap<>(); // [left, expireTick]
 	private static final Map<UUID, Flurry> FLURRIES = new HashMap<>();
 	private static final Map<UUID, Long> LUNGE_READY = new HashMap<>();
@@ -143,7 +145,7 @@ public final class ArsenalCloseMoves {
 			}
 			// Over Drive follow-ups
 			int[] od = OVERDRIVE.get(player.getUUID());
-			if (od != null && od[0] > 0 && player.level().getGameTime() <= od[1]) {
+			if (!waveStrikes && od != null && od[0] > 0 && player.level().getGameTime() <= od[1]) {
 				od[0]--;
 				spawnWave(player, 0.65F, 1.0F);
 				if (od[0] <= 0) {
@@ -389,17 +391,16 @@ public final class ArsenalCloseMoves {
 		}
 
 		// 2. Drive ground waves
-		for (Iterator<Wave> it = WAVES.iterator(); it.hasNext(); ) {
-			Wave w = it.next();
+		for (Wave w : List.copyOf(WAVES)) { // (a copy: what a blow sets off may send another wave meanwhile)
 			ServerPlayer owner = server.getPlayerList().getPlayer(w.owner);
 			if (owner == null || owner.level() != w.level || --w.stepsLeft < 0) {
-				it.remove();
+				WAVES.remove(w);
 				continue;
 			}
 			Vec3 next = w.pos.add(w.dir.scale(1.1));
 			HitResult wall = w.level.clip(new ClipContext(w.pos, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, owner));
 			if (wall.getType() != HitResult.Type.MISS) {
-				it.remove();
+				WAVES.remove(w);
 				continue;
 			}
 			int color = ArsenalVoid.isVoid(owner) ? ArsenalLeaning.VOID_COLOR : ArsenalLeaning.PORTAL_COLOR;
@@ -407,7 +408,12 @@ public final class ArsenalCloseMoves {
 			w.level.sendParticles(MagicFx.mote(color, 0.9F), next.x, next.y, next.z, 3, 0.25, 0.2, 0.25, 0.03);
 			for (LivingEntity foe : w.level.getEntitiesOfClass(LivingEntity.class, new AABB(next, next).inflate(w.width, 1.4, w.width),
 				e -> validTarget(owner, e))) {
-				foe.hurtServer(w.level, owner.damageSources().playerAttack(owner), w.damage);
+				waveStrikes = true;
+				try {
+					foe.hurtServer(w.level, owner.damageSources().playerAttack(owner), w.damage);
+				} finally {
+					waveStrikes = false;
+				}
 				foe.push(w.dir.x * 0.5, 0.25, w.dir.z * 0.5);
 				foe.needsSync = true;
 			}
