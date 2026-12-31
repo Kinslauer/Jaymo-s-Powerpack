@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin.tweaks;
 
-import com.jaymoskingdoms.Breeds;
+import com.jaymoskingdoms.world.animals.Breeds;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.animal.feline.Cat;

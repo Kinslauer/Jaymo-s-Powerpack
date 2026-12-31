@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.bosses.BossBars;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;

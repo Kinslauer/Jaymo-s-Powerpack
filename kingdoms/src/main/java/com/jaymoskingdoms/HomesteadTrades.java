@@ -23,7 +23,7 @@ import org.jspecify.annotations.Nullable;
  * <p>Each trade: its profession id, its bench, the tool it holds at work (Andy's pick w3), and what it has to sell
  * on a market trip ({@link #goods}, pick g1).
  */
-enum HomesteadTrades {
+public enum HomesteadTrades {
 	/** Fells and cuts wood at the Wood Work Log. */
 	LUMBERJACK("lumber_jack", "wood_work_log", "minecraft:iron_axe", Items.IRON_AXE),
 	/** Homesteads' "home_steader", shown as Trapper: hides and leather at the Tanning Rack. */
@@ -39,7 +39,7 @@ enum HomesteadTrades {
 	/** Work bubbles (WorkScenes.bubble) are this and up: past every errand's ({@link ErrandWork#ICON_BASE} and up). */
 	static final byte WORK_BUBBLES = 100;
 
-	final String profession;
+	public final String profession;
 	final String bench;
 	private final String toolId;
 	private final Item toolFallback;
@@ -104,7 +104,7 @@ enum HomesteadTrades {
 	}
 
 	/** The Homesteads trade of {@code trade}, or null if it's another. */
-	static @Nullable HomesteadTrades of(Holder<VillagerProfession> trade) {
+	public static @Nullable HomesteadTrades of(Holder<VillagerProfession> trade) {
 		ResourceKey<VillagerProfession> k = trade.unwrapKey().orElse(null);
 		if (k == null || !MOD.equals(k.identifier().getNamespace())) {
 			return null;
@@ -117,7 +117,7 @@ enum HomesteadTrades {
 		return null;
 	}
 
-	static @Nullable HomesteadTrades of(Villager v) {
+	public static @Nullable HomesteadTrades of(Villager v) {
 		return of(v.getVillagerData().profession());
 	}
 

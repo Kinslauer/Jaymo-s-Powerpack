@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.storm;
 
 import com.jaymoskingdoms.ClassTrees;
-import com.jaymoskingdoms.HunterLink;
+import com.jaymoskingdoms.world.hunters.HunterLink;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;

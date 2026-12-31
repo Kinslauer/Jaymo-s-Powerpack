@@ -4,6 +4,8 @@ import com.jaymoskingdoms.money.Money;
 import com.jaymoskingdoms.money.PurseContents;
 import com.jaymoskingdoms.remnants.Monoliths;
 import com.jaymoskingdoms.whaling.Whaling;
+import com.jaymoskingdoms.world.hunters.HunterLodges;
+import com.jaymoskingdoms.world.hunters.Mutagens;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;

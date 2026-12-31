@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.client.dog;
 
-import com.jaymoskingdoms.DogTricks;
+import com.jaymoskingdoms.world.animals.DogTricks;
 import com.jaymoskingdoms.client.Ui;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;

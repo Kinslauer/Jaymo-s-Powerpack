@@ -538,7 +538,7 @@ public class LichEntity extends Monster implements GeoEntity {
         }
 
         // Kingdoms: its bar shows as every boss's does, to those in its fight (BossBars)
-        com.jaymoskingdoms.BossBars.show(serverLevel, this, this.bossBar);
+        com.jaymoskingdoms.bosses.BossBars.show(serverLevel, this, this.bossBar);
 
         if (idleSoundAge <= 0) {
             playAmbientSound();

@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.champions;
 
-import com.jaymoskingdoms.BossPosture;
+import com.jaymoskingdoms.bosses.BossPosture;
 import com.jaymoskingdoms.PatronChampion;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;

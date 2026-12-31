@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin;
 
-import com.jaymoskingdoms.Windfall;
+import com.jaymoskingdoms.world.woodland.Windfall;
 import java.util.function.BiConsumer;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;

@@ -4,7 +4,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.DifficultyInstance;
-import com.jaymoskingdoms.SmallLife;
+import com.jaymoskingdoms.world.animals.SmallLife;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;

@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.nether;
 
-import com.jaymoskingdoms.BossBars;
+import com.jaymoskingdoms.bosses.BossBars;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Stacked;
 import com.mojang.brigadier.context.CommandContext;

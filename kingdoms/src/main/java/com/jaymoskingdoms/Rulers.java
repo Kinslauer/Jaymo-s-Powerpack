@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.bosses.BossBars;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.HashMap;
@@ -168,7 +169,7 @@ public final class Rulers {
 	}
 
 	/** The faction {@code e} serves (a folk's, a villager's in a settlement's service), or -1. */
-	static int faction(@Nullable Entity e) {
+	public static int faction(@Nullable Entity e) {
 		return e instanceof Worker w ? w.factionId() : -1;
 	}
 
@@ -654,7 +655,7 @@ public final class Rulers {
 	}
 
 	/** {@code guard} goes for {@code foe}: a folk by its target, an MCA guard by its brain's. */
-	static void charge(PathfinderMob guard, LivingEntity foe) {
+	public static void charge(PathfinderMob guard, LivingEntity foe) {
 		if (guard instanceof Folk) {
 			guard.setTarget(foe);
 		} else {

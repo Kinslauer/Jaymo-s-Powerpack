@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.bosses.BossBars;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -165,7 +166,7 @@ public final class CordonMen {
 	}
 
 	/** The Arbiter as one of the Cordon's people, on its feet (a boss: {@link BossBars#boss}). */
-	static boolean arbiter(Entity e) {
+	public static boolean arbiter(Entity e) {
 		return rank(e) == Cordon.Rank.ARBITER && !Downed.isDowned(e) && !Boolean.TRUE.equals(e.getAttached(FALLEN));
 	}
 

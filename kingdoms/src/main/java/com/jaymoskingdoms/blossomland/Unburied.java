@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.blossomland;
 
-import com.jaymoskingdoms.BossBars;
+import com.jaymoskingdoms.bosses.BossBars;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.KitchenCompat;
 import com.jaymoskingdoms.UnburiedReactions;

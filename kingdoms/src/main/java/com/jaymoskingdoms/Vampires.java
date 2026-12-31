@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.world.hunters.HunterKit;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -413,7 +414,7 @@ public final class Vampires {
 		return amount * factor;
 	}
 
-	static boolean torch(net.minecraft.world.item.ItemStack stack) {
+	public static boolean torch(net.minecraft.world.item.ItemStack stack) {
 		return stack.is(net.minecraft.world.item.Items.TORCH) || stack.is(net.minecraft.world.item.Items.SOUL_TORCH);
 	}
 
@@ -1220,7 +1221,7 @@ public final class Vampires {
 	// ---- turning -------------------------------------------------------------------------------------------------------
 
 	/** {@code mob} becomes a vampire of {@code kind} (never fed). */
-	static void turn(ServerLevel level, PathfinderMob mob, Kind kind) {
+	public static void turn(ServerLevel level, PathfinderMob mob, Kind kind) {
 		// (Hunter's Road 7) under Powers' healing-stopper dust a body does not turn
 		if (PowersCompat.unhealed(mob)) {
 			return;
@@ -1241,7 +1242,7 @@ public final class Vampires {
 	}
 
 	/** {@code mob} is human again. */
-	static void cure(PathfinderMob mob) {
+	public static void cure(PathfinderMob mob) {
 		mob.removeAttached(VAMPIRE);
 		mob.removeAttached(BITTEN);
 		Fledglings.freed(mob);

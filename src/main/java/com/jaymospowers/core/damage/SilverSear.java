@@ -132,7 +132,7 @@ public final class SilverSear {
 	/** Whether {@code body} is of any of {@code kinds} (Kingdoms' {@code MonsterKinds#is}; false without Kingdoms). */
 	private static boolean kind(LivingEntity body, String[] kinds) {
 		for (String kind : kinds) {
-			if (Boolean.TRUE.equals(KingdomsCompat.call("MonsterKinds", "is", new Class<?>[] {Entity.class, String.class}, Boolean.FALSE, body, kind))) {
+			if (Boolean.TRUE.equals(KingdomsCompat.call("world.hunters.MonsterKinds", "is", new Class<?>[] {Entity.class, String.class}, Boolean.FALSE, body, kind))) {
 				return true;
 			}
 		}

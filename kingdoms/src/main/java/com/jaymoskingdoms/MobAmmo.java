@@ -105,7 +105,7 @@ public final class MobAmmo {
 		ARROWS("arrows"), JAVELINS("javelins"), SHOT("shot"), POTIONS("potions"), BOMBS("bombs"), ROCKS("rocks"), KNIVES("knives"), BALLS("balls"), BLAZE("blaze"),
 		BOOMERANGS("boomerangs");
 
-		final String key;
+		public final String key;
 
 		Kind(String key) {
 			this.key = key;

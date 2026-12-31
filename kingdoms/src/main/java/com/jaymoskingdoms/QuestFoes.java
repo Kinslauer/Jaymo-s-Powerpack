@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.bosses.BossBars;
 import com.jaymoskingdoms.money.Money;
 import com.jaymoskingdoms.mixin.BrushableBlockEntityAccessor;
 import com.mojang.serialization.Codec;

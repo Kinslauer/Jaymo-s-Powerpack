@@ -247,7 +247,7 @@ public final class VillageStyles {
 		}
 	}
 
-	static BlockPos ring(ServerPlayer player, RandomSource random) {
+	public static BlockPos ring(ServerPlayer player, RandomSource random) {
 		double angle = random.nextDouble() * Math.PI * 2.0;
 		int r = SITE_MIN + random.nextInt(SITE_SPREAD);
 		return player.blockPosition().offset((int)Math.round(Math.cos(angle) * r), 0, (int)Math.round(Math.sin(angle) * r));
@@ -337,7 +337,7 @@ public final class VillageStyles {
 	}
 
 	/** The top of the ground at (x, z): down through trunks, leaves and plants. */
-	static int groundY(ServerLevel level, int x, int z) {
+	public static int groundY(ServerLevel level, int x, int z) {
 		BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
 		int y = top.getY() - 1;
 		while (y > level.getMinY()) {
@@ -653,11 +653,11 @@ public final class VillageStyles {
 
 	// ---- looking for sites ---------------------------------------------------------------------------------------------
 
-	static String biome(ServerLevel level, BlockPos pos) {
+	public static String biome(ServerLevel level, BlockPos pos) {
 		return level.getBiome(pos).unwrapKey().map(key -> key.identifier().getPath()).orElse("");
 	}
 
-	static boolean has(String name, String... words) {
+	public static boolean has(String name, String... words) {
 		for (String w : words) {
 			if (name.contains(w)) {
 				return true;

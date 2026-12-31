@@ -60,7 +60,7 @@ abstract class VillagerPriceMixin {
 		// a shopkeeper knocked up after hours asks a bit more
 		com.jaymoskingdoms.Storefronts.latePrices((Villager)(Object)this);
 		// (Hunter's Road) and one who is afraid of a known hunter
-		com.jaymoskingdoms.HunterDread.prices((Villager)(Object)this, player);
+		com.jaymoskingdoms.world.hunters.HunterDread.prices((Villager)(Object)this, player);
 		// (gb-customs) a plains realm's market day
 		com.jaymoskingdoms.Customs.prices((Villager)(Object)this, player);
 		// (Village mods patch 5) the land's dish and good, for one who has traded here often enough (before the coin)

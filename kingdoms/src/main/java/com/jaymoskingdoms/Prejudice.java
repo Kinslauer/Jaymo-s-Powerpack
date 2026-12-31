@@ -209,7 +209,7 @@ public final class Prejudice {
 	 * How much {@code who} (a townsperson) holds {@code whom}'s blood against them: 0 not at all, else the degree (more
 	 * for a purist's own).
 	 */
-	static float minds(LivingEntity who, Entity whom) {
+	public static float minds(LivingEntity who, Entity whom) {
 		// ((0.7.381) never by the village that took them in on their story's start: StoryHomes)
 		// ((0.7.443) a mask hides a tied-down tail's blood from no one who smells it: Tails)
 		if (who == whom || !VillagerHeritage.eligible(who) || whom instanceof Player p && masked(p) && Tails.smells(who, p) == null
@@ -280,7 +280,7 @@ public final class Prejudice {
 	}
 
 	/** {@code who} doesn't mind blood at all, by nature: kindhearted, cheerful or devout, or the luck of who they are. */
-	static boolean tolerant(LivingEntity who) {
+	public static boolean tolerant(LivingEntity who) {
 		Temperaments.Temperament t = Temperaments.of(who);
 		if (t == Temperaments.Temperament.KINDHEARTED || t == Temperaments.Temperament.CHEERFUL || t == Temperaments.Temperament.DEVOUT) {
 			return true;

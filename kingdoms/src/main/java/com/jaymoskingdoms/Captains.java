@@ -191,7 +191,7 @@ public final class Captains {
 	}
 
 	/** What a captain is good at, bad at, or afraid of. */
-	enum Trait {
+	public enum Trait {
 		/** Melee blows land at {@link #THICK_HIDE}. */
 		THICK_HIDE(Sort.STRENGTH),
 		/** Shots land at {@link #ARROW_PROOF}. */
@@ -568,7 +568,7 @@ public final class Captains {
 	}
 
 	/** {@code e} is a captain with {@code t}. */
-	static boolean has(Entity e, Trait t) {
+	public static boolean has(Entity e, Trait t) {
 		return e.entityTags().contains(t.tag());
 	}
 

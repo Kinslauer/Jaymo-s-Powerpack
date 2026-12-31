@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.bosses.Legendary;
 import com.jaymoskingdoms.mixin.jobs.HunterDrawAccessor;
 import java.util.ArrayList;
 import java.util.HashMap;

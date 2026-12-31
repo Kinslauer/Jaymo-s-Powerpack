@@ -269,7 +269,7 @@ public final class KingdomsCompat {
 	 * ({@code MonsterWays#magicAt}). Nothing without Kingdoms.
 	 */
 	public static void magic(net.minecraft.server.level.ServerLevel level, net.minecraft.world.phys.Vec3 at) {
-		call("MonsterWays", "magicAt", new Class<?>[] {net.minecraft.server.level.ServerLevel.class, net.minecraft.world.phys.Vec3.class}, null, level, at);
+		call("monsters.MonsterWays", "magicAt", new Class<?>[] {net.minecraft.server.level.ServerLevel.class, net.minecraft.world.phys.Vec3.class}, null, level, at);
 	}
 
 	/**
@@ -406,7 +406,7 @@ public final class KingdomsCompat {
 		if (!knowledgeLooked) {
 			knowledgeLooked = true;
 			try {
-				knowledgeLevel = Class.forName("com.jaymoskingdoms.Knowledge").getMethod("level", Player.class);
+				knowledgeLevel = Class.forName("com.jaymoskingdoms.bosses.Knowledge").getMethod("level", Player.class);
 			} catch (ReflectiveOperationException | LinkageError e) {
 				knowledgeLevel = null;
 			}
@@ -507,7 +507,7 @@ public final class KingdomsCompat {
 		if (!looked) {
 			looked = true;
 			try {
-				boss = Class.forName("com.jaymoskingdoms.BossBars").getMethod("boss", Entity.class);
+				boss = Class.forName("com.jaymoskingdoms.bosses.BossBars").getMethod("boss", Entity.class);
 			} catch (ReflectiveOperationException | LinkageError e) {
 				boss = null;
 			}
@@ -593,7 +593,7 @@ public final class KingdomsCompat {
 		if (!shrugLooked) {
 			shrugLooked = true;
 			try {
-				shrugs = Class.forName("com.jaymoskingdoms.Legendary").getMethod("shrugs", net.minecraft.world.entity.LivingEntity.class);
+				shrugs = Class.forName("com.jaymoskingdoms.bosses.Legendary").getMethod("shrugs", net.minecraft.world.entity.LivingEntity.class);
 			} catch (ReflectiveOperationException | LinkageError e) {
 				shrugs = null;
 			}
@@ -1042,7 +1042,7 @@ public final class KingdomsCompat {
 		if (!treesLooked) {
 			treesLooked = true;
 			try {
-				treesHurry = Class.forName("com.jaymoskingdoms.Trees").getMethod("hurry", net.minecraft.server.level.ServerLevel.class,
+				treesHurry = Class.forName("com.jaymoskingdoms.world.woodland.Trees").getMethod("hurry", net.minecraft.server.level.ServerLevel.class,
 					net.minecraft.core.BlockPos.class, double.class, long.class);
 			} catch (ReflectiveOperationException | LinkageError e) {
 				treesHurry = null;

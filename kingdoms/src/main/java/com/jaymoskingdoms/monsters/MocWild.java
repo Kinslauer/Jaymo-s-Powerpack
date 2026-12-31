@@ -1,11 +1,11 @@
 package com.jaymoskingdoms.monsters;
 
-import com.jaymoskingdoms.BigCats;
-import com.jaymoskingdoms.BoneCharm;
-import com.jaymoskingdoms.CatKeeping;
-import com.jaymoskingdoms.ClearCuts;
+import com.jaymoskingdoms.world.animals.BigCats;
+import com.jaymoskingdoms.world.animals.BoneCharm;
+import com.jaymoskingdoms.world.animals.CatKeeping;
+import com.jaymoskingdoms.world.woodland.ClearCuts;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.SmallLife;
+import com.jaymoskingdoms.world.animals.SmallLife;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;

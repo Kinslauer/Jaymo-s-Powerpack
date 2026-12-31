@@ -78,7 +78,7 @@ import org.jspecify.annotations.Nullable;
  * TownWork}; the cook's are {@link Meals}'), so nothing comes from nowhere. A furnace is lit only while it is empty (nobody's smelting in it) and put out again after; the tools are only
  * put in an empty hand and taken back only if they are still there, and never dropped when a villager dies.
  */
-final class WorkScenes {
+public final class WorkScenes {
 	/** How often the scenes move on (ticks); how near a player must be for a villager's work to be shown. */
 	static final int EVERY = 5;
 	static final double WATCHED = 48.0;
@@ -1071,7 +1071,7 @@ final class WorkScenes {
 	}
 
 	/** One of {@code item}, marked as the work's (see {@link #MARK}). */
-	static ItemStack marked(Item item) {
+	public static ItemStack marked(Item item) {
 		ItemStack stack = new ItemStack(item);
 		CompoundTag tag = new CompoundTag();
 		tag.putBoolean(MARK, true);
@@ -1079,7 +1079,7 @@ final class WorkScenes {
 		return stack;
 	}
 
-	static boolean isMarked(ItemStack stack) {
+	public static boolean isMarked(ItemStack stack) {
 		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
 		return data != null && data.copyTag().getBooleanOr(MARK, false);
 	}

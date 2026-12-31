@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.disasters;
 
-import com.jaymoskingdoms.FallingTree;
-import com.jaymoskingdoms.Trees;
+import com.jaymoskingdoms.world.woodland.FallingTree;
+import com.jaymoskingdoms.world.woodland.Trees;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -562,9 +562,9 @@ public final class Tornadoes {
 			}
 			double nx = (x - t.x) / Math.max(0.5, r), nz = (z - t.z) / Math.max(0.5, r);
 			int treesMost = t.size == Tornado.DUST_DEVIL ? 0 : TREES_EF[t.ef];
-			if (state.is(BlockTags.LOGS) && trees.size() < treesMost && com.jaymoskingdoms.SettledTrees.settled(level, pos)) {
+			if (state.is(BlockTags.LOGS) && trees.size() < treesMost && com.jaymoskingdoms.world.woodland.SettledTrees.settled(level, pos)) {
 				// a fallen tree lying settled as blocks: it wakes, and the winds take it as they take any fallen tree
-				FallingTree woken = com.jaymoskingdoms.SettledTrees.wake(level, pos);
+				FallingTree woken = com.jaymoskingdoms.world.woodland.SettledTrees.wake(level, pos);
 				if (woken != null) {
 					trees.add(woken);
 					continue;
@@ -582,7 +582,7 @@ public final class Tornadoes {
 				// too big to tear out whole: it snaps halfway up, the top flung off and the stump left stripped bare
 				double power = 1.0 + t.ef * 0.12;
 				Vec3 v = new Vec3(-nz * 0.5 + nx * 0.1, 0.45 + random.nextDouble() * 0.3, nx * 0.5 + nz * 0.1).scale(power);
-				FallingTree top = com.jaymoskingdoms.Trees.snap(level, pos, v, (float)Math.atan2(v.z, v.x), 4.0F + random.nextFloat() * 6.0F);
+				FallingTree top = com.jaymoskingdoms.world.woodland.Trees.snap(level, pos, v, (float)Math.atan2(v.z, v.x), 4.0F + random.nextFloat() * 6.0F);
 				if (top != null) {
 					trees.add(top);
 					continue;

@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.client;
 
-import com.jaymoskingdoms.Mutagens;
-import com.jaymoskingdoms.Mutagens.Kind;
+import com.jaymoskingdoms.world.hunters.Mutagens;
+import com.jaymoskingdoms.world.hunters.Mutagens.Kind;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.McaCompat;
 import com.mojang.blaze3d.vertex.PoseStack;

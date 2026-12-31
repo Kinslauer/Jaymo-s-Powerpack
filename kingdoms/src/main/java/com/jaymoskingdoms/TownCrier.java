@@ -123,7 +123,7 @@ public final class TownCrier {
 	}
 
 	/** {@code f}'s crier is to cry the town's own news {@code crier.jaymoskingdoms.town.<key>.<n>}, with {@code rest}. */
-	static void town(ServerLevel level, Faction f, String key, Component... rest) {
+	public static void town(ServerLevel level, Faction f, String key, Component... rest) {
 		add(level, f, "town." + key, null, TOWN, rest);
 	}
 
