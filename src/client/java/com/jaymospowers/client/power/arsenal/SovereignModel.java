@@ -31,7 +31,7 @@ public final class SovereignModel {
 	private static final RenderStateDataKey<Float> CAST = RenderStateDataKey.create(() -> "jaymospowers:sovereign_cast");
 	private static final PlayerSkin[] SKINS = {skin("void"), skin("infernal"), skin("convergence")};
 	private static final Identifier[][] FRAMES = {frames("void"), frames("infernal")};
-	private static final ModelPart[] DOORS = {door(0, 28, 10), door(1, 25, 9), door(2, 19, 8)};
+	private static final Door[] DOORS = {door(0, 28, 10), door(1, 25, 9), door(2, 19, 8)};
 	private static final ModelPart JAW = bake(CubeListBuilder.create().texOffs(0, 52).addBox(-3.5F, -1, -4.5F, 7, 1, 6)
 		.texOffs(32, 52).addBox(-3, -2, -4.3F, 1, 1, 1)
 		.texOffs(32, 52).addBox(2, -2, -4.3F, 1, 1, 1));
@@ -59,9 +59,12 @@ public final class SovereignModel {
 		return LayerDefinition.create(mesh, 128, 64).bakeRoot().getChild("gate");
 	}
 
-	private static ModelPart door(int index, int w, int h) {
-		return bake(CubeListBuilder.create().texOffs(0, index * 12).addBox(0, -h / 2F, -0.5F, w, h, 1)
+	private record Door(ModelPart frame, SovereignWindows.Panels cold, SovereignWindows.Panels hot) {}
+
+	private static Door door(int index, int w, int h) {
+		ModelPart frame = bake(CubeListBuilder.create().texOffs(0, index * 12).addBox(0, -h / 2F, -0.5F, w, h, 1)
 			.texOffs(0, 40).addBox(0, -h / 2F + 1, -1, w - 6, 1, 2));
+		return new Door(frame, SovereignWindows.wing(w, h, false), SovereignWindows.wing(w, h, true));
 	}
 
 	private static ModelPart armor(boolean hot) {
@@ -98,9 +101,13 @@ public final class SovereignModel {
 		Integer form = state.getData(FORM);
 		if (form == null || form == Riftstrider.NONE) return false;
 		float cast = state.getData(CAST);
-		int frame = LowEndMode.on() ? 0 : ((int) (state.ageInTicks / 3) & 3);
+		boolean low = LowEndMode.on();
+		boolean joined = form == Riftstrider.CONVERGENCE;
+		boolean endSky = !low && form != Riftstrider.INFERNAL;
+		int frame = low ? 0 : ((int) (state.ageInTicks / 3) & 3);
 		pose.pushPose();
 		parent.root().translateAndRotate(pose);
+		if (endSky && joined) SovereignWindows.limbs(parent, pose, collector);
 		pose.pushPose();
 		parent.head.translateAndRotate(pose);
 		pose.translate(0, cast * 1.8F / 16, 0);
@@ -108,6 +115,7 @@ public final class SovereignModel {
 		draw(JAW, pose, collector, FRAMES[form == Riftstrider.INFERNAL ? 1 : 0][frame]);
 		pose.popPose();
 		parent.body.translateAndRotate(pose);
+		if (endSky) SovereignWindows.chest(pose, collector, joined);
 		for (int side = -1; side <= 1; side += 2) {
 			boolean hot = form == Riftstrider.INFERNAL || form == Riftstrider.CONVERGENCE && side > 0;
 			Identifier texture = FRAMES[hot ? 1 : 0][frame];
@@ -125,7 +133,9 @@ public final class SovereignModel {
 				pose.rotateDegrees(Axis.ZP, side * angle);
 				float sweep = Mth.lerp(open, 0.54F, 0.13F);
 				pose.rotate(Axis.YP, side > 0 ? -sweep : -Mth.PI + sweep);
-				draw(DOORS[i], pose, collector, texture);
+				Door door = DOORS[i];
+				draw(door.frame(), pose, collector, texture);
+				if (endSky) (hot ? door.hot() : door.cold()).submit(pose, collector);
 				pose.popPose();
 			}
 		}

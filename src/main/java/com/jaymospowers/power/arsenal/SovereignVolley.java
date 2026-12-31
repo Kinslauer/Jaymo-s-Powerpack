@@ -27,8 +27,9 @@ public final class SovereignVolley {
 
 	static void fire(ServerPlayer player) {
 		int form = Riftstrider.sovereign(player);
-		if (!Riftstrider.active(player) || !ArsenalBlinks.voided(player) || !ArsenalCannons.unlocked(player)
-				|| !com.jaymospowers.core.Fate.isAscended(player) || HeavensArmoury.busy(player)) return;
+		if (form == Riftstrider.NONE || !Riftstrider.active(player) || !ArsenalBlinks.voided(player)
+				|| !ArsenalCannons.unlocked(player) || HeavensArmoury.busy(player)) return;
+		if (form != Riftstrider.INFERNAL && !com.jaymospowers.core.Fate.isAscended(player)) return;
 		var level = player.level();
 		long now = level.getGameTime();
 		long ready = player.getAttachedOrElse(ArsenalCannons.WING_READY, 0L);
@@ -58,7 +59,7 @@ public final class SovereignVolley {
 				Vec3 point = fan ? from.add(aim.subtract(from).yRot(side * i * 0.17F)) : aim;
 				var item = new ItemStack(hot ? Items.NETHERITE_AXE : Items.NETHERITE_SWORD);
 				var blade = RiftBlade.create(level, player, item, from, point, fan ? null : target,
-					4 + i * 2, fan ? 6F : form == Riftstrider.CONVERGENCE ? 5F : 3F);
+					4 + i * 2, fan ? 3F : form == Riftstrider.CONVERGENCE ? 5F : 4F);
 				blade.fromWing(form, hot);
 				level.addFreshEntity(blade);
 				MagicFx.ring(level, from, 0.45F, hot ? MagicFx.EMBER_COLOR : MagicFx.VOID_COLOR);

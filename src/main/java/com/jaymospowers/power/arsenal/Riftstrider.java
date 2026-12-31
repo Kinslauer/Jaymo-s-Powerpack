@@ -62,7 +62,8 @@ public final class Riftstrider {
 		boolean awaken = player.getXRot() < -45;
 		int form = sovereign(player);
 		long now = player.level().getGameTime();
-		if (awaken && !Fate.isAscended(player)) {
+		// The furnace can answer before ascension. The End and the joined roads require it.
+		if (awaken && !Fate.isAscended(player) && (form != NONE || road(player) != INFERNAL)) {
 			tell(player, "sovereign_locked");
 			return;
 		}
@@ -106,7 +107,7 @@ public final class Riftstrider {
 		if (!active(player)) return;
 		int form = sovereign(player);
 		if (!ArsenalBlinks.voided(player) || !ArsenalCannons.unlocked(player) || !player.isAlive()
-				|| player.isSpectator() || form != NONE && !Fate.isAscended(player)) {
+				|| player.isSpectator() || (form == VOID || form == CONVERGENCE) && !Fate.isAscended(player)) {
 			end(player);
 		} else if (form == CONVERGENCE) {
 			if (player.level().getGameTime() >= player.getAttachedOrElse(ArsenalCannons.CONVERGENCE_END, 0L)) {
@@ -115,7 +116,12 @@ public final class Riftstrider {
 			}
 		} else if (form != NONE && player.tickCount % 5 == 0) {
 			int next = road(player);
-			if (form != next) enter(player, next);
+			if (next == VOID && !Fate.isAscended(player)) {
+				end(player);
+				tell(player, "riftstrider_end");
+			} else if (form != next) {
+				enter(player, next);
+			}
 		}
 	}
 
