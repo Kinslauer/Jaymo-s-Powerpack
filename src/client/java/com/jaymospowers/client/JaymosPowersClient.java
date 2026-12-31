@@ -644,6 +644,10 @@ public class JaymosPowersClient implements ClientModInitializer {
 				&& !(key == PowerKey.ABILITY_1 && steeringDragon(player));
 			if (down != wasDown[key.ordinal()]) {
 				wasDown[key.ordinal()] = down;
+				if (down && power == null && com.jaymospowers.mortal.gravitas.GravitasKit.has(player)) {
+					// (Andy, 2026-12-30) Grab and Carry, on whichever key it sits, takes what the crosshair is on
+					com.jaymospowers.client.fight.GrabAimClient.send(minecraft);
+				}
 				ClientPlayNetworking.send(new PowerPayloads.KeyInput(key.ordinal(), down));
 				if (down && key == PowerKey.ABILITY_1) {
 					com.jaymospowers.client.hud.LessonBox.step(player, com.jaymospowers.client.hud.LessonBox.Lesson.POWER, "first");
