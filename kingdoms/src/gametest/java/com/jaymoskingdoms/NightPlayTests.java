@@ -3,6 +3,7 @@ package com.jaymoskingdoms;
 import com.jaymoskingdoms.barrow.ZombieKnight;
 import java.util.List;
 import java.util.Map;
+import net.conczin.mca.registry.EntitiesMCA;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -11,7 +12,6 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.rabbit.Rabbit;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.ItemStack;
@@ -132,11 +132,15 @@ public final class NightPlayTests {
 	public void nobodyOfTheTownFeedsTheLamp(final GameTestHelper helper) {
 		helper.setBlock(new BlockPos(1, 0, 6), Blocks.STONE);
 		helper.setBlock(new BlockPos(1, 1, 6), Blocks.LANTERN);
-		final Villager by = helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(5, 1, 5));
+		// (one of MCA's: it takes a plain villager away and puts one of its own there. Nobody here is after them, or they after anyone)
+		final Villager by = (Villager)helper.spawn(EntitiesMCA.MALE_VILLAGER, new BlockPos(5, 1, 5));
+		by.setAge(0);
+		by.setNoAi(true);
+		by.setInvulnerable(true);
 		final ServerPlayer you = keeping(helper, LAMP);
 		helper.succeedWhen(() -> {
 			check(helper, helper.getBlockState(LIGHT).is(Lanterns.BURNT_LANTERN), "the lantern has gone out");
-			check(helper, by.isAlive(), "with somebody stood beside it");
+			check(helper, by.isAlive(), "with somebody stood beside it, not %s", by.getRemovalReason());
 			ends(helper, you, "lost");
 			// (last: this is asked over again till the watch has ended)
 			by.discard();
