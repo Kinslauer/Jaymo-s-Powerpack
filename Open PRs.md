@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-31 13:54
+updated: 2026-12-31 14:13
 ---
 # Open PRs
 
-21 open, as of 2026-12-31 13:54. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+18 open, as of 2026-12-31 14:13. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4524](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4524) Hermits write to you when another world is coming (draft)
@@ -36,23 +36,8 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
-## [#4566](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4566) Something wakes in a crypt, and a ship goes down
-- **Branch:** `claude/reef-crypt-ship` · **Updated:** 2026-12-31 (today)
-- **Checks:** ⏳ 1 of 9 running
-- **Agent:** no agent note
-
 ## [#4568](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4568) Give all five Bio-built lines distinct forms and signature abilities (draft)
 - **Branch:** `codex/biobuilt-vault-upgrade` · **Updated:** 2026-12-31 (today)
-- **Checks:** ✅ 9 passed
-- **Agent:** no agent note
-
-## [#4569](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4569) Kingdoms: arm a town's prisoners, or wake the deep, under the Reef King's sky
-- **Branch:** `claude/reef-jail-deep` · **Updated:** 2026-12-31 (today)
-- **Checks:** ✅ 9 passed
-- **Agent:** no agent note
-
-## [#4570](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4570) The black gets into the Nether, and the Master of the Abyss offers a truce
-- **Branch:** `claude/reef-nether-truce` · **Updated:** 2026-12-31 (today)
 - **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
@@ -114,4 +99,4 @@ Andy merges only on "merge", one at a time.
 ## Work with no PR
 
 - `claude/spared-look`, **no PR**, 14 commits, last 42 h ago by Claude: scratch: what keeps the stand-in safe
-- `claude/past-days-look`, **no PR**, 6 commits, last 45 h ago by Claude: Look probe: what the workers are at (never merge)
+- `claude/past-days-look`, **no PR**, 6 commits, last 46 h ago by Claude: Look probe: what the workers are at (never merge)
