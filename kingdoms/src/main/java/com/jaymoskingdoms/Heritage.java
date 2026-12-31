@@ -418,6 +418,16 @@ public final class Heritage {
 		builder -> builder.persistent(Codec.STRING).copyOnDeath().syncWith(ByteBufCodecs.STRING_UTF8, AttachmentSyncPredicate.all()));
 
 	/**
+	 * On a Hollow: the golden blood they were born to before they were turned, by its look ({@link #GOLDEN_BASE}: the first;
+	 * empty: they weren't).
+	 * Being turned takes a life's heritage and never the power someone has, and Gravitas is the Solmeri's
+	 * ({@link #goldenBlood}). Saved, kept through death, synced to everyone; any other new heritage takes it off.
+	 */
+	static final AttachmentType<String> GOLDEN_BEFORE = AttachmentRegistry.create(JaymosKingdoms.id("golden_before"),
+		builder -> builder.persistent(Codec.STRING).copyOnDeath().syncWith(ByteBufCodecs.STRING_UTF8, AttachmentSyncPredicate.all()));
+	static final String GOLDEN_BASE = "solmeri";
+
+	/**
 	 * (0.7.80) What every client needs for a heritage's look ({@code client/HeritageLooks}): {@link #LOOK_WET} a Tideborn
 	 * who's wet, {@link #LOOK_UNSEEN} a Sylvan whose glow goes out entirely when they sneak (a Thief, or with a Stealth
 	 * perk). Synced to everyone, not saved.
@@ -572,6 +582,36 @@ public final class Heritage {
 	}
 
 	/**
+	 * Whether {@code player} was born to the Solmeri's golden blood: one of them, or a Hollow who was one before they were
+	 * turned. Everything of the gold asks this, never the heritage itself. Called by Powers too (reflection). Either side.
+	 */
+	public static boolean goldenBlood(Player player) {
+		Kind kind = of(player);
+		return kind == Kind.SOLMERI || kind == Kind.HOLLOW && !player.getAttachedOrElse(GOLDEN_BEFORE, "").isEmpty();
+	}
+
+	/** {@code player} is turned into a Hollow, quietly ({@link Hollows}): the gold in them, if they were born with it, stays. */
+	static void turnHollow(ServerPlayer player) {
+		HeritageVariants.Variant look = HeritageVariants.of(player);
+		String before = !goldenBlood(player) ? "" : player.getAttachedOrElse(GOLDEN_BEFORE, look == null ? GOLDEN_BASE : look.key());
+		set(player, Kind.HOLLOW, true);
+		player.setAttached(GOLDEN_BEFORE, before);
+		Skills.refresh(player);
+	}
+
+	/**
+	 * One turned before {@link #GOLDEN_BEFORE} was kept gets it back: only those born to the blood ever learn to fly by flying
+	 * or come home to Solmere, and a new life wipes both.
+	 */
+	static void recallGold(ServerPlayer player) {
+		if (of(player) == Kind.HOLLOW && !player.hasAttached(GOLDEN_BEFORE) && Gravitas.of(player) != null
+			&& (player.hasAttached(SolmeriFlight.WINGS) || player.hasAttached(GravitasPlayers.HOME_FOUND))) {
+			player.setAttached(GOLDEN_BEFORE, GOLDEN_BASE);
+			Skills.refresh(player);
+		}
+	}
+
+	/**
 	 * (Awakening pick) Whether {@code player}'s body mends fast enough to take metal into the bone (Jaymo's Powers' Bonding Vat
 	 * asks by reflection): the Verdant, and vampires and werewolves.
 	 */
@@ -620,6 +660,7 @@ public final class Heritage {
 	static void set(ServerPlayer player, Kind kind, boolean quiet) {
 		Kind was = of(player);
 		player.setAttached(HERITAGE, kind.key());
+		player.removeAttached(GOLDEN_BEFORE);
 		tag(player, kind);
 		look(player, was, kind);
 		Stats.settle(player);
@@ -650,6 +691,7 @@ public final class Heritage {
 	static void clear(ServerPlayer player) {
 		Kind was = of(player);
 		player.removeAttached(HERITAGE);
+		player.removeAttached(GOLDEN_BEFORE);
 		tag(player, null);
 		look(player, was, null);
 		Stats.settle(player);
@@ -745,7 +787,7 @@ public final class Heritage {
 			Skills.modifier(player, Attributes.ATTACK_DAMAGE, "heritage_hoard", 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 		}
 		green(player, kind);
-		solmeriFists(player, kind);
+		solmeriFists(player);
 		// (0.7.262) the Bio-built's form, the Rubber-folk's stretch and burn (taken off everyone else)
 		BioBuilt.attributes(player, kind);
 		RubberFolk.attributes(player, kind);
@@ -756,7 +798,7 @@ public final class Heritage {
 		// a born orc's bigger body
 		RaisedPeoples.attributes(player, kind);
 		// a Solmeri's golden hands, and (born to the blood, never won at a throne) whether they are a lodestone
-		if (kind == Kind.SOLMERI) {
+		if (goldenBlood(player)) {
 			GravitasPlayers.born(player, 0);
 			Gravitas.settleLodestone(player);
 		}
@@ -776,6 +818,7 @@ public final class Heritage {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			Kind kind = of(player);
 			look(player, kind);
+			recallGold(player);
 			// (0.7.364) Andy: "stoneborn can now breath underwater because they dont need air"
 			if (kind == Kind.STONEBORN && player.getAirSupply() < player.getMaxAirSupply()) {
 				player.setAirSupply(player.getMaxAirSupply());
@@ -843,7 +886,7 @@ public final class Heritage {
 			} else if (kind == Kind.DEEPBORN) {
 				Skills.modifier(player, Attributes.ATTACK_DAMAGE, "heritage_sun", inSun(player) ? -DEEP_SUN_WEAK : 0.0,
 					AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-			} else if (kind == Kind.SOLMERI) {
+			} else if (goldenBlood(player)) {
 				// weak at first, as the Warrior-born, and growing out of it with the level
 				green(player, kind);
 			}
@@ -934,7 +977,7 @@ public final class Heritage {
 	 * modifier ({@code GravitasKit#strength}) so they grow with the level too.
 	 */
 	private static void green(ServerPlayer player, @Nullable Kind kind) {
-		double left = kind == Kind.WARRIORBORN || kind == Kind.SOLMERI ? greenness(player) : 0.0;
+		double left = kind == Kind.WARRIORBORN || goldenBlood(player) ? greenness(player) : 0.0;
 		int hundredths = (int)Math.round(left * 100.0);
 		if (player.getAttachedOrElse(GREEN, 0) != hundredths) {
 			player.setAttached(GREEN, hundredths);
@@ -953,9 +996,9 @@ public final class Heritage {
 	 * start and only increase from there"): enough that the punch lands with a stone sword's blow while their early weakness
 	 * ({@link #green}) is whole, so growing out of it only adds. Nothing while they hold anything.
 	 */
-	private static void solmeriFists(ServerPlayer player, @Nullable Kind kind) {
+	private static void solmeriFists(ServerPlayer player) {
 		double more = 0.0;
-		if (kind == Kind.SOLMERI && player.getMainHandItem().isEmpty()) {
+		if (goldenBlood(player) && player.getMainHandItem().isEmpty()) {
 			double bare = player.getAttributeBaseValue(Attributes.ATTACK_DAMAGE);
 			more = Math.max(0.0, stoneSword(bare) / (1.0 - WARRIOR_GREEN_DAMAGE) - bare);
 		}
