@@ -13,7 +13,7 @@ import org.jspecify.annotations.Nullable;
  * ({@code net.blay09.mods.spookydoors.api.SpookyDoorsAPI}), called by reflection so Kingdoms neither needs it to build
  * nor to run. Nothing of Spooky Doors' is copied here. Without it every call is a no-op.
  */
-final class SpookyDoors {
+public final class SpookyDoors {
 	private static final boolean LOADED = FabricLoader.getInstance().isModLoaded("spookydoors");
 	private static final String API = "net.blay09.mods.spookydoors.api.SpookyDoorsAPI";
 
@@ -24,12 +24,12 @@ final class SpookyDoors {
 	}
 
 	/** Whether Spooky Doors is installed and its API answers. */
-	static boolean loaded() {
+	public static boolean loaded() {
 		return LOADED && api();
 	}
 
 	/** How far open the door at {@code pos} is (0 shut, 1 open), as Spooky Doors has it; -1 without it. */
-	static float percentOpen(Level level, BlockPos pos) {
+	public static float percentOpen(Level level, BlockPos pos) {
 		if (!loaded()) {
 			return -1.0F;
 		}
@@ -42,7 +42,7 @@ final class SpookyDoors {
 	}
 
 	/** Swings the door at {@code pos} to {@code percent} open (0 to 1), by {@code by} (its creak and who moved it). */
-	static void operate(Level level, BlockPos pos, @Nullable Entity by, float percent) {
+	public static void operate(Level level, BlockPos pos, @Nullable Entity by, float percent) {
 		if (!loaded()) {
 			return;
 		}

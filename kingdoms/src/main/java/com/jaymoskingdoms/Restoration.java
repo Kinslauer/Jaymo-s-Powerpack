@@ -2,6 +2,9 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
 import com.jaymoskingdoms.Temperaments.Temperament;
+import com.jaymoskingdoms.night.undead.HollowBlight;
+import com.jaymoskingdoms.night.undead.RisenSelves;
+import com.jaymoskingdoms.night.undead.Thralls;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -211,7 +214,7 @@ public final class Restoration {
 		return e instanceof Enemy || e instanceof Mob m && m.getTarget() == player;
 	}
 
-	static boolean cleric(Villager v) {
+	public static boolean cleric(Villager v) {
 		return !v.isBaby() && v.getVillagerData().profession().is(VillagerProfession.CLERIC);
 	}
 

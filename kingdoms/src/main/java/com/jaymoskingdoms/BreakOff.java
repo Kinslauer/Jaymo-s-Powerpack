@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.bosses.Duellists;
 import com.jaymoskingdoms.mixin.MobAccessor;
+import com.jaymoskingdoms.night.undead.Unlit;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;

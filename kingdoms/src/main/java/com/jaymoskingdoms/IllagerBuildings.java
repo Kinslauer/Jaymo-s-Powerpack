@@ -38,7 +38,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * <p>Designs are {@link Blueprint}s facing north (their front on z = 0, y = 0 the first layer on the ground), placed
  * with {@link CampBuildings.Placer} like a barbarian camp's; every banner placed becomes an ominous banner.
  */
-final class IllagerBuildings {
+public final class IllagerBuildings {
 	/** The fence ring's radius round the fire, and how far (and how high) the ground is levelled and cleared (forest camps fell their trees). */
 	static final int RING_RADIUS = 20, CLEAR_RADIUS = RING_RADIUS + 2, CLEAR_HEIGHT = 18;
 	/** The ring: fences this high, a log post this high every {@code POST_EVERY} degrees, the gate's half-width and its posts' height. */
@@ -47,7 +47,7 @@ final class IllagerBuildings {
 	/** The warlord's pavilion: where it stands (camp frame: x right of the gate, z away from it). */
 	static final int PAVILION_Z = 5;
 	/** How far round the fire its people keep, and where a sentry stands on the watchtower (offset in {@link #watchtower}). */
-	static final int HOME_RADIUS = 16;
+	public static final int HOME_RADIUS = 16;
 	static final BlockPos SENTRY_SPOT = new BlockPos(1, 9, 1);
 
 	private IllagerBuildings() {

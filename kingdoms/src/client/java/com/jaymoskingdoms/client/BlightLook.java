@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.client;
 
-import com.jaymoskingdoms.BlightSigns;
+import com.jaymoskingdoms.night.undead.BlightSigns;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;

@@ -15,7 +15,7 @@ public enum Climate {
 	public static final int TEMPERATE = 0, SUNNY = 1, COLD = 2;
 
 	/** The climate of the land round {@code seat}. */
-	static Climate at(ServerLevel level, BlockPos seat) {
+	public static Climate at(ServerLevel level, BlockPos seat) {
 		Palette p = Palette.at(level, seat);
 		if (p == Palette.TAIGA) {
 			return TAIGA;

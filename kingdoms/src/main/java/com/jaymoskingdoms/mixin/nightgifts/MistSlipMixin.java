@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin.nightgifts;
 
-import com.jaymoskingdoms.NightHorrors;
+import com.jaymoskingdoms.night.vampires.NightHorrors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.player.Player;

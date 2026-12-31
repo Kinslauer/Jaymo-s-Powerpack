@@ -40,7 +40,7 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  * Kept a few days ({@link #LIFE}) and saved (w3).
  */
-final class RoadWord {
+public final class RoadWord {
 	/** How far word travels (blocks), how long it's kept (ticks), and how many pieces at most. */
 	static final double REACH = 900.0;
 	static final long LIFE = 24000L * 3;
@@ -147,7 +147,7 @@ final class RoadWord {
 	// ---- making word ----------------------------------------------------------------------------------------------------
 
 	/** Word of {@code what} at {@code at}; its id. */
-	static String word(ServerLevel level, String what, String who, String whoFrom, String other, String otherFrom, BlockPos at, int fell) {
+	public static String word(ServerLevel level, String what, String who, String whoFrom, String other, String otherFrom, BlockPos at, int fell) {
 		ServerLevel overworld = Factions.level(level.getServer());
 		long now = overworld.getGameTime();
 		String id = Long.toString(now, 36) + Integer.toString(overworld.getRandom().nextInt(1296), 36);

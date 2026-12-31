@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.money.Money;
+import com.jaymoskingdoms.night.undead.BlightSpread;
 import com.jaymoskingdoms.world.hunters.Contracts;
 import com.jaymoskingdoms.world.hunters.HunterDread;
 import com.mojang.serialization.Codec;

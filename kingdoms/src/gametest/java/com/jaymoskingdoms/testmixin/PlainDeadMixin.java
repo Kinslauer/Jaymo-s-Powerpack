@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.testmixin;
 
-import com.jaymoskingdoms.RisenBodies;
+import com.jaymoskingdoms.night.undead.RisenBodies;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(RisenBodies.class)
 abstract class PlainDeadMixin {
 	@ModifyExpressionValue(method = "loaded", at = @At(value = "INVOKE",
-		target = "Lcom/jaymoskingdoms/RisenBodies;roll(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/monster/zombie/Zombie;)Lcom/jaymoskingdoms/RisenBodies$Body;"))
+		target = "Lcom/jaymoskingdoms/night/undead/RisenBodies;roll(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/monster/zombie/Zombie;)Lcom/jaymoskingdoms/night/undead/RisenBodies$Body;"))
 	private static RisenBodies.Body jaymoskingdoms$plain(RisenBodies.Body rolled) {
 		return RisenBodies.Body.NONE;
 	}

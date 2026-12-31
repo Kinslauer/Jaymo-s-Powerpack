@@ -3,7 +3,7 @@ package com.jaymoskingdoms.bosses;
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.OgreHolds;
 import com.jaymoskingdoms.PowersCompat;
-import com.jaymoskingdoms.SkeletonLord;
+import com.jaymoskingdoms.night.undead.SkeletonLord;
 import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.Map;

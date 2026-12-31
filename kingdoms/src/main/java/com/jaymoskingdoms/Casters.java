@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.undead.Thralls;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -104,7 +105,7 @@ public final class Casters {
 	 * A caster's step (from {@link Workers#step}): their timers run down; they help their side; true while they have a foe
 	 * (their fight in place of their brain), false to live as a villager.
 	 */
-	static boolean step(ServerLevel level, Enlisted w) {
+	public static boolean step(ServerLevel level, Enlisted w) {
 		int[] timers = w.spellTimers();
 		for (int i = 0; i < timers.length; i++) {
 			if (timers[i] > 0) {

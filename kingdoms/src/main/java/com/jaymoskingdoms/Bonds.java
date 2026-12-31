@@ -118,7 +118,7 @@ public final class Bonds {
 	}
 
 	/** {@code m}'s bond with {@code player} moves by {@code by}; crossing into close (or out of it) is said aloud. */
-	static void add(Mob m, UUID player, int by) {
+	public static void add(Mob m, UUID player, int by) {
 		if (by == 0) {
 			return;
 		}

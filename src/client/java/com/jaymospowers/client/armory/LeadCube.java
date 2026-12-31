@@ -10,7 +10,7 @@ import net.minecraft.resources.Identifier;
 
 /** An old gun's shot as it's drawn: a small block of dull lead, lit as the world is ({@link LeadShotRenderer}, {@link LeadLayer}). */
 final class LeadCube {
-	static final RenderType TYPE = RenderTypes.entityCutout(Identifier.withDefaultNamespace("textures/misc/white.png"));
+	static final RenderType TYPE = RenderTypes.entityCutout(Identifier.fromNamespaceAndPath("jaymosnanites", "textures/misc/white.png"));
 	/** Lead (ARGB). */
 	static final int LEAD = 0xFF70747C;
 

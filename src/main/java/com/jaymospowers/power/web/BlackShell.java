@@ -197,7 +197,7 @@ public final class BlackShell {
 			return;
 		}
 		ShellNights.ends(server);
-		com.jaymospowers.compat.KingdomsCompat.call("ShutSky", "broke", new Class<?>[] {ServerLevel.class}, null, home);
+		com.jaymospowers.compat.KingdomsCompat.call("night.vampires.ShutSky", "broke", new Class<?>[] {ServerLevel.class}, null, home);
 		for (ServerPlayer player : home.players()) {
 			Vec3 at = player.position();
 			MagicFx.beam(home, at.add(0.0, 90.0, 0.0), at.add(0.0, 40.0, 0.0), 6.0F, 0xFFF0C8, 60);

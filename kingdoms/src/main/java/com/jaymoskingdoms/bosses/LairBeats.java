@@ -4,7 +4,7 @@ import com.jaymoskingdoms.Castle;
 import com.jaymoskingdoms.Factions;
 import com.jaymoskingdoms.Folk;
 import com.jaymoskingdoms.Fx;
-import com.jaymoskingdoms.GreatNecromancer;
+import com.jaymoskingdoms.night.undead.GreatNecromancer;
 import com.jaymoskingdoms.Nets;
 import com.jaymoskingdoms.Rulers;
 import com.jaymoskingdoms.Saves;

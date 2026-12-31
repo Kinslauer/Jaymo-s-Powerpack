@@ -50,11 +50,11 @@ public interface WiredRouter {
         return fill[0].rewrite(function);
     }
 
-    record Samplers(DensitySampler surface, DensitySampler density, DensitySampler ridges, DensitySampler continents,
+    record Samplers(DensitySampler surface, DensitySampler density, DensitySampler carved, DensitySampler ridges, DensitySampler continents,
             DensitySampler vegetation) {
         public static WiredRouter.Samplers of(RandomState randomState, NoiseRouter router) {
             return new WiredRouter.Samplers(randomState.getSampler(router.chunkSurfaceLevel()),
-                    randomState.getSampler(withoutCaves(router.finalDensity())),
+                    randomState.getSampler(withoutCaves(router.finalDensity())), randomState.getSampler(router.finalDensity()),
                     randomState.getSampler(router.ridges()), randomState.getSampler(router.continents()),
                     randomState.getSampler(router.vegetation()));
         }

@@ -6,7 +6,7 @@ import com.jaymoskingdoms.Folk;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Mana;
 import com.jaymoskingdoms.PowersCompat;
-import com.jaymoskingdoms.Thralls;
+import com.jaymoskingdoms.night.undead.Thralls;
 import com.jaymoskingdoms.Worker;
 import com.jaymoskingdoms.Arcana;
 import java.util.ArrayList;

@@ -15,9 +15,12 @@ import net.minecraft.world.phys.Vec3;
 public final class LeadShotRenderer extends EntityRenderer<LeadShot, LeadShotRenderer.State> {
 	/** How much longer than it's wide it's drawn for each block a tick it flies at. */
 	private static final float STREAK = 1.6F;
+	/** One in flight isn't drawn this near your eyes (blocks): your own leaves from them, and would fill the view. */
+	private static final double AT_THE_EYE = 1.0;
 
 	static final class State extends EntityRenderState {
 		float half, longer, yaw, pitch;
+		boolean near;
 	}
 
 	public LeadShotRenderer(EntityRendererProvider.Context context) {
@@ -35,6 +38,7 @@ public final class LeadShotRenderer extends EntityRenderer<LeadShot, LeadShotRen
 		Vec3 way = shot.getDeltaMovement();
 		state.half = LeadCube.half(shot.kind());
 		state.longer = shot.stuck() ? 1.0F : 1.0F + (float) way.length() * STREAK;
+		state.near = !shot.stuck() && shot.getPosition(partialTicks).distanceToSqr(net.minecraft.client.Minecraft.getInstance().gameRenderer.mainCamera().position()) < AT_THE_EYE * AT_THE_EYE;
 		state.yaw = (float) (Mth.atan2(way.x, way.z) * Mth.RAD_TO_DEG);
 		state.pitch = (float) (Mth.atan2(way.y, way.horizontalDistance()) * Mth.RAD_TO_DEG);
 	}
@@ -47,6 +51,10 @@ public final class LeadShotRenderer extends EntityRenderer<LeadShot, LeadShotRen
 
 	@Override
 	public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+		if (state.near) {
+			super.submit(state, poseStack, collector, camera);
+			return;
+		}
 		poseStack.pushPose();
 		poseStack.rotateDegrees(Axis.YP, state.yaw);
 		poseStack.rotateDegrees(Axis.XP, -state.pitch);

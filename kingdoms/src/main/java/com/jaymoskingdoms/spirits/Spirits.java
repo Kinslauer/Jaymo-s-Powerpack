@@ -218,7 +218,7 @@ public final class Spirits {
 		SpiritWork.register();
 		// (0.7.465) the Grue, who takes the spirits of those who dabble in the dark
 		Grue.register();
-		com.jaymoskingdoms.Reaper.register();
+		com.jaymoskingdoms.night.undead.Reaper.register();
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			OUT_TICKS.clear();
 			IDLE_AT.clear();
@@ -461,7 +461,7 @@ public final class Spirits {
 			return;
 		}
 		if (state == null) {
-			if (com.jaymoskingdoms.Reaper.has(player)) {
+			if (com.jaymoskingdoms.night.undead.Reaper.has(player)) {
 				// (the Reaper has no moves to pick from: the key is its hand; and from its Reach it fights as a stand)
 				ReaperStand.key(player, key.action(), key.held(), key.sneak());
 				return;
