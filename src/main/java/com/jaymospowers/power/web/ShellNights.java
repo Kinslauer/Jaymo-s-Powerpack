@@ -143,6 +143,7 @@ public final class ShellNights {
 
 	static void begins(MinecraftServer server) {
 		ShellThings.begins(server);
+		ShellSpire.none(server);
 		server.overworld().removeAttached(NIGHTS);
 		server.overworld().removeAttached(LAST);
 	}
@@ -156,6 +157,7 @@ public final class ShellNights {
 		raid = null;
 		ShellThings.over(home);
 		ShellHoles.none(server);
+		ShellSpire.none(server);
 		home.removeAttached(ShellShadow.LANDS);
 		Taken.letGo(home);
 		home.removeAttached(NIGHTS);
@@ -210,7 +212,8 @@ public final class ShellNights {
 			return;
 		}
 		if (server.getTickCount() % 40 == 0 && hour >= FALLS && hour < DAWN - 4000 && home.getAttachedOrElse(LAST, -1L) != day && !ReefKing.up(home)) {
-			falls(home, null);
+			// (on whoever he heard with a hand on the spire, if anybody)
+			falls(home, ShellSpire.awaited(home));
 		}
 	}
 
@@ -355,6 +358,27 @@ public final class ShellNights {
 		}
 		MagicFx.beam(home, foot.add(0.0, 70.0, 0.0), foot, 2.4F, BLACK, 26);
 		MagicFx.blast(home, foot, 8.0F, BLACK);
+		return true;
+	}
+
+	/**
+	 * He comes for {@code player}, whom he heard ({@link ShellSpire}), whether or not his drakes are down. False if it can't be yet: the first
+	 * night is for his champion, and his drakes get here before him.
+	 */
+	static boolean comesFor(ServerLevel home, ServerPlayer player) {
+		if (raid != null && (raid.first || raid.ticks < COMES)) {
+			return false;
+		}
+		if (ReefKing.up(home)) {
+			return true;
+		}
+		if (!descends(home, player.position())) {
+			return false;
+		}
+		if (raid != null) {
+			// (and not a second time once they're beaten)
+			raid.came = true;
+		}
 		return true;
 	}
 

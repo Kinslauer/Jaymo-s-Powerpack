@@ -56,6 +56,14 @@ final class ShellCommand {
 					return ShellThings.start(player.level(), which, player) ? say(c.getSource(), "Begun: " + which + ". It's over by itself, or in five minutes.")
 						: fail(c.getSource(), "There's no place for that here, or no such thing: " + String.join(", ", ShellThings.ids()));
 				})))
+			.then(Commands.literal("spire").executes(c -> {
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				if (!BlackShell.here(c.getSource().getServer()) || player.level() != c.getSource().getServer().overworld()) {
+					return fail(c.getSource(), "Stand on the Overworld with the black here (/blackshell start).");
+				}
+				return ShellSpire.raisesBy(player.level(), player) ? say(c.getSource(), "It's up, near you. Put an empty hand on it, wearing a symbiote.")
+					: fail(c.getSource(), "It needs open, nearly level earth 9 to 20 blocks from you.");
+			}))
 			.then(Commands.literal("hound").executes(c -> {
 				ServerPlayer player = c.getSource().getPlayerOrException();
 				if (!BlackShell.here(c.getSource().getServer()) || player.level() != c.getSource().getServer().overworld() || !ShellNights.dark(player.level())) {
