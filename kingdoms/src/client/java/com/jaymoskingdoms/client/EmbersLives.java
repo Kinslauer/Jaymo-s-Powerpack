@@ -153,6 +153,10 @@ final class EmbersLives {
 			store.saveIfDirty();
 			return;
 		}
+		// (Distant Horizons' land on its way into the old map stops first, as it does when Ember's Atlas leaves a server)
+		LodLand.reset();
+		MapImport.reset();
+		MarkerEvents.reset();
 		try {
 			// as Ember's Atlas does on leaving a server: the other worlds' maps, the cave layers, then the map itself, writes awaited
 			@SuppressWarnings("unchecked")
@@ -173,19 +177,19 @@ final class EmbersLives {
 		} catch (ReflectiveOperationException e) {
 			throw new IOException("Couldn't close Ember's Atlas's map", e);
 		}
-		MarkerEvents.reset();
-		LodLand.reset();
-		MapImport.reset();
-		if (Files.isDirectory(dir)) {
-			try (Stream<Path> all = Files.walk(dir)) {
-				for (Path p : all.sorted(Comparator.reverseOrder()).toList()) {
-					Files.deleteIfExists(p);
+		try {
+			if (Files.isDirectory(dir)) {
+				try (Stream<Path> all = Files.walk(dir)) {
+					for (Path p : all.sorted(Comparator.reverseOrder()).toList()) {
+						Files.deleteIfExists(p);
+					}
 				}
 			}
+		} finally {
+			// back to mapping what's about you: the chunk you stand in opens the new map, then every loaded one is read again
+			AtlasClient.chunkLoaded(level, minecraft.player.chunkPosition().x(), minecraft.player.chunkPosition().z());
+			AtlasClient.rescan();
 		}
-		// back to mapping what's about you: the chunk you stand in opens the new map, then every loaded one is read again
-		AtlasClient.chunkLoaded(level, minecraft.player.chunkPosition().x(), minecraft.player.chunkPosition().z());
-		AtlasClient.rescan();
 	}
 
 	/** Death markers stay on the maps and in the list, but none is tracked (drawn in the world). */
