@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-31 09:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-31 09:18). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4574 The server no longer stops to wait for land that isn't made yet (Kingdoms, 2026-12-31)
 - [ ] #4567 the moon loses its place while a world is falling (Powers, 2026-12-31)
 - [ ] #4564 the tide climbs higher every day under a falling world (Powers, Kingdoms, 2026-12-31)
 - [ ] #4563 A sapling that grows into a house, and a splinter of raw magic (Powers, 2026-12-31)
@@ -83,8 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4495 Costume Table: a long coat and a wide-brimmed hat (Powers, 2026-12-30)
 - [ ] #4494 Space: one law, with witnesses (Powers, 2026-12-30)
 - [ ] #4493 Web Slinger: a slow spider bite, and the trace a symbiote leaves (Powers, 2026-12-30)
-- [ ] #4492 Web Slinger: catch bombs, weblines that stay, shooters that load themselves (Powers, 2026-12-30)
-- …and 1673 older ones.
+- …and 1674 older ones.
 
 ## Health
 
