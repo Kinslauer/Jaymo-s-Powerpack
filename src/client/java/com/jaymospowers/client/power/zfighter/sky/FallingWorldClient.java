@@ -313,6 +313,9 @@ public final class FallingWorldClient {
 		}
 		context.submitNodeCollector().submitCustomGeometry(context.poseStack(), type, (pose, buffer) ->
 			disc(buffer, pose, to, side, up, half, distance, mid, alpha << 24 | 0xFFFFFF));
+		if (seen.falls()) {
+			SkySeam.render(context, context.poseStack(), state, to, side, up, distance);
+		}
 		int cracks = Math.round(alpha * cracks(state));
 		if (cracks > 0) {
 			context.submitNodeCollector().order(1).submitCustomGeometry(context.poseStack(), RenderTypes.entityTranslucent(PICTURE), (pose, buffer) ->
