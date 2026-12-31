@@ -18,6 +18,8 @@ Written 2026-11-06, at Powers/pack 0.21.40, Kingdoms 0.7.642, Kitchen 0.5.84.
 3. This handbook: standing rulings and workflows.
 4. `docs/codemap/<powers|kingdoms|kitchen|tinkering>.md`: one line per class (path, what it does, main methods). Grep it
    before searching the code, then open only what you need. Regenerate with `python3 tools/codemap.py`.
+   Kingdoms' loose classes are listed by subject (`grep "\[fight/stealth\]" docs/codemap/kingdoms.md`); a new loose one gets
+   its name in `tools/kingdoms_subjects.txt`.
 5. `MODLOG.md`, `kingdoms/MODLOG.md`, `kitchen/MODLOG.md`: recent design log. Older entries are in `docs/modlog/`.
 6. `docs/ai-bundle/`: the exported project memory (one file per topic), the reference notes and the modpack readout.
    See `docs/ai-bundle/README.md`.
@@ -147,6 +149,8 @@ on every PR and builds all three mods; a red check means don't merge. Run `pytho
 1. **Change note** for every mod you touched: `changes/<powers|kingdoms|kitchen|tinkering>/<branch-name>.md` (`# <title>`, then
    the entry). **Don't** change `version=` or the MODLOGs: the release step does both after the merge.
 2. **Builds pass**: `sh ./gradlew build` at the root, and in `kingdoms/` or `kitchen/` if you touched them.
+   Every class one mod names as text (`KingdomsCompat.call("Captives", ...)`, `Class.forName("com.jaymos...")`) has to be
+   there (`python3 tools/name_links.py`, also in the PR checks), since Java doesn't check and the feature would just stop.
 3. **libs/ jars**: never add a jar older than one already there (`libs/jaymos-kitchen-*`, `mca-fabric-*`). The Powers
    build picks the Kitchen jar matching `kitchen/gradle.properties`, else the newest. Only add a jar when the mod
    needs it, and delete the one it replaces.

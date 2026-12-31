@@ -457,7 +457,7 @@ public final class Vampires {
 	public static boolean exposed(Entity e) {
 		Long night = EXPOSED.get(e.getUUID());
 		// (0.7.332) or named to the realm by a priest ({@link Accusations})
-		return night != null && e.isAlive() && isVampire(e) && night == nightIndex(e.level().getOverworldClockTime()) && night(e.level().getOverworldClockTime())
+		return night != null && e.isAlive() && isVampire(e) && night == nightIndex(e.level().getOverworldClockTime()) && about(e.level().getServer(), e.level().getOverworldClockTime())
 			|| isVampire(e) && Accusations.exposed(e);
 	}
 
@@ -491,6 +491,16 @@ public final class Vampires {
 		return t >= NIGHT_FROM && t < NIGHT_TO;
 	}
 
+	/** Whether they go about at {@code clock}: by night, and at any hour with no sun in the sky ({@link ShutSky}). */
+	static boolean about(@Nullable MinecraftServer server, long clock) {
+		return night(clock) || ShutSky.shut(server);
+	}
+
+	/** Every one of them there is in the world now. */
+	static List<PathfinderMob> abroad() {
+		return new ArrayList<>(LOADED.values());
+	}
+
 	/** The night {@code clock} belongs to: a morning counts with the night before it. */
 	public static long nightIndex(long clock) {
 		return Math.floorDiv(clock - NIGHT_FROM, DAY);
@@ -502,7 +512,7 @@ public final class Vampires {
 		ServerLevel overworld = server.overworld();
 		long clock = overworld.getOverworldClockTime();
 		long now = overworld.getGameTime();
-		boolean night = night(clock);
+		boolean night = night(clock), about = night || ShutSky.shut(server);
 		if (now % ARRIVE_EVERY == 0 && !night) {
 			arrive(overworld, clock);
 		}
@@ -531,7 +541,12 @@ public final class Vampires {
 			if (v == null) {
 				continue;
 			}
-			if (night) {
+			if (ShutSky.sworn(mob)) {
+				continue;
+			}
+			if (!night && about && ShutSky.burnt(level, mob)) {
+				dayStep(mob);
+			} else if (about) {
 				nightStep(level, mob, v, clock, now);
 			} else {
 				dayStep(mob);

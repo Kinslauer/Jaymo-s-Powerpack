@@ -46,6 +46,9 @@ public final class BlockClusterRenderer extends EntityRenderer<BlockCluster, Blo
 		 */
 		@org.jspecify.annotations.Nullable Vec3 follow;
 		float heading, turn, lean, tilt, bob, pivot;
+		/** Held overhead ({@link BlockCluster#ALOFT}): from where the entity is to the holder's palms this frame, and how far it has turned with them. */
+		@org.jspecify.annotations.Nullable Vec3 aloft;
+		float turned;
 	}
 
 	/** The head of a bed gives no second item: its foot is drawn as the whole bed. */
@@ -71,7 +74,7 @@ public final class BlockClusterRenderer extends EntityRenderer<BlockCluster, Blo
 	protected AABB getBoundingBoxForCulling(BlockCluster entity, float partialTicks) {
 		AABB box = super.getBoundingBoxForCulling(entity, partialTicks);
 		Float scale = entity.getAttached(BlockCluster.SCALE);
-		return scale != null && scale >= 1.0F ? box.inflate(2.0 * scale) : box;
+		return scale != null && scale >= 1.0F ? box.inflate(2.0 * scale) : entity.hasAttached(BlockCluster.ALOFT) ? box.inflate(2.0) : box;
 	}
 
 	@Override
@@ -119,6 +122,28 @@ public final class BlockClusterRenderer extends EntityRenderer<BlockCluster, Blo
 		Float scale = entity.getAttached(BlockCluster.SCALE);
 		state.scale = scale == null ? 1.0F : scale;
 		ridden(entity, state, partialTicks, bounds);
+		aloft(entity, state, partialTicks, bounds);
+	}
+
+	/** How far ahead of the body the hands have a held chunk; in your own view, where the arms are further out, and how far out its near edge may stand. */
+	private static final double AHEAD = 0.12, OWN_AHEAD = 0.55, OWN_EDGE = 1.05;
+
+	/** A chunk held overhead: on its holder's palms as they're drawn this frame (the entity trails them by the server's lag), turning as they turn. */
+	private static void aloft(BlockCluster entity, State state, float partialTicks, AABB bounds) {
+		state.aloft = null;
+		BlockCluster.Aloft held = entity.getAttached(BlockCluster.ALOFT);
+		if (held == null || !(entity.level().getEntity(held.holder()) instanceof net.minecraft.world.entity.LivingEntity holder)) {
+			return;
+		}
+		Minecraft minecraft = Minecraft.getInstance();
+		boolean own = holder == minecraft.player && minecraft.options.getCameraType().isFirstPerson();
+		// (a wide one is set back in your own view, so it never hangs down over what you aim at)
+		double ahead = own ? Math.min(OWN_AHEAD, OWN_EDGE - Math.max(bounds.getXsize(), bounds.getZsize()) * 0.5) : AHEAD;
+		float yaw = holder.getViewYRot(partialTicks), up = held.up(entity.level().getGameTime() + partialTicks);
+		Vec3 palms = holder.getPosition(partialTicks).add(Vec3.directionFromRotation(0.0F, yaw).scale(ahead))
+			.add(0.0, BlockCluster.aloft(holder, bounds.getYsize()), 0.0);
+		state.aloft = palms.subtract(entity.getPosition(partialTicks)).scale(up);
+		state.turned = net.minecraft.util.Mth.wrapDegrees(yaw - held.yaw()) * up;
 	}
 
 	/** An earthboard under its rider: where and how it's drawn this frame (see {@link State#follow}). */
@@ -161,7 +186,10 @@ public final class BlockClusterRenderer extends EntityRenderer<BlockCluster, Blo
 		if (state.follow != null) {
 			poseStack.translate(state.follow.x, state.follow.y + state.bob, state.follow.z);
 		}
-		poseStack.translate(0.0F, 0.7F * state.scale, 0.0F);
+		if (state.aloft != null) {
+			poseStack.translate(state.aloft.x, state.aloft.y, state.aloft.z);
+		}
+		poseStack.translate(0.0F, (float)BlockCluster.MIDDLE * state.scale, 0.0F);
 		poseStack.scale(state.scale, state.scale, state.scale);
 		if (state.follow != null) {
 			// ridden: about the middle of its top (under the feet), into the rider's frame (+Z ahead, +X their left),
@@ -173,6 +201,8 @@ public final class BlockClusterRenderer extends EntityRenderer<BlockCluster, Blo
 			poseStack.rotateDegrees(Axis.YP, state.heading);
 			poseStack.rotateDegrees(Axis.YP, -state.turn);
 			poseStack.translate(0.0F, -state.pivot, 0.0F);
+		} else if (state.aloft != null) {
+			poseStack.rotateDegrees(Axis.YP, -state.turned);
 		} else if (!Float.isNaN(state.restYaw)) {
 			// debris: leaning where it lies, turning over only while it flies
 			poseStack.rotateDegrees(Axis.YP, state.restYaw);

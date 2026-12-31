@@ -220,13 +220,29 @@ public final class Hemomancy {
 		if (target != null && !bleeding(target)) {
 			return false;
 		}
+		work(player, level, target);
+		return true;
+	}
+
+	/** The skill bar's Blood Grip ({@link BarAbilities}): the bleeding one in sight, or a word that there is none. */
+	static void gripKey(ServerPlayer player, ServerLevel level) {
+		LivingEntity target = Arcana.sighted(player);
+		if (target == null || !bleeding(target)) {
+			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.blood.none_bleeding"));
+			return;
+		}
+		work(player, level, target);
+	}
+
+	/** Grips {@code target}, or with none Hemorrhage, once the wait is over. */
+	static void work(ServerPlayer player, ServerLevel level, @org.jspecify.annotations.Nullable LivingEntity target) {
 		net.minecraft.world.item.ItemStack key = Arcana.BONE_STAFF.getDefaultInstance();
 		if (player.getCooldowns().isOnCooldown(key)) {
-			return true;
+			return;
 		}
 		// (0.7.465) the spirit stays your hand (the Grue is near)
 		if (ForbiddenArts.stayed(player)) {
-			return true;
+			return;
 		}
 		boolean cast = target != null ? grip(level, player, target, power(player), true) : hemorrhage(level, player, power(player), true);
 		if (cast) {
@@ -235,7 +251,6 @@ public final class Hemomancy {
 			player.getCooldowns().addCooldown(key, Spellcraft.BOLT_COOLDOWN);
 			Casting.gesture(player, target != null ? Casting.Gesture.DRAW : Casting.Gesture.SWEEP, Casting.BLOOD);
 		}
-		return true;
 	}
 
 	// ---- the spells ----------------------------------------------------------------------------------------------------

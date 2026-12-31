@@ -165,7 +165,9 @@ public final class ArsenalPower implements Power {
 		ArsenalRelics.init();
 		ArsenalLeaning.init();
 		ArsenalClose.init();
+		ArsenalCloseMoves.init();
 		ArsenalFar.init();
+		ArsenalFarMoves.init();
 		ArsenalFootwork.init();
 		ArsenalRack.init();
 		ArsenalAirGuns.init();
@@ -376,6 +378,7 @@ public final class ArsenalPower implements Power {
 	/** Out of the void: its gates close. */
 	@Override
 	public void onPurified(ServerPlayer player) {
+		Riftstrider.end(player);
 		ArsenalGates.close(player);
 		// the blinks end with the void
 		ArsenalBlinks.forget(player);
@@ -391,6 +394,7 @@ public final class ArsenalPower implements Power {
 	/** (0.15.31) Downed: what was running ends. */
 	@Override
 	public void onDowned(ServerPlayer player) {
+		Riftstrider.end(player);
 		// the gates close and the chains let go of whoever they bound
 		ArsenalGates.close(player);
 		ArsenalChains.onLost(player);
@@ -408,6 +412,7 @@ public final class ArsenalPower implements Power {
 
 	@Override
 	public void onLost(ServerPlayer player) {
+		Riftstrider.end(player);
 		ArsenalGates.close(player);
 		ArsenalFall.forget(player);
 		ArsenalBlinks.forget(player);
@@ -435,6 +440,11 @@ public final class ArsenalPower implements Power {
 
 	@Override
 	public void tick(ServerPlayer player) {
+		if (Riftstrider.active(player) && (!ArsenalCannons.unlocked(player) || !player.isAlive() || player.isSpectator())) {
+			Riftstrider.end(player);
+		} else {
+			Riftstrider.tick(player);
+		}
 		tickBarrage(player);
 		ArsenalStanding.tick(player);
 		if (com.jaymospowers.core.Fate.isCorrupted(player)) {

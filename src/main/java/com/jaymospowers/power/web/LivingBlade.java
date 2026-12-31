@@ -1,5 +1,8 @@
 package com.jaymospowers.power.web;
 
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.server.level.ServerLevel;
+import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.JaymosPowers;
 import com.mojang.serialization.Codec;
 import java.util.function.Consumer;
@@ -36,6 +39,10 @@ import net.minecraft.world.item.component.TooltipDisplay;
  * itself, still alive. Every life taken with it in hand <b>feeds</b> it ({@link #FED}, up to {@link #MAX_FED}), each feeding
  * {@link #PER_FED} more damage. Held in hand and unfed for {@link #HUNGRY_TICKS}, it grows dull by one feeding; with nothing left
  * to lose it <b>bites</b> the hand that holds it ({@link #BITE}) every {@link #BITE_EVERY} until it is fed again.
+ * <p>
+ * It can be <b>woken</b> (Andy's pick, 2026-12-30): held up (use), it drinks from whoever holds it, and if they haven't let go by the time
+ * they're down to half a heart, it's awake for good. Then a blow held to the full throws a black cut that goes through whatever it
+ * meets and splits the Reef King's plate.
  */
 public final class LivingBlade {
 	// ---- tuning ----
@@ -51,6 +58,35 @@ public final class LivingBlade {
 	public static DataComponentType<Integer> FED;
 	public static DataComponentType<Long> FED_AT;
 
+	/** Woken ({@link #drinks}): held up to it, it bites this often (ticks) for this much, down to half a heart and no further. */
+	static final int DRINKS_EVERY = 8;
+	static final float DRINKS = 1.5F, LEAVES = 1.0F;
+	/** Its black cut, off a blow held to the full: how fast and far it goes (blocks a tick, ticks), how wide, what it does (and more for each feeding), and how long between two (ticks). */
+	private static final double CUT_SPEED = 1.9, CUT_WIDE = 1.7;
+	private static final int CUT_TICKS = 13, CUT_BETWEEN = 50;
+	private static final float CUT_DAMAGE = 9.0F, CUT_FED = 1.0F;
+
+	/** It has had all you had to give, and it's awake. */
+	public static DataComponentType<Boolean> AWAKE;
+
+	private static final class Cut {
+		final ServerPlayer by;
+		final Vec3 way;
+		final float damage;
+		final java.util.Set<Integer> struck = new java.util.HashSet<>();
+		Vec3 at;
+		int left = CUT_TICKS;
+
+		Cut(ServerPlayer by, float damage) {
+			this.by = by;
+			this.way = by.getLookAngle().scale(CUT_SPEED);
+			this.at = by.getEyePosition().add(0.0, -0.4, 0.0);
+			this.damage = damage;
+		}
+	}
+
+	private static final java.util.List<Cut> CUTS = new java.util.ArrayList<>();
+
 	private LivingBlade() {
 	}
 
@@ -59,6 +95,10 @@ public final class LivingBlade {
 			DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
 		FED_AT = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, JaymosPowers.id("living_blade_fed_at"),
 			DataComponentType.<Long>builder().persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG).build());
+		AWAKE = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, JaymosPowers.id("living_blade_awake"),
+			DataComponentType.<Boolean>builder().persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
+		com.jaymospowers.fight.Hold.FULLY.add(LivingBlade::cut);
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> CUTS.clear());
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, JaymosPowers.id("living_blade"));
 		Item blade = Registry.register(BuiltInRegistries.ITEM, key, new BladeItem(new Item.Properties().setId(key)
 			.sword(ToolMaterial.NETHERITE, DAMAGE, SPEED).rarity(Rarity.EPIC).fireResistant()));
@@ -96,6 +136,7 @@ public final class LivingBlade {
 
 	/** Once a second: a hungry blade in hand dulls, then bites. */
 	private static void tick(MinecraftServer server) {
+		CUTS.removeIf(cut -> !flies(cut));
 		if (server.getTickCount() % 20 != 0) {
 			return;
 		}
@@ -127,6 +168,67 @@ public final class LivingBlade {
 		}
 	}
 
+	/** Held up to it: a bite, and at half a heart, if they still haven't let go, it wakes. */
+	static void drinks(ServerPlayer player, ItemStack blade) {
+		ServerLevel level = player.level();
+		Vec3 hand = player.getEyePosition().add(player.getLookAngle().scale(0.6)).add(0.0, -0.4, 0.0);
+		if (player.getHealth() <= LEAVES + 0.01F) {
+			blade.set(AWAKE, true);
+			set(blade, MAX_FED);
+			blade.set(FED_AT, level.getGameTime());
+			player.stopUsingItem();
+			player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION, 160, 2, false, false));
+			MagicFx.ring(level, hand, 4.0F, 0xD91622);
+			MagicFx.blast(level, hand, 2.6F, 0x16121C);
+			level.playSound(null, hand.x, hand.y, hand.z, SoundEvents.WARDEN_ROAR, SoundSource.PLAYERS, 1.6F, 1.5F);
+			com.jaymospowers.core.Shakes.around(level, hand, 12.0, 0.9F);
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.living_blade.awake").withStyle(ChatFormatting.DARK_RED));
+			return;
+		}
+		// (it's their own life it's drawing: no armour keeps it out, and it never takes the last of it)
+		player.setHealth(Math.max(LEAVES, player.getHealth() - DRINKS));
+		level.sendParticles(MagicFx.wisp(0xD91622, 1.0F), hand.x, hand.y, hand.z, 6, 0.15, 0.15, 0.15, 0.02);
+		level.playSound(null, hand.x, hand.y, hand.z, SoundEvents.EVOKER_FANGS_ATTACK, SoundSource.PLAYERS, 0.7F, 1.3F + 0.02F * player.getHealth());
+		level.playSound(null, hand.x, hand.y, hand.z, SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 1.0F, 1.3F);
+		com.jaymospowers.core.Shakes.send(player, 0.35F);
+	}
+
+	/** A blow held to the full, let go with a woken blade in hand: the black goes out of it. */
+	static void cut(ServerPlayer player) {
+		ItemStack blade = player.getMainHandItem();
+		if (!blade.is(ReefWorld.LIVING_BLADE) || !blade.getOrDefault(AWAKE, false) || player.getCooldowns().isOnCooldown(blade)) {
+			return;
+		}
+		player.getCooldowns().addCooldown(blade, CUT_BETWEEN);
+		CUTS.add(new Cut(player, CUT_DAMAGE + CUT_FED * blade.getOrDefault(FED, 0)));
+		player.level().playSound(null, player.getX(), player.getY() + 1.0, player.getZ(), SoundEvents.WARDEN_SONIC_CHARGE, SoundSource.PLAYERS, 1.2F, 1.8F);
+		player.level().playSound(null, player.getX(), player.getY() + 1.0, player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.6F, 0.5F);
+	}
+
+	/** One tick of a cut's flight; false when it's spent. */
+	private static boolean flies(Cut cut) {
+		if (!cut.by.isAlive() || cut.by.isRemoved() || --cut.left < 0) {
+			return false;
+		}
+		ServerLevel level = cut.by.level();
+		Vec3 from = cut.at, to = from.add(cut.way), side = new Vec3(-cut.way.z, 0.0, cut.way.x).normalize();
+		net.minecraft.world.phys.HitResult wall = level.clip(new net.minecraft.world.level.ClipContext(from, to, net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, cut.by));
+		cut.at = wall.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? to : wall.getLocation();
+		Vec3 ahead = cut.way.normalize();
+		MagicFx.swing(level, cut.at.subtract(ahead.scale(1.4)), ahead, side.add(0.0, 0.5, 0.0).normalize(), CUT_WIDE, 130.0, 0.8F, 0x16121C, 4);
+		MagicFx.swing(level, cut.at.subtract(ahead.scale(1.2)), ahead, side.add(0.0, 0.5, 0.0).normalize(), CUT_WIDE, 130.0, 0.2F, 0xD91622, 4);
+		for (LivingEntity body : level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(from, cut.at).inflate(CUT_WIDE), body -> body != cut.by && body.isAlive() && !body.isSpectator() && body != cut.by.getVehicle())) {
+			if (!cut.struck.add(body.getId()) || body instanceof net.minecraft.world.entity.player.Player other && !cut.by.canHarmPlayer(other)) {
+				continue;
+			}
+			if (body instanceof net.minecraft.world.entity.Mob king && ReefKing.is(king)) {
+				ReefKing.split(level, king);
+			}
+			body.hurtServer(level, level.damageSources().playerAttack(cut.by), cut.damage);
+		}
+		return wall.getType() == net.minecraft.world.phys.HitResult.Type.MISS;
+	}
+
 	/** The blade: how fed it is under its name. */
 	static final class BladeItem extends Item {
 		BladeItem(Item.Properties properties) {
@@ -137,7 +239,12 @@ public final class LivingBlade {
 		@Override
 		public net.minecraft.world.InteractionResult use(net.minecraft.world.level.Level level, net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand) {
 			if (!ReefCrown.has(player)) {
-				return net.minecraft.world.InteractionResult.PASS;
+				if (player.getItemInHand(hand).getOrDefault(AWAKE, false) || hand != net.minecraft.world.InteractionHand.MAIN_HAND) {
+					return net.minecraft.world.InteractionResult.PASS;
+				}
+				// (held up to it, it drinks, till they let go or it's had enough)
+				player.startUsingItem(hand);
+				return net.minecraft.world.InteractionResult.CONSUME;
 			}
 			if (player instanceof ServerPlayer server) {
 				ReefCrown.raise(server, player.getItemInHand(hand));
@@ -146,9 +253,27 @@ public final class LivingBlade {
 		}
 
 		@Override
+		public int getUseDuration(ItemStack stack, LivingEntity user) {
+			return 72_000;
+		}
+
+		@Override
+		public net.minecraft.world.item.ItemUseAnimation getUseAnimation(ItemStack stack) {
+			return net.minecraft.world.item.ItemUseAnimation.BOW;
+		}
+
+		@Override
+		public void onUseTick(net.minecraft.world.level.Level level, LivingEntity user, ItemStack stack, int remaining) {
+			if (user instanceof ServerPlayer player && (this.getUseDuration(stack, user) - remaining) % DRINKS_EVERY == DRINKS_EVERY - 1) {
+				drinks(player, stack);
+			}
+		}
+
+		@Override
 		@SuppressWarnings("deprecation")
 		public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
 			builder.accept(Component.translatable("item.jaymospowers.living_blade.desc").withStyle(ChatFormatting.GRAY));
+			builder.accept(Component.translatable(stack.getOrDefault(AWAKE, false) ? "item.jaymospowers.living_blade.awake" : "item.jaymospowers.living_blade.asleep").withStyle(ChatFormatting.GRAY));
 			builder.accept(Component.translatable("item.jaymospowers.living_blade.fed", stack.getOrDefault(FED, 0), MAX_FED).withStyle(ChatFormatting.DARK_RED));
 		}
 	}

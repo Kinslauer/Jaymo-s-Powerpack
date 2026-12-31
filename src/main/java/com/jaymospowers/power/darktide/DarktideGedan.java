@@ -143,8 +143,30 @@ final class DarktideGedan {
 		gedan.seconds = (int) Math.min(MAX_SECONDS, held / 20);
 		double r = radius(held);
 		List<LivingEntity> inField = level.getEntitiesOfClass(LivingEntity.class, new AABB(gedan.origin, gedan.origin).inflate(r, 4.0, r),
-			e -> e.isAlive() && !e.isSpectator() && !DarktideMoves.friendly(player, e) && e.position().distanceTo(gedan.origin) <= r);
+			e -> e.isAlive() && !e.isSpectator() && !DarktideMoves.friendly(player, e) && !player.isAlliedTo(e) && e.position().distanceTo(gedan.origin) <= r);
 		inField.sort(Comparator.comparingDouble(e -> e.distanceToSqr(gedan.origin)));
+		// World Cut (Judgement Cut End): at full Flow with a fully grown field, shatter the whole field at once, ignoring party members
+		if (live.flow >= DarktideFlow.MAX - 1.0F && held >= FIELD_GROW_TICKS && !inField.isEmpty()) {
+			DarktidePower.spendFlowQuietly(player, 60.0F);
+			float worldDmg = (SLASH_DAMAGE + SLASH_PER_SECOND * gedan.seconds) * (1.6F + 0.35F * gedan.parries);
+			MagicFx.ring(level, gedan.origin.add(0.0, 0.25, 0.0), null, (float) r, DarktideLooks.PALE, 14);
+			MagicFx.blast(level, gedan.origin.add(0.0, 1.0, 0.0), (float) r, DarktideLooks.DEEP);
+			level.playSound(null, gedan.origin.x, gedan.origin.y, gedan.origin.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.4F, 0.55F);
+			level.playSound(null, gedan.origin.x, gedan.origin.y, gedan.origin.z, SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.PLAYERS, 1.2F, 1.6F);
+			com.jaymospowers.core.Shakes.send(player, 1.8F, gedan.origin);
+			for (LivingEntity target : inField) {
+				Vec3 at = target.getBoundingBox().getCenter();
+				DarktideMoves.hit(player, target, worldDmg);
+				DarktideMarks.burst(player, target);
+				for (int s = 0; s < 3; s++) {
+					DarktideLooks.cut(level, gedan.origin.add(0.0, 1.2, 0.0), at, 2.8, DarktideLooks.HEAVY_STROKE, DarktideLooks.PALE);
+				}
+			}
+			com.jaymospowers.combat.Flourish.note(player, "darktide:world_cut", 25);
+			DarktidePower.cooldown(player, DarktideState.GEDAN, COOLDOWN);
+			end(player, live);
+			return;
+		}
 		for (int i = 0; i < Math.min(MAX_TARGETS, inField.size()); i++) {
 			gedan.targets.add(inField.get(i).getId());
 		}

@@ -108,6 +108,8 @@ public final class ShellNights {
 	}
 
 	private static @Nullable Raid raid;
+	/** The town's bell is ringing by itself, for the raid. */
+	static boolean tolling;
 	/** How long nobody has been near the King out here (ticks). */
 	private static int alone;
 
@@ -153,6 +155,8 @@ public final class ShellNights {
 		}
 		raid = null;
 		ShellThings.over(home);
+		ShellHoles.none(server);
+		home.removeAttached(ShellShadow.LANDS);
 		Taken.letGo(home);
 		home.removeAttached(NIGHTS);
 		home.removeAttached(LAST);
@@ -174,6 +178,15 @@ public final class ShellNights {
 		return home.getOverworldClockTime();
 	}
 
+	/** Whose hound has come tonight, by the day it came. */
+	private static final java.util.Map<java.util.UUID, Long> HOUNDS = new java.util.HashMap<>();
+
+	/** Whether it's his time of the night. */
+	static boolean dark(ServerLevel home) {
+		int hour = (int) Math.floorMod(clock(home), 24_000L);
+		return raid != null || hour >= FALLS && hour < DAWN;
+	}
+
 	private static void tick(MinecraftServer server) {
 		if (!BlackShell.here(server)) {
 			return;
@@ -181,7 +194,17 @@ public final class ShellNights {
 		ServerLevel home = server.overworld();
 		long day = Math.floorDiv(clock(home), 24_000L);
 		int hour = (int) Math.floorMod(clock(home), 24_000L);
+		ShellHoles.tick(home);
+		ShellShadow.marks(home);
 		ShellThings.tick(home, raid != null || hour >= FALLS && hour < DAWN);
+		if (server.getTickCount() % 300 == 0 && dark(home)) {
+			for (ServerPlayer player : home.players()) {
+				if (HOUNDS.getOrDefault(player.getUUID(), -1L) != day && PaleHound.wanted(home, player)) {
+					HOUNDS.put(player.getUUID(), day);
+					PaleHound.comes(home, player);
+				}
+			}
+		}
 		if (raid != null) {
 			run(home, raid, hour);
 			return;
@@ -250,7 +273,9 @@ public final class ShellNights {
 	private static void run(ServerLevel home, Raid raid, int hour) {
 		raid.ticks++;
 		if (raid.bell != null && raid.ticks < RINGS && raid.ticks % RING == 1 && home.isLoaded(raid.bell) && home.getBlockState(raid.bell).getBlock() instanceof BellBlock bell) {
+			tolling = true;
 			bell.attemptToRing(home, raid.bell, null);
+			tolling = false;
 		}
 		if (raid.ticks % LIGHT == 0 && raid.he == null) {
 			Vec3 brighter = ShellLight.draws(home, raid.at, LIGHT_FAR);
@@ -319,7 +344,7 @@ public final class ShellNights {
 		}
 		Vec3 to = near == null ? at : near.position();
 		double turn = home.getRandom().nextDouble() * Math.PI * 2.0;
-		BlockPos ground = ground(home, to.add(Math.cos(turn) * DOWN_AT, 0.0, Math.sin(turn) * DOWN_AT));
+		BlockPos known = ShellShadow.lands(home, to), ground = known != null ? known : ground(home, to.add(Math.cos(turn) * DOWN_AT, 0.0, Math.sin(turn) * DOWN_AT));
 		if (ground == null) {
 			ground = BlockPos.containing(to);
 		}
@@ -504,6 +529,20 @@ public final class ShellNights {
 		for (Mob mob : level.getEntitiesOfClass(Mob.class, drake.getBoundingBox().inflate(within), ShellNights::takeable)) {
 			double d = mob.distanceToSqr(drake);
 			if (d < near && level.canSeeSky(mob.blockPosition().above()) && drake.hasLineOfSight(mob)) {
+				best = mob;
+				near = d;
+			}
+		}
+		return best;
+	}
+
+	/** The nearest of the townsfolk, guards or travellers {@code from} can see, or null. */
+	static @Nullable Mob nearest(ServerLevel level, Mob from, double within) {
+		Mob best = null;
+		double near = within * within;
+		for (Mob mob : level.getEntitiesOfClass(Mob.class, from.getBoundingBox().inflate(within), ShellNights::takeable)) {
+			double d = mob.distanceToSqr(from);
+			if (d < near && from.hasLineOfSight(mob)) {
 				best = mob;
 				near = d;
 			}

@@ -1344,12 +1344,33 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 		use(player, last());
 	}
 
-	@SuppressWarnings("unchecked")
+	/** Whether the wheel's slot {@code id} is there for {@code player} now, for the skill bar ({@link BarKeysClient}). */
+	static boolean barUsable(Player player, String id) {
+		int slot = java.util.Arrays.asList(IDS).indexOf(id);
+		return slot >= 0 && usable(player, slot);
+	}
+
+	/**
+	 * The wheel's slot {@code id} from the skill bar ({@link BarKeysClient}): done as a pick on the wheel does it, but a menu
+	 * it opens is the bar's, so what's picked in it is made at once and not readied for ].
+	 */
+	static void bar(Player player, String id) {
+		int slot = java.util.Arrays.asList(IDS).indexOf(id);
+		if (slot >= 0 && usable(player, slot)) {
+			make(player, slot);
+		}
+	}
+
 	private static void use(Player player, int slot) {
 		if (MENUS.contains(slot)) {
 			// (Andy, 2026-12-17) the ] wheel opens this menu: what's picked in it is readied, not made ({@link WheelRepeat#arm})
 			WheelRepeat.opening(IDS[slot]);
 		}
+		make(player, slot);
+	}
+
+	@SuppressWarnings("unchecked")
+	private static void make(Player player, int slot) {
 		String tile = heritageOf(slot);
 		if (tile != null) {
 			// (a tap of ] after the blood changed: only a tile the player still has)

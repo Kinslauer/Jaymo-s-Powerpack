@@ -51,7 +51,7 @@ public final class Whaling {
 	public static EntityType<GreatWhale> GREAT_WHALE;
 	public static EntityType<WhaleCarcass> WHALE_CARCASS;
 	public static EntityType<Harpoon> HARPOON;
-	public static Item HARPOON_ITEM, WHALE_BLUBBER, WHALE_MEAT, COOKED_WHALE_MEAT, WHALE_BONE, AMBERGRIS, GREAT_WHALE_SPAWN_EGG;
+	public static Item HARPOON_ITEM, STORM_HARPOON_ITEM, WHALE_BLUBBER, WHALE_MEAT, COOKED_WHALE_MEAT, WHALE_BONE, AMBERGRIS, GREAT_WHALE_SPAWN_EGG;
 	/** Stage 2: the tryworks, and the oil it renders. */
 	public static Block TRYWORKS;
 	public static Item TRYWORKS_ITEM, WHALE_OIL;
@@ -75,6 +75,7 @@ public final class Whaling {
 		BiomeModifications.addSpawn(BiomeSelectors.tag(BiomeTags.IS_DEEP_OCEAN), MobCategory.WATER_CREATURE, GREAT_WHALE, WEIGHT, POD_MIN, POD_MAX);
 
 		HARPOON_ITEM = item("harpoon", HarpoonItem::new, new Item.Properties().stacksTo(16));
+		STORM_HARPOON_ITEM = item("storm_harpoon", properties -> new HarpoonItem(properties, true), new Item.Properties().stacksTo(4).rarity(Rarity.UNCOMMON));
 		WHALE_BLUBBER = item("whale_blubber", Item::new, new Item.Properties());
 		WHALE_MEAT = item("whale_meat", Item::new, new Item.Properties()
 			.food(new FoodProperties.Builder().nutrition(3).saturationModifier(0.3F).build()));
@@ -119,7 +120,7 @@ public final class Whaling {
 		});
 
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(output -> output.insertAfter(Items.SMOKER, TRYWORKS_ITEM));
-		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> output.insertAfter(Items.TRIDENT, HARPOON_ITEM));
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> output.insertAfter(Items.TRIDENT, HARPOON_ITEM, STORM_HARPOON_ITEM));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FOOD_AND_DRINKS).register(output -> {
 			output.insertAfter(Items.COOKED_SALMON, WHALE_MEAT);
 			output.insertAfter(WHALE_MEAT, COOKED_WHALE_MEAT);

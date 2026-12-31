@@ -3,6 +3,7 @@ package com.jaymoskingdoms;
 import java.util.Map;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.npc.villager.Villager;
@@ -46,5 +47,10 @@ public final class DigCrew {
 			McaCompat.look(v, Map.of(), "jaymoskingdoms:skins/clothing/" + clothes + ".png");
 		}
 		return mob;
+	}
+
+	/** Called by Powers (by name): what {@code player} goes by to anyone looking, for the book one of them writes ({@code farshore.wakes.LongboneBook}). */
+	public static String goesBy(ServerPlayer player) {
+		return Identities.shownName(player).getString();
 	}
 }

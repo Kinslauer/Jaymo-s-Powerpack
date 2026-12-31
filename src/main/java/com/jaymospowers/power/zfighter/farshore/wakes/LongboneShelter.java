@@ -257,7 +257,7 @@ public final class LongboneShelter {
 			out.put(who, new BlockPos(x, land.ground(x, z) + 1, z));
 		});
 		out.put(LongboneCrew.Who.TATTER, BlockPos.containing(palm));
-		LongboneCrew.out(out);
+		LongboneCrew.out(level, out);
 	}
 
 	// ---------------------------------------------------------------- what lived in there
@@ -447,6 +447,9 @@ public final class LongboneShelter {
 			sounds(palm, LongboneSounds.OPEN, 3.0F, 0.8F);
 			shakes(0.8F);
 			hand.opens();
+			if (!held(level.getServer())) {
+				LongboneBook.marks(level.getServer(), players(), LongboneBook.Deed.HELD);
+			}
 			level.getServer().overworld().setAttached(HELD, true);
 		} else if (over == opens + 60) {
 			says(LongboneCrew.Who.KERREC, "cold");

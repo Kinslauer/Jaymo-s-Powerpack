@@ -15,14 +15,22 @@ import net.minecraft.world.level.Level;
 
 /**
  * (0.7.206) A roped harpoon: hold use to draw back like a trident, let go to throw ({@link Harpoon}). Each throw spends
- * one; a harpoon that misses can be picked up where it falls, one in a whale comes back when the carcass is flensed away.
+ * one; a harpoon that misses can be picked up where it falls, one in a whale comes back when the carcass is flensed away. One with
+ * lightning in its iron ({@link #storm}) is no whaler's tool, and anybody can throw it.
  */
 public final class HarpoonItem extends Item {
 	/** Held this long (ticks) before it can be thrown. */
 	static final int DRAW = 10;
 
+	private final boolean storm;
+
 	public HarpoonItem(Item.Properties properties) {
+		this(properties, false);
+	}
+
+	HarpoonItem(Item.Properties properties, boolean storm) {
 		super(properties);
+		this.storm = storm;
 	}
 
 	@Override
@@ -37,7 +45,7 @@ public final class HarpoonItem extends Item {
 
 	@Override
 	public InteractionResult use(Level level, Player player, InteractionHand hand) {
-		if (!com.jaymoskingdoms.TreeLocks.check(player, com.jaymoskingdoms.TreeLocks.Lock.WHALER)) {
+		if (!this.storm && !com.jaymoskingdoms.TreeLocks.check(player, com.jaymoskingdoms.TreeLocks.Lock.WHALER)) {
 			// (Andy's skill-tree locks) whaling is learned: Whaler, on Survival's Trades page
 			return InteractionResult.FAIL;
 		}
@@ -52,7 +60,7 @@ public final class HarpoonItem extends Item {
 		}
 		player.awardStat(Stats.ITEM_USED.get(this));
 		if (level instanceof ServerLevel server) {
-			Harpoon.thrown(server, player);
+			Harpoon.thrown(server, player, this.storm);
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 1.0F, 0.7F);
 			stack.consume(1, player);
 		}

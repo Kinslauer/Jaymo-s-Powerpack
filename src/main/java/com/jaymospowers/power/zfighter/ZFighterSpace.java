@@ -138,6 +138,8 @@ public final class ZFighterSpace {
 	static final int FAR_LAND = 2048, FAR_LAND_STEP = 48, FAR_LAND_MADE = 6;
 	/** The moon's gravity (share of normal) and the extra fall it forgives; Rustfall's gravity, slowing and jump. */
 	public static final double MOON_GRAVITY = 0.35, MOON_SAFE_FALL = 8.0;
+	/** On the heaviest of the joined land a fall never hurts more than this many times over. */
+	public static final double MOST_FALL = 2.0;
 	public static final double RUSTFALL_GRAVITY = 2.2, RUSTFALL_SPEED = -0.15, RUSTFALL_JUMP = -0.2;
 	/** The ring's weight (share of normal: the gravilite holds it up) and the extra fall it forgives. */
 	public static final double GIANT_GRAVITY = 0.5, GIANT_SAFE_FALL = 6.0;
@@ -282,6 +284,7 @@ public final class ZFighterSpace {
 	public static Item POD_ITEM;
 
 	private static final Identifier GRAVITY_ID = JaymosPowers.id("space_gravity");
+	private static final Identifier FALL_ID = JaymosPowers.id("space_fall");
 	private static final Identifier SAFE_FALL_ID = JaymosPowers.id("space_safe_fall");
 	private static final Identifier SPEED_ID = JaymosPowers.id("space_speed");
 	private static final Identifier JUMP_ID = JaymosPowers.id("space_jump");
@@ -565,9 +568,21 @@ public final class ZFighterSpace {
 		return index == GIANT ? (read & 1 << VERDANT) != 0 : index == REEF || index >= SOLMERE && index < DESTS.length ? (read & 1 << index) != 0 : index >= 0 && index < Charts.WORLDS && (read & 1 << index) != 0;
 	}
 
-	/** The share of training Rustfall's weight gives a Z Fighter. */
+	/** The share of training Rustfall's weight gives a Z Fighter, or a heavy piece of the joined land's: Rustfall's as much as Rustfall, Solmere's by how heavy it is. */
 	public static float trainingRate(ServerPlayer player) {
-		return player.level().dimension() == DESTS[RUSTFALL].level() ? RUSTFALL_TRAINING : 1.0F;
+		com.jaymospowers.power.zfighter.pangaea.PangaeaRules.Piece piece = com.jaymospowers.power.zfighter.pangaea.PangaeaRules.under(player);
+		return piece != null ? training(weight(piece.world()), piece.strength()) : player.level().dimension() == DESTS[RUSTFALL].level() ? RUSTFALL_TRAINING : 1.0F;
+	}
+
+	/** How fast ground trains him that weighs {@code weight} times home's, felt this much (0 to 1). Light ground takes nothing away. */
+	public static float training(double weight, double felt) {
+		return 1.0F + (RUSTFALL_TRAINING - 1.0F) * (float) (Mth.clamp((weight - 1.0) / (RUSTFALL_GRAVITY - 1.0), 0.0, 1.0) * felt);
+	}
+
+	/** What {@code world} weighs, as a share of home: the moon and the giant's ring light, Rustfall and Solmere heavy, everywhere else as home. */
+	public static double weight(ResourceKey<Level> world) {
+		return world == DESTS[MOON].level() ? MOON_GRAVITY : world == DESTS[GIANT].level() ? GIANT_GRAVITY : world == DESTS[RUSTFALL].level() ? RUSTFALL_GRAVITY
+			: world == Solmere.LEVEL ? Solmere.GRAVITY : 1.0;
 	}
 
 	// ---------------------------------------------------------------- the star map's commands
@@ -770,13 +785,20 @@ public final class ZFighterSpace {
 		// (the Farwatch's station and the trade stops have weight of their own)
 		boolean deep = where == SpaceFlight.DEEP_SPACE && !com.jaymospowers.power.zfighter.pod.SpaceDecks.sheltered(player);
 		// (someone with the Solmeri's Gravitas is at home on heavy ground)
-		boolean slowed = rustfall && !com.jaymospowers.power.zfighter.solmere.SolmereArms.strong(player);
-		set(player, Attributes.GRAVITY, GRAVITY_ID, (moon ? MOON_GRAVITY - 1.0 : giant ? GIANT_GRAVITY - 1.0 : rustfall ? RUSTFALL_GRAVITY - 1.0
-			: solmere ? Solmere.GRAVITY - 1.0 : deep ? SpaceFlight.GRAVITY - 1.0 : piece == null && Outer.weight(player) != 1.0 ? Outer.weight(player) - 1.0 : twain) * felt,
-			AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+		boolean strong = com.jaymospowers.power.zfighter.solmere.SolmereArms.strong(player), slowed = rustfall && !strong;
+		// (the joined land is heavier again than its pieces' own worlds, and a fall there hurts by what it all weighs)
+		double land = com.jaymospowers.power.zfighter.pangaea.PangaeaRules.weight(player), own = weight(where);
+		set(player, Attributes.GRAVITY, GRAVITY_ID, land != 1.0 ? land - 1.0 + twain * felt : own != 1.0 ? own - 1.0
+			: deep ? SpaceFlight.GRAVITY - 1.0 : Outer.weight(player) != 1.0 ? Outer.weight(player) - 1.0 : twain, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+		set(player, Attributes.FALL_DAMAGE_MULTIPLIER, FALL_ID, strong ? 0.0 : fallHurts(land) - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 		set(player, Attributes.SAFE_FALL_DISTANCE, SAFE_FALL_ID, (moon ? MOON_SAFE_FALL : giant ? GIANT_SAFE_FALL : 0.0) * felt, AttributeModifier.Operation.ADD_VALUE);
 		set(player, Attributes.MOVEMENT_SPEED, SPEED_ID, slowed ? RUSTFALL_SPEED * felt : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 		set(player, Attributes.JUMP_STRENGTH, JUMP_ID, (slowed ? RUSTFALL_JUMP : solmere ? Solmere.JUMP : 0.0) * felt, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+	}
+
+	/** How many times over a fall hurts on joined land that weighs {@code land} times the old: by the weight, up to {@link #MOST_FALL}; light ground breaks no falls this way. */
+	public static double fallHurts(double land) {
+		return Mth.clamp(land, 1.0, MOST_FALL);
 	}
 
 	private static void set(ServerPlayer player, Holder<Attribute> attribute, Identifier id, double amount, AttributeModifier.Operation operation) {

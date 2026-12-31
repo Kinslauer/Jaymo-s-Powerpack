@@ -88,7 +88,25 @@
 			return;
 		}
 		graphics.fill(x, y, x + w, y + h, fill);
-		graphics.fill(x, y, x + w, y + 2, accent);
+		// (the kit's plate: a bronze line with corner ticks, and no stripe: pick k2; a power's colour stays on its own chips)
+		plateEdge(graphics, x, y, w, h);
+	}
+
+	/** The Reason look's plate edge: a 1 px {@link #FRAME} line, and a {@link #TICK} bracket at each corner. */
+	private static void plateEdge(GuiGraphicsExtractor graphics, int x, int y, int w, int h) {
+		graphics.outline(x, y, w, h, FRAME);
+		if (w < 12 || h < 12) {
+			return;
+		}
+		int r = x + w, b = y + h, arm = 3;
+		graphics.fill(x, y, x + arm, y + 1, TICK);
+		graphics.fill(x, y, x + 1, y + arm, TICK);
+		graphics.fill(r - arm, y, r, y + 1, TICK);
+		graphics.fill(r - 1, y, r, y + arm, TICK);
+		graphics.fill(x, b - 1, x + arm, b, TICK);
+		graphics.fill(x, b - arm, x + 1, b, TICK);
+		graphics.fill(r - arm, b - 1, r, b, TICK);
+		graphics.fill(r - 1, b - arm, r, b, TICK);
 	}
 
 	/** Whether the game's High Contrast option is on (Options, Accessibility). */
@@ -96,8 +114,8 @@
 		return net.minecraft.client.Minecraft.getInstance().options.highContrast().get();
 	}
 
-	/** The thin gold of {@link #frame}. */
-	public static final int FRAME = c(0xFFB8924A, 0xFF6A6A6A, 0xFF6A6A6A);
+	/** The thin bronze line of {@link #frame} and the plate (the HUD kit's line, drawn solid). */
+	public static final int FRAME = c(0xFF846A3A, 0xFF6A6A6A, 0xFF6A6A6A);
 
 	/**
 	 * The framed panel the picker screens use (character creation, patrons): the {@link #panel}'s fill, then a {@link #frame}
@@ -114,27 +132,12 @@
 	}
 
 	/**
-	 * A thin gold frame round {@code x, y, w, h} with a small diamond at each corner and a short tick in {@code accent}
-	 * over the panel's title (on its top edge, at the left). Draws only the frame: the fill is the caller's.
+	 * The kit's frame round {@code x, y, w, h}: a thin bronze line with a bracket at each corner (pick k2, no stripe; it
+	 * once had diamonds and a tick in {@code accent}, which a power's colour now keeps to its own chips). Draws only the
+	 * frame: the fill is the caller's.
 	 */
 	public static void frame(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int accent) {
-		graphics.fill(x, y, x + w, y + 1, FRAME);
-		graphics.fill(x, y + h - 1, x + w, y + h, FRAME);
-		graphics.fill(x, y + 1, x + 1, y + h - 1, FRAME);
-		graphics.fill(x + w - 1, y + 1, x + w, y + h - 1, FRAME);
-		graphics.fill(x + 10, y, x + 10 + Math.min(44, Math.max(12, w / 5)), y + 2, accent);
-		diamond(graphics, x, y);
-		diamond(graphics, x + w - 1, y);
-		diamond(graphics, x, y + h - 1);
-		diamond(graphics, x + w - 1, y + h - 1);
-	}
-
-	/** A little diamond (5 px across) centred on the pixel {@code cx, cy}. */
-	private static void diamond(GuiGraphicsExtractor graphics, int cx, int cy) {
-		for (int dy = -2; dy <= 2; dy++) {
-			int half = 2 - Math.abs(dy);
-			graphics.fill(cx - half, cy + dy, cx + half + 1, cy + dy + 1, FRAME);
-		}
+		plateEdge(graphics, x, y, w, h);
 	}
 
 	/** The height of a {@link #pill}. */
@@ -183,10 +186,9 @@
 			return;
 		}
 		room(graphics, x, y, w, h);
-		graphics.fill(x, y, x + w, y + h, WINDOW_EDGE);
-		graphics.fill(x + 1, y + 1, x + w - 1, y + h - 1, WINDOW_SHADE);
-		graphics.fill(x + 1, y + 1, x + w - 3, y + h - 3, WINDOW_LIGHT);
-		graphics.fill(x + 3, y + 3, x + w - 3, y + h - 3, WINDOW_BODY);
+		// (the kit's plate, solid: pick k2)
+		graphics.fill(x, y, x + w, y + h, WINDOW_BODY);
+		plateEdge(graphics, x, y, w, h);
 	}
 
 	/** How far down and right the vanilla look's hard drop shadow falls, and how dark it is. */
@@ -290,11 +292,37 @@
 			tx = x + 28;
 		}
 		int room = textW > 0 ? textW : x + w - 8 - tx;
-		line(graphics, font, title, tx, y + 7, room, accent);
+		title(graphics, font, title, tx, y + 7, room, accent);
 		if (sub != null) {
 			line(graphics, font, sub, tx, y + 18, room, DIM);
 		}
 		rule(graphics, x + 6, x + w - 6, y + HEADER - 4);
+	}
+
+	/**
+	 * A screen's title, its top at {@code y} where a line of the game's font would be: on the Reason look in the title
+	 * lettering at half size (Andy's picks k4 and t1: one title typeface for screen titles), on the vanilla looks, or when it
+	 * won't fit in {@code width}, as a plain {@link #line}.
+	 */
+	public static void title(GuiGraphicsExtractor graphics, Font font, Component title, int x, int y, int width, int color) {
+		Component lettered = title.copy().withStyle(s -> s.withFont(TITLE_FONT));
+		if (GREY || highContrast() || font.width(lettered) * TITLE_SCALE > width) {
+			line(graphics, font, title, x, y, width, color);
+			return;
+		}
+		graphics.pose().pushMatrix();
+		// (its caps start TITLE_DROP over where it's drawn; they stand two pixels over the line's top and fill its height)
+		graphics.pose().translate(x, y - 2 + TITLE_DROP * TITLE_SCALE);
+		graphics.pose().scale(TITLE_SCALE, TITLE_SCALE);
+		graphics.text(font, lettered, 0, 0, color);
+		graphics.pose().popMatrix();
+	}
+
+	/** The same, centred on {@code centre} (as wide as the screen allows). */
+	public static void titleCentred(GuiGraphicsExtractor graphics, Font font, Component title, int centre, int y, int color) {
+		Component lettered = title.copy().withStyle(s -> s.withFont(TITLE_FONT));
+		int w = GREY || highContrast() ? font.width(title) : Math.round(font.width(lettered) * TITLE_SCALE);
+		title(graphics, font, title, centre - w / 2, y, Math.max(w, font.width(title)), color);
 	}
 
 	/** A thin rule across, between a header and the rows or the rows and the detail box. */
@@ -503,7 +531,7 @@
 	/**
 	 * The hover box (Andy's menu picks, 2026-12-03: "every menu needs less text clutter, hovering over key elements should
 	 * have a box that provides further information"): vanilla's tooltip, so it sits above everything and stays on the
-	 * screen, in our dark panel with the bronze stripe ({@link #TIP}). It shows once the mouse has rested on one thing for
+	 * screen, in our dark panel ({@link #TIP}). It shows once the mouse has rested on one thing for
 	 * {@link #HOVER_DELAY_MS}, so nothing flickers while the mouse crosses a screen. Item slots keep the item's own tooltip.
 	 */
 	public static void tip(GuiGraphicsExtractor graphics, Font font, Component text, int mouseX, int mouseY) {

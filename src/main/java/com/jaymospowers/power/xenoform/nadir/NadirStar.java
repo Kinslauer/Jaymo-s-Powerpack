@@ -112,7 +112,7 @@ public final class NadirStar {
 		Vec3 eye = player.getEyePosition();
 		Vec3 look = player.getViewVector(1.0F);
 		Vec3 sun = skyward(level.environmentAttributes().getValue(EnvironmentAttributes.SUN_ANGLE, eye));
-		Vec3 moon = skyward(level.environmentAttributes().getValue(EnvironmentAttributes.MOON_ANGLE, eye));
+		Vec3 moon = com.jaymospowers.power.zfighter.incursion.MoonDrift.moon(level, eye);
 		double cos = Math.cos(Math.toRadians(AIM_DEGREES));
 		boolean sunSeen = sun.y > ABOVE_HORIZON && sun.dot(look) >= cos;
 		boolean moonSeen = moon.y > ABOVE_HORIZON && moon.dot(look) >= cos;
@@ -136,7 +136,7 @@ public final class NadirStar {
 		Vec3 eye = player.getEyePosition();
 		Vec3 look = player.getViewVector(1.0F);
 		Vec3 sun = skyward(level.environmentAttributes().getValue(EnvironmentAttributes.SUN_ANGLE, eye));
-		Vec3 moon = skyward(level.environmentAttributes().getValue(EnvironmentAttributes.MOON_ANGLE, eye));
+		Vec3 moon = com.jaymospowers.power.zfighter.incursion.MoonDrift.moon(level, eye);
 		double cos = Math.cos(Math.toRadians(AIM_DEGREES));
 		boolean seen = sun.y > ABOVE_HORIZON && sun.dot(look) >= cos || moon.y > ABOVE_HORIZON && moon.dot(look) >= cos;
 		return seen ? null : "star_none";

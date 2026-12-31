@@ -96,7 +96,7 @@ public final class HunterSenses {
 		return SENSING.contains(player.getUUID());
 	}
 
-	private static void sense(ServerPlayer player, boolean on) {
+	static void sense(ServerPlayer player, boolean on) {
 		if (!on) {
 			SENSING.remove(player.getUUID());
 			return;

@@ -16,6 +16,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -48,6 +49,8 @@ public final class LongboneCrew {
 		/** Where they stand, and what they hold. */
 		final BlockPos spot;
 		final Item holds;
+		/** Whether they'd go home, once it's all over: the other two stay whatever is said. */
+		final boolean goes;
 
 		Who(String name, boolean female, String blood, String clothes, int x, int z, Item holds) {
 			this.name = name;
@@ -56,6 +59,7 @@ public final class LongboneCrew {
 			this.clothes = clothes;
 			this.spot = new BlockPos(x, LongboneDig.Y + 1, z);
 			this.holds = holds;
+			this.goes = name.equals("Wendle") || name.equals("Lathe");
 		}
 
 		/** Where they are now: out at the rib, or at the camp. */
@@ -76,10 +80,15 @@ public final class LongboneCrew {
 	public static final AttachmentType<Map<String, CompoundTag>> FACES = AttachmentRegistry.create(JaymosPowers.id("longbone_crew_faces"),
 		b -> b.persistent(Codec.unboundedMap(Codec.STRING, CompoundTag.CODEC)));
 
+	/** On the Overworld: whether Wendle and Lathe have gone home (absent while nobody has said). */
+	public static final AttachmentType<Boolean> LEFT = AttachmentRegistry.create(JaymosPowers.id("longbone_crew_left"), b -> b.persistent(Codec.BOOL));
+
 	private static final Map<Who, PathfinderMob> ABOUT = new EnumMap<>(Who.class);
 	/** Where they are, while out ({@link LongboneRun}). */
 	private static final Map<Who, BlockPos> OUT_THERE = new EnumMap<>(Who.class);
 	private static final List<Entity> STALE = new ArrayList<>();
+	/** Whoever has gone home, and is only here for as long as somebody goes back through it. */
+	private static final java.util.Set<Who> REMEMBERED = java.util.EnumSet.noneOf(Who.class);
 
 	private LongboneCrew() {
 	}
@@ -88,6 +97,7 @@ public final class LongboneCrew {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			ABOUT.clear();
 			STALE.clear();
+			REMEMBERED.clear();
 		});
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity.entityTags().contains(TAG)) {
@@ -103,6 +113,19 @@ public final class LongboneCrew {
 			}
 		}
 		return null;
+	}
+
+	static boolean left(MinecraftServer server) {
+		return Boolean.TRUE.equals(server.overworld().getAttached(LEFT));
+	}
+
+	/** They'll go home, the next time nobody's by to see; or they'll come back (or stay). */
+	static void leaves(MinecraftServer server, boolean go) {
+		server.overworld().setAttached(LEFT, go);
+	}
+
+	static void forget(MinecraftServer server) {
+		server.overworld().removeAttached(LEFT);
 	}
 
 	static @Nullable PathfinderMob about(Who who) {
@@ -129,7 +152,7 @@ public final class LongboneCrew {
 			return;
 		}
 		for (Who who : Who.values()) {
-			if (!ABOUT.containsKey(who) && level.isLoaded(who.place()) && level.areEntitiesLoaded(ChunkPos.containing(who.place()).pack())) {
+			if (!ABOUT.containsKey(who) && !(who.goes && left(level.getServer())) && level.isLoaded(who.place()) && level.areEntitiesLoaded(ChunkPos.containing(who.place()).pack())) {
 				come(level, who);
 				// (one at a time: MCA's people aren't cheap to make)
 				return;
@@ -138,8 +161,17 @@ public final class LongboneCrew {
 	}
 
 	/** They're out there now, each at their own place. */
-	static void out(Map<Who, BlockPos> places) {
+	static void out(ServerLevel level, Map<Who, BlockPos> places) {
 		OUT_THERE.putAll(places);
+		if (left(level.getServer())) {
+			// (somebody's going back through it, and they were there)
+			for (Who who : places.keySet()) {
+				if (who.goes && about(who) == null && level.isLoaded(who.place())) {
+					come(level, who);
+					REMEMBERED.add(who);
+				}
+			}
+		}
 		moves();
 	}
 
@@ -147,6 +179,13 @@ public final class LongboneCrew {
 	static void home() {
 		if (!OUT_THERE.isEmpty()) {
 			OUT_THERE.clear();
+			REMEMBERED.forEach(who -> {
+				PathfinderMob mob = ABOUT.remove(who);
+				if (mob != null) {
+					mob.discard();
+				}
+			});
+			REMEMBERED.clear();
 			moves();
 		}
 	}

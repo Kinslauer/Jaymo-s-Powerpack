@@ -103,15 +103,15 @@ public final class MenuTabs {
 	private static final Set<String> WIDE = new HashSet<>();
 	/** Extra rows for the Character page, by the panel they belong to (see {@link #characterRows(String, Supplier)}). */
 	private static final Map<String, List<Supplier<List<Component[]>>>> CHARACTER_ROWS = new HashMap<>();
-	/** Extra bars for the Character page's vitals: {label, value, share 0-1, colour} (see {@link #bars(Supplier)}). */
-	private static final List<Supplier<List<Object[]>>> BARS = new ArrayList<>();
-	/** Links on the Character page's Record panel: a label and what it opens (see {@link #characterLink}). */
+	/** Extra bars for the Character page, by where they go: {label, value, share 0-1, colour} (see {@link #bars(String, Supplier)}). */
+	private static final Map<String, List<Supplier<List<Object[]>>>> BARS = new HashMap<>();
+	/** Page links on the Character page's bottom line: a label (null: not now) and what it opens (see {@link #characterLink}). */
 	private static final List<Map.Entry<Supplier<Component>, Runnable>> CHARACTER_LINKS = new ArrayList<>();
 	/** Extra pins for the Map page: a name (its colour the pin's) and a place in the world you stand in. */
 	private static final List<Supplier<List<Map.Entry<Component, BlockPos>>>> PINS = new ArrayList<>();
 	/** Why the Map page is empty just now (Kingdoms' Cast Out road), or null when it isn't. */
 	private static final List<Supplier<@Nullable Component>> BLANKS = new ArrayList<>();
-	/** Buttons beside Knockout at the foot of the Character page (see {@link #characterButton}). */
+	/** Switches beside Knockout on the Character page's bottom line, left (see {@link #characterButton}). */
 	private static final List<CharacterButton> CHARACTER_BUTTONS = new ArrayList<>();
 	/** The Settings page's rows, in the order they were added (see {@link #setting}). */
 	private static final List<Setting> SETTINGS = new ArrayList<>();
@@ -165,8 +165,9 @@ public final class MenuTabs {
 	}
 
 	/**
-	 * Adds a button at the foot of the Character page, left of Knockout (Andy, 2026-12-07: the night vision filter's switch
-	 * and the class ability (J) "next to knocout in the character menu"). {@code label} is asked again after each press.
+	 * Adds a switch on the Character page's bottom line, after Knockout (Andy, 2026-12-07: the night vision filter's switch
+	 * and the class ability (J) "next to knocout in the character menu"). {@code label} is asked again every tick, so it can
+	 * follow a change the server sends back.
 	 * Called by reflection from Kingdoms, so keep its parameter types.
 	 */
 	public static void characterButton(Supplier<Component> label, Runnable press, BooleanSupplier shown) {
@@ -243,12 +244,25 @@ public final class MenuTabs {
 	 * by reflection from Kingdoms.
 	 */
 	public static void bars(Supplier<List<Object[]>> bars) {
-		BARS.add(bars);
+		bars("body", bars);
+	}
+
+	/**
+	 * Adds bars to a part of the Character page, in the same shape: {@code body} (after the bars every player has) or
+	 * {@code level} (its first bar is the level across the top: Kingdoms' character level, in place of the experience level).
+	 * Called by reflection from Kingdoms, so keep its parameter types.
+	 */
+	public static void bars(String panel, Supplier<List<Object[]>> bars) {
+		BARS.computeIfAbsent(panel, p -> new ArrayList<>()).add(bars);
 	}
 
 	static List<Object[]> bars() {
+		return bars("body");
+	}
+
+	static List<Object[]> bars(String panel) {
 		List<Object[]> out = new ArrayList<>();
-		for (Supplier<List<Object[]>> bars : BARS) {
+		for (Supplier<List<Object[]>> bars : BARS.getOrDefault(panel, List.of())) {
 			try {
 				List<Object[]> got = bars.get();
 				if (got == null) {
@@ -270,7 +284,7 @@ public final class MenuTabs {
 		return out;
 	}
 
-	/** Adds a link to the Character page's Record panel (Kingdoms' "Show my papers"). Called by reflection from Kingdoms. */
+	/** Adds a page link to the Character page's bottom line, right (Kingdoms' "Show my papers"). Called by reflection from Kingdoms. */
 	public static void characterLink(Supplier<Component> label, Runnable open) {
 		CHARACTER_LINKS.add(Map.entry(label, open));
 	}

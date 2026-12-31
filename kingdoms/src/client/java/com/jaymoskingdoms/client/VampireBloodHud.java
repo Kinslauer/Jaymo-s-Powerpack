@@ -31,7 +31,15 @@ final class VampireBloodHud {
 	}
 
 	static void register() {
+		// (Powers' body block, in its HUD style, shows the blood as its food bar: {share 0-1})
+		net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().put("jaymos:body_food", (java.util.function.Supplier<float[]>)() -> {
+			LocalPlayer player = Minecraft.getInstance().player;
+			return player != null && shown() ? new float[] {VampireBlood.get(player) / (float)VampireBlood.MAX} : null;
+		});
 		HudElementRegistry.replaceElement(VanillaHudElements.FOOD_BAR, old -> (graphics, delta) -> {
+			if (bodyBlock()) {
+				return;
+			}
 			if (shown()) {
 				row(graphics);
 			} else {
@@ -44,6 +52,12 @@ final class VampireBloodHud {
 				ScreenEvents.afterExtract(screen).register((s, graphics, mouseX, mouseY, delta) -> hover(graphics, mouseX, mouseY));
 			}
 		});
+	}
+
+	/** Whether Powers' body block stands in for the food row now (its HUD style, HUD-less play). */
+	private static boolean bodyBlock() {
+		return net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().get("jaymos:body_block") instanceof java.util.function.BooleanSupplier on
+			&& on.getAsBoolean();
 	}
 
 	/** Whether the vials take the food bar's place now. */
