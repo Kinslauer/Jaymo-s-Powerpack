@@ -47,7 +47,7 @@ public final class Riftstrider {
 	private static final Identifier DMG_MOD = JaymosPowers.id("arsenal_riftstrider_dmg");
 	private static final float GROWTH = 1.6F;
 	static final int END_SKY = 0x53CABF;
-	private static final MagicFx.Wisp STAR = new MagicFx.Wisp(END_SKY, MagicFx.VOID.size(), MagicFx.VOID.kind());
+	private static final net.minecraft.core.particles.ParticleOptions STAR = MagicFx.mote(END_SKY, 0.8F);
 	private static final float TALL = 2.15F;
 	public static final int NONE = 0, VOID = 1, INFERNAL = 2, CONVERGENCE = 3;
 
