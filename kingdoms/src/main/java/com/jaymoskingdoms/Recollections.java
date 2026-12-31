@@ -316,7 +316,7 @@ public final class Recollections {
 	// ---- who remembers, and under what --------------------------------------------------------------------------------
 
 	/** A settlement's people remember: villagers, and its folk (guards, kings, workers). */
-	static boolean rememberer(LivingEntity e) {
+	public static boolean rememberer(LivingEntity e) {
 		return e instanceof Villager || e instanceof Folk;
 	}
 

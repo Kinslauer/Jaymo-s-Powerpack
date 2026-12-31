@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.monsters.MonsterWays;
+import com.jaymoskingdoms.world.animals.ShyDeer;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;
@@ -323,7 +325,7 @@ public final class Awareness {
 	}
 
 	/** The brightest light {@code player} holds in either hand (0 to 15), for the stealth meter. */
-	static int heldLight(ServerPlayer player) {
+	public static int heldLight(ServerPlayer player) {
 		int main = player.getMainHandItem().isEmpty() ? 0 : Block.byItem(player.getMainHandItem().getItem()).defaultBlockState().getLightEmission();
 		int off = player.getOffhandItem().isEmpty() ? 0 : Block.byItem(player.getOffhandItem().getItem()).defaultBlockState().getLightEmission();
 		return Math.max(main, off);

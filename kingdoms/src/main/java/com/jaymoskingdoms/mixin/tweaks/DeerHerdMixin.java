@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin.tweaks;
 
-import com.jaymoskingdoms.ShyDeer;
+import com.jaymoskingdoms.world.animals.ShyDeer;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.world.entity.Mob;

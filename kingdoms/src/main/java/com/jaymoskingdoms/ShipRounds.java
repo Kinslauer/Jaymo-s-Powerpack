@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.money.Money;
+import com.jaymoskingdoms.monsters.Sightings;
 import com.jaymoskingdoms.sailing.Crew;
 import com.jaymoskingdoms.sailing.Fleet;
 import com.jaymoskingdoms.sailing.Ship;

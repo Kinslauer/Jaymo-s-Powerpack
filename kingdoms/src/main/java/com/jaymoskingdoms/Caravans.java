@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.world.animals.AnimalTowns;
+import com.jaymoskingdoms.world.animals.NaturalistWork;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -64,7 +66,7 @@ import org.jspecify.annotations.Nullable;
  * where it stands; the fiefdom and its overlord think the worse of him ({@link #REP_ROB}), and its guards fall on him.
  * Carters and caravan guards killed cost good name as folk do, but are no loss to the fiefdom's roster.
  */
-final class Caravans {
+public final class Caravans {
 	/** A fiefdom's carter: drives one of its carts. Not a fighter. */
 	public static final int CARTER = Folk.CARTER;
 
@@ -117,7 +119,7 @@ final class Caravans {
 	static final long HAVEN_TICKS = 16000L, HAVEN_RETRY = 4800L;
 	static final int HAVEN_WORKS_PER_CART = 3, HAVEN_GUARDS = 2, HAVEN_LEVY_BASE = 32, HAVEN_LEVY_PER_WORK = 24;
 
-	static final String TAG = "jaymoskingdoms.caravan", TAG_OF = "jaymoskingdoms.caravan_of.";
+	public static final String TAG = "jaymoskingdoms.caravan", TAG_OF = "jaymoskingdoms.caravan_of.";
 	/** A caravan folk's task. */
 	static final String TASK = "caravan";
 
@@ -1824,7 +1826,7 @@ final class Caravans {
 
 	/** (A-Life c5, {@link RideAlong}) The caravan in the world that {@code e} is one of (a carter, horse, cart or guard), or -1. */
 	/** Read the wagon slot, including any losses since departure. The chest never holds a lootable copy. */
-	static void manifest(ServerLevel level, ServerPlayer player, Entity elephant) {
+	public static void manifest(ServerLevel level, ServerPlayer player, Entity elephant) {
 		int id = liveOf(elephant);
 		Live live = LIVE.get(id);
 		Caravan c = get(level.getServer(), id);

@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.world.hunters.HunterKit;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;

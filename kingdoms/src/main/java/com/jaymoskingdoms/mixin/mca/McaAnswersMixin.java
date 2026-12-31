@@ -173,9 +173,9 @@ abstract class McaAnswersMixin {
 			// (Disasterpiece picks, n-chaser) only a storm-chaser talks storms
 			cir.getReturnValue().remove(com.jaymoskingdoms.StormChasers.ANSWER);
 		}
-		if ("main".equals(name) && !com.jaymoskingdoms.HuntTalk.canAsk(player, villager)) {
+		if ("main".equals(name) && !com.jaymoskingdoms.world.hunters.HuntTalk.canAsk(player, villager)) {
 			// (Hunter's Road) only while a monster contract has something to ask of them
-			cir.getReturnValue().remove(com.jaymoskingdoms.HuntTalk.ANSWER);
+			cir.getReturnValue().remove(com.jaymoskingdoms.world.hunters.HuntTalk.ANSWER);
 		}
 		if ("main".equals(name) && !com.jaymoskingdoms.Banks.canAsk(villager)) {
 			// (Andy, 2026-11-23) a money-changer at a bank's counter

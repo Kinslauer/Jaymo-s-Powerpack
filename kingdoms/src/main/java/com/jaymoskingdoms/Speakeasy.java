@@ -46,7 +46,7 @@ import org.jspecify.annotations.Nullable;
  * ladder up. It's a village's lock-up; a realm keeps a cell block instead ({@link Gaols}).
  * Digging out is breaking out ({@link Busts}).
  */
-final class Speakeasy {
+public final class Speakeasy {
 	/** The den's floor is this far under the hatch; its room this wide (x), deep (z) and high inside. */
 	static final int DEPTH = 9, WIDTH = 9, LENGTH = 7, HEIGHT = 4;
 	/**
@@ -76,7 +76,7 @@ final class Speakeasy {
 	}
 
 	/** The room's inside (where the den's people are, and a player in it has found it). */
-	static AABB room(BlockPos hatch) {
+	public static AABB room(BlockPos hatch) {
 		int fy = floor(hatch) + 1;
 		return new AABB(hatch.getX() - 2, fy, hatch.getZ(), hatch.getX() - 2 + WIDTH, fy + HEIGHT, hatch.getZ() + LENGTH);
 	}

@@ -146,7 +146,7 @@ public final class Devouring {
 	}
 
 	/** One bite into {@code food} (a body or a part) by {@code eater}. True when that was the last of it. */
-	static boolean bite(ServerLevel level, Entity eater, Entity food) {
+	public static boolean bite(ServerLevel level, Entity eater, Entity food) {
 		try {
 			if (isBody(food) && devourBite != null) {
 				int needed = BODY_BITES + Mth.floor(food.getBbWidth() * BODY_BITES_PER_WIDTH);

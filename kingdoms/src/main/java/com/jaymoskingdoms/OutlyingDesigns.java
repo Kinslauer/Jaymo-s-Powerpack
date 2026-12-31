@@ -17,11 +17,11 @@ import net.minecraft.world.level.block.state.BlockState;
  * evoker's frozen tower and a vindicator's cabin. All original, in the same plain materials as the village styles. Each
  * faces north (its front on z = 0) like every {@link Blueprint}; {@link VillageStyles#stamp} turns and sets them.
  */
-final class OutlyingDesigns {
+public final class OutlyingDesigns {
 	private OutlyingDesigns() {
 	}
 
-	static BlockState b(Block block) {
+	public static BlockState b(Block block) {
 		return block.defaultBlockState();
 	}
 
@@ -30,7 +30,7 @@ final class OutlyingDesigns {
 			.foot(b(Blocks.COBBLESTONE)).fence(b(Blocks.OAK_FENCE)).door(Blocks.OAK_DOOR);
 	}
 
-	static Look timber() {
+	public static Look timber() {
 		return Look.of(b(Blocks.SPRUCE_LOG), b(Blocks.DARK_OAK_LOG), b(Blocks.SPRUCE_PLANKS), b(Blocks.SPRUCE_STAIRS), b(Blocks.SPRUCE_SLAB))
 			.foot(b(Blocks.COBBLESTONE)).fence(b(Blocks.SPRUCE_FENCE)).door(Blocks.SPRUCE_DOOR).logs();
 	}
@@ -167,13 +167,13 @@ final class OutlyingDesigns {
 	// ---- V17: watchtowers ---------------------------------------------------------------------------------------------------
 
 	/** Where the guard stands on a watchtower, and its signal fire (offsets in {@link #watchtower}). */
-	static final int[] TOWER_GUARD = {2, 10, 1}, TOWER_FIRE = {2, 10, 2}, TOWER_BANNER = {0, 10, 0};
+	public static final int[] TOWER_GUARD = {2, 10, 1}, TOWER_FIRE = {2, 10, 2}, TOWER_BANNER = {0, 10, 0};
 
 	/**
 	 * A watchtower (5 x 5, 11 high): a door and slits in a stone-and-timber shaft, a ladder up inside, an open platform with a rail,
 	 * and a signal fire laid on hay (unlit; {@link Outliers} lights it). An illager's lookout is dark oak and flies a banner.
 	 */
-	static Blueprint watchtower(boolean illager) {
+	public static Blueprint watchtower(boolean illager) {
 		Buildings.Sketch s = new Buildings.Sketch(illager ? "outlying_lookout" : "outlying_watchtower", 5, 5, 13);
 		Look l = illager ? dark() : oak();
 		BlockState stone = b(Blocks.COBBLESTONE), post = l.post(), wall = illager ? b(Blocks.DARK_OAK_PLANKS) : b(Blocks.STONE_BRICKS);
@@ -283,7 +283,7 @@ final class OutlyingDesigns {
 	// ---- V20: the exile's cabin ---------------------------------------------------------------------------------------
 
 	/** A vindicator's cabin (5 x 5): dark oak, a bed, a barrel and a chopping block; no banner on it. */
-	static Blueprint exileCabin() {
+	public static Blueprint exileCabin() {
 		return new House("exile_cabin", 5, 5, 3).roof(Roof.GABLE).fit((s, floor, front, back, w) -> {
 			s.set(w - 2, floor + 1, front + 1, b(Blocks.BARREL));
 			s.set(1, floor + 1, front + 1, b(Blocks.GRINDSTONE));

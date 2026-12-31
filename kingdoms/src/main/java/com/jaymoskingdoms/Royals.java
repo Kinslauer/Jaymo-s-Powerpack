@@ -62,7 +62,7 @@ public final class Royals {
 	}
 
 	/** The time of day by the Overworld's clock (0 = sunrise). */
-	static long timeOfDay(ServerLevel level) {
+	public static long timeOfDay(ServerLevel level) {
 		return Math.floorMod(level.getOverworldClockTime(), Production.DAY_TICKS);
 	}
 

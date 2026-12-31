@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.monsters.MonsterWays;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;

@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.bosses.BossBars;
+import com.jaymoskingdoms.monsters.MarkedMonsters;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;

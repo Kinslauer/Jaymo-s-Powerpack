@@ -47,7 +47,7 @@ import org.jspecify.annotations.Nullable;
  * <p><b>Gossip</b>: what a town has going round ({@link #gossip}: a crime, goods gone missing) is kept on the town for a
  * few days; any player near two of its folk hears them talk it over, once, and so does everyone standing near.
  */
-final class Overheard {
+public final class Overheard {
 	// ---- tuning ----
 	/** How often (ticks) scenes are looked at; each look, for each player, the chance one begins (about one every four minutes among folk). */
 	static final int TICKS = 10, LOOK_TICKS = 100;
@@ -198,7 +198,7 @@ final class Overheard {
 	 * The folk of settlement {@code faction} have {@code lines} to say to {@code player} about something that ended
 	 * ({@code sour}: badly), when they next see them.
 	 */
-	static void townTalk(ServerPlayer player, int faction, List<Component> lines, boolean sour) {
+	public static void townTalk(ServerPlayer player, int faction, List<Component> lines, boolean sour) {
 		if (!(player.level() instanceof ServerLevel level) || lines.isEmpty()) {
 			return;
 		}
@@ -235,12 +235,12 @@ final class Overheard {
 	 * standing near enough to see the words. How word of a crime gets about (Theft, CrimeWord), rather than a line of chat:
 	 * the one who did it hears it, and so can anyone who'd warn them or come looking for them.
 	 */
-	static void gossip(MinecraftServer server, int faction, List<Component> said) {
+	public static void gossip(MinecraftServer server, int faction, List<Component> said) {
 		gossip(server, faction, said, 0);
 	}
 
 	/** {@link #gossip}, first talked of {@code wait} days from now (the morning after, for {@code 1}). */
-	static void gossip(MinecraftServer server, int faction, List<Component> said, int wait) {
+	public static void gossip(MinecraftServer server, int faction, List<Component> said, int wait) {
 		if (said.isEmpty()) {
 			return;
 		}

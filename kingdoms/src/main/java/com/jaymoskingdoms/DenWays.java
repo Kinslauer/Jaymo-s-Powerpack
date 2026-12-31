@@ -80,7 +80,7 @@ import org.jspecify.annotations.Nullable;
  * ({@link #SEEN_HEAT}), and hot enough the watch comes for it ({@link #seen}).</li>
  * </ul>
  */
-final class DenWays {
+public final class DenWays {
 	/** The builders' woodshed over a den's way in (a Works entry, staked only for a den). */
 	static final String SHED = "den_shed";
 	/** The stair's steps, from the floor's level down to the den's floor (the den's {@link Speakeasy#DEPTH}). */
@@ -1067,7 +1067,7 @@ final class DenWays {
 	 * {@code witness} has seen into {@code f}'s den (its open way in, or a body down there): it says so, and goes to the
 	 * watch. The den's heat goes up by {@link #SEEN_HEAT}; hot enough for a raid, the watch comes for it.
 	 */
-	static void seen(ServerLevel level, Faction f, LivingEntity witness, long now) {
+	public static void seen(ServerLevel level, Faction f, LivingEntity witness, long now) {
 		SEEN.put(f.id(), now);
 		MinecraftServer server = level.getServer();
 		Speech.say(level, witness, Component.translatable("underworld.jaymoskingdoms.way_seen." + level.getRandom().nextInt(SEEN_LINES)), Speech.RED,
