@@ -105,6 +105,47 @@ public final class SkyWatchersTests {
 	}
 
 	@GameTest
+	public void theCallerIsAHermitAndHasTheChart(final GameTestHelper helper) {
+		final net.minecraft.server.level.ServerLevel level = helper.getLevel();
+		final java.util.UUID[] known = new java.util.UUID[1];
+		final net.minecraft.world.entity.PathfinderMob caller = McaBridge.visitingHermit(level, net.minecraft.world.phys.Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(3, 1, 3))),
+			helper.absolutePos(new BlockPos(3, 1, 3)), 16, 1, "jaymoskingdoms.test_caller", id -> known[0] = id);
+		check(helper, caller != null && caller.getUUID().equals(known[0]), "somebody should come, and be known before they do");
+		check(helper, SkyWatchers.who(caller) == SkyWatchers.Who.HERMIT && SkyLetters.where(Hermits.story(caller)).equals("sea"), "a hermit from out at sea, not %s", Hermits.story(caller));
+		check(helper, !LoreBooks.book(HermitCaller.CHART).isEmpty(), "with a chart under one arm");
+		for (final String part : List.of("knock", "hello", "home", "world", "chart", "because", "bye")) {
+			check(helper, Language.getInstance().has("talk.jaymoskingdoms.watch.caller." + part + ".0") && Language.getInstance().has("talk.jaymoskingdoms.watch.caller." + part + ".1"), "nobody has written %s", part);
+		}
+		McaCompat.vanish(caller);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aHermitsFireGoesOutWithNothingFalling(final GameTestHelper helper) {
+		final BlockPos at = new BlockPos(3, 1, 3);
+		HermitFire.light(helper.getLevel(), helper.absolutePos(at));
+		helper.assertBlockPresent(HermitFire.FIRE, at);
+		helper.succeedWhen(() -> helper.assertBlockNotPresent(HermitFire.FIRE, at));
+	}
+
+	@GameTest
+	public void aStargazerTellsWhoeverIsNearest(final GameTestHelper helper) {
+		final Villager gazer = (Villager)helper.spawn(EntitiesMCA.MALE_VILLAGER, new BlockPos(2, 1, 2)), other = (Villager)helper.spawn(EntitiesMCA.MALE_VILLAGER, new BlockPos(4, 1, 2));
+		gazer.addTag(StarFolk.STARGAZER);
+		SkyCriers.tell(helper.getLevel(), gazer, new SkyWord.Fall(SkyWord.HOME, 0, 1, 90_000));
+		check(helper, !gazer.getOffhandItem().isEmpty(), "with a glass in their hand");
+		for (final String how : List.of("home", "near", "world")) {
+			for (int n = 0; n < SkyCriers.LINES; n++) {
+				check(helper, Language.getInstance().has("speech.jaymoskingdoms.sky_crier." + how + "." + n) && Language.getInstance().has("speech.jaymoskingdoms.sky_crier." + how + ".answer." + n),
+					"nobody has written %s.%s", how, n);
+			}
+		}
+		gazer.discard();
+		other.discard();
+		helper.succeed();
+	}
+
+	@GameTest
 	public void onlyThoseWhoWatchAreAsked(final GameTestHelper helper) {
 		final Villager v = (Villager)helper.spawn(EntitiesMCA.MALE_VILLAGER, new BlockPos(3, 1, 3));
 		check(helper, SkyWatchers.who(v) == null, "a villager with no glass has nothing to say of it");

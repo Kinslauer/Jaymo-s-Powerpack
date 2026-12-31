@@ -1686,6 +1686,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		// 0.7.384: star charts for sale, and lights in the sky in the Tidings
 		StarFolk.register();
 		SkyLetters.register();
+		HermitCaller.register();
+		HermitFire.register();
+		SkyCriers.register();
 		SkyWatchCommand.register();
 		// (Solar day 8) the almanac's tides and the Tideborn elders' tide tables
 		TideTables.register();
