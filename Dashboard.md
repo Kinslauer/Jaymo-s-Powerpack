@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-31 17:08). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-31 17:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -63,6 +63,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4544 A Solmeri's boulder is in their hands (Powers, Kingdoms, 2026-12-31)
 - [ ] #4543 remove Interactive Foliage and SWAY API for now (Powers, 2026-12-31)
 - [ ] #4542 People sitting on stairs, benches and chairs no longer float (Kingdoms, 2026-12-31)
+- [ ] #4541 The Wolf in the Wood (Kingdoms, 2026-12-31)
 - [ ] #4539 After Longbone: who was there, and whether the crew go home (Powers, Kingdoms, 2026-12-31)
 - [ ] #4538 What the Well Was Promised (Kingdoms, 2026-12-31)
 - [ ] #4535 The Lantern That Went Out: nights two and three (Kingdoms, 2026-12-31)
@@ -83,8 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4527 webs bend round corners (Powers, 2026-12-30)
 - [ ] #4523 The first night at the mound happens round you (Kingdoms, 2026-12-30)
 - [ ] #4517 One thing more each night under the Reef King's sky: light draws his drakes, and he takes animals (Powers, 2026-12-30)
-- [ ] #4516 White symbiotes the Reef King turns (Powers, 2026-12-30)
-- …and 1694 older ones.
+- …and 1695 older ones.
 
 ## Health
 
