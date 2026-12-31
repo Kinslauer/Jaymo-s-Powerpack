@@ -225,8 +225,8 @@ public final class WebInhabit {
 		long now = level.getGameTime();
 		long until = host.getAttachedOrElse(HOST, now);
 		// (a hive's own, near it: kept whole, never wasting: WebHive)
-		// (nor one the Reef King's black has taken: it keeps them for him, Taken)
-		boolean hive = WebHive.kept(level, host) || WebHiveBoss.is(host) || Taken.is(host);
+		// (nor one the Reef King's black has taken: it keeps them for him, Taken; nor the killer out of the crypt, ShellTomb)
+		boolean hive = WebHive.kept(level, host) || WebHiveBoss.is(host) || Taken.is(host) || host.hasAttached(ShellTomb.KILLER);
 		// (inhabited, its off hand is the symbiote's: a shield or whatever else it held there falls, WebSymbiote#freeOffHand)
 		if (!host.getOffhandItem().isEmpty()) {
 			net.minecraft.world.item.ItemStack held = host.getOffhandItem();
