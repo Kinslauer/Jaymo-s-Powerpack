@@ -1,4 +1,5 @@
 # Fists that don't block your own view, and weapons that lie in the hands
 - **Blocking with bare fists leaves your view open.** The Arrow Slit stands a forearm up on either side of what you look at with a narrow slot between; the Long Guard holds the off hand out ahead, under your aim; the Bastion lays its forearm along the bottom. Both forearms used to cross right over the middle in all three. Only your own first person view: what each guard blocks and costs, and how others see it, are as they were.
 - **A weapon in a fight runs straight up through the fists.** Most leaned ten degrees off the line of the stroke and stood a pixel or two off the middle of the hand, so a two-handed haft missed the second hand and a blade wasn't quite where it cut. The swings themselves are untouched.
+- **A claymore looks bigger in your own first person view**: 15% longer and 30% wider. Its real length and reach, and how others see it, are as they were.
 - `GuardView`, `HeldLine` (told from each item's own hold, so any resource pack's model lines up), `SwingPose.submitItem`. Built; the guards and every weapon's line checked by measuring; not seen in game.

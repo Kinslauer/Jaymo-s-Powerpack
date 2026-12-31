@@ -45,6 +45,12 @@ public final class SwingPose {
 	/** How much higher (degrees) and further out (pixels) your own hands are drawn in first person. */
 	private static final float VIEW_LIFT = 7.0F, VIEW_REACH = 1.0F;
 
+	/**
+	 * A claymore in your own first person view: this many times as long and as wide. Seen almost end on, with the hilt in the
+	 * fists, it looks smaller than it is; its point comes to about where its stroke lands ({@code Style#edgeTo}).
+	 */
+	private static final float VIEW_CLAYMORE_LONG = 1.15F, VIEW_CLAYMORE_WIDE = 1.3F;
+
 	/** How much of a boxer's evade your own hands go along with in first person, and how far toward their style's guard a boxer stands at rest. */
 	private static final float VIEW_LEAN = 0.35F, STAND = 0.55F;
 
@@ -71,6 +77,8 @@ public final class SwingPose {
 		@Nullable GuardStance shieldStance;
 		float shieldBash;
 		boolean ownView;
+		/** A claymore before your own eyes ({@link #VIEW_CLAYMORE_LONG}). */
+		boolean ownClaymore;
 		/** Whether the main hand holds a fighting weapon (otherwise leave main-hand item submission to vanilla). */
 		boolean mainWeapon = true;
 		/**
@@ -181,6 +189,7 @@ public final class SwingPose {
 		posed.sink = evading == null || own ? 0.0F : evading.evade().sink * evading.lean();
 		posed.stance = evading == null || own ? 0.0F : evading.lean();
 		posed.ownView = own;
+		posed.ownClaymore = own && net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().endsWith("claymore");
 		posed.rig.ownView = own && (fists || anim.kicking());
 		posed.rig.ownGuard = own && fists && !shielding ? anim.guarding(tick) : 0.0F;
 		posed.rig.second = second;
@@ -431,6 +440,9 @@ public final class SwingPose {
 		} else {
 			// as a hand holds it, that hold turned so the weapon runs up the rig's blade and its edge leads
 			poses.rotate(ALIGN_HELD);
+			if (posed.ownClaymore && !other) {
+				poses.scale(VIEW_CLAYMORE_WIDE, VIEW_CLAYMORE_LONG, VIEW_CLAYMORE_WIDE);
+			}
 			HeldLine.lay(item, poses);
 			item.submit(poses, collector, light, OverlayTexture.NO_OVERLAY, state.outlineColor);
 		}
