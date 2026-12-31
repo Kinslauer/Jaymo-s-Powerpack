@@ -76,7 +76,7 @@ final class ShellTomb implements ShellThings.Thing {
 
 	static void register() {
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
-			if (entity instanceof Mob mob && mob.hasAttached(KILLER)) {
+			if (entity instanceof Mob mob && mob.hasAttached(KILLER) && !THEM.containsKey(mob)) {
 				if (level.dimension() == net.minecraft.world.level.Level.OVERWORLD && BlackShell.here(level.getServer())) {
 					THEM.putIfAbsent(mob, 0L);
 				} else {
@@ -196,7 +196,9 @@ final class ShellTomb implements ShellThings.Thing {
 		body.setAttached(KILLER, true);
 		body.setPersistenceRequired();
 		body.setCanPickUpLoot(false);
+		THEM.put(body, 0L);
 		if (!level.addFreshEntity(body)) {
+			THEM.remove(body);
 			return null;
 		}
 		body.setBaby(false);
@@ -210,7 +212,6 @@ final class ShellTomb implements ShellThings.Thing {
 		set(body, Attributes.KNOCKBACK_RESISTANCE, 0.7);
 		set(body, Attributes.SCALE, 1.0 + TALL);
 		body.setHealth(body.getMaxHealth());
-		THEM.put(body, 0L);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.WARDEN_EMERGE, SoundSource.HOSTILE, 1.6F, 1.4F);
 		return body;
 	}
