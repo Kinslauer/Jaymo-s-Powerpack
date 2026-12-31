@@ -48,8 +48,12 @@ Green, amber, and black Cell-inspired bio-organic forms:
 
 ### 3. Opaline (Eldritch Crystalline & Prism-Chitin)
 - **Form 0 (Prism-Mantis)**: Subtly slender proportions (`0.94x` body, `0.90x` arms), mint-pearl brow over a dark-indigo recessed eye-band with wide-set glowing cyan/lilac eyes, pale cheeks, dark recessed jaw framed by crystal mandibles, asymmetric crystal crown-fin and companion shard, four dorsal prism-spires fanning outward, forearm crystal blades, dark-indigo forearms/shins, and a high-arched scorpion crystal tail.
-- **Form 1 (Living-Geode Colossus)**: Hunched silhouette with uneven crystal growth, faceted geode helm framing a recessed dark-indigo visor with four glowing eyes and a lilac jaw-guard, asymmetric crystal monolith crown, tiered geode left shoulder, fitted crystal right gauntlet, four diamond prism-wings fanning outward, and a heavy crystal-mace tail.
-- **Form 2 (Ethereal Prism-Sovereign)**: Sleek full-width poise (`0.96x` arms), crystal brow with a glowing cyan forehead gem, dark masquerade eye-mask with bright cyan/lilac eyes, smooth pearl lower face with lilac cheek marks and mouth, cohesive diamond crystal halo behind the head, shoulder collars, wrist prism-fins, swept crystalline hip-wings, and a folded crystal-lancet stinger.
+- **Form 1 (Living-Geode Colossus)**: Hunched silhouette with uneven crystal growth, faceted geode helm framing a recessed dark-indigo visor with four glowing eyes and a lilac jaw-guard, asymmetric crystal monolith crown, tiered geode left shoulder, fitted crystal right gauntlet, four dorsal spires and a heavy crystal-mace tail. Three pairs of crystal buds grow around the stinger.
+- **Form 2 (Ethereal Prism-Sovereign)**: Sleek full-width poise (`0.96x` arms), crystal brow with a glowing cyan forehead gem, dark masquerade eye-mask with bright cyan/lilac eyes, smooth pearl lower face with lilac cheek marks and mouth, cohesive diamond crystal halo behind the head, shoulder collars, wrist prism-fins, and a pair of indigo beetle covers. The tail divides along the back. Its six buds become three pairs of hinged, mint and lilac crystal wings. The feeding appendage can still extend from the root during absorption.
+
+![[opaline-seraph.gif]]
+
+Only Perfect Opaline gains flight from being Bio-built. Double-tap Jump to launch or fold. Move where you look, hold Jump to climb, Sneak to descend, and Sprint to go faster. Release the controls to hover. Landing folds the fans before the covers close. If you also have Skyward Valor, hold Sneak during takeoff to choose Valor instead. The animation above is an offline model preview.
 
 ### 4. Hearthwoven
 

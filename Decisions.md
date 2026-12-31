@@ -1663,3 +1663,4 @@ Start with a complete beach town. All picks accepted except compulsory druid tea
 - 2026-12-30 (Andy, Dreadplate) The four legs need articulated joints. Dreadplate can walk up walls and upside down.
 - 2026-12-30 (Andy, Dreadplate) Only Imperfect keeps the fragile, spindly frame, with legs spread like a spider. Semi-Perfect is a three-block-tall tank, larger than Perfect. This replaces the earlier direction for the second form.
 - 2026-12-31 (Andy, Bio-built) The second stage should be hulking, grotesque and brutish. It hits harder and gains capability at the cost of speed until Perfect. Applied across the five lines, with provisional tuning in [[Bio-built redesigns]].
+- 2026-12-31 (Andy, Opaline) Its tail grows into crystalline seraph wings that unfold like a beetle's. Opaline alone among Bio-built lines gains innate flight. The current design unlocks it at Perfect.

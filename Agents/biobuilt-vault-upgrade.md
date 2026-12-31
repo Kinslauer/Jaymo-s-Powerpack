@@ -5,6 +5,12 @@ branch: codex/biobuilt-vault-upgrade
 mods: Kingdoms, Powers
 started: 2026-12-30
 owns:
+  - kingdoms/src/main/java/com/jaymoskingdoms/OpalineFlight.java
+  - kingdoms/src/main/java/com/jaymoskingdoms/mixin/ValorFlightMixin.java
+  - kingdoms/src/main/resources/assets/jaymoskingdoms/lang/parts/variant.json
+  - kingdoms/src/client/java/com/jaymoskingdoms/client/OpalineWings.java
+  - kingdoms/src/client/java/com/jaymoskingdoms/client/ValorClient.java
+  - kingdoms/src/client/java/com/jaymoskingdoms/client/GravitasClient.java
   - kingdoms/src/main/resources/assets/jaymoskingdoms/lang/parts/message.json
   - src/main/java/com/jaymospowers/power/chrono/future/FutureAndroids.java
   - src/main/java/com/jaymospowers/compat/KingdomsCompat.java
@@ -45,3 +51,5 @@ Local commit `97c87feca2` splits all four Dreadplate legs into articulated thigh
 Local commit `5e030de446` widens the spider stance only on Imperfect. Semi-Perfect now stands three blocks tall at standard player scale, with a heavier frame and armour. Perfect keeps its existing size and model. Updated [[Bio-built redesigns]] with a shared-scale animation and [[Lore]] with the scouts and heavy shells. Verified 17,328 leg poses, texture coordinates, height math and Perfect geometry. In-game clearance and wall walking at the new scale still need a playtest.
 
 Local commit `f5ea7b92e3` gives all five Semi-Perfect player forms uneven shoulders, a forward head and a heavier arm. Dreadplate has split jaw plates, knuckle guards and a hunched back. The second stage trades 20% speed for a stronger blow and better footing. Perfect recovers speed and keeps the knockback. Checked the stage logic in an isolated Java harness, the model textures and the offline previews. In-game feel and balance still need playtesting.
+
+Local commit `048b963d18` grows six buds on the second Opaline tail and unfolds three pairs of crystal wings from beetle covers at Perfect. Only Perfect Opaline players gain innate flight. Kingdoms built successfully. Verified packaged classes, artwork, controls, 68 preview frames and isolated flight transitions. Updated [[Bio-built redesigns]] and [[Lore]]. No multiplayer, flight feel or low-end profiling run.
