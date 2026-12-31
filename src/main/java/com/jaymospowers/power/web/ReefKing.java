@@ -240,6 +240,20 @@ public final class ReefKing {
 		return entity.hasAttached(KING);
 	}
 
+	/** The nearest of him, or of a shadow of him, that's up and can be fought within {@code within} of {@code at}, or null. (Kingdoms' ShutSky asks, by name.) */
+	public static @Nullable LivingEntity nearest(ServerLevel level, Vec3 at, double within) {
+		Mob best = null;
+		double near = within * within;
+		for (Mob king : KINGS) {
+			double d = king.position().distanceToSqr(at);
+			if (king.level() == level && king.isAlive() && !king.isRemoved() && !Downed.isDowned(king) && d < near) {
+				best = king;
+				near = d;
+			}
+		}
+		return best;
+	}
+
 	/** Whether a King is up (and loaded) on {@code level}. */
 	static boolean up(ServerLevel level) {
 		for (Mob king : KINGS) {
