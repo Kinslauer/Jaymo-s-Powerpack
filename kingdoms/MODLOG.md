@@ -32700,3 +32700,10 @@ Ask townsfolk about the Unmarked and confront the Gatekeeper with the name a cap
 - The Character page's top now shows your character level with its own bar: the skill nearest its next level, which its hover box names. With every skill at its top the bar is full.
 - Your career moved up beside your heritage and class under your name, out of the Record panel.
 - Built; not played.
+
+## 0.27.95 (2026-12-31): Storm harpoon - it holds a drake on a line while the lightning runs through it (#4553)
+
+- **Storm Harpoon**: a harpoon, a lightning rod and an amethyst shard. Thrown into anything big, it lodges, and eight shocks run down the line and through it. Its line holds whatever it's in, a Reef drake too: it can't climb away, and four shocks lock its wings. Lightning jumps between wet bodies, so bring one down over water.
+- Spent, it comes away a plain harpoon. One that hits nothing keeps its lightning. Anybody can throw it: it needs no whaler's skill.
+- `Harpoon` (`STORM`, `#shock`), `HarpoonItem`, `Whaling#STORM_HARPOON_ITEM`.
+- Built, with a game test; not played.
