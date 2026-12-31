@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.Dread;
+import com.jaymoskingdoms.fight.combat.Fear;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -38,7 +40,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
  * <p>It's an item of its own, so it is neither the goat horn's rally and howl nor {@link RecallHorn}, which fetches everyone
  * who takes your orders and steadies nobody. How they answer and find their way is the recall horn's.
  */
-final class GuildHorn {
+public final class GuildHorn {
 	static final double RANGE = 96.0;
 	/** The blow, the wait before it can be blown again, and how long they stay steady (ticks). */
 	static final int BLOW_TICKS = 60, REST = 1200, STEADY = 600;
@@ -60,7 +62,7 @@ final class GuildHorn {
 	}
 
 	/** No fright takes hold of {@code who} just now. */
-	static boolean steadied(LivingEntity who) {
+	public static boolean steadied(LivingEntity who) {
 		Long until = STEADIED.get(who);
 		return until != null && who.level().getGameTime() < until;
 	}

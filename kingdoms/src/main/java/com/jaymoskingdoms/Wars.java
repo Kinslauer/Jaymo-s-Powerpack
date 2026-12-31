@@ -394,7 +394,7 @@ public final class Wars {
 	 * {@code from} declares war on {@code on} (each stands for its whole side). Returns null when declared, or the key
 	 * of the reason it can't be.
 	 */
-	static @Nullable String declare(MinecraftServer server, Faction from, Faction on, boolean skipWarmup) {
+	public static @Nullable String declare(MinecraftServer server, Faction from, Faction on, boolean skipWarmup) {
 		if (from.fallen() || on.fallen() || !from.type().isRealm() || !on.type().isRealm()) {
 			return "message.jaymoskingdoms.war.not_realm";
 		}

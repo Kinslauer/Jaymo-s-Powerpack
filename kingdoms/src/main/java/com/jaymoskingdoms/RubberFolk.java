@@ -91,10 +91,10 @@ public final class RubberFolk {
 	 * least and at most, and food. A weak foe is small (at most this wide and tall) with this little health at most; a downed
 	 * one may be bigger.
 	 */
-	static final double ABSORB_REACH = 2.5;
+	public static final double ABSORB_REACH = 2.5;
 	public static final int ABSORB_TICKS = 60;
 	static final int ABSORB_FOOD = 2;
-	static final float ABSORB_HEAL_SHARE = 0.4F, ABSORB_HEAL_MIN = 2.0F, ABSORB_HEAL_MAX = 8.0F;
+	public static final float ABSORB_HEAL_SHARE = 0.4F, ABSORB_HEAL_MIN = 2.0F, ABSORB_HEAL_MAX = 8.0F;
 	/** (0.7.297) Jaymo's Kitchen lays no body down for one tagged this (a swallowed player or villager). */
 	static final String NO_CORPSE_TAG = "jaymoskitchen.no_corpse";
 	static final float WEAK_HEALTH = 12.0F, WEAK_WIDTH = 1.0F, WEAK_HEIGHT = 1.4F;
@@ -398,7 +398,7 @@ public final class RubberFolk {
 	}
 
 	/** Small and low in health, or downed and not too big: weak enough to swallow. */
-	static boolean weak(LivingEntity e) {
+	public static boolean weak(LivingEntity e) {
 		if (Downed.isDowned(e)) {
 			return e.getMaxHealth() <= DOWNED_HEALTH && e.getBbWidth() <= DOWNED_WIDTH && e.getBbHeight() <= DOWNED_HEIGHT;
 		}

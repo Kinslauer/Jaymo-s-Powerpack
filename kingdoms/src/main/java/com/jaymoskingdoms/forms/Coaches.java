@@ -2,7 +2,7 @@ package com.jaymoskingdoms.forms;
 
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.DrillBridge;
-import com.jaymoskingdoms.FightSkill;
+import com.jaymoskingdoms.fight.tactics.FightSkill;
 import com.jaymoskingdoms.Followers;
 import com.jaymoskingdoms.Speech;
 import com.jaymoskingdoms.Temperaments;

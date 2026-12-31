@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.client;
 
-import com.jaymoskingdoms.FightSkill;
-import com.jaymoskingdoms.FightStances;
+import com.jaymoskingdoms.fight.tactics.FightSkill;
+import com.jaymoskingdoms.fight.tactics.FightStances;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.Random;
 import java.util.Set;

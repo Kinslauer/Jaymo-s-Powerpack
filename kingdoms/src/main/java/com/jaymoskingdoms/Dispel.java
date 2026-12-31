@@ -1,6 +1,13 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.bosses.Legendary;
+import com.jaymoskingdoms.fight.combat.Charm;
+import com.jaymoskingdoms.fight.combat.Deafened;
+import com.jaymoskingdoms.fight.combat.Fear;
+import com.jaymoskingdoms.fight.combat.HeldFast;
+import com.jaymoskingdoms.fight.combat.Nets;
+import com.jaymoskingdoms.fight.combat.Saves;
+import com.jaymoskingdoms.fight.combat.Will;
 import com.jaymoskingdoms.night.undead.Thralls;
 import java.util.Map;
 import java.util.Set;

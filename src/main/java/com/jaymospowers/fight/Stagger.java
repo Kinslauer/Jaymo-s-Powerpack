@@ -103,7 +103,7 @@ final class Stagger {
 			return 25;
 		}
 		if (BodyPlan.of(mob) == BodyPlan.HUMANOID) {
-			return KingdomsCompat.call("NpcMight", "might", new Class<?>[] {Mob.class}, null, mob) instanceof Integer value ? value : 25;
+			return KingdomsCompat.call("fight.tactics.NpcMight", "might", new Class<?>[] {Mob.class}, null, mob) instanceof Integer value ? value : 25;
 		}
 		return mob.getAttributes().hasAttribute(Attributes.ATTACK_DAMAGE)
 			? Math.clamp(Math.round((float) mob.getAttributeValue(Attributes.ATTACK_DAMAGE) * 6), 0, 100) : 0;

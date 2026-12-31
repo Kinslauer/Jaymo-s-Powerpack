@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin;
 
-import com.jaymoskingdoms.Stranded;
+import com.jaymoskingdoms.fight.pathing.Stranded;
 import com.jaymoskingdoms.VillagerFixes;
 import net.minecraft.world.entity.Mob;
 import org.spongepowered.asm.mixin.Mixin;

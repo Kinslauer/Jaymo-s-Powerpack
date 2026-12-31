@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.Charm;
+import com.jaymoskingdoms.fight.combat.Fear;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;

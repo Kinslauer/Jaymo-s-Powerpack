@@ -5662,3 +5662,13 @@ Andy's pick: big schools show as dark patches moving under the water.
   got a warning when there was none: about 12,000 on the server in four days. None is written down now
   (`NoGridOnOtherTablesMixin`). The crafting table keeps its grid as before.
 - Tested by Kingdoms' `SpeedTests.smithingTableHasNoGrid`. Not played.
+
+## 0.10.47 (2026-12-31): follow Kingdoms' moved disciplines (#4596)
+
+- Nothing changes in play. `PassiveBlocks` looks for Kingdoms' `Disciplines` in its new folder, `fight/combat`; update both mods together.
+- Built, not played.
+
+## 0.10.48 (2026-12-31): follow Kingdoms' moved fighters (#4600)
+
+- Nothing changes in play. Kitchen's combat looks for Kingdoms' `MobShields`, `MobBlocks`, `MobCombat`, `FightSkill` and `NpcMight` in their new folder, `fight/tactics`; update both mods together.
+- Built, not played.

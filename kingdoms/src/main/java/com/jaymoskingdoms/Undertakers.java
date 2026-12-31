@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -289,7 +290,7 @@ public final class Undertakers {
 	}
 
 	/** (0.7.132) {@code mob} is carrying a corpse to the fire, or was called away to one. */
-	static boolean busy(Entity mob) {
+	public static boolean busy(Entity mob) {
 		return DUTIES.containsKey(mob.getUUID()) || BUSY.containsKey(mob.getUUID());
 	}
 

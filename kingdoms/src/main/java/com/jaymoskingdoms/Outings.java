@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.pathing.Courses;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
@@ -128,7 +130,7 @@ public final class Outings {
 	}
 
 	/** {@code v} is out on an outing just now. */
-	static boolean busy(Villager v) {
+	public static boolean busy(Villager v) {
 		return BY_WHO.containsKey(v);
 	}
 

@@ -1,6 +1,21 @@
 package com.jaymoskingdoms;
 
 import com.google.common.collect.MapMaker;
+import com.jaymoskingdoms.fight.combat.Charm;
+import com.jaymoskingdoms.fight.combat.HeldFast;
+import com.jaymoskingdoms.fight.combat.Nets;
+import com.jaymoskingdoms.fight.stealth.Senses;
+import com.jaymoskingdoms.fight.tactics.Blows;
+import com.jaymoskingdoms.fight.tactics.Comrades;
+import com.jaymoskingdoms.fight.tactics.CreedTactics;
+import com.jaymoskingdoms.fight.tactics.FightStances;
+import com.jaymoskingdoms.fight.tactics.FighterPosture;
+import com.jaymoskingdoms.fight.tactics.Grapples;
+import com.jaymoskingdoms.fight.tactics.MobCombat;
+import com.jaymoskingdoms.fight.tactics.MobShields;
+import com.jaymoskingdoms.fight.tactics.NpcDodge;
+import com.jaymoskingdoms.fight.tactics.ShieldSense;
+import com.jaymoskingdoms.fight.tactics.Turns;
 import com.jaymoskingdoms.forms.Duels;
 import com.jaymoskingdoms.forms.FriendlyBouts;
 import com.jaymoskingdoms.forms.GuardDrills;
@@ -336,7 +351,7 @@ public final class BetterCombatBridge {
 	// ---- what the core knows of a weapon: nothing while people don't fight on it, so every rule stays as it was -------------
 
 	/** Whether people fight on Powers' core and it has strokes for {@code weapon}. */
-	static boolean styled(ItemStack weapon) {
+	public static boolean styled(ItemStack weapon) {
 		return ask(Core.STYLED, weapon);
 	}
 
@@ -346,7 +361,7 @@ public final class BetterCombatBridge {
 	}
 
 	/** Whether {@code weapon} is a heavy one to the core, or null when it isn't asked ({@link #styled}). */
-	static @Nullable Boolean heavy(ItemStack weapon) {
+	public static @Nullable Boolean heavy(ItemStack weapon) {
 		return styled(weapon) ? ask(Core.HEAVY, weapon) : null;
 	}
 
@@ -367,7 +382,7 @@ public final class BetterCombatBridge {
 	}
 
 	/** {@link #reach(ItemStack)} in {@code mob}'s hands: one who is always on the core has its reach whatever the switch says. */
-	static double reach(Mob mob, ItemStack weapon) {
+	public static double reach(Mob mob, ItemStack weapon) {
 		return peopleOn(mob) ? measured(weapon) : 0.0;
 	}
 
@@ -383,12 +398,12 @@ public final class BetterCombatBridge {
 	}
 
 	/** The weapon's moves: none while legacy Better Combat stays disabled. */
-	static MobCombat.@Nullable Moves moves(ItemStack weapon) {
+	public static MobCombat.@Nullable Moves moves(ItemStack weapon) {
 		return null;
 	}
 
 	/** Weapon subtype by name: "scythe" or "katana". */
-	static @Nullable String category(ItemStack weapon) {
+	public static @Nullable String category(ItemStack weapon) {
 		if (weapon.isEmpty()) {
 			return null;
 		}
@@ -397,7 +412,7 @@ public final class BetterCombatBridge {
 	}
 
 	/** The pose a two-handed weapon is held in: none while legacy Better Combat stays disabled. */
-	static @Nullable String holdPose(ItemStack weapon) {
+	public static @Nullable String holdPose(ItemStack weapon) {
 		return null;
 	}
 }

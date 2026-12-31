@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.fight.combat.Will;
 import com.jaymoskingdoms.night.undead.Reaper;
 import com.mojang.serialization.Codec;
 import java.util.Map;
@@ -298,7 +299,7 @@ public final class Mana {
 	 * Takes {@code cost} from {@code player}'s mana; false (and a word on the screen) if they haven't enough, or aren't
 	 * attuned. Creative players cast for free.
 	 */
-	static boolean spend(ServerPlayer player, float cost) {
+	public static boolean spend(ServerPlayer player, float cost) {
 		if (!afford(player, cost)) {
 			return false;
 		}

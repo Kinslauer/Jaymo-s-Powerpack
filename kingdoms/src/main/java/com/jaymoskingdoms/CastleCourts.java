@@ -712,7 +712,7 @@ public final class CastleCourts {
 	}
 
 	/** {@code player} may not wear {@code f}'s crown: barred there altogether, or it is Honor City's and they never took it in a siege. */
-	static boolean crownless(MinecraftServer server, @Nullable Faction f, UUID player) {
+	public static boolean crownless(MinecraftServer server, @Nullable Faction f, UUID player) {
 		return barred(server, f, player) || HonorCity.barred(server, f, player);
 	}
 

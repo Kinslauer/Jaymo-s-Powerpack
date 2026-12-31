@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.Struggles;
+import com.jaymoskingdoms.fight.combat.Struggles;
 import com.jaymoskingdoms.client.hud.HudStyle;
 import com.jaymoskingdoms.client.hud.HudZones;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;

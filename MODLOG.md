@@ -22554,3 +22554,27 @@ Andy's Pangaea picks, 2026-12-31.
 - `PatrolWork` (new), `Cases.stands`, `ZFighterPatrol.talk`, `ZFighterNpcs.ask`, `opening`, `with`. Game tests in Kingdoms (`TalkEndsTests`).
 - **The castle's blood witch has her full 200 health** whatever blood she's born to: an Elven one came 4 short, and Kingdoms' game test for her failed whenever that came up. `WreathKeepers.hardy`.
 - Built; not played.
+
+## 0.41.85 (2026-12-31): follow Kingdoms' moved fighting rules (#4596)
+
+- Nothing changes in play. Where Powers calls Kingdoms by a class's name as text, it has the new folder in it: `Disciplines`, `BruteTears`, `Fear`, `Will`.
+- **Update Powers and Kingdoms together**: an older one of either doesn't find the other's disciplines, fear and will.
+- Built, not played.
+
+## 0.41.86 (2026-12-31): follow Kingdoms' moved tactics and stealth (#4600)
+
+- Nothing changes in play. Where Powers calls Kingdoms by a class's name as text, it has the new folder in it: `ShieldSense`, `Turns`, `CreedTactics`, `FightSkill`, `NpcMight`, `Hearing`, `HiddenBlade`.
+- **Update Powers and Kingdoms together**: an older one of either doesn't find the other's fighters' skill, shields and turns.
+- Built, not played.
+
+## 0.41.87 (2026-12-31): A spire that hears everything, under the Reef King's sky (#4598)
+
+- From the second night under the Reef King's sky, a black spire with red veins stands out in the wild, its tip lit. Wear a symbiote and once a day you feel which way it is.
+- Put an empty hand on it while wearing a symbiote and for 30 seconds you know where every one of his drakes, every hive and everybody he's taken is: marks on your own screen, through walls and at any distance (the nearest 24 of each). Look at one to see how far it is.
+- Loose symbiotes of your own kind within 192 blocks come to you, and leave the people about alone for two minutes. A red one won't come to a black or white wearer, nor the other way round.
+- The price: he hears you too. That night his drakes come down where you are, and he comes after them, whether or not you've beaten them.
+- While he's here, a hive's own spire does the same.
+- It goes when the sky breaks. If nobody's been near it for a day, or it's been broken up, it goes and another comes up nearer.
+- For testing: `/blackshell start`, then `/blackshell spire`. Not played.
+- Classes: `ShellSpire`, client `SpireMarks`; hooks in `ShellNights`, `Taken`, `WebHive`, `WebSymbioteBlob`; tests `ShellSpireTests`.
+- Cost: a look every two seconds while the black is here. While somebody's listening, one look through the loaded drakes and taken a second, and at most 72 small marks a frame on their screen (thinner in low-end mode).

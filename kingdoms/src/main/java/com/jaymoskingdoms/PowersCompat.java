@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.stealth.HiddenBlade;
+import com.jaymoskingdoms.fight.tactics.Blows;
 import com.jaymoskingdoms.night.undead.LivingNightmare;
 import com.jaymoskingdoms.night.werewolves.MoonCurse;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -1340,7 +1342,7 @@ public final class PowersCompat {
 	 * (Powers' {@code StockSwings#npcClip}, 2026-12-17) The clip {@code mob} draws for {@code animation} thrown with
 	 * {@code held}: Better Combat's stock swings drawn as Powers' hand-keyed ones of the same shape; itself without Powers.
 	 */
-	static String stockSwing(LivingEntity mob, net.minecraft.world.item.ItemStack held, String animation, double upswing) {
+	public static String stockSwing(LivingEntity mob, net.minecraft.world.item.ItemStack held, String animation, double upswing) {
 		if (!lookedForStock) {
 			lookedForStock = true;
 			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
@@ -2565,7 +2567,7 @@ public final class PowersCompat {
 	}
 
 	/** A Tinker Station pike (Powers); false without Powers. */
-	static boolean isForgedPike(net.minecraft.world.item.ItemStack stack) {
+	public static boolean isForgedPike(net.minecraft.world.item.ItemStack stack) {
 		lookForPikes();
 		try {
 			return pikeIs != null && !stack.isEmpty() && (boolean) pikeIs.invoke(stack);
@@ -2575,7 +2577,7 @@ public final class PowersCompat {
 	}
 
 	/** {@code holder}'s set pike impales {@code foe} as it comes on (Powers' {@code PikeBrace.impale}); false if it didn't. */
-	static boolean pikeImpale(net.minecraft.world.entity.LivingEntity holder, net.minecraft.world.entity.LivingEntity foe) {
+	public static boolean pikeImpale(net.minecraft.world.entity.LivingEntity holder, net.minecraft.world.entity.LivingEntity foe) {
 		lookForPikes();
 		try {
 			return pikeImpale != null && (boolean) pikeImpale.invoke(holder, foe);
@@ -4024,7 +4026,7 @@ public final class PowersCompat {
 	}
 
 	/** The wrists Powers' boxing pieces are on (1 the main, 2 the off); 0 without Powers. */
-	static int handWrists(Player player) {
+	public static int handWrists(Player player) {
 		if (handWrists == null) {
 			return 0;
 		}
@@ -4062,7 +4064,7 @@ public final class PowersCompat {
 	}
 
 	/** What {@code player} fights with: the main hand's item or, with it empty, the fist weapon worn on the hands. */
-	static net.minecraft.world.item.ItemStack handMain(Player player) {
+	public static net.minecraft.world.item.ItemStack handMain(Player player) {
 		if (!handPlace) {
 			return player.getMainHandItem();
 		}
@@ -4757,7 +4759,7 @@ public final class PowersCompat {
 	 * three of them their places on the body (a blade at the hip, a bow or gun slung on the back) and draws them as it does a
 	 * player's. Nothing without Powers.
 	 */
-	static void carry(LivingEntity mob, java.util.List<net.minecraft.world.item.ItemStack> carried) {
+	public static void carry(LivingEntity mob, java.util.List<net.minecraft.world.item.ItemStack> carried) {
 		if (!lookedForBodyWeapons) {
 			lookedForBodyWeapons = true;
 			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {

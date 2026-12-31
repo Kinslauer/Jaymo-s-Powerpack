@@ -296,12 +296,12 @@ public final class HeavyBlows {
 			return;
 		}
 		try {
-			redSwing = Class.forName("com.jaymoskingdoms.MobCombat").getMethod("redWindingUp", Mob.class);
+			redSwing = Class.forName("com.jaymoskingdoms.fight.tactics.MobCombat").getMethod("redWindingUp", Mob.class);
 		} catch (ReflectiveOperationException | LinkageError e) {
 			redSwing = null;
 		}
 		try {
-			npcMight = Class.forName("com.jaymoskingdoms.NpcMight").getMethod("might", Mob.class);
+			npcMight = Class.forName("com.jaymoskingdoms.fight.tactics.NpcMight").getMethod("might", Mob.class);
 		} catch (ReflectiveOperationException | LinkageError e) {
 			npcMight = null;
 		}

@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.pathing.Courses;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -236,7 +238,7 @@ public final class Storefronts {
 	}
 
 	/** {@code v} is at work on or in their shop (their walk is its own: {@link Courses#holding}). */
-	static boolean busy(Villager v) {
+	public static boolean busy(Villager v) {
 		return BUSY.containsKey(v.getUUID());
 	}
 

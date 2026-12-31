@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.creatures;
 
-import com.jaymoskingdoms.Saves;
-import com.jaymoskingdoms.Struggles;
+import com.jaymoskingdoms.fight.combat.Saves;
+import com.jaymoskingdoms.fight.combat.Struggles;
 import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.ArrayList;

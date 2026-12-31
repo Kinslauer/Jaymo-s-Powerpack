@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.FoeStudy;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;

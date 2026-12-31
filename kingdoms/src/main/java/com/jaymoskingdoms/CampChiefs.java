@@ -70,7 +70,7 @@ public final class CampChiefs {
 	}
 
 	/** A camp's leader: a barbarian chief, a goblin king, an orc warchief. */
-	static boolean isRole(int role) {
+	public static boolean isRole(int role) {
 		return role == Folk.CHIEF || role == Goblins.KING || role == Orcs.WARCHIEF;
 	}
 

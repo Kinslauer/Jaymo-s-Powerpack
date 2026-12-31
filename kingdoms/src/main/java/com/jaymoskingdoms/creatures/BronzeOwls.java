@@ -350,7 +350,7 @@ public final class BronzeOwls {
 				|| (level.getGameTime() + player.getId()) % 20 != 0 || !Classes.is(player, PlayerClass.TINKERER) || knows(player)) {
 				continue;
 			}
-			boolean calm = player.isShiftKeyDown() || player.getDeltaMovement().horizontalDistance() < CALM_SPEED || com.jaymoskingdoms.Pace.slow(player);
+			boolean calm = player.isShiftKeyDown() || player.getDeltaMovement().horizontalDistance() < CALM_SPEED || com.jaymoskingdoms.fight.pathing.Pace.slow(player);
 			if (!calm) {
 				continue;
 			}

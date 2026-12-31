@@ -1,6 +1,11 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Temperaments.Temperament;
+import com.jaymoskingdoms.fight.combat.Yielding;
+import com.jaymoskingdoms.fight.pathing.Courses;
+import com.jaymoskingdoms.fight.stealth.Senses;
+import com.jaymoskingdoms.fight.stealth.ThinkFirst;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.night.undead.Thralls;
 import com.jaymoskingdoms.night.undead.UnlitTalk;
 import com.jaymoskingdoms.world.animals.AnimalHails;
@@ -955,12 +960,12 @@ public final class Hails {
 	}
 
 	/** (HolsterCalm) A foe who took {@code player}'s standing down as a parley: they leave them be a while, as a parley that took. */
-	static void parleyTaken(Mob mob, ServerPlayer player) {
+	public static void parleyTaken(Mob mob, ServerPlayer player) {
 		truce(mob, player, TRUCE_TICKS);
 	}
 
 	/** (HolsterCalm) Calmed: back to their day, a few steps away from {@code player}. */
-	static void settle(Mob mob, ServerPlayer player) {
+	public static void settle(Mob mob, ServerPlayer player) {
 		calm(mob);
 		backOff(mob, player);
 	}

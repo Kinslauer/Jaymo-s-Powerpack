@@ -1,6 +1,16 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.bosses.BossBars;
+import com.jaymoskingdoms.fight.pathing.Detours;
+import com.jaymoskingdoms.fight.tactics.BandStyles;
+import com.jaymoskingdoms.fight.tactics.BreakOff;
+import com.jaymoskingdoms.fight.tactics.DangerSense;
+import com.jaymoskingdoms.fight.tactics.Hiding;
+import com.jaymoskingdoms.fight.tactics.MobAmmo;
+import com.jaymoskingdoms.fight.tactics.MobShields;
+import com.jaymoskingdoms.fight.tactics.RangedTactics;
+import com.jaymoskingdoms.fight.tactics.Rearm;
+import com.jaymoskingdoms.fight.tactics.WeaponSense;
 import com.jaymoskingdoms.night.vampires.Accusations;
 import com.jaymoskingdoms.night.vampires.Vampires;
 import com.jaymoskingdoms.world.woodland.LogHauls;
@@ -339,7 +349,7 @@ public class Folk extends PathfinderMob implements net.minecraft.world.entity.mo
 	}
 
 	/** (0.5.37) A caster's spells' cooldowns (ticks left, by {@link Sorcery}'s slots). */
-	int[] spellTimers() {
+	public int[] spellTimers() {
 		return this.spellTimers;
 	}
 

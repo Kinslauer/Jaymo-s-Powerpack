@@ -1,6 +1,9 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.fight.combat.HeldFast;
+import com.jaymoskingdoms.fight.combat.Nets;
+import com.jaymoskingdoms.fight.combat.Will;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;

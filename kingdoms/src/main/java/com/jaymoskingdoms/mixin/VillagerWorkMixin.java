@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin;
 
-import com.jaymoskingdoms.Doorways;
+import com.jaymoskingdoms.fight.pathing.Doorways;
 import com.jaymoskingdoms.GroveKeeper;
 import com.jaymoskingdoms.Worker;
 import com.jaymoskingdoms.Workers;

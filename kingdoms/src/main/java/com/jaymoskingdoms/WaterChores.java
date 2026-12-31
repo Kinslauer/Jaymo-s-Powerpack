@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.pathing.Courses;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -183,12 +185,12 @@ public final class WaterChores {
 	}
 
 	/** {@code e} is about a water errand (everything else leaves them to it: {@link Routines#idle}, {@link Comrades#busy}). */
-	static boolean busy(net.minecraft.world.entity.Entity e) {
+	public static boolean busy(net.minecraft.world.entity.Entity e) {
 		return ERRANDS.containsKey(e.getUUID());
 	}
 
 	/** {@link NpcTasks}: the water errand {@code e} is about ({@code npc_task.jaymoskingdoms.water.<kind>}), or null. */
-	static @Nullable String doing(net.minecraft.world.entity.Entity e) {
+	public static @Nullable String doing(net.minecraft.world.entity.Entity e) {
 		Errand errand = ERRANDS.get(e.getUUID());
 		return errand == null ? null : errand.kind;
 	}

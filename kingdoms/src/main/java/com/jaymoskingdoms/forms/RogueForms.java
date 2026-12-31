@@ -7,7 +7,7 @@ import com.jaymoskingdoms.Parties;
 import com.jaymoskingdoms.Speech;
 import com.jaymoskingdoms.Temperaments;
 import com.jaymoskingdoms.Temperaments.Temperament;
-import com.jaymoskingdoms.Will;
+import com.jaymoskingdoms.fight.combat.Will;
 import com.jaymoskingdoms.forms.Forms.Family;
 import com.jaymoskingdoms.forms.Forms.Form;
 import com.jaymoskingdoms.forms.Forms.Kind;

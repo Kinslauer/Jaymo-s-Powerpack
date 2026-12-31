@@ -1,6 +1,9 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.fight.combat.CombatArts;
+import com.jaymoskingdoms.fight.combat.CritPower;
+import com.jaymoskingdoms.fight.stealth.HiddenBlade;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;

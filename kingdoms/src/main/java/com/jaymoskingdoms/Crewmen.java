@@ -1,6 +1,9 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.bosses.BossBars;
+import com.jaymoskingdoms.fight.pathing.ShutIn;
+import com.jaymoskingdoms.fight.tactics.MobAmmo;
+import com.jaymoskingdoms.fight.tactics.MobCombat;
 import com.jaymoskingdoms.money.Money;
 import com.jaymoskingdoms.sailing.Crew;
 import com.jaymoskingdoms.sailing.Deck;
@@ -179,7 +182,7 @@ public final class Crewmen {
 	}
 
 	/** (0.7.242) The tag that says which side's crew they are (a whaler's hand waits in port for her next voyage). */
-	static String sideTag(Crew.Side side) {
+	public static String sideTag(Crew.Side side) {
 		return TAG + "." + side.id();
 	}
 

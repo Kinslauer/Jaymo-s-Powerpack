@@ -159,7 +159,7 @@ public final class Rulers {
 	}
 
 	/** A ruler's role: a king, a lord. */
-	static boolean leaderRole(int role) {
+	public static boolean leaderRole(int role) {
 		return role == Folk.KING || role == Folk.LORD;
 	}
 
@@ -209,7 +209,7 @@ public final class Rulers {
 	}
 
 	/** What {@code mob} is fighting: a folk's target, an MCA guard's (their brain's), or null. */
-	static @Nullable LivingEntity target(Mob mob) {
+	public static @Nullable LivingEntity target(Mob mob) {
 		LivingEntity target = mob.getTarget();
 		if (target != null) {
 			return target;
@@ -704,7 +704,7 @@ public final class Rulers {
 	}
 
 	/** The guards (folk and villagers) of {@code f} in {@code box}. */
-	static int guards(ServerLevel level, Faction f, AABB box) {
+	public static int guards(ServerLevel level, Faction f, AABB box) {
 		return Workers.near(level, box, g -> g.isAlive() && g.factionId() == f.id() && g.role() == Folk.GUARD).size();
 	}
 }

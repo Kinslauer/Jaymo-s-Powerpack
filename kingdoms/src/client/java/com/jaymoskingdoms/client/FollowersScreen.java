@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.Followers;
-import com.jaymoskingdoms.Formations;
+import com.jaymoskingdoms.fight.tactics.Formations;
 import com.jaymoskingdoms.GolemOrders;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Ranks;

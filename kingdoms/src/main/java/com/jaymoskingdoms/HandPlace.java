@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.stealth.HiddenBlade;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.player.Player;
@@ -72,7 +73,7 @@ public final class HandPlace {
 	}
 
 	/** Takes what is on the hands off into the pack; false if it won't come off. */
-	static boolean clear(ServerPlayer player) {
+	public static boolean clear(ServerPlayer player) {
 		ItemStack was = get(player);
 		if (was.isEmpty()) {
 			return true;

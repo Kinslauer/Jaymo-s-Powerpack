@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.monsters.Monsters;
 import com.jaymoskingdoms.nether.FortressKnight;
 import com.jaymoskingdoms.night.undead.HeadlessRider;

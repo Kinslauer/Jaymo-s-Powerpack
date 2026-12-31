@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Arsenal;
 import com.jaymoskingdoms.forms.Schools;
 import java.util.ArrayList;
 import java.util.HashSet;

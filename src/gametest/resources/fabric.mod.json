@@ -132,6 +132,7 @@
 			"com.jaymospowers.power.web.BlackShellTests",
 			"com.jaymospowers.power.web.StarHostTests",
 			"com.jaymospowers.power.web.ShellTombTests",
+			"com.jaymospowers.power.web.ShellSpireTests",
 			"com.jaymospowers.power.web.ShellNetherTests",
 			"com.jaymospowers.power.web.ReefGiftTests",
 			"com.jaymospowers.power.web.ReefCrownTests",

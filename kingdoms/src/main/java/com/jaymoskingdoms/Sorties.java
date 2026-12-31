@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Comrades;
+import com.jaymoskingdoms.fight.tactics.Formations;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -89,7 +91,7 @@ public final class Sorties {
 	}
 
 	/** Whether {@code m} is under a band's order just now (so it isn't stuck, only keeping with the rest: {@link Detours}). */
-	static boolean ordered(Mob m) {
+	public static boolean ordered(Mob m) {
 		Order o = ORDERS.get(m.getUUID());
 		return o != null && m.level().getGameTime() <= o.until();
 	}

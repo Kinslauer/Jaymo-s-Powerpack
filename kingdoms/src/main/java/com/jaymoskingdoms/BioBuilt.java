@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.stealth.HiddenBlade;
 import com.jaymoskingdoms.night.undead.Thralls;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
@@ -75,7 +76,7 @@ public final class BioBuilt {
 	/** The most one blow drains. */
 	static final float DRAIN_MAX = 3.0F;
 	/** Absorbing: how far the foe may be, how long the hold takes (ticks), the share of its health they take back (at most), and food. */
-	static final double ABSORB_REACH = 4.5;
+	public static final double ABSORB_REACH = 4.5;
 	/** (0.7.313) The tail holds the foe this far off as it swallows it (blocks). */
 	static final double ABSORB_TOUCH = 1.8;
 	/** (0.7.313) Each form's size, a share added to their scale: (Andy) the third keeps the second's height. */
@@ -90,7 +91,7 @@ public final class BioBuilt {
 	public static final String PALETTE_TAG = "jaymoskingdoms_bio_palette_";
 	public static final int ABSORB_TICKS = 100;
 	static final int ABSORB_FOOD = 3;
-	static final float ABSORB_HEAL_SHARE = 0.5F, ABSORB_HEAL_MAX = 12.0F;
+	public static final float ABSORB_HEAL_SHARE = 0.5F, ABSORB_HEAL_MAX = 12.0F;
 	/** A foe with more max health than this can't be taken in (no dragons). */
 	static final float ABSORB_MAX_HEALTH = 150.0F;
 	/** A foe's worth: 1, and one more for every this much max health, at most {@link #WORTH_MAX}. */
@@ -333,7 +334,7 @@ public final class BioBuilt {
 	 * Whether {@code e} is in no state to get away: downed (lying or crawling), a leg broken or severed, or Crippled by a
 	 * hidden blade.
 	 */
-	static boolean helpless(LivingEntity e) {
+	public static boolean helpless(LivingEntity e) {
 		Set<String> tags = e.entityTags();
 		return Downed.isDowned(e) || tags.contains(CRIPPLED_TAG) || tags.contains(NO_LEFT_LEG_TAG) || tags.contains(NO_RIGHT_LEG_TAG)
 			|| HiddenBlade.crippled(e);

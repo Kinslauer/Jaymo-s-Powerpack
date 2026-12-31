@@ -32960,3 +32960,35 @@ them but the server.
 - There's something on the step in the morning that says who it was.
 - It's one of the ways a new character can wake up ("Brought in from the dark"). Characters already past it are untouched.
 - Built; not played.
+
+## 0.28.21 (2026-12-31): Kingdoms' fighting rules in folders of their own (#4596)
+
+- **Nothing changes in play.** 75 loose classes moved out of the first package, by subject (tools/kingdoms_subjects.txt): `fight/combat` (40), `fight/pathing` (23) and `fight/blasts` (12).
+- 363 classes, methods and fields that only neighbours could use are public now, since those neighbours are a folder away. Names Powers and Kitchen know them by follow.
+- Nine classes added since (the Reef King's nights, the Marlow steading, how talks end, two Bio-built ones) are on the subject list.
+- Built, not played.
+
+## 0.28.22 (2026-12-31): a new life starts with a blank map (#4594)
+
+- **When a new life begins**, everything the old one left on Ember's Atlas goes: its death markers, its other markers, the pins you made yourself, and the land it explored. Realm seats come back by themselves, and Distant Horizons' land fills in again. An op bringing an old character back starts the map over too.
+- **Skulls already on your map** are swept once, the first time you join after this.
+- **Death markers are never drawn in the world** any more. They stay in Ember's Atlas's marker list and on its maps until that life ends.
+- Classes: `LifeMarks` (server: tells the player's game which life they're on), `LifeMarksClient` and `EmbersLives` (client: the last life seen for each map is kept in `config/jaymoskingdoms/embersatlas-lives.properties`).
+- Built, not played: the wipe while you're in the game wasn't tried in a client.
+
+## 0.28.23 (2026-12-31): grave-gnawers keep out in the open (#4593)
+
+- **Underground** is now anywhere out of the sky's reach, at any height (it was only below y 40). Shade, the first few blocks of a cave's mouth and land under a sky island don't count (`CorpseEaters.underground`).
+- **Night patrols and packs** only come to you out under the sky, and are put in on open ground. Patrol legs end in the open.
+- **Caves**: a hive grown in one breeds bone-burrowers and anchors no patrols; blood spilt in one raises bone-burrowers or zombies, never gnawers.
+- **Chases**: a gnawer follows you about 16 blocks under rock, then turns back. One stuck deep underground or far past its hive's land for a minute and a half, with nobody to see, slinks off.
+- **Catacombs** keep theirs, and those never leave.
+- **No hive within 100 blocks**: it makes for the nearest kingdom or fiefdom and lurks round its edge in the dark, 8 to 100 blocks out from its land (the outer half by day). A hive's own pack still roams 200 blocks.
+- **Packs**: every gnawer keeps to its nearest leader now; about half of them never did. A leader in a catacomb doesn't draw in those outside.
+- Game tests: `GnawerGroundTests`. Not played; the lurking round a kingdom and a real stacked world aren't covered by a test.
+
+## 0.28.24 (2026-12-31): how Kingdoms' people fight and sneak, in folders of their own (#4600)
+
+- **Nothing changes in play.** 81 loose classes moved out of the first package, by subject (tools/kingdoms_subjects.txt): `fight/tactics` (53) and `fight/stealth` (28).
+- 476 classes, methods and fields that only neighbours could use are public now, since those neighbours are a folder away. Names Powers and Kitchen know them by follow.
+- Built, not played.

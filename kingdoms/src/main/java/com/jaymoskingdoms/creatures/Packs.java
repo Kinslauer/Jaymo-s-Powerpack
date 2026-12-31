@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.creatures;
 
 import com.jaymoskingdoms.Goblins;
-import com.jaymoskingdoms.UpperHand;
+import com.jaymoskingdoms.fight.combat.UpperHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 

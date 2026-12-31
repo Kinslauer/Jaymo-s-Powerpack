@@ -7,12 +7,12 @@ import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 /** Where a place in the world is on your screen, by the field of view the world is really drawn with (zoom, sprint and all). */
-final class OnScreen {
+public final class OnScreen {
 	private OnScreen() {
 	}
 
 	/** Where on the screen (gui pixels), or null when it's behind you. */
-	static float @Nullable [] at(final Camera camera, final Vec3 at, final int w, final int h) {
+	public static float @Nullable [] at(final Camera camera, final Vec3 at, final int w, final int h) {
 		final Vec3 way = at.subtract(camera.position());
 		final float ahead = dot(way, camera.forwardVector());
 		if (ahead < 0.05F) {
@@ -25,7 +25,7 @@ final class OnScreen {
 	}
 
 	/** The same, held {@code inset} pixels in from the edge for a place out of view (or behind you: on the side it's nearer to turning to). */
-	static float[] held(final Camera camera, final Vec3 at, final int w, final int h, final int inset) {
+	public static float[] held(final Camera camera, final Vec3 at, final int w, final int h, final int inset) {
 		final float[] seen = at(camera, at, w, h);
 		if (seen == null) {
 			final Vec3 way = at.subtract(camera.position());

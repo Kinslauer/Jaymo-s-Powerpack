@@ -1,13 +1,13 @@
 package com.jaymoskingdoms.mixin;
 
-import com.jaymoskingdoms.Blows;
-import com.jaymoskingdoms.CreedTactics;
-import com.jaymoskingdoms.MobCombat;
-import com.jaymoskingdoms.MobShields;
-import com.jaymoskingdoms.NpcDodge;
+import com.jaymoskingdoms.fight.tactics.Blows;
+import com.jaymoskingdoms.fight.tactics.CreedTactics;
+import com.jaymoskingdoms.fight.tactics.MobCombat;
+import com.jaymoskingdoms.fight.tactics.MobShields;
+import com.jaymoskingdoms.fight.tactics.NpcDodge;
 import com.jaymoskingdoms.PowersCompat;
-import com.jaymoskingdoms.ShieldSense;
-import com.jaymoskingdoms.Turns;
+import com.jaymoskingdoms.fight.tactics.ShieldSense;
+import com.jaymoskingdoms.fight.tactics.Turns;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;

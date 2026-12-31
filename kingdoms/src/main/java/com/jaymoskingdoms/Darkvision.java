@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.UpperHand;
 import com.jaymoskingdoms.world.hunters.Mutagens;
 import java.util.EnumSet;
 import java.util.Set;

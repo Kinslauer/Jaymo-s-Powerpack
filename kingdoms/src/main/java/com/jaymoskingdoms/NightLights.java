@@ -1,5 +1,8 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.UpperHand;
+import com.jaymoskingdoms.fight.stealth.Senses;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.night.vampires.Vampires;
 import com.jaymoskingdoms.night.werewolves.Lycans;
 import com.mojang.serialization.Codec;
@@ -92,7 +95,7 @@ import org.jspecify.annotations.Nullable;
 public final class NightLights {
 	// ---- sight ----
 	/** At this much light (0-15) or more where someone stands, an NPC sees them as by day. */
-	static final int CLEAR = 7;
+	public static final int CLEAR = 7;
 	/** Below it, an NPC makes someone out within this many blocks, and this many more for each level of light. */
 	static final double DARK_NEAR = 3.5, PER_LIGHT = 2.5;
 	/**
@@ -182,7 +185,7 @@ public final class NightLights {
 	// ---- seeing -----------------------------------------------------------------------------------------------------------
 
 	/** One of the world's people, who see as people do: a villager, a settlement's or camp's folk, an outlaw. */
-	static boolean npc(Entity e) {
+	public static boolean npc(Entity e) {
 		return e instanceof Villager || e instanceof Folk || e instanceof Mob && Outlaws.is(e);
 	}
 
@@ -212,7 +215,7 @@ public final class NightLights {
 	 * The light {@code looker} sees {@code target} by, {@code d} blocks off (0 to 15): where they stand (the night sky's by
 	 * the moon), what they carry, and what the looker carries, fading a level a block.
 	 */
-	static int light(ServerLevel level, LivingEntity looker, Entity target, double d) {
+	public static int light(ServerLevel level, LivingEntity looker, Entity target, double d) {
 		if (target.isOnFire() || target.isCurrentlyGlowing()) {
 			return 15;
 		}
@@ -224,7 +227,7 @@ public final class NightLights {
 	}
 
 	/** The light at {@code pos}: its block light, and its sky light dimmed for the hour and, at night, by the moon. */
-	static int ambient(ServerLevel level, BlockPos pos) {
+	public static int ambient(ServerLevel level, BlockPos pos) {
 		int block = level.getBrightness(LightLayer.BLOCK, pos);
 		int sky = Math.max(0, level.getBrightness(LightLayer.SKY, pos) - level.getSkyDarken());
 		if (sky > 0 && level.dimension() == Level.OVERWORLD && level.isDarkOutside()) {
@@ -266,7 +269,7 @@ public final class NightLights {
 		return light >= HELD_MIN ? light : 0;
 	}
 
-	static boolean isLight(ItemStack stack) {
+	public static boolean isLight(ItemStack stack) {
 		// a flashlight counts switched off too: whoever carries one (the future's survivors and troopers) switches it themselves
 		return given(stack) > 0 || flashlight(stack);
 	}
@@ -393,7 +396,7 @@ public final class NightLights {
 	 * (GuardWatch) A guard going to look into something in the dark lights up first: a light in hand now, the quickest way
 	 * (the one he kept, one in his pocket, else the watch's issue from the stores, else a torch). Nothing if he has one in hand.
 	 */
-	static void lightUp(ServerLevel level, PathfinderMob mob) {
+	public static void lightUp(ServerLevel level, PathfinderMob mob) {
 		if (seesInDark(mob) || mob.getAttached(CARRYING) != null || isLight(mob.getMainHandItem()) || isLight(mob.getOffhandItem())) {
 			return;
 		}

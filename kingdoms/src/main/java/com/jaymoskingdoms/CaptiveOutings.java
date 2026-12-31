@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.forms.Lasso;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -73,7 +74,7 @@ import org.jspecify.annotations.Nullable;
  * Their guard downed or killed, the rope drops and they're free. The outing is saved on the player ({@link #OUT}); after a
  * restart they're walked back to the stake.
  */
-final class CaptiveOutings {
+public final class CaptiveOutings {
 	/** The kinds of outing. */
 	static final String FIRE = "fire", WATER = "water", WOOD = "wood";
 	/** How much chain a captive on the lead has from the guard's feet (blocks), and at the work. */
@@ -207,7 +208,7 @@ final class CaptiveOutings {
 	}
 
 	/** {@code m} has a captive out on a rope: nobody calls him elsewhere. */
-	static boolean busy(Mob m) {
+	public static boolean busy(Mob m) {
 		return GUARDS.contains(m);
 	}
 

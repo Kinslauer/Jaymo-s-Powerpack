@@ -1,5 +1,8 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.BandLeaders;
+import com.jaymoskingdoms.fight.tactics.Callouts;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
@@ -65,7 +68,7 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  * Only while a player is near enough to see it ({@link #WATCHED}).
  */
-final class Hunters {
+public final class Hunters {
 	/** Outings are looked at this often (ticks); a new one is thought about this often (ticks). */
 	static final int EVERY = 5, CONSIDER = 200;
 	/** A camp or town with a player this near sends them out (blocks); a camp's band is everyone of it this near its centre (blocks). */
@@ -197,7 +200,7 @@ final class Hunters {
 	}
 
 	/** {@code m} is out hunting or gathering. */
-	static boolean busy(Mob m) {
+	public static boolean busy(Mob m) {
 		return BY_WHO.containsKey(m);
 	}
 

@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.pathing.Courses;
+import com.jaymoskingdoms.fight.pathing.Grounded;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -44,7 +46,7 @@ import org.jspecify.annotations.Nullable;
  * Each piece goes on flat open ground with clear ground all round it, off the paths where it can. It's done once to a town
  * ({@link #DONE}): benches somebody takes away afterwards aren't put back.
  */
-final class SquareSeats {
+public final class SquareSeats {
 	// ---- tuning ----
 	/** The builder's think, and how often a town's square is looked at for want of seats (ticks). */
 	static final int EVERY = 10, LOOK_EVERY = 200;
@@ -104,7 +106,7 @@ final class SquareSeats {
 	}
 
 	/** {@code e} is a builder setting out the square's seats. */
-	static boolean busy(Entity e) {
+	public static boolean busy(Entity e) {
 		for (Job j : JOBS.values()) {
 			if (j.builder.mob() == e) {
 				return true;

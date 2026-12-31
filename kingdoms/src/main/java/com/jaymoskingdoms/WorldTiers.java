@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.bosses.BossBars;
 import com.jaymoskingdoms.bosses.Knowledge;
+import com.jaymoskingdoms.fight.combat.Toughness;
 import com.jaymoskingdoms.journal.RungJournal;
 import com.jaymoskingdoms.monsters.MonsterGear;
 import com.jaymoskingdoms.night.undead.Thralls;

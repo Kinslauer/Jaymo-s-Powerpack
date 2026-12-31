@@ -1,5 +1,8 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Callouts;
+import com.jaymoskingdoms.fight.tactics.Comrades;
+import com.jaymoskingdoms.fight.tactics.FoeLore;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -179,7 +182,7 @@ public final class Specialties {
 		return Specialty.byKey(e.getAttached(SPECIALTY));
 	}
 
-	static boolean is(Entity e, Specialty s) {
+	public static boolean is(Entity e, Specialty s) {
 		return of(e) == s;
 	}
 
@@ -317,7 +320,7 @@ public final class Specialties {
 	}
 
 	/** (Comrades) a companion called whom it's taking: a foe tongue-speaker near who understood warns that mate. */
-	static void overheard(ServerLevel level, Mob caller, LivingEntity foe) {
+	public static void overheard(ServerLevel level, Mob caller, LivingEntity foe) {
 		if (!(foe instanceof Mob mate) || !Comrades.side(caller).startsWith("p:")) {
 			return;
 		}
@@ -375,7 +378,7 @@ public final class Specialties {
 	}
 
 	/** A band member's specialty, rolled once when he first fights or a player comes near him ({@link Parleys}). */
-	static void roll(Mob m) {
+	public static void roll(Mob m) {
 		if (m.hasAttached(SPECIALTY) || !FoeLore.keeps(Comrades.side(m)) || settled(m)) {
 			return;
 		}
@@ -394,7 +397,7 @@ public final class Specialties {
 	 * specialty and never take up a player's trail (Andy, 2026-12-07, clip "WHY AGGRO": a village's own folk kept after him
 	 * through the village, "You thought you'd lost me?", long after the fight, and its guards joined in each time).
 	 */
-	static boolean settled(Mob m) {
+	public static boolean settled(Mob m) {
 		String side = Comrades.side(m);
 		if (!side.startsWith("f:")) {
 			return "town".equals(side);

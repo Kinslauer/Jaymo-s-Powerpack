@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.google.gson.JsonObject;
+import com.jaymoskingdoms.fight.combat.Nets;
 import com.jaymoskingdoms.forms.Lasso;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;

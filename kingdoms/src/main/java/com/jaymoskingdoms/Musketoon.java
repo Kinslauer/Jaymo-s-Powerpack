@@ -1,5 +1,9 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.Deafened;
+import com.jaymoskingdoms.fight.tactics.MobAmmo;
+import com.jaymoskingdoms.fight.tactics.MobCombat;
+import com.jaymoskingdoms.fight.tactics.Sidearms;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -99,7 +103,7 @@ public final class Musketoon {
 	}
 
 	/** A musketoon: Kingdoms' own, or the TaCZ one. */
-	static boolean is(ItemStack stack) {
+	public static boolean is(ItemStack stack) {
 		return ITEM != null && stack.is(ITEM) || TaczGuns.is(stack, TACZ);
 	}
 
@@ -202,7 +206,7 @@ public final class Musketoon {
 	}
 
 	/** Whether {@code mob} carries one. */
-	static boolean holds(LivingEntity mob) {
+	public static boolean holds(LivingEntity mob) {
 		// (or slung at the belt while the sidearm is out: Sidearms)
 		return is(mob.getMainHandItem()) || is(Sidearms.belt(mob));
 	}

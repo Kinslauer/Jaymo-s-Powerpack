@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
 import com.jaymoskingdoms.bosses.Legendary;
+import com.jaymoskingdoms.fight.combat.CombatArts;
 import com.jaymoskingdoms.mixin.jobs.HunterDrawAccessor;
 import com.jaymoskingdoms.night.vampires.NightGifts;
 import java.util.ArrayList;

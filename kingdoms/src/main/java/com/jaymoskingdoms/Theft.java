@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.stealth.ChestNoise;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -206,7 +208,7 @@ public final class Theft {
 		GRAFFITI(Weight.LIGHT, "vandal");
 
 		final Weight weight;
-		final String cry;
+		public final String cry;
 
 		Crime(Weight weight, String cry) {
 			this.weight = weight;
@@ -773,7 +775,7 @@ public final class Theft {
 	// ---- witnesses and consequences -----------------------------------------------------------------------------
 
 	/** The faction's crime witnesses: those fond enough of the player look away. Only for crime paths. */
-	static List<LivingEntity> crimeWitnesses(ServerLevel level, Faction f, ServerPlayer player) {
+	public static List<LivingEntity> crimeWitnesses(ServerLevel level, Faction f, ServerPlayer player) {
 		List<LivingEntity> out = witnesses(level, f, player);
 		out.removeIf(e -> e instanceof Villager v && Bearings.shields(v, player));
 		if (out.isEmpty() && !Blessings.unseen(player)) {

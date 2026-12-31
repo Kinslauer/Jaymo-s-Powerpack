@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.stealth.Senses;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
 import java.util.List;

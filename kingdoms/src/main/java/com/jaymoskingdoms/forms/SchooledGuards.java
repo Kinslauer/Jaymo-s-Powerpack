@@ -225,7 +225,7 @@ public final class SchooledGuards {
 
 	/** (pick m4) Whether {@code mob} is a fighting person from trained up: it uses its weapon family's forms, school or none. */
 	static boolean trained(Mob mob) {
-		return com.jaymoskingdoms.FightStances.person(mob) && com.jaymoskingdoms.FightSkill.atLeast(mob, com.jaymoskingdoms.FightSkill.TRAINED);
+		return com.jaymoskingdoms.fight.tactics.FightStances.person(mob) && com.jaymoskingdoms.fight.tactics.FightSkill.atLeast(mob, com.jaymoskingdoms.fight.tactics.FightSkill.TRAINED);
 	}
 
 	/** The narrowest families first: a dagger is a knife before a blade, a flanged mace blunt. */

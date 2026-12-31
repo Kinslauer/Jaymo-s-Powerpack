@@ -90,7 +90,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		// (0.7.329) the second batch of Blockbench Workshop creatures
 		com.jaymoskingdoms.client.beasts.BeastsClient.register();
 		EntityRenderers.register(com.jaymoskingdoms.world.woodland.FallingTree.TYPE, FallingTreeRenderer::new);
-		EntityRenderers.register(com.jaymoskingdoms.ThrownBlock.TYPE, ThrownBlockRenderer::new);
+		EntityRenderers.register(com.jaymoskingdoms.fight.blasts.ThrownBlock.TYPE, ThrownBlockRenderer::new);
 		// 0.7.7: ships under sail, and the client's part in sailing
 		EntityRenderers.register(com.jaymoskingdoms.sailing.Ship.TYPE, ShipRenderer::new);
 		EntityRenderers.register(com.jaymoskingdoms.sailing.ShipShot.TYPE, context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 1.2F, false));
@@ -328,6 +328,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		QuickOrderKeys.register();
 		// (medieval picks) who holds what, on Xaero's Minimap when it's loaded
 		XaeroRealms.register();
+		// a new life starts with a blank Ember's Atlas map, and death markers stay out of the world
+		LifeMarksClient.register();
 		TableTalkScreen.register();
 		LoanScreen.register();
 		ClassKeys.register();

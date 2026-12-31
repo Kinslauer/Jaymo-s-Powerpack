@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.MobAmmo;
+import com.jaymoskingdoms.fight.tactics.Rearm;
 import com.jaymoskingdoms.night.undead.BoneBodies.Body;
 import com.jaymoskingdoms.night.undead.BoneBodies;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;

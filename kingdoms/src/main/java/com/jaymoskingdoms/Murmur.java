@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Callouts;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -172,7 +174,7 @@ public final class Murmur {
 	}
 
 	/** (QuickOrders) a grown case ignores the order: true if it did (it says so, its way). */
-	static boolean ignores(Villager v, ServerPlayer player) {
+	public static boolean ignores(Villager v, ServerPlayer player) {
 		if (stageAge(v) < STAGE_TWO || v.getRandom().nextFloat() >= IGNORE) {
 			return false;
 		}

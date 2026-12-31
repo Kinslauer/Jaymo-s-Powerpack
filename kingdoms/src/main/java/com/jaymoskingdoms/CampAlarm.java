@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.stealth.StealthTiers;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -288,12 +290,12 @@ public final class CampAlarm {
 	}
 
 	/** The camp {@code e} belongs to, if it's one that sounds the horn; else null. */
-	static @Nullable Faction camp(LivingEntity e) {
+	public static @Nullable Faction camp(LivingEntity e) {
 		return e.level().getServer() == null ? null : campOf(e.level().getServer(), e);
 	}
 
 	/** Whether {@code e} is on {@code camp}'s ground (within {@link #area} of its fire). */
-	static boolean onGround(MinecraftServer server, Faction camp, LivingEntity e) {
+	public static boolean onGround(MinecraftServer server, Faction camp, LivingEntity e) {
 		return flat(e.position(), fire(server, camp)) <= area(server, camp);
 	}
 

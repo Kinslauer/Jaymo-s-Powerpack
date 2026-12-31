@@ -248,7 +248,7 @@ public final class Couriers {
 	}
 
 	/** {@code v} is out on an errand. */
-	static boolean carrying(Villager v) {
+	public static boolean carrying(Villager v) {
 		return BUSY.contains(v.getUUID());
 	}
 

@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.ShieldBearers;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;

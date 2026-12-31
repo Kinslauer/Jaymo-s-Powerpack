@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.champions;
 
 import com.jaymoskingdoms.CaptainWays;
-import com.jaymoskingdoms.MobAmmo;
+import com.jaymoskingdoms.fight.tactics.MobAmmo;
 import com.jaymoskingdoms.Patron;
 import com.jaymoskingdoms.PatronChampion;
 import com.jaymoskingdoms.PatronChampions;

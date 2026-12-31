@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.google.common.collect.ImmutableSet;
+import com.jaymoskingdoms.fight.pathing.Courses;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.HashMap;
 import java.util.List;
@@ -138,7 +139,7 @@ public final class Bakers {
 	}
 
 	/** {@code v} is about the baking just now (its walk is its own). */
-	static boolean busy(Villager v) {
+	public static boolean busy(Villager v) {
 		Job job = JOBS.get(v.getUUID());
 		return job != null && job.phase != Phase.IDLE;
 	}

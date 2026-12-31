@@ -11,7 +11,7 @@ import com.jaymoskingdoms.Loaded;
 import com.jaymoskingdoms.Professions;
 import com.jaymoskingdoms.Routines;
 import com.jaymoskingdoms.Royals;
-import com.jaymoskingdoms.ShutIn;
+import com.jaymoskingdoms.fight.pathing.ShutIn;
 import com.jaymoskingdoms.WorkScenes;
 import com.jaymoskingdoms.Works;
 import java.util.HashMap;

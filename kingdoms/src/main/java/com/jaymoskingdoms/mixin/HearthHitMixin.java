@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin;
 
-import com.jaymoskingdoms.Toughness;
+import com.jaymoskingdoms.fight.combat.Toughness;
 import com.jaymoskingdoms.WorldTiers;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;

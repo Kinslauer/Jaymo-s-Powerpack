@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Arsenal;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.core.component.DataComponents;

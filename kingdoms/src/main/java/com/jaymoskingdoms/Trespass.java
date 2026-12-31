@@ -33,7 +33,7 @@ import org.jspecify.annotations.Nullable;
  * called. It builds faster at night and slower if you sneak; it fades once you're out of sight or out of the house.
  * Their friends (MCA hearts {@link #FRIEND_HEARTS}), family and anyone of rank in the realm are welcome.
  */
-final class Trespass {
+public final class Trespass {
 	/** How often it's checked (ticks); how far they see you from, and how near their bed counts as in their house. */
 	static final int EVERY = 20;
 	static final double SEE_RANGE = 12.0, HOUSE_RANGE = 6.0, HOUSE_HEIGHT = 4.0;
@@ -44,7 +44,7 @@ final class Trespass {
 	/** Hearts it costs with them when they ask what you're doing, and when they call it trespass. */
 	static final int WARN_HEARTS = -2, OUT_HEARTS = -5;
 	/** Friends: MCA hearts with them this high, or reputation with the realm. */
-	static final int FRIEND_HEARTS = 40, FRIEND_REP = 300;
+	public static final int FRIEND_HEARTS = 40, FRIEND_REP = 300;
 	/** Lines per stage (lang {@code talk.jaymoskingdoms.trespass.<stage>.N}). */
 	static final int LINES = 3;
 	static final double SPEECH_RANGE = 16.0;
@@ -93,12 +93,12 @@ final class Trespass {
 
 	/** {@code mob} is keeping an eye on someone in their house (other work leaves them be). */
 	/** (Andy's stealth pick h1) {@code player} has been seen in someone's house where they aren't welcome, and is watched. */
-	static boolean trespassing(ServerPlayer player) {
+	public static boolean trespassing(ServerPlayer player) {
 		Watch w = WATCHES.get(player.getUUID());
 		return w != null && w.stage > 0;
 	}
 
-	static boolean watching(Entity mob) {
+	public static boolean watching(Entity mob) {
 		for (Watch w : WATCHES.values()) {
 			if (w.owner == mob && w.stage > 0) {
 				return true;

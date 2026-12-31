@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.world.hunters;
 
 import com.jaymoskingdoms.Crumbs;
-import com.jaymoskingdoms.DamageKinds;
+import com.jaymoskingdoms.fight.combat.DamageKinds;
 import com.jaymoskingdoms.Folk;
 import com.jaymoskingdoms.Goblins;
 import com.jaymoskingdoms.JaymosKingdoms;

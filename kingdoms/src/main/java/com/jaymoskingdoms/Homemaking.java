@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.pathing.ShutIn;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;

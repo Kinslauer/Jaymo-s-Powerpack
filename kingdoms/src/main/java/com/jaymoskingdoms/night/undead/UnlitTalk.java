@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.night.undead;
 
-import com.jaymoskingdoms.Comrades;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.DeadBodies;
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.Hails;

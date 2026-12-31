@@ -1,5 +1,9 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Callouts;
+import com.jaymoskingdoms.fight.tactics.Comrades;
+import com.jaymoskingdoms.fight.tactics.FoeLore;
+import com.jaymoskingdoms.fight.tactics.Parleys;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -177,7 +181,7 @@ public final class Masterless {
 	// ---- what other systems ask --------------------------------------------------------------------------------------
 
 	/** (Comrades.side) a bandit leader's band, or null. */
-	static @Nullable String side(Entity e) {
+	public static @Nullable String side(Entity e) {
 		Lost lost = e.getAttached(LOST);
 		if (lost != null && lost.bandit()) {
 			return "lost:" + e.getUUID();

@@ -1,5 +1,11 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.Dread;
+import com.jaymoskingdoms.fight.tactics.Blows;
+import com.jaymoskingdoms.fight.tactics.Comrades;
+import com.jaymoskingdoms.fight.tactics.FighterPosture;
+import com.jaymoskingdoms.fight.tactics.Grapples;
+import com.jaymoskingdoms.fight.tactics.MobCombat;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -165,7 +171,7 @@ public final class FightToSafety {
 	 * One look at {@code m} (every few ticks), running in fright ({@link Dread}): true while it's fighting its way out, set on
 	 * the foe so its own fight goals strike (its run waits meanwhile).
 	 */
-	static boolean mobStep(ServerLevel level, PathfinderMob m) {
+	public static boolean mobStep(ServerLevel level, PathfinderMob m) {
 		if (m instanceof Villager) {
 			// (a villager turns in its own step, brainStep)
 			return TURNED.containsKey(m);
@@ -193,7 +199,7 @@ public final class FightToSafety {
 	}
 
 	/** {@code m}'s run (from {@link Dread}) is over. */
-	static void ranOut(Mob m) {
+	public static void ranOut(Mob m) {
 		RAN_SINCE.remove(m);
 		if (TURNED.remove(m) != null) {
 			m.getNavigation().stop();
@@ -206,7 +212,7 @@ public final class FightToSafety {
 	 * (f1) {@code m}, falling back from a fight toward {@code to}, is pressed: the foe on it now, if it's caught or its way is
 	 * shut ({@link BreakOff} then has it fight on); else null.
 	 */
-	static @Nullable LivingEntity pressed(Mob m, int since, @Nullable BlockPos to) {
+	public static @Nullable LivingEntity pressed(Mob m, int since, @Nullable BlockPos to) {
 		return able(m) ? presser(m, since, to) : null;
 	}
 
@@ -388,7 +394,7 @@ public final class FightToSafety {
 	}
 
 	/** (w3) One short line as it turns, at most once a fight. */
-	static void say(ServerLevel level, Mob m) {
+	public static void say(ServerLevel level, Mob m) {
 		long now = level.getGameTime();
 		Long said = SAID.get(m);
 		if (said != null && now - said < SAY_GAP) {

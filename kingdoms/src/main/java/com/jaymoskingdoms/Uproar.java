@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.stealth.Footsteps;
+import com.jaymoskingdoms.fight.stealth.Hearing;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -66,7 +68,7 @@ public final class Uproar {
 	}
 
 	/** A gun went off at {@code at} ({@code suppressed}: a TaCZ gun with a suppressor). */
-	static void shot(ServerLevel level, Vec3 at, boolean suppressed, @Nullable Entity shooter) {
+	public static void shot(ServerLevel level, Vec3 at, boolean suppressed, @Nullable Entity shooter) {
 		loud(level, at, suppressed ? SHOT_SUPPRESSED : SHOT, shooter);
 	}
 

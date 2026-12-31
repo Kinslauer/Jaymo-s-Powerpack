@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.Deafened;
 import com.jaymoskingdoms.sailing.Bombardment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;

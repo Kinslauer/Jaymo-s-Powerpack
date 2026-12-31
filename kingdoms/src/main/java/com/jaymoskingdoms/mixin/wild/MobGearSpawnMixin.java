@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin.wild;
 
-import com.jaymoskingdoms.MobGearTables;
+import com.jaymoskingdoms.fight.tactics.MobGearTables;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Mob;

@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.google.common.collect.ImmutableSet;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.HashMap;
 import java.util.Iterator;

@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.equestrian.Breed;
 import com.jaymoskingdoms.equestrian.Equestrian;
+import com.jaymoskingdoms.fight.pathing.Courses;
 import com.jaymoskingdoms.money.Money;
 import java.util.HashMap;
 import java.util.List;
@@ -53,7 +54,7 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  * (s1) A working horse snorts and stamps now and then over the rumble of the stone.
  */
-final class MillHorses {
+public final class MillHorses {
 	static final int EVERY = 20;
 	/** The town horse's tags: it's the mill's, and whose. */
 	static final String TAG = "jaymoskingdoms.mill_horse", OF = "jaymoskingdoms.mill_horse_of.";
@@ -122,7 +123,7 @@ final class MillHorses {
 	}
 
 	/** {@code e} is leading the town's horse to or from the mill. */
-	static boolean leading(Entity e) {
+	public static boolean leading(Entity e) {
 		return LEADING.containsKey(e.getUUID());
 	}
 

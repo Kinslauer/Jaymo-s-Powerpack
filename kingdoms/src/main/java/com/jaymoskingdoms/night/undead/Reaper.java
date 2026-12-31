@@ -3,7 +3,7 @@ package com.jaymoskingdoms.night.undead;
 import com.jaymoskingdoms.Casters;
 import com.jaymoskingdoms.Classes.PlayerClass;
 import com.jaymoskingdoms.Classes;
-import com.jaymoskingdoms.DamageKinds;
+import com.jaymoskingdoms.fight.combat.DamageKinds;
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.Enlisted;
 import com.jaymoskingdoms.ForbiddenArts;

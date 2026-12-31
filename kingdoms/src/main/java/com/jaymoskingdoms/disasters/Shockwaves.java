@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
  * eruption, a cannon shell's or mortar's burst and the biggest explosions ({@link #BIG_BLAST}) send a ring out across the
  * land at {@link #SPEED} blocks a tick, which everyone near sees roll out over the ground ({@code ShockwavesClient}). It
  * goes over hills and round corners (it isn't a line of sight): when it reaches you, a white flash and a jolt, and your
- * ears ring ({@link com.jaymoskingdoms.Deafened}, the blasts' own hush), and you're shoved away from it. All of it the
+ * ears ring ({@link com.jaymoskingdoms.fight.combat.Deafened}, the blasts' own hush), and you're shoved away from it. All of it the
  * stronger the nearer the blast and the bigger it was, and much weaker indoors ({@link #INDOORS}).
  */
 public final class Shockwaves {
@@ -136,7 +136,7 @@ public final class Shockwaves {
 				share *= INDOORS;
 			}
 			if (share >= RINGS_FROM) {
-				com.jaymoskingdoms.Deafened.ring(p, Math.round(RING_LEAST + RING_MORE * share));
+				com.jaymoskingdoms.fight.combat.Deafened.ring(p, Math.round(RING_LEAST + RING_MORE * share));
 			}
 			Vec3 away = p.position().subtract(w.at()).multiply(1.0, 0.0, 1.0);
 			if (away.lengthSqr() > 1.0E-4 && !(p.isCreative() && p.getAbilities().flying)) {

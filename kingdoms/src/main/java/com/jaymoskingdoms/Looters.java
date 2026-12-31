@@ -254,7 +254,7 @@ public final class Looters {
 		});
 	}
 
-	static boolean is(Entity e) {
+	public static boolean is(Entity e) {
 		// ((0.7.295) a folk or a villager)
 		return e instanceof Worker w && w.role() == LOOTER;
 	}
@@ -270,7 +270,7 @@ public final class Looters {
 	}
 
 	/** {@code mob} is out robbing the dead. */
-	static boolean busy(Entity mob) {
+	public static boolean busy(Entity mob) {
 		return PLOTS.containsKey(mob.getUUID());
 	}
 

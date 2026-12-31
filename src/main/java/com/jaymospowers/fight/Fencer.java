@@ -89,7 +89,7 @@ final class Fencer {
 			mind.step = testStep;
 		} else if (mob.tickCount - mind.judged >= JUDGE_EVERY) {
 			mind.judged = mob.tickCount;
-			int step = (int) KingdomsCompat.call("FightSkill", "step", new Class<?>[] {Entity.class}, -1, mob);
+			int step = (int) KingdomsCompat.call("fight.tactics.FightSkill", "step", new Class<?>[] {Entity.class}, -1, mob);
 			mind.step = step >= 0 ? Math.min(step, READ.length - 1) : mob instanceof Vindicator ? TRAINED : GREEN;
 		}
 		return mind;

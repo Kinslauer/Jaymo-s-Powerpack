@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.Disciplines;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -429,7 +430,7 @@ public final class Classes {
 	}
 
 	/** Puts {@code player}'s class on them as they stand (their attributes). */
-	static void refresh(ServerPlayer player) {
+	public static void refresh(ServerPlayer player) {
 		ClassPerks.attributes(player);
 		// (0.7.57) a class gives a free point in its favoured attribute
 		Stats.attributes(player);
