@@ -5047,6 +5047,8 @@ public final class LifeStory {
 		Captains.forgetPlayer(player.level().getServer(), player);
 		// our own villagers and folk forget them too: whatever they remembered, suspected or swore against the old life
 		Recollections.bornAnew(player);
+		// and their map: the old life's markers and the land it explored go (once the new life is counted, so it has its own id)
+		LifeMarks.lifeChanged(player);
 		// and their animals: tamed beasts go wild, their horses are no one's and trust them no more
 		ForgottenLives.bornAnew(player);
 		McaCompat.newDestiny(player);

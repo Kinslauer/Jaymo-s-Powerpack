@@ -328,6 +328,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		QuickOrderKeys.register();
 		// (medieval picks) who holds what, on Xaero's Minimap when it's loaded
 		XaeroRealms.register();
+		// a new life starts with a blank Ember's Atlas map, and death markers stay out of the world
+		LifeMarksClient.register();
 		TableTalkScreen.register();
 		LoanScreen.register();
 		ClassKeys.register();
