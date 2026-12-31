@@ -125,6 +125,9 @@ public final class Taken {
 			}
 		});
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			if (server.getTickCount() % 40 == 0) {
+				ShellNest.tidy(server.overworld());
+			}
 			for (Mob mob : new ArrayList<>(THEM)) {
 				if (mob.isRemoved() || !(mob.level() instanceof ServerLevel level)) {
 					THEM.remove(mob);
@@ -155,6 +158,7 @@ public final class Taken {
 	public static void free(ServerLevel level, Mob mob, @Nullable ServerPlayer by) {
 		int where = mob.getAttachedOrElse(TAKEN, HOME);
 		mob.removeAttached(TAKEN);
+		ShellNest.out(level, mob);
 		if (Downed.isDowned(mob)) {
 			Downed.undo(level, mob);
 		}
@@ -207,6 +211,27 @@ public final class Taken {
 	/** What share of his health the ones who've been freed have taken off him. */
 	static double weakens(net.minecraft.server.MinecraftServer server) {
 		return Math.min(ALL, EACH * server.overworld().getAttachedOrElse(LOOSED, 0));
+	}
+
+	/** The nearest one of his own world's people or animals he still has, within {@code range} of {@code at}; those in cocoons first. */
+	static @Nullable Mob nearest(ServerLevel level, Vec3 at, double range) {
+		Mob best = null;
+		double near = Double.MAX_VALUE;
+		for (Mob mob : THEM) {
+			if (mob.level() != level || !mob.isAlive() || mob.isRemoved() || mob.getAttachedOrElse(TAKEN, LOST) != HOME) {
+				continue;
+			}
+			double d = mob.position().distanceTo(at);
+			if (d > range) {
+				continue;
+			}
+			d += mob.hasAttached(ShellNest.HELD) ? 0.0 : range;
+			if (d < near) {
+				best = mob;
+				near = d;
+			}
+		}
+		return best;
 	}
 
 	/** A bell has been rung at {@code at}: the nearest of them are free of him. */
@@ -280,6 +305,9 @@ public final class Taken {
 			} else {
 				THEM.remove(mob);
 			}
+			return;
+		}
+		if (ShellNest.holds(level, mob)) {
 			return;
 		}
 		if (LATE.remove(mob)) {

@@ -23,3 +23,4 @@ His note on the star's host: "this can give a non solmeri their power and gravit
 5. **Pull your symbiote back** (`KingTug`): after he tears it off you it hangs between you; blows and backing away pull it your way.
 6. **Wake the Living Blade** (`LivingBlade#drinks`, `#cut`): held up, it drinks down to half a heart; awake, a blow held to the full (`fight/Hold#FULLY`) throws a cut.
 7. **Ride a drake into a wall** (`DrakeReins`, `ReefDrake#REINED`): a web slinger landing on its back steers it. Lightning, four shocks close together, locks its wings.
+8. **The nest, the capsule and the hound** (`ShellNest`, `ReefCocoon`, `WhiteCapsule`, `PaleHound`): a mound of living black with townsfolk in cocoons; a capsule drawn off the white lets anybody through it for a minute; a ghost of a dog leads whoever has saved somebody to who's still held. Op tests: `/blackshell thing nest`, `/blackshell hound`, `/give @s jaymospowers:white_capsule`.

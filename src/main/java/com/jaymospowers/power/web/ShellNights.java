@@ -178,6 +178,15 @@ public final class ShellNights {
 		return home.getOverworldClockTime();
 	}
 
+	/** Whose hound has come tonight, by the day it came. */
+	private static final java.util.Map<java.util.UUID, Long> HOUNDS = new java.util.HashMap<>();
+
+	/** Whether it's his time of the night. */
+	static boolean dark(ServerLevel home) {
+		int hour = (int) Math.floorMod(clock(home), 24_000L);
+		return raid != null || hour >= FALLS && hour < DAWN;
+	}
+
 	private static void tick(MinecraftServer server) {
 		if (!BlackShell.here(server)) {
 			return;
@@ -188,6 +197,14 @@ public final class ShellNights {
 		ShellHoles.tick(home);
 		ShellShadow.marks(home);
 		ShellThings.tick(home, raid != null || hour >= FALLS && hour < DAWN);
+		if (server.getTickCount() % 300 == 0 && dark(home)) {
+			for (ServerPlayer player : home.players()) {
+				if (HOUNDS.getOrDefault(player.getUUID(), -1L) != day && PaleHound.wanted(home, player)) {
+					HOUNDS.put(player.getUUID(), day);
+					PaleHound.comes(home, player);
+				}
+			}
+		}
 		if (raid != null) {
 			run(home, raid, hour);
 			return;

@@ -56,6 +56,13 @@ final class ShellCommand {
 					return ShellThings.start(player.level(), which, player) ? say(c.getSource(), "Begun: " + which + ". It's over by itself, or in five minutes.")
 						: fail(c.getSource(), "There's no place for that here, or no such thing: " + String.join(", ", ShellThings.ids()));
 				})))
+			.then(Commands.literal("hound").executes(c -> {
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				if (!BlackShell.here(c.getSource().getServer()) || player.level() != c.getSource().getServer().overworld() || !ShellNights.dark(player.level())) {
+					return fail(c.getSource(), "It has to be night, on the Overworld, with the black here.");
+				}
+				return PaleHound.comes(player.level(), player) != null ? say(c.getSource(), "It's beside you. It leads you to whoever's held (/blackshell thing nest).") : fail(c.getSource(), "It couldn't come.");
+			}))
 			.then(Commands.literal("hole").executes(c -> {
 				ServerPlayer player = c.getSource().getPlayerOrException();
 				return ShellHoles.opens(player.level(), player.blockPosition()) ? say(c.getSource(), "The sky is open here till night.")

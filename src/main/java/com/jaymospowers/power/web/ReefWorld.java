@@ -146,6 +146,9 @@ public final class ReefWorld {
 		ReefHosts.register();
 		Taken.register();
 		ReefBlocks.register();
+		ReefCocoon.register();
+		WhiteCapsule.register();
+		PaleHound.register();
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, JaymosPowers.id("reef_bones"), Bones.CODEC);
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS).register(output -> output.accept(BONE));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> output.accept(SCALE));
