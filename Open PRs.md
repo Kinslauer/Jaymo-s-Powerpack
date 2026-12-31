@@ -86,7 +86,22 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ⏳ 5 of 7 running
 - **Agent:** no agent note
 
-## Work with no PR
+## [#4568](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4568) Give all five Bio-built lines distinct forms and signature abilities (draft)
+- **Branch:** `codex/biobuilt-vault-upgrade` · **Updated:** 2026-12-31 (today)
+- **Checks:** ❌ failing: Change notes, libs jars, item models
+- **Agent:** no agent note
 
-- `claude/spared-look`, **no PR**, 14 commits, last 32 h ago by Claude: scratch: what keeps the stand-in safe
-- `claude/past-days-look`, **no PR**, 6 commits, last 36 h ago by Claude: Look probe: what the workers are at (never merge)
+## [#4569](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4569) Kingdoms: arm a town's prisoners, or wake the deep, under the Reef King's sky
+- **Branch:** `claude/reef-jail-deep` · **Updated:** 2026-12-31 (today)
+- **Checks:** ⏳ 4 of 9 running
+- **Agent:** no agent note
+
+## [#4570](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4570) The black gets into the Nether, and the Master of the Abyss offers a truce
+- **Branch:** `claude/reef-nether-truce` · **Updated:** 2026-12-31 (today)
+- **Checks:** ⏳ 4 of 9 running
+- **Agent:** no agent note
+
+## [#4571](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4571) Rework Big Suit, symbiote wings/blob models, and ZFighter hair collisions
+- **Branch:** `symbiote-models-and-hair-collision` · **Updated:** 2026-12-31 (today)
+- **Checks:** ⏳ 7 of 7 running
+- **Agent:** no agent note

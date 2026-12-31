@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-31 04:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-31 04:32). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,10 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4563 A sapling that grows into a house, and a splinter of raw magic (Powers, 2026-12-31)
+- [ ] #4562 the worlds melt into one, and home is a bigger planet after (Powers, 2026-12-31)
+- [ ] #4561 The Reef's star takes a host (Powers, Kingdoms, 2026-12-31)
+- [ ] #4560 the last ten seconds: white fire, heat, and a blow that finds you underground (Powers, 2026-12-31)
 - [ ] #4559 Toasts and the life aim's page wait for your first steps (Kingdoms, 2026-12-31)
 - [ ] #4558 the last day under a falling world: quakes, slides and gales (Kingdoms, 2026-12-31)
 - [ ] #4557 a falling world hangs back, then fills the sky (Powers, 2026-12-31)
@@ -80,11 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4492 Web Slinger: catch bombs, weblines that stay, shooters that load themselves (Powers, 2026-12-30)
 - [ ] #4491 Space: Ommer, the living world (Powers, 2026-12-30)
 - [ ] #4490 Web Slinger: where a Web Shot lands counts (Powers, 2026-12-30)
-- [ ] #4489 Web Slinger: web things shut (Powers, 2026-12-30)
-- [ ] #4488 Space: ten creatures (Powers, 2026-12-30)
-- [ ] #4487 Web Slinger: your view follows the body (Powers, 2026-12-30)
-- [ ] #4486 Web Slinger: swings clear the ground, and a Zip dodges on the tingle (Powers, 2026-12-30)
-- …and 1667 older ones.
+- …and 1671 older ones.
 
 ## Health
 
