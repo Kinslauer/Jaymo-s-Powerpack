@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-31 02:41). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-31 02:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -35,6 +35,8 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4544 A Solmeri's boulder is in their hands (Powers, Kingdoms, 2026-12-31)
 - [ ] #4542 People sitting on stairs, benches and chairs no longer float (Kingdoms, 2026-12-31)
 - [ ] #4539 After Longbone: who was there, and whether the crew go home (Powers, Kingdoms, 2026-12-31)
+- [ ] #4526 A nest to break into, a capsule to do it with, and a hound that finds the taken (Powers, 2026-12-31)
+- [ ] #4522 Wake the Living Blade, and ride a drake into a wall (Powers, 2026-12-31)
 - [ ] #4521 Everyone you free weakens the Reef King, and you can pull your symbiote back (Powers, 2026-12-31)
 - [ ] #4520 Shadows of the Reef King (Powers, 2026-12-31)
 - [ ] #4518 Ring a hole in the Reef King's sky (Powers, 2026-12-31)
@@ -83,9 +85,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4480 Weather on the new worlds (Powers, 2026-12-30)
 - [ ] #4479 Gas giants, and seven strange worlds (Powers, 2026-12-30)
 - [ ] #4478 Seventeen new worlds, and three new galaxies (Powers, 2026-12-30)
-- [ ] #4477 Leave the galaxy by flight (Powers, 2026-12-30)
-- [ ] #4476 space: a smooth cruise, and the star map under way (Powers, 2026-12-30)
-- …and 1657 older ones.
+- …and 1659 older ones.
 
 ## Health
 
