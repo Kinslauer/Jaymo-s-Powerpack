@@ -863,7 +863,7 @@ final class TaleWays {
 			}
 			return;
 		}
-		if (played && n == 0 && NightPlay.light(level, run, at) == null && step.toString().contains("\"light\"")) {
+		if (played && n == 0 && NightPlay.light(level, run, Tales.place(level, run, tale, NightPlay.lampAt(step, facts))) == null && step.toString().contains("\"light\"")) {
 			// (no lantern lit there: there's nothing to keep, and nothing comes)
 			MutableComponent unlit = Tales.words(player, run, step, "unlit");
 			if (unlit != null && !unlit.getString().equals(run.scratch.get("seen"))) {
@@ -925,8 +925,9 @@ final class TaleWays {
 			});
 		}
 		MutableComponent words = Tales.words(player, run, line, "say");
+		// (one of the tale's people, or somebody brought on for the night: "+as")
 		String role = Tale.string(line, "who", "");
-		LivingEntity who = role.isEmpty() ? null : NightPlay.body(run, role);
+		LivingEntity who = role.isEmpty() ? null : NightPlay.body(run, role.startsWith("+") ? role.substring(1) : role);
 		if (who == null && !role.isEmpty()) {
 			who = Tales.entity(level, role.equals("giver") ? run.giverId() : Tales.uuid(run.cast.get(role)));
 		}

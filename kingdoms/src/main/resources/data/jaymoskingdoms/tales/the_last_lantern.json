@@ -17,6 +17,7 @@
     "board": {"at": "written", "mark": "board", "name": "the keeper's table"},
     "store": {"at": "written", "mark": "store", "name": "the cellar store"},
     "hearth": {"at": "written", "mark": "hearth", "name": "the shelter's hearth"},
+    "porch": {"at": "written", "mark": "porch", "name": "the shelter's porch"},
     "town": {"at": "other_town", "name": "the nearest town"}
   },
   "first": "note",
@@ -25,16 +26,18 @@
       "do": "search",
       "at": "board",
       "goal": "Read the keeper's note on the table",
-      "clues": [{
-        "name": "The Keeper's Note",
-        "item": "minecraft:paper",
-        "lore": [
-          "You were breathing when they brought you in. That is enough.",
-          "Bread by the hearth. Tools and boots below the iron hatch.",
-          "Take what you need. Leave a light for the next one."
-        ],
-        "journal": "Someone carried me to a Hearthkeeper's shelter. The keeper left bread above and tools below."
-      }],
+      "clues": [
+        {
+          "name": "The Keeper's Note",
+          "item": "minecraft:paper",
+          "lore": [
+            "You were breathing when they brought you in. That is enough.",
+            "Bread by the hearth. Tools and boots below the iron hatch.",
+            "Take what you need. Leave a light for the next one."
+          ],
+          "journal": "Someone carried me to a Hearthkeeper's shelter. The keeper left bread above and tools below."
+        }
+      ],
       "opens": ["cellar"],
       "then": "store"
     },
@@ -42,44 +45,183 @@
       "do": "search",
       "at": "store",
       "goal": "Find the packing slip in {place:store}",
-      "clues": [{
-        "name": "The Store's Packing Slip",
-        "item": "minecraft:paper",
-        "lore": [
-          "Three stone tools. Boots. Twelve torches. Coal and potatoes.",
-          "Keep the door shut after dark. There is no keeper here tonight.",
-          "Wait for daylight if you can. A town will take you in."
-        ],
-        "journal": "The cellar is stocked for a traveller, not a soldier. I can keep the shelter tonight or take my chances outside."
-      }],
+      "clues": [
+        {
+          "name": "The Store's Packing Slip",
+          "item": "minecraft:paper",
+          "lore": [
+            "Three stone tools. Boots. Twelve torches. Potatoes.",
+            "Coal, for the lamp in the window before it's for the fire.",
+            "Keep the door shut after dark. There is no keeper here tonight."
+          ],
+          "journal": "The cellar is stocked for a traveller, not a soldier. There's coal down there, and it's meant for the lamp in the window."
+        }
+      ],
       "then": "watch"
     },
     "watch": {
       "do": "vigil",
-      "scene": [{"op": "sound", "sound": "minecraft:block.wood.hit", "at": "hearth", "volume": 0.9, "pitch": 0.8, "only": true, "delay": 1600}, {"op": "item", "item": "minecraft:bread", "name": "Bread Left on the Step", "at": "hearth", "delay": 1640}],
+      "aim": "Keep the lamp in the window burning",
       "at": "hearth",
-      "radius": 8,
+      "lamp": "board",
+      "radius": 9,
       "when": "night",
-      "gap": 20,
+      "gap": 10,
       "goal": "Keep watch by the hearth after dark",
+      "unlit": "The lamp in the window has gone out. It wants lighting before I sit down to anything.",
       "lines": [
-        {"say": "Beyond the porch light, a wolf calls. Another answers farther off.", "sound": "minecraft:entity.wolf.howl"},
-        {"say": "Something scrapes the outside of the door, then stops.", "sound": "minecraft:entity.zombie.attack_wooden_door"},
-        {"say": "Footsteps cross the porch. They move away into the dark."},
-        {"say": "The wood settles. Nothing else comes to the door."}
+        {
+          "say": "Dark outside. The lamp in the window throws one square of light as far as the road, and past that there's nothing.",
+          "play": [
+            {"op": "hush", "ticks": 3000}
+          ]
+        },
+        {"gap": 11, "say": "Beyond the light a wolf calls. Another answers, farther off.", "sound": "minecraft:entity.wolf.howl"},
+        {
+          "gap": 10,
+          "say": "The flame in the window dips, and comes back smaller. The slip said the coal was for the lamp.",
+          "play": [
+            {"op": "lamp", "secs": 90}
+          ]
+        },
+        {
+          "gap": 24,
+          "say": "Somebody is coming up off the road, slowly, carrying a lantern that isn't lit.",
+          "play": [
+            {
+              "op": "bring",
+              "as": "keeper",
+              "name": "Harl Dunmore",
+              "holds": "jaymoskingdoms:burnt_lantern",
+              "how": "walk",
+              "at": "porch",
+              "stand": "porch",
+              "far": 17,
+              "pace": 0.075,
+              "female": false
+            },
+            {"op": "turn", "who": "+keeper", "at": "light"}
+          ]
+        },
+        {
+          "gap": 13,
+          "say": "Three knocks. Whoever it is doesn't try the latch.",
+          "play": [
+            {"op": "knock", "at": "porch"}
+          ]
+        },
+        {"gap": 6, "who": "+keeper", "say": "Is it lit in there? I can't tell from out here."},
+        {
+          "gap": 8,
+          "who": "+keeper",
+          "say": "I put mine out, to save the oil. You'd not think you could lose a whole house, forty paces from the door."
+        },
+        {
+          "gap": 5,
+          "until": "lamp:settled",
+          "wait": 90,
+          "if": "lamp:failed",
+          "say": "The lamp goes out. In the dark I hear the latch lift.",
+          "play": [
+            {"op": "silence", "ticks": 120},
+            {"op": "sound", "sound": "minecraft:block.iron_trapdoor.open", "at": "porch", "volume": 0.5, "pitch": 0.7, "delay": 15},
+            {"op": "door", "at": "porch", "delay": 30}
+          ]
+        },
+        {
+          "gap": 3,
+          "if": "lamp:failed",
+          "say": "He goes past me to the table as if he knew the way. There's frost all down his coat, and it isn't melting.",
+          "play": [
+            {"op": "go", "who": "+keeper", "to": "light", "ring": 1.1, "pace": 0.07},
+            {"op": "turn", "who": "+keeper", "at": "light"}
+          ]
+        },
+        {
+          "gap": 8,
+          "if": "lamp:failed",
+          "who": "+keeper",
+          "say": "There. Nobody should have to look for it.",
+          "play": [
+            {"op": "swing", "who": "+keeper"},
+            {"op": "relight", "delay": 10}
+          ]
+        },
+        {
+          "gap": 6,
+          "if": "lamp:failed",
+          "who": "+keeper",
+          "say": "You'll be the one they carried in. Go on, lie down. I'm only out here anyway.",
+          "play": [
+            {"op": "turn", "who": "+keeper", "at": "player"}
+          ]
+        },
+        {
+          "gap": 7,
+          "if": "lamp:failed",
+          "mark": "last_lantern_dark",
+          "say": "He goes out the way he came and pulls the door to behind him, quietly, the way you do when somebody's asleep.",
+          "play": [
+            {"op": "off", "who": "+keeper", "pace": 0.075},
+            {"op": "door", "at": "porch", "shut": true, "delay": 95}
+          ]
+        },
+        {"gap": 3, "if": "!lamp:failed", "who": "+keeper", "say": "There it is. No, stop where you are. I've got it now."},
+        {
+          "gap": 7,
+          "if": "!lamp:failed",
+          "mark": "last_lantern_kept",
+          "say": "The boards creak once. He stands there a while with the light on him, and then he goes back down to the road.",
+          "play": [
+            {"op": "item", "item": "minecraft:bread", "name": "Bread Left on the Step", "at": "porch", "delay": 30},
+            {"op": "off", "who": "+keeper", "pace": 0.075}
+          ]
+        },
+        {
+          "gap": 14,
+          "say": "Nobody else comes to the door.",
+          "play": [
+            {"op": "hours", "delay": 40}
+          ]
+        },
+        {"dawn": true, "wait": 60, "say": "Grey in the window. The lamp's still going."}
       ],
-      "journal": "I kept watch in the shelter. Something tried the door and went away.",
+      "journal": {
+        "?mark:last_lantern_dark": "I let the lamp in the window go out. A man with frost on his coat came in, lit it again, and went back out.",
+        "?": "I kept the lamp in the window burning. A man came up off the road to be sure of it, and went away again."
+      },
       "left": "road",
       "then": "dawn"
     },
     "dawn": {
       "do": "go",
-      "scene_done": [{"op": "film", "from": "hearth", "up": 1.6, "at": "town", "ticks": 80}],
+      "scene_done": [
+        {"op": "film", "from": "hearth", "up": 1.6, "at": "town", "ticks": 80}
+      ],
       "to": "hearth",
       "radius": 8,
       "when": "day",
       "goal": "Rest in the shelter until daylight",
       "journal": "Daylight reached the windows. It was time to find other people.",
+      "then": "daybook"
+    },
+    "daybook": {
+      "do": "search",
+      "at": "porch",
+      "goal": "See what was left on {place:porch}",
+      "clues": [
+        {
+          "name": "The Keeper's Daybook",
+          "item": "minecraft:book",
+          "lore": [
+            "The cover is stiff with old ice. Every page is oil, bread, coal, and who slept here.",
+            "The last one: Snow since noon. Somebody shouting, off the road. Gone to look.",
+            "No oil to spare, so I've put the lamp out till I'm back. H. Dunmore.",
+            "The date is six winters ago."
+          ],
+          "journal": "The keeper of this place was Harl Dunmore. Six winters ago he heard somebody shouting in the snow, put the lamp out to save the oil, and went to look."
+        }
+      ],
       "then": "road"
     },
     "road": {
@@ -93,8 +235,17 @@
   },
   "endings": {
     "arrived": {
-      "text": "I woke in a Hearthkeeper's shelter and found my way to town. I never learned who carried me in.",
-      "marks": ["last_lantern_arrived"]
+      "text": {
+        "?mark:last_lantern_dark": "I woke in a Hearthkeeper's shelter and found my way to town. I let the lamp go out, and the keeper came in and lit it. He's been dead six winters.",
+        "?mark:last_lantern_kept": "I woke in a Hearthkeeper's shelter and found my way to town. I kept a lamp lit one night for a man who couldn't find his way back to it.",
+        "?": "I woke in a Hearthkeeper's shelter and found my way to town. I never learned who carried me in."
+      },
+      "marks": ["last_lantern_arrived"],
+      "town": [
+        "You slept at the shelter on the salt road? There's been no keeper there since Harl Dunmore went out in the snow. They found him in spring, forty paces from the door.",
+        "Somebody keeps that shelter in bread and coal. Ask who, and everyone thinks it's someone else."
+      ]
     }
-  }
+  },
+  "aim": "Get through the night, then find people"
 }

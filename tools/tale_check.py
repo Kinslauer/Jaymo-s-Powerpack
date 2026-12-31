@@ -52,7 +52,7 @@ STEP_FIELDS = {
     "gather": {"at", "target", "count"},
     "talk": {"who", "say", "replies", "voices", "not_now", "speaks_up"},
     "name": {"who", "say", "suspects", "none", "not_now"},
-    "vigil": {"at", "radius", "lines", "gap", "left", "apart", "unlit"},
+    "vigil": {"at", "radius", "lines", "gap", "left", "apart", "unlit", "lamp"},
     "lesson": {"lesson", "count", "who", "wait", "at", "show", "praise"},
     "tail": {"who", "to", "near", "far", "seen", "lost"},
     "reap": {"at", "count", "crop"},
@@ -110,7 +110,7 @@ SCENE_OPS = {
     "bring": {"as", "kind", "role", "count", "at", "ring", "far", "how", "every", "side", "name", "female", "holds", "head", "pace", "from", "stand"},
     "go": {"who", "to", "ring", "pace", "spot", "came", "every", "side"}, "stray": {"who", "to", "far", "pace"}, "lamp": {"secs"},
     "turn": {"who", "at"}, "sink": {"who", "back", "every", "here"}, "off": {"who", "pace", "every"},
-    "fell": {"who", "at"}, "guards": {"who", "at", "near"}, "silence": {"ticks"}, "hours": set(),
+    "fell": {"who", "at"}, "guards": {"who", "at", "near"}, "silence": {"ticks"}, "hours": set(), "relight": set(), "knock": {"at"}, "door": {"at", "shut"},
     "down": {"who", "secs", "lost"}, "up": {"who", "secs", "out"}, "heeds": {"who", "secs", "follows"}, "tug": set(), "slack": set(),
     "shake": {"who", "ticks"}, "change": {"who", "into", "at_once"}, "nerve": {"secs", "far"},
     # (Steading.java)
@@ -257,8 +257,8 @@ def check_condition(c, where, cond, tale):
         return
     if body.startswith("lamp:"):
         # (a watch's lantern burning down, NightPlay)
-        if body[5:] not in ("lit", "dark", "out", "fed", "relit", "settled"):
-            c.err(where, f"'{body}': lamp:<lit, dark, out, fed, relit or settled>")
+        if body[5:] not in ("lit", "dark", "out", "fed", "relit", "failed", "settled"):
+            c.err(where, f"'{body}': lamp:<lit, dark, out, fed, relit, failed or settled>")
         return
     if body == "rope:held" or body.startswith(("stood:", "passed:")) or body in ("nerve:settled", "nerve:held", "nerve:broke"):
         # (a watch played out: the well rope in hand; one brought on, stood in front of, or got where they were going)
@@ -643,6 +643,9 @@ def check_played(c, where, lines, tale):
                     c.err(f"{where}[{i}]", f"'{name}' was never brought on")
             if m.get("op") in ("bring", "extra"):
                 on.add(m.get("as", m.get("role", "extra")))
+        name = line.get("who", "") if isinstance(line, dict) else ""
+        if isinstance(name, str) and name.startswith("+") and name[1:] not in on:
+            c.err(f"{where}[{i}]", f"'{name}' was never brought on")
 
 
 def check_scene_moves(c, where, moves, tale, edges=None):
@@ -1078,7 +1081,7 @@ def check_tale(path):
                         check_scene_moves(c, lw + ".play", line["play"], tale, edges)
                     if "say" in line:
                         check_text(c, lw + ".say", line["say"], tale)
-                    if "who" in line:
+                    if "who" in line and not line["who"].startswith("+"):
                         check_role(c, lw, line["who"], tale)
                     if "sound" in line and not ITEM.match(line["sound"]):
                         c.err(lw, f"'{line['sound']}' is not a sound id")
@@ -1088,6 +1091,8 @@ def check_tale(path):
                         check_condition(c, lw, line["until"], tale)
                     if "lost" in line:
                         check_then(c, lw + ".lost", line["lost"], tale, edges)
+            if "lamp" in step:
+                check_place(c, where + ".lamp", step["lamp"], tale)
             if "unlit" in step:
                 check_text(c, where + ".unlit", step["unlit"], tale)
             if "left" in step:

@@ -32,8 +32,10 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.component.SwingAnimation;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -67,7 +69,11 @@ import org.jspecify.annotations.Nullable;
  * <li>{@code lamp} (secs): the lantern the watch is kept by burns down and goes out in so many seconds, unless it's fed
  * ({@link Lanterns}: oil, coal, tallow). What comes of it is asked by the lines after: {@code lamp:settled} (fed, or out),
  * {@code lamp:fed}, {@code lamp:out} (out on its stone), {@code lamp:dark} (out, and nobody by it carries one lit),
- * {@code lamp:lit} (not dark), {@code lamp:relit} (it was dark, and there's a light again).</li>
+ * {@code lamp:lit} (not dark), {@code lamp:relit} (it was dark, and there's a light again), {@code lamp:failed} (it was dark, if only for a
+ * while). The step's {@code lamp} names the place it stands at, where that isn't the watch's own; any other lit near it when it
+ * begins to burn down isn't it, and doesn't do instead.</li>
+ * <li>{@code relight}: somebody lights it again, for good. {@code knock} (at): three knocks at the door nearest a place;
+ * {@code door} (at, shut): that door opened, or shut.</li>
  * <li>{@code down} (who, secs, lost), {@code up} (who, secs, out): over the lip of the Marlows' well backwards and down the shaft of it
  * ({@link Steading}), and up again: to stand in the mouth of it, or with {@code out} right out of it, beside it. {@code lost}: one of the
  * tale's own who isn't put back after. Where there's no such well, into the ground and out of it.</li>
@@ -188,6 +194,8 @@ public final class NightPlay {
 		long out;
 		final long before;
 		final int given;
+		/** The other lanterns that were lit about it: they don't do instead. */
+		Set<BlockPos> others = Set.of();
 		boolean burning = true, fed, wasDark, low;
 		long flipAt, carried = Long.MIN_VALUE / 2;
 
@@ -267,27 +275,37 @@ public final class NightPlay {
 		}
 	}
 
+	/** Where the lantern of {@code step}'s watch stands: its {@code lamp}, or where it's kept. */
+	static String lampAt(@Nullable JsonObject step, java.util.function.Predicate<String> facts) {
+		String key = step == null ? "" : Tale.pickString(step, "lamp", facts, "");
+		return step == null || !key.isEmpty() ? key : Tale.pickString(step, "at", facts, "");
+	}
+
 	/** The lit lantern {@code run}'s watch at {@code at} is kept by: the nearest to its place; null if there's none. */
 	static @Nullable BlockPos light(ServerLevel level, Tales.Run run, BlockPos at) {
+		Lamp lamp = LAMPS.get(run.instance);
+		if (lamp != null) {
+			return level.isLoaded(lamp.at) && lit(level.getBlockState(lamp.at)) ? lamp.at : null;
+		}
 		BlockPos known = LIGHTS.get(run.instance);
 		if (known != null && level.isLoaded(known) && lit(level.getBlockState(known))) {
 			return known;
 		}
-		BlockPos best = lantern(level, at);
+		BlockPos best = lantern(level, at, Set.of());
 		if (best != null) {
 			LIGHTS.put(run.instance, best);
 		}
 		return best;
 	}
 
-	/** The lit lantern nearest {@code at}, or null. */
-	private static @Nullable BlockPos lantern(ServerLevel level, BlockPos at) {
+	/** The lit lantern nearest {@code at} that's none of {@code but}, or null. */
+	private static @Nullable BlockPos lantern(ServerLevel level, BlockPos at, Set<BlockPos> but) {
 		if (!Loaded.made(level, at.getX() - LIGHT_NEAR, at.getZ() - LIGHT_NEAR, at.getX() + LIGHT_NEAR, at.getZ() + LIGHT_NEAR)) {
 			return null;
 		}
 		BlockPos best = null;
 		for (BlockPos p : BlockPos.betweenClosed(at.offset(-LIGHT_NEAR, -LIGHT_UP, -LIGHT_NEAR), at.offset(LIGHT_NEAR, LIGHT_UP, LIGHT_NEAR))) {
-			if (lit(level.getBlockState(p)) && (best == null || p.distSqr(at) < best.distSqr(at))) {
+			if (lit(level.getBlockState(p)) && (best == null || p.distSqr(at) < best.distSqr(at)) && !but.contains(p)) {
 				best = p.immutable();
 			}
 		}
@@ -301,7 +319,7 @@ public final class NightPlay {
 	/** Where {@code light} is for a move of {@code run}'s open step: the lantern's flame, or its place if there's no lantern. */
 	static @Nullable Vec3 lightAt(ServerLevel level, ServerPlayer player, Tales.Run run, Tale tale) {
 		JsonObject step = tale.step(run.step);
-		String key = step == null ? "" : Tale.pickString(step, "at", Tales.facts(player, run), "");
+		String key = lampAt(step, Tales.facts(player, run));
 		if (key.isEmpty()) {
 			return null;
 		}
@@ -462,6 +480,18 @@ public final class NightPlay {
 				}
 			}
 			case "lamp" -> lamp(level, run, tale, player, Tale.number(m, "secs", 60) * 20);
+			case "relight" -> relight(level, run);
+			case "knock", "door" -> {
+				Vec3 at = aim(level, player, run, tale, Tale.string(m, "at", "home"));
+				if (at != null && Tale.string(m, "op", "").equals("knock")) {
+					knock(level, at);
+				} else if (at != null) {
+					BlockPos door = door(level, at);
+					if (door != null && level.getBlockState(door).getBlock() instanceof DoorBlock d) {
+						d.setOpen(null, level, level.getBlockState(door), door, !Tale.flag(m, "shut"));
+					}
+				}
+			}
 			case "hours" -> Timelapse.hours(level, Tales.sharers(player, run));
 			default -> {
 				return false;
@@ -679,7 +709,7 @@ public final class NightPlay {
 		Mob mob;
 		if (type == null) {
 			String name = role.isEmpty() ? Tale.string(m, "name", "") : run.names.getOrDefault(role, "");
-			mob = McaCompat.talePerson(level, at, null, Tale.flag(m, "female") ? Boolean.TRUE : null, name, false);
+			mob = McaCompat.talePerson(level, at, null, m.has("female") ? (Boolean)Tale.flag(m, "female") : null, name, false);
 		} else {
 			Entity e = type.create(level, EntitySpawnReason.EVENT);
 			if (!(e instanceof Mob made)) {
@@ -779,7 +809,7 @@ public final class NightPlay {
 	/** The lantern {@code run}'s watch is kept by has {@code ticks} left in it. */
 	private static void lamp(ServerLevel level, Tales.Run run, Tale tale, ServerPlayer player, int ticks) {
 		JsonObject step = tale.step(run.step);
-		BlockPos place = Tales.place(level, run, tale, step == null ? "" : Tale.pickString(step, "at", Tales.facts(player, run), ""));
+		BlockPos place = Tales.place(level, run, tale, lampAt(step, Tales.facts(player, run)));
 		BlockPos at = light(level, run, place);
 		long now = level.getGameTime();
 		if (at == null) {
@@ -797,8 +827,67 @@ public final class NightPlay {
 			return;
 		}
 		Lamp lamp = new Lamp(level, at, now + ticks, Lanterns.end(level, at), ticks);
+		lamp.others = others(level, at);
 		Lanterns.lasts(level, at, lamp.out);
 		LAMPS.put(run.instance, lamp);
+	}
+
+	/** The lanterns lit about the one at {@code at}. */
+	private static Set<BlockPos> others(ServerLevel level, BlockPos at) {
+		Set<BlockPos> out = new HashSet<>(Set.of(at));
+		for (BlockPos next = lantern(level, at, out); next != null; next = lantern(level, at, out)) {
+			out.add(next);
+		}
+		out.remove(at);
+		return out;
+	}
+
+	/** Somebody has lit {@code run}'s lamp again (or set another where it stood), and it lasts. */
+	private static void relight(ServerLevel level, Tales.Run run) {
+		Lamp lamp = LAMPS.get(run.instance);
+		if (lamp == null || !level.isLoaded(lamp.at) || lit(level.getBlockState(lamp.at))) {
+			return;
+		}
+		BlockState state = level.getBlockState(lamp.at);
+		if (state.is(Lanterns.BURNT_LANTERN)) {
+			Lanterns.relight(level, lamp.at, state);
+		} else if (Lanterns.burns(state)) {
+			Lanterns.unsnuff(level, lamp.at, state);
+		} else if (state.canBeReplaced()) {
+			level.setBlockAndUpdate(lamp.at, net.minecraft.world.level.block.Blocks.LANTERN.defaultBlockState());
+		} else {
+			return;
+		}
+		Lanterns.lasts(level, lamp.at, level.getGameTime() + Lanterns.KEPT_FILL);
+		lamp.burning = lamp.fed = true;
+		level.playSound(null, lamp.at, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 0.6F, 0.8F);
+		level.sendParticles(ParticleTypes.SMALL_FLAME, lamp.at.getX() + 0.5, lamp.at.getY() + 0.4, lamp.at.getZ() + 0.5, 4, 0.05, 0.05, 0.05, 0.01);
+	}
+
+	/** The lower half of the door nearest {@code at}, or null. */
+	private static @Nullable BlockPos door(ServerLevel level, Vec3 at) {
+		BlockPos mid = BlockPos.containing(at), best = null;
+		for (BlockPos p : BlockPos.betweenClosed(mid.offset(-3, -2, -3), mid.offset(3, 1, 3))) {
+			BlockState s = level.getBlockState(p);
+			if (s.getBlock() instanceof DoorBlock && s.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER && (best == null || p.distSqr(mid) < best.distSqr(mid))) {
+				best = p.immutable();
+			}
+		}
+		return best;
+	}
+
+	/** Three knocks at the door nearest {@code at}, slow. */
+	private static void knock(ServerLevel level, Vec3 at) {
+		BlockPos door = door(level, at);
+		Vec3 on = door == null ? at : Vec3.atCenterOf(door);
+		for (int i = 0; i < 3; i++) {
+			ErrandScenes.later(level, 1 + i * 16, () -> {
+				level.playSound(null, on.x, on.y, on.z, SoundEvents.WOOD_HIT, SoundSource.NEUTRAL, 1.6F, 0.7F);
+				if (door != null) {
+					level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(door)), on.x, on.y + 0.5, on.z, 3, 0.1, 0.1, 0.1, 0.02);
+				}
+			});
+		}
 	}
 
 	/** Whether the lamp of {@code run}'s watch is {@code what} (the {@code lamp:} conditions); with none burning down, it's lit and that's all. */
@@ -810,6 +899,7 @@ public final class NightPlay {
 			case "out" -> lamp != null && !lamp.burning;
 			case "fed" -> lamp != null && lamp.fed;
 			case "relit" -> lamp != null && lamp.wasDark && !lamp.dark();
+			case "failed" -> lamp != null && lamp.wasDark;
 			case "settled" -> lamp == null || lamp.fed || !lamp.burning;
 			default -> false;
 		};
@@ -863,7 +953,7 @@ public final class NightPlay {
 			if (now % 10 == 0) {
 				carried(lamp);
 				lamp.wasDark |= lamp.dark();
-				BlockPos other = lantern(level, lamp.at);
+				BlockPos other = lantern(level, lamp.at, lamp.others);
 				if (other != null) {
 					// (another one set down there does as well)
 					lamp.at = other;

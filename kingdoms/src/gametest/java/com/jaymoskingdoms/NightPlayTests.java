@@ -16,6 +16,9 @@ import net.minecraft.world.entity.animal.rabbit.Rabbit;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -150,6 +153,38 @@ public final class NightPlayTests {
 		you.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.LANTERN));
 		helper.succeedWhen(() -> {
 			check(helper, helper.getBlockState(LIGHT).is(Lanterns.BURNT_LANTERN), "the lantern has gone out");
+			ends(helper, you, "after");
+		});
+	}
+
+	/** The lamp goes out with another burning by it, which doesn't do instead: whoever knocked opens the door, comes in, and lights it again. */
+	@GameTest(maxTicks = 700)
+	public void whoeverKnockedLightsItAgain(final GameTestHelper helper) {
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 8; z++) {
+				helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+			}
+		}
+		final BlockPos door = new BlockPos(4, 1, 5), step = new BlockPos(4, 1, 7), other = new BlockPos(0, 1, 6);
+		final BlockState shut = Blocks.SPRUCE_DOOR.defaultBlockState();
+		helper.setBlock(door, shut);
+		helper.setBlock(door.above(), shut.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+		helper.setBlock(new BlockPos(4, 1, 2), Blocks.LANTERN);
+		helper.setBlock(other, Blocks.LANTERN);
+		final ServerPlayer you = SolmeriTests.visitor(helper, new Vec3(1.5, 1.0, 1.5));
+		final BlockPos lamp = helper.absolutePos(new BlockPos(4, 1, 2));
+		check(helper, Tales.written(you, "jaymoskingdoms-test:night_door", lamp, Map.of("spot", lamp.asLong(), "step", helper.absolutePos(step).asLong())), "the watch begins");
+		final boolean[] seen = new boolean[2];
+		helper.onEachTick(() -> {
+			seen[0] |= helper.getLevel().getBlockState(lamp).is(Lanterns.BURNT_LANTERN);
+			seen[1] |= helper.getBlockState(door).getValue(DoorBlock.OPEN);
+		});
+		helper.succeedWhen(() -> {
+			check(helper, seen[0], "the lamp goes out, whatever burns beside it");
+			check(helper, seen[1], "the door is opened");
+			check(helper, helper.getLevel().getBlockState(lamp).is(Blocks.LANTERN), "it is lit again");
+			check(helper, !helper.getBlockState(door).getValue(DoorBlock.OPEN), "the door is shut after them");
+			check(helper, helper.getBlockState(other).is(Blocks.LANTERN), "the other burns on");
 			ends(helper, you, "after");
 		});
 	}
