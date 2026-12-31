@@ -32986,3 +32986,9 @@ them but the server.
 - **No hive within 100 blocks**: it makes for the nearest kingdom or fiefdom and lurks round its edge in the dark, 8 to 100 blocks out from its land (the outer half by day). A hive's own pack still roams 200 blocks.
 - **Packs**: every gnawer keeps to its nearest leader now; about half of them never did. A leader in a catacomb doesn't draw in those outside.
 - Game tests: `GnawerGroundTests`. Not played; the lurking round a kingdom and a real stacked world aren't covered by a test.
+
+## 0.28.24 (2026-12-31): how Kingdoms' people fight and sneak, in folders of their own (#4600)
+
+- **Nothing changes in play.** 81 loose classes moved out of the first package, by subject (tools/kingdoms_subjects.txt): `fight/tactics` (53) and `fight/stealth` (28).
+- 476 classes, methods and fields that only neighbours could use are public now, since those neighbours are a folder away. Names Powers and Kitchen know them by follow.
+- Built, not played.
