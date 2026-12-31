@@ -22244,3 +22244,9 @@ Andy's UI overhaul pick m1 (2026-12-30): other mods go into the kit wherever a m
 - **Jade:** with our HUD style, its box uses the kit's plate; with the vanilla HUD style it goes back to Jade's own dark box. A theme you picked yourself in Jade's settings is kept.
 - The inventory, Trash Slot and voice chat's panels were already painted dark on the Reason look; they now use the kit's warm tones since step 4a. Ember's Atlas keeps its parchment, as picked. TaCZ is left as it is.
 - Built; not played.
+
+## 0.41.46 (2026-12-31): Ring a hole in the Reef King's sky (#4518)
+
+- **By day, ring the bell of a town that has a court wizard's ward over it** and real daylight opens over that town until night (`ShellHoles`): crops grow in it, the undead burn in it, and his drakes stay out and leave anybody standing in it alone. A shaft of light shows it from far off.
+- Needs a Kingdoms town with its court wizard at home. Ring it again the next day.
+- Op test: `/blackshell hole`. Reason only. Built; not played.
