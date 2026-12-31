@@ -13,3 +13,4 @@ owns:
 # Riftstrider
 Void Arsenal form, tall body, folding rift wings and gliding. Check six views on foot and spread.
 Local commit ad509c24fa. Sneak + X with Void Arsenal and Battery unlocked toggles 1.6x scale and glide. Excluded form from Nanite glide override. Build and jar verification passed. Offline OpenCV checked three poses, six views each, and attachment through 101 poses. No client launch, armor fit, live flight and performance unverified.
+Draft PR https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4582 against master, head ad509c24fa.
