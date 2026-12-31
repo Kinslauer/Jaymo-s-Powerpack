@@ -29,17 +29,39 @@ import net.minecraft.resources.Identifier;
  * bright") paints them in its charcoal too, and with them vanilla's own container screens ({@link #NIGHT_TEXTURES}: chests,
  * furnaces, the crafting table, the anvil and the rest, the recipe book beside them), whose labels turn light the same
  * way. The creative inventory stays as vanilla draws it: its tabs are sprites this doesn't reach.
+ *
+ * <p>Andy's UI overhaul pick m1 (2026-12-30, other mods "into the kit wherever a mod lets us"): JEI's panels, slots and tabs
+ * and Trinkets' slot pop-ups take the same swap, so they join the dark inventory, and on the Reason look Fancy Toasts' default
+ * toast swaps its cold navy for the kit's warm plate and bronze rim. The window tones are the kit's since step 4a.
  */
 public final class DarkPanels {
 	/** Vanilla's inventory greys (panel, bevel light, bevel shade, slot, slot edge, a mid step) and what each becomes. */
 	private static final int[][] SWAPS = {
 		{0xC6C6C6, UiStyle.WINDOW_BODY}, {0xC7C7C7, UiStyle.WINDOW_BODY}, {0xFFFFFF, UiStyle.WINDOW_LIGHT}, {0x555555, UiStyle.WINDOW_SHADE},
-		{0x8B8B8B, UiStyle.WINDOW_CANVAS}, {0x373737, UiStyle.WINDOW_EDGE}, {0x6F6F6F, UiStyle.NIGHT ? 0xFF1A1A1A : 0xFF19191D},
+		{0x8B8B8B, UiStyle.WINDOW_CANVAS}, {0x373737, UiStyle.WINDOW_EDGE}, {0x6F6F6F, UiStyle.NIGHT ? 0xFF1A1A1A : 0xFF13100C},
 	};
 	/** The crafter's own slot greys (its toggled-off frame), on the dark UI's vanilla screens only. */
 	private static final int[][] NIGHT_SWAPS = {{0xADADAD, 0xFF3A3A3A}, {0x737373, 0xFF262626}, {0x383838, 0xFF0C0C0C}};
 	/** Vanilla's label grey, and what it is drawn as on a repainted screen (the dark UI's a plain light grey). */
-	private static final int LABEL = 0xFF404040, LABEL_LIGHT = UiStyle.NIGHT ? 0xFFE0E0E0 : 0xFFD8D8E0;
+	private static final int LABEL = 0xFF404040, LABEL_LIGHT = UiStyle.NIGHT ? 0xFFE0E0E0 : 0xFFE6DDCA;
+	/**
+	 * JEI's own lighter greys (its recipe and tooltip boxes' inner edges, the recipe preview's shade), swapped along with
+	 * {@link #SWAPS} so its panels join the dark inventory (Andy's UI overhaul pick m1, 2026-12-30).
+	 */
+	private static final int[][] JEI_SWAPS = {{0x999999, UiStyle.WINDOW_SHADE}, {0xD8D8D8, UiStyle.WINDOW_LIGHT}, {0xB3B3B3, UiStyle.WINDOW_LIGHT},
+		{0x4C4C4C, UiStyle.WINDOW_SHADE}};
+	/** JEI's sprites that are panels, slots, tabs or bars (its icons, arrows and buttons keep their own art). */
+	private static final Set<String> JEI_PANELS = Set.of("bookmark_list_background", "bookmark_list_slot_background", "brewing_stand_background",
+		"catalyst_tab", "gui_background", "ingredient_list_background", "ingredient_list_slot_background",
+		"interactive_ingredient_tooltip_background", "output_slot", "recipe_catalyst_slot_background", "recipe_options_tab",
+		"recipe_preview_background", "scrollbar_background", "scrollbar_marker", "single_recipe_background", "slot", "tab_selected",
+		"tab_unselected");
+	/**
+	 * Fancy Toasts' default toast ({@code fancytoasts:textures/toast/vanilla.png}): its cold navy panel, inner panel, deep
+	 * shade and blue-grey rim, and the HUD kit's plate tones they become on the Reason look (pick m1).
+	 */
+	private static final Identifier TOAST = Identifier.fromNamespaceAndPath("fancytoasts", "textures/toast/vanilla.png");
+	private static final int[][] TOAST_SWAPS = {{0x0C0D13, 0xFF14100C}, {0x181922, 0xFF1F1912}, {0x040406, 0xFF0A0806}, {0x565B77, 0xFF846A3A}};
 
 	private static final Set<Identifier> TEXTURES = Set.of(
 		id("minecraft", "container/inventory"),
@@ -51,6 +73,8 @@ public final class DarkPanels {
 		id("naturalist", "container/elephant"),
 		id("spell_engine", "spell_binding"),
 		id("betteradvancements", "window"), id("betteradvancements", "tabs"),
+		// (Trinkets' slot pop-ups, beside the inventory: pick m1)
+		id("trinkets", "more_slots"), id("trinkets", "blank_back"),
 		id("voicechat", "gui_audio_devices"), id("voicechat", "gui_create_group"), id("voicechat", "gui_enter_password"),
 		id("voicechat", "gui_group"), id("voicechat", "gui_join_group"), id("voicechat", "gui_voicechat"),
 		id("voicechat", "gui_voicechat_settings"), id("voicechat", "gui_volumes"));
@@ -101,6 +125,7 @@ public final class DarkPanels {
 		"com.crispytwig.naturalist.client.gui.screens.inventory.ElephantInventoryScreen",
 		"net.spell_engine.spellbinding.SpellBindingScreen",
 		"betteradvancements.common.gui.BetterAdvancementsScreen",
+		"mezz.jei.gui.recipes.RecipesGui",
 		"de.maxhenkel.voicechat.gui.CreateGroupScreen",
 		"de.maxhenkel.voicechat.gui.EnterPasswordScreen",
 		"de.maxhenkel.voicechat.gui.VoiceChatScreen",
@@ -128,6 +153,13 @@ public final class DarkPanels {
 
 	/** Swaps vanilla's inventory greys in {@code image} for the dark window's, if {@code texture} is one of ours to repaint. */
 	public static void repaint(Identifier texture, NativeImage image) {
+		if (TOAST.equals(texture)) {
+			// (the Reason look only: the vanilla looks keep the toast as Fancy Toasts ships it)
+			if (!com.jaymospowers.client.TextureLook.vanilla()) {
+				swapAll(image, TOAST_SWAPS);
+			}
+			return;
+		}
 		boolean night = UiStyle.NIGHT && NIGHT_TEXTURES.contains(texture);
 		if (!dark() || !(night || TEXTURES.contains(texture))) {
 			return;
@@ -158,7 +190,21 @@ public final class DarkPanels {
 	 * left as it is. Nothing of Trash Slot's is copied or shipped: its own pictures are recoloured as they load.
 	 */
 	public static void repaintSprite(Identifier sprite, NativeImage image) {
-		if (!dark() || !"minecraft".equals(sprite.getNamespace())) {
+		if (!dark()) {
+			return;
+		}
+		String name = sprite.getPath().substring(sprite.getPath().lastIndexOf('/') + 1);
+		if ("jei".equals(sprite.getNamespace()) && JEI_PANELS.contains(name)) {
+			// (JEI's panels, slots and tabs, beside the dark inventory: pick m1)
+			swapAll(image, SWAPS);
+			swapAll(image, JEI_SWAPS);
+			return;
+		}
+		if ("trinkets".equals(sprite.getNamespace()) && name.startsWith("more_slots_indicator")) {
+			swapAll(image, SWAPS);
+			return;
+		}
+		if (!"minecraft".equals(sprite.getNamespace())) {
 			return;
 		}
 		String path = sprite.getPath();
@@ -187,6 +233,22 @@ public final class DarkPanels {
 
 	/** Vanilla's empty-slot outline grey (its helmet, chestplate, leggings and boots outlines). */
 	private static final int TRASH_INK = 0x555555;
+
+	/** Swaps every opaque pixel of {@code image} that is one of {@code swaps}' colours. */
+	private static void swapAll(NativeImage image, int[][] swaps) {
+		for (int y = 0; y < image.getHeight(); y++) {
+			for (int x = 0; x < image.getWidth(); x++) {
+				int pixel = image.getPixel(x, y);
+				if (pixel >>> 24 != 0xFF) {
+					continue;
+				}
+				int to = swap(swaps, pixel);
+				if (to != 0) {
+					image.setPixel(x, y, to);
+				}
+			}
+		}
+	}
 
 	/** What {@code pixel} becomes under {@code swaps}, or 0 when it isn't one of their greys. */
 	private static int swap(int[][] swaps, int pixel) {

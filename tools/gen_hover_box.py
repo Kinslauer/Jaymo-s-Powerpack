@@ -7,6 +7,10 @@ k3, 2026-12-30) that is the HUD kit's plate: warm near-black, a 1 px bronze line
 textures/gui/sprites/tooltip/hover_background.png and hover_frame.png (with their .mcmeta) into each mod. Vanilla draws a
 tooltip's sprites 12 px out from its text (3 px of padding, 9 px of margin), so pixel 12 of a sprite is the text's edge:
 the panel starts at pixel 8 and the line sits on pixel 9, with 3 px brackets at its corners.
+
+The same two pictures also go into the Reason look's built-in pack (resourcepacks/vanilla_style) as vanilla's own tooltip
+box (minecraft:tooltip/background and frame), so every item tooltip is the kit's plate on the Reason look (pick m1); the
+vanilla looks, which switch that pack off, keep vanilla's.
 """
 import json
 import os
@@ -56,16 +60,21 @@ def meta(border, stretch):
     return json.dumps({"gui": {"scaling": scaling}}, indent=4) + "\n"
 
 
+def write(out, prefix):
+    os.makedirs(out, exist_ok=True)
+    background().save(os.path.join(out, prefix + "background.png"))
+    frame().save(os.path.join(out, prefix + "frame.png"))
+    with open(os.path.join(out, prefix + "background.png.mcmeta"), "w", encoding="utf-8") as f:
+        f.write(meta(9, False))
+    with open(os.path.join(out, prefix + "frame.png.mcmeta"), "w", encoding="utf-8") as f:
+        f.write(meta(10, True))
+
+
 def main():
     for ns, res in MODS.items():
-        out = os.path.join(ROOT, res, "assets", ns, "textures", "gui", "sprites", "tooltip")
-        os.makedirs(out, exist_ok=True)
-        background().save(os.path.join(out, "hover_background.png"))
-        frame().save(os.path.join(out, "hover_frame.png"))
-        with open(os.path.join(out, "hover_background.png.mcmeta"), "w", encoding="utf-8") as f:
-            f.write(meta(9, False))
-        with open(os.path.join(out, "hover_frame.png.mcmeta"), "w", encoding="utf-8") as f:
-            f.write(meta(10, True))
+        write(os.path.join(ROOT, res, "assets", ns, "textures", "gui", "sprites", "tooltip"), "hover_")
+    write(os.path.join(ROOT, "src", "main", "resources", "resourcepacks", "vanilla_style", "assets", "minecraft", "textures", "gui",
+                       "sprites", "tooltip"), "")
 
 
 if __name__ == "__main__":

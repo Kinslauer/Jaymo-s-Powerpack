@@ -28,6 +28,10 @@ curtains, film bars) is placed by one of eight zones. Previews: project files `a
   plate (warm `PANEL`/`WINDOW_BODY`, a 1 px bronze `FRAME` line, `TICK` corner brackets, no stripe), use the kit's ink,
   gold, red and teal (`GOOD` is teal there), and set titles in the title lettering at half size (`title`, `titleCentred`,
   and `header`). Charcoal and Vanilla light keep vanilla's windows and colours. Never hard-code a panel or gold on a screen.
+- Other mods (pick m1): `packlook/DarkPanels` repaints their light grey panels in the window tones on the dark looks (JEI's
+  panels and tabs, Trinkets' pop-ups, the inventory, voice chat and the others it lists), and on Reason Fancy Toasts' default
+  toast. Item tooltips on Reason are the kit's plate (vanilla's tooltip sprites in `resourcepacks/vanilla_style`, written by
+  `tools/gen_hover_box.py`). Jade's theme is `jaymospowers:kit` with our HUD style (`JadePreset`). TaCZ is left as it is.
 - `client/hud/PowerDock`: the power's own block is the right dock's row 10; powers put their chip row on its bottom
   edge with `PowerDock.origin(CHIP)` and their lines over it. `PowerClient.hudHeight` (default 48) sizes the block.
 
