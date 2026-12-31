@@ -49,14 +49,14 @@ Green, amber, and black Cell-inspired bio-organic forms:
 
 ![[dreadplate-walk.gif]]
 
-Each of the four legs bends at the hip, knee and ankle. Diagonal pairs take turns stepping, with the soles level as they land. The first two shells expose the pistons and hinges. The last closes armour around them.
+Each of the four legs bends at the hip, knee and ankle. Diagonal pairs take turns stepping, with the soles level as they land. The light frame splays its legs like a spider. The next shell carries the most mass. Perfect draws the armour tight around the joints.
 
 With Powers installed, all three forms can climb. Face a wall within reach and tap Sneak. Look up and walk forward to climb onto a connected ceiling, then turn to travel along its underside. You can also look up and tap Sneak directly under a ceiling. Tap Sneak again to release or Jump to push off. The first-person view stays upright. In the future, a Dreadplate blocked during pursuit can climb and drop on its target.
 
 There is no tail on the back. During absorption a concealed appendage extends from the dominant forearm, opens over the target and draws the swallowed mass into the gauntlet.
 
-- **Imperfect** is the field body used by hostile Bio-built androids in the future. A narrow visor sits above an open rib cage. The blue core shines between the struts, and the pistons on all four legs are exposed.
-- **Semi-Perfect** adds a brow guard, shoulder caps, forearm guards and partial chest and shin plates. The waist, joints and spaces between the ribs stay open.
+- **Imperfect** is the field body used by hostile Bio-built androids in the future. Long, widely planted legs brace a fragile open rib cage beneath a narrow visor. The blue core shines between the struts, and the pistons on all four legs are exposed.
+- **Semi-Perfect** stands three blocks tall, larger than Perfect. Broad shoulders, a plated chest and back, heavy cuffs and thick legs give it the build of a tank. The hinges and pistons are still visible.
 - **Perfect** seals the joints behind high shoulder plates, a crested helm and a split metal mantle. This is the design for the future villain. The named encounter, quest and wider role remain open.
 
 ## Files
