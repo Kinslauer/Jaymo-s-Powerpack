@@ -1,0 +1,1 @@
+- With a pistol in each hand you now see both of them in first person. The left one has its own arm, and kicks and flashes by itself when it fires.
