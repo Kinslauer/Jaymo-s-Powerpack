@@ -82,6 +82,7 @@ public final class ShellThings {
 		add("beasts", 1, new ShellBeasts());
 		add("nest", 1, new ShellNest());
 		add("shadow", 2, new ShellShadow());
+		add("splinter", 2, WildSplinter.THING);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			night = null;
 			now = null;

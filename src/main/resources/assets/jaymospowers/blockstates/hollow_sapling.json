@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=north,lit=true": {
+      "model": "jaymospowers:block/reef/hollow_sapling_lit"
+    },
+    "facing=north,lit=false": {
+      "model": "jaymospowers:block/reef/hollow_sapling"
+    },
+    "facing=east,lit=true": {
+      "model": "jaymospowers:block/reef/hollow_sapling_lit"
+    },
+    "facing=east,lit=false": {
+      "model": "jaymospowers:block/reef/hollow_sapling"
+    },
+    "facing=south,lit=true": {
+      "model": "jaymospowers:block/reef/hollow_sapling_lit"
+    },
+    "facing=south,lit=false": {
+      "model": "jaymospowers:block/reef/hollow_sapling"
+    },
+    "facing=west,lit=true": {
+      "model": "jaymospowers:block/reef/hollow_sapling_lit"
+    },
+    "facing=west,lit=false": {
+      "model": "jaymospowers:block/reef/hollow_sapling"
+    }
+  }
+}
