@@ -72,8 +72,8 @@ public final class DodgeClient {
 	private static boolean rolled, holding, pulled, stepping;
 	private static long backStepAt = Long.MIN_VALUE;
 	private static boolean jumpWasDown, keyWasDown, wasOnGround = true;
-	/** This jump's dash is spent; ticks till the next. */
-	private static boolean airDashed;
+	/** Air dashes used since last touching ground; ticks till the next. */
+	private static int airDashed;
 	private static int airWait;
 
 	private DodgeClient() {
@@ -135,7 +135,7 @@ public final class DodgeClient {
 		boolean ground = player.onGround();
 		if (ground || player.isInWater() || player.isPassenger()) {
 			AcrobaticsClient.grounded();
-			airDashed = false;
+			airDashed = 0;
 		} else if (wasOnGround && player.getDeltaMovement().y > JUMP_RISE) {
 			leap(player);
 		}
@@ -383,17 +383,19 @@ public final class DodgeClient {
 
 	// ---------------------------------------------------------------- in the air
 
-	/** The dash, once a jump: sideways first, then back, else ahead. */
+	/** The dash, once a jump (twice in Arsenal Footwork): sideways first, then back, else ahead. */
 	private static void airDash(LocalPlayer player) {
-		if (airDashed || airWait > 0 || SneakZoom.zoomed(player) || FreerunClient.active() || !SwingAnim.yields(player)) {
+		boolean quick = Dodge.quickFeet.test(player);
+		int maxAir = quick ? 2 : 1;
+		if (airDashed >= maxAir || (!quick && airWait > 0) || SneakZoom.zoomed(player) || FreerunClient.active() || !SwingAnim.yields(player)) {
 			return;
 		}
 		Input input = player.input.keyPresses;
 		float strafe = (input.left() ? 1.0F : 0.0F) - (input.right() ? 1.0F : 0.0F);
 		Vec3 way = turned(player, strafe != 0.0F ? 0.0F : input.backward() && !input.forward() ? -1.0F : 1.0F, strafe);
 		SwingAnim anim = SwingAnim.of(player);
-		airWait = anim != null && anim.state != 0 ? Dodge.AIR_STRING_COOLDOWN : Dodge.AIR_COOLDOWN;
-		airDashed = true;
+		airWait = quick ? Dodge.QUICK_GAP : anim != null && anim.state != 0 ? Dodge.AIR_STRING_COOLDOWN : Dodge.AIR_COOLDOWN;
+		airDashed++;
 		holding = false;
 		backStepAt = Long.MIN_VALUE;
 		begin(player, Dodge.AIR, way, player.level().getGameTime());

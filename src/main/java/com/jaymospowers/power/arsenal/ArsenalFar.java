@@ -248,6 +248,10 @@ public final class ArsenalFar {
 		if (charge > 0.0F) {
 			CHARGED.put(projectile, charge);
 		}
+		ItemStack main = player.getMainHandItem();
+		if (com.jaymospowers.armory.OldGuns.is(main) && !ArsenalFlintlock.isFlintlock(main)) {
+			ArsenalFarMoves.onShot(player, net.minecraft.world.InteractionHand.MAIN_HAND, main);
+		}
 		if (projectile instanceof AbstractArrow arrow && !(projectile instanceof net.minecraft.world.entity.projectile.arrow.ThrownTrident)) {
 			if (Boolean.TRUE.equals(player.getAttached(PRIMED))) {
 				// portal energy: it can't be picked up

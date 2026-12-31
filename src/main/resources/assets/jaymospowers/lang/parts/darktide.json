@@ -115,5 +115,8 @@
 	"message.jaymospowers.darktide.maelstrom_flourish": "The Maelstrom demands over 90% Flourish.",
 	"message.jaymospowers.darktide.maelstrom": "The deep comes up.",
 	"item.jaymospowers.tide_blade": "Blade of Dark Water",
+	"message.jaymospowers.darktide.mirror_fast": "Mirror shade: in step with you.",
+	"message.jaymospowers.darktide.mirror_normal": "Mirror shade: just behind you.",
+	"message.jaymospowers.darktide.mirror_slow": "Mirror shade: half a second late.",
 	"message.jaymospowers.darktide.no_soul_menu": "No souls to show yet: raise a shadow first, and don't aim at a corpse."
 }

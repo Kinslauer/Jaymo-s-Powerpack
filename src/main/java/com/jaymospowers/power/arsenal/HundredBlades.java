@@ -109,6 +109,9 @@ public final class HundredBlades {
 	}
 
 	static void cast(ServerPlayer player) {
+		if (Riftstrider.castUltimate(player)) {
+			return;
+		}
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
 		ArsenalPower.Cooldowns cd = ArsenalPower.cooldowns(player);

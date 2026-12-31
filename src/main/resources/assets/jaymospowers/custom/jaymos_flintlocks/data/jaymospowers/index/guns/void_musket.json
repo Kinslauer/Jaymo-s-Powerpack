@@ -1,0 +1,8 @@
+{
+  "name": "jaymospowers.gun.void_musket.name",
+  "display": "jaymospowers:void_musket_display",
+  "data": "jaymospowers:void_musket_data",
+  "tooltip": "jaymospowers.gun.void_musket.desc",
+  "type": "rifle",
+  "sort": 3
+}

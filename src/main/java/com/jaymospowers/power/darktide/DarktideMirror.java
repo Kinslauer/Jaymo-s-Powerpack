@@ -1,5 +1,6 @@
 package com.jaymospowers.power.darktide;
 
+import com.jaymospowers.combat.Flourish;
 import com.jaymospowers.core.Emotes;
 import java.util.ArrayDeque;
 import java.util.HashMap;
@@ -29,7 +30,27 @@ import net.minecraft.world.phys.Vec3;
 final class DarktideMirror {
 	// ===== the knobs ================================================================================================
 	static final int TIER = 5 - 1, HOLD_TICKS = 100, DELAY = 8;
+	/** Pace delays (ticks): 0 = with you (haste), 1 = just behind (normal), 2 = half a second late (slow). */
+	static final int[] PACE_DELAYS = {2, DELAY, 12};
 	static final float SHARE = 0.4F;
+	private static final Map<UUID, Integer> PACE = new HashMap<>();
+
+	/** Cycles the shade's beat (0: fast, 1: normal, 2: slow) and returns the new mode. */
+	public static int cyclePace(ServerPlayer player) {
+		int next = (pace(player) + 1) % PACE_DELAYS.length;
+		PACE.put(player.getUUID(), next);
+		String key = switch (next) {
+			case 0 -> "message.jaymospowers.darktide.mirror_fast";
+			case 2 -> "message.jaymospowers.darktide.mirror_slow";
+			default -> "message.jaymospowers.darktide.mirror_normal";
+		};
+		player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable(key).withStyle(net.minecraft.ChatFormatting.DARK_AQUA));
+		return next;
+	}
+
+	static int pace(ServerPlayer player) {
+		return PACE.getOrDefault(player.getUUID(), 1);
+	}
 	// ================================================================================================================
 
 	/** Since when each user's meter has stood high (game time). */
@@ -56,6 +77,7 @@ final class DarktideMirror {
 
 	static void forget(ServerPlayer player) {
 		HIGH_SINCE.remove(player.getUUID());
+		PACE.remove(player.getUUID());
 		player.removeAttached(DarktideState.MIRROR);
 	}
 
@@ -75,7 +97,7 @@ final class DarktideMirror {
 			|| !source.is(DamageTypes.PLAYER_ATTACK) || entity == player || !up(player)) {
 			return;
 		}
-		ECHOES.add(new Echo(player.getUUID(), player.level(), entity.getId(), taken * SHARE, player.level().getGameTime() + DELAY));
+		ECHOES.add(new Echo(player.getUUID(), player.level(), entity.getId(), taken * SHARE, player.level().getGameTime() + PACE_DELAYS[pace(player)]));
 	}
 
 	private static void tick(MinecraftServer server) {
@@ -84,7 +106,7 @@ final class DarktideMirror {
 				boolean can = DarktidePower.has(player) && DarktidePower.mastered(player) && player.isAlive() && !player.isSpectator();
 				boolean emoting = up(player) && (Emotes.taunting(player, 0.0F) >= 0.0F || Emotes.waving(player, 0.0F) >= 0.0F
 					|| Emotes.clapping(player, 0.0F) >= 0.0F || Emotes.whistling(player, 0.0F) >= 0.0F || Emotes.gestureTime(player, 0.0F) >= 0.0F);
-				boolean high = can && (0 >= TIER || emoting);
+				boolean high = can && (Flourish.tier(player) >= TIER || emoting);
 				long now = player.level().getGameTime();
 				if (!high) {
 					HIGH_SINCE.remove(player.getUUID());
