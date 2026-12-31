@@ -28,8 +28,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class WebBlobRenderer extends EntityRenderer<WebSymbioteBlob, WebBlobRenderer.State> {
 	// ---- tuning ----
 	/** The body: half-widths (blocks) and how hard it heaves. */
-	private static final float BODY_WIDTH = 0.42F, BODY_HEIGHT = 0.3F, WOBBLE = 0.13F;
-	private static final int RINGS = 7, SEGMENTS = 12;
+	private static final float BODY_WIDTH = 0.45F, BODY_HEIGHT = 0.32F, WOBBLE = 0.16F;
+	private static final int RINGS = 9, SEGMENTS = 14;
+	/** Writhing dorsal wisps curling off the top of the blob. */
+	private static final int WISPS = 4;
 	/** Tendrils: how many, where they plant (ahead of the body, spread over this many degrees each side), how far before one lets go. */
 	private static final int LEGS = 5;
 	/** Dying, it has shrunk to nothing by this many ticks in (WebAbsorb draws one a rival killed in sooner). */
@@ -193,7 +195,9 @@ public class WebBlobRenderer extends EntityRenderer<WebSymbioteBlob, WebBlobRend
 		// dying, it shrinks into itself (drawn into the rival that killed it, it shrinks into them as it goes)
 		poseStack.scale(state.left, state.left, state.left);
 		collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(WebStrainLook.texture(WebLineRenderer.TENDRIL_TEXTURE, state)), (pose, buffer) -> {
-			body(buffer, pose, center, time, state.moving ? 1.6F : 1.0F, light);
+			float speed = state.moving ? 1.6F : 1.0F;
+			body(buffer, pose, center, time, speed, light);
+			wisps(buffer, pose, center, time, speed, light);
 			for (int i = 0; i < LEGS; i++) {
 				Vec3 tip = state.feet[i];
 				if (tip == null) {
@@ -201,16 +205,35 @@ public class WebBlobRenderer extends EntityRenderer<WebSymbioteBlob, WebBlobRend
 				}
 				Vec3 flat = new Vec3(tip.x, 0.0, tip.z);
 				Vec3 out = flat.lengthSqr() < 1.0E-4 ? state.heading : flat.normalize();
-				Vec3 root = center.add(out.scale(BODY_WIDTH * 0.8)).add(0.0, -BODY_HEIGHT * 0.2, 0.0);
-				// rigid: straight up to a knee raised over its grip, then straight down onto it
+				Vec3 root = center.add(out.scale(BODY_WIDTH * 0.78)).add(0.0, -BODY_HEIGHT * 0.12, 0.0);
+				// organic 3-segment arch: rises steeply from the body, curves over a high shoulder/knee, then hooks down to grip
 				Vec3 knee = knee(root, tip, out);
-				double kneeRadius = Mth.lerp(0.5, LEG_ROOT_RADIUS, LEG_TIP_RADIUS);
-				WebLineRenderer.tube(buffer, pose, root, knee, LEG_ROOT_RADIUS, kneeRadius, i, light);
-				WebLineRenderer.tube(buffer, pose, knee, tip, kneeRadius, LEG_TIP_RADIUS, i + 1, light);
+				Vec3 upper = root.lerp(knee, 0.55).add(0.0, 0.11, 0.0);
+				Vec3 lower = knee.lerp(tip, 0.52).add(out.scale(0.06)).add(0.0, 0.06, 0.0);
+				double r1 = Mth.lerp(0.32, LEG_ROOT_RADIUS, LEG_TIP_RADIUS);
+				double r2 = Mth.lerp(0.68, LEG_ROOT_RADIUS, LEG_TIP_RADIUS);
+				WebLineRenderer.tube(buffer, pose, root, upper, LEG_ROOT_RADIUS * 1.15, r1, i, light);
+				WebLineRenderer.tube(buffer, pose, upper, lower, r1, r2, i + 1, light);
+				WebLineRenderer.tube(buffer, pose, lower, tip, r2, LEG_TIP_RADIUS, i + 2, light);
 			}
 		});
 		poseStack.popPose();
 		super.submit(state, poseStack, collector, camera);
+	}
+
+	/** Writhing dorsal symbiote wisps curling off the top of the loose blob so its silhouette reads as alive. */
+	private static void wisps(VertexConsumer buffer, PoseStack.Pose pose, Vec3 center, float time, float speed, int light) {
+		for (int i = 0; i < WISPS; i++) {
+			double a = (Math.PI * 2.0 * i / WISPS) + 0.45;
+			Vec3 radial = new Vec3(Math.cos(a), 0.0, Math.sin(a));
+			Vec3 p0 = center.add(radial.x * BODY_WIDTH * 0.45, BODY_HEIGHT * 0.7, radial.z * BODY_WIDTH * 0.45);
+			double sway1 = Math.sin(time * 0.19 * speed + i * 1.7) * 0.12;
+			double sway2 = Math.cos(time * 0.25 * speed + i * 2.3) * 0.14;
+			Vec3 p1 = p0.add(radial.x * 0.14 + sway1, 0.22 + 0.04 * Math.sin(time * 0.15 + i), radial.z * 0.14 + sway2);
+			Vec3 p2 = p1.add(radial.x * 0.18 + sway2 * 1.4, 0.16 + 0.05 * Math.cos(time * 0.21 + i), radial.z * 0.18 - sway1 * 1.4);
+			WebLineRenderer.tube(buffer, pose, p0, p1, 0.048, 0.028, i + 10, light);
+			WebLineRenderer.tube(buffer, pose, p1, p2, 0.028, 0.010, i + 11, light);
+		}
 	}
 
 	/** A tendril's knee: where its two halves (half its length each) meet, raised up and a little out from the body. */

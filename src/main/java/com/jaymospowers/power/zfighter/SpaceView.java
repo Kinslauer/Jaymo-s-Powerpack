@@ -124,7 +124,7 @@ public final class SpaceView {
 
 	/** Just off home's face, out the way {@code facing}. */
 	public static Vec3 off(Vec3 facing) {
-		return SpaceFlight.homeCentre().add(facing.scale(SpaceFlight.HOME_RADIUS + SpaceFlight.EXIT_OFF));
+		return SpaceFlight.homeCentre().add(facing.scale(SpaceFlight.homeRadius() + SpaceFlight.EXIT_OFF));
 	}
 
 	/**

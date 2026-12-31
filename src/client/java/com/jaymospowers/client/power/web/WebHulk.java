@@ -44,7 +44,7 @@ final class WebHulk {
 	 * (the hips {@code WebHulkMesh.LEG_LIFT} up, the neck {@code WebHulkMesh.BODY_LIFT} up along the torso, Andy: "he
 	 * looks short and stocky like a gremlin rather than a behemoth") is the mesh's.
 	 */
-	static final float ARM_OUT = 5.0F, LEG_OUT = 2.2F, HEAD_DOWN = -1.5F, HEAD_FORWARD = 4.0F;
+	static final float ARM_OUT = 5.5F, LEG_OUT = 2.2F, HEAD_DOWN = -1.2F, HEAD_FORWARD = 4.4F;
 	/**
 	 * The head on its neck: turned at most {@code HEAD_YAW_MAX} either way and rolled {@code HEAD_ROLL_MAX} (radians);
 	 * tipped back from the torso at most {@code HEAD_BACK_MAX} (further, the back of the skull sinks into the traps; in
@@ -63,7 +63,7 @@ final class WebHulk {
 	 * {@code TENDRIL_WIDE} times as far out and {@code TENDRIL_DEEP} pixels further back, each tendril {@code TENDRIL_THICK}
 	 * times as thick and {@code TENDRIL_LONG} times as long.
 	 */
-	static final float TENDRIL_WIDE = 1.6F, TENDRIL_DEEP = 1.5F, TENDRIL_THICK = 1.3F, TENDRIL_LONG = 1.15F;
+	static final float TENDRIL_WIDE = 1.7F, TENDRIL_DEEP = 2.0F, TENDRIL_THICK = 1.4F, TENDRIL_LONG = 1.25F;
 	static final float[][] TENDRIL_REST = WebSlender.grown(WebSlender.TENDRIL_REST, TENDRIL_WIDE, TENDRIL_DEEP, TENDRIL_THICK, TENDRIL_LONG);
 	static final float[][] STRANDS = WebSlender.grown(WebSlender.STRANDS, TENDRIL_WIDE, TENDRIL_DEEP, TENDRIL_THICK, TENDRIL_LONG);
 	/**

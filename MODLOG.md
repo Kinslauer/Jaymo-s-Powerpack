@@ -22317,3 +22317,115 @@ Andy's Character page picks (2026-12-31), all as suggested on the mock-up:
 
 - `BlackShell#breaks` tells Kingdoms' `ShutSky`, and `ReefKing#nearest` finds him or a shadow of him for the vampires sworn to fight him.
 - Built; not played.
+
+## 0.41.56 (2026-12-31): the last ten seconds: white fire, heat, and a blow that finds you underground (#4560)
+
+Andy's Pangaea picks, 2026-12-31, on whichever world is being fallen on.
+- **White fire crosses the sky**: ten seconds before two worlds touch, a jagged line of white fire runs from one horizon to the other and widens. It's only on the sky, so you still see the ground and the way out. In low-end mode the sky just pales.
+- **Anyone outside gets burned**: over those ten seconds grass, leaves and trunks near players catch fire, a couple of places a tick, and anyone in the open burns for about a heart a second. A roof or water keeps it off. With mob griefing off nothing catches fire.
+- **The blow finds you underground**: it still throws whoever is in the open; now it also comes through the stone, with a jolt, dust off the ceiling and two and a half hearts, to whoever is under a roof or in a mine. Sixty blocks down buys about two seconds, and the deepest and farthest place about five. In the open it does the same harm now. A Gravity holder's Immense Field still stands against it.
+- `incursion.Scorch`, `Impact#through`/`#late`, client `sky.SkySeam`, `FallingSky#white`. Operators: `/incursion start home`, then `/incursion seconds` leaves fifteen seconds.
+- Built; not played.
+
+## 0.41.57 (2026-12-31): the worlds melt into one, and home is a bigger planet after (#4562)
+
+Andy's Pangaea picks, 2026-12-31, seen from deep space as the lands join.
+- **Melts, folds in, rains back**: the pieces of the worlds no longer fall into a white point. They fall in on each other melting, their crust breaks and slides round in bands with the bright rock showing through, a cloud of it hangs over and comes down again, and it cools piece by piece into the joined land. No new moon, no rings. It takes about ten seconds; a third of the pieces in low-end mode.
+- **A bigger planet**: once the lands have joined, home is a fifth wider from space, and you come down on it that much sooner. The land you walk is as big as ever. Undone, it's its old size again.
+- `sky.WorldsBurst#together`, `SpaceFlight#homeRadius`; clients are told with `Incursion.Sync`. Operators: `/pangaea join test-world film` on a trial world.
+- Built; not played.
+
+## 0.41.58 (2026-12-31): The Reef's star takes a host (#4561)
+
+- After five nights under the Reef King's sky, hold up a Star Piece on the Overworld and the star settles in you till his sky breaks. One of you at a time.
+- Whatever you hit with burns, his own take half as much again, his plate cracks for you, and one blow burns the black out of anyone he's taken.
+- If you aren't a Solmeri, you get their power for as long: the gold, all eight Gravitas moves at full strength, their flight, and All of It on C. If you have a power of your own, a button on the powers screen's Gravitas page puts it back on your keys.
+- If you are one, you get a new ultimate, the Weight of the Sun (hold Sneak and C): a small sun lifts everyone under it off the ground, then all its weight comes back at once. By day it tears a hole in his sky.
+- For testing: `/blackshell star`. Built; not played.
+
+## 0.41.59 (2026-12-31): A sapling that grows into a house, and a splinter of raw magic (#4563)
+
+- The third person you get back from the Reef King gives you a Hollow Sapling, and every tenth after that. Plant it in open ground: it lights up when it's dark, and by morning it's a hollow oak with a door, a bed in the loft, a barrel and lamps. It won't grow into anything you've built.
+- From the third night under his sky a green splinter may fall out of the black. Squeeze it (use) and nothing can stand up to you while it stays in your hand, and more so every ten seconds. Let go in time and it only leaves you weak. Hold on for fifty seconds and it tears up the land around you.
+- For testing: `/blackshell thing splinter`, `/give @s jaymospowers:hollow_sapling`. Built; not played.
+
+## 0.41.60 (2026-12-31): the worlds melt into one, and home is a bigger planet after (#4562)
+
+Andy's Pangaea picks, 2026-12-31, seen from deep space as the lands join.
+- **Melts, folds in, rains back**: the pieces of the worlds no longer fall into a white point. They fall in on each other melting, their crust breaks and slides round in bands with the bright rock showing through, a cloud of it hangs over and comes down again, and it cools piece by piece into the joined land. No new moon, no rings. It takes about ten seconds; a third of the pieces in low-end mode.
+- **A bigger planet**: once the lands have joined, home is a fifth wider from space, and you come down on it that much sooner. The land you walk is as big as ever. Undone, it's its old size again.
+- `sky.WorldsBurst#together`, `SpaceFlight#homeRadius`; clients are told with `Incursion.Sync`. Operators: `/pangaea join test-world film` on a trial world.
+- Built; not played.
+
+## 0.41.61 (2026-12-31): the tide climbs higher every day under a falling world (#4564)
+
+Andy's Pangaea picks, 2026-12-31, while a world falls on the Overworld.
+- **The sea moves by itself** for as long as one is falling, whatever `/tides` is set to, within 48 blocks of a player on natural shores. High water comes a block and a half up the shore on the first day, then two, two and a half, and three on the last; each low water drops as far. The hours are the tide table's own. Pushed away or broken, every shore goes back to how the world made it.
+- **The sea can draw back**: four blocks down, twenty blocks out, over about ten seconds, and in again. Kingdoms does it before each wave of the last day.
+- At most 192 blocks change a tick while it moves; `/tides lag` still measures it. `/tides draw` (operators) draws it back while a world is falling.
+- When the lands join, every shore is put back first, so none of the old sea is left in the new land.
+- `water.SeaTides#pulled`, `#climb`, `#drawBack`.
+- Built; not played.
+
+## 0.41.62 (2026-12-31): the moon loses its place while a world is falling (#4567)
+
+Andy's Pangaea picks, 2026-12-31.
+- **The moon is drawn off its way** toward the other world for as long as one is falling, a little on the first day and up to forty degrees at the end: in the sky of the world it falls on, in home's high sky, and seen from the falling world itself. When it's over it wanders back within half a minute.
+- The sun and the stars keep their places, and so do the month, the tide table and the blood, harvest and blue moons: they still come on their nights.
+- A telescope finds the moon where you see it, and so does Nadir when it reaches up for it.
+- `incursion.MoonDrift`, client `mixin.MoonDriftSkyMixin`. It costs a few sums a frame.
+- Built; not played.
+
+## 0.41.63 (2026-12-31): hails: middle mouse holds someone till you let them go (#4572)
+
+- **The dot** (Andy: "i want the dot outside of combat to only appear while holding the mmb, then after locking on a target it stays toggled until you use mmb again or escape or you leave the conversation through talk"): out of combat mode it shows only while middle mouse is down, takes whoever it rests on, and stays on them when you let the button go. Middle mouse again lets them go, and so does Esc (which then doesn't pause; Esc again does). Looking away no longer does (`LockOnClient`, `HailKey`, `HailEscapeMixin`).
+- **Changing over**: kept down after letting someone go, middle mouse brings the dot back for someone else. Pressed while you're turned away from the one held, it goes straight to whoever is in front of you.
+- **Close up**: the dot takes someone you stand face to face with. It measured to the middle of their body, so with your eyes on their face they counted as out of the way.
+- **Who it takes**: a person or an animal in reach of the dot before a golem or an armour stand nearer the middle.
+- **It ends by itself** only when there's nobody to talk to: they're dead, down, asleep, or haven't been able to hear you for ten seconds. A monster still locked as combat mode ends is let go.
+- **The dot with no choices**: the server drops a lock it can't see for a while, and was never told again, so the dot stayed on someone nobody could talk to. It's told once a second now (`LockOn#set`).
+- **Combat mode** locks as it did. If it comes on while someone is hailed and you're looking elsewhere, they're let go, not fought. Tapping middle mouse with a foe about squares up to them only when they're by the crosshair, so it no longer stops the dot coming up.
+- **Jade** follows the one hailed while you're turned toward them, and shows blocks again when you turn away.
+- Not played. `HailKey` alone was run through its cases outside the game.
+
+## 0.41.64 (2026-12-31): The Reef King can't be saved by a totem (#4577)
+
+- The Reef King and his shadows wear an illager's body, and one illager in 40 carries a hidden Totem of Undying. When that body had one, the blow that should have beaten him left him standing at half a heart. They never carry one now.
+- It's also why the game test for his shadow failed now and then.
+- Classes: `ReefKing`, `ReefKingTests`.
+- Not played.
+
+## 0.41.65 (2026-12-31): remove Interactive Foliage and SWAY API for now (#4543)
+
+- **Pack**: removed Interactive Foliage (`mc2-interactive-foliage`) and its library SWAY API (`sway`) from the modpack
+  for now (`build.gradle`). Andy's spark profile `743RGSZGrl` (2026-12-30) still showed Interactive Foliage's
+  `GpuFoliageRenderer` taking ~10% of the render thread even on its Low preset.
+- `FoliagePreset` and Kingdoms' `FoliageWindMixin` stay in place as no-ops when the mod isn't loaded so it is easy to
+  bring back later if wanted.
+- Verified with `gradlew compileJava compileClientJava` and `tools/pr_checks.py`; not played in-game.
+
+## 0.41.66 (2026-12-31): Star-readers say what they've dug out of the ones that fell (#4519)
+
+- "Ask about the sky" on a star-reader goes on to three questions: what they find in them (hinges, a screw that turns the wrong way), whether
+  somebody lived there, and whether there's another one coming. They've never seen one of the people.
+- Whether the next falling world is one that nobody sees in time is settled up to three days before it comes (`Comings.signs`), so
+  those who watch the sky can warn of the others and be caught out by that one. How often each comes hasn't changed.
+- `incursion/SkyWatch` is what Kingdoms asks about the falling worlds, by name. `docs/Sky-Watchers-Plan.md`.
+- Built; not played.
+
+## 0.41.67 (2026-12-31): the rest of the powers' moves can go on the skill bar (#4578)
+
+- Andy: "All player abilities from classes heritage or otherwise should be able to put on the skillbar". Beside the power keys, the Skill Bar page (Jaymo's Kingdoms) now offers every move with a key of its own: the symbiote's and the Web brute's, Chrono's slow, mark, skip and catch, the Wind's storm hammer, Arsenal's four stances, Ki Sense, the Scouter's scan, the rig and its pieces, and the nanites'. A key needs no binding for its entry to work.
+- A rig's moves on R, G, V, B and C for someone with no power; a Flame Avatar's three and an Emberborn's Cinderfall.
+- What only the ] wheel had: Arsenal's places, travel and blades, Darktide's forms and soul menu, rock orders, web moves, the symbiote's, Z Fighter's and nanites' wheels, the rig menu, World Breaking and Making, the Stranger's Gift, boxing styles, Darkvision and Meditate. A menu opened from the bar makes what you pick at once, where the ] wheel readies it for ].
+- `BarKeys` (each player's list is kept for a second, so the bar's per-tick check stays cheap), `BarKeysClient`, `ActionWheelScreen#bar`. Everything starts hidden. Not played.
+
+## 0.41.68 (2026-12-31): symbiote models rework and ZFighter hair body collisions (#4571)
+
+- **Big Suit** (`WebHulk`, `WebHulkMesh`, `WebBigHead`, `tools/gen_web_hulk.py`): reworked proportions into a stronger V-tapered silhouette with broader upper ribcage/pecs/lats, tighter waist, higher arched traps wrapping into the neck, dorsal spine ridges, larger deltoid shoulders, rear triceps, clawed fists, longer forearm spurs, and higher-contrast wet-goo shading (`web_symbiote_hulk*.png`, `web_symbiote_hulk_chest.png`, `web_symbiote_flesh*.png`, `web_symbiote_mouth*.png`). Tuned head placement and back tendril crown offsets to match.
+- **Symbiote Wings** (`WebSymbioteWingsLayer`, `tools/gen_web_extras.py`): upgraded to a wider 5-rib cambered 3D airfoil with 2-segment curved finger ribs, scalloped two-stage bays, double wrist thumb-claws and joint spurs, outer-wingtip flap lag, and regenerated `web_symbiote_wings.png`.
+- **Loose Symbiote Blob** (`WebBlobRenderer`): higher-detail heaving body (`9x14`), 3-segment arched tendril legs, and 4 writhing dorsal wisps.
+- **Hair Collisions** (`ZFighterHair`): solved hair locks in body-local space with segment-by-segment collision against the torso box, upper-arm capsules, and skull sphere so long hair contacts the back and flows smoothly around shoulder and torso collisions instead of clipping through.
+- **No more hair spikes** (`ZFighterHair`): a lock that touches an arm or the back only turns aside where it touches, then hangs down again (`HANG`). Before, the push was handed on down the lock, so side locks stood straight out from an arm. Checked in drawings made from the same maths, not in game.
+- **Super 3's crown is a mane** (`tools/zfighter_hair/hair.js`, `ZFighterHairStyles`): the spires on top are gone in all six sets. Rounded tufts now rise off the brow, arch over and overlap down onto the mane, over a domed cap (Andy: "the spikes look too much like spires instead of mounds like a mane"). Each set keeps its own height and width. Super and Super 2 keep their spikes. Seen in drawings, not in game.
+- Built (`compileJava`, `compileClientJava`); not played in-game.

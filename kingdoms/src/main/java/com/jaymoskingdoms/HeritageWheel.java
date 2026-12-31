@@ -26,6 +26,8 @@ public final class HeritageWheel {
 	/** The tiles, in the order the wheel shows them. */
 	public static final String KIT = "kit", SEARCH = "search", VINES = "vines", GRAB = "grab", REGROW = "regrow", CRASH = "crash",
 		WARD = "ward", ALIGHT = "alight", TAIL = "tail", ABSORB = "absorb", BUD = "bud", SWALLOW = "swallow", GRAVITAS = "all_of_it";
+	/** All of them. */
+	static final List<String> ALL = List.of(KIT, SEARCH, VINES, GRAB, REGROW, CRASH, WARD, ALIGHT, TAIL, ABSORB, BUD, SWALLOW, GRAVITAS);
 	/** How often (ticks) a player's tiles are looked at again, and sent if they changed. */
 	static final int EVERY = 20;
 
@@ -207,7 +209,7 @@ public final class HeritageWheel {
 	}
 
 	/** A tile picked: what the heritage key does for it, with nothing held. */
-	private static void use(ServerPlayer player, String id) {
+	static void use(ServerPlayer player, String id) {
 		if (!entries(player).contains(id)) {
 			send(player);
 			return;
