@@ -22178,3 +22178,69 @@ Two masked sisters offer to destroy a falling world for you. Refuse them, accept
 - `/farshore dig forget` forgets all of it.
 - Costs: nothing each tick beyond the eye's own look, twice a second, at who's by it.
 - Built and covered by game tests. Not played, and the crew's going and coming hasn't been seen with real villagers.
+
+## 0.41.38 (2026-12-31): A Solmeri's boulder is in their hands (#4544)
+
+- **The piece of ground a Solmeri tears up lies on both palms**, one block or eight. It floated well over the head, a block or so clear of the hands, and trailed behind when they moved.
+- It turns as they turn, keeps up with them, and the arms stay up under it wherever they look. In first person you see it on your hands when you look up, and never over what you aim at ahead.
+- A Solmeri turned into a Hollow keeps the moves of their golden arms (see Kingdoms' note).
+- `BlockCluster.ALOFT` (who holds it, synced) and `aloft` (where the palms are), `Boulders`, `BlockClusterRenderer`, `HandsPose`. `LimbBends`: every pose's folded elbows and knees in one place, and how each arm is folded for what is laid over it. Built and game tested (in Kingdoms' `SolmeriTests`, where the blood is); not played.
+
+## 0.41.39 (2026-12-31): Fists that don't block your own view, and weapons that lie in the hands (#4545)
+
+- **Blocking with bare fists leaves your view open.** The Arrow Slit stands a forearm up on either side of what you look at with a narrow slot between; the Long Guard holds the off hand out ahead, under your aim; the Bastion lays its forearm along the bottom. Both forearms used to cross right over the middle in all three. Only your own first person view: what each guard blocks and costs, and how others see it, are as they were.
+- **A weapon in a fight runs straight up through the fists.** Most leaned ten degrees off the line of the stroke and stood a pixel or two off the middle of the hand, so a two-handed haft missed the second hand and a blade wasn't quite where it cut. The swings themselves are untouched.
+- **A claymore looks bigger in your own first person view**: 15% longer and 30% wider. Its real length and reach, and how others see it, are as they were.
+- `GuardView`, `HeldLine` (told from each item's own hold, so any resource pack's model lines up), `SwingPose.submitItem`. Built; the guards and every weapon's line checked by measuring; not seen in game.
+
+## 0.41.40 (2026-12-31): UI overhaul step 2: one message line, place names, quiet in a fight (#4546)
+
+- **One message line** (Andy's UI overhaul picks v1, 2026-12-30): every action-bar line from any mod now goes through `client/hud/MessageLine` (generated from `tools/ui_style/MessageLine.java.txt`). One line shows, low in the middle where vanilla's action bar sits, on the kit's soft plate (no plate in the vanilla HUD style), with the 0.15 s fade. Lines from the same source (the same words key, or the same words except for numbers and a hold's bar) update in place, so charge bars and counts still read live. A warning (red words, or a key saying can't, broken, too much, hostile...) takes over at once. Anything else waits until the line up has had 0.7 s. A line still waiting after 3 s is dropped. Vanilla keeps the line, so code that reads it back still works. The nanite form label fades early, as it did before.
+- **Place names** (pick e1): Kingdoms' "Entering Kelhollow (Friendly)", camp and illager hold lines now show big at the top middle in the title lettering and the kit's gold, with how they take you underneath, then fade after 3 s (`client/hud/PlaceTitle`). They no longer go on the bar.
+- **Quiet in a fight** (pick v2): from your first blow, given or taken, until 5 s after the last, no tip cards come up (a card waits, or the one up pauses), the context hints at the right edge hide, and tip-type lines are dropped. Threats and your own state still show. The quiet is shared with Kingdoms and Kitchen through Fabric Loader's object share (`jaymos:fight_quiet_until`).
+- Tip cards now use the kit's frame and fade, and a card left waiting more than 60 s is dropped.
+- Built; not played.
+
+## 0.41.41 (2026-12-31): Solmeri grab takes what the crosshair is on, keeps people in the arms, and tears stone (#4547)
+
+- **Grab and Carry takes what your crosshair is on**: the body or the block marked, in first or third person. Your lock-on target and whoever stands near your line of sight no longer come first; with nothing under the crosshair it still takes whoever is right in front, then the one you're locked on.
+- **People stay in your arms.** A villager on their feet taken up with Grab and Carry was let go the very next tick (any level, not only level 1). Now they stay while the move is yours; big ones go overhead.
+- **The neck grab is for somebody you're fighting** (Andy's pick): monsters, anyone after you, anyone you or they hit in the last 10 seconds, or another player in combat mode too. Combat mode alone no longer makes every villager a foe, so F + left click carries calm folk in your arms.
+- **Tearing a boulder out**: stone, cobblestone and deepslate from the first day (before, only blocks as soft as dirt); harder ones come as the move grows. The block you look at is always the one that comes; looking at grass or a flower tears the ground under it; a block too hard for you says so. The Body page's "heaviest thing you lift" follows it.
+- `mortal.gravitas.GrabAim` (+ client `fight.GrabAimClient`), `core.Carry#takeUpGripped`/`GRIP_LASTS`, `NeckGrab#foe`, `Boulders#tear`/`LEAST_HARDNESS`, `Feats#hardest`.
+- Game tests: villager carried and still held, crosshair pick, struck villager by the neck, stone/obsidian/grass tears. Built; not played.
+
+## 0.41.42 (2026-12-31): UI overhaul step 3a: HUD-less play and the Glance key (#4548)
+
+- **Glance** (Andy's UI overhaul picks d3, g1, n1, n2, 2026-12-30): hold Caps Lock to see every number. Everything that waits out of sight fades in over 0.15 s, a little dimmed: the power's badge, block and controls, the stomach, the party list, the kin sense, HudBars' gauges, the effect icons, the body block, Auto HUD's bars and hotbar (its peek), Jade's whole panel and Ember's Atlas's coordinate and world lines. A line under the awareness eye says where you are and your coordinates. Let go and it all fades out. Nothing pauses (`client/hud/Glance`, key "Glance (hold)").
+- **Combat mode off Caps Lock** (Andy: "Combat mode can stay on tab"): a tap of Tab still toggles it. Its own key starts unbound (Controls can set it), and installs that had it on Caps Lock get it unbound once (key move v24). The guided hour's combat mode lesson names the Tab key.
+- **HUD-less play** (picks d2, d3): while "Hide the HUD until it matters" is on (the Settings toggle that was "Auto HUD hiding", and `/autohud`), the pieces above stay out of sight until their number changes, then show for 3 s (`HudZones.QUIET`, `HudZones.place(..., value)`, `HudZones.poke`). The power's block also shows while a power key is held, a cooldown runs or combat mode is on. The power's other pieces (charge bars, crosshair marks) are drawn as before. Auto HUD keeps a changed bar up for 3 s instead of its own 2 s (only when it's still on its default). The crosshair already shows only while you aim or hold a weapon (from 12-21), so it isn't changed.
+- **The body block** (pick l3, our HUD style only): your health, armour, food (a vampire's blood), thirst and wind as bars in the bottom-left corner, warmth as a word, and the effects that change how you play under them (burning, poisoned, slowed, soaked, pick e2). It shows when one of those changes (3 s), with Glance, and while health, food, thirst or air runs low or one of those effects lasts. It takes over from vanilla's heart, armour, food and air rows, our heart crystal count, Kitchen's thirst drops, bites, thermometer and wetness glass, and Kingdoms' blood vials. In the vanilla HUD style those rows stay, and Auto HUD hides and shows them as before (`client/hud/BodyBlock`).
+- **What you look at** (pick l2): one word under the crosshair after half a second on the same thing (the name Jade heads its panel with). Jade's panel shows only with Glance. No word in a fight (`client/hud/LookWord`, `compat/JadeOnHails`).
+- **Effect icons** (pick e2): vanilla's effect icons wait for Glance.
+- **Wind in a fight** (pick f1): in combat mode, or within 5 s of a blow, the wind bar sits under the crosshair and stays up. Out of a fight, in our HUD style, the body block holds your wind instead.
+- Built; not played.
+
+## 0.41.43 (2026-12-31): UI overhaul step 3b: the downed screen and a ready chime (#4549)
+
+- **The downed screen** (Andy's UI overhaul pick w1, 2026-12-30: "grey, heartbeat, one line, their words in subtitles, nothing else"): while you're down, the rest of the HUD goes. That means our zoned pieces, the body block, vanilla's hotbar, bars, crosshair and effect icons, Jade, tip cards and chat. The grey, the heartbeat and the action-bar line (the give-up hold) stay. Words said around you come as subtitles (Kingdoms). Other mods can read whether you're down through the object share (`jaymos:downed`).
+- **Ready chime** (pick d4, the HUD-less board's "a chime when a move is ready"): in HUD-less play a power's move that comes off cooldown gives a soft chime, since its chip may be out of sight.
+- The body cues the board names were already built: red edges on the hit side, the heartbeat and the grey at low health (PainHud, HurtGrey), the music dip (MusicFilter), and the wind bar's tremble when winded. There's still no breathing sound when you're winded, because the pack has no sound for it.
+- Built; not played.
+
+## 0.41.44 (2026-12-31): UI overhaul step 4a: menus in the kit, and one Menu look setting (#4550)
+
+- **Reason-look menus in the kit** (Andy's UI overhaul picks k1-k4, 2026-12-30): on the Reason look every screen of ours now draws its panels and windows the way the HUD does. That's a warm near-black plate, solid on menus, with a 1 px bronze line and small corner brackets. The coloured stripe along the top is gone; a power's colour stays on its own chips. Text, gold and red are the kit's, and "good" is the kit's teal. Screen titles use the title lettering (Jacquard 24) at half size. The H menu's bar is bronze too, and the hover boxes are the same plate. Charcoal and Vanilla light keep vanilla's windows and colours, so each look stays consistent with itself.
+- **Menu look** (pick h2): the Settings page now has one "Menu look" row (Reason, Charcoal or Vanilla light) beside "HUD style". It replaces the separate "Texture look" and "Screens on the vanilla look" rows. The bar or side-list row is renamed "Menu layout". /texturelook and /uilook still work.
+- Built; not played.
+
+## 0.41.45 (2026-12-31): UI overhaul step 4c: other mods in the kit (#4551)
+
+Andy's UI overhaul pick m1 (2026-12-30): other mods go into the kit wherever a mod lets us. Nothing of theirs is copied or shipped; their own pictures are recoloured as they load.
+- **JEI:** its item list, bookmarks, recipe window, tabs and slots now take the dark window tones on the Reason look and the charcoal look, so they match the inventory beside them. The recipe window's grey labels turn light.
+- **Trinkets:** the extra-slot pop-ups beside the inventory get the same dark tones.
+- **Item tooltips:** on the Reason look every item tooltip is the kit's plate: warm, with a bronze line and corner brackets. Legendary Tooltips still frames rare gear its own way. The vanilla looks keep vanilla's tooltip.
+- **Toasts:** on the Reason look, Fancy Toasts' default toast swaps its cold navy for the kit's warm plate and bronze rim.
+- **Jade:** with our HUD style, its box uses the kit's plate; with the vanilla HUD style it goes back to Jade's own dark box. A theme you picked yourself in Jade's settings is kept.
+- The inventory, Trash Slot and voice chat's panels were already painted dark on the Reason look; they now use the kit's warm tones since step 4a. Ember's Atlas keeps its parchment, as picked. TaCZ is left as it is.
+- Built; not played.

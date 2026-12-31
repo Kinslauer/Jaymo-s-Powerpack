@@ -23,8 +23,34 @@ curtains, film bars) is placed by one of eight zones. Previews: project files `a
   its power's colour (a power's colour only on its own chips). 20 px chips 2 apart, flat 3 px bars over a faint track,
   shadowed vanilla text, `HudStyle.TITLE` (Jacquard 24) only for title cards, place names and screen titles, and
   `fade`/`slide` for the 0.15 s, 4 px way in and out. Never hard-code a plate, gold or red in a HUD piece.
+- Screens share the kit's look per menu look (picks k1-k4; Settings "Menu look": Reason, Charcoal or Vanilla light). On
+  Reason, `UiStyle`/`Ui`/`KitchenUi` (from `tools/ui_style/core.java.txt`) draw `panel`, `window` and `frame` as the kit's
+  plate (warm `PANEL`/`WINDOW_BODY`, a 1 px bronze `FRAME` line, `TICK` corner brackets, no stripe), use the kit's ink,
+  gold, red and teal (`GOOD` is teal there), and set titles in the title lettering at half size (`title`, `titleCentred`,
+  and `header`). Charcoal and Vanilla light keep vanilla's windows and colours. Never hard-code a panel or gold on a screen.
+- Other mods (pick m1): `packlook/DarkPanels` repaints their light grey panels in the window tones on the dark looks (JEI's
+  panels and tabs, Trinkets' pop-ups, the inventory, voice chat and the others it lists), and on Reason Fancy Toasts' default
+  toast. Item tooltips on Reason are the kit's plate (vanilla's tooltip sprites in `resourcepacks/vanilla_style`, written by
+  `tools/gen_hover_box.py`). Jade's theme is `jaymospowers:kit` with our HUD style (`JadePreset`). TaCZ is left as it is.
 - `client/hud/PowerDock`: the power's own block is the right dock's row 10; powers put their chip row on its bottom
   edge with `PowerDock.origin(CHIP)` and their lines over it. `PowerClient.hudHeight` (default 48) sizes the block.
+
+## HUD-less play and Glance
+Andy's UI overhaul picks (2026-12-30, d2, d3, l2, l3, e2, m2, n1, n2). While "Hide the HUD until it matters" is on (Settings,
+`/autohud`; Powers' `client/hud/Glance#hudless`, shared as `jaymos:hudless`):
+- The pieces in `HudZones.QUIET` (power badge, power block, power controls, nanite hints, stomach, party, kin sense) and
+  HudBars' gauges (focus row 5) wait out of sight. A piece shows for 3 s after its number changes: pass the number to
+  `HudZones.place(zone, id, row, w, h, value)`, or call `HudZones.poke(id)`. All show while Glance is held.
+- Glance: hold Caps Lock (`Glance.fade()`, shared as `jaymos:glance`). It also peeks Auto HUD's bars up, lets the effect
+  icons, Jade's panel and Ember's Atlas's coordinate lines show, and puts the place and coordinates under the eye (top row 40).
+- `client/hud/BodyBlock` (our HUD style only): health, armour, food, thirst, wind and warmth, bottom-left corner. It takes over
+  vanilla's rows and the rows mods hang on them; they read `jaymos:body_block` to step aside. Kitchen shares its readings
+  (`jaymos:body_readout`), Kingdoms a vampire's blood (`jaymos:body_food`).
+- `client/hud/LookWord`: one word under the crosshair (below row 1) after half a second, in place of Jade's panel.
+- A new piece that only shows a number belongs in `QUIET`; one you act on (a charge, a struggle, a timing) doesn't.
+- Downed (`DownedHud.down()`, shared as `jaymos:downed`): every zone hides, and so do vanilla's hotbar, bars, crosshair,
+  effect icons and chat, plus Jade and the tip cards. Only the grey, the heartbeat, the action-bar line and Kingdoms'
+  `DownedSubtitles` show.
 
 ## Zones and rows
 | Zone | Anchor | Rows |
@@ -33,9 +59,9 @@ curtains, film bars) is placed by one of eight zones. Previews: project files `a
 | `DOCK_LEFT` | left of the hotbar ending at cx-122, stacks up, right-aligned | 5 Spell Engine's skill bar (RPG Series class skills and Weapon Forms, Kingdoms `SkillBarDock`) · 10 stomach · 15 valor · 20 symbiote arm · 30 body row: stance, wounds doll, body heat (only while hot, cold, heading there or holding a thermometer), wetness (Kitchen, while wet) |
 | `FOCUS` | centred, bottom at H-76 (over the action-bar line), stacks up | 4 stamina bar and poise pips (`FeathersHud`; Kitchen's own wind bar takes row 5 without Powers) · 5 drawn gauges (`HudBars`: ink, heat, fuel...) · 10 struggles (seizure, symbiote) · 11 Grue line · 15 ape rage · 20 forms belt · 30 spirit line, Reaper line (shows when the Toll changes or bodies come near, then fades) · 40 clash timing |
 | `ABOVE` | centred, bottom at cy-12, stacks up | 20 the power's charge bar · 21 a second power bar · 25 Chrono combo · 30 Ember heat · 31 Heritage charge |
-| `BELOW` | centred, top at cy+10 (cy+20 while vanilla's attack indicator shows there), stacks down | 10 guard · 20 finisher bars · 21 drawn holds, marks and Will clash (`HudBars`) · 30 Chrono roll pips · 40 horse tag / wild stats · 50 smithing · gem cutting · mortar / stir bar (only one shows at a time) |
+| `BELOW` | centred, top at cy+10 (cy+20 while vanilla's attack indicator shows there), stacks down | 1 the look-at word (`LookWord`) · 10 guard · 11 the wind bar in a fight (`FeathersHud`) · 20 finisher bars · 21 drawn holds, marks and Will clash (`HudBars`) · 30 Chrono roll pips · 40 horse tag / wild stats · 50 smithing · gem cutting · mortar / stir bar (only one shows at a time) |
 | `INSPECT` | left edge cx+48, top cy-4, stacks down | 10 forms chain · 20 alchemy lens · 30 Z Fighter scouter · 40 context keys |
-| `TOP` | centred, top at y 6 or under whatever boss bars and the experience meter take (`reserveTop`, set by `SkillMeter`), stacks down | 5 locked foe's posture (Powers `PostureBar`), with their name and health over it if turned on in Settings (`FoeHealth`, off by default; never for one with a boss bar) · 8 the few words after a deed that weighs (Kingdoms `DeedWordsClient`, fades after four seconds) · 10 awareness eye with its noise and light |
+| `TOP` | centred, top at y 6 or under whatever boss bars and the experience meter take (`reserveTop`, set by `SkillMeter`), stacks down | 5 locked foe's posture (Powers `PostureBar`), with their name and health over it if turned on in Settings (`FoeHealth`, off by default; never for one with a boss bar) · 8 the few words after a deed that weighs (Kingdoms `DeedWordsClient`, fades after four seconds) · 10 awareness eye with its noise and light · 40 Glance's place and coordinates |
 | `RAIL` | top-left x 4, top 112 under Xaero's minimap (4 without it), stacks down | 10 power badge · 15 Flourish meter (Powers `FlourishHud`: tier word, bar and pips, only while it holds anything) · 15 goal box (Kingdoms `QuestClient`: one goal, fades when nothing has changed) · 16 a small lesson and its ticks (Powers `LessonBox`, fades after 45 seconds with nothing new; while a drill-yard lesson runs, that lesson's step and count instead) · 20 kin sense · 30 party · 40 move hints (Powers `MoveHints`: what Jump, Sneak and Sprint do in the move you're in, fades when it ends) |
 
 On a narrow screen (less than 150 gui px right of the hotbar) both docks move over the hotbar (bottom at H-76) and the

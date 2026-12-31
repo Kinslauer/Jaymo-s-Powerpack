@@ -197,7 +197,8 @@ public final class GravitasPlayers {
 
 	/** Whether {@code player} is of the blood that stayed: never past the forearm, and none the worse for light ground. */
 	static boolean stayed(Player player) {
-		return HeritageVariants.of(player) == HeritageVariants.Variant.STAYEDBLOOD;
+		return HeritageVariants.of(player) == HeritageVariants.Variant.STAYEDBLOOD
+			|| Heritage.goldenBlood(player) && HeritageVariants.Variant.STAYEDBLOOD.key().equals(player.getAttached(Heritage.GOLDEN_BEFORE));
 	}
 
 	/**
@@ -228,6 +229,7 @@ public final class GravitasPlayers {
 		player.removeAttached(Gravitas.BROKEN);
 		player.removeAttached(GROWTH);
 		player.removeAttached(HOME_FOUND);
+		player.removeAttached(Heritage.GOLDEN_BEFORE);
 		player.removeAttached(SolmeriFlight.WINGS);
 		player.removeAttached(Gravitas.GRAVITAS);
 		for (var gone : java.util.List.of(Attributes.JUMP_STRENGTH, Attributes.SAFE_FALL_DISTANCE, Attributes.KNOCKBACK_RESISTANCE)) {
@@ -353,7 +355,7 @@ public final class GravitasPlayers {
 
 	/** Whether {@code player} was born to the blood and has never stood on Solmere: held at the forearm till then. */
 	static boolean unhomed(Player player) {
-		return Heritage.of(player) == Heritage.Kind.SOLMERI && !player.getAttachedOrElse(HOME_FOUND, false);
+		return Heritage.goldenBlood(player) && !player.getAttachedOrElse(HOME_FOUND, false);
 	}
 
 	/** {@code player}, of the blood, stands on Solmere for the first time: the rest of the arm is open to them from now on. */

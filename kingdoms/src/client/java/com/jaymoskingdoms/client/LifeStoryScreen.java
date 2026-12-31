@@ -2584,7 +2584,7 @@ final class LifeStoryScreen extends Screen {
 				graphics.fill(cx + 1, stripY, cx + CELL_W - 1, stripY + 2, MARK_COLORS[LifeStory.terms(roads.get(i).start()).mark().ordinal()]);
 			}
 			if (!can) {
-				graphics.fill(cx + 1, stripY, cx + CELL_W - 1, stripY + STRIP_H - 4, 0xA0101018);
+				graphics.fill(cx + 1, stripY, cx + CELL_W - 1, stripY + STRIP_H - 4, 0xA014100C);
 			}
 		}
 		graphics.disableScissor();
@@ -2777,7 +2777,7 @@ final class LifeStoryScreen extends Screen {
 			}
 			answerIcon(graphics, q.answers().get(i), cx + (CELL_W - 16) / 2, stripY + 2, 1);
 			if (!open(q.answers().get(i))) {
-				graphics.fill(cx + 1, stripY, cx + CELL_W - 1, stripY + STRIP_H - 4, 0xA0101018);
+				graphics.fill(cx + 1, stripY, cx + CELL_W - 1, stripY + STRIP_H - 4, 0xA014100C);
 			}
 		}
 		graphics.disableScissor();

@@ -68,8 +68,10 @@ final class KeyConflicts {
 	 * v23: Andy (2026-12-21): "we still need a combat mode toggle". Combat mode's switch comes back on Caps Lock
 	 * ({@code FightingClient}), from the grave key it had before (the backpack's now) or wherever it was left, so Kingdoms'
 	 * walk slowly comes off Caps Lock (unbound, Controls can set it again).
+	 * v24: Andy's UI overhaul picks (2026-12-30): Caps Lock holds Glance ({@code client.hud.Glance}), and "Combat mode can
+	 * stay on tab" (a tap of Tab toggles it), so combat mode's own key comes off Caps Lock (unbound, Controls can set it).
 	 */
-	private static final String MARKER = "jaymospowers-keys-v23";
+	private static final String MARKER = "jaymospowers-keys-v24";
 
 	/** Key mapping name → where it goes (unknown = unbound), applied only while it's still on {@code from} (or one of several, split by |). */
 	private record Move(String from, String to) {
@@ -112,7 +114,7 @@ final class KeyConflicts {
 		Map.entry("key.command", new Move("key.keyboard.slash", "key.keyboard.unknown")),
 		Map.entry("key.tacz.inspect.desc", new Move("key.keyboard.h", "key.keyboard.t")),
 		Map.entry("key.tacz.crawl.desc", new Move("key.keyboard.c", "key.keyboard.unknown")),
-		Map.entry("key.jaymospowers.combat_mode", new Move("key.keyboard.grave.accent|key.keyboard.unknown", "key.keyboard.caps.lock")),
+		Map.entry("key.jaymospowers.combat_mode", new Move("key.keyboard.caps.lock", "key.keyboard.unknown")),
 		Map.entry("key.jaymoskingdoms.slow_pace", new Move("key.keyboard.caps.lock", "key.keyboard.unknown")));
 
 	/**

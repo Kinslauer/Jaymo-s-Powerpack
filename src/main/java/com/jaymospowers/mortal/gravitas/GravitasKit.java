@@ -191,6 +191,9 @@ public final class GravitasKit {
 		SuperJump.init();
 		WholeGold.init();
 		NeckGrab.init();
+		GrabAim.init();
+		// (whoever Grab and Carry took up stays in the arms as long as the move is theirs)
+		com.jaymospowers.core.Carry.GRIP_LASTS = player -> has(player) || com.jaymospowers.fight.GrabPick.of(player) == com.jaymospowers.fight.GrabPick.CARRY;
 		Waking.init();
 		Lodestones.init();
 		PayloadTypeRegistry.serverboundPlay().register(SetSlot.TYPE, SetSlot.CODEC);

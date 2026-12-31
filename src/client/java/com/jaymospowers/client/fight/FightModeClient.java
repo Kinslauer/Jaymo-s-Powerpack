@@ -18,7 +18,8 @@ import net.minecraft.world.entity.LivingEntity;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Combat mode's switch, on our side ({@link FightMode}). A tap of Tab ({@code ToolbeltScreen}), Caps Lock and the
+ * Combat mode's switch, on our side ({@link FightMode}). A tap of Tab ({@code ToolbeltScreen}), its own key (unbound
+ * at first: Caps Lock holds Glance since Andy's UI overhaul picks, "Combat mode can stay on tab") and the
  * ] wheel's Combat Mode slot turn it on and off; a blow at anything living puts it on (Andy, 2026-12-20: "put everyone
  * in combat mode as soon as they hit an
  * entity"). Tab draws your weapon going in and sheathes it going out ({@link #sheathed}). Chrono's Time
@@ -26,7 +27,7 @@ import org.jspecify.annotations.Nullable;
  * core lands.
  */
 public final class FightModeClient {
-	/** Combat mode's own key (Caps Lock), or null before {@link #init}. */
+	/** Combat mode's own key (unbound at first; Controls can set it), or null before {@link #init}. */
 	public static @Nullable KeyMapping KEY;
 
 	/** Turned on by Tab, its key, the wheel or a hit, till Tab or its key ends it. */
@@ -41,7 +42,7 @@ public final class FightModeClient {
 		if (!FightModules.COMBAT_MODE) {
 			return;
 		}
-		KEY = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.combat_mode", InputConstants.KEY_CAPSLOCK,
+		KEY = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.combat_mode", InputConstants.UNKNOWN.getValue(),
 			JaymosPowersClient.CATEGORY));
 		ClientTickEvents.END_CLIENT_TICK.register(FightModeClient::tick);
 		AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {

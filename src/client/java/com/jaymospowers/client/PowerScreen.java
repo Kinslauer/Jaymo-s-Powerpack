@@ -69,15 +69,16 @@ public class PowerScreen extends Screen {
 	public static final int COLOR_SHADE = UiStyle.WINDOW_SHADE;
 	public static final int COLOR_BODY = UiStyle.WINDOW_BODY;
 	public static final int COLOR_CANVAS = UiStyle.WINDOW_CANVAS;
-	public static final int COLOR_WELL = 0xFF242429;
+	// (on the Reason look the HUD kit's warm ink, dim ink and gold, Andy's UI overhaul pick k3; the vanilla looks keep their own)
+	public static final int COLOR_WELL = UiStyle.GREY ? 0xFF242429 : UiStyle.WELL;
 	public static final int COLOR_WELL_LIGHT = UiStyle.WINDOW_WELL_LIGHT;
-	public static final int COLOR_TAB = 0xFF222226;
-	public static final int COLOR_TEXT = 0xFFE0E0E8;
-	public static final int COLOR_DIM = 0xFF8A8A98;
-	public static final int COLOR_GOLD = 0xFFFFD54A;
+	public static final int COLOR_TAB = UiStyle.GREY ? 0xFF222226 : 0xFF1C1610;
+	public static final int COLOR_TEXT = UiStyle.GREY ? 0xFFE0E0E8 : UiStyle.TEXT;
+	public static final int COLOR_DIM = UiStyle.GREY ? 0xFF8A8A98 : UiStyle.DIM;
+	public static final int COLOR_GOLD = UiStyle.GOLD;
 	/** A lodestone's moves on the Gravitas page: the dark red of their bands. */
 	private static final int LODE_COLOR = 0xFFD8504A;
-	public static final int COLOR_BAR_BACK = 0xFF141418;
+	public static final int COLOR_BAR_BACK = UiStyle.GREY ? 0xFF141418 : UiStyle.BAR_BACK;
 	/** The inner canvas: inset from the window's edges, below the title. */
 	private static final int CANVAS_X = 7, CANVAS_Y = 18;
 	private static final int ROW = 18;

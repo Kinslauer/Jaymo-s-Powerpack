@@ -148,7 +148,7 @@ public class MapScreen extends Screen {
 		LocalPlayer player = this.minecraft.player;
 		int x = left(), y = top();
 		CharacterScreen.frame(graphics, x, y, W, H);
-		graphics.text(this.font, this.title, x + 8, y + 6, PowerScreen.COLOR_TEXT, false);
+		com.jaymospowers.client.UiStyle.title(graphics, this.font, this.title, x + 8, y + 6, Integer.MAX_VALUE, PowerScreen.COLOR_TEXT);
 		if (player == null || !(player.level() instanceof ClientLevel level)) {
 			return;
 		}

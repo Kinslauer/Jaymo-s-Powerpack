@@ -32658,3 +32658,34 @@ Ask townsfolk about the Unmarked and confront the Gatekeeper with the name a cap
 
 - `DigCrew.goesBy` tells Powers what a player goes by to anyone looking (their character's name, or their costume's while masked), for the book Kerrec
   writes at Longbone.
+
+## 0.27.88 (2026-12-31): People sitting on stairs, benches and chairs no longer float (#4542)
+
+- **Anyone sat on a stair, a bench, a chair, a throne or a tree stump sits on it**, not a quarter of a block above it: the Farwatch hold's clerks at their desks, townsfolk, rulers, moored crews, and you. Cushions you can see are as they were.
+- `mixin.CushionSeatMixin`: an unseen cushion seats its rider on what it lies on, not on its own top.
+- Game test: a clerk's hips are at the step of their stair. Built; not played.
+
+## 0.27.89 (2026-12-31): A turned Solmeri keeps their gold, and the plates follow the elbow (#4544)
+
+- **Turned into a Hollow (a zombie or any other), one born Solmeri keeps every Gravitas move**, their fists, their boulder and the flight they learned. Being turned changed their heritage, which the moves were tied to, so all that was left was flying. Those turned already get it back on joining. Nobody else gains the gold by being turned, and a new blood or a new life still leaves it behind.
+- **The raised plates of the gold, and of every Valor coat, bend with the elbow.** They ran on in a straight line where the forearm folded away, and stuck out through the arm.
+- `Heritage.goldenBlood` (asked by everything of the gold, Powers too) and `GOLDEN_BEFORE`, `Hollows`, `ValorPlates.bends`. Game tests in `SolmeriTests`. Built and game tested; the plates not seen in game.
+
+## 0.27.90 (2026-12-31): UI overhaul step 3a: HUD-less play (#4548)
+
+- **Ember's Atlas** (Andy's UI overhaul pick m2, 2026-12-30): the parchment minimap stays; its coordinate and world lines show only while the Glance key (Caps Lock, in Powers) is held. Without Powers they follow Ember's Atlas's own settings (`client/mixin/embersatlas/EmbersInfoGlanceMixin`).
+- The party list and the kin sense wait for Glance, or something on them changing, while Powers' HUD-less play is on.
+- A vampire's blood vials step aside for Powers' body block in our HUD style, which shows the blood as its food bar.
+- The guided hour's combat mode lesson names the Tab key (combat mode came off Caps Lock).
+- Built; not played.
+
+## 0.27.91 (2026-12-31): UI overhaul step 3b: skill boxes and downed subtitles (#4549)
+
+- **Skill boxes** (Andy's UI overhaul pick f2, 2026-12-30): the nine numbered boxes in combat mode, and the skill bar beside the hotbar, now come in the HUD style. In ours that's the kit's plate with a bronze line between the boxes, and the hands' box is a plate too. In vanilla they stay the hotbar's own boxes. A cooldown is now a dark fill whose level falls as it runs out, in place of the white veil. The Skill Bar page is unchanged.
+- **Downed subtitles** (pick w1): while you're down (Powers' downed screen), words said around you show low in the middle as subtitles, the speaker's name in gold ahead of them, two lines at most (`client/DownedSubtitles`). They still float over the speaker's head as well.
+- Built; not played.
+
+## 0.27.92 (2026-12-31): UI overhaul step 4a: menus in the kit (#4550)
+
+- On the Reason look, Kingdoms' screens take the HUD kit's look, as Powers' do (Andy's UI overhaul picks k1-k4, 2026-12-30): a warm plate with a bronze line and corner brackets, no stripe, the kit's colours, and titles in the title lettering. Charcoal and Vanilla light stay as they are. The talk box, hail prompts and wheels lost their cold blue-black for the kit's warm one.
+- Built; not played.

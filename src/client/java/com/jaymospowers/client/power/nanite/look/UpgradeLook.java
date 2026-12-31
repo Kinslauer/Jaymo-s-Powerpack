@@ -51,7 +51,7 @@ public final class UpgradeLook {
 	private static final int SINK = 9;
 	private static final int END = SINK_AT + SINK;
 	private static final int VIOLET = 0xFFC48BFF;
-	private static final int GOLD = 0xFFFFD54A;
+	private static final int GOLD = com.jaymospowers.client.UiStyle.GOLD;
 
 	private static final class Show {
 		final int ownerId;
