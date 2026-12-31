@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-31 04:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-31 04:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -18,12 +18,14 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-12 waiting for a bot, 0 being built, 0 in review: see [[Kanban]].
+20 waiting for a bot, 0 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4567 the moon loses its place while a world is falling (Powers, 2026-12-31)
+- [ ] #4564 the tide climbs higher every day under a falling world (Powers, Kingdoms, 2026-12-31)
 - [ ] #4563 A sapling that grows into a house, and a splinter of raw magic (Powers, 2026-12-31)
 - [ ] #4562 the worlds melt into one, and home is a bigger planet after (Powers, 2026-12-31)
 - [ ] #4561 The Reef's star takes a host (Powers, Kingdoms, 2026-12-31)
@@ -82,9 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4494 Space: one law, with witnesses (Powers, 2026-12-30)
 - [ ] #4493 Web Slinger: a slow spider bite, and the trace a symbiote leaves (Powers, 2026-12-30)
 - [ ] #4492 Web Slinger: catch bombs, weblines that stay, shooters that load themselves (Powers, 2026-12-30)
-- [ ] #4491 Space: Ommer, the living world (Powers, 2026-12-30)
-- [ ] #4490 Web Slinger: where a Web Shot lands counts (Powers, 2026-12-30)
-- …and 1671 older ones.
+- …and 1673 older ones.
 
 ## Health
 
