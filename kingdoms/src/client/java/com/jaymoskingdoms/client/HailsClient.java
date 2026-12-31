@@ -105,6 +105,22 @@ import org.jspecify.annotations.Nullable;
  * click or a left click opens it again (a left click on a folded column picks nothing and never swings). After a pick your
  * words stand in one faded line where the choices were. A quick fade in, no spring or stagger. The same everywhere the
  * hail opens: animals and pets, downed, captives and cellmates.
+ *
+ * <p>Andy (2026-12-31: "Too often will i try to interact and it gets stuck or there arent applicable selections on the
+ * list"; the hail now stays on them till the lock-on key again, Esc, or leaving a talk with them, {@code LockOnClient}):
+ * <ul>
+ * <li>Turned away from them, the column folds to its name line and takes no click, wheel or right click
+ * ({@link #attending}); turned back, it's there again.</li>
+ * <li>The row lit is a choice, not a place in the list ({@link #litSpoke}): the list changing round you (you step into
+ * reach, they say something) neither moves the light to another row nor eats your click.</li>
+ * <li>The plain right click is done to them, wherever on them the crosshair is ({@link #use}); it used to go to whatever was
+ * under the crosshair, so it often did nothing.</li>
+ * <li>Right click gets their attention ({@link #back}: a wave, or "Hey!"), and is still Back in More's lists; on the first
+ * list it used to close the column with nothing to show for it, and the next left click was a punch.</li>
+ * <li>What only this one offers, just now, comes before what anyone can be told ({@link #fit}).</li>
+ * <li>With nothing to be said to them, or too far off to hear you, the column says so ({@link #note}); so does a choice the
+ * server couldn't let you say ({@link Hails.Unsaid}).</li>
+ * </ul>
  */
 public final class HailsClient {
 	/**
@@ -168,9 +184,15 @@ public final class HailsClient {
 	static final double SCROLL_STEP = 1.0;
 	/**
 	 * After you say something (ms): the wheel is away this long at most while your words show, and comes back after
-	 * {@link #WAIT_MS} if no words came (the server didn't let it be said).
+	 * {@link #WAIT_MS} if no words came. (Not let be said, the server says so at once: {@link Hails.Unsaid}.)
 	 */
-	static final long HUSH_MS = 3500, WAIT_MS = 1000;
+	static final long HUSH_MS = 3500, WAIT_MS = 2000;
+	/** While your words show, a left click this long after you said them (ms) brings the choices back; sooner, it's a stray one. */
+	static final long BACK_MS = 1500;
+	/** Just hailed, their choices are on their way from the server this long at most (ms): a click meant for them never swings. */
+	static final long COMING_MS = 700;
+	/** A note in the column's place for words you couldn't say stays this long (ms). */
+	static final long NOTE_MS = 2500;
 	/**
 	 * After a click (ms): the spoke taken shows pressed this long before the wheel steps aside; an answer to their question
 	 * stands in its plate this long (no words of yours come back for it); a rim flash lasts this long.
@@ -192,7 +214,15 @@ public final class HailsClient {
 	private static long activeAt;
 	private static String waiting = "";
 	private static int lit;
+	/** The choice lit when the list was last drawn (a spoke), which stays lit as the list changes round it; {@link #NOTHING} for none. */
+	private static int litSpoke = Integer.MIN_VALUE;
+	private static final int NOTHING = Integer.MIN_VALUE;
 	private static int litFor = -1;
+	/** Whom the social lock was last seen on, and since when (ms); the note on why your words went unsaid, and when it came. */
+	private static int hailedId = -1;
+	private static long hailedAt;
+	private static Hails.@Nullable Unsaid unsaid;
+	private static long unsaidAt;
 	/** The question the wheel last showed answers to ({@link AskHails#asked}), so a new one starts on its first answer. */
 	private static int answersFor = -1;
 	private static double wheel;
@@ -208,8 +238,6 @@ public final class HailsClient {
 
 	/** This press of attack picked on the wheel, and this press of use went back on it (holding either repeats nothing). */
 	private static boolean pickHeld, useHeld;
-	/** Whom the wheel was closed on (right click on the topics), -1 for none; and the question it was closed under. */
-	private static int closedFor = -1, closedAsked;
 	/** A pick of the plain right click is handing it on to vanilla's use ({@code HailUseMixin} lets it by). */
 	private static boolean passing;
 	/** When you last said something from the wheel ({@code Util.getMillis()}), 0 for not lately. */
@@ -224,8 +252,8 @@ public final class HailsClient {
 	/** When the wheel's rim last flashed (a topic opened, Back), and when a click was taken while the wheel was away. */
 	private static long flashAt, nudgedAt;
 	private static java.lang.reflect.@Nullable Field dotX, dotY;
-	/** The spokes last drawn, when they came up (a new ring springs open), and when one was last taken (ms). */
-	private static List<Integer> shownSpokes = List.of();
+	/** The list last drawn (whose, which tree or topic, which lot of it), when it came up, and when one was last taken (ms). */
+	private static String shownList = "";
 	private static long openedAt, pickedAt;
 	/** The wheel as it was when you clicked (its spokes), for its pressed frame. */
 	private static List<Integer> pressedSpokes = List.of();
@@ -241,13 +269,25 @@ public final class HailsClient {
 
 	public static void register() {
 		ClientPlayNetworking.registerGlobalReceiver(Hails.Offer.TYPE, (payload, context) -> offer = payload);
+		ClientPlayNetworking.registerGlobalReceiver(Hails.Unsaid.TYPE, (payload, context) -> {
+			// (it won't be said: the choices come back now, with a word on why)
+			unsaid = payload;
+			unsaidAt = Util.getMillis();
+			if (sentTo == payload.id()) {
+				saidAt = 0;
+				activeAt = unsaidAt;
+			}
+		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			offer = Hails.Offer.NONE;
 			litFor = -1;
 			treesOpen = false;
 			activeAt = 0;
 			saidAt = 0;
-			closedFor = -1;
+			hailedId = -1;
+			unsaid = null;
+			litSpoke = NOTHING;
+			shownList = "";
 			flashAt = 0;
 			nudgedAt = 0;
 		});
@@ -257,6 +297,11 @@ public final class HailsClient {
 			}
 			if (!minecraft.options.keyAttack.isDown()) {
 				pickHeld = false;
+			}
+			int id = PowersCompat.softLockId();
+			if (id != hailedId) {
+				hailedId = id;
+				hailedAt = Util.getMillis();
 			}
 		});
 		HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, JaymosKingdoms.id("hails"), HailsClient::draw);
@@ -279,6 +324,11 @@ public final class HailsClient {
 				JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no social lock (older Powers?)", e);
 			}
 			try {
+				Class.forName("com.jaymospowers.client.LockOnClient").getField("speaks").set(null, (Predicate<LivingEntity>)HailsClient::speaks);
+			} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+				JaymosKingdoms.LOGGER.debug("Jaymo's Powers' hail takes anyone alike (older Powers?)", e);
+			}
+			try {
 				// (Andy's pick b2) downed, the lock-on key still holds someone, and the wheel's clicks get through
 				Class<?> lock = Class.forName("com.jaymospowers.client.LockOnClient");
 				lock.getField("downedHails").set(null, (java.util.function.BooleanSupplier)() -> true);
@@ -294,6 +344,11 @@ public final class HailsClient {
 		return e instanceof Player || Temperaments.humanoid(e) || !(e instanceof Enemy) || e instanceof Mob mob && RaisedPeoples.hailable(mob);
 	}
 
+	/** {@code e} is of a sort that can be spoken to: whom the hail takes before a golem or an armour stand by them. */
+	private static boolean speaks(LivingEntity e) {
+		return e instanceof Player || Temperaments.humanoid(e) || AnimalHails.animal(e) || e instanceof Mob mob && RaisedPeoples.hailable(mob);
+	}
+
 	/** The dot's outline on {@code e}: plain, amber once they're tense with you, red once they square up. */
 	static int edge(LivingEntity e) {
 		if (offer.id() != e.getId()) {
@@ -302,35 +357,62 @@ public final class HailsClient {
 		return offer.tension() >= Hails.SQUARE ? SQUARED : offer.tension() >= Hails.TENSE ? TENSE : CALM;
 	}
 
-	/** Whom the social lock holds, if the server says they can hear you and the wheel isn't closed on them, else null. */
+	/** Whom the hail's choices are for and take the mouse for: the one held ({@link #held}), while you're turned toward them. */
 	private static @Nullable LivingEntity current() {
-		LivingEntity who = held();
-		if (who != null && closedFor >= 0) {
-			if (closedFor == who.getId() && closedAsked == AskHails.asked()) {
-				return null;
-			}
-			// (another lock, or a new question: the wheel is open again)
-			closedFor = -1;
-		}
-		return who;
+		return attending() ? held() : null;
 	}
 
-	/** Whom the social lock holds, if the server says they can hear you, else null (closed wheel or not). */
-	private static @Nullable LivingEntity held() {
+	/** You're turned toward the one the social lock holds: looked away from, they stay held, and your mouse is your own. */
+	private static boolean attending() {
+		return PowersCompat.attendingHail();
+	}
+
+	/** The one the social lock holds, whatever can be said to them, or null. */
+	private static @Nullable LivingEntity hailed() {
 		Minecraft minecraft = Minecraft.getInstance();
 		int id = PowersCompat.softLockId();
-		if (id < 0 || minecraft.level == null || minecraft.player == null) {
+		return id >= 0 && minecraft.level != null && minecraft.player != null && minecraft.level.getEntity(id) instanceof LivingEntity living
+			&& living.isAlive() ? living : null;
+	}
+
+	/** Whom the social lock holds, if there's something to say to them now, else null. */
+	private static @Nullable LivingEntity held() {
+		LivingEntity living = hailed();
+		if (living == null) {
 			return null;
 		}
-		Entity e = minecraft.level.getEntity(id);
-		if (!(e instanceof LivingEntity living) || !living.isAlive()) {
-			return null;
-		}
+		int id = living.getId();
 		// (someone waiting on your answer to a question has the wheel for it, hails or no; and whoever you just chose something
 		// for keeps it while what you chose shows)
 		return offer.id() == id && (offer.acts() != 0 || offer.more() != 0 || offer.last() != 0) || AskHails.answerable(living) || replyable(living)
 			|| pardonable(living)
 			|| id == sentTo && hushed() ? living : null;
+	}
+
+	/** {@code who} is near enough to hear you, with no more than a thin wall between ({@code Hails.within}, as the server has it). */
+	private static boolean inEarshot(LivingEntity who) {
+		Player me = Minecraft.getInstance().player;
+		return me != null && me.distanceTo(who) <= Hails.EARSHOT && PowersCompat.hailSight(me, who) != PowersCompat.SIGHT_NONE;
+	}
+
+	/** They were only just hailed, and what can be said to them is still on its way: a click is for that, not a swing. */
+	private static boolean coming() {
+		return hailedId >= 0 && Util.getMillis() - hailedAt < COMING_MS && attending() && hailed() != null;
+	}
+
+	/**
+	 * Why there's nothing to pick, or why what you picked wasn't said, in a few words under their name; null for no note. Not
+	 * in their first moment held, while their choices are on the way.
+	 */
+	private static @Nullable Component note(LivingEntity who) {
+		long now = Util.getMillis();
+		if (unsaid != null && unsaid.id() == who.getId() && now - unsaidAt < NOTE_MS) {
+			return Component.translatable(unsaid.far() ? "gui.jaymoskingdoms.hail.far" : "gui.jaymoskingdoms.hail.not_now");
+		}
+		if (held() != null || hailedId == who.getId() && now - hailedAt < COMING_MS) {
+			return null;
+		}
+		return Component.translatable(inEarshot(who) ? "gui.jaymoskingdoms.hail.nothing" : "gui.jaymoskingdoms.hail.far");
 	}
 
 	private static boolean captor(LivingEntity who) {
@@ -343,12 +425,12 @@ public final class HailsClient {
 		Component line = SpeechBubbles.toYou(who.getId());
 		// (Andy 2026-12-17) not their answer to your last reply: there's nothing new in it to answer
 		return !captor(who) && !(who instanceof Player) && !AnimalHails.animal(who) && !AskHails.answerable(who) && line != null
-			&& !com.jaymoskingdoms.Replies.NONE.equals(TalkFirst.lineTopic(line));
+			&& !com.jaymoskingdoms.Replies.NONE.equals(TalkFirst.lineTopic(line)) && inEarshot(who);
 	}
 
 	/** (Dege, 2026-12-13) {@code who} said something you only saw as dots, lately: you can beg their pardon. */
 	private static boolean pardonable(LivingEntity who) {
-		return !(who instanceof Player) && !AnimalHails.animal(who) && SpeechBubbles.missed(who.getId()) != null;
+		return !(who instanceof Player) && !AnimalHails.animal(who) && SpeechBubbles.missed(who.getId()) != null && inEarshot(who);
 	}
 
 	/** You're down (awake or out cold), by Jaymo's Powers' synced marks. */
@@ -366,7 +448,7 @@ public final class HailsClient {
 		if (minecraft.player == null || minecraft.gui.screen() != null || minecraft.player.isShiftKeyDown() || !selfDowned()) {
 			return false;
 		}
-		LivingEntity who = held();
+		LivingEntity who = current();
 		return who != null && !AnimalHails.animal(who);
 	}
 
@@ -440,7 +522,9 @@ public final class HailsClient {
 
 	/** Within reach of a plain right click that talks to {@code who} (talk, bow, introduce yourself). */
 	private static boolean talks(LivingEntity who) {
-		return !captor(who) && Hails.talk(who) != null && inReach(who) && !selfDowned();
+		// (not through a wall, which a right click never went through)
+		return !captor(who) && Hails.talk(who) != null && inReach(who) && !selfDowned()
+			&& PowersCompat.hailSight(Minecraft.getInstance().player, who) == PowersCompat.SIGHT_CLEAR;
 	}
 
 	/**
@@ -517,33 +601,62 @@ public final class HailsClient {
 		return out;
 	}
 
+	/** The acts anyone up and willing can be told: they come after what only this one offers ({@link #fit}). */
+	private static final java.util.Set<Act> ANYONES = java.util.EnumSet.of(Act.GREET, Act.WAVE, Act.COMPLIMENT, Act.THANK, Act.ENCOURAGE,
+		Act.JOKE, Act.TEASE, Act.ANTAGONIZE, Act.MOCK, Act.RUDE_GESTURE, Act.LAUGH, Act.APOLOGISE, Act.TAKE_HAND, Act.ASK_LIKES,
+		Act.CALL_GUARD, Act.SOOTHE, Act.SHOO);
+	/** The acts that answer something happening between you right now, and are gone if it passes. */
+	private static final java.util.Set<Act> OF_THE_MOMENT = java.util.EnumSet.of(Act.MOMENT_HELP, Act.MOMENT_TAKE, Act.YIELD_SPARE, Act.YIELD_ROB,
+		Act.HOSTAGE_BACK, Act.HOSTAGE_PASS, Act.SAY_SORRY, Act.PUSH_BACK, Act.THANK_HELP, Act.HELP_ME, Act.WATCH_OUT, Act.TAKE_BET,
+		Act.OFFER_TRUCE, Act.TELL_TAKEN, Act.TRAIN_STOP, Act.NOW, Act.HAND_OVER);
+
 	/**
-	 * How well {@code spoke} fits {@code who} now (higher first): an answer to them or a reply to their words above all;
-	 * Calm once they're tense with you; Friendly and Funny with a friend, Calm with one who dislikes you; what you said to
-	 * them lately, then what you said to anyone lately.
+	 * How well {@code spoke} fits {@code who} now (higher first): an answer to them above all; then a way to calm someone
+	 * squaring up; a first word (your name, a bow, a reply, a greeting not yet given); what's happening between you now; the
+	 * talk; what only this one offers ({@link #ANYONES} the rest). Among what anyone can be told: Calm once they're tense with
+	 * you; Friendly and Funny with a friend, Calm with one who dislikes you; what you said to them lately, then what you said
+	 * to anyone lately.
 	 */
 	private static int fit(LivingEntity who, int spoke) {
 		if (spoke >= ANSWER) {
 			return 100;
 		}
-		if (spoke == REPLY_LINE || spoke == PARDON) {
+		int tense = offer.id() == who.getId() ? offer.tension() : 0;
+		if (spoke == REPLY_LINE) {
+			return 92;
+		}
+		if (spoke == PARDON) {
 			return 80;
 		}
 		if (spoke == Act.GREET.ordinal()) {
-			return 90;
+			// (greeted already, it's one more word among the rest)
+			Long at = saidLately.get(Act.GREET);
+			boolean greeted = at != null && Util.getMillis() - at < LATELY_MS && Integer.valueOf(who.getId()).equals(saidTo.get(Act.GREET));
+			return greeted ? 3 : 90;
 		}
 		if (spoke == MATTER) {
 			// (a conversation of theirs left unfinished)
-			return 60;
+			return 84;
 		}
 		if (spoke == TALK) {
 			// Offer an introduction or bow first when close enough. Further away, greet them.
-			return "talk".equals(Hails.talk(who)) ? 50 : 95;
+			return "talk".equals(Hails.talk(who)) ? 82 : 95;
+		}
+		if (spoke >= 0 && spoke < TOPIC) {
+			Act act = Act.values()[spoke];
+			if (tense >= Hails.TENSE && (act == Act.DEFUSE || act == Act.STAND_DOWN || act == Act.APOLOGISE)) {
+				return tense >= Hails.SQUARE ? 97 : 88;
+			}
+			if (OF_THE_MOMENT.contains(act)) {
+				return 86;
+			}
+			if (!ANYONES.contains(act) && act.topic != Topic.SIGNS) {
+				return 70;
+			}
 		}
 		Topic topic = spoke >= TOPIC && spoke < TREE ? Topic.values()[spoke - TOPIC] : spoke >= 0 && spoke < TOPIC ? Act.values()[spoke].topic : null;
 		int score = 0;
-		int tension = offer.id() == who.getId() ? offer.tension() : 0;
-		if (topic == Topic.CALM && tension >= Hails.TENSE) {
+		if (topic == Topic.CALM && tense >= Hails.TENSE) {
 			score += 4;
 		}
 		Player me = Minecraft.getInstance().player;
@@ -654,44 +767,52 @@ public final class HailsClient {
 		return who.getBoundingBox().distanceToSqr(player.getEyePosition()) <= reach * reach;
 	}
 
-	/** The lit spoke's place for {@code who}: a fresh lock starts on the topics, at the top. */
+	/**
+	 * The lit spoke's place for {@code who}: a fresh lock starts at the top. (2026-12-31) The choice lit stays lit while the list
+	 * changes round it; only once it's gone does the light fall to whatever took its place.
+	 */
 	private static int lit(LivingEntity who, List<Integer> list) {
 		if (AskHails.of(who.getId()) != null && answersFor != AskHails.asked()) {
-			// (a new question: its first answer lit)
-			answersFor = AskHails.asked();
-			litFor = who.getId();
-			open = null;
 			// (a new question: its answers head the first list, the first one lit)
-			tree = null;
-			treesOpen = false;
-			lit = 0;
-			activeAt = Util.getMillis();
+			answersFor = AskHails.asked();
+			fresh(who);
 			return 0;
 		}
 		if (litFor != who.getId()) {
-			litFor = who.getId();
-			open = null;
-			tree = null;
-			treesOpen = false;
-			lit = 0;
-			activeAt = Util.getMillis();
-			list = spokes(who);
+			fresh(who);
+			return 0;
 		}
-		return list.isEmpty() ? 0 : Math.floorMod(lit, list.size());
+		if (list.isEmpty()) {
+			return 0;
+		}
+		int at = litSpoke == NOTHING ? -1 : list.indexOf(litSpoke);
+		lit = at >= 0 ? at : Math.clamp(lit, 0, list.size() - 1);
+		litSpoke = list.get(lit);
+		return lit;
+	}
+
+	/** The first list for {@code who}, its top lit. */
+	private static void fresh(LivingEntity who) {
+		litFor = who.getId();
+		home();
+		activeAt = Util.getMillis();
+	}
+
+	/** Lights the row at {@code at} of the list now up (its choice is known once it's drawn). */
+	private static void light(int at) {
+		lit = at;
+		litSpoke = NOTHING;
+	}
+
+	/** Which list is up for {@code who}: another one (not the same one changed a little) fades in, and takes no click at first. */
+	private static String listNow(LivingEntity who) {
+		return who.getId() + "/" + tree + "/" + open + "/" + treesOpen + "/" + morePage + "/" + (AskHails.of(who.getId()) == null ? -1 : AskHails.asked());
 	}
 
 	/** The wheel while the social lock holds someone: round the spokes. True when it took the scroll. */
 	static boolean scroll(double yOffset) {
 		LivingEntity who = current();
 		if (who == null) {
-			LivingEntity closed = held();
-			if (closed != null && closed.getId() == closedFor) {
-				// (a scroll opens a closed wheel again, and turns nothing yet)
-				closedFor = -1;
-				wheel = 0.0;
-				turned();
-				return true;
-			}
 			return false;
 		}
 		if (unfold(who)) {
@@ -722,7 +843,7 @@ public final class HailsClient {
 		}
 		wheel -= steps * SCROLL_STEP;
 		// a scroll down (negative) goes down the column
-		lit = Math.floorMod(lit(who, list) - steps, list.size());
+		light(Math.floorMod(lit(who, list) - steps, list.size()));
 		activeAt = Util.getMillis();
 		return true;
 	}
@@ -734,8 +855,16 @@ public final class HailsClient {
 	 */
 	public static boolean pick() {
 		Minecraft minecraft = Minecraft.getInstance();
+		if (minecraft.player == null || minecraft.gui.screen() != null || minecraft.player.isShiftKeyDown() || minecraft.player.isSpectator()) {
+			return false;
+		}
 		LivingEntity who = current();
-		if (who == null || minecraft.gui.screen() != null || minecraft.player.isShiftKeyDown() || minecraft.player.isSpectator()) {
+		if (who == null) {
+			if (coming()) {
+				// (quicker than their choices came: it isn't a blow)
+				pickHeld = true;
+				return true;
+			}
 			return false;
 		}
 		if (!pickHeld && unfold(who)) {
@@ -749,6 +878,11 @@ public final class HailsClient {
 			// your words so you can see it's in hand)
 			if (!pickHeld) {
 				nudgedAt = Util.getMillis();
+				if (nudgedAt - saidAt >= BACK_MS) {
+					// (long enough after to be meant: the choices come back, as a scroll or a right click brings them)
+					saidAt = 0;
+					turned();
+				}
 			}
 			pickHeld = true;
 			return true;
@@ -761,30 +895,31 @@ public final class HailsClient {
 			return true;
 		}
 		pickHeld = true;
-		if (!list.equals(shownSpokes) || Util.getMillis() - openedAt < TalkList.SETTLE_MS) {
+		if (!listNow(who).equals(shownList) || Util.getMillis() - openedAt < TalkList.SETTLE_MS) {
 			// (Andy 2026-12-25: "mistaken left click inputs") choices only just up take no click yet: it's taken, never swings
 			return true;
 		}
 		activeAt = Util.getMillis();
+		if (litSpoke != NOTHING && !list.contains(litSpoke)) {
+			// (the choice you clicked went as you clicked it: nothing else is picked in its place)
+			lit(who, list);
+			click(0.8F, 0.3F);
+			return true;
+		}
 		int spoke = list.get(lit(who, list));
 		if (spoke == TALK) {
 			// what right click always did there: handed on to vanilla's use, past HailUseMixin
 			click(1.0F, 0.35F);
-			passing = true;
-			try {
-				((com.jaymoskingdoms.client.mixin.tweaks.MinecraftUseInvoker)minecraft).jaymoskingdoms$startUseItem();
-			} finally {
-				passing = false;
-			}
+			use(minecraft, who);
 		} else if (spoke == MORE && tree == null && open == null && !treesOpen) {
 			// (Andy's pick h3) More on the first list opens the trees
 			treesOpen = true;
-			lit = 0;
+			light(0);
 			turned();
 		} else if (spoke == MORE) {
 			// (Andy 2026-12-17) the next lot of a long ring's options
 			morePage++;
-			lit = 0;
+			light(0);
 			turned();
 		} else if (spoke >= ANSWER) {
 			pressed(who, list, spoke, true);
@@ -813,11 +948,11 @@ public final class HailsClient {
 			home();
 		} else if (spoke >= TREE && spoke < ANSWER) {
 			tree = Tree.values()[spoke - TREE];
-			lit = 0;
+			light(0);
 			turned();
 		} else if (spoke >= TOPIC) {
 			open = Topic.values()[spoke - TOPIC];
-			lit = 0;
+			light(0);
 			turned();
 		} else {
 			pressed(who, list, spoke, false);
@@ -826,9 +961,27 @@ public final class HailsClient {
 			saidTo.put(Act.values()[spoke], who.getId());
 			home();
 			// (back on the first list, lit on what you said if it's there)
-			lit = Math.max(0, spokes(who).indexOf(spoke));
+			light(Math.max(0, spokes(who).indexOf(spoke)));
 		}
 		return true;
+	}
+
+	/**
+	 * The plain right click, on {@code who}: vanilla's, past {@code HailUseMixin}, with them under the crosshair for it. The hail
+	 * holds them anywhere near the middle of the screen, so what's really under it is as often a wall behind them.
+	 */
+	private static void use(Minecraft minecraft, LivingEntity who) {
+		net.minecraft.world.phys.HitResult was = minecraft.hitResult;
+		if (!(was instanceof net.minecraft.world.phys.EntityHitResult on && on.getEntity() == who)) {
+			minecraft.hitResult = new net.minecraft.world.phys.EntityHitResult(who, who.getBoundingBox().getCenter());
+		}
+		passing = true;
+		try {
+			((com.jaymoskingdoms.client.mixin.tweaks.MinecraftUseInvoker)minecraft).jaymoskingdoms$startUseItem();
+		} finally {
+			passing = false;
+			minecraft.hitResult = was;
+		}
 	}
 
 	/** Back to the first list, its top lit. */
@@ -836,7 +989,7 @@ public final class HailsClient {
 		open = null;
 		tree = null;
 		treesOpen = false;
-		lit = 0;
+		light(0);
 	}
 
 	/**
@@ -871,9 +1024,11 @@ public final class HailsClient {
 	}
 
 	/**
-	 * Right click (from {@code HailUseMixin}): with a topic open, back to the topics; with what you just said in the wheel's
-	 * place, the wheel back; on the topics, the wheel closes. False when it isn't ours to take (no wheel, sneaking, a screen
-	 * open), and the click uses as ever.
+	 * Right click (from {@code HailUseMixin}) on the one you hold: with More's lists open, back a list; otherwise it gets their
+	 * attention, whether or not there's anything to pick ({@code HailAttention}, on the server: a wave if they can see you, else
+	 * "Hey!"), and brings the choices back if they'd folded or your words stood in their place. Andy (2026-12-31): "while
+	 * holding the hail, right clicking should "get their attention"". False when it isn't ours to take (nobody held or you're
+	 * turned away, an animal, sneaking, a screen open), and the click uses as ever.
 	 */
 	public static boolean back() {
 		Minecraft minecraft = Minecraft.getInstance();
@@ -883,56 +1038,38 @@ public final class HailsClient {
 		if (minecraft.gui.screen() != null || minecraft.player == null || minecraft.player.isShiftKeyDown() || minecraft.player.isSpectator()) {
 			return false;
 		}
-		LivingEntity animal = held();
-		if (animal != null && AnimalHails.animal(animal)) {
+		LivingEntity who = attending() ? hailed() : null;
+		if (who == null || AnimalHails.animal(who)) {
 			// (Andy, 2026-12-04: on an animal right click rides, feeds, milks or sits it as ever)
 			return false;
 		}
-		LivingEntity who = current();
-		if (who == null) {
-			// (Andy, 2026-12-03: right click while still locked on with the wheel closed should open it again)
-			LivingEntity held = held();
-			if (held == null || closedFor != held.getId()) {
-				return false;
-			}
-			if (!useHeld) {
-				useHeld = true;
-				closedFor = -1;
-				open = null;
-				wheel = 0.0;
-				flashAt = Util.getMillis();
-				click(1.0F, 0.3F);
-			}
-			return true;
+		boolean choices = held() != null;
+		if (!choices && selfDowned()) {
+			return false;
 		}
 		if (useHeld) {
-			// (holding use repeats the click: one step back a press)
+			// (holding use repeats the click: one a press)
 			return true;
 		}
 		useHeld = true;
-		if (unfold(who)) {
-			// (Andy's pick h6) a right click opens a folded column
-			click(1.0F, 0.3F);
-			return true;
-		}
+		boolean folded = unfold(who);
 		activeAt = Util.getMillis();
-		if (hushed()) {
-			if (Util.getMillis() - saidAt >= PRESS_MS) {
-				saidAt = 0;
-				wheel = 0.0;
-				turned();
+		if (choices && hushed()) {
+			if (Util.getMillis() - saidAt < PRESS_MS) {
+				return true;
 			}
-			return true;
-		}
-		if ((open != null || tree != null || treesOpen) && spokes(who).contains(BACK)) {
+			saidAt = 0;
+			wheel = 0.0;
+			turned();
+		} else if (choices && !folded && (open != null || tree != null || treesOpen) && spokes(who).contains(BACK)) {
 			goBack(who);
 			return true;
+		} else {
+			click(1.0F, 0.3F);
 		}
-		// on the topics: the wheel closes (a scroll, another lock or a new question opens it again)
-		closedFor = who.getId();
-		closedAsked = AskHails.asked();
-		open = null;
-		click(0.8F, 0.3F);
+		if (!selfDowned() && ClientPlayNetworking.canSend(com.jaymoskingdoms.HailAttention.Call.TYPE)) {
+			ClientPlayNetworking.send(new com.jaymoskingdoms.HailAttention.Call(who.getId()));
+		}
 		return true;
 	}
 
@@ -943,15 +1080,15 @@ public final class HailsClient {
 			open = null;
 			List<Integer> now = spokes(who);
 			int at = now.indexOf(TOPIC + was.ordinal());
-			lit = at >= 0 ? at : rootIndex(who, TOPIC + was.ordinal());
+			light(at >= 0 ? at : rootIndex(who, TOPIC + was.ordinal()));
 		} else if (tree != null) {
 			Tree was = tree;
 			tree = null;
-			lit = Math.max(0, spokes(who).indexOf(TREE + was.ordinal()));
+			light(Math.max(0, spokes(who).indexOf(TREE + was.ordinal())));
 		} else if (treesOpen) {
 			// (out of the trees: the first list, on its More)
 			treesOpen = false;
-			lit = Math.max(0, spokes(who).indexOf(MORE));
+			light(Math.max(0, spokes(who).indexOf(MORE)));
 		}
 		turned();
 	}
@@ -1112,7 +1249,7 @@ public final class HailsClient {
 		if (minecraft.gui.screen() != null && !(minecraft.gui.screen() instanceof ChatScreen)) {
 			return;
 		}
-		LivingEntity who = current();
+		LivingEntity who = hailed();
 		if (who == null || dotX == null || dotY == null) {
 			return;
 		}
@@ -1129,7 +1266,17 @@ public final class HailsClient {
 		var font = minecraft.font;
 		WheelCentre.Brief brief = WheelCentre.brief(who, offer.id() == who.getId() ? offer.tension() : 0);
 		long now = Util.getMillis();
-		if (hushed()) {
+		// (nothing to pick, or what you picked couldn't be said: a word on why under their name or the choices, never just a dot)
+		Component note = note(who);
+		HailPrompts.Own why = note == null ? null : new HailPrompts.Own(Language.getInstance().getVisualOrder(font.substrByWidth(note,
+			HailPrompts.WIDE - HailPrompts.PAD * 2)), SENT_TEXT, 0.85F);
+		if (held() == null) {
+			if (why != null) {
+				HailPrompts.draw(graphics, font, x, y, brief, List.of(), -1, -1, why, 1.0F);
+			}
+			return;
+		}
+		if (attending() && hushed()) {
 			if (now - saidAt < PRESS_MS && !pressedSpokes.isEmpty()) {
 				// (Andy's pick h8) the choices as you clicked them, the one taken lit for a moment
 				HailPrompts.draw(graphics, font, x, y, brief, rows(who, pressedSpokes), -1, pressedLit, null, 1.0F);
@@ -1162,17 +1309,20 @@ public final class HailsClient {
 			return;
 		}
 		int at = lit(who, list);
-		if (!list.equals(shownSpokes)) {
+		// (a new question or someone new sends the list back to its first: lit)
+		list = spokes(who);
+		String up = listNow(who);
+		if (!up.equals(shownList)) {
 			// (a new list: it fades in)
-			shownSpokes = List.copyOf(list);
+			shownList = up;
 			openedAt = now;
 		}
-		if (folded(who)) {
-			HailPrompts.draw(graphics, font, x, y, brief, List.of(), -1, -1, null, 1.0F);
+		if (!attending() || folded(who)) {
+			HailPrompts.draw(graphics, font, x, y, brief, List.of(), -1, -1, why, 1.0F);
 			return;
 		}
 		float fade = Math.min(1.0F, (now - openedAt) / (float)FADE_MS);
-		HailPrompts.draw(graphics, font, x, y, brief, rows(who, list), at, -1, null, Math.max(0.15F, fade));
+		HailPrompts.draw(graphics, font, x, y, brief, rows(who, list), at, -1, why, Math.max(0.15F, fade));
 	}
 
 	/** {@code list}'s rows: their words, a tree's or topic's colour and arrow, More and Back faint. */

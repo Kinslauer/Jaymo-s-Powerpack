@@ -7425,6 +7425,52 @@ public final class PowersCompat {
 		}
 	}
 
+	/** Powers' {@code LockOnClient.attending()} and {@code letGoOf(int)} (Powers since 2026-12-31). */
+	private static java.lang.reflect.@Nullable Method lockAttending, lockLetGoOf;
+	private static boolean lookedForHail;
+
+	private static void lookForHail() {
+		if (lookedForHail) {
+			return;
+		}
+		lookedForHail = true;
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Class<?> client = Class.forName("com.jaymospowers.client.LockOnClient");
+			lockAttending = client.getMethod("attending");
+			lockLetGoOf = client.getMethod("letGoOf", int.class);
+		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+			JaymosKingdoms.LOGGER.debug("Jaymo's Powers' hail doesn't stay held (older Powers?)", e);
+		}
+	}
+
+	/**
+	 * Client side: the one the social lock holds is by the crosshair, so the hail takes the mouse; looked away from, they stay
+	 * held and it doesn't. True with a Powers older than that (its lock let go when looked away from).
+	 */
+	public static boolean attendingHail() {
+		lookForHail();
+		try {
+			return lockAttending == null || (boolean)lockAttending.invoke(null);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return true;
+		}
+	}
+
+	/** Client side: the social lock lets go of entity {@code id}, if it's them it holds. */
+	public static void letGoOfHail(int id) {
+		lookForHail();
+		try {
+			if (lockLetGoOf != null) {
+				lockLetGoOf.invoke(null, id);
+			}
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			JaymosKingdoms.LOGGER.debug("Jaymo's Powers' hail wouldn't let go", e);
+		}
+	}
+
 	/**
 	 * (0.7.550) Whether {@code player} is locked on with Powers' lock-on, on either side: the server asks Powers, the client
 	 * reads its own lock (only right for the local player). Always false without Powers.

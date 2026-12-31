@@ -37,6 +37,7 @@
 			"com.jaymoskingdoms.PeopleLedgerTests",
 			"com.jaymoskingdoms.PlayerStoryTests",
 			"com.jaymoskingdoms.CutsceneTests",
+			"com.jaymoskingdoms.HailTests",
 			"com.jaymoskingdoms.NightPlayTests",
 			"com.jaymoskingdoms.ShopWindowTests",
 			"com.jaymoskingdoms.DeedWordsTests",

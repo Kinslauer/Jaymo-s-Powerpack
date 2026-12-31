@@ -13,7 +13,9 @@ import snownee.jade.api.IWailaPlugin;
 import snownee.jade.api.WailaPlugin;
 
 /**
- * Jade follows the living target of the active social hail, even when the crosshair moves away.
+ * Jade follows the living target of the active social hail, even when the crosshair moves away a little. The hail stays on
+ * them till you let go, so once you've turned right away from them ({@code LockOnClient#attending}) Jade shows blocks and
+ * items as ever.
  * Releasing the hail or entering combat hides the living target. Items and corpses use normal hover targeting.
  * In HUD-less play (Powers' {@code client.hud.Glance}) anyone you look at is offered too, and the panel gives way to one
  * word under the crosshair ({@code client.hud.LookWord}) unless Glance is held.
@@ -60,9 +62,9 @@ public final class JadeOnHails implements IWailaPlugin {
 		return seen != null || accessor instanceof BlockAccessor ? null : accessor;
 	}
 
-	/** The one the social lock holds, or null. */
+	/** The one the social lock holds, while you're turned toward them, or null. */
 	private static @Nullable LivingEntity hailed() {
-		int id = LockOnClient.softId();
+		int id = LockOnClient.attending() ? LockOnClient.softId() : -1;
 		Minecraft minecraft = Minecraft.getInstance();
 		if (id < 0 || minecraft.level == null) {
 			return null;
