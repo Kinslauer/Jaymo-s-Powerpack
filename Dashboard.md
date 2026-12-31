@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-31 04:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-31 04:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,9 +24,13 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4559 Toasts and the life aim's page wait for your first steps (Kingdoms, 2026-12-31)
+- [ ] #4558 the last day under a falling world: quakes, slides and gales (Kingdoms, 2026-12-31)
 - [ ] #4557 a falling world hangs back, then fills the sky (Powers, 2026-12-31)
 - [ ] #4556 UI overhaul step 4b: the Character page on one page (Powers, Kingdoms, 2026-12-31)
+- [ ] #4555 The Reef King's sky tells Kingdoms when it breaks, and where he is (Powers, Kingdoms, 2026-12-31)
 - [ ] #4554 pushing a falling world away is the easier way out, and breaking it late rains it on you (Powers, Kingdoms, 2026-12-31)
+- [ ] #4553 Storm harpoon - it holds a drake on a line while the lightning runs through it (Kingdoms, 2026-12-31)
 - [ ] #4552 the joined land is heavier, and you feel it in falls, throws and training (Powers, 2026-12-31)
 - [ ] #4551 UI overhaul step 4c: other mods in the kit (Powers, 2026-12-31)
 - [ ] #4550 UI overhaul step 4a: menus in the kit, and one Menu look setting (Powers, Kingdoms, Kitchen, 2026-12-31)
@@ -80,11 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4488 Space: ten creatures (Powers, 2026-12-30)
 - [ ] #4487 Web Slinger: your view follows the body (Powers, 2026-12-30)
 - [ ] #4486 Web Slinger: swings clear the ground, and a Zip dodges on the tingle (Powers, 2026-12-30)
-- [ ] #4485 Web Slinger: swing through windows (Powers, 2026-12-30)
-- [ ] #4484 Space: trouble to fly into (Powers, 2026-12-30)
-- [ ] #4483 Nobody shut inside a craft that lands on them (Powers, 2026-12-30)
-- [ ] #4482 Space: trader ships (Powers, 2026-12-30)
-- …and 1663 older ones.
+- …and 1667 older ones.
 
 ## Health
 
