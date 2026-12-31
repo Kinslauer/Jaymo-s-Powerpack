@@ -87,6 +87,9 @@ final class ShellCommand {
 				// (the nearest King, beaten as if by you; under the shell or on the Reef he can be taken hold of)
 				ServerPlayer player = c.getSource().getPlayerOrException();
 				for (Mob mob : player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(80.0), ReefKing::is)) {
+					if (ShellShadow.is(mob)) {
+						continue;
+					}
 					if (KingSeized.can(player.level())) {
 						mob.removeAttached(ReefKing.KING);
 						KingSeized.kneel(player.level(), mob);
