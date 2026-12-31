@@ -124,7 +124,7 @@ public final class WebLead {
 
 	/** Whether {@code target} can be yanked upward into an air juggle by {@code player}. */
 	static boolean jugglable(ServerPlayer player, LivingEntity target) {
-		return target.isAlive() && target != player && !target.isSpectator() && WebHaul.haulable(target)
+		return target.isAlive() && target != player && !target.isSpectator() && WebHaul.haulable(target) && !KitchenCompat.heldLimp(target)
 			&& !(target instanceof TamableAnimal pet && pet.isOwnedBy(player))
 			&& !(target instanceof Player other && !player.canHarmPlayer(other));
 	}
@@ -196,7 +196,7 @@ public final class WebLead {
 	/** Hits on a web-juggled foe while it is airborne hold it up briefly (up to {@link #MAX_HIT_HOLDS} hits). */
 	private static void onHit(ServerLevel level, ServerPlayer player, LivingEntity target) {
 		Juggle j = JUGGLED.get(target);
-		if (j == null || !j.by().equals(player.getUUID()) || target.onGround() || j.holds() >= MAX_HIT_HOLDS) {
+		if (j == null || !j.by().equals(player.getUUID()) || target.onGround() || j.holds() >= MAX_HIT_HOLDS || KitchenCompat.heldLimp(target)) {
 			return;
 		}
 		long now = level.getGameTime();

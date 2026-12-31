@@ -43,7 +43,7 @@ public final class WebRisingKick {
 
 	/** Whether a Yank tap on {@code foe} is the rising kick: webbed, and light enough to haul. */
 	static boolean applies(ServerPlayer player, LivingEntity foe) {
-		return !LIVE.containsKey(player.getUUID()) && foe.isAlive() && Webbed.layers(foe) > 0 && WebPin.pinnable(player, foe);
+		return !LIVE.containsKey(player.getUUID()) && foe.isAlive() && Webbed.layers(foe) > 0 && WebPin.pinnable(player, foe) && !KitchenCompat.heldLimp(foe);
 	}
 
 	static void start(ServerPlayer player, LivingEntity foe) {
@@ -68,7 +68,10 @@ public final class WebRisingKick {
 		if (t < KICK_AT) {
 			Vec3 look = player.getLookAngle().multiply(1.0, 0.0, 1.0);
 			look = look.lengthSqr() < 1.0E-4 ? Vec3.ZERO : look.normalize();
-			WebHaul.steer(foe, player.position().add(look.scale(AHEAD)).add(0.0, 0.2, 0.0));
+			// (somebody took hold of it since: it stays with them)
+			if (!KitchenCompat.heldLimp(foe)) {
+				WebHaul.steer(foe, player.position().add(look.scale(AHEAD)).add(0.0, 0.2, 0.0));
+			}
 			WebStrikeLines.toEntity(player, foe);
 			return;
 		}
@@ -80,7 +83,7 @@ public final class WebRisingKick {
 		look = look.lengthSqr() < 1.0E-4 ? Vec3.ZERO : look.normalize();
 		foe.damageCooldownTime = 0;
 		foe.hurtServer(level, player.damageSources().mobAttack(player), DAMAGE);
-		if (foe.isAlive()) {
+		if (foe.isAlive() && !KitchenCompat.heldLimp(foe)) {
 			WebLead.launch(foe, look.scale(THROW_AHEAD).add(0.0, THROW_UP, 0.0));
 			com.jaymospowers.fight.AirFight.markLaunched(player, foe);
 		}

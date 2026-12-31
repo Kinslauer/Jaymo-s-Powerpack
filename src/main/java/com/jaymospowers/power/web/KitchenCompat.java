@@ -1080,7 +1080,7 @@ public final class KitchenCompat {
 		}
 	}
 
-	private static java.lang.reflect.@Nullable Method mobThrown, mobLimp, mobSetSpeed;
+	private static java.lang.reflect.@Nullable Method mobThrown, mobLimp, mobSetSpeed, mobHeld;
 	private static boolean mobLooked;
 
 	private static void lookMob() {
@@ -1096,6 +1096,11 @@ public final class KitchenCompat {
 				mobSetSpeed = ragdolls.getMethod("setSpeed", net.minecraft.world.entity.Mob.class, double.class, double.class, double.class);
 			} catch (NoSuchMethodException e) {
 				mobSetSpeed = null;
+			}
+			try {
+				mobHeld = ragdolls.getMethod("held", Entity.class);
+			} catch (NoSuchMethodException e) {
+				mobHeld = null;
 			}
 		} catch (ReflectiveOperationException | LinkageError e) {
 			// a Kitchen without mob ragdolls, or without the air combo's throw
@@ -1120,6 +1125,25 @@ public final class KitchenCompat {
 		}
 		try {
 			return Boolean.TRUE.equals(mobThrown.invoke(null, mob, vx, vy, vz));
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return false;
+		}
+	}
+
+	/**
+	 * Whether {@code entity} is a mob limp in somebody's hold, by hand or by telekinesis, so that nothing else should pull
+	 * on it. The server knows. With a Kitchen too old to tell the two apart, only the telekinetic hold is seen.
+	 */
+	public static boolean heldLimp(Entity entity) {
+		if (!LOADED) {
+			return false;
+		}
+		lookMob();
+		if (mobHeld == null) {
+			return hoveringLimp(entity);
+		}
+		try {
+			return Boolean.TRUE.equals(mobHeld.invoke(null, entity));
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			return false;
 		}

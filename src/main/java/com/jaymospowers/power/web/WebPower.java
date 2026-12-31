@@ -1859,6 +1859,11 @@ public final class WebPower implements Power {
 			}
 			return;
 		}
+		if (KitchenCompat.heldLimp(target)) {
+			// limp in somebody's hands or held up by telekinesis: it isn't pulled away from them
+			fwip(player);
+			return;
+		}
 		if (!WebStamina.pay(player, WebStamina.YANK)) {
 			return;
 		}

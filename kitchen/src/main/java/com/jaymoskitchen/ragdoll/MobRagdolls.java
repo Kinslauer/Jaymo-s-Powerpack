@@ -507,6 +507,11 @@ public final class MobRagdolls {
 		return true;
 	}
 
+	/** Whether {@code mob} is limp in somebody's hold just now, by hand ({@link #grip}) or by a power ({@link #hover}); the server knows. */
+	public static boolean held(Entity mob) {
+		return mob instanceof Mob m && LIMPS.get(m) instanceof Limp limp && (limp.gripped || limp.hovering);
+	}
+
 	/** Whether a power holds {@code mob} up limp just now ({@link #hover}); the server knows. */
 	public static boolean hovering(Entity mob) {
 		return mob instanceof Mob m && LIMPS.get(m) instanceof Limp limp && limp.hovering;
