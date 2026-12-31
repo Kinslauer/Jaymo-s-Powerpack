@@ -31,7 +31,8 @@ import org.jspecify.annotations.Nullable;
  * visitor a spell scroll once a day for the climb, tell more of it in MCA's chat, and unmake skills (sneak and use
  * them) as any court wizard does. No kingdom claims them: they're never promoted, drafted or counted.
  * (0.7.215) They also love Jaymo's Powers' alchemy and can't stop talking about it ({@link HermitAlchemy}).
- * (0.7.384) They watch the sky, and sell the star charts a pod pilot needs, one at a time ({@link StarFolk}).
+ * They watch the sky, know something of the worlds that fall out of it ({@link SkyWatchers}), and write to you of them once they've met you ({@link SkyLetters}).
+ * (0.7.384) They sell the star charts a pod pilot needs, one at a time ({@link StarFolk}).
  * <p>
  * Which structures make hermits is the structure tag {@code jaymoskingdoms:sky_hermitage}, and at sea
  * {@code jaymoskingdoms:sea_hermitage} (a tower on an island; their stories are the sea's), and in a hollow oak
@@ -176,5 +177,6 @@ public final class Hermits {
 		mob.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.hermit.gift", mob.getDisplayName()).withColor(COLOR));
 		StoryRoads.hermit(player);
+		SkyLetters.met(player, mob);
 	}
 }

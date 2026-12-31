@@ -55,6 +55,11 @@ public final class SkyWatch {
 		return Comings.signs(server);
 	}
 
+	/** Whether the next one is on its way at all: not before somebody has been to another planet, nor once the last has come. */
+	public static boolean counting(MinecraftServer server) {
+		return server.overworld().hasAttached(Comings.DUE) && !LastIncursion.over(server);
+	}
+
 	/** {the world the humming star has hold of, which day of it}; empty while it has none. */
 	public static int[] star(MinecraftServer server) {
 		Parthenon.Star star = Parthenon.at(server);
