@@ -13,7 +13,7 @@ Read `LESSONS.md` before any scene, and add every new note from Andy to it.
 
 ## Where things stand
 
-- The method below works. The Arsenal against the Skeleton Lord (first person) is the test scene and **Andy hasn't approved it yet**. The first version (`retaking/fight-first-person.mp4`) was rejected; the new takes are `game/film/duel2.mp4` to `duel7.mp4`, all test takes.
+- The method below works. The Arsenal against the Skeleton Lord (first person) is the test scene: `retaking/fight-first-person-2.mp4`, 41.8 s, sent to Andy on 2026-12-31, **not approved yet**. It joins takes 28, 27 and `end1` (`retaking/cut2.sh`, `fightmix2.py`, `fin.sh`).
 - Working on film: rift katana, sheathed katana (iai) with the first cut from the scabbard, rift steps out and back in, sword parry, storing blows on the rift arms and giving them back, crescent sweep, both void flintlocks firing, thrown blades (Barrage), chains and drag, cannons.
 - Not solved: see "Open problems".
 
@@ -170,7 +170,8 @@ Anything timed in milliseconds instead of ticks (TaCZ's guns are) runs twice as 
 
 ### 6. Finish it
 - 2x: `setpts=PTS/2` at 30 fps. Dark halls: `eq=gamma=1.33:contrast=1.05`, about.
-- Sound is built separately, because the game runs muted: `retaking/fightmix.py` places the game's own sounds at the moment of each move, from the times in the log (finished second = `duel` tick / 20, plus about 0.4 because filming starts 8 ticks before the driver). Its times belong to the old take, so change them all.
+- **Join takes where a rift or a cannon flash fills the view** (`rig/purple.py TAKE` finds the rifts). Tell Andy where the joins are.
+- Sound is built separately, because the game runs muted: `retaking/fightmix2.py` places the game's own sounds at each move. `onsets.py` finds the moments in the picture (red = a hit, purple = a rift, white = a blast). Run it with `PACKROOT` set to a full checkout of the repo; the old `packfiles/gatekeeper-checkout` is no longer complete.
 - Watch it whole before sending. Send with SendUserFile, under 30 MB.
 
 ## Things that cost me time
@@ -209,8 +210,8 @@ Anything timed in milliseconds instead of ticks (TaCZ's guns are) runs twice as 
 1. **Solved: both pistols and your hands show in first person** (PR https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4581, draft; the film copy already runs it). The hands were a real fault in the pack, not in the film copy: Kingdoms dropped the arm of any character with a villager look when First-person Model handed the view back. It needs `jaymos-kingdoms-0.28.2.jar` in `game/mods`, not 0.28.0. The purple and black wedge at each shot was our lead ball asking for a texture the game doesn't have; fixed in the same PR.
 2. **Every take up to duel7 was filmed without hands.** Don't send Andy a first-person shot without them.
 3. **The Arsenal's plain guard has its new look** (branch `claude/arsenal-void-hand`; the film copy runs it): with a weapon out, the off hand turns to void, goes to the blow and a rift swallows it; with a shield, the rift opens on its face. Only in the **Close** stance: in Footwork F is a rift step, in Far it orders blades, in Guard it raises the rift arms, which are still almost invisible.
-4. **The Arsenal's Close stance specials** (blade spin, Sunfang throw, relic arts) have no key since the combat rebuild. They're coming back through `Picklists/Dante-Arsenal pick-list.md`. Don't plan shots with them until that's built.
-5. **Last hits**: I haven't seen the Lord die in any take yet, so the end of the fight isn't staged.
+4. **The blade spin works, but only with a non-relic blade**: Close stance, hold F, right click. Five other old moves and the style meter are still gone since the combat rebuild (`Picklists/Dante-Arsenal pick-list.md`). The spin and the crescent sweep aren't in the finished cut.
+5. **Last hits**: `java Duel 11` films only the ending (the driver takes a step number to jump to after the iai). The finisher switches to an outside view, with floating dirt in the way, so the cut stops as he falls.
 
 ## On the Steam Deck
 
