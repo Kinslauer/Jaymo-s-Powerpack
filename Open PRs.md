@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-31 15:41
+updated: 2026-12-31 16:04
 ---
 # Open PRs
 
-16 open, as of 2026-12-31 15:41. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+15 open, as of 2026-12-31 16:04. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4535](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4535) The Lantern That Went Out: nights two and three, and a lamp that burns down
@@ -51,11 +51,6 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
-## [#4581](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4581) Both pistols and your hands in first person, and lead that isn't purple (draft)
-- **Branch:** `claude/both-hands-first-person` · **Updated:** 2026-12-31 (today)
-- **Checks:** ⏳ 7 of 7 running
-- **Agent:** no agent note
-
 ## [#4582](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4582) Give Void Arsenal a tall Riftstrider form with folding wings and gliding (draft)
 - **Branch:** `codex/arsenal-rift-form` · **Updated:** 2026-12-31 (today)
 - **Checks:** ❌ failing: Change notes, libs jars, item models
@@ -76,7 +71,7 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
-## [#4590](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4590) Awaken Arsenal into Infernal, Void and armored Convergence Sovereigns (draft)
+## [#4590](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4590) Awaken Arsenal’s three Sovereigns and bring Xanu’s Black Reef film model into gameplay (draft)
 - **Branch:** `codex/arsenal-sovereigns` · **Updated:** 2026-12-31 (today)
 - **Checks:** ❌ failing: Change notes, libs jars, item models
 - **Agent:** no agent note
@@ -89,4 +84,4 @@ Andy merges only on "merge", one at a time.
 ## Work with no PR
 
 - `claude/spared-look`, **no PR**, 14 commits, last 44 h ago by Claude: scratch: what keeps the stand-in safe
-- `claude/past-days-look`, **no PR**, 6 commits, last 47 h ago by Claude: Look probe: what the workers are at (never merge)
+- `claude/past-days-look`, **no PR**, 6 commits, last 48 h ago by Claude: Look probe: what the workers are at (never merge)
