@@ -64,7 +64,7 @@ public final class BossShareCard {
 		if (at == null) {
 			return;
 		}
-		graphics.fill(at[0], at[1], at[0] + w, at[1] + h, HudStyle.PLATE);
+		HudStyle.plate(graphics, at[0], at[1], w, h);
 		graphics.text(font, title, at[0] + PAD, at[1] + PAD, HudStyle.GOLD, true);
 		int y = at[1] + PAD + LINE;
 		for (int i = 0; i < lines.length; i++) {

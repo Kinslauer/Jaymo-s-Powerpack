@@ -20,7 +20,7 @@ public final class FightModules {
 	private static final Properties FILE = load();
 
 	/** Combat mode: the switch that readies you to fight ({@link FightMode}). */
-	public static final boolean COMBAT_MODE = on("combat_mode", "Combat mode: Tab, Caps Lock or a hit readies you to fight, Tab ends it");
+	public static final boolean COMBAT_MODE = on("combat_mode", "Combat mode: Tab or a hit readies you to fight, Tab ends it");
 	/** Swings on the new core, drawn with each weapon's clips ({@link Swing}). */
 	public static final boolean SWINGS = on("swings", "Swings: weapons fight on the new core in combat mode, with their own body clips");
 	/** The other weapons on the new core: swords, daggers, rapiers, axes, maces, hammers, staffs, spears, polearms ({@link Style}). */

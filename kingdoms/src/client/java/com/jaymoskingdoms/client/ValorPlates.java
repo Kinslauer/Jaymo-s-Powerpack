@@ -5,12 +5,17 @@ import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Valor;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
@@ -22,6 +27,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import org.jspecify.annotations.Nullable;
 
 /**
  * (0.7.411) The coat's raised plates (Andy: "a growing scale system ... modeled off the player like bio built"): small
@@ -86,6 +92,9 @@ public final class ValorPlates {
 	/** When each one's coat went up (their tickCount), while it stays up. */
 	private static final Map<Integer, Integer> SINCE = new HashMap<>(), WHOLE = new HashMap<>();
 
+	private static @Nullable MethodHandle armBends;
+	private static boolean lookedForBends;
+
 	private ValorPlates() {
 	}
 
@@ -116,10 +125,10 @@ public final class ValorPlates {
 
 	/**
 	 * The plates on one arm ({@code arm} posed as it's drawn now, {@code right} which), {@code out} off it; {@code glow} the
-	 * King's glint's colour (0: none).
+	 * King's glint's colour (0: none). {@code bends}: how the arms are folded ({@link #bends}), or null for a straight one.
 	 */
 	static void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, ModelPart arm, boolean right, boolean slim, ValorLook.Coat coat,
-		float out, int glow) {
+		float out, int glow, float @Nullable [] bends) {
 		Set set = coat.gravitas() ? solmeri(coat.shape(), coat.lode()) : set(coat.look());
 		if (set == null || coat.grow() <= 0.0F) {
 			return;
@@ -180,6 +189,13 @@ public final class ValorPlates {
 				}
 			}
 			poseStack.pushPose();
+			int of = right ? 0 : 3;
+			if (bends != null && bends[of] != 0.0F && p.y() + p.h() * 0.5F > bends[of + 1]) {
+				// past the elbow: swung with the forearm, about the same line KneeBend folds the arm on
+				poseStack.translate(side * CENTRE / 16.0F, bends[of + 1] / 16.0F, 0.0F);
+				poseStack.rotate((bends[of + 2] != 0.0F ? Axis.ZP : Axis.XP).rotation(bends[of]));
+				poseStack.translate(-side * CENTRE / 16.0F, -bends[of + 1] / 16.0F, 0.0F);
+			}
 			poseStack.translate(side * x / 16.0F, (p.y() + rise) / 16.0F, z / 16.0F);
 			poseStack.rotate(Axis.YP, p.face() == Face.OUTER ? side * p.face().yRot : p.face().yRot);
 			poseStack.rotate(Axis.XP, p.tilt());
@@ -191,6 +207,31 @@ public final class ValorPlates {
 			poseStack.popPose();
 		}
 		poseStack.popPose();
+	}
+
+	/** How Jaymo's Powers folds {@code model}'s arms as {@code state} has them ({@code LimbBends.arms}), or null without it. */
+	static float @Nullable [] bends(HumanoidModel<?> model, Object state) {
+		if (!lookedForBends) {
+			lookedForBends = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					armBends = MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.client.LimbBends"), "arms",
+						MethodType.methodType(float[].class, HumanoidModel.class, Object.class));
+				} catch (ReflectiveOperationException e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' LimbBends (older Powers?)", e);
+				}
+			}
+		}
+		if (armBends == null) {
+			return null;
+		}
+		try {
+			return (float[]) armBends.invoke(model, state);
+		} catch (Throwable e) {
+			armBends = null;
+			JaymosKingdoms.LOGGER.warn("Couldn't bend the plates with the arms", e);
+			return null;
+		}
 	}
 
 	/** {@code look}'s plates (null for Haze), made once. */

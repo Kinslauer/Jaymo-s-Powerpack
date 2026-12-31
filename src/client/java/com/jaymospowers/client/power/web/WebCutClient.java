@@ -57,6 +57,11 @@ public final class WebCutClient {
 			for (int hand = WebNet.MAIN; hand <= WebNet.OFF; hand++) {
 				Vec3 to = WebArms.lineEnd(minecraft, level, other, hand, 1.0F);
 				if (to != null) {
+					// each stretch of it, from the anchor round its corners to the hand
+					for (Vec3 corner : WebArms.lineBends(minecraft, other, hand)) {
+						best = closer(best, test(eye, end, reach, WebCut.SWING, other.getId(), corner, to));
+						to = corner;
+					}
 					best = closer(best, test(eye, end, reach, WebCut.SWING, other.getId(), from, to));
 				}
 			}

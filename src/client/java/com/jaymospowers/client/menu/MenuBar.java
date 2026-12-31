@@ -30,7 +30,9 @@ final class MenuBar {
 	private static final int GAP = 6, PAD = 8, BTN_W = 18;
 	/** The side list's header, and its footer (where the look button sits). */
 	private static final int SIDE_TOP = 20, SIDE_FOOT = 22;
-	private static final int GOLD_EDGE = 0xFFB89B3F, GOLD_FILL = 0x40FFD54A, LOCKED = 0xFF5C5C68;
+	// (on the Reason look the HUD kit's bronze and hint ink, Andy's UI overhaul pick k3)
+	private static final int GOLD_EDGE = com.jaymospowers.client.UiStyle.GREY ? 0xFFB89B3F : 0xFFCEA658,
+		GOLD_FILL = (com.jaymospowers.client.UiStyle.GOLD & 0xFFFFFF | 0x40000000), LOCKED = com.jaymospowers.client.UiStyle.GREY ? 0xFF5C5C68 : 0xFF7A7466;
 
 	/** The group whose dropdown is open (by hover, or by a click that pinned it), and the one a click pinned. */
 	private static @Nullable String open, pinned;

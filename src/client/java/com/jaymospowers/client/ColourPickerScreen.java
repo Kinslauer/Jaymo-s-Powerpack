@@ -29,7 +29,7 @@ public final class ColourPickerScreen extends Screen {
 	static final int W = 8 * (SWATCH + GAP) + 20 + 70, H = 188;
 	/** The hue strip: its size, and how many columns it draws. */
 	static final int STRIP_W = 8 * (SWATCH + GAP) - GAP, STRIP_H = 40;
-	static final int PANEL = 0xD0101018;
+	static final int PANEL = 0xD014100C;
 
 	private static final Deque<Integer> RECENTS = new ArrayDeque<>();
 
@@ -208,7 +208,7 @@ public final class ColourPickerScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
 		int x = left(), y = top(), gx = gridX();
 		UiStyle.panelFramed(graphics, x, y, W, H, UiStyle.ACCENT);
-		graphics.centeredText(this.font, this.title, x + W / 2, y + 8, UiStyle.ACCENT);
+		UiStyle.titleCentred(graphics, this.font, this.title, x + W / 2, y + 8, UiStyle.ACCENT);
 		UiStyle.line(graphics, this.font, Component.translatable("screen.jaymospowers.colour.presets"), gx, y + 16, 120, UiStyle.DIM);
 		for (int i = 0; i < PRESETS.length; i++) {
 			swatch(graphics, gx + i % PER_ROW * (SWATCH + GAP), presetsY() + i / PER_ROW * (SWATCH + GAP), PRESETS[i]);

@@ -29,7 +29,7 @@ public final class HailPrompts {
 	/** The arrow a tree's or topic's row ends with (it opens), as {@link TalkList}'s rows do. */
 	static final String OPENS = TalkList.OPENS;
 	/** The plate and its rim on our dark look; the lit row's light; the taken row's. */
-	private static final int PLATE = 0xC0101018, RIM = 0xFF4A4A52, LIT = TalkLook.LIGHT ? 0x30000000 : 0x2CFFFFFF, TAKEN = 0x60FFD54A;
+	private static final int PLATE = 0xC014100C, RIM = 0xFF4A4A52, LIT = TalkLook.LIGHT ? 0x30000000 : 0x2CFFFFFF, TAKEN = (com.jaymoskingdoms.client.Ui.GOLD & 0xFFFFFF | 0x60000000);
 	private static final int HEART = 0xFFFF6A80;
 
 	private HailPrompts() {

@@ -1,5 +1,6 @@
 package com.jaymospowers.client.power.nanite.look;
 
+import com.jaymospowers.client.hud.HudStyle;
 import java.util.ArrayList;
 import java.util.List;
 import com.jaymospowers.power.nanite.NaniteBody;
@@ -365,7 +366,7 @@ public final class ControlHints {
 		}
 		final int x = at[0] + 3;
 		final int y = state.suited() ? Math.max(30, at[1] + 3) : at[1] + 3;
-		graphics.fill(x - 3, y - 3, x + width + 3, y + height, 0x70000000);
+		graphics.fill(x - 3, y - 3, x + width + 3, y + height, HudStyle.PLATE_SOFT);
 		graphics.text(font, title.toString(), x, y, TITLE, true);
 		int row = y + 12;
 		for (Line line : lines) {

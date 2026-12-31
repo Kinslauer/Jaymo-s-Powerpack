@@ -371,7 +371,8 @@ public final class PlaceIntros {
 				continue;
 			}
 			if (player.isSpectator() || !player.isAlive() || player.isSleeping() || WATCHING.containsKey(player.getUUID())
-				|| !ServerPlayNetworking.canSend(player, Play.TYPE) || threatened(player) || !steady(player)) {
+				|| !ServerPlayNetworking.canSend(player, Play.TYPE) || threatened(player) || !steady(player)
+				|| com.jaymoskingdoms.StoryScenes.playing(player)) {
 				continue;
 			}
 			Long next = NEXT_OFFER.get(player.getUUID());

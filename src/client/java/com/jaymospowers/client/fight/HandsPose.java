@@ -1,6 +1,7 @@
 package com.jaymospowers.client.fight;
 
 import com.google.common.collect.MapMaker;
+import com.jaymospowers.core.BlockCluster;
 import com.jaymospowers.fight.anim.BodyClips;
 import com.jaymospowers.fight.anim.BodyRig.Grip;
 import com.jaymospowers.mortal.gravitas.Hands;
@@ -30,7 +31,7 @@ public final class HandsPose {
 		return new Place(java.util.Arrays.copyOf(pose, BodyClips.CHANNELS), new float[] {front, back, hop});
 	}
 
-	/** Bent to the ground with both hands in it; it over the head; and flung. Yours in first person keep the forearms in view. */
+	/** Bent to the ground with both hands in it; it over the head; and flung. Yours in first person are further out, so you see them when you look up. */
 	private static final Place DOWN = place(0, 40, 4, -58, 9.6F, 4, -58, 9.6F, 0.5F, 8, 28, -30, 0),
 		OVERHEAD = place(0, -8, 8, 78, 9.7F, 8, 78, 9.7F, 0.5F, -6, 14, -16, 0), OWN_OVERHEAD = place(0, 0, 16, 50, 9.2F, 16, 50, 9.2F, 0.5F, 0, 14, -16, 0),
 		FLUNG = place(0, 32, -6, 0, 9.8F, -6, 0, 9.8F, 0.5F, 6, 32, -36, 0);
@@ -101,6 +102,13 @@ public final class HandsPose {
 			float kick = Mth.sin(tick * KICK_BEAT) * KICKS;
 			posed.legs[0] += kick;
 			posed.legs[1] -= kick;
+		}
+		if (hands != null && hands.doing() == Hands.BOULDER) {
+			// (arms go where the look does; under a weight they stay up, whatever you look at)
+			float held = Mth.clamp((tick - seen.began - DIG) / (BlockCluster.LIFT - DIG), 0.0F, 1.0F), pitch = Mth.clamp(state.xRot, -55.0F, 55.0F) * held;
+			posed.pose[BodyClips.REACH_LIFT] += pitch;
+			posed.pose[BodyClips.OFF_LIFT] += pitch;
+			posed.rig.ownGuard = held;
 		}
 		posed.ownView = own;
 		posed.rig.ownView = own;

@@ -1,0 +1,22 @@
+{
+  "start": { "by": "written" },
+  "title": "A test of a watch",
+  "aim": "Keep the light",
+  "first": "watch",
+  "places": { "spot": { "at": "written", "name": "the light" } },
+  "steps": {
+    "watch": {
+      "do": "vigil", "at": "spot", "radius": 16, "gap": 1, "goal": "Keep the light",
+      "lines": [
+        { "say": "Two come up.", "play": [{ "op": "bring", "as": "knight", "kind": "jaymoskingdoms:zombie_knight", "count": 2, "how": "rise", "at": "light", "ring": 2.0, "far": 2.8, "every": 10 }] },
+        { "gap": 6, "say": "A hare comes, and one of them cuts it down.",
+          "play": [{ "op": "bring", "as": "hare", "kind": "minecraft:rabbit", "how": "stand", "at": "light", "ring": 1.2 }, { "op": "fell", "who": "+knight", "at": "+hare", "delay": 10 }, { "op": "guards", "who": "+knight", "at": "light", "delay": 12 }] },
+        { "gap": 8, "say": "They go down.", "play": [{ "op": "sink", "who": "+knight", "back": true, "every": 10 }] },
+        { "gap": 8, "say": "It is quiet." }
+      ],
+      "then": "after"
+    },
+    "after": { "do": "wait", "days": [9, 9], "goal": "Wait", "then": "end:done" }
+  },
+  "endings": { "done": {} }
+}

@@ -85,7 +85,10 @@ their name in the credits (`licenses/viltrumite/PERMISSION.md`).
 > **Telekinesis and cutscene camera after Halfblade by Vis.** How a mob swings on Lift and Nadir's Grip, and how a cutscene's
 > camera shakes, travels and looks through someone's eyes, follow Halfblade by Vis, with their permission. Some of what townsfolk say aloud is recorded for Halfblade too. Thank you, Vis!
 
-Why: the jar says All Rights Reserved; Vis gave Andy leave (`licenses/halfblade/PERMISSION.md`).
+> **Longbone and the Far Shore after The End Update by Vis.** The music of Longbone, Lastlight and fights out there, what Longbone sounds
+> like, and how the ground gives when it wakes, come from The End Update by Vis, with their permission.
+
+Why: the jar says All Rights Reserved; Vis gave Andy leave (`licenses/halfblade/PERMISSION.md`, `licenses/end-update/PERMISSION.md`).
 
 ## davit (Davitotty1)
 

@@ -75,7 +75,7 @@ final class ScryScreen extends Screen {
 			int s = kind == 0 ? CELL + 2 : CELL;
 			graphics.fill(x0 - 1, y0 - 1, x0 + s - 1, y0 + s - 1, DOT[Math.clamp(kind, 0, 3)]);
 		}
-		graphics.centeredText(this.font, this.title, this.width / 2, top - BORDER - 12, Ui.GOLD);
+		Ui.titleCentred(graphics, this.font, this.title, this.width / 2, top - BORDER - 12, Ui.GOLD);
 		super.extractRenderState(graphics, mouseX, mouseY, a);
 	}
 }

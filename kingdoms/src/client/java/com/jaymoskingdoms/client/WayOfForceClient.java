@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.client;
 
+import com.jaymoskingdoms.client.hud.HudStyle;
 import com.jaymoskingdoms.Absorption;
 import com.jaymoskingdoms.Classes;
 import com.jaymoskingdoms.Hemomancy;
@@ -33,7 +34,7 @@ public final class WayOfForceClient {
 	/** The bar's size and gap from the hotbar (gui pixels). */
 	static final int WIDTH = 3, HEIGHT = 20, GAP = 3;
 	/** The frame: plain, and stone-grey in Stone Fists. */
-	static final int FRAME = 0xA0000000, STONE_FRAME = 0xFF8A8A84;
+	static final int FRAME = HudStyle.PLATE, STONE_FRAME = 0xFF8A8A84;
 
 	/** The hold last sent. */
 	private static boolean sent;

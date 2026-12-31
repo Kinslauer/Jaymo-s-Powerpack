@@ -136,6 +136,9 @@ public final class Tales {
 	// ================================================================================================================
 	// What's kept
 
+	/** What {@link #aim} is kept as in a run ({@link Run#vars}). */
+	private static final String AIM = "!aim";
+
 	/**
 	 * One player's place in one tale. {@code instance} is shared by a party in it together. {@code giver} is who asked
 	 * (their UUID, or empty for a tale that had no asker), {@code home} where it started, {@code vars} what was rolled,
@@ -283,6 +286,14 @@ public final class Tales {
 	/** Per player: their tales. Saved, kept through death; wiped on reincarnation ({@link #reborn}). */
 	static final AttachmentType<State> STATE = AttachmentRegistry.create(JaymosKingdoms.id("tales"),
 		builder -> builder.persistent(State.CODEC).copyOnDeath());
+
+	/**
+	 * Per player, through every life (never wiped on reincarnation, unlike {@link #STATE}): what a step asked to be
+	 * remembered ({@code "remember": "<key>"}, kept once it's done), for {@code lived:<key>}. Andy's pick for the guided first
+	 * hour (2026-12-30): "On a later life, a reply lets you say "I know this" and skip a lesson you've done before."
+	 */
+	static final AttachmentType<List<String>> LIVED = AttachmentRegistry.create(JaymosKingdoms.id("tales_lived"),
+		builder -> builder.persistent(Codec.STRING.listOf()).copyOnDeath());
 
 	/** On the overworld: askers of tales who have died (their UUIDs, the latest {@link #GONE_MAX}), for the players who were away when they did. */
 	static final AttachmentType<List<String>> GONE = AttachmentRegistry.create(JaymosKingdoms.id("tale_givers_gone"),
@@ -489,6 +500,9 @@ public final class Tales {
 			v = run != null && TaleRumours.heard(player, run.tale);
 		} else if (c.startsWith("mark:")) {
 			v = s != null && s.marks.contains(c.substring(5));
+		} else if (c.startsWith("lived:")) {
+			// (remembered from a step done in this life or an earlier one: LIVED)
+			v = player.getAttachedOrElse(LIVED, List.of()).contains(c.substring(6));
 		} else if (c.startsWith("fits:")) {
 			// (Andy's pick c5) you never went against what this one of the recurring cast believes
 			v = Characters.fits(player, c.substring(5));
@@ -1619,6 +1633,12 @@ public final class Tales {
 			state(player).marks.add(done);
 			TaleWays.learnt(player, done);
 		}
+		String kept = left == null || run.scratch.containsKey(TaleWays.UNDONE) ? "" : Tale.string(left, "remember", "");
+		if (!kept.isEmpty() && !player.getAttachedOrElse(LIVED, List.of()).contains(kept)) {
+			List<String> lived = new ArrayList<>(player.getAttachedOrElse(LIVED, List.of()));
+			lived.add(kept);
+			player.setAttached(LIVED, List.copyOf(lived));
+		}
 		JsonElement picked = Tale.pick(then, facts(player, run));
 		String target = picked != null && picked.isJsonPrimitive() ? picked.getAsString() : "";
 		if (target.isEmpty()) {
@@ -1642,6 +1662,9 @@ public final class Tales {
 				end(p, theirs, target.substring(4));
 			} else {
 				theirs.step = target;
+				if (Tale.get(theirs.tale) instanceof Tale moved) {
+					TaleTending.passed(moved, theirs, target);
+				}
 				enter(p, theirs, p == player ? speaker : null);
 			}
 			Quests.sync(p, true);
@@ -1786,6 +1809,9 @@ public final class Tales {
 			}
 		}
 		Quests.drop(player, run.quest());
+		if (step != null && NightPlay.played(step)) {
+			NightPlay.over(run.instance);
+		}
 		run.scratch.clear();
 		run.wake = -1L;
 	}
@@ -1812,10 +1838,18 @@ public final class Tales {
 		if (!run.taken && !hidden && !hearing) {
 			take(level, player, run, tale);
 		}
+		String aim = Tale.pickString(step, "aim", facts(player, run), "");
+		if (!aim.isEmpty()) {
+			run.vars.put(AIM, aim);
+		}
 		TaleWays.entered(level, run, step);
 		TaleWorld.run(level, run, step);
 		// (what's seen as it opens: TaleScenes)
 		TaleScenes.entered(level, player, run, tale, step);
+		if (Tale.flag(step, "journal_open")) {
+			// (the guided first hour's road: "write it down", and the journal's open to it, once)
+			Journal.open(player);
+		}
 		for (JsonObject give : Tale.objects(step.get("give"))) {
 			ItemStack given = thing(player, run, give);
 			// (what they can read of it, they've read)
@@ -2080,6 +2114,23 @@ public final class Tales {
 			goal.append(after);
 		}
 		return goal;
+	}
+
+	/**
+	 * What it's all for (Andy's pick "One plain aim", 2026-12-30): the open step's {@code aim}, or that of the last step that had
+	 * one, or the tale's own; shown over the step in the tracker. Null for a tale without any.
+	 */
+	static @Nullable Component aim(ServerPlayer player, Quest q) {
+		Run run = runOf(player, q);
+		Tale tale = run == null ? null : Tale.get(run.tale);
+		String aim = run == null || tale == null ? "" : run.vars.getOrDefault(AIM, Tale.string(tale.json, "aim", ""));
+		return aim.isEmpty() ? null : text(player, run, aim);
+	}
+
+	/** Whether what the tracker reads for {@code q} is something seen on a watch, not a thing to do. */
+	static boolean watching(ServerPlayer player, Quest q) {
+		Run run = runOf(player, q);
+		return run != null && run.scratch.containsKey("seen");
 	}
 
 	/** Whose head the mark goes over for a tale's step: the one to speak with, if the step has one. */
@@ -3098,6 +3149,8 @@ public final class Tales {
 		if (s.runs.contains(run) && run.step.equals(before) && run.taken) {
 			places(player, run);
 			TaleCast.tend(level, player, run, tale, step, kind);
+			// (whoever keeps an eye on them through the tale: TaleTending)
+			TaleTending.tend(level, player, run, tale, step, kind);
 			// (an escort's charge is known once they've been set out)
 			// (the one the step is about is known once they've been set out, and again if someone new had to stand in for them)
 			Quest q = Quests.quest(player, run.quest());
