@@ -46,6 +46,15 @@ public final class FallingWorldLandTests {
 		helper.succeed();
 	}
 
+	/** The waves come closer together too, and there's always time to see the sea go out and get off the shore. */
+	@GameTest
+	public void theSeaDrawsBackBeforeEachWave(final GameTestHelper helper) {
+		check(helper, LastDay.every(1.0F, LastDay.WAVE_FIRST, LastDay.WAVE_LAST) * 0.8F > LastDay.DRAWS + 400, "one wave should be done before the sea draws back for the next");
+		check(helper, LastDay.DRAWS >= 300, "it should be back at least a quarter of a minute first, not %s ticks", LastDay.DRAWS);
+		check(helper, LastDay.WAVE_MOST < Magnitude.GREAT, "the last day's waves should be ones you can outrun");
+		helper.succeed();
+	}
+
 	/** Broken later, more of it comes down and bigger; and it stops. */
 	@GameTest
 	public void theLaterItsBrokenTheWorseItComesDown(final GameTestHelper helper) {
