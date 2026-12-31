@@ -22326,3 +22326,11 @@ Andy's Pangaea picks, 2026-12-31, on whichever world is being fallen on.
 - **The blow finds you underground**: it still throws whoever is in the open; now it also comes through the stone, with a jolt, dust off the ceiling and two and a half hearts, to whoever is under a roof or in a mine. Sixty blocks down buys about two seconds, and the deepest and farthest place about five. In the open it does the same harm now. A Gravity holder's Immense Field still stands against it.
 - `incursion.Scorch`, `Impact#through`/`#late`, client `sky.SkySeam`, `FallingSky#white`. Operators: `/incursion start home`, then `/incursion seconds` leaves fifteen seconds.
 - Built; not played.
+
+## 0.41.57 (2026-12-31): the worlds melt into one, and home is a bigger planet after (#4562)
+
+Andy's Pangaea picks, 2026-12-31, seen from deep space as the lands join.
+- **Melts, folds in, rains back**: the pieces of the worlds no longer fall into a white point. They fall in on each other melting, their crust breaks and slides round in bands with the bright rock showing through, a cloud of it hangs over and comes down again, and it cools piece by piece into the joined land. No new moon, no rings. It takes about ten seconds; a third of the pieces in low-end mode.
+- **A bigger planet**: once the lands have joined, home is a fifth wider from space, and you come down on it that much sooner. The land you walk is as big as ever. Undone, it's its old size again.
+- `sky.WorldsBurst#together`, `SpaceFlight#homeRadius`; clients are told with `Incursion.Sync`. Operators: `/pangaea join test-world film` on a trial world.
+- Built; not played.
