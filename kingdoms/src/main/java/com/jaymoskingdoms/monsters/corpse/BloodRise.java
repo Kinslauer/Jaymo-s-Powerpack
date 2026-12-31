@@ -31,7 +31,8 @@ import net.minecraft.world.phys.Vec3;
  * Blood raises the dead (Andy, 2026-12-08). Where {@link #CREATURES} or more different creatures each bled heavily
  * ({@link #STAINS} stains or more still lying, a death sprays far more) within {@link #PATCH} blocks of one another, out of
  * the light (block light {@link #DARK_BELOW} or under), after dark, one to three claw up out of the ground there over the next
- * two minutes, each after a random wait: grave-gnawers mostly, zombies the rest. They come up as a husk digs out: the ground's
+ * two minutes, each after a random wait: grave-gnawers mostly, zombies the rest (bone-burrowers in the gnawers' place under a
+ * roof of rock, {@link #riser}). They come up as a husk digs out: the ground's
  * dust, the sound of it, and the body rising from under the floor. Once a patch a night; never in a settlement's land or near a
  * seat; and if the rain, water or a scrubbing hand has taken the blood by the time one is due, nothing rises. The Graveyard's
  * ghouls never rise from it. Only the Overworld is looked at, so the Judge's Other World and heaven never have it.
@@ -183,7 +184,7 @@ public final class BloodRise {
 				|| !level.getFluidState(spot.below()).isEmpty()) {
 				continue;
 			}
-			EntityType<? extends Mob> type = CorpseEaters.GRAVE_GNAWER != null && random.nextFloat() < GNAWER_SHARE ? CorpseEaters.GRAVE_GNAWER : net.minecraft.world.entity.EntityTypes.ZOMBIE;
+			EntityType<? extends Mob> type = riser(level, spot, random);
 			Mob mob = CorpseEaters.spawn(level, type, spot, random);
 			if (mob != null) {
 				// under the floor, held there, and coming up
@@ -198,6 +199,20 @@ public final class BloodRise {
 				return;
 			}
 		}
+	}
+
+	/**
+	 * What claws up at {@code spot}: out under the sky a grave-gnawer ({@link #GNAWER_SHARE} of them) or a zombie; out of the sky's
+	 * reach ({@link CorpseEaters#underground}) a bone-burrower, now and then a heavy one, in the gnawers' share, never a gnawer.
+	 */
+	public static EntityType<? extends Mob> riser(ServerLevel level, BlockPos spot, RandomSource random) {
+		if (CorpseEaters.GRAVE_GNAWER == null || random.nextFloat() >= GNAWER_SHARE) {
+			return net.minecraft.world.entity.EntityTypes.ZOMBIE;
+		}
+		if (CorpseEaters.underground(level, spot)) {
+			return random.nextInt(4) == 0 ? CorpseEaters.BONE_BURROWER_HEAVY : CorpseEaters.BONE_BURROWER;
+		}
+		return CorpseEaters.GRAVE_GNAWER;
 	}
 
 	/** The bodies coming up: dust and the sound of it, rising out of the ground, then free. */
