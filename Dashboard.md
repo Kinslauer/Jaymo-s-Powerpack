@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-31 13:36). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-31 14:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -29,7 +29,9 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4574 The server no longer stops to wait for land that isn't made yet (Kingdoms, 2026-12-31)
 - [ ] #4572 hails: middle mouse holds someone till you let them go (Powers, Kingdoms, 2026-12-31)
 - [ ] #4571 symbiote models rework and ZFighter hair body collisions (Powers, 2026-12-31)
+- [ ] #4570 The black gets into the Nether (Powers, 2026-12-31)
 - [ ] #4567 the moon loses its place while a world is falling (Powers, 2026-12-31)
+- [ ] #4566 Something wakes in a crypt, and a ship goes down (Powers, Kingdoms, 2026-12-31)
 - [ ] #4564 the tide climbs higher every day under a falling world (Powers, Kingdoms, 2026-12-31)
 - [ ] #4563 A sapling that grows into a house, and a splinter of raw magic (Powers, 2026-12-31)
 - [ ] #4562 the worlds melt into one, and home is a bigger planet after (Powers, 2026-12-31)
@@ -82,9 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4503 a Waydial drive for a ship (Powers, Kingdoms, 2026-12-30)
 - [ ] #4502 the Farwatch move into their hold (Powers, 2026-12-30)
 - [ ] #4501 the Farwatch's hold: the land of it (Powers, 2026-12-30)
-- [ ] #4500 Wreaths: a copy of yourself (Powers, Kingdoms, 2026-12-30)
-- [ ] #4499 Fires: kindling, and torches from a stick (Powers, 2026-12-30)
-- …and 1680 older ones.
+- …and 1682 older ones.
 
 ## Health
 
