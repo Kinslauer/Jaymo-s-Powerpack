@@ -207,10 +207,14 @@ public final class Shackles {
 	}
 
 	/** A free spot beside {@code at} (sides, then corners) on firm ground for the stake, or null. */
-	private static BlockPos stakeSpot(ServerLevel level, BlockPos at) {
+	static BlockPos stakeSpot(ServerLevel level, BlockPos at) {
 		int[][] around = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {-1, 1}, {1, -1}, {-1, -1}};
 		for (int[] d : around) {
 			BlockPos p = at.offset(d[0], 0, d[1]);
+			if (!Loaded.made(level, p)) {
+				// (reading land that isn't made yet holds the whole server up till it is)
+				continue;
+			}
 			BlockState here = level.getBlockState(p);
 			if ((here.isAir() || here.canBeReplaced()) && here.getFluidState().isEmpty()
 				&& level.getBlockState(p.below()).isFaceSturdy(level, p.below(), Direction.UP)) {
