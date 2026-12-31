@@ -75,3 +75,8 @@ Andy merges only on "merge", one at a time.
 - **Branch:** `symbiote-models-and-hair-collision` · **Updated:** 2026-12-31 (today)
 - **Checks:** ✅ 9 passed
 - **Agent:** no agent note
+
+## Work with no PR
+
+- `claude/spared-look`, **no PR**, 14 commits, last 33 h ago by Claude: scratch: what keeps the stand-in safe
+- `claude/past-days-look`, **no PR**, 6 commits, last 36 h ago by Claude: Look probe: what the workers are at (never merge)
