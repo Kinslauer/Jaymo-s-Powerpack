@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-31 14:58). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-31 16:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,7 +24,10 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4589 follow Kingdoms' moved vampires (Powers, Kingdoms, 2026-12-31)
 - [ ] #4588 follow Kingdoms' moved classes (Powers, Kingdoms, Kitchen, 2026-12-31)
+- [ ] #4583 Rivers and mountain lakes keep their water (Powers, 2026-12-31)
+- [ ] #4579 the class screen no longer crashes with no class picked (Kingdoms, 2026-12-31)
 - [ ] #4578 the rest of the powers' moves can go on the skill bar (Powers, Kingdoms, 2026-12-31)
 - [ ] #4577 The Reef King can't be saved by a totem (Powers, 2026-12-31)
 - [ ] #4574 The server no longer stops to wait for land that isn't made yet (Kingdoms, 2026-12-31)
@@ -81,10 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4509 rooms of your own, the training floor and the sick bay (Powers, Kingdoms, 2026-12-30)
 - [ ] #4508 your file, and the hearing room (Powers, Kingdoms, 2026-12-30)
 - [ ] #4507 the desks in the Long Hall (Powers, 2026-12-30)
-- [ ] #4506 the lamps in the Well, and the bells (Powers, 2026-12-30)
-- [ ] #4505 the people of the Farwatch's hold (Powers, Kingdoms, 2026-12-30)
-- [ ] #4504 lifts, a light on the floor, and the hall of doors (Powers, 2026-12-30)
-- …and 1685 older ones.
+- …and 1688 older ones.
 
 ## Health
 
