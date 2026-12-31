@@ -227,7 +227,8 @@ public final class ArsenalWardClient {
 
 	/** Draws the rift {@link #onOwnShield} placed, brought from the hands' field of view to the world's. */
 	private static void ownRift(LevelRenderContext context, Player player, Blow blow, float open, float t) {
-		if (own == null || ownBlow != blow) {
+		Laid own = ownBlow == blow && ArsenalWardClient.own != null ? ArsenalWardClient.own : unplaced(player);
+		if (own == null) {
 			return;
 		}
 		CameraRenderState camera = context.levelState().cameraRenderState;
@@ -236,6 +237,19 @@ public final class ArsenalWardClient {
 		double radius = (blow.met.parry() ? PARRY_RADIUS : RADIUS) * player.getScale() * open * wider;
 		RiftPortals.disc(context.submitNodeCollector(), context.poseStack(), turned(at, camera), turned(own.right, camera), turned(own.up, camera),
 			turned(own.normal, camera), Math.min(radius, own.rx * wider), Math.min(radius, own.ry * wider), t * 0.12, ArsenalVoid.isVoid(player));
+	}
+
+	/**
+	 * For a shield another mod's hands draw (Hold My Items does), which never tell where it is: low on the shield's side. Null
+	 * for a shield your own body holds up, whose rift is drawn on it.
+	 */
+	private static @Nullable Laid unplaced(Player player) {
+		InteractionHand hand = Shields.hand(player);
+		if (hand == null || !Shields.vanillaLook(player.getItemInHand(hand))) {
+			return null;
+		}
+		double side = (hand == InteractionHand.MAIN_HAND) == (player.getMainArm() == HumanoidArm.RIGHT) ? 1.0 : -1.0;
+		return new Laid(new Vec3(side * 0.5, -0.28, -0.9), new Vec3(1.0, 0.0, 0.0), new Vec3(0.0, 1.0, 0.0), new Vec3(0.0, 0.0, -1.0), RADIUS, RADIUS);
 	}
 
 	private static Vec3 turned(Vec3 view, CameraRenderState camera) {
