@@ -8,4 +8,7 @@
 - A night that's lost has to be kept again, and there's something to answer for in town. Only one night can be kept each night.
 - If the lantern on the stone is out before you start, the tracker says so.
 - If you were already waiting out the nights, the wait goes on as it was.
-- Built; not played.
+- **Nobody else feeds your lamp.** Townsfolk leave the lantern you're keeping alone, and one that already stood nearby won't do in its place.
+- The keeper's girl stands to one side, so she doesn't hide the light, and you no longer faint at the sight of their lord.
+- The tracker shows a long aim whole, and stops saying "(after dark)" once the watch has begun.
+- Not played. Not found yet: why townsfolk near the light sometimes hit you.

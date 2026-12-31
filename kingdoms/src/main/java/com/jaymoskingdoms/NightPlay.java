@@ -194,8 +194,8 @@ public final class NightPlay {
 		long out;
 		final long before;
 		final int given;
-		/** The other lanterns that were lit about it: they don't do instead. */
-		Set<BlockPos> others = Set.of();
+		/** The other lanterns that already stood about, lit or not: only one brought there will do instead of it. */
+		final Set<BlockPos> stood;
 		boolean burning = true, fed, wasDark, low;
 		long flipAt, carried = Long.MIN_VALUE / 2;
 
@@ -205,6 +205,7 @@ public final class NightPlay {
 			this.out = out;
 			this.before = before;
 			this.given = given;
+			this.stood = lanterns(level, at);
 		}
 
 		boolean dark() {
@@ -298,7 +299,27 @@ public final class NightPlay {
 		return best;
 	}
 
-	/** The lit lantern nearest {@code at} that's none of {@code but}, or null. */
+	/** Whether the lantern at {@code pos} is one a watch is kept by, burning down or out: the townsfolk leave it be ({@link Lamplight}). */
+	static boolean keeps(ServerLevel level, BlockPos pos) {
+		return !LAMPS.isEmpty() && LAMPS.values().stream().anyMatch(lamp -> lamp.level == level && lamp.at.equals(pos));
+	}
+
+	/** Every lantern near {@code at}, lit or not, but the one there. */
+	private static Set<BlockPos> lanterns(ServerLevel level, BlockPos at) {
+		if (!Loaded.made(level, at.getX() - LIGHT_NEAR, at.getZ() - LIGHT_NEAR, at.getX() + LIGHT_NEAR, at.getZ() + LIGHT_NEAR)) {
+			return Set.of();
+		}
+		Set<BlockPos> out = new HashSet<>();
+		for (BlockPos p : BlockPos.betweenClosed(at.offset(-LIGHT_NEAR, -LIGHT_UP, -LIGHT_NEAR), at.offset(LIGHT_NEAR, LIGHT_UP, LIGHT_NEAR))) {
+			BlockState state = level.getBlockState(p);
+			if (!p.equals(at) && (lit(state) || state.is(Lanterns.BURNT_LANTERN))) {
+				out.add(p.immutable());
+			}
+		}
+		return out;
+	}
+
+	/** The lit lantern nearest {@code at} that isn't one of {@code but}, or null. */
 	private static @Nullable BlockPos lantern(ServerLevel level, BlockPos at, Set<BlockPos> but) {
 		if (!Loaded.made(level, at.getX() - LIGHT_NEAR, at.getZ() - LIGHT_NEAR, at.getX() + LIGHT_NEAR, at.getZ() + LIGHT_NEAR)) {
 			return null;
@@ -827,19 +848,8 @@ public final class NightPlay {
 			return;
 		}
 		Lamp lamp = new Lamp(level, at, now + ticks, Lanterns.end(level, at), ticks);
-		lamp.others = others(level, at);
 		Lanterns.lasts(level, at, lamp.out);
 		LAMPS.put(run.instance, lamp);
-	}
-
-	/** The lanterns lit about the one at {@code at}. */
-	private static Set<BlockPos> others(ServerLevel level, BlockPos at) {
-		Set<BlockPos> out = new HashSet<>(Set.of(at));
-		for (BlockPos next = lantern(level, at, out); next != null; next = lantern(level, at, out)) {
-			out.add(next);
-		}
-		out.remove(at);
-		return out;
 	}
 
 	/** Somebody has lit {@code run}'s lamp again (or set another where it stood), and it lasts. */
@@ -953,7 +963,7 @@ public final class NightPlay {
 			if (now % 10 == 0) {
 				carried(lamp);
 				lamp.wasDark |= lamp.dark();
-				BlockPos other = lantern(level, lamp.at, lamp.others);
+				BlockPos other = lantern(level, lamp.at, lamp.stood);
 				if (other != null) {
 					// (another one set down there does as well)
 					lamp.at = other;
