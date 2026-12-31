@@ -5,4 +5,5 @@
 - **Chases**: a gnawer follows you about 16 blocks under rock, then turns back. One stuck deep underground or far past its hive's land for a minute and a half, with nobody to see, slinks off.
 - **Catacombs** keep theirs, and those never leave.
 - **No hive within 100 blocks**: it makes for the nearest kingdom or fiefdom and lurks round its edge in the dark, 8 to 100 blocks out from its land (the outer half by day). A hive's own pack still roams 200 blocks.
+- **Packs**: every gnawer keeps to its nearest leader now; about half of them never did. A leader in a catacomb doesn't draw in those outside.
 - Game tests: `GnawerGroundTests`. Not played; the lurking round a kingdom and a real stacked world aren't covered by a test.

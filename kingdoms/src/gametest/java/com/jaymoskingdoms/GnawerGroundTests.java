@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.mixin.MobAccessor;
 import com.jaymoskingdoms.monsters.corpse.BloodRise;
 import com.jaymoskingdoms.monsters.corpse.CorpseEaters;
 import com.jaymoskingdoms.monsters.corpse.CorpseNestBlock;
@@ -170,6 +171,36 @@ public final class GnawerGroundTests {
 			check(helper, g.getTarget() != under, "and won't take a target down there");
 			check(helper, g.mayChase(out), "anyone in the open is fair game");
 			g.discard();
+		});
+	}
+
+	/** (two made one after the other, so one of them is asked on even ticks and the other on odd ones) */
+	@GameTest(skyAccess = true, maxTicks = 200)
+	public void everyGnawerKeepsToItsLeader(final GameTestHelper helper) {
+		build(helper);
+		final ServerLevel level = helper.getLevel();
+		final GraveGnawer leader = CorpseEaters.GRAVE_GNAWER_LEADER.create(level, EntitySpawnReason.EVENT);
+		check(helper, leader != null, "a leader should be made");
+		// (held up out of their reach: further off than they keep to it)
+		leader.setNoAi(true);
+		leader.setNoGravity(true);
+		final Vec3 high = Vec3.atBottomCenterOf(helper.absolutePos(OPEN.above(14)));
+		leader.snapTo(high.x, high.y, high.z, 0.0F, 0.0F);
+		level.addFreshEntity(leader);
+		final GraveGnawer[] pack = {gnawer(helper, OPEN, null), gnawer(helper, new BlockPos(6, 1, 4), null)};
+		check(helper, (pack[0].getId() + pack[1].getId()) % 2 != 0, "one with an even id and one with an odd");
+		final boolean[] kept = new boolean[2];
+		helper.onEachTick(() -> {
+			for (int i = 0; i < 2; i++) {
+				kept[i] |= ((MobAccessor)pack[i]).jaymoskingdoms$goals().getAvailableGoals().stream()
+					.anyMatch(g -> g.isRunning() && g.getGoal() instanceof GraveGnawer.KeepToLeader);
+			}
+		});
+		helper.succeedWhen(() -> {
+			check(helper, kept[0] && kept[1], "both make for their leader: %s, %s", kept[0], kept[1]);
+			leader.discard();
+			pack[0].discard();
+			pack[1].discard();
 		});
 	}
 

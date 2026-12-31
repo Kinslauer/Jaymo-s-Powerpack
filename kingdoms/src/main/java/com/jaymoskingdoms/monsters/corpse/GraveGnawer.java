@@ -538,9 +538,16 @@ public class GraveGnawer extends Monster implements GeoEntity {
 		}
 	}
 
-	/** With nothing to fight or eat, a pack gnawer keeps near its leader (a leader roars when it gathers them). */
-	class KeepToLeader extends Goal {
+	/** Whether {@code other} is a leader to keep to: of the same catacomb, or for those outside one, up in the open. */
+	private boolean leads(GraveGnawer other) {
+		return other.leader() && other.isAlive() && java.util.Objects.equals(this.catacomb, other.catacomb)
+			&& (this.catacomb != null || !CorpseEaters.underground(other.level(), other.blockPosition()));
+	}
+
+	/** With nothing to fight or eat, a pack gnawer keeps near its nearest leader (a leader roars when it gathers them). */
+	public class KeepToLeader extends Goal {
 		private @Nullable GraveGnawer leader;
+		private int nextLook;
 
 		KeepToLeader() {
 			this.setFlags(EnumSet.of(Flag.MOVE));
@@ -548,12 +555,13 @@ public class GraveGnawer extends Monster implements GeoEntity {
 
 		@Override
 		public boolean canUse() {
-			if (GraveGnawer.this.leader() || GraveGnawer.this.getTarget() != null || GraveGnawer.this.feeding() || GraveGnawer.this.tickCount % 20 != 0) {
+			if (GraveGnawer.this.leader() || GraveGnawer.this.getTarget() != null || GraveGnawer.this.feeding() || GraveGnawer.this.tickCount < this.nextLook) {
 				return false;
 			}
-			List<GraveGnawer> leaders = GraveGnawer.this.level().getEntitiesOfClass(GraveGnawer.class,
-				GraveGnawer.this.getBoundingBox().inflate(LEADER_SEEK), g -> g.leader() && g.isAlive());
-			this.leader = leaders.isEmpty() ? null : leaders.get(0);
+			this.nextLook = GraveGnawer.this.tickCount + 20;
+			this.leader = GraveGnawer.this.level().getEntitiesOfClass(GraveGnawer.class,
+				GraveGnawer.this.getBoundingBox().inflate(LEADER_SEEK), GraveGnawer.this::leads).stream()
+				.min(java.util.Comparator.comparingDouble(GraveGnawer.this::distanceToSqr)).orElse(null);
 			return this.leader != null && GraveGnawer.this.distanceToSqr(this.leader) > PACK_KEEP * PACK_KEEP;
 		}
 
