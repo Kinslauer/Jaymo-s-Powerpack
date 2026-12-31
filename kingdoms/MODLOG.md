@@ -33002,3 +33002,7 @@ them but the server.
 - **The journal's own map** (without Ember's Atlas) follows the same rule. The goal box and the journal still tell you roughly which way a place lies.
 - Classes: `QuestMarks` (server: what you've found and who you've seen, and each quest's mark), `QuestMarksClient` and `EmbersQuests` (client: the markers), `EmbersQuestBeamMixin` (the beam).
 - Built, not played: the found rule has game tests, but the markers and the beam weren't seen in a client.
+
+## 0.28.26 (2026-12-31): feet in a puddle are heard further (#4597)
+
+- Walking through a rain puddle (Jaymo's Powers) carries 1.7 times as far to guards, wolves and monsters, where wet ground is 1.25. `Footsteps`, `PowersCompat.inPuddle`. Not played.
