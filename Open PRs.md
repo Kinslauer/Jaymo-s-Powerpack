@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-31 05:53
+updated: 2026-12-31 05:56
 ---
 # Open PRs
 
-15 open, as of 2026-12-31 05:53. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+15 open, as of 2026-12-31 05:56. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4519](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4519) Hermits, stargazers, star-readers and observatories know something of the falling worlds (draft)
@@ -18,27 +18,27 @@ Andy merges only on "merge", one at a time.
 
 ## [#4525](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4525) A hermit at your door, violet fires on the islands, and a stargazer nobody believes (draft)
 - **Branch:** `claude/sky-watchers-callers` · **Updated:** 2026-12-31 (today)
-- **Checks:** ⏳ 3 of 7 running
+- **Checks:** ⏳ 3 of 9 running
 - **Agent:** no agent note
 
 ## [#4535](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4535) The Lantern That Went Out: nights two and three, and a lamp that burns down (draft)
 - **Branch:** `claude/lantern-nights` · **Updated:** 2026-12-31 (today)
-- **Checks:** ⏳ 6 of 7 running
+- **Checks:** ⏳ 4 of 9 running
 - **Agent:** no agent note
 
 ## [#4538](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4538) The Marlow house, its well and its nights (draft)
 - **Branch:** `claude/marlow-well` · **Updated:** 2026-12-31 (today)
-- **Checks:** ⏳ 7 of 7 running
+- **Checks:** ⏳ 6 of 7 running
 - **Agent:** no agent note
 
 ## [#4540](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4540) The Wolf in the Wood: her night plays out round you (draft)
 - **Branch:** `claude/wolf-nights` · **Updated:** 2026-12-31 (today)
-- **Checks:** ⏳ 7 of 7 running
+- **Checks:** ⏳ 6 of 7 running
 - **Agent:** no agent note
 
 ## [#4541](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4541) The Last Lantern: somebody comes to see that the lamp is lit (draft)
 - **Branch:** `claude/last-lantern` · **Updated:** 2026-12-31 (today)
-- **Checks:** ⏳ 7 of 7 running
+- **Checks:** ⏳ 5 of 7 running
 - **Agent:** no agent note
 
 ## [#4543](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4543) Remove Interactive Foliage and SWAY API for now
@@ -48,17 +48,17 @@ Andy merges only on "merge", one at a time.
 
 ## [#4565](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4565) Reference notes: Gemini's five reference jars (draft)
 - **Branch:** `claude/gemini-mods-picklist` · **Updated:** 2026-12-31 (today)
-- **Checks:** ✅ 9 passed
+- **Checks:** ⏳ 7 of 7 running
 - **Agent:** no agent note
 
 ## [#4566](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4566) Something wakes in a crypt, and a ship goes down
 - **Branch:** `claude/reef-crypt-ship` · **Updated:** 2026-12-31 (today)
-- **Checks:** ⏳ 2 of 9 running
+- **Checks:** ⏳ 1 of 9 running
 - **Agent:** no agent note
 
 ## [#4568](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4568) Give all five Bio-built lines distinct forms and signature abilities (draft)
 - **Branch:** `codex/biobuilt-vault-upgrade` · **Updated:** 2026-12-31 (today)
-- **Checks:** ⏳ 3 of 9 running
+- **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
 ## [#4569](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4569) Kingdoms: arm a town's prisoners, or wake the deep, under the Reef King's sky
@@ -78,7 +78,7 @@ Andy merges only on "merge", one at a time.
 
 ## [#4572](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4572) Hails: middle mouse holds someone till you let them go, and only choices that work (draft)
 - **Branch:** `claude/hails-rework` · **Updated:** 2026-12-31 (today)
-- **Checks:** ⏳ 7 of 7 running
+- **Checks:** ⏳ 6 of 7 running
 - **Agent:** no agent note
 
 ## Work with no PR
