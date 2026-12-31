@@ -131,6 +131,29 @@ public final class BloodBlasts {
 		return HOLDING.containsKey(player.getUUID());
 	}
 
+	/**
+	 * The skill bar's Draw Blood and Blood Barrage ({@link BarAbilities}), held down or let go: one of the two things J's hold
+	 * is, and never the sigil or the Imbue. {@code throwing}: the barrage (empty-handed), else the gathering.
+	 */
+	static void barHold(ServerPlayer player, boolean throwing, boolean down) {
+		if (!down) {
+			HOLDING.remove(player.getUUID());
+			return;
+		}
+		if (!Hemomancy.bloodMage(player) || !player.isAlive()) {
+			return;
+		}
+		if (throwing && !player.getMainHandItem().isEmpty()) {
+			player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.jaymoskingdoms.art.empty_hand")
+				.withStyle(net.minecraft.ChatFormatting.GRAY));
+			return;
+		}
+		// (past the tap's window already: the hold is what it is from the first tick)
+		Holding h = new Holding(player.level().getGameTime() - TAP_TICKS - 1);
+		h.gathering = !throwing;
+		HOLDING.put(player.getUUID(), h);
+	}
+
 	private static void hold(ServerPlayer player, boolean down) {
 		long now = player.level().getGameTime();
 		if (down) {

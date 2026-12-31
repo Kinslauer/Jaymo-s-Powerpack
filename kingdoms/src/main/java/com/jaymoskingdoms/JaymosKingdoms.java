@@ -2070,6 +2070,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		JoinHush.register();
 		AshRot.register();
 		ArtKeys.register();
+		// each ability by itself on the skill bar (after everything it calls)
+		BarAbilities.register();
 		// Hunter's Road 10: the Hunter's signs
 		HunterSigns.register();
 		// the Cleric's medallion board (the medallion key and the number keys as its marks)

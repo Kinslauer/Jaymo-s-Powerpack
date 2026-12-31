@@ -279,7 +279,12 @@ public final class ClassFeatures {
 		if (!inspire && !surge) {
 			return false;
 		}
-		LivingEntity friend = inspire ? Arcana.sighted(player) : null;
+		return inspire && inspire(player) || surge && surge(player);
+	}
+
+	/** Inspiring Word on the ally looked at; false with none in reach. */
+	static boolean inspire(ServerPlayer player) {
+		LivingEntity friend = Arcana.sighted(player);
 		if (friend != null && ally(player, friend) && friend.distanceTo(player) <= INSPIRE_REACH) {
 			if (!Rests.spend(player, INSPIRE_POOL, 1, INSPIRE_USES)) {
 				player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.features.spent"));
@@ -293,9 +298,11 @@ public final class ClassFeatures {
 			note(player.level(), friend);
 			return true;
 		}
-		if (!surge) {
-			return false;
-		}
+		return false;
+	}
+
+	/** Action Surge; always true (spent, or a word that it is). */
+	static boolean surge(ServerPlayer player) {
 		if (!Rests.spend(player, SURGE_POOL, 1, 1)) {
 			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.features.spent"));
 			return true;
