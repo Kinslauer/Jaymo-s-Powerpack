@@ -204,7 +204,7 @@ public final class ShoreSwell {
 		return Integer.MIN_VALUE;
 	}
 
-	private static boolean hide(BlockState state) {
+	public static boolean hide(BlockState state) {
 		return state == ShoreLand.Of.PACKED_MUD || state == ShoreLand.Of.COARSE || state == ShoreLand.Of.BROWN || state == ShoreLand.Of.WART || state == ShoreLand.Of.NETHERRACK;
 	}
 }

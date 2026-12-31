@@ -3049,6 +3049,16 @@ public final class Ship extends Entity {
 		return water > 0 && y + 0.5F < h.floodLine(water);
 	}
 
+	/** She goes down where she lies, however whole her hull is ({@code ShellWreck}: her hold has filled). */
+	public void founder() {
+		if (this.sinking == 0 && this.level() instanceof ServerLevel level) {
+			this.sinking = 1;
+			this.entityData.set(FOUNDERING, true);
+			this.ejectPassengers();
+			level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.WOOD_BREAK, SoundSource.BLOCKS, 2.0F, 0.4F);
+		}
+	}
+
 	/** Whether she's going down, her hold flooded. */
 	public boolean foundering() {
 		return this.entityData.get(FOUNDERING);

@@ -20,8 +20,8 @@ The long version is `docs/Craft-Guide.md` ("Performance" and the sections on eff
 - **Measure, don't guess.** spark is in the pack: `/sparkc profiler start`, play a minute, `/sparkc profiler stop`
   (client); the same with `/spark` on the server. Profile before and after a change that could cost frames, and name the
   profile in the PR. Andy's profiles found plant meshing at 18%, then 12%, of every frame (`client/FoliagePreset`).
-- **Where this pack loses frames:** plants (Interactive Foliage, now Low for everyone, off in low-end mode),
-  particles, entities, block entities, translucent layers and memory.
+- **Where this pack loses frames:** particles, entities, block entities, translucent layers and memory (Interactive
+  Foliage was removed from the pack for now after still taking ~10% of every frame on Low).
 - **Low-end mode** (`client/LowEndMode`) turns off what's extra: shaders, far terrain, plant bending, sky extras.
   New client-only extras check it and switch off or thin out (`LowEndMode.on()`; Kingdoms reaches it by reflection,
   `CloudDecks.lowEnd()`). Kitchen ships alone as Vanilla+, where Powers isn't there, so its heavy effects carry their

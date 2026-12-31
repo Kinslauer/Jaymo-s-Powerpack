@@ -24,7 +24,7 @@ import net.minecraft.network.chat.Component;
 public class ZFighterStoryScreen extends Screen {
 	private static final int MAX_W = 340;
 	private static final int H = 236;
-	private static final int COLOR_PANEL = 0xD0101018;
+	private static final int COLOR_PANEL = 0xD014100C;
 	private static final int COLOR_ROW = 0x30FFFFFF;
 	private static final int COLOR_TEXT = 0xFFFFFFFF;
 	private static final int COLOR_DIM = 0xFFA8A8B8;
@@ -120,7 +120,7 @@ public class ZFighterStoryScreen extends Screen {
 		int w = panelW();
 		graphics.fill(x, y, x + w, y + H, COLOR_PANEL);
 		graphics.fill(x, y, x + w, y + 2, COLOR_ACCENT);
-		graphics.centeredText(this.font, this.title, this.width / 2, y + 6, COLOR_ACCENT);
+		com.jaymospowers.client.UiStyle.titleCentred(graphics, this.font, this.title, this.width / 2, y + 6, COLOR_ACCENT);
 		// the sagas
 		for (int i = 0; i < ZFighterSagas.sagaCount(); i++) {
 			int ry = sagasY() + i * ROW;

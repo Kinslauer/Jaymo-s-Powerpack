@@ -34,6 +34,7 @@ final class HeritageToast implements Toast {
 	/** Each name's heading: a blood woken, or (Andy 2026-12-11) a start opened by meeting a people. */
 	private final List<Component> titles = new ArrayList<>();
 	private Visibility wanted = Visibility.HIDE;
+	private boolean chimed;
 
 	private HeritageToast(List<String> keys) {
 		for (String key : keys) {
@@ -66,9 +67,8 @@ final class HeritageToast implements Toast {
 			if (toast.names.isEmpty()) {
 				return;
 			}
-			Minecraft minecraft = context.client();
-			minecraft.gui.toastManager().addToast(toast);
-			minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_RESONATE, 0.6F, 1.0F));
+			// (the chime sounds as it first shows: a toast can wait for the player's first steps, FirstSteps)
+			context.client().gui.toastManager().addToast(toast);
 		});
 	}
 
@@ -79,6 +79,10 @@ final class HeritageToast implements Toast {
 
 	@Override
 	public void update(ToastManager manager, long time) {
+		if (!this.chimed) {
+			this.chimed = true;
+			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_RESONATE, 0.6F, 1.0F));
+		}
 		long last = SHOWN + EACH * Math.max(0, this.names.size() - 1);
 		this.wanted = time >= last * manager.getNotificationDisplayTimeMultiplier() ? Visibility.HIDE : Visibility.SHOW;
 	}

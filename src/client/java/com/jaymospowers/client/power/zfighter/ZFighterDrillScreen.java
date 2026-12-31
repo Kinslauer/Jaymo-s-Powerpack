@@ -585,7 +585,7 @@ public class ZFighterDrillScreen extends Screen {
 			}
 			int ny = ay + Math.round(t * (line - ay));
 			int nx = lx + noteLane[i] * laneW + 6;
-			graphics.fill(nx, ny - 3, nx + laneW - 12, ny + 3, 0xFFFFD54A);
+			graphics.fill(nx, ny - 3, nx + laneW - 12, ny + 3, com.jaymospowers.client.UiStyle.GOLD);
 		}
 	}
 

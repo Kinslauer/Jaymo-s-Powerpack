@@ -1,7 +1,9 @@
 package com.jaymospowers.power.zfighter.pangaea;
 
+import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.pangaea.PangaeaPlan.Spot;
 import com.jaymospowers.power.zfighter.pangaea.PangaeaPlan.World;
+import com.jaymospowers.power.zfighter.solmere.Solmere;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -111,6 +113,32 @@ public class PangaeaTests {
 			check(helper, changed <= 2, "seed %s: %s pieces changed when two came down", seed, changed);
 		}
 		helper.succeed();
+	}
+
+	/** The joined land is a fifth heavier than its pieces' own worlds: a jump that cleared a block still does, falls hurt by the weight, and the heavy pieces train. */
+	@GameTest
+	public void heavyLandWeighsOnEverything(final GameTestHelper helper) {
+		check(helper, climbs(PangaeaRules.HEAVIER, 0.0) > 1.02, "an ordinary jump should still clear a block, climbs %s", climbs(PangaeaRules.HEAVIER, 0.0));
+		double solmere = climbs(PangaeaRules.HEAVIER * Solmere.GRAVITY, Solmere.JUMP);
+		check(helper, solmere > 1.01, "and on Solmere's piece, climbs %s", solmere);
+		check(helper, ZFighterSpace.fallHurts(PangaeaRules.HEAVIER) == PangaeaRules.HEAVIER && ZFighterSpace.fallHurts(9.0) == ZFighterSpace.MOST_FALL && ZFighterSpace.fallHurts(0.4) == 1.0,
+			"a fall should hurt by the weight, up to a most, and never less for light ground");
+		double rustfall = ZFighterSpace.weight(ZFighterSpace.DESTS[ZFighterSpace.RUSTFALL].level());
+		check(helper, ZFighterSpace.training(rustfall, 1.0) == ZFighterSpace.RUSTFALL_TRAINING && ZFighterSpace.training(rustfall, 0.0) == 1.0F, "Rustfall's piece should train as Rustfall does");
+		float solmeri = ZFighterSpace.training(ZFighterSpace.weight(Solmere.LEVEL), 1.0);
+		check(helper, solmeri > 1.2F && solmeri < ZFighterSpace.RUSTFALL_TRAINING, "Solmere's piece should train less than Rustfall's, trains %s", solmeri);
+		check(helper, ZFighterSpace.training(ZFighterSpace.weight(ZFighterSpace.DESTS[ZFighterSpace.MOON].level()), 1.0) == 1.0F, "light ground should take nothing away");
+		helper.succeed();
+	}
+
+	/** How high a player's jump goes under {@code weight} times home's pull, their jump this much stronger. */
+	private static double climbs(final double weight, final double stronger) {
+		double up = 0.42 * (1.0 + stronger), y = 0.0;
+		while (up > 0.0) {
+			y += up;
+			up = (up - 0.08 * weight) * 0.98;
+		}
+		return y;
 	}
 
 	/** The Spared's two halves lie either side of a seam, the east of it to the east, and each comes for the other first. */

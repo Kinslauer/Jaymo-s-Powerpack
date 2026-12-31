@@ -101,7 +101,7 @@ public final class BodyRig {
 	public final float[] kicking = new float[2];
 	/** Drawn for your own eyes in first person (fists only; a weapon's pose is raised by the client). */
 	public boolean ownView;
-	/** How far into a first-person bare-fist guard this pose is (0 to 1): locks both crossed forearms to the view. */
+	/** How far into a first-person bare-fist guard, or a hold overhead, this pose is (0 to 1): the fists go just where the pose says, not drawn to the aim. */
 	public float ownGuard;
 	/** In first person: how far a turning stroke has your view round now (radians), and how far your own body is in a kick (0 to 1). */
 	public float viewTurn;

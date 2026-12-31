@@ -42,6 +42,7 @@ public final class ArsenalPowerClient implements PowerClient {
 
 	/** Called once from {@link com.jaymospowers.client.JaymosPowersClient}: renderers, client packets, the PowerClient. */
 	public static void init() {
+		RiftstriderLayer.register();
 		PowerClients.register(ArsenalPower.ID, INSTANCE);
 		// the four stances on the arrow keys (ArsenalLeaning)
 		ArsenalStanceKeys.init();

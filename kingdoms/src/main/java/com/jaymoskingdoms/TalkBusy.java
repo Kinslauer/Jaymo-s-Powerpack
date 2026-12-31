@@ -279,6 +279,15 @@ public final class TalkBusy {
 		return McaCompat.busy(mob) && !McaCompat.interactingWith(mob, player) || busyElse(mob);
 	}
 
+	/**
+	 * Whether a hail to {@code mob} from {@code player} gets only the busy line ({@link #hailed}): they're {@link #occupied},
+	 * and there's a reason for it to give. Occupied with no reason to tell ({@link #why} has none), they answer as ever: turned
+	 * away, they said nothing at all.
+	 */
+	static boolean turnsAway(PathfinderMob mob, ServerPlayer player) {
+		return occupied(mob, player) && why(mob, player) != null;
+	}
+
 	/** {@link #occupied} but for an MCA talk. */
 	private static boolean busyElse(PathfinderMob mob) {
 		return fighting(mob) || Duels.busy(mob.getUUID()) || GuardDrills.busy(mob.getUUID()) || SpiritBarrage.busy(mob)

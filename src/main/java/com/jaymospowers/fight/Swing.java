@@ -291,6 +291,12 @@ public final class Swing {
 		return swing != null && swing.state != State.IDLE;
 	}
 
+	/** Which stroke of their string {@code entity} is currently on (1-based, 0 if idle or not on a string). */
+	public static int beat(LivingEntity entity) {
+		Swing swing = LIVE.get(entity);
+		return swing != null && swing.state != State.IDLE ? swing.beat : 0;
+	}
+
 	/** The swing {@code entity} has going, if any. */
 	static @Nullable Swing of(LivingEntity entity) {
 		return LIVE.get(entity);
@@ -687,6 +693,16 @@ public final class Swing {
 		if (swing != null && swing.freeRecovery()) {
 			swing.stop();
 		}
+	}
+
+	/** Ends any stroke's recovery phase immediately (never cuts short a live blade). */
+	public static boolean cancelAnyRecovery(Player player) {
+		Swing swing = LIVE.get(player);
+		if (swing != null && swing.state == State.RECOVERY) {
+			swing.stop();
+			return true;
+		}
+		return false;
 	}
 
 	void stop() {

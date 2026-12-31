@@ -4,5 +4,9 @@
   "setting.jaymoskingdoms.talk_size.small": "Small",
   "setting.jaymoskingdoms.talk_size.normal": "Normal",
   "setting.jaymoskingdoms.talk_size.large": "Large",
-  "gui.jaymoskingdoms.story.hint.447": "Hold middle mouse on someone to hail them: the few things that fit them best wait beside the dot. Scroll and left click to pick, More for the rest. Leave it a moment and it folds away to their name."
+  "hail.jaymoskingdoms.you.hey": "Hey!",
+  "gui.jaymoskingdoms.hail.far": "Too far to hear you",
+  "gui.jaymoskingdoms.hail.nothing": "Nothing to say to them now",
+  "gui.jaymoskingdoms.hail.not_now": "Not something to say now",
+  "gui.jaymoskingdoms.story.hint.447": "Hold middle mouse on someone to hail them: the few things that fit them best wait beside the dot. Scroll and left click to pick, More for the rest. Right click gets their attention: a wave if they can see you, a \"Hey!\" if not. They stay hailed till you press middle mouse again or Esc, or leave a talk with them."
 }

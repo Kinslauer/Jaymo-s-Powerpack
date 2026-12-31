@@ -225,7 +225,7 @@ final class SpaceTraffic {
 			return;
 		}
 		Vec3 to = SpaceFlight.homeCentre(), way = to.subtract(from);
-		double length = way.length(), start = SpaceFlight.size(ZFighterSpace.SOLMERE) + 40.0, end = length - SpaceFlight.HOME_RADIUS - 40.0;
+		double length = way.length(), start = SpaceFlight.size(ZFighterSpace.SOLMERE) + 40.0, end = length - SpaceFlight.homeRadius() - 40.0;
 		way = way.scale(1.0 / length);
 		// (over the sun, if it's in the way)
 		Vec3 at = from.add(way.scale(start + (end - start) * done));

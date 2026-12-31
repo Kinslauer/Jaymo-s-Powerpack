@@ -1,5 +1,6 @@
 package com.jaymospowers.client.power.resonance;
 
+import com.jaymospowers.client.hud.HudStyle;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.api.PowerKey;
 import com.jaymospowers.client.JaymosPowersClient;
@@ -233,14 +234,14 @@ public final class ResonancePowerClient implements PowerClient {
 			long now, float bar) {
 		String label = font.plainSubstrByWidth(JaymosPowersClient.keyMapping(key).getTranslatedKeyMessage().getString(), CHIP - 2);
 		if (!JaymosPowersClient.isUnlocked(key)) {
-			graphics.fill(x, y, x + CHIP, y + CHIP, 0xB0000000);
+			graphics.fill(x, y, x + CHIP, y + CHIP, HudStyle.LOCKED);
 			graphics.outline(x, y, CHIP, CHIP, 0x60505050);
 			graphics.text(font, label, x + CHIP - 1 - font.width(label), y + CHIP - 8, 0xFF505050);
 			return;
 		}
 		long left = state.left(slot, now);
 		boolean ready = left <= 0;
-		graphics.fill(x, y, x + CHIP, y + CHIP, 0x90000000);
+		graphics.fill(x, y, x + CHIP, y + CHIP, HudStyle.PLATE);
 		graphics.outline(x, y, CHIP, CHIP, ready ? 0xFF000000 | CHIP_COLOR : 0xA0505050);
 		graphics.item(new ItemStack(icon), x + 2, y + 2);
 		shade(graphics, font, x, y, left, state.length()[slot]);
@@ -254,12 +255,12 @@ public final class ResonancePowerClient implements PowerClient {
 	private static void special(GuiGraphicsExtractor graphics, Font font, int x, int y, ItemStack icon, long left, int total, String key, int color,
 			String label) {
 		boolean ready = left <= 0;
-		graphics.fill(x, y, x + CHIP, y + CHIP, 0x90000000);
+		graphics.fill(x, y, x + CHIP, y + CHIP, HudStyle.PLATE);
 		graphics.outline(x, y, CHIP, CHIP, ready ? 0xFF000000 | color : 0xA0505050);
 		graphics.item(icon, x + 2, y + 2);
 		shade(graphics, font, x, y, left, total);
 		if (label != null) {
-			graphics.text(font, label, x + 2, y + 2, 0xFFFFFFFF);
+			graphics.text(font, label, x + 2, y + 2, HudStyle.TEXT);
 		}
 		key = font.plainSubstrByWidth(key, CHIP - 2);
 		graphics.text(font, key, x + CHIP - 1 - font.width(key), y + CHIP - 8, ready ? 0xFFFFFFFF : 0xFF909090);
@@ -272,7 +273,7 @@ public final class ResonancePowerClient implements PowerClient {
 		int shade = (int)Math.ceil(16 * Math.min(1.0, left / (double)Math.max(1, total)));
 		graphics.fill(x + 2, y + 2 + 16 - shade, x + 18, y + 18, 0xB0000000);
 		String seconds = left >= 200 ? Long.toString((left + 19) / 20) : String.format(Locale.ROOT, "%.1f", left / 20.0);
-		graphics.text(font, seconds, x + CHIP / 2 - font.width(seconds) / 2, y + 4, 0xFFFFFFFF);
+		graphics.text(font, seconds, x + CHIP / 2 - font.width(seconds) / 2, y + 4, HudStyle.TEXT);
 	}
 
 	/** Blend between two 0xRRGGBB colours on a sine wave. */

@@ -1,6 +1,8 @@
 package com.jaymospowers.power.darktide;
 
 import com.jaymospowers.core.fx.MagicFx;
+import com.jaymospowers.fight.AirFight;
+import com.jaymospowers.fight.Swing;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -100,8 +102,11 @@ final class DarktideMarks {
 		}
 		if (DarktideWeapons.isKatana(player.getMainHandItem())) {
 			mark(player, entity, taken * SHARE);
-		} else if (DarktidePower.live(player).arms == DarktideState.ARMS_FISTS && 0 >= 3 + 1
+		} else if (DarktidePower.live(player).arms == DarktideState.ARMS_FISTS && Swing.beat(player) >= 4
 			&& entity.isAlive()) {
+			AirFight.launchFromHit(player, entity);
+			DarktideLooks.ink(player.level(), entity.position().add(0.0, 0.4, 0.0), 12, 0.35);
+			player.level().playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.9F, 1.3F);
 		}
 	}
 
@@ -119,7 +124,7 @@ final class DarktideMarks {
 		if (marked.shares.size() >= MOST) {
 			return;
 		}
-		marked.shares.add(share);
+		marked.shares.add(share * DarktideStillness.markFactor(player));
 		// a thin dark line across it
 		Vec3 at = foe.position().add(0.0, foe.getBbHeight() * (0.35 + 0.1 * marked.shares.size()), 0.0);
 		DarktideLooks.cut(level, player.position(), at, foe.getBbWidth() + 0.6, 0.06F, DarktideLooks.INK);

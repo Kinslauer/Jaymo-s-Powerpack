@@ -145,6 +145,11 @@ public final class Powers {
 		return own(player);
 	}
 
+	/** The power {@code player}'s keys work: {@link #of}, or none while the Reef's star has put its own moves on them ({@code StarHost}). Both sides. */
+	public static @Nullable Power keyed(Player player) {
+		return com.jaymospowers.power.web.StarHost.keys(player) ? null : of(player);
+	}
+
 	/** The id of the player's active power ({@link #of}), even one this version doesn't know; null without one. Works on both sides. */
 	public static @Nullable Identifier activeId(Player player) {
 		return com.jaymospowers.power.xenoform.XenoBands.wearing(player) ? com.jaymospowers.power.xenoform.XenoformPower.ID : player.getAttached(POWER);
@@ -369,9 +374,9 @@ public final class Powers {
 		if (down) {
 			com.jaymospowers.power.zfighter.parthenon.Moves.pressed(player, key);
 		}
-		Power power = of(player);
+		Power power = keyed(player);
 		// (0.17.108) no power of their own: R is a swallowed one's
-		if (power == null && key == PowerKey.ABILITY_1 && SwallowedPower.key(player, down)) {
+		if (power == null && of(player) == null && key == PowerKey.ABILITY_1 && SwallowedPower.key(player, down)) {
 			return;
 		}
 		// no power at all: the four keys are the moves anyone has
@@ -408,7 +413,8 @@ public final class Powers {
 		if (down || PowerInput.isDown(player, key)) {
 			com.jaymospowers.fight.FightMode.cast(player);
 		}
-		PowerInput.set(player, key, down);
+		// (the Reef's star has the keys: their own power hears nothing of them)
+		PowerInput.set(player, key, down && (power != null || of(player) == null));
 		if (power != null) {
 			// a power's key pressed or let go is a cast: in a fight no wind comes back for a moment (and none while it's held)
 			com.jaymospowers.stamina.Feathers.act(player, 0);
@@ -453,7 +459,7 @@ public final class Powers {
 			}
 			return;
 		}
-		Power power = of(player);
+		Power power = keyed(player);
 		if (down && power != null && silenced(player)) {
 			return;
 		}
@@ -485,7 +491,7 @@ public final class Powers {
 		if (down) {
 			com.jaymospowers.power.zfighter.parthenon.Moves.pressed(player, "ultimate");
 		}
-		Power power = of(player);
+		Power power = keyed(player);
 		if (power == null && com.jaymospowers.mortal.gravitas.GravitasKit.has(player)) {
 			// (Andy's picks, 2026-12-24) the Solmeri blood: C is All of It once it has woken, and a lodestone's is Lodestar's pole
 			if (down) {
@@ -506,7 +512,7 @@ public final class Powers {
 	}
 
 	private static void ultimateNow(ServerPlayer player, boolean down) {
-		Power power = of(player);
+		Power power = keyed(player);
 		if (down && power != null && silenced(player)) {
 			return;
 		}

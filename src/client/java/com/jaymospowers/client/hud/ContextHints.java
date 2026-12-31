@@ -371,7 +371,8 @@ public final class ContextHints {
 
 	private static void draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		float visible = Mth.lerp(delta.getGameTimeDeltaPartialTick(false), lastFade, fade) * OPACITY;
-		if (visible <= 0.02F || shown.isEmpty()) {
+		if (visible <= 0.02F || shown.isEmpty() || MessageLine.fighting()) {
+			// (quiet in a fight, Andy's pick v2: no prompts from your first blow until 5 s after the last)
 			return;
 		}
 		Minecraft minecraft = Minecraft.getInstance();

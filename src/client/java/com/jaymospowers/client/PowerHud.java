@@ -1,6 +1,7 @@
 package com.jaymospowers.client;
 
 import com.jaymospowers.api.Power;
+import com.jaymospowers.api.PowerKey;
 import com.jaymospowers.core.Fate;
 import com.jaymospowers.core.Mastery;
 import com.jaymospowers.core.Powers;
@@ -63,16 +64,79 @@ final class PowerHud {
 		Component name = title(power, fate, player);
 		int right = 24 + minecraft.font.width(name) + 4;
 		int pips = 4 * 5;
-		// (HUD rework) the badge heads the top-left rail, under Xaero's minimap (it sat on top of it)
+		// (HUD rework) the badge heads the top-left rail, under Xaero's minimap (it sat on top of it); in HUD-less play it waits for Glance
 		int[] at = HudZones.place(HudZones.RAIL, "jaymospowers:power_badge", 10, right + pips + 2, 25);
-		if (at == null) {
-			return;
+		if (at != null) {
+			badge(graphics, delta, minecraft, player, power, fate, beside, name, right, pips, at);
 		}
+		// (its chips aren't what the keys do while the Reef's star has them)
+		PowerClient client = com.jaymospowers.power.web.StarHost.keys(player) ? null : PowerClients.get(power.id());
+		if (client != null) {
+			// (HUD rework) the power's own block (chips, and its lines over them) is the right dock's bottom row; in HUD-less
+			// play it shows while a power key is held, a cooldown runs or combat mode is on (and 3 s after), or with Glance
+			if (busy(player)) {
+				HudZones.poke("jaymospowers:power");
+				HudZones.poke("jaymospowers:power_controls");
+				HudZones.poke("jaymosnanites:control_hints");
+			}
+			if (!PowerDock.begin(client.hudHeight(player), cooldowns(client, player))) {
+				return;
+			}
+			client.renderHud(graphics, delta, player);
+		}
+	}
+
+	/** A power key held, or combat mode on: the power's block and controls are wanted now. */
+	private static boolean busy(LocalPlayer player) {
+		if (com.jaymospowers.client.fight.FightModeClient.active()) {
+			return true;
+		}
+		for (PowerKey key : PowerKey.values()) {
+			net.minecraft.client.KeyMapping mapping = JaymosPowersClient.keyMapping(key);
+			if (mapping != null && mapping.isDown()) {
+				return true;
+			}
+		}
+		net.minecraft.client.KeyMapping mode = JaymosPowersClient.modeKey(), ultimate = JaymosPowersClient.ultimateKey();
+		return mode != null && mode.isDown() || ultimate != null && ultimate.isDown();
+	}
+
+	/**
+	 * A move ready again, in HUD-less play: a soft chime, since its chip may be out of sight (Andy's UI overhaul pick d4, the
+	 * HUD-less board's "a chime when a move is ready"). Its pitch and loudness.
+	 */
+	static final float READY_PITCH = 1.6F, READY_VOLUME = 0.35F;
+	/** Each key's cooldown last frame, and whose power that was. */
+	private static final float[] lastCooldown = new float[PowerKey.values().length];
+	private static net.minecraft.resources.@org.jspecify.annotations.Nullable Identifier lastPower;
+
+	/** Every key's cooldown, in twentieths, folded into one number: it changes while any cooldown runs. Chimes as one ends. */
+	private static long cooldowns(PowerClient client, LocalPlayer player) {
+		Power power = Powers.of(player);
+		boolean same = power != null && power.id().equals(lastPower);
+		lastPower = power == null ? null : power.id();
+		long sum = 0;
+		boolean ready = false;
+		for (PowerKey key : PowerKey.values()) {
+			float cooldown = client.cooldown(player, key);
+			ready |= same && lastCooldown[key.ordinal()] > 0.0F && cooldown <= 0.0F;
+			lastCooldown[key.ordinal()] = cooldown;
+			sum = sum * 31 + Math.round(cooldown * 20.0F);
+		}
+		if (ready && com.jaymospowers.client.hud.Glance.hudless()) {
+			Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+				net.minecraft.sounds.SoundEvents.NOTE_BLOCK_CHIME.value(), READY_PITCH, READY_VOLUME));
+		}
+		return sum;
+	}
+
+	private static void badge(GuiGraphicsExtractor graphics, DeltaTracker delta, Minecraft minecraft, LocalPlayer player, Power power,
+		Fate.State fate, boolean beside, Component name, int right, int pips, int[] at) {
 		int ox = at[0] - 2, oy = at[1] - 1;
 		graphics.fill(ox + 2, oy + 2, ox + right + pips + 2, oy + 22, fate.corrupted() ? 0x90140A1E : HudStyle.PLATE_SOFT);
 		if (fate.ascended()) {
 			// ascended: a gold rim
-			graphics.outline(ox + 1, oy + 1, right + pips + 2, 22, 0xFFFFD54A);
+			graphics.outline(ox + 1, oy + 1, right + pips + 2, 22, com.jaymospowers.client.hud.HudStyle.GOLD);
 		}
 		graphics.item(power.icon(), ox + 4, oy + 4);
 		int accent = 0xFF000000 | (fate.corrupted() ? CORRUPT_COLOR : power.color());
@@ -105,14 +169,6 @@ final class PowerHud {
 		if (!fate.corrupted() && fate.corruption() > 0) {
 			int width = Math.round((right + pips) * fate.corruption() / (float)Fate.MAX_CORRUPTION);
 			graphics.fill(ox + 2, barY, ox + 2 + width, barY + 1, 0xFF000000 | CORRUPT_COLOR);
-		}
-		PowerClient client = PowerClients.get(power.id());
-		if (client != null) {
-			// (HUD rework) the power's own block (chips, and its lines over them) is the right dock's bottom row
-			if (!PowerDock.begin(client.hudHeight(player))) {
-				return;
-			}
-			client.renderHud(graphics, delta, player);
 		}
 	}
 
