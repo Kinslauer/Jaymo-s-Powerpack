@@ -538,7 +538,7 @@ public final class Heritage {
 		// (a Solmeri's fists are theirs only while the hand is empty, from the tick it empties to the tick it fills)
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.EQUIPMENT_CHANGE.register((entity, slot, previous, next) -> {
 			if (slot == net.minecraft.world.entity.EquipmentSlot.MAINHAND && entity instanceof ServerPlayer player) {
-				solmeriFists(player, of(player));
+				solmeriFists(player);
 			}
 		});
 		// (0.7.645) a heritage's own blood, for Powers' bleeding
