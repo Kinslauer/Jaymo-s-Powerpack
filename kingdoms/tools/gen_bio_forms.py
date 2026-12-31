@@ -495,6 +495,9 @@ def late_parts(name, form):
             add("rarm", "cuff", (-1, 5, 0), [(5, 2, 5, -2.5, 0, -2.5, "graft")])
         return parts
 
+    # Both rear legs use this same cast, with the greave facing back.
+    add("rear", "rear_leg", (0, 0, 0), [(4, 12, 4, -2, 0, -2, "hind"),
+                                        (4, 6, 1, -2, 5, 1.8, "plate")])
     add("body", "gorget", (0, 0, 0), [(9, 2, 6, -4.5, -0.6, -3, "rim")])
     add("body", "keel", (0, 2, -2), [(4, 5, 1, -2, 0, -1, "core")])
     add("body", "reactor", (0, 1, 2), [(4, 8, 2, -2, 0, 0, "core")])
@@ -513,7 +516,7 @@ def late_parts(name, form):
             add(arm, arm + "_mantle", (side, -2, 0), [(6, 3, 6, -3, -1, -3, "plate"),
                 (7, 1, 6, -3.5, -2, -3, "rim")], side * 0.29)
             add("body", arm + "_tasset", (side * 3.7, 9, 0), [(1, 8, 5, -0.5, 0, -2.5, "plate")], -side * 0.18)
-            add("body", arm + "_train", (side * 2.3, 1, 4.3), [(4, 17, 1, -2, 0, 0, "train")], -side * 0.13, 0.19)
+            add("body", arm + "_train", (side * 2.3, 1, 4.3), [(4, 14, 1, -2, 0, 0, "train")], -side * 0.13, 0.34)
     if form == 1:
         add("head", "bastion", (0, -6, -4), [(9, 2, 2, -4.5, -1, -1, "rim")])
     if form == 2:
@@ -523,7 +526,12 @@ def late_parts(name, form):
 
 
 def late_color(name, paint, face, i, j, w, h):
-    if paint == "graft":
+    if paint == "hind":
+        if face in ("top", "bottom"):
+            key = "s"
+        else:
+            key = ("msssdsmmsdsd" if i in (0, w - 1) else "shmsdhmsmsmd")[j]
+    elif paint == "graft":
         key = "h" if j == 0 else "v" if i == w // 2 else "s" if j == h - 1 else "m"
     elif paint in ("sting", "tail"):
         key = ("svmh" if name == "hearthwoven" else "dmas")[i % 4] if j else "s"
@@ -897,7 +905,7 @@ def build(pname, form):
             k += 1
         layout.append((attach, name, pivot, rot, placed, parent))
     tail_uv = None
-    if form in TAILS and pname != "hearthwoven":
+    if form in TAILS and pname not in ("hearthwoven", "dreadplate"):
         w, h, d = SEGMENT
         u, v = pack.place(w, h, d)
         tail_uv = (u, v)
@@ -906,7 +914,7 @@ def build(pname, form):
                 for i in range(fw):
                     sheet.putpixel((x0 + i, y0 + j), color("tail", face, i, j, fw, fh, 40))
     sting_uv = []
-    if form in TAILS and pname != "hearthwoven":
+    if form in TAILS and pname not in ("hearthwoven", "dreadplate"):
         for (w, h, d, x, y, z) in STING:
             u, v = pack.place(w, h, d)
             sting_uv.append((u, v))
@@ -958,7 +966,7 @@ def java_table(layout, tail_uv, sting_uv, form):
         boxes = ", ".join("box(%d, %d, %sF, %sF, %sF, %sF, %sF, %sF)" % (u, v, fx(x), fx(y), fx(z), fx(w), fx(h), fx(d))
                           for (u, v, w, h, d, x, y, z, paint) in placed)
         out.append('\t\t\tpart(%d, Attach.%s, "%s", %s, %sF, %sF, %sF, %sF, %sF, %sF, %s),' % (
-            form, {"head": "HEAD", "body": "BODY", "rarm": "RIGHT_ARM", "larm": "LEFT_ARM", "rleg": "RIGHT_LEG", "lleg": "LEFT_LEG"}[attach],
+            form, {"head": "HEAD", "body": "BODY", "rarm": "RIGHT_ARM", "larm": "LEFT_ARM", "rleg": "RIGHT_LEG", "lleg": "LEFT_LEG", "rear": "REAR_LEG"}[attach],
             name, "null" if parent is None else '"%s"' % parent, fx(pivot[0]), fx(pivot[1]), fx(pivot[2]), fx(rot[0]), fx(rot[1]), fx(rot[2]), boxes))
     if tail_uv:
         out.append("\t\t\t// tail segment uv %d,%d; stinger %s" % (tail_uv[0], tail_uv[1], sting_uv))

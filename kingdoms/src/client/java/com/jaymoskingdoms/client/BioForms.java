@@ -92,13 +92,7 @@ public final class BioForms {
 			null
 		},
 		{null, null, null}, // Hearthwoven only unfurls its tail to feed.
-		{
-			new Tail(2.6F, 2.5F, 0.93F, 0.08F, new float[] {-0.75F, -0.1F, 0.1F, 0.25F, 0.3F, 0.32F, 0.33F, 0.36F},
-				0, 27, new int[][] {{14, 27}, {24, 27}}),
-			new Tail(3.2F, 3.6F, 0.94F, 0.07F, new float[] {-0.4F, 0.12F, 0.22F, 0.35F, 0.4F, 0.46F, 0.48F},
-				42, 39, new int[][] {{0, 46}, {10, 46}}),
-			null
-		}
+		{null, null, null} // Dreadplate feeds through the gauntlet.
 	};
 	/** A tail segment's box (pixels, scaled to each tail), where it starts on the body, and the stinger's two boxes. */
 	static final float[] SEGMENT = {4.0F, 4.0F, 3.0F}, TAIL_ROOT = {0.0F, 10.5F, 1.8F};
@@ -114,7 +108,7 @@ public final class BioForms {
 	/** (Andy's tail fighting picks, 2026-12-14) A tail move under way ({@link TailStrikeLook}), or null. */
 	static final RenderStateDataKey<float[]> STRIKE = RenderStateDataKey.create(() -> "jaymoskingdoms:bio_tail_strike");
 
-	enum Attach { HEAD, BODY, RIGHT_ARM, LEFT_ARM, RIGHT_LEG, LEFT_LEG }
+	enum Attach { HEAD, BODY, RIGHT_ARM, LEFT_ARM, RIGHT_LEG, LEFT_LEG, REAR_LEG }
 
 	/** One box of a part: its place on the parts sheet, its corner and size (pixels). */
 	record Box(int u, int v, float x, float y, float z, float w, float h, float d) {
@@ -255,51 +249,52 @@ public final class BioForms {
 			part(1, Attach.RIGHT_ARM, "cuff", null, -1.0F, 5.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(0, 0, -2.5F, 0.0F, -2.5F, 5.0F, 2.0F, 5.0F)),
 	};
 	private static final Part[] DREADPLATE = {
-			part(0, Attach.RIGHT_ARM, "rarm_fist", null, -1.0F, 4.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(0, 0, -2.5F, 0.0F, -2.5F, 5.0F, 6.0F, 5.0F)),
-			part(0, Attach.LEFT_ARM, "larm_fist", null, 1.0F, 4.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(20, 0, -2.5F, 0.0F, -2.5F, 5.0F, 6.0F, 5.0F)),
-			part(0, Attach.BODY, "reactor", null, 0.0F, 1.0F, 2.0F, 0.0F, 0.0F, 0.0F, box(40, 0, -2.0F, 0.0F, 0.0F, 4.0F, 8.0F, 2.0F)),
-			part(0, Attach.BODY, "gorget", null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(0, 11, -4.5F, -0.6F, -3.0F, 9.0F, 2.0F, 6.0F)),
-			part(0, Attach.HEAD, "rarm_cheek", null, -4.0F, -3.0F, -2.0F, 0.0F, 0.0F, -0.12F, box(30, 11, -0.5F, -1.5F, -2.3F, 1.0F, 4.0F, 4.0F)),
-			part(0, Attach.RIGHT_ARM, "rarm_cap", null, -1.0F, -2.0F, 0.0F, 0.0F, 0.0F, -0.13F, box(40, 11, -2.5F, -0.5F, -2.5F, 5.0F, 3.0F, 5.0F)),
-			part(0, Attach.HEAD, "larm_cheek", null, 4.0F, -3.0F, -2.0F, 0.0F, 0.0F, 0.12F, box(0, 19, -0.5F, -1.5F, -2.3F, 1.0F, 4.0F, 4.0F)),
-			part(0, Attach.LEFT_ARM, "larm_cap", null, 1.0F, -2.0F, 0.0F, 0.0F, 0.0F, 0.13F, box(10, 19, -2.5F, -0.5F, -2.5F, 5.0F, 3.0F, 5.0F)),
-			part(0, Attach.RIGHT_LEG, "rleg_greave", null, 0.0F, 5.0F, -2.0F, 0.0F, 0.0F, 0.0F, box(30, 19, -2.0F, 0.0F, -0.8F, 4.0F, 6.0F, 1.0F)),
-			part(0, Attach.LEFT_LEG, "lleg_greave", null, 0.0F, 5.0F, -2.0F, 0.0F, 0.0F, 0.0F, box(40, 19, -2.0F, 0.0F, -0.8F, 4.0F, 6.0F, 1.0F)),
-			part(0, Attach.BODY, "keel", null, 0.0F, 2.0F, -2.0F, 0.0F, 0.0F, 0.0F, box(50, 19, -2.0F, 0.0F, -1.0F, 4.0F, 5.0F, 1.0F)),
-			// tail segment uv 0,27; stinger [(14, 27), (24, 27)]
-			part(1, Attach.RIGHT_ARM, "rarm_fist", null, -1.0F, 4.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(0, 0, -2.5F, 0.0F, -2.5F, 5.0F, 6.0F, 5.0F)),
-			part(1, Attach.LEFT_ARM, "larm_fist", null, 1.0F, 4.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(20, 0, -2.5F, 0.0F, -2.5F, 5.0F, 6.0F, 5.0F)),
-			part(1, Attach.BODY, "reactor", null, 0.0F, 1.0F, 2.0F, 0.0F, 0.0F, 0.0F, box(40, 0, -2.0F, 0.0F, 0.0F, 4.0F, 8.0F, 2.0F)),
-			part(1, Attach.RIGHT_ARM, "rarm_wall", null, -1.0F, -2.0F, 0.0F, 0.0F, 0.0F, -0.18F, box(0, 11, -3.5F, -1.5F, -3.0F, 7.0F, 4.0F, 6.0F), box(26, 11, -2.5F, -3.5F, -2.5F, 5.0F, 2.0F, 5.0F)),
-			part(1, Attach.BODY, "rarm_vent", null, -3.0F, 2.0F, 3.0F, -0.25F, 0.0F, -0.2F, box(46, 11, -1.0F, -5.0F, 0.0F, 2.0F, 7.0F, 3.0F)),
-			part(1, Attach.LEFT_ARM, "larm_wall", null, 1.0F, -2.0F, 0.0F, 0.0F, 0.0F, 0.18F, box(0, 21, -3.5F, -1.5F, -3.0F, 7.0F, 4.0F, 6.0F), box(26, 21, -2.5F, -3.5F, -2.5F, 5.0F, 2.0F, 5.0F)),
-			part(1, Attach.BODY, "larm_vent", null, 3.0F, 2.0F, 3.0F, -0.25F, 0.0F, 0.2F, box(46, 21, -1.0F, -5.0F, 0.0F, 2.0F, 7.0F, 3.0F)),
-			part(1, Attach.BODY, "gorget", null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(0, 31, -4.5F, -0.6F, -3.0F, 9.0F, 2.0F, 6.0F)),
-			part(1, Attach.HEAD, "rarm_cheek", null, -4.0F, -3.0F, -2.0F, 0.0F, 0.0F, -0.12F, box(30, 31, -0.5F, -1.5F, -2.3F, 1.0F, 4.0F, 4.0F)),
-			part(1, Attach.HEAD, "larm_cheek", null, 4.0F, -3.0F, -2.0F, 0.0F, 0.0F, 0.12F, box(40, 31, -0.5F, -1.5F, -2.3F, 1.0F, 4.0F, 4.0F)),
-			part(1, Attach.RIGHT_LEG, "rleg_greave", null, 0.0F, 5.0F, -2.0F, 0.0F, 0.0F, 0.0F, box(50, 31, -2.0F, 0.0F, -0.8F, 4.0F, 6.0F, 1.0F)),
-			part(1, Attach.LEFT_LEG, "lleg_greave", null, 0.0F, 5.0F, -2.0F, 0.0F, 0.0F, 0.0F, box(0, 39, -2.0F, 0.0F, -0.8F, 4.0F, 6.0F, 1.0F)),
-			part(1, Attach.BODY, "keel", null, 0.0F, 2.0F, -2.0F, 0.0F, 0.0F, 0.0F, box(10, 39, -2.0F, 0.0F, -1.0F, 4.0F, 5.0F, 1.0F)),
-			part(1, Attach.HEAD, "bastion", null, 0.0F, -6.0F, -4.0F, 0.0F, 0.0F, 0.0F, box(20, 39, -4.5F, -1.0F, -1.0F, 9.0F, 2.0F, 2.0F)),
-			// tail segment uv 42,39; stinger [(0, 46), (10, 46)]
-			part(2, Attach.BODY, "rarm_train", null, -2.3F, 1.0F, 4.3F, 0.19F, 0.0F, 0.13F, box(0, 0, -2.0F, 0.0F, 0.0F, 4.0F, 17.0F, 1.0F)),
-			part(2, Attach.BODY, "larm_train", null, 2.3F, 1.0F, 4.3F, 0.19F, 0.0F, -0.13F, box(10, 0, -2.0F, 0.0F, 0.0F, 4.0F, 17.0F, 1.0F)),
-			part(2, Attach.BODY, "rarm_tasset", null, -3.7F, 9.0F, 0.0F, 0.0F, 0.0F, 0.18F, box(20, 0, -0.5F, 0.0F, -2.5F, 1.0F, 8.0F, 5.0F)),
-			part(2, Attach.BODY, "larm_tasset", null, 3.7F, 9.0F, 0.0F, 0.0F, 0.0F, -0.18F, box(32, 0, -0.5F, 0.0F, -2.5F, 1.0F, 8.0F, 5.0F)),
-			part(2, Attach.RIGHT_ARM, "rarm_fist", null, -1.0F, 4.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(44, 0, -2.5F, 0.0F, -2.5F, 5.0F, 6.0F, 5.0F)),
-			part(2, Attach.LEFT_ARM, "larm_fist", null, 1.0F, 4.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(0, 18, -2.5F, 0.0F, -2.5F, 5.0F, 6.0F, 5.0F)),
-			part(2, Attach.BODY, "reactor", null, 0.0F, 1.0F, 2.0F, 0.0F, 0.0F, 0.0F, box(20, 18, -2.0F, 0.0F, 0.0F, 4.0F, 8.0F, 2.0F)),
-			part(2, Attach.HEAD, "rarm_crest", null, -3.8F, -6.0F, 2.0F, -0.38F, 0.0F, -0.22F, box(32, 18, -0.5F, -5.0F, -1.5F, 1.0F, 6.0F, 3.0F)),
-			part(2, Attach.RIGHT_ARM, "rarm_mantle", null, -1.0F, -2.0F, 0.0F, 0.0F, 0.0F, -0.29F, box(40, 18, -3.0F, -1.0F, -3.0F, 6.0F, 3.0F, 6.0F), box(0, 29, -3.5F, -2.0F, -3.0F, 7.0F, 1.0F, 6.0F)),
-			part(2, Attach.HEAD, "larm_crest", null, 3.8F, -6.0F, 2.0F, -0.38F, 0.0F, 0.22F, box(26, 29, -0.5F, -5.0F, -1.5F, 1.0F, 6.0F, 3.0F)),
-			part(2, Attach.LEFT_ARM, "larm_mantle", null, 1.0F, -2.0F, 0.0F, 0.0F, 0.0F, 0.29F, box(34, 29, -3.0F, -1.0F, -3.0F, 6.0F, 3.0F, 6.0F), box(0, 38, -3.5F, -2.0F, -3.0F, 7.0F, 1.0F, 6.0F)),
-			part(2, Attach.BODY, "gorget", null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(26, 38, -4.5F, -0.6F, -3.0F, 9.0F, 2.0F, 6.0F)),
-			part(2, Attach.HEAD, "rarm_cheek", null, -4.0F, -3.0F, -2.0F, 0.0F, 0.0F, -0.12F, box(0, 46, -0.5F, -1.5F, -2.3F, 1.0F, 4.0F, 4.0F)),
-			part(2, Attach.HEAD, "larm_cheek", null, 4.0F, -3.0F, -2.0F, 0.0F, 0.0F, 0.12F, box(10, 46, -0.5F, -1.5F, -2.3F, 1.0F, 4.0F, 4.0F)),
-			part(2, Attach.RIGHT_LEG, "rleg_greave", null, 0.0F, 5.0F, -2.0F, 0.0F, 0.0F, 0.0F, box(20, 46, -2.0F, 0.0F, -0.8F, 4.0F, 6.0F, 1.0F)),
-			part(2, Attach.LEFT_LEG, "lleg_greave", null, 0.0F, 5.0F, -2.0F, 0.0F, 0.0F, 0.0F, box(30, 46, -2.0F, 0.0F, -0.8F, 4.0F, 6.0F, 1.0F)),
-			part(2, Attach.BODY, "keel", null, 0.0F, 2.0F, -2.0F, 0.0F, 0.0F, 0.0F, box(40, 46, -2.0F, 0.0F, -1.0F, 4.0F, 5.0F, 1.0F)),
-			part(2, Attach.HEAD, "seal", null, 0.0F, -7.0F, -4.0F, 0.0F, 0.0F, 0.0F, box(50, 46, -1.0F, -2.0F, -0.7F, 2.0F, 3.0F, 1.0F)),
+			part(0, Attach.REAR_LEG, "rear_leg", null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(0, 0, -2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F), box(16, 0, -2.0F, 5.0F, 1.8F, 4.0F, 6.0F, 1.0F)),
+			part(0, Attach.RIGHT_ARM, "rarm_fist", null, -1.0F, 4.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(26, 0, -2.5F, 0.0F, -2.5F, 5.0F, 6.0F, 5.0F)),
+			part(0, Attach.LEFT_ARM, "larm_fist", null, 1.0F, 4.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(0, 16, -2.5F, 0.0F, -2.5F, 5.0F, 6.0F, 5.0F)),
+			part(0, Attach.BODY, "reactor", null, 0.0F, 1.0F, 2.0F, 0.0F, 0.0F, 0.0F, box(20, 16, -2.0F, 0.0F, 0.0F, 4.0F, 8.0F, 2.0F)),
+			part(0, Attach.BODY, "gorget", null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(32, 16, -4.5F, -0.6F, -3.0F, 9.0F, 2.0F, 6.0F)),
+			part(0, Attach.HEAD, "rarm_cheek", null, -4.0F, -3.0F, -2.0F, 0.0F, 0.0F, -0.12F, box(0, 27, -0.5F, -1.5F, -2.3F, 1.0F, 4.0F, 4.0F)),
+			part(0, Attach.RIGHT_ARM, "rarm_cap", null, -1.0F, -2.0F, 0.0F, 0.0F, 0.0F, -0.13F, box(10, 27, -2.5F, -0.5F, -2.5F, 5.0F, 3.0F, 5.0F)),
+			part(0, Attach.HEAD, "larm_cheek", null, 4.0F, -3.0F, -2.0F, 0.0F, 0.0F, 0.12F, box(30, 27, -0.5F, -1.5F, -2.3F, 1.0F, 4.0F, 4.0F)),
+			part(0, Attach.LEFT_ARM, "larm_cap", null, 1.0F, -2.0F, 0.0F, 0.0F, 0.0F, 0.13F, box(40, 27, -2.5F, -0.5F, -2.5F, 5.0F, 3.0F, 5.0F)),
+			part(0, Attach.RIGHT_LEG, "rleg_greave", null, 0.0F, 5.0F, -2.0F, 0.0F, 0.0F, 0.0F, box(0, 35, -2.0F, 0.0F, -0.8F, 4.0F, 6.0F, 1.0F)),
+			part(0, Attach.LEFT_LEG, "lleg_greave", null, 0.0F, 5.0F, -2.0F, 0.0F, 0.0F, 0.0F, box(10, 35, -2.0F, 0.0F, -0.8F, 4.0F, 6.0F, 1.0F)),
+			part(0, Attach.BODY, "keel", null, 0.0F, 2.0F, -2.0F, 0.0F, 0.0F, 0.0F, box(20, 35, -2.0F, 0.0F, -1.0F, 4.0F, 5.0F, 1.0F)),
+			part(1, Attach.REAR_LEG, "rear_leg", null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(0, 0, -2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F), box(16, 0, -2.0F, 5.0F, 1.8F, 4.0F, 6.0F, 1.0F)),
+			part(1, Attach.RIGHT_ARM, "rarm_fist", null, -1.0F, 4.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(26, 0, -2.5F, 0.0F, -2.5F, 5.0F, 6.0F, 5.0F)),
+			part(1, Attach.LEFT_ARM, "larm_fist", null, 1.0F, 4.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(0, 16, -2.5F, 0.0F, -2.5F, 5.0F, 6.0F, 5.0F)),
+			part(1, Attach.BODY, "reactor", null, 0.0F, 1.0F, 2.0F, 0.0F, 0.0F, 0.0F, box(20, 16, -2.0F, 0.0F, 0.0F, 4.0F, 8.0F, 2.0F)),
+			part(1, Attach.RIGHT_ARM, "rarm_wall", null, -1.0F, -2.0F, 0.0F, 0.0F, 0.0F, -0.18F, box(32, 16, -3.5F, -1.5F, -3.0F, 7.0F, 4.0F, 6.0F), box(0, 27, -2.5F, -3.5F, -2.5F, 5.0F, 2.0F, 5.0F)),
+			part(1, Attach.BODY, "rarm_vent", null, -3.0F, 2.0F, 3.0F, -0.25F, 0.0F, -0.2F, box(20, 27, -1.0F, -5.0F, 0.0F, 2.0F, 7.0F, 3.0F)),
+			part(1, Attach.LEFT_ARM, "larm_wall", null, 1.0F, -2.0F, 0.0F, 0.0F, 0.0F, 0.18F, box(30, 27, -3.5F, -1.5F, -3.0F, 7.0F, 4.0F, 6.0F), box(0, 37, -2.5F, -3.5F, -2.5F, 5.0F, 2.0F, 5.0F)),
+			part(1, Attach.BODY, "larm_vent", null, 3.0F, 2.0F, 3.0F, -0.25F, 0.0F, 0.2F, box(20, 37, -1.0F, -5.0F, 0.0F, 2.0F, 7.0F, 3.0F)),
+			part(1, Attach.BODY, "gorget", null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(30, 37, -4.5F, -0.6F, -3.0F, 9.0F, 2.0F, 6.0F)),
+			part(1, Attach.HEAD, "rarm_cheek", null, -4.0F, -3.0F, -2.0F, 0.0F, 0.0F, -0.12F, box(0, 47, -0.5F, -1.5F, -2.3F, 1.0F, 4.0F, 4.0F)),
+			part(1, Attach.HEAD, "larm_cheek", null, 4.0F, -3.0F, -2.0F, 0.0F, 0.0F, 0.12F, box(10, 47, -0.5F, -1.5F, -2.3F, 1.0F, 4.0F, 4.0F)),
+			part(1, Attach.RIGHT_LEG, "rleg_greave", null, 0.0F, 5.0F, -2.0F, 0.0F, 0.0F, 0.0F, box(20, 47, -2.0F, 0.0F, -0.8F, 4.0F, 6.0F, 1.0F)),
+			part(1, Attach.LEFT_LEG, "lleg_greave", null, 0.0F, 5.0F, -2.0F, 0.0F, 0.0F, 0.0F, box(30, 47, -2.0F, 0.0F, -0.8F, 4.0F, 6.0F, 1.0F)),
+			part(1, Attach.BODY, "keel", null, 0.0F, 2.0F, -2.0F, 0.0F, 0.0F, 0.0F, box(40, 47, -2.0F, 0.0F, -1.0F, 4.0F, 5.0F, 1.0F)),
+			part(1, Attach.HEAD, "bastion", null, 0.0F, -6.0F, -4.0F, 0.0F, 0.0F, 0.0F, box(0, 55, -4.5F, -1.0F, -1.0F, 9.0F, 2.0F, 2.0F)),
+			part(2, Attach.REAR_LEG, "rear_leg", null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(0, 0, -2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F), box(16, 0, -2.0F, 5.0F, 1.8F, 4.0F, 6.0F, 1.0F)),
+			part(2, Attach.BODY, "rarm_train", null, -2.3F, 1.0F, 4.3F, 0.34F, 0.0F, 0.13F, box(26, 0, -2.0F, 0.0F, 0.0F, 4.0F, 14.0F, 1.0F)),
+			part(2, Attach.BODY, "larm_train", null, 2.3F, 1.0F, 4.3F, 0.34F, 0.0F, -0.13F, box(36, 0, -2.0F, 0.0F, 0.0F, 4.0F, 14.0F, 1.0F)),
+			part(2, Attach.BODY, "rarm_tasset", null, -3.7F, 9.0F, 0.0F, 0.0F, 0.0F, 0.18F, box(46, 0, -0.5F, 0.0F, -2.5F, 1.0F, 8.0F, 5.0F)),
+			part(2, Attach.BODY, "larm_tasset", null, 3.7F, 9.0F, 0.0F, 0.0F, 0.0F, -0.18F, box(0, 16, -0.5F, 0.0F, -2.5F, 1.0F, 8.0F, 5.0F)),
+			part(2, Attach.RIGHT_ARM, "rarm_fist", null, -1.0F, 4.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(12, 16, -2.5F, 0.0F, -2.5F, 5.0F, 6.0F, 5.0F)),
+			part(2, Attach.LEFT_ARM, "larm_fist", null, 1.0F, 4.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(32, 16, -2.5F, 0.0F, -2.5F, 5.0F, 6.0F, 5.0F)),
+			part(2, Attach.BODY, "reactor", null, 0.0F, 1.0F, 2.0F, 0.0F, 0.0F, 0.0F, box(52, 16, -2.0F, 0.0F, 0.0F, 4.0F, 8.0F, 2.0F)),
+			part(2, Attach.HEAD, "rarm_crest", null, -3.8F, -6.0F, 2.0F, -0.38F, 0.0F, -0.22F, box(0, 29, -0.5F, -5.0F, -1.5F, 1.0F, 6.0F, 3.0F)),
+			part(2, Attach.RIGHT_ARM, "rarm_mantle", null, -1.0F, -2.0F, 0.0F, 0.0F, 0.0F, -0.29F, box(8, 29, -3.0F, -1.0F, -3.0F, 6.0F, 3.0F, 6.0F), box(32, 29, -3.5F, -2.0F, -3.0F, 7.0F, 1.0F, 6.0F)),
+			part(2, Attach.HEAD, "larm_crest", null, 3.8F, -6.0F, 2.0F, -0.38F, 0.0F, 0.22F, box(0, 38, -0.5F, -5.0F, -1.5F, 1.0F, 6.0F, 3.0F)),
+			part(2, Attach.LEFT_ARM, "larm_mantle", null, 1.0F, -2.0F, 0.0F, 0.0F, 0.0F, 0.29F, box(8, 38, -3.0F, -1.0F, -3.0F, 6.0F, 3.0F, 6.0F), box(32, 38, -3.5F, -2.0F, -3.0F, 7.0F, 1.0F, 6.0F)),
+			part(2, Attach.BODY, "gorget", null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(0, 47, -4.5F, -0.6F, -3.0F, 9.0F, 2.0F, 6.0F)),
+			part(2, Attach.HEAD, "rarm_cheek", null, -4.0F, -3.0F, -2.0F, 0.0F, 0.0F, -0.12F, box(30, 47, -0.5F, -1.5F, -2.3F, 1.0F, 4.0F, 4.0F)),
+			part(2, Attach.HEAD, "larm_cheek", null, 4.0F, -3.0F, -2.0F, 0.0F, 0.0F, 0.12F, box(40, 47, -0.5F, -1.5F, -2.3F, 1.0F, 4.0F, 4.0F)),
+			part(2, Attach.RIGHT_LEG, "rleg_greave", null, 0.0F, 5.0F, -2.0F, 0.0F, 0.0F, 0.0F, box(50, 47, -2.0F, 0.0F, -0.8F, 4.0F, 6.0F, 1.0F)),
+			part(2, Attach.LEFT_LEG, "lleg_greave", null, 0.0F, 5.0F, -2.0F, 0.0F, 0.0F, 0.0F, box(0, 55, -2.0F, 0.0F, -0.8F, 4.0F, 6.0F, 1.0F)),
+			part(2, Attach.BODY, "keel", null, 0.0F, 2.0F, -2.0F, 0.0F, 0.0F, 0.0F, box(10, 55, -2.0F, 0.0F, -1.0F, 4.0F, 5.0F, 1.0F)),
+			part(2, Attach.HEAD, "seal", null, 0.0F, -7.0F, -4.0F, 0.0F, 0.0F, 0.0F, box(20, 55, -1.0F, -2.0F, -0.7F, 2.0F, 3.0F, 1.0F)),
 	};
 	private static final Part[][] DESIGNS = {PARTS, BRASSBOUND, OPALINE, HEARTHWOVEN, DREADPLATE};
 
@@ -359,7 +354,7 @@ public final class BioForms {
 		if (palette == BioBuilt.HEARTHWOVEN) {
 			return;
 		}
-		state.setData(STRIKE, TailStrikeLook.of(entity, state.ageInTicks));
+		state.setData(STRIKE, DESIGN_TAILS[palette][BioBuilt.form(entity)] == null ? null : TailStrikeLook.of(entity, state.ageInTicks));
 		if (state instanceof AvatarRenderState avatar) {
 			// (the form is the whole body: a skin's own hat, jacket and sleeves would stand out of it)
 			avatar.showHat = false;
@@ -396,6 +391,10 @@ public final class BioForms {
 		if (!(state instanceof HumanoidRenderState living) || !(model instanceof HumanoidModel<?> m)) {
 			return;
 		}
+		if (living instanceof BioBudRenderer.State bud && bud.palette == BioBuilt.DREADPLATE) {
+			frontLegs(m);
+			return;
+		}
 		Shape shape = living.getData(KEY);
 		if (shape == null) {
 			return;
@@ -404,6 +403,7 @@ public final class BioForms {
 			return;
 		}
 		if (shape.palette() == BioBuilt.DREADPLATE) {
+			frontLegs(m);
 			switch (shape.form()) {
 				case 0 -> width(m, 1.06F, 1.04F, 1.04F, 0.32F);
 				case 1 -> width(m, 1.22F, 1.16F, 1.16F, 1.2F);
@@ -436,6 +436,38 @@ public final class BioForms {
 				case 2 -> width(m, 1, 0.96F, 0.96F, 0);
 			}
 		}
+	}
+
+	// Keep the original legs for the front pair, including equipped boots. Raise the
+	// hip one pixel so the longer, outward-angled legs still meet the ground.
+	private static final float HIP_DEPTH = 2.6F, SPLAY = 0.22F;
+
+	private static void frontLegs(HumanoidModel<?> model) {
+		frontLeg(model.rightLeg, -1);
+		frontLeg(model.leftLeg, 1);
+	}
+
+	private static void frontLeg(ModelPart leg, int side) {
+		leg.x += side * 0.35F;
+		leg.y -= 1.0F;
+		leg.z -= HIP_DEPTH;
+		leg.yScale *= 1.10F;
+		leg.zRot -= side * 0.085F;
+		leg.xRot = Mth.clamp(leg.xRot * 0.18F, -SPLAY, SPLAY) - SPLAY;
+	}
+
+	/** The rear foot moves with the opposite front foot, using the same baked armour on both sides. */
+	private static void rearLeg(PoseStack stack, SubmitNodeCollector collector, int light, Identifier skin, ModelPart cast,
+		ModelPart front, ModelPart diagonal) {
+		if (!front.visible) {
+			return;
+		}
+		stack.pushPose();
+		stack.translate(front.x / 16.0F, front.y / 16.0F, (front.z + 2 * HIP_DEPTH) / 16.0F);
+		stack.rotate(new org.joml.Quaternionf().rotationZYX(front.zRot, front.yRot, diagonal.xRot + 2 * SPLAY));
+		stack.scale(front.xScale, front.yScale, front.zScale);
+		collector.order(1).submitModelPart(cast, stack, RenderTypes.entityCutout(skin), light, OverlayTexture.NO_OVERLAY, null, -1);
+		stack.popPose();
 	}
 
 	private static void width(HumanoidModel<?> m, float torso, float right, float left, float shoulder) {
@@ -505,6 +537,13 @@ public final class BioForms {
 		Identifier skin = texture(palette, form + "_parts"), glow = texture(palette, form + "_parts_glow");
 		for (Map.Entry<Attach, ModelPart> entry : baked.entrySet()) {
 			Attach attach = entry.getKey();
+			if (attach == Attach.REAR_LEG) {
+				if (!bodyCovered) {
+					rearLeg(poseStack, collector, light, skin, entry.getValue(), model.rightLeg, model.leftLeg);
+					rearLeg(poseStack, collector, light, skin, entry.getValue(), model.leftLeg, model.rightLeg);
+				}
+				continue;
+			}
 			ModelPart bone = bone(model, attach);
 			if (!bone.visible || (attach == Attach.HEAD ? headCovered : bodyCovered)) {
 				continue;
@@ -527,6 +566,7 @@ public final class BioForms {
 			case LEFT_ARM -> model.leftArm;
 			case RIGHT_LEG -> model.rightLeg;
 			case LEFT_LEG -> model.leftLeg;
+			case REAR_LEG -> throw new IllegalArgumentException("Rear legs use both front legs");
 		};
 	}
 
