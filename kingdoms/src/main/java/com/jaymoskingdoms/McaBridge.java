@@ -3098,6 +3098,36 @@ final class McaBridge {
 		Hermits.settled(level, villager);
 	}
 
+	/**
+	 * {@link HermitCaller}: a grown villager at {@code at} who's a hermit wizard, out of MCA's family tree, tagged {@code tag}, keeping within {@code
+	 * radius} of {@code home}; {@code where} they live is up in the air (0), at sea (1) or in an oak (2). {@code known} hears who they are before
+	 * they're in the world.
+	 */
+	static @Nullable PathfinderMob visitingHermit(ServerLevel level, Vec3 at, BlockPos home, int radius, int where, String tag, java.util.function.Consumer<java.util.UUID> known) {
+		VillagerEntityMCA villager = VillagerFactory.newVillager(level).withPosition(at).withAge(0).withGender(level.getRandom().nextBoolean() ? Gender.FEMALE : Gender.MALE)
+			.withProfession(Professions.WIZARD).build(EntitySpawnReason.EVENT);
+		if (villager == null) {
+			return null;
+		}
+		villager.snapTo(at.x, at.y, at.z, level.getRandom().nextFloat() * 360.0F, 0.0F);
+		villager.addTag(tag);
+		if (where > 0) {
+			villager.addTag(where == 1 ? Hermits.SEA_HERMIT : Hermits.OAK_HERMIT);
+		}
+		known.accept(villager.getUUID());
+		if (!level.addFreshEntity(villager)) {
+			return null;
+		}
+		FamilyTree.get(level).remove(villager.getUUID());
+		worker(villager).enlist(Sorcery.WIZARD, Hermits.FACTION);
+		villager.setItemSlot(EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(Arcana.WIZARD_STAFF));
+		villager.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+		RpgKit.robe(villager);
+		villager.setHomeTo(home, radius);
+		villager.setPersistenceRequired();
+		return villager;
+	}
+
 	/** The eldest of {@code f}'s villagers who is an elder, isn't its ruler, nor at work, nor a guard or anything MCA keeps; or null. */
 	private static @Nullable VillagerEntityMCA eldest(ServerLevel level, Faction f) {
 		VillagerEntityMCA best = null;

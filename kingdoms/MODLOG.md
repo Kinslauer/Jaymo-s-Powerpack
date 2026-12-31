@@ -32818,3 +32818,14 @@ Andy's Pangaea picks, 2026-12-31, while a world falls on the Overworld.
 
 - Under the Reef King's sky, a guard of a town his drakes are down on may ask you to let its prisoners out and arm them. They come on foot: out of their cells and up the jail's stair, or in from the town's outlying lock-ups. Most stand till dawn and are pardoned, some run off, and one may turn on you.
 - By the sea, one of the Deep Ones may walk up and offer to wake what sleeps under it. The giant takes his drakes out of the air and touches nobody that night. In the morning it's hungry: four fish or a body sends it home.
+
+## 0.28.7 (2026-12-31): Hermits write to you when another world is coming (#4524)
+
+- Some days before a world shows, a hermit (now and then a stargazer) writes that two lights are drawing together. The night it shows,
+  they write what it is, how long it takes and what it does on its way, for our own world and for any other round our sun.
+- Now and then a worry comes over nothing, more often from a stargazer, with an apology a couple of days later. The one in eight that nobody
+  sees in time catches them out too, and the letter says so.
+- A hermit you've met writes by name, from the island, the tower or the oak. Letters come by messenger or bird, as any do.
+- For the Far Shore's worlds and the other suns', the Farwatch's post writes a letter to whoever has been there. The red line in chat is gone.
+- `SkyLetters`. Operators: `/skywatch letter worry|wrong|sorry|home|late|world|post`.
+- Built; not played.
