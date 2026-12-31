@@ -223,10 +223,11 @@ Anything timed in milliseconds instead of ticks (TaCZ's guns are) runs twice as 
 - **Measured performance (`film1`, 1280×720):**
   - **Without shaders (`java Shade off`):** 10–28 FPS raw depending on mob count (`web1` hit 20.6 real FPS -> 41 FPS effective at `/tick rate 10` played at 2x; `web5` cleanly ran a full 7-shot Web Slinger → Symbiote fight in `take-web.sh` / `FightWeb.java`).
   - **With Complementary Unbound shaders:** ~10–12 FPS raw in a compact courtyard (`slinger5` hit 1,111 real pictures in 116 s at `/tick rate 5` -> 38 FPS effective at 4x, 16 MB final clip).
-- **Entity / Villager POV (`Rig.java`, `EntityHideMixin.java`, `PovDraw.java`):**
-  - `pov <nameOrType> <target> [fwd]` locks an interpolated eye-level camera onto any NPC (e.g., `witness` villager or `raider1` bandit), hides the NPC's entire body/clothing/armor via `EntityHideMixin` so it never clips into its own lens, and logs per-frame state to `<name>_pov.csv`.
-  - `PovDraw.java` (pure JDK 25 + ffmpeg, reading real 26.3 textures from Prism's client jar) composites pixel-crisp villager forearms/hands (flinching on close dives, relaxing at outro) or a bandit's iron axe arm + cobweb corners onto POV frames.
-  - Note: MCA converts vanilla `minecraft:villager` into `mca:*_villager` and can rename/relocate it; use `minecraft:wandering_trader` for a stationary villager witness that keeps its custom name and spot reliably.
+- **Entity / Attacking-Mob POV & Outline Removal (`Rig.java`, `EntityHideMixin.java`, `PovDraw.java`):**
+  - `pov <nameOrType> <target> [fwd]` locks an interpolated eye-level camera onto any NPC (e.g., `raider1`–`raider3`, `archer1`–`archer2`, `witness`), hides the NPC's entire body/clothing/armor via `EntityHideMixin`, and logs per-frame state to `<name>_pov.csv`.
+  - `noglow on` clears `EntityRenderState.outlineColor = 0` at priority 3000 in `EntityHideMixin` (`extractEntity` + `submit`), cleanly removing player-sense/vampire red outlines from cinematic shots.
+  - `PovDraw.java` (pure JDK 25 + ffmpeg, reading real 26.3 textures from Prism's client jar) composites pixel-crisp vindicator iron-axe POVs (`raider*`), pillager loaded-crossbow POVs (`archer*`), or villager forearms (`witness`) + subtle cobweb corners onto POV frames.
+  - **World-gen village site in `film1`:** `ctov:large/village_plains` main cobblestone street at `(904, 76, 81)` (scouted via `Scout.java`, staged via `TownSquad.java`, filmed in `town2_pov.mp4` at sunset `time set 12200`).
 - **Watch out for:**
   - **Never film while the server runs**: `launch.py` blocks on `fabric-server-launch`. Ask Andy before stopping the server.
   - **Disk space:** ~14 GB free on `/home` after the copy; delete raw un-sped rehearsal `.mp4`s between takes.
