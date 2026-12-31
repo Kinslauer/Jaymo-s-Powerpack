@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-31 09:45). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-31 09:58). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -49,6 +49,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4546 UI overhaul step 2: one message line, place names, quiet in a fight (Powers, Kitchen, 2026-12-31)
 - [ ] #4545 Fists that don't block your own view, and weapons that lie in the hands (Powers, 2026-12-31)
 - [ ] #4544 A Solmeri's boulder is in their hands (Powers, Kingdoms, 2026-12-31)
+- [ ] #4543 remove Interactive Foliage and SWAY API for now (Powers, 2026-12-31)
 - [ ] #4542 People sitting on stairs, benches and chairs no longer float (Kingdoms, 2026-12-31)
 - [ ] #4539 After Longbone: who was there, and whether the crew go home (Powers, Kingdoms, 2026-12-31)
 - [ ] #4526 A nest to break into, a capsule to do it with, and a hound that finds the taken (Powers, 2026-12-31)
@@ -83,8 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4498 Wreaths: fighting ships in deep space (Powers, Kingdoms, 2026-12-30)
 - [ ] #4497 Web shooters: four more shapes, each in any dye (Powers, 2026-12-30)
 - [ ] #4496 Wreaths: a mask for each suit (Powers, Kingdoms, 2026-12-30)
-- [ ] #4495 Costume Table: a long coat and a wide-brimmed hat (Powers, 2026-12-30)
-- …and 1676 older ones.
+- …and 1677 older ones.
 
 ## Health
 
