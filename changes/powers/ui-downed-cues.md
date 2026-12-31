@@ -1,0 +1,5 @@
+# UI overhaul step 3b: the downed screen and a ready chime
+- **The downed screen** (Andy's UI overhaul pick w1, 2026-12-30: "grey, heartbeat, one line, their words in subtitles, nothing else"): while you're down, the rest of the HUD goes. That means our zoned pieces, the body block, vanilla's hotbar, bars, crosshair and effect icons, Jade, tip cards and chat. The grey, the heartbeat and the action-bar line (the give-up hold) stay. Words said around you come as subtitles (Kingdoms). Other mods can read whether you're down through the object share (`jaymos:downed`).
+- **Ready chime** (pick d4, the HUD-less board's "a chime when a move is ready"): in HUD-less play a power's move that comes off cooldown gives a soft chime, since its chip may be out of sight.
+- The body cues the board names were already built: red edges on the hit side, the heartbeat and the grey at low health (PainHud, HurtGrey), the music dip (MusicFilter), and the wind bar's tremble when winded. There's still no breathing sound when you're winded, because the pack has no sound for it.
+- Built; not played.

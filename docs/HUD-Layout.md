@@ -39,6 +39,9 @@ Andy's UI overhaul picks (2026-12-30, d2, d3, l2, l3, e2, m2, n1, n2). While "Hi
   (`jaymos:body_readout`), Kingdoms a vampire's blood (`jaymos:body_food`).
 - `client/hud/LookWord`: one word under the crosshair (below row 1) after half a second, in place of Jade's panel.
 - A new piece that only shows a number belongs in `QUIET`; one you act on (a charge, a struggle, a timing) doesn't.
+- Downed (`DownedHud.down()`, shared as `jaymos:downed`): every zone hides, and so do vanilla's hotbar, bars, crosshair,
+  effect icons and chat, plus Jade and the tip cards. Only the grey, the heartbeat, the action-bar line and Kingdoms'
+  `DownedSubtitles` show.
 
 ## Zones and rows
 | Zone | Anchor | Rows |

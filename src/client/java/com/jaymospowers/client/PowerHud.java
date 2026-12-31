@@ -100,11 +100,31 @@ final class PowerHud {
 		return mode != null && mode.isDown() || ultimate != null && ultimate.isDown();
 	}
 
-	/** Every key's cooldown, in twentieths, folded into one number: it changes while any cooldown runs. */
+	/**
+	 * A move ready again, in HUD-less play: a soft chime, since its chip may be out of sight (Andy's UI overhaul pick d4, the
+	 * HUD-less board's "a chime when a move is ready"). Its pitch and loudness.
+	 */
+	static final float READY_PITCH = 1.6F, READY_VOLUME = 0.35F;
+	/** Each key's cooldown last frame, and whose power that was. */
+	private static final float[] lastCooldown = new float[PowerKey.values().length];
+	private static net.minecraft.resources.@org.jspecify.annotations.Nullable Identifier lastPower;
+
+	/** Every key's cooldown, in twentieths, folded into one number: it changes while any cooldown runs. Chimes as one ends. */
 	private static long cooldowns(PowerClient client, LocalPlayer player) {
+		Power power = Powers.of(player);
+		boolean same = power != null && power.id().equals(lastPower);
+		lastPower = power == null ? null : power.id();
 		long sum = 0;
+		boolean ready = false;
 		for (PowerKey key : PowerKey.values()) {
-			sum = sum * 31 + Math.round(client.cooldown(player, key) * 20.0F);
+			float cooldown = client.cooldown(player, key);
+			ready |= same && lastCooldown[key.ordinal()] > 0.0F && cooldown <= 0.0F;
+			lastCooldown[key.ordinal()] = cooldown;
+			sum = sum * 31 + Math.round(cooldown * 20.0F);
+		}
+		if (ready && com.jaymospowers.client.hud.Glance.hudless()) {
+			Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+				net.minecraft.sounds.SoundEvents.NOTE_BLOCK_CHIME.value(), READY_PITCH, READY_VOLUME));
 		}
 		return sum;
 	}
