@@ -145,8 +145,8 @@ public final class WebInhabit {
 			}
 		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
-			if (isHost(entity) && entity.level() instanceof ServerLevel level && WebHive.spawned(entity)) {
-				// a hive's own sinks back into its stone: no loose symbiote
+			if (isHost(entity) && entity.level() instanceof ServerLevel level && (WebHive.spawned(entity) || entity.hasAttached(ShellNether.JARRED))) {
+				// a hive's own sinks back into its stone, and what came out of the Master of the Abyss's jar burns up: no loose symbiote
 				entity.removeAttached(HOST);
 				WebSymbioteStrains.oddUnmark(entity);
 				level.sendParticles(ParticleTypes.SQUID_INK, entity.getX(), entity.getY() + entity.getBbHeight() * 0.5, entity.getZ(), 30, 0.4, 0.4, 0.4, 0.06);
@@ -226,7 +226,7 @@ public final class WebInhabit {
 		long until = host.getAttachedOrElse(HOST, now);
 		// (a hive's own, near it: kept whole, never wasting: WebHive)
 		// (nor one the Reef King's black has taken: it keeps them for him, Taken; nor the killer out of the crypt, ShellTomb)
-		boolean hive = WebHive.kept(level, host) || WebHiveBoss.is(host) || Taken.is(host) || host.hasAttached(ShellTomb.KILLER);
+		boolean hive = WebHive.kept(level, host) || WebHiveBoss.is(host) || Taken.is(host) || host.hasAttached(ShellTomb.KILLER) || host.hasAttached(ShellNether.JARRED);
 		// (inhabited, its off hand is the symbiote's: a shield or whatever else it held there falls, WebSymbiote#freeOffHand)
 		if (!host.getOffhandItem().isEmpty()) {
 			net.minecraft.world.item.ItemStack held = host.getOffhandItem();

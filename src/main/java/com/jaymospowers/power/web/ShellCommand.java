@@ -63,6 +63,13 @@ final class ShellCommand {
 				}
 				return PaleHound.comes(player.level(), player) != null ? say(c.getSource(), "It's beside you. It leads you to whoever's held (/blackshell thing nest).") : fail(c.getSource(), "It couldn't come.");
 			}))
+			.then(Commands.literal("nether").executes(c -> {
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				if (!BlackShell.here(c.getSource().getServer()) || !com.jaymospowers.compat.Stacked.players(c.getSource().getServer(), net.minecraft.world.level.Level.NETHER).contains(player)) {
+					return fail(c.getSource(), "You have to be in the Nether, with the black here (/blackshell start).");
+				}
+				return ShellNether.starts(player.level(), player) ? say(c.getSource(), "It's in them. Their Master comes in a few seconds.") : fail(c.getSource(), "There's nothing here for it, or it's here already.");
+			}))
 			.then(Commands.literal("hole").executes(c -> {
 				ServerPlayer player = c.getSource().getPlayerOrException();
 				return ShellHoles.opens(player.level(), player.blockPosition()) ? say(c.getSource(), "The sky is open here till night.")
