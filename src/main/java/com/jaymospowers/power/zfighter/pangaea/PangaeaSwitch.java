@@ -58,7 +58,7 @@ public final class PangaeaSwitch {
 
 	/** From space: how far off home's face everyone hangs (blocks), how long at least before the land turns, and after it, so it's seen (ticks). */
 	private static final double OFF = 520.0;
-	private static final int FALLING = 280, SEEN = 200, MAP = 600;
+	private static final int FALLING = 280, SEEN = 250, MAP = 600;
 
 	private final boolean back;
 	/** Whether it's watched from deep space, as when it comes about in play, or only waited out over the trial land. */
@@ -212,13 +212,13 @@ public final class PangaeaSwitch {
 		}
 	}
 
-	/** Where the {@code n}th of them hangs: over the trial land, or side by side off home's lit face. */
+	/** Where the {@code n}th of them hangs: over the trial land, or side by side off home's lit face (the same place all through, though home grows). */
 	private Vec3 place(int n) {
 		if (!this.seen) {
 			return new Vec3(0.5, 200.0, 0.5);
 		}
 		Vec3 home = SpaceFlight.centre(SpaceFlight.HOME);
-		return home.add(new Vec3(0.55, 0.62, 0.56).normalize().scale(SpaceFlight.size(SpaceFlight.HOME) + OFF)).add((n - 1) * 3.0, 0.0, (n - 1) * -3.0);
+		return home.add(new Vec3(0.55, 0.62, 0.56).normalize().scale(SpaceFlight.HOME_RADIUS + OFF)).add((n - 1) * 3.0, 0.0, (n - 1) * -3.0);
 	}
 
 	/** Which way to look from {@code at} to see it ({yaw, pitch}). */
@@ -279,6 +279,8 @@ public final class PangaeaSwitch {
 		}
 		forget(level, next);
 		HomeMap.again(server);
+		// (home's ball is wider now, or as it was)
+		Incursion.tell(server);
 		com.jaymospowers.past.PastDays.joined();
 		JaymosPowers.LOGGER.info("The Overworld is {}: {} chunks kept ({} of them because they were held), after {} ticks", this.back ? "the old land again" : "the joined land",
 			next.kept().chunks().size(), held.size(), this.waited);
