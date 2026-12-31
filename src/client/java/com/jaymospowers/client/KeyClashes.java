@@ -222,7 +222,7 @@ public final class KeyClashes {
 	}
 
 	/** Powers' own keys: a power's keys while you have it and they answer, a suit's while you wear it. */
-	private static boolean ours(String id, boolean nanites, Player player) {
+	static boolean ours(String id, boolean nanites, Player player) {
 		if (nanites) {
 			return com.jaymospowers.power.nanite.form.NanoAttachments.get(player).absorbed();
 		}
