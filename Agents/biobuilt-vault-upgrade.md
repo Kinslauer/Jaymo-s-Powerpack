@@ -28,3 +28,5 @@ Local commit `2b806c3853` gives all six Brassbound and Opaline forms distinct fa
 Local commit `22d27a0705` adds Hearthwoven and Dreadplate. Perfect Hearthwoven uses the player's own appearance and passes for human. The future's hostile Bio-built use the first armoured shell. The antagonist's story is deferred. The offline preview is in [[Bio-built redesigns]], and two new paragraphs await approval in [[Lore]]. Kingdoms built and packaged assets were verified. In-game visuals and NPC reactions have not been playtested.
 
 Local commit `d63f86e0b6` gives every Dreadplate form and its buds four walking legs. A concealed appendage extends from the dominant forearm to absorb. Updated the model preview and [[Lore]]. Client compilation, texture checks and sampled walk poses passed. First-person contact and walking still need an in-game check.
+
+Local commit `27f4d34c68` exposes the Dreadplate frame in Imperfect and adds partial plating in Semi-Perfect. The Perfect model and art stay unchanged. Updated the offline preview in [[Bio-built redesigns]]. Verified the packed texture coordinates, skin coverage and glow masks. No in-game run.
