@@ -33006,3 +33006,11 @@ them but the server.
 ## 0.28.26 (2026-12-31): feet in a puddle are heard further (#4597)
 
 - Walking through a rain puddle (Jaymo's Powers) carries 1.7 times as far to guards, wolves and monsters, where wet ground is 1.25. `Footsteps`, `PowersCompat.inPuddle`. Not played.
+
+## 0.28.27 (2026-12-31): lookouts in the Blossom watch towers, straw hats on the farmers (#4603)
+
+- Andy (Mohknee picks): "Somebody in each watchtower with a lamp, and straw hats on the farmers."
+- One of a Blossom village's own stands watch on its tower's deck as its archer, day and night, with a lantern in hand from dusk to dawn. Knocked off it, they walk to the ladder and climb back up. If they're killed, somebody else takes the watch when the village next hires; if the tower comes down, they go back to village life.
+- Villages that already stand get one too, as long as their tower does.
+- Farmers of every settlement among the cherry trees wear a straw hat. One taken off them stays off.
+- `TowerWatch` (new), `BlossomVillages.hats`, `KingdomEvents.spawnArcher`, `WallArchers.step`. Needs MCA. Every ten seconds, for villages with players about; nothing per frame. Not played.
