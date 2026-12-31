@@ -5655,3 +5655,10 @@ Andy's pick: big schools show as dark patches moving under the water.
 - **Airborne `onGround` fix** (`MobRagdolls`): `write()` now uses `RagdollBody.landed()` instead of `grounded()` so a ragdolled mob crumpled onto its own limbs in mid-air isn't falsely marked on the ground, and `thrown()` clears `onGround` when launched upward (`vy > 0.05`).
 - **In-flight steering** (`MobRagdolls.setSpeed`): lets Jaymo's Powers' `AirFight` steer an already-limp airborne mob's velocity for apex hang, rising spacing, enemy-step dip, and plunge drag without re-tumbling it or resetting its limp timer.
 - Built and verified in-game alongside Jaymo's Powers.
+
+## 0.10.46 (2026-12-31): no more smithing table warnings (#4592)
+
+- A smithing table is a crafting table by class, so new land wrote down a crafting grid to be made for each one and the log
+  got a warning when there was none: about 12,000 on the server in four days. None is written down now
+  (`NoGridOnOtherTablesMixin`). The crafting table keeps its grid as before.
+- Tested by Kingdoms' `SpeedTests.smithingTableHasNoGrid`. Not played.
