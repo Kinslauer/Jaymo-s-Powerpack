@@ -1,13 +1,13 @@
 ---
-updated: 2026-12-31 09:47
+updated: 2026-12-31 10:11
 ---
 # Open PRs
 
-17 open, as of 2026-12-31 09:47. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+16 open, as of 2026-12-31 10:11. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4519](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4519) Hermits, stargazers, star-readers and observatories know something of the falling worlds (draft)
-- **Branch:** `claude/sky-watchers-know` · **Updated:** 2026-12-30 (1 day ago)
+- **Branch:** `claude/sky-watchers-know` · **Updated:** 2026-12-31 (today)
 - **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
@@ -39,16 +39,6 @@ Andy merges only on "merge", one at a time.
 ## [#4541](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4541) The Last Lantern: somebody comes to see that the lamp is lit (draft)
 - **Branch:** `claude/last-lantern` · **Updated:** 2026-12-31 (today)
 - **Checks:** ✅ 9 passed
-- **Agent:** no agent note
-
-## [#4543](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4543) Remove Interactive Foliage and SWAY API for now
-- **Branch:** `remove-interactive-foliage` · **Updated:** 2026-12-31 (today)
-- **Checks:** ✅ 9 passed
-- **Agent:** no agent note
-
-## [#4565](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4565) Reference notes: Gemini's five reference jars (draft)
-- **Branch:** `claude/gemini-mods-picklist` · **Updated:** 2026-12-31 (today)
-- **Checks:** ⏳ 4 of 7 running
 - **Agent:** no agent note
 
 ## [#4566](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4566) Something wakes in a crypt, and a ship goes down
@@ -91,7 +81,12 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ❌ failing: Change notes, libs jars, item models
 - **Agent:** no agent note
 
+## [#4578](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4578) Every ability can go on the skill bar by itself (draft)
+- **Branch:** `claude/every-ability-on-the-bar` · **Updated:** 2026-12-31 (today)
+- **Checks:** ❌ failing: Kingdoms game tests
+- **Agent:** no agent note
+
 ## Work with no PR
 
 - `claude/spared-look`, **no PR**, 14 commits, last 38 h ago by Claude: scratch: what keeps the stand-in safe
-- `claude/past-days-look`, **no PR**, 6 commits, last 41 h ago by Claude: Look probe: what the workers are at (never merge)
+- `claude/past-days-look`, **no PR**, 6 commits, last 42 h ago by Claude: Look probe: what the workers are at (never merge)

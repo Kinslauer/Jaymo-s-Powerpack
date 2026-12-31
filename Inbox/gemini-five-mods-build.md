@@ -29,4 +29,4 @@ suggested_owns:
 
 ## Notes
 - 2026-12-31 Claude: picks written back; Ascendant's moves compared with ours by search only, see `docs/Awakening-Plan.md` for the ones Andy picked before.
-- 2026-12-31 Claude: started on the rivers. 14 Mohknee land and building rows (`fw-*`) were added to the page and wait for Andy's ticks; they are not part of the 23.
+- 2026-12-31 Claude: started on the rivers. 14 Mohknee land and building rows (`fw-*`) were added to the page and were all ticked the same day, so 37 rows in all (every row but `fc-dogs`).
