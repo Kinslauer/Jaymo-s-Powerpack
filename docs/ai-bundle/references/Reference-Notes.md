@@ -506,8 +506,8 @@ Gemini built these for 26.3 Fabric. Four are rebuilds of other people's mods, so
 call, not Gemini's. Only Puddles & Floods may be copied. File listings were read; no classes were decompiled.
 - **Puddles & Floods** 1.1.6+26.2 (`puddleflood`, by pigcart, github.com/PigCart/puddles-floods): **MIT**, portable with
   its licence and credit. A puddle block from rain, rivers flooding their banks, puddle step sounds, Sodium/Iris hooks.
-  Its `FlowingFluidMixin` meets our Dynamic Waters port's: test the two together. Nothing like it in the pack (blood
-  puddles only; `claude/blood-pooling` is old).
+  Its `FlowingFluidMixin` meets our Dynamic Waters port's: test the two together. The pack already has flat
+  rain puddles and drips (Powers `client/wet/WetClient`) and burst ponds (`water/Floods`); real puddle water would be new.
 - **Sunken Metropolis** 1.0.0 (`sunken_metropolis`): ARR, original author unknown; its NBTs carry `structure_gel` and
   `forge` blocks (a Forge mod, rebuilt). 42 jigsaw pieces (skyscrapers, cars, warship, ferris wheel, power plant), each
   with a waterlogged twin, all on beaches; 10-19 MB per big piece. Ideas only: a drowned Mosslorn beside the Strand.
@@ -516,7 +516,10 @@ call, not Gemini's. Only Puddles & Floods may be copied. File listings were read
   frames and screen effects. Ideas only.
 - **Ascendant** 1.0.0 (`ascendant`): ARR, a rebuild of CurseForge's "The Ascension" (its own text names it). About 30
   powers, many franchise copies (Limitless = Gojo, Regenerator/adamantium = Wolverine, Gamma = Hulk, Spider, Exosavant
-  = Iron Man). Ideas only, and only those that aren't someone's character.
+  = Iron Man). Ours already: Endless Fall (`ArsenalFall`), a shrunk beast in a jar (`SizeArts`), possession
+  (Darktide, Wisp), rewind and planets. Nothing taken.
 - **Feudal Chronicles** 1.0.0 (`feudal_chronicles`, by Tanner Staheli): ARR. Its credits list music from Ghost of
   Tsushima, Ghost of Yotei, Sekiro and Trek to Yomi and League of Legends voice lines, and it repaints vanilla
-  (~1,000 block textures, OptiFine CTM). Never ship any of it. Ideas only, for Mohknee: yokai, clan armies, biomes.
+  (~1,000 block textures, OptiFine CTM). Never ship any of it. Ideas only, for Mohknee. Ours already:
+  Snow Widow, River Child, Black Swell, the two clans, ronin, maple and ginkgo woods, hot springs, tansu.
+- Picks page: https://claude.ai/artifact/NsoovfMVKMhoDNJAmQ4k6W (16 rows, waiting for Andy).
