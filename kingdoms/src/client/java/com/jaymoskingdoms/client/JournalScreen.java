@@ -1172,10 +1172,10 @@ final class JournalScreen extends Screen {
 			int number = 0;
 			for (Journal.Entry e : book.entries()) {
 				number++;
-				if (e.target().isEmpty()) {
+				if (e.mark().isEmpty()) {
 					continue;
 				}
-				int[] at = marker(x, y, e.target().get(), perPixel, half);
+				int[] at = marker(x, y, e.mark().get(), perPixel, half);
 				int color = e.ready() ? COLOR_DONE : e.royal() ? COLOR_ROYAL : COLOR_GOLD;
 				graphics.fill(at[0] - 4, at[1] - 5, at[0] + 4, at[1] + 5, 0xFF000000);
 				String label = Integer.toString(number);

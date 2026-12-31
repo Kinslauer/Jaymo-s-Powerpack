@@ -483,6 +483,12 @@ blow at a time (`TrainingPartners.teach`). After `wait` seconds it goes on anywa
 On a tale, or on any step (it holds until another says otherwise): one short line, 40 letters at most, shown over the step while
 the tale is followed. "Find out why the light went out", not what to do next.
 
+### a guided tale: `"guided": true`
+
+On a tale: each step's place or person is marked on the map and in the world whether the player has found them or not. Without it a
+tale is marked like any quest: a place once they've been near it in this life, a person once they've seen them, where they last saw
+them (Andy, 2026-12-31). Only for linear tales that lead the player by the hand; the guided first hour has it. (`QuestMarks.java`)
+
 ### a night's watch: `"do": "vigil"`
 
 `{ "do": "vigil", "at": place, "radius": 12, "gap": 10, "when": "night", "lines": [ { "who": role, "say": ... } |

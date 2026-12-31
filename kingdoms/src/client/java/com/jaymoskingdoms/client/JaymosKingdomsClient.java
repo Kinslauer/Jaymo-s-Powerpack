@@ -330,6 +330,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		XaeroRealms.register();
 		// a new life starts with a blank Ember's Atlas map, and death markers stay out of the world
 		LifeMarksClient.register();
+		QuestMarksClient.register();
 		TableTalkScreen.register();
 		LoanScreen.register();
 		ClassKeys.register();
