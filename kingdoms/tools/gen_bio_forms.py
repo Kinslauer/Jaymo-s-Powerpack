@@ -535,6 +535,15 @@ def late_parts(name, form):
             add("body", "breastplate", (0, 0, 0), [(10, 2, 6, -5, 0, -3, "rim"),
                 (3, 4, 1, -1.5, 2, -3.5, "core"), (10, 2, 6, -5, 8, -3, "plate")])
             add("body", "backplate", (0, 1, 2), [(8, 6, 2, -4, 0, 0.5, "plate")])
+            # A split lower jaw and overlapping back plates crowd the head forward.
+            for side, arm in ((-1, "rarm"), (1, "larm")):
+                add("head", arm + "_jaw", (side * 2.8, -1.3, -4.1),
+                    [(2, 3, 2, -1, -1, -1.4, "joint"), (1, 3, 1, -0.5, -2.5, -2, "steel")], side * 0.35)
+                add("body", arm + "_hump", (side * 3, 0, 2.6),
+                    [(4, 5, 2, -2, -2, -1, "plate"), (4, 5, 2, -2, -0.5, 0.8, "plate")],
+                    -side * 0.28, 0.26)
+                add(arm, arm + "_knuckles", (side, 8, -2),
+                    [(5, 2, 2, -2.5, 0, -1.5, "joint")])
             add("head", "visor", (0, -6, -4), [(9, 1, 2, -4.5, 0, -1, "rim")])
             return sorted(parts, key=lambda part: -max(b[1] + b[2] for b in part[4]))
         return parts

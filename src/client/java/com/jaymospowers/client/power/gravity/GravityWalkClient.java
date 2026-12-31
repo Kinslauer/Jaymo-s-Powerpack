@@ -7,6 +7,8 @@ import com.jaymospowers.power.gravity.GravityWalk;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -22,6 +24,15 @@ final class GravityWalkClient {
 	private static final double REACH_START = 0.12, REACH_WALK = 0.2;
 	/** Facing a wall at least this squarely (look · its side) to step onto it. */
 	private static final double FACING = 0.35;
+
+	private static final Identifier BIO_WEIGHT = Identifier.fromNamespaceAndPath("jaymoskingdoms", "heritage_bio_weight");
+
+	// Surface walking sets velocity directly. Carry over the same synced weight penalty as on foot.
+	private static double stride(LocalPlayer player) {
+		var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
+		var weight = speed == null ? null : speed.getModifier(BIO_WEIGHT);
+		return weight == null ? 1.0 : 1.0 + weight.amount();
+	}
 
 	private static @Nullable Direction face;
 	private static boolean sneakWasDown, jumpWasDown;
@@ -85,7 +96,7 @@ final class GravityWalkClient {
 			face = Direction.UP;
 			ticks = 0;
 			ClientPlayNetworking.send(new GravityWalk.Walk(face.get3DDataValue()));
-			player.setDeltaMovement(n.scale(GravityWalk.SPEED).add(0, GravityWalk.STICK, 0));
+			player.setDeltaMovement(n.scale(GravityWalk.SPEED * stride(player)).add(0, GravityWalk.STICK, 0));
 			player.resetFallDistance();
 			return;
 		}
@@ -109,7 +120,7 @@ final class GravityWalkClient {
 		double speed = player.isSprinting() || input.sprint() ? GravityWalk.SPRINT_SPEED : GravityWalk.SPEED;
 		// (still crouched from the sneak that stepped on: hang just under a ceiling until you can stand up against it)
 		double stick = face == Direction.UP && player.isCrouching() ? 0.0 : GravityWalk.STICK;
-		player.setDeltaMovement(move.scale(speed).add(into.scale(stick)));
+		player.setDeltaMovement(move.scale(speed * stride(player)).add(into.scale(stick)));
 		player.resetFallDistance();
 		if (move.lengthSqr() > 0.0 && player.tickCount % 5 == 0 && !KingdomsCompat.dreadplate(player)) {
 			Vec3 at = player.position().add(0.0, face == Direction.UP ? player.getBbHeight() : player.getBbHeight() * 0.5, 0.0).add(into.scale(0.35));

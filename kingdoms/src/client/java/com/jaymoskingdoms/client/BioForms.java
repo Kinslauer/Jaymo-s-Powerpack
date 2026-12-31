@@ -278,7 +278,13 @@ public final class BioForms {
 			part(1, Attach.BODY, "rarm_shield", null, -3.4F, 1.5F, -2.8F, 0.0F, 0.0F, -0.16F, box(4, 51, -2.0F, 0.0F, -1.0F, 4.0F, 5.0F, 2.0F)),
 			part(1, Attach.BODY, "larm_rib", null, 5.5F, 1.5F, 0.0F, 0.0F, 0.0F, 0.35F, box(0, 51, -0.5F, 0.0F, -0.5F, 1.0F, 6.0F, 1.0F)),
 			part(1, Attach.BODY, "larm_shield", null, 3.4F, 1.5F, -2.8F, 0.0F, 0.0F, 0.16F, box(4, 51, -2.0F, 0.0F, -1.0F, 4.0F, 5.0F, 2.0F)),
-			part(1, Attach.HEAD, "visor", null, 0.0F, -6.0F, -4.0F, 0.0F, 0.0F, 0.0F, box(16, 51, -4.5F, 0.0F, -1.0F, 9.0F, 1.0F, 2.0F)),
+			part(1, Attach.BODY, "rarm_hump", null, -3.0F, 0.0F, 2.6F, 0.26F, 0.0F, 0.28F, box(4, 51, -2.0F, -2.0F, -1.0F, 4.0F, 5.0F, 2.0F), box(4, 51, -2.0F, -0.5F, 0.8F, 4.0F, 5.0F, 2.0F)),
+			part(1, Attach.BODY, "larm_hump", null, 3.0F, 0.0F, 2.6F, 0.26F, 0.0F, -0.28F, box(4, 51, -2.0F, -2.0F, -1.0F, 4.0F, 5.0F, 2.0F), box(4, 51, -2.0F, -0.5F, 0.8F, 4.0F, 5.0F, 2.0F)),
+			part(1, Attach.HEAD, "rarm_jaw", null, -2.8F, -1.3F, -4.1F, 0.0F, 0.0F, -0.35F, box(16, 51, -1.0F, -1.0F, -1.4F, 2.0F, 3.0F, 2.0F), box(24, 51, -0.5F, -2.5F, -2.0F, 1.0F, 3.0F, 1.0F)),
+			part(1, Attach.HEAD, "larm_jaw", null, 2.8F, -1.3F, -4.1F, 0.0F, 0.0F, 0.35F, box(16, 51, -1.0F, -1.0F, -1.4F, 2.0F, 3.0F, 2.0F), box(24, 51, -0.5F, -2.5F, -2.0F, 1.0F, 3.0F, 1.0F)),
+			part(1, Attach.RIGHT_ARM, "rarm_knuckles", null, -1.0F, 8.0F, -2.0F, 0.0F, 0.0F, 0.0F, box(28, 51, -2.5F, 0.0F, -1.5F, 5.0F, 2.0F, 2.0F)),
+			part(1, Attach.LEFT_ARM, "larm_knuckles", null, 1.0F, 8.0F, -2.0F, 0.0F, 0.0F, 0.0F, box(28, 51, -2.5F, 0.0F, -1.5F, 5.0F, 2.0F, 2.0F)),
+			part(1, Attach.HEAD, "visor", null, 0.0F, -6.0F, -4.0F, 0.0F, 0.0F, 0.0F, box(42, 51, -4.5F, 0.0F, -1.0F, 9.0F, 1.0F, 2.0F)),
 			part(1, Attach.BODY, "yoke", null, 0.0F, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(0, 58, -7.0F, 0.0F, -0.5F, 14.0F, 1.0F, 1.0F), box(30, 58, -3.0F, 9.6F, -0.5F, 6.0F, 1.0F, 1.0F)),
 			part(2, Attach.REAR_LEG, "rear_thigh", null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, box(0, 0, -2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F)),
 			part(2, Attach.BODY, "rarm_train", null, -2.3F, 1.0F, 4.3F, 0.34F, 0.0F, 0.13F, box(16, 0, -2.0F, 0.0F, 0.0F, 4.0F, 14.0F, 1.0F)),
@@ -403,6 +409,9 @@ public final class BioForms {
 		if (shape == null) {
 			return;
 		}
+		if (shape.form() == 1) {
+			heavyFrame(m, shape.palette());
+		}
 		if (shape.palette() == BioBuilt.HEARTHWOVEN) {
 			return;
 		}
@@ -438,6 +447,29 @@ public final class BioForms {
 				case 1 -> width(m, 1.16F, 1.14F, 1.14F, 0.92F);
 				case 2 -> width(m, 1, 0.96F, 0.96F, 0);
 			}
+		}
+	}
+
+	// The shoulder girdle grows before the spine straightens. Keep the arm pivots
+	// attached to the shoulders so held items and the absorption port follow the hands.
+	private static void heavyFrame(HumanoidModel<?> model, int palette) {
+		boolean woven = palette == BioBuilt.HEARTHWOVEN;
+		boolean tank = palette == BioBuilt.DREADPLATE;
+		float mass = woven ? 0.5F : 1.0F;
+		model.head.z -= (tank ? 3.3F : 2.2F) * mass;
+		model.head.y += (tank ? 1.65F : 1.1F) * mass;
+		model.rightArm.y -= 1.25F * mass;
+		model.leftArm.y -= 0.55F * mass;
+		model.rightArm.z -= 1.2F * mass;
+		model.leftArm.z -= 0.7F * mass;
+		model.rightArm.yScale *= 1 + 0.23F * mass;
+		model.leftArm.yScale *= 1 + 0.14F * mass;
+		model.rightArm.xScale *= 1 + 0.14F * mass;
+		model.rightArm.zScale *= 1 + 0.14F * mass;
+		if (woven) {
+			width(model, 1.12F, 1.18F, 1.04F, 0.76F);
+		} else if (!tank) {
+			width(model, 1.08F, 1.04F, 1.04F, 0.48F);
 		}
 	}
 

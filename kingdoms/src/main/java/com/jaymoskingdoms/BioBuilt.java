@@ -66,7 +66,9 @@ public final class BioBuilt {
 	 */
 	static final int[] FORM_AT = {0, 16, 48};
 	/** Each form's max health change (half-hearts), blow share, armour, and knockback resistance. */
-	static final double[] HEALTH = {-4.0, 2.0, 8.0}, DAMAGE = {0.0, 0.10, 0.22}, ARMOR = {0.0, 1.0, 3.0}, KNOCK = {0.0, 0.0, 0.2};
+	static final double[] HEALTH = {-4.0, 2.0, 8.0}, DAMAGE = {0.0, 0.18, 0.22}, ARMOR = {0.0, 1.0, 3.0}, KNOCK = {0.0, 0.15, 0.2};
+	/** The second frame grows its striking mass before it can carry it efficiently. */
+	private static final double HEAVY_SLOW = 0.20, HEAVY_BLOW = 0.5;
 	/** The share of each blow they take back as life, by form. */
 	static final float[] DRAIN = {0.08F, 0.12F, 0.18F};
 	/** The most one blow drains. */
@@ -238,6 +240,8 @@ public final class BioBuilt {
 		Skills.modifier(player, Attributes.ATTACK_DAMAGE, "heritage_bio_damage", bio ? DAMAGE[form] * Heritage.grow(player) : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 		Skills.modifier(player, Attributes.ARMOR, "heritage_bio_armor", bio ? ARMOR[form] : 0.0, AttributeModifier.Operation.ADD_VALUE);
 		Skills.modifier(player, Attributes.KNOCKBACK_RESISTANCE, "heritage_bio_knock", bio ? KNOCK[form] : 0.0, AttributeModifier.Operation.ADD_VALUE);
+		Skills.modifier(player, Attributes.MOVEMENT_SPEED, "heritage_bio_weight", bio && form == 1 ? -HEAVY_SLOW : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+		Skills.modifier(player, Attributes.ATTACK_KNOCKBACK, "heritage_bio_blow", bio && form >= 1 ? HEAVY_BLOW : 0.0, AttributeModifier.Operation.ADD_VALUE);
 		int palette = bio ? palette(player) : 0;
 		Skills.modifier(player, Attributes.SCALE, "heritage_bio_scale", bio ? sizeBonus(palette, form) : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 		for (int i = 0; i < FORM_AT.length; i++) {
