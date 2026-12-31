@@ -135,7 +135,7 @@ public final class Hitching {
 	}
 
 	/** {@code horse} is tied up for a rider (not a spare). */
-	static boolean hitched(Entity horse) {
+	public static boolean hitched(Entity horse) {
 		return horse.entityTags().contains(TAG);
 	}
 
@@ -152,7 +152,7 @@ public final class Hitching {
 	 * {@link MakeWay}: {@code rider}, in the saddle, is in someone's way at a door or indoors: they get down and take the
 	 * horse out of it. False if they're not one who does ({@link #rides}).
 	 */
-	static boolean getDown(ServerLevel level, PathfinderMob rider) {
+	public static boolean getDown(ServerLevel level, PathfinderMob rider) {
 		if (!(rider instanceof Worker w) || !(Cavalry.horse(rider) instanceof AbstractHorse horse) || !rides(level, w, horse) || HITCHES.containsKey(rider.getUUID())) {
 			return false;
 		}
@@ -513,7 +513,7 @@ public final class Hitching {
 	}
 
 	/** A door or a gate at {@code at} or right beside it (at its feet or its head). */
-	static boolean doorway(ServerLevel level, BlockPos at) {
+	public static boolean doorway(ServerLevel level, BlockPos at) {
 		for (BlockPos p : BlockPos.betweenClosed(at.offset(-1, 0, -1), at.offset(1, 1, 1))) {
 			BlockState s = level.getBlockState(p);
 			if (s.getBlock() instanceof DoorBlock || s.getBlock() instanceof FenceGateBlock) {
@@ -526,7 +526,7 @@ public final class Hitching {
 	// ---- where ----------------------------------------------------------------------------------------------------------
 
 	/** Out in the open: no roof over it and no door or gate beside it. */
-	static boolean open(ServerLevel level, BlockPos at) {
+	public static boolean open(ServerLevel level, BlockPos at) {
 		return !Overgrowth.roofed(level, at) && !doorway(level, at);
 	}
 

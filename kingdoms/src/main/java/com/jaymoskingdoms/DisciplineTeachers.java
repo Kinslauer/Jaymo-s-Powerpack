@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.Disciplines;
 import com.jaymoskingdoms.money.Money;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;

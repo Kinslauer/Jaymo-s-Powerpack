@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.HeldFast;
+import com.jaymoskingdoms.fight.combat.Nets;
 import com.mojang.serialization.Codec;
 import java.util.Collections;
 import java.util.Map;

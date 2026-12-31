@@ -33,7 +33,7 @@ import org.jspecify.annotations.Nullable;
  * called. It builds faster at night and slower if you sneak; it fades once you're out of sight or out of the house.
  * Their friends (MCA hearts {@link #FRIEND_HEARTS}), family and anyone of rank in the realm are welcome.
  */
-final class Trespass {
+public final class Trespass {
 	/** How often it's checked (ticks); how far they see you from, and how near their bed counts as in their house. */
 	static final int EVERY = 20;
 	static final double SEE_RANGE = 12.0, HOUSE_RANGE = 6.0, HOUSE_HEIGHT = 4.0;
@@ -98,7 +98,7 @@ final class Trespass {
 		return w != null && w.stage > 0;
 	}
 
-	static boolean watching(Entity mob) {
+	public static boolean watching(Entity mob) {
 		for (Watch w : WATCHES.values()) {
 			if (w.owner == mob && w.stage > 0) {
 				return true;

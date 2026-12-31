@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.BladeClash;
+import com.jaymoskingdoms.fight.combat.Nets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -66,7 +68,7 @@ import org.jspecify.annotations.Nullable;
  * timid go indoors, and the crook's own family plead with the guard.</li>
  * </ul>
  */
-final class Arrests {
+public final class Arrests {
 	/** How far a guard is called from; how close he must come to call a halt; how close to the ruler the audience is held. */
 	static final double CALL_RANGE = 32.0, HALT_RANGE = 2.5, AUDIENCE_RANGE = 4.5;
 	/** The chance a crook comes quietly: this, less this per notoriety, never under this. */
@@ -214,7 +216,7 @@ final class Arrests {
 	}
 
 	/** {@code e} is being chased down, held or judged by the guards. */
-	static boolean held(Entity e) {
+	public static boolean held(Entity e) {
 		return ARRESTS.containsKey(e.getUUID());
 	}
 
@@ -398,7 +400,7 @@ final class Arrests {
 	}
 
 	/** (0.7.132) {@code guard} is taking someone to judgement just now. */
-	static boolean busy(Entity guard) {
+	public static boolean busy(Entity guard) {
 		return escorting(guard);
 	}
 

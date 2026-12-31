@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.Deafened;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -36,7 +37,7 @@ public final class Speech {
 	 */
 	public static final int ALOUD = 0, TO_YOU = 1, MUTTER = 2, OVERHEARD = 3, CHAT = 4;
 	/** (0.7.51) How near (blocks) others see words said to one player. */
-	static final double OVERHEARD_RANGE = 16.0;
+	public static final double OVERHEARD_RANGE = 16.0;
 
 	/**
 	 * Server → nearby players: {@code entityId} says {@code text}, drawn in {@code color}. {@code toYou} marks words said to

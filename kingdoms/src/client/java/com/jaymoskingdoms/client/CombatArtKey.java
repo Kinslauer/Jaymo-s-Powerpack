@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.client;
 
-import com.jaymoskingdoms.CombatArts;
+import com.jaymoskingdoms.fight.combat.CombatArts;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;

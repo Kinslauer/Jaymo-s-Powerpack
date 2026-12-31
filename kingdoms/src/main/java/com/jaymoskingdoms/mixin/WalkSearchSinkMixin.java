@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin;
 
-import com.jaymoskingdoms.WalkSearches;
+import com.jaymoskingdoms.fight.pathing.WalkSearches;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import java.util.Optional;

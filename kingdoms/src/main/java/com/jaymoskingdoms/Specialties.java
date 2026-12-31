@@ -394,7 +394,7 @@ public final class Specialties {
 	 * specialty and never take up a player's trail (Andy, 2026-12-07, clip "WHY AGGRO": a village's own folk kept after him
 	 * through the village, "You thought you'd lost me?", long after the fight, and its guards joined in each time).
 	 */
-	static boolean settled(Mob m) {
+	public static boolean settled(Mob m) {
 		String side = Comrades.side(m);
 		if (!side.startsWith("f:")) {
 			return "town".equals(side);

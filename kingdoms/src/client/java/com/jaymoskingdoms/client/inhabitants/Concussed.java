@@ -62,7 +62,7 @@ public final class Concussed {
 	/** Whether the local player's ears ring from a blast just now (Deafened). */
 	static boolean deaf() {
 		Minecraft minecraft = Minecraft.getInstance();
-		return minecraft.level != null && com.jaymoskingdoms.Afflictions.clientDeafUntil > minecraft.level.getGameTime();
+		return minecraft.level != null && com.jaymoskingdoms.fight.combat.Afflictions.clientDeafUntil > minecraft.level.getGameTime();
 	}
 
 	/** Whether sounds go muffled by the concussion now: concussed, and not already muffled by deafness. */

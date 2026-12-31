@@ -5,7 +5,7 @@ import com.jaymoskingdoms.Captives;
 import com.jaymoskingdoms.Comrades;
 import com.jaymoskingdoms.CordonFolk;
 import com.jaymoskingdoms.CordonMen;
-import com.jaymoskingdoms.Deafened;
+import com.jaymoskingdoms.fight.combat.Deafened;
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.IllagerTongue;

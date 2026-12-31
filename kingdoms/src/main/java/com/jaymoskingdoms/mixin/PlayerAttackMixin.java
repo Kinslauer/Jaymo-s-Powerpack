@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.mixin;
 
-import com.jaymoskingdoms.BladeClash;
-import com.jaymoskingdoms.CombatArts;
+import com.jaymoskingdoms.fight.combat.BladeClash;
+import com.jaymoskingdoms.fight.combat.CombatArts;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;

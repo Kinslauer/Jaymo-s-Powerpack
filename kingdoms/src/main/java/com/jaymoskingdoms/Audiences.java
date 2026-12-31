@@ -208,7 +208,7 @@ public final class Audiences {
 	}
 
 	/** (0.7.198) Whom {@code guard} is walking to the ruler (they follow him through the doors he opens, {@link Doorways}). */
-	static @Nullable ServerPlayer follower(ServerLevel level, Entity guard) {
+	public static @Nullable ServerPlayer follower(ServerLevel level, Entity guard) {
 		Lead lead = LEADS.get(guard.getUUID());
 		return lead == null ? null : level.getServer().getPlayerList().getPlayer(lead.player);
 	}

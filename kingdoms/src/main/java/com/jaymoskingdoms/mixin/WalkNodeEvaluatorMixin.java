@@ -1,8 +1,8 @@
 package com.jaymoskingdoms.mixin;
 
-import com.jaymoskingdoms.Climbing;
+import com.jaymoskingdoms.fight.pathing.Climbing;
 import com.jaymoskingdoms.Locks;
-import com.jaymoskingdoms.Passages;
+import com.jaymoskingdoms.fight.pathing.Passages;
 import com.jaymoskingdoms.Sorties;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Mob;

@@ -1,5 +1,9 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.pathing.Detours;
+import com.jaymoskingdoms.fight.pathing.Elbowroom;
+import com.jaymoskingdoms.fight.pathing.MakeWay;
+import com.jaymoskingdoms.fight.pathing.OffRoofs;
 import com.jaymoskingdoms.night.undead.HollowCaptains;
 import com.jaymoskingdoms.night.undead.Reaper;
 import com.jaymoskingdoms.night.undead.Thralls;

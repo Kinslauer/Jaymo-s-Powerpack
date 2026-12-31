@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.blasts.Strikes;
 import java.util.List;
 import java.util.Map;
 

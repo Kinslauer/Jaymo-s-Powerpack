@@ -4,7 +4,7 @@ import com.jaymoskingdoms.Classes;
 import com.jaymoskingdoms.Classes.PlayerClass;
 import com.jaymoskingdoms.FoeStudy;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.Pace;
+import com.jaymoskingdoms.fight.pathing.Pace;
 import com.mojang.serialization.Codec;
 import java.util.EnumSet;
 import java.util.HashMap;

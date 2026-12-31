@@ -1,8 +1,8 @@
 package com.jaymoskingdoms.client;
 
-import com.jaymoskingdoms.Afflictions;
+import com.jaymoskingdoms.fight.combat.Afflictions;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.Shoves;
+import com.jaymoskingdoms.fight.combat.Shoves;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -11,7 +11,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
-import com.jaymoskingdoms.GasBottle;
+import com.jaymoskingdoms.fight.combat.GasBottle;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;

@@ -2,7 +2,7 @@ package com.jaymoskingdoms.night.vampires;
 
 import com.jaymoskingdoms.ForbiddenArts;
 import com.jaymoskingdoms.Fx;
-import com.jaymoskingdoms.HeldFast;
+import com.jaymoskingdoms.fight.combat.HeldFast;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.KitchenCompat;
 import com.jaymoskingdoms.Necromancy;

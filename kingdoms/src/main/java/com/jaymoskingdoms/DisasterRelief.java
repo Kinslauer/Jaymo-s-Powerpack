@@ -103,7 +103,7 @@ public final class DisasterRelief {
 	 * disaster of its own: the news, the repairs paid, the ruler's temper, the relief quests, and the town's long memory of it
 	 * (naming {@code by}, if they know whose it was; empty if not). What the treasury paid.
 	 */
-	static long strike(ServerLevel level, Faction f, int magnitude, String by) {
+	public static long strike(ServerLevel level, Faction f, int magnitude, String by) {
 		if (f.fallen() || f.type() == FactionType.BARBARIAN || level != Factions.level(level.getServer())) {
 			return 0L;
 		}

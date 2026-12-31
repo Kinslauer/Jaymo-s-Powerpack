@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.pathing.Courses;
+import com.jaymoskingdoms.fight.pathing.Grounded;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
@@ -29,7 +31,7 @@ import org.jspecify.annotations.Nullable;
  * around any lit campfire in a settlement (alongside {@link CampfireWard}). Reuses {@link Firesides#POSE} and
  * {@link GroundSeats} so townsfolk warm their hands, lean back, hunch, chat and cheer up around the flames.
  */
-final class TownFiresides {
+public final class TownFiresides {
 	static final int EVERY = 20;
 	static final double WATCHED = 64.0;
 	static final int SEARCH_RADIUS = 32;
@@ -74,7 +76,7 @@ final class TownFiresides {
 		});
 	}
 
-	static boolean sitting(LivingEntity entity) {
+	public static boolean sitting(LivingEntity entity) {
 		return entity instanceof Villager v && SITTERS.containsKey(v);
 	}
 

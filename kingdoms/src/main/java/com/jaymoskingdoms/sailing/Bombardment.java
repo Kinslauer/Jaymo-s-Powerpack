@@ -127,8 +127,8 @@ public final class Bombardment {
 		final Crater crater;
 		final List<int[]> columns;
 		int column, y = Integer.MIN_VALUE, wait, removed;
-		/** What held round it before it was blasted, so what it undercuts comes down after ({@link com.jaymoskingdoms.Collapse}). */
-		com.jaymoskingdoms.Collapse.@org.jspecify.annotations.Nullable Look look;
+		/** What held round it before it was blasted, so what it undercuts comes down after ({@link com.jaymoskingdoms.fight.blasts.Collapse}). */
+		com.jaymoskingdoms.fight.blasts.Collapse.@org.jspecify.annotations.Nullable Look look;
 		/** (0.7.490) this column kept a solid block inside the crater below the centre, so nothing under it is stripped. */
 		boolean kept;
 		/** The most blocks it may break (under water, {@link #UNDERWATER_MOST}); whether a shell's embers are set once it's dug. */
@@ -177,7 +177,7 @@ public final class Bombardment {
 
 	/**
 	 * Kinetic cannonball wall-breach: punches through {@code struck} along {@code travelDir} if {@code energy} beats
-	 * the block's resistance, throwing tumbling {@link com.jaymoskingdoms.ThrownBlock} debris back off the entry face
+	 * the block's resistance, throwing tumbling {@link com.jaymoskingdoms.fight.blasts.ThrownBlock} debris back off the entry face
 	 * and blasting a fast directional cone of debris out the far side of the wall when the ball exits into open air.
 	 * Writes leftover kinetic energy to {@code remainingOut[0]} (> 0 means the ball penetrated and keeps flying).
 	 */
@@ -224,7 +224,7 @@ public final class Bombardment {
 			level.playSound(null, struck, state.getSoundType().getBreakSound(), SoundSource.BLOCKS, 1.2F, 0.6F + level.getRandom().nextFloat() * 0.2F);
 			return false;
 		}
-		var look = com.jaymoskingdoms.Collapse.before(level, Vec3.atCenterOf(struck), heavy ? 2.5 : 1.8);
+		var look = com.jaymoskingdoms.fight.blasts.Collapse.before(level, Vec3.atCenterOf(struck), heavy ? 2.5 : 1.8);
 		// check whether the block immediately ahead along travelDir is open air (meaning this is the exit face of a wall)
 		BlockPos ahead = BlockPos.containing(struck.getX() + 0.5 + dir.x * 1.15, struck.getY() + 0.5 + dir.y * 1.15, struck.getZ() + 0.5 + dir.z * 1.15);
 		boolean exiting = level.getBlockState(ahead).getCollisionShape(level, ahead).isEmpty();
@@ -267,7 +267,7 @@ public final class Bombardment {
 				14, 0.35, 0.35, 0.35, 0.22);
 		}
 		level.playSound(null, struck, state.getSoundType().getBreakSound(), SoundSource.BLOCKS, 1.4F, 0.75F + level.getRandom().nextFloat() * 0.25F);
-		com.jaymoskingdoms.Collapse.after(look);
+		com.jaymoskingdoms.fight.blasts.Collapse.after(look);
 		remainingOut[0] = left;
 		return true;
 	}
@@ -295,10 +295,10 @@ public final class Bombardment {
 		if (!once && !WallWear.hit(level, pos, state, blow)) {
 			return false;
 		}
-		var look = com.jaymoskingdoms.Collapse.before(level, Vec3.atCenterOf(pos), 1.8);
+		var look = com.jaymoskingdoms.fight.blasts.Collapse.before(level, Vec3.atCenterOf(pos), 1.8);
 		level.playSound(null, pos, state.getSoundType().getBreakSound(), SoundSource.BLOCKS, 1.4F, 0.7F);
 		breachBlock(level, pos, state, dir, true, false);
-		com.jaymoskingdoms.Collapse.after(look);
+		com.jaymoskingdoms.fight.blasts.Collapse.after(look);
 		return true;
 	}
 
@@ -308,11 +308,11 @@ public final class Bombardment {
 		return !state.isAir() && !(state.getBlock() instanceof LiquidBlock) && allowed(level, pos, state);
 	}
 
-	/** Removes one block in a kinetic breach and optionally launches it as a tumbling {@link com.jaymoskingdoms.ThrownBlock}. */
+	/** Removes one block in a kinetic breach and optionally launches it as a tumbling {@link com.jaymoskingdoms.fight.blasts.ThrownBlock}. */
 	private static void breachBlock(ServerLevel level, BlockPos pos, BlockState state, Vec3 dir, boolean forward, boolean launch) {
 		WallWear.gone(level, pos);
 		com.jaymoskingdoms.Sieges.broken(level, pos, state);
-		if (com.jaymoskingdoms.WardMend.warded(level, pos) && com.jaymoskingdoms.WardMend.take(level, pos, state)) {
+		if (com.jaymoskingdoms.fight.blasts.WardMend.warded(level, pos) && com.jaymoskingdoms.fight.blasts.WardMend.take(level, pos, state)) {
 			return;
 		}
 		BlockState left = state.getFluidState().isEmpty() ? Blocks.AIR.defaultBlockState() : state.getFluidState().createLegacyBlock();
@@ -323,7 +323,7 @@ public final class Bombardment {
 			double vx = dir.x * speed * sign + level.getRandom().triangle(0.0, BREACH_SPREAD);
 			double vy = dir.y * speed * sign + BREACH_UP + level.getRandom().triangle(0.0, 0.14);
 			double vz = dir.z * speed * sign + level.getRandom().triangle(0.0, BREACH_SPREAD);
-			if (com.jaymoskingdoms.ThrownBlock.launch(level, pos, state, new Vec3(vx, vy, vz), false) != null) {
+			if (com.jaymoskingdoms.fight.blasts.ThrownBlock.launch(level, pos, state, new Vec3(vx, vy, vz), false) != null) {
 				return;
 			}
 		}
@@ -401,7 +401,7 @@ public final class Bombardment {
 		job.embers = shell && !under;
 		job.throwsLeft = shell && !under ? THROWN : 0;
 		job.shot = shot;
-		job.look = com.jaymoskingdoms.Collapse.before(level, at, crater.radius());
+		job.look = com.jaymoskingdoms.fight.blasts.Collapse.before(level, at, crater.radius());
 		JOBS.add(job);
 		pending += columns.size();
 	}
@@ -493,7 +493,7 @@ public final class Bombardment {
 				it.remove();
 				// (blasted: the building over the hole comes down if nothing holds it now)
 				if (job.removed > 0) {
-					com.jaymoskingdoms.Collapse.after(job.look);
+					com.jaymoskingdoms.fight.blasts.Collapse.after(job.look);
 				}
 				if (job.embers) {
 					embers(job.level, job.centre, job.crater);
@@ -581,7 +581,7 @@ public final class Bombardment {
 		WallWear.gone(level, pos);
 		// (am-sieges) a breach in a besieged seat's walls, kept for its masons
 		com.jaymoskingdoms.Sieges.broken(level, pos, state);
-		if (com.jaymoskingdoms.WardMend.warded(level, pos) && com.jaymoskingdoms.WardMend.take(level, pos, state)) {
+		if (com.jaymoskingdoms.fight.blasts.WardMend.warded(level, pos) && com.jaymoskingdoms.fight.blasts.WardMend.take(level, pos, state)) {
 			// inside a ward the crater mends itself: taken whole (nothing dropped or thrown), to come back
 			return;
 		}
@@ -610,7 +610,7 @@ public final class Bombardment {
 	/**
 	 * A shell throws the block at {@code pos} out of its crater, whole, on an arc away from the middle: heavy stone low and
 	 * short, wood, soil and sand higher. It flies tumbling and lands as a block where there's room, or drops as its item
-	 * where there isn't ({@link com.jaymoskingdoms.ThrownBlock}, the same as every blast's thrown blocks). Nothing mends
+	 * where there isn't ({@link com.jaymoskingdoms.fight.blasts.ThrownBlock}, the same as every blast's thrown blocks). Nothing mends
 	 * the hole it leaves, as nothing mends the rest of the crater: mending is only for the great ultimates, a meteor's
 	 * craters (Andy, 2026-11-30). False if too many blocks are in the air already: then it's broken as the rest are.
 	 */
@@ -623,7 +623,7 @@ public final class Bombardment {
 		double angle = flat < 0.5 ? level.getRandom().nextDouble() * Math.PI * 2.0
 			: Math.atan2(dz, dx) + level.getRandom().triangle(0.0, 0.4);
 		BlockState left = state.getFluidState().isEmpty() ? Blocks.AIR.defaultBlockState() : state.getFluidState().createLegacyBlock();
-		if (com.jaymoskingdoms.ThrownBlock.launch(level, pos, state, new Vec3(Math.cos(angle) * out, up, Math.sin(angle) * out), false) == null) {
+		if (com.jaymoskingdoms.fight.blasts.ThrownBlock.launch(level, pos, state, new Vec3(Math.cos(angle) * out, up, Math.sin(angle) * out), false) == null) {
 			return false;
 		}
 		level.setBlock(pos, left, Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);

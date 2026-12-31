@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin.fifth;
 
-import com.jaymoskingdoms.Deafened;
+import com.jaymoskingdoms.fight.combat.Deafened;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LightningBolt;
 import org.spongepowered.asm.mixin.Mixin;

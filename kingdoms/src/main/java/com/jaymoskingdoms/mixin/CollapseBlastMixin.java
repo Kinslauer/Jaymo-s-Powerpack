@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin;
 
-import com.jaymoskingdoms.Collapse;
+import com.jaymoskingdoms.fight.blasts.Collapse;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Explosion;

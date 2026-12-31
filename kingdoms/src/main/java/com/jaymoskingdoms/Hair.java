@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.HeldFast;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;

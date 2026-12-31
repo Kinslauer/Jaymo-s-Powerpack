@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.CombatArts;
 import com.jaymoskingdoms.forms.GuardDrills;
 import com.mojang.math.Transformation;
 import java.util.ArrayList;

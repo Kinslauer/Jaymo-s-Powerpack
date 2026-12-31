@@ -56,7 +56,7 @@ import org.jspecify.annotations.Nullable;
  * ruler's temper, the realm's creed, friction, tension and old grievances ({@link #score}); at a player's court the envoy
  * waits in the hall for the sovereign to hear them. Killed on the way, the sender and the land's realm remember.
  */
-final class Envoys {
+public final class Envoys {
 	/** How often envoys are thought about (ticks). */
 	static final int EVERY = 10;
 	/** Realms this far apart can treat (blocks). */
@@ -301,7 +301,7 @@ final class Envoys {
 	}
 
 	/** {@code e} is an envoy. */
-	static boolean is(@Nullable Entity e) {
+	public static boolean is(@Nullable Entity e) {
 		return e instanceof Villager && e.hasAttached(ENVOY);
 	}
 

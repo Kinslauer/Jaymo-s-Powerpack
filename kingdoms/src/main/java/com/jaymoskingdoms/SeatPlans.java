@@ -46,7 +46,7 @@ import org.jspecify.annotations.Nullable;
  * home once the masons are done and a room there holds it again.</li>
  * </ul>
  */
-final class SeatPlans {
+public final class SeatPlans {
 	static final String FOLDER = "jaymoskingdoms_seats";
 	/** The realms whose plan is written (by id), kept on the Overworld. */
 	static final AttachmentType<List<Integer>> DONE = AttachmentRegistry.create(JaymosKingdoms.id("seat_plans_done"),
@@ -87,7 +87,7 @@ final class SeatPlans {
 	}
 
 	/** Whether a blast at {@code center}, {@code radius} across, reaches into {@code f}'s seat. */
-	static boolean inSeat(ServerLevel level, Faction f, Vec3 center, double radius) {
+	public static boolean inSeat(ServerLevel level, Faction f, Vec3 center, double radius) {
 		BoundingBox box = seat(level.getServer(), f);
 		if (box == null) {
 			return false;
@@ -98,19 +98,19 @@ final class SeatPlans {
 	}
 
 	/** (Strikes) A blast at {@code center} broke into {@code f}'s seat: reckoned when the strike is over ({@link #settle}). */
-	static void struck(ServerLevel level, Faction f, Vec3 center, double radius) {
+	public static void struck(ServerLevel level, Faction f, Vec3 center, double radius) {
 		if (inSeat(level, f, center, radius)) {
 			STRUCK.computeIfAbsent(f.id(), k -> new ArrayList<>()).add(new double[] {center.x, center.z, radius + MARGIN});
 		}
 	}
 
 	/** How many of {@code f}'s seat's blocks its builders still have to lay back. */
-	static int left(int f) {
+	public static int left(int f) {
 		return CityMending.left(f);
 	}
 
 	/** (Strikes) The strike on {@code f}'s seat is over: what it broke goes into the mending books, and the court moves if it must. */
-	static void settle(ServerLevel level, Faction f) {
+	public static void settle(ServerLevel level, Faction f) {
 		List<double[]> struck = STRUCK.remove(f.id());
 		Plan plan = plan(level.getServer(), f.id());
 		if (struck != null && plan != null) {

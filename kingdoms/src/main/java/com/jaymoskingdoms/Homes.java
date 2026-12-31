@@ -32,7 +32,7 @@ import org.jspecify.annotations.Nullable;
  * is sleeping in gets them out of it. And every house its builders finish brings a villager to live in it, while the
  * settlement has more beds than villagers.
  */
-final class Homes {
+public final class Homes {
 	/** Bedtime and getting up, by the time of day (vanilla villagers turn in at about 12000). */
 	static final long BEDTIME = 12500L, WAKE = 23500L;
 	/** How far from the seat its folk look for a bed. */
@@ -68,7 +68,7 @@ final class Homes {
 			|| Stables.isStableWorker(role);
 	}
 
-	static boolean bedtime(ServerLevel level) {
+	public static boolean bedtime(ServerLevel level) {
 		long t = Royals.timeOfDay(level);
 		return t >= BEDTIME && t < WAKE;
 	}

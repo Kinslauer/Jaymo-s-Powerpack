@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin.fifth;
 
-import com.jaymoskingdoms.Poisons;
+import com.jaymoskingdoms.fight.combat.Poisons;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;

@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.fight.combat.CombatArts;
 import com.jaymoskingdoms.night.undead.Thralls;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -188,7 +189,7 @@ public final class Sigils {
 	}
 
 	/** A link of {@code player}'s combo landed on {@code target} ({@link CombatArts}): Etched Blade's free sigil. */
-	static void linked(ServerPlayer player, int links) {
+	public static void linked(ServerPlayer player, int links) {
 		if (links % ETCHED_EVERY != 0 || ClassTrees.has(player, ETCHED) == 0 || !(player.level() instanceof ServerLevel level)) {
 			return;
 		}

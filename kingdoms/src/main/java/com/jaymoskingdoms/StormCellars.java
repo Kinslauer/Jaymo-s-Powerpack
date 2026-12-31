@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.disasters.Tornado;
 import com.jaymoskingdoms.disasters.Tornadoes;
+import com.jaymoskingdoms.fight.blasts.Collapse;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
 import java.util.Iterator;

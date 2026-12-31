@@ -271,7 +271,7 @@ public final class Within {
 			return true;
 		}
 		// (Kingdoms' Disciplines.KI is 1)
-		return Boolean.TRUE.equals(KingdomsCompat.call("Disciplines", "attuned", new Class<?>[] {Player.class, int.class}, false, player, 1));
+		return Boolean.TRUE.equals(KingdomsCompat.call("fight.combat.Disciplines", "attuned", new Class<?>[] {Player.class, int.class}, false, player, 1));
 	}
 
 	/** Whether {@code player} is in the Within now. */

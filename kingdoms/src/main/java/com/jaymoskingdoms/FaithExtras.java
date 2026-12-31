@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.Fear;
 import com.jaymoskingdoms.night.changelings.Doubles;
 import com.jaymoskingdoms.night.undead.LivingNightmare;
 import java.util.ArrayList;

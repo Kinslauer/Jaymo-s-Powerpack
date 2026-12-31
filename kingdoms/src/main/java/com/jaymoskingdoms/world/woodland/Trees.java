@@ -3,7 +3,7 @@ package com.jaymoskingdoms.world.woodland;
 import com.jaymoskingdoms.Careers;
 import com.jaymoskingdoms.Factions;
 import com.jaymoskingdoms.FaithExtras;
-import com.jaymoskingdoms.FarHeard;
+import com.jaymoskingdoms.fight.blasts.FarHeard;
 import com.jaymoskingdoms.Gatherers;
 import com.jaymoskingdoms.Holds;
 import com.jaymoskingdoms.JaymosKingdoms;

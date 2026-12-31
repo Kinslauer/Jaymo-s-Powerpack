@@ -220,7 +220,7 @@ public final class TakenGear {
 	}
 
 	/** Up to {@code most} of the best things off {@code player} (their pack, armour and off hand), taken out of it. */
-	static List<ItemStack> takeFrom(ServerPlayer player, int most) {
+	public static List<ItemStack> takeFrom(ServerPlayer player, int most) {
 		Inventory inventory = player.getInventory();
 		List<Integer> slots = new ArrayList<>();
 		for (int i = 0; i < inventory.getContainerSize(); i++) {
@@ -245,7 +245,7 @@ public final class TakenGear {
 	 * {@code robber} keeps what he took from {@code owner} (called {@code name}): marked, what fits him put on (g3), the rest in
 	 * his pockets; he knows their face now.
 	 */
-	static void keep(ServerLevel level, Mob robber, List<ItemStack> taken, UUID owner, String name) {
+	public static void keep(ServerLevel level, Mob robber, List<ItemStack> taken, UUID owner, String name) {
 		if (taken.isEmpty()) {
 			return;
 		}

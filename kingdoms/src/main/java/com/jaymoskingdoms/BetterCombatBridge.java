@@ -1,6 +1,9 @@
 package com.jaymoskingdoms;
 
 import com.google.common.collect.MapMaker;
+import com.jaymoskingdoms.fight.combat.Charm;
+import com.jaymoskingdoms.fight.combat.HeldFast;
+import com.jaymoskingdoms.fight.combat.Nets;
 import com.jaymoskingdoms.forms.Duels;
 import com.jaymoskingdoms.forms.FriendlyBouts;
 import com.jaymoskingdoms.forms.GuardDrills;

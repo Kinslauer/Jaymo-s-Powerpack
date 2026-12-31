@@ -1,11 +1,11 @@
 package com.jaymoskingdoms.mixin;
 
-import com.jaymoskingdoms.Climbing;
+import com.jaymoskingdoms.fight.pathing.Climbing;
 import com.jaymoskingdoms.Downed;
-import com.jaymoskingdoms.GapJumps;
+import com.jaymoskingdoms.fight.pathing.GapJumps;
 import com.jaymoskingdoms.Loaded;
-import com.jaymoskingdoms.Passages;
-import com.jaymoskingdoms.Unstick;
+import com.jaymoskingdoms.fight.pathing.Passages;
+import com.jaymoskingdoms.fight.pathing.Unstick;
 import com.jaymoskingdoms.VillagerFixes;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;

@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.Cover;
+import com.jaymoskingdoms.fight.combat.Will;
 import com.jaymoskingdoms.night.undead.RisenBodies;
 import com.jaymoskingdoms.night.undead.Thralls;
 import java.util.ArrayList;

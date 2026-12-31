@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.pathing.Courses;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -28,7 +29,7 @@ import net.minecraft.world.phys.Vec3;
  * leaning into it. Each on the bar turns it about a quarter as fast as a horse would; with fewer than two it doesn't turn. They
  * stop for the midday break as the horse does, when the stone runs empty, when the horse comes back, and at the end of the day.
  */
-final class MillHands {
+public final class MillHands {
 	static final int EVERY = 20;
 	/** Two to four on the bar. */
 	static final int LEAST = 2, MOST = 4;
@@ -69,7 +70,7 @@ final class MillHands {
 	}
 
 	/** {@code v} is pushing a mill's bar. */
-	static boolean busy(Villager v) {
+	public static boolean busy(Villager v) {
 		return ON.containsKey(v.getUUID());
 	}
 

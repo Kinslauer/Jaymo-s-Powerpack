@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.pathing.NpcPace;
 import com.jaymoskingdoms.night.undead.SkeletonBodies;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -244,7 +245,7 @@ public final class StrongBodies {
 	}
 
 	/** {@code who}'s Might as a share (0 to 1) for a save against a shove or a grab: an NPC's own ({@link Saves}). */
-	static float npcShare(LivingEntity who) {
+	public static float npcShare(LivingEntity who) {
 		return who instanceof Mob mob && humanoid(mob) ? NpcMight.might(mob) / (float) Stats.MAX : -1.0F;
 	}
 }

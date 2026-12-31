@@ -2,6 +2,9 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
 import com.jaymoskingdoms.bosses.Knowledge;
+import com.jaymoskingdoms.fight.combat.CombatArts;
+import com.jaymoskingdoms.fight.combat.ShieldThrow;
+import com.jaymoskingdoms.fight.combat.Shoves;
 import com.jaymoskingdoms.night.undead.Reaper;
 import com.jaymoskingdoms.night.vampires.NightGifts;
 import com.jaymoskingdoms.night.werewolves.Lycans;

@@ -31,7 +31,7 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  * She's never on the realm's roster: nobody's hired in her place. Needs Minecraft Comes Alive and Powers.
  */
-final class CourtWitch {
+public final class CourtWitch {
 	private static final String TAG = "jaymoskingdoms_court_witch", WREATH = "AVARICE";
 	/** Somebody this near the throne brings her out (blocks), and she's looked for this many times before she's held to be gone for good. */
 	private static final double NEAR = 64.0;
@@ -67,7 +67,7 @@ final class CourtWitch {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> missed = 0);
 	}
 
-	static boolean is(Entity e) {
+	public static boolean is(Entity e) {
 		return e.entityTags().contains(TAG);
 	}
 

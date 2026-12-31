@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.creatures;
 
 import com.jaymoskingdoms.PowersCompat;
-import com.jaymoskingdoms.Saves;
+import com.jaymoskingdoms.fight.combat.Saves;
 import com.jaymoskingdoms.night.vampires.Vampires;
 import java.util.List;
 import java.util.UUID;

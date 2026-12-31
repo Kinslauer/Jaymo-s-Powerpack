@@ -31,7 +31,7 @@ import org.jspecify.annotations.Nullable;
 public final class ImpactFx {
 	/** How far (blocks) a hit is sent: a shell's plume is seen from well off. */
 	public static final double REACH = 96.0;
-	/** Kilograms of TNT an explosive shell's and a mortar shell's blast stand for ({@link com.jaymoskingdoms.BlastSmoke}). */
+	/** Kilograms of TNT an explosive shell's and a mortar shell's blast stand for ({@link com.jaymoskingdoms.fight.blasts.BlastSmoke}). */
 	static final float SHELL_KG = 20.0F, MORTAR_KG = 15.0F;
 
 	/** What kind of hit it is, which sets how it looks and how hard it shakes. */
@@ -56,7 +56,7 @@ public final class ImpactFx {
 		/** The shake's reach (blocks) and peak (degrees, {@code core.Shakes} in Powers). */
 		public final double shakeRange;
 		public final float shakeStrength;
-		/** Its shockwave ({@link com.jaymoskingdoms.BlastWave}): how hard it lifts, how hard it throws out, whether it concusses. */
+		/** Its shockwave ({@link com.jaymoskingdoms.fight.blasts.BlastWave}): how hard it lifts, how hard it throws out, whether it concusses. */
 		public final float lift;
 		public final double out;
 		public final boolean concusses;
@@ -164,7 +164,7 @@ public final class ImpactFx {
 		}
 		if ((flags & WATER) == 0 && (look == Look.SHELL || look == Look.MORTAR)) {
 			// a shell's fireball, cloud and dust are the blast smoke's (Incoming's laws), as a TNT blast's are
-			com.jaymoskingdoms.BlastSmoke.send(level, at, look == Look.SHELL ? SHELL_KG : MORTAR_KG, ground, 0);
+			com.jaymoskingdoms.fight.blasts.BlastSmoke.send(level, at, look == Look.SHELL ? SHELL_KG : MORTAR_KG, ground, 0);
 			// (Disasterpiece picks, x-wave) and its ring rolls out
 			com.jaymoskingdoms.disasters.Shockwaves.shell(level, at);
 		}
@@ -173,7 +173,7 @@ public final class ImpactFx {
 		com.jaymoskingdoms.world.animals.AnimalFright.blast(level, at, size);
 		if ((flags & WATER) == 0) {
 			// (water soaks up the wave)
-			com.jaymoskingdoms.BlastWave.wave(level, at, size, look.lift, look.out, look.concusses);
+			com.jaymoskingdoms.fight.blasts.BlastWave.wave(level, at, size, look.lift, look.out, look.concusses);
 		}
 	}
 

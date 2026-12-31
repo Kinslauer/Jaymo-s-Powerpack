@@ -12,7 +12,7 @@ import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.Hearing;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.PowersCompat;
-import com.jaymoskingdoms.Struggles;
+import com.jaymoskingdoms.fight.combat.Struggles;
 import com.jaymoskingdoms.wild.SilkShots;
 import com.jaymoskingdoms.wild.SpiderKinds;
 import java.util.ArrayList;

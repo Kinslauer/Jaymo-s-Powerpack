@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
 import com.jaymoskingdoms.bosses.BossPosture;
+import com.jaymoskingdoms.fight.combat.CombatArts;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;

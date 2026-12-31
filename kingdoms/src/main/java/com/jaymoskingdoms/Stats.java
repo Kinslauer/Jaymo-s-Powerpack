@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.ShadowDrain;
+import com.jaymoskingdoms.fight.combat.Toughness;
 import com.jaymoskingdoms.money.Money;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;

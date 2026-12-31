@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.Charm;
+import com.jaymoskingdoms.fight.combat.LendAHand;
 import com.jaymoskingdoms.monsters.Sightings;
 import com.jaymoskingdoms.night.undead.ReapedHost;
 import com.jaymoskingdoms.night.vampires.NightGifts;
@@ -381,7 +383,7 @@ public final class Approaches {
 	}
 
 	/** Whether {@code mob} is on its way to someone, or talking with them (they're left be by other work that asks). */
-	static boolean talking(Mob mob) {
+	public static boolean talking(Mob mob) {
 		for (Approach a : ACTIVE.values()) {
 			if (a.mob == mob) {
 				return true;

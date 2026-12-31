@@ -233,7 +233,7 @@ public final class Directions {
 	}
 
 	/** {@code v} is walking someone somewhere or pointing the way (their day's routine leaves them be). */
-	static boolean guiding(Villager v) {
+	public static boolean guiding(Villager v) {
 		return LEADS.containsKey(v) || POINTING.containsKey(v);
 	}
 

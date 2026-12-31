@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.Shoves;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;

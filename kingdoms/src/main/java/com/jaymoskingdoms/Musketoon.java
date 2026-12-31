@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.Deafened;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;

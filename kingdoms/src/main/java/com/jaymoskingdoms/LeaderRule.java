@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.UpperHand;
 import com.jaymoskingdoms.monsters.burrow.BurrowImp;
 import java.util.HashMap;
 import java.util.Iterator;

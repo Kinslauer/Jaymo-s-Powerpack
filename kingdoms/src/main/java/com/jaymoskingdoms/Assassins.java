@@ -75,7 +75,7 @@ import org.jspecify.annotations.Nullable;
  * thanks you, and if a rival realm paid, they're rivals now. A ruler murdered is mourned and his heir crowned (no ruin,
  * no conquest), and word of who paid may get out.
  */
-final class Assassins {
+public final class Assassins {
 	/** The assassin's role (see {@link Folk#defineRole}). */
 	static final int ASSASSIN = 60;
 
@@ -259,7 +259,7 @@ final class Assassins {
 		});
 	}
 
-	static boolean is(Entity e) {
+	public static boolean is(Entity e) {
 		// ((0.7.295) a folk or a villager)
 		return e instanceof Worker w && w.role() == ASSASSIN;
 	}

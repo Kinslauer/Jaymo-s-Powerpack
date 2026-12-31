@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.pathing.ShutIn;
 import com.jaymoskingdoms.mineshafts.ShaftMiners;
 import com.jaymoskingdoms.world.animals.AnimalBonds;
 import com.jaymoskingdoms.world.animals.AnimalTowns;

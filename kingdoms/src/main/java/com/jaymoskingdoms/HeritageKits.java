@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.Fear;
 import com.jaymoskingdoms.night.changelings.BorrowedFaces;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -2448,7 +2449,7 @@ public final class HeritageKits {
 	 * wizard's ward.
 	 */
 	/** Whether {@code pos} lies inside a live Rune of Warding's circle ({@link WardMend}: a crater there repairs itself). */
-	static boolean obsidianWarded(ServerLevel level, BlockPos pos) {
+	public static boolean obsidianWarded(ServerLevel level, BlockPos pos) {
 		if (OBSIDIAN_WARDS.isEmpty()) {
 			return false;
 		}
@@ -2461,7 +2462,7 @@ public final class HeritageKits {
 		return false;
 	}
 
-	static void obsidianWardBlast(ServerLevel level, Vec3 center, List<BlockPos> targets) {
+	public static void obsidianWardBlast(ServerLevel level, Vec3 center, List<BlockPos> targets) {
 		if (OBSIDIAN_WARDS.isEmpty() || targets.isEmpty()) {
 			return;
 		}

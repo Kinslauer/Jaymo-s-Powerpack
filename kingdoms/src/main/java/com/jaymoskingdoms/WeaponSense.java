@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.Cover;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;

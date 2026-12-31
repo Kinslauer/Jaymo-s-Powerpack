@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.HeldFast;
 import com.jaymoskingdoms.world.woodland.LogCarry;
 import com.jaymoskingdoms.world.woodland.LogHauls;
 import java.util.HashMap;

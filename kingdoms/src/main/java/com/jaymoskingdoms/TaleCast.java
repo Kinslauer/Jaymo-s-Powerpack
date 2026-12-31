@@ -70,7 +70,7 @@ import org.jspecify.annotations.Nullable;
  * ways, unless its ending has one join the player. Also the ones who come to find a player: the runner with a letter,
  * and whoever an ending sends back days later with thanks, a warning, an offer, or a grudge.
  */
-final class TaleCast {
+public final class TaleCast {
 	// ================================================================================================================
 	// Tuning
 	/** What a fighter or a beast has when its tale doesn't say: health, blow, armour; a foe's men have this share of his health. */
@@ -157,7 +157,7 @@ final class TaleCast {
 		}
 	}
 
-	static final AttachmentType<Cast> CAST = AttachmentRegistry.create(JaymosKingdoms.id("tale_cast"), builder -> builder.persistent(Cast.CODEC));
+	public static final AttachmentType<Cast> CAST = AttachmentRegistry.create(JaymosKingdoms.id("tale_cast"), builder -> builder.persistent(Cast.CODEC));
 	/** On the overworld: the runs that are over (their people leave when next seen). */
 	static final AttachmentType<List<String>> ENDED = AttachmentRegistry.create(JaymosKingdoms.id("tales_ended"),
 		builder -> builder.persistent(Codec.STRING.listOf()));
@@ -265,7 +265,7 @@ final class TaleCast {
 	}
 
 	/** {@code who} is one of a tale's people who's been beaten and has yielded. */
-	static boolean yielded(Entity who) {
+	public static boolean yielded(Entity who) {
 		Cast c = who.getAttached(CAST);
 		return c != null && c.yielded();
 	}

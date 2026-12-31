@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.fight.combat.Deafened;
 import com.jaymoskingdoms.monsters.MonsterWays;
 import java.util.EnumSet;
 import java.util.List;

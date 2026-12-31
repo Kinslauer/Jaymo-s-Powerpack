@@ -4,7 +4,7 @@ import com.jaymoskingdoms.ClassTrees;
 import com.jaymoskingdoms.Classes;
 import com.jaymoskingdoms.Classes.PlayerClass;
 import com.jaymoskingdoms.Downed;
-import com.jaymoskingdoms.Fear;
+import com.jaymoskingdoms.fight.combat.Fear;
 import com.jaymoskingdoms.Followers;
 import com.jaymoskingdoms.JaymosKingdoms;
 import java.util.ArrayList;

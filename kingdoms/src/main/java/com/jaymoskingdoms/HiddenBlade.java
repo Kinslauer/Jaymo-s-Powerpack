@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.CombatArts;
+import com.jaymoskingdoms.fight.combat.CritPower;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;

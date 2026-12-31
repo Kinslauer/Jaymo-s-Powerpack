@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.client;
 
-import com.jaymoskingdoms.Nets;
-import com.jaymoskingdoms.ThrownNet;
+import com.jaymoskingdoms.fight.combat.Nets;
+import com.jaymoskingdoms.fight.combat.ThrownNet;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.HashMap;

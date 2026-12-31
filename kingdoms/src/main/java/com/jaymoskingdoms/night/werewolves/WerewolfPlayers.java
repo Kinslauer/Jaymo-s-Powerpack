@@ -2,7 +2,7 @@ package com.jaymoskingdoms.night.werewolves;
 
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.PowersCompat;
-import com.jaymoskingdoms.Saves;
+import com.jaymoskingdoms.fight.combat.Saves;
 import com.jaymoskingdoms.monsters.Werewolf;
 import com.jaymoskingdoms.night.vampires.Lairs;
 import com.jaymoskingdoms.night.vampires.Suspicion;

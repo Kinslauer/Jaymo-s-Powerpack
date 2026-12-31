@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.Fear;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.Iterator;

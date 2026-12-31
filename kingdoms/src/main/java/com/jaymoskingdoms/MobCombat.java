@@ -388,7 +388,7 @@ public final class MobCombat {
 	 * (0.7.283) MCA's villagers (guards, crews, rulers, the gifted, brawlers), whose own melee task hands its blows over in
 	 * {@code McaMeleeSwingMixin}.
 	 */
-	static boolean humanoid(Mob mob) {
+	public static boolean humanoid(Mob mob) {
 		return mob instanceof Folk || mob instanceof Zombie || mob instanceof AbstractIllager || mob instanceof AbstractSkeleton
 			|| mob instanceof AbstractPiglin || McaCompat.isMca(mob) || WithinOpponents.figure(mob);
 	}
