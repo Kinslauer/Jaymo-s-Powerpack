@@ -33,7 +33,8 @@ import org.jspecify.annotations.Nullable;
  * blocks, a running one's {@link #RUN_REACH}, times:
  * <ul>
  * <li>the ground ({@link #ground}): metal and gravel loudest, then wood, snow and stone, mud, and soft grass, sand and
- * carpet the quietest; wet ground (rain on it, or wading) {@link #WET} louder; Feather Falling boots and Swift Sneak
+ * carpet the quietest; wet ground (rain on it, or wading) {@link #WET} louder and
+ * a puddle {@link #PUDDLE}; Feather Falling boots and Swift Sneak
  * leggings each {@link #SOFT_GEAR} as loud ({@link #underfoot});</li>
  * <li>the armour worn ({@link #ARMOUR_PER_POINT} more a point of armour, so plate is heard farther than leather);</li>
  * <li>sneaking (the same share as for every other noise, {@link Awareness#noise}, so Quiet Step's ranks count), and the
@@ -64,6 +65,8 @@ public final class Footsteps {
 	static final double LOW = 0.7, PRONE = 0.4;
 	/** Wet ground carries this much further; Feather Falling boots and Swift Sneak leggings each leave this share. */
 	static final double WET = 1.25, SOFT_GEAR = 0.8;
+	/** Feet splashing through a rain puddle (Jaymo's Powers' {@code Puddles}) carry this much further, in place of {@link #WET}. */
+	static final double PUDDLE = 1.7;
 	/** The "heard walking" floor ({@link #heardFloor}): quiet ground is at most this; ground this loud or more ({@link #ground}: gravel, metal) is loud. */
 	static final double QUIET_FLOOR = 0.7, LOUD_FLOOR = 1.3;
 	/** Too faint to notice (what's left of the reach, blocks). */
@@ -167,7 +170,9 @@ public final class Footsteps {
 	/** Wet ground louder, Feather Falling boots and Swift Sneak leggings quieter. */
 	private static double wetAndShod(ServerLevel level, ServerPlayer player) {
 		double f = 1.0;
-		if (player.isInWater() || level.isRainingAt(player.blockPosition())) {
+		if (PowersCompat.inPuddle(player)) {
+			f *= PUDDLE;
+		} else if (player.isInWater() || level.isRainingAt(player.blockPosition())) {
 			f *= WET;
 		}
 		if (enchanted(level, player.getItemBySlot(EquipmentSlot.FEET), Enchantments.FEATHER_FALLING)) {

@@ -270,8 +270,11 @@ public final class Wet {
 		return level == 2 ? Math.max(1, Math.round(ticks * SOAKED_BURN)) : level == 1 ? Math.max(1, Math.round(ticks * WET_BURN)) : ticks;
 	}
 
-	/** From {@code LivingEntity.hurtServer}'s head (mixin): fire hurts the wet less, lightning more (and arcs). */
+	/** From {@code LivingEntity.hurtServer}'s head (mixin): fire hurts the wet less, lightning more (and arcs, and runs through a puddle). */
 	public static float incoming(LivingEntity body, DamageSource source, float damage) {
+		if (damage > 0.0F && body.level() instanceof ServerLevel server) {
+			Puddles.conduct(server, body, source, damage);
+		}
 		int level = level(body);
 		if (level == 0 || damage <= 0.0F) {
 			return damage;

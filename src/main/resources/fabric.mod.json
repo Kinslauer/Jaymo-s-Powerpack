@@ -21,6 +21,7 @@
 		"jaymospowers.bits.mixins.json",
 		{ "config": "jaymospowers.bits.client.mixins.json", "environment": "client" },
 		{ "config": "jaymospowers.air.client.mixins.json", "environment": "client" },
+		{ "config": "jaymospowers.irispuddle.client.mixins.json", "environment": "client" },
 		{ "config": "jaymospowers.client.mixins.json", "environment": "client" },
 		"jaymospowers.wind.mixins.json",
 		{ "config": "jaymospowers.wind.client.mixins.json", "environment": "client" },

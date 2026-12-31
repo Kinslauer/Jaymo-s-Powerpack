@@ -3544,6 +3544,34 @@ public final class PowersCompat {
 	private static java.lang.invoke.@Nullable MethodHandle lowOf;
 	private static boolean lookedForLow;
 
+	private static boolean lookedForPuddles;
+	private static java.lang.invoke.MethodHandle inPuddle;
+
+	/** Whether {@code body} stands in a rain puddle (Powers' {@code Puddles.standsIn}); false without it. */
+	public static boolean inPuddle(net.minecraft.world.entity.LivingEntity body) {
+		if (!lookedForPuddles) {
+			lookedForPuddles = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					inPuddle = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.wet.Puddles"),
+						"standsIn", java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.world.entity.LivingEntity.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' puddles (older Powers?)", e);
+				}
+			}
+		}
+		if (inPuddle == null) {
+			return false;
+		}
+		try {
+			return (boolean) inPuddle.invokeExact(body);
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't ask Jaymo's Powers about a puddle", e);
+			inPuddle = null;
+			return false;
+		}
+	}
+
 	/** Whether {@code player} holds Jaymo's Powers' low crouch (the stance wheel); false without Powers. */
 	public static boolean lowStance(Player player) {
 		if (!lookedForLow) {
