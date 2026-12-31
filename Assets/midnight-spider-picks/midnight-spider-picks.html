@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Midnight Spider picks</title>
+<meta name="claude:search" content="A picks page for a Minecraft mod: body-horror spider ideas, hidden labs and a crooked town. A blocky figure in a cellar changes as rows are ticked and as you move it from clean to the last step. Four questions, rows to tick with notes, filters, search, and picks that save by themselves. Dark plum with bone text.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+body{color-scheme:dark;--bg:#24172b;--card:#33223b;--on:#4a2a4c;--ink:#f5ece0;--dim:#cbb9c6;--line:#5b4364;--red:#f0605d;--vein:#c77be0;--dark:#1a0f20}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding:120px 0 150px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Pixelify Sans",ui-monospace,monospace;line-height:1.08;margin:0;text-wrap:balance;font-variant-ligatures:none}
+h1{font-size:clamp(34px,5vw,50px)}h2{font-size:clamp(28px,4vw,36px)}h3{font-size:23px}
+p{margin:0;max-width:68ch}code{font-size:.86em;color:var(--dim);overflow-wrap:anywhere}
+.w{max-width:1120px;margin:auto;padding:0 16px}
+.hero{background:var(--dark)}
+.hero .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;align-items:center;padding-block:24px}
+.hero p{margin-top:12px;color:var(--dim)}
+svg{display:block;width:100%;height:auto;border-radius:4px}
+svg g[data-go]{cursor:pointer}.ghost{opacity:.3}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+#cap{font-size:15px;min-height:3em;margin-top:8px}
+button{font:700 16px "Atkinson Hyperlegible",system-ui,sans-serif;min-height:44px;padding:6px 14px;border:2px solid var(--line);border-radius:4px;background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--dim)}button[aria-pressed=true],button.go{background:var(--ink);border-color:var(--ink);color:var(--dark)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+section.w{padding-top:36px}.sub{color:var(--dim);margin:6px 0 14px}
+.q{margin-bottom:26px}.q>p{color:var(--dim);margin:4px 0 10px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px}
+.o{display:block;background:var(--card);border:2px solid transparent;border-radius:4px;padding:12px 14px;cursor:pointer}
+.o:has(:checked){border-color:var(--ink);background:var(--on)}
+.o:focus-within{outline:3px solid var(--red);outline-offset:2px}
+.o input{accent-color:var(--red);width:18px;height:18px;vertical-align:-3px;margin:0 8px 0 0}
+.o span{display:block;color:var(--dim);font-size:16px;margin-top:4px}
+em{font-style:normal;font-weight:700;font-size:13px;border-radius:3px;padding:2px 7px;white-space:nowrap}
+.s{border:1px solid var(--line);color:var(--dim)}.new{background:var(--vein);color:var(--dark)}.add{background:#94cbb0;color:#10231a}.pick{background:var(--red);color:var(--dark)}
+.find{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:2px solid var(--line);margin-top:20px}
+.find .w{display:flex;flex-wrap:wrap;gap:8px;padding-block:10px}
+input[type=search]{flex:1 1 170px;font:16px "Atkinson Hyperlegible",sans-serif;min-height:44px;padding:6px 12px;background:var(--dark);color:var(--ink);border:2px solid var(--line);border-radius:4px}
+.r{background:var(--card);border:2px solid transparent;border-radius:4px;padding:14px;margin-bottom:10px;display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 10px}
+.r.on{border-color:var(--ink);background:var(--on)}.r.off{opacity:.55}
+.r input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--red)}
+.r label{font-weight:700;font-size:19px;line-height:1.3;cursor:pointer}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.r .n{font-size:17px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:8px 24px;margin-top:10px;font-size:15.5px;color:var(--dim)}
+.two b{color:var(--ink);display:block}
+.why{font-size:15.5px;margin-top:10px}.warn{background:var(--dark);border-radius:4px;padding:10px 12px;margin-top:10px;font-size:15.5px}.warn button{margin:6px 8px 0 0}
+.link{border:0;padding:0;color:var(--dim);text-decoration:underline;font-weight:400}
+textarea{display:block;width:100%;margin-top:8px;min-height:48px;font:16px/1.5 "Atkinson Hyperlegible",sans-serif;background:var(--dark);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:10px;field-sizing:content}
+.have{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px 24px}.have p{color:var(--dim);font-size:16px}
+section.end{padding-bottom:50px}
+.bar{position:sticky;bottom:0;z-index:4;background:var(--ink);color:var(--dark);padding:10px 0}
+.bar .w{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.bar #tot{font-weight:700;margin-right:auto}.bar #st{font-size:14px;width:100%}
+.bar button{border-color:var(--dark);color:var(--dark)}.bar button.go{background:var(--dark);color:var(--ink)}
+@media(max-width:760px){.hero .w{grid-template-columns:minmax(0,1fr);gap:16px}.find{position:static}html{scroll-padding-top:16px}.steps button{padding:6px 2px;font-size:15px}.bar{padding:7px 0}.bar #tot{width:100%;font-size:15px}.bar #st{width:auto;flex:1;font-size:13px;line-height:1.25}}
+</style></head><body>
+<header class="hero"><div class="w">
+<div><h1>Midnight Spider picks</h1>
+<p>Something is growing in your chest, and a respectable house in town is paying for more of them. These are the ideas from the Midnight Spider-Man #3 breakdown, checked against what the pack already does.</p>
+<p>Tick what you want built. The drawing fills in as you go: faint parts aren't picked yet, and tapping one takes you to its row.</p></div>
+<div><svg id="pic" viewBox="0 0 400 270" role="img" aria-label="A blocky figure in a cellar lab, changing with your picks"></svg>
+<div class="steps" id="steps" role="group" aria-label="How far it has gone"></div><p id="cap" role="status"></p></div>
+</div></header>
+<main>
+<section class="w"><h2>Four questions first</h2><p class="sub">Each starts on my suggestion. Change any you disagree with.</p><div id="qs"></div></section>
+<div class="find"><div class="w"><input type="search" id="find" placeholder="Find a row" aria-label="Find a row"><span id="flt" style="display:contents"></span></div></div>
+<div id="rows"></div>
+<p class="w" id="none" hidden style="padding-top:24px">Nothing matches. Try another word or press All.</p>
+<section class="w"><h2>You already have these</h2><p class="sub">They're in the issue too, so I left them off.</p><div class="have" id="have"></div></section>
+<section class="w end"><h2>Anything else?</h2><textarea id="note-all" aria-label="A note on the whole list" placeholder="Something I missed, or a better name for the bosses"></textarea><p class="sub" id="left" style="margin-top:18px;font-size:15.5px"></p></section>
+</main>
+<div class="bar"><div class="w"><span id="tot"></span><button id="copy" type="button">Copy picks</button><button id="done" type="button" class="go">I'm done</button><span id="st" role="status">Loading your picks…</span></div>
+<div class="w"><textarea id="out" hidden readonly aria-label="Your picks as text"></textarea></div></div>
+<script type="application/json" id="data">{"file": "Midnight-Spider pick-list.md", "questions": [{"id": "mut-home", "t": "Who can end up carrying it?", "p": "We already have six toxin mutations, three steps each, that anyone can cross into (`Mutagens`).", "o": [["lean-brood", "Anyone, as a seventh mutation", "Dosed with the lab's venom, your body changes in three steps, like the six we have. It uses the same toxin load and the same marks on the skin, so most of the groundwork is there."], ["web-only", "Only Web Slingers", "A tainted crater spider bites you instead of a clean one. One catch: a corrupted Web Slinger already means the symbiote, so this would need its own state beside that."], ["npc-only", "Nobody who plays, only people in the world", "Lab victims and bosses carry it and you fight them. The rows marked “for players” would drop out."]]}, {"id": "mut-source", "t": "What is it bred from?", "p": "This decides where it sits in the lore, and what we call it. “The brood” is only a working name.", "o": [["queen", "The brood queen's eggs", "She already sleeps on her egg in the silk deeps (`BroodQueen`). Somebody is stealing eggs and growing them in people, so the labs need raiders and the deeps matter more."], ["crater", "The Mad Tinkerer's crater spider", "He fed star iron to a cave spider in a jar, and its bite wakes the web. This is what came of someone copying his notes badly."], ["fresh", "Something new from the labs", "No tie to either. The freest choice, but it needs its own lore."]]}, {"id": "mut-control", "t": "How hard is it to keep down?", "p": "An ordinary toxin load drains in a few minutes. This would be different, because the thing in your chest keeps making more.", "o": [["rhythm", "A dose every few days", "Keep up with it and you stay at the first step. Skip it and you slide deeper. Master it and you choose your step."], ["flare", "Only when you're pushed", "No upkeep. It sleeps until you're badly hurt, then takes you to the last step for one fight."], ["strict", "Proper horror", "It climbs fast and pulls you under often. Closest to the issue, and the most work to live with."]]}, {"id": "syndicate-fit", "t": "Who runs the labs?", "p": "Only matters if you tick something under The cellar labs.", "o": [["house", "A rich merchant house", "New villains inside a kingdom. Their coin buys the guard captain, and their contracts bring in the bodies."], ["tinkerer", "The Mad Tinkerer's people", "He already has a lab under the Toxic Caves (`TinkererLabs`) and made the Bio-built. These would be his outposts in town."], ["under", "The underworld we have", "The speakeasies and smugglers (`Speakeasy`, `Smuggling`) add a worse trade to the ones they run."]]}], "groups": [{"h": "The thing in your chest", "p": "What carrying it does to you.", "rows": [{"id": "ms-parasite", "t": "A spider grown into your chest", "s": "L", "k": "add", "pl": 1, "sug": "Everything else in this part hangs off it.", "i": "A lab spider sinks into his chest and nerves and pumps three things into him: one that warps and strengthens, one that heals, and black cells nobody understands.", "h": "Six mutations with three steps, marks on the skin and glowing eyes (`Mutagens`, `MutationLooks`).", "n": "A lump that moves under the skin, dark veins that spread each step, more strength, and a toxin load that rises by itself."}, {"id": "ms-mend", "t": "It won't let you die: wounds close, limbs grow back", "s": "M", "k": "add", "pl": 1, "need": ["ms-parasite"], "i": "Its antitoxin knits torn flesh and pulls him back to human shape.", "h": "The symbiote already regrows limbs and eyes (`WebSymbioteMend`), and so do several bloods and powers.", "n": "The same idea, slower and uglier: pale spider thread instead of black goo. The symbiote stays the better healer."}, {"id": "ms-black-seed", "t": "The black seed: symbiotes want you", "s": "S", "k": "new", "pl": 1, "need": ["ms-parasite"], "i": "The third substance is living black cells, left unexplained.", "h": "The black strain keeps looking for a proper host, and leaves others for a Web Slinger.", "n": "It treats you as a proper host too. Black blobs come for you from further off, and the bond starts higher."}, {"id": "ms-light-hurts", "t": "Bright light hurts", "s": "S", "k": "add", "pl": 1, "need": ["ms-parasite"], "i": "Bright light hurts his splitting eyes.", "h": "The Hollow mutation sees in the dark and is weak in the sun.", "n": "From the second step, a torch or lantern close to your face washes out your sight. You start wanting the lights off."}, {"id": "ms-animals-bolt", "t": "Animals can't stand you", "s": "S", "k": "add", "pl": 1, "need": ["ms-parasite"], "sug": "Small, and it tells you something is wrong before anything else does.", "i": "The lab animals go wild the moment he comes near.", "h": "Herds and pets already bolt from blasts and lightning (`AnimalFright`).", "n": "They bolt from you as well. Livestock crowds the far fence, dogs back off growling, and horses won't be mounted."}]}, {"h": "When it takes over", "p": "The last step, and what it costs.", "rows": [{"id": "ms-feral-form", "t": "The feral spider form", "s": "L", "k": "new", "pl": 1, "need": ["ms-parasite"], "sug": "The big moment of the issue.", "i": "Cornered, he swells into a hunched, bony beast. Extra limbs split out of him and his jaw comes apart.", "h": "An all-fours run for the curse of the hungry (`HungerPose`) and a big body for the symbiote (`WebBehemoth`).", "n": "A body and set of moves of its own: four extra legs, a split jaw, fast on walls and ceilings, tearing instead of punching."}, {"id": "ms-frenzy", "t": "You aren't the one driving", "s": "M", "k": "add", "pl": 1, "need": ["ms-feral-form"], "sug": "Without this the form is only a power-up.", "i": "The first changes are pure instinct. Later he might learn to choose them.", "h": "The symbiote's takeovers, which you fight off by struggling (`WebSymbioteBond`).", "n": "The first few times the form runs you, and goes for whoever is nearest. You struggle for control, and in time it's yours to call."}, {"id": "ms-relapse", "t": "It never comes back quite the same", "s": "M", "k": "new", "pl": 1, "need": ["ms-parasite"], "i": "Each relapse can change him in a different way.", "h": "Six mutations' worth of gifts to borrow from (`MutationGifts`).", "n": "Each time you slide under, you get one borrowed gift and its weakness: fireproof but hurt by rain, say. You find out when it happens."}, {"id": "ms-inner-dream", "t": "The black-and-white dream", "s": "M", "k": "add", "pl": 1, "need": ["ms-parasite"], "i": "Drugged asleep, he dreams in black and white of running from a monster in the woods. His hero stops him and says the beast is within him, not behind.", "h": "Dreams and nightmares that wake a power (`DreamCall`), and acted scenes (`Staging`).", "n": "The first night you carry it, the colour drains out and something chases you through a wood. When you're caught, it has your face."}]}, {"h": "Getting it back down", "p": "Ways to stay yourself.", "rows": [{"id": "ms-leach", "t": "The leaching dose", "s": "S", "k": "add", "pl": 1, "need": ["ms-parasite"], "sug": "If players can carry it, they need a way back.", "i": "A doctor draws the mutagen out of his blood, so his body can heal itself.", "h": "Thorns filled with draughts that you stick in yourself or a friend (`LeechKit`).", "n": "One more filling for the thorn. It pulls the load out and drops you a step. No new item, as you ruled for the water parasite's cure."}, {"id": "ms-calm-sleep", "t": "Friends can put you under", "s": "S", "k": "add", "pl": 1, "need": ["ms-feral-form"], "sug": "Nearly everything it needs is built.", "i": "The doctor shuts himself in and floods the lab with knockout gas, so nobody has to be killed.", "h": "Sleep draught in a thrown gas bottle (`GasBottle`), and sleep darts (`LeechKit`). A sleeper wakes when hurt.", "n": "Enough of either brings the feral form down, and you wake up as yourself."}, {"id": "ms-vein-taint", "t": "Dark veins from touching it", "s": "S", "k": "new", "i": "A woman who was never bitten gets purple veins from handling what was left after an attack.", "h": "Toxin load, and poison smeared on a door that doses whoever opens it (`Poisons`).", "n": "Handle a carrier's blood or a broken vat bare-handed and the veins start on your fingers. A little stronger, a little sick, gone in a day."}]}, {"h": "The cellar labs", "p": "Where it comes from, and who is paying.", "rows": [{"id": "ms-labs", "t": "Hidden labs under the town", "s": "L", "k": "new", "sug": "The bosses and the story both need somewhere to happen.", "i": "The company grows its monsters in private labs.", "h": "The Mad Tinkerer's own lab, with six tubes you can smash (`TinkererLabs`), and five kinds of monster lair (`ContractLairs`).", "n": "A cellar behind a respectable house: cages, a drain in the floor, shelves of ticking jars, and a table with straps."}, {"id": "ms-jar-alchemy", "t": "Spiders in jars that brew for you", "s": "M", "k": "add", "i": "Spiders and their kin survive poisons that kill people, and turn them into something usable.", "h": "You can jar a cave spider and feed it star iron to make a crater spider (`CraterSpider`).", "n": "Feed a jarred spider or scorpion a poison and it gives back a stronger vial. Overfeed it and the jar breaks."}, {"id": "ms-turned-kin", "t": "The monster is somebody's brother", "s": "S", "k": "add", "need": ["ms-labs"], "sug": "Gives the fights a reason to go gently.", "i": "The labs try the mutagen on people first.", "h": "Contracts where the monster was once a person (`Contracts`).", "n": "A family in town asks after someone who signed up for easy coin. He's down there. Leach him and bring him home, or end it."}]}, {"h": "What they keep down there", "p": "Four fights. All names are ours and can change.", "rows": [{"id": "ms-boss-brood", "t": "The Broodcloak", "s": "M", "k": "new", "need": ["ms-labs"], "sug": "The strangest of the lot, and nothing we have fights like it.", "i": "They open up a guard who somehow survives it, and pour mutant spiders into him.", "h": "Tarantulas that climb and flick stinging hairs (`Tarantula`), and the brood queen.", "n": "A man wearing a coat of live spiders. Hit him and they scatter, then crawl back. Burn the ones on the floor or he keeps mending."}, {"id": "ms-boss-stinger", "t": "The Plated Stinger", "s": "M", "k": "new", "need": ["ms-labs"], "i": "Scorpions are one of the carriers they use.", "h": "A Nether scorpion that carries its young (`Scorpion`), and a venom that holds you fast (`HeldFast`).", "n": "A slow brute grown over with plate. The tail pins you in place, and the plates have to come off before a blade does much."}, {"id": "ms-boss-longback", "t": "The Longback", "s": "M", "k": "new", "need": ["ms-labs"], "i": "Centipedes are another.", "h": "The cave centipede from Alex's Mobs. An animal, not a boss.", "n": "Too many arms, and it lives on the ceiling. You hear it before you see it. Cut it and the back half keeps coming."}, {"id": "ms-four-hands", "t": "The frail master and his four hands", "s": "M", "k": "new", "need": ["ms-labs"], "i": "The scientist's own limbs are withered, so four controlled helpers move together as his arms.", "h": "Arms on a harness, from the Octo Core. Nothing that makes four people fight as one.", "n": "He never touches you. Four people move in perfect step round him with saw, needle, shock rod and shield. Break what links them and they stop, and he's just an old man."}]}, {"h": "Bought law", "p": "The town above the lab.", "rows": [{"id": "ms-body-contracts", "t": "Read before you sign", "s": "M", "k": "new", "sug": "A trap that players walk into by themselves.", "i": "Agents wave a contract that makes a recruit's home, body and blood company property.", "h": "People who lie about prices and leads (`Liars`).", "n": "Good coin for a signature, with the catch in the small print. Sign, and weeks later masked collectors come for what they own."}, {"id": "ms-bought-captain", "t": "The bought guard captain", "s": "M", "k": "new", "i": "A police captain on the payroll tells an honest officer to stand down.", "h": "Guards you can bribe yourself. None who have already been bought by someone else.", "n": "Patrols never go down one street, and your reports go nowhere. Prove it to the ruler, or outbid them."}, {"id": "ms-honest-constable", "t": "The constable who asks you quietly", "s": "M", "k": "new", "sug": "The natural way into the whole story.", "i": "She keeps digging anyway, off the books.", "h": "Bounties, board work and jail break-outs (`Bounties`, `JailQuests`).", "n": "A guard finds you after dark, away from the barracks. No notice on the board, and no help if it goes wrong."}]}, {"h": "Two on their own", "p": "These don't depend on anything above.", "rows": [{"id": "ms-web-lights", "t": "Web over a light", "s": "S", "k": "add", "sug": "A small job, and useful to every Web Slinger.", "i": "He webs over the wall switch so nobody can turn the lights on.", "h": "Webs that stick doors, chests, levers and buttons (`WebSeals`). Snuffed lights that guards notice and relight (`LightsOut`).", "n": "A Web Shot puts out a torch or lantern from across the room. The guard has to cut the web off before he can relight it."}, {"id": "ms-feast-trap", "t": "The guests who march badly", "s": "L", "k": "new", "i": "In the side story, a lord greets a surprise royal visit unarmed. His guard notices the escort march like thugs, and has to protect the child without a weapon.", "h": "Acted scenes (`Staging`), hired killers in disguise (`Assassins`), and rulers who travel (`Council`).", "n": "You're a guest at a lord's table with your weapons left at the door. Spot what's wrong with the escort before the meal ends, then keep the heir alive with whatever is on the table."}]}], "have": [["Six toxin mutations", "Beast, water, hollow, necrotic, infernal and spirit, three steps each. They fade when the load drops."], ["A slow spider bite", "Fever, your heart pounding, sticking to walls and hearing danger, then the web wakes."], ["Blood that stays", "Trails, bloody footprints, and hunters who follow them."], ["Knockout gas and darts", "Sleep draught in a thrown bottle, and a blowgun."], ["Webbed doors and levers", "A Web Shot sticks doors, gates, chests, levers and buttons."], ["Losing control", "Symbiote takeovers you have to struggle out of."], ["Losing limbs, and getting them back", "With peg legs and iron arms in between."], ["The monster that was a person", "Contracts that end in a choice."]], "left": "Every Marvel name, person, company and look. The red sparks before he changes. The video's giveaways, sponsor and DC comparisons."}</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),md=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+const R=D.groups.flatMap(g=>g.rows),by=Object.fromEntries(R.map(r=>[r.id,r])),Q=D.questions;
+const S={};let db=null,loaded=false,step=2,filter='all';const dirty=new Set(),busy=new Set(),tm={};
+const on=id=>!!(S[id]&&S[id].on),ans=q=>(S['q-'+q.id]&&S['q-'+q.id].opt)||q.o[0][0];
+const KEY='midnight-spider-picks';
+// ---- build the page once; later changes patch it in place
+$('qs').innerHTML=Q.map(q=>`<div class="q"><h3 id="h-${q.id}">${esc(q.t)}</h3><p>${md(q.p)}</p><div class="opts" role="radiogroup" aria-labelledby="h-${q.id}">${q.o.map((o,i)=>`<label class="o"><b><input type="radio" name="${q.id}" id="${q.id}-${o[0]}" value="${o[0]}">${esc(o[1])}</b>${i?'':' <em class="pick">I’d pick this</em>'}<span>${md(o[2])}</span></label>`).join('')}</div><textarea id="note-q-${q.id}" aria-label="Your note on: ${esc(q.t)}" placeholder="Your own answer, or a note"></textarea></div>`).join('');
+const SZ={S:'Small job',M:'Medium job',L:'Big job'};
+$('rows').innerHTML=D.groups.map((g,i)=>`<section class="w" id="g${i}"><h2>${esc(g.h)}</h2><p class="sub">${esc(g.p)}</p>${g.rows.map(r=>`<article class="r" id="${r.id}"><input type="checkbox" id="cb-${r.id}"><div><label for="cb-${r.id}">${esc(r.t)}</label><div class="tags">${r.sug?'<em class="pick">I’d pick this</em>':''}<em class="${r.k}">${r.k==='new'?'New to the pack':'Builds on ours'}</em><em class="s">${SZ[r.s]}</em>${r.pl?'<em class="s">For players</em>':''}</div><p class="n">${md(r.n)}</p><div class="two"><p><b>We have</b>${md(r.h)}</p><p><b>In the issue</b>${md(r.i)}</p></div>${r.sug?`<p class="why"><b>Why I’d pick it:</b> ${esc(r.sug)}</p>`:''}<div class="warn" id="w-${r.id}" hidden></div><button type="button" class="link" data-note="${r.id}">Add a note</button><textarea id="note-${r.id}" hidden aria-label="Your note on ${esc(r.t)}"></textarea></div></article>`).join('')}</section>`).join('');
+$('have').innerHTML=D.have.map(h=>`<div><b>${esc(h[0])}</b><p>${esc(h[1])}</p></div>`).join('');
+$('left').textContent='Left out: '+D.left;
+const F=[['all','All'],['sug','I’d pick'],['on','Ticked'],['S','Small jobs'],['new','New']];
+$('flt').innerHTML=F.map(f=>`<button type="button" data-f="${f[0]}">${f[1]}</button>`).join('');
+$('steps').innerHTML=['Clean','Step 1','Step 2','Step 3'].map((t,i)=>`<button type="button" data-step="${i}">${t}</button>`).join('');
+// ---- the drawing
+const b=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+const part=(id,art)=>`<g data-go="${id}"${on(id)?'':' class="ghost"'}><title>${esc(by[id].t)}</title>${art}</g>`;
+const line=(p,c,w)=>`<polyline points="${p}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+function draw(){
+ const inPlay=ans(Q[0])!=='npc-only',p=inPlay?step:0,feral=p===3;let a=b(0,0,400,270,'#3a2a40');
+ for(let y=0;y<9;y++)for(let x=0;x<11;x++)a+=b(x*40-(y%2)*20+1,y*24+1,38,22,(x*7+y*3)%5?'#46344c':'#3f2e45');
+ a+=b(0,216,400,54,'#2a1c30')+b(0,216,400,4,'#5a4560');
+ // shelf of jars and the strapped table: the lab
+ a+=part('ms-labs',b(286,70,104,6,'#8a5f3c')+b(296,196,92,8,'#8a5f3c')+b(302,204,7,24,'#6d482c')+b(374,204,7,24,'#6d482c')+b(318,192,7,15,'#c9b48f')+b(354,192,7,15,'#c9b48f'));
+ a+=part('ms-jar-alchemy',[296,330,364].map((x,i)=>b(x,40,22,30,'#a9d3c4')+b(x+2,37,18,4,'#d9c6a3')+b(x+6,54+i%2*4,10,8,'#1a0f20')+b(x+3,58+i%2*4,16,2,'#1a0f20')).join(''));
+ // lantern, and the web over it
+ const web=on('ms-web-lights');a+=b(66,0,3,42,'#1a0f20')+(web?'':'<circle cx="67" cy="60" r="46" fill="#ffd98a" opacity=".22"/>')+b(55,42,25,32,'#1a0f20')+b(59,47,17,22,web?'#6f6370':'#ffd98a');
+ a+=part('ms-web-lights',line('50,40 86,76','#f5ece0',2)+line('86,40 50,76','#f5ece0',2)+line('68,34 68,82','#f5ece0',2)+line('46,58 90,58','#f5ece0',2)+line('55,45 81,45 81,71 55,71 55,45','#f5ece0',2));
+ // sheep
+ const run=p>0&&on('ms-animals-bolt'),sx=run?6:48;
+ a+=part('ms-animals-bolt',b(sx,194,42,24,'#e9e0d2')+b(run?sx-8:sx+36,188,16,16,'#b99b86')+b(run?sx-5:sx+45,193,4,4,'#1a0f20')+b(sx+6,218,6,12,'#b99b86')+b(sx+30,218,6,12,'#b99b86')+(run?line(`${sx+52},198 ${sx+66},198`,'#f5ece0',3)+line(`${sx+52},208 ${sx+72},208`,'#f5ece0',3):''));
+ // the person
+ const X=200,dy=feral&&on('ms-feral-form')?26:0,skin=p>1?'#b5a3a6':'#c99a78',shirt='#7d3f46';
+ if(p>0&&feral){const L=[[-1,0],[-1,1],[1,0],[1,1]].map(([s,k])=>line(`${X+s*16},${122+dy+k*18} ${X+s*(62-k*6)},${84+dy+k*42} ${X+s*(84-k*14)},${226-k*2}`,'#1a0f20',9)+line(`${X+s*(62-k*6)},${84+dy+k*42} ${X+s*(84-k*14)},${226-k*2}`,'#6a4a70',3)).join('');a+=part('ms-feral-form',L)}
+ let m=b(X-20,168+dy,18,56-dy,'#3c3550')+b(X+2,168+dy,18,56-dy,'#3c3550')+b(X-22,108+dy,44,60,shirt)+b(X-40,108+dy,18,56,skin)+b(X-20,68+dy,40,40,skin)+b(X-20,68+dy,40,11,'#2a1c1c');
+ const eye=p>1?'#f0605d':'#1a0f20';m+=b(X-12,87+dy,8,6,eye)+b(X+4,87+dy,8,6,eye);if(!(feral&&on('ms-feral-form')))m+=b(X-7,99+dy,14,3,'#6b3b35');
+ a+=m;
+ const arm=b(X+22,108+dy,18,56,skin);
+ if(p>1){a+=b(X+22,108+dy,18,16,skin)+part('ms-mend',b(X+23,124+dy,16,40,'#efe4d2')+[0,1,2,3].map(i=>line(`${X+22},${128+dy+i*10} ${X+40},${134+dy+i*10}`,'#a58f9d',2)).join(''))}else a+=arm;
+ if(p>0){
+  const v=[`${X-6},134 ${X-16},122 ${X-15},110`,`${X+6},134 ${X+15},124 ${X+14},110`,`${X},144 ${X-10},156 ${X-12},166`];if(p>1)v.push(`${X-24},112 ${X-34},126 ${X-30},146`,`${X-14},108 ${X-15},98 ${X-10},94`);if(p>2)v.push(`${X+15},107 ${X+16},96 ${X+10},94`,`${X+6},145 ${X+14},158 ${X+12},167`);
+  a+=part('ms-parasite',`<g transform="translate(0 ${dy})">`+v.map(q=>line(q,'#c77be0',3)).join('')+b(X-11,128,22,18,'#3a1640')+[0,1,2].map(i=>line(`${X-11},${131+i*6} ${X-19},${127+i*7}`,'#3a1640',3)+line(`${X+11},${131+i*6} ${X+19},${127+i*7}`,'#3a1640',3)).join('')+b(X-6,131,4,4,'#f0605d')+b(X+2,131,4,4,'#f0605d')+'</g>');
+  a+=part('ms-black-seed',b(X-4,138+dy,8,7,'#000')+b(X-2,139+dy,2,2,'#fff'));
+ }
+ if(feral)a+=part('ms-feral-form',b(X-14,97+dy,28,14,'#1a0f20')+b(X-18,99+dy,6,16,'#efe4d2')+b(X+12,99+dy,6,16,'#efe4d2'));
+ if(p>1&&!web)a+=part('ms-light-hurts',line(`90,64 ${X-26},${84+dy}`,'#ffd98a',4)+line(`92,74 ${X-26},${94+dy}`,'#ffd98a',4)+b(X-22,80+dy,6,20,'#fff3cf'));
+ $('pic').innerHTML=a;
+ const say=inPlay?['Before the bite. Nobody can tell yet.','It has settled in. You feel stronger, and the animals have noticed.','Eyes red, veins up the neck. The lantern is starting to bother you.','The last step. Whether you’re still in there depends on what you tick.'][step]:'With “only people in the world”, players never change. This is as far as you’d get.';
+ $('cap').textContent=say;document.querySelectorAll('[data-step]').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.step===step));
+}
+// ---- show the state
+function sync(){
+ const npc=ans(Q[0])==='npc-only';
+ for(const q of Q){$(q.id+'-'+ans(q)).checked=true;put('note-q-'+q.id,(S['q-'+q.id]||{}).note)}
+ for(const r of R){const s=S[r.id]||{},el=$(r.id),w=$('w-'+r.id);$('cb-'+r.id).checked=!!s.on;el.classList.toggle('on',!!s.on);el.classList.toggle('off',!!r.pl&&npc);put('note-'+r.id,s.note);if(s.note)showNote(r.id);
+  const miss=s.on?(r.need||[]).filter(n=>!on(n)):[];let h='';
+  if(r.pl&&npc&&s.on)h='You picked “only people in the world” above, so this row would drop out.';
+  else if(miss.length)h='This needs '+miss.map(n=>'“'+esc(by[n].t)+'”').join(' and ')+` to work.<br><button type="button" data-add="${miss.join(' ')}">Tick that too</button>`;
+  if(w.dataset.h!==h){w.dataset.h=h;w.innerHTML=h}w.hidden=!h}
+ put('note-all',(S.all||{}).note);
+ const t=R.filter(r=>on(r.id)),c=z=>t.filter(r=>r.s===z).length;
+ $('tot').textContent=t.length?`${t.length} of ${R.length} ticked: `+[['S','small'],['M','medium'],['L','big']].filter(z=>c(z[0])).map(z=>c(z[0])+' '+z[1]).join(', '):`Nothing ticked yet, ${R.length} to look at`;
+ show();draw();
+}
+function put(id,v){const e=$(id);if(e!==document.activeElement&&e.value!==(v||''))e.value=v||''}
+function showNote(id){$('note-'+id).hidden=false;document.querySelector(`[data-note="${id}"]`).hidden=true}
+function show(){const q=$('find').value.trim().toLowerCase();let any=0;D.groups.forEach((g,i)=>{let n=0;g.rows.forEach(r=>{const ok=(filter==='all'||(filter==='sug'&&r.sug)||(filter==='on'&&on(r.id))||filter===r.s||filter===r.k)&&(!q||[g.h,r.t,r.n,r.h,r.i].join(' ').toLowerCase().includes(q));$(r.id).hidden=!ok;n+=ok});$('g'+i).hidden=!n;any+=n});$('none').hidden=any>0;document.querySelectorAll('[data-f]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.f===filter))}
+// ---- saving: one document for each row, question and note
+const status=t=>$('st').textContent=t;
+function save(id,patch,wait){S[id]=Object.assign({},S[id],patch);dirty.add(id);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(tm[id]);tm[id]=setTimeout(()=>flush(id),wait||0);sync()}
+async function flush(id){if(!loaded||!dirty.has(id)||busy.has(id))return;const was=S[id];
+ if(!db){dirty.delete(id);status('Saved on this device only. Use Copy picks to send them.');return}
+ busy.add(id);status('Saving…');let ok=false;try{await db.doc('picks/'+id).set(was);ok=true}catch(e){status('That didn’t save. Use Copy picks so nothing is lost.')}
+ busy.delete(id);if(!ok)return;if(S[id]===was){dirty.delete(id);if(!dirty.size)status(id==='done'?'Sent. Tell Claude you’re done and it can read your picks.':'Saved')}else flush(id)}
+const ready=()=>{if(loaded)return;loaded=true;dirty.forEach(flush)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)dirty.forEach(flush)});
+document.addEventListener('change',e=>{const t=e.target;if(t.type==='checkbox')save(t.id.slice(3),{on:t.checked});else if(t.type==='radio')save('q-'+t.name,{opt:t.value})});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='find')show();else if(t.id.startsWith('note-'))save(t.id.slice(5),{note:t.value},700)});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-f],[data-step],[data-note],[data-add],[data-go]');if(!t)return;const d=t.dataset;
+ if(d.f){filter=d.f;show()}else if(d.step){step=+d.step;draw()}else if(d.note){showNote(d.note);$('note-'+d.note).focus()}else if(d.add)d.add.split(' ').forEach(i=>save(i,{on:true}));
+ else{filter='all';$('find').value='';show();$(d.go).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'})}});
+const flat=s=>s.replace(/\s+/g,' ').trim();
+function text(){const L=['PICKS v1 · '+D.file,''];for(const r of R){const s=S[r.id]||{};if(s.on||s.note){L.push(`[${s.on?'x':' '}] ${r.id} · ${r.t}`);if(s.note)L.push('    note: '+flat(s.note))}}
+ for(const q of Q){const a=ans(q),n=(S['q-'+q.id]||{}).note;L.push(`Q ${q.id} = ${a} · ${q.o.find(o=>o[0]===a)[1]}`);if(n)L.push('    note: '+flat(n))}if(S.all&&S.all.note)L.push('NOTE: '+flat(S.all.note));return L.join('\n')+'\n'}
+$('copy').onclick=async()=>{const t=text();try{await navigator.clipboard.writeText(t);status('Copied. Paste it to Claude.')}catch(e){const o=$('out');o.hidden=false;o.value=t;o.focus();o.select();status('Copy the text below and paste it to Claude.')}};
+$('done').onclick=()=>{save('done',{at:new Date().toISOString(),text:text()})};
+sync();
+(async()=>{
+ const slow=setTimeout(()=>status('Still loading your saved picks. You can start ticking.'),10000);
+ let d=null;try{d=window.claude&&await window.claude.use('db')}catch(e){}
+ const local=()=>{clearTimeout(slow);db=null;try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in o)if(!dirty.has(k))S[k]=o[k]}catch(e){}sync();ready();status('Picks stay on this device. Use Copy picks to send them.')};
+ if(!d)return local();db=d;let first=true;
+ db.collection('picks').onSnapshot(s=>{clearTimeout(slow);for(const x of s.docs)if(!dirty.has(x.id)&&!busy.has(x.id))S[x.id]=Object.assign({},x.data());sync();if(first){first=false;status('Your picks save by themselves')}ready()},()=>{if(first)local();else status('Lost the connection. Use Copy picks to be safe.')});
+})();
+}
+</script></body></html>

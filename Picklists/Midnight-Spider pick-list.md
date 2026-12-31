@@ -4,193 +4,255 @@ source: Variant Comics — Midnight Spider-Man #3 breakdown (YouTube transcript)
 url: none given (transcript pasted in chat)
 licence: Marvel, all rights reserved · verdict: ideas only, our own words, names and looks
 status: waiting-for-picks
+page: https://claude.ai/artifact/Svz98D7BP9V8NZU6ZwwKVo (db picks/<row id>, picks/q-<question>, picks/all, picks/done)
 created: 2026-12-30
 tags: [inbox, picklist, web, body-horror, mutation, kingdoms]
 ---
 
-# The Brood in the Chest & the Cellar Labs (from Midnight Spider-Man #3): pick-list
+# Midnight Spider pick-list
 
-Ideas from your Midnight Spider-Man #3 breakdown, checked against the released pack (Powers 0.41.37, Kingdoms 0.27.87). Verdict: **ideas and story shapes only**. No Marvel names, people, companies or looks go in; every name below is a working name of ours you can change. Much of the issue is already in the pack: the toxin-driven mutations (`Mutagens`), sleep gas (`Poisons`), knock-out darts (`LeechKit`), webbing levers and doors shut (`WebSeals`), night sight and wall climbing (Hollow mutation). So the rows below only ask for what is new and say what each one builds on. The full list of what we already have is at the bottom. Nothing here is built yet.
+**Pick on the page, not here:** [Midnight Spider picks](https://claude.ai/artifact/Svz98D7BP9V8NZU6ZwwKVo). It works on a phone and saves by itself. This file is the source draft with the same rows and ids.
 
-Tick what you want and add a note under any row. Sizes: S is small, M is one normal pull request, L is several. Answer the three questions first: they decide how the first part is built.
+Ideas from the Midnight Spider-Man #3 breakdown, checked against the pack (Powers 0.41.37, Kingdoms 0.27.87). Ideas only: every name is ours and can change. Nothing here is built yet.
+
+Sizes: S is small, M is a normal pull request, L is several.
 
 ## Questions
 
-### Where does the brood in the chest come from? ^mut-home
-In the issue a lab-made spider grows into its host's chest and changes him. Our nearest pieces: the slow crater spider bite that wakes a clean Web Slinger (`CraterSpider`, `SpiderBite`), each power's corrupted branch (`Fate`), and the six toxin mutations anyone can cross into (`Mutagens`).
-- (*) **A seventh mutation, "brood", on Mutagens** ^lean-brood
-  Anyone can get it, Web Slinger or not: drink or be dosed with lab-made spider venom and the body crosses into brood mutation in three steps, like the six we have. It shows on the body (`MutationLooks`), with no screen text, and fades back the same way. Works without Web.
-- ( ) **Web Slinger's corrupted path** ^web-corrupt
-  Only Web Slingers: a lab-tainted crater spider, or corrupting Web through `Fate`, gives the brood in place of a clean bite. Fits the comic best, but only one power gets it.
-- ( ) **Only on people in the world, never on players** ^npc-only
-  Lab victims, bosses and changed townsfolk carry it; players fight it and never get it.
+### Who can end up carrying it? ^mut-home
+We already have six toxin mutations, three steps each, that anyone can cross into (`Mutagens`).
+- (*) **Anyone, as a seventh mutation** ^lean-brood
+  Dosed with the lab's venom, your body changes in three steps, like the six we have. It uses the same toxin load and the same marks on the skin, so most of the groundwork is there.
+- ( ) **Only Web Slingers** ^web-only
+  A tainted crater spider bites you instead of a clean one. One catch: a corrupted Web Slinger already means the symbiote, so this would need its own state beside that.
+- ( ) **Nobody who plays, only people in the world** ^npc-only
+  Lab victims and bosses carry it and you fight them. The rows marked “for players” would drop out.
 
-### How hard is it to keep the brood down? ^mut-control
-Only matters if players can carry it (`ms-parasite`). In the issue the brood keeps pushing mutagen into the host, and leaching it out lets his body pull back to human. Our `Mutagens` already fades a step when the load stays low.
-- (*) **A slow climb: a dose every few days keeps you human** ^rhythm
-  The brood adds a little load on its own each day. A leaching dose every few game days holds you at the first step. Skip it and you slide deeper; once mastered you can step up or down on purpose.
+### What is it bred from? ^mut-source
+This decides where it sits in the lore, and what we call it. “The brood” is only a working name.
+- (*) **The brood queen's eggs** ^queen
+  She already sleeps on her egg in the silk deeps (`BroodQueen`). Somebody is stealing eggs and growing them in people, so the labs need raiders and the deeps matter more.
+- ( ) **The Mad Tinkerer's crater spider** ^crater
+  He fed star iron to a cave spider in a jar, and its bite wakes the web. This is what came of someone copying his notes badly.
+- ( ) **Something new from the labs** ^fresh
+  No tie to either. The freest choice, but it needs its own lore.
+
+### How hard is it to keep down? ^mut-control
+An ordinary toxin load drains in a few minutes. This would be different, because the thing in your chest keeps making more.
+- (*) **A dose every few days** ^rhythm
+  Keep up with it and you stay at the first step. Skip it and you slide deeper. Master it and you choose your step.
 - ( ) **Only when you're pushed** ^flare
-  No upkeep. The brood stays quiet until you're badly hurt or cornered at night, then it surges you to the deepest step for a fight and fades after.
-- ( ) **Strict horror** ^strict
-  Closest to the comic: the load climbs fast, and every time you slide back in it may come back as a different gift (`ms-relapse`). Only a full leaching resets it.
+  No upkeep. It sleeps until you're badly hurt, then takes you to the last step for one fight.
+- ( ) **Proper horror** ^strict
+  It climbs fast and pulls you under often. Closest to the issue, and the most work to live with.
 
-### Who runs the cellar labs? ^syndicate-fit
-Only matters if you tick rows in the second part.
-- (*) **A rich merchant house that buys off a town's guard captain** ^house
-  New villains of our own, inside a kingdom: their coin hides the labs in their cellars, and their contracts bring in the bodies (`Factions`, `Bounties`).
+### Who runs the labs? ^syndicate-fit
+Only matters if you tick something under The cellar labs.
+- (*) **A rich merchant house** ^house
+  New villains inside a kingdom. Their coin buys the guard captain, and their contracts bring in the bodies.
 - ( ) **The Mad Tinkerer's people** ^tinkerer
-  Ties to lore we have: his lab under the Toxic Caves (`TinkererLabs`) and the Bio-built he made. The cellar labs become his outposts in the towns.
-- ( ) **Expelled alchemists in hidden compounds** ^rogues
-  A network outside any crown, from the expelled alchemist's lore (`AlchemistJournal`, `ContractLairs`).
+  He already has a lab under the Toxic Caves (`TinkererLabs`) and made the Bio-built. These would be his outposts in town.
+- ( ) **The underworld we have** ^under
+  The speakeasies and smugglers (`Speakeasy`, `Smuggling`) add a worse trade to the ones they run.
 
-## The Brood in the Chest
+## The picks
 
-### What it is and what it does to you
-- [ ] **The brood: a spider grown into your chest** `L` ^ms-parasite
-  In the issue: a lab-made spider sinks into the host's chest and nerves and pumps three things into him: a mutagen that warps and strengthens, an antitoxin that heals, and a dormant black cell.
-  For us: the carried state itself, placed where `mut-home` says. A lump and dark veins on the chest (`MutationLooks`), more strength each step, and the brood adding toxin load on its own (`Mutagens`, Powers' `Toxicity`). The healing and the black cell are the next two rows.
+### The thing in your chest
+What carrying it does to you.
+
+- [ ] **A spider grown into your chest** `L` ^ms-parasite
+  In the issue: A lab spider sinks into his chest and nerves and pumps three things into him: one that warps and strengthens, one that heals, and black cells nobody understands.
+  We have: Six mutations with three steps, marks on the skin and glowing eyes (`Mutagens`, `MutationLooks`).
+  I'd pick this: Everything else in this part hangs off it.
+  For us: A lump that moves under the skin, dark veins that spread each step, more strength, and a toxin load that rises by itself.
   Notes:
 
-- [ ] **It keeps you alive: wounds close and limbs grow back** `M` ^ms-mend
-  In the issue: the antitoxin knits torn flesh and even pulls the host back to human shape.
-  For us: while carried, cuts close faster and a lost limb slowly grows back (`Wounds`). A slower, lesser cousin of the symbiote's mending (`WebSymbioteMend`), so the symbiote stays the better healer.
+- [ ] **It won't let you die: wounds close, limbs grow back** `M` ^ms-mend
+  In the issue: Its antitoxin knits torn flesh and pulls him back to human shape.
+  We have: The symbiote already regrows limbs and eyes (`WebSymbioteMend`), and so do several bloods and powers.
+  Needs: A spider grown into your chest.
+  For us: The same idea, slower and uglier: pale spider thread instead of black goo. The symbiote stays the better healer.
   Notes:
 
-- [ ] **The black seed: symbiotes are drawn to you** `S` ^ms-black-seed
-  In the issue: the third substance is living black cells nobody understands yet.
-  For us: a dormant seed in the brood. A black symbiote strain near you comes for you as if you were a Web Slinger, and bonds faster. Fits your ruling that the black one "seeks a proper host".
+- [ ] **The black seed: symbiotes want you** `S` ^ms-black-seed
+  In the issue: The third substance is living black cells, left unexplained.
+  We have: The black strain keeps looking for a proper host, and leaves others for a Web Slinger.
+  Needs: A spider grown into your chest.
+  For us: It treats you as a proper host too. Black blobs come for you from further off, and the bond starts higher.
   Notes:
 
 - [ ] **Bright light hurts** `S` ^ms-light-hurts
-  In the issue: the host's eyes split and bright light hurts them.
-  For us: at the second step and deeper, looking at a lit torch, lantern or glowstone up close dazzles you (a white flare at the edges of the screen) and the sun slows you a little. Night sight is already Hollow's (`Darkvision`); this is only the hurt.
+  In the issue: Bright light hurts his splitting eyes.
+  We have: The Hollow mutation sees in the dark and is weak in the sun.
+  Needs: A spider grown into your chest.
+  For us: From the second step, a torch or lantern close to your face washes out your sight. You start wanting the lights off.
   Notes:
 
-- [ ] **Animals panic near you** `S` ^ms-animals-bolt
-  In the issue: the lab animals go wild the moment the host walks in.
-  For us: farm animals and horses near a carrier bolt away, and a horse won't let one ride until mastered.
+- [ ] **Animals can't stand you** `S` ^ms-animals-bolt
+  In the issue: The lab animals go wild the moment he comes near.
+  We have: Herds and pets already bolt from blasts and lightning (`AnimalFright`).
+  Needs: A spider grown into your chest.
+  I'd pick this: Small, and it tells you something is wrong before anything else does.
+  For us: They bolt from you as well. Livestock crowds the far fence, dogs back off growling, and horses won't be mounted.
   Notes:
 
-### The feral form
+### When it takes over
+The last step, and what it costs.
+
 - [ ] **The feral spider form** `L` ^ms-feral-form
-  In the issue: the host swells into a hunched, bone-ridged beast with extra limbs splitting out and a hinged jaw.
-  For us: a new body at the deepest step (built like the curse of the hungry's all-fours body, `HungerPose`, and the symbiote's big body, `WebBehemoth`): runs on all fours, climbs walls fast, tears with its extra limbs. Its own model and moves.
+  In the issue: Cornered, he swells into a hunched, bony beast. Extra limbs split out of him and his jaw comes apart.
+  We have: An all-fours run for the curse of the hungry (`HungerPose`) and a big body for the symbiote (`WebBehemoth`).
+  Needs: A spider grown into your chest.
+  I'd pick this: The big moment of the issue.
+  For us: A body and set of moves of its own: four extra legs, a split jaw, fast on walls and ceilings, tearing instead of punching.
   Notes:
 
-- [ ] **Losing yourself to it: the frenzy** `M` ^ms-frenzy
-  In the issue: the first changes are feral. He doesn't choose them and doesn't fully know what he does.
-  For us: the form takes you over as a takeover you have to fight off, as the red strain's hunts do below bond 30. Mastery ends the frenzy and lets you take the form at will.
+- [ ] **You aren't the one driving** `M` ^ms-frenzy
+  In the issue: The first changes are pure instinct. Later he might learn to choose them.
+  We have: The symbiote's takeovers, which you fight off by struggling (`WebSymbioteBond`).
+  Needs: The feral spider form.
+  I'd pick this: Without this the form is only a power-up.
+  For us: The first few times the form runs you, and goes for whoever is nearest. You struggle for control, and in time it's yours to call.
   Notes:
 
-- [ ] **A trail of blood after a change** `S` ^ms-blood-trail
-  In the issue: bloody footprints lead from the lab window.
-  For us: after the form, you leave blood prints for a minute, which trackers and guards can follow.
+- [ ] **It never comes back quite the same** `M` ^ms-relapse
+  In the issue: Each relapse can change him in a different way.
+  We have: Six mutations' worth of gifts to borrow from (`MutationGifts`).
+  Needs: A spider grown into your chest.
+  For us: Each time you slide under, you get one borrowed gift and its weakness: fireproof but hurt by rain, say. You find out when it happens.
   Notes:
 
-### Bringing it back down
+- [ ] **The black-and-white dream** `M` ^ms-inner-dream
+  In the issue: Drugged asleep, he dreams in black and white of running from a monster in the woods. His hero stops him and says the beast is within him, not behind.
+  We have: Dreams and nightmares that wake a power (`DreamCall`), and acted scenes (`Staging`).
+  Needs: A spider grown into your chest.
+  For us: The first night you carry it, the colour drains out and something chases you through a wood. When you're caught, it has your face.
+  Notes:
+
+### Getting it back down
+Ways to stay yourself.
+
 - [ ] **The leaching dose** `S` ^ms-leach
-  In the issue: a doctor leaches mutagen out of his blood so his body can heal back to human.
-  For us: a dose that drops your toxin load and takes you down a step. Per your ruling that parasite cures go on an existing item ("maybe one of the teas"): a new filling for the leech's kit thorn (`LeechKit`) or a strong brew of a tea we have.
+  In the issue: A doctor draws the mutagen out of his blood, so his body can heal itself.
+  We have: Thorns filled with draughts that you stick in yourself or a friend (`LeechKit`).
+  Needs: A spider grown into your chest.
+  I'd pick this: If players can carry it, they need a way back.
+  For us: One more filling for the thorn. It pulls the load out and drops you a step. No new item, as you ruled for the water parasite's cure.
   Notes:
 
-- [ ] **Relapse: it doesn't come back the same** `M` ^ms-relapse
-  In the issue: the mutagen climbs again, and a relapse doesn't always change him the same way twice.
-  For us: each time you slide back into the brood it can bring one gift from another mutation (a Water, Hollow or Beast gift, `MutationGifts`) for that turn. Untick to keep the brood always the same.
+- [ ] **Friends can put you under** `S` ^ms-calm-sleep
+  In the issue: The doctor shuts himself in and floods the lab with knockout gas, so nobody has to be killed.
+  We have: Sleep draught in a thrown gas bottle (`GasBottle`), and sleep darts (`LeechKit`). A sleeper wakes when hurt.
+  Needs: The feral spider form.
+  I'd pick this: Nearly everything it needs is built.
+  For us: Enough of either brings the feral form down, and you wake up as yourself.
   Notes:
 
-- [ ] **Sleep gas puts the feral form back to sleep** `S` ^ms-calm-sleep
-  In the issue: the doctor floods the lab with knock-out gas to put host and spider down without killing either.
-  For us: the sleep draught gas we have (`Poisons`, `GasBottle`) and the sleep darts (`LeechKit`) also end a frenzy and turn the form back. A way for friends to save you.
-  Notes:
-
-- [ ] **The black-and-white dream: the beast is within** `M` ^ms-inner-dream
-  In the issue: sedated, he dreams in black and white of running from a monster through the woods until his hero stops him: "the beast is not behind you, it is within you".
-  For us: the first time you sleep after crossing into the brood, a short grey dream (`DreamCall`, `Staging`): a chase through dark woods, the one you looked up to stands in the way and says the line, and you wake with spiders spilling off the bed.
-  Notes:
-
-### Around it
 - [ ] **Dark veins from touching it** `S` ^ms-vein-taint
-  In the issue: a woman who was never bitten gets purple veins from handling what was left after an attack.
-  For us: touching a carrier's blood, a lab vat or a dead brood without gloves gives a light taint: dark veins, a little strength, a little toxin load, gone in a day or with the leaching dose.
+  In the issue: A woman who was never bitten gets purple veins from handling what was left after an attack.
+  We have: Toxin load, and poison smeared on a door that doses whoever opens it (`Poisons`).
+  For us: Handle a carrier's blood or a broken vat bare-handed and the veins start on your fingers. A little stronger, a little sick, gone in a day.
   Notes:
 
-- [ ] **Webbing over a light dims it** `S` ^ms-web-lights
-  In the issue: he webs over a light switch so the lights stay off.
-  For us: levers and buttons webbed shut are ours already (`WebSeals`). New: a Web Shot on a torch, lantern or lamp smothers its light until the web frays or is cut.
-  Notes:
+### The cellar labs
+Where it comes from, and who is paying.
 
-## The Cellar Labs
-
-### The labs and what they make
 - [ ] **Hidden labs under the town** `L` ^ms-labs
-  In the issue: the company hides its human trials in labs no one is allowed to see.
-  For us: a new place under the house that `syndicate-fit` picks: cages, vats, jarred spiders, notes. Found through the rows below or by breaking in. Its own look (see `docs/Craft-Guide.md` for places).
+  In the issue: The company grows its monsters in private labs.
+  We have: The Mad Tinkerer's own lab, with six tubes you can smash (`TinkererLabs`), and five kinds of monster lair (`ContractLairs`).
+  I'd pick this: The bosses and the story both need somewhere to happen.
+  For us: A cellar behind a respectable house: cages, a drain in the floor, shelves of ticking jars, and a table with straps.
   Notes:
 
-- [ ] **Jarred spiders that make the mutagen** `M` ^ms-jar-alchemy
-  In the issue: the breakthrough is that spiders and their kin survive poisons that kill people, and turn them into usable mutagen and antitoxin.
-  For us: grows from the crater spider's glass jar (`CraterSpider`): feed a jarred cave spider, scorpion or tarantula a poison and it gives back a strong vial (brood venom, or a leaching dose) that a person couldn't take straight.
+- [ ] **Spiders in jars that brew for you** `M` ^ms-jar-alchemy
+  In the issue: Spiders and their kin survive poisons that kill people, and turn them into something usable.
+  We have: You can jar a cave spider and feed it star iron to make a crater spider (`CraterSpider`).
+  For us: Feed a jarred spider or scorpion a poison and it gives back a stronger vial. Overfeed it and the jar breaks.
   Notes:
 
-- [ ] **The townsperson who went missing is the monster** `S` ^ms-turned-kin
-  In the issue: the lab's human trials are people taken off the street.
-  For us: the "monster that was a person" contract we have (`Contracts`, N4), now also from the labs: a missing neighbour is one of the bosses below, and you can bring them home or put them down.
+- [ ] **The monster is somebody's brother** `S` ^ms-turned-kin
+  In the issue: The labs try the mutagen on people first.
+  We have: Contracts where the monster was once a person (`Contracts`).
+  Needs: Hidden labs under the town.
+  I'd pick this: Gives the fights a reason to go gently.
+  For us: A family in town asks after someone who signed up for easy coin. He's down there. Leach him and bring him home, or end it.
   Notes:
 
-### Lab bosses (working names)
-- [ ] **The Broodcloak: a man buried in spiders** `M` ^ms-boss-brood
-  In the issue: a guard bolted open and covered in mutated spiders becomes a huge spider-man.
-  For us: a boss whose body is a moving swarm of spiders over a man. Hit him and the swarm breaks off into small spiders that come back to him.
+### What they keep down there
+Four fights. All names are ours and can change.
+
+- [ ] **The Broodcloak** `M` ^ms-boss-brood
+  In the issue: They open up a guard who somehow survives it, and pour mutant spiders into him.
+  We have: Tarantulas that climb and flick stinging hairs (`Tarantula`), and the brood queen.
+  Needs: Hidden labs under the town.
+  I'd pick this: The strangest of the lot, and nothing we have fights like it.
+  For us: A man wearing a coat of live spiders. Hit him and they scatter, then crawl back. Burn the ones on the floor or he keeps mending.
   Notes:
 
-- [ ] **The Plated Stinger: an armoured brute with a tail** `M` ^ms-boss-stinger
-  In the issue: scorpions are used as carriers too.
-  For us: a heavy boss in grown plate with a stinging tail that holds you fast (the stiffening venom we have, `Poisons`). Kept apart from our Nether scorpion mob (`Scorpion`).
+- [ ] **The Plated Stinger** `M` ^ms-boss-stinger
+  In the issue: Scorpions are one of the carriers they use.
+  We have: A Nether scorpion that carries its young (`Scorpion`), and a venom that holds you fast (`HeldFast`).
+  Needs: Hidden labs under the town.
+  For us: A slow brute grown over with plate. The tail pins you in place, and the plates have to come off before a blade does much.
   Notes:
 
-- [ ] **The Longback: a many-legged stalker** `M` ^ms-boss-longback
-  In the issue: centipedes are the third kind of carrier.
-  For us: a long, low boss that runs on walls and ceilings and drops on you. We have no centipede mob, so its body is all new.
+- [ ] **The Longback** `M` ^ms-boss-longback
+  In the issue: Centipedes are another.
+  We have: The cave centipede from Alex's Mobs. An animal, not a boss.
+  Needs: Hidden labs under the town.
+  For us: Too many arms, and it lives on the ceiling. You hear it before you see it. Cut it and the back half keeps coming.
   Notes:
 
-- [ ] **The frail master and his four linked helpers** `M` ^ms-four-hands
-  In the issue: the scientist's own limbs are withered, so four controlled helpers move as one as his four arms.
-  For us: a weak tinkerer behind a ward who never fights himself while four helpers fight in step (saw, shock rod, needle, shield). Break the thing that links them, or drop all four, and he is helpless.
+- [ ] **The frail master and his four hands** `M` ^ms-four-hands
+  In the issue: The scientist's own limbs are withered, so four controlled helpers move together as his arms.
+  We have: Arms on a harness, from the Octo Core. Nothing that makes four people fight as one.
+  Needs: Hidden labs under the town.
+  For us: He never touches you. Four people move in perfect step round him with saw, needle, shock rod and shield. Break what links them and they stop, and he's just an old man.
   Notes:
 
 ### Bought law
-- [ ] **Contracts that buy your body** `M` ^ms-body-contracts
-  In the issue: agents wave a contract that makes a recruit's home, body and blood company property.
-  For us: the house offers poor townsfolk (and players) easy coin for a signature. Sign and masked collectors come for you later; refuse and you're watched.
+The town above the lab.
+
+- [ ] **Read before you sign** `M` ^ms-body-contracts
+  In the issue: Agents wave a contract that makes a recruit's home, body and blood company property.
+  We have: People who lie about prices and leads (`Liars`).
+  I'd pick this: A trap that players walk into by themselves.
+  For us: Good coin for a signature, with the catch in the small print. Sign, and weeks later masked collectors come for what they own.
   Notes:
 
 - [ ] **The bought guard captain** `M` ^ms-bought-captain
-  In the issue: a police captain on the company's payroll orders an honest officer to drop the case.
-  For us: in that town the guard captain waves patrols away from the house and ignores your reports (`Factions`, `JailQuests`). Proof or a bribe of your own can turn him.
+  In the issue: A police captain on the payroll tells an honest officer to stand down.
+  We have: Guards you can bribe yourself. None who have already been bought by someone else.
+  For us: Patrols never go down one street, and your reports go nowhere. Prove it to the ruler, or outbid them.
   Notes:
 
-- [ ] **The honest constable who hires you quietly** `M` ^ms-honest-constable
-  In the issue: the officer keeps investigating off the books.
-  For us: a guard who won't take the coin meets you away from the barracks and pays you to find the labs (`Bounties`). The way into this part's story.
+- [ ] **The constable who asks you quietly** `M` ^ms-honest-constable
+  In the issue: She keeps digging anyway, off the books.
+  We have: Bounties, board work and jail break-outs (`Bounties`, `JailQuests`).
+  I'd pick this: The natural way into the whole story.
+  For us: A guard finds you after dark, away from the barracks. No notice on the board, and no help if it goes wrong.
   Notes:
 
-## The Treacherous Banquet (the issue's side story)
+### Two on their own
+These don't depend on anything above.
 
-### Court intrigue
-- [ ] **Spotting the ambush by how the retinue walks** `M` ^ms-retinue-tell
-  In the issue: an overlord's visit is announced at short notice; the lord's guard sees from the ridge that the soldiers march sloppy and swaggering, so they're no honour guard but a trap.
-  For us: an overlord's retinue arrives unannounced at a friendly hall. Reading their swagger as they come in (`Wariness`) warns you before they strike (`Staging`, `Council`).
+- [ ] **Web over a light** `S` ^ms-web-lights
+  In the issue: He webs over the wall switch so nobody can turn the lights on.
+  We have: Webs that stick doors, chests, levers and buttons (`WebSeals`). Snuffed lights that guards notice and relight (`LightsOut`).
+  I'd pick this: A small job, and useful to every Web Slinger.
+  For us: A Web Shot puts out a torch or lantern from across the room. The guard has to cut the web off before he can relight it.
   Notes:
 
-- [ ] **Guest law: no drawn steel in the hall** `M` ^ms-guest-law
-  In the issue: the lord insists on greeting his guests unarmed, and his guard has to protect the lord's child without a weapon.
-  For us: under a lord's roof at a feast, drawing a weapon first is a crime against the house (`Wardens`). You guard the heir with fists and wits until the guests make their move, and then steel is fair.
+- [ ] **The guests who march badly** `L` ^ms-feast-trap
+  In the issue: In the side story, a lord greets a surprise royal visit unarmed. His guard notices the escort march like thugs, and has to protect the child without a weapon.
+  We have: Acted scenes (`Staging`), hired killers in disguise (`Assassins`), and rulers who travel (`Council`).
+  For us: You're a guest at a lord's table with your weapons left at the door. Spot what's wrong with the escort before the meal ends, then keep the heir alive with whatever is on the table.
   Notes:
 
 ## Already ours, so not listed
 
-The slow crater spider bite with fever, heartbeat, wall-sticking and danger sense (`CraterSpider`, `SpiderBite`). Six toxin mutations, three steps each, that show on the body and fade back (`Mutagens`, `MutationGifts`, `MutationLooks`), with night sight and wall climbing in Hollow. Toxin load and tolerance (`Toxicity`, `Leans`). Sleep draught, stiffening venom and their gas bottles (`Poisons`, `GasBottle`), and the knock-out thorns and sleep darts (`LeechKit`). Levers, buttons, doors and chests webbed shut (`WebSeals`). Spider venom left on the left-for-dead (`Afflictions`). Awakening and ancestral dreams (`DreamCall`, `AncestralDream`). Takeovers, the big body, limb and eye mending, and the black and red strains (`WebSymbiote`, `WebSymbioteBond`, `WebSymbioteMend`, `WebBehemoth`). Alchemical corruption and purifying draughts (`Corruption`, `FluxCorruption`, `PurifyingDraughtItem`, `Cures`). The Mad Tinkerer's lab (`TinkererLabs`). Tarantulas and Nether scorpions (`Tarantula`, `Scorpion`). Reading body language (`Wariness`), "the monster that was a person" (`Contracts`, `ContractLairs`), dismemberment (`Dismember`, `Wounds`), and the cutscene engine (`Staging`, `TaleCutscenes`).
+**Six toxin mutations:** Beast, water, hollow, necrotic, infernal and spirit, three steps each. They fade when the load drops. **A slow spider bite:** Fever, your heart pounding, sticking to walls and hearing danger, then the web wakes. **Blood that stays:** Trails, bloody footprints, and hunters who follow them. **Knockout gas and darts:** Sleep draught in a thrown bottle, and a blowgun. **Webbed doors and levers:** A Web Shot sticks doors, gates, chests, levers and buttons. **Losing control:** Symbiote takeovers you have to struggle out of. **Losing limbs, and getting them back:** With peg legs and iron arms in between. **The monster that was a person:** Contracts that end in a choice.
 
 ## Left out of this list
 
-Marvel names, people, companies and places (Midnight Spider-Man, Peter Parker, Kurt Connors/Lizard, Felicia Hardy, Misty Knight, Oscorp/Norman Osborn, Octavius, Mac Gargan/Scorpion, Anton Rodriguez/Tarantula, Max Dillon/Electro, Uncle Ben, Empire State University, Fugitive Peerless/Oishi/Lord Noro): ideas only, under our own names, looks and lore. The red sparks before a change (a look from the comic; the brood's own tell can be picked when it's built). The video's comic giveaways, its Pokémon card sponsor segment, and its comparisons to DC's Absolute Universe.
+Every Marvel name, person, company and look. The red sparks before he changes. The video's giveaways, sponsor and DC comparisons.
