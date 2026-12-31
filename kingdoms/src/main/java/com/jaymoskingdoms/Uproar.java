@@ -88,7 +88,7 @@ public final class Uproar {
 	}
 
 	/** A block was broken at {@code at} by {@code source} (or by nobody we know of). */
-	static void broken(ServerLevel level, Vec3 at, @Nullable Entity source) {
+	public static void broken(ServerLevel level, Vec3 at, @Nullable Entity source) {
 		if (source instanceof Enemy && !"minecraft:enderman".equals(BuiltInRegistries.ENTITY_TYPE.getKey(source.getType()).toString())) {
 			loud(level, at, CRASH, source);
 			return;

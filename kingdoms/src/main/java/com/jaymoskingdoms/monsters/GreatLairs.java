@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.monsters;
 
 import com.jaymoskingdoms.Factions;
-import com.jaymoskingdoms.GreatNecromancer;
+import com.jaymoskingdoms.night.undead.GreatNecromancer;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;

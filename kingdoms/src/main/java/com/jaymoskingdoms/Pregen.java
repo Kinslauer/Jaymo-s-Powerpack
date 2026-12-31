@@ -18,7 +18,7 @@ import org.jspecify.annotations.Nullable;
  * so a pre-generation still under way counts only what it has made so far (its regions go out from the centre). Without a
  * task for a world (no Chunky, or none run there), nothing is known and {@link #inside} says yes everywhere.
  */
-final class Pregen {
+public final class Pregen {
 	/** Kept this far inside the made land's edge (blocks): a player's view (the Deck's 8 chunks) shouldn't reach past it. */
 	static final int MARGIN = 128;
 	/** The task is read again after this long (ms), as a running pre-generation grows. */
@@ -52,7 +52,7 @@ final class Pregen {
 	}
 
 	/** Whether {@code pos} is in {@code level}'s made land (true when none is known). */
-	static boolean inside(ServerLevel level, BlockPos pos) {
+	public static boolean inside(ServerLevel level, BlockPos pos) {
 		Area area = of(level);
 		return area == null || area.inside(pos.getX(), pos.getZ());
 	}

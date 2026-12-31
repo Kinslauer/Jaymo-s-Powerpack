@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin.nightgifts;
 
-import com.jaymoskingdoms.VampireTells;
+import com.jaymoskingdoms.night.vampires.VampireTells;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;

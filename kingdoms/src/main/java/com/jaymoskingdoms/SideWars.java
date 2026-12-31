@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.undead.HollowCaptains;
+import com.jaymoskingdoms.night.undead.Unlit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;

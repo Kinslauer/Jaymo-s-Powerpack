@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.undead.Unlit;
+import com.jaymoskingdoms.night.vampires.Servants;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -176,7 +178,7 @@ public final class Comrades {
 	}
 
 	/** {@code m} lets go of whoever it was on. */
-	static void stand(Mob m) {
+	public static void stand(Mob m) {
 		m.setTarget(null);
 		if (m.getBrain().hasMemoryValue(MemoryModuleType.ATTACK_TARGET)) {
 			m.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);

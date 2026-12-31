@@ -18,7 +18,7 @@ import net.minecraft.world.entity.LivingEntity;
  */
 public final class Menus {
 	/** How far the player may step off from the one they are talking to. */
-	static final double REACH = 8.0;
+	public static final double REACH = 8.0;
 
 	private record Open(int speaker, List<Consumer<ServerPlayer>> actions) {
 	}
@@ -53,7 +53,7 @@ public final class Menus {
 	 * {@link #ask}, said over several lines: {@code words}, then each of {@code more}, clicked through in the talk box with no
 	 * "Go on." between them; the choices come up after the last (Andy, 2026-12-08).
 	 */
-	static void ask(ServerPlayer player, LivingEntity speaker, Component title, Component words, List<Component> more,
+	public static void ask(ServerPlayer player, LivingEntity speaker, Component title, Component words, List<Component> more,
 		List<Choice> choices) {
 		if (!ServerPlayNetworking.canSend(player, TalkNet.Ask.TYPE)) {
 			return;
@@ -100,7 +100,7 @@ public final class Menus {
 	}
 
 	/** Whether {@code player} has a menu open, unanswered (so a new one isn't put over it unasked). */
-	static boolean asking(ServerPlayer player) {
+	public static boolean asking(ServerPlayer player) {
 		return OPEN.containsKey(player.getUUID());
 	}
 

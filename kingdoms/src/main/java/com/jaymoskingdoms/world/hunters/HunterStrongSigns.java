@@ -10,7 +10,7 @@ import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.HeldFast;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Saves;
-import com.jaymoskingdoms.Thralls;
+import com.jaymoskingdoms.night.undead.Thralls;
 import com.jaymoskingdoms.Worker;
 import com.jaymoskingdoms.bosses.BossBars;
 import io.netty.buffer.ByteBuf;

@@ -157,7 +157,7 @@ public final class SilverSear {
 		if (body.is(BANE) || kind(body, SILVER_KINDS)) {
 			return true;
 		}
-		return Boolean.TRUE.equals(KingdomsCompat.call("Vampires", "isVampire", new Class<?>[] {Entity.class}, Boolean.FALSE, body))
-			&& !Boolean.TRUE.equals(KingdomsCompat.call("VampirePlayers", "dhampir", new Class<?>[] {Entity.class}, Boolean.FALSE, body));
+		return Boolean.TRUE.equals(KingdomsCompat.call("night.vampires.Vampires", "isVampire", new Class<?>[] {Entity.class}, Boolean.FALSE, body))
+			&& !Boolean.TRUE.equals(KingdomsCompat.call("night.vampires.VampirePlayers", "dhampir", new Class<?>[] {Entity.class}, Boolean.FALSE, body));
 	}
 }

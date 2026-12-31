@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.undead.RisenBodies;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.Set;

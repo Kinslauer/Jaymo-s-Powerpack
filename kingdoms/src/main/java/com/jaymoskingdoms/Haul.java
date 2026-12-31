@@ -21,7 +21,7 @@ import org.jspecify.annotations.Nullable;
  * follows the ground up and down a block at a time, steers round what stops it, and is lifted over what it can't get
  * round after {@link #STUCK_TICKS}. Never saved: an engine in the field goes when its land unloads.
  */
-final class Haul {
+public final class Haul {
 	/** How fast it's pushed (blocks per tick), and how fast it turns to its heading (degrees per tick). */
 	static final double SPEED = 0.13;
 	static final float TURN = 5.0F;
@@ -37,15 +37,15 @@ final class Haul {
 	static final double LIFT_AHEAD = 3.0, LIFT_HEIGHT = 6.0;
 
 	/** The soldiers who push it and work it; the first works it. */
-	final List<UUID> crew = new ArrayList<>();
+	public final List<UUID> crew = new ArrayList<>();
 	/** Where it's being pushed to, or null when it's set down. */
-	@Nullable Vec3 to;
+	@Nullable public Vec3 to;
 	/** (am-sieges) A lull in the siege: nobody works it. */
 	boolean quiet;
 	private int stuck;
 
 	/** Its crew still alive and in the world. */
-	List<PathfinderMob> crew(ServerLevel level) {
+	public List<PathfinderMob> crew(ServerLevel level) {
 		List<PathfinderMob> out = new ArrayList<>();
 		for (UUID id : this.crew) {
 			if (level.getEntity(id) instanceof PathfinderMob m && m.isAlive() && !Downed.isDowned(m)) {

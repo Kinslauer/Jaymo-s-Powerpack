@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.undead.Unlit;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -108,7 +109,7 @@ public final class Introductions {
 	public static final String ANSWER = "jaymoskingdoms_name";
 
 	/** On a player: the villagers and players whose names they know. Saved, kept through death, synced to them alone. */
-	static final AttachmentType<Set<UUID>> KNOWN = AttachmentRegistry.create(JaymosKingdoms.id("known_names"),
+	public static final AttachmentType<Set<UUID>> KNOWN = AttachmentRegistry.create(JaymosKingdoms.id("known_names"),
 		builder -> builder.persistent(UUIDUtil.CODEC_SET).copyOnDeath()
 			.syncWith(ByteBufCodecs.collection(HashSet::new, UUIDUtil.STREAM_CODEC), AttachmentSyncPredicate.targetOnly()));
 
@@ -325,7 +326,7 @@ public final class Introductions {
 	}
 
 	/** (0.7.473) {@code player} now knows the name of whoever has the id {@code id} (a dead player whose face they've seen). */
-	static boolean learn(ServerPlayer player, UUID id) {
+	public static boolean learn(ServerPlayer player, UUID id) {
 		Set<UUID> known = player.getAttached(KNOWN);
 		if (known != null && known.contains(id)) {
 			return false;

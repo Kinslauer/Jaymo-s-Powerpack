@@ -30,12 +30,12 @@ public final class Pace {
 	/** Walking slowly slows you by this share of your speed. */
 	static final double SLOWED = -0.35;
 	/** The share of the noise you make; of the distance a watcher sees you from; what it adds to noticing. */
-	static final double NOISE = 0.6, SIGHT = 0.8;
+	public static final double NOISE = 0.6, SIGHT = 0.8;
 	static final float NOTICING = 0.08F;
 	/** A horse riding harder than this (blocks a tick) is riding hard. */
 	static final double HARD_RIDE = Notice.HARD_RIDE;
 	/** How loud riding hard is (blocks), as sprinting is. */
-	static final double HOOVES = 14.0;
+	public static final double HOOVES = 14.0;
 	/** The speed modifier's name. */
 	static final String MODIFIER = "slow_pace";
 

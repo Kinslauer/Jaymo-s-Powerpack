@@ -2,6 +2,8 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.money.Money;
 import com.jaymoskingdoms.money.PurseContents;
+import com.jaymoskingdoms.night.vampires.VampirePlayers;
+import com.jaymoskingdoms.night.werewolves.MoonCurse;
 import com.jaymoskingdoms.remnants.Monoliths;
 import com.jaymoskingdoms.whaling.Whaling;
 import com.jaymoskingdoms.world.hunters.HunterLodges;
@@ -3412,7 +3414,7 @@ public final class LifeStory {
 	 * land, sea, lakes, rivers; not yet the trees, carvers or buildings), dry when its topmost block holds no water or lava.
 	 * Off the Overworld (or if the generator can't say) it's taken as dry, as every column was before.
 	 */
-	static boolean foreseenDry(ServerLevel level, int x, int z) {
+	public static boolean foreseenDry(ServerLevel level, int x, int z) {
 		if (level.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
 			return true;
 		}
@@ -3528,7 +3530,7 @@ public final class LifeStory {
 	 * 2026-11-13 10:12, a road being set out on). It's noted instead, to be made in the background before the next try.
 	 * Outside a start try (camps, captors, shelters, a harbour's shore) one is still made now while {@code made[0]} lasts.
 	 */
-	static boolean reach(ServerLevel level, int x, int z, int[] made) {
+	public static boolean reach(ServerLevel level, int x, int z, int[] made) {
 		if (level.getChunkSource().getChunkNow(x >> 4, z >> 4) != null) {
 			return true;
 		}

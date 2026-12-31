@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.bosses;
 
 import com.jaymoskingdoms.Fx;
-import com.jaymoskingdoms.GreatNecromancer;
+import com.jaymoskingdoms.night.undead.GreatNecromancer;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.PatronChampion;
 import com.jaymoskingdoms.Senses;

@@ -109,7 +109,7 @@ public final class FoeThemes {
 		if (com.jaymoskingdoms.OutlawLords.is(entity)) {
 			return "outlaw";
 		}
-		if (entity instanceof com.jaymoskingdoms.GreatNecromancer) {
+		if (entity instanceof com.jaymoskingdoms.night.undead.GreatNecromancer) {
 			return "necromancer";
 		}
 		if (com.jaymoskingdoms.nether.FortressKnight.is(entity)) {
@@ -124,7 +124,7 @@ public final class FoeThemes {
 		if (com.jaymoskingdoms.Rulers.is(entity) || entity instanceof com.jaymoskingdoms.Folk folk && folk.leader()) {
 			return "kingdom_ruler";
 		}
-		if (com.jaymoskingdoms.ZombieHordes.captain(entity)) {
+		if (com.jaymoskingdoms.night.undead.ZombieHordes.captain(entity)) {
 			return "grave_captain";
 		}
 		if (com.jaymoskingdoms.QuestFoes.champion(entity)) {
@@ -133,7 +133,7 @@ public final class FoeThemes {
 		if (com.jaymoskingdoms.Bounties.barred(entity)) {
 			return "outlaw";
 		}
-		if (entity instanceof com.jaymoskingdoms.SkeletonLord) {
+		if (entity instanceof com.jaymoskingdoms.night.undead.SkeletonLord) {
 			return "skeleton_lord";
 		}
 		if (com.jaymoskingdoms.spirits.GrueTrial.boss(entity)) {
