@@ -2,6 +2,9 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
 import com.jaymoskingdoms.night.undead.Reaper;
+import com.jaymoskingdoms.player.faith.Patron;
+import com.jaymoskingdoms.player.faith.Patrons;
+import com.jaymoskingdoms.player.faith.VowBook;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
@@ -52,7 +55,7 @@ public final class Warlocks {
 	static final int SLOTS = 1;
 	static final float POWER = 1.5F;
 	/** Casts between debts, the casts allowed while one is open, the days it is due in. */
-	static final int CAST_PER_DEBT = 5, GRACE_CASTS = 3, DEBT_DAYS = 3;
+	public static final int CAST_PER_DEBT = 5, GRACE_CASTS = 3, DEBT_DAYS = 3;
 	/** What each debt takes: health, silver, favour. */
 	static final float BLOOD = 6.0F;
 	static final int COIN_SILVER = 6, FAVOUR_COST = 10;
@@ -66,7 +69,7 @@ public final class Warlocks {
 	static final String[] REAPER_KINDS = {"blood", "death"};
 
 	/** Casts since the last debt (or the open one's), the open debt's kind ("" for none) and the day it is due. */
-	record Pact(int casts, String kind, long due, boolean reneged) {
+	public record Pact(int casts, String kind, long due, boolean reneged) {
 		static final Pact NONE = new Pact(0, "", -1L);
 		static final Codec<Pact> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.INT.optionalFieldOf("casts", 0).forGetter(Pact::casts),
@@ -80,7 +83,7 @@ public final class Warlocks {
 			this(casts, kind, due, false);
 		}
 
-		boolean owing() {
+		public boolean owing() {
 			return !kind.isEmpty();
 		}
 	}
@@ -153,7 +156,7 @@ public final class Warlocks {
 		VowBook.unmake(player);
 	}
 
-	static Pact pact(ServerPlayer player) {
+	public static Pact pact(ServerPlayer player) {
 		return player.getAttachedOrElse(PACT, Pact.NONE);
 	}
 
@@ -308,7 +311,7 @@ public final class Warlocks {
 	 * A prayer at any shrine: at midnight, an errand owed is paid, the demon taking its due through the stone. Called from
 	 * {@link Shrine}. True if it was.
 	 */
-	static boolean prayed(ServerPlayer player, BlockPos pos) {
+	public static boolean prayed(ServerPlayer player, BlockPos pos) {
 		if (!despised(player)) {
 			return false;
 		}
@@ -358,7 +361,7 @@ public final class Warlocks {
 	}
 
 	/** The demon collects: the slots spent, a curse on the body (also when a pact's term is broken on purpose, {@link Vows}). */
-	static void collect(ServerPlayer player) {
+	public static void collect(ServerPlayer player) {
 		player.setAttached(PACT, Pact.NONE);
 		Rests.spend(player, Rests.PACT, slots(player), slots(player));
 		player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, CURSE_TICKS, 0));

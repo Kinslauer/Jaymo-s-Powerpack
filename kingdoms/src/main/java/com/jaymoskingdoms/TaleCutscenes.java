@@ -27,7 +27,7 @@ import net.minecraft.world.phys.Vec3;
  * wherever the player stands. It waits a little for the tale's people it casts to be set out, before a stand-in plays them;
  * and never begins while a place's entrance film is on.
  */
-final class TaleCutscenes {
+public final class TaleCutscenes {
 	/** How near the place it begins (blocks), if the step doesn't say; how near another of the party must be to be in it. */
 	static final int NEAR = 8;
 	static final double TOGETHER = 32.0;
@@ -39,7 +39,7 @@ final class TaleCutscenes {
 	/** What's kept on the run while the step's open: seconds it's been open, and seconds it's waited on its people. */
 	private static final String OPEN = "cut_open", WAITED = "cut_waited";
 	/** Where a scene is played and which way it faces. */
-	record Stage(Vec3 middle, float yaw) {
+	public record Stage(Vec3 middle, float yaw) {
 	}
 
 	/**
@@ -47,7 +47,7 @@ final class TaleCutscenes {
 	 * {@code at} to {@code "toward"}, or along {@code "toward": [from, to]} (two of the tale's places: a stage away from the
 	 * line they make still faces as the build does), or else from the player. Null while they're further than {@code "near"}.
 	 */
-	static @org.jspecify.annotations.Nullable Stage stage(ServerLevel level, ServerPlayer player, Tales.Run run, Tale tale, JsonObject step) {
+	public static @org.jspecify.annotations.Nullable Stage stage(ServerLevel level, ServerPlayer player, Tales.Run run, Tale tale, JsonObject step) {
 		String at = Tale.pickString(step, "at", Tales.facts(player, run), "");
 		Vec3 ahead = Vec3.directionFromRotation(0.0F, player.getYRot()), middle = player.position().add(ahead.scale(2.0));
 		float yaw = player.getYRot();

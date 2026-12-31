@@ -89,7 +89,7 @@ public final class FoeThemes {
 		if (entity instanceof com.jaymoskingdoms.oldage.OldRuler ruler) {
 			return ruler.awake() ? ruler.people().theme() : null;
 		}
-		if (entity instanceof com.jaymoskingdoms.PatronChampion champion) {
+		if (entity instanceof com.jaymoskingdoms.player.faith.PatronChampion champion) {
 			return champion.decoy() || champion.dormant() ? null : "champion_" + champion.patron().key;
 		}
 		// every other boss with a bar, each its own
@@ -142,7 +142,7 @@ public final class FoeThemes {
 		if (entity instanceof LivingEntity living && com.jaymoskingdoms.Pirates.isCoveCaptain(living)) {
 			return "pirate_captain";
 		}
-		if (entity.entityTags().contains(com.jaymoskingdoms.DeckOfFates.KNIGHT_TAG)) {
+		if (entity.entityTags().contains(com.jaymoskingdoms.player.gear.DeckOfFates.KNIGHT_TAG)) {
 			return "death_knight";
 		}
 		if (entity instanceof com.jaymoskingdoms.inhabitants.RaidKing) {

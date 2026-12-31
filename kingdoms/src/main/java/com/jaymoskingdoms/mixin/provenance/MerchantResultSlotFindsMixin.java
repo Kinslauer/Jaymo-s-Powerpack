@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin.provenance;
 
-import com.jaymoskingdoms.Provenance;
+import com.jaymoskingdoms.player.gear.Provenance;
 import com.jaymoskingdoms.money.Money;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;

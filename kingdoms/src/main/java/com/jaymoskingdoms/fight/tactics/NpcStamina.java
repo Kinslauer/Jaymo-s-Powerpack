@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.fight.tactics;
 
 import com.jaymoskingdoms.Captives;
-import com.jaymoskingdoms.CordonFolk;
+import com.jaymoskingdoms.player.faith.CordonFolk;
 import com.jaymoskingdoms.CrimeWord;
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.Emergencies;

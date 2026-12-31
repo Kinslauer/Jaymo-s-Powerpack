@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.monsters;
 
-import com.jaymoskingdoms.Crude;
+import com.jaymoskingdoms.player.gear.Crude;
 import com.jaymoskingdoms.FantasyArmorCompat;
 import com.jaymoskingdoms.ImmersiveArmorsCompat;
 import com.jaymoskingdoms.JaymosKingdoms;

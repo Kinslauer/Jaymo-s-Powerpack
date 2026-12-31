@@ -1,5 +1,8 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.faith.Faiths;
+import com.jaymoskingdoms.player.faith.Patrons;
+import com.jaymoskingdoms.player.faith.Shrine;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -101,7 +104,7 @@ public final class Healing {
 	// ---- the treatment ----------------------------------------------------------------------------------------------
 
 	/** Whether {@code body} has anything a healer could treat: a break, a cut, festering, or lost health. */
-	static boolean needsTreatment(LivingEntity body) {
+	public static boolean needsTreatment(LivingEntity body) {
 		return PowersCompat.injuries(body).any() || body.getHealth() < body.getMaxHealth() - 0.01F || PowersCompat.afflicted(body);
 	}
 

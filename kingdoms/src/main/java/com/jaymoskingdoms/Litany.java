@@ -4,6 +4,9 @@ import com.jaymoskingdoms.Classes.PlayerClass;
 import com.jaymoskingdoms.fight.combat.Fear;
 import com.jaymoskingdoms.fight.combat.HeldFast;
 import com.jaymoskingdoms.night.vampires.Accusations;
+import com.jaymoskingdoms.player.faith.Clerics;
+import com.jaymoskingdoms.player.faith.Patron;
+import com.jaymoskingdoms.player.faith.Patrons;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -108,12 +111,12 @@ public final class Litany {
 	}
 
 	/** Devout: the turnings it adds. */
-	static int devout(Player player) {
+	public static int devout(Player player) {
 		return Classes.is(player, PlayerClass.CLERIC) ? Math.round(ClassTrees.power(player, DEVOUT)) : 0;
 	}
 
 	/** Destroy Undead: how many times as strong the dead the symbol unmakes may be. */
-	static float destroy(Player player) {
+	public static float destroy(Player player) {
 		return has(player, DESTROY_KEY) ? DESTROY : 1.0F;
 	}
 
@@ -130,12 +133,12 @@ public final class Litany {
 	// ---- the key --------------------------------------------------------------------------------------------------------------
 
 	/** Sneak and the key with the symbol: Sanctify. */
-	static void sanctify(ServerPlayer cleric) {
+	public static void sanctify(ServerPlayer cleric) {
 		sanctify(cleric, false);
 	}
 
 	/** Sanctify; from the medallion board ({@code board}) it is known without the tree's perk. */
-	static void sanctify(ServerPlayer cleric, boolean board) {
+	public static void sanctify(ServerPlayer cleric, boolean board) {
 		if (!board && !ClassTrees.check(cleric, SANCTIFY)) {
 			return;
 		}
@@ -154,7 +157,7 @@ public final class Litany {
 	}
 
 	/** The key with the symbol, looking at a body: Last Rites. False when there's no body before them. */
-	static boolean rites(ServerPlayer cleric) {
+	public static boolean rites(ServerPlayer cleric) {
 		if (!has(cleric, RITES) || !KitchenCompat.corpsesExist()) {
 			return false;
 		}
@@ -210,12 +213,12 @@ public final class Litany {
 	// ---- the symbol -----------------------------------------------------------------------------------------------------------
 
 	/** A raising begins: the great dead it has struck are forgotten. */
-	static void raised(ServerPlayer cleric) {
+	public static void raised(ServerPlayer cleric) {
 		DESTROYED.remove(cleric.getUUID());
 	}
 
 	/** Destroy Undead: a great one in the symbol's cone takes a heavy blow, once a raising. */
-	static void great(ServerPlayer cleric, ServerLevel level, Mob mob) {
+	public static void great(ServerPlayer cleric, ServerLevel level, Mob mob) {
 		if (!has(cleric, DESTROY_KEY) || !DESTROYED.computeIfAbsent(cleric.getUUID(), k -> new HashSet<>()).add(mob.getId())) {
 			return;
 		}
@@ -226,7 +229,7 @@ public final class Litany {
 	// ---- the blessing's gifts ---------------------------------------------------------------------------------------------------
 
 	/** Patron's Gift on one of the band blessed: what each patron gives with it. */
-	static void blessed(ServerPlayer cleric, LivingEntity who, int ticks) {
+	public static void blessed(ServerPlayer cleric, LivingEntity who, int ticks) {
 		if (!has(cleric, PATRON)) {
 			return;
 		}

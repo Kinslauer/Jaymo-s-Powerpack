@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.night.vampires;
 
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.SentientBlades;
+import com.jaymoskingdoms.player.gear.SentientBlades;
 import com.jaymoskingdoms.monsters.Werewolf;
 import com.jaymoskingdoms.night.werewolves.FeralCurse;
 import com.jaymoskingdoms.night.werewolves.Lycans;

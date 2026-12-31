@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.faith.Temples;
 import com.jaymoskingdoms.world.woodland.ChoppedLog;
 import com.jaymoskingdoms.world.woodland.FallingTree;
 import com.jaymoskingdoms.world.woodland.Felling;

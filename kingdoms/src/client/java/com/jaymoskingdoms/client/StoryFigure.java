@@ -447,7 +447,7 @@ public final class StoryFigure {
 		for (int i = 0; i < slots.length; i++) {
 			was[i] = target.getItemBySlot(slots[i]);
 			// (a stone or wooden tool is Jaymo's Powers' Tinkers one, as in the world)
-			wear(target, slots[i], gear[i] == null ? ItemStack.EMPTY : com.jaymoskingdoms.Crude.stack(gear[i]));
+			wear(target, slots[i], gear[i] == null ? ItemStack.EMPTY : com.jaymoskingdoms.player.gear.Crude.stack(gear[i]));
 		}
 		// whoever the fair raised wears its dress over the trade's clothes, as the story will put it on them (HeraldryWear.fairWear)
 		List<ItemStack> fair = sc.bare() ? List.of() : fairWear(scenes);
@@ -517,7 +517,7 @@ public final class StoryFigure {
 					// the figure faces you, so its right side is on your left
 					boolean right = (h == 0) == rightMain;
 					float feet = (y0 + y1) / 2F + (target.getBbHeight() / Math.max(0.01F, target.getScale()) / 2F + 0.0625F) * size;
-					dropped(graphics, com.jaymoskingdoms.Crude.stack(dropped[h]), (x0 + x1) / 2F + (right ? -1 : 1) * DROPPED_OUT * size, feet, size, right);
+					dropped(graphics, com.jaymoskingdoms.player.gear.Crude.stack(dropped[h]), (x0 + x1) / 2F + (right ? -1 : 1) * DROPPED_OUT * size, feet, size, right);
 				}
 			}
 		} finally {

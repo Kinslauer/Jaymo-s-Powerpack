@@ -1,6 +1,8 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.bosses.Knowledge;
+import com.jaymoskingdoms.player.faith.Patron;
+import com.jaymoskingdoms.player.faith.Patrons;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -350,7 +352,7 @@ public final class StoryRoads {
 	}
 
 	/** (From a patron champion's fall, for each who fought it.) {@code own}: it was their own patron's; {@code rival}: a rival's. */
-	static void champion(ServerPlayer player, boolean own, boolean rival) {
+	public static void champion(ServerPlayer player, boolean own, boolean rival) {
 		if (own) {
 			int kills = player.getAttachedOrElse(OWN_CHAMPION_KILLS, 0) + 1;
 			player.setAttached(OWN_CHAMPION_KILLS, kills);

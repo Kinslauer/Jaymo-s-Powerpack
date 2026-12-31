@@ -2,7 +2,7 @@ package com.jaymoskingdoms.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.jaymoskingdoms.Classes.PlayerClass;
-import com.jaymoskingdoms.VowBook;
+import com.jaymoskingdoms.player.faith.VowBook;
 import com.jaymoskingdoms.client.ui.FlatButton;
 import java.util.ArrayList;
 import java.util.List;

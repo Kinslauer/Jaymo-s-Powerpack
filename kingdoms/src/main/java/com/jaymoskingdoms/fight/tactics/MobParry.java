@@ -4,7 +4,7 @@ import com.jaymoskingdoms.BetterCombatBridge;
 import com.jaymoskingdoms.Discipline;
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.PowersCompat;
-import com.jaymoskingdoms.WeaponForms;
+import com.jaymoskingdoms.player.gear.WeaponForms;
 import com.jaymoskingdoms.fight.combat.CombatArts;
 import com.jaymoskingdoms.fight.combat.HitStop;
 import java.util.Map;

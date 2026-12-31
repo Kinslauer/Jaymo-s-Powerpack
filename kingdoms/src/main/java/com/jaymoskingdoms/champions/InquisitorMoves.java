@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.champions;
 
 import com.jaymoskingdoms.Fx;
-import com.jaymoskingdoms.PatronChampion;
+import com.jaymoskingdoms.player.faith.PatronChampion;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.particles.ParticleOptions;

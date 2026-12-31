@@ -352,7 +352,7 @@ public final class McaCompat {
 	}
 
 	/** (0.7.20) {@code villager} is {@code player}'s family in MCA (spouse, child, parent): they always understand each other. */
-	static boolean family(Villager villager, ServerPlayer player) {
+	public static boolean family(Villager villager, ServerPlayer player) {
 		return LOADED && McaBridge.family(villager, player);
 	}
 
@@ -362,7 +362,7 @@ public final class McaCompat {
 	}
 
 	/** (Andy's pick E13) Who {@code player} is married to in MCA's family tree (a villager or a player), or null; never without MCA. */
-	static java.util.@Nullable UUID spouse(ServerPlayer player) {
+	public static java.util.@Nullable UUID spouse(ServerPlayer player) {
 		return LOADED ? McaBridge.spouse(player) : null;
 	}
 

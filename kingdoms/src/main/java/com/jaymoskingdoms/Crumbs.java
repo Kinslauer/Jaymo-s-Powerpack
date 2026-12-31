@@ -158,7 +158,7 @@ public final class Crumbs {
 	}
 
 	/** A person's note: under their UUID. */
-	static void person(ServerPlayer player, String uuid, String name, Component line) {
+	public static void person(ServerPlayer player, String uuid, String name, Component line) {
 		note(player, PEOPLE, uuid, Component.literal(name), line, null);
 	}
 

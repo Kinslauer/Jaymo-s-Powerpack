@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.fight.tactics.Arsenal;
 import com.jaymoskingdoms.night.changelings.Doubles;
+import com.jaymoskingdoms.player.faith.CastOut;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -178,7 +179,7 @@ public final class NobleTyrants {
 	 * (Andy's answer q3) The noble tyrant's realm whose law holds in {@code f}: its own, its overlord's (a fief, or a village
 	 * under him), or an ally's; null where none does.
 	 */
-	static @Nullable Faction law(@Nullable MinecraftServer server, @Nullable Faction f) {
+	public static @Nullable Faction law(@Nullable MinecraftServer server, @Nullable Faction f) {
 		if (server == null || f == null || f.fallen() || f.type() == FactionType.BARBARIAN) {
 			return null;
 		}
@@ -357,7 +358,7 @@ public final class NobleTyrants {
 	}
 
 	/** (q17) Near a noble tyrant's seat, sorcery hides no one (the Ash Whisperer's smoke fails there). A plain hood still works. */
-	static boolean sorceryFails(Player player) {
+	public static boolean sorceryFails(Player player) {
 		if (!(player.level() instanceof ServerLevel level)) {
 			return false;
 		}

@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin.provenance;
 
-import com.jaymoskingdoms.Provenance;
+import com.jaymoskingdoms.player.gear.Provenance;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;

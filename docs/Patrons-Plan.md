@@ -40,10 +40,10 @@ Powers never compiles against Kingdoms. It reads one blessing by reflection on
 ### Kingdoms, new (main)
 | File | Responsibility |
 |---|---|
-| `kingdoms/src/main/java/com/jaymoskingdoms/Patron.java` | The eight-patron enum: key, colour, `seven` flag, rival, offering tag, glyph, deed list, blessing keys. |
-| `kingdoms/src/main/java/com/jaymoskingdoms/Patrons.java` | Per-player state attachment, favour, tiers, swearing streak, decay, deeds, known patrons, the devout start, the payloads, the boon call, `blessing(Player, String)` for Powers. |
-| `kingdoms/src/main/java/com/jaymoskingdoms/Blessings.java` | Every blessing's effect and the boons: the functions other classes call (`dealt`, `sneak`, `wear`, `haltGap`...), the per-second blessing tick, the eight boons. |
-| `kingdoms/src/main/java/com/jaymoskingdoms/Faiths.java` | Each villager's and folk's faith (drawn once, stored), realm faiths, the faith rivalry as an opinion modifier (prices, hearts, guards, neighbours, reputation, MCA prompt). |
+| `kingdoms/src/main/java/com/jaymoskingdoms/player/faith/Patron.java` | The eight-patron enum: key, colour, `seven` flag, rival, offering tag, glyph, deed list, blessing keys. |
+| `kingdoms/src/main/java/com/jaymoskingdoms/player/faith/Patrons.java` | Per-player state attachment, favour, tiers, swearing streak, decay, deeds, known patrons, the devout start, the payloads, the boon call, `blessing(Player, String)` for Powers. |
+| `kingdoms/src/main/java/com/jaymoskingdoms/player/faith/Blessings.java` | Every blessing's effect and the boons: the functions other classes call (`dealt`, `sneak`, `wear`, `haltGap`...), the per-second blessing tick, the eight boons. |
+| `kingdoms/src/main/java/com/jaymoskingdoms/player/faith/Faiths.java` | Each villager's and folk's faith (drawn once, stored), realm faiths, the faith rivalry as an opinion modifier (prices, hearts, guards, neighbours, reputation, MCA prompt). |
 | `kingdoms/src/main/java/com/jaymoskingdoms/mixin/ItemStackWearMixin.java` | Sound Steel and Father's Fire: inject at `RETURN` of `ItemStack.processDurabilityChange(int, ServerLevel, ServerPlayer)` (private; verified in 26.3), `cir.setReturnValue(Blessings.wear(self, player, cir.getReturnValue()))`. Powers' `GradedWearMixin`/`TinkerToolWearMixin` call the real method through `@Shadow`, so graded and tinker tools are covered too. |
 
 ### Kingdoms, new (client)

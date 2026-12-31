@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.fight.combat.Dread;
 import com.jaymoskingdoms.fight.combat.Fear;
+import com.jaymoskingdoms.player.gear.Gadgets;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;

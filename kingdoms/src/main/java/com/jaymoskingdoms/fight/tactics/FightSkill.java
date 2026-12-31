@@ -7,7 +7,7 @@ import com.jaymoskingdoms.Orcs;
 import com.jaymoskingdoms.OutlawLords;
 import com.jaymoskingdoms.Ranks;
 import com.jaymoskingdoms.Veterans;
-import com.jaymoskingdoms.WeaponForms;
+import com.jaymoskingdoms.player.gear.WeaponForms;
 import com.jaymoskingdoms.Worker;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;

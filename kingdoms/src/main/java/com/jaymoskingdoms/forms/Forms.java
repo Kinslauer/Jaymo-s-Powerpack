@@ -481,7 +481,7 @@ public final class Forms {
 			return List.of();
 		}
 		// (weapon requirements) no forms with a weapon its wielder falls short of
-		if (com.jaymoskingdoms.GearDemands.shortNow(player)) {
+		if (com.jaymoskingdoms.player.gear.GearDemands.shortNow(player)) {
 			return List.of();
 		}
 		Book book = book(player);
@@ -718,7 +718,7 @@ public final class Forms {
 			return false;
 		}
 		// (weapon requirements) short of what the weapon asks: no forms with it
-		if (com.jaymoskingdoms.GearDemands.shortNow(player)) {
+		if (com.jaymoskingdoms.player.gear.GearDemands.shortNow(player)) {
 			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.gear.no_forms", player.getMainHandItem().getHoverName())
 				.withStyle(ChatFormatting.GRAY));
 			return false;

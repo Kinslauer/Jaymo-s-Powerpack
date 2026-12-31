@@ -41,7 +41,7 @@ abstract class McaCommandMixin extends EntityCommandHandler<VillagerEntityMCA> {
 			cir.setReturnValue(true);
 			return;
 		}
-		if (com.jaymoskingdoms.Commandments.refusesCommand(this.entity, player, command)) {
+		if (com.jaymoskingdoms.player.faith.Commandments.refusesCommand(this.entity, player, command)) {
 			// (0.7.535) one of The Truth's folk won't follow at night, into the Nether or the sky, nor take rot
 			cir.setReturnValue(true);
 			return;

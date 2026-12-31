@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Captains.Captain;
+import com.jaymoskingdoms.player.faith.Patron;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -174,12 +175,12 @@ public final class LoreBooks {
 	}
 
 	/** A journal or a lore book lying in a store. */
-	static boolean isLore(ItemStack stack) {
+	public static boolean isLore(ItemStack stack) {
 		return !idOf(stack).isEmpty();
 	}
 
 	/** (0.7.509) The lore book {@code path} under this mod's namespace (a patron's, say), or empty if it isn't loaded. */
-	static ItemStack book(String path) {
+	public static ItemStack book(String path) {
 		Identifier id = JaymosKingdoms.id(path);
 		Lore lore = books.get(id);
 		return lore == null ? ItemStack.EMPTY : dataBook(id, lore);

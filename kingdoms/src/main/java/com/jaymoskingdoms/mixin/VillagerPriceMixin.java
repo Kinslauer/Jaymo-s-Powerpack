@@ -19,7 +19,7 @@ abstract class VillagerPriceMixin {
 		// (0.7.221) and one who looks down on your blood
 		Prejudice.prices((Villager)(Object)this, player);
 		// (0.7.509) and one who distrusts your faith, or holds it with you
-		com.jaymoskingdoms.Faiths.prices((Villager)(Object)this, player);
+		com.jaymoskingdoms.player.faith.Faiths.prices((Villager)(Object)this, player);
 		// (0.7.439) a haven's own wares, or a human town buying them
 		com.jaymoskingdoms.HavenWares.offers((Villager)(Object)this, player);
 		// what the settlement's people wear, on its armourer's and tailor's counters (and a fence's)

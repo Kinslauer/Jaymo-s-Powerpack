@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.fight.tactics;
 
 import com.jaymoskingdoms.Barbarians;
-import com.jaymoskingdoms.Boomerangs;
+import com.jaymoskingdoms.player.gear.Boomerangs;
 import com.jaymoskingdoms.Dialects;
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.Dynamite;
