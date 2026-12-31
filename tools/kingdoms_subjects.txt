@@ -182,7 +182,7 @@ story/tales: the Tales and their nights
 	Witnesses
 
 story/life: life aims, past lives, your story
-	CharacterNames Doppelgangers FarmFamily FarmhandHome FarmhandWake Flaws ForgottenLives HomeLands KeptLives LifeAims
+	CharacterNames Doppelgangers FarmFamily FarmhandHome FarmhandWake Flaws ForgottenLives HomeLands KeptLives LifeAims LifeMarks
 	LifeStory Lineage PastLives PlayerStory PlayerTemperaments RaisedCamps RaisedHands RaisedPeoples Retaking RoadDeeds
 	RoadLocks SecondDefence Shelter StartingSkills StartPerks StoryBegin StoryGround StoryHard StoryHomes StoryIntro
 	StoryKit StoryMeds StoryPay StoryRemarks StoryRoads StoryStasis StoryTalk StoryTellers Unmapped Wakeups
