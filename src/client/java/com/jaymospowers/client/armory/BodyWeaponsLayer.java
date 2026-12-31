@@ -144,22 +144,20 @@ public final class BodyWeaponsLayer {
 				helper.register(layer(renderer));
 			}
 		});
-		MenuTabs.characterLink(() -> {
-			Player player = Minecraft.getInstance().player;
-			return player == null ? null
-				: Component.translatable(BodyWeapons.free(player) ? "menu.jaymospowers.body_weapons.free" : "menu.jaymospowers.body_weapons.set");
-		}, () -> ClientPlayNetworking.send(new BodyWeapons.Toggle()));
+		// (switches on the Character page's bottom line, beside Knockout: Andy's Character page pick c7)
+		MenuTabs.characterButton(() -> Component.translatable(BodyWeapons.free(player()) ? "menu.jaymospowers.body_weapons.free" : "menu.jaymospowers.body_weapons.set"),
+			() -> ClientPlayNetworking.send(new BodyWeapons.Toggle()), () -> player() != null);
 		// where short swords go first, and which shoulder the back harness's grips rise over (each player's own)
-		MenuTabs.characterLink(() -> {
-			Player player = Minecraft.getInstance().player;
-			return player == null ? null : Component.translatable(BodyWeapons.swordsOnBack(player)
-				? "menu.jaymospowers.body_weapons.swords_back" : "menu.jaymospowers.body_weapons.swords_hip");
-		}, () -> ClientPlayNetworking.send(new BodyWeapons.Carry((byte) 0)));
-		MenuTabs.characterLink(() -> {
-			Player player = Minecraft.getInstance().player;
-			return player == null ? null : Component.translatable(BodyWeapons.rightShoulder(player)
-				? "menu.jaymospowers.body_weapons.shoulder_right" : "menu.jaymospowers.body_weapons.shoulder_left");
-		}, () -> ClientPlayNetworking.send(new BodyWeapons.Carry((byte) 1)));
+		MenuTabs.characterButton(() -> Component.translatable(BodyWeapons.swordsOnBack(player())
+			? "menu.jaymospowers.body_weapons.swords_back" : "menu.jaymospowers.body_weapons.swords_hip"),
+			() -> ClientPlayNetworking.send(new BodyWeapons.Carry((byte) 0)), () -> player() != null);
+		MenuTabs.characterButton(() -> Component.translatable(BodyWeapons.rightShoulder(player())
+			? "menu.jaymospowers.body_weapons.shoulder_right" : "menu.jaymospowers.body_weapons.shoulder_left"),
+			() -> ClientPlayNetworking.send(new BodyWeapons.Carry((byte) 1)), () -> player() != null);
+	}
+
+	private static Player player() {
+		return Minecraft.getInstance().player;
 	}
 
 	@SuppressWarnings({"unchecked", "rawtypes"})
