@@ -32653,3 +32653,8 @@ Ask townsfolk about the Unmarked and confront the Gatekeeper with the name a cap
 - Jacquard 24 title lettering as the `jaymoskingdoms:title` font (OFL 1.1).
 - Moved onto the kit: party list, Way of Force, brute rage, blood reservoir, composure, hunter ways pips, log carry, senses bars, scan lines, horse stats card (framed plate and kit colours), barrage, spirit HUD and deed words text.
 - Built; not played.
+
+## 0.27.87 (2026-12-31): The name you go by, for Longbone's book (#4539)
+
+- `DigCrew.goesBy` tells Powers what a player goes by to anyone looking (their character's name, or their costume's while masked), for the book Kerrec
+  writes at Longbone.
