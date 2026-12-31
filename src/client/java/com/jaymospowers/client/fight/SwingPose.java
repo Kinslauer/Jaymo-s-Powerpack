@@ -79,6 +79,10 @@ public final class SwingPose {
 		boolean ownView;
 		/** A claymore before your own eyes ({@link #VIEW_CLAYMORE_LONG}). */
 		boolean ownClaymore;
+		/** An Arsenal's off hand held out as void ({@link com.jaymospowers.client.power.arsenal.ArsenalWardClient}): its side (-1 right, +1 left, 0 none), how far out it is, and the blow it goes to meet. */
+		int wardSide;
+		float ward, wardMeeting;
+		final org.joml.Vector3f wardTo = new org.joml.Vector3f();
 		/** Whether the main hand holds a fighting weapon (otherwise leave main-hand item submission to vanilla). */
 		boolean mainWeapon = true;
 		/**
@@ -204,10 +208,22 @@ public final class SwingPose {
 				posed.shieldBash = anim.bashProgress(tick);
 			}
 		}
+		float warding = !shielding && !fists && second == null ? anim.guarding(tick) : 0.0F;
+		if (warding > 0.0F && com.jaymospowers.power.arsenal.ArsenalWard.hand(player)) {
+			posed.wardSide = hand;
+			posed.ward = warding * warding * (3.0F - 2.0F * warding);
+			posed.wardMeeting = com.jaymospowers.client.power.arsenal.ArsenalWardClient.meeting(player, partialTicks, posed.wardTo);
+		}
 		if (posed.sprite) {
 			Minecraft.getInstance().getItemModelResolver().updateForLiving(posed.blade, stack, ItemDisplayContext.NONE, player);
 		}
 		state.setData(KEY, posed);
+	}
+
+	/** An Arsenal's off hand turned to void in {@code renderState}: how far (0 to 1), below 0 for the right arm. */
+	public static float voidHand(HumanoidRenderState renderState) {
+		Posed posed = renderState.getData(KEY);
+		return posed == null || !posed.ready ? 0.0F : posed.ward * posed.wardSide;
 	}
 
 	/** A boxer at rest stands as their style does: part of the way to its guard. */
@@ -348,12 +364,17 @@ public final class SwingPose {
 		if (posed.shieldSide != 0 && posed.shieldStance != null) {
 			rig.poseShieldArm(posed.shieldSide, posed.shieldStance, posed.shieldBash, posed.ownView, posed.slim);
 		}
+		if (posed.wardSide != 0) {
+			rig.poseWardArm(posed.wardSide, posed.ward, posed.wardTo, posed.wardMeeting, posed.ownView, posed.slim);
+		}
 		write(rig.head, head);
 		write(rig.body, body);
 		write(rig.rightArm, rightArm);
 		write(rig.leftArm, leftArm);
 		if (posed.armless) {
-			rightArm.y = leftArm.y = 1000.0F; // (far under the floor; the next frame puts them back)
+			// (far under the floor; the next frame puts them back. A void hand stays: it's out ahead, not before the eyes)
+			rightArm.y = posed.wardSide < 0 ? rightArm.y : 1000.0F;
+			leftArm.y = posed.wardSide > 0 ? leftArm.y : 1000.0F;
 		}
 		write(rig.rightLeg, rightLeg);
 		write(rig.leftLeg, leftLeg);

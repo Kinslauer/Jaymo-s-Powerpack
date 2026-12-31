@@ -58,6 +58,8 @@ public final class ArsenalPowerClient implements PowerClient {
 		EntityRendererRegistry.register(ArsenalEntities.FROST_LANCE, FrostLanceRenderer::new);
 		// Reach Through: the portal and the weapon coming out of it, for everyone in view
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(ArsenalReachRenderer::render);
+		// the plain guard: the off hand turned to void, and the rift where a blow is met
+		ArsenalWardClient.init();
 		// Hundred Blades: the rifts in the sky
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(ArsenalSkyRenderer::render);
 		// Heaven's Armoury: its gates, swords, blade and light
