@@ -1722,6 +1722,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		Sorties.register();
 		KeepColours.register();
 		RealmMap.register();
+		// which life each player is on, so a new one starts with a blank map (the client's EmbersLives)
+		LifeMarks.register();
 		BandTallies.register();
 		Wayfinding.register();
 		RivalParties.register();

@@ -92,6 +92,8 @@ public final class KeptLives {
 			}
 		}
 		PastLives.broughtBack(player);
+		// (the old life's own map went when it ended: the one the new life had goes too, as that life is over)
+		LifeMarks.lifeChanged(player);
 		LifeStory.lifeRestored(player);
 		Skills.refresh(player);
 		Feats.attributes(player);
