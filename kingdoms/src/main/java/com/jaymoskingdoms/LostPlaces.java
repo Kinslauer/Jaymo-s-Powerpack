@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.graveyard.init.TGBlocks;
 import com.jaymoskingdoms.inhabitants.fts.Fts;
+import com.jaymoskingdoms.night.undead.UnlitPlaces;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -42,7 +43,7 @@ import org.jspecify.annotations.Nullable;
  * a beak mask on the step, and herbs burnt in the hearth.</li>
  * </ul>
  */
-final class LostPlaces {
+public final class LostPlaces {
 	/** A bridge: the river's width it will span (blocks), and how far downstream the crates fetch up. */
 	static final int RIVER_LEAST = 7, RIVER_MOST = 22, CRATES_FROM = 9, CRATES_TO = 22;
 	/** How many arrows are stuck in the farmhouse's walls, at least and more. */
@@ -62,7 +63,7 @@ final class LostPlaces {
 
 	// ---- p10: the last stand ---------------------------------------------------------------------------------------------
 
-	static boolean lastStand(ServerLevel level, ServerPlayer player, RandomSource random) {
+	public static boolean lastStand(ServerLevel level, ServerPlayer player, RandomSource random) {
 		BlockPos at = spot(level, player, random, UnlitPlaces.Kind.LAST_STAND);
 		if (at == null) {
 			return false;
@@ -169,7 +170,7 @@ final class LostPlaces {
 
 	// ---- p11: the washed-out bridge --------------------------------------------------------------------------------------
 
-	static boolean washedBridge(ServerLevel level, ServerPlayer player, RandomSource random) {
+	public static boolean washedBridge(ServerLevel level, ServerPlayer player, RandomSource random) {
 		BlockPos ring = VillageStyles.ring(player, random);
 		if (!Loaded.made(level, ring) || !VillageStyles.has(VillageStyles.biome(level, ring), "river")) {
 			return false;
@@ -316,7 +317,7 @@ final class LostPlaces {
 
 	// ---- p12: the fallen-in dig ------------------------------------------------------------------------------------------
 
-	static boolean fallenDig(ServerLevel level, ServerPlayer player, RandomSource random) {
+	public static boolean fallenDig(ServerLevel level, ServerPlayer player, RandomSource random) {
 		BlockPos at = spot(level, player, random, UnlitPlaces.Kind.FALLEN_DIG);
 		if (at == null) {
 			return false;
@@ -384,7 +385,7 @@ final class LostPlaces {
 
 	// ---- p13: the plague house -------------------------------------------------------------------------------------------
 
-	static boolean plagueHouse(ServerLevel level, ServerPlayer player, RandomSource random) {
+	public static boolean plagueHouse(ServerLevel level, ServerPlayer player, RandomSource random) {
 		BlockPos at = spot(level, player, random, UnlitPlaces.Kind.PLAGUE_HOUSE);
 		if (at == null) {
 			return false;

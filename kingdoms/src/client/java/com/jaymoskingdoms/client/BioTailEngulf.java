@@ -17,6 +17,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
@@ -32,8 +33,8 @@ import net.minecraft.world.phys.Vec3;
  * <li><b>Gulp</b> ({@link #GULP_FROM} on): the sheath tightens as the foe shrinks inside it (the server's shrink,
  * {@link HeritageHold}), and the swallowed mass runs up the arch and down into the back as bulges.</li>
  * </ol>
- * Every form does it the same way: the first two with the tail they carry ({@link BioForms} hides the idle one while it's
- * out), the third unfurling it from the stinger it keeps folded on the small of the back.
+ * Dreadplate extends a concealed probe from its reaching gauntlet. Other bodies use their back, hiding
+ * any resting tail during the swallow.
  */
 public final class BioTailEngulf {
 	/** The shares of the swallow: the tail out, the sheath spreading down (from .. to), the gulps begin. */
@@ -52,6 +53,14 @@ public final class BioTailEngulf {
 
 	/** Entity id → the clock (ticks) their swallow began. */
 	private static final Map<Integer, Float> STARTED = new HashMap<>();
+
+	/** Distance from the shoulder pivot to the outlet in the gauntlet, in model pixels. */
+	static final float GAUNTLET = 7.5F;
+
+	static Float armStarted(Player player) {
+		Float started = STARTED.get(player.getId());
+		return started != null && BioForms.palette(player) == BioBuilt.DREADPLATE ? started : null;
+	}
 
 	private BioTailEngulf() {
 	}
@@ -81,12 +90,12 @@ public final class BioTailEngulf {
 			}
 			float started = STARTED.computeIfAbsent(player.getId(), k -> clock);
 			float t = Mth.clamp((clock - started) / player.getAttachedOrElse(HeritageHold.ABSORB_NEED, BioBuilt.ABSORB_TICKS), 0.0F, 1.0F);
-			draw(context, level, camera, player, foe, t, clock, partialTick);
+			draw(context, level, camera, player, foe, t, clock, partialTick, clock - started);
 		}
 	}
 
 	/** The tail and the sheath for one swallow, {@code t} of the way through. */
-	private static void draw(LevelRenderContext context, ClientLevel level, Vec3 camera, Player player, Entity foe, float t, float clock, float partialTick) {
+	private static void draw(LevelRenderContext context, ClientLevel level, Vec3 camera, Player player, Entity foe, float t, float clock, float partialTick, float elapsed) {
 		float size = player.getScale();
 		Vec3 feet = player.getPosition(partialTick);
 		float yaw = Mth.rotLerp(partialTick, player.yBodyRotO, player.yBodyRot) * Mth.DEG_TO_RAD;
@@ -98,13 +107,22 @@ public final class BioTailEngulf {
 		// the arch: up and back off the body, over the head, over the foe, and straight down onto its crown
 		Vec3 rise = root.add(back.scale(0.4 * size)).add(0.0, ARCH_BEHIND * size, 0.0);
 		Vec3 over = crown.add(0.0, ARCH_OVER * size, 0.0);
+		int palette = BioForms.palette(player);
+		if (palette == BioBuilt.DREADPLATE) {
+			var view = context.levelState().cameraRenderState;
+			Vec3 wrist = view.isFirstPerson && player == Minecraft.getInstance().player ? RubberEngulf.firstPersonFist(view, clock) : null;
+			root = wrist != null ? wrist : gauntlet(player, feet, middle, yaw, size, elapsed);
+			// Leave the cuff forwards and curve up to the target, clear of the wearer's head.
+			rise = root.add(back.scale(-0.55 * size)).add(0, 0.12 * size, 0);
+			over = crown.add(0, 0.65 * size, 0);
+		}
 		Vec3[] curve = {root, rise, over, crown};
 		float reach = ease(Mth.clamp(t / STRIKE, 0.0F, 1.0F));
 		float sheath = ease(Mth.clamp((t - SHEATH_FROM) / (SHEATH_TO - SHEATH_FROM), 0.0F, 1.0F));
 		float gulp = t < GULP_FROM ? -1.0F : (t - GULP_FROM) / (1.0F - GULP_FROM);
 		double bulge = Math.min(BULGE_MAX, foe.getBbWidth() * BULGE) * size;
 		int light = net.minecraft.util.LightCoordsUtil.getLightCoords(level, BlockPos.containing(middle));
-		Identifier texture = BioForms.texture(BioForms.palette(player), "tail");
+		Identifier texture = BioForms.texture(palette, "tail");
 		PoseStack poseStack = context.poseStack();
 		Vec3 side = crown.subtract(root).multiply(1.0, 0.0, 1.0).cross(new Vec3(0.0, 1.0, 0.0));
 		Vec3 across = side.lengthSqr() < 1.0E-6 ? back.cross(new Vec3(0.0, 1.0, 0.0)) : side.normalize();
@@ -114,6 +132,21 @@ public final class BioTailEngulf {
 				sheath(buffer, pose, middle.subtract(camera), rx, ry, sheath, gulp, clock, light);
 			}
 		});
+	}
+
+	/** Mirror BioAbsorbPose's turn limit, downward aim and reach in world space. */
+	private static Vec3 gauntlet(Player player, Vec3 feet, Vec3 middle, float yaw, float size, float elapsed) {
+		double side = player.getMainArm() == HumanoidArm.RIGHT ? -1 : 1;
+		double offset = side * 6.0 / 16.0 * size;
+		Vec3 shoulder = feet.add(Math.cos(yaw) * offset, player.getBbHeight() * 0.75, Math.sin(yaw) * offset);
+		double dx = middle.x - feet.x, dz = middle.z - feet.z;
+		double turn = Math.atan2(-dx, dz) - yaw;
+		double w = ease(Mth.clamp(elapsed / BioAbsorbPose.REACH_TICKS, 0.0F, 1.0F));
+		double aim = yaw + w * Mth.clamp(Math.atan2(Math.sin(turn), Math.cos(turn)), -BioAbsorbPose.TURN_MAX, BioAbsorbPose.TURN_MAX);
+		double lift = w * (Math.PI / 2 + Math.atan2(middle.y - shoulder.y, Math.hypot(dx, dz)));
+		double reach = GAUNTLET / 16.0 * size;
+		double forward = Math.sin(lift) * reach;
+		return shoulder.add(-Math.sin(aim) * forward, -Math.cos(lift) * reach, Math.cos(aim) * forward);
 	}
 
 	/**

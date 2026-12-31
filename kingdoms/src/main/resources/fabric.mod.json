@@ -19,7 +19,7 @@
 		"server": ["com.jaymoskingdoms.JaymosKingdomsServer"],
 		"jade": ["com.jaymoskingdoms.client.compat.JadeIntroductions"],
 		"jei_mod_plugin": ["com.jaymoskingdoms.client.compat.TierJei", "com.jaymoskingdoms.client.compat.ClassJei", "com.jaymoskingdoms.client.compat.FutureGearJei"],
-		"voicechat": ["com.jaymoskingdoms.VoiceRange", "com.jaymoskingdoms.ChangelingVoices"]
+		"voicechat": ["com.jaymoskingdoms.VoiceRange", "com.jaymoskingdoms.night.changelings.ChangelingVoices"]
 	},
 	"mixins": [
 		"jaymoskingdoms.combat.mixins.json",
@@ -45,6 +45,7 @@
 		"jaymoskingdoms.sailing.mixins.json",
 		"jaymoskingdoms.nightgifts.mixins.json",
 		"jaymoskingdoms.tweaks.mixins.json",
+		"jaymoskingdoms.speed.mixins.json",
 		"jaymoskingdoms.heritage.mixins.json",
 		"jaymoskingdoms.illagerblood.mixins.json",
 		"jaymoskingdoms.beacons.mixins.json",

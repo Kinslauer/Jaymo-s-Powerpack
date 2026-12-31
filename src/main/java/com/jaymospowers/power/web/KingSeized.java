@@ -120,6 +120,7 @@ public final class KingSeized {
 
 	/** Beaten, and he can't stand. */
 	static void kneel(ServerLevel level, Mob king) {
+		king.setAttached(ReefKing.WINGED, false);
 		if (Downed.isDowned(king)) {
 			Downed.undo(level, king);
 		}

@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.client;
 
-import com.jaymoskingdoms.BloodGrab;
+import com.jaymoskingdoms.night.vampires.BloodGrab;
 import java.util.HashMap;
 import java.util.Map;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;

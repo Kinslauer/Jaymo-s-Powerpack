@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.blossomland;
 
-import com.jaymoskingdoms.BossBars;
+import com.jaymoskingdoms.bosses.BossBars;
 import com.jaymoskingdoms.creatures.Beast;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerBossEvent;

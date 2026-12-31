@@ -7,6 +7,7 @@
 	"entrypoints": {
 		"fabric-gametest": [
 			"com.jaymospowers.test.PlotGroundTests",
+			"com.jaymospowers.core.ConduitMonumentTests",
 			"com.jaymospowers.past.PastDaysTests",
 			"com.jaymospowers.test.FollowUpHitTests",
 			"com.jaymospowers.power.zfighter.CraftTests",

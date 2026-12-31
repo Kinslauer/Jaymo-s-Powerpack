@@ -4,7 +4,7 @@ import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.Folk;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Fx;
-import com.jaymoskingdoms.Legendary;
+import com.jaymoskingdoms.bosses.Legendary;
 import com.jaymoskingdoms.Loaded;
 import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.Temperaments;

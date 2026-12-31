@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.world.hunters.Contracts;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.List;
@@ -74,7 +75,7 @@ public final class Haggle {
 	}
 
 	/** {@code q}, on {@code giver}'s screen, may be haggled over: on offer (and not yet haggled by anyone), or board work of theirs just taken. */
-	static boolean may(ServerLevel level, ServerPlayer player, LivingEntity giver, Quest q, boolean offered) {
+	public static boolean may(ServerLevel level, ServerPlayer player, LivingEntity giver, Quest q, boolean offered) {
 		if (haggled(player, q.id()) || Tales.ofTale(q) || q.reward().milli() <= 0 || offered && q.id().equals(giver.getAttached(OFFER_HAGGLED))) {
 			return false;
 		}
@@ -85,7 +86,7 @@ public final class Haggle {
 	// ---- asking --------------------------------------------------------------------------------------------------
 
 	/** (From {@link Quests}) {@code player} asked {@code giver} for more for quest {@code id}. */
-	static void quest(ServerLevel level, ServerPlayer player, LivingEntity giver, Faction f, String id) {
+	public static void quest(ServerLevel level, ServerPlayer player, LivingEntity giver, Faction f, String id) {
 		Quests.Offer offer = giver.getAttachedOrElse(Quests.OFFER, new Quests.Offer(-1L, false, Optional.empty()));
 		Quest on = offer.has() ? offer.quest().filter(q -> q.id().equals(id)).orElse(null) : null;
 		Quest taken = on == null ? Quests.quest(player, id) : null;

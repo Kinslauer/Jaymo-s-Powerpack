@@ -1,5 +1,11 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.world.woodland.ChoppedLog;
+import com.jaymoskingdoms.world.woodland.FallingTree;
+import com.jaymoskingdoms.world.woodland.Felling;
+import com.jaymoskingdoms.world.woodland.LogHauls;
+import com.jaymoskingdoms.world.woodland.TreeStump;
+import com.jaymoskingdoms.world.woodland.Trees;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -55,7 +61,7 @@ import org.jspecify.annotations.Nullable;
  * sticks) is TownWork's.</li>
  * </ul>
  */
-final class Lumberjacks {
+public final class Lumberjacks {
 	/** Trees felled a day; only of a morning. */
 	static final int PER_DAY = 2;
 	static final long FELL_FROM = 1000L, FELL_TO = 6000L;
@@ -107,7 +113,7 @@ final class Lumberjacks {
 	}
 
 	/** {@code v} is out felling or carrying logs home. */
-	static boolean busy(Villager v) {
+	public static boolean busy(Villager v) {
 		Job j = JOBS.get(v.getUUID());
 		return j != null && j.phase != FIND;
 	}

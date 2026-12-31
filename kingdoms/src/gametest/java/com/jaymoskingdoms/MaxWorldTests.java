@@ -1,5 +1,8 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.bosses.Knowledge;
+import com.jaymoskingdoms.night.undead.HordeDays;
+import com.jaymoskingdoms.night.undead.ZombieHordes;
 import net.conczin.mca.server.world.data.PlayerSaveData;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;

@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.starlight.boss;
 
-import com.jaymoskingdoms.BossBars;
+import com.jaymoskingdoms.bosses.BossBars;
 import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.SolmeriTests;
 import com.jaymoskingdoms.WreathTests;

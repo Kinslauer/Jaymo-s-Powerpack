@@ -2,7 +2,7 @@ package com.jaymoskingdoms.wild;
 
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Loaded;
-import com.jaymoskingdoms.ShyDeer;
+import com.jaymoskingdoms.world.animals.ShyDeer;
 import com.jaymoskingdoms.primal.DeerAntlers;
 import com.mojang.serialization.Codec;
 import java.util.List;

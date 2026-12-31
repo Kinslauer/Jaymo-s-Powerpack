@@ -143,7 +143,7 @@ public final class SuitEnchanting {
 
 	/** The player's Knowledge level (Kingdoms'; without it, every door open). */
 	private static int knowledge(final ServerPlayer player) {
-		final Object level = com.jaymospowers.compat.KingdomsCompat.call("Knowledge", "level",
+		final Object level = com.jaymospowers.compat.KingdomsCompat.call("bosses.Knowledge", "level",
 			new Class<?>[] {net.minecraft.world.entity.player.Player.class}, ENCHANTING, player);
 		return level instanceof Integer n ? n : ENCHANTING;
 	}

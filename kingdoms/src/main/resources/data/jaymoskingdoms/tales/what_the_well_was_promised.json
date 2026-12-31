@@ -2,87 +2,67 @@
   "title": "What the Well Was Promised",
   "start": {
     "by": "giver",
-    "jobs": [
-      "farmer",
-      "shepherd",
-      "baker",
-      "cleric",
-      "butcher",
-      "none"
-    ],
+    "jobs": ["farmer", "shepherd", "baker", "cleric", "butcher", "none"],
     "weight": 2
   },
   "roll": {
-    "asked": [
-      "water",
-      "more"
-    ]
+    "asked": ["water", "more"]
   },
   "cast": {
     "debtor": {
-      "name": [
-        "Hesk Marlow",
-        "Ned Marlow",
-        "Wat Marlow"
-      ],
+      "name": ["Hesk Marlow", "Ned Marlow", "Wat Marlow"],
       "body": "villager",
       "job": "farmer",
       "female": false,
-      "at": "steading"
+      "at": {"?": "steading"}
     },
     "girl": {
-      "name": [
-        "Bet Marlow",
-        "Annis Marlow",
-        "Tibby Marlow"
-      ],
+      "name": ["Bet Marlow", "Annis Marlow", "Tibby Marlow"],
       "body": "villager",
       "job": "none",
       "female": true,
-      "at": "steading"
+      "at": "loft",
+      "exact": true
     },
-    "caller": {
-      "name": "what came up the rope",
-      "body": "minecraft:drowned",
-      "at": "well",
-      "hours": "night",
-      "if": "mark:well_debt_called",
-      "health": 60,
-      "damage": 6
-    }
+    "wife": {
+      "name": ["Sib Marlow", "Ede Marlow", "Jonet Marlow"],
+      "body": "villager",
+      "job": "none",
+      "female": true,
+      "at": "churn",
+      "exact": true
+    },
+    "caller": {"name": "what came up the rope", "body": "minecraft:drowned", "late": true}
   },
   "places": {
-    "steading": {
-      "at": "near",
-      "from": "home",
-      "dist": [
-        50,
-        90
-      ],
-      "name": "the Marlow steading"
-    },
-    "well": {
-      "at": "near",
-      "from": "steading",
-      "dist": [
-        12,
-        24
-      ],
-      "name": "the well at the Marlow steading"
-    }
+    "steading": {"at": "steading", "mark": "yard", "name": "the Marlow steading"},
+    "well": {"at": "steading", "mark": "well", "name": "the well at the Marlow steading"},
+    "hearth": {"at": "steading", "mark": "hearth", "name": "the Marlow steading"},
+    "churn": {"at": "steading", "mark": "churn", "name": "the Marlow steading"},
+    "loft": {"at": "steading", "mark": "loft", "name": "the Marlow steading"},
+    "door": {"at": "steading", "mark": "door", "name": "the Marlow steading"},
+    "inside": {"at": "steading", "mark": "inside", "name": "the Marlow steading"},
+    "bucket": {"at": "steading", "mark": "bucket", "name": "the well at the Marlow steading"},
+    "rope": {"at": "steading", "mark": "rope", "name": "the well at the Marlow steading"},
+    "cover": {"at": "steading", "mark": "cover", "name": "the well at the Marlow steading"},
+    "lip": {"at": "steading", "mark": "lip", "name": "the well at the Marlow steading"},
+    "mouth": {"at": "steading", "mark": "mouth", "name": "the well at the Marlow steading"},
+    "deep": {"at": "steading", "mark": "deep", "name": "the well at the Marlow steading"}
   },
   "first": "ask",
   "steps": {
     "ask": {
       "do": "talk",
-      "scene_talk": [{"op": "notice", "at": "girl", "ticks": 40, "delay": 60}],
-      "scene_done": [{"op": "sound", "sound": "minecraft:block.wood.hit", "at": "player", "volume": 0.4, "pitch": 0.5, "only": true, "delay": 600}, {"op": "sound", "sound": "minecraft:block.wood.hit", "at": "player", "volume": 0.4, "pitch": 0.5, "only": true, "delay": 640}],
+      "scene_talk": [
+        {"op": "notice", "at": "girl", "ticks": 40, "delay": 60}
+      ],
+      "scene_done": [
+        {"op": "sound", "sound": "minecraft:block.wood.hit", "at": "player", "volume": 0.4, "pitch": 0.5, "only": true, "delay": 600},
+        {"op": "sound", "sound": "minecraft:block.wood.hit", "at": "player", "volume": 0.4, "pitch": 0.5, "only": true, "delay": 640}
+      ],
       "who": "giver",
       "clock": {
-        "seventh": [
-          3,
-          4
-        ]
+        "seventh": [3, 4]
       },
       "say": [
         "You'll think me soft in the head. The well up at {place:steading} went dry some days back. That's nothing, wells do. But this one knocks. At night, from underneath, three at a time, like somebody wanting to be let in.",
@@ -96,11 +76,7 @@
           "then": "see_debtor",
           "journal": "The well at the Marlow steading ran sweet for seven dry summers and has now failed. Something knocks under its cover at night. {giver} says {debtor} is counting the nights to something, and will tell his neighbours nothing."
         },
-        {
-          "say": "What do you think he did?",
-          "i_say": "What did he do, do you think?",
-          "then": "ask_more"
-        },
+        {"say": "What do you think he did?", "i_say": "What did he do, do you think?", "then": "ask_more"},
         {
           "say": "A dry well is a dry well. Tell him to dig another.",
           "i_say": "A dry well's a dry well. Tell him to dig another.",
@@ -119,16 +95,14 @@
           "then": "see_debtor",
           "journal": "The well at the Marlow steading ran sweet for seven dry summers and has now failed. Something knocks under its cover at night. {giver} says {debtor} went down it on a rope the night before it first filled."
         },
-        {
-          "say": "Then it's between him and the well.",
-          "i_say": "Then that's between him and the well.",
-          "then": "end:refused"
-        }
+        {"say": "Then it's between him and the well.", "i_say": "Then that's between him and the well.", "then": "end:refused"}
       ]
     },
     "see_debtor": {
       "do": "talk",
-      "scene_talk": [{"op": "sit", "who": "debtor", "facing": "well"}],
+      "scene_talk": [
+        {"op": "sit", "who": "debtor", "facing": "well"}
+      ],
       "who": "debtor",
       "goal": "Speak with {debtor} at {place:steading}",
       "say": [
@@ -138,35 +112,27 @@
       ],
       "journal": "{debtor} went down his dry well seven summers ago, and something at the bottom gave him seven summers of water for the dearest thing he has. He put his mark to a thing he could not read. It is under his hearthstone.",
       "replies": [
-        {
-          "say": "I'll lift it.",
-          "i_say": "Let me lift it off you.",
-          "then": "find_tablet"
-        },
-        {
-          "say": "What is the dearest thing you have?",
-          "i_say": "What's the dearest thing you have?",
-          "then": "debtor_dearest"
-        }
+        {"say": "I'll lift it.", "i_say": "Let me lift it off you.", "then": "find_tablet"},
+        {"say": "What is the dearest thing you have?", "i_say": "What's the dearest thing you have?", "then": "debtor_dearest"}
       ],
       "within": "seventh",
-      "late": "end:chose",
+      "late": "seventh_night",
       "until": "before the seventh night"
     },
     "debtor_dearest": {
       "do": "talk",
       "who": "debtor",
-      "say": "You passed her at the window coming in. {girl}. She was born the week the water came back. Don't make me say more than that in my own kitchen.",
+      "say": "That's her at the window, over the door. {girl}. She was born the week the water came back. Don't make me say more than that where she can hear it.",
       "then": "find_tablet",
       "within": "seventh",
-      "late": "end:chose",
+      "late": "seventh_night",
       "until": "before the seventh night"
     },
     "find_tablet": {
       "do": "search",
       "at": "steading",
       "need": 1,
-      "goal": "Lift the hearthstone at {place:steading}",
+      "goal": "Lift the odd stone in the hearth at {place:steading}",
       "clues": [
         {
           "if": "asked=water",
@@ -181,7 +147,8 @@
             "If nothing is carried down by the seventh night after the water fails, I come up and choose."
           ],
           "told": "Marlow's tablet is a bargain with whatever is under that well. Seven summers of water, for the dearest thing carried down to it. I read it out myself, and I did not like the feel of the lead.",
-          "journal": "I have the tablet from under {debtor}'s hearthstone. It is lead, colder than it should be, and written in the old letters. His mark is scratched at the foot."
+          "journal": "I have the tablet from under {debtor}'s hearthstone. It is lead, colder than it should be, and written in the old letters. His mark is scratched at the foot.",
+          "spot": "hearth"
         },
         {
           "if": "asked=more",
@@ -197,12 +164,13 @@
             "If nothing is carried down by the seventh night after the water fails, I come up and choose."
           ],
           "told": "Marlow's tablet is a bargain with whatever is under that well. Seven summers of water, for the dearest thing carried down to it. And the Pasks' well to go dry the same seven summers, because he asked for that too. I read it out myself.",
-          "journal": "I have the tablet from under {debtor}'s hearthstone. It is lead, colder than it should be, and written in the old letters. His mark is scratched at the foot."
+          "journal": "I have the tablet from under {debtor}'s hearthstone. It is lead, colder than it should be, and written in the old letters. His mark is scratched at the foot.",
+          "spot": "hearth"
         }
       ],
       "then": "ways",
       "within": "seventh",
-      "late": "end:chose",
+      "late": "seventh_night",
       "until": "before the seventh night"
     },
     "ways": {
@@ -220,37 +188,19 @@
         "gain": "Seven summers of water on a dry ridge. He was paid in full. Now he pays."
       },
       "replies": [
-        {
-          "if": "!mark:well_seen_well",
-          "say": "Show me the well.",
-          "i_say": "Take me to the well.",
-          "then": "look_well"
-        },
-        {
-          "if": "!mark:well_spoke_girl",
-          "say": "Let me speak to {girl}.",
-          "i_say": "Let me talk to {girl}.",
-          "then": "see_girl"
-        },
+        {"if": "!mark:well_seen_well", "say": "Show me the well.", "i_say": "Take me to the well.", "then": "look_well"},
+        {"if": "!mark:well_spoke_girl", "say": "Let me speak to {girl}.", "i_say": "Let me talk to {girl}.", "then": "see_girl"},
         {
           "if": "mark:well_terms_read",
           "say": "It asks for the dearest thing that is carried down. Carry down one thing, and that thing is the dearest.",
           "i_say": "It asks for the dearest thing carried down. Carry down just one thing, and that thing is the dearest.",
           "then": "choose_thing",
-          "for": [
-            "mercy"
-          ],
+          "for": ["mercy"],
           "try": {
             "how": "persuade",
             "odds": 1,
-            "helps": [
-              "reads:old",
-              "mark:well_seen_well",
-              "mark:well_spoke_girl"
-            ],
-            "hurts": [
-              "mark:well_coin_refused"
-            ],
+            "helps": ["reads:old", "mark:well_seen_well", "mark:well_spoke_girl"],
+            "hurts": ["mark:well_coin_refused"],
             "fail": "words_no",
             "refuse": "A quibble. You want me to go down that rope with a quibble in my hand, to a thing that has had seven years to think about what it's owed. No."
           },
@@ -260,29 +210,20 @@
           "say": "A debt can change hands. I'll go to the well tonight and take it on myself.",
           "i_say": "Debts can change hands. I'll go to the well tonight and take it on myself.",
           "then": "mine_night",
-          "for": [
-            "courage",
-            "mercy"
-          ],
-          "irks": [
-            "gain"
-          ],
+          "for": ["courage", "mercy"],
+          "irks": ["gain"],
           "journal": "I told {debtor} I would take the debt at his well on myself."
         },
         {
           "say": "It's your debt. What will you carry down?",
           "i_say": "It's your debt. What will you take down?",
           "then": "pay_talk",
-          "for": [
-            "law"
-          ],
-          "irks": [
-            "mercy"
-          ]
+          "for": ["law"],
+          "irks": ["mercy"]
         }
       ],
       "within": "seventh",
-      "late": "end:chose",
+      "late": "seventh_night",
       "until": "before the seventh night"
     },
     "words_no": {
@@ -292,7 +233,7 @@
       "journal": "{debtor} would not trust his neck to the words on the tablet.",
       "then": "ways",
       "within": "seventh",
-      "late": "end:chose",
+      "late": "seventh_night",
       "until": "before the seventh night"
     },
     "look_well": {
@@ -305,43 +246,35 @@
         {
           "name": "A Wet Rope",
           "item": "minecraft:lead",
-          "lore": [
-            "The well is dry to the bottom, and has been for days.",
-            "The rope is wet all the way up to the windlass."
-          ],
-          "journal": "The rope in {debtor}'s dry well is wet to the top."
+          "lore": ["The well is dry to the bottom, and has been for days.", "The rope is wet all the way up to the windlass."],
+          "journal": "The rope in {debtor}'s dry well is wet to the top.",
+          "spot": "rope"
         },
         {
           "name": "A Hair Ribbon",
           "item": "minecraft:string",
-          "lore": [
-            "Blue, and tied in a neat bow round the bucket's handle.",
-            "It has been down the well and come up again."
-          ],
-          "journal": "A girl's blue hair ribbon is tied to the handle of the well bucket. It has been down and come back."
+          "lore": ["Blue, and tied in a neat bow round the bucket's handle.", "It has been down the well and come up again."],
+          "journal": "A girl's blue hair ribbon is tied to the handle of the well bucket. It has been down and come back.",
+          "spot": "bucket"
         },
         {
           "name": "Salt in the Bucket",
           "item": "minecraft:sugar",
-          "lore": [
-            "A white crust dried in the bottom of the bucket.",
-            "It tastes of the sea. The sea is a month's walk from here."
-          ],
-          "journal": "The dry bucket has sea salt crusted in it, a month's walk from any sea."
+          "lore": ["A white crust dried in the bottom of the bucket.", "It tastes of the sea. The sea is a month's walk from here."],
+          "journal": "The dry bucket has sea salt crusted in it, a month's walk from any sea.",
+          "spot": "bucket"
         },
         {
           "name": "A Scored Board",
           "item": "minecraft:stick",
-          "lore": [
-            "A splinter from the underside of the well cover, scored in threes.",
-            "The marks were made upward, from below."
-          ],
-          "journal": "The well cover is scored on its underside, in threes."
+          "lore": ["A splinter from the underside of the well cover, scored in threes.", "The marks were made upward, from below."],
+          "journal": "The well cover is scored on its underside, in threes.",
+          "spot": "cover"
         }
       ],
       "then": "ways",
       "within": "seventh",
-      "late": "end:chose",
+      "late": "seventh_night",
       "until": "before the seventh night"
     },
     "see_girl": {
@@ -357,12 +290,14 @@
       "journal": "{girl} has always known about the well. She says what is down there hums her mother's churning tune. She offered her old rag doll, if a thing must be carried down.",
       "then": "ways",
       "within": "seventh",
-      "late": "end:chose",
+      "late": "seventh_night",
       "until": "before the seventh night"
     },
     "choose_thing": {
       "do": "talk",
-      "scene_talk": [{"op": "look", "who": "girl", "at": "debtor", "delay": 20}],
+      "scene_talk": [
+        {"op": "look", "who": "girl", "at": "debtor", "delay": 20}
+      ],
       "who": "debtor",
       "goal": "Choose what {debtor} carries down",
       "say": "Then say what I carry. One thing, in my two hands, given and not thrown. And remember that if you've read it wrong, it isn't you on the rope.",
@@ -391,7 +326,7 @@
         }
       ],
       "within": "seventh",
-      "late": "end:chose",
+      "late": "seventh_night",
       "until": "before the seventh night"
     },
     "down_walk": {
@@ -403,61 +338,223 @@
       "failed": "end:debtor_dead",
       "then": "down_watch",
       "within": "seventh",
-      "late": "end:chose",
+      "late": "seventh_night",
       "until": "before the seventh night"
     },
     "down_watch": {
       "do": "vigil",
-      "scene": [{"op": "film", "from": "well", "up": 2.0, "side": 1.0, "at": "debtor", "ticks": 80, "delay": 20}, {"op": "hold", "who": "debtor", "item": "minecraft:lead", "ticks": 600}, {"op": "hush", "ticks": 1200, "delay": 40}, {"op": "rope", "who": "debtor", "ticks": 1100, "delay": 30, "held": "well_rope_held", "mark": "well_rope_slipped", "slipped": "end:dropped", "ask": ["Take the rope. Twice round the post, and hold it.", "The rope. I'll not go over till you've hold of it."]}],
       "at": "well",
       "when": "night",
-      "gap": 9,
+      "gap": 6,
       "goal": "Hold the rope while {debtor} goes down",
-      "lines": [{"who": "debtor", "say": "Take the rope twice round the post. If I shout, you pull, and you don't stop to ask why."}, {"say": "He goes over the lip backwards with it held against his chest in both hands. The dark takes him at the knees, then at the shoulders.", "sound": "minecraft:block.wood.step", "until": "mark:well_rope_held"}, {"say": "The rope pays out a long way. Further than the well is deep.", "sound": "minecraft:block.wood.hit"}, {"say": "The rope stops. Nothing comes up, no voice and no sound, for as long as it takes to say the hours.", "sound": "minecraft:ambient.cave"}, {"say": {"?mark:well_carried_stone": "Three knocks come up through the stone, slow and even. Then a long scraping, as of something heavy being turned over and over.", "?": "Three knocks come up through the stone, slow and even. Then one more, lighter."}, "sound": "minecraft:block.stone.hit"}, {"who": "debtor", "say": {"?mark:well_carried_doll": "It took her. It held her up to look at her a long while, and it took her gentle. Pull me up. Pull.", "?mark:well_carried_stone": "It took it. And it laughed. I never want to hear that again as long as I live. Pull me up, for pity's sake.", "?": "It took it. It turned it over like a man with a coin he doesn't know, and then it took it. Pull me up."}}],
+      "lines": [
+        {
+          "who": "debtor",
+          "say": "Take the rope twice round the post. If I shout, you pull, and you don't stop to ask why.",
+          "play": [
+            {"op": "hush", "ticks": 1800},
+            {"op": "bring", "role": "debtor", "how": "walk", "at": "mouth", "stand": "well"},
+            {"op": "turn", "who": "+debtor", "at": "player", "delay": 20},
+            {"op": "hold", "who": "debtor", "item": "minecraft:bread", "ticks": 900, "if": "mark:well_carried_bread"},
+            {"op": "hold", "who": "debtor", "item": "minecraft:totem_of_undying", "ticks": 900, "if": "mark:well_carried_doll"},
+            {"op": "hold", "who": "debtor", "item": "minecraft:cobblestone", "ticks": 900, "if": "mark:well_carried_stone"},
+            {"op": "well", "does": "open", "delay": 50},
+            {
+              "op": "rope",
+              "who": "debtor",
+              "ticks": 3000,
+              "delay": 30,
+              "held": "well_rope_held",
+              "mark": "well_rope_slipped",
+              "slipped": "end:dropped",
+              "ask": ["Take the rope. Twice round the post, and hold it.", "The rope. I'll not go over till you've hold of it."]
+            }
+          ]
+        },
+        {
+          "until": "rope:held",
+          "gap": 3,
+          "say": "He goes over the lip backwards with it held against his chest. The dark takes him at the knees, then at the shoulders.",
+          "sound": "minecraft:block.wood.step",
+          "play": [
+            {"op": "down", "who": "+debtor", "secs": 13}
+          ]
+        },
+        {
+          "gap": 10,
+          "say": "The rope pays out a long way. Further than the well is deep.",
+          "play": [
+            {"op": "sound", "sound": "minecraft:block.wool.step", "at": "mouth", "volume": 1.0, "pitch": 0.5},
+            {"op": "sound", "sound": "minecraft:block.wood.step", "at": "mouth", "volume": 0.7, "pitch": 0.5, "delay": 50},
+            {"op": "sound", "sound": "minecraft:block.wool.step", "at": "mouth", "volume": 0.8, "pitch": 0.5, "delay": 90}
+          ]
+        },
+        {
+          "gap": 8,
+          "say": "The rope stops. Nothing comes up, no voice and no sound, for as long as it takes to say the hours.",
+          "play": [
+            {"op": "silence", "ticks": 180}
+          ]
+        },
+        {
+          "gap": 10,
+          "say": {
+            "?mark:well_carried_stone": "Three knocks come up through the stone, slow and even. Then a long scraping, as of something heavy being turned over and over.",
+            "?": "Three knocks come up through the stone, slow and even. Then one more, lighter."
+          },
+          "play": [
+            {"op": "sound", "sound": "minecraft:block.stone.hit", "at": "mouth", "volume": 1.6, "pitch": 0.5},
+            {"op": "sound", "sound": "minecraft:block.stone.hit", "at": "mouth", "volume": 1.6, "pitch": 0.5, "delay": 22},
+            {"op": "sound", "sound": "minecraft:block.stone.hit", "at": "mouth", "volume": 1.6, "pitch": 0.5, "delay": 44},
+            {
+              "op": "sound",
+              "sound": "minecraft:block.stone.hit",
+              "at": "mouth",
+              "volume": 0.8,
+              "pitch": 0.9,
+              "delay": 90,
+              "if": "!mark:well_carried_stone"
+            },
+            {
+              "op": "sound",
+              "sound": "minecraft:block.grindstone.use",
+              "at": "mouth",
+              "volume": 1.0,
+              "pitch": 0.5,
+              "delay": 80,
+              "if": "mark:well_carried_stone"
+            }
+          ]
+        },
+        {
+          "gap": 8,
+          "say": "Then the rope goes tight, and it isn't him. It draws, slow and even, the way you'd draw a bucket.",
+          "play": [
+            {"op": "tug"},
+            {"op": "tug", "delay": 28},
+            {"op": "tug", "delay": 56},
+            {"op": "tug", "delay": 90}
+          ]
+        },
+        {
+          "gap": 9,
+          "who": "debtor",
+          "say": {
+            "?mark:well_carried_doll": "It took her. It held her up to look at her a long while, and it took her gentle. Pull me up. Pull.",
+            "?mark:well_carried_stone": "It took it. And it laughed. I never want to hear that again as long as I live. Pull me up, for pity's sake.",
+            "?": "It took it. It turned it over like a man with a coin he doesn't know, and then it took it. Pull me up."
+          },
+          "play": [
+            {"op": "up", "who": "+debtor", "out": true, "secs": 10, "delay": 30},
+            {"op": "well", "does": "stones", "if": "mark:well_carried_stone"}
+          ]
+        },
+        {
+          "gap": 13,
+          "say": "He gets down with his back against the stones and holds his two hands up in front of him, open, and looks at them.",
+          "play": [
+            {"op": "slack"},
+            {"op": "turn", "who": "+debtor", "at": "steading"},
+            {"op": "crouch", "who": "debtor", "ticks": 300}
+          ]
+        },
+        {
+          "gap": 8,
+          "who": "girl",
+          "say": "It's stopped. Father? It's stopped.",
+          "play": [
+            {"op": "turn", "who": "+debtor", "at": "girl", "delay": 20}
+          ]
+        },
+        {"gap": 6, "who": "debtor", "say": "I know it has, my love. Go to your bed."}
+      ],
       "journal": "{debtor} went down his well with one thing in his two hands, and gave it. Something took it from him.",
       "then": "end:loophole",
       "within": "seventh",
-      "late": "end:chose",
-      "until": "before the seventh night"
+      "late": "seventh_night",
+      "until": "before the seventh night",
+      "aim": "Hold the rope",
+      "radius": 14
     },
     "mine_night": {
       "do": "vigil",
       "at": "well",
       "when": "night",
-      "gap": 9,
+      "gap": 7,
       "goal": "Go to {place:well} after dark and call down",
       "lines": [
         {
-          "say": "The nails come out of the well cover easily. They have been worked loose from underneath.",
-          "sound": "minecraft:block.wood.hit"
+          "say": "It knocks while I'm standing there. Three, and then three.",
+          "play": [
+            {"op": "hush", "ticks": 1800},
+            {"op": "well", "does": "knock", "delay": 10},
+            {"op": "well", "does": "knock", "delay": 90}
+          ]
         },
         {
+          "gap": 9,
+          "say": "The nails come out of the well cover easily. They have been worked loose from underneath.",
+          "play": [
+            {"op": "sound", "sound": "minecraft:block.wood.hit", "at": "cover", "volume": 1.0, "pitch": 0.8, "delay": 10},
+            {"op": "sound", "sound": "minecraft:block.wood.hit", "at": "cover", "volume": 1.0, "pitch": 0.8, "delay": 30},
+            {"op": "well", "does": "open", "delay": 50}
+          ]
+        },
+        {
+          "gap": 8,
           "say": "I call down that the debt at this well has a new name on it, and I say the name.",
           "sound": "minecraft:ambient.cave",
           "mark": "well_debt_called"
         },
         {
+          "gap": 8,
           "say": "The rope begins to come up by itself, hand over hand, with nobody at the windlass.",
-          "sound": "minecraft:block.wood.step"
+          "play": [
+            {"op": "silence", "ticks": 300},
+            {"op": "bring", "role": "caller", "kind": "minecraft:drowned", "how": "stand", "at": "mouth", "stand": "deep"},
+            {"op": "turn", "who": "+caller", "at": "player"},
+            {"op": "up", "who": "+caller", "secs": 11, "delay": 5},
+            {"op": "sound", "sound": "minecraft:entity.generic.splash", "at": "mouth", "volume": 0.8, "pitch": 0.5, "delay": 20},
+            {"op": "sound", "sound": "minecraft:block.wood.step", "at": "mouth", "volume": 0.9, "pitch": 0.6, "delay": 50},
+            {"op": "sound", "sound": "minecraft:block.wood.step", "at": "mouth", "volume": 0.9, "pitch": 0.6, "delay": 90},
+            {"op": "sound", "sound": "minecraft:block.wood.step", "at": "mouth", "volume": 1.0, "pitch": 0.6, "delay": 130},
+            {"op": "particles", "kind": "splash", "at": "+caller", "count": 30, "delay": 220}
+          ]
         },
         {
+          "gap": 13,
           "say": "It stands in the well mouth with the water running off it, and it looks at my hands for a long time.",
-          "sound": "minecraft:entity.generic.splash"
+          "play": [
+            {"op": "turn", "who": "+caller", "at": "player"},
+            {"op": "particles", "kind": "tears", "at": "+caller", "count": 12},
+            {"op": "particles", "kind": "tears", "at": "+caller", "count": 12, "delay": 40},
+            {"op": "particles", "kind": "tears", "at": "+caller", "count": 12, "delay": 80}
+          ]
         },
+        {"gap": 9, "who": "caller", "say": "Seven summers. Sweet water wherever you drink. Then you carry it down, in your own two hands."},
         {
-          "who": "caller",
-          "say": "Seven summers. Sweet water wherever you drink. Then you carry it down, in your own two hands."
-        },
-        {
+          "gap": 9,
           "say": "It goes down the way it came. Behind it, the well begins to fill.",
-          "sound": "minecraft:item.bucket.fill"
+          "play": [
+            {"op": "down", "who": "+caller", "secs": 9, "lost": true},
+            {"op": "well", "does": "fill", "delay": 150}
+          ]
+        },
+        {
+          "gap": 13,
+          "say": "{girl} is at her window with the candle. It's me she looks at, not the well. Then she puts it out.",
+          "play": [
+            {"op": "well", "does": "dark", "delay": 70}
+          ]
         }
       ],
       "journal": "I called down the well that the debt was mine. Something came up the rope and looked at my hands, and went down again. The well is filling.",
       "then": "end:mine",
       "within": "seventh",
-      "late": "end:chose",
-      "until": "before the seventh night"
+      "late": "seventh_night",
+      "until": "before the seventh night",
+      "aim": "Take the debt on yourself",
+      "radius": 14
     },
     "pay_talk": {
       "do": "talk",
@@ -472,12 +569,8 @@
           "say": "Go, then. I'll walk you to it.",
           "i_say": "Then go. I'll walk you there.",
           "then": "pay_walk",
-          "for": [
-            "law"
-          ],
-          "irks": [
-            "mercy"
-          ],
+          "for": ["law"],
+          "irks": ["mercy"],
           "journal": "{debtor} will not carry his daughter down. He means to carry himself."
         },
         {
@@ -493,23 +586,14 @@
           "i_say": "You dried the Pasks' well to sell them their own water. Yes. Take yourself down.",
           "then": "pay_walk",
           "mark": "well_shamed",
-          "for": [
-            "vengeance",
-            "law"
-          ],
-          "irks": [
-            "mercy"
-          ],
+          "for": ["vengeance", "law"],
+          "irks": ["mercy"],
           "journal": "I told {debtor} what his tablet says about the Pasks' well. He did not deny it. He means to carry himself down."
         },
-        {
-          "say": "Wait. There may be another road.",
-          "i_say": "Wait. There might be another way.",
-          "then": "ways"
-        }
+        {"say": "Wait. There may be another road.", "i_say": "Wait. There might be another way.", "then": "ways"}
       ],
       "within": "seventh",
-      "late": "end:chose",
+      "late": "seventh_night",
       "until": "before the seventh night"
     },
     "coin_back": {
@@ -521,7 +605,7 @@
       "journal": "We let coin down the well on the bucket. It came back up, counted and stacked.",
       "then": "ways",
       "within": "seventh",
-      "late": "end:chose",
+      "late": "seventh_night",
       "until": "before the seventh night"
     },
     "pay_walk": {
@@ -533,50 +617,234 @@
       "failed": "end:debtor_dead",
       "then": "pay_watch",
       "within": "seventh",
-      "late": "end:chose",
+      "late": "seventh_night",
       "until": "before the seventh night"
     },
     "pay_watch": {
       "do": "vigil",
-      "scene": [{"op": "film", "from": "well", "up": 2.0, "side": 1.0, "at": "debtor", "ticks": 80, "delay": 20}, {"op": "hold", "who": "debtor", "item": "minecraft:lead", "ticks": 600}, {"op": "hush", "ticks": 1200, "delay": 40}],
       "at": "well",
       "when": "night",
-      "gap": 9,
+      "gap": 7,
       "goal": "See {debtor} down the well",
       "lines": [
         {
           "who": "debtor",
-          "say": "Tell {girl} I went to see about the water. It's near enough true."
+          "say": "Tell {girl} I went to see about the water. It's near enough true.",
+          "play": [
+            {"op": "hush", "ticks": 1800},
+            {"op": "bring", "role": "debtor", "how": "walk", "at": "mouth", "stand": "well"},
+            {"op": "turn", "who": "+debtor", "at": "player", "delay": 20},
+            {"op": "well", "does": "open", "delay": 60}
+          ]
         },
         {
+          "gap": 9,
           "say": "He goes over the lip with his hands empty. He does not ask for the rope to be held.",
-          "sound": "minecraft:block.wood.step"
+          "sound": "minecraft:block.wood.step",
+          "play": [
+            {"op": "turn", "who": "+debtor", "at": "girl"},
+            {"op": "down", "who": "+debtor", "secs": 13, "lost": true, "delay": 50}
+          ]
         },
         {
+          "gap": 15,
           "say": "The rope goes slack all at once.",
-          "sound": "minecraft:block.wood.hit"
+          "play": [
+            {"op": "sound", "sound": "minecraft:item.lead.untied", "at": "mouth", "volume": 1.2, "pitch": 0.6},
+            {"op": "silence", "ticks": 140}
+          ]
         },
         {
+          "gap": 8,
           "say": "Under the stone something begins to hum. It is a churning tune, very slow.",
-          "sound": "minecraft:block.amethyst_block.resonate"
+          "play": [
+            {"op": "tune", "at": "mouth", "slow": true}
+          ]
         },
         {
+          "gap": 12,
           "say": "By the time the tune is done there is water in the well, black and still, a hand below the lip.",
-          "sound": "minecraft:item.bucket.fill"
+          "play": [
+            {"op": "well", "does": "fill"}
+          ]
+        },
+        {
+          "gap": 8,
+          "say": "{girl} has come out on the step with her candle. She has her head on one side, listening.",
+          "play": [
+            {"op": "well", "does": "door"},
+            {
+              "op": "bring",
+              "role": "girl",
+              "how": "walk",
+              "at": "mouth",
+              "from": "inside",
+              "stand": "door",
+              "holds": "minecraft:candle",
+              "pace": 0.07
+            },
+            {"op": "turn", "who": "+girl", "at": "player", "delay": 90}
+          ]
+        },
+        {"gap": 7, "who": "girl", "say": "Did he go to see about the water?"},
+        {"gap": 5, "say": "I tell her he did."},
+        {
+          "gap": 6,
+          "say": "She hums the tune back to it, at the right speed. Under the stone it stops, and then it tries to keep up.",
+          "play": [
+            {"op": "turn", "who": "+girl", "at": "mouth"},
+            {"op": "tune", "at": "+girl", "delay": 10},
+            {"op": "tune", "at": "mouth", "slow": true, "delay": 90}
+          ]
+        },
+        {
+          "gap": 9,
+          "play": [
+            {"op": "off", "who": "+girl"}
+          ]
         }
       ],
       "journal": "{debtor} went down his well with empty hands. The rope went slack, and the well filled.",
       "then": "end:paid",
       "within": "seventh",
+      "late": "seventh_night",
+      "until": "before the seventh night",
+      "aim": "See him down",
+      "radius": 14
+    },
+    "seventh_night": {
+      "do": "vigil",
+      "at": "well",
+      "when": "night",
+      "radius": 16,
+      "gap": 8,
+      "clock": {"last": 0},
+      "within": "last",
       "late": "end:chose",
-      "until": "before the seventh night"
+      "until": "before the night is out",
+      "goal": "Be at {place:well} on the seventh night",
+      "aim": "Don't let it choose",
+      "lines": [
+        {
+          "say": "Nobody has nailed the cover down again. There would be no use in it.",
+          "play": [
+            {"op": "hush", "ticks": 2400},
+            {"op": "bring", "role": "debtor", "how": "walk", "at": "mouth", "from": "inside", "stand": "door", "pace": 0.08},
+            {"op": "well", "does": "door"}
+          ]
+        },
+        {
+          "gap": 8,
+          "who": "debtor",
+          "say": "I can't think what to hold. I've been picking things up in that kitchen all day, and putting them down again."
+        },
+        {
+          "gap": 9,
+          "say": "It doesn't knock.",
+          "play": [
+            {"op": "silence", "ticks": 240}
+          ]
+        },
+        {
+          "gap": 7,
+          "say": "The cover goes over on its back. Something comes up over the lip with the water running off it.",
+          "play": [
+            {"op": "well", "does": "open"},
+            {"op": "bring", "role": "caller", "kind": "minecraft:drowned", "how": "stand", "at": "mouth", "stand": "deep"},
+            {"op": "turn", "who": "+caller", "at": "player"},
+            {"op": "up", "who": "+caller", "secs": 9, "delay": 5, "out": true},
+            {"op": "sound", "sound": "minecraft:entity.generic.splash", "at": "mouth", "volume": 0.8, "pitch": 0.5, "delay": 20},
+            {"op": "sound", "sound": "minecraft:block.wood.step", "at": "mouth", "volume": 0.9, "pitch": 0.6, "delay": 50},
+            {"op": "sound", "sound": "minecraft:block.wood.step", "at": "mouth", "volume": 0.9, "pitch": 0.6, "delay": 90},
+            {"op": "sound", "sound": "minecraft:block.wood.step", "at": "mouth", "volume": 1.0, "pitch": 0.6, "delay": 130},
+            {"op": "particles", "kind": "splash", "at": "+caller", "count": 30, "delay": 180}
+          ]
+        },
+        {
+          "gap": 12,
+          "say": "It goes up to the house. {debtor} is standing in the door. It stops, and looks at his hands, one and then the other, and he moves out of its way.",
+          "play": [
+            {"op": "turn", "who": "+caller", "at": "+debtor"},
+            {"op": "go", "who": "+caller", "to": "+debtor", "ring": 1.5, "pace": 0.045},
+            {"op": "go", "who": "+debtor", "to": "steading", "ring": 0.4, "delay": 150},
+            {"op": "turn", "who": "+debtor", "at": "+caller", "delay": 155}
+          ]
+        },
+        {
+          "gap": 12,
+          "say": "{girl} comes down by herself, with no shoes on.",
+          "play": [
+            {"op": "bring", "role": "girl", "how": "walk", "at": "+caller", "from": "inside", "stand": "door", "pace": 0.06},
+            {"op": "turn", "who": "+caller", "at": "+girl"}
+          ]
+        },
+        {"gap": 7, "who": "girl", "say": "It's only asking, Father. You never let it ask."},
+        {
+          "gap": 7,
+          "say": "It turns round, and she goes after it. It stopped for him. It would stop for anybody in its way, to see what's in their hands.",
+          "play": [
+            {"op": "go", "who": "+caller", "to": "lip", "ring": 0.2, "pace": 0.018},
+            {"op": "go", "who": "+girl", "to": "well", "ring": 0.2, "pace": 0.018, "delay": 10},
+            {"op": "heeds", "who": "+caller", "secs": 6},
+            {"op": "heeds", "who": "+girl", "follows": true},
+            {"op": "turn", "who": "+debtor", "at": "+girl", "delay": 20}
+          ]
+        },
+        {
+          "until": "passed:caller",
+          "gap": 3,
+          "if": "stood:caller",
+          "say": "I'm in its way. It looks at my hands, one and then the other, for a long time. I don't move."
+        },
+        {
+          "gap": 8,
+          "if": "stood:caller",
+          "who": "caller",
+          "say": "Seven summers. Sweet water wherever you drink. Then you carry it down, in your own two hands."
+        },
+        {
+          "gap": 8,
+          "if": "stood:caller",
+          "mark": "well_stood",
+          "say": "It goes round me and down the way it came, and the water comes up after it. {girl} is left standing there with her hand still out.",
+          "after": 13,
+          "lost": "end:mine",
+          "play": [
+            {"op": "down", "who": "+caller", "secs": 9, "lost": true},
+            {"op": "well", "does": "fill", "delay": 150},
+            {"op": "turn", "who": "+girl", "at": "player", "delay": 60},
+            {"op": "go", "who": "+debtor", "to": "+girl", "ring": 0.9, "delay": 80}
+          ]
+        },
+        {
+          "gap": 1,
+          "mark": "well_let_go",
+          "say": "Nobody is in its way. They go over the lip together, it first, and her holding on to it by two fingers.",
+          "after": 15,
+          "lost": "end:chose",
+          "play": [
+            {"op": "down", "who": "+caller", "secs": 9, "lost": true},
+            {"op": "down", "who": "+girl", "secs": 11, "lost": true, "delay": 30},
+            {"op": "well", "does": "fill", "delay": 250},
+            {"op": "go", "who": "+debtor", "to": "well", "ring": 0.3, "delay": 120}
+          ]
+        }
+      ],
+      "journal": "The seventh night came for what is owed at the well.",
+      "then": "end:chose"
     }
   },
   "endings": {
-    "dropped": {"failed": true, "text": "{debtor} went over the lip backwards with the rope against his chest, and the rope ran through my hands. I heard him a long way down, and then I didn't.", "reward": {"hearts": -20}, "town": ["{debtor} fell in his own well the night before the seventh. {player} was holding the rope, they say.", "The girl won't go near the yard. Somebody's taken her in."]},
-    "refused": {
-      "text": "I told {giver} that a dry well is a dry well, and left the Marlows to theirs."
+    "dropped": {
+      "failed": true,
+      "text": "{debtor} went over the lip backwards with the rope against his chest, and the rope ran through my hands. I heard him a long way down, and then I didn't.",
+      "reward": {"hearts": -20},
+      "town": [
+        "{debtor} fell in his own well the night before the seventh. {player} was holding the rope, they say.",
+        "The girl won't go near the yard. Somebody's taken her in."
+      ]
     },
+    "refused": {"text": "I told {giver} that a dry well is a dry well, and left the Marlows to theirs."},
     "loophole": {
       "karma": {"light": 4},
       "text": {
@@ -584,24 +852,15 @@
         "?mark:well_carried_stone": "{debtor} carried a stone from his own yard down the well in his own two hands. It was taken, and it was laughed at. The tablet's words were kept to the letter. The well is dry, and it has stopped knocking.",
         "?": "{debtor} carried a heel of bread down the well in his own two hands, and what is down there took it as the dearest thing carried down. The tablet's words were kept to the letter. The well is dry, and it has stopped knocking."
       },
-      "reward": {
-        "coins": 10,
-        "hearts": 25,
-        "reputation": 8
-      },
-      "marks": [
-        "well_words_kept"
-      ],
+      "reward": {"coins": 10, "hearts": 25, "reputation": 8},
+      "marks": ["well_words_kept"],
       "town": [
         "The Marlow well's dry as a kiln and he's digging a new one in the low field. He whistles while he digs. I'd not heard that man whistle in seven years.",
         "Nothing knocks up at Marlow's any more. I went and listened myself, a whole evening, like a fool."
       ],
       "later": [
         {
-          "days": [
-            15,
-            25
-          ],
+          "days": [15, 25],
           "if": "mark:well_carried_doll",
           "letter": {
             "from": "{debtor}",
@@ -613,84 +872,54 @@
           }
         },
         {
-          "days": [
-            15,
-            25
-          ],
+          "days": [15, 25],
           "if": "mark:well_carried_bread",
           "town": [
             "Marlow drew up the old well bucket last week, meaning to burn it. There was a heel of bread in it, green with age, with one bite out of it. He burned the bucket anyway."
           ]
         },
         {
-          "days": [
-            15,
-            25
-          ],
+          "days": [15, 25],
           "if": "mark:well_carried_stone",
           "scene": [
-            [
-              "a",
-              "Have you seen the old well at Marlow's? It's full to the lip."
-            ],
-            [
-              "b",
-              "With water? After all that?"
-            ],
-            [
-              "a",
-              "With stones. Round ones, wet, each the size of a fist. Hundreds of them. Nobody carted them there."
-            ],
-            [
-              "b",
-              "Then somebody has had the last word, and it wasn't Marlow."
-            ]
+            ["a", "Have you seen the old well at Marlow's? It's full to the lip."],
+            ["b", "With water? After all that?"],
+            ["a", "With stones. Round ones, wet, each the size of a fist. Hundreds of them. Nobody carted them there."],
+            ["b", "Then somebody has had the last word, and it wasn't Marlow."]
           ]
         },
         {
-          "days": [
-            10,
-            14
-          ],
+          "days": [10, 14],
           "if": "asked=more",
           "town": [
             "The Pasks' well came back in the night. Seven years dry, and sweet as you like by morning. Old Pask sat down in his own yard and cried.",
             "Seven summers the Pasks carted water from Marlow's and paid for every barrel. Now theirs runs again, and nobody can say why it ever stopped."
           ]
         }
-      ]
+      ],
+      "effects": ["well_kept"]
     },
     "mine": {
       "karma": {"light": 6},
-      "text": "I called down the well that the debt at the Marlow steading was mine. What came up the rope looked at my hands and agreed to it. {debtor}'s well is full again. I have seven summers of sweet water wherever I drink, and at the end of them I am to carry down the dearest thing I have.",
-      "reward": {
-        "hearts": 30,
-        "reputation": 10
+      "text": {
+        "?mark:well_stood": "It came up on the seventh night for what it was owed, and I was in its way. It looked at my hands and took them for the bargain instead. {debtor}'s well is full again, and {girl} is in her own bed. I have seven summers of sweet water wherever I drink, and at the end of them I am to carry down the dearest thing I have.",
+        "?": "I called down the well that the debt at the Marlow steading was mine. What came up the rope looked at my hands and agreed to it. {debtor}'s well is full again. I have seven summers of sweet water wherever I drink, and at the end of them I am to carry down the dearest thing I have."
       },
-      "marks": [
-        "well_debt_mine"
-      ],
+      "reward": {"hearts": 30, "reputation": 10},
+      "marks": ["well_debt_mine"],
       "town": [
         "The Marlow well filled overnight, and Marlow has taken the nails out of the cover. He'll not say what changed. He looks at {player} the way you'd look at somebody who paid your fine."
       ],
       "returns": {
         "who": "caller",
-        "days": [
-          12,
-          20
-        ],
+        "days": [12, 20],
         "as": "warning",
         "say": "One summer is begun. Six come after it. I know your hands now. I can wait until you have something dear.",
-        "gift": [
-          "minecraft:water_bucket"
-        ]
+        "gift": ["minecraft:water_bucket"]
       },
       "later": [
         {
-          "days": [
-            25,
-            40
-          ],
+          "days": [25, 40],
           "letter": {
             "from": "nobody the runner could name",
             "tongue": "old",
@@ -703,40 +932,30 @@
           }
         },
         {
-          "days": [
-            10,
-            14
-          ],
+          "days": [10, 14],
           "if": "asked=more",
           "town": [
             "The Pasks' well came back in the night. Seven years dry, and sweet as you like by morning. Old Pask sat down in his own yard and cried.",
             "Seven summers the Pasks carted water from Marlow's and paid for every barrel. Now theirs runs again, and nobody can say why it ever stopped."
           ]
         }
-      ]
+      ],
+      "effects": ["well_full"]
     },
     "paid": {
       "text": {
         "?mark:well_shamed": "I told {debtor} what his tablet says of the Pasks' well, and he carried himself down his own with empty hands. The rope went slack. By morning the well was full. {girl} has her father's debt paid, and no father.",
         "?": "{debtor} would not carry his daughter down, so he carried himself, with empty hands, as the dearest thing he had left to give. The rope went slack. By morning the well was full. {girl} has her father's debt paid, and no father."
       },
-      "reward": {
-        "coins": 6,
-        "hearts": -10
-      },
-      "marks": [
-        "well_paid"
-      ],
+      "reward": {"coins": 6, "hearts": -10},
+      "marks": ["well_paid"],
       "town": [
         "Marlow's gone. Went to see about the water, the girl says, and she says it as if she half believes it.",
         "The well's sweet again up at Marlow's. I'll not drink from it. I'd sooner walk to the beck."
       ],
       "later": [
         {
-          "days": [
-            14,
-            24
-          ],
+          "days": [14, 24],
           "letter": {
             "from": "{girl}",
             "lines": [
@@ -747,119 +966,79 @@
           }
         },
         {
-          "days": [
-            10,
-            14
-          ],
+          "days": [10, 14],
           "if": "asked=more",
           "town": [
             "The Pasks' well came back in the night. Seven years dry, and sweet as you like by morning. Old Pask sat down in his own yard and cried.",
             "Seven summers the Pasks carted water from Marlow's and paid for every barrel. Now theirs runs again, and nobody can say why it ever stopped."
           ]
         }
-      ]
+      ],
+      "effects": ["well_full"]
     },
     "debtor_dead": {
       "failed": true,
       "text": "{debtor} died on the path to his own well, with nothing carried down. The seventh night came all the same. In the morning the cover was off the well, with its nails laid in a row along the lip, and {girl}'s bed was empty and wet through. The well is full.",
-      "reward": {
-        "hearts": -20
-      },
-      "marks": [
-        "well_chose"
-      ],
+      "reward": {"hearts": -20},
+      "marks": ["well_chose"],
       "town": [
         "Marlow dead on the path to his own well, and the girl's bed wet through, and the well full to the lip. All in the one week.",
         "Never ask a dry well for water out loud. My grandmother said it, and I laughed at her."
       ],
       "later": [
         {
-          "days": [
-            10,
-            18
-          ],
+          "days": [10, 18],
           "scene": [
-            [
-              "a",
-              "Marlow's wife says the well hums at night. A churning tune."
-            ],
-            [
-              "b",
-              "That's the wind in the shaft."
-            ],
-            [
-              "a",
-              "It hums it in a girl's voice. She says she'd know it anywhere."
-            ],
-            [
-              "b",
-              "Then don't tell me any more."
-            ]
+            ["a", "Marlow's wife says the well hums at night. A churning tune."],
+            ["b", "That's the wind in the shaft."],
+            ["a", "It hums it in a girl's voice. She says she'd know it anywhere."],
+            ["b", "Then don't tell me any more."]
           ]
         },
         {
-          "days": [
-            10,
-            14
-          ],
+          "days": [10, 14],
           "if": "asked=more",
           "town": [
             "The Pasks' well came back in the night. Seven years dry, and sweet as you like by morning. Old Pask sat down in his own yard and cried.",
             "Seven summers the Pasks carted water from Marlow's and paid for every barrel. Now theirs runs again, and nobody can say why it ever stopped."
           ]
         }
-      ]
+      ],
+      "effects": ["well_full"]
     },
     "chose": {
       "failed": true,
-      "text": "The seventh night came and nothing had been carried down. In the morning the cover was off the well, with its nails laid in a row along the lip, and {girl}'s bed was empty and wet through. The well is full.",
-      "reward": {
-        "hearts": -20
+      "text": {
+        "?mark:well_let_go": "The seventh night came and nothing had been carried down. It came up and asked for her, and nobody was in its way, and {girl} went down with it holding its hand. {debtor} has not spoken since. The well is full.",
+        "?": "The seventh night came and nothing had been carried down. In the morning the cover was off the well, with its nails laid in a row along the lip, and {girl}'s bed was empty and wet through. The well is full."
       },
-      "marks": [
-        "well_chose"
-      ],
+      "reward": {"hearts": -20},
+      "marks": ["well_chose"],
       "town": [
         "They found the Marlow girl's bed wet through and the well full to the lip. Marlow hasn't spoken since. He sits by it.",
         "Never ask a dry well for water out loud. My grandmother said it, and I laughed at her."
       ],
       "later": [
         {
-          "days": [
-            10,
-            18
-          ],
+          "days": [10, 18],
           "scene": [
-            [
-              "a",
-              "Marlow's wife says the well hums at night. A churning tune."
-            ],
-            [
-              "b",
-              "That's the wind in the shaft."
-            ],
-            [
-              "a",
-              "It hums it in a girl's voice. She says she'd know it anywhere."
-            ],
-            [
-              "b",
-              "Then don't tell me any more."
-            ]
+            ["a", "Marlow's wife says the well hums at night. A churning tune."],
+            ["b", "That's the wind in the shaft."],
+            ["a", "It hums it in a girl's voice. She says she'd know it anywhere."],
+            ["b", "Then don't tell me any more."]
           ]
         },
         {
-          "days": [
-            10,
-            14
-          ],
+          "days": [10, 14],
           "if": "asked=more",
           "town": [
             "The Pasks' well came back in the night. Seven years dry, and sweet as you like by morning. Old Pask sat down in his own yard and cried.",
             "Seven summers the Pasks carted water from Marlow's and paid for every barrel. Now theirs runs again, and nobody can say why it ever stopped."
           ]
         }
-      ]
+      ],
+      "effects": ["well_full"]
     }
-  }
+  },
+  "aim": "Settle what is owed at the well"
 }

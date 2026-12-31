@@ -1,0 +1,74 @@
+{
+  "start": {"by": "written"},
+  "title": "A test of somebody at the door",
+  "aim": "Keep the light",
+  "first": "watch",
+  "places": {
+    "spot": {"at": "written", "name": "the light"},
+    "step": {"at": "written", "name": "the step"}
+  },
+  "steps": {
+    "watch": {
+      "do": "vigil",
+      "at": "step",
+      "lamp": "spot",
+      "radius": 16,
+      "gap": 1,
+      "goal": "Keep the light",
+      "lines": [
+        {
+          "say": "Somebody comes to the door.",
+          "play": [
+            {"op": "bring", "as": "keeper", "kind": "jaymoskingdoms:zombie_knight", "how": "stand", "at": "step", "stand": "step"},
+            {"op": "knock", "at": "step"},
+            {"op": "lamp", "secs": 3}
+          ]
+        },
+        {
+          "until": "lamp:settled",
+          "wait": 20,
+          "if": "lamp:failed",
+          "say": "It goes out, and the door opens.",
+          "play": [
+            {"op": "door", "at": "step"}
+          ]
+        },
+        {
+          "gap": 2,
+          "if": "lamp:failed",
+          "say": "In they come.",
+          "play": [
+            {"op": "go", "who": "+keeper", "to": "light", "ring": 1.1, "pace": 0.12}
+          ]
+        },
+        {
+          "gap": 3,
+          "if": "lamp:failed",
+          "who": "+keeper",
+          "say": "There.",
+          "play": [
+            {"op": "relight"}
+          ]
+        },
+        {
+          "gap": 2,
+          "if": "lamp:relit",
+          "say": "Out they go.",
+          "play": [
+            {"op": "off", "who": "+keeper", "pace": 0.12},
+            {"op": "door", "at": "step", "shut": true, "delay": 60}
+          ]
+        },
+        {"gap": 4, "say": "It is quiet."}
+      ],
+      "then": "after"
+    },
+    "after": {
+      "do": "wait",
+      "days": [9, 9],
+      "goal": "Wait",
+      "then": "end:done"
+    }
+  },
+  "endings": {"done": {}}
+}

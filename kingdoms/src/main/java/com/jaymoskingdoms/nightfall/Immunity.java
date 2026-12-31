@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.nightfall;
 
 import com.jaymoskingdoms.Fx;
-import com.jaymoskingdoms.Vampires;
+import com.jaymoskingdoms.night.vampires.Vampires;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.effect.MobEffect;

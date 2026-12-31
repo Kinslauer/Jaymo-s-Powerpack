@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.soulslike;
 
-import com.jaymoskingdoms.Thralls;
+import com.jaymoskingdoms.night.undead.Thralls;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;

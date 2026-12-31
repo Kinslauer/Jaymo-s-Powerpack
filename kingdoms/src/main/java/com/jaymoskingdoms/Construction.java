@@ -1335,7 +1335,7 @@ public final class Construction {
 	}
 
 	/** (0.5.1) Where to walk next on the way to {@code goal}: the goal itself when it's near, else a spot {@link #LEG} along the way (paths are short). */
-	static BlockPos leg(ServerLevel level, net.minecraft.world.entity.Entity walker, BlockPos goal) {
+	public static BlockPos leg(ServerLevel level, net.minecraft.world.entity.Entity walker, BlockPos goal) {
 		double dx = goal.getX() + 0.5 - walker.getX(), dz = goal.getZ() + 0.5 - walker.getZ();
 		double across = Math.sqrt(dx * dx + dz * dz);
 		if (across <= LEG) {
@@ -1351,7 +1351,7 @@ public final class Construction {
 	}
 
 	/** A spot near {@code near} where one can stand (solid below, two blocks of room); the surface there if none. */
-	static BlockPos standable(ServerLevel level, BlockPos near, int radius) {
+	public static BlockPos standable(ServerLevel level, BlockPos near, int radius) {
 		for (int r = 0; r <= radius; r++) {
 			for (int dx = -r; dx <= r; dx++) {
 				for (int dz = -r; dz <= r; dz++) {

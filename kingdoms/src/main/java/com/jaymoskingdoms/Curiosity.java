@@ -92,7 +92,7 @@ public final class Curiosity {
 	// ---- what's heard --------------------------------------------------------------------------------------------------
 
 	/** (From {@link Awareness#heard}) Something {@code who} threw landed at {@code at}, heard {@code reach} blocks off. */
-	static void landed(ServerLevel level, Vec3 at, double reach, @Nullable UUID who) {
+	public static void landed(ServerLevel level, Vec3 at, double reach, @Nullable UUID who) {
 		if (who == null || reach < Hearing.FAINTEST) {
 			return;
 		}

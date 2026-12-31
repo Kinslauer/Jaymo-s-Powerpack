@@ -14,7 +14,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * What a troll hold ({@link com.jaymoskingdoms.TrollHolds}) is dressed with: the toll sign (a plank on a post, scratched with
+ * What a troll hold ({@link com.jaymoskingdoms.monsters.TrollHolds}) is dressed with: the toll sign (a plank on a post, scratched with
  * the marks a troll uses for what it will take) and the bone pile (what is left of those who would not pay). Each is a
  * plain prop facing the way it was set down, with nothing to open and no collision, drawn by its block model.
  */

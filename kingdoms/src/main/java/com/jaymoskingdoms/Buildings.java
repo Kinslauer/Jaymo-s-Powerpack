@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.world.hunters.GuildHall;
+import com.jaymoskingdoms.world.hunters.HunterDesigns;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -38,7 +40,7 @@ import org.jspecify.annotations.Nullable;
  * picking its own mix. Walls, towers, gatehouses and the palisade share one look across the settlement (so they join
  * up) and vary only in their details. Variant 0 is each building exactly as first designed.
  */
-final class Buildings {
+public final class Buildings {
 	/** The ring (blocks from the seat) where a realm's walls, towers and gatehouses go up, and a village's palisade. */
 	static final int WALL_RING_MIN = 56, WALL_RING_MAX = 92, PALISADE_RING_MIN = 26, PALISADE_RING_MAX = 46;
 	/** (Andy's leather picks) A realm's tannery stands at least this far from the seat, for the smell. */
@@ -1566,7 +1568,7 @@ final class Buildings {
 	 * (0.5.7) a building's own picks: its roofing, a second colour, a light infill for timber frames, its windows, and the
 	 * chances it rolls for everything else. The plain kit ({@link #classic}) picks nothing: every choice is the first.
 	 */
-	static final class Kit {
+	public static final class Kit {
 		/** (coloured blocks are looked up by name: 26.3 keeps them in collections, not fields) */
 		static final Block WHITE_WOOL = block("white_wool", Blocks.HAY_BLOCK);
 		/** How strongly the land's own palette counts against what the settlement's buildings are made of. */
@@ -1576,13 +1578,13 @@ final class Buildings {
 		private static final String[] FLOWERS = {"poppy", "dandelion", "blue_orchid", "allium", "azure_bluet", "red_tulip", "orange_tulip",
 			"oxeye_daisy", "cornflower", "lily_of_the_valley", "fern"};
 
-		final Palette p;
+		public final Palette p;
 		/** (0.7.483) The land's own palette (one of {@link Palette}'s, by biome): what regional design a job hall takes ({@link JobHalls}). */
 		final Palette land;
 		final boolean village;
 		/** (0.7.250) It stands among the cherry trees: the Blossom land's way of building ({@link Blossom}). */
 		final boolean blossom;
-		final Block door, gate;
+		public final Block door, gate;
 		final BlockState woodStairs, wool, bed, carpet, road;
 		/** (0.5.7) roofing (stairs, slab, the full block), a second colour, timber-frame infill, windows */
 		final BlockState roofStairs, roofSlab, roofBlock, accentWool, infill, pane;
@@ -1598,7 +1600,7 @@ final class Buildings {
 		String fungus = "";
 		/** (Andy's smeltery pick w3) how big the smithy's smeltery is: by the settlement it's built for ({@link TownSmelteries#size}) */
 		TownSmelteries.Size smeltery = TownSmelteries.Size.TOWN;
-		final int salt;
+		public final int salt;
 		private final List<String> colours;
 		private final RandomSource r;
 
@@ -1906,21 +1908,21 @@ final class Buildings {
 	}
 
 	/** A blueprint being drawn: later blocks at the same spot replace earlier ones; laid bottom up. */
-	static final class Sketch {
+	public static final class Sketch {
 		private final String id;
 		private final int w, d, h;
 		private final Map<BlockPos, BlockState> blocks = new LinkedHashMap<>();
 		private final Map<BlockPos, Blueprint.Spot> spots = new LinkedHashMap<>();
 
 		/** {@code h} is how high it may reach; the blueprint's height is what it really reaches. */
-		Sketch(String id, int w, int d, int h) {
+		public Sketch(String id, int w, int d, int h) {
 			this.id = id;
 			this.w = w;
 			this.d = d;
 			this.h = h;
 		}
 
-		void set(int x, int y, int z, BlockState state) {
+		public void set(int x, int y, int z, BlockState state) {
 			if (x < 0 || x >= this.w || z < 0 || z >= this.d || y < 0 || y >= this.h) {
 				return;
 			}
@@ -1941,7 +1943,7 @@ final class Buildings {
 			this.spots.put(at, new Blueprint.Spot(at, role, facing));
 		}
 
-		void door(int x, int y, int z, Direction facing, Block door) {
+		public void door(int x, int y, int z, Direction facing, Block door) {
 			BlockState lower = door.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing);
 			this.set(x, y, z, lower.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.LOWER));
 			this.set(x, y + 1, z, lower.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER));
@@ -2041,7 +2043,7 @@ final class Buildings {
 			}
 		}
 
-		static BlockState facing(Block block, Direction facing) {
+		public static BlockState facing(Block block, Direction facing) {
 			BlockState state = block.defaultBlockState();
 			if (state.hasProperty(BlockStateProperties.FACING_HOPPER)) {
 				// (hoppers, and the smeltery's faucets)
@@ -2061,7 +2063,7 @@ final class Buildings {
 		}
 
 		/** A lantern (or anything that hangs) hanging from the block above. */
-		static BlockState hanging(Block block) {
+		public static BlockState hanging(Block block) {
 			BlockState state = block.defaultBlockState();
 			return state.hasProperty(BlockStateProperties.HANGING) ? state.setValue(BlockStateProperties.HANGING, true) : state;
 		}
@@ -2083,12 +2085,12 @@ final class Buildings {
 		}
 
 		/** (0.5.7) The same, its mossy and cracked stones placed by {@code salt} (each building its own). */
-		static BlockState weathered(Palette p, int x, int y, int z, int salt) {
+		public static BlockState weathered(Palette p, int x, int y, int z, int salt) {
 			int n = Math.floorMod(x * 31 + y * 17 + z * 7 + salt, 11);
 			return n == 0 ? p.mossy() : n == 5 ? p.cracked() : p.wall();
 		}
 
-		Blueprint done() {
+		public Blueprint done() {
 			List<Blueprint.Placement> out = new ArrayList<>();
 			int high = 0;
 			for (Map.Entry<BlockPos, BlockState> e : this.blocks.entrySet()) {

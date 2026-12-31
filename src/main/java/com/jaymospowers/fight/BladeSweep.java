@@ -1,5 +1,6 @@
 package com.jaymospowers.fight;
 
+import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.boxing.BoxingGear;
 import com.jaymospowers.core.Dismember;
 import com.jaymospowers.core.LimbBoxes;
@@ -502,7 +503,7 @@ final class BladeSweep {
 			shove = Math.max(shove, Hold.SHOVE * swing.charge);
 		}
 		if (target.isAlive() && shove > 0.0F) {
-			float push = 1.0F + EnchantmentHelper.modifyKnockback(level, weapon, target, source, 0.0F);
+			float push = 1.0F + EnchantmentHelper.modifyKnockback(level, weapon, target, source, 0.0F) + KingdomsCompat.furnaceBoost(owner);
 			target.knockback((swing.finisher() ? 0.85F : Mth.lerp(swing.charge, 0.4F, 0.85F)) * shove * push, Mth.sin(yaw), -Mth.cos(yaw), source, dealt);
 		}
 		AirFight.onHit(swing, target);

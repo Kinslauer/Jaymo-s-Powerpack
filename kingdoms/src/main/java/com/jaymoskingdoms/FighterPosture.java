@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.bosses.BossPosture;
 import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.Map;

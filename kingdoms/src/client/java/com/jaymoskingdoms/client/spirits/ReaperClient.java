@@ -3,7 +3,7 @@ package com.jaymoskingdoms.client.spirits;
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.PowersCompat;
-import com.jaymoskingdoms.Reaper;
+import com.jaymoskingdoms.night.undead.Reaper;
 import com.jaymoskingdoms.spirits.ReaperStand;
 import com.jaymoskingdoms.spirits.SpiritStance;
 import com.jaymoskingdoms.client.hud.HudZones;

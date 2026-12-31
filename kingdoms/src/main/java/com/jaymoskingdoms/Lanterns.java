@@ -389,6 +389,16 @@ public final class Lanterns {
 		return new long[] {entry.get(0), entry.get(1)};
 	}
 
+	/** When the lantern at {@code pos} runs out of fuel (game time). */
+	static long end(ServerLevel level, BlockPos pos) {
+		return fuel(level, pos, level.getGameTime())[0];
+	}
+
+	/** The lantern at {@code pos} burns till {@code end} (game time) on what is in it now (a tale's night: {@link NightPlay}). */
+	static void lasts(ServerLevel level, BlockPos pos, long end) {
+		set(level, pos, end, Math.max(COAL_TICKS, end - level.getGameTime()));
+	}
+
 	/** Sets the lantern at {@code pos} to burn till {@code end} (or forgets it, with {@code end} below 0), dropping entries whose lantern is gone. */
 	private static void set(ServerLevel level, BlockPos pos, long end, long filled) {
 		put(level, pos, end >= 0 ? List.of(end, filled) : null);
@@ -436,7 +446,7 @@ public final class Lanterns {
 		return Mth.hsvToRgb(share(stack) / 3.0F, 1.0F, 1.0F);
 	}
 
-	private static void goOut(ServerLevel level, BlockPos pos, BlockState state) {
+	static void goOut(ServerLevel level, BlockPos pos, BlockState state) {
 		level.setBlockAndUpdate(pos, BURNT_LANTERN.defaultBlockState()
 			.setValue(LanternBlock.HANGING, state.getValue(LanternBlock.HANGING))
 			.setValue(LanternBlock.WATERLOGGED, state.getValue(LanternBlock.WATERLOGGED)));

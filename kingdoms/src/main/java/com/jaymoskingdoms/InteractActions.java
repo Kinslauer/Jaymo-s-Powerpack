@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.vampires.Accusations;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;

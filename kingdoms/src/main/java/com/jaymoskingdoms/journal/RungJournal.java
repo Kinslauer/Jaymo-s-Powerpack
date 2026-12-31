@@ -69,7 +69,7 @@ public final class RungJournal extends Item {
 	/**
 	 * Per tier (Hearth to Legend), its lines in the order they're written; line {@code n} of tier {@code t} is the lang key
 	 * {@code journal.jaymoskingdoms.<tier>.<n>}. The step into Wildlands carries the Aether test; the pod and the wreck come
-	 * with Dread and Legend. (0.7.492) The {@link com.jaymoskingdoms.Knowledge} bosses come last on each page.
+	 * with Dread and Legend. (0.7.492) The {@link com.jaymoskingdoms.bosses.Knowledge} bosses come last on each page.
 	 */
 	private static final Line[][] PAGES = {
 		{Line.hint(), Line.hint(), Line.hint()},
@@ -143,8 +143,8 @@ public final class RungJournal extends Item {
 				page.append(Component.translatable("journal.jaymoskingdoms." + tiers[t].key() + "." + n).withStyle(ChatFormatting.BLACK));
 			}
 			// the hordes, on the page of the tier they're on: how bold the dead have grown (a hint, never a number)
-			if (t == WorldTiers.of(player).ordinal() && com.jaymoskingdoms.ZombieHordes.begun(player.level().getServer())) {
-				int bold = Math.min(HORDE_LINES - 1, (int) (com.jaymoskingdoms.ZombieHordes.danger(player) * HORDE_LINES));
+			if (t == WorldTiers.of(player).ordinal() && com.jaymoskingdoms.night.undead.ZombieHordes.begun(player.level().getServer())) {
+				int bold = Math.min(HORDE_LINES - 1, (int) (com.jaymoskingdoms.night.undead.ZombieHordes.danger(player) * HORDE_LINES));
 				page.append("\n\n").append(Component.translatable("journal.jaymoskingdoms.hordes." + bold).withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
 			}
 			pages.add(Filterable.passThrough(page));

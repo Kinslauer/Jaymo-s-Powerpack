@@ -70,7 +70,7 @@ public abstract class WildBeast extends Animal implements WildLook {
 		this.targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
 		this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true,
 			(target, level) -> level.getDifficulty() != Difficulty.PEACEFUL && this.hunting(target)));
-		// (0.7.217) villagers too, for less ({@link com.jaymoskingdoms.VillagerHunters#VILLAGER_DAMAGE})
+		// (0.7.217) villagers too, for less ({@link com.jaymoskingdoms.monsters.VillagerHunters#VILLAGER_DAMAGE})
 		this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, net.minecraft.world.entity.npc.villager.AbstractVillager.class, true,
 			(target, level) -> level.getDifficulty() != Difficulty.PEACEFUL && this.hunting(target)));
 	}

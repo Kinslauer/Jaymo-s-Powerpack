@@ -5644,3 +5644,21 @@ Andy's pick: big schools show as dark patches moving under the water.
 
 - On the Reason look, Kitchen's screens take the HUD kit's look, as Powers' do (Andy's UI overhaul picks k1-k4, 2026-12-30): a warm plate with a bronze line and corner brackets, no stripe, the kit's colours, and titles in the title lettering. Charcoal and Vanilla light stay as they are.
 - Built; not played.
+
+## 0.10.44 (2026-12-31): follow Kingdoms' moved trunk saw (#4588)
+
+- Nothing changes in play. `TrunkCompat` looks for Kingdoms' `TrunkSaw` in its new folder, `world/woodland`; update both mods together.
+- Built, not played.
+
+## 0.10.45 (2026-12-31): MobRagdolls airborne ground state and AirFight speed steering (#4591)
+
+- **Airborne `onGround` fix** (`MobRagdolls`): `write()` now uses `RagdollBody.landed()` instead of `grounded()` so a ragdolled mob crumpled onto its own limbs in mid-air isn't falsely marked on the ground, and `thrown()` clears `onGround` when launched upward (`vy > 0.05`).
+- **In-flight steering** (`MobRagdolls.setSpeed`): lets Jaymo's Powers' `AirFight` steer an already-limp airborne mob's velocity for apex hang, rising spacing, enemy-step dip, and plunge drag without re-tumbling it or resetting its limp timer.
+- Built and verified in-game alongside Jaymo's Powers.
+
+## 0.10.46 (2026-12-31): no more smithing table warnings (#4592)
+
+- A smithing table is a crafting table by class, so new land wrote down a crafting grid to be made for each one and the log
+  got a warning when there was none: about 12,000 on the server in four days. None is written down now
+  (`NoGridOnOtherTablesMixin`). The crafting table keeps its grid as before.
+- Tested by Kingdoms' `SpeedTests.smithingTableHasNoGrid`. Not played.

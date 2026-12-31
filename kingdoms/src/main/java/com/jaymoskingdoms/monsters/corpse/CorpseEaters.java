@@ -78,7 +78,7 @@ import org.jspecify.annotations.Nullable;
  * blade still on him ({@link OldBonesFeature}).</li>
  * </ul>
  * The villages' side (the word passed when a body is found, the hurry to bury the dead before dark) is
- * {@link com.jaymoskingdoms.DeadWord}. Kinds are in data/jaymoskingdoms/tags/entity_type/kind/ (gnawers and burrowers are
+ * {@link com.jaymoskingdoms.world.hunters.DeadWord}. Kinds are in data/jaymoskingdoms/tags/entity_type/kind/ (gnawers and burrowers are
  * corpse-eaters; the bloated dead and the brute are the dead), so silver, the oils and the bestiary know them. Nothing here
  * copies The Conjunction of the Spheres: the code, names and art are our own.
  */

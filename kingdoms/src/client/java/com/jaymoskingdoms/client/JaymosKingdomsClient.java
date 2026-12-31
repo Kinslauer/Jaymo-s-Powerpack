@@ -89,14 +89,14 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		com.jaymoskingdoms.client.blast.BlastSmokeClient.register();
 		// (0.7.329) the second batch of Blockbench Workshop creatures
 		com.jaymoskingdoms.client.beasts.BeastsClient.register();
-		EntityRenderers.register(com.jaymoskingdoms.FallingTree.TYPE, FallingTreeRenderer::new);
+		EntityRenderers.register(com.jaymoskingdoms.world.woodland.FallingTree.TYPE, FallingTreeRenderer::new);
 		EntityRenderers.register(com.jaymoskingdoms.ThrownBlock.TYPE, ThrownBlockRenderer::new);
 		// 0.7.7: ships under sail, and the client's part in sailing
 		EntityRenderers.register(com.jaymoskingdoms.sailing.Ship.TYPE, ShipRenderer::new);
 		EntityRenderers.register(com.jaymoskingdoms.sailing.ShipShot.TYPE, context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 1.2F, false));
 		ShipClient.init();
-		BlockEntityRenderers.register(com.jaymoskingdoms.ChoppedLog.ENTITY, ChoppedLogRenderer::new);
-		BlockEntityRenderers.register(com.jaymoskingdoms.TreeStump.ENTITY, ChoppedLogRenderer::new);
+		BlockEntityRenderers.register(com.jaymoskingdoms.world.woodland.ChoppedLog.ENTITY, ChoppedLogRenderer::new);
+		BlockEntityRenderers.register(com.jaymoskingdoms.world.woodland.TreeStump.ENTITY, ChoppedLogRenderer::new);
 		// (Immersive Pillagers picks) the illager caches' Reinforced Chest
 		BlockEntityRenderers.register(com.jaymoskingdoms.ReinforcedChest.ENTITY, ReinforcedChestRenderer::new);
 		// the armillary sphere's animated rings and its screen
@@ -363,7 +363,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		ThrallRideClient.register();
 		com.jaymoskingdoms.client.mythos.OwlSightClient.register();
 		// the hanging tree's crows, in the familiar raven's coat
-		EntityRenderers.register(com.jaymoskingdoms.Crow.TYPE, CrowRenderer::new);
+		EntityRenderers.register(com.jaymoskingdoms.world.animals.Crow.TYPE, CrowRenderer::new);
 		com.jaymoskingdoms.client.harvest.HarvestClient.register();
 		CombatArtKey.register();
 		// (0.7.381) Weapon Forms: the belt strip, the chain counter, the belt screen
@@ -653,6 +653,9 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 				} else if (payload.speaker() == DialogueCue.Speaker.BROKEN) {
 					// (something pulled them away: the talk ends now, their last words left in view a moment)
 					DialogueCinematic.broken(context.client(), payload.villager());
+				} else if (payload.speaker() == DialogueCue.Speaker.SETTLED) {
+					// (you've had your answer: the talk closes by itself if you leave it be)
+					TalkRest.settled(payload.villager());
 				} else {
 					DialogueCinematic.cue(context.client(), payload.villager(), payload.speaker());
 				}

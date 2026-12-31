@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.nether;
 
-import com.jaymoskingdoms.BossBars;
+import com.jaymoskingdoms.bosses.BossBars;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.MobCombat;
 import com.jaymoskingdoms.PowersCompat;
@@ -67,7 +67,7 @@ import org.jspecify.annotations.Nullable;
  * a horned helm, ribbed cuirass and torn cape), with the Long Vigil in his hands (Powers'
  * relic greatsword; netherite without Powers). Being a humanoid with a weapon he fights the way everyone armed does
  * ({@link MobCombat}: the greatsword's whole string, sidesteps, lunges), can be parried and has his posture broken
- * like any boss ({@link com.jaymoskingdoms.BossPosture}), and turns at half health ({@link com.jaymoskingdoms.BossTurns}).
+ * like any boss ({@link com.jaymoskingdoms.bosses.BossPosture}), and turns at half health ({@link com.jaymoskingdoms.bosses.BossTurns}).
  * His own: a long closing lunge whenever his foe stands off ({@link #REACH_FROM}..{@link #REACH_TO}), and, once he has
  * turned, the halls answering him: every {@link #CALL_EVERY} ticks a haunt rises near by ({@link FortressHaunts}), up
  * to {@link #CALLS_MOST}. He always drops the sword, and it is found nowhere else. Ops: {@code /kingdom knight}.

@@ -57,7 +57,7 @@ public class Werewolf extends LegendMonster {
 	static final float FIRE_SECONDS = 4.0F;
 
 	private static final EntityDataAccessor<Boolean> HUMAN = SynchedEntityData.defineId(Werewolf.class, EntityDataSerializers.BOOLEAN);
-	/** (0.7.0) A cursed one's change ({@link com.jaymoskingdoms.Lycans}): ticks left changing in (positive) or back (negative). */
+	/** (0.7.0) A cursed one's change ({@link com.jaymoskingdoms.night.werewolves.Lycans}): ticks left changing in (positive) or back (negative). */
 	private static final EntityDataAccessor<Integer> CHANGE = SynchedEntityData.defineId(Werewolf.class, EntityDataSerializers.INT);
 	/** (0.7.0) Its build: 0 lean, 1 middling, 2 heavy. */
 	private static final EntityDataAccessor<Integer> BUILD = SynchedEntityData.defineId(Werewolf.class, EntityDataSerializers.INT);
@@ -73,7 +73,7 @@ public class Werewolf extends LegendMonster {
 	public static final int CURSE_IN_TICKS = 70, CURSE_OUT_TICKS = 60;
 
 	private int changing;
-	/** (0.7.0) The cursed villager or folk this is, hidden inside it till dawn ({@link com.jaymoskingdoms.Lycans}); null for a wild one. */
+	/** (0.7.0) The cursed villager or folk this is, hidden inside it till dawn ({@link com.jaymoskingdoms.night.werewolves.Lycans}); null for a wild one. */
 	private java.util.@Nullable UUID host;
 
 	public Werewolf(EntityType<? extends Werewolf> type, Level level) {
@@ -118,7 +118,7 @@ public class Werewolf extends LegendMonster {
 		this.goalSelector.addGoal(2, new LeapAtTargetGoal(this, 0.45F));
 		this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.2, true));
 		// Andy: "werewolves can also eat the corpses and parts": the beast with nothing to hunt eats the dead
-		this.goalSelector.addGoal(4, new com.jaymoskingdoms.Devouring.DevourGoal(this));
+		this.goalSelector.addGoal(4, new com.jaymoskingdoms.night.werewolves.Devouring.DevourGoal(this));
 		this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8));
 		this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F));
 		this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
@@ -134,7 +134,7 @@ public class Werewolf extends LegendMonster {
 			(target, level) -> !this.isHuman() && !target.isInvisible()));
 		// (0.7.0) the cursed hate vampires: one that's shown itself is torn into
 		this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, net.minecraft.world.entity.PathfinderMob.class, true,
-			(target, level) -> this.host != null && com.jaymoskingdoms.Vampires.exposed(target)));
+			(target, level) -> this.host != null && com.jaymoskingdoms.night.vampires.Vampires.exposed(target)));
 	}
 
 	@Override
@@ -325,7 +325,7 @@ public class Werewolf extends LegendMonster {
 		}
 		boolean hit = super.doHurtTarget(level, target);
 		if (hit && this.host != null) {
-			com.jaymoskingdoms.Lycans.bite(level, this, target);
+			com.jaymoskingdoms.night.werewolves.Lycans.bite(level, this, target);
 		}
 		if (hit && this.coat() == FIRE_COAT) {
 			target.igniteForSeconds(FIRE_SECONDS);

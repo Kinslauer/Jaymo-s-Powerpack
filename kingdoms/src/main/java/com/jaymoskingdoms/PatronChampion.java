@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.bosses.BossBars;
+import com.jaymoskingdoms.bosses.BossPosture;
 import com.jaymoskingdoms.champions.Moves;
 import com.jaymoskingdoms.champions.Move;
 import com.jaymoskingdoms.champions.MoveKit;

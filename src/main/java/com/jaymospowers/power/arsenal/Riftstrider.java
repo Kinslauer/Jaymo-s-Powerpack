@@ -2,6 +2,8 @@ package com.jaymospowers.power.arsenal;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.combat.Flourish;
+import com.jaymospowers.compat.Stacked;
+import com.jaymospowers.core.Fate;
 import com.jaymospowers.core.Shakes;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.core.wounds.Mortality;
@@ -24,6 +26,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -43,6 +46,11 @@ public final class Riftstrider {
 	private static final Identifier SPEED_MOD = JaymosPowers.id("arsenal_riftstrider_speed");
 	private static final Identifier DMG_MOD = JaymosPowers.id("arsenal_riftstrider_dmg");
 	private static final float GROWTH = 1.6F;
+	static final int END_SKY = 0x53CABF;
+	private static final net.minecraft.core.particles.ParticleOptions STAR = MagicFx.mote(END_SKY, 0.8F);
+	public static final float TALL = 2.15F;
+	public static final int NONE = 0, VOID = 1, INFERNAL = 2, CONVERGENCE = 3;
+
 	/** Minimum Flourish to burst into Riftstrider (unless creative). */
 	static final int MIN_FLOURISH = 100;
 	/** Free burst window (ticks) when activated at 90%+ Flourish (Quadruple S). */
@@ -68,9 +76,66 @@ public final class Riftstrider {
 		return scale != null && scale.hasModifier(FORM);
 	}
 
+	public static int sovereign(Player player) {
+		return player.getAttachedOrElse(ArsenalCannons.SOVEREIGN, NONE);
+	}
+
+	private static boolean linked(ServerPlayer player) {
+		return ArsenalEmber.emberborn(player) && ArsenalEmber.escaped(player) && !ArsenalEmber.stranded(player);
+	}
+
+	private static int road(ServerPlayer player) {
+		return (linked(player) ? ArsenalEmber.netherMode(player) : Stacked.in(player, Level.NETHER)) ? INFERNAL : VOID;
+	}
+
+	private static void tell(ServerPlayer player, String key, Object... args) {
+		player.sendOverlayMessage(Component.translatable("message.jaymospowers.arsenal." + key, args));
+	}
+
+	private static int riftColor(ServerPlayer player) {
+		if (sovereign(player) == CONVERGENCE) return END_SKY;
+		return ArsenalVoid.isVoid(player) ? ArsenalLeaning.VOID_COLOR : ArsenalLeaning.PORTAL_COLOR;
+	}
+
+	private static void enter(ServerPlayer player, int form) {
+		player.setAttached(ArsenalCannons.SOVEREIGN, form);
+		tell(player, switch (form) {
+			case INFERNAL -> "infernal_sovereign";
+			case CONVERGENCE -> "convergence";
+			default -> "void_sovereign";
+		});
+		var center = player.getBoundingBox().getCenter();
+		if (form != INFERNAL) MagicFx.ring(player.level(), center, 2.2F, form == CONVERGENCE ? END_SKY : MagicFx.VOID_COLOR);
+		if (form == INFERNAL) MagicFx.ring(player.level(), center, 1.8F, MagicFx.EMBER_COLOR);
+	}
+
 	static void toggle(ServerPlayer player) {
-		boolean leaving = active(player);
-		if (leaving) {
+		boolean active = active(player);
+		boolean awaken = ArsenalBlinks.voided(player) && player.getXRot() < -45;
+		int form = sovereign(player);
+		long now = player.level().getGameTime();
+		// The furnace can answer before ascension. The End and the joined roads require it.
+		if (awaken && !Fate.isAscended(player) && (form != NONE || road(player) != INFERNAL)) {
+			tell(player, "sovereign_locked");
+			return;
+		}
+		if (awaken && form != NONE) {
+			if (form == CONVERGENCE) return;
+			if (!ArsenalSeal.unlocked(player) || !(linked(player) || Stacked.in(player, Level.NETHER))) {
+				tell(player, "convergence_locked");
+				return;
+			}
+			long ready = player.getAttachedOrElse(ArsenalCannons.CONVERGENCE_READY, 0L);
+			if (ready > now) {
+				tell(player, "convergence_wait", (ready - now + 19) / 20);
+				return;
+			}
+			player.setAttached(ArsenalCannons.CONVERGENCE_END, now + 400);
+			player.setAttached(ArsenalCannons.CONVERGENCE_READY, now + 1800);
+			enter(player, CONVERGENCE);
+			return;
+		}
+		if (active && !awaken) {
 			end(player);
 			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENDERMAN_TELEPORT,
 				SoundSource.PLAYERS, 0.75F, 1.3F);
@@ -78,18 +143,22 @@ public final class Riftstrider {
 			return;
 		}
 		boolean peak = Flourish.atPeak(player);
-		if (!player.isCreative() && Flourish.points(player) < MIN_FLOURISH) {
+		if (!active && !player.isCreative() && Flourish.points(player) < MIN_FLOURISH) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.arsenal.riftstrider_low").withStyle(ChatFormatting.DARK_PURPLE));
 			return;
 		}
-		// Reserve the full standing envelope before growing.
-		var box = player.getDimensions(Pose.STANDING).scale(GROWTH).makeBoundingBox(player.position());
+		float size = awaken ? TALL : GROWTH;
+		var box = player.getDimensions(Pose.STANDING).scale(active ? size / GROWTH : size).makeBoundingBox(player.position());
 		if (player.isPassenger() || player.isSleeping() || !player.level().noCollision(player, box.deflate(1.0E-6))) {
-			player.sendOverlayMessage(Component.translatable("message.jaymospowers.arsenal.riftstrider_space"));
+			tell(player, "riftstrider_space");
 			return;
 		}
-		player.getAttribute(Attributes.SCALE).addTransientModifier(new AttributeModifier(FORM, GROWTH - 1.0,
+		player.getAttribute(Attributes.SCALE).addOrUpdateTransientModifier(new AttributeModifier(FORM, size - 1.0,
 			AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+		if (active) {
+			enter(player, road(player));
+			return;
+		}
 		AttributeInstance spd = player.getAttribute(Attributes.ATTACK_SPEED);
 		if (spd != null) {
 			spd.addOrUpdateTransientModifier(new AttributeModifier(SPEED_MOD, 0.20, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
@@ -108,7 +177,8 @@ public final class Riftstrider {
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENDERMAN_TELEPORT,
 			SoundSource.PLAYERS, 0.85F, 0.65F);
 		Shakes.send(player, 0.9F, player.position());
-		player.sendOverlayMessage(Component.translatable(peak ? "message.jaymospowers.arsenal.riftstrider_peak"
+		if (awaken) enter(player, road(player));
+		else player.sendOverlayMessage(Component.translatable(peak ? "message.jaymospowers.arsenal.riftstrider_peak"
 			: "message.jaymospowers.arsenal.riftstrider").withStyle(ChatFormatting.DARK_PURPLE));
 	}
 
@@ -154,7 +224,7 @@ public final class Riftstrider {
 		}
 		run.demoTargetId = target.getId();
 		run.demoTicks = 16;
-		int color = ArsenalVoid.isVoid(player) ? ArsenalLeaning.VOID_COLOR : ArsenalLeaning.PORTAL_COLOR;
+		int color = riftColor(player);
 		MagicFx.ring(level, target.getBoundingBox().getCenter(), null, 1.8F, color, 14);
 		level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.PORTAL_TRIGGER, SoundSource.PLAYERS, 0.8F, 0.5F);
 		return true;
@@ -165,6 +235,26 @@ public final class Riftstrider {
 		if (!active(player)) {
 			RUNS.remove(player.getUUID());
 			return;
+		}
+		int form = sovereign(player);
+		if (form != NONE && !ArsenalBlinks.voided(player)
+				|| (form == VOID || form == CONVERGENCE) && !Fate.isAscended(player)) {
+			end(player);
+			return;
+		} else if (form == CONVERGENCE) {
+			if (player.level().getGameTime() >= player.getAttachedOrElse(ArsenalCannons.CONVERGENCE_END, 0L)) {
+				player.removeAttached(ArsenalCannons.CONVERGENCE_END);
+				enter(player, road(player));
+			}
+		} else if (form != NONE && player.tickCount % 5 == 0) {
+			int next = road(player);
+			if (next == VOID && !Fate.isAscended(player)) {
+				end(player);
+				tell(player, "riftstrider_end");
+				return;
+			} else if (form != next) {
+				enter(player, next);
+			}
 		}
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
@@ -180,7 +270,7 @@ public final class Riftstrider {
 			for (Projectile proj : level.getEntitiesOfClass(Projectile.class, player.getBoundingBox().inflate(4.5),
 				p -> p.isAlive() && p.getOwner() != player)) {
 				Vec3 at = proj.position();
-				MagicFx.stroke(level, player.getEyePosition(), at, 0.1F, ArsenalLeaning.PORTAL_COLOR);
+				MagicFx.stroke(level, player.getEyePosition(), at, 0.1F, form == CONVERGENCE ? END_SKY : ArsenalLeaning.PORTAL_COLOR);
 				proj.discard();
 				level.playSound(null, at.x, at.y, at.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.35F, 1.9F);
 				break;
@@ -207,7 +297,7 @@ public final class Riftstrider {
 						foe.syncVelocity = true;
 					}
 					if (run.demoTicks % 4 == 0) {
-						level.sendParticles(MagicFx.VOID, foe.getX(), foe.getY() + foe.getBbHeight() * 0.5, foe.getZ(), 10, 0.3, 0.4, 0.3, 0.05);
+						level.sendParticles(sovereign(player) == CONVERGENCE ? STAR : MagicFx.VOID, foe.getX(), foe.getY() + foe.getBbHeight() * 0.5, foe.getZ(), 10, 0.3, 0.4, 0.3, 0.05);
 					}
 				} else {
 					detonateDemolition(level, player, foe);
@@ -234,7 +324,7 @@ public final class Riftstrider {
 	}
 
 	private static void tickLuceBeam(ServerLevel level, ServerPlayer player, int left) {
-		int color = ArsenalVoid.isVoid(player) ? ArsenalLeaning.VOID_COLOR : ArsenalLeaning.PORTAL_COLOR;
+		int color = riftColor(player);
 		Vec3 origin = player.position().add(0.0, player.getBbHeight() * 0.72, 0.0);
 		Vec3 look = player.getLookAngle();
 		Vec3 right = look.cross(new Vec3(0.0, 1.0, 0.0));
@@ -266,10 +356,10 @@ public final class Riftstrider {
 
 	private static void detonateDemolition(ServerLevel level, ServerPlayer player, LivingEntity foe) {
 		Vec3 at = foe.getBoundingBox().getCenter();
-		int color = ArsenalVoid.isVoid(player) ? ArsenalLeaning.VOID_COLOR : ArsenalLeaning.PORTAL_COLOR;
+		int color = riftColor(player);
 		MagicFx.blast(level, at, 3.8F, color);
 		MagicFx.ring(level, at, null, 3.5F, color, 14);
-		level.sendParticles(MagicFx.VOID, at.x, at.y, at.z, 36, 0.6, 0.8, 0.6, 0.15);
+		level.sendParticles(sovereign(player) == CONVERGENCE ? STAR : MagicFx.VOID, at.x, at.y, at.z, 36, 0.6, 0.8, 0.6, 0.15);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.2F, 0.6F);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.ENDERMAN_SCREAM, SoundSource.PLAYERS, 0.8F, 0.6F);
 		Shakes.send(player, 1.6F, at);
@@ -288,6 +378,8 @@ public final class Riftstrider {
 	}
 
 	static void end(ServerPlayer player) {
+		player.removeAttached(ArsenalCannons.SOVEREIGN);
+		player.removeAttached(ArsenalCannons.CONVERGENCE_END);
 		RUNS.remove(player.getUUID());
 		var scale = player.getAttribute(Attributes.SCALE);
 		if (scale != null) {

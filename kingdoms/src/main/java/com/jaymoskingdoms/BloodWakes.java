@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.monsters.BeastLairs;
 import java.util.List;
 import java.util.Set;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;

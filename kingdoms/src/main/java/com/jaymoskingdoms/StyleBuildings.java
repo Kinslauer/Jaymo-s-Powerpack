@@ -22,13 +22,13 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
  * same cottage in other materials. Like every design, the front is the north side (z = 0) and y = 0 is laid in place of
  * the ground.
  */
-final class StyleBuildings {
-	enum Roof {
+public final class StyleBuildings {
+	public enum Roof {
 		GABLE, GABLE_X, HIP, FLAT
 	}
 
 	/** What a style builds in: walls, corner posts, floor, the footing under it, the roof, the gable's infill, windows, fences, doors. */
-	record Look(BlockState wall, BlockState post, BlockState floor, BlockState foot, BlockState roofStairs, BlockState roofSlab, BlockState gable,
+	public record Look(BlockState wall, BlockState post, BlockState floor, BlockState foot, BlockState roofStairs, BlockState roofSlab, BlockState gable,
 		BlockState window, BlockState fence, Block door, boolean logWalls, BlockState skirt, int postEvery) {
 		static Look of(BlockState wall, BlockState post, BlockState floor, BlockState roofStairs, BlockState roofSlab) {
 			return new Look(wall, post, floor, wall, roofStairs, roofSlab, floor, Blocks.GLASS_PANE.defaultBlockState(), Blocks.OAK_FENCE.defaultBlockState(),
@@ -109,7 +109,7 @@ final class StyleBuildings {
 	 * a chimney and a loft if asked. A bed, a table and a stove inside; the inside is carved clear (these stand on slopes
 	 * and in the bog, where the ground is in the way).
 	 */
-	static final class House {
+	public static final class House {
 		final String id;
 		final int w, d, h;
 		int plinth, porch;
@@ -118,16 +118,16 @@ final class StyleBuildings {
 		Fit fit;
 
 		/** Furnishes a house for a trade: the sketch, the floor's layer, and the front and back rows of its body. */
-		interface Fit {
+		public interface Fit {
 			void on(Buildings.Sketch s, int floor, int front, int back, int w);
 		}
 
-		House fit(Fit v) {
+		public House fit(Fit v) {
 			this.fit = v;
 			return this;
 		}
 
-		House(String id, int w, int d, int h) {
+		public House(String id, int w, int d, int h) {
 			this.id = id;
 			this.w = w;
 			this.d = d;
@@ -154,7 +154,7 @@ final class StyleBuildings {
 			return this;
 		}
 
-		House chimney() {
+		public House chimney() {
 			this.chimney = true;
 			return this;
 		}
@@ -164,12 +164,12 @@ final class StyleBuildings {
 			return this;
 		}
 
-		House roof(Roof v) {
+		public House roof(Roof v) {
 			this.roof = v;
 			return this;
 		}
 
-		Blueprint build(Look l) {
+		public Blueprint build(Look l) {
 			int p = this.plinth, front = this.steps && p > 0 ? Math.max(this.porch, p + 1) : this.porch, back = this.d - 1;
 			int walls = this.loft ? this.h * 2 + 1 : this.h, top = p + walls, mid = this.w / 2;
 			Buildings.Sketch s = new Buildings.Sketch(this.id, this.w, this.d, top + Math.max(this.w, this.d) / 2 + 6);

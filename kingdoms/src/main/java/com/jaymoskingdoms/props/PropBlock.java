@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.props;
 
-import com.jaymoskingdoms.ShyDeer;
+import com.jaymoskingdoms.world.animals.ShyDeer;
 import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.core.BlockPos;

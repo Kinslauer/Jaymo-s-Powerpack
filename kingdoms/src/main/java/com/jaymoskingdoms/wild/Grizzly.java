@@ -544,7 +544,7 @@ public class Grizzly extends WildBeast implements Acting {
 		SpawnGroupData data = super.finalizeSpawn(level, difficulty, reason, groupData);
 		this.setHomeTo(this.blockPosition(), TERRITORY);
 		if (this.getType() == Wild.GRIZZLY) {
-			com.jaymoskingdoms.BeastLairs.grizzly(level, this, reason);
+			com.jaymoskingdoms.monsters.BeastLairs.grizzly(level, this, reason);
 		}
 		return data;
 	}
@@ -556,7 +556,7 @@ public class Grizzly extends WildBeast implements Acting {
 			this.bar = new ServerBossEvent(this.getUUID(), this.getDisplayName(), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_6);
 		}
 		this.bar.setProgress(this.getHealth() / this.getMaxHealth());
-		com.jaymoskingdoms.BossBars.show(level, this, this.bar);
+		com.jaymoskingdoms.bosses.BossBars.show(level, this, this.bar);
 	}
 
 	@Override

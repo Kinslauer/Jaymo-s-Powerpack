@@ -115,6 +115,11 @@ final class TalkScreen extends Screen {
 		return this.turnedAt != 0L && this.ask.entityId() == entityId;
 	}
 
+	/** Whether this box has a line to type in. */
+	boolean typing() {
+		return this.typed;
+	}
+
 	/** Who this talk is with (their entity id). */
 	int entityId() {
 		return this.ask.entityId();

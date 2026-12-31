@@ -69,6 +69,8 @@ abstract class McaMessageMixin {
 		if (speaker != null) {
 			// (what they last said to you: the stranger's Confront answers it, IntroTones)
 			com.jaymoskingdoms.LastWords.heard(speaker, player, Languages.heard(player, speaker, message.message()));
+			// (a parting is their last word in a talk: TalkEnds)
+			com.jaymoskingdoms.Conversations.heard(player, speaker, original.message());
 			// (Andy's picks b1, b3: a line to you, out of a talk, Reply answers on the hail wheel and a talk opens on)
 			com.jaymoskingdoms.LastWords.toYou(speaker, player, Languages.heard(player, speaker, message.message()));
 		}

@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.creatures.Creatures;
 import com.jaymoskingdoms.creatures.Shapeshifter;
+import com.jaymoskingdoms.night.changelings.Doubles;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.HashMap;
@@ -373,7 +374,7 @@ public final class StolenCrowns {
 	 * ({@link Doubles#expose}, before the face comes off) {@code copy} is found out: if it sat on a throne, it's off it, the
 	 * ruler's blood keeps the throne, and the realm hears which way the thing fled.
 	 */
-	static void unmasked(ServerLevel level, Villager copy, @Nullable LivingEntity by) {
+	public static void unmasked(ServerLevel level, Villager copy, @Nullable LivingEntity by) {
 		Integer id = copy.getAttached(COPY_OF);
 		if (id == null) {
 			return;

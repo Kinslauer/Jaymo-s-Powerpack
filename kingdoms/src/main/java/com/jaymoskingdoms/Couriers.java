@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.world.animals.NaturalistWork;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -71,7 +72,7 @@ import org.jspecify.annotations.Nullable;
  * wait at home for them; after {@link #WAIT} they bring it back to whoever sent it. Then they go home. The news and MCA's
  * mail are brought this way too ({@link Post}: a herald, with no sender). Killed on the way, they drop what they carried.
  */
-final class Couriers {
+public final class Couriers {
 	/** How often couriers are thought about (ticks). */
 	static final int EVERY = 10;
 	/** How far from you a courier is found; how near is handing it over; arrived home this close. */
@@ -99,7 +100,7 @@ final class Couriers {
 	static final int LINES = 3;
 	static final double SPEECH_RANGE = 12.0;
 	/** On a courier's horse. */
-	static final String HORSE_TAG = "jaymoskingdoms_courier_horse";
+	public static final String HORSE_TAG = "jaymoskingdoms_courier_horse";
 	/** A leg of an errand: to the one it's for, back to who sent it, home. */
 	static final int TO = 0, BACK = 1, HOMEWARD = 2;
 

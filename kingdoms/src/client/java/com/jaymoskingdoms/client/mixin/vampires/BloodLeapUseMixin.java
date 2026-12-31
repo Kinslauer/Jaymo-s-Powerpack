@@ -1,9 +1,9 @@
 package com.jaymoskingdoms.client.mixin.vampires;
 
-import com.jaymoskingdoms.BloodGrab;
-import com.jaymoskingdoms.BloodLeap;
+import com.jaymoskingdoms.night.vampires.BloodGrab;
+import com.jaymoskingdoms.night.vampires.BloodLeap;
 import com.jaymoskingdoms.PowersCompat;
-import com.jaymoskingdoms.Vampires;
+import com.jaymoskingdoms.night.vampires.Vampires;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;

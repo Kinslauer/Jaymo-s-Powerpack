@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Whoever finishes eating or drinking something dosed with poison takes the dose ({@link Poisons#eaten}); a bottle of water in a lair's land is foul ({@link com.jaymoskingdoms.LairLand#sipped}). */
+/** Whoever finishes eating or drinking something dosed with poison takes the dose ({@link Poisons#eaten}); a bottle of water in a lair's land is foul ({@link com.jaymoskingdoms.bosses.LairLand#sipped}). */
 @Mixin(LivingEntity.class)
 abstract class DosedDishMixin {
 	@Shadow
@@ -20,6 +20,6 @@ abstract class DosedDishMixin {
 		Poisons.eaten((LivingEntity) (Object) this, this.useItem);
 		com.jaymoskingdoms.HeroesFeast.eaten((LivingEntity) (Object) this, this.useItem);
 		com.jaymoskingdoms.Cantrips.eaten((LivingEntity) (Object) this, this.useItem);
-		com.jaymoskingdoms.LairLand.sipped((LivingEntity) (Object) this, this.useItem);
+		com.jaymoskingdoms.bosses.LairLand.sipped((LivingEntity) (Object) this, this.useItem);
 	}
 }

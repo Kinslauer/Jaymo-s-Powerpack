@@ -51,7 +51,7 @@ import org.jspecify.annotations.Nullable;
  * <p>Cost: at most 240 quads for a wreath and 1,950 for a suit, for its wearer alone, and there is only one of each of the nine in the world.
  */
 public final class WreathLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
-	private static final RenderType TYPE = RenderTypes.entityCutout(Identifier.withDefaultNamespace("textures/misc/white.png"));
+	private static final RenderType TYPE = RenderTypes.entityCutout(Identifier.fromNamespaceAndPath("jaymosnanites", "textures/misc/white.png"));
 	/** The clock (seconds) a suit has closed by. */
 	static final float UP = WreathSuit.UP_TICKS / 20.0F;
 	private static final int AMULET_SLOT = 0;

@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.client;
 
+import com.jaymoskingdoms.BioBuilt;
 import com.jaymoskingdoms.HeritageHold;
 import java.util.HashMap;
 import java.util.Map;
@@ -41,8 +42,9 @@ public final class BioAbsorbPose {
 			return;
 		}
 		Integer id = entity.getAttached(HeritageHold.ABSORBING);
-		// (0.7.313) a Bio-built takes them in with the tail (BioTailEngulf), not a hand
-		Entity foe = id == null || BioForms.bio(entity) ? null : entity.level().getEntity(id);
+		// Dreadplate aims its gauntlet. Other Bio-built use a back-mounted tail.
+		Entity foe = id == null || (BioForms.bio(entity) && BioForms.palette(entity) != BioBuilt.DREADPLATE)
+			? null : entity.level().getEntity(id);
 		if (foe == null) {
 			STARTED.remove(entity.getId());
 			state.setData(KEY, null);

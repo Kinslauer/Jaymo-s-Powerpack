@@ -133,7 +133,7 @@ public final class Roads {
 			this(a, b, points, laid, stoneA, stoneB, false);
 		}
 
-		String key() {
+		public String key() {
 			return Roads.key(this.a, this.b);
 		}
 	}
@@ -149,8 +149,8 @@ public final class Roads {
 		builder -> builder.persistent(Network.CODEC));
 
 	/** A road as a line to follow: its points, and how far along it each one is. */
-	static final class Line {
-		final double[] x, y, z, along;
+	public static final class Line {
+		public final double[] x, y, z, along;
 		final double minX, maxX, minZ, maxZ;
 
 		Line(List<Long> points) {
@@ -177,7 +177,7 @@ public final class Roads {
 			this.maxZ = hz;
 		}
 
-		double length() {
+		public double length() {
 			return this.along[this.along.length - 1];
 		}
 
@@ -203,7 +203,7 @@ public final class Roads {
 		}
 
 		/** The point this far along the road. */
-		Vec3 at(double s) {
+		public Vec3 at(double s) {
 			s = Mth.clamp(s, 0.0, this.length());
 			int i = 0;
 			while (i + 2 < this.along.length && this.along[i + 1] < s) {
@@ -275,7 +275,7 @@ public final class Roads {
 		Factions.level(server).setAttached(ROADS, network);
 	}
 
-	static Line line(Road road) {
+	public static Line line(Road road) {
 		return LINES.computeIfAbsent(road, r -> new Line(r.points()));
 	}
 

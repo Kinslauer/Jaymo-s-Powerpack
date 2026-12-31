@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.client;
 
-import com.jaymoskingdoms.ChoppedLog;
-import com.jaymoskingdoms.WoodVolume;
+import com.jaymoskingdoms.world.woodland.ChoppedLog;
+import com.jaymoskingdoms.world.woodland.WoodVolume;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import java.util.List;

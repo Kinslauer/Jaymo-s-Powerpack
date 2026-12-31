@@ -1,9 +1,17 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.bosses.Knowledge;
+import com.jaymoskingdoms.night.undead.Reaper;
+import com.jaymoskingdoms.night.vampires.NightGifts;
+import com.jaymoskingdoms.night.werewolves.Lycans;
+import com.jaymoskingdoms.night.werewolves.WerewolfPlayers;
 import com.jaymoskingdoms.spirits.ReaperStand;
 import com.jaymoskingdoms.spirits.SpiritStance;
 import com.jaymoskingdoms.spirits.Spirits;
+import com.jaymoskingdoms.world.hunters.HunterBlades;
+import com.jaymoskingdoms.world.hunters.HunterSenses;
+import com.jaymoskingdoms.world.hunters.HunterSigns;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;

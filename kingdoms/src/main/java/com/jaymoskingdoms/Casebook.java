@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.changelings.Takers;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -157,7 +158,7 @@ public final class Casebook {
 	}
 
 	/** {@code player} noticed a clue of {@code kind} about {@code arg} (a name, or ""). Written once. */
-	static void note(ServerPlayer player, String kind, String arg, @Nullable LivingEntity who) {
+	public static void note(ServerPlayer player, String kind, String arg, @Nullable LivingEntity who) {
 		String id = kind + ":" + arg;
 		Page page = page(player);
 		for (Clue c : page.clues()) {

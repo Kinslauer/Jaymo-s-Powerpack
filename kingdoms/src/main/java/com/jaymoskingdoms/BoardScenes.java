@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.forms.Lasso;
+import com.jaymoskingdoms.world.hunters.HunterLink;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -81,7 +82,7 @@ import org.jspecify.annotations.Nullable;
  * A monster contract's fee is talked in private, at the poster's home ({@link HuntTalk}); and if the beast was a person,
  * their family comes to you about what you chose (here).
  */
-final class BoardScenes {
+public final class BoardScenes {
 	// ---- tuning ----
 	static final int LINES = 3;
 	/** A herder: how far toward the pack they walk you (blocks); how long the walk may take (ticks). */
@@ -999,7 +1000,7 @@ final class BoardScenes {
 	// ---- a contract's ending -----------------------------------------------------------------------------------------------
 
 	/** A contract whose beast was a person, ended: their family comes to you about what you chose. */
-	static void family(ServerLevel level, ServerPlayer player, Faction f, String name, boolean killed) {
+	public static void family(ServerLevel level, ServerPlayer player, Faction f, String name, boolean killed) {
 		ErrandScenes.owe(player, killed ? "contract.killed" : "contract.lifted", name, f.id(), FAMILY_DAYS);
 	}
 

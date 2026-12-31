@@ -251,13 +251,13 @@ public final class GiantTrample {
 		if (!looked) {
 			looked = true;
 			try {
-				trample = Class.forName("com.jaymoskingdoms.Trees").getMethod("trample", ServerLevel.class, BlockPos.class,
+				trample = Class.forName("com.jaymoskingdoms.world.woodland.Trees").getMethod("trample", ServerLevel.class, BlockPos.class,
 					net.minecraft.world.entity.Entity.class);
 			} catch (ReflectiveOperationException | LinkageError e) {
 				trample = null;
 			}
 			try {
-				uproot = Class.forName("com.jaymoskingdoms.Trees").getMethod("uproot", ServerLevel.class, BlockPos.class, int.class,
+				uproot = Class.forName("com.jaymoskingdoms.world.woodland.Trees").getMethod("uproot", ServerLevel.class, BlockPos.class, int.class,
 					Vec3.class, float.class, float.class);
 			} catch (ReflectiveOperationException | LinkageError e) {
 				uproot = null;

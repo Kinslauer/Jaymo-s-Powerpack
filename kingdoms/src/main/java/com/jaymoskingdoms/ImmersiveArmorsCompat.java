@@ -69,7 +69,7 @@ public final class ImmersiveArmorsCompat {
 	}
 
 	/** Piece {@code slot} (0 helm to 3 boots) of {@code set}, or empty when Immersive Armors isn't loaded. */
-	static Optional<Item> piece(String set, int slot) {
+	public static Optional<Item> piece(String set, int slot) {
 		if (!LOADED || set == null || slot < 0 || slot >= PIECES.length) {
 			return Optional.empty();
 		}
@@ -119,7 +119,7 @@ public final class ImmersiveArmorsCompat {
 	}
 
 	/** Optional undead set pick for {@link MonsterGear} at high world tiers (Bone at tier 3+, Wither at tier 4). */
-	static String undeadSet(int tier, RandomSource random) {
+	public static String undeadSet(int tier, RandomSource random) {
 		if (!LOADED || tier < 3) {
 			return null;
 		}

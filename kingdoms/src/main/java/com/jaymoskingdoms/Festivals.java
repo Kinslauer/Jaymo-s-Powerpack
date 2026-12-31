@@ -59,7 +59,7 @@ public final class Festivals {
 	/** A realm keeps a festival of its own about once in this many days (always on the same days for each realm). */
 	static final int OWN_EVERY_DAYS = 8;
 	/** (0.7.123) Kitchen's season length in days: each season opens with a festival. */
-	static final int SEASON_DAYS = 21;
+	public static final int SEASON_DAYS = 21;
 	/** When a festival day's gathering runs, by the time of day; the fireworks go up from dusk till this. */
 	static final long FROM = 1000L, DUSK = 12000L, TILL = 13600L;
 	/** What a called festival costs (emeralds from the treasury), and how many days must pass between called ones. */
@@ -143,7 +143,7 @@ public final class Festivals {
 	}
 
 	/** {@code v} is at a festival just now. */
-	static boolean going(Villager v) {
+	public static boolean going(Villager v) {
 		return GOING.containsKey(v.getUUID());
 	}
 
@@ -164,7 +164,7 @@ public final class Festivals {
 		return f.type().isRealm() && !f.fallen() && t >= FROM && t < Feasts.till(level) && festivalDay(level, f, day(level));
 	}
 
-	static long day(ServerLevel level) {
+	public static long day(ServerLevel level) {
 		return Math.floorDiv(level.getOverworldClockTime(), Production.DAY_TICKS);
 	}
 

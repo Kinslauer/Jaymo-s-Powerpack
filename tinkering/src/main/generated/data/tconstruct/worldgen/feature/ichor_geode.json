@@ -31,8 +31,6 @@
   },
   "invalid_blocks_threshold": 2,
   "layers": {},
-  "max_gen_offset": 24,
-  "min_gen_offset": -24,
   "outer_wall_distance": {
     "type": "minecraft:uniform",
     "max_inclusive": 6,

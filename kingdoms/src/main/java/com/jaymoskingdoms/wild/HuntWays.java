@@ -188,7 +188,7 @@ final class HuntWays {
 				FOUND.put(body, now);
 				found = now;
 			}
-			if (!CALLED.containsKey(body) && com.jaymoskingdoms.FieldCrows.daylight(level)) {
+			if (!CALLED.containsKey(body) && com.jaymoskingdoms.world.animals.FieldCrows.daylight(level)) {
 				// (once a body, the first daylight it lies in: one found at night calls them at dawn)
 				CALLED.put(body, Boolean.TRUE);
 				arrivals(level, body);
@@ -223,12 +223,12 @@ final class HuntWays {
 				scatter(bird, threat);
 				continue;
 			}
-			if (bird instanceof com.jaymoskingdoms.Crow crow && (crow.tempted() || !com.jaymoskingdoms.FieldCrows.daylight(level))) {
+			if (bird instanceof com.jaymoskingdoms.world.animals.Crow crow && (crow.tempted() || !com.jaymoskingdoms.world.animals.FieldCrows.daylight(level))) {
 				continue;
 			}
 			Gathering g = pick(bird, gatherings.computeIfAbsent(level, HuntWays::gatherings));
 			if (g != null) {
-				if (bird instanceof com.jaymoskingdoms.Crow crow) {
+				if (bird instanceof com.jaymoskingdoms.world.animals.Crow crow) {
 					crow.drawn();
 				}
 				circle(bird, g.centre());
@@ -305,7 +305,7 @@ final class HuntWays {
 		if (eagle != null) {
 			return eagle.busy();
 		}
-		return bird instanceof com.jaymoskingdoms.Crow crow && crow.ownCourse();
+		return bird instanceof com.jaymoskingdoms.world.animals.Crow crow && crow.ownCourse();
 	}
 
 	/**
@@ -333,7 +333,7 @@ final class HuntWays {
 		}
 		if (e instanceof Player p) {
 			// (Andy's pick A1: the carrion birds don't scatter from one whose light is at its second stage)
-			return !p.isSpectator() && !com.jaymoskingdoms.KarmaMarks.calms(p, 2) && !(bird instanceof com.jaymoskingdoms.Crow crow && !crow.shuns(p));
+			return !p.isSpectator() && !com.jaymoskingdoms.KarmaMarks.calms(p, 2) && !(bird instanceof com.jaymoskingdoms.world.animals.Crow crow && !crow.shuns(p));
 		}
 		return e instanceof Enemy || Temperaments.humanoid(e);
 	}
@@ -468,7 +468,7 @@ final class HuntWays {
 				}
 			}
 		}
-		EntityType<?> type = native_.isEmpty() ? com.jaymoskingdoms.Crow.TYPE : native_.get(level.getRandom().nextInt(native_.size()));
+		EntityType<?> type = native_.isEmpty() ? com.jaymoskingdoms.world.animals.Crow.TYPE : native_.get(level.getRandom().nextInt(native_.size()));
 		if (type == null) {
 			return null;
 		}

@@ -53,7 +53,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class WaterAsks {
 	/** MCA hearts at which a townsperson spares you water (the same as walking you somewhere, {@link Directions#GUIDE_HEARTS}). */
-	static final int SPARE_HEARTS = 10;
+	public static final int SPARE_HEARTS = 10;
 	/** Their rain barrel is looked for this near their bed (blocks); the town's well this near them. */
 	static final int BARREL_REACH = 8;
 	static final double WELL_REACH = 96.0;

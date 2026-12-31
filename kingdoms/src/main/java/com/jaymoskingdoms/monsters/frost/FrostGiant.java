@@ -6,7 +6,7 @@ import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
 import com.geckolib.util.GeckoLibUtil;
-import com.jaymoskingdoms.BossBars;
+import com.jaymoskingdoms.bosses.BossBars;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.MobCombat;
 import com.jaymoskingdoms.PowersCompat;
@@ -55,7 +55,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The frost giant (Hunter's Road 5, row C4): the lord of an ice cave high in the mountains over a frozen pass
- * ({@link com.jaymoskingdoms.FrostArenas}), a stooped hulk in a white pelt with antlers of ice and an anchor on a chain. It is
+ * ({@link com.jaymoskingdoms.monsters.FrostArenas}), a stooped hulk in a white pelt with antlers of ice and an anchor on a chain. It is
  * not the Arctic Giant of the Aether's remnants (no aura, no stomping stride, no breath): it fights with the anchor and its
  * legs.
  * <ul>

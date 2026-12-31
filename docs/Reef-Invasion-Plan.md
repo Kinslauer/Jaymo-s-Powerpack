@@ -1,5 +1,7 @@
 # The Reef King's nights
 
+**Xanu** is the oldest of the black symbiotes. He rules the Black Reef from his throne. The crown can pass to another bearer, but the name Xanu belongs to him alone.
+
 Andy (2026-12-30), from his picks page "Reef King invasion picks" (Gemini's list from a comic story, ideas only; our own words, names and looks). He
 ticked all 25. It's all on top of the King, the black over our sky and the crown (`ReefKing`, `BlackShell`, `ShellNights`, `KingSeized`, `ReefCrown`).
 Reason only.
