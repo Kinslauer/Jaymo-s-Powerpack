@@ -1172,7 +1172,7 @@ Every grudge below rests on something the game already does to a blood, or on an
 
 **Opaline** (approved by Andy 2026-12-31). The Tinkerer counted six little teeth on the swollen tail and thought the shell was growing another mouth. At the last moult the tail split along the spine. Each tooth opened into a jointed pane of crystal. The two dark plates on the back lifted first, just as a beetle lifts its covers before it flies. Of all the Bio-built, only Opaline took to the air on wings of its own.
 
-**The heavy stage** (new, 2026-12-31, for Andy to approve). In every line the Tinkerer made, the fist outgrows the stride. One shoulder rides up by the ear. The neck sinks between the plates. A holdout who hears that slow, uneven tread knows to keep out of reach. The dangerous day is the one when the steps go light again. The hand still hits just as hard.
+**The heavy stage** (approved by Andy 2026-12-31). In every line the Tinkerer made, the fist outgrows the stride. One shoulder rides up by the ear. The neck sinks between the plates. A holdout who hears that slow, uneven tread knows to keep out of reach. The dangerous day is the one when the steps go light again. The hand still hits just as hard.
 
 **What runs in a Bio-built** (Andy approved, 2026-11-19; Andy, 2026-11-19: "verdants and bio built should now have green blood"). Of all the bloods the Tinkerer poured into his work, the Verdant's sap was the one that took. So a Bio-built bleeds green like a Verdant, and grows a lost limb back the way a Verdant does. Other bloodlines see their own in that green and call it the Tinkerer's joke; the Verdant take it worst of all.
 
