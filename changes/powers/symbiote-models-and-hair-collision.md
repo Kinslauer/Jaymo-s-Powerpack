@@ -3,4 +3,5 @@
 - **Symbiote Wings** (`WebSymbioteWingsLayer`, `tools/gen_web_extras.py`): upgraded to a wider 5-rib cambered 3D airfoil with 2-segment curved finger ribs, scalloped two-stage bays, double wrist thumb-claws and joint spurs, outer-wingtip flap lag, and regenerated `web_symbiote_wings.png`.
 - **Loose Symbiote Blob** (`WebBlobRenderer`): higher-detail heaving body (`9x14`), 3-segment arched tendril legs, and 4 writhing dorsal wisps.
 - **Hair Collisions** (`ZFighterHair`): solved hair locks in body-local space with segment-by-segment collision against the torso box, upper-arm capsules, and skull sphere so long hair contacts the back and flows smoothly around shoulder and torso collisions instead of clipping through.
+- **No more hair spikes** (`ZFighterHair`): a lock that touches an arm or the back only turns aside where it touches, then hangs down again (`HANG`). Before, the push was handed on down the lock, so side locks stood straight out from an arm. Checked in drawings made from the same maths, not in game.
 - Built (`compileJava`, `compileClientJava`); not played in-game.

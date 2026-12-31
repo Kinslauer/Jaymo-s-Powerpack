@@ -154,6 +154,8 @@ public final class ZFighterHair {
 	private static final float TORSO_HALF_Z = 2.1F;
 	private static final float ARM_RADIUS = 2.15F;
 	private static final float HEAD_RADIUS = 3.85F;
+	/** The most a lock that has been pushed aside turns to hang down the body at each joint that touches it (0-1); a light touch turns it less. */
+	private static final float HANG = 0.5F;
 
 	private static void partMatrix(ModelPart part, Matrix4f out) {
 		out.identity()
@@ -290,9 +292,11 @@ public final class ZFighterHair {
 			Vector3f mid = new Vector3f();
 			Vector3f newDir = new Vector3f();
 			Vector3f push = new Vector3f();
+			Vector3f hang = new Vector3f();
 			Quaternionf currRot = new Quaternionf();
 			Quaternionf stepRot = new Quaternionf();
 			Quaternionf deltaRot = new Quaternionf();
+			Quaternionf segRot = new Quaternionf();
 
 			poseStack.pushPose();
 			parent.body.translateAndRotate(poseStack);
@@ -330,6 +334,7 @@ public final class ZFighterHair {
 
 					dir.set(0.0F, -1.0F, 0.0F);
 					currRot.transform(dir);
+					segRot.set(currRot);
 					tip.set(currPos).fma(segLen, dir);
 
 					float margin = Math.min(segW, segD) * 0.45F + 0.35F;
@@ -354,15 +359,23 @@ public final class ZFighterHair {
 						newDir.set(tip).sub(currPos);
 						if (newDir.lengthSquared() > 1.0E-6F) {
 							newDir.normalize();
+							// Only this segment turns aside. The push is not handed down the lock (that threw the rest of it straight out
+							// from an arm): the next one goes on the way the lock grew, turned a little toward hanging down the body
 							deltaRot.rotationTo(dir, newDir);
-							currRot.premul(deltaRot).normalize();
+							segRot.premul(deltaRot).normalize();
+							float share = Math.min(HANG, dir.distance(newDir));
+							hang.set(dir).mul(1.0F - share).add(0.0F, share, 0.0F);
+							if (hang.lengthSquared() > 1.0E-6F) {
+								deltaRot.rotationTo(dir, hang.normalize());
+								currRot.premul(deltaRot).normalize();
+							}
 							dir.set(newDir);
 						}
 					}
 
 					poseStack.pushPose();
 					poseStack.translate(currPos.x / 16.0F, currPos.y / 16.0F, currPos.z / 16.0F);
-					poseStack.rotate(currRot);
+					poseStack.rotate(segRot);
 					int band = Math.min(BANDS - 1, i * BANDS / n);
 					collector.submitModelPart(segment(segW, segD, segLen, band), poseStack, RenderTypes.entityCutout(TEXTURE), FULL_BRIGHT,
 						OverlayTexture.NO_OVERLAY, null, color);
