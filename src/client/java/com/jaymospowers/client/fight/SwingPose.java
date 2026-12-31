@@ -431,6 +431,7 @@ public final class SwingPose {
 		} else {
 			// as a hand holds it, that hold turned so the weapon runs up the rig's blade and its edge leads
 			poses.rotate(ALIGN_HELD);
+			HeldLine.lay(item, poses);
 			item.submit(poses, collector, light, OverlayTexture.NO_OVERLAY, state.outlineColor);
 		}
 		poses.popPose();
