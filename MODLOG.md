@@ -22342,3 +22342,9 @@ Andy's Pangaea picks, 2026-12-31, seen from deep space as the lands join.
 - If you aren't a Solmeri, you get their power for as long: the gold, all eight Gravitas moves at full strength, their flight, and All of It on C. If you have a power of your own, a button on the powers screen's Gravitas page puts it back on your keys.
 - If you are one, you get a new ultimate, the Weight of the Sun (hold Sneak and C): a small sun lifts everyone under it off the ground, then all its weight comes back at once. By day it tears a hole in his sky.
 - For testing: `/blackshell star`. Built; not played.
+
+## 0.41.59 (2026-12-31): A sapling that grows into a house, and a splinter of raw magic (#4563)
+
+- The third person you get back from the Reef King gives you a Hollow Sapling, and every tenth after that. Plant it in open ground: it lights up when it's dark, and by morning it's a hollow oak with a door, a bed in the loft, a barrel and lamps. It won't grow into anything you've built.
+- From the third night under his sky a green splinter may fall out of the black. Squeeze it (use) and nothing can stand up to you while it stays in your hand, and more so every ten seconds. Let go in time and it only leaves you weak. Hold on for fifty seconds and it tears up the land around you.
+- For testing: `/blackshell thing splinter`, `/give @s jaymospowers:hollow_sapling`. Built; not played.
