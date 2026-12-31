@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-31 04:52
+updated: 2026-12-31 05:08
 ---
 # Open PRs
 
-14 open, as of 2026-12-31 04:52. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+15 open, as of 2026-12-31 05:08. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4519](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4519) Hermits, stargazers, star-readers and observatories know something of the falling worlds (draft)
@@ -76,7 +76,12 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
+## [#4572](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4572) Hails: middle mouse holds someone till you let them go, and only choices that work (draft)
+- **Branch:** `claude/hails-rework` · **Updated:** 2026-12-31 (today)
+- **Checks:** ⏳ 2 of 9 running
+- **Agent:** no agent note
+
 ## Work with no PR
 
 - `claude/spared-look`, **no PR**, 14 commits, last 33 h ago by Claude: scratch: what keeps the stand-in safe
-- `claude/past-days-look`, **no PR**, 6 commits, last 36 h ago by Claude: Look probe: what the workers are at (never merge)
+- `claude/past-days-look`, **no PR**, 6 commits, last 37 h ago by Claude: Look probe: what the workers are at (never merge)

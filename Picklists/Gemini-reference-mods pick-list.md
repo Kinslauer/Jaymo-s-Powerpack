@@ -1,186 +1,177 @@
 ---
 type: picklist
-source: Gemini's five reference jars (OneDrive Desktop, Reference Mods): Sunken Metropolis, Siege Vanguard, Puddles & Floods, Ascendant, Feudal Chronicles
+source: Gemini's five reference jars (Andy's Desktop, Reference Mods): Sunken Metropolis, Siege Vanguard, Puddles & Floods, Ascendant, Feudal Chronicles
 url: https://github.com/PigCart/puddles-floods · https://www.curseforge.com/minecraft/mc-mods/the-ascension
-licence: Puddles & Floods MIT (pigcart) · Sunken Metropolis All Rights Reserved (a Forge mod rebuilt, author unknown) · Siege Vanguard "Personal Local Use" (someone else's mod rebuilt, author unknown) · Ascendant All Rights Reserved (a rebuild of The Ascension) · Feudal Chronicles All Rights Reserved (Tanner Staheli; music and voices from commercial games) · verdict: Puddles & Floods port, the rest ideas only
+licence: Puddles & Floods MIT (pigcart) · Sunken Metropolis All Rights Reserved (author unknown) · Siege Vanguard "Personal Local Use" (author unknown) · Ascendant All Rights Reserved (a rebuild of The Ascension) · Feudal Chronicles All Rights Reserved (Tanner Staheli) · verdict: Puddles & Floods port, the rest ideas only
 status: waiting-for-picks
 created: 2026-12-31
 tags: [inbox, picklist, reference-mods]
 ---
 
-**Pick on the page, not here:** https://claude.ai/artifact/NsoovfMVKMhoDNJAmQ4k6W (claude.ai, opens on a phone). This file is the source draft.
+**Pick on the page, not here:** https://claude.ai/artifact/NsoovfMVKMhoDNJAmQ4k6W (saves to db picks/<row id>, questions in picks/q-<id>, the lot in picks/done). This file is the source draft.
 
-# Gemini's reference mods pick-list
+# Five mods pick-list
 
-Gemini built these five jars for 26.3 Fabric, but four of them are rebuilds of other people's mods, so their licence is the original author's, not Gemini's. **Only Puddles & Floods (MIT) can be ported.** Every other row is an idea we'd build ourselves, with our own art and sound. Left out on purpose: Ascendant's powers that copy famous characters (Gojo, Wolverine, Hulk, Iron Man, Spider-Man) or repeat ours, Feudal Chronicles' music, voices and repaint of vanilla, and Sunken Metropolis' own structure files (Structure Gel blocks, 10-19 MB a piece). Things Reason already has are listed at the end.
+Puddles & Floods can be ported (MIT). Every other row is an idea to build ourselves. Rows were checked against the codemap on 2026-12-31.
 
 ## Questions
 
-### How do we bring in Puddles & Floods? ^pf-how
-It's MIT, so either way works. Its water code touches the same place as our Dynamic Waters port.
-- (*) **Our own 26.3 build in `ports/puddleflood/`** ^pf-port
-  Like `ports/dynamicwaters`: we fix it for 26.3 and Dynamic Waters, and ship it with pigcart's licence and credit.
-- ( ) **Ship pigcart's jar as it is** ^pf-jar
-  Only if it runs on 26.3 beside Dynamic Waters (the jar is built for 26.2, not tried).
+### Should a puddle do anything? ^puddle-use
+In the mod they only look and sound right.
+- (*) **A little** ^matter
+  They splash loud enough for a guard to hear, and lightning runs through one to whoever’s standing in it.
+- ( ) **Just for show** ^looks
+  They shine, splash and dry up. The least that can go wrong, and the lightest on the Deck.
 
-### Where does the drowned city stand? ^sm-where
-The lore puts old towers and cars only in Mosslorn, the future a Chrono leaps to.
-- (*) **Mosslorn's drowned bay, beside the Strand** ^sm-mosslorn
-  Fits the lore as it is: the city's south edge under the sea.
-- ( ) **Overworld coasts too** ^sm-overworld
-  Needs a new lore placement for why old-world towers stand in our seas.
+### How do you deal with Mohknee’s new night things? ^night-rules
+The blossom folk already speak of theirs only by what to do about them.
+- (*) **Know the tale** ^tale
+  Each has one right thing to do. The villagers will tell you if you listen, and a sword is the hard way.
+- ( ) **Just fight them** ^fight
+  Tougher monsters, and nothing to learn first.
+- ( ) **A tale, and very rare** ^rare
+  The same, but you might go a month without meeting one.
 
-## Puddles & Floods (MIT: a port)
+## Rain that stays (port, MIT, pigcart; Puddles & Floods)
 
-- [ ] **Rain leaves puddles that dry up after** `M` ^pf-puddles
-  Puddles form on the ground in rain, splash and make their own step sounds, and dry when it stops.
-  For us: the port above. We only have blood puddles now.
+- [ ] **Puddles when it rains** `M` ^pf-rain
+  They spread along the street in a storm, splash when you run through, and dry up afterwards.
+  For us: Today only blood leaves puddles. Suggested.
   Notes:
 
-- [ ] **Rivers flood their banks in rain** `M` ^pf-floods
-  River water rises over its banks in a storm and goes back down after.
-  For us: part of the same port; needs testing with Dynamic Waters' rivers.
+- [ ] **Puddles from everything else** `S` ^pf-small
+  Under melting snow and icicles, round a spilled cauldron, and coloured where a potion broke.
+  For us: New to the pack. Suggested.
   Notes:
 
-## Sunken Metropolis (ideas only)
-
-- [ ] **A drowned edge of the city** `L` ^sm-city
-  Half-sunk towers, a parking garage and a power plant under the sea, roofs you can stand on.
-  For us: our own pieces in Kingdoms' structures, built with the Mosslorn palette.
+- [ ] **Rivers spill over their banks** `M` ^pf-banks
+  In heavy rain the river creeps up over the low fields and the road, then goes back down.
+  For us: Today only a small pond floods, when you break its wall. I’d wait on this one, because it changes the same water as our rivers. Not suggested.
   Notes:
 
-- [ ] **Small wrecks along the shore** `S` ^sm-wrecks
-  Cars, shipping containers and tents scattered on the sea floor and beach.
-  For us: small pieces in the same jigsaw pool, cheap to place.
+
+## The bay south of Mosslorn (ideas only; Sunken Metropolis)
+
+- [ ] **Drowned towers you can swim into** `L` ^sm-towers
+  Roofs break the surface, and the floors go down into the dark. Rooms with trapped air let you catch your breath.
+  For us: New to the pack. Suggested.
   Notes:
 
-- [ ] **A sunken warship** `M` ^sm-warship
-  A grey warship wreck on the bay floor with salvage inside.
-  For us: one landmark piece, a dive to reach its hold.
+- [ ] **A warship on the sea floor** `M` ^sm-ship
+  Broken in two, with its guns still pointing up. The good stores are in the half that’s hardest to reach.
+  For us: The Overworld has treasure wrecks. The future has none. Suggested.
   Notes:
 
-- [ ] **A ferris wheel standing out of the water** `S` ^sm-wheel
-  Seen from far off over the bay, a landmark that says "a fair was here".
-  For us: goes with the Strand's pier fair.
+- [ ] **Cargo on the beach** `S` ^sm-cargo
+  Containers wash up along the sand. Prise one open and hope it isn’t empty, or occupied.
+  For us: New to the pack. Suggested.
   Notes:
 
-## Siege Vanguard (ideas only)
 
-- [ ] **A storm-caster among the raiders** `M` ^sv-caster
-  A raider caster who charges a lightning orb, then fires a beam, with a warning you can see first.
-  For us: a new raider in Kingdoms, drawn with GeckoLib.
+## When the raiders come (ideas only; Siege Vanguard)
+
+- [ ] **A raider who calls the storm** `M` ^sv-caster
+  He gathers a ball of lightning over his head and a ring shows where it’ll land. Hit him first, or run.
+  For us: Raiders already bring a firecaller and an invoker. Nobody among them uses lightning. Suggested.
   Notes:
 
-- [ ] **A drill that breaks up through the floor** `M` ^sv-drill
-  In a siege, a digging machine comes up inside the walls and lets attackers through.
-  For us: a machine for the sappers we already have (`Sappers`, `SiegeScars`).
+- [ ] **A drill that comes up inside your walls** `L` ^sv-drill
+  You feel it through the floor first. Then it breaks through, and raiders climb out of the hole behind it.
+  For us: Today sappers ram the gate, or dig in under the wall with a powder keg. Suggested.
   Notes:
 
-## Ascendant (ideas only)
 
-- [ ] **Trade powers with another player** `M` ^as-trade
-  Two players near each other both accept, and swap powers.
-  For us: on Powers' own power handling; not yet checked against how powers are given out.
+## New tricks for powers you have (ideas only; Ascendant)
+
+- [ ] **Fall through the same hole forever** `M` ^as-loop
+  The Void Arsenal opens one rift under somebody and another above them. They fall faster every time round, until you let them hit the floor.
+  For us: Today its rifts are for blinking and for swords. Suggested.
   Notes:
 
-- [ ] **Pick a power from a few choices** `M` ^as-deal
-  You're dealt a few powers and choose one, or let it roll.
-  For us: not yet checked against how powers are given out now.
+- [ ] **Wear one of your dead** `M` ^as-possess
+  A necromancer sits down, shuts their eyes and gets up as the skeleton. Whoever finds the body can end it.
+  For us: Today you can see through a familiar’s eyes, but not steer it. Suggested.
   Notes:
 
-- [ ] **A relic belt with gem slots** `M` ^as-belt
-  Relics worn on a belt, each holding a gem for health, power, regen or stamina.
-  For us: on our baubles and relics; not checked whether any already take gems.
+- [ ] **A beast in a jar** `M` ^as-jar
+  Shrink an animal, carry it home on your belt, and let it out full size.
+  For us: Today you can carry animals in your arms. I’d leave it, because hauling a big one home is half the fun. Not suggested.
   Notes:
 
-- [ ] **A plant power** `L` ^as-plant
-  Vines that grab and pull, a cradle of roots, a field of flowers that heals.
-  For us: a whole new power; we have none built on plants.
+- [ ] **The ground decides what you throw** `S` ^as-ground
+  Sand blinds, gravel scatters, and stone hits hardest.
+  For us: Solmeri can tear up a boulder now, and what it’s made of makes no difference on purpose. This would change that. Not suggested.
   Notes:
 
-- [ ] **An earth power** `L` ^as-earth
-  Throw rocks, split the ground in a line, raise a stone suit you ride.
-  For us: a whole new power.
+
+## What walks in Mohknee at night (ideas only; Feudal Chronicles)
+
+- [ ] **The one that rides on your back** `M` ^fc-rider
+  It jumps on in the dark and gets heavier with every step. Carry it all the way home and it pays you. Drop it and it bites.
+  For us: New to the pack. Suggested.
   Notes:
 
-## Feudal Chronicles (ideas only, for Mohknee)
-
-- [ ] **Sea dogs** `M` ^fc-seadogs
-  Hounds of the sea that run in packs over the shallows round the sunken palace.
-  For us: a new Blossom-land creature in `blossomland/`.
+- [ ] **The woman you mustn’t look at** `M` ^fc-look
+  She stands in the lane after dark. Keep your eyes down and she lets you pass. Look at her face and she follows you.
+  For us: New to the pack. Suggested.
   Notes:
 
-- [ ] **Sea wives** `M` ^fc-seawives
-  Women seen on the rocks at night who lure fishers into the water.
-  For us: a new night thing, beside the River Child and the Black Swell.
+- [ ] **The light that brings you home** `S` ^fc-lights
+  Lost in the fog at sea, you see something shining under the water. Follow it and it takes you to shore.
+  For us: Mohknee’s other sea spirit, the Black Swell, only wants to sink you. This one’s kind. Suggested.
   Notes:
 
-- [ ] **A mermaid whose flesh is said to give long life** `M` ^fc-mermaid
-  A rare fish-woman of Mohknee's coasts; the folk tale says eating it stops ageing.
-  For us: a creature and a tale; needs Andy's word on what eating it does.
+- [ ] **Sea dogs that chew your boat** `M` ^fc-dogs
+  A pack comes alongside and tears the planks off. Throw them fish and they lose interest.
+  For us: I’d leave it, because the Black Swell already makes that crossing dangerous. Not suggested.
   Notes:
 
-- [ ] **A one-eyed monk who walks the roads at night** `S` ^fc-monk
-  A huge one-eyed monk that looms over travellers after dark.
-  For us: one more of `NightThings`.
+- [ ] **The great centipede** `L` ^fc-centipede
+  Long enough to wind round a pagoda. Every piece you break off makes it shorter and angrier.
+  For us: New to the pack. Suggested.
   Notes:
 
-- [ ] **Hungry ghosts** `M` ^fc-hungry
-  Starved spirits that come where people went hungry, and eat what's left out.
-  For us: a night thing tied to famine, not battlefields (the Unburied has those).
+- [ ] **The crimson gang’s house** `L` ^fc-house
+  It looks like any other house. Walls turn, floors lift, and there’s a cellar full of what they stole from you.
+  For us: Today the gang turns up in your towns at night, but you can’t go after them. Suggested.
   Notes:
 
-- [ ] **A giant centipede boss** `L` ^fc-centipede
-  A many-jointed centipede as long as a hall, that coils round its prey.
-  For us: a great foe with posture (`BossPosture`), in many pieces like the Nethermaw.
+
+## Quieter things in Mohknee (ideas only; Feudal Chronicles)
+
+- [ ] **Brew sake** `S` ^fc-sake
+  Rice, clean water and a few days in the barrel. The longer you leave it, the better it sells.
+  For us: Kitchen already has a brewing keg and a tea kettle to build on. Suggested.
   Notes:
 
-- [ ] **A sea serpent of Mohknee's waters** `L` ^fc-serpent
-  A serpent that coils round a ship and drips oil on its deck.
-  For us: a great foe at sea, beside the Black Swell.
+- [ ] **Rake a gravel garden** `S` ^fc-garden
+  Draw lines in the pale gravel round your stones. It calms you down, until somebody walks through it.
+  For us: New to the pack. Suggested.
   Notes:
 
-- [ ] **A monkey god of the mountain** `M` ^fc-monkeygod
-  The snow monkeys' great elder, that rules their troops.
-  For us: a great foe or a keeper the snow monkeys follow.
-  Notes:
-
-- [ ] **Ginkgo forests and autumn woods** `M` ^fc-autumn
-  Golden ginkgo groves and red-and-orange autumn versions of Mohknee's woods.
-  For us: new trees and woods in the Blossom lands.
-  Notes:
-
-- [ ] **Crystal caves** `M` ^fc-crystal
-  Caves of glowing crystal under the mountains.
-  For us: a cave biome for Mohknee.
-  Notes:
-
-- [ ] **Chest furniture in each wood** `S` ^fc-tansu
-  Stepped wooden chests that open, in every Mohknee wood.
-  For us: on `BlossomFurnishings`.
-  Notes:
 
 ## Already ours
 
-- Clockwork guard: the Clockwork Golem.
-- Raid bomber airship: the Raid Bomber, for falling worlds.
-- Small airship skiff: the sky folk's ferries and the cloud skiff.
-- Hit-stop and screen shake on big blows: `HitStop` and `ScreenShake`.
-- Rewind: Chrono's Rewind.
-- A gravity well with a planet: Gravity's planet hopping.
-- Boss warnings before they hit: the champions' moves.
-- Water and storm powers: Darktide (water and darkness), and Kingdoms' Storm Elemental.
-- Sea monk in the storm: the Black Swell.
-- Snow woman: the Snow Widow.
-- Oni brute: the Pyre Keeper.
-- Demon bear: the Great Bear.
-- Spider lilies: the Spider Lily Vale.
-- Hot springs: `HotSprings`.
-- Crows: the hanging tree's crows and the field crows.
-- Shinobi, smoke bombs and kunai: the crimson gang, smoke bombs and seeking blades.
-- Clan samurai and their patrols: the Akane and the Sumi, and `ClanPatrols`.
-- Ronin: `RoadRonin`.
-- A masterless lord in a castle: the Masterless Lord.
-- Posture and parry: `BossPosture`, `FighterPosture`, `MobParry`.
-- Tatami and onsen: through Psithurism.
-- Siege engines: the whole siege set.
+- Hot springs and bath houses: Natural pools in the hills, and baths in the blossom villages.
+- Ginkgo and maple woods: Green all summer, then gold and red in autumn.
+- Snow woman, river child, sea monk: The Snow Widow, the River Child and the Black Swell.
+- Two clans, ronin and a sword school: The Akane and the Sumi, their patrols, and three masters to beat.
+- Drawers, futons and sliding doors: And the sunken hearth, in every blossom house.
+- Raiders in the air: Gyrodynes with a hit squad, sky pirates, and bombers under a falling world.
+- Clockwork guards: The clockwork golem, and rogue ones asleep in dungeons.
+- Rewinding time, planet hopping: Chrono and Gravity do both already.
+
+## What happens unless Andy says otherwise
+
+- Puddles & Floods comes in as our own 26.3 copy, with pigcart’s name and licence on it. Yours is made for 26.2, and I haven’t run it on ours.
+- It gets tested beside our rivers before it goes on the Deck, and low-end mode gets fewer puddles.
+- Everything else is built from scratch: our code, art, sounds and names.
+- Each new creature or place gets a paragraph in the lore for you to approve.
+- I build the smallest ones first. Reason only.
+
+## Left out
+
+- The other four mods belong to other people, who haven’t said we can use them. Feudal Chronicles even has music from Ghost of Tsushima and Sekiro in it.
+- Ascendant’s copies of Gojo, Wolverine, Hulk, Iron Man and Spider-Man.
+- Trading powers or picking one from a list. In Reason they’re woken or inherited.
+- Feudal Chronicles’ new look for all of Minecraft, and its whole land of the dead.
