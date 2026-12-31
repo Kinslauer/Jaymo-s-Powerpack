@@ -7,6 +7,7 @@ import com.jaymospowers.core.Powers;
 import com.jaymospowers.core.Rested;
 import com.jaymospowers.core.wounds.Downed;
 import com.jaymospowers.core.wounds.Tripped;
+import com.jaymospowers.power.web.StarHost;
 import com.jaymospowers.power.zfighter.solmere.SolmereArms;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -92,7 +93,7 @@ public final class GravitasKit {
 	 * lodestone's); {@code lode}: a lodestone's moves have been put in the slots once (so one taken out stays out).
 	 */
 	public record Kit(int points, Map<String, Integer> skill, List<String> slots, boolean lode) {
-		static final Codec<Kit> CODEC = RecordCodecBuilder.create(i -> i.group(
+		public static final Codec<Kit> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.INT.fieldOf("points").forGetter(Kit::points),
 			Codec.unboundedMap(Codec.STRING, Codec.INT).fieldOf("skill").forGetter(Kit::skill),
 			Codec.STRING.listOf().fieldOf("slots").forGetter(Kit::slots),
@@ -218,7 +219,32 @@ public final class GravitasKit {
 
 	/** Whether {@code player} has the Gravitas moves: born to the blood, and no power (the Xeno-Band's) on them now. */
 	public static boolean has(Player player) {
-		return Powers.of(player) == null && HeavyBlood.is(player);
+		return StarHost.keys(player) || Powers.of(player) == null && HeavyBlood.is(player);
+	}
+
+	/** Whether the Gravitas page is {@code player}'s to look at and set: they have the moves, or could have the star's put on their keys ({@link StarHost}). */
+	public static boolean page(Player player) {
+		return has(player) || StarHost.lent(player);
+	}
+
+	/** The Reef's star is in {@code player}, who has none of the blood: every move, practised to the full, where they'd sit. */
+	public static void lend(ServerPlayer player) {
+		Map<String, Integer> skill = new LinkedHashMap<>();
+		for (GravitasMove move : GravitasMove.all()) {
+			skill.put(move.id(), FULL);
+		}
+		Kit all = new Kit(LEARN_AT[LEARN_AT.length - 1], Map.copyOf(skill), List.of(), false);
+		player.setAttached(KIT, new Kit(all.points(), all.skill(), defaults(all, false), false));
+	}
+
+	/** The star has left {@code player}: they know what they did {@code before}. */
+	public static void takeBack(ServerPlayer player, Kit before) {
+		GravitasActs.stop(player);
+		if (before.learned() == 0) {
+			player.removeAttached(KIT);
+		} else {
+			player.setAttached(KIT, before);
+		}
 	}
 
 	/** How far up {@code player}'s arm the gold is: 0 the hands to 4 over the shoulder; the blood always has the hands. */
@@ -423,7 +449,7 @@ public final class GravitasKit {
 	// ---- slots ------------------------------------------------------------------------------------------------------
 
 	private static void setSlot(ServerPlayer player, int slot, String id) {
-		if (slot < 0 || slot >= SLOTS || !has(player)) {
+		if (slot < 0 || slot >= SLOTS || !page(player)) {
 			return;
 		}
 		Kit kit = start(player);
@@ -449,7 +475,7 @@ public final class GravitasKit {
 	}
 
 	private static void defaultSlots(ServerPlayer player) {
-		if (!has(player)) {
+		if (!page(player)) {
 			return;
 		}
 		Kit kit = start(player);
