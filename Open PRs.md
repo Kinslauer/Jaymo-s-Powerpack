@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-31 11:33
+updated: 2026-12-31 12:09
 ---
 # Open PRs
 
-18 open, as of 2026-12-31 11:33. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+19 open, as of 2026-12-31 12:09. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4519](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4519) Hermits, stargazers, star-readers and observatories know something of the falling worlds (draft)
@@ -96,7 +96,12 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
+## [#4581](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4581) Both pistols and your hands in first person, and lead that isn't purple (draft)
+- **Branch:** `claude/both-hands-first-person` · **Updated:** 2026-12-31 (today)
+- **Checks:** ⏳ 7 of 7 running
+- **Agent:** no agent note
+
 ## Work with no PR
 
-- `claude/spared-look`, **no PR**, 14 commits, last 39 h ago by Claude: scratch: what keeps the stand-in safe
-- `claude/past-days-look`, **no PR**, 6 commits, last 43 h ago by Claude: Look probe: what the workers are at (never merge)
+- `claude/spared-look`, **no PR**, 14 commits, last 40 h ago by Claude: scratch: what keeps the stand-in safe
+- `claude/past-days-look`, **no PR**, 6 commits, last 44 h ago by Claude: Look probe: what the workers are at (never merge)
