@@ -22244,3 +22244,71 @@ Andy's UI overhaul pick m1 (2026-12-30): other mods go into the kit wherever a m
 - **Jade:** with our HUD style, its box uses the kit's plate; with the vanilla HUD style it goes back to Jade's own dark box. A theme you picked yourself in Jade's settings is kept.
 - The inventory, Trash Slot and voice chat's panels were already painted dark on the Reason look; they now use the kit's warm tones since step 4a. Ember's Atlas keeps its parchment, as picked. TaCZ is left as it is.
 - Built; not played.
+
+## 0.41.46 (2026-12-31): Ring a hole in the Reef King's sky (#4518)
+
+- **By day, ring the bell of a town that has a court wizard's ward over it** and real daylight opens over that town until night (`ShellHoles`): crops grow in it, the undead burn in it, and his drakes stay out and leave anybody standing in it alone. A shaft of light shows it from far off.
+- Needs a Kingdoms town with its court wizard at home. Ring it again the next day.
+- Op test: `/blackshell hole`. Reason only. Built; not played.
+
+## 0.41.47 (2026-12-31): Shadows of the Reef King (#4520)
+
+- **On later nights a shadow of the King can walk into the town his drakes are down on** (`ShellShadow`): it fights as he does, but it knows only one of his moves, has a third of his strength (a little more the longer he's up there) and wears no plate.
+- **Beat it and you learn where he'll come down:** a dark column with red in it stands over the place, and when he comes to fight, he comes there.
+- Op test: `/blackshell thing shadow`. Reason only. Built; not played.
+
+## 0.41.48 (2026-12-31): Everyone you free weakens the Reef King, and you can pull your symbiote back (#4521)
+
+- **Each person or animal you free takes a little off him in his next fight** (1.5% of his health each, 30% at most).
+- **A bell rung beside them or lightning frees them without a beating** (three to a ring), as the white symbiote's burst already did.
+- **They still hear him for a day.** Leave one with nobody near and he may have them back (`Taken`).
+- **When he tears your symbiote off you, you can fight him for it there and then** (`KingTug`): it hangs between you, and hitting him or backing away pulls it your way, hitting him while he reels most of all. Win it and he's thrown open. Lose and it's his till he's down, as before.
+- `/blackshell status` says how much the freed have taken off him. Reason only. Built; not played.
+
+## 0.41.49 (2026-12-31): Wake the Living Blade, and ride a drake into a wall (#4522)
+
+- **Hold the Living Blade up (use) and it drinks from you.** If you haven't let go by the time you're down to half a heart, it's awake for good. It never takes the last of it. Awake, a blow held to the full throws a black cut that goes through whatever it meets and splits the Reef King's plate (`LivingBlade`).
+- **Web slingers can ride a drake** (`DrakeReins`): land on its back and you have its jaws webbed; it goes where you look, fast. Steer it into rock and it takes the whole of it and lies stunned twice as long. Sneak to jump off; left too long it shakes you off.
+- **Lightning locks a drake's wings**: four shocks close together and it falls where it is.
+- Reason only. Built; not played.
+
+## 0.41.50 (2026-12-31): A nest to break into, a capsule to do it with, and a hound that finds the taken (#4526)
+
+- **A nest** (`ShellNest`), one of the things a night under the black sky can bring: a mound of living black not far from town, beating like a heart, with a few of the townsfolk in cocoons inside. Cut a cocoon open and they're free. At dawn it sinks away, and whoever's still in it walks out his.
+- **Capsule of the White** (`WhiteCapsule`): sneak and use a Containment Canister while you wear the white symbiote, or a sealed canister with a white one in it, once a day. Anybody can break one over themselves: for a minute the living black lets them through and cocoons open at a touch.
+- **The Pale Hound** (`PaleHound`): once you've got somebody back from the King, a ghost of a dog may be beside you on a night when somebody's still held. It leads you to them, waits when you fall behind, and is gone by morning.
+- For operators: `/blackshell thing nest`, `/blackshell hound`.
+- Reason only. Built; not played.
+
+## 0.41.51 (2026-12-31): the joined land is heavier, and you feel it in falls, throws and training (#4552)
+
+- **A fifth heavier** (Andy's Pangaea picks, 2026-12-31): once the lands have joined, everything on them weighs a fifth more than it did, over what each piece's own world weighs. An ordinary jump still clears a block (1.10 blocks, was 1.25).
+- **Falls hurt more** on the joined land, by as much as the ground is heavier, up to twice as much on Rustfall's piece. Somebody with the Solmeri's gold is at home on heavy ground and falls as before.
+- **Throws land short**: arrows, thrown weapons, everything thrown and dropped items come down as the ground there weighs, and people and things you throw with Grab and Carry go less far. On the Moon's piece they go farther.
+- **Heavy pieces train a Z Fighter faster**: Rustfall's piece as Rustfall itself does (twice as fast), Solmere's piece about 1.4 times.
+- `pangaea.PangaeaRules#weight` (server and client; `PangaeaSky.Over` tells the client), `ZFighterSpace#weigh`/`#fallHurts`/`#training`, `mixin/UpfallShotMixin`, `core.Carry#fling`. Operators: `/pangaea here` says how heavy it is where you stand.
+- Game tests: the sums, and an arrow's fall before and after the lands join. Built; not played.
+
+## 0.41.52 (2026-12-31): pushing a falling world away is the easier way out, and breaking it late rains it on you (#4554)
+
+- **Pushing is easier** (Andy's Pangaea picks, 2026-12-31): your beam on a falling world pushes twice as hard as it did, so one plain fighter in space needs about a minute and a quarter of it (was two and a half). Breaking takes what it took: about ten full Meteors.
+- **Break it late over the Overworld and it comes down in pieces.** Broken early, only its star metal reaches you, as before. From its last eight minutes on, when it fills the sky, pieces big enough to crater a town come down as well (Jaymo's Kingdoms, `disasters.Wreckage`), more and bigger the nearer it was.
+- `incursion.Blows#EASIER`, `Endings#late`/`#comesDown`. Operators: `/incursion push` and `/incursion break` end the soonest one that way at once, so `/incursion near 97` then `/incursion break` shows the rock.
+- Built; not played.
+
+## 0.41.53 (2026-12-31): UI overhaul step 4b: the Character page on one page (#4556)
+
+Andy's Character page picks (2026-12-31), all as suggested on the mock-up:
+- **One page.** The Overview, Attributes, Resistances and Record buttons are gone: everything shows at once. You and your gear stand on the left, then the Power, Body, Attributes, Resistances and Record panels in two columns, split so neither runs much longer than the other. A narrower window folds them into one column, then puts everything in one column under you, and the page scrolls.
+- **Who you are, at the top.** Your name in the title lettering, with heritage, class, career and title under it. Your level sits on the right with its own bar: the character level with Kingdoms (the bar is the skill nearest its next level, named in its hover box), the experience level without it.
+- **Body panel.** Health, Armour, Food and Wind (the HUD's words now, not Hunger and Stamina), each a bar between its name and its numbers. With Kingdoms, vanilla experience is a row here, since the top shows the character level. Ki and mana follow, as before. The rows that say what is holding your wind back use the same word.
+- **One frame, colour only in the bars.** Every panel has the menu look's frame, with no coloured tick for each panel. The bars use the HUD body block's colours: red health, dim armour, gold food, light wind.
+- **No glow behind you.** The shadow under your feet stays.
+- **One bottom line.** Switches on the left (Knockout, Darkvision, where your weapons sit), page links on the right as buttons (Show my papers, Your hair, Reincarnate while you can choose it). When they don't all fit on one line, they wrap onto a second.
+- Built; not played.
+
+## 0.41.54 (2026-12-31): a falling world hangs back, then fills the sky (#4557)
+
+- **It hangs back, then rushes in** (Andy's Pangaea picks, 2026-12-31): halfway through its four days a falling world has come less than a fifth of the way, and it stays small in the sky for days. In its last few minutes it swells until the horizon goes. Deep space has it at the same place, so flying out to it early is a longer trip.
+- What its pull does, and on which day (drops, leaves, ground, people, surges), goes by the time left and is just as it was; so do the sirens, the raids, the red sky and the Farwatch's slowing, holding and winding back.
+- `incursion.Incursion.State#off` (its real distance; `gap` stays its clock). Operators: `/incursion status` gives both. Built; not played.

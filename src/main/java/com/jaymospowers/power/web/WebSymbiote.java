@@ -2694,6 +2694,10 @@ public final class WebSymbiote {
 			range = BELL_RANGE;
 			// (a host holding a glass bottle, close by, is stunned instead of flinching: WebSymbioteJar)
 			WebSymbioteJar.onBell(level, pos);
+			// (and it frees whoever the Reef King has taken, unless it's only the town's own alarm: Taken)
+			if (!ShellNights.tolling) {
+				Taken.rung(level, pos);
+			}
 		} else {
 			return;
 		}

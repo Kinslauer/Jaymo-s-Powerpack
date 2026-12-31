@@ -8,6 +8,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.LevelChunk;
 
@@ -59,6 +61,9 @@ public final class PangaeaJoining {
 						check(helper, level.getBlockState(lived).is(Blocks.GOLD_BLOCK), "it should be just as it was left");
 						LevelChunk made = level.getChunk(wild.getX() >> 4, wild.getZ() >> 4);
 						check(helper, !level.getBlockState(wild).is(Blocks.GOLD_BLOCK), "the wild chunk should be joined land now");
+						Arrow arrow = new Arrow(EntityTypes.ARROW, level);
+						arrow.setPos(here.getX(), here.getY(), here.getZ());
+						check(helper, Math.abs(arrow.getGravity() - 0.05 * PangaeaRules.HEAVIER) < 1.0E-6, "an arrow should come down sooner over the joined land, falls by %s", arrow.getGravity());
 						PangaeaLand land = Pangaea.land(level);
 						int bottom = Stacked.own(level)[0];
 						check(helper, level.getBlockState(new BlockPos(wild.getX(), bottom, wild.getZ())).is(Blocks.BEDROCK), "it should stand on bedrock");
@@ -102,6 +107,9 @@ public final class PangaeaJoining {
 				case 4 -> {
 					if (!PangaeaSwitch.busy()) {
 						check(helper, PangaeaJoined.now() == null, "the old land should be back");
+						Arrow arrow = new Arrow(EntityTypes.ARROW, level);
+						arrow.setPos(here.getX(), here.getY(), here.getZ());
+						check(helper, Math.abs(arrow.getGravity() - 0.05) < 1.0E-6, "and an arrow should fall as it did, falls by %s", arrow.getGravity());
 						level.getChunk(wild.getX() >> 4, wild.getZ() >> 4);
 						check(helper, level.getBlockState(wild).is(Blocks.GOLD_BLOCK) && !level.getBlockState(wild.above(9)).is(Blocks.EMERALD_BLOCK), "the wild chunk should be as it was before");
 						level.getChunk(lived.getX() >> 4, lived.getZ() >> 4);
