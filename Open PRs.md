@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-31 16:04
+updated: 2026-12-31 16:18
 ---
 # Open PRs
 
-15 open, as of 2026-12-31 16:04. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+15 open, as of 2026-12-31 16:18. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4535](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4535) The Lantern That Went Out: nights two and three, and a lamp that burns down
@@ -80,8 +80,3 @@ Andy merges only on "merge", one at a time.
 - **Branch:** `fix/airfight-kitchen-enemy-step` · **Updated:** 2026-12-31 (today)
 - **Checks:** ✅ 9 passed
 - **Agent:** no agent note
-
-## Work with no PR
-
-- `claude/spared-look`, **no PR**, 14 commits, last 44 h ago by Claude: scratch: what keeps the stand-in safe
-- `claude/past-days-look`, **no PR**, 6 commits, last 48 h ago by Claude: Look probe: what the workers are at (never merge)
