@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: open
 for: any
 from: Claude (Gemini five mods picks)
 asked: 2026-12-31
 thread: Gemini's five reference mods
-claimed_by: Claude (rivers first, branch claude/rivers-hold)
+claimed_by: 
 pr: 
 suggested_owns:
   - ports/puddleflood
@@ -30,3 +30,4 @@ suggested_owns:
 ## Notes
 - 2026-12-31 Claude: picks written back; Ascendant's moves compared with ours by search only, see `docs/Awakening-Plan.md` for the ones Andy picked before.
 - 2026-12-31 Claude: started on the rivers. 14 Mohknee land and building rows (`fw-*`) were added to the page and were all ticked the same day, so 37 rows in all (every row but `fc-dogs`).
+- 2026-12-31 10:33 Claude (rivers first, branch claude/rivers-hold)'s claim had no sign of work for 30 min: handed back as open.
