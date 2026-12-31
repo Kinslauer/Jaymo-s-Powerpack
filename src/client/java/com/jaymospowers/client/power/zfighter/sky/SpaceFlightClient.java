@@ -277,7 +277,7 @@ public final class SpaceFlightClient {
 		}
 		falling(minecraft, graphics, view);
 		parthenon(minecraft, graphics, view);
-		int[] home = view.place(SpaceFlight.homeCentre(), SpaceFlight.HOME_RADIUS);
+		int[] home = view.place(SpaceFlight.homeCentre(), SpaceFlight.homeRadius());
 		if (home != null) {
 			bracket(graphics, home[0], home[1], home[2], colour(HOME_RGB, 0.85F));
 			graphics.centeredText(minecraft.font, place(SpaceFlight.HOME), home[0], home[1] + home[2] + 4, colour(HOME_RGB, 1.0F));
@@ -529,7 +529,7 @@ public final class SpaceFlightClient {
 			world = other.dest();
 		} else {
 			if (!FarShore.over(eye) && !Hollow.over(eye)) {
-				double off = at.distanceTo(SpaceFlight.homeCentre()) - SpaceFlight.HOME_RADIUS;
+				double off = at.distanceTo(SpaceFlight.homeCentre()) - SpaceFlight.homeRadius();
 				if (off < nearest) {
 					nearest = off;
 					world = SpaceFlight.HOME;

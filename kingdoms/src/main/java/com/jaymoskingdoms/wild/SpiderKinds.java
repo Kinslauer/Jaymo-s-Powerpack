@@ -627,6 +627,10 @@ public final class SpiderKinds {
 		for (int tries = 0; tries < 8; tries++) {
 			BlockPos column = from.offset(spider.getRandom().nextInt(PERCH_SEARCH * 2 + 1) - PERCH_SEARCH, 0,
 				spider.getRandom().nextInt(PERCH_SEARCH * 2 + 1) - PERCH_SEARCH);
+			if (!Loaded.made(level, column)) {
+				// (reading land that isn't made yet holds the whole server up till it is)
+				continue;
+			}
 			BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, column);
 			if (level.getBlockState(top.below()).getBlock() instanceof LeavesBlock && top.getY() - from.getY() >= LEAP_ABOVE + 1) {
 				spider.getNavigation().moveTo(top.getX() + 0.5, top.getY(), top.getZ() + 0.5, 1.0);

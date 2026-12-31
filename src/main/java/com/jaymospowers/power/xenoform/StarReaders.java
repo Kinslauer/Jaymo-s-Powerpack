@@ -1,12 +1,16 @@
 package com.jaymospowers.power.xenoform;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterNpcs;
+import com.jaymospowers.power.zfighter.incursion.SkyWatch;
 import com.jaymospowers.tinkering.Tinkering;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -33,7 +37,7 @@ import net.minecraft.world.phys.Vec3;
  * down ({@link #DELAY}, {@link #DELAY_SPREAD}). They come as one of Kingdoms' MCA characters (via {@link ZFighterNpcs#villager},
  * tagged {@link #TAG}), standing on the crater's rim and keeping to it. "Talk about work" opens their talk screen
  * ({@link #talk}): a star tablet for {@link #TABLET_PRICE} star metal, a reading of your band, and a few words about the sky
- * that hint without telling. Without Kingdoms and MCA no reader comes.
+ * that hint without telling. Asked further, they say what they've dug out of the ones that fell: hinges, and a worn step. Without Kingdoms and MCA no reader comes.
  * <p>
  * The craters still waiting for a reader are kept on the level ({@link #WAITING}), so a restart doesn't lose them.
  */
@@ -58,7 +62,7 @@ public final class StarReaders {
 	/** Craters remembered per level at most (the oldest go first). */
 	public static final int MAX_WAITING = 32;
 	/** Lines in the lang file for each of their talks. */
-	static final int GREET_LINES = 4, AGAIN_LINES = 3, HINT_LINES = 8, SOLD_LINES = 3, NAMES = 6;
+	static final int GREET_LINES = 4, AGAIN_LINES = 3, HINT_LINES = 8, SOLD_LINES = 3, NAMES = 6, FALLEN_LINES = 3, NEXT_LINES = 2;
 
 	/** Powers' tag for a star-reader (Kingdoms knows it as the "star_reader" character). */
 	public static final String TAG = "jaymospowers_star_reader";
@@ -202,10 +206,40 @@ public final class StarReaders {
 		boolean band = XenoformPower.has(player);
 		options.add(ZFighterNpcs.Option.of("talk.jaymospowers.star_reader.opt.band", band, () -> ZFighterNpcs.ask(player, reader, reading(player), backOnly)));
 		options.add(ZFighterNpcs.Option.of("talk.jaymospowers.star_reader.opt.sky", true,
-			() -> ZFighterNpcs.ask(player, reader, reader.getRandom().nextFloat() < FORGE_HINT
+			() -> sky(player, reader, reader.getRandom().nextFloat() < FORGE_HINT
 				? Component.translatable("talk.jaymospowers.star_reader.forge." + BandForge.worldKey(player.level().getServer()))
-				: line("hint", HINT_LINES, reader), backOnly)));
+				: line("hint", HINT_LINES, reader), Set.of())));
 		ZFighterNpcs.ask(player, reader, words, options);
+	}
+
+	/** What a star-reader can be asked of what falls: what's in it, whether anybody lived there, and whether there's another coming. */
+	private static final List<String> OF_THE_SKY = List.of("found", "people", "next");
+
+	/** {@code words} about the sky, and what hasn't been {@code asked} yet of what falls out of it. */
+	private static void sky(ServerPlayer player, LivingEntity reader, Component words, Set<String> asked) {
+		List<ZFighterNpcs.Option> options = new ArrayList<>();
+		for (String q : OF_THE_SKY) {
+			if (!asked.contains(q)) {
+				Set<String> next = new HashSet<>(asked);
+				next.add(q);
+				options.add(ZFighterNpcs.Option.of("talk.jaymospowers.star_reader.q." + q, true, () -> sky(player, reader, fallen(player.level().getServer(), reader, q), next)));
+			}
+		}
+		options.add(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, () -> menu(player, reader, line("again", AGAIN_LINES, reader))));
+		ZFighterNpcs.ask(player, reader, words, options);
+	}
+
+	/** What they say to {@code q}: all they know of the worlds that fall is what they've dug up, and nobody has seen one of the people. */
+	private static Component fallen(MinecraftServer server, LivingEntity reader, String q) {
+		if (!q.equals("next")) {
+			return line(q, FALLEN_LINES, reader);
+		}
+		int[][] falls = SkyWatch.falls(server);
+		if (falls.length == 0) {
+			return line(SkyWatch.signs(server) ? "next.signs" : "next.quiet", NEXT_LINES, reader);
+		}
+		return falls[0][0] == SpaceFlight.HOME ? line("next.home", NEXT_LINES, reader)
+			: Component.translatable("talk.jaymospowers.star_reader.next.world." + (1 + reader.getRandom().nextInt(NEXT_LINES)), SkyWatch.name(falls[0][0]));
 	}
 
 	/** What they read in your band: how many it has yet to learn, put their way. */

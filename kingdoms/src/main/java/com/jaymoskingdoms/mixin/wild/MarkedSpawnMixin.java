@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin.wild;
 
-import com.jaymoskingdoms.MarkedMonsters;
+import com.jaymoskingdoms.monsters.MarkedMonsters;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Mob;

@@ -46,6 +46,9 @@ public final class FrontKick {
 
 	/** {@code player} kicks, if they can now. */
 	static boolean press(ServerPlayer player) {
+		if (com.jaymospowers.power.arsenal.ArsenalClose.kick(player)) {
+			return true;
+		}
 		Integer last = LAST.get(player);
 		if (Fists.style(player) == null || !Swing.ready(player) || Ripostes.locked(player) || Seize.grappling(player) || Downed.isDowned(player)
 			|| Tripped.tripped(player) || last != null && player.tickCount - last < COOLDOWN || Swing.busy(player) && !Swing.of(player).freeRecovery()

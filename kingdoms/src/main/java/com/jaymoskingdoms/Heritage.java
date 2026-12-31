@@ -1,5 +1,8 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.bosses.Knowledge;
+import com.jaymoskingdoms.night.vampires.Kinship;
+import com.jaymoskingdoms.night.vampires.NightbornBlood;
 import com.jaymoskingdoms.storm.StormSpells;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.serialization.Codec;
@@ -591,7 +594,7 @@ public final class Heritage {
 	}
 
 	/** {@code player} is turned into a Hollow, quietly ({@link Hollows}): the gold in them, if they were born with it, stays. */
-	static void turnHollow(ServerPlayer player) {
+	public static void turnHollow(ServerPlayer player) {
 		HeritageVariants.Variant look = HeritageVariants.of(player);
 		String before = !goldenBlood(player) ? "" : player.getAttachedOrElse(GOLDEN_BEFORE, look == null ? GOLDEN_BASE : look.key());
 		set(player, Kind.HOLLOW, true);
@@ -1012,7 +1015,7 @@ public final class Heritage {
 	}
 
 	/** Night where they stand, or a dark place. */
-	static boolean dark(ServerPlayer player) {
+	public static boolean dark(ServerPlayer player) {
 		Level level = player.level();
 		BlockPos pos = player.blockPosition();
 		return level.getMaxLocalRawBrightness(pos) <= DARK_LIGHT || level.isDarkOutside() && level.canSeeSky(pos);
@@ -1409,7 +1412,7 @@ public final class Heritage {
 	 * Wakes earned heritage {@code kind} in {@code player}, once ((0.7.184) their children can carry it). They hear of it as
 	 * a toast the next time they respawn after a death ({@link #showWoken}).
 	 */
-	static void unlock(ServerPlayer player, Kind kind) {
+	public static void unlock(ServerPlayer player, Kind kind) {
 		if (!kind.earned || kind.brood || woken(player, kind)) {
 			return;
 		}
@@ -1485,7 +1488,7 @@ public final class Heritage {
 	 * (0.7.490) The Hollow wake in one who was killed by the undead and got up again, a moment after rising, each of them once.
 	 * Held in memory only, and cleared when the server stops: a restart in between forgets who was struck down, so the wake is missed, never given by mistake.
 	 */
-	static final java.util.Set<UUID> RISEN = new java.util.HashSet<>();
+	public static final java.util.Set<UUID> RISEN = new java.util.HashSet<>();
 	/** (0.7.490) How long after rising before the Hollow wake (ticks of the check; they must live through it). */
 	static final int HOLLOW_RISE_GRACE = 1;
 

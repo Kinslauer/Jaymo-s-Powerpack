@@ -23,6 +23,7 @@ abstract class SwingAvatarRendererMixin {
 		HandsPose.extract(entity, state, partialTicks);
 		ChargedPunchPose.extract(entity, state, partialTicks);
 		EvadePose.extract(entity, state, partialTicks);
+		com.jaymospowers.client.power.arsenal.ArsenalWardClient.extract(entity, state, partialTicks);
 	}
 
 	@Inject(method = "setupRotations(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;FF)V", at = @At("TAIL"))

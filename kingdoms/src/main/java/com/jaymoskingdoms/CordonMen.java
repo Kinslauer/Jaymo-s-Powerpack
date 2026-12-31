@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.bosses.BossBars;
+import com.jaymoskingdoms.night.undead.Unlit;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -146,7 +148,7 @@ public final class CordonMen {
 	}
 
 	/** {@code e}'s Cordon rank, or null if it isn't one of the Cordon as people. */
-	static Cordon.@Nullable Rank rank(@Nullable Entity e) {
+	public static Cordon.@Nullable Rank rank(@Nullable Entity e) {
 		String key = e == null ? null : e.getAttached(RANK);
 		if (key == null) {
 			return null;
@@ -165,7 +167,7 @@ public final class CordonMen {
 	}
 
 	/** The Arbiter as one of the Cordon's people, on its feet (a boss: {@link BossBars#boss}). */
-	static boolean arbiter(Entity e) {
+	public static boolean arbiter(Entity e) {
 		return rank(e) == Cordon.Rank.ARBITER && !Downed.isDowned(e) && !Boolean.TRUE.equals(e.getAttached(FALLEN));
 	}
 

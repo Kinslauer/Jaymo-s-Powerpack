@@ -167,8 +167,8 @@ public final class Incursion {
 		}
 	}
 
-	/** Server → client: every falling world as it stands, and the worlds that are gone ({@link LostWorlds}, a bit each), and how many worlds' stars are out ({@link Pace#out}). */
-	public record Sync(List<State> states, int lost, int out) implements CustomPacketPayload {
+	/** Server → client: every falling world as it stands, and the worlds that are gone ({@link LostWorlds}, a bit each), how many worlds' stars are out ({@link Pace#out}), and whether the lands have joined. */
+	public record Sync(List<State> states, int lost, int out, boolean joined) implements CustomPacketPayload {
 		public static final Type<Sync> TYPE = new Type<>(JaymosPowers.id("incursion"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Sync> CODEC = CustomPacketPayload.codec(
 			(p, buf) -> {
@@ -176,6 +176,7 @@ public final class Incursion {
 				p.states.forEach(s -> State.STREAM.encode(buf, s));
 				buf.writeInt(p.lost);
 				buf.writeVarInt(p.out);
+				buf.writeBoolean(p.joined);
 			},
 			buf -> {
 				int many = buf.readVarInt();
@@ -183,7 +184,7 @@ public final class Incursion {
 				for (int i = 0; i < many; i++) {
 					states.add(State.STREAM.decode(buf));
 				}
-				return new Sync(List.copyOf(states), buf.readInt(), buf.readVarInt());
+				return new Sync(List.copyOf(states), buf.readInt(), buf.readVarInt(), buf.readBoolean());
 			});
 
 		@Override
@@ -220,7 +221,7 @@ public final class Incursion {
 		Lifts.init();
 		Wroth.init();
 		com.jaymospowers.power.zfighter.others.Others.init();
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ServerPlayNetworking.send(handler.player, new Sync(all(server), LostWorlds.all(server), Pace.out(server))));
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ServerPlayNetworking.send(handler.player, sync(server)));
 		ServerLifecycleEvents.SERVER_STARTED.register(Falls::old);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			seen = List.of();
@@ -576,8 +577,13 @@ public final class Incursion {
 		}
 	}
 
-	static void tell(MinecraftServer server) {
-		Sync sync = new Sync(all(server), LostWorlds.all(server), Pace.out(server));
+	private static Sync sync(MinecraftServer server) {
+		return new Sync(all(server), LostWorlds.all(server), Pace.out(server), com.jaymospowers.power.zfighter.pangaea.PangaeaView.round() != 0);
+	}
+
+	/** Every client is told how things stand. */
+	public static void tell(MinecraftServer server) {
+		Sync sync = sync(server);
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			ServerPlayNetworking.send(player, sync);
 		}
@@ -585,13 +591,13 @@ public final class Incursion {
 
 	/**
 	 * What's become of one of the Far Shore's worlds, or another Overworld by a sun of its own, told to everyone who has been out there,
-	 * wherever they are now: it's too far off to be seen from home.
+	 * wherever they are now: it's too far off to be seen from home. The Farwatch's post writes to them ({@link #written}).
 	 */
 	static void word(MinecraftServer server, int target, String what) {
 		com.jaymospowers.power.zfighter.others.OtherSun other = com.jaymospowers.power.zfighter.others.OtherSun.of(target);
 		if (other != null) {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-				if (other.been(player)) {
+				if (other.been(player) && !written(player, "other_sun", what.equals("dark") ? "lost" : what, target)) {
 					player.sendSystemMessage(Component.translatable("message.jaymospowers.incursion.other_sun." + (what.equals("dark") ? "lost" : what),
 						Component.translatable("space.jaymospowers.dest." + ZFighterSpace.DESTS[target].key())).withStyle(ChatFormatting.RED));
 				}
@@ -602,11 +608,17 @@ public final class Incursion {
 			return;
 		}
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-			if (FarShore.been(player)) {
+			if (FarShore.been(player) && !written(player, "shore", what, target)) {
 				player.sendSystemMessage(Component.translatable("message.jaymospowers.incursion.shore." + what, Component.translatable("space.jaymospowers.dest." + ZFighterSpace.DESTS[target].key()))
 					.withStyle(ChatFormatting.RED));
 			}
 		}
+	}
+
+	/** The Farwatch's post has written to {@code player} of it (Jaymo's Kingdoms' {@code SkyLetters}); without Kingdoms there are no letters, and it's a line in chat. */
+	private static boolean written(ServerPlayer player, String kind, String what, int target) {
+		return com.jaymospowers.compat.KingdomsCompat.call("SkyLetters", "post", new Class<?>[] {ServerPlayer.class, String.class, String.class, Component.class}, false,
+			player, kind, what, SkyWatch.name(target)) instanceof Boolean written && written;
 	}
 
 	/** A long low note, felt by everyone on the world it's falling on. */

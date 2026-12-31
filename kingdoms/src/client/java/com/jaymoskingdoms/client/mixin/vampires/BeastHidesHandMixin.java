@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.client.mixin.vampires;
 
-import com.jaymoskingdoms.NightGifts;
+import com.jaymoskingdoms.night.vampires.NightGifts;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;

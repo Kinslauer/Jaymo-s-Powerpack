@@ -2,7 +2,7 @@ package com.jaymoskingdoms.wild;
 
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Loaded;
-import com.jaymoskingdoms.ShyDeer;
+import com.jaymoskingdoms.world.animals.ShyDeer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;

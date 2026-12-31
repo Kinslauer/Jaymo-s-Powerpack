@@ -54,7 +54,7 @@ public final class Bandits {
 	/** Lines a crier has, per name. */
 	static final int CRIES = 5;
 
-	static Item MASK, BANDANA;
+	public static Item MASK, BANDANA;
 
 	/** Player/faction → when its people last cried out at them. */
 	private static final Map<String, Long> CRIED = new HashMap<>();

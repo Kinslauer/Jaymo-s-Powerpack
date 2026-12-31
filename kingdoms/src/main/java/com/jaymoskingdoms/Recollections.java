@@ -51,7 +51,7 @@ public final class Recollections {
 	 * they'd bring it up to you, whether it's worth passing on, and how it reads in the chat AI's prompt (%1$s the
 	 * player, %2$s the detail, %3$s the count) and, passed on, as told by the one it happened to (%3$s them).
 	 */
-	enum Kind {
+	public enum Kind {
 		GIFT(2, 40, true, false, "%1$s gave you a gift: %2$s.", ""),
 		TRADE(1, 20, true, false, "%1$s traded with you (%3$s trades that day).", ""),
 		FED(3, 45, true, true, "%1$s gave you food when you went hungry.", "%1$s gave %3$s food when they went hungry."),
@@ -154,7 +154,7 @@ public final class Recollections {
 		/** (Andy's refusal picks c1) {@link Withholding}: you let it be when they wouldn't give their name, and didn't push. */
 		RESPECTED(1, 30, false, false, "%1$s asked your name, and when you wouldn't give it, let it be and didn't push.", "");
 
-		final int weight, days;
+		public final int weight, days;
 		final boolean remark, tellable;
 		final String prompt, heardPrompt;
 
@@ -167,7 +167,7 @@ public final class Recollections {
 			this.heardPrompt = heardPrompt;
 		}
 
-		String key() {
+		public String key() {
 			return name().toLowerCase(Locale.ROOT);
 		}
 
@@ -192,7 +192,7 @@ public final class Recollections {
 	/** Trades in a day before they'd call you a regular. */
 	static final int REGULAR_TRADES = 4;
 	/** How they lean towards you (summed weights): too sour to chat or be hugged; sour enough not to come over friendly; warm. */
-	static final int REFUSE = -10, COLD = -5, WARM = 6;
+	public static final int REFUSE = -10, COLD = -5, WARM = 6;
 	/** The chance a gossip talks of what they know of another player rather than anything else. */
 	static final float GOSSIP_CHANCE = 0.35F;
 	/** The chance, when two friends meet, that one passes on something weighty they remember (each way). */
@@ -236,7 +236,7 @@ public final class Recollections {
 				Codec.LONG.optionalFieldOf("at", 0L).forGetter(Recollection::at))
 			.apply(i, Recollection::new));
 
-		@Nullable Kind type() {
+		@Nullable public Kind type() {
 			return Kind.parse(kind);
 		}
 
@@ -316,12 +316,12 @@ public final class Recollections {
 	// ---- who remembers, and under what --------------------------------------------------------------------------------
 
 	/** A settlement's people remember: villagers, and its folk (guards, kings, workers). */
-	static boolean rememberer(LivingEntity e) {
+	public static boolean rememberer(LivingEntity e) {
 		return e instanceof Villager || e instanceof Folk;
 	}
 
 	/** The id {@code who} knows {@code player} by: theirs, or the costume's while they're a masked stranger to them. */
-	static UUID key(ServerPlayer player, LivingEntity who) {
+	public static UUID key(ServerPlayer player, LivingEntity who) {
 		String mask = Identities.maskedAs(player);
 		return mask != null && Identities.hiddenFrom(player, who) ? Identities.standIn(mask) : life(player);
 	}
@@ -370,7 +370,7 @@ public final class Recollections {
 	// ---- remembering ----------------------------------------------------------------------------------------------------
 
 	/** {@code who} remembers {@code player} doing {@code kind} ({@code detail}: what, if it matters). */
-	static void remember(LivingEntity who, ServerPlayer player, Kind kind, Component detail) {
+	public static void remember(LivingEntity who, ServerPlayer player, Kind kind, Component detail) {
 		remember(who, key(player, who), knownAs(player, who).getString(), kind, detail, "");
 		// first-hand dealings put them in the people ledger (hearsay doesn't)
 		PeopleLedger.dealt(who, player, kind.key());
@@ -499,7 +499,7 @@ public final class Recollections {
 	}
 
 	/** What {@code who} remembers of {@code player} still (oldest first). */
-	static List<Recollection> of(LivingEntity who, ServerPlayer player) {
+	public static List<Recollection> of(LivingEntity who, ServerPlayer player) {
 		Person p = who.getAttachedOrElse(MEMORIES, Map.of()).get(key(player, who));
 		if (p == null) {
 			return List.of();
@@ -522,7 +522,7 @@ public final class Recollections {
 	}
 
 	/** How {@code who} leans towards {@code player}, all they remember summed (0: nothing, or nothing either way). */
-	static int leaning(LivingEntity who, ServerPlayer player) {
+	public static int leaning(LivingEntity who, ServerPlayer player) {
 		int sum = 0;
 		long day = today(who);
 		for (Recollection r : of(who, player)) {

@@ -1,6 +1,9 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.monsters.MonsterWays;
+import com.jaymoskingdoms.night.undead.Awareness;
 import com.jaymoskingdoms.wild.SpiderMinds;
+import com.jaymoskingdoms.world.animals.ShyDeer;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -87,7 +90,7 @@ public final class Hearing {
 		/** A whistle ({@link #emote}): a call, so those who hear it come. */
 		CALL(true);
 
-		final boolean urgent;
+		public final boolean urgent;
 
 		Kind(boolean urgent) {
 			this.urgent = urgent;
@@ -465,7 +468,7 @@ public final class Hearing {
 	}
 
 	/** {@code mob} was sent to its place in a ring round {@code who}'s noise: it keeps it a while. */
-	static void hold(Mob mob, UUID who, long now) {
+	public static void hold(Mob mob, UUID who, long now) {
 		HELD.put(mob, new Held(who, now + RING_HOLD));
 	}
 
@@ -473,7 +476,7 @@ public final class Hearing {
 	 * The {@code i}th of {@code n} places round {@code spot}, the first ({@code i} 0) at angle {@code base}, no further out
 	 * than {@code most}, on standable ground near it (else the spot itself).
 	 */
-	static Vec3 ringSpot(ServerLevel level, Vec3 spot, double base, int i, int n, double most) {
+	public static Vec3 ringSpot(ServerLevel level, Vec3 spot, double base, int i, int n, double most) {
 		double a = base + Mth.TWO_PI * i / n;
 		double r = Math.min(most, RING_RADIUS + RING_RADIUS_PER * n);
 		return stand(level, spot, spot.x + Math.cos(a) * r, spot.z + Math.sin(a) * r);
@@ -696,7 +699,7 @@ public final class Hearing {
 	}
 
 	/** How far {@code stack} is heard landing: a bell far, iron and coin well, soft things hardly. */
-	static double decoy(ItemStack stack) {
+	public static double decoy(ItemStack stack) {
 		Item item = stack.getItem();
 		if (item == Items.BELL) {
 			return DECOY_BELL;
@@ -730,7 +733,7 @@ public final class Hearing {
 	// ---- guns ----------------------------------------------------------------------------------------------------------
 
 	/** A gun's ball or bullet, or cannon shot. */
-	static boolean gun(Entity e) {
+	public static boolean gun(Entity e) {
 		if (e.getType().builtInRegistryHolder().is(GUNSHOTS) || SHOTS.containsKey(e)) {
 			return true;
 		}

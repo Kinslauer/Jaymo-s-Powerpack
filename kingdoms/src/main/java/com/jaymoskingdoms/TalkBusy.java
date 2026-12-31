@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.forms.Duels;
 import com.jaymoskingdoms.forms.GuardDrills;
+import com.jaymoskingdoms.night.undead.Unlit;
 import com.jaymoskingdoms.spirits.SpiritBarrage;
 import java.util.HashMap;
 import java.util.Map;
@@ -277,6 +278,15 @@ public final class TalkBusy {
 	 */
 	static boolean occupied(PathfinderMob mob, ServerPlayer player) {
 		return McaCompat.busy(mob) && !McaCompat.interactingWith(mob, player) || busyElse(mob);
+	}
+
+	/**
+	 * Whether a hail to {@code mob} from {@code player} gets only the busy line ({@link #hailed}): they're {@link #occupied},
+	 * and there's a reason for it to give. Occupied with no reason to tell ({@link #why} has none), they answer as ever: turned
+	 * away, they said nothing at all.
+	 */
+	static boolean turnsAway(PathfinderMob mob, ServerPlayer player) {
+		return occupied(mob, player) && why(mob, player) != null;
 	}
 
 	/** {@link #occupied} but for an MCA talk. */

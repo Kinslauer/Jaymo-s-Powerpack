@@ -1,5 +1,10 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.undead.Awareness;
+import com.jaymoskingdoms.night.vampires.Seizures;
+import com.jaymoskingdoms.night.vampires.Vampires;
+import com.jaymoskingdoms.night.werewolves.FeralCurse;
+import com.jaymoskingdoms.night.werewolves.WerewolfPlayers;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;

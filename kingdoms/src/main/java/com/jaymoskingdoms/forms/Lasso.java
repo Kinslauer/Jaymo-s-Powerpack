@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.forms;
 
-import com.jaymoskingdoms.BossBars;
+import com.jaymoskingdoms.bosses.BossBars;
 import com.jaymoskingdoms.Captives;
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.Struggles;

@@ -338,6 +338,25 @@ public final class HeritageVariants {
 		return out;
 	}
 
+	/**
+	 * Whether a person can be born to {@code v} or pick it. Dreadplate is only ever built, in the ruined future: nobody is born one.
+	 * Such looks come last in their heritage's list, so the looks that can be picked are {@link #of} up to {@link #looks}.
+	 */
+	public static boolean born(Variant v) {
+		return v != Variant.DREADPLATE;
+	}
+
+	/** How many of {@code kind}'s looks past its first a person can pick or be born to (look numbers 1 to this). */
+	public static int looks(Heritage.Kind kind) {
+		int n = 0;
+		for (Variant v : of(kind)) {
+			if (born(v)) {
+				n++;
+			}
+		}
+		return n;
+	}
+
 	/** {@code kind}'s look number {@code index} (0: the first, High Elf for elves and null otherwise), or null past its last. */
 	public static @Nullable Variant at(Heritage.Kind kind, int index) {
 		if (index == 0 && kind == Heritage.Kind.ELVEN) {
@@ -455,7 +474,7 @@ public final class HeritageVariants {
 		List<Variant> all = of(kind);
 		float[] weights = new float[all.size()];
 		// (Cogtail picks) the Cogtails are rare at birth: they don't count toward the first look's share either
-		long common = all.stream().filter(v -> !Cogtails.is(v) && v != Variant.DREADPLATE).count();
+		long common = all.stream().filter(v -> !Cogtails.is(v) && born(v)).count();
 		float base = W_BASE * Math.max(1.0F, common / (float) BASE_SHARE_VARIANTS);
 		if (kind == Heritage.Kind.ELVEN) {
 			// High Elf occupies the first slot but keeps its affinity for heights and Highfield.
@@ -468,7 +487,7 @@ public final class HeritageVariants {
 		for (int i = 0; i < all.size(); i++) {
 			Variant v = all.get(i);
 			// Dreadplate is built in the future. Keep it out of random birth rolls.
-			if (v == Variant.DREADPLATE) {
+			if (!born(v)) {
 				continue;
 			}
 			float w = Cogtails.is(v) ? Cogtails.birthWeight(level, pos, v) : W_VARIANT;
@@ -560,7 +579,10 @@ public final class HeritageVariants {
 			}
 		}
 		if (!same.isEmpty() && random.nextFloat() < INHERIT_CHANCE) {
-			return of(same.get(random.nextInt(same.size())));
+			Variant had = of(same.get(random.nextInt(same.size())));
+			if (had == null || born(had)) {
+				return had;
+			}
 		}
 		return roll(at.level(), at.blockPosition(), kind, random);
 	}
@@ -613,7 +635,8 @@ public final class HeritageVariants {
 
 	/** A player picks look {@code index} of their heritage (on the heritage screen). */
 	static void choose(ServerPlayer player, Heritage.Kind kind, int index) {
-		set(player, at(kind, index));
+		Variant v = at(kind, index);
+		set(player, v == null || born(v) ? v : null);
 	}
 
 	/**
@@ -631,7 +654,7 @@ public final class HeritageVariants {
 		}
 		MutableComponent line = Component.translatable("message.jaymoskingdoms.variant.offer", Component.translatable("heritage.jaymoskingdoms." + kind.key()))
 			.withStyle(ChatFormatting.GOLD);
-		for (int i = 0; i <= of(kind).size(); i++) {
+		for (int i = 0; i <= looks(kind); i++) {
 			int index = i;
 			Variant v = at(kind, i);
 			String command = "/kingdom blood " + (v == null ? BASE : v.key());
@@ -656,7 +679,7 @@ public final class HeritageVariants {
 			return 0;
 		}
 		Variant v = Variant.byKey(key);
-		if (!BASE.equals(key) && (v == null || v.heritage != kind)) {
+		if (!BASE.equals(key) && (v == null || v.heritage != kind || !born(v))) {
 			source.sendFailure(Component.translatable("message.jaymoskingdoms.variant.unknown"));
 			return 0;
 		}

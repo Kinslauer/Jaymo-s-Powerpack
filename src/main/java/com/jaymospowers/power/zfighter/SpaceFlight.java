@@ -67,7 +67,7 @@ import org.jspecify.annotations.Nullable;
  * Deep space, flown in the open (Andy: "a version where characters with flight can do it like this", "i dont like the load
  * screens"; "you should have to navigate back to earth, and then enter the atmosphere, you cant really fall in space"; the plan
  * is {@code docs/Space-Flight-Plan.md}, after the Black Panther Mod's cosmic crossing and No Mine's Sky, ideas only). Above the
- * high sky is a real place, {@link #DEEP_SPACE}: black, starry and weightless (nothing falls there; you fly or float), with the sun in the middle of it ({@link #SUN}) and home ({@link #homeCentre}, {@link #HOME_RADIUS}) and the far worlds going
+ * high sky is a real place, {@link #DEEP_SPACE}: black, starry and weightless (nothing falls there; you fly or float), with the sun in the middle of it ({@link #SUN}) and home ({@link #homeCentre}, {@link #homeRadius}) and the far worlds going
  * round it on their orbits ({@link #planet}, {@link #radius}, {@link Solar#mapPlace}), all growing as you fly at them. Every crossing between
  * worlds is seamless: no loading screen ({@link Seamless}; the client keeps playing).
  * <ul>
@@ -101,6 +101,10 @@ public final class SpaceFlight {
 	public static final ResourceKey<Level> DEEP_SPACE = ResourceKey.create(Registries.DIMENSION, JaymosPowers.id("deep_space"));
 	/** Home's size in deep space (radius, blocks); its middle goes round the sun ({@link #homeCentre}). */
 	public static final double HOME_RADIUS = 250.0;
+	/** Once the lands have joined (Andy's Pangaea picks, 2026-12-31: "a bigger planet"), home is this much wider seen from out there. The land you walk is as big as ever. */
+	public static final double JOINED_WIDER = 1.2;
+	/** Whether the lands have joined: the server's from what's written down ({@code pangaea.PangaeaJoined}), the client's as it's told (in one game they share it). */
+	private static volatile boolean joined;
 	/**
 	 * The sun, in the middle of deep space (Andy: "Sun at the middle"): its middle, how near its heat burns (blocks from its
 	 * middle; {@link #SUN_BURN} a second, as fire) and how near it throws you back out. Fire resistance keeps the burn off.
@@ -320,6 +324,20 @@ public final class SpaceFlight {
 		return new Vec3(p[0] * Solar.SCALE, y, p[1] * Solar.SCALE);
 	}
 
+	/** How big home is in deep space now (radius, blocks). */
+	public static double homeRadius() {
+		return homeRadius(joined);
+	}
+
+	static double homeRadius(boolean joined) {
+		return joined ? HOME_RADIUS * JOINED_WIDER : HOME_RADIUS;
+	}
+
+	/** The lands have joined, or are the old land. */
+	public static void joined(boolean now) {
+		joined = now;
+	}
+
 	/** Home's middle in deep space now ({@link #clock(long)}): on its orbit round the sun. */
 	public static Vec3 homeCentre() {
 		return homeCentre(clock);
@@ -386,7 +404,7 @@ public final class SpaceFlight {
 	/** How big destination {@code index} (or {@link #HOME}) is in deep space (radius, blocks); 0 for none. */
 	public static double size(int index) {
 		if (index == HOME) {
-			return HOME_RADIUS;
+			return homeRadius();
 		}
 		OuterWorld outer = OuterWorld.of(index);
 		if (outer != null) {
@@ -428,7 +446,7 @@ public final class SpaceFlight {
 
 	/** Where you come out in deep space leaving home from (x, z): just off home's face, over that place. */
 	public static Vec3 homeExit(double x, double z) {
-		return homeCentre().add(homeFacing(x, z).scale(HOME_RADIUS + EXIT_OFF));
+		return homeCentre().add(homeFacing(x, z).scale(homeRadius() + EXIT_OFF));
 	}
 
 	/** Which way out of home's middle the place (x, z) of home is. */
@@ -748,12 +766,12 @@ public final class SpaceFlight {
 			return;
 		}
 		double home = at.distanceTo(homeCentre());
-		if (home < HOME_RADIUS + READY_OFF) {
+		if (home < homeRadius() + READY_OFF) {
 			Vec3 below = homeArrival(server, at);
 			if (now % 20 == 0) {
 				keep(server.overworld(), below);
 			}
-			if (home < HOME_RADIUS) {
+			if (home < homeRadius()) {
 				Vec3 out = at.subtract(homeCentre());
 				move(player, server.overworld(), below, sinking(player, out), SPACE, HOME, lookIn(player, out, 90.0F), now);
 				arrived(player, ZFighterSpace.HOME_INDEX, now);

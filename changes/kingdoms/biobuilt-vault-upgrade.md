@@ -6,4 +6,7 @@
 - **Opaline** flies at Perfect: double-tap Jump to open or fold the wings, Jump climbs, Sneak descends.
 - **Dreadplate** has 1.5 more armour, feeds through its gauntlet, and is only ever met in the ruined future: nobody is born one.
 - Classes: `BioForms`, `BioResponses`, `OpalineFlight`, `OpalineWings`, `SeamedPlates`, `BioTailEngulf`.
+- **Nobody picks Dreadplate either**: the heritage screen, the life-story creator, its "surprise me", the old chat offer and
+  `/kingdom blood` leave it out, and no child takes it from a parent (`HeritageVariants.born`, `looks`). A random look for a
+  Vile soul or a reborn body can now be the last look of its blood too, which it never could before.
 - Not played.

@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin.fifth;
 
-import com.jaymoskingdoms.LairLand;
+import com.jaymoskingdoms.bosses.LairLand;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.MobCategory;

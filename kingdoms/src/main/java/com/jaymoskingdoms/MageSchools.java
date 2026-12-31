@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.bosses.Legendary;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -233,6 +234,11 @@ public final class MageSchools {
 	// ---- what the rest of the game asks ----
 
 	/** Whether {@code spell} is one of these. */
+	/** Every school's spells, by id. */
+	static List<String> ids() {
+		return SPELLS.stream().map(Spell::id).toList();
+	}
+
 	public static boolean ours(String spell) {
 		return BY_ID.containsKey(spell);
 	}

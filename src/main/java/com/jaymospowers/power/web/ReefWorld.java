@@ -149,12 +149,17 @@ public final class ReefWorld {
 		ReefCocoon.register();
 		WhiteCapsule.register();
 		PaleHound.register();
+		HollowSapling.register();
+		WildSplinter.register();
+		ShellTomb.register();
+		ShellNether.register();
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, JaymosPowers.id("reef_bones"), Bones.CODEC);
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS).register(output -> output.accept(BONE));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> output.accept(SCALE));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> output.accept(LIVING_BLADE));
 		ReefKing.register();
 		BlackShell.register();
+		StarHost.register();
 		ServerTickEvents.END_SERVER_TICK.register(ReefWorld::tick);
 	}
 

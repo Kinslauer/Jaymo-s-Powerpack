@@ -91,7 +91,7 @@ public final class Taken {
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof Mob mob && (mob.hasAttached(TAKEN) || mob.hasAttached(GOES) || mob.hasAttached(HEARS))) {
 				THEM.add(mob);
-				if (level.dimension() == net.minecraft.world.level.Level.OVERWORLD && mob.getAttachedOrElse(TAKEN, LOST) == HOME && !BlackShell.here(level.getServer())) {
+				if (home(level) && mob.getAttachedOrElse(TAKEN, LOST) == HOME && !BlackShell.here(level.getServer())) {
 					// (the sky broke while they were somewhere far off)
 					LATE.add(mob);
 				}
@@ -195,12 +195,17 @@ public final class Taken {
 		}
 	}
 
+	/** Our own world, or the Nether under it, where his black gets in too ({@link ShellNether}). */
+	private static boolean home(net.minecraft.world.level.Level level) {
+		return level.dimension() == net.minecraft.world.level.Level.OVERWORLD || level.dimension() == net.minecraft.world.level.Level.NETHER;
+	}
+
 	/** The sky has broken: whoever he still has out in our own world is let go. */
 	static void letGo(ServerLevel home) {
 		letting = true;
 		for (Mob mob : new ArrayList<>(THEM)) {
-			if (mob.level() == home && mob.isAlive() && !mob.isRemoved() && mob.getAttachedOrElse(TAKEN, LOST) == HOME) {
-				free(home, mob, null);
+			if (mob.level() instanceof ServerLevel level && home(level) && mob.isAlive() && !mob.isRemoved() && mob.getAttachedOrElse(TAKEN, LOST) == HOME) {
+				free(level, mob, null);
 			}
 			mob.removeAttached(HEARS);
 		}

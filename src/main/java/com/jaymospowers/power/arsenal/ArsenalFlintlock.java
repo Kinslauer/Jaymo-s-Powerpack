@@ -56,8 +56,12 @@ public final class ArsenalFlintlock {
 	static final float PAIR_CHANCE = 0.35F;
 
 	public static Item FLINTLOCK;
-	/** The void flintlock's name in our TaCZ gunpack. */
+	public static Item VOID_BLUNDERBUSS;
+	public static Item VOID_MUSKET;
+	/** The void firearms' names in our TaCZ gunpack. */
 	public static final String TACZ = "void_flintlock";
+	public static final String TACZ_BLUNDERBUSS = "void_blunderbuss";
+	public static final String TACZ_MUSKET = "void_musket";
 	/** {@code jaymospowers:spent}: this flintlock has been fired. */
 	public static DataComponentType<Boolean> SPENT;
 	/** The Void Armory has found its flintlocks (the first Reach there brings them). Saved. */
@@ -74,8 +78,20 @@ public final class ArsenalFlintlock {
 		FLINTLOCK = Registry.register(BuiltInRegistries.ITEM, key, new Flintlock(new Item.Properties().setId(key).stacksTo(1)
 			.rarity(Rarity.EPIC)
 			.component(DataComponents.LORE, new ItemLore(List.of(
-				Component.translatable("item.jaymospowers.flintlock.lore").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC))))));
+				Component.translatable("item.jaymospowers.flintlock.lore").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC)))), Kind.PISTOL));
+		ResourceKey<Item> bKey = ResourceKey.create(Registries.ITEM, JaymosPowers.id("void_blunderbuss"));
+		VOID_BLUNDERBUSS = Registry.register(BuiltInRegistries.ITEM, bKey, new Flintlock(new Item.Properties().setId(bKey).stacksTo(1)
+			.rarity(Rarity.EPIC)
+			.component(DataComponents.LORE, new ItemLore(List.of(
+				Component.translatable("item.jaymospowers.void_blunderbuss.lore").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC)))), Kind.BLUNDERBUSS));
+		ResourceKey<Item> mKey = ResourceKey.create(Registries.ITEM, JaymosPowers.id("void_musket"));
+		VOID_MUSKET = Registry.register(BuiltInRegistries.ITEM, mKey, new Flintlock(new Item.Properties().setId(mKey).stacksTo(1)
+			.rarity(Rarity.EPIC)
+			.component(DataComponents.LORE, new ItemLore(List.of(
+				Component.translatable("item.jaymospowers.void_musket.lore").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC)))), Kind.MUSKET));
 	}
+
+	enum Kind { PISTOL, BLUNDERBUSS, MUSKET }
 
 	/** In the Void Armory: ascended and corrupted. */
 	static boolean armory(Player player) {
@@ -88,9 +104,25 @@ public final class ArsenalFlintlock {
 	 */
 	static List<ItemStack> pairFor(ServerPlayer player, RandomSource random) {
 		if (ArsenalLeaning.in(player, ArsenalLeaning.FAR) && !isFlintlock(player.getMainHandItem()) && !isFlintlock(player.getOffhandItem())) {
-			// the Far stance: the pair every time (ArsenalFar)
-			player.setAttached(FOUND, true);
-			return new ArrayList<>(List.of(fresh(), fresh()));
+			// Void Arsenal gets infinite void firearms; non-void Arsenal gets regular firearms + generated ammo (manual reload)
+			if (ArsenalVoid.isVoid(player)) {
+				player.setAttached(FOUND, true);
+				if (player.isShiftKeyDown()) {
+					return new ArrayList<>(List.of(random.nextBoolean() ? freshBlunderbuss() : freshMusket()));
+				}
+				return new ArrayList<>(List.of(fresh(), fresh()));
+			}
+			if (com.jaymospowers.armory.TaczGuns.LOADED) {
+				ItemStack p1 = com.jaymospowers.armory.TaczGuns.flintlock(com.jaymospowers.armory.TaczFlintlocks.PISTOL, 1);
+				ItemStack p2 = com.jaymospowers.armory.TaczGuns.flintlock(com.jaymospowers.armory.TaczFlintlocks.PISTOL, 1);
+				ItemStack ammo = com.jaymospowers.armory.TaczGuns.flintlockAmmo("musket_ball", 8);
+				if (!ammo.isEmpty()) {
+					player.getInventory().add(ammo);
+				}
+				if (!p1.isEmpty() && !p2.isEmpty()) {
+					return new ArrayList<>(List.of(p1, p2));
+				}
+			}
 		}
 		if (!armory(player)) {
 			return null;
@@ -107,20 +139,61 @@ public final class ArsenalFlintlock {
 		return pair;
 	}
 
-	/** A loaded flintlock: our TaCZ void flintlock with its ball in, or (without TaCZ) this item. */
+	/** A loaded void flintlock: our TaCZ void flintlock with its ball in, or (without TaCZ) this item. */
 	static ItemStack fresh() {
 		ItemStack tacz = com.jaymospowers.armory.TaczGuns.LOADED ? com.jaymospowers.armory.TaczGuns.flintlock(TACZ, 1) : ItemStack.EMPTY;
 		return tacz.isEmpty() ? new ItemStack(FLINTLOCK) : tacz;
 	}
 
-	/** Whether {@code stack} is the Void Armory's flintlock, the TaCZ one or this item. */
-	public static boolean isFlintlock(ItemStack stack) {
-		return FLINTLOCK != null && stack.is(FLINTLOCK) || isTacz(stack);
+	/** A loaded void blunderbuss. */
+	public static ItemStack freshBlunderbuss() {
+		ItemStack tacz = com.jaymospowers.armory.TaczGuns.LOADED ? com.jaymospowers.armory.TaczGuns.flintlock(TACZ_BLUNDERBUSS, 1) : ItemStack.EMPTY;
+		return tacz.isEmpty() ? new ItemStack(VOID_BLUNDERBUSS) : tacz;
 	}
 
-	/** Whether {@code stack} is the Void Armory's TaCZ flintlock. */
+	/** A loaded void musket. */
+	public static ItemStack freshMusket() {
+		ItemStack tacz = com.jaymospowers.armory.TaczGuns.LOADED ? com.jaymospowers.armory.TaczGuns.flintlock(TACZ_MUSKET, 1) : ItemStack.EMPTY;
+		return tacz.isEmpty() ? new ItemStack(VOID_MUSKET) : tacz;
+	}
+
+	/** Whether {@code stack} is any of the Void Armory's infinite firearms (flintlock, blunderbuss, musket). */
+	public static boolean isVoidGun(ItemStack stack) {
+		return isFlintlock(stack);
+	}
+
+	/** Whether {@code stack} is one of the Void Armory's firearms (TaCZ or standalone). */
+	public static boolean isFlintlock(ItemStack stack) {
+		return FLINTLOCK != null && (stack.is(FLINTLOCK) || stack.is(VOID_BLUNDERBUSS) || stack.is(VOID_MUSKET)) || isTacz(stack);
+	}
+
+	/** Whether {@code stack} is one of the Void Armory's TaCZ firearms. */
 	public static boolean isTacz(ItemStack stack) {
-		return TACZ.equals(com.jaymospowers.armory.TaczGuns.flintlockName(stack));
+		String name = com.jaymospowers.armory.TaczGuns.flintlockName(stack);
+		return TACZ.equals(name) || TACZ_BLUNDERBUSS.equals(name) || TACZ_MUSKET.equals(name);
+	}
+
+	/** Relative weapon weight for Gun Stinger / Fireworks scaling (1.0 pistol, 1.5 musket, 2.0 blunderbuss). */
+	public static float weight(ItemStack stack) {
+		String name = com.jaymospowers.armory.TaczGuns.flintlockName(stack);
+		if (stack.is(VOID_BLUNDERBUSS) || TACZ_BLUNDERBUSS.equals(name) || com.jaymospowers.armory.TaczFlintlocks.BLUNDERBUSS.equals(name)) {
+			return 2.0F;
+		}
+		if (stack.is(VOID_MUSKET) || TACZ_MUSKET.equals(name) || "musket".equals(name) || name != null && name.startsWith("musket")) {
+			return 1.5F;
+		}
+		return 1.0F;
+	}
+
+	static Kind kindOf(ItemStack stack) {
+		String name = com.jaymospowers.armory.TaczGuns.flintlockName(stack);
+		if (stack.is(VOID_BLUNDERBUSS) || TACZ_BLUNDERBUSS.equals(name)) {
+			return Kind.BLUNDERBUSS;
+		}
+		if (stack.is(VOID_MUSKET) || TACZ_MUSKET.equals(name)) {
+			return Kind.MUSKET;
+		}
+		return Kind.PISTOL;
 	}
 
 	/** Whether the Void Armory's flintlock {@code stack} has been fired (the TaCZ one: its ball gone). */
@@ -158,11 +231,13 @@ public final class ArsenalFlintlock {
 		ServerLevel level = player.level();
 		boolean far = ArsenalFar.far(player);
 		float charge = far ? ArsenalFar.aimedCharge(player) : 0.0F;
-		// (from the off hand when it's the second of a brace: armory/TwinGuns)
-		Flintlock.fire(level, player, com.jaymospowers.armory.TwinGuns.shotHand(), charge);
-		if (far) {
-			// the Far stance channels the next ball in: never spent
-			REFILL.put(player.getUUID(), new long[] {level.getGameTime() + 1, com.jaymospowers.armory.TwinGuns.shotHand() == InteractionHand.OFF_HAND ? 1 : 0});
+		InteractionHand hand = com.jaymospowers.armory.TwinGuns.shotHand();
+		ItemStack held = player.getItemInHand(hand);
+		Flintlock.fire(level, player, hand, charge, kindOf(held));
+		ArsenalFarMoves.onShot(player, hand, held);
+		if (far || isVoidGun(held)) {
+			// Void firearms are infinite (never spent, never need manual reload)
+			REFILL.put(player.getUUID(), new long[] {level.getGameTime() + 1, hand == InteractionHand.OFF_HAND ? 1 : 0});
 		}
 	}
 
@@ -232,10 +307,13 @@ public final class ArsenalFlintlock {
 		player.drop(off, true, net.minecraft.util.Prediction.PREDICTED);
 	}
 
-	/** A single-shot pistol. */
+	/** A single-shot void firearm (flintlock, blunderbuss, or musket). */
 	public static final class Flintlock extends Item {
-		Flintlock(Properties properties) {
+		final Kind kind;
+
+		Flintlock(Properties properties, Kind kind) {
 			super(properties);
+			this.kind = kind;
 		}
 
 		@Override
@@ -272,25 +350,50 @@ public final class ArsenalFlintlock {
 				if (!ArsenalFar.far(player)) {
 					stack.set(SPENT, true);
 				}
-				fire(server, player, hand, charge);
+				fire(server, player, hand, charge, this.kind);
+				if (player instanceof ServerPlayer sp) {
+					ArsenalFarMoves.onShot(sp, hand, stack);
+				}
 				player.swing(hand, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 			}
 			return true;
 		}
 
-		static void fire(ServerLevel level, Player player, InteractionHand hand, float charge) {
+		static void fire(ServerLevel level, Player player, InteractionHand hand, float charge, Kind kind) {
 			Vec3 eye = player.getEyePosition();
 			Vec3 dir = player.getLookAngle();
-			float damage = DAMAGE * (Fate.isCorrupted(player) ? ArsenalVoid.DAMAGE_MULTIPLIER : 1.0F) * ArsenalFar.damageFactor(charge);
-			// a real ball, as every old gun's: it does what the aim gathered where it lands
-			com.jaymospowers.armory.LeadShot ball = com.jaymospowers.armory.LeadShot.of(level, player, com.jaymospowers.armory.LeadShot.Kind.PISTOL, eye,
-				dir.scale(SPEED), at -> damage).biting(1.0F, 0.0F, SHOVE);
-			ball.landing((hit, at) -> {
-				if (charge > 0.0F) {
-					ArsenalFar.landed(level, player, hit, at, charge);
+			float voidMul = Fate.isCorrupted(player) ? ArsenalVoid.DAMAGE_MULTIPLIER : 1.0F;
+			float chargeMul = ArsenalFar.damageFactor(charge);
+			if (kind == Kind.BLUNDERBUSS) {
+				float pelletDmg = 4.5F * voidMul * chargeMul;
+				var rng = level.getRandom();
+				for (int i = 0; i < 5; i++) {
+					Vec3 spread = dir.add((rng.nextDouble() - 0.5) * 0.22, (rng.nextDouble() - 0.5) * 0.16, (rng.nextDouble() - 0.5) * 0.22).normalize();
+					com.jaymospowers.armory.LeadShot ball = com.jaymospowers.armory.LeadShot.of(level, player, com.jaymospowers.armory.LeadShot.Kind.PISTOL, eye,
+						spread.scale(SPEED * 0.85), at -> pelletDmg).biting(1.0F, 0.0F, 1.8F);
+					if (i == 0) {
+						ball.landing((hit, at) -> {
+							if (charge > 0.0F) {
+								ArsenalFar.landed(level, player, hit, at, charge);
+							}
+						});
+					}
+					level.addFreshEntity(ball);
 				}
-			});
-			level.addFreshEntity(ball);
+			} else {
+				double speed = kind == Kind.MUSKET ? 7.0 : SPEED;
+				float baseDmg = kind == Kind.MUSKET ? 15.0F : DAMAGE;
+				float shove = kind == Kind.MUSKET ? 1.4F : SHOVE;
+				float damage = baseDmg * voidMul * chargeMul;
+				com.jaymospowers.armory.LeadShot ball = com.jaymospowers.armory.LeadShot.of(level, player, com.jaymospowers.armory.LeadShot.Kind.PISTOL, eye,
+					dir.scale(speed), at -> damage).biting(1.0F, 0.0F, shove);
+				ball.landing((hit, at) -> {
+					if (charge > 0.0F) {
+						ArsenalFar.landed(level, player, hit, at, charge);
+					}
+				});
+				level.addFreshEntity(ball);
+			}
 			// the flash, fire and smoke every flintlock makes (and the pistol's fire animation), with the void's own sparks
 			com.jaymospowers.armory.GunBlast.fired(player, hand, com.jaymospowers.armory.GunBlast.Gun.FLINTLOCK);
 			Vec3 muzzle = eye.add(dir.scale(0.9)).add(0.0, -0.2, 0.0);

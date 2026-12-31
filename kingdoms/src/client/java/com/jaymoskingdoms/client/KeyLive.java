@@ -2,7 +2,7 @@ package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.Classes;
 import com.jaymoskingdoms.Heritage;
-import com.jaymoskingdoms.NightGifts;
+import com.jaymoskingdoms.night.vampires.NightGifts;
 import com.jaymoskingdoms.Patron;
 import com.jaymoskingdoms.Patrons;
 import com.jaymoskingdoms.dragons.WindDragon;

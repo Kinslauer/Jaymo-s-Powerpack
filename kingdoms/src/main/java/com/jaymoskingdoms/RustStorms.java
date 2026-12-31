@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.monsters.StarTouched;
 import com.mojang.serialization.Codec;
 import java.util.HashSet;
 import java.util.Set;

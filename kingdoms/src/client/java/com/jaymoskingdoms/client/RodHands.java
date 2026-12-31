@@ -1,10 +1,10 @@
 package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.Anglers;
-import com.jaymoskingdoms.FallingTree;
+import com.jaymoskingdoms.world.woodland.FallingTree;
 import com.jaymoskingdoms.HeritageHold;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.LogCarry;
+import com.jaymoskingdoms.world.woodland.LogCarry;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import net.fabricmc.loader.api.FabricLoader;

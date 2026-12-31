@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.world.animals.Allays;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -97,12 +98,12 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Abandoned</b>: nobody; only the loot.</li>
  * </ul>
  */
-final class IllagerSites {
+public final class IllagerSites {
 	static final String PREFIX = "illager_sites/";
 	/** {@link Camps.CampData#kind} of a bandit hold and of a smugglers' den. */
 	static final String BANDIT = "bandit", SMUGGLER = "smuggler";
 	/** The peaceful folk's roles (MCA villagers of no settlement). */
-	static final int MONK = 110, PRIOR = 111, HERBALIST = 112, RECLUSE = 113;
+	public static final int MONK = 110, PRIOR = 111, HERBALIST = 112, RECLUSE = 113;
 	/** On a smugglers' fence; on a realm's soldier holding a tower. */
 	static final String FENCE_TAG = "jaymoskingdoms.site_fence", GARRISON_TAG = "jaymoskingdoms.site_garrison";
 
@@ -126,7 +127,7 @@ final class IllagerSites {
 	static final String ILLAGER_ARENA = "illager_arena";
 	static final Identifier ILLAGER_ARENA_ID = Identifier.fromNamespaceAndPath("illager_arena", "illager_arena");
 	/** An allay we caged (a site's own; the others found in Illager Arena's are its mod's and go). */
-	static final String CAGED_TAG = "jaymoskingdoms_caged";
+	public static final String CAGED_TAG = "jaymoskingdoms_caged";
 	/** Captives where a pick says so but the template penned nobody: this many at most. */
 	static final int CAPTIVES_MOST = 3;
 	/** A leader missing (the place loaded, him nowhere) this long (ticks) is replaced. */

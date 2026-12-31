@@ -1,6 +1,12 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.night.undead.Thralls;
+import com.jaymoskingdoms.night.vampires.BloodFever;
+import com.jaymoskingdoms.night.vampires.BloodRequests;
+import com.jaymoskingdoms.night.vampires.BloodTaste;
+import com.jaymoskingdoms.night.vampires.VampireBlood;
+import com.jaymoskingdoms.night.vampires.VampirePlayers;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -220,13 +226,29 @@ public final class Hemomancy {
 		if (target != null && !bleeding(target)) {
 			return false;
 		}
+		work(player, level, target);
+		return true;
+	}
+
+	/** The skill bar's Blood Grip ({@link BarAbilities}): the bleeding one in sight, or a word that there is none. */
+	static void gripKey(ServerPlayer player, ServerLevel level) {
+		LivingEntity target = Arcana.sighted(player);
+		if (target == null || !bleeding(target)) {
+			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.blood.none_bleeding"));
+			return;
+		}
+		work(player, level, target);
+	}
+
+	/** Grips {@code target}, or with none Hemorrhage, once the wait is over. */
+	static void work(ServerPlayer player, ServerLevel level, @org.jspecify.annotations.Nullable LivingEntity target) {
 		net.minecraft.world.item.ItemStack key = Arcana.BONE_STAFF.getDefaultInstance();
 		if (player.getCooldowns().isOnCooldown(key)) {
-			return true;
+			return;
 		}
 		// (0.7.465) the spirit stays your hand (the Grue is near)
 		if (ForbiddenArts.stayed(player)) {
-			return true;
+			return;
 		}
 		boolean cast = target != null ? grip(level, player, target, power(player), true) : hemorrhage(level, player, power(player), true);
 		if (cast) {
@@ -235,7 +257,6 @@ public final class Hemomancy {
 			player.getCooldowns().addCooldown(key, Spellcraft.BOLT_COOLDOWN);
 			Casting.gesture(player, target != null ? Casting.Gesture.DRAW : Casting.Gesture.SWEEP, Casting.BLOOD);
 		}
-		return true;
 	}
 
 	// ---- the spells ----------------------------------------------------------------------------------------------------
@@ -475,12 +496,12 @@ public final class Hemomancy {
 	}
 
 	/** (0.7.481) Blood drawn up out of a stain at {@code from}: a thread of red motes rising from the ground to {@code to}. */
-	static void rise(ServerLevel level, Vec3 from, LivingEntity to) {
+	public static void rise(ServerLevel level, Vec3 from, LivingEntity to) {
 		rise(level, from, to.getBoundingBox().getCenter());
 	}
 
 	/** (0.7.554) The same thread of red, rising to a point (a Blood Sorcerer's hands, {@link BloodBlasts}). */
-	static void rise(ServerLevel level, Vec3 from, Vec3 end) {
+	public static void rise(ServerLevel level, Vec3 from, Vec3 end) {
 		Vec3 step = end.subtract(from);
 		int n = Math.max(2, (int) (step.length() * 2.0));
 		for (int i = 0; i <= n; i += 2) {

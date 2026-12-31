@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.bosses.Knowledge;
 import com.jaymoskingdoms.monsters.MadeBrute;
 import com.jaymoskingdoms.monsters.Monsters;
 import com.mojang.serialization.Codec;

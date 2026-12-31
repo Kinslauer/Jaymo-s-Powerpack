@@ -1,5 +1,9 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.vampires.VampireMask;
+import com.jaymoskingdoms.night.vampires.Vampires;
+import com.jaymoskingdoms.night.werewolves.Lycans;
+import com.jaymoskingdoms.night.werewolves.MoonCurse;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -224,7 +228,7 @@ public final class Rebirths {
 		Heritage.Kind now = newBlood(who, was);
 		shed(who);
 		Heritage.set(who, now, true);
-		HeritageVariants.choose(who, now, who.getRandom().nextInt(Math.max(1, HeritageVariants.of(now).size())));
+		HeritageVariants.choose(who, now, who.getRandom().nextInt(HeritageVariants.looks(now) + 1));
 		for (ItemStack stack : new ArrayList<>(hotbar)) {
 			if (!who.getInventory().add(stack)) {
 				who.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY);

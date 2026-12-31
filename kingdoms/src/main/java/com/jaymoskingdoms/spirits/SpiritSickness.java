@@ -112,7 +112,7 @@ public final class SpiritSickness {
 	private static void brush(ServerPlayer player) {
 		// (none of the five answers one the Reaper stands behind)
 		if (!Mana.attuned(player) || player.hasAttached(Spirits.SPIRIT) || player.getAttachedOrElse(Spirits.RELEASED, false) || player.isCreative()
-			|| com.jaymoskingdoms.Reaper.has(player)) {
+			|| com.jaymoskingdoms.night.undead.Reaper.has(player)) {
 			return;
 		}
 		boolean low = player.getHealth() <= player.getMaxHealth() * BRUSH_HEALTH || Downed.isDowned(player);
@@ -139,7 +139,7 @@ public final class SpiritSickness {
 		if (com.jaymoskingdoms.Karma.answer(player) == com.jaymoskingdoms.Karma.Answer.REAPER) {
 			// (Karma) heavy blood: it is not one of the five that answers at death's door, but the Reaper, for good
 			com.jaymoskingdoms.Karma.bindReaper(player);
-			com.jaymoskingdoms.Reaper.answer(player);
+			com.jaymoskingdoms.night.undead.Reaper.answer(player);
 			return;
 		}
 		int kind = roll(player);

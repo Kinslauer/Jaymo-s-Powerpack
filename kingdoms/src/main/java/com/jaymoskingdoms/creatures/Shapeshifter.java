@@ -2,7 +2,7 @@ package com.jaymoskingdoms.creatures;
 
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.Folk;
-import com.jaymoskingdoms.ShapeshifterAlarm;
+import com.jaymoskingdoms.night.changelings.ShapeshifterAlarm;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
@@ -35,7 +35,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What a stolen life's copy is under the face it wore ({@link com.jaymoskingdoms.Doubles}): a grey, hungry thing that takes
+ * What a stolen life's copy is under the face it wore ({@link com.jaymoskingdoms.night.changelings.Doubles}): a grey, hungry thing that takes
  * a villager's name and place. It bears the name of the one it was.
  * <p>
  * Found out, it is never peaceful: Andy (2026-11-13): "the shapeshifter was still peaseful in its true form, it should be

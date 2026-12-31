@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.monsters.GreatLairs;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;

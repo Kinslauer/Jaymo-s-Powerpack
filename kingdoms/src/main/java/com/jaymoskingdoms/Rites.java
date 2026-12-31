@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Patrons.Mark;
 import com.jaymoskingdoms.money.Money;
+import com.jaymoskingdoms.night.vampires.Accusations;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;

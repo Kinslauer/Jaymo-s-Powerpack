@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.money.Money;
 import com.jaymoskingdoms.money.Coinage;
+import com.jaymoskingdoms.world.hunters.DeadWord;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -167,7 +168,7 @@ public final class Underworld {
 	static final double WAY_OUT_NEAR = 32.0;
 
 	/** The den's people (scoreboard tags). */
-	static final String FENCE_TAG = "jaymoskingdoms.fence", DICER_TAG = "jaymoskingdoms.dicer";
+	public static final String FENCE_TAG = "jaymoskingdoms.fence", DICER_TAG = "jaymoskingdoms.dicer";
 	/** What a den makes. */
 	static final int PMEH = 0, SHASH = 1;
 
@@ -219,7 +220,7 @@ public final class Underworld {
 	 * the trade takes root), when its next smuggler sets out ({@code nextRun}), and when a raid on it is due ({@code raidAt},
 	 * 0 for none).
 	 */
-	record Den(int realm, boolean has, int makes, BlockPos hatch, boolean built, int heat, boolean known, long day, Optional<BlockPos> cell,
+	public record Den(int realm, boolean has, int makes, BlockPos hatch, boolean built, int heat, boolean known, long day, Optional<BlockPos> cell,
 		long shut, int supply, int seeds, long nextRun, long raidAt, Optional<DenWays.Way> way) {
 		static final Codec<Den> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.INT.fieldOf("realm").forGetter(Den::realm),
@@ -264,7 +265,7 @@ public final class Underworld {
 		 * Where it's entered: the hatch over a ladder (a den dug before the hidden ways had only that, and {@link #hatch}
 		 * is it), or the top of a hidden stair. Everything below is measured from {@link #hatch}.
 		 */
-		BlockPos door() {
+		public BlockPos door() {
 			return this.way.map(DenWays.Way::top).orElse(this.hatch);
 		}
 
@@ -475,7 +476,7 @@ public final class Underworld {
 	}
 
 	/** {@code f}'s den, if it has one dug. */
-	static @Nullable Den builtDen(MinecraftServer server, Faction f) {
+	public static @Nullable Den builtDen(MinecraftServer server, Faction f) {
 		Den d = den(server, f.id());
 		return d != null && d.has() && d.built() ? d : null;
 	}
@@ -730,7 +731,7 @@ public final class Underworld {
 	}
 
 	/** Which of the den's hands {@code v} is (his tag), or null. */
-	static @Nullable String hand(Villager v) {
+	public static @Nullable String hand(Villager v) {
 		for (String tag : new String[] {FENCE_TAG, DICER_TAG, Bookies.TAG, Fixers.TAG, FightPit.ATTENDANT_TAG, FightPit.FIGHTER_TAG}) {
 			if (v.entityTags().contains(tag)) {
 				return tag;
@@ -751,7 +752,7 @@ public final class Underworld {
 	}
 
 	/** The built den {@code at} is down in (its room, its way down or its fight pit), or null. */
-	static @Nullable Den denAt(ServerLevel level, Vec3 at) {
+	public static @Nullable Den denAt(ServerLevel level, Vec3 at) {
 		MinecraftServer server = level.getServer();
 		if (level != Factions.level(server)) {
 			return null;
@@ -1160,7 +1161,7 @@ public final class Underworld {
 	}
 
 	/** {@code f}'s guards (folk and its MCA guards, not its ruler) in {@code box}, standing. */
-	static List<Worker> guards(ServerLevel level, Faction f, AABB box) {
+	public static List<Worker> guards(ServerLevel level, Faction f, AABB box) {
 		return Workers.near(level, box, w -> w.mob().isAlive() && w.factionId() == f.id() && !Downed.isDowned(w.mob())
 			&& (w instanceof Folk folk ? folk.combatant() && !folk.leader() : w.role() == Folk.GUARD));
 	}

@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.undead.Unlit;
+import com.jaymoskingdoms.night.vampires.Servants;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -162,7 +164,7 @@ public final class Comrades {
 	 * aim is set on its brain here, which no {@code canAttack} or {@code setTarget} check sees, so a camp's alarm or a search
 	 * that found them set the whole camp on a captive in chains (Andy, 2026-12-18).
 	 */
-	static void aim(Mob m, LivingEntity foe) {
+	public static void aim(Mob m, LivingEntity foe) {
 		if (CaptiveConduct.spares(m, foe) || CampNights.asleep(m) || Drummers.holdsBack(m) || SparedMemory.spares(m, foe)) {
 			// ((Andy, 2026-12-18) nor one still asleep at a camp's night: up at the cry first, CampNights.cry)
 			// (nor a drummer nobody has come at: Drummers; nor one they let live, for a day: SparedMemory)
@@ -176,7 +178,7 @@ public final class Comrades {
 	}
 
 	/** {@code m} lets go of whoever it was on. */
-	static void stand(Mob m) {
+	public static void stand(Mob m) {
 		m.setTarget(null);
 		if (m.getBrain().hasMemoryValue(MemoryModuleType.ATTACK_TARGET)) {
 			m.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);

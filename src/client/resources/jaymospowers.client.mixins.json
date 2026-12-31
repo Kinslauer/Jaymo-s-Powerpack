@@ -12,6 +12,7 @@
 		"UnboundKeyAskMixin",
 		"TwoHeadExtractMixin",
 		"PowerControlsKeyMixin",
+		"HailEscapeMixin",
 		"GuiSetScreenMixin",
 		"VertexBufferGrowthMixin",
 		"ModelCubeAccessor",

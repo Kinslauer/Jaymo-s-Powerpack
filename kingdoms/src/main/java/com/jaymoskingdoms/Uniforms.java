@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.undead.Unlit;
 import com.jaymoskingdoms.sailing.Crew;
 import java.util.ArrayList;
 import java.util.List;
@@ -100,7 +101,7 @@ public final class Uniforms {
 	 * The Unlit's robes for a rank ({@link Unlit}): soot robes, a bone mask on the hat layer over the face, the rank's marks
 	 * (drawn by {@code kingdoms/tools/gen_unlit_outfits.py}).
 	 */
-	static List<String> unlit(String rank) {
+	public static List<String> unlit(String rank) {
 		return ids("unlit/" + rank);
 	}
 

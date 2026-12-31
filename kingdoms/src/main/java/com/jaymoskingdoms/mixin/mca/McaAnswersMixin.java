@@ -153,9 +153,9 @@ abstract class McaAnswersMixin {
 			// (0.7.361) only one who's told you their tale, once you have Valor of your own
 			cir.getReturnValue().remove(com.jaymoskingdoms.ValorFolk.SPAR);
 		}
-		if ("main".equals(name) && !com.jaymoskingdoms.BloodAsk.canAsk(player, villager)) {
+		if ("main".equals(name) && !com.jaymoskingdoms.night.vampires.BloodAsk.canAsk(player, villager)) {
 			// (Night's Blood) only a vampire, with a villager who knows or half-knows what they are
-			cir.getReturnValue().remove(com.jaymoskingdoms.BloodAsk.ANSWER);
+			cir.getReturnValue().remove(com.jaymoskingdoms.night.vampires.BloodAsk.ANSWER);
 		}
 		if ("main".equals(name) && !GiftTales.canAsk(player, villager)) {
 			// (0.7.227) only a gift you've seen at work, and only until they've told you
@@ -173,9 +173,9 @@ abstract class McaAnswersMixin {
 			// (Disasterpiece picks, n-chaser) only a storm-chaser talks storms
 			cir.getReturnValue().remove(com.jaymoskingdoms.StormChasers.ANSWER);
 		}
-		if ("main".equals(name) && !com.jaymoskingdoms.HuntTalk.canAsk(player, villager)) {
+		if ("main".equals(name) && !com.jaymoskingdoms.world.hunters.HuntTalk.canAsk(player, villager)) {
 			// (Hunter's Road) only while a monster contract has something to ask of them
-			cir.getReturnValue().remove(com.jaymoskingdoms.HuntTalk.ANSWER);
+			cir.getReturnValue().remove(com.jaymoskingdoms.world.hunters.HuntTalk.ANSWER);
 		}
 		if ("main".equals(name) && !com.jaymoskingdoms.Banks.canAsk(villager)) {
 			// (Andy, 2026-11-23) a money-changer at a bank's counter
@@ -193,13 +193,13 @@ abstract class McaAnswersMixin {
 			// (Andy, 2026-11-12) only one who buried a companion speaks of their old adventures
 			cir.getReturnValue().remove(com.jaymoskingdoms.Mourning.ANSWER);
 		}
-		if ("main".equals(name) && !com.jaymoskingdoms.OldBlood.canAsk(player, villager)) {
+		if ("main".equals(name) && !com.jaymoskingdoms.night.vampires.OldBlood.canAsk(player, villager)) {
 			// (Night's Blood) only the Elder, and only to one who has seen enough of the other side
-			cir.getReturnValue().remove(com.jaymoskingdoms.OldBlood.ANSWER);
+			cir.getReturnValue().remove(com.jaymoskingdoms.night.vampires.OldBlood.ANSWER);
 		}
-		if ("main".equals(name) && !com.jaymoskingdoms.Accusations.canAccuse(player, villager)) {
+		if ("main".equals(name) && !com.jaymoskingdoms.night.vampires.Accusations.canAccuse(player, villager)) {
 			// (0.7.332) only a priest, with someone here to accuse
-			cir.getReturnValue().remove(com.jaymoskingdoms.Accusations.ANSWER);
+			cir.getReturnValue().remove(com.jaymoskingdoms.night.vampires.Accusations.ANSWER);
 		}
 		if ("main".equals(name)) {
 			// (0.7.254) only what your history with them calls for; (0.7.380) and of that, only what answers the latest of it
@@ -296,10 +296,10 @@ abstract class McaAnswersMixin {
 		}
 		if ("main".equals(name)) {
 			// the Elder's offer to one of the Nightborn: only its two answers; otherwise never them
-			if (com.jaymoskingdoms.NightbornBlood.offering(player, villager)) {
-				cir.getReturnValue().removeIf(answer -> !com.jaymoskingdoms.NightbornBlood.ANSWERS.contains(answer));
+			if (com.jaymoskingdoms.night.vampires.NightbornBlood.offering(player, villager)) {
+				cir.getReturnValue().removeIf(answer -> !com.jaymoskingdoms.night.vampires.NightbornBlood.ANSWERS.contains(answer));
 			} else {
-				cir.getReturnValue().removeAll(com.jaymoskingdoms.NightbornBlood.ANSWERS);
+				cir.getReturnValue().removeAll(com.jaymoskingdoms.night.vampires.NightbornBlood.ANSWERS);
 			}
 		}
 		if ("main".equals(name)) {

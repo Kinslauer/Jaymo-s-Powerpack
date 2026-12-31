@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.undead.LivingNightmare;
+import com.jaymoskingdoms.night.werewolves.MoonCurse;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.particles.ParticleOptions;
@@ -414,6 +416,47 @@ public final class PowersCompat {
 			return (double[])skyLook.invokeExact(server);
 		} catch (Throwable e) {
 			return null;
+		}
+	}
+
+	private static java.lang.reflect.@Nullable Method seaClimbs, seaDraws;
+	private static boolean lookedForSea;
+
+	private static void lookForSea() {
+		if (lookedForSea) {
+			return;
+		}
+		lookedForSea = true;
+		if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			try {
+				Class<?> sea = Class.forName("com.jaymospowers.water.SeaTides");
+				seaClimbs = sea.getMethod("climb", net.minecraft.server.MinecraftServer.class, int.class);
+				seaDraws = sea.getMethod("drawBack", net.minecraft.server.level.ServerLevel.class, int.class);
+			} catch (ReflectiveOperationException | LinkageError e) {
+				JaymosKingdoms.LOGGER.warn("Jaymo's Powers' sea doesn't answer a falling world (older Powers?)", e);
+			}
+		}
+	}
+
+	/** How far up the shore high water comes {@code days} from now for the world falling on the Overworld (eighths of a block, Powers' {@code SeaTides#climb}); 0 with none, or without Powers. */
+	public static int seaClimb(net.minecraft.server.MinecraftServer server, int days) {
+		lookForSea();
+		try {
+			return seaClimbs == null ? 0 : (int)seaClimbs.invoke(null, server, days);
+		} catch (ReflectiveOperationException e) {
+			return 0;
+		}
+	}
+
+	/** Under a falling world: the sea draws back from the shore for so long (ticks), then comes in again. */
+	public static void seaDraws(net.minecraft.server.level.ServerLevel level, int ticks) {
+		lookForSea();
+		try {
+			if (seaDraws != null) {
+				seaDraws.invoke(null, level, ticks);
+			}
+		} catch (ReflectiveOperationException e) {
+			JaymosKingdoms.LOGGER.debug("The sea didn't draw back: {}", e.toString());
 		}
 	}
 
@@ -4941,6 +4984,29 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle reefTaken;
+	private static boolean lookedForReefTaken;
+
+	/** Powers' {@code Taken.is}: {@code e} wears the Reef King's black. False without Powers. */
+	public static boolean reefTaken(net.minecraft.world.entity.Entity e) {
+		if (!lookedForReefTaken) {
+			lookedForReefTaken = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					reefTaken = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.power.web.Taken"), "is",
+						java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.world.entity.Entity.class));
+				} catch (ReflectiveOperationException | LinkageError ex) {
+					reefTaken = null;
+				}
+			}
+		}
+		try {
+			return reefTaken != null && (boolean) reefTaken.invoke(e);
+		} catch (Throwable ex) {
+			return false;
+		}
+	}
+
 	private static java.lang.invoke.@Nullable MethodHandle slungOn;
 	private static boolean lookedForSlungOn;
 
@@ -7384,6 +7450,52 @@ public final class PowersCompat {
 		}
 	}
 
+	/** Powers' {@code LockOnClient.attending()} and {@code letGoOf(int)} (Powers since 2026-12-31). */
+	private static java.lang.reflect.@Nullable Method lockAttending, lockLetGoOf;
+	private static boolean lookedForHail;
+
+	private static void lookForHail() {
+		if (lookedForHail) {
+			return;
+		}
+		lookedForHail = true;
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Class<?> client = Class.forName("com.jaymospowers.client.LockOnClient");
+			lockAttending = client.getMethod("attending");
+			lockLetGoOf = client.getMethod("letGoOf", int.class);
+		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+			JaymosKingdoms.LOGGER.debug("Jaymo's Powers' hail doesn't stay held (older Powers?)", e);
+		}
+	}
+
+	/**
+	 * Client side: the one the social lock holds is by the crosshair, so the hail takes the mouse; looked away from, they stay
+	 * held and it doesn't. True with a Powers older than that (its lock let go when looked away from).
+	 */
+	public static boolean attendingHail() {
+		lookForHail();
+		try {
+			return lockAttending == null || (boolean)lockAttending.invoke(null);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return true;
+		}
+	}
+
+	/** Client side: the social lock lets go of entity {@code id}, if it's them it holds. */
+	public static void letGoOfHail(int id) {
+		lookForHail();
+		try {
+			if (lockLetGoOf != null) {
+				lockLetGoOf.invoke(null, id);
+			}
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			JaymosKingdoms.LOGGER.debug("Jaymo's Powers' hail wouldn't let go", e);
+		}
+	}
+
 	/**
 	 * (0.7.550) Whether {@code player} is locked on with Powers' lock-on, on either side: the server asks Powers, the client
 	 * reads its own lock (only right for the local player). Always false without Powers.
@@ -8372,7 +8484,7 @@ public final class PowersCompat {
 	 * weigh against a player as killing a villager does. Nothing happens without Powers (or an older one).
 	 */
 	@SuppressWarnings("unchecked")
-	static void tellGuilty(java.util.function.Predicate<net.minecraft.world.entity.Entity> guilty) {
+	public static void tellGuilty(java.util.function.Predicate<net.minecraft.world.entity.Entity> guilty) {
 		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
 			return;
 		}
@@ -8389,7 +8501,7 @@ public final class PowersCompat {
 	 * boss bar ({@link BossBars#boss}), so a death to one is a boss's. Nothing happens without Powers (or an older one).
 	 */
 	@SuppressWarnings("unchecked")
-	static void tellBosses(java.util.function.Predicate<net.minecraft.world.entity.Entity> boss) {
+	public static void tellBosses(java.util.function.Predicate<net.minecraft.world.entity.Entity> boss) {
 		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
 			return;
 		}
@@ -8555,7 +8667,7 @@ public final class PowersCompat {
 
 	/** (0.7.525) Hands Powers' death by cause what a kill may turn one into ({@link Hollows}); nothing without Powers (or an older one). */
 	@SuppressWarnings("unchecked")
-	static void tellTurnings(java.util.function.BiFunction<net.minecraft.server.level.ServerPlayer, net.minecraft.world.entity.Entity,
+	public static void tellTurnings(java.util.function.BiFunction<net.minecraft.server.level.ServerPlayer, net.minecraft.world.entity.Entity,
 		@Nullable Runnable> turning) {
 		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
 			return;
@@ -8574,7 +8686,7 @@ public final class PowersCompat {
 	 * the vignette's colour and what finishes the turning. Nothing without Powers (or an older one).
 	 */
 	@SuppressWarnings("unchecked")
-	static void tellMidTurns(java.util.function.Function<net.minecraft.server.level.ServerPlayer, java.util.Map.@Nullable Entry<Integer, Runnable>> mid) {
+	public static void tellMidTurns(java.util.function.Function<net.minecraft.server.level.ServerPlayer, java.util.Map.@Nullable Entry<Integer, Runnable>> mid) {
 		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
 			return;
 		}
@@ -8610,7 +8722,7 @@ public final class PowersCompat {
 	 * {@code fading} and {@code woke} its two lines (translation keys). Nothing without Powers (or an older one).
 	 */
 	@SuppressWarnings("unchecked")
-	static void tellDeathless(java.util.function.Function<net.minecraft.server.level.ServerPlayer, @Nullable Runnable> back, int tint,
+	public static void tellDeathless(java.util.function.Function<net.minecraft.server.level.ServerPlayer, @Nullable Runnable> back, int tint,
 		String fading, String woke) {
 		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
 			return;
@@ -8670,7 +8782,7 @@ public final class PowersCompat {
 	private static boolean wakingLooked;
 
 	/** (0.7.643) Whether {@code player} lies left for dead, waiting to wake (Powers' {@code Mortality.waking}). False without Powers. */
-	static boolean waking(net.minecraft.world.entity.player.Player player) {
+	public static boolean waking(net.minecraft.world.entity.player.Player player) {
 		if (!wakingLooked) {
 			wakingLooked = true;
 			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
@@ -11116,7 +11228,7 @@ public final class PowersCompat {
 	 * Plays Powers' claw clip {@code rake} (its name after {@code fiery_claw_}) on {@code player}'s bare hand, the off hand's if
 	 * {@code offHand}, its blow {@code impact} ticks in. False without Powers or Better Combat (then swing the arm instead).
 	 */
-	static boolean clawRake(net.minecraft.server.level.ServerPlayer player, String rake, boolean offHand, int impact, double range) {
+	public static boolean clawRake(net.minecraft.server.level.ServerPlayer player, String rake, boolean offHand, int impact, double range) {
 		if (!lookedForClawRake) {
 			lookedForClawRake = true;
 			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {

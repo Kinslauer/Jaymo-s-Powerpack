@@ -68,7 +68,7 @@ public final class SpiritHud {
 				// a heartbeat of its colour: two beats, fading
 				SpiritState state = Spirits.state(player);
 				// (the Reaper grows too, spirit-stands g3: its red)
-				int color = state == null && player.getAttached(com.jaymoskingdoms.Reaper.REAPER) != null ? com.jaymoskingdoms.Reaper.RED | 0xFF000000
+				int color = state == null && player.getAttached(com.jaymoskingdoms.night.undead.Reaper.REAPER) != null ? com.jaymoskingdoms.night.undead.Reaper.RED | 0xFF000000
 					: Spirits.of(state == null ? Spirits.GRIMSBY : state.kind()).color();
 				float beat = net.minecraft.util.Mth.sin(age / GROW_TICKS * net.minecraft.util.Mth.PI * 2.0F);
 				vignette(graphics, color, FLASH_ALPHA[Spirits.FLASH_GROW] * beat * beat * (1.0F - age / GROW_TICKS * 0.5F));

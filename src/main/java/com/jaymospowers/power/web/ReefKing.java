@@ -271,6 +271,8 @@ public final class ReefKing {
 			body.snapTo(at.x, at.y, at.z, yaw, 0.0F);
 			body.setYHeadRot(yaw);
 			body.setYBodyRot(yaw);
+			// (it's an illager's body, and one of those in so many carries a totem: this one never does, or he'd be saved from his own end)
+			body.setAttached(com.jaymospowers.baubles.WornTotems.CARRIED, false);
 		}
 		return body;
 	}
@@ -730,7 +732,7 @@ public final class ReefKing {
 	}
 
 	static boolean starred(ServerPlayer player) {
-		return player.getAttachedOrElse(STARRED, 0L) > player.level().getGameTime();
+		return StarHost.is(player) || player.getAttachedOrElse(STARRED, 0L) > player.level().getGameTime();
 	}
 
 	/** Somebody has gone down near him: the first of them in a fight gets up again with the star's light in them. */

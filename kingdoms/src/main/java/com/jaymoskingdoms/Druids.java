@@ -218,7 +218,7 @@ public final class Druids {
 	}
 
 	/** (class trees) the shapes they may take: as many as their slots, in the order learned ({@link WildShapes#usable}). */
-	private static List<String> known(Player player) {
+	static List<String> known(Player player) {
 		List<String> out = new java.util.ArrayList<>(allKnown(player));
 		out.removeIf(f -> !BeastForms.allowed(player, f));
 		return out;
@@ -581,7 +581,7 @@ public final class Druids {
 		return scanned(player, player.level(), net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath());
 	}
 
-	static boolean standIn(LivingEntity e) {
+	public static boolean standIn(LivingEntity e) {
 		for (Shape shape : SHAPES_WORN.values()) {
 			if (shape.beast == e) {
 				return true;

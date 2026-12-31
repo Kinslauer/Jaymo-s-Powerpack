@@ -165,7 +165,7 @@ public final class TownTrades {
 	}
 
 	/** {@code v} is a town's healer. */
-	static boolean healer(Villager v) {
+	public static boolean healer(Villager v) {
 		return !v.isBaby() && v.getVillagerData().profession().value() == Professions.HEALER;
 	}
 

@@ -383,7 +383,7 @@ public final class RaisedPeoples {
 
 	/** (Andy 2026-12-12, "random=look") A look of {@code kind} drawn at random, for a Vile soul whose looks were never shown. */
 	static int anyLook(ServerPlayer player, Heritage.Kind kind) {
-		return player.getRandom().nextInt(Math.max(1, HeritageVariants.of(kind).size()));
+		return player.getRandom().nextInt(HeritageVariants.looks(kind) + 1);
 	}
 
 	/** The blood a road makes {@code road}'s taker with {@code people} picked on its page: the road's own, else the people's; null for none. */

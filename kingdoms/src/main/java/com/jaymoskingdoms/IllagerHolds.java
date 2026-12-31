@@ -52,7 +52,7 @@ public final class IllagerHolds {
 	static final double HINT_RANGE = 500.0, MUSTER_RANGE = 600.0;
 	static final float HINT_CHANCE = 0.3F;
 	/** How many ways a hint is told, and a fallen camp's name in the host's gossip. */
-	static final int HINT_LINES = 3, FALLEN_LINES = 3;
+	public static final int HINT_LINES = 3, FALLEN_LINES = 3;
 	/** A fallen camp is named by the Reaper's host within this far (blocks). */
 	static final double FALLEN_RANGE = 600.0;
 	/** Names: place names and personal names, built from the tongue's own sounds. */
@@ -243,7 +243,7 @@ public final class IllagerHolds {
 	}
 
 	/** The nearest fallen illager camp to {@code from} within {@link #FALLEN_RANGE}, or null. */
-	static @Nullable Faction nearestFallen(MinecraftServer server, BlockPos from) {
+	public static @Nullable Faction nearestFallen(MinecraftServer server, BlockPos from) {
 		Faction best = null;
 		double bestD = FALLEN_RANGE * FALLEN_RANGE;
 		for (Faction f : Factions.all(server)) {

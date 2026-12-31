@@ -146,7 +146,7 @@ final class CharacterPresets {
 		}
 		Heritage.Kind kind = Heritage.Kind.byKey(p.heritage);
 		if (kind != null) {
-			for (int i = 0; i <= HeritageVariants.of(kind).size(); i++) {
+			for (int i = 0; i <= HeritageVariants.looks(kind); i++) {
 				HeritageVariants.Variant v = HeritageVariants.at(kind, i);
 				if (v != null && v.key().equals(offer.variant())) {
 					p.look = i;

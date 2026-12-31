@@ -79,6 +79,9 @@ public final class ArsenalGuard {
 	/** The rift arms are up, for everyone's client. Not saved. */
 	public static final AttachmentType<Boolean> GUARD = AttachmentRegistry.create(JaymosPowers.id("arsenal_rift_guard"),
 		builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
+	/** Dreadnaught rift plates active (full store held): 75% damage reduction, zero knockback. */
+	public static final AttachmentType<Boolean> DREADNAUGHT = AttachmentRegistry.create(JaymosPowers.id("arsenal_dreadnaught"),
+		builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
 
 	private static final class State {
 		boolean up;
@@ -88,6 +91,14 @@ public final class ArsenalGuard {
 		float stored;
 		/** The release is open till then (game time); -1 when it isn't. */
 		long releaseUntil = -1L;
+		/** Royal Revenge auto-counter window (game time); -1 when inactive. */
+		long revengeUntil = -1L;
+		/** Stored damage committed to Royal Revenge. */
+		float revengeStored;
+		/** Dreadnaught rift plates active. */
+		boolean dreadnaught;
+		/** Air guard suspension count since last touching ground (max 3). */
+		int airGuards;
 	}
 
 	/** The client's guard key, held or let go, while an Arsenal stance owns it ({@link ArsenalLeaning#ownsGuardKey}, {@code ArsenalStanceKeys}). */
@@ -136,6 +147,23 @@ public final class ArsenalGuard {
 		return Boolean.TRUE.equals(player.getAttached(GUARD));
 	}
 
+	/** Whether {@code player}'s Dreadnaught rift plates are up (both sides). */
+	public static boolean dreadnaught(Player player) {
+		return Boolean.TRUE.equals(player.getAttached(DREADNAUGHT));
+	}
+
+	/** Modifies incoming damage while Dreadnaught rift plates are active (75% reduction). */
+	public static float modifyDamage(ServerPlayer player, float amount) {
+		State state = STATES.get(player.getUUID());
+		if (state != null && state.dreadnaught && state.stored > 0.0F) {
+			state.stored = Math.max(0.0F, state.stored - 3.0F);
+			player.setDeltaMovement(Vec3.ZERO);
+			player.syncVelocity = true;
+			return amount * 0.25F;
+		}
+		return amount;
+	}
+
 	/** Whether the guard key raises the rift arms for {@code player} (both sides): an Arsenal in the Guard stance. */
 	public static boolean owns(Player player) {
 		return ArsenalLeaning.in(player, ArsenalLeaning.GUARD) && player.isAlive() && !player.isSpectator();
@@ -152,16 +180,44 @@ public final class ArsenalGuard {
 				lower(player, state);
 			}
 			state = STATES.get(player.getUUID());
+			if (state != null && (player.onGround() || player.isInWater())) {
+				state.airGuards = 0;
+			}
 			if (state != null && state.up && now % 3 == 0) {
 				coat(player);
 			}
+			if (state != null && state.revengeUntil >= 0L && now > state.revengeUntil) {
+				state.revengeUntil = -1L;
+				state.revengeStored = 0.0F;
+			}
+			if (state != null && state.dreadnaught) {
+				if (!player.isAlive() || !owns(player) || state.stored <= 0.0F) {
+					state.dreadnaught = false;
+					player.removeAttached(DREADNAUGHT);
+				} else {
+					state.stored = Math.max(0.0F, state.stored - 0.2F); // drains 4/sec
+					if (now % 4 == 0) {
+						Vec3 c = player.position().add(0.0, player.getBbHeight() * 0.5, 0.0);
+						player.level().sendParticles(MagicFx.mote(ArsenalLeaning.VOID_COLOR, 0.85F), c.x, c.y, c.z, 3, 0.4, 0.6, 0.4, 0.01);
+					}
+				}
+			}
 			if (state != null && state.releaseUntil >= 0L && now > state.releaseUntil) {
-				// the release met nothing: what was kept is spent
 				state.releaseUntil = -1L;
-				state.stored = 0.0F;
-				Vec3 at = player.getEyePosition().add(player.getLookAngle().scale(0.7));
-				player.level().sendParticles(MagicFx.VOID, at.x, at.y - 0.3, at.z, 8, 0.3, 0.3, 0.3, 0.02);
-				player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.4F, 1.6F);
+				// Dreadnaught: with a full store and Sneak + F still held, wrap in rift plates instead of wasting it
+				if (state.stored >= STORED_MOST && player.isShiftKeyDown() && HELD.contains(player.getUUID())) {
+					state.dreadnaught = true;
+					player.setAttached(DREADNAUGHT, true);
+					MagicFx.ring(player.level(), player.position().add(0.0, 0.8, 0.0), null, 1.8F, ArsenalLeaning.VOID_COLOR, 12);
+					player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), SoundSource.PLAYERS, 1.0F, 0.6F);
+					player.sendOverlayMessage(Component.translatable("message.jaymospowers.arsenal.dreadnaught").withStyle(ChatFormatting.DARK_PURPLE));
+				} else {
+					// the release met nothing: what was kept is spent
+					state.stored = 0.0F;
+					Vec3 at = player.getEyePosition().add(player.getLookAngle().scale(0.7));
+					player.level().sendParticles(MagicFx.VOID, at.x, at.y - 0.3, at.z, 8, 0.3, 0.3, 0.3, 0.02);
+					player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.4F, 1.6F);
+				}
 			}
 		}
 	}
@@ -170,8 +226,18 @@ public final class ArsenalGuard {
 		State state = STATES.computeIfAbsent(player.getUUID(), id -> new State());
 		state.up = true;
 		state.start = now;
-		// F with Sneak or Sprint held, with something kept: the release opens
-		state.releaseUntil = (player.isShiftKeyDown() || player.isSprinting()) && state.stored > 0.0F ? now + RELEASE_TICKS : -1L;
+		var input = player.getLastClientInput();
+		// Royal Revenge: Back (S) + F spends stored damage to stand ready for 2s auto-counter
+		if (input.backward() && !input.forward() && state.stored > 0.0F) {
+			state.revengeStored = state.stored;
+			state.stored = 0.0F;
+			state.revengeUntil = now + 40;
+			state.releaseUntil = -1L;
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.arsenal.revenge_ready").withStyle(ChatFormatting.LIGHT_PURPLE));
+		} else {
+			// F with Sneak or Sprint held, with something kept: the release opens
+			state.releaseUntil = (player.isShiftKeyDown() || player.isSprinting()) && state.stored > 0.0F ? now + RELEASE_TICKS : -1L;
+		}
 		player.setAttached(GUARD, true);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PORTAL_TRIGGER, SoundSource.PLAYERS, 0.15F, 1.9F);
 	}
@@ -205,6 +271,29 @@ public final class ArsenalGuard {
 		LivingEntity attacker = source.getEntity() instanceof LivingEntity living && living != player ? living : null;
 		Entity direct = source.getDirectEntity();
 		boolean shot = direct instanceof Projectile || source.is(DamageTypeTags.IS_PROJECTILE);
+		// Air Guard: blocking or parrying in mid-air holds you suspended (up to 3 times per jump)
+		if (!player.onGround() && !player.isInWater() && state.airGuards < 3) {
+			state.airGuards++;
+			Vec3 v = player.getDeltaMovement();
+			player.setDeltaMovement(v.x * 0.6, Math.max(0.18, v.y), v.z * 0.6);
+			player.resetFallDistance();
+			player.syncVelocity = true;
+			player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(player));
+		}
+		// Royal Revenge auto-counter
+		if (state.revengeUntil >= now && attacker != null) {
+			float dmg = state.revengeStored * 0.65F + amount * 0.5F;
+			state.revengeUntil = -1L;
+			state.revengeStored = 0.0F;
+			Vec3 at = attacker.position().add(0.0, attacker.getBbHeight() * 0.55, 0.0);
+			MagicFx.stroke(level, player.getEyePosition(), at, 0.22F, MagicFx.VOID_COLOR);
+			MagicFx.ring(level, at, null, 1.4F, MagicFx.VOID_COLOR, 8);
+			attacker.hurtServer(level, level.damageSources().playerAttack(player), dmg);
+			level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.0F, 0.8F);
+			level.playSound(null, at.x, at.y, at.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.8F, 0.7F);
+			com.jaymospowers.combat.Flourish.note(player, "arsenal:royal_revenge", 12);
+			return true;
+		}
 		if (state.releaseUntil >= now && attacker != null) {
 			release(level, player, state, attacker, amount);
 			return true;

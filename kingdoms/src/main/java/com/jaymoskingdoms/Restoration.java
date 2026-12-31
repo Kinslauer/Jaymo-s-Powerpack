@@ -2,6 +2,9 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
 import com.jaymoskingdoms.Temperaments.Temperament;
+import com.jaymoskingdoms.night.undead.HollowBlight;
+import com.jaymoskingdoms.night.undead.RisenSelves;
+import com.jaymoskingdoms.night.undead.Thralls;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -211,7 +214,7 @@ public final class Restoration {
 		return e instanceof Enemy || e instanceof Mob m && m.getTarget() == player;
 	}
 
-	static boolean cleric(Villager v) {
+	public static boolean cleric(Villager v) {
 		return !v.isBaby() && v.getVillagerData().profession().is(VillagerProfession.CLERIC);
 	}
 
@@ -226,6 +229,22 @@ public final class Restoration {
 			rekindle(player, level, target);
 		} else {
 			renewal(player, level);
+		}
+	}
+
+	/** One of a healer's keys by itself, for the skill bar ({@link BarAbilities}): {@code mend}, {@code renewal} or {@code rekindle}. */
+	static void one(ServerPlayer player, ServerLevel level, String what) {
+		LivingEntity target = Arcana.sighted(player);
+		switch (what) {
+			case "mend" -> mend(player, level, target != null && player.distanceTo(target) <= MEND_REACH ? target : null);
+			case "renewal" -> renewal(player, level);
+			default -> {
+				if (target != null && Downed.isDowned(target) && player.distanceTo(target) <= REKINDLE_REACH + 1.0) {
+					rekindle(player, level, target);
+				} else {
+					player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.scroll_no_target"));
+				}
+			}
 		}
 	}
 

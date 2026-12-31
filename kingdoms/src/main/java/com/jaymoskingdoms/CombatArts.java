@@ -174,7 +174,7 @@ public final class CombatArts {
 	}
 
 	/** Whether the blow under way is a bleed's tick (a bleed must not feed what a blow does, such as another bleed). */
-	static boolean bleedTick() {
+	public static boolean bleedTick() {
 		return bleedTick;
 	}
 

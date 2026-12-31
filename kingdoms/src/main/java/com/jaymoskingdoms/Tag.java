@@ -34,7 +34,7 @@ import org.jspecify.annotations.Nullable;
  * Nobody can tag straight back. The game ends after a while (the child is tired and warms to you by how many tags there
  * were), at nightfall, or if you wander off.
  */
-final class Tag {
+public final class Tag {
 	/** How long a game lasts (ticks), and how often the child thinks (ticks). */
 	static final int GAME_TICKS = 20 * 90, EVERY = 4;
 	/** A tag lands this close (blocks); they keep running while you're within this; you've wandered off past this. */

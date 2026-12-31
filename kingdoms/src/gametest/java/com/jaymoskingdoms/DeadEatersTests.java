@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.night.vampires.Suspicion;
 import com.mojang.authlib.GameProfile;
 import java.util.UUID;
 import net.conczin.mca.registry.EntitiesMCA;

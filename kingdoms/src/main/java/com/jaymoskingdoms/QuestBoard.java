@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.monsters.Sightings;
 import com.mojang.datafixers.util.Pair;
 import java.util.ArrayList;
 import java.util.List;

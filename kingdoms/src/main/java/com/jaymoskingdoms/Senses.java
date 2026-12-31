@@ -1,5 +1,9 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.bosses.BossBars;
+import com.jaymoskingdoms.monsters.MonsterWays;
+import com.jaymoskingdoms.night.undead.Awareness;
+import com.jaymoskingdoms.night.undead.GreatNecromancer;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Map;
@@ -144,7 +148,7 @@ public final class Senses {
 	static final double MOVING_SQR = 0.0004;
 
 	/** Ticks without line of sight before a mob drops its target; Slip the Net divides it by this. */
-	static final int LOSE_TRACK_TICKS = 100, SLIP_THE_NET_DIVISOR = 2;
+	public static final int LOSE_TRACK_TICKS = 100, SLIP_THE_NET_DIVISOR = 2;
 	/** Ticks before dropping a target that was never in line of sight, ticks stalled before dropping an unreachable target, and cooldown before re-acquiring a dropped target. */
 	static final int UNSEEN_NEW_TICKS = 20, UNREACHABLE_TICKS = 120, DROP_COOLDOWN = 200;
 	/**
@@ -161,7 +165,7 @@ public final class Senses {
 	static final int WALK_TICKS = 200, LOOK_TICKS = 100;
 	static final double LOOK_RADIUS = 5.0, SEARCH_SPEED = 1.0, WARY_SPEED = 0.7;
 	/** How near (blocks) is arrived. */
-	static final double ARRIVED = 2.0;
+	public static final double ARRIVED = 2.0;
 	/** (0.7.155) Lures ({@link #lure}): how loud losing a target counts as, and the ticks a far lure allows per block of the walk. */
 	static final double LOST_LURE = 8.0;
 	static final int LURE_TICKS_PER_BLOCK = 12;
@@ -220,14 +224,14 @@ public final class Senses {
 	private static final TagKey<EntityType<?>> BOSSES = TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("c", "bosses"));
 
 	/** What a mob remembers of the player it lost. Not saved: a reload forgets the hunt. */
-	static final class Track {
+	public static final class Track {
 		/** Ticks without line of sight to the target. */
 		int blind;
 		/** The player it was after, and where it last saw them. */
-		@Nullable UUID who;
+		@Nullable public UUID who;
 		@Nullable Vec3 seen;
 		/** Searching, the spot, ticks left to get there (-1: arrived and looking), and ticks left looking. */
-		boolean searching, started;
+		public boolean searching, started;
 		@Nullable Vec3 spot;
 		int walkLeft, lookLeft;
 		/** (0.7.155) How loud what it is searching for was where it stood ({@link Awareness}); a fainter lure doesn't turn it. */
@@ -413,7 +417,7 @@ public final class Senses {
 		return sensing(mob) && !boss(mob);
 	}
 
-	static boolean boss(Mob mob) {
+	public static boolean boss(Mob mob) {
 		EntityType<?> type = mob.getType();
 		// and whatever shows a boss bar (the Unburied, the Snow Widow, rulers, warlords, the giants)
 		return mob instanceof GreatNecromancer || BossBars.boss(mob) || type == EntityTypes.WITHER || type == EntityTypes.ENDER_DRAGON || type == EntityTypes.WARDEN || type == EntityTypes.ELDER_GUARDIAN
@@ -496,7 +500,7 @@ public final class Senses {
 	}
 
 	/** How straight ahead of {@code looker}'s look {@code player} is: 1 dead ahead, 0 square to the side, -1 behind. */
-	static double dot(LivingEntity looker, LivingEntity player) {
+	public static double dot(LivingEntity looker, LivingEntity player) {
 		Vec3 to = player.getEyePosition().subtract(looker.getEyePosition());
 		double len = to.length();
 		return len < 1.0E-4 ? 1.0 : looker.getViewVector(1.0F).dot(to.scale(1.0 / len));
@@ -928,7 +932,7 @@ public final class Senses {
 		return java.util.Collections.unmodifiableMap(TRACKS);
 	}
 
-	static @Nullable Track track(Mob mob) {
+	public static @Nullable Track track(Mob mob) {
 		return TRACKS.get(mob);
 	}
 
@@ -1246,7 +1250,7 @@ public final class Senses {
 	 * searching for something louder: mobs always go for the louder noise. {@code who}, if anyone, is the player it gave
 	 * away (their gauge shows it searching, and it is unaware of them). False if it didn't turn.
 	 */
-	static boolean lure(Mob mob, Vec3 spot, @Nullable UUID who, double loudness) {
+	public static boolean lure(Mob mob, Vec3 spot, @Nullable UUID who, double loudness) {
 		Track t = TRACKS.get(mob);
 		if (t == null || !mob.isAlive() || foeOf(mob) != null || t.searching && t.lure > loudness) {
 			return false;
@@ -1293,7 +1297,7 @@ public final class Senses {
 	}
 
 	/** {@code mob} is hunting for {@code player}, who slipped away. */
-	static boolean searchingFor(Mob mob, Player player) {
+	public static boolean searchingFor(Mob mob, Player player) {
 		Track t = TRACKS.get(mob);
 		return t != null && t.searching && player.getUUID().equals(t.who);
 	}

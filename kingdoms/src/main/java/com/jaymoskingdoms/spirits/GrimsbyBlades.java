@@ -4,7 +4,7 @@ import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.Arcana;
 import com.jaymoskingdoms.Mana;
 import com.jaymoskingdoms.PowersCompat;
-import com.jaymoskingdoms.Trees;
+import com.jaymoskingdoms.world.woodland.Trees;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;

@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin;
 
-import com.jaymoskingdoms.Trees;
+import com.jaymoskingdoms.world.woodland.Trees;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Explosion;
@@ -28,6 +28,6 @@ abstract class TreeBlastMixin {
 			Trees.blast(self.level(), self.center(), self.radius());
 		}
 		// (any blast, breaking or not, throws the fallen trees round it)
-		com.jaymoskingdoms.TreeStrikes.blast(self.level(), self.center(), self.radius());
+		com.jaymoskingdoms.world.woodland.TreeStrikes.blast(self.level(), self.center(), self.radius());
 	}
 }

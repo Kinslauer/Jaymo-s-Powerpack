@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.bosses.Knowledge;
 import com.jaymoskingdoms.storm.StormShock;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -533,6 +534,73 @@ public final class Spellcraft {
 			return;
 		}
 		Sigils.cast(player, level, element, false);
+	}
+
+	/**
+	 * The element a Sorcerer's skill-bar entry works with ({@link BarAbilities}), once what the class key asks first is asked:
+	 * a Fire Lance's knot is shoved, the Forbidden Arts are learned for death and blood, and {@code working} (all but the
+	 * sigil and the healer's keys) wants Absorbing. Null when it goes no further.
+	 */
+	static @Nullable String barElement(ServerPlayer player, boolean working) {
+		String element = element(player);
+		if (element.isEmpty() || player.isSpectator() || !player.isAlive() || ElementSpells.lanceKey(player)
+			|| ForbiddenArts.forbidden(element) && !TreeLocks.check(player, TreeLocks.Lock.FORBIDDEN)
+			|| working && !TreeLocks.check(player, TreeLocks.Lock.SORCERY)) {
+			return null;
+		}
+		return element;
+	}
+
+	/** The skill bar's Sigil and Ward Sigil: the sigil thrown, or ({@code ward}) laid on the ground, whatever else the class key would do. */
+	static void barSigil(ServerPlayer player, boolean ward) {
+		String element = barElement(player, false);
+		if (element == null || !(player.level() instanceof ServerLevel level)) {
+			return;
+		}
+		if (element.equals(WildMagic.WILD)) {
+			element = WildMagic.element(level.getRandom());
+			ArcaneExtras.wildCast(player, element);
+		}
+		if (ward) {
+			Sigils.ward(player, level, element);
+		} else {
+			Sigils.cast(player, level, element, false);
+		}
+	}
+
+	/** The spells {@code player} could put on the skill bar: those kept as a Sorcerer, and those a staff or a focus casts for them. */
+	static List<String> barSpells(ServerPlayer player) {
+		List<String> out = new ArrayList<>(ElementSpells.known(player));
+		if (staffCaster(player)) {
+			for (String spell : Classes.of(player).spells()) {
+				if (!spell.isEmpty() && !out.contains(spell)) {
+					out.add(spell);
+				}
+			}
+		}
+		return out;
+	}
+
+	/**
+	 * A spell on the skill bar ({@link BarAbilities}): a Sorcerer's kept spell as the Magic screen casts it, and a staff caster's
+	 * through the staff, wand or focus in either hand, as if it were turned to that spell.
+	 */
+	static void barSpell(ServerPlayer player, String spell) {
+		if (player.isSpectator() || !player.isAlive() || !(player.level() instanceof ServerLevel level) || !barSpells(player).contains(spell)) {
+			return;
+		}
+		if (ElementSpells.known(player).contains(spell)) {
+			ElementSpells.castKnown(player, level, spell);
+			return;
+		}
+		for (net.minecraft.world.InteractionHand hand : net.minecraft.world.InteractionHand.values()) {
+			ItemStack held = player.getItemInHand(hand);
+			if (Arcana.isStaff(held) || held.getItem() instanceof CastingFocus && ClassCasters.caster(player)) {
+				castStaff(player, level, held, spell);
+				return;
+			}
+		}
+		player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.bar.no_staff").withStyle(ChatFormatting.GRAY));
 	}
 
 	/** The elements with a working on sneak and the key held ({@link #working}). */

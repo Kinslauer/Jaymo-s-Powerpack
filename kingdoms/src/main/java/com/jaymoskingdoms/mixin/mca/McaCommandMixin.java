@@ -100,8 +100,8 @@ abstract class McaCommandMixin extends EntityCommandHandler<VillagerEntityMCA> {
 			return;
 		}
 		// the monastery herbalist's belt charms
-		if (command.equals(com.jaymoskingdoms.HerbalistWares.COMMAND)) {
-			com.jaymoskingdoms.HerbalistWares.ask(player, this.entity);
+		if (command.equals(com.jaymoskingdoms.world.hunters.HerbalistWares.COMMAND)) {
+			com.jaymoskingdoms.world.hunters.HerbalistWares.ask(player, this.entity);
 			cir.setReturnValue(true);
 			return;
 		}

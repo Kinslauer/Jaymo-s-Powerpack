@@ -177,7 +177,7 @@ final class ClassKeys {
 			if (minecraft.gui.screen() instanceof ShapeWheelScreen screen) {
 				screen.refresh(payload.slices());
 			} else if (payload.open() && imbue.isDown() && minecraft.gui.screen() == null && minecraft.player != null) {
-				minecraft.gui.setScreen(new ShapeWheelScreen(imbue, payload.slices()));
+				minecraft.gui.setScreen(new ShapeWheelScreen(com.jaymoskingdoms.client.forms.BarKeyDrive.driver(imbue), payload.slices()));
 			}
 		});
 		// the Room Marker's wheel, for the room the player used it on

@@ -56,7 +56,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Challenges</b> (o7, {@link FieldChallenges}): a lord plants a banner in the open and names a foe and a day.</li>
  * </ul>
  */
-final class FieldMusters {
+public final class FieldMusters {
 	/** (o1) A greenskin camp of this tier or more sends warhosts; the first a day after it gets there, then one this often (a fourth sooner at the top tier). */
 	static final int WARHOST_TIER = 3;
 	static final long WARHOST_FIRST = 24000L, WARHOST_EVERY = 120000L, WARHOST_NONE = 24000L;
@@ -365,7 +365,7 @@ final class FieldMusters {
 	}
 
 	/** (o6, from {@link HordeDays}) A horde day dawns: each realm with a player near draws up its host outside its walls against the dead. */
-	static void hordeDay(MinecraftServer server) {
+	public static void hordeDay(MinecraftServer server) {
 		ServerLevel level = Factions.level(server);
 		RandomSource random = level.getRandom();
 		for (Faction f : Factions.all(server)) {

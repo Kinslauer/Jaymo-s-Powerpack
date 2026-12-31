@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin.sleep;
 
-import com.jaymoskingdoms.ThrallRide;
+import com.jaymoskingdoms.night.vampires.ThrallRide;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;

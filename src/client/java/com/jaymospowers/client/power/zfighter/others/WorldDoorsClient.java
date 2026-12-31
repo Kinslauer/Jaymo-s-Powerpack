@@ -23,7 +23,7 @@ import net.minecraft.world.phys.Vec3;
  * world beyond. Until the far side is ready it stands barely ajar. About forty faces each, and nothing at all with none near.
  */
 public final class WorldDoorsClient {
-	private static final RenderType LIGHT = RenderTypes.entityTranslucentEmissive(Identifier.withDefaultNamespace("textures/misc/white.png"));
+	private static final RenderType LIGHT = RenderTypes.entityTranslucentEmissive(Identifier.fromNamespaceAndPath("jaymosnanites", "textures/misc/white.png"));
 	/** How far open it stands till the far side's ready, and how long it takes to open and to shut (ticks). */
 	private static final float AJAR = 0.22F, OPENS = 8.0F, SHUTS = 8.0F;
 	/** How long one stands ({@code WorldDoors.OPEN}), and a list not heard again within this long is dropped (ticks). */

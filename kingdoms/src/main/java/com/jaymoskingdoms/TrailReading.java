@@ -51,7 +51,7 @@ public final class TrailReading {
 	/** Crouched and still this long (ticks) before the ground gives anything up; then it is read this often. */
 	static final int READ_AFTER = 20, READ_EVERY = 10;
 	/** Per rank: how far the reading reaches (blocks) and how old a print it finds (ticks). */
-	static final double[] READ_RANGE = {18.0, 32.0};
+	public static final double[] READ_RANGE = {18.0, 32.0};
 	static final int[] READ_AGE = {20 * 60 * 3, KEEP_TICKS};
 	/** The most prints shown in one reading. */
 	static final int READ_MOST = 160;
@@ -183,7 +183,7 @@ public final class TrailReading {
 	 * As {@link #read(ServerLevel, ServerPlayer, int)}, but the prints of whatever {@code quarry} picks out (a Ranger's favoured foe)
 	 * are read as far and as old as the best tracker reads, and stand out larger ({@link #QUARRY_SIZE}).
 	 */
-	static void read(ServerLevel level, ServerPlayer player, int rank, java.util.function.@org.jspecify.annotations.Nullable Predicate<net.minecraft.world.entity.Entity> quarry) {
+	public static void read(ServerLevel level, ServerPlayer player, int rank, java.util.function.@org.jspecify.annotations.Nullable Predicate<net.minecraft.world.entity.Entity> quarry) {
 		read(level, player, rank, quarry, false);
 	}
 

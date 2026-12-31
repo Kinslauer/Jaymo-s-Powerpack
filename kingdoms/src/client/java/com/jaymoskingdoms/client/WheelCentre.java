@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.client;
 
-import com.jaymoskingdoms.AnimalHails;
+import com.jaymoskingdoms.world.animals.AnimalHails;
 import com.jaymoskingdoms.Hails;
 import com.jaymoskingdoms.Introductions;
 import com.jaymoskingdoms.Likes;

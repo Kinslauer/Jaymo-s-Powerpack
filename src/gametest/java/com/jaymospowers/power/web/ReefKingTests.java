@@ -1,5 +1,6 @@
 package com.jaymospowers.power.web;
 
+import com.jaymospowers.baubles.WornTotems;
 import com.mojang.authlib.GameProfile;
 import java.util.UUID;
 import net.fabricmc.fabric.api.entity.FakePlayer;
@@ -71,6 +72,14 @@ public final class ReefKingTests {
 			check(helper, shadow.isRemoved(), "beaten, it should be gone, and not lie there");
 			helper.succeed();
 		});
+	}
+
+	/** An illager may be carrying a totem, rolled as it comes into the world: a body for him is settled before that, and has none. */
+	@GameTest
+	public void hisBodyCarriesNoTotem(final GameTestHelper helper) {
+		final Mob body = ReefKing.body(helper.getLevel(), helper.absoluteVec(new Vec3(3.5, 2.0, 3.5)), 0.0F);
+		check(helper, body != null && Boolean.FALSE.equals(body.getAttached(WornTotems.CARRIED)), "no totem, and none to be rolled for");
+		helper.succeed();
 	}
 
 	@GameTest

@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin.heritage;
 
-import com.jaymoskingdoms.MutationGifts;
+import com.jaymoskingdoms.world.hunters.MutationGifts;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
