@@ -102,6 +102,17 @@ public final class Storms {
 
 	static float windAngle = 0.0F, windSpeed = 0.06F;
 
+	/** How hard another world falling on this one pulls the wind its way (0 to 1), and which way that is (radians); on its last day ({@link LastDay}). The client's own too. */
+	static float pull, pullAngle;
+	public static volatile float clientPull;
+	/** How fast the wind comes round to it (radians a tick, at the most). */
+	private static final float TURNS = 0.01F;
+
+	/** How hard another world pulls at the wind, as this side has it (0 to 1). */
+	public static float pull(Level level) {
+		return level.isClientSide() ? clientPull : pull;
+	}
+
 	/** (0.7.18) The server's wind: the way it blows toward (radians, toward (cos, sin) in x, z), and how hard, from none
 	 * (its least) to 1 (its most). Ships' sails ask this. */
 	public static float windAngle() {
@@ -217,6 +228,10 @@ public final class Storms {
 		RandomSource random = level.getRandom();
 		long now = level.getGameTime();
 		windAngle += (random.nextFloat() - 0.5F) * 2.0F * WIND_WANDER;
+		if (pull > 0.0F) {
+			double off = Math.IEEEremainder(pullAngle - windAngle, Math.PI * 2.0);
+			windAngle += (float)Mth.clamp(off, -TURNS, TURNS);
+		}
 		windSpeed = Mth.clamp(windSpeed + (random.nextFloat() - 0.5F) * 0.0004F, WIND_MIN, WIND_MAX);
 		if (now % ROLL_TICKS == 0) {
 			roll(level, random);
@@ -231,7 +246,7 @@ public final class Storms {
 		SERVER.removeIf(s -> s.age >= s.life);
 		Tornadoes.tick(level);
 		if (now % 10 == 0) {
-			StormNet.Sync sync = new StormNet.Sync(windAngle, windSpeed, frontsOnly(level), List.copyOf(SERVER), List.copyOf(Tornadoes.SERVER));
+			StormNet.Sync sync = new StormNet.Sync(windAngle, windSpeed, pull, frontsOnly(level), List.copyOf(SERVER), List.copyOf(Tornadoes.SERVER));
 			for (ServerPlayer player : level.players()) {
 				ServerPlayNetworking.send(player, sync);
 			}
@@ -264,7 +279,7 @@ public final class Storms {
 		}
 		SOLMERE_SERVER.removeIf(s -> s.age >= s.life);
 		if (now % 10 == 0) {
-			StormNet.Sync sync = new StormNet.Sync(windAngle, windSpeed, true, List.copyOf(SOLMERE_SERVER), List.of());
+			StormNet.Sync sync = new StormNet.Sync(windAngle, windSpeed, 0.0F, true, List.copyOf(SOLMERE_SERVER), List.of());
 			for (ServerPlayer player : level.players()) {
 				ServerPlayNetworking.send(player, sync);
 			}

@@ -31,7 +31,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
  * permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED
  * "AS IS", WITHOUT WARRANTY OF ANY KIND. (Full text in {@code ports/globalwind/LICENSE}.)
  *
- * <p>Grounded creatures feel nothing. Anyone airborne drifts downwind from a fresh wind up, less the bulkier they are.
+ * <p>Grounded creatures feel nothing, but for a falling world's gale on its last day ({@link #groundDrift}). Anyone airborne drifts downwind from a fresh wind up, less the bulkier they are.
  * Items roll in a gale (from a lighter wind on ice). Players are moved by their own client ({@code WindFeel}); the server
  * moves mobs and items. The Overworld only; creative players and spectators aren't pushed.
  */
@@ -39,6 +39,8 @@ public final class WindPush {
 	/** The airborne drift: from this wind (Winds' "fresh") it starts, at this one it's full; blocks a tick, per tick, at full. */
 	static final float AIR_FROM = 0.62F, AIR_FULL = 1.5F;
 	public static final double AIR_PUSH = 0.008;
+	/** On your feet under a falling world's gale: blocks a tick, per tick, at its hardest in the open (nearly twice that on a crest), and a crouching body's share. */
+	static final double GROUND_PUSH = 0.022, LOW = 0.35;
 	/** A fallen item rolls from this wind (a gale) on the ground, or this on ice; blocks a tick, per tick, at full. */
 	static final float ITEM_FROM = 1.0F, ICE_FROM = 0.62F;
 	static final double ITEM_PUSH = 0.02;
@@ -140,6 +142,24 @@ public final class WindPush {
 		return Mth.clamp(Math.sqrt(REF_VOLUME / volume), BULK_LEAST, BULK_MOST);
 	}
 
+	/**
+	 * This tick's shove at {@code e} where it stands (blocks a tick, per tick), under a falling world's gale only: hard on a crest, less in the open, next to
+	 * nothing in the lee of a hill, a wood or a wall, and little for whoever crouches into it.
+	 */
+	public static Vec3 groundDrift(Entity e) {
+		Level level = e.level();
+		float pull = level.dimension() == Level.OVERWORLD ? com.jaymoskingdoms.disasters.Storms.pull(level) : 0.0F;
+		if (pull <= 0.0F || sheltered(e, e.getEyeHeight())) {
+			return Vec3.ZERO;
+		}
+		return way(level).scale(shove(pull, Winds.shelter(level, e.getX(), e.getEyeY(), e.getZ())) * bulk(e) * (e.isShiftKeyDown() ? LOW : 1.0));
+	}
+
+	/** How hard a gale pulled this hard (0 to 1) shoves somebody where {@code open} of it reaches them ({@link Winds#shelter}). */
+	static double shove(float pull, float open) {
+		return GROUND_PUSH * pull * open * open * open;
+	}
+
 	/** This tick's airborne drift of {@code e} (blocks a tick, per tick): zero in calm air, under cover or in another dimension. */
 	public static Vec3 airDrift(Entity e) {
 		Level level = e.level();
@@ -162,6 +182,7 @@ public final class WindPush {
 		// a copy: the shelter test reads blocks, which can load a chunk and add its entities to the level's list while it is
 		// walked (a null, then an index out of bounds, stopped the server, 2026-11-19 8:11, 8:15 and 8:25 AM)
 		java.util.List<Entity> all = new java.util.ArrayList<>();
+		boolean gale = com.jaymoskingdoms.disasters.Storms.pull(level) > 0.0F;
 		level.getAllEntities().forEach(all::add);
 		for (Entity e : all) {
 			// (only where entities tick: the rest of the loaded list, at the edge of what's loaded or being generated, doesn't move)
@@ -173,6 +194,8 @@ public final class WindPush {
 				item(item);
 			} else if (e instanceof LivingEntity living && !living.onGround() && living.fallDistance > 0.5F) {
 				push(living, airDrift(living).scale(EVERY));
+			} else if (gale && e instanceof LivingEntity living && living.onGround()) {
+				push(living, groundDrift(living).scale(EVERY));
 			}
 		}
 	}
