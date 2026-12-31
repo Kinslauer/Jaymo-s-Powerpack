@@ -451,7 +451,8 @@ final class TaleWays {
 	static @Nullable Component after(ServerLevel level, ServerPlayer player, Tales.Run run, JsonObject step) {
 		MutableComponent out = Component.empty();
 		String when = Tale.string(step, "when", "");
-		if (!when.isEmpty()) {
+		// (a watch under way has its hour already)
+		if (!when.isEmpty() && Tales.parse(run.scratch.getOrDefault("line", "0"), 0) == 0) {
 			out.append(Component.translatable("tale.jaymoskingdoms.when." + when.replace(':', '_')));
 		}
 		long due = due(run, step);

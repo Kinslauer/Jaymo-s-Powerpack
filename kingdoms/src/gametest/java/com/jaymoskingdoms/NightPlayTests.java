@@ -11,7 +11,9 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.rabbit.Rabbit;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -121,6 +123,21 @@ public final class NightPlayTests {
 		final ServerPlayer you = keeping(helper, LAMP);
 		helper.succeedWhen(() -> {
 			check(helper, helper.getBlockState(LIGHT).is(Lanterns.BURNT_LANTERN), "the lantern has gone out");
+			ends(helper, you, "lost");
+		});
+	}
+
+	/** Somebody of the town stood by it, and another lantern lit near: they leave it be, the other won't do instead, and it's lost all the same. */
+	@GameTest(maxTicks = 600)
+	public void nobodyOfTheTownFeedsTheLamp(final GameTestHelper helper) {
+		helper.setBlock(new BlockPos(1, 0, 6), Blocks.STONE);
+		helper.setBlock(new BlockPos(1, 1, 6), Blocks.LANTERN);
+		final Villager by = helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(5, 1, 5));
+		final ServerPlayer you = keeping(helper, LAMP);
+		helper.succeedWhen(() -> {
+			check(helper, helper.getBlockState(LIGHT).is(Lanterns.BURNT_LANTERN), "the lantern has gone out");
+			check(helper, by.isAlive(), "with somebody stood beside it");
+			by.discard();
 			ends(helper, you, "lost");
 		});
 	}
