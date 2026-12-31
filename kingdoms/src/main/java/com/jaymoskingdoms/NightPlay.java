@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.jaymoskingdoms.barrow.Revenant;
 import com.jaymoskingdoms.barrow.ZombieKnight;
 import com.jaymoskingdoms.monsters.Werewolf;
+import com.jaymoskingdoms.night.werewolves.Lycans;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
