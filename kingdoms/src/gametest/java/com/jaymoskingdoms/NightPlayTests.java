@@ -202,7 +202,8 @@ public final class NightPlayTests {
 			check(helper, seen[1], "the door is opened");
 			check(helper, helper.getLevel().getBlockState(lamp).is(Blocks.LANTERN), "it is lit again");
 			check(helper, !helper.getBlockState(door).getValue(DoorBlock.OPEN), "the door is shut after them");
-			check(helper, helper.getBlockState(other).is(Blocks.LANTERN), "the other burns on");
+			// (either kind: a fallen town close by, as another test's may be, sets it guttering)
+			check(helper, Lanterns.burns(helper.getBlockState(other)), "the other burns on, not %s", helper.getBlockState(other));
 			ends(helper, you, "after");
 		});
 	}
