@@ -161,6 +161,7 @@ public final class BioBuilt {
 	static void register() {
 		BioBud.register();
 		OpalineFlight.register();
+		BioResponses.register();
 		ServerTickEvents.END_SERVER_TICK.register(BioBuilt::tick);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
 			if (taken > 0.0F && source.getEntity() instanceof ServerPlayer player && source.getDirectEntity() == player && entity != player
@@ -267,6 +268,7 @@ public final class BioBuilt {
 	private static void tick(MinecraftServer server) {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			OpalineFlight.tick(player);
+			BioResponses.tick(player);
 			if (!Heritage.is(player, Heritage.Kind.BIOBUILT)) {
 				if (GRABS.containsKey(player.getUUID())) {
 					letGo(player, null);

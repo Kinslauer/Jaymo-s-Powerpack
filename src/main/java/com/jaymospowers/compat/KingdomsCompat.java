@@ -6,6 +6,8 @@ import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -42,6 +44,33 @@ public final class KingdomsCompat {
 				return null;
 			}
 		}
+	}
+
+	private static final class Furnace {
+		static final @Nullable MethodHandle VENT = Fight.find("BioResponses", "vent", MethodType.methodType(boolean.class, ServerPlayer.class, float.class));
+		static final Identifier DRIVE = Identifier.fromNamespaceAndPath("jaymoskingdoms", "bio_furnace_speed");
+	}
+
+	/** Called once at full draw or on an earlier charged release. Only Brassbound trips the automatic release. */
+	public static boolean ventFurnace(ServerPlayer player, float charge) {
+		if (Furnace.VENT == null) {
+			return false;
+		}
+		try {
+			return (boolean) Furnace.VENT.invokeExact(player, charge);
+		} catch (Throwable ignored) {
+			return false;
+		}
+	}
+
+	/** The fight core times clips and computes pushes independently of vanilla's attack attributes. */
+	public static float furnaceBoost(LivingEntity fighter) {
+		if (!LOADED || !(fighter instanceof ServerPlayer)) {
+			return 0;
+		}
+		var speed = fighter.getAttribute(Attributes.ATTACK_SPEED);
+		var boost = speed == null ? null : speed.getModifier(Furnace.DRIVE);
+		return boost == null ? 0 : (float) boost.amount();
 	}
 
 	private static final class Dreadplate {

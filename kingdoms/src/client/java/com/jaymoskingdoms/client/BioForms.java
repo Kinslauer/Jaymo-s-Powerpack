@@ -341,6 +341,7 @@ public final class BioForms {
 	/** Render-state extraction (after {@link HeritageLooks#extract}): a Bio-built player's form, and their wear hidden under it. */
 	public static void extract(LivingEntity entity, LivingEntityRenderState state) {
 		OpalineWings.extract(entity, state);
+		SeamedPlates.extract(entity, state);
 		if (!(entity instanceof Player)) {
 			// (0.7.363) a Bio-built player's corpse: MCA's villager look of them, wearing the tags they died with (Kitchen
 			// puts them on it while it's taken), keeps the form and palette they died in
@@ -632,6 +633,9 @@ public final class BioForms {
 		boolean bodyCovered, @Nullable HumanoidRenderState state) {
 		if (palette == BioBuilt.HEARTHWOVEN && form == 2) {
 			return;
+		}
+		if (palette == 0 && !bodyCovered && state != null) {
+			SeamedPlates.draw(poseStack, collector, light, model, state);
 		}
 		if (palette == BioBuilt.OPALINE && form == 2 && !bodyCovered && model.body.visible) {
 			OpalineWings.draw(poseStack, collector, light, model.body, state);

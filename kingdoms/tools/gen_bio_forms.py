@@ -1024,6 +1024,28 @@ WING_PARTS = {
 }
 
 
+def seamed_plates():
+    """Overlapping bands of spotted chitin. The amber central ridge marks fresh growth."""
+    sheet = Image.new("RGBA", (64, 32))
+    p = PALETTES["seamed"]
+    for u, w, h, d in ((0, 8, 3, 2), (20, 5, 4, 5), (40, 6, 3, 6)):
+        for face, (x, y, fw, fh) in box_faces(u, 0, w, h, d).items():
+            for j in range(fh):
+                for i in range(fw):
+                    edge = min(i, fw - 1 - i)
+                    key = "dark" if edge == 0 else "mid"
+                    if j == 0 or face == "top":
+                        key = "light"
+                    elif j == fh - 1 or face == "bottom":
+                        key = "black"
+                    elif edge == (fw - 1) // 2 and face in ("front", "left", "right"):
+                        key = "node" if j == 1 else "accent_dark"
+                    elif (i + 2 * j) % 3 == 0:
+                        key = "spot"
+                    sheet.putpixel((x + i, y + j), hexc(p[key]))
+    return sheet
+
+
 def opaline_wings():
     sheet = Image.new("RGBA", (64, 64))
     for kind, boxes in WING_PARTS.items():
@@ -1077,6 +1099,7 @@ def fx(v):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
+    seamed_plates().save(os.path.join(OUT, "seamed_plates.png"))
     opaline_wings().save(os.path.join(OUT, "opaline_wings.png"))
     tables = []
     for pname in ("seamed", *RAMPS):
