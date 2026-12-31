@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-31 04:33
+updated: 2026-12-31 04:50
 ---
 # Open PRs
 
-16 open, as of 2026-12-31 04:33. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+14 open, as of 2026-12-31 04:50. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4519](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4519) Hermits, stargazers, star-readers and observatories know something of the falling worlds (draft)
@@ -46,11 +46,6 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
-## [#4564](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4564) The sea climbs higher every day under a falling world, and draws back before each wave
-- **Branch:** `claude/pangaea-sea` · **Updated:** 2026-12-31 (today)
-- **Checks:** ⏳ 1 of 9 running
-- **Agent:** no agent note
-
 ## [#4565](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4565) Reference notes: Gemini's five reference jars (draft)
 - **Branch:** `claude/gemini-mods-picklist` · **Updated:** 2026-12-31 (today)
 - **Checks:** ✅ 9 passed
@@ -58,12 +53,7 @@ Andy merges only on "merge", one at a time.
 
 ## [#4566](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4566) Something wakes in a crypt, and a ship goes down
 - **Branch:** `claude/reef-crypt-ship` · **Updated:** 2026-12-31 (today)
-- **Checks:** ⏳ 1 of 9 running
-- **Agent:** no agent note
-
-## [#4567](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4567) The moon loses its place while a world is falling
-- **Branch:** `claude/pangaea-moons` · **Updated:** 2026-12-31 (today)
-- **Checks:** ⏳ 1 of 9 running
+- **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
 ## [#4568](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4568) Give all five Bio-built lines distinct forms and signature abilities (draft)
@@ -73,35 +63,20 @@ Andy merges only on "merge", one at a time.
 
 ## [#4569](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4569) Kingdoms: arm a town's prisoners, or wake the deep, under the Reef King's sky
 - **Branch:** `claude/reef-jail-deep` · **Updated:** 2026-12-31 (today)
-- **Checks:** ⏳ 2 of 9 running
+- **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
 ## [#4570](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4570) The black gets into the Nether, and the Master of the Abyss offers a truce
 - **Branch:** `claude/reef-nether-truce` · **Updated:** 2026-12-31 (today)
-- **Checks:** ⏳ 2 of 9 running
+- **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
 ## [#4571](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4571) Rework Big Suit, symbiote wings/blob models, and ZFighter hair collisions
 - **Branch:** `symbiote-models-and-hair-collision` · **Updated:** 2026-12-31 (today)
-- **Checks:** ⏳ 5 of 7 running
+- **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
-## [#4568](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4568) Give all five Bio-built lines distinct forms and signature abilities (draft)
-- **Branch:** `codex/biobuilt-vault-upgrade` · **Updated:** 2026-12-31 (today)
-- **Checks:** ❌ failing: Change notes, libs jars, item models
-- **Agent:** no agent note
+## Work with no PR
 
-## [#4569](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4569) Kingdoms: arm a town's prisoners, or wake the deep, under the Reef King's sky
-- **Branch:** `claude/reef-jail-deep` · **Updated:** 2026-12-31 (today)
-- **Checks:** ⏳ 4 of 9 running
-- **Agent:** no agent note
-
-## [#4570](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4570) The black gets into the Nether, and the Master of the Abyss offers a truce
-- **Branch:** `claude/reef-nether-truce` · **Updated:** 2026-12-31 (today)
-- **Checks:** ⏳ 4 of 9 running
-- **Agent:** no agent note
-
-## [#4571](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4571) Rework Big Suit, symbiote wings/blob models, and ZFighter hair collisions
-- **Branch:** `symbiote-models-and-hair-collision` · **Updated:** 2026-12-31 (today)
-- **Checks:** ⏳ 7 of 7 running
-- **Agent:** no agent note
+- `claude/spared-look`, **no PR**, 14 commits, last 33 h ago by Claude: scratch: what keeps the stand-in safe
+- `claude/past-days-look`, **no PR**, 6 commits, last 36 h ago by Claude: Look probe: what the workers are at (never merge)
