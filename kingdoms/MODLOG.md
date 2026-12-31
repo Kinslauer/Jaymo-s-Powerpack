@@ -32739,3 +32739,8 @@ Andy's Pangaea picks, 2026-12-31. All of it on the Overworld, on a falling world
 - When the sky breaks open in daylight, vampires still out in it burn. They burn in a hole rung in it too.
 - For operators: `/blackshell start`, `/blackshell shut 100`, then walk up to one of the castle's guards.
 - Built, with game tests; not played.
+
+## 0.27.99 (2026-12-31): The Solmeri's gold can be lent (#4561)
+
+- While the Reef's star is in somebody who isn't of the blood, they have the gold to the shoulder and its flight. When it leaves, what they had before is back as it was.
+- Built; not played.
