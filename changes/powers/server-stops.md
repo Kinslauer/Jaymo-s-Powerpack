@@ -10,6 +10,7 @@
   `BestDay.ready`, `BestDay.drift`.
 - **Building shapes**: the server no longer waits for the shape world generation is reading when it asks for another (a village
   choosing its houses stopped it for 12 s, explorer maps for 30 s over one run). `TemplatesApartMixin`.
+- **The wind valley's wind** waits for your land to be made before it asks where you are (it held the server for 12 s). `EdenWind`.
 - **Unloaded Activity** and **Stormie Spiders** no longer wait for land still being made at the edge of what's loaded.
 - **The stall watch sees every stop.** It timed only the tick, so a stop between ticks (a console or RCON command, chunk work) was
   never logged: two of over three minutes went unseen in the crew's first full run. It now watches the server's whole loop, says
