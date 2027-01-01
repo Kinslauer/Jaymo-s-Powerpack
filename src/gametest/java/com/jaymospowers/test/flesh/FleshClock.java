@@ -16,10 +16,11 @@ public final class FleshClock {
 
 	/** On the drawing thread. */
 	static void start() {
-		final var real = Util.timeSource();
 		nanos = Util.getNanos();
+		// (not Util.timeSource(): that asks whichever source is set, so this one)
+		final long ahead = nanos - System.nanoTime();
 		drawing = Thread.currentThread();
-		Util.setTimeSource(() -> Thread.currentThread() == drawing ? nanos : real.getAsLong());
+		Util.setTimeSource(() -> Thread.currentThread() == drawing ? nanos : System.nanoTime() + ahead);
 	}
 
 	public static void step() {

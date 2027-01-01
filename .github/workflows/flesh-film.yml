@@ -119,6 +119,8 @@ jobs:
             cp mods/jaymos-kitchen-*.jar mods/balm-*.jar mods/cooking-for-blockheads-*.jar mods/geckolib-*.jar mods/player-animation-library-*.jar play/
           else
             cp mods/*.jar play/
+            # (TaCZ calls OpenGL itself, which ends the game under the software Vulkan here; no case has a gun)
+            rm -f play/tacz-*.jar
           fi
           ls play
           python3 - "${{ matrix.ids }}" <<'P'
