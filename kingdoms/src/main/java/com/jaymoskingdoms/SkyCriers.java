@@ -31,7 +31,7 @@ final class SkyCriers {
 	/** The same one speaks up once in this long; the neighbour answers after so long; and the telescope is put away after so long (ticks). */
 	private static final long AGAIN = 3600L;
 	private static final int ANSWERS = 60, PUT_AWAY = 200;
-	private static final float CHANCE = 0.25F;
+	private static final float CHANCE = 0.25F, BELIEVED = 0.5F;
 	static final int LINES = 3;
 	private static final String K = "speech.jaymoskingdoms.sky_crier.";
 
@@ -73,7 +73,7 @@ final class SkyCriers {
 		}
 		long now = level.getGameTime();
 		for (ServerPlayer player : level.players()) {
-			if (player.isSpectator() || level.getRandom().nextFloat() >= CHANCE) {
+			if (player.isSpectator() || level.getRandom().nextFloat() >= (SkyBelief.believed(server) ? BELIEVED : CHANCE)) {
 				continue;
 			}
 			for (Villager v : level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(HEARD),
@@ -97,12 +97,14 @@ final class SkyCriers {
 		Speech.say(level, gazer, words, Speech.WHITE, SPEECH);
 		Villager neighbour = level.getEntitiesOfClass(Villager.class, gazer.getBoundingBox().inflate(NEIGHBOUR),
 			v -> v != gazer && FirstSkyScene.townsperson(v) && Approaches.free(v)).stream().min(java.util.Comparator.comparingDouble(v -> v.distanceToSqr(gazer))).orElse(null);
+		// (nobody laughs once one has been over us)
+		String answer = !how.equals("near") && SkyBelief.believed(level.getServer()) ? ".believed." : ".answer.";
 		if (neighbour != null) {
 			neighbour.getLookControl().setLookAt(gazer, 30.0F, 30.0F);
 			ErrandScenes.later(level, ANSWERS, () -> {
 				if (neighbour.isAlive() && !neighbour.isRemoved() && !neighbour.isSleeping()) {
 					neighbour.getLookControl().setLookAt(gazer, 30.0F, 30.0F);
-					Speech.say(level, neighbour, Component.translatable(K + how + ".answer." + neighbour.getRandom().nextInt(LINES)), Speech.WHITE, SPEECH);
+					Speech.say(level, neighbour, Component.translatable(K + how + answer + neighbour.getRandom().nextInt(LINES), SkyWord.name(fall.target())), Speech.WHITE, SPEECH);
 				}
 			});
 		}

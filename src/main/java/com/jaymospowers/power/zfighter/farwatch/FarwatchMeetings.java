@@ -242,6 +242,11 @@ public final class FarwatchMeetings {
 		return fall.world() == world || fall.world() == Incursion.NONE ? fall : new Fall(List.of(), 0, false, world);
 	}
 
+	/** Whether any of them has come for the one falling on {@code world}. */
+	public static boolean came(MinecraftServer server, int world) {
+		return !at(server, world).there().isEmpty();
+	}
+
 	/** Whether they're at another than the one falling on {@code world}. */
 	private static boolean elsewhere(MinecraftServer server, int world) {
 		Fall fall = at(server);

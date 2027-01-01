@@ -53,7 +53,8 @@ public final class ReefKingTests {
 		});
 	}
 
-	@GameTest(maxTicks = 200)
+	/** By itself: it fights whatever is near, and so might the other tests' people it. */
+	@GameTest(environment = "jaymospowers-test:reef_shadow", maxTicks = 200)
 	public void aShadowOfHimIsAThirdOfHim(final GameTestHelper helper) {
 		final ServerLevel level = helper.getLevel();
 		for (int x = 0; x < 8; x++) {
@@ -65,7 +66,8 @@ public final class ReefKingTests {
 		check(helper, shadow != null && ReefKing.is(shadow) && ShellShadow.is(shadow), "it should rise");
 		check(helper, Math.abs(shadow.getMaxHealth() - ReefKing.HEALTH / 3.0) < 2.0, "with a third of his health: %s", shadow.getMaxHealth());
 		helper.runAfterDelay(45, () -> {
-			check(helper, shadow.isAlive() && !shadow.hasEffect(MobEffects.RESISTANCE), "and no plate");
+			check(helper, shadow.isAlive(), "it should still be up: %s, hurt by %s", shadow.getHealth(), shadow.getLastDamageSource());
+			check(helper, !shadow.hasEffect(MobEffects.RESISTANCE), "and no plate: %s at %s health", shadow.getEffect(MobEffects.RESISTANCE), shadow.getHealth());
 			shadow.hurtServer(level, level.damageSources().generic(), 10000.0F);
 		});
 		helper.runAfterDelay(55, () -> {

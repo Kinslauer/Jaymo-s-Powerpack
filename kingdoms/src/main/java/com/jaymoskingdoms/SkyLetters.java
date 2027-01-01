@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.astronomy.FallPages;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.serialization.Codec;
@@ -36,7 +37,7 @@ import org.jspecify.annotations.Nullable;
  * old charts have it. Nobody's wrong about one that's there. The ones nobody sees in time catch them out as well, and they say so.</li>
  * <li><b>The Farwatch's post</b> writes of the worlds too far off to see from home, to whoever has been to them ({@link #post}).</li>
  * </ul>
- * A hermit you've met writes to you by name; before that it's one you've never heard of.
+ * Tell a hermit what you saw on one ({@link #told}), and the letters say who's on it as well. A hermit you've met writes to you by name; before that it's one you've never heard of.
  */
 public final class SkyLetters {
 	/** How often it's thought about (ticks). */
@@ -81,11 +82,41 @@ public final class SkyLetters {
 	/** On a player: the last hermit they met. */
 	static final AttachmentType<Friend> FRIEND = AttachmentRegistry.create(JaymosKingdoms.id("sky_hermit_met"), b -> b.persistent(Friend.CODEC).copyOnDeath());
 
+	/** On a player: the kinds of falling world they've told a hermit of, a bit each ({@link #told}). */
+	static final AttachmentType<Integer> TOLD = AttachmentRegistry.create(JaymosKingdoms.id("sky_hermits_told"), b -> b.persistent(Codec.INT).copyOnDeath());
+	/** How many kinds of falling world there are (Powers' {@code Incursion.Kind}). */
+	static final int KINDS = 4;
+
 	private SkyLetters() {
 	}
 
+	// ---- what you saw up there -------------------------------------------------------------------------------------------
+
+	/** The kinds of falling world {@code player} knows the people of: they've stood on it, or had it in a telescope ({@link FallPages}). */
+	private static int seen(ServerPlayer player) {
+		int seen = SkyWord.walked(player);
+		for (FallPages.Page page : FallPages.of(player)) {
+			seen |= page.kind() >= 0 && page.kind() < KINDS ? 1 << page.kind() : 0;
+		}
+		return seen;
+	}
+
+	/** A kind {@code player} has seen and told no hermit of, that of {@code fall} first; -1 with none. */
+	static int untold(ServerPlayer player, SkyWord.@Nullable Fall fall) {
+		int left = seen(player) & ~player.getAttachedOrElse(TOLD, 0);
+		return left == 0 ? -1 : fall != null && fall.kind() >= 0 && (left & 1 << fall.kind()) != 0 ? fall.kind() : Integer.numberOfTrailingZeros(left);
+	}
+
+	/** {@code player} tells {@code hermit} all they saw up there: from now on the letters say who's on it ({@link #write}). */
+	static void told(ServerPlayer player, LivingEntity hermit) {
+		player.setAttached(TOLD, player.getAttachedOrElse(TOLD, 0) | seen(player));
+		if (!player.hasAttached(FRIEND)) {
+			met(player, hermit);
+		}
+	}
+
 	static void register() {
-		JaymosKingdoms.LOGGER.debug("sky letters attachments: {} {} {}", KEPT, WRITTEN, FRIEND);
+		JaymosKingdoms.LOGGER.debug("sky letters attachments: {} {} {} {}", KEPT, WRITTEN, FRIEND, TOLD);
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % EVERY == 0 && !server.getPlayerList().getPlayers().isEmpty() && SkyWord.ready()) {
 				tick(server);
@@ -195,9 +226,21 @@ public final class SkyLetters {
 		} else {
 			lines.add(fall.home() ? line(fall.stage() > 1 || fall.left() < 5 * SkyWord.DAY / 2 ? "late.home" : "shows.home", random)
 				: Component.translatable(K + (fall.stage() > 1 || fall.left() < 5 * SkyWord.DAY / 2 ? "late.world." : "shows.world.") + random.nextInt(LINES), SkyWord.name(fall.target())));
+			if (player.getAttachedOrElse(TOLD, 0) != 0 && fall.kind() >= 0 && fall.kind() < KINDS) {
+				// (nobody at home had ever thought to look for people on one, before somebody told them)
+				lines.add(line("who." + fall.kind(), random));
+			}
 			lines.add(line(fall.home() ? "guide.home" : "guide.world", random));
 		}
 		send(player, Component.translatable(K + "from." + where, name), lines);
+	}
+
+	/** {@code player}'s friend among the hermits is dead by the great gun: one of the others writes, and nobody they know is left to. */
+	static void lost(ServerPlayer player, String name) {
+		player.removeAttached(FRIEND);
+		RandomSource random = player.getRandom();
+		String where = WHERE.get(random.nextInt(WHERE.size()));
+		send(player, Component.translatable(K + "from." + where, Component.translatable(K + "name." + random.nextInt(NAMES))), List.of(Component.translatable(K + "lost." + random.nextInt(LINES), name)));
 	}
 
 	/** On a player: the last worry they were sent was a stargazer's, so it's a stargazer who's sorry. */

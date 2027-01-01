@@ -2039,6 +2039,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		HermitCaller.register();
 		HermitFire.register();
 		SkyCriers.register();
+		SkyBelief.register();
+		PatrolLetters.register();
+		HermitGunner.register();
 		SkyWatchCommand.register();
 		// (Solar day 8) the almanac's tides and the Tideborn elders' tide tables
 		TideTables.register();
