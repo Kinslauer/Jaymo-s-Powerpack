@@ -1738,3 +1738,8 @@ Start with a complete beach town. All picks accepted except compulsory druid tea
 - **Settled with it:** a patron killed in its duel stays dead for good ("The two fires and the last oath"), as the game already does.
 - **Not part of this:** "The night of the lanterns" came after the list and still waits for Andy.
 - **Applies to:** Lore.md only. No code changed.
+
+### 2027-01-01 Darktide water katana and the whaler's harpoon
+- Andy approved the curved katana shape and asked for a blade made of water with a flowing texture and inky splashes instead of sparks.
+- The red-gripped weapon in the drowned shot is the Kingdoms whaler's harpoon (`jaymoskingdoms:harpoon`). Andy asked for it to be redesigned too.
+- See [[codex-tide-weapons]] for the implementation and play checks.
