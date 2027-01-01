@@ -203,6 +203,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		com.jaymoskingdoms.client.monsters.CorpseEatersClient.register();
 		com.jaymoskingdoms.client.monsters.BurrowImpsClient.register();
 		com.jaymoskingdoms.client.monsters.FrostGiantsClient.register();
+		com.jaymoskingdoms.client.seas.BosunAnchorRenderer.register();
 		com.jaymoskingdoms.client.soulslike.SoulsClient.register();
 		// Bosses of Mass Destruction (LGPL-3.0, miyo6032)
 		com.jaymoskingdoms.client.bomd.BomdClient.register();
