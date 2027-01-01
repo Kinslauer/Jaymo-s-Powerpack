@@ -1426,3 +1426,70 @@ def star(c):
         c.op("gamemode creative @s")
         c.op("effect clear @s")
         c.op("clear @s")
+
+
+@scene("knife-from-the-crowd", prs=[3652],
+       needs="An assassin sent for you comes as a plain stranger, stabs with a word in your ear, and the people who saw it scream and run; dead, he leaves his purse and a sealed contract")
+@in_survival
+def knife(c):
+    # (somebody has to have sent him: in a land with no realm at all nobody comes)
+    if not re.search(r"\) at -?\d+", c.op("kingdom list")):
+        c.stage(); founded(c, "tower")
+    c.stage(size=34)
+    x, y, z = c.centre
+    alone(c)
+    c.op("clear @s")
+    c.op("wounds heal @s")
+    for i in (-4, -1, 2, 5):
+        c.op(f"summon minecraft:villager {x + i} {y + 1} {z + 7} {{Tags:[crew_folk]}}")
+    c.op("effect give @s minecraft:resistance 120 1 true")
+    c.op("gamemode survival @s")
+    c.key("key.forward", 200)
+    words = []
+    stranger = lambda: [v for v in c.near("villager", 48) if v["name"] in ("Stranger", "Assassin")]
+    off = lambda: [gap(p, (x, y, z)) for p in where(c, "tag=crew_folk")]
+    try:
+        c.op("kingdom assassin")
+        if not c.check("a stranger comes walking, dressed like anyone", c.until(stranger, 20, .4), c.near("villager", 48)[:4]):
+            return
+        c.op("tag @e[name=Stranger,distance=..48] add crew_blade")
+        before, folk = hp(c), off()
+
+        def comes(c):
+            def struck():
+                s = stranger()
+                if s:
+                    c.look_at(s[0])
+                return hp(c) < before - .5
+            c.until(struck, 24, .3)
+            for _ in range(8):
+                words.append(held(BUBBLES, "LAST_HEARD")); time.sleep(.3)
+        c.hud(True)
+        c.film("a stranger with empty hands walks up through the people; at arm's length he is all at once in black leathers with a blade out, a word over his head, and stabs. "
+               "The people behind scream and run. Broken: he only stands there, or it is all lines in the chat", 27, comes)
+        c.check("the knife goes in", hp(c) < before - .5, f"health {before} to {hp(c)}")
+        c.check("the blade is poisoned", "poison" in c.op("data get entity @s active_effects"))
+        c.check("his cloak is off", any(v["name"] == "Assassin" for v in stranger()), [v["name"] for v in stranger()])
+        c.check("he says a word to his mark", any(w in " ".join(words) for w in ("assassin.jaymoskingdoms.hiss", "Nothing personal", "Someone wants you dead", "good coin")), words[-1][:300] if words else "")
+        ran = off()
+        c.check("those who saw it run from it", ran and folk and max(ran) > max(folk) + 3, f"{[round(v) for v in folk]} to {[round(v) for v in ran]} blocks away")
+        contract = lambda: many(c, 'type=minecraft:item,nbt={Item:{id:"minecraft:paper"}}')
+
+        def dies(c):
+            def blow():
+                s = stranger()
+                if s:
+                    c.look_at(s[0])
+                c.op("damage @e[tag=crew_blade,limit=1] 60 minecraft:player_attack by @s")
+                return contract()
+            c.until(blow, 8, .5)
+            time.sleep(2)
+        c.film("struck down, he gasps his last over his head, and a paper with a red name and some coins lie where he fell", 8, dies)
+        c.check("the sealed contract lies by him", contract(), where(c, "type=minecraft:item"))
+    finally:
+        c.op("kill @e[tag=crew_blade]")
+        c.op("kill @e[tag=crew_folk]")
+        c.op("kill @e[type=minecraft:item,distance=..60]")
+        c.op("effect clear @s")
+        c.op("wounds heal @s")
+        c.op("gamemode creative @s")
