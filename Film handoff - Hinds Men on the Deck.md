@@ -7,6 +7,8 @@ updated: 2027-01-01
 
 A Darktide cutscene. The drawn version is finished and Andy has it ("Looks great thanks", 2027-01-01). This is the same scene, ready to film in the real game.
 
+**Where the films are (2027-01-01):** the drawn film (`Hinds Men - drawn.mp4`, 2:21.8) and both real cuts are on Andy's PC in `Videos\Clips\Modpack Cinema`, not in the vault. Drawn and real play side by side, shot by shot, at https://claude.ai/artifact/6wKqAmRKkAiZUC7WAa12Xq (private to Andy), where Andy marks what to fix in the game and what to refilm.
+
 **Andy's ask (2027-01-01, 7:31 AM):** "put the rest on the vault so the session that can see the deck can grab it".
 
 **Never run.** No order, camera or key press here has been near the game. `place.py` and `take-hind.sh` were only tried against a stand-in folder.
