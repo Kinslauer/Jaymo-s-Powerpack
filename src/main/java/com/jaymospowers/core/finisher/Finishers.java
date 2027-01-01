@@ -766,8 +766,7 @@ public final class Finishers {
 	 * stealth kill, a knockout or a questioning keeps its own time: they aren't done in a fight.
 	 */
 	public static float pace(Kind kind, boolean last) {
-		float pace = kind.stealth() || kind.questioning() ? 1.0F : pace(kind.length, last);
-		return kind.together() ? Math.min(pace, Together.FASTEST) : pace;
+		return kind.stealth() || kind.questioning() ? 1.0F : pace(kind.length, last);
 	}
 
 	/** The same for any move {@code length} ticks long (the symbiote's own). */
@@ -1420,6 +1419,10 @@ public final class Finishers {
 			walked(player, body);
 			if (!there && standable(level, player, spot)) {
 				player.teleportTo(level, spot.x, spot.y, spot.z, java.util.Set.of(), player.getYRot(), player.getXRot(), false);
+			}
+			if (standingBroken(body) && finishable(player, body) && Together.begin(level, player, body, !w.kind().knockout())) {
+				// (a friend came in on them meanwhile)
+				continue;
 			}
 			face(player, aimedAt(body, w.kind()));
 			play(level, player, body, w.kind());

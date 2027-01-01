@@ -49,8 +49,6 @@ public final class Together {
 	/** A hold this old is forgotten (ticks), how far into a friend's own finisher is still in time, and how near the second must be (blocks). */
 	static final int STALE = 40, LATE = 12;
 	static final double NEAR = 4.5, LOST = 10.0;
-	/** Never played faster than this, others about or not: two people have to be read. */
-	static final float FASTEST = 2.0F;
 
 	/** Client to server: the kill's ({@code lethal}) or the spare's click is held on {@code target}, or has been let go. */
 	public record Holding(int target, boolean lethal, boolean on) implements CustomPacketPayload {
@@ -87,6 +85,10 @@ public final class Together {
 	/** {@code player} holds the click, or lets it go: into a friend's finisher, if one has only just begun. */
 	static void holds(ServerPlayer player, Holding holding) {
 		if (!holding.on()) {
+			// (held till it filled, on one a friend is walking up to or taking the legs from: still good when they get to it)
+			if (player.level().getEntity(holding.target()) instanceof LivingEntity body && Finishers.targeted(body)) {
+				return;
+			}
 			HOLDS.remove(player.getUUID());
 			return;
 		}
@@ -133,7 +135,7 @@ public final class Together {
 	 * and nothing has happened, if nobody's holding with them or there's no room.
 	 */
 	static boolean begin(ServerLevel level, ServerPlayer player, LivingEntity body, boolean lethal) {
-		if (HOLDS.size() < 2 || !can(player, body, lethal)) {
+		if (HOLDS.isEmpty() || !can(player, body, lethal)) {
 			return false;
 		}
 		Hold mine = HOLDS.get(player.getUUID());

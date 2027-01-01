@@ -77,8 +77,9 @@ public final class TogetherFinishersTests {
 		Mob husk = body(helper, EntityTypes.HUSK, 3.5, 1.0, 3.6);
 		Opening.offer(husk, true);
 		WebFinishersTests.press(first, husk, true);
-		// (bare hands take their legs first, or go straight in with the knee: either way the friend's in time)
+		// (bare hands take their legs first, or walk in with the knee: either way the friend's in time, held till it filled and let go)
 		hold(second, husk, true);
+		helper.runAfterDelay(5, () -> Together.holds(second, new Together.Holding(husk.getId(), true, false)));
 		boolean[] both = {false};
 		helper.onEachTick(() -> both[0] |= Finishers.of(first) != null && Finishers.of(first).type() == Kind.T_HAND_HEEL && Finishers.busy(second));
 		helper.succeedWhen(() -> {

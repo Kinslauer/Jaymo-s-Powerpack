@@ -11,6 +11,7 @@ import com.jaymospowers.core.gifted.Gifted;
 import com.jaymospowers.core.wounds.MobExecutions;
 import com.jaymospowers.power.web.SuitFinishersTests;
 import com.jaymospowers.power.web.WebPower;
+import com.jaymospowers.power.web.WebSymbioteBlob;
 import com.jaymospowers.power.web.WebSymbioteStrain;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -26,6 +27,11 @@ public final class MobFinishersTests {
 		mob.setNoAi(false);
 		mob.setTarget(player);
 		return mob;
+	}
+
+	/** And nothing that had them is left about, to go for the other tests' people. */
+	private static void clear(GameTestHelper helper, ServerPlayer player) {
+		helper.getLevel().getEntitiesOfClass(WebSymbioteBlob.class, player.getBoundingBox().inflate(48.0)).forEach(e -> e.discard());
 	}
 
 	/** It's kept from hitting you otherwise, and on you. */
@@ -60,6 +66,7 @@ public final class MobFinishersTests {
 			// (or left for dead: a mob's killing is rolled on as any death of yours is)
 			check(helper, player.isDeadOrDying() || com.jaymospowers.core.wounds.Mortality.waking(player), "and that's the end of you");
 			check(helper, Finishers.of(mob) == null && Stage.of(mob) == null && !MobExecutions.busy(mob), "it plays out and lets go");
+			clear(helper, player);
 			leave(helper, mob, player);
 		});
 	}
@@ -85,6 +92,7 @@ public final class MobFinishersTests {
 			check(helper, had[0] && !had[1], "they do, and nobody else does: %s, %s", had[0], had[1]);
 			check(helper, player.isDeadOrDying() || com.jaymospowers.core.wounds.Mortality.waking(player), "and that's the end of you");
 			check(helper, Finishers.of(mob) == null && Stage.of(mob) == null, "it plays out");
+			clear(helper, player);
 			leave(helper, mob, plain, player);
 		});
 	}
@@ -111,6 +119,7 @@ public final class MobFinishersTests {
 			check(helper, had[0] && Finishers.of(mob) == null && Stage.of(mob) == null, "it had you, and you got out");
 			check(helper, player.isAlive() && !ExecutionLock.locked(player), "alive, and free");
 			check(helper, player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) > 0.0, "and can walk");
+			clear(helper, player);
 			leave(helper, mob, player);
 		});
 	}
