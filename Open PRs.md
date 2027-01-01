@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-31 21:17
+updated: 2026-12-31 21:21
 ---
 # Open PRs
 
-8 open, as of 2026-12-31 21:17. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+8 open, as of 2026-12-31 21:21. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4602](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4602) Give Xanu wind-swept hair and jointed continuous wings for Xanu and Arsenal (draft)
@@ -29,7 +29,7 @@ Andy merges only on "merge", one at a time.
 ## [#4608](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4608) Web foes to the ground: a web on a downed, tripped or limp foe straps it there (draft)
 - **Branch:** `feat/web-foes-to-ground` · **Updated:** 2027-01-01 (today)
 - **Checks:** ✅ 10 passed
-- **Agent:** no agent note
+- **Agent:** [[web-slinger-film-handoff]]
 
 ## [#4609](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4609) Symbiote bodies in white, red and black, and a Red body that writhes (draft)
 - **Branch:** `revamp/symbiote-bodies` · **Updated:** 2027-01-01 (today)
