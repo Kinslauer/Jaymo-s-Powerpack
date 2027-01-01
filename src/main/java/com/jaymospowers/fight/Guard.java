@@ -5,6 +5,7 @@ import com.jaymospowers.core.Dismember;
 import com.jaymospowers.fight.anim.BodyClips;
 import com.jaymospowers.fight.anim.BodyRig;
 import com.jaymospowers.fight.anim.BodyRig.Grip;
+import com.jaymospowers.power.web.KitchenCompat;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.Map;
@@ -393,6 +394,7 @@ public final class Guard {
 			}
 			double push = Math.max(BASH_FLOOR, basePush * (1.0 - target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)));
 			target.push(ahead.x * push, 0.12, ahead.z * push);
+			KitchenCompat.offBalance(target, ahead.x * push, 0.12, ahead.z * push, 0.6, 0.0F, 0);
 			target.syncVelocity = true;
 			target.needsSync = true;
 			met = true;

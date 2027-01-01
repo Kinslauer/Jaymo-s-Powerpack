@@ -83,6 +83,15 @@ final class Stagger {
 			// (one roll for the whole fall: they reel where they stand)
 			if (FightModules.STAGGER) {
 				DarktideStatus.stun(body, Posture.BREAK_TICKS);
+				reel(body, attacker);
+			}
+			return;
+		}
+		if (!heavy && body instanceof Mob mob && BodyPlan.of(mob) == BodyPlan.HUMANOID) {
+			// (a broken posture staggers a person; a heavy blow is what puts them down)
+			if (FightModules.STAGGER) {
+				DarktideStatus.stun(body, Posture.BREAK_TICKS);
+				reel(body, attacker);
 			}
 			return;
 		}
@@ -91,6 +100,15 @@ final class Stagger {
 		} else if (FightModules.STAGGER && !Tripped.lay(body, Posture.BREAK_TICKS)) {
 			DarktideStatus.stun(body, Posture.BREAK_TICKS);
 		}
+	}
+
+	/** How hard a broken guard throws {@code body} back onto its heels (blocks a tick): only seen, it isn't moved. */
+	private static final double REEL_SHOVE = 0.3;
+
+	/** {@code body} is seen to stagger away from {@code attacker}, fighting for its feet till its guard is back. */
+	private static void reel(LivingEntity body, LivingEntity attacker) {
+		Vec3 back = body.position().subtract(attacker.position()).multiply(1, 0, 1).normalize().scale(REEL_SHOVE);
+		KitchenCompat.offBalance(body, back.x, 0.0, back.z, 0.6, 1.0F, Posture.BREAK_TICKS);
 	}
 
 	// Keep the former heavy blow scale for a decisive Might advantage.

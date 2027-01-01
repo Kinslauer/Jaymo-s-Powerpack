@@ -141,6 +141,7 @@ public final class Shove {
 			int caught = Bash.attack(target);
 			Bash.breakGuard(level, target, GUARD_BREAK);
 			if (pommel) {
+				Bash.staggersOnly(target);
 				target.hurtServer(level, Bash.source(user), POMMEL_DAMAGE);
 			}
 			if (!target.isAlive()) {
@@ -149,11 +150,13 @@ public final class Shove {
 			Vec3 flat = new Vec3(target.getX() - user.getX(), 0.0, target.getZ() - user.getZ());
 			Vec3 away = flat.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, user.getYRot()) : flat.normalize();
 			double force = pommel ? POMMEL_SHOVE : push ? PUSH_SHOVE : SHOULDER_SHOVE;
-			if (!Bash.interrupt(user, target, caught, false)) {
+			boolean interrupted = Bash.interrupt(user, target, caught, false);
+			if (!interrupted) {
 				// not attacking: only checked a moment
 				DarktideStatus.stun(target, CHECK);
 			}
 			target.push(away.x * force, LIFT, away.z * force);
+			Bash.offBalance(target, away, force, LIFT, interrupted ? Bash.INTERRUPT_STUN : 0);
 			WallBang.knocked(target, user);
 			target.needsSync = true;
 			if (user instanceof Player player) {

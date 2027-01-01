@@ -2,6 +2,7 @@ package com.jaymospowers.power.web;
 
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
 
@@ -1371,6 +1372,38 @@ public final class KitchenCompat {
 		}
 		try {
 			return Boolean.TRUE.equals(mobKnockedBack.invoke(null, mob, vx, vy, vz));
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return false;
+		}
+	}
+
+	private static java.lang.reflect.@Nullable Method balanceShove;
+	private static boolean balanceLooked;
+
+	/**
+	 * {@code body} was just shoved this fast (blocks a tick): built like a person, it's seen to catch its balance, and to reel
+	 * {@code ticks} more at {@code strength} (0 to 1). Only its look (Kitchen's {@code BalanceShoves.shove}); moving, stunning or
+	 * flooring it is the caller's. {@code height}: where it landed, 0 the hips to 1 the head. False if nobody was told, or with
+	 * a Kitchen too old to have it.
+	 */
+	public static boolean offBalance(LivingEntity body, double vx, double vy, double vz, double height, float strength, int ticks) {
+		if (!LOADED) {
+			return false;
+		}
+		if (!balanceLooked) {
+			balanceLooked = true;
+			try {
+				balanceShove = Class.forName("com.jaymoskitchen.ragdoll.BalanceShoves").getMethod("shove", LivingEntity.class, double.class,
+					double.class, double.class, double.class, float.class, int.class);
+			} catch (ReflectiveOperationException | LinkageError e) {
+				balanceShove = null;
+			}
+		}
+		if (balanceShove == null) {
+			return false;
+		}
+		try {
+			return Boolean.TRUE.equals(balanceShove.invoke(null, body, vx, vy, vz, height, strength, ticks));
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			return false;
 		}

@@ -38,7 +38,7 @@ public final class PoseTakeover {
 
 	/** One of our poses is on a mob, the fighting stances and guard included. */
 	public static boolean mobPosed(LivingEntityRenderState s) {
-		return mobPosedOtherwise(s) || s.getData(com.jaymoskitchen.pw.client.combat.ParryPose.KEY) != null
+		return mobPosedOtherwise(s) || com.jaymoskitchen.client.ragdoll.BalanceDraw.on(s) || s.getData(com.jaymoskitchen.pw.client.combat.ParryPose.KEY) != null
 			|| com.jaymoskitchen.pw.client.combat.ArmedPose.on(s) || com.jaymoskitchen.pw.client.combat.AttentionPose.on(s);
 	}
 
@@ -76,7 +76,7 @@ public final class PoseTakeover {
 	 * (FieryCombatClient#SHOWN), or any pose the stances give way to ({@link #posedOtherwise}).
 	 */
 	public static boolean posed(AvatarRenderState s) {
-		return posedOtherwise(s) || s.getData(com.jaymoskitchen.pw.client.combat.ParryPose.KEY) != null
+		return posedOtherwise(s) || com.jaymoskitchen.client.ragdoll.BalanceDraw.on(s) || s.getData(com.jaymoskitchen.pw.client.combat.ParryPose.KEY) != null
 			|| com.jaymoskitchen.pw.client.combat.ArmedPose.on(s) || com.jaymoskitchen.pw.client.combat.AttentionPose.on(s)
 			|| Boolean.TRUE.equals(s.getData(com.jaymoskitchen.pw.client.combat.FieryCombatClient.SHOWN));
 	}

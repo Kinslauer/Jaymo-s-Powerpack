@@ -374,15 +374,18 @@ public final class Bash {
 			// (asked before the blow: the blow itself may spoil a wind-up)
 			int caught = attack(target);
 			breakGuard(level, target, GUARD_BREAK);
+			staggersOnly(target);
 			target.hurtServer(level, source(user), damage);
 			if (!target.isAlive()) {
 				continue;
 			}
-			if (!interrupt(user, target, caught, true) && !Stagger.stagger(level, target, user, user.position(), STAGGER, 0)) {
+			boolean interrupted = interrupt(user, target, caught, true);
+			if (!interrupted && !Stagger.stagger(level, target, user, user.position(), STAGGER, 0)) {
 				DarktideStatus.stun(target, Shove.CHECK * 2);
 			}
 			Vec3 away = away(user, target, look);
 			target.push(away.x * force, LIFT, away.z * force);
+			offBalance(target, away, force, LIFT, interrupted ? INTERRUPT_STUN : Shove.CHECK * 2);
 			WallBang.knocked(target, user);
 			target.needsSync = true;
 			if (user instanceof Player) {
@@ -415,6 +418,9 @@ public final class Bash {
 			boolean grounded = isGrounded(target);
 			int caught = attack(target);
 			boolean guarded = breakGuard(level, target, KICK_GUARD_BREAK);
+			if (!grounded) {
+				staggersOnly(target);
+			}
 			target.hurtServer(level, source(user), KICK_DAMAGE);
 			if (!target.isAlive()) {
 				continue;
@@ -432,13 +438,15 @@ public final class Bash {
 				WallBang.knocked(target, user);
 				target.needsSync = true;
 			} else {
-				if (!interrupt(user, target, caught, false)) {
+				boolean interrupted = interrupt(user, target, caught, false);
+				if (!interrupted) {
 					DarktideStatus.stun(target, guarded ? KICK_CHECK : Shove.CHECK);
 					if (guarded && target instanceof ServerPlayer player) {
 						Tempo.lockGuard(player, KICK_CHECK, false);
 					}
 				}
 				target.push(away.x * KICK_SHOVE, KICK_LIFT, away.z * KICK_SHOVE);
+				offBalance(target, away, KICK_SHOVE, KICK_LIFT, interrupted ? INTERRUPT_STUN : guarded ? KICK_CHECK : 0);
 				WallBang.knocked(target, user);
 				target.needsSync = true;
 			}
@@ -472,6 +480,22 @@ public final class Bash {
 		MagicFx.ring(level, at, INTERRUPT_SIZE, INTERRUPT_COLOR);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_CRIT, by.getSoundSource(), 1.0F, down ? 0.6F : 0.85F);
 		return true;
+	}
+
+	/**
+	 * The shove, bash or kick about to hurt {@code target} only staggers it: the floor for big hits
+	 * ({@link com.jaymoskitchen.ragdoll.HeavyHits}) counts a blow by its share of the body's health, so a light shove laid
+	 * anyone frail on their back. What is meant to floor ({@link #interrupt}, a wall, a kick at one down) still does.
+	 */
+	static void staggersOnly(LivingEntity target) {
+		if (target instanceof Mob mob) {
+			com.jaymoskitchen.ragdoll.MobRagdolls.heavyBlow(mob);
+		}
+	}
+
+	/** {@code target}, shoved {@code away} at this speed, catches its balance where it's seen, and reels on for {@code reel} ticks. */
+	static void offBalance(LivingEntity target, Vec3 away, double force, double lift, int reel) {
+		com.jaymoskitchen.ragdoll.BalanceShoves.shove(target, away.x * force, lift, away.z * force, 0.6, 0.5F, reel);
 	}
 
 	/** Whatever {@code target} was winding up or swinging is lost. */

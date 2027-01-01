@@ -39,6 +39,8 @@ abstract class LivingEntityRendererMixin {
 		}
 		// getting back up off the ground, with weight (GetUp): players too
 		com.jaymoskitchen.client.ragdoll.RisePose.extract(entity, state, partialTicks);
+		// shoved, and catching its balance
+		com.jaymoskitchen.client.ragdoll.BalanceDraw.extract(entity, state, partialTicks);
 		// the parts a blade took off it (Dismember, Severing): drawn without them, whole with gore off (a corpse sets its own after)
 		if (com.jaymoskitchen.freerun.KitchenFreerun.enabled()) {
 			state.setData(com.jaymoskitchen.client.corpse.Severed.KEY,
@@ -61,6 +63,7 @@ abstract class LivingEntityRendererMixin {
 		com.jaymoskitchen.client.corpse.SnowMeltPose.squash(state, poseStack);
 		com.jaymoskitchen.client.corpse.ReanimatePose.rotate(state, poseStack);
 		com.jaymoskitchen.client.ragdoll.RisePose.rotate(state.getData(com.jaymoskitchen.client.ragdoll.RisePose.KEY), poseStack, bodyRot);
+		com.jaymoskitchen.client.ragdoll.BalanceDraw.rotate(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state, poseStack);
 		com.jaymoskitchen.client.gore.blood.Jolt.rotate(state, poseStack);
 	}
 

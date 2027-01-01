@@ -27,8 +27,12 @@ public final class Tripped {
 	/** Knocked off their feet, into Kitchen's ragdoll; true if they went down. */
 	public static boolean knockDown(LivingEntity target, int ticks) {
 		if (target instanceof ServerPlayer player) {
+			if (!player.isAlive() || player.isSpectator() || LivingRagdolls.vetoed(player)) {
+				return false;
+			}
+			// (their own client lets them go limp, so they aren't yet: asking if they are said no, and they were staggered too)
 			LivingRagdolls.knock(player, 0.0, 0.2, 0.0);
-			return LivingRagdolls.isLimp(player);
+			return true;
 		}
 		return target instanceof net.minecraft.world.entity.Mob mob && com.jaymoskitchen.ragdoll.MobRagdolls.knockedBack(mob, 0.0, 0.2, 0.0);
 	}

@@ -76,6 +76,7 @@
 			"com.jaymospowers.power.xenoform.XenoBandBaubleTests",
 			"com.jaymospowers.fight.BareGuardTests",
 			"com.jaymospowers.fight.FootingTests",
+			"com.jaymospowers.fight.BalanceTests",
 			"com.jaymospowers.fight.EvadeTests",
 			"com.jaymospowers.boxing.BoxingStyleTests",
 			"com.jaymospowers.fight.AirFightTests",

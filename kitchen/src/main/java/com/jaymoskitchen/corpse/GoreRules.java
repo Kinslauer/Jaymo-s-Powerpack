@@ -16,7 +16,8 @@ import net.minecraft.world.level.gamerules.GameRules;
  * The server's say over how bodies come apart. {@code jaymoskitchen:pinata} (off) turns every body that bursts into
  * sweets, and bodies burst into sweets whatever it says in Alex's Caves' Candy Cavity (found by its biome id, so
  * nothing here needs that mod or Jaymo's Kingdoms). {@code jaymoskitchen:ragdoll_cap} is how many corpses' ragdolls
- * may be moving at once ({@link RagdollBudget}); the oldest and farthest settle first.
+ * may be moving at once ({@link RagdollBudget}); the oldest and farthest settle first. {@code jaymoskitchen:balance} (on)
+ * has a shoved person catch their balance ({@link com.jaymoskitchen.ragdoll.BalanceShoves}); off, they're drawn as before.
  */
 public final class GoreRules {
 	/** The Candy Cavity's biome id (Alex's Caves), the same biome Jaymo's Kingdoms' Rubber-folk call home. */
@@ -26,6 +27,7 @@ public final class GoreRules {
 
 	public static GameRule<Boolean> PINATA;
 	public static GameRule<Integer> RAGDOLL_CAP_RULE;
+	public static GameRule<Boolean> BALANCE;
 
 	private GoreRules() {
 	}
@@ -34,6 +36,7 @@ public final class GoreRules {
 		PINATA = GameRuleBuilder.forBoolean(false).category(GameRuleCategory.MOBS).buildAndRegister(JaymosKitchen.id("pinata"));
 		RAGDOLL_CAP_RULE = GameRuleBuilder.forInteger(RAGDOLL_CAP).range(RAGDOLL_CAP_MIN, RAGDOLL_CAP_MAX)
 			.category(GameRuleCategory.MOBS).buildAndRegister(JaymosKitchen.id("ragdoll_cap"));
+		BALANCE = GameRuleBuilder.forBoolean(true).category(GameRuleCategory.MOBS).buildAndRegister(JaymosKitchen.id("balance"));
 		Strung.register();
 	}
 

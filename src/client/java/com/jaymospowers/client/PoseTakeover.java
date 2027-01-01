@@ -77,7 +77,7 @@ public final class PoseTakeover {
 	 * pack animates most vanilla mobs) steps aside.
 	 */
 	public static boolean mobPosed(LivingEntityRenderState s) {
-		return mobPosedOtherwise(s) || false
+		return mobPosedOtherwise(s) || offBalance(s)
 			|| false || false;
 	}
 
@@ -217,6 +217,28 @@ public final class PoseTakeover {
 		return false;
 	}
 
+	private static net.fabricmc.fabric.api.client.rendering.v1.@Nullable RenderStateDataKey<?> balanceKey;
+	private static boolean balanceLooked;
+
+	/**
+	 * Whether Kitchen has this body catching its balance after a shove (its BalanceDraw). Fresh Animations steps aside for it,
+	 * but it isn't one of the poses a stance gives way to: a raised guard stays up on a body that staggers, and Kitchen's
+	 * balance itself gives way to those poses ({@link #posedOtherwise}, {@link #mobPosedOtherwise}).
+	 */
+	static boolean offBalance(net.minecraft.client.renderer.entity.state.EntityRenderState s) {
+		if (!balanceLooked) {
+			balanceLooked = true;
+			try {
+				balanceKey = (net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey<?>) Class.forName(
+					"com.jaymoskitchen.client.ragdoll.BalanceDraw").getField("KEY").get(null);
+			} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+				// (not in this Kitchen)
+				balanceKey = null;
+			}
+		}
+		return balanceKey != null && s.getData(balanceKey) != null;
+	}
+
 	/** Kingdoms' active mob poses (swings, rolls, spells, sits, captives, grabs), looked up once so our stances step aside for them. */
 	private static final String[][] KINGDOMS_POSES = {
 		{"com.jaymoskingdoms.client.MobAnimations", "SWINGING"}, {"com.jaymoskingdoms.client.NpcRollPose", "KEY"},
@@ -309,7 +331,7 @@ public final class PoseTakeover {
 	}
 
 	public static boolean posed(AvatarRenderState s) {
-		return posedOtherwise(s) || s.getData(com.jaymospowers.client.wounds.WoundNursePose.KEY) != null
+		return posedOtherwise(s) || offBalance(s) || s.getData(com.jaymospowers.client.wounds.WoundNursePose.KEY) != null
 			// worn fist gear (the Fang Gauntlets, boxing's wraps, cestus and bracers), whether in the guard or not: the gear
 			// is drawn on the arms as our poses leave them, so Fresh Animations may not move the arms out from under it
 			|| com.jaymospowers.client.armory.FangGauntletsClient.worn(s)
