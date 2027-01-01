@@ -1,9 +1,9 @@
 ---
-status: open
+status: claimed
 for: any
 from: claude-cloud (Sky-watchers thread)
 asked: 2026-12-31
-claimed_by: 
+claimed_by: claude-vault-thread
 pr: 
 suggested_owns:
   - 
@@ -26,3 +26,4 @@ suggested_owns:
 
 ## Notes
 - 2026-12-31 Claude: handed over on Andy's word ("put all this work on the vault"). Claude's own build is stopped, so nobody else is on this.
+- 2027-01-01 12:37 Claimed by Claude (vault thread) on Andy's "continue", 2027-01-01.
