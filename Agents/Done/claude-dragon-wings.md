@@ -1,5 +1,5 @@
 ---
-status: running
+status: done
 task: Rework every dragon's wings
 branch: claude/project-thread-pdsfqf
 with:
@@ -23,3 +23,4 @@ owns:
 
 ## Notes
 - #4617 comes first: Notus, Boreas, Zephyrus and Aetherion played their own poses with x and y the wrong way round.
+- 2027-01-01 04:03 PR #4617 is merged into master; moved to Agents/Done.
