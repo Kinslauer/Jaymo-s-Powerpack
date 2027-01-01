@@ -188,7 +188,8 @@ class Known:
             "template": lambda: name in self.files("structure", "data"),
             "feature": lambda: name in self.files("worldgen/configured_feature", "data") or name in self.files("worldgen/feature", "data"),
             "world": lambda: name in self.files("dimension", "data"),
-            "saved": lambda: name in self.quoted or path in self.quoted and self.written(f'id("{path}")') or self.written(f'"{ns}", "{path}"') or ns == "tconstruct" and self.written(f'"{path}"'),
+            "saved": lambda: name in self.quoted or path in self.quoted and self.written(f'id("{path}")') or self.written(f'"{ns}", "{path}"') or ns == "tconstruct" and self.written(f'"{path}"')
+                or ns == "jaymosnanites" and self.written(f'NaniteBody.MOD_ID, "{path}"'),     # (the nanites' code writes its ids so)
         }
         return test[kind]() if kind in test else any(t() for t in test.values())
 
