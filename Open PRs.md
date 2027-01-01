@@ -1,15 +1,10 @@
 ---
-updated: 2026-12-31 23:17
+updated: 2026-12-31 23:35
 ---
 # Open PRs
 
-8 open, as of 2026-12-31 23:17. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+9 open, as of 2026-12-31 23:35. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
-
-## [#4605](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4605) Kingdoms tidy-up 6: classes and skills get their own folder (draft)
-- **Branch:** `claude/kingdoms-move-6` · **Updated:** 2027-01-01 (today)
-- **Checks:** ⏳ 3 of 10 running
-- **Agent:** no agent note
 
 ## [#4608](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4608) Web foes to the ground: a web on a downed, tripped or limp foe straps it there (draft)
 - **Branch:** `feat/web-foes-to-ground` · **Updated:** 2027-01-01 (today)
@@ -31,19 +26,29 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ✅ 10 passed
 - **Agent:** no agent note
 
-## [#4618](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4618) Symbiote suits: no bare arms or gaps, and the All-Black won from Xanu (draft)
+## [#4618](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4618) Symbiote suits in white, red and black: no bare arms or gaps, and the All-Black won from Xanu (draft)
 - **Branch:** `claude/symbiote-suit-faults` · **Updated:** 2027-01-01 (today)
 - **Checks:** ✅ 10 passed
 - **Agent:** no agent note
 
 ## [#4622](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4622) Mohknee's foot soldiers carry matchlocks and fire in a line (draft)
 - **Branch:** `claude/matchlock-line` · **Updated:** 2027-01-01 (today)
-- **Checks:** ⏳ 8 of 8 running
+- **Checks:** ❌ failing: Nanite game tests, Kingdoms game tests
 - **Agent:** no agent note
 
-## [#4623](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4623) The Unburied: a headless giant over the Reef, its sleepers' best days, and a thread that ends the King for good
+## [#4624](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4624) Players who never made a villager look have a body again (draft)
+- **Branch:** `claude/project-thread-exvhwe` · **Updated:** 2027-01-01 (today)
+- **Checks:** ❌ failing: Nanite game tests
+- **Agent:** no agent note
+
+## [#4625](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4625) Waking inside the black instead of dying
 - **Branch:** `claude/project-thread-6dyybu` · **Updated:** 2027-01-01 (today)
-- **Checks:** ⏳ 7 of 8 running
+- **Checks:** ⏳ 4 of 8 running
+- **Agent:** no agent note
+
+## [#4626](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4626) Dragons shut their wings on the ground, and beat them better
+- **Branch:** `claude/project-thread-pdsfqf` · **Updated:** 2027-01-01 (today)
+- **Checks:** ⏳ 8 of 8 running
 - **Agent:** no agent note
 
 ## Work with no PR
