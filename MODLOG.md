@@ -22604,3 +22604,8 @@ Andy's Pangaea picks, 2026-12-31.
 - Nothing changes in play. Where Powers calls Kingdoms by a class's name as text, it has the new folder in it: `SalvageYield`, `FoundQuality`, `RelicCurses`, `WeaponForms`, `GearDemands`, `Patrons`, `Commandments`, `Vows`, `WithinTalk`.
 - **Update Powers and Kingdoms together**: an older one of either doesn't find the other's blessings, vows and gear demands.
 - Built, not played.
+
+## 0.41.91 (2027-01-01): the camera can follow the one your lock holds out of combat (#4604)
+
+- While you hold the study key on a beast (Kingdoms), the out-of-combat lock keeps it in view. Turning the mouse takes the camera back, and without the key held the lock still never pulls it.
+- `LockOnClient#softFollow`. Not played.

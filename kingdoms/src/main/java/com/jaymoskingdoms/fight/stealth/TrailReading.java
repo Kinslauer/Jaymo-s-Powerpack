@@ -180,6 +180,41 @@ public final class TrailReading {
 		}
 	}
 
+	/**
+	 * How well {@code player} can follow one beast's trail picked out from the rest ({@link #follow}): as the best reader for a
+	 * Ranger, as their rank for anyone with the perk, -1 for everyone else.
+	 */
+	public static int follows(Player player) {
+		return Classes.is(player, Classes.PlayerClass.RANGER) ? READ_RANGE.length - 1
+			: Math.min(Skills.rank(player, Skills.Perk.READ_THE_GROUND), READ_RANGE.length) - 1;
+	}
+
+	/** Shows {@code player} the prints {@code maker} (an entity id) left, and no others, as rank {@code rank} (0 or 1) reads them. It teaches nothing. */
+	public static void follow(ServerLevel level, ServerPlayer player, int rank, int maker) {
+		ArrayDeque<Print> prints = PRINTS.get(level.dimension());
+		if (prints == null) {
+			return;
+		}
+		long now = level.getGameTime();
+		int shown = 0;
+		for (Iterator<Print> it = prints.descendingIterator(); it.hasNext() && shown < READ_MOST;) {
+			Print print = it.next();
+			if (now - print.at > READ_AGE[rank]) {
+				break;
+			}
+			if (print.maker == maker && player.distanceToSqr(print.x, print.y, print.z) <= READ_RANGE[rank] * READ_RANGE[rank]) {
+				show(level, player, print, now - print.at, true);
+				shown++;
+			}
+		}
+	}
+
+	/** One print's mote, for {@code player} alone (count 0: the offsets are the mote's own drift, the way the maker went). */
+	private static void show(ServerLevel level, ServerPlayer player, Print print, long age, boolean prey) {
+		float size = print.size * Mth.lerp(age / (float)KEEP_TICKS, 1.0F, OLD_SIZE) * (prey ? QUARRY_SIZE : 1.0F);
+		level.sendParticles(player, Fx.mote(print.color, size), true, false, print.x, print.y, print.z, 0, print.hx, 0.0, print.hz, DRIFT);
+	}
+
 	/** Shows {@code player} the prints round them (not their own), nearest in time last so the freshest stand out. */
 	/** Shows {@code player} the prints round them at once (a Ranger tracking), as far as rank {@code rank} (0 or 1) reads. */
 	static void read(ServerLevel level, ServerPlayer player, int rank) {
@@ -230,9 +265,7 @@ public final class TrailReading {
 			if (only && !prey || age > READ_AGE[prey ? best : rank] || player.distanceToSqr(print.x, print.y, print.z) > (prey ? far : reach)) {
 				continue;
 			}
-			float size = print.size * Mth.lerp(age / (float)KEEP_TICKS, 1.0F, OLD_SIZE) * (prey ? QUARRY_SIZE : 1.0F);
-			// (count 0: the offsets are the mote's own drift, the way the maker went)
-			level.sendParticles(player, Fx.mote(print.color, size), true, false, print.x, print.y, print.z, 0, print.hx, 0.0, print.hz, DRIFT);
+			show(level, player, print, age, prey);
 			shown++;
 			// (Field Guide) a beast read by its prints gets its page, if it's still about
 			if (paged.add(print.maker)) {

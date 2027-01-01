@@ -19,5 +19,12 @@ abstract class RagdollModelMixin {
 		com.jaymoskitchen.client.ragdoll.RigMeasure.model(submit.model(), submit.state());
 		RagdollPose.apply(submit.model(), submit.state());
 		com.jaymoskitchen.client.ragdoll.RisePose.apply(submit.model(), submit.state());
+		// swollen or dried out as it rots, on whatever pose it has by now
+		com.jaymoskitchen.client.corpse.Swell.apply(submit.model(), submit.state());
+	}
+
+	@Inject(method = "prepareModel", at = @At("RETURN"))
+	private void jaymoskitchen$unswell(ModelFeatureRenderer.Submit<?> submit, CallbackInfo ci) {
+		com.jaymoskitchen.client.corpse.Swell.restore();
 	}
 }
