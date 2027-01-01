@@ -11,6 +11,6 @@
   - Out at the fields they leave the villagers alone unless one hits them. They still charge a player who comes within 8 blocks.
   - By day the villagers plant again what was dug up. It is saved, so a field is set right however long after.
 - Classes: `Paddies`, `StallRaids`, `CraneNest` (new), `SnowMonkey`, `Crane`, `WildBoar`, `HeapedNest` (now public), `CreatureRenderer` (snow monkeys show what they hold).
-- Art: the nest and its eggs use Primal's nest and eagle egg models and textures, already in the pack. The chick's sheet is our crane's, recoloured.
+- Art: the nest is Primal's nest model, recoloured as rice straw, with Primal's eagle eggs in it. The chick's sheet is our crane's, recoloured.
 - Cost: no new particles that last, and no block entities. A boar looks for a field every 10 seconds, at night only, and skips chunk sections with no crop in them. The replanting check runs once a second and does nothing when nothing is dug up. Not measured.
 - Not tested: not seen in the game. Frame and tick cost weren't measured, and it wasn't tried in low-end mode or on the Deck.

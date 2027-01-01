@@ -2,12 +2,12 @@
   "multipart": [
     {
       "apply": {
-        "model": "jaymoskingdoms:block/primal/eagle_nest_base"
+        "model": "jaymoskingdoms:block/crane_nest_base"
       }
     },
     {
       "apply": {
-        "model": "jaymoskingdoms:block/primal/eagle_nest_north"
+        "model": "jaymoskingdoms:block/crane_nest_north"
       },
       "when": {
         "north": "true"
@@ -15,7 +15,7 @@
     },
     {
       "apply": {
-        "model": "jaymoskingdoms:block/primal/eagle_nest_east"
+        "model": "jaymoskingdoms:block/crane_nest_east"
       },
       "when": {
         "east": "true"
@@ -23,7 +23,7 @@
     },
     {
       "apply": {
-        "model": "jaymoskingdoms:block/primal/eagle_nest_south"
+        "model": "jaymoskingdoms:block/crane_nest_south"
       },
       "when": {
         "south": "true"
@@ -31,7 +31,7 @@
     },
     {
       "apply": {
-        "model": "jaymoskingdoms:block/primal/eagle_nest_west"
+        "model": "jaymoskingdoms:block/crane_nest_west"
       },
       "when": {
         "west": "true"
