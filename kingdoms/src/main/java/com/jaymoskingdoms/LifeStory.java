@@ -500,6 +500,11 @@ public final class LifeStory {
 		Classes.@Nullable PlayerClass cls, String power, List<String> looks, @Nullable Start start, boolean realm,
 		Set<Heritage.Kind> only, Set<Heritage.Kind> never) {
 
+		/** What it is shown by. (The family blade's katana is looked up as it's shown: the answers are made before our own items are.) */
+		public Item icon() {
+			return this.start == Start.HEIRLOOM ? EasternArms.item("iron_katana", this.icon) : this.icon;
+		}
+
 		Answer(String key, Item icon, Heritage.@Nullable Kind heritage, Stats.@Nullable Stat stat, boolean freePoint,
 			Classes.@Nullable PlayerClass cls, String power, List<String> looks, @Nullable Start start, boolean realm) {
 			this(key, icon, heritage, stat, freePoint, cls, power, looks, start, realm, Set.of(), Set.of());
@@ -809,7 +814,7 @@ public final class LifeStory {
 				Answer.road(Start.HIDEOUT, Items.BARREL),
 				Answer.road(Start.CAST_OUT, Items.SLIME_BALL),
 				Answer.road(Start.GREENSKIN, Items.ROTTEN_FLESH),
-				Answer.road(Start.HEIRLOOM, EasternArms.item("iron_katana", Items.IRON_SWORD)),
+				Answer.road(Start.HEIRLOOM, Items.IRON_SWORD),
 				Answer.road(Start.TRADER, Items.CHEST),
 				Answer.road(Start.PUP, Items.BONE),
 				Answer.road(Start.NOBODIES, Items.WOODEN_SWORD),
