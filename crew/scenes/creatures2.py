@@ -1367,3 +1367,147 @@ def wayfarer(c):
         c.op(f"fill {x - 8} {y + 1} {z + 3} {x + 8} {y + 3} {z + 11} minecraft:air")
         c.op("kill @e[type=!minecraft:player,distance=..60]")
         rest(c)
+
+
+# ---- what gets into the blood
+@scene("scourge-and-solmeri-blood", prs=[4122],
+       needs="Someone with the gold bleeds when hurt and a glass bottle takes a named sample of it; the scourge eats at him and slows him, and does nothing to anyone else")
+def scourge(c):
+    x, y, z = c.stage() or c.centre
+    c.view("first")
+    gold = f'{ATTACHED}:{{"jaymoskingdoms:gravitas":{{shape:0,reach:4}}}}'
+    strong = 'Health:60f,attributes:[{id:"minecraft:max_health",base:60.0d}]'
+    sick = lambda t: "passed" in c.op(f'execute if entity @e[tag={t},nbt={{active_effects:[{{id:"jaymoskingdoms:scourge"}}]}}]')
+    try:
+        put(c, "minecraft:vindicator", "crew_gold", -1.5, 4, f"NoAI:1b,CustomName:\"Aurel\",{strong},{gold}")
+        put(c, "minecraft:vindicator", "crew_plain", 1.5, 4, f"NoAI:1b,{strong}")
+        c.check("one has the gold and one hasn't", data(c, "crew_gold", f'{ATTACHED}."jaymoskingdoms:gravitas"') and not data(c, "crew_plain", f'{ATTACHED}."jaymoskingdoms:gravitas"'))
+        c.op("gamemode survival @s")
+        c.op("effect give @s minecraft:resistance 300 4 true")
+        c.op("item replace entity @s weapon.mainhand with minecraft:glass_bottle 2")
+        c.op(f"damage {who('crew_gold')} 4 minecraft:player_attack by @s")
+        sample = lambda: "passed" in c.op("execute if items entity @s container.* jaymoskingdoms:solmeri_blood_sample")
+
+        def fills(c):
+            at = spot(c, "crew_gold") or (x, y + 1, z + 4)
+            c.op(f"tp @s {at[0]} {y + 1} {at[2] - 2} 0 0")
+            time.sleep(.6)
+            c.look_at((at[0], y + 1, at[2] - .7))
+            time.sleep(.4)
+            c.use(100)
+            time.sleep(1.5)
+        c.film("a glass bottle used on the floor at the feet of the one with gold arms, who has just been struck: the bottle comes up full of blood", 4, fills)
+        c.check("a blood sample is in the bag", c.until(sample, 4), c.state().get("bag"))
+        c.check("it is named for whose it was", sample() and "Aurel" in c.op("data get entity @s Inventory"), c.op("data get entity @s Inventory")[:300])
+        c.op(f"tp @s {x} {y + 1} {z} 0 5")
+        pace = {t: worth(c, t, "movement_speed") for t in ("crew_gold", "crew_plain")}
+        for t in pace:
+            c.op(f"effect clear {who(t)}")
+            c.op(f"effect give {who(t)} jaymoskingdoms:scourge 30")
+        time.sleep(.5)
+        was = {t: body(c, t) for t in pace}
+        c.film("the one with gold arms shudders again and again as the plague eats at him, and now and then the gold goes from his arms; the plain one beside him stands untouched", 11)
+        now, slow = {t: body(c, t) for t in pace}, worth(c, "crew_gold", "movement_speed")
+        c.check("the plague eats at the one with the gold", sick("crew_gold") and now["crew_gold"] is not None and was["crew_gold"] - now["crew_gold"] >= 2, (was, now))
+        c.check("and slows him by 15 in a hundred", slow and pace["crew_gold"] and abs(slow / pace["crew_gold"] - .85) < .02, (pace, slow))
+        c.check("the other is rid of it at once, unhurt", was["crew_plain"] and now["crew_plain"] == was["crew_plain"] and not sick("crew_plain"), (was, now))
+    finally:
+        c.op("kill @e[type=!minecraft:player,distance=..60]")
+        rest(c)
+
+
+@scene("symbiote-strains-and-the-trace", prs=[4493, 2714],
+       needs="A shaken-off symbiote leaves a trace that lightning wakes as the white one; the black, white and red ones have eight, six and twelve tendrils")
+def strains(c):
+    c.stage()
+    c.view("first")
+    c.op("powerdebug web symbiote reject")
+    c.op("crewforget jaymospowers:web_symbiote_trace")
+    said = lambda: c.op("powerdebug web symbiote")
+    trace = lambda: "data: 1b" in c.op(f'data get entity @s {ATTACHED}."jaymospowers:web_symbiote_trace"')
+    try:
+        c.op("power clear @s")
+        c.op("power set @s web")
+        for n, (name, words) in enumerate((("black", "eight tendrils, black"), ("white", "six, white, none at the inner shoulders"), ("red", "twelve, red, more under the shoulders and low on the back"))):
+            c.op(f"powerdebug web symbiote bond {n}")
+            c.check(f"the {name} one has the player", c.until(lambda: f"strain={name}" in said().lower(), 8), said()[:200])
+            c.op("powerdebug web symbiote dormant 0")
+            c.op("powerdebug web symbiote level 100")
+            time.sleep(1)
+            c.calm(1)
+            c.hud(False)
+            c.view("behind")
+
+            def strolls(c):
+                c.hold("key.forward")
+                time.sleep(2.5)
+                c.let_go("key.forward")
+                time.sleep(1)
+            c.film(f"the {name} symbiote from behind, walking and standing: {words}. Broken: the same number as the others, or tendrils that start in the air", 4, strolls)
+            c.hud(True)
+            c.view("first")
+            c.op("tp @s ~ ~ ~ 180 0")
+        c.op("power clear @s")
+        c.op("powerdebug web symbiote reject")
+        c.op("effect give @s minecraft:instant_health 1 5 true")
+        if not c.check("shaken off, it leaves a trace in him", c.until(trace, 8), said()[:200]):
+            return
+        fighter(c, "minecraft:air")
+
+        def bolt(c):
+            time.sleep(.5)
+            c.op("damage @s 5 minecraft:lightning_bolt")
+            time.sleep(4)
+        c.view("front")
+        c.film("lightning strikes the player with the trace in him: black boils off in white flakes and a white suit with a black mark closes over him", 6, bolt)
+        c.check("the trace woke as the white one", c.until(lambda: "strain=white" in said().lower(), 4), said()[:200])
+        c.check("the trace is spent, and no wind woke with it", "strain=white" in said().lower() and not trace() and "wind" not in c.op("power get @s").lower(), c.op("power get @s"))
+    finally:
+        c.view("first")
+        c.hud(True)
+        c.op("powerdebug web symbiote reject")
+        c.op("crewforget jaymospowers:web_symbiote_trace")
+        c.op("power clear @s")
+        c.op("kill @e[type=!minecraft:player,distance=..60]")
+        rest(c)
+
+
+@scene("crater-spider-bite", prs=[4493], needs="A crater spider's bite starts a slow fever in someone with no power: sick, weak and a pounding heart, not a power at once")
+def crater_spider(c):
+    night(c)
+    c.view("first")
+    c.op("power clear @s")
+    c.op("crewforget jaymospowers:spider_bite jaymospowers:spider_bite_sensing")
+    c.op("power affinity @s web")
+    bitten = lambda: number(c.op(f'data get entity @s {ATTACHED}."jaymospowers:spider_bite"'))
+    try:
+        fighter(c, "minecraft:air")
+        put(c, "minecraft:cave_spider", "crew_bug", 0, 5, 'CustomName:{translate:"entity.jaymospowers.crater_spider"}')
+        c.op(f"tag {who('crew_bug')} add jaymospowers_crater_spider")
+        unseen(c)
+        c.op(f"damage {who('crew_bug')} 1 minecraft:player_attack by @s")
+        when = []
+
+        def bites(c):
+            end = time.time() + 14
+            while time.time() < end and not when:
+                gaze(c, "crew_bug", .3)
+                if bitten() is not None:
+                    when.append(bitten())
+                    c.op(f"kill {who('crew_bug')}")
+                time.sleep(.2)
+            time.sleep(4)
+        c.film("a small dark spider with its own name runs up and bites; then the view swims, sweat drips and a heart pounds (it is a sound: see the next checks)", 12, bites)
+        if not c.check("the bite is working through him", when, c.state().get("effects")):
+            return
+        now = c.state().get("effects")
+        c.check("he is weak and sick with it", "weakness" in str(now) and "nausea" in str(now), now)
+        later = bitten()
+        c.check("it counts on, slowly", later is not None and later > when[0], (when, later))
+        c.check("no power has woken yet", when and "web" not in c.op("power get @s").lower(), c.op("power get @s"))
+        c.note("the power wakes three minutes after the bite, longer than a scene lasts: that is not seen here")
+    finally:
+        c.op("crewforget jaymospowers:spider_bite jaymospowers:spider_bite_sensing")
+        c.op("power resetfate @s")
+        c.op("kill @e[type=!minecraft:player,distance=..60]")
+        rest(c)
