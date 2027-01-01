@@ -1,7 +1,6 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.bosses.BossBars;
-import com.jaymoskingdoms.fight.tactics.MobAmmo;
 import com.jaymoskingdoms.monsters.Monsters;
 import com.jaymoskingdoms.monsters.Ogre;
 import com.mojang.serialization.Codec;
@@ -43,11 +42,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
@@ -98,7 +94,7 @@ public final class OgreHolds {
 	/** Boulders (phase three): how often (ticks), the least range, their damage. */
 	static final int BOULDER_TICKS = 50;
 	static final double BOULDER_MIN = 4.0;
-	static final float BOULDER_DAMAGE = 10.0F;
+	public static final float BOULDER_DAMAGE = 10.0F;
 	// ================================================================================================================
 
 	static final String OGRE_TAG = "jaymoskingdoms.ogre_site", KING_TAG = "jaymoskingdoms.ogre_king", SITE_PREFIX = "jaymoskingdoms.ogre_site.",
@@ -197,8 +193,6 @@ public final class OgreHolds {
 	private static final Map<UUID, Integer> PHASES = new HashMap<>();
 	private static final Map<UUID, Long> NEXT_BOULDER = new HashMap<>();
 	/** Boulders in flight. */
-	private static final Set<Projectile> BOULDERS = new HashSet<>();
-	private static boolean redealing;
 
 	private OgreHolds() {
 	}
@@ -229,13 +223,11 @@ public final class OgreHolds {
 		});
 		ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> dropBar(entity.getUUID()));
 		ServerLivingEntityEvents.AFTER_DEATH.register(OgreHolds::died);
-		ServerLivingEntityEvents.ALLOW_DAMAGE.register(OgreHolds::boulderHit);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			BARS.values().forEach(ServerBossEvent::removeAllPlayers);
 			BARS.clear();
 			PHASES.clear();
 			NEXT_BOULDER.clear();
-			BOULDERS.clear();
 		});
 	}
 
@@ -829,27 +821,13 @@ public final class OgreHolds {
 		long now = level.getGameTime();
 		if (phase == 3 && target != null && target.isAlive() && king.distanceTo(target) > BOULDER_MIN
 			&& now >= NEXT_BOULDER.getOrDefault(king.getUUID(), 0L) && king.hasLineOfSight(target)) {
-			// (a third: he tears up a boulder and hurls it). It is a real block torn from the ground beside him, which
-			// leaves its hole; with nothing to tear (standing on planks, bedrock, air) he has nothing to throw.
-			NEXT_BOULDER.put(king.getUUID(), now + BOULDER_TICKS);
+			// (a third: he tears up a boulder, lifts it and hurls it: Ogre#tearBoulder). It is a real block torn from the
+			// ground beside him, which leaves its hole; with nothing to tear (standing on planks, bedrock, air) he has
+			// nothing to throw.
 			BlockPos torn = tearable(level, king);
-			if (torn == null) {
-				return;
+			if (torn == null || king.tearBoulder(torn)) {
+				NEXT_BOULDER.put(king.getUUID(), now + BOULDER_TICKS);
 			}
-			BlockState ground = level.getBlockState(torn);
-			level.destroyBlock(torn, false, king);
-			ItemStack rock = ground.getBlock().asItem() == Items.AIR ? new ItemStack(Items.COBBLESTONE) : new ItemStack(ground.getBlock().asItem());
-			Snowball boulder = new Snowball(level, king, rock);
-			boulder.setPos(king.getX(), king.getY() + king.getBbHeight() * 0.8, king.getZ());
-			Vec3 to = target.getEyePosition().subtract(boulder.position());
-			boulder.shoot(to.x, to.y + to.horizontalDistance() * 0.15, to.z, 1.3F, 2.0F);
-			level.addFreshEntity(boulder);
-			BOULDERS.add(boulder);
-			// where it lands, it lies as the block it was
-			MobAmmo.leaves(boulder, rock.copy());
-			BOULDERS.removeIf(b -> b.isRemoved());
-			king.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
-			level.playSound(null, king.getX(), king.getY(), king.getZ(), SoundEvents.STONE_BREAK, SoundSource.HOSTILE, 1.5F, 0.5F);
 		}
 	}
 
@@ -882,23 +860,6 @@ public final class OgreHolds {
 			}
 		}
 		return best;
-	}
-
-	/** A boulder hits with its weight (a snowball does nothing on its own). */
-	private static boolean boulderHit(LivingEntity victim, DamageSource source, float amount) {
-		if (redealing || !(source.getDirectEntity() instanceof Projectile p) || !BOULDERS.contains(p) || !(victim.level() instanceof ServerLevel level)) {
-			return true;
-		}
-		if (victim instanceof Ogre) {
-			return false;
-		}
-		redealing = true;
-		try {
-			victim.hurtServer(level, source, BOULDER_DAMAGE);
-		} finally {
-			redealing = false;
-		}
-		return false;
 	}
 
 	private static void dropBar(UUID id) {
