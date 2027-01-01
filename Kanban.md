@@ -31,6 +31,7 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/far-shore-art-pass|far-shore-art-pass]] · 🔥 Prometheus · claimed
+- [ ] [[Agents/claude-dragon-wings|claude-dragon-wings]] · 💻 Odysseus · #4634 · running
 
 
 ## In review
