@@ -119,7 +119,12 @@ public final class FinisherClient {
 		}
 		// (or one the spot offers, further off or out of sight)
 		LivingEntity ambush = AmbushClient.candidate(minecraft);
-		return ambush != null && Ambushes.offers(player, ambush, false) ? ambush : null;
+		if (ambush != null && Ambushes.offers(player, ambush, false)) {
+			return ambush;
+		}
+		// (or whoever's in the Octo Core's arms, under the crosshair or not)
+		LivingEntity held = com.jaymospowers.rig.ArmFinishers.inGrip(player);
+		return held != null && Finishers.lethalTakedown(player, held) ? held : null;
 	}
 
 	/** Whether attack held now is the kill's: the powers' own held-attack moves stand aside for it. */

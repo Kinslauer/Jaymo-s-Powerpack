@@ -428,6 +428,7 @@ public final class WebSymbioteClient {
 	static void init() {
 		ReefCrownClient.init();
 		WebTendrilBundle.init();
+		SuitCords.init();
 		WebSymbioteFidget.init();
 		WebSymbioteBodyClient.init();
 		WebSymbioteHud.init();
