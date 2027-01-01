@@ -607,7 +607,8 @@ public final class MobRagdolls {
 			return;
 		}
 		double fell = limp.top - mob.getY();
-		limp.top = mob.getY();
+		// (laid over an edge with its head hanging down, it hasn't come down by more than its trunk has)
+		limp.top = Math.min(limp.top, Math.max(mob.getY(), limp.body.torsoBottom()));
 		if (fell > 1.0) {
 			LANDED.put(mob, fell);
 		}

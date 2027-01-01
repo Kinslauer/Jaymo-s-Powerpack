@@ -96,42 +96,65 @@ public final class BalanceTests {
 		});
 	}
 
-	/** Shoved off a height they go limp on the way down and the landing hurts them; shoved down a step they keep their feet. */
+	/** What falling has done to each body watched here (before armour and the rest have their say). */
+	private static final java.util.Map<java.util.UUID, Float> FALLS = new java.util.concurrent.ConcurrentHashMap<>();
+	private static boolean watching;
+
+	private static void watchFalls(LivingEntity body) {
+		if (!watching) {
+			watching = true;
+			net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
+				if (source.is(net.minecraft.tags.DamageTypeTags.IS_FALL)) {
+					FALLS.computeIfPresent(entity.getUUID(), (id, was) -> was + base);
+				}
+			});
+		}
+		FALLS.put(body.getUUID(), 0.0F);
+	}
+
+	/**
+	 * Shoved off a height they go limp on the way down, and the landing hurts them as it does one who falls it standing;
+	 * shoved down a step they keep their feet.
+	 */
 	// (the sky is open: the room's own ceiling would hold the head of one this high up)
 	@GameTest(maxTicks = 80, skyAccess = true)
 	public void shovedOffAHeightTheyTumble(GameTestHelper helper) {
 		floor(helper);
-		int[] tall = {5, 1};
-		Mob[] body = new Mob[2];
-		float[] health = new float[2];
-		boolean[] limp = new boolean[2];
-		for (int i = 0; i < 2; i++) {
+		// shoved off five blocks, down one, and off five by something that tells nobody of it: that one falls standing
+		int[] tall = {5, 1, 5};
+		Mob[] body = new Mob[3];
+		boolean[] limp = new boolean[3];
+		StringBuilder way = new StringBuilder();
+		for (int i = 0; i < 3; i++) {
 			for (int y = 1; y <= tall[i]; y++) {
-				helper.setBlock(2, y, 1 + i * 4, net.minecraft.world.level.block.Blocks.STONE);
+				helper.setBlock(2, y, 1 + i * 2, net.minecraft.world.level.block.Blocks.STONE);
 			}
-			body[i] = armed(helper, EntityTypes.PILLAGER, new Vec3(2.5, tall[i] + 1, 1.5 + i * 4), 0, Style.SWORD);
+			body[i] = armed(helper, EntityTypes.PILLAGER, new Vec3(2.5, tall[i] + 1, 1.5 + i * 2), 0, Style.SWORD);
 			body[i].setPersistenceRequired();
-			health[i] = body[i].getHealth();
+			watchFalls(body[i]);
 			body[i].push(0.3, 0.12, 0.0);
-			KitchenCompat.offBalance(body[i], 0.3, 0.12, 0.0, 0.6, 0.0F, 0);
+			if (i < 2) {
+				KitchenCompat.offBalance(body[i], 0.3, 0.12, 0.0, 0.6, 0.0F, 0);
+			}
 		}
 		for (int t = 1; t <= 40; t++) {
 			helper.runAfterDelay(t, () -> {
-				for (int i = 0; i < 2; i++) {
+				for (int i = 0; i < 3; i++) {
 					limp[i] |= KitchenCompat.limpMob(body[i]);
 				}
+				way.append(String.format(java.util.Locale.ROOT, "%.1f ", helper.relativeVec(body[0].position()).y));
 			});
 		}
 		helper.runAfterDelay(41, () -> {
-			float hurt = health[0] - body[0].getHealth();
-			Vec3 at = helper.relativeVec(body[0].position());
-			for (Mob one : body) {
-				one.discard();
+			float[] hurt = new float[3];
+			for (int i = 0; i < 3; i++) {
+				hurt[i] = FALLS.remove(body[i].getUUID());
+				body[i].discard();
 			}
-			check(helper, at.y < 2.5, "they came down: at %s", at);
-			check(helper, limp[0], "shoved off five blocks they go limp: at %s", at);
-			check(helper, hurt > 0.0F, "and the landing hurts them: %s", hurt);
+			check(helper, limp[0], "shoved off five blocks they go limp: heights %s", way);
 			check(helper, !limp[1], "shoved down one block they keep their feet");
+			check(helper, hurt[2] > 0.0F, "falling five blocks standing hurts: %s", hurt[2]);
+			check(helper, Math.abs(hurt[0] - hurt[2]) <= 1.0F && hurt[0] > 0.0F, "and limp as much: %s against %s, heights %s", hurt[0], hurt[2], way);
 			helper.succeed();
 		});
 	}
