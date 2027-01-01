@@ -736,6 +736,8 @@ def find_a_way(c):
         if not c.check("the zombie is there", c.until(lambda: where(c, who), 6)):
             return
         c.step()
+        # (it goes for nobody it hasn't noticed: a blow tells it where he is)
+        c.op(f"damage @e[{who},limit=1] 1 minecraft:player_attack by {c.me}")
         full, up = hp(c), [0]
 
         def climbs(c):
@@ -761,14 +763,17 @@ def find_a_way(c):
         c.op(f"setblock {x} {y + 3} {z - 2} minecraft:lantern[hanging=true]")
         tp(c, x + .5, y + 1, z - 1, 0, 5)
         stone = count(c, "minecraft:cobblestone", low, high)
+        c.op(f"fill {x - 2} {y + 1} {z + 3} {x + 2} {y + 3} {z + 3} minecraft:air")
         c.op(f'summon jaymoskingdoms:troll {x} {y + 1} {z + 9} {{Tags:["crew_troll"],PersistenceRequired:1b}}')
         if not c.check("the troll is there", c.until(lambda: where(c, "tag=crew_troll"), 6)):
             return
         left = [stone]
 
         def smashes(c):
-            # (he hits it from behind his wall, so that it has someone to be angry with)
+            # (it has to see him before the wall is shut: one it never saw is soon forgotten)
             c.op(f"damage @e[tag=crew_troll,limit=1] 1 minecraft:player_attack by {c.me}")
+            c.until(lambda: "data: " in c.op("execute as @e[tag=crew_troll] on target run data get entity @s Pos") and where(c, "tag=crew_troll")[0][2] < z + 8, 6, .2)
+            c.op(f"fill {x - 2} {y + 1} {z + 3} {x + 2} {y + 3} {z + 3} minecraft:cobblestone")
 
             def open_wall():
                 left[0] = count(c, "minecraft:cobblestone", low, high)

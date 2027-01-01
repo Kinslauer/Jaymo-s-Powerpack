@@ -474,18 +474,20 @@ public final class FindAWay {
 	/** After {@link #SMASH_WINDUP} ticks of the tell, the patch of wall in front of it goes (what can't be broken stays). */
 	public static boolean smash(ServerLevel level, Mob mob, LivingEntity target, long now) {
 		State s = STATES.computeIfAbsent(mob, m -> new State());
-		mob.getNavigation().stop();
 		if (s.smashAt < 0L) {
 			List<BlockPos> patch = patch(level, mob, target);
 			if (patch.isEmpty()) {
+				// (no wall within reach yet: it must go on walking up to it)
 				return false;
 			}
 			s.smashAt = now;
 			s.smashPatch = patch;
 			mob.getLookControl().setLookAt(patch.get(1).getX() + 0.5, patch.get(1).getY() + 0.5, patch.get(1).getZ() + 0.5);
 			smashTell.windup(level, mob, patch, SMASH_WINDUP);
+			mob.getNavigation().stop();
 			return true;
 		}
+		mob.getNavigation().stop();
 		if (now - s.smashAt < SMASH_WINDUP) {
 			return true;
 		}
