@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-31 21:45). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2027-01-01 02:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -84,7 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4524 The Farwatch's post writes letters (Powers, Kingdoms, 2026-12-31)
 - [ ] #4522 Wake the Living Blade, and ride a drake into a wall (Powers, 2026-12-31)
 - [ ] #4521 Everyone you free weakens the Reef King, and you can pull your symbiote back (Powers, 2026-12-31)
-- …and 1707 older ones.
+- …and 1604 older ones.
 
 ## Health
 
