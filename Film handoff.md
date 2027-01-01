@@ -15,30 +15,57 @@ Read `LESSONS.md` before any scene, and add every new note from Andy to it.
 
 - The method below works. The Arsenal against the Skeleton Lord (first person) is the test scene. The third cut is `retaking/fight-first-person-3.mp4` (about 45 s, 720p), sent to Andy on 2026-12-31, **not approved yet**. It joins five takes: `open5b`, `rain7c`, `rain8c`, `dam6`, `end6` (`retaking/cut3.sh`, its parts in `cut3.segs`). What we learned making it: "The Skeleton Lord refilm" below.
 - Working on film: rift katana, sheathed katana (iai) with the first cut from the scabbard, rift steps out and back in, sword parry, storing blows on the rift arms and giving them back, crescent sweep, both void flintlocks firing, thrown blades (Barrage), chains and drag, cannons.
-- Web Slinger village fight: `town13` is **rejected** (not trackable). The board `farwatch-film/boards/web-slinger.html` (35 s) is **approved** (Andy, 2026-12-31: "The story board looks good"), with two changes of his in it: Axe and Crossbow are webbed to the ground after the slam (needs PR #4608, `WebDown`, in the film copy's Powers and Kitchen), and his Spider-Sense counters both Axe's first swing, before the launcher, and the Captain's. In the game: the bolts flash (`WebSenseCue.CUE`), a dodge within 10 ticks slips the blow, then right click within 30 ticks (`WebCounter`) strikes back. He must be ascended and have feathers. The game picks one of nine counters at random; the board wants the heel kick (`HEEL_KICK`) for Axe and the web to the eyes, jabs and cross (`BLIND_JABS`) for the Captain. **Deck update, 2026-12-31.** Andy saw all eight stills and gave the go-ahead to film. Six shots are locked. **Check the latest takes of 3 and 6 first.** Andy wants to continue outside T3.
+- Web Slinger village fight: `town13` is **rejected** (not trackable). The board `farwatch-film/boards/web-slinger.html` (35 s) is **approved** (Andy, 2026-12-31: "The story board looks good"), with two changes of his in it: Axe and Crossbow are webbed to the ground after the slam (needs PR #4608, `WebDown`, in the film copy's Powers and Kitchen), and his Spider-Sense counters both Axe's first swing, before the launcher, and the Captain's. In the game: the bolts flash (`WebSenseCue.CUE`), a dodge within 10 ticks slips the blow, then right click within 30 ticks (`WebCounter`) strikes back. He must be ascended and have feathers. The game picks one of nine counters at random; the board wants the heel kick (`HEEL_KICK`) for Axe and the web to the eyes, jabs and cross (`BLIND_JABS`) for the Captain. **First full cut, 2027-01-01:** all eight shots filmed and joined, `farwatch-film/web-slinger/village-fight-1.mp4` on the PC (29 s, 720p, no sound yet), sent to Andy, **not approved yet**. How it was made: "Web Slinger on the Steam Deck" below.
 
 ### Web Slinger on the Steam Deck
 
-- Start in `/home/deck/farwatch-film/`. Read `LESSONS.md`, check `rig/turn.sh` and whether `film1` or the runner is still active before starting anything. The session ended during the 3 and 6 reshoot. Completion and shutdown are unknown.
-- Compare `boards/web-slinger.html` with `game/film/stills_8shots.jpg` and `game/film/shot1.png` through `shot8.png`. Those are framing references. Find the latest recordings and contact sheets by timestamp, including any newer than `b1_sheet.jpg` through `b8_sheet.jpg`. Preserve the selected takes before rerunning. The locks span several passes. No final cut was confirmed. Media and driver remain on the Deck and were not copied into the vault.
-- Open village set at `OX=938, OY=76, OZ=13`, golden sunset, Complementary Unbound. Keep the same wide camera for 1 and 8.
+All eight shots were refilmed on the night of 2026-12-31 to 2027-01-01, because Andy saw that the body clipped and a Cordon patrol walked in ("i think you shoulkd reset the scene, with the few fixes"). The older T3 takes are kept in `game/film/keep-t3-2026-12-31/`.
 
-| Shot | Last confirmed state |
-| --- | --- |
-| 1 | Locked. Slinger on left roof, Axe, Crossbow and Banner Captain on the lawn. |
-| 2 | Locked. Crossbow POV with loaded weapon, roof swing into dive kick. |
-| 3 | Inspect. Axe swings, Sense and heel kick, straight backstep, server-synced B Yank pulls Axe back into Rising Launch range. Check contact stays centered against the greenhouse and leads into 4. |
-| 4 | Locked. Low angle, Sense flash and Enemy Step vault fully in frame. |
-| 5 | Locked on an earlier pass. Crossbow POV as the village falls away and Slinger reels him into the punch and kick. |
-| 6 | Inspect. Higher Plunge Slam onto Crossbow (16 HP), fresh Axe ragdoll placed closer, server-synced aim. Check Crossbow actually falls and both bodies stay visibly strapped to the grass with live WebDown before cutting to 7. |
-| 7 | Locked. Captain counter, Rising Drop Kick and Air Zip-Kick with both other raiders strapped down. |
-| 8 | Locked. All three strapped. Zip to the left ridge, brake and hold the crouch to match 1. |
+- **Where things are** (Deck, `/home/deck/farwatch-film/`): the chosen takes `game/film/keep-chosen/1.mp4` to `8.mp4`, the cut `game/film/cut2.mp4`, every take `game/film/takesS/tN.{mp4,log,jpg}`, the driver `rig/orders/BoardFilm.java`.
+- **Scripts:** `rig/all8.sh SHOTS` waits for the world, prepares it and films; `rig/take1.sh SHOTS` films only; `rig/join8.sh OUT SHOT:FILE:FROM:TO ...` trims and joins. Compile the driver with `rig/cls.sh` (it must say `ok`).
+- Start: read `LESSONS.md`, take the turn with `rig/turn.sh`, start with `rig/go.sh` (about 4 minutes), then `rig/join.sh open`. Restart the game when it slows.
+- Village set at `OX=938, OY=76, OZ=13`, golden sunset, Complementary Unbound. Same wide camera for 1 and 8.
 
-If either open shot misses, redo only that shot. Watch the assembled fight against the approved board for readable action and continuity before showing Andy.
+| Shot | Take used, seconds kept | What it shows |
+|---|---|---|
+| 1 | t1, 0 to 3.8 | Slinger on the left roof, the three walk in |
+| 2 | t1, 0 to 2.3 | Crossbow's eyes: the swing and the dive kick |
+| 3 | t19, 0.5 to 6.8 | Sense flash, dodge, heel kick, pull, launcher, pull in the air, punch, kick |
+| 4 | t4, 0.35 to 1.85 | Off Axe's head, the bolt passes under his feet, the web takes Crossbow up |
+| 5 | t4, 0 to 2.3 | Crossbow's eyes: reeled in, punch, kick |
+| 6 | t7, 0.3 to 3.3 | The slam, both strapped to the grass |
+| 7 | t16, 0.6 to 6.2 | Sense flash, duck, web to the eyes and jabs, webs, haul, upside-down drop kick, zip kick in the air |
+| 8 | t5, 0.5 to 4.9 | All three down, he looks, zips back to his roof |
 
-Keep the runner fixes. Use `BodyOff off` for the full body, repair the dive crater, wipe `BloodPools` and Kitchen stains, free `Nets` before each take, keep raider AI off until recording and clear `SpeechBubbles` every tick. Keep weather progression off and clear rain and thunder on both sides. Check the right house for lightning damage. Let bodies settle before `stickall` and leave out the broken reflective limp check.
+**One fault a round** (Andy: "youre not fixing anything, check the handoff for how that session, fixed something every iteration"). See one fault, find why, change one thing, film, look.
 
-[PR #4608](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4608) supplies the gameplay. Keep matching Powers and Kitchen in the film copy. At `1bb1485981` the previous session reported 10/10 checks passing and a final review with no blockers. The vault listed it as draft at handoff.
+| What we saw | Why | What changed | Checked |
+|---|---|---|---|
+| Axe in pieces at the waist, his arms through his head | Game bug in the vindicator's walk and bare arms | PR 4619, merged | Seen on film |
+| Air blows missed | Thirst slowed him | Watered before every take | Seen on film |
+| Storm over the set | Kingdoms' disasters move in whatever the weather says | `kingdom disaster clear` in `take-board.sh` | Seen on film |
+| House burnt | Lightning and fire spread | Mended (1,251 blocks), fire spread off | Seen on film |
+| His body see-through or missing | Game bug: a player who never made a villager look had no body drawn | PR 4624, merged | Seen on film: solid |
+| A Cordon patrol joined in | Patrols hunt anyone with powers in the wild, by design | `onlyCast` removes anybody not in the cast | No patrol since |
+| Yellow box round a chest | Kitchen's outline on things you can use | Hidden every tick, film only | Seen on film |
+| Shot 4: bolt in his foot, web missed Crossbow | Bolt aimed at his body, and he faced the wrong way | Bolt fired earlier and lower, he faces Crossbow | `takes4/t4` |
+| Shot 6: Crossbow lived and flew into the Captain | Too much health | 7 health | `takes6/t7` |
+| Shot 8: slid off the roof | The zip overshoots | Steered to the ridge once he is above 5 blocks | `takes8/t5` |
+| Shot 3 began with him limp | Left over from the last take | Limpness ended before every take | Seen on film |
+| Shot 3: last air blows missed | One pull in the air leaves Axe 3 to 4 blocks off | Pull tapped again until Axe is within 1.9 blocks | `takes3/t19` |
+| Shot 7: the picture jumped wide | Kingdoms sets its own field of view during film moves | The option is set to the rig's every tick | Seen on film |
+| Shot 7: drop kick hit air, the Captain never moved | Game bug, two causes: the web's hold stopped the web's own pull, and the sixth web shot makes a cocoon that puts him back on his spot every tick. Found by logging him tick by tick, after a first fix that was only half of it | PR 4629 | `takes7/t11`: hauled 6.5 blocks in, kick lands |
+| Shot 7: both flew out of the picture | The launch goes 9 blocks up | Camera pulls back and tilts up with them, shot 24 ticks longer | `takes7/t16` |
+| Shot 7: the zip kick never started | The film camera had turned his eyes elsewhere when C was pressed | Eyes put on the Captain first | `takes7/t16`: 16 health to 3 |
+| Shot 8: a speech bubble in the first frames | Left from the villager | Cut out | Gone in `cut2` |
+
+**Film-only help in this cut** (tell Andy if asked what is real): every blow and every web move is the game's own. Helped along: water and healing, far more health for him, no damage while he dodges, Axe and the Captain held from swinging when it isn't their turn, Crossbow's lower health, no nets, patrols, storms or fire spread, his aim and the steer to the roof, the chest outline and his fade off.
+
+**Traps:** a stopped take leaves its log in the next one. The film copy's Powers and Kingdoms jars are patched with the fixes above (originals in `mods-bak/before-clipfix/`, patcher `/tmp/clipfix/patch.py`, lost when the Deck restarts): replace them with a normal build once the fixes are released. The air kick only follows the punch with no gap. A tap of Yank is the drop kick only on a webbed foe.
+
+**Open:** sound. A webbed foe is hardly thrown sideways by the zip kick, because the web's hold eats the throw: Andy hasn't said whether it should be. Andy said "one of them keeps netting me" and hasn't said who.
+
+[PR #4608](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4608) supplies the strapping to the ground. Still a draft, 10 of 10 checks green. It touches the same lines of `WebRisingKick` as PR 4629.
 - Not solved: see "Open problems".
 
 ## Rules you can't break
