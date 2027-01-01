@@ -23,7 +23,41 @@ final class HeldArms {
 	static final class Track {
 		final TwoHands.Track hands = new TwoHands.Track();
 		final float[] fold = new float[2];
+		/** The two-handed hold as it was before this frame. */
+		private final TwoHands.Track before = new TwoHands.Track();
+		private final Blade blade = new Blade(), second = new Blade();
+		/** In which hand a fight's weapon was drawn last, and where the other hand was on it (its frame, pixels from the grip). */
+		private int main;
+		private final Vector3f other = new Vector3f();
 	}
+
+	/** A weapon drawn off the rig: how it was last, and how far that was from the pose after. */
+	private static final class Blade {
+		final Vector3f at = new Vector3f(), atOff = new Vector3f();
+		final Quaternionf turn = new Quaternionf(), turnOff = new Quaternionf();
+		private float seen = Float.NaN;
+		/** Whether it was drawn so before the change of pose going on. */
+		boolean eased;
+
+		void changed(Vector3f grip, Quaternionf blade, boolean same, float age) {
+			this.eased = same && Math.abs(age - this.seen) <= LOST;
+			this.at.sub(grip, this.atOff);
+			this.turnOff.set(blade).conjugate().premul(this.turn);
+		}
+
+		void drawn(Vector3f grip, Quaternionf blade, float age) {
+			this.at.set(grip);
+			this.turn.set(blade);
+			this.seen = age;
+		}
+
+		void ease(Quaternionf blade, float left) {
+			blade.premul(new Quaternionf().slerp(this.turnOff, left)).normalize();
+		}
+	}
+
+	/** Not drawn for this long (ticks), a weapon starts afresh. */
+	private static final float LOST = 3.0F;
 
 	private HeldArms() {
 	}
@@ -45,17 +79,65 @@ final class HeldArms {
 		float[] right, float[] left) {
 		body(now, chest, head);
 		limbs(now, fight, track, right, left);
+		track.before.set(track.hands);
 		if (folds && held != null && both(held)) {
-			ArmClear.Limb mine = main(held) == RIGHT ? ONE : OTHER, others = main(held) == RIGHT ? OTHER : ONE;
-			Vector3f way = ahead(now), line = new Vector3f(0, 0, -1).rotate(held.rig.blade);
-			held.rig.grip.fma(HANDS.lay(track.hands, age, CLEAR, mine, others, held.rig.grip, line, way, now.turn[1], held.hold,
-				held.pose[com.jaymospowers.fight.anim.BodyClips.BRACE]), way);
-			track.fold[0] = ONE.bend;
-			track.fold[1] = OTHER.bend;
-			take(now);
+			onto(track, now, held, age, 0.0F, null);
 		} else {
 			clear(now, held, fight);
 		}
+	}
+
+	/** Both arms on the weapon where the rig has it by now. */
+	private static void onto(Track track, PoseEase.Parts now, SwingPose.Posed held, float age, float left, @Nullable Vector3f from) {
+		ArmClear.Limb mine = main(held) == RIGHT ? ONE : OTHER, others = main(held) == RIGHT ? OTHER : ONE;
+		Vector3f way = ahead(now);
+		held.rig.grip.fma(HANDS.lay(track.hands, age, CLEAR, mine, others, held.rig.grip, held.rig.blade, way, now.turn[1], held.hold,
+			held.pose[com.jaymospowers.fight.anim.BodyClips.BRACE], left, from), way);
+		track.fold[0] = ONE.bend;
+		track.fold[1] = OTHER.bend;
+		take(now);
+	}
+
+	/**
+	 * While a change of pose is going on, with a weapon the rig drew in the pose before as well: it goes from there to where the new pose has
+	 * it by itself, and not with the wrist, which may lie along it otherwise in the one pose than in the other. True if both arms have been
+	 * laid on it, as {@link #solve} lays them, and there's nothing more to do. {@code changed}: the pose changed this frame.
+	 */
+	static boolean carry(Track track, PoseEase.Parts now, SwingPose.@Nullable Posed held, SwingPose.@Nullable Posed fight, float left, boolean changed,
+		boolean folds, float age, float[] chest, float[] head, float[] right, float[] leftArm) {
+		if (held == null) {
+			track.blade.eased = track.second.eased = false;
+			return false;
+		}
+		BodyRig rig = held.rig;
+		if (changed) {
+			track.blade.changed(rig.grip, rig.blade, track.main == main(held), age);
+			track.second.changed(rig.offGrip, rig.offBlade, track.main == main(held), age);
+		}
+		if (!track.blade.eased || !folds || !both(held)) {
+			return false;
+		}
+		rig.grip.fma(left, track.blade.atOff);
+		track.blade.ease(rig.blade, left);
+		track.hands.set(track.before);
+		body(now, chest, head);
+		limbs(now, fight, track, right, leftArm);
+		onto(track, now, held, age, left, changed ? track.other : null);
+		return true;
+	}
+
+	/** Once the arms and the weapon are as they'll be drawn; {@code bends}: how far each elbow is folded. */
+	static void drawn(Track track, PoseEase.Parts now, SwingPose.@Nullable Posed held, float age, float[] bends, float[] right, float[] left) {
+		if (held == null || age == track.blade.seen) {
+			return;
+		}
+		int main = main(held), other = RIGHT + LEFT - main;
+		track.main = main;
+		track.blade.drawn(held.rig.grip, held.rig.blade, age);
+		if (held.rig.second != null) {
+			track.second.drawn(held.rig.offGrip, held.rig.offBlade, age);
+		}
+		track.other.set(new Hand(now, other, other == RIGHT ? right : left, bends[other - RIGHT]).at).sub(held.rig.grip).rotate(new Quaternionf(held.rig.blade).conjugate());
 	}
 
 	/**
@@ -88,11 +170,19 @@ final class HeldArms {
 				now.at[other].fma(far > ArmClear.SHOULDER ? ArmClear.SHOULDER / far : 1.0F, miss);
 			}
 			was.taken(is, held.rig.grip);
-			held.rig.blade.premul(was.round(is));
+			if (track.blade.eased) {
+				track.blade.ease(held.rig.blade, left);
+			} else {
+				held.rig.blade.premul(was.round(is));
+			}
 			if (held.rig.second != null) {
 				Hand off = new Hand(solved, other, other == RIGHT ? right : leftArm, 0.0F), on = new Hand(now, other, other == RIGHT ? right : leftArm, bends[other - RIGHT]);
 				off.taken(on, held.rig.offGrip);
-				held.rig.offBlade.premul(off.round(on));
+				if (track.second.eased) {
+					track.second.ease(held.rig.offBlade, left);
+				} else {
+					held.rig.offBlade.premul(off.round(on));
+				}
 			}
 		}
 		if (!clear) {

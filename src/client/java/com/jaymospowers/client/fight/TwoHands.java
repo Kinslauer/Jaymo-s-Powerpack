@@ -5,6 +5,7 @@ import net.minecraft.util.Mth;
 import org.joml.Matrix3f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Both hands on a long weapon, drawn as arms with elbows. The clips place the hands along the weapon and lay each arm straight
@@ -17,6 +18,8 @@ import org.joml.Vector3f;
  * <li>a shoulder goes along a little where an arm is still too short;</li>
  * <li>only if an arm is in the body even so are weapon and arms brought ahead together, the least that clears them.</li>
  * </ul>
+ * While one pose goes over into another it's the weapon that is eased, and the arms are fitted to it the same way: a hand that was on the
+ * shaft stays on it all the while, and one that wasn't comes to it ({@link Track#off}).
  * Only the drawn arms: the clip, and the {@link BodyRig} a blow is judged by, aren't asked.
  */
 final class TwoHands {
@@ -45,6 +48,20 @@ final class TwoHands {
 		/** Where each elbow was, off its arm's line (the chest's frame). */
 		private final float[] bent = new float[2];
 		private final Vector3f[] elbow = {new Vector3f(), new Vector3f()};
+		/** At the start of a change of pose: how far the other hand was from its place (the weapon's frame). */
+		private final Vector3f off = new Vector3f();
+
+		void set(Track from) {
+			this.seen = from.seen;
+			this.slid = from.slid;
+			this.back = from.back;
+			this.ahead = from.ahead;
+			for (int i = 0; i < 2; i++) {
+				this.bent[i] = from.bent[i];
+				this.elbow[i].set(from.elbow[i]);
+			}
+			this.off.set(from.off);
+		}
 	}
 
 	/** One arm as its clip has it, where its shoulder is, and its hand's place on the weapon. */
@@ -74,7 +91,7 @@ final class TwoHands {
 	}
 
 	private final Arm main = new Arm(), other = new Arm();
-	private final Vector3f along = new Vector3f(), side = new Vector3f(), ahead = new Vector3f(), point = new Vector3f();
+	private final Vector3f line = new Vector3f(), along = new Vector3f(), side = new Vector3f(), ahead = new Vector3f(), point = new Vector3f();
 	private final Matrix3f axes = new Matrix3f();
 	private final Quaternionf swung = new Quaternionf(), back = new Quaternionf();
 	private final Vector3f last = new Vector3f();
@@ -84,9 +101,12 @@ final class TwoHands {
 	/**
 	 * Lays {@code one} (the main hand's arm) and {@code two} on the weapon held at {@code grip} along {@code line}; how far ahead
 	 * along {@code way} it's to be brought with them (pixels). {@code chest}: how the chest is turned;
-	 * {@code brace}: how far the other hand is braced along a blade (0 to 1).
+	 * {@code brace}: how far the other hand is braced along a blade (0 to 1). {@code left}: how much of a change of pose is still to go, and
+	 * {@code from}: at its start, where the other hand was on the weapon or off it (the weapon's frame, pixels from the grip).
 	 */
-	float lay(Track track, float now, ArmClear clear, ArmClear.Limb one, ArmClear.Limb two, Vector3f grip, Vector3f line, Vector3f way, Quaternionf chest, BodyRig.Grip hold, float brace) {
+	float lay(Track track, float now, ArmClear clear, ArmClear.Limb one, ArmClear.Limb two, Vector3f grip, Quaternionf blade, Vector3f way, Quaternionf chest, BodyRig.Grip hold, float brace,
+		float left, @Nullable Vector3f from) {
+		Vector3f line = blade.transform(this.line.set(0.0F, 0.0F, -1.0F));
 		// (as the rig has them, from where the weapon is drawn: braced, a sword's other hand goes from the hilt out along the blade)
 		float out = brace * 6.0F, hilt = hold == BodyRig.Grip.HILT ? 1.0F : 0.0F;
 		float at = hold.main() - hold.drawn() + out * (1.0F - hilt), on = hold.off() - hold.drawn() + out * (1.0F + hilt);
@@ -118,6 +138,13 @@ final class TwoHands {
 			this.other.hand.set(grip).fma(on, line);
 			track.back = back = anew ? back : Math.min(room, toward(track.back, back, SLIDES * passed));
 			this.other.hand.fma(-back, line);
+			on -= back;
+		}
+		if (from != null) {
+			track.off.set(from).add(0.0F, 0.0F, on);
+		}
+		if (left > 0.0F) {
+			this.other.hand.add(blade.transform(this.point.set(track.off)).mul(left));
 		}
 		this.main.stretch();
 		this.other.stretch();
@@ -127,11 +154,11 @@ final class TwoHands {
 			while (to < AHEAD && deep(clear, way, to) > ArmClear.GRAZE) {
 				to += ArmClear.STEP;
 			}
-			float from = to - ArmClear.STEP;
+			float less = to - ArmClear.STEP;
 			for (int i = 0; i < 4 && to < AHEAD; i++) {
-				float half = (from + to) * 0.5F;
+				float half = (less + to) * 0.5F;
 				if (deep(clear, way, half) > ArmClear.GRAZE) {
-					from = half;
+					less = half;
 				} else {
 					to = half;
 				}

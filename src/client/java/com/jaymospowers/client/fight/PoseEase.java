@@ -51,6 +51,8 @@ final class PoseEase {
 		private boolean pinned;
 		/** The pose has changed, and how far its elbows and knees are off isn't known yet. */
 		private boolean bends;
+		/** The pose has changed this frame. */
+		boolean changed;
 	}
 
 	private PoseEase() {
@@ -63,6 +65,7 @@ final class PoseEase {
 	 */
 	static float step(Track track, Parts parts, long owner, boolean pinned, boolean head, float now) {
 		float passed = now - track.seen;
+		track.changed = false;
 		if (!(Math.abs(passed) <= LOST)) {
 			track.easing = track.bends = false;
 			track.owner = owner;
@@ -74,6 +77,7 @@ final class PoseEase {
 		}
 		if (owner != track.owner) {
 			track.owner = owner;
+			track.changed = true;
 			track.easing = !pinned || head;
 			track.bends = !pinned;
 			track.pinned = pinned;
@@ -117,8 +121,8 @@ final class PoseEase {
 		return left <= 0.0F ? now : now + left * (track.bends ? track.bent[i][0] - now : track.bendOff[i][0]);
 	}
 
-	/** {@code bends}: how each elbow and knee is folded (the angle, the joint and 1 if sideways); how much further it's to be is written there. */
-	static void bend(Track track, float[][] bends, float left) {
+	/** {@code bends}: how each elbow and knee is folded (the angle, the joint and 1 if sideways); how much further it's to be is written there. {@code laid}: the elbows are as they're to be. */
+	static void bend(Track track, float[][] bends, float left, boolean laid) {
 		for (int i = 0; i < LIMBS; i++) {
 			float[] now = bends[i], was = track.bent[i], off = track.bendOff[i];
 			if (track.bends) {
@@ -128,6 +132,9 @@ final class PoseEase {
 				off[0] = alike ? was[0] - now[0] : 0.0F;
 				off[1] = like[1];
 				off[2] = like[2];
+			}
+			if (laid && i < 2) {
+				off[0] = 0.0F;
 			}
 			boolean straight = now[0] == 0.0F;
 			float more = left > 0.0F && (straight || now[2] == off[2]) ? off[0] * left : 0.0F;

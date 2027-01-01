@@ -13,6 +13,8 @@
 - **Long weapons** (greatsword, hammer, staff, spear, polearm) are held with bent elbows: both hands stay on the shaft, the rear
   one slides along it out of the belly. Illagers and wearers of Fantasy Armor, Immersive Armors or nanites keep straight arms, which
   clear the chest less well.
+- **Landing a plunge, and every other change of pose with a long weapon**: both hands stay on the shaft. They came up to 11 pixels off it for a
+  quarter of a second, and the shaft turned with the wrist. The weapon itself now goes over from one pose to the next, in any hand, and the arms follow it.
 - **A flinch** no longer pushes an arm into the chest, and what's held or worn flinches along.
 - **Fantasy Armor** takes its wearer's pose (fighting, crawling, downed); it walked on inside it. Nanite suits keep to the corrected arms too.
 - **Gauntlets, web shooters, the web shield and the xenoform band** go along with a bent elbow.
