@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.fight.combat;
 
-import com.jaymoskingdoms.ClassPerks;
+import com.jaymoskingdoms.player.skills.ClassPerks;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.bosses.Legendary;

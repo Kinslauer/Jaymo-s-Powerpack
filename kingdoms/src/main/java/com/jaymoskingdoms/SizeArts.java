@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.fight.combat.HeldFast;
+import com.jaymoskingdoms.player.skills.ClassTrees;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -81,7 +82,7 @@ public final class SizeArts {
 	static final double[] SCALES = {0.1, 0.25, 0.5, 1.0, 1.75, 2.75, 4.0};
 	static final double[] HEALTH = {-0.6, -0.4, -0.2, 0.0, 0.25, 0.5, 1.0};
 	static final double[] DAMAGE = {-0.7, -0.5, -0.25, 0.0, 0.25, 0.6, 1.0};
-	static final int NATURAL = 3, SMALL_FROM = 1, BIG_FROM = 4;
+	public static final int NATURAL = 3, SMALL_FROM = 1, BIG_FROM = 4;
 	/** Each size past the beast's own: step height and reach (blocks), safe fall (blocks). */
 	static final double STEP_PER = 0.5, REACH_PER = 1.5, FALL_PER = 3.0;
 	static final int STEP_COOLDOWN = 20;
@@ -191,7 +192,7 @@ public final class SizeArts {
 
 	// ---- the key (in a shape, or at any size but one's own) -------------------------------------------------------------------
 
-	static void key(ServerPlayer player, ArtKeys.Gesture gesture) {
+	public static void key(ServerPlayer player, ArtKeys.Gesture gesture) {
 		if (!(player.level() instanceof ServerLevel level) || !ClassTrees.check(player, SIZES)) {
 			return;
 		}
@@ -373,7 +374,7 @@ public final class SizeArts {
 	 * The Wild key held out of a shape: a ray that shrinks (or, {@code grow}, grows) the creature looked at, one size. With no
 	 * creature in sight a Druid of the {@link #SIZES} turns it on themselves.
 	 */
-	static void ray(ServerPlayer player, ServerLevel level, boolean grow) {
+	public static void ray(ServerPlayer player, ServerLevel level, boolean grow) {
 		LivingEntity target = ArtKeys.sight(player, RAY_REACH, e -> true);
 		// (one with the sizes but not the ray has only themself to turn it on, whatever stands in sight)
 		boolean rays = player.isCreative() || ClassTrees.has(player, RAY) > 0;

@@ -1,0 +1,20 @@
+{
+  "entity.jaymoskingdoms.bellwarden": "Bellwarden",
+  "message.jaymoskingdoms.shell_hunters.carried": "Your hands are tied. Somebody in plate has you over their shoulder.",
+  "talk.jaymoskingdoms.shell_hunters.found.0": "There. Hear it under the skin? Hold still and we'll have it off you.",
+  "talk.jaymoskingdoms.shell_hunters.found.1": "The sky's been clean for days and you're still wearing it. Come here.",
+  "talk.jaymoskingdoms.shell_hunters.found.2": "We rang it off my brother. He thanked us after. You will too.",
+  "talk.jaymoskingdoms.shell_hunters.took.0": "That's it in the glass. Now you. On your feet or over my shoulder.",
+  "talk.jaymoskingdoms.shell_hunters.took.1": "Got it. Bring the host too. They always go looking for another one.",
+  "talk.jaymoskingdoms.shell_hunters.warned.0": "You there. Step away from them. We've no quarrel with you yet.",
+  "talk.jaymoskingdoms.shell_hunters.warned.1": "Do you know what your friend's wearing? Stand clear.",
+  "talk.jaymoskingdoms.shell_hunters.shelters.0": "Sheltering it's the same as wearing it. Take this one as well.",
+  "talk.jaymoskingdoms.shell_hunters.shelters.1": "You were told. Bring them both in.",
+  "talk.jaymoskingdoms.shell_hunters.freed.0": "It's been gone from me for weeks. They kept saying one more day.",
+  "talk.jaymoskingdoms.shell_hunters.freed.1": "Thank you. They ring that bell every night. Every night.",
+  "talk.jaymoskingdoms.shell_hunters.freed.2": "I only found it in the barn. I didn't know what it was.",
+  "talk.jaymoskingdoms.shell_hunters.freed.3": "Is the sky still up there? Good. I'm going home.",
+  "talk.jaymoskingdoms.shell_hunters.bad.0": "They should have told you why I had the thick door.",
+  "talk.jaymoskingdoms.shell_hunters.bad.1": "It didn't come off. I told them it did.",
+  "talk.jaymoskingdoms.shell_hunters.bad.2": "We've been so hungry in here."
+}

@@ -2,6 +2,8 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.money.Money;
+import com.jaymoskingdoms.player.skills.AttributePractice;
+import com.jaymoskingdoms.player.skills.Presence;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;

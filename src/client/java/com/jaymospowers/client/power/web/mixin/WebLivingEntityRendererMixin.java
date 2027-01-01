@@ -31,6 +31,8 @@ abstract class WebLivingEntityRendererMixin {
 		com.jaymospowers.client.freerun.RunPose.rotate(state, poseStack, entityScale);
 		com.jaymospowers.client.freerun.UpRunPose.rotate(state, poseStack, entityScale);
 		com.jaymospowers.client.freerun.moves.RunMovesPose.rotate(state, poseStack, entityScale);
+		// a big symbiote body with no room over it is drawn smaller, about its feet
+		com.jaymospowers.client.power.web.WebHulk.rotate(state, poseStack);
 		com.jaymospowers.client.power.web.WebClimbPose.rotate(state, poseStack, entityScale);
 		com.jaymospowers.client.power.web.WebExecutionPose.rotate(state, poseStack, entityScale);
 		com.jaymospowers.client.power.web.WebBodyPose.rotate(state, poseStack, entityScale);
@@ -60,6 +62,8 @@ abstract class WebLivingEntityRendererMixin {
 		WebRagdoll.extract(entity, state, partialTicks);
 		// (a humanoid the symbiote rides is drawn as the strain's own body, its own model hidden)
 		com.jaymospowers.client.power.web.WebHostBody.extract(entity, state);
+		// (before the poses that aim at things: they aim in its own size)
+		com.jaymospowers.client.power.web.WebHulk.extractFit(entity, state);
 		com.jaymospowers.client.BodyMotion.extract(entity, state, partialTicks);
 		com.jaymospowers.client.moving.BodyWeight.extract(entity, state, partialTicks);
 		com.jaymospowers.client.body.BodyAnim.extract(entity, state, partialTicks);

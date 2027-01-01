@@ -219,7 +219,7 @@ public final class Corpses {
 		ResourceKey<Block> ashKey = ResourceKey.create(Registries.BLOCK, JaymosKitchen.id("ash_pile"));
 		ASH_PILE = Registry.register(BuiltInRegistries.BLOCK, ashKey,
 			new AshPileBlock(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(0.5F)
-				.sound(SoundType.SAND).setId(ashKey)));
+				.sound(SoundType.SAND).randomTicks().setId(ashKey)));
 		ResourceKey<Item> ashItemKey = ResourceKey.create(Registries.ITEM, JaymosKitchen.id("ash_pile"));
 		Registry.register(BuiltInRegistries.ITEM, ashItemKey,
 			new BlockItem(ASH_PILE, new Item.Properties().setId(ashItemKey).useBlockDescriptionPrefix()));
@@ -333,7 +333,7 @@ public final class Corpses {
 	}
 
 	/** The body {@code mob}'s {@link #LYING_TAG} asks for (the tag used up), or null if it carries none or it can't be read. */
-	private static @org.jspecify.annotations.Nullable RagdollBody lyingFrom(LivingEntity mob, RagdollRig rig) {
+	public static @org.jspecify.annotations.Nullable RagdollBody lyingFrom(LivingEntity mob, RagdollRig rig) {
 		for (String tag : java.util.List.copyOf(mob.entityTags())) {
 			if (tag.startsWith(LYING_TAG)) {
 				mob.removeTag(tag);

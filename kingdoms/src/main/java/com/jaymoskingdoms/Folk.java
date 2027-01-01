@@ -15,6 +15,7 @@ import com.jaymoskingdoms.night.vampires.Accusations;
 import com.jaymoskingdoms.night.vampires.Vampires;
 import com.jaymoskingdoms.player.faith.PatronChampions;
 import com.jaymoskingdoms.player.gear.Javelins;
+import com.jaymoskingdoms.player.skills.Skills;
 import com.jaymoskingdoms.world.woodland.LogHauls;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;

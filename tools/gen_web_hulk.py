@@ -1,14 +1,14 @@
 """The symbiote's big body (the hulk): an original box model built over the player's skeleton (head, body, arms and legs
 keep the player model's pivots, so every pose still drives it), and its texture, drawn here pixel by pixel (no art is
-copied). A towering brute of symbiote goo congealed over the wearer like muscle (Andy: "the size should come more from
-the goo congealing around the user like muscles ... by engulfing the player"): every muscle is a rounded mass (a few
-overlapping boxes with their edges taken in, so it reads as a smooth lump, not a plate; see mass()), the masses
-overlapping and flowing into each other: a deep ribcage under heavy pecs, lats flaring out of the back, a thick waist
-and pelvis, great round shoulders on hunched traps, thick arms ending in big fists with bone spurs breaking out of the
-forearms, legs like tree trunks with clawed toes, and the head up on the traps, its skull swelling at the back, with
-big angular eyes, a hinged lower jaw and rows of fangs (cut out of the texture). The texture shades each mass as if it
-were round (lit from above, darker where it tucks into its neighbours, a wet sheen and the strain's rim; paint_hulk()),
-so the boxes read as glossy goo.
+copied). Andy picked its look from pictures (2026-12-31, "The Wound" with changes): "Use the existing big suit head on
+the wound, and instead of the bone white spines incorporate the tendrils and no open chest, the arms should be more
+posable so give them more joints same with the legs", then "Build it with veins". A wall of black muscle about five
+blocks tall: broad pecs that meet over a sunk breastbone, a stacked belly, boulder shoulders, forearms heavier than the
+thighs, small tendrils of its own off the shoulders and forearms (LASHES), and lit veins (VEIN_LINES) that glow at night.
+Each arm bends at the shoulder, elbow, wrist, and two joints in each of four fingers and a thumb; each leg at the hip,
+knee, ankle and toes (JOINTS; client WebHulkLimbs moves them). A round ball of muscle sits in every joint, so no gap
+opens as it bends. The body is laid out as the pictures were: x out from the middle, y UP from the ground, the front
+-z, in model pixels (mass(), JOINTS); the mesh turns it into the player model's space.
 
 Every muscle is its own part (its boxes together), so the equip animation can flow them on one at a time, in ORDER,
 and swell them (client WebHulk.Model.build, WebSuitGrowth): the order follows the film's transformation (Andy's clip):
@@ -25,11 +25,13 @@ plates scrapped, Andy: "it doesnt fit the new aesthetic").
 
 Writes:
   src/main/resources/assets/jaymospowers/textures/entity/web_symbiote_hulk.png
+  src/main/resources/assets/jaymospowers/textures/entity/web_symbiote_hulk_glow.png  (its lit veins; _white: the white strain's)
   src/main/resources/assets/jaymospowers/textures/entity/web_symbiote_flesh.png
   src/main/resources/assets/jaymospowers/textures/entity/web_symbiote_mouth.png
   src/client/java/com/jaymospowers/client/power/web/WebHulkMesh.java  (generated: don't edit by hand)
   src/client/java/com/jaymospowers/client/power/web/WebMawMesh.java  (generated: don't edit by hand)
-Then run tools/gen_web_strains.py for the white and red strains' twins of the textures.
+Then run tools/gen_web_strains.py for the white and red strains' twins of the textures, and
+tools/gen_symbiote_emblem_map.py (the costume emblem's place on the chest, off these boxes).
 Run from the project root:  python3 -I tools/gen_web_hulk.py
 """
 import math
@@ -42,7 +44,7 @@ PROJECT = Path(__file__).resolve().parent.parent
 TEXTURES = PROJECT / "src" / "main" / "resources" / "assets" / "jaymospowers" / "textures" / "entity"
 JAVA = PROJECT / "src" / "client" / "java" / "com" / "jaymospowers" / "client" / "power" / "web" / "WebHulkMesh.java"
 
-TEX_W, TEX_H = 256, 160
+TEX_W, TEX_H = 512, 128
 
 BLACK = (14, 14, 19)
 DEEP = (6, 6, 9)
@@ -113,60 +115,387 @@ def mirrored(x):
     return -x
 
 
-# ---- the frame: a tall behemoth, not a squat gremlin (Andy: "increase the size of his torso/ abdomen ... he needs a
-# thinner waist and legs that extend out to the current upper body bulk"). On the big body (client WebHulk.shift) the
-# hips sit LEG_LIFT higher than the player's, so the legs run 12 + LEG_LIFT down to the ground, and the neck BODY_LIFT
-# higher, so the torso runs TORSO from the neck to the hips. Everything keeps the player model's joints.
-BODY_LIFT, LEG_LIFT = 6, 4
-TORSO = 12 - LEG_LIFT + BODY_LIFT
-LEG = 12 + LEG_LIFT
-
 # the order the goo flows on in (the film's transformation): the chest, the arms, down them, over the shoulders and the
 # back, down the legs, the head swallowed last and its jaws closing over it
 CHEST, ARMS, FOREARMS, SHOULDERS, THIGHS, SHINS, FEET, HEAD, JAWS = range(9)
 
-# ---- the torso (pivot at the neck): a deep, broad V-tapered ribcage under heavy pecs, flaring lats, a tighter
-# athletic waist and pelvis, high arched traps wrapping into the neck, and a spine ridge down the back. ----
-mass("body", "core", (0, 4.0, 0), (15, 8, 8), "goo", CHEST, 2, 1)
-for side, sx in (("r", 1), ("l", -1)):
-    mass("body", "pec_" + side, (-4.0 * sx, 3.5, -4.3), (7, 6, 3), "pec", CHEST, 1)
-    mass("body", "lat_" + side, (-7.5 * sx, 5.2, 0.8), (5, 8, 7), "goo", FOREARMS, 2)
-mass("body", "waist", (0, 10.2, 0.2), (9, 5, 6), "goo", ARMS, 1)
-mass("body", "abs", (0, 9.8, -2.8), (7, 6, 2), "abs", ARMS, 1)
-mass("body", "back", (0, 4.6, 3.8), (13, 9, 3), "back", FOREARMS, 1)
-mass("body", "spine_u", (0, 3.0, 5.3), (3, 5, 2), "goo", SHOULDERS, 1)
-mass("body", "spine_l", (0, 8.2, 4.4), (3, 5, 2), "goo", SHOULDERS, 1)
-mass("body", "hips", (0, 13.5, 0.4), (10, 4, 7), "goo", SHOULDERS, 1)
-mass("body", "traps", (0, -1.2, 1.4), (14, 6, 7), "goo", SHOULDERS, 2, 1)
+# ---- the frame (pixels). On the big body (client WebHulk.shift) the hips sit LEG_LIFT higher than the player's, so the
+# legs run LEG down to the ground, and the neck BODY_LIFT higher, so the torso runs TORSO from the neck to the hips. ----
+LEG, TORSO = 27, 20
+LEG_LIFT, BODY_LIFT = LEG - 12, LEG + TORSO - 24
+NECK = LEG + TORSO
+# the shoulders and hips, out from the middle, and how far the shoulders hang below the neck (the player's: 5, 1.9, 2)
+SHOULDER_X, SHOULDER_DOWN, HIP_X = 15, 4, 5.4
 
-# ---- the arms (right: pivot at the shoulder; the left is the mirror): huge rounded deltoid shoulders, thick upper arm
-# with bicep and tricep mass, heavy forearms, big clawed fists, and jagged bone/chitin spurs along the outer forearm ----
-for side, part, sx in (("r", "right_arm", 1), ("l", "left_arm", -1)):
-    mass(part, "shoulder", (-1.2 * sx, -1.2, 0), (10, 8, 9), "goo", SHOULDERS, 2, 1, pivot=(0, -1, 0))
-    mass(part, "upper", (-0.6 * sx, 5.8, 0), (7, 8, 7), "goo", ARMS, 1)
-    mass(part, "bicep", (-0.6 * sx, 5.2, -3.2), (5, 5, 3), "goo", ARMS, 1, pivot=(0, 3, 0))
-    mass(part, "tricep", (-0.6 * sx, 5.5, 3.0), (5, 5, 2), "goo", ARMS, 1, pivot=(0, 3, 0))
-    mass(part, "fore", (-0.6 * sx, 12.2, -0.5), (8, 7, 8), "fore", FOREARMS, 2, 1)
-    mass(part, "wrist", (-0.6 * sx, 16.0, -0.5), (6, 2, 6), "goo", FOREARMS, 1)
-    mass(part, "fist", (-0.6 * sx, 18.4, -0.5), (7, 5, 7), "goo", SHOULDERS, 1)
-    plain(part, "knuckles", (-3.6 if sx > 0 else -2.4, 16.4, -4.75), (6, 3, 1), "knuckle", (0, 17, -4), FEET)
-    for i, x in enumerate((-3.2, -1.0, 1.2)):
-        cx = x if sx > 0 else -x - 1
-        plain(part, "claw%d" % i, (cx, 20.6, -4.2), (1, 2, 1), "bone", (0, 20, -4), FEET)
-    for i, (y, h) in enumerate(((9.5, 3), (12.2, 2), (14.4, 2))):
-        z = (-1.6, 0.2, -0.8)[i]
-        plain(part, "spur%d" % i, (-5.4 if sx > 0 else 4.4, y, z), (1, h, 1), "bone", (-4 * sx, 12, 0), FEET)
+# ---- the joints: each one's name -> the joint it hangs off (its path from the root) and where it is (x out, y up from the
+# ground, z back; the right side's, mirrored for the left). The first six are the player model's own parts. ----
+FINGERS, FINGER_GAP = 4, 2.5
+HAND_X = 17.2
+FINGER_X = [HAND_X + (i - (FINGERS - 1) / 2) * FINGER_GAP for i in range(FINGERS)]
+LIMB_JOINTS = {
+    "arm": [("elbow", (), (16, 30.4, 1)), ("wrist", ("elbow",), (HAND_X, 18.6, -0.6)),
+            ("thumb", ("elbow", "wrist"), (13.2, 16.6, -3)), ("thumb_tip", ("elbow", "wrist", "thumb"), (13.2, 13.4, -3))]
+           + [j for i, x in enumerate(FINGER_X) for j in (
+               ("finger%d" % i, ("elbow", "wrist"), (x, 14.4, -1.2)),
+               ("finger%d_tip" % i, ("elbow", "wrist", "finger%d" % i), (x, 10.6, -1.2)))],
+    "leg": [("knee", (), (6.2, 14.4, -0.6)), ("ankle", ("knee",), (6.6, 3.4, 0.8)), ("toes", ("knee", "ankle"), (6.6, 1.4, -4.4))],
+}
+ROOTS = {"body": (0, NECK, 0), "arm": (SHOULDER_X, NECK - SHOULDER_DOWN, 0), "leg": (HIP_X, LEG, 0)}
+# every joint of both sides: its path from the root -> its place (model space's x: the wearer's right is -x)
+JOINTS = {}
+for limb, joints in LIMB_JOINTS.items():
+    for side, sx in (("right_", -1), ("left_", 1)):
+        x, y, z = ROOTS[limb]
+        JOINTS[(side + limb,)] = (x * sx, y, z)
+        for name, under, (x, y, z) in joints:
+            JOINTS[(side + limb,) + under + (name,)] = (x * sx, y, z)
+JOINTS[("body",)] = ROOTS["body"]
 
-# ---- the legs (pivot at the hip, LEG long): thighs like tree trunks with the quads bulging over the knee, a heavy
-# calf behind the shin, broad feet with clawed toes ----
-for side, part, sx in (("r", "right_leg", 1), ("l", "left_leg", -1)):
-    mass(part, "thigh", (0, 3, 0), (9, 9, 8), "goo", THIGHS, 2, 1, pivot=(0, 0, 0))
-    mass(part, "quad", (0, 5.2, -3.7), (6, 6, 2), "goo", THIGHS, 1, pivot=(0, 3, 0))
-    mass(part, "calf", (0, 10.2, 0.8), (7, 6, 7), "goo", SHINS, 1, pivot=(0, 8, 0))
-    mass(part, "shin", (0, 11.5, -1), (5, 7, 5), "goo", SHINS, 1, pivot=(0, 8, 0))
-    mass(part, "foot", (0, LEG - 1, -1.5), (8, 2, 8), "foot", FEET, 1)
-    for i, x in enumerate((-3, -0.5, 2)):
-        plain(part, "toe%d" % i, (x if sx > 0 else -x - 1, LEG - 1, -7.2), (1, 1, 3), "bone", (0, LEG - 1, -5), FEET)
+# the body's boxes: dicts of path (the joint it hangs off), name, order, centre, size, rot (degrees), paint, and twin (the
+# right side's box a left one shares its texture with)
+BODY = []
+
+
+def box(path, name, order, centre, size, paint, rot=(0, 0, 0), grow=None, twin=None):
+    b = dict(path=path, name=name, order=order, centre=tuple(centre), full=tuple(size), rot=tuple(rot), paint=paint, grow=grow, twin=twin,
+             size=tuple(max(1, round(v)) for v in size))
+    BODY.append(b)
+    return b
+
+
+def lump(joint, name, order, centre, size, paint, rot=(0, 0, 0)):
+    """
+    One box of the body, off {@code joint}: "body", or a limb's joint from its shoulder or hip down ("arm/elbow"), made
+    for both sides. {@code centre} is in the layout's space (see the module notes), {@code rot} degrees about x, y, z.
+    A box on the torso off its middle ("pec*") is made for both sides too, each with its own texture (the emblem's map).
+    """
+    x, y, z = centre
+    if joint == "body":
+        if "*" not in name:
+            box(("body",), name, order, centre, size, paint, rot)
+            return
+        for side, sx in (("r", -1), ("l", 1)):
+            box(("body",), name.replace("*", "_" + side), order, (x * sx, y, z), size, paint, (rot[0], rot[1] * sx, rot[2] * sx))
+        return
+    right = box(tuple(("right_" + joint).split("/")), name, order, (-x, y, z), size, paint, (rot[0], -rot[1], -rot[2]))
+    box(tuple(("left_" + joint).split("/")), name, order, centre, size, paint, rot, twin=right)
+
+
+def along(a, b):
+    """The rotation (degrees) that points a box's y axis from a to b, and how long that is."""
+    d = [b[k] - a[k] for k in range(3)]
+    n = math.sqrt(sum(v * v for v in d))
+    rx = math.asin(max(-1.0, min(1.0, d[2] / n)))
+    return (math.degrees(rx), 0.0, math.degrees(math.atan2(-d[0], d[1]))), n
+
+
+def claw(joint, name, order, points, widths, over=0.5):
+    """A claw of bone along {@code points}, a box to each stretch."""
+    for i in range(len(points) - 1):
+        a, b = points[i], points[i + 1]
+        rot, n = along(a, b)
+        lump(joint, "%s%d" % (name, i), order, tuple((a[k] + b[k]) / 2 for k in range(3)), (widths[i], n + over, widths[i]), "bone", rot)
+
+
+# ---- the torso: hips and a stacked belly under a barrel of a chest, the pecs meeting over a sunk breastbone, great traps
+# up to the head, and a hard ridge down the back ----
+lump("body", "hips", SHOULDERS, (0, 26.6, 0), (13, 5.4, 8.8), "flesh")
+lump("body", "waist", ARMS, (0, 30.6, 0), (11, 6.6, 7.8), "flesh")
+lump("body", "flank*", ARMS, (5, 30.8, -0.4), (3.4, 6.8, 7), "flesh", (0, 0, -8))
+lump("body", "abs_low*", ARMS, (2, 27.8, -3.9), (3.6, 3.2, 1.8), "bright", (-3, 0, 0))
+lump("body", "abs_mid*", ARMS, (2.2, 31.4, -3.9), (4, 3.4, 1.8), "bright", (3, 0, 0))
+lump("body", "abs_top*", ARMS, (2.3, 35.6, -4.7), (4.3, 3.8, 2.4), "bright", (4, 0, 0))
+lump("body", "core", CHEST, (0, 40, 1.8), (21, 15, 10), "flesh", (8, 0, 0))
+lump("body", "rib*", CHEST, (8.6, 39.6, -1.2), (7.6, 14, 11), "flesh", (6, 0, -5))
+lump("body", "pec*", CHEST, (5.1, 43, -5.6), (10, 8, 5), "flesh", (14, -9, -4))
+lump("body", "pec_low*", CHEST, (5.2, 40, -6.6), (8.8, 3, 3.4), "bright", (20, -9, -6))
+lump("body", "breastbone", CHEST, (0, 43, -5.6), (1.6, 8, 2.6), "sunk", (14, 0, 0))
+lump("body", "lat*", FOREARMS, (10.6, 35.6, 0.8), (5.4, 10, 9.4), "flesh", (4, 0, -13))
+lump("body", "serratus*", FOREARMS, (6.8, 35.6, -4.2), (4.6, 5.6, 3.6), "flesh", (4, -14, -12))
+lump("body", "traps", SHOULDERS, (0, 47.4, 3.4), (18.6, 6, 10), "flesh", (14, 0, 0))
+lump("body", "nape", SHOULDERS, (0, 50.8, 4.6), (12, 4.4, 8.4), "flesh", (18, 0, 0))
+lump("body", "throat", SHOULDERS, (0, 48.4, -3), (10.6, 8, 8), "flesh", (30, 0, 0))
+lump("body", "collar*", SHOULDERS, (6, 50, 0.4), (5.4, 5.4, 9), "flesh", (16, 14, -24))
+lump("body", "back", FOREARMS, (0, 41, 7.4), (15, 13, 3.4), "flesh", (4, 0, 0))
+lump("body", "spine_u", SHOULDERS, (0, 43, 9), (4, 14, 2.4), "plate", (6, 0, 0))
+lump("body", "spine_l", SHOULDERS, (0, 31, 4.6), (4, 8, 2.4), "plate")
+
+# ---- the arms: boulder shoulders, a thick upper arm, a ball at the elbow, a forearm heavier than the thigh, a ball at the
+# wrist, a slab of a palm, and four fingers and a thumb that each end in a claw ----
+lump("arm", "shoulder", SHOULDERS, (15.4, 43.6, 0.6), (11.4, 11, 12.4), "flesh", (6, 0, -10))
+lump("arm", "shoulder_top", SHOULDERS, (16, 48, 0.8), (9.4, 4, 11.4), "plate", (6, 0, -16))
+lump("arm", "shoulder_out", SHOULDERS, (19.4, 43.6, 0.4), (4.8, 7.8, 9.4), "plate", (4, 0, -14))
+lump("arm", "upper", ARMS, (15.6, 36.2, 0.6), (7.8, 12, 8.4), "flesh", (0, 0, 5))
+lump("arm", "bicep", ARMS, (15.3, 36.6, -3.6), (5.4, 7.4, 3.4), "bright", (0, 0, 5))
+lump("arm", "tricep", ARMS, (15.6, 35.8, 4.6), (5.4, 7.4, 2.6), "bright", (0, 0, 5))
+lump("arm", "elbow_ball", ARMS, (16, 30.4, 1), (6.6, 6, 6), "flesh", (45, 0, 0))
+lump("arm/elbow", "fore", FOREARMS, (16.6, 25.6, 0), (9.8, 10.4, 10.4), "flesh", (0, 0, 4))
+lump("arm/elbow", "fore_low", FOREARMS, (16.9, 21.6, -0.3), (7.8, 5, 8.4), "flesh")
+lump("arm/elbow", "fore_out", FOREARMS, (20.2, 25.6, 0), (4.2, 10, 8), "plate", (0, 0, 2))
+lump("arm/elbow", "fore_front", FOREARMS, (16.4, 26, -5), (6.4, 7.4, 2.4), "bright", (0, 0, 4))
+lump("arm/elbow", "wrist_ball", FOREARMS, (HAND_X, 18.6, -0.6), (5.6, 4.8, 4.8), "flesh", (45, 0, 0))
+lump("arm/elbow/wrist", "palm", SHOULDERS, (HAND_X, 16.2, -0.8), (9.6, 4.8, 5), "flesh")
+lump("arm/elbow/wrist", "palm_back", SHOULDERS, (HAND_X, 16.6, -3.2), (8.6, 3.4, 1.8), "plate")
+for i, x in enumerate(FINGER_X):
+    reach = (4.6, 5.6, 5.4, 4.4)[i]
+    f = "arm/elbow/wrist/finger%d" % i
+    lump(f, "bone%d" % i, FEET, (x, 12.4, -1.2), (2.3, 5, 2.7), "flesh")
+    lump(f, "knuckle%d" % i, FEET, (x, 14.2, -2.2), (2.5, 2.2, 2.2), "plate")
+    claw("%s/finger%d_tip" % (f, i), "claw%d_" % i, FEET,
+         [(x, 11.2, -1.2), (x, 10.6 - reach * 0.55, -1), (x, 10.6 - reach, 0.2)], (2, 1.2))
+lump("arm/elbow/wrist/thumb", "thumb_bone", FEET, (13.2, 15, -3), (2.6, 4.4, 2.8), "flesh")
+claw("arm/elbow/wrist/thumb/thumb_tip", "thumb_claw", FEET, [(13.2, 14, -3), (13.2, 11.6, -2.8), (13.2, 9.4, -1.8)], (2.1, 1.2))
+
+# ---- the legs: tree trunks with a ball at the knee, a ball at the ankle, a heavy foot and clawed toes ----
+lump("leg", "thigh", THIGHS, (5.8, 21, 0), (9, 14, 9.4), "flesh", (0, 0, 3))
+lump("leg", "thigh_out", THIGHS, (8.4, 21.6, -0.8), (4.4, 11, 7.4), "flesh", (0, 0, 6))
+lump("leg", "quad", THIGHS, (5.8, 21, -4.8), (5.6, 9, 2.4), "bright", (-4, 0, 3))
+lump("leg", "knee_ball", THIGHS, (6.2, 14.4, -0.4), (6.8, 5.6, 6.2), "flesh", (45, 0, 0))
+lump("leg/knee", "kneecap", SHINS, (6.2, 14.4, -4.2), (5.6, 4.8, 2.4), "plate")
+lump("leg/knee", "calf", SHINS, (6.4, 10.4, 1.1), (7.4, 8, 7.4), "flesh", (6, 0, 0))
+lump("leg/knee", "shin", SHINS, (6.5, 6.4, 0.6), (5.6, 5, 5.6), "flesh", (2, 0, 0))
+lump("leg/knee", "shin_front", SHINS, (6.4, 8.8, -2.8), (4.4, 8.6, 2), "plate", (3, 0, 0))
+lump("leg/knee", "ankle_ball", SHINS, (6.6, 3.8, 0.8), (4.8, 4.2, 4.2), "flesh", (45, 0, 0))
+lump("leg/knee/ankle", "foot", FEET, (6.6, 1.6, -0.6), (7.6, 3.2, 8.8), "plate")
+lump("leg/knee/ankle", "instep", FEET, (6.6, 3.4, -1.6), (5.6, 2, 5), "flesh", (12, 0, 0))
+lump("leg/knee/ankle/toes", "toe_pad", FEET, (6.6, 1.2, -5.2), (7.8, 2.4, 2.8), "flesh")
+for i, dx in enumerate((-2.6, 0, 2.6)):
+    claw("leg/knee/ankle/toes", "toe%d_" % i, FEET, [(6.6 + dx, 1.5, -6), (6.6 + dx * 1.25, 0.7, -9.4)], (1.8,), 0.4)
+
+# ---- its own small tendrils, where the bone spurs stood (the big ones off its back are WebTendrilLayer's): off the
+# shoulders and forearms, LASH_PIECES boxes each, every one hung off the end of the one before (client WebHulkLimbs sways
+# them, and grows and sinks them with the big ones). The joint, its root, how far round from straight back it points and how
+# far up (radians), its thickness and its length. ----
+LASH_PIECES, LASH_TAPER = 6, 0.8
+LASHES = [
+    ("arm", (17.4, 48, 2.5), 0.75, 0.95, 3.0, 23),
+    ("arm", (21, 44.4, 2.8), 1.25, 0.55, 2.5, 18),
+    ("arm/elbow", (20.2, 30.4, 3.4), 0.7, 0.5, 2.2, 15),
+    ("arm/elbow", (21.4, 26, 3), 0.95, 0.15, 1.9, 12),
+]
+
+
+def lash_paths():
+    """Each lash of both sides: its first piece's path, its side, its row in LASHES."""
+    return [((side + row[0]).split("/") + ["lash%d" % i], sx, row) for side, sx in (("right_", -1), ("left_", 1)) for i, row in enumerate(LASHES)]
+
+
+# every lash piece is a box of its own size, all lashes of a row sharing theirs: (row, piece) -> the box (for packing)
+LASH_BOXES = {}
+for i, row in enumerate(LASHES):
+    for k in range(LASH_PIECES):
+        width = max(1, round(row[4] * LASH_TAPER ** k))
+        LASH_BOXES[i, k] = dict(size=(width, width, math.ceil(row[5] / LASH_PIECES)), thick=row[4] * LASH_TAPER ** k, long=row[5] / LASH_PIECES)
+BOXES.extend(LASH_BOXES.values())
+
+
+def twins():
+    """A left limb's box wears its right one's texture (after pack())."""
+    for b in BODY:
+        if b["twin"]:
+            b["uv"] = b["twin"]["uv"]
+
+
+# ---- the paint: each face lit from above, dark where it meets the next mass, sinew down it, a few wet glints ----
+INK, PIT, HIDE, GLINT = (27, 25, 35), (11, 10, 15), (66, 68, 92), (98, 107, 138)
+
+
+def paint_flesh(face, w, h, r, k=1.0):
+    streak = [r.random() for _ in range(w)]
+    grain = [[r.random() for _ in range(w)] for _ in range(h)]
+    gx, gy = r.randrange(w), r.randrange(max(1, h // 2))
+
+    def at(i, j):
+        if face == "top":
+            c = lerp(INK, HIDE, 0.55 + 0.3 * grain[j][i])
+            return lerp(c, PIT, 0.25) if i in (0, w - 1) or j in (0, h - 1) else c
+        if face == "bottom":
+            return lerp(PIT, INK, 0.3 * grain[j][i])
+        t = j / max(1, h - 1)
+        c = lerp(lerp(INK, HIDE, 0.42 * (1 - t) + 0.28 * (streak[i] > 0.7) + 0.12 * grain[j][i]), PIT, 0.75 * t * t)
+        if j == 0:
+            c = lerp(c, HIDE, 0.75)
+        if w > 3 and i in (0, w - 1):
+            c = lerp(c, PIT, 0.55)
+        if h > 3 and j == h - 1:
+            c = PIT
+        if w > 3 and h > 3 and abs(i - gx) <= 1 and gy <= j <= gy + max(1, h // 5) and 0 < i < w - 1:
+            c = lerp(c, GLINT, 0.8 if i == gx else 0.4)
+        return c
+    return lambda i, j: tuple(min(255, int(round(v * k))) for v in at(i, j))
+
+
+def paint_plate(face, w, h, r):
+    grain = [[r.random() for _ in range(w)] for _ in range(h)]
+
+    def at(i, j):
+        if face == "top":
+            c = lerp(INK, HIDE, 0.85)
+        else:
+            c = lerp(INK, HIDE, 0.5 - 0.4 * j / max(1, h - 1) + 0.15 * grain[j][i])
+        if j == 0 and face != "bottom":
+            return lerp(HIDE, GLINT, 0.75)
+        if i in (0, w - 1) or j in (0, h - 1):
+            c = lerp(c, HIDE if j < h / 2 else PIT, 0.5)
+        return c
+    return at
+
+
+def paint_bone(face, w, h, r):
+    grain = [[r.random() for _ in range(w)] for _ in range(h)]
+    return lambda i, j: lerp(BONE, BONE_SHADE, 0.55 * j / max(1, h - 1) + 0.35 * grain[j][i] + (0.3 if face == "bottom" else 0))
+
+
+PAINTS = {
+    "flesh": paint_flesh,
+    "bright": lambda *a: paint_flesh(*a, k=1.12),
+    "sunk": lambda *a: paint_flesh(*a, k=0.55),
+    "plate": paint_plate,
+    "bone": paint_bone,
+}
+
+
+def paint_body(img):
+    for n, b in enumerate(b for b in BODY if not b["twin"]):
+        for f, (x0, y0, w, h) in faces(b).items():
+            at = PAINTS[b["paint"]](f, w, h, random.Random("%d %s" % (n, f)))
+            for j in range(h):
+                for i in range(w):
+                    img.putpixel((x0 + i, y0 + j), at(i, j) + (255,))
+    for (i, k), b in LASH_BOXES.items():
+        for f, (x0, y0, w, h) in faces(b).items():
+            r = random.Random("lash %d %d %s" % (i, k, f))
+            for y in range(h):
+                for x in range(w):
+                    c = lerp(PIT, INK, 0.3 + 0.7 * r.random())
+                    if r.random() < 0.14 or f == "top" and x == w // 2:
+                        c = lerp(c, HIDE, 0.6)
+                    img.putpixel((x0 + x, y0 + y), c + (255,))
+
+
+# ---- the lit veins, on a sheet of their own GLOW_SCALE times as fine as the body's, so they're thin cracks of light and not
+# whole pixels of it. Few of them, and long: a knot under the breastbone feeds two out over the pecs to the shoulders and one
+# down the belly; one runs down the front, the outside and the back of each arm and leg; one runs down the spine. Each is a
+# line through the layout's space (the +x side's) seen from one way ("out": the way it faces), and drawn on whatever faces
+# that way or lies edge on to it, so it runs on unbroken from one mass to the next and down the step between them. ----
+# {the texture's suffix: (the line's middle, its edge)}: the black strain's a cold violet (its hide's own old veins, lit), the
+# white one's the pale gold its plain suit's veins are (tools/gen_web_strains.py, VEIN_COLOURS)
+VEIN_GLOW = {"": ((222, 202, 255), (104, 60, 214)), "_white": ((255, 236, 170), (196, 140, 44))}
+GLOW_SCALE = 4
+# half a vein's width lit full, and with its edge (pixels); how far in front of or behind it the faces it's drawn on may be
+VEIN_CORE, VEIN_EDGE, VEIN_DEEP = 0.24, 0.52, 4.0
+FRONT, BACK, OUT = (0, 0, -1), (0, 0, 1), (1, 0, 0)
+VEIN_LINES = [
+    # (its joint's first part, the way it faces, on both sides of the body, the points along it, how many twigs)
+    ("body", FRONT, True, [(0, 39.6, -7.5), (3, 41.4, -8), (6, 41, -8), (8.6, 43.8, -7), (12, 45.6, -5.5)], 2),
+    ("body", FRONT, False, [(0, 39.6, -7.5), (-0.9, 36.6, -5.5), (1, 33.4, -5), (-0.7, 30, -5), (0.6, 26, -5)], 2),
+    ("body", BACK, False, [(0, 48, 8), (0.8, 44, 9), (-0.7, 39, 9), (0.6, 33, 7), (0, 27, 5)], 0),
+    ("body", BACK, True, [(0.7, 43.6, 9), (4.4, 45.4, 9), (8.4, 43.8, 8), (12, 45.4, 6)], 1),
+    ("arm", FRONT, False, [(12.6, 45.6, -6), (16.4, 42, -6), (14.8, 38, -5.5), (16.6, 33, -4.5), (15, 28.4, -5.5), (17.6, 24.4, -5.5),
+                           (16, 20.6, -5), (17.2, 16.6, -4)], 2),
+    ("arm", OUT, False, [(21, 45, 1), (21, 40, -1.2), (20, 35, 1), (20.5, 29, -0.6), (21, 24, 1.2), (20.5, 19, 0)], 2),
+    ("arm", BACK, False, [(13, 45, 6), (16.6, 41, 6), (15, 35, 5), (17, 28, 5), (16, 20, 4)], 1),
+    ("leg", FRONT, False, [(5.2, 26, -5.5), (6.9, 21.4, -5.5), (5, 17.4, -5.5), (6.8, 13.6, -5), (5.6, 8.6, -4), (6.6, 3.4, -4)], 2),
+    ("leg", OUT, False, [(10, 24, 0.4), (10, 19, -1.4), (10, 14, 0.6), (9, 9, -0.4), (9, 4, 0.8)], 1),
+    ("leg", BACK, False, [(5.6, 24, 4), (6.8, 18, 4), (5.4, 11, 4.5), (6.6, 5, 4)], 0),
+]
+
+
+def vein_segments():
+    """Every vein as short, wandering stretches: (joint's first part, the way it faces, a, b, the width's share)."""
+    r = random.Random(1231)
+    out = []
+    for limb, way, both, points, twigs in VEIN_LINES:
+        # across the way it faces, level
+        side = (abs(way[2]), 0, abs(way[0]))
+        for sx in (1, -1) if both else (1,):
+            path = [points[0]]
+            for a, b in zip(points, points[1:]):
+                n = max(1, round(math.dist(a, b) / 1.3))
+                for i in range(1, n + 1):
+                    off = 0.0 if i == n else r.uniform(-0.55, 0.55)
+                    path.append(tuple(a[k] + (b[k] - a[k]) * i / n + off * side[k] for k in range(3)))
+            lines = [(path, 1.0)]
+            for t in range(twigs):
+                i = round(len(path) * (t + 1) / (twigs + 1))
+                at, lean, turn = path[i], r.choice((-1, 1)), r.uniform(0.6, 1.1)
+                twig = [at]
+                for _ in range(3):
+                    at = tuple(at[k] + side[k] * lean * math.sin(turn) * 1.3 for k in range(3))
+                    at = (at[0], at[1] - math.cos(turn) * 1.3, at[2])
+                    turn += r.uniform(-0.5, 0.3)
+                    twig.append(at)
+                lines.append((twig, 0.65))
+            for line, share in lines:
+                # thinning out to its end
+                for i, (a, b) in enumerate(zip(line, line[1:])):
+                    thin = share * (1.0 if share == 1.0 else 1.0 - 0.5 * i / (len(line) - 1))
+                    out.append((limb, way, tuple((p[0] * sx, p[1], p[2]) for p in (a, b)), thin))
+    return out
+
+
+def turn(rot):
+    """The matrix of a turn about x, then y, then z (degrees), as ModelPart turns."""
+    x, y, z = (math.radians(v) for v in rot)
+    cx, sx, cy, sy, cz, sz = math.cos(x), math.sin(x), math.cos(y), math.sin(y), math.cos(z), math.sin(z)
+    return ((cz * cy, cz * sy * sx - sz * cx, cz * sy * cx + sz * sx), (sz * cy, sz * sy * sx + cz * cx, sz * sy * cx - cz * sx), (-sy, cy * sx, cy * cx))
+
+
+def spun(m, v):
+    return tuple(sum(m[i][k] * v[k] for k in range(3)) for i in range(3))
+
+
+def layout_point(b, name, xx, yy):
+    """Where a texel of a body box's face is in the layout's space (the texel's middle, on the box's full size), and the face's outward way."""
+    w, h, d = b["size"]
+    u, v = xx + 0.5, yy + 0.5
+    p, n = {
+        "east": ((-w / 2, h / 2 - v, d / 2 - u), (-1, 0, 0)), "front": ((u - w / 2, h / 2 - v, -d / 2), (0, 0, -1)),
+        "west": ((w / 2, h / 2 - v, u - d / 2), (1, 0, 0)), "back": ((w / 2 - u, h / 2 - v, d / 2), (0, 0, 1)),
+        "top": ((u - w / 2, h / 2, d / 2 - v), (0, 1, 0)), "bottom": ((u - w / 2, -h / 2, d / 2 - v), (0, -1, 0)),
+    }[name]
+    m = turn(b["rot"])
+    p = spun(m, tuple(p[k] * b["full"][k] / b["size"][k] for k in range(3)))
+    return tuple(p[k] + b["centre"][k] for k in range(3)), spun(m, n)
+
+
+def glow(colours):
+    """The lit veins alone, on the body's sheet GLOW_SCALE times as fine (drawn over it at full brightness: client WebSymbioteLayer, WebHostBody)."""
+    core, edge = colours
+    img = Image.new("RGBA", (TEX_W * GLOW_SCALE, TEX_H * GLOW_SCALE), (0, 0, 0, 0))
+    segments = vein_segments()
+    for b in BODY:
+        # (the limbs' sheet is the right side's, laid out here on the +x side: the left limb's boxes)
+        if b["paint"] == "bone" or b["path"][0].startswith("right_"):
+            continue
+        limb = b["path"][0].split("_")[-1]
+        flip = limb != "body"
+        for name in ("east", "front", "west", "back", "top", "bottom"):
+            x0, y0, w, h = faces(b)[{"east": "west", "west": "east"}.get(name, name) if flip else name]
+            (centre, n), (corner, _) = layout_point(b, name, w / 2 - 0.5, h / 2 - 0.5), layout_point(b, name, -0.5, -0.5)
+            near = math.dist(centre, corner) + VEIN_DEEP + 1
+            mine = []
+            for what, way, (a, c), share in segments:
+                # facing it, or edge on to it: not turned away
+                if what == limb and sum(way[k] * n[k] for k in range(3)) > -0.15 and min(math.dist(centre, a), math.dist(centre, c)) < near:
+                    u, d = (0, 2) if way[2] else (2, 0)
+                    mine.append((a[u], a[1], c[u] - a[u], c[1] - a[1], u, d, a[d], c[d] - a[d], share))
+            if not mine:
+                continue
+            for yy in range(h * GLOW_SCALE):
+                for xx in range(w * GLOW_SCALE):
+                    p, _ = layout_point(b, name, (xx + 0.5) / GLOW_SCALE - 0.5, (yy + 0.5) / GLOW_SCALE - 0.5)
+                    best = 9.0
+                    for ax, ay, dx, dy, u, d, az, dz, share in mine:
+                        t = max(0.0, min(1.0, ((p[u] - ax) * dx + (p[1] - ay) * dy) / (dx * dx + dy * dy + 1e-9)))
+                        if abs(p[d] - az - dz * t) < VEIN_DEEP:
+                            best = min(best, math.hypot(p[u] - ax - dx * t, p[1] - ay - dy * t) / share)
+                    if best < VEIN_EDGE:
+                        c = core + (255,) if best < VEIN_CORE else edge + (190,)
+                        # a left limb wears the right one's sheet mirrored
+                        img.putpixel((x0 * GLOW_SCALE + (w * GLOW_SCALE - 1 - xx if flip else xx), y0 * GLOW_SCALE + yy), c)
+    return img
+
 
 # ---- the head (pivot at the neck; it grows up from it): the face (the skull's front, its big eyes), the cranium
 # swelling round and out at the back, a heavy muzzle, a hinged jaw, fangs, a red throat ----
@@ -184,32 +513,19 @@ plain("jaw", "jaw_fangs", (-4, -2, -5), (8, 3, 1), "fangs_up", JAW_PIVOT, JAWS)
 plain("jaw", "jaw_fangs_r", (-4.5, -2, -4), (1, 3, 5), "fangs_up", JAW_PIVOT, JAWS)
 plain("jaw", "jaw_fangs_l", (3.5, -2, -4), (1, 3, 5), "fangs_up", JAW_PIVOT, JAWS)
 
-for m in MUSCLES:
-    BOXES.extend(m["cubes"])
+HEAD_BOXES = [c for m in MUSCLES for c in m["cubes"]]
+for m in BODY:
+    if not m["twin"]:
+        BOXES.append(m)
+BOXES.extend(HEAD_BOXES)
 
 # where each part's pivot is in the player model (the jaw's is in the head's space)
 PART_PIVOTS = {
     "head": (0, 0, 0), "body": (0, 0, 0), "right_arm": (-5, 2, 0), "left_arm": (5, 2, 0),
     "right_leg": (-1.9, 12, 0), "left_leg": (1.9, 12, 0),
 }
-# the elbows and knees: the forearm (with its wrist, fist, knuckles and spurs) and the shin (calf, foot, toes) hang off
-# a hinge of their own so they bend (client WebHulk.Model.limbs). Each hinge sits a little to the side the joint opens
-# on (the elbow toward the back, the knee toward the front) so no gap shows as it bends.
-ELBOW = (0, 9.5, 2)
-KNEE = (0, 8.5, -2.5)
-HINGES = {"right_arm": ("elbow", ELBOW), "left_arm": ("elbow", ELBOW), "right_leg": ("knee", KNEE), "left_leg": ("knee", KNEE)}
-LOWER = {"fore", "wrist", "fist", "knuckles", "claw0", "claw1", "claw2", "spur0", "spur1", "spur2", "calf", "shin", "foot", "toe0", "toe1", "toe2"}
-
-
-def hinge(m):
-    """The hinge a muscle hangs off (its name and pivot in the part's space), or None."""
-    if m["part"] in HINGES and m["name"] in LOWER:
-        return HINGES[m["part"]]
-    return None
-
-
 # how much further out each muscle on a part sits than the one before it (pixels; see java())
-OVERLAP_STEP = 0.02
+OVERLAP_STEP = 0.012
 
 EMPTY_CHILD = {"head": "hat", "body": "jacket", "right_arm": "right_sleeve", "left_arm": "left_sleeve",
                "right_leg": "right_pants", "left_leg": "left_pants"}
@@ -493,40 +809,56 @@ def fmt(v):
 
 
 def java():
-    lines = []
-    lines.append("package com.jaymospowers.client.power.web;")
-    lines.append("")
-    lines.append("import net.minecraft.client.model.geom.PartPose;")
-    lines.append("import net.minecraft.client.model.geom.builders.CubeDeformation;")
-    lines.append("import net.minecraft.client.model.geom.builders.CubeListBuilder;")
-    lines.append("import net.minecraft.client.model.geom.builders.LayerDefinition;")
-    lines.append("import net.minecraft.client.model.geom.builders.MeshDefinition;")
-    lines.append("import net.minecraft.client.model.geom.builders.PartDefinition;")
-    lines.append("")
-    lines.append("/**")
-    lines.append(" * GENERATED by {@code tools/gen_web_hulk.py}: don't edit by hand. The big body's masses of goo over the player model's")
-    lines.append(" * skeleton (every muscle its own part, a few rounded boxes, flowed on in {@link #ORDER} by WebSuitGrowth and WebHulk),")
-    lines.append(" * UV-mapped onto {@code web_symbiote_hulk.png}.")
-    lines.append(" */")
-    lines.append("final class WebHulkMesh {")
+    """The mesh: the joints (JOINTS) as parts hung off each other, and every box a part of its own on its joint."""
+    lines = """package com.jaymospowers.client.power.web;
+
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
+
+/**
+ * GENERATED by {@code tools/gen_web_hulk.py}: don't edit by hand. The big body's masses of goo over the player model's
+ * skeleton, with joints of its own under it ({@link WebHulkLimbs} bends them): every muscle its own part, flowed on in
+ * {@link #ORDER} by WebSuitGrowth and WebHulk, UV-mapped onto {@code web_symbiote_hulk.png}.
+ */
+final class WebHulkMesh {""".split("\n")
     lines.append("\tstatic final int TEX_W = %d, TEX_H = %d;" % (TEX_W, TEX_H))
     lines.append("\t/** The jaw's hinge in the head's space (pixels). */")
     lines.append("\tstatic final float JAW_X = %s, JAW_Y = %s, JAW_Z = %s;" % tuple(fmt(v) for v in JAW_PIVOT))
-    lines.append("\t/** The elbows' and knees' hinges in the arm's and leg's space (pixels): the forearms and shins hang off them. */")
-    lines.append("\tstatic final float ELBOW_Y = %s, ELBOW_Z = %s, KNEE_Y = %s, KNEE_Z = %s;" % (fmt(ELBOW[1]), fmt(ELBOW[2]), fmt(KNEE[1]), fmt(KNEE[2])))
+
+    def drop(path):
+        """A joint's place in the space of the one it hangs off (model space: y down)."""
+        a, b = JOINTS[path[:-1]], JOINTS[path]
+        return b[0] - a[0], a[1] - b[1], b[2] - a[2]
+
+    lines.append("\t/** The left arm's joints, each in the space of the one above it (pixels; the right one's x is mirrored), and the palm's middle in the hand's. */")
+    for name, path in (("ELBOW", ("left_arm", "elbow")), ("WRIST", ("left_arm", "elbow", "wrist"))):
+        lines.append("\tstatic final float %s_X = %s, %s_Y = %s, %s_Z = %s;" % sum(((name, fmt(v)) for v in drop(path)), ()))
+    palm = next(b for b in BODY if b["name"] == "palm" and b["path"][0] == "left_arm")
+    wrist = JOINTS[("left_arm", "elbow", "wrist")]
+    lines.append("\tstatic final float PALM_Y = %s, PALM_Z = %s;" % (fmt(wrist[1] - palm["centre"][1]), fmt(palm["centre"][2] - wrist[2])))
+    lines.append("\t/** The left leg's joints the same way, and how far the sole is under the ankle. */")
+    for name, path in (("KNEE", ("left_leg", "knee")), ("ANKLE", ("left_leg", "knee", "ankle"))):
+        lines.append("\tstatic final float %s_X = %s, %s_Y = %s, %s_Z = %s;" % sum(((name, fmt(v)) for v in drop(path)), ()))
+    lines.append("\tstatic final float SOLE = %s;" % fmt(JOINTS[("left_leg", "knee", "ankle")][1]))
+    lines.append("\tstatic final int FINGERS = %d, LASHES = %d, LASH_PIECES = %d;" % (FINGERS, len(LASHES), LASH_PIECES))
+    lines.append("\t/** How far each of an arm's own small tendrils points round from straight back (out to its side), and up (radians). */")
+    lines.append("\tstatic final float[] LASH_OUT = {%s}, LASH_UP = {%s};" % (", ".join(fmt(r[2]) for r in LASHES), ", ".join(fmt(r[3]) for r in LASHES)))
     lines.append("\t/**")
     lines.append("\t * The frame (pixels): on the big body the hips sit {@code LEG_LIFT} higher than the player's and the neck {@code BODY_LIFT}")
     lines.append("\t * higher (WebHulk.shift), so the legs run {@code LEG} to the ground and the torso {@code TORSO} from the neck to the hips.")
-    lines.append("\t * The arms reach {@code ARM} from the shoulder to the bottom of the fist.")
+    lines.append("\t * The arms reach {@code ARM} from the shoulder to the tips of the claws. The shoulders sit {@code ARM_OUT} further out than")
+    lines.append("\t * the player's and {@code ARM_DOWN} lower on the torso, the hips {@code LEG_OUT} further out.")
     lines.append("\t */")
-    arm = max(c["frm"][1] + c["size"][1] for m in MUSCLES if m["part"] == "right_arm" for c in m["cubes"])
+    arm = ROOTS["arm"][1] - min(b["centre"][1] - b["full"][1] / 2 for b in BODY if b["path"][0] == "left_arm")
     lines.append("\tstatic final float BODY_LIFT = %s, LEG_LIFT = %s, TORSO = %s, LEG = %s, ARM = %s;"
                  % (fmt(BODY_LIFT), fmt(LEG_LIFT), fmt(TORSO), fmt(LEG), fmt(arm)))
-    names = []
-    for m in MUSCLES:
-        if m["part"] != "jaw":
-            h = hinge(m)
-            names.append(((m["part"], h[0], m["name"]) if h else (m["part"], m["name"]), m["order"]))
+    lines.append("\tstatic final float ARM_OUT = %s, ARM_DOWN = %s, LEG_OUT = %s;" % (fmt(SHOULDER_X - 5), fmt(SHOULDER_DOWN - 2), fmt(HIP_X - 1.9)))
+    names = [(b["path"] + (b["name"],), b["order"]) for b in BODY]
+    names += [((m["part"], m["name"]), m["order"]) for m in MUSCLES if m["part"] != "jaw"]
     names.append((("head", "jaw"), JAWS))
     lines.append("\t/** Each muscle part (its path of parts from the root, its name last) and when the goo flows it on (0 first, to {@link #LAST_ORDER}). */")
     lines.append("\tstatic final String[][] PARTS = {")
@@ -539,49 +871,81 @@ def java():
     lines.append("\tprivate WebHulkMesh() {")
     lines.append("\t}")
     lines.append("")
+    lines.append("\t/** One box on its joint, turned (radians), its size grown out to {@code gx}, {@code gy}, {@code gz} more each way. */")
+    lines.append("\tprivate static void box(PartDefinition joint, String name, int u, int v, boolean mirror, float px, float py, float pz, float rx, float ry, float rz,")
+    lines.append("\t\tfloat x, float y, float z, float w, float h, float d, float gx, float gy, float gz) {")
+    lines.append("\t\tjoint.addOrReplaceChild(name, CubeListBuilder.create().texOffs(u, v).mirror(mirror).addBox(x, y, z, w, h, d, new CubeDeformation(gx, gy, gz)),")
+    lines.append("\t\t\tPartPose.offsetAndRotation(px, py, pz, rx, ry, rz));")
+    lines.append("\t}")
+    lines.append("")
+    lines.append("\tprivate static PartDefinition joint(PartDefinition above, String name, float x, float y, float z) {")
+    lines.append("\t\treturn above.addOrReplaceChild(name, CubeListBuilder.create(), PartPose.offset(x, y, z));")
+    lines.append("\t}")
+    lines.append("")
     lines.append("\tstatic LayerDefinition create() {")
     lines.append("\t\tMeshDefinition mesh = new MeshDefinition();")
     lines.append("\t\tPartDefinition root = mesh.getRoot();")
+
+    def var(path):
+        out = "".join(p.replace("_", " ").title().replace(" ", "") for p in path)
+        return out[0].lower() + out[1:]
+
     for part, (px, py, pz) in PART_PIVOTS.items():
-        var = part.replace("_", "")
-        lines.append("\t\tPartDefinition %s = root.addOrReplaceChild(\"%s\", CubeListBuilder.create(), PartPose.offset(%s, %s, %s));"
-                     % (var, part, fmt(px), fmt(py), fmt(pz)))
-        lines.append("\t\t%s.addOrReplaceChild(\"%s\", CubeListBuilder.create(), PartPose.ZERO);" % (var, EMPTY_CHILD[part]))
-    for part, (name, (hx, hy, hz)) in HINGES.items():
-        var = part.replace("_", "")
-        lines.append("\t\tPartDefinition %s%s = %s.addOrReplaceChild(\"%s\", CubeListBuilder.create(), PartPose.offset(%s, %s, %s));"
-                     % (var, name, var, name, fmt(hx), fmt(hy), fmt(hz)))
-    lines.append("\t\tPartDefinition jaw = head.addOrReplaceChild(\"jaw\", CubeListBuilder.create(), PartPose.offset(%s, %s, %s));"
-                 % tuple(fmt(v) for v in JAW_PIVOT))
+        lines.append("\t\tPartDefinition %s = joint(root, \"%s\", %s, %s, %s);" % (var((part,)), part, fmt(px), fmt(py), fmt(pz)))
+        lines.append("\t\t%s.addOrReplaceChild(\"%s\", CubeListBuilder.create(), PartPose.ZERO);" % (var((part,)), EMPTY_CHILD[part]))
+    for path in JOINTS:
+        if len(path) > 1:
+            lines.append("\t\tPartDefinition %s = joint(%s, \"%s\", %s, %s, %s);" % (var(path), var(path[:-1]), path[-1], *(fmt(v) for v in drop(path))))
+    lines.append("\t\tPartDefinition jaw = joint(head, \"jaw\", %s, %s, %s);" % tuple(fmt(v) for v in JAW_PIVOT))
 
     # each muscle on a part grown out a hair more than the last (OVERLAP_STEP), so masses that meet face to face don't
     # flicker against each other
     rank = {}
+    for b in BODY:
+        joint = JOINTS[b["path"]]
+        n = rank[b["path"][0]] = rank.get(b["path"][0], 0) + 1
+        cx, cy, cz = b["centre"][0] - joint[0], joint[1] - b["centre"][1], b["centre"][2] - joint[2]
+        # it grows from the bone (the spine, a limb's axis), at the top of a limb's muscle
+        torso = b["path"] == ("body",)
+        pivot = (0.0, cy, 0.0) if torso else (0.0, cy - b["full"][1] / 2, 0.0)
+        rot = (-b["rot"][0], b["rot"][1], -b["rot"][2])
+        m = turn(rot)
+        off = tuple(v - p for v, p in zip((cx, cy, cz), pivot))
+        # the box's middle, seen from the turned part
+        middle = tuple(sum(m[k][i] * off[k] for k in range(3)) for i in range(3))
+        size = b["size"]
+        grow = tuple((b["full"][k] - size[k]) / 2 + OVERLAP_STEP * n for k in range(3))
+        lines.append("\t\tbox(%s, \"%s\", %d, %d, %s, %s, %s, %s, %s, %s);" % (
+            var(b["path"]), b["name"], *b["uv"], "true" if b["twin"] else "false",
+            ", ".join(fmt(v) for v in pivot), ", ".join("%.4fF" % math.radians(v) for v in rot),
+            ", ".join("%.3fF" % (middle[k] - size[k] / 2) for k in range(3)), ", ".join("%dF" % v for v in size), ", ".join("%.3fF" % v for v in grow)))
+    lines.append("\t\t// its own small tendrils: each piece along +Z, hung off the end of the one before")
+    for path, sx, row in lash_paths():
+        i = int(path[-1][4:])
+        joint = JOINTS[tuple(path[:-1])]
+        x, y, z = row[1][0] * sx - joint[0], joint[1] - row[1][1], row[1][2] - joint[2]
+        above = var(path[:-1])
+        for k in range(LASH_PIECES):
+            b = LASH_BOXES[i, k]
+            name = path[-1] if k == 0 else "s%d" % k
+            here = "%s%s%d" % (var(path[:-1]), path[-1].title(), k)
+            w, _, d = b["size"]
+            grow = (b["thick"] - w) / 2
+            lines.append("\t\tPartDefinition %s = %s.addOrReplaceChild(\"%s\", CubeListBuilder.create().texOffs(%d, %d)"
+                         ".addBox(%s, %s, 0F, %dF, %dF, %dF, new CubeDeformation(%.3fF, %.3fF, %.3fF)), PartPose.offset(%s, %s, %s));" % (
+                             here, above, name, *b["uv"], fmt(-w / 2), fmt(-w / 2), w, w, d, grow, grow, (b["long"] + 0.5 - d) / 2,
+                             *((fmt(x), fmt(y), fmt(z)) if k == 0 else ("0F", "0F", fmt(b["long"])))))
+            above = here
 
-    def cubes(m, origin):
-        n = rank[m["part"]] = rank.get(m["part"], 0) + 1
-        grow = "%.3fF" % (OVERLAP_STEP * n)
+    # the head's old masses (hidden: WebBigHead draws the head) and the jaw's
+    for n, m in enumerate(MUSCLES):
+        px, py, pz = m["pivot"] if m["part"] != "jaw" else JAW_PIVOT
         out = "CubeListBuilder.create()"
         for c in m["cubes"]:
-            ox, oy, oz = (c["frm"][k] - origin[k] for k in range(3))
-            out += ".texOffs(%d, %d).addBox(%s, %s, %s, %s, %s, %s, new CubeDeformation(%s))" % (
-                c["uv"][0], c["uv"][1], fmt(ox), fmt(oy), fmt(oz), *(fmt(math.ceil(s)) for s in c["size"]), grow)
-        return out
-
-    for m in MUSCLES:
-        var = m["part"].replace("_", "")
-        px, py, pz = m["pivot"]
-        if m["part"] == "jaw":
-            # the jaw's boxes hang straight off it: their pivots are its own
-            lines.append("\t\t%s.addOrReplaceChild(\"%s\", %s, PartPose.ZERO);" % (var, m["name"], cubes(m, JAW_PIVOT)))
-            continue
-        h = hinge(m)
-        body = cubes(m, m["pivot"])
-        if h:
-            # hung off the elbow or knee: the same place, its pivot now from the hinge
-            var += h[0]
-            px, py, pz = px - h[1][0], py - h[1][1], pz - h[1][2]
-        lines.append("\t\t%s.addOrReplaceChild(\"%s\", %s, PartPose.offset(%s, %s, %s));" % (var, m["name"], body, fmt(px), fmt(py), fmt(pz)))
+            out += ".texOffs(%d, %d).addBox(%s, %s, %s, %s, %s, %s, new CubeDeformation(%.3fF))" % (
+                c["uv"][0], c["uv"][1], *(fmt(c["frm"][k] - (px, py, pz)[k]) for k in range(3)), *(fmt(math.ceil(s)) for s in c["size"]), 0.02 * (n + 1))
+        pose = "PartPose.ZERO" if m["part"] == "jaw" else "PartPose.offset(%s, %s, %s)" % (fmt(px), fmt(py), fmt(pz))
+        lines.append("\t\t%s.addOrReplaceChild(\"%s\", %s, %s);" % (m["part"], m["name"], out, pose))
     lines.append("\t\treturn LayerDefinition.create(mesh, TEX_W, TEX_H);")
     lines.append("\t}")
     lines.append("}")
@@ -693,15 +1057,18 @@ def maw():
 
 def main():
     pack(BOXES)
-    rnd = random.Random(4242)
+    twins()
     img = Image.new("RGBA", (TEX_W, TEX_H), (0, 0, 0, 0))
-    paint_hulk(img, rnd)
+    paint_hulk(img, random.Random(4242), HEAD_BOXES)
+    paint_body(img)
     TEXTURES.mkdir(parents=True, exist_ok=True)
     img.save(TEXTURES / "web_symbiote_hulk.png")
+    for strain, colours in VEIN_GLOW.items():
+        glow(colours).save(TEXTURES / ("web_symbiote_hulk_glow%s.png" % strain))
     flesh().save(TEXTURES / "web_symbiote_flesh.png")
     java()
     maw()
-    print("muscles:", len(MUSCLES), "boxes:", len(BOXES), "maw boxes:", len(MAW_BOXES))
+    print("body boxes:", len(BODY), "head boxes:", len(HEAD_BOXES), "maw boxes:", len(MAW_BOXES), "joints:", len(JOINTS))
 
 
 if __name__ == "__main__":

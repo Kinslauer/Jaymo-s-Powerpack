@@ -1,17 +1,17 @@
 package com.jaymoskingdoms.player.faith;
 
-import com.jaymoskingdoms.Classes.PlayerClass;
-import com.jaymoskingdoms.Classes;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.Classes;
 import com.jaymoskingdoms.Crooks;
 import com.jaymoskingdoms.Demon;
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.Faction;
 import com.jaymoskingdoms.Folk;
-import com.jaymoskingdoms.Paladins;
+import com.jaymoskingdoms.player.skills.Paladins;
 import com.jaymoskingdoms.Rulers;
 import com.jaymoskingdoms.Theft;
 import com.jaymoskingdoms.ValorFolk;
-import com.jaymoskingdoms.Warlocks;
+import com.jaymoskingdoms.player.skills.Warlocks;
 import com.jaymoskingdoms.Wars;
 import java.util.HashMap;
 import java.util.Map;

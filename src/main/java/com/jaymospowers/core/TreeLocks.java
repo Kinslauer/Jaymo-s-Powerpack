@@ -31,7 +31,7 @@ public final class TreeLocks {
 		Method has = null, refuse = null, awakened = null;
 		if (FabricLoader.getInstance().isModLoaded("jaymoskingdoms")) {
 			try {
-				Class<?> locks = Class.forName("com.jaymoskingdoms.TreeLocks");
+				Class<?> locks = Class.forName("com.jaymoskingdoms.player.skills.TreeLocks");
 				has = locks.getMethod("has", Player.class, String.class);
 				refuse = locks.getMethod("refuse", Player.class, String.class);
 				awakened = locks.getMethod("awakened", Player.class);

@@ -6,11 +6,13 @@ because every face is baked as its own quad (vanilla's ModelPart only knows box 
 
 Space: Blockbench works y-up with the model's front at -z; the game's models are y-down with the feet at y=24. A point
 (x, y, z) in Blockbench is (-x, 24 - y, z) in the model (a half turn about z, so nothing is mirrored), and a rotation
-(rx, ry, rz) becomes (-rx, -ry, rz). Animation keyframes are stored the way Blockbench shows them, which is already
-the game's way for rotations; positions flip x and y.
+(rx, ry, rz) becomes (-rx, -ry, rz). Animation rotations are read as the game's way already (what the models our own
+loader plays were baked with); positions flip x and y. With --blockbench-keys rotations are turned round like a part's
+own (x and y negated), which is what GeckoLib does with the files tools/bbmodel_geckolib.py writes: use it to preview a
+GeckoLib mob's animations as the game plays them.
 
 Run from the project root:
-  python -I tools/bbmodel_bake.py <model.bbmodel> <assets dir> <name> [--keep a,b] [--drop a,b] [--anims a,b]
+  python -I tools/bbmodel_bake.py <model.bbmodel> <assets dir> <name> [--keep a,b] [--drop a,b] [--anims a,b] [--blockbench-keys]
 writes <assets dir>/bbmodels/<name>.json and <assets dir>/textures/entity/bb/<name>[_<n>].png
 --keep: only these bones (and their children); --drop: leave these bones (and their children) out.
 --origin Bone=x:y:z,Other=x:y:z: move a bone's pivot (Blockbench units) without moving its cubes, e.g. a barrel onto
@@ -95,7 +97,7 @@ def load_textures(data):
 	return out
 
 
-def bake(data, keep=None, drop=None, anim_names=None):
+def bake(data, keep=None, drop=None, anim_names=None, blockbench_keys=False):
 	textures = load_textures(data)
 	tex_index = {t.get("uuid"): i for i, (t, _, _, _) in enumerate(textures)}
 	used = set()
@@ -246,7 +248,7 @@ def bake(data, keep=None, drop=None, anim_names=None):
 							except ValueError:
 								v = s
 						vals.append(v)
-					if ch == "position":
+					if ch == "position" or ch == "rotation" and blockbench_keys:
 						# x and y both turn round (the model's half turn about z)
 						for j in (0, 1):
 							v = vals[j]
@@ -264,13 +266,16 @@ ORIGINS = {}
 def main():
 	src, assets, name = sys.argv[1], sys.argv[2], sys.argv[3]
 	opts = {}
+	blockbench_keys = "--blockbench-keys" in sys.argv
+	if blockbench_keys:
+		sys.argv.remove("--blockbench-keys")
 	for i in range(4, len(sys.argv) - 1, 2):
 		opts[sys.argv[i].lstrip("-")] = set(sys.argv[i + 1].split(","))
 	for o in opts.pop("origin", ()):
 		bone, at = o.split("=")
 		ORIGINS[bone] = [float(v) for v in at.split(":")]
 	data = json.load(open(src, encoding="utf-8"))
-	model, atlas, extras = bake(data, opts.get("keep"), opts.get("drop"), opts.get("anims"))
+	model, atlas, extras = bake(data, opts.get("keep"), opts.get("drop"), opts.get("anims"), blockbench_keys)
 	os.makedirs(f"{assets}/bbmodels", exist_ok=True)
 	os.makedirs(f"{assets}/textures/entity/bb", exist_ok=True)
 	with open(f"{assets}/bbmodels/{name}.json", "w", encoding="utf-8", newline="\n") as f:

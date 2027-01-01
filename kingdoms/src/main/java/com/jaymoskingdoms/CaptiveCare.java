@@ -213,6 +213,10 @@ final class CaptiveCare {
 
 	/** The standard camp {@code camp}'s people tend a captive to. */
 	static String campKeeper(MinecraftServer server, int camp) {
+		if (camp == ShellHunters.CAMP) {
+			// (the Bellwardens keep theirs clean and bandaged: they mean to send them home)
+			return REALM_POOR;
+		}
 		if (camp < 0) {
 			return BARBARIAN;
 		}

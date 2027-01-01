@@ -1,17 +1,17 @@
 package com.jaymoskingdoms.player.training;
 
-import com.jaymoskingdoms.Classes.PlayerClass;
-import com.jaymoskingdoms.Classes;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.Classes;
 import com.jaymoskingdoms.CourtWizards;
-import com.jaymoskingdoms.GraveKnight;
+import com.jaymoskingdoms.player.skills.GraveKnight;
 import com.jaymoskingdoms.Introductions;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.Paladins;
+import com.jaymoskingdoms.player.skills.Paladins;
 import com.jaymoskingdoms.Restoration;
-import com.jaymoskingdoms.SecondClass;
+import com.jaymoskingdoms.player.skills.SecondClass;
 import com.jaymoskingdoms.Speech;
 import com.jaymoskingdoms.TalkNet;
-import com.jaymoskingdoms.Tinkerers;
+import com.jaymoskingdoms.player.skills.Tinkerers;
 import com.jaymoskingdoms.money.Money;
 import java.util.ArrayList;
 import java.util.HashMap;

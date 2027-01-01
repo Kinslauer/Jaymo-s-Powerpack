@@ -138,7 +138,7 @@ public final class Muskets {
 				return;
 			} else if (!should) {
 				// (a realm short of muskets: an arquebus or a handgonne, or its gun given back)
-				EarlyGuns.hand(level, folk, issue);
+				EarlyGuns.handOut(level, folk, f);
 			}
 		}
 		LivingEntity foe = folk.getTarget();

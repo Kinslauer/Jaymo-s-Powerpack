@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.forms;
 
-import com.jaymoskingdoms.Classes;
+import com.jaymoskingdoms.player.skills.Classes;
 import com.jaymoskingdoms.fight.combat.CombatArts;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.fight.stealth.Senses;

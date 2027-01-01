@@ -39,7 +39,7 @@ public final class GiantCamera {
 	public static boolean active(Minecraft minecraft) {
 		LocalPlayer player = minecraft.player;
 		return player != null && minecraft.getCameraEntity() == player && minecraft.options.getCameraType() == CameraType.THIRD_PERSON_BACK
-			&& player.getScale() >= GiantReach.GIANT_FROM && !ZFighterSpiritCamera.pulling() && !BeamCinematic.running() && !ChronoFlowClient.overShoulder(minecraft);
+			&& (player.getVehicle() instanceof com.jaymospowers.power.web.Pallbearer || player.getScale() >= GiantReach.GIANT_FROM) && !ZFighterSpiritCamera.pulling() && !BeamCinematic.running() && !ChronoFlowClient.overShoulder(minecraft);
 	}
 
 	/** Where the view goes this frame, or null when it isn't a giant's. */
@@ -49,6 +49,10 @@ public final class GiantCamera {
 		}
 		LocalPlayer player = minecraft.player;
 		Vec3 eyes = player.getEyePosition(partialTicks);
+		Vec3 walked = com.jaymospowers.client.power.web.PallbearerClient.view(player, partialTicks);
+		if (walked != null) {
+			return clipped(player, eyes, walked);
+		}
 		double grown = Math.max(0.0, player.getBbHeight() - 1.8);
 		float yaw = player.getViewYRot(partialTicks) * Mth.DEG_TO_RAD;
 		Vec3 right = new Vec3(-Mth.cos(yaw), 0.0, -Mth.sin(yaw));

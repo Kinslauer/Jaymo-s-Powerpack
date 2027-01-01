@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.player.faith.Pilgrims;
+import com.jaymoskingdoms.player.skills.Classes;
 import com.jaymoskingdoms.wild.Wild;
 import java.util.List;
 import net.minecraft.core.BlockPos;

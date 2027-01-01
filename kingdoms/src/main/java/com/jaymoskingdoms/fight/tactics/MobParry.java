@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.fight.tactics;
 
 import com.jaymoskingdoms.BetterCombatBridge;
-import com.jaymoskingdoms.Discipline;
+import com.jaymoskingdoms.player.skills.Discipline;
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.player.gear.WeaponForms;

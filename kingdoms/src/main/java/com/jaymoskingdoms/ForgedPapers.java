@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.skills.Presence;
+import com.jaymoskingdoms.player.skills.Skills;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;

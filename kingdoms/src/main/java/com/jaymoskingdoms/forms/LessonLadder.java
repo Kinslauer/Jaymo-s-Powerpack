@@ -3,7 +3,7 @@ package com.jaymoskingdoms.forms;
 import com.jaymoskingdoms.player.training.DrillBridge;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Post;
-import com.jaymoskingdoms.Skills;
+import com.jaymoskingdoms.player.skills.Skills;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
 import java.util.Map;

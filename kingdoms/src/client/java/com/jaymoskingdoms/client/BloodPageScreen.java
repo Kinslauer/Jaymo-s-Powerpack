@@ -2,7 +2,7 @@ package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.night.vampires.BloodPage;
 import com.jaymoskingdoms.night.vampires.NightGifts;
-import com.jaymoskingdoms.Skills;
+import com.jaymoskingdoms.player.skills.Skills;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;

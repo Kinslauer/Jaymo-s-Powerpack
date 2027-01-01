@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.forms;
 
-import com.jaymoskingdoms.ClassPerks;
+import com.jaymoskingdoms.player.skills.ClassPerks;
 import com.jaymoskingdoms.fight.combat.CombatArts;
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.JaymosKingdoms;
@@ -313,12 +313,12 @@ public final class Forms {
 	private Forms() {
 	}
 
-	/** Practice waits for the night's sleep ({@link com.jaymoskingdoms.Slept}): this much on a form a day at the most. */
+	/** Practice waits for the night's sleep ({@link com.jaymoskingdoms.player.skills.Slept}): this much on a form a day at the most. */
 	private static final String WAITS = "form";
 	static final float PRACTICE_A_DAY = 80.0F;
 
 	public static void register() {
-		com.jaymoskingdoms.Slept.kind(WAITS, PRACTICE_A_DAY, true, (player, due) -> grown(player, due.getKey(), Math.round(due.getValue())));
+		com.jaymoskingdoms.player.skills.Slept.kind(WAITS, PRACTICE_A_DAY, true, (player, due) -> grown(player, due.getKey(), Math.round(due.getValue())));
 		PayloadTypeRegistry.serverboundPlay().register(HoldAttack.TYPE, HoldAttack.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Assign.TYPE, Assign.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(OpenBelt.TYPE, OpenBelt.CODEC);
@@ -420,7 +420,7 @@ public final class Forms {
 			form.name()).withStyle(ChatFormatting.GOLD));
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.4F);
 		// (0.7.516) taught by anyone but its own perk: the perk on the skill web is marked taught, free
-		com.jaymoskingdoms.Learnables.formTaught(player, formId);
+		com.jaymoskingdoms.player.skills.Learnables.formTaught(player, formId);
 		return true;
 	}
 
@@ -450,7 +450,7 @@ public final class Forms {
 		if (amount >= FOE_PRACTICE) {
 			Schools.practiced(player, form.family(), amount);
 		}
-		com.jaymoskingdoms.Slept.bank(player, WAITS, formId, amount);
+		com.jaymoskingdoms.player.skills.Slept.bank(player, WAITS, formId, amount);
 	}
 
 	/** Slept on: {@code amount} more practice of the form (rank ups are announced). */

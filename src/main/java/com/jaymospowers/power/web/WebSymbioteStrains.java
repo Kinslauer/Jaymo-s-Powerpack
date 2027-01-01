@@ -508,6 +508,8 @@ public final class WebSymbioteStrains {
 		}
 		return player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(RIVAL_RANGE),
 				e -> e != player && e.isAlive() && !e.isSpectator() && !(e instanceof Player p && p.isCreative())
+					// (one you have just torn off somebody is beaten already, and runs from you)
+					&& !(e instanceof WebSymbioteBlob blob && blob.cowed(player))
 					&& e.distanceToSqr(player) <= RIVAL_RANGE * RIVAL_RANGE && rivals(player, e))
 			.stream().min(Comparator.comparingDouble(e -> e.distanceToSqr(player))).orElse(null);
 	}

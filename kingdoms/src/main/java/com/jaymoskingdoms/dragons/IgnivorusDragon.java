@@ -363,4 +363,14 @@ public class IgnivorusDragon extends WindDragon implements GeoEntity {
 	@Override
 	protected void playStepSound(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
 	}
+
+	@Override
+	protected float beatSeconds() {
+		return 2.4F;
+	}
+
+	@Override
+	protected int flareTicks() {
+		return ROAR_TICKS;
+	}
 }

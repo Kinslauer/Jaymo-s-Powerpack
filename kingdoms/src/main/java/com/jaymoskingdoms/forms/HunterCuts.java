@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.forms;
 
-import com.jaymoskingdoms.ClassTrees;
+import com.jaymoskingdoms.player.skills.ClassTrees;
 import com.jaymoskingdoms.fight.combat.CombatArts;
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.Fx;
@@ -9,7 +9,7 @@ import com.jaymoskingdoms.world.hunters.HunterAdrenaline;
 import com.jaymoskingdoms.world.hunters.HunterLink;
 import com.jaymoskingdoms.fight.tactics.NpcDodge;
 import com.jaymoskingdoms.PowersCompat;
-import com.jaymoskingdoms.Rangers;
+import com.jaymoskingdoms.player.skills.Rangers;
 import com.jaymoskingdoms.forms.FormBlows.Met;
 import java.util.ArrayList;
 import java.util.HashMap;

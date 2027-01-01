@@ -32,6 +32,12 @@ final class AetherDragonRenderer extends GeoEntityRenderer<AetherDragon, LivingE
 	static final DataTicket<Float> PITCH = DataTicket.create("jaymoskingdoms_aether_dragon_pitch", Float.class);
 	static final DataTicket<Boolean> SADDLED = DataTicket.create("jaymoskingdoms_aether_dragon_saddled", Boolean.class);
 
+	static final DataTicket<WingBoards.Stance> WINGS = DataTicket.create("jaymoskingdoms_aether_dragon_wings", WingBoards.Stance.class);
+
+	private static final WingBoards BOARDS = WingBoards.aetherDragon();
+	/** Ticks its own move (the feather volley, the thunder) takes its wings over in, and gives them back in. */
+	static final float MOVE_IN = 5.0F, MOVE_OUT = 8.0F;
+
 	private final float scale, reach;
 
 	AetherDragonRenderer(EntityRendererProvider.Context context, float shadow, float scale, float reach) {
@@ -49,6 +55,11 @@ final class AetherDragonRenderer extends GeoEntityRenderer<AetherDragon, LivingE
 		state.addGeckolibData(BREATH, Mth.lerp(partialTick, dragon.breathAnimO, dragon.breathAnim));
 		state.addGeckolibData(PITCH, Mth.lerp(partialTick, dragon.pitchAnimO, dragon.pitchAnim));
 		state.addGeckolibData(SADDLED, dragon.saddled());
+		float age = dragon.actionAge + partialTick, move = 0.0F;
+		if (dragon.actionSeen != AetherDragon.NONE) {
+			move = Mth.clamp(Math.min(age / MOVE_IN, (dragon.actionTicks(dragon.actionSeen) - age) / MOVE_OUT), 0.0F, 1.0F);
+		}
+		state.addGeckolibData(WINGS, DragonBoarding.stance(dragon, state, partialTick, 1.0F - move));
 	}
 
 	@Override
@@ -60,8 +71,12 @@ final class AetherDragonRenderer extends GeoEntityRenderer<AetherDragon, LivingE
 	@Override
 	public void adjustModelBonesForRender(RenderPassInfo<LivingEntityRenderState> info, BoneSnapshots snapshots) {
 		super.adjustModelBonesForRender(info, snapshots);
-		DragonBoarding.apply(info, snapshots, NECK, "head", new DragonBoarding.Wing("wing_left_master", 1.0F),
-			new DragonBoarding.Wing("wing_right_master", -1.0F));
+		WingBoards.Stance wings = info.getGeckolibData(WINGS);
+		if (wings != null) {
+			BOARDS.pose(info.model(), snapshots, wings);
+			DragonBoarding.youngHead(snapshots, "head", wings);
+		}
+		DragonBoarding.apply(info, snapshots, NECK, "head");
 		LivingEntityRenderState state = info.renderState();
 		float fly = info.getOrDefaultGeckolibData(FLY, 0.0F);
 		float pitch = info.getOrDefaultGeckolibData(PITCH, 0.0F);

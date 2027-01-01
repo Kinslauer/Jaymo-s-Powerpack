@@ -3,6 +3,7 @@ package com.jaymospowers.client.power.web;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.client.LowEndMode;
 import com.jaymospowers.client.power.web.model.SymbioteBbModel;
+import com.jaymospowers.client.wings.WingRig;
 import com.jaymospowers.power.web.ReefKing;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -16,34 +17,55 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Map;
+import java.util.WeakHashMap;
+
 /** Black Reef film rig. The throne bearer alone wears it, including during the low-health rally. */
 final class Xanu {
 	private static final Identifier MODEL = JaymosPowers.id("symbiote_models/xanu.bbmodel");
 	private static final Identifier SKIN = JaymosPowers.id("textures/entity/symbiote_models/xanu.png");
 	private static final Identifier GLOW = JaymosPowers.id("textures/entity/symbiote_models/xanu_emissive.png");
-	private static final RenderStateDataKey<Float> RALLY = RenderStateDataKey.create(() -> "jaymospowers:xanu_rally");
+	private static final RenderStateDataKey<Float> OPEN = RenderStateDataKey.create(() -> "jaymospowers:xanu_wings");
 	// Match the film's 1.75 scale inside the already enlarged host.
 	private static final float SCALE = 1.75F / 2.2F;
-	private static final Vec3[] OPEN = {new Vec3(3, 3, 2.5), new Vec3(18, -12, 6), new Vec3(36, -26, 9),
-		new Vec3(58, -8, 14), new Vec3(50, 14, 16), new Vec3(36, 32, 16), new Vec3(20, 40, 14), new Vec3(3, 26, 4)};
+
+	/** A sweeping dragon's wing about 26 blocks across in flight, in his own model's pixels. */
+	private static final double SIZE = 1.02;
+	private static final WingRig.Shape WING = new WingRig.Shape(new Vec3(0.0, -27.0, 3.6), new Vec3(3.0, -27.0, 3.8), new Vec3(2.9, -16.5, 3.1),
+		31.0 * SIZE, 38.0 * SIZE, new double[] {63.0 * SIZE, 71.0 * SIZE, 76.0 * SIZE, 71.0 * SIZE, 58.0 * SIZE},
+		new double[] {-12.0, -36.0, -60.0, -84.0, -108.0}, new double[] {10.0, 14.0, 16.0, 14.0, 8.0}, new double[] {38.0, 14.0, 30.0, 7.0},
+		18.0, 0.1, 0.24, 1.15, 0.0);
+	/** Inside his back, where they grow from. */
+	private static final Vec3 ROOT = new Vec3(0.0, -23.5, 0.4);
 
 	private Xanu() {}
 
+	/** How far his wings are out, per Xanu in sight. */
+	private static final class Spread {
+		float last;
+		float open;
+	}
+
+	private static final Map<LivingEntity, Spread> SPREADS = new WeakHashMap<>();
+
 	static boolean extract(LivingEntity entity, AvatarRenderState body) {
-		Boolean spread = entity.getAttached(ReefKing.WINGED);
-		Float start = body.getData(RALLY);
-		if (spread == null) {
-			body.setData(RALLY, null);
+		Boolean winged = entity.getAttached(ReefKing.WINGED);
+		if (winged == null) {
+			body.setData(OPEN, null);
+			SPREADS.remove(entity);
 			return false;
 		}
-		if (!spread) body.setData(RALLY, Float.POSITIVE_INFINITY);
-		else if (start == null || !Float.isFinite(start)) body.setData(RALLY, body.ageInTicks);
+		Spread spread = SPREADS.computeIfAbsent(entity, ignored -> new Spread());
+		float passed = Mth.clamp(body.ageInTicks - spread.last, 0.0F, 10.0F);
+		spread.last = body.ageInTicks;
+		spread.open = Mth.clamp(spread.open + (winged ? passed / 16.0F : -passed / 12.0F), 0.0F, 1.0F);
+		body.setData(OPEN, spread.open);
 		return true;
 	}
 
 	static boolean submit(PoseStack pose, SubmitNodeCollector out, int light, AvatarRenderState body) {
-		Float start = body.getData(RALLY);
-		if (start == null) return false;
+		Float t = body.getData(OPEN);
+		if (t == null) return false;
 		SymbioteBbModel model = SymbioteBbModel.load(MODEL);
 		if (model == null) return false;
 		boolean walk = body.walkAnimationSpeed > 0.04F;
@@ -54,51 +76,76 @@ final class Xanu {
 		boolean low = LowEndMode.on();
 		if (!low) model.submitAnimated(pose, out.order(2), RenderTypes.eyes(GLOW), LightCoordsUtil.FULL_BRIGHT,
 			anim, time, body.yRot, body.xRot, SCALE * 1.001F, false);
-		float t = Mth.clamp((body.ageInTicks - start) / 16, 0, 1);
-		if (t > 0) wings(pose, out, light, t * t * (3 - 2 * t), low ? 0 : 0.14F * Mth.sin(body.ageInTicks * 0.17F));
+		if (t > 0.01F) {
+			float open = t * t * (3.0F - 2.0F * t);
+			wings(pose, out, light, open, body.ageInTicks * 0.145F, low);
+		}
 		return true;
 	}
 
-	private static void wings(PoseStack pose, SubmitNodeCollector out, int light, float open, float angle) {
+	/** They are made of his symbiote, so they grow out of his back and sink into it again whole. */
+	private static void wings(PoseStack pose, SubmitNodeCollector out, int light, float open, float phase, boolean low) {
 		pose.pushPose();
-		pose.translate(0, 1.5F, 0);
+		pose.translate(0.0F, 1.5F, 0.0F);
 		pose.scale(SCALE, SCALE, SCALE);
-		double c = Math.cos(angle), s = Math.sin(angle);
-		// The film's four ribs spread to 2.3 times their resting reach in the reveal.
-		for (int side = -1; side <= 1; side += 2) {
-			Vec3[] w = new Vec3[OPEN.length];
-			for (int i = 0; i < w.length; i++) {
-				Vec3 p = OPEN[i];
-				double x = (p.x - 3) * 2.3 * open, y = (p.y - 3) * 2.3 * open;
-				w[i] = new Vec3(side * (3 + x * c + y * s) * 0.92, -29.5 + (3 + y * c - x * s) * 0.92,
-					2.6 + (p.z + 6 * Math.abs(x) / 58) * 0.9).scale(1.0 / 16);
-			}
-			out.submitCustomGeometry(pose, RenderTypes.entityCutout(WebTubes.TEXTURE), (stack, buf) -> {
-				WebTubes.cord(buf, stack, w[0], w[1], .13 * open, .11 * open, WebTubes.BLACK, light);
-				WebTubes.cord(buf, stack, w[1], w[2], .11 * open, .09 * open, WebTubes.BLACK, light);
-				for (int i = 3; i <= 6; i++) WebTubes.cord(buf, stack, w[2], w[i], .075 * open, .018 * open, WebTubes.RED, light);
-			});
-			out.submitCustomGeometry(pose, RenderTypes.entityCutout(WebSymbioteWingsLayer.TEXTURE),
-				(stack, buf) -> membrane(stack, buf, w));
+		double power = low ? 0.0 : open;
+		WingRig.Joints[] pair = new WingRig.Joints[2];
+		WingRig.Sheet[] skins = new WingRig.Sheet[2];
+		for (int i = 0; i < 2; i++) {
+			pair[i] = WingRig.fly(WING, i == 0 ? 1.0 : -1.0, power, phase, 0.0);
+			if (open < 1.0F) pair[i] = pair[i].map(p -> WingRig.through(p, ROOT, open));
+			skins[i] = WingRig.stretch(WING, pair[i], power, phase, open, !low);
 		}
+		out.submitCustomGeometry(pose, RenderTypes.entityCutout(WebTubes.TEXTURE), (stack, buf) -> {
+			for (WingRig.Joints wing : pair) {
+				bones(buf, stack, wing, open, light);
+			}
+		});
+		out.submitCustomGeometry(pose, RenderTypes.entityCutout(WebSymbioteWingsLayer.TEXTURE), (stack, buf) -> {
+			for (WingRig.Sheet skin : skins) {
+				membrane(buf, stack, skin, LightCoordsUtil.FULL_BRIGHT);
+			}
+		});
 		pose.popPose();
 	}
 
-	private static void membrane(PoseStack.Pose pose, VertexConsumer buf, Vec3[] w) {
-		for (int i = 3; i <= 7; i++) {
-			Vec3 a = w[i], b = w[(i + 1) % 8], hub = i == 7 ? w[1] : w[2];
-			Vec3 mid = a.lerp(b, .5).lerp(hub, i == 7 ? 0 : .15);
-			panel(pose, buf, hub, a, mid, 0);
-			panel(pose, buf, hub, mid, b, .5F);
+	/** Black bones, red along the far half of each finger, with the claws in their sheen. */
+	private static void bones(VertexConsumer buf, PoseStack.Pose pose, WingRig.Joints wing, float open, int light) {
+		WingRig.bones(wing, WING.thick() * open, 1.0, (from, to, a, b, kind, finger, joint) ->
+			WebTubes.cord(buf, pose, from.scale(1.0 / 16.0), to.scale(1.0 / 16.0), a / 16.0, b / 16.0,
+				kind == WingRig.Bone.CLAW ? WebTubes.SHEEN : kind == WingRig.Bone.FINGER && joint >= 3 ? WebTubes.RED : WebTubes.BLACK, light));
+		// A spike over each shoulder, and a second claw at the wrist.
+		double side = Math.signum(wing.shoulder().x);
+		spike(buf, pose, wing.shoulder(), new Vec3(0.45 * side, -0.9, 0.35), 7.0 * open, 1.6 * open, light);
+		spike(buf, pose, wing.wrist(), new Vec3(0.65 * side, -0.82, 0.3), 10.5 * open, 1.5 * open, light);
+	}
+
+	private static void spike(VertexConsumer buf, PoseStack.Pose pose, Vec3 at, Vec3 dir, double length, double radius, int light) {
+		if (length < 0.25 || radius < 0.05) return;
+		WebTubes.cord(buf, pose, at.scale(1.0 / 16.0), at.add(dir.normalize().scale(length)).scale(1.0 / 16.0), radius / 16.0, 0.0, WebTubes.SHEEN, light);
+	}
+
+	/** Each corner keeps the spot on the painted wing that it covers when the wing is held out still, so the painting moves with the skin. */
+	private static void membrane(VertexConsumer buf, PoseStack.Pose pose, WingRig.Sheet skin, int light) {
+		Vec3[][][] still = skin.points()[0][0].length == STILL.points()[0][0].length ? STILL.points() : STILL_LOW.points();
+		for (int i = 0; i < still.length; i++) {
+			Vec3[][] at = skin.points()[i], n = skin.normals()[i], on = still[i];
+			for (int a = 0; a < at.length - 1; a++) {
+				for (int c = 0; c < at[a].length - 1; c++) {
+					int[] rows = {a, a + 1, a + 1, a}, columns = {c, c, c + 1, c + 1};
+					for (int k = 0; k < 4; k++) vert(buf, pose, at[rows[k]][columns[k]], on[rows[k]][columns[k]], n[rows[k]][columns[k]], light);
+					for (int k = 3; k >= 0; k--) vert(buf, pose, at[rows[k]][columns[k]], on[rows[k]][columns[k]], n[rows[k]][columns[k]].reverse(), light);
+				}
+			}
 		}
 	}
 
-	private static void panel(PoseStack.Pose pose, VertexConsumer buf, Vec3 hub, Vec3 a, Vec3 b, float u) {
-		Vec3 n = a.subtract(hub).cross(b.subtract(hub)).normalize();
-		int light = LightCoordsUtil.FULL_BRIGHT;
-		WebTubes.vertex(buf, pose, hub, u, 0, n, light);
-		WebTubes.vertex(buf, pose, a, u, 1, n, light);
-		WebTubes.vertex(buf, pose, b, u + .5F, 1, n, light);
-		WebTubes.vertex(buf, pose, hub, u + .5F, 0, n, light);
+	private static final WingRig.Sheet STILL = WingRig.stretch(WING, WingRig.fly(WING, 1.0, 0.0, 0.0, 0.0), 0.0, 0.0, 1.0, true);
+	private static final WingRig.Sheet STILL_LOW = WingRig.stretch(WING, WingRig.fly(WING, 1.0, 0.0, 0.0, 0.0), 0.0, 0.0, 1.0, false);
+
+	private static void vert(VertexConsumer buf, PoseStack.Pose pose, Vec3 p, Vec3 on, Vec3 n, int light) {
+		float u = Mth.clamp((float) on.x / 122.0F, 0.02F, 0.98F);
+		float v = Mth.clamp(((float) on.y + 76.0F) / 140.0F, 0.02F, 0.98F);
+		WebTubes.vertex(buf, pose, p.scale(1.0 / 16.0), u, v, n, light);
 	}
 }

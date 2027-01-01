@@ -432,6 +432,7 @@ public final class WebPower implements Power {
 		});
 		ServerPlayNetworking.registerGlobalReceiver(WebNet.Wings.TYPE, (payload, ctx) -> INSTANCE.onWings(ctx.player(), payload.open()));
 		WebHanging.register();
+		WebMuzzle.register();
 		WebPerch.register();
 		WebFear.register();
 		WebGrudges.register();
@@ -749,6 +750,7 @@ public final class WebPower implements Power {
 		swingTrial(player, state);
 		WebSymbiote.tick(player);
 		WebTendrils.tick(player);
+		SuitFinishers.tick(player);
 		WebImpacts.tick(player);
 		WebWhip.tick(player);
 		WebBlossom.tick(player);
@@ -1861,6 +1863,12 @@ public final class WebPower implements Power {
 		}
 		if (WebCatch.grab(player, WebSymbiote.reachScale(player) * WebShooters.rangeScale(player, WebNet.MAIN))) {
 			// a bomb, a potion or lit TNT in the air: caught, swung round and thrown back
+			player.setAttached(COOLDOWNS, new WebCooldowns(cooldowns.zip(), cooldowns.shot(), now + yankCooldown(player)));
+			thwip(player);
+			return;
+		}
+		if (WebHeft.topple(player)) {
+			// a pile, a lantern, a brazier, a keg: down on whoever it's over or beside
 			player.setAttached(COOLDOWNS, new WebCooldowns(cooldowns.zip(), cooldowns.shot(), now + yankCooldown(player)));
 			thwip(player);
 			return;

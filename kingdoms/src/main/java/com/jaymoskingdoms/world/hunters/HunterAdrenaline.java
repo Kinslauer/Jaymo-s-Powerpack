@@ -2,7 +2,7 @@ package com.jaymoskingdoms.world.hunters;
 
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.Rangers;
+import com.jaymoskingdoms.player.skills.Rangers;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;

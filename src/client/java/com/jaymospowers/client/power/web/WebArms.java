@@ -690,7 +690,9 @@ public final class WebArms {
 		if (line.entityId() >= 0) {
 			Entity entity = level.getEntity(line.entityId());
 			if (entity != null) {
-				return entity.getPosition(partialTick).add(0.0, entity.getBbHeight() * 0.5, 0.0);
+				// (one being thrown about in a finisher: the middle of them where they're drawn)
+				Vec3 drawn = com.jaymospowers.client.finisher.ScenePose.middle(entity, partialTick);
+				return drawn != null ? drawn : entity.getPosition(partialTick).add(0.0, entity.getBbHeight() * 0.5, 0.0);
 			}
 		}
 		return line.anchor();
@@ -729,6 +731,10 @@ public final class WebArms {
 
 	/** Where the posed hand is (for the web line), or null if this player's arm isn't being posed for that hand. */
 	static @Nullable Vec3 handPos(Player player, int hand, float partialTick) {
+		Vec3 scene = com.jaymospowers.client.finisher.ScenePose.hand(player, side(player, hand) > 0, partialTick);
+		if (scene != null) {
+			return scene;
+		}
 		Body body = BODIES.get(player.getId());
 		if (body == null || body.dir[hand] == null) {
 			return null;
@@ -740,6 +746,10 @@ public final class WebArms {
 
 	/** Where a web shooter's nozzle sits on that posed arm (the wrist, a little short of the hand), or null as for {@link #handPos}. */
 	static @Nullable Vec3 wristPos(Player player, int hand, float partialTick) {
+		Vec3 scene = com.jaymospowers.client.finisher.ScenePose.hand(player, side(player, hand) > 0, partialTick);
+		if (scene != null) {
+			return scene;
+		}
 		Body body = BODIES.get(player.getId());
 		if (body == null || body.dir[hand] == null) {
 			return null;
@@ -754,7 +764,9 @@ public final class WebArms {
 	/** From the avatar renderer's extractRenderState: this frame's pose, in model-part angles. */
 	public static void extract(Entity entity, AvatarRenderState state, float partialTicks) {
 		Body body = BODIES.get(entity.getId());
-		if (body == null || !(entity instanceof Player player) || state.isFallFlying || state.isVisuallySwimming) {
+		if (body == null || !(entity instanceof Player player) || state.isFallFlying || state.isVisuallySwimming
+				|| com.jaymospowers.client.finisher.ScenePose.in(entity)) {
+			// (a two-body finisher moves the arms itself)
 			state.setData(KEY, null);
 			return;
 		}

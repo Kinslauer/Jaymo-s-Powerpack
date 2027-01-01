@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.tinker;
 
-import com.jaymoskingdoms.Classes;
-import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.money.Money;
 import java.util.Set;
@@ -56,7 +56,7 @@ public final class MimicBench {
 
 	/** {@code player}'s Tinkerer level (0 to 25; Jaymo's Powers opens nanite powers faster as it grows). */
 	public static int tinkererLevel(ServerPlayer player) {
-		return com.jaymoskingdoms.ClassTrees.level(player, com.jaymoskingdoms.Classes.PlayerClass.TINKERER);
+		return com.jaymoskingdoms.player.skills.ClassTrees.level(player, com.jaymoskingdoms.player.skills.Classes.PlayerClass.TINKERER);
 	}
 	public static final int BUILD = 0, BUY = 1, LEARN = 2, BUY_CANISTER = 3, BUY_SMOKE = 4;
 

@@ -53,7 +53,7 @@ public final class WillSkill {
 		Method rank = null, weaker = null, noMercy = null, severScale = null, beheaded = null;
 		if (FabricLoader.getInstance().isModLoaded("jaymoskingdoms")) {
 			try {
-				rank = Class.forName("com.jaymoskingdoms.Skills").getMethod("rank", Player.class, String.class);
+				rank = Class.forName("com.jaymoskingdoms.player.skills.Skills").getMethod("rank", Player.class, String.class);
 				Class<?> will = Class.forName("com.jaymoskingdoms.fight.combat.Will");
 				weaker = will.getMethod("weaker", Player.class, LivingEntity.class);
 				noMercy = will.getMethod("noMercy", LivingEntity.class, DamageSource.class);

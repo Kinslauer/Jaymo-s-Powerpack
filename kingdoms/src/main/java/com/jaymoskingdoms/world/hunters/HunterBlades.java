@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.world.hunters;
 
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.Rangers;
+import com.jaymoskingdoms.player.skills.Rangers;
 import io.netty.buffer.ByteBuf;
 import java.util.List;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;

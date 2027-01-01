@@ -165,6 +165,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.wounds.XRayLayer.register();
 		// (medieval picks) webbed up: the wrap everyone sees, the strands across your own view
 		com.jaymospowers.client.power.web.WebbedLook.register();
+		com.jaymospowers.client.power.web.MuzzleLook.register();
 		com.jaymospowers.client.power.web.WebbedView.register();
 		// jump, sneak, a walk key or a swing at nothing struggles against any hold
 		StruggleKeys.register();

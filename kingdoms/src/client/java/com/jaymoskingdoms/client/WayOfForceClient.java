@@ -2,10 +2,10 @@ package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.client.hud.HudStyle;
 import com.jaymoskingdoms.Absorption;
-import com.jaymoskingdoms.Classes;
+import com.jaymoskingdoms.player.skills.Classes;
 import com.jaymoskingdoms.Hemomancy;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.WayOfForce;
+import com.jaymoskingdoms.player.skills.WayOfForce;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;

@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.skills.TreeLocks;
 import com.mojang.serialization.Codec;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;

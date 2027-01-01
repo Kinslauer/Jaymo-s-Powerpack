@@ -188,13 +188,18 @@ public final class ExecutionLock {
 	 * When it breaks, the owner ends the execution (sparing them) and then calls {@link #throwOff}.
 	 */
 	public static boolean broken(ServerLevel level, LivingEntity victim) {
+		return broken(level, victim, false);
+	}
+
+	/** As above; {@code roams}: the move carries the executioner about, so being off its spot breaks nothing. */
+	public static boolean broken(ServerLevel level, LivingEntity victim, boolean roams) {
 		Lock lock = LOCKS.get(victim.getUUID());
 		if (lock == null) {
 			return false;
 		}
 		LivingEntity executioner = lock.executioner;
 		double dx = executioner.getX() - lock.anchor.x, dz = executioner.getZ() - lock.anchor.z;
-		if (dx * dx + dz * dz > MOVED * MOVED) {
+		if (!roams && dx * dx + dz * dz > MOVED * MOVED) {
 			return true;
 		}
 		long now = level.getGameTime();
@@ -317,7 +322,7 @@ public final class ExecutionLock {
 	}
 
 	/** A player being executed heaved against the lock (Sneak). */
-	private static void struggled(ServerPlayer held) {
+	static void struggled(ServerPlayer held) {
 		Lock lock = LOCKS.get(held.getUUID());
 		if (lock == null) {
 			return;

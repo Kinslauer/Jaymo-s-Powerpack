@@ -177,6 +177,10 @@ public final class DownedLie {
 	 * player as {@link #markPlayer}.
 	 */
 	static void markBody(LivingEntity entity) {
+		if (LAID.remove(entity) != null) {
+			// (an execution's scene has laid them out already: layAs)
+			return;
+		}
 		if (Carry.isCarried(entity)) {
 			return;
 		}
@@ -204,6 +208,26 @@ public final class DownedLie {
 		if (wall != null) {
 			// sat against a wall: the body stays sat there (a Kitchen without walls to sit against lies it down as above)
 			entity.addTag(PROPPED_TAG + net.minecraft.core.Direction.getApproximateNearest(wall[0], 0.0, wall[1]).get2DDataValue());
+		}
+	}
+
+	/** Bodies an execution's scene has just laid out its own way ({@link #layAs}), till they die or are let go. */
+	private static final java.util.Map<LivingEntity, Boolean> LAID = new java.util.WeakHashMap<>();
+
+	/**
+	 * {@code entity} has been brought down lying right where it is, {@code faceUp} or not, its head pointing {@code headYaw}:
+	 * the body it leaves, or the limp one it is out cold, starts just so.
+	 */
+	public static void layAs(LivingEntity entity, boolean faceUp, float headYaw) {
+		clearBody(entity);
+		entity.addTag(LYING_TAG + (faceUp ? "u." : "d.") + Math.round(net.minecraft.util.Mth.wrapDegrees(headYaw)));
+		LAID.put(entity, true);
+	}
+
+	/** They lived through it: nothing left of {@link #layAs}. */
+	public static void laidNoMore(LivingEntity entity) {
+		if (LAID.remove(entity) != null) {
+			clearBody(entity);
 		}
 	}
 

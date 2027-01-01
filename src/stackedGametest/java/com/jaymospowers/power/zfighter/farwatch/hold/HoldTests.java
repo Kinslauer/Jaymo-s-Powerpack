@@ -312,6 +312,10 @@ public final class HoldTests {
 			}
 		}
 		for (int i = 0; i < HoldRooms.MANY; i++) {
+			// (somebody another test put in the hold may have been given this room already)
+			if (hold.getBlockState(HoldRooms.sign(i)).is(Blocks.DARK_OAK_WALL_SIGN)) {
+				hold.removeBlock(HoldRooms.sign(i), false);
+			}
 			check(helper, hold.getBlockState(HoldRooms.sign(i)).isAir(), "there's something where room %s's name goes: %s", i, hold.getBlockState(HoldRooms.sign(i)));
 			HoldRooms.ready(hold, i, "Somebody");
 			check(helper, hold.getBlockState(HoldRooms.sign(i)).is(Blocks.DARK_OAK_WALL_SIGN) && hold.getBlockState(HoldRooms.sign(i)).canSurvive(hold, HoldRooms.sign(i)), "room %s should have a name by it", i);

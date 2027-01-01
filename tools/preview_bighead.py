@@ -60,6 +60,16 @@ def parse_java(path):
     """The parts of a generated mesh, in the tree the Java builds (parent by variable name)."""
     text = path.read_text(encoding="utf-8")
     variables = {"root": Part("root", [], (0, 0, 0), (0, 0, 0))}
+    # (WebHulkMesh writes its joints and its turned boxes through two helpers of its own: joint(...), box(...))
+    for m in re.finditer(r'PartDefinition (\w+) = joint\((\w+), "(\w+)", ([^;]*)\);|\tbox\((\w+), "(\w+)", (\d+), (\d+), (true|false), ([^;]*)\);', text):
+        if m.group(1):
+            part = Part(m.group(3), [], [float(x) for x in re.findall(FLOAT, m.group(4))], (0, 0, 0))
+            variables[m.group(2)].children.append(part)
+            variables[m.group(1)] = part
+        else:
+            v = [float(x) for x in re.findall(FLOAT, m.group(10))]
+            cube = dict(uv=(int(m.group(7)), int(m.group(8))), mirror=m.group(9) == "true", box=v[6:12], grow=v[12:15])
+            variables[m.group(5)].children.append(Part(m.group(6), [cube], v[:3], v[3:6]))
     for m in re.finditer(r'(?:PartDefinition (\w+) = )?(\w+)\.addOrReplaceChild\("(\w+)", (CubeListBuilder\.create\(\).*?), (PartPose\.[^;]*?)\);', text):
         var, parent, name, cubes_src, pose_src = m.groups()
         cubes, mirror = [], False
@@ -120,8 +130,8 @@ def rot_matrix(x, y, z):
 def cube_quads(c):
     """ModelPart.Cube's six polygons: (vertices, four (u, v) texels), as the game builds them."""
     x, y, z, w, h, d = c["box"]
-    g = c["grow"]
-    x0, y0, z0, x1, y1, z1 = x - g, y - g, z - g, x + w + g, y + h + g, z + d + g
+    gx, gy, gz = c["grow"] if isinstance(c["grow"], list) else [c["grow"]] * 3
+    x0, y0, z0, x1, y1, z1 = x - gx, y - gy, z - gz, x + w + gx, y + h + gy, z + d + gz
     if c["mirror"]:
         x0, x1 = x1, x0
     v7, v0_, v1_, v2 = (x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0)
@@ -239,7 +249,8 @@ class Game:
         self.jaw_rest, self.jaw_breath, self.jaw_flick = (jconst("WebHulk.java", n) for n in ("JAW_REST", "JAW_BREATH", "JAW_FLICK"))
         self.flick_ticks, self.flick_out, self.flick_back, self.every = (jconst("WebHulk.java", n) for n in ("FLICK_TICKS", "FLICK_OUT", "FLICK_BACK", "TONGUE_EVERY"))
         self.body_lift, self.leg_lift = jconst("WebHulkMesh.java", "BODY_LIFT"), jconst("WebHulkMesh.java", "LEG_LIFT")
-        self.arm_out, self.leg_out, self.head_down, self.head_forward = (jconst("WebHulk.java", n) for n in ("ARM_OUT", "LEG_OUT", "HEAD_DOWN", "HEAD_FORWARD"))
+        self.arm_out, self.arm_down, self.leg_out = (jconst("WebHulkMesh.java", n) for n in ("ARM_OUT", "ARM_DOWN", "LEG_OUT"))
+        self.head_down, self.head_forward = (jconst("WebHulk.java", n) for n in ("HEAD_DOWN", "HEAD_FORWARD"))
 
     def flick_out_at(self, f):
         """WebHulk.flickOut."""
@@ -269,7 +280,7 @@ class Game:
 
 def textures():
     return dict(
-        hulk=Tex(Image.open(ENTITY / "web_symbiote_hulk.png"), (256, 128)),
+        hulk=Tex(Image.open(ENTITY / "web_symbiote_hulk.png"), (512, 128)),
         head=Tex(Image.open(ENTITY / "web_symbiote_bighead.png"), (256, 192)),
         glow=Tex(Image.open(ENTITY / "web_symbiote_bighead_glow.png"), (256, 192)),
         source=Tex(Image.open(DATA / "bighead_source.png"), (256, 192)),
@@ -309,7 +320,8 @@ def head_tile(game, tex, which, yaw, jaw, size=(300, 300), zoom=11.0, lift=0.0):
 def body_polys(game, tex, head_jaw, out=0.0, whip=0.0, age=0.0, glow=False):
     """The big body in WebHulk.shift's frame (full growth, standing straight) with the new head on its neck."""
     body = parse_java(WEB / "WebHulkMesh.java")
-    shifts = {"body": (0, -game.body_lift, 0), "right_arm": (-game.arm_out, -game.body_lift, 0), "left_arm": (game.arm_out, -game.body_lift, 0),
+    shifts = {"body": (0, -game.body_lift, 0), "right_arm": (-game.arm_out, game.arm_down - game.body_lift, 0),
+              "left_arm": (game.arm_out, game.arm_down - game.body_lift, 0),
               "right_leg": (-game.leg_out, -game.leg_lift, 0), "left_leg": (game.leg_out, -game.leg_lift, 0)}
     polys = []
     for part in body.children:
@@ -329,9 +341,9 @@ def full_body(game, tex, lift=0.0):
     tiles = []
     size = (400, 600)
     for yaw, name in ((0, "front"), (35, "three-quarter"), (90, "side"), (180, "back")):
-        img = render(body_polys(game, tex, jaw), yaw, size, 12.0, (0, 4), lift=lift)
+        img = render(body_polys(game, tex, jaw), yaw, size, 8.0, (0, -8), lift=lift)
         if yaw != 180:
-            img = add_glow(img, body_polys(game, tex, jaw, glow=True), yaw, size, 12.0, (0, 4))
+            img = add_glow(img, body_polys(game, tex, jaw, glow=True), yaw, size, 8.0, (0, -8))
         tiles.append(label(img, "big body + new head, %s%s" % (name, ", brightened" if lift else "")))
     sheet = Image.new("RGB", (400 * 4, 600), BACKGROUND)
     for i, t in enumerate(tiles):

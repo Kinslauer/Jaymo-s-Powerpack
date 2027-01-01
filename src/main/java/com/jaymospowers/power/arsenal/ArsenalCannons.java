@@ -106,6 +106,9 @@ public final class ArsenalCannons {
 		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
 	public static final AttachmentType<Long> WING_READY = AttachmentRegistry.create(JaymosPowers.id("arsenal_wing_ready"),
 		builder -> builder.persistent(com.mojang.serialization.Codec.LONG).syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.all()));
+	/** While the clock is short of this, a form's ability holds its portal wings out. */
+	public static final AttachmentType<Long> WINGS_CAST = AttachmentRegistry.create(JaymosPowers.id("arsenal_wings_cast"),
+		builder -> builder.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.all()));
 	static final AttachmentType<Long> CONVERGENCE_READY = AttachmentRegistry.create(JaymosPowers.id("arsenal_convergence_ready"),
 		builder -> builder.persistent(com.mojang.serialization.Codec.LONG));
 	static final AttachmentType<Long> CONVERGENCE_END = AttachmentRegistry.create(JaymosPowers.id("arsenal_convergence_end"), builder -> {});

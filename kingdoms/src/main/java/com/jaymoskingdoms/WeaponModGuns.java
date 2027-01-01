@@ -2,9 +2,12 @@ package com.jaymoskingdoms;
 
 import ckathode.weaponmod.entity.projectile.EntityProjectile;
 import ckathode.weaponmod.item.RangedComponent;
-import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.ClassPerks;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
 import com.jaymoskingdoms.player.gear.GearDemands;
 import com.jaymoskingdoms.player.gear.WeaponNeeds;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.Workshop;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -22,7 +25,7 @@ public final class WeaponModGuns {
 	private WeaponModGuns() {
 	}
 
-	static void register() {
+	public static void register() {
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof EntityProjectile<?> shot && shot.getOwner() instanceof ServerPlayer sp && Classes.is(sp, PlayerClass.MARKSMAN)
 				&& shot.getWeaponItem() != null && shot.getWeaponItem().is(ClassPerks.GUNS)) {
@@ -47,24 +50,24 @@ public final class WeaponModGuns {
 	}
 
 	/** Whether WeaponMod's {@code gun} is loaded. */
-	static boolean reloaded(ItemStack gun) {
+	public static boolean reloaded(ItemStack gun) {
 		return gun.getItem() instanceof ckathode.weaponmod.item.IItemWeapon && RangedComponent.isReloaded(gun);
 	}
 
 	/** Empties WeaponMod's {@code gun} (a shot taken without it: Quick Shot). */
-	static void unload(ItemStack gun) {
+	public static void unload(ItemStack gun) {
 		RangedComponent.setReloadState(gun, ckathode.weaponmod.ReloadHelper.ReloadState.STATE_NONE);
 	}
 
 	/** Whether {@code gun} is a WeaponMod gun that is currently unloaded. */
-	static boolean canReload(ItemStack gun) {
+	public static boolean canReload(ItemStack gun) {
 		return gun.getItem() instanceof ckathode.weaponmod.item.IItemWeapon weapon
 			&& weapon.getRangedComponent() != null
 			&& !RangedComponent.isReloaded(gun);
 	}
 
 	/** Reloads a WeaponMod gun immediately using real ammunition from {@code player}'s inventory; false if none is available. */
-	static boolean reloadReal(ServerLevel level, ServerPlayer player, ItemStack gun) {
+	public static boolean reloadReal(ServerLevel level, ServerPlayer player, ItemStack gun) {
 		if (!(gun.getItem() instanceof ckathode.weaponmod.item.IItemWeapon weapon)) {
 			return false;
 		}

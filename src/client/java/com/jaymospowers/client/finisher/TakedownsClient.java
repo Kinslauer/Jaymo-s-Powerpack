@@ -6,6 +6,7 @@ import com.jaymospowers.core.BodyMenu;
 import com.jaymospowers.core.Carry;
 import com.jaymospowers.power.web.KitchenCompat;
 import com.jaymospowers.core.finisher.Finishers;
+import com.jaymospowers.rig.ArmFinishers;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -76,7 +77,7 @@ public final class TakedownsClient {
 	/** Whether a held Shift + left click kills the one in your sights just now (the hint's red line). */
 	public static boolean killOffered(Minecraft minecraft) {
 		LivingEntity body = candidate(minecraft);
-		return body != null && minecraft.player != null && minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() == body
+		return body != null && minecraft.player != null && (minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() == body || body == AmbushClient.candidate(minecraft) || ArmFinishers.offers(minecraft.player, body))
 			&& Finishers.lethalTakedown(minecraft.player, body);
 	}
 
@@ -116,8 +117,18 @@ public final class TakedownsClient {
 			return null;
 		}
 		if (minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity body
-			&& (Finishers.lethalTakedown(player, body) || Finishers.quietTakedown(player, body) || searchable(player, body))) {
+			&& (Finishers.lethalTakedown(player, body) || Finishers.quietTakedown(player, body) || searchable(player, body)
+				|| com.jaymospowers.core.finisher.Together.joinable(player, body, false) != null)) {
 			return body;
+		}
+		LivingEntity ambush = AmbushClient.candidate(minecraft);
+		if (ambush != null) {
+			return ambush;
+		}
+		// (or whoever the Octo Core's arms have, wherever they're swinging)
+		LivingEntity held = ArmFinishers.inGrip(player);
+		if (held != null && ArmFinishers.offers(player, held)) {
+			return held;
 		}
 		if (!Takedowns.powerTakedown(player)) {
 			return null;
@@ -136,7 +147,7 @@ public final class TakedownsClient {
 
 	/** Whether the spare's short hold has something for {@code body}: put out cold or choked close by, or the power's takedown in range. */
 	private static boolean out(LocalPlayer player, LivingEntity body) {
-		return !searchable(player, body) && (Finishers.outColdTakedown(player, body)
+		return !searchable(player, body) && (Finishers.outColdTakedown(player, body) || com.jaymospowers.core.finisher.Together.joinable(player, body, false) != null
 			|| Takedowns.powerTakedown(player) && body.distanceTo(player) <= Takedowns.ASK_RANGE);
 	}
 
@@ -163,7 +174,7 @@ public final class TakedownsClient {
 			boolean out = body != null && out(player, body);
 			if (body == null || !question && !out) {
 				// (gone, or nothing left to do to them: the hold comes to nothing)
-				spareOn = -1;
+				let();
 			} else if (!down) {
 				// let go: filled, and short of the questioning, it's put out cold (or whatever the short hold does there)
 				if (held >= OUT_TICKS && out) {
@@ -173,11 +184,11 @@ public final class TakedownsClient {
 					// hold: it's the loot gesture's, as Shift + right tap is on any corpse, straight to what they carry
 					ClientPlayNetworking.send(new BodyMenu.Loot(spareOn));
 				}
-				spareOn = -1;
+				let();
 			} else if (question && held >= QUESTION_TICKS || !question && held >= OUT_TICKS) {
 				// held on to the end: questioned, or (no questioning to hold on for) the short hold's at once
 				ClientPlayNetworking.send(new Finishers.Takedown(spareOn, false, question));
-				spareOn = -1;
+				let();
 			}
 		}
 		if (!down) {
@@ -208,6 +219,13 @@ public final class TakedownsClient {
 		owned = true;
 		spareOn = body.getId();
 		spareAt = ticks;
+		FinisherClient.holding(spareOn, false, true);
+	}
+
+	/** The spare's hold is over, one way or the other. */
+	private static void let() {
+		FinisherClient.holding(spareOn, false, false);
+		spareOn = -1;
 	}
 
 	/**
@@ -245,7 +263,7 @@ public final class TakedownsClient {
 		}
 	}
 
-	private static @Nullable LivingEntity lookedAt(LocalPlayer player, double range) {
+	static @Nullable LivingEntity lookedAt(LocalPlayer player, double range) {
 		Vec3 eye = player.getEyePosition();
 		Vec3 look = player.getViewVector(1.0F);
 		Vec3 end = eye.add(look.scale(range));

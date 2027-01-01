@@ -10,6 +10,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
@@ -128,6 +129,19 @@ public final class WebHeft {
 	static boolean rippable(BlockState state) {
 		Block block = state.getBlock();
 		return block instanceof BaseTorchBlock || block instanceof LanternBlock || block instanceof BellBlock;
+	}
+
+	/** B aimed squarely at something that can be brought down on someone ({@link com.jaymospowers.core.topple.Topple}): true if it was. */
+	static boolean topple(ServerPlayer player) {
+		double range = RIP_RANGE * WebSymbiote.reachScale(player);
+		Vec3 eye = player.getEyePosition();
+		BlockHitResult hit = player.level().clip(new ClipContext(eye, eye.add(player.getViewVector(1.0F).scale(range)), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
+		if (hit.getType() != HitResult.Type.BLOCK || WebPower.entityInSight(player, hit.getLocation().distanceTo(eye)) instanceof LivingEntity
+			|| !com.jaymospowers.core.topple.Topple.yank(player, hit.getBlockPos())) {
+			return false;
+		}
+		WebPower.showLine(player, new WebLine(WebLine.ZIP, hit.getLocation(), -1), 6);
+		return true;
 	}
 
 	/**

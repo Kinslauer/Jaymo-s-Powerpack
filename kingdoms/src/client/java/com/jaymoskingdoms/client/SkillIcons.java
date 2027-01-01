@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.client;
 
-import com.jaymoskingdoms.Skills;
+import com.jaymoskingdoms.player.skills.Skills;
 import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.world.item.Item;
@@ -259,7 +259,7 @@ final class SkillIcons {
 		put(Skills.Perk.STANCE_SHOULDER_THROUGH, Items.IRON_HORSE_ARMOR);
 		put(Skills.Perk.STANCE_WAIT_AND_ANSWER, Items.CLOCK);
 		// the weapon skills' upgrades: their pictures are named with them
-		for (com.jaymoskingdoms.WeaponUpgradePerks.Row row : com.jaymoskingdoms.WeaponUpgradePerks.ROWS) {
+		for (com.jaymoskingdoms.player.skills.WeaponUpgradePerks.Row row : com.jaymoskingdoms.player.skills.WeaponUpgradePerks.ROWS) {
 			net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(net.minecraft.resources.Identifier.parse(row.icon()))
 				.ifPresent(item -> put(row.perk(), item));
 		}

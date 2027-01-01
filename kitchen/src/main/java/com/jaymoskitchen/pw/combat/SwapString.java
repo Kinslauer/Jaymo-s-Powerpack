@@ -82,7 +82,7 @@ public final class SwapString {
 	/** Whether a weapon change keeps {@code player}'s string: Darktide, Arsenal, or the Thief's node. Server side. */
 	public static boolean swaps(Player player) {
 		return stylish(player)
-			|| KingdomsCompat.call("ClassTrees", "rank", new Class<?>[] {Player.class, String.class}, 0, player, NODE) instanceof Integer rank
+			|| KingdomsCompat.call("player.skills.ClassTrees", "rank", new Class<?>[] {Player.class, String.class}, 0, player, NODE) instanceof Integer rank
 				&& rank > 0;
 	}
 

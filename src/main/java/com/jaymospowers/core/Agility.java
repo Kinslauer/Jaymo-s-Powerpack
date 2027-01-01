@@ -21,9 +21,9 @@ public final class Agility {
 		Object stat = null;
 		if (FabricLoader.getInstance().isModLoaded("jaymoskingdoms")) {
 			try {
-				Class<?> stats = Class.forName("com.jaymoskingdoms.Stats");
+				Class<?> stats = Class.forName("com.jaymoskingdoms.player.skills.Stats");
 				agility = stats.getMethod("agility", Player.class);
-				Class<?> statType = Class.forName("com.jaymoskingdoms.Stats$Stat");
+				Class<?> statType = Class.forName("com.jaymoskingdoms.player.skills.Stats$Stat");
 				value = stats.getMethod("value", Player.class, statType);
 				stat = statType.getField("AGILITY").get(null);
 			} catch (ReflectiveOperationException | LinkageError e) {

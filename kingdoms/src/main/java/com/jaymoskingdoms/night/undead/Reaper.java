@@ -1,8 +1,8 @@
 package com.jaymoskingdoms.night.undead;
 
 import com.jaymoskingdoms.Casters;
-import com.jaymoskingdoms.Classes.PlayerClass;
-import com.jaymoskingdoms.Classes;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.Classes;
 import com.jaymoskingdoms.fight.combat.DamageKinds;
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.Enlisted;
@@ -18,7 +18,7 @@ import com.jaymoskingdoms.McaCompat;
 import com.jaymoskingdoms.Necromancy;
 import com.jaymoskingdoms.Production;
 import com.jaymoskingdoms.Rulers;
-import com.jaymoskingdoms.Warlocks;
+import com.jaymoskingdoms.player.skills.Warlocks;
 import com.jaymoskingdoms.Worker;
 import com.jaymoskingdoms.spirits.SpiritState;
 import com.jaymoskingdoms.spirits.SpiritVoice;
