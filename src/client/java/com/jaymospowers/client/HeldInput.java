@@ -83,6 +83,7 @@ public final class HeldInput {
 	public static boolean locksAttack(Minecraft minecraft) {
 		return locked || com.jaymospowers.client.finisher.FinisherClient.holdsAttack(minecraft) || DragLetGoClient.holdsAttack(minecraft)
 			|| com.jaymospowers.client.implant.ArmToolsClient.holdsAttack(minecraft)
+			|| com.jaymospowers.client.power.nanite.PunchClient.snatching(minecraft)
 			|| TailHoldClient.active(minecraft) || com.jaymospowers.client.fight.GrabKeyClient.holdsAttack() || com.jaymospowers.client.fight.GrappleClient.pinned()
 			|| minecraft.player != null && com.jaymospowers.fight.Seize.grappling(minecraft.player)
 			|| minecraft.player != null && minecraft.player.hasAttached(com.jaymospowers.mortal.gravitas.NeckGrab.HELD);

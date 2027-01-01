@@ -25,19 +25,20 @@ import org.jspecify.annotations.Nullable;
  * Your body, in our HUD style (Andy's UI overhaul pick l3, 2026-12-30): out of sight until something on it changes or
  * the Glance key is held, then one block in the bottom-left corner with bars for health, armour, food, thirst and wind,
  * and your warmth as a word. Under them, the effects that change how you play (pick e2: burning, poisoned, slowed,
- * soaked); while one of those lasts, or health, food, thirst or air runs low, the block stays up.
+ * soaked, thirsty from bad water); while one of those lasts, or health, food, thirst or air runs low, the block stays up.
  * <p>
  * It takes over from vanilla's heart, armour, food and air rows, and from the rows other mods hang on them (our heart
  * crystals, Kitchen's thirst drops, bites and thermometer, Kingdoms' blood vials), only while it's on ({@link #on}): the
  * HUD style is ours and HUD-less play is on. In the vanilla HUD style those rows stay, Auto HUD hides them, and Glance
  * peeks them up (pick n1). Kitchen tells it the thirst, warmth and wetness ({@code jaymos:body_readout}); Kingdoms tells it
  * a vampire's blood in place of food ({@code jaymos:body_food}). Both read {@code jaymos:body_block} to step aside.
+ * The chat's lines stand in the same corner, so while the block is up they move up over it.
  */
 public final class BodyBlock {
 	/** It stays up this long after a number on it changes (ms): pick d3. */
 	static final long CHANGED_MS = 3000L;
-	/** Its corner's margin, the width of a bar, a row's height, the label column's width (gui px). */
-	static final int MARGIN = 4, BAR_W = 62, ROW = 10, LABEL_W = 40, PAD = 4;
+	/** Its corner's margin, the width of a bar, a row's height, the label column's width, its padding, and the gap to the chat over it (gui px). */
+	static final int MARGIN = 4, BAR_W = 62, ROW = 10, LABEL_W = 40, PAD = 4, GAP = 2;
 	/** Low enough to keep it up: this share of health, food or thirst. */
 	static final float LOW = 0.3F;
 	/** Warmth's bands, as Kitchen's body heat has them (BodyHeat: frostbite, freezing, chilly, warm, overheating, heatstroke). */
@@ -49,6 +50,10 @@ public final class BodyBlock {
 	private static long shownAt, hiddenAt = -CHANGED_MS;
 	private static boolean showing;
 	private static long[] last = new long[0];
+	/** The chat's lowest line ends this far off the bottom of the screen (gui px: vanilla's ChatComponent). */
+	private static final int CHAT_BOTTOM = 40;
+	/** How far the chat is moved up over the block this frame (gui px). */
+	private static float chatLift;
 
 	private BodyBlock() {
 	}
@@ -64,6 +69,17 @@ public final class BodyBlock {
 			});
 		}
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, JaymosPowers.id("body_block"), BodyBlock::draw);
+		// (with the chat open to type in, its screen draws the lines itself: this is only the HUD's)
+		HudElementRegistry.replaceElement(VanillaHudElements.CHAT, old -> (graphics, delta) -> {
+			if (chatLift <= 0.0F) {
+				old.extractRenderState(graphics, delta);
+				return;
+			}
+			graphics.pose().pushMatrix();
+			graphics.pose().translate(0.0F, -chatLift);
+			old.extractRenderState(graphics, delta);
+			graphics.pose().popMatrix();
+		});
 		ClientTickEvents.END_CLIENT_TICK.register(BodyBlock::tick);
 	}
 
@@ -130,16 +146,19 @@ public final class BodyBlock {
 		return view.max() <= 0 ? 1.0F : Mth.clamp(view.feathers() / (float)view.max(), 0.0F, 1.0F);
 	}
 
-	/** Kitchen's thirst (0-1, or -1 without it), body heat (Kitchen's -100 to 100, 0 without it) and whether you're soaked. */
-	private record Readout(float thirst, float warmth, boolean soaked, boolean known) {
+	/** The thirst bar's colour while bad water is drying you out (Kitchen's drops turn murky then). */
+	static final int MURKY = 0xFF8E9A4C;
+
+	/** Kitchen's thirst (0-1, or -1 without it), body heat (Kitchen's -100 to 100, 0 without it), whether you're soaked and whether bad water has made you thirsty. */
+	private record Readout(float thirst, float warmth, boolean soaked, boolean thirsty, boolean known) {
 	}
 
 	private static Readout readout(LocalPlayer player) {
 		Object shared = FabricLoader.getInstance().getObjectShare().get("jaymos:body_readout");
 		if (shared instanceof Supplier<?> supplier && supplier.get() instanceof float[] r && r.length >= 3) {
-			return new Readout(r[0], r[1], r[2] > 0.0F, true);
+			return new Readout(r[0], r[1], r[2] > 0.0F, r.length > 3 && r[3] > 0.0F, true);
 		}
-		return new Readout(-1.0F, 0.0F, false, false);
+		return new Readout(-1.0F, 0.0F, false, false, false);
 	}
 
 	/** Which warmth band body heat is in: 0 frostbite to 6 heatstroke, 3 comfortable. */
@@ -166,6 +185,9 @@ public final class BodyBlock {
 		if (r.soaked) {
 			words.add(Component.translatable("hud.jaymospowers.body.soaked"));
 		}
+		if (r.thirsty) {
+			words.add(Component.translatable("hud.jaymospowers.body.thirsty"));
+		}
 		return words;
 	}
 
@@ -177,6 +199,7 @@ public final class BodyBlock {
 	private static void draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		Minecraft minecraft = Minecraft.getInstance();
 		LocalPlayer player = minecraft.player;
+		chatLift = 0.0F;
 		if (!on || player == null || HudZones.hidden()) {
 			return;
 		}
@@ -197,7 +220,7 @@ public final class BodyBlock {
 		float[] blood = blood();
 		rows.add(blood != null ? new Object[] {"blood", blood[0], BLOOD, 0.0F} : new Object[] {"food", food(player), HudStyle.GOLD, 0.0F});
 		if (r.thirst >= 0.0F) {
-			rows.add(new Object[] {"thirst", r.thirst, HudStyle.TEAL, 0.0F});
+			rows.add(new Object[] {"thirst", r.thirst, r.thirsty ? MURKY : HudStyle.TEAL, 0.0F});
 		}
 		rows.add(new Object[] {"wind", wind(player), HudStyle.TEXT, 0.0F});
 		if (player.getAirSupply() < player.getMaxAirSupply()) {
@@ -209,6 +232,7 @@ public final class BodyBlock {
 		int w = PAD + LABEL_W + BAR_W + PAD;
 		int h = PAD + rows.size() * ROW + (r.known ? 10 : 0) + (effects.isEmpty() ? 0 : 10) + PAD - 2;
 		int x = MARGIN, y = graphics.guiHeight() - MARGIN - h + HudStyle.slide(fade);
+		chatLift = Math.max(0, MARGIN + h + GAP - CHAT_BOTTOM) * fade;
 		int plate = HudStyle.alpha(HudStyle.PLATE, alpha);
 		HudStyle.plate(graphics, x, y, w, h, plate, 0);
 		HudStyle.frame(graphics, x, y, w, h, alpha);

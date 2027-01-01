@@ -78,12 +78,13 @@ public final class ClimateHud {
 	}
 
 	public static void register() {
-		// (Powers' body block, in its HUD style, shows thirst, warmth and wetness itself: {thirst 0-1, body heat, soaked 1/0})
+		// (Powers' body block, in its HUD style, shows thirst, warmth and wetness itself: {thirst 0-1, body heat, soaked 1/0, thirsty from bad water 1/0})
 		net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().put("jaymos:body_readout",
 			(java.util.function.Supplier<float[]>)() -> {
 				LocalPlayer player = Minecraft.getInstance().player;
 				return player == null ? null : new float[] {Thirst.water(player) / (float)Thirst.MAX, BodyHeat.heat(player).body(),
-					com.jaymoskitchen.climate.Wetness.soaked(player) ? 1.0F : 0.0F};
+					com.jaymoskitchen.climate.Wetness.soaked(player) ? 1.0F : 0.0F,
+					player.hasEffect(com.jaymoskitchen.climate.ThirstEffect.THIRST) ? 1.0F : 0.0F};
 			});
 		HudElementRegistry.attachElementAfter(VanillaHudElements.FOOD_BAR, JaymosKitchen.id("thirst"), ClimateHud::thirst);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, JaymosKitchen.id("body_heat"), ClimateHud::heat);

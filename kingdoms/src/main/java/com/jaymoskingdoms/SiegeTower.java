@@ -90,7 +90,8 @@ public final class SiegeTower extends SiegeEngine {
 		} else {
 			to = this.position().add(0.0, this.height(), 0.0);
 			AABB room = who.getDimensions(who.getPose()).makeBoundingBox(to);
-			if (!this.level().noCollision(who, room)) {
+			// (lifted a hair off the platform: the tower is solid itself, and its own top would count as in the way)
+			if (!this.level().noCollision(who, room.move(0.0, 0.01, 0.0))) {
 				return false;
 			}
 		}
