@@ -1,6 +1,7 @@
 package com.wope.armorrebalance.core;
 
 import java.util.List;
+import java.util.function.BiPredicate;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.OwnableEntity;
@@ -13,6 +14,9 @@ import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 
 public final class Foes {
+   /** Others on one's side that the game doesn't know of (Jaymo's Kingdoms sets this: its thralls, its workers). */
+   public static volatile BiPredicate<Player, LivingEntity> spares = (p, e) -> false;
+
    private Foes() {
    }
 
@@ -40,12 +44,13 @@ public final class Foes {
       }
    }
 
-   private static boolean may(Player p, LivingEntity e) {
+   public static boolean may(Player p, LivingEntity e) {
       return e != p
          && e.isAlive()
          && !e.isSpectator()
          && !p.isAlliedTo(e)
-         && !(e instanceof OwnableEntity t && t.getOwnerReference() != null && p.getUUID().equals(t.getOwnerReference().getUUID()));
+         && !(e instanceof OwnableEntity t && t.getOwnerReference() != null && p.getUUID().equals(t.getOwnerReference().getUUID()))
+         && !spares.test(p, e);
    }
 
    public static List<LivingEntity> around(Player p, double r) {

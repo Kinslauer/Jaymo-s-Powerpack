@@ -69,6 +69,15 @@ public final class Deeds {
    }
 
    private static boolean graves(Cast c) {
+      hands(c);
+      if (calls != null && Rules.risen()) {
+         calls.raises(c, c.place);
+      }
+
+      return true;
+   }
+
+   static boolean hands(Cast c) {
       ServerPlayer p = c.player;
       Throw.home(p);
       Vec3 at = c.place;
@@ -113,10 +122,6 @@ public final class Deeds {
          }
       });
       c.later(holds, () -> c.sound(at, SoundEvents.ROOTED_DIRT_PLACE, 1.4, 0.5));
-      if (calls != null && Rules.risen()) {
-         calls.raises(c, at);
-      }
-
       return true;
    }
 

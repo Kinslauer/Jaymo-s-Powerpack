@@ -77,6 +77,10 @@ public final class Hero {
       }
    }
 
+   public Skill skill(int slot) {
+      return this.page.skills().get(slot);
+   }
+
    public void chest() {
       this.page.chest(this::chested);
    }

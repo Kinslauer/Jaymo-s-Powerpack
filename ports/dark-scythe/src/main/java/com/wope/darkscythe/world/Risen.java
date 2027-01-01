@@ -107,7 +107,7 @@ public final class Risen extends Servant {
       return 4 + Math.min(2, (Souls.of(p) + 1) / 3);
    }
 
-   static void raise(ServerPlayer p, Vec3 at) {
+   public static void raise(ServerPlayer p, Vec3 at) {
       ServerLevel l = p.level();
       int most = many(p);
       int n = 0;

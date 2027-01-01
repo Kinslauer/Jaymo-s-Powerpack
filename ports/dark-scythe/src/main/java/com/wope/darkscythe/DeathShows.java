@@ -305,8 +305,10 @@ public final class DeathShows {
 
    private static void skulls(LocalPlayer p) {
       WEAK.values().forEach(nx -> nx[1] = 0);
-      if (DarkScythe.held(p) && !p.isSpectator()) {
-         for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(28.0), ex -> Reaping.weak(p, ex))) {
+      boolean held = DarkScythe.held(p);
+      if ((held || Lent.to(p, Lent.MARK)) && !p.isSpectator()) {
+         for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(28.0),
+            ex -> held && Reaping.weak(p, ex) || Lent.to(p, Lent.MARK) && Lent.marked(p, ex))) {
             int[] n = WEAK.get(e.getId());
             if (n == null) {
                WEAK.put(e.getId(), n = new int[2]);

@@ -47,6 +47,11 @@ public final class Peace {
    private Peace() {
    }
 
+   /** One the monsters keep the peace with. */
+   private static boolean keeps(Player p) {
+      return SetArmor.full(p) || Lent.to(p, Lent.PEACE);
+   }
+
    private static boolean fearless(Mob m) {
       return Stun.boss(m) || m.typeHolder().is(FEARLESS);
    }
@@ -64,7 +69,7 @@ public final class Peace {
 
    public static boolean spares(Entity looks, Player p) {
       return looks instanceof Mob m && !p.level().isClientSide() && !fearless(m)
-         ? Shade.is(p) || monster(m) && Rules.peace() && SetArmor.full(p) && !angry(m, p)
+         ? Shade.is(p) || monster(m) && Rules.peace() && keeps(p) && !angry(m, p)
          : false;
    }
    /** Whether a mob may go for this one at all. */
@@ -106,7 +111,7 @@ public final class Peace {
    }
 
    public static void struck(LivingEntity x, DamageSource s) {
-      if (x instanceof Mob m && s.getEntity() instanceof ServerPlayer p && !Shade.is(p) && SetArmor.full(p)) {
+      if (x instanceof Mob m && s.getEntity() instanceof ServerPlayer p && !Shade.is(p) && keeps(p)) {
          wakes(m, p);
       }
    }
@@ -193,7 +198,7 @@ public final class Peace {
       }
    }
    public static void tick(ServerPlayer p) {
-      if (!p.isSpectator() && p.tickCount % 5 == 0 && Rules.peace() && SetArmor.full(p)) {
+      if (!p.isSpectator() && p.tickCount % 5 == 0 && Rules.peace() && keeps(p)) {
          if (p.tickCount % 10 == 0) {
             for (Mob m : p.level().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(40.0), mx -> mx.getTarget() == p && spares(mx, p))) {
                drops(m, p);

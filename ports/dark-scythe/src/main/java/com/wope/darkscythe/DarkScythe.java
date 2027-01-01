@@ -87,14 +87,29 @@ public final class DarkScythe extends Item {
       }
    }
 
-   private static boolean dash(Level l, Player p, Vec3 way) {
+   /** How far one can dash {@code way} before something stops them: five blocks at most. */
+   static Vec3 way(Level l, Player p, Vec3 way) {
       AABB box = p.getBoundingBox();
       Vec3 by = Vec3.ZERO;
-      Vec3 from = p.position();
 
-      for (int i = 1; i <= Math.round(50.0) && l.noCollision(p, box.move(way.scale(i * 0.1))); i++) {
-         by = way.scale(i * 0.1);
+      for (int i = 1; i <= Math.round(FAR / STEP) && l.noCollision(p, box.move(way.scale(i * STEP))); i++) {
+         by = way.scale(i * STEP);
       }
+
+      return by;
+   }
+
+   static void goes(ServerPlayer p, Vec3 from, Vec3 by) {
+      Fx.smoke(p.level(), Souls.SMOKE, from.add(0.0, 1.0, 0.0), 0.7, 9, 16);
+      Fx.line(p.level(), Souls.BLOOD, from.add(0.0, 1.0, 0.0), from.add(by).add(0.0, 1.0, 0.0));
+      p.teleportTo(from.x + by.x, from.y + by.y, from.z + by.z);
+      p.resetFallDistance();
+   }
+
+   private static boolean dash(Level l, Player p, Vec3 way) {
+      AABB box = p.getBoundingBox();
+      Vec3 from = p.position();
+      Vec3 by = way(l, p, way);
 
       if (by.lengthSqr() < 1.0E-6) {
          return false;
@@ -102,13 +117,7 @@ public final class DarkScythe extends Item {
          List<LivingEntity> met = l.getEntitiesOfClass(LivingEntity.class, box.expandTowards(by).inflate(0.45), e -> e != p && e.isAlive() && !e.isSpectator());
          if (p instanceof ServerPlayer s) {
             Throw.home(s);
-            Fx.smoke(s.level(), Souls.SMOKE, from.add(0.0, 1.0, 0.0), 0.7, 9, 16);
-            Fx.line(s.level(), Souls.BLOOD, from.add(0.0, 1.0, 0.0), from.add(by).add(0.0, 1.0, 0.0));
-         }
-
-         p.teleportTo(from.x + by.x, from.y + by.y, from.z + by.z);
-         p.resetFallDistance();
-         if (p instanceof ServerPlayer s) {
+            goes(s, from, by);
             Reaping.struck(s);
          }
 

@@ -47,7 +47,7 @@ public final class Fear {
    }
 
    static boolean dreadful(LivingEntity e) {
-      return e instanceof Player p && !p.isSpectator() && p.isAlive() && Rules.fear() && SetArmor.full(p);
+      return e instanceof Player p && !p.isSpectator() && p.isAlive() && Rules.fear() && (SetArmor.full(p) || Lent.to(p, Lent.TERROR));
    }
 
    static InteractionResult trades(Player p, Level level, InteractionHand hand, Entity target) {
