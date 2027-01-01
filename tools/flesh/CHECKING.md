@@ -198,6 +198,8 @@ spent, and the checker picks two new ones that nobody is told.
 - The list of shoves that should only stagger is fixed beforehand from strength and body weight, before any final result is seen.
 - 300 shoves by lot over bodies, directions, standing and walking, flat ground, slopes, stairs and beside walls.
 - **Standing** means: never down on the way, on the feet within 3 seconds, and still standing 2 seconds later.
+- A shove that sends someone off a drop of three blocks or more is not one that should only stagger: they are meant to go limp and
+  tumble (Andy's ruling), and one who falls it standing up is a fault. Such cases are left out of the 300 and looked at apart.
 - 60 hard blows are the control: bodies that can't fall are no pass.
 - Made-up bodies are for finding faults and never count.
 

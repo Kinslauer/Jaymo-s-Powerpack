@@ -12,7 +12,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Tells everyone near that a body built like a person was shoved and has to catch its balance. Only the look of it: who
- * falls and where the body goes stay with the code that shoved it, and nothing is ever read back. Each client works the
+ * falls and where the body goes stay with the code that shoved it (but a mob shoved off a height goes limp: {@link
+ * ShovedOff}), and nothing is ever read back. Each client works the
  * steps, the lean and the arms out for itself (client.ragdoll.BalanceClient), so a shove costs one small packet and the
  * server no tick work.
  * <p>
@@ -26,6 +27,10 @@ public final class BalanceShoves {
 	private static final double MOST_SPEED = 4.0;
 
 	private BalanceShoves() {
+	}
+
+	public static void register() {
+		ShovedOff.register();
 	}
 
 	/**
@@ -44,6 +49,9 @@ public final class BalanceShoves {
 			victim.getRandom().nextInt());
 		for (ServerPlayer watcher : PlayerLookup.around(level, victim.position(), HEARD)) {
 			ServerPlayNetworking.send(watcher, told);
+		}
+		if (victim instanceof net.minecraft.world.entity.Mob mob) {
+			ShovedOff.watch(mob, told.ticks());
 		}
 		return true;
 	}

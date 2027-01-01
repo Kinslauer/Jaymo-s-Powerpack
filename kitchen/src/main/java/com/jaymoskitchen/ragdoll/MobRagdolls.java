@@ -282,6 +282,21 @@ public final class MobRagdolls {
 	}
 
 	/**
+	 * {@code mob}, in the air over a real drop ({@link ShovedOff}), goes limp as it falls: on at the speed it's going, and hurt
+	 * by the landing for all it has fallen. Whether it's limp now.
+	 */
+	static boolean tumble(Mob mob) {
+		double top = mob.getY() + Math.max(0.0, mob.fallDistance);
+		Vec3 going = mob.getDeltaMovement();
+		if (!knockedBack(mob, going.x, going.y, going.z) || !(LIMPS.get(mob) instanceof Limp limp)) {
+			return false;
+		}
+		limp.falls = true;
+		limp.top = top;
+		return true;
+	}
+
+	/**
 	 * Adjusts the velocity of an already-limp mob in flight (used by Jaymo's Powers' AirFight for apex hang, rising
 	 * spacing, enemy-step dip, and plunge drag) without adding another tumble impulse or resetting its limp timer.
 	 * Returns true if {@code mob} was limp and updated.

@@ -96,6 +96,43 @@ public final class BalanceTests {
 		});
 	}
 
+	/** Shoved off a height they go limp on the way down and the landing hurts them; shoved down a step they keep their feet. */
+	@GameTest(maxTicks = 80)
+	public void shovedOffAHeightTheyTumble(GameTestHelper helper) {
+		floor(helper);
+		int[] tall = {6, 1};
+		Mob[] body = new Mob[2];
+		float[] health = new float[2];
+		boolean[] limp = new boolean[2];
+		for (int i = 0; i < 2; i++) {
+			for (int y = 1; y <= tall[i]; y++) {
+				helper.setBlock(2, y, 1 + i * 4, net.minecraft.world.level.block.Blocks.STONE);
+			}
+			body[i] = armed(helper, EntityTypes.PILLAGER, new Vec3(2.5, tall[i] + 1, 1.5 + i * 4), 0, Style.SWORD);
+			body[i].setPersistenceRequired();
+			health[i] = body[i].getHealth();
+			body[i].push(0.3, 0.12, 0.0);
+			KitchenCompat.offBalance(body[i], 0.3, 0.12, 0.0, 0.6, 0.0F, 0);
+		}
+		for (int t = 1; t <= 40; t++) {
+			helper.runAfterDelay(t, () -> {
+				for (int i = 0; i < 2; i++) {
+					limp[i] |= KitchenCompat.limpMob(body[i]);
+				}
+			});
+		}
+		helper.runAfterDelay(41, () -> {
+			float hurt = health[0] - body[0].getHealth();
+			for (Mob one : body) {
+				one.discard();
+			}
+			check(helper, limp[0], "shoved off six blocks they go limp");
+			check(helper, hurt > 0.0F, "and the landing hurts them: %s", hurt);
+			check(helper, !limp[1], "shoved down one block they keep their feet");
+			helper.succeed();
+		});
+	}
+
 	/** Every limb a blow or an arrow is judged by, to the last digit. */
 	private static String limbs(LivingEntity body) {
 		StringBuilder out = new StringBuilder();

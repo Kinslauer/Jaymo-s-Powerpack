@@ -5,6 +5,8 @@
 - **Vanilla+**: the damage of a shove, a bash or a kick, or of hitting a wall after one, no longer lays a body flat on its
   own. What is meant to floor (a charged bash that catches a wind-up, a kick at someone already down) still does.
 - **Fixed**: a player knocked down by Vanilla+ combat was told they hadn't been, and could be staggered on top of it.
+- **Shoved off a height**: a mob shoved, bashed or kicked off a drop of three blocks or more goes limp and tumbles down it, and is
+  hurt by the landing as before. It used to fall standing up. Players keep their own chance of being floored. (`ShovedOff`)
 - **Falling**: someone who goes limp while catching themselves falls out of the pose they were in, without a jump.
 - **Held things**: an elbow bends with a weapon or a shield in the hand, and it stays in the fist.
 - **Hurt legs and shields**: with Jaymo's Powers, a mob with a badly hurt leg limps on planted feet. Anyone standing behind a
