@@ -160,6 +160,7 @@ public final class ReefWorld {
 		ReefKing.register();
 		Pallbearer.register();
 		Unburied.register();
+		InsideBlack.register();
 		BlackShell.register();
 		StarHost.register();
 		ServerTickEvents.END_SERVER_TICK.register(ReefWorld::tick);

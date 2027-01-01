@@ -117,6 +117,8 @@ public final class Unburied {
 	/** On each of those we've made since the server started: any other was saved with its land, and isn't wanted. */
 	private static final AttachmentType<Boolean> MADE = AttachmentRegistry.create(JaymosPowers.id("unburied_made"));
 
+	/** Those just loaded that aren't wanted. They go once the tick is over, not while the game is still putting them in. */
+	private static final List<Entity> STALE = new java.util.ArrayList<>();
 	/** Whoever's in each cocoon just now. */
 	private static final Map<Integer, LivingEntity> BODIES = new HashMap<>();
 	/** The thread parting: from where, up and down. And that there's none left of it since the server started. */
@@ -197,11 +199,18 @@ public final class Unburied {
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity.entityTags().contains(TAG) && !entity.hasAttached(MADE)) {
 				// (one that was saved with its land: they're made again)
-				level.getServer().execute(entity::discard);
+				STALE.add(entity);
+			}
+		});
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
+			if (!STALE.isEmpty()) {
+				STALE.forEach(Entity::discard);
+				STALE.clear();
 			}
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			BODIES.clear();
+			STALE.clear();
 			parts = null;
 			clean = false;
 		});

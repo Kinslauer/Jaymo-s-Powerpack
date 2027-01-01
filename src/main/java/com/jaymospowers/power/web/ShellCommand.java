@@ -148,6 +148,23 @@ final class ShellCommand {
 				Unburied.reset(c.getSource().getServer());
 				return say(c.getSource(), "It's whole again, and others are asleep on it.");
 			})))
+			.then(Commands.literal("inside").executes(c -> {
+				// (as if their wounds had finished them, whatever they wear and whatever the sky's doing)
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				if (player.hasAttached(InsideBlack.AWAY) || c.getSource().getServer().getLevel(InsideBlack.where) == null) {
+					return fail(c.getSource(), "You're inside already, or there's no such place in this world.");
+				}
+				InsideBlack.falls(player, true);
+				return say(c.getSource(), "You're going in. /blackshell inside home brings you out alive, /blackshell inside free breaks the drake's chains.");
+			}).then(Commands.literal("home").executes(c -> {
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				if (!player.hasAttached(InsideBlack.AWAY)) {
+					return fail(c.getSource(), "You aren't inside: /blackshell inside first.");
+				}
+				InsideBlack.home(player);
+				return say(c.getSource(), "You're back in your body.");
+			})).then(Commands.literal("free").executes(c -> InsideBlack.frees(c.getSource().getPlayerOrException()) ? say(c.getSource(), "It's loose. Use your hand on it to climb on.")
+				: fail(c.getSource(), "You aren't inside, or the drake isn't there yet."))))
 			.then(Commands.literal("dimmet").executes(c -> Dimmet.visit(c.getSource().getPlayerOrException()) ? say(c.getSource(), "This is Dimmet. /blackshell dimmet seen brings the drakes.")
 				: fail(c.getSource(), "There's no Dimmet in this world.")).then(Commands.literal("seen").executes(c -> {
 					ServerPlayer player = c.getSource().getPlayerOrException();
