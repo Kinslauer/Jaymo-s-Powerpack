@@ -1,8 +1,10 @@
 package com.jaymoskingdoms;
 
-import com.jaymoskingdoms.Classes.PlayerClass;
-import com.jaymoskingdoms.Skills.Perk;
-import com.jaymoskingdoms.Skills.Pillar;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.Learnables;
+import com.jaymoskingdoms.player.skills.Skills.Perk;
+import com.jaymoskingdoms.player.skills.Skills.Pillar;
+import com.jaymoskingdoms.player.skills.Skills;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.ChatFormatting;
@@ -16,7 +18,7 @@ import net.minecraft.server.level.ServerPlayer;
  * so there are points to learn a second skill there (a Thief or Ranger: the freerunning moves). A top-up, not a gift on top,
  * so picking again (a Writ of Rebirth) gives nothing twice.
  */
-final class StartingSkills {
+public final class StartingSkills {
 	/** The class's pillar is raised to this level: its points, and the freerunning page opens (Climber, Freerunner, Slide: level 3). */
 	static final int START_LEVEL = 3;
 
@@ -53,7 +55,7 @@ final class StartingSkills {
 	}
 
 	/** {@code player} has just become a {@code cls}: its free skill, and its pillar up to {@link #START_LEVEL}. */
-	static void give(ServerPlayer player, PlayerClass cls) {
+	public static void give(ServerPlayer player, PlayerClass cls) {
 		Perk perk = perk(cls);
 		boolean taught = Learnables.giveFree(player, perk);
 		Pillar pillar = pillar(cls);

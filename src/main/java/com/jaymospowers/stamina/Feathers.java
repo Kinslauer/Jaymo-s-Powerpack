@@ -386,7 +386,7 @@ public final class Feathers {
 			return null;
 		}
 		try {
-			return Class.forName("com.jaymoskingdoms.Stats").getMethod(name, Player.class);
+			return Class.forName("com.jaymoskingdoms.player.skills.Stats").getMethod(name, Player.class);
 		} catch (ReflectiveOperationException | LinkageError e) {
 			return null;
 		}

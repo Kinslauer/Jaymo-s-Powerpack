@@ -4,6 +4,10 @@ import com.jaymoskingdoms.fight.stealth.HiddenBlade;
 import com.jaymoskingdoms.fight.tactics.Blows;
 import com.jaymoskingdoms.night.undead.LivingNightmare;
 import com.jaymoskingdoms.night.werewolves.MoonCurse;
+import com.jaymoskingdoms.player.skills.ArcaneExtras;
+import com.jaymoskingdoms.player.skills.RogueExtras;
+import com.jaymoskingdoms.player.skills.Stats;
+import com.jaymoskingdoms.player.skills.WarExtras;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.particles.ParticleOptions;
@@ -9427,7 +9431,7 @@ public final class PowersCompat {
 	}
 
 	/** Powers' {@code core.Rested.kind}: a sort of training that waits for the night's sleep ({@link Slept}). */
-	static void restedKind(String id, float most, boolean whole, java.util.function.BiConsumer<net.minecraft.server.level.ServerPlayer, java.util.Map.Entry<String, Float>> pays) {
+	public static void restedKind(String id, float most, boolean whole, java.util.function.BiConsumer<net.minecraft.server.level.ServerPlayer, java.util.Map.Entry<String, Float>> pays) {
 		if (rested()) {
 			try {
 				restedKind.invoke(id, most, whole, pays);
@@ -9438,7 +9442,7 @@ public final class PowersCompat {
 	}
 
 	/** Powers' {@code core.Rested.bank}: false without it. */
-	static boolean restedBank(net.minecraft.server.level.ServerPlayer player, String id, float amount) {
+	public static boolean restedBank(net.minecraft.server.level.ServerPlayer player, String id, float amount) {
 		if (!rested()) {
 			return false;
 		}
@@ -9451,7 +9455,7 @@ public final class PowersCompat {
 	}
 
 	/** Powers' {@code core.Rested.waiting}: 0 without it. */
-	static float restedWaiting(net.minecraft.world.entity.player.Player player, String id) {
+	public static float restedWaiting(net.minecraft.world.entity.player.Player player, String id) {
 		if (!rested()) {
 			return 0.0F;
 		}

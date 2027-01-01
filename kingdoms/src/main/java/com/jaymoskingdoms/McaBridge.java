@@ -15,6 +15,7 @@ import com.jaymoskingdoms.night.changelings.Doubles;
 import com.jaymoskingdoms.night.undead.Thralls;
 import com.jaymoskingdoms.night.vampires.NightbornBlood;
 import com.jaymoskingdoms.player.faith.CordonMen;
+import com.jaymoskingdoms.player.skills.RpgKit;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;

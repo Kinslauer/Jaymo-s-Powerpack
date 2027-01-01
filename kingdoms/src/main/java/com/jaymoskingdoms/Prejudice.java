@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.skills.TreeLocks;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;

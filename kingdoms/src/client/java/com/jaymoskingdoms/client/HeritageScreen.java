@@ -3,7 +3,7 @@ package com.jaymoskingdoms.client;
 import com.jaymoskingdoms.Heritage;
 import com.jaymoskingdoms.HeritagePhysiology;
 import com.jaymoskingdoms.HeritageVariants;
-import com.jaymoskingdoms.Stats;
+import com.jaymoskingdoms.player.skills.Stats;
 import com.jaymoskingdoms.client.ui.FlatButton;
 import com.jaymoskingdoms.client.ui.PickerLayout;
 import com.mojang.blaze3d.platform.InputConstants;

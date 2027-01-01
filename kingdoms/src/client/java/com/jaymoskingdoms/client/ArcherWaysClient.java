@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.client;
 
-import com.jaymoskingdoms.ArcherKit;
+import com.jaymoskingdoms.player.skills.ArcherKit;
 import net.minecraft.client.renderer.entity.ArmorStandRenderer;
 import net.minecraft.client.renderer.entity.ArrowRenderer;
 import net.minecraft.client.renderer.entity.EntityRenderers;
@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.entity.state.ArrowRenderState;
 import net.minecraft.resources.Identifier;
 
 /**
- * The Ranger's archer crossroads on this client (RPG classes patch 5, {@link com.jaymoskingdoms.ArcherWays}): how its things are
+ * The Ranger's archer crossroads on this client (RPG classes patch 5, {@link com.jaymoskingdoms.player.skills.ArcherWays}): how its things are
  * drawn. The gas and crystal arrows in flight wear the vanilla arrow's look until the models pass draws their own; the venom flask
  * flies as its item; a decoy is an armour stand in a ranger's cloak.
  */

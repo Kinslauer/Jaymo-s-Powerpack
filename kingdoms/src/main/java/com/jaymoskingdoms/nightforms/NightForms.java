@@ -15,7 +15,7 @@ import com.jaymoskingdoms.night.vampires.HungryColony;
 import com.jaymoskingdoms.night.vampires.NightFlow;
 import com.jaymoskingdoms.night.vampires.NightHorrors;
 import com.jaymoskingdoms.Parties;
-import com.jaymoskingdoms.Skills;
+import com.jaymoskingdoms.player.skills.Skills;
 import com.jaymoskingdoms.night.vampires.VampireBlood;
 import java.util.ArrayList;
 import java.util.HashMap;

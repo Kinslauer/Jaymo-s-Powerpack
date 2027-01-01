@@ -1,12 +1,12 @@
 package com.jaymoskingdoms.fieldguide;
 
-import com.jaymoskingdoms.Classes;
-import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
 import com.jaymoskingdoms.Druids;
 import com.jaymoskingdoms.fight.tactics.FoeStudy;
 import com.jaymoskingdoms.Groves;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.Rangers;
+import com.jaymoskingdoms.player.skills.Rangers;
 import com.jaymoskingdoms.Spores;
 import com.jaymoskingdoms.WildShapes;
 import com.mojang.serialization.Codec;

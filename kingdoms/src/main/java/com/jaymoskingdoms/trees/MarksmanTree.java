@@ -1,13 +1,13 @@
 package com.jaymoskingdoms.trees;
 
-import static com.jaymoskingdoms.Classes.PlayerClass.MARKSMAN;
-import static com.jaymoskingdoms.Classes.PlayerClass.TINKERER;
+import static com.jaymoskingdoms.player.skills.Classes.PlayerClass.MARKSMAN;
+import static com.jaymoskingdoms.player.skills.Classes.PlayerClass.TINKERER;
 
-import com.jaymoskingdoms.ClassTrees;
-import com.jaymoskingdoms.Classes.PlayerClass;
-import com.jaymoskingdoms.RangedArts;
-import com.jaymoskingdoms.WarExtras;
-import com.jaymoskingdoms.Workshop;
+import com.jaymoskingdoms.player.skills.ClassTrees;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.RangedArts;
+import com.jaymoskingdoms.player.skills.WarExtras;
+import com.jaymoskingdoms.player.skills.Workshop;
 import java.util.List;
 import java.util.Set;
 

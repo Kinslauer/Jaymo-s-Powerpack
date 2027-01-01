@@ -1,8 +1,8 @@
 package com.jaymoskingdoms.nether;
 
 import com.jaymoskingdoms.Arcana;
-import com.jaymoskingdoms.Classes;
-import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
 import com.jaymoskingdoms.FireCannon;
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.JaymosKingdoms;

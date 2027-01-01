@@ -1,9 +1,14 @@
 package com.jaymoskingdoms;
 
-import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.ClassPerks;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
 import com.jaymoskingdoms.fight.tactics.BreakOff;
 import com.jaymoskingdoms.fight.tactics.Callouts;
 import com.jaymoskingdoms.fight.tactics.Comrades;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.Paths;
+import com.jaymoskingdoms.player.skills.WarExtras;
+import com.jaymoskingdoms.player.skills.Workshop;
 import java.lang.reflect.Method;
 import java.util.HashSet;
 import java.util.Set;
@@ -192,7 +197,7 @@ public final class TaczPerks {
 	 * {@code player}'s TaCZ gun reloaded at once (a weapon art's): its reload started {@link #RUSH} times as fast, rounds
 	 * taken from the pack as TaCZ takes them. False if it can't be.
 	 */
-	static boolean rushReload(ServerPlayer player, ItemStack gun) {
+	public static boolean rushReload(ServerPlayer player, ItemStack gun) {
 		RUSHED.add(player.getUUID());
 		if (TaczGuns.reload(player, gun)) {
 			return true;

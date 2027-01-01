@@ -381,7 +381,7 @@ public final class Familiars {
 	}
 
 	/** Sends the familiar, with what it carries, to whoever {@code player} looks at (or the spot). */
-	static void send(ServerPlayer player) {
+	public static void send(ServerPlayer player) {
 		Mob body = body(player);
 		if (body == null || !(player.level() instanceof ServerLevel level)) {
 			return;
@@ -396,7 +396,7 @@ public final class Familiars {
 	}
 
 	/** Whether {@code player} has a familiar alive (the Magic screen offers the errand). */
-	static boolean has(ServerPlayer player) {
+	public static boolean has(ServerPlayer player) {
 		return alive(player);
 	}
 
@@ -408,7 +408,7 @@ public final class Familiars {
 		}
 	}
 
-	static void eyes(ServerPlayer player, boolean on) {
+	public static void eyes(ServerPlayer player, boolean on) {
 		if (!on || !alive(player)) {
 			if (EYES.remove(player.getUUID())) {
 				sendSeeing(player, -1);

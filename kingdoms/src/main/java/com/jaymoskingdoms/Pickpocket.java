@@ -1,6 +1,10 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.player.faith.Vows;
+import com.jaymoskingdoms.player.skills.Renown;
+import com.jaymoskingdoms.player.skills.RogueExtras;
+import com.jaymoskingdoms.player.skills.RogueGambits;
+import com.jaymoskingdoms.player.skills.Skills;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -252,7 +256,7 @@ public final class Pickpocket {
 	}
 
 	/** Has pockets worth picking: a grown villager, or a settlement's folk short of its ruler. */
-	static boolean markable(LivingEntity e) {
+	public static boolean markable(LivingEntity e) {
 		// (0.7.141: not a wind dragon in disguise, whose pockets hold nothing a thief could carry)
 		if (!e.isAlive() || e.isBaby() || Downed.isDowned(e) || e.getAttached(com.jaymoskingdoms.dragons.Disguises.DISGUISE) != null) {
 			return false;
@@ -481,7 +485,7 @@ public final class Pickpocket {
 	}
 
 	/** Whose law holds over {@code mark} (null: none, or a camp's). */
-	static @Nullable Faction law(ServerLevel level, LivingEntity mark) {
+	public static @Nullable Faction law(ServerLevel level, LivingEntity mark) {
 		Faction f = mark instanceof Folk folk ? Factions.get(level.getServer(), folk.factionId()) : Theft.lawAt(level, mark.blockPosition());
 		return f == null || f.fallen() || f.type() == FactionType.BARBARIAN ? null : f;
 	}
@@ -503,7 +507,7 @@ public final class Pickpocket {
 	}
 
 	/** Whether anything is left to lift from {@code mark}: their pockets, or what a villager carries. */
-	static boolean hasAnything(ServerLevel level, LivingEntity mark) {
+	public static boolean hasAnything(ServerLevel level, LivingEntity mark) {
 		if (CampNights.keyOn(mark) || CampLoot.keyOn(mark) || FeignSick.knifeOn(mark)) {
 			return true;
 		}
@@ -606,7 +610,7 @@ public final class Pickpocket {
 	}
 
 	/** (0.7.498) A guard or a merchant carries more coin than a farmer. */
-	static boolean rich(LivingEntity mark) {
+	public static boolean rich(LivingEntity mark) {
 		if (Downed.isGuard(mark)) {
 			return true;
 		}

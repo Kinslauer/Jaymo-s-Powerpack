@@ -1,7 +1,9 @@
 package com.jaymoskingdoms;
 
-import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.ClassTrees;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
 import com.jaymoskingdoms.fight.combat.CombatArts;
+import com.jaymoskingdoms.player.skills.Classes;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -87,7 +89,7 @@ public final class SorcererElements {
 	private SorcererElements() {
 	}
 
-	static void register() {
+	public static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(SorcererElements::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			TRAPS.clear();
@@ -130,7 +132,7 @@ public final class SorcererElements {
 	}
 
 	/** How much harder {@code element} bites {@code target} for its scorch or chill stacks (1 with none). */
-	static float taken(LivingEntity target, String element) {
+	public static float taken(LivingEntity target, String element) {
 		String name = element.equals("fire") ? "jaymoskingdoms:fire_vulnerability" : element.equals("ice") ? "jaymoskingdoms:winters_chill" : null;
 		Holder<MobEffect> mark = name == null ? null : effect(name);
 		MobEffectInstance held = mark == null ? null : target.getEffect(mark);
@@ -218,7 +220,7 @@ public final class SorcererElements {
 	}
 
 	/** Arctic Reflex: whether {@code player}'s next {@code element} sigil goes free (and spends the reflex). */
-	static boolean reflexFree(ServerPlayer player, String element) {
+	public static boolean reflexFree(ServerPlayer player, String element) {
 		if (!element.equals("ice") || !has(player, REFLEX)) {
 			return false;
 		}

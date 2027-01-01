@@ -1,8 +1,8 @@
 package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.client.hud.HudStyle;
-import com.jaymoskingdoms.Classes;
-import com.jaymoskingdoms.Discipline;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.Discipline;
 import com.jaymoskingdoms.JaymosKingdoms;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;

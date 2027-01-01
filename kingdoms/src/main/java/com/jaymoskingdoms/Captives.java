@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.money.Money;
 import com.jaymoskingdoms.night.changelings.Doubles;
+import com.jaymoskingdoms.player.skills.Sparks;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.serialization.Codec;

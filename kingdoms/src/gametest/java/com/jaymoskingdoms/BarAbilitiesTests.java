@@ -2,6 +2,8 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.forms.BarLoadout;
 import com.jaymoskingdoms.forms.FormSkills;
+import com.jaymoskingdoms.player.skills.BarAbilities;
+import com.jaymoskingdoms.player.skills.Classes;
 import com.mojang.authlib.GameProfile;
 import java.io.IOException;
 import java.nio.file.Files;

@@ -1,10 +1,10 @@
 package com.jaymoskingdoms.trees;
 
-import static com.jaymoskingdoms.Classes.PlayerClass.DRUID;
+import static com.jaymoskingdoms.player.skills.Classes.PlayerClass.DRUID;
 
-import com.jaymoskingdoms.ClassTrees;
-import com.jaymoskingdoms.Classes.PlayerClass;
-import com.jaymoskingdoms.FaithExtras;
+import com.jaymoskingdoms.player.skills.ClassTrees;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.FaithExtras;
 import com.jaymoskingdoms.GreenArts;
 import com.jaymoskingdoms.SizeArts;
 import com.jaymoskingdoms.Spores;

@@ -4,6 +4,7 @@ import com.jaymoskingdoms.night.vampires.VampireMask;
 import com.jaymoskingdoms.night.vampires.Vampires;
 import com.jaymoskingdoms.night.werewolves.Lycans;
 import com.jaymoskingdoms.night.werewolves.MoonCurse;
+import com.jaymoskingdoms.player.skills.Classes;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;

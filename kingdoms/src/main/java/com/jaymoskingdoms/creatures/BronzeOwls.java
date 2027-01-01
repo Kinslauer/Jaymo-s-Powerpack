@@ -1,8 +1,8 @@
 package com.jaymoskingdoms.creatures;
 
-import com.jaymoskingdoms.ClassTrees;
-import com.jaymoskingdoms.Classes;
-import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.ClassTrees;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.money.Money;
 import com.jaymoskingdoms.tinker.MimicBench;
@@ -359,7 +359,7 @@ public final class BronzeOwls {
 			if (seen.isEmpty()) {
 				continue;
 			}
-			int ticks = com.jaymoskingdoms.TinkerPerks.study(player, 20);
+			int ticks = com.jaymoskingdoms.player.skills.TinkerPerks.study(player, 20);
 			Map<String, Integer> studied = new HashMap<>(player.getAttachedOrElse(MimicStudy.STUDIED, Map.<String, Integer>of()));
 			int before = studied.getOrDefault(STUDY_KEY, 0);
 			studied.put(STUDY_KEY, Math.min(MimicStudy.STUDY_TICKS, before + ticks));

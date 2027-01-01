@@ -5,6 +5,8 @@ import com.jaymoskingdoms.fight.tactics.Arsenal;
 import com.jaymoskingdoms.fight.tactics.DualBlades;
 import com.jaymoskingdoms.fight.tactics.FanOfKnives;
 import com.jaymoskingdoms.money.Money;
+import com.jaymoskingdoms.player.skills.Renown;
+import com.jaymoskingdoms.player.skills.Skills;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;

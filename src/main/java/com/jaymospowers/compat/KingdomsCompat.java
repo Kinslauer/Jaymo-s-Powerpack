@@ -384,7 +384,7 @@ public final class KingdomsCompat {
 	 * Kingdoms. The ] wheel's draught window ({@code alchemy.hunter.QuickDraughts}) asks it.
 	 */
 	public static boolean hunter(Player player) {
-		return !Boolean.FALSE.equals(call("Rangers", "hunter", new Class<?>[] {Player.class}, true, player));
+		return !Boolean.FALSE.equals(call("player.skills.Rangers", "hunter", new Class<?>[] {Player.class}, true, player));
 	}
 
 	/**
@@ -392,7 +392,7 @@ public final class KingdomsCompat {
 	 * anyone without Kingdoms.
 	 */
 	public static boolean throwsBombs(Player player) {
-		return !Boolean.FALSE.equals(call("Rangers", "throwsBombs", new Class<?>[] {Player.class}, true, player));
+		return !Boolean.FALSE.equals(call("player.skills.Rangers", "throwsBombs", new Class<?>[] {Player.class}, true, player));
 	}
 
 	/**
@@ -427,12 +427,12 @@ public final class KingdomsCompat {
 
 	/** {@code player}'s Strength level (Kingdoms' {@code Skills.strengthLevel}, 0 to 25); 0 without Kingdoms. */
 	public static int strengthLevel(Player player) {
-		return call("Skills", "strengthLevel", new Class<?>[] {Player.class}, 0, player) instanceof Integer level ? level : 0;
+		return call("player.skills.Skills", "strengthLevel", new Class<?>[] {Player.class}, 0, player) instanceof Integer level ? level : 0;
 	}
 
 	/** {@code player}'s Stealth level (Kingdoms' {@code Skills.stealthLevel}, 0 to 25); 0 without Kingdoms. */
 	public static int stealthLevel(Player player) {
-		return call("Skills", "stealthLevel", new Class<?>[] {Player.class}, 0, player) instanceof Integer level ? level : 0;
+		return call("player.skills.Skills", "stealthLevel", new Class<?>[] {Player.class}, 0, player) instanceof Integer level ? level : 0;
 	}
 
 	/** Whether {@code stack} is under the clinging curse, so {@code player} can't let go of it (false without Kingdoms). */
@@ -837,7 +837,7 @@ public final class KingdomsCompat {
 		if (!trainMightLooked) {
 			trainMightLooked = true;
 			try {
-				trainMight = Class.forName("com.jaymoskingdoms.Stats").getMethod("trainMight", net.minecraft.server.level.ServerPlayer.class, double.class);
+				trainMight = Class.forName("com.jaymoskingdoms.player.skills.Stats").getMethod("trainMight", net.minecraft.server.level.ServerPlayer.class, double.class);
 			} catch (ReflectiveOperationException | LinkageError e) {
 				trainMight = null;
 			}
@@ -1237,7 +1237,7 @@ public final class KingdomsCompat {
 		if (!LOADED) {
 			return true;
 		}
-		return call("TinkerPerks", "implanter", new Class<?>[] {net.minecraft.server.level.ServerPlayer.class}, false, player) instanceof Boolean b && b;
+		return call("player.skills.TinkerPerks", "implanter", new Class<?>[] {net.minecraft.server.level.ServerPlayer.class}, false, player) instanceof Boolean b && b;
 	}
 
 	/** Kingdoms' {@code Stats.Stat} constants, by name, once looked up (empty without Kingdoms or if it has none). */
@@ -1261,7 +1261,7 @@ public final class KingdomsCompat {
 		if (statConstants == null) {
 			java.util.Map<String, Object> found = new java.util.HashMap<>();
 			try {
-				for (Object stat : Class.forName("com.jaymoskingdoms.Stats$Stat").getEnumConstants()) {
+				for (Object stat : Class.forName("com.jaymoskingdoms.player.skills.Stats$Stat").getEnumConstants()) {
 					found.put(((Enum<?>)stat).name(), stat);
 				}
 			} catch (ReflectiveOperationException | LinkageError e) {
@@ -1273,7 +1273,7 @@ public final class KingdomsCompat {
 		if (stat == null) {
 			return -1;
 		}
-		Object got = call("Stats", "value", new Class<?>[] {Player.class, ((Enum<?>)stat).getDeclaringClass()}, 0, player, stat);
+		Object got = call("player.skills.Stats", "value", new Class<?>[] {Player.class, ((Enum<?>)stat).getDeclaringClass()}, 0, player, stat);
 		return got instanceof Integer value ? value : 0;
 	}
 

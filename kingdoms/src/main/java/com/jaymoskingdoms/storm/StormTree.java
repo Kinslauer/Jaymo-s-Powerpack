@@ -1,8 +1,8 @@
 package com.jaymoskingdoms.storm;
 
-import static com.jaymoskingdoms.Classes.PlayerClass.MAGE;
+import static com.jaymoskingdoms.player.skills.Classes.PlayerClass.MAGE;
 
-import com.jaymoskingdoms.ClassTrees;
+import com.jaymoskingdoms.player.skills.ClassTrees;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;

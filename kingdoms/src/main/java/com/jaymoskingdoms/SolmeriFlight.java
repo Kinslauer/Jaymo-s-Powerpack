@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.disasters.BlockBudget;
 import com.jaymoskingdoms.disasters.Disasters;
+import com.jaymoskingdoms.player.skills.Slept;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
 import java.util.List;

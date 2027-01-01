@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.bosses.Knowledge;
+import com.jaymoskingdoms.player.skills.Classes;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;

@@ -1,5 +1,8 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.skills.ClassTrees;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.TreeLocks;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;

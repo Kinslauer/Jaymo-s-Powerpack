@@ -1,11 +1,11 @@
 package com.jaymoskingdoms.fieldguide;
 
-import com.jaymoskingdoms.Classes;
-import com.jaymoskingdoms.Classes.PlayerClass;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.Temperaments;
 import com.jaymoskingdoms.fight.stealth.TrailReading;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
 import com.jaymoskingdoms.tinker.MimicStudy;
 import io.netty.buffer.ByteBuf;
 import java.util.HashMap;

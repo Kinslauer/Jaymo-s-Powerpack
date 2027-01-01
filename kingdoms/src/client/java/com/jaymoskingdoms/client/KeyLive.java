@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.client;
 
-import com.jaymoskingdoms.Classes;
+import com.jaymoskingdoms.player.skills.Classes;
 import com.jaymoskingdoms.Heritage;
 import com.jaymoskingdoms.night.vampires.NightGifts;
 import com.jaymoskingdoms.player.faith.Patron;

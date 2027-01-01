@@ -1443,7 +1443,7 @@ public final class HairGrowth {
 	}
 
 	/** {@code player} takes a monk's vow: their head and chin are shaved (once they have a look of their own, if not yet). */
-	static void vow(ServerPlayer player) {
+	public static void vow(ServerPlayer player) {
 		if (!McaCompat.LOADED) {
 			return;
 		}
