@@ -90,13 +90,40 @@ If a take shows a bug in the game, tell Andy. Don't hide it. Write what you find
 
 ## Filmed on 2027-01-01: where it stands
 
-All 14 shots are filmed in the real game. A rough cut exists (89 s, double speed, graded, **no sound**): `/home/deck/farwatch-film/game/film/hinds-men-rough-v1.mp4`. Checked on still frames only; nobody has watched it at full speed yet.
+All 14 shots are filmed in the real game, and the **finished cut with sound** exists: `/home/deck/farwatch-film/game/film/hinds-men-v2.mp4` (87.87 s, 1280x720, 25.7 MB, -16 LUFS), sent to Andy on 2027-01-01. The silent rough cut `hinds-men-rough-v1.mp4` is kept beside it. Checked on still pictures only: every second picture of the whole cut, every picture round the joins. **Nobody has heard it yet.**
 
-**Still to do:** lay the sound, watch the whole cut, send the final. `hinds-men-sound.m4a` is the whole 2:21.8 drawn film and the real shoot is only 14 of its shots, so it can't go under as it is: it needs the drawn film's shot times (not in this folder) to be cut up, or a new mix.
+**To change it** (on the Deck, in `~/farwatch-film/rig/hind`, copies in `Assets/film-hinds-men/`): takes, trims, grade and pictures left out are in `build-cut.py`, which also writes `sound/cut.csv`; sound times are in `sound/cues.csv`. Then:
 
-**Sound, added later the same day (not heard, and not checked against the picture):** [[Hinds Men shot times and sound]] has the drawn film's shot times. `Assets/film-hinds-men/sound/` has a new mix for this 89 s cut, and the same mix in pieces that can be moved with `lay-sound.py`. Check the parry in L04 and the falls in L05 first: those two times are guesses.
+```
+python3 build-cut.py ../../game/film/hinds-men-v3-silent.mp4
+cd sound && bash ../low.sh python3 lay-sound.py ../../../game/film/hinds-men-v3.mp4 ../../../game/film/hinds-men-v3-silent.mp4
+```
 
-Takes used (file `hind-SHOT-tN.mp4`, from and to in raw seconds): L01 t6 0-12, L02 t2 0-12, L03 t3 0-8, L04 t8 0-10, L05 t6 0-8, L06 t2 0-6.2, L07 t2 0-10, L08 t2 1.5-14, L09 t1 0-14, L10a t2 0.2-13.6, L10b t1 0.5-12.5, L10c t2 0-8.4, L11 t1 0-8.4, L12 t2 0-14, L13 t1 0-12, L14 t2 0-18. Grade: gamma 1.3 at night, 1.1 to 1.25 in the dome and at dawn, 1.05 for L14.
+`sheet.sh` makes a sheet of stills with their times, `jumps.py` lists sudden changes of picture from ffmpeg's `signalstats`, `low.sh` runs a command so the server doesn't feel it. `sound/cues-v1.csv` and `cut-v1.csv` on the Deck are the tables before this round.
+
+### What the finished cut changed
+
+| Shot | Change |
+|---|---|
+| L01 | starts 2.3 raw seconds in: the keeper's speech line "I want a tree at my back" hung over him. 4.8 s now, not 6 |
+| L05 | 4 pictures out: the interact key's gold outline round a fallen man |
+| L07 | 3 pictures out: a cut head filled the lens |
+| L10a | raw 1.0-14.4, not 0.2-13.6, so stroke 4 isn't on the last picture |
+| L10b | 20 pictures out: the dome's wall washed the picture blue twice, and ink covered the lens |
+| Sound | 26 cues moved to what the picture shows. The biggest: the parry 1.60 to 1.20, the falls 1.60 to 1.17. The strokes ran later than the order files said, more so with each one. The quiet music starts 1.17 s in, so it still ends as L04 begins |
+
+### Still looks wrong (trimming can't fix it)
+
+- L14: the keeper is small and mostly behind the post, so the tenth stroke hardly reads. Would need refilming.
+- L02: the men bunch up in the gateway instead of walking through. Would need refilming.
+- L01: he stands and turns, he doesn't walk.
+- L04: the two stand still for about 3 s after the parry.
+- L10: the men flash red about once a second in the dome, not on the strokes; no man is seen to fall at stroke 2, 4 or 8.
+- L10a: the bell doesn't visibly swing at the strokes.
+- L08: he turns shade one or two pictures before the ink hides it.
+- L09: a hard white half ring with a black middle stands at the dome's foot for about a second.
+- L11: the dome is gone from one picture to the next, then the water spreads.
+- L12: something big, black, grey and red stands up out of one of the dead on the left. Not identified; perhaps the weapon he carried.
 
 Spot: `-1532 72 -2232` in `film1`. `shots/` and `orders/` here are the corrected ones, as filmed.
 

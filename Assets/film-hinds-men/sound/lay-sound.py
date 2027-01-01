@@ -23,7 +23,7 @@ def main():
         if r['shot'] not in start: sys.exit(f"cues.csv line {n}: no shot {r['shot']} in cut.csv")
         if not f.exists(): sys.exit(f'cues.csv line {n}: no piece {f.name}')
         begin = start[r['shot']] + float(r['at']) - float(r['mark']); skip = max(0.0, -begin); ms = round(max(0.0, begin) * 1000)
-        cut = f'atrim=start={skip:.3f},asetpts=PTS-STARTPTS,' if skip else ''
+        cut = f"atrim=start={skip:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.4," if skip else ""
         chains.append(f'[{len(files)}:a]{cut}aresample=48000,volume={float(r["gain_db"]):.2f}dB,adelay={ms}:all=1[a{len(files)}]'); files += [f]
     ins = [x for f in files for x in ('-i', f)]
     graph = ';'.join(chains) + ';' + ''.join(f'[a{i}]' for i in range(len(files))) + f'amix=inputs={len(files)}:normalize=0:duration=longest,apad,atrim=0:{total:.3f},afade=t=out:st={total - 1.6:.3f}:d=1.6'

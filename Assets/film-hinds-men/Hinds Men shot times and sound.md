@@ -9,6 +9,8 @@ For laying sound under the cut filmed on the Deck. Go back to [[Film handoff - H
 
 **Measured, not heard.** Nobody has listened to any of this. Loudness, peaks and the times of the pieces were measured. Whether it sounds good, and whether it fits the picture, needs ears and eyes.
 
+> Later on 2027-01-01: done. `cues.csv` and `cut.csv` now hold times read off the picture, for the finished cut `hinds-men-v2.mp4` (87.87 s). `hinds-men-cut-89s.m4a` is the older mix for the rough cut and doesn't fit the finished one. See [[Film handoff - Hinds Men on the Deck]].
+
 ## Fastest way
 
 `sound/hinds-men-cut-89s.m4a` is a new mix for the rough cut: 89.45 s, -16 LUFS, peak -1.7 dB. It uses the lengths listed in the handoff note (each take's seconds, halved). Put it under `hinds-men-rough-v1.mp4` and watch. **It was made without seeing the cut**, so expect some hits to land early or late.
