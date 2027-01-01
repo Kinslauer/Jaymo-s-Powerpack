@@ -220,7 +220,7 @@ public final class ArsenalFlintlock {
 	}
 
 	/** The Far stance's TaCZ flintlocks fired this tick, loaded again next (TaCZ takes its ball out after the shot). */
-	/** Per player: when the Far stance's fired flintlock is loaded again, and whether it's the off hand's (0 main, 1 off). */
+	/** Per player: when the main hand's fired flintlock is loaded again, and the off hand's (0 when it's not waiting). */
 	private static final java.util.Map<java.util.UUID, long[]> REFILL = new java.util.HashMap<>();
 
 	/**
@@ -232,12 +232,13 @@ public final class ArsenalFlintlock {
 		boolean far = ArsenalFar.far(player);
 		float charge = far ? ArsenalFar.aimedCharge(player) : 0.0F;
 		InteractionHand hand = com.jaymospowers.armory.TwinGuns.shotHand();
-		ItemStack held = player.getItemInHand(hand);
+		// (whichever hand's, the gun being fired is in the main one till the shot's made: TwinGuns.fireOff)
+		ItemStack held = player.getMainHandItem();
 		Flintlock.fire(level, player, hand, charge, kindOf(held));
 		ArsenalFarMoves.onShot(player, hand, held);
 		if (far || isVoidGun(held)) {
 			// Void firearms are infinite (never spent, never need manual reload)
-			REFILL.put(player.getUUID(), new long[] {level.getGameTime() + 1, hand == InteractionHand.OFF_HAND ? 1 : 0});
+			REFILL.computeIfAbsent(player.getUUID(), id -> new long[2])[hand == InteractionHand.OFF_HAND ? 1 : 0] = level.getGameTime() + 1;
 		}
 	}
 
@@ -254,13 +255,19 @@ public final class ArsenalFlintlock {
 				it.remove();
 				continue;
 			}
-			if (player.level().getGameTime() < entry.getValue()[0]) {
-				continue;
+			long[] due = entry.getValue();
+			for (int i = 0; i < due.length; i++) {
+				if (due[i] == 0L || player.level().getGameTime() < due[i]) {
+					continue;
+				}
+				due[i] = 0L;
+				ItemStack held = i == 1 ? player.getOffhandItem() : player.getMainHandItem();
+				if (isTacz(held) && spent(held)) {
+					setSpent(held, false);
+				}
 			}
-			it.remove();
-			ItemStack held = entry.getValue()[1] == 1 ? player.getOffhandItem() : player.getMainHandItem();
-			if (isTacz(held) && spent(held)) {
-				setSpent(held, false);
+			if (due[0] == 0L && due[1] == 0L) {
+				it.remove();
 			}
 		}
 	}
@@ -361,7 +368,8 @@ public final class ArsenalFlintlock {
 
 		static void fire(ServerLevel level, Player player, InteractionHand hand, float charge, Kind kind) {
 			Vec3 eye = player.getEyePosition();
-			Vec3 dir = player.getLookAngle();
+			// (one of a pair doesn't shoot as straight as one by itself)
+			Vec3 dir = com.jaymospowers.armory.TwinGuns.scatter(player, player.getItemInHand(hand), player.getLookAngle());
 			float voidMul = Fate.isCorrupted(player) ? ArsenalVoid.DAMAGE_MULTIPLIER : 1.0F;
 			float chargeMul = ArsenalFar.damageFactor(charge);
 			if (kind == Kind.BLUNDERBUSS) {

@@ -59,7 +59,7 @@ public final class ArsenalArmPose {
 	private static final float DRAW_BLEND_TICKS = 3.0F;
 
 	/** The four-pistol string: ticks since the shot, and the homes it goes from and to ({@link BodyWeapons.Home} ordinals, -1 none). */
-	public record StringPose(float t, int from, int to) {
+	public record StringPose(float t, int from, int to, boolean off) {
 	}
 
 	public static final RenderStateDataKey<StringPose> STRING_KEY = RenderStateDataKey.create(() -> "jaymospowers:flintlock_string");
@@ -168,7 +168,7 @@ public final class ArsenalArmPose {
 		Minecraft minecraft = Minecraft.getInstance();
 		float t = draw == null || minecraft.level == null ? -1.0F : minecraft.level.getGameTime() - draw.start() + partialTicks;
 		state.setData(STRING_KEY, t < 0.0F || t > FlintlockString.DONE_TICKS || draw.from() < 0 && draw.to() < 0 ? null
-			: new StringPose(t, draw.from(), draw.to()));
+			: new StringPose(t, draw.from(), draw.to(), draw.off()));
 	}
 
 	private static void extractAim(Player player, AvatarRenderState state, float partialTicks) {
@@ -288,10 +288,10 @@ public final class ArsenalArmPose {
 		if (pose == null) {
 			return;
 		}
-		ModelPart arm = avatar.mainArm == HumanoidArm.LEFT ? humanoid.leftArm : humanoid.rightArm;
+		ModelPart arm = avatar.mainArm == HumanoidArm.LEFT != pose.off() ? humanoid.leftArm : humanoid.rightArm;
 		float outward = arm == humanoid.rightArm ? 1.0F : -1.0F;
-		float[] from = homeArm(pose.from() >= 0 ? pose.from() : pose.to());
-		float[] to = homeArm(pose.to() >= 0 ? pose.to() : pose.from());
+		float[] from = homeArm(pose.from() >= 0 ? pose.from() : pose.to(), pose.off());
+		float[] to = homeArm(pose.to() >= 0 ? pose.to() : pose.from(), pose.off());
 		if (from == null || to == null) {
 			return;
 		}
@@ -307,14 +307,21 @@ public final class ArsenalArmPose {
 
 	/**
 	 * The right arm (x, y, z radians; y and z mirrored for a left-handed body) with its hand at a pistol home: across the
-	 * body to the left of the chest strap, to its right, low across to the sash's left, to its right. Null for any other home.
+	 * body to the left of the chest strap, to its right, low across to the sash's left, to its right. Null for any other home. For the other hand ({@code off}) near and far trade.
 	 */
-	private static float[] homeArm(int home) {
+	private static float[] homeArm(int home, boolean off) {
 		BodyWeapons.Home[] homes = BodyWeapons.Home.values();
 		if (home < 0 || home >= homes.length) {
 			return null;
 		}
-		return switch (homes[home]) {
+		BodyWeapons.Home at = !off ? homes[home] : switch (homes[home]) {
+			case CHEST_LEFT -> BodyWeapons.Home.CHEST_RIGHT;
+			case CHEST_RIGHT -> BodyWeapons.Home.CHEST_LEFT;
+			case SASH_LEFT -> BodyWeapons.Home.SASH_RIGHT;
+			case SASH_RIGHT -> BodyWeapons.Home.SASH_LEFT;
+			default -> homes[home];
+		};
+		return switch (at) {
 			case CHEST_LEFT -> new float[] {-1.35F, 0.75F, 0.0F};
 			case CHEST_RIGHT -> new float[] {-0.85F, 0.25F, 0.0F};
 			case SASH_LEFT -> new float[] {-0.55F, 0.7F, 0.0F};

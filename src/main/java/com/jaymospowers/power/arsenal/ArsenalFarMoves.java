@@ -66,7 +66,11 @@ public final class ArsenalFarMoves {
 	private static final int DODGE_WINDOW = 12;
 	private static final int RAIN_EVERY = 3;
 	private static final double RAIN_FALL = -0.07;
-	private static final int HONEYCOMB_GAP = 14, HONEYCOMB_HITS = 5, HONEYCOMB_DURATION = 30;
+	/**
+	 * Honeycomb's quick shots: this many on one foe, the first to the last within this many ticks. A flintlock fires once a second,
+	 * so both hands fired as fast as they go get there (the fifth on the 40th tick) and one alone doesn't (the 80th).
+	 */
+	private static final int HONEYCOMB_HITS = 5, HONEYCOMB_WITHIN = 70, HONEYCOMB_DURATION = 30;
 	private static final double TWOSOME_RANGE = 18.0;
 	private static final double FIREWORKS_RADIUS = 4.5;
 	private static final double STINGER_SLIDE = 4.8;
@@ -79,8 +83,8 @@ public final class ArsenalFarMoves {
 
 	private static final class Streak {
 		int targetId;
-		int count;
-		long lastTick;
+		/** When the last few shots at them were, the oldest first. */
+		final java.util.ArrayDeque<Long> shots = new java.util.ArrayDeque<>();
 		long honeycombUntil;
 		int fireTick;
 	}
@@ -196,14 +200,16 @@ public final class ArsenalFarMoves {
 		LivingEntity aimed = aimedTarget(player, 24.0);
 		if (aimed != null) {
 			Streak streak = STREAKS.computeIfAbsent(player.getUUID(), id -> new Streak());
-			if (streak.targetId == aimed.getId() && now - streak.lastTick <= HONEYCOMB_GAP) {
-				streak.count++;
-			} else {
+			if (streak.targetId != aimed.getId()) {
 				streak.targetId = aimed.getId();
-				streak.count = 1;
+				streak.shots.clear();
 			}
-			streak.lastTick = now;
-			if (streak.count >= HONEYCOMB_HITS && streak.honeycombUntil < now) {
+			streak.shots.add(now);
+			while (now - streak.shots.peek() > HONEYCOMB_WITHIN) {
+				streak.shots.remove();
+			}
+			if (streak.shots.size() >= HONEYCOMB_HITS && streak.honeycombUntil < now) {
+				streak.shots.clear();
 				streak.honeycombUntil = now + HONEYCOMB_DURATION;
 				streak.fireTick = 0;
 				player.setAttached(POSE, HONEYCOMB);
@@ -332,7 +338,7 @@ public final class ArsenalFarMoves {
 			if (streak != null && streak.honeycombUntil > 0) {
 				if (now >= streak.honeycombUntil || !player.isAlive() || !ArsenalFar.far(player)) {
 					streak.honeycombUntil = 0;
-					streak.count = 0;
+					streak.shots.clear();
 					if (pose(player) == HONEYCOMB) {
 						player.removeAttached(POSE);
 					}

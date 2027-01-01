@@ -76,6 +76,8 @@ public final class Swing {
 	int start;
 	boolean queued;
 	int queuedDirection = Strings.NONE;
+	/** Which hand's button asked for the next stroke, and for the ones kept above ({@link Wield#ANY}: none did). */
+	private byte asked = Wield.ANY, queuedHand = Wield.ANY, pressedHand = Wield.ANY;
 	int beat, riposteDepth;
 	/** The ticks this stroke really takes, for a punch ({@link Fists#ticks}), or 0 for a weapon's own; and punches thrown so far. */
 	int paced, punches;
@@ -155,7 +157,7 @@ public final class Swing {
 		PayloadTypeRegistry.clientboundPlay().register(Phase.TYPE, Phase.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Landed.TYPE, Landed.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Press.TYPE, (payload, context) -> {
-			press(context.player(), payload.direction());
+			press(context.player(), payload.direction(), payload.hand());
 			Hold.press(context.player());
 		});
 		ServerPlayNetworking.registerGlobalReceiver(Release.TYPE, (payload, context) -> Hold.release(context.player()));
@@ -364,12 +366,40 @@ public final class Swing {
 		return true;
 	}
 
+	/**
+	 * {@code player} throws both blades of a pair across at once, on no string, carried {@code past} blocks out behind the foe ahead
+	 * ({@link PairBlow}); a short step in with none there. False while another stroke is under way.
+	 */
+	static boolean cross(ServerPlayer player, float share, double past) {
+		cancelRecovery(player);
+		if (busy(player)) {
+			return false;
+		}
+		Swing swing = LIVE.computeIfAbsent(player, Swing::new);
+		swing.throwing = Wield.BOTH;
+		swing.begin(style(player).moves[0]);
+		swing.throwing = Wield.MAIN;
+		swing.bonus *= share;
+		swing.waited = true; // (its button isn't held for a heavier one)
+		Vec3 way = Vec3.directionFromRotation(0.0F, player.getYRot());
+		LivingEntity foe = DashBlow.foe(player, way, DashBlow.REACH, Set.of());
+		double out = foe == null ? 0.0 : past + foe.getBbWidth() * 0.5;
+		// (as far as it takes to come out behind them, wherever in reach they stand)
+		DashBlow.carry(player, way, foe == null ? DashBlow.PLAIN : DashBlow.REACH + out, out, Set.of());
+		return true;
+	}
+
 	/** A click from {@code player}: a first stroke, the second queued or begun, or nothing while it can't be. */
 	static void press(ServerPlayer player) {
 		press(player, Strings.NONE);
 	}
 
 	static void press(ServerPlayer player, int direction) {
+		press(player, direction, Wield.ANY);
+	}
+
+	/** {@code hand}: whose button it was, for a weapon in each hand. */
+	static void press(ServerPlayer player, int direction, byte hand) {
 		if (BladeBind.push(player) || BowStance.press(player, direction) || Guard.attack(player) || !ready(player) || Ripostes.locked(player)) {
 			return;
 		}
@@ -381,6 +411,7 @@ public final class Swing {
 		if (swing.state != State.IDLE && swing.style != style && !swing.guardKick) {
 			swing.stop(); // (another weapon in the hand since)
 		}
+		swing.asked = (hand == Wield.MAIN || hand == Wield.OFF) && Wield.eachHand(player) ? hand : Wield.ANY;
 		int elapsed = swing.elapsed();
 		Move next = swing.follow(direction);
 		switch (swing.state) {
@@ -394,12 +425,14 @@ public final class Swing {
 					if (FightModules.BUFFER && swing.move.duration() - elapsed <= Math.min(BUFFER, swing.move.duration() * 2 / 3)) {
 						swing.queued = true;
 						swing.queuedDirection = direction;
+						swing.queuedHand = swing.asked;
 					}
 					return;
 				}
 				if (swing.pressedAt < 0) {
 					swing.pressedAt = elapsed; // (the first click alone is judged, so mashing never links)
 					swing.pressedDirection = direction;
+					swing.pressedHand = swing.asked;
 				}
 				// (a click any time in a punch is kept for the next: it's over sooner than a hand can time it)
 				if (FightModules.BUFFER && !swing.recoil && swing.move != null && swing.move != style.plunge
@@ -410,6 +443,7 @@ public final class Swing {
 							&& (FightModules.airSlashOn() || FightModules.plungeOn())) {
 						swing.queued = true;
 						swing.queuedDirection = direction;
+						swing.queuedHand = swing.asked;
 					}
 				}
 			}
@@ -422,7 +456,7 @@ public final class Swing {
 					Move follow = crouch && FightModules.plungeOn() ? style.plunge
 						: FightModules.airSlashOn() ? (swing.move == style.aerial ? style.aerialCombo : style.aerial) : null;
 					if (follow != null) {
-						swing.begin(follow);
+						swing.lone(follow);
 					}
 				} else if (swing.freeRecovery() || swing.move != null && yields(true, swing.move, elapsed)) {
 					Move air = AirFight.pickPress(player, style);
@@ -432,14 +466,21 @@ public final class Swing {
 		}
 	}
 
+	/** A stroke on no string (in the air, or after one): by the hand asked for, else the main one's. */
+	private void lone(Move next) {
+		this.throwing = this.asked == Wield.OFF && Wield.pair(this.owner) ? Wield.OFF : Wield.MAIN;
+		begin(next);
+		this.throwing = Wield.MAIN;
+	}
+
 	private void open(Style style, @Nullable Move air, int direction) {
 		if (air != null) {
-			begin(air);
+			lone(air);
 			return;
 		}
 		boolean sprint = Strings.sprint(this.owner);
 		int number = 1 + (sprint || style != Style.FIST ? 0 : KinStrings.kept(this.owner));
-		Move opener = FightModules.STRINGS ? Strings.choose(this.owner, style, number, direction) : style.moves[0];
+		Move opener = FightModules.STRINGS ? Strings.choose(this.owner, style, number, direction, this.asked) : style.moves[0];
 		ground(opener, number, direction, sprint);
 		if (sprint) {
 			this.bonus *= 1.25F;
@@ -456,7 +497,7 @@ public final class Swing {
 		if (!this.practiceRow.isEmpty() && this.beat < 4) {
 			return practiceMove(this.style, this.beat + 1);
 		}
-		return this.beat < Strings.last(this.owner) ? Strings.choose(this.owner, this.style, this.beat + 1, direction) : null;
+		return this.beat < Strings.last(this.owner) ? Strings.choose(this.owner, this.style, this.beat + 1, direction, this.asked) : null;
 	}
 
 	/** Whether this is the string's last stroke. */
@@ -466,7 +507,7 @@ public final class Swing {
 
 	private void continueWith(Move next, int direction) {
 		if (this.beat == 0) {
-			begin(next);
+			lone(next);
 		} else {
 			ground(next, this.beat + 1, direction);
 		}
@@ -478,7 +519,9 @@ public final class Swing {
 
 	private void ground(Move next, int number, int direction, boolean sprint) {
 		Evade counter = Fists.style(this.owner) == Style.FIST ? Dodge.counter(this.owner) : null;
-		this.throwing = sprint || !FightModules.STRINGS || !(this.owner instanceof Player) ? Wield.MAIN : Strings.hands(this.owner, style(this.owner), number, direction);
+		this.throwing = !FightModules.STRINGS || !(this.owner instanceof Player) ? Wield.MAIN
+			: sprint ? this.asked == Wield.OFF && Wield.pair(this.owner) ? Wield.OFF : Wield.MAIN
+			: Strings.hands(this.owner, style(this.owner), number, direction, this.asked);
 		this.rushing = counter == null && this.practiceRow.isEmpty() && this.owner instanceof Player ? KinStrings.rush(this.owner, Strings.step(this.owner, number), direction) : 0;
 		begin(counter == null ? next : counter.punch(this.owner), sprint, true);
 		this.throwing = Wield.MAIN;
@@ -579,6 +622,7 @@ public final class Swing {
 		this.gassed = this.style == Style.FIST && Fists.gassed(this.owner);
 		this.edgeTo = (kick ? Style.FIST.edgeTo(ItemStack.EMPTY) : School.edgeTo(this.owner, this.style, striker())) + Fists.reach(this.style, next);
 		this.queued = false;
+		this.queuedHand = Wield.ANY;
 		this.sounded = false;
 		this.landed = false;
 		this.pressedAt = this.landedAt = -1;
@@ -878,6 +922,7 @@ public final class Swing {
 				sound(SoundEvents.PLAYER_ATTACK_NODAMAGE, 0.4F, pitch - 0.1F);
 			}
 			if (links(elapsed)) {
+				this.asked = this.pressedHand;
 				Move next = follow(this.pressedDirection);
 				if (next != null) {
 					this.linking = true;
@@ -897,6 +942,7 @@ public final class Swing {
 				if (this.guardKick) {
 					Style hand = this.queued ? Fists.style(this.owner) : null;
 					if (hand != null && this.owner instanceof ServerPlayer player) {
+						this.asked = this.queuedHand;
 						open(hand, AirFight.pickPress(player, hand), this.queuedDirection);
 					} else {
 						recover(false);
@@ -905,6 +951,9 @@ public final class Swing {
 				}
 				// (a punch whose button was let go late ends late: the next is that much further on)
 				this.owed = flurry() && this.waited && this.charge == 0.0F ? Math.clamp(this.owner.tickCount - this.start - this.paced, 0, 1) : 0;
+				if (this.queued) {
+					this.asked = this.queuedHand;
+				}
 				Move next = this.queued ? follow(this.queuedDirection) : null;
 				Move string = this.owner instanceof net.minecraft.world.entity.Mob mob ? Fencer.next(mob, this) : null;
 				if (string != null) {
@@ -1057,11 +1106,14 @@ public final class Swing {
 		}
 	}
 
-	/** A click to swing (client to server). */
-	public record Press(int direction) implements CustomPacketPayload {
+	/** A click to swing (client to server): the way it's steered, and which hand's button it was ({@link Wield#ANY}, none's). */
+	public record Press(int direction, byte hand) implements CustomPacketPayload {
 		public static final Type<Press> TYPE = new Type<>(JaymosPowers.id("swing_press"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Press> CODEC = CustomPacketPayload.codec(
-			(p, buf) -> buf.writeByte(p.direction), buf -> new Press(buf.readByte()));
+			(p, buf) -> {
+				buf.writeByte(p.direction);
+				buf.writeByte(p.hand);
+			}, buf -> new Press(buf.readByte(), buf.readByte()));
 
 		@Override
 		public Type<Press> type() {

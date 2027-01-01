@@ -27,6 +27,7 @@ public final class IgnivorusAnimations {
 	static final SaintsArt.Species ART = SaintsArt.IGNIVORUS;
 	static final RawAnimation[] IDLES = {SaintsArt.playThenLoop(ART, "grumble1", "idle"), SaintsArt.playThenLoop(ART, "grumble2", "idle"),
 		SaintsArt.playThenLoop(ART, "grumble3", "idle")};
+	static final RawAnimation IDLE = SaintsArt.loop(ART, "idle");
 	static final RawAnimation WALK = SaintsArt.loop(ART, "walk");
 	static final RawAnimation RUN = SaintsArt.loop(ART, "run");
 	static final RawAnimation FLAP = SaintsArt.loop(ART, "flap");
@@ -61,7 +62,8 @@ public final class IgnivorusAnimations {
 
 	private static PlayState action(AnimationTest<IgnivorusDragon> test) {
 		IgnivorusDragon dragon = test.animatable();
-		if (dragon.deathTime > 0) {
+		// (Saint's hatchling has none of these)
+		if (dragon.deathTime > 0 || dragon.isBaby()) {
 			return PlayState.STOP;
 		}
 		RawAnimation anim = switch (dragon.actionSeen) {
@@ -89,6 +91,9 @@ public final class IgnivorusAnimations {
 		RawAnimation anim;
 		if (dragon.deathTime > 0) {
 			anim = DEATH;
+		} else if (dragon.flyAnim > SHOWN && dragon.isBaby()) {
+			// it can't fly yet: falling, it runs on the air
+			anim = RUN;
 		} else if (dragon.flyAnim > SHOWN) {
 			float beatsPerSecond = (dragon.flapPhase - dragon.flapPhaseO) / Mth.TWO_PI * 20.0F;
 			if (dragon.glideAnim > SHOWN) {
@@ -105,12 +110,14 @@ public final class IgnivorusAnimations {
 			anim = SWIM;
 		} else if (dragon.sitAnim > SHOWN) {
 			anim = SIT;
-		} else if (dragon.landAnim > 0.0F) {
+		} else if (dragon.landAnim > 0.0F && !dragon.isBaby()) {
 			anim = LANDED;
 		} else if (test.isMoving()) {
 			boolean running = dragon.walkAnimation.speed() > RUN_WHEN;
 			anim = running ? RUN : WALK;
 			speed = Math.max(0.4F, dragon.walkAnimation.speed() / (running ? RUN_AT : WALK_AT));
+		} else if (dragon.isBaby()) {
+			anim = IDLE;
 		} else {
 			anim = IDLES[Math.floorMod(Math.floorDiv(dragon.tickCount + IDLE_OFFSET, IDLE_TICKS), IDLES.length)];
 		}

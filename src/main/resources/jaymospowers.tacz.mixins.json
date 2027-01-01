@@ -8,7 +8,8 @@
 		"TaczScriptBulletAmmoMixin",
 		"TaczReloadPaceMixin",
 		"TaczAimHasteMixin",
-		"TaczLeadShotMixin"
+		"TaczLeadShotMixin",
+		"TaczTwinSpreadMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0

@@ -46,6 +46,12 @@ final class DragonBoarding {
 		state.addGeckolibData(POSE, pose(dragon, partialTicks));
 	}
 
+	/** Whether someone is climbing up its wing now (after {@link #extract}). */
+	static boolean lowersWing(LivingEntityRenderState state) {
+		PowersClimbClient.Pose p = state.getOrDefaultGeckolibData(POSE, NONE);
+		return p.style() == PowersClimbClient.WING && p.amount() > 0.0F;
+	}
+
 	/** What its wings are doing this frame, {@code own} of them ours to pose (after {@link #extract}). */
 	static WingBoards.Stance stance(WindDragon dragon, LivingEntityRenderState state, float partialTicks, float own) {
 		PowersClimbClient.Pose climb = state.getOrDefaultGeckolibData(POSE, NONE);
