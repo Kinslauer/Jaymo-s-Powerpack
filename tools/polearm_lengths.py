@@ -1,10 +1,10 @@
 """Polearm lengths in hand (Andy, 2026-12-17: "standardize ... polearm length on anything that looks like this").
 
 Every pole weapon is drawn in the hand at its kind's length (blocks, tip to butt): spears, pikes and lances
-SPEAR, the axe- and blade-headed polearms HAFTED, staves and the twinblade STAFF. The script measures each
-in-hand model as it is drawn (a flat sprite by its opaque pixels' diagonal, a cube model by its longest side) and
-scales its third- and first-person display to the length, scaling the display translation with it so the hand
-keeps hold of the same point of the shaft.
+SPEAR, the axe- and blade-headed polearms HAFTED, staves and the twinblade STAFF, the thick-headed harpoons HARPOON.
+The script measures each in-hand model as it is drawn (a flat sprite by its opaque pixels' diagonal, a cube model by its
+two furthest corners, since one may be drawn corner to corner like a sprite) and scales its third- and first-person
+display to the length about the middle of the fist, so the hand keeps hold of the same point of the shaft.
 
     python3 tools/polearm_lengths.py            # report today's lengths
     python3 tools/polearm_lengths.py --write    # set them
@@ -13,9 +13,11 @@ WeaponMod's halberds have no model of ours: --write copies its jar's models (MIT
 from the jar given with --weaponmod-jar. Measuring a model whose textures live in another jar (WeaponMod's, vanilla's)
 needs them unpacked under /tmp/wm/assets and /tmp/vanilla/assets.
 """
-import argparse, copy, glob, json, math, os, sys, zipfile
+import argparse, copy, glob, itertools, json, math, os, sys, zipfile
 
-SPEAR, HAFTED, STAFF = 3.0, 2.6, 2.3
+SPEAR, HAFTED, STAFF, HARPOON = 3.0, 2.6, 2.3, 2.5
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'blockbench'))
+from display import GRIP_ANCHOR
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = os.path.join(ROOT, 'src/main/resources/assets')
 H = os.path.join(ROOT, 'src/main/resources/resourcepacks/held_3d/assets')
@@ -51,14 +53,15 @@ def table():
 		rows.append((f'{a}/{m}_lance.json', SPEAR))
 		rows.append((f'{a}/{m}_glaive.json', HAFTED))
 		rows.append((f'{a}/{m}_war_scythe.json', HAFTED))
-	for n in ['huntsmans_spear', 'leaf_spear', 'bronze_leaf_spear', 'primitive_spear_in_hand', 'pitchfork', 'harpoon']:
+	for n in ['huntsmans_spear', 'leaf_spear', 'bronze_leaf_spear', 'primitive_spear_in_hand', 'pitchfork']:
 		rows.append((f'{a}/{n}.json', SPEAR))
+	rows.append((f'{a}/harpoon.json', HARPOON))
 	rows.append((f'{a}/bec_de_corbin.json', HAFTED))
 	rows.append((f'{a}/twinblade.json', STAFF))
 	for m in ['wooden', 'iron']:
 		rows.append((f'{a}/{m}_quarterstaff.json', STAFF))
 	rows.append((f'{P}/jaymospowers/models/item/tinkering/pike_tool.json', SPEAR))
-	rows.append((f'{K}/jaymoskingdoms/models/item/harpoon.json', SPEAR))
+	rows.append((f'{K}/jaymoskingdoms/models/item/harpoon.json', HARPOON))
 	rows.append((f'{P}/minecraft/models/item/spear_in_hand.json', SPEAR))
 	j = f'{H}/jaymospowers/models/item/held_3d/jmb'
 	rows.append((f'{j}/glaive_template.json', HAFTED))
@@ -110,15 +113,19 @@ def resolved(m):
 	return out
 
 
+def far_apart(elements):
+	"""The two furthest corners of a cube model's boxes (model pixels). A box's own turn is left out: only small parts have one."""
+	corners = {c for e in elements for c in itertools.product(*zip(e['from'], e['to']))}
+	return max(math.dist(a, b) for a, b in itertools.combinations(corners, 2))
+
+
 def length(m):
 	"""How long the model is drawn in the right hand in third person (blocks), or None."""
 	from PIL import Image
 	r = resolved(m)
 	s = r['display'].get('thirdperson_righthand', {}).get('scale', [1, 1, 1])
 	if r['elements']:
-		lo = [min(e['from'][i] for e in r['elements']) for i in range(3)]
-		hi = [max(e['to'][i] for e in r['elements']) for i in range(3)]
-		return max(hi[i] - lo[i] for i in range(3)) / 16 * max(s)
+		return far_apart(r['elements']) / 16 * max(s)
 	best = 0.0
 	for k, ref in r['textures'].items():
 		if not k.startswith('layer'):
@@ -151,7 +158,8 @@ def set_length(m, now, want):
 		d = copy.deepcopy(disp.get(hand) or r['display'].get(hand) or {})
 		d['scale'] = [round(v * ratio, 3) for v in d.get('scale', [1, 1, 1])]
 		if 'translation' in d:
-			d['translation'] = [round(v * ratio, 3) for v in d['translation']]
+			fist = GRIP_ANCHOR[hand.split('_')[0]]
+			d['translation'] = [round(a + (v - a) * ratio, 3) for a, v in zip(fist, d['translation'])]
 		disp[hand] = d
 	return ratio
 
