@@ -228,7 +228,7 @@ final class BeastDraw {
 		for (int i = 0; i < 4; i++) {
 			if (root.hasChild(LEGS[i])) {
 				float bend = (float) folds[i] * share;
-				bend(root.getChild(LEGS[i]), Math.abs(bend) < LEAST ? i < 2 ? LEAST : -LEAST : bend, knee(root.getChild(LEGS[i]), build, world, i));
+				bend(root.getChild(LEGS[i]), bend, knee(root.getChild(LEGS[i]), build, world, i), i);
 			}
 		}
 	}
@@ -275,6 +275,11 @@ final class BeastDraw {
 	/** How far down the model's own leg {@code i} its knee is (pixels): its pivot isn't always as high as the joint. */
 	static float knee(ModelPart leg, BeastBuild build, float world, int i) {
 		return ORIGIN - (float) (build.legAt(i, 1) - build.joint(i)) / world - leg.getInitialPose().y();
+	}
+
+	/** Folds leg {@code i} by {@code bend} (radians), {@code joint} pixels down it. */
+	static void bend(ModelPart leg, float bend, float joint, int i) {
+		bend(leg, Math.abs(bend) < LEAST ? i < 2 ? LEAST : -LEAST : bend, joint);
 	}
 
 	private static void bend(ModelPart leg, float bend, float joint) {

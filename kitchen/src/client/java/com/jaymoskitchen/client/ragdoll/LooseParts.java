@@ -197,6 +197,34 @@ public final class LooseParts {
 		}
 	}
 
+	/**
+	 * How {@code root}'s loose parts hang as {@link #apply} last left them ({@code time} no later than it was then), each part's own
+	 * turn. The model is left as it was.
+	 */
+	static Map<ModelPart, Quaternionf> hung(ModelPart root, Matrix4f body, float scale, Motion motion, float time, Set<String> skip) {
+		Map<ModelPart, Quaternionf> out = new java.util.IdentityHashMap<>();
+		if (motion.parts.isEmpty()) {
+			return out;
+		}
+		List<Node> nodes = PLANS.computeIfAbsent(root, LooseParts::plan);
+		float[] kept = new float[nodes.size() * 3];
+		for (int i = 0; i < nodes.size(); i++) {
+			ModelPart part = nodes.get(i).part;
+			kept[i * 3] = part.xRot;
+			kept[i * 3 + 1] = part.yRot;
+			kept[i * 3 + 2] = part.zRot;
+		}
+		apply(root, body, scale, motion, time, false, skip);
+		for (int i = 0; i < nodes.size(); i++) {
+			Node node = nodes.get(i);
+			if (!skip.contains(node.name) && motion.parts.containsKey(node.path)) {
+				out.put(node.part, BalanceDraw.turn(node.part));
+			}
+			node.part.setRotation(kept[i * 3], kept[i * 3 + 1], kept[i * 3 + 2]);
+		}
+		return out;
+	}
+
 	/** Steps one part's swing toward {@code target} (once a frame, however many models draw it): x, y, z, speed x, y, z. */
 	private static float[] step(Motion motion, String path, Vector3f rest, Vector3f target, float time) {
 		float[] s = motion.parts.get(path);

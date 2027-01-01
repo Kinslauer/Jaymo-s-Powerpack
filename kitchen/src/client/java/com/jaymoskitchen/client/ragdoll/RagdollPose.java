@@ -255,6 +255,11 @@ public final class RagdollPose {
 			}
 		}
 		pose.lying = onSide && !onBack ? side : 0.0F;
+		pose.bottom = Float.MAX_VALUE;
+		for (int i = RagdollRig.FR_FOOT; rig.shape == RagdollRig.Shape.QUADRUPED && i <= RagdollRig.MIDDLE; i++) {
+			// (the balls at the trunk's corners are bigger than the box the physics lies on, and go into the ground)
+			pose.bottom = Math.min(pose.bottom, y[i] - rig.radius[i]);
+		}
 		if (rig.chain() && !onBack) {
 			// (0.5.47) the snout, the back of the head, then every joint back to the tail's tip
 			int joints = n - RagdollRig.CHAIN_FIRST;
@@ -604,6 +609,18 @@ public final class RagdollPose {
 		}
 	}
 
+	/** How each part of the model that hangs loose here hangs ({@link LooseParts}), none for a person. The model is left as it was. */
+	java.util.Map<ModelPart, Quaternionf> hung(ModelPart root) {
+		if (loose == null || shape == RagdollRig.Shape.HUMANOID || chain != null) {
+			return java.util.Map.of();
+		}
+		java.util.Set<String> skip = new java.util.HashSet<>();
+		for (Limb limb : limbs) {
+			skip.add(limb.part);
+		}
+		return LooseParts.hung(root, body, looseScale, loose, looseTime, skip);
+	}
+
 	/** The turn of limb {@code l} ({@link #HUMANOID}'s order for a person). */
 	Quaternionf turn(int l) {
 		return new Quaternionf().rotationZYX(angles[l * 3 + 2], angles[l * 3 + 1], angles[l * 3]);
@@ -632,6 +649,8 @@ public final class RagdollPose {
 	/** A model pixel as it's drawn (blocks), 0 if that isn't known; and how low each limb's own points are (blocks, as {@link #body}). */
 	private float pixel;
 	private float[] lows;
+	/** How low the feet and the middle of a body on four legs are (blocks, as {@link #body}): the ground it lies on. */
+	private float bottom;
 	private boolean settled;
 	private float settles;
 	/** No limb is raised further than this (radians) to settle it. */
@@ -650,6 +669,14 @@ public final class RagdollPose {
 	 * elbow would be in the ground. To be called before {@link #body} is used too, as that is set right as well.
 	 */
 	public void settle(ModelPart root) {
+		if (!settled && shape == RagdollRig.Shape.QUADRUPED && lying > 0.0F && pixel > 0.0F) {
+			// a trunk on its side is wider than the balls the physics lies it on
+			settled = true;
+			float low = BeastRise.lowest(root, new Matrix4f(body).rotateY((float) Math.PI), pixel);
+			if (low < bottom) {
+				body.m31(body.m31() + Math.min(bottom - low, LIFTS * pixel) * settles * lying);
+			}
+		}
 		if (settled || shape != RagdollRig.Shape.HUMANOID) {
 			return;
 		}

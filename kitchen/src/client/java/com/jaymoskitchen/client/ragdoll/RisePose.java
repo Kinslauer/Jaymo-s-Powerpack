@@ -42,11 +42,17 @@ public final class RisePose {
 
 	/**
 	 * A body's rise this frame: the rise, how far into it (ticks), its size against a player's, its turn now, its age, the entity's
-	 * own scale; and the ragdoll it gets up from ({@code lay}, a person's; null for none) with how much of that pose is
+	 * own scale; and the ragdoll it gets up from ({@code lay}; null for none) with how much of that pose is
 	 * still in it ({@code lies}, 1 to 0), and how far the right and the left arm are raised out of the ground ({@link #ground}).
+	 * {@code beast}: one of a body on its own four legs, once {@link #ground} has worked it out.
 	 */
 	public record Frame(GetUp.Rise rise, float age, float size, float bodyRot, float width, float height, float ageInTicks,
-		float scale, @Nullable RagdollPose lay, float lies, Quaternionf[] raised) {
+		float scale, @Nullable RagdollPose lay, float lies, Quaternionf[] raised, @Nullable BeastRise[] beast) {
+		Frame(GetUp.Rise rise, float age, float size, float bodyRot, float width, float height, float ageInTicks, float scale,
+			@Nullable RagdollPose lay, float lies, Quaternionf[] raised) {
+			this(rise, age, size, bodyRot, width, height, ageInTicks, scale, lay, lies, raised, new BeastRise[1]);
+		}
+
 		/** How far through the roll over (0-1; 1 if there's none). */
 		float roll() {
 			int ticks = this.rise.rollTicks();
@@ -201,7 +207,13 @@ public final class RisePose {
 		float width = living.getDimensions(Pose.STANDING).width() / scale;
 		float bodyRot = Mth.rotLerp(partialTicks, living.yBodyRotO, living.yBodyRot);
 		float lies = 1.0F - smooth(age / Math.min(LAY_TICKS, LAY_SHARE * rise.ticks()));
-		RagdollPose lay = lies <= 0.0F || !rise.person() ? null : ClientRagdolls.lay(living.getId(), age, partialTicks, x, y, z);
+		// (a beast goes on from where it lay for as long as its feet aren't down)
+		boolean from = rise.person() ? lies > 0.0F : age < BeastRise.STANDS * rise.ticks();
+		RagdollPose lay = !from ? null : ClientRagdolls.lay(living.getId(), age, partialTicks, x, y, z);
+		if (lay != null && !rise.person()) {
+			// (its tail and the like as they hung, not swinging on)
+			lay.loosen(LooseParts.motion(living), -1.0F, false, scale);
+		}
 		return new Frame(rise, age, Mth.clamp(height / 1.8F, 0.5F, 1.8F), bodyRot, width, height, living.tickCount + partialTicks,
 			scale, lay, lay == null ? 0.0F : lies, new Quaternionf[] {new Quaternionf(), new Quaternionf()});
 	}
@@ -296,6 +308,9 @@ public final class RisePose {
 		if (frame.rise().hoisted()) {
 			return HoistPose.yaw(frame);
 		}
+		if (!frame.rise().person()) {
+			return BeastRise.yaw(frame);
+		}
 		float turn = smooth((frame.up() - TURN_FROM) / (1.0F - TURN_FROM));
 		return frame.rise().yaw() + Mth.wrapDegrees(frame.bodyRot() - frame.rise().yaw()) * turn;
 	}
@@ -308,10 +323,14 @@ public final class RisePose {
 	 */
 	public static void ground(LivingEntityRenderer<?, ?, ?> renderer, LivingEntityRenderState state, Frame frame, PoseStack poseStack) {
 		Model<?> model = renderer.getModel();
-		if (!frame.rise().person() || frame.rise().chosen() || frame.rise().hoisted() || PackRig.of(model)) {
+		if (frame.rise().chosen() || frame.rise().hoisted() || PackRig.of(model)) {
 			return;
 		}
 		ModelPart root = model.root();
+		if (!frame.rise().person()) {
+			frame.beast()[0] = BeastRise.of(root, frame, pixel(renderer, state, root), BeastRise.hindFirst(state));
+			return;
+		}
 		if (!root.hasChild("body") || !root.hasChild("right_leg") || !root.hasChild("left_leg")) {
 			return;
 		}
@@ -340,9 +359,7 @@ public final class RisePose {
 			}
 		}
 		// (some people are drawn smaller by their renderer, others by their model's own root)
-		PoseStack size = new PoseStack();
-		((LivingEntityRendererInvoker) renderer).jaymoskitchen$scale(state, size);
-		float pixel = size.last().pose().getScale(new Vector3f()).y() * root.getInitialPose().yScale() / 16.0F;
+		float pixel = pixel(renderer, state, root);
 		Matrix4f body = body(frame);
 		if (lay) {
 			raise(root, frame, body, limbs, bends, pixel);
@@ -352,6 +369,13 @@ public final class RisePose {
 		if (low < 10.0F) {
 			poseStack.translate(0.0F, (was - low) * mine, 0.0F);
 		}
+	}
+
+	/** A pixel of the model under {@code root} as {@code renderer} draws it (blocks, before the entity's own scale). */
+	private static float pixel(LivingEntityRenderer<?, ?, ?> renderer, LivingEntityRenderState state, ModelPart root) {
+		PoseStack size = new PoseStack();
+		((LivingEntityRendererInvoker) renderer).jaymoskitchen$scale(state, size);
+		return size.last().pose().getScale(new Vector3f()).y() * root.getInitialPose().yScale() / 16.0F;
 	}
 
 	/** An arm is raised out of the ground once it moves, and until the way it lay is nearly gone (a share of it), and no further than this (radians). */
@@ -392,6 +416,10 @@ public final class RisePose {
 	/** Right before the model is drawn: the knees as the rise folds them, and what's left of the way the limbs lay. */
 	public static void fold(Model<?> model, Object state) {
 		Frame frame = state instanceof EntityRenderState render ? render.getData(KEY) : null;
+		if (frame != null && frame.beast()[0] != null && !PackRig.of(model)) {
+			frame.beast()[0].fold(model.root());
+			return;
+		}
 		if (frame == null || !frame.rise().person() || PackRig.of(model)) {
 			return;
 		}
@@ -420,7 +448,8 @@ public final class RisePose {
 
 	/** The body's move off the stood pose (at the feet, facing -z, y up), out of the way it lay. */
 	static Matrix4f body(Frame frame) {
-		return body(frame, frame.lies());
+		BeastRise beast = frame.beast()[0];
+		return beast != null ? new Matrix4f(beast.body) : body(frame, frame.lies());
 	}
 
 	/** As above, {@code lies} (0 to 1) of the way it lay still in it. */
@@ -429,18 +458,22 @@ public final class RisePose {
 		if (frame.lay() == null) {
 			return own;
 		}
-		// how the ragdoll had it, as seen from the way the rise faces
-		float turn = (180.0F - yaw(frame)) * Mth.DEG_TO_RAD;
-		float scale = Math.max(frame.scale(), 0.01F);
-		Matrix4f lay = new Matrix4f(frame.lay().body);
-		lay.setTranslation(lay.m30() / scale, lay.m31() / scale, lay.m32() / scale);
-		lay = new Matrix4f().rotationY(-turn).mul(lay).rotateY(Mth.PI);
+		Matrix4f lay = seen(frame);
 		// from the one to the other about the hips
 		Vector3f hips = new Vector3f(0.0F, 0.72F * frame.size(), 0.0F);
 		Vector3f at = own.transformPosition(new Vector3f(hips)).lerp(lay.transformPosition(new Vector3f(hips)), lies);
 		Quaternionf way = out(own.getNormalizedRotation(new Quaternionf()), own(first(frame)).getNormalizedRotation(new Quaternionf()),
 			lay.getNormalizedRotation(new Quaternionf()), lies);
 		return new Matrix4f().translation(at).rotate(way).translate(-hips.x, -hips.y, -hips.z);
+	}
+
+	/** How the ragdoll it rises from had the body, as {@link #body} has it: seen from the way the rise faces. */
+	static Matrix4f seen(Frame frame) {
+		float turn = (180.0F - yaw(frame)) * Mth.DEG_TO_RAD;
+		float scale = Math.max(frame.scale(), 0.01F);
+		Matrix4f lay = new Matrix4f(frame.lay().body);
+		lay.setTranslation(lay.m30() / scale, lay.m31() / scale, lay.m32() / scale);
+		return new Matrix4f().rotationY(-turn).mul(lay).rotateY(Mth.PI);
 	}
 
 	/** The first frame of the rise {@code frame} is of. */
@@ -592,6 +625,10 @@ public final class RisePose {
 	}
 
 	static void apply(ModelPart root, Frame frame) {
+		if (frame.beast()[0] != null) {
+			frame.beast()[0].apply(root, frame);
+			return;
+		}
 		if (frame.rise().person()) {
 			if (legs(frame) > 0.0F && RagdollPose.unfoldArms(root)) {
 				// (folded again once it's up: the arms come up to where they are then)
@@ -604,7 +641,9 @@ public final class RisePose {
 		if (frame.lay() != null) {
 			float[] firsts = frame.lay().shape == com.jaymoskitchen.ragdoll.RagdollRig.Shape.HUMANOID ? firsts(frame, root) : null;
 			if (firsts == null) {
+				var hung = frame.lay().hung(root);
 				frame.lay().lay(root, frame.lies());
+				hung.forEach((part, turn) -> BalanceDraw.turn(part, BalanceDraw.turn(part).slerp(turn, frame.lies())));
 				return;
 			}
 			frame.lay().settle(root);
