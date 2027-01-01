@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2027-01-01 00:08). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2027-01-01 00:33). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -18,7 +18,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-18 waiting for a bot, 1 being built, 0 in review: see [[Kanban]].
+19 waiting for a bot, 0 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
@@ -29,6 +29,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4626 dragons shut their wings on the ground, and beat them better (Kingdoms, 2027-01-01)
 - [ ] #4625 waking up inside the black instead of dying (Powers, 2027-01-01)
 - [ ] #4623 the Unburied: a headless giant over the Black Reef, and a way to end the Reef King for good (Powers, Kingdoms, 2027-01-01)
+- [ ] #4622 Mohknee's foot soldiers carry matchlocks (Kingdoms, 2027-01-01)
 - [ ] #4621 takedowns the spot makes, weapons torn out of hands, and things pulled down on people (Powers, 2027-01-01)
 - [ ] #4620 the Pallbearer: a giant a hundred blocks tall walks with the Reef King on the last nights (Powers, Kingdoms, 2027-01-01)
 - [ ] #4617 four dragons' poses the right way round (Kingdoms, 2027-01-01)
@@ -83,8 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4550 UI overhaul step 4a: menus in the kit, and one Menu look setting (Powers, Kingdoms, Kitchen, 2026-12-31)
 - [ ] #4549 UI overhaul step 3b: the downed screen and a ready chime (Powers, Kingdoms, 2026-12-31)
 - [ ] #4548 UI overhaul step 3a: HUD-less play and the Glance key (Powers, Kingdoms, Kitchen, 2026-12-31)
-- [ ] #4547 Solmeri grab takes what the crosshair is on, keeps people in the arms, and tears stone (Powers, 2026-12-31)
-- …and 1618 older ones.
+- …and 1619 older ones.
 
 ## Health
 
