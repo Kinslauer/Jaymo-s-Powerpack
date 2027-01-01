@@ -1,9 +1,9 @@
 ---
-updated: 2027-01-01 17:36
+updated: 2027-01-01 17:49
 ---
 # Open PRs
 
-4 open, as of 2027-01-01 17:36. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+4 open, as of 2027-01-01 17:49. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4642](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4642) The old fight features are back: lunge, circling, stepping back, punishing, flinching, losing heart (draft)
@@ -13,12 +13,12 @@ Andy merges only on "merge", one at a time.
 
 ## [#4643](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4643) A shoved person catches their balance, and a broken posture staggers instead of flooring (draft)
 - **Branch:** `claude/bodies-like-flesh` · **Updated:** 2027-01-01 (today)
-- **Checks:** ⏳ 3 of 8 running
+- **Checks:** ⏳ 2 of 10 running
 - **Agent:** no agent note
 
 ## [#4656](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4656) The Hind's men come up out of the sea, and the bosun's anchor
 - **Branch:** `claude/project-thread-urvjvf` · **Updated:** 2027-01-01 (today)
-- **Checks:** ✅ 10 passed
+- **Checks:** ⏳ 1 of 10 running
 - **Agent:** no agent note
 
 ## [#4659](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4659) Seven weapons with a name, one of each in the world (fg-legends) (draft)
