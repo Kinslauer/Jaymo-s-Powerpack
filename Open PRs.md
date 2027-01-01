@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-31 20:15
+updated: 2026-12-31 20:48
 ---
 # Open PRs
 
-7 open, as of 2026-12-31 20:15. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+8 open, as of 2026-12-31 20:48. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4602](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4602) Give Xanu wind-swept hair and jointed continuous wings for Xanu and Arsenal (draft)
@@ -36,9 +36,14 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ✅ 10 passed
 - **Agent:** no agent note
 
-## [#4610](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4610) Ash blows away and piles up; bodies burn flesh, then bone, then to ash (draft)
-- **Branch:** `claude/ash-blows-away` · **Updated:** 2027-01-01 (today)
-- **Checks:** ⏳ 2 of 10 running
+## [#4611](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4611) A weapon in each hand, worked by hand: left click left, right click right; old guns held, smoked and loaded properly (draft)
+- **Branch:** `claude/twin-aim` · **Updated:** 2027-01-01 (today)
+- **Checks:** ⏳ 1 of 10 running
+- **Agent:** no agent note
+
+## [#4612](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4612) See your own showy moves from outside in first person, with a switch (draft)
+- **Branch:** `claude/move-camera` · **Updated:** 2027-01-01 (today)
+- **Checks:** ⏳ 1 of 10 running
 - **Agent:** no agent note
 
 ## Work with no PR
