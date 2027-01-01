@@ -300,6 +300,10 @@ public final class WebBridges {
 		caught.hurtServer(level, stringer != null ? level.damageSources().indirectMagic(stringer, stringer) : level.damageSources().magic(), TRIP_DAMAGE);
 		caught.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, TRIP_STUN, 4, false, false));
 		WebTraps.ensnare(level, caught, 0, TRIP_HOLD);
+		// (Andy, 2027-01-01) and the line whips them off to the nearest wall, or up to hang
+		if (caught.isAlive()) {
+			WebHanging.whip(level, caught, stringer);
+		}
 		MagicFx.burst(level, at.x, at.y, at.z, TRIP_COLOR, 0.4F, 12, 0.3, 0.4, 0.3);
 		level.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 16, 0.3, 0.5, 0.3, 0.2);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.TRIPWIRE_CLICK_ON, SoundSource.PLAYERS, 1.0F, 1.2F);

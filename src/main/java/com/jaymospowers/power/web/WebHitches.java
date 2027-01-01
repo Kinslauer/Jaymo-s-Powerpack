@@ -96,6 +96,12 @@ public final class WebHitches {
 	/** Ties {@code entity} to the point {@code anchor} on {@code block}, at the line's current length. */
 	static void hitch(ServerLevel level, net.minecraft.server.level.ServerPlayer owner, Entity entity, Vec3 anchor, BlockPos block,
 		net.minecraft.core.Direction face) {
+		hitch(level, owner, entity, anchor, block, face, face == net.minecraft.core.Direction.DOWN ? CEILING_MAX_LENGTH : MAX_LENGTH);
+	}
+
+	/** As above, on no more than {@code max} blocks of line. */
+	static void hitch(ServerLevel level, net.minecraft.server.level.ServerPlayer owner, Entity entity, Vec3 anchor, BlockPos block,
+		net.minecraft.core.Direction face, double max) {
 			com.jaymospowers.core.trials.PowerTrials.count(entity instanceof net.minecraft.world.entity.LivingEntity ? owner : null, "web.hitch", 1);
 		// one line out (five once mastered): the oldest comes loose to make room
 		int cap = com.jaymospowers.core.Mastery.unlocked(owner) >= com.jaymospowers.core.Mastery.ALL ? MASTERED_LINES : LINES;
@@ -108,7 +114,6 @@ public final class WebHitches {
 				sync(level, tied);
 			}
 		}
-		double max = face == net.minecraft.core.Direction.DOWN ? CEILING_MAX_LENGTH : MAX_LENGTH;
 		double length = Math.clamp(center(entity).distanceTo(anchor), MIN_LENGTH, max);
 		boolean dark = WebSymbiote.suitShown(owner);
 		HITCHES.add(new Hitch(level.dimension(), entity.getUUID(), anchor, block.immutable(), length, clock + MAX_TICKS, owner.getUUID(), dark));

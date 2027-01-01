@@ -172,6 +172,12 @@ public final class WebParkour {
 		return doing != null && doing.kind() == CLING;
 	}
 
+	/** The side {@code player} clings to just now (up: a ceiling), or null. Either side. */
+	public static @Nullable Direction clungTo(net.minecraft.world.entity.player.Player player) {
+		Integer move = player.getAttached(MOVE);
+		return move == null || move / 8 % 8 != CLING || move % 8 == 0 ? null : Direction.from3DDataValue(move % 8 - 1);
+	}
+
 	static void register() {
 		PayloadTypeRegistry.serverboundPlay().register(Move.TYPE, Move.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Move.TYPE, (payload, ctx) -> move(ctx.player(), payload));

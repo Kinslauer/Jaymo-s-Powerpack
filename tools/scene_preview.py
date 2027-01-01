@@ -1,9 +1,9 @@
 """Draws the two-body executions (core/finisher/scene) as strips, without the game, for posing them by eye.
 
-    python3 -I tools/scene_preview.py OUT_DIR [NAME ...] [--frames N] [--yaw DEG] [--times a,b,c] [--air H] [--back B] [--far F]
+    python3 -I tools/scene_preview.py OUT_DIR [NAME ...] [--frames N] [--yaw DEG] [--times a,b,c] [--air H] [--back B] [--far F] [--drop D]
     python3 -I tools/scene_preview.py OUT_DIR --views NAME:TICK   # one moment from the six views tools/model_qa asks for
 
-Compiles Scene and WebScenes alone (they hold no game code), samples every channel, and draws both bodies with
+Compiles Scene, WebScenes and AmbushScenes alone (they hold no game code), samples every channel, and draws both bodies with
 tools/pose_preview.py's box model: the executor in blue and red, the other in grey and green, the floor at 0. The matrices
 here are ScenePose's, kept in step by hand.
 """
@@ -30,7 +30,10 @@ import com.jaymospowers.core.finisher.scene.*;
 public class Dump {
 	public static void main(String[] a) {
 		StringBuilder b = new StringBuilder("[");
-		for (Scene s : WebScenes.all()) {
+		java.util.List<Scene> all = new java.util.ArrayList<>();
+		WebScenes.all().forEach(all::add);
+		AmbushScenes.all().forEach(all::add);
+		for (Scene s : all) {
 			if (b.length() > 1) b.append(",");
 			b.append("{\\"name\\":\\"").append(s.name).append("\\",\\"length\\":").append(s.length).append(",\\"kill\\":").append(s.kill).append(",\\"lines\\":[");
 			for (int i = 0; i < s.lines.size(); i++) { var l = s.lines.get(i); b.append(i > 0 ? "," : "").append("[").append(l.from()).append(",").append(l.to()).append(",").append(l.hands()).append(",").append(l.up() ? 1 : 0).append("]"); }
@@ -48,7 +51,7 @@ public class Dump {
 	}
 }
 """
-(AHEAD, UP, SIDE, AIR, BACK, FAR, TURN, FLIP, ROLL, ORBIT, BEND, TWIST, RAX, RAO, RAI, LAX, LAO, LAI, RLX, RLO, RK, LLX, LLO, LK, HEAD) = range(25)
+(AHEAD, UP, SIDE, AIR, BACK, FAR, TURN, FLIP, ROLL, ORBIT, BEND, TWIST, RAX, RAO, RAI, LAX, LAO, LAI, RLX, RLO, RK, LLX, LLO, LK, HEAD, DROP) = range(26)
 ME = {"head": (190, 40, 50), "body": (40, 60, 170), "rightArm": (200, 45, 50), "leftArm": (150, 30, 40), "rightLeg": (40, 60, 170), "leftLeg": (28, 42, 120)}
 FOE = {"head": (120, 165, 110), "body": (120, 120, 125), "rightArm": (110, 150, 100), "leftArm": (80, 115, 75), "rightLeg": (95, 95, 100), "leftLeg": (65, 65, 70)}
 
@@ -58,7 +61,7 @@ def scenes():
     bin_ = os.path.join(home, "bin") if os.path.isdir(home) else ""
     with tempfile.TemporaryDirectory() as tmp:
         open(os.path.join(tmp, "Dump.java"), "w").write(DUMP)
-        files = [os.path.join(SRC, f) for f in sorted(os.listdir(SRC)) if f in ("Scene.java", "WebScenes.java")]
+        files = [os.path.join(SRC, f) for f in sorted(os.listdir(SRC)) if f in ("Scene.java", "WebScenes.java", "AmbushScenes.java")]
         subprocess.run([os.path.join(bin_, "javac"), "-d", tmp, os.path.join(tmp, "Dump.java"), *files], check=True)
         out = subprocess.run([os.path.join(bin_, "java"), "-cp", tmp, "Dump"], check=True, capture_output=True, text=True).stdout
     return json.loads(out)
@@ -84,7 +87,7 @@ def body(k, colours, foe, stage):
     o = r(k[ORBIT])
     a = ahead * math.cos(o) - k[SIDE] * math.sin(o)
     s = k[SIDE] * math.cos(o) + ahead * math.sin(o)
-    up = k[UP] + k[AIR] * stage["air"]
+    up = k[UP] + k[AIR] * stage["air"] - k[DROP] * stage["drop"]
     turn = k[TURN] + k[ORBIT] + (180 if foe else 0)
     root = pp.mat(pp.T(s, up + 0.9, -a), pp.R("y", -turn), pp.R("x", -k[FLIP]), pp.R("z", -k[ROLL]), pp.T(0, -0.9, 0))
     return m, root
@@ -151,12 +154,15 @@ def main():
     ap.add_argument("--air", type=float, default=0.0)
     ap.add_argument("--back", type=float, default=2.0)
     ap.add_argument("--far", type=float, default=0.0)
+    ap.add_argument("--drop", type=float, default=0.0)
+    ap.add_argument("--scale", type=float, help="blocks across a picture")
+    ap.add_argument("--centre", default="", help="up,ahead of the middle of a picture")
     ap.add_argument("--size", type=int, default=300)
     ap.add_argument("--views")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     everything = {s["name"]: s for s in scenes()}
-    stage = {"air": a.air, "back": a.back, "far": a.far, "wall": False}
+    stage = {"air": a.air, "back": a.back, "far": a.far, "drop": a.drop, "wall": False}
     if a.views:
         name, t = a.views.split(":")
         s, t = everything[name], float(t)
@@ -170,7 +176,8 @@ def main():
         st = dict(stage, wall=name == "W_WALL_FLIP", air=a.air or (3.0 if name == "W_AIR_CATCH" else 0.0))
         times = [float(x) for x in a.times.split(",")] if a.times else [round(s["length"] * i / (a.frames - 1) * 2) / 2 for i in range(a.frames)]
         tall = name in ("W_AIR_CATCH", "W_SHOULDERS", "W_HEEL", "W_UPPERCUT")
-        ims = [draw(s, t, st, a.yaw, size=a.size, scale=a.size / (6.4 if tall else 5.0), centre=(0, 2.0 if tall else 1.3, -1.2),
+        up, ahead = [float(x) for x in a.centre.split(",")] if a.centre else (2.0 if tall else 1.3, 1.2)
+        ims = [draw(s, t, st, a.yaw, size=a.size, scale=a.size / (a.scale or (6.4 if tall else 5.0)), centre=(0, up, -ahead),
                     label=f"{name if i == 0 else ''} {t:g}{' KILL' if abs(t - s['kill']) < 0.6 else ''}") for i, t in enumerate(times)]
         pp.sheet([i.convert("RGB") for i in ims], a.cols).save(os.path.join(a.out, name + ".png"))
 
