@@ -244,10 +244,13 @@ public final class Heritage {
 	/** The tag Jaymo's Powers reads to wrap a Warrior-born's tail away or let it out (it takes the tag off). */
 	static final String TAIL_TOGGLE_TAG = "jaymoskingdoms_tail_toggle";
 	/**
-	 * Warrior-born start far weaker, to balance their potential: blows this much lighter (a share) and this much less
-	 * max health, both shrinking evenly to nothing by character level {@link #WARRIOR_GROWN_LEVEL}.
+	 * Warrior-born start far weaker, to balance their potential: blows this much lighter and this much less max health
+	 * (shares), both shrinking evenly to nothing by character level {@link #WARRIOR_GROWN_LEVEL}. Health is a share, not
+	 * hearts: an empty stomach leaves four hearts, and taking four more off left a newcomer with half of one.
 	 */
-	static final double WARRIOR_GREEN_DAMAGE = 0.4, WARRIOR_GREEN_HEALTH = 8.0;
+	static final double WARRIOR_GREEN_DAMAGE = 0.4, WARRIOR_GREEN_HEALTH = 0.4;
+	/** The early weakness in health goes in this many even steps, so the bar doesn't flicker as they grow. */
+	private static final int GREEN_HEALTH_STEPS = 4;
 	static final int WARRIOR_GROWN_LEVEL = 20;
 	/** The entity tag every player of a heritage carries: this, then the heritage's key. */
 	public static final String TAG = "jaymoskingdoms_heritage_";
@@ -990,9 +993,8 @@ public final class Heritage {
 			player.setAttached(GREEN, hundredths);
 		}
 		Skills.modifier(player, Attributes.ATTACK_DAMAGE, "heritage_green", -WARRIOR_GREEN_DAMAGE * left, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-		// whole hearts, so the bar doesn't flicker by halves as they grow
-		Skills.modifier(player, Attributes.MAX_HEALTH, "heritage_green_health", -2.0 * Math.ceil(WARRIOR_GREEN_HEALTH / 2.0 * left),
-			AttributeModifier.Operation.ADD_VALUE);
+		Skills.modifier(player, Attributes.MAX_HEALTH, "heritage_green_health", -WARRIOR_GREEN_HEALTH * Math.ceil(GREEN_HEALTH_STEPS * left) / GREEN_HEALTH_STEPS,
+			AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 		if (player.getHealth() > player.getMaxHealth()) {
 			player.setHealth(player.getMaxHealth());
 		}

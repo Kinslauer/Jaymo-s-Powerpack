@@ -12,6 +12,14 @@ public class Peek implements ModInitializer {
 			.then(Commands.argument("what", StringArgumentType.greedyString()).executes(c -> {
 				String[] w = StringArgumentType.getString(c, "what").split(" ");
 				String v = read(w[0], w[1]); c.getSource().sendSuccess(() -> Component.literal(v), false); return 1; }))));
+		// /crewmods <attribute>: everything that raises or lowers it on the one it runs as, the kind that is never saved too
+		CommandRegistrationCallback.EVENT.register((d, a, e) -> d.register(Commands.literal("crewmods").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+			.then(Commands.argument("what", StringArgumentType.greedyString()).executes(c -> {
+				var holder = net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE.get(net.minecraft.resources.Identifier.parse(StringArgumentType.getString(c, "what"))).orElseThrow();
+				var it = ((net.minecraft.world.entity.LivingEntity) c.getSource().getEntityOrException()).getAttribute(holder);
+				StringBuilder b = new StringBuilder("base " + it.getBaseValue() + " now " + it.getValue());
+				it.getModifiers().forEach(m -> b.append("; ").append(m.id()).append(' ').append(m.amount()).append(' ').append(m.operation()));
+				c.getSource().sendSuccess(() -> Component.literal(b.toString()), false); return 1; }))));
 		// /crewset <class> <static true/false field> <true|false>: for getting past a wait that is tested on its own
 		CommandRegistrationCallback.EVENT.register((d, a, e) -> d.register(Commands.literal("crewset").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 			.then(Commands.argument("what", StringArgumentType.greedyString()).executes(c -> {
