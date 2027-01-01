@@ -9,8 +9,12 @@ import java.util.Optional;
 import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
@@ -18,14 +22,16 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
  * A pistol in each hand, both fired (Andy, 2026-12-18: "yes and for modern guns too, i should be able to dual wield
  * pistols"): any TaCZ pistol, ours (the flintlock pistol, the Void Flintlock) or the future's, in each hand is a brace.
  * TaCZ itself only ever fires the main hand, so the off hand's shot is asked for here ({@link Shot}, from
- * {@code client/armory/TwinGunsClient}, which takes turns: right, left, right, left) and made through TaCZ's own shot, so
+ * {@code client/armory/TwinGunsClient}: left click is the left one's trigger, right click the right one's) and made through TaCZ's own shot, so
  * its round, ammo, cooldown, sound and everything hooked on TaCZ's shot (the flintlocks' blast, wet misfires, Marksman)
  * are the off-hand gun's own:
  * <ul>
@@ -36,9 +42,21 @@ import org.jspecify.annotations.Nullable;
  * four-pistol string, which leaves the off hand's shots alone.</li>
  * </ul>
  * R reloads both, one after the other: the client asks for the two to trade hands ({@link Swap}) once the main one's
- * full, and reloads the other the usual way. The cyclebow (a pistol to TaCZ) isn't one: its bolts go with its own shot.
+ * full, and reloads the other the usual way, then trades them back. TaCZ only loads the main hand; while they're traded
+ * ({@link #traded}) everybody sees it mirrored, each pistol still in its own hand and the right hand loading the left one's
+ * (Andy, 2026-12-31: "so the right hand reloads the left weapon, and the left reloads the right as now"). The cyclebow (a pistol to TaCZ) isn't one: its bolts go with its own shot.
+ * <p>
+ * Aiming a brace (Andy, 2026-12-31: "both weapons should move toward the center when you aim [...] so you get a more precise
+ * than hipfire, but never as accurate as a single weapon. thats the tradeoff", then "when you sneak the aim tightens, but thats
+ * all you get"): sneaking is its aim, right click being the right one's trigger. Its shots spread {@link #AIMED_SPREAD} of the way from one aimed gun's to the hip's ({@link #loosened}, {@link #scatter}).
+ * This is the one rule for any two guns fired from both hands: {@link #brace} says what counts as a pair.
  */
 public final class TwinGuns {
+	/** An aimed brace's spread: this share of the way from a single gun's aimed spread to its spread from the hip. */
+	static final float AIMED_SPREAD = 0.5F;
+	/** Vanilla's throw of a projectile per point of inaccuracy, as TaCZ's spread uses. */
+	private static final double THROW = 0.0172275;
+
 	/** The client asks: fire the off hand's pistol now. */
 	public record Shot() implements CustomPacketPayload {
 		public static final Type<Shot> TYPE = new Type<>(JaymosPowers.id("twin_shot"));
@@ -61,6 +79,23 @@ public final class TwinGuns {
 		}
 	}
 
+	/** The two have traded hands so the left one's can be loaded: the hotbar slot it was done in. Synced to everybody, never saved. */
+	private static final AttachmentType<Integer> TRADED = AttachmentRegistry.create(JaymosPowers.id("twin_traded"),
+		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
+
+	/** Whether {@code who}'s main pistol is really the other hand's, traded in to be loaded: drawn in that hand. */
+	public static boolean traded(@Nullable Object who) {
+		return who instanceof Player player && player.hasAttached(TRADED);
+	}
+
+	/** Once a tick for each player: a trade is over when either pistol or the slot has changed. */
+	static void tick(ServerPlayer player) {
+		Integer slot = player.getAttached(TRADED);
+		if (slot != null && (slot != player.getInventory().getSelectedSlot() || !player.isAlive() || !brace(player))) {
+			player.removeAttached(TRADED);
+		}
+	}
+
 	/** TaCZ's shot timing for the off hand's gun, kept apart from the main hand's. */
 	private static final class OffTiming {
 		long shootTimestamp = -1L, lastShootTimestamp = -1L;
@@ -74,7 +109,8 @@ public final class TwinGuns {
 	private static boolean firingOff;
 
 	private static boolean looked;
-	private static @Nullable Method commonIndex, operatorOf, dataHolder, shoot;
+	private static @Nullable Method commonIndex, operatorOf, dataHolder, shoot, aimingProgress, isAiming, inaccuracyOf;
+	private static Object @Nullable [] stances;
 	private static @Nullable Field shootTimestamp, lastShootTimestamp, shootCount, baseTimestamp;
 
 	private TwinGuns() {
@@ -104,6 +140,12 @@ public final class TwinGuns {
 			lastShootTimestamp = holder.getField("lastShootTimestamp");
 			shootCount = holder.getField("shootCount");
 			baseTimestamp = holder.getField("baseTimestamp");
+			aimingProgress = operator.getMethod("getSynAimingProgress");
+			isAiming = operator.getMethod("getSynIsAiming");
+			Class<?> stance = Class.forName("com.tacz.guns.resource.pojo.data.gun.InaccuracyType");
+			inaccuracyOf = Class.forName("com.tacz.guns.resource.pojo.data.gun.GunData").getMethod("getInaccuracy", stance);
+			stances = new Object[] {stance.getField("STAND").get(null), stance.getField("MOVE").get(null), stance.getField("SNEAK").get(null),
+				stance.getField("LIE").get(null), stance.getField("AIM").get(null)};
 		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
 			JaymosPowers.LOGGER.warn("Couldn't reach TaCZ for pistols in both hands: {}", e.toString());
 		}
@@ -187,6 +229,67 @@ public final class TwinGuns {
 		return !(most instanceof Integer amount) || TaczGuns.ammo(stack) >= amount;
 	}
 
+	/** Whether {@code who} is fully aimed, as TaCZ counts a shot aimed. */
+	private static boolean aimed(LivingEntity who) {
+		look();
+		try {
+			return operatorOf != null && aimingProgress != null && (float) aimingProgress.invoke(operatorOf.invoke(null, who)) >= 1.0F;
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return false;
+		}
+	}
+
+	/** Whether {@code who} is holding aim with a TaCZ gun, however far up it's come. */
+	static boolean aiming(LivingEntity who) {
+		look();
+		try {
+			return operatorOf != null && isAiming != null && (boolean) isAiming.invoke(operatorOf.invoke(null, who));
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return false;
+		}
+	}
+
+	/** {@code gun}'s own inaccuracy from the hip as {@code who} stands now, or aimed; negative if TaCZ can't say. */
+	private static float inaccuracy(LivingEntity who, ItemStack gun, boolean aimed) {
+		Optional<?> index = index(gun);
+		Object data = index.isPresent() ? call(index.get(), "getGunData") : null;
+		if (data == null || inaccuracyOf == null || stances == null) {
+			return -1.0F;
+		}
+		int stance = aimed ? 4 : who.isVisuallySwimming() ? 3 : who.isCrouching() ? 2 : who.getKnownMovement().horizontalDistanceSqr() > 0.0025 ? 1 : 0;
+		try {
+			return (float) inaccuracyOf.invoke(data, stances[stance]);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return -1.0F;
+		}
+	}
+
+	/** The inaccuracy of a TaCZ shot of {@code who}'s that would have been {@code single}: an aimed brace is looser than one gun. */
+	public static float loosened(LivingEntity who, ItemStack gun, float single) {
+		if (!brace(who) || !aimed(who)) {
+			return single;
+		}
+		float hip = inaccuracy(who, gun, false);
+		return hip <= single ? single : single + (hip - single) * AIMED_SPREAD;
+	}
+
+	/**
+	 * Where a shot of ours along {@code dir} goes when its ball isn't TaCZ's (the Void Flintlock's): thrown off as far as the
+	 * gun's own inaccuracy says, loosened as above. One gun by itself still shoots dead straight.
+	 */
+	public static Vec3 scatter(LivingEntity who, ItemStack gun, Vec3 dir) {
+		if (!brace(who)) {
+			return dir;
+		}
+		float off = inaccuracy(who, gun, aimed(who));
+		if (off <= 0.0F) {
+			return dir;
+		}
+		double most = THROW * loosened(who, gun, off);
+		var random = who.getRandom();
+		return dir.add(random.triangle(0.0, most), random.triangle(0.0, most), random.triangle(0.0, most)).normalize();
+	}
+
 	/** The hand the TaCZ shot being made now came from: the off hand while {@link #fireOff} fires it. */
 	public static InteractionHand shotHand() {
 		return firingOff ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
@@ -241,6 +344,11 @@ public final class TwinGuns {
 		}
 	}
 
+	/** A pistol just drawn into the off hand: the last one's time between shots isn't its own. */
+	static void freshOff(ServerPlayer player) {
+		OFF.remove(player);
+	}
+
 	/** The two pistols of a brace trade hands (the client reloads the one now in the main hand). */
 	static void swap(ServerPlayer player) {
 		if (!player.isAlive() || player.isSpectator() || !brace(player)) {
@@ -249,6 +357,11 @@ public final class TwinGuns {
 		ItemStack main = player.getMainHandItem(), off = player.getOffhandItem();
 		player.setItemInHand(InteractionHand.MAIN_HAND, off);
 		player.setItemInHand(InteractionHand.OFF_HAND, main);
+		if (player.hasAttached(TRADED)) {
+			player.removeAttached(TRADED);
+		} else {
+			player.setAttached(TRADED, player.getInventory().getSelectedSlot());
+		}
 		// (their shot timings trade too)
 		OffTiming timing = OFF.remove(player);
 		look();

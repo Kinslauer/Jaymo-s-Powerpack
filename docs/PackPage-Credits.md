@@ -18,13 +18,13 @@ GPL-3.0 header naming Mikul and what was changed, and are listed in `LICENSE` se
 
 ## Saint's Dragons (Leon Saint)
 
-> **Dragons by Leon Saint.** Stegonaut, Atroxiia, Varasuchus, Ignivorus and Raevyx use the models, animations, textures and sounds of
+> **Dragons by Leon Saint.** Stegonaut, Atroxiia, Varasuchus, Ignivorus, Raevyx, Zephyrus (Sylvestria) and the Black Reef's drakes (Raevyx) use the models, animations, textures and sounds of
 > [Saint's Dragons](https://www.curseforge.com/minecraft/mc-mods/saints-dragons) by Leon Saint, with his permission. Their
 > behaviour is ported from its MIT-licensed code. Thank you, Leon!
 
 Why: Saint's Dragons' art is All Rights Reserved; Leon Saint allowed Andy to use it on condition of credit (2026-12-01).
 The same credit is in `kingdoms/src/main/resources/assets/jaymoskingdoms/textures/entity/saints/CREDITS.txt`,
-`kingdoms/src/main/resources/licenses/saints-dragons-MIT.txt` and Jaymo's Kingdoms' `fabric.mod.json` (Mod Menu shows it).
+`kingdoms/src/main/resources/licenses/saints-dragons-MIT.txt` and Jaymo's Kingdoms' and Jaymo's Powers' `fabric.mod.json` (Mod Menu shows it).
 
 ## unTied Games (Will Tice)
 

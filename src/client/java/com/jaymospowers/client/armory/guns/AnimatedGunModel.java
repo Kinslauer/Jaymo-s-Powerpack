@@ -130,7 +130,7 @@ public final class AnimatedGunModel implements ItemModel {
 		long instance = (holder.getId() * 2L + (main ? 0 : 1)) + 1;
 		boolean aiming = pose != GunState.Pose.RELOAD && holder.isUsingItem() && holds(holder.getUseItem(), item);
 		GunBlast.Shot shot = holder.getAttached(GunBlast.SHOT);
-		long shotStart = shot != null && shot.mainHand() == main && ticksSince(shot.time()) < SHOT_WINDOW ? shot.time() : -1L;
+		long shotStart = shot != null && shot.time(main) >= 0L && ticksSince(shot.time(main)) < SHOT_WINDOW ? shot.time(main) : -1L;
 		return new GunState(this.renderer, instance, pose, aiming, shotStart, drawStart(instance, holder, main), this.texture, this.hidden,
 			cycle(item, holder, main));
 	}

@@ -54,7 +54,7 @@ public final class SaintsSounds {
 	}
 
 	static void register() {
-		for (String species : new String[] {"stegonaut", "atroxiia", "varasuchus", "ignivorus", "raevyx"}) {
+		for (String species : new String[] {"stegonaut", "atroxiia", "varasuchus", "ignivorus", "raevyx", "sylvestria"}) {
 			register(species + "_hurt");
 			register(species + "_die");
 		}

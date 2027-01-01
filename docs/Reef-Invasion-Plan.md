@@ -15,6 +15,8 @@ His note on the star's host: "this can give a non solmeri their power and gravit
 
 ## Patches
 
+**The All-Black** (`AllBlack`): beating Xanu wins it. Whoever drew his blood has the plate for good as their Living Armor, over a black or red symbiote, their own head bare. The symbiote's Settings put it away. Nobody else wears it. Op test: `/blackshell allblack`.
+
 1. **One thing more each night** (`ShellThings`), **light brings the drakes** (`ShellLight`), **he takes animals too** (`ShellBeasts`).
 2. **Ring a hole in the sky** (`ShellHoles`): by day, the bell of a town with a court wizard's ward (Kingdoms' `CreeperWard`) opens real daylight over it
    till night. Op test: `/blackshell hole`.

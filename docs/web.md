@@ -17,6 +17,10 @@ cobweb.
   on the wall. A blade or fire clears it, bare hands take three punches, and it frays after five minutes.
 - **Where a shot lands (`WebShotAim`):** legs root, the face blinds, and a full charge throws the target into the nearest
   wall.
+- **Webbed to the ground (`WebDown`):** a plain Web Shot, web bomb or cocoon on a foe already lying there (downed, tripped or
+  ragdolled) straps it to the floor. It can't get up, crawl or fight for about 24 seconds (`HOLD_TICKS`); blades, fire, a Yank
+  or a throw free it. A shot that straps a downed foe doesn't wound it, and a full charge straps one lying there instead of
+  throwing it. Concussive and taser webs don't strap. Not players, bosses, pets or friends.
 - **Catching (`WebCatch`, entity tag `web_catch`):** Yank at a bomb, splash potion or lit TNT in the air catches it, swings it
   round once and throws it back.
 - **Weblines stay (`WebBridges`):** walkable lines are saved and last until cut or burnt, six a player; the seventh takes the

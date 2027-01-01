@@ -3,8 +3,10 @@ package com.jaymospowers.armory;
 import com.jaymospowers.JaymosPowers;
 import io.netty.buffer.ByteBuf;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -44,9 +46,12 @@ import org.jspecify.annotations.Nullable;
  * <li>the pistols come from the hotbar and the tool belt's base slots, the ones worn on the body, drawn in the order of
  * their homes: chest left, chest right, sash left, sash right ({@link BodyWeapons#pistolSources}); four at most;</li>
  * <li>each click fires; holding the button fires the next as soon as it's up ({@code client/armory/FlintlockStringClient});</li>
- * <li>a soft snap onto the nearest foe in front within {@link #AIM_RANGE} blocks, a different one each shot when there
- * is one, else where you look ({@link Drawn});</li>
- * <li>a pistol in each hand: the off hand's comes over to fire too (TaCZ fires only the main hand), then two are drawn;</li>
+ * <li>a soft snap onto the nearest foe in front within {@link #AIM_RANGE} blocks, else where you look ({@link Drawn}). Andy
+ * (2026-12-31): "fire the four shots all at different targets with the twosome time like ability, or let them all into one
+ * target". From the hip each shot turns on a foe this string hasn't shot at yet, and goes round again once all have had one;
+ * holding aim (sneaking, with one in each hand) keeps every shot on the one you're locked to while it stands;</li>
+ * <li>a pistol in each hand (Andy, 2026-12-31: "make left click fire the left weapon, and right click fire the right"): each
+ * button fires its own, and each hand draws itself the next loaded one; the other needn't wait for it;</li>
  * <li>spent pistols are holstered empty and loaded one by one as ever; players only, NPCs later.</li>
  * </ul>
  * Only in combat mode with a lock-on (Andy, 2026-12-08): without a lock the pistol fires as it always did, nothing more
@@ -62,12 +67,16 @@ public final class FlintlockString {
 	static final double AIM_RANGE = 16.0;
 	static final double AIM_CONE = Math.cos(Math.toRadians(70.0));
 
-	/** A string under way from game time {@code start} (the shot): from the spent pistol's home to the next's ({@link BodyWeapons.Home} ordinals, -1 none). */
-	public record Draw(long start, int from, int to) {
+	/**
+	 * A string under way from game time {@code start} (the shot): from the spent pistol's home to the next's ({@link BodyWeapons.Home}
+	 * ordinals, -1 none), and whether it's the off hand's.
+	 */
+	public record Draw(long start, int from, int to, boolean off) {
 		public static final StreamCodec<ByteBuf, Draw> STREAM_CODEC = StreamCodec.composite(
 			ByteBufCodecs.VAR_LONG, Draw::start,
 			ByteBufCodecs.VAR_INT, Draw::from,
 			ByteBufCodecs.VAR_INT, Draw::to,
+			ByteBufCodecs.BOOL, Draw::off,
 			Draw::new);
 	}
 
@@ -89,9 +98,19 @@ public final class FlintlockString {
 	private record Pending(long due, int slot) {
 	}
 
-	private static final Map<UUID, Pending> PENDING = new HashMap<>();
-	/** Per player: the foe the last pistol was turned on, so the next turns on another. */
-	private static final Map<UUID, UUID> LAST_TARGET = new HashMap<>();
+	/** Each hand's by itself: a pistol in each hand is two strings, each hand drawing its own next one. */
+	private static final Map<UUID, Pending> PENDING = new HashMap<>(), PENDING_OFF = new HashMap<>();
+	/** A string's foes shot at so far, the last of them, whether aim was held for that shot, and when it was. */
+	private static final class Volley {
+		final Set<UUID> shotAt = new HashSet<>();
+		@Nullable UUID last;
+		boolean one;
+		long at;
+	}
+
+	/** A string is over this many ticks after its last shot: the next starts with nobody shot at. */
+	static final int VOLLEY_TICKS = 60;
+	private static final Map<UUID, Volley> VOLLEYS = new HashMap<>();
 
 	private FlintlockString() {
 	}
@@ -110,8 +129,11 @@ public final class FlintlockString {
 		return isPistol(stack) && TaczGuns.ammo(stack) > 0;
 	}
 
-	/** {@code player} just fired our pistol from the main hand (TaCZ's GunFireEvent, on the server). */
-	static void fired(ServerPlayer player) {
+	/**
+	 * {@code player} just fired our pistol from {@code hand} (TaCZ's GunFireEvent, on the server). For the off hand's shot the two
+	 * have traded places till it's made ({@link TwinGuns#fireOff}), so either way the one fired is in the main hand here.
+	 */
+	static void fired(ServerPlayer player, InteractionHand hand) {
 		if (player.isSpectator() || !player.isAlive() || !isPistol(player.getMainHandItem())) {
 			return;
 		}
@@ -121,20 +143,31 @@ public final class FlintlockString {
 		if (locked == null) {
 			return;
 		}
-		// the one just shot at; the next pistol turns on someone else if there's anyone
-		LAST_TARGET.put(player.getUUID(), locked.getUUID());
+		// the one just shot at; the next pistol turns on someone else if there's anyone, unless aim is held
+		Volley volley = VOLLEYS.computeIfAbsent(player.getUUID(), id -> new Volley());
+		long shotAt = player.level().getGameTime();
+		if (shotAt - volley.at > VOLLEY_TICKS || shotAt < volley.at) {
+			volley.shotAt.clear();
+		}
+		volley.at = shotAt;
+		volley.last = locked.getUUID();
+		volley.one = TwinGuns.aiming(player);
+		volley.shotAt.add(locked.getUUID());
 		int slot = player.getInventory().getSelectedSlot();
-		boolean twin = loadedPistol(player.getOffhandItem());
-		int next = twin ? -1 : next(player, slot, -100);
-		if (!twin && next == Integer.MIN_VALUE) {
+		if (loadedPistol(player.getOffhandItem())) {
+			// the other hand's can fire at once, so the view needn't wait for this one's draw
+			turn(player);
+		}
+		int next = next(player, slot, -100);
+		if (next == Integer.MIN_VALUE) {
 			return;
 		}
 		long now = player.level().getGameTime();
-		PENDING.put(player.getUUID(), new Pending(now + HOLSTER_TICKS, slot));
-		BodyWeapons.Home from = BodyWeapons.homeOf(player, slot);
-		BodyWeapons.Home to = twin ? null : BodyWeapons.homeOf(player, next);
-		// (the off hand's pistol coming over is a swap of hands, not a trip to the body)
-		player.setAttached(STRING, new Draw(now, twin || from == null ? -1 : from.ordinal(), to == null ? -1 : to.ordinal()));
+		boolean off = hand == InteractionHand.OFF_HAND;
+		(off ? PENDING_OFF : PENDING).put(player.getUUID(), new Pending(now + HOLSTER_TICKS, slot));
+		BodyWeapons.Home from = off ? null : BodyWeapons.homeOf(player, slot);
+		BodyWeapons.Home to = BodyWeapons.homeOf(player, next);
+		player.setAttached(STRING, new Draw(now, from == null ? -1 : from.ordinal(), to == null ? -1 : to.ordinal(), off));
 	}
 
 	/**
@@ -158,17 +191,11 @@ public final class FlintlockString {
 	}
 
 	private static void tick(MinecraftServer server) {
-		PENDING.entrySet().removeIf(entry -> {
-			ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
-			if (player == null) {
-				return true;
-			}
-			if (player.level().getGameTime() < entry.getValue().due()) {
-				return false;
-			}
-			swap(player, entry.getValue().slot());
-			return true;
-		});
+		due(server, PENDING, InteractionHand.MAIN_HAND);
+		due(server, PENDING_OFF, InteractionHand.OFF_HAND);
+		if (!VOLLEYS.isEmpty() && server.getTickCount() % 200 == 0) {
+			VOLLEYS.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);
+		}
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			Draw draw = player.getAttached(STRING);
 			if (draw != null && (player.level().getGameTime() - draw.start() > DONE_TICKS || player.level().getGameTime() < draw.start())) {
@@ -177,7 +204,39 @@ public final class FlintlockString {
 		}
 	}
 
-	/** The swap, {@link #HOLSTER_TICKS} after the shot from hotbar slot {@code slot}. */
+	private static void due(MinecraftServer server, Map<UUID, Pending> pending, InteractionHand hand) {
+		pending.entrySet().removeIf(entry -> {
+			ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
+			if (player == null) {
+				VOLLEYS.remove(entry.getKey());
+				return true;
+			}
+			if (player.level().getGameTime() < entry.getValue().due()) {
+				return false;
+			}
+			if (hand == InteractionHand.OFF_HAND) {
+				swapOff(player);
+			} else {
+				swap(player, entry.getValue().slot());
+			}
+			return true;
+		});
+	}
+
+	/** The off hand's swap: its spent pistol for the next loaded one. */
+	private static void swapOff(ServerPlayer player) {
+		int next = !player.isAlive() || player.isSpectator() || player.isUsingItem() || !isPistol(player.getOffhandItem())
+			? Integer.MIN_VALUE : next(player, player.getInventory().getSelectedSlot(), -100);
+		if (next == Integer.MIN_VALUE) {
+			player.removeAttached(STRING);
+			return;
+		}
+		bring(player, next, InteractionHand.OFF_HAND);
+		TwinGuns.freshOff(player);
+		drawn(player);
+	}
+
+	/** The main hand's swap, {@link #HOLSTER_TICKS} after the shot from hotbar slot {@code slot}. */
 	private static void swap(ServerPlayer player, int slot) {
 		Inventory inventory = player.getInventory();
 		ItemStack held = player.getMainHandItem();
@@ -187,13 +246,6 @@ public final class FlintlockString {
 			return;
 		}
 		ItemStack off = player.getOffhandItem();
-		if (loadedPistol(off)) {
-			// twin pistols: the off hand's comes over to the main hand to fire, the spent one goes to the off hand
-			player.setItemInHand(InteractionHand.MAIN_HAND, off);
-			player.setItemInHand(InteractionHand.OFF_HAND, held);
-			drawn(player);
-			return;
-		}
 		int next = next(player, slot, -100);
 		if (next == Integer.MIN_VALUE) {
 			player.removeAttached(STRING);
@@ -202,14 +254,15 @@ public final class FlintlockString {
 		Draw draw = player.getAttached(STRING);
 		BodyWeapons.Home to = BodyWeapons.homeOf(player, next);
 		if (draw != null) {
-			player.setAttached(STRING, new Draw(draw.start(), draw.from(), to == null ? -1 : to.ordinal()));
+			player.setAttached(STRING, new Draw(draw.start(), draw.from(), to == null ? -1 : to.ordinal(), false));
 		}
 		bring(player, next, InteractionHand.MAIN_HAND);
-		// both hands were firing: the spent one in the off hand is put away for another loaded one too
-		if (isPistol(off)) {
+		// a spent one left in the off hand, with no draw of its own coming, is put away for another loaded one too
+		if (isPistol(off) && !loadedPistol(off) && !PENDING_OFF.containsKey(player.getUUID())) {
 			int second = next(player, inventory.getSelectedSlot(), next);
 			if (second != Integer.MIN_VALUE) {
 				bring(player, second, InteractionHand.OFF_HAND);
+				TwinGuns.freshOff(player);
 			}
 		}
 		drawn(player);
@@ -235,24 +288,27 @@ public final class FlintlockString {
 	private static void drawn(ServerPlayer player) {
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(),
 			SoundSource.PLAYERS, 0.6F, 1.5F);
+		turn(player);
+	}
+
+	/** Turns {@code player}'s view on the next foe. */
+	private static void turn(ServerPlayer player) {
 		LivingEntity target = target(player);
-		if (target != null) {
-			LAST_TARGET.put(player.getUUID(), target.getUUID());
-		}
 		ServerPlayNetworking.send(player, new Drawn(target == null ? -1 : target.getId()));
 	}
 
 	/**
 	 * The foe to turn on: alive, hostile to {@code player} (a monster, a mob after them, whoever they're fighting), in
-	 * sight within {@link #AIM_RANGE} blocks and {@link #AIM_CONE} of the look; nearest the look first, nearer first,
-	 * and not the last one shot at while there's another.
+	 * sight within {@link #AIM_RANGE} blocks and {@link #AIM_CONE} of the look; nearest the look first, nearer first, and
+	 * one this string hasn't shot at while there is any, else not the last one while there's another. With aim held, the
+	 * last one again while it stands.
 	 */
 	private static @Nullable LivingEntity target(ServerPlayer player) {
 		Vec3 eye = player.getEyePosition();
 		Vec3 look = player.getLookAngle();
-		UUID last = LAST_TARGET.get(player.getUUID());
-		LivingEntity best = null, fresh = null;
-		double bestScore = Double.MAX_VALUE, freshScore = Double.MAX_VALUE;
+		Volley volley = VOLLEYS.computeIfAbsent(player.getUUID(), id -> new Volley());
+		LivingEntity best = null, other = null, fresh = null;
+		double bestScore = Double.MAX_VALUE, otherScore = Double.MAX_VALUE, freshScore = Double.MAX_VALUE;
 		for (LivingEntity living : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(AIM_RANGE),
 			living -> living != player && living.isAlive() && !living.isSpectator() && hostile(player, living))) {
 			Vec3 to = living.getBoundingBox().getCenter().subtract(eye);
@@ -264,17 +320,33 @@ public final class FlintlockString {
 			if (cos < AIM_CONE || !player.hasLineOfSight(living)) {
 				continue;
 			}
+			boolean last = living.getUUID().equals(volley.last);
+			if (last && volley.one) {
+				return living;
+			}
 			double score = (1.0 - cos) * 4.0 + distance / AIM_RANGE;
 			if (score < bestScore) {
 				bestScore = score;
 				best = living;
 			}
-			if (!living.getUUID().equals(last) && score < freshScore) {
+			if (!last && score < otherScore) {
+				otherScore = score;
+				other = living;
+			}
+			if (!volley.shotAt.contains(living.getUUID()) && score < freshScore) {
 				freshScore = score;
 				fresh = living;
 			}
 		}
-		return fresh != null ? fresh : best;
+		if (fresh != null) {
+			return fresh;
+		}
+		// everyone here has had one: round again
+		volley.shotAt.clear();
+		if (volley.last != null) {
+			volley.shotAt.add(volley.last);
+		}
+		return other != null ? other : best;
 	}
 
 	private static boolean hostile(ServerPlayer player, LivingEntity living) {

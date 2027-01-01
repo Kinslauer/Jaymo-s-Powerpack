@@ -343,11 +343,33 @@ public final class CrawlPose {
 		if (back <= 0.0F) {
 			return null;
 		}
-		Vector3f shift = bodyEye(back).sub(bodyEye(0.0F));
+		Vector3f belly = bodyEye(0.0F), shift = bodyEye(back).sub(belly);
+		// (vanilla's lying eyes are a little higher than the head on the belly: over on the back, right at the head's own)
+		shift.y += (belly.y - player.getEyeHeight(net.minecraft.world.entity.Pose.SWIMMING) / player.getScale()) * back;
 		// the body's frame turns with its yaw (as setupRotations does), and with the player's size
 		float bodyRot = Mth.rotLerp(partialTicks, player.yBodyRotO, player.yBodyRot);
 		shift.rotateY((180.0F - bodyRot) * Mth.DEG_TO_RAD).mul(player.getScale());
 		return new Vec3(shift.x, shift.y, shift.z);
+	}
+
+	/** The neck comes back this far past the eyes (blocks), so looking down past the chin shows chest and no floor between. */
+	private static final float CHIN = 0.25F;
+
+	/**
+	 * Andy (2026-12-31), on the back: "your head looks detached from the torso, instead of right underneath your chin". First-person
+	 * Model slides your drawn body half a block back, right for lying on the belly but short of the view on the back
+	 * ({@link #supineEyeShift}), so the chest began well out in front. How far to slide it instead (world blocks), so the neck is under
+	 * the view: from {@code current}, its own, as you turn over.
+	 */
+	public static Vec3 supineBodyOffset(Player player, float partialTicks, Vec3 current) {
+		if (supineEyeShift(player, partialTicks) == null) {
+			return current;
+		}
+		float back = turned(player, player.level().getGameTime() + partialTicks);
+		Vector3f behind = new Vector3f(0.0F, 0.0F, -bodyEye(0.0F).z + CHIN);
+		float bodyRot = Mth.rotLerp(partialTicks, player.yBodyRotO, player.yBodyRot);
+		behind.rotateY((180.0F - bodyRot) * Mth.DEG_TO_RAD).mul(player.getScale());
+		return current.lerp(new Vec3(behind.x, 0.0, behind.z), back);
 	}
 
 	/**
@@ -534,6 +556,10 @@ public final class CrawlPose {
 			poseStack.rotateDegrees(Axis.YP, 180.0F * crawl.back());
 			poseStack.translate(0.0F, -BACK_PIVOT, 0.0F);
 		}
+		if (crawl.downed() < 0.0F) {
+			// (down onto the ground: vanilla's swimmer hangs a little above it)
+			poseStack.translate(0.0F, 0.0F, -GROUND * (1.0F - crawl.back()));
+		}
 		if (crawl.roll() != null) {
 			float t = Math.abs(crawl.roll());
 			// mostly even, eased a little, so held rolls run into each other without a hitch
@@ -696,6 +722,8 @@ public final class CrawlPose {
 			f.mix(PoseBlend.RIGHT_LEG, -right, 0.0F, BACK_LEG_OUT, back);
 			f.mix(PoseBlend.LEFT_LEG, -left, 0.0F, -BACK_LEG_OUT, back);
 		}
+		float prop = prop(f, state, crawl, back);
+		aimGuns(f, state, crawl, back, prop, rightArm, leftArm);
 		if (crawl.downed() >= 0.0F && back > 0.0F && back < 1.0F) {
 			woundedTurn(f, crawl, back, rightArm, leftArm);
 		}
@@ -719,7 +747,21 @@ public final class CrawlPose {
 			lay(track, h, state, f, 2.8F);
 			return;
 		}
+		if (crawl.downed() < 0.0F) {
+			track.hold(PoseBlend.HEAD);
+			track.hold(PoseBlend.RIGHT_ARM);
+			track.hold(PoseBlend.LEFT_ARM);
+		}
 		lay(track, h, state, f, crawl.downed() >= 0.0F ? 0.7F : 1.0F);
+		if (prop > 0.0F && com.jaymospowers.client.power.web.FirstPersonCompat.isCameraBody(state)) {
+			// (in your own view the elbows up by your face would fill both sides of it: there they stay down by the chest)
+			if (!gunArm(state, true)) {
+				h.rightArm.xRot += PROP_ARMS * prop * track.amount();
+			}
+			if (!gunArm(state, false)) {
+				h.leftArm.xRot += PROP_ARMS * prop * track.amount();
+			}
+		}
 	}
 
 	/**
@@ -828,6 +870,146 @@ public final class CrawlPose {
 	/** Which held cut the hands go to first. */
 	private static final BodyPart[] STEM_ORDER = {BodyPart.BODY, BodyPart.HEAD, BodyPart.LEFT_LEG, BodyPart.RIGHT_LEG,
 		BodyPart.LEFT_ARM, BodyPart.RIGHT_ARM, BodyPart.LEFT_FOOT, BodyPart.RIGHT_FOOT};
+
+	/**
+	 * Andy (2026-12-31): "the prone model could use work, keeping the user's head elevated so they can look at and see their target".
+	 * On the belly the chest is up off the ground on the elbows (bent at the waist, the legs flat), less of it crawling, and the head
+	 * is up, facing where they look. How far the chest is up (radians).
+	 */
+	private static float prop(PoseBlend.Frame f, AvatarRenderState state, State crawl, float back) {
+		if (crawl.downed() >= 0.0F || back >= 1.0F) {
+			return 0.0F;
+		}
+		float up = 1.0F - back, moving = moving(crawl), lift = Mth.lerp(moving, PROP, PROP_CRAWL) * up;
+		float blade = bladed(state) * up;
+		f.set(PoseBlend.HIP_PITCH, -lift);
+		f.set(PoseBlend.HIP_ROLL, blade);
+		f.mix(PoseBlend.HEAD, -Mth.HALF_PI + lift + Mth.clamp(state.xRot * Mth.DEG_TO_RAD, -GUN_PITCH, PROP_DOWN), 0.0F,
+			-Mth.clamp(state.yRot * Mth.DEG_TO_RAD, -GUN_YAW, GUN_YAW) - blade, up);
+		// (empty hands and one-handed things: the arms reach down to the ground from the raised shoulders)
+		if (!gunArm(state, true)) {
+			f.add(PoseBlend.RIGHT_ARM, -PROP_ARMS * lift);
+		}
+		if (!gunArm(state, false)) {
+			f.add(PoseBlend.LEFT_ARM, -PROP_ARMS * lift);
+		}
+		return lift;
+	}
+
+	/** How far the shoulders are turned on the belly behind a long gun, the main hand's back and the other's ahead (radians, about the ground's up). */
+	private static float bladed(AvatarRenderState state) {
+		return !twoHanded(state) ? 0.0F : state.mainArm == net.minecraft.world.entity.HumanoidArm.RIGHT ? -PROP_BLADE : PROP_BLADE;
+	}
+
+	/** How far vanilla's swimming tilt leaves the belly off the ground (blocks). */
+	private static final float GROUND = 0.16F;
+	/** The chest's rise on the elbows, still and crawling; how far down the head follows the look; the arms' reach down for it; the shoulders' turn (radians). */
+	private static final float PROP = 0.38F, PROP_CRAWL = 0.2F, PROP_DOWN = 0.5F, PROP_ARMS = 2.0F, PROP_BLADE = 0.35F;
+
+	/** Lying with a gun that takes both hands: the main hand's, and no other gun in the other. */
+	private static boolean twoHanded(AvatarRenderState state) {
+		return gunArm(state, true) && gunArm(state, false) && !com.jaymospowers.client.armory.TaczFirstPerson.isGun(
+			state.mainArm == net.minecraft.world.entity.HumanoidArm.RIGHT ? state.leftHandItemStack : state.rightHandItemStack);
+	}
+
+	/**
+	 * Andy (2026-12-31): "when prone, the arms should face front in third person too". A gun's arm lies out ahead of the head on the
+	 * belly, or up over the feet on the back, and follows the look; a long gun has both hands on it. Crawling, the arms still work a
+	 * little at it. {@code rightArm}, {@code leftArm}: not broken.
+	 */
+	private static void aimGuns(PoseBlend.Frame f, AvatarRenderState state, State crawl, float back, float prop, boolean rightArm, boolean leftArm) {
+		state.setData(HOLD_KEY, null);
+		state.setData(LOADING_KEY, null);
+		boolean right = gunArm(state, true), left = gunArm(state, false);
+		if (!right && !left) {
+			return;
+		}
+		boolean mainRight = state.mainArm == net.minecraft.world.entity.HumanoidArm.RIGHT;
+		float t = 1.0F - GUN_CRAWL * moving(crawl);
+		float pitch = state.xRot * Mth.DEG_TO_RAD, yaw = Mth.clamp(state.yRot * Mth.DEG_TO_RAD, -GUN_YAW, GUN_YAW);
+		// (from the shoulders: past the head on the belly, half a turn round from hanging; along the legs on the back, clear of the knee)
+		float x = Mth.lerp(back, -Mth.PI + prop + Mth.clamp(pitch, -GUN_PITCH, 0.1F), Mth.clamp(pitch, -GUN_PITCH, 0.0F) - GUN_OVER_KNEE);
+		float z = Mth.lerp(back, -yaw, yaw) - bladed(state) * (1.0F - back);
+		// (inward is a roll the other way on the back, where the arms point down the body)
+		float in = Mth.lerp(back, 1.0F, -1.0F);
+		net.minecraft.world.entity.Entity who = Minecraft.getInstance().level == null ? null : Minecraft.getInstance().level.getEntity(state.id);
+		float ram = com.jaymospowers.client.armory.TaczOneHand.ramming(who);
+		if (rightArm && leftArm && twoHanded(state)) {
+			float passing = com.jaymospowers.client.armory.TaczOneHand.passing(who);
+			float length = LongGunHold.length(com.jaymospowers.armory.TaczGuns.flintlockName(mainRight ? state.rightHandItemStack : state.leftHandItemStack));
+			LongGunHold hold = LongGunHold.of(x, z, mainRight, back, Float.isNaN(passing) ? ram : Float.NaN, Float.NaN, length);
+			f.mix(PoseBlend.RIGHT_ARM, hold.right().x, hold.right().y, hold.right().z, 1.0F);
+			f.mix(PoseBlend.LEFT_ARM, hold.left().x, hold.left().y, hold.left().z, 1.0F);
+			if (!Float.isNaN(passing)) {
+				// (past the springs: they'd trail behind the gun, and it's placed by where the arm is)
+				LongGunHold at = LongGunHold.of(x, z, mainRight, back, Float.NaN, passing, length);
+				for (int i = 0; i < 3; i++) {
+					f.shake(PoseBlend.RIGHT_ARM + i, at.right().get(i) - hold.right().get(i));
+					f.shake(PoseBlend.LEFT_ARM + i, at.left().get(i) - hold.left().get(i));
+				}
+				hold = at;
+			}
+			state.setData(HOLD_KEY, hold);
+			float kick = com.jaymospowers.client.armory.TaczOneHand.jump(who, !mainRight) * 0.5F;
+			f.shake(PoseBlend.RIGHT_ARM, -kick);
+			f.shake(PoseBlend.LEFT_ARM, -kick);
+			return;
+		}
+		if (right && rightArm) {
+			f.mix(PoseBlend.RIGHT_ARM, x, 0.0F, z + in * GUN_IN, t);
+			f.shake(PoseBlend.RIGHT_ARM, -com.jaymospowers.client.armory.TaczOneHand.jump(who, false));
+		}
+		if (left && leftArm) {
+			f.mix(PoseBlend.LEFT_ARM, x, 0.0F, z - in * GUN_IN, t);
+			f.shake(PoseBlend.LEFT_ARM, -com.jaymospowers.client.armory.TaczOneHand.jump(who, true));
+		}
+		mainRight ^= com.jaymospowers.armory.TwinGuns.traded(who);
+		if (!Float.isNaN(ram) && (mainRight ? leftArm : rightArm)) {
+			// loading a pistol: the other hand comes across to its muzzle and works the ramrod
+			state.setData(LOADING_KEY, Boolean.TRUE);
+			f.mix(mainRight ? PoseBlend.LEFT_ARM : PoseBlend.RIGHT_ARM, x + ram * GUN_RAM, 0.0F, z + (mainRight ? -in : in) * GUN_ACROSS, 1.0F);
+		}
+	}
+
+	/** Loading a pistol lying down: the other arm is brought across to it ({@link #aimGuns}), straight. */
+	private static final RenderStateDataKey<Boolean> LOADING_KEY = RenderStateDataKey.create(() -> "jaymospowers:loading_lying");
+	/** How far that arm comes across, and works either way (radians). */
+	private static final float GUN_ACROSS = 0.45F, GUN_RAM = 0.16F;
+
+	/** Whether this arm is out with a gun lying down ({@link #aimGuns}): its own, or the main hand's long one it steadies. */
+	private static boolean gunArm(AvatarRenderState state, boolean right) {
+		net.minecraft.world.item.ItemStack own = right ? state.rightHandItemStack : state.leftHandItemStack, other = right ? state.leftHandItemStack : state.rightHandItemStack;
+		if (com.jaymospowers.client.armory.TaczFirstPerson.isGun(own)) {
+			return true;
+		}
+		return right != (state.mainArm == net.minecraft.world.entity.HumanoidArm.RIGHT) && com.jaymospowers.client.armory.TaczFirstPerson.isGun(other)
+			&& !com.jaymospowers.armory.TwinGuns.pistol(other);
+	}
+
+	/** Both hands on a long gun lying down, as {@link #aimGuns} last had them; none otherwise. */
+	private static final RenderStateDataKey<LongGunHold> HOLD_KEY = RenderStateDataKey.create(() -> "jaymospowers:long_gun_lying");
+
+	/** The hold {@code renderState} is drawn with now, or null. */
+	private static @Nullable LongGunHold hold(Object renderState) {
+		return renderState instanceof AvatarRenderState state && state.isVisuallySwimming && state.getData(KEY) instanceof State crawl
+			&& crawl.roll() == null && !crawl.out() && crawl.rise() < 0.0F && state.getData(ProneTransition.KEY) == null ? state.getData(HOLD_KEY) : null;
+	}
+
+	/** Right after a held item is brought to {@code arm}'s hand: a long gun lying down goes on to the bent arm's, level with the look. */
+	public static void gunInHand(Object renderState, net.minecraft.world.entity.HumanoidArm arm, PoseStack pose) {
+		LongGunHold hold = hold(renderState);
+		if (hold != null && arm == ((AvatarRenderState) renderState).mainArm) {
+			pose.mulPose(hold.gun());
+		}
+	}
+
+	/** Lying with a gun: how far its arm turns in; how far it follows the look (radians); over the raised knee; lost to a crawl. */
+	private static final float GUN_IN = 0.06F, GUN_YAW = 0.9F, GUN_PITCH = 0.9F, GUN_OVER_KNEE = 0.15F, GUN_CRAWL = 0.25F;
+
+	/** Whether the body drawn from {@code renderState} is more on its back than its belly. */
+	static boolean onBack(Object renderState) {
+		return renderState instanceof AvatarRenderState state && state.isVisuallySwimming && state.getData(KEY) instanceof State crawl && crawl.back() > 0.5F;
+	}
 
 	/** (0.18.85) An arm pose that points a weapon. */
 	private static boolean aims(HumanoidModel.ArmPose pose) {
@@ -1030,7 +1212,8 @@ public final class CrawlPose {
 
 	/** (0.19.30) Whether this arm's elbow is bent in the crawl: an empty hand (one holding something keeps it straight, the item in it). */
 	private static boolean elbow(AvatarRenderState state, boolean right) {
-		return (right ? state.rightArmPose : state.leftArmPose) == HumanoidModel.ArmPose.EMPTY;
+		return (right ? state.rightArmPose : state.leftArmPose) == HumanoidModel.ArmPose.EMPTY && !gunArm(state, right)
+			&& state.getData(LOADING_KEY) == null;
 	}
 
 	/**
@@ -1073,6 +1256,11 @@ public final class CrawlPose {
 		}
 		int broken = crawl.broken();
 		float back = crawl.back();
+		LongGunHold hold = hold(renderState);
+		if (hold != null) {
+			KneeBend.bend(h.rightArm, -hold.rightElbow(), ELBOW, false);
+			KneeBend.bend(h.leftArm, -hold.leftElbow(), ELBOW, false);
+		}
 		if (back >= 0.5F) {
 			// on the back: each shin folded back down from its raised thigh to the heel on the ground
 			if ((broken & Dismember.RIGHT_LEG) == 0) {

@@ -195,6 +195,18 @@ public final class PoseBlend {
 			return this.dt;
 		}
 
+		/** The slots held outright in the pass being laid, and those whose springs are at the angle itself, not an offset. */
+		private final boolean[] holding = new boolean[SLOTS], outright = new boolean[SLOTS];
+
+		/**
+		 * Springs {@code part} to its angle outright, not to an offset from the model's own. The model can start from other angles
+		 * from one frame to the next (another mod's idle on it), and an offset's spring then settles half way between the two,
+		 * which shows on a gun held level. Call before each {@link #apply} that wants it.
+		 */
+		public void hold(int part) {
+			java.util.Arrays.fill(this.holding, part, part + 3, true);
+		}
+
 		/** The springs' current value of {@code slot} (an offset from vanilla, before the weight). */
 		public float held(int slot) {
 			return this.value[slot];
@@ -207,16 +219,24 @@ public final class PoseBlend {
 		public void apply(HumanoidModel<?> h, @Nullable Frame frame, float stiffness) {
 			if (frame != null && !this.framed) {
 				this.framed = true;
+				for (int i = 0; i < SLOTS; i++) {
+					if (this.holding[i] != this.outright[i]) {
+						this.outright[i] = this.holding[i];
+						this.value[i] += this.holding[i] ? frame.base[i] : -frame.base[i];
+					}
+				}
 				if (!this.primed) {
 					this.primed = true;
-					System.arraycopy(frame.off, 0, this.value, 0, SLOTS);
+					for (int i = 0; i < SLOTS; i++) {
+						this.value[i] = this.outright[i] ? frame.get(i) : frame.off[i];
+					}
 				} else {
 					int steps = Math.max(1, Mth.ceil(this.dt / SUBSTEP));
 					float step = this.dt / steps;
 					for (int i = 0; i < SLOTS; i++) {
 						float k = STIFFNESS[i] * stiffness;
 						float c = 2.0F * PART_DAMPING * Mth.sqrt(k);
-						float v = this.speed[i], x = this.value[i], goal = frame.off[i];
+						float v = this.speed[i], x = this.value[i], goal = this.outright[i] ? frame.get(i) : frame.off[i];
 						for (int n = 0; n < steps; n++) {
 							v += (k * (goal - x) - c * v) * step;
 							x += v * step;
@@ -226,14 +246,12 @@ public final class PoseBlend {
 					}
 				}
 			}
-			if (frame == null) {
-				lay(h, this.value, this.weight);
-				return;
-			}
+			java.util.Arrays.fill(this.holding, false);
+			float[] base = frame == null ? new Frame(h).base : frame.base;
 			// what's shaken on top (a tremble, a breath too quick for the springs) goes on as it is
 			float[] laid = new float[SLOTS];
 			for (int i = 0; i < SLOTS; i++) {
-				laid[i] = this.value[i] + frame.raw[i];
+				laid[i] = this.value[i] - (this.outright[i] ? base[i] : 0.0F) + (frame == null ? 0.0F : frame.raw[i]);
 			}
 			lay(h, laid, this.weight);
 		}
@@ -255,6 +273,7 @@ public final class PoseBlend {
 
 		/** A frame over {@code h} as it's posed now (vanilla's angles, and whatever earlier poses laid on). */
 		public Frame(HumanoidModel<?> h) {
+			settle(h);
 			read(h, this.base);
 		}
 
@@ -368,6 +387,33 @@ public final class PoseBlend {
 			return found;
 		});
 		return parts.length == 0 ? null : parts;
+	}
+
+	/**
+	 * The limbs' angles in their plain form, the same pose. Another mod's animation can leave a limb turned half way round on two
+	 * axes at once, which looks like a pitch and nothing more, with those two flipping between 180 and -180 from frame to
+	 * frame; a pose's springs, which work from these angles, then chased a whole turn each time and spun the arm.
+	 */
+	private static void settle(HumanoidModel<?> h) {
+		settle(h.rightArm);
+		settle(h.leftArm);
+		settle(h.rightLeg);
+		settle(h.leftLeg);
+	}
+
+	private static void settle(ModelPart part) {
+		if (Math.abs(part.yRot) > Mth.HALF_PI && Math.abs(part.zRot) > Mth.HALF_PI) {
+			// (an arm stretched past the head lies right on half a turn: always read as the same side of it, or the least rounding
+			// sends the springs after a whole turn and back)
+			part.xRot = turn(part.xRot + Mth.PI + Mth.HALF_PI) - Mth.HALF_PI;
+			part.yRot = turn(Mth.PI - part.yRot);
+			part.zRot = turn(part.zRot + Mth.PI);
+		}
+	}
+
+	/** {@code angle} within half a turn of nothing. */
+	private static float turn(float angle) {
+		return angle - Mth.TWO_PI * Math.round(angle / Mth.TWO_PI);
 	}
 
 	private static void read(HumanoidModel<?> h, float[] into) {

@@ -165,6 +165,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.wounds.XRayLayer.register();
 		// (medieval picks) webbed up: the wrap everyone sees, the strands across your own view
 		com.jaymospowers.client.power.web.WebbedLook.register();
+		com.jaymospowers.client.power.web.MuzzleLook.register();
 		com.jaymospowers.client.power.web.WebbedView.register();
 		// jump, sneak, a walk key or a swing at nothing struggles against any hold
 		StruggleKeys.register();
@@ -206,6 +207,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.hud.HudBars.register();
 		// (0.18.12) no body in the logout panorama
 		com.jaymospowers.client.power.web.FirstPersonCompat.hideInPanoramas();
+		com.jaymospowers.client.power.web.FirstPersonCompat.placeOnBack();
+		com.jaymospowers.client.armory.GunOnBack.init();
 		LockOnClient.init();
 		// the speedster's Slow time and Mark keys (lost in a merge, put back)
 		com.jaymospowers.client.power.chrono.ChronoSpeedKeys.init();
@@ -367,6 +370,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		FrontCamera.init();
 		AimCrosshair.init();
 		GreatHelmView.init();
+		MoveCamera.init();
 		Ambience.init();
 		// our own take on ImmersiveFX's sounds: footsteps, armour, water, jets, stations, drops, beds, the sound browser
 		com.jaymospowers.client.sound.ImmersiveSounds.init();

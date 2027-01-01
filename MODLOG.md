@@ -22759,3 +22759,197 @@ Andy's Pangaea picks, 2026-12-31.
 - The plates move with the arms and legs, and when the wings open each one shrinks into its spine as the spine lifts away.
 - Code: `SpineArmour` (loads the plates, in place of `SpinePlate`), `ArsenalWings`, `tools/arsenal_armour.py` (cuts and paints them).
 - Seen in offline renders of the real drawing code, not in the game.
+
+## 0.42.6 (2027-01-01): finish someone together, yank down fliers, ride down wolves, climb the big ones, and have it done to you (#4633)
+
+- Two players beside one foe who's down or has their guard broken, both holding Shift + left click: the one who held first lifts them, the other puts them down, then a fist bump. Each does it their own way: a hand, web lines, the symbiote's tendrils or the Octo Core's arms to lift; a fist, a web slinger's heel or the weapon in hand to strike. Both holding Shift + right click leaves them out cold instead. You can still join in the first half second after a friend has started on their own.
+- Web slingers, bare hands, on their feet: a phantom, bat or vex up to 12 blocks off is yanked out of the air and smashed on the ground. A wolf is leapt on, pinned and its jaws webbed shut; spared, it lies out cold, and can't bite for 30 seconds. Both are there for the taking at half health or less (a bat always), as well as when they're broken or for a hit streak of 8. Nobody's pet.
+- A ravager, a giant or a boss with its guard broken (or for the streak, if it's no boss): up on to its back, beaten from there, and off it as it falls. A boss takes the heavy blow any finisher is to it and reels; the last of those brings it down. Bosses can't be spared.
+- Done to you: somebody a symbiote has taken uses the tendrils' finishers, and somebody gifted with the Web the web slinger's. Only when you're downed, or on your feet with one heart or less left and they're already on you. Mash Sneak to get out of it; a hit on them, a taunt or a friend stops it too. People who'd spare or arrest you still do.
+- They come with the web power's abilities: fliers at one, wolves at two, the big ones at three. Nothing is named on screen.
+- `core/finisher/Wilds` and `Together`, `scene/WildScenes` and `TogetherScenes`, `core/wounds/MobScenes`, `power/web/WebMuzzle`; `WildFinishersTests`, `TogetherFinishersTests`, `MobFinishersTests`.
+
+## 0.42.7 (2027-01-01): symbiote bodies: white, red and black, and a red body that writhes (#4618)
+
+- **The forms are white, red or black** (Andy), all but Netherrack and Voidborn: each keeps its own shading, by material,
+  in its strain's colour (`tools/symbiote_colours.py`, which paints from the art as it was first committed).
+- **Golden Knight is white and gold, Prince white and red** (Andy, 2027-01-01): gold accents and eyes in place of the
+  knight's red; Prince's black skin is white now, its markings, spiral and fists red.
+  So an evoker with a black symbiote takes Eclipse, and Prince is for white ones (Andy).
+- **Tongues that hang** (Andy: the old ones "look like carrot noses on a snowman"): every form with a tongue has a broad,
+  flat one now, grooved and wet, that falls over the jaw and lifts at its tip (`tools/symbiote_tongues.py`). Same bones, so
+  it moves as it did. `tools/symbiote_colours.py` runs it after itself.
+- **The glow fits each body now**: most glow textures were drawn for another layout and lit random patches of skin (the
+  neon blocks on Biohazard, Nexus, Nyctus and Juggernaut). Only eyes glow, and Biohazard's ooze, Nyctus's seams and
+  Plasma's sparks. Febris's reveal stages were for another layout too: made again.
+- **Beithir is an imp demon**: horns, bat wings, a barbed tail (`tools/beithir_imp_demon.py`).
+- **Veyl is gone**: a wandering trader takes Maul (red), Negative (white) or Vaelthorn (black); cherry groves Vaelthorn.
+- **The red strain's full-size body** (`WebSlenderFlesh`, `tools/gen_web_slender.py`): ropes of muscle wound round the
+  trunk and limbs slide, swell and lash; sinews stretch between the trunk and the arms and thighs; the strands on its skin
+  writhe; its trunk twists with the tendril that strikes. Sixteen more tendrils between the twelve, all of them leaner
+  and cut from the body's own veined skin. Low-end mode leaves the ropes and sinews out.
+- Built, and looked over in offline renders; not played.
+
+## 0.42.8 (2027-01-01): the suits' faults: bare arms, gaps at the waist, and the All-Black won from Xanu (#4618)
+
+- **Sleeves lie on the arms** (Ravok, Agent, Negative, Vaelthorn, Golden Knight, Hyperion, All-Black, and the nano
+  suit): a strip of the wearer's arm showed down the outside. A model's right is Minecraft's left, so its arms and
+  legs went on inside out, by pivots that don't all sit on the joints. They go on the matching side now, lined up by the
+  limb's main box (`SymbioteBbModel.matchPlayerPart`, `limbAnchorX`). The nano blade stays on the right arm.
+- **No lines of skin between the pieces**: Ravok's, Negative's and Golden Knight's bodies hung a pixel high and left a
+  line at the waist; Vaelthorn stopped short at the shoulders and heels; the top of a thigh showed on a stride.
+- **Febris and Nexus stand on their own joints** (`JOINTED_BODY`, `submitJointed`): whole bodies with no animations of
+  their own, they were hung piece by piece on the wearer's shorter limbs and came apart at the waist. Their arms, legs,
+  elbows and knees turn with the wearer's, the wearer's own body is hidden, and all four of Febris's legs are drawn.
+- **The All-Black is the prize for beating Xanu** (Andy: it "should be a reward for beating xanu", and it "isnt supposed to
+  have a helmet"): whoever drew his blood has it for good when he goes down (`AllBlack`, `ReefKing.beaten`). It's their
+  Living Armor from then on, wherever they are, over a black or red symbiote, in first person too. The wearer's own head
+  stays bare. A switch in the symbiote's Settings puts it away; the switch is only there once it's won. Mobs don't wear it
+  any more: wither skeletons take Reaper and the heavily armoured take Juggernaut. Op test:
+  `/blackshell allblack`.
+- **Luxumbra and Faesaral are gone** (Andy). In their place: Nyctus for a host with Darktide, Vespera for one with Dawn,
+  Eclipse for the Ascended with a black symbiote; and for the young Agent (black), Negative (white) or Maul (red).
+- **First person**: Living Armor's arm was drawn beside the hand, not on it, and so were the strands that crawl over it.
+  Both are taken to the arm now (`WebSymbioteHand`).
+- Looked over in offline renders, standing and walking; not played. Look first at the arm in first person.
+
+## 0.42.9 (2027-01-01): the rising drop kick really pulls them in (#4629)
+
+- **Rising drop kick** (tap Yank on a webbed foe): the pull now moves the foe. It used to do nothing at all, so the kick only landed on a foe already within 4.5 blocks. Two things held it back:
+  - the web's own hold stopped every sideways move, the web's pull too. `WebHaul.steer` now marks what it is carrying and `Webbed`'s hold lets that through; let go, the web holds as before.
+  - a foe shot into a cocoon is put back on its spot every tick. The kick tears it out first (`WebStrength.unbind`), as the fists' last blow does.
+- The other hauls on a webbed foe (the symbiote's counters, the creatures it rides) move it now too.
+
+## 0.42.10 (2027-01-01): The Black Reef's drakes wear Raevyx's body (#4634)
+
+- **The Reef Drakes and the Great Drake** are drawn with Raevyx, by Leon Saint (Saint's Dragons, used with his permission), with white
+  eyes of our own laid over his. A drake is a quarter of Raevyx's size (11 blocks from wing to wing); the Great Drake is Raevyx's full
+  size, as wide as it was (45 blocks) on a shorter body (24 instead of 48).
+- They beat, glide, hang and dive with Raevyx's own flight: a drake hangs beating and roars as it marks you, folds its wings and drops
+  head first as it dives, and lies dazed where it ploughs in. The Great Drake beats slower, draws its wings back as it comes down on
+  you, and beats its wings instead of hanging still in the air when its rider isn't going anywhere.
+- Their bodies, the seats on their backs (the King's too) and the web lines to a drake's jaws fit the new shape, and the Great Drake
+  keeps a little further off the ground with somebody on it. Killed in the air, a drake drops.
+- The **pale drake** inside the black keeps its old body and skin.
+- Raevyx's files are drawn from Jaymo's Kingdoms as they ship there, unedited; without Kingdoms the drakes look and fly as before.
+- New: `DrakeBody` (all that's measured off a body), `DrakeArt`, `tools/gen_drake_eyes.py`.
+- Built, and looked at outside the game; not played.
+
+## 0.42.11 (2027-01-01): a weapon in each hand - left click the left one, right click the right one, sneak to steady; real gun smoke (#4611)
+
+- **Left click is the left weapon, right click the right one** (Andy, 2026-12-31: "make left click fire the left weapon, and right
+  click fire the right, across all dual wield including melee"). It was turns, whichever was next.
+  - **Pistols** (`TwinGunsClient.triggers`): each button fires its own, both at once if you like. A tap that comes a moment too soon
+    is kept. An empty one clicks; the other doesn't fire for it.
+  - **Blades, and a fist weapon on each hand** (`Wield.eachHand`), in combat mode: each button swings or punches with its own hand,
+    in the air and out of a sprint too. A pair's last stroke of the string is still both blades'. With both buttons yours to pick
+    from, the third no longer crosses both. Right click with a pair out swings, so doors and chests wait until combat mode is off.
+  - F is still the guard, and F + right click the kick; F + left click is further down. One weapon alone is as it was too.
+  - Twin batons are one item, and right click stays their trip, cable and wheel.
+- **Sneaking is a pair of pistols' aim, and there's no other** (Andy: "when you sneak the aim tightens, but thats all you get"): both
+  come in toward the middle of the view, side by side, neither looked down. No zoom, and the crosshair stays. Their shots go half
+  way between one aimed gun's spread and the hip's, never as tight as one gun (`TwinGuns.loosened`,
+  `mixin/tacz/TaczTwinSpreadMixin`). A pair of Void Flintlocks now spreads by the same rule (`TwinGuns.scatter`); one by itself still
+  shoots dead straight. In the Far stance sneaking is also what charges a pair of them, as aiming did.
+- **Crouching with two pistols** rolls both in toward each other. In your own view TaCZ drops its crouch when aimed, so
+  ours keeps them canted. Seen from outside, both arms roll too.
+- One rule for any pair: whatever `TwinGuns.brace` counts as a gun in each hand aims, cants, spreads and kicks this way.
+- **The left hand's pistol kicks**: its shots moved neither your view nor the gun. Each gun now jumps in its own hand. Old pistols
+  jump like pistols, not rifles.
+- **Your body's own arms** no longer show in front of you beside the ones holding a gun, standing, crouched or prone.
+- **Arms that spun round** while prone (and in other eased poses): `PoseBlend` straightens out limbs another mod leaves turned half
+  way round on two axes before it works from them.
+- **From outside, both pistols show**: TaCZ draws nothing for a gun in a left hand, so the second pistol was never seen, on players
+  or anyone else (`TaczTwinLeftGunMixin`).
+- **One pistol is held in one hand on players too**: TaCZ's rifle animation was posing players whatever hold a gun asked for, so
+  only villagers and mobs had the one-handed hold (`TaczOneHandAnimMixin`). Each shot jumps the arm that fired.
+- **Each hand works by itself** (Andy, 2026-12-31: "each hand needs to be operable separately to do the new honeycomb fire"): each has
+  its own shot mark (`GunBlast.Shot`), its own reload in the Far stance (two quick shots used to leave one pistol spent), and its own
+  kick and arm. Honeycomb's and Twosome Time's shots now kick the pistol that fired; before, neither moved.
+- **Honeycomb crosses the pistols** in your own view, and from outside the arms cross where they used to spread.
+- **Four pistols** (Andy: "fire the four shots all at different targets with the twosome time like ability, or let them all into
+  one target"): locked on, each shot turns you on a foe that hasn't had one yet; it used to go back and forth between two. Sneak
+  (with one pistol, hold aim) to put them all into the one you're locked onto. With one in each hand, each hand draws its own next
+  one, so the other can fire meanwhile. Anyone can, Arsenal or not.
+- **Gun smoke is our own volumetric smoke** (Andy: "can we use our volumetric smoke instead of vanilla particles?"): it rises, spreads,
+  drifts on the wind, pools under a ceiling and parts as you walk through it (`SmokeField.powder`). Every old gun, by its powder: a
+  flintlock leaves a wisp, a musketoon a bank. Enough of it hides you from mobs, as any smoke does. The flame, flash and sparks are
+  as they were. Far fewer particles a shot: a musket's went from 54 smoke particles, and more every tick after, to 5.
+- **Honeycomb Fire can be reached**: it wanted five hits no more than 0.7 seconds apart, but a flintlock fires once a second in each
+  hand. It's now five hits on one foe within 3.5 seconds, which two hands can do and one can't.
+- **Lying down with a gun, the arms point it where you look**, seen from outside (Andy: "when prone, the arms should face front in
+  third person too"): past your head on the belly, over your feet on the back, both hands on a long gun, and a shot jumps the arm
+  (`CrawlPose.aimGuns`). They used to rest under your face, as empty hands do.
+- **Lying on your belly, you're propped up with your head raised** (Andy: "keeping the user's head elevated so they can look at and
+  see their target"): the chest lifts at the hips, up on the elbows, the face goes where you look, and the body rests on the ground
+  where it floated a little over it (`CrawlPose.prop`).
+- **A long gun lying down is held in both hands**, the body turned a little side on to reach (Andy: "a more bladed stance so both hands
+  can touch the weapon"): the arms bend to the grip and the barrel, and the gun goes where you look (`LongGunHold`,
+  `LongGunItemInHandLayerMixin`). The standing hold is as it was.
+- **On your back your own view shows your body's own arms and guns**, the size everyone else sees them (Andy: "the flintlocks are drawn
+  much smaller above the torso. They should be consistent with the third person player model"; `armory/GunOnBack`). Aiming a single
+  gun or reloading still shows the close-up.
+- **Arms that swam about while prone**: another mod starts the arms from other angles on some frames than on others, and the
+  springs settled between the two, or chased a whole turn. Lying down, the head and arms are now sprung to where they should be,
+  wherever they started (`PoseBlend.Track.hold`).
+- **On your back, your chest starts right under your chin** in your own view (Andy: "your head looks detached from the torso"). The
+  drawn body lay a third of a block too far ahead, and its top was cut off as it is standing up. The view is also at the head's own
+  height now, a tenth of a block lower.
+- **F + left click with a weapon in each hand is a special cut, not the grab** (Andy: "f + left click shouldnt grab with two weapons, as
+  both hands are occupied, it should do some kind of special attack"): both blades cross on the foe ahead as you go right past them, and
+  you come out behind (`fight/PairBlow`). Each blade does 1.4 times its usual stroke, for one feather; with nobody ahead it's a
+  short step in. It can be guarded and parried; F + right click's kick still knocks a guard aside. After a parry the click is still the
+  riposte.
+  - **Two pistols** go off together with F + left click.
+  - A fist weapon on each hand still grabs (the hands are free inside them), and so does one weapon alone. The Arsenal's F is its own.
+- **The support hand shows on a long gun in your own view** (Andy: "the support hand was not visible when holding the musket and standing
+  in first person"): its arm ran straight back from the barrel, right behind the stock. It now comes in from the lower left. Every
+  two-handed old gun, standing, aiming and through the reload (`LEFT_ARM_HIP` in `tools/gen_tacz_flintlocks.py`).
+- **Reloading shows from outside**: our one-handed hold stopped TaCZ's reload animation as it began, so a pistol was loaded standing still.
+  TaCZ's lasts 2.4 seconds; our longer ones now play it again until they're done.
+- **Two pistols are loaded by hand, one at a time** (Andy: "the other hand should sheathe the weapon, and then be used on the ramrod and
+  frizzen, same for the other pistol, so reloads take longer, but you have a lot of firepower"; "the right hand reloads the left weapon,
+  and the left reloads the right as now"): R puts the left one in the belt, and that hand cocks, primes, shuts the frizzen and rams the
+  right one. Then the right one goes in the belt and the right hand loads the left one the same way. 3.4 seconds each, where one pistol
+  alone takes 2.45 (`reload_twin`, `TaczReloadPace.TWIN`). The ramrod used to move with no hand on it, and the second pistol sat still
+  while it loaded. From outside it's the same, the spare one at the belt. Each pistol ends in the hand it began in. Two modern pistols
+  are sheathed and slowed too.
+  - TaCZ only loads the main hand, so the two do trade places for it, and are drawn mirrored meanwhile, for everybody (`TwinGuns.traded`).
+  - A flintlock in one hand no longer loads itself while the other is loaded. A Void Flintlock still does, by its power.
+  - A pistol is held further out to be loaded, so the hand at work doesn't hide it.
+- **Lying down, a long gun is passed back hand over hand to be loaded** (Andy: "hand over hand passed so you can reach the ramrod, tip it
+  over and reload all while prone. taking the most time, so you should probably stand to reload"): primed, pulled back along your side
+  in three grips, clear of your legs, tipped over with the ramrod on top, charged, rammed, righted and passed out again (`reload_prone`). It takes 2.4 times
+  as long as standing: a musket 7.6 seconds, an arquebus 9.5, a handgonne 14.3, a musketoon 16.7. Seen from outside too
+  (`LongGunHold`). Getting up half way through doesn't hurry it.
+
+## 0.42.12 (2027-01-01): four far-world rocks in fewer colours (#4636)
+
+- **Cinder rock, Maw rock, Rustfall rock and the top of the Field Anvil** are drawn in 24 shades each instead of 42 to 72, nearer how vanilla's
+  stones are made. The patterns are the same and the change is hard to see (no shade moved by more than 10 in 255).
+- Only the pictures changed (`textures/block/farworld`). Compared outside the game; not played.
+
+## 0.42.13 (2027-01-01): see your own moves from outside - in first person, a showy move is watched from beside you for a moment (#4612)
+
+- **The move camera** (Andy, 2026-12-31: "I like the freecam shots ... that should happen during gameplay for certain moves so players can
+  see their animations if they play in first person. and it can be toggled off if they always want the FPP"): in first person, these
+  moves are seen from beside you, and your own eyes are back as they end (`client/MoveCamera`, `combat/MoveView`).
+  - Arsenal: Million Stab, Dance Macabre, Real Impact, Fireworks, Gun Stinger, Honeycomb, Rain Storm, Mustang's vault.
+  - Darktide: Wheel Kick, Starfall, Earth Shatter, Deep Stinger.
+  - Anyone: the two-weapon blow (F + left click with a blade in each hand).
+  - Another move is added with one line in `MoveView.MOVES`.
+- **The switch**: Settings, Camera and motion, "See my moves". Films on None and Reduced motion leave it out as well.
+- It stands about 3.6 blocks to your right, or your left with no room there, and not at all in a tight place. Aim and keys are as they
+  were, and it never goes behind the way you faced. A blow taken, Backspace (Skip Film) or changing your view ends it at once. At least
+  1.5 seconds pass between two.
+- Cost: one small packet a move, only to whoever threw it, and a few short ray casts a frame while it's on.
+
+## 0.42.14 (2027-01-01): web foes to the ground (#4608)
+
+- **Webbed to the ground** (`WebDown`): a plain Web Shot (a tap is enough), a web bomb or a cocoon that lands on a foe already lying there straps it to the floor: downed, tripped or ragdolled. It can't get up, crawl or fight back for about 24 seconds, and it forgets who it was after.
+- A blade cuts it out a layer a hit, and fire burns it out. A Yank, a lead pulled tight or a throw tears it loose, with a shred of web on it for a second.
+- A web shot that straps a downed foe doesn't wound it, so webbing one down never finishes it. A full charge straps a foe lying there instead of throwing it.
+- The webbed fists' third blow does this too, and both roads still have their cocoon: the dark one tightens, the light one takes them alive.
+- Never players, bosses, pets, friends, or anything too big for a web to haul. Emberborn burn the web off. Concussive and taser webs don't strap.
+- Everyone sees three straps of web over the body, stuck to the floor either side; the symbiote's are black.
+- Built, with game tests; not played.

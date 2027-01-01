@@ -1,5 +1,6 @@
 package com.jaymospowers.power.web;
 
+import com.jaymospowers.core.wounds.Downed;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -10,6 +11,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -169,9 +171,16 @@ public class WebBall extends ThrowableItemProjectile {
 		}
 		if (this.pellet) {
 			// a pellet stings what it hits, and stacks web on it: enough hits in a row and it's webbed up
-			if (direct != null && direct != this.getOwner()) {
-				direct.hurtServer(level, this.damageSources().thrown(this, this.getOwner()), dark ? DARK_PELLET_DAMAGE : PELLET_DAMAGE);
-				if (direct instanceof LivingEntity living && this.getOwner() != null) {
+			float before = direct instanceof LivingEntity body ? WebStrength.modifyDamage(body, 1.0F) : 1.0F;
+			boolean stuck = direct instanceof LivingEntity lying && direct != this.getOwner() && WebDown.stick(level, lying, this.getOwner(), dark);
+			// (strapping the downed to the ground is no blow: it takes them out of the fight, it doesn't finish them)
+			if (direct != null && direct != this.getOwner() && !(stuck && Downed.isDowned(direct))) {
+				direct.hurtServer(level, this.damageSources().thrown(this, this.getOwner()), (dark ? DARK_PELLET_DAMAGE : PELLET_DAMAGE) * asBefore(direct, before));
+				if (stuck && direct instanceof Mob mob) {
+					// (the sting reminds it who it was after)
+					WebShotAim.lose(mob);
+				}
+				if (direct instanceof LivingEntity living && this.getOwner() != null && !stuck) {
 					WebStrength.shotHit(level, this.getOwner(), living);
 					// the feet or the face: rooted, or blinded
 					WebShotAim.land(level, living, this.damageSources().thrown(this, this.getOwner()), WebShotAim.meets(living, this.position(), this.getDeltaMovement()),
@@ -194,11 +203,20 @@ public class WebBall extends ThrowableItemProjectile {
 			}
 			double strength = living == direct ? 1.0 : 1.0 - distance / radius;
 			float hurt = living == direct ? damage : (float)(damage * 0.5 * strength);
-			if (hurt >= 0.5F) {
-				living.hurtServer(level, this.damageSources().thrown(this, owner), hurt);
+			float before = WebStrength.modifyDamage(living, 1.0F);
+			boolean stuck = WebDown.stick(level, living, owner, dark);
+			if (hurt >= 0.5F && !(stuck && Downed.isDowned(living))) {
+				living.hurtServer(level, this.damageSources().thrown(this, owner), hurt * asBefore(living, before));
 			}
 			int ticks = (int)(slowTicks * strength);
 			com.jaymospowers.core.trials.PowerTrials.count(living != owner ? owner : null, "web.shot", 1);
+			if (stuck) {
+				// lying there: strapped to the ground
+				if (living instanceof Mob mob) {
+					WebShotAim.lose(mob);
+				}
+				continue;
+			}
 			if (living == direct) {
 				WebShotAim.land(level, living, this.damageSources().thrown(this, owner), WebShotAim.meets(living, this.position(), this.getDeltaMovement()),
 					this.charge, dark);
@@ -228,6 +246,11 @@ public class WebBall extends ThrowableItemProjectile {
 		level.sendParticles(ParticleTypes.CLOUD, this.getX(), this.getY(), this.getZ(), (int)(4 + 12 * this.charge), radius * 0.3, 0.2, radius * 0.3, 0.05);
 		level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.SPLASH_POTION_BREAK, SoundSource.PLAYERS, 0.6F + 0.6F * this.charge, 0.8F);
 		level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.COBWEB_PLACE, SoundSource.PLAYERS, 1.0F, 0.7F);
+	}
+
+	/** The web a shot has just put on {@code body} doesn't make that same shot hurt it more: {@code before} is what it took of a blow until then. */
+	private static float asBefore(Entity body, float before) {
+		return body instanceof LivingEntity living ? before / WebStrength.modifyDamage(living, 1.0F) : 1.0F;
 	}
 
 	private ParticleOptions particle() {

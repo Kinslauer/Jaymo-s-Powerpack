@@ -59,6 +59,11 @@ public class ThrownBlock extends FallingBlockEntity {
 
 	/** Those it has hit (server): each only once. */
 	private final IntSet hit = new IntOpenHashSet();
+	/** One lifted and thrown by hand ({@link #lifted}): who by, how hard it strikes, and the ticks left of its lift (-1: let go). */
+	private @org.jspecify.annotations.Nullable LivingEntity thrower;
+	private float weight;
+	private int lift = -1;
+
 	public ThrownBlock(EntityType<? extends ThrownBlock> type, Level level) {
 		super(type, level);
 	}
@@ -120,8 +125,51 @@ public class ThrownBlock extends FallingBlockEntity {
 		return block;
 	}
 
+	/**
+	 * A block torn out of the ground at {@code pos} by {@code by}, who lifts it over their head in {@code ticks} and holds it
+	 * there till {@link #hurl}. It strikes for {@code weight}, as their blow, and passes them by.
+	 */
+	public static @org.jspecify.annotations.Nullable ThrownBlock lifted(ServerLevel level, BlockPos pos, BlockState state, LivingEntity by, float weight, int ticks) {
+		ThrownBlock block = launch(level, pos, state, Vec3.ZERO, false);
+		if (block != null) {
+			block.thrower = by;
+			block.weight = weight;
+			block.lift = Math.max(1, ticks);
+			block.setNoGravity(true);
+		}
+		return block;
+	}
+
+	/** Let go at {@code velocity} (blocks a tick). */
+	public void hurl(Vec3 velocity) {
+		this.lift = -1;
+		this.setNoGravity(false);
+		this.setDeltaMovement(velocity);
+		this.syncVelocity = true;
+		this.needsSync = true;
+	}
+
+	/** In its lifter's hands: up over their head, and there till they let go; it drops if they can't hold it any more. */
+	private void inHand() {
+		if (this.thrower == null || !this.thrower.isAlive() || this.thrower.isRemoved() || this.thrower.level() != this.level()) {
+			this.hurl(Vec3.ZERO);
+			return;
+		}
+		Vec3 over = this.thrower.position().add(0.0, this.thrower.getBbHeight() + 0.1, 0.0);
+		Vec3 step = over.subtract(this.position()).scale(1.0 / Math.max(1, this.lift));
+		this.lift = Math.max(1, this.lift - 1);
+		this.setDeltaMovement(step);
+		this.setPos(this.position().add(step));
+		this.syncVelocity = true;
+		this.needsSync = true;
+	}
+
 	@Override
 	public void tick() {
+		if (this.lift > 0 && !this.level().isClientSide()) {
+			this.inHand();
+			return;
+		}
 		Vec3 before = this.getDeltaMovement();
 		boolean flying = !this.isRemoved();
 		super.tick();
@@ -142,8 +190,13 @@ public class ThrownBlock extends FallingBlockEntity {
 
 	/** Hurts whoever it flies into this tick, once each, by how far it has fallen and how fast it goes. */
 	private void hitWhoItMeets(ServerLevel level, Vec3 v) {
-		for (Entity e : level.getEntities(this, this.getBoundingBox().expandTowards(v).inflate(0.2), e -> e instanceof LivingEntity && e.isAlive())) {
+		for (Entity e : level.getEntities(this, this.getBoundingBox().expandTowards(v).inflate(0.2), e -> e instanceof LivingEntity && e.isAlive() && e != this.thrower
+			&& !(this.thrower instanceof com.jaymoskingdoms.monsters.Ogre && e instanceof com.jaymoskingdoms.monsters.Ogre))) {
 			if (!this.hit.add(e.getId())) {
+				continue;
+			}
+			if (this.thrower != null) {
+				e.hurtServer(level, level.damageSources().mobProjectile(this, this.thrower), this.weight);
 				continue;
 			}
 			float damage = (float) Mth.clamp(this.fallDistance * 2.0 + v.length() * 3.0, 2.0, HIT_MOST);
@@ -175,6 +228,8 @@ public class ThrownBlock extends FallingBlockEntity {
 	@Override
 	protected void readAdditionalSaveData(ValueInput input) {
 		super.readAdditionalSaveData(input);
+		// (one saved in someone's hands falls)
+		this.setNoGravity(false);
 		if (this.level() instanceof ServerLevel) {
 			LIVE.add(this);
 		}

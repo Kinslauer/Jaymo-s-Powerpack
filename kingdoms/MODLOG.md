@@ -33127,3 +33127,53 @@ them but the server.
 - Those fighting the same foe step into a row facing it, wait up to three seconds for each other to load, take aim with the usual warning glint and fire together. They load standing in the row and only run for cover when shot at. The match smokes while there's a foe, and every shot leaves smoke hanging.
 - As with every matchlock, rain puts it out.
 - `MatchlockLine` (new), `EarlyGuns.issue` and `handOut`, `ClanPatrols`, `BlossomClans.levy`, `GuardKit.armour`. Not played: how the row forms on rough ground and how the smoke looks are unseen.
+
+## 0.28.42 (2027-01-01): Zephyrus wears Saint's Sylvestria, and hatchlings of their own (#4634)
+
+- **Zephyrus** is drawn with Leon Saint's Sylvestria, the feathered forest dragon new in Saint's Dragons 1.0.0, at Zephyrus's
+  own length. It stands leaning on its wings, keeps them shut but to roar, warn somebody off, sweep or stretch, lies on the
+  swamp with them spread like lily pads, and crouches for you to climb its wing. Saint painted two hides for it (with their own
+  horns); the other two are those in russet and in teal. It has Saint's steps, wingbeats, hurt and death sounds.
+- Zephyrus's body is taller (2.1 blocks), and its seats, its mouth, how deep it floats, the wings you can hit and the line its
+  bite comes along fit the new shape. It can still haul itself out onto a bank.
+- **Zephyrus's and Ignivorus's hatchlings** are Saint's own little ones instead of small grown dragons, until they grow up.
+- Aetherion's, Notus's and Boreas's bite and sweep lines (what you guard against) are read off their models again.
+- Our old Zephyrus model is gone; a Valor's ragged wings still wear its hides.
+- New: `SaintsArt.SYLVESTRIA`, `SaintsArt.Young`, `WindDragon.sitSink`; `tools/import_saints_art.py` takes hatchlings.
+- Built, and looked at outside the game; not played.
+
+## 0.28.43 (2027-01-01): the handgonne and arquebus kick (#4611)
+
+- **Recoil**: firing a handgonne or an arquebus throws your view up, as it was always meant to. The server turned your aim but never
+  told your screen, so nothing moved (`EarlyGuns.kickUp`). The handgonne's comes when its match takes, with the shot.
+
+## 0.28.44 (2027-01-01): the dead at the ford rise on the far bank, however wide the river (#4632)
+
+- **On a wide river they now come.** They rose 10 to 36 blocks past the near bank and only on dry ground, so at a river wider
+  than that few or none did. The first two nights were then held by waiting for dawn, and the third never ended.
+- Now the far bank is looked for first (up to 72 blocks over), and they rise that much further on. The shade at the back too.
+- At a narrow ford nothing changes.
+- `SecondDefence.farBank`; game test `SecondDefenceTests`.
+
+## 0.28.45 (2027-01-01): the Ogre King's blows are seen coming (#4631)
+
+- **His fist winds up**: a growl, then the arm goes up and comes down, a little over half a second in
+  all. It used to hurt the moment he was in reach. It strikes only who is still before him when it lands, so it can be
+  blocked, parried or stepped away from.
+- **His boulder is a boulder**: he roars under a red star, tears a whole block out of the ground, lifts it over his head and hurls it, a
+  second from roar to throw. It is a real block that tumbles and lies where it lands (it was a snowball-sized item thrown with
+  no warning). Same damage as before, and it spares other ogres.
+- Kept from finishing (stunned, or stopped for his turn), he loses the move and the boulder drops.
+- Only the king: other ogres fight as before.
+- `Ogre` (kingStep, tearBoulder), `ThrownBlock.lifted` and `hurl`, `OgreHolds`; game tests `OgreKingTests`.
+
+## 0.28.46 (2027-01-01): the ford below the Keep is walked dry, and no longer dams its river (#4630)
+
+- **The crossing stands clear of the water** (Andy: "the bridge had a bug with water over it"). It was a bed of gravel from
+  bank to bank, one block under the surface. Water flows in this pack, so that bed was a dam: the river drained away on one
+  side and ran over the top. Now it is old stones level with the water, three wide, on piers four blocks apart, with the
+  river running through under them.
+- **It reaches the far bank**: ground standing clear in midstream no longer ends it, and no gravel falls out of it.
+- **Keeps already built are mended** once, the next time someone comes near: the old bed is dug out between the piers and
+  the stones laid. Anything else built there stays.
+- `Ford.crossing`; game tests `FordTests`.

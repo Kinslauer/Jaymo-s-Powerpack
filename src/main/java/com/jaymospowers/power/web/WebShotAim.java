@@ -159,7 +159,7 @@ public final class WebShotAim {
 		return until != null && clock < until;
 	}
 
-	private static void lose(Mob mob) {
+	static void lose(Mob mob) {
 		if (mob.getTarget() != null) {
 			mob.setTarget(null);
 		}
@@ -252,7 +252,7 @@ public final class WebShotAim {
 		}
 		if (t > 4 && target.onGround()) {
 			// no wall in reach: webbed where it comes down
-			WebStrength.cocoon(level, target, GROUND_TICKS, thrown.dark());
+			WebStrength.cocoon(level, target, GROUND_TICKS, by, thrown.dark());
 			return true;
 		}
 		if (t % 2 == 0) {

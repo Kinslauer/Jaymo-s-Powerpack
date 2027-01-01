@@ -78,6 +78,25 @@ public class Ogre extends LegendMonster {
 	private final int kind;
 	private int smashCooldown = SMASH_TICKS, windup, wallBlow;
 
+	/** The Ogre King's fist: how long from its tell till it lands, and how long before that the arm goes up (ticks). */
+	static final int FIST_WINDUP = 12, FIST_ARM = 8;
+	/** How far (blocks) past where he would begin a blow his fist still lands, and how far ahead of him (cosine). */
+	static final double FIST_SLACK = 0.5, FIST_AHEAD = 0.35;
+	/** His boulder: when it comes out of the ground, when both arms go up with it, and when he lets it go (ticks from his roar). */
+	static final int TEAR_AT = 10, LIFT_AT = 12, HURL_AT = 20;
+	/** His boulder's speed (blocks a tick). */
+	static final double HURL_SPEED = 1.3;
+	/** A move he was kept from (stunned, held in a turn) for longer than this (ticks) is lost. */
+	private static final int MOVE_LOST = 3;
+
+	/** Ticks left of his fist's wind-up, and ticks into his boulder; 0 when he is in neither. */
+	int fist, boulder;
+	private int lastStep;
+	private boolean landing;
+	private @org.jspecify.annotations.Nullable LivingEntity fistAt;
+	private net.minecraft.core.@org.jspecify.annotations.Nullable BlockPos tearing;
+	private com.jaymoskingdoms.fight.blasts.@org.jspecify.annotations.Nullable ThrownBlock held;
+
 	public Ogre(EntityType<? extends Ogre> type, Level level, int kind) {
 		super(type, level);
 		this.kind = kind;
@@ -247,6 +266,9 @@ public class Ogre extends LegendMonster {
 				this.entityData.set(GUARD, up);
 			}
 		}
+		if (this.kingStep(level)) {
+			return;
+		}
 		if (this.windup > 0) {
 			if (--this.windup == 0) {
 				this.smash(level);
@@ -297,8 +319,124 @@ public class Ogre extends LegendMonster {
 		}
 	}
 
+	/** Whether he is in the middle of a blow or a throw. */
+	private boolean busy() {
+		return this.windup > 0 || this.fist > 0 || this.boulder > 0;
+	}
+
+	/**
+	 * The Ogre King tears {@code from} out of the ground, lifts it over his head and hurls it at his target. False if he is
+	 * in the middle of something else.
+	 */
+	public boolean tearBoulder(net.minecraft.core.BlockPos from) {
+		LivingEntity target = this.getTarget();
+		if (this.busy() || target == null || !(this.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		this.tearing = from.immutable();
+		this.boulder = 1;
+		this.lastStep = this.tickCount;
+		this.swingArm(BOTH);
+		this.playSound(SoundEvents.RAVAGER_ROAR, 1.8F, 0.6F);
+		com.jaymoskingdoms.PowersCompat.tellGlint(level, this.getEyePosition().add(0.0, 0.6, 0.0), true, HURL_AT, this);
+		return true;
+	}
+
+	/** The Ogre King's fist and boulder as they run. True while either does: he stands and does nothing else. */
+	private boolean kingStep(ServerLevel level) {
+		if (this.fist == 0 && this.boulder == 0) {
+			return false;
+		}
+		LivingEntity target = this.boulder > 0 ? this.getTarget() : this.fistAt;
+		if (this.tickCount - this.lastStep > MOVE_LOST || target == null || !target.isAlive() || target.level() != level) {
+			this.letGo();
+			return false;
+		}
+		this.lastStep = this.tickCount;
+		this.getNavigation().stop();
+		this.getLookControl().setLookAt(target, 30.0F, 30.0F);
+		if (this.boulder > 0) {
+			this.boulderStep(level, target);
+			return true;
+		}
+		this.fist--;
+		if (this.fist == FIST_ARM) {
+			this.swingArm(this.nextArm());
+			this.playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.3F, 0.5F);
+		} else if (this.fist == 0) {
+			this.fistAt = null;
+			Vec3 to = target.position().subtract(this.position()).multiply(1.0, 0.0, 1.0);
+			boolean ahead = to.lengthSqr() < 0.25 || to.normalize().dot(Vec3.directionFromRotation(0.0F, this.yBodyRot)) >= FIST_AHEAD;
+			if (ahead && (this.isWithinMeleeAttackRange(target) || this.getBoundingBox().inflate(FIST_SLACK).intersects(target.getBoundingBox()))) {
+				this.landing = true;
+				try {
+					this.doHurtTarget(level, target);
+				} finally {
+					this.landing = false;
+				}
+			}
+		}
+		return true;
+	}
+
+	private void boulderStep(ServerLevel level, LivingEntity target) {
+		int at = this.boulder++;
+		if (at == TEAR_AT && this.tearing != null) {
+			net.minecraft.world.level.block.state.BlockState ground = level.getBlockState(this.tearing);
+			if (ground.isAir()) {
+				this.letGo();
+				return;
+			}
+			level.destroyBlock(this.tearing, false, this);
+			this.held = com.jaymoskingdoms.fight.blasts.ThrownBlock.lifted(level, this.tearing, ground, this, com.jaymoskingdoms.OgreHolds.BOULDER_DAMAGE, HURL_AT - TEAR_AT - 2);
+			this.playSound(SoundEvents.STONE_BREAK, 1.5F, 0.5F);
+			com.jaymoskingdoms.PowersCompat.shakeAround(level, Vec3.atCenterOf(this.tearing), SMASH_SHAKE_RANGE, SMASH_SHAKE);
+		} else if (at == LIFT_AT) {
+			this.swingArm(BOTH);
+		} else if (at >= HURL_AT) {
+			if (this.held != null) {
+				Vec3 to = target.getEyePosition().subtract(this.held.position());
+				this.held.hurl(new Vec3(to.x, to.y + to.horizontalDistance() * 0.15, to.z).normalize().scale(HURL_SPEED));
+				this.playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.6F, 0.5F);
+			}
+			this.held = null;
+			this.letGo();
+		}
+	}
+
+	/** The move he was in ends; a boulder still over his head falls. */
+	private void letGo() {
+		if (this.held != null) {
+			this.held.hurl(Vec3.ZERO);
+			this.held = null;
+		}
+		this.fist = 0;
+		this.boulder = 0;
+		this.fistAt = null;
+		this.tearing = null;
+	}
+
+	@Override
+	protected void swingArm(int arm) {
+		// (the king's arm went up with his tell: its landing doesn't begin it again)
+		if (!this.landing) {
+			super.swingArm(arm);
+		}
+	}
+
 	@Override
 	public boolean doHurtTarget(ServerLevel level, Entity target) {
+		if (!this.landing && target instanceof LivingEntity foe && com.jaymoskingdoms.OgreHolds.king(this)) {
+			// the king's fist is seen coming: it lands at the end of its wind-up, on whoever is still before him
+			if (!this.busy()) {
+				this.fist = FIST_WINDUP;
+				this.fistAt = foe;
+				this.lastStep = this.tickCount;
+				// (a plain blow is only heard, in his own voice; a red star is for the heavy ones, as his boulder)
+				this.playSound(SoundEvents.RAVAGER_AMBIENT, 1.8F, 0.6F);
+			}
+			return false;
+		}
 		boolean hit = super.doHurtTarget(level, target);
 		if (hit && this.kind == FIRE) {
 			target.igniteForSeconds(FIRE_SECONDS);

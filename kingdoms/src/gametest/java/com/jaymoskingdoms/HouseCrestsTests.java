@@ -137,6 +137,8 @@ public final class HouseCrestsTests {
 	private static Faction put(final MinecraftServer server, final String name, final BlockPos bell) {
 		final Faction village = Faction.create(nextId++, FactionType.VILLAGE, name, DyeColor.RED, bell, List.of());
 		Factions.put(server, village);
+		// (no haven: one is drawn by where it stands, and the plot is somewhere else every run; a haven flies its blood's arms, not a crest)
+		Havens.make(Factions.level(server), village, "");
 		return village;
 	}
 }

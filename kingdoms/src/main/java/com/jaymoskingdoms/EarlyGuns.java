@@ -27,6 +27,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.network.protocol.game.ClientboundPlayerRotationPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -583,11 +584,19 @@ public final class EarlyGuns {
 	/** Out of {@code player}'s TaCZ early gun: the ball, the report and blast, the kick up and the shove back. */
 	private static void taczShot(ServerLevel level, ServerPlayer player, ItemStack gun, Rung rung) {
 		fire(level, player, gun, rung, player.getLookAngle(), rung.damage, 1.0F);
-		player.setXRot(player.getXRot() - rung.kick);
+		kickUp(player, rung);
 		Vec3 back = player.getLookAngle().scale(-rung.recoil);
 		player.push(back.x, 0.05, back.z);
 		player.syncVelocity = true;
 		player.awardStat(Stats.ITEM_USED.get(gun.getItem()));
+	}
+
+	/** Throws {@code player}'s aim up by {@link Rung#kick}: their own view is theirs, so it has to be told as well as the server's. */
+	private static void kickUp(Player player, Rung rung) {
+		player.setXRot(player.getXRot() - rung.kick);
+		if (player instanceof ServerPlayer shooter) {
+			shooter.connection.send(new ClientboundPlayerRotationPacket(0.0F, true, -rung.kick, true));
+		}
 	}
 
 	// ---- the ladder at Jaymo's Tinkering's Smithing Anvil (reached by reflection: Kingdoms runs without Powers) -------------
@@ -715,7 +724,7 @@ public final class EarlyGuns {
 			if (level instanceof ServerLevel server) {
 				gun.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY);
 				fire(server, player, gun, this.rung, player.getLookAngle(), this.rung.damage, 1.0F);
-				player.setXRot(player.getXRot() - this.rung.kick);
+				kickUp(player, this.rung);
 				Vec3 back = player.getLookAngle().scale(-this.rung.recoil);
 				player.push(back.x, 0.05, back.z);
 				player.syncVelocity = true;

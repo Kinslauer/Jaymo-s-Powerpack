@@ -259,7 +259,9 @@ public final class WebSuitGrowth {
 			return null;
 		}
 		// (0.13.23) or its mask taken off from the menu (WebSymbiote.UNMASKED): the face shows till it's put back
-		boolean bare = com.jaymospowers.power.web.WebSymbioteBond.faceBare(player) || WebSymbiote.unmasked(player);
+		boolean bare = com.jaymospowers.power.web.WebSymbioteBond.faceBare(player) || WebSymbiote.unmasked(player)
+			// (the All-Black is worn bare-headed)
+			|| com.jaymospowers.client.power.web.model.SymbioteSuitRenderer.portedEnabled() && com.jaymospowers.power.web.AllBlack.worn(player);
 		Peel peel = FACES.get(id);
 		if (peel == null) {
 			if (!bare) {
@@ -378,6 +380,11 @@ public final class WebSuitGrowth {
 		if (WebSymbioteClient.ownFirstPerson(avatar)) {
 			player.head.visible = false;
 		}
+	}
+
+	/** After every other pose is laid on a model ({@link #applyModel}'s are not the last). */
+	public static void finish(Model<?> model) {
+		WebSlender.settle(model);
 	}
 
 	/**

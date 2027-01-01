@@ -202,6 +202,8 @@ public abstract class WindDragon extends AbstractHorse {
 	public float standAnim, standAnimO;
 	/** Its wings on the ground: 0 folded, 1 flung open (it roars, warns someone off, lands, breathes, or has a stretch). */
 	public float wingsAnim, wingsAnimO;
+	/** Client, kept by its renderer: whether it was last drawn as a hatchling, and whether it's crouching for someone climbing its wing. */
+	public boolean youngSeen, crouchSeen;
 	/** Client: ticks its wings stay flung open yet ({@link #FLARE}), and until its next stretch. */
 	private int flareLeft, roarLeft, stretchIn;
 	/** The entity event for flinging its wings open, and how long they stay so (ticks). */
@@ -511,6 +513,11 @@ public abstract class WindDragon extends AbstractHorse {
 
 	protected double mouthUp(boolean flying) {
 		return flying ? MOUTH_UP_FLYING : MOUTH_UP;
+	}
+
+	/** How far its back goes down as it settles or is knocked down (blocks). */
+	protected double sitSink() {
+		return 0.5;
 	}
 
 	/** How far one wing reaches out from its middle in flight, in blocks; 0: not measured, its width gives it. */
@@ -1982,7 +1989,7 @@ public abstract class WindDragon extends AbstractHorse {
 	@Override
 	protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) {
 		int index = Math.max(this.getPassengers().indexOf(passenger), 0);
-		double sink = flag(SITTING) || grounded() ? 0.5 : 0.0;
+		double sink = flag(SITTING) || grounded() ? sitSink() : 0.0;
 		Vec3 seat = seat(index);
 		return new Vec3(0.0, (seat.y - sink) * scale, seat.z * scale).yRot(-this.getYRot() * Mth.DEG_TO_RAD);
 	}
@@ -2094,6 +2101,11 @@ public abstract class WindDragon extends AbstractHorse {
 	/** Client: whether it's roaring or warning someone off now (not just having a stretch). */
 	public boolean roaring() {
 		return this.roarLeft > 0;
+	}
+
+	/** Client: whether it's having a stretch, its wings open for no one. */
+	public boolean stretching() {
+		return this.flareLeft > 0 && this.roarLeft <= 0;
 	}
 
 	/** How long it has been at that (ticks). */

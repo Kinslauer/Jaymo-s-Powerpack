@@ -29,6 +29,10 @@ public final class ArsenalMovesPose {
 			return;
 		}
 		int fp = ArsenalFarMoves.pose(player);
+		if (fp == ArsenalFarMoves.HONEYCOMB && com.jaymospowers.armory.TwinGuns.brace(player)) {
+			// (a brace is crossed by its own hold, so the pistols stay in the hands: TaczOneHand)
+			fp = ArsenalFarMoves.NONE;
+		}
 		int cp = ArsenalCloseMoves.pose(player);
 		if (fp == ArsenalFarMoves.NONE && cp == ArsenalCloseMoves.POSE_NONE) {
 			state.setData(KEY, null);
@@ -62,8 +66,8 @@ public final class ArsenalMovesPose {
 				float kick = Mth.sin(age * 1.6F) * 0.14F;
 				body.rightArm.xRot = -1.45F + kick;
 				body.leftArm.xRot = -1.45F - kick;
-				body.rightArm.yRot = 0.45F;
-				body.leftArm.yRot = -0.45F;
+				body.rightArm.yRot = -0.45F;
+				body.leftArm.yRot = 0.45F;
 			}
 			case ArsenalFarMoves.FIREWORKS -> {
 				// 360-degree spin burst with arms flung wide
