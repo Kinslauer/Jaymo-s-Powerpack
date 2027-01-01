@@ -47,8 +47,8 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>Worked out once a frame when the model is posed for its layers ({@link #layers}), where the hands' things are placed too, so
  * a weapon drawn off the {@link com.jaymospowers.fight.anim.BodyRig} goes along; and the same change laid on again when the body, and whatever is worn on it,
- * is drawn ({@link #draw}). Poses whose hands or feet have to be at one spot ({@link #PINNED}) are left alone, and so is your own
- * body in first person. Only the drawing: what a guard stops and where a blow lands is the server's own rig.
+ * is drawn ({@link #draw}). Poses whose hands or feet have to be at one spot ({@link #PINNED}) keep them there, only the head eases into those; your own
+ * body in first person is left alone. Only the drawing: what a guard stops and where a blow lands is the server's own rig.
  */
 public final class PoseGuard {
 	/** A frame's change, part by part, and the model it was worked out on. */
@@ -61,8 +61,12 @@ public final class PoseGuard {
 		final Vector3f[] moved = new Vector3f[PoseEase.PARTS];
 		final Quaternionf[] turned = new Quaternionf[PoseEase.PARTS];
 		float @Nullable [][] bends;
+		/** How far the elbows are folded to hold a long weapon in both hands, the right and the left (radians). */
+		final float[] fold = new float[2];
 		/** Where the hands hold things, the right and the left (the model's space, blocks). */
 		final Matrix4f[] hands = new Matrix4f[2];
+		/** From the game's own place for a hand to where a folded arm has it, or null. */
+		final @Nullable Matrix4f[] folded = new Matrix4f[2];
 
 		Laid(Track track, Model<?> body, float left, boolean unfolding) {
 			this.track = track;
@@ -75,6 +79,7 @@ public final class PoseGuard {
 	/** One body: its pose, and how each hand held what it holds. */
 	private static final class Track {
 		final PoseEase.Track ease = new PoseEase.Track();
+		final HeldArms.Track arms = new HeldArms.Track();
 		final StepClear.Track steps = new StepClear.Track();
 		final Grasp[] grasps = {new Grasp(), new Grasp()};
 	}
@@ -113,7 +118,9 @@ public final class PoseGuard {
 		com.jaymospowers.client.power.zfighter.ZFighterHandsPose.KEY};
 
 	// (the render thread's own, used over and over)
-	private static final PoseEase.Parts POSED = new PoseEase.Parts(), NOW = new PoseEase.Parts();
+	private static final PoseEase.Parts POSED = new PoseEase.Parts(), SOLVED = new PoseEase.Parts(), NOW = new PoseEase.Parts();
+
+	private static final float[] BENT = new float[2];
 
 	private PoseGuard() {
 	}
@@ -130,6 +137,13 @@ public final class PoseGuard {
 		return null;
 	}
 
+	/** Of those, the ones where the head is held as well, or the whole body is somebody else's. */
+	private static final RenderStateDataKey<?>[] HEAD_TOO = {CarryPose.HELD_KEY, CarryPose.THROWN_KEY, com.jaymospowers.client.wounds.VictimPose.KEY,
+		com.jaymospowers.client.finisher.FinisherPose.KEY, com.jaymospowers.client.finisher.ScenePose.KEY, com.jaymospowers.client.power.web.WebHeldGrabPose.KEY,
+		com.jaymospowers.client.power.web.WebExecutionPose.KEY, com.jaymospowers.client.power.web.WebRagdoll.KEY};
+	/** Chest armour that is drawn in one piece down the arm (by the mod it's from): an elbow folded inside would come out of it. */
+	private static final java.util.Set<String> STIFF = java.util.Set.of("fantasy_armor", "knightarmorweapons", "immersive_armors");
+
 	private static boolean on(HumanoidRenderState state, RenderStateDataKey<?> key) {
 		Object value = state.getData(key);
 		return value != null && !Boolean.FALSE.equals(value);
@@ -139,12 +153,39 @@ public final class PoseGuard {
 		if (posed != null && posed.pinned || state instanceof AvatarRenderState avatar && GrapplePose.on(avatar) || PoseTakeover.held(state)) {
 			return true;
 		}
-		for (RenderStateDataKey<?> key : PINNED) {
+		return any(state, PINNED);
+	}
+
+	private static boolean any(HumanoidRenderState state, RenderStateDataKey<?>[] keys) {
+		for (RenderStateDataKey<?> key : keys) {
 			if (on(state, key)) {
 				return true;
 			}
 		}
 		return false;
+	}
+
+	/** Whether the elbows of this body can fold, with what it wears. */
+	private static boolean folds(Model<?> model, HumanoidRenderState state) {
+		return model instanceof HumanoidModel<?> && !on(state, com.jaymospowers.client.power.nanite.cloud.CloudRegistry.CUBES)
+			&& (state.chestEquipment.isEmpty() || !STIFF.contains(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(state.chestEquipment.getItem()).getNamespace()));
+	}
+
+	/** Whether a pose that isn't the fight's has this body's arms. A fighter who only sneaks has them in the fight's pose still. */
+	private static boolean otherwise(HumanoidRenderState state) {
+		if (!(state instanceof AvatarRenderState avatar)) {
+			return PoseTakeover.mobPosedOtherwise(state);
+		}
+		CrouchPose.Crouch crouch = state.getData(CrouchPose.KEY);
+		if (crouch == null || crouch.kneel() > 0.0F) {
+			return PoseTakeover.posedOtherwise(avatar);
+		}
+		state.setData(CrouchPose.KEY, null);
+		try {
+			return PoseTakeover.posedOtherwise(avatar);
+		} finally {
+			state.setData(CrouchPose.KEY, crouch);
+		}
 	}
 
 	/** Which poses have this body now, as one number. */
@@ -155,6 +196,8 @@ public final class PoseGuard {
 		}
 		owner = owner * 31L + (state.isPassenger ? 1L : 0L);
 		if (posed != null) {
+			// (the rig leans a sneaking body less, from one frame to the next)
+			owner = owner * 31L + (state.isCrouching ? 1L : 0L);
 			// (a player's own moves ease into each other, SwingAnim; a mob's, each told by its clip, don't)
 			return owner * 1_000_003L + 7L + posed.hold.hashCode() + (posed.rig.second != null ? 1L : 0L) + posed.clip * 31L;
 		}
@@ -200,13 +243,27 @@ public final class PoseGuard {
 		}
 		NOW.set(POSED);
 		boolean pinned = pinned(state, posed);
-		float left = PoseEase.step(track.ease, NOW, owner(state, posed, pinned), pinned, state.ageInTicks);
 		boolean held = posed != null && posed.ready && posed.mainWeapon && !posed.pinned;
 		boolean clear = !pinned && !folded && !state.isBaby
-			&& !(state instanceof AvatarRenderState avatar ? PoseTakeover.posedOtherwise(avatar) : PoseTakeover.mobPosedOtherwise(state));
+			&& !otherwise(state);
 		boolean slim = state instanceof AvatarRenderState avatar && avatar.skin != null && avatar.skin.model() == PlayerModelType.SLIM;
-		HeldArms.lay(POSED, NOW, held ? posed : null, posed, left, clear, box(parts[1], ArmClear.CHEST), box(parts[0], ArmClear.HEAD),
-			box(parts[RIGHT], ArmClear.arm(-1, slim)), box(parts[LEFT], ArmClear.arm(1, slim)));
+		float[] chest = box(parts[1], ArmClear.CHEST), head = box(parts[0], ArmClear.HEAD), right = box(parts[RIGHT], ArmClear.arm(-1, slim)),
+			leftArm = box(parts[LEFT], ArmClear.arm(1, slim));
+		track.arms.fold[0] = track.arms.fold[1] = 0.0F;
+		if (clear) {
+			HeldArms.solve(track.arms, NOW, held ? posed : null, posed, folds(model, state), state.ageInTicks, chest, head, right, leftArm);
+		}
+		SOLVED.set(NOW);
+		float left = PoseEase.step(track.ease, NOW, owner(state, posed, pinned), pinned, pinned && !PoseTakeover.held(state) && !any(state, HEAD_TOO), state.ageInTicks);
+		boolean fists = posed != null && posed.hold == com.jaymospowers.fight.anim.BodyRig.Grip.FISTS;
+		for (int i = 0; i < 2; i++) {
+			// (a boxer's own folds are laid by its pose; KneeBend counts an elbow the other way)
+			float own = track.arms.fold[i] + (fists ? i == 0 ? posed.rig.rightArm.bend : posed.rig.leftArm.bend : 0.0F);
+			BENT[i] = -PoseEase.bent(track.ease, i, -own, left);
+		}
+		if (left > 0.0F) {
+			HeldArms.follow(track.arms, SOLVED, NOW, held ? posed : null, posed, left, BENT, clear, chest, head, right, leftArm);
+		}
 		PoseEase.drawn(track.ease, NOW, state.ageInTicks);
 		StepClear.Near near = clear && !state.isPassenger ? StepClear.near(track.steps, state, poseStack, camera) : null;
 		float passed = state.ageInTicks - track.steps.seen;
@@ -224,10 +281,28 @@ public final class PoseGuard {
 			}
 		}
 		for (int i = 0; i < 2; i++) {
+			laid.fold[i] = track.arms.fold[i];
 			laid.hands[i] = ShieldDraw.inHand(NOW.at[RIGHT + i].x, NOW.at[RIGHT + i].y, NOW.at[RIGHT + i].z, NOW.turn[RIGHT + i], i * 2 - 1, slim);
+			if (!fists && BENT[i] != 0.0F) {
+				// (a hand on a folded arm: the game's own is at the end of a straight one)
+				HeldArms.Hand hand = new HeldArms.Hand(NOW, RIGHT + i, i == 0 ? right : leftArm, BENT[i]), straight = new HeldArms.Hand(NOW, RIGHT + i, i == 0 ? right : leftArm, 0.0F);
+				laid.folded[i] = new Matrix4f(laid.hands[i]).invert();
+				laid.hands[i].translateLocal(-straight.at.x / 16.0F, -straight.at.y / 16.0F, -straight.at.z / 16.0F).rotateLocal(straight.round(hand))
+					.translateLocal(hand.at.x / 16.0F, hand.at.y / 16.0F, hand.at.z / 16.0F);
+				laid.folded[i].mul(laid.hands[i]);
+			}
 		}
 		state.setData(KEY, laid);
 		lay(laid, model, parts);
+	}
+
+	/** Whether {@code model} took the body's pose as it stood after all this (so nothing of it is laid on again). */
+	public static boolean copied(Model<?> model, Object renderState) {
+		if (!(renderState instanceof HumanoidRenderState state) || !(model instanceof HumanoidModel<?> h)) {
+			return false;
+		}
+		Laid laid = state.getData(KEY);
+		return PosedCopy.of(h) || laid != null && model != laid.body && WornPose.kept(state);
 	}
 
 	/** After every pose, as a model (the body, or something worn on it) is drawn. */
@@ -316,7 +391,11 @@ public final class PoseGuard {
 			grasp.hold = new ShieldDraw.Hold();
 		}
 		Matrix4f hold = line == null ? new Matrix4f() : new Matrix4f(laid.hands[i]).invert().mul(line), was = new Matrix4f(hold);
-		return ShieldDraw.turned(grasp.hold, line != null, hold, state.ageInTicks) ? was.invert().mul(hold) : null;
+		boolean turned = ShieldDraw.turned(grasp.hold, line != null, hold, state.ageInTicks);
+		if (line == null && laid.folded[i] != null) {
+			return hold.mulLocal(laid.folded[i]);
+		}
+		return turned ? was.invert().mul(hold) : null;
 	}
 
 	// ---- elbows and knees --------------------------------------------------------------------------------------------------
@@ -337,7 +416,16 @@ public final class PoseGuard {
 					laid.bends[i] = bend;
 				}
 			}
+			for (int i = 0; i < 2; i++) {
+				if (laid.fold[i] != 0.0F) {
+					laid.bends[i][0] -= laid.fold[i];
+					laid.bends[i][1] = com.jaymospowers.fight.anim.BodyRig.ELBOW;
+					laid.bends[i][2] = 0.0F;
+				}
+			}
 			PoseEase.bend(laid.track.ease, laid.bends, laid.left);
+			laid.bends[0][0] -= laid.fold[0];
+			laid.bends[1][0] -= laid.fold[1];
 		}
 		for (int i = 0; i < limbs.length; i++) {
 			KneeBend.more(limbs[i], laid.bends[i][0], laid.bends[i][1], laid.bends[i][2] != 0.0F);

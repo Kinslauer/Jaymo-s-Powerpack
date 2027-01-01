@@ -6,12 +6,21 @@
 - **A lowered shield's handle** no longer sticks in the chest: the shield is carried a little further out.
 - **Every change of pose** of a player or an armed mob (walk to stance, guard to blow, blow to walk, a pillager's crossed arms coming
   undone) is eased over a fifth of a second, the weapon staying in the fists. Poses with a hand at one spot (grabs, finishers, ledges,
-  webs, carrying) are left as they were.
-- **Arms stay out of the chest and the head** in most fighting poses, and go in less deep in the rest (long weapons above all). With a weapon, the arms and the weapon are drawn a little further
-  ahead of the chest (at most 0.28 blocks, the blade still pointing the same way); what it hits is still the server's own sum.
+  webs, carrying) keep it there from the first frame; only a head that nobody holds is eased. Pressing Sneak no longer straightens a
+  fighter's back in one frame.
+- **Arms stay out of the chest and the head** in most fighting poses, and go in less deep in the rest (long weapons above all), while sneaking too. With a weapon, the arms and the weapon are drawn a little further
+  ahead of the chest (at most 0.18 blocks, the blade still pointing the same way); what it hits is still the server's own sum.
+- **Long weapons** (greatsword, hammer, staff, spear, polearm) are held with bent elbows: both hands stay on the shaft, the rear
+  one slides along it out of the belly. Illagers and wearers of Fantasy Armor, Immersive Armors or nanites keep straight arms, which
+  clear the chest less well.
+- **A flinch** no longer pushes an arm into the chest, and what's held or worn flinches along.
+- **Fantasy Armor** takes its wearer's pose (fighting, crawling, downed); it walked on inside it. Nanite suits keep to the corrected arms too.
+- **Gauntlets, web shooters, the web shield and the xenoform band** go along with a bent elbow.
 - **Mobs with a shield** now hold it up in their guard, in the same stance as a player.
 - **Legs stay out of a stair or block** beside the body: a wide stance's foot is drawn in under its hip.
 - Only the drawing changed: `Shields`, `Guard` and `BodyRig` are as they were.
-- `PoseGuard`, `PoseEase`, `ArmClear`, `HeldArms`, `StepClear`, `TurnedBox`, `MobSwingPose`, `ShieldDraw`, `SwingPose`, `SwingItemInHandLayerMixin`, `ItemLayerAccessor`.
+- `PoseGuard`, `PoseEase`, `ArmClear`, `HeldArms`, `TwoHands`, `StepClear`, `TurnedBox`, `MobSwingPose`, `ShieldDraw`, `SwingPose`, `SwingItemInHandLayerMixin`, `ItemLayerAccessor`,
+  `HitReactionsClient`, `HitPoseModelFeatureRendererMixin`, `PoseLayersLivingEntityRendererMixin`, `ModelPoses`, `GeoArmorPoseMixin`, `NanoLook`, `LimbBends`.
 - The blade and the handle are measured against the game's own shield shape only; other shields just get the smooth turn.
-- Compiled and checked by numbers on filmed poses; not built as a mod, and not played.
+- Compiled and checked by numbers on the clips and filmed poses; not built as a mod, and not played. Worn models (Fantasy Armor, nanites,
+  wrist gear) were only read and compiled. Immersive Armors' capes and elytra still hang straight behind a turned body.

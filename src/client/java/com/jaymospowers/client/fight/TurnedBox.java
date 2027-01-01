@@ -56,6 +56,16 @@ final class TurnedBox {
 		a[8] = 1.0F - 2.0F * (x * x + y * y);
 	}
 
+	/** How far a point is outside (pixels), or, less than nothing, how deep it's in. */
+	float from(float px, float py, float pz) {
+		float dx = px - this.x, dy = py - this.y, dz = pz - this.z;
+		float[] a = this.axes;
+		float u = Math.abs(dx * a[0] + dy * a[1] + dz * a[2]) - this.wide, v = Math.abs(dx * a[3] + dy * a[4] + dz * a[5]) - this.high,
+			w = Math.abs(dx * a[6] + dy * a[7] + dz * a[8]) - this.deep;
+		float ou = Math.max(u, 0.0F), ov = Math.max(v, 0.0F), ow = Math.max(w, 0.0F);
+		return (float) Math.sqrt(ou * ou + ov * ov + ow * ow) + Math.min(0.0F, Math.max(u, Math.max(v, w)));
+	}
+
 	/** How deep the two are in each other (pixels), 0 when they don't meet: the least overlap seen along any side or pair of edges. */
 	static float into(TurnedBox a, TurnedBox b) {
 		float[] p = a.axes, q = b.axes;

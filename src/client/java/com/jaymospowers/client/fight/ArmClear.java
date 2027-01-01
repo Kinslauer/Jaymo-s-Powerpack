@@ -16,9 +16,9 @@ final class ArmClear {
 	static final float GRAZE = 0.35F;
 	/** The furthest an arm is swung, and how finely that's looked for (radians). */
 	private static final float MOST = 70.0F * Mth.DEG_TO_RAD, LOOK = 5.0F * Mth.DEG_TO_RAD;
-	/** The furthest a weapon is brought ahead, how much of that the shoulders go along with, and how finely it's looked for (pixels). */
+	/** The furthest a bare fist is brought ahead, how much of that the shoulders go along with, which is as far as a weapon goes, and how finely it's looked for (pixels). */
 	static final float AHEAD = 4.5F, SHOULDER = 2.8F;
-	private static final float STEP = 0.5F;
+	static final float STEP = 0.5F;
 	/** Where along the arm it counts (pixels from the shoulder it turns about): nearer, it's the joint, as far as a square limb's corner reaches round it. */
 	private static final float[] FROM = {2.83F, 3.0F};
 	/** The elbow (pixels down the arm), and the fist. */
@@ -61,6 +61,11 @@ final class ArmClear {
 	/** The chest (0) or the head (1) there is to keep out of. */
 	void part(int which, float[] box, float x, float y, float z, Quaternionf turn) {
 		this.in[which].set(box, x, y, z, turn);
+	}
+
+	/** How far a point is outside both (pixels), or, less than nothing, how deep it's in. */
+	float from(Vector3f point) {
+		return Math.min(this.in[0].from(point.x, point.y, point.z), this.in[1].from(point.x, point.y, point.z));
 	}
 
 	/** How deep an arm is in the chest or the head (pixels). */
@@ -128,17 +133,18 @@ final class ArmClear {
 
 	/**
 	 * Brings the arms in {@code limbs} (either may be null) ahead along {@code way}, both by as much as the one further in needs; how far
-	 * (pixels). Past {@link #SHOULDER} only the hands go on.
+	 * (pixels), {@code most} at the most. Past {@link #SHOULDER} only the hands go on.
 	 */
-	float ahead(Limb one, Limb other, Vector3f way) {
+	float ahead(Limb one, Limb other, Vector3f way, float most) {
 		if (deeper(one, other, way, 0.0F) <= GRAZE) {
 			return 0.0F;
 		}
 		float to = STEP;
-		while (to < AHEAD && deeper(one, other, way, to) > GRAZE) {
+		while (to < most && deeper(one, other, way, to) > GRAZE) {
 			to += STEP;
 		}
-		if (to < AHEAD) {
+		to = Math.min(to, most);
+		if (deeper(one, other, way, to) <= GRAZE) {
 			float from = to - STEP;
 			for (int i = 0; i < 4; i++) {
 				float half = (from + to) * 0.5F;

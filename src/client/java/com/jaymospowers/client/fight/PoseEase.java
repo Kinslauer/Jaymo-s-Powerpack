@@ -47,6 +47,8 @@ final class PoseEase {
 		private final Parts drawn = new Parts(), off = new Parts();
 		/** The elbows and knees the same way: the angle, the joint and 1 for a sideways one (as {@code KneeBend} has them). */
 		private final float[][] bent = new float[LIMBS][3], bendOff = new float[LIMBS][3];
+		/** Only the head eases: the hands or feet of the pose that has come are at one spot. */
+		private boolean pinned;
 		/** The pose has changed, and how far its elbows and knees are off isn't known yet. */
 		private boolean bends;
 	}
@@ -56,9 +58,10 @@ final class PoseEase {
 
 	/**
 	 * One frame of a body at {@code now} (ticks), posed as {@code parts}, which is moved to where it's to be drawn; the share
-	 * of the last change that's still to go (0 for none). {@code pinned}: the hands or feet are at one spot, and go there at once.
+	 * of the last change that's still to go (0 for none). {@code pinned}: the hands or feet are at one spot, and go there at once, the
+	 * body with them; {@code head}: the head is free even so.
 	 */
-	static float step(Track track, Parts parts, long owner, boolean pinned, float now) {
+	static float step(Track track, Parts parts, long owner, boolean pinned, boolean head, float now) {
 		float passed = now - track.seen;
 		if (!(Math.abs(passed) <= LOST)) {
 			track.easing = track.bends = false;
@@ -71,9 +74,14 @@ final class PoseEase {
 		}
 		if (owner != track.owner) {
 			track.owner = owner;
-			track.easing = track.bends = !pinned;
+			track.easing = !pinned || head;
+			track.bends = !pinned;
+			track.pinned = pinned;
 			track.since = track.seen;
-			for (int i = 0; i < PARTS && !pinned; i++) {
+			for (int i = 0; i < LIMBS && pinned; i++) {
+				track.bendOff[i][0] = 0.0F;
+			}
+			for (int i = 0; i < PARTS && !pinned || i == 0; i++) {
 				track.drawn.at[i].sub(parts.at[i], track.off.at[i]);
 				track.off.turn[i].set(parts.turn[i]).conjugate().premul(track.drawn.turn[i]);
 			}
@@ -82,7 +90,7 @@ final class PoseEase {
 		if (track.easing) {
 			left = left(now - track.since);
 			track.easing = left > 0.0F;
-			for (int i = 0; i < PARTS && left > 0.0F; i++) {
+			for (int i = 0; i < (track.pinned ? 1 : PARTS) && left > 0.0F; i++) {
 				parts.at[i].fma(left, track.off.at[i]);
 				parts.turn[i].premul(new Quaternionf().slerp(track.off.turn[i], left));
 			}
@@ -102,6 +110,11 @@ final class PoseEase {
 			track.drawn.set(parts);
 			track.seen = now;
 		}
+	}
+
+	/** How far limb {@code i} is folded at this point of a change, before it's drawn: {@code now} is how far its pose folds it, {@code left} what's to go. */
+	static float bent(Track track, int i, float now, float left) {
+		return left <= 0.0F ? now : now + left * (track.bends ? track.bent[i][0] - now : track.bendOff[i][0]);
 	}
 
 	/** {@code bends}: how each elbow and knee is folded (the angle, the joint and 1 if sideways); how much further it's to be is written there. */

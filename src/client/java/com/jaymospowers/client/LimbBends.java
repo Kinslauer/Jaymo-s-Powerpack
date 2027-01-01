@@ -66,6 +66,20 @@ public final class LimbBends {
 		return out;
 	}
 
+	/**
+	 * After {@code poses} has gone to {@code model}'s right or left arm ({@code ModelPart.translateAndRotate}): on to its forearm, as
+	 * {@code state} has the elbow folded. For a piece worn past the elbow.
+	 */
+	public static void toForearm(com.mojang.blaze3d.vertex.PoseStack poses, HumanoidModel<?> model, Object state, boolean right) {
+		float[] bends = arms(model, state);
+		int of = right ? 0 : 3;
+		if (bends[of] != 0.0F) {
+			poses.translate(0.0F, bends[of + 1] / 16.0F, 0.0F);
+			poses.rotate((bends[of + 2] != 0.0F ? com.mojang.math.Axis.ZP : com.mojang.math.Axis.XP).rotation(bends[of]));
+			poses.translate(0.0F, -bends[of + 1] / 16.0F, 0.0F);
+		}
+	}
+
 	private static void read(ModelPart arm, float[] out, int at) {
 		float[] bend = KneeBend.of(arm);
 		if (bend != null) {

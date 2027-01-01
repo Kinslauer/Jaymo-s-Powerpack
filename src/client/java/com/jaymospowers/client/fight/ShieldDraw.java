@@ -193,7 +193,7 @@ final class ShieldDraw {
 		CLEAR.part(1, HEAD, rig.head.x, rig.head.y, rig.head.z, turn(rig.head));
 		LIMB.set(ArmClear.arm(side, slim), side, arm.x, arm.y, arm.z, turn(arm), 0.0F);
 		Vector3f way = turn(rig.body).transform(new Vector3f(0.0F, 0.0F, -1.0F));
-		float by = CLEAR.ahead(LIMB, null, way);
+		float by = CLEAR.ahead(LIMB, null, way, ArmClear.SHOULDER);
 		if (by > 0.0F) {
 			rig.grip.fma(by, way);
 			arm.x = LIMB.x;

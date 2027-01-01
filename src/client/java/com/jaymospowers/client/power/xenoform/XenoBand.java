@@ -345,6 +345,7 @@ public final class XenoBand {
 			}
 			poseStack.pushPose();
 			model.leftArm.translateAndRotate(poseStack);
+			com.jaymospowers.client.LimbBends.toForearm(poseStack, model, state, false);
 			dress(state);
 			XenoBand.submitOnArm(poseStack, collector, lightCoords, com.jaymospowers.client.BodyFit.slim(model, state),
 				state.chestEquipment != null && !state.chestEquipment.isEmpty());

@@ -56,6 +56,9 @@ public final class HitReactionsClient {
 		@Nullable ModelPart rightLeg, @Nullable ModelPart leftLeg, ModelPart[] front, ModelPart[] hind) {
 	}
 
+	/** When this frame's body was posed for its layers: its flinch is as far on when it is drawn. */
+	private static final net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey<Long> POSED_AT =
+		net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey.create(() -> "jaymospowers:flinch_time");
 	private static final ModelPart[] NONE = new ModelPart[0];
 	private static final PoseBlend.Channel STANCES = PoseBlend.channel("hurt_stance");
 	private static final Map<Integer, Hit> HITS = new HashMap<>();
@@ -110,6 +113,18 @@ public final class HitReactionsClient {
 	 */
 	public static void applyModel(Model<?> model, Object state) {
 		draw(model, state, false);
+	}
+
+	/**
+	 * As the body is posed for its layers, before the poses, as {@link #applyModel} is when it's drawn: what it holds and wears goes
+	 * along, and {@link com.jaymospowers.client.fight.PoseGuard} keeps the arms out of the chest with the flinch in them. People's models only.
+	 */
+	public static void applyForLayers(Model<?> model, LivingEntityRenderState state) {
+		if (model instanceof HumanoidModel<?> || model instanceof net.minecraft.client.model.monster.illager.IllagerModel<?>) {
+			state.setData(POSED_AT, Util.getMillis());
+			applyModel(model, state);
+			com.jaymospowers.client.wounds.VictimPose.applyModel(model, state);
+		}
 	}
 
 	/**
@@ -173,7 +188,8 @@ public final class HitReactionsClient {
 				living.walkAnimationSpeed * PoseTakeover.balanceFlinch(living, -1, 0.0F, 0.0F, 0.0F), living.ageInTicks);
 		}
 		if (hit != null) {
-			float s = hit.strength() * envelope(Util.getMillis() - hit.start());
+			Long at = living.getData(POSED_AT);
+			float s = hit.strength() * envelope((at == null ? Util.getMillis() : at) - hit.start());
 			if (s > 0.0F) {
 				flinch(rig, hit, s, living);
 			}

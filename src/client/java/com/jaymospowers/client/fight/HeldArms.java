@@ -6,8 +6,9 @@ import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The arms of one frame once a change of pose is eased ({@link PoseEase}): kept out of the chest and the head ({@link ArmClear}),
- * and a weapon that a fight's pose draws off its {@link BodyRig} taken along, so it stays in the fists. The sums of {@link PoseGuard}.
+ * The arms of one frame, kept out of the chest and the head ({@link ArmClear}, {@link TwoHands}) in the pose they're in ({@link #solve}) and
+ * on the way there from the one before ({@link #follow}, {@link PoseEase}); and a weapon that a fight's pose draws off its {@link BodyRig}
+ * taken along, so it stays in the fists. The sums of {@link PoseGuard}.
  */
 final class HeldArms {
 	/** The arms among {@link PoseEase}'s parts. */
@@ -16,79 +17,169 @@ final class HeldArms {
 	// (the render thread's own, used over and over)
 	private static final ArmClear CLEAR = new ArmClear();
 	private static final ArmClear.Limb ONE = new ArmClear.Limb(), OTHER = new ArmClear.Limb();
+	private static final TwoHands HANDS = new TwoHands();
+
+	/** One body: its two-handed hold, and how far each elbow is folded for it (the right and the left, radians). */
+	static final class Track {
+		final TwoHands.Track hands = new TwoHands.Track();
+		final float[] fold = new float[2];
+	}
 
 	private HeldArms() {
 	}
 
+	private static int main(SwingPose.Posed held) {
+		return held.hand > 0 ? RIGHT : LEFT;
+	}
+
+	private static boolean both(SwingPose.Posed held) {
+		return held.hold.both() && !held.offFree && held.shieldSide == 0 && held.wardSide == 0;
+	}
+
 	/**
-	 * {@code now} is {@code posed} eased, {@code left} of the change still to go. {@code held}: the fight's pose if its weapon is
-	 * drawn off the rig, which then goes along with the fist; {@code fight}: that pose either way.
+	 * The arms of a pose as they're to be drawn once it has the body: {@code now} is laid so that neither is in the chest or the head,
+	 * and both hands of a long weapon are on it ({@link TwoHands}). {@code held}: the fight's pose if its weapon is drawn off the rig,
+	 * which then goes along with the fist; {@code fight}: that pose either way; {@code folds}: whether the elbows may fold for it.
 	 */
-	static void lay(PoseEase.Parts posed, PoseEase.Parts now, SwingPose.@Nullable Posed held, SwingPose.@Nullable Posed fight, float left, boolean clear,
-		float[] chest, float[] head, float[] right, float[] leftArm) {
-		int main = held == null ? 0 : held.hand > 0 ? RIGHT : LEFT, other = RIGHT + LEFT - main;
-		boolean both = held != null && held.hold.both() && !held.offFree && held.shieldSide == 0 && held.wardSide == 0;
-		boolean pair = held != null && held.rig.second != null;
-		if (held != null && left > 0.0F) {
+	static void solve(Track track, PoseEase.Parts now, SwingPose.@Nullable Posed held, SwingPose.@Nullable Posed fight, boolean folds, float age, float[] chest, float[] head,
+		float[] right, float[] left) {
+		body(now, chest, head);
+		limbs(now, fight, track, right, left);
+		if (folds && held != null && both(held)) {
+			ArmClear.Limb mine = main(held) == RIGHT ? ONE : OTHER, others = main(held) == RIGHT ? OTHER : ONE;
+			Vector3f way = ahead(now), line = new Vector3f(0, 0, -1).rotate(held.rig.blade);
+			held.rig.grip.fma(HANDS.lay(track.hands, age, CLEAR, mine, others, held.rig.grip, line, way, now.turn[1], held.hold,
+				held.pose[com.jaymospowers.fight.anim.BodyClips.BRACE]), way);
+			track.fold[0] = ONE.bend;
+			track.fold[1] = OTHER.bend;
+			take(now);
+		} else {
+			clear(now, held, fight);
+		}
+	}
+
+	/**
+	 * While a change of pose is going on ({@code left} of it still to go): {@code now} is {@code solved} eased. The weapon goes along with
+	 * the fist that holds it, the other hand back to its place on it as the change runs out, and what the change takes through the body
+	 * is brought out of it. {@code bends}: how far each elbow is folded by now.
+	 */
+	static void follow(Track track, PoseEase.Parts solved, PoseEase.Parts now, SwingPose.@Nullable Posed held, SwingPose.@Nullable Posed fight, float left, float[] bends,
+		boolean clear, float[] chest, float[] head, float[] right, float[] leftArm) {
+		boolean both = held != null && both(held);
+		limbs(now, fight, track, right, leftArm);
+		if (held != null) {
+			int main = main(held), other = RIGHT + LEFT - main;
+			boolean fists = fight.hold == BodyRig.Grip.FISTS;
+			Hand was = new Hand(solved, main, main == RIGHT ? right : leftArm, fists ? 0.0F : track.fold[main - RIGHT]),
+				is = new Hand(now, main, main == RIGHT ? right : leftArm, bends[main - RIGHT]);
 			if (both) {
-				// the other hand goes back to its own place on the weapon as the change runs out
-				Vector3f fist = posed.turn[other].transform(fist(other, right, leftArm)).add(posed.at[other]);
-				with(posed, now, main, fist);
-				Vector3f is = now.turn[other].transform(fist(other, right, leftArm)), to = fist.sub(now.at[other]);
-				if (to.lengthSquared() > 1.0F) {
-					now.turn[other].premul(new Quaternionf().slerp(new Quaternionf().rotationTo(is, to), 1.0F - left)).normalize();
+				Hand place = new Hand(solved, other, other == RIGHT ? right : leftArm, track.fold[other - RIGHT]);
+				Hand hand = new Hand(now, other, other == RIGHT ? right : leftArm, bends[other - RIGHT]);
+				was.taken(is, place.at);
+				Vector3f from = new Vector3f(hand.at).sub(now.at[other]), to = place.at.sub(now.at[other]);
+				if (to.lengthSquared() > 1.0F && from.lengthSquared() > 1.0F) {
+					now.turn[other].premul(new Quaternionf().slerp(new Quaternionf().rotationTo(from, to), 1.0F - left)).normalize();
 				}
+				// (and the shoulder after it, for what the arm is short or long, but not into the chest)
+				Vector3f miss = place.at.add(now.at[other]).sub(new Hand(now, other, other == RIGHT ? right : leftArm, bends[other - RIGHT]).at).mul(1.0F - left);
+				Vector3f inward = now.turn[1].transform(new Vector3f(other == RIGHT ? 1.0F : -1.0F, 0.0F, 0.0F));
+				miss.fma(-Math.max(0.0F, miss.dot(inward)), inward);
+				float far = miss.length();
+				now.at[other].fma(far > ArmClear.SHOULDER ? ArmClear.SHOULDER / far : 1.0F, miss);
 			}
-			with(posed, now, main, held.rig.grip);
-			held.rig.blade.premul(new Quaternionf(posed.turn[main]).conjugate().premul(now.turn[main]));
-			if (pair) {
-				with(posed, now, other, held.rig.offGrip);
-				held.rig.offBlade.premul(new Quaternionf(posed.turn[other]).conjugate().premul(now.turn[other]));
+			was.taken(is, held.rig.grip);
+			held.rig.blade.premul(was.round(is));
+			if (held.rig.second != null) {
+				Hand off = new Hand(solved, other, other == RIGHT ? right : leftArm, 0.0F), on = new Hand(now, other, other == RIGHT ? right : leftArm, bends[other - RIGHT]);
+				off.taken(on, held.rig.offGrip);
+				held.rig.offBlade.premul(off.round(on));
 			}
 		}
 		if (!clear) {
 			return;
 		}
-		CLEAR.part(0, chest, now.at[1].x, now.at[1].y, now.at[1].z, now.turn[1]);
-		CLEAR.part(1, head, now.at[0].x, now.at[0].y, now.at[0].z, now.turn[0]);
-		boolean fists = fight != null && fight.hold == BodyRig.Grip.FISTS;
-		limb(ONE, now, RIGHT, right, fists ? fight.rig.rightArm.bend : 0.0F);
-		limb(OTHER, now, LEFT, leftArm, fists ? fight.rig.leftArm.bend : 0.0F);
-		if (fists) {
+		body(now, chest, head);
+		limbs(now, fight, track, right, leftArm);
+		ONE.bend = bends[0];
+		OTHER.bend = bends[1];
+		if (both) {
+			Vector3f way = ahead(now);
+			held.rig.grip.fma(CLEAR.ahead(ONE, OTHER, way, ArmClear.SHOULDER), way);
+			take(now);
+		} else {
+			clear(now, held, fight);
+		}
+	}
+
+	/** Each arm for itself out of the chest and the head, a weapon in its hand with it. */
+	private static void clear(PoseEase.Parts now, SwingPose.@Nullable Posed held, SwingPose.@Nullable Posed fight) {
+		Vector3f way = ahead(now);
+		if (fight != null && fight.hold == BodyRig.Grip.FISTS) {
 			// (bent arms, as quick as a punch: swung out, they'd come out now this way, now that)
-			Vector3f way = now.turn[1].transform(new Vector3f(0, 0, -1));
-			CLEAR.ahead(ONE, null, way);
-			CLEAR.ahead(OTHER, null, way);
+			CLEAR.ahead(ONE, null, way, ArmClear.AHEAD);
+			CLEAR.ahead(OTHER, null, way, ArmClear.AHEAD);
+		} else if (held != null && both(held)) {
+			held.rig.grip.fma(CLEAR.ahead(ONE, OTHER, way, ArmClear.AHEAD), way);
 		} else if (held != null) {
-			ArmClear.Limb mine = main == RIGHT ? ONE : OTHER, others = main == RIGHT ? OTHER : ONE;
-			Vector3f way = now.turn[1].transform(new Vector3f(0, 0, -1));
-			held.rig.grip.fma(CLEAR.ahead(mine, both ? others : null, way), way);
-			if (pair) {
-				held.rig.offGrip.fma(CLEAR.ahead(others, null, way), way);
-			} else if (!both) {
+			ArmClear.Limb mine = main(held) == RIGHT ? ONE : OTHER, others = main(held) == RIGHT ? OTHER : ONE;
+			held.rig.grip.fma(CLEAR.ahead(mine, null, way, ArmClear.SHOULDER), way);
+			if (held.rig.second != null) {
+				held.rig.offGrip.fma(CLEAR.ahead(others, null, way, ArmClear.SHOULDER), way);
+			} else {
 				CLEAR.swing(others);
 			}
 		} else {
 			CLEAR.swing(ONE);
 			CLEAR.swing(OTHER);
 		}
+		take(now);
+	}
+
+	private static Vector3f ahead(PoseEase.Parts now) {
+		return now.turn[1].transform(new Vector3f(0, 0, -1));
+	}
+
+	private static void body(PoseEase.Parts now, float[] chest, float[] head) {
+		CLEAR.part(0, chest, now.at[1].x, now.at[1].y, now.at[1].z, now.turn[1]);
+		CLEAR.part(1, head, now.at[0].x, now.at[0].y, now.at[0].z, now.turn[0]);
+	}
+
+	private static void limbs(PoseEase.Parts now, SwingPose.@Nullable Posed fight, Track track, float[] right, float[] left) {
+		boolean fists = fight != null && fight.hold == BodyRig.Grip.FISTS;
+		limb(ONE, now, RIGHT, right, fists ? fight.rig.rightArm.bend : 0.0F);
+		limb(OTHER, now, LEFT, left, fists ? fight.rig.leftArm.bend : 0.0F);
+	}
+
+	private static void take(PoseEase.Parts now) {
 		now.at[RIGHT].set(ONE.x, ONE.y, ONE.z);
 		now.turn[RIGHT].set(ONE.turn);
 		now.at[LEFT].set(OTHER.x, OTHER.y, OTHER.z);
 		now.turn[LEFT].set(OTHER.turn);
 	}
 
+	/** Where a fist is at the end of an arm folded at the elbow, and how it's turned. */
+	static final class Hand {
+		final Vector3f at = new Vector3f();
+		final Quaternionf turn = new Quaternionf();
+
+		Hand(PoseEase.Parts parts, int arm, float[] box, float bend) {
+			this.turn.set(parts.turn[arm]).rotateX(-bend);
+			parts.turn[arm].transform(this.at.set((box[0] + box[3]) * 0.5F, BodyRig.ELBOW, 0.0F)).add(parts.at[arm]);
+			this.at.add(this.turn.transform(new Vector3f(0.0F, BodyRig.FIST - BodyRig.ELBOW, 0.0F)));
+		}
+
+		/** What turns this hand into {@code to}. */
+		Quaternionf round(Hand to) {
+			return new Quaternionf(this.turn).conjugate().premul(to.turn);
+		}
+
+		/** {@code point} taken along from this hand to where it has gone. */
+		void taken(Hand to, Vector3f point) {
+			point.sub(this.at).rotate(round(to)).add(to.at);
+		}
+	}
+
 	private static void limb(ArmClear.Limb limb, PoseEase.Parts now, int part, float[] box, float bend) {
 		limb.set(box, part == RIGHT ? -1 : 1, now.at[part].x, now.at[part].y, now.at[part].z, now.turn[part], bend);
-	}
-
-	private static Vector3f fist(int arm, float[] right, float[] left) {
-		float[] box = arm == RIGHT ? right : left;
-		return new Vector3f((box[0] + box[3]) * 0.5F, BodyRig.FIST, 0.0F);
-	}
-
-	/** {@code point} taken along from where {@code part} was to where it is. */
-	private static void with(PoseEase.Parts posed, PoseEase.Parts now, int part, Vector3f point) {
-		point.sub(posed.at[part]).rotate(new Quaternionf(posed.turn[part]).conjugate()).rotate(now.turn[part]).add(now.at[part]);
 	}
 }

@@ -1,0 +1,239 @@
+package com.jaymospowers.client.fight;
+
+import com.jaymospowers.fight.anim.BodyRig;
+import net.minecraft.util.Mth;
+import org.joml.Matrix3f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+/**
+ * Both hands on a long weapon, drawn as arms with elbows. The clips place the hands along the weapon and lay each arm straight
+ * through its place: where that's nearer than an arm is long the fist comes out past the weapon and the arm goes through the ribs,
+ * and where it's further the hand falls short. Here the weapon stays where it is and the arms are made to fit it:
+ * <ul>
+ * <li>a hand whose place on the haft is in the belly or the face slides along it toward the other, the least that frees it, and
+ * one that's out of reach slides nearer (not on a sword's hilt, which has no room);</li>
+ * <li>the elbow bends, out to its side, so that the fist is on the weapon;</li>
+ * <li>a shoulder goes along a little where an arm is still too short;</li>
+ * <li>only if an arm is in the body even so are weapon and arms brought ahead together, the least that clears them.</li>
+ * </ul>
+ * Only the drawn arms: the clip, and the {@link BodyRig} a blow is judged by, aren't asked.
+ */
+final class TwoHands {
+	private static final float UPPER = BodyRig.ELBOW, FORE = BodyRig.FIST - BodyRig.ELBOW;
+	/** As far as a hand can be from its shoulder (pixels). */
+	private static final float LONG = 9.98F;
+	/** Nearer its shoulder than this (pixels), a hand has the shoulder give way: an arm folded double turns too fast. */
+	private static final float NEAR = 8.0F;
+	/** How far apart hands stay on a haft, how far one slides, how finely that's looked for, and how far off the body its middle is free (pixels). */
+	private static final float APART = 4.0F, SLIDE = 4.0F, LOOK = 0.25F, FREE = 2.6F;
+	/** What a pixel of sliding is worth in pixels of a hand in the body. */
+	private static final float KEEP = 0.15F;
+	/** The furthest the weapon is brought ahead (pixels): as far as the shoulders go. */
+	static final float AHEAD = ArmClear.SHOULDER;
+	/** Where elbows go, off the line from shoulder to hand: out to the side and a little down. */
+	private static final float OUT = 1.0F, DOWN = 0.6F;
+
+	/** How fast a hand slides, a weapon goes ahead and comes back (pixels a tick), an elbow goes round and bends (radians a tick). */
+	private static final float SLIDES = 2.0F, GOES = 3.0F, COMES = 1.5F, TURNS = 0.6F, BENDS = 0.7F;
+	/** Not laid for this long (ticks), a pair of arms starts afresh. */
+	private static final float LOST = 3.0F;
+
+	/** One body's arms from frame to frame: nothing here goes from one place to another at once. */
+	static final class Track {
+		private float seen = Float.NaN, slid, back, ahead;
+		/** Where each elbow was, off its arm's line (the chest's frame). */
+		private final float[] bent = new float[2];
+		private final Vector3f[] elbow = {new Vector3f(), new Vector3f()};
+	}
+
+	/** One arm as its clip has it, where its shoulder is, and its hand's place on the weapon. */
+	private static final class Arm {
+		ArmClear.Limb limb;
+		float mid, bent;
+		final Quaternionf turn = new Quaternionf();
+		Vector3f was;
+		final Vector3f shoulder = new Vector3f(), hand = new Vector3f(), pull = new Vector3f(), elbow = new Vector3f();
+
+		void set(ArmClear.Limb limb, Vector3f grip, Vector3f line, float along, Quaternionf chest) {
+			this.limb = limb;
+			this.mid = (limb.box[0] + limb.box[3]) * 0.5F;
+			this.turn.set(limb.turn);
+			limb.turn.transform(this.shoulder.set(this.mid, 0.0F, 0.0F)).add(limb.x, limb.y, limb.z);
+			this.hand.set(grip).fma(along, line);
+			chest.transform(this.elbow.set(limb.side * OUT, DOWN, 0.0F)).normalize();
+		}
+
+		/** How far the shoulder is drawn toward a hand it can't reach, or back from one it nearly touches. */
+		void stretch() {
+			this.pull.set(this.hand).sub(this.shoulder);
+			float far = this.pull.length();
+			float by = far > LONG ? Math.min(far - LONG, ArmClear.SHOULDER) : far < NEAR ? Math.max(far - NEAR, -ArmClear.SHOULDER) : 0.0F;
+			this.pull.mul(by / Math.max(far, 0.01F));
+		}
+	}
+
+	private final Arm main = new Arm(), other = new Arm();
+	private final Vector3f along = new Vector3f(), side = new Vector3f(), ahead = new Vector3f(), point = new Vector3f();
+	private final Matrix3f axes = new Matrix3f();
+	private final Quaternionf swung = new Quaternionf(), back = new Quaternionf();
+	private final Vector3f last = new Vector3f();
+	private Quaternionf chest = new Quaternionf();
+	private float turns, bends;
+
+	/**
+	 * Lays {@code one} (the main hand's arm) and {@code two} on the weapon held at {@code grip} along {@code line}; how far ahead
+	 * along {@code way} it's to be brought with them (pixels). {@code chest}: how the chest is turned;
+	 * {@code brace}: how far the other hand is braced along a blade (0 to 1).
+	 */
+	float lay(Track track, float now, ArmClear clear, ArmClear.Limb one, ArmClear.Limb two, Vector3f grip, Vector3f line, Vector3f way, Quaternionf chest, BodyRig.Grip hold, float brace) {
+		// (as the rig has them, from where the weapon is drawn: braced, a sword's other hand goes from the hilt out along the blade)
+		float out = brace * 6.0F, hilt = hold == BodyRig.Grip.HILT ? 1.0F : 0.0F;
+		float at = hold.main() - hold.drawn() + out * (1.0F - hilt), on = hold.off() - hold.drawn() + out * (1.0F + hilt);
+		this.main.set(one, grip, line, at, chest);
+		this.other.set(two, grip, line, on, chest);
+		float passed = Math.abs(now - track.seen);
+		boolean anew = !(passed <= LOST);
+		track.seen = now;
+		this.chest = chest;
+		this.turns = anew ? Mth.PI : TURNS * passed;
+		this.bends = anew ? Mth.PI : BENDS * passed;
+		this.main.bent = track.bent[0];
+		this.other.bent = track.bent[1];
+		this.main.was = track.elbow[0];
+		this.other.was = track.elbow[1];
+		if (anew) {
+			track.elbow[0].zero();
+			track.elbow[1].zero();
+		}
+		float room = on - at - APART;
+		if (room > 0.0F) {
+			float slid = freed(clear, this.main.hand, line, Math.min(SLIDE, room));
+			track.slid = slid = anew ? slid : toward(track.slid, slid, SLIDES * passed);
+			this.main.hand.fma(slid, line);
+			room -= slid;
+			float back = freed(clear, this.other.hand, this.point.set(line).negate(), Math.min(SLIDE, room));
+			this.other.hand.fma(-back, line);
+			back -= nearer(this.other, line, room - back);
+			this.other.hand.set(grip).fma(on, line);
+			track.back = back = anew ? back : Math.min(room, toward(track.back, back, SLIDES * passed));
+			this.other.hand.fma(-back, line);
+		}
+		this.main.stretch();
+		this.other.stretch();
+		float to = 0.0F;
+		if (deep(clear, way, 0.0F) > ArmClear.GRAZE) {
+			to = ArmClear.STEP;
+			while (to < AHEAD && deep(clear, way, to) > ArmClear.GRAZE) {
+				to += ArmClear.STEP;
+			}
+			float from = to - ArmClear.STEP;
+			for (int i = 0; i < 4 && to < AHEAD; i++) {
+				float half = (from + to) * 0.5F;
+				if (deep(clear, way, half) > ArmClear.GRAZE) {
+					from = half;
+				} else {
+					to = half;
+				}
+			}
+		}
+		to = Math.min(to, AHEAD);
+		track.ahead = to = anew ? to : Mth.clamp(to, track.ahead - COMES * passed, track.ahead + GOES * passed);
+		reach(this.main, way, to);
+		reach(this.other, way, to);
+		keep(this.main);
+		keep(this.other);
+		track.bent[0] = this.main.limb.bend;
+		track.bent[1] = this.other.limb.bend;
+		return to;
+	}
+
+	private float deep(ArmClear clear, Vector3f way, float by) {
+		reach(this.main, way, by);
+		reach(this.other, way, by);
+		return Math.max(clear.depth(this.main.limb), clear.depth(this.other.limb));
+	}
+
+	private static float toward(float was, float to, float most) {
+		return Mth.clamp(to, was - most, was + most);
+	}
+
+	/** Remembers where an arm's elbow has gone. */
+	private void keep(Arm arm) {
+		arm.limb.turn.transform(arm.was.set(0.0F, 0.0F, 1.0F)).rotate(this.back.set(this.chest).conjugate());
+	}
+
+	/** How far along {@code way} (at most {@code most}) a hand is best off: out of the body, and else near its place. */
+	private float freed(ArmClear clear, Vector3f hand, Vector3f way, float most) {
+		float best = 0.0F, least = Math.max(0.0F, FREE - clear.from(hand));
+		for (float by = LOOK; by <= most && least > by * KEEP; by += LOOK) {
+			float cost = Math.max(0.0F, FREE - clear.from(this.side.set(hand).fma(by, way))) + by * KEEP;
+			if (cost < least) {
+				least = cost;
+				best = by;
+			}
+		}
+		return best;
+	}
+
+	/** How far along {@code line} a hand out of reach has to go to be in it: back by {@code back} at most, or on. */
+	private float nearer(Arm arm, Vector3f line, float back) {
+		Vector3f to = this.side.set(arm.hand).sub(arm.shoulder);
+		float b = to.dot(line), c = to.lengthSquared() - LONG * LONG;
+		if (c <= 0.0F) {
+			return 0.0F;
+		}
+		float in = Mth.sqrt(Math.max(0.0F, b * b - c));
+		return Mth.clamp(b > 0.0F ? in - b : -in - b, -back, SLIDE);
+	}
+
+	/** Lays an arm from its shoulder to its hand, both {@code by} ahead along {@code way}: the shoulder as far as one goes. */
+	private void reach(Arm arm, Vector3f way, float by) {
+		ArmClear.Limb limb = arm.limb;
+		this.ahead.set(arm.pull).fma(by, way);
+		float moved = this.ahead.length();
+		if (moved > ArmClear.SHOULDER) {
+			this.ahead.mul(ArmClear.SHOULDER / moved);
+		}
+		this.ahead.add(arm.shoulder);
+		this.along.set(arm.hand).fma(by, way).sub(this.ahead);
+		float far = this.along.length();
+		this.along.div(far);
+		float bend = far >= LONG ? 0.0F : (float) Math.acos(Mth.clamp((far * far - UPPER * UPPER - FORE * FORE) / (2.0F * UPPER * FORE), -0.9F, 1.0F));
+		bend = Mth.clamp(bend, arm.bent - this.bends, arm.bent + this.bends);
+		// straight at the hand, its elbow round to the side; bent, turned back by as much as the forearm makes up
+		limb.turn.rotationTo(arm.turn.transform(this.point.set(0.0F, 1.0F, 0.0F)), this.along).mul(arm.turn);
+		this.side.set(arm.elbow).fma(-arm.elbow.dot(this.along), this.along);
+		float plain = this.side.length();
+		if (plain > 0.03F) {
+			this.side.div(plain);
+			around(arm);
+			this.along.cross(this.side, this.point);
+			limb.turn.setFromNormalized(this.axes.set(this.point, this.along, this.side));
+		}
+		limb.turn.transform(this.point.set(0.0F, UPPER + FORE * Mth.cos(bend), -FORE * Mth.sin(bend)));
+		limb.turn.premul(this.swung.rotationTo(this.point, this.along)).normalize();
+		limb.bend = bend;
+		limb.turn.transform(this.point.set(arm.mid, 0.0F, 0.0F));
+		limb.x = this.ahead.x - this.point.x;
+		limb.y = this.ahead.y - this.point.y;
+		limb.z = this.ahead.z - this.point.z;
+	}
+
+	/** {@link #side} no further round the arm's line from where the elbow was than it goes in the time. */
+	private void around(Arm arm) {
+		if (arm.was.lengthSquared() < 0.5F) {
+			return;
+		}
+		this.chest.transform(this.last.set(arm.was));
+		this.last.fma(-this.last.dot(this.along), this.along);
+		if (this.last.lengthSquared() < 1.0E-3F) {
+			return;
+		}
+		this.last.normalize();
+		float round = this.last.angleSigned(this.side, this.along);
+		if (Math.abs(round) > this.turns) {
+			this.side.set(this.last).rotateAxis(Math.copySign(this.turns, round), this.along.x, this.along.y, this.along.z);
+		}
+	}
+}

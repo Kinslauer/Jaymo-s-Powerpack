@@ -31,6 +31,19 @@ public final class ModelPoses {
 	private ModelPoses() {
 	}
 
+	/**
+	 * Every pose as {@code model} gets them when the game draws it, on one that has just animated and is drawn some other way
+	 * (nanite cubes, GeckoLib's armour): the flinch, the poses, and the guard over them all.
+	 */
+	public static void applyDrawn(Model<?> model, Object state) {
+		if (!com.jaymospowers.client.fight.PoseGuard.copied(model, state)) {
+			HitReactionsClient.applyModel(model, state);
+			com.jaymospowers.client.wounds.VictimPose.applyModel(model, state);
+		}
+		apply(model, state);
+		com.jaymospowers.client.fight.PoseGuard.draw(model, state);
+	}
+
 	public static void apply(Model<?> model, Object state) {
 		BodyMotion.applyModel(model, state);
 		com.jaymospowers.client.moving.BodyWeight.applyModel(model, state);

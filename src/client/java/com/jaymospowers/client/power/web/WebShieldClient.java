@@ -134,6 +134,7 @@ public final class WebShieldClient {
 			poseStack.pushPose();
 			body.root().translateAndRotate(poseStack);
 			arm.translateAndRotate(poseStack);
+			com.jaymospowers.client.LimbBends.toForearm(poseStack, body, state, rightArm);
 			WebShieldClient.submit(poseStack, collector, lightCoords, rightArm);
 			poseStack.popPose();
 		}
