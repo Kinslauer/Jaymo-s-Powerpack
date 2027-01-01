@@ -1,0 +1,37 @@
+# L08 His shadow stands up. Camera taken from the drawn film. NEVER RUN IN THE GAME.
+# --- get ready (not filmed)
+java Stop
+cmd tick rate 20
+cmd kill @e[tag=hind]
+cmd kill @e[type=minecraft:item]
+java Wipe
+cmd time set 18000
+cmd powerdebug darktide ready
+cmd tp @p {0.55,0,-1.1}
+wait 4
+face {-1.5,1.5,3}
+view third
+fov 38
+cam {-1.60,0.95,3.00} {0.55,0.60,-1.10}
+hud off
+wait 20
+# --- roll
+cmd tick rate 10
+wait 2
+rec @TAKE@
+path 140 {-1.60,0.95,3.00;0.55,0.60,-1.10} {-1.45,0.95,2.55;0.62,0.85,-1.10}
+wait 30
+cmd powerdebug darktide shade
+wait 110
+stop
+# --- back to normal
+key key.jaymospowers.ability_1 up
+key key.jaymospowers.ability_2 up
+key key.jaymospowers.ability_3 up
+key key.jaymospowers.ultimate up
+key key.jaymospowers.guard up
+key key.sneak up
+key key.attack up
+cmd tick rate 20
+camoff
+hud on

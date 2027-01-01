@@ -1,0 +1,43 @@
+# L05 Crescent. Camera taken from the drawn film. NEVER RUN IN THE GAME.
+# --- get ready (not filmed)
+java Stop
+cmd tick rate 20
+cmd kill @e[tag=hind]
+cmd kill @e[type=minecraft:item]
+java Wipe
+cmd time set 18000
+cmd powerdebug darktide ready
+cmd powerdebug darktide flow 100
+cmd tp @p {0.2,0,-3.4}
+wait 4
+face {0.2,1.5,-9}
+key key.jaymospowers.web_symbiote tap
+wait 15
+cmd summon minecraft:drowned {0.2,0,-6.1} {Tags:["hind","bos"],PersistenceRequired:1b,Rotation:[0f,0f],Health:14f,attributes:[{id:"minecraft:max_health",base:14}],equipment:{mainhand:{id:"minecraft:iron_axe",count:1}},drop_chances:{mainhand:0.0f}}
+cmd summon minecraft:drowned {-1.4,0,-6.6} {Tags:["hind","h1"],PersistenceRequired:1b,Rotation:[0f,0f],Health:14f,attributes:[{id:"minecraft:max_health",base:14}]}
+cmd summon minecraft:drowned {1.7,0,-6.7} {Tags:["hind","h2"],PersistenceRequired:1b,Rotation:[0f,0f],Health:14f,attributes:[{id:"minecraft:max_health",base:14}]}
+view third
+fov 46
+cam {-2.45,2.75,-0.75} {0.15,1.05,-4.30}
+hud off
+wait 20
+# --- roll
+cmd tick rate 10
+wait 2
+rec @TAKE@
+path 80 {-2.45,2.75,-0.75;0.15,1.05,-4.30} {-2.19,2.58,-0.92;0.15,0.96,-4.47}
+wait 16
+key key.jaymospowers.ability_2 tap
+wait 64
+stop
+# --- back to normal
+key key.jaymospowers.ability_1 up
+key key.jaymospowers.ability_2 up
+key key.jaymospowers.ability_3 up
+key key.jaymospowers.ultimate up
+key key.jaymospowers.guard up
+key key.sneak up
+key key.attack up
+cmd tick rate 20
+camoff
+hud on

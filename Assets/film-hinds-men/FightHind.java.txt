@@ -1,0 +1,39 @@
+// FightHind: the one part of the shoot that plain orders can't time, the captain's parry (shot L04).
+//
+// NEVER COMPILED, NEVER RUN. It is a .txt on purpose: cls.sh compiles every .java in rig/orders/,
+// and one that fails stops everybody.
+//
+// To use it: copy rig/orders/Duel.java to rig/orders/FightHind.java, keep its imports, its class frame and
+// the way it is called each client tick, rename the class, and put the two blocks below in place of the fight.
+// Names I could not check from here are marked CHECK. Then run rig/cls.sh, which must say ok.
+//
+// Why it works this way, from the pack's code (DarktideGuard):
+//   the guard parries only in its first 8 ticks (PARRY_TICKS), and then not again for 20 (PARRY_COOLDOWN).
+//   A drowned swings and lands in the same tick, about every 20 ticks, so a swing can't be answered once it
+//   is seen. The driver guards as he steps into reach, and after a swing it guards again just before the next.
+
+// ---- block 1: fields ----
+static int lastSwing = -100, raisedAt = -100, clock = 0; static boolean up = false;
+
+// ---- block 2: every client tick ----
+static void hindTick(Minecraft mc) {
+    clock++;
+    var me = mc.player; if (me == null) return;
+    // the captain: the nearest drowned within 6 blocks (only one is called up in L04)
+    LivingEntity foe = null; double best = 36;
+    for (var e : mc.level.entitiesForRendering())                                   // CHECK: as Duel.java finds its foe
+        if (e instanceof Drowned d && d.isAlive() && d.distanceToSqr(me) < best) { best = d.distanceToSqr(me); foe = d; }
+    if (foe == null) { guard(mc, false); return; }
+    double dist = Math.sqrt(best);
+    if (foe.swinging && foe.swingTime == 0) { lastSwing = clock; say("swing at " + dist); }   // CHECK: say(...) is Duel's
+    boolean first = dist < 2.4 && lastSwing < 0 && clock - raisedAt > 28;            // he has just come into reach
+    boolean next = clock - lastSwing >= 16 && clock - lastSwing <= 20;               // his next blow is due
+    if (!up && (first || next)) { guard(mc, true); raisedAt = clock; say("guard up"); }
+    if (up && clock - raisedAt > 9) guard(mc, false);                                // past the window: let go, so it can open again
+}
+static void guard(Minecraft mc, boolean down) {
+    if (up == down) return; up = down;
+    // the game's own key, as Duel.java presses its keys
+    press("key.jaymospowers.guard", down);                                           // CHECK: Duel's own helper for this
+}
+// When the log shows a parry, tap key.attack about 9 ticks later for the riposte: java FightHind riposte, or by hand.

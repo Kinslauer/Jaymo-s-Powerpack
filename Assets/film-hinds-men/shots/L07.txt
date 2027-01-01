@@ -1,0 +1,43 @@
+# L07 Black Tide, at the lens. Camera taken from the drawn film. NEVER RUN IN THE GAME.
+# --- get ready (not filmed)
+java Stop
+cmd tick rate 20
+cmd kill @e[tag=hind]
+cmd kill @e[type=minecraft:item]
+java Wipe
+cmd time set 18000
+cmd powerdebug darktide ready
+cmd powerdebug darktide flow 100
+cmd tp @p {0.2,0,-7.0}
+wait 4
+face {0.2,1.5,-15}
+key key.jaymospowers.web_symbiote tap
+wait 15
+cmd summon minecraft:drowned {-1.0,0,-12.2} {Tags:["hind","h3"],PersistenceRequired:1b,Rotation:[0f,0f],Health:10f,attributes:[{id:"minecraft:max_health",base:10}]}
+cmd summon minecraft:drowned {0.5,0,-12.8} {Tags:["hind","h4"],PersistenceRequired:1b,Rotation:[0f,0f],Health:10f,attributes:[{id:"minecraft:max_health",base:10}]}
+cmd summon minecraft:drowned {1.6,0,-12.0} {Tags:["hind","h5"],PersistenceRequired:1b,Rotation:[0f,0f],Health:10f,attributes:[{id:"minecraft:max_health",base:10}]}
+view third
+fov 46
+cam {-1.15,1.05,-15.00} {0.15,1.35,-7.00}
+hud off
+wait 20
+# --- roll
+cmd tick rate 10
+wait 2
+rec @TAKE@
+path 100 {-1.15,1.05,-15.00;0.15,1.35,-7.00} {-1.01,0.76,-15.57;0.20,1.49,-7.00}
+wait 20
+key key.jaymospowers.ability_3 tap
+wait 80
+stop
+# --- back to normal
+key key.jaymospowers.ability_1 up
+key key.jaymospowers.ability_2 up
+key key.jaymospowers.ability_3 up
+key key.jaymospowers.ultimate up
+key key.jaymospowers.guard up
+key key.sneak up
+key key.attack up
+cmd tick rate 20
+camoff
+hud on

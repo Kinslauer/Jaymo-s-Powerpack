@@ -1,0 +1,40 @@
+# L06 Undertow, seen from above. Camera taken from the drawn film. NEVER RUN IN THE GAME.
+# --- get ready (not filmed)
+java Stop
+cmd tick rate 20
+cmd kill @e[tag=hind]
+cmd kill @e[type=minecraft:item]
+java Wipe
+cmd time set 18000
+cmd powerdebug darktide ready
+cmd powerdebug darktide flow 100
+cmd tp @p {0.3,0,-3.4}
+wait 4
+face {0.3,1.5,-9}
+key key.jaymospowers.web_symbiote tap
+wait 15
+cmd summon minecraft:drowned {0.3,0,-6.0} {Tags:["hind","har"],PersistenceRequired:1b,Rotation:[0f,0f],NoAI:1b,Health:20f,attributes:[{id:"minecraft:max_health",base:20}],equipment:{mainhand:{id:"jaymoskingdoms:harpoon",count:1}},drop_chances:{mainhand:0.0f}}
+view third
+fov 49
+cam {0.30,7.60,-5.05} {0.30,0.00,-5.15}
+hud off
+wait 20
+# --- roll
+cmd tick rate 10
+wait 2
+rec @TAKE@
+wait 18
+key key.jaymospowers.ability_1 tap
+wait 42
+stop
+# --- back to normal
+key key.jaymospowers.ability_1 up
+key key.jaymospowers.ability_2 up
+key key.jaymospowers.ability_3 up
+key key.jaymospowers.ultimate up
+key key.jaymospowers.guard up
+key key.sneak up
+key key.attack up
+cmd tick rate 20
+camoff
+hud on
