@@ -33078,3 +33078,9 @@ them but the server.
 ## 0.28.36 (2027-01-01): faces for the people asleep on the Reef King's headless giant (#4623)
 
 - `PastFolk` keeps how somebody looked, a dead character of yours too, and puts it on them again for Jaymo's Powers, in their dream and out of it.
+
+## 0.28.37 (2027-01-01): Kingdoms' classes and skills in a folder of their own (#4605)
+
+- **Nothing changes in play.** 83 loose classes moved out of the first package, by subject (tools/kingdoms_subjects.txt), into `player/skills`: the classes, their skill trees, perks, stats and points.
+- 324 classes, methods and fields that only neighbours could use are public now, since those neighbours are a folder away. Names Powers and Kitchen know them by follow, and so do the two scripts that read or write these classes.
+- Built, not played.

@@ -22719,3 +22719,9 @@ Andy's Pangaea picks, 2026-12-31.
 - **From then on he dies where he falls**, wherever he's beaten: nobody has to carry him to the sun, and whoever beat him has his place.
 - Operators: `/blackshell unburied`, `/blackshell unburied wake`, `/blackshell unburied cut`, `/blackshell unburied reset`.
 - Built, with game tests; not played.
+
+## 0.42.2 (2027-01-01): follow Kingdoms' moved classes and skills (#4605)
+
+- Nothing changes in play. Where Powers calls Kingdoms by a class's name as text, it has the new folder in it: `Skills`, `Stats`, `Classes`, `ClassTrees`, `ClassPerks`, `Learnables`, `Rangers`, `TinkerPerks`, `TreeLocks`, `Feats`, `Renown`, `BruteRage`, `SmokeScreen`.
+- **Update Powers and Kingdoms together**: an older one of either doesn't find the other's skills and stats.
+- Built, not played.
