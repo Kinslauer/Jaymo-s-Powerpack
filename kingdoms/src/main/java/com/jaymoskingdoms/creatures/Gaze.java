@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.creatures;
 
-import com.jaymoskingdoms.HeldFast;
-import com.jaymoskingdoms.UpperHand;
+import com.jaymoskingdoms.fight.combat.HeldFast;
+import com.jaymoskingdoms.fight.combat.UpperHand;
 import java.util.HashMap;
 import java.util.List;
 import java.util.ArrayList;

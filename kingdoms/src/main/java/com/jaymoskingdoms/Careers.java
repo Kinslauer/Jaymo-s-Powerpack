@@ -1252,7 +1252,7 @@ public final class Careers {
 	}
 
 	/** (from {@link RoadPace}) A Courier's road pace, times the road's. */
-	static double roadPace(LivingEntity who) {
+	public static double roadPace(LivingEntity who) {
 		int rank = who instanceof Player p ? heldRank(p, Job.COURIER) : -1;
 		return rank < 0 ? 1.0 : ROAD_PACE[rank];
 	}

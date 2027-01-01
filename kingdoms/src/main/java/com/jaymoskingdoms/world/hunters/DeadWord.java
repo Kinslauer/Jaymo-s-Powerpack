@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.world.hunters;
 
 import com.jaymoskingdoms.Bearers;
-import com.jaymoskingdoms.BodySight;
+import com.jaymoskingdoms.fight.stealth.BodySight;
 import com.jaymoskingdoms.Crooks;
 import com.jaymoskingdoms.DenWays;
 import com.jaymoskingdoms.Faction;

@@ -1,7 +1,12 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Sidearms;
 import com.jaymoskingdoms.money.MoneyItems;
 import com.jaymoskingdoms.money.PurseContents;
+import com.jaymoskingdoms.player.faith.PatronBooks;
+import com.jaymoskingdoms.player.gear.NamedGear;
+import com.jaymoskingdoms.player.gear.WornGear;
+import com.jaymoskingdoms.player.training.LessonSteps;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -289,7 +294,7 @@ public final class NpcPockets {
 	 * Takes up to {@code milli} out of {@code payer}'s own purse, smallest coins first: the coins taken (none if their purse
 	 * is empty or gone: nothing comes from nothing).
 	 */
-	static PurseContents take(ServerLevel level, Mob payer, long milli) {
+	public static PurseContents take(ServerLevel level, Mob payer, long milli) {
 		List<ItemStack> from = pockets(level, payer);
 		int slot = purseSlot(from);
 		if (slot < 0 || milli <= 0L) {

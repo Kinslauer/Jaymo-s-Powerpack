@@ -1,6 +1,12 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.fight.combat.CombatArts;
+import com.jaymoskingdoms.fight.stealth.HiddenBlade;
+import com.jaymoskingdoms.fight.stealth.Senses;
+import com.jaymoskingdoms.player.gear.GearDemands;
+import com.jaymoskingdoms.player.gear.Javelins;
+import com.jaymoskingdoms.player.gear.WeaponNeeds;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;

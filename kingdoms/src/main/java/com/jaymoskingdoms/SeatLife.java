@@ -1,5 +1,9 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.pathing.Courses;
+import com.jaymoskingdoms.fight.pathing.Grounded;
+import com.jaymoskingdoms.fight.pathing.OffRoofs;
+import com.jaymoskingdoms.player.faith.Services;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -33,7 +37,7 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * They get up for a fight, a fright, a hurt, a player's word, a meal, a festival, work and bed.
  */
-final class SeatLife {
+public final class SeatLife {
 	// ---- tuning ----
 	static final int EVERY = 20;
 	/** A player this near a town's seat for its folk to be seen sitting; folk looked for this far round it. */
@@ -108,7 +112,7 @@ final class SeatLife {
 	}
 
 	/** {@code v} is sitting about, or on the way to a seat. */
-	static boolean busy(Villager v) {
+	public static boolean busy(Villager v) {
 		return SITTING.containsKey(v.getUUID());
 	}
 

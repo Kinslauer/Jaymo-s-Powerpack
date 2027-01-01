@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Rearm;
+import com.jaymoskingdoms.fight.tactics.Sidearms;
 import java.util.ArrayList;
 import java.util.List;
 import net.conczin.mca.entity.VillagerEntityMCA;
@@ -88,7 +90,7 @@ public final class Holsters {
 	}
 
 	/** What {@code mob} has put by (off duty, or a crew's stowed at sea), oldest first; never its hands' stacks. */
-	static List<ItemStack> carried(LivingEntity mob) {
+	public static List<ItemStack> carried(LivingEntity mob) {
 		List<ItemStack> carried = new ArrayList<>();
 		ItemStack main = mob.getMainHandItem(), off = mob.getOffhandItem();
 		for (ItemStack stack : putBy(mob)) {
@@ -143,7 +145,7 @@ public final class Holsters {
 	static final String WORKING_TAG = "jaymospowers.working_hands";
 
 	/** From {@link Sidearms}' look at the NPCs near players: whether {@code mob}'s axe is a working tool. */
-	static void working(LivingEntity mob) {
+	public static void working(LivingEntity mob) {
 		boolean working = mob instanceof Folk folk && !folk.combatant();
 		if (working != mob.entityTags().contains(WORKING_TAG)) {
 			if (working) {

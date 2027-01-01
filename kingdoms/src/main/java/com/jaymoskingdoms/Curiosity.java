@@ -1,6 +1,9 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Temperaments.Temperament;
+import com.jaymoskingdoms.fight.stealth.Footsteps;
+import com.jaymoskingdoms.fight.stealth.Hearing;
+import com.jaymoskingdoms.fight.stealth.SoundRay;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Iterator;

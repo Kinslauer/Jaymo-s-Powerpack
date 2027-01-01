@@ -1,6 +1,12 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.LendAHand;
 import com.jaymoskingdoms.money.Coinage;
+import com.jaymoskingdoms.player.faith.Blessings;
+import com.jaymoskingdoms.player.faith.Commandments;
+import com.jaymoskingdoms.player.faith.Patron;
+import com.jaymoskingdoms.player.faith.Patrons;
+import com.jaymoskingdoms.player.faith.Vows;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.lang.reflect.Method;

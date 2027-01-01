@@ -1,17 +1,17 @@
 package com.jaymoskingdoms.bosses;
 
 import com.jaymoskingdoms.BetterCombatBridge;
-import com.jaymoskingdoms.Comrades;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.FactionType;
-import com.jaymoskingdoms.FightSkill;
-import com.jaymoskingdoms.FightStances;
+import com.jaymoskingdoms.fight.tactics.FightSkill;
+import com.jaymoskingdoms.fight.tactics.FightStances;
 import com.jaymoskingdoms.Folk;
-import com.jaymoskingdoms.MobCombat;
-import com.jaymoskingdoms.MobShields;
+import com.jaymoskingdoms.fight.tactics.MobCombat;
+import com.jaymoskingdoms.fight.tactics.MobShields;
 import com.jaymoskingdoms.Temperaments;
-import com.jaymoskingdoms.WeaponForms;
-import com.jaymoskingdoms.Will;
+import com.jaymoskingdoms.player.gear.WeaponForms;
+import com.jaymoskingdoms.fight.combat.Will;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.WeakHashMap;

@@ -1,9 +1,16 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.pathing.Grounded;
+import com.jaymoskingdoms.fight.pathing.OffRoofs;
 import com.jaymoskingdoms.money.Money;
 import com.jaymoskingdoms.money.PurseContents;
 import com.jaymoskingdoms.night.vampires.VampirePlayers;
 import com.jaymoskingdoms.night.werewolves.MoonCurse;
+import com.jaymoskingdoms.player.faith.Faiths;
+import com.jaymoskingdoms.player.faith.Patron;
+import com.jaymoskingdoms.player.faith.Patrons;
+import com.jaymoskingdoms.player.faith.RealmFaiths;
+import com.jaymoskingdoms.player.gear.Crude;
 import com.jaymoskingdoms.remnants.Monoliths;
 import com.jaymoskingdoms.whaling.Whaling;
 import com.jaymoskingdoms.world.hunters.HunterLodges;
@@ -5047,6 +5054,8 @@ public final class LifeStory {
 		Captains.forgetPlayer(player.level().getServer(), player);
 		// our own villagers and folk forget them too: whatever they remembered, suspected or swore against the old life
 		Recollections.bornAnew(player);
+		// and their map: the old life's markers and the land it explored go (once the new life is counted, so it has its own id)
+		LifeMarks.lifeChanged(player);
 		// and their animals: tamed beasts go wild, their horses are no one's and trust them no more
 		ForgottenLives.bornAnew(player);
 		McaCompat.newDestiny(player);

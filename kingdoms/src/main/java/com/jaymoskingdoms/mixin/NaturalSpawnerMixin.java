@@ -50,7 +50,7 @@ abstract class NaturalSpawnerMixin {
 			entity.discard();
 			return;
 		}
-		if (com.jaymoskingdoms.OffRoofs.turnedAway(level, entity)) {
+		if (com.jaymoskingdoms.fight.pathing.OffRoofs.turnedAway(level, entity)) {
 			// on a roof with no ground near where it could have come out instead (OffRoofs): nothing spawns
 			entity.discard();
 			return;

@@ -41,7 +41,7 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  * <li><b>Quicksand</b> in swamps and deserts: pits of the pack's quicksand ({@link com.jaymoskingdoms.creatures.Creatures#QUICKSAND}) laid in the
  * sand or mud, a few blocks across and four deep, looking like the ground round them. A patient eye finds them
- * ({@link com.jaymoskingdoms.Notice}, as for the bog lights'). A place is rolled once for good, like a haunt.</li>
+ * ({@link com.jaymoskingdoms.fight.stealth.Notice}, as for the bog lights'). A place is rolled once for good, like a haunt.</li>
  * <li><b>Three cave moulds</b>, each a living thing that follows the three rules: {@link ColdMouldBlock} (drinks warmth, grows
  * toward fire, dies of cold), {@link SporeMouldBlock} (a cloud you hold your breath past, feeds on damp) and
  * {@link SlimeMouldBlock} (eats wood and metal, burned off or dissolved with vinegar). Each lives on what it feeds on and dies

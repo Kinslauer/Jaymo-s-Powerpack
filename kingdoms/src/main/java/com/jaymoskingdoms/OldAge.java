@@ -161,7 +161,7 @@ public final class OldAge {
 	}
 
 	/** Whether {@code mob} is old: an elder's slower step is on it ({@link #look}). */
-	static boolean elder(net.minecraft.world.entity.Mob mob) {
+	public static boolean elder(net.minecraft.world.entity.Mob mob) {
 		AttributeInstance speed = mob.getAttribute(Attributes.MOVEMENT_SPEED);
 		return speed != null && speed.getModifier(SLOW) != null;
 	}

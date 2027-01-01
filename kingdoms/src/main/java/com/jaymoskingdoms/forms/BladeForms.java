@@ -1,9 +1,9 @@
 package com.jaymoskingdoms.forms;
 
-import com.jaymoskingdoms.CombatArts;
+import com.jaymoskingdoms.fight.combat.CombatArts;
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.PowersCompat;
-import com.jaymoskingdoms.Senses;
+import com.jaymoskingdoms.fight.stealth.Senses;
 import com.jaymoskingdoms.forms.Forms.Family;
 import com.jaymoskingdoms.forms.Forms.Form;
 import com.jaymoskingdoms.forms.Forms.Kind;

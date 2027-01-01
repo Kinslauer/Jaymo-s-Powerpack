@@ -1,11 +1,11 @@
 package com.jaymoskingdoms.oldage;
 
-import com.jaymoskingdoms.Blessings;
+import com.jaymoskingdoms.player.faith.Blessings;
 import com.jaymoskingdoms.Fx;
-import com.jaymoskingdoms.Patron;
-import com.jaymoskingdoms.PatronChampion;
-import com.jaymoskingdoms.PatronChampions;
-import com.jaymoskingdoms.Patrons;
+import com.jaymoskingdoms.player.faith.Patron;
+import com.jaymoskingdoms.player.faith.PatronChampion;
+import com.jaymoskingdoms.player.faith.PatronChampions;
+import com.jaymoskingdoms.player.faith.Patrons;
 import java.util.UUID;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.core.BlockPos;

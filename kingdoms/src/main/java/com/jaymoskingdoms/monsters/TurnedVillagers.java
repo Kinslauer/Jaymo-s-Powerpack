@@ -3,7 +3,7 @@ package com.jaymoskingdoms.monsters;
 import com.jaymoskingdoms.CaptainWays;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.McaCompat;
-import com.jaymoskingdoms.MobAmmo;
+import com.jaymoskingdoms.fight.tactics.MobAmmo;
 import com.mojang.serialization.Codec;
 import java.util.Collections;
 import java.util.EnumSet;

@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.pathing.Courses;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -61,7 +63,7 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  * A plan to meet, overheard, is kept: at dusk that day the two go there and talk quietly ({@link #meets}).
  */
-final class SitDownTalks {
+public final class SitDownTalks {
 	// ---- tuning ----
 	/** Talks are stepped this often (ticks); new ones thought of this often. */
 	static final int EVERY = 10, START_EVERY = 40;
@@ -227,7 +229,7 @@ final class SitDownTalks {
 	}
 
 	/** {@code v} is sitting (or on the way to sit) in a talk, or serving one as barkeep. */
-	static boolean busy(Villager v) {
+	public static boolean busy(Villager v) {
 		if (MEMBERS.containsKey(v.getUUID())) {
 			return true;
 		}

@@ -5,6 +5,7 @@ import com.jaymoskingdoms.FieldBattles.Live;
 import com.jaymoskingdoms.FieldBattles.Slot;
 import com.jaymoskingdoms.FieldBattles.Unit;
 import com.jaymoskingdoms.equestrian.Mounted;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;

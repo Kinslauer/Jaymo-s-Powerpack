@@ -86,7 +86,7 @@ public final class Languages {
 			return Component.translatable("language.jaymoskingdoms." + this.id());
 		}
 
-		static @Nullable Tongue parse(String id) {
+		public static @Nullable Tongue parse(String id) {
 			for (Tongue t : values()) {
 				if (t.id().equals(id)) {
 					return t;
@@ -179,7 +179,7 @@ public final class Languages {
 	static final AttachmentType<String> HOME = AttachmentRegistry.create(JaymosKingdoms.id("home_tongue"),
 		builder -> builder.persistent(Codec.STRING).copyOnDeath());
 	/** How far along a player is in each other tongue (tongue id → points). */
-	static final AttachmentType<Map<String, Integer>> LEARNED = AttachmentRegistry.create(JaymosKingdoms.id("tongues"),
+	public static final AttachmentType<Map<String, Integer>> LEARNED = AttachmentRegistry.create(JaymosKingdoms.id("tongues"),
 		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.INT)).copyOnDeath());
 
 	/** Faction id → its tongue (a seat doesn't move). */
@@ -607,7 +607,7 @@ public final class Languages {
 	}
 
 	/** A line of gibberish in {@code t}. */
-	static Component garble(@Nullable Tongue t, long seed) {
+	public static Component garble(@Nullable Tongue t, long seed) {
 		Tongue tongue = t == null ? Tongue.COMMON : t;
 		RandomSource random = RandomSource.create(seed);
 		StringBuilder line = new StringBuilder();

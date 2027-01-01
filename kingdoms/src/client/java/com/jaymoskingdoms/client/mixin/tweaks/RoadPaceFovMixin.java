@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.client.mixin.tweaks;
 
-import com.jaymoskingdoms.RoadPace;
+import com.jaymoskingdoms.fight.pathing.RoadPace;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;

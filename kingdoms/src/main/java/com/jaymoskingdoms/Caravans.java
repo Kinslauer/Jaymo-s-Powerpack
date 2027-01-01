@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.pathing.OffRoofs;
 import com.jaymoskingdoms.world.animals.AnimalTowns;
 import com.jaymoskingdoms.world.animals.NaturalistWork;
 import com.mojang.serialization.Codec;
@@ -1820,7 +1821,7 @@ public final class Caravans {
 	// ---- its folk ---------------------------------------------------------------------------------------------------
 
 	/** One of a caravan's carters or guards (no one on its fiefdom's roster): (0.7.294) a folk or a villager. */
-	static boolean isCaravanFolk(Worker folk) {
+	public static boolean isCaravanFolk(Worker folk) {
 		return TASK.equals(folk.task());
 	}
 

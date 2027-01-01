@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.faith.Vows;
+import com.jaymoskingdoms.player.gear.Relics;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -163,7 +165,7 @@ public final class Bounties {
 	static final float POST_SAY_CHANCE = 0.5F;
 
 	/** One bounty: who (a villager's UUID, or a player's or a mask's stand-in), shown as; for which court; the price; where last seen; on what. */
-	record Bounty(String target, boolean player, boolean masked, String name, int court, int price, BlockPos last, String crime, long posted,
+	public record Bounty(String target, boolean player, boolean masked, String name, int court, int price, BlockPos last, String crime, long posted,
 		Optional<String> hunter, long taken, boolean dead, boolean boss) {
 		static final Codec<Bounty> CODEC = RecordCodecBuilder.create(i -> i.group(
 				Codec.STRING.fieldOf("target").forGetter(Bounty::target),
@@ -322,7 +324,7 @@ public final class Bounties {
 		return court + "/" + target;
 	}
 
-	static Map<String, Bounty> all(MinecraftServer server) {
+	public static Map<String, Bounty> all(MinecraftServer server) {
 		return server.overworld().getAttachedOrElse(ALL, Map.of());
 	}
 
@@ -343,7 +345,7 @@ public final class Bounties {
 	 * The realm that answers for {@code f}'s law: a kingdom or fiefdom itself, a village its liege's (when it has one),
 	 * else the village; null for a camp.
 	 */
-	static @Nullable Faction court(MinecraftServer server, @Nullable Faction f) {
+	public static @Nullable Faction court(MinecraftServer server, @Nullable Faction f) {
 		if (f == null || f.type() == FactionType.BARBARIAN) {
 			return null;
 		}
@@ -434,7 +436,7 @@ public final class Bounties {
 	}
 
 	/** (Confessions) {@code court} lifts every bounty it has on {@code player} (and the masks known to be theirs); no other court's. */
-	static void lift(MinecraftServer server, ServerPlayer player, int court) {
+	public static void lift(MinecraftServer server, ServerPlayer player, int court) {
 		Set<String> mine = targets(player);
 		Map<String, Bounty> map = new HashMap<>(all(server));
 		if (map.values().removeIf(b -> b.court() == court && b.player() && !b.dead() && mine.contains(b.target()))) {
@@ -471,7 +473,7 @@ public final class Bounties {
 	 * and puts the bill on them: their bounty there grows by that much ({@code cry}: the crime it's for), and a copy of the
 	 * notice finds its way to them by the post.
 	 */
-	static void bill(ServerPlayer player, ServerLevel level, Faction f, String cry, int emeralds) {
+	public static void bill(ServerPlayer player, ServerLevel level, Faction f, String cry, int emeralds) {
 		MinecraftServer server = level.getServer();
 		Faction court = court(server, f);
 		if (court == null || emeralds <= 0) {
@@ -493,7 +495,7 @@ public final class Bounties {
 	// ---- whose bounty is whose -----------------------------------------------------------------------------------------
 
 	/** Every target id {@code player} answers for: their own, their bandit mask's, the mask they wear, and any mask known to be theirs. */
-	static Set<String> targets(ServerPlayer player) {
+	public static Set<String> targets(ServerPlayer player) {
 		Set<String> out = new HashSet<>();
 		out.add(player.getStringUUID());
 		out.add(Identities.standIn(Bandits.key(player)).toString());
@@ -526,7 +528,7 @@ public final class Bounties {
 	}
 
 	/** (0.7.395) {@code body} has a live bounty on them, with any court (Stare Down makes them kneel). */
-	static boolean wanted(MinecraftServer server, LivingEntity body) {
+	public static boolean wanted(MinecraftServer server, LivingEntity body) {
 		return !onAnywhere(server, body).isEmpty();
 	}
 

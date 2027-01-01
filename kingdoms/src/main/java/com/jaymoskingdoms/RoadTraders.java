@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.Cover;
+import com.jaymoskingdoms.fight.tactics.MobCombat;
 import com.jaymoskingdoms.mixin.ChestedHorseInvoker;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;

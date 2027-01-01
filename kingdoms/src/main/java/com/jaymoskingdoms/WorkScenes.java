@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.gear.Crude;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -323,7 +324,7 @@ public final class WorkScenes {
 	}
 
 	/** {@code v} is seen at their work just now. */
-	static boolean working(Villager v) {
+	public static boolean working(Villager v) {
 		return SCENES.containsKey(v.getUUID());
 	}
 

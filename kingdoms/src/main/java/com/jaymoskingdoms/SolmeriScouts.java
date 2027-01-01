@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;

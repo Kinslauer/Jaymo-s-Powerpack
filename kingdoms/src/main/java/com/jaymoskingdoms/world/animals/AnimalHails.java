@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.world.animals;
 
-import com.jaymoskingdoms.Comrades;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.Deeds;
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.Hails.Act;

@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.BandLeaders;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.mojang.serialization.Codec;
 import java.util.ArrayDeque;
 import java.util.ArrayList;

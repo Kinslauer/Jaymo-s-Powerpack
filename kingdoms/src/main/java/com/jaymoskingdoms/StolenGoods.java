@@ -139,7 +139,7 @@ public final class StolenGoods {
 	}
 
 	/** Marks {@code stack} as taken from {@code f} by {@code by} (not coins); {@code seen}: someone saw it taken. */
-	static void mark(ServerLevel level, ItemStack stack, Faction f, @Nullable ServerPlayer by, boolean seen) {
+	public static void mark(ServerLevel level, ItemStack stack, Faction f, @Nullable ServerPlayer by, boolean seen) {
 		if (STOLEN != null && !stack.isEmpty() && !Currencies.isMoney(stack)) {
 			stack.set(STOLEN, new Mark(f.id(), level.getGameTime() / 24000L, Optional.ofNullable(by).map(ServerPlayer::getUUID), seen));
 		}

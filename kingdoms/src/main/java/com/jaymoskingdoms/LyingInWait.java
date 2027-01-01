@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
@@ -26,7 +27,7 @@ import org.jspecify.annotations.Nullable;
  * comes within {@link #SPRING} or one of them is struck; then they're all up at once. Out of sight it gives them the first
  * blow ({@link #FIRST_BLOW}). Having sprung, a band doesn't hide again at that stop.
  */
-final class LyingInWait {
+public final class LyingInWait {
 	/** How far off the road they hide (blocks, least and most). */
 	static final int HIDE_NEAR = 4, HIDE_FAR = 14;
 	/** They spring at their prey this near (blocks). */
@@ -78,7 +79,7 @@ final class LyingInWait {
 	}
 
 	/** {@code m} is lying in wait by a road: no guard's own eyes set him on anyone ({@link McaCompat#foe}), and nobody has seen him. */
-	static boolean lying(Entity m) {
+	public static boolean lying(Entity m) {
 		return !HIDING.isEmpty() && m instanceof Mob mob && HIDING.containsKey(mob);
 	}
 

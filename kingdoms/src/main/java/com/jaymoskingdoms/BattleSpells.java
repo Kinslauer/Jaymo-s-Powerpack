@@ -1,5 +1,8 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.Deafened;
+import com.jaymoskingdoms.fight.combat.Nets;
+import com.jaymoskingdoms.fight.combat.Saves;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.particles.ParticleTypes;

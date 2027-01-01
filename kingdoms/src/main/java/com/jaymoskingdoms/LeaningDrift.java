@@ -1,5 +1,9 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.BandLeaders;
+import com.jaymoskingdoms.fight.tactics.Callouts;
+import com.jaymoskingdoms.fight.tactics.Comrades;
+import com.jaymoskingdoms.fight.tactics.FoeLore;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -135,7 +139,7 @@ public final class LeaningDrift {
 	}
 
 	/** The leaning a band has turned to after its losses (a guard's), or null. Applied as everyone's second. */
-	static Comrades.@Nullable Leaning bandLeans(Mob m, String side) {
+	public static Comrades.@Nullable Leaning bandLeans(Mob m, String side) {
 		if (!FoeLore.keeps(side) || !(m.level() instanceof ServerLevel level)) {
 			return null;
 		}

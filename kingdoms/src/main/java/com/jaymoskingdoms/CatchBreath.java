@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.Saves;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -219,7 +220,7 @@ public final class CatchBreath {
 	}
 
 	/** Whether {@code player} is sat the way a rest wants: at a lit fire, on a bench or stool, or on a horse standing still. */
-	static boolean resting(ServerLevel level, ServerPlayer player) {
+	public static boolean resting(ServerLevel level, ServerPlayer player) {
 		if (player.isSleeping() || player.isSprinting() || player.isSwimming() || PowersCompat.helpless(player)) {
 			return false;
 		}
@@ -244,7 +245,7 @@ public final class CatchBreath {
 	}
 
 	/** Nothing hunting them near, and no blow lately. */
-	static boolean calm(ServerLevel level, ServerPlayer player) {
+	public static boolean calm(ServerLevel level, ServerPlayer player) {
 		@Nullable Long hurt = HURT.get(player.getUUID());
 		if (hurt != null && level.getGameTime() - hurt < HURT_GAP) {
 			return false;

@@ -248,6 +248,15 @@ public class WebSymbioteBlob extends PathfinderMob {
 		return this;
 	}
 
+	/** {@code caller}, who wears one of its own kind, has called it ({@link ShellSpire}): it makes for them, and leaves everybody about be for {@code ticks}. */
+	void called(Player caller, int ticks) {
+		if (this.sleepOwner == null && this.rampageSite == null && this.remains == null) {
+			this.pursue(caller);
+			this.quarry = null;
+			this.mobRest = Math.max(this.mobRest, ticks);
+		}
+	}
+
 	/**
 	 * (0.15.52) A step of the chase: near enough, it goes for them as for any host (one who already has a symbiote, it
 	 * only settles down near); far off, it heads their way, and once nobody else is watching it, it crawls the rest of

@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.Deafened;
+import com.jaymoskingdoms.fight.combat.Will;
 import com.jaymoskingdoms.night.undead.Thralls;
 import java.util.List;
 import java.util.function.Function;
@@ -133,7 +135,7 @@ public final class Arcana {
 		});
 	}
 
-	static Item item(String name, Function<Item.Properties, Item> make) {
+	public static Item item(String name, Function<Item.Properties, Item> make) {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, JaymosKingdoms.id(name));
 		return Registry.register(BuiltInRegistries.ITEM, key, make.apply(new Item.Properties().setId(key).rarity(Rarity.UNCOMMON)));
 	}

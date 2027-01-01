@@ -1,5 +1,8 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.faith.Patron;
+import com.jaymoskingdoms.player.faith.Patrons;
+import com.jaymoskingdoms.player.faith.RealmFaiths;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -46,7 +49,7 @@ public final class Standing {
 	 * {@code w}'s lines brought up to date (from {@link Workers#step}), or taken off if they're neither ruler nor guard
 	 * (nor, 0.7.242, one of a ship's crew aboard her: {@link Crewmen#lines}).
 	 */
-	static void update(ServerLevel level, Worker w) {
+	public static void update(ServerLevel level, Worker w) {
 		PathfinderMob mob = w.mob();
 		Faction f = Factions.get(level.getServer(), w.factionId());
 		boolean crew = Crewmen.tagged(mob);

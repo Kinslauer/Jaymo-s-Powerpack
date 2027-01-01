@@ -102,15 +102,15 @@ public class TombGuard extends Monster {
 			// (two hands on that: no shield), by who they are
 			net.minecraft.world.item.ItemStack blade = net.minecraft.world.item.ItemStack.EMPTY;
 			if (!second) {
-				com.jaymoskingdoms.Arsenal.Arm[] bronze = {com.jaymoskingdoms.Arsenal.Arm.LEGION_SWORD, com.jaymoskingdoms.Arsenal.Arm.LONGSWORD,
-					com.jaymoskingdoms.Arsenal.Arm.CLAYMORE};
-				blade = com.jaymoskingdoms.Arsenal.stack(bronze[Math.floorMod(this.getUUID().hashCode(), bronze.length)], com.jaymoskingdoms.Arsenal.Metal.BRONZE);
+				com.jaymoskingdoms.fight.tactics.Arsenal.Arm[] bronze = {com.jaymoskingdoms.fight.tactics.Arsenal.Arm.LEGION_SWORD, com.jaymoskingdoms.fight.tactics.Arsenal.Arm.LONGSWORD,
+					com.jaymoskingdoms.fight.tactics.Arsenal.Arm.CLAYMORE};
+				blade = com.jaymoskingdoms.fight.tactics.Arsenal.stack(bronze[Math.floorMod(this.getUUID().hashCode(), bronze.length)], com.jaymoskingdoms.fight.tactics.Arsenal.Metal.BRONZE);
 			}
 			this.setItemSlot(EquipmentSlot.MAINHAND, blade.isEmpty() ? OldRuler.arm(second ? "bronze_leaf_spear" : "bronze_legion_sword", Items.IRON_SWORD) : blade);
 			net.minecraft.world.item.ItemStack bronzeShield = rallied
 				? OldAge.paintedBronzeShield(this.registryAccess(), "legion_chevron", net.minecraft.world.item.DyeColor.RED, net.minecraft.world.item.DyeColor.YELLOW)
 				: OldAge.randomPillaredShield(this.registryAccess(), this.getRandom());
-			this.setItemSlot(EquipmentSlot.OFFHAND, com.jaymoskingdoms.Arsenal.twoHanded(this.getMainHandItem()) ? net.minecraft.world.item.ItemStack.EMPTY
+			this.setItemSlot(EquipmentSlot.OFFHAND, com.jaymoskingdoms.fight.tactics.Arsenal.twoHanded(this.getMainHandItem()) ? net.minecraft.world.item.ItemStack.EMPTY
 				: bronzeShield.isEmpty() ? OldRuler.arm(second ? people.shield2 : people.shield, Items.SHIELD) : bronzeShield);
 			OldRuler.dress(this, rallied ? "heavy_bronze" : "crested_bronze", ARMS_DROP);
 		} else {

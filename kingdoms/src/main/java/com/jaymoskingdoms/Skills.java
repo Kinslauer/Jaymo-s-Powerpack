@@ -1,6 +1,16 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.bosses.Knowledge;
+import com.jaymoskingdoms.fight.combat.CombatArts;
+import com.jaymoskingdoms.fight.combat.ShieldThrow;
+import com.jaymoskingdoms.fight.combat.Staredowns;
+import com.jaymoskingdoms.fight.combat.Will;
+import com.jaymoskingdoms.fight.combat.WillClash;
+import com.jaymoskingdoms.fight.stealth.StealthKills;
+import com.jaymoskingdoms.fight.stealth.TrailReading;
+import com.jaymoskingdoms.player.faith.Blessings;
+import com.jaymoskingdoms.player.faith.Patron;
+import com.jaymoskingdoms.player.faith.Patrons;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.HashMap;
@@ -108,7 +118,7 @@ public final class Skills {
 	 * faith), at most every {@link #FREERUN_XP_TICKS} (20 s); a hidden blade leap that lands on its mark
 	 * ({@link HiddenBlade}).
 	 */
-	static final int XP_FREERUN = 1, XP_BLADE_LEAP = 6;
+	public static final int XP_FREERUN = 1, XP_BLADE_LEAP = 6;
 	static final long FREERUN_XP_TICKS = 400L;
 	/**
 	 * (0.7.111) Stealth experience for mob senses ({@link Senses}): a sneak attack (at most every {@link #SNEAK_XP_TICKS}, 20 s),
@@ -851,7 +861,7 @@ public final class Skills {
 	}
 
 	/** Puts (or with {@code amount} 0, takes off) the skill tree's modifier {@code id} on {@code player}'s {@code attribute}. */
-	static void modifier(ServerPlayer player, Holder<Attribute> attribute, String id, double amount, AttributeModifier.Operation operation) {
+	public static void modifier(ServerPlayer player, Holder<Attribute> attribute, String id, double amount, AttributeModifier.Operation operation) {
 		AttributeInstance instance = player.getAttribute(attribute);
 		if (instance == null) {
 			return;
@@ -1172,7 +1182,7 @@ public final class Skills {
 	}
 
 	/** (0.7.111) A sneak attack: a little experience, at most every {@link #SNEAK_XP_TICKS}. */
-	static void sneakAttack(ServerPlayer player, long now) {
+	public static void sneakAttack(ServerPlayer player, long now) {
 		if (NEXT_SNEAK_XP.getOrDefault(player.getUUID(), 0L) > now) {
 			return;
 		}
@@ -1182,7 +1192,7 @@ public final class Skills {
 	}
 
 	/** (0.7.136) Sneaking past monsters unseen for a while ({@link Senses}): a little experience. */
-	static void sneakPast(ServerPlayer player) {
+	public static void sneakPast(ServerPlayer player) {
 		grant(player, Pillar.STEALTH, XP_SNEAK_PAST);
 	}
 
@@ -1196,7 +1206,7 @@ public final class Skills {
 	}
 
 	/** (0.7.111) An assassination (an unaware hidden blade stab): more experience, every time. */
-	static void assassination(ServerPlayer player) {
+	public static void assassination(ServerPlayer player) {
 		grant(player, Pillar.STEALTH, XP_ASSASSINATION);
 		ClassTrees.give(player, Classes.PlayerClass.THIEF, ClassTrees.XP_SNEAK * 2);
 	}
@@ -1221,7 +1231,7 @@ public final class Skills {
 	}
 
 	/** The share of their sight sneaking hides {@code player} by (Soft Step). */
-	static double sneakFactor(Player player, double base) {
+	public static double sneakFactor(Player player, double base) {
 		return Math.max(0.1, base - SOFT_STEP_PER_RANK * rank(player, Perk.SOFT_STEP) - Heritage.sneak(player) - Blessings.sneak(player));
 	}
 

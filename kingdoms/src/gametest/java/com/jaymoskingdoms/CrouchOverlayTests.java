@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.stealth.Senses;
 import io.netty.buffer.Unpooled;
 import net.conczin.mca.server.world.data.PlayerSaveData;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;

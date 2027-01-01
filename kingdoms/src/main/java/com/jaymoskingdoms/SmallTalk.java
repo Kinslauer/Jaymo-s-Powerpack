@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Arsenal;
 import com.jaymoskingdoms.world.animals.Vipers;
 import java.util.ArrayList;
 import java.util.HashMap;

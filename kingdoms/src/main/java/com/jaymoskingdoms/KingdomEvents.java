@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.faith.PatronChampions;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -50,9 +51,9 @@ import org.jspecify.annotations.Nullable;
  */
 public final class KingdomEvents {
 	/** A bell this close to a player becomes a capital, if no realm's seat is within {@code CAPITAL_SPACING}; else a village. */
-	static final int FOUND_RANGE = 48, CAPITAL_SPACING = 320;
+	public static final int FOUND_RANGE = 48, CAPITAL_SPACING = 320;
 	/** A bell this close to any faction's seat is part of that settlement (a town with several bells), not a new one. */
-	static final int TOWN_RADIUS = 64;
+	public static final int TOWN_RADIUS = 64;
 	/** Land claimed around a new capital: a square this many chunks out each way. */
 	static final int CLAIM_RADIUS = 6;
 	/** Land claimed round a castle raised beside a new capital's town (chunks out each way: The Lost Castle is 116 across). */
@@ -293,7 +294,7 @@ public final class KingdomEvents {
 	 * (with {@code kind}, its seat is that kind of castle, built beside the village as before 0.5; without, it takes the
 	 * village's own buildings if {@code capital} is in a village, else a castle of a random kind: operators only)
 	 */
-	static Faction found(ServerLevel level, BlockPos capital, Castle.@Nullable Kind kind) {
+	public static Faction found(ServerLevel level, BlockPos capital, Castle.@Nullable Kind kind) {
 		// a cleared lost castle claimed with a crown: its hall the throne room (LostCastles)
 		StructureStart lost = kind == null ? LostCastles.claimable(level, capital) : null;
 		if (lost != null) {
@@ -576,6 +577,11 @@ public final class KingdomEvents {
 		}
 		Castle.Keep keep = Factions.keep(level.getServer(), faction.id());
 		if (keep == null || keep.posts().isEmpty()) {
+			// (a Blossom village's archer is the lookout in its watch tower)
+			Worker lookout = faction.type() == FactionType.VILLAGE && BlossomVillages.blossom(level, faction) ? TowerWatch.enlist(level, faction) : null;
+			if (lookout != null) {
+				return lookout;
+			}
 			return spawn(level, faction, Folk.GUARD);
 		}
 		if (Workers.inPlace(faction, Folk.ARCHER)) {
@@ -882,7 +888,7 @@ public final class KingdomEvents {
 		}
 	}
 
-	static void announce(MinecraftServer server, Component message) {
+	public static void announce(MinecraftServer server, Component message) {
 		// (0.7.201) not in everyone's chat: the news, brought by a pigeon or a townsman
 		Post.news(server, message);
 	}

@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.MobShields;
 import com.jaymoskingdoms.tinker.Mimic;
 import java.util.HashMap;
 import java.util.List;
@@ -92,7 +93,7 @@ public final class WarExtras {
 	// ---- Warlord --------------------------------------------------------------------------------------------------------------
 
 	/** Drilled: how many times as fast {@code player}'s formation forms up (1: not drilled). */
-	static float drilled(Player player) {
+	public static float drilled(Player player) {
 		return 1.0F + (DRILLED_PACE - 1.0F) * Math.min(1.0F, ClassTrees.power(player, DRILLED));
 	}
 

@@ -57,9 +57,9 @@ public final class Crowns {
 	/** (0.7.498) Silver (coins; once emeralds) to found a realm (it seeds the treasury, which counts in silver). */
 	static final int FOUND_COST = 256;
 	/** A ruler slain this close to their throne fell in their own hall. */
-	static final double USURP_RANGE = 16.0;
+	public static final double USURP_RANGE = 16.0;
 	/** What a usurper's name is worth with the realm's allies. */
-	static final int REP_USURP_ALLIES = -200;
+	public static final int REP_USURP_ALLIES = -200;
 	/** How long a conqueror has to claim a crown (ticks). */
 	static final long CLAIM_TICKS = 24000L;
 
@@ -132,7 +132,7 @@ public final class Crowns {
 	 * wardens' charge and its law's quarrel with them ended. The villager on the throne (or the next, by tomorrow) is
 	 * their steward.
 	 */
-	static void crown(MinecraftServer server, Faction f, UUID player) {
+	public static void crown(MinecraftServer server, Faction f, UUID player) {
 		Faction old = Factions.of(server, player);
 		if (old != null && old.id() != f.id()) {
 			if (rules(server, old, player)) {
@@ -177,7 +177,7 @@ public final class Crowns {
 	}
 
 	/** Where {@code f}'s ruler sits: its keep's throne, else its seat. */
-	static BlockPos throne(MinecraftServer server, Faction f) {
+	public static BlockPos throne(MinecraftServer server, Faction f) {
 		Castle.Keep keep = Factions.keep(server, f.id());
 		return keep != null ? keep.throne() : f.seat();
 	}

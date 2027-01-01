@@ -122,7 +122,7 @@ public final class PassiveBlocks {
 		Method blocks = null, spend = null, valor = null, keen = null, snatch = null, iron = null, trained = null, mobBroken = null, mobCaught = null;
 		if (FabricLoader.getInstance().isModLoaded("jaymoskingdoms")) {
 			try {
-				Class<?> c = Class.forName("com.jaymoskingdoms.Disciplines");
+				Class<?> c = Class.forName("com.jaymoskingdoms.fight.combat.Disciplines");
 				blocks = c.getMethod("blocks", ServerPlayer.class);
 				spend = c.getMethod("spend", ServerPlayer.class, int.class);
 				valor = c.getMethod("valorFists", ServerPlayer.class);
@@ -130,8 +130,8 @@ public final class PassiveBlocks {
 				snatch = c.getMethod("snatch", ServerPlayer.class);
 				iron = c.getMethod("ironGuard", ServerPlayer.class);
 				trained = c.getMethod("trained", ServerPlayer.class, int.class);
-				mobBroken = Class.forName("com.jaymoskingdoms.MobBlocks").getMethod("broken", net.minecraft.world.entity.Mob.class);
-				mobCaught = Class.forName("com.jaymoskingdoms.MobBlocks").getMethod("caughtNow", net.minecraft.world.entity.Mob.class);
+				mobBroken = Class.forName("com.jaymoskingdoms.fight.tactics.MobBlocks").getMethod("broken", net.minecraft.world.entity.Mob.class);
+				mobCaught = Class.forName("com.jaymoskingdoms.fight.tactics.MobBlocks").getMethod("caughtNow", net.minecraft.world.entity.Mob.class);
 			} catch (ReflectiveOperationException | LinkageError e) {
 				// (an older Kingdoms: no disciplines; the defaults below)
 			}

@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.player.gear.FoundQuality;
 import java.util.List;
 import java.util.Optional;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -175,7 +176,7 @@ public final class Artificers {
 	}
 
 	/** Whether {@code player} carries {@code n} of {@code item} (always, in creative). */
-	static boolean has(ServerPlayer player, Item item, int n) {
+	public static boolean has(ServerPlayer player, Item item, int n) {
 		if (player.isCreative()) {
 			return true;
 		}
@@ -188,7 +189,7 @@ public final class Artificers {
 		return have >= n;
 	}
 
-	static boolean take(ServerPlayer player, Item item, int n) {
+	public static boolean take(ServerPlayer player, Item item, int n) {
 		if (player.isCreative()) {
 			return true;
 		}

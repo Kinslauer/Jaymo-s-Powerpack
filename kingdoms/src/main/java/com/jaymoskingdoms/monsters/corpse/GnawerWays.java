@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.monsters.corpse;
 
-import com.jaymoskingdoms.FindAWay;
-import com.jaymoskingdoms.GapJumps;
+import com.jaymoskingdoms.fight.tactics.FindAWay;
+import com.jaymoskingdoms.fight.pathing.GapJumps;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.graveyard.entities.GhoulEntity;
 import java.util.IdentityHashMap;

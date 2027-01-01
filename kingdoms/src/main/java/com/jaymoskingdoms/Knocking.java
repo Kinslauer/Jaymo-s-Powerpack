@@ -103,7 +103,7 @@ public final class Knocking {
 	}
 
 	/** (the ] wheel's Knock) {@code player} knocks on the shut door, or the shop's shutters, they're facing, if there is one in reach. */
-	static void gestured(ServerPlayer player) {
+	public static void gestured(ServerPlayer player) {
 		if (player.pick(GESTURE_REACH, 1.0F, false) instanceof net.minecraft.world.phys.BlockHitResult hit && hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
 			ServerLevel level = player.level();
 			BlockState state = level.getBlockState(hit.getBlockPos());

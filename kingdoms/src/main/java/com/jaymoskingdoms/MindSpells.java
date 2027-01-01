@@ -1,6 +1,11 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.bosses.Legendary;
+import com.jaymoskingdoms.fight.combat.Charm;
+import com.jaymoskingdoms.fight.combat.Fear;
+import com.jaymoskingdoms.fight.combat.HeldFast;
+import com.jaymoskingdoms.fight.combat.Saves;
+import com.jaymoskingdoms.player.gear.WornGear;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;

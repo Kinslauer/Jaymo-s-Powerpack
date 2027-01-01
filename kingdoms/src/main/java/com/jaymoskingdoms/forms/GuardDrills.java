@@ -265,7 +265,7 @@ public final class GuardDrills {
 	/** (0.7.385) Whether {@code id} (a player, or a veteran) is in a drill just now: a duel or a bout doesn't begin on them then. */
 	public static boolean busy(UUID id) {
 		// (and training with someone: TrainingPartners)
-		if (RUNS.containsKey(id) || com.jaymoskingdoms.TrainingPartners.busy(id)) {
+		if (RUNS.containsKey(id) || com.jaymoskingdoms.player.training.TrainingPartners.busy(id)) {
 			return true;
 		}
 		for (Run run : RUNS.values()) {
@@ -279,7 +279,7 @@ public final class GuardDrills {
 	/** Whether a blow between {@code a} and {@code b} is a drill's spar (no crime). */
 	public static boolean sparring(net.minecraft.world.entity.Entity a, net.minecraft.world.entity.Entity b) {
 		// (and a training partner's session: TrainingPartners)
-		if (justSparred(a, b) || com.jaymoskingdoms.TrainingPartners.training(a, b)) {
+		if (justSparred(a, b) || com.jaymoskingdoms.player.training.TrainingPartners.training(a, b)) {
 			return true;
 		}
 		return drill(a, b, false);
@@ -591,7 +591,7 @@ public final class GuardDrills {
 			}
 			if (now % COACH_EVERY == 0L && run.leadTo == null) {
 				// (Andy's Kingdom Come pick t1) the veteran coaches you through it (Powers' Coaching)
-				com.jaymoskingdoms.DrillBridge.coach(player, guard, COACH_EVERY * 2);
+				com.jaymoskingdoms.player.training.DrillBridge.coach(player, guard, COACH_EVERY * 2);
 			}
 			switch (run.kind) {
 				case GATE -> tickGate(level, player, guard, run);
@@ -870,7 +870,7 @@ public final class GuardDrills {
 		}
 		Forms.practice(player, pick, PRACTICE);
 		// (a boxer's style gains from the drill too: Jaymo's Powers' boxing)
-		com.jaymoskingdoms.PowersCompat.boxingTrained(player, com.jaymoskingdoms.BoxingTeachers.DRILL_POINTS);
+		com.jaymoskingdoms.PowersCompat.boxingTrained(player, com.jaymoskingdoms.player.training.BoxingTeachers.DRILL_POINTS);
 		Post.aside(player.getUUID(), Component.translatable("tidings.jaymoskingdoms.drill.practiced", guard.getDisplayName(), formName(pick)));
 	}
 

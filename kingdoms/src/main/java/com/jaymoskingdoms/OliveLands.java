@@ -62,7 +62,7 @@ public final class OliveLands {
 	}
 
 	/** Whether {@code who} is bold with wine (Kitchen's boldness): nothing frightens them while it lasts. */
-	static boolean bold(LivingEntity who) {
+	public static boolean bold(LivingEntity who) {
 		if (boldness == null) {
 			boldness = BuiltInRegistries.MOB_EFFECT.get(BOLDNESS).map(h -> (Holder<MobEffect>) h).orElse(null);
 		}

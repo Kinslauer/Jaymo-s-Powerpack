@@ -717,10 +717,13 @@ def check_tale(path):
             c.err("tale", f"missing '{key}'")
     if c.errors:
         return c.errors
-    unknown = set(tale) - {"title", "arc", "start", "roll", "cast", "places", "first", "steps", "endings", "signs", "overheard", "worry", "tending", "aim"}
+    unknown = set(tale) - {"title", "arc", "start", "roll", "cast", "places", "first", "steps", "endings", "signs", "overheard", "worry", "tending", "aim", "guided"}
     if unknown:
         c.err("tale", f"unknown fields {sorted(unknown)}")
     check_signs(c, tale)
+    # ("guided": its steps are marked on the map and in the world whether they've been found or not, QuestMarks)
+    if "guided" in tale and not isinstance(tale["guided"], bool):
+        c.err("guided", "guided is true or false")
     if "tending" in tale:
         # (TaleTending: one of the cast keeps an eye on the player until a step)
         tending = tale["tending"]

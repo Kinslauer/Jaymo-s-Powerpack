@@ -1311,7 +1311,7 @@ public final class LoreFilmClient {
 			Item found = id == null ? null : BuiltInRegistries.ITEM.getOptional(id).orElse(null);
 			if (found != null) {
 				// (a stone or wooden tool is Jaymo's Powers' Tinkers one, as in the world)
-				return com.jaymoskingdoms.Crude.stack(found);
+				return com.jaymoskingdoms.player.gear.Crude.stack(found);
 			}
 		}
 		return ItemStack.EMPTY;

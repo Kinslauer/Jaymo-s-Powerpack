@@ -1,8 +1,8 @@
 package com.jaymoskingdoms.colossus;
 
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.Patron;
-import com.jaymoskingdoms.Patrons;
+import com.jaymoskingdoms.player.faith.Patron;
+import com.jaymoskingdoms.player.faith.Patrons;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;

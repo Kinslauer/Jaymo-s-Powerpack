@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.pathing.Courses;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -25,7 +26,7 @@ import org.jspecify.annotations.Nullable;
  * evening plan for the night — a quiet evening at home, heading to the tavern, sitting by a lit town campfire
  * ({@link TownFiresides}), or walking over to visit a neighbour's house — complementing {@link Overheard} scenes.
  */
-final class EveningRoutines {
+public final class EveningRoutines {
 	enum Plan {
 		HOME,
 		TAVERN,
@@ -80,7 +81,7 @@ final class EveningRoutines {
 	}
 
 	/** {@code v} is on the way to where they're spending the evening. */
-	static boolean underway(Villager v) {
+	public static boolean underway(Villager v) {
 		Routine r = PLANS.get(v.getUUID());
 		return r != null && !r.over && r.plan != Plan.CAMPFIRE;
 	}

@@ -1,5 +1,8 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.stealth.Hearing;
+import com.jaymoskingdoms.fight.tactics.MobCombat;
+import com.jaymoskingdoms.player.gear.Javelins;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;

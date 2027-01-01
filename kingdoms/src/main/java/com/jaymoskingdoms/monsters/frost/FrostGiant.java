@@ -8,7 +8,7 @@ import com.geckolib.animation.RawAnimation;
 import com.geckolib.util.GeckoLibUtil;
 import com.jaymoskingdoms.bosses.BossBars;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.MobCombat;
+import com.jaymoskingdoms.fight.tactics.MobCombat;
 import com.jaymoskingdoms.PowersCompat;
 import java.util.ArrayList;
 import java.util.EnumSet;

@@ -5662,3 +5662,24 @@ Andy's pick: big schools show as dark patches moving under the water.
   got a warning when there was none: about 12,000 on the server in four days. None is written down now
   (`NoGridOnOtherTablesMixin`). The crafting table keeps its grid as before.
 - Tested by Kingdoms' `SpeedTests.smithingTableHasNoGrid`. Not played.
+
+## 0.10.47 (2026-12-31): follow Kingdoms' moved disciplines (#4596)
+
+- Nothing changes in play. `PassiveBlocks` looks for Kingdoms' `Disciplines` in its new folder, `fight/combat`; update both mods together.
+- Built, not played.
+
+## 0.10.48 (2026-12-31): follow Kingdoms' moved fighters (#4600)
+
+- Nothing changes in play. Kitchen's combat looks for Kingdoms' `MobShields`, `MobBlocks`, `MobCombat`, `FightSkill` and `NpcMight` in their new folder, `fight/tactics`; update both mods together.
+- Built, not played.
+
+## 0.10.49 (2026-12-31): held ragdolls stay held (#4595)
+
+- `MobRagdolls.setSpeed` (Jaymo's Powers' air combos) leaves a gripped or hovering mob alone, and refuses a speed that isn't a finite number.
+- `MobRagdolls.held` tells Powers whether a limp mob is in somebody's hold.
+- Built; not played.
+
+## 0.10.50 (2027-01-01): follow Kingdoms' moved commandments (#4601)
+
+- Nothing changes in play. `Finishers` looks for Kingdoms' `Commandments` in its new folder, `player/faith`; update both mods together.
+- Built, not played.

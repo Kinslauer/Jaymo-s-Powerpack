@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.champions;
 
 import com.jaymoskingdoms.bosses.BossPosture;
-import com.jaymoskingdoms.PatronChampion;
+import com.jaymoskingdoms.player.faith.PatronChampion;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;

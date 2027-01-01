@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin.fifth;
 
-import com.jaymoskingdoms.FoeStudy;
+import com.jaymoskingdoms.fight.tactics.FoeStudy;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;

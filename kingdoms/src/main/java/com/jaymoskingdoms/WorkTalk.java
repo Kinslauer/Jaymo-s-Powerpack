@@ -105,7 +105,7 @@ public final class WorkTalk {
 	}
 
 	/** The job that's {@code mob}'s trade (by their MCA profession), or null. */
-	static Careers.@Nullable Job trade(LivingEntity mob) {
+	public static Careers.@Nullable Job trade(LivingEntity mob) {
 		if (!(mob instanceof Villager v)) {
 			return null;
 		}

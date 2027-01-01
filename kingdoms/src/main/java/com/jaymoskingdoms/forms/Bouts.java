@@ -99,12 +99,12 @@ public final class Bouts {
 	/** A choice of discipline not made this long after it was offered (ticks) lapses. */
 	static final int CHOOSE_TICKS = 1200;
 	/** The champion's weapon is drawn from these. */
-	static final List<com.jaymoskingdoms.Arsenal.Arm> PRIZES = List.of(com.jaymoskingdoms.Arsenal.Arm.LONGSWORD,
-		com.jaymoskingdoms.Arsenal.Arm.CLAYMORE, com.jaymoskingdoms.Arsenal.Arm.BROADSWORD, com.jaymoskingdoms.Arsenal.Arm.SABER,
-		com.jaymoskingdoms.Arsenal.Arm.RAPIER, com.jaymoskingdoms.Arsenal.Arm.WAR_AXE, com.jaymoskingdoms.Arsenal.Arm.FLANGED_MACE,
-		com.jaymoskingdoms.Arsenal.Arm.GLAIVE, com.jaymoskingdoms.Arsenal.Arm.BEC_DE_CORBIN, com.jaymoskingdoms.Arsenal.Arm.BEARDED_AXE,
-		com.jaymoskingdoms.Arsenal.Arm.BROAD_SABRE, com.jaymoskingdoms.Arsenal.Arm.SWORD, com.jaymoskingdoms.Arsenal.Arm.AXE,
-		com.jaymoskingdoms.Arsenal.Arm.SPEAR, com.jaymoskingdoms.Arsenal.Arm.MACE);
+	static final List<com.jaymoskingdoms.fight.tactics.Arsenal.Arm> PRIZES = List.of(com.jaymoskingdoms.fight.tactics.Arsenal.Arm.LONGSWORD,
+		com.jaymoskingdoms.fight.tactics.Arsenal.Arm.CLAYMORE, com.jaymoskingdoms.fight.tactics.Arsenal.Arm.BROADSWORD, com.jaymoskingdoms.fight.tactics.Arsenal.Arm.SABER,
+		com.jaymoskingdoms.fight.tactics.Arsenal.Arm.RAPIER, com.jaymoskingdoms.fight.tactics.Arsenal.Arm.WAR_AXE, com.jaymoskingdoms.fight.tactics.Arsenal.Arm.FLANGED_MACE,
+		com.jaymoskingdoms.fight.tactics.Arsenal.Arm.GLAIVE, com.jaymoskingdoms.fight.tactics.Arsenal.Arm.BEC_DE_CORBIN, com.jaymoskingdoms.fight.tactics.Arsenal.Arm.BEARDED_AXE,
+		com.jaymoskingdoms.fight.tactics.Arsenal.Arm.BROAD_SABRE, com.jaymoskingdoms.fight.tactics.Arsenal.Arm.SWORD, com.jaymoskingdoms.fight.tactics.Arsenal.Arm.AXE,
+		com.jaymoskingdoms.fight.tactics.Arsenal.Arm.SPEAR, com.jaymoskingdoms.fight.tactics.Arsenal.Arm.MACE);
 
 	/** The lists' disciplines (Andy's pick a1). The order is the screen's and the packet's. */
 	public enum Discipline {
@@ -588,11 +588,11 @@ public final class Bouts {
 	static boolean fits(ServerPlayer player, Discipline discipline) {
 		ItemStack main = player.getMainHandItem(), off = player.getOffhandItem();
 		String kind = com.jaymoskingdoms.PowersCompat.weaponKind(main);
-		com.jaymoskingdoms.Arsenal.Arm arm = com.jaymoskingdoms.Arsenal.armOf(main);
+		com.jaymoskingdoms.fight.tactics.Arsenal.Arm arm = com.jaymoskingdoms.fight.tactics.Arsenal.armOf(main);
 		return switch (discipline) {
-			case LONGSWORD -> off.isEmpty() && (arm == com.jaymoskingdoms.Arsenal.Arm.LONGSWORD || arm == com.jaymoskingdoms.Arsenal.Arm.CLAYMORE
+			case LONGSWORD -> off.isEmpty() && (arm == com.jaymoskingdoms.fight.tactics.Arsenal.Arm.LONGSWORD || arm == com.jaymoskingdoms.fight.tactics.Arsenal.Arm.CLAYMORE
 				|| "GREATSWORD".equals(kind));
-			case SWORD_AND_SHIELD -> ("SWORD".equals(kind) || "RAPIER".equals(kind)) && !com.jaymoskingdoms.Arsenal.twoHanded(main)
+			case SWORD_AND_SHIELD -> ("SWORD".equals(kind) || "RAPIER".equals(kind)) && !com.jaymoskingdoms.fight.tactics.Arsenal.twoHanded(main)
 				&& off.has(net.minecraft.core.component.DataComponents.BLOCKS_ATTACKS);
 			case ARMOURED -> !player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).isEmpty();
 		};
@@ -604,9 +604,9 @@ public final class Bouts {
 		ItemStack main = ItemStack.EMPTY, off = ItemStack.EMPTY;
 		boolean chest = false;
 		switch (run.discipline) {
-			case LONGSWORD -> main = com.jaymoskingdoms.Arsenal.stack(com.jaymoskingdoms.Arsenal.Arm.LONGSWORD, com.jaymoskingdoms.Arsenal.Metal.IRON);
+			case LONGSWORD -> main = com.jaymoskingdoms.fight.tactics.Arsenal.stack(com.jaymoskingdoms.fight.tactics.Arsenal.Arm.LONGSWORD, com.jaymoskingdoms.fight.tactics.Arsenal.Metal.IRON);
 			case SWORD_AND_SHIELD -> {
-				main = com.jaymoskingdoms.Arsenal.stack(com.jaymoskingdoms.Arsenal.Arm.SWORD, com.jaymoskingdoms.Arsenal.Metal.IRON);
+				main = com.jaymoskingdoms.fight.tactics.Arsenal.stack(com.jaymoskingdoms.fight.tactics.Arsenal.Arm.SWORD, com.jaymoskingdoms.fight.tactics.Arsenal.Metal.IRON);
 				off = new ItemStack(Items.SHIELD);
 			}
 			case ARMOURED -> chest = foe.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).isEmpty();
@@ -654,11 +654,11 @@ public final class Bouts {
 
 	/** The champion's weapon: one of {@link #PRIZES}, steel at a festival, iron else (or the best it comes in below). */
 	private static ItemStack prize(ServerLevel level, boolean festival) {
-		List<com.jaymoskingdoms.Arsenal.Arm> arms = new ArrayList<>(PRIZES);
+		List<com.jaymoskingdoms.fight.tactics.Arsenal.Arm> arms = new ArrayList<>(PRIZES);
 		java.util.Collections.shuffle(arms, new java.util.Random(level.getRandom().nextLong()));
-		for (com.jaymoskingdoms.Arsenal.Arm arm : arms) {
-			ItemStack stack = com.jaymoskingdoms.Arsenal.stack(arm, festival ? com.jaymoskingdoms.Arsenal.Metal.STEEL : com.jaymoskingdoms.Arsenal.Metal.IRON);
-			if (!stack.isEmpty() && !com.jaymoskingdoms.Arsenal.barred(stack)) {
+		for (com.jaymoskingdoms.fight.tactics.Arsenal.Arm arm : arms) {
+			ItemStack stack = com.jaymoskingdoms.fight.tactics.Arsenal.stack(arm, festival ? com.jaymoskingdoms.fight.tactics.Arsenal.Metal.STEEL : com.jaymoskingdoms.fight.tactics.Arsenal.Metal.IRON);
+			if (!stack.isEmpty() && !com.jaymoskingdoms.fight.tactics.Arsenal.barred(stack)) {
 				return stack;
 			}
 		}

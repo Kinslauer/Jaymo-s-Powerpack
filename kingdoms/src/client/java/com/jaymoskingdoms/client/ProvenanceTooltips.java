@@ -1,8 +1,8 @@
 package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.Artworks;
-import com.jaymoskingdoms.Heirlooms;
-import com.jaymoskingdoms.Provenance;
+import com.jaymoskingdoms.player.gear.Heirlooms;
+import com.jaymoskingdoms.player.gear.Provenance;
 import com.jaymoskingdoms.Statues;
 import com.jaymoskingdoms.StolenGoods;
 import com.jaymoskingdoms.TakenGear;

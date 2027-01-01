@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.wild;
 
-import com.jaymoskingdoms.Hearing;
+import com.jaymoskingdoms.fight.stealth.Hearing;
 import com.jaymoskingdoms.PowersCompat;
 import java.util.ArrayList;
 import java.util.Iterator;

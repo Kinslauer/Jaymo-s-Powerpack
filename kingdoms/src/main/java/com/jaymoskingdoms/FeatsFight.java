@@ -1,6 +1,9 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Feats.Feat;
+import com.jaymoskingdoms.fight.combat.CombatArts;
+import com.jaymoskingdoms.fight.combat.Opportunity;
+import com.jaymoskingdoms.fight.tactics.Blows;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -64,9 +67,9 @@ import net.minecraft.world.phys.Vec3;
  * </ul>
  */
 public final class FeatsFight {
-	static final int SENTINEL_GAP = 20;
-	static final int SHIELD_SHOVE_GAP = 12;
-	static final float SHIELD_SHOVE_ODDS = 0.25F, SHIELD_PUSH = 1.4F, SHIELD_BLAST_LEFT = 0.7F;
+	public static final int SENTINEL_GAP = 20;
+	public static final int SHIELD_SHOVE_GAP = 12;
+	public static final float SHIELD_SHOVE_ODDS = 0.25F, SHIELD_PUSH = 1.4F, SHIELD_BLAST_LEFT = 0.7F;
 	static final double SLAYER_REACH = 5.0;
 	static final int SLAYER_GAP = 40;
 	static final float SLAYER_BLOW = 4.0F, SLAYER_CASTING = 1.5F, SLAYER_MAGIC_LEFT = 0.8F;
@@ -171,17 +174,17 @@ public final class FeatsFight {
 	}
 
 	/** How much further (blocks) {@code striker}'s polearm reaches for a free blow (Polearm Master). */
-	static double poleReach(LivingEntity striker) {
+	public static double poleReach(LivingEntity striker) {
 		return striker instanceof ServerPlayer p && Feats.has(p, Feat.POLEARM_MASTER) ? POLE_REACH : 0.0;
 	}
 
 	/** A polearm's free blow on a foe stepping in is under way ({@link Opportunity}). */
-	static void holdTheLine(boolean on) {
+	public static void holdTheLine(boolean on) {
 		line = on;
 	}
 
 	/** A shove or trip by {@code player} landed on {@code foe}: a Grappler pins it. */
-	static void pin(ServerLevel level, ServerPlayer player, LivingEntity foe) {
+	public static void pin(ServerLevel level, ServerPlayer player, LivingEntity foe) {
 		if (!Feats.has(player, Feat.GRAPPLER)) {
 			return;
 		}
@@ -193,11 +196,11 @@ public final class FeatsFight {
 	}
 
 	/** Whether {@code who} (a Sentinel) lands a free blow twice as often. */
-	static boolean sentinel(LivingEntity who) {
+	public static boolean sentinel(LivingEntity who) {
 		return who instanceof ServerPlayer p && Feats.has(p, Feat.SENTINEL);
 	}
 
-	static boolean shieldMaster(ServerPlayer player) {
+	public static boolean shieldMaster(ServerPlayer player) {
 		return Feats.has(player, Feat.SHIELD_MASTER);
 	}
 

@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.bosses.Legendary;
+import com.jaymoskingdoms.fight.combat.CombatArts;
 import com.jaymoskingdoms.forms.Forms;
 import com.jaymoskingdoms.night.vampires.NightGifts;
 import java.util.ArrayList;

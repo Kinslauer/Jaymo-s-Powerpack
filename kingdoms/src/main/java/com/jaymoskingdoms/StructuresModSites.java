@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.night.undead.SkeletonLord;
+import com.jaymoskingdoms.player.faith.Shrine;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;

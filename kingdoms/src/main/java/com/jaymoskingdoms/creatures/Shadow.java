@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.creatures;
 
-import com.jaymoskingdoms.ShadowDrain;
+import com.jaymoskingdoms.fight.combat.ShadowDrain;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;

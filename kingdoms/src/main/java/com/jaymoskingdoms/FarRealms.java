@@ -1,5 +1,8 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.faith.Faiths;
+import com.jaymoskingdoms.player.faith.Patron;
+import com.jaymoskingdoms.player.faith.RealmFaiths;
 import com.jaymoskingdoms.seas.Mohknee;
 import java.util.HashMap;
 import java.util.List;
@@ -49,7 +52,7 @@ import org.jspecify.annotations.Nullable;
  * Cost: once a second, each player's place against the handful of these realms in the world; the rest every five seconds and
  * every minute. Kept with the courts ({@code castle_courts}).
  */
-final class FarRealms {
+public final class FarRealms {
 	static final String GREAT = "great_castle", HILL = "hill_palace", NOMPORT = "nomport", MAGES = "mage_city", HANGING = "hanging_town",
 		ERNMORE = "ernmore", CATHEDRAL = "island_cathedral", HONOR = "honor_city";
 	private static final Set<String> ALL = Set.of(GREAT, HILL, NOMPORT, MAGES, HANGING, ERNMORE, CATHEDRAL, HONOR);
@@ -173,7 +176,7 @@ final class FarRealms {
 	}
 
 	/** {@code f} keeps the Truth as a realm, whatever its people are counted to believe. */
-	static boolean truth(@Nullable MinecraftServer server, @Nullable Faction f) {
+	public static boolean truth(@Nullable MinecraftServer server, @Nullable Faction f) {
 		String castle = of(server, f);
 		return castle != null && truth(castle);
 	}

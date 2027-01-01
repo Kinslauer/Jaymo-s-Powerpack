@@ -29,7 +29,7 @@ import org.jspecify.annotations.Nullable;
  * <p>A field may be a switch: an object whose keys are {@code ?<condition>}, tried in order ({@code ?} catches all).
  * {@link #pick} reads through them.
  */
-final class Tale {
+public final class Tale {
 	/** Every tale loaded, by id (ours: the file's name; another namespace's: {@code namespace:name}). */
 	private static Map<String, Tale> all = Map.of();
 	/** Every overheard scene loaded ({@link Overheard}): its id and its file. */
@@ -80,7 +80,7 @@ final class Tale {
 		return id.getNamespace().equals(JaymosKingdoms.MOD_ID) ? id.getPath() : id.toString();
 	}
 
-	static @Nullable Tale get(String id) {
+	public static @Nullable Tale get(String id) {
 		return all.get(id);
 	}
 
@@ -146,7 +146,7 @@ final class Tale {
 		return string(json, "first", "");
 	}
 
-	@Nullable JsonObject step(String id) {
+	@Nullable public JsonObject step(String id) {
 		return child(object(json, "steps"), id);
 	}
 
@@ -181,7 +181,7 @@ final class Tale {
 
 	// ---- reading the file -----------------------------------------------------------------------------------------------
 
-	static JsonObject object(JsonObject in, String key) {
+	public static JsonObject object(JsonObject in, String key) {
 		JsonElement e = in.get(key);
 		return e != null && e.isJsonObject() ? e.getAsJsonObject() : new JsonObject();
 	}
@@ -191,12 +191,12 @@ final class Tale {
 		return e != null && e.isJsonObject() ? e.getAsJsonObject() : null;
 	}
 
-	static String string(JsonObject in, String key, String or) {
+	public static String string(JsonObject in, String key, String or) {
 		JsonElement e = in.get(key);
 		return e != null && e.isJsonPrimitive() ? e.getAsString() : or;
 	}
 
-	static int number(JsonObject in, String key, int or) {
+	public static int number(JsonObject in, String key, int or) {
 		JsonElement e = in.get(key);
 		return e != null && e.isJsonPrimitive() && e.getAsJsonPrimitive().isNumber() ? e.getAsInt() : or;
 	}
@@ -212,7 +212,7 @@ final class Tale {
 	}
 
 	/** A string, or a list of them, as a list. */
-	static List<String> strings(@Nullable JsonElement e) {
+	public static List<String> strings(@Nullable JsonElement e) {
 		List<String> out = new ArrayList<>();
 		if (e == null) {
 			return out;

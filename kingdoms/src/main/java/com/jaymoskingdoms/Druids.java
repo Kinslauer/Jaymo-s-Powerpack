@@ -1,6 +1,8 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.fight.pathing.Pace;
+import com.jaymoskingdoms.fight.tactics.FoeStudy;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
 import java.util.List;

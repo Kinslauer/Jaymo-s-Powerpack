@@ -1,6 +1,10 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.night.vampires.Accusations;
+import com.jaymoskingdoms.player.faith.Patrons;
+import com.jaymoskingdoms.player.faith.Rites;
+import com.jaymoskingdoms.player.faith.Turning;
+import com.jaymoskingdoms.player.training.Lessons;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;

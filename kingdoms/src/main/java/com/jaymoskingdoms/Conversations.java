@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Comrades;
+import com.jaymoskingdoms.player.training.LessonSteps;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -799,7 +801,7 @@ public final class Conversations {
 	}
 
 	/** Whether {@code mob} is in a talk with anyone. */
-	static boolean inTalk(Mob mob) {
+	public static boolean inTalk(Mob mob) {
 		for (Talk t : TALKS.values()) {
 			if (t.villager == mob) {
 				return true;

@@ -1,10 +1,17 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.Charm;
+import com.jaymoskingdoms.fight.combat.LendAHand;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.monsters.Sightings;
 import com.jaymoskingdoms.night.undead.ReapedHost;
 import com.jaymoskingdoms.night.vampires.NightGifts;
 import com.jaymoskingdoms.night.vampires.OldBlood;
 import com.jaymoskingdoms.night.vampires.Suspicion;
+import com.jaymoskingdoms.player.faith.Blessings;
+import com.jaymoskingdoms.player.faith.Commandments;
+import com.jaymoskingdoms.player.faith.Faiths;
+import com.jaymoskingdoms.player.faith.Vows;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -381,7 +388,7 @@ public final class Approaches {
 	}
 
 	/** Whether {@code mob} is on its way to someone, or talking with them (they're left be by other work that asks). */
-	static boolean talking(Mob mob) {
+	public static boolean talking(Mob mob) {
 		for (Approach a : ACTIVE.values()) {
 			if (a.mob == mob) {
 				return true;

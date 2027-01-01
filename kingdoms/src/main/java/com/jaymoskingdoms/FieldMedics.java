@@ -1,5 +1,10 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Ambushes;
+import com.jaymoskingdoms.fight.tactics.Callouts;
+import com.jaymoskingdoms.fight.tactics.Comrades;
+import com.jaymoskingdoms.fight.tactics.Grapples;
+import com.jaymoskingdoms.fight.tactics.Scavengers;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -91,7 +96,7 @@ public final class FieldMedics {
 	}
 
 	/** {@code helper} goes to get {@code body} up. False if either is taken already, or they aren't fit to. */
-	static boolean send(PathfinderMob helper, LivingEntity body) {
+	public static boolean send(PathfinderMob helper, LivingEntity body) {
 		if (busy(helper) || claimed(body) || Downed.tended(body) || !able(helper) || helper.level() != body.level()) {
 			return false;
 		}

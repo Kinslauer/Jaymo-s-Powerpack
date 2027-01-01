@@ -227,6 +227,6 @@ final class WreathHolds {
 		if (body instanceof Mob) {
 			hold(by.level(), body, Kind.FLEE, by.position(), ticks, 0.0F);
 		}
-		com.jaymospowers.compat.KingdomsCompat.call("Fear", "frighten", new Class<?>[] {LivingEntity.class, net.minecraft.world.entity.Entity.class, int.class}, null, body, by, ticks);
+		com.jaymospowers.compat.KingdomsCompat.call("fight.combat.Fear", "frighten", new Class<?>[] {LivingEntity.class, net.minecraft.world.entity.Entity.class, int.class}, null, body, by, ticks);
 	}
 }

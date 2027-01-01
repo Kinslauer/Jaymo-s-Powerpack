@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.gear.Gadgets;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;

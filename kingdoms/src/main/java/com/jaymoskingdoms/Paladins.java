@@ -1,6 +1,9 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.fight.combat.Fear;
+import com.jaymoskingdoms.fight.combat.HeldFast;
+import com.jaymoskingdoms.player.faith.VowBook;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
 import java.util.Map;
@@ -50,10 +53,10 @@ public final class Paladins {
 	static final double AURA_RANGE = 10.0;
 	static final float AURA_SAVE = 0.12F;
 	/** The silver an atonement at a priest costs. */
-	static final int ATONE_SILVER = 8;
+	public static final int ATONE_SILVER = 8;
 
 	/** Whether the oath is broken. Saved, kept through death. */
-	static final AttachmentType<Boolean> BROKEN = AttachmentRegistry.create(JaymosKingdoms.id("oath_broken"),
+	public static final AttachmentType<Boolean> BROKEN = AttachmentRegistry.create(JaymosKingdoms.id("oath_broken"),
 		b -> b.persistent(Codec.BOOL).copyOnDeath());
 
 	private static final Map<UUID, Long> READY = new HashMap<>();
@@ -90,7 +93,7 @@ public final class Paladins {
 	}
 
 	/** Whether {@code player} is a Paladin whose oath holds. */
-	static boolean keeping(Player player) {
+	public static boolean keeping(Player player) {
 		return Classes.is(player, PlayerClass.PALADIN) && !player.getAttachedOrElse(BROKEN, false);
 	}
 
@@ -104,7 +107,7 @@ public final class Paladins {
 		return OathGifts.hands(player, Classes.scaled(player, PlayerClass.PALADIN, (int) HANDS_POOL) * ClassTrees.practice(player, PlayerClass.PALADIN));
 	}
 
-	static String oath(Player player) {
+	public static String oath(Player player) {
 		return Classes.optionOf(player, PlayerClass.PALADIN);
 	}
 
@@ -256,7 +259,7 @@ public final class Paladins {
 	// ---- oath-breaking ------------------------------------------------------------------------------------------------
 
 	/** The oath is broken by {@code why} (a lang key part). */
-	static void breakOath(ServerPlayer player, String why) {
+	public static void breakOath(ServerPlayer player, String why) {
 		if (player.getAttachedOrElse(BROKEN, false)) {
 			return;
 		}
@@ -286,12 +289,12 @@ public final class Paladins {
 	}
 
 	/** Honour: a blow on something that has not noticed you and is no monster is no fair fight (refused, {@link Vows}). */
-	static boolean unprovoked(ServerPlayer player, LivingEntity target) {
+	public static boolean unprovoked(ServerPlayer player, LivingEntity target) {
 		return target instanceof Mob mob && !(mob instanceof Enemy) && mob.getTarget() != player && !(mob instanceof net.minecraft.world.entity.NeutralMob);
 	}
 
 	/** Mercy: {@code victim} is helpless (folk and pets, the frightened, the held, the downed; a monster only frightened or held). */
-	static boolean helpless(ServerPlayer player, LivingEntity victim) {
+	public static boolean helpless(ServerPlayer player, LivingEntity victim) {
 		boolean helpless = victim instanceof AbstractVillager || victim instanceof net.minecraft.world.entity.TamableAnimal || Fear.frightened(victim)
 			|| HeldFast.held(victim) || Downed.isDowned(victim);
 		return helpless && !(victim instanceof Enemy && !Fear.frightened(victim) && !HeldFast.held(victim)) && victim != player;
@@ -307,7 +310,7 @@ public final class Paladins {
 	// ---- atonement ----------------------------------------------------------------------------------------------------
 
 	/** Atones: the oath mends. */
-	static boolean atone(ServerPlayer player) {
+	public static boolean atone(ServerPlayer player) {
 		// rpg-classes-6: a grave knight's oath can't be mended
 		if (!Classes.is(player, PlayerClass.PALADIN) || !player.getAttachedOrElse(BROKEN, false) || GraveKnight.sworn(player)) {
 			return false;
@@ -322,7 +325,7 @@ public final class Paladins {
 	}
 
 	/** Prayer at a shrine: a broken oath is mended. Called from {@link Patrons#prayed}. */
-	static void prayed(ServerPlayer player) {
+	public static void prayed(ServerPlayer player) {
 		atone(player);
 		// (class trees) a prayer by night: the Vigil
 		OathGifts.prayed(player);

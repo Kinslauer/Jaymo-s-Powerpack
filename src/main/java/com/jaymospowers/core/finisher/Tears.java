@@ -37,13 +37,13 @@ public final class Tears {
 
 	/** Whether {@code player} may pick the tears on the Executions page: of orc blood, or a Brute (raging or not). */
 	public static boolean may(Player player) {
-		return com.jaymospowers.fight.FightModules.TEARS && Boolean.TRUE.equals(com.jaymospowers.compat.KingdomsCompat.call("BruteTears", "mayTear", new Class<?>[] {Player.class}, false,
+		return com.jaymospowers.fight.FightModules.TEARS && Boolean.TRUE.equals(com.jaymospowers.compat.KingdomsCompat.call("fight.combat.BruteTears", "mayTear", new Class<?>[] {Player.class}, false,
 			player));
 	}
 
 	/** Whether {@code player}'s bare hands tear now: of orc blood, or a Brute in a rage. */
 	public static boolean able(Player player) {
-		return com.jaymospowers.fight.FightModules.TEARS && Boolean.TRUE.equals(com.jaymospowers.compat.KingdomsCompat.call("BruteTears", "tearing", new Class<?>[] {Player.class}, false,
+		return com.jaymospowers.fight.FightModules.TEARS && Boolean.TRUE.equals(com.jaymospowers.compat.KingdomsCompat.call("fight.combat.BruteTears", "tearing", new Class<?>[] {Player.class}, false,
 			player));
 	}
 

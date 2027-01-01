@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.stealth.Senses;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import java.util.HashMap;
 import java.util.List;

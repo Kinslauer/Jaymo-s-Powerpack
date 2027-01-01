@@ -1,8 +1,10 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Rearm;
 import com.jaymoskingdoms.forms.Lasso;
 import com.jaymoskingdoms.money.Coinage;
 import com.jaymoskingdoms.money.Money;
+import com.jaymoskingdoms.player.faith.Vows;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -727,7 +729,7 @@ public final class Hearings {
 	 * {@code player} is taken in by {@code guard} of {@code f} (null: nobody to walk them, they're put straight in) for
 	 * {@code crime} (null: what's on the sheet already), having {@code yielded} or not: held for the hearing.
 	 */
-	static void takeIn(ServerLevel level, ServerPlayer player, Faction f, @Nullable PathfinderMob guard, @Nullable String crime, boolean yielded) {
+	public static void takeIn(ServerLevel level, ServerPlayer player, Faction f, @Nullable PathfinderMob guard, @Nullable String crime, boolean yielded) {
 		if (held(player) || ESCORTS.containsKey(player.getUUID()) || Busts.jailed(player) || f.type() == FactionType.BARBARIAN) {
 			return;
 		}

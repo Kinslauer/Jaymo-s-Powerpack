@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.pathing.ShutIn;
 import com.jaymoskingdoms.sailing.Crew;
 import com.jaymoskingdoms.sailing.Ship;
 import com.mojang.serialization.Codec;

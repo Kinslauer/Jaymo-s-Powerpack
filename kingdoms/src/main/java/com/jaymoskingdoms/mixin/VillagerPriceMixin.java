@@ -19,7 +19,7 @@ abstract class VillagerPriceMixin {
 		// (0.7.221) and one who looks down on your blood
 		Prejudice.prices((Villager)(Object)this, player);
 		// (0.7.509) and one who distrusts your faith, or holds it with you
-		com.jaymoskingdoms.Faiths.prices((Villager)(Object)this, player);
+		com.jaymoskingdoms.player.faith.Faiths.prices((Villager)(Object)this, player);
 		// (0.7.439) a haven's own wares, or a human town buying them
 		com.jaymoskingdoms.HavenWares.offers((Villager)(Object)this, player);
 		// what the settlement's people wear, on its armourer's and tailor's counters (and a fence's)
@@ -47,7 +47,7 @@ abstract class VillagerPriceMixin {
 		// (Andy's pick E3) a frightened trader haggles your way, and one who finds you attractive is kinder
 		com.jaymoskingdoms.Opinions.prices((Villager)(Object)this, player);
 		// a charmed trader charges their charmer less
-		com.jaymoskingdoms.Charm.prices((Villager)(Object)this, player);
+		com.jaymoskingdoms.fight.combat.Charm.prices((Villager)(Object)this, player);
 		// (Andy's Kingdom Come pick w3) one who looks filthy or bloodied pays more
 		com.jaymoskingdoms.Stench.prices((Villager)(Object)this, player);
 		// a haggler companion by you (docs/Pawn-Plan.md row G2)

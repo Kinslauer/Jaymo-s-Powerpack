@@ -32960,3 +32960,63 @@ them but the server.
 - There's something on the step in the morning that says who it was.
 - It's one of the ways a new character can wake up ("Brought in from the dark"). Characters already past it are untouched.
 - Built; not played.
+
+## 0.28.21 (2026-12-31): Kingdoms' fighting rules in folders of their own (#4596)
+
+- **Nothing changes in play.** 75 loose classes moved out of the first package, by subject (tools/kingdoms_subjects.txt): `fight/combat` (40), `fight/pathing` (23) and `fight/blasts` (12).
+- 363 classes, methods and fields that only neighbours could use are public now, since those neighbours are a folder away. Names Powers and Kitchen know them by follow.
+- Nine classes added since (the Reef King's nights, the Marlow steading, how talks end, two Bio-built ones) are on the subject list.
+- Built, not played.
+
+## 0.28.22 (2026-12-31): a new life starts with a blank map (#4594)
+
+- **When a new life begins**, everything the old one left on Ember's Atlas goes: its death markers, its other markers, the pins you made yourself, and the land it explored. Realm seats come back by themselves, and Distant Horizons' land fills in again. An op bringing an old character back starts the map over too.
+- **Skulls already on your map** are swept once, the first time you join after this.
+- **Death markers are never drawn in the world** any more. They stay in Ember's Atlas's marker list and on its maps until that life ends.
+- Classes: `LifeMarks` (server: tells the player's game which life they're on), `LifeMarksClient` and `EmbersLives` (client: the last life seen for each map is kept in `config/jaymoskingdoms/embersatlas-lives.properties`).
+- Built, not played: the wipe while you're in the game wasn't tried in a client.
+
+## 0.28.23 (2026-12-31): grave-gnawers keep out in the open (#4593)
+
+- **Underground** is now anywhere out of the sky's reach, at any height (it was only below y 40). Shade, the first few blocks of a cave's mouth and land under a sky island don't count (`CorpseEaters.underground`).
+- **Night patrols and packs** only come to you out under the sky, and are put in on open ground. Patrol legs end in the open.
+- **Caves**: a hive grown in one breeds bone-burrowers and anchors no patrols; blood spilt in one raises bone-burrowers or zombies, never gnawers.
+- **Chases**: a gnawer follows you about 16 blocks under rock, then turns back. One stuck deep underground or far past its hive's land for a minute and a half, with nobody to see, slinks off.
+- **Catacombs** keep theirs, and those never leave.
+- **No hive within 100 blocks**: it makes for the nearest kingdom or fiefdom and lurks round its edge in the dark, 8 to 100 blocks out from its land (the outer half by day). A hive's own pack still roams 200 blocks.
+- **Packs**: every gnawer keeps to its nearest leader now; about half of them never did. A leader in a catacomb doesn't draw in those outside.
+- Game tests: `GnawerGroundTests`. Not played; the lurking round a kingdom and a real stacked world aren't covered by a test.
+
+## 0.28.24 (2026-12-31): how Kingdoms' people fight and sneak, in folders of their own (#4600)
+
+- **Nothing changes in play.** 81 loose classes moved out of the first package, by subject (tools/kingdoms_subjects.txt): `fight/tactics` (53) and `fight/stealth` (28).
+- 476 classes, methods and fields that only neighbours could use are public now, since those neighbours are a folder away. Names Powers and Kitchen know them by follow.
+- Built, not played.
+
+## 0.28.25 (2026-12-31): quests are marked on the map, but only what you've found (#4599)
+
+- **Your quests are on Ember's Atlas now**, each with a gold marker at what its step wants next: the ruin, camp, town or hunting spot it sends you to, the person you're after, and whoever gave it to you once it's done. Work with no one spot to it (so many wolves, a load of wheat) has none.
+- **Never what you haven't found.** A place is marked once you've been within 64 blocks of it in this life, even if that was before you took the quest. A person is marked once you've seen them yourself, where you last saw them, and the marker moves only when you see them again. A new life has found nothing yet.
+- **In the world** only the quest in the goal box is marked, with its name and how far it is. Its light beam shows for 3 seconds when you take the quest or pick it in the journal, then goes.
+- **The guided first hour** marks every step, found or not. Any other tale can be made to do the same with `"guided": true` in its file.
+- **The journal's own map** (without Ember's Atlas) follows the same rule. The goal box and the journal still tell you roughly which way a place lies.
+- Classes: `QuestMarks` (server: what you've found and who you've seen, and each quest's mark), `QuestMarksClient` and `EmbersQuests` (client: the markers), `EmbersQuestBeamMixin` (the beam).
+- Built, not played: the found rule has game tests, but the markers and the beam weren't seen in a client.
+
+## 0.28.26 (2026-12-31): feet in a puddle are heard further (#4597)
+
+- Walking through a rain puddle (Jaymo's Powers) carries 1.7 times as far to guards, wolves and monsters, where wet ground is 1.25. `Footsteps`, `PowersCompat.inPuddle`. Not played.
+
+## 0.28.27 (2026-12-31): lookouts in the Blossom watch towers, straw hats on the farmers (#4603)
+
+- Andy (Mohknee picks): "Somebody in each watchtower with a lamp, and straw hats on the farmers."
+- One of a Blossom village's own stands watch on its tower's deck as its archer, day and night, with a lantern in hand from dusk to dawn. Knocked off it, they walk to the ladder and climb back up. If they're killed, somebody else takes the watch when the village next hires; if the tower comes down, they go back to village life.
+- Villages that already stand get one too, as long as their tower does.
+- Farmers of every settlement among the cherry trees wear a straw hat. One taken off them stays off.
+- `TowerWatch` (new), `BlossomVillages.hats`, `KingdomEvents.spawnArcher`, `WallArchers.step`. Needs MCA. Every ten seconds, for villages with players about; nothing per frame. Not played.
+
+## 0.28.28 (2027-01-01): Kingdoms' gear, faith and training in folders of their own (#4601)
+
+- **Nothing changes in play.** 84 loose classes moved out of the first package, by subject (tools/kingdoms_subjects.txt): `player/gear` (37), `player/faith` (34) and `player/training` (13).
+- 364 classes, methods and fields that only neighbours could use are public now, since those neighbours are a folder away. Names Powers and Kitchen know them by follow.
+- Built, not played.

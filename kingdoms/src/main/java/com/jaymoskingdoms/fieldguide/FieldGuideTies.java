@@ -3,7 +3,7 @@ package com.jaymoskingdoms.fieldguide;
 import com.jaymoskingdoms.Classes;
 import com.jaymoskingdoms.Classes.PlayerClass;
 import com.jaymoskingdoms.Druids;
-import com.jaymoskingdoms.FoeStudy;
+import com.jaymoskingdoms.fight.tactics.FoeStudy;
 import com.jaymoskingdoms.Groves;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Rangers;

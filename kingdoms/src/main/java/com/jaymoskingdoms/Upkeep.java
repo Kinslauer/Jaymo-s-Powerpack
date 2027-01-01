@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.blasts.BlastMend;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -30,9 +31,9 @@ import org.jspecify.annotations.Nullable;
  * up the leaf litter and spreading the mud back to dirt. Only what weathering did: a Grim hold's old moss stays.
  * Wraps the builders' brain after {@link Construction} (rubble, mines and groundwork still come first).
  */
-final class Upkeep {
+public final class Upkeep {
 	/** How far from a seat a weathered block still belongs to that settlement, and how many are noted at most. */
-	static final double NOTE_RADIUS = 96.0;
+	public static final double NOTE_RADIUS = 96.0;
 	static final int QUEUE_MAX = 256;
 	/** A lone builder only turns to upkeep with this many waiting. */
 	static final int BATCH = 8;
@@ -79,7 +80,7 @@ final class Upkeep {
 	}
 
 	/** Weathering changed {@code at}: if it's in a standing settlement, its builders will see to it. */
-	static void note(ServerLevel level, BlockPos at) {
+	public static void note(ServerLevel level, BlockPos at) {
 		MinecraftServer server = level.getServer();
 		if (level != Factions.level(server)) {
 			return;

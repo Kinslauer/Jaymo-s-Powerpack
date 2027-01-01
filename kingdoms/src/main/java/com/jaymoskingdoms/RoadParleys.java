@@ -1,6 +1,11 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Comrades;
+import com.jaymoskingdoms.fight.tactics.Parleys;
 import com.jaymoskingdoms.money.Money;
+import com.jaymoskingdoms.player.faith.Faiths;
+import com.jaymoskingdoms.player.faith.Patron;
+import com.jaymoskingdoms.player.faith.RealmFaiths;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -47,7 +52,7 @@ import org.jspecify.annotations.Nullable;
  * open sorcerers, and bearers of metal or Rig limbs unless a pass or local human companion vouches for them.</li>
  * </ul>
  */
-final class RoadParleys {
+public final class RoadParleys {
 	/** Server tick pacing and scan ranges (blocks). */
 	static final int SCAN_TICKS = 30, STEP_TICKS = 10;
 	static final double HIGHWAY_RANGE = 18.0, HIGHWAY_HALT_AT = Menus.REACH - 1.0;
@@ -334,7 +339,7 @@ final class RoadParleys {
 		}
 	}
 
-	static boolean hearing(ServerPlayer player, LivingEntity attacker) {
+	public static boolean hearing(ServerPlayer player, LivingEntity attacker) {
 		HoldUp h = ACTIVE.get(player.getUUID());
 		if (h != null && !h.resolved && h.band.contains(attacker)) {
 			return true;

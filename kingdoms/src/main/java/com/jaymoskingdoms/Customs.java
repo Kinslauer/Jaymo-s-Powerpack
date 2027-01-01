@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.money.Money;
+import com.jaymoskingdoms.player.faith.Patrons;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;

@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Callouts;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.money.Coinage;
 import com.jaymoskingdoms.money.Money;
 import com.mojang.serialization.Codec;
@@ -273,7 +275,7 @@ public final class Loans {
 	// ---- what other systems ask --------------------------------------------------------------------------------------
 
 	/** (Comrades.side) the side of a camp that took {@code e} or bought its sword, or of its rival party; else null. */
-	static @Nullable String bandSide(Entity e) {
+	public static @Nullable String bandSide(Entity e) {
 		Taken t = e.getAttached(TAKEN);
 		if (t != null) {
 			return "f:" + t.camp();
@@ -287,7 +289,7 @@ public final class Loans {
 	}
 
 	/** (Comrades.busy) hired to work: they don't fight. */
-	static boolean working(Mob m) {
+	public static boolean working(Mob m) {
 		Loan loan = m.getAttached(LOAN);
 		return loan != null && loan.work();
 	}

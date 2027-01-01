@@ -232,7 +232,7 @@ public final class Spoils {
 	// ---- worn -------------------------------------------------------------------------------------------------------
 
 	/** {@code player}'s Will from what they wear: a captain's tusk, a king's trophy, a crown on their head. */
-	static int will(ServerPlayer player) {
+	public static int will(ServerPlayer player) {
 		int will = 0;
 		for (ItemStack stack : PowersCompat.baubles(player)) {
 			if (stack.is(CAPTAINS_TUSK)) {

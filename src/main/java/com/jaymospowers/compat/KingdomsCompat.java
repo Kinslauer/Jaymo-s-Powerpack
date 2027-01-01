@@ -27,9 +27,9 @@ public final class KingdomsCompat {
 		static final @Nullable MethodHandle DAMAGE = find("BetterCombatBridge", "damage", MethodType.methodType(float.class, Mob.class, LivingEntity.class, float.class));
 		static final @Nullable MethodHandle LANDED = find("BetterCombatBridge", "landed", MethodType.methodType(void.class, Mob.class, LivingEntity.class));
 		static final @Nullable MethodHandle BOUND = find("Captives", "bound", MethodType.methodType(boolean.class, Entity.class));
-		static final @Nullable MethodHandle STAGGERED = find("ShieldSense", "staggered", MethodType.methodType(boolean.class, Mob.class));
-		static final @Nullable MethodHandle WAITING = find("Turns", "waiting", MethodType.methodType(boolean.class, Mob.class));
-		static final @Nullable MethodHandle HOLDS_BACK = find("CreedTactics", "holdsBack", MethodType.methodType(boolean.class, Mob.class, LivingEntity.class));
+		static final @Nullable MethodHandle STAGGERED = find("fight.tactics.ShieldSense", "staggered", MethodType.methodType(boolean.class, Mob.class));
+		static final @Nullable MethodHandle WAITING = find("fight.tactics.Turns", "waiting", MethodType.methodType(boolean.class, Mob.class));
+		static final @Nullable MethodHandle HOLDS_BACK = find("fight.tactics.CreedTactics", "holdsBack", MethodType.methodType(boolean.class, Mob.class, LivingEntity.class));
 
 		static final @Nullable MethodHandle HUMAN = find("WrothFolk", "human", MethodType.methodType(boolean.class, LivingEntity.class));
 		static final @Nullable MethodHandle TURNED = find("forms.GuardDrills", "turned", MethodType.methodType(void.class, ServerPlayer.class, LivingEntity.class));
@@ -306,7 +306,7 @@ public final class KingdomsCompat {
 	 * some come; a captive's wave calls for help. Nothing without Kingdoms.
 	 */
 	public static void emoteHeard(net.minecraft.server.level.ServerPlayer player, String what) {
-		call("Hearing", "emote", new Class<?>[] {net.minecraft.server.level.ServerPlayer.class, String.class}, null, player, what);
+		call("fight.stealth.Hearing", "emote", new Class<?>[] {net.minecraft.server.level.ServerPlayer.class, String.class}, null, player, what);
 	}
 
 	/**
@@ -437,7 +437,7 @@ public final class KingdomsCompat {
 
 	/** Whether {@code stack} is under the clinging curse, so {@code player} can't let go of it (false without Kingdoms). */
 	public static boolean clings(Player player, net.minecraft.world.item.ItemStack stack) {
-		return Boolean.TRUE.equals(call("RelicCurses", "clings", new Class<?>[] {Player.class, net.minecraft.world.item.ItemStack.class}, false, player, stack));
+		return Boolean.TRUE.equals(call("player.gear.RelicCurses", "clings", new Class<?>[] {Player.class, net.minecraft.world.item.ItemStack.class}, false, player, stack));
 	}
 
 	/**
@@ -480,7 +480,7 @@ public final class KingdomsCompat {
 				formsKnown = null;
 			}
 			try {
-				formsPerk = Class.forName("com.jaymoskingdoms.WeaponForms").getMethod("knows", Player.class);
+				formsPerk = Class.forName("com.jaymoskingdoms.player.gear.WeaponForms").getMethod("knows", Player.class);
 			} catch (ReflectiveOperationException | LinkageError e) {
 				formsPerk = null;
 			}
@@ -661,7 +661,7 @@ public final class KingdomsCompat {
 		if (!blessingLooked) {
 			blessingLooked = true;
 			try {
-				blessing = Class.forName("com.jaymoskingdoms.Patrons").getMethod("blessing", Player.class, String.class);
+				blessing = Class.forName("com.jaymoskingdoms.player.faith.Patrons").getMethod("blessing", Player.class, String.class);
 			} catch (ReflectiveOperationException | LinkageError e) {
 				blessing = null;
 			}
@@ -777,7 +777,7 @@ public final class KingdomsCompat {
 
 	/** Whether {@code player} is attuned to ki in Kingdoms ({@code Disciplines.KI} is 1: the attuned, and monks). False without Kingdoms. */
 	public static boolean kiAttuned(Player player) {
-		return Boolean.TRUE.equals(call("Disciplines", "attuned", new Class<?>[] {Player.class, int.class}, false, player, 1));
+		return Boolean.TRUE.equals(call("fight.combat.Disciplines", "attuned", new Class<?>[] {Player.class, int.class}, false, player, 1));
 	}
 
 	/** Whether {@code player} is at sonic speed on the Solmeri's flight ({@code SolmeriFlight.SONIC_AT} of their throttle). False without Kingdoms. */
@@ -1284,7 +1284,7 @@ public final class KingdomsCompat {
 	 * with it. False without Kingdoms. Either side.
 	 */
 	public static boolean weaponShort(LivingEntity body) {
-		return call("GearDemands", "shortNow", new Class<?>[] {LivingEntity.class}, false, body) instanceof Boolean b && b;
+		return call("player.gear.GearDemands", "shortNow", new Class<?>[] {LivingEntity.class}, false, body) instanceof Boolean b && b;
 	}
 
 	/**
@@ -1292,12 +1292,12 @@ public final class KingdomsCompat {
 	 * (Kingdoms' {@code GearDemands.canOneHand}). Without Kingdoms, nobody but in creative.
 	 */
 	public static boolean canOneHand(LivingEntity body, ItemStack weapon) {
-		return call("GearDemands", "canOneHand", new Class<?>[] {LivingEntity.class, ItemStack.class}, false, body, weapon) instanceof Boolean b && b;
+		return call("player.gear.GearDemands", "canOneHand", new Class<?>[] {LivingEntity.class, ItemStack.class}, false, body, weapon) instanceof Boolean b && b;
 	}
 
 	/** The Might {@code weapon} asks to swing in one hand (Kingdoms' {@code GearDemands.oneHandMight}); 0 without Kingdoms. */
 	public static int oneHandMight(ItemStack weapon) {
-		return call("GearDemands", "oneHandMight", new Class<?>[] {ItemStack.class}, 0, weapon) instanceof Integer i ? i : 0;
+		return call("player.gear.GearDemands", "oneHandMight", new Class<?>[] {ItemStack.class}, 0, weapon) instanceof Integer i ? i : 0;
 	}
 
 	/**
@@ -1305,7 +1305,7 @@ public final class KingdomsCompat {
 	 * that isn't both light asks (Kingdoms' {@code GearDemands.pairShort}). False without Kingdoms.
 	 */
 	public static boolean pairShort(LivingEntity body, ItemStack main, ItemStack off) {
-		return call("GearDemands", "pairShort", new Class<?>[] {LivingEntity.class, ItemStack.class, ItemStack.class}, false, body, main, off)
+		return call("player.gear.GearDemands", "pairShort", new Class<?>[] {LivingEntity.class, ItemStack.class, ItemStack.class}, false, body, main, off)
 			instanceof Boolean b && b;
 	}
 

@@ -63,7 +63,7 @@ public final class ThessalyPuppet {
 	private static boolean take(ServerPlayer player) {
 		LivingEntity e = com.jaymoskingdoms.Arcana.sighted(player);
 		if (!(e instanceof Mob mob) || e instanceof Player || mob.getMaxHealth() > MOST || mob.distanceTo(player) > REACH
-			|| mob instanceof com.jaymoskingdoms.PatronChampion || !mob.isAlive()) {
+			|| mob instanceof com.jaymoskingdoms.player.faith.PatronChampion || !mob.isAlive()) {
 			return false;
 		}
 		ServerLevel level = (ServerLevel)player.level();

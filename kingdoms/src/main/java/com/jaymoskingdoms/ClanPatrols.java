@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.equestrian.Breed;
+import com.jaymoskingdoms.fight.tactics.Callouts;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import java.util.ArrayList;
 import java.util.Comparator;

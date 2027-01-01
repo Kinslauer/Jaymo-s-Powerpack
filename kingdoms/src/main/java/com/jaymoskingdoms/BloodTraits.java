@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.Saves;
+import com.jaymoskingdoms.fight.combat.Surprise;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashMap;

@@ -1,10 +1,10 @@
 package com.jaymoskingdoms.champions;
 
 import com.jaymoskingdoms.CaptainWays;
-import com.jaymoskingdoms.MobAmmo;
-import com.jaymoskingdoms.Patron;
-import com.jaymoskingdoms.PatronChampion;
-import com.jaymoskingdoms.PatronChampions;
+import com.jaymoskingdoms.fight.tactics.MobAmmo;
+import com.jaymoskingdoms.player.faith.Patron;
+import com.jaymoskingdoms.player.faith.PatronChampion;
+import com.jaymoskingdoms.player.faith.PatronChampions;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;

@@ -7,7 +7,9 @@ import com.jaymospowers.power.zfighter.fuel.PodFuel;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.function.BiConsumer;
@@ -17,6 +19,7 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -69,6 +72,9 @@ public final class Taken {
 	static final AttachmentType<Integer> LOOSED = AttachmentRegistry.create(JaymosPowers.id("reef_taken_loosed"), b -> b.persistent(Codec.INT));
 	static final AttachmentType<Long> HEARS = AttachmentRegistry.create(JaymosPowers.id("reef_taken_hears"), b -> b.persistent(Codec.LONG));
 
+	/** On the Overworld: whoever of ours he has in land that isn't loaded, by who they are, and where they were last ({@link ShellSpire} hears them there). */
+	static final AttachmentType<Map<String, BlockPos>> AWAY = AttachmentRegistry.create(JaymosPowers.id("reef_taken_away"), b -> b.persistent(Codec.unboundedMap(Codec.STRING, BlockPos.CODEC)));
+
 	/** On one of the lost who's been freed: when they're taken home (the game's time). */
 	public static final AttachmentType<Long> GOES = AttachmentRegistry.create(JaymosPowers.id("reef_lost_goes"), b -> b.persistent(Codec.LONG));
 
@@ -91,6 +97,7 @@ public final class Taken {
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof Mob mob && (mob.hasAttached(TAKEN) || mob.hasAttached(GOES) || mob.hasAttached(HEARS))) {
 				THEM.add(mob);
+				away(level, mob, false);
 				if (home(level) && mob.getAttachedOrElse(TAKEN, LOST) == HOME && !BlackShell.here(level.getServer())) {
 					// (the sky broke while they were somewhere far off)
 					LATE.add(mob);
@@ -99,7 +106,9 @@ public final class Taken {
 		});
 		ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
 			if (entity instanceof Mob mob) {
-				THEM.remove(mob);
+				if (THEM.remove(mob) && is(mob) && (mob.getRemovalReason() == null || mob.getRemovalReason() == net.minecraft.world.entity.Entity.RemovalReason.UNLOADED_TO_CHUNK)) {
+					away(level, mob, true);
+				}
 			}
 		});
 		ServerLivingEntityEvents.ALLOW_DEATH.addPhaseOrdering(FIRST, net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE);
@@ -211,11 +220,36 @@ public final class Taken {
 		}
 		letting = false;
 		home.removeAttached(LOOSED);
+		home.removeAttached(AWAY);
 	}
 
 	/** What share of his health the ones who've been freed have taken off him. */
 	static double weakens(net.minecraft.server.MinecraftServer server) {
 		return Math.min(ALL, EACH * server.overworld().getAttachedOrElse(LOOSED, 0));
+	}
+
+	/** Notes where {@code mob} was as the land they're in goes to sleep, or takes the note away as they're back. */
+	private static void away(ServerLevel level, Mob mob, boolean gone) {
+		if (level.dimension() != net.minecraft.world.level.Level.OVERWORLD || mob.getAttachedOrElse(TAKEN, LOST) != HOME && gone) {
+			return;
+		}
+		Map<String, BlockPos> was = level.getAttachedOrElse(AWAY, Map.<String, BlockPos>of());
+		String who = mob.getStringUUID();
+		if (gone ? !BlackShell.here(level.getServer()) : !was.containsKey(who)) {
+			return;
+		}
+		Map<String, BlockPos> now = new HashMap<>(was);
+		if (gone) {
+			now.put(who, mob.blockPosition());
+		} else {
+			now.remove(who);
+		}
+		level.setAttached(AWAY, Map.copyOf(now));
+	}
+
+	/** Everybody of ours he has on {@code level}, in the land that's loaded. */
+	static List<Mob> his(ServerLevel level) {
+		return THEM.stream().filter(mob -> mob.level() == level && mob.isAlive() && !mob.isRemoved() && mob.getAttachedOrElse(TAKEN, LOST) == HOME).toList();
 	}
 
 	/** The nearest one of his own world's people or animals he still has, within {@code range} of {@code at}; those in cocoons first. */

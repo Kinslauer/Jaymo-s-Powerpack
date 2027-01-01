@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Ambushes;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.seas.Mohknee;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;

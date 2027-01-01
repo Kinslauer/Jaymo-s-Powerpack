@@ -1,8 +1,18 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Temperaments.Temperament;
+import com.jaymoskingdoms.fight.combat.Yielding;
+import com.jaymoskingdoms.fight.pathing.Courses;
+import com.jaymoskingdoms.fight.stealth.Senses;
+import com.jaymoskingdoms.fight.stealth.ThinkFirst;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.night.undead.Thralls;
 import com.jaymoskingdoms.night.undead.UnlitTalk;
+import com.jaymoskingdoms.player.faith.Confessions;
+import com.jaymoskingdoms.player.training.ExpressionLessons;
+import com.jaymoskingdoms.player.training.LessonSteps;
+import com.jaymoskingdoms.player.training.TrainingPartners;
+import com.jaymoskingdoms.player.training.WithinTalk;
 import com.jaymoskingdoms.world.animals.AnimalHails;
 import com.jaymoskingdoms.world.woodland.LogHauls;
 import java.util.ArrayList;
@@ -580,7 +590,7 @@ public final class Hails {
 	}
 
 	/** {@code mob} means {@code player} harm: set on them, or a monster, a raider, an illager. */
-	static boolean foe(Mob mob, ServerPlayer player) {
+	public static boolean foe(Mob mob, ServerPlayer player) {
 		return Comrades.target(mob) == player || mob instanceof Enemy || mob instanceof Folk folk && Barbarians.isRaider(folk);
 	}
 
@@ -955,12 +965,12 @@ public final class Hails {
 	}
 
 	/** (HolsterCalm) A foe who took {@code player}'s standing down as a parley: they leave them be a while, as a parley that took. */
-	static void parleyTaken(Mob mob, ServerPlayer player) {
+	public static void parleyTaken(Mob mob, ServerPlayer player) {
 		truce(mob, player, TRUCE_TICKS);
 	}
 
 	/** (HolsterCalm) Calmed: back to their day, a few steps away from {@code player}. */
-	static void settle(Mob mob, ServerPlayer player) {
+	public static void settle(Mob mob, ServerPlayer player) {
 		calm(mob);
 		backOff(mob, player);
 	}
@@ -1012,7 +1022,7 @@ public final class Hails {
 	 * {@code who}'s tension with {@code player} moved {@code by} (up for a slight, down for something liked) by something
 	 * other than words: an expression ({@link Crowd}), a bump ({@link Bumps}), a hand pulled ({@link HandInHand}).
 	 */
-	static void nudge(LivingEntity who, ServerPlayer player, float by) {
+	public static void nudge(LivingEntity who, ServerPlayer player, float by) {
 		if (by == 0.0F) {
 			return;
 		}

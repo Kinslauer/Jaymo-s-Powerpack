@@ -26,7 +26,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /**
  * A corpse nest (Hunter's Road 3, row F1; kingdoms/art/corpse_nest): a mound of bones, filth and sinew round a dark vent. It
  * grows where the dead were left lying for days, and under the hanging trees ({@link CorpseEaters}), and slowly breeds
- * corpse-eaters while it is dark round it: gnawers in the open, bone-burrowers underground, never more than
+ * corpse-eaters while it is dark round it: gnawers in the open, bone-burrowers anywhere out of the sky's reach, never more than
  * {@link #NEST_CAP} about it. Fire doesn't take it and hands and ordinary tools can't break it: only a blast (an explosion, a
  * hunter's bomb) or a shovel with Efficiency {@link #SHOVEL_EFFICIENCY} or better. Broken, it gives up bones and filth, and
  * now and then an enchanted book from its hoard (its loot table), and whatever was inside comes boiling out.
@@ -94,15 +94,7 @@ public class CorpseNestBlock extends Block {
 
 	/** One crawls out of the vent: a gnawer (or its pack leader) in the open, a burrower underground. */
 	private void breed(ServerLevel level, BlockPos pos, RandomSource random, boolean assignNest) {
-		boolean cave = CorpseEaters.underground(level, pos);
-		EntityType<? extends Mob> type;
-		if (cave) {
-			type = random.nextInt(4) == 0 ? CorpseEaters.BONE_BURROWER_HEAVY : CorpseEaters.BONE_BURROWER;
-		} else if (assignNest && !CorpseEaters.leaderForNest(level, pos, pos) && random.nextFloat() < CorpseEaters.LEADER_CHANCE) {
-			type = CorpseEaters.GRAVE_GNAWER_LEADER;
-		} else {
-			type = CorpseEaters.GRAVE_GNAWER;
-		}
+		EntityType<? extends Mob> type = kind(level, pos, random, assignNest);
 		BlockPos at = CorpseEaters.groundNear(level, pos.offset(random.nextInt(3) - 1, 0, random.nextInt(3) - 1));
 		Mob spawned = at != null && !at.equals(pos) ? CorpseEaters.spawn(level, type, at, random) : null;
 		if (spawned != null) {
@@ -113,6 +105,20 @@ public class CorpseNestBlock extends Block {
 			level.sendParticles(com.jaymoskingdoms.PowersCompat.blood(0x3A2A1A, 1.2F), pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5,
 				12, 0.3, 0.2, 0.3, 0.05);
 		}
+	}
+
+	/**
+	 * What a nest at {@code pos} breeds: a burrower (now and then a heavy one) anywhere out of the sky's reach, at any height
+	 * ({@link CorpseEaters#underground}), else a gnawer, or its pack's leader if it has none.
+	 */
+	public static EntityType<? extends Mob> kind(ServerLevel level, BlockPos pos, RandomSource random, boolean assignNest) {
+		if (CorpseEaters.underground(level, pos)) {
+			return random.nextInt(4) == 0 ? CorpseEaters.BONE_BURROWER_HEAVY : CorpseEaters.BONE_BURROWER;
+		}
+		if (assignNest && !CorpseEaters.leaderForNest(level, pos, pos) && random.nextFloat() < CorpseEaters.LEADER_CHANCE) {
+			return CorpseEaters.GRAVE_GNAWER_LEADER;
+		}
+		return CorpseEaters.GRAVE_GNAWER;
 	}
 
 	/** Only a shovel with Efficiency enough digs it (at {@link #SHOVEL_HARDNESS}); nothing else in the hand makes a mark. */

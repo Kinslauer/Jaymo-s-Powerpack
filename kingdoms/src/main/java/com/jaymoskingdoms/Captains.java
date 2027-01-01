@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.Will;
+import com.jaymoskingdoms.fight.stealth.Senses;
 import com.jaymoskingdoms.night.undead.HollowCaptains;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -100,7 +102,7 @@ public final class Captains {
 	 * Andy: "you dont get enough time or visibility on the orc cutscenes to view what they say": the film is Powers' speaker shot
 	 * (in on his face, then up to his words) and runs about as long as his bubble stays (a first line is some 70-90 letters).
 	 */
-	static final double MEET_RANGE = 14.0, SAY_RANGE = 24.0;
+	public static final double MEET_RANGE = 14.0, SAY_RANGE = 24.0;
 	static final long MEET_GAP = 6000L;
 	static final int FILM_TICKS = 135;
 	/**
@@ -182,7 +184,7 @@ public final class Captains {
 	/** Tags: a captain's body; his id (after the {@code =}); each of his traits (after the last dot). */
 	static final String TAG = "jaymoskingdoms.captain", ID_TAG = TAG + "=", TRAIT_TAG = TAG + ".trait.";
 	/** Powers' (Kitchen's) tag on a body missing a part, before the part's name. */
-	static final String MISSING_TAG = "jaymoskitchen.missing.";
+	public static final String MISSING_TAG = "jaymoskitchen.missing.";
 	/** A chief's orders: the captain and the trait they give away (custom data). */
 	static final String ORDERS_CAPTAIN = "jaymoskingdoms_orders_captain", ORDERS_TRAIT = "jaymoskingdoms_orders_trait";
 
@@ -2187,7 +2189,7 @@ public final class Captains {
 	 * (Staredowns) {@code sp}'s stare broke downed captain {@code seen}. An empty hand: spared, he's let up and runs. Anything
 	 * in it: shamed, before his own: down a rank, a strength gone, a new fear, "the Shamed" for a byname; he's let up and runs.
 	 */
-	static void stared(ServerLevel level, ServerPlayer sp, Mob seen, long now) {
+	public static void stared(ServerLevel level, ServerPlayer sp, Mob seen, long now) {
 		Captain c = of(seen);
 		if (c == null) {
 			return;
@@ -2430,7 +2432,7 @@ public final class Captains {
 	}
 
 	/** (CripplingBlows) {@code attacker}'s chance to cripple, if his traits set one; else -1. */
-	static float cripples(LivingEntity attacker) {
+	public static float cripples(LivingEntity attacker) {
 		return has(attacker, Trait.HEAVY_HANDED) ? HEAVY_HANDED : -1.0F;
 	}
 

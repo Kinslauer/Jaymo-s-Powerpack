@@ -6,7 +6,7 @@ import com.jaymoskingdoms.ChalkMarks;
 import com.jaymoskingdoms.Classes;
 import com.jaymoskingdoms.Heritage;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.Lessons;
+import com.jaymoskingdoms.player.training.Lessons;
 import com.jaymoskingdoms.Lifestyle;
 import com.jaymoskingdoms.Renown;
 import com.jaymoskingdoms.SkillRenown;
@@ -1631,10 +1631,10 @@ final class SkillScreen extends Screen {
 			text.add(Stats.now(hovered, value).copy().withColor(accent));
 			if (hovered == Stats.Stat.GRIT) {
 				// the whole toughness: the base, Grit and worn armour's, and what it does
-				double toughness = com.jaymoskingdoms.Toughness.of(player);
-				text.add(Component.translatable("gui.jaymoskingdoms.stats.toughness", Math.round(toughness), Math.round(com.jaymoskingdoms.Toughness.gear(player)),
-					Math.round(com.jaymoskingdoms.Toughness.shrug(toughness) * 100.0),
-					String.format(java.util.Locale.ROOT, "%.1f", com.jaymoskingdoms.Toughness.poise(toughness))).withColor(accent));
+				double toughness = com.jaymoskingdoms.fight.combat.Toughness.of(player);
+				text.add(Component.translatable("gui.jaymoskingdoms.stats.toughness", Math.round(toughness), Math.round(com.jaymoskingdoms.fight.combat.Toughness.gear(player)),
+					Math.round(com.jaymoskingdoms.fight.combat.Toughness.shrug(toughness) * 100.0),
+					String.format(java.util.Locale.ROOT, "%.1f", com.jaymoskingdoms.fight.combat.Toughness.poise(toughness))).withColor(accent));
 			}
 			if (hovered == Stats.Stat.ARCANA) {
 				// (0.7.212) the mana itself: how much now, the most, how fast it comes back
@@ -1684,8 +1684,8 @@ final class SkillScreen extends Screen {
 			if (player != null) {
 				// (defence disciplines) your three, how each came to you, and where to find a teacher for the locked
 				text.add(Component.translatable("gui.jaymoskingdoms.disciplines").withColor(accent));
-				for (int d = 0; d < com.jaymoskingdoms.Disciplines.KINDS; d++) {
-					text.add(com.jaymoskingdoms.Disciplines.describe(player, d));
+				for (int d = 0; d < com.jaymoskingdoms.fight.combat.Disciplines.KINDS; d++) {
+					text.add(com.jaymoskingdoms.fight.combat.Disciplines.describe(player, d));
 				}
 			}
 		}

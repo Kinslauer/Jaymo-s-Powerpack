@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.client.blast;
 
-import com.jaymoskingdoms.BlastSmoke;
+import com.jaymoskingdoms.fight.blasts.BlastSmoke;
 import com.jaymoskingdoms.disasters.Storms;
 import java.util.ArrayList;
 import java.util.Iterator;

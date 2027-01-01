@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.money.Money;
 import com.jaymoskingdoms.WarData.War;
+import com.jaymoskingdoms.player.faith.RealmFaiths;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -57,8 +58,8 @@ import org.jspecify.annotations.Nullable;
  * stake back on a white peace.</li>
  * </ul>
  */
-final class GreatWars {
-	enum Creed {
+public final class GreatWars {
+	public enum Creed {
 		CROWN, CHIVALRY, CONQUEST, FAITH, COIN, BLOOD;
 
 		String key() {
@@ -258,7 +259,7 @@ final class GreatWars {
 	// ---- creeds -------------------------------------------------------------------------------------------------------
 
 	/** {@code f}'s creed: a vassal holds its overlord's; a realm without one is given one now. */
-	static Creed creed(MinecraftServer server, Faction f) {
+	public static Creed creed(MinecraftServer server, Faction f) {
 		Faction top = Wars.top(server, f);
 		String stored = ledger(server).creeds().get(Integer.toString(top.id()));
 		Creed c = stored == null ? null : Creed.parse(stored);

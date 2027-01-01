@@ -1,9 +1,11 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.night.undead.Thralls;
 import com.jaymoskingdoms.night.undead.Unlit;
 import com.jaymoskingdoms.night.vampires.VampirePlayers;
 import com.jaymoskingdoms.night.vampires.Vampires;
+import com.jaymoskingdoms.player.faith.CordonMen;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -46,7 +48,7 @@ import com.jaymoskingdoms.money.Money;
  * one you first struck ends the whole fight. It doesn't make them forget it ({@link Recollections}), and those who
  * think you no better than an enemy ({@link Reputation#HOSTILE} or worse) won't take your coin.
  */
-final class Retaliation {
+public final class Retaliation {
 	/** At or under this reputation they're afraid of you: they run rather than fight. */
 	static final int FEARED = -600;
 	/**
@@ -152,7 +154,7 @@ final class Retaliation {
 	}
 
 	/** {@code who} is in a brawl with someone just now (they leave chores, fires and tending to others). */
-	static boolean brawling(LivingEntity who) {
+	public static boolean brawling(LivingEntity who) {
 		for (Brawl b : BRAWLS.values()) {
 			if (b.brawlers.containsKey(who.getUUID())) {
 				return true;
@@ -179,7 +181,7 @@ final class Retaliation {
 	 * apology they took): they leave it, and if they were the one first struck, or the last one in it, the whole fight ends.
 	 * False if they weren't in a fight with {@code player}.
 	 */
-	static boolean letGo(ServerPlayer player, ServerLevel level, LivingEntity who) {
+	public static boolean letGo(ServerPlayer player, ServerLevel level, LivingEntity who) {
 		Brawl brawl = BRAWLS.get(player.getUUID());
 		if (brawl == null || !brawl.brawlers.containsKey(who.getUUID())) {
 			return false;
@@ -206,7 +208,7 @@ final class Retaliation {
 	}
 
 	/** {@code who} is in a brawl with {@code player} just now ({@link Engaged}). */
-	static boolean brawlingWith(LivingEntity who, ServerPlayer player) {
+	public static boolean brawlingWith(LivingEntity who, ServerPlayer player) {
 		Brawl b = BRAWLS.get(player.getUUID());
 		return b != null && b.brawlers.containsKey(who.getUUID());
 	}

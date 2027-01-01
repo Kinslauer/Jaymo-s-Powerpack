@@ -1,5 +1,9 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.BandTallies;
+import com.jaymoskingdoms.fight.tactics.Callouts;
+import com.jaymoskingdoms.fight.tactics.Comrades;
+import com.jaymoskingdoms.fight.tactics.FoeLore;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -57,7 +61,7 @@ public final class Veterans {
 	/** A sold sword leads a raid on someone who turned it down at most this often (ticks: a week), when they're this near a settlement. */
 	static final long RAID_EVERY = 168000L;
 	/** Players a veteran pitched to who didn't take them on. Saved. */
-	static final AttachmentType<List<String>> SPURNED = AttachmentRegistry.create(JaymosKingdoms.id("drifter_spurned"),
+	public static final AttachmentType<List<String>> SPURNED = AttachmentRegistry.create(JaymosKingdoms.id("drifter_spurned"),
 		builder -> builder.persistent(Codec.STRING.listOf()));
 
 	private static final Set<Villager> SOLD_LOADED = new HashSet<>();
@@ -87,7 +91,7 @@ public final class Veterans {
 		});
 	}
 
-	static int grade(LivingEntity v) {
+	public static int grade(LivingEntity v) {
 		return Math.max(GREEN, Math.min(KNIGHT, v.getAttachedOrElse(GRADE, GREEN)));
 	}
 
@@ -135,7 +139,7 @@ public final class Veterans {
 		"minecraft:vindicator", "minecraft:husk", "minecraft:drowned", "minecraft:witch"};
 
 	/** (BandLeaders) a sold sword leading its camp's raid on someone who turned it down. */
-	static boolean leading(LivingEntity m) {
+	public static boolean leading(LivingEntity m) {
 		return m.hasAttached(SOLD) && BandTallies.raiding(m);
 	}
 

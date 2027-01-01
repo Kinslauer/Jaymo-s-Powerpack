@@ -4,7 +4,7 @@ import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Mana;
-import com.jaymoskingdoms.NpcStamina;
+import com.jaymoskingdoms.fight.tactics.NpcStamina;
 import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.night.undead.Reaper;
 import com.jaymoskingdoms.night.undead.Thralls;

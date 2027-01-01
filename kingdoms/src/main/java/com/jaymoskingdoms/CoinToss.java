@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.HeldFast;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -110,7 +111,7 @@ public final class CoinToss {
 	}
 
 	/** Whether {@code stack} is coins a toss throws: any money coin but the emerald, and the pirates' gold ingots. */
-	static boolean isCoin(ItemStack stack) {
+	public static boolean isCoin(ItemStack stack) {
 		if (stack.isEmpty()) {
 			return false;
 		}

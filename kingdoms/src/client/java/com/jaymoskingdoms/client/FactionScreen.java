@@ -2,13 +2,13 @@ package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.DiplomacyNet;
 import com.jaymoskingdoms.MenuNet;
-import com.jaymoskingdoms.Patron;
+import com.jaymoskingdoms.player.faith.Patron;
 import com.jaymoskingdoms.Rank;
 import com.jaymoskingdoms.Reputation;
 import com.jaymoskingdoms.client.ui.FlatButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
-import com.jaymoskingdoms.Patrons;
+import com.jaymoskingdoms.player.faith.Patrons;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;

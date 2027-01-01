@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.pathing.ShutIn;
+import com.jaymoskingdoms.player.gear.Crude;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;

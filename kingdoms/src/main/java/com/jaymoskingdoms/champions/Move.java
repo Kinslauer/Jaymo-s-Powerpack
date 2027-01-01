@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.champions;
 
-import com.jaymoskingdoms.PatronChampion;
+import com.jaymoskingdoms.player.faith.PatronChampion;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import org.jspecify.annotations.Nullable;

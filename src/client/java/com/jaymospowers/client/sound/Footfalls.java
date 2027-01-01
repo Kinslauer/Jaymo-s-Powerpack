@@ -35,7 +35,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Armour.</b> On each step the armour worn sounds like what it is ({@link SoundKinds#armour}): cloth rustles,
  * leather creaks, chain rattles, scale and plate clank, the heaviest sets thud, bone clacks, crystal rings. The more of a
  * set worn, the louder. (This replaces Ambience's old clink, which was one equip sound for everything.)</li>
- * <li><b>Water.</b> Wading sloshes, swimming strokes, and dropping in fast is a proper dive.</li>
+ * <li><b>Water.</b> A foot put down in a puddle splashes ({@code client/wet/PuddlesClient}). Wading sloshes, swimming strokes, and dropping in fast is a proper dive.</li>
  * <li><b>Beds.</b> A rustle as anyone lies down and as they get up (sleep or Kingdoms' bed rest), and now and then as a
  * sleeper turns over, more often while the night runs by as a timelapse. And sleepers in a bed snore (Snoring Sound's
  * idea, CC0; its recordings' source is unknown, so ours are made by tools/gen_immersive_sounds.py): a slow breath in with
@@ -108,6 +108,7 @@ public final class Footfalls {
 			ImmersiveSounds.play(level, x, y, z, "step." + ground.id + (running ? ".run" : ".walk"), source,
 				(running ? RUN_VOLUME : STEP_VOLUME) * quiet, 0.95F + random.nextFloat() * 0.1F);
 		}
+		com.jaymospowers.client.wet.PuddlesClient.step(level, walker, x, y, z, quiet);
 		armour(level, walker, x, y, z, quiet, random);
 		return volume * quiet;
 	}

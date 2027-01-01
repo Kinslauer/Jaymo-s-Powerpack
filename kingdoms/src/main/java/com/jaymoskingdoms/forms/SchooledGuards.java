@@ -4,7 +4,7 @@ import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.Faction;
 import com.jaymoskingdoms.Factions;
 import com.jaymoskingdoms.Worker;
-import com.jaymoskingdoms.WeaponForms;
+import com.jaymoskingdoms.player.gear.WeaponForms;
 import com.jaymoskingdoms.forms.Forms.Family;
 import com.jaymoskingdoms.forms.Schools.School;
 import java.util.ArrayList;
@@ -225,7 +225,7 @@ public final class SchooledGuards {
 
 	/** (pick m4) Whether {@code mob} is a fighting person from trained up: it uses its weapon family's forms, school or none. */
 	static boolean trained(Mob mob) {
-		return com.jaymoskingdoms.FightStances.person(mob) && com.jaymoskingdoms.FightSkill.atLeast(mob, com.jaymoskingdoms.FightSkill.TRAINED);
+		return com.jaymoskingdoms.fight.tactics.FightStances.person(mob) && com.jaymoskingdoms.fight.tactics.FightSkill.atLeast(mob, com.jaymoskingdoms.fight.tactics.FightSkill.TRAINED);
 	}
 
 	/** The narrowest families first: a dagger is a knife before a blade, a flanged mace blunt. */
@@ -305,7 +305,7 @@ public final class SchooledGuards {
 		mob.getLookControl().setLookAt(target, 60.0F, 60.0F);
 		if (p.step == 0) {
 			// (the Within) told as it starts, so a block, parry or dodge of it counts toward learning its form
-			com.jaymoskingdoms.Watching.throwing(mob, com.jaymoskingdoms.Watching.formOf(p.family));
+			com.jaymoskingdoms.player.training.Watching.throwing(mob, com.jaymoskingdoms.player.training.Watching.formOf(p.family));
 		}
 		boolean landed = false;
 		switch (p.family) {
@@ -353,7 +353,7 @@ public final class SchooledGuards {
 		}
 		// (Andy's pick C2: a move seen to land is learned by watching; once a move, not each of its blows)
 		if (landed && p.step == 0) {
-			com.jaymoskingdoms.Watching.sawForm(level, mob, target, com.jaymoskingdoms.Watching.formOf(p.family));
+			com.jaymoskingdoms.player.training.Watching.sawForm(level, mob, target, com.jaymoskingdoms.player.training.Watching.formOf(p.family));
 		}
 	}
 

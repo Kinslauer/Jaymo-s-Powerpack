@@ -432,6 +432,7 @@ public final class WebSymbioteClient {
 		WebSymbioteBodyClient.init();
 		WebSymbioteHud.init();
 		WebShaderMarks.init();
+		SpireMarks.init();
 		WebArmScreen.installButton();
 		menuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.web_symbiote", InputConstants.KEY_X, JaymosPowersClient.CATEGORY));
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {

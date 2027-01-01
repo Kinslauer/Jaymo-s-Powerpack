@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.blasts.BlastWave;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;

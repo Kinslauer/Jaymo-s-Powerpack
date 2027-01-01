@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.google.common.collect.ImmutableSet;
+import com.jaymoskingdoms.fight.pathing.Courses;
 import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.lang.reflect.Method;

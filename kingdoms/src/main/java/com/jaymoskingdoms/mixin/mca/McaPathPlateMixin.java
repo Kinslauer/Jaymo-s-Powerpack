@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin.mca;
 
-import com.jaymoskingdoms.Climbing;
+import com.jaymoskingdoms.fight.pathing.Climbing;
 import com.jaymoskingdoms.mixin.NodeEvaluatorAccessor;
 import net.conczin.mca.entity.ai.navigation.MCAWalkNodeEvaluator;
 import net.minecraft.world.level.pathfinder.Node;

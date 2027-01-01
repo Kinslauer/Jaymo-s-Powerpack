@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Callouts;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -78,7 +80,7 @@ public final class Bonds {
 	// ---- whose ---------------------------------------------------------------------------------------------------------
 
 	/** The player {@code m} follows (a companion's, or a sworn captain's lord), or null. */
-	static @Nullable UUID lordOf(LivingEntity m) {
+	public static @Nullable UUID lordOf(LivingEntity m) {
 		if (SwornCaptains.free(m)) {
 			return SwornCaptains.lordOf(m);
 		}
@@ -94,7 +96,7 @@ public final class Bonds {
 	}
 
 	/** {@code player}'s companions (and sworn captains) within {@code range}: up, grown and humanoid. */
-	static List<Mob> companions(ServerPlayer player, double range) {
+	public static List<Mob> companions(ServerPlayer player, double range) {
 		UUID id = player.getUUID();
 		return player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(range),
 			m -> m.isAlive() && !m.isBaby() && !Downed.isDowned(m) && Temperaments.humanoid(m) && id.equals(lordOf(m)));

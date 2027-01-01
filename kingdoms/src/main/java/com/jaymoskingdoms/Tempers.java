@@ -61,8 +61,8 @@ import org.jspecify.annotations.Nullable;
  * How each one's guards take players about him (kneel to the tyrant, sheathe your blade by the warlord, the noble's
  * bread, the reveler's gifts) is {@link Retinue}'s.
  */
-final class Tempers {
-	enum Temper {
+public final class Tempers {
+	public enum Temper {
 		TYRANT, NOBLE, WARLORD, PARANOID, REVELER,
 		/** (0.7.130) Drawn on its own ({@link #PURIST_ONE_IN}), so the others' rulers keep the temper they had. */
 		PURIST,
@@ -124,7 +124,7 @@ final class Tempers {
 	}
 
 	/** Its ruler's temper; null for one without a ruler of its own (a village, a camp, a player's realm). */
-	static @Nullable Temper of(@Nullable Faction f) {
+	public static @Nullable Temper of(@Nullable Faction f) {
 		if (f == null || !f.type().isRealm() || f.leader().isEmpty() || f.members().containsKey(f.leader().get())) {
 			return null;
 		}

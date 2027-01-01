@@ -1,8 +1,8 @@
 package com.jaymoskingdoms.forms;
 
-import com.jaymoskingdoms.CombatArts;
+import com.jaymoskingdoms.fight.combat.CombatArts;
 import com.jaymoskingdoms.PowersCompat;
-import com.jaymoskingdoms.ScytheMowing;
+import com.jaymoskingdoms.player.gear.ScytheMowing;
 import com.jaymoskingdoms.forms.FormBlows.Met;
 import com.jaymoskingdoms.forms.Forms.Family;
 import com.jaymoskingdoms.forms.Forms.Form;

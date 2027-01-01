@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.pathing.Courses;
 import com.mojang.brigadier.context.CommandContext;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -285,7 +286,7 @@ public final class Meals {
 	}
 
 	/** {@code v} is at a meal just now (going to it, cooking, eating). */
-	static boolean eating(Villager v) {
+	public static boolean eating(Villager v) {
 		return EATING.containsKey(v.getUUID());
 	}
 
@@ -314,7 +315,7 @@ public final class Meals {
 		return job.equals("guard") || job.equals("archer");
 	}
 
-	static boolean cook(Villager v) {
+	public static boolean cook(Villager v) {
 		return v.getVillagerData().profession().value() == Professions.COOK;
 	}
 

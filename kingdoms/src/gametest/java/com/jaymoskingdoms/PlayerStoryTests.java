@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.faith.Faiths;
+import com.jaymoskingdoms.player.faith.Patron;
 import net.conczin.mca.registry.EntitiesMCA;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -345,6 +347,8 @@ public final class PlayerStoryTests {
 		try {
 			wizard.setVillagerData(wizard.getVillagerData().withProfession(wizard.registryAccess(),
 				net.minecraft.core.registries.BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.WIZARD).orElseThrow()));
+			// (a court is looked for as far as the tests standing next to this one, whose jobless villagers might be picked: a librarian goes first)
+			adviser.setVillagerData(adviser.getVillagerData().withProfession(adviser.registryAccess(), net.minecraft.world.entity.npc.villager.VillagerProfession.LIBRARIAN));
 			final BlockPos seat = helper.absolutePos(new BlockPos(3, 1, 3));
 			final Faction realm = Faction.create(Factions.nextId(server), FactionType.KINGDOM, "Greystone", net.minecraft.world.item.DyeColor.BLUE, seat, java.util.List.of())
 				.withLeader(java.util.Optional.of(ruler.getUUID()));

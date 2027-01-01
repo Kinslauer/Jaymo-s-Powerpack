@@ -1,7 +1,18 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Blows;
+import com.jaymoskingdoms.fight.tactics.Comrades;
+import com.jaymoskingdoms.fight.tactics.CreedTactics;
+import com.jaymoskingdoms.fight.tactics.FightSkill;
+import com.jaymoskingdoms.fight.tactics.MobCombat;
+import com.jaymoskingdoms.fight.tactics.MobShields;
+import com.jaymoskingdoms.fight.tactics.Turns;
 import com.jaymoskingdoms.forms.Duels;
 import com.jaymoskingdoms.forms.FriendlyBouts;
+import com.jaymoskingdoms.player.faith.Cordon;
+import com.jaymoskingdoms.player.faith.CordonFolk;
+import com.jaymoskingdoms.player.training.DrillBridge;
+import com.jaymoskingdoms.player.training.TrainingPartners;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Arrays;
@@ -840,7 +851,7 @@ public final class PeopleFightTests {
 					Field sessions = TrainingPartners.class.getDeclaredField("SESSIONS");
 					sessions.setAccessible(true);
 					Object session = ((Map<?, ?>) sessions.get(null)).get(this.player.getUUID());
-					Class<?> modes = Class.forName("com.jaymoskingdoms.TrainingPartners$Mode");
+					Class<?> modes = Class.forName("com.jaymoskingdoms.player.training.TrainingPartners$Mode");
 					Method into = TrainingPartners.class.getDeclaredMethod("into", ServerLevel.class, ServerPlayer.class, session.getClass(), modes);
 					into.setAccessible(true);
 					into.invoke(null, this.level, this.player, session, Enum.valueOf(modes.asSubclass(Enum.class), "LADDER"));
@@ -1479,6 +1490,8 @@ public final class PeopleFightTests {
 		final boolean[] busy = new boolean[60];
 		final double[] walked = new double[60];
 		final float[] health = new float[60];
+		/** Who has lost health at any moment: a sun-blooded guard's Sunflare mends their whole side, so the last tick can't say. */
+		final boolean[] hurt = new boolean[60];
 		int hits;
 		final Vec3[] last = new Vec3[60];
 		final long[] times = new long[TICKS - WARM];
@@ -1520,6 +1533,7 @@ public final class PeopleFightTests {
 				this.busy[i] = now;
 				if (body.getHealth() < this.health[i] - 0.01F) {
 					this.hits++;
+					this.hurt[i] = true;
 				}
 				this.health[i] = body.getHealth();
 				this.walked[i] += body.position().distanceTo(this.last[i]);
@@ -1563,7 +1577,7 @@ public final class PeopleFightTests {
 				if (body.getMainHandItem().getDamageValue() > 0) {
 					worn++;
 				}
-				if (body.getHealth() < body.getMaxHealth()) {
+				if (this.hurt[i]) {
 					damaged++;
 				}
 			}

@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.blasts.Strikes;
 import com.jaymoskingdoms.monsters.Sightings;
 import com.jaymoskingdoms.night.vampires.Vampires;
 import java.util.ArrayDeque;
@@ -208,7 +209,7 @@ public final class Oddities {
 	}
 
 	/** A guard goes for it: a {@link #monstrous} thing, unless it's one of the villagers it's got into. */
-	static boolean hunted(Entity e) {
+	public static boolean hunted(Entity e) {
 		return e.isAlive() && monstrous(e) && !(e instanceof Villager);
 	}
 

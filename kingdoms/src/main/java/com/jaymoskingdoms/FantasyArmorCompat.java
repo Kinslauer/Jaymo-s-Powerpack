@@ -2,6 +2,9 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.barrow.Revenant;
 import com.jaymoskingdoms.barrow.ZombieKnight;
+import com.jaymoskingdoms.player.faith.Patron;
+import com.jaymoskingdoms.player.faith.Patrons;
+import com.jaymoskingdoms.player.faith.RealmFaiths;
 import com.jaymoskingdoms.remnants.Monoliths;
 import java.util.List;
 import java.util.Optional;
@@ -172,7 +175,7 @@ public final class FantasyArmorCompat {
 	 * after them within {@link #TWIN_WAIT} ticks: the two are sworn to each other. True if this use was part of the oath
 	 * (the shrine does nothing else then); alone at it, they pray as anyone does.
 	 */
-	static boolean swear(ServerPlayer player, BlockPos shrine) {
+	public static boolean swear(ServerPlayer player, BlockPos shrine) {
 		if (!LOADED || worn(player, TWINNED) < TWIN_HALF || player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(shrine)) > TWIN_SWEAR * TWIN_SWEAR) {
 			return false;
 		}

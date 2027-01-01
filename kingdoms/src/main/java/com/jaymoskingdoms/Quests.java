@@ -4,6 +4,10 @@ import com.jaymoskingdoms.monsters.Monsters;
 import com.jaymoskingdoms.money.Money;
 import com.jaymoskingdoms.monsters.Sightings;
 import com.jaymoskingdoms.night.vampires.Cures;
+import com.jaymoskingdoms.player.faith.Blessings;
+import com.jaymoskingdoms.player.faith.Patron;
+import com.jaymoskingdoms.player.faith.Patrons;
+import com.jaymoskingdoms.player.gear.Relics;
 import com.jaymoskingdoms.world.animals.Encounters;
 import com.jaymoskingdoms.world.animals.Vipers;
 import com.mojang.serialization.Codec;
@@ -542,7 +546,7 @@ public final class Quests {
 	}
 
 	/** Whether {@code giver} is standing still for a player reading their screen. */
-	static boolean listening(LivingEntity giver) {
+	public static boolean listening(LivingEntity giver) {
 		return HELD.containsKey(giver);
 	}
 
@@ -1634,7 +1638,8 @@ public final class Quests {
 		};
 	}
 
-	private static Component ruin(String id) {
+	/** What the kind of ruin {@code id} (a structure) is called. */
+	static Component ruin(String id) {
 		Identifier key = Identifier.tryParse(id);
 		if (key == null) {
 			return Component.literal(id);
@@ -1800,6 +1805,7 @@ public final class Quests {
 		if (!ServerPlayNetworking.canSend(player, QuestNet.Log.TYPE) || !(player.level() instanceof ServerLevel level)) {
 			return;
 		}
+		QuestMarks.sync(player, force);
 		List<QuestNet.Tracked> tracked = new ArrayList<>();
 		for (Quest q : log(player)) {
 			boolean ready = ready(player, q);

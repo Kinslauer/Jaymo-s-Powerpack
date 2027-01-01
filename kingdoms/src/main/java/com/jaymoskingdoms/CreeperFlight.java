@@ -47,7 +47,7 @@ import org.jspecify.annotations.Nullable;
  * {@link #TNT_RANGE}) or a lit stick of dynamite (ours or WeaponMod's, {@link #STICK_RANGE}) runs clear of it the same way,
  * whoever lit it, friend or foe; the big ones too, as a charge's blast is more than a creeper's.
  */
-final class CreeperFlight {
+public final class CreeperFlight {
 	/** How near a hissing creeper a mob runs from it (blocks); a charged creeper's blast reaches twice as far. */
 	static final double RANGE = 8.0, CHARGED_RANGE = 14.0;
 	/** How near primed TNT (blocks) a mob runs from it, and a lit stick of dynamite (its burst, and a little more). */
@@ -106,7 +106,7 @@ final class CreeperFlight {
 	}
 
 	/** About to blow: its fuse is burning (it hisses and swells). */
-	static boolean hissing(Creeper creeper) {
+	public static boolean hissing(Creeper creeper) {
 		return creeper.isAlive() && !creeper.isRemoved() && (creeper.getSwellDir() > 0 || creeper.isIgnited());
 	}
 
@@ -199,7 +199,7 @@ final class CreeperFlight {
 	}
 
 	/** Whether {@code mob} is running from a hissing creeper or a lit charge just now ({@link CoinToss} leaves its legs alone). */
-	static boolean fleeing(PathfinderMob mob) {
+	public static boolean fleeing(PathfinderMob mob) {
 		return !THREATS.isEmpty() && threat(mob) != null;
 	}
 

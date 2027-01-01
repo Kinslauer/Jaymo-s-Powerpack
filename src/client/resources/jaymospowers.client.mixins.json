@@ -232,7 +232,10 @@
 		"LookSwitchToastMixin",
 		"ShaderReservedWordMixin",
 		"FailedPostChainOnceMixin",
-		"MapMakersCreditsMixin"
+		"MapMakersCreditsMixin",
+		"PuddleLevelMixin",
+		"PuddleEventMixin",
+		"PuddleDripMixin"
 	],
 	"injectors": { "defaultRequire": 1 }
 }

@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component;
 /**
  * Whether the player wants the grey screen of a blood that sees in the dark ({@link DarkvisionClient}): a button on the
  * skill screen's Attributes tab, kept as a one-line file in the config folder. Only the screen is switched: the blood
- * still sees in the dark by the rules ({@link com.jaymoskingdoms.UpperHand}).
+ * still sees in the dark by the rules ({@link com.jaymoskingdoms.fight.combat.UpperHand}).
  */
 final class DarkvisionSetting {
 	private static boolean loaded, off;

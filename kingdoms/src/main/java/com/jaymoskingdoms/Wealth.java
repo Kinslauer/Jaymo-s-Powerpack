@@ -9,8 +9,8 @@ import net.minecraft.server.MinecraftServer;
  * rounds in a carriage ({@link Carriages}, {@link Cavalry}). Horses and carriages are bought from the treasury.
  * Its tier also says which gun its gunners carry ({@link EarlyGuns#issue}): handgonnes, arquebuses, muskets.
  */
-final class Wealth {
-	enum Tier {
+public final class Wealth {
+	public enum Tier {
 		POOR, PROSPEROUS, WEALTHY;
 
 		String key() {
@@ -32,7 +32,7 @@ final class Wealth {
 	}
 
 	/** A kingdom's tier (a fiefdom, village or camp is always poor: its riches go to its overlord). */
-	static Tier of(MinecraftServer server, Faction f) {
+	public static Tier of(MinecraftServer server, Faction f) {
 		if (f.type() != FactionType.KINGDOM || f.fallen()) {
 			return Tier.POOR;
 		}

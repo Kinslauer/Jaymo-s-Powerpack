@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.forms.Lasso;
 import com.jaymoskingdoms.world.animals.BoneCharm;
 import java.util.ArrayDeque;
@@ -97,7 +98,7 @@ public final class ForestRangers {
 	static final int CARRY_TICKS = 60;
 	/** How far round the realm's seat a guard is looked for (blocks). */
 	static final double GUARD_RANGE = 48.0;
-	static final String TAG = "jaymoskingdoms_ranger";
+	public static final String TAG = "jaymoskingdoms_ranger";
 	/** A ranger sees a poaching hunter this far off, in the open (blocks); one near a player is sought this far round them. */
 	static final double SIGHT = 32.0, FOLK_NEAR = 64.0;
 	/** A townsman poacher's realm pays its court this many emeralds. */

@@ -1,6 +1,11 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.WarData.War;
+import com.jaymoskingdoms.fight.tactics.BreakOff;
+import com.jaymoskingdoms.fight.tactics.Formations;
+import com.jaymoskingdoms.player.faith.Blessings;
+import com.jaymoskingdoms.player.faith.Patron;
+import com.jaymoskingdoms.player.faith.Patrons;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -52,7 +57,7 @@ import org.jspecify.annotations.Nullable;
  * <p><b>The siege train.</b> A realm's party with soldiers enough brings siege engines, pushed by their crews
  * ({@link SiegeTrain}).
  */
-final class WarParties {
+public final class WarParties {
 	/** How often each side of a war considers sending a party (ticks), the chance it does, and the least time between two (ticks). */
 	static final int CHECK_TICKS = 200;
 	static final float PARTY_CHANCE = 0.15F;
@@ -98,15 +103,15 @@ final class WarParties {
 	/** The players' cut of the spoils' silver (percent, shared among them), and the reputation each gains. */
 	static final int PLAYERS_CUT = 25, SPOILS_REPUTATION = 15;
 
-	enum Phase {
+	public enum Phase {
 		MARCH, SIEGE, RETURN
 	}
 
-	static final class Party {
-		final int war, side, faction, target;
+	public static final class Party {
+		public final int war, side, faction, target;
 		final List<UUID> soldiers = new ArrayList<>();
 		final Set<UUID> holders = new HashSet<>();
-		Phase phase = Phase.MARCH;
+		public Phase phase = Phase.MARCH;
 		final long started;
 		long phaseAt;
 		boolean frontierPlanted, seatPlanted;
@@ -195,12 +200,12 @@ final class WarParties {
 	}
 
 	/** (am-sieges) Every party in the field. */
-	static java.util.Collection<Party> active() {
+	public static java.util.Collection<Party> active() {
 		return ACTIVE.values();
 	}
 
 	/** (am-homeraid) Where {@code party} marches: the homestead it's sent against, else its target's seat; null if neither stands. */
-	static @Nullable BlockPos goal(MinecraftServer server, Party party) {
+	public static @Nullable BlockPos goal(MinecraftServer server, Party party) {
 		if (party.home != null) {
 			return party.home;
 		}
@@ -1334,7 +1339,7 @@ final class WarParties {
 		return false;
 	}
 
-	static boolean marching(UUID id) {
+	public static boolean marching(UUID id) {
 		for (Party party : ACTIVE.values()) {
 			if (party.soldiers.contains(id)) {
 				return true;

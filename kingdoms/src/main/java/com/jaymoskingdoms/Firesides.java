@@ -1,5 +1,8 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.BandLeaders;
+import com.jaymoskingdoms.fight.tactics.Callouts;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -224,7 +227,7 @@ public final class Firesides {
 	}
 
 	/** {@code m} sits at its camp's fire just now. */
-	static boolean sitting(LivingEntity m) {
+	public static boolean sitting(LivingEntity m) {
 		for (Fire f : FIRES.values()) {
 			if (f.sitters.containsKey(m) || f.cook == m) {
 				return true;

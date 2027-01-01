@@ -2,7 +2,7 @@ package com.jaymoskingdoms.champions;
 
 import com.jaymoskingdoms.FantasyArmorCompat;
 import com.jaymoskingdoms.Fx;
-import com.jaymoskingdoms.PatronChampion;
+import com.jaymoskingdoms.player.faith.PatronChampion;
 import java.util.List;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;

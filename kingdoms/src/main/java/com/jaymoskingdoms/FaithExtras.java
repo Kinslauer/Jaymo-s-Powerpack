@@ -1,7 +1,10 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.Fear;
+import com.jaymoskingdoms.fight.tactics.FoeStudy;
 import com.jaymoskingdoms.night.changelings.Doubles;
 import com.jaymoskingdoms.night.undead.LivingNightmare;
+import com.jaymoskingdoms.player.faith.Clerics;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -232,7 +235,7 @@ public final class FaithExtras {
 	}
 
 	/** Candle Bearer: the symbol is raised ({@link Clerics#raised}); it lights the way, and the dead near it are slowed. */
-	static void candle(ServerPlayer player, ServerLevel level, int held) {
+	public static void candle(ServerPlayer player, ServerLevel level, int held) {
 		if (held % CANDLE_EVERY != 0 || ClassTrees.has(player, CANDLE) <= 0) {
 			return;
 		}
@@ -246,12 +249,12 @@ public final class FaithExtras {
 	}
 
 	/** Shepherd: how far {@code cleric}'s blessing reaches. */
-	static double blessRange(ServerPlayer cleric) {
+	public static double blessRange(ServerPlayer cleric) {
 		return Math.max(Clerics.BLESS_RANGE, SHEPHERD_RANGE * Math.min(1.0F, ClassTrees.power(cleric, SHEPHERD)));
 	}
 
 	/** Shepherd: whether {@code cleric}'s blessing falls on {@code e} beyond their band. */
-	static boolean shepherded(ServerPlayer cleric, LivingEntity e) {
+	public static boolean shepherded(ServerPlayer cleric, LivingEntity e) {
 		return ClassTrees.has(cleric, SHEPHERD) > 0 && friend(cleric, e);
 	}
 
@@ -259,7 +262,7 @@ public final class FaithExtras {
 	 * Exorcist: a pulse of the raised symbol ({@link Clerics}) over those before {@code cleric}, along {@code look}: a held
 	 * mind is let go, the living nightmare is lifted (their own too), and a shapeshifter's stolen face comes off.
 	 */
-	static void exorcise(ServerPlayer cleric, ServerLevel level, Vec3 look) {
+	public static void exorcise(ServerPlayer cleric, ServerLevel level, Vec3 look) {
 		if (ClassTrees.has(cleric, EXORCIST) <= 0) {
 			return;
 		}

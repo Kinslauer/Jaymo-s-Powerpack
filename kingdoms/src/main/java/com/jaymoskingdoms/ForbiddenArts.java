@@ -2,6 +2,8 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
 import com.jaymoskingdoms.night.undead.Reaper;
+import com.jaymoskingdoms.player.faith.CastOut;
+import com.jaymoskingdoms.player.faith.Vows;
 import java.util.List;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -38,7 +40,7 @@ public final class ForbiddenArts {
 		return "death".equals(spellOrElement) || DEATH_SPELLS.contains(spellOrElement) || SevenArts.death(spellOrElement);
 	}
 
-	static boolean blood(String spellOrElement) {
+	public static boolean blood(String spellOrElement) {
 		// (and blood's four arts, SevenArts)
 		return "blood".equals(spellOrElement) || BLOOD_SPELLS.contains(spellOrElement) || SevenArts.blood(spellOrElement);
 	}
@@ -48,7 +50,7 @@ public final class ForbiddenArts {
 	}
 
 	/** A known practitioner: a Death or Blood Sorcerer, or a caster who has learned a forbidden spell (raising and draining excepted: old, common scrolls). */
-	static boolean known(Player player) {
+	public static boolean known(Player player) {
 		// rpg-classes-6: a grave knight is a known practitioner
 		if (GraveKnight.sworn(player)) {
 			return true;

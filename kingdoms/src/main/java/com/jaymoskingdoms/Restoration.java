@@ -5,6 +5,7 @@ import com.jaymoskingdoms.Temperaments.Temperament;
 import com.jaymoskingdoms.night.undead.HollowBlight;
 import com.jaymoskingdoms.night.undead.RisenSelves;
 import com.jaymoskingdoms.night.undead.Thralls;
+import com.jaymoskingdoms.player.training.ClassTeachers;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -200,7 +201,7 @@ public final class Restoration {
 		return "restoration".equals(Classes.optionOf(player, PlayerClass.SORCERER));
 	}
 
-	static boolean undead(LivingEntity e) {
+	public static boolean undead(LivingEntity e) {
 		return e.getType().builtInRegistryHolder().is(EntityTypeTags.UNDEAD) || Thralls.risenDead(e);
 	}
 

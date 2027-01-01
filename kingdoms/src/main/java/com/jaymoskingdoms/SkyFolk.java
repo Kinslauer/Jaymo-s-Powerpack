@@ -73,7 +73,7 @@ public final class SkyFolk {
 		return Stacked.in(entity, AETHER);
 	}
 
-	static boolean at(Level level, BlockPos pos) {
+	public static boolean at(Level level, BlockPos pos) {
 		return Stacked.at(level, pos, AETHER);
 	}
 

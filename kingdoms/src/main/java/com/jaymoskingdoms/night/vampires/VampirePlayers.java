@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.night.vampires;
 
 import com.jaymoskingdoms.CastleCourts;
-import com.jaymoskingdoms.Commandments;
+import com.jaymoskingdoms.player.faith.Commandments;
 import com.jaymoskingdoms.Deeds;
 import com.jaymoskingdoms.Faction;
 import com.jaymoskingdoms.Hemomancy;
@@ -10,7 +10,7 @@ import com.jaymoskingdoms.KitchenCompat;
 import com.jaymoskingdoms.Parasols;
 import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.RoadLocks;
-import com.jaymoskingdoms.Saves;
+import com.jaymoskingdoms.fight.combat.Saves;
 import com.jaymoskingdoms.Theft;
 import com.jaymoskingdoms.night.werewolves.Lycans;
 import com.jaymoskingdoms.world.hunters.HunterKit;

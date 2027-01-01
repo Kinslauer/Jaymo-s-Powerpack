@@ -5,7 +5,7 @@ import static com.jaymoskingdoms.Classes.PlayerClass.THIEF;
 
 import com.jaymoskingdoms.ClassForks;
 import com.jaymoskingdoms.ClassTrees;
-import com.jaymoskingdoms.Disciplines;
+import com.jaymoskingdoms.fight.combat.Disciplines;
 import com.jaymoskingdoms.RogueExtras;
 import com.jaymoskingdoms.Skills.Perk;
 import java.util.List;

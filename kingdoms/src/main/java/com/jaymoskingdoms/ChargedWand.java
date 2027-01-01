@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.combat.HeldFast;
+import com.jaymoskingdoms.fight.combat.Saves;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -93,7 +95,7 @@ public final class ChargedWand extends Item {
 		this.kind = kind;
 	}
 
-	static void register() {
+	public static void register() {
 		for (Kind kind : Kind.values()) {
 			ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, JaymosKingdoms.id(kind.id));
 			ITEMS.put(kind, Registry.register(BuiltInRegistries.ITEM, key,
@@ -129,7 +131,7 @@ public final class ChargedWand extends Item {
 	}
 
 	/** The day number a level is on (a new one begins at every sunrise). */
-	static long today(ServerLevel level) {
+	public static long today(ServerLevel level) {
 		return Math.floorDiv(level.getOverworldClockTime(), DAY_TICKS);
 	}
 

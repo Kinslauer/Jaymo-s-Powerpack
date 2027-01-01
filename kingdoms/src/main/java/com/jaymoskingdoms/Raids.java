@@ -1,5 +1,8 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.BandTallies;
+import com.jaymoskingdoms.fight.tactics.Callouts;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -164,7 +167,7 @@ public final class Raids {
 		return ACTIVE.values();
 	}
 
-	static boolean raiding(int camp) {
+	public static boolean raiding(int camp) {
 		return ACTIVE.containsKey(camp);
 	}
 

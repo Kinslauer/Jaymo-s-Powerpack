@@ -16,7 +16,7 @@ import org.jspecify.annotations.Nullable;
  * them off a wall, so a posted one is held to it ({@link #step}): strayed further than {@link #LEASH} from the post, it
  * walks back, unless a foe is on it.
  */
-final class WallArchers {
+public final class WallArchers {
 	/** How far from his post a wall archer may stray (blocks), and how close a foe has to be for him to fight it where he is. */
 	static final double LEASH = 3.0, CLOSE_FOE = 3.0;
 	/** How fast he goes back. */
@@ -26,7 +26,7 @@ final class WallArchers {
 	}
 
 	/** {@code folk} is an archer posted on one of its realm's keep's posts. */
-	static boolean posted(ServerLevel level, Folk folk) {
+	public static boolean posted(ServerLevel level, Folk folk) {
 		if (folk.role() != Folk.ARCHER || folk.isPassenger() || Cavalry.mounted(folk)) {
 			return false;
 		}
@@ -35,7 +35,7 @@ final class WallArchers {
 	}
 
 	/** {@code mob} is a villager archer on a wall post, held to it by {@link #step}: kept to a block of the post, not riding. */
-	static boolean onPost(PathfinderMob mob) {
+	public static boolean onPost(PathfinderMob mob) {
 		return !(mob instanceof Folk) && mob instanceof Enlisted w && w.role() == Folk.ARCHER && mob.hasHome() && mob.getHomeRadius() <= 1
 			&& !mob.isPassenger();
 	}
@@ -95,6 +95,9 @@ final class WallArchers {
 			return false;
 		}
 		BlockPos post = mob.getHomePosition();
+		if (TowerWatch.climb(level, mob, post)) {
+			return true;
+		}
 		if (mob.position().closerThan(net.minecraft.world.phys.Vec3.atBottomCenterOf(post), LEASH)) {
 			return false;
 		}
