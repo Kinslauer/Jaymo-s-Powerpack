@@ -11,6 +11,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -174,6 +175,10 @@ public class WebBall extends ThrowableItemProjectile {
 			// (strapping the downed to the ground is no blow: it takes them out of the fight, it doesn't finish them)
 			if (direct != null && direct != this.getOwner() && !(stuck && Downed.isDowned(direct))) {
 				direct.hurtServer(level, this.damageSources().thrown(this, this.getOwner()), dark ? DARK_PELLET_DAMAGE : PELLET_DAMAGE);
+				if (stuck && direct instanceof Mob mob) {
+					// (the sting reminds it who it was after)
+					WebShotAim.lose(mob);
+				}
 				if (direct instanceof LivingEntity living && this.getOwner() != null && !stuck) {
 					WebStrength.shotHit(level, this.getOwner(), living);
 					// the feet or the face: rooted, or blinded
@@ -205,6 +210,9 @@ public class WebBall extends ThrowableItemProjectile {
 			com.jaymospowers.core.trials.PowerTrials.count(living != owner ? owner : null, "web.shot", 1);
 			if (stuck) {
 				// lying there: strapped to the ground
+				if (living instanceof Mob mob) {
+					WebShotAim.lose(mob);
+				}
 				continue;
 			}
 			if (living == direct) {

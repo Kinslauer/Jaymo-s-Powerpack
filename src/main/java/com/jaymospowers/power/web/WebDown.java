@@ -76,23 +76,30 @@ public final class WebDown {
 
 	private static final Map<LivingEntity, Hold> HELD = new IdentityHashMap<>();
 
+	/** Bodies that came into a level since the last tick. */
+	private static final List<Mob> ARRIVED = new ArrayList<>();
+
 	private WebDown() {
 	}
 
 	static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(server -> tick());
-		ServerLifecycleEvents.SERVER_STOPPING.register(server -> HELD.clear());
-		// (through a portal it's a new body, and nothing holds that one: the straps copied onto it come off)
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+			HELD.clear();
+			ARRIVED.clear();
+		});
+		// (through a portal it's a new body, and nothing holds that one: the straps copied onto it come off, looked at a tick
+		// after it arrives, when they have been)
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
-			if (entity instanceof LivingEntity body && !HELD.containsKey(body)) {
-				body.removeAttached(STRAPPED);
+			if (entity instanceof Mob body) {
+				ARRIVED.add(body);
 			}
 		});
 	}
 
-	/** Whether {@code body} is webbed to the ground. */
+	/** Whether {@code body} is webbed to the ground (either side). */
 	public static boolean held(Entity body) {
-		return body.getAttached(STRAPPED) != null;
+		return body.getAttached(STRAPPED) != null && (body.level().isClientSide() || body instanceof LivingEntity living && HELD.containsKey(living));
 	}
 
 	/** Whether {@code body} lies on the ground: downed, tripped or limp, with a floor under it (not stuck up on a ceiling, nor falling). */
@@ -169,6 +176,14 @@ public final class WebDown {
 	}
 
 	private static void tick() {
+		if (!ARRIVED.isEmpty()) {
+			for (Mob body : ARRIVED) {
+				if (body.hasAttached(STRAPPED) && !HELD.containsKey(body)) {
+					body.removeAttached(STRAPPED);
+				}
+			}
+			ARRIVED.clear();
+		}
 		for (Iterator<Map.Entry<LivingEntity, Hold>> it = HELD.entrySet().iterator(); it.hasNext(); ) {
 			Map.Entry<LivingEntity, Hold> entry = it.next();
 			LivingEntity body = entry.getKey();

@@ -74,13 +74,21 @@ public final class WebDownTests {
 		ServerLevel level = helper.getLevel();
 		Mob foe = husk(helper);
 		check(helper, KitchenCompat.throwLimp(foe, 0.0, 0.1, 0.0), "it goes limp");
-		helper.runAfterDelay(40, () -> check(helper, WebDown.stick(level, foe, null, false), "landed, it's webbed there"));
+		// (as soon as it has landed: how long it tumbles is chance)
+		for (int t = 5; t <= 60; t++) {
+			helper.runAfterDelay(t, () -> {
+				if (!WebDown.held(foe)) {
+					WebDown.stick(level, foe, null, false);
+				}
+			});
+		}
+		helper.runAfterDelay(61, () -> check(helper, WebDown.held(foe), "landed, it's webbed there"));
 		helper.runAfterDelay(230, () -> {
 			// (a body gets up within 140 ticks by itself)
 			check(helper, WebDown.held(foe) && KitchenCompat.limpMob(foe), "still lying there");
 			cutFree(level, foe);
 		});
-		helper.runAfterDelay(260, () -> {
+		helper.runAfterDelay(270, () -> {
 			check(helper, !WebDown.held(foe) && !KitchenCompat.limpMob(foe), "cut free, it gets up");
 			helper.succeed();
 		});
@@ -119,7 +127,7 @@ public final class WebDownTests {
 		helper.succeed();
 	}
 
-	@GameTest
+	@GameTest(maxTicks = 40)
 	public void aYankTearsItLoose(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		Mob foe = husk(helper);
@@ -130,9 +138,14 @@ public final class WebDownTests {
 		WebPower.pullIn(foe, player);
 		check(helper, !WebDown.held(foe) && Webbed.layers(foe) <= 1, "yanked, it's loose but for a shred: %s", Webbed.layers(foe));
 		check(helper, foe.getAttached(Tripped.TRIP).ticks() == 100, "and down no shorter than it would have been: %s", foe.getAttached(Tripped.TRIP).ticks());
-		foe.discard();
-		PowerFightTests.gone(helper, player);
-		helper.succeed();
+		Vec3 at = foe.position();
+		foe.setDeltaMovement(0.5, 0.3, 0.0);
+		helper.runAfterDelay(6, () -> {
+			check(helper, foe.getX() - at.x > 0.8, "and the shred doesn't hold it back: %s blocks", foe.getX() - at.x);
+			foe.discard();
+			PowerFightTests.gone(helper, player);
+			helper.succeed();
+		});
 	}
 
 	@GameTest(maxTicks = 80)
@@ -142,12 +155,15 @@ public final class WebDownTests {
 		ServerPlayer player = PowerFightTests.holder(helper, "web", ItemStack.EMPTY);
 		player.setAttached(Roads.ROADS, java.util.Map.of("web", true));
 		check(helper, Roads.dark(player, WebPower.INSTANCE), "the dark road is taken");
-		foe.setAttached(Downed.DOWNED, level.getGameTime() << 1);
+		Tripped.lay(foe, 100);
 		for (int i = 0; i < WebStrength.FISTS_COCOON_HIT; i++) {
 			WebStrength.stickyHit(player, foe);
 		}
 		check(helper, WebDown.held(foe), "the third blow straps it down");
-		helper.runAfterDelay(8, () -> check(helper, WebDown.held(foe) || !foe.isAlive(), "its uppercut doesn't throw it loose"));
+		helper.runAfterDelay(8, () -> {
+			check(helper, WebDown.held(foe), "its uppercut doesn't throw it loose");
+			foe.setAttached(Downed.DOWNED, level.getGameTime() << 1);
+		});
 		helper.runAfterDelay(45, () -> {
 			check(helper, !foe.isAlive(), "and the silk has tightened on it");
 			PowerFightTests.gone(helper, player);
