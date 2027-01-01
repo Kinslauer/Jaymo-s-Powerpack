@@ -33,6 +33,8 @@ public final class Warrens {
 	static final double ALARM = 24.0;
 	/** The bolt-hole: how far it runs out of the chamber's side (blocks), and where along it stakes are set. */
 	static final int TUNNEL = 5;
+	/** How far from its middle a warren digs, reads the ground and moves the blocks beside: its furthest pit, the nook in that pit's wall, and a little over. */
+	static final int REACH = RING + 2 + 4;
 	static final int[] TUNNEL_STAKES = {3, 5};
 
 	private Warrens() {

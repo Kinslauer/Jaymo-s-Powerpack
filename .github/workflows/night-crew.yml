@@ -1,0 +1,185 @@
+# The night crew (crew/README.md): AI players that join the whole pack in a real game window on a server of their own, play
+# the scenes in crew/scenes, and film them. By hand or, on a branch of the crew's own, when crew/ changes. Nothing here
+# touches the live server, a release or the packs; each run only leaves films and a report behind, for a week.
+name: Night crew
+
+on:
+  workflow_dispatch:
+    inputs:
+      scenes:
+        description: "Scene names or files, separated by spaces (empty: all)"
+        default: ""
+      pack:
+        description: "tester-pack-next (the newest) or tester-pack (what friends have)"
+        default: tester-pack-next
+  push:
+    branches: [claude/big-bets-q042ba]
+    paths: ['crew/**', '.github/workflows/night-crew.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  # (a run's films are worth keeping: a later push plays beside it, it doesn't stop it)
+  group: night-crew-${{ github.run_id }}
+
+env:
+  CREW_HOME: /home/runner/night
+  PACK_BRANCH: ${{ inputs.pack || 'tester-pack-next' }}
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      batches: ${{ steps.b.outputs.batches }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # only what the crew uses: the whole repository takes minutes
+          sparse-checkout: |
+            crew
+            deck
+            tools
+      - id: b
+        env:
+          SCENES: ${{ inputs.scenes }}
+        # (on a push: the scenes named in crew/play-now.txt, all of them when it is empty)
+        run: python3 crew/scene.py --batches 6 ${SCENES:-$(cat crew/play-now.txt)} >> "$GITHUB_OUTPUT"
+
+  # The mods this branch changes, built, so its changes are played before they merge.
+  jars:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Build what changed
+        run: |
+          mkdir -p jars
+          for mod in kingdoms:kingdoms powers:. kitchen:kitchen tinkering:tinkering; do
+            dir=${mod#*:}; src=$([ "$dir" = . ] && echo src || echo "$dir/src")
+            git diff --quiet origin/master...HEAD -- "$src" && continue
+            (cd "$dir" && bash "$GITHUB_WORKSPACE/tools/ci_gradle.sh" jar --no-daemon --stacktrace)
+            find "$dir/build/libs" -maxdepth 1 -name '*.jar' ! -name '*-sources.jar' ! -name '*-dev.jar' -exec cp {} jars/ \;
+          done
+          ls -la jars; date > jars/built.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jars
+          path: jars
+          retention-days: 7
+
+  # One world with a finished character in it, for every machine to copy: a new world's first hour is land being made.
+  # (it waits for the branch's own mods: made with the released ones, it stops for what the branch has already mended)
+  world:
+    needs: jars
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            .github/actions
+            crew
+            deck
+            tools
+      - uses: actions/cache@v4
+        id: kept
+        with:
+          path: world.tar.gz
+          key: crew-world-${{ hashFiles('crew/newcomer.py') }}
+      - uses: ./.github/actions/crew-machine
+        if: steps.kept.outputs.cache-hit != 'true'
+      - uses: actions/download-artifact@v4
+        if: steps.kept.outputs.cache-hit != 'true'
+        with:
+          name: jars
+          path: jars
+      - name: Make the world
+        if: steps.kept.outputs.cache-hit != 'true'
+        run: |
+          export OUR_JARS="$(ls -d "$PWD"/jars/*.jar 2>/dev/null | tr '\n' ' ')"
+          bash crew/setup.sh
+          bash crew/play.sh start
+          python3 -u crew/newcomer.py quick
+          bash crew/play.sh stop
+          tar -C "$CREW_HOME/srv" -czf world.tar.gz world EasyAuth usercache.json
+      - name: What it saw
+        if: failure()
+        run: |
+          cd "$CREW_HOME"; mkdir -p out; cp -r films shots out/ 2>/dev/null || true
+          gzip -c srv/console.log > out/server.log.gz; gzip -c game/console.log > out/game.log.gz
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: crew-world-failed
+          path: /home/runner/night/out
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: world
+          path: world.tar.gz
+          retention-days: 7
+
+  play:
+    needs: [list, jars, world]
+    name: ${{ matrix.batch.pack }} ${{ matrix.batch.n }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 14
+      matrix:
+        batch: ${{ fromJson(needs.list.outputs.batches) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # only what the crew uses: the whole repository takes minutes
+          sparse-checkout: |
+            .github/actions
+            crew
+            deck
+            tools
+      - uses: ./.github/actions/crew-machine
+      - uses: actions/download-artifact@v4
+        if: matrix.batch.pack == 'after'
+        with:
+          name: jars
+          path: jars
+      - uses: actions/download-artifact@v4
+        if: matrix.batch.n != 'first-start'
+        with:
+          name: world
+      - name: The pack, the game and the driver
+        run: |
+          [ ${{ matrix.batch.pack }} = after ] && export OUR_JARS="$(ls -d "$PWD"/jars/*.jar 2>/dev/null | tr '\n' ' ')"
+          bash crew/setup.sh
+          [ ! -f world.tar.gz ] || tar -C "$CREW_HOME/srv" -xzf world.tar.gz
+      - name: Play
+        env:
+          BATCH: ${{ matrix.batch.scenes }}
+          GAME_MB: 4500   # (at 3500 one game ran out on its eighth hard fight)
+        run: |
+          bash crew/play.sh start
+          if [ "$BATCH" = first-start ]; then python3 -u crew/newcomer.py; else python3 -u crew/scene.py --enter $BATCH; fi
+      - name: Stop
+        if: always()
+        run: |
+          bash crew/play.sh stop || true
+          cd "$CREW_HOME"; mkdir -p out; cp -r films shots out/ 2>/dev/null || true
+          gzip -c srv/console.log > out/server.log.gz; gzip -c game/console.log > out/game.log.gz
+          cp -r srv/crash-reports out/crash-server 2>/dev/null || true; cp -r game/crash-reports out/crash-game 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: crew-${{ matrix.batch.pack }}-${{ matrix.batch.n }}
+          path: /home/runner/night/out
+          retention-days: 7

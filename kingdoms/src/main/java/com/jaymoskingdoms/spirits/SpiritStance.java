@@ -692,6 +692,10 @@ public final class SpiritStance {
 			if (state != null && SpiritInstincts.parryOpen(player, state, now - keep.guardStart) && cos > BACK_COS) {
 				turned(level, player, state, direct, Spirits.FLASH_PARRY, SoundEvents.TRIDENT_HIT);
 				SpiritGrowth.deed(player, SpiritGrowth.GUARD, 1);
+				if (melee) {
+					// (with him out F is his, so his parry opens the parry strike where your own weapon's would)
+					SpiritParryStrike.parried(player, (LivingEntity)direct);
+				}
 				return true;
 			}
 			int took = block(level, player, state, keep, player, cos, shot, direct, amount, now);

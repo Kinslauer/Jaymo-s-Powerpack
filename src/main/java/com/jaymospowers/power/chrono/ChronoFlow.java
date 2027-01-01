@@ -512,6 +512,7 @@ public final class ChronoFlow {
 		if (now == null) {
 			STUNNED.add(target);
 			// ((0.21.22) a stun shakes a shield loose: Kingdoms' armoured ogres)
+			com.jaymospowers.fight.Shields.stunned(target);
 		}
 		target.setAttached(STUN, until);
 		if (target instanceof net.minecraft.world.entity.Mob mob) {

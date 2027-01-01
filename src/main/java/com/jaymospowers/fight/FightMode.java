@@ -148,6 +148,15 @@ public final class FightMode {
 		return Boolean.TRUE.equals(player.getAttached(MODE));
 	}
 
+	/**
+	 * Whether {@code body} stands crouched with a weapon drawn (sneaking, one in the main hand; combat mode or not): the
+	 * stance villagers and guards read as a threat. Jaymo's Kingdoms asks by name ({@code PowersCompat.threatening}); the
+	 * same answer on both sides.
+	 */
+	public static boolean threatening(LivingEntity body) {
+		return body.isShiftKeyDown() && com.jaymospowers.gear.WeaponKind.carry(body.getMainHandItem()) != null;
+	}
+
 	/** Whether {@code entity} stands in a fight right now (both sides: a player in combat mode, or a hostile or fighting mob). */
 	public static boolean fighting(LivingEntity entity) {
 		if (entity instanceof Player player) {

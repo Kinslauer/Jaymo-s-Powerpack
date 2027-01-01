@@ -1,9 +1,13 @@
 package com.jaymospowers.core;
 
+import com.jaymospowers.freerun.Freerun;
+import java.util.Optional;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.AABB;
 
@@ -43,6 +47,30 @@ public final class LandUnderTests {
 		player.doTick();
 		check(helper, player.getRemainingFireTicks() == 110, "over land that isn't made they wait for it: %s", player.getRemainingFireTicks());
 		check(helper, !there(level, FAR, FAR), "and the server didn't stop to make it");
+		player.snapTo(x, y, z);
+		player.discard();
+		helper.succeed();
+	}
+
+	/** What a player last stood on, left far behind in land no longer there, is let go of and not read. */
+	@GameTest
+	public void landLeftBehindIsLetGo(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(GameType.SURVIVAL);
+		final BlockPos left = BlockPos.containing(-FAR, player.getY() - 1, FAR), under = player.blockPosition().below();
+		player.mainSupportingBlockPos = Optional.of(under);
+		LandUnder.letGo(player);
+		check(helper, player.mainSupportingBlockPos.isPresent(), "the block under a player on made land is kept");
+		player.mainSupportingBlockPos = Optional.of(left);
+		player.doTick();
+		check(helper, !player.mainSupportingBlockPos.equals(Optional.of(left)), "the land left behind is let go of");
+		// and a look at the ground under someone over land that isn't made finds nothing there
+		final double x = player.getX(), y = player.getY(), z = player.getZ();
+		player.snapTo(-FAR, y, FAR);
+		check(helper, !Loaded.under(player), "the land there isn't made");
+		check(helper, !Freerun.standingOn(level, player, BlockTags.FENCES, player.getX(), player.getZ()), "nothing to balance on there");
+		check(helper, !Loaded.made(level, left), "and the server didn't stop to make it");
 		player.snapTo(x, y, z);
 		player.discard();
 		helper.succeed();

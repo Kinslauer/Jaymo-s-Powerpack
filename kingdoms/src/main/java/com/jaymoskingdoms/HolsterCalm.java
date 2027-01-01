@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Temperaments.Temperament;
+import com.jaymoskingdoms.fight.combat.CombatArts;
 import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.world.animals.Pets;
 import java.util.HashMap;
@@ -11,12 +12,16 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.NeutralMob;
@@ -29,7 +34,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The people calmed when you stand down (Andy, 2026-12-17: "holstering during a fight, or exiting combat mode should calm
- * those who can be, like npcs or friendly pets"). Standing down is Jaymo's Powers' ({@code combat.StandDown}): combat mode
+ * those who can be, like npcs or friendly pets"). Standing down is Jaymo's Powers' ({@code fight.StandDown}): combat mode
  * put off by your own hand, or a weapon put away by Tab's bare hands with combat mode off, and it lasts till your next blow,
  * combat mode back on, or (bare hands) a weapon back in hand. Powers settles your own pets and the wild beasts; here, within
  * {@link #RANGE}, each of the people makes up their mind at their own pace, all within {@link #WAIT} (Andy: "up to 5s"; the
@@ -72,6 +77,9 @@ public final class HolsterCalm {
 	static final int LINES = 4;
 	// ================================================================================================================
 
+	/** Jaymo's Powers' bleeding damage. */
+	private static final ResourceKey<DamageType> BLEEDING = ResourceKey.create(Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath("jaymospowers", "bleeding"));
+
 	/** What a stand-down is to one near. */
 	private enum Kind {
 		/** In a scrap you started. */
@@ -99,9 +107,11 @@ public final class HolsterCalm {
 	}
 
 	static void register() {
+		PowersCompat.bleedsAreNoBlows();
 		ServerTickEvents.END_SERVER_TICK.register(HolsterCalm::tick);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
-			if (source.getEntity() instanceof ServerPlayer player && entity != player) {
+			// (a wound from before still bleeding is no new blow)
+			if (source.getEntity() instanceof ServerPlayer player && entity != player && !CombatArts.bleedTick() && !source.is(BLEEDING)) {
 				struck(player, entity);
 			}
 		});

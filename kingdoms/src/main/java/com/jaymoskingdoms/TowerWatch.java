@@ -15,7 +15,10 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -168,11 +171,34 @@ final class TowerWatch {
 		if (!low) {
 			return false;
 		}
-		if (x * x + z * z < 4.0 && Math.abs(mob.getY() - foot.getY()) < 1.0) {
+		// (the post the ladder hangs on stands behind it: from there they go round to its open side first)
+		BlockState rungs = level.getBlockState(foot);
+		BlockPos front = rungs.hasProperty(BlockStateProperties.HORIZONTAL_FACING) ? foot.relative(rungs.getValue(BlockStateProperties.HORIZONTAL_FACING)) : foot;
+		if (x * x + z * z < 4.0 && Math.abs(mob.getY() - foot.getY()) < 1.0
+			&& (mob.getBlockX() == front.getX() && mob.getBlockZ() == front.getZ() || open(level, mob, new Vec3(x, foot.getY() - mob.getY(), z)))) {
 			mob.getNavigation().stop();
 			mob.getMoveControl().setWantedPosition(top.getX() + 0.5, foot.getY(), top.getZ() + 0.5, WallArchers.RETURN_SPEED);
-		} else if (mob.getNavigation().isDone() || mob.tickCount % 20 == 0) {
-			mob.getNavigation().moveTo(foot.getX() + 0.5, foot.getY(), foot.getZ() + 0.5, WallArchers.RETURN_SPEED);
+		} else {
+			// A path can finish beside the approach square, still too far to take the ladder.
+			Vec3 approach = Vec3.atBottomCenterOf(front);
+			Vec3 step = approach.subtract(mob.position());
+			if (step.horizontalDistanceSqr() < 4.0 && Math.abs(step.y) < 1.0 && open(level, mob, step)) {
+				mob.getNavigation().stop();
+				mob.getMoveControl().setWantedPosition(approach.x, approach.y, approach.z, WallArchers.RETURN_SPEED);
+			} else if (mob.getNavigation().isDone() || mob.tickCount % 20 == 0) {
+				mob.getNavigation().moveTo(mob.getNavigation().createPath(front, 0), WallArchers.RETURN_SPEED);
+			}
+		}
+		return true;
+	}
+
+	/** Nothing solid stands in {@code mob}'s way over the next {@code step}. */
+	private static boolean open(ServerLevel level, PathfinderMob mob, Vec3 step) {
+		AABB body = mob.getBoundingBox().deflate(0.05);
+		for (int i = 1; i <= 4; i++) {
+			if (!level.noCollision(mob, body.move(step.scale(i / 4.0)))) {
+				return false;
+			}
 		}
 		return true;
 	}

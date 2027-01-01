@@ -6,7 +6,9 @@ import com.jaymospowers.core.wounds.Downed;
 import com.jaymospowers.core.wounds.Karma;
 import com.jaymospowers.power.arsenal.ArsenalDamocles;
 import com.jaymospowers.power.gravity.GravityPower;
+import com.jaymospowers.power.zfighter.ZFighterKi;
 import com.jaymospowers.power.zfighter.ZFighterKingdoms;
+import com.jaymospowers.power.zfighter.ZFighterPower;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -27,6 +29,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.OwnableEntity;
@@ -351,10 +354,12 @@ public final class GodTier {
 		}
 		float was = foe.getHealth() + foe.getAbsorptionAmount();
 		foe.damageCooldownTime = 0;
+		// (a fighter's as ki: his bare blows are held to a punch's strength, and this is no punch)
+		DamageSource source = Powers.has(player, ZFighterPower.INSTANCE) ? ZFighterKi.source(player) : level.damageSources().playerAttack(player);
 		if (zone == null) {
-			foe.hurtServer(level, level.damageSources().playerAttack(player), amount);
+			foe.hurtServer(level, source, amount);
 		} else {
-			Vaporize.strike(player, zone, () -> foe.hurtServer(level, level.damageSources().playerAttack(player), amount));
+			Vaporize.strike(player, zone, () -> foe.hurtServer(level, source, amount));
 		}
 		taken.put(foe.getUUID(), already + Math.max(0.0F, was - foe.getHealth() - foe.getAbsorptionAmount()));
 	}

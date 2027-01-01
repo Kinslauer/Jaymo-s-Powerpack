@@ -316,7 +316,7 @@ public final class DodgeClient {
 			return;
 		}
 		Evade evade = Evade.of(kind);
-		if ((kind == Dodge.STEP || evade != null) && holding && !stepping && !rolled && t >= Dodge.ROLL_HOLD_TICKS && player.onGround() && SwingAnim.yields(player)
+		if ((kind == Dodge.STEP || evade != null) && holding && !stepping && !rolled && t >= Dodge.ROLL_HOLD_TICKS && player.onGround() && !Dodge.locked(player) && SwingAnim.yields(player)
 			&& Feathers.canSpend(player, Dodge.ROLL_COST - (evade != null ? Evade.cost(player) : Dodge.STEP_COST))) {
 			boolean spirit = Dodge.spiritCarries(player);
 			begin(player, spirit ? Dodge.STEP : Dodge.ROLL, new Vec3(wayX, 0.0, wayZ), now);
@@ -371,7 +371,7 @@ public final class DodgeClient {
 
 	/** A sprinting jump with a mana spirit out (Kingdoms): it throws you into a longer leap, for the roll's stamina. */
 	private static void leap(LocalPlayer player) {
-		if (!player.isSprinting() || cooldown > 0 || !dodges() || !Dodge.spiritCarries(player) || player.getAbilities().flying || FreerunClient.active()
+		if (!player.isSprinting() || cooldown > 0 || !dodges() || !Dodge.spiritCarries(player) || Dodge.locked(player) || player.getAbilities().flying || FreerunClient.active()
 			|| !Feathers.canSpend(player, Dodge.ROLL_COST)) {
 			return;
 		}

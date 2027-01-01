@@ -94,6 +94,8 @@ public final class Scavengers {
 	private static final int LOOK_ABOUT = 5;
 	/** How hard it lunges in and yanks back, and how far each yank drags the body (blocks). */
 	private static final double LUNGE = 0.18, YANK = 0.22, DRAG = 0.07;
+	/** Those that only nibble (maggots): the body they eat doesn't jerk, shift or throw chunks. */
+	public static final TagKey<EntityType<?>> NIBBLERS = TagKey.create(Registries.ENTITY_TYPE, JaymosKitchen.id("nibblers"));
 	/** How high off the ground of a lying body a bite closes (blocks). */
 	private static final double BITE_HEIGHT = 0.2;
 	/** Pieces of meat until it's full, and how long it stays full (ticks; 2400 is two days' quarter). */
@@ -801,10 +803,18 @@ public final class Scavengers {
 	/**
 	 * What a bite into {@code body} by {@code eater} looks and sounds like, its jaws (or hands) coming in along {@code in}: the
 	 * body dragged a little after them, jerking, its flesh going in patches ({@link #eatenShare}), chunks and blood flying.
+	 * One of the {@link #NIBBLERS} takes its bite quietly, the body lying still.
 	 * Returns the bites taken toward its next part, {@code needed} to each. Used by the scavengers' {@link #tear}.
 	 */
 	static int chew(ServerLevel level, net.minecraft.world.entity.Entity eater, CorpseEntity body, Vec3 in, int needed, SoundSource source) {
-		int bites = body.bite();
+		if (eater.is(NIBBLERS)) {
+			int nibbles = body.bite(false);
+			body.eaten(eatenShare(body, nibbles, needed));
+			com.jaymoskitchen.KitchenBlood.send(level, body, eater.getX(), eater.getY() + 0.1, eater.getZ(), 1, 0.05, 0.03, 0.05, 0.02);
+			level.playSound(null, eater.getX(), eater.getY(), eater.getZ(), SoundEvents.SLIME_SQUISH, source, 0.15F, 1.6F + eater.getRandom().nextFloat() * 0.3F);
+			return nibbles;
+		}
+		int bites = body.bite(true);
 		Vec3 drag = in.scale(-DRAG);
 		if (level.noCollision(body, body.getBoundingBox().move(drag))) {
 			body.setPos(body.getX() + drag.x, body.getY(), body.getZ() + drag.z);

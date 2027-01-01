@@ -186,6 +186,7 @@ public class Bogre extends Monster implements GeoEntity {
 	@Override
 	protected void registerGoals() {
 		this.goalSelector.addGoal(0, new FloatGoal(this));
+		this.goalSelector.addGoal(1, new com.jaymoskingdoms.monsters.OffTheFire(this, 1.0));
 		this.goalSelector.addGoal(2, new ChaseGoal());
 		this.goalSelector.addGoal(4, new KeepToItselfGoal());
 		this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, WANDER) {
@@ -409,7 +410,9 @@ public class Bogre extends Monster implements GeoEntity {
 		}
 		AABB box = new AABB(at.x - SLAM_RADIUS, at.y - 2.0, at.z - SLAM_RADIUS, at.x + SLAM_RADIUS, at.y + 2.0, at.z + SLAM_RADIUS);
 		for (LivingEntity hit : level.getEntitiesOfClass(LivingEntity.class, box, e -> e != this && !(e instanceof Bogre) && e.isAlive()
-			&& e.onGround() && !e.isPassenger() && !(e instanceof Player p && (p.isCreative() || p.isSpectator())))) {
+			&& e.onGround() && !e.isPassenger() && !(e instanceof Player p && (p.isCreative() || p.isSpectator()))
+			// (the orcs and ogres it lives with are spared the blow, as an ogre's smash spares them)
+			&& !com.jaymoskingdoms.OgreHolds.blowSpares(this, e))) {
 			double d = Math.sqrt(Mth.square(hit.getX() - at.x) + Mth.square(hit.getZ() - at.z));
 			if (d > SLAM_RADIUS) {
 				continue;

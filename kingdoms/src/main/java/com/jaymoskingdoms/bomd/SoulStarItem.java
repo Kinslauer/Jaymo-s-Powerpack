@@ -74,7 +74,7 @@ public final class SoulStarItem extends Item {
 						}
 					}
 					server.destroyBlock(pos, false);
-					Lich.summon(server, pos);
+					Lich.summon(server, pos, context.getPlayer());
 				});
 			}
 		}

@@ -31,5 +31,6 @@
 	"hud.jaymospowers.body.poisoned": "Poisoned",
 	"hud.jaymospowers.body.slowed": "Slowed",
 	"hud.jaymospowers.body.soaked": "Soaked",
+	"hud.jaymospowers.body.thirsty": "Thirsty",
 	"hud.jaymospowers.body.and": "%s, %s"
 }

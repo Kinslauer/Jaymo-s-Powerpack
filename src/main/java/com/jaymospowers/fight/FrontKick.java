@@ -46,6 +46,9 @@ public final class FrontKick {
 
 	/** {@code player} kicks, if they can now. */
 	static boolean press(ServerPlayer player) {
+		if (Hampered.dazed(player)) {
+			return false;
+		}
 		if (com.jaymospowers.power.arsenal.ArsenalClose.kick(player)) {
 			return true;
 		}

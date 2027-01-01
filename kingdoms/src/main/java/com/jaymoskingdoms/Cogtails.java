@@ -65,8 +65,14 @@ public final class Cogtails {
 	/** A Cogtail's tail is folded flat up the back. Saved, synced to everyone. */
 	public static final AttachmentType<Boolean> FOLDED = AttachmentRegistry.create(JaymosKingdoms.id("cogtail_folded"),
 		builder -> builder.persistent(Codec.BOOL).copyOnDeath().syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
-	/** They've had the parts a Cogtail starts with (never again, so a cut-out tail stays gone). Saved. */
+	/** They've had the parts a Cogtail starts with (never again, so a cut-out tail stays gone; a player, {@link #FITTED} too). Saved. */
 	static final AttachmentType<Boolean> STARTED = AttachmentRegistry.create(JaymosKingdoms.id("cogtail_started"),
+		builder -> builder.persistent(Codec.BOOL).copyOnDeath());
+	/**
+	 * Jaymo's Powers has seen to a player's parts. {@link #STARTED} without it: they were marked while nothing was there to
+	 * fit them, so they're fitted yet ({@link #fitPlayer}). Saved.
+	 */
+	static final AttachmentType<Boolean> FITTED = AttachmentRegistry.create(JaymosKingdoms.id("cogtail_fitted"),
 		builder -> builder.persistent(Codec.BOOL).copyOnDeath());
 	/** A Frostborn player's minutes toward their next Cogtail level. Saved. */
 	static final AttachmentType<Integer> DRIFT = AttachmentRegistry.create(JaymosKingdoms.id("cogtail_drift"),
@@ -133,19 +139,35 @@ public final class Cogtails {
 
 	/**
 	 * {@code entity} just became {@code v}: a Cogtail is fitted with the parts they start with, once ever. A player gets the
-	 * tail graft, a brass eyepiece and the Reactor Implant (Jaymo's Powers' {@code combat.tail.Cogtail#starter}); anyone
+	 * tail graft, a brass eyepiece and the Reactor Implant (Jaymo's Powers' {@code implant.Cogtail#starter}); anyone
 	 * else the graft and the eyepiece.
 	 */
 	static void fitOnce(LivingEntity entity, HeritageVariants.@Nullable Variant v) {
-		if (!is(v) || entity.level().isClientSide() || Boolean.TRUE.equals(entity.getAttached(STARTED))) {
+		if (!is(v) || entity.level().isClientSide()) {
 			return;
 		}
-		entity.setAttached(STARTED, true);
 		if (entity instanceof ServerPlayer player) {
-			PowersCompat.sprintMove("com.jaymospowers.combat.tail.Cogtail", "starter", player);
-		} else {
+			fitPlayer(player);
+		} else if (!Boolean.TRUE.equals(entity.getAttached(STARTED))) {
+			entity.setAttached(STARTED, true);
 			ChromedFolk.fitPart(entity, GRAFT, "black_iron");
 			ChromedFolk.fitPart(entity, "eyepiece", "brass");
+		}
+	}
+
+	/**
+	 * {@code player}'s starting parts, marked as had only once Powers has seen to them. One who already counts as started and
+	 * wears parts enough to have grown into a Cogtail ({@link #drift}) gets the tail alone, as they would have then.
+	 */
+	private static void fitPlayer(ServerPlayer player) {
+		if (Boolean.TRUE.equals(player.getAttached(FITTED))) {
+			return;
+		}
+		boolean grown = Boolean.TRUE.equals(player.getAttached(STARTED)) && ChromedFolk.wears(player).size() >= DRIFT_PARTS[0];
+		if (grown ? PowersCompat.sprintMove("com.jaymospowers.implant.Cogtail", "graft", player)
+			: PowersCompat.sprintMove("com.jaymospowers.implant.Cogtail", "starter", player)) {
+			player.setAttached(STARTED, true);
+			player.setAttached(FITTED, true);
 		}
 	}
 
@@ -218,6 +240,10 @@ public final class Cogtails {
 		}
 		if (tick % 1200 == 0) {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+				if (player.isAlive() && is(player)) {
+					// (one who was given the look and never the parts has them now)
+					fitPlayer(player);
+				}
 				drift(player);
 			}
 		}
@@ -253,7 +279,7 @@ public final class Cogtails {
 		player.setAttached(STARTED, true);
 		HeritageVariants.set(player, at(now + 1));
 		if (now == 0) {
-			PowersCompat.sprintMove("com.jaymospowers.combat.tail.Cogtail", "graft", player);
+			PowersCompat.sprintMove("com.jaymospowers.implant.Cogtail", "graft", player);
 		}
 		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.cogtail.drift." + (now + 1)).withStyle(ChatFormatting.AQUA));
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 0.5F, 1.4F);

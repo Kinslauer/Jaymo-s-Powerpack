@@ -67,9 +67,9 @@ public final class BuildNews {
 		TownCrier.town(level, f, "built", name(entry), Directions.distance(far), Directions.heading(seat, at));
 	}
 
-	/** A building's name, as its blueprint has it. */
+	/** A building's name, as its blueprint has it (one with no name yet is said in its entry's words, never as "camp_cages"). */
 	static Component name(String entry) {
-		return Component.translatableWithFallback("building.jaymoskingdoms." + entry, entry);
+		return Component.translatableWithFallback("building.jaymoskingdoms." + entry, entry.replace('_', ' '));
 	}
 
 	/** The newest thing {@code f}'s builders have finished in the last week (and that still stands), or null. */

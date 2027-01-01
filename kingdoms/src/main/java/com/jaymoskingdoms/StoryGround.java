@@ -861,7 +861,8 @@ public final class StoryGround {
 				if (shore == null) {
 					shore = shore(level, spawn);
 				}
-				f = shore == null ? null : KingdomEvents.foundTown(level, shore);
+				// (a town on this shore or none: KingdomEvents#foundTown would go on to one further out, away from this sea)
+				f = shore == null ? null : EpicTowns.found(level, shore);
 				if (f == null && shore != null && EpicTowns.laying(shore)) {
 					return RAISING;
 				}

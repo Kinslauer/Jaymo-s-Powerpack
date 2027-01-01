@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -14,6 +15,8 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.player.Input;
@@ -55,6 +58,8 @@ public final class SpawnCalm {
 			}
 			return InteractionResult.PASS;
 		});
+		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, base, taken, blocked) -> struck(victim, source));
+		ServerLivingEntityEvents.AFTER_DEATH.register(SpawnCalm::struck);
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> CALM.remove(handler.player.getUUID()));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> CALM.clear());
 	}
@@ -88,9 +93,25 @@ public final class SpawnCalm {
 		}
 	}
 
+	/**
+	 * A blow that isn't by hand (an arrow, a power) is striking too: its striker's calm is over. Harm that runs on its own
+	 * clock (a bleed they gave before) isn't, nor is anything done in their name while they aren't free.
+	 */
+	private static void struck(LivingEntity victim, DamageSource source) {
+		if (!CALM.isEmpty() && source.getEntity() instanceof ServerPlayer player && victim != player && free(player)
+			&& !source.is(PlayerToughness.KEEPS_PACE) && !source.is(Wounds.WOUNDS_DAMAGE)) {
+			CALM.remove(player.getUUID());
+		}
+	}
+
+	/** Whether nothing holds {@code player}: not out cold, coming to, carried, webbed up or asleep. */
+	private static boolean free(ServerPlayer player) {
+		return !Downed.isDowned(player) && !Mortality.waking(player) && !Carry.isCarried(player) && !Webbed.held(player) && !player.isSleeping();
+	}
+
 	/** Whether {@code player} pressed a movement key while free to walk. */
 	private static boolean moved(ServerPlayer player) {
-		if (Downed.isDowned(player) || Mortality.waking(player) || Carry.isCarried(player) || Webbed.held(player) || player.isSleeping()) {
+		if (!free(player)) {
 			return false;
 		}
 		Input input = player.getLastClientInput();

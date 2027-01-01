@@ -25,7 +25,7 @@ public final class PairBlow {
 
 	/** {@code player} throws it, if they can now. */
 	static boolean press(ServerPlayer player) {
-		if (!Wield.pair(player) || !Swing.ready(player) || Ripostes.locked(player) || Seize.grappling(player)
+		if (!Wield.pair(player) || !Swing.ready(player) || Ripostes.locked(player) || Hampered.dazed(player) || Seize.grappling(player)
 			|| Swing.busy(player) && !Swing.of(player).freeRecovery() || !Feathers.spend(player, FEATHERS)) {
 			return false;
 		}

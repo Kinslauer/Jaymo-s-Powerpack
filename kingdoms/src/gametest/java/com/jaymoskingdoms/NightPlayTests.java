@@ -90,7 +90,7 @@ public final class NightPlayTests {
 		helper.succeed();
 	}
 
-	@GameTest(maxTicks = 700)
+	@GameTest(environment = "jaymoskingdoms-test:night_watch_strike", maxTicks = 700)
 	public void whoStandsInTheirLightIsStruck(final GameTestHelper helper) {
 		final ServerPlayer you = keeping(helper);
 		helper.runAfterDelay(200, () -> stepBetween(helper, you));
@@ -172,12 +172,15 @@ public final class NightPlayTests {
 	}
 
 	/** It goes out, but one who stands there with a lantern in hand has the light now. */
-	@GameTest(maxTicks = 700)
+	@GameTest(environment = "jaymoskingdoms-test:lamp_in_hand", maxTicks = 700)
 	public void aLanternInYourHandWillDo(final GameTestHelper helper) {
 		final ServerPlayer you = keeping(helper, LAMP);
 		you.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.LANTERN));
+		// (once the watch is over the lantern is only a lantern, and any of the town near may light it again)
+		final boolean[] out = new boolean[1];
+		helper.onEachTick(() -> out[0] |= helper.getBlockState(LIGHT).is(Lanterns.BURNT_LANTERN));
 		helper.succeedWhen(() -> {
-			check(helper, helper.getBlockState(LIGHT).is(Lanterns.BURNT_LANTERN), "the lantern has gone out");
+			check(helper, out[0], "the lantern has gone out");
 			ends(helper, you, "after");
 		});
 	}

@@ -209,6 +209,16 @@ public final class CampAlarm {
 		return Math.sqrt(dx * dx + dz * dz);
 	}
 
+	/** {@code m} has a horn to its lips just now: nothing else is to put anything in its hands. */
+	public static boolean blowing(Mob m) {
+		return HORNS.containsKey(m);
+	}
+
+	/** {@code e} lives with camp {@code camp} without being one of its people: its ogres and Bogre, a sellsword or creature it keeps. */
+	private static boolean lodger(LivingEntity e, int camp) {
+		return CampBeasts.hiredCamp(e) == camp || OgreHolds.livesIn(e, camp);
+	}
+
 	// ---- struck -----------------------------------------------------------------------------------------------------------
 
 	private static void struck(LivingEntity victim, DamageSource source, float baseDamage, float damage, boolean blocked) {
@@ -217,8 +227,9 @@ public final class CampAlarm {
 		}
 		MinecraftServer server = level.getServer();
 		Faction camp = campOf(server, victim);
-		if (camp == null || level != Factions.level(server) || attacker instanceof Worker w && w.factionId() == camp.id()) {
-			// (not a camp that sounds the horn; or one of its own: a brawl, a stray blow)
+		if (camp == null || level != Factions.level(server) || attacker instanceof Worker w && w.factionId() == camp.id()
+			|| lodger(attacker, camp.id())) {
+			// (not a camp that sounds the horn; or one of its own, its ogres and creatures among them: a brawl, a stray blow)
 			return;
 		}
 		if (CaptiveConduct.heldBy(attacker, camp.id())) {
@@ -572,7 +583,7 @@ public final class CampAlarm {
 		}
 	}
 
-	/** A foe on the camp's ground (never its captive): whoever struck it, or a monster that isn't the camp's own (its folk, a sellsword or creature it keeps) or its captive. */
+	/** A foe on the camp's ground (never its captive): whoever struck it, or a monster that isn't the camp's own (its folk, its ogres, a sellsword or creature it keeps) or its captive. */
 	private static boolean foe(LivingEntity e, Alarm a, int camp) {
 		if (CaptiveConduct.heldBy(e, camp)) {
 			// (Andy, 2026-12-18: "I am no threat and they still all have a royal rumble") its own captive, in its chains, is never
@@ -582,7 +593,7 @@ public final class CampAlarm {
 		if (a.foes.contains(e.getUUID())) {
 			return true;
 		}
-		if (!(e instanceof Enemy) || e instanceof Worker w && w.factionId() == camp || Captives.bound(e) || CampBeasts.hiredCamp(e) == camp) {
+		if (!(e instanceof Enemy) || e instanceof Worker w && w.factionId() == camp || Captives.bound(e) || lodger(e, camp)) {
 			return false;
 		}
 		return !(e instanceof Folk folk && Barbarians.isBarbarian(folk));

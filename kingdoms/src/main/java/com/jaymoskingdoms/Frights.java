@@ -270,7 +270,7 @@ public final class Frights {
 	}
 
 	/** Where it's running to or hiding at, frightened; null if it isn't. */
-	static @Nullable BlockPos runningTo(UUID villager) {
+	public static @Nullable BlockPos runningTo(UUID villager) {
 		Fright f = FRIGHTS.get(villager);
 		return f != null && !f.cover() ? f.to() : null;
 	}
@@ -307,6 +307,33 @@ public final class Frights {
 		}
 		FRIGHTS.put(villager, new Fright(to.immutable(), f.child(), f.until(), f.cover(), f.speed(), f.from(), f.heard()));
 		STALLS.remove(villager);
+	}
+
+	/**
+	 * Once a look of {@link Panics}: {@code v}, hiding from bloodshed, keeps making for its spot. In a town {@link #tick} sees to
+	 * that; anywhere else (a lone house, an inn on the road) nobody would set its walk again, nor find it another spot once stuck.
+	 */
+	static void keepOn(ServerLevel level, Villager v, long now) {
+		Fright fright = FRIGHTS.get(v.getUUID());
+		if (fright != null && !watched(level, v)) {
+			fright = headway(level, v, fright, now);
+		}
+		if (fright != null) {
+			flee(level, v, fright);
+		}
+	}
+
+	/** {@code v} is in reach of a town's looks ({@link #tick}). */
+	private static boolean watched(ServerLevel level, Villager v) {
+		if (level != Factions.level(level.getServer())) {
+			return false;
+		}
+		for (Faction f : Factions.all(level.getServer())) {
+			if (!f.fallen() && new AABB(f.seat()).inflate(WATCHED).intersects(v.getBoundingBox()) && level.isPositionEntityTicking(f.seat())) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private static void tick(MinecraftServer server) {

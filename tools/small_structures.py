@@ -70,12 +70,15 @@ class Grid:
                  {"LootTable": Tag(nbt.STRING, NS + ":" + loot), "id": Tag(nbt.STRING, "minecraft:barrel")})
 
     def entity(self, x, y, z, id, **data):
-        """An entity to spawn in the template: id plus any extra NBT fields."""
-        e = {"id": Tag(nbt.STRING, id),
-             "Pos": Tag(nbt.LIST, (nbt.DOUBLE, [Tag(nbt.DOUBLE, float(x)), Tag(nbt.DOUBLE, float(y)), Tag(nbt.DOUBLE, float(z))]))}
+        """An entity to spawn in the template, in the middle of block (x, y, z): id plus any extra NBT fields."""
+        e = {"id": Tag(nbt.STRING, id)}
         for k, v in data.items():
             e[k] = Tag(nbt.STRING, v) if isinstance(v, str) else Tag(nbt.INT, v)
-        self.entities.append(Tag(nbt.COMPOUND, e))
+        # (the game spawns only what has all three: where it stands, its block, and its own data under "nbt")
+        self.entities.append(Tag(nbt.COMPOUND, {
+            "pos": Tag(nbt.LIST, (nbt.DOUBLE, [Tag(nbt.DOUBLE, x + 0.5), Tag(nbt.DOUBLE, float(y)), Tag(nbt.DOUBLE, z + 0.5)])),
+            "blockPos": Tag(nbt.LIST, (nbt.INT, [Tag(nbt.INT, x), Tag(nbt.INT, y), Tag(nbt.INT, z)])),
+            "nbt": Tag(nbt.COMPOUND, e)}))
 
 
 def template(g):

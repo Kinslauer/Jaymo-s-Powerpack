@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
  * All worked out here from the one synced record; the lumps are flat boxes, not blocks or entities, and the ground they seem to come
  * from is whole until the burst digs it. The light round it bends by {@code LensClient}.
  *
- * <p>Cost a frame, at the most: about 2,200 quads, and a third of that in low-end mode.
+ * <p>Cost a frame, at the most: about 2,400 quads, and a third of that in low-end mode.
  */
 final class GravityDyingStarRenderer {
 	private static final double VIEW_DISTANCE = 220.0;
@@ -89,19 +89,18 @@ final class GravityDyingStarRenderer {
 	private static void hole(LevelRenderContext context, GravityDyingStar.Star star, Vec3 camera, float t, boolean low) {
 		Vec3 at = star.at().subtract(camera);
 		float size = size(t);
-		context.submitNodeCollector().submitCustomGeometry(new PoseStack(), RenderTypes.debugQuads(), (pose, buffer) ->
-			Flat.ball(buffer, pose, at, size, low ? 8 : 14, low ? 12 : 22, 0xFF000000));
+		Flat.solidBall(context, at, size, low ? 8 : 14, low ? 12 : 22);
 		// the rim always faces who is looking; the disc lies tilted and turns
 		Vec3 toCamera = at.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 0.0, 1.0) : at.normalize();
 		Vec3 rimSide = Flat.side(toCamera), rimUp = rimSide.cross(toCamera);
 		Vec3 axis = new Vec3(0.28, 1.0, 0.16).normalize(), side = Flat.side(axis), up = side.cross(axis);
 		int sides = low ? 20 : 40, clear = ARGB.color(0, GravityDyingStar.FIRE);
-		context.submitNodeCollector().submitCustomGeometry(new PoseStack(), RenderTypes.lightning(), (pose, buffer) -> {
-			Flat.band(buffer, pose, at, rimSide, rimUp, size * 0.99, size * RIM, sides, ARGB.color(210, GravityDyingStar.WHITE), clear);
+		Flat.glow(context, 0.85F, 0.4F, (buffer, pose, share) -> {
+			Flat.band(buffer, pose, at, rimSide, rimUp, size * 0.99, size * RIM, sides, ARGB.color((int)(210 * share), GravityDyingStar.WHITE), clear);
 			for (int i = 0; i < sides; i++) {
 				// brighter and dimmer stretches run round it, slowly, so it reads as turning
 				float a = i * Mth.TWO_PI / sides, b = (i + 1) * Mth.TWO_PI / sides;
-				float la = 0.65F + 0.35F * Mth.sin(a * 3.0F - t * 0.16F), lb = 0.65F + 0.35F * Mth.sin(b * 3.0F - t * 0.16F);
+				float la = share * (0.65F + 0.35F * Mth.sin(a * 3.0F - t * 0.16F)), lb = share * (0.65F + 0.35F * Mth.sin(b * 3.0F - t * 0.16F));
 				Vec3 da = Flat.around(side, up, a), db = Flat.around(side, up, b);
 				double middle = (DISC_IN + DISC_OUT) * 0.42;
 				Flat.both(buffer, pose, at.add(da.scale(size * DISC_IN)), ARGB.color((int)(190 * la), GravityDyingStar.WHITE), at.add(da.scale(size * middle)),
