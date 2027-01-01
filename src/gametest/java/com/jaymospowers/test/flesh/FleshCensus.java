@@ -197,11 +197,15 @@ final class FleshCensus {
 		this.rig.context.waitTicks(wait + 3);
 		final List<KeyMapping> keys = new ArrayList<>();
 		final Map<String, double[]> rest = new HashMap<>();
+		final int[] air = new int[1];
 		this.rig.context.runOnClient(client -> {
 			this.draw(client, tall);
 			this.places(client, rest);
 			if (rest.isEmpty()) {
 				throw new Cannot("nothing is drawn for this body");
+			}
+			if (worn.startsWith("bb.") && Recorder.BOXES.stream().noneMatch(box -> Names.part(box.texture()).contains(worn.substring(worn.lastIndexOf('.') + 1)))) {
+				play.note += (play.note.isEmpty() ? "" : "; ") + "no texture drawn is named " + worn.substring(worn.lastIndexOf('.') + 1);
 			}
 		});
 		try (Writer dump = this.rig.gz(id + ".jsonl.gz")) {
@@ -228,6 +232,7 @@ final class FleshCensus {
 					break;
 				}
 				final boolean grounded = this.rig.server.computeOnServer(s -> this.me(s).level().getEntity(this.watched).onGround());
+				air[0] += grounded ? 0 : 1;
 				final StringBuilder line = new StringBuilder();
 				this.rig.context.runOnClient(client -> {
 					if (f > 0 && client.level.getEntity(this.watched) != null) {
@@ -251,6 +256,9 @@ final class FleshCensus {
 			for (KeyMapping key2 : keys) {
 				this.rig.context.getInput().releaseKey(key2);
 			}
+		}
+		if (air[0] > 0) {
+			play.note += (play.note.isEmpty() ? "" : "; ") + "off the ground in " + air[0] + " of " + frames[0];
 		}
 		return play;
 	}

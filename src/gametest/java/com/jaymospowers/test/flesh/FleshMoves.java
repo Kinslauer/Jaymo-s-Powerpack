@@ -82,7 +82,7 @@ public final class FleshMoves {
 							throw new Cannot("the game has no clip " + rest);
 						}
 						play.ticks = Math.clamp(length[0] + 3, 10, MOST);
-						play.note = length[0] + 3 > MOST ? "first " + MOST + " of " + length[0] + " ticks" : "";
+						play.note += length[0] + 3 > MOST ? "first " + MOST + " of " + length[0] + " ticks" : "";
 					}
 				};
 			}
@@ -294,10 +294,9 @@ public final class FleshMoves {
 		if (!first.triggerAnimation("flesh")) {
 			throw new Cannot("its controller took no clip");
 		}
-		// (the length is in ticks in some of the library's versions and in seconds in others: never shorter than either)
-		final int ticks = (int) Math.ceil(length);
+		final int ticks = (int) Math.ceil(length * 20.0);
 		play.ticks = Math.clamp(ticks + 4, 16, MOST);
-		play.note = ticks + 4 > MOST ? "first " + MOST + " of " + ticks + " ticks" : "";
+		play.note += ticks + 4 > MOST ? "first " + MOST + " of " + ticks + " ticks" : "";
 	}
 
 	private static Object cacheOf(final Object record) {

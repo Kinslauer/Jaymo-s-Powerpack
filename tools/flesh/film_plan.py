@@ -72,16 +72,16 @@ for side in ("old", "new"):
         print(f"::warning::Nothing pushed as {ref}, so only old is filmed: {found.stderr.strip()}")
         continue
     sha = json.loads(found.stdout)["sha"]
-    refs.append({"side": side, "ref": ref, "sha": sha, "kingdoms": side in sides})
+    refs.append({"side": side, "ref": ref, "sha": sha, "kingdoms": side in sides or any(c["mods"] == "all" for c in wanted)})
 plan = pathlib.Path("plan")
 plan.mkdir(exist_ok=True)
 films = []
 
 
-def job(ref, mods, part, some):
-    name = f"{ref['side']}-{mods}-{part}.json"
+def job(ref, mods, part, some, counts=False):
+    name = f"{ref['side']}-{'census' if counts else mods}-{part}.json"
     (plan / name).write_text(json.dumps(some), encoding="utf-8")
-    films.append({**ref, "mods": mods, "part": part, "cases": name, "census": mods == "all"})
+    films.append({**ref, "mods": mods, "part": part, "cases": name, "census": counts})
 
 
 for ref in refs:
@@ -89,7 +89,7 @@ for ref in refs:
         # dealt out like cards, so that every job has as much of each body as the next
         jobs = max(1, min(census.get("jobs", 8), 8))
         for n in range(min(jobs, len(counted))):
-            job(ref, "all", n, counted[n::jobs])
+            job(ref, "all", n, counted[n::jobs], True)
     each = request.get("cases_per_job", 4)
     for mods in sorted({c["mods"] for c in wanted}):
         mine = [c for c in wanted if c["mods"] == mods]

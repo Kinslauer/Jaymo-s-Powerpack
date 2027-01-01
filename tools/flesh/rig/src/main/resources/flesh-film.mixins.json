@@ -25,6 +25,7 @@
 		"ItemSubmitMixin",
 		"ModelDrawMixin",
 		"ModelSubmitMixin",
+		"MomentMixin",
 		"PartAccessor",
 		"PartMixin",
 		"TiltMixin",

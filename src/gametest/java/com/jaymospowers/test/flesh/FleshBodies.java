@@ -243,6 +243,16 @@ final class FleshBodies {
 					put(look, item);
 				}
 			}
+			if (look.pieces.isEmpty() && name.contains("_")) {
+				// (or with its first or its last word, as Reverent Warplate's are reverent_helmet and so on; what's really drawn is checked: FleshCensus)
+				for (String word : new String[] {name.substring(0, name.indexOf('_')), name.substring(name.lastIndexOf('_') + 1)}) {
+					for (Item item : BuiltInRegistries.ITEM) {
+						if (look.pieces.size() < 4 && BuiltInRegistries.ITEM.getKey(item).getPath().startsWith(word + "_")) {
+							put(look, item);
+						}
+					}
+				}
+			}
 		}
 	}
 

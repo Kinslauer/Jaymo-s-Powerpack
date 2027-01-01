@@ -14,18 +14,18 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 
 /** Test-only: one camera's film, its pictures sent to ffmpeg as they come back from the graphics card, in order. */
-final class Film {
+public final class Film {
 	final String name;
 	private final int width, height;
 	private final Process process;
 	private final OutputStream out;
 	private int asked, got;
 
-	Film(final String name, final Path file, final int width, final int height) throws IOException {
+	Film(final String name, final Path file, final int width, final int height, final int rate) throws IOException {
 		this.name = name;
 		this.width = width;
 		this.height = height;
-		this.process = new ProcessBuilder(List.of("ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", width + "x" + height, "-r", "20",
+		this.process = new ProcessBuilder(List.of("ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", width + "x" + height, "-r", String.valueOf(rate),
 			"-i", "-", "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart", file.toString()))
 			.redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.INHERIT).start();
 		this.out = new BufferedOutputStream(this.process.getOutputStream(), 1 << 20);
@@ -33,10 +33,40 @@ final class Film {
 
 	/** Draws the world through the pinned camera as it stands at this tick's end, without letting the game go on. */
 	static void draw(final Minecraft client) {
-		client.gameRenderer.update(DeltaTracker.ONE);
-		client.gameRenderer.extract(DeltaTracker.ONE, true);
-		client.gameRenderer.render();
-		RenderSystem.getDevice().createCommandEncoder().submit();
+		draw(client, 1.0F, 1.0F);
+	}
+
+	/** The same, {@code partial} of the way from the last tick to this one, {@code passed} ticks after the picture before. */
+	static void draw(final Minecraft client, final float partial, final float passed) {
+		now = new Moment(partial, passed);
+		try {
+			client.gameRenderer.update(now);
+			client.gameRenderer.extract(now, true);
+			client.gameRenderer.render();
+			RenderSystem.getDevice().createCommandEncoder().submit();
+		} finally {
+			now = null;
+		}
+	}
+
+	/** The moment being drawn, or null: whoever asks the game itself for it is told the same (MomentMixin). */
+	public static DeltaTracker now;
+
+	private record Moment(float partial, float passed) implements DeltaTracker {
+		@Override
+		public float getGameTimeDeltaTicks() {
+			return this.passed;
+		}
+
+		@Override
+		public float getGameTimeDeltaPartialTick(final boolean ignoreFrozen) {
+			return this.partial;
+		}
+
+		@Override
+		public float getRealtimeDeltaTicks() {
+			return this.passed;
+		}
 	}
 
 	/** The picture just drawn goes in the film, and to {@code still} if there is one. */

@@ -69,7 +69,7 @@ final class Mods {
 		} catch (ClassNotFoundException e) {
 			throw new IllegalStateException("No " + type);
 		}
-		throw new IllegalStateException("No " + name + " in " + type);
+		throw new FleshMoves.Cannot("the game has no " + name + " in " + type.replaceAll("^.*\\.", ""));
 	}
 
 	/** A record (or anything with one constructor that takes these) of ours. */
