@@ -2189,3 +2189,16 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2027-01-01 gemini-five-mods-build: Pending merges for `mo-moon`, `mo-life`, and `fg-clubs` await Andy's approval; `mo-moss` lore waits for OK.
 - 2027-01-01 graver-quests-1-finish-the-open-prs: PR #4541 was merged into master.
 - 2027-01-01 graver-quests-1-finish-the-open-prs: The task moved to Inbox/Done.
+- 2027-01-01 reef-king-finish: Four new features were built: symbiote hunters, the giant, the headless giant, and waking inside the black.
+- 2027-01-01 reef-king-finish: Lore paragraphs are pending Andy's OK before final completion.
+- 2027-01-01 reef-king-finish: The last feature, waking inside the black, is now merged and ready for its op test.
+- 2027-01-01 sky-watchers-1-finish-the-open-prs: PR #4525 was merged into master.
+- 2027-01-01 sky-watchers-1-finish-the-open-prs: The task moved from open status to done.
+- 2027-01-01 sky-watchers-2-instruments: PR 4639 was merged into master after its checks turned green.
+- 2027-01-01 sky-watchers-2-instruments: The task moved from open to done and was claimed by Claude.
+- 2027-01-01 sky-watchers-3-last-day-and-after: Four parts were built and merged into master via PR #4646.
+- 2027-01-01 sky-watchers-3-last-day-and-after: The team moved the task from open to done status.
+- 2027-01-01 sky-watchers-3-last-day-and-after: Game tests passed, pending only GitHub's green checks before final merge.
+- 2027-01-01 sky-watchers-4-rough-charts: Andy stopped the build while Claude read the thread.
+- 2027-01-01 sky-watchers-4-rough-charts: OuterTrouble is the nearest pattern for a mark with its own course.
+- 2027-01-01 sky-watchers-4-rough-charts: A world was found within 900 blocks of the OuterTrouble face.
