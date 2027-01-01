@@ -23182,3 +23182,7 @@ What Jaymo's Kingdoms' weapon forms ask of Powers, brought onto the new fight wi
 - Classes: `fight/Unparryable` (`THROUGH_GUARD`, `violet`), `fight/Guard`, `fight/Evade`, `fight/Coaching`, `tinkering/smithing/HeraldryForging`.
 - Tests: `GuardTests.aClubPassesAHeldGuardButNotAParry`, `ShieldTests.aClubBeatsARaisedShieldAside` (in the tests a blaze rod is a club).
 - Not tested: not seen in the game.
+
+## 0.42.34 (2027-01-01): The bosun's anchor reaches as far as it looks (#4656)
+
+- Kingdoms' new Bosun's Anchor is measured for combat, so its blows land where its flukes are drawn.
