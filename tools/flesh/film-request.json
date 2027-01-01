@@ -1,14 +1,15 @@
 {
  "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
- "new": "b6e5497a6e1383b6b4adcb8198ff4ee6618128b9",
+ "new": "89b4b7c33c4f009e19adaa4a91cc92d70a053967",
  "cases": [
-  "g_wyrm_leap",
-  "e_flinch_pillager",
-  "e_sneak_fists",
-  "a_bash_front",
-  "c_shove_bare",
-  "d_hostile_kitchen"
+  "a_kick_stairs",
+  "a_push_stairs",
+  "a_bash_stairs",
+  "a_guard_stairs",
+  "a_push_front",
+  "f_cow_side",
+  "f_wolf_side"
  ],
  "cases_per_job": 6
 }
