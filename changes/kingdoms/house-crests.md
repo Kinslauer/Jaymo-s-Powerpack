@@ -1,5 +1,0 @@
-# every Mohknee house has its own crest
-- Andy (Mohknee picks): "Every house its own crest. A mark on its banners, its gate and its people's clothes, so you know whose land you're on."
-- Every realm and village sworn to the Akane or the Sumi keeps its clan's colours and is given one of twelve crests for good: blossom, three commas, moon, three scales, four diamonds, crane, wave, fan, maple, bamboo, mountain, four eyes. No two houses of a clan share one until all twelve are in use. Settlements that already stand get theirs too.
-- It's on their shields and banners (a castle's own banners are changed for it), on two new banners either side of the torii, and on the back and breast of everyone who lives there. The clans' own people wear the clan's mark, the sun or the disc.
-- `HouseCrests` (new), `CrestLook` (client), `Outfits.heraldry` and `layers`, `BlossomClans.tick`; art by `tools/gen_house_crests.py`. Under a cape or a bulky armour the mark on the body may not show. Not played: how it sits on people is unseen.
