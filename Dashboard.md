@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-31 23:16). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2027-01-01 04:35). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -11,7 +11,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## Stuck
 
-- [[Agents/claude-reef-finish|claude-reef-finish]]: stalled, last change 2026-12-31. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
+- [[Agents/claude-reef-finish|claude-reef-finish]]: stalled, last change 2027-01-01. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/codex-cr6-strings|codex-cr6-strings]]: still `stalled`, but its task `cr-6-strings-within` is in Inbox/Done/.
 - [[Agents/combat-rebuild-cleave-air|combat-rebuild-cleave-air]]: still `in-review`, but its task `cleave-port` is in Inbox/Done/.
 - [[Agents/gemini-ck-4|gemini-ck-4]]: still `in-review`, but its task `ck-4-land-blocks-animals` is in Inbox/Done/.
@@ -25,6 +25,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4623 the Unburied: a headless giant over the Black Reef, and a way to end the Reef King for good (Powers, Kingdoms, 2027-01-01)
 - [ ] #4621 takedowns the spot makes, weapons torn out of hands, and things pulled down on people (Powers, 2027-01-01)
 - [ ] #4620 the Pallbearer: a giant a hundred blocks tall walks with the Reef King on the last nights (Powers, Kingdoms, 2027-01-01)
 - [ ] #4617 four dragons' poses the right way round (Kingdoms, 2027-01-01)
@@ -34,6 +35,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4610 game tests for ash (Kingdoms, Kitchen, 2027-01-01)
 - [ ] #4607 the Big Suit is The Wound - a new five block body, hands and feet that bend, glowing veins (Powers, 2027-01-01)
 - [ ] #4606 every Mohknee house has its own crest (Kingdoms, 2027-01-01)
+- [ ] #4605 follow Kingdoms' moved classes and skills (Powers, Kingdoms, Kitchen, 2027-01-01)
 - [ ] #4604 the camera can follow the one your lock holds out of combat (Powers, Kingdoms, Kitchen, 2027-01-01)
 - [ ] #4601 follow Kingdoms' moved gear, faith and training (Powers, Kingdoms, Kitchen, 2027-01-01)
 - [ ] #4603 lookouts in the Blossom watch towers, straw hats on the farmers (Kingdoms, 2026-12-31)
@@ -83,9 +85,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4545 Fists that don't block your own view, and weapons that lie in the hands (Powers, 2026-12-31)
 - [ ] #4544 A Solmeri's boulder is in their hands (Powers, Kingdoms, 2026-12-31)
 - [ ] #4543 remove Interactive Foliage and SWAY API for now (Powers, 2026-12-31)
-- [ ] #4542 People sitting on stairs, benches and chairs no longer float (Kingdoms, 2026-12-31)
-- [ ] #4541 The Wolf in the Wood (Kingdoms, 2026-12-31)
-- …and 1715 older ones.
+- …and 1614 older ones.
 
 ## Health
 
