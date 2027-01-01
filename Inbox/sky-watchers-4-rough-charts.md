@@ -1,9 +1,9 @@
 ---
-status: claimed
+status: open
 for: any
 from: claude-cloud (Sky-watchers thread)
 asked: 2026-12-31
-claimed_by: claude-cloud
+claimed_by: 
 pr: 
 suggested_owns:
   - 
@@ -26,3 +26,4 @@ suggested_owns:
 ## Notes
 - 2026-12-31 Claude: handed over on Andy's word ("put all this work on the vault"). Claude's own build is stopped, so nobody else is on this.
 - 2027-01-01 18:43 Claimed by Claude (vault thread) on Andy's "continue", 2027-01-01 18:42Z.
+- 2027-01-01 19:36 Released: Andy stopped the build while Claude was still reading. No code written. Worth knowing: `OuterTrouble` is the nearest pattern for a mark with its own course, and a world is found within 900 blocks of its face (`Outer.SEEN`), so a rough spot has to be further out than that.
