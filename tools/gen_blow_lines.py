@@ -63,10 +63,16 @@ HELD = {"pyre_keeper": ("weapon", (0.0, 2.0, -29.0))}
 GRAVEYARD = {name: ("corrupted_illager", "corrupted_illager", None) for name in ("corrupted_vindicator", "corrupted_pillager", "corrupted_evoker")}
 
 
+# (models waiting for their creature: nothing by that name is in the game yet, and the game test refuses a line for one)
+UNBORN = {"servo_guard"}
+
+
 def files(root, base):
     found = {}
     for path in glob.glob(f"{HERE}/{root}/assets/{base}/geckolib/models/**/*.geo.json", recursive=True):
-        found[os.path.basename(path)[:-9]] = path.replace("\\", "/")
+        name = os.path.basename(path)[:-9]
+        if name not in UNBORN:
+            found[name] = path.replace("\\", "/")
     return found
 
 
