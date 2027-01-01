@@ -152,8 +152,12 @@ final class FleshCensus {
 				return FleshBodies.become(this.me(s), key.substring(7));
 			});
 		} else {
+			if (body.get("id").getAsString().equals("jaymoskingdoms:fog_wisp")) {
+				this.wisp();
+			} else {
 			this.rig.server.runCommand("summon " + body.get("id").getAsString() + " " + this.stand.x + " " + this.stand.y + " " + this.stand.z
 				+ " {Tags:[\"flesh\"],Silent:1b,PersistenceRequired:1b,Rotation:[0f,0f]}");
+			}
 			this.watched = this.rig.server.computeOnServer(s -> {
 				final List<Entity> found = this.me(s).level().getEntitiesOfClass(Entity.class, new AABB(this.stand, this.stand).inflate(4.0), e -> e.entityTags().contains("flesh"));
 				if (found.isEmpty()) {
@@ -166,6 +170,10 @@ final class FleshCensus {
 					((GoalsAccessor) mob).flesh$goals().removeAllGoals(goal -> true);
 					((GoalsAccessor) mob).flesh$targets().removeAllGoals(goal -> true);
 					mob.getBrain().removeAllBehaviors();
+				}
+				if (it.getClass().getSimpleName().equals("Xenophage")) {
+					// (it comes up out of the ground when it's made, for longer than most films last)
+					Mods.on(it, "setAction", 0, 0);
 				}
 				it.snapTo(this.stand.x, this.stand.y, this.stand.z, 0.0F, 0.0F);
 				it.setYBodyRot(0.0F);
@@ -265,6 +273,26 @@ final class FleshCensus {
 			play.note += (play.note.isEmpty() ? "" : "; ") + "off the ground in " + air[0] + " of " + frames[0];
 		}
 		return play;
+	}
+
+	/** A fog-wight's wisp comes apart at once unless its wight lives: one of them stands off behind the camera, and sends it out as a light. */
+	private void wisp() {
+		this.rig.server.runOnServer(s -> {
+			final net.minecraft.server.level.ServerLevel level = this.me(s).level();
+			final Entity wight = make(level, "jaymoskingdoms:fog_wight"), wisp = make(level, "jaymoskingdoms:fog_wisp");
+			((Mob) wight).setNoAi(true);
+			wight.snapTo(this.stand.x - 20.0, this.stand.y, this.stand.z + 20.0, 0.0F, 0.0F);
+			wisp.snapTo(this.stand.x, this.stand.y, this.stand.z, 0.0F, 0.0F);
+			wisp.addTag("flesh");
+			wisp.setSilent(true);
+			Mods.on(wisp, "setup", wight, null, this.stand);
+			level.addFreshEntity(wight);
+			level.addFreshEntity(wisp);
+		});
+	}
+
+	private static Entity make(final net.minecraft.server.level.ServerLevel level, final String id) {
+		return net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.parse(id)).create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
 	}
 
 	private LivingEntity living() {

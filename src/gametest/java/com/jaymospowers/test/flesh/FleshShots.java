@@ -111,6 +111,7 @@ public class FleshShots implements FabricClientGameTest {
 				o.enableVsync().set(false);
 				FleshClock.start();
 			});
+			FleshProof.clips(this, new BlockPos(0, this.floor, 0));
 			int plot = 0;
 			FleshCensus census = null;
 			for (JsonElement each : JsonParser.parseString(Files.readString(Path.of(cases))).getAsJsonArray()) {
@@ -250,7 +251,15 @@ public class FleshShots implements FabricClientGameTest {
 		}
 		if (one.has("worn")) {
 			// (what isn't put on as armour is: on the hands, on the wrists, a suit)
-			this.server.runOnServer(s -> one.getAsJsonArray("worn").forEach(each -> FleshBodies.dress(me[0], each.getAsString())));
+			this.server.runOnServer(s -> one.getAsJsonArray("worn").forEach(each -> {
+				final String what = each.getAsString();
+				if (what.startsWith("as:")) {
+					// (a body of the census: "as:xenoform.wyrm")
+					FleshBodies.become(me[0], what.substring(3));
+				} else {
+					FleshBodies.dress(me[0], what);
+				}
+			}));
 		}
 		if (one.has("hurt")) {
 			this.hurt(me[0], watched, text(one, "hurt", ""));

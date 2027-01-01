@@ -3,48 +3,12 @@
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
  "new": "b6e5497a6e1383b6b4adcb8198ff4ee6618128b9",
  "cases": [
-  "g_*",
-  "f_*_side",
-  "f_cow_slab"
+  "g_wyrm_leap",
+  "e_flinch_pillager",
+  "e_sneak_fists",
+  "a_bash_front",
+  "c_shove_bare",
+  "d_hostile_kitchen"
  ],
- "cases_per_job": 6,
- "census": {
-  "ref": "b6e5497a6e1383b6b4adcb8198ff4ee6618128b9",
-  "sample": 100,
-  "jobs": 4,
-  "sides": [
-   "new"
-  ],
-  "each": {
-   "player.mca*": 3,
-   "player.*__geo.player_mount*": 3,
-   "player.*__geo.player_freerun*": 3,
-   "player.*__geo.avatar_*": 3,
-   "player.*__geo.zfighter_form*": 3,
-   "player.*__geo.player_getup*": 3,
-   "jaymoskingdoms*__clip.*": 3,
-   "minecraft*__clip.*": 3,
-   "jaymospowers*__clip.*": 3,
-   "mca*__clip.*": 3,
-   "graveyard*__clip.*": 3,
-   "alexsmobs*": 3,
-   "naturalist*": 3,
-   "cubeanimals*": 3,
-   "reanimal*": 3,
-   "friendsandfoes*": 3,
-   "bearminimum*": 3,
-   "alexscaves*": 3,
-   "mutantmonsters*": 3,
-   "*__cape.player__*": 3,
-   "*layered.hair*": 3,
-   "*back.backpack*": 3,
-   "*__pose.*": 40,
-   "*__act.*": 40,
-   "*__school.*": 8,
-   "player.*__fight.*": 10,
-   "*symbiote.nano*": 3,
-   "*xanu*": 3,
-   "*code.*": 3
-  }
- }
+ "cases_per_job": 6
 }
