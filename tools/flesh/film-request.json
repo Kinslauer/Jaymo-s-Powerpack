@@ -1,14 +1,16 @@
 {
  "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
- "new": "2dafd232ed5a36fe4c49209e87036896935d164c",
+ "new": "be14de02137b39a5e12a963e9380ca9544c744fe",
  "cases": [
-  "f_cow_stairs",
-  "f_wolf_stairs",
-  "f_horse_stairs",
-  "f_goat_stairs",
-  "f_pig_stairs",
-  "f_sheep_stairs"
+  "a_guard_side",
+  "a_guard_stairs",
+  "c_shield_bash",
+  "e_staff_level",
+  "e_spear_level",
+  "e_hammer_level",
+  "e_sneak_polearm",
+  "d_arms_spear"
  ],
- "cases_per_job": 6
+ "cases_per_job": 1
 }
