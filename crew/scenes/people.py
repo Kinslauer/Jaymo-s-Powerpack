@@ -8,14 +8,18 @@ from scene import *
 
 TONGUES = "common northern southern wildwood blossom old orcish hornkin".split()
 ROWS = {"class": "net.minecraft.client.Minecraft", "field": "instance.gui.screen.jaymoskingdoms$rows"}
+FIGHT_MODE = {"class": "com.jaymospowers.client.fight.FightModeClient", "field": "engaged"}
 
 
 def person(c, tag, dx, dz, temper, sex="female"):
     """A townsperson of this temper, standing dx, dz from the middle of the floor and facing the player (who stands in it)."""
     x, y, z = c.centre
     # (made without NBT, or MCA gives them no face, name or clothes of their own)
-    c.op(f"summon mca:{sex}_villager ~ ~ ~2")
-    c.op(f"tag @e[type=mca:{sex}_villager,sort=nearest,limit=1] add {tag}")
+    # (right by the player and never tagged before: the newest one, not someone who already stands there. The temper goes to
+    # whoever is nearest the player)
+    c.op(f"summon mca:{sex}_villager ~ ~ ~0.7")
+    c.op(f"tag @e[type=mca:{sex}_villager,tag=!crew_person,sort=nearest,limit=1] add {tag}")
+    c.op(f"tag @e[tag={tag},sort=nearest,limit=1] add crew_person")
     c.op(f"kingdom temperament {temper}")
     c.op(f"tp @e[tag={tag},sort=nearest,limit=1] {x + dx} {y + 1} {z + dz} facing entity @s")
 
@@ -67,6 +71,28 @@ def tongues(c):
         c.op(f"kingdom language set @s {t} 200")
 
 
+def combat(c, on):
+    """Tab until combat mode is as asked; whether it got there."""
+    at = lambda: str(crew.call("peek", **FIGHT_MODE).get("value")) == str(on).lower()
+    for _ in range(5):
+        if at():
+            return True
+        c.key("key.jaymospowers.toolbelt")
+        c.until(at, 4, .2)
+    return at()
+
+
+def front(c):
+    """The camera in front of the player's face: a key of its own in this pack (F5 goes past it)."""
+    at = lambda: crew.call("camera").get("camera") == "THIRD_PERSON_FRONT"
+    for _ in range(3):
+        if at():
+            break
+        c.key("key.jaymospowers.front_camera")
+        c.until(at, 3, .2)
+    return c.check("the camera looks at the player's face", at(), crew.call("camera"))
+
+
 def mortal(c):
     """Survival, and too tough to die of it."""
     c.op("effect give @s minecraft:resistance 600 2 true")
@@ -97,49 +123,81 @@ def house(c, dx, dz, shut):
 
 @scene("people-first-words", prs=[4344, 4336, 2905], needs="A stranger is met: you introduce yourself, they give their name once, and Leave ends the talk")
 def first_words(c):
-    c.stage()
-    tongues(c)
-    c.view("first")
     names = lambda: c.op('data get entity @s "fabric:attachments"."jaymoskingdoms:known_names"').count("[I;")
-    rows = lambda: crew.call("peek", **ROWS).get("value", "")
+
+    def rows():
+        up = crew.call("peek", **ROWS).get("value") or ""
+        return re.findall(r"[\w.:/-]+", up) if up.startswith("[") else []
     talking = lambda: "InteractScreen" in str(c.state().get("screen"))
+    refused = lambda: "jk:withheld_leave" in rows()
 
     def read_on(test, seconds):
-        # (every line waits for a click; clicked in the corner, so no answer is picked by it)
+        # (every line waits for a click; clicked in the corner, so no answer is picked by it. With no talk open it would be a punch)
         end = time.time() + seconds
-        while time.time() < end and not test():
+        while time.time() < end and not test() and talking():
             crew.call("mouse", button="left", x=4, y=4)
             time.sleep(1)
         return test()
 
-    before = names()
-    for n, dx in enumerate((-2, 2)):
-        # (some will not give their name to some bloods: a second one is asked before it counts as broken)
-        person(c, f"crew_stranger{n}", dx, 3, "dutiful")
-        seen = {}
+    def pick(row):
+        """The number beside this row of the list; 0 is the last one, Leave or Back."""
+        now = rows()
+        c.key(str(now.index(row) + 1) if row in now else "0")
+        time.sleep(1)
+
+    tries = []
+    for n in range(3):
+        # (some will not give their name to some bloods, and that is meant: another is asked before it counts as broken)
+        c.stage()
+        tongues(c)
+        c.view("first")
+        tag, before, seen = f"crew_stranger{n}", names(), {}
+        person(c, tag, 0, 2.5, "brave")
+        time.sleep(1)
 
         def talk(c):
-            face(c, f"crew_stranger{n}")
-            c.use()
-            seen["open"] = c.until(talking, 15)
-            seen["asked"] = read_on(lambda: "jk:introduce" in rows(), 20)
-            time.sleep(2)
-            c.key("2")
-            seen["named"] = read_on(lambda: names() > before, 20)
-            read_on(lambda: "jk:" in rows() and "jk:introduce" not in rows(), 15)
-            time.sleep(2)
+            for _ in range(4):
+                face(c, tag)
+                c.use()
+                seen["open"] = c.until(talking, 5)
+                if seen["open"]:
+                    break
+            if not seen["open"]:
+                return
+            read_on(lambda: "jk:introduce" in rows() or "jk:business" in rows(), 20)
+            if "jk:business" in rows():
+                # (a wary one asks your business before your name)
+                pick("jk:business")
+                read_on(lambda: "jk:introduce" in rows(), 20)
+            seen["asked"] = "jk:introduce" in rows()
+            time.sleep(1)
+            if seen["asked"]:
+                pick("jk:introduce")
+            seen["named"] = read_on(lambda: names() > before or refused(), 20) and names() > before
+            seen["refused"] = refused()
+            read_on(lambda: rows() and "jk:introduce" not in rows(), 15)
             seen["rows"] = rows()
-            c.key("0")
-            seen["left"] = read_on(lambda: not talking(), 15)
+            time.sleep(2)
+            for _ in range(3):
+                # (0 is Back on a list within the list: then it is pressed again)
+                if talking():
+                    pick("jk:withheld_leave")
+                    read_on(lambda: not talking(), 6)
+            seen["left"] = not talking()
         c.film("a talk with a stranger: their line stands in a box, a numbered list offers ways to introduce yourself, they answer with their "
                "name and do not greet you all over again, then the talk closes", 20, talk)
         c.close()
-        if seen.get("named") or not seen.get("open"):
+        tries.append(seen)
+        if seen.get("refused"):
+            c.note(f"stranger {n + 1} kept their name to themselves: {seen['rows']}")
+        else:
             break
-    c.check("a right click opens the talk", seen.get("open"), c.state().get("screen"))
-    c.check("a stranger's list offers to introduce yourself", seen.get("asked"), rows())
-    c.check("they give their name and you know it from then on", seen.get("named"), f"{before} known before, {names()} now")
-    c.check("0 leaves the talk", seen.get("left"), seen.get("rows"))
+    best = tries[-1]
+    c.check("a right click opens the talk", best.get("open"), tries)
+    c.check("a stranger's list offers to introduce yourself", best.get("asked"), tries)
+    c.check("they give their name and you know it from then on", best.get("named"), tries)
+    c.check("once named, the list no longer offers to introduce yourself", best.get("named") and "jk:introduce" not in best["rows"], best.get("rows"))
+    c.check("Leave ends the talk", best.get("open") and best.get("left"), best.get("rows"))
 
 
 @scene("people-puts-out-fire", prs=[4004], needs="You are on fire in front of someone: they run over and beat the flames out")
@@ -271,28 +329,37 @@ def panic(c):
     c.stage()
     inside = house(c, 0, 14, shut=False)
     for i, dx in enumerate((-3, 0, 3)):
-        person(c, f"crew_victim{i}", dx, 2, "dutiful", "male")
+        person(c, f"crew_victim{i}", dx, 3, "dutiful", "male")
     folk = [f"crew_folk{i}" for i in range(4)]
     for tag, (dx, dz), temper in zip(folk, ((-8, 5), (8, 5), (-7, 8), (7, 8)), ("timid", "cheerful", "gloomy", "devout")):
         person(c, tag, dx, dz, temper)
     c.op("item replace entity @s weapon.mainhand with minecraft:iron_sword")
-    c.op("tp @s ~ ~3 ~-6 0 12")
     # (on a block: seen over their heads)
-    c.op("setblock ~ ~-1 ~ minecraft:smooth_stone")
-    c.check("nobody is in the house yet", not any(inside(where(c, t)) for t in folk))
+    c.op("setblock ~ ~2 ~-6 minecraft:smooth_stone")
+    c.op("tp @s ~ ~3 ~-6 0 12")
+    time.sleep(1)
+    spots = {t: where(c, t) for t in folk}
+    c.check("all four bystanders are there, none of them in the house yet", all(spots.values()) and not any(map(inside, spots.values())), spots)
     count = lambda: sum(inside(where(c, t)) for t in folk)
-    most = []
+    most, alarm = [], []
 
     def blood(c):
         for i in range(3):
             c.attack()
             c.op(f"damage @e[tag=crew_victim{i},sort=nearest,limit=1] 3 minecraft:player_attack by @s")
             time.sleep(1.2)
-        c.until(lambda: most.append(count()) or most[-1] == 4, 25, 1)
-    c.film("three people are cut down at in the open; the others scream and run in at the house's door instead of standing about", 20, blood)
+            # (who the town's own panic has sent to hide)
+            alarm.append(c.op("crewpeek com.jaymoskingdoms.Panics IN"))
+        c.until(lambda: most.append(count()) or most[-1] == 4, 30, 1)
+        alarm.append(c.op("crewpeek com.jaymoskingdoms.Panics IN"))
+    c.film("three people are cut down at in the open; the others scream and run in at the house's door instead of standing about", 30, blood)
+    c.check("the bloodshed sets off the town's panic", any("=" in a for a in alarm), alarm[-1:])
     c.check("at least three of the four bystanders hid in the house", most and max(most) >= 3, most)
-    c.op("tp @s ~ ~ ~14 0 20")
-    c.film("the house with the door shut behind them, nobody left standing in the open", 4)
+    c.op("tp @s ~ ~ ~10 0 25")
+    stayed = []
+    c.film("the house with the door shut behind them, nobody left standing in the open", 6,
+           lambda c: c.until(lambda: stayed.append(count()) and False, 5, 1))
+    c.check("they keep inside", stayed and min(stayed) >= 3, stayed)
 
 
 @scene("people-neighbours", prs=[2693], needs="Two townsfolk meet: they stand face to face, talk in one colour and act it out; another two come to blows")
@@ -302,8 +369,9 @@ def neighbours(c):
         c.stage()
         tongues(c)
         a, b = f"crew_{kind}_a", f"crew_{kind}_b"
-        person(c, a, -4, 6, "cheerful")
-        person(c, b, 4, 6, "proud", "male")
+        # (near enough for the words over their heads to be read)
+        person(c, a, -4, 4.5, "cheerful")
+        person(c, b, 4, 4.5, "proud", "male")
         gap = lambda: off(where(c, a), where(c, b))
         apart, near = gap(), []
         c.look(0, 5)
@@ -318,6 +386,10 @@ def neighbours(c):
         c.check(f"{kind}: they came together from across the floor", apart > 6 and min(near[1:]) < 3.5, near)
         if kind == "chat":
             c.check("they stayed together to talk", sum(d < 4 for d in near[1:]) >= 8, near[1:])
+        else:
+            # (nobody is hurt in a quarrel, but every shove and blow knocks the other back)
+            first = next((i for i, d in enumerate(near[1:]) if d < 3.5), 0)
+            c.check("a shove or a blow knocked them apart", max(near[1 + first:]) > min(near[1 + first:]) + 1, near[1:])
 
 
 @scene("people-karma-marks", prs=[2720], needs="Your deeds show on your face: gold for light, grey and sallow for blood and malice; crows circle the bloody")
@@ -327,11 +399,10 @@ def karma(c):
     c.op("kingdom karma clear")
     c.op("kingdom karma purity 100")
     c.op("gamemode survival @s")
-    c.op("fill ~-1 ~ ~2 ~1 ~3 ~2 minecraft:smooth_stone")
     time.sleep(2)
-    c.view("front")
-    c.hud(False)
     c.look(0, 0)
+    front(c)
+    c.hud(False)
     c.film("the player's plain face, close up: no marks", 3)
     c.check("no crows before any blood", not c.near("jaymoskingdoms:crow", 64))
     c.op("kingdom karma light 100")
@@ -345,8 +416,12 @@ def karma(c):
     time.sleep(3)
     c.film("blood and malice: sallow too, a low scowling brow and a crooked mouth", 3)
     c.view("first")
-    c.look(90, 0)
-    c.film("the player's own hand in first person wears the marks as well", 3)
+    # (the hand is part of the on-screen display: hidden with it)
+    c.hud(True)
+    c.look(90, 20)
+    time.sleep(1)
+    c.film("the player's own bare hand in first person wears the marks as well", 3)
+    c.hud(False)
     crows = c.until(lambda: c.near("jaymoskingdoms:crow", 30), 40)
     c.look(90, -50)
     c.film("black crows wheel over the player's head", 6)
@@ -358,19 +433,28 @@ def karma(c):
 
 @scene("people-skeleton-bodies", prs=[4156], needs="Four skeletons with bodies of their own; a Cavegrown's crust takes three blows, a Bronze Guard's shield stops arrows from the front")
 def skeletons(c):
-    c.stage(time_of_day="midnight")
-    c.op("effect give @s minecraft:night_vision 600 0 true")
-    x, y, z = c.centre
     looks = {"cavegrown": "a skeleton crusted over with dripstone", "ragbones": "a skeleton in the last rags of what it was",
              "stagbone": "a skeleton with antlers and a bow", "bronze_guard": "a skeleton in old bronze with a round shield and a copper sword"}
     for body, look in looks.items():
         tag = "crew_" + body
-        c.op(f"item replace entity @s weapon.mainhand with jaymoskingdoms:{body}_spawn_egg")
-        time.sleep(.5)
-        c.look_at((x + .5, y + 1, z + 3.5))
-        c.use()
-        made = c.until(lambda: [n for n in c.near("skeleton", 10) if n["name"] == body.replace("_", " ").title()], 8)
-        if not c.check(f"the {body} egg makes one, by its own name", made, [n["name"] for n in c.near("skeleton", 10)]):
+        # (a floor of its own for each: what is left of the last one lies where the next egg is clicked)
+        c.stage(time_of_day="midnight")
+        c.op("effect give @s minecraft:night_vision 600 0 true")
+        x, y, z = c.centre
+        c.view("first")
+        tried = []
+        for _ in range(3):
+            c.op(f"item replace entity @s weapon.mainhand with jaymoskingdoms:{body}_spawn_egg")
+            c.until(lambda: body in str(c.state().get("hand")), 5)
+            c.look_at((x + .5, y + 1, z + 3.5))
+            time.sleep(.5)
+            at = c.state()
+            tried.append((at.get("hand"), at.get("aim"), at.get("screen")))
+            c.use()
+            made = c.until(lambda: [n for n in c.near("skeleton", 10) if n["name"] == body.replace("_", " ").title()], 6)
+            if made:
+                break
+        if not c.check(f"the {body} egg makes one, by its own name", made, [n["name"] for n in c.near("skeleton", 10)] + tried):
             continue
         c.op(f"tag @e[type=minecraft:skeleton,sort=nearest,limit=1] add {tag}")
         pose = f"data merge entity @e[tag={tag},sort=nearest,limit=1] {{NoAI:1b,PersistenceRequired:1b,Rotation:[%df,0f]}}"
@@ -410,8 +494,6 @@ def skeletons(c):
                 c.film(f"two arrows at the Bronze Guard's {side}: " + ("they clang off its shield" if turn else "they go in"), 7, shoot)
                 now = hp(c, tag)
                 c.check("arrows from the front do nothing" if turn else "arrows in the back hurt", now == was if turn else now < was, f"{was} -> {now}")
-        c.op(f"kill @e[tag={tag}]")
-        time.sleep(1.5)
 
 
 @scene("people-horses", prs=[2778], needs="The kingdoms' seven horse breeds, and a gallop on one: mounted by hand, gaits on the wheel")
@@ -429,9 +511,14 @@ def horses(c):
     there = [b for b in breeds if off(where(c, "crew_" + b), (x, y, z)) < 20]
     c.check("all seven breeds are there", len(there) == 7, there)
     c.hud(False)
-    c.look(50, 5)
-    c.film("seven saddled horses in a row from the heavy destrier to the small steppe pony, each of its own build and coat, standing on the ground", 10,
-           lambda c: c.look(-50, 5, 8000))
+    c.look(58, 5)
+
+    def pan(c):
+        # (in small steps: one long turn is counted in drawn frames, and goes on for minutes)
+        for yaw in range(58, -59, -4):
+            c.look(yaw, 5)
+            time.sleep(.35)
+    c.film("seven saddled horses in a row from the heavy destrier to the small steppe pony, each of its own build and coat, standing on the ground", 10, pan)
     c.hud(True)
 
     c.stage()
@@ -441,15 +528,24 @@ def horses(c):
     time.sleep(1)
     c.op("kingdom horse courser")
     c.op(f"tag {newest} add crew_mount")
-    c.op("tp @e[tag=crew_mount,sort=nearest,limit=1] ~ ~ ~2 90 0")
-    time.sleep(1)
     riding = lambda: "Entity" in c.op("data get entity @s RootVehicle")
-    for _ in range(3):
-        face(c, "crew_mount")
-        c.use()
-        if c.until(riding, 6):
-            break
-    if not c.check("a right click puts the player in the saddle", riding(), c.op("data get entity @s RootVehicle")[:200]):
+    tries = []
+
+    def mount(c):
+        # (a horse that does not know you may shy a time or two; then it stands for ten seconds)
+        for _ in range(6):
+            c.op("tp @e[tag=crew_mount,sort=nearest,limit=1] ~ ~ ~2 90 0")
+            time.sleep(.5)
+            at = where(c, "crew_mount")
+            if at:
+                c.look_at((at[0], at[1] + 1, at[2]))
+            time.sleep(.2)
+            tries.append(c.state().get("aim"))
+            c.use()
+            if c.until(riding, 4):
+                return
+    c.film("a right click on a saddled horse: the player climbs up into the saddle", 6, mount)
+    if not c.check("a right click puts the player in the saddle", riding(), tries):
         return
     c.view("behind")
     c.look(0, 10)
@@ -475,14 +571,15 @@ def scrap(c):
     person(c, "crew_brave", 0, 2, "brave", "male")
     c.op("item replace entity @s weapon.mainhand with minecraft:air")
     mortal(c)
-    full, seen, busy, answer = health(c), [], [], []
+    full, seen, busy, gap, modes, answer = health(c), [], [], [], [], []
 
     def fight(c):
         seen.append(strike(c, "crew_brave"))
         end = time.time() + 12
         while time.time() < end:
             face(c, "crew_brave")
-            if not busy and far(c, "crew_brave") < 2.5:
+            gap.append(round(far(c, "crew_brave"), 1))
+            if not busy and gap[-1] < 2.5:
                 c.use()
                 time.sleep(.5)
                 if told(c, "crew_brave", "fight.you"):
@@ -492,13 +589,18 @@ def scrap(c):
     c.film("the player punches a brave townsman: he squares up, comes on and punches back, and a click on him gets an angry line, not a menu", 16, fight)
     c.check("the player's blow landed", seen[0])
     c.check("he hits back", min(seen[1:]) < full, seen[1:])
+    c.check("a brave one stands his ground: he does not run off first", gap and max(gap) < 6, gap)
     c.check("asked to talk, he says he is busy fighting you", busy)
+    c.check("the player can square up (Tab)", combat(c, True))
 
     def down(c):
-        c.key("key.jaymospowers.toolbelt")
-        answer.append(c.until(lambda: told(c, "crew_brave", "jaymoskingdoms.holster"), 12))
-    c.film("the player stops fighting (Tab): within five seconds the man answers it, letting it go or saying it is too late for that", 10, down)
-    c.check("he answers the player standing down", answer[0])
+        face(c, "crew_brave")
+        modes.append(combat(c, False))
+        answer.append(c.until(lambda: face(c, "crew_brave") and told(c, "crew_brave", "jaymoskingdoms.holster"), 10))
+    c.film("the player stops fighting (Tab): within five seconds the man answers it, letting it go or saying it is too late for that", 12, down)
+    c.check("the player has put the fists down", modes[0])
+    c.check("he answers the player standing down", answer[0],
+            [c.op("crewpeek com.jaymoskingdoms.HolsterCalm " + f)[-200:] for f in ("SINCE", "DUE", "DONE")])
 
 
 @scene("people-quake", prs=[2660, 2659], needs="An earthquake: a jolt, then shaking, and the people indoors run out into the open")
@@ -515,11 +617,22 @@ def quake(c):
     count = lambda: sum(inside(where(c, t)) for t in folk)
     c.check("they keep indoors until it shakes", count() >= 3, count())
     c.look(0, 5)
-    left = []
+    began, out = time.time(), {}
+
+    def look(c):
+        for t in folk:
+            at = where(c, t)
+            # (by where they stand, not by walls: the house may well come down)
+            if at and t not in out and not (abs(at[0] - x - .5) < 3.6 and abs(at[2] - z - 12.5) < 3.6):
+                out[t] = round(time.time() - began, 1)
+        return len(out) == 4
 
     def shake(c):
         c.op("kingdom disaster quake")
-        c.until(lambda: left.append(count()) or left[-1] == 0, 40, 1)
+        c.until(lambda: look(c), 40, .5)
     c.film("a boom and one sharp jolt, a pause, then the view shakes; the house door opens and the people run out onto open ground", 25, shake)
-    c.check("at least three of the four ran out", left and min(left) <= 1, left)
+    c.check("at least three of the four ran out", len(out) >= 3, out)
+    # (nobody goes to the door and back in again: the walls come down half a minute on)
+    soon = [t for t in out.values() if t <= min(out.values()) + 12]
+    c.check("they all ran at once, none left dithering in the doorway", len(soon) >= 3, out)
     c.op("kingdom disaster clear")
