@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
+import org.jspecify.annotations.Nullable;
 
 /**
  * (0.7.137) Draws a wind dragon: its species' model ({@link ZephyrusDragonModel} and the rest; Notus and Boreas are
@@ -26,6 +27,9 @@ final class WindDragonRenderer<M extends EntityModel<WindDragonRenderer.State>> 
 	static final double REACH = 4.5, REACH_UP = 1.5;
 	/** (0.7.141) A hatchling is drawn this big. */
 	static final float HATCHLING_SCALE = 0.35F;
+
+	/** How far a stride gets through its step a block walked (radians). */
+	static final float STRIDE = 0.6662F;
 
 	static final class State extends LivingEntityRenderState {
 		DragonLook look = DragonLook.decode(0);
@@ -40,6 +44,9 @@ final class WindDragonRenderer<M extends EntityModel<WindDragonRenderer.State>> 
 		float hurt;
 		/** Someone climbing onto it: how far it lowers its neck (0 to 1). Powers' mount climb, by {@code PowersClimbClient}. */
 		float neckDown;
+		/** What its grown wings are doing, how far into its stride it is (radians) and how much it's walking, and how long it has been roaring (ticks, -1 if it isn't). */
+		WingBoards.@Nullable Stance wings;
+		float stride, step, roar = -1.0F;
 	}
 
 	private final String species;
@@ -74,6 +81,12 @@ final class WindDragonRenderer<M extends EntityModel<WindDragonRenderer.State>> 
 			poseStack.scale(s, s, s);
 		}
 		super.scale(state, poseStack);
+	}
+
+	/** It has {@link GrownWings} of this name; {@code glows}: its markings run into them. */
+	WindDragonRenderer<M> wings(String name, boolean glows) {
+		this.addLayer(new WingLayer<>(this, GrownWings.load(name), this.species, glows));
+		return this;
 	}
 
 	/** (0.7.612) Its model plays its own death: no sideways flip. */
@@ -112,6 +125,10 @@ final class WindDragonRenderer<M extends EntityModel<WindDragonRenderer.State>> 
 		state.actionAge = dragon.actionAge + partialTicks;
 		com.jaymoskingdoms.client.PowersClimbClient.Pose boarding = com.jaymoskingdoms.client.PowersClimbClient.on(dragon.getId(), partialTicks);
 		state.neckDown = boarding != null && boarding.style() == com.jaymoskingdoms.client.PowersClimbClient.NECK ? boarding.amount() : 0.0F;
+		state.wings = DragonBoarding.stance(dragon, boarding, partialTicks, 1.0F);
+		state.stride = state.walkAnimationPos * STRIDE;
+		state.step = Math.min(state.walkAnimationSpeed, 1.0F);
+		state.roar = dragon.roaring() ? dragon.roarAge() + partialTicks : -1.0F;
 		state.hurt = dragon.hurtTime > 0 ? Math.max(0.0F, (dragon.hurtTime - partialTicks) / 10.0F) : 0.0F;
 	}
 
