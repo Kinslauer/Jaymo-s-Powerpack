@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2027-01-01 02:48). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2027-01-01 02:49). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -31,6 +31,7 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/reef-king-finish|reef-king-finish]] · 💻 Odysseus · claimed
+- [ ] [[Agents/claude-wing-spines|claude-wing-spines]] · 💻 Odysseus · running
 
 
 ## In review
