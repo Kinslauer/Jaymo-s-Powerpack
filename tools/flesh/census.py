@@ -3,6 +3,7 @@
 
     python tools/flesh/census.py            write tools/flesh/census.json
     python tools/flesh/census.py --check    say whether census.json is what the source gives now (exit 1 if not)
+    python tools/flesh/census.py --quick    the same in a few seconds, by names only: what is new or gone (exit 1 if anything is)
 
 Everything is read from Java source, resources and (for vanilla bodies) the Minecraft jar. The only lists typed here are
 RULES: which enums are moves, which words make a weapon a kind, and so on. What the rules can't settle goes in "unknown".
@@ -40,6 +41,11 @@ MOVE_ENUMS = {
     "MobExecutions.Move": "person", "NpcClimbPose.Part": "person", "Chats.Emote": "person", "SceneActs.Act": "person",
     "StoryFigure.Act": "person", "BodyMotion.Mood": "person", "Postures.Kind": "person", "PetPoses.Act": "pets",
     "DogTricks.Trick": "dogs", "Gait": "beast", "BalanceBody.State": "person",
+}
+# Enums first counted as moves that only say which pose is taken. Their old cases keep their ids, and can't be played.
+LABELS = {
+    "DownedPose.Kind": "not a move: what kind of body is down; how it lies is DownedPose.Style",
+    "FreefallPose.Drop": "not a move: how far there is to fall; how the body falls is FreefallPose.Style",
 }
 # Enums that look like moves by name and are not: what they are instead.
 NOT_MOVES = {
@@ -385,6 +391,7 @@ class Vanilla:
                     self.parents[me] = sup
                     if "/renderer/entity/" in n or n.endswith("/entity/Pose.class"):
                         self.words[me] = words if me == "Pose" else made
+            z_items = {n.rsplit("/", 1)[1][:-6]: self.read(z.read(n))[1] for n in names if re.match(r"net/minecraft/world/item/\w+Item\.class$", n)}
             self.data = {
                 "bodies": sorted(n.rsplit("/", 1)[1][:-5] for n in names if n.startswith("data/minecraft/loot_table/entities/") and n.count("/") == 4 and n.endswith(".json")),
                 "equipment": {n[27:-5]: sorted(json.loads(z.read(n)).get("layers", {})) for n in names if n.startswith("assets/minecraft/equipment/") and n.endswith(".json")},
@@ -394,6 +401,7 @@ class Vanilla:
                 # which renderer class a vanilla body is drawn by, as EntityRenderers' own method references pair them
                 "renderers": {},
             }
+            self.data["arms"] = self.thrown(z_items, [i for i in self.data["items"] if f"assets/minecraft/blockstates/{i}.json" not in names])
         keep = {"HumanoidArmorLayer", "ItemInHandLayer", "CrossedArmsItemLayer", "SimpleEquipmentLayer", "WingsLayer", "WolfArmorLayer"}
         layers = {}
         for c, w in self.words.items():
@@ -403,6 +411,23 @@ class Vanilla:
         self.words = {k: set(v) for k, v in layers.items()}
         self.data["layers"] = layers
         self.data["parents"] = {k: v for k, v in sorted(self.parents.items()) if re.search("Renderer$|Model$", k) or self.chain_has(k, "Entity")}
+
+    @staticmethod
+    def thrown(classes, items):
+        """Vanilla's things that are thrown or thrust by their own class: item -> how. An item's class has its name, or the end of it."""
+        ways = {}
+        for c, words in classes.items():
+            how = {"thrown"} if words & {"spawnProjectileFromRotation", "spawnProjectileUsingShoot", "shootFromRotation"} else set()
+            if "TRIDENT" in words or "SPEAR" in words:
+                how.add("thrust")
+            ways[c[:-4].lower()] = how
+        out = {}
+        for i in items:
+            bits = i.split("_")
+            c = next((k for n in range(len(bits)) if (k := "".join(bits[n:])) in ways), None)
+            if c and ways[c]:
+                out[i] = " ".join(sorted(ways[c]))
+        return out
 
     @staticmethod
     def read(b):
@@ -1538,10 +1563,168 @@ class Census:
             for i in got:
                 by[i.split(":")[0]].append(i.split(":")[1])
             self.groups[f"{k}.{hands}.{size}"] = {"pose": k, "hands": hands, "size": size, "weapon": k in styles or k in ("bow", "crossbow", "gun", "shield"), "count": len(got), "items": {n: " ".join(v) for n, v in sorted(by.items())}}
+        self.find_arms()
         self.no_length = [i for i in self.item_len if i not in lengths]
         self.dunno("held", "how each item is held", "the game asks WeaponKind and item components that are only set at run time; the census goes by the same words, the sword/axe/spear tags and weapon_lengths.json, so a few items may sit in the neighbouring group")
         self.dunno("held", f"{len(self.no_length)} weapons without a measured length", "their style's own length is used: " + ", ".join(self.no_length[:30]) + (" ..." if len(self.no_length) > 30 else ""))
         self.dunno("held", "items of other mods (Epic Knights, TACZ gun packs and the like)", "only those named in weapon_lengths.json are listed; the rest are not in this repository")
+
+    def find_arms(self):
+        """Things in no weapon group that are fought with all the same: thrown, shot, thrust, or struck with by their own code.
+
+        self.arms: item -> how. Read from each item class (its own text and its parents'), from what its registration says
+        (sword, axe or spear of a material), from vanilla's item classes, and from the tag of things that hurt when thrown."""
+        src, loose = self.src, {f"{ns}:{i}" for d in self.groups.values() if not d["weapon"] for ns, v in d["items"].items() for i in v.split()}
+        every = loose | {f"{ns}:{i}" for d in self.groups.values() for ns, v in d["items"].items() for i in v.split()}
+        self.arms = arms = {}
+
+        def say(i, how):
+            if i in loose:
+                if arms.get(i) == "flung":
+                    del arms[i]
+                arms[i] = " ".join(sorted(set(arms.get(i, "").split()) | set(how)))
+        for i, how in self.van.data.get("arms", {}).items():
+            say("minecraft:" + i, how.split())
+        for i in self.tag("jaymospowers:q_throw_hurts", "item"):
+            if i not in arms:
+                say(i, ["flung"])
+        # every item class: how it is used
+        kin = collections.defaultdict(list)
+        for c, got in src.classes.items():
+            for f, up in got:
+                if up:
+                    kin[up].append((f, c))
+        classes, todo = {}, [(f, c, None) for up, got in kin.items() if up == "Item" or up.endswith("Item") and up not in src.classes for f, c in got]
+        while todo:
+            f, c, up = todo.pop()
+            if (f, c) in classes:
+                continue
+            classes[f, c] = up
+            todo += [(g, k, (f, c)) for g, k in kin.get(c, ()) if g == f or not any(x == g for x, _ in src.classes[c])]
+        body = {}
+
+        def text(f, c):
+            if (f, c) not in body:
+                m = re.search(r"\bclass\s+" + c + r"\b[^{;]*\{", src.s(f))
+                body[f, c] = src.s(f)[m.start():balanced(src.s(f), m.end() - 1)] if m else ""
+            return body[f, c]
+        shoot = re.compile(r"\b(?:spawnProjectile\w*|shootFromRotation|shoot)\s*\(")
+
+        def used(f, c, up):
+            t, how = text(f, c), set()
+            # the one who holds it is not who it hits
+            if re.search(r"\b(?:hurtEnemy|postHurtEnemy)\s*\(", t) or any(w not in ("player", "user", "entity", "living", "holder", "self", "sp", "p", "stack", "super") for w in re.findall(r"\b(\w+)\.(?:hurtServer|hurtOrSimulate|hurt)\s*\(", t)):
+                how.add("struck")
+            if shoot.search(t):
+                how.add("thrown")
+            for k, n in set(re.findall(r"\b([A-Z]\w+)\.(\w+)\(", t)):
+                for g in src.by_name.get(k, ()):
+                    for m in re.finditer(r"\bstatic\b[^;{}=()]*\b" + n + r"\s*\([^{;]*\{", src.s(g)):
+                        if shoot.search(src.s(g)[m.start():balanced(src.s(g), m.end() - 1)]):
+                            how.add("thrown")
+            if re.search(r"ItemUseAnimation\.(?:TRIDENT|SPEAR)\b", t):
+                how.add("thrust")
+            return how | (used(*up, classes[up]) if up else set())
+        ways = {k: w for k, up in classes.items() if "ArrowItem" not in (k[1], up and up[1]) and (w := used(*k, up))}
+        # where each is registered, and as what
+        blocks = {f"{ns}:{i}" for d in self.groups.values() if d["size"] == "block" for ns, v in d["items"].items() for i in v.split()}
+        by_path = collections.defaultdict(set)
+        for i in every:
+            by_path[i.split(":")[1]].add(i)
+        named = collections.defaultdict(list)
+        for k in ways:
+            named[k[1]].append(k)
+        made, lost = re.compile(r"\bnew\s+(?:\w+\.)*(\w+)\s*\(|\b(\w+)::new\b|(?<=\w\))\s*\.(sword|axe|spear)\(|\b[a-z]\w*\.(sword|axe|spear)\("), collections.defaultdict(set)
+        for f in sorted(src.java):
+            t = src.java[f]
+            if standby(f) or "Item" not in t or not ("Properties" in t or "::new" in t):
+                continue
+            t = src.s(f)
+            for m in made.finditer(t):
+                c, how = m.group(1) or m.group(2), None
+                if c:
+                    near = [k for k in named.get(c, ()) if k[0] == f] or [k for k in named.get(c, ()) if k[0].endswith("/" + c + ".java") or k[0].rsplit("/", 1)[1][:-5] in t]
+                    how = ways[near[0]] if near else None
+                elif "Properties" in t and not re.search(r"ToolGrades|getItem", t[max(0, m.start() - 20):m.start()]):
+                    how = {"struck", "thrust"} if (m.group(3) or m.group(4)) == "spear" else {"struck"}
+                if how:
+                    got = self.registered(f, t, m.start(), by_path)
+                    for i in got:
+                        if c or i not in blocks:
+                            say(i, how)
+                    if not got and c:
+                        lost[c].add(f.rsplit("/", 1)[1])
+        if lost:
+            self.dunno("held", ("" if SETUP == "powers" else "Vanilla+: ") + "things fought with, by class: " + ", ".join(f"{c} ({', '.join(sorted(w))})" for c, w in sorted(lost.items())), "the ids they are registered under are put together when the game starts; if one is in no weapon group, it has no case of its own")
+        for g, d in self.groups.items():
+            got = {i: arms[i] for ns, v in d["items"].items() for i in (f"{ns}:{n}" for n in v.split()) if i in arms}
+            if got:
+                d["fought_with"] = got
+
+    def registered(self, f, t, at, by_path, depth=0):
+        """The item ids that the registration around index `at` of file `f` can be for."""
+        home = HOME_NS[self.src.mod(f)]
+
+        def ids(words):
+            out = set()
+            for w in words:
+                got = by_path.get(w, ())
+                out |= {i for i in got if i.startswith(home + ":")} or {i for i in got if not i.startswith("minecraft:")}
+            return out
+        a = max(t.rfind(x, 0, at) for x in ";{}") + 1
+        # a lambda's braces belong to the statement around them
+        while a > 1 and t[a - 1] == "{" and re.search(r"->\s*$", t[max(0, a - 8):a - 1]):
+            a = max(t.rfind(x, 0, a - 1) for x in ";{}") + 1
+        z = t.find(";", at)
+        st = t[a:z if z > 0 else len(t)]
+        got = ids(re.findall(r'"([a-z0-9_/]+)"', st))
+        if got:
+            return got
+        here = self.method(t, at)
+        if here:
+            name, params, start, end = here
+            up = t[start:at]
+            # a key made a few lines above
+            for w in re.findall(r"\bsetId\((\w+)\)|\bITEM,\s*(\w+)\s*,", st):
+                w = w[0] or w[1]
+                k = re.findall(r"\b" + w + r"\s*=\s*([^;]+);", up) or re.findall(r"\b" + w + r"\s*=\s*([^;]+);", t)
+                for e in k[-1:]:
+                    got |= ids(re.findall(r'"([a-z0-9_/]+)"', e))
+                    for x in [] if got else re.findall(r"\bid\((\w+)\[", e):  # one of a list
+                        for y in re.findall(r"\b" + x + r"\s*=\s*(?:new String\[\]\s*)?\{([^}]*)\}", t):
+                            got |= ids(re.findall(r'"([a-z0-9_/]+)"', y))
+                    for x in [] if got else re.findall(r"\bid\(([^()]*(?:\(\))?[^()]*)\)", e):
+                        got |= ids(v for v, _, _ in self.value(f, t, x, at) or ())
+            if got:
+                return got
+            # a helper: whoever calls it says the id
+            if depth < 3 and params and any(re.search(r"\b" + n + r"\b", st) for _, n in params):
+                cls = f.rsplit("/", 1)[1][:-5]
+                for g in [f] + [g for g in sorted(self.src.java) if g != f and cls + "." + name + "(" in self.src.java[g]]:
+                    s = self.src.s(g)
+                    for c in re.finditer((r"(?<![\w.])" if g == f else r"\b" + cls + r"\.") + name + r"\s*\(", s):
+                        if start > c.start() > start - 400 and g == f and "{" in s[c.end():start] and not ";" in s[c.end():start]:
+                            continue  # where it is written
+                        stop = balanced(s, c.end() - 1)
+                        if re.match(r"\s*(?:throws [\w., ]+)?\{", s[stop:stop + 60]):
+                            continue
+                        w = ids(re.findall(r'"([a-z0-9_/]+)"', s[c.end():stop]))
+                        got |= w or self.registered(g, s, c.start(), by_path, depth + 1)
+                if got:
+                    return got
+            for x in re.findall(r"\b(?:id|item)\(\s*(\w+\.\w+(?:\(\))?|\w+)", st):
+                got |= ids(v for v, _, _ in self.value(f, t, x, at) or ())
+                k = re.fullmatch(r"\w+\.(\w+)\(\)", x)
+                for g in sorted(self.src.java) if k and not got else ():  # a prefix and each constant's own word
+                    m = re.search(r"\bString " + k.group(1) + r"\(\)\s*\{\s*return \"(\w+)\" \+ this\.\w+;", self.src.java[g]) if os.path.dirname(g) == os.path.dirname(f) else None
+                    got |= ids(m.group(1) + w for w in re.findall(r'\("([a-z0-9_]+)"', self.src.s(g))) if m else set()
+        m = re.search(r"\b([A-Z][A-Z0-9_]+)\s*=", st)
+        if not got and m:
+            got = ids([m.group(1).lower()])
+        if not got:  # a file that is about one item
+            only = len(re.findall(r"BuiltInRegistries\.ITEM\s*,", t)) == 1 and ids(re.findall(r'\bid\(\s*"([a-z0-9_/]+)"\s*\)', t))
+            got = only if only and len(only) == 1 else got
+        return got
 
     # ----- moves --------------------------------------------------------------------------------------------------------
     def move(self, key, src, bodies, needs="any", code=False, **more):
@@ -1705,9 +1888,13 @@ class Census:
         # getting up again, and the ragdoll's own
         f = next(x for x in src.by_name["GetUp"] if not standby(x))
         for n in re.findall(r"\bint\s+([^;]*=[^;]*);", src.s(f)):
-            for c in re.findall(r"\b([A-Z][A-Z_]+)\s*=\s*\d+", n):
-                if re.match(r"PLAIN|STAND|GUARD|LOW|MID|SPRINT|TENDRILS|OCTO|NANITE|ROUGH_NANITE|NO_LIFT", c):
+            row = [(c, int(v)) for c, v in re.findall(r"\b([A-Z][A-Z_]+)\s*=\s*(\d+)", n)]
+            choices = len(row) > 1 and [v for _, v in row] == list(range(len(row)))  # 0, 1, 2 ... in one line: ways to get up
+            for c, v in row:
+                if choices and not c.startswith("NO_"):
                     self.move("getup." + c, f, "person", code=True)
+                elif re.match(r"PLAIN|STAND|GUARD|LOW|MID|TENDRILS|OCTO|NANITE|ROUGH_NANITE|NO_LIFT", c):  # once counted as moves
+                    self.move("getup." + c, f, "person", code=True, not_a_move=True, unplayed="not a move: it says that no limbs lift the body" if choices else "not a move: a number of ticks in GetUp")
         for cls in ("KeelOver", "WallSlump", "RiseMoves", "Limp", "Flop", "Pinned", "Ragdoll"):
             fs = [x for x in src.by_name.get(cls, []) if not standby(x)]
             if fs:
@@ -1862,7 +2049,7 @@ class Census:
                     for c in cs:
                         need = self.style_of(c.lower()) if who == "player" else "any"
                         need = "gun" if q == "GunState.Pose" else "crossbow" if q == "Cyclebow.Move" else need
-                        self.move(f"act.{'.'.join(snake(x) for x in q.split('.'))}.{c}", f, who, need, code=True)
+                        self.move(f"act.{'.'.join(snake(x) for x in q.split('.'))}.{c}", f, who, need, code=True, unplayed=LABELS.get(q), not_a_move=q in LABELS)
                     self.enum_kids[cls] += len(cs)
                 elif who is None or q in no:
                     found.add(q)
@@ -2021,9 +2208,10 @@ class Census:
             if k not in cases:
                 cases[k] = reason
                 why[reason] += 1
-            used_b.add(b)
-            used_w.add(w)
-            used_h.add(h)
+            if not M[m].get("not_a_move"):
+                used_b.add(b)
+                used_w.add(w)
+                used_h.add(h)
             body_move.add((b, m))
             worn_move.add((w, m))
             worn_body.add((w, b))
@@ -2081,6 +2269,13 @@ class Census:
         for h in other + weapon_items:
             if h not in used_h:
                 add(pt.next(), "none", h, "state.walking", "every weapon")
+        # what is no weapon by kind but is fought with: carried, in use, and low when it is as long as a spear
+        held_at = {(k[2], k[3]) for k in cases}
+        for i, how in sorted(self.arms.items()):
+            h = part(i.replace(":", "."))
+            for n in ["state.walking"] * (how != "flung") + ["state.using_item"] * bool({"thrown", "thrust"} & set(how.split())) + ["state.swinging"] * ("struck" in how or how == "flung") + ["state.crouching"] * ("thrust" in how):
+                if (h, n) not in held_at:
+                    add(pt.next(), "none", h, n, "a thing fought with")
         # 3: the risky pairs
         low = [n for n in sorted(M) if lively(n) and SNEAK.search(n) and not isinstance(M[n]["bodies"], list) and M[n]["bodies"] in ("player", "person")]
         for g, d in G.items():
@@ -2199,10 +2394,10 @@ class Census:
         named = {k: v for k, v in pose.items() if k != "writes limbs, without Pose in its name"}
         art = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "art").rglob("*.animation.json")) if (ROOT / "art").exists() else []
         living = [b for b in B.values() if b["living"]]
-        drawn = [m for m in M.values() if not m.get("thing") and not m.get("effect")]
+        drawn = [m for m in M.values() if not m.get("thing") and not m.get("effect") and not m.get("not_a_move")]
         single = [m for m in drawn if not m.get("alias_of")]
         clips = [m for k, m in M.items() if k.startswith("clip.")]
-        ids = collections.Counter(next((k for k in ("alias_of", "unplayed") if M[c[3]].get(k)), "played") for c in self.cases)
+        ids = collections.Counter(next((k for k in ("alias_of", "not_a_move", "unplayed") if M[c[3]].get(k)), "played") for c in self.cases)
         kinds = lambda xs, k: dict(sorted(collections.Counter(str(x.get(k)) for x in xs).items()))
         also = self.alone.join(self)
         src_of = lambda m: m.split(".", 1)[0]
@@ -2214,11 +2409,11 @@ class Census:
             "MCA's people": sum(1 for k in B if k.startswith("mca.")), "mobs of other mods": sum(1 for b in B.values() if b.get("other_mod")),
             "bodies by model": kinds(B.values(), "model"), "living bodies by shape": kinds(living, "shape"), "living bodies by ground contact": kinds(living, "ground"),
             "worn looks": sum(1 for w in W.values() if not w.get("of")), "two looks at once": sum(1 for w in W.values() if w.get("of")), "worn looks by kind": kinds(W.values(), "kind"),
-            "held items": sum(d["count"] for d in G.values()), "held groups": len(G), "weapons among them": sum(d["count"] for d in G.values() if d["weapon"]),
+            "held items": sum(d["count"] for d in G.values()), "held groups": len(G), "weapons among them": sum(d["count"] for d in G.values() if d["weapon"]), "other things fought with": len(self.arms),
             "moves of bodies": len(single), "of these, clips nothing can play": sum(1 for m in single if m.get("unplayed")), "moves of bodies that can be played": sum(1 for m in single if not m.get("unplayed")),
             "second copies of a clip, not counted": len(drawn) - len(single), "clips of blocks, items and guns (not bodies)": sum(1 for m in M.values() if m.get("thing")), "clips of effects and thrown things (not bodies)": sum(1 for m in M.values() if m.get("effect")),
             "player clips": {"each once": sum(1 for m in clips if not m.get("alias_of")), "played, name written out": sum(1 for m in clips if m.get("played") == "written out"), "played, name built up": sum(1 for m in clips if m.get("played") == "built up"), "nothing can play": sum(1 for m in clips if m.get("unplayed"))},
-            "cases by their move": {"played": ids["played"], "a clip nothing can play": ids["unplayed"], "a second copy of a clip": ids["alias_of"]},
+            "cases by their move": {"played": ids["played"], "a clip nothing can play": ids["unplayed"], "a second copy of a clip": ids["alias_of"], "not a move after all": ids["not_a_move"]}, "read as moves, but numbers or labels": sum(1 for m in M.values() if m.get("not_a_move")),
             "moves by where they are written": dict(sorted(collections.Counter(src_of(k) for k, m in M.items() if id(m) in mine).items())),
             "moves written in code": sum(1 for m in single if m["code"]), "moves written in data": sum(1 for m in single if not m["code"]),
             "moves with no body found": sum(1 for m in single if not m["_b"]),
@@ -2249,10 +2444,12 @@ class Census:
                 "scope": "the four mods (Powers, Kingdoms, Kitchen, Tinkering) as they run together, vanilla's living bodies, MCA's people, and the mobs of the pack's other mods that our tags or mixins name; not ports/ or resource packs",
                 "can_happen": "a move only on the bodies it names; a worn look only on bodies that draw it (armour: a renderer with an armour layer); a held item only in hands that draw it and only for moves of its own pose, or of any",
                 "reduction": "keep every case dealt before that can still happen, so ids last; then, for what is still missing: deal every move once (not second copies, nor clips nothing can play), taking bodies, looks and weapons in turn; add each body, look, weapon and held group not yet met; then the risky pairs: long or two-handed weapons with sneaking, wide pieces with each family of arm-raising move and each such move with a wide piece, winged looks and winged bodies with what is done on the ground; then the townsfolk, Far Shore beasts and other mods' mobs walking, limping, falling and dying, every harness piece on both of MCA's builds, and two looks at once",
-                "moves": "alias_of: a second copy of the same clip; played: how the code comes by its name; unplayed: why nothing can play it (its old cases keep their ids); effect: no body to check",
+                "moves": "alias_of: a second copy of the same clip; played: how the code comes by its name; unplayed: why nothing can play it (its old cases keep their ids); not_a_move: a number or a label once read as a move, unplayed too; effect: no body to check",
                 "in": "the set-up it is drawn in: powers (the four mods together), vanilla_plus (Kitchen without Powers and Kingdoms), both, or none (a clip nothing plays with Powers); counts speak of the four mods together unless they say Vanilla+",
                 "vanilla_plus": "on a move: the move of the same name in Vanilla+, drawn by other code there, with cases of its own; same_clip: its clip is the same, number for number. On a body: what else draws it there",
                 "not_shipped_yet": "in this source, but not in the Kitchen that Vanilla+ last shipped",
+                "fought_with": "on a held group that is no weapon's: its items that are fought with all the same, and how (thrown, thrust, struck by its own code; flung: hurts when dropped hard, as any thing in the tag q_throw_hurts)",
+                "quick": "marks of the names the census was made from, for --quick",
                 "off_hand": "what the other hand must hold for it: a case names only the main hand's item",
                 "other_mods": "what the jars of other mods said, kept so that the census comes out the same where they are not installed; take an entry out to have it read again",
                 "moves_from": "index into move_files", "reduced_rows": "body,worn,held,move: indexes into reduced_parts",
@@ -2263,7 +2460,7 @@ class Census:
             "who": {**self.who, **also["who"]}, "pose_classes": {r: sorted(f for f, x in self.pose_role.items() if x == r) for r in sorted(pose)},
             "no_ground_contact": sorted(k for k, b in B.items() if b["living"] and b["ground"] in ("none", "not in source")),
             "reduced_parts": parts, "reduced": {r: " ".join(v) for r, v in sorted(by_reason.items())},
-            "unknown": self.unknown, "vanilla_plus": self.alone.pack, "vanilla": self.van.data, "other_mods": self.others.data,
+            "unknown": self.unknown, "quick": {k: " ".join(marks(v)) for k, v in sorted(facts(tree(), read_all).items())}, "vanilla_plus": self.alone.pack, "vanilla": self.van.data, "other_mods": self.others.data,
         }
         return "{\n" + ",\n".join(f"{json.dumps(k)}:" + self.dump(v) for k, v in data.items()) + "\n}\n"
 
@@ -2331,7 +2528,9 @@ class Alone(Census):
                 items = {ns: [i for i in v if f"{ns}:{i}" in tagged or re.search(r"knife|mace|trident", i)] for ns, v in items.items()}
             items = {ns: " ".join(v) for ns, v in items.items() if v}
             if items:
+                d = {k: v for k, v in d.items() if k != "fought_with"}
                 self.groups[g] = {**d, "items": items, "count": sum(len(v.split()) for v in items.values())}
+        self.find_arms()
 
     def player_clips(self):
         """Kitchen's own clips. Each says which weapon it is for, as the code that names it has it; only players play them."""
@@ -2409,7 +2608,10 @@ class Alone(Census):
                 say(c, {"any"})
         # a clip the code asks for that has no file: nothing new is drawn then, and the last clip stays
         have = set(names.values())
-        asked = set(re.findall(r'new Clip\("jaymoskitchen:(\w+)"', src.java[players["FieryCombatClient"]])) | {c for c, (ks, _) in can.items()}
+        written = set(re.findall(r'new Clip\("jaymoskitchen:(\w+)"', src.java[players["FieryCombatClient"]]))
+        for c in written & have - set(can):
+            say(c, {"any"})
+        asked = written | set(can)
         lost = sorted(c for c in asked if c not in have and not c.endswith("_"))
         if lost:
             self.dunno("move", "Vanilla+ asks for clips it has no file of: " + ", ".join(lost), "FieryAnimations then plays nothing new, and the clip before it stays on the body")
@@ -2557,10 +2759,10 @@ class Alone(Census):
         if self.pack.get("resource_packs"):
             main.dunno("drawing", "Vanilla+: " + ", ".join(self.pack["resource_packs"]), "resource packs its pack installs, which move vanilla's beasts and people by their own clips where they are switched on: what they draw is not in this repository")
         main.dunno("drawing", "Vanilla+ runs Minecraft " + self.pack.get("versions", {}).get("Minecraft", "of its own version"), "vanilla's bodies here are read from the main pack's Minecraft; a mob only the other version has would be missing") if self.pack else main.dunno("drawing", "Vanilla+", "its pack was not found on this machine: what it ships beside Kitchen is not known")
-        body = [m for m in N.values() if not m.get("thing") and not m.get("effect")]
+        body = [m for m in N.values() if not m.get("thing") and not m.get("effect") and not m.get("not_a_move")]
         clips = [m for k, m in N.items() if k.startswith("clip.")]
         tally = lambda xs: dict(sorted(collections.Counter(x["in"] for x in xs).items()))
-        single = [m for m in M.values() if not m.get("thing") and not m.get("effect") and not m.get("alias_of")]
+        single = [m for m in M.values() if not m.get("thing") and not m.get("effect") and not m.get("alias_of") and not m.get("not_a_move")]
         counts = {"bodies": len(self.bodies), "living bodies": sum(1 for b in self.bodies.values() if b["living"]), "bodies only there": len(extra), "worn looks": len(self.worn), "held items": sum(d["count"] for d in self.groups.values()),
             "weapons among them": sum(d["count"] for d in self.groups.values() if d["weapon"]), "moves of its own": len(body), "of these, can't happen": sum(1 for m in body if m.get("unplayed")), "moves of its own that can happen": sum(1 for m in body if not m.get("unplayed")),
             "moves of Kitchen's beasts, the same with Powers": sum(1 for k in self.same if not M[k].get("thing") and not M[k].get("effect")),
@@ -2568,7 +2770,7 @@ class Alone(Census):
             "player clips": {"all": len(clips), "played": sum(1 for m in clips if m.get("played")), "can't be played": sum(1 for m in clips if m.get("unplayed"))},
             "clips nothing plays with Powers, but Vanilla+ does": sum(1 for m in single if m.get("unplayed") and m.get("vanilla_plus")),
             "moves that can happen but are not in the Kitchen it last shipped": sum(1 for m in body if m.get("not_shipped_yet") and not m.get("unplayed")),
-            "combinations that can happen": self.full, "reduced set": len(cases)}
+            "combinations that can happen": self.full, "read as moves, but numbers or labels": sum(1 for m in N.values() if m.get("not_a_move")), "cases that can't be played": sum(1 for c in cases if moves[c[3]].get("unplayed")), "reduced set": len(cases)}
         setups = {"moves": tally([*single, *(m for m in body)]), "bodies": tally([*B.values(), *extra.values()]), "worn looks": tally(main.worn.values()), "held groups": tally(main.groups.values())}
         return {"bodies": extra, "moves": moves, "cases": cases, "who": {ALONE + k: v for k, v in self.who.items()}, "counts": counts, "by set-up": setups}
 
@@ -2583,11 +2785,140 @@ def case_ids(data):
             yield ("__".join(one), *one, reason)
 
 
+# ----- the quick look -------------------------------------------------------------------------------------------------------
+REFRESH = "python tools/flesh/census.py"
+
+
+def tree():
+    """Every file the census reads from, as its path in the repository."""
+    out = []
+
+    def walk(d, rel):
+        with os.scandir(d) as it:
+            for e in it:
+                if e.is_dir():
+                    walk(e.path, f"{rel}/{e.name}")
+                elif e.name.endswith((".java", ".json", ".bbmodel")):
+                    out.append(f"{rel}/{e.name}")
+    for at in MODS.values():
+        for side in ("main", "client"):
+            for top in ("java", "resources", "generated"):
+                rel = f"{at}src/{side}/{top}"
+                if (ROOT / rel).is_dir():
+                    walk(str(ROOT / rel), rel)
+    return sorted(out)
+
+
+def facts(files, read):
+    """What the census is made from, by name and cheaply: {kind: names}. `read` gives files' bytes, in the order asked."""
+    out = collections.defaultdict(set)
+    texts, lists = [], []
+    for f in files:
+        if f.endswith(".java"):
+            texts.append(f)
+            if re.search(r"/client/.*Pose\w*\.java$", f):
+                out["pose class"].add(f)
+        elif re.search(r"\.animation(\.\w+)?\.json$|/player_animations/|/fight/clips/|/animations/", f) and f.endswith(".json"):
+            out["animation file"].add(f)
+            if "/geckolib/animations/" in f:
+                lists.append(f)
+        elif m := re.search(r"/assets/(\w+)/(items|equipment)/(.+)\.json$", f):
+            out["item" if m.group(2) == "items" else "worn look"].add(f"{m.group(1)}:{m.group(3)}")
+        elif re.search(r"/bbmodels/|/symbiote_models/|\.bbmodel$", f):
+            out["Blockbench model"].add(f)
+        elif re.search(r"/tags/entity_type/|/tags/item/(baubles/.*|swords|axes|spears|pickaxes|shovels|hoes|\w+_armor|q_throw_hurts)\.json$|/weapon_lengths\.json$", f):
+            lists.append(f)
+    for f, b in zip(lists, read(lists)):
+        if "/geckolib/" in f:
+            try:
+                clips = json.loads(b).get("animations") or {}
+            except ValueError:
+                clips = ["does not parse"]
+            out["clip"] |= {f"{f.rsplit('/', 1)[1].split('.')[0]}: {c}" for c in clips}
+        elif re.search(rb"#?[\w]+:", b):
+            out["tag or list of lengths"].add(f + " " + hashlib.sha1(b"".join(b.split())).hexdigest()[:8])
+    movers = {q.split(".")[0] for q, who in MOVE_ENUMS.items() if who} | {"Emotes", "Expressions", "GetUp", "Style", "WeaponKind"}
+    for f, b in zip(texts, read(texts)):
+        name = f.rsplit("/", 1)[1][:-5]
+        if b"EntityType" in b and b".Builder" in b:
+            s = strip(b.decode("utf-8", "replace"))
+            n = len(re.findall(r"EntityType\s*\.\s*Builder\s*\.", s))
+            if n:
+                ids = re.findall(r'(?<!TagKey\.create\(Registries\.)\bENTITY_TYPE\s*,\s*[\w.]+\(\s*"([a-z0-9_]+)"', s) + re.findall(r'\w+\(\s*"([a-z0-9_]+)"\s*,\s*(?:\(\)\s*->\s*)?EntityType\.Builder', s)
+                out["entity type"] |= {f"{i} ({name})" for i in ids} or {f"{n} made in {name}"}
+        if b"Renderers.register(" in b or b"RendererRegistry.register(" in b:
+            s = strip(b.decode("utf-8", "replace"))
+            out["renderer"] |= {f"{a.strip().rsplit('.', 1)[-1]} drawn by {r}" for a, r in re.findall(r"Render\w*(?:Registry)?\.register\(\s*([^,]{1,120}),[^;]*?\b(\w+)(?:<>)?(?:::new|\()", s)}
+        if name in movers:
+            s = strip(b.decode("utf-8", "replace"))
+            if name == "GetUp":
+                out["move in code"] |= {f"{name}.{c}" for c in re.findall(r"\b([A-Z][A-Z_]+)\s*=\s*\d+\s*[,;]", s)}
+            if g := re.search(r"\bNAMES\s*=\s*\{([^}]*)\}", s):
+                out["move in code"] |= {f"{name}.{c}" for c in re.findall(r'"(\w+)"', g.group(1))}
+            out["move in code"] |= {f"{name}.{n}.{c}" for n, cs, _ in enums(s) for c, _ in cs}
+        if b"ItemUseAnimation" in b or b"spawnProjectileFromRotation" in b or b"hurtEnemy" in b:
+            s = b.decode("utf-8", "replace")
+            if re.search(r"\bextends \w*Item\b", s):
+                how = [w for w, r in (("thrown", r"spawnProjectileFromRotation|shootFromRotation"), ("thrust", r"ItemUseAnimation\.(?:TRIDENT|SPEAR)"), ("struck", r"\b(?:hurtEnemy|postHurtEnemy)\s*\(")) if re.search(r, s)]
+                out["item class fought with"] |= {f"{name}: {w}" for w in how}
+    return out
+
+
+def marks(names):
+    """Names as short marks: census.json keeps these, so that the next quick look can tell what is new."""
+    return sorted({hashlib.sha1(n.encode()).hexdigest()[:6] for n in names})
+
+
+def read_all(files):
+    def one(f):
+        with open(ROOT / f, "rb", buffering=0) as h:
+            return h.read()
+    with ThreadPoolExecutor(48) as pool:
+        return list(pool.map(one, files, chunksize=50))
+
+
+def quick(data, now):
+    """[(kind, [new names], [names gone], how many more are gone)] between census.json and the source's facts."""
+    kept, known = data.get("quick", {}), set(data.get("move_files", ())) | {f for v in data.get("files", {}).values() for f in v}
+    known |= {f"{ns}:{i}" for g in data.get("held", {}).values() for ns, v in g["items"].items() for i in v.split()}
+    out = []
+    for kind in sorted(set(kept) | set(now)):
+        old = kept.get(kind, "").split()
+        names = {marks([n])[0]: n for n in now.get(kind, ())}
+        new, gone = sorted(names[m] for m in set(names) - set(old)), set(old) - set(names)
+        told = {marks([n])[0]: n for n in known} if gone else {}
+        if new or gone:
+            out.append((kind, new, sorted(told[m] for m in gone if m in told), sum(1 for m in gone if m not in told)))
+    return out
+
+
+def quick_main():
+    if not OUT.exists():
+        print(f"census.json is missing. Make it, and commit it:\n    {REFRESH}")
+        return 1
+    found = quick(json.loads(OUT.read_text(encoding="utf-8")), facts(tree(), read_all))
+    if not found:
+        print("census.json names everything the source has (a look at names only; --check compares every detail)")
+        return 0
+    print("census.json is out of date against the source.")
+    for kind, new, gone, more in found:
+        for what, names in (("not in the census", new), ("gone from the source", gone)):
+            if names:
+                print(f"  {kind}, {what}: {len(names)}")
+                print("".join(f"    {n}\n" for n in names[:20]) + (f"    ... and {len(names) - 20} more\n" if len(names) > 20 else ""), end="")
+        if more:
+            print(f"  {kind}, gone from the source or changed: {more}")
+    print(f"Refresh it with this command, then commit tools/flesh/census.json:\n    {REFRESH}")
+    return 1
+
+
 def main():
+    if "--quick" in sys.argv:
+        return quick_main()
     text = Census().run()
     if "--check" in sys.argv:
         same = OUT.exists() and OUT.read_text(encoding="utf-8") == text
-        print("census.json is up to date" if same else "census.json is out of date: run python tools/flesh/census.py")
+        print("census.json is up to date" if same else "census.json is out of date: run " + REFRESH)
         return 0 if same else 1
     OUT.write_text(text, encoding="utf-8", newline="\n")
     print(json.dumps(json.loads(text)["counts"], indent=1))

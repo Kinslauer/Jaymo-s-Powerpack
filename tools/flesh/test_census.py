@@ -190,7 +190,7 @@ class Whole(unittest.TestCase):
         self.assertEqual(len(mine), d["counts"]["reduced set of Vanilla+"])
         self.assertEqual({k for k, x in there.items() if x["in"] == "vanilla_plus" and x["bodies"] and not x.get("thing") and not x.get("effect")} - {c[4] for c in mine}, set())
         items = {census.part(f"{ns}.{i}") for g in d["held"].values() for ns in ("minecraft", "jaymoskitchen") for i in g["items"].get(ns, "").split()}
-        bad = [c[0] for c in mine if not re.match(r"minecraft\.|jaymoskitchen\.|player\.(wide|slim)$", c[1]) or c[3] != "none" and c[3] not in items or c[2] != "none" and d["worn"][c[2]]["in"] != "both" or there[c[4]].get("unplayed")]
+        bad = [c[0] for c in mine if not re.match(r"minecraft\.|jaymoskitchen\.|player\.(wide|slim)$", c[1]) or c[3] != "none" and c[3] not in items or c[2] != "none" and d["worn"][c[2]]["in"] != "both" or there[c[4]].get("unplayed") and not there[c[4]].get("not_a_move")]
         self.assertEqual(bad, [])
         self.assertEqual([c[0] for c in self.cases if not c[4].startswith(alone) and d["bodies"][c[1]]["in"] == "vanilla_plus"], [])
         self.assertEqual([k for k, b in d["bodies"].items() if b["in"] in ("both", "vanilla_plus") and not re.match(r"minecraft\.|jaymoskitchen\.|player\.(wide|slim)$", k)], [])
@@ -225,6 +225,47 @@ class Whole(unittest.TestCase):
         ids = {x[0]: x for x in census.case_ids(json.loads(c.run()))}
         self.assertEqual({x[0] for x in self.cases} - gone - set(ids), set())
         self.assertTrue(any(x[1] == "jaymoskingdoms.troll" for x in ids.values()) and any(x[2] == "back.backpack" for x in ids.values()))
+
+    def test_things_fought_with(self):
+        """What is no weapon by kind but is thrown, thrust or struck with has its own cases, in use."""
+        arms = {i: how for g in self.data["held"].values() for i, how in g.get("fought_with", {}).items()}
+        for i, how in {"jaymoskingdoms:harpoon": "thrown thrust", "minecraft:trident": "thrown thrust", "minecraft:snowball": "thrown", "jaymospowers:twin_batons": "struck", "jaymospowers:stone_rock": "flung"}.items():
+            self.assertEqual(arms.get(i), how, i)
+        self.assertEqual({i for i in arms if "_block" in i or i == "minecraft:apple"}, set())
+        done = {(c[3], c[4]) for c in self.cases}
+        want = {"thrown": "state.using_item", "thrust": "state.using_item", "struck": "state.swinging", "flung": "state.swinging"}
+        self.assertEqual([(i, w) for i, how in arms.items() for w in how.split() if (census.part(i.replace(":", ".")), want[w]) not in done], [])
+        # by plainer means: every item class that is drawn back like a trident has its item in a case
+        for f, t in JAVA.items():
+            if re.search(r"ItemUseAnimation\.(TRIDENT|SPEAR)", t) and (m := re.search(r"class (\w+) extends Item\b", t)) and "/pw/" not in f and "item(\"" in t:
+                self.assertTrue(any(i.split(":")[1] in t for i in arms), f)
+
+    def test_numbers_are_no_moves(self):
+        """A count of ticks or a label is not a move: marked, unplayed, and nothing is checked by such a case alone."""
+        d = self.data
+        m = {k.removeprefix(census.ALONE): x for k, x in d["moves"].items()}
+        text = next(t for f, t in JAVA.items() if f.endswith("/GetUp.java"))
+        ticks = {"getup." + c.lower() for c in re.findall(r"\b([A-Z_]+(?:_TICKS|_LANDS|_WAIT))\s*=", text)}
+        self.assertGreater(len(ticks & set(m)), 7)
+        self.assertEqual([k for k in ticks & set(m) if not m[k].get("not_a_move")], [])
+        self.assertEqual([k for k, x in d["moves"].items() if x.get("not_a_move") and (not x.get("unplayed") or x["in"] != "none")], [])
+        self.assertEqual([k for k in ("plain", "stand", "guard", "low", "mid", "spring") if m["getup." + k].get("unplayed")], [])
+        real = [c for c in self.cases if not d["moves"][c[4]].get("not_a_move")]
+        for i in (1, 2, 3):
+            self.assertEqual({c[i] for c in self.cases} - {c[i] for c in real}, set())
+
+    def test_quick_look(self):
+        """The quick look finds nothing now, and names what is new or gone."""
+        files = census.tree()
+        now = census.facts(files, census.read_all)
+        self.assertEqual(census.quick(self.data, now), [])
+        gone = next(f for f in files if f.endswith("/items/harpoon.json"))
+        clip = next(f for f in files if "/player_animations/" in f)
+        mob = "kingdoms/src/main/java/com/jaymoskingdoms/Newcomer.java"
+        new = {mob: b'class Newcomer { static final Object T = make("newcomer", EntityType.Builder.of(Newcomer::new, MobCategory.MONSTER)); }', "src/main/resources/assets/jaymospowers/items/new_sword.json": b"{}"}
+        real = lambda fs: [new[f] if f in new else b for f, b in zip(fs, census.read_all([f if f not in new else clip for f in fs]))]
+        found = {k: (a, b) for k, a, b, _ in census.quick(self.data, census.facts(sorted({*files, *new} - {gone, clip}), real))}
+        self.assertEqual(found, {"animation file": ([], [clip]), "entity type": (["newcomer (Newcomer)"], []), "item": (["jaymospowers:new_sword"], ["jaymoskingdoms:harpoon"])})
 
     def test_size(self):
         self.assertLess(len(self.text.encode("utf-8")), 3_000_000)
