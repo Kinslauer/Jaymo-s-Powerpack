@@ -297,6 +297,7 @@ public final class ShieldMoves {
 
 		private void strike(ThrownGear gear, ServerLevel level, ServerPlayer owner, LivingEntity hit) {
 			hit.hurtServer(level, level.damageSources().playerAttack(owner), this.damage);
+			com.jaymospowers.fight.StandDown.shieldBlow(owner, hit);
 			DarktideStatus.stun(hit, THROW_STUN);
 			this.shield.hurtWithoutBreaking(1, owner);
 			this.struck.add(hit.getUUID());
@@ -364,6 +365,7 @@ public final class ShieldMoves {
 			}
 			flat = flat.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, player.getYRot()) : flat.normalize();
 			e.hurtServer(level, level.damageSources().playerAttack(player), SLAM_DAMAGE + extra);
+			com.jaymospowers.fight.StandDown.shieldBlow(player, e);
 			DarktideStatus.stun(e, SLAM_STUN);
 			e.setDeltaMovement(flat.x * SLAM_OUT, SLAM_UP, flat.z * SLAM_OUT);
 			e.syncVelocity = true;
@@ -389,6 +391,7 @@ public final class ShieldMoves {
 			boolean human = e instanceof ServerPlayer;
 			if (!human) {
 				e.hurtServer(level, level.damageSources().playerAttack(player), RISE_DAMAGE);
+				com.jaymospowers.fight.StandDown.shieldBlow(player, e);
 				DarktideStatus.stun(e, RISE_STUN);
 			}
 			e.setDeltaMovement(e.getDeltaMovement().x, human ? RISE_PLAYER_UP : RISE_FOE_UP, e.getDeltaMovement().z);
@@ -462,6 +465,7 @@ public final class ShieldMoves {
 			}
 			state.charged.add(e.getUUID());
 			e.hurtServer(level, level.damageSources().playerAttack(player), CHARGE_DAMAGE);
+			com.jaymospowers.fight.StandDown.shieldBlow(player, e);
 			DarktideStatus.stun(e, CHARGE_STUN);
 			e.setDeltaMovement(look.x * CHARGE_SHOVE, CHARGE_LIFT, look.z * CHARGE_SHOVE);
 			e.syncVelocity = true;

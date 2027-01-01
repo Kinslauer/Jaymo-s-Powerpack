@@ -1084,7 +1084,7 @@ public final class PowersCompat {
 		var lookup = java.lang.invoke.MethodHandles.publicLookup();
 		Class<?> player = net.minecraft.world.entity.player.Player.class;
 		try {
-			Class<?> c = Class.forName("com.jaymospowers.combat.StandDown");
+			Class<?> c = Class.forName("com.jaymospowers.fight.StandDown");
 			standDownSince = lookup.findStatic(c, "since", java.lang.invoke.MethodType.methodType(long.class, player));
 			standDownHolstered = lookup.findStatic(c, "holstered", java.lang.invoke.MethodType.methodType(boolean.class, player));
 			standDownMayCalm = lookup.findStatic(c, "mayCalm", java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class, player));
@@ -2088,7 +2088,7 @@ public final class PowersCompat {
 	private static java.lang.invoke.@Nullable MethodHandle guardKeyHeld;
 
 	/**
-	 * Whether {@code player} holds Jaymo's Powers' guard key (F; {@code combat.GuardKey.held}, both sides). The spirit guard
+	 * Whether {@code player} holds Jaymo's Powers' guard key (F; {@code fight.GuardKey.held}, on the server). The spirit guard
 	 * rides on it (spirit-stands pick b6). False without Powers: it has no guard key.
 	 */
 	public static boolean guardKeyHeld(net.minecraft.world.entity.player.Player player) {
@@ -2096,7 +2096,7 @@ public final class PowersCompat {
 			lookedForGuardKey = true;
 			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
 				try {
-					guardKeyHeld = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.combat.GuardKey"), "held",
+					guardKeyHeld = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.fight.GuardKey"), "held",
 						java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.world.entity.player.Player.class));
 				} catch (ReflectiveOperationException | LinkageError e) {
 					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' guard key", e);
@@ -6773,8 +6773,8 @@ public final class PowersCompat {
 			return;
 		}
 		try {
-			Class<?> parry = Class.forName("com.jaymospowers.combat.Guard$Parry");
-			Object event = Class.forName("com.jaymospowers.combat.Guard").getField("PARRIED").get(null);
+			Class<?> parry = Class.forName("com.jaymospowers.fight.Guard$Parry");
+			Object event = Class.forName("com.jaymospowers.fight.Guard").getField("PARRIED").get(null);
 			Object proxy = java.lang.reflect.Proxy.newProxyInstance(parry.getClassLoader(), new Class<?>[] {parry}, (self, method, args) -> {
 				if ("parried".equals(method.getName()) && args != null && args.length >= 2) {
 					listener.heard((net.minecraft.server.level.ServerPlayer)args[0], (LivingEntity)args[1],
@@ -9631,8 +9631,16 @@ public final class PowersCompat {
 		try {
 			concentrate = lookup.findStatic(Class.forName("com.jaymospowers.stamina.Feathers"), "concentrate",
 				java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.server.level.ServerPlayer.class));
-			reflexBlock = lookup.findStatic(Class.forName("com.jaymospowers.combat.ReflexBlock"), "show",
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no stamina to hold a ward with (older Powers?)", e);
+		}
+		try {
+			reflexBlock = lookup.findStatic(Class.forName("com.jaymospowers.fight.ReflexBlock"), "show",
 				java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class, boolean.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no caught blow to show (older Powers?)", e);
+		}
+		try {
 			clashLanding = lookup.findStatic(Class.forName("com.jaymospowers.combat.Fighting"), "landingOn",
 				java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class));
 		} catch (ReflectiveOperationException | LinkageError e) {
@@ -9901,12 +9909,12 @@ public final class PowersCompat {
 		}
 	}
 
-	/** Powers' {@code Armed.threatening(LivingEntity)}. */
+	/** Powers' {@code FightMode.threatening(LivingEntity)}. */
 	private static java.lang.invoke.@Nullable MethodHandle threatening;
 	private static boolean lookedForThreat;
 
 	/**
-	 * Whether {@code body} stands in Jaymo's Powers' drawn, crouched sword stance (a weapon in the hand, sneaking), which
+	 * Whether {@code body} stands in Jaymo's Powers' drawn, crouched stance (a weapon in the hand, sneaking), which
 	 * villagers and guards read as a threat ({@link Menace}). Without Powers the pose doesn't exist, so false.
 	 */
 	public static boolean threatening(LivingEntity body) {
@@ -9914,7 +9922,7 @@ public final class PowersCompat {
 			lookedForThreat = true;
 			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
 				try {
-					threatening = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.combat.Armed"),
+					threatening = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.fight.FightMode"),
 						"threatening", java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class));
 				} catch (ReflectiveOperationException | LinkageError e) {
 					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' armed stance (older Powers?)", e);
