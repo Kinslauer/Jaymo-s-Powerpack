@@ -94,5 +94,7 @@ public final class ModelPoses {
 		// last, and only when none of the above has the arms: the Fang Gauntlets' guard
 		com.jaymospowers.client.armory.FangGauntletsClient.applyModel(model, state);
 		com.jaymospowers.client.wounds.HangingLimbPose.applyModel(model, state);
+		// the symbiote's big body: its hands and feet follow whatever its arms and legs were left doing
+		WebSuitGrowth.settle(model, state);
 	}
 }

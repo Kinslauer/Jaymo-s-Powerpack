@@ -148,6 +148,7 @@ public final class WebHostBody {
 		}
 		collector.order(1).submitModel(hulk, body, poseStack, RenderTypes.entityCutout(WebStrainLook.texture(WebHulk.TEXTURE, body)), lightCoords, overlay,
 			body.outlineColor);
+		WebSymbioteLayer.submitVeins(poseStack, collector, body, hulk);
 		// the head goes on the big body's neck: pose it now (it's posed again when it's drawn)
 		hulk.setupAnim(body);
 		WebSuitGrowth.applyModel(hulk, body);
