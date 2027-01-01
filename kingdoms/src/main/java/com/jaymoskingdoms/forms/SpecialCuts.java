@@ -185,11 +185,6 @@ final class SpecialCuts {
 			if (!PowersCompat.tellGlint(level, at, true)) {
 				level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 8, 0.2, 0.2, 0.2, 0.05);
 			}
-			for (LivingEntity foe : inArc(level, player, Forms.reach(WHEEL_REACH, 1) + 2.0, WHEEL_ARC, flatLook(player))) {
-				if (foe instanceof Player) {
-					PowersCompat.tellIncoming(player, foe, form.windUp(), true);
-				}
-			}
 			whoosh(level, player, 2, 0.8F, 0.8F);
 		} else if (form == HURLED_BLADE) {
 			PowersCompat.cutPose(player, PowersCompat.CUT_HURL, form.windUp() + HURL_SNAP_TICKS, 0);

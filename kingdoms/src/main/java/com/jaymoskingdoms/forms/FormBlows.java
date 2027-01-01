@@ -17,7 +17,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.BlocksAttacks;
 import net.minecraft.world.phys.Vec3;
@@ -45,9 +44,6 @@ final class FormBlows {
 		/** It was parried. */
 		PARRIED
 	}
-
-	/** How far in front a player is told of a blunt or axe form winding up at them (blocks), and how straight ahead (cosine). */
-	static final double TELL_RANGE = 5.0, TELL_FACING = 0.4;
 
 	/** The blow being struck now: by whom, on whom, and what happened to it. */
 	private static @Nullable ServerPlayer striker;
@@ -83,8 +79,7 @@ final class FormBlows {
 	}
 
 	/**
-	 * A blunt or axe form's wind-up has begun: the glint at the weapon and, for each player in front, Powers' cue of a blow
-	 * coming in {@code form.windUp()} ticks. A masterstroke (on a fallen foe, who can't answer) shows nothing.
+	 * A blunt or axe form's wind-up has begun: the glint at the weapon. A masterstroke (on a fallen foe, who can't answer) shows nothing.
 	 */
 	static void windingUp(ServerLevel level, ServerPlayer player, Form form) {
 		if (form.kind() == Kind.MASTERSTROKE) {
@@ -93,14 +88,6 @@ final class FormBlows {
 		Vec3 at = player.getEyePosition().add(player.getLookAngle().scale(0.8)).add(0.0, 0.4, 0.0);
 		if (!PowersCompat.tellGlint(level, at, false, form.windUp())) {
 			level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 6, 0.15, 0.15, 0.15, 0.05);
-		}
-		Vec3 look = player.getLookAngle();
-		for (Player other : level.getEntitiesOfClass(Player.class, player.getBoundingBox().inflate(TELL_RANGE), e -> e != player && e.isAlive())) {
-			Vec3 to = other.getBoundingBox().getCenter().subtract(player.getEyePosition());
-			double d = to.length();
-			if (d > 1.0E-3 && d <= TELL_RANGE && to.scale(1.0 / d).dot(look) > TELL_FACING) {
-				PowersCompat.tellIncoming(player, other, form.windUp(), false);
-			}
 		}
 	}
 
