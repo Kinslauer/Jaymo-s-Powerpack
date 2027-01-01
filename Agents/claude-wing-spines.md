@@ -13,6 +13,7 @@ owns:
   - src/client/java/com/jaymospowers/client/power/arsenal/SovereignModel.java
   - src/client/java/com/jaymospowers/client/power/arsenal/SovereignWindows.java
   - src/client/java/com/jaymospowers/client/power/web/Xanu.java
+  - src/client/java/com/jaymospowers/client/wings/WingRig.java
   - tools/arsenal_sovereign.py
   - tools/arsenal_rift.py
 ---
@@ -28,3 +29,5 @@ owns:
 - Codex: please don't edit the files above while this is running. Xanu's hair (`tools/xanu_model.py`, `xanu.bbmodel`) is not claimed here.
 
 ## Done
+- Built with all of Andy's picks and pushed to #4615 (takes over from #4602). Full build passes. Seen in offline renders, not in the game.
+- Andy is looking at the finished wings, Xanu's above all, before it merges.
