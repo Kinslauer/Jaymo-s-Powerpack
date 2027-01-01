@@ -3,7 +3,6 @@ package com.jaymospowers.power.web;
 import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
-import com.geckolib.animation.AnimationController;
 import com.geckolib.util.GeckoLibUtil;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.power.web.reef.ReefHunger;
@@ -35,15 +34,14 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The great drake (Andy's pick, 2026-12-29): one of the Reef's drakes grown to fifty blocks long, and there's only ever one. It goes
+ * The great drake (Andy's pick, 2026-12-29): one of the Reef's drakes grown to forty-five blocks
+ * from wing to wing ({@link DrakeBody}), and there's only ever one. It goes
  * round far off and high up, and leaves you be, until you put out too much light: enough lamps laid on the ground near you
  * ({@code ReefHunger#glare}), for long enough, and it comes. It roars, turns, and sweeps down over you, breaking every lamp it passes
  * ({@link #COME}), and goes back out when it's dark again. It comes for whoever hurts it too. The King rides it in his fight.
  */
 public class GreatDrake extends Monster implements GeoEntity {
 	// ---- tuning ----
-	/** How many times a drake's size it is drawn. */
-	public static final float SCALE = 8.0F;
 	private static final double HEALTH = 700.0, ARMOR = 8.0;
 	/** Going round: how far off, how high over the ground, how fast (blocks a tick). */
 	private static final double ORBIT = 96.0, HIGH = 58.0, SPEED = 0.95;
@@ -58,9 +56,12 @@ public class GreatDrake extends Monster implements GeoEntity {
 	private static final int LAMP = 8;
 	private static final int LAMPS_NEAR = 8;
 	/** Answering somebody: how fast it comes, how near it takes them up, how fast it flies them and with sprint held, how high it keeps off the ground. */
-	private static final double COMES_AT = 1.5, TAKES_UP = 9.0, FLIES = 1.1, FLIES_FAST = 1.9, CLEARS = 3.0;
+	private static final double COMES_AT = 1.5, TAKES_UP = 9.0, FLIES = 1.1, FLIES_FAST = 1.9, CLEARS = 3.0 + DrakeBody.GREAT_HANGS;
 	/** Going, it's gone in this long; with nobody on it anywhere but the Reef, it hangs about this long (ticks). */
 	private static final int LEAVES = 110, LINGERS = 2400;
+
+	/** Going down faster than this it draws its wings back; slower along than this, it keeps them beating (blocks a tick). */
+	private static final double SINKS = -0.3, HANGS = 0.3;
 
 	public static final int FAR = 0, ROAR = 1, COME = 2, CLIMB = 3, RIDDEN = 4;
 
@@ -136,6 +137,13 @@ public class GreatDrake extends Monster implements GeoEntity {
 			ReefKing.mountHurt(this, Math.max(0.0F, had - this.getHealth()));
 		}
 		return hurt;
+	}
+
+	/** Killed in the air, it drops. */
+	@Override
+	public void die(DamageSource source) {
+		super.die(source);
+		this.setNoGravity(false);
 	}
 
 	/** (The King, on its back.) Where to fly, and how fast; it does nothing by itself while it's told. */
@@ -261,7 +269,7 @@ public class GreatDrake extends Monster implements GeoEntity {
 		}
 		this.steer(goal, keys.forward() ? keys.sprint() ? FLIES_FAST : FLIES : 0.1);
 		lead.resetFallDistance();
-		if (this.tickCount % 24 == 0) {
+		if (this.tickCount % DrakeBody.GREAT_BEAT == 0) {
 			this.struck.clear();
 			level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.PLAYERS, 2.0F, 0.6F);
 		}
@@ -452,18 +460,20 @@ public class GreatDrake extends Monster implements GeoEntity {
 
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-		controllers.add(new AnimationController<GreatDrake>("move", 10, test -> {
-			GreatDrake drake = test.animatable();
+		DrakeBody.<GreatDrake>register(controllers, 10, DrakeBody.GREAT_BEAT, drake -> {
 			if (drake.isDeadOrDying()) {
-				return test.setAndContinue(ReefDrake.DEATH);
+				return DrakeBody.DEATH;
 			}
-			return test.setAndContinue(switch (drake.state()) {
-				case ROAR -> ReefDrake.HOVER;
-				case COME -> ReefDrake.GLIDE;
-				case CLIMB -> ReefDrake.FLY;
-				default -> drake.getDeltaMovement().y < 0.03 ? ReefDrake.GLIDE : ReefDrake.FLY;
-			});
-		}));
+			Vec3 v = drake.getDeltaMovement();
+			return switch (drake.state()) {
+				case ROAR -> DrakeBody.HOVER;
+				// (down onto them with its wings drawn back, then out flat over them)
+				case COME -> v.y < SINKS ? DrakeBody.SINKS : DrakeBody.GLIDE;
+				case CLIMB -> DrakeBody.FLY;
+				// (it can't hang on still wings)
+				default -> v.y >= 0.03 || v.horizontalDistance() < HANGS ? DrakeBody.FLY : v.y < SINKS ? DrakeBody.SINKS : DrakeBody.GLIDE;
+			};
+		}, drake -> drake.state() == ROAR ? ROARS : 0);
 	}
 
 	@Override

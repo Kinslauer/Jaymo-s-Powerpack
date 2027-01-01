@@ -30,6 +30,8 @@ the rebreather's and the dragon scale's pictures (`textures/item/reef/rebreather
 Klyntar land's density (its gradient and noise mix, in `worldgen/noise_settings/black_reef.json`). Followed, not copied:
 the ribcage and spire features (rewritten as our own `ReefWorld.Bones`) and the god-king (our own Reef King fight on a
 black-symbiote host; the mod's Marvel-likeness boss model is not used).
+The symbiote dragon is worn by the pale drake, and by the Reef's other drakes only where Jaymo's Kingdoms isn't loaded: with it they
+wear Raevyx, by Leon Saint (Saint's Dragons, used with his permission, credited in Kingdoms' `textures/entity/saints/CREDITS.txt`).
 Followed for the drop-pod strike teams (Black Panther track r7): the strike's design (a pod lands and troopers, drones
 and grenades come out). No code or art of it is copied: the pod is our space pod, the troopers and androids our future's,
 and the drones are drawn as our Rig's.
