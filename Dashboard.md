@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2027-01-01 04:51). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-31 23:58). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -84,7 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4547 Solmeri grab takes what the crosshair is on, keeps people in the arms, and tears stone (Powers, 2026-12-31)
 - [ ] #4546 UI overhaul step 2: one message line, place names, quiet in a fight (Powers, Kitchen, 2026-12-31)
 - [ ] #4545 Fists that don't block your own view, and weapons that lie in the hands (Powers, 2026-12-31)
-- …and 1616 older ones.
+- …and 1719 older ones.
 
 ## Health
 
