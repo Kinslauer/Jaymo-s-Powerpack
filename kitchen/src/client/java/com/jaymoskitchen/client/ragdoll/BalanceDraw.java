@@ -133,6 +133,7 @@ public final class BalanceDraw {
 
 	/** Once a body's render state is filled in: its balance this frame, if it's catching it. */
 	public static void extract(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
+		BeastDraw.extract(entity, state, partialTicks);
 		BalanceClient.Track track = BalanceClient.get(entity);
 		Minecraft minecraft = Minecraft.getInstance();
 		if (entity == minecraft.getCameraEntity() && minecraft.options.getCameraType().isFirstPerson()) {
@@ -154,11 +155,15 @@ public final class BalanceDraw {
 
 	/** Whether {@code state}'s body is catching its balance: Entity Model Features is paused for it, as for our other poses. */
 	public static boolean on(EntityRenderState state) {
-		return state.getData(KEY) != null;
+		return state.getData(KEY) != null || BeastDraw.on(state);
 	}
 
 	/** After a renderer has turned the body to face its way (the stack at its feet, facing -z, y up): the trunk's lean. */
 	public static void rotate(Model<?> model, LivingEntityRenderState state, PoseStack poseStack) {
+		if (BeastDraw.on(state)) {
+			BeastDraw.rotate(model, state, poseStack, posedOtherwise(state));
+			return;
+		}
 		Frame frame = state.getData(KEY);
 		if (frame == null) {
 			return;
@@ -213,6 +218,7 @@ public final class BalanceDraw {
 	 * leans. A model that took its pose over from another already posed (MCA's clothes and armour) is left as it is.
 	 */
 	public static void apply(Model<?> model, Object renderState) {
+		BeastDraw.apply(model, renderState);
 		Frame frame = frame(renderState);
 		int struck = frame == null ? 0 : frame.struck;
 		if (frame != null) {
@@ -290,6 +296,7 @@ public final class BalanceDraw {
 
 	/** Right before the model is drawn, ahead of every other pose's bends (the first to fold a limb has it): the knees and elbows. */
 	public static void fold(Model<?> model, Object renderState) {
+		BeastDraw.fold(model, renderState);
 		Frame frame = frame(renderState);
 		if (frame == null) {
 			return;

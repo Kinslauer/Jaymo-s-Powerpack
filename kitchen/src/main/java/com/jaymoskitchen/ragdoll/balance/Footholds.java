@@ -18,6 +18,12 @@ final class Footholds {
 		size = build.size();
 	}
 
+	/** For a foot {@code half} half across, on a body that steps as far as a person {@code size} times a player's does. */
+	Footholds(double half, double size) {
+		this.half = half;
+		this.size = size;
+	}
+
 	void fetch(Ground ground, double cx, double cy, double cz) {
 		solids.clear();
 		double r = 1.9 * size, down = 2.4 * size, up = 2.2 * size;

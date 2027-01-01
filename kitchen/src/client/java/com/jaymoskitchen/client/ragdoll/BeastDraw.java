@@ -1,0 +1,264 @@
+package com.jaymoskitchen.client.ragdoll;
+
+import com.jaymoskitchen.client.MotionPrefs;
+import com.jaymoskitchen.freerun.KitchenFreerun;
+import com.jaymoskitchen.ragdoll.balance.BeastPose;
+import com.mojang.blaze3d.vertex.PoseStack;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
+import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
+import net.minecraft.client.model.Model;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.world.entity.LivingEntity;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Draws a body on four legs catching its balance ({@link BeastClient}), the way {@link BalanceDraw} does a person, which
+ * calls this one from its own hooks. The trunk's lean goes on the renderer's stack, so a saddle, a rider's pack, wool and
+ * armour come along with it, and each leg is set against that lean: its foot is where the pose has it on the ground.
+ */
+final class BeastDraw {
+	/** One frame of it. */
+	static final class Frame {
+		final BeastPose pose = new BeastPose();
+		final BeastClient.Track track;
+		final float partial;
+		/** A model pixel on the renderer's stack (blocks, before the entity's own scale), and in the world. */
+		final float pixel, world;
+		float share;
+		/** The trunk's turn as the stack has it, and where it moves the model's origin (pixels). */
+		final Quaternionf turned = new Quaternionf();
+		final Vector3f turnedBy = new Vector3f();
+
+		Frame(BeastClient.Track track, float partial, float pixel, float world) {
+			this.track = track;
+			this.partial = partial;
+			this.pixel = pixel;
+			this.world = world;
+		}
+	}
+
+	static final RenderStateDataKey<Frame> KEY = RenderStateDataKey.create(() -> "jaymoskitchen:beast_balance");
+
+	/** The legs, in the order the builds have them. */
+	static final String[] LEGS = {"right_front_leg", "left_front_leg", "right_hind_leg", "left_hind_leg"};
+	private static final String[] HEADS = {"head", "head_parts", "neck"};
+	/** With Reduced motion, this much of it. */
+	private static final float REDUCED = 0.5F;
+	/** The model's origin above the soles: {@code LivingEntityRenderer} lifts it 1.501 blocks of 16 pixels. */
+	private static final float ORIGIN = 1.501F * 16.0F;
+	/** A leg the game has moved this far from where it stands (pixels) isn't being stood on: it sits, rears or lies. */
+	private static final float STANDS = 2.0F;
+	/** The least fold, so that no other pose folds a leg we have. */
+	private static final float LEAST = 0.002F;
+	private static final @Nullable MethodHandle BEND = bend();
+
+	private BeastDraw() {
+	}
+
+	private static @Nullable MethodHandle bend() {
+		if (KitchenFreerun.enabled()) {
+			return null;
+		}
+		try {
+			return MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.client.KneeBend"), "bend",
+				MethodType.methodType(void.class, ModelPart.class, float.class, float.class, boolean.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			return null;
+		}
+	}
+
+	/** Once a body's render state is filled in: its balance this frame, if it's catching it. */
+	static void extract(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
+		BeastClient.Track track = BeastClient.get(entity);
+		if (track == null) {
+			BeastClient.seen(entity);
+		}
+		if (track == null || track.idle()) {
+			state.setData(KEY, null);
+			return;
+		}
+		Frame frame = new Frame(track, partialTicks, (float) (track.pixel / Math.max(0.01F, entity.getScale())), (float) track.pixel);
+		track.body.sample(partialTicks, frame.pose);
+		state.setData(KEY, frame);
+	}
+
+	static boolean on(EntityRenderState state) {
+		return state.getData(KEY) != null;
+	}
+
+	/** After a renderer has turned the body to face its way: the trunk's lean. {@code posed}: another pose has the whole body. */
+	static void rotate(Model<?> model, LivingEntityRenderState state, PoseStack poseStack, boolean posed) {
+		Frame frame = state.getData(KEY);
+		if (frame == null) {
+			return;
+		}
+		if (state.deathTime > 0.0F || PackRig.of(model) || !legs(model.root())) {
+			frame.share = 0.0F;
+			frame.track.useless |= state.deathTime <= 0.0F;
+			return;
+		}
+		if (posed) {
+			frame.share = 0.0F;
+			frame.track.hide();
+			return;
+		}
+		lean(frame, frame.track.share(frame.partial) * (MotionPrefs.reduced() ? REDUCED : 1.0F), frame.track.build.pivotY(), frame.track.build.pivotZ());
+		if (frame.share <= 0.0F) {
+			return;
+		}
+		// the model hangs upside down off the stack: its x and y the other way, its origin over the feet
+		float p = frame.pixel, up = ORIGIN * p;
+		poseStack.translate(-frame.turnedBy.x * p, up - frame.turnedBy.y * p, frame.turnedBy.z * p);
+		poseStack.rotate(new Quaternionf(-frame.turned.x, -frame.turned.y, frame.turned.z, frame.turned.w));
+		poseStack.translate(0.0F, -up, 0.0F);
+	}
+
+	/** Works out the trunk's turn and move in the model's space, {@code share} of them. */
+	static void lean(Frame frame, float share, double pivotY, double pivotZ) {
+		BeastPose pose = frame.pose;
+		frame.share = share;
+		if (share <= 0.0F) {
+			return;
+		}
+		float w = frame.world;
+		Vector3f pivot = new Vector3f(0.0F, ORIGIN - (float) pivotY / w, (float) -pivotZ / w);
+		frame.turned.identity().slerp(turn(pose.turn, 0), share);
+		// v is drawn at turn(v - pivot) + pivot + the pivot's move
+		frame.turned.transform(pivot, frame.turnedBy).negate().add(pivot)
+			.add((float) pose.x / w * share, (float) -pose.y / w * share, (float) -pose.z / w * share);
+	}
+
+	/** After the model has animated and every other pose has been set: the head, and the legs against the trunk's lean. */
+	static void apply(Model<?> model, Object renderState) {
+		Frame frame = frame(renderState);
+		if (frame == null) {
+			return;
+		}
+		ModelPart root = model.root();
+		if (legs(root) && !standing(root)) {
+			frame.share = 0.0F;
+			frame.track.hide();
+			return;
+		}
+		pose(root, frame);
+	}
+
+	static void pose(ModelPart root, Frame frame) {
+		for (String name : HEADS) {
+			if (root.hasChild(name)) {
+				// laid under the way it looks, so it goes on looking there
+				ModelPart head = root.getChild(name);
+				turn(head, new Quaternionf().slerp(turn(frame.pose.head, 0), frame.share).mul(turn(head)));
+				break;
+			}
+		}
+		for (int i = 0; i < 4; i++) {
+			if (root.hasChild(LEGS[i])) {
+				leg(root.getChild(LEGS[i]), frame, i);
+			}
+		}
+	}
+
+	/** A leg goes where the pose has it in the world, whatever the trunk over it does: the sole stays on its spot. */
+	private static void leg(ModelPart leg, Frame frame, int i) {
+		PartPose rest = leg.getInitialPose();
+		BeastPose pose = frame.pose;
+		var build = frame.track.build;
+		float w = frame.world;
+		// the engine's joint is over the middle of the leg, the model's own may be beside it
+		Vector3f joint = new Vector3f((float) build.legAt(i, 0) / w, ORIGIN - (float) build.legAt(i, 1) / w, (float) -build.legAt(i, 2) / w);
+		Quaternionf turn = turn(pose.legTurn, i * 4);
+		Vector3f at = new Vector3f(rest.x(), rest.y(), rest.z()).sub(joint);
+		turn.transform(at).add(joint).add((float) pose.legX[i] / w, (float) -pose.legY[i] / w, (float) -pose.legZ[i] / w);
+		turn.mul(new Quaternionf().rotationZYX(rest.zRot(), rest.yRot(), rest.xRot()));
+		Vector3f now = new Vector3f(leg.x, leg.y, leg.z).lerp(at, frame.share);
+		Quaternionf to = turn(leg).slerp(turn, frame.share);
+		BalanceDraw.against(frame.turned, frame.turnedBy, now, to);
+		turn(leg, to);
+		leg.x = now.x;
+		leg.y = now.y;
+		leg.z = now.z;
+	}
+
+	/** Right before the model is drawn, ahead of every other pose's bends: the knees and hocks. */
+	static void fold(Model<?> model, Object renderState) {
+		Frame frame = frame(renderState);
+		if (frame == null) {
+			return;
+		}
+		ModelPart root = model.root();
+		for (int i = 0; i < 4; i++) {
+			if (root.hasChild(LEGS[i])) {
+				float bend = (float) frame.pose.bend[i] * frame.share;
+				bend(root.getChild(LEGS[i]), Math.abs(bend) < LEAST ? i < 2 ? LEAST : -LEAST : bend, knee(root.getChild(LEGS[i]), frame, i));
+			}
+		}
+	}
+
+	/** How far down the model's own leg {@code i} its knee is (pixels): its pivot isn't always as high as the joint. */
+	static float knee(ModelPart leg, Frame frame, int i) {
+		var build = frame.track.build;
+		return ORIGIN - (float) (build.legAt(i, 1) - build.joint(i)) / frame.world - leg.getInitialPose().y();
+	}
+
+	private static void bend(ModelPart leg, float bend, float joint) {
+		if (KitchenFreerun.enabled()) {
+			com.jaymoskitchen.pw.client.KneeBend.bend(leg, bend, joint, false);
+		} else if (BEND != null) {
+			try {
+				BEND.invokeExact(leg, bend, joint, false);
+			} catch (Throwable e) {
+				// (it stays straight)
+			}
+		}
+	}
+
+	private static @Nullable Frame frame(Object renderState) {
+		Frame frame = renderState instanceof EntityRenderState state ? state.getData(KEY) : null;
+		return frame == null || frame.share <= 0.0F ? null : frame;
+	}
+
+	private static boolean legs(ModelPart root) {
+		for (String name : LEGS) {
+			if (!root.hasChild(name)) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** Whether the game has every leg hanging where it stands on it. */
+	private static boolean standing(ModelPart root) {
+		for (String name : LEGS) {
+			ModelPart leg = root.getChild(name);
+			PartPose rest = leg.getInitialPose();
+			if (Math.abs(leg.x - rest.x()) > STANDS || Math.abs(leg.y - rest.y()) > STANDS || Math.abs(leg.z - rest.z()) > STANDS) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** A turn of the engine's (body space) in the model's, whose y and z are the other way. */
+	private static Quaternionf turn(double[] q, int o) {
+		return new Quaternionf((float) q[o], (float) -q[o + 1], (float) -q[o + 2], (float) q[o + 3]);
+	}
+
+	private static Quaternionf turn(ModelPart part) {
+		return new Quaternionf().rotationZYX(part.zRot, part.yRot, part.xRot);
+	}
+
+	private static void turn(ModelPart part, Quaternionf turn) {
+		Vector3f angles = turn.getEulerAnglesZYX(new Vector3f());
+		part.xRot = angles.x;
+		part.yRot = angles.y;
+		part.zRot = angles.z;
+	}
+}

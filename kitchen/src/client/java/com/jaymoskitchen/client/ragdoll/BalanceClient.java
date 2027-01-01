@@ -157,17 +157,6 @@ public final class BalanceClient {
 			this.quiet = false;
 		}
 
-		/** How far the game's own walk has the right leg turned at the hip (radians, as the model's xRot), and the left the other way. */
-		private static float stride(LivingEntity entity) {
-			float swing = Math.min(1.0F, entity.walkAnimation.speed());
-			if (entity.hurtDuration > 0 && entity.hurtTime >= entity.hurtDuration) {
-				// a blow has the game kick the legs out, and that hasn't been drawn yet: as it walked until now
-				swing = Math.min(1.0F, 4.0F * (float) Math.hypot(entity.getX() - entity.xo, entity.getZ() - entity.zo));
-			}
-			float turn = Mth.cos(entity.walkAnimation.position() * 0.6662F) * 1.4F * swing;
-			return entity instanceof AbstractIllager || entity instanceof AbstractVillager ? turn * 0.5F : turn;
-		}
-
 		/** One tick along the way the game moved it. False once it's over. */
 		private boolean tick(LivingEntity entity) {
 			if (entity.tickCount == this.tickCount) {
@@ -252,6 +241,17 @@ public final class BalanceClient {
 		}
 	}
 
+	/** How far the game's own walk has the right leg turned at the hip (radians, as the model's xRot), and the left the other way. */
+	static float stride(LivingEntity entity) {
+		float swing = Math.min(1.0F, entity.walkAnimation.speed());
+		if (entity.hurtDuration > 0 && entity.hurtTime >= entity.hurtDuration) {
+			// a blow has the game kick the legs out, and that hasn't been drawn yet: as it walked until now
+			swing = Math.min(1.0F, 4.0F * (float) Math.hypot(entity.getX() - entity.xo, entity.getZ() - entity.zo));
+		}
+		float turn = Mth.cos(entity.walkAnimation.position() * 0.6662F) * 1.4F * swing;
+		return entity instanceof AbstractIllager || entity instanceof AbstractVillager ? turn * 0.5F : turn;
+	}
+
 	public static void register() {
 		ClientPlayNetworking.registerGlobalReceiver(RagdollNet.Shoved.TYPE, (payload, ctx) -> {
 			Minecraft minecraft = Minecraft.getInstance();
@@ -261,10 +261,12 @@ public final class BalanceClient {
 		});
 		// (after the entities' own tick: where they stand now is where they're drawn at its end)
 		ClientTickEvents.END_CLIENT_TICK.register(BalanceClient::tick);
+		ClientTickEvents.END_CLIENT_TICK.register(BeastClient::tick);
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> clear());
 		ClientEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
 			TRACKS.remove(entity.getId());
 			LEFT.remove(entity.getId());
+			BeastClient.forget(entity.getId());
 		});
 	}
 
@@ -275,6 +277,10 @@ public final class BalanceClient {
 	 */
 	public static boolean shove(LivingEntity entity, double vx, double vy, double vz, double height, float strength, int ticks, int seed,
 		boolean overScene) {
+		if (BeastClient.shaped(entity)) {
+			// (on four legs: it has a balance of its own)
+			return !overScene && BeastClient.shove(entity, vx, vy, vz, height, strength, ticks, seed);
+		}
 		if (!BalanceShoves.onFeet(entity) || !overScene && entity.getType().builtInRegistryHolder().is(FILMED)) {
 			return false;
 		}
@@ -294,7 +300,7 @@ public final class BalanceClient {
 	/** Whether {@code entity} is catching its balance here now (not one only standing on a hurt leg or behind a shield). */
 	public static boolean on(Entity entity) {
 		Track track = get(entity);
-		return track != null && track.shownCatching;
+		return track != null ? track.shownCatching : BeastClient.on(entity);
 	}
 
 	/** {@code entity} is being drawn with nothing of ours on it: if it has a hurt leg or a shield up, its legs may be set for it. */
@@ -318,6 +324,7 @@ public final class BalanceClient {
 		TRACKS.clear();
 		LEFT.clear();
 		SEEN.clear();
+		BeastClient.clear();
 	}
 
 	static Track get(Entity entity) {
