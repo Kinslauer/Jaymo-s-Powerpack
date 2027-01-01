@@ -232,7 +232,7 @@ Used for the guns, prone and two-weapon work (branch `claude/twin-aim`), on a st
 - **`wait 5` after a `shot`** (pictures are saved late), and 70 to 90 ticks for a pose to settle.
 - `java Dbg CLASS FIELD...` prints a class's live values; `java Lie belly|back|up`, `java Prone up|belly|back twin|one|none|long|as`, `java Empty GUN one|twin`, `java PressR` (TaCZ reads R from the raw key, so `key` can't press it), `java Strokes TICKS`, `java ClickEarly MS` (a click between ticks, as a real mouse's comes).
 - **Mobs and hunger spoil tests**: `cmd gamerule minecraft:spawn_mobs false`, and `java Rise` between scenes (it feeds, waters and heals). A player who keeps falling over is thirsty.
-- **Cameras outside the player**: `view third` then `cam`. For a fight seen by a foe or from the air, `java CamAt`. `java Watch TICKS` logs what each husk lost and each hand's kick.
+- **Cameras outside the player**: `view third` then `cam`. `java CamAt` says where the camera really is. `java Watch TICKS` logs what each husk lost and each hand's kick.
 - **Sword of Damocles** falls on the spot you aimed at, about 80 ticks after you let go, 6 blocks wide. It doesn't follow anybody, so hold the foe there or it misses.
 - **Sound**: the Lord's plain staff swing has none in the game, and a parry or block plays only a stone footstep (`fight/Contact.java`). `java Ears` logs what would be heard, `mixlog.py` lays it in.
 
