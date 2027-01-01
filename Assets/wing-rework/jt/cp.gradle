@@ -1,0 +1,1 @@
+rootProject { afterEvaluate { tasks.register('printCp') { doLast { new File('/tmp/opencode/sym/cp.txt').text = (sourceSets.client.runtimeClasspath.files).join(':') } } } }

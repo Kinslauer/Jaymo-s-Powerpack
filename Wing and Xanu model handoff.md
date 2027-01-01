@@ -45,6 +45,20 @@ Checked on 2026-12-31: it compiles against Minecraft 26.3. With made-up measurem
 7. Follow `tools/model_qa/README.md`: lock a reference, check each revision, look at the folded pose and a whole beat, keep the two reserved views for last.
 8. Look at it in game: nobody has yet. Count the cost of Convergence's three pairs.
 
+## Test tools (rescued from the Deck's `/tmp`)
+In `Assets/wing-rework/`. They were written on the Deck and have only been run there, so their paths need changing first: `/tmp/opencode/sym`, the worktree, the Java path and the `cp.txt` classpath.
+
+- `jt/com/.../Cap.java`: runs the game's own wing code outside the game and records every corner it draws. It calls `Xanu.wings` and `ArsenalWings.submitPair` by name, so update it if those change. `jt/build.sh` and `jt/cp.gradle` build it.
+- `w.py`: draws those recordings as a picture, with the span on each (`python w.py out.png`). Needs `r.py`.
+- `x.py`: draws Xanu's body and hair in his animations. Needs `r.py`.
+- `r.py`: the renderer, following `SymbioteBbModel`'s own rules.
+
+How #4602 looks now, to compare against:
+
+![[Assets/wing-rework/wings_old.png]]
+
+![[Assets/wing-rework/xanu_now.png]]
+
 ## References (on Andy's PC)
 - Film: `C:/Users/toopo/Videos/Clips/Modpack Cinema/Black Reef v2 - full film (720p).mp4`. Rooftop hair at 3:40, ember at 5:02, wings open at 5:11.
 - The film's own Xanu: `C:/Users/toopo/farwatch-film/teaser/src/king2.py`.
@@ -52,5 +66,6 @@ Checked on 2026-12-31: it compiles against Minecraft 26.3. With made-up measurem
 
 ## Good to know
 - The PC worktree has one unpushed commit, `37e136ab38`, which only merges master into the branch.
-- Gemini's rejected symbiote bodies were backed up on the Deck in `/home/deck/symbiote-review/backup`. That copy isn't in the vault: the Deck refused the PC's SSH login on 2026-12-31. It isn't needed for this work.
+- Gemini's rejected symbiote bodies were backed up on the Deck in `/home/deck/symbiote-review/backup`. That copy isn't in the vault and isn't needed for this work. The Deck's copy of `WingRig.java` is the same as the one saved here.
+- SSH from the PC to the Deck: `ssh jaymos-deck`. The bare address is refused, because no key is named for it.
 - Earlier history: [[arsenal-sovereigns]].
