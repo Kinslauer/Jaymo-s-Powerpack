@@ -1,5 +1,5 @@
 ---
-status: running
+status: stalled
 task: 
 branch: claude/project-thread-pdsfqf
 with: 
@@ -24,3 +24,4 @@ owns:
 - Each dragon's poses were drawn outside the game with the mod's own classes. Nothing has been seen in the game.
 
 ## Done
+- 2027-01-01 00:47 No sign of work for 30 min: marked stalled (whoever ran it stopped).
