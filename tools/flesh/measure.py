@@ -1734,8 +1734,8 @@ def _header(path):
 
 def files_in(folder):
     folder = Path(folder)
-    # *.views.jsonl.gz holds the cameras, not bodies.
-    return sorted(p for p in [*folder.rglob("*.jsonl.gz"), *folder.rglob("*.jsonl")] if ".views.jsonl" not in p.name)
+    # *.views.jsonl.gz holds the cameras and *.stills.jsonl.gz the bodies of single pictures, not films.
+    return sorted(p for p in [*folder.rglob("*.jsonl.gz"), *folder.rglob("*.jsonl")] if ".views.jsonl" not in p.name and ".stills.jsonl" not in p.name)
 
 
 def measure_dir(folder, rest_dir=None, only=None, log=None):

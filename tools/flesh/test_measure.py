@@ -540,6 +540,7 @@ class Truth(unittest.TestCase):
             p = Film(name="a", state=lambda f: "staggering" if f < 9 else "standing").write(d)
             Path(d, "a.shover.jsonl.gz").write_bytes(p.read_bytes())
             Path(d, "a.views.jsonl.gz").write_bytes(gzip.compress(b'{"f":0,"view":"film"}\n'))
+            Path(d, "a.stills.jsonl.gz").write_bytes(gzip.compress(b'{"view":"film","body":{"f":0}}\n'))
             r = ms.measure_dir(d)
         self.assertEqual((sorted(c["case"] for c in r["cases"]), r["errors"], r["summary"]["shoves"]["total"]), (["a", "a.shover"], [], 1))
 
