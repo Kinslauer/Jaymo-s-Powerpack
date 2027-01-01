@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2027-01-01 17:14). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2027-01-01 17:15). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -33,7 +33,6 @@ kanban-plugin: board
 
 ## In review
 
-- [ ] [[Inbox/sky-watchers-3-last-day-and-after|sky-watchers-3-last-day-and-after]] · 💻 Odysseus · #4646 · in-review
 - [ ] [[Agents/arsenal-rift-form|arsenal-rift-form]] · 💻 Odysseus · in-review
 - [ ] [[Agents/biobuilt-vault-upgrade|biobuilt-vault-upgrade]] · 💻 Odysseus · in-review
 - [ ] [[Agents/chrono-tunnel-windows|chrono-tunnel-windows]] · 💻 Odysseus · in-review
