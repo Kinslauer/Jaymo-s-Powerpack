@@ -55,8 +55,6 @@ import org.jspecify.annotations.Nullable;
  * <li>n2: a veteran or master archer, its swipes spent, sometimes ({@link #ROOM_CHANCE}) shoots its way out instead of
  * drawing: mostly the backflip shot, else a cartwheel, a slide past, a turning or an aimed shot ({@link #ROOM_MOVES}),
  * an arrow loosed at the top of it ({@link #makeRoom}); once a close fight.</li>
- * <li>h1: those are the moves a player learns for a bow's string (Powers' {@code BowSet.LEARNT}): each is told to Powers'
- * Learning as it starts and as its arrow flies, so those watching count it, and dodging it counts as stopping it.</li>
  * </ul>
  */
 public final class CloseBows {

@@ -1282,7 +1282,7 @@ public final class MobCombat {
 	 * swings Powers offers after them ({@link #extras}), as many as its step allows ({@link FightSkill#handful}), picked
 	 * once by who it is and the weapon and kept, so different fighters throw (and teach) different swings and a master
 	 * all of them. The weapon's opening attack is always in it; a fighter of a school holding its school's weapon picks the
-	 * offered swings first (the school's moves, {@code Learning}'s). In the weapon's own order.
+	 * offered swings first (the school's moves). In the weapon's own order.
 	 */
 	private static List<Move> handful(Mob mob, List<Move> own, ItemStack weapon) {
 		List<Move> pool = new ArrayList<>(own);

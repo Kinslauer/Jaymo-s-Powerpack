@@ -1,7 +1,7 @@
 # More faults seen on film, mended
 - A tamed dragon can be steered, flown and made to breathe by its owner: the game never told the owner's own screen whose dragon it is (`WindDragon`).
 - The Nehemoth's and the Bulldrogioth's second blow of the same kind shows its swing (`Nehemoth`, `Bulldrogioth`).
-- People who hide in a panic stay hidden while what frightened them is near (`Frights`, `Panics`).
+- People frightened by bloodshed away from any town keep making for their hiding spot, and stay there till the all clear (`Frights`, `Panics`).
 - A lookout finds their way to the front of the tower's ladder and climbs it (`TowerWatch`).
 - Someone you hold a drawn bow on, who dares you to shoot or begs, stays where they are while you aim (`StreetSense`).
 - Speech bubbles are no longer drawn over by clouds (`SpeechBubbles`).
