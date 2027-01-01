@@ -13,3 +13,4 @@
 - Each is a diamond weapon of its kind (naginata, odachi, yari, a wakizashi for the tanto, an axe, and studded clubs for the kanabo and tetsubo, which go through a guard), with Sharpness IV (the clubs Knockback II) and Unbreaking III.
 - The **family blade** of the heirloom start now has the Blade of the Kensei's own shape, not only its colours.
 - Left out: their netherite versions, their blocking poses, and the Feudal Warlord who carried the odachi.
+- Test only: the full moon festival's dance test now also has a sleeper who is a town miner, called out of bed like the rest. Its failure message names each villager's town and why a worker isn't free.
