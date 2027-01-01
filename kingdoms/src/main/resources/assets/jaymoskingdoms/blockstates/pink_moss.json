@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "flowering=true": {
+      "model": "jaymoskingdoms:block/pink_moss"
+    },
+    "flowering=false": {
+      "model": "jaymoskingdoms:block/pink_moss_green"
+    }
+  }
+}
