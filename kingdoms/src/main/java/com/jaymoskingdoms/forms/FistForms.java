@@ -48,7 +48,7 @@ final class FistForms {
 	static final double STOMP_HOP = 0.55, STOMP_RADIUS = 4.0, STOMP_HEIGHT = 1.5, STOMP_LIFT = 0.65, STOMP_SHOVE = 0.35;
 	static final float STOMP_DAMAGE = 1.1F;
 	/** The ticks the hop may last at most (the stomp lands wherever you are by then) and the least before a landing counts. */
-	static final int STOMP_TIMEOUT = 30, STOMP_MIN_AIR = 3;
+	static final int STOMP_TIMEOUT = 30, STOMP_MIN_AIR = 10;
 	/** Falling Fist: the fall it needs (blocks), how hard it drives you down (blocks a tick), the reach round and below you the fist finds a foe in, the force it passes on (damage per block fallen) and its cap. */
 	static final double FALL_MIN = 3.0, DIVE_SPEED = 1.1, FIST_REACH = 1.3, FIST_BELOW = 1.2;
 	static final float FALL_DAMAGE_PER_BLOCK = 1.0F, FALL_DAMAGE_CAP = 24.0F;
@@ -116,8 +116,9 @@ final class FistForms {
 			if (!player.onGround()) {
 				return;
 			}
-			player.setDeltaMovement(player.getDeltaMovement().x, STOMP_HOP, player.getDeltaMovement().z);
+			player.setDeltaMovement(player.getKnownMovement().x, STOMP_HOP, player.getKnownMovement().z);
 			player.needsSync = true;
+			player.syncVelocity = true;
 			HOPS.put(player.getUUID(), new Hop(level.getGameTime(), rank));
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.8F, 0.8F);
 		} else if (form == FALLING_FIST) {
@@ -127,9 +128,10 @@ final class FistForms {
 			}
 			DIVES.put(player.getUUID(), new Dive(level.getGameTime(), rank, player.fallDistance));
 			// (the fall is left alone: it still counts in full when you land)
-			Vec3 move = player.getDeltaMovement();
+			Vec3 move = player.getKnownMovement();
 			player.setDeltaMovement(move.x * 0.3, Math.min(move.y, -DIVE_SPEED), move.z * 0.3);
 			player.needsSync = true;
+			player.syncVelocity = true;
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 0.8F, 1.4F);
 		}
 	}
@@ -173,10 +175,11 @@ final class FistForms {
 			}
 			dive.fall = Math.max(dive.fall, player.fallDistance);
 			// held down, whatever the air does
-			Vec3 move = player.getDeltaMovement();
+			Vec3 move = player.getKnownMovement();
 			if (move.y > -DIVE_SPEED) {
 				player.setDeltaMovement(move.x * 0.5, -DIVE_SPEED, move.z * 0.5);
 				player.needsSync = true;
+				player.syncVelocity = true;
 			}
 			List<LivingEntity> below = Forms.targets(level, player, player.getBoundingBox().inflate(FIST_REACH, 0.0, FIST_REACH)
 				.expandTowards(0.0, -FIST_BELOW + Math.min(0.0, move.y), 0.0));

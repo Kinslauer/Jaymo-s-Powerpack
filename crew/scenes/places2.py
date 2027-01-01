@@ -853,7 +853,8 @@ def gatekeeper(c):
     spot = c.until(lambda: where(c, who), 8)
     if not c.check("the Gatekeeper is there", spot):
         return
-    face = lambda: c.look_at((where(c, who)[0][0], y + 2.4, where(c, who)[0][2]))
+    # (at the middle of him: he stoops, and a look at the height of his face went over his hood)
+    face = lambda: [c.look_at(h) for h in c.near("jaymoskingdoms:the_gatekeeper", 12)[:1]]
     boss = lambda: "GatekeeperScreen" in showing()
 
     def talks(go):
@@ -1085,7 +1086,8 @@ def orc_tongue(c):
     x, y, z = c.centre
     c.op("effect give @s minecraft:resistance 300 3 true")
     c.op("kingdom language set @s orcish 0")
-    c.op(f'summon mca:male_villager {x} {y + 1} {z + 3} {{Tags:["crew_orc"],"fabric:attachments":{{"jaymoskingdoms:heritage":"orc"}}}}')
+    # (summoned with data of its own a villager is given no sex, and there is no skin to draw its body in)
+    c.op(f'summon mca:male_villager {x} {y + 1} {z + 3} {{Gender:1,Tags:["crew_orc"],"fabric:attachments":{{"jaymoskingdoms:heritage":"orc"}}}}')
     who = "tag=crew_orc"
     if not c.check("an orc is there", c.until(lambda: where(c, who), 10)):
         return
@@ -1386,6 +1388,16 @@ def star(c):
         c.op("item replace entity @s weapon.offhand with minecraft:shield")
         tp(c, x + .5, y + 1, z + .5, 0, 0)
         lost = {False: 0, True: 0}
+
+        # (F is the guard in combat mode only: out of it the key swaps the two hands)
+        fighting = lambda: held("com.jaymospowers.client.fight.FightModeClient", "engaged") == "true"
+        for _ in range(6):
+            if fighting():
+                break
+            c.key("key.jaymospowers.toolbelt"); c.until(fighting, 4)
+        c.op("item replace entity @s weapon.mainhand with jaymospowers:morning_star")
+        c.op("item replace entity @s weapon.offhand with minecraft:shield")
+        c.check("combat mode is on", fighting())
 
         def blows(c):
             for built in (False, True):

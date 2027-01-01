@@ -784,6 +784,7 @@ public final class RoadParleys {
 		guard.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 		player.push(out.x * SHOVE_FORCE, 0.28, out.z * SHOVE_FORCE);
 		player.needsSync = true;
+		player.syncVelocity = true;
 		player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, SHOVE_SLOW_TICKS, 1), guard);
 		level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.HOSTILE, 0.8F, 0.9F);
 	}

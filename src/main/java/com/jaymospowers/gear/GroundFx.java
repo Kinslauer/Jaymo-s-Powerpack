@@ -337,6 +337,7 @@ public final class GroundFx {
 				double angle = lv.getRandom().nextDouble() * Math.PI * 2.0;
 				living.push(Math.cos(angle) * 0.25, 0.1, Math.sin(angle) * 0.25);
 				living.needsSync = true;
+				living.syncVelocity = true;
 			}
 			return true;
 		});

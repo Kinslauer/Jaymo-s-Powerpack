@@ -98,7 +98,8 @@ public final class HarshLands {
 			return Math.max(temperature, com.jaymoskingdoms.lands.Lands.VOLCANIC_TEMPERATURE);
 		}
 		// the savage lowlands are hot like the savanna they are cut from (thirst and heat already read their biomes' own 1.1 and 2.0)
-		var biome = level.getBiome(new BlockPos(x, level.getSeaLevel(), z));
+		// (Loaded: a place asked about may never have been made, and making it here would hold the server still)
+		var biome = Loaded.biome(level, new BlockPos(x, level.getSeaLevel(), z));
 		return biome.is(com.jaymoskingdoms.lands.Lands.THORNWILD) || biome.is(com.jaymoskingdoms.lands.Lands.MOUND_VELD)
 			? Math.max(temperature, com.jaymoskingdoms.lands.Lands.SAVAGE_TEMPERATURE) : temperature;
 	}

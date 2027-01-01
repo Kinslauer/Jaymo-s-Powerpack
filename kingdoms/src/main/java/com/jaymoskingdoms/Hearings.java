@@ -1256,13 +1256,14 @@ public final class Hearings {
 		}
 		if (over > 0.0) {
 			Vec3 in = holder.position().subtract(player.position()).normalize();
-			Vec3 v = player.getDeltaMovement();
+			Vec3 v = Tug.motion(player);
 			double toward = v.dot(in);
 			if (toward < 0.0) {
 				v = v.subtract(in.scale(toward));
 			}
 			player.setDeltaMovement(v.add(in.scale(Math.min(LEAD_PULL_MOST, over * LEAD_PULL))));
 			player.needsSync = true;
+			player.syncVelocity = true;
 			if (now % 20L == 0L) {
 				level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.LEAD_TIED, SoundSource.PLAYERS, 0.4F, 0.8F);
 			}

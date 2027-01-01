@@ -222,6 +222,7 @@ public final class LegUps {
 		double v = (width + TOSS_SPARE) / TOSS_CARRY;
 		who.setDeltaMovement(facing.getStepX() * v, TOSS_UP, facing.getStepZ() * v);
 		who.needsSync = true;
+		who.syncVelocity = true;
 		who.resetFallDistance();
 		level.playSound(null, helper.getX(), helper.getY(), helper.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.NEUTRAL, 0.8F, 0.8F);
 		level.playSound(null, who.getX(), who.getY(), who.getZ(), SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.NEUTRAL, 0.4F, 0.7F);
@@ -242,6 +243,7 @@ public final class LegUps {
 		}
 		who.setDeltaMovement(ahead.x, high >= 3 ? BOOST_3 : BOOST_2, ahead.z);
 		who.needsSync = true;
+		who.syncVelocity = true;
 		who.resetFallDistance();
 		level.playSound(null, helper.getX(), helper.getY(), helper.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.NEUTRAL, 0.7F, 1.1F);
 		level.playSound(null, who.getX(), who.getY(), who.getZ(), SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.NEUTRAL, 0.4F, 0.8F);

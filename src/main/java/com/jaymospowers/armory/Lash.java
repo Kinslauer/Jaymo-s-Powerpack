@@ -2164,6 +2164,8 @@ public final class Lash {
 	 */
 	private static boolean strike(ServerPlayer player, LivingEntity other, float damage, boolean wrapped) {
 		ServerLevel level = player.level();
+		// built up behind a shield, or a Morning Star's plain, weaker blow
+		damage = FlailBuildUp.adjust(player, other, damage);
 		if (!wrapped) {
 			boolean hurt = other.hurtServer(level, level.damageSources().playerAttack(player), damage);
 			if (hurt && burning(player)) {

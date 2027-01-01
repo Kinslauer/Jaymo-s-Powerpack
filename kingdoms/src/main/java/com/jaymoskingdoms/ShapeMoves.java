@@ -169,11 +169,13 @@ public final class ShapeMoves {
 					m.ready = now + 80;
 					p.push(m.heading.scale(tiger ? 1.0 : 0.55).add(0, tiger ? 0.35 : 0, 0));
 					p.needsSync = true;
+					p.syncVelocity = true;
 				}
 				if (now < m.rush && now % 2 == 0) {
 					if (!tiger && !p.horizontalCollision) {
-						p.setDeltaMovement(m.heading.scale(0.78).add(0, p.getDeltaMovement().y, 0));
+						p.setDeltaMovement(m.heading.scale(0.78).add(0, p.getKnownMovement().y, 0));
 						p.needsSync = true;
+						p.syncVelocity = true;
 					}
 					for (Mob target : enemies(level, p, 1.2)) {
 						if (m.heading.dot(target.position().subtract(p.position())) > 0 && p.hasLineOfSight(target)

@@ -295,6 +295,7 @@ public final class Polestar extends XenoForm {
 		double up = Math.clamp(look.y * RIDE_SPEED, -RIDE_CLIMB, RIDE_CLIMB);
 		player.setDeltaMovement(look.x * RIDE_SPEED, up, look.z * RIDE_SPEED);
 		player.needsSync = true;
+		player.syncVelocity = true;
 		player.resetFallDistance();
 		Vec3 under = player.position().subtract(0.0, 0.5, 0.0);
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, live.lifted), under.x, under.y, under.z, 3, 0.4, 0.05, 0.4, 0.0);

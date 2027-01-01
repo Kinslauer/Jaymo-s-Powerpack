@@ -195,6 +195,7 @@ public final class StepBlows {
 		way = way.normalize().scale(push);
 		who.push(way.x, 0.0, way.z);
 		who.needsSync = true;
+		who.syncVelocity = true;
 		who.level().playSound(null, who.getX(), who.getY(), who.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), who.getSoundSource(), 0.35F, 1.4F);
 	}
 }

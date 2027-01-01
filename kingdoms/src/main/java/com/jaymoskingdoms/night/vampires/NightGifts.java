@@ -818,6 +818,7 @@ public final class NightGifts {
 				}
 				e.knockback(HOWL_PUSH * (1.0 - d / (HOWL_RADIUS + 1.0)), -dx, -dz, level.damageSources().playerAttack(player), 0.0F);
 				e.needsSync = true;
+				e.syncVelocity = true;
 				if (e instanceof Villager v) {
 					Frights.scare(level, v, player.position());
 				}

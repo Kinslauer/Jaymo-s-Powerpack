@@ -255,16 +255,19 @@ def every_gait(c):
 
     def start():
         c.op(f"tp {who('crew_mount')} {x} {y + 1} {z - 20} 0 0")
-        c.look(0, 10)
-        time.sleep(.7)
+        # (a horse turns slowly, and the rider's look turns with it: asked until it faces down the run)
+        for _ in range(8):
+            c.look(0, 10); time.sleep(.4)
+            if abs(c.state()["look"][0]) < 6:
+                break
 
     def run(seconds=1.6):
         """Blocks a second once it is up to its pace."""
         time.sleep(1)
-        a, t = c.state()["pos"][2], time.time()
+        a, t = c.state()["pos"], time.time()
         time.sleep(seconds)
-        b, t = c.state()["pos"][2], time.time() - t
-        return round((b - a) / t, 1)
+        b, t = c.state()["pos"], time.time() - t
+        return round(math.dist((a[0], a[2]), (b[0], b[2])) / t, 1)
 
     def gaits(c):
         for _ in range(5):
@@ -394,6 +397,8 @@ def corrupted_champion(c):
         c.check("its entrance film begins on first sight", seen.get("film"), seen)
         c.check("Backspace ends the film half way", seen.get("still") and seen.get("over"), seen)
         c.check("the view is the player's own again", crew.call("camera").get("camera") == "FIRST_PERSON", crew.call("camera"))
+        # (he must be on his feet for all of it: its blows killed him in twenty seconds, and the film was of his waking elsewhere)
+        c.op("effect give @s minecraft:resistance 600 2 true"); c.op("effect give @s minecraft:regeneration 600 3 true")
         low, bar, foes = [life(c)], [], []
 
         def fights(c):
@@ -414,6 +419,7 @@ def corrupted_champion(c):
         phase = lambda: number(c.op(f"data get entity {who('crew_lich')} Phase"))
         c.film("beaten down once, it does not die: it folds in soul fire and rises in its second shape", 8, lambda c: [(gaze(c, "crew_lich", 2), time.sleep(.5)) for _ in range(14)])
         c.check("it goes on to its second shape", (phase() or 0) >= 2, phase())
+        c.check("he is there to see it", life(c) > 0 and c.near("lich", 40), life(c))
     finally:
         rest(c)
         c.op("kill @e[type=graveyard:lich,distance=..90]")
@@ -525,7 +531,10 @@ def max_world(c):
     night(c)
     x, y, z = c.centre
     c.view("first")
-    tier = lambda: c.op(f'data get entity @s {ATTACHED}."jaymoskingdoms:world_tier"').split("data: ")[-1].strip()
+    def tier():
+        """(Never set is the lowest, and undo writes it down.)"""
+        told = c.op(f'data get entity @s {ATTACHED}."jaymoskingdoms:world_tier"')
+        return told.split("data: ")[-1].strip() if "data: " in told else "0"
     was, said = tier(), {}
     knew = re.search(r"(\d+)\s*$", c.op("knowledge"))
     try:
@@ -551,7 +560,8 @@ def max_world(c):
         time.sleep(1.5)
         armed = c.op("execute if items entity @e[tag=crew_bones,distance=..60] weapon.mainhand *")
         c.check("ten skeletons risen from rotted zombies are there at Legend", many(f',nbt={{{ATTACHED}:{{"jaymoskingdoms:mob_world_tier":4}}}}'))
-        c.check("none of them was handed a weapon", many("") and "passed" not in armed, armed)
+        c.check("none of them was handed a weapon", many("") and "passed" not in armed,
+                (armed, [said for said in (c.op(f"data get entity {one} equipment.mainhand.id") for one in (f"@e[tag=crew_bones,limit=1,sort=furthest,x={x - 9 + 2 * i},y={y},z={z + 9},distance=..1.5]" for i in range(10))) if "data: " in said]))
         c.op(f'summon minecraft:item {x} {y + 1} {z + 6} {{Item:{{id:"minecraft:iron_sword"}},PickupDelay:0}}')
 
         def finds(c):
@@ -959,7 +969,8 @@ def nanites_wild(c):
         c.hud(True)
         c.check("the nanite husk is one and the plain one isn't", data(c, "crew_n1", NANITE) == "1b" and not data(c, "crew_plain", NANITE),
                 (data(c, "crew_n1", NANITE), data(c, "crew_plain", NANITE)))
-        for t in ("crew_n1", "crew_n2"):
+        for t in ("crew_n1", "crew_n2"):                     # (killed where they stand, their bodies would lie in the way of the throw)
+            c.op(f"tp {who(t)} ~ -200 ~")
             c.op(f"kill {who(t)}")
         c.op(f"tp {who('crew_plain')} ~ ~ ~6 180 0")
         c.op("item replace entity @s weapon.mainhand with jaymosnanites:naniteball 4")
@@ -1199,10 +1210,13 @@ def worn_art(c):
             c.film("the same row, nearer, from left to right", 6, walks)
             c.op(f"tp @s {x} {y + 1} {z} 0 0")
         c.hud(True)
+        armour = lambda: float((re.search(r"is (-?[\d.]+)", c.op("attribute @s minecraft:armor get")) or [0, -1])[1])
+        for slot in ("head", "chest", "legs", "feet"):
+            c.op(f"item replace entity @s armor.{slot} with minecraft:air")
+        time.sleep(1); skin = armour()                       # (his own skills may give him a little)
         for slot, i in zip(("head", "chest", "legs", "feet"), SCALES):
             c.op(f"item replace entity @s armor.{slot} with {k}storm_scale_{i}")
-        armour = lambda: float((re.search(r"is (-?[\d.]+)", c.op("attribute @s minecraft:armor get")) or [0, -1])[1])
-        c.check("a full set of storm scales guards as diamond does (20)", c.until(lambda: armour() == 20, 5), armour())
+        c.check("a full set of storm scales guards as diamond does (20)", c.until(lambda: abs(armour() - skin - 20) < .01, 5), (skin, armour()))
         c.view("front")
         c.film("the player himself in storm scales, from the front", 3)
     finally:
@@ -1286,6 +1300,7 @@ def souls_arms(c):
         now = body(c, "crew_r")
         c.check("he leapt", tops and max(tops) > y + 2, [round(t - y - 1, 1) for t in tops])
         c.check("his landing hurt the husk", tops and max(tops) > y + 2 and now is not None and now < full, (full, now))
+        c.op("effect clear @s minecraft:resistance")              # (or the twenty is two, and nothing is left to give back)
         c.op("damage @s 20 minecraft:generic")
         low = life(c)
         at = spot(c, "crew_r")
@@ -1345,6 +1360,7 @@ def wayfarer(c):
         c.film("used on a husk, the staff puts each where the other stood", 3, swap)
         c.check("they changed places", it and away(c.state()["pos"], it) < 1 and away(spot(c, "crew_swap"), me) < 1, (me, it, c.state()["pos"], spot(c, "crew_swap")))
         c.op(f"kill {who('crew_swap')}")
+        c.op("effect clear @s minecraft:resistance")         # (with it the blow took two of a hundred, and there was nothing to mend)
         c.op("damage @s 20 minecraft:generic")
         time.sleep(1.2)
         low, left_ = life(c), charge()
@@ -1448,8 +1464,8 @@ def strains(c):
             c.hud(True)
             c.view("first")
             c.op("tp @s ~ ~ ~ 180 0")
+        c.op("powerdebug web symbiote reject")               # (before the power goes: that takes the symbiote with it, and no trace is left)
         c.op("power clear @s")
-        c.op("powerdebug web symbiote reject")
         c.op("effect give @s minecraft:instant_health 1 5 true")
         if not c.check("shaken off, it leaves a trace in him", c.until(trace, 8), said()[:200]):
             return
@@ -1475,7 +1491,7 @@ def strains(c):
 
 @scene("crater-spider-bite", prs=[4493], needs="A crater spider's bite starts a slow fever in someone with no power: sick, weak and a pounding heart, not a power at once")
 def crater_spider(c):
-    night(c)
+    night(c, lit=False)                                      # (in the light a spider leaves people alone)
     c.view("first")
     c.op("power clear @s")
     c.op("crewforget jaymospowers:spider_bite jaymospowers:spider_bite_sensing")
@@ -1527,8 +1543,10 @@ def cinderwing(c):
     try:
         put(c, "minecraft:husk", "crew_mid", 0, 24, strong)
         put(c, "minecraft:husk", "crew_far", 12, 24, strong)
-        put(c, "minecraft:cow", "crew_cow", -12, 24)
-        was = {t: body(c, t) for t in ("crew_mid", "crew_far", "crew_cow")}
+        c.op(f"summon mca:female_villager {x - 12} {y + 1} {z + 24}")
+        c.op(f"tag @e[type=mca:female_villager,x={x - 12},y={y + 1},z={z + 24},distance=..6] add crew_woman")
+        c.op(f"data merge entity {who('crew_woman')} {{NoAI:1b}}")
+        was = {t: body(c, t) for t in ("crew_mid", "crew_far", "crew_woman")}
         there = (x + .5, y + 1, z + 24)
         c.hud(False)
         see(c, "first", there)
@@ -1547,7 +1565,7 @@ def cinderwing(c):
         hurt = {t: round((was[t] or 0) - (low[t] or 0)) for t in was}
         c.check("it took near all of its hundred and twenty from the husk in the middle", hurt["crew_mid"] >= 90, hurt)
         c.check("the one further off got less", 5 < hurt["crew_far"] < hurt["crew_mid"], hurt)
-        c.check("the cow is spared", was["crew_cow"] and hurt["crew_cow"] == 0, hurt)
+        c.check("the woman of the town is spared", was["crew_woman"] and hurt["crew_woman"] == 0, hurt)
         c.check("there is a hole in the floor", "passed" in c.op(f"execute if block {x} {y} {z + 24} minecraft:air"), "the floor under the middle")
         c.view("first")
         c.hud(True)
@@ -1581,10 +1599,11 @@ def hops_and_smoke(c):
         def hops(c, word, times=6):
             c.look(0, 0)
             most, high = 0, y
-            c.key("key.jump", 120)
+            c.key("key.jump", 60)
+            c.until(lambda: not c.state()["ground"], 1, .02)
             for _ in range(times):
-                time.sleep(.42)
-                c.key("key.jump", 120)
+                time.sleep(.2)                                # (a plain jump is over in six tenths of a second)
+                c.key("key.jump", 60)
                 made = str(spent())
                 most, high = max(most, int(made) if made.isdigit() else 0), max(high, c.state()["pos"][1])
             tops[word] = (most, round(high - y - 1, 1))
@@ -1593,7 +1612,7 @@ def hops_and_smoke(c):
         c.film("the player jumps, then pushes off the air again and again, each with a gust and a small cloud that stays where he pushed off", 8, lambda c: hops(c, "fed"))
         c.check("four pushes off the air, and no more", tops.get("fed", (0, 0))[0] == 4, tops)
         c.check("they carry him up", tops.get("fed", (0, 0))[1] > 3, tops)
-        c.op("effect give @s minecraft:hunger 6 255 true")
+        c.op("effect give @s minecraft:hunger 15 255 true")
         food = lambda: number(c.op("data get entity @s foodLevel"))
         if c.until(lambda: (food() if food() is not None else 20) <= 6, 10):
             c.op("effect clear @s minecraft:hunger")
@@ -1622,6 +1641,10 @@ def hops_and_smoke(c):
         c.check("the pop hurt it", full and hp and hp[0] is not None and hp[0] < full, (full, hp))
         c.check("the cloud blinds it", any(blind), blind)
         at = spot(c, "crew_lungs") or (x, y + 1, z + 7)
+        # (in the open it spreads before it is thick enough to choke: a small room keeps it in)
+        rx, rz = int(at[0] // 1), int(at[2] // 1)
+        c.op(f"fill {rx - 3} {y} {rz - 4} {rx + 3} {y + 4} {rz + 2} minecraft:smooth_stone outline")
+        c.op(f"setblock {rx} {y} {rz + 1} minecraft:sea_lantern")
         c.op(f"tp @s {at[0]} {y + 1} {at[2] - 1.5} 0 0")
 
         def pours(c):
@@ -1652,25 +1675,32 @@ def web_spiders(c):
     night(c, lit=False)
     x, y, z = c.centre
     c.view("first")
-    webbed = lambda: "passed" in c.op(f"execute at {who('crew_spider')} if block ~ ~ ~ minecraft:cobweb")
+    # (it hangs with its feet under the web's own block, so how high it is tells, not the block it is in)
+    webbed = lambda: (spot(c, "crew_spider") or (0, 0, 0))[1] > y + 1.6
     try:
         for dx, up, dz in ((0, 3, 7), (1, 3, 7), (0, 3, 8), (-1, 4, 7), (0, 4, 7), (1, 4, 8)):
             c.op(f"setblock {x + dx} {y + up} {z + dz} minecraft:cobweb")
+        # (a low pen round the webs: idle, it wandered twenty blocks off before it looked for one)
+        for edge in (f"{x - 4} {y + 1} {z + 4} {x + 5} {y + 7} {z + 4}", f"{x - 4} {y + 1} {z + 12} {x + 5} {y + 7} {z + 12}", f"{x - 4} {y + 1} {z + 4} {x - 4} {y + 7} {z + 12}", f"{x + 5} {y + 1} {z + 4} {x + 5} {y + 7} {z + 12}"):
+            c.op(f"fill {edge} minecraft:barrier")
         put(c, "minecraft:spider", "crew_spider", 3, 9)
         unseen(c, "crew_spider")
         c.look(0, -8)
         clung = []
 
         def climbs(c):
-            end = time.time() + 32
+            end = time.time() + 30
             while time.time() < end and len(clung) < 4:
                 gaze(c, "crew_spider", .4)
                 clung.append(1) if webbed() else clung.clear()
                 time.sleep(.6)
+        # (it may wander about its pen a while first, which is no film)
+        c.until(webbed, 30, .5)
         c.film("a spider on the floor wanders under a clump of webs three blocks up, climbs into them, and hangs there still", 32, climbs)
         at = spot(c, "crew_spider")
         if not c.check("it clings in the web, off the floor", len(clung) >= 4 and at and at[1] > y + 1.5, (len(clung), at)):
             return
+        c.op(f"fill {x - 4} {y + 1} {z + 4} {x + 5} {y + 7} {z + 12} minecraft:air replace minecraft:barrier")
         fighter(c, "minecraft:air")
         c.op(f"tp @s {x} {y + 1} {z + 2.5} 0 -25")
         c.step()
@@ -1686,7 +1716,7 @@ def web_spiders(c):
         c.film("the player comes under the webs in the dark: the spider lets go of its web and drops on him", 9, drops)
         c.check("it came down on him", hit or (spot(c, "crew_spider") or (0, 999, 0))[1] < y + 1.6, (hit, spot(c, "crew_spider")))
     finally:
-        c.op(f"fill {x - 2} {y + 3} {z + 6} {x + 2} {y + 5} {z + 9} minecraft:air")
+        c.op(f"fill {x - 4} {y + 1} {z + 4} {x + 5} {y + 7} {z + 12} minecraft:air")
         c.op("kill @e[type=!minecraft:player,distance=..60]")
         rest(c)
 
@@ -1748,4 +1778,41 @@ def hurt_beasts(c):
     finally:
         c.hud(True)
         c.op("kill @e[type=!minecraft:player,distance=..60]")
+        rest(c)
+
+
+@scene("moves-throw-the-player", prs=[],
+       needs="A pounce, a stomp, the scythe's walk and a charge move the one who does them")
+def moves_throw(c):
+    c.stage()
+    x, y, z = c.centre
+    c.view("behind")
+    c.hud(False)
+    try:
+        for form, hand, words, far, high in (
+            ("feral_pounce", "minecraft:air", "he springs forward off his feet", 2.5, .2),
+            ("ground_stomp", "minecraft:air", "he hops up and comes down hard, dust flying out round him", 0, .5),
+            ("mowers_walk", "jaymospowers:iron_war_scythe", "he steps forward with each of the cuts, left and right", 1.8, 0),
+            ("charge", "minecraft:iron_sword", "he charges forward low over the ground, several blocks, and doesn't float up", 5, 0),
+        ):
+            c.op(f"item replace entity @s weapon.mainhand with {hand}")
+            c.op(f"tp @s {x} {y + 1} {z - 4} 0 5")
+            time.sleep(1)
+            way, said = [], []
+
+            def goes(c):
+                time.sleep(.4)
+                said.append(c.op(f"crewform {form}"))
+                end = time.time() + 2.4
+                while time.time() < end:
+                    at = c.state()["pos"]
+                    way.append((at[2] - z + 4, at[1] - y - 1))
+                    time.sleep(.1)
+            c.film(f"{words}. Broken: he stays standing where he is", 3.5, goes)
+            ahead, up = max(w[0] for w in way), max(w[1] for w in way)
+            c.check(f"{form} moves him", ahead >= far and up >= high, (said, round(ahead, 2), round(up, 2)))
+            c.check(f"{form} doesn't carry him off", ahead < 12 and up < 2.5, (round(ahead, 2), round(up, 2)))
+    finally:
+        c.hud(True)
+        c.view("first")
         rest(c)

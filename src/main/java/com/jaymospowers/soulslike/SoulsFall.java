@@ -31,6 +31,8 @@ public final class SoulsFall {
 
 	/** Ticks after the leap before a landing counts (they're still on the ground as it starts). */
 	static final int LIFT_TICKS = 3;
+	/** And after this many, standing there with no fall behind them still counts: till then they may just be far from the server. */
+	static final int LIFT_WAIT = 12;
 	private static final Map<UUID, Fall> FALLING = new HashMap<>();
 
 	private SoulsFall() {
@@ -46,7 +48,7 @@ public final class SoulsFall {
 	public static boolean landed(ServerPlayer player, float fall) {
 		Fall leap = FALLING.get(player.getUUID());
 		long now = player.level().getGameTime();
-		if (leap == null || now - leap.since() < LIFT_TICKS) {
+		if (leap == null || now - leap.since() < (fall > 0.0F ? LIFT_TICKS : LIFT_WAIT)) {
 			return false;
 		}
 		FALLING.remove(player.getUUID());

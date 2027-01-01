@@ -63,6 +63,23 @@ public class Peek implements ModInitializer {
 					if (type == null) { c.getSource().sendFailure(Component.literal("nothing is saved as " + id)); return 0; }
 					((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) c.getSource().getPlayerOrException()).removeAttached(type); }
 				c.getSource().sendSuccess(() -> Component.literal("forgotten"), false); return 1; }))));
+		// /crewform <id>: does a weapon form (or "charge") at once as the player it runs as, for a scene about where the move takes them
+		CommandRegistrationCallback.EVENT.register((d, a, e) -> d.register(Commands.literal("crewform").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+			.then(Commands.argument("what", StringArgumentType.word()).executes(c -> form(c.getSource(), StringArgumentType.getString(c, "what"))))));
+	}
+	static int form(net.minecraft.commands.CommandSourceStack source, String id) {
+		try {
+			var who = source.getPlayerOrException();
+			if (id.equals("charge")) {
+				Class<?> arts = Class.forName("com.jaymoskingdoms.fight.combat.CombatArts");
+				var go = arts.getDeclaredMethod("go", net.minecraft.server.level.ServerLevel.class, net.minecraft.server.level.ServerPlayer.class, boolean.class); go.setAccessible(true);
+				boolean went = (boolean) go.invoke(null, who.level(), who, false); source.sendSuccess(() -> Component.literal(went ? "charged" : "no charge"), false); return 1;
+			}
+			Class<?> forms = Class.forName("com.jaymoskingdoms.forms.Forms"); var get = forms.getDeclaredMethod("get", String.class); get.setAccessible(true); Object form = get.invoke(null, id);
+			if (form == null) { source.sendFailure(Component.literal("no form " + id)); return 0; }
+			for (var m : forms.getDeclaredMethods()) if (m.getName().equals("perform") && m.getParameterCount() == 2) { m.setAccessible(true); m.invoke(null, who, form); source.sendSuccess(() -> Component.literal("did " + id), false); return 1; }
+			source.sendFailure(Component.literal("no way to do it")); return 0;
+		} catch (Exception x) { source.sendFailure(Component.literal(x + " " + x.getCause())); return 0; }
 	}
 	/** A static field, and through "." the fields of what it holds: capital.waiting */
 	static String read(String cls, String field) {

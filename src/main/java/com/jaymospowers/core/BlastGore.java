@@ -439,6 +439,7 @@ public final class BlastGore {
 			}
 			body.setDeltaMovement(t[0] * t[2], Math.max(v.y, CRUSH_LIFT * t[3]), t[1] * t[2]);
 			body.needsSync = true;
+			body.syncVelocity = true;
 			if (t[4] > 0.0 && (body instanceof Player p ? com.jaymospowers.fight.Footing.falls(p, PLAYER_THROW_FLOOR_CHANCE) : body.getRandom().nextFloat() < NPC_THROW_FLOOR_CHANCE)) {
 				if (body instanceof ServerPlayer player) {
 					com.jaymospowers.power.web.KitchenCompat.knockLimp(player, t[0] * THROW_TOPPLE, THROW_TOPPLE_LIFT, t[1] * THROW_TOPPLE);
