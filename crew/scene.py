@@ -111,8 +111,8 @@ class Cast:
         for name in list(HELD) + ["key.attack", "key.use"]:
             self.let_go(name)
         HELD.clear()
-        for command in ("gamemode creative", "power clear", "effect clear", "clear"):
-            crew.op(f"execute as {self.me} at @s run {command} @s" if command != "gamemode creative" else f"gamemode creative {self.me}")
+        for command in ("gamemode creative", "power clear", "effect clear", "clear", "wounds heal", "wounds mend"):
+            crew.op(f"execute as {self.me} at @s run {command} @s")
         if self.peek("com.jaymospowers.client.fight.FightModeClient", "engaged") == "true":
             self.key("key.keyboard.tab")
         self.view("first")
@@ -262,8 +262,8 @@ def play(names):
     logs = {"server": home + "/srv/console.log", "game": home + "/game/console.log"}
     for n in names:
         s, c = SCENES[n], Cast(n)
-        c.hud(True)
         print("== " + n, flush=True)
+        c.afresh(); c.hud(True)
         at = {k: os.path.getsize(p) for k, p in logs.items()}
         t = real.time(); crash = None
         try:
@@ -273,7 +273,6 @@ def play(names):
         alive = "pos" in c.state()
         if alive:
             time.rate(20)
-            c.afresh()
         report.append(dict(name=n, prs=s["prs"], needs=s["needs"], file=s["file"], checks=c.checks, clips=c.clips, notes=c.notes, broke=crash, game_alive=alive,
             errors={k: errors(p, at[k]) for k, p in logs.items()}, took=round(real.time() - t)))
         os.makedirs(home + "/films", exist_ok=True)

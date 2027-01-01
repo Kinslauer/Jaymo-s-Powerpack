@@ -78,7 +78,7 @@ def downed(c):
         c.op("kill @e[type=jaymospowers:severed_part,distance=..40]")
         c.op("summon minecraft:pillager ~ ~ ~2.5 {NoAI:1b,PersistenceRequired:1b,Health:1f,Rotation:[180f,0f]}")
         c.until(lambda: c.near("pillager", 6), 10)
-        c.op("damage @e[type=minecraft:pillager,limit=1,sort=nearest,distance=..6] 3 minecraft:generic")
+        c.op("damage @e[type=minecraft:pillager,limit=1,sort=nearest,distance=..6] 3 minecraft:player_attack by @s")
         if c.until(lambda: count(c, DOWN), 5):
             time.sleep(2)
             lying = c.near("pillager", 6)
@@ -88,7 +88,7 @@ def downed(c):
     return False
 
 
-@scene("holster-calms", prs=[3578, 4118], needs="Putting your weapon away in a fight calms those who can be calmed, each within five seconds")
+@scene("holster-calms", prs=[3578, 4118], needs="Putting your weapon away in a fight calms those who can be calmed, each within five seconds", fixed=True)
 def holster_calms(c):
     fresh(c, "minecraft:iron_sword")
     c.op("effect give @s minecraft:resistance 600 4 true")
@@ -114,7 +114,7 @@ def holster_calms(c):
     c.op("kill @e[type=jaymoskingdoms:folk,distance=..60]")
 
 
-@scene("hurled-blade", prs=[4118], needs="Hurled Blade throws the sword in your hand at the foe you look at")
+@scene("hurled-blade", prs=[4118], needs="Hurled Blade throws the sword in your hand at the foe you look at", fixed=True)
 def hurled_blade(c):
     fresh(c, "minecraft:iron_sword")
     c.op("summon minecraft:husk ~ ~ ~7 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}")
@@ -137,7 +137,7 @@ def hurled_blade(c):
     c.check("the thrown sword hurt the husk", not left or left[0]["hp"] < hp, f"{hp} -> {left[0]['hp'] if left else 'dead'}")
 
 
-@scene("headsmans-chop", prs=[4118], needs="Headsman's Chop takes the head off a foe who is down, every time")
+@scene("headsmans-chop", prs=[4118], needs="Headsman's Chop takes the head off a foe who is down, every time", fixed=True)
 def headsmans_chop(c):
     fresh(c, "minecraft:iron_axe")
     key = art(c, "headsmans_chop")
@@ -159,7 +159,7 @@ def headsmans_chop(c):
         c.check(f"{n}: his head came off", count(c, "@e[type=jaymospowers:severed_part,nbt={Part:1},distance=..40]"))
 
 
-@scene("crown-crusher", prs=[4118], needs="Crown Crusher bursts a foe who is down")
+@scene("crown-crusher", prs=[4118], needs="Crown Crusher bursts a foe who is down", fixed=True)
 def crown_crusher(c):
     fresh(c, "minecraft:mace")
     key = art(c, "crown_crusher")
@@ -184,7 +184,7 @@ def crown_crusher(c):
     c.check("the body burst (three parts or more on the floor)", parts >= 3, parts)
 
 
-@scene("warlord-parry", prs=[4118], needs="A Warlord's parry fills his Composure")
+@scene("warlord-parry", prs=[4118], needs="A Warlord's parry fills his Composure", fixed=True)
 def warlord_parry(c):
     fresh(c, "minecraft:iron_sword")
     # (left a Warlord afterwards: clearing a class opens the class choice)
@@ -217,7 +217,7 @@ def warlord_parry(c):
     c.op("kill @e[type=minecraft:husk,distance=..60]")
 
 
-@scene("spirit-guard", prs=[2945, 4118], needs="With a mana spirit out, holding the guard key puts it in front of you as your guard")
+@scene("spirit-guard", prs=[2945, 4118], needs="With a mana spirit out, holding the guard key puts it in front of you as your guard", fixed=True)
 def spirit_guard(c):
     fresh(c)
     for cmd in ("kingdom mana attune", "kingdom spirit give @s grimsby", "kingdom spirit set @s bond 100", "kingdom mana fill"):
@@ -250,7 +250,7 @@ def spirit_guard(c):
     c.op("kingdom spirit release")
 
 
-@scene("threatening-stance", prs=[4118], needs="Villagers who see you crouch with a drawn weapon mutter and back away")
+@scene("threatening-stance", prs=[4118], needs="Villagers who see you crouch with a drawn weapon mutter and back away", fixed=True)
 def threatening_stance(c):
     fresh(c, "minecraft:iron_sword")
     for x, z in ((-2, 3), (0, 4), (2, 3)):
@@ -276,7 +276,7 @@ def threatening_stance(c):
     c.op("kill @e[type=!minecraft:player,distance=..60]")
 
 
-@scene("cogtail-parts", prs=[3426, 4118], needs="Becoming a Cogtail fits the steel tail, the brass eyepiece and the reactor")
+@scene("cogtail-parts", prs=[3426, 4118], needs="Becoming a Cogtail fits the steel tail, the brass eyepiece and the reactor", fixed=True)
 def cogtail_parts(c):
     fresh(c)
     if attached(c, "jaymoskingdoms:cogtail_started"):
@@ -299,7 +299,7 @@ def cogtail_parts(c):
     c.check("the eyepiece is fitted", "eyepiece" in parts, parts)
 
 
-@scene("ogre-shield-yank", prs=[4118], needs="Yank tears the shield off an armoured ogre")
+@scene("ogre-shield-yank", prs=[4118], needs="Yank tears the shield off an armoured ogre", fixed=True)
 def ogre_shield_yank(c):
     fresh(c)
     for cmd in ("power set @s web", "power level @s 4", "power ready @s"):
@@ -357,7 +357,7 @@ def sky_flashes(c, hide):
     return ok
 
 
-@scene("stealth-ring-steady", prs=[3981, 4007, 4118], needs="With flashes reduced, the stealth ring's red arc stays steady when you are spotted")
+@scene("stealth-ring-steady", prs=[3981, 4007, 4118], needs="With flashes reduced, the stealth ring's red arc stays steady when you are spotted", fixed=True)
 def stealth_ring(c):
     fresh(c)
     if not c.check("Hide Sky Flashes is on", sky_flashes(c, True)):
@@ -391,7 +391,7 @@ def stealth_ring(c):
         sky_flashes(c, False)
 
 
-@scene("wheel-cut-pose", prs=[4118], needs="The body is seen making the Wheel Cut: the blade circled overhead, then one wide blow across")
+@scene("wheel-cut-pose", prs=[4118], needs="The body is seen making the Wheel Cut: the blade circled overhead, then one wide blow across", fixed=True)
 def wheel_cut(c):
     fresh(c, "minecraft:iron_sword")
     key = art(c, "wheel_cut")
