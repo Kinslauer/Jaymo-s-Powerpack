@@ -22985,3 +22985,11 @@ Andy's Pangaea picks, 2026-12-31.
 - **Who you've stood among up there** is remembered by kind (`SkyWatch.walked`), for telling a hermit.
 - Kingdoms asks all of this by name; the writing, the hermit and the towns are its.
 - Game tests; not played.
+
+## 0.42.18 (2027-01-01): Alchemy recipe pages - quicker to fill on joining a world (#4649)
+
+- **Joining a world**: the recipe viewer's (JEI's) Infusion Altar and Crucible pages look their ingredients up by name or
+  tag (`client/jei/SpecItems`) where they used to try every item in the game against each of the 122 recipes. Andy's
+  single-player log of 2027-01-01 had that among the top stacks of a 33 second freeze on joining.
+- The pages show the same items in the same order; game test `RecipeItemsTests` holds them to what the altar and crucible take.
+- Not played, and the time saved isn't measured in the full pack.
