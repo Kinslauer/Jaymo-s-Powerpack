@@ -19,7 +19,6 @@ com.jaymospowers.combat.GroundStab | digging a blade in against a push went with
 com.jaymospowers.combat.Grounded | left over from the old fight, taken out of Powers on 2026-12-25 (#4118)
 com.jaymospowers.combat.Guard | left over from the old fight, taken out of Powers on 2026-12-25 (#4118)
 com.jaymospowers.combat.GuardStances | left over from the old fight, taken out of Powers on 2026-12-25 (#4118)
-com.jaymospowers.combat.IncomingBlows | left over from the old fight, taken out of Powers on 2026-12-25 (#4118)
 com.jaymospowers.combat.OpenLines | left over from the old fight, taken out of Powers on 2026-12-25 (#4118)
 com.jaymospowers.combat.Sides | left over from the old fight, taken out of Powers on 2026-12-25 (#4118)
 com.jaymospowers.combat.SprintAttacks | left over from the old fight, taken out of Powers on 2026-12-25 (#4118)

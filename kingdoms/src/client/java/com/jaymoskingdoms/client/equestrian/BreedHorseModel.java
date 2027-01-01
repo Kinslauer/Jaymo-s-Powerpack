@@ -27,7 +27,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * (0.7.305) Our horses, skeleton horses and zombie horses: one rig, a build per breed (the destrier's crested neck and
  * deep chest, the courser's fine legs, the draft's feathered hooves and Roman nose, the steppe pony's standing mane, the
- * desert horse's dished face, the long manes falling over the neck, and the bat horse with its wings), read from
+ * desert horse's dished face, the long manes falling over the neck, and the bat horse, whose wings are {@link WonderLayer}'s), read from
  * {@code assets/jaymoskingdoms/horse/builds.json} ({@code tools/gen_horses.py}). Each build is a group under the root
  * and only the horse's own is shown. Its bones keep the names and pivots of the Mo' Creatures horse we drew before, and
  * move as that one did: the jointed legs (each lower leg swings from the end of the one above, the cannon bending as the
@@ -43,7 +43,7 @@ class BreedHorseModel extends EntityModel<BreedHorseRenderer.State> {
 	/** The head's pitch at rest, reared and grazing. */
 	private static final float HEAD_TILT = 30.0F * DEG, HEAD_TILT_REARED = 15.0F * DEG, HEAD_TILT_GRAZING = 2.18166F;
 	/**
-	 * (0.7.322, a taller horse after SWEM's look) the legs are this much longer (the body, saddle, tail and wings sit that
+	 * (0.7.322, a taller horse after SWEM's look) the legs are this much longer (the body, saddle and tail sit that
 	 * much higher) and the neck this much longer (the head set out along it); as {@code LIFT} and {@code NECK} in
 	 * tools/horse_rig.py. Everything is posed as a change from each build's own rest pose (builds.json), so a build
 	 * brought in from Blockbench with other proportions moves the same way. (0.7.322, later) Both 0 while the horses are
@@ -265,8 +265,6 @@ class BreedHorseModel extends EntityModel<BreedHorseRenderer.State> {
 		final List<ModelPart> forelock = new ArrayList<>();
 		/** The mane that falls over the neck, on the long-maned builds. */
 		final @Nullable ModelPart maneFlow;
-		/** The bat horse's wings. */
-		final @Nullable ModelPart innerWing, midWing, outerWing, innerWingR, midWingR, outerWingR;
 
 		Rig(ModelPart g) {
 			this.group = g;
@@ -313,13 +311,6 @@ class BreedHorseModel extends EntityModel<BreedHorseRenderer.State> {
 					this.forelock.add(this.head.getChild(name));
 				}
 			}
-			boolean wings = g.hasChild("inner_wing");
-			this.innerWing = wings ? g.getChild("inner_wing") : null;
-			this.midWing = wings ? g.getChild("mid_wing") : null;
-			this.outerWing = wings ? g.getChild("outer_wing") : null;
-			this.innerWingR = wings ? g.getChild("inner_wing_r") : null;
-			this.midWingR = wings ? g.getChild("mid_wing_r") : null;
-			this.outerWingR = wings ? g.getChild("outer_wing_r") : null;
 			this.headParts = new ModelPart[] {this.head, this.leftEar, this.rightEar, this.neck, this.mane, this.upperMouth, this.lowerMouth,
 				this.upperMouthOpen, this.lowerMouthOpen, this.headSaddle, this.bitLeft, this.bitRight};
 			this.saddleParts = new ModelPart[] {this.saddle, this.saddleB, this.saddleC, this.stirrupLeft, this.stirrupLeftIron, this.stirrupRight,
@@ -471,7 +462,6 @@ class BreedHorseModel extends EntityModel<BreedHorseRenderer.State> {
 			}
 			this.reinLeft.visible = this.reinRight.visible = state.headstall && ridden;
 			this.kneel(state.kneel);
-			this.wings(state, walked, ticks, stand);
 		}
 
 		/** Kneeling, {@code k} of the way down (0-1): the horse lowered, its legs folded under it. */
@@ -489,43 +479,6 @@ class BreedHorseModel extends EntityModel<BreedHorseRenderer.State> {
 				float lower = Mth.lerp(k, l[1].xRot, fore ? KNEEL_FORE_LOWER : KNEEL_HIND_LOWER);
 				leg(l[0], l[1], l[2], upper, lower, upper, upper, 0.0F);
 			}
-		}
-
-		/** The bat horse's wings: folded along its sides on the ground, spread in the air, beating while it climbs. */
-		private void wings(BreedHorseRenderer.State state, float walked, float ticks, float stand) {
-			if (this.innerWing == null || this.midWing == null || this.outerWing == null || this.innerWingR == null || this.midWingR == null
-				|| this.outerWingR == null) {
-				return;
-			}
-			ModelPart[] all = {this.innerWing, this.midWing, this.outerWing, this.innerWingR, this.midWingR, this.outerWingR};
-			for (ModelPart part : all) {
-				part.visible = state.wings;
-				part.xRot = this.body.xRot;
-			}
-			if (!state.wings) {
-				return;
-			}
-			this.innerWing.y = this.innerWing.getInitialPose().y() + (stand > 0.5F ? -8.0F : 0.0F);
-			this.innerWing.z = this.innerWing.getInitialPose().z() + (stand > 0.5F ? 10.0F : 0.0F);
-			float wingRot = state.flapping ? Mth.cos(ticks * 0.3F + Mth.PI) * 1.2F : Mth.cos(walked * 0.5F) * 0.1F;
-			if (state.airborne) {
-				this.outerWing.yRot = -0.3228859F + wingRot / 2.0F;
-				this.outerWingR.yRot = 0.3228859F - wingRot / 2.0F;
-			} else {
-				wingRot = 60.0F * DEG;
-				this.outerWing.yRot = -90.0F * DEG;
-				this.outerWingR.yRot = 90.0F * DEG;
-			}
-			this.innerWingR.y = this.innerWing.y;
-			this.innerWingR.z = this.innerWing.z;
-			this.outerWing.x = this.innerWing.x + Mth.cos(wingRot) * 12.0F;
-			this.outerWingR.x = this.innerWingR.x - Mth.cos(wingRot) * 12.0F;
-			this.midWing.y = this.midWingR.y = this.innerWing.y;
-			this.outerWing.y = this.innerWing.y + Mth.sin(wingRot) * 12.0F;
-			this.outerWingR.y = this.innerWingR.y + Mth.sin(wingRot) * 12.0F;
-			this.midWing.z = this.midWingR.z = this.outerWing.z = this.outerWingR.z = this.innerWing.z;
-			this.midWing.zRot = this.innerWing.zRot = this.outerWing.zRot = wingRot;
-			this.innerWingR.zRot = this.midWingR.zRot = this.outerWingR.zRot = -wingRot;
 		}
 
 		/** (0.7.445) Eased in and out (smoothstep), for vanilla's straight rear and graze blends. */

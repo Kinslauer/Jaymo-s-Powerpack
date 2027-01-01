@@ -178,8 +178,16 @@ final class TowerWatch {
 			&& (mob.getBlockX() == front.getX() && mob.getBlockZ() == front.getZ() || open(level, mob, new Vec3(x, foot.getY() - mob.getY(), z)))) {
 			mob.getNavigation().stop();
 			mob.getMoveControl().setWantedPosition(top.getX() + 0.5, foot.getY(), top.getZ() + 0.5, WallArchers.RETURN_SPEED);
-		} else if (mob.getNavigation().isDone() || mob.tickCount % 20 == 0) {
-			mob.getNavigation().moveTo(front.getX() + 0.5, front.getY(), front.getZ() + 0.5, WallArchers.RETURN_SPEED);
+		} else {
+			// A path can finish beside the approach square, still too far to take the ladder.
+			Vec3 approach = Vec3.atBottomCenterOf(front);
+			Vec3 step = approach.subtract(mob.position());
+			if (step.horizontalDistanceSqr() < 4.0 && Math.abs(step.y) < 1.0 && open(level, mob, step)) {
+				mob.getNavigation().stop();
+				mob.getMoveControl().setWantedPosition(approach.x, approach.y, approach.z, WallArchers.RETURN_SPEED);
+			} else if (mob.getNavigation().isDone() || mob.tickCount % 20 == 0) {
+				mob.getNavigation().moveTo(mob.getNavigation().createPath(front, 0), WallArchers.RETURN_SPEED);
+			}
 		}
 		return true;
 	}

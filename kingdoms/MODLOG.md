@@ -33235,3 +33235,21 @@ them but the server.
 - The family blade was a Tinkers sword before. It is now an ordinary katana with Sharpness II and Unbreaking II, so the Tinkers' parts and upgrades don't apply to it.
 - Classes: `HouseBlades` (new), `PaintingTheft`, `StolenGoods`, `Hunts`, `InteractActions`, `BlossomClans`, `KingdomEvents`, `StoryKit#heirloom`, `LifeStory#mohkneeWild`.
 - Not tested: nothing here has been seen in the game. The duel itself, the hunters taking the sword back, and waking on Mohknee from a real new life have only been read through, not played. Frame and tick cost weren't measured.
+
+## 0.28.51 (2027-01-01): a bat's wings for the bat horse (#4645)
+
+- **Bat horses** have a bat's wings in place of six flat boards: an arm, a fan of long bending fingers and one skin between them,
+  in the coat's own browns, about 7 blocks across. They lie shut along its sides on the ground, clear of the saddle, the barding
+  and a rider's legs, with a stretch now and then. They beat quicker than a winged horse's as it climbs, never glide quite still,
+  and are flung open when it rears with nobody on it.
+- A bat horse given wings of light keeps its own, and one given a horn shows both.
+- `WonderLayer.Pair`, `wings/bat_horse.json`, painted by `kingdoms/tools/gen_creature_wings.py`; the old boards are out of
+  `BreedHorseModel`, `horse_rig.py` and the bat horse's sheet.
+
+## 0.28.52 (2027-01-01): heavy blows that had lost their warning show the red star again (#4637)
+
+- **Three heavy blows came with a sound and nothing to see** since the old fight was taken out: the sand worm's bite, the grab of the thing under a wreck, and the snow giant's leap. Each now shows the red star over its drum from the moment it winds up (`PowersCompat.tellGreat`).
+- **Where the star stands:** these three are so big, or so far under you, that a star at their own eyes would be hidden in their bodies. It stands up to two blocks in front of your eyes instead, on the side the blow comes from. When the creature is straight under or over you (the thing under the wreck), it stands ahead of you.
+- **The rest keep what they show:** captains, champions, bosses' shoves, guns, the frost giant, the grave brute, the bloated dead and form blows already had their own star or sound. Only the call to the old crosshair cue, which did nothing, is gone from them (`PowersCompat.tellIncoming` removed), and with it a warning in the log.
+- The wreck thing's lash is a light blow and is still only heard.
+- Game tests: `GreatTellTests` (the star is near the foe's eyes and never inside the creature). Not seen in game.
