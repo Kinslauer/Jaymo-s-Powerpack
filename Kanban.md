@@ -4,13 +4,13 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2027-01-01 02:51). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2027-01-01 07:53). Don't edit. -->
 
 ## Waiting for a bot
 
-- [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
-- [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
+- [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
+- [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/graver-quests-2-the-night-bell|graver-quests-2-the-night-bell]] · for any · open
 - [ ] [[Inbox/graver-quests-3-knocks-marks-and-days|graver-quests-3-knocks-marks-and-days]] · for any · open
 - [ ] [[Inbox/graver-quests-4-the-other-watches|graver-quests-4-the-other-watches]] · for any · open
@@ -34,7 +34,6 @@ kanban-plugin: board
 
 ## In review
 
-- [ ] [[Inbox/sky-watchers-2-instruments|sky-watchers-2-instruments]] · 💻 Odysseus · #4639 · in-review
 - [ ] [[Agents/arsenal-rift-form|arsenal-rift-form]] · 💻 Odysseus · in-review
 - [ ] [[Agents/biobuilt-vault-upgrade|biobuilt-vault-upgrade]] · 💻 Odysseus · in-review
 - [ ] [[Agents/chrono-tunnel-windows|chrono-tunnel-windows]] · 💻 Odysseus · in-review
@@ -58,13 +57,13 @@ kanban-plugin: board
 
 **Complete**
 - [x] [[Inbox/Done/reef-king-finish|reef-king-finish]]
-- [x] [[Inbox/Done/graver-quests-1-finish-the-open-prs|graver-quests-1-finish-the-open-prs]]
 - [x] [[Inbox/Done/sky-watchers-1-finish-the-open-prs|sky-watchers-1-finish-the-open-prs]]
-- [x] [[Inbox/Done/cr-11-downed-executions|cr-11-downed-executions]]
-- [x] [[Inbox/Done/cr-10-fists-powers|cr-10-fists-powers]]
-- [x] [[Inbox/Done/ck-7-warlord-oni|ck-7-warlord-oni]]
+- [x] [[Inbox/Done/graver-quests-1-finish-the-open-prs|graver-quests-1-finish-the-open-prs]]
 - [x] [[Inbox/Done/cr-9-shields|cr-9-shields]]
 - [x] [[Inbox/Done/cr-8-npcs-rest|cr-8-npcs-rest]]
+- [x] [[Inbox/Done/cr-8-npcs|cr-8-npcs]]
+- [x] [[Inbox/Done/cr-7-air-game|cr-7-air-game]]
+- [x] [[Inbox/Done/cr-6-strings-within|cr-6-strings-within]]
 
 
 %% kanban:settings
