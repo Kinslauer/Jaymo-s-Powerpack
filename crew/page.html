@@ -39,11 +39,10 @@ article .said{display:inline-block;font-weight:700;padding:2px 10px;border-radiu
 {
 const D=/*DATA*/null, $=i=>document.getElementById(i), SAID={works:"Works",broken:"Broken",looks:"Looks wrong",missed:"Not reached"};
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
-const film=(c,auto)=>{const s="films/"+c.f;if(c.still)return el("img",{src:s+".jpg",alt:c.sees,loading:"lazy"});
-  const v=el("video",{src:s+".mp4",poster:s+".jpg",muted:true,loop:true,playsInline:true,controls:!auto,preload:auto?"auto":"none"});v.setAttribute("aria-label",c.sees);
-  if(auto&&!matchMedia("(prefers-reduced-motion:reduce)").matches)v.autoplay=true;else v.controls=true;return v};
+const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const top1=c=>{if(c.still)return el("img",{src:"films/"+c.f,alt:c.sees});const v=el("video",{src:"films/"+c.f,muted:true,loop:true,playsInline:true,controls:still,autoplay:!still});v.setAttribute("aria-label",c.sees);return v};
 $("lead").textContent=D.lead;$("how").textContent=D.how;
-for(const c of D.pair)$("pair").append(el("figure",{},film(c,true),el("figcaption",{textContent:c.sees})));
+for(const c of D.pair)$("pair").append(el("figure",{},top1(c),el("figcaption",{textContent:c.sees})));
 for(const k of Object.keys(SAID))$("tally").append(el("div",{className:k},el("b",{textContent:D.scenes.filter(s=>s.verdict===k).length}),SAID[k]));
 for(const m of D.mended)$("mended").querySelector("ul").append(el("li",{},el("h3",{textContent:m.what}),el("p",{className:"dim",textContent:m.how})));
 let db=null;const pressed={};
@@ -52,11 +51,17 @@ const save=async(path,data)=>{if(!db){$("saved").textContent="Open this page sig
 const choice=(path,options)=>{const box=el("div",{className:"acts"});pressed[path]=v=>{for(const b of box.children)b.setAttribute("aria-pressed",b.value===v)};
   for(const o of options){const b=el("button",{value:o},el("span",{textContent:o}));b.setAttribute("aria-pressed","false");b.onclick=async()=>{if(await save(path,{answer:o}))pressed[path](o)};box.append(b)}return box};
 for(const a of D.asks)$("asks").append(el("div",{className:"row"},el("div",{},el("h3",{textContent:a.ask}),el("p",{textContent:a.why})),choice("answers/"+a.id,a.options)));
-const cards=D.scenes.map(s=>{const stage=el("div"),sees=el("p",{className:"sees dim"}),strip=el("div",{className:"strip"});
-  const show=i=>{stage.replaceChildren(film(s.clips[i]));sees.textContent="You should see: "+s.clips[i].sees;[...strip.children].forEach((b,j)=>b.setAttribute("aria-pressed",i===j))};
-  if(s.clips.length>1)s.clips.forEach((c,i)=>{const b=el("button",{ariaLabel:"Film "+(i+1)},el("span",{textContent:i+1}));b.onclick=()=>show(i);strip.append(b)});
-  if(s.clips.length)show(Math.min(s.best||0,s.clips.length-1));
-  const e=el("article",{},stage,strip,el("span",{className:"said "+s.verdict,textContent:SAID[s.verdict]}),el("h3",{textContent:s.needs}),el("p",{className:"dim",textContent:s.why}),sees,choice("marks/"+s.name,["Agree","Disagree"]));
+const cards=D.scenes.map(s=>{const sees=el("p",{className:"sees dim"}),strip=el("div",{className:"strip"});let on=0;
+  const v=s.clips.length?el("video",{muted:true,playsInline:true,controls:true,preload:"none"}):el("p",{className:"dim",textContent:"No film: the game never got that far."});
+  const show=(i,go)=>{on=i;const c=s.clips[i];sees.textContent="You should see: "+c.sees;v.setAttribute("aria-label",c.sees);[...strip.children].forEach((b,j)=>b.setAttribute("aria-pressed",i===j));
+    if(go){if(!v.src)v.src="films/"+s.name+".mp4#t="+c.at[0];v.currentTime=c.at[0]+.02;v.play().catch(()=>{})}};
+  if(s.clips.length>1)s.clips.forEach((c,i)=>{const b=el("button",{ariaLabel:"Film "+(i+1)},el("span",{textContent:i+1}));b.onclick=()=>show(i,true);strip.append(b)});
+  if(s.clips.length){const b=s.best||0,c=s.clips[b];show(b);
+    // (loaded as it comes near, its picture taken from the middle of the best clip; a clip then repeats until another is chosen)
+    new IntersectionObserver((x,o)=>{if(x[0].isIntersecting){o.disconnect();v.preload="metadata";v.src="films/"+s.name+".mp4#t="+((c.at[0]+c.at[1])/2).toFixed(2)}},{rootMargin:"600px"}).observe(v);
+    v.addEventListener("play",()=>{const c=s.clips[on];if(!v.dataset.ran){v.dataset.ran=1;v.currentTime=c.at[0]+.02}},{once:true});
+    v.addEventListener("timeupdate",()=>{const c=s.clips[on];if(!v.paused&&v.currentTime>c.at[1]-.06&&v.currentTime<c.at[1]+.5)v.currentTime=c.at[0]+.02})}
+  const e=el("article",{},v,strip,el("span",{className:"said "+s.verdict,textContent:SAID[s.verdict]}),el("h3",{textContent:s.needs}),el("p",{className:"dim",textContent:s.why}),sees,choice("marks/"+s.name,["Agree","Disagree"]));
   return{e,s,t:(s.name+" "+s.needs+" "+s.why+" "+s.area).toLowerCase()}});
 $("films").append(...cards.map(c=>c.e));
 let only="";const sift=()=>{const q=$("find").value.toLowerCase();for(const c of cards)c.e.hidden=!!(only&&c.s.verdict!==only||q&&!c.t.includes(q))};

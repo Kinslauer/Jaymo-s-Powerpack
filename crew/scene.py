@@ -89,6 +89,8 @@ class Cast:
         crew.op("weather clear 999999")
         crew.op(f"execute in minecraft:overworld run tp {self.me} {x} {y + 1} {z} 0 0")
         self.calm()
+        if time_of_day == "noon":      # (a new floor is black until the light is worked out)
+            self.until(lambda: self.state().get("light", 0) >= 14, 15)
         time.rate(Clock.PACE)
 
     def calm(self, seconds=4):

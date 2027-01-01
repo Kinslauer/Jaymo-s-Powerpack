@@ -10,17 +10,21 @@ from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
-def small(job):
-    """A film small enough to watch on a phone, and its middle picture."""
-    src, out = job
-    if src.endswith(".jpg"):
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-vf", "scale=960:-2", "-q:v", "5", out + ".jpg"], check=True)
-        return
-    if not os.path.exists(out + ".mp4"):
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-vf", "scale=854:-2,fps=20", "-c:v", "libx264", "-crf", "29",
-                        "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", out + ".mp4"], check=True)
-    length = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", src], capture_output=True, text=True).stdout or 1)
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(length * .55), "-i", src, "-frames:v", "1", "-vf", "scale=640:-2", "-q:v", "6", out + ".jpg"], check=True)
+def reel(job):
+    """A scene's clips in one film small enough for a phone. Gives back where each begins and ends."""
+    sources, out = job
+    marks, at, parts, chain = [], 0.0, [], ""
+    for i, src in enumerate(sources):
+        still = src.endswith(".jpg")
+        length = 3.0 if still else float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", src], capture_output=True, text=True).stdout)
+        parts += (["-loop", "1", "-t", "3"] if still else []) + ["-i", src]
+        chain += f"[{i}:v]scale=854:480:force_original_aspect_ratio=decrease,pad=854:480:-1:-1,setsar=1,fps=20,format=yuv420p[v{i}];"
+        marks.append([round(at, 2), round(at + length, 2)]); at += length
+    chain += "".join(f"[v{i}]" for i in range(len(sources))) + f"concat=n={len(sources)}:v=1[v]"
+    if not os.path.exists(out):
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *parts, "-filter_complex", chain, "-map", "[v]", "-c:v", "libx264", "-crf", "29", "-preset", "slow",
+                        "-g", "20", "-movflags", "+faststart", "-an", out], check=True)
+    return marks
 
 
 def build(out, folders):
@@ -32,18 +36,15 @@ def build(out, folders):
             v = verdicts.get(r["name"])
             if not v:
                 continue
-            clips = []
-            for i, c in enumerate(r["clips"]):
-                src = os.path.join(folder, os.path.basename(c["file"]))
-                if not os.path.exists(src):
-                    continue
-                name = os.path.splitext(os.path.basename(src))[0]
-                jobs.append((src, f"{out}/films/{name}"))
-                clips.append(dict(f=name, still=src.endswith(".jpg"), sees=c["label"]))
-            scenes.append(dict(name=r["name"], area=r["file"][:-3], prs=r["prs"], needs=r["needs"], verdict=v["verdict"], why=v["why"], clips=clips,
-                               checks=[[k["what"], k["ok"]] for k in r["checks"]]))
+            clips = [(os.path.join(folder, os.path.basename(c["file"])), c["label"]) for c in r["clips"]]
+            clips = [c for c in clips if os.path.exists(c[0])]
+            scenes.append(dict(name=r["name"], area=r["file"][:-3], needs=r["needs"], verdict=v["verdict"], why=v["why"], best=v.get("best", 0), clips=[dict(sees=c[1]) for c in clips]))
+            if clips:
+                jobs.append(([c[0] for c in clips], f"{out}/films/{r['name']}.mp4", scenes[-1]))
     with ThreadPoolExecutor(2) as pool:
-        list(pool.map(small, jobs))
+        for job, marks in zip(jobs, pool.map(lambda j: reel(j[:2]), jobs)):
+            for clip, mark in zip(job[2]["clips"], marks):
+                clip["at"] = mark
     words = json.load(open(out + "/words.json"))
     page = open(HERE + "/page.html").read()
     data = json.dumps(dict(words, scenes=scenes), ensure_ascii=False).replace("<", "\\u003c")
