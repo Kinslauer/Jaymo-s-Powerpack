@@ -1,10 +1,13 @@
 package com.jaymoskingdoms;
 
-import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
 import com.jaymoskingdoms.Temperaments.Temperament;
 import com.jaymoskingdoms.night.undead.HollowBlight;
 import com.jaymoskingdoms.night.undead.RisenSelves;
 import com.jaymoskingdoms.night.undead.Thralls;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.HolyUpgrades;
+import com.jaymoskingdoms.player.skills.Litany;
 import com.jaymoskingdoms.player.training.ClassTeachers;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
@@ -99,7 +102,7 @@ public final class Restoration {
 	static final float SANCTUARY_HEAL = 1.0F, SANCTUARY_SEAR = 1.0F;
 	/** Restoration: the hunger it costs whoever casts or reads it; the chance of its scroll in the rarest chests. */
 	static final int RESTORATION_HUNGER = 6;
-	static final float SCROLL_LOOT_CHANCE = 0.08F;
+	public static final float SCROLL_LOOT_CHANCE = 0.08F;
 
 	// ---- the healers ----
 	/** (0.7.498) A healer's prices (emeralds' worth, asked in the town's coin: {@link Money#text}): mending your wounds, a Scroll of Mending, a Scroll of Restoration. */
@@ -206,7 +209,7 @@ public final class Restoration {
 	}
 
 	/** Someone a healer's magic is for: not a monster, not one going for {@code healer}, not undead. */
-	static boolean friend(LivingEntity healer, LivingEntity e) {
+	public static boolean friend(LivingEntity healer, LivingEntity e) {
 		return e.isAlive() && !(e instanceof Enemy) && !undead(e) && !(e instanceof Mob m && m.getTarget() == healer);
 	}
 
@@ -234,7 +237,7 @@ public final class Restoration {
 	}
 
 	/** One of a healer's keys by itself, for the skill bar ({@link BarAbilities}): {@code mend}, {@code renewal} or {@code rekindle}. */
-	static void one(ServerPlayer player, ServerLevel level, String what) {
+	public static void one(ServerPlayer player, ServerLevel level, String what) {
 		LivingEntity target = Arcana.sighted(player);
 		switch (what) {
 			case "mend" -> mend(player, level, target != null && player.distanceTo(target) <= MEND_REACH ? target : null);
@@ -665,7 +668,7 @@ public final class Restoration {
 	// ---- healers' services -------------------------------------------------------------------------------------------
 
 	/** What a healer offers {@code player} (option kinds), a court wizard's ({@code wizard}) or a cleric's. */
-	static List<String> services(ServerPlayer player, LivingEntity healer, boolean wizard) {
+	public static List<String> services(ServerPlayer player, LivingEntity healer, boolean wizard) {
 		List<String> out = new ArrayList<>();
 		// (0.7.231) nothing for a known necromancer or blood mage
 		if (ForbiddenArts.known(player)) {
@@ -707,7 +710,7 @@ public final class Restoration {
 	}
 
 	/** An option's line, and whether it can be taken now. */
-	static Component optionLine(ServerPlayer player, LivingEntity healer, String kind) {
+	public static Component optionLine(ServerPlayer player, LivingEntity healer, String kind) {
 		return switch (kind) {
 			case "parasite" -> Component.translatable("talk.jaymoskingdoms.healer.parasite", Money.text(player, parasitePrice(player, healer)));
 			case "treatment" -> Component.translatable("talk.jaymoskingdoms.healer.treatment", Money.text(player, Money.worth(Healing.treatmentPrice(player))));
@@ -722,7 +725,7 @@ public final class Restoration {
 		};
 	}
 
-	static boolean optionOpen(ServerPlayer player, LivingEntity healer, String kind) {
+	public static boolean optionOpen(ServerPlayer player, LivingEntity healer, String kind) {
 		// (0.7.498) what the coins carried are worth here (foreign coins at a cut), not their face
 		return switch (kind) {
 			case "parasite" -> FoulWater.hasParasite(player) && Money.canPay(player, parasitePrice(player, healer));
@@ -759,7 +762,7 @@ public final class Restoration {
 	}
 
 	/** An answer to a cleric's offer; false when it wasn't one. */
-	static boolean answer(ServerPlayer player, TalkNet.Answer answer) {
+	public static boolean answer(ServerPlayer player, TalkNet.Answer answer) {
 		Offer offer = OFFERS.get(player.getUUID());
 		if (offer == null || offer.healer() != answer.entityId()) {
 			return false;
@@ -774,7 +777,7 @@ public final class Restoration {
 	}
 
 	/** Does what {@code kind} asks of {@code healer} for {@code player}, if they can pay; true if it was a healer's kind. */
-	static boolean serve(ServerPlayer player, LivingEntity healer, String kind) {
+	public static boolean serve(ServerPlayer player, LivingEntity healer, String kind) {
 		ServerLevel level = player.level();
 		if (ClassTeachers.handles(kind)) {
 			return ClassTeachers.serve(player, healer, kind);

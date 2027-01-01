@@ -5,6 +5,7 @@ import com.jaymoskingdoms.monsters.Sightings;
 import com.jaymoskingdoms.night.vampires.Accusations;
 import com.jaymoskingdoms.night.vampires.Vampires;
 import com.jaymoskingdoms.player.faith.Patron;
+import com.jaymoskingdoms.player.skills.Classes;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;

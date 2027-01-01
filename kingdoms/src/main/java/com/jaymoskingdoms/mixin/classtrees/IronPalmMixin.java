@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin.classtrees;
 
-import com.jaymoskingdoms.FaithExtras;
+import com.jaymoskingdoms.player.skills.FaithExtras;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;

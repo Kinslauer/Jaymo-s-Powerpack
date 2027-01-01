@@ -1,0 +1,10 @@
+{
+	"entity.jaymospowers.pale_drake": "Pale Drake",
+	"message.jaymospowers.inside_black.woke": "You're inside it. Your body is still out there. You have five minutes.",
+	"message.jaymospowers.inside_black.drake": "Something is chained under the pale light. Others woke with you. They'll fight.",
+	"message.jaymospowers.inside_black.chained": "It can't rise. Strike its chains, or pull at them.",
+	"message.jaymospowers.inside_black.free": "It's loose. Climb on, and it will take you back to your body.",
+	"message.jaymospowers.inside_black.late": "Your body is going cold.",
+	"message.jaymospowers.inside_black.last": "You can hardly feel your body now.",
+	"message.jaymospowers.inside_black.home": "You're back in your body."
+}

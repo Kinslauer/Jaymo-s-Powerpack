@@ -4,7 +4,7 @@ import com.jaymoskingdoms.Aliens;
 import com.jaymoskingdoms.Assassins;
 import com.jaymoskingdoms.BetterCombatBridge;
 import com.jaymoskingdoms.Careers;
-import com.jaymoskingdoms.ClassPerks;
+import com.jaymoskingdoms.player.skills.ClassPerks;
 import com.jaymoskingdoms.Crewmen;
 import com.jaymoskingdoms.FactionType;
 import com.jaymoskingdoms.Folk;

@@ -2,7 +2,7 @@ package com.jaymoskingdoms.mixin.mca;
 
 import com.jaymoskingdoms.FriendAsks;
 import com.jaymoskingdoms.HeartsGuard;
-import com.jaymoskingdoms.Presence;
+import com.jaymoskingdoms.player.skills.Presence;
 import java.util.UUID;
 import net.conczin.mca.entity.ai.Memories;
 import net.conczin.mca.entity.ai.brain.VillagerBrain;

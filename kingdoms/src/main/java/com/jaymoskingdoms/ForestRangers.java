@@ -1,8 +1,9 @@
 package com.jaymoskingdoms;
 
-import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
 import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.forms.Lasso;
+import com.jaymoskingdoms.player.skills.Classes;
 import com.jaymoskingdoms.world.animals.BoneCharm;
 import java.util.ArrayDeque;
 import java.util.ArrayList;

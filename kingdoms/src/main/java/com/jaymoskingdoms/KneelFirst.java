@@ -32,7 +32,7 @@ public final class KneelFirst {
 	}
 
 	/** Whether {@code player} is down on one knee just now. */
-	static boolean kneeling(ServerPlayer player) {
+	public static boolean kneeling(ServerPlayer player) {
 		if (!looked) {
 			looked = true;
 			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {

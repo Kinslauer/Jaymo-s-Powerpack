@@ -61,7 +61,7 @@ public final class PlayerStory {
 	 * What a chapter is about: how many days folk talk of it (0: for good), and how many lines there are for someone who was
 	 * there, who heard it with your name, and who heard it without ({@code story.jaymoskingdoms.told.<kind>.<there|heard|far>.N}).
 	 */
-	enum Kind {
+	public enum Kind {
 		/** How this life started ({@code about}: the start). Those about the place use their own lines ({@link StoryTalk#met}). */
 		START(21, 0, 0, 0),
 		/** A camp's raid on a town beaten off, a siege of it broken, with the player among its defenders. */
@@ -122,7 +122,7 @@ public final class PlayerStory {
 	}
 
 	/** How someone knows a chapter: they were about when it happened; word reached them, with a name; word reached them without. */
-	enum Step {
+	public enum Step {
 		THERE, HEARD, FAR;
 
 		String key() {
@@ -272,7 +272,7 @@ public final class PlayerStory {
 	}
 
 	/** How {@code who} knows how {@code player}'s life started, if they do and it was as one of {@code starts}; else null. */
-	static @Nullable Step knowsStart(ServerPlayer player, LivingEntity who, LifeStory.Start... starts) {
+	public static @Nullable Step knowsStart(ServerPlayer player, LivingEntity who, LifeStory.Start... starts) {
 		if (!(who.level() instanceof ServerLevel level)) {
 			return null;
 		}
@@ -290,7 +290,7 @@ public final class PlayerStory {
 	}
 
 	/** How {@code who} knows of anything of {@code kind} in {@code player}'s story, or null if they know of none. */
-	static @Nullable Step knows(ServerPlayer player, LivingEntity who, Kind kind) {
+	public static @Nullable Step knows(ServerPlayer player, LivingEntity who, Kind kind) {
 		if (who.level() instanceof ServerLevel level) {
 			for (Chapter c : of(player)) {
 				Step step = c.type() == kind ? knows(level, player, who, c) : null;
@@ -303,7 +303,7 @@ public final class PlayerStory {
 	}
 
 	/** Who raised {@code player} (the key of their answer), if {@code who} would know: a friend, or the family they live with. */
-	static @Nullable String raisedBy(ServerPlayer player, LivingEntity who) {
+	public static @Nullable String raisedBy(ServerPlayer player, LivingEntity who) {
 		if (!(who instanceof Villager v) || Identities.hiddenFrom(player, who)
 			|| McaCompat.heartsOf(v, player) < FRIEND_HEARTS && !FarmhandHome.familyOf(v, player)) {
 			return null;

@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.skills.Classes;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
@@ -133,7 +134,7 @@ public final class OfficerArmour {
 	}
 
 	/** What a Marksman's ranged blows are multiplied by for the pieces they wear (1 for anyone else). */
-	static float rangedBonus(ServerPlayer shooter) {
+	public static float rangedBonus(ServerPlayer shooter) {
 		return Classes.is(shooter, Classes.PlayerClass.MARKSMAN) ? 1.0F + RANGED_PER_PIECE * pieces(shooter) : 1.0F;
 	}
 

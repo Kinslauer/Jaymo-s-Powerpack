@@ -1,6 +1,10 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.money.Money;
+import com.jaymoskingdoms.player.skills.AttributePractice;
+import com.jaymoskingdoms.player.skills.FeatsTrade;
+import com.jaymoskingdoms.player.skills.Presence;
+import com.jaymoskingdoms.player.skills.Sparks;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;

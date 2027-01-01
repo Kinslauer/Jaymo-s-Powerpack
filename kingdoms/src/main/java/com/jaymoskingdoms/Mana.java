@@ -1,8 +1,15 @@
 package com.jaymoskingdoms;
 
-import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.ArcaneExtras;
+import com.jaymoskingdoms.player.skills.AttributePractice;
+import com.jaymoskingdoms.player.skills.ClassCasters;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
 import com.jaymoskingdoms.fight.combat.Will;
 import com.jaymoskingdoms.night.undead.Reaper;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.Paths;
+import com.jaymoskingdoms.player.skills.Skills;
+import com.jaymoskingdoms.player.skills.Stats;
 import com.mojang.serialization.Codec;
 import java.util.Map;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -79,9 +86,9 @@ public final class Mana {
 	 * The most mana a natural (Mage, Sorcerer) and one who found it hold, and what each Arcana point adds. (0.7.540) Arcana
 	 * runs 0-100 now ({@link Stats#MAX}): a point is a tenth of an old one, and a full 100 gives half again the old full 10.
 	 */
-	static final float NATURAL_MAX = 100.0F, FOUND_MAX = 50.0F, NATURAL_PER_POINT = 1.5F, FOUND_PER_POINT = 0.75F;
+	public static final float NATURAL_MAX = 100.0F, FOUND_MAX = 50.0F, NATURAL_PER_POINT = 1.5F, FOUND_PER_POINT = 0.75F;
 	/** Mana back per second, a natural's and a finder's, and what each Arcana point adds. */
-	static final float NATURAL_REGEN = 2.0F, FOUND_REGEN = 1.0F, REGEN_PER_POINT = 0.0225F;
+	public static final float NATURAL_REGEN = 2.0F, FOUND_REGEN = 1.0F, REGEN_PER_POINT = 0.0225F;
 	/** Attunement fills mana to this share of its most; over the most it bleeds away this much a second. */
 	static final float OVERLOAD = 1.5F, SPILL = 3.0F;
 	/** How long the blue overload lasts on screen and in the glow (ticks). */
@@ -483,7 +490,7 @@ public final class Mana {
 		return COST.getOrDefault(what, NewSpells.COST.getOrDefault(what, 10.0F));
 	}
 
-	static void set(ServerPlayer player, float mana) {
+	public static void set(ServerPlayer player, float mana) {
 		player.setAttached(MANA, Math.max(0.0F, mana));
 		glow(player);
 	}
@@ -538,7 +545,7 @@ public final class Mana {
 	}
 
 	/** Every tick, for each player: a caster attuned, mana coming back (or bleeding off an overload), the amethyst felt. */
-	static void tick(ServerPlayer player) {
+	public static void tick(ServerPlayer player) {
 		long now = player.level().getGameTime();
 		// (Andy 2026-11-14) a Death Sorcerer is never attuned: one who was (taken before this, or at a seam) is no longer,
 		// but keeps the mana; a fresh one starts full

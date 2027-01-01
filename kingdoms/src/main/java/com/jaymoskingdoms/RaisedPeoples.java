@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.nether.Hornkin;
+import com.jaymoskingdoms.player.skills.Skills;
 import com.jaymoskingdoms.reaped.Reaped;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;

@@ -10,7 +10,7 @@ import com.jaymoskingdoms.Havens;
 import com.jaymoskingdoms.Healing;
 import com.jaymoskingdoms.NobleTyrants;
 import com.jaymoskingdoms.PowersCompat;
-import com.jaymoskingdoms.Skills;
+import com.jaymoskingdoms.player.skills.Skills;
 import com.jaymoskingdoms.VillagerHeritage;
 import com.jaymoskingdoms.fight.combat.Will;
 import com.jaymoskingdoms.fight.stealth.TrailReading;

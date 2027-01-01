@@ -1,8 +1,8 @@
 package com.jaymoskingdoms.mixin;
 
-import com.jaymoskingdoms.ClassPerks;
-import com.jaymoskingdoms.FaithExtras;
-import com.jaymoskingdoms.Skills;
+import com.jaymoskingdoms.player.skills.ClassPerks;
+import com.jaymoskingdoms.player.skills.FaithExtras;
+import com.jaymoskingdoms.player.skills.Skills;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;

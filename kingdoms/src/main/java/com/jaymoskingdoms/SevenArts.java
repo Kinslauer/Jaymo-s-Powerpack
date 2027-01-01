@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
-import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.ClassCasters;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;

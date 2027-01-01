@@ -7,6 +7,11 @@ import com.jaymoskingdoms.night.undead.PallidHollows;
 import com.jaymoskingdoms.player.faith.Blessings;
 import com.jaymoskingdoms.player.faith.Patron;
 import com.jaymoskingdoms.player.faith.Patrons;
+import com.jaymoskingdoms.player.skills.FeatsTrade;
+import com.jaymoskingdoms.player.skills.Litany;
+import com.jaymoskingdoms.player.skills.RogueExtras;
+import com.jaymoskingdoms.player.skills.Skills;
+import com.jaymoskingdoms.player.skills.Stats;
 import com.jaymoskingdoms.world.hunters.HunterBow;
 import java.lang.reflect.Method;
 import net.fabricmc.loader.api.FabricLoader;
@@ -219,7 +224,7 @@ public final class KitchenCompat {
 	 * The Chef feat ({@link FeatsTrade}): Kitchen's {@code Stomach.addMealBoost}, so a Chef's meals give more health and mend them faster.
 	 * Without that Kitchen, nothing.
 	 */
-	static void registerChef() {
+	public static void registerChef() {
 		if (!FabricLoader.getInstance().isModLoaded(MOD)) {
 			return;
 		}
@@ -392,7 +397,7 @@ public final class KitchenCompat {
 	}
 
 	/** (0.5.52) Tells Kitchen who's experienced with butchering: anyone with a rank of Forager, the first Survival perk. */
-	static void skills() {
+	public static void skills() {
 		if (CORPSE == null) {
 			return;
 		}

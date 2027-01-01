@@ -172,7 +172,7 @@ public final class Possession {
 	}
 
 	/** The hold on {@code m} breaks ({@code knocked}: it was knocked down or carried). */
-	static void release(Mob m, boolean knocked) {
+	public static void release(Mob m, boolean knocked) {
 		Held h = m.getAttached(HELD);
 		m.removeAttached(HELD);
 		m.removeAttached(EYES);

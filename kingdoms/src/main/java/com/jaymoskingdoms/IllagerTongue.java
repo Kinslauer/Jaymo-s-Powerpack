@@ -1,6 +1,8 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.nightfall.NightBleeder;
+import com.jaymoskingdoms.player.skills.FeatsTrade;
+import com.jaymoskingdoms.player.skills.Skills;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;

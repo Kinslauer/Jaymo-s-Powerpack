@@ -1,8 +1,8 @@
 package com.jaymoskingdoms.mixin.heritage;
 
-import com.jaymoskingdoms.ClassForks;
+import com.jaymoskingdoms.player.skills.ClassForks;
 import com.jaymoskingdoms.world.hunters.MutationGifts;
-import com.jaymoskingdoms.Stats;
+import com.jaymoskingdoms.player.skills.Stats;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;

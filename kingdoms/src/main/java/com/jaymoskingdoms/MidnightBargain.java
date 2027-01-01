@@ -1,6 +1,9 @@
 package com.jaymoskingdoms;
 
-import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.ClassTrees;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.Warlocks;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
@@ -61,12 +64,12 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class MidnightBargain {
 	/** The hour the shrine answers (day time: 18000 is midnight), and dusk, when the seal whispers. */
-	static final long MIDNIGHT_FROM = 17000L, MIDNIGHT_TO = 19500L, HINT_FROM = 12500L, HINT_TO = 13500L;
+	public static final long MIDNIGHT_FROM = 17000L, MIDNIGHT_TO = 19500L, HINT_FROM = 12500L, HINT_TO = 13500L;
 	/** How near others hear a spell said aloud (blocks); the shortest gap between two spoken casts (ticks). */
 	static final double HEARD_RANGE = 16.0;
 	static final int SPOKEN_GAP = 10;
 	/** The seal's colour, for the scene's dark and the spoken words. */
-	static final int COLOR = 0x8A4FD0;
+	public static final int COLOR = 0x8A4FD0;
 	/** The scene's file. */
 	static final String SCENE = "midnight_bargain";
 

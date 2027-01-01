@@ -33074,3 +33074,13 @@ them but the server.
 
 - **Illagers**: a vindicator's or pillager's torso now leans and turns with its swings, stances, rolls and two-handed holds. Before, only the head, arms and legs took the pose and the torso stayed upright behind them (`MobAnimations.apply`).
 - **Vindicators walking to a fight**: the upper body was drawn half a block ahead of the legs. Its hips sit over them again (`sof_vindicator_walk`, `tools/sof_clips.py`).
+
+## 0.28.36 (2027-01-01): faces for the people asleep on the Reef King's headless giant (#4623)
+
+- `PastFolk` keeps how somebody looked, a dead character of yours too, and puts it on them again for Jaymo's Powers, in their dream and out of it.
+
+## 0.28.37 (2027-01-01): Kingdoms' classes and skills in a folder of their own (#4605)
+
+- **Nothing changes in play.** 83 loose classes moved out of the first package, by subject (tools/kingdoms_subjects.txt), into `player/skills`: the classes, their skill trees, perks, stats and points.
+- 324 classes, methods and fields that only neighbours could use are public now, since those neighbours are a folder away. Names Powers and Kitchen know them by follow, and so do the two scripts that read or write these classes.
+- Built, not played.

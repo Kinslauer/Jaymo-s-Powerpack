@@ -1,10 +1,10 @@
 package com.jaymoskingdoms.client;
 
-import com.jaymoskingdoms.Classes;
-import com.jaymoskingdoms.Classes.PlayerClass;
-import com.jaymoskingdoms.Feats;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.Feats;
 import com.jaymoskingdoms.bosses.Knowledge;
-import com.jaymoskingdoms.Paths;
+import com.jaymoskingdoms.player.skills.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;

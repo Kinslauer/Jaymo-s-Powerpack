@@ -1,7 +1,9 @@
 package com.jaymoskingdoms;
 
-import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
 import com.jaymoskingdoms.night.undead.Thralls;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.TreeLocks;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -291,7 +293,7 @@ public final class Absorption {
 	 * The skill bar's Absorb and Element Barrage ({@link BarAbilities}), held down or let go: one of the two things J's hold
 	 * is, at once, and never the sigil or the Imbue. {@code throwing}: the barrage (empty-handed), else the gathering.
 	 */
-	static void barHold(ServerPlayer player, boolean throwing, boolean down) {
+	public static void barHold(ServerPlayer player, boolean throwing, boolean down) {
 		if (!down) {
 			HOLDING.remove(player.getUUID());
 			return;
@@ -894,7 +896,7 @@ public final class Absorption {
 
 	/** The trickle a second for a Sorcerer standing in their element, not holding J. */
 	/** Whether {@code player} stands in {@code element}: where it trickles into them by itself (class trees: a Sorcerer's Wellspring). */
-	static boolean inElement(ServerLevel level, ServerPlayer player, String element) {
+	public static boolean inElement(ServerLevel level, ServerPlayer player, String element) {
 		return trickle(level, player, element) > 0.0F;
 	}
 

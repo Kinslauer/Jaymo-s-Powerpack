@@ -1,8 +1,11 @@
 package com.jaymoskingdoms;
 
-import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
 import com.jaymoskingdoms.fight.tactics.Arsenal;
 import com.jaymoskingdoms.fight.tactics.Comrades;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.Skills;
+import com.jaymoskingdoms.player.skills.Stats;
 import com.jaymoskingdoms.player.training.Watching;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;

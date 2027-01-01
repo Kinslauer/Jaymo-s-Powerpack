@@ -200,7 +200,7 @@ public final class Parties {
 	}
 
 	/** The members of {@code player}'s party other than them, online, in their dimension and within {@code range} blocks. */
-	static List<ServerPlayer> near(ServerPlayer player, double range) {
+	public static List<ServerPlayer> near(ServerPlayer player, double range) {
 		List<ServerPlayer> out = new ArrayList<>();
 		for (ServerPlayer p : members(player)) {
 			if (p != player && p.level() == player.level() && p.isAlive() && p.distanceToSqr(player) <= range * range) {
