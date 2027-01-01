@@ -1,0 +1,24 @@
+{
+	"schemaVersion": 1,
+	"id": "darkscythe",
+	"version": "${version}",
+	"name": "Dark Scythe (Suit of Death)",
+	"description": "A scythe that reaps souls, the Suit of Death, and the dead that rise for whoever wears it. By froud228567 (WOPE); ported to Fabric 26.3 for Jaymo's Powers with their permission.",
+	"authors": [
+		"froud228567 (WOPE)"
+	],
+	"contributors": [
+		"Jaymo's Powerpack (Fabric 26.3 port)"
+	],
+	"contact": {
+		"homepage": "https://www.curseforge.com/minecraft/mc-mods/dark-scythe"
+	},
+	"license": "All rights reserved by froud228567; used with permission",
+	"environment": "*",
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

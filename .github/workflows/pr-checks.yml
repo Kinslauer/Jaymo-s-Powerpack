@@ -239,6 +239,49 @@ jobs:
         if: failure()
         run: grep -E "required tests|dynamicwaters-test:" ports/dynamicwaters/build/gametest/logs/latest.log || true
 
+  # The Dark Scythe port (ports/dark-scythe): compiled and packed on its own, because the build above only compiles the
+  # pack's own mods. Only when the port changed.
+  dark-scythe:
+    name: Dark Scythe port
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Did the Dark Scythe port change?
+        id: changed
+        run: |
+          if git diff --name-only origin/${{ github.base_ref }}...HEAD | grep -qE '^ports/dark-scythe/'; then
+            echo "darkscythe=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-java@v4
+        if: steps.changed.outputs.darkscythe == 'true'
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.changed.outputs.darkscythe == 'true'
+        with:
+          cache-read-only: true
+      - name: Fetch Gradle
+        if: steps.changed.outputs.darkscythe == 'true'
+        working-directory: ports/dark-scythe
+        run: |
+          for try in 1 2 3 4 5; do
+            sh ./gradlew --version --no-daemon && exit 0
+            echo "Gradle download failed (try $try), waiting before the next one"
+            sleep $((try * 20))
+          done
+          exit 1
+      - name: Print signatures (temporary)
+        if: steps.changed.outputs.darkscythe == 'true'
+        working-directory: ports/dark-scythe
+        run: test ! -f signatures.sh || bash signatures.sh
+      - name: Build the port
+        if: steps.changed.outputs.darkscythe == 'true'
+        working-directory: ports/dark-scythe
+        run: bash "$GITHUB_WORKSPACE/tools/ci_gradle.sh" build --no-daemon --stacktrace
+
   # Jaymo's Tinkering's game tests (tinkering/src/gametest): a bare server with only Tinkering and Fabric API, every
   # test run, red if one fails. Only when Tinkering changed.
   tinkering-gametests:
