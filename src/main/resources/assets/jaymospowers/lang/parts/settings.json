@@ -54,6 +54,8 @@
 	"setting.jaymospowers.films.own": "Only my own",
 	"setting.jaymospowers.films.none": "None",
 	"setting.jaymospowers.films.tip": "Which short films take the camera: all of them, only those of what you do yourself (your ultimate, your execution, your handshake), or none. The moment still happens either way. The Skip Film key in Controls ends any film.",
+	"setting.jaymospowers.move_camera": "See my moves",
+	"setting.jaymospowers.move_camera.tip": "In first person, a showy move of yours (Dance Macabre, Million Stab, the two-weapon blow and others) is seen from beside you for a moment, then your own eyes are back. Off: always first person. Films on None and Reduced motion turn it off too.",
 	"options.jaymospowers.films": "Films",
 	"options.jaymospowers.films.tooltip": "Which short films take the camera: all of them, only those of what you do yourself, or none. The moment still happens either way. The Skip Film key ends any film.",
 	"setting.jaymospowers.wheels": "Wheels",

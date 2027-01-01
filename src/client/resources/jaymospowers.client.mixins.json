@@ -170,6 +170,7 @@
 		"GiantCameraMixin",
 		"GiantPickMixin",
 		"FrontCameraCycleMixin",
+		"MoveCameraMixin",
 		"BeamCinematicCameraMixin",
 		"UltimateCinematicCameraMixin",
 		"UltimateCinematicFovMixin",

@@ -173,6 +173,7 @@ final class SettingsCatalog {
 		// which films take the camera (Andy's accessibility picks, 2026-12-19); also in Options, Accessibility
 		choice("motion", "films", new String[] {"all", "own", "none"}, () -> com.jaymospowers.client.FilmPrefs.mode().ordinal(),
 			i -> com.jaymospowers.client.FilmPrefs.setMode(com.jaymospowers.client.FilmPrefs.Mode.values()[i]), ALWAYS, false);
+		toggle("motion", "move_camera", com.jaymospowers.client.MoveCamera::enabled, com.jaymospowers.client.MoveCamera::setEnabled);
 		toggle("motion", "helm_view", GreatHelmView::on, GreatHelmView::set);
 
 		// ---- blood ----
