@@ -227,7 +227,8 @@ public final class VillageStyles {
 			}
 			ServerPlayer player = players.get(random.nextInt(players.size()));
 			BlockPos at = style.siter != null ? style.siter.pick(level, player, random) : ring(player, random);
-			if (at == null || !style.fits.ok(level, at) || !open(level, style, at)) {
+			// (the land first: what a style wants of it is read from its biome and its ground, which would wait for it)
+			if (at == null || !Loaded.made(level, at.offset(-style.radius, 0, -style.radius), at.offset(style.radius, 0, style.radius)) || !style.fits.ok(level, at) || !open(level, style, at)) {
 				continue;
 			}
 			int floor = floorFor(level, style, at);
@@ -654,7 +655,7 @@ public final class VillageStyles {
 	// ---- looking for sites ---------------------------------------------------------------------------------------------
 
 	public static String biome(ServerLevel level, BlockPos pos) {
-		return level.getBiome(pos).unwrapKey().map(key -> key.identifier().getPath()).orElse("");
+		return Loaded.biome(level, pos).unwrapKey().map(key -> key.identifier().getPath()).orElse("");
 	}
 
 	public static boolean has(String name, String... words) {

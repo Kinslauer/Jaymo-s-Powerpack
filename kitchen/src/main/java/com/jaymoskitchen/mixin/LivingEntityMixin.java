@@ -186,6 +186,9 @@ abstract class LivingEntityMixin implements CorpseCapture {
 			} else {
 				Corpses.spawnCorpse(self, loot, lastHurt);
 			}
+			// (given out, with the body or loose)
+			jaymoskitchen$loot = null;
+			jaymoskitchen$keptForBody = null;
 			self.remove(Entity.RemovalReason.KILLED);
 			ci.cancel();
 		}
@@ -247,6 +250,10 @@ abstract class LivingEntityMixin implements CorpseCapture {
 			}
 		}
 		original.call(self);
+		if (jaymoskitchen$loot != null || jaymoskitchen$keptForBody != null) {
+			// (a boss with a death of its own, which never came to the game's: no body, so what it had falls loose)
+			jaymoskitchen$dropLoose(self);
+		}
 	}
 
 	/** The game's own {@code LivingEntity.die}, past any override of it (a mutant zombie's keeps its spare lives). */

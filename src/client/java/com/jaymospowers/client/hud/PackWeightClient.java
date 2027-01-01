@@ -20,8 +20,6 @@ import net.minecraft.network.chat.Component;
 public final class PackWeightClient {
 	/** The readout turns gold at this share of what's borne freely. */
 	static final float NEAR = 0.9F;
-	/** The survival inventory's width (the readout sits over its right edge). */
-	static final int INVENTORY_W = 176;
 
 	private PackWeightClient() {
 	}
@@ -51,8 +49,8 @@ public final class PackWeightClient {
 					int color = share > 1.0F ? UiStyle.BAD : share >= NEAR ? UiStyle.GOLD : UiStyle.TEXT;
 					Component text = Component.translatable("screen.jaymospowers.pack_weight", kg(load.carriedKg()), kg(load.bearableKg()));
 					var font = Minecraft.getInstance().font;
-					int right = at.jaymospowers$leftPos() + INVENTORY_W;
-					graphics.text(font, text.getString(), right - font.width(text.getString()), at.jaymospowers$topPos() - 10, color);
+					// (from the left: other mods put their buttons at the right end)
+					graphics.text(font, text.getString(), at.jaymospowers$leftPos(), at.jaymospowers$topPos() - 10, color);
 				});
 			}
 		});

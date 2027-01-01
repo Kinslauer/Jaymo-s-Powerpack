@@ -1,6 +1,7 @@
 package com.jaymoskitchen.climate;
 
 import com.jaymoskitchen.JaymosKitchen;
+import com.jaymoskitchen.Loaded;
 import com.mojang.serialization.Codec;
 import java.util.HashSet;
 import java.util.Set;
@@ -78,8 +79,11 @@ public final class Soot {
 
 	/** The soot where {@code player} stands, 0 to {@link #MAX}. */
 	public static float at(Player player) {
-		LevelChunk chunk = player.level().getChunkAt(player.blockPosition());
-		return chunk.getAttachedOrElse(SOOT, 0.0F);
+		BlockPos at = player.blockPosition();
+		// (on the server never waited for: someone just carried to land that isn't made yet breathes clean air until it is)
+		LevelChunk chunk = player.level() instanceof ServerLevel server ? server.getChunkSource().getChunkNow(at.getX() >> 4, at.getZ() >> 4)
+			: player.level().getChunkAt(at);
+		return chunk == null ? 0.0F : chunk.getAttachedOrElse(SOOT, 0.0F);
 	}
 
 	/** Rain here is sooty: not clean to drink. */
@@ -183,7 +187,8 @@ public final class Soot {
 			boolean walled = true;
 			for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
 				BlockPos side = at.relative(d);
-				walled &= level.getBlockState(side).isFaceSturdy(level, side, d.getOpposite());
+				// (a side in land that isn't made yet is no wall for now: the whole chunk is counted again each round)
+				walled &= Loaded.made(level, side.getX(), side.getZ()) && level.getBlockState(side).isFaceSturdy(level, side, d.getOpposite());
 			}
 			if (!walled) {
 				break;

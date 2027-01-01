@@ -26,7 +26,7 @@ public final class GearClient {
 	static final double CHARGE_SPEED = 0.55;
 
 	/** Default buttons: the two side buttons of the mouse (every letter key near the hand is taken across the pack). The belt's own cycle key starts unbound: sneak + throw cycles. */
-	static final int BELT_BUTTON = 3, QUIVER_BUTTON = 4;
+	static final int BELT_BUTTON = InputConstants.MOUSE_BUTTON_4, QUIVER_BUTTON = InputConstants.MOUSE_BUTTON_5;
 
 	private static KeyMapping quiverKey, beltCycleKey, beltThrowKey;
 	private static boolean attackWas, sprintWas;

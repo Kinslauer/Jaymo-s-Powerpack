@@ -31,7 +31,7 @@ final class CreatureRenderer<T extends Mob> extends MobRenderer<T, CreatureState
 	private final java.util.Map<String, Identifier> coats = new java.util.HashMap<>();
 	private final int lieAt, flapsFrom;
 	private final boolean glows, grows;
-	/** It holds an item in its main hand and shows it (the digger's pick). */
+	/** It holds an item in its main hand and shows it (the digger's pick, what a snow monkey took). */
 	private final boolean holds;
 	/** The share of its full size a creature that grows starts at. */
 	private static final float GROWS_FROM = 0.4F;
@@ -45,7 +45,7 @@ final class CreatureRenderer<T extends Mob> extends MobRenderer<T, CreatureState
 		this.flapsFrom = flapsFrom;
 		this.glows = glows;
 		this.grows = name.equals("koi");
-		this.holds = name.equals("digger");
+		this.holds = name.equals("digger") || name.equals("snow_monkey");
 		if (this.holds) {
 			this.addLayer(new ItemInHandLayer<>(this));
 		}

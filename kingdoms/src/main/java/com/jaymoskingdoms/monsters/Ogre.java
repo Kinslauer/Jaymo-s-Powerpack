@@ -37,7 +37,7 @@ import net.minecraft.world.phys.Vec3;
  * ogre ({@link #ARMOURED}) lives in orc camps and ogre holds: in plate, its skin one of the orcs' tones, with a great
  * shield it holds up while its foe is near. Blows and shots from in front glance off it; it can't be vaulted (too big).
  * The shield comes off to a heavy blow ({@link #HEAVY_BLOW}) or a blast, a Yank, or a stun ({@link #tearShield}, from
- * Jaymo's Powers' {@code combat/Shields}); then it fights on bare, and angry.
+ * Jaymo's Powers' {@code fight/Shields}); then it fights on bare, and angry.
  */
 public class Ogre extends LegendMonster {
 	public static final int GREEN = 0, CAVE = 1, FIRE = 2, ARMOURED = 3;
@@ -66,6 +66,8 @@ public class Ogre extends LegendMonster {
 	static final int SMASH_WINDUP = 8;
 	/** One ogre in this many has two heads (and a club). */
 	static final int TWO_HEAD_ODDS = 2;
+	/** A two-headed ogre's club comes away with it one time in this many. */
+	static final int CLUB_DROP_ODDS = 3;
 	/** How long the fire ogre's blows burn (seconds). */
 	static final float FIRE_SECONDS = 5.0F;
 
@@ -77,6 +79,8 @@ public class Ogre extends LegendMonster {
 
 	private final int kind;
 	private int smashCooldown = SMASH_TICKS, windup, wallBlow;
+	/** The arm its blow under way is struck with (chosen before it lands, so a club blow can be known), 0 for none. */
+	private int striking;
 
 	/** The Ogre King's fist: how long from its tell till it lands, and how long before that the arm goes up (ticks). */
 	static final int FIST_WINDUP = 12, FIST_ARM = 8;
@@ -121,6 +125,7 @@ public class Ogre extends LegendMonster {
 	@Override
 	protected void registerGoals() {
 		this.goalSelector.addGoal(0, new FloatGoal(this));
+		this.goalSelector.addGoal(2, new OffTheFire(this, 1.0));
 		this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.1, true));
 		this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8));
 		this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 10.0F));
@@ -159,7 +164,7 @@ public class Ogre extends LegendMonster {
 
 	/**
 	 * (0.7.623) Knock {@code target}'s shield off, if it's an armoured ogre that still has one ({@code by}: who did it, or
-	 * null). Jaymo's Powers' Yank and stuns call this ({@code combat/Shields}); a heavy blow does it here.
+	 * null). Jaymo's Powers' Yank and stuns call this ({@code fight/Shields}); a heavy blow does it here.
 	 */
 	public static boolean tearShield(LivingEntity target, @org.jspecify.annotations.Nullable LivingEntity by) {
 		if (!(target instanceof Ogre ogre) || !ogre.shield() || !(target.level() instanceof ServerLevel level)) {
@@ -246,6 +251,9 @@ public class Ogre extends LegendMonster {
 			// ((0.7.623) the shield's on the left)
 			return RIGHT;
 		}
+		if (this.striking != 0) {
+			return this.striking;
+		}
 		// a two-headed ogre favours its club arm
 		return this.twoHeads() && this.random.nextInt(3) > 0 ? LEFT : this.random.nextBoolean() ? LEFT : RIGHT;
 	}
@@ -305,7 +313,7 @@ public class Ogre extends LegendMonster {
 		for (LivingEntity hit : level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(SMASH_RANGE),
 			e -> e != this && !(e instanceof Ogre) && e.isAlive() && e.distanceToSqr(at) < SMASH_RANGE * SMASH_RANGE
 				// ((0.7.474) the greenskins about it are spared the blow, so a fight in an orc camp doesn't turn them on each other)
-				&& !com.jaymoskingdoms.OgreHolds.spares(this, e))) {
+				&& !com.jaymoskingdoms.OgreHolds.blowSpares(this, e))) {
 			if (hit instanceof Player p && (p.isCreative() || p.isSpectator())) {
 				continue;
 			}
@@ -437,11 +445,35 @@ public class Ogre extends LegendMonster {
 			}
 			return false;
 		}
-		boolean hit = super.doHurtTarget(level, target);
+		// (a two-headed ogre's club is a studded club: its blow goes through a guard, as the club does in a player's hands)
+		this.striking = this.nextArm();
+		boolean club = this.twoHeads() && this.striking == LEFT && this.addTag(com.jaymoskingdoms.PowersCompat.UNBLOCKABLE_TAG);
+		boolean hit;
+		try {
+			hit = super.doHurtTarget(level, target);
+		} finally {
+			this.striking = 0;
+			if (club) {
+				this.removeTag(com.jaymoskingdoms.PowersCompat.UNBLOCKABLE_TAG);
+			}
+		}
 		if (hit && this.kind == FIRE) {
 			target.igniteForSeconds(FIRE_SECONDS);
 		}
 		return hit;
+	}
+
+	@Override
+	protected void dropCustomDeathLoot(ServerLevel level, net.minecraft.world.damagesource.DamageSource source, boolean killedByPlayer) {
+		super.dropCustomDeathLoot(level, source, killedByPlayer);
+		if (this.twoHeads() && this.random.nextInt(CLUB_DROP_ODDS) == 0) {
+			net.minecraft.world.item.ItemStack club = com.jaymoskingdoms.StuddedClubs.club("iron");
+			if (!club.isEmpty()) {
+				// (well used)
+				club.setDamageValue(club.getMaxDamage() / 2 + this.random.nextInt(Math.max(1, club.getMaxDamage() / 3)));
+				this.spawnAtLocation(level, club);
+			}
+		}
 	}
 
 	@Override

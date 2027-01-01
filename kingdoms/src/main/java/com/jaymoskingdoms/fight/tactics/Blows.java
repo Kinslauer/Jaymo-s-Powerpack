@@ -100,13 +100,13 @@ public final class Blows {
 
 	/** Better Combat's categories of heavy weapons, and the names of heavy weapons without it. */
 	static final Set<String> HEAVY_CATEGORIES = Set.of("axe", "double_axe", "claymore", "hammer", "mace");
-	static final String[] HEAVY_NAMES = {"hammer", "claymore", "greatsword", "great_sword", "greataxe", "great_axe", "battleaxe", "battle_axe", "maul"};
+	static final String[] HEAVY_NAMES = {"hammer", "claymore", "greatsword", "great_sword", "greataxe", "great_axe", "battleaxe", "battle_axe", "maul", "kanabo"};
 	/** Names of long and short weapons without Better Combat. */
 	static final String[] LONG_NAMES = {"glaive", "halberd", "pike", "lance", "claymore", "greatsword", "great_sword", "zweihander"};
 	static final String[] SHORT_NAMES = {"dagger", "knife", "dirk", "sai", "tanto"};
 	/** Names of two-handed weapons without Better Combat (no shield with these). */
 	static final String[] TWO_HANDED_NAMES = {"hammer", "maul", "claymore", "greatsword", "great_sword", "greataxe", "great_axe", "battleaxe", "battle_axe",
-		"zweihander", "halberd", "glaive", "pike", "flamebladed", "lochaber", "ranseur", "guisarme", "ahlspiess", "naginata", "odachi", "dadao", "bardiche"};
+		"zweihander", "halberd", "glaive", "pike", "flamebladed", "lochaber", "ranseur", "guisarme", "ahlspiess", "naginata", "odachi", "dadao", "bardiche", "kanabo"};
 
 	private static final class State {
 		long jumpedAt = Long.MIN_VALUE / 2, nextJump, nextRoll, lastBlow = Long.MIN_VALUE / 2, critAt = Long.MIN_VALUE / 2;

@@ -158,8 +158,8 @@ Maple and ginkgo that turn with the seasons, flower fields, wisteria, bamboo sta
 
 *Built (2026-11-13, `blossomland.BlossomWilds`, `Koi`, `BlossomAnimals`, `Blossom.koiPond`, `tools/gen_blossom_wilds.py`,
 `tools/gen_blossom_creatures.py`): maple and ginkgo with turning leaves and saplings, red spider lily (graves, patches),
-wisteria, bamboo thickets, the koi pond and koi that are fed, grow and breed. Not built: villagers cutting bamboo, pink
-moss fields, bare winter trees.*
+wisteria, bamboo thickets, the koi pond and koi that are fed, grow and breed. Not built: villagers cutting bamboo. Since
+built (2027-01-01, `PinkMoss`, `WinterBoughs`): pink moss on the hillsides, bare trees in winter.*
 
 ## Patch 11: animals I (wl_monkey, wl_crane, wl_deer)
 
@@ -168,8 +168,9 @@ moss fields, bare winter trees.*
 Each by the three rules (sympathy, feedback loops, stewardship), as written in the pick list rows.
 
 *Built (2026-11-13, `blossomland.BlossomAnimal`, `SnowMonkey`, `Crane`, `ShrineDeer`, `RaccoonDog`, `Serow`, `Hornet`,
-`HornetNest`, `Salamander`): all seven, each a first cut of its three rules. Not built: monkeys raiding stalls, crane
-nests, boar in the fields, the hunting lodge's part. Not seen in game.*
+`HornetNest`, `Salamander`): all seven, each a first cut of its three rules. Since built (2027-01-01, `StallRaids`,
+`CraneNest`, `Paddies`): monkeys raiding stalls, crane nests and chicks, boar in the fields. Not built: the hunting
+lodge's part. Not seen in game.*
 
 ## Patch 13: night things I (ng_river, ng_mountain, ng_moon)
 
@@ -179,7 +180,7 @@ Our own names; told of by blossom folk, never explained on screen. The sea giant
 
 *Built (2026-11-13, `blossomland.NightThings`, `RiverChild`, `SnowWidow`, `Unburied`, `BlackSwell`): the moon's phases
 on open-sky monster spawns, the River Child, the Snow Widow, the Unburied, the Black Swell, and ten lines of blossom
-gossip. Not built: the mountain beasts, the crow-winged hermit, festivals on full moons. Not seen in game.*
+gossip. Not built: the mountain beasts, the crow-winged hermit. Festivals on full moons: `MoonFestival`. Not seen in game.*
 
 ## Patch 15: the pale grove in the Nether (ow_yomi_biome)
 

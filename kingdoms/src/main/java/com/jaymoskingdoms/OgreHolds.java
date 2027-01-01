@@ -39,6 +39,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -620,6 +621,11 @@ public final class OgreHolds {
 		return false;
 	}
 
+	/** {@code ogre} is one of the band, or the Bogre, living in camp {@code camp}. */
+	static boolean livesIn(Entity ogre, int camp) {
+		return ogre.entityTags().contains(CAMP_PREFIX + camp);
+	}
+
 	/**
 	 * An ogre and {@code other} leave each other be: ogres and greenskins (goblins and orcs, villager or folk) never set on
 	 * each other unless struck, and a band in an orc camp spares those its orcs spare (one raised among them).
@@ -634,6 +640,14 @@ public final class OgreHolds {
 			return true;
 		}
 		return other instanceof Player p && camped(ogre) && GreenskinLife.raised(p);
+	}
+
+	/**
+	 * A wide blow of {@code striker}'s (an ogre's smash, a Bogre's slam) passes {@code e} by: whoever it spares, and the rest of
+	 * the heavies it lives with in an orc camp, unless {@code e} is the one it's after. One caught by it would strike back.
+	 */
+	public static boolean blowSpares(Mob striker, LivingEntity e) {
+		return spares(striker, e) || ogreKind(e) && striker.getTarget() != e && camped(striker) && camped(e);
 	}
 
 	/** An ogre, or a Bogre: the two keep the peace with each other and with the greenskins alike. */

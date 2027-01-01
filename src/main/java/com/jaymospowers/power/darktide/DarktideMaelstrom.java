@@ -7,16 +7,22 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -47,8 +53,12 @@ final class DarktideMaelstrom {
 	static final int COLOR = 0x12356E, FOAM = 0xCFE8FF;
 	/** Maelstrom mode: how long it lasts, how much each hit adds, and how far ahead it can run at most (ticks). */
 	static final int MODE_TICKS = 400, MODE_PER_HIT = 60, MODE_MOST = 1200;
-	/** The waves that roll in as it's called and out as it comes down, and how long the ones running out take (ticks). */
-	static final int WAVES = 6, WAVE_TICKS = 14;
+	/** The most waves that roll in as it's called, and how near the water they come off must be: past the skin, above and below its foot (blocks). */
+	static final int WAVES = 6, WATER_UP = 2, WATER_DOWN = 6;
+	static final double WATER_NEAR = 10.0;
+	/** The dome coming down: how long it's drawn, when it lands (ticks), how much of its radius the puddle covers, and how far up or down the puddle's ground may step. */
+	static final int FALL_TICKS = 14, FALL_LANDS = 9, PUDDLE_STEP = 3;
+	static final double PUDDLE_SHARE = 0.6;
 
 	static final class Dome {
 		final ServerPlayer owner;
@@ -68,6 +78,12 @@ final class DarktideMaelstrom {
 	}
 
 	private static final List<Dome> DOMES = new ArrayList<>();
+
+	/** A dome on its way down, and when its water lands. */
+	private record Fallen(ServerLevel level, Vec3 center, double radius, ServerPlayer owner, long at) {
+	}
+
+	private static final List<Fallen> FALLEN = new ArrayList<>();
 
 	private DarktideMaelstrom() {
 	}
@@ -92,10 +108,10 @@ final class DarktideMaelstrom {
 		DarktideMove.play(player, DarktideMove.CAST, DarktideMove.CAST_TICKS, 2);
 		MagicFx.spectacle(level, center.add(0.0, 0.1, 0.0), "andrewfm01/actionlines_shockwave", 2.5F, FOAM, FILM_TICKS,
 			MagicFx.RING, Vec3.ZERO, (float) AbilityPower.size(player, RADIUS));
-		// the sea comes in from every side and closes over you, and the ground under the dome is water while it stands
+		// whatever water is near comes in and closes over you, and the ground under the dome is water while it stands
 		MagicFx.pool(level, center, (float) AbilityPower.size(player, RADIUS), DarktideLooks.WATER, TICKS, SWELL_TICKS);
 		MagicFx.tornado(level, center, (float) AbilityPower.size(player, RADIUS) * 0.45F, (float) AbilityPower.size(player, RADIUS) * 0.85F, DarktideLooks.DEEP, TICKS);
-		waves(level, center, true, player);
+		waves(level, center, player);
 		level.playSound(null, center.x, center.y, center.z, SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.PLAYERS, 1.0F, 0.5F);
 		level.playSound(null, center.x, center.y, center.z, SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 2.0F, 0.4F);
 		level.playSound(null, center.x, center.y, center.z, SoundEvents.CONDUIT_ACTIVATE, SoundSource.PLAYERS, 1.2F, 0.6F);
@@ -104,15 +120,73 @@ final class DarktideMaelstrom {
 		DarktidePower.cooldown(player, DarktideState.MAELSTROM, COOLDOWN);
 	}
 
-	/** Waves round {@code center}: rolling in to it from the dome's edge, or out from it past the edge. */
-	private static void waves(ServerLevel level, Vec3 center, boolean in, ServerPlayer player) {
+	/**
+	 * Waves roll in to {@code center} off whatever water lies near, a river, a lake or the sea, each from the side it is on; on dry land none
+	 * come (Andy, 2027-01-01: "it should happen in game but ONLY near water").
+	 */
+	private static void waves(ServerLevel level, Vec3 center, ServerPlayer player) {
+		double radius = AbilityPower.size(player, RADIUS);
 		for (int i = 0; i < WAVES; i++) {
 			double a = Math.PI * 2.0 * i / WAVES;
 			Vec3 out = new Vec3(Math.cos(a), 0.0, Math.sin(a));
-			if (in) {
-				MagicFx.wave(level, center.add(out.scale(AbilityPower.size(player, RADIUS))), out.scale(-1.0), AbilityPower.size(player, RADIUS) * 0.8, (float) AbilityPower.size(player, RADIUS) * 0.9F, DarktideLooks.WATER, SWELL_TICKS);
-			} else {
-				MagicFx.wave(level, center.add(out.scale(AbilityPower.size(player, RADIUS) * 0.3)), out, AbilityPower.size(player, RADIUS), (float) AbilityPower.size(player, RADIUS) * 0.9F, DarktideLooks.WATER, WAVE_TICKS);
+			double from = water(level, center, out, radius);
+			if (from > 0.0) {
+				MagicFx.wave(level, center.add(out.scale(from)), out.scale(-1.0), from - radius * 0.2, (float) radius * 0.9F, DarktideLooks.WATER, SWELL_TICKS);
+			}
+		}
+	}
+
+	/** How far off {@code out} of {@code center} water lies, from half the dome's radius to {@link #WATER_NEAR} past its skin; -1 if there's none. */
+	private static double water(ServerLevel level, Vec3 center, Vec3 out, double radius) {
+		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+		for (double d = radius * 0.5; d <= radius + WATER_NEAR; d += 2.0) {
+			at.set(center.x + out.x * d, center.y, center.z + out.z * d);
+			if (!com.jaymospowers.core.Loaded.made(level, at)) {
+				return -1.0;
+			}
+			for (int y = WATER_UP; y >= -WATER_DOWN; y--) {
+				at.setY(BlockPos.containing(center).getY() + y);
+				if (level.getFluidState(at).is(net.minecraft.tags.FluidTags.WATER)) {
+					return d;
+				}
+			}
+		}
+		return -1.0;
+	}
+
+	/**
+	 * What the fallen dome leaves: real water, an eighth of a block deep, on the flat ground under it, thinning out to the edge. Only into air
+	 * over a whole block, and only where the world may be changed; it runs, soaks and dries as any water so thin does.
+	 */
+	private static void puddle(ServerLevel level, Vec3 center, double radius, ServerPlayer owner) {
+		if (!owner.mayBuild() || !level.getGameRules().get(GameRules.MOB_GRIEFING)) {
+			return;
+		}
+		int r = (int) Math.ceil(radius);
+		BlockPos middle = BlockPos.containing(center);
+		BlockState thin = Fluids.WATER.getFlowing(1, false).createLegacyBlock();
+		for (int dx = -r; dx <= r; dx++) {
+			for (int dz = -r; dz <= r; dz++) {
+				double far = Math.sqrt(dx * dx + dz * dz) / radius;
+				if (far > 1.0 || level.getRandom().nextDouble() < far * far * 0.8) {
+					continue;
+				}
+				BlockPos column = middle.offset(dx, 0, dz);
+				if (!com.jaymospowers.core.Loaded.made(level, column)) {
+					continue;
+				}
+				for (int y = PUDDLE_STEP; y >= -PUDDLE_STEP; y--) {
+					BlockPos at = column.above(y), under = at.below();
+					BlockState ground = level.getBlockState(under);
+					if (!level.getBlockState(at).isAir() || ground.isAir()) {
+						continue;
+					}
+					if (ground.isFaceSturdy(level, under, net.minecraft.core.Direction.UP) && ground.getFluidState().isEmpty()
+						&& !level.environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, at)) {
+						level.setBlock(at, thin, Block.UPDATE_ALL);
+					}
+					break;
+				}
 			}
 		}
 	}
@@ -287,12 +361,12 @@ final class DarktideMaelstrom {
 				}
 			}
 		}
-		MagicFx.ring(level, c.add(0.0, 0.1, 0.0), (float) AbilityPower.size(dome.owner, RADIUS) * 1.3F, FOAM);
-		MagicFx.blast(level, c.add(0.0, 1.0, 0.0), (float) AbilityPower.size(dome.owner, RADIUS) * 0.5F, COLOR);
-		// it comes down and runs out every way, and leaves the ground wet
-		waves(level, c, false, dome.owner);
-		MagicFx.pool(level, c, (float) AbilityPower.size(dome.owner, RADIUS) * 0.9F, DarktideLooks.WATER, DarktideLooks.POOL_TICKS * 2, 4);
-		level.sendParticles(MagicFx.miasma(DarktideLooks.WATER, 2.4F), c.x, c.y + 0.4, c.z, 60, AbilityPower.size(dome.owner, RADIUS) * 0.45, 0.3, AbilityPower.size(dome.owner, RADIUS) * 0.45, 0.02);
+		// it comes down as one sheet, spray thrown up where it lands, and real water is left lying there
+		float radius = (float) AbilityPower.size(dome.owner, RADIUS);
+		MagicFx.collapse(level, c, radius, COLOR, FALL_TICKS);
+		level.sendParticles(new MagicFx.Wisp(DarktideLooks.DROP, 1.0F, MagicFx.KIND_DROP), c.x, c.y + 1.2, c.z, 160, radius * 0.45, 0.8, radius * 0.45, 0.16);
+		level.sendParticles(MagicFx.mote(DarktideLooks.PALE, 0.8F), c.x, c.y + 0.8, c.z, 50, radius * 0.45, 0.5, radius * 0.45, 0.08);
+		FALLEN.add(new Fallen(level, c, radius * PUDDLE_SHARE, dome.owner, level.getGameTime() + FALL_LANDS));
 		level.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 2.5F, 0.35F);
 		level.playSound(null, c.x, c.y, c.z, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, SoundSource.PLAYERS, 2.0F, 0.5F);
 		com.jaymospowers.core.Shakes.heavy(dome.owner, c, AbilityPower.size(dome.owner, RADIUS) * 2.5, 1.4F);
@@ -305,6 +379,13 @@ final class DarktideMaelstrom {
 	}
 
 	static void tickWorld(MinecraftServer server) {
+		FALLEN.removeIf(fallen -> {
+			if (fallen.level.getGameTime() < fallen.at) {
+				return false;
+			}
+			puddle(fallen.level, fallen.center, fallen.radius, fallen.owner);
+			return true;
+		});
 		if (DOMES.isEmpty()) {
 			return;
 		}
@@ -364,5 +445,6 @@ final class DarktideMaelstrom {
 
 	static void clear() {
 		DOMES.clear();
+		FALLEN.clear();
 	}
 }

@@ -82,6 +82,9 @@ public final class Notices {
 			BLANKETS.values().removeIf(until -> until <= gone);
 		}
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			if (!Loaded.under(player)) {
+				continue;
+			}
 			if (!(player.level() instanceof ServerLevel level) || player.isSpectator() || Downed.isDowned(player) || PowersCompat.fainted(player)
 				|| ClimateVisits.busy(player.getUUID()) || Approaches.engaged(player.getUUID())) {
 				continue;

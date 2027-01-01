@@ -30,7 +30,8 @@ abstract class McaEquipmentMixin {
 	@Inject(method = "checkExtraStartConditions(Lnet/minecraft/server/level/ServerLevel;Lnet/conczin/mca/entity/VillagerEntityMCA;)Z", at = @At("HEAD"), cancellable = true)
 	private void jaymoskingdoms$regalia(ServerLevel level, VillagerEntityMCA villager, CallbackInfoReturnable<Boolean> cir) {
 		// (nor does a downed villager dress or arm: they lie where they fell, and a hand a player emptied stays empty)
-		if (Rulers.is(villager) || Downed.isDowned(villager)) {
+		// (nor one with the camp's horn up: an archer's hand without a bow in it is armed again at once)
+		if (Rulers.is(villager) || Downed.isDowned(villager) || com.jaymoskingdoms.CampAlarm.blowing(villager)) {
 			cir.setReturnValue(false);
 		}
 	}

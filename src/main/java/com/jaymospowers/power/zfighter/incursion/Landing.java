@@ -337,6 +337,7 @@ public final class Landing {
 		if (!heart(server, level, state)) {
 			return;
 		}
+		there.forEach(player -> SkyWatch.walks(player, state.what()));
 		champions(server, level, state, there);
 		Falls.Fall now = Falls.on(server, state.target());
 		if (now != null) {

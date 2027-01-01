@@ -218,7 +218,21 @@ public final class ClassTrees {
 			if (!built) {
 				built = true;
 				TreeLayout.build();
+				shared();
 				ready = true;
+			}
+		}
+	}
+
+	/** Two perks on one cell of a tree draw over each other, and the one under can't be clicked: said in the log, for whoever adds one. */
+	private static void shared() {
+		for (PlayerClass cls : PlayerClass.values()) {
+			Map<Integer, String> at = new java.util.HashMap<>();
+			for (Node n : NODES.values()) {
+				String other = n.of(cls) ? at.put(n.row() * 1000 + n.col(), n.key()) : null;
+				if (other != null) {
+					com.jaymoskingdoms.JaymosKingdoms.LOGGER.error("{} and {} share row {}, column {} of the {} tree", other, n.key(), n.row(), n.col(), cls.key());
+				}
 			}
 		}
 	}

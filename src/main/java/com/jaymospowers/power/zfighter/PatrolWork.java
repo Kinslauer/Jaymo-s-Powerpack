@@ -56,6 +56,7 @@ final class PatrolWork {
 			case POST -> say(man, PatrolPost.desk(man) && ZFighterPatrol.member(player) ? "desk" : "post");
 			case GUARD -> say(man, "guard");
 			case SPAR -> say(man, "spar");
+			case CALLED -> say(man, "called");
 			case ASK, ENLIST -> say(man, "calling");
 			case RECRUIT -> you ? null : say(man, "calling");
 			// (an officer's asked to lend a hand; anybody else gets his old word on the band)

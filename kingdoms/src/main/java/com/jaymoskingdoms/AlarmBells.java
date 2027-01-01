@@ -163,7 +163,7 @@ public final class AlarmBells {
 		LivingEntity best = null;
 		double bestD = Double.MAX_VALUE;
 		for (Mob m : level.getEntitiesOfClass(Mob.class, new AABB(bell).inflate(HOSTILE_NEAR, 12.0, HOSTILE_NEAR),
-			m -> m.isAlive() && m instanceof Enemy && aboveGround(level, bell, m))) {
+			m -> m.isAlive() && m instanceof Enemy && !HindsMen.quiet(m) && aboveGround(level, bell, m))) {
 			double d = m.distanceToSqr(Vec3.atCenterOf(bell));
 			if (d < bestD) {
 				bestD = d;
@@ -178,7 +178,7 @@ public final class AlarmBells {
 		LivingEntity best = null;
 		double bestD = Double.MAX_VALUE;
 		for (Mob m : level.getEntitiesOfClass(Mob.class, guard.getBoundingBox().inflate(HOSTILE_NEAR),
-			m -> m.isAlive() && m instanceof Enemy && !Senses.ignored(guard, m) && guard.hasLineOfSight(m))) {
+			m -> m.isAlive() && m instanceof Enemy && !HindsMen.quiet(m) && !Senses.ignored(guard, m) && guard.hasLineOfSight(m))) {
 			double d = m.distanceToSqr(guard);
 			if (d < bestD) {
 				bestD = d;

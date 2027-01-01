@@ -185,6 +185,34 @@ public final class ZFighterOrbs {
 		poseStack.popPose();
 	}
 
+	/** How much wider than it stood a fallen dome of water spreads, how flat it ends, and from when it thins away (0-1 of its fall). */
+	static final float FALL_SPREAD = 0.14F, FALL_FLAT = 0.012F, FALL_THIN = 0.7F;
+
+	/**
+	 * A dome of water coming down ({@code life} 0-1): the same ball {@link #waterOrb} draws, its top dropping faster and faster until it is a
+	 * sheet over the ground, which spreads a little and thins away into whatever it leaves.
+	 */
+	public static void collapse(SubmitNodeCollector collector, PoseStack poseStack, Vec3 at, float radius, int color, float time, float life) {
+		float drop = Mth.clamp(life / FALL_THIN, 0.0F, 1.0F);
+		float tall = Math.max(FALL_FLAT, 1.0F - drop * drop);
+		float wide = 1.0F + FALL_SPREAD * life * life;
+		float solid = 1.0F - Mth.clamp((life - FALL_THIN) / (1.0F - FALL_THIN), 0.0F, 1.0F);
+		if (solid <= 0.01F) {
+			return;
+		}
+		int rim = (int) (WATER_RIM_ALPHA * solid) << 24 | lighten(color);
+		int heart = (int) (WATER_HEART_ALPHA * solid) << 24 | (color & 0xFFFFFF);
+		float flow = time * ORB_FLOW * WATER_SPIN;
+		poseStack.pushPose();
+		poseStack.translate(at.x, at.y + 0.05, at.z);
+		poseStack.scale(wide, tall, wide);
+		collector.submitCustomGeometry(poseStack, RenderTypes.beaconBeam(BeaconRenderer.BEAM_LOCATION, true),
+			(pose, buffer) -> ZFighterSpirit.sphere(buffer, pose, Vec3.ZERO, radius * 0.7F, heart, -flow * 1.6F, flow));
+		collector.submitCustomGeometry(poseStack, RenderTypes.beaconBeam(BeaconRenderer.BEAM_LOCATION, true),
+			(pose, buffer) -> ZFighterSpirit.sphere(buffer, pose, Vec3.ZERO, radius, rim, flow, -flow * 0.7F));
+		poseStack.popPose();
+	}
+
 	/**
 	 * A Ki Disc {@code size} blocks across at {@code at} (camera-relative), lying level and turned {@code spin} radians:
 	 * a thin white-hot heart, a see-through blade of the ki's colour fading to its edge, a bright rim, and saw teeth round

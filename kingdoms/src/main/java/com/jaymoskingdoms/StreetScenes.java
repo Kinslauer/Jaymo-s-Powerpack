@@ -178,6 +178,9 @@ public final class StreetScenes {
 		boolean day = time >= DAY_FROM && time <= DAY_TO, night = time >= NIGHT_FROM && time <= NIGHT_TO;
 		RandomSource random = level.getRandom();
 		for (ServerPlayer player : level.players()) {
+			if (!Loaded.under(player)) {
+				continue;
+			}
 			if (player.isSpectator() || !player.isAlive()) {
 				continue;
 			}
@@ -198,7 +201,7 @@ public final class StreetScenes {
 			if (now < next) {
 				continue;
 			}
-			if (random.nextInt(START_ODDS) != 0 || level.isRaining() || Festivals.keeping(level, f)) {
+			if (random.nextInt(START_ODDS) != 0 || level.isRaining() || Festivals.keeping(level, f) || MoonFestival.keeping(f)) {
 				NEXT.put(f.id(), now + 20L * 30);
 				continue;
 			}

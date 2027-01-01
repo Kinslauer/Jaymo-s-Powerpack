@@ -83,6 +83,28 @@ public final class Guard {
 	static final double BASH_REACH = 2.5, BASH_CONE = Math.cos(Math.toRadians(45.0)), BASH_PUSH = 0.8, BASH_FLOOR = 0.35;
 	static final int BASH_COOLDOWN = 40;
 
+	/** Hears of a parry: who parried, whose blow (null for an arrow, or a blow with nobody behind it), and whether it was a perfect one. */
+	@FunctionalInterface
+	public interface Parry {
+		void parried(ServerPlayer player, @Nullable LivingEntity attacker, boolean perfect);
+	}
+
+	/**
+	 * Every parry a player makes, on the server, whatever made it: a weapon, a shield, bare arms, or a power's own guard
+	 * ({@link #cue}). Jaymo's Kingdoms listens by name ({@code PowersCompat.onParry}).
+	 */
+	public static final net.fabricmc.fabric.api.event.Event<Parry> PARRIED = net.fabricmc.fabric.api.event.EventFactory.createArrayBacked(Parry.class,
+		listeners -> (player, attacker, perfect) -> {
+			for (Parry listener : listeners) {
+				listener.parried(player, attacker, perfect);
+			}
+		});
+
+	/** A power's own guard parried a blow this one had no part in: {@link #PARRIED} tells of it. */
+	public static void cue(ServerPlayer player, @Nullable LivingEntity attacker, boolean perfect) {
+		PARRIED.invoker().parried(player, attacker, perfect);
+	}
+
 	private static final Identifier SLOWED = JaymosPowers.id("guard_pace");
 	private static final Map<LivingEntity, Guard> LIVE = new IdentityHashMap<>();
 
@@ -266,6 +288,11 @@ public final class Guard {
 		broken(owner, ticks);
 	}
 
+	/** {@link #aside} for at least {@code ticks}: a longer one already holding stays. */
+	static void lock(LivingEntity owner, int ticks) {
+		broken(owner, Math.max(ticks, LIVE.computeIfAbsent(owner, Guard::new).asideUntil - owner.tickCount));
+	}
+
 	/** {@code owner}'s guard is beaten down and can't come back up for {@code ticks}. */
 	public static void broken(LivingEntity owner, int ticks) {
 		Guard guard = LIVE.get(owner);
@@ -383,7 +410,7 @@ public final class Guard {
 		Vec3 eye = this.owner.getEyePosition();
 		Shields.Kind kind = shieldKind();
 		double basePush = kind != null ? kind.bashPush : BASH_PUSH;
-		boolean met = false;
+		LivingEntity met = null;
 		for (LivingEntity target : this.owner.level().getEntitiesOfClass(LivingEntity.class, this.owner.getBoundingBox().inflate(BASH_REACH),
 			e -> BladeSweep.mayStrike(this.owner, e))) {
 			Vec3 to = target.position().subtract(this.owner.position()).multiply(1.0, 0.0, 1.0);
@@ -395,11 +422,14 @@ public final class Guard {
 			target.push(ahead.x * push, 0.12, ahead.z * push);
 			target.syncVelocity = true;
 			target.needsSync = true;
-			met = true;
+			met = target;
 		}
 		sound(kind != null ? SoundEvents.SHIELD_BLOCK.value() : SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.9F, kind != null ? 0.75F : 0.85F);
-		if (met) {
+		if (met != null) {
 			sound(SoundEvents.IRON_GOLEM_ATTACK, 0.6F, 0.8F);
+			if (kind != null && this.owner instanceof ServerPlayer player) {
+				StandDown.shieldBlow(player, met);
+			}
 		}
 	}
 
@@ -634,7 +664,7 @@ public final class Guard {
 		if (GuardArt.opened(this.owner)) {
 			return true;
 		}
-		if (FightModules.UNBLOCKABLE && !parry && attacker.entityTags().contains(Unparryable.VIOLET)) {
+		if (FightModules.UNBLOCKABLE && !parry && Unparryable.violet(attacker)) {
 			this.asideUntil = this.owner.tickCount + ASIDE_TICKS;
 			lower();
 			return true;
@@ -712,6 +742,10 @@ public final class Guard {
 		com.jaymospowers.core.Lessons.did(this.owner, parry ? "fight.parry" : "fight.block");
 		Coaching.met(this.owner, attacker, parry, this.owner.tickCount - this.raised <= HEAVY_PARRY_TICKS, this.stance);
 		boolean paid = GuardArt.tell(this.owner, attacker == this.owner ? null : attacker, shot, at, parry, power);
+		if (parry && this.owner instanceof ServerPlayer player) {
+			// (a perfect one is quick enough to have parried a heavy blow)
+			cue(player, shot != null || attacker == this.owner ? null : attacker, parries(true));
+		}
 		if (!parry) {
 			Posture.strain(this.owner, attacker, kind != null ? power * kind.postureShare
 				: bare() && this.owner instanceof Player player ? power * com.jaymospowers.boxing.BoxingGear.wornBlockCostShare(player) : power, heavy, !paid);
@@ -890,6 +924,12 @@ public final class Guard {
 		if (source.is(DamageTypeTags.IS_EXPLOSION)) {
 			return true;
 		}
+		if (FightModules.UNBLOCKABLE && !guarded && source.getDirectEntity() instanceof LivingEntity clubber && source.getEntity() == clubber
+			&& clubber.getMainHandItem().is(Unparryable.THROUGH_GUARD)) {
+			// (a studded club beats a raised shield aside, as it beats down a held guard: the blow lands)
+			knockShieldAside(entity);
+			return false;
+		}
 		Swing swing = BladeSweep.striking && source.getEntity() instanceof LivingEntity attacker ? Swing.of(attacker) : null;
 		if (swing != null && swing.move != null) {
 			if (guarded) {
@@ -902,6 +942,19 @@ public final class Guard {
 		}
 		Way way = Way.of(entity, source);
 		return way == null || !guarded && !way.behind(entity) && way.meets(face) != null;
+	}
+
+	/** How long (seconds) a raised shield stays down after a studded club beats it aside. */
+	static final float SHIELD_ASIDE_SECONDS = 1.5F;
+
+	/** {@code entity}'s raised shield is beaten aside: lowered, and no use for {@link #SHIELD_ASIDE_SECONDS}. */
+	private static void knockShieldAside(LivingEntity entity) {
+		net.minecraft.world.item.ItemStack shield = entity.getUseItem();
+		net.minecraft.world.item.component.BlocksAttacks blocks = shield.get(net.minecraft.core.component.DataComponents.BLOCKS_ATTACKS);
+		if (blocks != null && entity.level() instanceof net.minecraft.server.level.ServerLevel level) {
+			blocks.disable(level, entity, SHIELD_ASIDE_SECONDS, shield);
+		}
+		entity.stopUsingItem();
 	}
 
 	// ---------------------------------------------------------------- telling the clients

@@ -163,7 +163,7 @@ public final class Severing {
 		double up = part == Dismember.HEAD ? height * 0.9 : (part & Dismember.ARMS) != 0 ? height * 0.65 : height * 0.3;
 		Vec3 right = Vec3.directionFromRotation(0.0F, body.yBodyRot + 90.0F).scale(body.getBbWidth() * 0.4);
 		boolean onRight = part == Dismember.RIGHT_ARM || part == Dismember.RIGHT_LEG;
-		Vec3 side = part == Dismember.HEAD ? Vec3.ZERO : onRight ? right.scale(-1.0) : right;
+		Vec3 side = part == Dismember.HEAD ? Vec3.ZERO : onRight ? right : right.scale(-1.0);
 		return body.position().add(side.x, up, side.z);
 	}
 

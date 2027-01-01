@@ -51,6 +51,12 @@ public final class QuakeFolk {
 			if (!shut(level, v.blockPosition())) {
 				continue;
 			}
+			BlockPos going = Frights.runningTo(v.getUUID());
+			if (going != null && !going.equals(v.blockPosition()) && inTheOpen(level, going)) {
+				// (on its way out already: a new spot each look would turn it back in its own doorway. One that can't get there
+				// is given up by Frights, which has it stay where it is, and then it's sent somewhere else)
+				continue;
+			}
 			BlockPos to = open(level, v.blockPosition(), random);
 			if (to == null) {
 				continue;
@@ -115,6 +121,11 @@ public final class QuakeFolk {
 		return !level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
 	}
 
+	/** Whether {@code spot} is under the sky and clear of walls. */
+	private static boolean inTheOpen(ServerLevel level, BlockPos spot) {
+		return level.canSeeSky(spot) && clear(level, spot.below(), CLEAR);
+	}
+
 	/** An open spot near {@code from}: under the sky, on firm ground, clear of walls; null if none is found. */
 	private static @Nullable BlockPos open(ServerLevel level, BlockPos from, RandomSource random) {
 		for (int i = 0; i < SPOT_TRIES; i++) {
@@ -125,10 +136,10 @@ public final class QuakeFolk {
 			}
 			BlockPos spot = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
 			BlockState under = level.getBlockState(spot.below());
-			if (Math.abs(spot.getY() - from.getY()) > 6 || !under.getFluidState().isEmpty() || !solid(level, spot.below()) || !level.canSeeSky(spot)) {
+			if (Math.abs(spot.getY() - from.getY()) > 6 || !under.getFluidState().isEmpty() || !solid(level, spot.below())) {
 				continue;
 			}
-			if (clear(level, spot.below(), CLEAR)) {
+			if (inTheOpen(level, spot)) {
 				return spot;
 			}
 		}

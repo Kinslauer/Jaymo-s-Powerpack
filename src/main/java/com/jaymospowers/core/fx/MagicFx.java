@@ -57,7 +57,7 @@ public final class MagicFx {
 	/** The shapes a {@link Shape} packet can carry. */
 	public static final int NONE = -1;
 	public static final int BEAM = 0, BLAST = 1, RING = 2, ORB = 3, SIGIL = 4, WAVE = 5, STROKE = 6, POOL = 7, BOLT = 8, SCORCH = 9,
-		SHARD = 10, BOULDER = 11, TORNADO = 12;
+		SHARD = 10, BOULDER = 11, TORNADO = 12, COLLAPSE = 13;
 	/** Players further than this (blocks) aren't sent a shape. */
 	static final double RANGE = 96.0;
 	/** How long a blast and a ring last (ticks) when the caller doesn't say. */
@@ -72,7 +72,7 @@ public final class MagicFx {
 	public static final int BLAST_MOTES = 24;
 
 	/** The particles a {@link Wisp} can be. */
-	public static final int KIND_MOTE = 0, KIND_MIASMA = 1, KIND_SPARK = 2, KIND_RUNE = 3;
+	public static final int KIND_MOTE = 0, KIND_MIASMA = 1, KIND_SPARK = 2, KIND_RUNE = 3, KIND_DROP = 4;
 
 	/**
 	 * One of the particles (a mote, a puff of miasma, a spark, a rune): {@code color} 0xRRGGBB, {@code size} on redstone
@@ -95,11 +95,13 @@ public final class MagicFx {
 				case KIND_MIASMA -> MIASMA;
 				case KIND_SPARK -> SPARK;
 				case KIND_RUNE -> RUNE;
+				case KIND_DROP -> DROP;
 				default -> MOTE;
 			};
 		}
 	}
 
+	public static final ParticleType<Wisp> DROP = register("magic_drop", KIND_DROP);
 	public static final ParticleType<Wisp> MOTE = register("magic_mote", KIND_MOTE);
 	public static final ParticleType<Wisp> MIASMA = register("magic_miasma", KIND_MIASMA);
 	public static final ParticleType<Wisp> SPARK = register("magic_spark", KIND_SPARK);
@@ -396,6 +398,11 @@ public final class MagicFx {
 	/** A pool on the ground at {@code at}, opening out to {@code radius} and lying there for {@code ticks}. */
 	public static void pool(ServerLevel level, Vec3 at, float radius, int color, int ticks) {
 		pool(level, at, radius, color, ticks, POOL_OPEN_TICKS);
+	}
+
+	/** A dome of water {@code radius} out from {@code at} coming down: it flattens into a sheet over the ground in {@code ticks} and spreads a little. */
+	public static void collapse(ServerLevel level, Vec3 at, float radius, int color, int ticks) {
+		send(level, at, new Shape(COLLAPSE, at.x, at.y, at.z, 0.0F, 0.0F, 0.0F, radius, color & 0xFFFFFF, Math.max(2, ticks)));
 	}
 
 	/** A pool that takes {@code open} ticks to reach its size. */

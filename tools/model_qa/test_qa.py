@@ -88,7 +88,8 @@ class TestQA(unittest.TestCase):
             self.command("check", images=self.root)
 
     def test_exporters(self):
-        for model in ["bio:seamed:1", "bio:brassbound:0", "bio:opaline:2", "art/android_mech.bbmodel"]:
+        for model in ["bio:seamed:1", "bio:brassbound:0", "bio:opaline:2", "art/android_mech.bbmodel",
+                      "item:kingdoms/src/main/resources/assets/jaymoskingdoms/models/item/kanabo/iron_kanabo.json"]:
             with self.subTest(model=model):
                 scene, atlas = export(REPO, model)
                 camera = frame(scene)

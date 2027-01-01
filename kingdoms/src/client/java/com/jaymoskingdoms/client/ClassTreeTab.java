@@ -8,8 +8,6 @@ import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.Identifier;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -30,7 +28,9 @@ import org.jspecify.annotations.Nullable;
  * picks, "the same window with today's class tree inside"), and the K screen's class tab opens that.
  */
 final class ClassTreeTab {
-	static final int TILE = 24, GAP_X = 28, GAP_Y = 14, SIDE = 150;
+	static final int TILE = 24, GAP_X = 68, GAP_Y = 14, SIDE = 150;
+	/** Columns closer than this leave no room for names under the tiles (the Mage's sixteen): the pictures and hover boxes say. */
+	private static final int NAMED_STEP = 40;
 	/** Ties to a needed node more rows away than this aren't drawn (the panel names it). */
 	static final int FAR_TIE = 3;
 	/** Which of the player's classes the tab shows: 0 the first, 1 the second. */
@@ -77,7 +77,7 @@ final class ClassTreeTab {
 		return wide;
 	}
 
-	/** The step from one column to the next: the usual one, narrowed for a tree too wide for the area (the Mage's storm column). */
+	/** The step from one column to the next: room for most names whole, narrowed for a small window or a wide tree (the Mage's). */
 	private static int step(int width, int wide) {
 		int usual = TILE + GAP_X;
 		return wide <= 0 ? usual : Math.max(TILE + 4, Math.min(usual, (width - 16 - TILE) / wide));
@@ -129,11 +129,36 @@ final class ClassTreeTab {
 		return selected == null ? null : ClassTrees.node(selected);
 	}
 
+	/** How tall {@code tree} is, drawn in full. */
+	private static int tall(List<ClassTrees.Node> tree) {
+		int rows = 0;
+		for (ClassTrees.Node n : tree) {
+			rows = Math.max(rows, n.row() + 1);
+		}
+		return 24 + rows * (TILE + GAP_Y);
+	}
+
+	/** Whether a tie between two nodes' tiles would run behind another tile on its way, and so look tied to that one. */
+	private static boolean behind(List<ClassTrees.Node> tree, ClassTrees.Node a, ClassTrees.Node b, int step) {
+		double dx = (b.col() - a.col()) * step, dy = (b.row() - a.row()) * (TILE + GAP_Y), len = dx * dx + dy * dy;
+		for (ClassTrees.Node n : tree) {
+			if (n == a || n == b || n.row() < Math.min(a.row(), b.row()) || n.row() > Math.max(a.row(), b.row())) {
+				continue;
+			}
+			double x = (n.col() - a.col()) * step, y = (n.row() - a.row()) * (TILE + GAP_Y);
+			double t = len == 0.0 ? 0.0 : Math.clamp((x * dx + y * dy) / len, 0.0, 1.0);
+			if (Math.abs(x - t * dx) < TILE / 2 && Math.abs(y - t * dy) < TILE / 2) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** The tree alone, in the area given, with the hover box of the perk under the mouse. */
 	static void tree(GuiGraphicsExtractor g, Font font, Player player, PlayerClass cls, int areaL, int top, int right, int bottom, int mouseX, int mouseY) {
 		Skills.Progress p = Skills.of(player);
 		List<ClassTrees.Node> tree = ClassTrees.tree(cls);
-		int areaW = right - areaL, wide = widest(tree);
+		int areaW = right - areaL, wide = widest(tree), step = step(areaW, wide);
 		ClassTrees.Node hovered = null;
 		if (tree.isEmpty()) {
 			Ui.wrapped(g, font, Component.translatable("gui.jaymoskingdoms.classtree.empty"), areaL + 12, top + 12, areaW - 24, 4, 10, Ui.DIM, false);
@@ -144,9 +169,9 @@ final class ClassTreeTab {
 			int x = tileX(n, areaL, areaW, wide) + TILE / 2, y = tileY(n, top) + TILE / 2;
 			for (String need : n.requires()) {
 				ClassTrees.Node m = ClassTrees.node(need);
-				// a tie further than a few rows (a spell upgrade below, back up to its spell) would cut across the tree: the
-				// panel names what it needs instead
-				if (m != null && m.of(cls) && Math.abs(m.row() - n.row()) <= FAR_TIE) {
+				// a tie further than a few rows (a spell upgrade below, back up to its spell) would cut across the tree, and one
+				// behind another tile would look like that tile's: the panel names what it needs instead
+				if (m != null && m.of(cls) && Math.abs(m.row() - n.row()) <= FAR_TIE && !behind(tree, n, m, step)) {
 					tie(g, x, y, tileX(m, areaL, areaW, wide) + TILE / 2, tileY(m, top) + TILE / 2, ClassTrees.rank(p, m) > 0 ? Ui.GOLD : 0xFF505058, false);
 				}
 			}
@@ -159,6 +184,9 @@ final class ClassTreeTab {
 		}
 		for (ClassTrees.Node n : tree) {
 			int x = tileX(n, areaL, areaW, wide), y = tileY(n, top);
+			if (y + TILE + GAP_Y < top || y > bottom) {
+				continue;
+			}
 			int rank = ClassTrees.rank(p, n);
 			String why = ClassTrees.blocked(player, n);
 			boolean over = Ui.over(mouseX, mouseY, x, y, TILE, TILE) && mouseX >= areaL && mouseX < right && mouseY >= top && mouseY < bottom;
@@ -169,31 +197,28 @@ final class ClassTreeTab {
 			g.fill(x - 1, y - 1, x + TILE + 1, y + TILE + 1, 0xFF000000);
 			g.fill(x, y, x + TILE, y + TILE, rim);
 			g.fill(x + 2, y + 2, x + TILE - 2, y + TILE - 2, rank > 0 ? darker(colour(cls)) : over ? 0xFF2A2A34 : 0xFF16161C);
-			String label = rank > 0 && n.maxRank() > 1 ? rank + "/" + n.maxRank() : n.maxRank() > 1 ? "0/" + n.maxRank() : rank > 0 ? "✓" : "";
-			Identifier icon = com.jaymoskingdoms.world.hunters.HunterSigns.SIGNS.contains(n.key())
-				? com.jaymoskingdoms.JaymosKingdoms.id("textures/gui/sign/" + n.key().substring("hunter_".length()) + ".png") : null;
-			if (icon != null) {
-				// a Hunter's sign: its picture on the tile, a ring when learned
-				g.blit(RenderPipelines.GUI_TEXTURED, icon, x + 4, y + 4, 0.0F, 0.0F, 16, 16, 16, 16);
-				label = "";
+			ClassTreeIcons.draw(g, n, x + 4, y + 4);
+			if (rank == 0 && why != null) {
+				// dimmed while it can't be learnt yet
+				g.fill(x + 2, y + 2, x + TILE - 2, y + TILE - 2, over ? 0x60101014 : 0x90101014);
 			}
-			if (n.key().startsWith("school_")) {
-				// a school's spell: its own picture on the tile (tools/gen_school_icons.py)
-				g.blit(RenderPipelines.GUI_TEXTURED, com.jaymoskingdoms.JaymosKingdoms.id("textures/gui/school/" + n.key().substring("school_".length()) + ".png"),
-					x + 4, y + 4, 0.0F, 0.0F, 16, 16, 16, 16);
-				label = "";
-			}
+			String label = n.maxRank() > 1 ? rank + "/" + n.maxRank() : rank > 0 ? "✓" : "";
 			if (!label.isEmpty()) {
-				g.text(font, label, x + (TILE - font.width(label)) / 2, y + 8, rank > 0 ? Ui.GOLD : Ui.DIM);
+				g.text(font, label, x + TILE - 2 - font.width(label), y + TILE - 10, rank > 0 ? Ui.GOLD : Ui.TEXT, true);
 			}
-			Component nm = Component.translatable(n.nameKey());
-			String cut = Ui.cut(font, nm.getString(), step(areaW, wide) - 2);
-			g.text(font, cut, x + TILE / 2 - font.width(cut) / 2, y + TILE + 2, rank > 0 ? Ui.TEXT : Ui.DIM);
+			if (step >= NAMED_STEP) {
+				Component name = Component.translatable(n.nameKey());
+				int nameW = Math.min(font.width(name), step - 4);
+				// (on a dark strip: a tie runs down behind it)
+				g.fill(x + TILE / 2 - nameW / 2 - 1, y + TILE + 2, x + TILE / 2 + nameW / 2 + 2, y + TILE + 11, 0xC0000000);
+				Ui.lineCentred(g, font, name, x + TILE / 2, y + TILE + 3, step - 4, rank > 0 ? Ui.TEXT : Ui.DIM);
+			}
 		}
 		if (cls == PlayerClass.MAGE) {
 			schoolPoints(g, font, player, areaL, areaW, wide, top);
 		}
 		g.disableScissor();
+		Ui.scrollbar(g, right - 4, top + 2, bottom - top - 4, bottom - top, tall(tree), scroll);
 		if (hovered != null) {
 			Ui.hover(g, font, Component.translatable(hovered.nameKey()), lines(player, hovered, cls), mouseX, mouseY);
 		}
@@ -206,8 +231,7 @@ final class ClassTreeTab {
 			String school = com.jaymoskingdoms.MageSchools.SCHOOLS.get(i);
 			int x = colX(com.jaymoskingdoms.MageSchools.FIRST_COLUMN + i, areaL, areaW, wide) + TILE / 2;
 			int points = com.jaymoskingdoms.MageSchools.points(player, school);
-			String name = Ui.cut(font, Component.translatable("school.jaymoskingdoms." + school).getString(), step - 2);
-			g.text(font, name, x - font.width(name) / 2, y + 4, Ui.DIM);
+			Ui.lineCentred(g, font, Component.translatable("school.jaymoskingdoms." + school), x, y + 4, step - 2, Ui.DIM);
 			String num = Component.translatable("gui.jaymoskingdoms.classtree.school_points", points).getString();
 			g.text(font, num, x - font.width(num) / 2, y + 15, points > 0 ? Ui.GOOD : Ui.DIM);
 		}
@@ -305,13 +329,7 @@ final class ClassTreeTab {
 
 	static void scroll(Player player, double by, int height) {
 		PlayerClass cls = shown(player);
-		int rows = 0;
-		if (cls != null) {
-			for (ClassTrees.Node n : ClassTrees.tree(cls)) {
-				rows = Math.max(rows, n.row() + 1);
-			}
-		}
-		int most = Math.max(0, 24 + rows * (TILE + GAP_Y) - height);
+		int most = cls == null ? 0 : Math.max(0, tall(ClassTrees.tree(cls)) - height);
 		scroll = Math.clamp(scroll - (int) Math.signum(by) * (TILE + GAP_Y), 0, most);
 	}
 

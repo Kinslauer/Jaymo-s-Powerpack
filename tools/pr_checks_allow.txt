@@ -120,3 +120,4 @@ kingdoms/src/main/resources/assets/jaymoskingdoms/textures/item/epic_knights/  #
 src/main/resources/assets/jaymospowers/items/void_blunderbuss.json  # non-TaCZ fallback shares flintlock_3d; TaCZ uses blunderbuss_geo + flintlocks_void texture
 src/main/resources/assets/jaymospowers/items/void_musket.json  # non-TaCZ fallback shares flintlock_3d; TaCZ uses musket_geo + flintlocks_void texture
 src/main/resources/assets/jaymospowers/textures/block/tinted_puddle.png  # standing blood or a spilt potion: a liquid, see-through like the game's own water
+kingdoms/src/main/resources/assets/jaymoskingdoms/textures/item/kanabo/diamond_studs.png  # ported as is from Tanner Staheli's Feudal Chronicles (licenses/feudal-chronicles), the diamond kanabo's studs (2027-01-01)

@@ -1,6 +1,7 @@
 package com.jaymospowers.client;
 
 import com.jaymospowers.api.Power;
+import com.jaymospowers.client.mixin.BossBarsAccessor;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -21,6 +22,7 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
 
@@ -42,10 +44,12 @@ import org.jspecify.annotations.Nullable;
  */
 public final class KeyClashes {
 	// ===== the knobs ================================================================================================
-	/** Ticks in the world, and ticks unhurt and out of a fight, before the window opens. */
+	/** Ticks in the world, and ticks with your feet on the ground and out of any fight, before the window opens. */
 	static final int SETTLE = 60, CALM = 60;
 	/** Ticks between looks at what works for you now. */
 	static final int EVERY = 20;
+	/** A creature this near (blocks) that's out to hurt someone means it isn't a calm moment. */
+	static final double DANGER = 24.0;
 	/** The file in the config folder listing, one {@code a|b} pair per line, the shares the player keeps. */
 	static final String KEEP_FILE = "jaymospowers-key-clashes-keep.txt";
 	// ================================================================================================================
@@ -102,9 +106,7 @@ public final class KeyClashes {
 			return;
 		}
 		inWorld++;
-		boolean fighting = player.hurtTime > 0 || com.jaymospowers.core.LockOn.target(player) != null
-			|| false;
-		calm = fighting ? 0 : calm + 1;
+		calm = busy(minecraft, player) ? 0 : calm + 1;
 		if (inWorld < SETTLE) {
 			return;
 		}
@@ -114,7 +116,7 @@ public final class KeyClashes {
 		if (QUEUE.isEmpty() && !(minecraft.gui.screen() instanceof KeyClashScreen)) {
 			opened = 0;
 		}
-		if (QUEUE.isEmpty() || calm < CALM || minecraft.gui.screen() != null) {
+		if (QUEUE.isEmpty() || calm < CALM || minecraft.gui.screen() != null || hunted(player)) {
 			return;
 		}
 		while (!QUEUE.isEmpty()) {
@@ -128,6 +130,22 @@ public final class KeyClashes {
 				return;
 			}
 		}
+	}
+
+	/** Whether your hands are full: hurt, locked on, riding, off the ground (a dive or a fall), down, or with a boss's bar up. */
+	private static boolean busy(Minecraft minecraft, Player player) {
+		return player.hurtTime > 0 || com.jaymospowers.core.LockOn.target(player) != null || player.isPassenger()
+			|| !player.onGround() && !player.isInWater() && !player.onClimbable() || com.jaymospowers.core.wounds.Downed.isDowned(player)
+			|| !((BossBarsAccessor)minecraft.gui.hud.getBossOverlay()).jaymospowers$bossBars().isEmpty();
+	}
+
+	/** Whether something near is out to hurt someone (all a client is told of a creature's target); asked only as a window would open. */
+	private static boolean hunted(Player player) {
+		if (player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(DANGER), m -> m.isAlive() && m.isAggressive()).isEmpty()) {
+			return false;
+		}
+		calm = CALM - EVERY;
+		return true;
 	}
 
 	/** Looks at what works for you now: a clash where something just started working is queued (at join, every clash). */

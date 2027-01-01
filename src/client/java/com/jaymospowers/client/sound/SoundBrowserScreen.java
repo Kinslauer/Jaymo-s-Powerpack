@@ -7,6 +7,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import com.jaymospowers.client.menu.MenuTabs;
 import com.jaymospowers.client.ui.FlatButton;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -45,15 +46,16 @@ public class SoundBrowserScreen extends Screen {
 	}
 
 	private int panelW() {
-		return Math.min(MAX_W, width - 12);
+		return Math.min(MAX_W, width - MenuTabs.SIDE - 12);
 	}
 
 	private int left() {
-		return (width - panelW()) / 2;
+		return MenuTabs.centreX(width, panelW());
 	}
 
+	/** Under the character menu's bar (this is one of its pages). */
 	private int top() {
-		return 6;
+		return MenuTabs.ROOM + 2;
 	}
 
 	private int listTop() {

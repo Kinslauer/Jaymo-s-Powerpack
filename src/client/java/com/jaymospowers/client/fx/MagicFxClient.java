@@ -56,6 +56,8 @@ public final class MagicFxClient {
 	static final int RING_SEGMENTS = 40, RING_ALPHA = 0xC0;
 	/** An orb: how much it breathes, its heart's share, and how fast its light streams. */
 	static final float ORB_PULSE = 0.05F, ORB_HEART = 0.55F, ORB_FLOW = 0.03F;
+	/** An orb no wider than this (radius) round your own eyes is a ball held at the body, and isn't drawn for you; a dome is. */
+	static final float ORB_HELD = 2.0F;
 	/** A sigil: how far off the ground it lies, its turn per tick (radians), the ticks it fades in and out over. */
 	static final float SIGIL_LIFT = 0.03F, SIGIL_SPIN = 0.02F, SIGIL_FADE = 6.0F;
 	static final int SIGIL_ALPHA = 0xD0;
@@ -117,8 +119,10 @@ public final class MagicFxClient {
 	}
 
 	public static void init() {
+		ParticleProviderRegistry.getInstance().register(MagicFx.DROP, sprites -> (options, level, x, y, z, xd, yd, zd, random) ->
+			new Mote(level, x, y, z, xd, yd, zd, options.color(), options.size(), sprites, true));
 		ParticleProviderRegistry.getInstance().register(MagicFx.MOTE, sprites -> (options, level, x, y, z, xd, yd, zd, random) ->
-			new Mote(level, x, y, z, xd, yd, zd, options.color(), options.size(), sprites));
+			new Mote(level, x, y, z, xd, yd, zd, options.color(), options.size(), sprites, false));
 		ParticleProviderRegistry.getInstance().register(MagicFx.MIASMA, sprites -> (options, level, x, y, z, xd, yd, zd, random) ->
 			new Miasma(level, x, y, z, xd, yd, zd, options.color(), options.size(), sprites));
 		ParticleProviderRegistry.getInstance().register(MagicFx.SPARK, sprites -> (options, level, x, y, z, xd, yd, zd, random) ->
@@ -145,7 +149,6 @@ public final class MagicFxClient {
 			}
 		});
 		LevelRenderEvents.COLLECT_SUBMITS.register(MagicFxClient::render);
-		SpiritPlayerPass.init();
 		CrystalPieces.register();
 	}
 
@@ -269,6 +272,7 @@ public final class MagicFxClient {
 		float time = minecraft.level == null ? 0.0F : (minecraft.level.getGameTime() % 4000L) + partial;
 		SubmitNodeCollector collector = context.submitNodeCollector();
 		PoseStack poseStack = context.poseStack();
+		boolean ownEyes = minecraft.options.getCameraType().isFirstPerson();
 		for (Live live : SHAPES) {
 			MagicFx.Shape s = live.shape;
 			float life = Mth.clamp((live.age + partial) / s.ticks(), 0.0F, 1.0F);
@@ -277,7 +281,12 @@ public final class MagicFxClient {
 				case MagicFx.BEAM -> drawBeam(collector, poseStack, at, at.add(s.dx(), s.dy(), s.dz()), s.size(), s.color(), time, life);
 				case MagicFx.BLAST -> drawBlast(collector, poseStack, at, s.size(), s.color(), time, life);
 				case MagicFx.RING -> drawRing(collector, poseStack, at, new Vec3(s.dx(), s.dy(), s.dz()), s.size(), s.color(), time, life);
-				case MagicFx.ORB -> drawOrb(collector, poseStack, at, s.size(), s.color(), time, fade(live.age + partial, s.ticks(), 3.0F));
+				case MagicFx.ORB -> {
+					// (a ball held at your own body, in your own eyes, would be all you could see: others still see it there)
+					if (!ownEyes || s.size() > ORB_HELD || at.lengthSqr() > s.size() * s.size() * 1.2F) {
+						drawOrb(collector, poseStack, at, s.size(), s.color(), time, fade(live.age + partial, s.ticks(), 3.0F));
+					}
+				}
 				case MagicFx.SIGIL -> drawSigil(collector, poseStack, at, new Vec3(s.dx(), s.dy(), s.dz()), s.size(), s.color(), time,
 					fade(live.age + partial, s.ticks(), SIGIL_FADE));
 				case MagicFx.WAVE -> drawWave(collector, poseStack, at, new Vec3(s.dx(), 0.0, s.dz()), s.size(), s.color(), time, life);
@@ -298,6 +307,7 @@ public final class MagicFxClient {
 					s.bx(), s.by(), s.bz(), life, live.age + partial);
 				case MagicFx.BOULDER -> drawBoulder(collector, poseStack, at, new Vec3(s.dx(), s.dy(), s.dz()), s.size(), s.color(),
 					s.bx(), s.by(), s.bz(), life, live.age + partial);
+				case MagicFx.COLLAPSE -> com.jaymospowers.client.power.zfighter.ZFighterOrbs.collapse(collector, poseStack, at, s.size(), s.color(), time, life);
 				case MagicFx.TORNADO -> drawTornado(collector, poseStack, at, s.size(), s.dy(), s.color(), time,
 					fade(live.age + partial, s.ticks(), 6.0F));
 				default -> {
@@ -929,7 +939,7 @@ public final class MagicFxClient {
 		private final SpriteSet sprites;
 		private final float fullSize, phase;
 
-		Mote(ClientLevel level, double x, double y, double z, double xd, double yd, double zd, int color, float size, SpriteSet sprites) {
+		Mote(ClientLevel level, double x, double y, double z, double xd, double yd, double zd, int color, float size, SpriteSet sprites, boolean drop) {
 			super(level, x, y, z, sprites.first());
 			this.sprites = sprites;
 			this.xd = xd;
@@ -942,7 +952,11 @@ public final class MagicFxClient {
 			this.quadSize = this.fullSize;
 			this.lifetime = Math.round((LIFE_MIN + this.random.nextInt(LIFE_MAX - LIFE_MIN + 1)) * Mth.clamp(size, 1.0F, 2.0F));
 			this.phase = this.random.nextFloat() * Mth.TWO_PI;
-			int c = mix(color, 0xFFFFFF, WHITEN);
+			if (drop) {
+				this.gravity = 0.85F;
+				this.lifetime = 9 + this.random.nextInt(5);
+			}
+			int c = drop ? color : mix(color, 0xFFFFFF, WHITEN);
 			this.setColor((c >> 16 & 0xFF) / 255.0F, (c >> 8 & 0xFF) / 255.0F, (c & 0xFF) / 255.0F);
 			this.alpha = 1.0F;
 			this.setSpriteFromAge(sprites);

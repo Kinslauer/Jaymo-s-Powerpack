@@ -49,6 +49,7 @@ public abstract class ThrallTargetMixin {
 			|| Downed.holdsFire((LivingEntity)(Object)this, target)
 			|| com.jaymoskingdoms.player.faith.Commandments.spares((LivingEntity)(Object)this, target)
 			|| com.jaymoskingdoms.night.werewolves.Lycans.hidden(target)
+			|| com.jaymoskingdoms.HindsMen.spares((LivingEntity)(Object)this, target)
 			|| com.jaymoskingdoms.CaptiveConduct.spares((LivingEntity)(Object)this, target)
 			|| com.jaymoskingdoms.Loans.sameBand((LivingEntity)(Object)this, target)
 			|| com.jaymoskingdoms.fight.tactics.Parleys.spares((LivingEntity)(Object)this, target)

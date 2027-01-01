@@ -125,8 +125,9 @@ public final class Dismember {
 			at = new Vec3(target.getX(), eye.y + look.y / flat * dist, target.getZ());
 		}
 		double share = (at.y - box.minY) / Math.max(0.01, box.getYsize());
+		// its right, as it faces
 		Vec3 right = Vec3.directionFromRotation(0.0F, target.yBodyRot + 90.0F);
-		boolean onRight = at.subtract(target.position()).dot(right) < 0.0;
+		boolean onRight = at.subtract(target.position()).dot(right) > 0.0;
 		if (share >= 1.0 - HEAD_SHARE) {
 			return HEAD;
 		}

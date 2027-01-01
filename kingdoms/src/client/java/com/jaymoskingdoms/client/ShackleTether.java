@@ -135,9 +135,18 @@ public final class ShackleTether {
 	private static void chain(VertexConsumer buffer, PoseStack.Pose pose, Vec3 from, Vec3 to, int light) {
 		double straight = to.subtract(from).length();
 		int links = Math.max(2, (int)Math.ceil(straight * (1.0 + SAG) / LINK));
-		Vec3[] at = hang(from, to, links + 1);
+		chain(buffer, pose, hang(from, to, links + 1), LINK, LINK_WIDTH, light);
+	}
+
+	/** A chain of iron links through {@code points} (from where {@code poseStack} stands), each {@code width} blocks wide. */
+	public static void submitChain(PoseStack poseStack, net.minecraft.client.renderer.SubmitNodeCollector collector, Vec3[] points, double width, int light) {
+		collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(CHAIN), (pose, buffer) -> chain(buffer, pose, points, width * LINK / LINK_WIDTH, width, light));
+	}
+
+	/** Links through {@code at}'s points, one between each two. */
+	private static void chain(VertexConsumer buffer, PoseStack.Pose pose, Vec3[] at, double length, double width, int light) {
 		Vec3 side = null;
-		for (int i = 0; i < links; i++) {
+		for (int i = 0; i < at.length - 1; i++) {
 			Vec3 a = at[i], b = at[i + 1];
 			Vec3 dir = b.subtract(a);
 			if (dir.lengthSqr() < 1.0E-8) {
@@ -151,9 +160,9 @@ public final class ShackleTether {
 				u = v;
 				v = t.scale(-1.0);
 			}
-			double w = LINK_WIDTH * 0.5;
+			double w = width * 0.5;
 			// (a little past each end, so the links hook into each other)
-			Vec3 a2 = a.subtract(dir.scale(LINK * 0.15)), b2 = b.add(dir.scale(LINK * 0.15));
+			Vec3 a2 = a.subtract(dir.scale(length * 0.15)), b2 = b.add(dir.scale(length * 0.15));
 			quad(buffer, pose, a2.add(u.scale(w)), b2.add(u.scale(w)), b2.subtract(u.scale(w)), a2.subtract(u.scale(w)), v, light);
 			quad(buffer, pose, a2.subtract(u.scale(w)), b2.subtract(u.scale(w)), b2.add(u.scale(w)), a2.add(u.scale(w)), v.scale(-1.0), light);
 			Vec3 o = (i & 1) == 1 ? u : v;

@@ -1,0 +1,7 @@
+{
+  "parent": "jaymoskingdoms:item/kanabo/kanabo",
+  "textures": {
+    "0": "jaymoskingdoms:item/kanabo/iron_kanabo",
+    "1": "jaymoskingdoms:item/kanabo/iron_studs"
+  }
+}

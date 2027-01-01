@@ -136,6 +136,7 @@ public final class DarktidePower implements Power {
 		// never drowns (the air never runs out either: DarktideAirMixin)
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
 			!(entity instanceof Player player && source.is(DamageTypes.DROWN) && has(player)));
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register(DarktideShade::allowDamage);
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(DarktideGuard::allowDamage);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register(DarktideGuard::afterDamage);
 		DarktideMarks.init();
@@ -393,12 +394,24 @@ public final class DarktidePower implements Power {
 		return DarktideTide.hollow(mob) || mob.getAttached(DarktideState.RISEN) != null;
 	}
 
+	/**
+	 * What its master handed the risen shadow {@code mob} for {@code slot} is being taken off it: its record lets go of it, so it
+	 * can't come back a second time. False for anyone else, and for what it only rose with.
+	 */
+	public static boolean letsGo(Mob mob, net.minecraft.world.entity.EquipmentSlot slot) {
+		DarktideShadow shadow = DarktideTide.shadowOf(mob);
+		return shadow != null && shadow.gear.remove(slot) != null;
+	}
+
 	public static boolean risenSpares(Mob mob, @Nullable LivingEntity target) {
 		return DarktideTide.spares(mob, target);
 	}
 
+	/** How often the eyes are told to stay lit while an ability that isn't a move runs on (ticks). */
+	static final int EYES_EVERY = 5;
+
 	static boolean ready(ServerPlayer player, int slot) {
-		return player.level().getGameTime() >= live(player).until[slot];
+		return !DarktideMove.held(player) && player.level().getGameTime() >= live(player).until[slot];
 	}
 
 	static void cooldown(ServerPlayer player, int slot, int ticks) {
@@ -651,6 +664,9 @@ public final class DarktidePower implements Power {
 		}
 		if (player.getAttached(DarktideState.CURED) != null) {
 			player.removeAttached(DarktideState.CURED);
+		}
+		if (player.tickCount % EYES_EVERY == 0 && (live.maelstrom != null || live.tideMode >= 0L || DarktideSurf.surfing(player))) {
+			player.setAttached(DarktideState.EYES, player.level().getGameTime() + EYES_EVERY * 3L);
 		}
 		DarktideShade.tick(player, live);
 		if (!player.isAlive()) {

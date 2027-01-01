@@ -60,6 +60,7 @@ public final class DarktidePowerClient implements PowerClient {
 		ClientTickEvents.END_CLIENT_TICK.register(DarktideFx::tick);
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(DarktideFx::renderWorld);
 		DarktideMirrorClient.init();
+		DarktideEyes.register();
 	}
 
 	static boolean isActive(LocalPlayer player) {
@@ -96,7 +97,7 @@ public final class DarktidePowerClient implements PowerClient {
 		}
 	}
 
-	/** Whether the local player is rooted (stunned, or holding the Gedan stance). */
+	/** Whether the local player is rooted (stunned, holding the Gedan stance, rising as a shade or taking shadows in). */
 	public static boolean inputLocked() {
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player == null) {
@@ -106,7 +107,8 @@ public final class DarktidePowerClient implements PowerClient {
 			return true;
 		}
 		DarktideState.Move move = DarktideMove.current(player);
-		return move != null && (move.kind() == DarktideMove.STANCE || move.kind() == DarktideMove.STILLWATER || move.kind() == DarktideMove.FLURRY);
+		return move != null && (move.kind() == DarktideMove.STANCE || move.kind() == DarktideMove.STILLWATER || move.kind() == DarktideMove.FLURRY
+			|| move.kind() == DarktideMove.RISE || move.kind() == DarktideMove.ABSORB);
 	}
 
 	@Override

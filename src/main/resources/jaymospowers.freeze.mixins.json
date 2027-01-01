@@ -9,7 +9,9 @@
 		"FlowingFluidsSeaLevelMixin",
 		"FunctionTimesMixin",
 		"ServerLevelDayTimeMixin",
+		"StormieSpidersLoadedMixin",
 		"UnloadedActivityDayTimeMixin",
+		"UnloadedActivityGroupMixin",
 		"UnloadedActivityPositionsMixin"
 	],
 	"injectors": {

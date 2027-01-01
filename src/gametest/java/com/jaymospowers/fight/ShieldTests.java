@@ -363,6 +363,27 @@ public final class ShieldTests {
 		helper.succeed();
 	}
 
+	@GameTest
+	public void aClubBeatsARaisedShieldAside(GameTestHelper helper) {
+		floor(helper);
+		Mob foe = helper.spawn(EntityTypes.ZOMBIE, new Vec3(4.5, 1, 2.8), EntitySpawnReason.MOB_SUMMONED);
+		foe.setNoAi(true);
+		foe.setBaby(false);
+		Mob mob = shieldMob(helper);
+		float whole = mob.getHealth();
+		mob.hurtServer((ServerLevel) mob.level(), mob.damageSources().mobAttack(foe), 3.0F);
+		check(helper, mob.getHealth() == whole && mob.isBlocking(), "a plain blow on the raised shield is blocked");
+		// (in these tests a blaze rod is a club: Unparryable.THROUGH_GUARD)
+		foe.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BLAZE_ROD));
+		mob.hurtServer((ServerLevel) mob.level(), mob.damageSources().mobAttack(foe), 3.0F);
+		check(helper, mob.getHealth() < whole, "the club's blow lands");
+		// (only a player's shield has a cooldown to put it on)
+		check(helper, !mob.isUsingItem(), "and beats the shield aside");
+		foe.discard();
+		mob.discard();
+		helper.succeed();
+	}
+
 	/** A mob facing the striker with a vanilla shield up long enough to block. */
 	private static Mob shieldMob(GameTestHelper helper) {
 		Mob mob = helper.spawn(EntityTypes.HUSK, new Vec3(4.5, 1.0, 4.1), EntitySpawnReason.MOB_SUMMONED);

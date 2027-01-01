@@ -114,7 +114,7 @@ public final class DarktideSouls {
 		killer.setAttached(DarktideState.SAVE, DarktideState.save(killer).withShadows(shadows));
 		KILLS.add(new Kill(level, mob.position(), mob.getType(), level.getGameTime() + CORPSE_TICKS));
 		Vec3 from = mob.getBoundingBox().getCenter();
-		MagicFx.stroke(level, from, killer.getEyePosition().add(0.0, -0.4, 0.0), 0.08F, DarktideLooks.INK);
+		DarktideLooks.strands(level, from, killer.getEyePosition().add(0.0, -0.4, 0.0), 5);
 		level.sendParticles(MagicFx.miasma(DarktideLooks.INK, 1.4F), from.x, from.y, from.z, 8, 0.3, 0.3, 0.3, 0.03);
 		level.playSound(null, from.x, from.y, from.z, SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 0.7F, 0.8F);
 		killer.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.shadow_taken", mob.getType().getDescription(), shadows.size(),

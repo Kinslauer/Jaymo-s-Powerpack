@@ -1,0 +1,18 @@
+{
+  "named_weapon.jaymoskingdoms.naginata_of_the_nobushi": "Naginata of the Nobushi",
+  "named_weapon.jaymoskingdoms.naginata_of_the_nobushi.lore": "The field-sleepers' blade, passed chief to chief.",
+  "named_weapon.jaymoskingdoms.odachi_of_the_shugodai": "Odachi of the Shugodai",
+  "named_weapon.jaymoskingdoms.odachi_of_the_shugodai.lore": "Worn by the lord who keeps a fief for a clan.",
+  "named_weapon.jaymoskingdoms.yari_of_the_taisho": "Yari of the Taishō",
+  "named_weapon.jaymoskingdoms.yari_of_the_taisho.lore": "The general's spear, carried before a clan at war.",
+  "named_weapon.jaymoskingdoms.tanto_of_tamatori_hime": "Tanto of Tamatori-hime",
+  "named_weapon.jaymoskingdoms.tanto_of_tamatori_hime.lore": "The diver's knife that cut a pearl from the sea king's hall.",
+  "named_weapon.jaymoskingdoms.splitting_axe_of_kintaro": "Splitting Axe of Kintarō",
+  "named_weapon.jaymoskingdoms.splitting_axe_of_kintaro.lore": "The mountain boy's axe, kept by one who lives apart.",
+  "named_weapon.jaymoskingdoms.kanabo_of_otakemaru": "Kanabo of Ōtakemaru",
+  "named_weapon.jaymoskingdoms.kanabo_of_otakemaru.lore": "The oni king's club. The ogres keep it still.",
+  "named_weapon.jaymoskingdoms.tetsubo_of_the_hatamoto": "Tetsubo of the Hatamoto",
+  "named_weapon.jaymoskingdoms.tetsubo_of_the_hatamoto.lore": "The bannerman's iron staff, for the captain of a house.",
+  "named_weapon.jaymoskingdoms.from": "Taken from %s",
+  "message.jaymoskingdoms.named_weapon.taken": "Word goes round: %s has the %s."
+}

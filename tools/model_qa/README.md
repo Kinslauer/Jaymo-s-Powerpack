@@ -49,6 +49,9 @@ does not establish artistic quality. For a redesign, judge improvement against t
 - Use `bio:seamed:0`, `bio:brassbound:1` or `bio:opaline:2` for Bio-built stages indexed from zero.
   The expanded generator also supports Dreadplate and Hearthwoven. Use `--repo PATH` on baseline
   or check to read a different trusted checkout. The Bio-built adapter executes that checkout's generator.
+- Use `item:<path to a .json model>` (for example `item:kingdoms/src/main/resources/assets/jaymoskingdoms/models/item/kanabo/iron_kanabo.json`)
+  for a Minecraft JSON block or item model of box elements: its parents and textures are read from the same assets
+  folder. Rotated face UVs are refused. The views show the model as it lies, not as held.
 - Use a path like `art/android_mech.bbmodel` for supported Blockbench cuboids with an embedded texture
   and per-face UVs. The renderer uses rest transforms. Offline mannequins and Bio-built poses approximate
   game rendering. Check animated behavior, skin tints, shaders and emissive effects separately.

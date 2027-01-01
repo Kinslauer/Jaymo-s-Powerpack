@@ -28,6 +28,7 @@ public final class KingdomsCompat {
 		static final @Nullable MethodHandle LANDED = find("BetterCombatBridge", "landed", MethodType.methodType(void.class, Mob.class, LivingEntity.class));
 		static final @Nullable MethodHandle BOUND = find("Captives", "bound", MethodType.methodType(boolean.class, Entity.class));
 		static final @Nullable MethodHandle STAGGERED = find("fight.tactics.ShieldSense", "staggered", MethodType.methodType(boolean.class, Mob.class));
+		static final @Nullable MethodHandle SPOIL = find("fight.tactics.MobCombat", "spoil", MethodType.methodType(boolean.class, Mob.class));
 		static final @Nullable MethodHandle WAITING = find("fight.tactics.Turns", "waiting", MethodType.methodType(boolean.class, Mob.class));
 		static final @Nullable MethodHandle HOLDS_BACK = find("fight.tactics.CreedTactics", "holdsBack", MethodType.methodType(boolean.class, Mob.class, LivingEntity.class));
 
@@ -178,6 +179,11 @@ public final class KingdomsCompat {
 
 	public static boolean cannotFight(Mob mob) {
 		return bound(mob) || asks(Fight.STAGGERED, mob) || asks(Fight.WAITING, mob) || holdsBack(mob);
+	}
+
+	/** The blow {@code mob} is winding up as a fighter of Kingdoms' own ({@code MobCombat}) is lost. False if it had none. */
+	public static boolean spoilBlow(Mob mob) {
+		return asks(Fight.SPOIL, mob);
 	}
 
 	private static boolean asks(@Nullable MethodHandle question, Mob mob) {

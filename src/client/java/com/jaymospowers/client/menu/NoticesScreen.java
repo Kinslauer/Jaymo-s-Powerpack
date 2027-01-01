@@ -25,13 +25,14 @@ import org.jspecify.annotations.Nullable;
  * came, wrapped in full and scrolled with the wheel. A button in its top right turns tip cards on and off ({@link TipCard#enabled}).
  */
 public class NoticesScreen extends Screen {
-	static final int W = 300, H = 196;
+	/** The lessons over the list ({@link LessonBox}), three to a row: each button's size, and the room all their rows take. */
+	static final int LESSON_W = 93, LESSON_H = 12, LESSONS_H = (LessonBox.Lesson.values().length + 2) / 3 * (LESSON_H + 3) + 2;
+	/** The page: three rows of lessons and the list just fit under the menu's bar on a screen 240 high, the smallest there is. */
+	static final int W = 300, H = 164 + LESSONS_H;
 	/** The time column's width, a row's padding and the wheel's step (px). */
 	static final int TIME_W = 28, PAD = 3, STEP = 12;
 	/** The tips button: its width and height (px). */
 	static final int TIPS_W = 64, TIPS_H = 12;
-	/** The lessons over the list ({@link LessonBox}), three to a row: each button's size, and the room they all take. */
-	static final int LESSON_W = 93, LESSON_H = 12, LESSONS_H = 32;
 	private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm").withZone(ZoneId.systemDefault());
 	private int scroll;
 
