@@ -162,7 +162,7 @@ public final class MocBeastsClient {
 
 		/** With wings of {@code wings/<name>.json}, held as its state says, on the part {@code toPart} moves to. */
 		Beast<T> winged(String name, Function<BeastState, Identifier> skin, BiConsumer<EntityModel<BeastState>, PoseStack> toPart) {
-			this.addLayer(new PartWings<>(this, HeldWings.skin(name), state -> state.wings, skin, toPart));
+			this.addLayer(new PartWings<>(this, HeldWings.skin(name).from(HeldWings.NEAR_BIG), state -> state.wings, skin, toPart));
 			return this;
 		}
 

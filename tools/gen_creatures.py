@@ -87,16 +87,6 @@ CREATURES["cloak_flier"] = dict(scale=1.0, translucent=False, palette=("#25222b"
     P("wingR", [-4, 20, 0], [-14, -1, -7, 14, 1, 14], "wingR", "cloth"),
     P("tail", [0, 20, 7], [-2, -1, 0, 4, 1, 9], "tail", "cloth"),
 ])
-CREATURES["harpy"] = dict(scale=1.0, translucent=False, palette=("#d2a98a", "#8a5f3f"), parts=[
-    P("body", [0, 18, 0], [-4, -12, -2, 8, 12, 5], style="feather"),
-    P("head", [0, -12, 0], [-3, -7, -3, 6, 7, 6], "head", "skin", "body", eyes=dict(c="#2a7a2a", at=[1, 3], s=[1, 1])),
-    P("hair", [0, -7, 1], [-4, 0, 0, 8, 10, 3], "", "hair", "head"),
-    P("wingL", [4, -10, 1], [0, 0, -3, 16, 2, 6], "wingL", "feather", "body"),
-    P("wingR", [-4, -10, 1], [-16, 0, -3, 16, 2, 6], "wingR", "feather", "body"),
-    P("tail", [0, -1, 2], [-3, 0, 0, 6, 1, 9], "", "feather", "body"),
-    P("legR", [-2.5, 18, 0], [-1, 0, -1, 2, 6, 2], "legR", "talon"),
-    P("legL", [2.5, 18, 0], [-1, 0, -1, 2, 6, 2], "legL", "talon"),
-])
 # The digger is drawn by build_digger (below): six kinds on one sheet, painted in five coats.
 DIGGER_EYES = dict(c="#ffe040", at=[1, 2], s=[1, 1])
 

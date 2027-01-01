@@ -247,6 +247,12 @@ class BreedHorseModel extends EntityModel<BreedHorseRenderer.State> {
 		}
 	}
 
+	/** The bones and the body of the build {@code state} is drawn in, as they were last posed; null without one. */
+	ModelPart @Nullable [] trunk(BreedHorseRenderer.State state) {
+		Rig shown = this.rigs.getOrDefault(state.build, this.fallback);
+		return shown == null ? null : new ModelPart[] {shown.group, shown.body};
+	}
+
 	/** A build's parts, posed each frame. */
 	private static final class Rig {
 		final ModelPart group, body, tailA, tailB, tailC, head, upperMouth, lowerMouth, upperMouthOpen, lowerMouthOpen;

@@ -3,7 +3,6 @@ package com.jaymoskingdoms.client.creatures;
 import com.jaymoskingdoms.creatures.Basilisk;
 import com.jaymoskingdoms.creatures.CloakFlier;
 import com.jaymoskingdoms.creatures.Creatures;
-import com.jaymoskingdoms.creatures.Harpy;
 import com.jaymoskingdoms.creatures.Piercer;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.world.entity.EntityType;
@@ -24,7 +23,7 @@ public final class CreaturesClient {
 		creature(Creatures.CLEAR_CUBE, "clear_cube", 1.1F, -1, -1, false);
 		creature(Creatures.PIERCER, "piercer", 0.3F, Piercer.GROUND, -1, false);
 		creature(Creatures.CLOAK_FLIER, "cloak_flier", 0.0F, -1, CloakFlier.HUNTING, false);
-		creature(Creatures.HARPY, "harpy", 0.4F, -1, Harpy.SINGING, false);
+		EntityRenderers.register(Creatures.HARPY, HarpyRenderer::new);
 		creature(Creatures.DIGGER, "digger", 0.3F, -1, -1, false);
 		// drawn as the ghosts are, in a dark see-through skin, some with a wispy tail
 		EntityRenderers.register(Creatures.SHADOW, ShadowRenderer::new);

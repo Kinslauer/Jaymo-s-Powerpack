@@ -46,7 +46,7 @@ final class BatWings extends RenderLayer<AvatarRenderState, PlayerModel> {
 
 	BatWings(RenderLayerParent<AvatarRenderState, PlayerModel> renderer) {
 		super(renderer);
-		this.model = new BackWings(this::getParentModel, PAIR);
+		this.model = new BackWings(this::getParentModel, PAIR, false);
 	}
 
 	/** Called from the render-state mixin. */

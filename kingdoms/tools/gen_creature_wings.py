@@ -1,9 +1,13 @@
-"""Paints the winged creatures' wings: the skin wings of the imps, manticores, night horror, vampires and Skyward Valors.
+"""Paints the winged creatures' wings: the skin wings of the imps, manticores, night horror, vampires and Skyward Valors, the
+feathers of the winged horses and the Avian, and the Faerie's and Sprite's clear panes; and browns the Harpy.
 
-The shapes are in assets/jaymoskingdoms/wings/<name>.json, which the game reads too (GrownWings.java); each is painted flat as in
-gen_dragon_wings.py, `dense` texels to a model pixel. All our own work.
+The shapes are in assets/jaymoskingdoms/wings/<name>.json, which the game reads too (GrownWings, FeatherWings and PaneWings.java).
+A skin is painted flat as in gen_dragon_wings.py, feathers and panes a column to each kind, `dense` texels to a model pixel.
+All our own work.
 
-Writes textures/entity/wings/<skin>.png, and wings_<design>_veins.png's white lines for a Valor's coating beside them.
+The Harpy is the exception: the peak harpy's sheet (Mythos & Mortals, MIT) in the browns of a cliff bird, her skin and eyes kept.
+
+Writes textures/entity/wings/<skin>.png, with valor_<design>_veins.png's white lines for a Valor's coating and the fae's _glow.png.
 Run from kingdoms/:  python tools/gen_creature_wings.py
 """
 import json
@@ -50,6 +54,17 @@ VALOR = {
 LOOKS = {
 	'iron': ('2a2e36', 'a0a8b6', 1.0), 'stone': ('3a352f', '9a9284', 1.0), 'scale': ('0e221a', '5e9e7a', 1.0), 'ash': ('403e3e', 'c4c0ba', 0.92),
 	'haze': ('a04810', 'ffd880', 0.62), 'lacquer': ('050508', '606088', 1.0),
+}
+# feathers: shaft, edge, tip, arm, the vane's colours (dark to light), the coverts' (the vane's if none) and bars across them (or none)
+FEATHERS = {
+	'wonder_horse': dict(seed=5, col=['dde7ec', 'ebf2f5', 'f6fafc', 'ffffff'], shaft='c6d4dc', edge='b9c9d3', tip='f8fcff', arm='e8f1f5'),
+	'avian': dict(seed=6, col=['5a4128', '70522f', '8a683c', 'a8824f'], shaft='3d2b19', edge='3a2918', tip='efe3c8', bar='4a3520', arm='c29a5e',
+		cov=['a47c48', 'bb9259', 'cfa96f', 'e0c08a']),
+}
+# panes: each one's outline, and the colours from root to tip, the veins' and the rim's
+PANES = {
+	'faerie': dict(seed=7, shapes=['fore', 'hind'], hue=[(240, 140, 205), (170, 120, 225), (252, 226, 160)], vein='7a3f9e', rim='5a2f86', glow='ffd2fa'),
+	'sprite': dict(seed=8, shapes=['fly'] * 3, hue=[(130, 225, 200), (150, 215, 240), (235, 255, 225)], vein='3d8f86', rim='2f766f', glow='c8fff0'),
 }
 MEM, BONE, EDGE = (0.12, 0.22, 0.34, 0.48, 0.68), (0.02, 0.14, 0.42), 0.0
 
@@ -133,8 +148,143 @@ def looked(skin, look):
 	return out
 
 
+def near(x):
+	return math.floor(x + 0.5)
+
+
+def feathers(name, s):
+	"""One column to each kind of feather (FeatherWings' own order), its root at the top, and a strip of bare arm at the right."""
+	with open(ASSETS + 'wings/%s.json' % name) as f:
+		w = json.load(f)
+	p, q, t, seed = w['pri'], w['sec'], w['ter'], s['seed']
+	kinds = [('p', p['w'], p['len'])] * 2 + [('s', q['w'], q['len'])] * 2 + [('t', t['w'], t['len'])] + [('c', q['w'] * 1.05, q['len'] * 0.56)] * 2 \
+		+ [('c', q['w'] * 1.05, q['len'] * 0.36)]
+	columns, x0 = [], 1
+	for kind, wide, long in kinds:
+		columns.append((kind, x0, max(3, near(wide * w['dense'])), near(long * w['dense'])))
+		x0 += columns[-1][2] + 1
+	width, height = x0 + 5, max(c[3] for c in columns) + 2
+	vane, covert = [rgb(c) for c in s['col']], [rgb(c) for c in s.get('cov', s['col'])]
+	shaft, edge, tip, arm, bar, out = rgb(s['shaft']), rgb(s['edge']), rgb(s['tip']), rgb(s['arm']), rgb(s['bar']) if 'bar' in s else None, {}
+	for n, (kind, x0, wide, long) in enumerate(columns):
+		middle, over, colours = (wide - 1) / 2, kind == 'c', covert if kind == 'c' else vane
+		for y in range(long):
+			t, left, point = (y + 0.5) / long, long - y - 0.5, wide * (1.3 if kind == 'p' else 0.75)
+			half = wide / 2 * math.sqrt(max(0, 1 - (1 - left / point) ** 2)) if left < point else wide / 2 * (0.7 if y < 2 and not over else 1)
+			for x in range(wide):
+				o = abs(x - middle)
+				if o > half + 0.05:
+					continue
+				l = (1.2 if over else 1) + t * 1.3 + (noise(x * 0.9 + n * 9, y / 4, seed) - 0.5) * 1.5 + (0.35 if x < middle else -0.25)
+				c = colours[max(0, min(3, near(l)))]
+				if bar and not over and (y + o * 0.7) % (6 if kind == 'p' else 5) < 1.4 and 0.18 < t < 0.86:
+					c = bar
+				if half - o < 0.75 and not over:
+					c = edge
+				if over and (half - o < 0.75 or left < 1.6):
+					c = edge if left < 1.6 else colours[1]
+				if left < (long * 0.14 if kind == 'p' else 1.9) and not over and half - o >= 0.75:
+					c = bar if kind == 'p' and bar else tip
+				if o < 0.55 and t < 0.92 and not (over and wide < 5):
+					c = shaft
+				out[x0 + x, y + 1] = c + (255,)
+	for y in range(height):
+		for x in range(x0 + wide + 1, width):
+			v = 0.88 + 0.2 * noise(x, y / 2, seed + 5)
+			out[x, y] = tuple(min(255, near(c * v)) for c in arm) + (255,)
+	return out, width, height
+
+
+def panes(name, s):
+	"""One column to each pane, its root at the top and its leading edge at the left; and what glows on them in the dark."""
+	with open(ASSETS + 'wings/%s.json' % name) as f:
+		w = json.load(f)
+	hue, vein, rim, seed, x0, out, glow = s['hue'], rgb(s['vein']), rgb(s['rim']), s['seed'], 1, {}, {}
+	for i, (pane, shape) in enumerate(zip(w['panes'], s['shapes'])):
+		wide, long, fly = near(pane['w'] * w['dense']), near(pane['len'] * w['dense']), shape == 'fly'
+
+		# the outline: the leading edge near straight, the back one full (a butterfly's) or slim (a dragonfly's)
+		def lead(t):
+			if fly:
+				return 0.28 - 0.16 * math.sin(math.pi * min(1, t * 1.05)) * 0.9
+			return 0.30 - 0.28 * math.sin(math.pi * 0.5 * min(1, t * 1.5)) if shape == 'fore' else 0.28 - 0.16 * math.sin(math.pi * t)
+
+		def back(t):
+			r = math.sqrt(max(0, 1 - ((t - 0.86) / 0.14) ** 2)) if t > 0.86 else 1
+			b = 0.36 + 0.58 * math.sin(math.pi * 0.5 * min(1, t * 1.7)) ** 0.9 if fly else 0.36 + 0.56 * t ** 0.75 + 0.07 * math.sin(t * 19) if shape == 'fore' \
+				else 0.34 + 0.60 * math.sin(math.pi * 0.62 * t + 0.1) + 0.05 * math.sin(t * 17)
+			return lead(t) + (min(0.99, b) - lead(t)) * r
+
+		def inside(x, y):
+			t, u = (y + 0.5) / long, (x + 0.5) / wide
+			return 0 < t < 1 and max(0, lead(t)) <= u <= back(t)
+		for y in range(long):
+			for x in range(wide):
+				if not inside(x, y):
+					continue
+				t, u = (y + 0.5) / long, (x + 0.5) / wide
+				z = (u - lead(t)) / max(0.01, back(t) - lead(t))
+				g = max(0, t * 1.5 + (noise(x / 5, y / 6, seed + i) - 0.5) * 0.5)
+				a, b, f = hue[min(2, math.floor(g))], hue[min(2, math.floor(g) + 1)], g % 1
+				c, clear, lit = tuple(near(p * (1 - f) + q * f) for p, q in zip(a, b)), 96 if fly else 128, False
+				# veins fan from the root, with cross veins making cells toward the back edge
+				if abs((z * (3 if fly else 4) + 0.5 + t * 0.25) % 1 - 0.5) < 0.5 * (4 if fly else 5) / wide and t > 0.05:
+					c, clear, lit = vein, 170, True
+				elif abs((t * (7 if fly else 5) + z * 0.8 + math.floor(z * 4) % 2 * 0.5) % 1 - 0.5) < 0.55 * (7 if fly else 5) / long and z > 0.25:
+					c, clear = vein, 130
+				if not (inside(x - 1, y) and inside(x + 1, y) and inside(x, y + 1) and inside(x, y - 1)):
+					c, clear, lit = rim, 225, False
+				elif not fly and t > 0.74 and z > 0.6 and noise(x / 2.5, y / 2.5, seed + 9) > 0.55:
+					c, clear, lit = (255, 246, 225), 190, True
+				out[x0 + x, y + 1] = c + (clear,)
+				if lit:
+					glow[x0 + x, y + 1] = rgb(s['glow']) + (150,)
+		x0 += wide + 1
+	height = max(near(p['len'] * w['dense']) for p in w['panes']) + 2
+	return out, glow, x0, height
+
+
+def plain(name, texels, width, height):
+	out = Image.new('RGBA', (width, height))
+	for at, c in texels.items():
+		out.putpixel(at, c)
+	out.save(OUT + name + '.png', optimize=True)
+
+
+# a harpy's browns by how light the peak harpy's grey was there, and her gold's
+BROWN = [(20, '2c1a10'), (50, '5a361f'), (75, '84532f'), (100, 'a87343'), (130, 'd8b184'), (165, 'eed3ad'), (255, 'fff4e2')]
+GILT = [(40, '8a6420'), (90, 'b8913f'), (130, 'd6b45c')]
+
+
+def along(stops, at):
+	"""The colour a way along a run of them."""
+	at = max(stops[0][0], min(stops[-1][0], at))
+	for (a, from_), (b, to) in zip(stops, stops[1:]):
+		if at <= b:
+			return tuple(p + (q - p) * (at - a) / (b - a) for p, q in zip(rgb(from_), rgb(to)))
+
+
+def harpy():
+	sheet = Image.open(ASSETS + 'textures/entity/mythos/peak_harpy.png').convert('RGBA')
+	px = sheet.load()
+	for y in range(sheet.height):
+		for x in range(sheet.width):
+			r, g, b, a = px[x, y]
+			light, blue = (r + g + b) / 3.0, b > r + 6
+			vivid = max(r, g, b) - min(r, g, b) > 75 or blue and light < 70
+			if blue and light >= 70:
+				c = (92, 52, 30)
+			elif vivid:
+				c = along(GILT, light) if r > 150 and g < 150 and b < 90 else (r, g, b)
+			else:
+				c = along(BROWN, light)
+			px[x, y] = tuple(int(v) for v in c) + (a,)
+	sheet.save(ASSETS + 'textures/entity/creatures/harpy.png')
+
+
 def main():
 	os.makedirs(OUT, exist_ok=True)
+	harpy()
 	for name, skin in SKINS.items():
 		save(name, *paint(skin))
 	for name, (sheet, coats, box) in COATS.items():
@@ -149,6 +299,12 @@ def main():
 			save('valor_%s_%s' % (design, look), *paint(skin if look == first else looked(skin, look)), SEE * LOOKS[look][2])
 		texels, width, height = paint(skin)
 		save('valor_%s_veins' % design, {k: ((255, 255, 255), '') for k, (_, which) in texels.items() if which}, width, height)
+	for name, s in FEATHERS.items():
+		plain(name, *feathers(name, s))
+	for name, s in PANES.items():
+		out, glow, width, height = panes(name, s)
+		plain(name, out, width, height)
+		plain(name + '_glow', glow, width, height)
 
 
 if __name__ == '__main__':

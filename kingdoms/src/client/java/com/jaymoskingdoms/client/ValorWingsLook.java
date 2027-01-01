@@ -152,7 +152,7 @@ public final class ValorWingsLook {
 	static final class Layer<S extends HumanoidRenderState> extends RenderLayer<S, HumanoidModel<S>> {
 		/** By design, made when first drawn. */
 		private final HeldWings[] shapes = new HeldWings[ValorWings.DESIGNS.length];
-		private final BackWings model = new BackWings(this::getParentModel, PAIR);
+		private final BackWings model = new BackWings(this::getParentModel, PAIR, false), veins = new BackWings(this::getParentModel, PAIR, true);
 		private final WingMoves.Ease flying = new WingMoves.Ease(), flapping = new WingMoves.Ease(), fast = new WingMoves.Ease();
 		private final WingMoves.Beat beat = new WingMoves.Beat();
 		/** The sleeves, [armoured][slim]. */
@@ -200,7 +200,7 @@ public final class ValorWingsLook {
 				collector.order(1).submitModel(this.model, state, poseStack, RenderTypes.entityTranslucent(texture(design, wings.look())), lightCoords,
 					OverlayTexture.NO_OVERLAY, ARGB.white(show), null, state.outlineColor);
 				if (wings.kings()) {
-					collector.order(2).submitModel(this.model, state, poseStack, RenderTypes.eyes(veins(design)), lightCoords, OverlayTexture.NO_OVERLAY,
+					collector.order(2).submitModel(this.veins, state, poseStack, RenderTypes.eyes(veins(design)), lightCoords, OverlayTexture.NO_OVERLAY,
 						ARGB.scaleRGB(glow, show), null, state.outlineColor);
 				}
 			}

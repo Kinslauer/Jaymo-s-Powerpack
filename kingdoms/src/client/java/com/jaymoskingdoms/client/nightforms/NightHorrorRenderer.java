@@ -47,7 +47,7 @@ public final class NightHorrorRenderer extends GeoEntityRenderer<NightHorror, Li
 		super(context, new Model());
 		this.shadowRadius = SHADOW;
 		this.withRenderLayer(new Glow(this));
-		this.withRenderLayer(new GeoWings<>(this, HeldWings.skin("night_horror"), "chest", state -> JaymosKingdoms.id("textures/entity/wings/" + name(state) + ".png")));
+		this.withRenderLayer(new GeoWings<>(this, HeldWings.skin("night_horror").from(HeldWings.NEAR_BIG), "chest", state -> JaymosKingdoms.id("textures/entity/wings/" + name(state) + ".png")));
 	}
 
 	/** Which of the skins the player with entity id {@code host} wears (their id's own, so it stays the same). */

@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -148,6 +149,23 @@ public final class GrownWings {
 			a[this.n++] = (float) nx;
 			a[this.n++] = (float) ny;
 			a[this.n++] = (float) nz;
+			if (this.n % 32 == 0) {
+				face(this.n - 32);
+			}
+		}
+
+		/** The quad at {@code q} wound so that the side its normals point out of is its front: the two sides are lit apart. */
+		private void face(int q) {
+			float[] a = this.at;
+			float ax = a[q + 16] - a[q], ay = a[q + 17] - a[q + 1], az = a[q + 18] - a[q + 2], bx = a[q + 24] - a[q + 8], by = a[q + 25] - a[q + 9], bz = a[q + 26] - a[q + 10];
+			float nx = a[q + 5] + a[q + 13] + a[q + 21] + a[q + 29], ny = a[q + 6] + a[q + 14] + a[q + 22] + a[q + 30], nz = a[q + 7] + a[q + 15] + a[q + 23] + a[q + 31];
+			if ((ay * bz - az * by) * nx + (az * bx - ax * bz) * ny + (ax * by - ay * bx) * nz < 0.0F) {
+				for (int i = 8; i < 16; i++) {
+					float was = a[q + i];
+					a[q + i] = a[q + i + 16];
+					a[q + i + 16] = was;
+				}
+			}
 		}
 
 		/** No longer than it is, to keep. */
@@ -166,8 +184,20 @@ public final class GrownWings {
 		}
 
 		public void draw(PoseStack.Pose pose, VertexConsumer out, int light, int overlay, int colour) {
+			draw(pose, out, light, overlay, colour, false);
+		}
+
+		/** What glows on it, seen from both sides: glowing things are drawn from the front only. */
+		public void glow(PoseStack.Pose pose, VertexConsumer out, int light, int colour) {
+			draw(pose, out, light, OverlayTexture.NO_OVERLAY, colour, false);
+			draw(pose, out, light, OverlayTexture.NO_OVERLAY, colour, true);
+		}
+
+		private void draw(PoseStack.Pose pose, VertexConsumer out, int light, int overlay, int colour, boolean back) {
 			float[] a = this.at;
-			for (int i = 0; i < this.n; i += 8) {
+			for (int c = 0; c < this.n; c += 8) {
+				// the back: each quad's corners the other way round
+				int i = back ? c - c % 32 + 24 - c % 32 : c;
 				out.addVertex(pose, a[i], a[i + 1], a[i + 2]).setColor(colour).setUv(a[i + 3], a[i + 4]).setOverlay(overlay).setLight(light)
 					.setNormal(pose, a[i + 5], a[i + 6], a[i + 7]);
 			}

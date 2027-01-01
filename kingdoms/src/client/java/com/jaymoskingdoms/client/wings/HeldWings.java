@@ -29,8 +29,10 @@ public final class HeldWings {
 	private record Key(Shape shape, int side, boolean up, boolean fine, int step, float power) {
 	}
 
-	/** Within this many blocks they're drawn in full. */
+	/** Within this many blocks they're drawn in full, unless {@link #from} says otherwise. */
 	private static final double NEAR = 14.0;
+	/** The same for a big animal's. */
+	public static final double NEAR_BIG = 24.0;
 	/** How many steps a breath rises (and falls) in, and the room the shared ones may take altogether (bytes). */
 	private static final int BREATHS = 4, ROOM = 12 << 20;
 	private static final Cache<Key, Mesh> SHARED = CacheBuilder.newBuilder().maximumWeight(ROOM).weigher((Key k, Mesh m) -> m.size())
@@ -38,6 +40,7 @@ public final class HeldWings {
 
 	private final Shape shape;
 	private int steps;
+	private double near = NEAR;
 
 	public HeldWings(Shape shape) {
 		this.shape = shape;
@@ -48,9 +51,10 @@ public final class HeldWings {
 		return new HeldWings(GrownWings.load(name)::held);
 	}
 
-	/** Whether someone this far off (blocks, squared) is near enough to be drawn in full. */
-	public static boolean near(double distanceSquared) {
-		return distanceSquared < NEAR * NEAR;
+	/** They're drawn in full within {@code blocks}. */
+	public HeldWings from(double blocks) {
+		this.near = blocks;
+		return this;
 	}
 
 	/** Its beat is so quick that {@code steps} of it do for every one of them: many fly at once. */
@@ -77,7 +81,7 @@ public final class HeldWings {
 
 	/** A pair of them, held one way, to draw in as many skins as wanted. */
 	public Pair pair(Hold hold, boolean up, double distanceSquared) {
-		boolean fine = near(distanceSquared);
+		boolean fine = distanceSquared < this.near * this.near;
 		return new Pair(mesh(hold, 1, up, fine), mesh(hold, -1, up, fine));
 	}
 
@@ -90,6 +94,31 @@ public final class HeldWings {
 		/** Drawn in the space of the bone they hang on, which {@code pose} is at. */
 		public void draw(PoseStack pose, OrderedSubmitNodeCollector collector, RenderType skin, int light, int overlay, int colour) {
 			collector.submitCustomGeometry(pose, skin, (at, buffer) -> draw(at, buffer, light, overlay, colour));
+		}
+
+		/** The same, each wing {@code out} pixels further out to its side (over barding, say). */
+		public void draw(PoseStack pose, OrderedSubmitNodeCollector collector, RenderType skin, int light, int overlay, int colour, float out) {
+			if (out == 0.0F) {
+				draw(pose, collector, skin, light, overlay, colour);
+				return;
+			}
+			for (int side = 1; side >= -1; side -= 2) {
+				Mesh wing = side > 0 ? this.left : this.right;
+				pose.pushPose();
+				pose.translate(side * out / 16.0F, 0.0F, 0.0F);
+				collector.submitCustomGeometry(pose, skin, (at, buffer) -> wing.draw(at, buffer, light, overlay, colour));
+				pose.popPose();
+			}
+		}
+
+		/** What glows on them, in a skin that's drawn from the front only. */
+		public void glow(PoseStack pose, OrderedSubmitNodeCollector collector, RenderType skin, int light, int colour) {
+			collector.submitCustomGeometry(pose, skin, (at, buffer) -> glow(at, buffer, light, colour));
+		}
+
+		public void glow(PoseStack.Pose at, VertexConsumer buffer, int light, int colour) {
+			this.left.glow(at, buffer, light, colour);
+			this.right.glow(at, buffer, light, colour);
 		}
 
 		public void draw(PoseStack.Pose at, VertexConsumer buffer, int light, int overlay, int colour) {
