@@ -158,6 +158,7 @@ jobs:
       - name: Play
         env:
           BATCH: ${{ matrix.batch.scenes }}
+          GAME_MB: 4500   # (at 3500 one game ran out on its eighth hard fight)
         run: |
           bash crew/play.sh start
           if [ "$BATCH" = first-start ]; then python3 -u crew/newcomer.py; else python3 -u crew/scene.py --enter $BATCH; fi
