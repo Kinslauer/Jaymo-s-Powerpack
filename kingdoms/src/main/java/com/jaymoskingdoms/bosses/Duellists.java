@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.bosses;
 
 import com.jaymoskingdoms.BetterCombatBridge;
+import com.jaymoskingdoms.fight.tactics.ClosingLunge;
 import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.FactionType;
@@ -43,11 +44,10 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Footwork.</b> After a blow of its own a fighter doesn't stand and trade. It circles to a side for a moment
  * ({@link #CIRCLE_PUSH}), and the careful ({@link #careful}) step back out of reach instead ({@link #BACK_SPEED}). The
  * reckless and anyone behind a shield keep walking in. Nobody steps off a ledge or into water for it.</li>
- * <li><b>Closing blows.</b> From {@link #LUNGE_MIN} to {@link #LUNGE_MAX} blocks a fighter may run in and open with
- * its weapon's heaviest move ({@link MobCombat#lunge}), with the tell every swing has: the leap carries the blow, so
- * stepping aside makes it miss.</li>
+ * <li><b>Closing blows.</b> From out of reach a fighter may leap in to strike, drawn back first so it can be seen coming:
+ * stepping aside makes it miss. That has a class of its own ({@link ClosingLunge}), and needs nothing here.</li>
  * <li><b>Punishing.</b> Eat or drink in front of a fighter, or turn your back on it, and it drops its guard and comes
- * at you: a closing blow at once from range, a quicker swing ({@link MobCombat#quicken}) up close.</li>
+ * at you: a closing lunge at once from range, a quicker swing ({@link MobCombat#quicken}) up close.</li>
  * <li><b>Flinch.</b> A hard enough blow on a fighter that is winding up spoils its swing ({@link #FLINCH_SHARE} of its
  * health, more for a veteran; any two-handed weapon's blow). Bosses never flinch.</li>
  * <li><b>Roles.</b> The shield-bearer holds the front (no stepping back), and a leader with a band still about him
@@ -78,14 +78,9 @@ public final class Duellists {
 	static final int BACK_COOLDOWN = 60;
 	/** How often the careful step back after a blow, and everyone else. */
 	static final float BACK_CAREFUL = 0.7F, BACK_PLAIN = 0.2F;
-	/** The closing blow: from how far, its chance each tick in that band, its leap, and the wait before another. */
-	static final double LUNGE_MIN = 4.0, LUNGE_MAX = 7.0;
-	static final float LUNGE_CHANCE = 0.04F;
-	static final double LUNGE_SPEED_PER_BLOCK = 0.16, LUNGE_SPEED_MIN = 0.6, LUNGE_SPEED_MAX = 1.1, LUNGE_UP = 0.28;
-	static final int LUNGE_COOLDOWN = 160, LUNGE_COOLDOWN_SPREAD = 80;
 	/** Punishing: the wait between two (ticks), how far behind you it must be (the dot of your look and the way to it). */
 	static final int PUNISH_COOLDOWN = 50;
-	static final double BACK_TURNED = -0.4;
+	static final double BACK_TURNED = -0.4, PUNISH_NEAR = 4.0;
 	/** Flinch: the share of its health one blow must take to spoil a wind-up, for a plain fighter and a veteran. */
 	static final float FLINCH_SHARE = 0.2F, FLINCH_VETERAN_SHARE = 0.35F;
 	/** A leader counts as having a band with this many of his side fighting within this range. */
@@ -97,7 +92,7 @@ public final class Duellists {
 
 	private static final class Duel {
 		@Nullable LivingEntity target;
-		long seen, circleUntil, nextBack, nextLunge, nextPunish, nextTurnAbout;
+		long seen, circleUntil, nextBack, nextPunish, nextTurnAbout;
 		double side = 1.0;
 		boolean wasSwinging;
 	}
@@ -121,12 +116,7 @@ public final class Duellists {
 		if (!(mob.level() instanceof ServerLevel level) || mob instanceof Zombie) {
 			return;
 		}
-		Duel duel = DUELS.computeIfAbsent(mob, m -> {
-			Duel fresh = new Duel();
-			// nobody opens a fight with a leap the moment it starts
-			fresh.nextLunge = level.getGameTime() + 40;
-			return fresh;
-		});
+		Duel duel = DUELS.computeIfAbsent(mob, m -> new Duel());
 		duel.target = target;
 		duel.seen = level.getGameTime();
 	}
@@ -216,34 +206,17 @@ public final class Duellists {
 			}
 		}
 		boolean opening = target instanceof Player player && now >= duel.nextPunish && opening(mob, player);
-		if (opening && gap < LUNGE_MIN) {
+		if (opening && gap < PUNISH_NEAR) {
 			// up close: the guard comes down and the next swing comes quicker
 			duel.nextPunish = now + PUNISH_COOLDOWN;
 			MobShields.drop(mob);
 			MobCombat.quicken(mob);
 			MobCombat.hasten(mob);
 		}
-		// the closing blow: by chance, or at once at someone who gave it an opening
-		if (!heldBack && gap >= LUNGE_MIN && gap <= LUNGE_MAX && now >= duel.nextLunge && mob.getSensing().hasLineOfSight(target)
-			&& (opening || mob.getRandom().nextFloat() < LUNGE_CHANCE)) {
-			Vec3 to = flat(target.position().subtract(mob.position()));
-			if (to != null && Math.abs(target.getY() - mob.getY()) <= 2.0 && MobCombat.lunge(mob, target)) {
-				duel.nextLunge = now + LUNGE_COOLDOWN + mob.getRandom().nextInt(LUNGE_COOLDOWN_SPREAD);
-				if (opening) {
-					duel.nextPunish = now + PUNISH_COOLDOWN;
-				}
-				MobShields.drop(mob);
-				double speed = Math.clamp(gap * LUNGE_SPEED_PER_BLOCK, LUNGE_SPEED_MIN, LUNGE_SPEED_MAX);
-				mob.setDeltaMovement(to.scale(speed).add(0.0, LUNGE_UP, 0.0));
-				mob.syncVelocity = true;
-				mob.getLookControl().setLookAt(target, 30.0F, 30.0F);
-				duel.wasSwinging = true;
-			}
-		}
 	}
 
 	/** A player who has left themselves open to {@code mob}: eating or drinking, or with their back to it. */
-	static boolean opening(Mob mob, Player player) {
+	public static boolean opening(Mob mob, Player player) {
 		if (player.isCreative() || player.isSpectator() || !mob.getSensing().hasLineOfSight(player)) {
 			return false;
 		}
@@ -278,7 +251,7 @@ public final class Duellists {
 	}
 
 	/** A leader with at least {@link #BAND_SIZE} of his own side still fighting near him. */
-	private static boolean leaderWithBand(ServerLevel level, Mob mob) {
+	public static boolean leaderWithBand(ServerLevel level, Mob mob) {
 		if (!leader(mob)) {
 			return false;
 		}
@@ -298,6 +271,11 @@ public final class Duellists {
 	public static @Nullable Vec3 flat(Vec3 v) {
 		Vec3 ground = new Vec3(v.x, 0.0, v.z);
 		return ground.lengthSqr() < 1.0E-4 ? null : ground.normalize();
+	}
+
+	/** Whether a fighter drawn back who has lost {@code harm} health since is put off its blow. Bosses never are. */
+	public static boolean flinches(Mob mob, float harm) {
+		return harm > 0.0F && !BossBars.boss(mob) && harm >= mob.getMaxHealth() * (WeaponForms.experienced(mob) ? FLINCH_VETERAN_SHARE : FLINCH_SHARE);
 	}
 
 	/** The flinch: a hard blow from a player on a fighter that is winding up spoils the swing. */

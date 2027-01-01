@@ -392,7 +392,7 @@ public final class MobShields {
 	 */
 	static boolean canRaise(Mob mob) {
 		if (!mob.isAlive() || mob.isPassenger() || mob.isSleeping() || Downed.isDowned(mob) || Arrests.busy(mob) || !mob.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS)
-			|| !shieldHand(mob) || striking(mob) || ShieldSense.isBroken(mob) || CreedTactics.shieldsDown(mob) || strikes(mob, Rulers.target(mob))
+			|| !shieldHand(mob) || striking(mob) || ClosingLunge.busy(mob) || ShieldSense.isBroken(mob) || CreedTactics.shieldsDown(mob) || strikes(mob, Rulers.target(mob))
 			|| HitStop.stopped(mob) || NpcStamina.winded(mob)) {
 			return false;
 		}

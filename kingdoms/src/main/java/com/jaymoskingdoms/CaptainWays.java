@@ -200,6 +200,11 @@ public final class CaptainWays {
 	private CaptainWays() {
 	}
 
+	/** Whether {@code mob} is a captain winding up a move of his own, or in his charge. */
+	public static boolean moving(LivingEntity mob) {
+		return PENDING.containsKey(mob.getUUID()) || CHARGING.containsKey(mob.getUUID());
+	}
+
 	static void register() {
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(CaptainWays::allow);
 		PowersCompat.onParry(CaptainWays::parried);

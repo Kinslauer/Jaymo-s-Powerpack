@@ -118,6 +118,10 @@ public final class Workers {
 	 */
 	public static boolean step(ServerLevel level, Worker w) {
 		boolean working = workInsteadOfBrain(level, w);
+		// its own mind in charge, and a foe who stands off: now and then it leaps in at them
+		if (!working && com.jaymoskingdoms.fight.tactics.ClosingLunge.consider(w.mob(), Comrades.target(w.mob()))) {
+			return true;
+		}
 		// Take the swing before MCA can forget a player assigned by the hunt, escort or party.
 		// Leave scripted fights and movement that replace the brain in charge of their own blows.
 		if (!working && McaCompat.LOADED && Comrades.target(w.mob()) instanceof ServerPlayer player) {

@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.mixin;
 
 import com.jaymoskingdoms.fight.tactics.Blows;
+import com.jaymoskingdoms.fight.tactics.ClosingLunge;
 import com.jaymoskingdoms.fight.tactics.CreedTactics;
 import com.jaymoskingdoms.fight.tactics.MobCombat;
 import com.jaymoskingdoms.fight.tactics.MobShields;
@@ -60,6 +61,11 @@ abstract class MeleeAttackGoalMixin {
 		}
 		// (0.7.105) a shield held up: no blow until it comes down (MobShields)
 		if (MobShields.guard(this.mob, target)) {
+			ci.cancel();
+			return;
+		}
+		// a foe who stands off: now and then it leaps in at them
+		if (ClosingLunge.consider(this.mob, target)) {
 			ci.cancel();
 			return;
 		}

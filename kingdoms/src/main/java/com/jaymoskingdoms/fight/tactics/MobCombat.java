@@ -664,37 +664,6 @@ public final class MobCombat {
 		return 0;
 	}
 
-	/**
-	 * A closing blow ({@link Duellists}): the weapon's heaviest move this mob knows, started now from out of reach (the
-	 * leap that follows carries it in; the blow still only lands on what is in reach when it falls). False if the mob
-	 * is mid-swing, waiting its turn or has no moves.
-	 */
-	public static boolean lunge(Mob mob, LivingEntity target) {
-		if (!(mob.level() instanceof ServerLevel level) || mob.entityTags().contains(WAITING_TAG) || !handles(mob) || FightStances.breathing(mob)) {
-			return false;
-		}
-		Moves moves = BetterCombatBridge.moves(mob.getMainHandItem());
-		if (moves == null || moves.attacks().isEmpty()) {
-			return false;
-		}
-		long now = level.getGameTime();
-		Swing swing = SWINGS.computeIfAbsent(mob, m -> new Swing());
-		if (now < swing.endsAt + swing.rest || swing.hitAt >= 0 || !Blows.charged(mob, now - swing.lastSwing)) {
-			return false;
-		}
-		Move heaviest = pick(mob, moves, mob.getMainHandItem(), 0);
-		for (int i = 1; i < moves.attacks().size(); i++) {
-			Move other = pick(mob, moves, mob.getMainHandItem(), i);
-			if (other.damage() > heaviest.damage()) {
-				heaviest = other;
-			}
-		}
-		swing.combo = 0;
-		// (the closing blow is rare already: red whenever its move is heavy)
-		start(level, mob, target, moves, heaviest, heavy(moves, heaviest), swing, now, false);
-		return true;
-	}
-
 	/** ({@link Duellists}) Its next swing, if it starts within {@link #QUICK_WINDOW} ticks, takes {@link #QUICK_SWING} of the time. */
 	public static void quicken(Mob mob) {
 		SWINGS.computeIfAbsent(mob, m -> new Swing()).quickUntil = mob.level().getGameTime() + QUICK_WINDOW;
