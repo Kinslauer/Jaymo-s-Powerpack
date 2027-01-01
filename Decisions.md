@@ -1725,3 +1725,8 @@ Start with a complete beach town. All picks accepted except compulsory druid tea
 - **Decided:** Andy: "you should also start in mohknee with that start from now on". The family blade start (`LifeStory.Start.HEIRLOOM`) wakes in Mohknee's wild, whatever the heritage, and its blade is a katana (Andy's pick note: "Tie the family blade start to this and its now a katana").
 - **Applies to:** Kingdoms `LifeStory#mohkneeWild`, `StoryKit#heirloom`, `HouseBlades`.
 - **Agent:** [[gemini-five-mods-build]] (branch `claude/house-blades`)
+
+### 2027-01-01: new wings for the other winged creatures
+- **Decided:** the mockup page is approved as shown ("done"): new wings for imps, manticores, winged horses, the Avian, fae, vampires and Skyward Valor; the Harpy is the peak harpy's body in brown; the Night Horror has "the same wings we are giving the vamp"; the Xenoform Wyrm and Elder Wyrm "should use ender dragon models too"; the Pegasus only folds its own; the pale drake is Raevyx turned pale. Crystal wings, the peak harpy, the Seraph and the Stalker stay.
+- **Applies to:** Kingdoms (#4640), Powers Xenoform and the Black Reef (#4641).
+- **Agent:** [[claude-dragon-wings]]
