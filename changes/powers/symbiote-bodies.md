@@ -1,0 +1,13 @@
+# symbiote bodies: white, red and black, and a red body that writhes
+- **The forms are white, red or black** (Andy), all but Netherrack and Voidborn: each keeps its own shading, by material,
+  in its strain's colour (`tools/symbiote_colours.py`, which paints from the art as it was first committed).
+- **The glow fits each body now**: most glow textures were drawn for another layout and lit random patches of skin (the
+  neon blocks on Biohazard, Nexus, Nyctus, Juggernaut, Luxumbra). Only eyes glow, and Biohazard's ooze, Nyctus's seams,
+  Plasma's sparks and Luxumbra's light. Febris's and Luxumbra's reveal stages were for another layout too: made again.
+- **Beithir is an imp demon**: horns, bat wings, a barbed tail (`tools/beithir_imp_demon.py`).
+- **Veyl is gone**: a wandering trader takes Maul (red), Negative (white) or Vaelthorn (black); cherry groves Vaelthorn.
+- **The red strain's full-size body** (`WebSlenderFlesh`, `tools/gen_web_slender.py`): ropes of muscle wound round the
+  trunk and limbs slide, swell and lash; sinews stretch between the trunk and the arms and thighs; the strands on its skin
+  writhe; its trunk twists with the tendril that strikes. Sixteen more tendrils between the twelve, all of them leaner
+  and cut from the body's own veined skin. Low-end mode leaves the ropes and sinews out.
+- Built, and looked over in offline renders; not played.

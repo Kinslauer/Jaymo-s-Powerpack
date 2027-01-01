@@ -381,6 +381,11 @@ public final class WebSuitGrowth {
 		}
 	}
 
+	/** After every other pose is laid on a model ({@link #applyModel}'s are not the last). */
+	public static void finish(Model<?> model) {
+		WebSlender.settle(model);
+	}
+
 	/**
 	 * The squeeze on a model (every one drawn for the wearer, so they stay together): its root stretched back to the full
 	 * height (and a touch more) and narrowed, its feet kept where they were. Set from the model's own start each time.

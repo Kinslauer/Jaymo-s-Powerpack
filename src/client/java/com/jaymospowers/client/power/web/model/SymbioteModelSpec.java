@@ -38,7 +38,7 @@ public enum SymbioteModelSpec {
 	VIRIDIAN("viridian", Mode.ANIMATED_BODY, 1.0F, true, 11, true),
 	HYBRID("hybrid", Mode.ANIMATED_BODY, 1.0F, true, 11, true),
 	VOIDBORN("voidborn", Mode.ANIMATED_BODY, 1.0F, true, 11, true),
-	BEITHIR("beithir", Mode.ANIMATED_BODY, 1.0F, false, 11, false),
+	BEITHIR("beithir", Mode.ANIMATED_BODY, 1.0F, true, 11, true),
 
 	// --- Predator & stalker bodies ---
 	CYANIDE("cyanide", Mode.ANIMATED_BODY, 1.0F, true, 11, true),
@@ -52,7 +52,6 @@ public enum SymbioteModelSpec {
 	// --- Royal, knight & slim humanoid bodies ---
 	PRINCE("prince", Mode.ANIMATED_BODY, 1.0F, false, 11, false),
 	VAELTHORN("vaelthorn", Mode.ATTACHED_OVERLAY, 1.02F, true, 11, true),
-	VEYL("veyl", Mode.ANIMATED_BODY, 1.0F, true, 11, true),
 	THALASEL("thalasel", Mode.ANIMATED_BODY, 1.0F, true, 11, true),
 	MAEVE("maeve", Mode.ANIMATED_BODY, 1.0F, true, 11, true),
 	MIRRA("mirra", Mode.ANIMATED_BODY, 1.0F, true, 11, true),

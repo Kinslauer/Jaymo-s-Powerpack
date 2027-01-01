@@ -40,5 +40,6 @@ abstract class WebModelFeatureRendererMixin {
 		com.jaymospowers.client.power.web.WebParkourPose.applyModel(submit.model(), submit.state());
 		com.jaymospowers.client.freerun.WeaponStabPose.applyModel(submit.model(), submit.state());
 		com.jaymospowers.client.power.chrono.ChronoFlowPose.applyModel(submit.model(), submit.state());
+		com.jaymospowers.client.power.web.WebSuitGrowth.finish(submit.model());
 	}
 }
