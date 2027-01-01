@@ -71,7 +71,7 @@ public final class BalanceDraw {
 	/** With Reduced motion, this much of it. */
 	private static final float REDUCED = 0.5F;
 	/** The model's origin above the soles: {@code LivingEntityRenderer} lifts it 1.501 blocks of 16 pixels. */
-	private static final float ORIGIN = 1.501F * 16.0F;
+	static final float ORIGIN = 1.501F * 16.0F;
 
 	private static final boolean POWERS = FabricLoader.getInstance().isModLoaded("jaymospowers");
 	/** With Jaymo's Powers, its own say on which poses have a body to themselves (scenes, downed, climbing...), and its swing's key. */
@@ -445,11 +445,11 @@ public final class BalanceDraw {
 		return new Quaternionf().rotationZYX(pose.zRot[i], pose.yRot[i], pose.xRot[i]);
 	}
 
-	private static Quaternionf turn(ModelPart part) {
+	static Quaternionf turn(ModelPart part) {
 		return new Quaternionf().rotationZYX(part.zRot, part.yRot, part.xRot);
 	}
 
-	private static void turn(ModelPart part, Quaternionf turn) {
+	static void turn(ModelPart part, Quaternionf turn) {
 		Vector3f angles = turn.getEulerAnglesZYX(new Vector3f());
 		part.xRot = angles.x;
 		part.yRot = angles.y;

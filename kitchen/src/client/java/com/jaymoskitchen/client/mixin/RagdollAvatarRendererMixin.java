@@ -31,7 +31,8 @@ abstract class RagdollAvatarRendererMixin {
 		}
 		ClientRagdolls.Track track = LivingRagdolls.isLimp(entity) ? ClientRagdolls.get(entity.getId()) : null;
 		state.setData(RagdollPose.KEY, track == null ? null
-			: RagdollPose.of(track.rig, track.drawn(partialTicks), state.x, state.y, state.z).bend(track.drawnBends(partialTicks)));
+			: RagdollPose.of(track.rig, track.drawn(partialTicks), state.x, state.y, state.z).bend(track.drawnBends(partialTicks))
+				.sized(track.pixel(entity), track.settles(partialTicks)));
 	}
 
 	@Inject(
@@ -43,11 +44,13 @@ abstract class RagdollAvatarRendererMixin {
 			// getting back up (GetUp): turned and laid out as the rise has it, without the swimming tilt left over from lying
 			com.jaymoskitchen.client.ragdoll.RisePose.Frame rise = state.getData(com.jaymoskitchen.client.ragdoll.RisePose.KEY);
 			if (rise != null) {
+				com.jaymoskitchen.client.ragdoll.RisePose.ground((net.minecraft.client.renderer.entity.LivingEntityRenderer<?, ?, ?>) (Object) this, state, rise, poseStack);
 				com.jaymoskitchen.client.ragdoll.RisePose.place(rise, poseStack);
 				ci.cancel();
 			}
 			return;
 		}
+		pose.settle(((net.minecraft.client.renderer.entity.LivingEntityRenderer<?, ?, ?>) (Object) this).getModel().root());
 		// the stack already carries the entity's scale: the move is in blocks, so divide it back out
 		Matrix4f place = new Matrix4f(pose.body);
 		float scale = Math.max(entityScale, 0.01F);

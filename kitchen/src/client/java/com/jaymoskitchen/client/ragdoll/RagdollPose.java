@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 /**
  * (0.5.1) A ragdoll worked out for one frame, ready to draw: where the whole body goes ({@link #body}, from the
@@ -247,6 +248,12 @@ public final class RagdollPose {
 		}
 		RagdollPose pose = new RagdollPose(body, onBack ? NONE : limbs, angles, rig.shape, onBack ? side : 0.0F);
 		pose.dirs = onBack ? new float[0] : dirs;
+		if (rig.shape == RagdollRig.Shape.HUMANOID) {
+			pose.lows = new float[limbs.length];
+			for (int l = 0; l < limbs.length; l++) {
+				pose.lows[l] = Math.min(y[limbs[l].root] - rig.radius[limbs[l].root], y[limbs[l].tip] - rig.radius[limbs[l].tip]);
+			}
+		}
 		pose.lying = onSide && !onBack ? side : 0.0F;
 		if (rig.chain() && !onBack) {
 			// (0.5.47) the snout, the back of the head, then every joint back to the tail's tip
@@ -307,14 +314,62 @@ public final class RagdollPose {
 			float kx = (uy * hz - uz * hy) * way, ky = (uz * hx - ux * hz) * way, kz = (ux * hy - uy * hx) * way;
 			// two equal halves: the upper turns half the bend toward the knee
 			float half = Math.abs(bend) * 0.5F, c = (float) Math.cos(half), sn = (float) Math.sin(half);
-			float dx = ux * c + kx * sn, dy = uy * c + ky * sn, dz = uz * c + kz * sn;
+			Vector3f along = new Vector3f(ux, uy, uz), knee = aside(along, new Vector3f(kx, ky, kz), c, sn, l % 2 == 1 ? -1.0F : 1.0F);
+			float dx = ux * c + knee.x * sn, dy = uy * c + knee.y * sn, dz = uz * c + knee.z * sn;
 			Limb limb = limbs[l];
 			eulerTo(limb.restX, limb.restY, limb.restZ, dx, -dy, -dz, out);
+			if (Math.abs(bend) > 0.01F) {
+				// and turned about its own length, so that the lower half folds toward its hand or foot, not past it
+				Vector3f upper = new Vector3f(dx, -dy, -dz), fold = new Vector3f(ux * c - knee.x * sn, -(uy * c - knee.y * sn), -(uz * c - knee.z * sn));
+				fold.sub(upper.x * (float) Math.cos(bend), upper.y * (float) Math.cos(bend), upper.z * (float) Math.cos(bend)).div((float) Math.sin(bend)).normalize();
+				Quaternionf whole = new Quaternionf().setFromNormalized(new Matrix3f(new Vector3f(upper).cross(fold), upper, fold));
+				float much = Math.min(1.0F, Math.abs(bend) / FOLDS_WHOLE);
+				Vector3f turn = new Quaternionf().rotationZYX(out[2], out[1], out[0]).slerp(whole, much * much * (3.0F - 2.0F * much)).getEulerAnglesZYX(new Vector3f());
+				out[0] = turn.x;
+				out[1] = turn.y;
+				out[2] = turn.z;
+			}
 			angles[l * 3] = out[0];
 			angles[l * 3 + 1] = out[1];
 			angles[l * 3 + 2] = out[2];
 		}
 		return this;
+	}
+
+	/** A limb bent less than this (radians) isn't wholly turned to fold its own way yet: a straight one has none. */
+	private static final float FOLDS_WHOLE = 0.4F;
+	/** Over how much of a turn (radians) a knee or elbow goes from lying out on its one side to the other. */
+	private static final float OVER = 0.7F;
+
+	/**
+	 * Which way a knee or elbow juts out ({@code juts}, square to {@code along}, the way from the limb's joint to its hand or
+	 * foot; {@code c}, {@code sn}: cosine and sine of half its bend; {@code side} -1 on the right, 1 on the left). Of the
+	 * physics only how far it's bent is known, and an elbow on the back of a body lying on it would be in the ground. So it lies
+	 * out to the side as far as it must to be no lower than the lower of the limb's two ends, which stay where they are.
+	 */
+	private Vector3f aside(Vector3f along, Vector3f juts, float c, float sn, float side) {
+		Vector3f up = new Vector3f(body.m01(), body.m11(), body.m21());
+		float rises = up.dot(along);
+		up.sub(new Vector3f(along).mul(rises));
+		float level = up.length();
+		if (level * sn <= c * Math.abs(rises) || level < 1.0E-3F) {
+			return juts;
+		}
+		up.div(level);
+		Vector3f out = new Vector3f(along).cross(up);
+		if (out.x * side - out.y * 0.3F < 0.0F) {
+			out.negate();
+		}
+		float most = (float) Math.acos(-c * Math.abs(rises) / (level * sn)), turn = (float) Math.atan2(juts.dot(out), juts.dot(up)), full = 2.0F * (float) Math.PI;
+		if (turn < 0.0F) {
+			turn += full;
+		}
+		if (turn <= most || turn >= full - most) {
+			return juts;
+		}
+		float over = Math.max(0.0F, Math.min(1.0F, (turn - (full - most - OVER)) / OVER));
+		turn = full - most - OVER > most ? most * (1.0F - 2.0F * over) : most;
+		return up.mul((float) Math.cos(turn)).add(out.mul((float) Math.sin(turn)));
 	}
 
 	/**
@@ -535,7 +590,135 @@ public final class RagdollPose {
 		});
 	}
 
+	/**
+	 * Lays the limbs of a model already posed {@code share} of the way from there to how they lie here (a body getting up
+	 * from it, {@link RisePose}).
+	 */
+	void lay(ModelPart root, float share) {
+		settle(root);
+		for (int l = 0; l < limbs.length; l++) {
+			ModelPart part = find(root, limbs[l].part);
+			if (part != null) {
+				BalanceDraw.turn(part, BalanceDraw.turn(part).slerp(turn(l), share));
+			}
+		}
+	}
+
+	/** The turn of limb {@code l} ({@link #HUMANOID}'s order for a person). */
+	Quaternionf turn(int l) {
+		return new Quaternionf().rotationZYX(angles[l * 3 + 2], angles[l * 3 + 1], angles[l * 3]);
+	}
+
+	/** How far limb {@code l} is folded (radians). */
+	float fold(int l) {
+		return bends == null ? 0.0F : bends[l];
+	}
+
+	/**
+	 * A person who folds its arms on its chest as one part (an illager that isn't fighting) has two others, not drawn then:
+	 * those are drawn while it lies or gets up, as they have hands to put on the ground. Its own animation sets which each frame.
+	 * True if it had them folded.
+	 */
+	static boolean unfoldArms(ModelPart root) {
+		if (!root.hasChild("arms") || !root.hasChild("right_arm") || !root.hasChild("left_arm")) {
+			return false;
+		}
+		boolean folded = root.getChild("arms").visible;
+		root.getChild("arms").visible = false;
+		root.getChild("right_arm").visible = root.getChild("left_arm").visible = true;
+		return folded;
+	}
+
+	/** A model pixel as it's drawn (blocks), 0 if that isn't known; and how low each limb's own points are (blocks, as {@link #body}). */
+	private float pixel;
+	private float[] lows;
+	private boolean settled;
+	private float settles;
+	/** No limb is raised further than this (radians) to settle it. */
+	private static final float SETTLES = 0.6F;
+
+	/** What {@link #settle} needs to know: {@code pixel}, a model pixel as it's drawn (blocks), and how much of it is to be done (0 to 1). */
+	public RagdollPose sized(double pixel, float share) {
+		this.pixel = (float) pixel;
+		this.settles = share;
+		return this;
+	}
+
+	/**
+	 * Before a person's limbs are read, for the model they're drawn on: its head on its cheek ({@link #cheek}), and each limb
+	 * raised until no corner of it is lower than the physics has that limb, which knows it as a few balls: a square hand or
+	 * elbow would be in the ground. To be called before {@link #body} is used too, as that is set right as well.
+	 */
+	public void settle(ModelPart root) {
+		if (settled || shape != RagdollRig.Shape.HUMANOID) {
+			return;
+		}
+		settled = true;
+		cheek(root);
+		if (pixel <= 0.0F || lows == null || !root.hasChild("body")) {
+			return;
+		}
+		Matrix4f seen = new Matrix4f(body).rotateY((float) Math.PI);
+		float size = pixel;
+		Quaternionf[] turns = new Quaternionf[5];
+		float[] folds = new float[4];
+		for (int l = 0; l < 5; l++) {
+			turns[l] = turn(l);
+			if (l > 0) {
+				folds[l - 1] = fold(l);
+			}
+		}
+		for (int l = 0; l < 5; l++) {
+			if (RiseFloor.raise(root, seen, turns, folds, size, BalanceDraw.ORIGIN, l, lows[l], SETTLES, settles, true) != null) {
+				Vector3f turned = turns[l].getEulerAnglesZYX(new Vector3f());
+				angles[l * 3] = turned.x;
+				angles[l * 3 + 1] = turned.y;
+				angles[l * 3 + 2] = turned.z;
+			}
+		}
+		// then the whole of it: on its side it lies on a shoulder that's bigger than its ball
+		float floor = Math.min(Math.min(lows[0], Math.min(lows[1], lows[2])), Math.min(lows[3], lows[4]));
+		float deep = floor - RiseFloor.lowest(root, seen, turns, folds, size, BalanceDraw.ORIGIN);
+		if (deep > 0.0F) {
+			body.m31(body.m31() + Math.min(deep, LIFTS * size) * settles);
+		}
+	}
+
+	/** Nor the whole body further than this (pixels). */
+	private static final float LIFTS = 5.0F;
+
+	/**
+	 * The physics knows a head as a ball, so a big nose goes into the ground under a body lying on its face. Such a head lies on
+	 * its cheek instead: turned about its own length as far as the body has gone over from lying on its side, so the same cheek
+	 * stays down and it never turns faster than the body does.
+	 */
+	private void cheek(ModelPart root) {
+		if (!root.hasChild("head") || !root.getChild("head").hasChild("nose")) {
+			return;
+		}
+		Quaternionf head = turn(0);
+		float down = -up(head.transform(new Vector3f(0.0F, 0.0F, -1.0F)));
+		if (down <= 0.0F) {
+			return;
+		}
+		float stands = up(head.transform(new Vector3f(0.0F, -1.0F, 0.0F)));
+		float over = (float) Math.asin(Math.min(1.0F, down)) * Math.max(0.0F, 1.0F - stands * stands);
+		Vector3f turned = head.rotateY(over).getEulerAnglesZYX(new Vector3f());
+		angles[0] = turned.x;
+		angles[1] = turned.y;
+		angles[2] = turned.z;
+	}
+
+	/** How far up a way in the model's own space (y down) points as the body lies. */
+	private float up(Vector3f way) {
+		return body.m01() * way.x - body.m11() * way.y - body.m21() * way.z;
+	}
+
 	private void pose(ModelPart root) {
+		if (shape == RagdollRig.Shape.HUMANOID) {
+			unfoldArms(root);
+			settle(root);
+		}
 		if (root.hasChild("body")) {
 			// the torso is the whole model's turn: its own animation (crouching, breathing) is undone
 			ModelPart body = root.getChild("body");

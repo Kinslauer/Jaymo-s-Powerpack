@@ -1,5 +1,6 @@
 package com.jaymoskitchen.client.ragdoll;
 
+import com.jaymoskitchen.client.mixin.LivingEntityRendererInvoker;
 import com.jaymoskitchen.ragdoll.GetUp;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -8,7 +9,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -16,6 +19,7 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
@@ -36,8 +40,13 @@ public final class RisePose {
 	/** This frame's rise. */
 	public static final RenderStateDataKey<Frame> KEY = RenderStateDataKey.create(() -> "jaymoskitchen:rise");
 
-	/** A body's rise this frame: the rise, how far into it (ticks), its size against a player's, its turn now, its age. */
-	public record Frame(GetUp.Rise rise, float age, float size, float bodyRot, float width, float height, float ageInTicks) {
+	/**
+	 * A body's rise this frame: the rise, how far into it (ticks), its size against a player's, its turn now, its age, the entity's
+	 * own scale; and the ragdoll it gets up from ({@code lay}, a person's; null for none) with how much of that pose is
+	 * still in it ({@code lies}, 1 to 0), and how far the right and the left arm are raised out of the ground ({@link #ground}).
+	 */
+	public record Frame(GetUp.Rise rise, float age, float size, float bodyRot, float width, float height, float ageInTicks,
+		float scale, @Nullable RagdollPose lay, float lies, Quaternionf[] raised) {
 		/** How far through the roll over (0-1; 1 if there's none). */
 		float roll() {
 			int ticks = this.rise.rollTicks();
@@ -56,38 +65,52 @@ public final class RisePose {
 	 * lean over the knee, the heave up past upright, finding the balance, standing. */
 	static final float[] KEYS = {0.00F, 0.08F, 0.18F, 0.23F, 0.31F, 0.42F, 0.52F, 0.60F, 0.67F, 0.73F, 0.77F, 0.86F, 0.92F, 1.00F};
 	/** How far the torso is turned up off the ground (degrees: 0 lying on the belly, 90 upright). */
-	static final float[] TORSO = {0, 0, 18, 11, 28, 18, 12, 50, 68, 70, 62, 93, 89, 90};
-	/** The hips' height off the ground (blocks, for a player-sized body; 0.75 stood up). */
-	static final float[] HIP_HEIGHT = {0.13F, 0.13F, 0.15F, 0.13F, 0.17F, 0.32F, 0.50F, 0.58F, 0.58F, 0.58F, 0.60F, 0.77F, 0.75F, 0.75F};
+	static final float[] TORSO = {0, 0, 18, 11, 28, 22, 18, 50, 68, 70, 62, 93, 89, 90};
+	/** The hips' height off the ground (blocks, for a player-sized body; 0.75 stood up), before {@link #ground} sets it down. */
+	static final float[] HIP_HEIGHT = {0.13F, 0.13F, 0.15F, 0.13F, 0.17F, 0.28F, 0.48F, 0.50F, 0.51F, 0.51F, 0.52F, 0.71F, 0.75F, 0.75F};
 	/** The hips drawn back toward the feet (blocks), hauled back over the knees and then stood up over the feet. */
-	static final float[] HIP_BACK = {0, 0, 0, 0, 0.05F, 0.18F, 0.32F, 0.30F, 0.25F, 0.22F, 0.20F, 0.03F, 0, 0};
+	static final float[] HIP_BACK = {0, 0, 0, 0, 0.05F, 0.20F, 0.35F, 0.36F, 0.36F, 0.34F, 0.28F, 0.05F, 0, 0};
 	/**
 	 * The arms (degrees from hanging along the body; - forward): reaching flat out ahead, the hands planted, pushing (the
 	 * hands kept on the ground ahead of the shoulders as the chest comes up), straight down on all fours, the hands on the
 	 * knees, then hanging. (Each key was checked to keep the hands on the ground, not in it, for a player-sized body.)
 	 */
-	static final float[] RIGHT_ARM = {-170, -165, -132, -148, -108, -98, -80, -50, -40, -35, -25, -5, 0, 0};
-	static final float[] LEFT_ARM = {-170, -165, -132, -148, -108, -98, -80, -45, -30, -25, -15, 5, 2, 0};
+	static final float[] RIGHT_ARM = {-170, -169, -138, -152, -115, -94, -74, -50, -40, -35, -25, -5, 0, 0};
+	static final float[] LEFT_ARM = {-170, -169, -138, -152, -115, -94, -74, -45, -30, -25, -15, 5, 2, 0};
 	/** The elbows out while they push (degrees), in by the end. */
 	static final float[] ARM_OUT = {20, 15, 15, 15, 15, 10, 8, 5, 3, 3, 3, 5, 3, 0};
+	/** The legs (degrees; - forward) up to all fours: kept flat along the ground as the chest comes up, then drawn under onto the knees. */
+	static final float[] LEG = {0, 0, 18, 11, 28, -23, -72, -72, -72, -72, -72, -72, -72, -72};
+	/** The knees (degrees) up to all fours. */
+	static final float[] KNEE_KEYS = {0.00F, 0.31F, 0.42F, 0.52F}, KNEE = {0, 0, 45, 90};
+	/** From here the legs reach for where their feet are ({@link #RIGHT_FOOT}), wholly so by all fours. */
+	static final float FEET_FROM = 0.47F, FEET_ON = 0.52F;
+	/** Where the feet lie on all fours, behind the spot it stands up on (model pixels). */
+	private static final float FOOT_BACK = 12.7F;
 	/**
-	 * The legs (degrees; - forward): kept flat along the ground as the chest comes up, then drawn under onto the knees, the
-	 * right foot planted ahead and the left knee down, then stood on.
+	 * The feet from all fours on: how far behind that spot (pixels) each is, and how high it's lifted on the way to the next. The
+	 * right one comes through and is planted, the left one comes up and a little past it as the body heaves up, and steps back to find
+	 * its balance. One on the ground stays where it is.
 	 */
-	static final float[] RIGHT_LEG = {0, 0, 18, 11, 28, 2, -30, -80, -66, -64, -70, -6, 4, 0};
-	static final float[] LEFT_LEG = {0, 0, 18, 11, 28, 2, -30, 3, 20, 22, 13, 4, -6, 0};
+	static final float[] RIGHT_KEYS = {0.52F, 0.64F}, RIGHT_FOOT = {FOOT_BACK, 0.0F}, RIGHT_LIFT = {1.5F};
+	static final float[] LEFT_KEYS = {0.52F, 0.74F, 0.885F, 0.90F, 0.975F}, LEFT_FOOT = {FOOT_BACK, FOOT_BACK, -2.0F, -2.0F, 0.0F},
+		LEFT_LIFT = {0.0F, 2.0F, 0.0F, 0.8F};
 	/** The head (degrees; + down): turned up to look ahead off the ground, hung while it gathers itself, then level. */
 	static final float[] HEAD = {-25, -35, -55, -40, -60, -45, -45, -25, 10, 15, 0, -5, 0, 0};
 	/** Where the turn from the way the head pointed to the body's own facing happens (shares of the rise). */
 	static final float TURN_FROM = 0.73F;
 	/** When the limbs are handed back to the model's own animation (share of the rise). */
 	static final float HAND_BACK = 0.88F;
-	/** Finding the balance once up: from this share, the sway (degrees side to side), the stagger (degrees a leg), its pace. */
-	static final float SWAY_FROM = 0.84F, SWAY = 4.0F, STAGGER = 12.0F, SWAY_TURNS = 1.25F;
+	/** And the legs: not before they've taken their last step. */
+	static final float LEGS_BACK = 0.98F;
+	/** Finding the balance once up: from this share, the sway (degrees side to side), its pace. */
+	static final float SWAY_FROM = 0.84F, SWAY = 4.0F, SWAY_TURNS = 1.25F;
+	/** A big nose ({@link RagdollPose#cheek}): its head lies on the cheek up to here, and looks ahead from here (shares of the rise). */
+	static final float CHEEK_TO = 0.06F, CHEEK_OFF = 0.22F;
 	/** The strain in the arms while they push, and while the legs heave (radians, a shake). */
 	static final float STRAIN = 0.045F;
 	/** The roll over: rocking onto its side (share of the roll spent, and how far over), then the flop; the lift on its side (blocks). */
-	static final float ROLL_STRAIN = 0.55F, ROLL_ROCK = 0.18F, ROLL_FLOP = 0.85F, ROLL_LIFT = 0.12F;
+	static final float ROLL_STRAIN = 0.40F, ROLL_ROCK = 0.16F, ROLL_FLOP = 0.92F, ROLL_LIFT = 0.12F;
 
 	// ===== anything else's scramble up ==================================================================================
 	static final float[] OTHER_KEYS = {0.00F, 0.25F, 0.38F, 0.48F, 0.72F, 0.86F, 1.00F};
@@ -161,9 +184,39 @@ public final class RisePose {
 		stoodAt = player.level().getGameTime();
 	}
 
+	/** How far (ticks) the server's clock may be ahead of this one's when its word of a rise comes. */
+	private static final int AHEAD = 20;
+	/** How long (ticks) the way it lay takes to go out of a rise, at the most, and the share of the rise that is at the most. */
+	private static final float LAY_TICKS = 9.0F, LAY_SHARE = 0.3F;
+
+	/** How far into {@code rise} {@code entity} is (ticks). */
+	private static float age(GetUp.Rise rise, Entity entity, float partialTicks) {
+		return Math.max(0.0F, entity.level().getGameTime() - rise.start() + partialTicks);
+	}
+
+	/** This frame of {@code rise}, {@code living} drawn at {@code x}, {@code y}, {@code z}. */
+	private static Frame frame(GetUp.Rise rise, float age, LivingEntity living, float partialTicks, double x, double y, double z) {
+		float scale = Math.max(living.getScale(), 0.01F);
+		float height = living.getDimensions(Pose.STANDING).height() / scale;
+		float width = living.getDimensions(Pose.STANDING).width() / scale;
+		float bodyRot = Mth.rotLerp(partialTicks, living.yBodyRotO, living.yBodyRot);
+		float lies = 1.0F - smooth(age / Math.min(LAY_TICKS, LAY_SHARE * rise.ticks()));
+		RagdollPose lay = lies <= 0.0F || !rise.person() ? null : ClientRagdolls.lay(living.getId(), age, partialTicks, x, y, z);
+		return new Frame(rise, age, Mth.clamp(height / 1.8F, 0.5F, 1.8F), bodyRot, width, height, living.tickCount + partialTicks,
+			scale, lay, lay == null ? 0.0F : lies, new Quaternionf[] {new Quaternionf(), new Quaternionf()});
+	}
+
 	/** The rise {@code entity} is in now: the server's, or the local player's own stand-in. */
 	static GetUp.@Nullable Rise of(Entity entity) {
 		GetUp.Rise rise = GetUp.of(entity);
+		if (rise == null) {
+			GetUp.Rise soon = entity.getAttached(GetUp.RISE);
+			long ahead = soon == null ? 0L : soon.start() - entity.level().getGameTime();
+			if (ahead > 0L && ahead <= AHEAD) {
+				// the server's clock is a little ahead of this one's: begun there, so begun here, not stood up till it has caught up
+				rise = soon;
+			}
+		}
 		if (entity != Minecraft.getInstance().player) {
 			return rise;
 		}
@@ -207,17 +260,12 @@ public final class RisePose {
 	/** Once a body's render state is filled in: its rise this frame, if it's getting up. */
 	public static void extract(Entity entity, EntityRenderState state, float partialTicks) {
 		GetUp.Rise rise = entity instanceof LivingEntity ? of(entity) : null;
-		float age = rise == null ? 0.0F : entity.level().getGameTime() - rise.start() + partialTicks;
+		float age = rise == null ? 0.0F : age(rise, entity, partialTicks);
 		if (rise == null || age >= rise.ticks() || held(entity, age)) {
 			state.setData(KEY, null);
 			return;
 		}
-		LivingEntity living = (LivingEntity) entity;
-		float scale = Math.max(living.getScale(), 0.01F);
-		float height = living.getDimensions(Pose.STANDING).height() / scale;
-		float width = living.getDimensions(Pose.STANDING).width() / scale;
-		float bodyRot = Mth.rotLerp(partialTicks, living.yBodyRotO, living.yBodyRot);
-		state.setData(KEY, new Frame(rise, age, Mth.clamp(height / 1.8F, 0.5F, 1.8F), bodyRot, width, height, living.tickCount + partialTicks));
+		state.setData(KEY, frame(rise, age, (LivingEntity) entity, partialTicks, state.x, state.y, state.z));
 	}
 
 	// ===== the whole body =================================================================================================
@@ -252,8 +300,217 @@ public final class RisePose {
 		return frame.rise().yaw() + Mth.wrapDegrees(frame.bodyRot() - frame.rise().yaw()) * turn;
 	}
 
-	/** The body's move off the stood pose (at the feet, facing -z, y up). */
+	/**
+	 * Right before {@link #rotate} or {@link #place}: a person set down, or lifted, so that the lowest of its model's parts
+	 * is on the ground as the rise has them (see {@link RiseFloor}). Of how it lay before, and of its own animation once it's
+	 * up, nothing is moved: those have the ground already. On the way out of how it lay, its lowest goes evenly from where
+	 * that was to the ground.
+	 */
+	public static void ground(LivingEntityRenderer<?, ?, ?> renderer, LivingEntityRenderState state, Frame frame, PoseStack poseStack) {
+		Model<?> model = renderer.getModel();
+		if (!frame.rise().person() || frame.rise().chosen() || frame.rise().hoisted() || PackRig.of(model)) {
+			return;
+		}
+		ModelPart root = model.root();
+		if (!root.hasChild("body") || !root.hasChild("right_leg") || !root.hasChild("left_leg")) {
+			return;
+		}
+		float mine = legs(frame);
+		if (mine <= 0.0F) {
+			return;
+		}
+		float[] turns = new float[15], bends = new float[4];
+		limbs(frame, root, turns, bends);
+		boolean lay = frame.lay() != null && frame.lay().shape == com.jaymoskitchen.ragdoll.RagdollRig.Shape.HUMANOID;
+		if (lay) {
+			frame.lay().settle(root);
+		}
+		Quaternionf[] limbs = new Quaternionf[5], lain = new Quaternionf[5];
+		float[] firsts = lay ? firsts(frame, root) : null;
+		float[] folds = new float[4];
+		for (int i = 0; i < 5; i++) {
+			limbs[i] = turn(turns, i);
+			if (lay) {
+				lain[i] = frame.lay().turn(i);
+				limbs[i] = limb(frame, i, turns, firsts);
+			}
+			if (i > 0) {
+				folds[i - 1] = lay && LimbFolds.works() ? frame.lay().fold(i) : 0.0F;
+				bends[i - 1] = bend(frame, bends, i - 1);
+			}
+		}
+		// (some people are drawn smaller by their renderer, others by their model's own root)
+		PoseStack size = new PoseStack();
+		((LivingEntityRendererInvoker) renderer).jaymoskitchen$scale(state, size);
+		float pixel = size.last().pose().getScale(new Vector3f()).y() * root.getInitialPose().yScale() / 16.0F;
+		Matrix4f body = body(frame);
+		if (lay) {
+			raise(root, frame, body, limbs, bends, pixel);
+		}
+		float low = RiseFloor.lowest(root, body, limbs, bends, pixel, BalanceDraw.ORIGIN);
+		float was = lay ? RiseFloor.lowest(root, body(first(frame), 1.0F), lain, folds, pixel, BalanceDraw.ORIGIN) * frame.lies() : 0.0F;
+		if (low < 10.0F) {
+			poseStack.translate(0.0F, (was - low) * mine, 0.0F);
+		}
+	}
+
+	/** An arm is raised out of the ground once it moves, and until the way it lay is nearly gone (a share of it), and no further than this (radians). */
+	private static final float RAISES = 4.0F, RAISE_MOST = 1.2F;
+
+	/**
+	 * On the way from where they lay to where the rise wants them, the arms can go through the ground. They're raised onto it
+	 * (into {@link Frame#raised}), so that they slide over it, instead of the whole body being lifted off it.
+	 */
+	private static void raise(ModelPart root, Frame frame, Matrix4f body, Quaternionf[] limbs, float[] bends, float pixel) {
+		float rest = Math.min(RiseFloor.lowest(root, body, limbs, bends, pixel, BalanceDraw.ORIGIN, 3, 6),
+			RiseFloor.lowest(root, body, limbs, bends, pixel, BalanceDraw.ORIGIN, 0, 1));
+		float share = Math.min(1.0F, Math.min(frame.lies(), 1.0F - frame.lies()) * RAISES);
+		for (int i = 1; i < 3; i++) {
+			Quaternionf raised = RiseFloor.raise(root, body, limbs, bends, pixel, BalanceDraw.ORIGIN, i, rest, RAISE_MOST, share, false);
+			if (raised != null) {
+				frame.raised()[i - 1].set(raised);
+			}
+		}
+	}
+
+	/** How far the rise has the limbs: all of it, then less and less as the model's own animation takes them back at the end. */
+	private static float mine(Frame frame) {
+		return 1.0F - smooth((frame.up() - HAND_BACK) / (1.0F - HAND_BACK));
+	}
+
+	/** The same of the legs, and of the ground under them. */
+	private static float legs(Frame frame) {
+		return 1.0F - smooth((frame.up() - LEGS_BACK) / (1.0F - LEGS_BACK));
+	}
+
+	/** Limb {@code i}'s fold (arms, then legs) as drawn: the rise's own ({@code bends}) out of how it lay. */
+	private static float bend(Frame frame, float[] bends, int i) {
+		float lay = frame.lay() == null ? 0.0F : frame.lay().shape == com.jaymoskitchen.ragdoll.RagdollRig.Shape.HUMANOID ? frame.lay().fold(i + 1) : 0.0F;
+		return LimbFolds.works() ? Mth.lerp(frame.lies(), bends[i] * (i < 2 ? mine(frame) : legs(frame)), lay) : 0.0F;
+	}
+
+	/** Right before the model is drawn: the knees as the rise folds them, and what's left of the way the limbs lay. */
+	public static void fold(Model<?> model, Object state) {
+		Frame frame = state instanceof EntityRenderState render ? render.getData(KEY) : null;
+		if (frame == null || !frame.rise().person() || PackRig.of(model)) {
+			return;
+		}
+		float[] bends = new float[4];
+		if (!frame.rise().chosen() && !frame.rise().hoisted()) {
+			limbs(frame, model.root(), new float[15], bends);
+		}
+		ModelPart root = model.root();
+		for (int i = 0; i < 4; i++) {
+			String name = LIMBS[i + 1];
+			float bend = bend(frame, bends, i);
+			if (Math.abs(bend) < 0.01F || !root.hasChild(name)) {
+				continue;
+			}
+			if (i < 2) {
+				LimbFolds.elbow(root.getChild(name), LimbFolds.elbow(bend));
+			} else {
+				LimbFolds.knee(root.getChild(name), bend);
+			}
+		}
+	}
+
+	/** How far up in front arms folded on the chest are held (radians), as the game's own illagers have them. */
+	private static final float FOLDED_ARMS = -0.75F;
+	private static final String[] LIMBS = {"head", "right_arm", "left_arm", "right_leg", "left_leg"};
+
+	/** The body's move off the stood pose (at the feet, facing -z, y up), out of the way it lay. */
 	static Matrix4f body(Frame frame) {
+		return body(frame, frame.lies());
+	}
+
+	/** As above, {@code lies} (0 to 1) of the way it lay still in it. */
+	private static Matrix4f body(Frame frame, float lies) {
+		Matrix4f own = own(frame);
+		if (frame.lay() == null) {
+			return own;
+		}
+		// how the ragdoll had it, as seen from the way the rise faces
+		float turn = (180.0F - yaw(frame)) * Mth.DEG_TO_RAD;
+		float scale = Math.max(frame.scale(), 0.01F);
+		Matrix4f lay = new Matrix4f(frame.lay().body);
+		lay.setTranslation(lay.m30() / scale, lay.m31() / scale, lay.m32() / scale);
+		lay = new Matrix4f().rotationY(-turn).mul(lay).rotateY(Mth.PI);
+		// from the one to the other about the hips
+		Vector3f hips = new Vector3f(0.0F, 0.72F * frame.size(), 0.0F);
+		Vector3f at = own.transformPosition(new Vector3f(hips)).lerp(lay.transformPosition(new Vector3f(hips)), lies);
+		Quaternionf way = out(own.getNormalizedRotation(new Quaternionf()), own(first(frame)).getNormalizedRotation(new Quaternionf()),
+			lay.getNormalizedRotation(new Quaternionf()), lies);
+		return new Matrix4f().translation(at).rotate(way).translate(-hips.x, -hips.y, -hips.z);
+	}
+
+	/** The first frame of the rise {@code frame} is of. */
+	private static Frame first(Frame frame) {
+		return new Frame(frame.rise(), 0.0F, frame.size(), frame.bodyRot(), frame.width(), frame.height(), frame.ageInTicks() - frame.age(), frame.scale(),
+			frame.lay(), frame.lies(), frame.raised());
+	}
+
+	/** The turns a plain rise has its limbs in in its first frame, as {@link #limbs} gives them; null for any other rise. */
+	private static float @Nullable [] firsts(Frame frame, ModelPart root) {
+		if (!frame.rise().person() || frame.rise().chosen() || frame.rise().hoisted()) {
+			return null;
+		}
+		float[] turns = new float[15];
+		limbs(first(frame), root, turns, new float[4]);
+		return turns;
+	}
+
+	/** Limb {@code i} of a plain rise: its own turn ({@code turns}) with what's left of the way it lay still in it. */
+	private static Quaternionf limb(Frame frame, int i, float[] turns, float[] firsts) {
+		Quaternionf lay = frame.lay().turn(i);
+		if (i == 1 || i == 2) {
+			return arm(i == 1 ? 1.0F : -1.0F, turns[i * 3], turns[i * 3 + 2], firsts[i * 3], firsts[i * 3 + 2], frame.rise().faceUp(), lay, frame.lies());
+		}
+		return out(turn(turns, i), turn(firsts, i), lay, frame.lies());
+	}
+
+	private static Quaternionf turn(float[] turns, int i) {
+		return new Quaternionf().rotationZYX(turns[i * 3 + 2], turns[i * 3 + 1], turns[i * 3]);
+	}
+
+	/**
+	 * {@link #out} for an arm ({@code side} 1 the right, -1 the left; {@code x}, {@code z} its own turn, {@code firstX},
+	 * {@code firstZ} the one it began with): from where it lay it sweeps out past its side along the ground, as a body lying
+	 * there would move it, never down through it. On its belly a rise begins with the arms ahead, and those are counted as
+	 * swept there past the side too.
+	 */
+	private static Quaternionf arm(float side, float x, float z, float firstX, float firstZ, boolean faceUp, Quaternionf lay, float lies) {
+		Vector3f along = lay.transform(new Vector3f(0.0F, 1.0F, 0.0F));
+		// how far out past the side it lay, how far off the ground, and its turn about its own length
+		float out = side * (float) Math.atan2(-along.x, along.y), off = (float) Math.asin(Mth.clamp(along.z, -1.0F, 1.0F));
+		float twist = (float) Math.atan2(-lay.transform(new Vector3f(1.0F, 0.0F, 0.0F)).z, lay.transform(new Vector3f(0.0F, 0.0F, 1.0F)).z);
+		if (out < ACROSS) {
+			out += Mth.TWO_PI;
+		}
+		float ahead = faceUp ? 0.0F : Mth.PI;
+		out -= side * firstZ + ahead;
+		off -= faceUp ? firstX : -Mth.PI - firstX;
+		twist = wrap(twist - ahead);
+		return new Quaternionf().rotationZ(side * (side * z + ahead + out * lies)).rotateX((faceUp ? x : -Mth.PI - x) + off * lies).rotateY(ahead + twist * lies);
+	}
+
+	/** An arm that lay further across the chest than this (radians) went over the head. */
+	private static final float ACROSS = -2.0F;
+
+	private static float wrap(float angle) {
+		return angle - Mth.TWO_PI * Math.round(angle / Mth.TWO_PI);
+	}
+
+	/**
+	 * {@code turn}, with {@code lies} (0 to 1) of the way it lay ({@code lay}) still in it: as far off it as that was off the
+	 * turn the rise began with ({@code first}), less and less. Going straight from the one to the other instead, the shorter way
+	 * round can change as the rise moves on, and an arm would flip over in one frame.
+	 */
+	static Quaternionf out(Quaternionf turn, Quaternionf first, Quaternionf lay, float lies) {
+		Quaternionf off = new Quaternionf(lay).mul(new Quaternionf(first).conjugate());
+		return new Quaternionf().slerp(off, lies).mul(turn);
+	}
+
+	private static Matrix4f own(Frame frame) {
 		if (frame.rise().chosen()) {
 			return OptionPose.body(frame);
 		}
@@ -302,7 +559,7 @@ public final class RisePose {
 		}
 		if (r < ROLL_FLOP) {
 			float x = (r - ROLL_STRAIN) / (ROLL_FLOP - ROLL_STRAIN);
-			return ROLL_ROCK + (1.0F - ROLL_ROCK) * x * x;
+			return ROLL_ROCK + (1.0F - ROLL_ROCK) * smooth(x);
 		}
 		float x = (r - ROLL_FLOP) / (1.0F - ROLL_FLOP);
 		return 1.0F + 0.05F * Mth.sin(Mth.PI * x);
@@ -329,10 +586,40 @@ public final class RisePose {
 			return;
 		}
 		Frame frame = render.getData(KEY);
-		if (frame == null || !frame.rise().person()) {
-			return;
+		if (frame != null) {
+			apply(model.root(), frame);
 		}
-		ModelPart root = model.root();
+	}
+
+	static void apply(ModelPart root, Frame frame) {
+		if (frame.rise().person()) {
+			if (legs(frame) > 0.0F && RagdollPose.unfoldArms(root)) {
+				// (folded again once it's up: the arms come up to where they are then)
+				for (int i = 1; i < 3; i++) {
+					root.getChild(LIMBS[i]).setRotation(FOLDED_ARMS, 0.0F, 0.0F);
+				}
+			}
+			limbs(root, frame);
+		}
+		if (frame.lay() != null) {
+			float[] firsts = frame.lay().shape == com.jaymoskitchen.ragdoll.RagdollRig.Shape.HUMANOID ? firsts(frame, root) : null;
+			if (firsts == null) {
+				frame.lay().lay(root, frame.lies());
+				return;
+			}
+			frame.lay().settle(root);
+			float[] turns = new float[15];
+			limbs(frame, root, turns, new float[4]);
+			for (int i = 0; i < 5; i++) {
+				if (root.hasChild(LIMBS[i])) {
+					Quaternionf turn = limb(frame, i, turns, firsts);
+					BalanceDraw.turn(root.getChild(LIMBS[i]), i == 1 || i == 2 ? turn.premul(frame.raised()[i - 1]) : turn);
+				}
+			}
+		}
+	}
+
+	private static void limbs(ModelPart root, Frame frame) {
 		if (frame.rise().chosen()) {
 			OptionPose.apply(root, frame);
 			return;
@@ -341,42 +628,92 @@ public final class RisePose {
 			HoistPose.apply(root, frame);
 			return;
 		}
-		float t = frame.up();
 		// the model's own animation takes the limbs back at the end
-		float mine = 1.0F - smooth((t - HAND_BACK) / (1.0F - HAND_BACK));
-		if (mine <= 0.0F) {
+		float mine = mine(frame), legs = legs(frame);
+		if (legs <= 0.0F) {
 			return;
 		}
+		float[] turns = new float[15];
+		limbs(frame, root, turns, new float[4]);
+		set(root, "body", 0.0F, 0.0F, 0.0F, mine);
+		for (int i = 0; i < 5; i++) {
+			set(root, LIMBS[i], turns[i * 3], turns[i * 3 + 1], turns[i * 3 + 2], i < 3 ? mine : legs);
+		}
+	}
+
+	/** A plain rise's limbs this frame: {@code turns}, each of {@link #LIMBS}'s x, y and z (radians), and {@code bends}, the arms' and legs' folds. */
+	private static void limbs(Frame frame, ModelPart root, float[] turns, float[] bends) {
+		float t = frame.up();
 		float age = frame.ageInTicks();
 		float strain = t < 0.55F || t > 0.72F && t < 0.86F ? STRAIN * Mth.sin(age * 2.3F) : 0.0F;
 		float sway = sway(t);
 		float r = frame.roll();
 		float rArm = deg(curve(KEYS, RIGHT_ARM, t)), lArm = deg(curve(KEYS, LEFT_ARM, t)), out = deg(curve(KEYS, ARM_OUT, t));
-		float rLeg = deg(curve(KEYS, RIGHT_LEG, t)), lLeg = deg(curve(KEYS, LEFT_LEG, t)), head = deg(curve(KEYS, HEAD, t));
-		float rLegZ = 0.05F, lLegZ = -0.05F;
+		float rLeg = deg(curve(KEYS, LEG, t)), lLeg = rLeg, head = deg(curve(KEYS, HEAD, t));
+		float rLegZ = 0.05F, lLegZ = -0.05F, cheek = 0.0F;
+		if (root.hasChild("head") && root.getChild("head").hasChild("nose")) {
+			cheek = smooth(r) * (1.0F - smooth((t - CHEEK_TO) / (CHEEK_OFF - CHEEK_TO)));
+			head *= 1.0F - cheek;
+		}
 		if (r < 1.0F) {
-			// rolling over: the arms from at its sides to flung out ahead, the near knee drawn up to push the roll
+			// rolling over: the arms from at its sides to flung out ahead, the lower one first, the near knee drawn up to push the roll
 			float reach = smooth(r);
-			rArm = Mth.lerp(reach, 0.1F, rArm);
+			rArm = Mth.lerp(smooth(r * 1.4F), 0.1F, rArm);
 			lArm = Mth.lerp(smooth(Math.max(0.0F, r * 1.3F - 0.3F)), 0.1F, lArm);
 			out = Mth.lerp(reach, 0.25F, out) + 0.9F * Mth.sin(Mth.PI * r);
 			lLeg = -0.7F * Mth.sin(Mth.PI * r);
 			rLeg = 0.0F;
-			head = -0.3F * Mth.sin(Mth.PI * r);
+			// (the chin tucked in as it heaves off its back)
+			head = 0.45F * Mth.sin(Mth.TWO_PI * r) * (1.0F - cheek);
 		}
 		if (sway != 0.0F) {
-			// a stagger step either side as it sways
-			rLeg += deg(STAGGER) * sway;
-			lLeg -= deg(STAGGER) * sway;
-			rLegZ += 0.08F * sway;
-			lLegZ += 0.08F * sway;
+			// the body sways over its legs, which stay under it
+			rLegZ -= deg(SWAY) * sway;
+			lLegZ -= deg(SWAY) * sway;
 		}
-		set(root, "body", 0.0F, 0.0F, 0.0F, mine);
-		set(root, "right_arm", rArm + strain, 0.0F, out, mine);
-		set(root, "left_arm", lArm - strain, 0.0F, -out, mine);
-		set(root, "right_leg", rLeg, 0.0F, rLegZ, mine);
-		set(root, "left_leg", lLeg, 0.0F, lLegZ, mine);
-		set(root, "head", head + strain * 0.5F, 0.0F, -0.15F * sway, mine);
+		turns[0] = head + strain * 0.5F;
+		turns[1] = cheek * Mth.HALF_PI;
+		turns[2] = -0.15F * sway;
+		turns[3] = rArm + strain;
+		turns[5] = out;
+		turns[6] = lArm - strain;
+		turns[8] = -out;
+		turns[9] = rLeg;
+		turns[11] = rLegZ;
+		turns[12] = lLeg;
+		turns[14] = lLegZ;
+		bends[2] = bends[3] = Math.max(0.0F, deg(curve(KNEE_KEYS, KNEE, t)));
+		if (t > FEET_FROM) {
+			reach(t, 0, RIGHT_KEYS, RIGHT_FOOT, RIGHT_LIFT, turns, bends);
+			reach(t, 1, LEFT_KEYS, LEFT_FOOT, LEFT_LIFT, turns, bends);
+		}
+	}
+
+	/** A player's model: a pixel of it (blocks), its hips over its soles and half of a leg (pixels), half a leg's thickness. */
+	private static final float PIXEL = 0.9375F / 16.0F, HIPS = 12.0F, HALF = 6.0F, THICK = 2.0F;
+
+	/** Leg {@code side} (0 right, 1 left) turned and folded so that its foot is where {@code keys}, {@code back} and {@code lifts} have it. */
+	private static void reach(float t, int side, float[] keys, float[] back, float[] lifts, float[] turns, float[] bends) {
+		int i = 1;
+		while (i < keys.length - 1 && keys[i] < t) {
+			i++;
+		}
+		float x = Mth.clamp((t - keys[i - 1]) / (keys[i] - keys[i - 1]), 0.0F, 1.0F);
+		float lean = deg(90.0F - curve(KEYS, TORSO, t)), off = HIPS - 0.75F / PIXEL;
+		float over = curve(KEYS, HIP_HEIGHT, t) / PIXEL + off * Mth.cos(lean), behind = curve(KEYS, HIP_BACK, t) / PIXEL - off * Mth.sin(lean);
+		// (off the ground before it goes, and there before it's down)
+		float z = Mth.lerp(smooth((x - 0.04F) / 0.84F), back[i - 1], back[i]) - behind, lift = lifts[i - 1] * Mth.sin(Mth.PI * x);
+		float shin = 0.0F, knee = 0.0F, way = 0.0F;
+		for (int n = 0; n < 4; n++) {
+			// (a shin that leans stands on the edge of its foot; about so, or a straight leg would be taken for a bent one)
+			float y = lift + THICK * Mth.sin(shin) * Mth.sin(shin) - over;
+			knee = 2.0F * (float) Math.acos(Mth.clamp(Mth.sqrt(z * z + y * y) / (2.0F * HALF), 0.0F, 1.0F));
+			way = (float) Math.atan2(z, -y);
+			shin = way + knee * 0.5F;
+		}
+		float on = smooth((t - FEET_FROM) / (FEET_ON - FEET_FROM));
+		turns[9 + side * 3] = Mth.lerp(on, turns[9 + side * 3], way - knee * 0.5F - lean);
+		bends[2 + side] = Mth.lerp(on, bends[2 + side], knee);
 	}
 
 	static void set(ModelPart root, String name, float x, float y, float z, float mine) {
@@ -405,16 +742,12 @@ public final class RisePose {
 	 */
 	public static float @Nullable [] hoist(Entity entity, float partialTicks) {
 		GetUp.Rise rise = entity instanceof LivingEntity ? of(entity) : null;
-		float age = rise == null ? 0.0F : entity.level().getGameTime() - rise.start() + partialTicks;
+		float age = rise == null ? 0.0F : age(rise, entity, partialTicks);
 		if (rise == null || age >= rise.ticks() || held(entity, age)) {
 			return null;
 		}
-		LivingEntity living = (LivingEntity) entity;
-		float scale = Math.max(living.getScale(), 0.01F);
-		float height = living.getDimensions(Pose.STANDING).height() / scale;
-		float width = living.getDimensions(Pose.STANDING).width() / scale;
-		float bodyRot = Mth.rotLerp(partialTicks, living.yBodyRotO, living.yBodyRot);
-		Frame frame = new Frame(rise, age, Mth.clamp(height / 1.8F, 0.5F, 1.8F), bodyRot, width, height, living.tickCount + partialTicks);
+		Vec3 at = entity.getPosition(partialTicks);
+		Frame frame = frame(rise, age, (LivingEntity) entity, partialTicks, at.x, at.y, at.z);
 		float[] out = new float[8 + 16];
 		out[0] = Mth.clamp(age / rise.ticks(), 0.0F, 1.0F);
 		out[1] = rise.lift();
@@ -439,14 +772,13 @@ public final class RisePose {
 			return null;
 		}
 		GetUp.Rise rise = of(player);
-		float age = rise == null ? 0.0F : player.level().getGameTime() - rise.start() + partialTicks;
+		float age = rise == null ? 0.0F : age(rise, player, partialTicks);
 		if (rise == null || age >= rise.ticks() || held(player, age)) {
 			return null;
 		}
 		float scale = Math.max(player.getScale(), 0.01F);
-		float height = player.getDimensions(Pose.STANDING).height() / scale;
-		float bodyRot = Mth.rotLerp(partialTicks, player.yBodyRotO, player.yBodyRot);
-		Frame frame = new Frame(rise, age, Mth.clamp(height / 1.8F, 0.5F, 1.8F), bodyRot, 0.6F, height, player.tickCount + partialTicks);
+		Vec3 at = player.getPosition(partialTicks);
+		Frame frame = frame(rise, age, player, partialTicks, at.x, at.y, at.z);
 		float eyeHeight = player.getEyeHeight(Pose.STANDING) / scale;
 		// the eyes a little in front of the face's middle, as the body moves them
 		Vector3f eye = body(frame).transformPosition(new Vector3f(0.0F, eyeHeight, -0.2F));

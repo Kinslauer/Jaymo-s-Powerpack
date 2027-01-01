@@ -62,7 +62,11 @@ abstract class LivingEntityRendererMixin {
 		CrawlPose.rotate(state, poseStack, entityScale);
 		com.jaymoskitchen.client.corpse.SnowMeltPose.squash(state, poseStack);
 		com.jaymoskitchen.client.corpse.ReanimatePose.rotate(state, poseStack);
-		com.jaymoskitchen.client.ragdoll.RisePose.rotate(state.getData(com.jaymoskitchen.client.ragdoll.RisePose.KEY), poseStack, bodyRot);
+		com.jaymoskitchen.client.ragdoll.RisePose.Frame rise = state.getData(com.jaymoskitchen.client.ragdoll.RisePose.KEY);
+		if (rise != null) {
+			com.jaymoskitchen.client.ragdoll.RisePose.ground((LivingEntityRenderer<?, ?, ?>) (Object) this, state, rise, poseStack);
+			com.jaymoskitchen.client.ragdoll.RisePose.rotate(rise, poseStack, bodyRot);
+		}
 		com.jaymoskitchen.client.ragdoll.BalanceDraw.rotate(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state, poseStack);
 		com.jaymoskitchen.client.gore.blood.Jolt.rotate(state, poseStack);
 	}

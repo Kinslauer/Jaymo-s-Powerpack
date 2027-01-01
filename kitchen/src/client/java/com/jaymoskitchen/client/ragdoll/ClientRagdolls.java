@@ -13,6 +13,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
+import org.jspecify.annotations.Nullable;
 
 /**
  * (0.5.1) Every ragdoll this client knows, by entity id: the last two sets of points it was sent (or simulated itself,
@@ -64,6 +65,19 @@ public final class ClientRagdolls {
 		/** Seen keeling over, and how long it's still drawn settling onto its side since it went down. */
 		boolean keeled;
 		int keelRest;
+		/** A pixel of its model as it's drawn (blocks); 0 until it's been asked for ({@link #pixel}). */
+		private double pixel;
+
+		/** That, of a person's model (0 for anything else): asked of its renderer once. */
+		public double pixel(net.minecraft.world.entity.LivingEntity entity) {
+			if (pixel == 0.0 && rig.shape == RagdollRig.Shape.HUMANOID) {
+				// (asking draws up a state of it, which comes by here again)
+				pixel = 1.0E-9;
+				pixel = BalanceDraw.pixel(entity, entity.getDimensions(net.minecraft.world.entity.Pose.STANDING).height());
+			}
+			return pixel > 1.0E-6 ? pixel : 0.0;
+		}
+
 		/** Its entity (for which side it lies on when neither is clearly up, see RagdollRig#tie). */
 		final int id;
 		/**
@@ -243,6 +257,11 @@ public final class ClientRagdolls {
 				}
 			}
 			return out;
+		}
+
+		/** How far its limbs are settled onto its points ({@link RagdollPose#settle}): not yet as it takes over from a balance. */
+		public float settles(float partialTicks) {
+			return 1.0F - (float) handed(partialTicks);
 		}
 
 		/** What is left of the rest of the balance's pose, for a body on four legs. */
@@ -599,6 +618,22 @@ public final class ClientRagdolls {
 		}
 		track.handOver(balance.body.handover(track.rig), BalanceDraw.shown(balance, 1.0F), balance.until, null);
 	}
+
+	/**
+	 * How body {@code id} lay when its ragdoll was last heard of, for the rise that began {@code age} ticks ago to start from
+	 * ({@link RisePose}), about the spot it's drawn at; null if it had none up to then.
+	 */
+	static @Nullable RagdollPose lay(int id, float age, float partialTicks, double x, double y, double z) {
+		Track track = TRACKS.get(id);
+		if (track == null || track.unseen > age + LAY_GAP) {
+			return null;
+		}
+		return RagdollPose.of(track.rig, track.drawn(partialTicks), x, y, z, track.side(partialTicks), track.sideUp(), false, false, 0.0F,
+			track.loose(partialTicks)).bend(track.drawnBends(partialTicks)).sized(track.pixel, track.settles(partialTicks));
+	}
+
+	/** A ragdoll that went quiet this long (ticks) before a rise isn't what it rises from. */
+	private static final float LAY_GAP = 5.0F;
 
 	/** How far the middle of a sent body's points is from {@code entity} (blocks). */
 	private static double middleFrom(RagdollSnapshot snapshot, Entity entity) {

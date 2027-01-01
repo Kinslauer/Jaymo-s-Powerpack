@@ -27,6 +27,17 @@ final class OptionPose {
 	static final float[] SPRING_LEGS = {0, -150, -40, -75, -10, 0};
 	static final float[] SPRING_ARMS = {0, -170, -60, -30, -10, 0};
 	static final float[] SPRING_HEAD = {0, 30, 10, 0, 0, 0};
+	/**
+	 * The plain rise's share of an option ({@link Pose#plain}), by {@link RisePose#KEYS}, on straight legs: the options don't fold
+	 * the knees, so they have the hips higher and the legs otherwise than the plain rise has them.
+	 */
+	static final float[] TORSO = {0, 0, 18, 11, 28, 18, 12, 50, 68, 70, 62, 93, 89, 90};
+	static final float[] HIP_HEIGHT = {0.13F, 0.13F, 0.15F, 0.13F, 0.17F, 0.32F, 0.50F, 0.58F, 0.58F, 0.58F, 0.60F, 0.77F, 0.75F, 0.75F};
+	static final float[] HIP_BACK = {0, 0, 0, 0, 0.05F, 0.18F, 0.32F, 0.30F, 0.25F, 0.22F, 0.20F, 0.03F, 0, 0};
+	static final float[] RIGHT_ARM = {-170, -165, -132, -148, -108, -98, -80, -50, -40, -35, -25, -5, 0, 0};
+	static final float[] LEFT_ARM = {-170, -165, -132, -148, -108, -98, -80, -45, -30, -25, -15, 5, 2, 0};
+	static final float[] RIGHT_LEG = {0, 0, 18, 11, 28, 2, -30, -80, -66, -64, -70, -6, 4, 0};
+	static final float[] LEFT_LEG = {0, 0, 18, 11, 28, 2, -30, 3, 20, 22, 13, 4, -6, 0};
 	/** The hips' height lying flat (blocks). */
 	static final float ROLL_HIP = 0.13F;
 	/** The knee kicks are on one knee at this share of the plain rise. */
@@ -48,14 +59,14 @@ final class OptionPose {
 
 		/** The plain rise's pose at share {@code t} (no sway: the options find their balance at once). */
 		Pose plain(float t) {
-			this.torso = RisePose.curve(RisePose.KEYS, RisePose.TORSO, t);
-			this.hipY = RisePose.curve(RisePose.KEYS, RisePose.HIP_HEIGHT, t);
-			this.hipZ = RisePose.curve(RisePose.KEYS, RisePose.HIP_BACK, t);
-			this.rArm = RisePose.curve(RisePose.KEYS, RisePose.RIGHT_ARM, t);
-			this.lArm = RisePose.curve(RisePose.KEYS, RisePose.LEFT_ARM, t);
+			this.torso = RisePose.curve(RisePose.KEYS, TORSO, t);
+			this.hipY = RisePose.curve(RisePose.KEYS, HIP_HEIGHT, t);
+			this.hipZ = RisePose.curve(RisePose.KEYS, HIP_BACK, t);
+			this.rArm = RisePose.curve(RisePose.KEYS, RIGHT_ARM, t);
+			this.lArm = RisePose.curve(RisePose.KEYS, LEFT_ARM, t);
 			this.out = RisePose.curve(RisePose.KEYS, RisePose.ARM_OUT, t);
-			this.rLeg = RisePose.curve(RisePose.KEYS, RisePose.RIGHT_LEG, t);
-			this.lLeg = RisePose.curve(RisePose.KEYS, RisePose.LEFT_LEG, t);
+			this.rLeg = RisePose.curve(RisePose.KEYS, RIGHT_LEG, t);
+			this.lLeg = RisePose.curve(RisePose.KEYS, LEFT_LEG, t);
 			this.head = RisePose.curve(RisePose.KEYS, RisePose.HEAD, t);
 			this.flip = 0.0F;
 			return this;
