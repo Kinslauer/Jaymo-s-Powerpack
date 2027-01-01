@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2027-01-01 18:42). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2027-01-01 18:43). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -16,7 +16,6 @@ kanban-plugin: board
 - [ ] [[Inbox/graver-quests-4-the-other-watches|graver-quests-4-the-other-watches]] · for any · open
 - [ ] [[Inbox/graver-quests-5-light-and-rooms|graver-quests-5-light-and-rooms]] · for any · open
 - [ ] [[Inbox/graver-quests-6-small-errands|graver-quests-6-small-errands]] · for any · open
-- [ ] [[Inbox/sky-watchers-4-rough-charts|sky-watchers-4-rough-charts]] · for any · open
 - [ ] [[Inbox/sky-watchers-5-star-that-isnt-there|sky-watchers-5-star-that-isnt-there]] · for any · open
 - [ ] [[Inbox/sky-watchers-6-the-cup|sky-watchers-6-the-cup]] · for any · open
 - [ ] [[Inbox/sky-watchers-7-nobody-believes-them|sky-watchers-7-nobody-believes-them]] · for any · open
@@ -29,6 +28,7 @@ kanban-plugin: board
 
 ## Being built
 
+- [ ] [[Inbox/sky-watchers-4-rough-charts|sky-watchers-4-rough-charts]] · ☁️ Cloud · claimed
 
 
 ## In review
