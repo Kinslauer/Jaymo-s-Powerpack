@@ -749,6 +749,7 @@ public final class WebPower implements Power {
 		swingTrial(player, state);
 		WebSymbiote.tick(player);
 		WebTendrils.tick(player);
+		SuitFinishers.tick(player);
 		WebImpacts.tick(player);
 		WebWhip.tick(player);
 		WebBlossom.tick(player);

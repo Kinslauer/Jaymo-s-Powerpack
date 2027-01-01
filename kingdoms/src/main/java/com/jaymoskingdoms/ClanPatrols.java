@@ -35,7 +35,7 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  * <li><b>Who</b>: a clan's realms field theirs, and up to {@link #VILLAGES} of its sworn villages one each
  * ({@link #villages}). One clan patrol in {@link #RIDE_ONE_IN} rides: samurai with spears on the clan's own chargers
- * ({@link Breed#CLAN_CHARGER}), lent for the ride. The rest walk, spears and bows. All in their clan's lacquer.</li>
+ * ({@link Breed#CLAN_CHARGER}), lent for the ride. The rest walk, spears, bows and matchlocks. All in their clan's lacquer.</li>
  * <li><b>Where</b>: farther out than another realm's patrol ({@link #RANGE}), and rather toward the other clan's land than
  * away from it ({@link #pull}), but never into the other's towns.</li>
  * <li><b>Meeting</b>: two clans' patrols that come within {@link #MEET} blocks and see each other go for each other, war or
@@ -179,6 +179,10 @@ final class ClanPatrols {
 		}
 		boolean rider = kind.equals(BandKits.RIDER);
 		if (m instanceof Villager v) {
+			if (kind.equals("guard")) {
+				// (one in three the matchlock: EarlyGuns)
+				EarlyGuns.handOut(level, v, Factions.get(level.getServer(), b.home()));
+			}
 			dress(v, clan, rider);
 			if (rider) {
 				hold(v, EasternArms.stack("iron_yari"));
@@ -195,7 +199,12 @@ final class ClanPatrols {
 	/** A clan's man in its lacquer: a rider always in a samurai's armour, one on foot by his rank ({@link BlossomClans#dress}). */
 	private static void dress(Villager v, BlossomClans.Clan clan, boolean rider) {
 		if (!rider) {
-			BlossomClans.dress(v, clan);
+			// (a matchlock man goes in the levy's straw hat)
+			if (EarlyGuns.gunner(v)) {
+				BlossomClans.levy(v, clan);
+			} else {
+				BlossomClans.dress(v, clan);
+			}
 		} else if (!EasternWear.wearsSamurai(v)) {
 			EasternWear.dress(v, clan.color, BlossomClans.kensei(v));
 		}
