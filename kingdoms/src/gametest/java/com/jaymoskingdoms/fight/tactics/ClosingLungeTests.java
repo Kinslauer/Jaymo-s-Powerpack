@@ -91,8 +91,20 @@ public final class ClosingLungeTests {
 			if (this.began >= 0 && this.over < 0 && !busy) {
 				this.over = this.tick;
 			}
-			if (this.foe.getHealth() < this.health && this.hurtAt < 0 && this.over < 0) {
-				this.hurtAt = this.tick;
+			if (this.foe.getHealth() < this.health) {
+				// (only its own blow counts: whoever else struck its foe is named, in the log and in a failure)
+				var source = this.foe.getLastDamageSource();
+				if (source != null && source.getEntity() == this.mob) {
+					if (this.hurtAt < 0 && this.over < 0) {
+						this.hurtAt = this.tick;
+					}
+				} else {
+					String by = String.format(Locale.ROOT, " | %d: its foe lost %.1f to %s", this.tick, this.health - this.foe.getHealth(),
+						source == null ? "nothing known" : source.getMsgId() + " by " + source.getEntity() + " at " + source.getSourcePosition());
+					this.seen.append(by);
+					JaymosKingdoms.LOGGER.warn("Closing lunge test at {}:{}", this.helper.absolutePos(BlockPos.ZERO).toShortString(), by);
+				}
+				this.health = this.foe.getHealth();
 			}
 			if (this.began < 0) {
 				Comrades.aim(this.mob, this.foe);
@@ -126,14 +138,14 @@ public final class ClosingLungeTests {
 		});
 	}
 
-	@GameTest(maxTicks = 200)
+	@GameTest(environment = "jaymoskingdoms-test:lunges", maxTicks = 200)
 	public void aSoldierLeapsInAtOneWhoStandsOff(GameTestHelper helper) {
 		floor(helper, 0);
 		lands(helper, soldier(helper, 3.5, 1, 1.0), foe(helper, 3.5, 1, 6.5));
 	}
 
 	/** A wall just past where it comes down is no matter; one in its way is. */
-	@GameTest
+	@GameTest(environment = "jaymoskingdoms-test:lunges")
 	public void onlyAWallInTheWayStopsIt(GameTestHelper helper) {
 		floor(helper, 0);
 		Folk soldier = soldier(helper, 3.5, 1, 1.5);
@@ -147,7 +159,7 @@ public final class ClosingLungeTests {
 	}
 
 	/** Come up against while it draws back, it still strikes when it was shown to, and not before. */
-	@GameTest(maxTicks = 200)
+	@GameTest(environment = "jaymoskingdoms-test:lunges", maxTicks = 200)
 	public void oneWhoStepsInIsStruckOnTime(GameTestHelper helper) {
 		floor(helper, 0);
 		Folk soldier = soldier(helper, 3.5, 1, 1.0);
@@ -163,7 +175,7 @@ public final class ClosingLungeTests {
 		helper.succeedWhen(() -> watch.check(watch.over >= 0 && watch.hurtAt >= 0, "the lunge never landed"));
 	}
 
-	@GameTest(maxTicks = 200)
+	@GameTest(environment = "jaymoskingdoms-test:lunges", maxTicks = 200)
 	public void struckOutOfTheAirItNeverLands(GameTestHelper helper) {
 		floor(helper, 0);
 		Folk soldier = soldier(helper, 3.5, 1, 1.0);
@@ -183,7 +195,7 @@ public final class ClosingLungeTests {
 	}
 
 	/** The dead and the like leap no further than a person may. */
-	@GameTest
+	@GameTest(environment = "jaymoskingdoms-test:lunges")
 	public void aSkeletonLeapsNoFurtherThanAMaster(GameTestHelper helper) {
 		floor(helper, 0);
 		var skeleton = helper.spawn(EntityTypes.WITHER_SKELETON, new Vec3(3.5, 1, 3.5), EntitySpawnReason.MOB_SUMMONED);
@@ -194,7 +206,7 @@ public final class ClosingLungeTests {
 		helper.succeed();
 	}
 
-	@GameTest(maxTicks = 300)
+	@GameTest(environment = "jaymoskingdoms-test:lunges", maxTicks = 300)
 	public void aGuardLeapsInAtOneWhoStandsOff(GameTestHelper helper) {
 		if (!McaCompat.LOADED) {
 			helper.succeed();
@@ -207,10 +219,11 @@ public final class ClosingLungeTests {
 		stand(helper, guard, 3.5, 1, 1.0, 0.0F);
 		McaBridge.arm(guard, EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
 		guard.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
-		lands(helper, guard, foe(helper, 3.5, 1, 6.5));
+		// (near enough to lunge from where he stands: on his way in he is only there for a few ticks)
+		lands(helper, guard, foe(helper, 3.5, 1, 5.2));
 	}
 
-	@GameTest(maxTicks = 200)
+	@GameTest(environment = "jaymoskingdoms-test:lunges", maxTicks = 200)
 	public void oneWhoStepsAsideIsMissed(GameTestHelper helper) {
 		floor(helper, 0);
 		Folk soldier = soldier(helper, 3.5, 1, 1.0);
@@ -229,7 +242,7 @@ public final class ClosingLungeTests {
 		});
 	}
 
-	@GameTest(maxTicks = 120)
+	@GameTest(environment = "jaymoskingdoms-test:lunges", maxTicks = 120)
 	public void neverOverADrop(GameTestHelper helper) {
 		floor(helper, 3);
 		for (int x = 0; x < 8; x++) {
@@ -276,17 +289,17 @@ public final class ClosingLungeTests {
 		});
 	}
 
-	@GameTest(maxTicks = 200)
+	@GameTest(environment = "jaymoskingdoms-test:lunges", maxTicks = 200)
 	public void aFoeLetGoInTheWindUpIsSpared(GameTestHelper helper) {
 		letsGo(helper, false);
 	}
 
-	@GameTest(maxTicks = 200)
+	@GameTest(environment = "jaymoskingdoms-test:lunges", maxTicks = 200)
 	public void aFoeLetGoInTheAirIsSpared(GameTestHelper helper) {
 		letsGo(helper, true);
 	}
 
-	@GameTest
+	@GameTest(environment = "jaymoskingdoms-test:lunges")
 	public void whoNeverLunges(GameTestHelper helper) {
 		floor(helper, 0);
 		Folk soldier = soldier(helper, 2.5, 1, 2.5);

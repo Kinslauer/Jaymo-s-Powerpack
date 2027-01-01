@@ -155,7 +155,7 @@ public final class ClosingLunge {
 	}
 
 	/** Whether {@code mob} is off the ground in one. */
-	static boolean leaping(Mob mob) {
+	public static boolean leaping(Mob mob) {
 		Lunge lunge = LUNGES.get(mob);
 		return lunge != null && lunge.phase == Phase.FLIGHT;
 	}

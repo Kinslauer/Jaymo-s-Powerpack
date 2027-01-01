@@ -42,7 +42,7 @@ public final class FortressKnightTests {
 			if (busy && at[1] < 0) {
 				at[1] = at[0];
 			}
-			if (at[1] >= 0 && at[2] < 0 && !knight.onGround()) {
+			if (at[1] >= 0 && at[2] < 0 && ClosingLunge.leaping(knight)) {
 				at[2] = at[0];
 				if (aside) {
 					foe.teleportTo(foe.getX() - 3.0, foe.getY(), foe.getZ() + 1.0);
@@ -66,17 +66,17 @@ public final class FortressKnightTests {
 		});
 	}
 
-	@GameTest(maxTicks = 120)
+	@GameTest(environment = "jaymoskingdoms-test:lunges", maxTicks = 120)
 	public void hisLungeLands(GameTestHelper helper) {
 		lunge(helper, 4.8, 4.8, false);
 	}
 
-	@GameTest(maxTicks = 120)
+	@GameTest(environment = "jaymoskingdoms-test:lunges", maxTicks = 120)
 	public void hisLungeCrossesTheRoom(GameTestHelper helper) {
 		lunge(helper, 7.0, 7.0, false);
 	}
 
-	@GameTest(maxTicks = 120)
+	@GameTest(environment = "jaymoskingdoms-test:lunges", maxTicks = 120)
 	public void oneWhoStepsAsideIsMissed(GameTestHelper helper) {
 		lunge(helper, 6.0, 6.0, true);
 	}
