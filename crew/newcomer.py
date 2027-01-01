@@ -74,7 +74,8 @@ def step(kind, s, texts):
         crew.press(has(texts, "Skip all", "Later") or "Keep")
     elif kind == "LifeStoryScreen":
         # "Who are you?" has two cards to click; then "On second thought...", and everything left to fate
-        t = has(texts, "Live this life", "Leave it all to fate") or has(texts, "On second thought")
+        # (nor is fate offered again once a page of it has opened: then the first card shown will do, and on)
+        t = has(texts, "Live this life", "Leave it all to fate") or has(texts, "On second thought") or has(texts, "Next")
         if t:
             crew.press(t)
         else:
