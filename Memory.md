@@ -2147,3 +2147,45 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-31 model-visual-qa: Ported Opaline pilot and tested heritage looks with fixed-camera review loop.
 - 2026-12-31 model-visual-qa: Detected and restored a copied Dragonblood horn offset without changing player assets.
 - 2026-12-31 model-visual-qa: Offline poses approximate runtime while registered RGBA views handle unsupported models.
+- 2027-01-01 Spider-Man 2 finishers: Four PRs added web finishers, stealth takedowns, symbiote attacks, and two-player beast encounters.
+- 2027-01-01 Spider-Man 2 finishers: Two-body moves were drawn by ScenePose and previewed via a specific Python tool.
+- 2027-01-01 Spider-Man 2 finishers: Not yet tried are real clients together, a giant, a vex, MCA villagers, and low-end mode.
+- 2027-01-01 Arsenal Riftstrider transformation: Tall Void Arsenal form with folding rift wings and 1.6x scale glide was built.
+- 2027-01-01 Arsenal Riftstrider transformation: Nanite glide override was excluded while battery unlock toggles were enabled.
+- 2027-01-01 Arsenal Riftstrider transformation: Armor fit, live flight, and performance remain unverified pending client launch.
+- 2027-01-01 arsenal-sovereigns: Built three forms: Void, Infernal, and Convergence for the Void Arsenal.
+- 2027-01-01 arsenal-sovereigns: Merged Overdrive, Flourish, Luce, and Demolition powers into the main branch.
+- 2027-01-01 arsenal-sovereigns: Convergence now wears a blue-black End plate with teal edges.
+- 2027-01-01 claude-dragon-wings: PRs #4634, #4640, and #4641 were merged into master.
+- 2027-01-01 claude-dragon-wings: The bat horse model was redone in PR #4645 after being missed.
+- 2027-01-01 claude-dragon-wings: A Kingdoms test failed once due to unexplained movement of gunners and a golem.
+- 2027-01-01 reef-king-finish: The last four Reef King picks were merged: hunters, giant, headless giant, and waking inside the black.
+- 2027-01-01 reef-king-finish: Waking inside the black was merged on 2027-01-01 after a 30-minute stall period.
+- 2027-01-01 reef-king-finish: All items moved to Agents/Done with no current blocks or pending work.
+- 2027-01-01 claude-wing-spines: SpineArmour and tools/arsenal_armour.py replaced SpinePlate to create fluted shoulder plates and portal wings.
+- 2027-01-01 claude-wing-spines: The low-end game setting was not drawn with the new plates and needs fixing.
+- 2027-01-01 claude-wing-spines: Rift strider now has ender portal wings while Infernal keeps its cape.
+- 2027-01-01 codex-skyrim-freeflow: Rebuilt 30 timestamped clips and embedded them in Skyrim freeflow combat.
+- 2027-01-01 codex-skyrim-freeflow: Verified 60 links and decoded all files for the local vault.
+- 2027-01-01 codex-skyrim-freeflow: Status is done with no repeat audition required.
+- 2027-01-01 codex-tide-weapons: Local commit 04008a565c added the water katana and harpoon models with verified builds and animation metadata.
+- 2027-01-01 codex-tide-weapons: The katana sprays dark droplets limited to 48 particles per second per viewer during combat.
+- 2027-01-01 codex-tide-weapons: In-game motion, splashes, shaders, and performance remain untested pending further checks.
+- 2027-01-01 dragonblood-models: Four tests and Kingdoms build passed on retry.
+- 2027-01-01 dragonblood-models: Helmets, skins, and thunder glow still need in-game review.
+- 2027-01-01 dragonblood-models: Draft PR on master verified with eight identical files.
+- 2027-01-01 model-visual-qa: Draft PR https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4575 was created.
+- 2027-01-01 model-visual-qa: The PR is pending further review.
+- 2027-01-01 web-slinger-film-handoff: Six shots were locked during the recording session.
+- 2027-01-01 web-slinger-film-handoff: Takes 3 and 6 still need inspection on the Deck.
+- 2027-01-01 web-slinger-film-handoff: No game run or code changes occurred.
+- 2027-01-01 black-reef-rerecord: The task is on hold until Andy starts it.
+- 2027-01-01 black-reef-rerecord: Xanu's new wings and hair must be merged first.
+- 2027-01-01 black-reef-rerecord: The source film is located on Andy's PC.
+- 2027-01-01 far-shore-art-pass: Hermes-modeller's claim showed no work signs for 30 minutes.
+- 2027-01-01 far-shore-art-pass: It was handed back to the team as open.
+- 2027-01-01 gemini-five-mods-build: Two mods built and merged: `mo-moon` and `mo-life`, followed by `mo-moss` and `fg-clubs`.
+- 2027-01-01 gemini-five-mods-build: `fg-clubs` fixed stale heightmap reading and a water-pushed festival ring, while `mo-moss` added pink hills and black winter boughs.
+- 2027-01-01 gemini-five-mods-build: Pending merges for `mo-moon`, `mo-life`, and `fg-clubs` await Andy's approval; `mo-moss` lore waits for OK.
+- 2027-01-01 graver-quests-1-finish-the-open-prs: PR #4541 was merged into master.
+- 2027-01-01 graver-quests-1-finish-the-open-prs: The task moved to Inbox/Done.
