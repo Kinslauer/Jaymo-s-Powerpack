@@ -250,7 +250,7 @@ public final class InsideBlack {
 		return WebSymbiote.isBonded(player) && WebSymbiote.state(player).bond() >= BOND && !WebSymbioteBond.dormant(player);
 	}
 
-	private static long night(MinecraftServer server) {
+	static long night(MinecraftServer server) {
 		// (a night begins at noon, so that it's one night till the next day's)
 		return Math.floorDiv(server.overworld().getOverworldClockTime() - 6000L, 24000L);
 	}

@@ -86,6 +86,39 @@ final class WebSlender {
 		{3.3F, 0.1F, 1.8F, 0.7F, 1.4F, -0.45F, 0.2F, 0.5F},
 	};
 	/**
+	 * The red one's more (Andy, 2026-12-31: "the red body full size needs more tendrils"): with its {@link #STRANDS}, these
+	 * middling ones between those and the tendrils, from the nape to the small of the back. They taper all the way down
+	 * ({@code TAPER} a length).
+	 */
+	static final float[][] RED_STRANDS = more(STRANDS, new float[][] {
+		{-2.30F, -0.20F, 1.40F, -0.62F, 1.42F, -0.52F, 0.62F, 1.15F},
+		{2.00F, 0.10F, 1.60F, 0.80F, 1.30F, -0.36F, 0.56F, 1.25F},
+		{-3.40F, 1.20F, 1.30F, -1.20F, 0.95F, -0.60F, 0.58F, 0.95F},
+		{3.20F, 1.40F, 1.50F, 1.05F, 1.05F, -0.48F, 0.60F, 1.05F},
+		{0.20F, 1.80F, 2.20F, 0.10F, 1.05F, -0.50F, 0.55F, 1.10F},
+		{-3.70F, 3.20F, 1.20F, -1.45F, 0.45F, 0.34F, 0.52F, 0.90F},
+		{3.60F, 3.00F, 1.20F, 1.40F, 0.55F, -0.62F, 0.50F, 1.00F},
+		{-1.00F, 3.40F, 2.20F, -0.45F, 0.70F, -0.44F, 0.50F, 0.95F},
+		{1.90F, 4.20F, 2.10F, 0.75F, 0.35F, 0.38F, 0.48F, 0.90F},
+		{-3.10F, 4.80F, 1.60F, -1.30F, 0.10F, 0.42F, 0.46F, 0.85F},
+		{3.00F, 5.20F, 1.60F, 1.25F, -0.05F, -0.40F, 0.44F, 0.95F},
+		{-1.60F, 6.40F, 2.10F, -0.80F, -0.35F, 0.46F, 0.46F, 0.90F},
+		{0.40F, 7.20F, 2.20F, 0.15F, -0.55F, 0.40F, 0.42F, 0.85F},
+		{2.30F, 6.80F, 1.80F, 1.05F, -0.45F, -0.38F, 0.40F, 0.80F},
+		{-2.40F, 8.20F, 1.70F, -1.05F, -0.70F, 0.50F, 0.38F, 0.75F},
+		{1.50F, 8.80F, 1.90F, 0.60F, -0.85F, 0.44F, 0.36F, 0.70F}
+	});
+	static final float TAPER = 0.88F;
+	/** Its tendrils are this much of their thickness in {@link #TENDRIL_REST}: more of them, leaner, than the big body's. */
+	static final float LEAN = 0.74F;
+
+	private static float[][] more(float[][] rows, float[][] others) {
+		float[][] out = java.util.Arrays.copyOf(rows, rows.length + others.length);
+		System.arraycopy(others, 0, out, rows.length, others.length);
+		return out;
+	}
+
+	/**
 	 * {@code rows} (columns as {@link #TENDRIL_REST}'s) for a bigger body: the roots {@code wide} times as far out and
 	 * {@code deep} pixels further back, each {@code thick} times as thick and {@code length} times as long (the big body's
 	 * crown is this one's, grown to its frame: WebHulk).
@@ -229,6 +262,29 @@ final class WebSlender {
 		HUNCHED.put(h.body, h.body.xRot);
 	}
 
+	/**
+	 * How wild its flesh is (0 at rest, 1 its tendrils striking, holding or flailing, a roar, a pounce), easing in over
+	 * {@code SURGE_TICKS}: what its ropes, strands and trunk move by ({@link WebSlenderFlesh}, and the writhing below).
+	 */
+	static float surge(AvatarRenderState s) {
+		WebSymbioteClient.Tendrils tendrils = s.getData(WebSymbioteClient.TENDRILS);
+		Float airborne = s.getData(AIR);
+		float wild = airborne == null ? 0.0F : airborne * 0.7F;
+		if (tendrils != null && (tendrils.strike() >= 0.0F || tendrils.combo() >= 0 || tendrils.held() != 0 || tendrils.tethers() != null)
+			|| s.getData(WebSymbioteClient.ROAR) != null || s.getData(WebSymbioteClient.FLAIL) != null) {
+			wild = 1.0F;
+		}
+		return WebEase.smooth(SURGE.to(s.id, wild, SURGE_TICKS));
+	}
+
+	private static final WebEase SURGE = new WebEase();
+	private static final float SURGE_TICKS = 5.0F;
+	/**
+	 * Its trunk writhes with its tendrils: turning ({@code WRITHE}) and leaning ({@code LEANS}) slowly at rest, further as
+	 * they work, and wrung round ({@code WRUNG}) after the side that strikes (radians). The head holds against most of it.
+	 */
+	private static final float WRITHE = 0.06F, SURGE_WRITHE = 0.1F, LEANS = 0.04F, SURGE_LEANS = 0.07F, WRUNG = 0.2F, HEAD_HOLDS = 0.7F;
+
 	/** Hunches a model drawn for a body in its stance, {@code k} of the way (before the frame shift, so the shoulders and neck follow). */
 	static void hunch(HumanoidModel<?> h, AvatarRenderState s, float k, Stance st) {
 		if (k <= 0.0F || s.isPassenger || s.isFallFlying || s.swimAmount > 0.0F) {
@@ -262,7 +318,16 @@ final class WebSlender {
 		// the back curled over from the hips (the head and arms carried with it, PoseBlend.bend), the head craned up again,
 		// the arms let hang (straight down, a little forward) and lolling with the stride
 		if (upper) {
-			com.jaymospowers.client.PoseBlend.bend(h, bend, 0.0F, 0.0F, st.drop() * k, 0.0F);
+			float writhe = 0.0F, lean = 0.0F;
+			if (st == STANCE) {
+				float surge = surge(s);
+				float wrung = tendrils != null && tendrils.strike() >= 0.0F ? Mth.sin(Mth.clamp(tendrils.strike(), 0.0F, 1.0F) * Mth.PI) * tendrils.side() * WRUNG : 0.0F;
+				writhe = (Mth.sin(s.ageInTicks * 0.09F) * (WRITHE + SURGE_WRITHE * surge) + wrung) * k;
+				lean = Mth.sin(s.ageInTicks * 0.067F + 1.1F) * (LEANS + SURGE_LEANS * surge) * k;
+			}
+			com.jaymospowers.client.PoseBlend.bend(h, bend, writhe, lean, st.drop() * k, 0.0F);
+			h.head.yRot -= writhe * HEAD_HOLDS;
+			h.head.zRot -= lean * HEAD_HOLDS;
 			h.head.xRot -= bend * st.headUp() - loll * 0.5F;
 			h.head.zRot += loll * 0.6F;
 			h.rightArm.xRot -= bend + st.armsForward() * k - loll;
@@ -308,12 +373,14 @@ final class WebSlender {
 		/** How fast they sway, and how far (radians), and how hard each segment ripples. */
 		static final float SWAY_RATE = 0.09F, SWAY = 0.22F, RIPPLE = 0.16F;
 		private final float[][] rows;
+		private final float taper;
 		private final ModelPart[][] parts;
 
-		/** The strands of {@code rows} (columns as {@link #TENDRIL_REST}'s): the slender body's {@link #STRANDS}, or the big body's. */
-		Strands(float[][] rows) {
+		/** The strands of {@code rows} (columns as {@link #TENDRIL_REST}'s): the slender body's {@link #RED_STRANDS}, or the big body's; each length {@code taper} as thick as the last. */
+		Strands(float[][] rows, float taper) {
 			super(mesh(rows).bakeRoot(), net.minecraft.client.renderer.rendertype.RenderTypes::entityCutout);
 			this.rows = rows;
+			this.taper = taper;
 			this.parts = new ModelPart[rows.length][WebTendrilLayer.SEGMENTS];
 			for (int t = 0; t < rows.length; t++) {
 				ModelPart part = this.root().getChild("strand" + t);
@@ -369,8 +436,17 @@ final class WebSlender {
 					float wave = Mth.sin(time * (0.14F + 0.2F * drag) + t * 0.9F - k * 0.8F) * (0.15F + 0.06F * k);
 					this.parts[t][k].xRot = Mth.lerp(drag, r[5], 0.1F) + wave * RIPPLE * 3.0F;
 					this.parts[t][k].yRot = wave * RIPPLE * 2.0F;
+					this.parts[t][k].xScale = this.taper;
+					this.parts[t][k].yScale = this.taper;
 				}
 			}
+		}
+	}
+
+	/** Once every other pose is on it: its sinews strung between where its trunk and its limbs ended up. */
+	static void settle(net.minecraft.client.model.Model<?> model) {
+		if (model instanceof Model body) {
+			body.flesh.string();
 		}
 	}
 
@@ -384,6 +460,7 @@ final class WebSlender {
 		/** Each hand's fingers and thumb (right, left): they sink away when that arm becomes the weapon. */
 		private final ModelPart[][] fingers = new ModelPart[2][5];
 		private final ModelPart[] tongue = new ModelPart[3];
+		private final WebSlenderFlesh flesh;
 
 		Model() {
 			super(WebSlenderMesh.create().bakeRoot(), false);
@@ -405,6 +482,7 @@ final class WebSlender {
 				segment = segment.getChild("tongue" + i);
 				this.tongue[i] = segment;
 			}
+			this.flesh = new WebSlenderFlesh(this.root());
 		}
 
 		/**
@@ -447,6 +525,7 @@ final class WebSlender {
 				}
 			}
 			WebHulk.limbs(state, this, this.elbowRight, this.elbowLeft, this.kneeRight, this.kneeLeft);
+			this.flesh.move(state);
 			// the weapon arm (WebMorphLayer) isn't held in a hand: the arm becomes it (Andy's concept-art reference of the two
 			// strains' fight), so that hand's fingers sink away into the forearm the blade grows out of, its elbow held straight
 			WebMorphLayer.Strike strike = state.getData(WebMorphLayer.KEY);

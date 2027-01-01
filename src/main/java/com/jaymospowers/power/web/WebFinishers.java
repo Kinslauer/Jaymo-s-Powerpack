@@ -155,6 +155,11 @@ public final class WebFinishers {
 		return kinds;
 	}
 
+	/** Those needing nothing but the two of them: no lines, no wall and nobody in the air (for a mob to do, {@code core/wounds/MobScenes}). */
+	public static List<Kind> unaided() {
+		return List.of(Kind.W_OVER_THE_TOP, Kind.W_FLASH_KICK, Kind.W_UPPERCUT, Kind.W_SHOULDERS, Kind.W_HEEL, Kind.W_SLIDE);
+	}
+
 	// ---- which -------------------------------------------------------------------------------------------------------------
 
 	/** One that can be done here: the move, and its stage. */

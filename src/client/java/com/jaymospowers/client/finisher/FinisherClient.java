@@ -4,6 +4,7 @@ import com.jaymospowers.client.mixin.MinecraftAttackInvoker;
 import com.jaymospowers.core.finisher.ExecutionLock;
 import com.jaymospowers.core.finisher.Ambushes;
 import com.jaymospowers.core.finisher.Finishers;
+import com.jaymospowers.core.finisher.Together;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
@@ -69,12 +70,14 @@ public final class FinisherClient {
 		if (down && still) {
 			if (ticks - since >= HOLD_TICKS) {
 				ClientPlayNetworking.send(new Finishers.Takedown(on, true, false));
+				holding(on, true, false);
 				on = -1;
 				locked = true;
 			}
 			return;
 		}
 		// (a tap, or they've slipped out from under the crosshair: it was a blow after all)
+		holding(on, true, false);
 		on = -1;
 		if (Finishers.busy(player)) {
 			return;
@@ -108,13 +111,23 @@ public final class FinisherClient {
 		}
 	}
 
+	/** Tells the server a click is held on someone, or let go: a friend's held on the same one makes it the two of you ({@link Together}). */
+	static void holding(int body, boolean lethal, boolean held) {
+		Minecraft minecraft = Minecraft.getInstance();
+		// (alone in the world there's nobody to hold it with)
+		if (minecraft.level != null && minecraft.level.players().size() > 1 && ClientPlayNetworking.canSend(Together.Holding.TYPE)) {
+			ClientPlayNetworking.send(new Together.Holding(body, lethal, held));
+		}
+	}
+
 	/** Whom a held Shift + left click would kill just now, or null. */
 	private static @Nullable LivingEntity target(Minecraft minecraft) {
 		LocalPlayer player = minecraft.player;
 		if (player == null || !player.isShiftKeyDown() || player.isSpectator() || player.isUsingItem() || Finishers.busy(player)) {
 			return null;
 		}
-		if (minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity body && Finishers.lethalTakedown(player, body)) {
+		if (minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity body
+			&& (Finishers.lethalTakedown(player, body) || Together.joinable(player, body, true) != null)) {
 			return body;
 		}
 		// (or one the spot offers, further off or out of sight)
@@ -148,6 +161,7 @@ public final class FinisherClient {
 		}
 		on = body.getId();
 		since = ticks;
+		holding(on, true, true);
 		return true;
 	}
 }

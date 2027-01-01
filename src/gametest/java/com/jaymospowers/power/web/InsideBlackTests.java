@@ -139,6 +139,7 @@ public final class InsideBlackTests {
 		check(helper, !InsideBlack.wakes(player, blow, 1.0F), "not with so loose a bond");
 		WebSymbiote.set(player, WebSymbiote.state(player).withBond(InsideBlack.BOND));
 		check(helper, InsideBlack.wakes(player, blow, 1.0F), "but with a deep one");
+		final long night = InsideBlack.night(server);
 		Downed.letDie(home, player, blow);
 		final InsideBlack.Trip trip = InsideBlack.TRIPS.get(player.getUUID());
 		check(helper, player.isAlive() && trip != null && player.hasAttached(InsideBlack.AWAY), "their wounds finishing them should send them in");
@@ -182,12 +183,15 @@ public final class InsideBlackTests {
 				&& player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).is(Items.IRON_CHESTPLATE), "with everything where it was");
 			check(helper, trip.body.isRemoved() && trip.drake.isRemoved() && trip.hosts.stream().allMatch(net.minecraft.world.entity.Entity::isRemoved), "and nothing left behind");
 			server.overworld().setAttached(BlackShell.SINCE, server.overworld().getGameTime());
-			check(helper, !InsideBlack.wakes(player, blow, 1.0F), "and not twice in a night");
+			final boolean again = InsideBlack.wakes(player, blow, 1.0F);
+			// (the sky put back before anything can fail: every test after this one has it overhead)
 			if (sky == null) {
 				server.overworld().removeAttached(BlackShell.SINCE);
 			} else {
 				server.overworld().setAttached(BlackShell.SINCE, sky);
 			}
+			// (noon may have come while they were in there, and with it another night's turn)
+			check(helper, again == (InsideBlack.night(server) != night), "once in a night, and again the next: %s", again);
 			server.getPlayerList().remove(player);
 		}).thenSucceed();
 	}

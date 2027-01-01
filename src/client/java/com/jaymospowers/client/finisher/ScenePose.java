@@ -4,6 +4,7 @@ import com.jaymospowers.client.EmfCompat;
 import com.jaymospowers.client.KneelLegs;
 import com.jaymospowers.client.PoseBlend;
 import com.jaymospowers.client.PosedCopy;
+import com.jaymospowers.core.finisher.ExecutionLock;
 import com.jaymospowers.core.finisher.Finishers;
 import com.jaymospowers.core.finisher.scene.AmbushScenes;
 import com.jaymospowers.core.finisher.scene.Scene;
@@ -30,6 +31,7 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.illager.AbstractIllager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -45,8 +47,8 @@ import org.jspecify.annotations.Nullable;
  * apart. With nobody in a scene, a body drawn costs one look at an empty list.
  */
 public final class ScenePose {
-	/** Game ticks eased in from how they stood or lay, and back out to it at the end; how long a foe brought down is held. */
-	static final float IN = 4.5F, OUT = 4.0F, HELD = 3.0F, LET_GO = 5.0F;
+	/** Game ticks eased in from how they stood or lay, and back out to it at the end; how long a foe brought down is held. The second of two has further to come. */
+	static final float IN = 4.5F, MATE_IN = 9.0F, OUT = 4.0F, HELD = 3.0F, LET_GO = 5.0F;
 	/** How fast your own body keeps up with where you're drawn (blocks a tick), so the view goes with it. */
 	static final double DRIFT = 0.6, CLIMB = 1.2;
 	/** The hand, down the arm from the shoulder (pixels). */
@@ -54,10 +56,30 @@ public final class ScenePose {
 
 	/** A scene going on near by, as of this tick. */
 	private record Playing(int executor, int foe, Stage stage, Scene scene) {
+		/** Whoever's with the executor, or -1. */
+		int mate() {
+			return this.stage.mate();
+		}
+
+		boolean has(int id) {
+			return this.executor == id || this.foe == id || id >= 0 && mate() == id;
+		}
+
+		Scene.Actor actor(int id) {
+			return id == this.executor ? this.scene.me : id == this.foe ? this.scene.foe : this.scene.mate;
+		}
+
+		/** The way a body faces before its own turns: the foe back at the others. */
+		float facing(int id) {
+			return this.stage.yaw() + (id == this.foe ? 180.0F : 0.0F);
+		}
 	}
 
 	/** This frame's share of a scene: where its feet would be (from where it really is, blocks), how it's turned, and its limbs. */
-	record Act(float[] key, float x, float y, float z, float yaw, float weight) {
+	record Act(float[] key, float x, float y, float z, float yaw, float weight, float pivot, boolean wild) {
+		Act(float[] key, float x, float y, float z, float yaw, float weight) {
+			this(key, x, y, z, yaw, weight, Scene.MIDDLE, false);
+		}
 	}
 
 	/** A scene shown on the Executions page: set only round one of its two figures' draws. */
@@ -105,43 +127,66 @@ public final class ScenePose {
 		}
 		List<Playing> found = null;
 		for (Player player : minecraft.level.players()) {
-			Stage stage = Stage.of(player);
-			Finishers.Finish finish = stage == null ? null : Finishers.of(player);
+			// (or whoever has hold of them: no mob does one of these but to a player)
+			Integer holder = player.getAttached(ExecutionLock.HELD);
+			Entity by = holder != null && minecraft.level.getEntity(holder) instanceof Mob mob ? mob : player;
+			Stage stage = Stage.of(by);
+			Finishers.Finish finish = stage == null ? null : Finishers.of(by);
 			Scene scene = finish == null ? null : Stage.scene(finish.type());
 			if (scene != null) {
 				if (found == null) {
 					found = new ArrayList<>();
 				}
-				found.add(new Playing(player.getId(), finish.target(), stage, scene));
+				found.add(new Playing(by.getId(), finish.target(), stage, scene));
 				LAID.put(finish.target(), now + LAID_TICKS);
+			}
+		}
+		for (Playing p : playing) {
+			// (a mob's, its player dead and let go of: it still has the end of it to play)
+			if (minecraft.level.getEntity(p.executor()) instanceof Mob mob && Stage.of(mob) != null && Finishers.of(mob) != null) {
+				if (found == null) {
+					found = new ArrayList<>();
+				}
+				if (found.stream().noneMatch(q -> q.executor() == mob.getId())) {
+					found.add(p);
+				}
 			}
 		}
 		playing = found == null ? List.of() : found;
 		LocalPlayer self = minecraft.player;
 		Playing own = self == null ? null : of(self.getId());
-		if (own == null || own.executor() != self.getId()) {
+		if (own == null || own.foe() == self.getId()) {
 			return;
 		}
 		Finishers.Finish finish = Finishers.of(self);
 		if (finish == null) {
 			return;
 		}
-		Vec3 to = own.stage().spot(own.scene().me.sample(finish.at(minecraft.level.getGameTime(), 1.0F), new float[Scene.CHANNELS]));
+		Vec3 to = own.stage().spot(own.stage().key(own.actor(self.getId()), finish.at(minecraft.level.getGameTime(), 1.0F)));
 		double dx = to.x - self.getX(), dz = to.z - self.getZ(), off = Math.sqrt(dx * dx + dz * dz), step = Math.min(DRIFT, off);
 		// (rooted, so this is all that moves them)
 		self.setSprinting(false);
 		// (one that goes from a perch to the floor, or off a ceiling and back, takes them up and down with it too)
-		double up = finish.type().ambush() && own.stage().air() > 0.0F ? Mth.clamp(to.y - self.getY(), -CLIMB, CLIMB) : self.getDeltaMovement().y;
+		double up = (finish.type().ambush() || finish.type().wild()) && own.stage().air() > 0.0F ? Mth.clamp(to.y - self.getY(), -CLIMB, CLIMB) : self.getDeltaMovement().y;
 		self.setDeltaMovement(off < 1.0E-3 ? 0.0 : dx / off * step, up, off < 1.0E-3 ? 0.0 : dz / off * step);
 	}
 
 	private static @Nullable Playing of(int id) {
 		for (Playing p : playing) {
-			if (p.executor() == id || p.foe() == id) {
+			if (p.has(id)) {
 				return p;
 			}
 		}
 		return null;
+	}
+
+	/** Calls {@code each} for every mob that's doing one of these to somebody near by. */
+	public static void mobs(java.util.function.Consumer<Mob> each) {
+		for (Playing p : playing) {
+			if (Minecraft.getInstance().level != null && Minecraft.getInstance().level.getEntity(p.executor()) instanceof Mob mob) {
+				each.accept(mob);
+			}
+		}
 	}
 
 	/** Whether {@code entity} is being drawn by a scene, and its pose now: {ahead..}, or null. */
@@ -152,14 +197,13 @@ public final class ScenePose {
 			return null;
 		}
 		float t = finish.at(entity.level().getGameTime(), partialTicks);
-		return t < 0.0F || t >= p.scene().length ? null
-			: (entity == executor ? p.scene().me : p.scene().foe).sample(t, new float[Scene.CHANNELS]);
+		return t < 0.0F || t >= p.scene().length ? null : p.stage().key(p.actor(entity.getId()), t);
 	}
 
 	/** How much of the scene is on {@code entity} at {@code t} (the move's own ticks; {@code pace} of them a game tick). */
 	private static float weight(Entity entity, Playing p, float t, float pace) {
-		float in = PoseBlend.smooth(Mth.clamp(t / (IN * pace), 0.0F, 1.0F));
-		if (entity.getId() == p.executor()) {
+		float in = PoseBlend.smooth(Mth.clamp(t / ((entity.getId() == p.mate() ? MATE_IN : IN) * pace), 0.0F, 1.0F));
+		if (entity.getId() != p.foe()) {
 			return in * PoseBlend.smooth(Mth.clamp((p.scene().length - t) / (OUT * pace), 0.0F, 1.0F));
 		}
 		if (KitchenCompat.limpMob(entity)) {
@@ -195,13 +239,13 @@ public final class ScenePose {
 	/** The middle of whoever {@code executor}'s scene is done to, as the scene has them ({@code t} its own ticks), or null. */
 	static @Nullable Vec3 foeMiddle(Entity executor, float t) {
 		Playing p = playing.isEmpty() ? null : of(executor.getId());
-		return p == null ? null : p.stage().spot(p.scene().foe.sample(t, new float[Scene.CHANNELS])).add(0.0, Scene.MIDDLE, 0.0);
+		return p == null ? null : p.stage().spot(p.stage().key(p.scene().foe, t)).add(0.0, Scene.MIDDLE, 0.0);
 	}
 
 	/** As {@link #foeMiddle}, the one doing it. */
 	static @Nullable Vec3 meMiddle(Entity executor, float t) {
 		Playing p = playing.isEmpty() ? null : of(executor.getId());
-		return p == null ? null : p.stage().spot(p.scene().me.sample(t, new float[Scene.CHANNELS])).add(0.0, Scene.MIDDLE, 0.0);
+		return p == null ? null : p.stage().spot(p.stage().key(p.actor(executor.getId()), t)).add(0.0, Scene.MIDDLE, 0.0);
 	}
 
 	/** Where {@code entity}'s feet would be as the scene has it, or null if it's in none. */
@@ -241,8 +285,9 @@ public final class ScenePose {
 				float weight = weight(entity, p, finish.at(entity.level().getGameTime(), partialTicks), finish.pace());
 				if (weight > 0.0F) {
 					Vec3 at = p.stage().spot(key);
+					boolean wild = p.scene().wild() && entity.getId() == p.foe();
 					act = new Act(key, (float) (at.x - state.x), (float) (at.y - state.y), (float) (at.z - state.z),
-						p.stage().yaw() + key[Scene.ORBIT] + (entity.getId() == p.executor() ? 0.0F : 180.0F), weight);
+						p.facing(entity.getId()) + key[Scene.ORBIT], weight, wild ? p.scene().pivot < 0.0F ? entity.getBbHeight() * 0.5F / entity.getScale() : p.scene().pivot : Scene.MIDDLE, wild);
 				}
 			}
 		}
@@ -253,6 +298,10 @@ public final class ScenePose {
 		}
 		state.setData(KEY, act);
 		if (act == null) {
+			return;
+		}
+		if (act.wild()) {
+			// (its legs, its wings and its temper are its own)
 			return;
 		}
 		state.walkAnimationSpeed = 0.0F;
@@ -275,12 +324,12 @@ public final class ScenePose {
 	private static Matrix4f placed(Act act, float scale) {
 		float[] k = act.key();
 		// (lying, a bigger body's middle is as much further off the floor)
-		float up = (act.y() + Math.min(0.0F, k[Scene.UP]) * (scale - 1.0F)) / scale;
-		return new Matrix4f().translate(act.x() / scale, up + Scene.MIDDLE, act.z() / scale)
+		float up = (act.y() + (act.wild() ? 0.0F : Math.min(0.0F, k[Scene.UP]) * (scale - 1.0F))) / scale;
+		return new Matrix4f().translate(act.x() / scale, up + act.pivot(), act.z() / scale)
 			.rotateY((180.0F - act.yaw() - k[Scene.TURN]) * Mth.DEG_TO_RAD)
 			.rotateX(-k[Scene.FLIP] * Mth.DEG_TO_RAD)
 			.rotateZ(-k[Scene.ROLL] * Mth.DEG_TO_RAD)
-			.translate(0.0F, -Scene.MIDDLE, 0.0F);
+			.translate(0.0F, -act.pivot(), 0.0F);
 	}
 
 	/**
@@ -311,7 +360,7 @@ public final class ScenePose {
 			return;
 		}
 		Act act = state.getData(KEY);
-		if (act == null || EmfCompat.foreignRig(model) || model instanceof HumanoidModel<?> copy && PosedCopy.of(copy)) {
+		if (act == null || act.wild() || EmfCompat.foreignRig(model) || model instanceof HumanoidModel<?> copy && PosedCopy.of(copy)) {
 			return;
 		}
 		float w = act.weight();
@@ -356,14 +405,14 @@ public final class ScenePose {
 			return;
 		}
 		Act act = state.getData(KEY);
-		if (act == null) {
+		if (act == null || act.wild()) {
 			return;
 		}
 		com.jaymospowers.client.wounds.DownedPose.geoLimbs(info, parts -> pose(parts, act.key(), act.weight()));
 	}
 
 	/** Where {@code player}'s right or left hand is in the scene they're doing, or null if they're doing none. */
-	public static @Nullable Vec3 hand(Player player, boolean right, float partialTicks) {
+	public static @Nullable Vec3 hand(LivingEntity player, boolean right, float partialTicks) {
 		Playing p = playing.isEmpty() ? null : of(player.getId());
 		float[] k = p == null || p.executor() != player.getId() ? null : key(player, p, partialTicks);
 		if (k == null) {
@@ -377,7 +426,7 @@ public final class ScenePose {
 	}
 
 	/** How far {@code player}'s own scene has gone (its ticks), or -1 if they're doing none. */
-	public static float time(Player player, float partialTicks) {
+	public static float time(LivingEntity player, float partialTicks) {
 		Playing p = playing.isEmpty() ? null : of(player.getId());
 		Finishers.Finish finish = p == null || p.executor() != player.getId() ? null : Finishers.of(player);
 		return finish == null ? -1.0F : finish.at(player.level().getGameTime(), partialTicks);
@@ -408,7 +457,7 @@ public final class ScenePose {
 	}
 
 	private static Act turned(Entity entity, Playing p, float[] k) {
-		return new Act(k, 0.0F, 0.0F, 0.0F, p.stage().yaw() + k[Scene.ORBIT] + (entity.getId() == p.executor() ? 0.0F : 180.0F), 1.0F);
+		return new Act(k, 0.0F, 0.0F, 0.0F, p.facing(entity.getId()) + k[Scene.ORBIT], 1.0F);
 	}
 
 	private static Quaternionf hips(float[] k) {

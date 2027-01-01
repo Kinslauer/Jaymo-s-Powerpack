@@ -30,13 +30,32 @@ import org.jspecify.annotations.Nullable;
  * @param lift how high over the floor a line overhead is stuck (0: no line goes up)
  * @param drop how far down past the floor the foe goes (off a ledge, down a shaft)
  * @param spare they're to be left out cold, not dead
+ * @param mate the second one doing it (entity id), or -1
+ * @param left the second one comes at them from the left: the whole scene is played the other way round
  */
-public record Stage(double x, double y, double z, float yaw, float air, float back, float far, boolean wall, float lift, float drop, boolean spare) {
+public record Stage(double x, double y, double z, float yaw, float air, float back, float far, boolean wall, float lift, float drop, boolean spare, int mate,
+	boolean left) {
 	public static final StreamCodec<ByteBuf, Stage> CODEC = StreamCodec.of((buf, s) -> {
 		buf.writeDouble(s.x).writeDouble(s.y).writeDouble(s.z).writeFloat(s.yaw).writeFloat(s.air).writeFloat(s.back).writeFloat(s.far)
-			.writeBoolean(s.wall).writeFloat(s.lift).writeFloat(s.drop).writeBoolean(s.spare);
+			.writeBoolean(s.wall).writeFloat(s.lift).writeFloat(s.drop).writeBoolean(s.spare).writeInt(s.mate).writeBoolean(s.left);
 	}, buf -> new Stage(buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(),
-		buf.readBoolean(), buf.readFloat(), buf.readFloat(), buf.readBoolean()));
+		buf.readBoolean(), buf.readFloat(), buf.readFloat(), buf.readBoolean(), buf.readInt(), buf.readBoolean()));
+
+	/** One with only the two of them on it. */
+	public Stage(double x, double y, double z, float yaw, float air, float back, float far, boolean wall, float lift, float drop, boolean spare) {
+		this(x, y, z, yaw, air, back, far, wall, lift, drop, spare, -1, false);
+	}
+
+	/** This one with {@code mate} on it too, come from the left or the right. */
+	public Stage with(int mate, boolean left) {
+		return new Stage(this.x, this.y, this.z, this.yaw, this.air, this.back, this.far, this.wall, this.lift, this.drop, this.spare, mate, left);
+	}
+
+	/** Where and how {@code actor} is at {@code t} on this stage, the scene turned the other way round if that's how it's played. */
+	public float[] key(Scene.Actor actor, float t) {
+		float[] key = actor.sample(t, new float[Scene.CHANNELS]);
+		return this.left ? Scene.mirrored(key) : key;
+	}
 
 	public static final AttachmentType<Stage> ON = AttachmentRegistry.create(JaymosPowers.id("execution_stage"),
 		builder -> builder.syncWith(CODEC, AttachmentSyncPredicate.all()));
@@ -83,13 +102,22 @@ public record Stage(double x, double y, double z, float yaw, float air, float ba
 		if (scene == null) {
 			scene = AmbushScenes.of(kind.name());
 		}
-		return scene != null ? scene : SuitScenes.of(kind.name());
+		if (scene == null) {
+			scene = SuitScenes.of(kind.name());
+		}
+		if (scene == null) {
+			scene = WildScenes.of(kind.name());
+		}
+		return scene != null ? scene : TogetherScenes.of(kind.name());
 	}
 
 	/** Where the body itself is put as {@code scene} sets it down: on the floor it comes down on, or held where it's stuck up. */
 	public Vec3 landing(Scene scene) {
-		float[] key = scene.foe.sample(scene.kill, new float[Scene.CHANNELS]);
+		float[] key = key(scene.foe, scene.kill);
 		Vec3 at = spot(key);
+		if (scene.wild()) {
+			return new Vec3(at.x, this.y, at.z);
+		}
 		if (scene.held) {
 			// (flat to a wall, its middle is nearer it than a body stood there could be: off it by what it's drawn back)
 			return this.lift <= 0.0F ? at.add(at(OFF_WALL, 0.0, 0.0).subtract(at(0.0, 0.0, 0.0))) : at;
@@ -208,6 +236,16 @@ public record Stage(double x, double y, double z, float yaw, float air, float ba
 		return (scene.held || stands(level, foe, scene.foe.sample(scene.kill, key))) && (scene.held || stands(level, executioner, scene.me.sample(scene.length, key)));
 	}
 
+	/** Whether {@code body} can go through {@code actor}'s keys here from one tick to another, and ({@code stands}) has a floor to end on. */
+	public boolean roomFor(Level level, LivingEntity body, Scene.Actor actor, float from, float to, boolean stands) {
+		for (float t = from; t <= to; t += 2.0F) {
+			if (!fits(level, body, key(actor, t))) {
+				return false;
+			}
+		}
+		return !stands || stands(level, body, key(actor, to));
+	}
+
 	/** Whether there's a floor under where {@code key} has a body, about where the scene thinks there is. */
 	private boolean stands(Level level, LivingEntity body, float[] key) {
 		Vec3 at = spot(key);
@@ -228,7 +266,7 @@ public record Stage(double x, double y, double z, float yaw, float air, float ba
 	}
 
 	/** The height of the floor under {@code at}, looked for this far down; NaN for none (or water). */
-	static double floor(Level level, LivingEntity body, Vec3 at, double down) {
+	public static double floor(Level level, LivingEntity body, Vec3 at, double down) {
 		BlockHitResult hit = level.clip(new ClipContext(at.add(0.0, 0.3, 0.0), at.add(0.0, -down, 0.0), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, body));
 		return hit.getType() == HitResult.Type.MISS || !level.getFluidState(hit.getBlockPos()).isEmpty() ? Double.NaN : hit.getLocation().y;
 	}
