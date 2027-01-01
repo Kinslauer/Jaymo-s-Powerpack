@@ -1,7 +1,6 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.mixin.ChestedHorseInvoker;
-import com.jaymoskingdoms.player.gear.Relics;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.HashMap;
@@ -12,7 +11,6 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponents;
@@ -33,7 +31,6 @@ import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.levelgen.Heightmap;
 import org.jspecify.annotations.Nullable;
 
@@ -60,9 +57,9 @@ public final class StoryKit {
 
 	/** The heirloom: how long until someone comes for it (ticks: two to four days), how often it is looked for, and the enchantment of the plain-iron fallback. */
 	static final long HEIRLOOM_MIN = 2L * 24000L, HEIRLOOM_SPREAD = 2L * 24000L + 1L;
-	static final int HEIRLOOM_CHECK = 100, FALLBACK_SHARPNESS = 2, FALLBACK_UNBREAKING = 2;
+	static final int HEIRLOOM_CHECK = 100, SHARPNESS = 2, UNBREAKING = 2;
 	/** The blade's metal and grip (Powers' material ids), and the custom-data key that marks it as the player's. */
-	static final String BLADE_METAL = "iron", BLADE_GRIP = "wood", HEIRLOOM_KEY = "jaymoskingdoms_heirloom";
+	static final String HEIRLOOM_KEY = "jaymoskingdoms_heirloom";
 	/** The contract's motive on the assassin's seal. */
 	static final String HEIRLOOM_MOTIVE = "heirloom";
 
@@ -155,20 +152,12 @@ public final class StoryKit {
 
 	/**
 	 * Gives {@code player} a fine blade named for their family, marked as theirs, and sets the day someone comes for it.
-	 * The sword is a Tinkers one of Powers' ({@link PowersCompat#tinkerSword}), else a named, enchanted iron sword.
+	 * It is a katana: their family was one of Mohknee's houses ({@link HouseBlades#family}).
 	 */
 	static void heirloom(ServerPlayer player) {
 		ServerLevel level = (ServerLevel)player.level();
 		RandomSource random = player.getRandom();
-		ItemStack blade = PowersCompat.tinkerSword(BLADE_METAL, BLADE_GRIP);
-		if (blade == null || blade.isEmpty()) {
-			blade = new ItemStack(Items.IRON_SWORD);
-			ItemStack sword = blade;
-			Relics.enchantment(level, Enchantments.SHARPNESS).ifPresent(h -> sword.enchant(h, FALLBACK_SHARPNESS));
-			Relics.enchantment(level, Enchantments.UNBREAKING).ifPresent(h -> sword.enchant(h, FALLBACK_UNBREAKING));
-		}
-		blade.set(DataComponents.CUSTOM_NAME, Component.translatable("item.jaymoskingdoms.heirloom", CharacterNames.nameOf(player)).withStyle(style -> style.withItalic(false)
-			.withColor(ChatFormatting.AQUA)));
+		ItemStack blade = HouseBlades.family(player, CharacterNames.nameOf(player), SHARPNESS, UNBREAKING);
 		CustomData.update(DataComponents.CUSTOM_DATA, blade, tag -> tag.putString(HEIRLOOM_KEY, player.getStringUUID()));
 		player.getInventory().placeItemBackInInventory(blade, Prediction.SERVER_ONLY);
 		player.setAttached(HEIRLOOM_DUE, Factions.level(level.getServer()).getGameTime() + HEIRLOOM_MIN + (long)(random.nextDouble() * HEIRLOOM_SPREAD));

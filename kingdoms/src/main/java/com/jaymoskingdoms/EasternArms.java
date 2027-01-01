@@ -87,6 +87,11 @@ public final class EasternArms {
 		return BuiltInRegistries.ITEM.getOptional(JaymosKingdoms.id(name)).map(ItemStack::new).orElse(ItemStack.EMPTY);
 	}
 
+	/** One of his arms by its id, as an item alone, or {@code otherwise}. */
+	static Item item(String name, Item otherwise) {
+		return BuiltInRegistries.ITEM.getOptional(JaymosKingdoms.id(name)).orElse(otherwise);
+	}
+
 	private static void addAfter(Item first, List<Item> items, java.util.function.BiConsumer<Item, Item> insert) {
 		Item after = first;
 		for (Item item : items) {
