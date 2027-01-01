@@ -3,8 +3,6 @@ package com.jaymospowers.power.web;
 import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
-import com.geckolib.animation.AnimationController;
-import com.geckolib.animation.RawAnimation;
 import com.geckolib.util.GeckoLibUtil;
 import com.jaymospowers.core.fx.MagicFx;
 import java.util.HashSet;
@@ -33,8 +31,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A drake of the Black Reef (Black Panther port, row B7; its model, animations and skin are the Black Panther Mod's symbiote
- * dragon, CC0 1.0, drawn by GeckoLib; its flight and fight are ours). It circles high over its patch of the Reef, and every move
+ * A drake of the Black Reef (Black Panther port, row B7; whose body it wears is {@link DrakeBody}'s, drawn by GeckoLib; its flight
+ * and fight are ours). It circles high over its patch of the Reef, and every move
  * it makes at a foe is told first:
  * <ol>
  * <li><b>circle</b> ({@link #CIRCLE}): wheeling {@link #FLY_HIGH} over the ground round its foe (or where it came in), until its
@@ -82,12 +80,6 @@ public class ReefDrake extends Monster implements GeoEntity {
 
 	private static final EntityDataAccessor<Integer> STATE = SynchedEntityData.defineId(ReefDrake.class, EntityDataSerializers.INT);
 
-	static final RawAnimation FLY = RawAnimation.begin().thenLoop("animation.grendel_dragon.fly");
-	static final RawAnimation GLIDE = RawAnimation.begin().thenLoop("animation.grendel_dragon.glide");
-	static final RawAnimation HOVER = RawAnimation.begin().thenLoop("animation.grendel_dragon.hover");
-	static final RawAnimation DIVING = RawAnimation.begin().thenLoop("animation.grendel_dragon.dive");
-	static final RawAnimation CRASHED = RawAnimation.begin().thenPlay("animation.grendel_dragon.crash").thenLoop("animation.grendel_dragon.landed");
-	static final RawAnimation DEATH = RawAnimation.begin().thenPlayAndHold("animation.grendel_dragon.death");
 
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 	private int stateTicks, rest = REST_TICKS / 2, lies = CRASH_TICKS, shocks, shockedAt, free;
@@ -153,6 +145,13 @@ public class ReefDrake extends Monster implements GeoEntity {
 			}
 		}
 		return hurt;
+	}
+
+	/** Killed in the air, it drops. */
+	@Override
+	public void die(DamageSource source) {
+		super.die(source);
+		this.setNoGravity(false);
 	}
 
 	/** Down it goes, and lies stunned for {@code ticks} of it. */
@@ -443,19 +442,16 @@ public class ReefDrake extends Monster implements GeoEntity {
 
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-		controllers.add(new AnimationController<ReefDrake>("move", 5, test -> {
-			ReefDrake drake = test.animatable();
-			if (drake.isDeadOrDying()) {
-				return test.setAndContinue(DEATH);
-			}
-			return test.setAndContinue(switch (drake.state()) {
-				case MARK -> HOVER;
-				case DIVE, REINED -> DIVING;
-				case CRASH -> CRASHED;
-				case RISE -> FLY;
-				default -> drake.getDeltaMovement().y < -0.05 ? GLIDE : FLY;
-			});
-		}));
+		DrakeBody.<ReefDrake>register(controllers, 5, DrakeBody.BEAT, drake -> drake.isDeadOrDying()
+			? DrakeBody.RAEVYX && drake.state() == CRASH ? DrakeBody.CRASHED : DrakeBody.DEATH
+			: switch (drake.state()) {
+				case MARK -> DrakeBody.HOVER;
+				case DIVE -> DrakeBody.DIVING;
+				case REINED -> DrakeBody.REINED;
+				case CRASH -> DrakeBody.CRASHED;
+				case RISE -> DrakeBody.FLY;
+				default -> drake.getDeltaMovement().y < -0.05 ? DrakeBody.GLIDE : DrakeBody.FLY;
+			}, drake -> drake.state() == MARK ? MARK_TICKS : 0);
 	}
 
 	@Override

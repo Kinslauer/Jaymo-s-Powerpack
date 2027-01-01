@@ -7,9 +7,13 @@ unTied Games effects listed in the mod's CREDIT.md (they aren't Leon Saint's to 
     git clone --depth 1 https://github.com/LilRicefield/saints-dragons <dir>
     python3 -I kingdoms/tools/import_saints_art.py <dir> stegonaut atroxiia varasuchus
 
+Sylvestria and Ignivorus's hatchling came with Saint's Dragons 1.0.0: unpack that jar's assets/ to
+<dir>/common/src/main/resources/assets and run it with "sylvestria ignivorus:young" (only the hatchling's model and animations).
+
 Writes, for each species:
     geckolib/models/entity/saints/<species>.geo.json
     geckolib/animations/entity/saints/<species>.animation.json
+    the same two for baby_<species>, where Saint made its hatchling a model of its own
     textures/entity/saints/<species>/<every png in its textures/entity/<species>/ folder>
     sounds/saints/<species>/<every ogg in its sounds/entity/<species>/ folder>
     sounds.json: Saint's events for the species (its keys starting "<species>_") as "saints.<key>", their volumes,
@@ -28,6 +32,9 @@ SKIP = ("fireparticle",)
 def main():
 	src = os.path.join(sys.argv[1], "common", "src", "main", "resources", "assets", "saintsdragons")
 	for species in sys.argv[2:]:
+		young(src, species.removesuffix(":young"))
+		if species.endswith(":young"):
+			continue
 		copy(os.path.join(src, "geo", "entity", species, species + ".geo.json"),
 			os.path.join(OUT, "geckolib", "models", "entity", "saints", species + ".geo.json"))
 		copy(os.path.join(src, "animations", "entity", species, species + ".animation.json"),
@@ -41,6 +48,16 @@ def main():
 			if name.endswith(".ogg"):
 				copy(os.path.join(sounds, name), os.path.join(OUT, "sounds", "saints", species, name))
 		events(src, species)
+
+
+def young(src, species):
+	"""Saint's own hatchling of {species}, where there is one: its model and animations (its textures are with the species')."""
+	name = "baby_" + species
+	if os.path.exists(os.path.join(src, "geo", "entity", species, name + ".geo.json")):
+		copy(os.path.join(src, "geo", "entity", species, name + ".geo.json"),
+			os.path.join(OUT, "geckolib", "models", "entity", "saints", name + ".geo.json"))
+		copy(os.path.join(src, "animations", "entity", species, name + ".animation.json"),
+			os.path.join(OUT, "geckolib", "animations", "entity", "saints", name + ".animation.json"))
 
 
 def events(src, species):

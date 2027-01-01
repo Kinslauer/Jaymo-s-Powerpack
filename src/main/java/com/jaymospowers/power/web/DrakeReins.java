@@ -65,9 +65,9 @@ final class DrakeReins {
 	/** Drawn every few ticks: a line to each side of its jaws. */
 	static void lines(ServerLevel level, ReefDrake drake, ServerPlayer rider) {
 		Vec3 ahead = Vec3.directionFromRotation(0.0F, drake.getYRot()), side = new Vec3(-ahead.z, 0.0, ahead.x);
-		Vec3 jaws = drake.position().add(ahead.scale(2.6)).add(0.0, 1.3, 0.0), hands = rider.position().add(0.0, 1.0, 0.0);
-		MagicFx.stroke(level, hands.add(side.scale(0.35)), jaws.add(side.scale(0.5)), 0.05F, WEB);
-		MagicFx.stroke(level, hands.add(side.scale(-0.35)), jaws.add(side.scale(-0.5)), 0.05F, WEB);
+		Vec3 jaws = drake.position().add(ahead.scale(DrakeBody.JAWS_AHEAD)).add(0.0, DrakeBody.JAWS_UP, 0.0), hands = rider.position().add(0.0, 1.0, 0.0);
+		MagicFx.stroke(level, hands.add(side.scale(0.35)), jaws.add(side.scale(DrakeBody.JAWS_OUT)), 0.05F, WEB);
+		MagicFx.stroke(level, hands.add(side.scale(-0.35)), jaws.add(side.scale(-DrakeBody.JAWS_OUT)), 0.05F, WEB);
 	}
 
 	/** It has hit something at {@code speed}: what that does to it, and whoever's on it is thrown clear. */
