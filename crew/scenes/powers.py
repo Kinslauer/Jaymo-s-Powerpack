@@ -16,6 +16,8 @@ def gift(c, power, *more):
     """This power new, and nothing left over from the scene before."""
     c.op("powerdebug web symbiote reject")
     c.op("tag @s remove jaymoskingdoms_heritage_divine")
+    # (a Sylvan, which the player may have been born as, keeps a bare-handed left hold for the wood path: a nanite's long punch waits behind it)
+    c.op("kingdom heritage set @s earthling")
     c.op("power clear @s")
     if power:
         c.op(f"power set @s {power}")
@@ -501,6 +503,7 @@ def web_shot(c):
 def symbiote(c):
     gift(c, "web")
     c.stage()
+    c.op("item replace entity @s weapon.mainhand with minecraft:air")
     c.op("powerdebug web symbiote bond 0"); time.sleep(4)
     c.op("powerdebug web symbiote dormant 0")
     c.op("powerdebug web symbiote level 100")
@@ -533,6 +536,9 @@ def symbiote(c):
     see(c, "front", (0, 0))
     c.film("the big suit from the front: broad shoulders and chest, narrow waist, clawed fists, wet black shine, a toothed head that sits right on the "
            "neck; nothing floats, gapes or pokes through", 4, turn)
+    c.op("item replace entity @s weapon.mainhand with minecraft:iron_sword"); time.sleep(1)
+    c.film("the big suit with a sword: its hilt sits in the big clawed fist. Broken: the sword hangs in the air below the hand", 3, turn)
+    c.op("item replace entity @s weapon.mainhand with minecraft:air")
     see(c, "behind", (0, 0))
     c.film("the big suit from behind: its back and tendrils, nothing floating or gaping", 2)
     for side in ("behind", "front"):
