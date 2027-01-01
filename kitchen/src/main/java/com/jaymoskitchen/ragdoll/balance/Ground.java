@@ -1,9 +1,8 @@
 package com.jaymoskitchen.ragdoll.balance;
 
 /**
- * What a balancing body stands on and runs into: the same solid boxes as {@code RagdollWorld.solids} gives. It is its own
- * small interface only because {@code RagdollWorld.Boxes} keeps its numbers to its own package; once that has a public
- * reader, the adapter is a loop that copies one list to the other.
+ * What a balancing body stands on and runs into: the same solid boxes as {@code RagdollWorld.solids} gives, which
+ * {@link RagdollGround} hands over. Its own small interface, so that a check or a film can make up a world of its own.
  */
 public interface Ground {
 	/** Adds every solid box overlapping the given bounds to {@code out}. Asked once a tick, and not while at rest. */

@@ -118,8 +118,8 @@ public final class BalancePose {
 
 	/** The turn a model part's three angles make (z first, then y, then x). */
 	private static void euler(double xr, double yr, double zr, double[] out, int o) {
-		double cx = StrictMath.cos(xr * 0.5), sx = StrictMath.sin(xr * 0.5), cy = StrictMath.cos(yr * 0.5), sy = StrictMath.sin(yr * 0.5),
-			cz = StrictMath.cos(zr * 0.5), sz = StrictMath.sin(zr * 0.5);
+		double cx = Quat.cos(xr * 0.5), sx = Quat.sin(xr * 0.5), cy = Quat.cos(yr * 0.5), sy = Quat.sin(yr * 0.5),
+			cz = Quat.cos(zr * 0.5), sz = Quat.sin(zr * 0.5);
 		out[o] = sx * cy * cz - cx * sy * sz;
 		out[o + 1] = cx * sy * cz + sx * cy * sz;
 		out[o + 2] = cx * cy * sz - sx * sy * cz;

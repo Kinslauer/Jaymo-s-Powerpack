@@ -77,8 +77,8 @@ final class Figure {
 	/** Works out every part's place from the above. {@code pixel} in blocks. */
 	void solve(double pixel) {
 		double r = Math.toRadians(yaw);
-		sin = StrictMath.sin(r);
-		cos = StrictMath.cos(r);
+		sin = Quat.sin(r);
+		cos = Quat.cos(r);
 		double dx = (hipX - x) / pixel, dz = (hipZ - z) / pixel;
 		hx = dx * cos + dz * sin;
 		hz = -dx * sin + dz * cos;
@@ -123,7 +123,7 @@ final class Figure {
 		double fx = wx * cos + wz * sin, fz = -wx * sin + wz * cos, fy = (footY[i] - y) / pixel;
 		// the knee points between the way the foot and the hips do
 		double turn = Math.toRadians(wrap(footYaw[i] - yaw)) * 0.5;
-		double px = -StrictMath.sin(turn), pz = StrictMath.cos(turn);
+		double px = -Quat.sin(turn), pz = Quat.cos(turn);
 		double raise = 0.0, lower = 0.0;
 		for (int k = 0; k < 14; k++) {
 			double ty = fy + raise;

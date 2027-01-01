@@ -5,6 +5,30 @@ package com.jaymoskitchen.ragdoll.balance;
  * throughout: it gives the same bits on every machine, and a server and its clients must agree.
  */
 final class Quat {
+	/** A quarter turn in two parts, so that taking many off loses nothing that matters. */
+	private static final double QUARTER = 1.5707963267341256, LITTLE = 6.077100506506192E-11;
+
+	/** {@code StrictMath}'s own, which makes an array for any angle past an eighth of a turn: brought under that first. */
+	static double sin(double a) {
+		double n = Math.rint(a * (2.0 / Math.PI)), r = a - n * QUARTER - n * LITTLE;
+		return switch ((int) n & 3) {
+			case 0 -> StrictMath.sin(r);
+			case 1 -> StrictMath.cos(r);
+			case 2 -> -StrictMath.sin(r);
+			default -> -StrictMath.cos(r);
+		};
+	}
+
+	static double cos(double a) {
+		double n = Math.rint(a * (2.0 / Math.PI)), r = a - n * QUARTER - n * LITTLE;
+		return switch ((int) n & 3) {
+			case 0 -> StrictMath.cos(r);
+			case 1 -> -StrictMath.sin(r);
+			case 2 -> -StrictMath.cos(r);
+			default -> StrictMath.sin(r);
+		};
+	}
+
 	private Quat() {
 	}
 
@@ -42,11 +66,11 @@ final class Quat {
 			identity(q, o);
 			return;
 		}
-		double s = StrictMath.sin(a * 0.5) / a;
+		double s = Quat.sin(a * 0.5) / a;
 		q[o] = x * s;
 		q[o + 1] = y * s;
 		q[o + 2] = z * s;
-		q[o + 3] = StrictMath.cos(a * 0.5);
+		q[o + 3] = Quat.cos(a * 0.5);
 	}
 
 	/** The turn vector (axis times angle, the short way round) of a turn. */
