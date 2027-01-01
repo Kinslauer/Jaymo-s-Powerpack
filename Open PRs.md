@@ -1,14 +1,14 @@
 ---
-updated: 2027-01-01 12:58
+updated: 2027-01-01 13:40
 ---
 # Open PRs
 
-3 open, as of 2027-01-01 12:58. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+3 open, as of 2027-01-01 13:40. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4642](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4642) The old fight features are back: lunge, circling, stepping back, punishing, flinching, losing heart (draft)
 - **Branch:** `claude/closing-lunge` · **Updated:** 2027-01-01 (today)
-- **Checks:** ❌ failing: Kingdoms game tests
+- **Checks:** ⏳ 2 of 10 running
 - **Agent:** no agent note
 
 ## [#4643](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4643) A shoved person catches their balance, and a broken posture staggers instead of flooring (draft)
@@ -18,7 +18,7 @@ Andy merges only on "merge", one at a time.
 
 ## [#4644](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4644) The night crew: AI players that play and film the pack, and mends for what they found (draft)
 - **Branch:** `claude/big-bets-q042ba` · **Updated:** 2027-01-01 (today)
-- **Checks:** ⏳ 4 of 10 running
+- **Checks:** ✅ 10 passed
 - **Agent:** no agent note
 
 ## Work with no PR
