@@ -12,6 +12,9 @@ A preview is never the score.
   before and after, and stops the change if a body clips, sinks, slides or jumps worse than it did. Not switched on yet.
   `python tools/flesh/touched.py --base origin/master --out plan.json`, then
   `python tools/flesh/gate.py --plan plan.json --base OLD_FILMS --head NEW_FILMS`.
+  Exit codes: 0 passed, 1 stopped, 2 couldn't run, 3 not enough was checked (not a pass either). Faults on GeckoLib bodies are listed
+  as "look at this" and don't stop, until the measurer is proven on them.
+- In reports, the kind `built` is a part the model itself has inside another (a skull in its crest): listed at rest, never counted as visible.
 - `tools/balance_sim/` checks the balance engine alone (`kitchen/.../ragdoll/balance/`, no Minecraft code).
 
 ## The dump (one gzipped JSON Lines file per case, `<case id>.jsonl.gz`)

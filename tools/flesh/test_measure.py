@@ -67,7 +67,7 @@ class Film:
     half way down the limb, written as the film rig writes it: the upper box, and the lower one as bone/shin."""
 
     def __init__(self, pose=lambda f: {}, root=lambda f: (0, 0, 0), frames=40, state=lambda f: "standing", move="test", armour=0, held=False, grip=3,
-                 cape=False, extra=None, name="case", place=(0, 0, 0), yaw=0.0, scale=1.0, model_space=False, ground=None, drop=None, beast=False, on_ground=None, width=None):
+                 cape=False, extra=None, name="case", place=(0, 0, 0), yaw=0.0, scale=1.0, model_space=False, ground=None, drop=None, beast=False, on_ground=None, width=None, wing_layer="wing"):
         self.__dict__.update(locals())
 
     def lines(self):
@@ -75,7 +75,7 @@ class Film:
                "move": self.move, "seed": 1, "commit": "x", "fps": 20,
                "ground": [[a + b for a, b in zip(g, tuple(self.place) * 2)] for g in (self.ground or FLOOR)]}
         turn = euler(y=self.yaw)
-        bones = dragon() if self.beast else {**PLAYER, **(self.extra or {})}
+        bones = {**(dragon() if self.beast else PLAYER), **(self.extra or {})}
         for f in range(self.frames):
             pose, root = self.pose(f), np.array(self.root(f), float)
             cubes = []
@@ -98,7 +98,7 @@ class Film:
                 done[bone] = up @ R, top + up @ (c + p.get("t", (0, 0, 0)) - R @ c)
                 R, at = done[bone]
                 off = np.zeros(3) if self.model_space else c
-                put("wing" if "wing" in bone else "body", "scales", bone, np.array(box, float) - np.tile(off, 2), R, at + R @ off)
+                put(self.wing_layer if "wing" in bone else "body", "scales", bone, np.array(box, float) - np.tile(off, 2), R, at + R @ off)
             for bone, (pivot, box) in bones.items() if not self.beast else ():
                 p = pose.get(bone, {})
                 R, at = euler(*p.get("r", (0, 0, 0))), np.array(pivot, float) + p.get("t", (0, 0, 0))
@@ -143,7 +143,7 @@ def measure(film, rest=True, limits="fine", **changes):
     with tempfile.TemporaryDirectory() as d:
         r = None
         if rest:
-            r = ms.Case(Film(name="rest", move="rest", frames=2, **{k: getattr(film, k) for k in ("armour", "held", "grip", "cape", "extra", "scale", "model_space", "beast")}).write(d))
+            r = ms.Case(Film(name="rest", move="rest", frames=2, **{k: getattr(film, k) for k in ("armour", "held", "grip", "cape", "extra", "scale", "model_space", "beast", "wing_layer")}).write(d))
         return ms.measure_case(ms.Case(film.write(d)), r)
 
 
@@ -373,6 +373,26 @@ def beasts():
     case("beast hind foot drags", "slide")(lambda r: dict(pose=lambda f: {LEGS[3]: {"t": (0, 0, 2.6 * smooth(f, 8, 18))}}))
     case("beast tail snaps", "jump_turn")(lambda r: dict(pose=lambda f: {"body/tail1/tail2": {"r": (0, 50 if f > 20 else 0, 0)}}))
     case("beast foot sinks", "ground")(lambda r: dict(pose=lambda f: {LEGS[1] + "/shin/foot": {"t": (0, -.95 * smooth(f, 5, 15), 0)}}))
+    # What real models are built like: a hand that hangs beside a leg without belonging to it, a chest set into the body, a
+    # belly set into the chest, and the skins of a fin that lie over each other.
+    built = {"body/right_arm": ((-7.2, 19, -7), (-8.2, 9, -8, -6.2, 20, -6)), "body/right_arm/hand": ((-7.2, 9, -7), (-8.2, 3, -8, -6.2, 9.5, -6)),
+             "body/chest": ((0, 16, -4), (-5.5, 11.5, -10.5, 5.5, 21, 0)), "body/chest/crest": ((0, 20, -6), (-2, 19, -9, 2, 23, -3)),
+             "body/left_fin": ((5, 20, 6), (4.5, 19.5, 5.5, 9, 20.5, 6.5)),
+             "body/left_fin/skin1": ((8, 20, 6), (8, 20, 5, 20, 20.1, 16)), "body/left_fin/skin2": ((8, 20, 6), (8, 20.15, 6, 20, 20.25, 17))}
+    real = lambda name, *want: lambda pose: case(name, *want)(lambda r: dict(extra=built, pose=pose))
+    real("built beast still")(lambda f: {})
+    real("built beast swings its arm")(lambda f: {"body/right_arm": {"r": (60 * sin(f / 6), 0, 0)}, "body/right_arm/hand": {"r": (20 * smooth(f, 3, 9), 0, 0)}})
+    real("built beast breathes")(lambda f: {"body/chest": {"r": (4 * sin(f / 6), 0, 0)}, "body/chest/crest": {"r": (10 * sin(f / 5), 0, 0)}})
+    real("built beast fans its fin")(lambda f: {"body/left_fin/skin1": {"r": (0, 0, -6 + 6 * sin(f / 6))}, "body/left_fin/skin2": {"r": (0, 14 * sin(f / 7), 0)}})
+    real("built beast hand into its leg", "clip")(lambda f: {"body/right_arm": {"r": (0, 0, 25 * smooth(f, 5, 15))}})
+    real("built beast loses its hand", "apart")(lambda f: {"body/right_arm/hand": {"t": (-5 * smooth(f, 5, 12), 0, 0)}})
+    real("built beast fin into its flank", "clip")(lambda f: {"body/left_fin/skin1": {"r": (0, 0, -165 * smooth(f, 5, 20))}})
+    real("built beast arm through its chest", "clip")(lambda f: {"body/right_arm": {"r": (0, -60 * smooth(f, 5, 15), 75 * smooth(f, 5, 15))}})
+    # Both parts are in the hand's reach at rest: a tassel on the jaw may not pass for a piece of the hand's own build.
+    near = {"body/right_arm": ((-3.5, 19, -16), (-4.5, 12, -17, -2.9, 20, -15)), "body/right_arm/fist": ((-3.7, 12, -18), (-4.7, 9, -20, -2.7, 12, -16)),
+            "body/neck/head/jaw/tendril": ((-1.9, 14.5, -18), (-2.4, 9.5, -18.5, -1.4, 14.5, -17.5))}
+    case("tendril beast still")(lambda r: dict(extra=near))
+    case("tendril beast fist through its tendril", "clip")(lambda r: dict(extra=near, pose=lambda f: {"body/right_arm/fist": {"t": (1.5 * smooth(f, 5, 15), 0, 0)}}))
     case("beast loses a wing tip", "apart")(lambda r: dict(pose=lambda f: {"body/left_wing/tip": {"t": (4 * smooth(f, 5, 15), 0, 0)}}))
     return T
 
@@ -386,6 +406,8 @@ def film(name, rng, k=0, limits="fine"):
         how = {"model_space": rng.random() < .5, "scale": rng.uniform(.5, 3) if limits == "checker" else 1.0, **how}
         if "ground" in how:
             how["scale"] = 1.0
+        if how.get("beast"):
+            how = {"wing_layer": rng.choice(("wing", "body")), **how}  # GeckoLib's own wings are part of the body
         root = how.get("root", lambda f: (0, 0, 0))
         how["root"] = lambda f: tuple(v * how["scale"] for v in root(f))
     return Film(name=f"{name} {k}", place=[rng.uniform(-3000, 3000), rng.randint(-60, 200), rng.uniform(-3000, 3000)] if k else (0, 0, 0),

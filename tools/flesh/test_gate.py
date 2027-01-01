@@ -105,11 +105,43 @@ class Gate(unittest.TestCase):
         plan = {"cases": [{"id": CASE, "base": CASE}]}
         sides = lambda a, b: (self.films("old", tsv=[(CASE, a)]), self.films("new", tsv=[(CASE, b)]))
         code, text = self.run_gate(*sides("no clip", "no clip"), plan)
-        self.assertEqual((code, "the rig says: no clip" in text), (1, True), text)
-        code, text = self.run_gate(*sides("no clip", "no clip"), plan, "--allow-unplayable")
-        self.assertEqual((code, "NOT CHECKED" in text), (0, True), text)
+        self.assertEqual((code, "NOT ENOUGH WAS CHECKED" in text, "NOT CHECKED" in text), (3, True, True), text)
         for a, b in (("no clip", "something else"), ("failed: x", "failed: x")):  # not the same, or a crash
-            self.assertEqual(self.run_gate(*sides(a, b), plan, "--allow-unplayable")[0], 1)
+            self.assertEqual(self.run_gate(*sides(a, b), plan)[0], 1)
+
+    def test_how_much_was_checked(self):
+        names = [CASE + str(i) for i in range(8)]
+        def go(unplayed, new=(), unchecked=()):
+            sides = [self.films(c, *(Film(name=n) for n in names if n not in unplayed), tsv=[(n, "no clip") for n in unplayed]) for c in ("old", "new")]
+            return self.run_gate(*sides, {"cases": [{"id": n, "base": n, "how": "new" if n in new else "changed"} for n in names], "unchecked": list(unchecked)})
+        code, text = go(names[:2])  # a quarter is still enough
+        self.assertEqual((code, text.splitlines()[0]), (0, "PASSED, but 2 of 8 cases were not checked."), text)
+        code, text = go(names[:3])
+        self.assertEqual((code, text.splitlines()[0]), (3, "NOT ENOUGH WAS CHECKED, so this is no pass: 3 of 8 cases were not checked, more than a quarter."), text)
+        code, text = go(names[:1], new=names[:1])
+        self.assertEqual((code, "nothing that is new in this change was checked" in text.splitlines()[0]), (3, True), text)
+        self.assertEqual(go(names[:1], new=names[:2])[0], 0)
+        pose = {"thing": "move pose.x", "how": "new", "why": "no way"}
+        self.assertEqual(go((), unchecked=[pose])[0], 3)
+        code, text = go((), unchecked=[{**pose, "how": "changed"}])
+        self.assertEqual((code, "1 touched thing can't be filmed at all" in text.splitlines()[0]), (0, True), text)
+        empty = self.films("new")
+        self.assertEqual(self.run_gate(empty, empty, {"cases": [], "unchecked": [{**pose, "how": "changed"}]})[0], 3)
+        self.assertEqual(self.run_gate(empty, empty, {"cases": [], "unchecked": []})[0], 0)
+
+    def test_geckolib_is_only_listed(self):
+        def film(pose):
+            f = Film(name=CASE, pose=pose)
+            lines = list(f.lines())
+            for line in lines[1:]:
+                for c in line["cubes"]:
+                    c["p"] = c["p"].replace("root/", "geo/")
+            f.lines = lambda: iter(lines)
+            return f
+        d = self.films("old", film(lambda f: {})), self.films("new", film(into(3)))
+        code, text = self.run_gate(*d)
+        self.assertEqual((code, "LOOK AT THIS" in text, "the right arm goes" in text), (0, True, True), text)
+        self.assertEqual(self.run_gate(*d, None, "--stop-geckolib")[0], 1)
 
     def test_films_that_prove_nothing(self):
         plan = {"cases": [{"id": CASE, "base": CASE}]}

@@ -144,6 +144,7 @@ DRAWN = (
 SKIN = re.compile(r"hat|jacket|sleeve|pants|overlay|cloak|glow|emissive|eyes", re.I)
 ARM = re.compile(r"arm|hand|fist|palm|wrist|claw|paw|finger|sleeve", re.I)
 FOOT = re.compile(r"leg|foot|feet|hoof|paw|toe|talon|shin|ankle|boot|pants", re.I)
+LIMB = re.compile(r"arm|hand|fist|tendril|strand|frag|leg|foot|feet|thigh|knee|ankle|toe|thumb|finger|claw|wing|bone|flap|tail|horn|ear|feather|whisker|sword|spine", re.I)
 NOT_FOOT = re.compile(r"body|torso|tail|robe|cape|head|arm|wing|skirt|root$", re.I)
 UPRIGHT = ("standing", "staggering")
 FELL = ("limp", "down", "dead")
@@ -151,6 +152,9 @@ SHOVE = re.compile(r"shove|push|stagger", re.I)
 UNITS = {"jump_turn": "deg", "shove": "falls", "undrawn": "frames"}
 # The film rig writes a limb drawn bent as its upper box and, below the knee or elbow, a box named path + this.
 BENT = "/shin"
+# Kept in the reports but not counted as visible: overlap inside other parts, a limb inside its robe, and parts a model is
+# built of (a skull in its crest, a wing's skins one over the other), which share their place at rest and in motion.
+UNSEEN = ("clip_hidden", "enclosed", "built")
 
 
 class BadDump(Exception):
@@ -361,6 +365,12 @@ def _kin(a, b):
     return a.startswith(b + "/") or b.startswith(a + "/")
 
 
+def _side(path):
+    """left, right or neither, by the outermost bone that says so."""
+    m = re.search("left|right", path, re.I) or re.search(r"(?:_|^|/)([lr])(?=_|/|$)", path)
+    return m[0].strip("_/").lower()[0] if m else ""
+
+
 def _mirrored(a, b):
     swap = lambda s: re.sub(r"left|right", lambda m: "right" if m[0] == "left" else "left", s.lower())
     a, b = a.removesuffix(BENT), b.removesuffix(BENT)
@@ -490,7 +500,9 @@ class Rules:
         self.i, self.j = i[keep], j[keep]
         self.cuts = {}
         self._hands()
+        self._tree()
         self._joints()
+        self._built()
         self._covers()
         self._rest()
 
@@ -530,6 +542,91 @@ class Rules:
                         done[x] = True
                         break
         self.i, self.j = self.i[~done], self.j[~done]
+
+    def _tree(self):
+        """Nested models (GeckoLib, Blockbench) say in the path what hangs from what: {bone number: paths of its nearest drawn
+        ancestor}. A flat model (vanilla's) has none, and its joints are worked out from where its parts touch."""
+        c = self.case
+        drawn = {c.path_of[b] for b in set(c.own[c.layer != "held"].tolist())}
+        self.up = {}
+        for b, path in enumerate(c.path_of):
+            while "/" in path:
+                path = path.rpartition("/")[0]
+                if path in drawn:
+                    self.up[b] = path
+                    break
+
+    def _hangs(self, x, y):
+        """Is bone y the one that bone x hangs from, by the model's own tree?"""
+        return self.up.get(x) is not None and self.up[x] == self.case.path_of[y]
+
+    def _under(self, x, y):
+        """Does bone x hang from bone y, straight or by way of others?"""
+        return x in self.up and self.case.path_of[x].startswith(self.case.path_of[y] + "/")
+
+    def _built(self):
+        """Takes out the pairs of boxes a nested model is built of, which share their place on purpose: a part and the one it
+        hangs from, straight or by way of others, with half of the smaller one inside the other at rest, and the sheets of one
+        wing with each other and with its bones. They are listed as "built", so that someone can still look."""
+        c = self.case
+        out = np.zeros(len(self.i), bool)
+        self.built = []
+        flat = lambda M, B, q: ((B[q, 1] - B[q, 0]) * np.linalg.norm(M[q, :, :3], axis=0) * PX).min() < 0.6
+        body = c.layer == "body"
+        pairs = np.flatnonzero(body[self.i] & body[self.j])
+        for M, B, name, src in self.views:
+            idx = pairs[~out[pairs] & np.isfinite(M[self.i[pairs], 0, 0]) & np.isfinite(M[self.j[pairs], 0, 0])]
+            if not len(idx):
+                continue
+            ce, e = boxes(M, B)
+            d = np.full(len(idx), -np.inf)
+            for s in range(0, len(idx), 40000):
+                w = idx[s:s + 40000]
+                d[s:s + 40000] = sat(ce[self.i[w]], e[self.i[w]], ce[self.j[w]], e[self.j[w]])
+            for x, deep in zip(idx, d):
+                a, b = self.i[x], self.j[x]
+                x0, y0 = c.own[a], c.own[b]
+                wing = re.match(r"(.*?wing[^/]*)/", c.path_of[x0] + "/", re.I)
+                wing = bool(wing and (c.path_of[y0] + "/").startswith(wing[1] + "/"))
+                thin = int(flat(M, B, a)) + int(flat(M, B, b))
+                if (deep > -1 and thin == 2 and x0 in self.up and y0 in self.up or wing and thin) and not _mirrored(c.path_of[x0], c.path_of[y0]) \
+                        and _side(c.path_of[x0]) == _side(c.path_of[y0]):
+                    out[x] = True
+                elif deep > 0.02 and (self._under(x0, y0) or self._under(y0, x0) or self._trunk(x0) and self._trunk(y0)):
+                    p = overlap(M[a:a + 1], B[a:a + 1], M[b:b + 1], B[b:b + 1])
+                    share = [np.prod((hi - lo)[0] / np.maximum(B[q, 1] - B[q, 0], 1e-9)) for q in (a, b) for lo, hi in [_bounds(to_local(M[q:q + 1], p))]]
+                    out[x] = np.nanmax(share) >= 0.5
+                    if not out[x] and self._trunk(x0) and self._trunk(y0) and not (self._hangs(x0, y0) or self._hangs(y0, x0)):
+                        self._seat_trunk(a, b, M, B, p)
+                if out[x] and deep > T["clip_px"]:
+                    self.built.append((a, b, deep, (ce[a] + ce[b]) / 2 * src.scale + src.origin, name))
+        self.i, self.j = self.i[~out], self.j[~out]
+
+    def _trunk(self, x):
+        """A piece of a nested model's trunk: chest, belly, neck, head or jaw, but no limb, wing or tail, nor anything on one."""
+        path = self.case.path_of[x]
+        return path.count("/") >= 2 and not LIMB.search(path)
+
+    def _seat_trunk(self, a, b, M, B, p):
+        """Two pieces of a trunk set end to end into each other (chest and belly, neck and jaw) bend there like a joint."""
+        c = self.case
+        if (a, b) in self.cuts or (b, a) in self.cuts:
+            return
+        for q, o in sorted(((a, b), (b, a)), key=lambda k: np.prod((B[k[0], 1] - B[k[0], 0]) * np.linalg.norm(M[k[0], :, :3], axis=0))):
+            lo, hi = (x[0] for x in _bounds(to_local(M[q:q + 1], p)))
+            s = np.linalg.norm(M[q, :, :3], axis=0) * PX
+            size, got = (B[q, 1] - B[q, 0]) * s, (hi - lo) * s
+            ax = int(np.argmin(got / size))
+            if (np.delete(got / size, ax) < 0.6).any():
+                continue
+            sign = 1 if (lo[ax] + hi[ax]) / 2 < B[q].mean(0)[ax] else -1
+            pivot = (lo + hi) / 2
+            world = M[q, :, :3] @ pivot + M[q, :, 3]
+            there = np.linalg.solve(M[o, :, :3], world - M[o, :, 3])
+            bend = (T["joint_ball"] - 1) * np.delete(size, ax).max() / 2 / s[ax]
+            self.cuts[q, o] = (ax, 1, hi[ax] + bend) if sign > 0 else (ax, -1, lo[ax] - bend)
+            self.socket[q, o] = (q, pivot, o, there, max(np.delete(size, ax).min() / 2, T["place_px"]))
+            return
 
     def _joints(self):
         """Finds the limb and pivot of each pair of bones that meet, and cuts the joint ball off the limb."""
@@ -577,10 +674,14 @@ class Rules:
         by_touch = sorted(todo, key=weight)
         order_of = [(g, k, todo[k]) for own in (True, False) for g, ks in ((0, todo), (1, by_touch)) for k in ks if (k in bare) == own]
         settled, joined = set(), set()
+        near_kin = {a[0] for k in todo for a, b in (k, k[::-1]) if self._hangs(a[0], b[0])}
         for guess, (x, y), near in order_of:
             if "held" in (x[1], y[1]) or x not in big or y not in big:
                 continue
             px, py = c.path_of[x[0]], c.path_of[y[0]]
+            # A part whose own parent is right there hangs from that, not from whatever else it touches at rest.
+            if any(k[0] in near_kin and not self._hangs(k[0], o[0]) for k, o in ((x, y), (y, x))) and not (self._hangs(x[0], y[0]) or self._hangs(y[0], x[0])):
+                continue
             if _mirrored(px, py) or (x, y) in self.joints or (y, x) in self.joints:
                 continue
             if (x, y) not in bare and (x[0], "body") in big and (y[0], "body") in big and frozenset((x[0], y[0])) not in joined:
@@ -626,6 +727,7 @@ class Rules:
         world = M[a, :, :3] @ pivot + M[a, :, 3]
         hb = (B[b, 1] - B[b, 0]) / 2 * np.linalg.norm(M[b, :, :3], axis=0) * PX
         ho = hb.min()
+        sure = self._hangs(child[0], other[0]) and min(np.sort(half)[0], ho) >= 0.6  # of two solid parts, by the model's own tree
         reach = 1.5 * thin if kin else T["joint_reach"] * min(thin, np.sort(hb)[1 if ho < 0.6 else 0])
         others = np.flatnonzero((c.own == other[0]) & (c.layer == other[1]) & np.isfinite(M[:, 0, 0]))
         if max(min(point_gap(world, M[q], B[q]) for q in others), point_gap(world, M[a], B[a])) > reach + 1e-6:
@@ -642,20 +744,45 @@ class Rules:
             s = np.linalg.norm(M[q, :, :3], axis=0)
             mid, hf = B[q].mean(0), (B[q, 1] - B[q, 0]) / 2
             off = (mid - p) / hf
-            ax = int(np.argmax(np.abs(off)))
+            # The way the limb goes from its joint. A hinge at the edge of a long bone is off to a thin side too.
+            end = np.abs(off).clip(0, 1)
+            ax = int(np.argmax(np.where(end >= 0.8 * end.max(), hf * s, 0) if sure else np.abs(off)))
             if abs(off[ax]) < 0.4:
                 continue
-            r = (T["joint_ball"] * min(np.delete(hf * s * PX, ax).min(), ho) + buried) / PX / s[ax]
-            cut = (ax, 1, p[ax] + r) if off[ax] > 0 else (ax, -1, p[ax] - r)
-            self.ball.setdefault(q, cut)
+            across = np.delete(hf * s * PX, ax)
+            # A limb broader than it is thick turns its broad side in when it bends the other way. Known for sure to hang
+            # here, it gets room for that; a guessed joint does not.
+            upto = lambda bend: (lambda r: (ax, 1, p[ax] + r) if off[ax] > 0 else (ax, -1, p[ax] - r))((T["joint_ball"] * bend + buried) / PX / s[ax])
+            narrow = upto(min(across.min(), ho))
+            cut = upto(min(across.max(), np.sort(hb)[1])) if sure else narrow
+            self.ball.setdefault(q, narrow)  # the room is for the part it hangs from, not for whatever else is near
             self.socket.setdefault(q, None)
             socket = (a, pivot, b, there, T["joint_ball"] * min(thin, max(ho, T["place_px"])))
             for o in np.flatnonzero((c.own == other[0]) & (c.layer == other[1])):
-                self.cuts[q, o] = cut
+                self.cuts[q, o] = self._seated(q, o, v, cut) if kin else cut
                 self.socket[q, o] = socket
             self.socket[q] = self.socket[q] or socket
         self.joints[child, other] = (a, pivot, b, there, v, [(x, y) for x, y, _v, _d in near])
         return True
+
+    def _seated(self, q, o, v, cut):
+        """A limb set into the part it hangs from: all that is inside at rest is the joint. Only for a limb that goes in with
+        its whole end, not for one that merely lies along the other."""
+        M, B = self.views[v][:2]
+        if not np.isfinite(M[o, 0, 0]):
+            return cut
+        p = overlap(M[q:q + 1], B[q:q + 1], M[o:o + 1], B[o:o + 1])
+        lo, hi = (x[0] for x in _bounds(to_local(M[q:q + 1], p)))
+        if not np.isfinite(lo).all():
+            return cut
+        ax, sign, edge = cut
+        s = np.linalg.norm(M[q, :, :3], axis=0) * PX
+        size = np.delete((B[q, 1] - B[q, 0]) * s, ax)
+        across = np.delete((hi - lo) * s, ax)
+        if (across < 0.6 * size).any():
+            return cut
+        bend = (T["joint_ball"] - 1) * size.min() / 2 / s[ax]  # the corner that turns in when the joint bends
+        return (ax, 1, max(edge, hi[ax] + bend)) if sign > 0 else (ax, -1, min(edge, lo[ax] - bend))
 
     def _pivot(self, a, b, v, thin, guess):
         """The point that stays put in both parts, in a's own space: from how they turned, else a's own origin if that lies
@@ -1143,15 +1270,20 @@ def feet_of(case, view):
     """Bones that stand on the floor at rest, with the cubes that touch it."""
     M, B, _name, src = view
     low = corners(M, B)[..., 1].min(1)
-    body = (case.layer == "body") & np.isfinite(low) & ~case.skin
-    if not body.any():
-        return {}
-    size = max((np.nanmax(corners(M, B)[body][..., 1]) - low[body].min()) * PX, 1)
-    near = body & ((low - low[body].min()) * PX <= 2 * max(1, size / 32))
-    for want in (lambda n: FOOT.search(n) and not re.search("fore?arm", n), lambda n: not NOT_FOOT.search(n)):
+    drawn = np.isfinite(low) & ~case.skin
+    body = (case.layer == "body") & drawn
+    dressed = np.isin(case.layer, ("body", "armour", "other")) & drawn  # a suit can take the place of the legs
+    leg = lambda path: FOOT.search(path.rsplit("/", 1)[-1]) and not re.search("fore?arm", path.rsplit("/", 1)[-1])
+    # Without a leg by name: whatever reaches the floor, but nothing that is part of a head, an arm, a wing or a tail.
+    other = lambda path: not NOT_FOOT.search(path.rsplit("/", 1)[-1]) and not re.search("head|arm|wing|tail|tendril|strand", path, re.I)
+    for group, want in ((body, leg), (dressed, leg), (body, other)):
+        if not group.any():
+            continue
+        size = max((np.nanmax(corners(M, B)[group][..., 1]) - low[group].min()) * PX, 1)
+        near = group & ((low - low[group].min()) * PX <= 2 * max(1, size / 32))
         feet = defaultdict(list)
         for q in np.flatnonzero(near):
-            if want(case.keys[q][1].rsplit("/", 1)[-1]):
+            if want(case.keys[q][1]):
                 feet[case.keys[q][1]].append(q)
         if feet:
             for c, whole in case.limb.items():  # bent, the foot is on the lower half
@@ -1566,6 +1698,10 @@ def measure_case(case, rest=None):
         k = ("clip_hidden" if hid else "clip", g, x, y)
         if d > by.get(k, {"worst": 0})["worst"]:
             by[k] = {"kind": k[0], "group": g, "a": x, "b": y, "worst": round(float(d), 2), "at": [round(float(v), 3) for v in at], "from": src}
+    for a, b, d, at, src in rules.built:
+        g, x, y = _names(case, a, b)
+        if d > by.get(("built", g, x, y), {"worst": 0})["worst"]:
+            by["built", g, x, y] = {"kind": "built", "group": g, "a": x, "b": y, "worst": round(float(d), 2), "at": [round(float(v), 3) for v in at], "from": src}
     for q, c, at, src in rules.enclosed:
         g, x, y = _names(case, q, c)
         by.setdefault(("enclosed", g, x, y), {"kind": "enclosed", "group": g, "a": x, "b": y, "worst": 0.0, "at": [round(float(v), 3) for v in at], "from": src})
@@ -1662,7 +1798,7 @@ def frames_by_kind(cases):
         at = defaultdict(set)
         for r in c["faults"]:
             at[r["kind"]].update(r.get("at_frames", ()))
-            if r["kind"] not in ("clip_hidden", "enclosed"):
+            if r["kind"] not in UNSEEN:
                 at["any visible"].update(r.get("at_frames", ()))
         if at:
             each[c["case"]] = {k: len(v) for k, v in sorted(at.items())}
@@ -1719,7 +1855,7 @@ def summarise(cases):
         out["shoves"][s["result"]] = out["shoves"].get(s["result"], 0) + (s["result"] != "stood")
     out["by_kind"] = {who: frames_by_kind([c for c in cases if is_shover(c) == (who == "shover")]) for who in ("body", "shover")}
     out["cases"] = len(cases)
-    visible = lambda rows: [r for r in rows if r["kind"] not in ("clip_hidden", "enclosed")]
+    visible = lambda rows: [r for r in rows if r["kind"] not in UNSEEN]
     out["clean_cases"] = sum(not visible(c["faults"]) for c in cases)
     # CHECKING.md: overlap at rest is not a free pass.
     out["clean_with_rest"] = sum(not visible(c["faults"]) and not visible(c["rest_faults"]) for c in cases)
@@ -1817,7 +1953,7 @@ def gate(base, now, only=None):
         for name in ("faults", "rest_faults"):
             known = {_key(r): r for r in was[name]} if was else {}
             for r in c[name]:
-                if r["kind"] in ("clip_hidden", "enclosed"):
+                if r["kind"] in UNSEEN:
                     continue
                 k = known.get(_key(r))
                 slack = T["gate_worse_deg"] if r["kind"] == "jump_turn" else T["gate_worse_px"]

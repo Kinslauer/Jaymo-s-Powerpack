@@ -6,7 +6,7 @@
 --plan is touched.py's plan: which cases were to be filmed. A folder is searched with everything below it, so the rig's
 artifacts can be put in one folder for each version. Give two or more folders after --base or --head when a version was
 filmed more than once: a fault then counts only if it is in every film of the new version, and worse than in every film
-of the old. Exit code: 0 passed, 1 stopped, 2 could not judge (wrong use, or films that are not what they should be).
+of the old. Exit code: 0 passed, 1 stopped, 2 could not run, 3 not enough was checked (which is no pass either).
 
 What stops a change:
   - a fault the old version has not, over its limit by more than the margin; or an old one worse by more than the margin.
@@ -15,7 +15,10 @@ What stops a change:
   - any fault over its limit, without a margin, of a thing that has no older film to be held against. Only boxes of the
     same model (or the same look) that stand in each other at rest are listed instead: most models are built that way.
   - a part that is gone from the film, a body that hangs in the air, or a shove that now ends on the floor.
-  - a film that is missing, broken, without a floor, of the wrong version, or in which the move no longer moves.
+  - a film that is missing without a reason given, broken, without a floor, of the wrong version, or in which the move no longer moves.
+A case the rig has no way to play, for the same stated reason on both versions, is counted as not checked. With more than a
+quarter of the cases unchecked, or nothing checked of what is new in the change, the verdict is "not enough was checked".
+Faults of bodies drawn by GeckoLib are listed, not stopped, until measure.py is proven on them (--stop-geckolib stops them).
 Not stopped: faults as old as they were, and faults nobody can see. How long a fault lasts differs much between two films of
 the same code, so a longer one is only listed, unless both versions were filmed twice: then over twice as long stops it.
 """
@@ -35,7 +38,8 @@ MARGIN = {"clip": (("clip_px",), 0.5), "armour_poke": (("clip_px",), 0.5), "grou
 REST_MARGIN = 1.0  # without a rest film the calmest frame is taken, and that is not always the same one
 ALWAYS = ("hang", "undrawn")  # new, they stop a change however small
 LONGER, LONGER_BY = 2.0, 10  # times as many frames, and at least this many more
-UNSEEN = ("clip_hidden", "enclosed")
+UNCHECKED_MOST = 0.25  # of the cases, for a verdict at all
+UNSEEN = ms.UNSEEN
 
 
 def part(name):
@@ -146,6 +150,7 @@ def _one(job):
         case = ms.Case(path)
         r = ms.measure_case(case, ms.Case(rest) if rest and rest != path else case if rest else None)
         r["floor"] = len(case.ground) > 0
+        r["geckolib"] = any(k[0] == "body" and k[1].startswith("geo/") for k in case.keys)
         return r, None
     except ms.BadDump as e:
         return None, str(e)
@@ -190,7 +195,7 @@ def read_films(folder, wanted, limits, jobs):
     return {"cases": cases, "told": told, "errors": errors, "commits": {r["commit"] for r in cases.values() if r.get("commit")}, "folder": str(folder)}
 
 
-def gate(plan, base, head, limits, allow_unplayable=False):
+def gate(plan, base, head, limits, stop_geckolib=False):
     """plan: touched.py's, or None to take every case of the new films. base, head: lists of read_films()."""
     if plan is None:
         ids = sorted(set().union(*(r["cases"] for r in head), *(r["cases"] for r in base)))
@@ -218,10 +223,9 @@ def gate(plan, base, head, limits, allow_unplayable=False):
         gone_old = [r for r in base if was not in r["cases"]] if was else []
         if gone_new or gone_old:
             a, b = why(gone_new, i), why(gone_old, was)
-            if a and not a.startswith("failed") and (was is None or a == b):
+            if a and not a.startswith("failed") and (was is None or a == b) and len(gone_new) == len(head) and (was is None or len(gone_old) == len(base)):
                 unplayable.append(f"{i}: {a}")
-                if allow_unplayable:
-                    continue
+                continue
             for side, gone, said, n in (("new", gone_new, a, i), ("old", gone_old, b, was)):
                 if gone and not any(n == e for r in gone for e, _ in r["errors"]):
                     holes.append(f"{n}: no film of the {side} version" + (f", the rig says: {said}" if said else ", and the rig does not say why"))
@@ -243,6 +247,8 @@ def gate(plan, base, head, limits, allow_unplayable=False):
             if any(not x.get("floor", True) for x in new + old):
                 holes.append(f"{i}{who}: no floor in the film, so nothing about its feet was measured")
             s, l = judge(i + who, old, new, limits, alone=not was, stand_in=bool(was) and was != i)
+            if not stop_geckolib and any(x.get("geckolib") for x in new):
+                s, l = [], [{**b, "geckolib": True} for b in s] + l
             stops += s
             looks += l
             if old and max(x["frames"] for x in new) < min(x["frames"] for x in old) / 2:
@@ -253,8 +259,18 @@ def gate(plan, base, head, limits, allow_unplayable=False):
         passed += len(stops) + len(holes) == before
     if not todo and plan is None:
         holes.append("there are no films")
-    return {"v": 1, "cases": len(todo), "passed": passed, "stops": stops, "holes": holes, "looks": looks, "unplayable": unplayable,
-            "unchecked": (plan or {}).get("unchecked", []), "thresholds": limits}
+    never = (plan or {}).get("unchecked", [])
+    skipped = {u.split(": ", 1)[0] for u in unplayable}
+    fresh = [c["id"] for c in todo if c.get("how") == "new"]
+    thin = []
+    if len(unplayable) > UNCHECKED_MOST * len(todo):
+        thin.append(f"{len(unplayable)} of {len(todo)} cases were not checked, more than a quarter")
+    if (fresh or any(u.get("how") == "new" for u in never)) and not set(fresh) - skipped:
+        thin.append("nothing that is new in this change was checked")
+    elif never and not todo:
+        thin.append("nothing this change touches can be filmed")
+    return {"v": 1, "verdict": "stopped" if stops or holes else "not enough was checked" if thin else "passed", "thin": thin, "cases": len(todo), "passed": passed, "stops": stops, "holes": holes, "looks": looks, "unplayable": unplayable,
+            "unchecked": never, "thresholds": limits}
 
 
 def _each(found, most, per_case=4):
@@ -272,24 +288,41 @@ def _each(found, most, per_case=4):
     return lines
 
 
+def first_line(g):
+    n, all_ = len(g["unplayable"]), g["cases"]
+    left = f"{n} of {all_} cases were not checked" if n else ""
+    touched = f"{len(g['unchecked'])} touched thing{'s' * (len(g['unchecked']) != 1)} can't be filmed at all" if g["unchecked"] else ""
+    if g["verdict"] == "stopped":
+        head = "STOPPED" + (f", and {left}" if left else "")
+    elif g["verdict"] == "passed":
+        head = "PASSED" + (f", but {left}" if left else f": {g['passed']} of {all_} cases, none with a new or clearly worse fault" if all_ else
+                           ": the change touches no body that can be filmed, so nothing was compared")
+    else:
+        head = "NOT ENOUGH WAS CHECKED, so this is no pass: " + " and ".join(g["thin"])
+    return head + (f"; {touched}" if touched else "") + "."
+
+
 def report(g, most=60):
-    lines = []
+    lines = [first_line(g)]
     if g["stops"]:
         cases = {b["case"] for b in g["stops"]}
-        lines.append(f"STOPPED: {len(g['stops'])} faults, new or clearly worse, in {len(cases)} cases")
+        lines.append(f"{len(g['stops'])} faults, new or clearly worse, in {len(cases)} cases:")
         lines += _each(g["stops"], most)
     if g["holes"]:
-        lines.append(f"STOPPED: {len(g['holes'])} things that could not be judged. A missing film is not a pass.")
+        lines.append(f"{len(g['holes'])} things that could not be judged. A missing film is not a pass:")
         lines += ["  " + h for h in g["holes"][:most]]
         if len(g["holes"]) > most:
             lines.append(f"  and {len(g['holes']) - most} more, see the report")
-    if not lines:
-        lines.append(f"PASSED: {g['passed']} of {g['cases']} cases, none with a new or clearly worse fault." if g["cases"] else "PASSED: the change touches no body that can be filmed, so nothing was compared.")
-    else:
+    if g["verdict"] != "passed" or g["unplayable"]:
         lines.append(f"{g['passed']} of {g['cases']} cases passed.")
-    if g["looks"]:
-        lines.append(f"\nWorth a look, not stopped ({len(g['looks'])}): just over a limit, longer than before, or how a new model is built")
-        lines += _each(g["looks"], 20)
+    gecko = [b for b in g["looks"] if b.get("geckolib")]
+    rest = [b for b in g["looks"] if not b.get("geckolib")]
+    if gecko:
+        lines.append(f"\nLOOK AT THIS, not stopped ({len(gecko)}): bodies drawn by GeckoLib, on which the measuring is not proven yet")
+        lines += _each(gecko, 30)
+    if rest:
+        lines.append(f"\nWorth a look, not stopped ({len(rest)}): just over a limit, longer than before, or how a new model is built")
+        lines += _each(rest, 20)
     for name, title in (("unplayable", "the rig has no way to play"), ("unchecked", "touched, and can't be filmed")):
         if g[name]:
             lines.append(f"\nNOT CHECKED, {title} ({len(g[name])})")
@@ -306,7 +339,7 @@ def main(argv=None):
     ap.add_argument("--head", nargs="+", required=True, metavar="FOLDER", help="films of the new version")
     ap.add_argument("--limits", choices=ms.LIMITS, default="checker")
     ap.add_argument("--jobs", type=int, default=2, help="films measured at once, about 200 MB each")
-    ap.add_argument("--allow-unplayable", action="store_true", help="only list cases the rig has no way to play on either version, instead of stopping")
+    ap.add_argument("--stop-geckolib", action="store_true", help="let faults of bodies drawn by GeckoLib stop a change too")
     ap.add_argument("--again", metavar="FILE", help="write the stopped cases' ids here, to film them a second time")
     ap.add_argument("--out", help="write the whole report here")
     a = ap.parse_args(argv)
@@ -325,13 +358,13 @@ def main(argv=None):
     except (ms.BadDump, OSError, ValueError, KeyError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
-    g = gate(plan, base, head, limits, a.allow_unplayable)
+    g = gate(plan, base, head, limits, a.stop_geckolib)
     print(report(g))
     if a.out:
         Path(a.out).write_text(json.dumps(g, indent=1), encoding="utf-8")
     if a.again:
         Path(a.again).write_text("".join(f"{i}\n" for i in sorted({b["case"].removesuffix(".shover") for b in g["stops"]})), encoding="utf-8")
-    return 1 if g["stops"] or g["holes"] else 0
+    return {"passed": 0, "stopped": 1}.get(g["verdict"], 3)
 
 
 if __name__ == "__main__":
