@@ -33219,3 +33219,7 @@ them but the server.
 - `GrownWings.held`, `client.wings` (`HeldWings`, `FeatherWings`, `PaneWings`, `WingMoves`, `GeoWings`, `PartWings`), `BackWings`,
   `HeritageWings`, `WonderLayer`, `HarpyModel`, `PegasusModel.fold`; shapes in `wings/<name>.json`, painted by
   `tools/gen_creature_wings.py`.
+
+## 0.28.49 (2027-01-01): Saint's Dragons credits: Powers' pale drake (#4641)
+
+- The credits for Leon Saint's files say Jaymo's Powers draws its pale drake with Raevyx too, paled as the game loads the skin.
