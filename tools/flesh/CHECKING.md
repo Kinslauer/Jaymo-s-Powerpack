@@ -112,12 +112,27 @@ Seal, over both lots and a new salt: `7741a2d76d635b2eb535665f7e0ea70f1e914cc401
   second lot, so whoever filmed the whole Vanilla+ list would have seen every held Vanilla+ case. The 173 held cases and their order are the same in both.
   The earlier file is kept, so both seals can be shown at the end.
 - The second lot has 16 for every 100 held, as in the second draw: 20 players and 7 other bodies.
-
 - The same method: 104 groups, every fifth from a random start, and 2 more so that every kind of body, look and move is there.
 - The Vanilla+ cases held are 136 players, 8 people, 15 beasts, 2 dragons and 9 others. 74 of them play a clip.
 - 59 of the held cases use moves that are in the source but not in the Kitchen that Vanilla+ last shipped. They stay in, because old and new are both built from source.
 
-### Clips nothing can play
+### Fourth draw, for things fought with that aren't weapons by kind
+Drawn 2027-01-01 from commit `dec9212e12` (SHA-256 `e3b0430f61450d19fe83eb0efcd91c5130604d89d97e425df085367c3242958e`).
+That census has 14,718 cases: the 14,303 earlier ones, all kept, and 415 new.
+
+| | Cases |
+|---|---|
+| New cases, all in the lot | 415 (372 with Powers, 43 of Vanilla+) |
+| **Held back** | **88** (77 with Powers, 11 of Vanilla+) |
+| Second lot: the same things in hands, looks or moves the census allows but doesn't list | 14 (12 with Powers, 2 of Vanilla+) |
+
+Seal, over both lots and a new salt: `5961df23743d2dfbe2f642b58b4f4013e5caec5fc5043ca03811433985a8724c`.
+
+- The same method: 37 groups, every fifth from a random start, and 5 more so that every kind of body and move and every way of fighting
+  (thrown, flung, thrust, struck) is there.
+- 80 of the 88 hold such a thing. 84 are of players, because the census gives these things almost only to players. The second lot has 4 other bodies.
+
+### Clips nothing can play, and entries that are no moves
 The census marks 836 player clips as ones no live code or data can play. The checker read how it decides this and agrees for the main pack:
 the code that named most of them went with the old fight (#4118). The 425 second copies are all copies of such clips, so they count too.
 Together they are in 2,984 cases.
@@ -125,8 +140,20 @@ Together they are in 2,984 cases.
 **The rule, set before any filming:**
 - A held case whose move is marked `unplayed`, or is a copy (`alias_of`) of one that is, is **skipped**, and the next in the sealed order is taken. Nobody
   can see it in play, so a fault there is not a fault in the game, and a clean result there would only flatter the score.
-- This skips 605 of the 2,194 held cases in the first draw and 101 of its 262 in the second lot. It skips none in the second draw.
-  **That leaves 2,094 held cases and 241 in the second lots.** The third draw has none to skip, which makes 2,267 held cases and 268 in the second lots.
+- This skips 605 of the 2,194 held cases in the first draw and 101 of its 262 in the second lot. It skips none in the later draws.
+- **29 entries turned out to be no moves at all** and are marked `not_a_move`: numbers of ticks, and labels that only say what kind of body is down or
+  how far it falls. The checker read the code and agrees. They are skipped the same way: 24 held cases and 6 in the second lots, all from the first three draws.
+- **What is left to film:**
+
+| Draw | Held | Left | Second lot | Left |
+|---|---|---|---|---|
+| First | 2,194 | 1,570 | 262 | 159 |
+| Second | 505 | 501 | 80 | 79 |
+| Third | 173 | 172 | 27 | 24 |
+| Fourth | 88 | 88 | 14 | 14 |
+| **Together** | **2,960** | **2,331** | **383** | **276** |
+
+  These replace the earlier totals of 2,267 and 268. The seals are untouched: skipping takes nothing out of the sealed files.
 - The mark is read again from the census at the frozen commit of each final round. If code can play a clip by then, its cases are back in, at
   their old place in the order.
 - A held case that turns out to be impossible in the game is skipped the same way, and counted.
@@ -135,10 +162,11 @@ Together they are in 2,984 cases.
 
 ### What is filmed at the end
 - At least **400 cases**, each draw in its sealed order, with at least 80 MCA people and MCA-look players, 40 other people, 60 beasts (30 of them from
-  other mods), 40 dragons, 40 with two looks at once and 60 from the second lots of the first two draws. One case can fill several shares. Without shares, over half would be players.
+  other mods), 40 dragons, 40 with two looks at once and 60 from the second lots of the first two draws,
+  and 25 from the fourth draw, 4 of them from its second lot. One case can fill several shares. Without shares, over half would be players.
   This replaces the 300 promised before the census grew.
-- **On top of those 400, at least 60 Vanilla+ cases** from the third draw, in its sealed order, run with Kitchen and without Powers and Kingdoms. At least 25 of
-  them play a clip, at least 10 are of bodies other than players, and **at least 15 come from the third draw's second lot**, the only part that stays unseen if the whole list is filmed. That makes at least 460 in all. They come on top so that the main pack loses none of its own.
+- **On top of those 400, at least 60 Vanilla+ cases** from the third and fourth draws, in their sealed order, run with Kitchen and without Powers and Kingdoms. At least 5 come
+  from the fourth draw, at least 25 play a clip, at least 10 are of bodies other than players, and **at least 15 come from the third draw's second lot**, the only part that stays unseen if the whole list is filmed. That makes at least 460 in all. They come on top so that the main pack loses none of its own.
   Vanilla+ is scored apart and has to pass by itself, so neither can hide the other. 60 cases with no fault mean that fewer than about 1 in 20 are faulty (95% sure).
 - 400 cases with no fault mean that fewer than about 1 in 130 cases, in that mix, are faulty (95% sure). The report says how many were
   filmed and how many were not.
