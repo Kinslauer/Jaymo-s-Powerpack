@@ -106,8 +106,11 @@ class Cast:
         crew.op(f"execute in minecraft:overworld run tp {self.me} {x} {y + 1} {z} 0 0")
         self.calm()
         if time_of_day == "noon":      # (a new floor is black until the light is worked out)
-            if not self.until(lambda: self.state().get("light", 0) >= 14, 30):
-                self.note("the floor is still dark after half a minute")
+            bright = lambda: self.state().get("light", 0) >= 14
+            if not self.until(bright, 15):
+                crew.op("weather clear 999999"); crew.op("time set noon")
+                if not self.until(bright, 15):
+                    self.note(f"the floor is still dark after half a minute: light {self.state().get('light')}, {crew.op('time query daytime')}")
         time.rate(Clock.PACE)
 
     def made(self, x, y, z, reach):
@@ -142,13 +145,21 @@ class Cast:
         # (a blade stuck in his head makes every fifth blow miss; a bite, a price on his head or a mark brings guests)
         self.op("crewforget jaymospowers:lodged jaymospowers:lodged_spots jaymospowers:blood_coat jaymospowers:stink")
         self.op("crewforget jaymoskingdoms:vampire_bitten jaymoskingdoms:illager_wanted jaymoskingdoms:marked jaymoskingdoms:exposure")
-        self.op("nanites reset @s"); self.op("kingdom spirit release")
+        # (the spirit has to be asked twice to go, and then leaves him ill; arrows stand in him until pulled out)
+        self.op("crewforget jaymoskingdoms:spirit jaymoskingdoms:spirit_stance jaymoskingdoms:vampire jaymoskitchen:stuck_arrows jaymoskitchen:stuck_arrow_items")
+        self.op("nanites reset @s"); self.op("kingdom heritage set @s earthling")      # (a wood elf's blood takes some holds of the left button)
+        self.op("title @s clear")
         self.op("kill @e[type=!minecraft:player,distance=..70]")      # (a tame beast would follow him into the next film)
         self.hearts()
         self.upright()
         self.step()
-        if self.peek("com.jaymospowers.client.fight.FightModeClient", "engaged") == "true":
-            self.key("key.keyboard.tab")
+        fighting = lambda: self.peek("com.jaymospowers.client.fight.FightModeClient", "engaged") == "true"
+        for _ in range(4):
+            if not fighting():
+                break
+            self.key("key.keyboard.tab"); real.sleep(.7)
+        if fighting():
+            self.note("his fists would not go down")
         self.view("first")
 
     def most(self):
