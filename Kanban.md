@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-31 23:15). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-31 23:16). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -25,9 +25,9 @@ kanban-plugin: board
 - [ ] [[Inbox/sky-watchers-7-nobody-believes-them|sky-watchers-7-nobody-believes-them]] · for any · open
 - [ ] [[Inbox/sky-watchers-8-somebodys-looking-back|sky-watchers-8-somebodys-looking-back]] · for any · open
 - [ ] [[Inbox/uncharted-space-build|uncharted-space-build]] · for any · open
-- [ ] [[Inbox/gemini-five-mods-build|gemini-five-mods-build]] · for any · open
 - [ ] [[Inbox/black-reef-rerecord|black-reef-rerecord]] · for any · open
 - [ ] [[Inbox/reef-king-finish|reef-king-finish]] · for any · open
+- [ ] [[Inbox/gemini-five-mods-build|gemini-five-mods-build]] · for any · open
 
 
 ## Being built
