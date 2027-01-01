@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>The night crew</title>
+<meta name="claude:search" content="A film room for a Minecraft modpack. AI players play changes nobody had tried, film each one and give a verdict: works, broken, looks wrong or not reached. You watch the clips, agree or disagree, and answer a few open questions. Dark plum page with bone-coloured lettering. Also: playtest report, QA video wall, bug review.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#1d1220;--deep:#150c18;--lift:#2c1d30;--ink:#f1e8d9;--dim:#bda9b4;--red:#ff6b5e;--teal:#62d0c3;--line:#46324a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+h1,h2{font-family:"Grenze Gotisch",Georgia,serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(38px,6vw,52px)}h2{font-size:clamp(30px,4vw,40px);margin-bottom:18px}h3{font-size:19px;line-height:1.25;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}.dim{color:var(--dim)}
+#top{background:var(--deep)}#lead{font-size:20px;margin:10px 0 24px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:4px}.pair figure{margin:0;position:relative;background:#000}
+video,img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:#000}
+.pair figcaption{padding:8px 12px;font-weight:700}.pair figure:first-child figcaption{background:var(--red);color:#2a0805}.pair figure:last-child figcaption{background:var(--teal);color:#06302b}
+.tally{display:grid;grid-template-columns:repeat(4,1fr);gap:0 24px;margin-top:26px}.tally b{display:block;font:700 46px/1 "Grenze Gotisch",serif}
+.ask{background:var(--ink);color:#2a1a2c}.ask .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 32px;padding:20px 0;border-top:1px solid #cbbba9;align-items:center}
+.ask .row:first-of-type{border-top:0;padding-top:0}.ask p{margin:0}
+button{font:500 16px "Alegreya Sans",sans-serif;min-height:44px;padding:8px 16px;border:1px solid currentColor;border-radius:4px;background:none;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:currentColor}button[aria-pressed=true] span{color:var(--bg)}.ask button[aria-pressed=true] span{color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+#mended li{padding:14px 0;border-top:1px solid var(--line)}#mended ul{list-style:none;margin:0;padding:0;columns:2 420px;column-gap:48px}#mended li{break-inside:avoid}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}input{font:16px "Alegreya Sans",sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:4px;background:var(--deep);color:var(--ink);flex:1 1 220px}
+#films{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr));gap:36px 24px}
+article .said{display:inline-block;font-weight:700;padding:2px 10px;border-radius:3px;margin:12px 0 8px;background:var(--lift)}
+.works{color:var(--teal)}.broken{color:var(--red)}.looks{color:#ffc4a3}
+.strip{display:flex;gap:6px;overflow-x:auto;padding-top:6px}.strip button{flex:none;min-width:44px;padding:4px 10px}.sees{font-size:15px;min-height:3em;margin:8px 0 0}
+@media(max-width:620px){.pair{grid-template-columns:1fr}.tally{grid-template-columns:1fr 1fr;gap:18px}.ask .row{grid-template-columns:1fr}}
+</style></head><body>
+<section class="band" id="top"><div class="in"><h1>The night crew</h1><p id="lead"></p><div class="pair" id="pair"></div><div class="tally" id="tally"></div></div></section>
+<section class="band ask"><div class="in"><h2>Your call</h2><div id="asks"></div><p class="dim" id="saved" role="status" style="color:#6b5468;margin-top:14px"></p></div></section>
+<section class="band" id="mended"><div class="in"><h2>Found and mended</h2><ul></ul></div></section>
+<section class="band" style="background:var(--deep)"><div class="in"><h2>Every film</h2><p class="dim" id="how"></p><div class="tools" id="tools"><input id="find" type="search" placeholder="Search films" aria-label="Search films"></div><div id="films"></div></div></section>
+<script>
+{
+const D=/*DATA*/null, $=i=>document.getElementById(i), SAID={works:"Works",broken:"Broken",looks:"Looks wrong",missed:"Not reached"};
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const film=(c,auto)=>{const s="films/"+c.f;if(c.still)return el("img",{src:s+".jpg",alt:c.sees,loading:"lazy"});
+  const v=el("video",{src:s+".mp4",poster:s+".jpg",muted:true,loop:true,playsInline:true,controls:!auto,preload:auto?"auto":"none"});v.setAttribute("aria-label",c.sees);
+  if(auto&&!matchMedia("(prefers-reduced-motion:reduce)").matches)v.autoplay=true;else v.controls=true;return v};
+$("lead").textContent=D.lead;$("how").textContent=D.how;
+for(const c of D.pair)$("pair").append(el("figure",{},film(c,true),el("figcaption",{textContent:c.sees})));
+for(const k of Object.keys(SAID))$("tally").append(el("div",{className:k},el("b",{textContent:D.scenes.filter(s=>s.verdict===k).length}),SAID[k]));
+for(const m of D.mended)$("mended").querySelector("ul").append(el("li",{},el("h3",{textContent:m.what}),el("p",{className:"dim",textContent:m.how})));
+let db=null;const pressed={};
+const save=async(path,data)=>{if(!db){$("saved").textContent="Open this page signed in to claude.ai to save your answer.";return false}
+  try{await db.doc(path).set({...data,at:new Date().toISOString()});$("saved").textContent="Saved. Claude reads it on the next run.";return true}catch(e){$("saved").textContent="That did not save. Try again.";return false}};
+const choice=(path,options)=>{const box=el("div",{className:"acts"});pressed[path]=v=>{for(const b of box.children)b.setAttribute("aria-pressed",b.value===v)};
+  for(const o of options){const b=el("button",{value:o},el("span",{textContent:o}));b.setAttribute("aria-pressed","false");b.onclick=async()=>{if(await save(path,{answer:o}))pressed[path](o)};box.append(b)}return box};
+for(const a of D.asks)$("asks").append(el("div",{className:"row"},el("div",{},el("h3",{textContent:a.ask}),el("p",{textContent:a.why})),choice("answers/"+a.id,a.options)));
+const cards=D.scenes.map(s=>{const stage=el("div"),sees=el("p",{className:"sees dim"}),strip=el("div",{className:"strip"});
+  const show=i=>{stage.replaceChildren(film(s.clips[i]));sees.textContent="You should see: "+s.clips[i].sees;[...strip.children].forEach((b,j)=>b.setAttribute("aria-pressed",i===j))};
+  if(s.clips.length>1)s.clips.forEach((c,i)=>{const b=el("button",{ariaLabel:"Film "+(i+1)},el("span",{textContent:i+1}));b.onclick=()=>show(i);strip.append(b)});
+  if(s.clips.length)show(Math.min(s.best||0,s.clips.length-1));
+  const e=el("article",{},stage,strip,el("span",{className:"said "+s.verdict,textContent:SAID[s.verdict]}),el("h3",{textContent:s.needs}),el("p",{className:"dim",textContent:s.why}),sees,choice("marks/"+s.name,["Agree","Disagree"]));
+  return{e,s,t:(s.name+" "+s.needs+" "+s.why+" "+s.area).toLowerCase()}});
+$("films").append(...cards.map(c=>c.e));
+let only="";const sift=()=>{const q=$("find").value.toLowerCase();for(const c of cards)c.e.hidden=!!(only&&c.s.verdict!==only||q&&!c.t.includes(q))};
+for(const [k,t] of [["","All"],...Object.entries(SAID)]){const b=el("button",{},el("span",{textContent:t}));b.setAttribute("aria-pressed",k===only);b.onclick=()=>{only=k;[...$("tools").querySelectorAll("button")].forEach(x=>x.setAttribute("aria-pressed",x===b));sift()};$("tools").append(b)}
+$("find").oninput=sift;
+(async()=>{db=await window.claude?.use?.("db")||null;if(!db)return;
+  for(const c of["answers","marks"])db.collection(c).onSnapshot(s=>{for(const d of s.docs)pressed[c+"/"+d.id]?.(d.data().answer)},()=>{})})();
+}
+</script></body></html>

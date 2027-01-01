@@ -5,7 +5,12 @@
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"; H="${CREW_HOME:-$HOME/night}"; cd "$H"; unset JAVA_TOOL_OPTIONS _JAVA_OPTIONS
 JAVA="$(cat java-path)"; read -r MC LOADER < versions; PORT="${CREW_PORT:-8791}"; NAME="${CREW_NAME:-Crew1}"
-stop() { for f in game.pid srv.pid; do [ -f $f ] && kill "$(cat $f)" 2>/dev/null; rm -f $f; done; }
+stop() {
+	for f in game.pid srv.pid; do [ -f $f ] && kill "$(cat $f)" 2>/dev/null; done
+	# (the server saves the world first)
+	[ -f srv.pid ] && for _ in $(seq 120); do kill -0 "$(cat srv.pid)" 2>/dev/null || break; sleep 1; done
+	rm -f game.pid srv.pid
+}
 case "${1:-start}" in
 stop) stop ;;
 start)

@@ -1,6 +1,7 @@
 """A newcomer's first minutes: signing in, the wait for the world's first kingdom, the life story, and the first step into
 the world. Every crew player goes through it, so it is timed each night. enter() leaves the player standing in the world."""
 import json
+import sys
 import time
 
 import crew
@@ -25,7 +26,7 @@ def enter(limit=1500, quick=True):
     while time.time() - start < limit:
         s = crew.call("screen", t=60)
         kind = (s.get("screen") or "none").split(".")[-1]
-        texts = [p["text"] for p in s.get("parts", []) if p.get("text")]
+        texts = [p["text"] for p in s.get("parts", []) if p.get("text") and not p.get("off")]
         if kind != last:
             seen.append(dict(at=round(time.time() - start), screen=kind, title=s.get("title")))
             print(seen[-1], texts[:8], flush=True); last = kind
@@ -34,7 +35,11 @@ def enter(limit=1500, quick=True):
         clear = clear + 1 if kind == "none" else 0
         if clear >= 5 and "pos" in crew.state():
             break
-        step(kind, s, texts)
+        if "Disconnected" in kind or kind in ("TitleScreen", "JoinMultiplayerScreen"):
+            # (the sign-in has a time limit, which a slow machine can miss)
+            crew.call("join"); time.sleep(15)
+        else:
+            step(kind, s, texts)
         time.sleep(2)
     json.dump(seen, open(crew.HERE + "/films/newcomer.json", "w"), indent=1)
     if clear < 5:
@@ -70,6 +75,18 @@ def step(kind, s, texts):
         else:
             w, h = s["size"]
             crew.call("mouse", x=w * .75, y=h * .45)
+    elif kind != "none" and has(texts, "Done", "Close", "Continue"):       # a page to read, such as "Who You Are"
+        crew.press(has(texts, "Done", "Close", "Continue"))
+    elif kind not in ("none", "ConnectScreen", "LevelLoadingScreen", "ReceivingLevelScreen", "GenericMessageScreen", "ProgressScreen"):
+        crew.call("close")
+
 
 if __name__ == "__main__":
-    enter(limit=3000, quick=False)     # as it is for the first player in a new world
+    if sys.argv[1:] == ["quick"]:      # the world the other machines copy: its land made, so that they are quiet
+        enter(limit=2400)
+        end = time.time() + 600
+        while time.time() < end and "task running" in crew.op("chunky progress").lower():
+            time.sleep(10)
+        crew.op("save-all flush")
+    else:                              # as it is for the first player in a new world
+        enter(limit=3000, quick=False)
