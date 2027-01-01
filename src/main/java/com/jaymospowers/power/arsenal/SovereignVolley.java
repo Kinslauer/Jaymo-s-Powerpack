@@ -38,6 +38,7 @@ public final class SovereignVolley {
 			return;
 		}
 		player.setAttached(ArsenalCannons.WING_READY, now + RECOVERY);
+		Riftstrider.spread(player, 26);
 		Vec3 eye = player.getEyePosition();
 		Vec3 aim = ArsenalCannons.aimPoint(player, 1);
 		LivingEntity target = ArsenalWing.looked(player, 40);
