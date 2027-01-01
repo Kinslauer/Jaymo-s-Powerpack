@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2027-01-01 09:55). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2027-01-01 17:16). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -18,12 +18,13 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-17 waiting for a bot, 0 being built, 1 in review: see [[Kanban]].
+17 waiting for a bot, 0 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4646 Sky-watchers 3 - the Patrol can be written to, and others can work the great gun (Powers, Kingdoms, 2027-01-01)
 - [ ] #4638 The great houses' swords, and the family blade wakes on Mohknee (Kingdoms, 2027-01-01)
 - [ ] #4637 heavy blows that had lost their warning show the red star again (Kingdoms, 2027-01-01)
 - [ ] #4636 four far-world rocks in fewer colours (Powers, 2027-01-01)
@@ -83,8 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4557 a falling world hangs back, then fills the sky (Powers, 2026-12-31)
 - [ ] #4556 UI overhaul step 4b: the Character page on one page (Powers, Kingdoms, 2026-12-31)
 - [ ] #4555 The Reef King's sky tells Kingdoms when it breaks, and where he is (Powers, Kingdoms, 2026-12-31)
-- [ ] #4554 pushing a falling world away is the easier way out, and breaking it late rains it on you (Powers, Kingdoms, 2026-12-31)
-- …and 1625 older ones.
+- …and 1626 older ones.
 
 ## Health
 
