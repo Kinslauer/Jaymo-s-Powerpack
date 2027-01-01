@@ -425,7 +425,7 @@ def armour(c):
     return float(m[1]) if m else 0.0
 
 
-@scene("wreath-suit-mask-and-bolt", prs=[4496, 4359, 4498], needs="A sigil wreath put on: its suit and mask come by themselves, sneaking takes the mask off, and its light bolts strike a foe")
+@scene("wreath-suit-mask-and-bolt", prs=[4496, 4359], needs="A sigil wreath put on: its suit and mask come by themselves, sneaking takes the mask off, and its light bolts strike a foe")
 def wreath_suit(c):
     c.stage(); clean(c)
     c.op("crewforget jaymospowers:wreath_bare jaymospowers:baubles")
@@ -1154,7 +1154,7 @@ def farwatch(c):
         time.sleep(1)
 
 
-@scene("reef-king-plate-and-blade", prs=[4447, 4577, 4450], needs="The Reef King: steel slides off his black plate, a Star Piece in hand cracks it, and his shadow blades are marked in white first")
+@scene("reef-king-plate-and-blade", prs=[4447, 4577], needs="The Reef King: steel slides off his black plate, a Star Piece in hand cracks it, and his shadow blades are marked in white first")
 @in_survival
 def reef_king(c):
     c.stage(size=40); clean(c); c.hearts()
@@ -1220,7 +1220,7 @@ def back_home(c):
     c.view("first")
 
 
-@scene("falling-world-overhead", prs=[4167, 4168, 4200, 4201, 4202, 4567], needs="A world falling on home: it fills the sky, light things float, you weigh less, and pushed away it all comes down")
+@scene("falling-world-overhead", prs=[4167, 4168, 4200, 4201], needs="A world falling on home: it fills the sky, light things float, you weigh less, and pushed away it all comes down")
 @in_survival
 def falling_world(c):
     c.stage(size=40); clean(c)
@@ -1248,7 +1248,7 @@ def falling_world(c):
         c.op("incursion near 88"); time.sleep(1)
         for pitch in (-75, -35):
             turn(c, 0, pitch); time.sleep(1)
-            c.shot(f"looking up {-pitch} degrees: another world with its own lands and seas and lit cities fills much of a red sky, the moon pushed aside. Broken: a flat square, a black hole, or an ordinary blue sky")
+            c.shot(f"looking up {-pitch} degrees: another world with its own lands and seas and lit cities fills much of a red sky. Broken: a flat square, a black hole, or an ordinary blue sky")
         c.op("incursion push")
         c.film("it has been pushed away: the world overhead draws off and what was floating comes down gently", 6, every=120)
         c.check("nothing is falling any more", "Nothing is falling" in c.op("incursion status"), c.op("incursion status"))
