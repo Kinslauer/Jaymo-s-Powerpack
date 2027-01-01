@@ -2,6 +2,9 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.money.Money;
 import com.jaymoskingdoms.monsters.Sightings;
+import com.jaymoskingdoms.player.faith.Faiths;
+import com.jaymoskingdoms.player.faith.Patron;
+import com.jaymoskingdoms.player.faith.Patrons;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -678,7 +681,7 @@ public final class TemperamentWays {
 	}
 
 	/** An offering at {@code p}'s shrine: a devout one of that god who minds your blood, standing by, sets it aside. */
-	static void offered(ServerPlayer player, Patron p) {
+	public static void offered(ServerPlayer player, Patron p) {
 		ServerLevel level = player.level();
 		for (Villager v : level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(10.0),
 			v -> Temperaments.is(v, Temperaments.Temperament.DEVOUT) && Faiths.of(v) == p && feud(player, v) && !settled(player, v))) {

@@ -189,6 +189,7 @@ def main():
         text = names.sub(lambda m: f"{new[m[1]]}.{m[1]}", text)
         # what its old neighbours called by a bare name now needs an import, both ways
         body = re.sub(r"^(?:import|package) .*$", "", QUIET.sub(lambda m: " " * len(m[0]), text), flags=re.M)
+        body = re.sub(r"\.\s*@\w+\s+(?=[A-Z])", ".", body)              # (Cordon.@Nullable Rank is Cordon's own)
         imported = {i.rpartition(".")[2] for i in re.findall(r"^import ([\w.]+);", text, re.M)}
         own = set(re.findall(r"\b(?:class|interface|enum|record)\s+([A-Z]\w*)", body))
         need = set()

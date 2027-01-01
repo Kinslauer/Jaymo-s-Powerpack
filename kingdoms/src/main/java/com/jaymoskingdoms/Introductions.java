@@ -1,6 +1,9 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.night.undead.Unlit;
+import com.jaymoskingdoms.player.faith.Commandments;
+import com.jaymoskingdoms.player.faith.CordonMen;
+import com.jaymoskingdoms.player.training.LessonSteps;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;

@@ -17,13 +17,13 @@ import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.Relation;
 import com.jaymoskingdoms.Relations;
 import com.jaymoskingdoms.Reputation;
-import com.jaymoskingdoms.ScytheMowing;
-import com.jaymoskingdoms.StreetBoxers;
+import com.jaymoskingdoms.player.gear.ScytheMowing;
+import com.jaymoskingdoms.player.training.StreetBoxers;
 import com.jaymoskingdoms.Theft;
-import com.jaymoskingdoms.TrainingPartners;
-import com.jaymoskingdoms.WeaponForms;
-import com.jaymoskingdoms.WeaponNeeds;
-import com.jaymoskingdoms.WithinOpponents;
+import com.jaymoskingdoms.player.training.TrainingPartners;
+import com.jaymoskingdoms.player.gear.WeaponForms;
+import com.jaymoskingdoms.player.gear.WeaponNeeds;
+import com.jaymoskingdoms.player.training.WithinOpponents;
 import com.jaymoskingdoms.bosses.Duellists;
 import com.jaymoskingdoms.night.vampires.Accusations;
 import com.jaymoskingdoms.night.vampires.Vampires;
@@ -562,7 +562,7 @@ public final class MobCombat {
 				move.movement(), move.animation(), move.sound(), move.volume(), move.pitch(), move.pitchSpread(), move.needsShield(),
 				move.needsEmptyOffhand());
 		}
-		if (com.jaymoskingdoms.GearDemands.shortNow(mob)) {
+		if (com.jaymoskingdoms.player.gear.GearDemands.shortNow(mob)) {
 			// (weapon requirements) short of what its weapon asks: it swings it slower (its blows land lighter in GearDemands.dealt)
 			length = Math.round(length * WeaponNeeds.SHORT_PACE);
 		}

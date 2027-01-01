@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.money.Money;
+import com.jaymoskingdoms.player.gear.NamedGear;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;

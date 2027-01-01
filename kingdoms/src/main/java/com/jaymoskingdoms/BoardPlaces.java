@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.monsters.GreatLairs;
+import com.jaymoskingdoms.player.faith.Temples;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;

@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.MedallionBoard;
+import com.jaymoskingdoms.player.faith.MedallionBoard;
 import com.jaymoskingdoms.client.mixin.MedallionKeyMappingAccessor;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;

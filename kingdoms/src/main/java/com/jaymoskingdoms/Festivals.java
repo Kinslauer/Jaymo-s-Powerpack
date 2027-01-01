@@ -169,7 +169,7 @@ public final class Festivals {
 	}
 
 	/** {@code f} keeps a festival on {@code day}: one it called, or one of its own (if at peace with food in store). */
-	static boolean festivalDay(ServerLevel level, Faction f, long day) {
+	public static boolean festivalDay(ServerLevel level, Faction f, long day) {
 		Long called = level.getAttachedOrCreate(CALLED).get(Integer.toString(f.id()));
 		if (called != null && called == day) {
 			return true;

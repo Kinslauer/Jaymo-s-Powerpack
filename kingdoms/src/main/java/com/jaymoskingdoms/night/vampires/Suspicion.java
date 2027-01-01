@@ -2,7 +2,7 @@ package com.jaymoskingdoms.night.vampires;
 
 import com.jaymoskingdoms.Aliens;
 import com.jaymoskingdoms.Approaches;
-import com.jaymoskingdoms.CastOut;
+import com.jaymoskingdoms.player.faith.CastOut;
 import com.jaymoskingdoms.Deeds;
 import com.jaymoskingdoms.Faction;
 import com.jaymoskingdoms.Folk;

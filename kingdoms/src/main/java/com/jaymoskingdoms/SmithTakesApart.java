@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.money.Money;
+import com.jaymoskingdoms.player.gear.GearSalvage;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
@@ -55,7 +56,7 @@ public final class SmithTakesApart {
 	}
 
 	/** Whether a smith can take {@code stack} apart (Powers' Deconstruct knows it). */
-	static boolean can(ItemStack stack) {
+	public static boolean can(ItemStack stack) {
 		look();
 		if (can == null || takeApart == null || stack.isEmpty()) {
 			return false;
@@ -74,7 +75,7 @@ public final class SmithTakesApart {
 
 	/** The smith takes apart the stack in {@code player}'s main hand, if they can pay (the caller has checked {@link #can}). */
 	@SuppressWarnings("unchecked")
-	static void serve(ServerPlayer player, Villager smith) {
+	public static void serve(ServerPlayer player, Villager smith) {
 		ItemStack held = player.getMainHandItem();
 		long milli = (long)bits(held.getCount()) * Currency.BIT.base;
 		Component price = Currencies.amount(Currencies.owe(Currencies.at(player.level(), smith.blockPosition()), milli));

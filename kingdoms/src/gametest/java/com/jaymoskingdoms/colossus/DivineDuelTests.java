@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.colossus;
 
-import com.jaymoskingdoms.Orders;
-import com.jaymoskingdoms.Patron;
+import com.jaymoskingdoms.player.faith.Orders;
+import com.jaymoskingdoms.player.faith.Patron;
 import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.SolmeriTests;
 import java.lang.reflect.Constructor;

@@ -265,7 +265,7 @@ public final class Identities {
 	 * (0.7.92) {@code player}'s own name, as the folk know it: the one they picked in MCA's creator, never their username
 	 * (unless that's all there is).
 	 */
-	static Component trueName(ServerPlayer player) {
+	public static Component trueName(ServerPlayer player) {
 		return McaCompat.LOADED ? Component.literal(McaBridge.name(player)) : player.getName();
 	}
 
@@ -294,7 +294,7 @@ public final class Identities {
 	}
 
 	/** {@code player} is a masked stranger to {@code faction}'s people. */
-	static boolean hidden(ServerPlayer player, int faction) {
+	public static boolean hidden(ServerPlayer player, int faction) {
 		return persona(player, faction) != null;
 	}
 

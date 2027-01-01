@@ -352,7 +352,7 @@ public final class Havens {
 	}
 
 	/** (0.7.441) Haven {@code f} sits under an orc king (one of those that live alongside the tribes). */
-	static boolean orcRuled(MinecraftServer server, @Nullable Faction f) {
+	public static boolean orcRuled(MinecraftServer server, @Nullable Faction f) {
 		return greenskin(server, f) && Math.floorMod(lot(f) >>> 37, 1000L) < (long)(ORC_KING_SHARE * 1000);
 	}
 

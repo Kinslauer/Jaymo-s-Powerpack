@@ -424,7 +424,7 @@ public final class Within {
 			}
 		}
 		// (Kingdoms) one nearby who doesn't hold with it says so, under their breath
-		KingdomsCompat.call("WithinTalk", "mutter", new Class<?>[] {ServerPlayer.class}, null, player);
+		KingdomsCompat.call("player.training.WithinTalk", "mutter", new Class<?>[] {ServerPlayer.class}, null, player);
 		solidify(from, seat);
 		Meditate.standUp(player);
 		Vec3 at = arrive(player, within, realm, host != null);

@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.gear.ItemCurses;
+import com.jaymoskingdoms.player.gear.RelicCurses;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;

@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.deeptowns;
 
 import com.jaymoskingdoms.PowersCompat;
-import com.jaymoskingdoms.Relics;
+import com.jaymoskingdoms.player.gear.Relics;
 import com.jaymoskingdoms.Spoils;
 import com.jaymoskingdoms.oldage.OldAge;
 import com.jaymoskingdoms.oldage.People;

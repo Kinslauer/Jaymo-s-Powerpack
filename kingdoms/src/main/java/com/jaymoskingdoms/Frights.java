@@ -7,6 +7,7 @@ import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.monsters.corpse.GraveGnawer;
 import com.jaymoskingdoms.night.undead.HollowCaptains;
 import com.jaymoskingdoms.night.vampires.Vampires;
+import com.jaymoskingdoms.player.faith.PatronChampion;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;

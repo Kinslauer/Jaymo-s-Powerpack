@@ -218,7 +218,7 @@ public final class ArtKeys {
 	}
 
 	/** Someone an art that helps reaches: {@code player}'s own, another player, the townsfolk ({@link FaithExtras#friend}). */
-	static boolean friend(ServerPlayer player, LivingEntity e) {
+	public static boolean friend(ServerPlayer player, LivingEntity e) {
 		return mine(player, e) || FaithExtras.friend(player, e);
 	}
 

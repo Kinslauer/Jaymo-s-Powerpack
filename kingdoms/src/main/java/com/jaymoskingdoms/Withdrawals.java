@@ -13,7 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
  * A lord draws on the treasury from the Faction tab of the character menu ({@link MenuNet.Withdraw}): no more than a
  * tenth of it in one in-game day, however many times he asks. The server works the cap out; the screen only asks.
  */
-final class Withdrawals {
+public final class Withdrawals {
 	/** The share of the treasury (one in this many) a lord may draw in a day. */
 	static final int DAY_SHARE = 10;
 	/** The length of a day (ticks). */
@@ -31,7 +31,7 @@ final class Withdrawals {
 	}
 
 	/** Whether {@code member} is a lord, by standing or by a rank set higher (a crowned lord). */
-	static boolean lord(Faction.Member member) {
+	public static boolean lord(Faction.Member member) {
 		return Rank.forStanding(member.standing()) == Rank.LORD || member.rank() >= Rank.LORD.ordinal() && member.rank() < Rank.values().length;
 	}
 

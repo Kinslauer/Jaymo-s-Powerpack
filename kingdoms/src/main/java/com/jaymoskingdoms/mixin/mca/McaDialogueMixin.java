@@ -633,16 +633,16 @@ abstract class McaDialogueMixin {
 			ci.cancel();
 			return;
 		}
-		if ("main".equals(question) && com.jaymoskingdoms.DisciplineTeachers.ANSWER.equals(answer)) {
+		if ("main".equals(question) && com.jaymoskingdoms.player.training.DisciplineTeachers.ANSWER.equals(answer)) {
 			// (defence disciplines) a teacher opens the discipline you lack, for a fee
-			com.jaymoskingdoms.DisciplineTeachers.teach(player, villager);
+			com.jaymoskingdoms.player.training.DisciplineTeachers.teach(player, villager);
 			villager.getInteractions().stopInteracting();
 			ci.cancel();
 			return;
 		}
-		if ("main".equals(question) && com.jaymoskingdoms.BoxingTeachers.ANSWER.equals(answer)) {
+		if ("main".equals(question) && com.jaymoskingdoms.player.training.BoxingTeachers.ANSWER.equals(answer)) {
 			// a boxing teacher: a task, a style learned, or how you stand (Jaymo's Powers' fist styles)
-			com.jaymoskingdoms.BoxingTeachers.teach(player, villager);
+			com.jaymoskingdoms.player.training.BoxingTeachers.teach(player, villager);
 			villager.getInteractions().stopInteracting();
 			ci.cancel();
 			return;
@@ -802,7 +802,7 @@ abstract class McaDialogueMixin {
 		if (before != null) {
 			int gained = villager.getVillagerBrain().getMemoriesForPlayer(player).getHearts() - before;
 			// (0.7.221) one who looks down on your blood warms to you slower
-			int taken = Prejudice.hearts(villager, player, gained) + com.jaymoskingdoms.Faiths.hearts(villager, player, gained);
+			int taken = Prejudice.hearts(villager, player, gained) + com.jaymoskingdoms.player.faith.Faiths.hearts(villager, player, gained);
 			// and one who sees mud on you warms to you slower
 			taken = Math.min(gained, taken + com.jaymoskingdoms.Stench.hearts(villager, player, gained));
 			if (taken > 0) {
@@ -810,7 +810,7 @@ abstract class McaDialogueMixin {
 				gained -= taken;
 			}
 			// (0.7.509) The Truth's flock warm to one of their own sooner
-			int warm = com.jaymoskingdoms.Blessings.flockHearts(villager, player, gained) + com.jaymoskingdoms.Faiths.kinHearts(villager, player, gained);
+			int warm = com.jaymoskingdoms.player.faith.Blessings.flockHearts(villager, player, gained) + com.jaymoskingdoms.player.faith.Faiths.kinHearts(villager, player, gained);
 			if (warm > 0) {
 				villager.getVillagerBrain().getMemoriesForPlayer(player).modHearts(warm);
 				gained += warm;

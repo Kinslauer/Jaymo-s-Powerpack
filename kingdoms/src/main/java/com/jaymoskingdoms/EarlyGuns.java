@@ -221,7 +221,7 @@ public final class EarlyGuns {
 	}
 
 	/** Whether {@code mob} has a handgonne or an arquebus in hand. */
-	static boolean holds(LivingEntity mob) {
+	public static boolean holds(LivingEntity mob) {
 		return Rung.of(mob.getMainHandItem()) != null;
 	}
 

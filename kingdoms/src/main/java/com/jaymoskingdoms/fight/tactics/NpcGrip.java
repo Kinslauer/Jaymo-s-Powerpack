@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.fight.tactics;
 
 import com.jaymoskingdoms.BetterCombatBridge;
-import com.jaymoskingdoms.GearDemands;
+import com.jaymoskingdoms.player.gear.GearDemands;
 import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.fight.combat.Opportunity;
 import net.minecraft.world.entity.LivingEntity;
