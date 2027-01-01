@@ -20,6 +20,8 @@ import net.minecraft.client.renderer.entity.state.IronGolemRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
@@ -43,9 +45,11 @@ final class GolemGearModel extends Model<IronGolemRenderState> {
 	private static final RenderStateDataKey<PartPose[]> BODY = RenderStateDataKey.create(() -> "jaymoskingdoms:golem_body_pose");
 
 	private static final String[] BONES = {"head", "body", "right_arm", "left_arm", "right_leg", "left_leg"};
-	private static final int BODY_BONE = 1, RIGHT_ARM = 2, LEFT_ARM = 3;
-	/** The middle of the plain golem's torso, from its body bone (pixels; its box is 18 x 12 x 11 from -9, -2, -6). */
-	private static final float TORSO_Y = 4.0F, TORSO_Z = -0.5F;
+	private static final int RIGHT_ARM = 2, LEFT_ARM = 3;
+	/** The plain golem's own box on each of those bones, as the game builds it: its corner from the bone, then its size (pixels). */
+	private static final float[][] BOXES = {{-4.0F, -12.0F, -5.5F, 8.0F, 10.0F, 8.0F}, {-9.0F, -2.0F, -6.0F, 18.0F, 12.0F, 11.0F},
+		{-13.0F, -2.5F, -3.0F, 4.0F, 30.0F, 6.0F}, {9.0F, -2.5F, -3.0F, 4.0F, 30.0F, 6.0F},
+		{-3.5F, -3.0F, -3.0F, 6.0F, 16.0F, 5.0F}, {-3.5F, -3.0F, -3.0F, 6.0F, 16.0F, 5.0F}};
 	/** The game's own textures some pieces are drawn with, as the generator names them (gen_golem_gear.py's GAME). */
 	private static final Map<String, String> GAME = Map.of("lantern", "block/lantern", "chain", "block/iron_chain", "keg", "block/barrel_side",
 		"keg_top", "block/barrel_top", "bell", "entity/bell/bell_body", "bark", "block/spruce_log", "moss", "block/moss_block");
@@ -245,35 +249,41 @@ final class GolemGearModel extends Model<IronGolemRenderState> {
 	/** Just before the layers: the golem's pose as Entity Model Features animated it ({@code body}), or null when it didn't. */
 	static void keepBody(EntityRenderState state, @Nullable IronGolemModel body) {
 		if (state.getData(LOOK) != null) {
-			PartPose[] pose = body == null ? null : store(body);
-			if (pose != null) {
-				pose[BODY_BONE] = onTorso(body.root().getChild(BONES[BODY_BONE]));
-			}
-			state.setData(BODY, pose);
+			state.setData(BODY, body == null ? null : drawn(body));
 		}
 	}
 
 	/**
-	 * {@code body}'s pose, moved to where its torso is drawn. Fresh Animations turns the golem at the waist: its body bone
-	 * sits at the hips and the torso hangs above it in a part of its own, so a breastplate on the bone alone hung a torso
-	 * too low. The torso is the biggest box under the bone; a body whose own box is drawn keeps its pose as it is.
+	 * {@code body}'s bones, each moved to where its box is drawn. Fresh Animations draws nothing on the arms', head's and left
+	 * leg's own bones: both arms and the head hang on the body's, both legs on the right leg's, each in a part of its own that
+	 * it moves, so gear on the bones alone stood beside the limbs. A box is known by its size, and of a pair, the left one is
+	 * the one further left. A bone whose box isn't drawn anywhere keeps its pose as it is.
 	 */
-	private static PartPose onTorso(ModelPart body) {
-		float[] biggest = {0.0F};
-		Vector3f drawn = new Vector3f();
-		body.visit(new PoseStack(), (pose, path, index, cube) -> {
-			float size = (cube.maxX - cube.minX) * (cube.maxY - cube.minY) * (cube.maxZ - cube.minZ);
-			if (size > biggest[0]) {
-				biggest[0] = size;
-				pose.pose().transformPosition((cube.minX + cube.maxX) / 32.0F, (cube.minY + cube.maxY) / 32.0F, (cube.minZ + cube.maxZ) / 32.0F, drawn);
+	private static PartPose[] drawn(IronGolemModel body) {
+		Matrix4f[] found = new Matrix4f[BONES.length];
+		float[] left = new float[BONES.length];
+		body.root().visit(new PoseStack(), (pose, path, index, cube) -> {
+			for (int i = 0; i < BONES.length; i++) {
+				float[] box = BOXES[i];
+				if (cube.maxX - cube.minX != box[3] || cube.maxY - cube.minY != box[4] || cube.maxZ - cube.minZ != box[5]) {
+					continue;
+				}
+				float x = pose.pose().transformPosition((cube.minX + cube.maxX) / 32.0F, (cube.minY + cube.maxY) / 32.0F, (cube.minZ + cube.maxZ) / 32.0F,
+					new Vector3f()).x;
+				if (found[i] == null || i >= RIGHT_ARM && (i % 2 == 0 ? x < left[i] : x > left[i])) {
+					left[i] = x;
+					found[i] = new Matrix4f(pose.pose()).translate((cube.minX - box[0]) / 16.0F, (cube.minY - box[1]) / 16.0F, (cube.minZ - box[2]) / 16.0F);
+				}
 			}
 		});
-		if (biggest[0] <= 0.0F) {
-			return body.storePose();
+		PartPose[] drawn = store(body);
+		for (int i = 0; i < drawn.length; i++) {
+			if (found[i] != null) {
+				Vector3f at = found[i].getTranslation(new Vector3f()).mul(16.0F), scale = found[i].getScale(new Vector3f());
+				Vector3f turn = found[i].getNormalizedRotation(new Quaternionf()).getEulerAnglesZYX(new Vector3f());
+				drawn[i] = new PartPose(at.x, at.y, at.z, turn.x, turn.y, turn.z, scale.x, scale.y, scale.z);
+			}
 		}
-		PoseStack plain = new PoseStack();
-		body.translateAndRotate(plain);
-		Vector3f off = drawn.sub(plain.last().pose().transformPosition(0.0F, TORSO_Y / 16.0F, TORSO_Z / 16.0F, new Vector3f())).mul(16.0F);
-		return body.storePose().translated(off.x, off.y, off.z);
+		return drawn;
 	}
 }
