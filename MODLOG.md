@@ -22922,3 +22922,9 @@ Andy's Pangaea picks, 2026-12-31.
   in three grips, clear of your legs, tipped over with the ramrod on top, charged, rammed, righted and passed out again (`reload_prone`). It takes 2.4 times
   as long as standing: a musket 7.6 seconds, an arquebus 9.5, a handgonne 14.3, a musketoon 16.7. Seen from outside too
   (`LongGunHold`). Getting up half way through doesn't hurry it.
+
+## 0.42.12 (2027-01-01): four far-world rocks in fewer colours (#4636)
+
+- **Cinder rock, Maw rock, Rustfall rock and the top of the Field Anvil** are drawn in 24 shades each instead of 42 to 72, nearer how vanilla's
+  stones are made. The patterns are the same and the change is hard to see (no shade moved by more than 10 in 255).
+- Only the pictures changed (`textures/block/farworld`). Compared outside the game; not played.
