@@ -53,3 +53,7 @@ His note on the star's host: "this can give a non solmeri their power and gravit
    Six to ten sleep on it in cocoons, up to five of them players' dead characters who died in the black. A hand on one puts you in their best day, a room in `best_day`, with one thing in it wrong to
    strike. All awake, a thread hangs from its neck (`Unburied#hang`), and a Star Piece cuts it. That's kept for good (`Unburied.CUT`): beaten anywhere, he dies where he falls (`ReefKing#beaten`,
    `Unburied#dies`) and whoever beat him has the crown. Op tests: `/blackshell unburied`, and `wake`, `cut`, `reset` after it.
+23. **Inside the black** (`InsideBlack`, `PaleDrake`, `reef/PaleLand`): with the black here, a player whose bond is 60 or more and whose death has just been let through (a phase after `Downed`'s last, before
+   `Mortality` rolls on it) goes to `inside_black` instead, once a night. What they had on is kept slot by slot on them (`InsideBlack#AWAY`) and put back when they're out. The land is the Overworld's own generator's with every
+   block turned pale. Three chains, four guards, two to four who wore it before (`BlackDead`); the drake flies them to where they woke. Dead or late, `Downed#letDie` goes ahead where their body lies. Op tests:
+   `/blackshell inside`, and `free`, `home` after it.
