@@ -70,10 +70,11 @@ public final class ObservatoryTests {
 
 	@GameTest
 	public void aTelescopeCanBeCarriedOff(final GameTestHelper helper) {
-		final BlockPos at = new BlockPos(3, 1, 3);
-		helper.setBlock(at, TelescopeBlock.BLOCK);
-		helper.getLevel().destroyBlock(helper.absolutePos(at), true);
-		helper.assertItemEntityPresent(TelescopeBlock.ITEM, at, 2.0);
+		final BlockPos at = helper.absolutePos(new BlockPos(3, 1, 3));
+		helper.getLevel().setBlockAndUpdate(at, TelescopeBlock.BLOCK.defaultBlockState());
+		final java.util.List<net.minecraft.world.item.ItemStack> drops = net.minecraft.world.level.block.Block.getDrops(helper.getLevel().getBlockState(at), helper.getLevel(), at,
+			helper.getLevel().getBlockEntity(at));
+		check(helper, drops.size() == 1 && drops.getFirst().is(TelescopeBlock.ITEM), "broken, it's a telescope to take up: %s", drops);
 		helper.succeed();
 	}
 }

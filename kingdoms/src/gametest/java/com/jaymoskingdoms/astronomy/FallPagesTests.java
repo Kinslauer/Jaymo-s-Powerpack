@@ -8,7 +8,6 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.locale.Language;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.Vec3;
 
 /** The journal's pages on falling worlds ({@link FallPages}), and putting an eye to a telescope ({@link Telescopes}). */
 public final class FallPagesTests {
@@ -68,7 +67,7 @@ public final class FallPagesTests {
 		check(helper, !FallPages.watched(player, 1, 0) && FallPages.of(player).isEmpty(), "no journal, no page");
 		player.getInventory().add(new ItemStack(AstronomersJournal.ITEM));
 		check(helper, FallPages.watched(player, 1, 0) && FallPages.of(player).size() == 1, "a page, with it");
-		player.discard();
+		helper.getLevel().getServer().getPlayerList().remove(player);
 		helper.succeed();
 	}
 
@@ -76,19 +75,19 @@ public final class FallPagesTests {
 	public void anEyeToItTillYouStepAway(final GameTestHelper helper) {
 		final BlockPos at = helper.absolutePos(new BlockPos(3, 1, 3));
 		helper.getLevel().setBlockAndUpdate(at, TelescopeBlock.BLOCK.defaultBlockState());
-		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
-		player.setPos(Vec3.atBottomCenterOf(at.south()));
+		final ServerPlayer player = com.jaymoskingdoms.SolmeriTests.visitor(helper, new net.minecraft.world.phys.Vec3(3.5, 1.0, 4.5));
 		player.setYRot(90.0F);
 		player.setXRot(-40.0F);
 		check(helper, Telescopes.use(player, at) && Telescopes.at(player), "their eye is to it");
 		helper.runAfterDelay(6, () -> {
-			check(helper, Telescopes.at(player), "and stays there");
+			check(helper, Telescopes.at(player), "and stays there: at %s, telescope at %s, alive %s, spectating %s, hurt %s, sneaking %s, in %s", player.position(), at, player.isAlive(), player.isSpectator(),
+				player.hurtTime, player.isShiftKeyDown(), player.level().dimension());
 			check(helper, helper.getLevel().getBlockEntity(at) instanceof TelescopeBlockEntity t && Math.abs(t.yaw() - 90.0F) < 1.0F && Math.abs(t.pitch() + 40.0F) < 1.0F, "it's turned where they look");
-			player.setPos(player.position().add(2.0, 0.0, 0.0));
+			player.teleportTo(player.getX() + 2.0, player.getY(), player.getZ());
 		});
 		helper.runAfterDelay(10, () -> {
 			check(helper, !Telescopes.at(player), "till they step away");
-			player.discard();
+			helper.getLevel().getServer().getPlayerList().remove(player);
 			helper.succeed();
 		});
 	}
