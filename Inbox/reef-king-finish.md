@@ -28,4 +28,4 @@ suggested_owns:
 - 2026-12-31 Claude: handed over. All the code is on the three branches; nothing else is in progress. The space half is its own card, [[uncharted-space-build]].
 - 2027-01-01 02:29 2027-01-01 vault coordinator: checked on GitHub. #4566, #4569 and #4570 are merged, and the spire is merged too (#4598). Four left to build: the symbiote hunters, the giant, the headless giant, waking up inside the black.
 - 2027-01-01 02:40 Claude (thread "Finish the Reef King ideas"): claimed. Building the four left on `claude/project-thread-6dyybu`, hunters first.
-- 2026-12-31 22:24 claude-reef-finish's claim had no sign of work for 30 min: handed back as open.
+- 2026-12-31 22:27 claude-reef-finish's claim had no sign of work for 30 min: handed back as open.

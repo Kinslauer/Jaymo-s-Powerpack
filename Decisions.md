@@ -1705,3 +1705,9 @@ Start with a complete beach town. All picks accepted except compulsory druid tea
 - **Open:** how the spines lie (armour, back ridge, cape), how the wings open and which wing build; Andy wants to see mockups of each first.
 - **Applies to:** Powers / Arsenal, Xanu / `ArsenalWings`, `RiftstriderLayer`, `SovereignModel`, `Xanu`.
 - **Agent:** [[claude-wing-spines]]
+
+### 2027-01-01: how the folded wings lie, open and who gets the rework
+- **Decided:** each form wears its own lay: Riftstrider, Void Sovereign and Dimensional Convergence wear the spines as armour, Infernal Sovereign as a cape. The spines swing out to glide, and the wings go out through the portal to cast. Every wing uses the `WingRig` rework, Xanu's too. "dimensional's armor should be made of the spines, revealing the full void like nadir underneath. this way it looks less like it's just running straight up and down the body, and moreso making up the armor peices."
+- **Also decided:** "I think all our dragons need the wing rework too. I know some of them are really struggling." That's a task of its own and starts once #4615 has merged.
+- **Applies to:** Powers / Arsenal, Xanu, every dragon / `WingRig`, `ArsenalWings`, `SovereignWindows`, `Xanu`.
+- **Agent:** [[claude-wing-spines]]
