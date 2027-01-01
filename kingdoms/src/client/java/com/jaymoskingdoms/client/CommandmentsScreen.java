@@ -1,8 +1,8 @@
 package com.jaymoskingdoms.client;
 
-import com.jaymoskingdoms.Commandments;
-import com.jaymoskingdoms.Patron;
-import com.jaymoskingdoms.Patrons;
+import com.jaymoskingdoms.player.faith.Commandments;
+import com.jaymoskingdoms.player.faith.Patron;
+import com.jaymoskingdoms.player.faith.Patrons;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;

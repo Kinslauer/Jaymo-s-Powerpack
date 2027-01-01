@@ -2,12 +2,12 @@ package com.jaymoskingdoms.colossus;
 
 import com.jaymoskingdoms.ClassTrees;
 import com.jaymoskingdoms.Classes.PlayerClass;
-import com.jaymoskingdoms.Commandments;
+import com.jaymoskingdoms.player.faith.Commandments;
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Loaded;
-import com.jaymoskingdoms.Patron;
-import com.jaymoskingdoms.Patrons;
+import com.jaymoskingdoms.player.faith.Patron;
+import com.jaymoskingdoms.player.faith.Patrons;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -298,7 +298,7 @@ public final class Colossi {
 		sp.setAttached(HAUNT, new Haunt(now + (hunt ? HUNT_GAP : omenGap(broken)), hunt ? h.walks + 1 : h.walks, h.struck));
 		sound(sp, SoundEvents.BELL_RESONATE, sp.position(), 1.0F, hunt ? 0.3F : 0.45F);
 		if (hunt) {
-			com.jaymoskingdoms.Orders.wrath(sp, "hunt");
+			com.jaymoskingdoms.player.faith.Orders.wrath(sp, "hunt");
 			sound(sp, SoundEvents.WARDEN_EMERGE, at, 4.0F, 0.5F);
 		}
 	}
@@ -401,7 +401,7 @@ public final class Colossi {
 
 	/** The colossus reached {@code sp}: they die, and the patron has had its due. */
 	private static void caught(ServerPlayer sp, ServerLevel level) {
-		com.jaymoskingdoms.Orders.wrath(sp, "stamp");
+		com.jaymoskingdoms.player.faith.Orders.wrath(sp, "stamp");
 		Commandments.forgive(sp, Commandments.COUNT);
 		sp.setAttached(HAUNT, new Haunt(0L, 0, haunt(sp).struck));
 		sp.kill(level);

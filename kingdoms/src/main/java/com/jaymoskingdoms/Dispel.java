@@ -9,6 +9,8 @@ import com.jaymoskingdoms.fight.combat.Nets;
 import com.jaymoskingdoms.fight.combat.Saves;
 import com.jaymoskingdoms.fight.combat.Will;
 import com.jaymoskingdoms.night.undead.Thralls;
+import com.jaymoskingdoms.player.gear.ItemBonds;
+import com.jaymoskingdoms.player.gear.ItemCurses;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;

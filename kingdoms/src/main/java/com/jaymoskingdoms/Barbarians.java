@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.fight.tactics.Arsenal;
 import com.jaymoskingdoms.fight.tactics.ShieldBearers;
+import com.jaymoskingdoms.player.gear.Crude;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;

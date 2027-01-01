@@ -33014,3 +33014,9 @@ them but the server.
 - Villages that already stand get one too, as long as their tower does.
 - Farmers of every settlement among the cherry trees wear a straw hat. One taken off them stays off.
 - `TowerWatch` (new), `BlossomVillages.hats`, `KingdomEvents.spawnArcher`, `WallArchers.step`. Needs MCA. Every ten seconds, for villages with players about; nothing per frame. Not played.
+
+## 0.28.28 (2027-01-01): Kingdoms' gear, faith and training in folders of their own (#4601)
+
+- **Nothing changes in play.** 84 loose classes moved out of the first package, by subject (tools/kingdoms_subjects.txt): `player/gear` (37), `player/faith` (34) and `player/training` (13).
+- 364 classes, methods and fields that only neighbours could use are public now, since those neighbours are a folder away. Names Powers and Kitchen know them by follow.
+- Built, not played.

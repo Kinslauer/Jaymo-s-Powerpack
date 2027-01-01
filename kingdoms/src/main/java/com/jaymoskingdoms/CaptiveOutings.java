@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.forms.Lasso;
+import com.jaymoskingdoms.player.gear.Crude;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;

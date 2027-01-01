@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.fight.tactics.NpcKits;
+import com.jaymoskingdoms.player.faith.Faiths;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;

@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.forms;
 
-import com.jaymoskingdoms.TrainingPartners;
+import com.jaymoskingdoms.player.training.TrainingPartners;
 import com.jaymoskingdoms.ValorFolk;
 import java.util.UUID;
 import net.minecraft.world.entity.Entity;

@@ -18,7 +18,7 @@ abstract class CrossbowChargeMixin {
 		ticks = com.jaymoskingdoms.Paths.loading(user, ticks);
 		ticks = com.jaymoskingdoms.RangedArts.loading(user, ticks);
 		// (weapon requirements) short of what the crossbow asks: it loads slower
-		ticks = com.jaymoskingdoms.GearDemands.loading(user, stack, ticks);
+		ticks = com.jaymoskingdoms.player.gear.GearDemands.loading(user, stack, ticks);
 		if (ticks != cir.getReturnValueI()) {
 			cir.setReturnValue(ticks);
 		}

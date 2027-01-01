@@ -5,6 +5,7 @@ import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.fight.tactics.Formations;
 import com.jaymoskingdoms.night.vampires.Fledglings;
 import com.jaymoskingdoms.night.vampires.Servants;
+import com.jaymoskingdoms.player.faith.Commandments;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;

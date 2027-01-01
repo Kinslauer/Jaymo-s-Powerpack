@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.mixin;
 
-import com.jaymoskingdoms.GearDemands;
-import com.jaymoskingdoms.WeaponNeeds;
+import com.jaymoskingdoms.player.gear.GearDemands;
+import com.jaymoskingdoms.player.gear.WeaponNeeds;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;

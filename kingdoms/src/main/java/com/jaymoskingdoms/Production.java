@@ -33,7 +33,7 @@ public final class Production {
 	/** How often it's looked at (ticks). */
 	static final int CHECK_TICKS = 200;
 	/** A day, in clock ticks. */
-	static final long DAY_TICKS = 24000L;
+	public static final long DAY_TICKS = 24000L;
 	/** The most missed days made up at once. */
 	static final int MAX_CATCH_UP = 3;
 	/** Labour a day: a base, plus per villager and per folk. */

@@ -61,7 +61,7 @@ public final class Greenskins {
 	}
 
 	/** The camp's leader: a goblin king, an orc warchief ({@link CampChiefs}). */
-	static boolean chief(int role) {
+	public static boolean chief(int role) {
 		return role == Goblins.KING || role == Orcs.WARCHIEF;
 	}
 

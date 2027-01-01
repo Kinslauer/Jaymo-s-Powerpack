@@ -28,7 +28,7 @@ import com.jaymoskingdoms.Rickshaws;
 import com.jaymoskingdoms.Routines;
 import com.jaymoskingdoms.Royals;
 import com.jaymoskingdoms.Rulers;
-import com.jaymoskingdoms.Services;
+import com.jaymoskingdoms.player.faith.Services;
 import com.jaymoskingdoms.Tag;
 import com.jaymoskingdoms.Theft;
 import com.jaymoskingdoms.Trespass;

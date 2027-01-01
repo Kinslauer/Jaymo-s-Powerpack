@@ -1654,13 +1654,13 @@ public final class PowersCompat {
 	}
 
 	/** (Andy's pick E2) Powers has the ] wheel's expressions. */
-	static boolean hasExpressions() {
+	public static boolean hasExpressions() {
 		expressions();
 		return learnExpression != null;
 	}
 
 	/** (Andy's pick E2) {@code player} learns expression {@code name} on Powers' ] wheel: true if it was new. False without Powers. */
-	static boolean learnExpression(net.minecraft.server.level.ServerPlayer player, String name) {
+	public static boolean learnExpression(net.minecraft.server.level.ServerPlayer player, String name) {
 		expressions();
 		if (learnExpression == null) {
 			return false;
@@ -1673,7 +1673,7 @@ public final class PowersCompat {
 	}
 
 	/** {@code player} knows expression {@code name} (Powers' {@code Expressions}). False without Powers. */
-	static boolean knowsExpression(net.minecraft.world.entity.player.Player player, String name) {
+	public static boolean knowsExpression(net.minecraft.world.entity.player.Player player, String name) {
 		expressions();
 		if (knowsExpression == null) {
 			return false;

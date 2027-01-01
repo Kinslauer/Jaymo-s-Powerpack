@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
 import com.jaymoskingdoms.fight.stealth.Senses;
+import com.jaymoskingdoms.player.faith.Clerics;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -492,7 +493,7 @@ public final class Paths {
 		}
 	}
 
-	static int extraChannels(Player player) {
+	public static int extraChannels(Player player) {
 		return strength(player, PlayerClass.CLERIC, "warden") > 0.0F ? 1 : 0;
 	}
 

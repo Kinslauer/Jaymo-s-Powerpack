@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.mixin.fifth;
 
-import com.jaymoskingdoms.ItemBonds;
-import com.jaymoskingdoms.RelicCurses;
+import com.jaymoskingdoms.player.gear.ItemBonds;
+import com.jaymoskingdoms.player.gear.RelicCurses;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
@@ -36,7 +36,7 @@ abstract class SlotCurseMixin {
 	@Inject(method = "mayPlace", at = @At("HEAD"), cancellable = true)
 	private void jaymoskingdoms$noChest(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
 		if (!(this.container instanceof Inventory) && !this.container.getClass().getSimpleName().equals("BaublesContainer")
-			&& "clinging".equals(com.jaymoskingdoms.ItemCurses.tag(stack)) && ItemBonds.idOf(stack) != null) {
+			&& "clinging".equals(com.jaymoskingdoms.player.gear.ItemCurses.tag(stack)) && ItemBonds.idOf(stack) != null) {
 			cir.setReturnValue(false);
 		}
 	}

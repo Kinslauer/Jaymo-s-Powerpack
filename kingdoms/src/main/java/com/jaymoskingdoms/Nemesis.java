@@ -57,7 +57,7 @@ public final class Nemesis {
 	}
 
 	/** Marks {@code player}: the card is drawn. */
-	static void mark(ServerPlayer player) {
+	public static void mark(ServerPlayer player) {
 		player.setAttached(HUNTERS, MUST_FALL);
 	}
 

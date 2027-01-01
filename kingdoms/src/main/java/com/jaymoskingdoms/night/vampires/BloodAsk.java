@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.night.vampires;
 
-import com.jaymoskingdoms.CastOut;
-import com.jaymoskingdoms.Commandments;
+import com.jaymoskingdoms.player.faith.CastOut;
+import com.jaymoskingdoms.player.faith.Commandments;
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.Exposure;
 import com.jaymoskingdoms.Heritage;
@@ -11,7 +11,7 @@ import com.jaymoskingdoms.OwnWants;
 import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.Recollections;
 import com.jaymoskingdoms.Temperaments;
-import com.jaymoskingdoms.Vows;
+import com.jaymoskingdoms.player.faith.Vows;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import com.mojang.serialization.Codec;

@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.fight.combat;
 
-import com.jaymoskingdoms.Clerics;
+import com.jaymoskingdoms.player.faith.Clerics;
 import com.jaymoskingdoms.FeatsBody;
 import com.jaymoskingdoms.FeatsTrade;
 import com.jaymoskingdoms.GraveKnight;

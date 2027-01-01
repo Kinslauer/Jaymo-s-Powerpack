@@ -37,12 +37,12 @@ public record Palette(BlockState wall, BlockState mossy, BlockState cracked, Blo
 		Blocks.MUD_BRICK_STAIRS.defaultBlockState(), Blocks.MUD_BRICK_SLAB.defaultBlockState(), Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(),
 		Blocks.COARSE_DIRT.defaultBlockState(), Blocks.ACACIA_LOG.defaultBlockState(), Blocks.ACACIA_PLANKS.defaultBlockState(),
 		Blocks.ACACIA_SLAB.defaultBlockState(), Blocks.ACACIA_FENCE.defaultBlockState(), Blocks.ACACIA_TRAPDOOR.defaultBlockState());
-	static final Palette DESERT = new Palette(Blocks.CUT_SANDSTONE.defaultBlockState(), Blocks.SANDSTONE.defaultBlockState(),
+	public static final Palette DESERT = new Palette(Blocks.CUT_SANDSTONE.defaultBlockState(), Blocks.SANDSTONE.defaultBlockState(),
 		Blocks.SMOOTH_SANDSTONE.defaultBlockState(), Blocks.SMOOTH_SANDSTONE.defaultBlockState(), Blocks.CHISELED_SANDSTONE.defaultBlockState(),
 		Blocks.SANDSTONE_STAIRS.defaultBlockState(), Blocks.SANDSTONE_SLAB.defaultBlockState(), Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(),
 		Blocks.SMOOTH_SANDSTONE.defaultBlockState(), Blocks.JUNGLE_LOG.defaultBlockState(), Blocks.JUNGLE_PLANKS.defaultBlockState(),
 		Blocks.JUNGLE_SLAB.defaultBlockState(), Blocks.JUNGLE_FENCE.defaultBlockState(), Blocks.JUNGLE_TRAPDOOR.defaultBlockState());
-	static final Palette BADLANDS = new Palette(Blocks.CUT_RED_SANDSTONE.defaultBlockState(), Blocks.RED_SANDSTONE.defaultBlockState(),
+	public static final Palette BADLANDS = new Palette(Blocks.CUT_RED_SANDSTONE.defaultBlockState(), Blocks.RED_SANDSTONE.defaultBlockState(),
 		Blocks.SMOOTH_RED_SANDSTONE.defaultBlockState(), Blocks.SMOOTH_RED_SANDSTONE.defaultBlockState(), Blocks.CHISELED_RED_SANDSTONE.defaultBlockState(),
 		Blocks.RED_SANDSTONE_STAIRS.defaultBlockState(), Blocks.RED_SANDSTONE_SLAB.defaultBlockState(), Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(),
 		named("red_terracotta"), Blocks.DARK_OAK_LOG.defaultBlockState(), Blocks.DARK_OAK_PLANKS.defaultBlockState(),

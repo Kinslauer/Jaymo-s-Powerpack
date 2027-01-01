@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.night.undead.Unlit;
+import com.jaymoskingdoms.player.faith.CordonMen;
 import com.jaymoskingdoms.sailing.Crew;
 import java.util.ArrayList;
 import java.util.List;
@@ -93,7 +94,7 @@ public final class Uniforms {
 	 * The Cordon's ash robes for a rank ({@link CordonMen}): its old body's robes, the black band of the blindfolded on the
 	 * hat layer over their eyes (drawn by {@code kingdoms/tools/gen_cordon_outfits.py}).
 	 */
-	static List<String> cordon(String rank) {
+	public static List<String> cordon(String rank) {
 		return ids("cordon/" + rank);
 	}
 

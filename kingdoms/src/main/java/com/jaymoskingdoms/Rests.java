@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.faith.Clerics;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
 import java.util.Map;

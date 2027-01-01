@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.oldage;
 
-import com.jaymoskingdoms.Patron;
+import com.jaymoskingdoms.player.faith.Patron;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.BossEvent;

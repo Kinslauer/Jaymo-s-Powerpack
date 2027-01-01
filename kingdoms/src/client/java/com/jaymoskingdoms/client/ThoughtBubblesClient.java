@@ -251,7 +251,7 @@ public final class ThoughtBubblesClient {
 			return true;
 		}
 		Item iconItem = iconItem(entry.icon, entry.item);
-		graphics.item(com.jaymoskingdoms.Crude.stack(iconItem), cx - 8, cy - 8);
+		graphics.item(com.jaymoskingdoms.player.gear.Crude.stack(iconItem), cx - 8, cy - 8);
 		return true;
 	}
 

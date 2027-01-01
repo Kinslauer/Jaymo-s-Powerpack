@@ -4,6 +4,7 @@ import com.jaymoskingdoms.Classes.PlayerClass;
 import com.jaymoskingdoms.night.undead.Reaper;
 import com.jaymoskingdoms.night.undead.RisenBodies;
 import com.jaymoskingdoms.night.undead.Thralls;
+import com.jaymoskingdoms.player.faith.Commandments;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;

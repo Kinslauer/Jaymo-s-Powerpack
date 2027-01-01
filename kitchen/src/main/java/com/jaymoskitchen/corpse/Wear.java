@@ -21,6 +21,8 @@ public final class Wear {
 	 */
 	public static final int SCRAPS = 28;
 	public static final int SCRAPS_MOST = 3;
+	/** Remains whose flesh dried on them as they rotted, not fresh from an eater or the butcher: their scraps are drawn as old hide, not raw meat. */
+	public static final int DRY_BIT = 31;
 	/** The painted stages' bits together (char, dark, bare, grey, frozen): what changes a body's skin. */
 	public static final int PAINT_MASK = (1 << 13) - 1;
 	/** Steps a fading body goes through before it is gone (a part at a time), and a full sink (percent). */
@@ -28,7 +30,30 @@ public final class Wear {
 	/** The most a body sinks into the ground (blocks) when its sink is full. */
 	public static final float SINK_BLOCKS = 0.3F;
 
+	/**
+	 * Shares of a body's rot at which its belly begins to swell, is tightest, bursts (as its first sores open, {@code Decay}'s
+	 * dark stage) and has gone flat again.
+	 */
+	public static final float SWELL_FROM = 0.12F, SWELL_FULL = 0.36F, BURST_AT = 0.4F, SWELL_TO = 0.52F;
+	/** Shares of its rot over which what's left dries and shrinks onto the bones, till only they are left. */
+	public static final float DRY_FROM = 0.62F, DRY_TO = 0.95F;
+
 	private Wear() {
+	}
+
+	/** How swollen a body is at this share of its rot: 0 (not at all) to 1 (about to burst). */
+	public static float swelling(float rot) {
+		return rot < BURST_AT ? ease((rot - SWELL_FROM) / (SWELL_FULL - SWELL_FROM)) : 1.0F - ease((rot - BURST_AT) / (SWELL_TO - BURST_AT));
+	}
+
+	/** How far a body has dried out at this share of its rot: 0 (not at all) to 1 (hide on bones). */
+	public static float drying(float rot) {
+		return ease((rot - DRY_FROM) / (DRY_TO - DRY_FROM));
+	}
+
+	private static float ease(float t) {
+		float x = Math.clamp(t, 0.0F, 1.0F);
+		return x * x * (3.0F - 2.0F * x);
 	}
 
 	private static int mask(int shift) {
