@@ -26,6 +26,8 @@ Everything is in `Assets/film-hinds-men/`. All of it was written or drawn for th
 | `take-hind.sh` | films one shot and makes its log and contact sheet |
 | `FightHind.java.txt` | a small driver for L04 only, never compiled. It's a `.txt` so it can't break `cls.sh` |
 | `hinds-men-sound.m4a` | the drawn film's whole sound mix, 2:21.8 |
+| [[Hinds Men shot times and sound]] | when each drawn shot starts and ends, and how to lay the sound |
+| `sound/` | the mix for the 89 s cut, its pieces and `lay-sound.py` |
 | [[Hinds Men real and film-only]] | which moments are the game's and which are only the film's |
 
 ## Get it onto the Deck
@@ -91,6 +93,8 @@ If a take shows a bug in the game, tell Andy. Don't hide it. Write what you find
 All 14 shots are filmed in the real game. A rough cut exists (89 s, double speed, graded, **no sound**): `/home/deck/farwatch-film/game/film/hinds-men-rough-v1.mp4`. Checked on still frames only; nobody has watched it at full speed yet.
 
 **Still to do:** lay the sound, watch the whole cut, send the final. `hinds-men-sound.m4a` is the whole 2:21.8 drawn film and the real shoot is only 14 of its shots, so it can't go under as it is: it needs the drawn film's shot times (not in this folder) to be cut up, or a new mix.
+
+**Sound, added later the same day (not heard, and not checked against the picture):** [[Hinds Men shot times and sound]] has the drawn film's shot times. `Assets/film-hinds-men/sound/` has a new mix for this 89 s cut, and the same mix in pieces that can be moved with `lay-sound.py`. Check the parry in L04 and the falls in L05 first: those two times are guesses.
 
 Takes used (file `hind-SHOT-tN.mp4`, from and to in raw seconds): L01 t6 0-12, L02 t2 0-12, L03 t3 0-8, L04 t8 0-10, L05 t6 0-8, L06 t2 0-6.2, L07 t2 0-10, L08 t2 1.5-14, L09 t1 0-14, L10a t2 0.2-13.6, L10b t1 0.5-12.5, L10c t2 0-8.4, L11 t1 0-8.4, L12 t2 0-14, L13 t1 0-12, L14 t2 0-18. Grade: gamma 1.3 at night, 1.1 to 1.25 in the dome and at dawn, 1.05 for L14.
 
