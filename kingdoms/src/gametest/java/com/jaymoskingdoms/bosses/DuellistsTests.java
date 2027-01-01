@@ -125,6 +125,10 @@ public final class DuellistsTests {
 		floor(helper);
 		Folk skilled = soldier(helper, 3.5, 0.8, Temperament.DUTIFUL);
 		Husk foe = foe(helper, 3.5, 7.2);
+		// Coming round starts only once the fighter has a path towards its foe.
+		skilled.setAttached(FightSkill.SKILL, FightSkill.VETERAN);
+		Comrades.aim(skilled, foe);
+		helper.assertTrue(skilled.getNavigation().moveTo(foe, 1.0), "the veteran needs a clear approach");
 		double line = skilled.getX();
 		double[] most = {0.0};
 		helper.onEachTick(() -> {
