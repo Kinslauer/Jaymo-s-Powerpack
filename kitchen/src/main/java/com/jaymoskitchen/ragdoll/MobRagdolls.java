@@ -710,7 +710,9 @@ public final class MobRagdolls {
 		// a mob already sunk into a block (stood up inside the floor before the get-up floor fix, or pushed into a step) is fallen from
 		// where it would stand clear: a body begun inside the ground sinks right under it (Andy's Dec 11 clip)
 		Vec3 start = clear(mob, mob.getX(), mob.getY(), mob.getZ(), standY(mob, mob.getX(), mob.getY(), mob.getZ()));
-		RagdollBody body = RagdollBody.standing(rig, start.x, start.y, start.z, mob.yBodyRot);
+		// (already brought down lying, by another mod's tag on it: limp just as it lies, with nothing to topple it)
+		RagdollBody lain = com.jaymoskitchen.corpse.Corpses.lyingFrom(mob, rig);
+		RagdollBody body = lain != null ? lain : RagdollBody.standing(rig, start.x, start.y, start.z, mob.yBodyRot);
 		double dx = from == null ? 0.0 : mob.getX() - from.x, dz = from == null ? 0.0 : mob.getZ() - from.z;
 		double flat = Math.hypot(dx, dz);
 		double fx = 0.0, fz = 0.0;
@@ -724,13 +726,15 @@ public final class MobRagdolls {
 		}
 		Vec3 v = flatCap(mob.getDeltaMovement().multiply(KNOCK_CARRY, 1.0, KNOCK_CARRY));
 		double vx = fx + v.x, vy = HIT_LIFT + Math.max(0.0, Math.min(v.y, HIT_LIFT)), vz = fz + v.z;
-		body.setSpeed(vx, vy, vz);
-		int head = switch (rig.shape) {
-			case HUMANOID -> RagdollRig.HEAD;
-			case QUADRUPED -> RagdollRig.SNOUT;
-			case BOX, CHAIN -> RagdollRig.TOP_RIGHT;
-		};
-		body.hit(body.x[head], body.y[head], body.z[head], vx * TOPPLE, 0.0, vz * TOPPLE, TOPPLE_SHARE);
+		if (lain == null) {
+			body.setSpeed(vx, vy, vz);
+			int head = switch (rig.shape) {
+				case HUMANOID -> RagdollRig.HEAD;
+				case QUADRUPED -> RagdollRig.SNOUT;
+				case BOX, CHAIN -> RagdollRig.TOP_RIGHT;
+			};
+			body.hit(body.x[head], body.y[head], body.z[head], vx * TOPPLE, 0.0, vz * TOPPLE, TOPPLE_SHARE);
+		}
 		Limp limp = new Limp(mob, body);
 		mob.getNavigation().stop();
 		mob.setSprinting(false);

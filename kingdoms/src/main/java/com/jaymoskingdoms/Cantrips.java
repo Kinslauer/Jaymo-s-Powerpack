@@ -1,6 +1,8 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.fight.combat.Will;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.Feats;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -91,7 +93,7 @@ public final class Cantrips {
 	}
 
 	/** Casts cantrip {@code id} for {@code player}; {@code text} is a whisper's words. */
-	static void cast(String id, ServerLevel level, ServerPlayer player, String text) {
+	public static void cast(String id, ServerLevel level, ServerPlayer player, String text) {
 		if (Will.hushed(player)) {
 			return;
 		}
@@ -140,7 +142,7 @@ public final class Cantrips {
 	 * A glowing shield in {@code player}'s hand: the same soft light as the cantrip's goes with them while this is called
 	 * (every half second or so), and goes out when it stops. A cantrip's light already burning is left as it is.
 	 */
-	static void carried(ServerPlayer player, boolean on) {
+	public static void carried(ServerPlayer player, boolean on) {
 		UUID id = player.getUUID();
 		if (!on || !(player.level() instanceof ServerLevel level)) {
 			return;

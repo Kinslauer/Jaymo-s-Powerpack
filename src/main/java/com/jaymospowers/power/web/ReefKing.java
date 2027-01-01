@@ -65,7 +65,7 @@ import org.jspecify.annotations.Nullable;
  * A slam, spears or a swing of the blade that catch nobody, a heavy blow ({@link #HEAVY_BLOW}) while it draws back, or the anti's pale wash leave it
  * reeling for {@link #STAGGER_TICKS}, taking {@link #STAGGERED_TAKEN} as much. Below {@link #FRENZY_AT} it is faster and its moves
  * run on. It goes down, not dies (a raider's body: {@link Downed}); downed, the black leaves the body and its living blade
- * ({@link LivingBlade}) falls at its feet. It rises again after {@link ReefWorld#KING_REST}.
+ * ({@link LivingBlade}) falls at its feet, and whoever bled it has won the {@link AllBlack}. It rises again after {@link ReefWorld#KING_REST}.
  */
 public final class ReefKing {
 	// ---- tuning ----
@@ -135,6 +135,9 @@ public final class ReefKing {
 	public static final AttachmentType<Long> STARRED = AttachmentRegistry.create(JaymosPowers.id("reef_king_starred"),
 		b -> b.persistent(Codec.LONG));
 
+	/** On him: the giant that walks with him has come, and is done ({@link Pallbearer}). */
+	static final AttachmentType<Boolean> BORNE = AttachmentRegistry.create(JaymosPowers.id("reef_king_borne"), b -> b.persistent(Codec.BOOL));
+
 	static final class Fight {
 		int state = READY, stateTicks, nextMove = COOLDOWN;
 		boolean frenzy;
@@ -144,6 +147,8 @@ public final class ReefKing {
 		/** The star has lit somebody already; who has been torn from; and the ride. */
 		boolean lit, rode;
 		final Set<UUID> torn = new HashSet<>();
+		/** The players who have drawn his blood: the All-Black is theirs when he's down. */
+		final Set<UUID> bled = new HashSet<>();
 		final KingRide ride = new KingRide();
 		@Nullable Vec3 aim;
 		@Nullable ServerBossEvent bar;
@@ -161,6 +166,7 @@ public final class ReefKing {
 	static void register() {
 		KingsWhite.register();
 		KingTug.register();
+		AllBlack.register();
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof Mob body && KingSeized.kneeling(body)) body.setAttached(WINGED, false);
 			if (entity instanceof Mob mob && mob.hasAttached(KING)) {
@@ -199,6 +205,9 @@ public final class ReefKing {
 			Fight fight = FIGHTS.get(king);
 			if (fight == null) {
 				return;
+			}
+			if (source.getEntity() instanceof ServerPlayer player && taken > 0.0F) {
+				fight.bled.add(player.getUUID());
 			}
 			if (source.getEntity() instanceof ServerPlayer player && starred(player) && taken > 0.0F && king.isAlive()) {
 				king.setHealth(Math.max(1.0F, king.getHealth() - taken * LIGHT_MORE));
@@ -262,14 +271,24 @@ public final class ReefKing {
 		return best;
 	}
 
-	/** Whether a King is up (and loaded) on {@code level}. */
-	static boolean up(ServerLevel level) {
+	/** Him, up (and loaded) on {@code level}, and no shadow of him; or null. */
+	static @Nullable Mob himself(ServerLevel level) {
 		for (Mob king : KINGS) {
 			if (king.level() == level && king.isAlive() && !king.isRemoved() && !Downed.isDowned(king) && !ShellShadow.is(king)) {
-				return true;
+				return king;
 			}
 		}
-		return false;
+		return null;
+	}
+
+	/** Whether {@code player} strikes with light: the star's own, or a Star Piece in hand. */
+	static boolean lit(ServerPlayer player) {
+		return starred(player) || player.getMainHandItem().is(com.jaymospowers.power.zfighter.fuel.PodFuel.STAR_PIECE);
+	}
+
+	/** Whether a King is up (and loaded) on {@code level}. */
+	static boolean up(ServerLevel level) {
+		return himself(level) != null;
 	}
 
 	/** A body for it, standing at {@code at}, not yet in the world. */
@@ -783,7 +802,7 @@ public final class ReefKing {
 
 	private static boolean cracks(net.minecraft.world.damagesource.DamageSource source) {
 		return source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE) || source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION) || source.is(net.minecraft.world.damagesource.DamageTypes.SONIC_BOOM)
-			|| source.getEntity() instanceof ServerPlayer player && (starred(player) || player.getMainHandItem().is(com.jaymospowers.power.zfighter.fuel.PodFuel.STAR_PIECE));
+			|| source.getEntity() instanceof ServerPlayer player && lit(player);
 	}
 
 	/** The plate splits and falls off it. */
@@ -941,10 +960,16 @@ public final class ReefKing {
 			return;
 		}
 		fight.ride.end(king);
+		Pallbearer.over(level);
 		king.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, ItemStack.EMPTY);
 		for (ServerPlayer player : level.players()) {
 			giveBack(player);
 			KingsWhite.loose(player);
+		}
+		for (UUID id : fight.bled) {
+			if (level.getServer().getPlayerList().getPlayer(id) instanceof ServerPlayer player) {
+				AllBlack.win(player);
+			}
 		}
 		king.removeAttached(KING);
 		king.removeAttached(WINGED);
@@ -952,6 +977,11 @@ public final class ReefKing {
 		// (what was taken off him was for this fight)
 		level.getServer().overworld().removeAttached(Taken.LOOSED);
 		ReefWorld.kingBeaten(level);
+		if (Unburied.cut(level.getServer())) {
+			// (nothing stands him up any more; his blade goes with his place)
+			Unburied.dies(level, king, Unburied.beater(level, king));
+			return;
+		}
 		if (KingSeized.can(level)) {
 			// (he can't stand, and he can be taken hold of)
 			KingSeized.kneel(level, king);

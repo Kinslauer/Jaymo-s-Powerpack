@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.client.dragons;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -9,23 +10,29 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
+import org.joml.Matrix4f;
 
 /**
  * The wyvern, from {@code MoCModelWyvern} of DrZhark's Mo' Creatures (GPL-3, see {@code licenses/mocreatures}), ported to 26.3:
- * its boxes as they were and its animation as it was (a lean, two-legged flier with its wings for forearms: folded and
- * walked on the ground, spread and beating in the air, its tail whipping, its neck straight under a rider), without
- * the armour and the saddle bag its original carried.
+ * its boxes as they were, but for its wings, which are grown ones now ({@link GrownWings}, {@code wings/wyvern.json}) hung where
+ * its left one was. It leans and walks on their wrists on the ground, its feet always set on it, and beats them in the air; its
+ * neck is straight under a rider. Its original's armour and saddle bag are left out.
  */
-final class WyvernModel extends EntityModel<WindDragonRenderer.State> {
+final class WyvernModel extends EntityModel<WindDragonRenderer.State> implements WingLayer.Bearer {
 	private static final float RAD = 57.29578F;
-	private final ModelPart Tail, back1, tail1, back2, tail2, back3, tail3, back4, tail4, tail5, chest, neckplate3, neck3, MainHead, neck2, neckplate2, neck1, neckplate1, head, snout, headplate, beak, righteyesock, lefteyesock, Jaw, leftupjaw, rightupjaw, mouthrod, helmetstrap1, helmetstrap2, controlrope1, controlrope2, rightearskin, leftearskin, rightspine1, rightspine2, rightspine3, leftspine1, leftspine2, leftspine3, torso, saddle, rightshoulder, leftshoulder, LeftWing, leftuparm, leftlowarm, leftfing1a, leftfing1b, leftfing2a, leftfing2b, leftfing3a, leftfing3b, leftwingflap1, leftwingflap2, leftwingflap3, RightWing, rightuparm, rightlowarm, rightfing1a, rightfing1b, rightwingflap1, rightfing2a, rightfing2b, rightwingflap2, rightfing3a, rightfing3b, rightwingflap3, leftupleg, leftmidleg, leftlowleg, leftfoot, lefttoe1, lefttoe3, lefttoe2, leftclaw1, leftclaw2, leftclaw3, rightupleg, rightmidleg, rightlowleg, rightfoot, righttoe1, righttoe3, righttoe2, rightclaw1, rightclaw2, rightclaw3, chestbelt, stomachbelt;
-	private boolean isRidden, isSaddled, flapwings, onAir, diving, isSitting;
+	/** How far a leg swings in its stride (radians), how far it bobs against its stroke (pixels), and how much of its climb's pitch it tips by. */
+	private static final float LEG_SWING = 0.5F, BOB = 1.0F, PITCHED = 0.6F;
+	/** The sole of its foot, and its middle toe's claw, in the foot's own space (pixels). */
+	private static final float SOLE = 2.0F, HEEL = 1.0F, CLAW_Y = 2.5F, CLAW_Z = -7.0F;
+	private final ModelPart top;
+	private final ModelPart Tail, back1, tail1, back2, tail2, back3, tail3, back4, tail4, tail5, chest, neckplate3, neck3, MainHead, neck2, neckplate2, neck1, neckplate1, head, snout, headplate, beak, righteyesock, lefteyesock, Jaw, leftupjaw, rightupjaw, mouthrod, helmetstrap1, helmetstrap2, controlrope1, controlrope2, rightearskin, leftearskin, rightspine1, rightspine2, rightspine3, leftspine1, leftspine2, leftspine3, torso, saddle, rightshoulder, leftshoulder, LeftWing, leftupleg, leftmidleg, leftlowleg, leftfoot, lefttoe1, lefttoe3, lefttoe2, leftclaw1, leftclaw2, leftclaw3, rightupleg, rightmidleg, rightlowleg, rightfoot, righttoe1, righttoe3, righttoe2, rightclaw1, rightclaw2, rightclaw3, chestbelt, stomachbelt;
+	private boolean isRidden, isSaddled, onAir, isSitting;
 	private final boolean isGhost = false;
 	private int openMouth;
-	private float flapPhase;
 
 	WyvernModel(ModelPart root) {
 		super(root);
+		this.top = root;
 		this.Tail = root.getChild("Tail");
 		this.back1 = root.getChild("back1");
 		this.tail1 = root.getChild("Tail").getChild("tail1");
@@ -71,29 +78,6 @@ final class WyvernModel extends EntityModel<WindDragonRenderer.State> {
 		this.rightshoulder = root.getChild("rightshoulder");
 		this.leftshoulder = root.getChild("leftshoulder");
 		this.LeftWing = root.getChild("LeftWing");
-		this.leftuparm = root.getChild("LeftWing").getChild("leftuparm");
-		this.leftlowarm = root.getChild("LeftWing").getChild("leftuparm").getChild("leftlowarm");
-		this.leftfing1a = root.getChild("LeftWing").getChild("leftuparm").getChild("leftlowarm").getChild("leftfing1a");
-		this.leftfing1b = root.getChild("LeftWing").getChild("leftuparm").getChild("leftlowarm").getChild("leftfing1a").getChild("leftfing1b");
-		this.leftfing2a = root.getChild("LeftWing").getChild("leftuparm").getChild("leftlowarm").getChild("leftfing2a");
-		this.leftfing2b = root.getChild("LeftWing").getChild("leftuparm").getChild("leftlowarm").getChild("leftfing2a").getChild("leftfing2b");
-		this.leftfing3a = root.getChild("LeftWing").getChild("leftuparm").getChild("leftlowarm").getChild("leftfing3a");
-		this.leftfing3b = root.getChild("LeftWing").getChild("leftuparm").getChild("leftlowarm").getChild("leftfing3a").getChild("leftfing3b");
-		this.leftwingflap1 = root.getChild("LeftWing").getChild("leftuparm").getChild("leftlowarm").getChild("leftfing1a").getChild("leftwingflap1");
-		this.leftwingflap2 = root.getChild("LeftWing").getChild("leftuparm").getChild("leftlowarm").getChild("leftfing2a").getChild("leftwingflap2");
-		this.leftwingflap3 = root.getChild("LeftWing").getChild("leftuparm").getChild("leftlowarm").getChild("leftfing3a").getChild("leftwingflap3");
-		this.RightWing = root.getChild("RightWing");
-		this.rightuparm = root.getChild("RightWing").getChild("rightuparm");
-		this.rightlowarm = root.getChild("RightWing").getChild("rightuparm").getChild("rightlowarm");
-		this.rightfing1a = root.getChild("RightWing").getChild("rightuparm").getChild("rightlowarm").getChild("rightfing1a");
-		this.rightfing1b = root.getChild("RightWing").getChild("rightuparm").getChild("rightlowarm").getChild("rightfing1a").getChild("rightfing1b");
-		this.rightwingflap1 = root.getChild("RightWing").getChild("rightuparm").getChild("rightlowarm").getChild("rightfing1a").getChild("rightwingflap1");
-		this.rightfing2a = root.getChild("RightWing").getChild("rightuparm").getChild("rightlowarm").getChild("rightfing2a");
-		this.rightfing2b = root.getChild("RightWing").getChild("rightuparm").getChild("rightlowarm").getChild("rightfing2a").getChild("rightfing2b");
-		this.rightwingflap2 = root.getChild("RightWing").getChild("rightuparm").getChild("rightlowarm").getChild("rightfing2a").getChild("rightwingflap2");
-		this.rightfing3a = root.getChild("RightWing").getChild("rightuparm").getChild("rightlowarm").getChild("rightfing3a");
-		this.rightfing3b = root.getChild("RightWing").getChild("rightuparm").getChild("rightlowarm").getChild("rightfing3a").getChild("rightfing3b");
-		this.rightwingflap3 = root.getChild("RightWing").getChild("rightuparm").getChild("rightlowarm").getChild("rightfing3a").getChild("rightwingflap3");
 		this.leftupleg = root.getChild("leftupleg");
 		this.leftmidleg = root.getChild("leftupleg").getChild("leftmidleg");
 		this.leftlowleg = root.getChild("leftupleg").getChild("leftmidleg").getChild("leftlowleg");
@@ -166,29 +150,6 @@ final class WyvernModel extends EntityModel<WindDragonRenderer.State> {
 		PartDefinition p_rightshoulder = root.addOrReplaceChild("rightshoulder", CubeListBuilder.create().texOffs(42, 83).mirror(false).addBox(-6F, 1F, -12.5F, 4F, 5F, 5F), PartPose.offsetAndRotation(0F, 0F, 0F, -0.2617994F, 0F, 0F));
 		PartDefinition p_leftshoulder = root.addOrReplaceChild("leftshoulder", CubeListBuilder.create().texOffs(24, 83).mirror(false).addBox(2F, 1F, -12.5F, 4F, 5F, 5F), PartPose.offsetAndRotation(0F, 0F, 0F, -0.2617994F, 0F, 0F));
 		PartDefinition p_LeftWing = root.addOrReplaceChild("LeftWing", CubeListBuilder.create(), PartPose.offset(4F, 1F, -11F));
-		PartDefinition p_leftuparm = p_LeftWing.addOrReplaceChild("leftuparm", CubeListBuilder.create().texOffs(44, 14).mirror(false).addBox(0F, -2F, -2F, 10F, 4F, 4F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, -0.1745329F, 0F));
-		PartDefinition p_leftlowarm = p_leftuparm.addOrReplaceChild("leftlowarm", CubeListBuilder.create().texOffs(72, 14).mirror(false).addBox(0F, -2F, -2F, 10F, 4F, 4F), PartPose.offsetAndRotation(9F, 0F, 0F, 0F, 0.1745329F, 0F));
-		PartDefinition p_leftfing1a = p_leftlowarm.addOrReplaceChild("leftfing1a", CubeListBuilder.create().texOffs(52, 30).mirror(false).addBox(0F, 0F, -1F, 2F, 15F, 2F), PartPose.offsetAndRotation(9F, 1F, 0F, 1.5707963F, 1.2217305F, 0F));
-		PartDefinition p_leftfing1b = p_leftfing1a.addOrReplaceChild("leftfing1b", CubeListBuilder.create().texOffs(52, 47).mirror(false).addBox(0F, 0F, -1F, 2F, 10F, 2F), PartPose.offsetAndRotation(0F, 14F, 0F, 0F, 0F, 0.6108652F));
-		PartDefinition p_leftwingflap1 = p_leftfing1a.addOrReplaceChild("leftwingflap1", CubeListBuilder.create().texOffs(74, 153).mirror(false).addBox(3.5F, -3F, 0.95F, 14F, 24F, 0F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, 1.2217305F));
-		PartDefinition p_leftfing2a = p_leftlowarm.addOrReplaceChild("leftfing2a", CubeListBuilder.create().texOffs(44, 30).mirror(false).addBox(-1F, 0F, 0F, 2F, 15F, 2F), PartPose.offsetAndRotation(9F, 1F, 0F, 1.5707963F, 0.6108652F, 0F));
-		PartDefinition p_leftfing2b = p_leftfing2a.addOrReplaceChild("leftfing2b", CubeListBuilder.create().texOffs(44, 47).mirror(false).addBox(-1F, 0F, 0F, 2F, 10F, 2F), PartPose.offsetAndRotation(0F, 14F, 0F, 0F, 0F, 0.5235988F));
-		PartDefinition p_leftwingflap2 = p_leftfing2a.addOrReplaceChild("leftwingflap2", CubeListBuilder.create().texOffs(36, 153).mirror(false).addBox(-7F, 1.05F, 1.05F, 19F, 24F, 0F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, 0.6981317F));
-		PartDefinition p_leftfing3a = p_leftlowarm.addOrReplaceChild("leftfing3a", CubeListBuilder.create().texOffs(36, 30).mirror(false).addBox(-1F, 0F, 1F, 2F, 15F, 2F), PartPose.offsetAndRotation(9F, 1F, 0F, 1.5707963F, -0.0872665F, 0F));
-		PartDefinition p_leftfing3b = p_leftfing3a.addOrReplaceChild("leftfing3b", CubeListBuilder.create().texOffs(36, 47).mirror(false).addBox(-1F, 0F, 1F, 2F, 10F, 2F), PartPose.offsetAndRotation(0F, 14F, 0F, 0F, 0F, 0.5235988F));
-		PartDefinition p_leftwingflap3 = p_leftfing3a.addOrReplaceChild("leftwingflap3", CubeListBuilder.create().texOffs(0, 153).mirror(false).addBox(-17.5F, 1F, 1.1F, 18F, 24F, 0F), PartPose.offset(0F, 0F, 0F));
-		PartDefinition p_RightWing = root.addOrReplaceChild("RightWing", CubeListBuilder.create(), PartPose.offset(-4F, 1F, -11F));
-		PartDefinition p_rightuparm = p_RightWing.addOrReplaceChild("rightuparm", CubeListBuilder.create().texOffs(44, 22).mirror(false).addBox(-10F, -2F, -2F, 10F, 4F, 4F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0.1745329F, 0F));
-		PartDefinition p_rightlowarm = p_rightuparm.addOrReplaceChild("rightlowarm", CubeListBuilder.create().texOffs(72, 22).mirror(false).addBox(-10F, -2F, -2F, 10F, 4F, 4F), PartPose.offsetAndRotation(-9F, 0F, 0F, 0F, -0.1745329F, 0F));
-		PartDefinition p_rightfing1a = p_rightlowarm.addOrReplaceChild("rightfing1a", CubeListBuilder.create().texOffs(36, 30).mirror(false).addBox(-1F, 0F, -1F, 2F, 15F, 2F), PartPose.offsetAndRotation(-9F, 1F, -1F, 1.5707963F, -1.2217305F, 0F));
-		PartDefinition p_rightfing1b = p_rightfing1a.addOrReplaceChild("rightfing1b", CubeListBuilder.create().texOffs(36, 47).mirror(false).addBox(-1F, 0F, -1F, 2F, 10F, 2F), PartPose.offsetAndRotation(0F, 14F, 0F, 0F, 0F, -0.6108652F));
-		PartDefinition p_rightwingflap1 = p_rightfing1a.addOrReplaceChild("rightwingflap1", CubeListBuilder.create().texOffs(74, 177).mirror(false).addBox(-17.5F, -3F, 0.95F, 14F, 24F, 0F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, -1.2217305F));
-		PartDefinition p_rightfing2a = p_rightlowarm.addOrReplaceChild("rightfing2a", CubeListBuilder.create().texOffs(44, 30).mirror(false).addBox(-1F, 0F, 0F, 2F, 15F, 2F), PartPose.offsetAndRotation(-9F, 1F, 0F, 1.5707963F, -0.6108652F, 0F));
-		PartDefinition p_rightfing2b = p_rightfing2a.addOrReplaceChild("rightfing2b", CubeListBuilder.create().texOffs(44, 47).mirror(false).addBox(-1F, 0F, 0F, 2F, 10F, 2F), PartPose.offsetAndRotation(0F, 14F, 0F, 0F, 0F, -0.5235988F));
-		PartDefinition p_rightwingflap2 = p_rightfing2a.addOrReplaceChild("rightwingflap2", CubeListBuilder.create().texOffs(36, 177).mirror(false).addBox(-19F, 1.05F, 1.05F, 19F, 24F, 0F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, -0.6981317F));
-		PartDefinition p_rightfing3a = p_rightlowarm.addOrReplaceChild("rightfing3a", CubeListBuilder.create().texOffs(52, 30).mirror(false).addBox(-1F, 0F, 1F, 2F, 15F, 2F), PartPose.offsetAndRotation(-9F, 1F, 0F, 1.5707963F, 0.0872665F, 0F));
-		PartDefinition p_rightfing3b = p_rightfing3a.addOrReplaceChild("rightfing3b", CubeListBuilder.create().texOffs(52, 47).mirror(false).addBox(-1F, 0F, 1F, 2F, 10F, 2F), PartPose.offsetAndRotation(0F, 14F, 0F, 0F, 0F, -0.5235988F));
-		PartDefinition p_rightwingflap3 = p_rightfing3a.addOrReplaceChild("rightwingflap3", CubeListBuilder.create().texOffs(0, 177).mirror(false).addBox(-0.5F, 1F, 1.1F, 18F, 24F, 0F), PartPose.offset(0F, 0F, 0F));
 		PartDefinition p_leftupleg = root.addOrReplaceChild("leftupleg", CubeListBuilder.create().texOffs(0, 111).mirror(false).addBox(-2F, -3F, -3F, 4F, 10F, 7F), PartPose.offsetAndRotation(5F, 6F, -5F, -0.4363323F, 0F, 0F));
 		PartDefinition p_leftmidleg = p_leftupleg.addOrReplaceChild("leftmidleg", CubeListBuilder.create().texOffs(0, 102).mirror(false).addBox(-1.5F, -2F, 0F, 3F, 4F, 5F), PartPose.offset(0F, 5F, 4F));
 		PartDefinition p_leftlowleg = p_leftmidleg.addOrReplaceChild("leftlowleg", CubeListBuilder.create().texOffs(0, 91).mirror(false).addBox(-1.5F, 0F, -1.5F, 3F, 8F, 3F), PartPose.offset(0F, 2F, 3.5F));
@@ -220,21 +181,60 @@ final class WyvernModel extends EntityModel<WindDragonRenderer.State> {
 		this.isRidden = state.ridden;
 		this.isSaddled = state.saddled;
 		this.onAir = state.fly > 0.5F;
-		this.flapwings = this.onAir && state.glide < 0.5F;
-		this.diving = this.onAir && state.pitch > 0.35F;
 		this.isSitting = state.sit > 0.5F;
-		this.flapPhase = state.flap;
 		this.openMouth = state.breath > 0.1F ? 1 + (int)(state.breath * 28.0F) : 0;
 		this.saddle.visible = this.chestbelt.visible = this.stomachbelt.visible = this.isSaddled;
 		this.mouthrod.visible = this.helmetstrap1.visible = this.helmetstrap2.visible = this.isSaddled;
 		this.controlrope1.visible = this.controlrope2.visible = this.isSaddled && this.isRidden;
-		rig(state.walkAnimationPos, state.walkAnimationSpeed, state.ageInTicks, state.yRot, state.xRot);
+		rig(state.walkAnimationPos, state.step, state.ageInTicks, state.yRot, state.xRot);
+		// its tail is never quite still; it rears a little and gapes to roar
+		float seconds = state.ageInTicks / 20.0F, rear = state.wings == null ? 0.0F : state.wings.open() * (1.0F - state.fly);
+		ModelPart[] tail = {this.tail1, this.tail2, this.tail3, this.tail4, this.tail5};
+		for (int i = 0; i < tail.length; i++) {
+			tail[i].yRot += Mth.lerp(state.fly, 0.05F * Mth.sin(seconds * 0.8F - i * 0.6F), 0.06F * Mth.sin(state.flap - i * 0.6F) * (1.0F - 0.8F * state.glide));
+		}
+		this.neck2.xRot += 0.02F * Mth.sin(seconds * Mth.TWO_PI / 4.0F) - 0.16F * rear;
+		this.neck1.xRot -= 0.16F * rear;
+		this.head.xRot += 0.08F * rear;
+		this.Jaw.xRot += 0.62F * rear;
+		// in the air it rises and sinks against its stroke, and tips with its climb; else its lowest foot is on the ground
+		float hard = Mth.lerp(state.glide, 1.0F, 0.2F);
+		this.top.y -= BOB * Mth.cos(state.flap + 0.4F) * hard * state.fly;
+		this.top.xRot += (0.06F - 0.04F * Mth.sin(state.flap) * hard + state.pitch * PITCHED) * state.fly;
+		if (state.fly < 1.0F) {
+			PoseStack at = new PoseStack();
+			this.top.translateAndRotate(at);
+			float low = Math.max(lowest(at, this.leftupleg, this.leftmidleg, this.leftlowleg, this.leftfoot),
+				lowest(at, this.rightupleg, this.rightmidleg, this.rightlowleg, this.rightfoot));
+			this.top.y += (KintsugiDragonModel.GROUND - low) * (1.0F - state.fly);
+		}
+		if (state.isBaby) {
+			this.head.xScale = this.head.yScale = this.head.zScale = DragonBoarding.youngHead(state.wings);
+		}
+	}
+
+	/** How far down the sole of the foot at the end of these parts comes (pixels). */
+	private static float lowest(PoseStack at, ModelPart... leg) {
+		at.pushPose();
+		for (ModelPart part : leg) {
+			part.translateAndRotate(at);
+		}
+		Matrix4f m = at.last().pose();
+		// the heel, and the middle toe's claw
+		float low = Math.max(m.m11() * SOLE + m.m21() * HEEL, m.m11() * CLAW_Y + m.m21() * CLAW_Z) + m.m31() * 16.0F;
+		at.popPose();
+		return low;
+	}
+
+	@Override
+	public void toWings(PoseStack pose) {
+		this.top.translateAndRotate(pose);
+		this.LeftWing.translateAndRotate(pose);
 	}
 
 	private void rig(float f, float f1, float f2, float f3, float f4) {
-//, boolean onAir, boolean flapwings, boolean rider, int openMouth, boolean diving, boolean sitting) {
-        float RLegXRot = Mth.cos((f * 0.6662F) + 3.141593F) * 0.8F * f1;
-        float LLegXRot = Mth.cos(f * 0.6662F) * 0.8F * f1;
+        float LLegXRot = Mth.sin(f * WindDragonRenderer.STRIDE) * LEG_SWING * f1;
+        float RLegXRot = -LLegXRot;
 
         f3 = Mth.wrapDegrees(f3);
 
@@ -300,51 +300,10 @@ final class WyvernModel extends EntityModel<WindDragonRenderer.State> {
         tailLat = A * Mth.sin(w * t - k * i++);
         this.tail5.yRot = tailLat;
 
-        float WingSpread = Mth.cos(f * 0.3F) * 0.9F * f1;
-
-        /**
-         * flapping wings or cruising. IF flapping wings, move up and down. if
-         * cruising, movement depends of speed
-         */
-        //float WingRot = 0F;
-        if (flapwings && !isGhost) {
-            WingSpread = Mth.cos(this.flapPhase + 3.141593F) * 1.2F;// * f1;
-        } else
-        //cruising
-        {
-            //WingRot = Mth.cos((f * 0.6662F) + 3.141593F) * 1.2F * f1;
-            WingSpread = Mth.cos((f * 0.5F)) * 0.1F;//* 1.2F * f1;
-        }
-
         if (onAir || isGhost) {
-            //rightfing1a.rotateAngleY = -70F/RAD+ WingSpread;
 
-            float speedMov = (f1 * 0.5F);
-            if (isGhost) {
-                speedMov = 0.5F;
-            }
-
-            this.leftuparm.zRot = WingSpread * 2 / 3F;
-            this.rightuparm.zRot = -WingSpread * 2 / 3F;
-            this.leftlowarm.zRot = WingSpread * 0.1F;
-            this.leftfing1a.zRot = WingSpread * 1F;
-            this.leftfing2a.zRot = WingSpread * 0.8F;
-
-            this.rightlowarm.zRot = -WingSpread * 0.1F;
-            this.rightfing1a.zRot = -WingSpread * 1F;
-            this.rightfing2a.zRot = -WingSpread * 0.8F;
-
-            //System.out.println("WingSpread = " + WingSpread);
-            this.leftuparm.yRot = -10F / RAD - (WingSpread / 2.5F);
-            this.leftlowarm.yRot = 15F / RAD + (WingSpread / 2.5F);
-            this.leftfing1a.yRot = 70F / RAD;
-            this.leftfing2a.yRot = 35F / RAD;
-            this.leftfing3a.yRot = -5F / RAD;
-            this.rightuparm.yRot = 10F / RAD + (WingSpread / 2.5F);
-            this.rightlowarm.yRot = -15F / RAD - (WingSpread / 2.5F);
-            this.rightfing1a.yRot = -70F / RAD;
-            this.rightfing2a.yRot = -35F / RAD;
-            this.rightfing3a.yRot = 5F / RAD;
+            // drawn up and back against its belly
+            float speedMov = 0.5F;
 
             this.leftupleg.xRot = speedMov;
             this.leftmidleg.xRot = speedMov;
@@ -360,33 +319,6 @@ final class WyvernModel extends EntityModel<WindDragonRenderer.State> {
             this.righttoe3.xRot = speedMov;
 
         } else {
-
-            this.leftlowarm.zRot = 0F;
-            this.leftfing1a.zRot = 0F;
-            this.leftfing2a.zRot = 0F;
-            this.rightlowarm.zRot = 0F;
-            this.rightfing1a.zRot = 0F;
-            this.rightfing2a.zRot = 0F;
-            //leftuparm.rotateAngleX = RLegXRot;
-            //rightuparm.rotateAngleX = LLegXRot;
-
-            this.leftuparm.zRot = 30F / RAD;
-            this.leftuparm.yRot = -60F / RAD + (LLegXRot / 5F);
-
-            this.leftlowarm.yRot = 105F / RAD;
-            this.leftfing1a.yRot = -20F / RAD;
-            this.leftfing2a.yRot = -26F / RAD;
-            this.leftfing3a.yRot = -32F / RAD;
-
-            this.rightuparm.yRot = 60F / RAD - (RLegXRot / 5F);
-            this.rightuparm.zRot = -30F / RAD;
-
-            this.rightlowarm.yRot = -105F / RAD;
-            this.rightfing1a.yRot = 16F / RAD;
-            this.rightfing2a.yRot = 26F / RAD;
-            this.rightfing3a.yRot = 32F / RAD;
-
-            //test mouth opening
 
             this.leftupleg.xRot = -25F / RAD + LLegXRot;
             this.rightupleg.xRot = -25F / RAD + RLegXRot;
@@ -415,33 +347,6 @@ final class WyvernModel extends EntityModel<WindDragonRenderer.State> {
             this.neck2.xRot = -36F / RAD + (f4 * 1 / 3F / RAD);
             this.neck1.xRot = 30F / RAD + (f4 * 2 / 3F / RAD);
         }
-        if (diving) {
-            this.leftuparm.zRot = -40F / RAD;
-            this.rightuparm.zRot = 40F / RAD;
-            this.leftlowarm.zRot = 0F;
-            this.leftfing1a.zRot = 0F;
-            this.leftfing2a.zRot = 0F;
-
-            this.rightlowarm.zRot = 0F;
-            this.rightfing1a.zRot = 0F;
-            this.rightfing2a.zRot = 0F;
-
-            //leftuparm.rotateAngleZ = 30F/RAD ;
-            this.leftuparm.yRot = -50F / RAD;// + (LLegXRot /5F);
-            this.leftlowarm.yRot = 30F / RAD;
-            this.leftfing1a.yRot = 50F / RAD;
-            this.leftfing2a.yRot = 30F / RAD;
-            this.leftfing3a.yRot = 10F / RAD;
-
-            this.rightuparm.yRot = 50F / RAD;// - (RLegXRot /5F);
-            //rightuparm.rotateAngleZ = -30F/RAD;
-
-            this.rightlowarm.yRot = -30F / RAD;
-            this.rightfing1a.yRot = -50F / RAD;
-            this.rightfing2a.yRot = -30F / RAD;
-            this.rightfing3a.yRot = -10F / RAD;
-        }
-
         if (openMouth != 0) {
             float mouthMov = (Mth.cos((openMouth - 15) * 0.11F) * 0.8F);
             this.Jaw.xRot = (-10F / RAD) + mouthMov;
@@ -455,6 +360,5 @@ final class WyvernModel extends EntityModel<WindDragonRenderer.State> {
         }
 
     }
-
 
 }

@@ -2,7 +2,7 @@ package com.jaymoskingdoms.client.equestrian;
 
 import com.jaymoskingdoms.equestrian.Bond;
 import com.jaymoskingdoms.equestrian.Bonding;
-import com.jaymoskingdoms.Classes;
+import com.jaymoskingdoms.player.skills.Classes;
 import com.jaymoskingdoms.equestrian.BreedGifts;
 import com.jaymoskingdoms.equestrian.Discipline;
 import com.jaymoskingdoms.equestrian.Equestrian;

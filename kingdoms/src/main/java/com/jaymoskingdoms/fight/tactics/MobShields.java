@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.fight.tactics;
 
 import com.jaymoskingdoms.Arrests;
-import com.jaymoskingdoms.ClassPerks;
+import com.jaymoskingdoms.player.skills.ClassPerks;
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.EarlyGuns;
 import com.jaymoskingdoms.Folk;

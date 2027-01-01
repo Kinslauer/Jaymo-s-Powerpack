@@ -27,7 +27,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * flag ({@link com.jaymoskingdoms.WhiteFlags#spares}), nor a realm's guards at one passing in its colours
  * ({@link com.jaymoskingdoms.Colours#spares}).
  * Nor one a Redeemer spared at that Redeemer, nor a studied beast at a Druid who speaks its tongue
- * ({@link com.jaymoskingdoms.FaithExtras#spares}).
+ * ({@link com.jaymoskingdoms.player.skills.FaithExtras#spares}).
  * Nor anyone at a Druid small enough to ride a bigger creature unnoticed ({@link com.jaymoskingdoms.SizeArts#unnoticed}).
  * Nor anyone hogtied or grabbed on a lasso ({@link com.jaymoskingdoms.forms.Lasso#pinned}) at anybody.
  * Nor anyone under a tavern's roof at one of the adventurers there, or they at anyone ({@link com.jaymoskingdoms.Adventurers#spares}).
@@ -59,7 +59,7 @@ public abstract class ThrallTargetMixin {
 			|| com.jaymoskingdoms.Sieges.spares((LivingEntity)(Object)this, target)
 			|| com.jaymoskingdoms.WhiteFlags.spares((LivingEntity)(Object)this, target)
 			|| com.jaymoskingdoms.Colours.spares((LivingEntity)(Object)this, target)
-			|| com.jaymoskingdoms.FaithExtras.spares((LivingEntity)(Object)this, target)
+			|| com.jaymoskingdoms.player.skills.FaithExtras.spares((LivingEntity)(Object)this, target)
 			|| com.jaymoskingdoms.SizeArts.unnoticed((LivingEntity)(Object)this, target)
 			|| com.jaymoskingdoms.McaCompat.LOADED && com.jaymoskingdoms.Adventurers.spares((LivingEntity)(Object)this, target)
 			|| com.jaymoskingdoms.MohkneeBands.spares((LivingEntity)(Object)this, target)

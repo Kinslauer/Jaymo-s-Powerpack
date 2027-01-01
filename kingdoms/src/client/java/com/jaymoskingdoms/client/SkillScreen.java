@@ -3,18 +3,18 @@ package com.jaymoskingdoms.client;
 import com.jaymoskingdoms.Careers;
 import com.jaymoskingdoms.Carousing;
 import com.jaymoskingdoms.ChalkMarks;
-import com.jaymoskingdoms.Classes;
+import com.jaymoskingdoms.player.skills.Classes;
 import com.jaymoskingdoms.Heritage;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.player.training.Lessons;
 import com.jaymoskingdoms.Lifestyle;
-import com.jaymoskingdoms.Renown;
-import com.jaymoskingdoms.SkillRenown;
-import com.jaymoskingdoms.Skills;
-import com.jaymoskingdoms.Sparks;
+import com.jaymoskingdoms.player.skills.Renown;
+import com.jaymoskingdoms.player.skills.SkillRenown;
+import com.jaymoskingdoms.player.skills.Skills;
+import com.jaymoskingdoms.player.skills.Sparks;
 import com.jaymoskingdoms.StartPerks;
-import com.jaymoskingdoms.AttributePractice;
-import com.jaymoskingdoms.Stats;
+import com.jaymoskingdoms.player.skills.AttributePractice;
+import com.jaymoskingdoms.player.skills.Stats;
 import com.jaymoskingdoms.Valor;
 import com.jaymoskingdoms.WorldTiers;
 import com.jaymoskingdoms.forms.Forms;
@@ -224,7 +224,7 @@ final class SkillScreen extends Screen {
 	 */
 	private static void aim(Player player, String target) {
 		Skills.Perk perk = null;
-		com.jaymoskingdoms.ClassTrees.Node node = null;
+		com.jaymoskingdoms.player.skills.ClassTrees.Node node = null;
 		if (target.equals(HintLinks.PATH_PERK)) {
 			Skills.Progress shown = Skills.of(player);
 			Skills.Pillar best = Skills.Pillar.STRENGTH;
@@ -242,10 +242,10 @@ final class SkillScreen extends Screen {
 				}
 			}
 		} else if (target.startsWith("classtree.jaymoskingdoms.")) {
-			node = com.jaymoskingdoms.ClassTrees.node(target.substring("classtree.jaymoskingdoms.".length()));
+			node = com.jaymoskingdoms.player.skills.ClassTrees.node(target.substring("classtree.jaymoskingdoms.".length()));
 		}
 		if (perk != null) {
-			SkillWeb.Spot spot = com.jaymoskingdoms.TreeLocks.webHidden(player, perk) ? null : SkillWeb.SPOTS.get(perk);
+			SkillWeb.Spot spot = com.jaymoskingdoms.player.skills.TreeLocks.webHidden(player, perk) ? null : SkillWeb.SPOTS.get(perk);
 			if (spot != null) {
 				page0();
 				selected = perk;
@@ -259,7 +259,7 @@ final class SkillScreen extends Screen {
 				return;
 			}
 			// (not on the web: a perk a class's tree holds now)
-			node = com.jaymoskingdoms.ClassTrees.moved(perk);
+			node = com.jaymoskingdoms.player.skills.ClassTrees.moved(perk);
 		}
 		if (node != null && ClassTreeTab.aim(player, node)) {
 			page0();
@@ -428,7 +428,7 @@ final class SkillScreen extends Screen {
 		if (classTab) {
 			// with a second class, its tree is a button away
 			if (player != null && Classes.both(player).size() > 1) {
-				com.jaymoskingdoms.Classes.PlayerClass other = Classes.both(player).get(ClassTreeTab.which == 0 ? 1 : 0);
+				com.jaymoskingdoms.player.skills.Classes.PlayerClass other = Classes.both(player).get(ClassTreeTab.which == 0 ? 1 : 0);
 				x = foot(x, fy, 110, Component.translatable("gui.jaymoskingdoms.classtree.switch", Component.translatable("class.jaymoskingdoms." + other.key())), b -> {
 					ClassTreeTab.flip();
 					rebuildWidgets();
@@ -696,27 +696,27 @@ final class SkillScreen extends Screen {
 	/** Where {@code perk} sits on the web, or null if it isn't drawn: the Night page, before you're turned (Andy's skill-tree locks). */
 	private SkillWeb.@Nullable Spot spot(Skills.Perk perk) {
 		var player = this.minecraft == null ? null : this.minecraft.player;
-		return player != null && com.jaymoskingdoms.TreeLocks.webHidden(player, perk) ? null : SkillWeb.SPOTS.get(perk);
+		return player != null && com.jaymoskingdoms.player.skills.TreeLocks.webHidden(player, perk) ? null : SkillWeb.SPOTS.get(perk);
 	}
 
 	/** Whether {@code branch} isn't drawn (its gate and its name): the Night page, before you're turned. */
 	private boolean hiddenBranch(SkillWeb.Branch branch) {
 		var player = this.minecraft == null ? null : this.minecraft.player;
-		return branch == SkillWeb.Branch.NIGHT && player != null && com.jaymoskingdoms.TreeLocks.webHidden(player, Skills.Perk.LIFELEECH);
+		return branch == SkillWeb.Branch.NIGHT && player != null && com.jaymoskingdoms.player.skills.TreeLocks.webHidden(player, Skills.Perk.LIFELEECH);
 	}
 
 	/** Whether {@code perk} can be learnt (or raised) right now. */
 	private boolean canLearn(Skills.Progress shown, Skills.Perk perk) {
 		var player = this.minecraft.player;
 		return shown.blocked(perk) == null && (player == null || !com.jaymoskingdoms.bosses.Knowledge.lockedPerk(player, perk)
-			&& !com.jaymoskingdoms.Learnables.classLocked(player, perk));
+			&& !com.jaymoskingdoms.player.skills.Learnables.classLocked(player, perk));
 	}
 
 	/** Whether a renown point buys a rank of {@code perk} now (when the pillar's points won't): the server checks it again. */
 	private boolean renownLearn(Skills.Progress shown, Skills.Perk perk) {
 		var player = this.minecraft.player;
 		return SkillRenown.available(shown) > 0 && !perk.bridge() && shown.blocked(perk) != null && shown.blocked(perk, true) == null
-			&& (player == null || !com.jaymoskingdoms.bosses.Knowledge.lockedPerk(player, perk) && !com.jaymoskingdoms.Learnables.classLocked(player, perk));
+			&& (player == null || !com.jaymoskingdoms.bosses.Knowledge.lockedPerk(player, perk) && !com.jaymoskingdoms.player.skills.Learnables.classLocked(player, perk));
 	}
 
 	/** Picks {@code perk} for the right panel, and brings it to the middle if it sits near the edge or is too small to read. */
@@ -1434,14 +1434,14 @@ final class SkillScreen extends Screen {
 			blocked = "gui.jaymoskingdoms.skills.blocked.knowledge";
 		}
 		// a class skill of another class
-		if (blocked == null && player != null && com.jaymoskingdoms.Learnables.classLocked(player, perk)) {
+		if (blocked == null && player != null && com.jaymoskingdoms.player.skills.Learnables.classLocked(player, perk)) {
 			blocked = "gui.jaymoskingdoms.skills.blocked.class";
 		}
-		java.util.Set<com.jaymoskingdoms.Classes.PlayerClass> forClasses = com.jaymoskingdoms.Learnables.classesFor(perk);
+		java.util.Set<com.jaymoskingdoms.player.skills.Classes.PlayerClass> forClasses = com.jaymoskingdoms.player.skills.Learnables.classesFor(perk);
 		if (forClasses != null) {
 			text.add(Component.translatable("gui.jaymoskingdoms.skills.for_classes", classNames(forClasses)).withColor(Ui.DIM));
 		}
-		if (shown.ranks().containsKey(com.jaymoskingdoms.Learnables.taughtKey(perk))) {
+		if (shown.ranks().containsKey(com.jaymoskingdoms.player.skills.Learnables.taughtKey(perk))) {
 			text.add(Component.translatable("gui.jaymoskingdoms.skills.taught").withColor(Ui.GOOD));
 		}
 		if (SkillRenown.earned(shown) > 0 || SkillRenown.available(shown) > 0) {
@@ -1456,10 +1456,10 @@ final class SkillScreen extends Screen {
 	}
 
 	/** (0.7.516) Classes' names, joined with commas. */
-	private static Component classNames(java.util.Set<com.jaymoskingdoms.Classes.PlayerClass> classes) {
+	private static Component classNames(java.util.Set<com.jaymoskingdoms.player.skills.Classes.PlayerClass> classes) {
 		net.minecraft.network.chat.MutableComponent out = Component.empty();
 		boolean first = true;
-		for (com.jaymoskingdoms.Classes.PlayerClass cls : classes) {
+		for (com.jaymoskingdoms.player.skills.Classes.PlayerClass cls : classes) {
 			if (!first) {
 				out.append(", ");
 			}
@@ -2087,7 +2087,7 @@ final class SkillScreen extends Screen {
 		Skills.Progress shown = progress();
 		if (classTab && this.minecraft.player != null) {
 			sky(graphics);
-			com.jaymoskingdoms.Classes.PlayerClass cls = ClassTreeTab.shown(this.minecraft.player);
+			com.jaymoskingdoms.player.skills.Classes.PlayerClass cls = ClassTreeTab.shown(this.minecraft.player);
 			topBar(graphics, cls == null ? Component.translatable("gui.jaymoskingdoms.classtree.none")
 				: Component.translatable("gui.jaymoskingdoms.classtree.title", Component.translatable("class.jaymoskingdoms." + cls.key())), this.width / 2);
 			bottomBar(graphics);

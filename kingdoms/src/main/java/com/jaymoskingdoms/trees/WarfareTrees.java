@@ -1,14 +1,14 @@
 package com.jaymoskingdoms.trees;
 
-import static com.jaymoskingdoms.Classes.PlayerClass.BRUTE;
-import static com.jaymoskingdoms.Classes.PlayerClass.RANGER;
-import static com.jaymoskingdoms.Classes.PlayerClass.WARLORD;
+import static com.jaymoskingdoms.player.skills.Classes.PlayerClass.BRUTE;
+import static com.jaymoskingdoms.player.skills.Classes.PlayerClass.RANGER;
+import static com.jaymoskingdoms.player.skills.Classes.PlayerClass.WARLORD;
 
-import com.jaymoskingdoms.ClassTrees;
-import com.jaymoskingdoms.Discipline;
-import com.jaymoskingdoms.Fury;
-import com.jaymoskingdoms.Skills.Perk;
-import com.jaymoskingdoms.WarExtras;
+import com.jaymoskingdoms.player.skills.ClassTrees;
+import com.jaymoskingdoms.player.skills.Discipline;
+import com.jaymoskingdoms.player.skills.Fury;
+import com.jaymoskingdoms.player.skills.Skills.Perk;
+import com.jaymoskingdoms.player.skills.WarExtras;
 import java.util.List;
 import java.util.Set;
 
@@ -31,7 +31,7 @@ final class WarfareTrees {
 		ClassTrees.moved(Perk.WARRIOR_CHARGE, Set.of(BRUTE), 8, 2, 4);
 		ClassTrees.moved(Perk.MORTAL_STRIKE, Set.of(WARLORD, BRUTE), 13, 4, 2);
 		ClassTrees.moved(Perk.WARRIOR_LAST_STAND, Set.of(BRUTE), 20, 5, 4);
-		Set<com.jaymoskingdoms.Classes.PlayerClass> warlord = Set.of(WARLORD), brute = Set.of(BRUTE);
+		Set<com.jaymoskingdoms.player.skills.Classes.PlayerClass> warlord = Set.of(WARLORD), brute = Set.of(BRUTE);
 		// Discipline
 		ClassTrees.add(Discipline.MEASURED, warlord, 3, 2, 0, 0, 1, List.of(), List.of());
 		ClassTrees.add(Discipline.RIPOSTE_KEY, warlord, 1, 2, 3, 1, 1, List.of(), List.of());

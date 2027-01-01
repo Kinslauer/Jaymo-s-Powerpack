@@ -12,7 +12,12 @@ blue-violet in four shades, his seams glowing electric pale cyan.
 none of that mod's art used), is the same wyvern cooled from lava: obsidian, basalt ash, ember and crimson hides, the
 seams turned to lava cracks glowing orange, magma yellow, white-hot or crimson fire.
 
-Run from kingdoms/:  python -I tools/gen_kintsugi_dragons.py
+The model itself is baked without its wing boards (gen_dragon_wings.py paints the grown ones), its keys turned the way
+Blockbench 5 stores them, from the repository root:
+  python -I tools/bbmodel_bake.py tools/bbmodels/kintsugi.bbmodel kingdoms/src/main/resources/assets/jaymoskingdoms kintsugi
+    --blockbench-keys --drop leftWing,rightWing --anims wyvern_idle,wyvern_roar,wyvern_flinch,wyvern_death
+
+Run from kingdoms/:  python -I tools/gen_kintsugi_dragons.py, then tools/gen_dragon_wings.py
 """
 import colorsys
 import os

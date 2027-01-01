@@ -11,6 +11,10 @@ import com.jaymoskingdoms.player.faith.Patron;
 import com.jaymoskingdoms.player.faith.Patrons;
 import com.jaymoskingdoms.player.faith.RealmFaiths;
 import com.jaymoskingdoms.player.gear.Crude;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.Skills;
+import com.jaymoskingdoms.player.skills.Sparks;
+import com.jaymoskingdoms.player.skills.Stats;
 import com.jaymoskingdoms.remnants.Monoliths;
 import com.jaymoskingdoms.whaling.Whaling;
 import com.jaymoskingdoms.world.hunters.HunterLodges;
@@ -1430,7 +1434,7 @@ public final class LifeStory {
 	 * Whether {@code player} still owes their story: a newcomer (no heritage, no class, no story yet) whose client has
 	 * this mod. Anyone part-made before stories came finishes on the heritage and class screens instead.
 	 */
-	static boolean owed(ServerPlayer player) {
+	public static boolean owed(ServerPlayer player) {
 		return untold(player) || roadOwed(player);
 	}
 
@@ -1478,7 +1482,7 @@ public final class LifeStory {
 	 * Opens the story screen for {@code player}, with the realms of the world to name. (0.7.356) With MCA's creator still
 	 * to come, the story stops short of the road, which is asked once the creator is done.
 	 */
-	static void ask(ServerPlayer player, boolean forced) {
+	public static void ask(ServerPlayer player, boolean forced) {
 		if (!ServerPlayNetworking.canSend(player, Open.TYPE) || roadOwed(player) && McaCompat.destinyPending(player)) {
 			return;
 		}
@@ -1906,7 +1910,7 @@ public final class LifeStory {
 	 * stasis), then they're put there. Done once; the road stays owed till they're really there, so a death, a
 	 * disconnect or a lost start-up on the way can't cost them the start they chose.
 	 */
-	static void depart(ServerPlayer player) {
+	public static void depart(ServerPlayer player) {
 		String road = player.getAttached(ROAD);
 		if (road == null || !DEPARTED.add(player.getUUID())) {
 			return;
@@ -3212,7 +3216,7 @@ public final class LifeStory {
 	}
 
 	/** (0.7.229) MCA's creator, after the story, is done: the arrival's grace again, if they've a story (it may have run out). */
-	static void arrived(ServerPlayer player) {
+	public static void arrived(ServerPlayer player) {
 		if (of(player) != null) {
 			landSafely(player);
 		}
@@ -4936,7 +4940,7 @@ public final class LifeStory {
 	 * Unmakes {@code player}'s heritage, class and story (not the roads they took: {@link RoadLocks#TOOK}), so the whole life
 	 * story can be told again. From {@code /kingdom story reset} and (0.7.419) the Writ of Rebirth.
 	 */
-	static void unmake(ServerPlayer p) {
+	public static void unmake(ServerPlayer p) {
 		p.removeAttached(STORY);
 		p.removeAttached(FAITH);
 		p.removeAttached(ROAD);

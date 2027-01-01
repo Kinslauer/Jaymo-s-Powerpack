@@ -450,10 +450,13 @@ public final class WebFeral {
 	}
 
 	/** Your own body, drawn round the camera in first person (First-person Model): it doesn't drop to the gallop. */
-	private static boolean ownView(int id) {
+	static boolean ownView(int id) {
 		net.minecraft.client.player.LocalPlayer self = net.minecraft.client.Minecraft.getInstance().player;
 		return self != null && id == self.getId() && FirstPersonCompat.bodyShown();
 	}
+
+	/** A point given for a player's body is this much further out to the side, and front and back, on the big body. */
+	private static final float BIG_WIDE = 2.0F, BIG_DEEP = 3.0F;
 
 	/**
 	 * Where a point on the body (model pixels: x to the wearer's left, y down from the neck, z back) is in the world,
@@ -462,14 +465,23 @@ public final class WebFeral {
 	public static Vec3 bodyPoint(Player player, float partialTick, float bend, float x, float y, float z) {
 		// the big body's frame: the hips LEG_LIFT higher, the torso TORSO long (WebHulk.shift)
 		boolean big = WebSymbiote.bulked(player);
-		float hip = big ? HIP - WebHulkMesh.LEG_LIFT : HIP;
-		float vy = (y - HIP) * (big && y < HIP ? WebHulkMesh.TORSO / 12.0F : 1.0F);
+		// (the red strain's slender body has a frame of its own)
+		boolean slender = big && com.jaymospowers.power.web.WebSymbioteStrains.of(player) == com.jaymospowers.power.web.WebSymbioteStrain.RED;
+		float hip = !big ? HIP : HIP - (slender ? WebSlender.LEG_LIFT : WebHulkMesh.LEG_LIFT);
+		float vy = (y - HIP) * (!big || y >= HIP ? 1.0F : slender ? WebSlender.TORSO_STRETCH : WebHulkMesh.TORSO / 12.0F);
+		float fit = 1.0F;
+		if (big && !slender) {
+			// (a broader, deeper body than a player's)
+			x *= BIG_WIDE;
+			z *= BIG_DEEP;
+			fit = WebHulk.fit(player);
+		}
 		float my = hip + vy * Mth.cos(bend) - z * Mth.sin(bend);
 		float mz = vy * Mth.sin(bend) + z * Mth.cos(bend);
 		float yaw = Mth.lerp(partialTick, player.yBodyRotO, player.yBodyRot) * Mth.DEG_TO_RAD;
 		Vec3 forward = new Vec3(-Mth.sin(yaw), 0.0, Mth.cos(yaw));
 		Vec3 left = new Vec3(Mth.cos(yaw), 0.0, Mth.sin(yaw));
-		double scale = player.getScale() / 16.0;
+		double scale = player.getScale() * fit / 16.0;
 		return player.getPosition(partialTick).add(0.0, (24.0 - my) * scale, 0.0).add(forward.scale(-mz * scale)).add(left.scale(x * scale));
 	}
 }

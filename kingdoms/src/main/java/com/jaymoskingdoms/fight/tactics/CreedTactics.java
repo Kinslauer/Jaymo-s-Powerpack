@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.fight.tactics;
 
-import com.jaymoskingdoms.Classes;
+import com.jaymoskingdoms.player.skills.Classes;
 import com.jaymoskingdoms.player.faith.Clerics;
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.Faction;

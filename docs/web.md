@@ -195,19 +195,35 @@ style" and "the head clips and animates seperately it looks like".
   `SUIT_MOUTH`, `SUIT_TONGUE_SCALE` removed; both its calls in `WebSymbioteLayer`, the growing suit and the worn one).
   The big body keeps its flicks, its lash when Living Armor is put on by hand, and its after-meal lick; Consume's maw
   keeps its tongue on any body (it's eating).
-- **A taller behemoth (`tools/gen_web_hulk.py` → `WebHulkMesh`, `web_symbiote_hulk.png`; 52 boxes):** the hips sit
-  `LEG_LIFT` 4 higher and the neck `BODY_LIFT` 6 higher (along the torso, however it's bent; `WebHulk.shift`), so the
-  torso runs `TORSO` 14 from neck to hips (was 12) and the legs `LEG` 16 (were 12): about 3.6 blocks tall (was 3.05;
-  the hitbox is unchanged). The chest (`core` 13 wide) and lats (18, then `lats_low` 15) taper to a `waist` 9 wide over
-  the pelvis; the abs are longer. Legs: a thick `thigh` (9 wide at the top) over a narrower `thigh_low`, the `knee`
-  hinge at (0, 8.5, -2.5), a heavy `calf`, a slimmer `shin`, the foot. Arms are a pixel longer (`ELBOW` at y 9.5).
-  The suit and goo laid under the big body as it's built or peeled stretch to the frame (`WebHulk.stretch`,
-  `TORSO_STRETCH`, `LEG_STRETCH`). The world-space tendril roots follow the frame (`WebFeral.bodyPoint`), and the
-  wrapping tendrils use its new boxes (`WebSuitWrapLayer.HULK_BOXES`).
+- **The big body is "The Wound" (`tools/gen_web_hulk.py` → `WebHulkMesh`, `web_symbiote_hulk.png`; 126 boxes).** Andy picked it from
+  drawings after the Black Reef film ("the big suit didnt look nearly menacing enough"): "use the existing big suit head on the
+  wound, and instead of the bone white spines incorporate the tendrils and no open chest, the arms should be more posable so
+  give them more joints same with the legs", then "Build it with veins". It is the black and the white strain's (the red one
+  keeps its slender body).
+  - **Frame:** hips `LEG_LIFT` 15 and neck `BODY_LIFT` 23 over a player's (`WebHulk.shift`): legs `LEG` 27, torso `TORSO` 20,
+    arms `ARM` 38 to the claws, shoulders `ARM_OUT` 10 out. About 4.8 blocks standing (was 3.25). The server's hitbox, speed and reach
+    are unchanged (2.7 blocks). `WebHulk.sink` drops the body so the lower foot is on the ground, since the poses sink it for a player's legs.
+  - **Joints:** shoulder → `elbow` → `wrist` → four fingers and a thumb of two joints each; hip → `knee` → `ankle` → `toes`.
+    `WebHulkLimbs` sets them outright from the render state after every other pose (`WebSuitGrowth.settle`, last in
+    `ModelPoses` and `WebModelFeatureRendererMixin`): hands hang and work, splay for a roar, close for a punch, hook on a wall;
+    feet stay flat, roll onto the toes and hang in the air; running, the hands come down to the ground in turn (`planted`,
+    `ground`, `flat`); holding something in the grab, the arm is solved so the palm is at it (`aim`).
+    `WebBrutePose.stride` gives the walk and run their phase, so the knees and elbows keep step with the legs they're on.
+  - **Veins:** `web_symbiote_hulk_glow.png` (violet; `_white` pale gold), four times as fine as the hide, from `VEIN_LINES` in the
+    generator. Drawn once more over the body at full brightness (`WebSymbioteLayer.submitVeins`), beating twice every
+    `WebHulk.BEAT_TICKS`; not in low-end mode.
+  - **Its own tendrils:** four small ones on each arm (`LASHES`), out as far as the big ones are.
+  - **Poses that put the parts back at a player's joints** (`WebClimbPose`, `WebHeldGrabPose`, `WebExecutionPose`) move the body out to its
+    frame again with `WebSuitGrowth.frame` / `framed`; `PoseBlend.bend` turns it about its own hips.
+  - **Tight spaces and first person:** under a low ceiling it is drawn smaller about its feet, down to `WebHulk.FIT_MIN` 0.55
+    (the height of its hitbox), eased over `FIT_TICKS`; round your own camera (First-person Model) it is `FIT_OWN` 0.55, so your
+    eyes are at its neck. Anything aimed off the body divides by `WebHulk.fit`.
+  - What it holds is drawn in its own hand (`WebHulkHandMixin`, `WebHulkLimbs.toHand`); the maw, bloom, cape, wings, spikes,
+    globs and wrapping tendrils are scaled to it (`WebHulk.enlarge`, `WebSuitWrapLayer.HULK_BOXES`).
 - **The head on its neck (`WebHulk.neck`):** it used to turn with the full head yaw and swing its own twitches while
   the torso hunched, breathed and galloped under it, and its offset (`HEAD_FORWARD` 2) wasn't along the torso, so the
   big skull swung into the traps and shoulders. Now its place is in the torso's frame (`HEAD_FORWARD` 4 ahead of the
-  traps, `HEAD_DOWN` -1.5), it turns at most `HEAD_YAW_MAX` 0.45 and rolls `HEAD_ROLL_MAX` 0.12, takes `HEAD_FOLLOW`
+  traps, `HEAD_DOWN` -1.5; now 6.6 and -3.4), it turns at most `HEAD_YAW_MAX` 0.45 and rolls `HEAD_ROLL_MAX` 0.12, takes `HEAD_FOLLOW`
   0.3 of the torso's pitch (its breathing and lean) and is held within `HEAD_BACK_MAX` 0.4 back and `HEAD_FORWARD_MAX`
   0.5 forward of the torso (galloping it looks down along the charge). Its twitch and tilt are smaller
   (`WebFeral.HEAD_TWITCH` 0.1, `HEAD_TILT` 0.04; were 0.25 and 0.12).
@@ -449,6 +465,7 @@ living armor tendrils, and it helps them attack". No blood anywhere in it.
 - **Counter animations (`WebCounterPose`):** all 18 counters (9 web, 9 symbiote) have their own body animation,
   driven by the synced `WebCounter.ACTIVE`; the side is picked from game time so server and client agree.
 - **Hulking big body (`WebHulk`, mesh from `tools/gen_web_hulk.py` → `WebHulkMesh` + `web_symbiote_hulk.png`):**
+  (the body itself is "The Wound" now, see the top; its tongue, jaw and how the limbs bend are as here)
   since 0.11.99 built like a towering green-giant hero (Andy's pick, the TG Heroes Hulk as reference only: that pack is
   All Rights Reserved) but all symbiote: 46 boxes, upright, a broad chest over deep lats, huge shoulders, thick arms
   ending in big fists with bone spurs out of the forearms, tree-trunk legs with clawed toes, the head up on the traps

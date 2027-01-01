@@ -15,6 +15,8 @@ His note on the star's host: "this can give a non solmeri their power and gravit
 
 ## Patches
 
+**The All-Black** (`AllBlack`): beating Xanu wins it. Whoever drew his blood has the plate for good as their Living Armor, over a black or red symbiote, their own head bare. The symbiote's Settings put it away. Nobody else wears it. Op test: `/blackshell allblack`.
+
 1. **One thing more each night** (`ShellThings`), **light brings the drakes** (`ShellLight`), **he takes animals too** (`ShellBeasts`).
 2. **Ring a hole in the sky** (`ShellHoles`): by day, the bell of a town with a court wizard's ward (Kingdoms' `CreeperWard`) opens real daylight over it
    till night. Op test: `/blackshell hole`.
@@ -40,3 +42,20 @@ His note on the star's host: "this can give a non solmeri their power and gravit
    (`WebHive#spire`) does the same. A symbiote's wearer with a bare hand on it sees every drake, hive and taken person marked on their screen for 30 seconds, and loose ones of their
    own kind come to them (`WebSymbioteBlob#called`). He hears it too: that night the drakes come down on whoever it was, and he comes after them (`ShellNights#comesFor`). On the first night he sees to his champion first.
    Somebody taken who's in land that isn't loaded is marked where they were last (`Taken#AWAY`). Op test: `/blackshell spire`.
+20. **The Bellwardens** (Kingdoms' `ShellHunters`; `ShellHunted` is the symbiote's side): once the sky has broken, for 20 days or till their hall is broken, a band in plate comes every
+   day or two for one symbiote's wearer. A blow rings it half off for three seconds (`WebSymbioteJar#ring`). Whoever they bring down is carried home over a shoulder and chained in a cell
+   (`StoryHard#shackle`, camp `ShellHunters#CAMP`), and so is anybody who strikes them or shelters a host. The hall is dug when somebody first comes near: tanks, cells, a great bell, and one
+   or two in the cells who've gone bad (`Taken#LOCKED_UP`). Op tests: `/blackshell hunters`, `/blackshell hunters hall`.
+21. **The Pallbearer** (`Pallbearer`, `PallJoint`, `pall/PallBody`; client `PallbearerRenderer`, `PallbearerClient`): with the sky all shut, a giant 100 blocks tall comes to him when he comes
+   down. `PallBody` works out its bones on both sides from where its feet are planted, so its knees are where they're drawn. Only its ankles and knees can be hurt (`PallJoint`, four living
+   boxes nobody sees); both knees broken it's down three minutes, and a Tinkerer or a nanite user can climb into its chest and walk it for three. A step tramples what was built there
+   (`Pallbearer#tramples`, mob griefing). It goes when he does, and after a restart comes again if he's still up. Model: `tools/gen_pallbearer.py`. Op tests: `/blackshell giant`,
+   `/blackshell giant down`, `/blackshell giant end`.
+22. **The Unburied** (`Unburied`, `BestDay`, `BlackDead`, `reef/UnburiedShape`): a headless giant on its back in the air 820 blocks out from his throne, part of the Reef's own land (`ReefShape#unburied`).
+   Six to ten sleep on it in cocoons, up to five of them players' dead characters who died in the black. A hand on one puts you in their best day, a room in `best_day`, with one thing in it wrong to
+   strike. All awake, a thread hangs from its neck (`Unburied#hang`), and a Star Piece cuts it. That's kept for good (`Unburied.CUT`): beaten anywhere, he dies where he falls (`ReefKing#beaten`,
+   `Unburied#dies`) and whoever beat him has the crown. Op tests: `/blackshell unburied`, and `wake`, `cut`, `reset` after it.
+23. **Inside the black** (`InsideBlack`, `PaleDrake`, `reef/PaleLand`): with the black here, a player whose bond is 60 or more and whose death has just been let through (a phase after `Downed`'s last, before
+   `Mortality` rolls on it) goes to `inside_black` instead, once a night. What they had on is kept slot by slot on them (`InsideBlack#AWAY`) and put back when they're out. The land is the Overworld's own generator's with every
+   block turned pale. Three chains, four guards, two to four who wore it before (`BlackDead`); the drake flies them to where they woke. Dead or late, `Downed#letDie` goes ahead where their body lies. Op tests:
+   `/blackshell inside`, and `free`, `home` after it.

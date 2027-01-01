@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.client.forms;
 
-import com.jaymoskingdoms.BarAbilities;
+import com.jaymoskingdoms.player.skills.BarAbilities;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.forms.FormSkills;
 import com.mojang.blaze3d.platform.InputConstants;

@@ -1,11 +1,11 @@
 package com.jaymoskingdoms.trees;
 
-import static com.jaymoskingdoms.Classes.PlayerClass.MAGE;
+import static com.jaymoskingdoms.player.skills.Classes.PlayerClass.MAGE;
 
-import com.jaymoskingdoms.ArcaneExtras;
-import com.jaymoskingdoms.ClassForks;
-import com.jaymoskingdoms.ClassTrees;
-import com.jaymoskingdoms.Skills.Perk;
+import com.jaymoskingdoms.player.skills.ArcaneExtras;
+import com.jaymoskingdoms.player.skills.ClassForks;
+import com.jaymoskingdoms.player.skills.ClassTrees;
+import com.jaymoskingdoms.player.skills.Skills.Perk;
 import java.util.List;
 import java.util.Set;
 

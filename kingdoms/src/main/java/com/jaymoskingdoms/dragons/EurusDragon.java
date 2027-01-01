@@ -6,6 +6,7 @@ import com.jaymoskingdoms.PowersCompat;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -40,9 +41,10 @@ public class EurusDragon extends WindDragon {
 	/** How loud its wingbeats are (Notus 2): sharp and quick. */
 	static final float FLAP_VOLUME = 1.0F;
 	/** Its riders' seat height (blocks): (0.7.329) the Kintsugi wyvern's back, drawn at 0.28. */
-	static final double SEAT_HEIGHT = 1.65;
+	/** Its back under each rider: it slopes up to the shoulders as it stands on its wings, and is level in flight. */
+	static final double SEAT_FRONT = 1.93, SEAT_BACK = 1.66, SEAT_FRONT_AIR = 1.99, SEAT_BACK_AIR = 2.06, WING_SPAN = 4.3;
 	/** Its mouth, on the ground and in the air: how far ahead of its middle, and how high above its feet (0.7.329: the wyvern's). */
-	static final double MOUTH_AHEAD_GROUND = 1.7, MOUTH_UP_GROUND = 1.5, MOUTH_AHEAD_AIR = 1.9, MOUTH_UP_AIR = 1.0;
+	static final double MOUTH_AHEAD_GROUND = 2.0, MOUTH_UP_GROUND = 1.2, MOUTH_AHEAD_AIR = 2.5, MOUTH_UP_AIR = 0.8;
 	/** How much faster a Wind user flies it: in rain or thunder, and in clear weather. */
 	static final float STORM_RIDER = 1.3F, CLEAR_RIDER = 1.15F;
 
@@ -103,7 +105,13 @@ public class EurusDragon extends WindDragon {
 
 	@Override
 	protected Vec3 seat(int index) {
-		return new Vec3(0.0, SEAT_HEIGHT, index == 0 ? 0.2 : -0.45);
+		double y = index == 0 ? Mth.lerp(aloft(), SEAT_FRONT, SEAT_FRONT_AIR) : Mth.lerp(aloft(), SEAT_BACK, SEAT_BACK_AIR);
+		return new Vec3(0.0, y, index == 0 ? 0.2 : -0.45);
+	}
+
+	@Override
+	protected double wingSpan() {
+		return WING_SPAN;
 	}
 
 	/** Faster in a storm, wild: the rain and the thunder are its element. */
@@ -221,5 +229,10 @@ public class EurusDragon extends WindDragon {
 			this.idle = 0;
 		}
 		return hurt;
+	}
+
+	@Override
+	protected float beatSeconds() {
+		return 0.95F;
 	}
 }

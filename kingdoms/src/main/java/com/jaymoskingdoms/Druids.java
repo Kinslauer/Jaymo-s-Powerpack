@@ -1,8 +1,12 @@
 package com.jaymoskingdoms;
 
-import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.ClassTrees;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
 import com.jaymoskingdoms.fight.pathing.Pace;
 import com.jaymoskingdoms.fight.tactics.FoeStudy;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.FaithExtras;
+import com.jaymoskingdoms.player.skills.Paths;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
 import java.util.List;
@@ -74,12 +78,12 @@ public final class Druids {
 	static final String WINGS_TAG = "jaymoskingdoms_hawk_wings";
 	static final double WOLF_HEALTH = 4.0, BEAR_HEALTH = 10.0, HAWK_HEALTH = -4.0, FISH_HEALTH = 0.0, BEAR_KNOCKBACK = 0.5;
 	/** The stand-in beasts' kin: the entity paths each shape is studied from. */
-	static final Map<String, List<String>> KIN = Map.of(WOLF, List.of("wolf", "feral_wolf", "coyote"), BEAR, List.of("polar_bear", "grizzly"),
+	public static final Map<String, List<String>> KIN = Map.of(WOLF, List.of("wolf", "feral_wolf", "coyote"), BEAR, List.of("polar_bear", "grizzly"),
 		HAWK, List.of("parrot", "pigeon", "bat"), FISH, List.of("cod", "salmon", "tropical_fish", "pufferfish"), WildShapes.FOX, List.of("fox"),
 		WildShapes.STAG, List.of("deer"));
 
 	/** The entity paths a form is studied from: a shape's kin, or the one beast of a {@code "mob:"} form. */
-	static List<String> kin(String form) {
+	public static List<String> kin(String form) {
 		List<String> kin = KIN.get(form);
 		if (kin != null) {
 			return kin;
@@ -128,7 +132,7 @@ public final class Druids {
 	private Druids() {
 	}
 
-	static void register() {
+	public static void register() {
 		SPRIG = Arcana.item("druid_sprig", p -> new CastingFocus(p.stacksTo(1), false));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> output.accept(SPRIG));
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(Druids::tick);
@@ -168,7 +172,7 @@ public final class Druids {
 		});
 	}
 
-	static void clear() {
+	public static void clear() {
 		SHAPES_WORN.clear();
 		RESTING.clear();
 		BeastForms.clear();
@@ -179,12 +183,12 @@ public final class Druids {
 		return Classes.scaled(player, PlayerClass.DRUID, SHAPES) + Paths.extraShapes(player);
 	}
 
-	static void begin(ServerPlayer player) {
+	public static void begin(ServerPlayer player) {
 		player.setAttached(SELECTED, "");
 	}
 
 	/** The class is unmade: the shape is shed. */
-	static void unmake(ServerPlayer player) {
+	public static void unmake(ServerPlayer player) {
 		end(player, false);
 	}
 
@@ -236,7 +240,7 @@ public final class Druids {
 	// ---- the key ------------------------------------------------------------------------------------------------------------------
 
 	/** The class key: take the selected shape or let it go; with sneak, pick the next one studied (held: {@link #held}). */
-	static void key(ServerPlayer player, boolean sneak) {
+	public static void key(ServerPlayer player, boolean sneak) {
 		if (!(player.level() instanceof ServerLevel level)) {
 			return;
 		}
@@ -297,7 +301,7 @@ public final class Druids {
 	}
 
 	/** (class trees) Sneak and the key held: Barkskin, in a shape or out of one. False when it isn't theirs. */
-	static boolean held(ServerPlayer player) {
+	public static boolean held(ServerPlayer player) {
 		return WildShapes.bark(player, shapes(player));
 	}
 
@@ -437,7 +441,7 @@ public final class Druids {
 	}
 
 	/** The shape is shed ({@code pause}: they chose it, and wait a moment before the next). */
-	static void end(ServerPlayer player, boolean pause) {
+	public static void end(ServerPlayer player, boolean pause) {
 		Shape shape = SHAPES_WORN.remove(player.getUUID());
 		if (shape == null) {
 			return;

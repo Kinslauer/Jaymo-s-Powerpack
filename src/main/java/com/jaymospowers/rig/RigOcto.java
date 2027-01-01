@@ -116,7 +116,7 @@ public final class RigOcto {
 	/** Synced moves ({@link RigMoves}). */
 	public static final int MOVE_GRAB = 80, MOVE_HOLD = 81, MOVE_HURL = 82, MOVE_SKEWER = 83, MOVE_PINWHEEL = 84, MOVE_VAULT = 85,
 		MOVE_DIVE = 86, MOVE_ANCHOR = 87, MOVE_LANCE = 88, MOVE_CRESCENT = 89, MOVE_CLAMP = 90, MOVE_LAUNCH = 91, MOVE_WATCH = 92,
-		MOVE_JAB = 93, MOVE_CROSS = 94, MOVE_BLAST = 95, MOVE_WIND = 96;
+		MOVE_JAB = 93, MOVE_CROSS = 94, MOVE_BLAST = 95, MOVE_WIND = 96, MOVE_HAMMER = 97;
 	public static final int GRAB_TICKS = 8, HOLD_TICKS = 300, HURL_TICKS = 8, SKEWER_TICKS = 22, PINWHEEL_TICKS = 50, VAULT_TICKS = 14,
 		DIVE_TICKS = 30, ANCHOR_TICKS = 16, STRIKE_TICKS = 8, WATCH_STRIKE_TICKS = 6, JAB_TICKS = 7, CROSS_TICKS = 8, BLAST_TICKS = 16;
 	/**
@@ -495,7 +495,7 @@ public final class RigOcto {
 			case MOVE_HOLD -> HOLD_TICKS;
 			case MOVE_HURL -> HURL_TICKS;
 			case MOVE_WIND -> HOLD_TICKS;
-			case MOVE_SKEWER -> SKEWER_TICKS;
+			case MOVE_SKEWER, MOVE_HAMMER -> SKEWER_TICKS;
 			case MOVE_PINWHEEL -> PINWHEEL_TICKS;
 			case MOVE_VAULT -> VAULT_TICKS;
 			case MOVE_DIVE -> DIVE_TICKS;
@@ -970,6 +970,13 @@ public final class RigOcto {
 		HOISTS.put(player.getUUID(), new Hoist(target.getUUID()));
 	}
 
+	/** What the arms hold lifted over your head and slammed down ahead, the once (a Shift + held left click with someone in them). */
+	static void hammer(ServerPlayer player, LivingEntity held) {
+		RigMoves.start(player, MOVE_HAMMER);
+		servo(player, 1.0F);
+		HOISTS.put(player.getUUID(), new Hoist(held.getUUID()));
+	}
+
 	private static void tickHoist(ServerPlayer player, Hoist hoist) {
 		ServerLevel level = player.level();
 		Entity e = level.getEntity(hoist.target);
@@ -1000,6 +1007,7 @@ public final class RigOcto {
 			float mul = RigActives.levelDamage(player);
 			Vec3 at = t.position();
 			t.hurtServer(level, level.damageSources().playerAttack(player), SLAM_DAMAGE * mul);
+			com.jaymospowers.core.wounds.Tripped.lay(t, com.jaymospowers.core.wounds.Tripped.MIN_TICKS);
 			for (LivingEntity o : around(player, at, SPLASH_REACH)) {
 				if (o != t) {
 					o.hurtServer(level, level.damageSources().playerAttack(player), SPLASH_DAMAGE * mul);

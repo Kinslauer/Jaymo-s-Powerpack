@@ -47,7 +47,8 @@ public final class WebRisingKick {
 	}
 
 	static void start(ServerPlayer player, LivingEntity foe) {
-		WebDown.tear(foe);
+		// (webbed to the ground or cocooned, it's held to the spot every tick: torn out of that first, or the pull does nothing)
+		WebStrength.unbind(foe);
 		LIVE.put(player.getUUID(), new Live(foe.getId(), player.level().getGameTime()));
 		WebPower.pose(player, WebPose.DROP_KICK, player.getRandom().nextBoolean() ? 1 : -1);
 		ServerPlayNetworking.send(player, new WebNet.Nudge(new Vec3(player.getDeltaMovement().x * 0.3, 0.3, player.getDeltaMovement().z * 0.3)));

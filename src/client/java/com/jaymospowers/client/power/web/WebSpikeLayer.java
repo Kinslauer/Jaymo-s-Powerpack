@@ -48,6 +48,10 @@ final class WebSpikeLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 	private static final float[][] MIDDLES = {
 		{0.0F, 10.0F, 0.0F}, {0.0F, 7.0F, 0.0F}, {5.0F, 5.0F, 0.0F}, {-5.0F, 5.0F, 0.0F}, {1.9F, -5.0F, 0.0F}, {-1.9F, -5.0F, 0.0F},
 	};
+	/** On the big body each part's spikes root this much further out (across, down and through), on its skin. */
+	private static final float[][] BIG_BODY = {
+		{1.4F, 1.4F, 1.4F}, {3.0F, 1.67F, 3.8F}, {2.4F, 2.5F, 2.8F}, {2.4F, 2.5F, 2.8F}, {2.2F, 2.1F, 2.3F}, {2.2F, 2.1F, 2.3F},
+	};
 	/** A spike: tapering sections (thickness, model pixels), each this long; its length is stretched to {@link #REACH}. */
 	private static final float[] TAPER = {5.0F, 4.2F, 3.2F, 2.2F, 1.0F};
 	private static final float SECTION = 4.0F;
@@ -174,9 +178,11 @@ final class WebSpikeLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 		private final ModelPart[] spikes;
 		/** Each spike's share of the full reach, and how late it fires (ticks). */
 		private final float[] reach, delay;
+		private final int part;
 
 		SpikeModel(ModelPart root, int count, int part) {
 			super(root, RenderTypes::entityCutout);
+			this.part = part;
 			this.spikes = new ModelPart[count];
 			this.reach = new float[count];
 			this.delay = new float[count];
@@ -199,6 +205,8 @@ final class WebSpikeLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 			float chain = ((TAPER.length - 1) * (SECTION - 0.2F) + SECTION) / 16.0F;
 			// (the white strain's Recoil: short, thick nubs instead)
 			boolean nubs = WebStrainLook.of(state) == com.jaymospowers.power.web.WebSymbioteStrain.WHITE;
+			// (setupAnim above put them back at their roots)
+			float big = WebSuitGrowth.slender(state) ? 0.0F : WebSuitGrowth.hulkness(state);
 			float length = nubs ? NUB_LENGTH : 1.0F, girth = nubs ? NUB_THICK : 1.0F;
 			for (int i = 0; i < this.spikes.length; i++) {
 				float age = at - this.delay[i];
@@ -207,6 +215,12 @@ final class WebSpikeLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 					: age < RETRACT_AT ? 1.0F : 1.0F - smooth((age - RETRACT_AT) / (WebSymbiote.SPIKE_TICKS - STAGGER - RETRACT_AT));
 				ModelPart spike = this.spikes[i];
 				spike.visible = out > 0.01F;
+				if (big > 0.0F) {
+					float[] wide = BIG_BODY[this.part];
+					spike.x *= Mth.lerp(big, 1.0F, wide[0]);
+					spike.y *= Mth.lerp(big, 1.0F, wide[1]);
+					spike.z *= Mth.lerp(big, 1.0F, wide[2]);
+				}
 				// a touch of overshoot as it lands full length
 				float kick = age > SHOOT_TICKS && age < SHOOT_TICKS + 2.0F ? 0.06F * Mth.sin((age - SHOOT_TICKS) / 2.0F * Mth.PI) : 0.0F;
 				spike.zScale = Math.max(0.02F, out * (1.0F + kick) * REACH * this.reach[i] / chain * length);

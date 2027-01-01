@@ -1,11 +1,11 @@
 package com.jaymoskingdoms.fight.combat;
 
-import com.jaymoskingdoms.ClassPerks;
+import com.jaymoskingdoms.player.skills.ClassPerks;
 import com.jaymoskingdoms.fight.stealth.HiddenBlade;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.PowersCompat;
-import com.jaymoskingdoms.Sigils;
-import com.jaymoskingdoms.Skills;
+import com.jaymoskingdoms.player.skills.Sigils;
+import com.jaymoskingdoms.player.skills.Skills;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;

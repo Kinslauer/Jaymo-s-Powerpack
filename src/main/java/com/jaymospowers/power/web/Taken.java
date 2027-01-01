@@ -45,8 +45,8 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Taken {
 	// ---- tuning ----
-	/** Somebody lost on the Reef, or taken out in our own world. */
-	public static final int LOST = 1, HOME = 2;
+	/** Somebody lost on the Reef, or taken out in our own world; or one the Bellwardens had in a cell, whom it never let go of ({@link ShellHunted#turnsBad}). */
+	public static final int LOST = 1, HOME = 2, LOCKED_UP = 3;
 	/** How far off they see somebody to fight (blocks), how fast they come (times their walk), and how often they look (ticks). */
 	private static final double SEES = 32.0, COMES = 1.25;
 	private static final int LOOKS = 10;

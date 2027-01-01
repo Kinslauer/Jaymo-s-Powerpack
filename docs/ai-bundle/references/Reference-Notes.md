@@ -526,3 +526,11 @@ audio in Feudal Chronicles is not covered by its maker's word.
   Gemini's Java models don't fit the skins: the real models are the OptiFine `.jem` files in `optifine/cem`, to convert. For Mohknee. Ours already:
   Snow Widow, River Child, Black Swell, the two clans, ronin, maple and ginkgo woods, hot springs, tansu.
 - Picks page: https://claude.ai/artifact/NsoovfMVKMhoDNJAmQ4k6W (24 rows, waiting for Andy).
+
+### "Stages of decomposition of a body in RDR2" (video file from Andy, 2026-12-31)
+Red Dead Redemption 2 footage, 2:14, one body looked at on days 0, 1, 2, 3, 5, 7 and 10. Reference only, nothing copied.
+Day 1 belly out and shirt stained; 2 to 3 black sores on belly, chest and thigh, face dark, hands still whole; 5 an open wet
+back, a vulture on it; 7 grey hide shrunk on the bones, skull bare, clothes gone; 10 clean bones that can be shot apart. At
+0:26 a brown rat is locked onto: "Study" (held about 1.5 s, the key's ring fills, the camera follows), "Compendium updated",
+then "Show Info" and "Track". Took the order of the stages (Kitchen `RotPaint`, `Swell`) and the study key (Kingdoms
+`Studying`). Left out: Track, and shooting bones apart one by one.

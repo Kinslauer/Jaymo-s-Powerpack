@@ -1,8 +1,8 @@
 package com.jaymoskingdoms.trees;
 
-import static com.jaymoskingdoms.Classes.PlayerClass.*;
+import static com.jaymoskingdoms.player.skills.Classes.PlayerClass.*;
 
-import com.jaymoskingdoms.SpellUpgrades;
+import com.jaymoskingdoms.player.skills.SpellUpgrades;
 import java.util.EnumSet;
 import java.util.List;
 

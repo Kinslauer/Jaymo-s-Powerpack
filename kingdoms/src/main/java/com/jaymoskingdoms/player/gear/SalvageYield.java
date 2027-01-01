@@ -1,8 +1,8 @@
 package com.jaymoskingdoms.player.gear;
 
-import com.jaymoskingdoms.ClassTrees;
-import com.jaymoskingdoms.Classes;
-import com.jaymoskingdoms.Skills;
+import com.jaymoskingdoms.player.skills.ClassTrees;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.Skills;
 import net.minecraft.world.entity.player.Player;
 
 /**

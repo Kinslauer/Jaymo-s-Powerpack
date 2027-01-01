@@ -157,7 +157,7 @@ public final class BruteRite {
 		}
 	}
 
-	static boolean known(Player player) {
+	public static boolean known(Player player) {
 		return Boolean.TRUE.equals(player.getAttached(KNOWN));
 	}
 
@@ -183,7 +183,7 @@ public final class BruteRite {
 	 * The Blood Sorcerer's sneak-and-{@code J} with a bound captive in sight, once they know the rite: begins it. True if it
 	 * took the key (begun, or refused with a word); false to let the key do its usual work.
 	 */
-	static boolean key(ServerPlayer player, ServerLevel level) {
+	public static boolean key(ServerPlayer player, ServerLevel level) {
 		if (!known(player) || RITES.containsKey(player.getUUID())) {
 			return false;
 		}

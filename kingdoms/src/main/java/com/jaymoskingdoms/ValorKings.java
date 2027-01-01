@@ -79,7 +79,7 @@ public final class ValorKings {
 	private ValorKings() {
 	}
 
-	static void register() {
+	public static void register() {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			READY.clear();
 			CLASHED.clear();

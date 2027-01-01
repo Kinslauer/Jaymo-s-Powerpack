@@ -193,6 +193,9 @@ public final class MobExecutions {
 		long at;
 		/** Taken on its feet by the blow that would have killed it ({@link #tearFrom}): held up, not lying there. */
 		boolean seized;
+		/** One of a web slinger's or a symbiote's own moves ({@link MobScenes}), and its tick last played; null: its usual one. */
+		MobScenes.@Nullable Choice scene;
+		int played = -1;
 
 		Execution(UUID victim, @Nullable LivingEntity body, Mob mob, Move move, long claimed) {
 			this.victim = victim;
@@ -227,7 +230,7 @@ public final class MobExecutions {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
 			if (entity instanceof Mob mob && BY_MOB.containsKey(mob) && taken > 0.0F && Downed.attack(source)) {
 				Execution e = BY_MOB.get(mob);
-				if (e.at == 0L || mob.level().getGameTime() - e.at < STRIKE) {
+				if (unstruck(e)) {
 					boolean scene = e.at != 0L;
 					LivingEntity victim = e.body != null ? e.body
 						: mob.level().getServer() == null ? null : mob.level().getServer().getPlayerList().getPlayer(e.victim);
@@ -257,7 +260,7 @@ public final class MobExecutions {
 	 */
 	public static boolean taunted(Mob mob, LivingEntity by) {
 		Execution e = BY_MOB.get(mob);
-		if (e == null || e.at != 0L && mob.level().getGameTime() - e.at >= STRIKE) {
+		if (e == null || !unstruck(e)) {
 			return false;
 		}
 		boolean scene = e.at != 0L;
@@ -277,7 +280,7 @@ public final class MobExecutions {
 	 */
 	static boolean kicked(ServerLevel level, Mob mob, ServerPlayer player) {
 		Execution e = BY_MOB.get(mob);
-		if (e == null || !e.victim.equals(player.getUUID()) || e.at != 0L && level.getGameTime() - e.at >= STRIKE) {
+		if (e == null || !e.victim.equals(player.getUUID()) || !unstruck(e)) {
 			return false;
 		}
 		boolean scene = e.at != 0L;
@@ -461,9 +464,16 @@ public final class MobExecutions {
 		// the ones under way
 		for (Iterator<Execution> it = new ArrayList<>(BY_VICTIM.values()).iterator(); it.hasNext();) {
 			Execution e = it.next();
+			if (e.scene != null && e.at != 0L && !unstruck(e)) {
+				// (they're dead, or whoever they woke up as is: only it has anything left to do)
+				if (!(e.mob.level() instanceof ServerLevel level) || !e.mob.isAlive() || Downed.isDowned(e.mob) || MobScenes.over(level, e.mob)) {
+					stop(e, false);
+				}
+				continue;
+			}
 			LivingEntity victim = e.body != null ? e.body : server.getPlayerList().getPlayer(e.victim);
 			if (victim == null || victim.isRemoved() || !(victim.level() instanceof ServerLevel level) || e.mob.level() != level || !e.mob.isAlive()
-				|| Downed.isDowned(e.mob) || !(Downed.isDowned(victim) || e.body != null && (Tripped.tripped(victim) || e.seized)) || !victim.isAlive()
+				|| Downed.isDowned(e.mob) || !(Downed.isDowned(victim) || e.body != null && (Tripped.tripped(victim) || e.seized) || e.scene != null) || !victim.isAlive()
 				|| Carry.isCarried(victim) || victim.isPassenger()
 				|| victim.hasAttached(Downed.RISING)) {
 				stop(e, true);
@@ -475,6 +485,11 @@ public final class MobExecutions {
 			return;
 		}
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			if (player.isAlive() && !player.isCreative() && !player.isSpectator() && !BY_VICTIM.containsKey(player.getUUID()) && MobScenes.nearlyDead(player)
+				&& player.level() instanceof ServerLevel level) {
+				nearlyDead(level, player);
+				continue;
+			}
 			if (!Downed.isDowned(player) || BY_VICTIM.containsKey(player.getUUID()) || player.isCreative() || player.isSpectator()
 				|| !player.isAlive() || Carry.isCarried(player) || player.isPassenger() || player.hasAttached(Downed.RISING)
 				|| !(player.level() instanceof ServerLevel level) || level.getGameTime() - Downed.since(player) < GRACE_TICKS) {
@@ -484,6 +499,30 @@ public final class MobExecutions {
 			if (mob != null) {
 				claim(new Execution(player.getUUID(), null, mob, moveFor(mob, player), level.getGameTime()));
 			}
+		}
+	}
+
+	/**
+	 * {@code player} is on their feet with a heart or less left: one fighting them who does these, and is on them already,
+	 * ends it there and then ({@link MobScenes}).
+	 */
+	private static void nearlyDead(ServerLevel level, ServerPlayer player) {
+		long now = level.getGameTime();
+		for (Mob mob : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(MobScenes.REACH), MobScenes::does)) {
+			Long shaken = SHAKEN.get(mob);
+			if (shaken != null && now < shaken || BY_MOB.containsKey(mob) || !fighting(mob, player) || !able(mob, player) || Finishers.busy(mob) || Finishers.targeted(mob)
+				|| mob.distanceTo(player) > MobScenes.REACH || !mob.hasLineOfSight(player)) {
+				continue;
+			}
+			MobScenes.Choice choice = MobScenes.pick(mob, player);
+			if (choice == null) {
+				continue;
+			}
+			Execution e = new Execution(player.getUUID(), null, mob, moveOf(mob), now);
+			e.scene = choice;
+			claim(e);
+			begin(level, e, player);
+			return;
 		}
 	}
 
@@ -621,6 +660,10 @@ public final class MobExecutions {
 			begin(level, e, victim);
 			return;
 		}
+		if (e.scene != null) {
+			scene(level, e, victim);
+			return;
+		}
 		int t = (int)(now - e.at);
 		if (t < STRIKE && com.jaymospowers.core.finisher.ExecutionLock.broken(level, victim)) {
 			// (Andy, 2026-12-02) moved off its spot, or heaved off by them: it hits the ground, and they're spared
@@ -669,6 +712,31 @@ public final class MobExecutions {
 		}
 	}
 
+	/** A tick of one of {@link MobScenes}' moves: as the others, but both of them are drawn all over the place, so only a struggle throws it off. */
+	private static void scene(ServerLevel level, Execution e, LivingEntity victim) {
+		Mob mob = e.mob;
+		int kill = e.scene.kind().kill(), now = MobScenes.at(level, mob);
+		if (now < 0 || e.played < kill && (com.jaymospowers.core.finisher.ExecutionLock.broken(level, victim, true) || mob.distanceTo(victim) > MobScenes.REACH * 3.0)) {
+			stop(e, true);
+			com.jaymospowers.core.finisher.ExecutionLock.throwOff(level, mob, victim);
+			return;
+		}
+		mob.getNavigation().stop();
+		while (e.played < now) {
+			MobScenes.tick(level, mob, victim, ++e.played);
+			if (e.played == kill) {
+				com.jaymospowers.core.finisher.ExecutionLock.release(victim);
+				hold(victim, false);
+				MobScenes.kills(level, mob, victim);
+			}
+		}
+	}
+
+	/** Whether {@code mob}'s blow hasn't landed yet: until then one on it breaks it off. */
+	private static boolean unstruck(Execution e) {
+		return e.at == 0L || (e.scene != null ? e.played < e.scene.kind().kill() : e.mob.level().getGameTime() - e.at < STRIKE);
+	}
+
 	/** It's there: the scene begins, and the victim's film. */
 	private static void begin(ServerLevel level, Execution e, LivingEntity victim) {
 		Mob mob = e.mob;
@@ -679,6 +747,14 @@ public final class MobExecutions {
 		hold(victim, true);
 		// locked in, both of them, as a grapple: no heave from a downed body, only a player's struggle
 		com.jaymospowers.core.finisher.ExecutionLock.lock(mob, victim, 0.0F);
+		if (e.scene == null && mob.level() == level) {
+			e.scene = MobScenes.pick(mob, victim);
+		}
+		if (e.scene != null) {
+			// (filmed by the execution camera, as a player's would be)
+			MobScenes.begin(level, mob, victim, e.scene);
+			return;
+		}
 		if (victim instanceof ServerPlayer player) {
 			UltimateFilm.play(player, UltimateFilm.DUTCH, SCENE_TICKS, mob.getEyePosition(), mob, 0.0);
 			UltimateFilm.witnessed(mob, UltimateFilm.DUTCH, SCENE_TICKS, mob.getEyePosition(), mob, WITNESSES);
@@ -920,6 +996,7 @@ public final class MobExecutions {
 			// (let down, if it had them up)
 			victim.removeAttached(Dismember.HOISTED);
 		}
+		MobScenes.end(e.mob, victim);
 		e.mob.getNavigation().stop();
 		if (thwarted) {
 			SHAKEN.put(e.mob, e.mob.level().getGameTime() + SHAKEN_TICKS);

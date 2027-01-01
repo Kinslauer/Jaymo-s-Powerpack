@@ -5,11 +5,13 @@ import com.evandev.fieldguide.api.attribute.GuideAttribute;
 import com.evandev.fieldguide.api.seasons.Season;
 import com.evandev.fieldguide.api.seasons.SeasonsAPI;
 import com.evandev.fieldguide.client.ClientFieldGuideManager;
+import com.evandev.fieldguide.client.gui.screens.FieldGuideCategoryScreen;
+import com.evandev.fieldguide.client.gui.screens.FieldGuideEntryScreen;
 import com.evandev.fieldguide.entry.EntryResolver;
 import com.jaymoskingdoms.BeastForms;
 import com.jaymoskingdoms.world.hunters.Bestiary;
-import com.jaymoskingdoms.Classes;
-import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
 import com.jaymoskingdoms.fight.tactics.FoeStudy;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.fieldguide.FieldGuideTies;
@@ -78,6 +80,20 @@ public final class FieldGuideClientTies {
 	/** Whether the local player scans with the naked eye: a Ranger. */
 	public static boolean rangerEye(Minecraft minecraft) {
 		return minecraft.player != null && Classes.is(minecraft.player, PlayerClass.RANGER);
+	}
+
+	/** Opens the guide at {@code type}'s page (as Field Guide opens the one you just earned); nothing if it has none you know. */
+	public static void open(EntityType<?> type) {
+		ClientFieldGuideManager guide = ClientFieldGuideManager.getInstance();
+		Object entry = guide.getEntryForTarget(type);
+		if (entry == null || !ClientFieldGuideManager.isUnlocked(entry)) {
+			return;
+		}
+		com.evandev.fieldguide.api.Category category = guide.getCategoryForEntry(entry);
+		if (category != null) {
+			Minecraft.getInstance().gui.setScreen(new FieldGuideEntryScreen(
+				new FieldGuideCategoryScreen(category, FieldGuideCategoryScreen.getPageForEntry(category, entry)), entry));
+		}
 	}
 
 	// ---- what a page's entry is ---------------------------------------------------------------------------------------------

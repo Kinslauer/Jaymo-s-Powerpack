@@ -1,11 +1,11 @@
 package com.jaymoskingdoms.trees;
 
-import static com.jaymoskingdoms.Classes.PlayerClass.SORCERER;
+import static com.jaymoskingdoms.player.skills.Classes.PlayerClass.SORCERER;
 
-import com.jaymoskingdoms.ArcaneExtras;
-import com.jaymoskingdoms.ClassTrees;
-import com.jaymoskingdoms.Sigils;
-import com.jaymoskingdoms.Skills.Perk;
+import com.jaymoskingdoms.player.skills.ArcaneExtras;
+import com.jaymoskingdoms.player.skills.ClassTrees;
+import com.jaymoskingdoms.player.skills.Sigils;
+import com.jaymoskingdoms.player.skills.Skills.Perk;
 import com.jaymoskingdoms.SorcererElements;
 import java.util.List;
 import java.util.Set;
@@ -20,7 +20,7 @@ final class SorcererTree {
 	}
 
 	static void build() {
-		Set<com.jaymoskingdoms.Classes.PlayerClass> sorcerer = Set.of(SORCERER);
+		Set<com.jaymoskingdoms.player.skills.Classes.PlayerClass> sorcerer = Set.of(SORCERER);
 		ClassTrees.add(Sigils.CRAFT, sorcerer, 3, 2, 0, 0, 1, List.of(), List.of());
 		ClassTrees.moved(Perk.SORCERY, sorcerer, 0, 0, 3);
 		ClassTrees.moved(Perk.KILLING_CLEAVE_SORCERY, sorcerer, 24, 6, 3, "sorcery");
@@ -55,7 +55,7 @@ final class SorcererTree {
 	}
 
 	/** Two perks side by side at {@code row}, from column {@code col}: one or the other. */
-	private static void pair(Set<com.jaymoskingdoms.Classes.PlayerClass> classes, String a, String b, int level, int cost, int row, int col,
+	private static void pair(Set<com.jaymoskingdoms.player.skills.Classes.PlayerClass> classes, String a, String b, int level, int cost, int row, int col,
 		List<String> requires) {
 		ClassTrees.add(a, classes, 1, cost, level, row, col, requires, List.of(b));
 		ClassTrees.add(b, classes, 1, cost, level, row, col + 1, requires, List.of(a));

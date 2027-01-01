@@ -12,6 +12,6 @@ public final class WyvernClient {
 	}
 
 	public static void register() {
-		EntityRenderers.register(Wyverns.WYVERN, c -> new WindDragonRenderer<>(c, "wyvern", new WyvernModel(WyvernModel.createBodyLayer().bakeRoot()), SHADOW, SCALE, REACH));
+		EntityRenderers.register(Wyverns.WYVERN, c -> new WindDragonRenderer<>(c, "wyvern", new WyvernModel(WyvernModel.createBodyLayer().bakeRoot()), SHADOW, SCALE, REACH).wings("wyvern", false));
 	}
 }

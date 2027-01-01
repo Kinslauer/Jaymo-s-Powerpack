@@ -1,6 +1,8 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Careers.Job;
+import com.jaymoskingdoms.player.skills.Renown;
+import com.jaymoskingdoms.player.skills.Skills;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.List;
@@ -149,7 +151,7 @@ public final class TitleChoice {
 	}
 
 	/** The title code (as {@link Renown#TITLE}) {@code player}'s alignment shows over their head, by what they wear. */
-	static int renownCode(Player player) {
+	public static int renownCode(Player player) {
 		String id = worn(player);
 		if (id.isEmpty()) {
 			return Renown.title(Skills.of(player));

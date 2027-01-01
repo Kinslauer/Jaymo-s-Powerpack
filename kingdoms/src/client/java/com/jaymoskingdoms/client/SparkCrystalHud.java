@@ -2,7 +2,7 @@ package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.KarmaMarks;
 import com.jaymoskingdoms.PowersCompat;
-import com.jaymoskingdoms.Sparks;
+import com.jaymoskingdoms.player.skills.Sparks;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.DeltaTracker;

@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.Lockpicking;
-import com.jaymoskingdoms.RogueExtras;
+import com.jaymoskingdoms.player.skills.RogueExtras;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.Collections;

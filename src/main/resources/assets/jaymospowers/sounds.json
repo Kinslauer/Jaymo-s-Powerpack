@@ -2774,10 +2774,73 @@
 		"subtitle": "subtitles.jaymospowers.guard.parry",
 		"sounds": [
 			{
-				"name": "jaymospowers:guard/parry_1"
+				"name": "jaymospowers:guard/parry_1",
+				"preload": true
 			},
 			{
-				"name": "jaymospowers:guard/parry_2"
+				"name": "jaymospowers:guard/parry_2",
+				"preload": true
+			},
+			{
+				"name": "jaymospowers:guard/parry_3",
+				"preload": true
+			},
+			{
+				"name": "jaymospowers:guard/parry_4",
+				"preload": true
+			},
+			{
+				"name": "jaymospowers:guard/parry_5",
+				"preload": true
+			},
+			{
+				"name": "jaymospowers:guard/parry_6",
+				"preload": true
+			},
+			{
+				"name": "jaymospowers:guard/parry_7",
+				"preload": true
+			},
+			{
+				"name": "jaymospowers:guard/parry_8",
+				"preload": true
+			},
+			{
+				"name": "jaymospowers:guard/parry_9",
+				"preload": true
+			}
+		]
+	},
+	"guard.block": {
+		"subtitle": "subtitles.jaymospowers.guard.block",
+		"sounds": [
+			{
+				"name": "jaymospowers:guard/block_1",
+				"preload": true
+			},
+			{
+				"name": "jaymospowers:guard/block_2",
+				"preload": true
+			},
+			{
+				"name": "jaymospowers:guard/block_3",
+				"preload": true
+			},
+			{
+				"name": "jaymospowers:guard/block_4",
+				"preload": true
+			},
+			{
+				"name": "jaymospowers:guard/block_5",
+				"preload": true
+			},
+			{
+				"name": "jaymospowers:guard/block_6",
+				"preload": true
+			},
+			{
+				"name": "jaymospowers:guard/block_7",
+				"preload": true
 			}
 		]
 	},

@@ -180,6 +180,16 @@ public final class Tripped {
 		return true;
 	}
 
+	/** {@link #lay} for one who's lying there already (a scene has just put them down): none of the fall, only the rest of it. */
+	public static boolean leave(LivingEntity target, int ticks) {
+		if (!lay(target, ticks)) {
+			return false;
+		}
+		Trip trip = target.getAttached(TRIP);
+		target.setAttached(TRIP, new Trip(trip.start() - WRAP_TICKS - FALL_TICKS, trip.ticks(), trip.back()));
+		return true;
+	}
+
 	/** Whether {@link #sweep} could put {@code target} on its back: alive, built like a person, on its feet. */
 	public static boolean sweepable(LivingEntity target) {
 		return target.isAlive() && !Downed.isDowned(target) && !Carry.isCarried(target) && target.getAttached(TRIP) == null

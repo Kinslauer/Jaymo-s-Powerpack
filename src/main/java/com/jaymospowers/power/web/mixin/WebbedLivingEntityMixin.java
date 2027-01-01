@@ -1,5 +1,6 @@
 package com.jaymospowers.power.web.mixin;
 
+import com.jaymospowers.power.web.WebHaul;
 import com.jaymospowers.power.web.Webbed;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -35,12 +36,12 @@ abstract class WebbedLivingEntityMixin {
 	/**
 	 * The same for anything that moves itself its own way (flyers and swimmers whose travel never comes here: phantoms,
 	 * ghasts, allays, squid and the like): just before it travels, it loses all way across, and one that flies
-	 * sinks slowly, a caught moth ({@link Webbed#SINK}).
+	 * sinks slowly, a caught moth ({@link Webbed#SINK}). A haul on the web itself still moves it ({@link WebHaul#hauled}).
 	 */
 	@Inject(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;travel(Lnet/minecraft/world/phys/Vec3;)V"))
 	private void jaymospowers$webbedAdrift(CallbackInfo ci) {
 		LivingEntity self = (LivingEntity) (Object) this;
-		if (!Webbed.held(self) || Webbed.loose(self)) {
+		if (!Webbed.held(self) || Webbed.loose(self) || !self.level().isClientSide() && WebHaul.hauled(self)) {
 			return;
 		}
 		Vec3 v = self.getDeltaMovement();

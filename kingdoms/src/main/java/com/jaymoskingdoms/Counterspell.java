@@ -1,6 +1,8 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.fight.combat.Will;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.FeatsFight;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;

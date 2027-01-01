@@ -155,9 +155,13 @@ public final class WebClimbPose {
 		if (climb == null || avatar.getData(WebArms.KEY) != null) {
 			return;
 		}
+		// (the big body kept in its frame: WebSuitGrowth.frame)
+		WebSuitGrowth.frame(h, avatar);
 		float[] was = WebFeral.snapshot(h);
 		pose(h, avatar, climb);
+		WebSuitGrowth.frame(h, avatar);
 		WebFeral.blend(h, was, climb.in());
+		WebSuitGrowth.framed(h, avatar);
 	}
 
 	/** The big body's hand-over-hand wall moves are timed by the server. */
