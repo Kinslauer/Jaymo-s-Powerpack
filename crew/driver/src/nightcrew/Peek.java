@@ -7,7 +7,35 @@ import net.minecraft.network.chat.Component;
 
 /** /crewpeek <class> <static field>: what the running server holds there, so a tester can say why something waits. */
 public class Peek implements ModInitializer {
+	static final java.util.List<String> BLOWS = new java.util.ArrayList<>();
+	static int watching; // 0 no, 1 blows, 2 also which rule refuses one (it is asked twice, so only for finding out)
+	static boolean asking;
+	/** Every blow asked for and every blow taken, for a scene that must say whether a hit landed or what refused it. */
+	static void blows() {
+		var allow = net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE;
+		var first = net.minecraft.resources.Identifier.fromNamespaceAndPath("nightcrew", "first");
+		allow.addPhaseOrdering(first, net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE);
+		allow.register(first, (who, source, amount) -> {
+			if (watching == 0 || asking) return true;
+			String no = "";
+			if (watching == 2) { asking = true; try {
+				Class<?> k = allow.getClass(); while (k.getSuperclass() != net.fabricmc.fabric.api.event.Event.class) k = k.getSuperclass();
+				var f = k.getDeclaredField("handlers"); f.setAccessible(true);
+				for (Object h : (Object[]) f.get(allow)) if (!((net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AllowDamage) h).allowDamage(who, source, amount)) { no = " refused by " + h.getClass().getName(); break; }
+			} catch (ReflectiveOperationException x) { no = " " + x; } finally { asking = false; } }
+			told(who, "asked", source, amount, no); return true; });
+		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DAMAGE.register((who, source, base, taken, blocked) -> told(who, "took", source, taken, blocked ? " blocked" : ""));
+	}
+	static void told(net.minecraft.world.entity.LivingEntity who, String what, net.minecraft.world.damagesource.DamageSource source, float amount, String more) {
+		if (watching > 0 && BLOWS.size() < 400) BLOWS.add(who.level().getGameTime() + " " + who.getId() + " " + what + " " + source.typeHolder().getRegisteredName() + " " + amount + " hp " + who.getHealth() + more); }
 	@Override public void onInitialize() {
+		blows();
+		// /crewblows on | why | read: starts the list of blows (why: and which rule refused each), then tells it
+		CommandRegistrationCallback.EVENT.register((d, a, e) -> d.register(Commands.literal("crewblows").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+			.then(Commands.argument("what", StringArgumentType.word()).executes(c -> {
+				String w = StringArgumentType.getString(c, "what"), out = String.join("; ", BLOWS);
+				BLOWS.clear(); watching = w.equals("on") ? 1 : w.equals("why") ? 2 : 0;
+				c.getSource().sendSuccess(() -> Component.literal(w.equals("read") ? out : "watching"), false); return 1; }))));
 		CommandRegistrationCallback.EVENT.register((d, a, e) -> d.register(Commands.literal("crewpeek").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 			.then(Commands.argument("what", StringArgumentType.greedyString()).executes(c -> {
 				String[] w = StringArgumentType.getString(c, "what").split(" ");

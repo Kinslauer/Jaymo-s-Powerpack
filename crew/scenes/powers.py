@@ -605,16 +605,17 @@ def long_punch(c):
             c.attack(900); time.sleep(2.2)
     c.film("the arm shoots out as a strand of cubes, and the emerald seven blocks away is snatched back; the floor under it is not dug", 6, snatch)
     c.check("the emerald is in the bag", c.until(lambda: any("minecraft:emerald" in i for i in c.state()["bag"]), 5), c.state().get("bag"))
-    start = foes(c, (0, 4.5))
+    start = foes(c, (0, 3))      # (the long punch pushes him back, and the flurry reaches five blocks)
     seen = {}
 
     def barrage(c):
         him = c.near("husk")
         if him:
             c.look_at(him[0]); time.sleep(.5)
-            c.hold("key.attack")
+            # (near a foe his fists come up, and then the long punch is Sneak and the hold)
+            c.hold("key.sneak"); c.hold("key.attack")
             seen.update(watch(c, 5))
-            c.let_go("key.attack")
+            c.let_go("key.attack"); c.let_go("key.sneak")
     c.film("the long punch lands on the husk, then both arms blur into a flurry of purple fists; the last blow throws him back with a ring", 9, barrage)
     hurt = lost(start, seen)
     # (thirteen blows in two seconds, each a full punch and one more)
