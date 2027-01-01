@@ -27,7 +27,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * The client half of {@link Studying}: with a beast held by the lock-on, a line at the right edge of the screen (among the
  * other key hints) says what the Inspect key does to it, "hold T: Study" with a bar that fills while it's held, or "T: Show
- * info" once it's known, which opens its page. While the key is held the camera keeps the beast in view
+ * info" once it's known, which opens its page; for those who can track, a second line says Sneak with the key follows its trail. While the key is held the camera keeps the beast in view
  * ({@code LockOnClient#softFollow}); turning the mouse takes it back, and let go of, it's yours again.
  */
 public final class StudyClient {
@@ -90,6 +90,8 @@ public final class StudyClient {
 		if (down && holding < 0 && works && (!wasDown || pressedOn == state.id())) {
 			holding = pressedOn = state.id();
 			ClientPlayNetworking.send(new Studying.Hold(holding, true));
+		} else if (down && !wasDown && state.track() != Studying.UNTRACKED && minecraft.options.keyShift.isDown()) {
+			ClientPlayNetworking.send(new Studying.Track(state.id()));
 		} else if (down && !wasDown && !works) {
 			// (never a book over your eyes in the middle of a fight)
 			if (FieldGuide.ON && minecraft.level != null && !fighting()) {
@@ -146,13 +148,21 @@ public final class StudyClient {
 				case Studying.ABILITY -> "ability";
 				default -> "known";
 			}).withColor(HudStyle.TEXT & 0xFFFFFF));
-		int inside = minecraft.font.width(text), w = inside + PAD * 2, h = LINE + PAD * 2 - 1 + (works ? BAR + 1 : 0);
+		Component track = shown.track() == Studying.UNTRACKED ? null : Component.empty().append(Component.keybind("key.sneak").withColor(gold))
+			.append(Component.literal(" + ").withColor(dim)).append(Component.keybind(KEY).withColor(gold)).append(Component.literal(": ").withColor(dim))
+			.append(Component.translatable("gui.jaymoskingdoms.study." + (shown.track() == Studying.TRACKING ? "untrack" : "track")).withColor(HudStyle.TEXT & 0xFFFFFF));
+		int inside = Math.max(minecraft.font.width(text), track == null ? 0 : minecraft.font.width(track));
+		int w = inside + PAD * 2, h = LINE + PAD * 2 - 1 + (works ? BAR + 1 : 0) + (track == null ? 0 : LINE);
 		int[] at = HudZones.place(HudZones.EDGE, "jaymoskingdoms:study", ROW, w, h);
 		if (at == null) {
 			return;
 		}
 		graphics.fill(at[0], at[1], at[0] + w, at[1] + h, HudStyle.alpha(HudStyle.PLATE_SOFT, visible));
-		graphics.text(minecraft.font, text, at[0] + PAD, at[1] + PAD, HudStyle.alpha(0xFFFFFFFF, visible), true);
+		// (right-aligned, as the hints above it)
+		graphics.text(minecraft.font, text, at[0] + w - PAD - minecraft.font.width(text), at[1] + PAD, HudStyle.alpha(0xFFFFFFFF, visible), true);
+		if (track != null) {
+			graphics.text(minecraft.font, track, at[0] + w - PAD - minecraft.font.width(track), at[1] + PAD + LINE, HudStyle.alpha(0xFFFFFFFF, visible), true);
+		}
 		if (works) {
 			int y = at[1] + PAD + LINE;
 			graphics.fill(at[0] + PAD, y, at[0] + PAD + inside, y + BAR, HudStyle.alpha(HudStyle.TRACK, visible));
