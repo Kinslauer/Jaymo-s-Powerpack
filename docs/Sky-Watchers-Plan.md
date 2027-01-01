@@ -28,6 +28,8 @@ like up there. About one world in eight still comes with no warning, and catches
    (`Observatory`); `Telescopes` is an eye to one, `PodScope.falling` where they hang, `FallPages` the journal's pages.
 4. **The last day, and after**: with nobody else to help, a hermit comes down to the great gun. Tell a hermit what you saw and the next
    letter says who's on it; the stargazer writes to the Patrol; people stop laughing.
+   `HermitGunner` is the hermit (nobody has come while `SkyWatch.helped` is false: none of the Farwatch at it, no patrolman by the gun),
+   `SkyLetters.told` the telling, `PatrolLetters` the writing (`SkyWatch.call` brings them sooner), `SkyBelief` the towns afterwards.
 5. **Stories**: the star that isn't there, the cup, nobody believes them, somebody's looking back.
 6. **Rough charts**: a hermit sells the way to near a world nobody has charted, once you have a ship.
 

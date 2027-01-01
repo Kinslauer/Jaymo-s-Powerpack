@@ -18,7 +18,7 @@ public final class StarMuster {
 	/** Whether {@code mob} is one of the townsfolk with nothing to keep them: no ruler, visitor, companion, captive, player's kin or part of a tale. */
 	public static boolean mayGo(PathfinderMob mob) {
 		return mob instanceof Villager v && !v.isBaby() && v.level() instanceof ServerLevel level && level == Factions.level(level.getServer())
-			&& !Emigrants.staysPut(level, v) && !Emigrants.moving(v) && !SteadingTrips.away(v);
+			&& !Emigrants.staysPut(level, v) && !Emigrants.moving(v) && !SteadingTrips.away(v) && !HermitGunner.is(v);
 	}
 
 	/** Whether the world's ending is on, or the Solmeri are over a kingdom. */

@@ -1524,4 +1524,65 @@ public final class IncursionTests {
 		}
 		helper.succeed();
 	}
+
+	/** What those at home can do about the one over them: put metal in the gun, mend it, and write to the Patrol, who come sooner for it. */
+	@GameTest
+	public void theTownLoadsTheGunAndWritesToThePatrol(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		final Boolean was = server.overworld().getAttached(SkyWatch.CALLED);
+		final StarGun.Gun had = StarGun.of(server, SpaceFlight.HOME);
+		final net.minecraft.core.BlockPos at = helper.absolutePos(net.minecraft.core.BlockPos.ZERO).above(60);
+		try {
+			keeping(server, () -> {
+				server.overworld().removeAttached(SkyWatch.CALLED);
+				StarGun.set(server, SpaceFlight.HOME, null);
+				for (final Falls.Fall fall : Falls.all(server)) {
+					check(helper, fall.state().target() != SpaceFlight.HOME, "nothing should be over home yet");
+				}
+				check(helper, !StarGun.fed(server, null) && !StarGun.mended(server, 5.0F) && StarGun.stands(server) == null && !SkyWatch.call(server), "with nothing falling there's nothing to do");
+				Incursion.begin(server, SpaceFlight.HOME, Incursion.Kind.LIVING);
+				StarGun.set(server, SpaceFlight.HOME, new StarGun.Gun(at, 0, StarGun.WHOLE - 8.0F, java.util.Optional.empty(), false));
+				check(helper, StarGun.stands(server)[1] == at.getY(), "the gun's there to be found");
+				check(helper, StarGun.mended(server, 5.0F) && StarGun.mended(server, 5.0F) && !StarGun.mended(server, 5.0F) && StarGun.of(server, SpaceFlight.HOME).hull() == StarGun.WHOLE, "mended till it's whole");
+				int in = 0;
+				while (in <= StarGun.HOLDS && StarGun.fed(server, null)) {
+					in++;
+				}
+				check(helper, in == StarGun.HOLDS && StarGun.of(server, SpaceFlight.HOME).loaded() == StarGun.HOLDS, "it takes what it holds and no more: %s", in);
+				Incursion.set(server, Incursion.state(server, SpaceFlight.HOME).at(Incursion.FAR * (1.0 - SkyWatch.SOONER) - 1.0));
+				check(helper, !SkyWatch.coming(server, Incursion.state(server, SpaceFlight.HOME)), "nobody comes this soon unasked");
+				check(helper, SkyWatch.call(server) && !SkyWatch.call(server), "they're written to once");
+				check(helper, SkyWatch.coming(server, Incursion.state(server, SpaceFlight.HOME)), "written to, they do");
+				check(helper, !SkyWatch.coming(server, Incursion.state(server, SpaceFlight.HOME).at(Incursion.FAR)), "but not before they could");
+				check(helper, !SkyWatch.coming(server, new Incursion.State(ZFighterSpace.GLACIA, 0, Incursion.FAR * 0.7, 0.0, 0.0F, 0.0F)), "and only for ours");
+				check(helper, SkyWatch.helped(server, at.getX(), at.getY(), at.getZ()) == com.jaymospowers.power.zfighter.farwatch.FarwatchMeetings.came(server, SpaceFlight.HOME), "no patrolman is by it");
+			});
+			SkyWatch.answer(server);
+			check(helper, !SkyWatch.called(server), "with it over, the next has to be written of again");
+		} finally {
+			back(server.overworld(), SkyWatch.CALLED, was);
+			StarGun.set(server, SpaceFlight.HOME, had);
+		}
+		for (int n = 0; n < 3; n++) {
+			check(helper, net.minecraft.locale.Language.getInstance().has("patrol.jaymospowers.called." + n) && net.minecraft.locale.Language.getInstance().has("talk.jaymospowers.patrol.work.called." + n),
+				"the patrolman who was written to has nothing to say (%s)", n);
+		}
+		helper.succeed();
+	}
+
+	/** Who's been on one is remembered, by what it was. */
+	@GameTest
+	public void whoWalkedOnOneIsRemembered(final GameTestHelper helper) {
+		final net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		try {
+			check(helper, SkyWatch.walked(player) == 0, "never been");
+			SkyWatch.walks(player, Incursion.Kind.DEAD);
+			SkyWatch.walks(player, Incursion.Kind.STRIPPED);
+			SkyWatch.walks(player, Incursion.Kind.DEAD);
+			check(helper, SkyWatch.walked(player) == (1 << 1 | 1 << 3), "both kinds, not %s", SkyWatch.walked(player));
+		} finally {
+			helper.getLevel().getServer().getPlayerList().remove(player);
+		}
+		helper.succeed();
+	}
 }

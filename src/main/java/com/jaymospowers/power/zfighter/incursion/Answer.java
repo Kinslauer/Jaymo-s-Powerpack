@@ -52,7 +52,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * What the empowered do about a falling world by themselves (Andy's pick: "they answer it without being asked").
  * <ul>
- * <li><b>They go up.</b> As it closes in, a Patrol pod comes down for one of the gifted folk near you every so often, those who
+ * <li><b>They go up.</b> As it closes in (sooner if the Patrol was written to, {@link SkyWatch#call}), a Patrol pod comes down for one of the gifted folk near you every so often, those who
  * fight with ki first, {@link #MOST_UP} at most and never more than half of those about. They say their piece, get in and go.</li>
  * <li><b>They're seen up there.</b> Whoever is out in deep space near it finds their pods off its face, firing on it.</li>
  * <li><b>The rest hold the ground.</b> When a party lands ({@link Raids}) the gifted near turn on it, and now and then a
@@ -116,6 +116,7 @@ public final class Answer {
 	}
 
 	static void init() {
+		SkyWatch.init();
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			// a pod left over from before a restart, or a body whose owner is up there (the world was saved in between)
 			if (entity instanceof PodEntity && entity.entityTags().contains(POD) && PODS.values().stream().noneMatch(pods -> pods.contains(entity))
@@ -162,11 +163,14 @@ public final class Answer {
 		if (now % 40 == 0) {
 			home(server);
 		}
+		if (now % 100 == 0) {
+			SkyWatch.answer(server);
+		}
 		for (Incursion.State state : Incursion.all(server)) {
+			if (now % GOES_EVERY == 0 && SkyWatch.coming(server, state)) {
+				goesUp(server, state.target());
+			}
 			if (state.closing()) {
-				if (now % GOES_EVERY == 0) {
-					goesUp(server, state.target());
-				}
 				pods(server, state);
 			}
 		}
