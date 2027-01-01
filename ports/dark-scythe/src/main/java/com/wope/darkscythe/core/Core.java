@@ -27,8 +27,9 @@ public final class Core {
    private Core() {
    }
 
+   /** How the scythe fights. Its pace is a hand's four blows a second and the scythe's own -3.1 (an item can't be asked yet). */
    public static Arms.Arm arm() {
-      return new Arms.Arm(Arms.Kind.OTHER, 0.0, MOVES, MOVES);
+      return new Arms.Arm(Arms.Kind.OTHER, 0.9, MOVES, MOVES);
    }
 
    public static Identifier rl(String path) {

@@ -23,9 +23,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -67,23 +65,9 @@ public final class Hero {
 
    public <T extends Item> T weapon(T item, Arms.Arm arm) {
       this.weapons.add(item);
-      Arms.Arm a = arm.pace() > 0.0 ? arm : new Arms.Arm(arm.kind(), pace(item), arm.alone(), arm.guarded());
-      this.arms.put(item, a);
-      Arms.put(item, a);
+      this.arms.put(item, arm);
+      Arms.put(item, arm);
       return item;
-   }
-
-   private static double pace(Item i) {
-      double[] n = new double[]{4.0};
-      net.minecraft.world.item.component.ItemAttributeModifiers m = i.components().get(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS);
-      if (m != null) {
-         m.forEach(EquipmentSlotGroup.MAINHAND, (a, by) -> {
-            if (a.equals(Attributes.ATTACK_SPEED)) {
-               n[0] += by.amount();
-            }
-         });
-      }
-      return Math.max(0.4, n[0]);
    }
 
    public void skills(int colour, Skill... skills) {
