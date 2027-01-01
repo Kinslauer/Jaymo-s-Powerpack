@@ -16,7 +16,35 @@ def start(c, *blocks, mode="creative"):
     x, y, z = c.centre
     for dx, dy, dz, block in blocks:
         c.op(f"setblock {x + dx} {y + dy} {z + dz} {block}")
+    # (on a slow machine a new floor can still be black after stage() has waited: nothing would show on the film)
+    if not c.until(lambda: c.state().get("light", 0) >= 14, 15):
+        c.note(f"the floor is still dark: light {c.state().get('light')}")
     return x, y, z
+
+
+def front(c):
+    """Seen from the front. The pack's F5 steps over that view, and has a key of its own for it, so c.view("front") never gets there."""
+    there = lambda: crew.call("camera").get("camera") == "THIRD_PERSON_FRONT"
+    for _ in range(3):
+        if there():
+            return True
+        c.key("key.jaymospowers.front_camera", 150)
+        if c.until(there, 1.5, .2):
+            return True
+    c.note("the front camera's key did not turn the view round")
+    return False
+
+
+def awake(c, at, seconds):
+    """Looks at one place, with a tap of sneak now and then: left alone, the pack's idle camera flies off and films the sky."""
+    end = time.time() + seconds
+    while time.time() < end:
+        c.key("key.sneak"); c.look_at(at)
+        time.sleep(1)
+
+
+def health(c):
+    return c.state().get("health")
 
 
 def give(c, item, off=False):
@@ -65,9 +93,14 @@ def serve(c, at, dish):
     crouch(c, True)
     c.look_at(at)
     c.use()
-    made = c.until(lambda: has(c, dish), 8)
+    made = c.until(lambda: has(c, dish), 8, .2)
     crouch(c, False)
     return made
+
+
+def well_done(made):
+    """Cooked by its name: a burnt, charred or undercooked dish says so."""
+    return made and not re.search("Burnt|Undercooked|Charred", made[0])
 
 
 @scene("wok-stir-fry", prs=[3008, 3317], needs="A stir-fry made by hand in the wok: the food laid in it, tossed with a flick of the view, and served")
@@ -78,21 +111,22 @@ def wok(c):
     c.film("a bowl, pork, a cabbage leaf and a carrot lie in the wok over the campfire, drawn as food", 3)
     give(c, "jaymoskitchen:wooden_spoon")
     c.look_at(at)
-    c.use()
-    began = ticks(c)
+    dish, took = [], []
 
     def toss(c):
-        end = time.time() + 45
+        c.use(); time.sleep(.3)
+        began, end = ticks(c), time.time() + 45
         c.hold("key.use")
-        while ticks(c) - began < 205 and time.time() < end:
+        while ticks(c) - began < 185 and time.time() < end:
             c.look(0, 14); time.sleep(.35)
             c.look(0, -22); time.sleep(.35)
         c.let_go("key.use")
-    c.film("the view flicks up again and again: the food leaps out of the wok and falls back, and the fire flares when it calls for a toss", 1, toss)
-    dish = []
-    c.film("the spoon serves it", 4, lambda c: dish.extend(serve(c, at, "jaymoskitchen:stir_fry") or []))
+        # (served in the same clip: between two clips the game goes on while the film is written, and the food burns)
+        dish.extend(serve(c, at, "jaymoskitchen:stir_fry") or [])
+        took.append(ticks(c) - began)
+    c.film("the view flicks up again and again: the food leaps out of the wok and falls back, and the fire flares when it calls for a toss; then the spoon serves it", 1, toss)
     c.check("a stir-fry is in the pockets", dish, c.state().get("bag"))
-    c.check("it is neither burnt nor undercooked", dish and not re.search("Burnt|Undercooked|Charred", dish[0]), dish)
+    c.check("it is neither burnt nor undercooked", well_done(dish), (dish, took))
 
 
 @scene("pan-toss-and-board", prs=[3317], needs="Sixteen chops cut with one stroke on the cutting board, and a salmon tossed in a frying pan")
@@ -110,20 +144,25 @@ def pan(c):
     lay_out(c, at, "minecraft:salmon", "minecraft:dried_kelp")
     give(c, "jaymoskitchen:kitchen_tongs")
     c.look_at(at)
-    c.use()
-    began = ticks(c)
-    give(c, "minecraft:air")
-    c.look_at(at)
+    dish, took = [], []
 
     def toss(c):
-        for turn in (40, 80, 120):
-            c.until(lambda: ticks(c) - began >= turn, 20, .2)
+        c.use(); time.sleep(.3)
+        began = ticks(c)
+        give(c, "minecraft:air")
+        c.look_at(at)
+        # (each side wants 60 to 100 ticks of middling heat in all: Grill.COOKED and Grill.BURNT, of Dish.grillTicks)
+        for turn in (35, 70, 105):
+            c.until(lambda: ticks(c) - began >= turn, 20, .1)
             c.use()
-        c.until(lambda: ticks(c) - began >= 155, 20, .2)
-    c.film("an empty hand tosses the pan three times: the salmon goes up, turns over and lands back in it", 1, toss)
-    give(c, "jaymoskitchen:kitchen_tongs")
-    dish = serve(c, at, "jaymoskitchen:grilled_salmon")
+            took.append(ticks(c) - began)
+        time.sleep(.4)
+        give(c, "jaymoskitchen:kitchen_tongs")
+        dish.extend(serve(c, at, "jaymoskitchen:grilled_salmon") or [])
+        took.append(ticks(c) - began)
+    c.film("an empty hand tosses the pan three times: the salmon goes up, turns over and lands back in it; then the tongs take it out", 1, toss)
     c.check("the tongs take a grilled salmon out of the pan", dish, dish or c.state().get("bag"))
+    c.check("the salmon is neither burnt nor undercooked", well_done(dish), (dish, took))
 
 
 @scene("olive-oil", prs=[2620], needs="Olives picked from the leaves, sealed in an amphora with clay, fired into oil over a fire, and poured over bread")
@@ -167,16 +206,19 @@ def olives(c):
     c.check("a bottle draws the oil", c.until(lambda: has(c, "jaymoskitchen:olive_oil"), 6), c.state().get("bag"))
     give(c, "jaymoskitchen:olive_oil")
     give(c, "minecraft:bread 8", off=True)
-    c.look(180, -10)
-    c.film("the oil is poured over the bread in the other hand", 3, lambda c: c.use())
+    c.look(180, 0)
+    front(c)
+    c.film("seen from the front: a bottle of oil in one hand, a loaf in the other, and the oil is poured over the bread", 4, lambda c: (time.sleep(1.5), c.use()))
+    c.view("first")
     c.check("the bread is marinated", yes(c, "items entity @s weapon.offhand minecraft:bread[jaymoskitchen:marinated]"))
 
 
 @scene("build-a-snowman", prs=[4059], needs="Snow scooped into a ball, rolled bigger, stacked, dressed and brought to life as a snowman")
 def snowman(c):
     x, y, z = start(c)
-    c.op(f"fill {x - 10} {y} {z - 10} {x + 10} {y} {z + 10} minecraft:snow_block")
-    c.op(f"tp @s {x + .5} {y + 1} {z - 6.5} 0 40")
+    # (snow lying on the stone: rolled up, snow with nothing under it leaves a hole, and ball and player fall out of the scene)
+    c.op(f"fill {x - 10} {y + 1} {z - 10} {x + 10} {y + 1} {z + 10} minecraft:snow[layers=6]")
+    c.op(f"tp @s {x + .5} {y + 2} {z - 6.5} 0 40")
     give(c, "minecraft:air")
     size = lambda: float((re.findall(r"([\d.]+)f", c.op("data get entity @e[type=jaymoskitchen:big_snowball,limit=1,sort=nearest] size")) or [0])[-1])
     balls = lambda: sorted(c.near("big_snowball", 24), key=lambda b: b["pos"][1])
@@ -184,16 +226,16 @@ def snowman(c):
 
     def roll(c):
         crouch(c, True)
-        c.look_at((x + .5, y + 1, z - 4.5))
+        c.look_at((x + .5, y + 1.7, z - 4.5))
         c.hold("key.use")
         c.until(lambda: size() >= .95, 12)
         sizes.append(size())
         c.view("behind")
         c.hold("key.forward")
         for _ in range(6):
+            # (straight on: following the ball with the eyes turns the push sideways)
+            c.look(0, 35)
             time.sleep(1)
-            if balls():
-                c.look_at(balls()[0])
         for k in ("key.forward", "key.use", "key.sneak"):
             c.let_go(k)
         time.sleep(1)
@@ -201,9 +243,11 @@ def snowman(c):
     c.film("crouched hands pull the snow up into a ball, then the player pushes it along and it rolls and grows", 1, roll)
     if not c.check("the ball grew as it rolled", len(sizes) == 2 and sizes[1] > sizes[0] >= .9, sizes):
         return
+    if not c.check("the ball still lies on the snow", balls() and balls()[0]["pos"][1] > y, balls()):
+        return
     bx, by, bz = balls()[0]["pos"]
     c.view("first")
-    c.op(f"tp @s {bx} {y + 1} {bz - 2.4} 0 10")
+    c.op(f"tp @s {bx} {y + 2} {bz - 2.4} 0 10")
     for n, s in ((2, 1.0), (3, .7)):
         give(c, f"jaymoskitchen:snowball_chunk[minecraft:custom_model_data={{floats:[{s}f],flags:[false]}}]")
         c.look_at(balls()[-1])
@@ -228,11 +272,16 @@ def snowman(c):
 @scene("big-snowball-never-kills", prs=[4341, 4059], needs="A big packed snowball in the head floors someone near death, snows them over, and never kills them")
 def big_snowball(c):
     x, y, z = start(c)
-    c.op("summon minecraft:husk ~ ~ ~6 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],Health:4f}")
-    husk = c.until(lambda: c.near("minecraft:husk"), 15)
-    if not c.check("a husk with two hearts stands there", husk and husk[0]["hp"] == 4, husk):
+    # (rooted by a speed of nothing, not by NoAI: the pack knocks nobody off their feet who has no mind, MobRagdolls.may)
+    c.op("summon minecraft:husk ~ ~ ~6 {PersistenceRequired:1b,Rotation:[180f,0f],attributes:[{id:\"minecraft:movement_speed\",base:0d}]}")
+    c.until(lambda: c.near("minecraft:husk"), 15)
+    time.sleep(3)
+    # (set again just before the throws: a husk summoned with 4 was read at 9.96 after the first ball, and why is not known)
+    c.op("data merge entity @e[type=minecraft:husk,limit=1,sort=nearest] {Health:4f}")
+    husk = c.until(lambda: [h for h in c.near("minecraft:husk") if h["hp"] == 4], 5, .2)
+    if not c.check("a husk with two hearts stands there", husk, husk or c.near("minecraft:husk")):
         return
-    hp = []
+    hp, low = [], []
 
     def throw(c):
         give(c, "jaymoskitchen:snowball_chunk[minecraft:custom_model_data={floats:[1.5f],flags:[true]}]")
@@ -241,14 +290,27 @@ def big_snowball(c):
             hx, hy, hz = there[0]["pos"]
             # (a ball this size leaves from over the head)
             c.look_at((hx, hy + .6, hz))
+        before = there and there[0]["hp"]
         c.hold("key.use"); time.sleep(3); c.let_go("key.use")
-        time.sleep(3)
-        hp.append([h["hp"] for h in c.near("minecraft:husk")])
-    c.view("behind")
-    for n in ("first", "second", "third"):
-        c.film(f"{n} throw: a ball as big as a body is heaved with both arms and bursts on the husk, who is knocked about and snowed over", 1, throw)
-    c.check("the first one hurt", hp[0] and hp[0][0] < 4, hp)
-    c.check("half a heart is always left", all(h and h[0] >= 1 for h in hp), hp)
+        end = time.time() + 3
+        while time.time() < end:
+            lying.update(str(v) for v in [c.op("data get entity @e[type=minecraft:husk,limit=1,sort=nearest] Pos")] if "data" in v)
+            low.extend(h["hp"] for h in c.near("minecraft:husk"))
+            time.sleep(.2)
+        hp.append((before, [h["hp"] for h in c.near("minecraft:husk")]))
+    lying = set()
+    for n, view in (("first", "behind"), ("second", "first"), ("third", "first")):
+        c.view(view)
+        c.film(f"{n} throw: a ball as big as a body is heaved with both arms and bursts on the husk, who is knocked off their feet and snowed over", 1, throw)
+    there = c.near("minecraft:husk")
+    if there:
+        hx, hy, hz = there[0]["pos"]
+        c.op(f"tp @s {hx + 3.5} {y + 3} {hz - 2.5}")
+        c.look_at((hx, hy + .5, hz))
+        c.film("the husk close up, lying in the heap of snow the balls left, still alive", 4)
+    c.check("the first one hurt", low and min(low) < 4 and hp[0][0] == 4, (hp, min(low or [0])))
+    c.check("it was knocked about", len(lying) > 2, len(lying))
+    c.check("half a heart is always left", all(h and h[0] >= 1 for _, h in hp) and min(low or [0]) >= 1, hp)
 
 
 def body(c, x, y, z):
@@ -276,16 +338,42 @@ def rot(c):
             c.op(near(s) % ("merge", f"{{Age:{age}}}"))
     c.check("the oldest turned into a skeleton", c.until(lambda: len(c.near("jaymoskitchen:corpse", 24)) == 5
         and last not in [b["id"] for b in c.near("jaymoskitchen:corpse", 24)], 20), c.near("corpse", 24))
+    lying = lambda: c.near("jaymoskitchen:corpse", 24)
+    # (each one by its own number from here on: a body that has moved is not mistaken for its neighbour)
+    who = [min(lying() or [dict(id=0, pos=s)], key=lambda b: abs(b["pos"][0] - s[0]) + abs(b["pos"][2] - s[2]))["id"] for s in spots]
+    c.check("each of the five lies by its own place", len(set(who)) == 5, who)
+    # the bodies as they look first, with the flies and maggots kept off them
+    swat = lambda: [c.op(f"kill @e[type=jaymoskingdoms:{k},distance=..40]") for k in ("fly", "maggot")]
     c.hud(False)
-    c.op(f"tp @s {x + .5} {y + 1} {z - 2.5} 0 20")
-    c.film("five bodies in a row, older from left to right: fresh, swollen, burst, dried out, skeleton", 4)
-    for s, (label, _) in zip(spots, ages):
-        c.op(f"tp @s {s[0]} {s[1]} {s[2] - 2.2} 0 45")
+    c.op(f"tp @s {x + .5} {y + 3} {z - .5} 0 35")
+    swat()
+    c.film("five bodies in a row, older from left to right: fresh, swollen, burst, dried out, skeleton", 4, lambda c: [(swat(), time.sleep(.8)) for _ in range(4)])
+    for i, (s, (label, _)) in enumerate(zip(spots, ages)):
+        swat()
+        b = next((b for b in lying() if b["id"] == who[i]), None)
+        if not c.check(f"still there for a close look: {label}", b, lying()):
+            continue
+        c.op(f"tp @s {b['pos'][0]} {s[1]} {b['pos'][2] - 2.2} 0 45")
         time.sleep(1)
-        b = min(c.near("jaymoskitchen:corpse", 12) or [dict(pos=s)], key=lambda b: abs(b["pos"][0] - s[0]))
         c.look_at(tuple(b["pos"]))
         c.film(f"one body close up: {label}", 3)
     c.check("no body came apart as it rotted", not c.near("jaymoskitchen:gib", 24), c.near("gib", 24))
+    # then what comes to old bodies: a maggot's nip must not throw a grown body about
+    c.op(f"tp @s {x + .5} {y + 3} {z - .5} 0 35")
+    was = {b["id"]: b["pos"] for b in lying() if b["id"] in who}
+    rose, grubs = {}, []
+
+    def watch(c):
+        end = time.time() + 20
+        while time.time() < end:
+            grubs.append(len(c.near("jaymoskingdoms:maggot", 24)))
+            for b in lying():
+                if b["id"] in was:
+                    rose[b["id"]] = max(rose.get(b["id"], 0), round(b["pos"][1] - was[b["id"]][1], 2))
+            time.sleep(.3)
+    c.film("flies and maggots come to the old bodies, which stay lying where they are", 1, watch)
+    if c.check("maggots came to them", grubs and max(grubs) > 0, max(grubs or [0])):
+        c.check("no body leapt off the ground under a maggot's bite", rose and max(rose.values()) < .4, rose)
 
 
 @scene("body-burns-to-ash", prs=[4610, 3940], needs="A body set alight burns to charred bones, the bones burn on to ash, and ash is heaped and taken by hand")
@@ -299,13 +387,14 @@ def burn(c):
     give(c, "minecraft:flint_and_steel")
     c.look_at(c.near("jaymoskitchen:corpse")[0])
     c.film("flint and steel: the body catches fire, and the flesh blackens and falls off it", 12, lambda c: c.use())
-    bones = c.until(lambda: yes(c, "entity @e[tag=jaymoskitchen.charred_bones,distance=..12]"), 60)
+    lies = tuple((c.near("jaymoskitchen:corpse") or dead)[0]["pos"])
+    bones = c.until(lambda: (awake(c, lies, 1), yes(c, "entity @e[tag=jaymoskitchen.charred_bones,distance=..12]"))[1], 60)
     c.check("charred bones are left", bones)
-    c.film("black bones lie in the ash with small flames on them", 5)
+    c.film("black bones lie in the ash with small flames on them", 5, lambda c: awake(c, lies, 5))
     # (the bones take half a minute more: most of it is skipped)
     c.op(f"data merge entity {CORPSE} {{Age:560}}")
-    c.check("the bones burn away too", c.until(lambda: not c.near("jaymoskitchen:corpse"), 20), c.near("corpse"))
-    c.film("only grey ash is left, in the rough shape of a body", 4)
+    c.check("the bones burn away too", c.until(lambda: (awake(c, lies, 1), not c.near("jaymoskitchen:corpse"))[1], 20), c.near("corpse"))
+    c.film("only grey ash is left, in the rough shape of a body", 4, lambda c: awake(c, lies, 4))
     heaps = re.search(r"filled (\d+)", c.op(f"fill {x - 5} {y + 1} {z - 1} {x + 5} {y + 1} {z + 8} minecraft:air replace jaymoskitchen:ash_pile"))
     c.check("the ash lies on more than one block", heaps and int(heaps[1]) > 1, heaps and heaps[0])
     deep = lambda: next((n for n in range(8, 0, -1) if yes(c, f"block {x - 1} {y + 1} {z + 2} jaymoskitchen:ash_pile[layers={n}]")), 0)
@@ -373,12 +462,16 @@ def water(c):
         c.hold("key.use")
         c.until(done, 15, .2)
         c.let_go("key.use")
+    drops = [("at the start", health(c))]
     give(c, "minecraft:glass_bottle")
-    c.look_at((x + .5, y + 1.9, z + 4))
+    # (from the edge, looking down into it)
+    c.op(f"tp @s {x + .5} {y + 2} {z + 2.5} 0 40")
+    c.look_at((x + .5, y + 1.9, z + 4.5))
     c.film("a pool of swamp water with flecks of scum on it and midges over it", 6)
     c.use()
     c.check("the bottle fills", c.until(lambda: has(c, "minecraft:potion"), 6), c.state().get("bag"))
-    c.film("a drink of it: the water drops over the hotbar turn murky and a thirst icon shows", 8, lambda c: drink(c, lambda: thirst() > 0))
+    c.film("a drink of it: the screen says the water was bad (murky drops over the hotbar, or a word or colour in the body block bottom left)", 8, lambda c: drink(c, lambda: thirst() > 0))
+    drops.append(("after the swamp water", health(c)))
     c.check("swamp water gives thirst", thirst(), c.state().get("effects"))
     give(c, "minecraft:glass_bottle")
     c.look_at((x + 2.5, y + 1.6, z + .5))
@@ -386,7 +479,9 @@ def water(c):
     c.check("snow fills a bottle with clean water, and a layer of it goes", c.until(lambda: has(c, "jaymoskitchen:clean_water"), 6)
         and yes(c, f"block {x + 2} {y + 1} {z} minecraft:snow[layers=7]"), c.state().get("bag"))
     left = thirst()
-    c.film("a drink of snowmelt: the murk leaves the water drops", 8, lambda c: drink(c, lambda: not thirst()))
+    c.film("a drink of snowmelt: what said the water was bad is gone again", 8, lambda c: drink(c, lambda: not thirst()))
+    drops.append(("after the snowmelt", health(c)))
+    c.note(f"health, of the most it can be: {drops}")
     c.check("clean water ends the thirst long before its time", left > 300 and not thirst(), (left, c.state().get("effects")))
     c.op("fillbiome ~-8 ~-4 ~-8 ~8 ~4 ~12 minecraft:plains")
 
@@ -411,7 +506,7 @@ def steel(c):
         c.op(f"fillbiome ~-12 ~-4 ~-12 ~12 ~6 ~12 minecraft:{land}")
         c.until(lambda: land in c.state().get("biome", ""), 10)
         air = dict(bare=wear(None))
-        c.view("front")
+        c.check(f"{land}: the player is seen from the front", front(c))
         c.film(film, 2, lambda c: air.update(iron=wear("iron")))
         c.view("first")
         air.update(leather=wear("leather"))
@@ -456,23 +551,35 @@ def fish(c):
     for i in range(6):
         c.op(f"summon minecraft:cod {x - 2 + i * .9:.1f} {y + 2} {z + 10}")
     cod = lambda: c.near("minecraft:cod", 24)
-    loaf = lambda: [i for i in c.near("minecraft:item", 24) if "Bread" in i["name"]]
+    loaf = lambda: c.near("minecraft:item", 24)
     if not c.check("six cod swim in the tank", c.until(lambda: len(cod()) == 6, 15), cod()):
         return
     time.sleep(3)
+    # (as a player does it: thrown in creative, the loaf was gone from the water at once and still in the pockets afterwards)
+    c.op("gamemode survival @s")
     give(c, "minecraft:bread")
-    at_it = [0]
+    at_it, seen = [0], []
 
     def feed(c):
-        c.look(0, -10)
-        c.key("key.drop")
-        c.until(loaf, 5, .2)
+        # held a moment, the drop key throws instead of dropping: well out from the edge, where it can't be walked into again
+        c.look(0, 0)
+        c.hold("key.drop"); time.sleep(.5); c.let_go("key.drop")
+        seen.extend(c.until(loaf, 4, .1) or [])
+        time.sleep(2)
+        if not loaf():
+            # the throw is judged by its own check: the fish get a loaf set down for them as if this player had thrown it
+            me = re.search(r"\[I;[^\]]*\]", c.op("data get entity @s UUID"))
+            c.op(f"summon minecraft:item {x + .5} {y + 4.2} {z + 6} {{Item:{{id:\"minecraft:bread\",count:1}},PickupDelay:32767s,Thrower:{me[0] if me else '[I;0,0,0,0]'}}}")
+            c.until(loaf, 4, .1)
         end = time.time() + 40
-        while time.time() < end and loaf():
-            b = loaf()[0]
+        while time.time() < end and (there := loaf()):
+            b = there[0]
             c.look_at(b)
             at_it[0] = max(at_it[0], sum(abs(f["pos"][0] - b["pos"][0]) < 1.5 and abs(f["pos"][2] - b["pos"][2]) < 1.5 for f in cod()))
             time.sleep(.4)
+        afloat.append(loaf())
+    afloat = []
     c.film("a loaf floats on the water; cod swim up from the far end, hang under it nose up, and nip at it until it is gone", 2, feed)
+    c.check("the thrown loaf left the hand and was seen in the tank", seen and not has(c, "minecraft:bread"), (seen, c.state().get("bag")))
     c.check("the fish gathered at the bread", at_it[0] >= 3, at_it[0])
-    c.check("they ate it", not loaf() and not has(c, "minecraft:bread") and at_it[0], loaf())
+    c.check("they ate it", at_it[0] and not afloat[0], afloat)
