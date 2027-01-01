@@ -259,13 +259,15 @@ def orc_camp(c):
     early = max(early, horns(c))
     if not c.check("the camp has its people", c.until(lambda: campers(c), 8)):
         return
-    horde, on_them = [ogres()], set()
+    horde, on_them, hurt_at = [ogres()], set(), []
 
     def after_ogres():
         # (who last struck an ogre, by the server's own word, while it still knows)
         for kind in ("ogre", "armoured_ogre"):
             out = c.op(f"execute as @e[type=jaymoskingdoms:{kind},distance=..64] on attacker run data get entity @s Pos")
             on_them.update(re.findall(r"(\S[^\[\]\n]*?) has the following entity data", out))
+            # (and where one stands as it's hurt: over the camp's fire, with nobody striking it, it's burning)
+            hurt_at.extend(p for p in where(c, f"type=jaymoskingdoms:{kind},nbt=!{{HurtTime:0s}}") if p not in hurt_at)
     seen, go = rouse(c, (x, y + 1, z), early=early, look=(180, 32), meanwhile=after_ogres)
     c.film("an orc camp from above, tents and a fire inside a stockade: after three seconds one is struck, somebody raises a horn and blows, "
            "one or two more answer, the rest run to arms", 10, go)
@@ -284,7 +286,8 @@ def orc_camp(c):
     horde.append(ogres()); after_ogres()
     # (nobody else is there to fight them)
     if max(horde):
-        c.check("the camp's own ogres are left alone by its orcs", horde[-1] >= max(horde), f"ogres alive, one look after another: {horde}; seen striking them: {sorted(on_them)}")
+        c.check("the camp's own ogres are left alone by its orcs", horde[-1] >= max(horde), f"ogres alive, one look after another: {horde}; seen striking them: {sorted(on_them)}; "
+                f"hurt at {hurt_at[-6:]}, the fire being at {[x, y, z]}")
     else:
         c.note("no ogres came with this camp: whether its orcs leave them be wasn't seen")
 
