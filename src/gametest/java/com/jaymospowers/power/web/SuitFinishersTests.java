@@ -224,7 +224,8 @@ public final class SuitFinishersTests {
 		});
 	}
 
-	@GameTest(maxTicks = 320)
+	// (on its own: the other tests' hosts are near enough to go for a red one, and would kill whoever it's on)
+	@GameTest(environment = "jaymospowers-test:torn_symbiote", maxTicks = 320)
 	public void tornOffAndTheyLive(GameTestHelper helper) {
 		ServerPlayer player = host(helper);
 		Mob taken = body(helper, EntityTypes.VINDICATOR, 3.5, 3.6);
