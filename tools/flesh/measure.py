@@ -1208,7 +1208,11 @@ def apart(case, rules, faults):
         pairs = [(arm, h) for h in np.flatnonzero(case.layer == "held") if case.keys[h][2] == item]
         v = next((v for v in rules.views if any(np.isfinite(v[0][[arm, h], 0, 0]).all() for _a, h in pairs)), None)
         rest = _bone_gap(v[0][None], v[1][None], pairs)[0] if v else 0
-        check("held", _label(case, pairs[0][1]), _label(case, arm), _bone_gap(case.M, case.B, pairs), rest, case.M[:, arm, :, 3])
+        now = _bone_gap(case.M, case.B, pairs)
+        for lower in (c for c, whole in case.limb.items() if whole == arm):  # bent, the hand is on the lower half
+            bent = np.isfinite(case.M[:, lower, 0, 0])
+            now[bent] = _bone_gap(case.M, case.B, [(lower, h) for _a, h in pairs])[bent]
+        check("held", _label(case, pairs[0][1]), _label(case, arm), now, rest, case.M[:, arm, :, 3])
 
 
 # ---- the ground ----

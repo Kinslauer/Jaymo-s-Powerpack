@@ -485,6 +485,16 @@ class Truth(unittest.TestCase):
         at = next(x["at"] for x in r["faults"] if x["kind"] == "clip")
         self.assertLess(np.abs(np.array(at) - (100, 67, -50)).max(), 3)
 
+    def test_bent_arm_holds_with_its_lower_half(self):
+        def off(moved):
+            def pose(f):
+                bend = (-95 * smooth(f, 2, 10), 0, 0)
+                hand = np.array((0, -4, 0)) + euler(*bend) @ np.array((-1, -4.5, 0)) - np.array((-1, -8.5, 0))
+                return {"right_arm": {"bend": bend if f > 2 else None}, "sword": {"r": bend, "t": tuple(hand + (moved if f > 20 else 0) * np.array((-1.0, 0, 0)))}}
+            return [x for x in measure(Film(held=True, pose=pose))["faults"] if x["kind"] == "apart" and x["group"] == "held"]
+        self.assertEqual([], off(0))
+        self.assertTrue(off(9))
+
     def test_rest_clip_is_listed_apart(self):
         horn = {"horn": ((0, 20, 0), (-1, -1, -5, 1, 1, 1))}  # stands out of the chest
         r = measure(Film(armour=1))  # arm plates 2 px inside the chest plate, all the way down
