@@ -9861,5 +9861,185 @@
 				"volume": 0.8
 			}
 		]
+	},
+	"saints.sylvestria_warning": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/sylvestria/sylvestria_warning",
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.sylvestria_down": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/sylvestria/sylvestria_down",
+				"volume": 1,
+				"pitch": 1,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.sylvestria_fall_asleep": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/sylvestria/sylvestria_fall_asleep",
+				"volume": 1,
+				"pitch": 1,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.sylvestria_wake_up": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/sylvestria/sylvestria_wake_up",
+				"volume": 1,
+				"pitch": 1,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.sylvestria_up": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/sylvestria/sylvestria_up",
+				"volume": 1,
+				"pitch": 1,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.sylvestria_hurt": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/sylvestria/sylvestria_hurt",
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.sylvestria_die": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/sylvestria/sylvestria_die",
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.sylvestria_eat": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/sylvestria/sylvestria_eat",
+				"attenuation_distance": 16
+			}
+		]
+	},
+	"saints.sylvestria_grumble1": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/sylvestria/sylvestria_grumble1",
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.sylvestria_takeoff": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/sylvestria/sylvestria_takeoff",
+				"volume": 1.0,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.sylvestria_landed": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/sylvestria/sylvestria_landed",
+				"volume": 1.0,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.sylvestria_step1": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/sylvestria/sylvestria_step1",
+				"volume": 1.0,
+				"pitch": 1.0,
+				"attenuation_distance": 16
+			}
+		]
+	},
+	"saints.sylvestria_step2": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/sylvestria/sylvestria_step2",
+				"volume": 1.0,
+				"pitch": 1.0,
+				"attenuation_distance": 16
+			}
+		]
+	},
+	"saints.sylvestria_run": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/sylvestria/sylvestria_run",
+				"volume": 1.0,
+				"pitch": 1.0,
+				"attenuation_distance": 24
+			}
+		]
+	},
+	"saints.sylvestria_flap": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/sylvestria/sylvestria_flap",
+				"volume": 1.0,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.sylvestria_feather_flare": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/sylvestria/sylvestria_feather_flare",
+				"volume": 1.0,
+				"pitch": 1.0,
+				"attenuation_distance": 64
+			}
+		]
+	},
+	"saints.sylvestria_clawing": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/sylvestria/sylvestria_clawing",
+				"volume": 1.0,
+				"pitch": 1.0,
+				"attenuation_distance": 64
+			}
+		]
+	},
+	"saints.sylvestria_clawing_air": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/sylvestria/sylvestria_clawing_air",
+				"volume": 1.0,
+				"pitch": 1.0,
+				"attenuation_distance": 64
+			}
+		]
+	},
+	"saints.sylvestria_feather_flare_air": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/sylvestria/sylvestria_feather_flare_air",
+				"volume": 1.0,
+				"pitch": 1.0,
+				"attenuation_distance": 64
+			}
+		]
 	}
 }

@@ -128,7 +128,7 @@ public final class ReefWorld {
 		LIVING_BLADE = LivingBlade.register();
 		ResourceKey<EntityType<?>> drakeKey = ResourceKey.create(Registries.ENTITY_TYPE, JaymosPowers.id("reef_drake"));
 		DRAKE = Registry.register(BuiltInRegistries.ENTITY_TYPE, drakeKey, EntityType.Builder.<ReefDrake>of(ReefDrake::new, MobCategory.MONSTER)
-			.sized(3.0F, 2.0F).eyeHeight(1.4F).passengerAttachments(1.7F).clientTrackingRange(12).build(drakeKey));
+			.sized(DrakeBody.WIDTH, DrakeBody.HEIGHT).eyeHeight(DrakeBody.EYES).passengerAttachments(DrakeBody.SEAT).clientTrackingRange(12).build(drakeKey));
 		FabricDefaultAttributeRegistry.register(DRAKE, ReefDrake.createAttributes());
 		ResourceKey<EntityType<?>> xenoKey = ResourceKey.create(Registries.ENTITY_TYPE, JaymosPowers.id("xenophage"));
 		XENOPHAGE = Registry.register(BuiltInRegistries.ENTITY_TYPE, xenoKey, EntityType.Builder.<Xenophage>of(Xenophage::new, MobCategory.MONSTER)
@@ -136,7 +136,7 @@ public final class ReefWorld {
 		FabricDefaultAttributeRegistry.register(XENOPHAGE, Xenophage.createAttributes());
 		ResourceKey<EntityType<?>> greatKey = ResourceKey.create(Registries.ENTITY_TYPE, JaymosPowers.id("great_drake"));
 		GREAT = Registry.register(BuiltInRegistries.ENTITY_TYPE, greatKey, EntityType.Builder.<GreatDrake>of(GreatDrake::new, MobCategory.MONSTER)
-			.sized(14.0F, 7.0F).eyeHeight(5.0F).passengerAttachments(6.4F).fireImmune().clientTrackingRange(16).build(greatKey));
+			.sized(DrakeBody.GREAT_WIDTH, DrakeBody.GREAT_HEIGHT).eyeHeight(DrakeBody.GREAT_EYES).passengerAttachments(DrakeBody.GREAT_SEAT).fireImmune().clientTrackingRange(16).build(greatKey));
 		FabricDefaultAttributeRegistry.register(GREAT, GreatDrake.createAttributes());
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (entity instanceof GreatDrake && entity.level() instanceof ServerLevel level && is(level)) {

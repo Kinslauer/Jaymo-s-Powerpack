@@ -20,6 +20,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
@@ -77,6 +78,12 @@ final class SaintsDragonRenderer<T extends WindDragon & GeoEntity> extends GeoEn
 		state.addGeckolibData(LOOK, dragon.look());
 		state.addGeckolibData(SADDLED, dragon.saddled());
 		state.addGeckolibData(BREATH, Mth.lerp(partialTick, dragon.breathAnimO, dragon.breathAnim));
+		if (this.species.young() != null && dragon.youngSeen != dragon.isBaby()) {
+			// it has grown up (or just loaded): its animations are kept by name, and the hatchling's have the same names
+			dragon.youngSeen = dragon.isBaby();
+			dragon.getAnimatableInstanceCache().getManagerForId(dragon.getId()).getAnimationControllers().values().forEach(AnimationController::reset);
+		}
+		dragon.crouchSeen = DragonBoarding.lowersWing(state);
 		state.addGeckolibData(STILL, dragon.deathTime > 0 || dragon.sitAnim > 0.5F || dragon.crashAnim > 0.5F);
 		if (this.fan != null) {
 			state.addGeckolibData(SHUT, shut(dragon, partialTick));
@@ -112,8 +119,13 @@ final class SaintsDragonRenderer<T extends WindDragon & GeoEntity> extends GeoEn
 	}
 
 	@Override
+	public int getRenderColor(T dragon, Void related, float partialTick) {
+		return ARGB.multiply(super.getRenderColor(dragon, related, partialTick), this.species.tint(dragon.look().hide()));
+	}
+
+	@Override
 	public void scaleModelForRender(RenderPassInfo<LivingEntityRenderState> info, float widthScale, float heightScale) {
-		float s = this.scale * (info.renderState().isBaby ? WindDragonRenderer.HATCHLING_SCALE : 1.0F);
+		float s = this.scale * (info.renderState().isBaby && this.species.young() == null ? WindDragonRenderer.HATCHLING_SCALE : 1.0F);
 		super.scaleModelForRender(info, widthScale * s, heightScale * s);
 	}
 
@@ -132,7 +144,7 @@ final class SaintsDragonRenderer<T extends WindDragon & GeoEntity> extends GeoEn
 			snapshots.ifPresent(bone, b -> b.setRotY(b.getRotY() - yaw * each));
 		}
 		snapshots.ifPresent(s.head(), b -> b.setRotY(b.getRotY() - yaw * HEAD_TURN).setRotX(b.getRotX() - tip * HEAD_TIP));
-		if (this.fan != null) {
+		if (this.fan != null && !young(this.species, state)) {
 			this.fan.pose(info.model(), snapshots, info.getOrDefaultGeckolibData(SHUT, 0.0F), (float) state.getAnimatableAge());
 		}
 		float breath = info.getOrDefaultGeckolibData(BREATH, 0.0F);
@@ -161,13 +173,20 @@ final class SaintsDragonRenderer<T extends WindDragon & GeoEntity> extends GeoEn
 		return dragon.getBoundingBox().inflate(this.reach * this.scale, up * this.scale, this.reach * this.scale);
 	}
 
+	/** Whether it's drawn as Saint's own hatchling. */
+	private static boolean young(SaintsArt.Species species, GeoRenderState state) {
+		return species.young() != null && state instanceof LivingEntityRenderState living && living.isBaby;
+	}
+
 	private static Identifier texture(SaintsArt.Species species, String name) {
 		return JaymosKingdoms.id("textures/entity/saints/" + species.id() + "/" + name + ".png");
 	}
 
 	private static final class Model<T extends WindDragon & GeoEntity> extends DefaultedEntityGeoModel<T> {
 		private final SaintsArt.Species species;
-		private final Identifier[] hides;
+		private final Identifier[] hides, youngHides = new Identifier[DragonLook.HIDES];
+		/** Saint's hatchling's model and animations, or null. */
+		private final @Nullable Identifier youngModel, youngAnimations;
 
 		Model(SaintsArt.Species species) {
 			super(JaymosKingdoms.id("saints/" + species.id()));
@@ -175,21 +194,37 @@ final class SaintsDragonRenderer<T extends WindDragon & GeoEntity> extends GeoEn
 			this.hides = new Identifier[DragonLook.HIDES];
 			for (int i = 0; i < DragonLook.HIDES; i++) {
 				this.hides[i] = texture(species, species.hide(i));
+				this.youngHides[i] = species.young() == null ? null : texture(species, species.young().hide(i));
 			}
+			Identifier young = species.young() == null ? null : JaymosKingdoms.id("saints/" + species.young().id());
+			this.youngModel = young == null ? null : buildFormattedModelPath(young);
+			this.youngAnimations = young == null ? null : buildFormattedAnimationPath(young);
+		}
+
+		@Override
+		public Identifier getModelResource(GeoRenderState state) {
+			return young(this.species, state) ? this.youngModel : super.getModelResource(state);
+		}
+
+		@Override
+		public Identifier getAnimationResource(T dragon) {
+			return this.youngAnimations != null && dragon.isBaby() ? this.youngAnimations : super.getAnimationResource(dragon);
 		}
 
 		@Override
 		public Identifier getTextureResource(GeoRenderState state) {
-			return this.hides[state.getOrDefaultGeckolibData(LOOK, DragonLook.decode(0)).hide()];
+			return (young(this.species, state) ? this.youngHides : this.hides)[state.getOrDefaultGeckolibData(LOOK, DragonLook.decode(0)).hide()];
 		}
 	}
 
 	/** Its glowing parts (eyes, markings), drawn bright so they show in the dark; nothing for a hide that has none. */
 	private static final class Glow<T extends WindDragon & GeoEntity> extends TextureLayerGeoLayer<T, Void, LivingEntityRenderState> {
+		private final SaintsArt.Species species;
 		private final Identifier[] glows;
 
 		Glow(SaintsDragonRenderer<T> renderer, SaintsArt.Species species) {
 			super(renderer, texture(species, species.hide(0)), RenderTypes::eyes);
+			this.species = species;
 			this.glows = new Identifier[DragonLook.HIDES];
 			for (int i = 0; i < DragonLook.HIDES; i++) {
 				String glow = species.glow(i);
@@ -204,7 +239,7 @@ final class SaintsDragonRenderer<T extends WindDragon & GeoEntity> extends GeoEn
 
 		@Override
 		public void submitRenderTask(RenderPassInfo<LivingEntityRenderState> info, SubmitNodeCollector collector) {
-			if (getTextureResource(info.renderState()) != null) {
+			if (!young(this.species, info.renderState()) && getTextureResource(info.renderState()) != null) {
 				super.submitRenderTask(info, collector);
 			}
 		}
@@ -218,7 +253,7 @@ final class SaintsDragonRenderer<T extends WindDragon & GeoEntity> extends GeoEn
 
 		@Override
 		public void submitRenderTask(RenderPassInfo<LivingEntityRenderState> info, SubmitNodeCollector collector) {
-			if (info.getOrDefaultGeckolibData(SADDLED, false)) {
+			if (info.getOrDefaultGeckolibData(SADDLED, false) && !info.renderState().isBaby) {
 				super.submitRenderTask(info, collector);
 			}
 		}
