@@ -130,9 +130,17 @@ public class Driver implements ClientModInitializer {
 			else if (q.containsKey("id")) { Entity e = mc().level.getEntity((int) d(q, "id", 0)); Vec3 v = e.getBoundingBox().getCenter().subtract(p.getEyePosition()); to[0] = (float) Math.toDegrees(Math.atan2(-v.x, v.z)); to[1] = (float) -Math.toDegrees(Math.atan2(v.y, Math.hypot(v.x, v.z))); }
 			else { to[0] = (float) d(q, "yaw", from[0]) + (float) d(q, "dyaw", 0); to[1] = (float) d(q, "pitch", from[1]) + (float) d(q, "dpitch", 0); }
 			return ok(); });
-		int ms = (int) d(q, "ms", 0), n = Math.max(1, ms / 25); float turn = net.minecraft.util.Mth.wrapDegrees(to[0] - from[0]);
-		for (int i = 1; i <= n; i++) { float t = (float) i / n; t = t * t * (3 - 2 * t); float ft = t; game(() -> { LocalPlayer p = mc().player; p.setYRot(from[0] + turn * ft); p.setXRot(from[1] + (to[1] - from[1]) * ft); return ok(); }); if (n > 1) Thread.sleep(25); }
+		// (by the clock, not by frames: at 5 frames a second a counted turn goes on long after its time, and spoils the next aim)
+		double ms = d(q, "ms", 0); long start = System.currentTimeMillis(); float turn = net.minecraft.util.Mth.wrapDegrees(to[0] - from[0]);
+		for (float t = 0; t < 1;) { t = ms <= 0 ? 1 : (float) Math.min(1, (System.currentTimeMillis() - start) / ms); float ft = t * t * (3 - 2 * t);
+			game(() -> { aim(mc().player, from[0] + turn * ft, from[1] + (to[1] - from[1]) * ft); return ok(); }); if (t < 1) Thread.sleep(20); }
 		return ok();
+	}
+
+	/** As the mouse turns him, so a camera of another mod's comes along; then exactly, whatever that made of it. */
+	static void aim(LocalPlayer p, float yaw, float pitch) {
+		p.turn(net.minecraft.util.Mth.wrapDegrees(yaw - p.getYRot()) / 0.15, (pitch - p.getXRot()) / 0.15);
+		p.setYRot(yaw); p.setXRot(pitch);
 	}
 
 	// ---- eyes
@@ -171,7 +179,7 @@ public class Driver implements ClientModInitializer {
 		HitResult h = mc.hitResult;
 		if (h instanceof EntityHitResult e) o.addProperty("aim", "entity " + e.getEntity().getId() + " " + BuiltInRegistries.ENTITY_TYPE.getKey(e.getEntity().getType()));
 		else if (h instanceof BlockHitResult b && h.getType() == HitResult.Type.BLOCK) o.addProperty("aim", "block " + BuiltInRegistries.BLOCK.getKey(mc.level.getBlockState(b.getBlockPos()).getBlock()) + " at " + b.getBlockPos().toShortString());
-		double r = d(q, "r", 32); List<Entity> near = new ArrayList<>(); for (Entity e : mc.level.entitiesForRendering()) if (e != p && e.distanceTo(p) <= r) near.add(e);
+		double r = d(q, "r", 32); List<Entity> near = new ArrayList<>(); for (Entity e : mc.level.entitiesForRendering()) if (e != p && e.distanceTo(p) <= r && BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString().contains(q.getOrDefault("kind", ""))) near.add(e);
 		near.sort(Comparator.comparingDouble(e -> e.distanceTo(p))); JsonArray en = new JsonArray(); int n = 0;
 		for (Entity e : near) { if (++n > 40) { en.add("... " + (near.size() - 40) + " more"); break; } en.add(e.getId() + " " + BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()) + " \"" + e.getName().getString() + "\" " + nums(e.getX(), e.getY(), e.getZ()) + " d=" + Math.round(e.distanceTo(p) * 10) / 10.0 + (e instanceof LivingEntity l ? " hp=" + l.getHealth() + "/" + l.getMaxHealth() : "")); }
 		o.add("near", en);

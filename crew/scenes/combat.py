@@ -59,11 +59,7 @@ def most(c):
 def hearts(c):
     """Ten hearts, whatever he was born as and has eaten: with the half heart some start on, no blow could be told from another."""
     had = most(c)
-    c.op("attribute @s minecraft:max_health base set 60")
-    c.until(lambda: most(c) > 30, 5, .2)
-    c.op(f"attribute @s minecraft:max_health base set {80 - most(c):.1f}")
-    if not c.until(lambda: abs(most(c) - 20) < .6, 5, .2):
-        c.note(f"his hearts would not come to ten: {c.state().get('health')}")
+    c.hearts()
     if had < 19.5:
         c.note(f"he came with {had / 2:.1f} hearts at the most; played with ten")
     heal(c)

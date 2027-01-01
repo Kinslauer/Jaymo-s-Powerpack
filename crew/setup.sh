@@ -60,4 +60,10 @@ pause-when-empty-seconds=-1
 max-tick-time=-1
 P
 [ -f game/options.txt ] || printf '%s\n' renderDistance:5 simulationDistance:5 guiScale:2 maxFps:60 pauseOnLostFocus:false skipMultiplayerWarning:true joinedFirstServer:true tutorialStep:none onboardAccessibility:false narrator:0 enableVsync:false fullscreen:false > game/options.txt
+# the idle camera flies off after half a minute without a key, in the middle of a film
+mkdir -p game/config; python3 - game/config/ji-afk-cinematic.json <<'PY'
+import json, os, sys
+f = sys.argv[1]; now = json.load(open(f)) if os.path.exists(f) else {"configVersion": 14}
+json.dump({**now, "modEnabled": False}, open(f, "w"), indent=2)
+PY
 echo "Ready: pack $(cat pack-version) in $HOME_DIR"

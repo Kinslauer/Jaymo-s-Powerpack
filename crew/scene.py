@@ -87,12 +87,14 @@ class Cast:
             self.note("the land under the floor was not made in two minutes: no floor laid")
         elif not self.until(lambda: "not loaded" not in crew.op(floor), 30, 1):
             self.note("the floor could not be laid")
-        crew.op(f"time set {time_of_day}")
+        # (the first day's midnight has a full moon, and one born with a tail turns into a Great Ape under it)
+        crew.op("time set " + {"midnight": "90000"}.get(time_of_day, time_of_day))
         crew.op("weather clear 999999")
         crew.op(f"execute in minecraft:overworld run tp {self.me} {x} {y + 1} {z} 0 0")
         self.calm()
         if time_of_day == "noon":      # (a new floor is black until the light is worked out)
-            self.until(lambda: self.state().get("light", 0) >= 14, 15)
+            if not self.until(lambda: self.state().get("light", 0) >= 14, 30):
+                self.note("the floor is still dark after half a minute")
         time.rate(Clock.PACE)
 
     def made(self, x, y, z, reach):
@@ -124,9 +126,49 @@ class Cast:
             crew.op(f"execute as {self.me} at @s run {command} @s")
         # (a lost eye or limb never heals by itself, and its dark half would cover every film after it)
         self.op("crewforget jaymospowers:missing_parts jaymospowers:scars")
+        self.op("kill @e[type=!minecraft:player,distance=..70]")      # (a tame beast would follow him into the next film)
+        self.hearts()
+        self.upright()
         if self.peek("com.jaymospowers.client.fight.FightModeClient", "engaged") == "true":
             self.key("key.keyboard.tab")
         self.view("first")
+
+    def most(self):
+        """The most health he can have."""
+        return float(self.state().get("health", "0/0").split("/")[1])
+
+    def hearts(self, most=20):
+        """Ten hearts, whatever he was born as and has eaten, or no blow could be told from another. (Birth takes a share and
+        the stomach takes points, so two tries give the line, and the line gives the base.)"""
+        if abs(self.most() - most) < .6:
+            return
+        seen = []
+        for base in (60, 100):
+            had = self.most()
+            self.op(f"attribute @s minecraft:max_health base set {base}")
+            self.until(lambda: self.most() != had, 3, .2)
+            seen.append(self.most())
+        if seen[1] > seen[0]:
+            self.op(f"attribute @s minecraft:max_health base set {60 + (most - seen[0]) * 40 / (seen[1] - seen[0]):.2f}")
+        if not self.until(lambda: abs(self.most() - most) < .6, 5, .2):
+            self.note(f"his hearts would not come to {most / 2:g}: {self.state().get('health')}")
+        self.op("effect give @s minecraft:instant_health 1 6 true")
+
+    def upright(self):
+        """On his feet: knocked out in the last scene, he would lie on his back through this one. (Jump gets up.)"""
+        stands = lambda: self.state().get("pose") == "STANDING"
+        if stands():
+            return True
+        self.op("ride @s dismount")
+
+        def up():
+            if not stands():
+                self.key("key.jump", 250); real.sleep(1.5)      # (two quick ones would be flying)
+            return stands()
+        if self.until(up, 12):
+            return True
+        self.note(f"he would not get to his feet: {self.state().get('pose')}")
+        return False
 
     def peek(self, cls, field):
         """A static field of the game's own, as text; "a.b" looks inside."""
@@ -141,7 +183,7 @@ class Cast:
     def near(self, kind, r=48):
         """The things of this kind near the player: [{'id', 'kind', 'name', 'pos', 'dist', 'hp'}]."""
         out = []
-        for l in self.state(r=r).get("near", []):
+        for l in self.state(r=r, kind=kind).get("near", []):
             m = re.match(r'(\d+) (\S+) "(.*)" \[(.*?)\] d=([\d.]+)(?: hp=([\d.]+)/([\d.]+))?', l)
             if m and kind in m[2]:
                 out.append(dict(id=int(m[1]), kind=m[2], name=m[3], pos=[float(v) for v in m[4].split(",")], dist=float(m[5]), hp=float(m[6]) if m[6] else None))

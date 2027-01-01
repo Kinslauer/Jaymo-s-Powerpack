@@ -1,5 +1,5 @@
 import socket,struct,sys
-def rcon(c,port=25575,pw="crew",t=90):
+def rcon(c,port=25575,pw="crew",t=240):
     s=socket.create_connection(("127.0.0.1",port),t); 
     def snd(i,k,b): d=struct.pack("<ii",i,k)+b.encode()+b"\0\0"; s.sendall(struct.pack("<i",len(d))+d)
     def rx(n):
