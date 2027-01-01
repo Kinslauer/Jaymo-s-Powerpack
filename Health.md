@@ -24,10 +24,6 @@ Problems in the live notes, found on every sync. Nothing here is fixed by itself
 - [[Agents/dragonblood-models|dragonblood-models]]: in review with no `pr:`.
 - [[Agents/model-visual-qa|model-visual-qa]]: in review with no `pr:`.
 
-## Stalled agent notes
-
-- [[Agents/claude-reef-finish|claude-reef-finish]]: stalled, last change 2026-12-31. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-
 ## Agent notes whose task is done
 
 - [[Agents/codex-cr6-strings|codex-cr6-strings]]: still `stalled`, but its task `cr-6-strings-within` is in Inbox/Done/.
