@@ -273,10 +273,6 @@ jobs:
             sleep $((try * 20))
           done
           exit 1
-      - name: Print signatures (temporary)
-        if: steps.changed.outputs.darkscythe == 'true'
-        working-directory: ports/dark-scythe
-        run: test ! -f signatures.sh || bash signatures.sh
       - name: Build the port
         if: steps.changed.outputs.darkscythe == 'true'
         working-directory: ports/dark-scythe

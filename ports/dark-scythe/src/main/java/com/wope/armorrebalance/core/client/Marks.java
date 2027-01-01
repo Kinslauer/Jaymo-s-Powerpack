@@ -178,10 +178,10 @@ public final class Marks {
          }
       }
 
-      i = FOES.entrySet().iterator();
+      Iterator<Entry<Integer, Marks.Foe>> foes = FOES.entrySet().iterator();
 
-      while (i.hasNext()) {
-         Entry<Integer, Marks.Foe> en = (Entry<Integer, Marks.Foe>)i.next();
+      while (foes.hasNext()) {
+         Entry<Integer, Marks.Foe> en = foes.next();
          Marks.Foe f = en.getValue();
          if (level.getEntity(en.getKey()) instanceof LivingEntity e
             && (f.seen <= 140 || f.reels > 0 || !(Math.abs(f.x.at) + Math.abs(f.z.at) + f.loose.at < 0.003F))) {
@@ -204,7 +204,7 @@ public final class Marks {
                f.before = f.before + (e.getHealth() - f.before) * (f.seen > 9 ? 0.22F : 0.0F);
             }
          } else {
-            i.remove();
+            foes.remove();
          }
       }
    }

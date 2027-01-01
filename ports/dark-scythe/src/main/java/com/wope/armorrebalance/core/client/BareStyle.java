@@ -86,7 +86,7 @@ final class BareStyle extends Style {
          .free(7.0);
       Act kick = this.act(12.0, this.ready)
          .key(1.6, p -> p.trunk(0.16, 0.06, 0.0).hand(5.6, 19.8, -6.4).free(-5.6, 20.2, -6.0).feet(0.5, 0.0, -0.6, 0.2, 7.6, 3.4).hips(-0.16).lift(-0.8))
-         .eye(p -> p.hand(8.0, -9.8, -13.0).free(-8.0, -10.2, -13.0))
+         .eye(p -> p.hand(7.4, -8.6, -13.6).free(-7.6, -8.2, -13.8).seen())
          .key(
             3.4,
             p -> p.trunk(-0.46, -0.3, 0.0)
@@ -99,7 +99,7 @@ final class BareStyle extends Style {
                .lift(-0.3)
                .nod(0.14)
          )
-         .eye(p -> p.hand(10.6, -11.6, -12.6).free(-10.6, -11.8, -12.6))
+         .eye(p -> p.hand(11.6, -8.6, -12.8).free(-12.0, -7.4, -12.6).seen())
          .key(5.2, p -> p.add(15, 0.05))
          .key(8.2, p -> p.trunk(0.1, 0.1, 0.0).hand(5.0, 19.8, -6.0).free(-4.8, 19.8, -7.0).feet(0.5, 0.0, -0.8, 0.3, 3.0, 4.6).hips(0.05).lift(-1.4).nod(0.0))
          .key(12.0, p -> p.set(this.ready))
@@ -119,9 +119,9 @@ final class BareStyle extends Style {
                .lift(1.2)
                .hang(1.0)
          )
-         .eye(p -> p.set(this.viewReady).hand(8.0, -9.4, -13.0).free(-8.0, -9.6, -13.0))
+         .eye(p -> p.set(this.viewReady).hand(7.2, -7.8, -13.8).free(-7.4, -7.4, -14.0).seen())
          .key(4.4, p -> p.trunk(-0.6, -0.4, 0.04).hand(8.8, 19.0, 1.0).free(-9.0, 20.4, 1.6).feet(0.2, 5.4, -4.2, -1.0, 9.6, 13.0).lift(2.4).nod(0.2))
-         .eye(p -> p.hand(10.8, -11.4, -12.6).free(-10.8, -11.4, -12.6))
+         .eye(p -> p.hand(12.2, -7.4, -12.6).free(-12.6, -6.4, -12.6).seen())
          .key(7.0, p -> p.add(15, 0.05).add(25, -0.8))
          .key(10.0, p -> p.set(this.ready).trunk(0.38, -0.2, 0.0).lift(-3.4))
          .eye(p -> p.set(this.viewReady).hand(8.0, -10.6, -13.0))

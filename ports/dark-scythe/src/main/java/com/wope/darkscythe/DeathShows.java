@@ -141,9 +141,7 @@ public final class DeathShows {
       Vector3f p = new Vector3f();
       Vector3f n = new Vector3f();
       Vector3f w = new Vector3f();
-      float r = (rgb >> 16 & 0xFF) / 255.0F;
-      float g = (rgb >> 8 & 0xFF) / 255.0F;
-      float b = (rgb & 0xFF) / 255.0F;
+      int colour = (int)(Mth.clamp(a, 0.0F, 1.0F) * 255.0F) << 24 | rgb & 16777215;
 
       for (Bone bone : m.bones) {
          Matrix4f pre = move == null ? null : move.apply(bone);
@@ -168,7 +166,7 @@ public final class DeathShows {
                   }
 
                   at.transformPosition(p.x / 16.0F, p.y / 16.0F, p.z / 16.0F, w);
-                  vc.addVertex(w.x, w.y, w.z, r, g, b, a, q.uv()[i * 2], q.uv()[i * 2 + 1], OverlayTexture.NO_OVERLAY, light, n.x, n.y, n.z);
+                  vc.addVertex(w.x, w.y, w.z, colour, q.uv()[i * 2], q.uv()[i * 2 + 1], OverlayTexture.NO_OVERLAY, light, n.x, n.y, n.z);
                }
             }
          }

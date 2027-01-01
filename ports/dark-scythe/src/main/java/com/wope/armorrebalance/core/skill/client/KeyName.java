@@ -22,8 +22,6 @@ public final class KeyName {
       int v = k.getValue();
       if (k.getType() == Type.MOUSE) {
          return v == 0 ? "LMB" : (v == 1 ? "RMB" : (v == 2 ? "MMB" : "Mouse " + (v + 1)));
-      } else if (k.getType() == Type.SCANCODE) {
-         return "Key " + v;
       } else {
          switch (v) {
             case 340:

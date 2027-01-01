@@ -41,7 +41,7 @@ public final class Act {
    }
 
    /** What one sees of a pose of an act that is made already. */
-   Act look(int key, Consumer<Pose> change) {
+   public Act look(int key, Consumer<Pose> change) {
       change.accept(this.keys.get(key).eye);
       return this;
    }
