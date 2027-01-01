@@ -87,13 +87,16 @@ def unasked(c):
     return c.check("no window is in the way", crew.call("screen").get("screen", "none") == "none", crew.call("screen").get("screen"))
 
 
-def fighter(c):
-    """Able to be hurt, and to stand a minute of it."""
+def fighter(c, hand="minecraft:netherite_sword", blasts=False):
+    """Able to be hurt, and to stand a minute of it, and someone a mob can take for its foe."""
     for effect in ("resistance 600 3", "health_boost 600 19", "instant_health 1 6", "night_vision 600 0"):
         c.op(f"effect give @s minecraft:{effect} true")
-    c.op("item replace entity @s weapon.mainhand with minecraft:netherite_sword")
+    if blasts:      # (one that takes four points or more knocks him out cold, and the next can kill him where he lies: a black film)
+        c.op("item replace entity @s armor.chest with minecraft:netherite_chestplate[enchantments={'minecraft:blast_protection':10}]")
+    c.op(f"item replace entity @s weapon.mainhand with {hand}")
     c.op("gamemode survival @s")
     c.until(lambda: life(c) > 60, 8)
+    c.step()
 
 
 def rest(c):
@@ -102,21 +105,63 @@ def rest(c):
     c.op("clear @s")
 
 
-def fight(c, kind, seconds, blow=0, eye=None, stop=None):
-    """Faces it for a while, striking if blow is given. Says how low the player got, and what was seen about."""
-    saw = dict(low=life(c), foe=None, kinds=set())
+# what comes out of the dark by itself and would spoil a count of who hurt him
+NIGHT = {"zombie", "zombie_villager", "husk", "skeleton", "stray", "bogged", "spider", "creeper", "enderman", "witch", "slime"}
+
+
+def fallen(c, kind):
+    """It is nowhere over this floor. Asked of the server from the floor's middle: a player thrown off is too far away to see it,
+    and that isn't its death."""
+    x, y, z = c.centre
+    return "passed" in crew.op(f"execute in minecraft:overworld positioned {x} {y} {z} unless entity @e[type=jaymoskingdoms:{kind},distance=..120]")
+
+
+def rouse(c):
+    """Knocked out cold, he comes round sooner for sneak held, then gets up."""
+    c.hold("key.sneak")
+    time.sleep(1.6)
+    c.let_go("key.sneak")
+    time.sleep(.2)
+    return c.upright()
+
+
+def fight(c, kind, seconds, blow=0, eye=None, stop=None, stay=False):
+    """Faces it for a while, striking if blow is given. Says how low the player got, and what was seen about.
+    When stop() is true it ends; with stay it strikes no more but goes on facing it (a film runs its whole length, and a player
+    nobody puts back on the floor falls out of the fight)."""
+    saw = dict(low=life(c), foe=None, kinds=set(), out=0, hp=[])
     x, y, z = c.centre
     end = time.time() + seconds
-    while time.time() < end and not (stop and stop()):
-        near = c.near("", 60)
-        saw["kinds"] |= {n["kind"].split(":")[-1] for n in near}
-        foe = next((n for n in near if n["kind"].split(":")[-1] == kind), None)
+    while time.time() < end:
         s = c.state()
-        saw["low"] = min(saw["low"], float(s["health"].split("/")[0]))
         if math.hypot(s["pos"][0] - x, s["pos"][2] - z) > 21 or s["pos"][1] < y:
             c.op(f"tp @s {x} {y + 1} {z}")         # (thrown off the floor)
+            time.sleep(.3)
+            continue
+        if stop and stop():
+            if not stay:
+                break
+            blow, stop = 0, None
+        if "KeyClash" in (s.get("screen") or ""):
+            c.calm(.5)                             # (a power woke in the fight, and the window about its keys lies over the film)
+        near = c.near("", 60)
+        saw["kinds"] |= {n["kind"].split(":")[-1] for n in near}
+        for stray in {n["kind"] for n in near if n["kind"].split(":")[-1] in NIGHT - {kind}}:
+            c.op(f"kill @e[type={stray},distance=..60]")
+        foe = next((n for n in near if n["kind"].split(":")[-1] == kind), None) or found(c, kind)
+        now = float(s["health"].split("/")[0])
+        saw["low"] = min(saw["low"], now)
+        if s.get("pose") not in ("STANDING", "CROUCHING"):
+            saw["out"] += 1
+            if saw["out"] == 1:
+                c.note(f"{kind}: the player went down ({s.get('pose')}, {s['health']} health) and was brought round")
+            rouse(c)
+            continue
+        if now < 45:
+            c.op("wounds heal @s")
         if foe:
             saw["foe"] = foe
+            saw["hp"].append(foe["hp"])
             c.look_at((foe["pos"][0], foe["pos"][1] + eye, foe["pos"][2]) if eye else foe)
             if blow:
                 c.attack()
@@ -152,12 +197,16 @@ def storm_titan(c):
     start, saw = life(c), {}
     c.film("first stage: the titan fights with lightning and wind. Its bar has a name, two notches and three gems", 12, lambda c: saw.update(fight(c, "storm_titan", 11)))
     c.check("it hurt the player", saw["low"] < start, f"{start} -> {saw['low']}")
-    stage = lambda: number(c.op(f"data get entity {titan} Stage"))
-    c.film("worn down, it stops twice to change: a little bigger, glowing veins, a banner naming the new stage", 40, lambda c: fight(c, "storm_titan", 40, 60, stop=lambda: stage() == 2))
-    c.check("it reached its third stage", stage() == 2, stage())
-    c.film("third stage: a ring of storm with gaps in it, and a hint above the hotbar how to live through it", 10, lambda c: fight(c, "storm_titan", 9))
-    c.film("the last blows: the titan dies, seen by its own camera", 16, lambda c: fight(c, "storm_titan", 15, 60, stop=lambda: not found(c, "storm_titan")))
-    c.check("it is dead", c.until(lambda: not found(c, "storm_titan"), 10))
+    stages = [0]                                   # (the highest seen: asked only afterwards, a player fallen off the floor is too far to ask)
+
+    def stage():
+        stages.append(number(c.op(f"data get entity {titan} Stage")) or 0)
+        return max(stages)
+    c.film("worn down, it stops twice to change: a little bigger, glowing veins, a banner naming the new stage", 36, lambda c: fight(c, "storm_titan", 35, 60, stop=lambda: stage() == 2, stay=True))
+    c.check("it reached its third stage", stage() == 2, f"highest seen, counted from 0: {max(stages)}")
+    c.film("third stage: a ring of storm with gaps in it, and a hint above the hotbar how to live through it", 20, lambda c: fight(c, "storm_titan", 19))
+    c.film("the last blows: the titan dies, seen by its own camera", 12, lambda c: (fight(c, "storm_titan", 40, 60, stop=lambda: fallen(c, "storm_titan")), time.sleep(3)))
+    c.check("it is dead", c.until(lambda: fallen(c, "storm_titan"), 10))
     c.check("it left its core", c.until(lambda: left(c, "jaymoskingdoms:storm_titan_core"), 8))
     rest(c)
 
@@ -172,7 +221,7 @@ def night_lich(c):
     spots = [(0, -6), (6, 0), (-6, 0), (0, 6)]
     for dx, dz in spots:
         c.op(f"setblock {x + dx} {y + 1} {z + dz} jaymoskingdoms:chiseled_stone_altar")
-    c.op("item replace entity @s weapon.mainhand with jaymoskingdoms:soul_star 4")
+    fighter(c, "jaymoskingdoms:soul_star 4", blasts=True)       # (one in creative is nobody's foe, and it must turn on whoever calls it)
 
     def light(c):
         for dx, dz in spots:
@@ -185,18 +234,21 @@ def night_lich(c):
             if not c.until(lambda: "passed" in c.op(lit), 2):
                 c.use()
             time.sleep(.5)
-        time.sleep(9)
+        time.sleep(6)
     c.film("a star set on each altar lights it; at the fourth the altars crumble, the Night Lich comes and day turns to night", 20, light)
     if not c.check("four stars called the lich", found(c, "night_lich")):
         return
-    fighter(c)
+    c.op("item replace entity @s weapon.mainhand with minecraft:netherite_sword")
     start, saw = life(c), {}
-    c.film("the lich flies round at a distance and throws comets and blue frost, or calls a phantom out of a rune", 20, lambda c: saw.update(fight(c, "night_lich", 19)))
-    c.check("it threw something or called a phantom", saw["kinds"] & {"comet", "lich_missile", "phantom"}, saw["kinds"])
-    c.check("it hurt the player", saw["low"] < start, f"{start} -> {saw['low']}")
-    c.film("worn down, it rages: many comets, crossing volleys, phantoms one after another", 22, lambda c: (fight(c, "night_lich", 8, 30, stop=lambda: (found(c, "night_lich") or {"hp": 0})["hp"] < 140), fight(c, "night_lich", 12)))
-    c.film("the last blows: the lich dies and its phantoms with it", 14, lambda c: fight(c, "night_lich", 13, 60, stop=lambda: not found(c, "night_lich")))
-    c.check("it and its phantoms are gone", c.until(lambda: not found(c, "night_lich") and not found(c, "phantom"), 12))
+    thrown = {"comet", "lich_missile", "phantom"}
+    c.film("nobody has struck it: the lich flies round at a distance and throws comets and blue frost, or calls a phantom out of a rune", 28, lambda c: saw.update(fight(c, "night_lich", 27)))
+    c.check("unprovoked, it turned on the one who called it: it threw something or called a phantom", saw["kinds"] & thrown, saw["kinds"])
+    worn = {}
+    c.film("worn down, it rages: many comets, crossing volleys, phantoms one after another", 30,
+        lambda c: worn.update(fight(c, "night_lich", 29, 30, stop=lambda: (found(c, "night_lich") or {"hp": 999})["hp"] < 140, stay=True)))
+    c.check("it hurt the player", min(saw["low"], worn["low"]) < start, f"{start} -> {saw['low']}, then {worn['low']}")
+    c.film("the last blows: the lich dies and its phantoms with it", 12, lambda c: (fight(c, "night_lich", 40, 60, stop=lambda: fallen(c, "night_lich")), time.sleep(3)))
+    c.check("it and its phantoms are gone", c.until(lambda: fallen(c, "night_lich") and not found(c, "phantom"), 12))
     rest(c)
 
 
@@ -221,7 +273,7 @@ def nether_gauntlet(c):
     if not c.check("the hand rose", found(c, "nether_gauntlet")):
         return
     c.op(f"tp @s {x + .5} {y + 1} {z + 10.5} 180 -15")      # (it looks along +z)
-    fighter(c)
+    fighter(c, blasts=True)
     at = found(c, "nether_gauntlet")["pos"]
     c.film("it hangs quite still, an eye in its palm", 4)
     c.check("it waits until it is struck", math.dist(at, found(c, "nether_gauntlet")["pos"]) < 1)
@@ -231,12 +283,14 @@ def nether_gauntlet(c):
     c.check("it hurt the player", saw["low"] < start, f"{start} -> {saw['low']}")
     c.check("blows on the eye hurt it", saw["foe"] and saw["foe"]["hp"] < 250, saw["foe"])
     end = {}
-    c.film("the last blows: the hand bursts, leaving veins of netherrack and a chest", 28,
-        lambda c: end.update(fight(c, "nether_gauntlet", 24, 60, 1.6, stop=lambda: not found(c, "nether_gauntlet"))))
-    c.check("it is dead", c.until(lambda: not found(c, "nether_gauntlet"), 8))
-    if end["foe"]:
+    c.film("the last blows: the hand bursts, leaving veins of netherrack and a chest", 12,
+        lambda c: (end.update(fight(c, "nether_gauntlet", 45, 60, 1.6, stop=lambda: fallen(c, "nether_gauntlet"))), time.sleep(3)))
+    dead = c.check("it is dead", c.until(lambda: fallen(c, "nether_gauntlet"), 8), end["foe"])
+    if dead and end["foe"]:
         bx, by, bz = (math.floor(v) for v in end["foe"]["pos"])
-        c.check("it left a chest", any("passed" in c.op(f"execute if block {bx + i} {by + j} {bz + k} minecraft:chest") for i in (0, -1, 1) for j in (1, 0, 2) for k in (0, -1, 1)))
+        # (each chest near where it burst is turned into a barrel, and the answer counts them)
+        chests = c.op(f"fill {bx - 4} {by - 4} {bz - 4} {bx + 4} {by + 5} {bz + 4} minecraft:barrel replace minecraft:chest")
+        c.check("it left a chest", "filled" in chests and "No blocks" not in chests, chests)
     rest(c)
 
 
@@ -252,15 +306,18 @@ def void_blossom(c):
         return
     fighter(c)
     start, saw = life(c), {}
-    c.film("spikes burst up under the player, and rings of spikes roll out from its roots", 16, lambda c: saw.update(fight(c, "void_blossom", 15)))
+    c.film("spikes burst up under the player, and rings of spikes roll out from its roots", 20, lambda c: saw.update(fight(c, "void_blossom", 19)))
     c.check("its spikes hurt the player", saw["low"] < start, f"{start} -> {saw['low']}")
     bx, by, bz = (math.floor(v) for v in found(c, "void_blossom")["pos"])
     ring = [(15, 0), (11, 11), (0, 15), (-11, 11), (-15, 0), (-11, -11), (0, -15), (11, -11)]
     grown = lambda: [(bx + i, by + 1, bz + k) for i, k in ring if "passed" in c.op(f"execute if block {bx + i} {by + 1} {bz + k} jaymoskingdoms:void_blossom")]
-    c.film("below three quarters it grows a ring of small pink blossoms on moss", 20,
-        lambda c: (fight(c, "void_blossom", 8, 40, stop=lambda: (found(c, "void_blossom") or {"hp": 0})["hp"] < 262), c.until(lambda: len(grown()) >= 7, 14)))
+    worn = {}
+    c.film("below three quarters it grows a ring of small pink blossoms on moss, and their light mends it", 32,
+        lambda c: worn.update(fight(c, "void_blossom", 31, 40, stop=lambda: (found(c, "void_blossom") or {"hp": 999})["hp"] < 240, stay=True)))
     blossoms = grown()
     if c.check("healing blossoms grew", len(blossoms) >= 4, blossoms):
+        hp = worn["hp"] or [0]
+        c.check("they mended it", hp[-1] > min(hp) + 5, f"{min(hp)} -> {hp[-1]}")
         i, j, k = blossoms[0]
         c.op(f"tp @s {i + .5 - (i > bx) * 2 + (i < bx) * 2} {j - 1} {k + .5 - (k > bz) * 2 + (k < bz) * 2}")
         time.sleep(1)
@@ -268,8 +325,8 @@ def void_blossom(c):
         c.attack(300)
         c.check("a blow breaks one", c.until(lambda: (i, j, k) not in grown(), 4))
         c.op(f"tp @s {c.centre[0]} {c.centre[1] + 1} {c.centre[2]}")
-    c.film("the last blows: petals fly, the flower topples", 20, lambda c: fight(c, "void_blossom", 18, 50, stop=lambda: not found(c, "void_blossom")))
-    c.check("it is dead", c.until(lambda: not found(c, "void_blossom"), 10))
+    c.film("the last blows: petals fly, the flower topples", 12, lambda c: (fight(c, "void_blossom", 40, 50, stop=lambda: fallen(c, "void_blossom")), time.sleep(2)))
+    c.check("it is dead", c.until(lambda: fallen(c, "void_blossom"), 10))
     c.check("it left a void thorn", c.until(lambda: left(c, "jaymoskingdoms:void_thorn"), 6))
     rest(c)
 
@@ -285,10 +342,10 @@ def rime(c):
         c.check("frost does nothing to it and fire twice as much", frost < 1 and fire > 15, f"frost {frost}, fire {fire}")
         fighter(c)
         start, saw = life(c), {}
-        c.film("a see-through giant of ice walks up and brings both fists down on the ground", 14, lambda c: saw.update(fight(c, "rime_giant", 13)))
+        c.film("a see-through giant of ice walks up and brings both fists down on the ground", 18, lambda c: saw.update(fight(c, "rime_giant", 17)))
         c.check("its smash hurt the player", saw["low"] < start, f"{start} -> {saw['low']}")
-        c.film("struck dead it stands a moment, then shatters into ice", 7, lambda c: fight(c, "rime_giant", 5, 80, stop=lambda: not found(c, "rime_giant")))
-        c.check("it is gone", c.until(lambda: not found(c, "rime_giant"), 6))
+        c.film("struck dead it stands a moment, then shatters into ice", 7, lambda c: fight(c, "rime_giant", 5, 80, stop=lambda: fallen(c, "rime_giant")))
+        c.check("it is gone", c.until(lambda: fallen(c, "rime_giant"), 6))
     c.op(f"tp @s {c.centre[0]} {c.centre[1] + 1} {c.centre[2]} 0 0")
     c.op("summon jaymoskingdoms:rime_spectre ~ ~1 ~6 {PersistenceRequired:1b}")
     if c.check("the spectre is there", c.until(lambda: found(c, "rime_spectre"), 10)):

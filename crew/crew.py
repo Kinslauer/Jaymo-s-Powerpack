@@ -23,8 +23,11 @@ def shot(name):
 def film_start(name,every=100): 
     d=f"{HERE}/films/{name}"; subprocess.run(["rm","-rf",d]); return call("film",dir=d,every=every)
 def film_end(name,slow=1):
+    """The frames made into a film. Without a single frame (the game hung or is gone) there is no "file" in the answer."""
     call("cut"); time.sleep(1.5); d=f"{HERE}/films/{name}"
-    st=sorted((int(a),int(b)) for a,b in (l.split() for l in open(d+"/stamps.txt"))); st=[s for s in st if os.path.exists(f"{d}/{s[0]:05d}.png")]
+    lines=[l.split() for l in open(d+"/stamps.txt")] if os.path.exists(d+"/stamps.txt") else []
+    st=sorted((int(l[0]),int(l[1])) for l in lines if len(l)==2); st=[s for s in st if os.path.exists(f"{d}/{s[0]:05d}.png")]
+    if not st: subprocess.run(["rm","-rf",d]); return {"error":"not one frame was taken","frames":0,"seconds":0}
     with open(d+"/list.txt","w") as f:
         for i,(n,t) in enumerate(st):
             dur=(st[i+1][1]-t if i+1<len(st) else 200)/1000/slow; f.write(f"file '{n:05d}.png'\nduration {max(dur,.01):.3f}\n")
