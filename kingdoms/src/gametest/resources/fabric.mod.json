@@ -36,6 +36,7 @@
 			"com.jaymoskingdoms.fight.tactics.ClosingLungeTests",
 			"com.jaymoskingdoms.nether.FortressKnightTests",
 			"com.jaymoskingdoms.bosses.DuellistsTests",
+			"com.jaymoskingdoms.GreatTellTests",
 			"com.jaymoskingdoms.SmithTakesApartTests",
 			"com.jaymoskingdoms.TinkeringTests",
 			"com.jaymoskingdoms.LogCarryTests",

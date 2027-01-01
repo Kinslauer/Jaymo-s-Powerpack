@@ -206,7 +206,7 @@ public final class ClosingLungeTests {
 		helper.succeed();
 	}
 
-	@GameTest(environment = "jaymoskingdoms-test:lunges", maxTicks = 300)
+	@GameTest(environment = "jaymoskingdoms-test:guard_lunge", maxTicks = 300)
 	public void aGuardLeapsInAtOneWhoStandsOff(GameTestHelper helper) {
 		if (!McaCompat.LOADED) {
 			helper.succeed();

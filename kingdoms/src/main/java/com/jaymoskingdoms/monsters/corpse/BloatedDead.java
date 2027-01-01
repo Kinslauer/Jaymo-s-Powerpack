@@ -235,7 +235,6 @@ public class BloatedDead extends Monster implements GeoEntity {
 			BloatedDead.this.playSound(SoundEvents.PUFFER_FISH_BLOW_UP, 1.0F, 0.5F);
 			if (BloatedDead.this.level() instanceof ServerLevel level) {
 				PowersCompat.tellGlint(level, BloatedDead.this.getEyePosition(), true, SWELL_TICKS, BloatedDead.this);
-				PowersCompat.tellIncoming(BloatedDead.this, BloatedDead.this.getTarget(), SWELL_TICKS, true);
 			}
 		}
 

@@ -820,7 +820,6 @@ public final class CaptainWays {
 		PENDING.put(id, new Pending(move, target, now + lead));
 		// (the red glint: a guard only blocks it)
 		MobCombat.tell(level, mob, true);
-		PowersCompat.tellIncoming(mob, target, lead, true);
 		Speech.say(level, mob, Dialects.tr(mob, "talk.jaymoskingdoms.captain.move." + move.key() + "." + mob.getRandom().nextInt(LINES)), Speech.RED, Captains.SAY_RANGE);
 		mob.getNavigation().stop();
 		return true;

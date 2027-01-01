@@ -309,7 +309,6 @@ public final class BossTurns {
 		if (now >= turn.nextShove && !com.jaymoskingdoms.fight.tactics.ClosingLunge.busy(mob) && target != null && target.isAlive() && mob.onGround() && mob.distanceTo(target) <= reach) {
 			turn.shoveAt = now + SHOVE_WINDUP;
 			MobCombat.tell(level, mob, true);
-			PowersCompat.tellIncoming(mob, target, SHOVE_WINDUP, true);
 			level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 1.2F, 0.8F);
 		}
 	}

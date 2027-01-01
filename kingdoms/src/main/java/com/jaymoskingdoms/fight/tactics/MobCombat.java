@@ -982,15 +982,13 @@ public final class MobCombat {
 	/** A swing's tell, {@code ticks} before it lands: on its line where it has one (the star, the shape, the cue), else the glint and the cue. */
 	private static void tellSwing(ServerLevel level, Mob mob, LivingEntity target, boolean red, Swing swing, int ticks) {
 		if (swing.fist && !red) {
-			// (a punch at vanilla's pace shows nothing: the blow is still known to be coming, for the guard's timing)
-			PowersCompat.tellIncoming(mob, target, ticks, false);
+			// (a punch at vanilla's pace shows nothing)
 			return;
 		}
 		if (swing.line != Integer.MIN_VALUE && PowersCompat.tellLine(level, mob, target, swing.line, red, ticks)) {
 			return;
 		}
 		tell(level, mob, red, ticks);
-		PowersCompat.tellIncoming(mob, target, ticks, red);
 	}
 
 	/** Whether a blow at {@code target} comes on a shown line: anyone but a small thing underfoot, with Jaymo's Powers there to show it. */
@@ -1060,7 +1058,6 @@ public final class MobCombat {
 		}
 		AIMS.put(mob, now + GUN_WINDUP);
 		mob.getLookControl().setLookAt(foe, 30.0F, 30.0F);
-		PowersCompat.tellIncoming(mob, foe, GUN_WINDUP, true);
 		Vec3 to = foe.getEyePosition().subtract(mob.getEyePosition());
 		Vec3 at = mob.getEyePosition().add(to.lengthSqr() > 1.0E-4 ? to.normalize().scale(0.8) : Vec3.ZERO).add(0.0, -0.25, 0.0);
 		// (0.7.505) Powers' red star and warning bell when it's loaded

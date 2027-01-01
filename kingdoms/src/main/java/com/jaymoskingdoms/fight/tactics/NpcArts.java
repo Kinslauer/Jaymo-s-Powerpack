@@ -285,12 +285,11 @@ public final class NpcArts {
 		}
 	}
 
-	/** The red glint and the incoming cue as a charge or throw winds up; it stops and faces its foe. */
+	/** The red glint as a charge or throw winds up; it stops and faces its foe. */
 	private static void windUp(ServerLevel level, Mob mob, LivingEntity target, int ticks) {
 		mob.getNavigation().stop();
 		mob.getLookControl().setLookAt(target, 60.0F, 60.0F);
 		MobCombat.tell(level, mob, true, ticks);
-		PowersCompat.tellIncoming(mob, target, ticks, true);
 	}
 
 	private static void warCry(ServerLevel level, Mob mob, LivingEntity target) {
