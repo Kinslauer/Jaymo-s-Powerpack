@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.faith.Clerics;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -23,7 +24,7 @@ public final class CastingFocus extends Item {
 	private static final int FOREVER = 72000;
 	private final boolean raises;
 
-	CastingFocus(Item.Properties properties, boolean raises) {
+	public CastingFocus(Item.Properties properties, boolean raises) {
 		super(properties);
 		this.raises = raises;
 	}

@@ -2,7 +2,7 @@ package com.jaymoskingdoms.fight.tactics;
 
 import com.jaymoskingdoms.Arrests;
 import com.jaymoskingdoms.Barbarians;
-import com.jaymoskingdoms.Boomerangs;
+import com.jaymoskingdoms.player.gear.Boomerangs;
 import com.jaymoskingdoms.Cannon;
 import com.jaymoskingdoms.ClericHeals;
 import com.jaymoskingdoms.Downed;
@@ -11,7 +11,7 @@ import com.jaymoskingdoms.Enlisted;
 import com.jaymoskingdoms.Folk;
 import com.jaymoskingdoms.ForestRangers;
 import com.jaymoskingdoms.GunAim;
-import com.jaymoskingdoms.Javelins;
+import com.jaymoskingdoms.player.gear.Javelins;
 import com.jaymoskingdoms.Musketoon;
 import com.jaymoskingdoms.Muskets;
 import com.jaymoskingdoms.Pirates;

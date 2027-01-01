@@ -1,8 +1,8 @@
 package com.jaymoskingdoms.client;
 
-import com.jaymoskingdoms.Patron;
-import com.jaymoskingdoms.Patrons;
-import com.jaymoskingdoms.Turning;
+import com.jaymoskingdoms.player.faith.Patron;
+import com.jaymoskingdoms.player.faith.Patrons;
+import com.jaymoskingdoms.player.faith.Turning;
 import com.jaymoskingdoms.client.ui.FlatButton;
 import com.jaymoskingdoms.client.ui.PickerLayout;
 import java.util.ArrayList;

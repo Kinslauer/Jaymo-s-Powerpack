@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.faith.Faiths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;

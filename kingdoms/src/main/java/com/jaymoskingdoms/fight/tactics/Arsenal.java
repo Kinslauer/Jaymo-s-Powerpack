@@ -1,9 +1,9 @@
 package com.jaymoskingdoms.fight.tactics;
 
-import com.jaymoskingdoms.Crude;
-import com.jaymoskingdoms.GearDemands;
+import com.jaymoskingdoms.player.gear.Crude;
+import com.jaymoskingdoms.player.gear.GearDemands;
 import com.jaymoskingdoms.Harness;
-import com.jaymoskingdoms.Relics;
+import com.jaymoskingdoms.player.gear.Relics;
 import com.jaymoskingdoms.SteelRealms;
 import com.jaymoskingdoms.forms.Schools;
 import java.util.ArrayList;

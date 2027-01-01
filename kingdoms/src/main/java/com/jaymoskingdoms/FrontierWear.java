@@ -1,5 +1,8 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.faith.Patron;
+import com.jaymoskingdoms.player.faith.Patrons;
+import com.jaymoskingdoms.player.faith.RealmFaiths;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -367,11 +370,11 @@ public final class FrontierWear {
 	}
 
 	/** One piece of Juggernaut plate, any of the four. */
-	static ItemStack juggernautPiece(ServerLevel level) {
+	public static ItemStack juggernautPiece(ServerLevel level) {
 		return FrontierArmour.stack("juggernaut", TYPES[level.getRandom().nextInt(TYPES.length)]);
 	}
 
-	static void drop(ServerLevel level, LivingEntity from, ItemStack stack) {
+	public static void drop(ServerLevel level, LivingEntity from, ItemStack stack) {
 		if (!stack.isEmpty()) {
 			ItemEntity item = new ItemEntity(level, from.getX(), from.getY() + 0.5, from.getZ(), stack);
 			item.setExtendedLifetime();

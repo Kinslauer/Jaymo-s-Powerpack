@@ -5,6 +5,7 @@ import com.jaymoskingdoms.fight.tactics.Arsenal;
 import com.jaymoskingdoms.fight.tactics.MobAmmo;
 import com.jaymoskingdoms.fight.tactics.MobCombat;
 import com.jaymoskingdoms.fight.tactics.RangedTactics;
+import com.jaymoskingdoms.player.gear.Javelins;
 import com.jaymoskingdoms.sailing.Ship;
 import java.util.EnumSet;
 import java.util.Map;

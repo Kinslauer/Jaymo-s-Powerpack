@@ -3,6 +3,8 @@ package com.jaymoskingdoms;
 import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.night.vampires.Fledglings;
 import com.jaymoskingdoms.night.vampires.Servants;
+import com.jaymoskingdoms.player.faith.Commandments;
+import com.jaymoskingdoms.player.gear.Gadgets;
 import com.jaymoskingdoms.sailing.Ship;
 import java.util.HashMap;
 import java.util.Iterator;

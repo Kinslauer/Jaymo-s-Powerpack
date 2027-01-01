@@ -3,7 +3,7 @@ package com.jaymoskingdoms.client;
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.BioBuilt;
 import com.jaymoskingdoms.EarthlingSurge;
-import com.jaymoskingdoms.Faiths;
+import com.jaymoskingdoms.player.faith.Faiths;
 import com.jaymoskingdoms.Heritage;
 import com.jaymoskingdoms.HeritageVariants;
 import com.jaymoskingdoms.JaymosKingdoms;

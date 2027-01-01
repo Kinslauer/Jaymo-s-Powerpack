@@ -88,7 +88,7 @@ import org.jspecify.annotations.Nullable;
  * An {@code extra} can be a {@code child}. More moves, the ones that answer what you do, are {@link TaleBeats}'s; those of a
  * night played out round you, and {@code light}, the lantern it's kept by, are {@link NightPlay}'s.
  */
-final class TaleScenes {
+public final class TaleScenes {
 	/** A role trailing you: who, at what distance, until when. */
 	private record Follow(UUID player, Mob who, double dist, long until) {
 	}
@@ -157,7 +157,7 @@ final class TaleScenes {
 
 	// ---- where ---------------------------------------------------------------------------------------------------------------
 
-	static @Nullable Entity who(ServerLevel level, ServerPlayer player, Tales.Run run, String role) {
+	public static @Nullable Entity who(ServerLevel level, ServerPlayer player, Tales.Run run, String role) {
 		return switch (role) {
 			case "", "player" -> player;
 			case "giver" -> level.getEntity(UUID.fromString(run.giver));

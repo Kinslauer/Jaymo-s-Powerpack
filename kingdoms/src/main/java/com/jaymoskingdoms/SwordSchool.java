@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.forms.Duels;
 import com.jaymoskingdoms.money.Money;
+import com.jaymoskingdoms.player.gear.Relics;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
 import java.util.List;

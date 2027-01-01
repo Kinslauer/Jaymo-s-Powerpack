@@ -651,7 +651,7 @@ public final class IllagerTongue {
 	}
 
 	/** (DeckOfFates' forgetting) all of the tongue gone. */
-	static void forget(ServerPlayer player) {
+	public static void forget(ServerPlayer player) {
 		player.removeAttached(POINTS);
 		player.removeAttached(STUDIED);
 	}

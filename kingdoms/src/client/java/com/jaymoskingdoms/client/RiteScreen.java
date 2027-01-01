@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.client;
 
-import com.jaymoskingdoms.Patron;
-import com.jaymoskingdoms.Rites;
+import com.jaymoskingdoms.player.faith.Patron;
+import com.jaymoskingdoms.player.faith.Rites;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import com.jaymoskingdoms.client.ui.FlatButton;

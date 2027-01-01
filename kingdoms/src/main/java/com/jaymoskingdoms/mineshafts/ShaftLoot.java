@@ -3,7 +3,7 @@ package com.jaymoskingdoms.mineshafts;
 import com.jaymoskingdoms.Currencies;
 import com.jaymoskingdoms.Currency;
 import com.jaymoskingdoms.PowersCompat;
-import com.jaymoskingdoms.Relics;
+import com.jaymoskingdoms.player.gear.Relics;
 import com.jaymoskingdoms.Spoils;
 import java.util.List;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;

@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.client.champions;
 
-import com.jaymoskingdoms.Patron;
+import com.jaymoskingdoms.player.faith.Patron;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;

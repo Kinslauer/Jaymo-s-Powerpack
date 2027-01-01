@@ -129,7 +129,7 @@ public final class MidnightBargain {
 	}
 
 	/** (from {@link Shrine}) A shrine used at midnight by a Warlock who hasn't made the bargain: the scene begins. */
-	static boolean atShrine(ServerPlayer player, BlockPos pos) {
+	public static boolean atShrine(ServerPlayer player, BlockPos pos) {
 		if (!Classes.is(player, PlayerClass.WARLOCK) || made(player) || StoryScenes.playing(player) || !midnight((ServerLevel) player.level())) {
 			return false;
 		}

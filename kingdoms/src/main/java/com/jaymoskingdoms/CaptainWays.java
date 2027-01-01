@@ -7,6 +7,8 @@ import com.jaymoskingdoms.fight.stealth.Senses;
 import com.jaymoskingdoms.fight.tactics.MobAmmo;
 import com.jaymoskingdoms.fight.tactics.MobCombat;
 import com.jaymoskingdoms.monsters.MarkedMonsters;
+import com.jaymoskingdoms.player.faith.Patron;
+import com.jaymoskingdoms.player.faith.Patrons;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.Collections;

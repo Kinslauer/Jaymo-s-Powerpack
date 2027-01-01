@@ -450,7 +450,7 @@ public final class Duels {
 			}
 			if (duel.master && duel.ranked && now % COACH_EVERY == 0L && Schools.joined(player).contains(duel.school)) {
 				// (Andy's Kingdom Come pick t1) a master dueling their own student is teaching: they coach as you fight
-				com.jaymoskingdoms.DrillBridge.coach(player, foe, COACH_EVERY * 2);
+				com.jaymoskingdoms.player.training.DrillBridge.coach(player, foe, COACH_EVERY * 2);
 			}
 			fight(level, player, foe, duel, now);
 		}

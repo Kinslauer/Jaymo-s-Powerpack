@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.client;
 
-import com.jaymoskingdoms.Cordon;
-import com.jaymoskingdoms.CordonFolk;
+import com.jaymoskingdoms.player.faith.Cordon;
+import com.jaymoskingdoms.player.faith.CordonFolk;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.EnumMap;

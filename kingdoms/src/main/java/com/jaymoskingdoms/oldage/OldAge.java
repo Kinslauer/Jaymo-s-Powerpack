@@ -133,7 +133,7 @@ public final class OldAge {
 				drops.add(new ItemStack(PILLARED_BANNERS.get(random.nextInt(PILLARED_BANNERS.size()))));
 			}
 			if (tomb && random.nextFloat() < TOMB_RELIC) {
-				ItemStack found = com.jaymoskingdoms.Relics.found(context.getLevel(), random);
+				ItemStack found = com.jaymoskingdoms.player.gear.Relics.found(context.getLevel(), random);
 				if (!found.isEmpty()) {
 					drops.add(found);
 				}

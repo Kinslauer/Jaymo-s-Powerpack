@@ -1,8 +1,8 @@
 package com.jaymoskingdoms.colossus;
 
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.Patron;
-import com.jaymoskingdoms.Patrons;
+import com.jaymoskingdoms.player.faith.Patron;
+import com.jaymoskingdoms.player.faith.Patrons;
 import com.jaymoskingdoms.Temperaments;
 import com.jaymoskingdoms.oldage.ProvingGrounds;
 import java.util.ArrayList;

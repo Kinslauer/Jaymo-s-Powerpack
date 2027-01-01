@@ -6,7 +6,7 @@ import com.jaymoskingdoms.ChalkMarks;
 import com.jaymoskingdoms.Classes;
 import com.jaymoskingdoms.Heritage;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.Lessons;
+import com.jaymoskingdoms.player.training.Lessons;
 import com.jaymoskingdoms.Lifestyle;
 import com.jaymoskingdoms.Renown;
 import com.jaymoskingdoms.SkillRenown;

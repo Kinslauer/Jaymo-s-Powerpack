@@ -243,13 +243,13 @@ abstract class McaAnswersMixin {
 			// (0.7.381) only a veteran guard sets drills
 			cir.getReturnValue().remove(com.jaymoskingdoms.forms.GuardDrills.ANSWER);
 		}
-		if ("main".equals(name) && !com.jaymoskingdoms.DisciplineTeachers.canOffer(player, villager)) {
+		if ("main".equals(name) && !com.jaymoskingdoms.player.training.DisciplineTeachers.canOffer(player, villager)) {
 			// (defence disciplines) only a teacher of a discipline you lack offers to teach it
-			cir.getReturnValue().remove(com.jaymoskingdoms.DisciplineTeachers.ANSWER);
+			cir.getReturnValue().remove(com.jaymoskingdoms.player.training.DisciplineTeachers.ANSWER);
 		}
-		if ("main".equals(name) && !com.jaymoskingdoms.BoxingTeachers.canOffer(player, villager)) {
+		if ("main".equals(name) && !com.jaymoskingdoms.player.training.BoxingTeachers.canOffer(player, villager)) {
 			// only one who teaches boxing speaks of the fist (the Fist school's master, elders and veteran guards of the peoples who box)
-			cir.getReturnValue().remove(com.jaymoskingdoms.BoxingTeachers.ANSWER);
+			cir.getReturnValue().remove(com.jaymoskingdoms.player.training.BoxingTeachers.ANSWER);
 		}
 		if ("main".equals(name) && !com.jaymoskingdoms.forms.Schools.canTalk(player, villager)) {
 			// (0.7.384) only a school master talks of the school

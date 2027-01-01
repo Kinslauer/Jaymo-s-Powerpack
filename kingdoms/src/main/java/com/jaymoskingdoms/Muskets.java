@@ -5,6 +5,7 @@ import com.jaymoskingdoms.fight.tactics.MobAmmo;
 import com.jaymoskingdoms.fight.tactics.MobCombat;
 import com.jaymoskingdoms.fight.tactics.RangedTactics;
 import com.jaymoskingdoms.fight.tactics.WeaponSense;
+import com.jaymoskingdoms.player.gear.Javelins;
 import java.util.Map;
 import java.util.WeakHashMap;
 

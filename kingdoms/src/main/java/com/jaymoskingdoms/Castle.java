@@ -50,7 +50,7 @@ import net.minecraft.world.level.storage.loot.BuiltInLootTables;
  */
 public final class Castle {
 	/** {@code CITADEL}: a seat built from nothing (a grand seat, else the citadel); {@code WALLED}: the citadel itself. */
-	enum Kind { KEEP, CASTLE, TOWER, CITADEL, WALLED }
+	public enum Kind { KEEP, CASTLE, TOWER, CITADEL, WALLED }
 
 	/** A site with a player standing on it (or this near its edge) counts this much worse: a seat is never raised over anyone. */
 	static final int PLAYER_CLEARANCE = 6;

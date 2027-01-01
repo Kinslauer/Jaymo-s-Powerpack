@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.faith.PatronChampion;
 import java.util.HashSet;
 import java.util.Set;
 
