@@ -71,8 +71,8 @@ public final class MatchlockMenTests {
 		helper.succeed();
 	}
 
-	/** Three of them, loaded at different moments, loose their first shots in the same tick. */
-	@GameTest(maxTicks = 200)
+	/** Three of them, loaded at different moments, loose their first shots in the same tick (by themselves: it failed once among the others, cause unknown). */
+	@GameTest(maxTicks = 200, environment = "jaymoskingdoms-test:matchlock_volley")
 	public void aVolleyGoesOffAtOnce(final GameTestHelper helper) {
 		final ServerLevel level = helper.getLevel();
 		for (int x = 0; x < 8; x++) {
@@ -84,6 +84,7 @@ public final class MatchlockMenTests {
 		foe.setNoAi(true);
 		final Villager[] men = new Villager[3];
 		final int[] had = new int[3];
+		final long began = level.getGameTime();
 		final long[] fired = {-1L, -1L, -1L};
 		for (int i = 0; i < 3; i++) {
 			final Villager v = (Villager)helper.spawn(EntitiesMCA.MALE_VILLAGER, new BlockPos(1 + i * 2, 1, 1));
@@ -102,7 +103,7 @@ public final class MatchlockMenTests {
 			}
 		});
 		helper.succeedWhen(() -> {
-			check(helper, fired[0] > 0L && fired[1] > 0L && fired[2] > 0L, "all three have fired: %s %s %s", fired[0], fired[1], fired[2]);
+			check(helper, fired[0] > 0L && fired[1] > 0L && fired[2] > 0L, "all three have fired: %s %s %s (began %s): %s | %s | %s", fired[0], fired[1], fired[2], began, state(men[0], foe), state(men[1], foe), state(men[2], foe));
 			check(helper, fired[0] == fired[1] && fired[1] == fired[2], "in the same tick: %s %s %s", fired[0], fired[1], fired[2]);
 			foe.discard();
 			for (final Villager v : men) {
@@ -111,8 +112,18 @@ public final class MatchlockMenTests {
 		});
 	}
 
+	private static String state(final Villager v, final net.minecraft.world.entity.LivingEntity foe) {
+		return "alive " + v.isAlive() + " foe " + foe.isAlive() + " target " + (Rulers.target(v) == foe) + " gun " + EarlyGuns.holds(v) + " drawn "
+			+ com.jaymoskingdoms.fight.tactics.Sidearms.drawn(v) + " sight " + v.hasLineOfSight(foe) + " jam " + GunJams.jammed(v) + " wet " + v.isInWaterOrRain()
+			+ " friend " + ShotSense.friendInLine((ServerLevel)v.level(), v, foe) + " waits " + MatchlockLine.waits(v, foe) + " d " + v.distanceTo(foe)
+			+ " shot " + MobAmmo.left(v, MobAmmo.Kind.SHOT);
+	}
+
+	/** Ids of this test's own: what other tests leave on the next free one (a haven's arms) isn't theirs. */
+	private static int nextId = 920000;
+
 	private static Faction put(final MinecraftServer server, final String name, final BlockPos bell) {
-		final Faction village = Faction.create(Factions.nextId(server), FactionType.VILLAGE, name, DyeColor.BLACK, bell, List.of());
+		final Faction village = Faction.create(nextId++, FactionType.VILLAGE, name, DyeColor.BLACK, bell, List.of());
 		Factions.put(server, village);
 		return village;
 	}
