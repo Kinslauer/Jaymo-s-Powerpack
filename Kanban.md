@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2027-01-01 19:35). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2027-01-01 19:36). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -24,11 +24,11 @@ kanban-plugin: board
 - [ ] [[Inbox/black-reef-rerecord|black-reef-rerecord]] · for any · open
 - [ ] [[Inbox/far-shore-art-pass|far-shore-art-pass]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/gemini-five-mods-build|gemini-five-mods-build]] · for any · open
+- [ ] [[Inbox/sky-watchers-4-rough-charts|sky-watchers-4-rough-charts]] · for any · open
 
 
 ## Being built
 
-- [ ] [[Inbox/sky-watchers-4-rough-charts|sky-watchers-4-rough-charts]] · ☁️ Cloud · claimed
 
 
 ## In review
