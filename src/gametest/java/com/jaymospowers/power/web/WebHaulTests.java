@@ -37,8 +37,6 @@ public final class WebHaulTests {
 	private static Zombie zombie(final GameTestHelper helper, final Vec3 at) {
 		final Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, at, EntitySpawnReason.MOB_SUMMONED);
 		zombie.setBaby(false);
-		// (out of the sun: one alight burns any web off it)
-		zombie.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.LEATHER_HELMET));
 		if (zombie.getVehicle() != null) {
 			// (now and then one spawns riding a chicken)
 			zombie.getVehicle().discard();
