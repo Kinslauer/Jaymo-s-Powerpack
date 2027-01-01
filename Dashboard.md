@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-31 19:05). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-31 20:08). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4604 the camera can follow the one your lock holds out of combat (Powers, Kingdoms, Kitchen, 2027-01-01)
 - [ ] #4601 follow Kingdoms' moved gear, faith and training (Powers, Kingdoms, Kitchen, 2027-01-01)
 - [ ] #4603 lookouts in the Blossom watch towers, straw hats on the farmers (Kingdoms, 2026-12-31)
 - [ ] #4600 follow Kingdoms' moved tactics and stealth (Powers, Kingdoms, Kitchen, 2026-12-31)
@@ -83,8 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4522 Wake the Living Blade, and ride a drake into a wall (Powers, 2026-12-31)
 - [ ] #4521 Everyone you free weakens the Reef King, and you can pull your symbiote back (Powers, 2026-12-31)
 - [ ] #4520 Shadows of the Reef King (Powers, 2026-12-31)
-- [ ] #4519 Star-readers say what they've dug out of the ones that fell (Powers, Kingdoms, 2026-12-31)
-- …and 1705 older ones.
+- …and 1706 older ones.
 
 ## Health
 
