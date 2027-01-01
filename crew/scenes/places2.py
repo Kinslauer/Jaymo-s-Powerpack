@@ -764,7 +764,7 @@ def find_a_way(c):
         tp(c, x + .5, y + 1, z - 1, 0, 5)
         stone = count(c, "minecraft:cobblestone", low, high)
         c.op(f"fill {x - 2} {y + 1} {z + 3} {x + 2} {y + 3} {z + 3} minecraft:air")
-        c.op(f'summon jaymoskingdoms:troll {x} {y + 1} {z + 9} {{Tags:["crew_troll"],PersistenceRequired:1b}}')
+        c.op(f'summon jaymoskingdoms:troll {x} {y + 1} {z + 9} {{Tags:["crew_troll"],PersistenceRequired:1b,Rotation:[180f,0f]}}')
         if not c.check("the troll is there", c.until(lambda: where(c, "tag=crew_troll"), 6)):
             return
         left = [stone]
