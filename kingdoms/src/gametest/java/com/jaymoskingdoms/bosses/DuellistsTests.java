@@ -2,10 +2,12 @@ package com.jaymoskingdoms.bosses;
 
 import com.jaymoskingdoms.Bloodshed;
 import com.jaymoskingdoms.Folk;
+import com.jaymoskingdoms.Heritage;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.SolmeriTests;
 import com.jaymoskingdoms.Temperaments;
 import com.jaymoskingdoms.Temperaments.Temperament;
+import com.jaymoskingdoms.VillagerHeritage;
 import com.jaymoskingdoms.fight.tactics.Blows;
 import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.fight.tactics.FightRules;
@@ -23,6 +25,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.illager.Vindicator;
 import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.entity.raid.Raid;
@@ -54,6 +57,7 @@ public final class DuellistsTests {
 
 	private static Folk soldier(GameTestHelper helper, double x, double z, Temperament temperament) {
 		Folk folk = helper.spawn(JaymosKingdoms.FOLK, new Vec3(x, 1, z), EntitySpawnReason.MOB_SUMMONED);
+		VillagerHeritage.born(folk, Heritage.Kind.HEARTLANDER, null);
 		stand(helper, folk, x, z, 0.0F);
 		folk.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
 		folk.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
@@ -98,11 +102,13 @@ public final class DuellistsTests {
 		});
 	}
 
-	@GameTest(environment = ALONE, maxTicks = 400)
+	@GameTest(environment = "jaymoskingdoms-test:duel_retreat", maxTicks = 400)
 	public void theCarefulStepOutOfReach(GameTestHelper helper) {
 		floor(helper);
 		Folk soldier = soldier(helper, 3.5, 4.5, Temperament.SUSPICIOUS);
 		Husk foe = foe(helper, 3.5, 6.0);
+		// Keep the target planted so that the measured gap comes from the retreat alone.
+		foe.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1.0);
 		double[] most = {0.0, 0.0, Double.NaN, Double.NaN};
 		helper.onEachTick(() -> {
 			foe.setHealth(foe.getMaxHealth());
@@ -120,7 +126,7 @@ public final class DuellistsTests {
 		helper.succeedWhen(() -> helper.assertTrue(most[0] > 0.8, "it only got " + most[0] + " blocks out of reach, last blow " + Blows.lastBlow(soldier)));
 	}
 
-	@GameTest(environment = ALONE, maxTicks = 200)
+	@GameTest(environment = "jaymoskingdoms-test:duel_approach", maxTicks = 200)
 	public void aSkilledOneComesRound(GameTestHelper helper) {
 		floor(helper);
 		Folk skilled = soldier(helper, 3.5, 0.8, Temperament.DUTIFUL);
@@ -202,7 +208,7 @@ public final class DuellistsTests {
 		});
 	}
 
-	@GameTest(environment = ALONE, maxTicks = 200)
+	@GameTest(environment = "jaymoskingdoms-test:raid_nerve", maxTicks = 200)
 	public void theTimidRunWhenTheirCaptainFalls(GameTestHelper helper) {
 		floor(helper);
 		ServerLevel level = helper.getLevel();
@@ -231,6 +237,9 @@ public final class DuellistsTests {
 	private static Vindicator raider(GameTestHelper helper, double x, Temperament temperament) {
 		Vindicator raider = helper.spawn(EntityTypes.VINDICATOR, new Vec3(x, 1, 2.5), EntitySpawnReason.MOB_SUMMONED);
 		raider.setNoAi(true);
+		// A summoned raider can already be a captain. Only the one given the banner leads here.
+		raider.setPatrolLeader(false);
+		raider.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
 		stand(helper, raider, x, 2.5, 0.0F);
 		raider.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_AXE));
 		raider.setAttached(Temperaments.TEMPERAMENT, temperament.key());

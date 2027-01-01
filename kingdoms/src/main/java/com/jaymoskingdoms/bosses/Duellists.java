@@ -76,7 +76,7 @@ public final class Duellists {
 	 * (Hellish Quart picks) A skilled duellist ({@link #skilled}) comes in round its foe, not straight at it: the sideways
 	 * push each tick, from how far it starts and how near it stops (blocks), and how long it keeps one way round (ticks).
 	 */
-	static final double SPIRAL_PUSH = 0.06, SPIRAL_GAP = 6.0, SPIRAL_IN = 1.8;
+	static final double SPIRAL_PUSH = 0.085, SPIRAL_GAP = 6.0, SPIRAL_IN = 1.8;
 	static final int SPIRAL_TURN_MIN = 40, SPIRAL_TURN_SPREAD = 40;
 	/** One walking somewhere further than this from its foe (blocks) has a place to be, and isn't drawn off round them. */
 	private static final double HEADED = 2.5;

@@ -13,6 +13,8 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -220,7 +222,10 @@ public final class ClosingLungeTests {
 		McaBridge.arm(guard, EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
 		guard.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
 		// (near enough to lunge from where he stands: on his way in he is only there for a few ticks)
-		lands(helper, guard, foe(helper, 3.5, 1, 5.2));
+		// A burn on the impact tick can replace the sword as the last damage source.
+		Husk target = foe(helper, 3.5, 1, 5.2);
+		target.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 300, 0, true, false, false));
+		lands(helper, guard, target);
 	}
 
 	@GameTest(environment = "jaymoskingdoms-test:lunges", maxTicks = 200)
