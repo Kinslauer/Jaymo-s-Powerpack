@@ -1,5 +1,6 @@
 """Powers: the great ultimates, a web slinger's fists and shots, the symbiote's body, and learning an ability."""
 import math
+import re
 import time
 
 import crew
@@ -93,8 +94,8 @@ def loose(c, wait=3):
     time.sleep(wait)
 
 
-def press_c(c):
-    return lambda: c.key(C, 300)
+def press_c(c, ms=300):
+    return lambda: c.key(C, ms)
 
 
 def true(c, test):
@@ -149,9 +150,22 @@ def armoury(c):
     c.stage(size=40)
     x, y, z = c.centre
     c.op("effect give @s minecraft:slow_falling 120 0 true")
-    start = foes(c, (-6, 15), (0, 17), (6, 15))
+    start = foes(c, (-6, 15), (0, 17), (6, 15), still=1)
+    # (the one in the blade's way hangs where he is: the trench it cuts would drop him out of it after the first of its blows)
+    c.op(f"execute positioned {x} {y + 1} {z + 17} run data merge entity @e[type=minecraft:husk,sort=nearest,limit=1,distance=..3] {{NoGravity:1b}}")
+    middle = next((m["id"] for m in c.near("husk") if abs(m["pos"][0] - x - .5) < 2), None)
     there = (x, y + 1, z + 16)
-    c.hud(False); see(c, "front", there)
+    c.hud(False); see(c, "first", there)
+
+    def swell(c):
+        # (let go before the bar is full it comes to nothing)
+        c.hold(SNEAK); time.sleep(.6)
+        c.hold(C); time.sleep(1.6)
+        c.let_go(C); time.sleep(.4)
+        c.let_go(SNEAK)
+    c.film("from the player's own eyes the ball of light swells in front of them and the floor and the husks can still be seen past it", 4, swell)
+    time.sleep(1)
+    see(c, "front", there)
     seen = {}
 
     def go(c):
@@ -161,8 +175,9 @@ def armoury(c):
     c.film("seen from the front a ball of light swells at the chest, then gates of golden light (gold, not blue) open in the air round the player; seen from behind, swords pour "
            "out of them on the three husks, every sword rises into one blade of light in the player's hand, and it is loosed as a broad beam that tears "
            "the floor out ahead", 30, go)
-    hurt = lost(start, seen)
-    c.check("it took a great part of every husk's health", hurt and min(hurt) >= 40, hurt)
+    hurt = dict(zip(start, lost(start, seen)))
+    c.check("the rain of swords hurt every husk", hurt and min(hurt.values()) >= 15, hurt)
+    c.check("the blade of light took far more off the one in its way", hurt.get(middle, 0) >= 60, (middle, hurt))
     c.check("the beam tore the floor out" + LAND, block(c, x, y, z + 18, "minecraft:air"), "floor 18 blocks ahead")
 
 
@@ -172,22 +187,25 @@ def dying_star(c):
     c.stage(size=40)
     x, y, z = c.centre
     c.op("effect give @s minecraft:slow_falling 120 0 true")
-    start = foes(c, (-7, 27), (7, 27), (-4, 33), (4, 33))
-    # (it comes over the ground looked at, forty blocks off at the most: a level look goes out past the floor and calls nothing)
-    c.hud(False); see(c, "behind", (x, y + 1, z + 30))
+    start = foes(c, (-7, 22), (7, 22), (-4, 28), (4, 28))
+    # (the crater is thirty blocks from its middle to its edge: the player stands back from it, or the floor goes from under them)
+    c.op(f"tp @s {x + .5} {y + 1} {z - 14.5} 0 0"); time.sleep(.5)
+    # (it comes over the ground looked at: a level look goes out past the floor and calls nothing)
+    c.hud(False); see(c, "behind", (x, y + 1, z + 25))
     seen = {}
 
     def go(c):
         loose(c, 0)
         first = watch(c, 3)     # (it bursts after seven seconds)
-        see(c, "behind", (x, y + 8, z + 30))
-        seen.update(both(first, watch(c, 14)))
+        see(c, "behind", (x, y + 8, z + 25))
+        seen.update(both(first, watch(c, 14, (9, lambda: see(c, "behind", (x, y - 8, z + 12))))))
     c.film("a dark ball ringed with fire hangs over the floor ahead, the four husks are dragged up off the ground into it, it goes quiet, then "
            "bursts in a white and orange blast and a wide round crater is left", 24, go)
     c.check("every husk was pulled high off the ground", len(seen) == 4 and min(v[1] for v in seen.values()) > y + 6, seen)
     hurt = lost(start, seen)
     c.check("the burst took a great part of every husk's health", hurt and min(hurt) >= 40, hurt)
-    c.check("there is a crater where it was" + LAND, block(c, x, y, z + 30, "minecraft:air"), "floor under it")
+    c.check("there is a crater where it was" + LAND, block(c, x, y, z + 25, "minecraft:air"), "floor under it")
+    c.check("the player still stands at the crater's edge", c.state()["pos"][1] > y, c.state()["pos"])
 
 
 @scene("stillwinter", prs=[4302], needs="Stillwinter: a dome of ice in which foes and arrows hang still, three Long Cuts, and it all breaks")
@@ -262,11 +280,12 @@ def twin_suns(c):
     def go(c):
         loose(c)
         see(c, "behind", (0, 0))
-        seen.update(watch(c, 13, (.5, press_c(c)), (2, press_c(c))))
+        seen.update(watch(c, 13, (.5, press_c(c, 120)), (2, press_c(c, 120))))
     c.film("a glowing ball from the left hand hangs in front of the brick wall and draws the three husks to it; a second from the right hand joins "
            "it; they become one great sun that goes on through the wall", 24, go)
     hurt = lost(start, seen)
-    c.check("the sun took a great part of every husk's health", hurt and min(hurt) >= 40, hurt)
+    # (the two balls' own grind takes some twenty: the sun itself has to show)
+    c.check("the sun took a great part of every husk's health", hurt and min(hurt) >= 70, hurt)
     c.check("there is a hole right through the wall" + LAND, all(block(c, x, y + 2, z + d, "minecraft:air") for d in (18, 20, 23)))
     see(c, "first", (0, 0))
     c.op(f"tp @s {x} {y + 1} {z + 4} 0 0")
@@ -279,7 +298,8 @@ def eightfold_gate(c):
     c.stage()
     x, y, z = c.centre
     c.op("tag @s add jaymoskingdoms_heritage_divine")
-    start = foes(c, (-9, 12), (0, 16), (9, 12))
+    # (the beams throw them about: one knocked off the floor is not there for the last)
+    start = foes(c, (-9, 12), (0, 16), (9, 12), still=1)
     c.hud(False); see(c, "behind", (0, 5))
     early, seen = {}, {}
 
@@ -290,7 +310,7 @@ def eightfold_gate(c):
         # (the last beam goes where the player looks, and has to be asked for within thirteen seconds of the signs)
         see(c, "behind", (x, y + 1, z + 16))
         early.update(both(early, watch(c, .5)))
-        seen.update(watch(c, 9, (.1, press_c(c)), (1, press_c(c))))
+        seen.update(watch(c, 9, (.1, press_c(c, 120)), (1, press_c(c, 120))))
     c.film("eight golden signs, each ringed with small circles, write themselves across the sky; golden beams come down on the three husks one after "
            "another; then all of them come down as one broad golden beam on the husk in the middle", 28, go)
     c.op("tag @s remove jaymoskingdoms_heritage_divine")
@@ -319,8 +339,10 @@ def web_finishers(c):
             return next((m for m in c.near("husk") if m["id"] == who and m["hp"]), None)
 
         def fists(c):
-            last, landed, t, ready = hp, 0, time.time(), False
-            while not ready and time.time() - t < 25 and him():
+            # (his wounds go on bleeding, so his health falls without a blow: the game's own note of the last blow in the streak tells them apart)
+            last = lambda: (re.findall(r"=(\d+)", c.op("crewpeek com.jaymospowers.combat.HitStreak LAST")) or [None])[0]
+            was, landed, t, ready = last(), 0, time.time(), False
+            while not ready and time.time() - t < 50 and him():
                 # (each blow shoves the two of them about: both are put back on their marks, or he drifts round the wall's end)
                 if him()["dist"] > 2.4 or abs(him()["pos"][0] - x - .5) > .6:
                     c.op(f"tp @s {x + .5} {y + 1} {z + .5}")
@@ -328,11 +350,15 @@ def web_finishers(c):
                     time.sleep(.3)
                 c.look_at(him()); c.attack(60)
                 # (the next waits till this one is seen to land, for a slow server; eight buy a finisher, each within five seconds of the last)
-                c.until(lambda: him()["hp"] < last, 1.2, .1)
-                now = him()
-                if now and now["hp"] < last:
-                    last, landed = now["hp"], landed + 1
+                now = c.until(lambda: last() not in (None, was) and last(), 1.2, .1)
+                if now:
+                    was, landed = now, landed + 1
+                elif not last():
+                    was, landed = None, 0
                 ready = landed >= 9
+            # (and both on their marks again for the move itself)
+            if ready and him() and him()["dist"] > 2.4:
+                c.op(f"tp @e[type=minecraft:husk,name=foe,distance=..30] {x + .5} {y + 1} {z + 2.6}"); time.sleep(.3)
             if not c.check(f"{end}: a streak of blows landed, enough for a finisher", ready, f"{landed} landed in {time.time() - t:.0f} s, fighting: {c.peek('com.jaymospowers.client.fight.FightModeClient', 'engaged')}"):
                 return
             c.hold(SNEAK); time.sleep(.6)
@@ -423,11 +449,11 @@ def web_shot(c):
     c.op("gamemode creative @s")
     foe(c, -2, 4, name="legs"); foe(c, 2, 4, name="face")
     c.until(lambda: len(c.near("husk")) == 2, 10)
-    got = {}
+    got, tried = {}, []
 
     def aimed(c):
         # (a shot drops a little on its way and a face is small: a miss is tried again a little higher)
-        for name, effect, heights in (("legs", "jaymospowers:webbed", (.35, .5, .2)), ("face", "minecraft:blindness", (1.85, 2, 1.7))):
+        for name, effect, heights in (("legs", "jaymospowers:webbed", (.35, .5, .2)), ("face", "minecraft:blindness", (1.75, 1.85, 1.65))):
             for n, high in enumerate(heights):
                 him = next((m for m in c.near("husk") if m["name"] == name), None)
                 if not him:
@@ -435,14 +461,16 @@ def web_shot(c):
                 c.look_at((him["pos"][0], him["pos"][1] + high, him["pos"][2])); time.sleep(.6)
                 c.key(V, 250)
                 got[name] = c.until(lambda: has(c, name, effect), 2, .1)
+                tried.append((name, high, round(him["hp"] - next((m["hp"] for m in c.near("husk") if m["name"] == name), him["hp"]), 1)))
                 if got[name]:
                     c.note(f"{name}: webbed by shot {n + 1}, aimed {high} blocks above his feet")
                     break
             time.sleep(1.5)
     c.film("one web shot at the left husk's legs: web round his feet; one at the right husk's head: web over his face", 8, aimed)
-    c.check("shot in the legs: his feet are webbed", got.get("legs"))
-    c.check("shot in the face: he is blinded", got.get("face"))
-    c.op("kill @e[type=minecraft:husk,distance=..40]")
+    c.check("shot in the legs: his feet are webbed", got.get("legs"), tried)
+    c.check("shot in the face: he is blinded", got.get("face"), f"(who, how high, health the shot took): {tried}")
+    # (moved off, not killed: their bodies would lie in the next one's way, and burn, and nothing alight can be webbed)
+    c.op(f"tp @e[type=minecraft:husk,distance=..40] {x} {y + 1} {z - 20}")
     fill(c, x - 4, y + 1, z + 13, x + 4, y + 6, z + 13, "minecraft:stone_bricks")
     # (the second stands out of the shot's own splash, and a little aside, so the first is seen on the wall past him)
     foe(c, 0, 5, name="thrown"); foe(c, .8, 10.3, name="crashed")
