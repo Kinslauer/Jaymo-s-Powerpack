@@ -71,6 +71,17 @@ final class ShellCommand {
 				}
 				return PaleHound.comes(player.level(), player) != null ? say(c.getSource(), "It's beside you. It leads you to whoever's held (/blackshell thing nest).") : fail(c.getSource(), "It couldn't come.");
 			}))
+			.then(Commands.literal("hunters").executes(c -> {
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				if (player.level() != c.getSource().getServer().overworld() || !ShellHunted.hunted(player)) {
+					return fail(c.getSource(), "Stand on the Overworld in survival, wearing a symbiote.");
+				}
+				return hunters("tries", player) ? say(c.getSource(), "A band of Bellwardens is coming for you.") : fail(c.getSource(), "They found nowhere to come from (it needs Jaymo's Kingdoms and MCA).");
+			}).then(Commands.literal("hall").executes(c -> {
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				return player.level() == c.getSource().getServer().overworld() && hunters("digs", player) ? say(c.getSource(), "Their hall is dug, near where you're looking: find the stair.")
+					: fail(c.getSource(), "They have one already, or there's no dry ground for it 24 to 58 blocks the way you're looking.");
+			})))
 			.then(Commands.literal("nether").executes(c -> {
 				ServerPlayer player = c.getSource().getPlayerOrException();
 				if (!BlackShell.here(c.getSource().getServer()) || !com.jaymospowers.compat.Stacked.players(c.getSource().getServer(), net.minecraft.world.level.Level.NETHER).contains(player)) {
@@ -153,6 +164,11 @@ final class ShellCommand {
 				return say(c.getSource(), "The cage is shut again, as if nobody had ever been there.");
 			}))
 			.then(Commands.literal("status").executes(c -> status(c.getSource()))));
+	}
+
+	/** Kingdoms' {@code ShellHunters}, for {@code player}. */
+	private static boolean hunters(String what, ServerPlayer player) {
+		return Boolean.TRUE.equals(com.jaymospowers.compat.KingdomsCompat.call("ShellHunters", what, new Class<?>[] {ServerLevel.class, ServerPlayer.class}, false, player.level(), player));
 	}
 
 	private static int status(CommandSourceStack source) {

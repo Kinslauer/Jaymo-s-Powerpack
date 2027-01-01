@@ -24,7 +24,7 @@ package `com.geckolib`, not GeckoLib 4's `software.bernie`). The example to copy
    - `assets/jaymoskingdoms/textures/entity/<mob>.png` (several Blockbench textures are stacked into one sheet)
 
    Old GeckoLib 4 paths (`geo/<mob>.geo.json`, `animations/<mob>.animation.json`) are not loaded: move such files.
-   Check the look before Java: bake to scratch with `tools/bbmodel_bake.py` and render poses with
+   Check the look before Java: bake to scratch with `tools/bbmodel_bake.py ... --blockbench-keys` and render poses with
    `tools/bbmodel_preview.py <scratch> <mob> out.png <animation> <seconds>`.
 2. **The entity** (`inhabitants/<Mob>.java`): extend the vanilla base you need (`PathfinderMob`, `Monster`, ...) and
    `implements GeoEntity`. Keep `private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);`

@@ -333,6 +333,10 @@ public final class CaptiveConduct {
 		if (!Double.isNaN(out)) {
 			return out;
 		}
+		if (StoryHard.shackleCamp(player) == ShellHunters.CAMP) {
+			// (in a Bellwarden's cell the chain's what keeps them in, not the door)
+			return ShellHunters.CHAIN;
+		}
 		Cut cut = player.getAttached(CUT);
 		if (cut == null) {
 			return StoryHard.CHAIN_REACH;
@@ -363,6 +367,9 @@ public final class CaptiveConduct {
 	public static boolean captor(LivingEntity who, int camp) {
 		if (Captors.sentient(who)) {
 			return true;
+		}
+		if (camp == ShellHunters.CAMP) {
+			return ShellHunters.warden(who);
 		}
 		if (camp >= 0 && CampBeasts.hiredCamp(who) == camp) {
 			return true;

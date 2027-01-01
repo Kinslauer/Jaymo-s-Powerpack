@@ -333,7 +333,7 @@ public final class Corpses {
 	}
 
 	/** The body {@code mob}'s {@link #LYING_TAG} asks for (the tag used up), or null if it carries none or it can't be read. */
-	private static @org.jspecify.annotations.Nullable RagdollBody lyingFrom(LivingEntity mob, RagdollRig rig) {
+	public static @org.jspecify.annotations.Nullable RagdollBody lyingFrom(LivingEntity mob, RagdollRig rig) {
 		for (String tag : java.util.List.copyOf(mob.entityTags())) {
 			if (tag.startsWith(LYING_TAG)) {
 				mob.removeTag(tag);
