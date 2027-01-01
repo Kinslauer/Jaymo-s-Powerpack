@@ -112,8 +112,7 @@ def combat(c, on=True):
 def ready(c, main=None, off=None, on=True):
     """A floor, no power, empty hands but for these, combat mode as asked. (Tab may draw or put away: so the hands come last.)"""
     c.stage()
-    if not c.until(lambda: c.state().get("light", 0) >= 14, 20):
-        c.note("the floor is still dark: the film will be too")
+    lit = c.until(lambda: c.state().get("light", 0) >= 14, 20)
     c.op("power clear @s")
     c.op("effect clear @s")
     c.op("clear @s")
@@ -127,6 +126,9 @@ def ready(c, main=None, off=None, on=True):
         c.op(f"item replace entity @s weapon.offhand with minecraft:{off}")
         c.until(lambda: off in c.state().get("offhand", ""), 5)
     hearts(c)
+    if not lit:
+        c.note("the floor is still dark after twenty seconds: filmed with night vision")
+        c.op("effect give @s minecraft:night_vision 600 0 true")
     turn(c, 0)
 
 
@@ -144,6 +146,21 @@ def him(c):
     return got[0] if got else None
 
 
+def back(c, ahead):
+    """The husk stood still on the floor this far ahead again, and looked at: thrown or walked off, it would be missed."""
+    c.op("execute as @e[type=minecraft:husk,distance=..30] run data merge entity @s {Motion:[0.0d,0.0d,0.0d]}")
+    c.op(f"tp @e[type=minecraft:husk,distance=..30,limit=1] ~ ~ ~{ahead} 180 0")
+    here = c.until(lambda: him(c) and abs(him(c)["dist"] - ahead) < .25 and him(c), 2, .05)
+    if here:
+        aim(c, here)
+    return here or him(c)
+
+
+def blows(c):
+    """What the server has seen of every blow since "crewblows on": asked for, and taken (asked and never taken: a guard or a rule refused it)."""
+    return [b for b in c.op("crewblows read").split("; ") if b.strip()]
+
+
 def health(c):
     return float(c.state().get("health", "0/0").split("/")[0])
 
@@ -154,20 +171,6 @@ def heal(c):
     c.op("effect give @s minecraft:instant_health 1 3 true")
     if not c.until(lambda: health(c) >= most(c) - .5, 6, .2):
         c.note(f"he would not heal: {c.state().get('health')}")
-
-
-def lost(c, seconds):
-    """Health lost over some seconds facing the husk: every drop counted, so healing between blows hides nothing."""
-    total, was, end = 0, health(c), time.time() + seconds
-    while time.time() < end:
-        foe = him(c)
-        if foe:
-            aim(c, foe)
-        now = health(c)
-        total += max(0, was - now)
-        was = now
-        time.sleep(.2)
-    return total
 
 
 # ---- bare hands
@@ -186,13 +189,11 @@ def fists(c):
 
     def strings(c):
         for _ in range(8):
-            foe, me = him(c), c.state()["pos"]
+            # (punches drive him off and the uppercut throws him: down again, and back in front before the next, or it meets the air)
+            c.until(lambda: him(c) and him(c)["pos"][1] < floor + .2, 1.2, .05)
+            foe = back(c, 1.5)
             if not foe:
                 return
-            # (punches drive him off: back in front before the next, or it meets the air)
-            if abs(foe["pos"][0] - me[0]) > .5 or not 1.2 < foe["pos"][2] - me[2] < 2.4:
-                c.op("tp @e[type=minecraft:husk,distance=..20,limit=1] ~ ~ ~1.9")
-            turn(c, 0, 5)
             was, end = foe["hp"], time.time() + .5
             c.attack()
             while time.time() < end:
@@ -200,7 +201,9 @@ def fists(c):
                 high[0] = max(high[0], foe["pos"][1] - floor)
                 time.sleep(.05)
             took.append(was - foe["hp"])
+    c.op("crewblows on")
     c.film("bare-handed punches, wind-up and swing both seen; every fourth blow is an uppercut, from low to high", 9, strings)
+    c.note(f"every blow the server saw: {blows(c)}")
     landed = [t for t in took if t > 0]
     c.check("most of eight punches land", len(landed) >= 5, [round(t, 2) for t in took])
     c.check("and each hurts more than the game's own bare punch from the same arm", landed and sum(landed) / len(landed) > arm * 1.15,
@@ -250,15 +253,29 @@ def fist_guards(c):
         # (a husk's arms come in at the height the middle guard meets)
         c.check("and back to the middle", guard("MIDDLE"), peek("GuardClient", "stance"))
         c.let_go("f")
-        if not c.check("a husk to block", husk(c, "~ ~ ~4", speed=.23)):
+        # (rooted an arm's length off. Nearer it walks into his eyes and lays hold of him; from four blocks it leaps, and a
+        # leap goes through any guard held up: both are as they should be and would be taken for blows the guard let by)
+        if not c.check("a husk to block", husk(c, "~ ~ ~1.3")):
             return
         c.op("gamemode survival @s")
+        seen = []
 
         def stood_to(seconds):
-            """Ten hearts, the husk two blocks ahead again: what it took off him in that time."""
+            """Ten hearts, the husk kept in its place: what its blows took off him in that time."""
             heal(c)
-            c.op("tp @e[type=minecraft:husk,distance=..30,limit=1] ~ ~ ~2")
-            return lost(c, seconds)
+            back(c, 1.3)
+            c.op("crewblows on")
+            total, was, end = 0, health(c), time.time() + seconds
+            while time.time() < end:
+                foe = him(c)
+                if foe and abs(foe["dist"] - 1.3) > .25:
+                    back(c, 1.3)
+                now = health(c)
+                total += max(0, was - now)
+                was = now
+                time.sleep(.2)
+            seen.append(blows(c))
+            return total
         took = []
         c.hold("f")
         time.sleep(1)
@@ -266,6 +283,7 @@ def fist_guards(c):
         c.let_go("f")
         time.sleep(.5)
         c.film("the same husk with the arms down: its blows land on him", 10, lambda c: took.append(stood_to(9)))
+        c.note(f"every blow the server saw, guarded: {seen[0]}; open: {seen[1]}")
         c.check("with no guard up the husk hurts", took[1] >= 1.5, f"{took[1]:.1f} health in 9 seconds")
         c.check("and with the guard up no more than half as much", took[0] <= took[1] / 2, f"{took[0]:.1f} guarded, {took[1]:.1f} open")
     finally:
@@ -276,20 +294,21 @@ def fist_guards(c):
 @whole
 def front_kick(c):
     ready(c, "diamond_sword")
-    if not c.check("a husk to kick", husk(c, "~ ~ ~2")):
+    if not c.check("a husk to kick", husk(c, "~ ~ ~1.5")):
         return
     c.view("behind")
     turn(c, 0, 5)
 
     def blow(throw, label):
         """What one blow took, and how far it sent him."""
-        c.op("tp @e[type=minecraft:husk,distance=..20,limit=1] ~ ~ ~2")
-        c.until(lambda: him(c)["dist"] < 2.3, 5)
-        was = him(c)
+        was = back(c, 1.5)
         far = [0]
+        c.op("crewblows on")
 
         def once(c):
-            for _ in range(3):
+            for n in range(3):
+                if n:
+                    back(c, 1.5)
                 throw()
                 end = time.time() + 2
                 while time.time() < end:
@@ -299,12 +318,14 @@ def front_kick(c):
                 if him(c)["hp"] < was["hp"]:
                     return
         c.film(label, 3, once)
+        c.note(f"{label.split(':')[0]}: every blow the server saw: {blows(c)}")
         return was["hp"] - him(c)["hp"], far[0]
     cut, _ = blow(c.attack, "a sword cut, to compare")
 
     def kick():
         c.hold("f"); time.sleep(.5); c.use(); time.sleep(.3); c.let_go("f")
     hurt, sent = blow(kick, "a front kick with the sword still in hand: the leg goes out straight and the foot lands on the husk")
+    c.check("the sword's own cut lands, or there is nothing to compare", cut > 0, f"{cut:.1f} health")
     c.check("the kick lands", hurt > 0, f"{hurt:.1f} health, sent {sent:.1f} blocks")
     c.check("and hurts less than the diamond sword's own cut", 0 < hurt < cut, f"kick {hurt:.1f}, cut {cut:.1f}")
 
@@ -393,6 +414,8 @@ def shield_face(c):
         back = []
         c.film("the shield still up in front: an arrow from behind hits the back", 4, lambda c: back.append(struck(-1)))
         c.check("an arrow from behind gets past it", back[0] >= .5, back)
+        front(c)
+        c.film("seen from the front: the shield is held up before him, its face to you, and an arrow stops on it", 4, lambda c: struck(1))
         c.let_go("f")
         time.sleep(1)
         c.check("and so does one from ahead with the shield down", struck(1) >= .5)
@@ -419,30 +442,43 @@ def air_pull(c):
     c.op("attribute @s minecraft:gravity base set 0.001")
     c.op("tp @s ~ ~10 ~")
     c.until(lambda: c.state()["pos"][1] > ground + 8, 5)
-    near, hits, aimed = [], [], []
+    c.note(f"he hangs {c.state()['pos'][1] - ground:.1f} blocks up")
+    near, hp, aimed = [], [], []
 
     def pull(c):
         aimed.append(aim(c, him(c)))
         time.sleep(.3)
         c.key("b")
-        end = time.time() + 3
-        while time.time() < end:
-            foe = him(c)
-            if foe["pos"][1] > ground + 3:
-                near.append(foe["dist"])
-                if foe["dist"] < 3.5:
-                    was = foe["hp"]
+        start = time.time()
+        again = start
+        while time.time() < start + 3:
+            foe, me = him(c), c.state()["pos"]
+            if foe and foe["pos"][1] > ground + 2:
+                flat = math.hypot(foe["pos"][0] - me[0], foe["pos"][2] - me[2])
+                # (when, how far off along the ground, how far above his own feet)
+                near.append((round(time.time() - start, 2), round(flat, 1), round(foe["pos"][1] - me[1], 1)))
+                hp.append(foe["hp"])
+                # (punches one after the other and no waiting on any: it hangs there for half a second)
+                if flat < 3.5 and time.time() > again:
                     aim(c, foe); c.attack()
-                    hits.append(was - (c.until(lambda: him(c)["hp"] < was and him(c), .8, .1) or foe)["hp"])
-            time.sleep(.1)
+                    again = time.time() + .3
+            time.sleep(.03)
+        if him(c):
+            hp.append(him(c)["hp"])
     try:
         c.film("the web pulls the husk up off the floor; it stops in front of the slinger and hangs there while it is punched", 6, pull)
     finally:
         c.op("attribute @s minecraft:gravity base set 0.08")
     c.check("he looked down at it", aimed and aimed[0], c.state().get("look"))
-    c.check("the husk is brought up within reach", near and min(near) < 3.5, [round(n, 1) for n in near][:12])
-    c.check("it stays there rather than sailing past", len([n for n in near if n < 4]) >= 2, len(near))
-    c.check("and can be hit in the air", any(h > 0 for h in hits), [round(h, 1) for h in hits])
+    c.check("the husk is brought up within reach", any(flat < 3.5 for _, flat, _ in near), near[:20])
+    # (level with him, as a foe to be punched is: hung over his head it is out of every fist's way)
+    # (in one go: on its way up and down past him it is level for an instant too)
+    longest = since = 0
+    for t, flat, up in near:
+        since = (since or t) if flat < 3.5 and abs(up) < 1.2 else 0
+        longest = max(longest, t - since if since else 0)
+    c.check("it hangs level with him, in front, for a moment", longest > .25, f"{longest:.2f} seconds; (seconds, off, above his feet): {near[:30]}")
+    c.check("and can be hit in the air", len(hp) > 1 and min(hp) < hp[0], [round(h, 1) for h in hp][:30])
     c.op("power clear @s")
 
 
@@ -591,24 +627,38 @@ def wall_stab(c):
 
         def down():
             held.add(stab())
+            if stab() != "null":
+                looks.add(round(c.state()["look"][0] / 10) * 10)
             return c.state()["ground"] and c.state()["pos"][1] < floor + 1
         c.until(down, 25, .1)
         took = time.time() - t
         time.sleep(.5)
         return took, was - health(c)
     stab = lambda: c.peek("com.jaymospowers.client.freerun.WeaponStabClient", "wall")
-    out, held = [], set()
+    out, held, looks = [], set(), set()
     c.check("the wall is at his nose", "passed" in c.op("execute if block ~ ~1 ~1 minecraft:stone_bricks") and turn(c, 0), c.state().get("look"))
     try:
         crew.call("mouse", button="right", action="down")
         c.film("the sword is driven into the wall overhead and both hands hang from it, grinding slowly down with chips flying", 9, lambda c: out.append(fall(c)))
     finally:
         crew.call("mouse", button="right", action="up")
+    c.note(f"which way he looked while the blade was in the wall (0 is at it; away from it he hangs by one hand, as he should): {sorted(looks)}")
     slow, hurt = out[0]
     worn = c.op("data get entity @s SelectedItem")
     c.check("the blade went into the wall ahead", "south" in held, sorted(map(str, held)))
     c.check("no hurt from the fall", hurt < .5, f"{hurt:.1f} health")
     c.check("the wall wore the blade", "minecraft:damage" in worn, worn)
+    # (from behind, his own head hides the hands and the blade is in the stone: so the same from his own eyes)
+    c.view("first")
+    heal(c)
+    turn(c, 0)
+    try:
+        crew.call("mouse", button="right", action="down")
+        c.film("the same from your own eyes, facing the wall: the hilt and your hands on it, up where the blade goes in, the stones sliding by", 9, lambda c: out.append(fall(c)))
+    finally:
+        crew.call("mouse", button="right", action="up")
+    c.check("from his own eyes too it is a slow way down", out[-1][0] > 3, f"{out[-1][0]:.1f}s")
+    c.view("behind")
     # (the plain fall last: it may break a leg, and then nobody stabs walls)
     heal(c)
     quick, hurt = fall(c)
@@ -628,6 +678,8 @@ def living_blade(c):
     husk(c, "~ ~ ~11")
     if not c.check("two husks in a row, far out of a sword's reach", c.until(lambda: len(c.near("husk")) == 2, 8)):
         return
+    # (rooted: free to move, they come for him while he feeds the blade and are out of line when the cut flies)
+    c.op("execute as @e[type=minecraft:husk,distance=..30] run data merge entity @s {NoAI:1b}")
     c.op("gamemode survival @s")
     front(c)
     turn(c, 0)
