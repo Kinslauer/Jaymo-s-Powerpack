@@ -1,15 +1,27 @@
 package com.jaymospowers.power.zfighter.incursion;
 
+import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.power.zfighter.SpaceFlight;
+import com.jaymospowers.power.zfighter.ZFighterKingdoms;
+import com.jaymospowers.power.zfighter.ZFighterPatrol;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
+import com.jaymospowers.power.zfighter.farwatch.FarwatchMeetings;
 import com.jaymospowers.power.zfighter.galaxy.Galaxy;
 import com.jaymospowers.power.zfighter.others.OtherSun;
 import com.jaymospowers.power.zfighter.parthenon.Parthenon;
+import com.mojang.serialization.Codec;
 import java.util.List;
 import java.util.Set;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -26,7 +38,85 @@ public final class SkyWatch {
 	/** How far up or down (of a unit) counts as up or down. */
 	private static final double LEVEL = 0.3;
 
+	/** A patrolman this near the great gun is there to help with it (blocks). */
+	private static final double HELPS = 96.0;
+	/** Called for, the Patrol's first pod comes once the falling world has come this much of its way (it's half way before one comes unasked), and the patrolman stays this long (ticks). */
+	static final float SOONER = 0.2F;
+	private static final int STAYS = 12000;
+
+	/** On a player: the kinds of falling world they've stood on, a bit each ({@link Incursion.Kind}). */
+	static final AttachmentType<Integer> WALKED = AttachmentRegistry.create(JaymosPowers.id("falling_worlds_walked"), b -> b.persistent(Codec.INT).copyOnDeath());
+	/** On the Overworld: somebody wrote to the Patrol about the one that's falling on it, and whether anybody has come down for that yet. */
+	static final AttachmentType<Boolean> CALLED = AttachmentRegistry.create(JaymosPowers.id("incursion_patrol_called"), b -> b.persistent(Codec.BOOL));
+
 	private SkyWatch() {
+	}
+
+	static void init() {
+		JaymosPowers.LOGGER.debug("sky watch attachments: {} {}", WALKED, CALLED);
+	}
+
+	// ---------------------------------------------------------------- who has been, and who comes
+
+	/** {@code player} is standing on a falling world of {@code kind}. */
+	static void walks(ServerPlayer player, Incursion.Kind kind) {
+		int had = walked(player), now = had | 1 << kind.ordinal();
+		if (now != had) {
+			player.setAttached(WALKED, now);
+		}
+	}
+
+	/** The kinds of falling world {@code player} has stood on, a bit each ({@link Incursion.Kind}). */
+	public static int walked(ServerPlayer player) {
+		return player.getAttachedOrElse(WALKED, 0);
+	}
+
+	/** Whether anybody has come for the one falling on the Overworld who knows what to do about it: one of the Farwatch, or a patrolman by {@code x y z}. */
+	public static boolean helped(MinecraftServer server, double x, double y, double z) {
+		return FarwatchMeetings.came(server, SpaceFlight.HOME)
+			|| !server.overworld().getEntitiesOfClass(PathfinderMob.class, new AABB(x, y, z, x, y, z).inflate(HELPS), e -> e.isAlive() && ZFighterPatrol.patrol(e)).isEmpty();
+	}
+
+	/** Somebody has written to the Patrol of the one falling on the Overworld: they'll come sooner. False with nothing falling there, or if they've been written to already. */
+	public static boolean call(MinecraftServer server) {
+		if (!Incursion.state(server, SpaceFlight.HOME).on() || called(server)) {
+			return false;
+		}
+		server.overworld().setAttached(CALLED, false);
+		return true;
+	}
+
+	/** Whether the Patrol has been written to about the one that's falling on the Overworld. */
+	static boolean called(MinecraftServer server) {
+		return server.overworld().hasAttached(CALLED);
+	}
+
+	/** Whether the Patrol's pods are coming for those who'd go up to {@code state}'s: as it closes in, or sooner if they were written to. */
+	static boolean coming(MinecraftServer server, Incursion.State state) {
+		return state.closing() || state.target() == SpaceFlight.HOME && state.near() >= SOONER && called(server);
+	}
+
+	/** (Every so often) a patrolman comes down to a town somebody is in, if they were written to and it's time. */
+	static void answer(MinecraftServer server) {
+		ServerLevel level = server.overworld();
+		if (!called(server)) {
+			return;
+		}
+		Incursion.State state = Incursion.state(server, SpaceFlight.HOME);
+		if (!state.on()) {
+			level.removeAttached(CALLED);
+			return;
+		}
+		if (level.getAttachedOrElse(CALLED, true) || state.near() < SOONER) {
+			return;
+		}
+		for (ServerPlayer player : level.players()) {
+			BlockPos at = player.blockPosition();
+			if (player.isAlive() && !player.isSpectator() && ZFighterKingdoms.protectedLand(level, at, 0.0) && ZFighterPatrol.called(level, at, STAYS)) {
+				level.setAttached(CALLED, true);
+				return;
+			}
+		}
 	}
 
 	/** Whether world {@code world} can be seen from home, with whatever falls on it: ours, and those round our sun; not the Far Shore's, nor another Overworld by a sun of its own. */

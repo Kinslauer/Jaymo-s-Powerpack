@@ -35,7 +35,7 @@ public final class UpfallFolk {
 		RandomSource random = level.getRandom();
 		boolean called = random.nextInt(CALLS) != 0;
 		for (Villager v : level.getEntitiesOfClass(Villager.class, p.getBoundingBox().inflate(RANGE, 24.0, RANGE),
-			v -> v.isAlive() && !v.isSleeping() && !v.isNoGravity() && !v.isPassenger() && !Downed.isDowned(v) && !steady.test(v))) {
+			v -> v.isAlive() && !v.isSleeping() && !v.isNoGravity() && !v.isPassenger() && !Downed.isDowned(v) && !HermitGunner.is(v) && !steady.test(v))) {
 			if (!level.canSeeSky(v.blockPosition().above())) {
 				// (in already: it stays, and isn't frightened)
 				Frights.cover(level, v, v.blockPosition(), now + STAY_IN, false);

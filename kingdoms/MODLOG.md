@@ -33253,3 +33253,33 @@ them but the server.
 - **The rest keep what they show:** captains, champions, bosses' shoves, guns, the frost giant, the grave brute, the bloated dead and form blows already had their own star or sound. Only the call to the old crosshair cue, which did nothing, is gone from them (`PowersCompat.tellIncoming` removed), and with it a warning in the log.
 - The wreck thing's lash is a light blow and is still only heard.
 - Game tests: `GreatTellTests` (the star is near the foe's eyes and never inside the creature). Not seen in game.
+
+## 0.28.53 (2027-01-01): Sky-watchers 3 - the last day by the great gun, and after (#4646)
+
+- **The last day**: with a world falling on ours and none of the Farwatch at it or patrolman by the gun, a hermit comes down to the
+  great gun on the last day (the one who writes to you, if you've met). They put in four pieces of star metal of their own while
+  you're there, keep the gun mended, send whoever's out of doors inside and stay to the end. They can die there; then another of the
+  hermits writes to tell you (`HermitGunner`).
+- **They want to hear it from you**: tell a hermit who you saw, on the ground or through a telescope, and every letter about a falling
+  world after that says who's on it (`SkyLetters.told`).
+- **They write to the Patrol**: once a patrolman has been to a town with a stargazer in it, the stargazer writes the night the next one
+  shows over us, and the Patrol comes sooner (`PatrolLetters`; needs the Powers version with this).
+- **People stop laughing**, for good, once one that fell at ours is over: nobody jokes at the stargazer, a third of the townsfolk near you
+  stay up half the night to look, the bells ring as it closes in, the gun is mended and has three pieces of metal put in it, and people
+  out of doors begin to go in half a day before the last day (`SkyBelief`).
+- A hermit who's come to a town isn't called in for the night with the rest (the one who knocks at your door was too).
+- Operators: `/skywatch gunner`, `patrol`, `believed`, `told`.
+- Game tests; not played. How the hermit gets to the gun on foot in a real town hasn't been seen.
+
+## 0.28.54 (2027-01-01): The full moon festival on Mohknee (#4647)
+
+- On every full moon night (one night in eight) each blossom town and village on Mohknee rings its bell once it's dark. Folk get up, or stay up, and go down to the nearest open water within 64 blocks. A place with no water keeps it at the square.
+- **Lanterns**: everyone sets a paper lantern afloat. They drift, turn at the banks and burn out after two to four minutes. Use a paper lantern of your own on the water there and it floats off with the rest.
+- **Dancing**: up to ten dance in a ring that turns together till first light, to a flute. The festival music plays near it.
+- **Rice cakes**: the rest stand by the water with Kitchen's Sweet Rice Cake (bread without Kitchen). Come and see it and you're given one, and the thanks of the town (+5 standing), once a night. Not if the town dislikes you.
+- The children run about till midnight, then go to bed.
+- Up to 24 of a town come, its miners and builders too. Guards, archers and the ruler keep their usual night.
+- It isn't kept under a blood moon, in the rain, at war or under attack. If another festival is still going that evening, that one ends first.
+- Classes: `MoonFestival` (new), `VillagerFestivalMixin` (new: festival-goers aren't sent to bed by the hour), `Festivals#going`, `PlaceThemes`, `StreetScenes`.
+- Cost: looked at once a second, only on a full moon night and only for towns near a player; no more than 16 lantern display entities a town, and no particles but a few crumbs, notes and wisps of smoke. Nothing extra runs on other nights.
+- Not tested: not seen in the game. Frame and tick cost weren't measured, and it wasn't tried in low-end mode or on the Deck.

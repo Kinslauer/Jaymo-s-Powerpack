@@ -575,6 +575,21 @@ public final class PowersCompat {
 		starGun("slowed", new Class<?>[] {net.minecraft.server.MinecraftServer.class}, server);
 	}
 
+	/** Where the Overworld's great gun stands while a world is falling on it, broken or not; null without one. */
+	static net.minecraft.core.@Nullable BlockPos gunStands(net.minecraft.server.MinecraftServer server) {
+		return starGun("stands", new Class<?>[] {net.minecraft.server.MinecraftServer.class}, server) instanceof double[] at ? net.minecraft.core.BlockPos.containing(at[0], at[1], at[2]) : null;
+	}
+
+	/** One of the townsfolk puts a piece of star metal in the great gun, laid to {@code by}; false if it takes no more. */
+	static boolean gunFed(net.minecraft.server.MinecraftServer server, net.minecraft.server.level.@Nullable ServerPlayer by) {
+		return starGun("fed", new Class<?>[] {net.minecraft.server.MinecraftServer.class, net.minecraft.server.level.ServerPlayer.class}, server, by) instanceof Boolean fed && fed;
+	}
+
+	/** One of them mends the great gun by {@code hull} (it has 100); false if it's whole. */
+	static boolean gunMended(net.minecraft.server.MinecraftServer server, float hull) {
+		return starGun("mended", new Class<?>[] {net.minecraft.server.MinecraftServer.class, float.class}, server, hull) instanceof Boolean mended && mended;
+	}
+
 	private static boolean noStarGun;
 
 	/** Asks Powers' {@code incursion.StarGun}; null without Powers. */

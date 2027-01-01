@@ -17,7 +17,7 @@ public final class SkyWatchersTests {
 	}
 
 	private static SkyWatchers.Night night(final int target, final int stage, final boolean signs, final boolean after) {
-		return new SkyWatchers.Night(stage == 0 ? null : new SkyWord.Fall(target, 0, stage, 30_000), signs, after, true, new int[] {1, 3});
+		return new SkyWatchers.Night(stage == 0 ? null : new SkyWord.Fall(target, 0, stage, 30_000), signs, after, true, new int[] {1, 3}, true, false);
 	}
 
 	private static void said(final GameTestHelper helper, final String key, final int lines) {

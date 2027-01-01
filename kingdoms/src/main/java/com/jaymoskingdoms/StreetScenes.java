@@ -201,7 +201,7 @@ public final class StreetScenes {
 			if (now < next) {
 				continue;
 			}
-			if (random.nextInt(START_ODDS) != 0 || level.isRaining() || Festivals.keeping(level, f)) {
+			if (random.nextInt(START_ODDS) != 0 || level.isRaining() || Festivals.keeping(level, f) || MoonFestival.keeping(f)) {
 				NEXT.put(f.id(), now + 20L * 30);
 				continue;
 			}

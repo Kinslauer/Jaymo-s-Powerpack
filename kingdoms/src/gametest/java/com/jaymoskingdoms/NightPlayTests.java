@@ -122,7 +122,7 @@ public final class NightPlayTests {
 	}
 
 	/** Left alone, the lamp burns down and goes out, and the watch is lost. */
-	@GameTest(maxTicks = 600)
+	@GameTest(environment = "jaymoskingdoms-test:lamp_runs_out", maxTicks = 600)
 	public void theLampRunsOutAndTheWatchIsLost(final GameTestHelper helper) {
 		final ServerPlayer you = keeping(helper, LAMP);
 		helper.succeedWhen(() -> {
@@ -132,7 +132,7 @@ public final class NightPlayTests {
 	}
 
 	/** Somebody of the town stood by it, and another lantern lit near: they leave it be, the other won't do instead, and it's lost all the same. */
-	@GameTest(maxTicks = 600)
+	@GameTest(environment = "jaymoskingdoms-test:lamp_bystander", maxTicks = 600)
 	public void nobodyOfTheTownFeedsTheLamp(final GameTestHelper helper) {
 		helper.setBlock(new BlockPos(1, 0, 6), Blocks.STONE);
 		helper.setBlock(new BlockPos(1, 1, 6), Blocks.LANTERN);
