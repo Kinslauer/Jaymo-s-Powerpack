@@ -210,7 +210,7 @@ public final class PerfPowers {
 		body.setOnGround(footing != 2);
 		body.setHealth(body.getMaxHealth());
 		body.setDeltaMovement(Vec3.ZERO);
-		body.invulnerableTime = 0;
+		Sums.ready(body);
 		body.getRandom().setSeed(4619L);
 	}
 

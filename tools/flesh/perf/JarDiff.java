@@ -43,7 +43,7 @@ public final class JarDiff {
 		final List<String> server = new ArrayList<>(), other = new ArrayList<>();
 		for (String name : names) {
 			final byte[] a = was.get(name), b = is.get(name);
-			final boolean code = name.endsWith(".class"), own = client.contains(name);
+			final boolean code = name.endsWith(".class"), own = client.contains(name) || name.contains("/client/");
 			serverClasses += code && !own ? 1 : 0;
 			if (a != null && b != null && Arrays.equals(a, b)) {
 				same++;
@@ -95,7 +95,7 @@ public final class JarDiff {
 		}
 	}
 
-	/** Each field and method by name, with all it does written out. Lambdas are numbered by the compiler, so their numbers don't count. */
+	/** Each field and method by name, with all it does written out. Lambdas are numbered by the compiler, so their numbers don't count, nor does how far off in its list a constant stands. */
 	private static Map<String, String> parts(final byte[] bytes) {
 		final ClassModel model = ClassFile.of(ClassFile.DebugElementsOption.DROP_DEBUG, ClassFile.LineNumbersOption.DROP_LINE_NUMBERS).parse(bytes);
 		final Map<String, List<String>> all = new TreeMap<>();
@@ -139,7 +139,7 @@ public final class JarDiff {
 	}
 
 	private static String plain(final String text) {
-		return text.replaceAll("lambda\\$([A-Za-z0-9_]+)\\$\\d+", "lambda\\$$1").replaceAll("\\$\\$Lambda.*", "Lambda");
+		return text.replaceAll("lambda\\$([A-Za-z0-9_]+)\\$\\d+", "lambda\\$$1").replace("LDC2_W", "LDC2").replace("LDC_W", "LDC");
 	}
 
 	private static String code(final CodeModel code) {

@@ -80,6 +80,21 @@ public final class Sums {
 		this.lines.add(text);
 	}
 
+	private static java.lang.reflect.Field safe;
+
+	/** {@code body} can be hurt again at once: it has nothing left of the moment's grace after its last blow. */
+	public static void ready(final net.minecraft.world.entity.Entity body) {
+		try {
+			if (safe == null) {
+				safe = net.minecraft.world.entity.Entity.class.getDeclaredField("invulnerableTime");
+				safe.setAccessible(true);
+			}
+			safe.setInt(body, 0);
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
 	public void write(final Path folder, final String name) throws IOException {
 		Files.createDirectories(folder);
 		final StringBuilder out = new StringBuilder();

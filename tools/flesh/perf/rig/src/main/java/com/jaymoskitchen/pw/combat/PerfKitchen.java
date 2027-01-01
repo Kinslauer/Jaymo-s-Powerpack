@@ -76,7 +76,7 @@ public final class PerfKitchen {
 		body.setOnGround(footing != 2);
 		body.setHealth(body.getMaxHealth());
 		body.setDeltaMovement(Vec3.ZERO);
-		body.invulnerableTime = 0;
+		Sums.ready(body);
 	}
 
 	/** Where every body's limbs are in every stance, and which a line meets first. */
