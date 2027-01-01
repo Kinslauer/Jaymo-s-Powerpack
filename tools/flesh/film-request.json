@@ -1,6 +1,6 @@
 {
 	"old": "46549db825bea0d2d127a9520c7d1f860db083d6",
-	"new": "b9c38220f2",
-	"cases": ["rest_vindicator_*", "a_push_front", "a_push_stairs", "a_kick_front", "a_bash_front", "a_guard_front", "a_guard_stairs", "a_posture_front"],
-	"cases_per_job": 6
+	"new": "304df05f6887fcddaf27f54e7e87d04e003efd26",
+	"cases": ["rest_vindicator_*", "a_*"],
+	"cases_per_job": 4
 }
