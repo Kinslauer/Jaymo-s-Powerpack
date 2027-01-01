@@ -1720,3 +1720,8 @@ Start with a complete beach town. All picks accepted except compulsory druid tea
 - **Next:** the other winged creatures and players' wings (manticore, pegasus and winged horses, harpies, night horror, imps, seraph and herald, stalker and prowler, nethermaw, vampire, xenoform, fae), looked at and shown to him.
 - **Applies to:** Kingdoms dragons (#4626, #4628, #4634), Powers Black Reef drakes (#4634).
 - **Agent:** [[claude-dragon-wings]]
+
+### 2027-01-01: the family blade starts on Mohknee
+- **Decided:** Andy: "you should also start in mohknee with that start from now on". The family blade start (`LifeStory.Start.HEIRLOOM`) wakes in Mohknee's wild, whatever the heritage, and its blade is a katana (Andy's pick note: "Tie the family blade start to this and its now a katana").
+- **Applies to:** Kingdoms `LifeStory#mohkneeWild`, `StoryKit#heirloom`, `HouseBlades`.
+- **Agent:** [[gemini-five-mods-build]] (branch `claude/house-blades`)
