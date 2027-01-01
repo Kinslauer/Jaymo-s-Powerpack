@@ -61,7 +61,7 @@ import org.jspecify.annotations.Nullable;
  * camp whose chief falls breaks up by itself.)</li>
  * <li><b>Coming round</b> (Hellish Quart picks, 2026-12-12). A skilled duellist ({@link #skilled}) doesn't walk straight
  * at its foe: from {@link #SPIRAL_GAP} blocks in to striking range it comes round, one way and then the other
- * ({@link #SPIRAL_PUSH}).</li>
+ * ({@link #SPIRAL_SIDE}).</li>
  * </ul>
  * One waiting its turn in a crowd does none of it: it holds its spot. Zombies and their kin have no footwork: they only ever walk at you.
  */
@@ -74,9 +74,9 @@ public final class Duellists {
 	static final double CIRCLE_GAP = 4.0;
 	/**
 	 * (Hellish Quart picks) A skilled duellist ({@link #skilled}) comes in round its foe, not straight at it: the sideways
-	 * push each tick, from how far it starts and how near it stops (blocks), and how long it keeps one way round (ticks).
+	 * distance per block forward, from how far it starts and how near it stops (blocks), and how long it keeps one way round (ticks).
 	 */
-	static final double SPIRAL_PUSH = 0.085, SPIRAL_GAP = 6.0, SPIRAL_IN = 1.8;
+	static final double SPIRAL_SIDE = 0.5, SPIRAL_GAP = 6.0, SPIRAL_IN = 1.8;
 	static final int SPIRAL_TURN_MIN = 40, SPIRAL_TURN_SPREAD = 40;
 	/** One walking somewhere further than this from its foe (blocks) has a place to be, and isn't drawn off round them. */
 	private static final double HEADED = 2.5;
@@ -154,7 +154,7 @@ public final class Duellists {
 		if (now < duel.circleUntil) {
 			// between blows, facing the foe
 			if (gap <= CIRCLE_GAP) {
-				round(level, mob, target, duel, CIRCLE_PUSH);
+				round(level, mob, target, duel, false);
 			}
 			return;
 		}
@@ -167,25 +167,36 @@ public final class Duellists {
 				duel.side = mob.getRandom().nextBoolean() ? 1.0 : -1.0;
 				duel.nextTurnAbout = now + SPIRAL_TURN_MIN + mob.getRandom().nextInt(SPIRAL_TURN_SPREAD + 1);
 			}
-			round(level, mob, target, duel, SPIRAL_PUSH);
+			round(level, mob, target, duel, true);
 		}
 	}
 
-	/** A push sideways round {@code target}, the other way round if there's no footing on this. */
-	private static void round(ServerLevel level, Mob mob, LivingEntity target, Duel duel, double push) {
+	/** Circle after a blow, or steer the approach round the foe while closing in. */
+	private static void round(ServerLevel level, Mob mob, LivingEntity target, Duel duel, boolean closing) {
 		Vec3 to = flat(target.position().subtract(mob.position()));
 		if (to == null) {
 			return;
 		}
 		Vec3 across = new Vec3(-to.z, 0.0, to.x).scale(duel.side);
-		if (!footing(level, mob, across, 1.0)) {
-			duel.side = -duel.side;
+		Vec3 way = closing ? to.add(across.scale(SPIRAL_SIDE)).normalize() : across;
+		if (!footing(level, mob, way, 1.0)) {
 			across = across.scale(-1.0);
-			if (!footing(level, mob, across, 1.0)) {
+			way = closing ? to.add(across.scale(SPIRAL_SIDE)).normalize() : across;
+			if (!footing(level, mob, way, 1.0)) {
 				return;
 			}
+			duel.side = -duel.side;
 		}
-		mob.setDeltaMovement(mob.getDeltaMovement().add(across.scale(push)));
+		if (closing) {
+			// Navigation aims back at the next path node every tick. Turn the forward step itself
+			// while leaving the path, walking speed and any knockback alone.
+			if (mob.zza <= 0.0F || mob.xxa != 0.0F || mob.hurtTime > 0) {
+				return;
+			}
+			mob.setYRot((float) Math.toDegrees(Math.atan2(-way.x, way.z)));
+		} else {
+			mob.setDeltaMovement(mob.getDeltaMovement().add(way.scale(CIRCLE_PUSH)));
+		}
 		mob.getLookControl().setLookAt(target, 30.0F, 30.0F);
 	}
 
