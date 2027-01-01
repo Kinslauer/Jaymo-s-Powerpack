@@ -3,7 +3,7 @@ status: running
 task: Fold Arsenal's portal wings into spine armour
 branch: claude/project-thread-fj545u
 with:
-pr:
+pr: 4615
 mods: powers
 versions:
 started: 2026-12-31
