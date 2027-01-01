@@ -1,0 +1,22 @@
+# Once after every fresh start. NEVER RUN IN THE GAME.
+cmd gamerule minecraft:spawn_mobs false
+cmd gamerule jaymoskitchen:thirst false
+cmd gamerule jaymoskitchen:body_heat false
+cmd effect give @p minecraft:saturation infinite 0 true
+cmd kingdom disaster clear
+cmd weather clear
+cmd power set @p darktide
+cmd power level @p 4
+cmd powerdebug darktide ready
+cmd powerdebug darktide flow 100
+cmd power get @p
+java Mode
+java Steady
+java Told
+java Holds
+java NoBox
+java Shade off
+keys jaymospowers
+keys key.
+pos
+shot hind-ready

@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2027-01-01 02:53). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2027-01-01 12:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -18,12 +18,13 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-18 waiting for a bot, 0 being built, 0 in review: see [[Kanban]].
+17 waiting for a bot, 1 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4638 The great houses' swords, and the family blade wakes on Mohknee (Kingdoms, 2027-01-01)
 - [ ] #4636 four far-world rocks in fewer colours (Powers, 2027-01-01)
 - [ ] #4634 The Black Reef's drakes wear Raevyx's body (Powers, Kingdoms, 2027-01-01)
 - [ ] #4628 four dragons grow new wings (Kingdoms, 2027-01-01)
@@ -83,8 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4555 The Reef King's sky tells Kingdoms when it breaks, and where he is (Powers, Kingdoms, 2026-12-31)
 - [ ] #4554 pushing a falling world away is the easier way out, and breaking it late rains it on you (Powers, Kingdoms, 2026-12-31)
 - [ ] #4553 Storm harpoon - it holds a drake on a line while the lightning runs through it (Kingdoms, 2026-12-31)
-- [ ] #4552 the joined land is heavier, and you feel it in falls, throws and training (Powers, 2026-12-31)
-- …and 1623 older ones.
+- …and 1624 older ones.
 
 ## Health
 

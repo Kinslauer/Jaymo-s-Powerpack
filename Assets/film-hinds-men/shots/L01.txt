@@ -1,0 +1,34 @@
+# L01 The bell at night, the keeper alone. Camera taken from the drawn film. NEVER RUN IN THE GAME.
+# --- get ready (not filmed)
+java Stop
+cmd tick rate 20
+cmd kill @e[tag=hind]
+cmd kill @e[type=minecraft:item]
+java Wipe
+cmd time set 18000
+cmd tp @p {0.9,0,2.1}
+wait 4
+face {0.9,1.5,-12}
+view third
+fov 46
+cam {-8.90,4.30,13.20} {1.90,1.75,-3.00}
+hud off
+wait 20
+# --- roll
+cmd tick rate 10
+wait 2
+rec @TAKE@
+path 120 {-8.90,4.30,13.20;1.90,1.75,-3.00} {-7.80,3.80,11.90;1.90,1.55,-3.00}
+wait 120
+stop
+# --- back to normal
+key key.jaymospowers.ability_1 up
+key key.jaymospowers.ability_2 up
+key key.jaymospowers.ability_3 up
+key key.jaymospowers.ultimate up
+key key.jaymospowers.guard up
+key key.sneak up
+key key.attack up
+cmd tick rate 20
+camoff
+hud on

@@ -1,0 +1,44 @@
+# L11 The water falls. Camera taken from the drawn film. NEVER RUN IN THE GAME.
+# --- get ready (not filmed)
+java Stop
+cmd tick rate 20
+cmd kill @e[tag=hind]
+cmd kill @e[type=minecraft:item]
+java Wipe
+cmd time set 18000
+cmd powerdebug darktide ready
+cmd powerdebug darktide flow 100
+cmd tp @p {1.15,0,-0.55}
+wait 4
+face {0.3,1.5,-12}
+key key.jaymospowers.ultimate down
+wait 20
+key key.jaymospowers.ultimate up
+wait 80
+view third
+fov 48
+cam {-15.50,6.50,17.50} {0.50,3.00,-1.00}
+hud off
+wait 20
+# --- roll
+cmd tick rate 10
+wait 2
+rec @TAKE@
+path 80 {-15.50,6.50,17.50;0.50,3.00,-1.00} {-14.50,6.00,16.50;0.50,1.00,-2.00}
+wait 10
+key key.jaymospowers.ultimate down
+wait 20
+key key.jaymospowers.ultimate up
+wait 54
+stop
+# --- back to normal
+key key.jaymospowers.ability_1 up
+key key.jaymospowers.ability_2 up
+key key.jaymospowers.ability_3 up
+key key.jaymospowers.ultimate up
+key key.jaymospowers.guard up
+key key.sneak up
+key key.attack up
+cmd tick rate 20
+camoff
+hud on
