@@ -47,7 +47,8 @@ public class RiceBlock extends CropBlock implements LiquidBlockContainer {
 
 	@Override
 	protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
-		return state.is(BlockTags.DIRT) || state.is(Blocks.FARMLAND);
+		// (26.3's dirt tag is bare dirt alone: mud, a paddy's bed, and grass are in this one)
+		return state.is(BlockTags.SUBSTRATE_OVERWORLD) || state.is(Blocks.FARMLAND);
 	}
 
 	@Override

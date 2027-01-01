@@ -1,0 +1,95 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/primal/eagle_nest_base"
+      }
+    },
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/primal/eagle_nest_north"
+      },
+      "when": {
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/primal/eagle_nest_east"
+      },
+      "when": {
+        "east": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/primal/eagle_nest_south"
+      },
+      "when": {
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/primal/eagle_nest_west"
+      },
+      "when": {
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/primal/eagle_egg_one_nest"
+      },
+      "when": {
+        "eggs": "1",
+        "hatch": "0"
+      }
+    },
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/primal/eagle_egg_one_chipped_nest"
+      },
+      "when": {
+        "eggs": "1",
+        "hatch": "1"
+      }
+    },
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/primal/eagle_egg_one_cracked_nest"
+      },
+      "when": {
+        "eggs": "1",
+        "hatch": "2"
+      }
+    },
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/primal/eagle_egg_two_nest"
+      },
+      "when": {
+        "eggs": "2",
+        "hatch": "0"
+      }
+    },
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/primal/eagle_egg_two_chipped_nest"
+      },
+      "when": {
+        "eggs": "2",
+        "hatch": "1"
+      }
+    },
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/primal/eagle_egg_two_cracked_nest"
+      },
+      "when": {
+        "eggs": "2",
+        "hatch": "2"
+      }
+    }
+  ]
+}

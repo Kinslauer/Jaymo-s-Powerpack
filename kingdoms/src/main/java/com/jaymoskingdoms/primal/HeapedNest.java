@@ -21,7 +21,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Primal's nest as a block: sticks heaped a quarter high, with a rim on each side but where it joins another of its kind or a wall. */
-abstract class HeapedNest extends Block {
+public abstract class HeapedNest extends Block {
 	static final Map<Direction, BooleanProperty> SIDES = Map.of(Direction.NORTH, PipeBlock.NORTH, Direction.EAST, PipeBlock.EAST,
 		Direction.SOUTH, PipeBlock.SOUTH, Direction.WEST, PipeBlock.WEST);
 	/** How deep it is (blocks). */
@@ -53,7 +53,7 @@ abstract class HeapedNest extends Block {
 	}
 
 	/** {@code nest} with its rims as they stand at {@code at}. */
-	static BlockState sides(LevelReader level, BlockPos at, BlockState nest) {
+	protected static BlockState sides(LevelReader level, BlockPos at, BlockState nest) {
 		for (Direction d : Direction.Plane.HORIZONTAL) {
 			nest = nest.setValue(SIDES.get(d), rim(level, at, d, nest.getBlock()));
 		}

@@ -1997,6 +1997,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		LOGGER.debug("village life attachments: {} {}", Festivals.CALLED, Pets.VILLAGE_PET);
 		Feasts.register();
 		Festivals.register();
+		// the blossom folk's fields, dug up by boar and planted again
+		Paddies.register();
 		Pets.register();
 		// the hunter's pack and bow (their attachments)
 		LOGGER.debug("hunter attachments: {} {}", HunterPack.PACK, HunterBow.CREDITS);
