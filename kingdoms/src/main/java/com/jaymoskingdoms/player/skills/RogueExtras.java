@@ -304,7 +304,7 @@ public final class RogueExtras {
 	// ---- Ranger ---------------------------------------------------------------------------------------------------------------
 
 	/** Field Dressing: more rounds of cuts for {@code player} at a hung carcass, when the nearest one is their own kill. */
-	static int dressing(Player player) {
+	public static int dressing(Player player) {
 		if (ClassTrees.has(player, DRESS) <= 0) {
 			return 0;
 		}
@@ -381,7 +381,7 @@ public final class RogueExtras {
 	 * Heartseeker (Jaymo's Powers asks, {@link PowersCompat#shareExtras}): a full-drawn arrow from a Heartseeker Ranger at a
 	 * favoured foe that never knew they were there can't miss or glance off the head it was called on.
 	 */
-	static boolean sure(LivingEntity victim, DamageSource source) {
+	public static boolean sure(LivingEntity victim, DamageSource source) {
 		return source.getDirectEntity() instanceof AbstractArrow arrow && arrow.isCritArrow() && source.getEntity() instanceof ServerPlayer ranger
 			&& ClassTrees.has(ranger, HEART) > 0 && Rangers.favoured(ranger, victim) && Senses.unaware(victim, ranger);
 	}

@@ -239,7 +239,7 @@ public final class ArcaneExtras {
 	 * Element's Hide, blood (Jaymo's Powers asks, {@link PowersCompat#shareExtras}): what a bleed tick's harm to
 	 * {@code body} is multiplied by ({@link #HIDE_BLEED} less for a blood Sorcerer with the Hide).
 	 */
-	static double bleedHarm(LivingEntity body) {
+	public static double bleedHarm(LivingEntity body) {
 		return body instanceof ServerPlayer sorcerer && "blood".equals(Spellcraft.element(sorcerer))
 			? 1.0 - HIDE_BLEED * Math.min(1.0F, ClassTrees.power(sorcerer, HIDE)) : 1.0;
 	}

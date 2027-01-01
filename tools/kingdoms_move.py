@@ -108,12 +108,12 @@ def by_eye(uses, declared, parted):
     found = set()
     for cls, path in files.items():
         code = QUIET.sub(lambda m: " " * len(m[0]), read(path))
-        for name, member in re.findall(r"(?<![\w.])([A-Z]\w*)\.(\w+)", code):
+        for name, member in re.findall(r"(?<![\w.])([A-Z]\w*)\s*(?:\.|::)\s*(\w+)", code):
             owner = f"{HOME}.{name}"
             if owner != cls and (owner, member) in closed and (cls, owner, member) not in seen and parted(owner, cls):
                 found |= {(owner, m) for m in closed[owner, member]}
         if near[cls]:
-            loose = set(re.findall(r"[\w)\]]\s*\.\s*([a-z]\w*)", code)) - known[cls]
+            loose = set(re.findall(r"[\w)\]]\s*(?:\.|::)\s*([a-z]\w*)", code)) - known[cls]
             for owner, kind in near[cls]:
                 for simple in loose & inside[owner, kind].keys():
                     found |= {(owner, m) for m in inside[owner, kind][simple]}
