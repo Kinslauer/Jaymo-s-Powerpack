@@ -1,5 +1,6 @@
 package com.jaymospowers.client.power.arsenal;
 
+import com.jaymospowers.client.wings.WingRig;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -36,36 +37,55 @@ final class ArsenalWings {
 		double openHumYaw,
 		double openForeElev,
 		double openForeYaw,
-		Fold fold,
+		Fold[] folds,
 		double boneScale,
 		double camber,
 		double phaseOffset
 	) {}
 
+	/** The three ways the folded bones can lie: wrapped round the body, down the back as a ridge, or over the shoulders as a cape's frame. */
+	enum Lay { ARMOUR, RIDGE, CAPE }
+
 	/**
-	 * Where the bones rest on the body. Side and depth are the half width and half depth of whatever they wrap,
-	 * armour included. Rows give each finger's height at the back, and sink is how far it drops by the chest.
-	 * With a collar, the first finger hooks over the shoulder through that point and down onto the collarbone.
+	 * Where the bones rest on the body: the arm's two joints, then three points along each finger from the wrist.
+	 * Width is a folded plate's. Ridge gives the heights of the short spines down the middle of the back, standing out as far as depth.
 	 */
-	record Fold(Vec3 elbow, Vec3 wrist, Vec3 collar, double side, double depth, double[] rows, double sink, double[] tips, double width) {
-		/** Finger i from the wrist: back corner, front corner, then its tip short of the breastbone. */
-		Vec3 back(int i) {
-			return over(i) ? collar : new Vec3(side + 0.6, rows[i], depth + 0.1);
+	record Fold(Vec3 elbow, Vec3 wrist, Vec3[] back, Vec3[] front, Vec3[] tip, double width, double[] ridge, double depth) {
+		/**
+		 * Round the ribs to the chest. Side and depth are the half width and half depth of whatever they wrap, armour included.
+		 * Rows give each finger's height at the back, and sink is how far it drops by the chest.
+		 * With a collar, the first finger hooks over the shoulder through that point and down onto the collarbone.
+		 */
+		static Fold wrapped(Vec3 elbow, Vec3 wrist, Vec3 collar, double side, double depth, double[] rows, double sink, double[] tips, double width) {
+			int n = rows.length;
+			Vec3[] back = new Vec3[n], front = new Vec3[n], tip = new Vec3[n];
+			for (int i = 0; i < n; i++) {
+				boolean over = i == 0 && collar != null;
+				back[i] = over ? collar : new Vec3(side + 0.6, rows[i], depth + 0.1);
+				front[i] = over ? new Vec3(collar.x - 0.7, collar.y + 0.7, -depth - 0.3) : new Vec3(side + 0.5, rows[i] + sink * 0.5, -depth - 0.1);
+				tip[i] = new Vec3(tips[i], rows[i] + sink, -depth - 0.75);
+			}
+			return new Fold(elbow, wrist, back, front, tip, width, rows, depth);
 		}
 
-		Vec3 front(int i) {
-			return over(i) ? new Vec3(collar.x - 0.7, collar.y + 0.7, -depth - 0.3)
-				: new Vec3(side + 0.5, rows[i] + sink * 0.5, -depth - 0.1);
-		}
-
-		Vec3 tip(int i) {
-			return new Vec3(tips[i], rows[i] + sink, -depth - 0.75);
-		}
-
-		private boolean over(int i) {
-			return i == 0 && collar != null;
+		/**
+		 * Hanging down the back. The fingers start side by side at top, from the outermost (x) inward by gap, and end at foot,
+		 * spread by flare (below 1 draws them in). Step is how much further down and out each next finger's tip reaches.
+		 */
+		static Fold hung(Vec3 elbow, Vec3 wrist, int count, double top, double foot, double x, double gap, double flare, double z, double out, Vec3 step,
+				double width, double[] ridge) {
+			Vec3[] back = new Vec3[count], front = new Vec3[count], tip = new Vec3[count];
+			for (int i = 0; i < count; i++) {
+				double at = x - gap * i, rise = step.z * i;
+				back[i] = new Vec3(at, top, z + rise);
+				front[i] = new Vec3(at * (1.0 + flare) * 0.5, Mth.lerp(0.55, top, foot) + step.y * i * 0.5, z + rise + out * 0.35);
+				tip[i] = new Vec3(at * flare, foot + step.y * i, z + rise + out);
+			}
+			return new Fold(elbow, wrist, back, front, tip, width, ridge, z);
 		}
 	}
+
+	private static final double[] BARE = {};
 
 	static final Spec RIFTSTRIDER = new Spec(
 		new Vec3(0.0, 2.0, 2.0), new Vec3(2.0, 2.0, 3.0), new Vec3(1.8, 9.8, 2.4),
@@ -74,8 +94,10 @@ final class ArsenalWings {
 		new double[] {-12.0, -38.0, -64.0, -92.0},
 		new double[] {9.0, 13.0, 15.0, 11.0},
 		32.0, 14.0, 22.0, 8.0,
-		new Fold(new Vec3(6.2, -1.5, 1.4), new Vec3(3.3, 2.8, 2.9), new Vec3(4.9, -1.0, 0.9), 4.0, 2.0,
-			new double[] {1.2, 3.9, 6.6, 9.2}, 1.1, new double[] {2.3, 1.9, 1.9, 2.5}, 0.85), 0.72, 2.1, 0.0
+		new Fold[] {Fold.wrapped(new Vec3(6.2, -1.5, 1.4), new Vec3(3.3, 2.8, 2.9), new Vec3(4.9, -1.0, 0.9), 4.0, 2.0,
+			new double[] {1.2, 3.9, 6.6, 9.2}, 1.1, new double[] {2.3, 1.9, 1.9, 2.5}, 0.85),
+			Fold.hung(new Vec3(3.7, 0.2, 2.8), new Vec3(3.5, 4.8, 2.9), 4, 6.4, 11.2, 3.0, 0.78, 0.55, 2.7, 0.3, new Vec3(0.0, 0.9, 0.3), 0.6, BARE),
+			Fold.hung(new Vec3(5.6, -1.7, -0.5), new Vec3(5.2, 0.9, 3.0), 4, 4.6, 11.6, 4.7, 1.25, 1.12, 3.0, 1.5, new Vec3(0.0, 0.5, 0.1), 0.62, BARE)}, 0.72, 2.1, 0.0
 	);
 
 	// 9.00 blocks full neutral flight span at Sovereign scale (TALL = 2.15).
@@ -86,8 +108,10 @@ final class ArsenalWings {
 		new double[] {-10.0, -35.0, -62.0, -92.0},
 		new double[] {9.0, 13.0, 15.0, 11.0},
 		34.0, 14.0, 24.0, 8.0,
-		new Fold(new Vec3(7.0, -2.9, 1.6), new Vec3(3.5, 2.8, 3.1), new Vec3(5.1, -2.5, 0.9), 4.5, 3.3,
-			new double[] {0.6, 3.5, 6.5, 9.2}, 1.2, new double[] {2.9, 2.6, 2.4, 1.9}, 0.95), 0.85, 2.3, 0.0
+		new Fold[] {Fold.wrapped(new Vec3(7.0, -2.9, 1.6), new Vec3(3.5, 2.8, 3.1), new Vec3(5.1, -2.5, 0.9), 4.5, 3.3,
+			new double[] {0.6, 3.5, 6.5, 9.2}, 1.2, new double[] {2.9, 2.6, 2.4, 1.9}, 0.95),
+			Fold.hung(new Vec3(3.8, 0.0, 3.3), new Vec3(3.7, 5.0, 3.5), 4, 6.6, 11.6, 3.2, 0.82, 0.55, 3.3, 0.3, new Vec3(0.0, 1.0, 0.35), 0.68, BARE),
+			Fold.hung(new Vec3(6.0, -3.0, -0.6), new Vec3(5.5, 0.8, 3.6), 4, 4.6, 12.2, 5.0, 1.32, 1.14, 3.6, 1.7, new Vec3(0.0, 0.6, 0.1), 0.72, BARE)}, 0.85, 2.3, 0.0
 	);
 
 	// Convergence triad: 3 layered pairs anchored into the armored spine; primary pair reaches 15.00 blocks.
@@ -99,8 +123,10 @@ final class ArsenalWings {
 			new double[] {-8.0, -30.0, -54.0, -82.0},
 			new double[] {8.0, 12.0, 14.0, 11.0},
 			38.0, 14.0, 26.0, 8.0,
-			new Fold(new Vec3(6.8, -4.2, 2.2), new Vec3(4.0, 1.6, 4.9), new Vec3(5.2, -3.3, 1.2), 5.0, 4.0,
-				new double[] {0.0, 1.5, 3.1, 4.7}, 0.9, new double[] {3.0, 2.9, 2.8, 2.3}, 0.8), 1.15, 3.0, 0.0
+			new Fold[] {Fold.wrapped(new Vec3(6.8, -4.2, 2.2), new Vec3(4.0, 1.6, 4.9), new Vec3(5.2, -3.3, 1.2), 5.0, 4.0,
+				new double[] {0.0, 1.5, 3.1, 4.7}, 0.9, new double[] {3.0, 2.9, 2.8, 2.3}, 0.8),
+			Fold.hung(new Vec3(4.0, -0.6, 4.9), new Vec3(4.1, 3.8, 4.9), 4, 5.6, 8.6, 3.7, 0.95, 0.5, 4.7, 0.5, new Vec3(0.0, 0.5, 0.35), 0.6, BARE),
+			Fold.hung(new Vec3(6.4, -4.4, -0.4), new Vec3(6.0, 0.4, 4.8), 4, 4.0, 11.4, 5.6, 1.45, 1.15, 4.9, 1.9, new Vec3(0.0, 0.6, 0.1), 0.72, BARE)}, 1.15, 3.0, 0.0
 		),
 		new Spec(
 			new Vec3(0.0, 3.2, 4.6), new Vec3(2.1, 3.2, 5.8), new Vec3(1.9, 8.4, 4.2),
@@ -109,8 +135,10 @@ final class ArsenalWings {
 			new double[] {-18.0, -44.0, -74.0},
 			new double[] {12.0, 15.0, 13.0},
 			12.0, 18.0, 4.0, 12.0,
-			new Fold(new Vec3(4.4, 4.2, 5.6), new Vec3(3.9, 6.4, 4.4), null, 4.5, 3.5,
-				new double[] {6.0, 7.5, 9.0}, 0.9, new double[] {2.2, 2.1, 2.1}, 0.72), 0.95, 2.3, -0.55
+			new Fold[] {Fold.wrapped(new Vec3(4.4, 4.2, 5.6), new Vec3(3.9, 6.4, 4.4), null, 4.5, 3.5,
+				new double[] {6.0, 7.5, 9.0}, 0.9, new double[] {2.2, 2.1, 2.1}, 0.72),
+			Fold.hung(new Vec3(4.4, 3.6, 5.0), new Vec3(4.1, 7.2, 4.5), 3, 8.6, 11.4, 3.5, 1.2, 0.5, 4.2, 0.6, new Vec3(0.0, 0.7, 0.4), 0.58, BARE),
+			Fold.hung(new Vec3(5.4, 3.6, 4.6), new Vec3(5.5, 7.4, 4.4), 3, 9.4, 14.8, 5.2, 1.85, 1.2, 4.3, 2.3, new Vec3(0.0, 0.7, 0.1), 0.62, BARE)}, 0.95, 2.3, -0.55
 		),
 		new Spec(
 			new Vec3(0.0, 5.0, 4.8), new Vec3(2.0, 5.0, 6.2), new Vec3(1.8, 10.6, 3.4),
@@ -119,8 +147,10 @@ final class ArsenalWings {
 			new double[] {-34.0, -60.0, -88.0},
 			new double[] {15.0, 17.0, 14.0},
 			-14.0, 22.0, -20.0, 16.0,
-			new Fold(new Vec3(4.0, 8.4, 4.8), new Vec3(3.4, 10.3, 3.8), null, 4.0, 3.0,
-				new double[] {10.2, 11.6, 13.0}, 1.4, new double[] {1.7, 2.3, 2.9}, 0.66), 0.80, 1.8, -1.10
+			new Fold[] {Fold.wrapped(new Vec3(4.0, 8.4, 4.8), new Vec3(3.4, 10.3, 3.8), null, 4.0, 3.0,
+				new double[] {10.2, 11.6, 13.0}, 1.4, new double[] {1.7, 2.3, 2.9}, 0.66),
+			Fold.hung(new Vec3(4.0, 7.6, 4.3), new Vec3(3.7, 10.6, 3.8), 3, 11.8, 14.4, 3.0, 1.05, 0.45, 3.6, 0.7, new Vec3(0.0, 0.8, 0.4), 0.52, BARE),
+			Fold.hung(new Vec3(4.6, 7.8, 4.2), new Vec3(4.6, 11.0, 3.9), 3, 12.8, 17.6, 4.3, 1.55, 1.25, 3.8, 2.7, new Vec3(0.0, 0.7, 0.1), 0.52, BARE)}, 0.80, 1.8, -1.10
 		)
 	};
 
@@ -132,6 +162,10 @@ final class ArsenalWings {
 	static final double GATE_RADIUS = 2.9;
 	/** Half the thickness of a folded bone plate. */
 	private static final double PLATE = 0.6;
+
+	/** Mockup switches. */
+	static Lay lay = Lay.ARMOUR;
+	static boolean push, rig;
 
 	private ArsenalWings() {}
 
@@ -149,11 +183,12 @@ final class ArsenalWings {
 	static void submitPair(PoseStack pose, SubmitNodeCollector collector, Identifier texture, Atlas atlas,
 			Spec spec, float open, float ageInTicks, float cast, boolean endSky, boolean low, int light) {
 		// The bones lead the way out and the skin follows. Coming home the skin is gone before they settle.
-		double ease = smooth(open / 0.9);
-		double reach = reach(open);
+		if (rig) { submitRig(pose, collector, texture, atlas, spec, open, ageInTicks, cast, endSky, low, light); return; }
+		double ease = push ? (open < SWALLOW ? 0.0 : 1.0) : smooth(open / 0.9);
+		double reach = push ? (open < SWALLOW ? 0.0 : 1.0) : reach(open);
 		double phase = low ? 0.0 : ageInTicks * 0.24 + spec.phaseOffset();
-		WingPose right = solve(spec, ease, reach, phase, cast, low, 1.0);
-		WingPose left = solve(spec, ease, reach, phase, cast, low, -1.0);
+		WingPose right = through(solve(spec, ease, reach, phase, cast, low, 1.0), open);
+		WingPose left = through(solve(spec, ease, reach, phase, cast, low, -1.0), open);
 		collector.submitCustomGeometry(pose, RenderTypes.entityCutout(texture), (stack, buf) -> {
 			drawBones(buf, stack, atlas, right, light);
 			drawBones(buf, stack, atlas, left, light);
@@ -173,9 +208,8 @@ final class ArsenalWings {
 	/** The gate between the shoulders that the skin pours out of and back into. It never closes, and swells as the skin passes. */
 	static void submitGate(PoseStack pose, SubmitNodeCollector collector, Identifier texture, Atlas atlas,
 			double radius, Vec3 at, float open, float ageInTicks, boolean endSky, boolean low, int light) {
-		double reach = reach(open);
-		double swell = radius * (1.0 + 0.35 * Math.sin(Math.PI * reach));
-		double turn = low ? 0.0 : ageInTicks * 0.025;
+		double swell = radius * (1.0 + (push ? 0.8 * Math.sin(Math.PI * smooth(open)) : 0.35 * Math.sin(Math.PI * reach(open))));
+		double turn = low ? 0.0 : ageInTicks * 0.04;
 		Vec3[] inner = ring(at, swell, turn);
 		Vec3[] outer = ring(at.add(0.0, 0.0, -0.15), swell * 1.12, turn);
 		collector.submitCustomGeometry(pose, RenderTypes.entityCutout(texture), (stack, buf) -> {
@@ -231,7 +265,7 @@ final class ArsenalWings {
 	}
 
 	private static WingPose solve(Spec spec, double ease, double reach, double phase, float cast, boolean low, double side) {
-		Fold fold = spec.fold();
+		Fold fold = spec.folds()[lay.ordinal()];
 		double beat = low ? 0.0 : Math.sin(phase) * ease;
 		double vel = low ? 0.0 : Math.cos(phase) * ease;
 		double upRecover = Math.max(0.0, vel);
@@ -272,9 +306,9 @@ final class ArsenalWings {
 			double y2 = y1 + 5.0 + (14.0 - i * 1.1) * (beat2 - beat1);
 			Vec3 tip = mid.add(dir(e2, y2).scale(len * 0.52));
 
-			knuckles[i] = mirror(rest(fold.back(i), lift).lerp(mid, ease), side);
-			bends[i] = mirror(rest(fold.front(i), lift).lerp(mid.lerp(tip, 0.5), ease), side);
-			tips[i] = mirror(rest(fold.tip(i), lift).lerp(tip, ease), side);
+			knuckles[i] = mirror(rest(fold.back()[i], lift).lerp(mid, ease), side);
+			bends[i] = mirror(rest(fold.front()[i], lift).lerp(mid.lerp(tip, 0.5), ease), side);
+			tips[i] = mirror(rest(fold.tip()[i], lift).lerp(tip, ease), side);
 		}
 		Vec3 mShoulder = mirror(shoulder, side);
 		Vec3 mHip = mirror(spec.hip(), side);
@@ -285,6 +319,78 @@ final class ArsenalWings {
 			skin(mShoulder, mMidBack, mHip, mElbow, mWrist, knuckles, bends, tips, spec.shoulder().z > 5.0 ? HIGH_GATE : GATE, reach),
 			spec.boneScale(), ease, fold);
 	}
+
+	/** How much of a push is the armour being drawn into the gate. The wing comes out of it after. */
+	private static final double SWALLOW = 0.34;
+
+	/** Pushing through the gate: every point of the wing runs into it, then the open wing comes out whole, narrow and straight back at first. */
+	private static WingPose through(WingPose w, double open) {
+		if (!push || open <= 0.0 || open >= 1.0) return w;
+		Vec3 gate = w.shoulder.z > 5.0 ? HIGH_GATE : GATE;
+		double s = open < SWALLOW ? 1.0 - smooth(open / SWALLOW) : smooth((open - SWALLOW) / (1.0 - SWALLOW));
+		boolean out = open >= SWALLOW;
+		java.util.function.UnaryOperator<Vec3> f = p -> {
+			Vec3 d = p.subtract(gate);
+			if (!out) return gate.add(d.scale(s));
+			double far = Math.hypot(d.x, d.y);
+			return gate.add(d.x * Math.pow(s, 2.2), d.y * Math.pow(s, 1.5), d.z * s + far * 0.55 * s * (1.0 - s) * 1.6);
+		};
+		Skin k = w.skin;
+		Skin skin = new Skin(f.apply(k.shoulder), f.apply(k.elbow), f.apply(k.wrist), f.apply(k.midBack), f.apply(k.hip), each(k.knuckles, f), each(k.tips, f),
+			each(k.scallops, f), f.apply(k.hipScallop), k.reach);
+		return new WingPose(f.apply(w.spine), f.apply(w.shoulder), f.apply(w.midBack), f.apply(w.hip), f.apply(w.elbow), f.apply(w.wrist),
+			each(w.knuckles, f), each(w.bends, f), each(w.tips, f), skin, w.boneScale * (0.25 + 0.75 * s), w.open,
+			new Fold(w.fold.elbow(), w.fold.wrist(), w.fold.back(), w.fold.front(), w.fold.tip(), w.fold.width() * (0.3 + 0.7 * s), out || s < 0.9 ? BARE : w.fold.ridge(), w.fold.depth()));
+	}
+
+	private static Vec3[] each(Vec3[] points, java.util.function.UnaryOperator<Vec3> f) {
+		Vec3[] moved = new Vec3[points.length];
+		for (int i = 0; i < points.length; i++) moved[i] = f.apply(points[i]);
+		return moved;
+	}
+
+	/** The wing with fingers that bend all along their length and a skin that bellies. */
+	private static void submitRig(PoseStack pose, SubmitNodeCollector collector, Identifier texture, Atlas atlas,
+			Spec spec, float open, float ageInTicks, float cast, boolean endSky, boolean low, int light) {
+		double[] o = {spec.openHumElev(), spec.openHumYaw(), spec.openForeElev(), spec.openForeYaw()};
+		WingRig.Shape shape = new WingRig.Shape(spec.spine(), spec.shoulder(), spec.hip(), spec.humerus(), spec.forearm(), spec.fingers(), spec.fanElev(), spec.fanYaw(),
+			o, new double[] {20.0, 70.0, -70.0, 74.0, -82.0, 78.0}, 0.3, RIG_DROOP, 0.1, 0.24, spec.boneScale() * 0.42, spec.phaseOffset());
+		double phase = low ? 0.0 : ageInTicks * 0.24;
+		WingRig.Pose[] pair = {WingRig.pose(shape, 1.0, open, phase, cast, low), WingRig.pose(shape, -1.0, open, phase, cast, low)};
+		int bays = spec.fingers().length - 1;
+		collector.submitCustomGeometry(pose, RenderTypes.entityCutout(texture), (stack, buf) -> {
+			for (WingRig.Pose w : pair) {
+				WingRig.bones(w, (from, to, a, b, kind) -> strut(buf, stack, atlas, from, to, a, b, kind.ordinal(), light));
+				Corner[] quad = new Corner[4];
+				int[] n = {0};
+				WingRig.skin(w, (at, bay, across, down, normal, shade) -> {
+					float u, v;
+					if (bay < bays) {
+						u = Mth.lerp(down, 0.62F, 0.96F - 0.16F * (bay + across));
+						v = 0.10F + 0.9F * down;
+					} else {
+						u = Mth.lerp(across, 0.04F, Mth.lerp(down, 0.62F, 0.96F - 0.16F * bays));
+						v = 0.06F + 0.94F * down;
+					}
+					quad[n[0]++] = new Corner(at, (0.5F + u * (atlas.memW() - 1.0F)) / atlas.w(), (0.5F + v * (atlas.memH() - 1.0F)) / atlas.h(), normal, (int) (255.0F * shade));
+					if (n[0] == 4) {
+						n[0] = 0;
+						for (int i = 0; i < 4; i++) vert(buf, stack, quad[i].at, quad[i].u, quad[i].v, quad[i].normal, quad[i].shade, light);
+						for (int i = 3; i >= 0; i--) vert(buf, stack, quad[i].at, quad[i].u, quad[i].v, quad[i].normal.reverse(), quad[i].shade, light);
+					}
+				});
+			}
+		});
+		if (endSky && !low) {
+			collector.submitCustomGeometry(pose, RenderTypes.endGateway(), (stack, buf) -> {
+				for (WingRig.Pose w : pair) WingRig.panes(w, PORTAL_OFFSET, 0.35, at -> posVert(buf, stack, at));
+			});
+		}
+	}
+
+	static double RIG_DROOP = 16.0;
+
+	private record Corner(Vec3 at, float u, float v, Vec3 normal, int shade) {}
 
 	private static Vec3 rest(Vec3 p, double lift) {
 		return lift <= 0.0 ? p : p.add(outward(p).scale(lift));
@@ -364,7 +470,7 @@ final class ArsenalWings {
 
 		// A short ridge down the middle of the back, shared by the pair and folded away in flight.
 		if (side > 0.0) {
-			for (double y : w.fold.rows()) {
+			for (double y : w.fold.ridge()) {
 				spur(buf, pose, atlas, new Vec3(0.0, y, w.hip.z), new Vec3(0.0, -0.55, 1.0),
 					(w.fold.depth() - w.hip.z + 2.2) * (1.0 - w.open), 0.7, light);
 			}
