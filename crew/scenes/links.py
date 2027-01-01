@@ -377,7 +377,10 @@ def stealth_ring(c):
                 c.op("kill @e[type=minecraft:husk,distance=..40]")
                 time.sleep(2.5)
                 c.op('summon minecraft:husk ~ ~ ~8 {PersistenceRequired:1b,Rotation:[180f,0f],attributes:[{id:"minecraft:movement_speed",base:0d}]}')
-                spotted.append(bool(c.until(lambda: peek("com.jaymoskingdoms.client.SensesClient", "state") == "3", 8, .3)))
+                sees = lambda: peek("com.jaymoskingdoms.client.SensesClient", "state") == "3"
+                if not c.until(sees, 4, .3):      # (low and still, eight blocks off: he may only wonder. Then he comes closer)
+                    c.op("execute as @e[type=minecraft:husk,distance=..40] at @s run tp @s ^ ^ ^5")
+                spotted.append(bool(c.until(sees, 6, .3)))
                 time.sleep(3)
         c.film("the player crouches low and a husk ahead spots him, three times. A thin ring round the crosshair gets a red arc at the top. With flashes reduced "
                "the arc should come up and stay evenly red. Broken: for its first two seconds the arc blinks bright and dim, about twice a second", 20, seen, every=60)
