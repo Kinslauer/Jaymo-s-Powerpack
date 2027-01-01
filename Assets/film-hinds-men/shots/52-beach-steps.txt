@@ -1,0 +1,9 @@
+cmd fill -1538 70 -2255 -1526 70 -2252 minecraft:dirt
+cmd fill -1538 71 -2253 -1526 71 -2251 minecraft:grass_block
+cmd fill -1538 71 -2251 -1526 71 -2250 minecraft:dirt
+cmd fill -1538 72 -2251 -1526 72 -2249 minecraft:grass_block
+cmd fill -1538 73 -2251 -1526 74 -2249 minecraft:air
+cmd fill -1533 71 -2253 -1531 71 -2252 minecraft:cobblestone
+cmd fill -1533 72 -2251 -1531 72 -2249 minecraft:cobblestone
+java HindShore -1532 72 -2232
+wait 10

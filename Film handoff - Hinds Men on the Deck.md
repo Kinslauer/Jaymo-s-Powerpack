@@ -117,7 +117,7 @@ cd sound && bash ../low.sh python3 lay-sound.py ../../../game/film/hinds-men-v3.
 ### Still looks wrong (trimming can't fix it)
 
 - L14: the keeper is small and mostly behind the post, so the tenth stroke hardly reads. Would need refilming.
-- L02: the men bunch up in the gateway instead of walking through. Would need refilming.
+- L02: the men bunch up in the gateway instead of walking through. Would need refilming; the walking test below shows how.
 - L02, L06, L09, L10a, L10b, L12: the harpooner's harpoon reads as grey and red lumps, about one and a half times his height. It's the game's own model (`jaymoskingdoms:item/harpoon`, held at scale 2.722 since PR 3604; `storm_harpoon` uses it too, and `jaymospowers` `item/armory/harpoon` has its own copy). Andy (2027-01-01): "a new model for that is coming soon too". Don't make one; once it's in the game, refilm the shots where he shows.
 - L01: he stands and turns, he doesn't walk.
 - L04: the two stand still for about 3 s after the parry.
@@ -129,6 +129,39 @@ cd sound && bash ../low.sh python3 lay-sound.py ../../../game/film/hinds-men-v3.
 - L12: something big, black, grey and red stands up out of one of the dead on the left. Not identified; perhaps the weapon he carried.
 
 Spot: `-1532 72 -2232` in `film1`. `shots/` and `orders/` here are the corrected ones, as filmed.
+
+### Walking test for L02 and L04 (2027-01-01, a test, not a take)
+
+Andy's idea works: put something the drowned hunt behind the camera, and they walk up to the lens and past it. Seen in the game, in `film1`, at night. Clip: `Modpack Cinema/Hinds Men - TEST drowned walk past the camera.mp4` on Andy's PC (beach, then gateway, 22 s, no sound). Raw takes on the Deck: `game/film/walk-i.mp4` and `walk-l.mp4`.
+
+With the film game up and the ready orders run (`placed/01-get-ready.txt`), on the Deck in `~/farwatch-film/rig/hind`:
+
+```
+bash hcls.sh
+bash send.sh steps 20 < shots/52-beach-steps.txt
+bash walk.sh NAME 2 -17 -27 0.23 -3 hold=1 post=1 cx=0 bx=-3,3 cy=1.8 ty=0 tz=-26 ticks=290
+bash walk.sh NAME 1 -9 -27 0.23 -3 hold=1 post=1 posty=0 cx=0 bx=-1,2 cy=0.9 ty=1.4 tx=0.3 ticks=300
+```
+
+The third line is the beach (L04, camera outside the gate), the fourth the gateway (L02). The numbers are bait z, camera z, start z, speed, depth. `walk.sh` films at half speed, so speed the take up twice, and prints when and where each man passed.
+
+| Question | Answer |
+|---|---|
+| Up out of the water? | Yes, all nine, but only with `HindHunt`. Left to themselves 1 of 9 reached the gate in 20 s: a swimming drowned with a target on land hangs where he is. `HindHunt` pushes each one up to the shore in his own lane, then the game's own walk takes over |
+| Both sides of the lens? | Yes. Beach: 4 left, 5 right. Gateway: both sides, eight past by the end of the take and the ninth just through the gate. It needs two baits and a hidden barrier post at the camera (`post=1`). With one bait most walk straight into the lens |
+| Bunched in the gateway? | No. They came through over 6.5 s, mostly one at a time, twice two together |
+| Bait at 10 or 20 blocks? | Both work. 10: gateway take, and a beach take with one bait. About 20: beach take (19) |
+| Pace? | About 1.5 to 2.9 blocks a second from the water to the lens, at speed 0.23 |
+| Night? | Needed. At noon, in the same set-up, 1 of 9 passed the camera in 13 s and the rest hung about at the water's edge |
+
+What goes wrong with the bait: an invulnerable one isn't hunted at all, and one shut in by barriers isn't walked to. So it is a still, silent villager in the open, and `HindHunt` heals it every tick. Don't give it resistance: its health read NaN at the end of both takes near 20 blocks that had it. With a bait at x -3 the left-hand men pass the beach camera but then stop outside the gate (cause not found), so use `bx=-1,2` if they must go on through.
+
+Before a real take:
+- Let the sky settle. Right after a daytime take the first 4 s or so of the night take still showed a blue sky. The beach take has a grey sky and the gateway take a starry one; why is not known.
+- `52-beach-steps.txt` turned the steep shore in front of the gate into steps (x -6 to 6, z -23 to -17). It changes how the beach looks in every shot that sees it. Look for it first: the game was closed without a forced save, so it may need laying again.
+- Their wet footprints stay on the path; `HindBlood clear` takes them away (it's in the orders).
+- The captain's and bosun's weapons here are the old ones, and the harpooner is bare-handed. Andy wants L04's drowned in various seafaring MCA outfits. Not tried.
+- I checked still pictures and positions, not the moving clip by eye.
 
 ### Faults, one at a time
 
