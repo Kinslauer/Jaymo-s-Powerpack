@@ -1,11 +1,22 @@
 {
+ "about": "see film_plan.py",
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
- "new": "add35ccab19767848e9351cd50041e187ae4be91",
+ "new": "b6e5497a6e1383b6b4adcb8198ff4ee6618128b9",
  "cases": [
-  "e_*",
-  "d_mob_shield",
-  "r_finisher",
-  "r_ledge"
+  "f_*"
  ],
- "cases_per_job": 11
+ "cases_per_job": 6,
+ "census": {
+  "ref": "b6e5497a6e1383b6b4adcb8198ff4ee6618128b9",
+  "geo": true,
+  "also": [
+   "player.xenoform.wyrm__none__none__state.sprinting",
+   "player.xenoform.wyrm__none__none__state.standing"
+  ],
+  "jobs": 3,
+  "sides": [
+   "old",
+   "new"
+  ]
+ }
 }

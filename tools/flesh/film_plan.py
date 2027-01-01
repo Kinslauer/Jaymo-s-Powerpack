@@ -2,6 +2,7 @@
 """Turns film-request.json into the jobs of flesh-film.yml: which versions to build, and which cases each job films.
 "old" is a commit; "new" a pushed branch, tag or commit, or null for old alone. "cases" are ids of cases.json (globs).
 "census" also plays cases of tools/flesh/census.json, only dumped: {"ref": where that file is, "ids": globs (default all),
+"geo": true for five of every GeckoLib body instead (its model at rest, idle, walking, a blow, limp; "also": ids beside them),
 "sample": this many of them, drawn from every kind of move with a fixed seed (default all), "jobs": for each side, "sides": default ["old"]}."""
 import collections
 import fnmatch
@@ -42,6 +43,8 @@ def census_cases():
         for row in rows.split():
             b, w, h, m = (parts[k][int(x)] for k, x in zip("bwhm", row.split(",")))
             found["__".join((b, w, h, m))] = (b, w, h, m)
+    if census.get("geo"):
+        return geo_cases(data, found)
     ids = sorted(i for i in found if any(fnmatch.fnmatch(i, g) for g in census.get("ids", ["*"])))
     if census.get("sample"):
         # a few of every kind of move, then whatever comes
@@ -54,11 +57,35 @@ def census_cases():
         few = [i for kind in sorted(kinds) for i in kinds[kind][:max(1, most // (2 * len(kinds)))]]
         ids = sorted((few + [i for i in ids if i not in set(few)])[:most])
     # (one body's cases together)
+    return rig_cases(data, found, ids)
+
+
+BLOW = ["attack", "melee", "bite", "slam", "swipe", "strike", "claw", "punch", "smash", "stomp", "slash", "swing", "cast", "shoot", "charge"]
+
+
+def geo_cases(data, found):
+    """A GeckoLib body's "rest" (no clip at all) comes first: measure.py takes that one for its pose at rest."""
+    clips = collections.defaultdict(list)
+    for b, w, h, m in found.values():
+        if m.startswith("geo.") and not b.startswith("player."):
+            clips[b].append(m)
+    some, ids = {}, []
+    for body in sorted(clips):
+        blow = next((m for word in BLOW for m in sorted(clips[body]) if word in m.split(".", 2)[-1] and "idle" not in m), None)
+        for move in ["rest", "state.idle", "state.walking", *([blow] if blow else []), "fall.limp"]:
+            some[f"{body}__none__none__{move}"] = (body, "none", "none", move)
+    ids = [*some, *(i for i in found if any(fnmatch.fnmatch(i, g) for g in census.get("also", [])))]
+    return rig_cases(data, {**found, **some}, ids)
+
+
+def rig_cases(data, found, ids):
+    def source(move):
+        return data["move_files"][data["moves"][move]["from"]] if move in data["moves"] else ""
     return [{"id": i, "census": True, "body": {"key": found[i][0], "id": data["bodies"][found[i][0]].get("id", "")}, "worn": found[i][1], "held": found[i][2],
              **worn(data["worn"].get(found[i][1], {})),
              # (Kitchen alone, or everything)
              "mods": "kitchen" if found[i][3].startswith("vanilla_plus.") else "all",
-             "move": {"key": found[i][3], "from": data["move_files"][data["moves"][found[i][3]]["from"]]}} for i in ids]
+             "move": {"key": found[i][3], "from": source(found[i][3])}} for i in ids]
 
 
 wanted = [c for c in cases if any(fnmatch.fnmatch(c["id"], w) for w in request["cases"])]
@@ -99,8 +126,14 @@ for ref in refs:
         plain = [c for c in counted if c["mods"] == "kitchen"]
         full = [c for c in counted if c["mods"] == "all"]
         # (Kitchen alone is a game of its own, and by far the fewer)
-        for n in range(min(jobs - bool(plain and jobs > 1), len(full))):
-            job(ref, "all", n, full[n::max(1, jobs - bool(plain and jobs > 1))], True)
+        hands = max(1, jobs - bool(plain and jobs > 1))
+        if census.get("geo"):
+            bodies = sorted({c["body"]["key"] for c in full})
+            for n in range(hands):
+                job(ref, "all", n, [c for c in full if c["body"]["key"] in bodies[n::hands]], True)
+        else:
+            for n in range(min(hands, len(full))):
+                job(ref, "all", n, full[n::hands], True)
         if plain:
             job(ref, "kitchen", 0, plain, True)
     each = request.get("cases_per_job", 4)

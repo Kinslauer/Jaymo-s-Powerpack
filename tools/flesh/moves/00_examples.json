@@ -1,0 +1,6 @@
+[
+{"class": "com.jaymospowers.client.power.zfighter.ZFighterDancePose", "ticks": 60, "steps": [
+  {"at": 0, "attach": "com.jaymospowers.power.zfighter.ZFighterFusion.DANCE", "value": {"as": "int", "value": 1}}]},
+{"class": "com.jaymospowers.client.wounds.HangingLimbPose", "ticks": 50, "keys": ["forward"], "note": "both arms and the right leg hanging, walking", "steps": [
+  {"at": 0, "attach": "com.jaymospowers.core.HangingLimbs.HANGING", "value": {"as": "int", "value": 7}}]}
+]

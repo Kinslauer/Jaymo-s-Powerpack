@@ -149,7 +149,7 @@ jobs:
           FLESH_COMMIT: ${{ matrix.sha }}
           FLESH_SET: ${{ matrix.mods }}
         run: |
-          export FLESH_MODS="$PWD/play" FLESH_CASES="$PWD/play-cases.json" FLESH_OUT="$PWD/out"
+          export FLESH_MODS="$PWD/play" FLESH_CASES="$PWD/play-cases.json" FLESH_OUT="$PWD/out" FLESH_MOVES="$PWD/tools/flesh/moves"
           for try in 1 2 3 4 5; do sh ./gradlew --version --no-daemon && break; sleep $((try * 20)); done
           sh ./gradlew -p tools/flesh/rig extraMods --no-daemon
           ls play

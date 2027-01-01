@@ -67,8 +67,18 @@ public final class FleshMoves {
 	/** {@code body} and {@code me} are asked for each time: a body that dies or respawns is another one. */
 	static Play of(final JsonObject move, final boolean isPlayer, final java.util.function.Supplier<LivingEntity> body, final java.util.function.Supplier<ServerPlayer> me) {
 		// (the same moves in Kitchen alone, which the census writes with its set-up before them)
-		final String key = move.get("key").getAsString().replaceFirst("^vanilla_plus\\.", ""), family = key.substring(0, key.indexOf('.')), rest = key.substring(key.indexOf('.') + 1);
+		final String key = move.get("key").getAsString().replaceFirst("^vanilla_plus\\.", ""), family = key.substring(0, Math.max(0, key.indexOf('.'))), rest = key.substring(key.indexOf('.') + 1);
 		final Play play = new Play();
+		if (key.equals("rest")) {
+			// its model as it was built, no clip on it: what a measurer takes for its pose at rest
+			play.ticks = 6;
+			play.client = t -> {
+				if (t == 0) {
+					unmoved(Minecraft.getInstance().level.getEntity(body.get().getId()));
+				}
+			};
+			return play;
+		}
 		switch (family) {
 			case "state" -> state(play, rest, isPlayer, body, me);
 			case "clip" -> {
@@ -139,7 +149,14 @@ public final class FleshMoves {
 			case "getup" -> getUp(play, rest, body);
 			case "act" -> act(play, move, rest, isPlayer, body, me);
 			case "school" -> throw new Cannot("a school's stroke, picked by its swordsman's own string");
-			case "pose" -> throw new Cannot("a pose class of its own, each begun its own way");
+			case "pose" -> {
+				final String in = move.get("from").getAsString().replaceAll("^.*/java/", "").replaceAll("\\.java$", "").replace('/', '.');
+				final JsonObject row = FleshTable.row("class", in);
+				if (row == null) {
+					throw new Cannot("a pose class of its own, and nobody has looked at how it begins: " + in);
+				}
+				FleshTable.play(play, row, rest, body, me);
+			}
 			default -> throw new Cannot("no driver for " + family);
 		}
 		return play;
@@ -168,6 +185,8 @@ public final class FleshMoves {
 		final java.util.function.Supplier<ServerPlayer> me) {
 		switch (name) {
 			case "standing" -> play.ticks = 20;
+			// (long enough to see its idle clip go round)
+			case "idle" -> play.ticks = 60;
 			case "walking", "sprinting" -> {
 				play.ticks = 40;
 				if (isPlayer) {
@@ -265,9 +284,21 @@ public final class FleshMoves {
 
 	// ---- clips
 
-	private static void geo(final Play play, final Entity entity, final String name) {
+	private static GeoAnimatable animatable(final Entity entity) {
 		final Object renderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(entity);
-		final GeoAnimatable animatable = entity instanceof GeoAnimatable own ? own : renderer instanceof GeoReplacedEntityRenderer<?, ?, ?> replaced ? replaced.getAnimatable() : null;
+		return entity instanceof GeoAnimatable own ? own : renderer instanceof GeoReplacedEntityRenderer<?, ?, ?> replaced ? replaced.getAnimatable() : null;
+	}
+
+	private static void unmoved(final Entity entity) {
+		final GeoAnimatable animatable = animatable(entity);
+		if (animatable == null) {
+			throw new Cannot("not drawn by GeckoLib");
+		}
+		((Map<?, ?>) Mods.get(animatable.getAnimatableInstanceCache().getManagerForId(entity.getId()), "animationControllers")).clear();
+	}
+
+	private static void geo(final Play play, final Entity entity, final String name) {
+		final GeoAnimatable animatable = animatable(entity);
 		if (animatable == null) {
 			throw new Cannot("not drawn by GeckoLib");
 		}
@@ -443,6 +474,11 @@ public final class FleshMoves {
 		final java.util.function.Supplier<ServerPlayer> me) {
 		final int dot = rest.lastIndexOf('.');
 		final String set = rest.substring(0, dot), name = rest.substring(dot + 1);
+		final JsonObject row = FleshTable.row("act", set);
+		if (row != null) {
+			FleshTable.play(play, row, name, body, me);
+			return;
+		}
 		switch (set) {
 			case "finishers.kind" -> {
 				final String in = POWERS + "core.finisher.Finishers";
@@ -574,7 +610,7 @@ public final class FleshMoves {
 	}
 
 	/** Someone to do it to, standing still before {@code me}. */
-	private static LivingEntity victim(final ServerPlayer me, final double ahead) {
+	static LivingEntity victim(final ServerPlayer me, final double ahead) {
 		final Mob foe = EntityTypes.VINDICATOR.create(me.level(), EntitySpawnReason.COMMAND);
 		foe.snapTo(me.getX(), me.getY(), me.getZ() + ahead, 180.0F, 0.0F);
 		foe.setNoAi(true);

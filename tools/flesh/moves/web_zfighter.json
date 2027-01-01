@@ -1,0 +1,3036 @@
+[
+ {
+  "class": "com.jaymospowers.client.power.web.WebClimbPose",
+  "ticks": 84,
+  "note": "player only; climbing bounds (gather, heave, slam), then the big suit's heavier one from tick 56; the wall itself isn't there",
+  "steps": [
+   {
+    "from": 0,
+    "to": 55,
+    "state": "com.jaymospowers.client.power.web.WebClimbPose.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.web.WebClimbPose$Climb",
+     "with": [
+      "=clamp(t/6)",
+      "=clamp(((t-14*floor(t/14))-4)/2)*clamp((11-(t-14*floor(t/14)))/2)",
+      "=clamp(1-((t-14*floor(t/14))-11)/4)*min(1,max(0,(t-14*floor(t/14))-10))",
+      "=t",
+      false
+     ]
+    }
+   },
+   {
+    "from": 56,
+    "to": 83,
+    "state": "com.jaymospowers.client.power.web.WebClimbPose.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.web.WebClimbPose$Climb",
+     "with": [
+      "=clamp(t/6)",
+      "=clamp(((t-14*floor(t/14))-4)/2)*clamp((11-(t-14*floor(t/14)))/2)",
+      "=clamp(1-((t-14*floor(t/14))-11)/4)*min(1,max(0,(t-14*floor(t/14))-10))",
+      "=t",
+      true
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.web.WebHangPose",
+  "ticks": 100,
+  "note": "player only; legs dangling with the swing dying down, then from tick 50 limp whole body (Octo arms) with knees and elbows giving",
+  "steps": [
+   {
+    "from": 0,
+    "to": 49,
+    "state": "com.jaymospowers.client.power.web.WebHangPose.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.web.WebHangPose$Hang",
+     "with": [
+      "=t",
+      "=clamp(t/4)",
+      "=max(0,1-t/40)",
+      false
+     ]
+    }
+   },
+   {
+    "from": 50,
+    "to": 99,
+    "state": "com.jaymospowers.client.power.web.WebHangPose.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.web.WebHangPose$Hang",
+     "with": [
+      "=t",
+      1,
+      "=max(0,1-(t-50)/40)",
+      true
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.zfighter.ZFighterGuardPose",
+  "ticks": 64,
+  "note": "player only; middle guard, high from 20, low from 36, then lowered",
+  "steps": [
+   {
+    "from": 0,
+    "to": 51,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterGuard.GUARD",
+    "value": true
+   },
+   {
+    "from": 20,
+    "to": 35,
+    "state": "com.jaymospowers.client.power.zfighter.ZFighterGuardPose.LINE",
+    "value": {
+     "as": "int",
+     "value": 1
+    }
+   },
+   {
+    "from": 36,
+    "to": 51,
+    "state": "com.jaymospowers.client.power.zfighter.ZFighterGuardPose.LINE",
+    "value": {
+     "as": "int",
+     "value": -1
+    }
+   },
+   {
+    "at": 52,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterGuard.GUARD",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.zfighter.solmere.ScoutPose",
+  "ticks": 70,
+  "note": "leaning into flight, level, a climb, and back upright; the body doesn't actually travel",
+  "steps": [
+   {
+    "from": 0,
+    "to": 34,
+    "state": "com.jaymospowers.client.power.zfighter.solmere.ScoutPose.KEY",
+    "value": {
+     "floats": [
+      "=ease(t/20)",
+      0
+     ]
+    }
+   },
+   {
+    "from": 35,
+    "to": 54,
+    "state": "com.jaymospowers.client.power.zfighter.solmere.ScoutPose.KEY",
+    "value": {
+     "floats": [
+      1,
+      "=-40*sin((t-35)*pi/20)"
+     ]
+    }
+   },
+   {
+    "from": 55,
+    "to": 69,
+    "state": "com.jaymospowers.client.power.zfighter.solmere.ScoutPose.KEY",
+    "value": {
+     "floats": [
+      "=ease((69-t)/14)",
+      0
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.web.WebAttackPoses",
+  "ticks": 120,
+  "note": "zip kick, swing-up kick (22), drop kick (44), web storm (68), fist uppercut (100), fist kick (110)",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.power.web.WebPower.POSE",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebPose",
+     "with": [
+      39,
+      "=now+0",
+      1
+     ]
+    }
+   },
+   {
+    "at": 22,
+    "attach": "com.jaymospowers.power.web.WebPower.POSE",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebPose",
+     "with": [
+      40,
+      "=now+22",
+      1
+     ]
+    }
+   },
+   {
+    "at": 44,
+    "attach": "com.jaymospowers.power.web.WebPower.POSE",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebPose",
+     "with": [
+      45,
+      "=now+44",
+      1
+     ]
+    }
+   },
+   {
+    "at": 68,
+    "attach": "com.jaymospowers.power.web.WebPower.POSE",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebPose",
+     "with": [
+      48,
+      "=now+68",
+      1
+     ]
+    }
+   },
+   {
+    "at": 100,
+    "attach": "com.jaymospowers.power.web.WebPower.POSE",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebPose",
+     "with": [
+      51,
+      "=now+100",
+      1
+     ]
+    }
+   },
+   {
+    "at": 110,
+    "attach": "com.jaymospowers.power.web.WebPower.POSE",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebPose",
+     "with": [
+      50,
+      "=now+110",
+      1
+     ]
+    }
+   },
+   {
+    "at": 119,
+    "attach": "com.jaymospowers.power.web.WebPower.POSE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.web.WebBodyPose",
+  "ticks": 120,
+  "note": "spin, backflip (14), roll (28), front flip (42), cartwheel (56), hero landing (72), perch (102); unsure: hero landing is hidden if CoreMotion plays its own landing clip",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.power.web.WebPower.POSE",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebPose",
+     "with": [
+      0,
+      "=now+0",
+      1
+     ]
+    }
+   },
+   {
+    "at": 14,
+    "attach": "com.jaymospowers.power.web.WebPower.POSE",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebPose",
+     "with": [
+      1,
+      "=now+14",
+      1
+     ]
+    }
+   },
+   {
+    "at": 28,
+    "attach": "com.jaymospowers.power.web.WebPower.POSE",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebPose",
+     "with": [
+      2,
+      "=now+28",
+      1
+     ]
+    }
+   },
+   {
+    "at": 42,
+    "attach": "com.jaymospowers.power.web.WebPower.POSE",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebPose",
+     "with": [
+      5,
+      "=now+42",
+      1
+     ]
+    }
+   },
+   {
+    "at": 56,
+    "attach": "com.jaymospowers.power.web.WebPower.POSE",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebPose",
+     "with": [
+      7,
+      "=now+56",
+      1
+     ]
+    }
+   },
+   {
+    "at": 72,
+    "attach": "com.jaymospowers.power.web.WebPower.POSE",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebPose",
+     "with": [
+      10,
+      "=now+72",
+      1
+     ]
+    }
+   },
+   {
+    "at": 101,
+    "attach": "com.jaymospowers.power.web.WebPower.POSE",
+    "value": null
+   },
+   {
+    "from": 102,
+    "to": 117,
+    "attach": "com.jaymospowers.power.web.WebPower.PERCH",
+    "value": true
+   },
+   {
+    "at": 118,
+    "attach": "com.jaymospowers.power.web.WebPower.PERCH",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.web.WebCounterPose",
+  "ticks": 108,
+  "foe": 1.5,
+  "note": "heel kick, flip kick (12), pinned haymaker (28), impale (46), constrict (68)",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.power.web.WebCounter.ACTIVE",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebCounter$Active",
+     "with": [
+      0,
+      {
+       "is": "foe_id"
+      },
+      "=now+0"
+     ]
+    }
+   },
+   {
+    "at": 12,
+    "attach": "com.jaymospowers.power.web.WebCounter.ACTIVE",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebCounter$Active",
+     "with": [
+      4,
+      {
+       "is": "foe_id"
+      },
+      "=now+12"
+     ]
+    }
+   },
+   {
+    "at": 28,
+    "attach": "com.jaymospowers.power.web.WebCounter.ACTIVE",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebCounter$Active",
+     "with": [
+      8,
+      {
+       "is": "foe_id"
+      },
+      "=now+28"
+     ]
+    }
+   },
+   {
+    "at": 46,
+    "attach": "com.jaymospowers.power.web.WebCounter.ACTIVE",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebCounter$Active",
+     "with": [
+      9,
+      {
+       "is": "foe_id"
+      },
+      "=now+46"
+     ]
+    }
+   },
+   {
+    "at": 68,
+    "attach": "com.jaymospowers.power.web.WebCounter.ACTIVE",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebCounter$Active",
+     "with": [
+      12,
+      {
+       "is": "foe_id"
+      },
+      "=now+68"
+     ]
+    }
+   },
+   {
+    "at": 104,
+    "attach": "com.jaymospowers.power.web.WebCounter.ACTIVE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.web.WebSuitPoses",
+  "ticks": 120,
+  "note": "suit up, grind rush (28), grind lift (42), lunge (68), tempest (84), stamping a fire out (108); stilts not shown",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.power.web.WebPower.POSE",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebPose",
+     "with": [
+      74,
+      "=now+0",
+      1
+     ]
+    }
+   },
+   {
+    "at": 28,
+    "attach": "com.jaymospowers.power.web.WebPower.POSE",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebPose",
+     "with": [
+      75,
+      "=now+28",
+      1
+     ]
+    }
+   },
+   {
+    "at": 42,
+    "attach": "com.jaymospowers.power.web.WebPower.POSE",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebPose",
+     "with": [
+      76,
+      "=now+42",
+      1
+     ]
+    }
+   },
+   {
+    "at": 68,
+    "attach": "com.jaymospowers.power.web.WebPower.POSE",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebPose",
+     "with": [
+      77,
+      "=now+68",
+      1
+     ]
+    }
+   },
+   {
+    "at": 84,
+    "attach": "com.jaymospowers.power.web.WebPower.POSE",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebPose",
+     "with": [
+      78,
+      "=now+84",
+      1
+     ]
+    }
+   },
+   {
+    "at": 108,
+    "attach": "com.jaymospowers.power.web.WebPower.POSE",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebPose",
+     "with": [
+      79,
+      "=now+108",
+      1
+     ]
+    }
+   },
+   {
+    "at": 119,
+    "attach": "com.jaymospowers.power.web.WebPower.POSE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.web.WebSwingPoses",
+  "ticks": 96,
+  "note": "player only; four swing looks of 24 ticks, each reach, pull, swing through, let go, one hand on the web",
+  "steps": [
+   {
+    "from": 0,
+    "to": 5,
+    "state": "com.jaymospowers.client.power.web.WebArms.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.web.WebArms$Pose",
+     "with": [
+      1,
+      {
+       "floats": [
+        -2.6,
+        0.2
+       ]
+      },
+      null,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      "=0.5*sin(t*pi/12)",
+      0,
+      0,
+      0,
+      0,
+      true,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      {
+       "make": "com.jaymospowers.client.power.web.WebSwingPoses$Frame",
+       "with": [
+        "=ease((t-0+2)/5)",
+        0,
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "from": 6,
+    "to": 11,
+    "state": "com.jaymospowers.client.power.web.WebArms.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.web.WebArms$Pose",
+     "with": [
+      1,
+      {
+       "floats": [
+        -2.6,
+        0.2
+       ]
+      },
+      null,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      "=0.5*sin(t*pi/12)",
+      0,
+      0,
+      0,
+      0,
+      true,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      {
+       "make": "com.jaymospowers.client.power.web.WebSwingPoses$Frame",
+       "with": [
+        0,
+        "=ease((t-6+2)/5)",
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "from": 12,
+    "to": 17,
+    "state": "com.jaymospowers.client.power.web.WebArms.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.web.WebArms$Pose",
+     "with": [
+      1,
+      {
+       "floats": [
+        -2.6,
+        0.2
+       ]
+      },
+      null,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      "=0.5*sin(t*pi/12)",
+      0,
+      0,
+      0,
+      0,
+      true,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      {
+       "make": "com.jaymospowers.client.power.web.WebSwingPoses$Frame",
+       "with": [
+        0,
+        0,
+        "=ease((t-12+2)/5)",
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "from": 18,
+    "to": 23,
+    "state": "com.jaymospowers.client.power.web.WebArms.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.web.WebArms$Pose",
+     "with": [
+      1,
+      {
+       "floats": [
+        -2.6,
+        0.2
+       ]
+      },
+      null,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      "=0.5*sin(t*pi/12)",
+      0,
+      0,
+      0,
+      0,
+      true,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      {
+       "make": "com.jaymospowers.client.power.web.WebSwingPoses$Frame",
+       "with": [
+        0,
+        0,
+        0,
+        "=ease((t-18+2)/5)",
+        0
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "from": 24,
+    "to": 29,
+    "state": "com.jaymospowers.client.power.web.WebArms.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.web.WebArms$Pose",
+     "with": [
+      1,
+      {
+       "floats": [
+        -2.6,
+        0.2
+       ]
+      },
+      null,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      "=0.5*sin(t*pi/12)",
+      0,
+      0,
+      0,
+      0,
+      true,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      {
+       "make": "com.jaymospowers.client.power.web.WebSwingPoses$Frame",
+       "with": [
+        "=ease((t-24+2)/5)",
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "from": 30,
+    "to": 35,
+    "state": "com.jaymospowers.client.power.web.WebArms.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.web.WebArms$Pose",
+     "with": [
+      1,
+      {
+       "floats": [
+        -2.6,
+        0.2
+       ]
+      },
+      null,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      "=0.5*sin(t*pi/12)",
+      0,
+      0,
+      0,
+      0,
+      true,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      {
+       "make": "com.jaymospowers.client.power.web.WebSwingPoses$Frame",
+       "with": [
+        0,
+        "=ease((t-30+2)/5)",
+        0,
+        0,
+        1
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "from": 36,
+    "to": 41,
+    "state": "com.jaymospowers.client.power.web.WebArms.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.web.WebArms$Pose",
+     "with": [
+      1,
+      {
+       "floats": [
+        -2.6,
+        0.2
+       ]
+      },
+      null,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      "=0.5*sin(t*pi/12)",
+      0,
+      0,
+      0,
+      0,
+      true,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      {
+       "make": "com.jaymospowers.client.power.web.WebSwingPoses$Frame",
+       "with": [
+        0,
+        0,
+        "=ease((t-36+2)/5)",
+        0,
+        1
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "from": 42,
+    "to": 47,
+    "state": "com.jaymospowers.client.power.web.WebArms.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.web.WebArms$Pose",
+     "with": [
+      1,
+      {
+       "floats": [
+        -2.6,
+        0.2
+       ]
+      },
+      null,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      "=0.5*sin(t*pi/12)",
+      0,
+      0,
+      0,
+      0,
+      true,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      {
+       "make": "com.jaymospowers.client.power.web.WebSwingPoses$Frame",
+       "with": [
+        0,
+        0,
+        0,
+        "=ease((t-42+2)/5)",
+        1
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "from": 48,
+    "to": 53,
+    "state": "com.jaymospowers.client.power.web.WebArms.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.web.WebArms$Pose",
+     "with": [
+      1,
+      {
+       "floats": [
+        -2.6,
+        0.2
+       ]
+      },
+      null,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      "=0.5*sin(t*pi/12)",
+      0,
+      0,
+      0,
+      0,
+      true,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      {
+       "make": "com.jaymospowers.client.power.web.WebSwingPoses$Frame",
+       "with": [
+        "=ease((t-48+2)/5)",
+        0,
+        0,
+        0,
+        2
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "from": 54,
+    "to": 59,
+    "state": "com.jaymospowers.client.power.web.WebArms.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.web.WebArms$Pose",
+     "with": [
+      1,
+      {
+       "floats": [
+        -2.6,
+        0.2
+       ]
+      },
+      null,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      "=0.5*sin(t*pi/12)",
+      0,
+      0,
+      0,
+      0,
+      true,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      {
+       "make": "com.jaymospowers.client.power.web.WebSwingPoses$Frame",
+       "with": [
+        0,
+        "=ease((t-54+2)/5)",
+        0,
+        0,
+        2
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "from": 60,
+    "to": 65,
+    "state": "com.jaymospowers.client.power.web.WebArms.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.web.WebArms$Pose",
+     "with": [
+      1,
+      {
+       "floats": [
+        -2.6,
+        0.2
+       ]
+      },
+      null,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      "=0.5*sin(t*pi/12)",
+      0,
+      0,
+      0,
+      0,
+      true,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      {
+       "make": "com.jaymospowers.client.power.web.WebSwingPoses$Frame",
+       "with": [
+        0,
+        0,
+        "=ease((t-60+2)/5)",
+        0,
+        2
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "from": 66,
+    "to": 71,
+    "state": "com.jaymospowers.client.power.web.WebArms.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.web.WebArms$Pose",
+     "with": [
+      1,
+      {
+       "floats": [
+        -2.6,
+        0.2
+       ]
+      },
+      null,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      "=0.5*sin(t*pi/12)",
+      0,
+      0,
+      0,
+      0,
+      true,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      {
+       "make": "com.jaymospowers.client.power.web.WebSwingPoses$Frame",
+       "with": [
+        0,
+        0,
+        0,
+        "=ease((t-66+2)/5)",
+        2
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "from": 72,
+    "to": 77,
+    "state": "com.jaymospowers.client.power.web.WebArms.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.web.WebArms$Pose",
+     "with": [
+      1,
+      {
+       "floats": [
+        -2.6,
+        0.2
+       ]
+      },
+      null,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      "=0.5*sin(t*pi/12)",
+      0,
+      0,
+      0,
+      0,
+      true,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      {
+       "make": "com.jaymospowers.client.power.web.WebSwingPoses$Frame",
+       "with": [
+        "=ease((t-72+2)/5)",
+        0,
+        0,
+        0,
+        3
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "from": 78,
+    "to": 83,
+    "state": "com.jaymospowers.client.power.web.WebArms.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.web.WebArms$Pose",
+     "with": [
+      1,
+      {
+       "floats": [
+        -2.6,
+        0.2
+       ]
+      },
+      null,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      "=0.5*sin(t*pi/12)",
+      0,
+      0,
+      0,
+      0,
+      true,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      {
+       "make": "com.jaymospowers.client.power.web.WebSwingPoses$Frame",
+       "with": [
+        0,
+        "=ease((t-78+2)/5)",
+        0,
+        0,
+        3
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "from": 84,
+    "to": 89,
+    "state": "com.jaymospowers.client.power.web.WebArms.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.web.WebArms$Pose",
+     "with": [
+      1,
+      {
+       "floats": [
+        -2.6,
+        0.2
+       ]
+      },
+      null,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      "=0.5*sin(t*pi/12)",
+      0,
+      0,
+      0,
+      0,
+      true,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      {
+       "make": "com.jaymospowers.client.power.web.WebSwingPoses$Frame",
+       "with": [
+        0,
+        0,
+        "=ease((t-84+2)/5)",
+        0,
+        3
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "from": 90,
+    "to": 95,
+    "state": "com.jaymospowers.client.power.web.WebArms.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.web.WebArms$Pose",
+     "with": [
+      1,
+      {
+       "floats": [
+        -2.6,
+        0.2
+       ]
+      },
+      null,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      "=0.5*sin(t*pi/12)",
+      0,
+      0,
+      0,
+      0,
+      true,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      {
+       "make": "com.jaymospowers.client.power.web.WebSwingPoses$Frame",
+       "with": [
+        0,
+        0,
+        0,
+        "=ease((t-90+2)/5)",
+        3
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.web.WebArms",
+  "ticks": 100,
+  "note": "player only; wings gliding, airbrake (30), dive (50), then hanging from two webs and heaving (70)",
+  "steps": [
+   {
+    "from": 0,
+    "to": 29,
+    "state": "com.jaymospowers.client.power.web.WebArms.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.web.WebArms$Pose",
+     "with": [
+      1,
+      null,
+      null,
+      0,
+      0,
+      "=ease(t/6)",
+      "=ease(t/20)",
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      true,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      {
+       "make": "com.jaymospowers.client.power.web.WebSwingPoses$Frame",
+       "with": [
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "from": 30,
+    "to": 49,
+    "state": "com.jaymospowers.client.power.web.WebArms.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.web.WebArms$Pose",
+     "with": [
+      1,
+      null,
+      null,
+      0,
+      0,
+      1,
+      1,
+      "=ease((t-30)/5)",
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      true,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      {
+       "make": "com.jaymospowers.client.power.web.WebSwingPoses$Frame",
+       "with": [
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "from": 50,
+    "to": 69,
+    "state": "com.jaymospowers.client.power.web.WebArms.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.web.WebArms$Pose",
+     "with": [
+      1,
+      null,
+      null,
+      0,
+      0,
+      1,
+      1,
+      1,
+      "=ease((t-50)/8)",
+      0,
+      0,
+      0,
+      0,
+      0,
+      true,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      {
+       "make": "com.jaymospowers.client.power.web.WebSwingPoses$Frame",
+       "with": [
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "from": 70,
+    "to": 99,
+    "state": "com.jaymospowers.client.power.web.WebArms.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.web.WebArms$Pose",
+     "with": [
+      1,
+      {
+       "floats": [
+        -2.6,
+        0.25
+       ]
+      },
+      {
+       "floats": [
+        -2.6,
+        -0.25
+       ]
+      },
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      "=0.5*sin(t*pi/12)",
+      0,
+      0,
+      0,
+      0,
+      true,
+      1,
+      0,
+      "=0.5+0.5*sin(t*pi/10)",
+      "=max(0,sin((t-80)*pi/10))",
+      0,
+      0,
+      0,
+      {
+       "make": "com.jaymospowers.client.power.web.WebSwingPoses$Frame",
+       "with": [
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.web.WebWallRunPose",
+  "ticks": 60,
+  "keys": [
+   "forward",
+   "sprint"
+  ],
+  "note": "the player runs forward for the stride; a mob doesn't move so its legs hold one stride; no wall is there",
+  "steps": [
+   {
+    "from": 0,
+    "to": 48,
+    "attach": "com.jaymospowers.power.web.WebWallRun.WALL",
+    "value": {
+     "as": "int",
+     "value": 5
+    }
+   },
+   {
+    "at": 49,
+    "attach": "com.jaymospowers.power.web.WebWallRun.WALL",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.web.WebParkourPose",
+  "ticks": 120,
+  "note": "player only; kong vault, monkey flip (14), baseball slide (28), dive slide (50), wall cling (72), wall jump (100); unsure: a vault is hidden if CoreMotion plays its own clip",
+  "steps": [
+   {
+    "from": 0,
+    "to": 11,
+    "attach": "com.jaymospowers.power.web.WebParkour.MOVE",
+    "value": {
+     "as": "int",
+     "value": 8
+    }
+   },
+   {
+    "at": 12,
+    "attach": "com.jaymospowers.power.web.WebParkour.MOVE",
+    "value": null
+   },
+   {
+    "from": 14,
+    "to": 25,
+    "attach": "com.jaymospowers.power.web.WebParkour.MOVE",
+    "value": {
+     "as": "int",
+     "value": 136
+    }
+   },
+   {
+    "at": 26,
+    "attach": "com.jaymospowers.power.web.WebParkour.MOVE",
+    "value": null
+   },
+   {
+    "from": 28,
+    "to": 46,
+    "attach": "com.jaymospowers.power.web.WebParkour.MOVE",
+    "value": {
+     "as": "int",
+     "value": 32
+    }
+   },
+   {
+    "at": 47,
+    "attach": "com.jaymospowers.power.web.WebParkour.MOVE",
+    "value": null
+   },
+   {
+    "from": 50,
+    "to": 68,
+    "attach": "com.jaymospowers.power.web.WebParkour.MOVE",
+    "value": {
+     "as": "int",
+     "value": 224
+    }
+   },
+   {
+    "at": 69,
+    "attach": "com.jaymospowers.power.web.WebParkour.MOVE",
+    "value": null
+   },
+   {
+    "from": 72,
+    "to": 98,
+    "attach": "com.jaymospowers.power.web.WebParkour.MOVE",
+    "value": {
+     "as": "int",
+     "value": 19
+    }
+   },
+   {
+    "from": 100,
+    "to": 110,
+    "attach": "com.jaymospowers.power.web.WebParkour.MOVE",
+    "value": {
+     "as": "int",
+     "value": 24
+    }
+   },
+   {
+    "at": 112,
+    "attach": "com.jaymospowers.power.web.WebParkour.MOVE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.web.WebPuddlePose",
+  "ticks": 90,
+  "note": "player only; not a limb pose: the body is hidden and a goo puddle spreads, lies, and pours back (80 ticks)",
+  "steps": [
+   {
+    "from": 0,
+    "to": 80,
+    "attach": "com.jaymospowers.power.web.WebPuddle.PUDDLE",
+    "value": {
+     "as": "long",
+     "value": "=now"
+    }
+   },
+   {
+    "at": 81,
+    "attach": "com.jaymospowers.power.web.WebPuddle.PUDDLE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.web.WebExecutionPose",
+  "ticks": 120,
+  "foe": 1.3,
+  "note": "player only; knee drop twist, heel stomp (44), ground pound (76)",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.power.web.WebExecutions.EXECUTING",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebExecutions$Execution",
+     "with": [
+      0,
+      "=now+0",
+      {
+       "is": "foe_id"
+      },
+      1
+     ]
+    }
+   },
+   {
+    "at": 44,
+    "attach": "com.jaymospowers.power.web.WebExecutions.EXECUTING",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebExecutions$Execution",
+     "with": [
+      1,
+      "=now+44",
+      {
+       "is": "foe_id"
+      },
+      1
+     ]
+    }
+   },
+   {
+    "at": 76,
+    "attach": "com.jaymospowers.power.web.WebExecutions.EXECUTING",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebExecutions$Execution",
+     "with": [
+      8,
+      "=now+76",
+      {
+       "is": "foe_id"
+      },
+      1
+     ]
+    }
+   },
+   {
+    "at": 116,
+    "attach": "com.jaymospowers.power.web.WebExecutions.EXECUTING",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.web.WebHeldGrabPose",
+  "ticks": 110,
+  "foe": 1.3,
+  "note": "player only; holding in the hand, bite (18), stab (36), slam (54), hold, carried on the shoulders (90); unsure: the server drops it if the player still has web powers",
+  "steps": [
+   {
+    "from": 0,
+    "to": 17,
+    "attach": "com.jaymospowers.power.web.WebHeldGrab.HELD",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebHeldGrab$Held",
+     "with": [
+      {
+       "is": "foe_id"
+      },
+      "=now",
+      -1,
+      "=now+0",
+      0
+     ]
+    }
+   },
+   {
+    "from": 18,
+    "to": 35,
+    "attach": "com.jaymospowers.power.web.WebHeldGrab.HELD",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebHeldGrab$Held",
+     "with": [
+      {
+       "is": "foe_id"
+      },
+      "=now",
+      0,
+      "=now+18",
+      0
+     ]
+    }
+   },
+   {
+    "from": 36,
+    "to": 53,
+    "attach": "com.jaymospowers.power.web.WebHeldGrab.HELD",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebHeldGrab$Held",
+     "with": [
+      {
+       "is": "foe_id"
+      },
+      "=now",
+      1,
+      "=now+36",
+      0
+     ]
+    }
+   },
+   {
+    "from": 54,
+    "to": 71,
+    "attach": "com.jaymospowers.power.web.WebHeldGrab.HELD",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebHeldGrab$Held",
+     "with": [
+      {
+       "is": "foe_id"
+      },
+      "=now",
+      3,
+      "=now+54",
+      0
+     ]
+    }
+   },
+   {
+    "from": 72,
+    "to": 89,
+    "attach": "com.jaymospowers.power.web.WebHeldGrab.HELD",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebHeldGrab$Held",
+     "with": [
+      {
+       "is": "foe_id"
+      },
+      "=now",
+      -1,
+      "=now+72",
+      0
+     ]
+    }
+   },
+   {
+    "from": 90,
+    "to": 104,
+    "attach": "com.jaymospowers.power.web.WebHeldGrab.HELD",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebHeldGrab$Held",
+     "with": [
+      {
+       "is": "foe_id"
+      },
+      "=now",
+      -1,
+      "=now+90",
+      1
+     ]
+    }
+   },
+   {
+    "at": 105,
+    "attach": "com.jaymospowers.power.web.WebHeldGrab.HELD",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.web.WebBrutePose",
+  "ticks": 120,
+  "note": "player only; clap (20), stomp (60), hook lunge (84), landing (104) (the symbiote state is set on the body and removed at the end; the suit grows on over the first 72 ticks)",
+  "steps": [
+   {
+    "from": 0,
+    "to": 117,
+    "attach": "com.jaymospowers.power.web.WebSymbiote.STATE",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebSymbioteState",
+     "with": [
+      true,
+      100,
+      0,
+      0,
+      8,
+      0,
+      100,
+      0
+     ]
+    }
+   },
+   {
+    "at": 20,
+    "attach": "com.jaymospowers.power.web.WebPower.POSE",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebPose",
+     "with": [
+      57,
+      "=now+20",
+      1
+     ]
+    }
+   },
+   {
+    "at": 60,
+    "attach": "com.jaymospowers.power.web.WebPower.POSE",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebPose",
+     "with": [
+      61,
+      "=now+60",
+      1
+     ]
+    }
+   },
+   {
+    "at": 84,
+    "attach": "com.jaymospowers.power.web.WebPower.POSE",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebPose",
+     "with": [
+      67,
+      "=now+84",
+      1
+     ]
+    }
+   },
+   {
+    "at": 104,
+    "attach": "com.jaymospowers.power.web.WebPower.POSE",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebPose",
+     "with": [
+      65,
+      "=now+104",
+      1
+     ]
+    }
+   },
+   {
+    "at": 117,
+    "attach": "com.jaymospowers.power.web.WebPower.POSE",
+    "value": null
+   },
+   {
+    "at": 118,
+    "attach": "com.jaymospowers.power.web.WebSymbiote.STATE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.web.WebFeral",
+  "ticks": 120,
+  "keys": [
+   "forward",
+   "sprint"
+  ],
+  "note": "player only; the hunched beast galloping (the symbiote state is set on the body and removed at the end; the suit grows on over the first 72 ticks)",
+  "steps": [
+   {
+    "from": 0,
+    "to": 117,
+    "attach": "com.jaymospowers.power.web.WebSymbiote.STATE",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebSymbioteState",
+     "with": [
+      true,
+      100,
+      0,
+      0,
+      40,
+      0,
+      100,
+      0
+     ]
+    }
+   },
+   {
+    "at": 118,
+    "attach": "com.jaymospowers.power.web.WebSymbiote.STATE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.web.WebHulk",
+  "ticks": 120,
+  "keys": [
+   "forward"
+  ],
+  "note": "player only; the big body walking upright (the symbiote state is set on the body and removed at the end; the suit grows on over the first 72 ticks)",
+  "steps": [
+   {
+    "from": 0,
+    "to": 117,
+    "attach": "com.jaymospowers.power.web.WebSymbiote.STATE",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebSymbioteState",
+     "with": [
+      true,
+      100,
+      0,
+      0,
+      8,
+      0,
+      100,
+      0
+     ]
+    }
+   },
+   {
+    "at": 118,
+    "attach": "com.jaymospowers.power.web.WebSymbiote.STATE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.web.WebSlender",
+  "ticks": 120,
+  "keys": [
+   "forward"
+  ],
+  "note": "player only; the red strain's slender body on the move (the symbiote state is set on the body and removed at the end; the suit grows on over the first 72 ticks)",
+  "steps": [
+   {
+    "from": 0,
+    "to": 117,
+    "attach": "com.jaymospowers.power.web.WebSymbiote.STATE",
+    "value": {
+     "make": "com.jaymospowers.power.web.WebSymbioteState",
+     "with": [
+      true,
+      100,
+      0,
+      0,
+      40,
+      0,
+      100,
+      2
+     ]
+    }
+   },
+   {
+    "at": 118,
+    "attach": "com.jaymospowers.power.web.WebSymbiote.STATE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.web.WebSuitTear",
+  "ticks": 60,
+  "note": "player only; the suit torn off: clawing, wrenching, shedding; drawn without a suit to tear",
+  "steps": [
+   {
+    "from": 0,
+    "to": 50,
+    "state": "com.jaymospowers.client.power.web.WebSuitGrowth.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.web.WebSuitGrowth$Growth",
+     "with": [
+      1,
+      0,
+      "=clamp(t/46)",
+      true
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.xenoform.XenoformSlap",
+  "ticks": 62,
+  "note": "player only; the band slam, then the chest tap (32)",
+  "steps": [
+   {
+    "from": 0,
+    "to": 27,
+    "state": "com.jaymospowers.client.power.xenoform.XenoformSlap.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.xenoform.XenoformSlap$Pose",
+     "with": [
+      "=clamp((t-0)/5.5)",
+      "=clamp(((t-0)-15)/2)",
+      "=max(-1,(t-0)-17)",
+      "=clamp(((t-0)-21)/6)",
+      false
+     ]
+    }
+   },
+   {
+    "from": 32,
+    "to": 59,
+    "state": "com.jaymospowers.client.power.xenoform.XenoformSlap.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.xenoform.XenoformSlap$Pose",
+     "with": [
+      "=clamp((t-32)/5.5)",
+      "=clamp(((t-32)-15)/2)",
+      "=max(-1,(t-32)-17)",
+      "=clamp(((t-32)-21)/6)",
+      true
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.xenoform.HunterPose",
+  "ticks": 40,
+  "note": "player only; two tail sweeps, the body spinning round",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.power.xenoform.TailSweep.SWEEP",
+    "value": {
+     "as": "long",
+     "value": "=now"
+    }
+   },
+   {
+    "at": 20,
+    "attach": "com.jaymospowers.power.xenoform.TailSweep.SWEEP",
+    "value": {
+     "as": "long",
+     "value": "=now+20"
+    }
+   },
+   {
+    "at": 36,
+    "attach": "com.jaymospowers.power.xenoform.TailSweep.SWEEP",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.xenoform.XenoformFlightPose",
+  "ticks": 110,
+  "note": "player only; glide, jet (35), float (70), on the human body; nobody leaves the ground",
+  "steps": [
+   {
+    "from": 0,
+    "to": 34,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.FLIGHT",
+    "value": {
+     "as": "int",
+     "value": 3
+    }
+   },
+   {
+    "from": 35,
+    "to": 69,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.FLIGHT",
+    "value": {
+     "as": "int",
+     "value": 1
+    }
+   },
+   {
+    "from": 70,
+    "to": 99,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.FLIGHT",
+    "value": {
+     "as": "int",
+     "value": 6
+    }
+   },
+   {
+    "at": 100,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.FLIGHT",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.xenoform.ultimate.UltimateBrinecrown",
+  "ticks": 70,
+  "keys": [
+   "forward"
+  ],
+  "note": "player only; poses the slipfin Ultimate alien's own model, drawn in place of the player, walking",
+  "steps": [
+   {
+    "from": 0,
+    "to": 66,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.FORM",
+    "value": "slipfin"
+   },
+   {
+    "from": 0,
+    "to": 66,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.ULTIMATE",
+    "value": true
+   },
+   {
+    "at": 67,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.FORM",
+    "value": null
+   },
+   {
+    "at": 67,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.ULTIMATE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.xenoform.ultimate.UltimateCopperStorm",
+  "ticks": 70,
+  "keys": [
+   "forward"
+  ],
+  "note": "player only; poses the duplex Ultimate alien's own model, drawn in place of the player, walking",
+  "steps": [
+   {
+    "from": 0,
+    "to": 66,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.FORM",
+    "value": "duplex"
+   },
+   {
+    "from": 0,
+    "to": 66,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.ULTIMATE",
+    "value": true
+   },
+   {
+    "at": 67,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.FORM",
+    "value": null
+   },
+   {
+    "at": 67,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.ULTIMATE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.xenoform.ultimate.UltimateGeode",
+  "ticks": 70,
+  "keys": [
+   "forward"
+  ],
+  "note": "player only; poses the prism Ultimate alien's own model, drawn in place of the player, walking",
+  "steps": [
+   {
+    "from": 0,
+    "to": 66,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.FORM",
+    "value": "prism"
+   },
+   {
+    "from": 0,
+    "to": 66,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.ULTIMATE",
+    "value": true
+   },
+   {
+    "at": 67,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.FORM",
+    "value": null
+   },
+   {
+    "at": 67,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.ULTIMATE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.xenoform.ultimate.UltimateIronpour",
+  "ticks": 70,
+  "keys": [
+   "forward"
+  ],
+  "note": "player only; poses the rivet Ultimate alien's own model, drawn in place of the player, walking",
+  "steps": [
+   {
+    "from": 0,
+    "to": 66,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.FORM",
+    "value": "rivet"
+   },
+   {
+    "from": 0,
+    "to": 66,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.ULTIMATE",
+    "value": true
+   },
+   {
+    "at": 67,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.FORM",
+    "value": null
+   },
+   {
+    "at": 67,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.ULTIMATE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.xenoform.ultimate.UltimateLodestar",
+  "ticks": 70,
+  "keys": [
+   "forward"
+  ],
+  "note": "player only; poses the polestar Ultimate alien's own model, drawn in place of the player, walking",
+  "steps": [
+   {
+    "from": 0,
+    "to": 66,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.FORM",
+    "value": "polestar"
+   },
+   {
+    "from": 0,
+    "to": 66,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.ULTIMATE",
+    "value": true
+   },
+   {
+    "at": 67,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.FORM",
+    "value": null
+   },
+   {
+    "at": 67,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.ULTIMATE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.xenoform.ultimate.UltimateRevenant",
+  "ticks": 70,
+  "keys": [
+   "forward"
+  ],
+  "note": "player only; poses the wisp Ultimate alien's own model, drawn in place of the player, walking",
+  "steps": [
+   {
+    "from": 0,
+    "to": 66,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.FORM",
+    "value": "wisp"
+   },
+   {
+    "from": 0,
+    "to": 66,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.ULTIMATE",
+    "value": true
+   },
+   {
+    "at": 67,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.FORM",
+    "value": null
+   },
+   {
+    "at": 67,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.ULTIMATE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.xenoform.ultimate.UltimateStandstill",
+  "ticks": 70,
+  "keys": [
+   "forward"
+  ],
+  "note": "player only; poses the blur Ultimate alien's own model, drawn in place of the player, walking",
+  "steps": [
+   {
+    "from": 0,
+    "to": 66,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.FORM",
+    "value": "blur"
+   },
+   {
+    "from": 0,
+    "to": 66,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.ULTIMATE",
+    "value": true
+   },
+   {
+    "at": 67,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.FORM",
+    "value": null
+   },
+   {
+    "at": 67,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.ULTIMATE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.xenoform.ultimate.UltimateSwarm",
+  "ticks": 70,
+  "keys": [
+   "forward"
+  ],
+  "note": "player only; poses the gremlin Ultimate alien's own model, drawn in place of the player, walking",
+  "steps": [
+   {
+    "from": 0,
+    "to": 66,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.FORM",
+    "value": "gremlin"
+   },
+   {
+    "from": 0,
+    "to": 66,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.ULTIMATE",
+    "value": true
+   },
+   {
+    "at": 67,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.FORM",
+    "value": null
+   },
+   {
+    "at": 67,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.ULTIMATE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.xenoform.ultimate.UltimateTitan",
+  "ticks": 70,
+  "keys": [
+   "forward"
+  ],
+  "note": "player only; poses the bulwark Ultimate alien's own model, drawn in place of the player, walking",
+  "steps": [
+   {
+    "from": 0,
+    "to": 66,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.FORM",
+    "value": "bulwark"
+   },
+   {
+    "from": 0,
+    "to": 66,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.ULTIMATE",
+    "value": true
+   },
+   {
+    "at": 67,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.FORM",
+    "value": null
+   },
+   {
+    "at": 67,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.ULTIMATE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.xenoform.ultimate.UltimateTolling",
+  "ticks": 70,
+  "keys": [
+   "forward"
+  ],
+  "note": "player only; poses the knell Ultimate alien's own model, drawn in place of the player, walking",
+  "steps": [
+   {
+    "from": 0,
+    "to": 66,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.FORM",
+    "value": "knell"
+   },
+   {
+    "from": 0,
+    "to": 66,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.ULTIMATE",
+    "value": true
+   },
+   {
+    "at": 67,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.FORM",
+    "value": null
+   },
+   {
+    "at": 67,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.ULTIMATE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.xenoform.ultimate.UltimateWorldmaw",
+  "ticks": 70,
+  "keys": [
+   "forward"
+  ],
+  "note": "player only; poses the gorger Ultimate alien's own model, drawn in place of the player, walking",
+  "steps": [
+   {
+    "from": 0,
+    "to": 66,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.FORM",
+    "value": "gorger"
+   },
+   {
+    "from": 0,
+    "to": 66,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.ULTIMATE",
+    "value": true
+   },
+   {
+    "at": 67,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.FORM",
+    "value": null
+   },
+   {
+    "at": 67,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.ULTIMATE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.xenoform.ultimate.UltimateNightfall",
+  "ticks": 70,
+  "keys": [
+   "forward"
+  ],
+  "note": "player only; poses the lurk Ultimate alien's own model, drawn in place of the player, walking",
+  "steps": [
+   {
+    "from": 0,
+    "to": 66,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.FORM",
+    "value": "lurk"
+   },
+   {
+    "from": 0,
+    "to": 66,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.ULTIMATE",
+    "value": true
+   },
+   {
+    "at": 67,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.FORM",
+    "value": null
+   },
+   {
+    "at": 67,
+    "attach": "com.jaymospowers.power.xenoform.XenoformState.ULTIMATE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.zfighter.ZFighterApe",
+  "ticks": 120,
+  "keys": [
+   "forward"
+  ],
+  "note": "player only; poses the Great Ape model drawn in place of the player: walking, swipe (16), roar (30), ground slam (58), boulder throw (76), tail (104)",
+  "steps": [
+   {
+    "from": 0,
+    "to": 117,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterLineage.GREAT_APE",
+    "value": true
+   },
+   {
+    "at": 16,
+    "attach": "com.jaymospowers.power.zfighter.ApeMoves.ACTION",
+    "value": {
+     "make": "com.jaymospowers.power.zfighter.ApeMoves$Action",
+     "with": [
+      1,
+      "=now+16"
+     ]
+    }
+   },
+   {
+    "at": 30,
+    "attach": "com.jaymospowers.power.zfighter.ApeMoves.ACTION",
+    "value": {
+     "make": "com.jaymospowers.power.zfighter.ApeMoves$Action",
+     "with": [
+      3,
+      "=now+30"
+     ]
+    }
+   },
+   {
+    "at": 58,
+    "attach": "com.jaymospowers.power.zfighter.ApeMoves.ACTION",
+    "value": {
+     "make": "com.jaymospowers.power.zfighter.ApeMoves$Action",
+     "with": [
+      4,
+      "=now+58"
+     ]
+    }
+   },
+   {
+    "at": 76,
+    "attach": "com.jaymospowers.power.zfighter.ApeMoves.ACTION",
+    "value": {
+     "make": "com.jaymospowers.power.zfighter.ApeMoves$Action",
+     "with": [
+      7,
+      "=now+76"
+     ]
+    }
+   },
+   {
+    "at": 104,
+    "attach": "com.jaymospowers.power.zfighter.ApeMoves.ACTION",
+    "value": {
+     "make": "com.jaymospowers.power.zfighter.ApeMoves$Action",
+     "with": [
+      9,
+      "=now+104"
+     ]
+    }
+   },
+   {
+    "at": 117,
+    "attach": "com.jaymospowers.power.zfighter.ApeMoves.ACTION",
+    "value": null
+   },
+   {
+    "at": 118,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterLineage.GREAT_APE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.zfighter.RaceHoldClient",
+  "ticks": 60,
+  "note": "player only; three stretch punches, then the frost beam arm (36)",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.power.zfighter.RaceMoves.STRETCH",
+    "value": {
+     "make": "com.jaymospowers.power.zfighter.RaceMoves$Stretch",
+     "with": [
+      "=now+0",
+      6
+     ]
+    }
+   },
+   {
+    "at": 12,
+    "attach": "com.jaymospowers.power.zfighter.RaceMoves.STRETCH",
+    "value": {
+     "make": "com.jaymospowers.power.zfighter.RaceMoves$Stretch",
+     "with": [
+      "=now+12",
+      6
+     ]
+    }
+   },
+   {
+    "at": 24,
+    "attach": "com.jaymospowers.power.zfighter.RaceMoves.STRETCH",
+    "value": {
+     "make": "com.jaymospowers.power.zfighter.RaceMoves$Stretch",
+     "with": [
+      "=now+24",
+      6
+     ]
+    }
+   },
+   {
+    "at": 34,
+    "attach": "com.jaymospowers.power.zfighter.RaceMoves.STRETCH",
+    "value": null
+   },
+   {
+    "from": 36,
+    "to": 55,
+    "attach": "com.jaymospowers.power.zfighter.FrostBeam.BEAMING",
+    "value": true
+   },
+   {
+    "at": 56,
+    "attach": "com.jaymospowers.power.zfighter.FrostBeam.BEAMING",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.zfighter.ZFighterChargePose",
+  "ticks": 110,
+  "note": "player only; the charging stance of base form and forms 1 to 3",
+  "steps": [
+   {
+    "from": 0,
+    "to": 23,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterPower.CHARGE",
+    "value": {
+     "as": "int",
+     "value": 1
+    }
+   },
+   {
+    "from": 24,
+    "to": 47,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterPower.CHARGE",
+    "value": {
+     "as": "int",
+     "value": 2
+    }
+   },
+   {
+    "from": 48,
+    "to": 71,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterPower.CHARGE",
+    "value": {
+     "as": "int",
+     "value": 3
+    }
+   },
+   {
+    "from": 72,
+    "to": 95,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterPower.CHARGE",
+    "value": {
+     "as": "int",
+     "value": 4
+    }
+   },
+   {
+    "at": 96,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterPower.CHARGE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.zfighter.ZFighterComboPose",
+  "ticks": 100,
+  "note": "player only; jab, roundhouse, double palm, dragon fist, tornado kick, axe kick",
+  "steps": [
+   {
+    "from": 0,
+    "to": 9,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterCombo.MOVE",
+    "value": {
+     "as": "int",
+     "value": 68096
+    }
+   },
+   {
+    "from": 10,
+    "to": 23,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterCombo.MOVE",
+    "value": {
+     "as": "int",
+     "value": 134662
+    }
+   },
+   {
+    "from": 24,
+    "to": 39,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterCombo.MOVE",
+    "value": {
+     "as": "int",
+     "value": 200716
+    }
+   },
+   {
+    "from": 40,
+    "to": 59,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterCombo.MOVE",
+    "value": {
+     "as": "int",
+     "value": 267279
+    }
+   },
+   {
+    "from": 60,
+    "to": 79,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterCombo.MOVE",
+    "value": {
+     "as": "int",
+     "value": 332304
+    }
+   },
+   {
+    "from": 80,
+    "to": 93,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterCombo.MOVE",
+    "value": {
+     "as": "int",
+     "value": 396809
+    }
+   },
+   {
+    "at": 94,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterCombo.MOVE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.zfighter.ZFighterDiscPose",
+  "ticks": 45,
+  "note": "player only; disc forming overhead, then the throw (20)",
+  "steps": [
+   {
+    "from": 0,
+    "to": 19,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterDisc.THROW",
+    "value": {
+     "as": "int",
+     "value": 1
+    }
+   },
+   {
+    "from": 20,
+    "to": 30,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterDisc.THROW",
+    "value": {
+     "as": "int",
+     "value": 2
+    }
+   },
+   {
+    "at": 31,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterDisc.THROW",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.zfighter.ZFighterFiringPose",
+  "ticks": 70,
+  "note": "player only; wave beam gather, hold, fire, sustain, end",
+  "steps": [
+   {
+    "from": 0,
+    "to": 55,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterWaveBeam.FIRING",
+    "value": true
+   },
+   {
+    "from": 0,
+    "to": 11,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterWaveBeam.STAGE",
+    "value": {
+     "as": "int",
+     "value": 1
+    }
+   },
+   {
+    "from": 12,
+    "to": 23,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterWaveBeam.STAGE",
+    "value": {
+     "as": "int",
+     "value": 2
+    }
+   },
+   {
+    "from": 24,
+    "to": 29,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterWaveBeam.STAGE",
+    "value": {
+     "as": "int",
+     "value": 3
+    }
+   },
+   {
+    "from": 30,
+    "to": 47,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterWaveBeam.STAGE",
+    "value": {
+     "as": "int",
+     "value": 4
+    }
+   },
+   {
+    "from": 48,
+    "to": 55,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterWaveBeam.STAGE",
+    "value": {
+     "as": "int",
+     "value": 5
+    }
+   },
+   {
+    "at": 56,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterWaveBeam.FIRING",
+    "value": null
+   },
+   {
+    "at": 56,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterWaveBeam.STAGE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.zfighter.ZFighterHandsPose",
+  "ticks": 100,
+  "note": "cup, point (14), palms (28), volley (42), art (56), brow (70)",
+  "steps": [
+   {
+    "from": 0,
+    "to": 13,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterHands.POSE",
+    "value": {
+     "as": "int",
+     "value": 1
+    }
+   },
+   {
+    "from": 14,
+    "to": 27,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterHands.POSE",
+    "value": {
+     "as": "int",
+     "value": 2
+    }
+   },
+   {
+    "from": 28,
+    "to": 41,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterHands.POSE",
+    "value": {
+     "as": "int",
+     "value": 3
+    }
+   },
+   {
+    "from": 42,
+    "to": 55,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterHands.POSE",
+    "value": {
+     "as": "int",
+     "value": 4
+    }
+   },
+   {
+    "from": 56,
+    "to": 69,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterHands.POSE",
+    "value": {
+     "as": "int",
+     "value": 5
+    }
+   },
+   {
+    "from": 70,
+    "to": 83,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterHands.POSE",
+    "value": {
+     "as": "int",
+     "value": 6
+    }
+   },
+   {
+    "at": 85,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterHands.POSE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.zfighter.ZFighterSpiritPose",
+  "ticks": 50,
+  "note": "player only; both hands raised to the spirit bomb, then lowered",
+  "steps": [
+   {
+    "from": 0,
+    "to": 34,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterPower.SPIRIT_HANDS",
+    "value": true
+   },
+   {
+    "at": 35,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterPower.SPIRIT_HANDS",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.zfighter.ZFighterStretchPose",
+  "ticks": 70,
+  "foe": 5,
+  "note": "player only; stretched punch, kick (22), two-armed slam (44)",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterStretchCombo.REACH",
+    "value": {
+     "make": "com.jaymospowers.power.zfighter.ZFighterStretchCombo$Reach",
+     "with": [
+      "=now+0",
+      18,
+      0,
+      6,
+      {
+       "is": "foe_id"
+      }
+     ]
+    }
+   },
+   {
+    "at": 22,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterStretchCombo.REACH",
+    "value": {
+     "make": "com.jaymospowers.power.zfighter.ZFighterStretchCombo$Reach",
+     "with": [
+      "=now+22",
+      18,
+      2,
+      6,
+      {
+       "is": "foe_id"
+      }
+     ]
+    }
+   },
+   {
+    "at": 44,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterStretchCombo.REACH",
+    "value": {
+     "make": "com.jaymospowers.power.zfighter.ZFighterStretchCombo$Reach",
+     "with": [
+      "=now+44",
+      18,
+      4,
+      6,
+      {
+       "is": "foe_id"
+      }
+     ]
+    }
+   },
+   {
+    "at": 66,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterStretchCombo.REACH",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.zfighter.ZFighterSwayPose",
+  "ticks": 70,
+  "note": "player only; sway leans right, left (16), right (32), then a flick (48)",
+  "steps": [
+   {
+    "from": 0,
+    "to": 15,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterSonicSway.SWAY",
+    "value": {
+     "as": "int",
+     "value": 13
+    }
+   },
+   {
+    "from": 16,
+    "to": 31,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterSonicSway.SWAY",
+    "value": {
+     "as": "int",
+     "value": 17
+    }
+   },
+   {
+    "from": 32,
+    "to": 47,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterSonicSway.SWAY",
+    "value": {
+     "as": "int",
+     "value": 29
+    }
+   },
+   {
+    "from": 48,
+    "to": 55,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterSonicSway.SWAY",
+    "value": {
+     "as": "int",
+     "value": 34
+    }
+   },
+   {
+    "at": 56,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterSonicSway.SWAY",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.zfighter.ZFighterFlightPose",
+  "ticks": 110,
+  "note": "player only; the five flight arm poses, 20 ticks each, hovering (no cruise, the body doesn't move)",
+  "steps": [
+   {
+    "from": 0,
+    "to": 19,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterPower.FLIGHT",
+    "value": {
+     "as": "int",
+     "value": 1
+    }
+   },
+   {
+    "from": 20,
+    "to": 39,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterPower.FLIGHT",
+    "value": {
+     "as": "int",
+     "value": 2
+    }
+   },
+   {
+    "from": 40,
+    "to": 59,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterPower.FLIGHT",
+    "value": {
+     "as": "int",
+     "value": 3
+    }
+   },
+   {
+    "from": 60,
+    "to": 79,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterPower.FLIGHT",
+    "value": {
+     "as": "int",
+     "value": 4
+    }
+   },
+   {
+    "from": 80,
+    "to": 99,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterPower.FLIGHT",
+    "value": {
+     "as": "int",
+     "value": 5
+    }
+   },
+   {
+    "at": 100,
+    "attach": "com.jaymospowers.power.zfighter.ZFighterPower.FLIGHT",
+    "value": null
+   }
+  ]
+ }
+]

@@ -1,0 +1,1503 @@
+[
+ {
+  "class": "com.jaymoskingdoms.client.CastPose",
+  "ticks": 120,
+  "note": "15 ticks each: PUSH, RAISE, GROUND, WARD, GIVE, DRAW, SWEEP, SPIN",
+  "steps": [
+   {
+    "at": 0,
+    "call": "com.jaymoskingdoms.Casting.hands",
+    "with": [
+     {
+      "is": "body"
+     },
+     {
+      "enum": "com.jaymoskingdoms.Casting$Gesture.PUSH"
+     },
+     false
+    ]
+   },
+   {
+    "at": 15,
+    "call": "com.jaymoskingdoms.Casting.hands",
+    "with": [
+     {
+      "is": "body"
+     },
+     {
+      "enum": "com.jaymoskingdoms.Casting$Gesture.RAISE"
+     },
+     false
+    ]
+   },
+   {
+    "at": 30,
+    "call": "com.jaymoskingdoms.Casting.hands",
+    "with": [
+     {
+      "is": "body"
+     },
+     {
+      "enum": "com.jaymoskingdoms.Casting$Gesture.GROUND"
+     },
+     false
+    ]
+   },
+   {
+    "at": 45,
+    "call": "com.jaymoskingdoms.Casting.hands",
+    "with": [
+     {
+      "is": "body"
+     },
+     {
+      "enum": "com.jaymoskingdoms.Casting$Gesture.WARD"
+     },
+     false
+    ]
+   },
+   {
+    "at": 60,
+    "call": "com.jaymoskingdoms.Casting.hands",
+    "with": [
+     {
+      "is": "body"
+     },
+     {
+      "enum": "com.jaymoskingdoms.Casting$Gesture.GIVE"
+     },
+     false
+    ]
+   },
+   {
+    "at": 75,
+    "call": "com.jaymoskingdoms.Casting.hands",
+    "with": [
+     {
+      "is": "body"
+     },
+     {
+      "enum": "com.jaymoskingdoms.Casting$Gesture.DRAW"
+     },
+     false
+    ]
+   },
+   {
+    "at": 90,
+    "call": "com.jaymoskingdoms.Casting.hands",
+    "with": [
+     {
+      "is": "body"
+     },
+     {
+      "enum": "com.jaymoskingdoms.Casting$Gesture.SWEEP"
+     },
+     false
+    ]
+   },
+   {
+    "at": 105,
+    "call": "com.jaymoskingdoms.Casting.hands",
+    "with": [
+     {
+      "is": "body"
+     },
+     {
+      "enum": "com.jaymoskingdoms.Casting$Gesture.SPIN"
+     },
+     false
+    ]
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskingdoms.client.TavernDancePose",
+  "ticks": 80,
+  "note": "partner A from 0, partner B from 40; no partner in front",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymoskingdoms.Bards.DANCING",
+    "value": {
+     "as": "int",
+     "value": 1
+    }
+   },
+   {
+    "at": 40,
+    "attach": "com.jaymoskingdoms.Bards.DANCING",
+    "value": {
+     "as": "int",
+     "value": 2
+    }
+   },
+   {
+    "at": 79,
+    "attach": "com.jaymoskingdoms.Bards.DANCING",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskingdoms.client.HangPose",
+  "ticks": 40,
+  "note": "the pose alone: the body stands, not seated on a horse (the real one needs a player riding, and the server takes HANGING off anyone not on a horse); only a player hangs in the game",
+  "steps": [
+   {
+    "from": 0,
+    "to": 39,
+    "state": "com.jaymoskingdoms.client.HangPose.KEY",
+    "value": true
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskingdoms.client.CampSleepPose",
+  "ticks": 90,
+  "note": "lying asleep from 0, dozing sat from 50 (no seat under it)",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymoskingdoms.CampNights.ASLEEP",
+    "value": {
+     "as": "int",
+     "value": 1
+    }
+   },
+   {
+    "at": 50,
+    "attach": "com.jaymoskingdoms.CampNights.ASLEEP",
+    "value": {
+     "as": "int",
+     "value": 2
+    }
+   },
+   {
+    "at": 89,
+    "attach": "com.jaymoskingdoms.CampNights.ASLEEP",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskingdoms.client.CaptivePose",
+  "ticks": 120,
+  "note": "20 ticks each: hug, slump, kneel, strain, pick, dig",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymoskingdoms.CaptiveIdle.DOING",
+    "value": {
+     "as": "int",
+     "value": 1
+    }
+   },
+   {
+    "at": 20,
+    "attach": "com.jaymoskingdoms.CaptiveIdle.DOING",
+    "value": {
+     "as": "int",
+     "value": 2
+    }
+   },
+   {
+    "at": 40,
+    "attach": "com.jaymoskingdoms.CaptiveIdle.DOING",
+    "value": {
+     "as": "int",
+     "value": 3
+    }
+   },
+   {
+    "at": 60,
+    "attach": "com.jaymoskingdoms.CaptiveIdle.DOING",
+    "value": {
+     "as": "int",
+     "value": 4
+    }
+   },
+   {
+    "at": 80,
+    "attach": "com.jaymoskingdoms.CaptiveIdle.DOING",
+    "value": {
+     "as": "int",
+     "value": 5
+    }
+   },
+   {
+    "at": 100,
+    "attach": "com.jaymoskingdoms.CaptiveIdle.DOING",
+    "value": {
+     "as": "int",
+     "value": 6
+    }
+   },
+   {
+    "at": 119,
+    "attach": "com.jaymoskingdoms.CaptiveIdle.DOING",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskingdoms.client.CuddlePose",
+  "ticks": 120,
+  "note": "alone on the floor 0, first of a pair 30, the one who joined 60, back to back 90; no bed and no partner, the body isn't asleep",
+  "steps": [
+   {
+    "from": 0,
+    "to": 29,
+    "state": "com.jaymoskingdoms.client.CuddlePose.KEY",
+    "value": {
+     "floats": [
+      1,
+      "=t",
+      2,
+      0,
+      0,
+      "=id"
+     ]
+    }
+   },
+   {
+    "from": 30,
+    "to": 59,
+    "state": "com.jaymoskingdoms.client.CuddlePose.KEY",
+    "value": {
+     "floats": [
+      1,
+      "=t",
+      0,
+      1.8,
+      1.8,
+      "=id"
+     ]
+    }
+   },
+   {
+    "from": 60,
+    "to": 89,
+    "state": "com.jaymoskingdoms.client.CuddlePose.KEY",
+    "value": {
+     "floats": [
+      0,
+      "=t",
+      0,
+      1.8,
+      1.8,
+      "=id"
+     ]
+    }
+   },
+   {
+    "from": 90,
+    "to": 119,
+    "state": "com.jaymoskingdoms.client.CuddlePose.KEY",
+    "value": {
+     "floats": [
+      1,
+      "=t",
+      1,
+      1.8,
+      1.8,
+      "=id"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskingdoms.client.sailing.DeckPose",
+  "ticks": 118,
+  "note": "13 ticks each: helm, lean, sit, eat, eat stood, swab, mend, haul, lookout; no food held, so the off hand eats; the lookout's hand depends on the body's age and id",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymoskingdoms.ShipLife.DOING",
+    "value": {
+     "as": "int",
+     "value": 1
+    }
+   },
+   {
+    "at": 13,
+    "attach": "com.jaymoskingdoms.ShipLife.DOING",
+    "value": {
+     "as": "int",
+     "value": 2
+    }
+   },
+   {
+    "at": 26,
+    "attach": "com.jaymoskingdoms.ShipLife.DOING",
+    "value": {
+     "as": "int",
+     "value": 3
+    }
+   },
+   {
+    "at": 39,
+    "attach": "com.jaymoskingdoms.ShipLife.DOING",
+    "value": {
+     "as": "int",
+     "value": 4
+    }
+   },
+   {
+    "at": 52,
+    "attach": "com.jaymoskingdoms.ShipLife.DOING",
+    "value": {
+     "as": "int",
+     "value": 5
+    }
+   },
+   {
+    "at": 65,
+    "attach": "com.jaymoskingdoms.ShipLife.DOING",
+    "value": {
+     "as": "int",
+     "value": 6
+    }
+   },
+   {
+    "at": 78,
+    "attach": "com.jaymoskingdoms.ShipLife.DOING",
+    "value": {
+     "as": "int",
+     "value": 7
+    }
+   },
+   {
+    "at": 91,
+    "attach": "com.jaymoskingdoms.ShipLife.DOING",
+    "value": {
+     "as": "int",
+     "value": 8
+    }
+   },
+   {
+    "at": 104,
+    "attach": "com.jaymoskingdoms.ShipLife.DOING",
+    "value": {
+     "as": "int",
+     "value": 9
+    }
+   },
+   {
+    "at": 117,
+    "attach": "com.jaymoskingdoms.ShipLife.DOING",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskingdoms.client.FeignPose",
+  "ticks": 100,
+  "note": "curled with a cough at 0, 20 and 40; the captor leaning over from 60",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymoskingdoms.FeignSick.CURLING",
+    "value": {
+     "as": "long",
+     "value": "=now"
+    }
+   },
+   {
+    "at": 20,
+    "attach": "com.jaymoskingdoms.FeignSick.CURLING",
+    "value": {
+     "as": "long",
+     "value": "=now+t"
+    }
+   },
+   {
+    "at": 40,
+    "attach": "com.jaymoskingdoms.FeignSick.CURLING",
+    "value": {
+     "as": "long",
+     "value": "=now+t"
+    }
+   },
+   {
+    "at": 60,
+    "attach": "com.jaymoskingdoms.FeignSick.CURLING",
+    "value": null
+   },
+   {
+    "at": 60,
+    "attach": "com.jaymoskingdoms.FeignSick.LEANING_OVER",
+    "value": {
+     "as": "int",
+     "value": "=id"
+    }
+   },
+   {
+    "at": 99,
+    "attach": "com.jaymoskingdoms.FeignSick.LEANING_OVER",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskingdoms.client.FiresidePose",
+  "ticks": 120,
+  "note": "20 ticks each: warm, lean, hunch, eat, sing, whetting; the pose alone, the body isn't on a seat",
+  "steps": [
+   {
+    "from": 0,
+    "to": 19,
+    "state": "com.jaymoskingdoms.client.FiresidePose.KEY",
+    "value": {
+     "floats": [
+      1,
+      "=t"
+     ]
+    }
+   },
+   {
+    "from": 20,
+    "to": 39,
+    "state": "com.jaymoskingdoms.client.FiresidePose.KEY",
+    "value": {
+     "floats": [
+      2,
+      "=t"
+     ]
+    }
+   },
+   {
+    "from": 40,
+    "to": 59,
+    "state": "com.jaymoskingdoms.client.FiresidePose.KEY",
+    "value": {
+     "floats": [
+      3,
+      "=t"
+     ]
+    }
+   },
+   {
+    "from": 60,
+    "to": 79,
+    "state": "com.jaymoskingdoms.client.FiresidePose.KEY",
+    "value": {
+     "floats": [
+      4,
+      "=t"
+     ]
+    }
+   },
+   {
+    "from": 80,
+    "to": 99,
+    "state": "com.jaymoskingdoms.client.FiresidePose.KEY",
+    "value": {
+     "floats": [
+      5,
+      "=t"
+     ]
+    }
+   },
+   {
+    "from": 100,
+    "to": 119,
+    "state": "com.jaymoskingdoms.client.FiresidePose.KEY",
+    "value": {
+     "floats": [
+      6,
+      "=t"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskingdoms.client.HandHoldPose",
+  "ticks": 60,
+  "keys": [
+   "forward"
+  ],
+  "note": "right arm from 0, left from 20, both from 40",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymoskingdoms.HandInHand.HAND",
+    "value": {
+     "as": "int",
+     "value": 1
+    }
+   },
+   {
+    "at": 20,
+    "attach": "com.jaymoskingdoms.HandInHand.HAND",
+    "value": {
+     "as": "int",
+     "value": 2
+    }
+   },
+   {
+    "at": 40,
+    "attach": "com.jaymoskingdoms.HandInHand.HAND",
+    "value": {
+     "as": "int",
+     "value": 3
+    }
+   },
+   {
+    "at": 59,
+    "attach": "com.jaymoskingdoms.HandInHand.HAND",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskingdoms.client.HordePoses",
+  "why": "It poses only a horde's zombie: extract and apply want a ZombieRenderState, which neither a player nor an MCA villager has."
+ },
+ {
+  "class": "com.jaymoskingdoms.client.spirits.KneePose",
+  "ticks": 52,
+  "note": "down over 3 ticks, up over the last 4 before tick 40",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymoskingdoms.spirits.Staggered.KNEE",
+    "value": {
+     "as": "long",
+     "value": "=now+40"
+    }
+   },
+   {
+    "at": 51,
+    "attach": "com.jaymoskingdoms.spirits.Staggered.KNEE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskingdoms.client.forms.LassoPose",
+  "ticks": 120,
+  "held": "jaymoskingdoms:lasso",
+  "note": "whirl 0-49 and tying 50-74 put in the drawing state (no use of the item); hogtied from 75 through the real attachment, struggle 5, 50, 95",
+  "steps": [
+   {
+    "from": 0,
+    "to": 49,
+    "state": "com.jaymoskingdoms.client.forms.LassoPose.KEY",
+    "value": {
+     "make": "com.jaymoskingdoms.client.forms.LassoPose$Pose",
+     "with": [
+      0,
+      {
+       "call": "com.jaymoskingdoms.client.forms.LassoPose.angle",
+       "with": [
+        "=t"
+       ]
+      },
+      {
+       "call": "com.jaymoskingdoms.client.forms.LassoPose.speed",
+       "with": [
+        "=t"
+       ]
+      },
+      true,
+      0,
+      "=t",
+      "=id"
+     ]
+    }
+   },
+   {
+    "from": 50,
+    "to": 74,
+    "state": "com.jaymoskingdoms.client.forms.LassoPose.KEY",
+    "value": {
+     "make": "com.jaymoskingdoms.client.forms.LassoPose$Pose",
+     "with": [
+      1,
+      0,
+      0,
+      true,
+      0,
+      "=t-50",
+      "=id"
+     ]
+    }
+   },
+   {
+    "at": 75,
+    "attach": "com.jaymoskingdoms.forms.Lasso.TIED",
+    "value": {
+     "as": "int",
+     "value": 5
+    }
+   },
+   {
+    "at": 90,
+    "attach": "com.jaymoskingdoms.forms.Lasso.TIED",
+    "value": {
+     "as": "int",
+     "value": 50
+    }
+   },
+   {
+    "at": 105,
+    "attach": "com.jaymoskingdoms.forms.Lasso.TIED",
+    "value": {
+     "as": "int",
+     "value": 95
+    }
+   },
+   {
+    "at": 119,
+    "attach": "com.jaymoskingdoms.forms.Lasso.TIED",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskingdoms.client.LogCarryPose",
+  "ticks": 112,
+  "note": "shoulder 0, arms 22, drag backwards 44, drag over shoulder 66, a swing from the arms 88; no log is drawn",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymoskingdoms.world.woodland.LogCarry.HOLDING",
+    "value": {
+     "make": "com.jaymoskingdoms.world.woodland.LogCarry$Holding",
+     "with": [
+      -1,
+      0,
+      0,
+      false
+     ]
+    }
+   },
+   {
+    "at": 22,
+    "attach": "com.jaymoskingdoms.world.woodland.LogCarry.HOLDING",
+    "value": {
+     "make": "com.jaymoskingdoms.world.woodland.LogCarry$Holding",
+     "with": [
+      -1,
+      1,
+      0,
+      false
+     ]
+    }
+   },
+   {
+    "at": 44,
+    "attach": "com.jaymoskingdoms.world.woodland.LogCarry.HOLDING",
+    "value": {
+     "make": "com.jaymoskingdoms.world.woodland.LogCarry$Holding",
+     "with": [
+      -1,
+      2,
+      0,
+      false
+     ]
+    }
+   },
+   {
+    "at": 66,
+    "attach": "com.jaymoskingdoms.world.woodland.LogCarry.HOLDING",
+    "value": {
+     "make": "com.jaymoskingdoms.world.woodland.LogCarry$Holding",
+     "with": [
+      -1,
+      3,
+      0,
+      false
+     ]
+    }
+   },
+   {
+    "at": 88,
+    "attach": "com.jaymoskingdoms.world.woodland.LogCarry.HOLDING",
+    "value": {
+     "make": "com.jaymoskingdoms.world.woodland.LogCarry$Holding",
+     "with": [
+      -1,
+      1,
+      "=now+t",
+      true
+     ]
+    }
+   },
+   {
+    "at": 111,
+    "attach": "com.jaymoskingdoms.world.woodland.LogCarry.HOLDING",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskingdoms.client.McaPullerPose",
+  "why": "It isn't a pose: a helper that PullerPose and HandshakePose call to make an MCA villager's breasts and clothes follow their lean."
+ },
+ {
+  "class": "com.jaymoskingdoms.client.NpcRollPose",
+  "ticks": 36,
+  "note": "a roll to its right at 0, to its left at 18, 7 ticks each",
+  "steps": [
+   {
+    "at": 0,
+    "call": "com.jaymoskingdoms.client.NpcRollPose.start",
+    "with": [
+     {
+      "call": "net.minecraft.client.Minecraft.getInstance"
+     },
+     "=id",
+     7,
+     false
+    ],
+    "side": "client"
+   },
+   {
+    "at": 18,
+    "call": "com.jaymoskingdoms.client.NpcRollPose.start",
+    "with": [
+     {
+      "call": "net.minecraft.client.Minecraft.getInstance"
+     },
+     "=id",
+     7,
+     true
+    ],
+    "side": "client"
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskingdoms.client.PastimePose",
+  "ticks": 120,
+  "note": "read 0, squat 25, sit 66, play 91; no book or lute in hand",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymoskingdoms.WayfarerDays.DOING",
+    "value": {
+     "as": "int",
+     "value": 1
+    }
+   },
+   {
+    "at": 25,
+    "attach": "com.jaymoskingdoms.WayfarerDays.DOING",
+    "value": {
+     "as": "int",
+     "value": 3
+    }
+   },
+   {
+    "at": 66,
+    "attach": "com.jaymoskingdoms.WayfarerDays.DOING",
+    "value": {
+     "as": "int",
+     "value": 4
+    }
+   },
+   {
+    "at": 91,
+    "attach": "com.jaymoskingdoms.WayfarerDays.DOING",
+    "value": {
+     "as": "int",
+     "value": 5
+    }
+   },
+   {
+    "at": 119,
+    "attach": "com.jaymoskingdoms.WayfarerDays.DOING",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskingdoms.client.PitBoxerPose",
+  "why": "It only hands the fighter to Jaymo's Powers' client/boxing/BoxingPoses, which this version's Powers doesn't have, so it draws nothing."
+ },
+ {
+  "class": "com.jaymoskingdoms.client.scenes.ScenePose",
+  "ticks": 120,
+  "note": "kneel 0, strike 16, stagger 38, push 56, bow 72 (cut to 24 ticks), fall 96",
+  "steps": [
+   {
+    "at": 0,
+    "call": "com.jaymoskingdoms.SceneActs.play",
+    "with": [
+     {
+      "is": "body"
+     },
+     {
+      "enum": "com.jaymoskingdoms.SceneActs$Act.KNEEL"
+     },
+     16
+    ]
+   },
+   {
+    "at": 16,
+    "call": "com.jaymoskingdoms.SceneActs.play",
+    "with": [
+     {
+      "is": "body"
+     },
+     {
+      "enum": "com.jaymoskingdoms.SceneActs$Act.STRIKE"
+     },
+     22
+    ]
+   },
+   {
+    "at": 38,
+    "call": "com.jaymoskingdoms.SceneActs.play",
+    "with": [
+     {
+      "is": "body"
+     },
+     {
+      "enum": "com.jaymoskingdoms.SceneActs$Act.STAGGER"
+     },
+     18
+    ]
+   },
+   {
+    "at": 56,
+    "call": "com.jaymoskingdoms.SceneActs.play",
+    "with": [
+     {
+      "is": "body"
+     },
+     {
+      "enum": "com.jaymoskingdoms.SceneActs$Act.PUSH"
+     },
+     16
+    ]
+   },
+   {
+    "at": 72,
+    "call": "com.jaymoskingdoms.SceneActs.play",
+    "with": [
+     {
+      "is": "body"
+     },
+     {
+      "enum": "com.jaymoskingdoms.SceneActs$Act.BOW"
+     },
+     24
+    ]
+   },
+   {
+    "at": 96,
+    "call": "com.jaymoskingdoms.SceneActs.play",
+    "with": [
+     {
+      "is": "body"
+     },
+     {
+      "enum": "com.jaymoskingdoms.SceneActs$Act.FALL"
+     },
+     23
+    ]
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskingdoms.client.spirits.SpiritFigure",
+  "why": "It poses a spirit's own figure model from a frame on that figure's render state, not a player's or villager's body."
+ },
+ {
+  "class": "com.jaymoskingdoms.client.TalkPose",
+  "ticks": 120,
+  "note": "gesture 0, point 30, clap 55, rub head 80 (cut at 120)",
+  "steps": [
+   {
+    "at": 0,
+    "call": "com.jaymoskingdoms.client.TalkPose.play",
+    "with": [
+     {
+      "call": "getEntity",
+      "on": {
+       "get": {
+        "call": "net.minecraft.client.Minecraft.getInstance"
+       },
+       "of": "level"
+      },
+      "with": [
+       "=id"
+      ]
+     },
+     {
+      "enum": "com.jaymoskingdoms.Chats$Emote.GESTURE"
+     },
+     true
+    ],
+    "side": "client"
+   },
+   {
+    "at": 30,
+    "call": "com.jaymoskingdoms.client.TalkPose.play",
+    "with": [
+     {
+      "call": "getEntity",
+      "on": {
+       "get": {
+        "call": "net.minecraft.client.Minecraft.getInstance"
+       },
+       "of": "level"
+      },
+      "with": [
+       "=id"
+      ]
+     },
+     {
+      "enum": "com.jaymoskingdoms.Chats$Emote.POINT"
+     },
+     true
+    ],
+    "side": "client"
+   },
+   {
+    "at": 55,
+    "call": "com.jaymoskingdoms.client.TalkPose.play",
+    "with": [
+     {
+      "call": "getEntity",
+      "on": {
+       "get": {
+        "call": "net.minecraft.client.Minecraft.getInstance"
+       },
+       "of": "level"
+      },
+      "with": [
+       "=id"
+      ]
+     },
+     {
+      "enum": "com.jaymoskingdoms.Chats$Emote.CLAP"
+     },
+     true
+    ],
+    "side": "client"
+   },
+   {
+    "at": 80,
+    "call": "com.jaymoskingdoms.client.TalkPose.play",
+    "with": [
+     {
+      "call": "getEntity",
+      "on": {
+       "get": {
+        "call": "net.minecraft.client.Minecraft.getInstance"
+       },
+       "of": "level"
+      },
+      "with": [
+       "=id"
+      ]
+     },
+     {
+      "enum": "com.jaymoskingdoms.Chats$Emote.RUB_HEAD"
+     },
+     true
+    ],
+    "side": "client"
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskingdoms.client.TreePushPose",
+  "ticks": 40,
+  "note": "pushing at a point 1.2 blocks ahead; no log there",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymoskingdoms.world.woodland.FallingTree.PUSHING",
+    "value": {
+     "vec": [
+      0,
+      1,
+      1.2
+     ]
+    }
+   },
+   {
+    "at": 39,
+    "attach": "com.jaymoskingdoms.world.woodland.FallingTree.PUSHING",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskingdoms.client.WaryPose",
+  "ticks": 60,
+  "held": "minecraft:iron_sword",
+  "note": "wary (head cocked) 0, looking (weapon half up) 30",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymoskingdoms.fight.stealth.Wariness.POSE",
+    "value": {
+     "as": "int",
+     "value": 1
+    }
+   },
+   {
+    "at": 30,
+    "attach": "com.jaymoskingdoms.fight.stealth.Wariness.POSE",
+    "value": {
+     "as": "int",
+     "value": 2
+    }
+   },
+   {
+    "at": 59,
+    "attach": "com.jaymoskingdoms.fight.stealth.Wariness.POSE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskingdoms.client.WatchPose",
+  "ticks": 120,
+  "note": "lazy with its yawn 0-44, watchful's scan from 60",
+  "steps": [
+   {
+    "from": 0,
+    "to": 59,
+    "state": "com.jaymoskingdoms.client.WatchPose.KEY",
+    "value": {
+     "floats": [
+      -1,
+      "=t",
+      0
+     ]
+    }
+   },
+   {
+    "from": 60,
+    "to": 119,
+    "state": "com.jaymoskingdoms.client.WatchPose.KEY",
+    "value": {
+     "floats": [
+      1,
+      "=t+30",
+      0
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskingdoms.client.LeanClient",
+  "ticks": 60,
+  "note": "left 0-29, right 30-59, sneaking height; unsure: the player's amount is put in the map each tick and the mod's own client tick may pull it 0.2 back toward upright; a mob follows the attachment",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymoskingdoms.fight.stealth.Lean.DIR",
+    "value": {
+     "as": "int",
+     "value": -1
+    }
+   },
+   {
+    "from": 0,
+    "to": 24,
+    "put": "com.jaymoskingdoms.client.LeanClient.AMOUNTS",
+    "value": {
+     "floats": [
+      "=0-min(1,t/5)",
+      "=0-min(1,t/5)",
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "from": 25,
+    "to": 29,
+    "put": "com.jaymoskingdoms.client.LeanClient.AMOUNTS",
+    "value": {
+     "floats": [
+      "=0-min(1,max(0,(30-t)/5))",
+      "=0-min(1,max(0,(30-t)/5))",
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "at": 30,
+    "attach": "com.jaymoskingdoms.fight.stealth.Lean.DIR",
+    "value": {
+     "as": "int",
+     "value": 1
+    }
+   },
+   {
+    "from": 30,
+    "to": 54,
+    "put": "com.jaymoskingdoms.client.LeanClient.AMOUNTS",
+    "value": {
+     "floats": [
+      "=min(1,(t-29)/5)",
+      "=min(1,(t-29)/5)",
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "from": 55,
+    "to": 59,
+    "put": "com.jaymoskingdoms.client.LeanClient.AMOUNTS",
+    "value": {
+     "floats": [
+      "=max(0,(59-t)/5)",
+      "=max(0,(59-t)/5)",
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "at": 55,
+    "attach": "com.jaymoskingdoms.fight.stealth.Lean.DIR",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskingdoms.client.PickpocketPose",
+  "ticks": 56,
+  "note": "reach from 0, drawn back from 35; the mark is itself (no second body); eased by the wall clock",
+  "steps": [
+   {
+    "at": 0,
+    "put": "com.jaymoskingdoms.client.PickpocketPose.REACHING",
+    "value": {
+     "as": "int",
+     "value": "=id"
+    }
+   },
+   {
+    "at": 35,
+    "call": "remove",
+    "on": {
+     "field": "com.jaymoskingdoms.client.PickpocketPose.REACHING"
+    },
+    "with": [
+     {
+      "as": "int",
+      "value": "=id"
+     }
+    ],
+    "side": "client"
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskingdoms.client.PullerPose",
+  "ticks": 80,
+  "keys": [
+   "forward"
+  ],
+  "note": "fresh 0, spent 40, walking; no rickshaw; the game leaves players out, so this is the pose on a body it wouldn't pick for a player",
+  "steps": [
+   {
+    "from": 0,
+    "to": 39,
+    "state": "com.jaymoskingdoms.client.PullerPose.KEY",
+    "value": {
+     "floats": [
+      "=0.32+sin(t*0.9)*0.07",
+      "=sin(t*0.9)*0.07",
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "from": 40,
+    "to": 79,
+    "state": "com.jaymoskingdoms.client.PullerPose.KEY",
+    "value": {
+     "floats": [
+      "=0.7+sin(t*0.9)*0.13",
+      "=sin(t*0.9)*0.13",
+      1,
+      0
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskingdoms.client.SolmeriPose",
+  "ticks": 70,
+  "note": "hover only (cruise needs the throttle, which no step sets); fades out from 55; players only: a villager isn't an Avatar",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymoskingdoms.Gravitas.STATE",
+    "value": {
+     "as": "int",
+     "value": 8
+    }
+   },
+   {
+    "at": 55,
+    "attach": "com.jaymoskingdoms.Gravitas.STATE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskingdoms.client.StakeStruggle",
+  "ticks": 60,
+  "note": "a player struggles for 12 ticks after each tug (tugs at 0, 12, 24, 36); a mob the whole time",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymoskingdoms.fight.combat.Stakes.STAKE",
+    "value": {
+     "list": [
+      {
+       "make": "com.jaymoskingdoms.fight.combat.Stakes$Stake",
+       "with": [
+        {
+         "item": "minecraft:stick"
+        },
+        1,
+        0
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "at": 0,
+    "attach": "com.jaymoskingdoms.fight.combat.Stakes.STRUGGLE",
+    "value": {
+     "as": "long",
+     "value": "=now+t"
+    }
+   },
+   {
+    "at": 12,
+    "attach": "com.jaymoskingdoms.fight.combat.Stakes.STRUGGLE",
+    "value": {
+     "as": "long",
+     "value": "=now+t"
+    }
+   },
+   {
+    "at": 24,
+    "attach": "com.jaymoskingdoms.fight.combat.Stakes.STRUGGLE",
+    "value": {
+     "as": "long",
+     "value": "=now+t"
+    }
+   },
+   {
+    "at": 36,
+    "attach": "com.jaymoskingdoms.fight.combat.Stakes.STRUGGLE",
+    "value": {
+     "as": "long",
+     "value": "=now+t"
+    }
+   },
+   {
+    "at": 59,
+    "attach": "com.jaymoskingdoms.fight.combat.Stakes.STAKE",
+    "value": null
+   },
+   {
+    "at": 59,
+    "attach": "com.jaymoskingdoms.fight.combat.Stakes.STRUGGLE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskingdoms.client.GunAimPose",
+  "ticks": 48,
+  "note": "gun up from 0, down from 30",
+  "steps": [
+   {
+    "at": 0,
+    "put": "com.jaymoskingdoms.client.GunAimPose.AIMING",
+    "value": {
+     "floats": [
+      {
+       "get": {
+        "call": "getEntity",
+        "on": {
+         "get": {
+          "call": "net.minecraft.client.Minecraft.getInstance"
+         },
+         "of": "level"
+        },
+        "with": [
+         "=id"
+        ]
+       },
+       "of": "tickCount"
+      },
+      1000000000
+     ]
+    }
+   },
+   {
+    "at": 30,
+    "put": "com.jaymoskingdoms.client.GunAimPose.AIMING",
+    "value": {
+     "floats": [
+      0,
+      {
+       "get": {
+        "call": "getEntity",
+        "on": {
+         "get": {
+          "call": "net.minecraft.client.Minecraft.getInstance"
+         },
+         "of": "level"
+        },
+        "with": [
+         "=id"
+        ]
+       },
+       "of": "tickCount"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskingdoms.client.spirits.AsOneFigure",
+  "why": "It poses the spirit's own figure, drawn into the level where the keeper stands, not the keeper's or a villager's model."
+ },
+ {
+  "class": "com.jaymoskingdoms.client.BioAbsorbPose",
+  "ticks": 40,
+  "foe": 1.5,
+  "note": "players only: a villager isn't an Avatar",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymoskingdoms.HeritageHold.ABSORBING",
+    "value": {
+     "is": "foe_id"
+    }
+   },
+   {
+    "at": 35,
+    "attach": "com.jaymoskingdoms.HeritageHold.ABSORBING",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskingdoms.client.BloodGrabPose",
+  "ticks": 60,
+  "note": "on the player: the vampire's raised arm (no one in the hand). On a mob: the one held by the throat, clawing and kicking, held by you (not lifted off the ground)",
+  "steps": [
+   {
+    "at": 0,
+    "call": "setAttached",
+    "on": {
+     "is": "me"
+    },
+    "with": [
+     {
+      "field": "com.jaymoskingdoms.night.vampires.BloodGrab.GRABBING"
+     },
+     {
+      "as": "int",
+      "value": "=id"
+     }
+    ]
+   },
+   {
+    "at": 55,
+    "call": "setAttached",
+    "on": {
+     "is": "me"
+    },
+    "with": [
+     {
+      "field": "com.jaymoskingdoms.night.vampires.BloodGrab.GRABBING"
+     },
+     null
+    ]
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskingdoms.client.EmfWornPose",
+  "why": "It isn't a pose: it only asks Entity Model Features whether it animated a body, for the armour's drawing."
+ },
+ {
+  "class": "com.jaymoskingdoms.client.HandshakePose",
+  "ticks": 120,
+  "note": "shake 0, wave 46, bow 78; no second hand to meet; eased by the wall clock; a villager shakes the same way",
+  "steps": [
+   {
+    "at": 0,
+    "put": "com.jaymoskingdoms.client.HandshakePose.HANDS",
+    "value": {
+     "make": "com.jaymoskingdoms.client.HandshakePose$Hand",
+     "with": [
+      "=id",
+      2,
+      "=now+t"
+     ]
+    }
+   },
+   {
+    "at": 46,
+    "put": "com.jaymoskingdoms.client.HandshakePose.HANDS",
+    "value": {
+     "make": "com.jaymoskingdoms.client.HandshakePose$Hand",
+     "with": [
+      "=id",
+      4,
+      "=now+t"
+     ]
+    }
+   },
+   {
+    "at": 78,
+    "put": "com.jaymoskingdoms.client.HandshakePose.HANDS",
+    "value": {
+     "make": "com.jaymoskingdoms.client.HandshakePose$Hand",
+     "with": [
+      "=id",
+      6,
+      "=now+t"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskingdoms.client.HungerPose",
+  "ticks": 60,
+  "keys": [
+   "forward",
+   "sprint"
+  ],
+  "note": "down over 10 ticks, up from 40, while sprinting; players only",
+  "steps": [
+   {
+    "from": 0,
+    "to": 59,
+    "state": "com.jaymoskingdoms.client.HungerPose.KEY",
+    "value": "=min(clamp(t/10),clamp((50-t)/10))"
+   }
+  ]
+ }
+]

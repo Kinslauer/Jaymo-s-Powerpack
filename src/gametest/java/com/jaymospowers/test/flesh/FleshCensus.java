@@ -70,7 +70,7 @@ final class FleshCensus {
 			if (play.forced && Force.played == 0) {
 				how = "its model never plays this clip";
 			} else {
-				how = moved[0] >= MOVED || id.endsWith("__state.standing") ? "played" : "still";
+				how = moved[0] >= MOVED || id.endsWith("__state.standing") || id.endsWith("__rest") ? "played" : "still";
 			}
 		} catch (Cannot e) {
 			how = e.getMessage();
@@ -111,6 +111,7 @@ final class FleshCensus {
 		// the set as it was
 		this.rig.context.runOnClient(client -> {
 			Force.nothing();
+			FleshTable.nothing();
 			FleshClips.stop();
 			if (client.player.isDeadOrDying()) {
 				client.player.respawn();
@@ -132,6 +133,7 @@ final class FleshCensus {
 			if (me.isSleeping()) {
 				me.stopSleeping();
 			}
+			FleshTable.undo(me);
 			FleshBodies.plain(me);
 			me.getInventory().clearContent();
 			for (EquipmentSlot slot : EquipmentSlot.values()) {

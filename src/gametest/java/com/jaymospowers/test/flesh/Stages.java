@@ -24,6 +24,12 @@ final class Stages {
 		}
 		switch (kind) {
 			case "flat" -> { }
+			// slabs to the body's left (+x), from just beside it on
+			case "slab" -> {
+				for (BlockPos p : BlockPos.betweenClosed(at.offset(1, 0, -3), at.offset(5, 0, 3))) {
+					level.setBlock(p, ((p.getX() + p.getZ() & 1) == 0 ? Blocks.STONE_SLAB : Blocks.POLISHED_ANDESITE_SLAB).defaultBlockState(), 2);
+				}
+			}
 			// a wall two blocks high before the body (+z), flat on top
 			case "ledge" -> {
 				for (BlockPos p : BlockPos.betweenClosed(at.offset(-2, 0, 1), at.offset(2, 1, 3))) {

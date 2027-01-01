@@ -1,0 +1,674 @@
+[
+ {
+  "class": "com.jaymoskitchen.client.ragdoll.RisePose",
+  "ticks": 116,
+  "note": "plain rise off the back (roll over, then up) 0-60; hurried rise off the belly 62-85; the four-legged scramble (person=false) 88-112, where only the whole body turns over, limbs untouched; mob row: a villager does the same",
+  "steps": [
+   {
+    "at": 0,
+    "call": "com.jaymoskitchen.ragdoll.GetUp.start",
+    "with": [
+     {
+      "is": "body"
+     },
+     true,
+     0
+    ]
+   },
+   {
+    "at": 62,
+    "attach": "com.jaymoskitchen.ragdoll.GetUp.RISE",
+    "value": {
+     "make": "com.jaymoskitchen.ragdoll.GetUp$Rise",
+     "with": [
+      "=now+t",
+      true,
+      false,
+      0,
+      true
+     ]
+    }
+   },
+   {
+    "at": 88,
+    "attach": "com.jaymoskitchen.ragdoll.GetUp.RISE",
+    "value": {
+     "make": "com.jaymoskitchen.ragdoll.GetUp$Rise",
+     "with": [
+      "=now+t",
+      false,
+      true,
+      0
+     ]
+    }
+   },
+   {
+    "at": 114,
+    "attach": "com.jaymoskitchen.ragdoll.GetUp.RISE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskitchen.client.ragdoll.HoistPose",
+  "ticks": 120,
+  "note": "lifted as by tendrils, without the limbs themselves (body only): off the belly 0-46, off the back 48-94, hurried off the back 96-119",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymoskitchen.ragdoll.GetUp.RISE",
+    "value": {
+     "make": "com.jaymoskitchen.ragdoll.GetUp$Rise",
+     "with": [
+      "=now+t",
+      true,
+      false,
+      0,
+      false,
+      0,
+      0,
+      1,
+      1
+     ]
+    }
+   },
+   {
+    "at": 48,
+    "attach": "com.jaymoskitchen.ragdoll.GetUp.RISE",
+    "value": {
+     "make": "com.jaymoskitchen.ragdoll.GetUp$Rise",
+     "with": [
+      "=now+t",
+      true,
+      true,
+      0,
+      false,
+      0,
+      0,
+      1,
+      1
+     ]
+    }
+   },
+   {
+    "at": 96,
+    "attach": "com.jaymoskitchen.ragdoll.GetUp.RISE",
+    "value": {
+     "make": "com.jaymoskitchen.ragdoll.GetUp$Rise",
+     "with": [
+      "=now+t",
+      true,
+      true,
+      0,
+      true,
+      0,
+      0,
+      1,
+      1
+     ]
+    }
+   },
+   {
+    "at": 119,
+    "attach": "com.jaymoskitchen.ragdoll.GetUp.RISE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskitchen.client.ragdoll.OptionPose",
+  "ticks": 102,
+  "note": "guard off the back 0-26, low kick off the belly 28-54, middle kick off the belly 56-81, spring kick off the back 83-99",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymoskitchen.ragdoll.GetUp.RISE",
+    "value": {
+     "make": "com.jaymoskitchen.ragdoll.GetUp$Rise",
+     "with": [
+      "=now+t",
+      true,
+      true,
+      0,
+      false,
+      2,
+      0
+     ]
+    }
+   },
+   {
+    "at": 28,
+    "attach": "com.jaymoskitchen.ragdoll.GetUp.RISE",
+    "value": {
+     "make": "com.jaymoskitchen.ragdoll.GetUp$Rise",
+     "with": [
+      "=now+t",
+      true,
+      false,
+      0,
+      false,
+      3,
+      0
+     ]
+    }
+   },
+   {
+    "at": 56,
+    "attach": "com.jaymoskitchen.ragdoll.GetUp.RISE",
+    "value": {
+     "make": "com.jaymoskitchen.ragdoll.GetUp$Rise",
+     "with": [
+      "=now+t",
+      true,
+      false,
+      0,
+      false,
+      4,
+      0
+     ]
+    }
+   },
+   {
+    "at": 83,
+    "attach": "com.jaymoskitchen.ragdoll.GetUp.RISE",
+    "value": {
+     "make": "com.jaymoskitchen.ragdoll.GetUp$Rise",
+     "with": [
+      "=now+t",
+      true,
+      true,
+      0,
+      false,
+      5,
+      0
+     ]
+    }
+   },
+   {
+    "at": 101,
+    "attach": "com.jaymoskitchen.ragdoll.GetUp.RISE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskitchen.client.ragdoll.RagdollPose",
+  "ticks": 120,
+  "note": "player only (the knock takes a ServerPlayer): knocked limp, then gets up; unsure: the client takes the knock only in survival and with no knock cooldown left from an earlier case",
+  "steps": [
+   {
+    "at": 0,
+    "call": "com.jaymoskitchen.ragdoll.LivingRagdolls.knock",
+    "with": [
+     {
+      "is": "body"
+     },
+     0.0,
+     0.3,
+     0.35
+    ]
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskitchen.client.corpse.ReanimatePose",
+  "ticks": 56,
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymoskitchen.corpse.Reanimation.RISING",
+    "value": {
+     "make": "java.lang.Long",
+     "with": [
+      "=now"
+     ]
+    }
+   },
+   {
+    "at": 54,
+    "attach": "com.jaymoskitchen.corpse.Reanimation.RISING",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskitchen.client.corpse.SnowMeltPose",
+  "ticks": 56,
+  "note": "in the game only a dying snow golem gets it; the squash itself works on any body",
+  "steps": [
+   {
+    "state": "com.jaymoskitchen.client.corpse.SnowMeltPose.KEY",
+    "value": "=clamp(t/50)"
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskitchen.client.spit.TearPose",
+  "ticks": 42,
+  "note": "two tears",
+  "steps": [
+   {
+    "at": 2,
+    "side": "client",
+    "call": "com.jaymoskitchen.client.spit.TearPose.start",
+    "with": [
+     "=id",
+     {
+      "is": "pos"
+     },
+     "=now+t-1"
+    ]
+   },
+   {
+    "at": 22,
+    "side": "client",
+    "call": "com.jaymoskitchen.client.spit.TearPose.start",
+    "with": [
+     "=id",
+     {
+      "is": "pos"
+     },
+     "=now+t-1"
+    ]
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskitchen.client.corpse.CrawlPose",
+  "ticks": 70,
+  "keys": [
+   "forward"
+  ],
+  "note": "army crawl, easing down and back up; a mob that isn't walking only struggles in place",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymoskitchen.archery.LegShots.CRAWL",
+    "value": {
+     "make": "java.lang.Long",
+     "with": [
+      "=(now+60)*4096+60"
+     ]
+    }
+   },
+   {
+    "at": 68,
+    "attach": "com.jaymoskitchen.archery.LegShots.CRAWL",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskitchen.client.corpse.GnawPose",
+  "ticks": 80,
+  "note": "down over it, a bite at 14 and 30, chewing from 45, up from 66",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymoskitchen.corpse.Gnawing.GNAWING",
+    "value": {
+     "make": "com.jaymoskitchen.corpse.Gnawing$Gnaw",
+     "with": [
+      0,
+      "=now",
+      -1,
+      false
+     ]
+    }
+   },
+   {
+    "at": 14,
+    "attach": "com.jaymoskitchen.corpse.Gnawing.GNAWING",
+    "value": {
+     "make": "com.jaymoskitchen.corpse.Gnawing$Gnaw",
+     "with": [
+      0,
+      "=now-14",
+      "=now",
+      false
+     ]
+    }
+   },
+   {
+    "at": 30,
+    "attach": "com.jaymoskitchen.corpse.Gnawing.GNAWING",
+    "value": {
+     "make": "com.jaymoskitchen.corpse.Gnawing$Gnaw",
+     "with": [
+      0,
+      "=now-30",
+      "=now",
+      false
+     ]
+    }
+   },
+   {
+    "at": 45,
+    "attach": "com.jaymoskitchen.corpse.Gnawing.GNAWING",
+    "value": {
+     "make": "com.jaymoskitchen.corpse.Gnawing$Gnaw",
+     "with": [
+      0,
+      "=now-45",
+      "=now-15",
+      true
+     ]
+    }
+   },
+   {
+    "at": 66,
+    "attach": "com.jaymoskitchen.corpse.Gnawing.GNAWING",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskitchen.client.handicap.HopPose",
+  "ticks": 50,
+  "keys": [
+   "forward"
+  ],
+  "note": "made for mobs on one leg; shows only while walking, so a mob standing still shows nothing",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymoskitchen.handicap.MobHandicaps.HOPPING",
+    "value": true
+   },
+   {
+    "at": 48,
+    "attach": "com.jaymoskitchen.handicap.MobHandicaps.HOPPING",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskitchen.client.corpse.DragPose",
+  "ticks": 60,
+  "keys": [
+   "forward"
+  ],
+  "note": "player only: one hand 0-28, both hands 29-59; the arm angles are chosen, not worked from a body",
+  "steps": [
+   {
+    "from": 0,
+    "to": 28,
+    "state": "com.jaymoskitchen.client.corpse.DragPose.KEY",
+    "value": {
+     "make": "com.jaymoskitchen.client.corpse.DragPose$Hold",
+     "with": [
+      1,
+      "=0.7+0.12*sin(t*0.3)",
+      0.25,
+      "=0.7-0.12*sin(t*0.3)",
+      -0.25
+     ]
+    }
+   },
+   {
+    "from": 29,
+    "state": "com.jaymoskitchen.client.corpse.DragPose.KEY",
+    "value": {
+     "make": "com.jaymoskitchen.client.corpse.DragPose$Hold",
+     "with": [
+      2,
+      "=0.7+0.12*sin(t*0.3)",
+      0.25,
+      "=0.7-0.12*sin(t*0.3)",
+      -0.25
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskitchen.client.corpse.CarryPose",
+  "ticks": 90,
+  "keys": [
+   "forward"
+  ],
+  "note": "player only: taken up in both arms 0-40, let go, then the one-handed hold 50-75",
+  "steps": [
+   {
+    "from": 0,
+    "to": 40,
+    "state": "com.jaymoskitchen.client.corpse.CarryPose.KEY",
+    "value": true
+   },
+   {
+    "from": 50,
+    "to": 75,
+    "state": "com.jaymoskitchen.client.corpse.CarryPose.ONE_HAND",
+    "value": true
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskitchen.client.climate.ShiverPose",
+  "ticks": 72,
+  "note": "player only: light 0-34, hard 35-68",
+  "steps": [
+   {
+    "from": 0,
+    "to": 34,
+    "attach": "com.jaymoskitchen.climate.Shivering.SHIVER",
+    "value": {
+     "as": "int",
+     "value": 1
+    }
+   },
+   {
+    "from": 35,
+    "to": 68,
+    "attach": "com.jaymoskitchen.climate.Shivering.SHIVER",
+    "value": {
+     "as": "int",
+     "value": 2
+    }
+   },
+   {
+    "at": 70,
+    "attach": "com.jaymoskitchen.climate.Shivering.SHIVER",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskitchen.client.snow.anim.HoldPose",
+  "ticks": 100,
+  "note": "player only: ball cradled at the chest 0-29, big ball overhead 30-59, cradled again from 60 and thrown from the chest at 76; unsure: the throw relies on the client seeing the held ball",
+  "steps": [
+   {
+    "at": 0,
+    "call": "setItemSlot",
+    "on": {
+     "is": "body"
+    },
+    "with": [
+     {
+      "enum": "net.minecraft.world.entity.EquipmentSlot.MAINHAND"
+     },
+     {
+      "call": "com.jaymoskitchen.snow.item.SnowballChunkItem.create",
+      "with": [
+       0.6
+      ]
+     }
+    ]
+   },
+   {
+    "at": 30,
+    "call": "setItemSlot",
+    "on": {
+     "is": "body"
+    },
+    "with": [
+     {
+      "enum": "net.minecraft.world.entity.EquipmentSlot.MAINHAND"
+     },
+     {
+      "call": "com.jaymoskitchen.snow.item.SnowballChunkItem.create",
+      "with": [
+       2.0
+      ]
+     }
+    ]
+   },
+   {
+    "at": 60,
+    "call": "setItemSlot",
+    "on": {
+     "is": "body"
+    },
+    "with": [
+     {
+      "enum": "net.minecraft.world.entity.EquipmentSlot.MAINHAND"
+     },
+     {
+      "call": "com.jaymoskitchen.snow.item.SnowballChunkItem.create",
+      "with": [
+       0.6
+      ]
+     }
+    ]
+   },
+   {
+    "at": 76,
+    "side": "client",
+    "call": "com.jaymoskitchen.client.snow.anim.SnowAnimations.playSmallThrow",
+    "with": [
+     {
+      "is": "body"
+     }
+    ]
+   },
+   {
+    "at": 98,
+    "call": "setItemSlot",
+    "on": {
+     "is": "body"
+    },
+    "with": [
+     {
+      "enum": "net.minecraft.world.entity.EquipmentSlot.MAINHAND"
+     },
+     {
+      "field": "net.minecraft.world.item.ItemStack.EMPTY"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "class": "com.jaymoskitchen.pw.client.combat.ParryPose",
+  "why": "Kitchen's copy of Powers' parry: it is drawn only by mixins that are off whenever Jaymo's Powers is installed, as in this rig."
+ },
+ {
+  "class": "com.jaymoskitchen.pw.client.combat.ReflexBlockPose",
+  "why": "Kitchen's copy of Powers' reflex block: it is drawn only by mixins that are off whenever Jaymo's Powers is installed, as in this rig."
+ },
+ {
+  "class": "com.jaymoskitchen.pw.client.freerun.moves.RunMovesPose",
+  "why": "Kitchen's copy of Powers' run moves pose: it is drawn only by mixins that are off whenever Jaymo's Powers is installed, as in this rig."
+ },
+ {
+  "class": "com.jaymoskitchen.pw.client.combat.ShakyPose",
+  "why": "Kitchen's copy of Powers' shaky block: it is drawn only by mixins that are off whenever Jaymo's Powers is installed, as in this rig."
+ },
+ {
+  "class": "com.jaymoskitchen.pw.client.combat.StaggerPose",
+  "why": "Kitchen's copy of Powers' stagger pose: it is drawn only by mixins that are off whenever Jaymo's Powers is installed, as in this rig."
+ },
+ {
+  "class": "com.jaymoskitchen.pw.client.power.web.WebWallRunPose",
+  "why": "Kitchen's copy of Powers' web wall run: it is drawn only by mixins that are off whenever Jaymo's Powers is installed, as in this rig."
+ },
+ {
+  "class": "com.jaymoskitchen.pw.client.freerun.BalancePose",
+  "why": "Kitchen's copy of Powers' beam balance: it is drawn only by mixins that are off whenever Jaymo's Powers is installed, as in this rig."
+ },
+ {
+  "class": "com.jaymoskitchen.pw.client.fishing.FishCarryPose",
+  "why": "Kitchen's copy of Powers' live fish hold: it is drawn only by mixins that are off whenever Jaymo's Powers is installed, as in this rig."
+ },
+ {
+  "class": "com.jaymoskitchen.pw.client.freerun.WeaponStabPose",
+  "why": "Kitchen's copy of Powers' wall stab hang: it is drawn only by mixins that are off whenever Jaymo's Powers is installed, as in this rig."
+ },
+ {
+  "class": "com.jaymoskitchen.pw.client.combat.BashPose",
+  "why": "Kitchen's copy of Powers' bash pose: it is drawn only by mixins that are off whenever Jaymo's Powers is installed, as in this rig."
+ },
+ {
+  "class": "com.jaymoskitchen.pw.client.MeditatePose",
+  "why": "Kitchen's copy of Powers' meditation: it is drawn only by mixins that are off whenever Jaymo's Powers is installed, as in this rig."
+ },
+ {
+  "class": "com.jaymoskitchen.pw.client.stamina.EvadePose",
+  "why": "Kitchen's copy of Powers' dodge: it is drawn only by mixins that are off whenever Jaymo's Powers is installed, as in this rig."
+ },
+ {
+  "class": "com.jaymoskitchen.pw.client.freerun.RunPose",
+  "why": "Kitchen's copy of Powers' run lean and slide: it is drawn only by mixins that are off whenever Jaymo's Powers is installed, as in this rig."
+ },
+ {
+  "class": "com.jaymoskitchen.pw.client.finisher.FinisherPose",
+  "why": "Kitchen's copy of Powers' finisher: it is drawn only by mixins that are off whenever Jaymo's Powers is installed, as in this rig."
+ },
+ {
+  "class": "com.jaymoskitchen.pw.client.combat.AttentionPose",
+  "why": "Kitchen's copy of Powers' polearm attention stance: it is drawn only by mixins that are off whenever Jaymo's Powers is installed, as in this rig."
+ },
+ {
+  "class": "com.jaymoskitchen.pw.client.freerun.BarHangPose",
+  "why": "Kitchen's copy of Powers' bar hang: it is drawn only by mixins that are off whenever Jaymo's Powers is installed, as in this rig."
+ },
+ {
+  "class": "com.jaymoskitchen.pw.client.power.web.WebParkourPose",
+  "why": "Kitchen's copy of Powers' web parkour: it is drawn only by mixins that are off whenever Jaymo's Powers is installed, as in this rig."
+ },
+ {
+  "class": "com.jaymoskitchen.pw.client.LedgePose",
+  "why": "Kitchen's copy of Powers' ledge hang: it is drawn only by mixins that are off whenever Jaymo's Powers is installed, as in this rig."
+ },
+ {
+  "class": "com.jaymoskitchen.pw.client.EmotePose",
+  "why": "Kitchen's copy of Powers' emotes: it is drawn only by mixins that are off whenever Jaymo's Powers is installed, as in this rig."
+ },
+ {
+  "class": "com.jaymoskitchen.pw.client.ShadowArtsPose",
+  "why": "Kitchen's copy of Powers' shadow arts: it is drawn only by mixins that are off whenever Jaymo's Powers is installed, as in this rig."
+ },
+ {
+  "class": "com.jaymoskitchen.pw.client.combat.ArmedPose",
+  "why": "Kitchen's copy of Powers' armed stances: it is drawn only by mixins that are off whenever Jaymo's Powers is installed, as in this rig."
+ },
+ {
+  "class": "com.jaymoskitchen.pw.client.combat.GrapplePose",
+  "why": "Kitchen's copy of Powers' grapple: it is drawn only by mixins that are off whenever Jaymo's Powers is installed, as in this rig."
+ },
+ {
+  "class": "com.jaymoskitchen.pw.client.freerun.UpRunPose",
+  "why": "Kitchen's copy of Powers' wall up-run: it is drawn only by mixins that are off whenever Jaymo's Powers is installed, as in this rig."
+ },
+ {
+  "class": "com.jaymoskitchen.pw.client.MountClimbPose",
+  "why": "Kitchen's copy of Powers' mount climb: it is drawn only by mixins that are off whenever Jaymo's Powers is installed, as in this rig."
+ },
+ {
+  "class": "com.jaymoskitchen.pw.client.ExpressionPose",
+  "why": "Kitchen's copy of Powers' facial-expression gestures: it is drawn only by mixins that are off whenever Jaymo's Powers is installed, as in this rig."
+ },
+ {
+  "class": "com.jaymoskitchen.pw.client.PoseBlend",
+  "why": "An easing engine other poses use, not a pose; its users are off whenever Jaymo's Powers is installed, as in this rig."
+ },
+ {
+  "class": "com.jaymoskitchen.pw.client.combat.PoseEase",
+  "why": "An easing pass over other poses, not a pose; its only caller is off whenever Jaymo's Powers is installed, as in this rig."
+ },
+ {
+  "class": "com.jaymoskitchen.client.rest.CuddlePose",
+  "why": "Kitchen's cuddle and floor-lying pose: it is drawn only by mixins that are off whenever Jaymo's Powers is installed, as in this rig."
+ }
+]

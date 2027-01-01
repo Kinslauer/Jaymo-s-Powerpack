@@ -1,0 +1,2144 @@
+[
+ {
+  "class": "com.jaymospowers.client.power.nanite.look.BarrageLook",
+  "ticks": 50,
+  "note": "a player only (the drawing state is filled for players alone); the fists pound for 40 ticks",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.power.nanite.form.PunchRules.RUSH",
+    "value": {
+     "make": "com.jaymospowers.power.nanite.form.PunchRules$Rush",
+     "with": [
+      "=now",
+      "=now+40",
+      {
+       "vec": [
+        0,
+        1.5,
+        3
+       ]
+      },
+      -1
+     ]
+    }
+   },
+   {
+    "at": 46,
+    "attach": "com.jaymospowers.power.nanite.form.PunchRules.RUSH",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.chrono.ChronoReelPose",
+  "ticks": 112,
+  "note": "the flinch, then the six strike reels in order: gut, spin, knock, stagger, lift, crumple",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.power.chrono.ChronoFlow.REEL",
+    "value": {
+     "make": "com.jaymospowers.power.chrono.ChronoFlow$Reel",
+     "with": [
+      "=now",
+      0,
+      1,
+      0
+     ]
+    }
+   },
+   {
+    "at": 10,
+    "attach": "com.jaymospowers.power.chrono.ChronoFlow.REEL",
+    "value": {
+     "make": "com.jaymospowers.power.chrono.ChronoFlow$Reel",
+     "with": [
+      "=now+10",
+      2,
+      1,
+      0
+     ]
+    }
+   },
+   {
+    "at": 26,
+    "attach": "com.jaymospowers.power.chrono.ChronoFlow.REEL",
+    "value": {
+     "make": "com.jaymospowers.power.chrono.ChronoFlow$Reel",
+     "with": [
+      "=now+26",
+      2,
+      -1,
+      1
+     ]
+    }
+   },
+   {
+    "at": 42,
+    "attach": "com.jaymospowers.power.chrono.ChronoFlow.REEL",
+    "value": {
+     "make": "com.jaymospowers.power.chrono.ChronoFlow$Reel",
+     "with": [
+      "=now+42",
+      2,
+      1,
+      2
+     ]
+    }
+   },
+   {
+    "at": 58,
+    "attach": "com.jaymospowers.power.chrono.ChronoFlow.REEL",
+    "value": {
+     "make": "com.jaymospowers.power.chrono.ChronoFlow$Reel",
+     "with": [
+      "=now+58",
+      2,
+      -1,
+      3
+     ]
+    }
+   },
+   {
+    "at": 74,
+    "attach": "com.jaymospowers.power.chrono.ChronoFlow.REEL",
+    "value": {
+     "make": "com.jaymospowers.power.chrono.ChronoFlow$Reel",
+     "with": [
+      "=now+74",
+      2,
+      1,
+      4
+     ]
+    }
+   },
+   {
+    "at": 90,
+    "attach": "com.jaymospowers.power.chrono.ChronoFlow.REEL",
+    "value": {
+     "make": "com.jaymospowers.power.chrono.ChronoFlow$Reel",
+     "with": [
+      "=now+90",
+      2,
+      -1,
+      5
+     ]
+    }
+   },
+   {
+    "at": 108,
+    "attach": "com.jaymospowers.power.chrono.ChronoFlow.REEL",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.nanite.look.GrappleLook",
+  "ticks": 60,
+  "keys": [
+   "jump"
+  ],
+  "foe": 8,
+  "note": "a player only; the arm shoots to a victim ahead, then jump reels in. unsure: how long the feet stay off the ground (the hanging legs show only then; on the ground it is the pulling pose)",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.power.nanite.form.NanoAttachments.STATE",
+    "value": {
+     "call": "asGrapple",
+     "on": {
+      "call": "withFeatures",
+      "on": {
+       "call": "withAbsorbed",
+       "on": {
+        "field": "com.jaymospowers.power.nanite.form.NanoState.DEFAULT"
+       },
+       "with": [
+        true
+       ]
+      },
+      "with": [
+       {
+        "field": "com.jaymospowers.power.nanite.form.NanoFeatures.ALL"
+       }
+      ]
+     },
+     "with": [
+      {
+       "make": "com.jaymospowers.power.nanite.form.GrappleHold",
+       "with": [
+        {
+         "vec": [
+          0,
+          1,
+          8
+         ]
+        },
+        {
+         "is": "pos"
+        },
+        {
+         "enum": "net.minecraft.core.Direction.UP"
+        },
+        "=now",
+        {
+         "is": "foe_id"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "at": 52,
+    "attach": "com.jaymospowers.power.nanite.form.NanoAttachments.STATE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.gravity.GravityBoardPose",
+  "ticks": 60,
+  "keys": [
+   "forward"
+  ],
+  "note": "a player only; riding stance while walking forward, no board entity (id -1)",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.power.gravity.GravityPower.ROCK_FLIGHT",
+    "value": {
+     "as": "int",
+     "value": -1
+    }
+   },
+   {
+    "at": 56,
+    "attach": "com.jaymospowers.power.gravity.GravityPower.ROCK_FLIGHT",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.gravity.GravityGraspPose",
+  "ticks": 48,
+  "note": "dragged down, then gets up",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.power.gravity.GravityOverturn.GRASP",
+    "value": {
+     "as": "long",
+     "value": "=now"
+    }
+   },
+   {
+    "at": 30,
+    "attach": "com.jaymospowers.power.gravity.GravityOverturn.GRASP",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.gravity.GravityKneelPose",
+  "ticks": 120,
+  "note": "kneel styles 0, 1 and 2, each resisting, dropping and getting up",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.power.gravity.GravityPower.KNEEL",
+    "value": {
+     "make": "com.jaymospowers.power.gravity.GravityPower$Kneel",
+     "with": [
+      0,
+      "=now"
+     ]
+    }
+   },
+   {
+    "at": 26,
+    "attach": "com.jaymospowers.power.gravity.GravityPower.KNEEL",
+    "value": null
+   },
+   {
+    "at": 40,
+    "attach": "com.jaymospowers.power.gravity.GravityPower.KNEEL",
+    "value": {
+     "make": "com.jaymospowers.power.gravity.GravityPower$Kneel",
+     "with": [
+      1,
+      "=now+40"
+     ]
+    }
+   },
+   {
+    "at": 66,
+    "attach": "com.jaymospowers.power.gravity.GravityPower.KNEEL",
+    "value": null
+   },
+   {
+    "at": 80,
+    "attach": "com.jaymospowers.power.gravity.GravityPower.KNEEL",
+    "value": {
+     "make": "com.jaymospowers.power.gravity.GravityPower$Kneel",
+     "with": [
+      2,
+      "=now+80"
+     ]
+    }
+   },
+   {
+    "at": 106,
+    "attach": "com.jaymospowers.power.gravity.GravityPower.KNEEL",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.gravity.GravityWalkPose",
+  "ticks": 84,
+  "keys": [
+   "forward"
+  ],
+  "note": "turned to a north wall, an east wall, the ceiling, then the forward-fall turn; no wall is there, only the body's turn",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.power.gravity.GravityWalk.SURFACE",
+    "value": {
+     "as": "int",
+     "value": 2
+    }
+   },
+   {
+    "at": 20,
+    "attach": "com.jaymospowers.power.gravity.GravityWalk.SURFACE",
+    "value": {
+     "as": "int",
+     "value": 5
+    }
+   },
+   {
+    "at": 40,
+    "attach": "com.jaymospowers.power.gravity.GravityWalk.SURFACE",
+    "value": {
+     "as": "int",
+     "value": 1
+    }
+   },
+   {
+    "at": 60,
+    "attach": "com.jaymospowers.power.gravity.GravityWalk.SURFACE",
+    "value": null
+   },
+   {
+    "at": 62,
+    "attach": "com.jaymospowers.power.gravity.GravityForward.FALLING",
+    "value": true
+   },
+   {
+    "at": 80,
+    "attach": "com.jaymospowers.power.gravity.GravityForward.FALLING",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.nanite.look.LandingLook",
+  "ticks": 52,
+  "note": "the one-knee landing, then the soft landing",
+  "steps": [
+   {
+    "at": 0,
+    "call": "com.jaymospowers.client.power.nanite.look.LandingLook.start",
+    "side": "client",
+    "with": [
+     "=id",
+     1.0
+    ]
+   },
+   {
+    "at": 40,
+    "call": "com.jaymospowers.client.power.nanite.look.LandingLook.startSoft",
+    "side": "client",
+    "with": [
+     "=id",
+     1.0
+    ]
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.nanite.look.ThrustLook",
+  "ticks": 80,
+  "keys": [
+   "jump",
+   "forward"
+  ],
+  "note": "a player only; jump and forward held, so it takes off and leans into flight",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.power.nanite.form.NanoAttachments.STATE",
+    "value": {
+     "call": "withForm",
+     "on": {
+      "call": "withFeatures",
+      "on": {
+       "call": "withAbsorbed",
+       "on": {
+        "field": "com.jaymospowers.power.nanite.form.NanoState.DEFAULT"
+       },
+       "with": [
+        true
+       ]
+      },
+      "with": [
+       {
+        "field": "com.jaymospowers.power.nanite.form.NanoFeatures.ALL"
+       }
+      ]
+     },
+     "with": [
+      {
+       "enum": "com.jaymospowers.power.nanite.form.NanoForm.THRUST"
+      }
+     ]
+    }
+   },
+   {
+    "at": 76,
+    "attach": "com.jaymospowers.power.nanite.form.NanoAttachments.STATE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.rig.RigPose",
+  "ticks": 120,
+  "note": "a player only; palm, launcher, knee landing, side kick, roundhouse, dash, punch. Hover, flight, unibeam, suit-up and arm-form kinds not shown",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.rig.RigMoves.MOVE",
+    "value": {
+     "make": "com.jaymospowers.rig.RigMoves$Move",
+     "with": [
+      1,
+      "=now"
+     ]
+    }
+   },
+   {
+    "at": 14,
+    "attach": "com.jaymospowers.rig.RigMoves.MOVE",
+    "value": {
+     "make": "com.jaymospowers.rig.RigMoves$Move",
+     "with": [
+      2,
+      "=now+14"
+     ]
+    }
+   },
+   {
+    "at": 32,
+    "attach": "com.jaymospowers.rig.RigMoves.MOVE",
+    "value": {
+     "make": "com.jaymospowers.rig.RigMoves$Move",
+     "with": [
+      4,
+      "=now+32"
+     ]
+    }
+   },
+   {
+    "at": 60,
+    "attach": "com.jaymospowers.rig.RigMoves.MOVE",
+    "value": {
+     "make": "com.jaymospowers.rig.RigMoves$Move",
+     "with": [
+      5,
+      "=now+60"
+     ]
+    }
+   },
+   {
+    "at": 74,
+    "attach": "com.jaymospowers.rig.RigMoves.MOVE",
+    "value": {
+     "make": "com.jaymospowers.rig.RigMoves$Move",
+     "with": [
+      26,
+      "=now+74"
+     ]
+    }
+   },
+   {
+    "at": 93,
+    "attach": "com.jaymospowers.rig.RigMoves.MOVE",
+    "value": {
+     "make": "com.jaymospowers.rig.RigMoves$Move",
+     "with": [
+      10,
+      "=now+93"
+     ]
+    }
+   },
+   {
+    "at": 107,
+    "attach": "com.jaymospowers.rig.RigMoves.MOVE",
+    "value": {
+     "make": "com.jaymospowers.rig.RigMoves$Move",
+     "with": [
+      11,
+      "=now+107"
+     ]
+    }
+   },
+   {
+    "at": 117,
+    "attach": "com.jaymospowers.rig.RigMoves.MOVE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.rig.RigGunsClient",
+  "why": "Nothing calls its applyModel and nothing ever sets its siegeActive to true, so it poses no body."
+ },
+ {
+  "class": "com.jaymospowers.client.power.smoke.SmokeMovePose",
+  "ticks": 120,
+  "note": "a player only; bomb, step, pyroclasm, rain, then pour, smother, gather, sky and feed. Arm, sight, ash, hover and jet not shown",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.power.smoke.SmokeMoves.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.smoke.SmokeMoves$Move",
+     "with": [
+      10,
+      "=now"
+     ]
+    }
+   },
+   {
+    "at": 13,
+    "attach": "com.jaymospowers.power.smoke.SmokeMoves.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.smoke.SmokeMoves$Move",
+     "with": [
+      11,
+      "=now+13"
+     ]
+    }
+   },
+   {
+    "at": 30,
+    "attach": "com.jaymospowers.power.smoke.SmokeMoves.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.smoke.SmokeMoves$Move",
+     "with": [
+      14,
+      "=now+30"
+     ]
+    }
+   },
+   {
+    "at": 47,
+    "attach": "com.jaymospowers.power.smoke.SmokeMoves.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.smoke.SmokeMoves$Move",
+     "with": [
+      13,
+      "=now+47"
+     ]
+    }
+   },
+   {
+    "at": 66,
+    "attach": "com.jaymospowers.power.smoke.SmokeMoves.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.smoke.SmokeMoves$Move",
+     "with": [
+      1,
+      "=now+66"
+     ]
+    }
+   },
+   {
+    "at": 76,
+    "attach": "com.jaymospowers.power.smoke.SmokeMoves.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.smoke.SmokeMoves$Move",
+     "with": [
+      2,
+      "=now+76"
+     ]
+    }
+   },
+   {
+    "at": 87,
+    "attach": "com.jaymospowers.power.smoke.SmokeMoves.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.smoke.SmokeMoves$Move",
+     "with": [
+      3,
+      "=now+87"
+     ]
+    }
+   },
+   {
+    "at": 97,
+    "attach": "com.jaymospowers.power.smoke.SmokeMoves.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.smoke.SmokeMoves$Move",
+     "with": [
+      4,
+      "=now+97"
+     ]
+    }
+   },
+   {
+    "at": 108,
+    "attach": "com.jaymospowers.power.smoke.SmokeMoves.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.smoke.SmokeMoves$Move",
+     "with": [
+      5,
+      "=now+108"
+     ]
+    }
+   },
+   {
+    "at": 118,
+    "attach": "com.jaymospowers.power.smoke.SmokeMoves.MOVE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.nanite.look.SuitCallPose",
+  "ticks": 76,
+  "note": "a player only; piece reactions 2 (default arms), 4 (stance), 8 (foot lift), gloves, flight",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.power.nanite.form.NanoAttachments.STATE",
+    "value": {
+     "call": "withSuited",
+     "on": {
+      "call": "withAbsorbed",
+      "on": {
+       "field": "com.jaymospowers.power.nanite.form.NanoState.DEFAULT"
+      },
+      "with": [
+       true
+      ]
+     },
+     "with": [
+      true
+     ]
+    }
+   },
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.power.nanite.form.NanoAttachments.SUIT_CALL",
+    "value": {
+     "as": "long",
+     "value": "=(now+t)*64+2"
+    }
+   },
+   {
+    "at": 14,
+    "attach": "com.jaymospowers.power.nanite.form.NanoAttachments.SUIT_CALL",
+    "value": {
+     "as": "long",
+     "value": "=(now+t)*64+4"
+    }
+   },
+   {
+    "at": 28,
+    "attach": "com.jaymospowers.power.nanite.form.NanoAttachments.SUIT_CALL",
+    "value": {
+     "as": "long",
+     "value": "=(now+t)*64+8"
+    }
+   },
+   {
+    "at": 42,
+    "attach": "com.jaymospowers.power.nanite.form.NanoAttachments.SUIT_CALL",
+    "value": {
+     "as": "long",
+     "value": "=(now+t)*64+16"
+    }
+   },
+   {
+    "at": 56,
+    "attach": "com.jaymospowers.power.nanite.form.NanoAttachments.SUIT_CALL",
+    "value": {
+     "as": "long",
+     "value": "=(now+t)*64+24"
+    }
+   },
+   {
+    "at": 72,
+    "attach": "com.jaymospowers.power.nanite.form.NanoAttachments.SUIT_CALL",
+    "value": null
+   },
+   {
+    "at": 72,
+    "attach": "com.jaymospowers.power.nanite.form.NanoAttachments.STATE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.wind.WindCyclonePose",
+  "ticks": 84,
+  "note": "a player only; right knee down, up, then mirrored",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.power.wind.WindCyclone.CYCLONE",
+    "value": {
+     "make": "com.jaymospowers.power.wind.WindCyclone$Stance",
+     "with": [
+      "=now",
+      false,
+      0,
+      2.0,
+      3.0
+     ]
+    }
+   },
+   {
+    "at": 30,
+    "attach": "com.jaymospowers.power.wind.WindCyclone.CYCLONE",
+    "value": null
+   },
+   {
+    "at": 45,
+    "attach": "com.jaymospowers.power.wind.WindCyclone.CYCLONE",
+    "value": {
+     "make": "com.jaymospowers.power.wind.WindCyclone$Stance",
+     "with": [
+      "=now+45",
+      true,
+      0,
+      2.0,
+      3.0
+     ]
+    }
+   },
+   {
+    "at": 72,
+    "attach": "com.jaymospowers.power.wind.WindCyclone.CYCLONE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.wind.WindMovePose",
+  "ticks": 120,
+  "note": "a player only; gather, push and uppercut, arms out, spin, lance, start of the dive",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.power.wind.WindMoves.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.wind.WindMoves$Move",
+     "with": [
+      0,
+      "=now"
+     ]
+    }
+   },
+   {
+    "at": 10,
+    "attach": "com.jaymospowers.power.wind.WindMoves.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.wind.WindMoves$Move",
+     "with": [
+      1,
+      "=now+10"
+     ]
+    }
+   },
+   {
+    "at": 23,
+    "attach": "com.jaymospowers.power.wind.WindMoves.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.wind.WindMoves$Move",
+     "with": [
+      2,
+      "=now+23"
+     ]
+    }
+   },
+   {
+    "at": 35,
+    "attach": "com.jaymospowers.power.wind.WindMoves.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.wind.WindMoves$Move",
+     "with": [
+      3,
+      "=now+35"
+     ]
+    }
+   },
+   {
+    "at": 76,
+    "attach": "com.jaymospowers.power.wind.WindMoves.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.wind.WindMoves$Move",
+     "with": [
+      4,
+      "=now+76"
+     ]
+    }
+   },
+   {
+    "at": 108,
+    "attach": "com.jaymospowers.power.wind.WindMoves.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.wind.WindMoves$Move",
+     "with": [
+      5,
+      "=now+108"
+     ]
+    }
+   },
+   {
+    "at": 119,
+    "attach": "com.jaymospowers.power.wind.WindMoves.MOVE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.wind.WindPose",
+  "ticks": 86,
+  "note": "a player only; a side kick and a back kick through the attachment, then laid-out flight and the brake put in the drawing state",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.power.wind.WindKick.KICKING",
+    "value": {
+     "make": "com.jaymospowers.power.wind.WindKick$Kicking",
+     "with": [
+      "=now",
+      false,
+      5,
+      6
+     ]
+    }
+   },
+   {
+    "at": 20,
+    "attach": "com.jaymospowers.power.wind.WindKick.KICKING",
+    "value": {
+     "make": "com.jaymospowers.power.wind.WindKick$Kicking",
+     "with": [
+      "=now+20",
+      true,
+      0,
+      6
+     ]
+    }
+   },
+   {
+    "at": 38,
+    "attach": "com.jaymospowers.power.wind.WindKick.KICKING",
+    "value": null
+   },
+   {
+    "from": 40,
+    "to": 80,
+    "state": "com.jaymospowers.client.power.wind.WindPose.KEY",
+    "value": "=ease((t-40)/8)*ease((80-t)/6)"
+   },
+   {
+    "from": 60,
+    "to": 75,
+    "state": "com.jaymospowers.client.power.wind.WindPose.BRAKE_KEY",
+    "value": "=ease((t-60)/4)*ease((75-t)/4)"
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.wind.WindWhistlePose",
+  "ticks": 40,
+  "note": "a player only; leans in while the jet is on, then rises",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.power.wind.WindJet.JETTING",
+    "value": true
+   },
+   {
+    "at": 25,
+    "attach": "com.jaymospowers.power.wind.WindJet.JETTING",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.wind.WindWobble",
+  "ticks": 50,
+  "note": "a player only; the in-air wobble",
+  "steps": [
+   {
+    "from": 0,
+    "to": 49,
+    "state": "com.jaymospowers.client.power.wind.WindWobble.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.wind.WindWobble$Wobble",
+     "with": [
+      "=clamp(t/7)*clamp((49-t)/4)",
+      "=t"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.arsenal.ArsenalArmPose",
+  "ticks": 90,
+  "note": "a player only; portal reach, flintlock draw, holster-and-draw string, flintlock aim. Recoil not shown",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.power.arsenal.ArsenalReach.REACH",
+    "value": {
+     "make": "com.jaymospowers.power.arsenal.ArsenalReach$Reach",
+     "with": [
+      "=now",
+      {
+       "item": "minecraft:iron_sword"
+      }
+     ]
+    }
+   },
+   {
+    "at": 30,
+    "attach": "com.jaymospowers.power.arsenal.ArsenalReach.REACH",
+    "value": null
+   },
+   {
+    "at": 33,
+    "attach": "com.jaymospowers.armory.FlintlockDraw.DRAW",
+    "value": {
+     "make": "com.jaymospowers.armory.FlintlockDraw$Draw",
+     "with": [
+      "=now+33",
+      0,
+      false
+     ]
+    }
+   },
+   {
+    "at": 47,
+    "attach": "com.jaymospowers.armory.FlintlockDraw.DRAW",
+    "value": null
+   },
+   {
+    "at": 50,
+    "attach": "com.jaymospowers.armory.FlintlockString.STRING",
+    "value": {
+     "make": "com.jaymospowers.armory.FlintlockString$Draw",
+     "with": [
+      "=now+50",
+      2,
+      4,
+      false
+     ]
+    }
+   },
+   {
+    "at": 65,
+    "attach": "com.jaymospowers.armory.FlintlockString.STRING",
+    "value": null
+   },
+   {
+    "at": 68,
+    "call": "setItemSlot",
+    "on": {
+     "is": "body"
+    },
+    "with": [
+     {
+      "enum": "net.minecraft.world.entity.EquipmentSlot.MAINHAND"
+     },
+     {
+      "item": "jaymospowers:flintlock"
+     }
+    ]
+   },
+   {
+    "at": 86,
+    "call": "setItemSlot",
+    "on": {
+     "is": "body"
+    },
+    "with": [
+     {
+      "enum": "net.minecraft.world.entity.EquipmentSlot.MAINHAND"
+     },
+     {
+      "item": "minecraft:air"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.arsenal.ArsenalMovesPose",
+  "ticks": 106,
+  "note": "a player only; rain storm, honeycomb, fireworks, spin, stab, dance, uppercut",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.power.arsenal.ArsenalFarMoves.POSE",
+    "value": {
+     "as": "int",
+     "value": 1
+    }
+   },
+   {
+    "at": 15,
+    "attach": "com.jaymospowers.power.arsenal.ArsenalFarMoves.POSE",
+    "value": {
+     "as": "int",
+     "value": 2
+    }
+   },
+   {
+    "at": 30,
+    "attach": "com.jaymospowers.power.arsenal.ArsenalFarMoves.POSE",
+    "value": {
+     "as": "int",
+     "value": 3
+    }
+   },
+   {
+    "at": 45,
+    "attach": "com.jaymospowers.power.arsenal.ArsenalFarMoves.POSE",
+    "value": null
+   },
+   {
+    "at": 45,
+    "attach": "com.jaymospowers.power.arsenal.ArsenalCloseMoves.POSE",
+    "value": {
+     "as": "int",
+     "value": 1
+    }
+   },
+   {
+    "at": 60,
+    "attach": "com.jaymospowers.power.arsenal.ArsenalCloseMoves.POSE",
+    "value": {
+     "as": "int",
+     "value": 2
+    }
+   },
+   {
+    "at": 75,
+    "attach": "com.jaymospowers.power.arsenal.ArsenalCloseMoves.POSE",
+    "value": {
+     "as": "int",
+     "value": 3
+    }
+   },
+   {
+    "at": 90,
+    "attach": "com.jaymospowers.power.arsenal.ArsenalCloseMoves.POSE",
+    "value": {
+     "as": "int",
+     "value": 4
+    }
+   },
+   {
+    "at": 102,
+    "attach": "com.jaymospowers.power.arsenal.ArsenalCloseMoves.POSE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.arsenal.ArsenalStanceShow",
+  "ticks": 120,
+  "note": "a player only, standing; the twelve stance flourishes (stances 0 to 3, variants 0 to 2), 10 ticks each",
+  "steps": [
+   {
+    "at": 0,
+    "put": "com.jaymospowers.client.power.arsenal.ArsenalStanceShow.SHOWN",
+    "value": {
+     "make": "com.jaymospowers.client.power.arsenal.ArsenalStanceShow$Shown",
+     "with": [
+      0,
+      0,
+      "=now"
+     ]
+    }
+   },
+   {
+    "at": 10,
+    "put": "com.jaymospowers.client.power.arsenal.ArsenalStanceShow.SHOWN",
+    "value": {
+     "make": "com.jaymospowers.client.power.arsenal.ArsenalStanceShow$Shown",
+     "with": [
+      0,
+      1,
+      "=now+10"
+     ]
+    }
+   },
+   {
+    "at": 20,
+    "put": "com.jaymospowers.client.power.arsenal.ArsenalStanceShow.SHOWN",
+    "value": {
+     "make": "com.jaymospowers.client.power.arsenal.ArsenalStanceShow$Shown",
+     "with": [
+      0,
+      2,
+      "=now+20"
+     ]
+    }
+   },
+   {
+    "at": 30,
+    "put": "com.jaymospowers.client.power.arsenal.ArsenalStanceShow.SHOWN",
+    "value": {
+     "make": "com.jaymospowers.client.power.arsenal.ArsenalStanceShow$Shown",
+     "with": [
+      1,
+      0,
+      "=now+30"
+     ]
+    }
+   },
+   {
+    "at": 40,
+    "put": "com.jaymospowers.client.power.arsenal.ArsenalStanceShow.SHOWN",
+    "value": {
+     "make": "com.jaymospowers.client.power.arsenal.ArsenalStanceShow$Shown",
+     "with": [
+      1,
+      1,
+      "=now+40"
+     ]
+    }
+   },
+   {
+    "at": 50,
+    "put": "com.jaymospowers.client.power.arsenal.ArsenalStanceShow.SHOWN",
+    "value": {
+     "make": "com.jaymospowers.client.power.arsenal.ArsenalStanceShow$Shown",
+     "with": [
+      1,
+      2,
+      "=now+50"
+     ]
+    }
+   },
+   {
+    "at": 60,
+    "put": "com.jaymospowers.client.power.arsenal.ArsenalStanceShow.SHOWN",
+    "value": {
+     "make": "com.jaymospowers.client.power.arsenal.ArsenalStanceShow$Shown",
+     "with": [
+      2,
+      0,
+      "=now+60"
+     ]
+    }
+   },
+   {
+    "at": 70,
+    "put": "com.jaymospowers.client.power.arsenal.ArsenalStanceShow.SHOWN",
+    "value": {
+     "make": "com.jaymospowers.client.power.arsenal.ArsenalStanceShow$Shown",
+     "with": [
+      2,
+      1,
+      "=now+70"
+     ]
+    }
+   },
+   {
+    "at": 80,
+    "put": "com.jaymospowers.client.power.arsenal.ArsenalStanceShow.SHOWN",
+    "value": {
+     "make": "com.jaymospowers.client.power.arsenal.ArsenalStanceShow$Shown",
+     "with": [
+      2,
+      2,
+      "=now+80"
+     ]
+    }
+   },
+   {
+    "at": 90,
+    "put": "com.jaymospowers.client.power.arsenal.ArsenalStanceShow.SHOWN",
+    "value": {
+     "make": "com.jaymospowers.client.power.arsenal.ArsenalStanceShow$Shown",
+     "with": [
+      3,
+      0,
+      "=now+90"
+     ]
+    }
+   },
+   {
+    "at": 100,
+    "put": "com.jaymospowers.client.power.arsenal.ArsenalStanceShow.SHOWN",
+    "value": {
+     "make": "com.jaymospowers.client.power.arsenal.ArsenalStanceShow$Shown",
+     "with": [
+      3,
+      1,
+      "=now+100"
+     ]
+    }
+   },
+   {
+    "at": 110,
+    "put": "com.jaymospowers.client.power.arsenal.ArsenalStanceShow.SHOWN",
+    "value": {
+     "make": "com.jaymospowers.client.power.arsenal.ArsenalStanceShow$Shown",
+     "with": [
+      3,
+      2,
+      "=now+110"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.chrono.ChronoFlowPose",
+  "ticks": 120,
+  "note": "a player only; jab, hook, uppercut, lunge, kick, barrage, spin, push, crowd counter. Rapid and other counters not shown",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.power.chrono.ChronoFlow.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.chrono.ChronoFlow$Move",
+     "with": [
+      0,
+      "=now",
+      -1,
+      1,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "at": 8,
+    "attach": "com.jaymospowers.power.chrono.ChronoFlow.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.chrono.ChronoFlow$Move",
+     "with": [
+      1,
+      "=now+8",
+      -1,
+      -1,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "at": 17,
+    "attach": "com.jaymospowers.power.chrono.ChronoFlow.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.chrono.ChronoFlow$Move",
+     "with": [
+      2,
+      "=now+17",
+      -1,
+      1,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "at": 27,
+    "attach": "com.jaymospowers.power.chrono.ChronoFlow.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.chrono.ChronoFlow$Move",
+     "with": [
+      3,
+      "=now+27",
+      -1,
+      -1,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "at": 38,
+    "attach": "com.jaymospowers.power.chrono.ChronoFlow.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.chrono.ChronoFlow$Move",
+     "with": [
+      4,
+      "=now+38",
+      -1,
+      1,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "at": 52,
+    "attach": "com.jaymospowers.power.chrono.ChronoFlow.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.chrono.ChronoFlow$Move",
+     "with": [
+      7,
+      "=now+52",
+      -1,
+      -1,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "at": 74,
+    "attach": "com.jaymospowers.power.chrono.ChronoFlow.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.chrono.ChronoFlow$Move",
+     "with": [
+      8,
+      "=now+74",
+      -1,
+      1,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "at": 90,
+    "attach": "com.jaymospowers.power.chrono.ChronoFlow.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.chrono.ChronoFlow$Move",
+     "with": [
+      9,
+      "=now+90",
+      -1,
+      -1,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "at": 106,
+    "attach": "com.jaymospowers.power.chrono.ChronoFlow.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.chrono.ChronoFlow$Move",
+     "with": [
+      5,
+      "=now+106",
+      -1,
+      1,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "at": 118,
+    "attach": "com.jaymospowers.power.chrono.ChronoFlow.MOVE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.chrono.ChronoRunPose",
+  "ticks": 50,
+  "keys": [
+   "forward",
+   "sprint"
+  ],
+  "note": "a player only; the leaning run",
+  "steps": [
+   {
+    "from": 0,
+    "to": 49,
+    "state": "com.jaymospowers.client.power.chrono.ChronoRunPose.KEY",
+    "value": "=ease(t/8)*ease((49-t)/8)"
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.chrono.ChronoRushClient",
+  "ticks": 114,
+  "note": "a player only; the pose of the first-person lead copy put on the body itself: left, right, kick, lunge, uppercut, weapon, barrage, dash, then running dash",
+  "steps": [
+   {
+    "from": 0,
+    "to": 11,
+    "state": "com.jaymospowers.client.power.chrono.ChronoRushClient.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.chrono.ChronoRushClient$Pose",
+     "with": [
+      {
+       "enum": "com.jaymospowers.power.chrono.ChronoRush$Action.LEFT"
+      },
+      "=t-0",
+      0.0,
+      true
+     ]
+    }
+   },
+   {
+    "from": 12,
+    "to": 23,
+    "state": "com.jaymospowers.client.power.chrono.ChronoRushClient.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.chrono.ChronoRushClient$Pose",
+     "with": [
+      {
+       "enum": "com.jaymospowers.power.chrono.ChronoRush$Action.RIGHT"
+      },
+      "=t-12",
+      0.0,
+      true
+     ]
+    }
+   },
+   {
+    "from": 24,
+    "to": 35,
+    "state": "com.jaymospowers.client.power.chrono.ChronoRushClient.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.chrono.ChronoRushClient$Pose",
+     "with": [
+      {
+       "enum": "com.jaymospowers.power.chrono.ChronoRush$Action.KICK"
+      },
+      "=t-24",
+      0.0,
+      true
+     ]
+    }
+   },
+   {
+    "from": 36,
+    "to": 47,
+    "state": "com.jaymospowers.client.power.chrono.ChronoRushClient.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.chrono.ChronoRushClient$Pose",
+     "with": [
+      {
+       "enum": "com.jaymospowers.power.chrono.ChronoRush$Action.LUNGE"
+      },
+      "=t-36",
+      0.0,
+      true
+     ]
+    }
+   },
+   {
+    "from": 48,
+    "to": 56,
+    "state": "com.jaymospowers.client.power.chrono.ChronoRushClient.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.chrono.ChronoRushClient$Pose",
+     "with": [
+      {
+       "enum": "com.jaymospowers.power.chrono.ChronoRush$Action.UPPERCUT"
+      },
+      "=t-48",
+      0.0,
+      true
+     ]
+    }
+   },
+   {
+    "from": 57,
+    "to": 66,
+    "state": "com.jaymospowers.client.power.chrono.ChronoRushClient.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.chrono.ChronoRushClient$Pose",
+     "with": [
+      {
+       "enum": "com.jaymospowers.power.chrono.ChronoRush$Action.WEAPON"
+      },
+      "=t-57",
+      0.0,
+      true
+     ]
+    }
+   },
+   {
+    "from": 67,
+    "to": 86,
+    "state": "com.jaymospowers.client.power.chrono.ChronoRushClient.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.chrono.ChronoRushClient$Pose",
+     "with": [
+      {
+       "enum": "com.jaymospowers.power.chrono.ChronoRush$Action.BARRAGE"
+      },
+      "=t-67",
+      0.0,
+      true
+     ]
+    }
+   },
+   {
+    "from": 87,
+    "to": 98,
+    "state": "com.jaymospowers.client.power.chrono.ChronoRushClient.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.chrono.ChronoRushClient$Pose",
+     "with": [
+      {
+       "enum": "com.jaymospowers.power.chrono.ChronoRush$Action.DASH"
+      },
+      "=t-87",
+      0.0,
+      true
+     ]
+    }
+   },
+   {
+    "from": 99,
+    "to": 112,
+    "state": "com.jaymospowers.client.power.chrono.ChronoRushClient.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.chrono.ChronoRushClient$Pose",
+     "with": [
+      {
+       "enum": "com.jaymospowers.power.chrono.ChronoRush$Action.DASH"
+      },
+      "=t",
+      1.0,
+      true
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.cryo.CryoPose",
+  "ticks": 120,
+  "note": "a player only; shards, freeze, wall, slide kick, breath, blizzard, then the slide put in the drawing state (it needs the Cryo power). unsure: the server may end the breath early without the power",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.power.cryo.CryoMoves.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.cryo.CryoMoves$Move",
+     "with": [
+      10,
+      "=now"
+     ]
+    }
+   },
+   {
+    "at": 15,
+    "attach": "com.jaymospowers.power.cryo.CryoMoves.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.cryo.CryoMoves$Move",
+     "with": [
+      11,
+      "=now+15"
+     ]
+    }
+   },
+   {
+    "at": 30,
+    "attach": "com.jaymospowers.power.cryo.CryoMoves.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.cryo.CryoMoves$Move",
+     "with": [
+      12,
+      "=now+30"
+     ]
+    }
+   },
+   {
+    "at": 47,
+    "attach": "com.jaymospowers.power.cryo.CryoMoves.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.cryo.CryoMoves$Move",
+     "with": [
+      13,
+      "=now+47"
+     ]
+    }
+   },
+   {
+    "at": 68,
+    "attach": "com.jaymospowers.power.cryo.CryoMoves.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.cryo.CryoMoves$Move",
+     "with": [
+      1,
+      "=now+68"
+     ]
+    }
+   },
+   {
+    "at": 86,
+    "attach": "com.jaymospowers.power.cryo.CryoMoves.MOVE",
+    "value": null
+   },
+   {
+    "at": 87,
+    "attach": "com.jaymospowers.power.cryo.CryoBlizzard.STORM",
+    "value": {
+     "as": "long",
+     "value": "=now+87"
+    }
+   },
+   {
+    "at": 104,
+    "attach": "com.jaymospowers.power.cryo.CryoBlizzard.STORM",
+    "value": null
+   },
+   {
+    "from": 106,
+    "to": 119,
+    "state": "com.jaymospowers.client.power.cryo.CryoPose.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.cryo.CryoPose$Pose",
+     "with": [
+      "=clamp((t-105)/4)",
+      0.0,
+      1.0,
+      1.0,
+      "=t*0.73",
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0,
+      0.0,
+      "=t"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.darktide.DarktidePose",
+  "ticks": 120,
+  "note": "strike, riposte, crescent, ink cross, stance, pounce aim and stab, barrage, cast, guard; from tick 100 a mob also crawls (unsure: only if its type is in Darktide's humanoid tag). Charge, sink, dash, reel, stagger, flurry not shown",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.power.darktide.DarktideState.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.darktide.DarktideState$Move",
+     "with": [
+      1,
+      "=now",
+      8,
+      0
+     ]
+    }
+   },
+   {
+    "at": 9,
+    "attach": "com.jaymospowers.power.darktide.DarktideState.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.darktide.DarktideState$Move",
+     "with": [
+      2,
+      "=now+9",
+      10,
+      0
+     ]
+    }
+   },
+   {
+    "at": 20,
+    "attach": "com.jaymospowers.power.darktide.DarktideState.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.darktide.DarktideState$Move",
+     "with": [
+      3,
+      "=now+20",
+      10,
+      0
+     ]
+    }
+   },
+   {
+    "at": 31,
+    "attach": "com.jaymospowers.power.darktide.DarktideState.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.darktide.DarktideState$Move",
+     "with": [
+      4,
+      "=now+31",
+      10,
+      0
+     ]
+    }
+   },
+   {
+    "at": 42,
+    "attach": "com.jaymospowers.power.darktide.DarktideState.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.darktide.DarktideState$Move",
+     "with": [
+      5,
+      "=now+42",
+      16,
+      2
+     ]
+    }
+   },
+   {
+    "at": 59,
+    "attach": "com.jaymospowers.power.darktide.DarktideState.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.darktide.DarktideState$Move",
+     "with": [
+      7,
+      "=now+59",
+      10,
+      0
+     ]
+    }
+   },
+   {
+    "at": 70,
+    "attach": "com.jaymospowers.power.darktide.DarktideState.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.darktide.DarktideState$Move",
+     "with": [
+      8,
+      "=now+70",
+      12,
+      3
+     ]
+    }
+   },
+   {
+    "at": 83,
+    "attach": "com.jaymospowers.power.darktide.DarktideState.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.darktide.DarktideState$Move",
+     "with": [
+      9,
+      "=now+83",
+      12,
+      0
+     ]
+    }
+   },
+   {
+    "at": 96,
+    "attach": "com.jaymospowers.power.darktide.DarktideState.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.darktide.DarktideState$Move",
+     "with": [
+      12,
+      "=now+96",
+      12,
+      0
+     ]
+    }
+   },
+   {
+    "at": 108,
+    "attach": "com.jaymospowers.power.darktide.DarktideState.MOVE",
+    "value": null
+   },
+   {
+    "at": 108,
+    "attach": "com.jaymospowers.power.darktide.DarktideState.GUARD",
+    "value": {
+     "as": "long",
+     "value": "=now+108"
+    }
+   },
+   {
+    "at": 116,
+    "attach": "com.jaymospowers.power.darktide.DarktideState.GUARD",
+    "value": null
+   },
+   {
+    "at": 100,
+    "attach": "com.jaymospowers.power.darktide.DarktideState.CRIPPLE",
+    "value": {
+     "as": "long",
+     "value": "=now+118"
+    }
+   },
+   {
+    "at": 119,
+    "attach": "com.jaymospowers.power.darktide.DarktideState.CRIPPLE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.gravity.GravityArmPose",
+  "ticks": 120,
+  "foe": 6,
+  "note": "a player only; one-hand grip, two-hand aim, plain slam, heavy slam with the flip, fall kick",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.power.gravity.GravityPower.GRIP",
+    "value": {
+     "as": "int",
+     "value": {
+      "is": "foe_id"
+     }
+    }
+   },
+   {
+    "at": 22,
+    "attach": "com.jaymospowers.power.gravity.GravityPower.GRIP",
+    "value": null
+   },
+   {
+    "at": 28,
+    "attach": "com.jaymospowers.power.gravity.GravityOverturn.AIM",
+    "value": {
+     "as": "int",
+     "value": {
+      "is": "foe_id"
+     }
+    }
+   },
+   {
+    "at": 48,
+    "attach": "com.jaymospowers.power.gravity.GravityOverturn.AIM",
+    "value": null
+   },
+   {
+    "at": 54,
+    "attach": "com.jaymospowers.power.gravity.GravityPower.SLAM_POSE",
+    "value": {
+     "make": "com.jaymospowers.power.gravity.GravityPower$SlamPose",
+     "with": [
+      "=now+54",
+      10,
+      -1,
+      0,
+      false
+     ]
+    }
+   },
+   {
+    "at": 76,
+    "attach": "com.jaymospowers.power.gravity.GravityPower.SLAM_POSE",
+    "value": null
+   },
+   {
+    "at": 80,
+    "attach": "com.jaymospowers.power.gravity.GravityPower.SLAM_POSE",
+    "value": {
+     "make": "com.jaymospowers.power.gravity.GravityPower$SlamPose",
+     "with": [
+      "=now+80",
+      10,
+      -1,
+      1,
+      true
+     ]
+    }
+   },
+   {
+    "at": 102,
+    "attach": "com.jaymospowers.power.gravity.GravityPower.SLAM_POSE",
+    "value": null
+   },
+   {
+    "at": 105,
+    "attach": "com.jaymospowers.power.gravity.GravityFallKick.KICKING",
+    "value": true
+   },
+   {
+    "at": 117,
+    "attach": "com.jaymospowers.power.gravity.GravityFallKick.KICKING",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.heritage.HeritageMovesClient",
+  "ticks": 92,
+  "note": "a player only; the charge held as storm, sylvan, then dawn",
+  "steps": [
+   {
+    "at": 0,
+    "call": "addTag",
+    "on": {
+     "is": "body"
+    },
+    "with": [
+     "jaymoskingdoms_heritage_stormborn"
+    ]
+   },
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.power.heritage.HeritageMoves.BLOOD",
+    "value": {
+     "as": "int",
+     "value": 1
+    }
+   },
+   {
+    "at": 30,
+    "call": "removeTag",
+    "on": {
+     "is": "body"
+    },
+    "with": [
+     "jaymoskingdoms_heritage_stormborn"
+    ]
+   },
+   {
+    "at": 30,
+    "call": "addTag",
+    "on": {
+     "is": "body"
+    },
+    "with": [
+     "jaymoskingdoms_heritage_sylvan"
+    ]
+   },
+   {
+    "at": 30,
+    "attach": "com.jaymospowers.power.heritage.HeritageMoves.BLOOD",
+    "value": {
+     "as": "int",
+     "value": 3
+    }
+   },
+   {
+    "at": 60,
+    "call": "removeTag",
+    "on": {
+     "is": "body"
+    },
+    "with": [
+     "jaymoskingdoms_heritage_sylvan"
+    ]
+   },
+   {
+    "at": 60,
+    "call": "addTag",
+    "on": {
+     "is": "body"
+    },
+    "with": [
+     "jaymoskingdoms_heritage_dawnborn"
+    ]
+   },
+   {
+    "at": 60,
+    "attach": "com.jaymospowers.power.heritage.HeritageMoves.BLOOD",
+    "value": {
+     "as": "int",
+     "value": 2
+    }
+   },
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.power.heritage.HeritageMoves.CHARGE",
+    "value": 0.5
+   },
+   {
+    "at": 88,
+    "call": "removeTag",
+    "on": {
+     "is": "body"
+    },
+    "with": [
+     "jaymoskingdoms_heritage_dawnborn"
+    ]
+   },
+   {
+    "at": 88,
+    "attach": "com.jaymospowers.power.heritage.HeritageMoves.CHARGE",
+    "value": null
+   },
+   {
+    "at": 88,
+    "attach": "com.jaymospowers.power.heritage.HeritageMoves.BLOOD",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.smoke.SmokeFlightPose",
+  "ticks": 34,
+  "note": "a player only; it only hides the legs (shown here by the hard landing), no limb pose",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.power.smoke.SmokeMoves.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.smoke.SmokeMoves$Move",
+     "with": [
+      17,
+      "=now"
+     ]
+    }
+   },
+   {
+    "at": 30,
+    "attach": "com.jaymospowers.power.smoke.SmokeMoves.MOVE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.wind.WindFlightSwing",
+  "ticks": 106,
+  "held": "minecraft:iron_sword",
+  "note": "a player only; weapon swings in laid-out flight: slash, chop, thrust, spin, twirl",
+  "steps": [
+   {
+    "from": 0,
+    "to": 104,
+    "state": "com.jaymospowers.client.power.wind.WindPose.KEY",
+    "value": "=ease(t/6)*ease((104-t)/6)"
+   },
+   {
+    "from": 8,
+    "to": 25,
+    "state": "com.jaymospowers.client.power.wind.WindFlightSwing.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.wind.WindFlightSwing$Swing",
+     "with": [
+      "=clamp((t-8)/16)",
+      {
+       "enum": "com.jaymospowers.client.power.wind.WindFlightSwing$Style.SLASH"
+      },
+      1.0,
+      false,
+      false,
+      false
+     ]
+    }
+   },
+   {
+    "from": 26,
+    "to": 43,
+    "state": "com.jaymospowers.client.power.wind.WindFlightSwing.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.wind.WindFlightSwing$Swing",
+     "with": [
+      "=clamp((t-26)/16)",
+      {
+       "enum": "com.jaymospowers.client.power.wind.WindFlightSwing$Style.CHOP"
+      },
+      1.0,
+      false,
+      false,
+      false
+     ]
+    }
+   },
+   {
+    "from": 44,
+    "to": 61,
+    "state": "com.jaymospowers.client.power.wind.WindFlightSwing.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.wind.WindFlightSwing$Swing",
+     "with": [
+      "=clamp((t-44)/16)",
+      {
+       "enum": "com.jaymospowers.client.power.wind.WindFlightSwing$Style.THRUST"
+      },
+      1.0,
+      false,
+      false,
+      false
+     ]
+    }
+   },
+   {
+    "from": 62,
+    "to": 79,
+    "state": "com.jaymospowers.client.power.wind.WindFlightSwing.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.wind.WindFlightSwing$Swing",
+     "with": [
+      "=clamp((t-62)/16)",
+      {
+       "enum": "com.jaymospowers.client.power.wind.WindFlightSwing$Style.SPIN"
+      },
+      1.0,
+      false,
+      false,
+      false
+     ]
+    }
+   },
+   {
+    "from": 80,
+    "to": 97,
+    "state": "com.jaymospowers.client.power.wind.WindFlightSwing.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.wind.WindFlightSwing$Swing",
+     "with": [
+      "=ease((t-80)/4)*ease((97-t)/4)",
+      {
+       "enum": "com.jaymospowers.client.power.wind.WindFlightSwing$Style.TWIRL"
+      },
+      "=t*0.5",
+      false,
+      false,
+      false
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.power.wind.WindHoverSway",
+  "ticks": 80,
+  "note": "a player only; made-up gentle sway values in the range the springs give (the real ones follow the hovering player's motion and random gusts)",
+  "steps": [
+   {
+    "from": 0,
+    "to": 79,
+    "state": "com.jaymospowers.client.power.wind.WindHoverSway.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.power.wind.WindHoverSway$Sway",
+     "with": [
+      "=clamp(t/5)*clamp((79-t)/5)",
+      "=0.18*sin(t*0.12)",
+      "=0.15*sin(t*0.09)",
+      "=8*sin(t*0.07)",
+      "=0.04*sin(t*0.15)",
+      "=0.18*sin(t*0.12-0.8)",
+      "=0.18*sin(t*0.12-1.1)",
+      "=0.15*sin(t*0.09-0.8)",
+      {
+       "floats": [
+        "=0.05*sin(t*0.21)",
+        "=0.05*sin(t*0.17+2)",
+        "=0.05*sin(t*0.19+4)",
+        "=0.05*sin(t*0.23+1)"
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ }
+]

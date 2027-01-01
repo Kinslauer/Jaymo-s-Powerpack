@@ -1,5 +1,6 @@
 package com.jaymospowers.test.flesh.mixin;
 
+import com.jaymospowers.test.flesh.FleshTable;
 import com.jaymospowers.test.flesh.Recorder;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.renderer.culling.Frustum;
@@ -18,6 +19,7 @@ abstract class DispatcherMixin {
 	@Inject(method = "extractEntity", at = @At("RETURN"))
 	private void flesh$read(final Entity entity, final float partialTicks, final CallbackInfoReturnable<EntityRenderState> cir) {
 		Recorder.STATES.put(cir.getReturnValue(), entity);
+		FleshTable.read(entity, cir.getReturnValue());
 	}
 
 	@Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)

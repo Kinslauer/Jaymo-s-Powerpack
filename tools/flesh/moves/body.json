@@ -1,0 +1,2200 @@
+[
+ {
+  "class": "com.jaymospowers.client.MountClimbPose",
+  "ticks": 60,
+  "note": "the case's body is the mount: the player is put at its left side and climbs it by MountClimb.begin, is seated, and gets off at tick 52; does nothing on a body that isn't climbable (horse, pig, Aether rideable); unsure: a very wide mount may push the player off the spot and call the climb off",
+  "steps": [
+   {
+    "at": 0,
+    "call": "put",
+    "on": {
+     "field": "com.jaymospowers.core.MountClimb.SETTLED"
+    },
+    "with": [
+     {
+      "call": "getUUID",
+      "on": {
+       "is": "body"
+      },
+      "with": []
+     },
+     {
+      "as": "long",
+      "value": "=now+400"
+     }
+    ]
+   },
+   {
+    "at": 0,
+    "call": "teleportTo",
+    "on": {
+     "is": "me"
+    },
+    "with": [
+     {
+      "get": {
+       "vec": [
+        2.3,
+        0,
+        0
+       ]
+      },
+      "of": "x"
+     },
+     {
+      "get": {
+       "vec": [
+        2.3,
+        0,
+        0
+       ]
+      },
+      "of": "y"
+     },
+     {
+      "get": {
+       "vec": [
+        2.3,
+        0,
+        0
+       ]
+      },
+      "of": "z"
+     }
+    ]
+   },
+   {
+    "at": 1,
+    "call": "com.jaymospowers.core.MountClimb.begin",
+    "with": [
+     {
+      "is": "me"
+     },
+     {
+      "is": "body"
+     }
+    ]
+   },
+   {
+    "at": 52,
+    "call": "stopRiding",
+    "on": {
+     "is": "me"
+    },
+    "with": []
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.armory.RockThrowPose",
+  "ticks": 60,
+  "note": "wind-up, held full, thrown; the main-arm form of the synced value (a Lift's hurl), the only one your own client takes from the attachment; the off-hand rock throw is its mirror",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.ground.ThrownRocks.THROW",
+    "value": {
+     "as": "int",
+     "value": 268435833
+    }
+   },
+   {
+    "at": 34,
+    "attach": "com.jaymospowers.ground.ThrownRocks.THROW",
+    "value": {
+     "as": "int",
+     "value": 268435835
+    }
+   },
+   {
+    "at": 44,
+    "attach": "com.jaymospowers.ground.ThrownRocks.THROW",
+    "value": {
+     "as": "int",
+     "value": 268435834
+    }
+   },
+   {
+    "at": 54,
+    "attach": "com.jaymospowers.ground.ThrownRocks.THROW",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.wounds.ThrowOffPose",
+  "ticks": 70,
+  "note": "downed, then throws an execution off (drawn by CrawlPose or DownedPose with this class's kick)",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.core.wounds.Downed.DOWNED",
+    "value": {
+     "as": "long",
+     "value": "=now*2"
+    }
+   },
+   {
+    "at": 25,
+    "attach": "com.jaymospowers.core.finisher.ExecutionLock.THREW_OFF",
+    "value": {
+     "as": "long",
+     "value": "=now+25"
+    }
+   },
+   {
+    "at": 69,
+    "attach": "com.jaymospowers.core.wounds.Downed.DOWNED",
+    "value": null
+   },
+   {
+    "at": 69,
+    "attach": "com.jaymospowers.core.finisher.ExecutionLock.THREW_OFF",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.fx.AvatarCastingPoses",
+  "ticks": 45,
+  "note": "a clip library, shown through the Wind push (AIR_PUSH clip laid over WindMovePose's own pose); the other clips aren't shown",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.power.wind.WindMoves.MOVE",
+    "value": {
+     "make": "com.jaymospowers.power.wind.WindMoves$Move",
+     "with": [
+      1,
+      "=now"
+     ]
+    }
+   },
+   {
+    "at": 20,
+    "attach": "com.jaymospowers.power.wind.WindMoves.MOVE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.LedgePose",
+  "ticks": 75,
+  "note": "hang, shimmy, mantle (16 ticks); the prone climb isn't shown",
+  "steps": [
+   {
+    "from": 0,
+    "to": 19,
+    "state": "com.jaymospowers.client.LedgePose.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.LedgePose$State",
+     "with": [
+      -1,
+      "=t",
+      false,
+      0
+     ]
+    }
+   },
+   {
+    "from": 20,
+    "to": 39,
+    "state": "com.jaymospowers.client.LedgePose.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.LedgePose$State",
+     "with": [
+      -1,
+      "=t",
+      false,
+      1
+     ]
+    }
+   },
+   {
+    "from": 40,
+    "to": 55,
+    "state": "com.jaymospowers.client.LedgePose.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.LedgePose$State",
+     "with": [
+      "=(t-40)/16",
+      "=t",
+      false,
+      0
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.freerun.BarHangPose",
+  "ticks": 60,
+  "note": "player only; the hanging swing (not moving along the bar)",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.freerun.Freerun.HANG",
+    "value": {
+     "as": "int",
+     "value": 0
+    }
+   },
+   {
+    "at": 48,
+    "attach": "com.jaymospowers.freerun.Freerun.HANG",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.fight.ReflexBlockPose",
+  "ticks": 45,
+  "note": "weapon catch, then shield catch",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.fight.ReflexBlock.SHOWN",
+    "value": {
+     "as": "long",
+     "value": "=now*2"
+    }
+   },
+   {
+    "at": 20,
+    "attach": "com.jaymospowers.fight.ReflexBlock.SHOWN",
+    "value": {
+     "as": "long",
+     "value": "=(now+20)*2+1"
+    }
+   },
+   {
+    "at": 44,
+    "attach": "com.jaymospowers.fight.ReflexBlock.SHOWN",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.freerun.BalancePose",
+  "ticks": 60,
+  "steps": [
+   {
+    "from": 0,
+    "to": 59,
+    "state": "com.jaymospowers.client.freerun.BalancePose.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.freerun.BalancePose$Balance",
+     "with": [
+      "=t",
+      "=ease(t/4)"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.eden.DiskwingClient",
+  "why": "It is the Diskwing creature's own model and renderer, not a pose laid on a player or villager body."
+ },
+ {
+  "class": "com.jaymospowers.client.wounds.DownKickPose",
+  "ticks": 70,
+  "note": "downed, two kicks up at whoever stands over (drawn by CrawlPose or DownedPose)",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.core.wounds.Downed.DOWNED",
+    "value": {
+     "as": "long",
+     "value": "=now*2"
+    }
+   },
+   {
+    "at": 8,
+    "attach": "com.jaymospowers.core.wounds.DownedFight.ACT",
+    "value": {
+     "as": "long",
+     "value": "=(now+8)*4+1"
+    }
+   },
+   {
+    "at": 38,
+    "attach": "com.jaymospowers.core.wounds.DownedFight.ACT",
+    "value": {
+     "as": "long",
+     "value": "=(now+38)*4+1"
+    }
+   },
+   {
+    "at": 69,
+    "attach": "com.jaymospowers.core.wounds.DownedFight.ACT",
+    "value": null
+   },
+   {
+    "at": 69,
+    "attach": "com.jaymospowers.core.wounds.Downed.DOWNED",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.limbs.LimbPose",
+  "why": "It is an engine that works out the extra limbs' frame (tentacles, spider arms) for their looks to draw; it lays no pose on the body."
+ },
+ {
+  "class": "com.jaymospowers.client.fight.MobSwingPose",
+  "ticks": 90,
+  "held": "minecraft:iron_sword",
+  "note": "mob only (a player's body shows nothing): guard low, middle, high, then one sword stroke; unsure: the stroke's clip timing",
+  "steps": [
+   {
+    "at": 0,
+    "call": "put",
+    "on": {
+     "field": "com.jaymospowers.client.fight.MobSwingPose.GUARDS"
+    },
+    "with": [
+     {
+      "is": "body"
+     },
+     {
+      "enum": "com.jaymospowers.fight.GuardStance.LOW"
+     }
+    ],
+    "side": "client"
+   },
+   {
+    "at": 15,
+    "call": "put",
+    "on": {
+     "field": "com.jaymospowers.client.fight.MobSwingPose.GUARDS"
+    },
+    "with": [
+     {
+      "is": "body"
+     },
+     {
+      "enum": "com.jaymospowers.fight.GuardStance.MIDDLE"
+     }
+    ],
+    "side": "client"
+   },
+   {
+    "at": 30,
+    "call": "put",
+    "on": {
+     "field": "com.jaymospowers.client.fight.MobSwingPose.GUARDS"
+    },
+    "with": [
+     {
+      "is": "body"
+     },
+     {
+      "enum": "com.jaymospowers.fight.GuardStance.HIGH"
+     }
+    ],
+    "side": "client"
+   },
+   {
+    "at": 45,
+    "call": "remove",
+    "on": {
+     "field": "com.jaymospowers.client.fight.MobSwingPose.GUARDS"
+    },
+    "with": [
+     {
+      "is": "body"
+     }
+    ],
+    "side": "client"
+   },
+   {
+    "at": 50,
+    "call": "put",
+    "on": {
+     "field": "com.jaymospowers.client.fight.MobSwingPose.STROKES"
+    },
+    "with": [
+     {
+      "is": "body"
+     },
+     {
+      "make": "com.jaymospowers.client.fight.MobSwingPose$Stroke",
+      "with": [
+       {
+        "make": "com.jaymospowers.fight.Swing$Phase",
+        "with": [
+         "=id",
+         1,
+         1,
+         0,
+         0,
+         false,
+         false,
+         false,
+         0,
+         false,
+         0,
+         0,
+         false
+        ]
+       },
+       {
+        "get": {
+         "is": "body"
+        },
+        "of": "tickCount"
+       }
+      ]
+     }
+    ],
+    "side": "client"
+   },
+   {
+    "at": 75,
+    "call": "remove",
+    "on": {
+     "field": "com.jaymospowers.client.fight.MobSwingPose.STROKES"
+    },
+    "with": [
+     {
+      "is": "body"
+     }
+    ],
+    "side": "client"
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.PoseBlend",
+  "why": "It is the easing helper the other poses blend through, not a pose."
+ },
+ {
+  "class": "com.jaymospowers.client.freerun.moves.RunMovesPose",
+  "ticks": 90,
+  "note": "player only: long jump, safety tap, breach, sky dive; unsure: the server may end a sky dive begun on the ground",
+  "steps": [
+   {
+    "at": 0,
+    "call": "com.jaymospowers.freerun.moves.RunMoves.pose",
+    "with": [
+     {
+      "is": "me"
+     },
+     1
+    ]
+   },
+   {
+    "at": 22,
+    "call": "com.jaymospowers.freerun.moves.RunMoves.pose",
+    "with": [
+     {
+      "is": "me"
+     },
+     4
+    ]
+   },
+   {
+    "at": 38,
+    "call": "com.jaymospowers.freerun.moves.RunMoves.pose",
+    "with": [
+     {
+      "is": "me"
+     },
+     10
+    ]
+   },
+   {
+    "at": 58,
+    "attach": "com.jaymospowers.freerun.moves.SkyDive.ACTIVE",
+    "value": true
+   },
+   {
+    "at": 82,
+    "attach": "com.jaymospowers.freerun.moves.SkyDive.ACTIVE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.SlingPose",
+  "ticks": 60,
+  "note": "the heave (players only), then slung over a horse spawned where the body stands; the horse can wander",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.core.Sling.HEAVED",
+    "value": {
+     "as": "long",
+     "value": "=now"
+    }
+   },
+   {
+    "at": 14,
+    "attach": "com.jaymospowers.core.Sling.SLUNG",
+    "value": {
+     "make": "com.jaymospowers.core.Sling$Slung",
+     "with": [
+      {
+       "call": "getId",
+       "on": {
+        "call": "spawn",
+        "on": {
+         "field": "net.minecraft.world.entity.EntityTypes.HORSE"
+        },
+        "with": [
+         {
+          "is": "level"
+         },
+         {
+          "is": "pos"
+         },
+         {
+          "enum": "net.minecraft.world.entity.EntitySpawnReason.COMMAND"
+         }
+        ]
+       },
+       "with": []
+      },
+      "=now+14",
+      1
+     ]
+    }
+   },
+   {
+    "at": 59,
+    "attach": "com.jaymospowers.core.Sling.SLUNG",
+    "value": null
+   },
+   {
+    "at": 59,
+    "attach": "com.jaymospowers.core.Sling.HEAVED",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.wounds.TrippedPose",
+  "ticks": 110,
+  "note": "tripped forward (mobs only), then swept onto the back (players and mobs)",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.core.wounds.Tripped.TRIP",
+    "value": {
+     "make": "com.jaymospowers.core.wounds.Tripped$Trip",
+     "with": [
+      "=now",
+      30,
+      false
+     ]
+    }
+   },
+   {
+    "at": 54,
+    "attach": "com.jaymospowers.core.wounds.Tripped.TRIP",
+    "value": null
+   },
+   {
+    "at": 55,
+    "attach": "com.jaymospowers.core.wounds.Tripped.TRIP",
+    "value": {
+     "make": "com.jaymospowers.core.wounds.Tripped$Trip",
+     "with": [
+      "=now+55",
+      30,
+      true
+     ]
+    }
+   },
+   {
+    "at": 109,
+    "attach": "com.jaymospowers.core.wounds.Tripped.TRIP",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.wounds.VictimPose",
+  "ticks": 75,
+  "note": "hoisted by a mob's head tear, then the heave that throws an execution off; the finisher hit reactions aren't shown",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.core.Dismember.HOISTED",
+    "value": {
+     "as": "long",
+     "value": "=now"
+    }
+   },
+   {
+    "at": 45,
+    "attach": "com.jaymospowers.core.Dismember.HOISTED",
+    "value": null
+   },
+   {
+    "at": 50,
+    "attach": "com.jaymospowers.core.finisher.ExecutionLock.THREW_OFF",
+    "value": {
+     "as": "long",
+     "value": "=now+50"
+    }
+   },
+   {
+    "at": 72,
+    "attach": "com.jaymospowers.core.finisher.ExecutionLock.THREW_OFF",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.WornPose",
+  "why": "It is a helper that carries the body's finished pose over to worn models, not a pose of its own."
+ },
+ {
+  "class": "com.jaymospowers.client.fight.SpecialCutPose",
+  "ticks": 100,
+  "held": "minecraft:iron_sword",
+  "note": "wheel, figure eight, hurl, mill",
+  "steps": [
+   {
+    "at": 0,
+    "call": "com.jaymospowers.fight.SpecialCut.cut",
+    "with": [
+     {
+      "is": "body"
+     },
+     0,
+     24,
+     0
+    ]
+   },
+   {
+    "at": 25,
+    "call": "com.jaymospowers.fight.SpecialCut.cut",
+    "with": [
+     {
+      "is": "body"
+     },
+     1,
+     24,
+     0
+    ]
+   },
+   {
+    "at": 50,
+    "call": "com.jaymospowers.fight.SpecialCut.cut",
+    "with": [
+     {
+      "is": "body"
+     },
+     2,
+     24,
+     0
+    ]
+   },
+   {
+    "at": 75,
+    "call": "com.jaymospowers.fight.SpecialCut.cut",
+    "with": [
+     {
+      "is": "body"
+     },
+     4,
+     24,
+     0
+    ]
+   },
+   {
+    "at": 99,
+    "call": "com.jaymospowers.fight.SpecialCut.endCut",
+    "with": [
+     {
+      "is": "body"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.armory.LashPose",
+  "ticks": 60,
+  "note": "flail arm: whirl, strike, return; unsure: the strike without the server's own run",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.armory.Lash.STATE",
+    "value": {
+     "make": "com.jaymospowers.armory.Lash$State",
+     "with": [
+      0,
+      0,
+      "=now",
+      -1,
+      {
+       "vec": [
+        0,
+        1,
+        0
+       ]
+      },
+      {
+       "vec": [
+        0,
+        1,
+        3
+       ]
+      },
+      {
+       "vec": [
+        0,
+        1,
+        0
+       ],
+       "off": false
+      }
+     ]
+    }
+   },
+   {
+    "at": 34,
+    "attach": "com.jaymospowers.armory.Lash.STATE",
+    "value": {
+     "make": "com.jaymospowers.armory.Lash$State",
+     "with": [
+      0,
+      1,
+      "=now+34",
+      -1,
+      {
+       "vec": [
+        0,
+        1,
+        0
+       ]
+      },
+      {
+       "vec": [
+        0,
+        1,
+        3
+       ]
+      },
+      {
+       "vec": [
+        0,
+        1,
+        0
+       ],
+       "off": false
+      }
+     ]
+    }
+   },
+   {
+    "at": 46,
+    "attach": "com.jaymospowers.armory.Lash.STATE",
+    "value": {
+     "make": "com.jaymospowers.armory.Lash$State",
+     "with": [
+      0,
+      2,
+      "=now+46",
+      -1,
+      {
+       "vec": [
+        0,
+        1,
+        0
+       ]
+      },
+      {
+       "vec": [
+        0,
+        1,
+        3
+       ]
+      },
+      {
+       "vec": [
+        0,
+        1,
+        0
+       ],
+       "off": false
+      }
+     ]
+    }
+   },
+   {
+    "at": 59,
+    "attach": "com.jaymospowers.armory.Lash.STATE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.costume.MaskPose",
+  "ticks": 25,
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.costume.MaskMotion.MASKING",
+    "value": {
+     "as": "long",
+     "value": "=now"
+    }
+   },
+   {
+    "at": 24,
+    "attach": "com.jaymospowers.costume.MaskMotion.MASKING",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.MeditatePose",
+  "ticks": 120,
+  "note": "sitting, meditating, shadowboxing, then the rise",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.core.Meditate.STATE",
+    "value": {
+     "make": "com.jaymospowers.core.Meditate$State",
+     "with": [
+      "=now",
+      3,
+      3,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "at": 35,
+    "attach": "com.jaymospowers.core.Meditate.STATE",
+    "value": {
+     "make": "com.jaymospowers.core.Meditate$State",
+     "with": [
+      "=now+35",
+      0,
+      3,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "at": 65,
+    "attach": "com.jaymospowers.core.Meditate.STATE",
+    "value": {
+     "make": "com.jaymospowers.core.Meditate$State",
+     "with": [
+      "=now+65",
+      1,
+      3,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "at": 112,
+    "attach": "com.jaymospowers.core.Meditate.STATE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.ProneHaulPose",
+  "ticks": 90,
+  "note": "downed, the usual haul then the healthy one, up a 1-block rise that isn't there",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.core.wounds.Downed.DOWNED",
+    "value": {
+     "as": "long",
+     "value": "=now*2"
+    }
+   },
+   {
+    "from": 10,
+    "to": 49,
+    "state": "com.jaymospowers.client.ProneHaulPose.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.ProneHaulPose$Frame",
+     "with": [
+      1,
+      "=clamp((t-10)/32)",
+      0,
+      0,
+      1.0,
+      0.8,
+      0.05,
+      "=t",
+      0,
+      0,
+      true
+     ]
+    }
+   },
+   {
+    "from": 60,
+    "to": 76,
+    "state": "com.jaymospowers.client.ProneHaulPose.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.ProneHaulPose$Frame",
+     "with": [
+      0,
+      "=clamp((t-60)/16)",
+      0,
+      0,
+      1.0,
+      0.8,
+      0.05,
+      "=t",
+      0,
+      0,
+      true
+     ]
+    }
+   },
+   {
+    "at": 89,
+    "attach": "com.jaymospowers.core.wounds.Downed.DOWNED",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.freerun.RunPose",
+  "ticks": 80,
+  "note": "player only: slide feet first, then belly slide; the sprint lean isn't shown",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.freerun.Slide.SLIDING",
+    "value": true
+   },
+   {
+    "at": 30,
+    "attach": "com.jaymospowers.freerun.Slide.SLIDING",
+    "value": null
+   },
+   {
+    "at": 42,
+    "attach": "com.jaymospowers.freerun.Slide.BELLY",
+    "value": true
+   },
+   {
+    "at": 42,
+    "attach": "com.jaymospowers.freerun.Slide.SLIDING",
+    "value": true
+   },
+   {
+    "at": 68,
+    "attach": "com.jaymospowers.freerun.Slide.SLIDING",
+    "value": null
+   },
+   {
+    "at": 68,
+    "attach": "com.jaymospowers.freerun.Slide.BELLY",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.fight.SwingPose",
+  "ticks": 90,
+  "held": "minecraft:iron_sword",
+  "fight": true,
+  "note": "player only: guard, then a side cut and an overhead with a sword, as the server's phases would say them",
+  "steps": [
+   {
+    "at": 5,
+    "call": "com.jaymospowers.client.fight.SwingAnim.guard",
+    "with": [
+     {
+      "make": "com.jaymospowers.fight.Guard$State",
+      "with": [
+       "=id",
+       true,
+       2,
+       {
+        "enum": "com.jaymospowers.fight.Guard$Event.NONE"
+       },
+       false
+      ]
+     }
+    ],
+    "side": "client"
+   },
+   {
+    "at": 20,
+    "call": "com.jaymospowers.client.fight.SwingAnim.guard",
+    "with": [
+     {
+      "make": "com.jaymospowers.fight.Guard$State",
+      "with": [
+       "=id",
+       false,
+       0,
+       {
+        "enum": "com.jaymospowers.fight.Guard$Event.NONE"
+       },
+       false
+      ]
+     }
+    ],
+    "side": "client"
+   },
+   {
+    "at": 28,
+    "call": "com.jaymospowers.client.fight.SwingAnim.phase",
+    "with": [
+     {
+      "make": "com.jaymospowers.fight.Swing$Phase",
+      "with": [
+       "=id",
+       1,
+       1,
+       0,
+       0,
+       false,
+       false,
+       false,
+       0,
+       false,
+       0,
+       0,
+       false
+      ]
+     }
+    ],
+    "side": "client"
+   },
+   {
+    "at": 36,
+    "call": "com.jaymospowers.client.fight.SwingAnim.phase",
+    "with": [
+     {
+      "make": "com.jaymospowers.fight.Swing$Phase",
+      "with": [
+       "=id",
+       2,
+       1,
+       0,
+       0,
+       false,
+       false,
+       false,
+       0,
+       false,
+       0,
+       0,
+       false
+      ]
+     }
+    ],
+    "side": "client"
+   },
+   {
+    "at": 47,
+    "call": "com.jaymospowers.client.fight.SwingAnim.phase",
+    "with": [
+     {
+      "make": "com.jaymospowers.fight.Swing$Phase",
+      "with": [
+       "=id",
+       0,
+       1,
+       0,
+       0,
+       false,
+       false,
+       false,
+       0,
+       false,
+       0,
+       0,
+       false
+      ]
+     }
+    ],
+    "side": "client"
+   },
+   {
+    "at": 55,
+    "call": "com.jaymospowers.client.fight.SwingAnim.phase",
+    "with": [
+     {
+      "make": "com.jaymospowers.fight.Swing$Phase",
+      "with": [
+       "=id",
+       1,
+       1,
+       2,
+       0,
+       false,
+       false,
+       false,
+       0,
+       false,
+       0,
+       0,
+       false
+      ]
+     }
+    ],
+    "side": "client"
+   },
+   {
+    "at": 64,
+    "call": "com.jaymospowers.client.fight.SwingAnim.phase",
+    "with": [
+     {
+      "make": "com.jaymospowers.fight.Swing$Phase",
+      "with": [
+       "=id",
+       2,
+       1,
+       2,
+       0,
+       false,
+       false,
+       false,
+       0,
+       false,
+       0,
+       0,
+       false
+      ]
+     }
+    ],
+    "side": "client"
+   },
+   {
+    "at": 76,
+    "call": "com.jaymospowers.client.fight.SwingAnim.phase",
+    "with": [
+     {
+      "make": "com.jaymospowers.fight.Swing$Phase",
+      "with": [
+       "=id",
+       0,
+       1,
+       0,
+       0,
+       false,
+       false,
+       false,
+       0,
+       false,
+       0,
+       0,
+       false
+      ]
+     }
+    ],
+    "side": "client"
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.compat.TakeASeatPoses",
+  "why": "It draws nothing of its own: it only reports whether the Take a Seat mod's sit or kneel is playing."
+ },
+ {
+  "class": "com.jaymospowers.client.wounds.TendPose",
+  "ticks": 75,
+  "foe": 1.5,
+  "note": "player only: kneeling to tend someone, then drinking at the ground",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.core.wounds.Tending.TEND",
+    "value": {
+     "make": "com.jaymospowers.core.wounds.Tending$Tend",
+     "with": [
+      {
+       "is": "foe_id"
+      },
+      "=now",
+      false
+     ]
+    }
+   },
+   {
+    "at": 40,
+    "attach": "com.jaymospowers.core.wounds.Tending.TEND",
+    "value": {
+     "make": "com.jaymospowers.core.wounds.Tending$Tend",
+     "with": [
+      -2,
+      "=now+40",
+      false
+     ]
+    }
+   },
+   {
+    "at": 62,
+    "attach": "com.jaymospowers.core.wounds.Tending.TEND",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.freerun.UpRunPose",
+  "ticks": 50,
+  "note": "player only: running up a wall, the stride driven in the drawing state as the body doesn't rise",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.freerun.Freerun.MOVE",
+    "value": {
+     "as": "int",
+     "value": 65
+    }
+   },
+   {
+    "from": 0,
+    "to": 39,
+    "state": "com.jaymospowers.client.freerun.UpRunPose.STRIDE",
+    "value": "=t*0.9"
+   },
+   {
+    "at": 40,
+    "attach": "com.jaymospowers.freerun.Freerun.MOVE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.wet.WashPose",
+  "ticks": 70,
+  "held": "minecraft:iron_chestplate",
+  "note": "kneeling at shallow water, three dips",
+  "steps": [
+   {
+    "from": 0,
+    "to": 59,
+    "state": "com.jaymospowers.client.wet.WashPose.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.wet.WashPose$Wash",
+     "with": [
+      "=ease(t/7)*(1-ease((t-52)/8))",
+      1,
+      46,
+      "=0.5-0.5*cos(t*pi/10)",
+      "=t"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.freerun.WeaponStabPose",
+  "ticks": 50,
+  "held": "minecraft:iron_sword",
+  "note": "player only: hanging from a blade in the wall ahead",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.freerun.WeaponStab.STAB",
+    "value": {
+     "as": "int",
+     "value": 0
+    }
+   },
+   {
+    "at": 36,
+    "attach": "com.jaymospowers.freerun.WeaponStab.STAB",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.water.DivePose",
+  "ticks": 120,
+  "note": "the dive in the air, then the clean entry, belly flop and cannonball",
+  "steps": [
+   {
+    "from": 0,
+    "to": 11,
+    "state": "com.jaymospowers.client.water.DivePose.AIR",
+    "value": {
+     "make": "com.jaymospowers.client.water.DivePose$AirDive",
+     "with": [
+      "=135*ease(t/7)",
+      "=ease(t/7)"
+     ]
+    }
+   },
+   {
+    "from": 12,
+    "to": 47,
+    "state": "com.jaymospowers.client.water.DivePose.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.water.DivePose$Dive",
+     "with": [
+      2,
+      "=ease((t-12)/40)*(1-clamp((t-12)/40))*2",
+      "=t",
+      "=t-12"
+     ]
+    }
+   },
+   {
+    "from": 48,
+    "to": 83,
+    "state": "com.jaymospowers.client.water.DivePose.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.water.DivePose$Dive",
+     "with": [
+      1,
+      "=ease((t-48)/40)*(1-clamp((t-48)/40))*2",
+      "=t",
+      "=t-48"
+     ]
+    }
+   },
+   {
+    "from": 84,
+    "to": 119,
+    "state": "com.jaymospowers.client.water.DivePose.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.water.DivePose$Dive",
+     "with": [
+      3,
+      "=ease((t-84)/40)*(1-clamp((t-84)/40))*2",
+      "=t",
+      "=t-84"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.wounds.WoundNursePose",
+  "ticks": 120,
+  "note": "player only: nursing the body, then the head; unsure: the gesture is timed in real seconds, so how much of it a tick shows depends on the run's speed",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.core.wounds.Bleeding.BLEEDING",
+    "value": {
+     "as": "int",
+     "value": 2
+    }
+   },
+   {
+    "at": 2,
+    "call": "put",
+    "on": {
+     "field": "com.jaymospowers.client.wounds.WoundNursePose.NEXT"
+    },
+    "with": [
+     "=id",
+     0
+    ],
+    "side": "client"
+   },
+   {
+    "at": 60,
+    "attach": "com.jaymospowers.core.wounds.Bleeding.BLEEDING",
+    "value": {
+     "as": "int",
+     "value": 1
+    }
+   },
+   {
+    "at": 62,
+    "call": "put",
+    "on": {
+     "field": "com.jaymospowers.client.wounds.WoundNursePose.NEXT"
+    },
+    "with": [
+     "=id",
+     0
+    ],
+    "side": "client"
+   },
+   {
+    "at": 119,
+    "attach": "com.jaymospowers.core.wounds.Bleeding.BLEEDING",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.wreaths.WreathPose",
+  "ticks": 120,
+  "note": "four of the wreaths' stances",
+  "steps": [
+   {
+    "from": 0,
+    "to": 29,
+    "state": "com.jaymospowers.client.wreaths.WreathPose.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.wreaths.WreathPose$Held",
+     "with": [
+      {
+       "enum": "com.jaymospowers.wreaths.SigilWreath.RESOLVE"
+      },
+      "=ease((t-0)/7)*ease((29-t)/12)"
+     ]
+    }
+   },
+   {
+    "from": 30,
+    "to": 59,
+    "state": "com.jaymospowers.client.wreaths.WreathPose.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.wreaths.WreathPose$Held",
+     "with": [
+      {
+       "enum": "com.jaymospowers.wreaths.SigilWreath.HOPE"
+      },
+      "=ease((t-30)/7)*ease((59-t)/12)"
+     ]
+    }
+   },
+   {
+    "from": 60,
+    "to": 89,
+    "state": "com.jaymospowers.client.wreaths.WreathPose.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.wreaths.WreathPose$Held",
+     "with": [
+      {
+       "enum": "com.jaymospowers.wreaths.SigilWreath.WRATH"
+      },
+      "=ease((t-60)/7)*ease((89-t)/12)"
+     ]
+    }
+   },
+   {
+    "from": 90,
+    "to": 119,
+    "state": "com.jaymospowers.client.wreaths.WreathPose.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.wreaths.WreathPose$Held",
+     "with": [
+      {
+       "enum": "com.jaymospowers.wreaths.SigilWreath.DREAD"
+      },
+      "=ease((t-90)/7)*ease((119-t)/12)"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.body.BodyAnim",
+  "ticks": 120,
+  "note": "the foot step, turn lean, wade, ladder climb, blocked jolt, riding; unsure: the sizes of lean and the climb and gait phases",
+  "steps": [
+   {
+    "from": 0,
+    "to": 19,
+    "state": "com.jaymospowers.client.body.BodyAnim.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.body.BodyAnim$Anim",
+     "with": [
+      "=0.5*sin(t*0.3)",
+      "=abs(sin(t*0.3))",
+      true,
+      0,
+      0,
+      0,
+      0,
+      0,
+      {
+       "enum": "net.minecraft.world.entity.HumanoidArm.LEFT"
+      },
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "from": 20,
+    "to": 39,
+    "state": "com.jaymospowers.client.body.BodyAnim.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.body.BodyAnim$Anim",
+     "with": [
+      0,
+      0,
+      true,
+      "=10*sin((t-20)*pi/20)",
+      0,
+      0,
+      0,
+      0,
+      {
+       "enum": "net.minecraft.world.entity.HumanoidArm.LEFT"
+      },
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "from": 40,
+    "to": 59,
+    "state": "com.jaymospowers.client.body.BodyAnim.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.body.BodyAnim$Anim",
+     "with": [
+      0,
+      0,
+      true,
+      0,
+      1,
+      0,
+      0,
+      0,
+      {
+       "enum": "net.minecraft.world.entity.HumanoidArm.LEFT"
+      },
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "from": 60,
+    "to": 79,
+    "state": "com.jaymospowers.client.body.BodyAnim.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.body.BodyAnim$Anim",
+     "with": [
+      0,
+      0,
+      true,
+      0,
+      0,
+      1,
+      "=t*0.8",
+      0,
+      {
+       "enum": "net.minecraft.world.entity.HumanoidArm.LEFT"
+      },
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "from": 80,
+    "to": 95,
+    "state": "com.jaymospowers.client.body.BodyAnim.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.body.BodyAnim$Anim",
+     "with": [
+      0,
+      0,
+      true,
+      0,
+      0,
+      0,
+      0,
+      "=(1-clamp((t-80)/8))*(1-clamp((t-80)/8))",
+      {
+       "enum": "net.minecraft.world.entity.HumanoidArm.LEFT"
+      },
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "from": 96,
+    "to": 119,
+    "state": "com.jaymospowers.client.body.BodyAnim.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.body.BodyAnim$Anim",
+     "with": [
+      0,
+      0,
+      true,
+      0,
+      0,
+      0,
+      0,
+      0,
+      {
+       "enum": "net.minecraft.world.entity.HumanoidArm.LEFT"
+      },
+      1,
+      "=t*0.6",
+      1
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.moving.BodyWeight",
+  "ticks": 30,
+  "keys": [
+   "forward",
+   "sprint",
+   "jump"
+  ],
+  "note": "player only: sprint jumps, the weight's lean, squash and tuck from its own springs",
+  "steps": []
+ },
+ {
+  "class": "com.jaymospowers.client.fight.ChargedPunchPose",
+  "ticks": 75,
+  "note": "a full wind-up held, then let go",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.mortal.gravitas.ChargedPunch.WIND",
+    "value": {
+     "make": "com.jaymospowers.mortal.gravitas.ChargedPunch$Wind",
+     "with": [
+      "=now",
+      0,
+      0,
+      "=now",
+      -1,
+      0,
+      1.0
+     ]
+    }
+   },
+   {
+    "at": 38,
+    "attach": "com.jaymospowers.mortal.gravitas.ChargedPunch.WIND",
+    "value": {
+     "make": "com.jaymospowers.mortal.gravitas.ChargedPunch$Wind",
+     "with": [
+      "=now",
+      0,
+      0,
+      "=now",
+      "=now+38",
+      1,
+      1.0
+     ]
+    }
+   },
+   {
+    "at": 68,
+    "attach": "com.jaymospowers.mortal.gravitas.ChargedPunch.WIND",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.EmotePose",
+  "ticks": 120,
+  "note": "player only: wave, clap, whistle, taunt, snap",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.core.Emotes.WAVING",
+    "value": {
+     "as": "long",
+     "value": "=now"
+    }
+   },
+   {
+    "at": 38,
+    "attach": "com.jaymospowers.core.Emotes.CLAPPED",
+    "value": {
+     "as": "long",
+     "value": "=now+38"
+    }
+   },
+   {
+    "at": 52,
+    "attach": "com.jaymospowers.core.Emotes.WHISTLING",
+    "value": {
+     "as": "long",
+     "value": "=now+52"
+    }
+   },
+   {
+    "at": 80,
+    "attach": "com.jaymospowers.core.Emotes.TAUNTING",
+    "value": {
+     "as": "long",
+     "value": "=now+80"
+    }
+   },
+   {
+    "at": 108,
+    "attach": "com.jaymospowers.core.Emotes.GESTURE",
+    "value": {
+     "as": "long",
+     "value": "=(now+108)*16"
+    }
+   },
+   {
+    "at": 119,
+    "attach": "com.jaymospowers.core.Emotes.WAVING",
+    "value": null
+   },
+   {
+    "at": 119,
+    "attach": "com.jaymospowers.core.Emotes.CLAPPED",
+    "value": null
+   },
+   {
+    "at": 119,
+    "attach": "com.jaymospowers.core.Emotes.WHISTLING",
+    "value": null
+   },
+   {
+    "at": 119,
+    "attach": "com.jaymospowers.core.Emotes.TAUNTING",
+    "value": null
+   },
+   {
+    "at": 119,
+    "attach": "com.jaymospowers.core.Emotes.GESTURE",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.fight.EvadePose",
+  "ticks": 75,
+  "note": "player only: dodge step, roll, air dodge, forward",
+  "steps": [
+   {
+    "at": 2,
+    "attach": "com.jaymospowers.fight.Dodge.ROLLING",
+    "value": {
+     "make": "com.jaymospowers.fight.Dodge$Rolling",
+     "with": [
+      "=now+2",
+      0,
+      1,
+      0,
+      false
+     ]
+    }
+   },
+   {
+    "at": 20,
+    "attach": "com.jaymospowers.fight.Dodge.ROLLING",
+    "value": {
+     "make": "com.jaymospowers.fight.Dodge$Rolling",
+     "with": [
+      "=now+20",
+      0,
+      1,
+      1,
+      false
+     ]
+    }
+   },
+   {
+    "at": 48,
+    "attach": "com.jaymospowers.fight.Dodge.ROLLING",
+    "value": {
+     "make": "com.jaymospowers.fight.Dodge$Rolling",
+     "with": [
+      "=now+48",
+      0,
+      1,
+      2,
+      false
+     ]
+    }
+   },
+   {
+    "at": 74,
+    "attach": "com.jaymospowers.fight.Dodge.ROLLING",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.ExpressionPose",
+  "ticks": 75,
+  "note": "player only: the first two expressions",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.core.Expressions.EXPRESSING",
+    "value": {
+     "call": "valueOf",
+     "on": {
+      "as": "long",
+      "value": 0
+     },
+     "with": [
+      "=(now+0)*256+1"
+     ]
+    }
+   },
+   {
+    "at": 36,
+    "attach": "com.jaymospowers.core.Expressions.EXPRESSING",
+    "value": {
+     "call": "valueOf",
+     "on": {
+      "as": "long",
+      "value": 0
+     },
+     "with": [
+      "=(now+36)*256+5"
+     ]
+    }
+   },
+   {
+    "at": 74,
+    "attach": "com.jaymospowers.core.Expressions.EXPRESSING",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.finisher.FinisherPose",
+  "ticks": 95,
+  "foe": 1.5,
+  "held": "minecraft:iron_sword",
+  "note": "player only: Run Through, then Woodcutter (with the sword still in hand)",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.core.finisher.Finishers.FINISHING",
+    "value": {
+     "make": "com.jaymospowers.core.finisher.Finishers$Finish",
+     "with": [
+      0,
+      "=now",
+      {
+       "is": "foe_id"
+      },
+      1.0,
+      false
+     ]
+    }
+   },
+   {
+    "at": 40,
+    "attach": "com.jaymospowers.core.finisher.Finishers.FINISHING",
+    "value": {
+     "make": "com.jaymospowers.core.finisher.Finishers$Finish",
+     "with": [
+      3,
+      "=now+40",
+      {
+       "is": "foe_id"
+      },
+      1.0,
+      false
+     ]
+    }
+   },
+   {
+    "at": 92,
+    "attach": "com.jaymospowers.core.finisher.Finishers.FINISHING",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.fight.GrapplePose",
+  "ticks": 90,
+  "foe": 1.5,
+  "note": "player only: grab, hold, jab, punch, slam",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.fight.Seize.GRAB",
+    "value": {
+     "make": "com.jaymospowers.fight.Seize$Grab",
+     "with": [
+      {
+       "is": "foe_id"
+      },
+      0,
+      "=now",
+      false,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "at": 12,
+    "attach": "com.jaymospowers.fight.Seize.GRAB",
+    "value": {
+     "make": "com.jaymospowers.fight.Seize$Grab",
+     "with": [
+      {
+       "is": "foe_id"
+      },
+      1,
+      "=now+12",
+      false,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "at": 28,
+    "attach": "com.jaymospowers.fight.Seize.BLOW",
+    "value": {
+     "make": "com.jaymospowers.fight.Seize$Blow",
+     "with": [
+      0,
+      "=now+28"
+     ]
+    }
+   },
+   {
+    "at": 40,
+    "attach": "com.jaymospowers.fight.Seize.BLOW",
+    "value": {
+     "make": "com.jaymospowers.fight.Seize$Blow",
+     "with": [
+      1,
+      "=now+40"
+     ]
+    }
+   },
+   {
+    "at": 55,
+    "attach": "com.jaymospowers.fight.Seize.GRAB",
+    "value": {
+     "make": "com.jaymospowers.fight.Seize$Grab",
+     "with": [
+      {
+       "is": "foe_id"
+      },
+      2,
+      "=now+55",
+      false,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "at": 65,
+    "attach": "com.jaymospowers.fight.Seize.BLOW",
+    "value": {
+     "make": "com.jaymospowers.fight.Seize$Blow",
+     "with": [
+      2,
+      "=now+65"
+     ]
+    }
+   },
+   {
+    "at": 78,
+    "attach": "com.jaymospowers.fight.Seize.GRAB",
+    "value": null
+   },
+   {
+    "at": 89,
+    "attach": "com.jaymospowers.fight.Seize.BLOW",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.fight.HandsPose",
+  "ticks": 120,
+  "note": "boulder, hurl, neck hold, punch, throw, drag, choked",
+  "steps": [
+   {
+    "at": 0,
+    "attach": "com.jaymospowers.mortal.gravitas.Hands.HANDS",
+    "value": {
+     "make": "com.jaymospowers.mortal.gravitas.Hands",
+     "with": [
+      0,
+      "=now"
+     ]
+    }
+   },
+   {
+    "at": 25,
+    "attach": "com.jaymospowers.mortal.gravitas.Hands.HANDS",
+    "value": {
+     "make": "com.jaymospowers.mortal.gravitas.Hands",
+     "with": [
+      1,
+      "=now+25"
+     ]
+    }
+   },
+   {
+    "at": 40,
+    "attach": "com.jaymospowers.mortal.gravitas.Hands.HANDS",
+    "value": {
+     "make": "com.jaymospowers.mortal.gravitas.Hands",
+     "with": [
+      2,
+      "=now+40"
+     ]
+    }
+   },
+   {
+    "at": 55,
+    "attach": "com.jaymospowers.mortal.gravitas.Hands.HANDS",
+    "value": {
+     "make": "com.jaymospowers.mortal.gravitas.Hands",
+     "with": [
+      3,
+      "=now+55"
+     ]
+    }
+   },
+   {
+    "at": 68,
+    "attach": "com.jaymospowers.mortal.gravitas.Hands.HANDS",
+    "value": {
+     "make": "com.jaymospowers.mortal.gravitas.Hands",
+     "with": [
+      4,
+      "=now+68"
+     ]
+    }
+   },
+   {
+    "at": 82,
+    "attach": "com.jaymospowers.mortal.gravitas.Hands.HANDS",
+    "value": {
+     "make": "com.jaymospowers.mortal.gravitas.Hands",
+     "with": [
+      6,
+      "=now+82"
+     ]
+    }
+   },
+   {
+    "at": 96,
+    "attach": "com.jaymospowers.mortal.gravitas.Hands.HANDS",
+    "value": {
+     "make": "com.jaymospowers.mortal.gravitas.Hands",
+     "with": [
+      7,
+      "=now+96"
+     ]
+    }
+   },
+   {
+    "at": 110,
+    "attach": "com.jaymospowers.mortal.gravitas.Hands.HANDS",
+    "value": null
+   }
+  ]
+ },
+ {
+  "class": "com.jaymospowers.client.water.SwimStrokePose",
+  "ticks": 120,
+  "note": "tread, breast, back, side, fast stroke",
+  "steps": [
+   {
+    "from": 0,
+    "to": 23,
+    "state": "com.jaymospowers.client.water.SwimStrokePose.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.water.SwimStrokePose$Stroke",
+     "with": [
+      1,
+      0,
+      0,
+      0,
+      1,
+      "=t",
+      "=clamp(t/6)",
+      0
+     ]
+    }
+   },
+   {
+    "from": 24,
+    "to": 47,
+    "state": "com.jaymospowers.client.water.SwimStrokePose.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.water.SwimStrokePose$Stroke",
+     "with": [
+      0,
+      1,
+      0,
+      0,
+      1,
+      "=t",
+      "=clamp(t/6)",
+      0
+     ]
+    }
+   },
+   {
+    "from": 48,
+    "to": 71,
+    "state": "com.jaymospowers.client.water.SwimStrokePose.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.water.SwimStrokePose$Stroke",
+     "with": [
+      0,
+      0,
+      1,
+      0,
+      1,
+      "=t",
+      "=clamp(t/6)",
+      0
+     ]
+    }
+   },
+   {
+    "from": 72,
+    "to": 95,
+    "state": "com.jaymospowers.client.water.SwimStrokePose.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.water.SwimStrokePose$Stroke",
+     "with": [
+      0,
+      0,
+      0,
+      1,
+      1,
+      "=t",
+      "=clamp(t/6)",
+      0
+     ]
+    }
+   },
+   {
+    "from": 96,
+    "to": 119,
+    "state": "com.jaymospowers.client.water.SwimStrokePose.KEY",
+    "value": {
+     "make": "com.jaymospowers.client.water.SwimStrokePose$Stroke",
+     "with": [
+      0,
+      0,
+      0,
+      0,
+      1,
+      "=t",
+      "=clamp(t/6)",
+      1
+     ]
+    }
+   }
+  ]
+ }
+]
