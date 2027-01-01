@@ -2,9 +2,11 @@ package com.jaymoskingdoms.client.astronomy;
 
 import com.jaymoskingdoms.client.Ui;
 import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.SkyWord;
 import com.jaymoskingdoms.player.skills.Skills;
 import com.jaymoskingdoms.astronomy.AstronomersJournal;
 import com.jaymoskingdoms.astronomy.Celestial;
+import com.jaymoskingdoms.astronomy.FallPages;
 import com.jaymoskingdoms.astronomy.Measurements;
 import com.jaymoskingdoms.astronomy.StarDiscovery;
 import java.util.ArrayList;
@@ -30,11 +32,13 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The Astronomer's Journal ({@link AstronomersJournal}): an open book of sepia ink on aged paper, its faint diagrams and
- * margin notes drawn into the page ({@code kingdoms/tools/gen_astronomy_journal_art.py}). Three parts, each a run of
+ * margin notes drawn into the page ({@code kingdoms/tools/gen_astronomy_journal_art.py}). Four parts, each a run of
  * pages turned two at a time:
  * <ul>
  * <li><b>Record</b>: the Scholar pillar's level and points, the stars discovered and figures joined, and every
  * measurement taken at an armillary sphere ({@link Measurements}), newest first;</li>
+ * <li><b>Worlds</b>: a page for each falling world watched or counted ({@link FallPages}), the newest first; only with Jaymo's Powers,
+ * without which nothing falls;</li>
  * <li><b>Skills</b>: Astrometry, bought here with the Scholar's points through the skill tree's own spend
  * ({@link Skills.Spend});</li>
  * <li><b>Study</b>: how the sky's model works, with its units, formulas and worked examples, and where it stops being
@@ -50,6 +54,8 @@ public final class AstronomersJournalScreen extends Screen {
 	static final int LEFT_X = 24, RIGHT_X = 208, TEXT_Y = 20, TEXT_W = 152, LINES = 18, LINE = 10;
 	/** Where the page links sit (from the book's top). */
 	static final int FOOT_Y = 212;
+	/** Between one part's name and the next at the foot: all four fit the page. */
+	private static final int PART_GAP = 8;
 	/** Inks, from the astronomy art's palette: the hand, the faint construction line, the red of a rubric, the brass. */
 	static final int INK = Ui.INK, FAINT = Ui.INK_FAINT, RUBRIC = 0xFF7A2E1E, BRASS = 0xFF8A6526;
 	/** The study's chapters, in order ({@code gui.jaymoskingdoms.astronomy_journal.study.<key>.title} and {@code .body}). */
@@ -57,7 +63,7 @@ public final class AstronomersJournalScreen extends Screen {
 	static final String KEY = "gui.jaymoskingdoms.astronomy_journal.";
 
 	enum Part {
-		RECORD, SKILLS, STUDY
+		RECORD, WORLDS, SKILLS, STUDY
 	}
 
 	/** A line of a page: its text and ink, and whether it is the Astrometry link. */
@@ -76,7 +82,7 @@ public final class AstronomersJournalScreen extends Screen {
 	private final List<Link> links = new ArrayList<>();
 	private int spread;
 	/** The synced data the pages were laid out from, to notice when it changes. */
-	private @Nullable Object seenProgress, seenEntries, seenStars;
+	private @Nullable Object seenProgress, seenEntries, seenStars, seenFalls;
 
 	public AstronomersJournalScreen() {
 		super(Component.translatable("item.jaymoskingdoms.astronomers_journal"));
@@ -96,13 +102,14 @@ public final class AstronomersJournalScreen extends Screen {
 			return;
 		}
 		Object progress = player.getAttached(Skills.PROGRESS), entries = player.getAttached(Measurements.ENTRIES),
-			stars = player.getAttached(StarDiscovery.DISCOVERED);
-		if (!this.pages.isEmpty() && progress == this.seenProgress && entries == this.seenEntries && stars == this.seenStars) {
+			stars = player.getAttached(StarDiscovery.DISCOVERED), falls = player.getAttached(FallPages.KEPT);
+		if (!this.pages.isEmpty() && progress == this.seenProgress && entries == this.seenEntries && stars == this.seenStars && falls == this.seenFalls) {
 			return;
 		}
 		this.seenProgress = progress;
 		this.seenEntries = entries;
 		this.seenStars = stars;
+		this.seenFalls = falls;
 		layout(player);
 	}
 
@@ -160,6 +167,21 @@ public final class AstronomersJournalScreen extends Screen {
 		}
 		flow(lines);
 
+		// the falling worlds, each on a page of its own
+		if (SkyWord.ready()) {
+			begin(Part.WORLDS);
+			List<FallPages.Page> falls = FallPages.of(player);
+			if (falls.isEmpty()) {
+				lines = new ArrayList<>();
+				heading(lines, "worlds.title");
+				paragraphs(lines, Component.translatable(KEY + "worlds.empty"), FAINT);
+				flow(lines);
+			}
+			for (int i = falls.size() - 1; i >= 0; i--) {
+				flow(fallen(falls.get(i)));
+			}
+		}
+
 		// the skills
 		begin(Part.SKILLS);
 		lines = new ArrayList<>();
@@ -199,6 +221,30 @@ public final class AstronomersJournalScreen extends Screen {
 			flow(lines);
 		}
 		this.spread = Mth.clamp(this.spread, 0, spreads() - 1);
+	}
+
+	/** The page kept on one falling world: where, since when, who's on it, the readings of its days, and how it ended. */
+	private List<Line> fallen(FallPages.Page page) {
+		List<Line> lines = new ArrayList<>();
+		text(lines, (page.target() == SkyWord.HOME ? Component.translatable(KEY + "worlds.home") : Component.translatable(KEY + "worlds.over", SkyWord.name(page.target())))
+			.withStyle(ChatFormatting.BOLD), RUBRIC);
+		text(lines, Component.translatable(KEY + "worlds.since", page.day()), FAINT);
+		blank(lines);
+		text(lines, Component.translatable(KEY + "worlds.who." + page.kind()), page.kind() == FallPages.UNSEEN ? FAINT : INK);
+		blank(lines);
+		if (page.readings().isEmpty()) {
+			if (page.open()) {
+				text(lines, Component.translatable(KEY + "worlds.uncounted"), FAINT);
+				blank(lines);
+			}
+		} else {
+			for (FallPages.Reading reading : page.readings()) {
+				text(lines, Component.translatable(KEY + "worlds.reading", reading.day() + 1, FallPages.left(reading.left())), INK);
+			}
+			blank(lines);
+		}
+		text(lines, Component.translatable(KEY + "worlds.how." + page.how(), page.endDay()), page.open() ? FAINT : RUBRIC);
+		return lines;
 	}
 
 	/** The tuning numbers a study chapter quotes, so its text follows the constants. */
@@ -414,6 +460,10 @@ public final class AstronomersJournalScreen extends Screen {
 		Part now = partAt(this.spread);
 		int x = LEFT_X;
 		for (Part p : Part.values()) {
+			Integer start = this.starts.get(p);
+			if (start == null) {
+				continue;
+			}
 			Component name = Component.translatable(KEY + "part." + p.name().toLowerCase(Locale.ROOT));
 			int w = this.font.width(name);
 			boolean over = mx >= x && mx < x + w && my >= FOOT_Y - 1 && my < FOOT_Y + LINE;
@@ -422,11 +472,8 @@ public final class AstronomersJournalScreen extends Screen {
 			if (p == now) {
 				graphics.fill(x, FOOT_Y + 9, x + w, FOOT_Y + 10, RUBRIC);
 			}
-			Integer start = this.starts.get(p);
-			if (start != null) {
-				this.links.add(new Link(x, FOOT_Y - 1, w, LINE, () -> turn(start / 2)));
-			}
-			x += w + 12;
+			this.links.add(new Link(x, FOOT_Y - 1, w, LINE, () -> turn(start / 2)));
+			x += w + PART_GAP;
 		}
 		Component back = Component.literal("\u2039 ");
 		Component on = Component.literal(" \u203A");

@@ -49,12 +49,14 @@ public final class ArmillaryNet {
     /**
      * Server to client: how a reading went, for the armillary screen's line. {@code outcome} names the line
      * ({@code gui.jaymoskingdoms.armillary.reading.<outcome>}); {@code count} is the new measurements written and
-     * {@code xp} the Scholar experience they earned.
+     * {@code xp} the Scholar experience they earned. {@code left} is how long the soonest falling world has
+     * (ticks of play; -1 if nothing is falling), and {@code target} the world it falls on.
      */
-    public record Reading(String outcome, int count, int xp) implements CustomPacketPayload {
+    public record Reading(String outcome, int count, int xp, int target, int left) implements CustomPacketPayload {
         public static final CustomPacketPayload.Type<Reading> TYPE = new CustomPacketPayload.Type<>(JaymosKingdoms.id("armillary_reading"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Reading> CODEC = StreamCodec.composite(
-                ByteBufCodecs.STRING_UTF8, Reading::outcome, ByteBufCodecs.VAR_INT, Reading::count, ByteBufCodecs.VAR_INT, Reading::xp, Reading::new);
+                ByteBufCodecs.STRING_UTF8, Reading::outcome, ByteBufCodecs.VAR_INT, Reading::count, ByteBufCodecs.VAR_INT, Reading::xp,
+                ByteBufCodecs.VAR_INT, Reading::target, ByteBufCodecs.VAR_INT, Reading::left, Reading::new);
 
         @Override
         public CustomPacketPayload.Type<Reading> type() {

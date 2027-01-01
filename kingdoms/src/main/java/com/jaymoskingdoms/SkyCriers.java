@@ -108,14 +108,14 @@ final class SkyCriers {
 		}
 	}
 
-	/** A telescope in their hand for a moment, if it's empty, and their eyes on the sky: the way to it if it's over us. */
+	/** A spyglass in their hand for a moment, if it's empty, and their eyes on the sky: the way to it if it's over us. */
 	private static void look(ServerLevel level, Villager gazer) {
 		gazer.getNavigation().stop();
 		double[] way = PowersCompat.skyLook(level.getServer());
 		Vec3 to = way == null ? new Vec3(4.0, 10.0, 0.0) : new Vec3(way[0], way[1], way[2]).scale(16.0);
 		gazer.getLookControl().setLookAt(gazer.getX() + to.x, gazer.getEyeY() + to.y, gazer.getZ() + to.z);
-		// (the telescope is only drawn so far, not an item: a spyglass till it is)
-		Item glass = BuiltInRegistries.ITEM.getOptional(JaymosKingdoms.id("telescope")).orElse(Items.SPYGLASS);
+		// (a spyglass: the telescope stands on legs)
+		Item glass = Items.SPYGLASS;
 		if (gazer.getItemBySlot(EquipmentSlot.OFFHAND).isEmpty()) {
 			gazer.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(glass));
 			gazer.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
