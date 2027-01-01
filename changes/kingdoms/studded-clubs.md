@@ -10,3 +10,4 @@
 - Tests: `StuddedClubsTests` (3).
 - Not tested: not seen in the game. Not tried against a Kingdoms guard with a shield in a real fight.
 - Fix: the pink moss hillsides (`PinkMoss.Slopes`) read the ground by the world-surface heightmap. The worldgen-only one it read isn't kept up in a live world (made once, it never follows later blocks), so its game test read the slope it had just levelled and failed. Worldgen itself was right.
+- Fix: the full moon festival's dancing ring is found under a roof, a cart or a bough over the shore (`MoonFestival.bank` looks for standing room at the bank's height instead of from the sky down). Before, anything overhead pushed the ring to the water's edge. `MoonFestivalTests.itsHeldByTheWater` now roofs the shore.
