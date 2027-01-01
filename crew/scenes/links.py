@@ -31,6 +31,8 @@ def fresh(c, weapon=None):
     c.view("first")
     for cmd in ("power clear @s", "forms forget @s", "effect clear @s", "clear @s"):
         c.op(cmd)
+    # (a Sylvan, which the player may have been born as, keeps some bare-handed holds for the wood path)
+    c.op("kingdom heritage set @s earthling")
     combat(c, False)                      # (with empty hands: nothing goes on the belt)
     if weapon:
         c.op(f"item replace entity @s weapon.mainhand with {weapon}")
@@ -101,15 +103,28 @@ def holster_calms(c):
     c.op("gamemode survival @s")
     c.check("they come at the player", c.until(lambda: sum(r["dist"] < 3.5 for r in c.near("folk", 20)) >= 2, 25))
     before = heard(ids, "holster.")
+    said = {}
+    # (from behind him, turned to wherever they stand: they get round him in seconds, and then nothing of it is in view)
+    c.view("behind")
+
+    def face():
+        left = c.near("folk", 20)
+        if left:
+            c.look_at([sum(r["pos"][i] for r in left) / len(left) + (i == 1) for i in range(3)], 200)
 
     def away(c):
-        time.sleep(3)
+        face(); time.sleep(3)
         combat(c, False)
+        # (only the last thing each one said is kept, so it is read as they go)
+        end = time.time() + 9
+        while time.time() < end:
+            said.update({i: w for i, w in heard(ids, "holster.").items() if i not in before})
+            face(); time.sleep(.5)
     c.film("four raiders attack a player with a sword. After about 3 seconds he puts the sword away (empty hand). Within about 5 seconds "
            "each raider should speak up: some stop fighting and stand down, others say no and go on. Broken: they all go on hitting without a word", 16, away)
     c.check("the sword is put away", "iron_sword" not in str(c.state().get("hand")), c.state().get("hand"))
-    said = {i: w for i, w in heard(ids, "holster.").items() if i not in before}
-    c.check("a raider answers the sword being put away", said, said)
+    c.check("raiders answer the sword being put away", len(said) >= 2, f"{len(said)} of {len(ids)}: {said}")
+    c.view("first")
     c.op("gamemode creative @s")
     c.op("kill @e[type=jaymoskingdoms:folk,distance=..60]")
 
@@ -194,10 +209,16 @@ def warlord_parry(c):
     told = lambda: c.op("crewpeek com.jaymoskingdoms.player.skills.Discipline LAST_GUARD")
     parried, guarded = parries(), told()
     for x in (-1, 0, 1):
-        c.op(f"summon minecraft:husk ~{x} ~ ~5 {{PersistenceRequired:1b}}")
+        c.op(f"summon minecraft:husk ~{x} ~ ~4 {{PersistenceRequired:1b,Rotation:[180f,0f]}}")
     if not c.check("three husks are there", c.until(lambda: len(c.near("husk", 12)) >= 3, 15)):
         return
     c.op("gamemode survival @s")
+    # (left to themselves they once wandered off for the whole film: a scratch from him sets each of them on him)
+    c.op(f"execute as @e[type=minecraft:husk,distance=..12] run damage @s 1 minecraft:player_attack by {c.me}")
+    if not c.check("the husks come at him", c.until(lambda: any(h["dist"] < 2.5 for h in c.near("husk", 12)), 15),
+                   [h["dist"] for h in c.near("husk", 48)]):
+        c.op("gamemode creative @s")
+        return
 
     def guard(c):
         # (only a guard just raised parries: up and down again until one of their blows meets it)
@@ -247,7 +268,8 @@ def spirit_guard(c):
            "arms crossed, then go back when the key is let go. Broken: the spirit never moves in front", 16, guard)
     c.check("the spirit guards while the key is held", any(b & 16 for b in seen), seen)
     combat(c, False)
-    c.op("kingdom spirit release")
+    # (released by its own command it must be asked twice, and then he is mana sick at its worst in the scenes after this)
+    c.op("crewforget jaymoskingdoms:spirit jaymoskingdoms:spirit_stance")
 
 
 @scene("threatening-stance", prs=[4118], needs="Villagers who see you crouch with a drawn weapon mutter and back away", fixed=True)
@@ -289,12 +311,17 @@ def cogtail_parts(c):
         return
     parts = c.until(lambda: attached(c, "jaymospowers:implants"), 10) or ""
     time.sleep(6)
+    # (the floor and he were once black under a bright sky: lit whatever the land's light says, and nearer)
+    c.op("effect give @s minecraft:night_vision 600 0 true")
+    c.op("attribute @s minecraft:camera_distance base set 2.5")
     c.hud(False)
     c.view("behind")
     c.film("the player from behind: a jointed steel tail should hang from his lower back. Broken: no tail", 5)
     c.view("front")
     c.film("the player from the front: a brass eyepiece over one eye and a glowing reactor in the chest. Broken: a plain face and chest", 5)
     c.hud(True)
+    c.op("attribute @s minecraft:camera_distance base reset")
+    c.op("effect clear @s")
     c.check("the tail is fitted", "tail_graft" in parts, parts)
     c.check("the eyepiece is fitted", "eyepiece" in parts, parts)
 
@@ -374,23 +401,24 @@ def stealth_ring(c):
 
         def seen(c):
             for _ in range(3):
-                c.op("kill @e[type=minecraft:husk,distance=..40]")
+                # (taken off the floor, not killed: a body lies burning in front of his eyes)
+                c.op("tp @e[type=minecraft:husk,distance=..40] ~ ~ ~-60")
                 time.sleep(2.5)
                 c.op('summon minecraft:husk ~ ~ ~8 {PersistenceRequired:1b,Rotation:[180f,0f],attributes:[{id:"minecraft:movement_speed",base:0d}]}')
                 sees = lambda: peek("com.jaymoskingdoms.client.SensesClient", "state") == "3"
                 if not c.until(sees, 4, .3):      # (low and still, eight blocks off: he may only wonder. Then he comes closer)
-                    c.op("execute as @e[type=minecraft:husk,distance=..40] at @s run tp @s ^ ^ ^5")
+                    c.op("execute as @e[type=minecraft:husk,distance=..40] at @s run tp @s ^ ^ ^3")
                 spotted.append(bool(c.until(sees, 6, .3)))
                 time.sleep(3)
         c.film("the player crouches low and a husk ahead spots him, three times. A thin ring round the crosshair gets a red arc at the top. With flashes reduced "
                "the arc should come up and stay evenly red. Broken: for its first two seconds the arc blinks bright and dim, about twice a second", 20, seen, every=60)
-        c.check("the husk spotted him", any(spotted), spotted)
+        c.check("the husk spotted him, twice at least", sum(spotted) >= 2, spotted)
         c.note("whether the arc blinks is for the film: a computer can't tell")
     finally:
         c.let_go("key.sneak")
         c.key("key.jump")                 # (stands him up)
         c.op("gamemode creative @s")
-        c.op("kill @e[type=minecraft:husk,distance=..60]")
+        c.op("kill @e[type=minecraft:husk,distance=..90]")
         sky_flashes(c, False)
 
 
