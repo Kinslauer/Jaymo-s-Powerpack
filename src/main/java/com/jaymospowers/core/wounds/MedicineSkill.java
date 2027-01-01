@@ -64,7 +64,7 @@ public final class MedicineSkill {
 				rank = null;
 			}
 			try {
-				blessing = Class.forName("com.jaymoskingdoms.Patrons").getMethod("blessing", Player.class, String.class);
+				blessing = Class.forName("com.jaymoskingdoms.player.faith.Patrons").getMethod("blessing", Player.class, String.class);
 			} catch (ReflectiveOperationException | LinkageError e) {
 				blessing = null;
 			}

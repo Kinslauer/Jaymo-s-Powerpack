@@ -1,6 +1,8 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.fight.tactics.Arsenal;
+import com.jaymoskingdoms.player.faith.Patron;
+import com.jaymoskingdoms.player.faith.RealmFaiths;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.Holder;

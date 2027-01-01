@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.monsters.Sightings;
+import com.jaymoskingdoms.player.gear.Relics;
 import com.mojang.datafixers.util.Pair;
 import java.util.ArrayList;
 import java.util.List;

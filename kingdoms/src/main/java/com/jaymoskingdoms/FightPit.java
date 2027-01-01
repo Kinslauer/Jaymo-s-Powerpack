@@ -3,6 +3,7 @@ package com.jaymoskingdoms;
 import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.money.Money;
 import com.jaymoskingdoms.Speakeasy.Pit;
+import com.jaymoskingdoms.player.training.Watching;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -103,7 +104,7 @@ public final class FightPit {
 	 * Powers' {@code Boxing.Style}, {@code Boxing.Punch} and {@code BoxingEvades.Move} as their places (Kingdoms never
 	 * compiles against Powers; the client hands these to Powers' poses by name: {@code PitBoxerPose}). Keep their order.
 	 */
-	static final int ARROW_SLIT = 0, LONG_GUARD = 1, BASTION = 2, BRANCHING = 3, NO_STYLE = 4;
+	public static final int ARROW_SLIT = 0, LONG_GUARD = 1, BASTION = 2, BRANCHING = 3, NO_STYLE = 4;
 	static final int JAB = 0, CROSS = 1, LEAD_HOOK = 2, REAR_HOOK = 3, UPPERCUT = 4, PULL_COUNTER = 5, STRAIGHT = 6;
 	/** (Andy, 2026-12-17: NPCs throw the new moves too) Powers' elbow strike, spinning backfist, superman punch and hammer fist. */
 	static final int ELBOW = 16, SPINNING_BACKFIST = 17, SUPERMAN = 18, HAMMER_FIST = 19;
@@ -224,7 +225,7 @@ public final class FightPit {
 			net.minecraft.network.codec.ByteBufCodecs.VAR_LONG, Boxer::coverAt,
 			Boxer::new);
 
-		Boxer punched(int punch, long at) {
+		public Boxer punched(int punch, long at) {
 			return new Boxer(this.style, punch, at, this.move, this.moveAt, this.coverAt);
 		}
 
@@ -1055,7 +1056,7 @@ public final class FightPit {
 	 * round of four mixes in the style's big moves (Andy, 2026-12-17: "NPCs use the new moves too"). The hands take turns,
 	 * lead then rear (Andy, 2026-12-18: "single right armed punches despite having two fists").
 	 */
-	static int stringPunch(int style, int step) {
+	public static int stringPunch(int style, int step) {
 		boolean big = step / 4 % 2 == 1;
 		return switch (style) {
 			// jab, cross, lead hook, and the uppercut to finish (Powers' Arrow Slit string, and its finisher); then jab, cross, elbow, hammer fist
@@ -1449,7 +1450,7 @@ public final class FightPit {
 	 * {@code who} will speak of (Powers' style id), if he fought in the pit within {@link #ASK_TICKS} and isn't on a card now;
 	 * else null.
 	 */
-	static @Nullable String askable(LivingEntity who) {
+	public static @Nullable String askable(LivingEntity who) {
 		Long last = who.getAttached(LAST_BOUT);
 		if (last == null || !(who instanceof Villager) || onCard(who.getUUID()) || who.level().getGameTime() - last > ASK_TICKS) {
 			return null;

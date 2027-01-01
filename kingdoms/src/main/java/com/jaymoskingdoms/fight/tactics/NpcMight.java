@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.fight.tactics;
 
 import com.jaymoskingdoms.Careers;
-import com.jaymoskingdoms.CordonFolk;
+import com.jaymoskingdoms.player.faith.CordonFolk;
 import com.jaymoskingdoms.Folk;
 import com.jaymoskingdoms.Heritage;
 import com.jaymoskingdoms.JaymosKingdoms;

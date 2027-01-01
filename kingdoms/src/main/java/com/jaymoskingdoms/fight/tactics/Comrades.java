@@ -7,7 +7,7 @@ import com.jaymoskingdoms.CampNights;
 import com.jaymoskingdoms.CaptiveConduct;
 import com.jaymoskingdoms.CaptiveOutings;
 import com.jaymoskingdoms.Captives;
-import com.jaymoskingdoms.CordonMen;
+import com.jaymoskingdoms.player.faith.CordonMen;
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.Drummers;
 import com.jaymoskingdoms.FeignSick;

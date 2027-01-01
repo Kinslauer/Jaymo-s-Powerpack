@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.champions;
 
 import com.jaymoskingdoms.Fx;
-import com.jaymoskingdoms.PatronChampion;
+import com.jaymoskingdoms.player.faith.PatronChampion;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleOptions;
@@ -137,7 +137,7 @@ public final class MoveKit {
 		if (target != null && target.isAlive()) {
 			return target;
 		}
-		var foes = c.foes(com.jaymoskingdoms.PatronChampions.FOE_RANGE);
+		var foes = c.foes(com.jaymoskingdoms.player.faith.PatronChampions.FOE_RANGE);
 		return foes.isEmpty() ? null : foes.get(0);
 	}
 

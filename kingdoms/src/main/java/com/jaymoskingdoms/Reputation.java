@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.faith.Blessings;
+import com.jaymoskingdoms.player.faith.Faiths;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
 import java.util.Map;

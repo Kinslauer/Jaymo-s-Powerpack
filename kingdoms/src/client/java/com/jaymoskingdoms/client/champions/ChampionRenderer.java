@@ -1,9 +1,9 @@
 package com.jaymoskingdoms.client.champions;
 
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.Patron;
-import com.jaymoskingdoms.PatronChampion;
-import com.jaymoskingdoms.PatronChampions;
+import com.jaymoskingdoms.player.faith.Patron;
+import com.jaymoskingdoms.player.faith.PatronChampion;
+import com.jaymoskingdoms.player.faith.PatronChampions;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRenderers;

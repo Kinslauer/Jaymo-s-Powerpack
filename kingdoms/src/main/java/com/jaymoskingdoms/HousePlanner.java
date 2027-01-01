@@ -1,5 +1,8 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.faith.Patron;
+import com.jaymoskingdoms.player.faith.Patrons;
+import com.jaymoskingdoms.player.faith.Shrine;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.EnumSet;

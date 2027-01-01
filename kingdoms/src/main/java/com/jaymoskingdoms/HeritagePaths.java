@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.bosses.Knowledge;
+import com.jaymoskingdoms.player.faith.Patron;
 import com.jaymoskingdoms.sailing.Ship;
 import com.jaymoskingdoms.sailing.Ships;
 import com.mojang.serialization.Codec;
@@ -401,7 +402,7 @@ public final class HeritagePaths {
 	}
 
 	/** (From {@link Patrons#gain}) {@code n} favour won with {@code patron}. */
-	static void favour(ServerPlayer player, Patron patron, int n) {
+	public static void favour(ServerPlayer player, Patron patron, int n) {
 		if (patron == Patron.DEEP_MOTHER) {
 			deed(player, Path.TB_MOTHER, n);
 		}

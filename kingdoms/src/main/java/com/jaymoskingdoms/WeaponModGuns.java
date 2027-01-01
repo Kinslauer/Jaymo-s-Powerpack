@@ -3,6 +3,8 @@ package com.jaymoskingdoms;
 import ckathode.weaponmod.entity.projectile.EntityProjectile;
 import ckathode.weaponmod.item.RangedComponent;
 import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.player.gear.GearDemands;
+import com.jaymoskingdoms.player.gear.WeaponNeeds;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;

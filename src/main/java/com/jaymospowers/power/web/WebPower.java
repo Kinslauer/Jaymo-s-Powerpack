@@ -1156,7 +1156,8 @@ public final class WebPower implements Power {
 			|| target.distanceTo(player) > WebAnchors.ENTITY_RANGE * WebSymbiote.reachScale(player) * ENTITY_WEB_BREAK) {
 			return false;
 		}
-		if (reeling(player, state)) {
+		boolean held = KitchenCompat.heldLimp(target);
+		if (!held && reeling(player, state)) {
 			// Sneak with both webs on small things: hauled in (once per catch, if both webs share one)
 			if (hand == WebNet.MAIN || state.swingEntity[WebNet.MAIN] != state.swingEntity[WebNet.OFF]) {
 				reel(player, state, target);
@@ -1165,7 +1166,7 @@ public final class WebPower implements Power {
 			return true;
 		}
 		double over = target.distanceTo(player) - state.swingLength[hand];
-		boolean movable = !KitchenCompat.isHeavy(target) && target.getBbWidth() * target.getBbHeight() <= ENTITY_WEB_MAX_SIZE
+		boolean movable = !held && !KitchenCompat.isHeavy(target) && target.getBbWidth() * target.getBbHeight() <= ENTITY_WEB_MAX_SIZE
 			&& !(target instanceof Player other && (other.isCreative() || other.isSpectator()));
 		if (over > 0.0 && movable) {
 			boolean isPlayer = target instanceof ServerPlayer;
@@ -1467,6 +1468,11 @@ public final class WebPower implements Power {
 			return;
 		}
 		Vec3 hand = player.position().add(0.0, player.getBbHeight() * 0.7, 0.0);
+		if (KitchenCompat.heldLimp(target)) {
+			// somebody took hold of it: the line lets go
+			releaseTether(player, state);
+			return;
+		}
 		Vec3 to = hand.subtract(target.position().add(0.0, target.getBbHeight() * 0.5, 0.0));
 		double distance = to.length();
 		if (player.tickCount % WebHeft.BURN_EVERY == 0) {
@@ -1829,6 +1835,18 @@ public final class WebPower implements Power {
 		player.level().playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.LEAD_BREAK, SoundSource.PLAYERS, 0.6F, 1.6F);
 	}
 
+	/** How heavy {@code target} is against how much can haul on it: you, and anyone else already holding it on their line. Over 1, it won't budge. */
+	private static double yankLoad(ServerPlayer player, Entity target) {
+		double strength = WebHeft.strength(player);
+		for (ServerPlayer other : player.level().players()) {
+			State theirs = other == player ? null : other.getAttached(STATE);
+			if (theirs != null && theirs.tetherId == target.getId()) {
+				strength += WebHeft.strength(other);
+			}
+		}
+		return WebHeft.weight(target) / strength;
+	}
+
 	/** B: web the entity under the crosshair (a tap pulls it in, a hold leads it; if it's big, pull yourself to it). */
 	private void yank(ServerPlayer player) {
 		ServerLevel level = player.level();
@@ -1859,6 +1877,11 @@ public final class WebPower implements Power {
 			}
 			return;
 		}
+		if (KitchenCompat.heldLimp(target) && yankLoad(player, target) <= 1.0) {
+			// limp in somebody's hands or held up by telekinesis: it isn't pulled away from them
+			fwip(player);
+			return;
+		}
 		if (!WebStamina.pay(player, WebStamina.YANK)) {
 			return;
 		}
@@ -1882,15 +1905,7 @@ public final class WebPower implements Power {
 			return;
 		}
 		Vec3 center = target.getBoundingBox().getCenter();
-		// how heavy it is against how much can haul on it: you, and anyone else already holding it on their line
-		double strength = WebHeft.strength(player);
-		for (ServerPlayer other : level.players()) {
-			State theirs = other == player ? null : other.getAttached(STATE);
-			if (theirs != null && theirs.tetherId == target.getId()) {
-				strength += WebHeft.strength(other);
-			}
-		}
-		double load = WebHeft.weight(target) / strength;
+		double load = yankLoad(player, target);
 		if (load > 1.0) {
 			// too big to budge: reel yourself in instead
 			int maxTicks = Mth.ceil(center.distanceTo(player.position()) / ZIP_SPEED) + 12;

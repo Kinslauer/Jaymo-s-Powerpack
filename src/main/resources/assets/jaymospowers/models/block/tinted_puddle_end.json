@@ -1,0 +1,85 @@
+{
+ "parent": "block/thin_block",
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "jaymospowers:block/tinted_puddle",
+  "water": "jaymospowers:block/tinted_puddle"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0.25,
+    -1
+   ],
+   "to": [
+    15,
+    0.25,
+    0
+   ],
+   "shade": false,
+   "faces": {
+    "up": {
+     "texture": "#water",
+     "uv": [
+      0,
+      15,
+      15,
+      16
+     ],
+     "tintindex": 0
+    }
+   }
+  },
+  {
+   "from": [
+    1,
+    0.25,
+    -2
+   ],
+   "to": [
+    14,
+    0.25,
+    -1
+   ],
+   "shade": false,
+   "faces": {
+    "up": {
+     "texture": "#water",
+     "uv": [
+      1,
+      14,
+      14,
+      15
+     ],
+     "tintindex": 0
+    }
+   }
+  },
+  {
+   "from": [
+    4,
+    0.25,
+    -3
+   ],
+   "to": [
+    12,
+    0.25,
+    -2
+   ],
+   "shade": false,
+   "faces": {
+    "up": {
+     "texture": "#water",
+     "uv": [
+      4,
+      13,
+      12,
+      14
+     ],
+     "tintindex": 0
+    }
+   }
+  }
+ ]
+}

@@ -182,10 +182,10 @@ story/tales: the Tales and their nights
 	Witnesses
 
 story/life: life aims, past lives, your story
-	CharacterNames Doppelgangers FarmFamily FarmhandHome FarmhandWake Flaws ForgottenLives HomeLands KeptLives LifeAims LifeMarks
-	LifeStory Lineage PastLives PlayerStory PlayerTemperaments RaisedCamps RaisedHands RaisedPeoples Retaking RoadDeeds
-	RoadLocks SecondDefence Shelter StartingSkills StartPerks StoryBegin StoryGround StoryHard StoryHomes StoryIntro
-	StoryKit StoryMeds StoryPay StoryRemarks StoryRoads StoryStasis StoryTalk StoryTellers Unmapped Wakeups
+	CharacterNames Doppelgangers FarmFamily FarmhandHome FarmhandWake Flaws ForgottenLives HomeLands KeptLives LifeAims
+	LifeMarks LifeStory Lineage PastLives PlayerStory PlayerTemperaments RaisedCamps RaisedHands RaisedPeoples Retaking
+	RoadDeeds RoadLocks SecondDefence Shelter StartingSkills StartPerks StoryBegin StoryGround StoryHard StoryHomes
+	StoryIntro StoryKit StoryMeds StoryPay StoryRemarks StoryRoads StoryStasis StoryTalk StoryTellers Unmapped Wakeups
 	WrittenStarts
 
 story/scenes: staged scenes and cutscenes
@@ -202,10 +202,6 @@ player/skills: classes, their skills and points
 	StrongBodies SurvivalSkill ThiefSneak Tinkerers TinkerPerks TreeLocks TreePerks WarExtras Warlocks WayOfForce
 	WeaponUpgradePerks Workshop
 
-player/training: teachers, lessons, sparring
-	BoxingTeachers ClassTeachers DisciplineTeachers DrillBridge ExpressionLessons Lessons LessonSteps SchoolHalls
-	StreetBoxers TrainingPartners Watching WithinOpponents WithinTalk
-
 player/magic: spells, elements, sorcery
 	Absorption Academy AirArts Arcana ArtFlights ArtKeys ArtShapes ArtSpirit AshRot Avatar AvatarArts BattleSpells
 	BloodArts BloodBlasts BoltWorks BruteRite CampSpells Cantrips Casters Casting CastingFocus ChargedWand Choices
@@ -221,18 +217,6 @@ player/magic: spells, elements, sorcery
 player/druids: wild shapes and groves
 	BeastCall BeastForms BeastSwarm DruidAnimals DruidCat DruidHandoff Druids GreenArts GreenReturn GroveKeeper Groves
 	NatureRites ShapeFx ShapeMoves ShapeWheel SizeArts Spores WildShapes WoodWalk
-
-player/faith: clerics, temples, blessings
-	Alms Blessings CastOut Clerics Commandments Confessions Cordon CordonFolk CordonMen DarkAltars FaithMutters Faiths
-	GreatPrayers GreatTemple MedallionBoard Orders Patron PatronBooks PatronChampion PatronChampions Patrons
-	PatronWrath Pilgrims RealmFaiths Rites Sermons Services Shrine TempleBuildings Temples TempleSites Turning VowBook
-	Vows
-
-player/gear: gadgets, heirlooms, special gear
-	BondRest Boomerangs BreakingHorn ClimbingRope Crude DeckOfFates EndlessJug FloatingLight FoundQuality GadgetLoot
-	Gadgets GearDemands GearSalvage GhostlyCrossbow Heirlooms ImmovableRod ItemBonds ItemCurses Javelins NamedGear
-	Provenance RelicCurses Relics SalvageYield ScytheMowing SentientBlades SightedShard SmokeBottle SpiltLoot
-	StoneHound TwinbladeSmiths Unknowns WeaponDeeds WeaponForms WeaponNeeds WornGear WornRelics
 
 fight/downed: being downed and rescued
 	DownCauses Downed DownedFoes DownedGuns DownedHarnessMenu FaintWakers FieldMedics HandProps Questioning Rescue
@@ -320,7 +304,7 @@ sailing: ships, crews and piracy
 	Shipyards TideTables TownsTowersShips TreasureWrecks
 
 blossomland: Blossomland, its clans and schools
-	Blossom BlossomArmour BlossomClans BlossomSteel BlossomTraders BlossomVillages ClanPatrols EasternArms
+	Blossom BlossomArmour BlossomClans BlossomSteel BlossomTraders BlossomVillages ClanPatrols TowerWatch EasternArms
 	EasternSchools EasternWear GuardianMonks Highwaymen MohkneeBands MohkneeGang MohkneeGear MohkneeTalk
 	MohkneeTravellers OutlawLords RedIronstone RoadRonin Sashimono SwordSchool UnburiedReactions
 

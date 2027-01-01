@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin;
 
-import com.jaymoskingdoms.Blessings;
+import com.jaymoskingdoms.player.faith.Blessings;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -21,7 +21,7 @@ abstract class ItemStackWearMixin {
 		if (player != null) {
 			cir.setReturnValue(Blessings.wear((ItemStack)(Object)this, player, cir.getReturnValue()));
 			// (0.7.535) a tool that breaks in the hand breaks the Anvil-Father's second
-			com.jaymoskingdoms.Commandments.wore((ItemStack)(Object)this, player, cir.getReturnValue());
+			com.jaymoskingdoms.player.faith.Commandments.wore((ItemStack)(Object)this, player, cir.getReturnValue());
 		}
 	}
 }

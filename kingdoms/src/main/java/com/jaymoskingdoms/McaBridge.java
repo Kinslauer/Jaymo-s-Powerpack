@@ -14,6 +14,7 @@ import com.jaymoskingdoms.fight.tactics.Turns;
 import com.jaymoskingdoms.night.changelings.Doubles;
 import com.jaymoskingdoms.night.undead.Thralls;
 import com.jaymoskingdoms.night.vampires.NightbornBlood;
+import com.jaymoskingdoms.player.faith.CordonMen;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -1691,7 +1692,7 @@ public final class McaBridge {
 	 * (0.7.384) {@link SchoolHalls}: a school master, a grown villager of no settlement (a name and a build of MCA's own), tagged
 	 * with {@code tags}, held at {@code at}, never hurt, out of MCA's family tree, in the master's outfit.
 	 */
-	static @Nullable PathfinderMob master(ServerLevel level, Vec3 at, float yaw, List<String> tags) {
+	public static @Nullable PathfinderMob master(ServerLevel level, Vec3 at, float yaw, List<String> tags) {
 		VillagerEntityMCA villager = VillagerFactory.newVillager(level).withPosition(at).withAge(0).build(EntitySpawnReason.EVENT);
 		if (villager == null) {
 			return null;

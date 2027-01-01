@@ -6,7 +6,7 @@ import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.fight.tactics.MobCombat;
 import com.jaymoskingdoms.OgreHolds;
-import com.jaymoskingdoms.PatronChampion;
+import com.jaymoskingdoms.player.faith.PatronChampion;
 import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.champions.MoveKit;
 import com.jaymoskingdoms.dragons.WindDragon;

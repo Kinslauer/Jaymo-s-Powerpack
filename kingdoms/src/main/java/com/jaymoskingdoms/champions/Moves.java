@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.champions;
 
-import com.jaymoskingdoms.PatronChampion;
-import com.jaymoskingdoms.Patron;
+import com.jaymoskingdoms.player.faith.PatronChampion;
+import com.jaymoskingdoms.player.faith.Patron;
 import java.util.List;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;

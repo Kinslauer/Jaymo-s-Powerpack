@@ -1654,13 +1654,13 @@ public final class PowersCompat {
 	}
 
 	/** (Andy's pick E2) Powers has the ] wheel's expressions. */
-	static boolean hasExpressions() {
+	public static boolean hasExpressions() {
 		expressions();
 		return learnExpression != null;
 	}
 
 	/** (Andy's pick E2) {@code player} learns expression {@code name} on Powers' ] wheel: true if it was new. False without Powers. */
-	static boolean learnExpression(net.minecraft.server.level.ServerPlayer player, String name) {
+	public static boolean learnExpression(net.minecraft.server.level.ServerPlayer player, String name) {
 		expressions();
 		if (learnExpression == null) {
 			return false;
@@ -1673,7 +1673,7 @@ public final class PowersCompat {
 	}
 
 	/** {@code player} knows expression {@code name} (Powers' {@code Expressions}). False without Powers. */
-	static boolean knowsExpression(net.minecraft.world.entity.player.Player player, String name) {
+	public static boolean knowsExpression(net.minecraft.world.entity.player.Player player, String name) {
 		expressions();
 		if (knowsExpression == null) {
 			return false;
@@ -3547,6 +3547,34 @@ public final class PowersCompat {
 	/** Powers' {@code Stance.low(Player)}: the stance wheel's low crouch. */
 	private static java.lang.invoke.@Nullable MethodHandle lowOf;
 	private static boolean lookedForLow;
+
+	private static boolean lookedForPuddles;
+	private static java.lang.invoke.MethodHandle inPuddle;
+
+	/** Whether {@code body} stands in a rain puddle (Powers' {@code Puddles.standsIn}); false without it. */
+	public static boolean inPuddle(net.minecraft.world.entity.LivingEntity body) {
+		if (!lookedForPuddles) {
+			lookedForPuddles = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					inPuddle = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.wet.Puddles"),
+						"standsIn", java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.world.entity.LivingEntity.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' puddles (older Powers?)", e);
+				}
+			}
+		}
+		if (inPuddle == null) {
+			return false;
+		}
+		try {
+			return (boolean) inPuddle.invokeExact(body);
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't ask Jaymo's Powers about a puddle", e);
+			inPuddle = null;
+			return false;
+		}
+	}
 
 	/** Whether {@code player} holds Jaymo's Powers' low crouch (the stance wheel); false without Powers. */
 	public static boolean lowStance(Player player) {

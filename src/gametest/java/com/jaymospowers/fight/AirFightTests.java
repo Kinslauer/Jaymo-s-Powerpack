@@ -217,4 +217,37 @@ public final class AirFightTests {
 		}
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aLaunchBelongsToWhoeverThrewLast(final GameTestHelper helper) {
+		floor(helper);
+		final ServerPlayer first = fighter(helper, new Vec3(2.5, 1.0, 2.5), 0.0F, ItemStack.EMPTY, true);
+		final ServerPlayer second = fighter(helper, new Vec3(6.5, 1.0, 2.5), 0.0F, ItemStack.EMPTY, true);
+		final Zombie target = helper.spawn(EntityTypes.ZOMBIE, new Vec3(4.5, 3.0, 4.5), EntitySpawnReason.MOB_SUMMONED);
+		target.setNoAi(true);
+		target.setOnGround(false);
+		AirFight.markLaunched(first, target);
+		AirFight.markLaunched(second, target);
+		AirFight.clear(first);
+		check(helper, Boolean.TRUE.equals(target.getAttached(AirFight.STEPPABLE)), "the first thrower leaving doesn't end the second's combo");
+		AirFight.clear(second);
+		check(helper, !Boolean.TRUE.equals(target.getAttached(AirFight.STEPPABLE)), "the second thrower leaving ends it");
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 60)
+	public void aHauledFoeIsNotBrakedBeforeItArrives(final GameTestHelper helper) {
+		floor(helper);
+		final ServerPlayer player = fighter(helper, new Vec3(2.5, 1.0, 2.5), 0.0F, ItemStack.EMPTY, true);
+		final Zombie target = helper.spawn(EntityTypes.ZOMBIE, new Vec3(4.5, 3.0, 4.5), EntitySpawnReason.MOB_SUMMONED);
+		target.setNoAi(true);
+		target.setOnGround(false);
+		target.setDeltaMovement(0.3, 0.0, 0.0);
+		AirFight.markLaunched(player, target, 12);
+		helper.runAfterDelay(8, () -> check(helper, target.getDeltaMovement().x > 0.22, "still hauled at full speed: %s", target.getDeltaMovement()));
+		helper.runAfterDelay(20, () -> {
+			check(helper, target.getDeltaMovement().x < 0.15, "the hang brakes it once it has arrived: %s", target.getDeltaMovement());
+			helper.succeed();
+		});
+	}
 }

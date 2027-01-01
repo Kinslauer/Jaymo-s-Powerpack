@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.faith.Patrons;
 import com.jaymoskingdoms.remnants.AetherGiant;
 import com.jaymoskingdoms.remnants.Monoliths;
 import com.jaymoskingdoms.sailing.Ship;

@@ -5,6 +5,7 @@ import com.jaymoskingdoms.night.undead.Thralls;
 import com.jaymoskingdoms.night.undead.Unlit;
 import com.jaymoskingdoms.night.vampires.VampirePlayers;
 import com.jaymoskingdoms.night.vampires.Vampires;
+import com.jaymoskingdoms.player.faith.CordonMen;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;

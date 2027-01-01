@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.mixin;
 
 import com.jaymoskingdoms.Necromancy;
-import com.jaymoskingdoms.Turning;
+import com.jaymoskingdoms.player.faith.Turning;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import net.minecraft.world.entity.LivingEntity;
