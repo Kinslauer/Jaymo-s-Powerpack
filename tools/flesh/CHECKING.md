@@ -1,7 +1,7 @@
 # How the flesh work is checked
 
 Written by the checker, who fixes nothing. The checker reports counts and the kind of fault, never the case.
-Status: the protocol is set and the reports are drawn. No case has been filmed yet.
+Status: the protocol is set, and the reports and the hidden fifth are drawn and sealed. The checker has filmed nothing yet.
 
 ## Andy's own reports
 - **96 reports found**, in pull requests, the modlogs and the notes under `docs`. One report is one fault somebody saw (or,
@@ -18,7 +18,7 @@ Status: the protocol is set and the reports are drawn. No case has been filmed y
   A fix should cover the whole class of body, gear and move, not the listed case.
 
 ## The old version
-Master on the day the job started, one commit, written down before the first film. Old and new are filmed with the same cases,
+Master at `46549db825bea0d2d127a9520c7d1f860db083d6`, pinned before any film was made. Old and new are filmed with the same cases,
 seeds, cameras and frame rate.
 
 ## What counts as a fault
@@ -41,16 +41,50 @@ Measured on the boxes the game drew (`tools/flesh/README.md`), at 20 frames a se
 - At least 30 films of each final round, drawn by lot, are also watched by eye. A fault the eye finds counts.
 
 ## The held fifth of the combinations
-1. The checker waits for a finished `tools/flesh/census.json` and records its hash and size. If the census changes, new
-   entries get their own lot; nothing already drawn is put back.
-2. Entries are sorted into groups by body (people, beasts, bosses, dragons), armour or worn piece, held weapon family, and move.
-   Impossible pairs are left out and counted.
-3. One fifth of every group is drawn with the operating system's random source, at least one from each group. Every single body,
-   armour, weapon and move must appear in the held part at least once, and must also stay in the open part wherever it has two or more entries.
-4. The held list is sealed as above. Only its size is published.
-5. If the held fifth is too big to film whole, a second lot picks at least 300 cases from it, spread over the same groups, with
-   at least 40 dragons and 60 beasts where that many exist. 300 cases with no fault mean fewer than about 1 in 100 held cases
-   are faulty (95% sure). The report says how many were filmed and how many were not.
+Drawn 2027-01-01 from `tools/flesh/census.json` at commit `eefb4e8a9b`
+(SHA-256 `0dc8db7b470ab8e5b357dc0d30f4960c5da90c4a50d040adbf42022b833b34bf`).
+
+| | Cases |
+|---|---|
+| The census's reduced set | 11,161 |
+| Left out before the lot | 200 |
+| In the lot | 10,961 |
+| **Held back** | **2,194** |
+| Second lot, allowed by the census but not in its reduced set | 262 |
+
+Seal, over both lots and a random salt: `ca2c2c6143b619136916b3f5a9f61635b8138564e2963ed22ee7d4866f99629c`.
+
+- **Left out:** 168 cases of dog tricks or pet poses on animals other than wolves and cats (the code plays them only on those two), 29 of
+  effects and thrown things, and 3 of bodies that draw nothing.
+- **The lot:** cases were sorted into 347 groups by body, move, worn look, held item and the census's own reason, shuffled inside each group,
+  and every fifth was taken from a random start. Two more were added so that every kind of body, worn look, weapon and move, and every
+  dragon, is there. Held: 1,502 players, 330 people, 86 beasts, 98 dragons, 178 others.
+- **A rule changed, before the checker filmed anything.** I had promised that every single move would be in both the held and the
+  open part. Most moves have only one case in the list, so that can't be done. The promise now covers every kind, not every entry.
+- **The second lot** is there because a worker who films the whole reduced set will have seen every held case. It holds 110 people,
+  60 players, 60 beasts, 30 others and 2 dragons. Only 2 dragon cases turned up because the reduced set already has nearly all the census allows them.
+- **If a worker films a held case by chance,** nobody is told. The checker notes it privately, skips it in the final sample and takes the next
+  in the sealed order. The final report says how many were skipped.
+- **What is filmed at the end:** at least 300 cases in the sealed order, with at least 40 dragons, 60 beasts, 80 people who are not players, and
+  60 from the second lot. Without those shares two thirds would be players. 300 cases with no fault mean that fewer than about
+  1 in 100 cases, in that mix, are faulty (95% sure). The report says how many were filmed and how many were not.
+- If the census grows, the new entries get their own lot. Nothing already drawn is put back.
+
+### What the census misses or counts too often
+1. **MCA's villager bodies are not in it.** The pack ships MCA and draws villagers and villager-bodied players with it, and several of Andy's
+   reports are about those bodies. The census lists them as unknown because their model is not in this repository. Until they are in,
+   a clean result says nothing about most townsfolk. The same goes for the animals of other mods in the pack.
+2. **18 Far Shore beasts are marked as not living.** They are (`ShoreBeast` is a `PathfinderMob`), so they never get the walking,
+   limp, falling or dying cases. They stayed in the lot with the moves they have.
+3. **425 clips are counted twice.** Kingdoms and Powers hold identical copies under two names. 927 cases use a second copy. They stayed in,
+   because the body or gear differs, but the count of moves is that much too high.
+4. **1,272 moves are marked "unnamed": the census found no code that spells out their name.** 3,021 cases, over a quarter, use one. Many
+   may have names built up in play, but some may never be played at all, and nobody has checked which.
+5. **One worn look and one held item at a time.** 749 cases have both. Hair under a hood, a costume under harness and bandages
+   under a suit, all in the open reports below, are not combined. The checker covers those only through his reports.
+6. **Two thirds of the reduced set (7,498) are player forms.** Ordinary people have 1,650 and dragons 487.
+7. **A case is one move, so the change from one move to the next is not in the list.** Jumps between poses have to be looked for in fresh play
+   and in the reports.
 
 ## The reserved views
 `high_132` (yaw 132, elevation 26) and `low_-32` (yaw -32, elevation -17) are filmed only by the checker, only in a final round,
