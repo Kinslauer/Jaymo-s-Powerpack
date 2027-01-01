@@ -164,7 +164,7 @@ class Case:
     def __init__(self, path):
         opener = gzip.open if str(path).endswith(".gz") else open
         self.path, self.bad = str(path), 0
-        index, rows, self.state, roots, yaws, fs, ts, landed = {}, [], [], [], [], [], [], []
+        index, rows, self.state, roots, yaws, fs, ts, landed, wide = {}, [], [], [], [], [], [], [], []
         try:
             with opener(path, "rt", encoding="utf-8") as fh:
                 self.head = json.loads(fh.readline())
@@ -195,6 +195,7 @@ class Case:
                     roots.append(root - origin)
                     yaws.append(fr.get("yaw", 0.0))
                     landed.append(fr.get("on_ground"))
+                    wide.append(fr.get("width") or np.nan)
                     fs.append(fr["f"])
                     ts.append(fr.get("t", fr["f"]))
         except BadDump:
@@ -236,6 +237,9 @@ class Case:
         self.origin = origin
         # Is the entity itself on the ground? What the game says if the dump has it, else its feet against the floor.
         self.on_ground = np.array([np.nan if x is None else float(x) for x in landed])
+        # How wide the game takes the entity to be, in blocks. A frame without an entity (width 0) keeps the film's own.
+        self.width = np.array(wide, float)
+        self.width[~np.isfinite(self.width)] = np.nanmedian(self.width) if np.isfinite(self.width).any() else np.nan
         self.layer = np.array([k[0] for k in self.keys])
         self.limb = {}  # lower box of a bent limb: the limb it is part of
         where = {k: c for c, k in enumerate(self.keys)}
@@ -252,6 +256,7 @@ class Case:
                 self.scale = float(np.median(sizes))
                 # Shrink the whole scene to the model's own size: every limit then grows with the body.
                 self.M, self.root, self.ground = self.M / self.scale, self.root / self.scale, self.ground / self.scale
+                self.width = self.width / self.scale
         self._bones()
 
     def _bones(self):
@@ -297,8 +302,11 @@ class Case:
             if k[0] == "body" and SKIN.search(k[1].rsplit("/", 1)[-1]):
                 for q in body.get(k[1].rpartition("/")[0], ()):
                     if np.isfinite(M[c, 0, 0]) and np.isfinite(M[q, 0, 0]):
-                        grow = (corners(M[q], B[q]) - corners(M[c], B[c])) * PX / max(np.linalg.norm(M[q, :, 0]), 1e-6)
-                        self.skin[c] |= np.abs(grow).max() <= 0.9
+                        # Out of its limb by under a pixel on every side. The rig cuts the box to what its texture shows,
+                        # so it may end short of the limb's own end.
+                        p = to_local(M[q:q + 1], corners(M[c:c + 1], B[c:c + 1]))[0]
+                        out = np.maximum(B[q, 0] - p.min(0), p.max(0) - B[q, 1]) * np.linalg.norm(M[q, :, :3], axis=0)
+                        self.skin[c] |= out.max() * PX / max(np.linalg.norm(M[q, :, 0]), 1e-6) <= 0.9
         for c, whole in self.limb.items():
             self.skin[c] = self.skin[whole]
 
@@ -1178,7 +1186,8 @@ def grounding(case, rules, faults, rest_faults, notes):
     up = np.array([s in UPRIGHT for s in case.state])
     rs = surface(case.ground, case.root)
     base = np.abs(case.root[:, 1] - rs) * PX <= 1.0  # the body itself is on the floor, not in a leap
-    under = _standing_on(case)
+    view = next(v for v in rules.views if (np.isfinite(v[0][:, 0, 0]) & (case.layer == "body")).any()) if (case.layer == "body").any() else None
+    under = _standing_on(case, _width(case, view, notes))
     landed = np.abs(case.root[:, 1] - under) * PX <= 1.0
     said = np.isfinite(case.on_ground)
     if said.any():
@@ -1189,7 +1198,6 @@ def grounding(case, rules, faults, rest_faults, notes):
         calm &= np.abs(np.concatenate([dy, dy[-1:] * 0])) < 0.25
         word = (case.on_ground > 0) & (landed | calm)
         landed, base = np.where(said, word, landed), np.where(said, word, base)
-    view = next(v for v in rules.views if (np.isfinite(v[0][:, 0, 0]) & (case.layer == "body")).any()) if (case.layer == "body").any() else None
     hung = _hang(case, view, up, landed, under, faults) if view else np.zeros(n, bool)
     feet = feet_of(case, view) if view else {}
     if not feet:
@@ -1216,9 +1224,29 @@ def grounding(case, rules, faults, rest_faults, notes):
     _float(case, view, feet, heights, rest_h, up & base & ~hung, faults, rest_faults)
 
 
-def _standing_on(case, half=0.3):
-    """The highest floor under the entity. It stands on a stair's edge with its middle already past it: a person is 0.6 wide."""
-    return np.max([surface(case.ground, case.root + [x, 0, z]) for x in (-half, 0, half) for z in (-half, 0, half)], 0)
+def _width(case, view, notes):
+    """How wide the entity is in each frame: as the dump says, else as far as its feet stand apart at rest."""
+    if np.isfinite(case.width).all():
+        return case.width
+    feet = [q for cubes in feet_of(case, view).values() for q in cubes if np.isfinite(view[0][q, 0, 0])] if view else []
+    if not feet:
+        notes.append("no width in the dump and no feet found: taken to be 0.6 blocks wide, as a person is")
+        return np.full(len(case.M), 0.6 / case.scale)
+    p = corners(view[0][feet], view[1][feet]).reshape(-1, 3)[:, [0, 2]]
+    a = np.radians(np.arange(0, 90, 5))  # the turn in which the feet fill the smallest box is the body's own
+    ext = np.stack([np.ptp(p @ np.array([np.cos(a), np.sin(a)]), axis=0), np.ptp(p @ np.array([-np.sin(a), np.cos(a)]), axis=0)])
+    wide = ext[:, np.argmin(ext.prod(0))].max() + 0.1  # a player's legs fill 0.49 of its 0.6 blocks
+    notes.append(f"no width in the dump: taken from the drawn feet, {wide * case.scale:.1f} blocks")
+    return np.full(len(case.M), wide)
+
+
+def _standing_on(case, width):
+    """The highest floor anywhere under the entity's own square: on a stair's edge its middle is already past the stair."""
+    r, top, half = case.root, np.full(len(case.root), -np.inf), np.asarray(width) / 2 - 0.01  # touching a wall is not standing on it
+    for g in case.ground:
+        over = (r[:, 0] + half >= g[0]) & (r[:, 0] - half <= g[3]) & (r[:, 2] + half >= g[2]) & (r[:, 2] - half <= g[5]) & (g[4] <= r[:, 1] + 0.5)
+        top = np.where(over, np.maximum(top, g[4]), top)
+    return top
 
 
 def _hang(case, view, up, base, floor, faults):
@@ -1502,7 +1530,7 @@ def shove(case):
     st = case.state
     at = next((i for i, s in enumerate(st) if s == "staggering"), None)
     if at is None:
-        if not SHOVE.search(str(case.head.get("move", ""))):
+        if "__" in case.id or not SHOVE.search(str(case.head.get("move", ""))):  # a census move of that name is a gesture
             return None
         at = 0
     fell = next((i for i in range(at, len(st)) if st[i] in FELL), None)
@@ -1582,7 +1610,7 @@ def measure_dir(folder, rest_dir=None, only=None, log=None):
     rests = {}
     for p in [*(files_in(rest_dir) if rest_dir else []), *files]:
         h = heads.get(p) or _header(p)
-        move = str(h.get("move", "")).lower()
+        move = str(h.get("move", "")).lower().removeprefix("state.")  # the census calls it state.standing
         if move in REST_MOVES:
             for k in ((h.get("body"), h.get("armour"), h.get("held")), (h.get("body"), h.get("armour"))):
                 old = rests.get(k)
@@ -1622,6 +1650,52 @@ def measure_dir(folder, rest_dir=None, only=None, log=None):
     return report
 
 
+def is_shover(c):
+    return c["case"].endswith(".shover")
+
+
+def frames_by_kind(cases):
+    """Film frames with at least one fault of a kind, of one case and of all: several limbs at fault in one frame count once.
+    "any visible" counts a frame once however many kinds are in it. Faults nobody can see are kept but not in that row."""
+    total, each = defaultdict(lambda: [0, 0]), {}
+    for c in cases:
+        at = defaultdict(set)
+        for r in c["faults"]:
+            at[r["kind"]].update(r.get("at_frames", ()))
+            if r["kind"] not in ("clip_hidden", "enclosed"):
+                at["any visible"].update(r.get("at_frames", ()))
+        if at:
+            each[c["case"]] = {k: len(v) for k, v in sorted(at.items())}
+        for k, v in at.items():
+            total[k][0] += len(v)
+            total[k][1] += 1
+    return {"cases": len(cases), "frames": sum(c.get("frames", 0) for c in cases), "total": {k: {"frames": v[0], "cases": v[1]} for k, v in sorted(total.items())}, "each": each}
+
+
+def _frame_tables(old, new=None, most=40):
+    """Text of by_kind: old alone, or old > new."""
+    lines = []
+    cell = lambda x, y: str(x) if new is None else f"{x} > {y}"
+    for who, title in (("body", "Frames with a fault"), ("shover", "Frames with a fault, the shover")):
+        a, b = old[who], (new or old)[who]
+        if not a["cases"] and not b["cases"]:
+            continue
+        lines += ["", f"{title} (of {cell(a['frames'], b['frames'])} filmed; a frame counts once per kind)"]
+        zero = {"frames": 0, "cases": 0}
+        for k in sorted(a["total"].keys() | b["total"].keys()):
+            x, y = a["total"].get(k, zero), b["total"].get(k, zero)
+            lines.append(f"  {k:<32}{cell(x['frames'], y['frames']):>17}  in {cell(x['cases'], y['cases'])} cases")
+        names = sorted(a["each"].keys() | b["each"].keys(), key=lambda n: (-max(s["each"].get(n, {}).get("any visible", 0) for s in (a, b)), n))
+        for n in names[:most]:
+            x, y = a["each"].get(n, {}), b["each"].get(n, {})
+            lines.append(f"    {n}: " + ", ".join(f"{k} {cell(x.get(k, 0), y.get(k, 0))}" for k in sorted(x.keys() | y.keys())))
+        if len(names) > most:
+            lines.append(f"    and {len(names) - most} more cases, see the report")
+        if not names:
+            lines.append("  none")
+    return lines
+
+
 def summarise(cases):
     out = {}
     for name in ("faults", "rest_faults"):
@@ -1643,6 +1717,7 @@ def summarise(cases):
     out["shoves"] = {"total": len(sh), "stood": sum(s["stood"] for s in sh)}
     for s in sh:
         out["shoves"][s["result"]] = out["shoves"].get(s["result"], 0) + (s["result"] != "stood")
+    out["by_kind"] = {who: frames_by_kind([c for c in cases if is_shover(c) == (who == "shover")]) for who in ("body", "shover")}
     out["cases"] = len(cases)
     visible = lambda rows: [r for r in rows if r["kind"] not in ("clip_hidden", "enclosed")]
     out["clean_cases"] = sum(not visible(c["faults"]) for c in cases)
@@ -1653,7 +1728,7 @@ def summarise(cases):
 
 # ---- text ----
 def table(report):
-    s = report["summary"]
+    s = summarise(report["cases"])  # a report saved by an older version has less in its own
     lines = [f"{s['cases']} cases, {s['clean_cases']} with no visible fault in motion, {s['clean_with_rest']} with none at rest either"]
     for name, title in (("faults", "In motion"), ("rest_faults", "Already there at rest")):
         lines += ["", f"{title:<34}{'worst':>10}{'frames':>9}{'cases':>7}{'pairs':>7}"]
@@ -1662,12 +1737,19 @@ def table(report):
             lines.append(f"  {k:<32}{r['worst']:>7.1f} {r['unit'][:3]:<3}{fr:>8}{r['cases']:>7}{r['pairs']:>7}  {r.get('worst_case', '')}")
         if not s[name]:
             lines.append("  none")
+    lines += _frame_tables(s["by_kind"])
     sh = s["shoves"]
     if sh["total"]:
         rest = ", ".join(f"{v} {k}" for k, v in sh.items() if k not in ("total", "stood"))
         lines += ["", f"Shoves: {sh['stood']} of {sh['total']} stayed standing" + (f" ({rest})" if rest else "")]
-    notes = [f"  {c['case']}: {n}" for c in report["cases"] for n in c["notes"]]
-    notes += [f"  {c['case']}: no rest film, so its first still frame was taken as rest" for c in report["cases"] if c["rest"].startswith("own")]
+    said = defaultdict(list)
+    for c in report["cases"]:
+        for n in c["notes"]:
+            said[n].append(c["case"])
+    notes = [f"  {v[0]}{f' and {len(v) - 1} more' if len(v) > 1 else ''}: {n}" for n, v in said.items()]
+    own = [c["case"] for c in report["cases"] if c["rest"].startswith("own")]
+    if own:
+        notes.append(f"  {own[0]}{f' and {len(own) - 1} more' if len(own) > 1 else ''}: no rest film, so its first still frame was taken as rest")
     if notes:
         lines += ["", "Notes"] + notes[:20] + ([f"  and {len(notes) - 20} more, see the report"] if len(notes) > 20 else [])
     if report["errors"]:
@@ -1704,6 +1786,7 @@ def compare_table(c):
             cell = lambda f, w, p="": f"{x[f]:{p}} > {y[f]:{p}}".rjust(w)
             fr = cell("frames", 17) if name == "faults" else "-".rjust(17)
             lines.append(f"  {k:<32}{cell('worst', 17, '.1f')}{fr}{cell('cases', 13)}")
+    lines += _frame_tables(c["old"]["by_kind"], c["new"]["by_kind"])
     x, y = c["old"]["shoves"], c["new"]["shoves"]
     if x["total"] or y["total"]:
         lines += ["", f"Shoves that stayed standing: {x['stood']} of {x['total']} before, {y['stood']} of {y['total']} after"]

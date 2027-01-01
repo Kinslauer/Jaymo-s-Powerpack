@@ -67,7 +67,7 @@ class Film:
     half way down the limb, written as the film rig writes it: the upper box, and the lower one as bone/shin."""
 
     def __init__(self, pose=lambda f: {}, root=lambda f: (0, 0, 0), frames=40, state=lambda f: "standing", move="test", armour=0, held=False, grip=3,
-                 cape=False, extra=None, name="case", place=(0, 0, 0), yaw=0.0, scale=1.0, model_space=False, ground=None, drop=None, beast=False, on_ground=None):
+                 cape=False, extra=None, name="case", place=(0, 0, 0), yaw=0.0, scale=1.0, model_space=False, ground=None, drop=None, beast=False, on_ground=None, width=None):
         self.__dict__.update(locals())
 
     def lines(self):
@@ -126,6 +126,8 @@ class Film:
                 p = pose.get("cape", {})
                 put("cape", "cape", "cape", (-5, -16, 0, 5, 0, 1), euler(*p.get("r", (0, 0, 0))), np.array((0, 24, 2), float) + p.get("t", (0, 0, 0)))
             flag = {} if self.on_ground is None else {"on_ground": self.on_ground(f)}
+            if self.width is not None:
+                flag["width"] = self.width
             yield {"f": f, "t": f + 0.5, **flag, "state": self.state(f), "root": (turn @ root / 16 + self.place).tolist(), "yaw": self.yaw, "cubes": cubes}
 
     def write(self, folder):
@@ -622,6 +624,46 @@ class Truth(unittest.TestCase):
             self.assertNotIn("hang", kinds(measure(still)))
             up = Film(ground=step, root=lambda f: (0, 8, 0), on_ground=flag, pose=lambda f: {b: {"t": (0, 6, 0)} for b in PLAYER})
             self.assertIn("hang", kinds(measure(up)))
+
+    def test_footprint_is_the_bodys_own(self):
+        up = lambda px: lambda f: {b: {"t": (0, px * ramp(1, f), 0)} for b in PLAYER}
+        for width in (1.4, None):  # None: no width in the dump, so the drawn feet tell it
+            # a beast whose middle is half a block past the edge of a ledge, two feet still on it
+            ledge = [[-4, -1, .5, 4, 0, 4], [-4, -3, -4, 4, -2, 4]]
+            stands = Film(beast=True, width=width, ground=ledge, on_ground=lambda f: True)
+            r = measure(stands)
+            self.assertNotIn("hang", kinds(r), width)
+            self.assertEqual(any("drawn feet" in n for n in r["notes"]), width is None)
+            lifted = Film(beast=True, width=width, ground=ledge, on_ground=lambda f: True, pose=lambda f: {"body": {"t": (0, ramp(12, f), 0)}})
+            self.assertIn("hang", kinds(measure(lifted)), width)
+        for width in (.36, None):
+            # a small body beside a half block it does not touch: that is not its floor
+            step = FLOOR + [[.24, 0, -2, 2, .5, 2]]
+            small = dict(scale=.6, width=width, ground=step, on_ground=lambda f: True)
+            self.assertIn("hang", kinds(measure(Film(pose=up(10), **small))), width)
+            self.assertNotIn("hang", kinds(measure(Film(**small))), width)
+
+    def test_frames_are_counted_once_for_each_kind(self):
+        both = lambda f: {"right_arm": {"t": (ramp(3, f), 0, 0)}, "left_arm": {"t": (-ramp(3, f), 0, 0)}}
+        with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as e:
+            ms.use_limits("checker")
+            Film(name="a", pose=both).write(d)
+            Film(name="a").write(e)
+            Film(name="a.shover", pose=both).write(d)
+            a, b = ms.measure_dir(d), ms.measure_dir(e)
+        one = next(c for c in a["cases"] if c["case"] == "a")
+        clips = [r for r in one["faults"] if r["kind"] == "clip"]
+        want = len(set().union(*(r["at_frames"] for r in clips)))
+        by = a["summary"]["by_kind"]
+        self.assertGreater(len(clips), 1)
+        self.assertEqual(by["body"]["total"]["clip"], {"frames": want, "cases": 1})
+        self.assertEqual(by["body"]["each"]["a"]["clip"], want)
+        self.assertEqual(by["shover"]["each"]["a.shover"]["clip"], want)
+        c = ms.compare(a, b)
+        self.assertEqual(c["new"]["by_kind"]["body"]["each"], {})
+        self.assertIn(f"clip {want} > 0", ms.compare_table(c))
+        del a["summary"]["by_kind"]  # as saved before this count was there
+        self.assertIn("Frames with a fault, the shover", ms.table(a))
 
     def test_what_hovers_at_rest_may_hover(self):
         up = lambda f: {b: {"t": (0, 9, 0)} for b in PLAYER}
