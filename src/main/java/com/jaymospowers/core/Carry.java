@@ -1703,7 +1703,8 @@ public final class Carry {
 		boolean light = GravityWeight.lightens(carrier);
 		boolean block = CarryBlock.is(target);
 		boolean part = target instanceof SeveredPart;
-		boolean overhead = (light || gripped) && !block && !part && !com.jaymospowers.fishing.LiveFish.isFish(target) && GravityWeight.overhead(target);
+		boolean overhead = (light || gripped) && !block && !part && !com.jaymospowers.fishing.LiveFish.isFish(target)
+			&& (light ? GravityWeight.overhead(target) : GravityWeight.outsizesAPerson(target));
 		// a web slinger holds whoever it is at its side the whole way, swinging or not (see webHold)
 		// (Andy, 2026-12-09: "it was floating instead of sitting in my hand flopping from the tail") a fish hangs by its tail
 		// from the right hand, as a head or a limb does
