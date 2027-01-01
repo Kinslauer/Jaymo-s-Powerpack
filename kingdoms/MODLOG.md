@@ -33084,3 +33084,38 @@ them but the server.
 - **Nothing changes in play.** 83 loose classes moved out of the first package, by subject (tools/kingdoms_subjects.txt), into `player/skills`: the classes, their skill trees, perks, stats and points.
 - 324 classes, methods and fields that only neighbours could use are public now, since those neighbours are a folder away. Names Powers and Kitchen know them by follow, and so do the two scripts that read or write these classes.
 - Built, not played.
+
+## 0.28.38 (2027-01-01): dragons shut their wings on the ground, and beat them better (#4626)
+
+- **Notus and Boreas** fold their wings down their flanks like a cloak when they stand, walk or fight on the ground. In the
+  air the stroke starts at the shoulder and runs out to the tip, a little slower for Boreas than for Notus.
+- **The Aether Dragon** keeps its feathers and now folds them along its sides (about 10 blocks wide on the ground, was 18).
+  Its stroke aloft is wide and steady; it no longer claps over its back or wraps under its belly.
+- **Ignivorus** keeps his wings shut when he stands, walks, bites, stamps or looses fireballs on the ground. He opens them to
+  fly, land, roar and sweep. Leon Saint's files are untouched; the fold is ours.
+- On the ground these dragons open their wings to roar, to warn somebody off and as they land, and stretch them now and then.
+  The near wing still comes down as a ramp when you climb one.
+- **Hatchlings** of Notus, Boreas and the Aether Dragon have short wings they can't manage yet, which grow as they do.
+- Each dragon now has its own wingbeat time (`WindDragon.beatSeconds`), which its flying speed still hurries or slows.
+- New: `WingBoards` (three boards a wing: fold, stroke, warning, ramp, hatchling), `WingFan` (Ignivorus's finger fan),
+  `WindDragon.flare`, entity event 87.
+- Built, and the poses checked against the approved pictures outside the game; not played.
+
+## 0.28.39 (2027-01-01): players without a villager look have a body again (#4624)
+
+- **Players who never made a villager look**: their body wasn't drawn at all, only their hair, sleeves, gear and blood, so everything seemed to float or clip through. MCA only answers for players who made a look, and we hid the plain body for good while waiting for that answer. It is now hidden for the first second only (`McaShoulderSurfingBodyMixin`).
+
+## 0.28.40 (2027-01-01): four dragons grow new wings (#4628)
+
+- **Eurus and Aeolus** stand the right way up at last: the model had been read mirrored, so its head hung under its chest and
+  its wings stood on edge. They have new wings with seams and a torn edge, stand and walk on the wrists of them, and lie
+  level in flight. Eurus beats fast, Aeolus slow and heavy.
+- **Aetherion** has long narrow wings of stars, folded along its sides on the ground. It also stood nearly two blocks deep in the
+  ground; now its feet are on it.
+- **The Wyvern** has new wings in its own hide, walks on their wrists, and beats them more calmly.
+- On the ground they open their wings only to roar, to warn somebody off and as they land, and stretch them now and then.
+  Hatchlings have stubby wings that grow as they do. Aetherion lowers a wing as a ramp to climb.
+- Where you sit, where their breath comes from and the parts of a wing you can hit fit the new shapes.
+- New: `GrownWings` (one wing rig, a small file for each dragon in `assets/jaymoskingdoms/wings/`), `WingLayer`,
+  `WindDragon.wingSpan`, `tools/gen_dragon_wings.py` (paints the wings from each hide).
+- Built, and the poses checked against the approved pictures outside the game; not played.

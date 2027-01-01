@@ -63,6 +63,11 @@ public final class WebFinishersTests {
 		return husk;
 	}
 
+	/** The held click on {@code body}, for tests outside this package: to kill, or to spare. */
+	public static void press(ServerPlayer player, LivingEntity body, boolean kill) {
+		Finishers.takedown(player, body.getId(), kill, false);
+	}
+
 	private static void leave(GameTestHelper helper, ServerPlayer player, LivingEntity... bodies) {
 		for (LivingEntity body : bodies) {
 			body.discard();
@@ -85,8 +90,8 @@ public final class WebFinishersTests {
 	public void everySceneKeepsItsMovesTime(GameTestHelper helper) {
 		int scenes = 0;
 		for (Kind kind : Kind.values()) {
-			// (the takedowns a spot makes have a test of their own: AmbushesTests)
-			if (!kind.scene() || kind.ambush() || kind == Kind.D_POUNCE) {
+			// (the takedowns a spot makes, the tendrils' and the arms' have tests of their own: AmbushesTests, SuitFinishersTests)
+			if (!kind.scene() || kind.ambush() || kind.suit() || kind.arms() || kind == Kind.D_POUNCE) {
 				continue;
 			}
 			scenes++;
