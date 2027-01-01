@@ -528,7 +528,23 @@ public final class Finishers {
 		A_COVER(50, new int[] {7, 21}, Strike.SCENE),
 		/** Their own weapon torn out of their hand and turned on them: hand to hand, or snatched on a line. */
 		A_WRENCH(46, new int[] {18, 27}, Strike.SCENE),
-		A_WRENCH_LINE(48, new int[] {21, 29}, Strike.SCENE);
+		A_WRENCH_LINE(48, new int[] {21, 29}, Strike.SCENE),
+		// ---- the symbiote's tendrils (SuitFinishers; acted out in scene/SuitScenes, never named either) ------------------
+		/** Swung round through everyone near, and slammed down. */
+		Y_WHIRL(60, new int[] {46}, Strike.SCENE),
+		/** Wrapped, a great leap, and driven into the ground. */
+		Y_CRASH(60, new int[] {36}, Strike.SCENE),
+		/** Run through from under the floor, and held up there. */
+		Y_SPIKES(58, new int[] {14, 46}, Strike.SCENE),
+		/** Held flat to the floor, and anyone by them. */
+		Y_PIN(54, new int[] {12, 40}, Strike.SCENE),
+		/** A symbiote torn off whoever it's on: nobody dies of it. */
+		Y_TEAR(64, new int[] {32, 50}, Strike.SCENE),
+		// ---- the Octo Core's arms (rig/ArmFinishers) ----------------------------------------------------------------------
+		/** Lifted and hammered into the ground. */
+		O_HAMMER(66, new int[] {18, 32, 48}, Strike.SCENE),
+		/** Once round with the arms out. */
+		O_SPIN(50, new int[] {16, 27}, Strike.SCENE);
 
 		/** (0.15.148) The tick the whip's crack lands round the neck. */
 		public static final int WHIP_CRACK = 8;
@@ -590,6 +606,16 @@ public final class Finishers {
 		/** An {@link #ambush} on someone who never saw you: as quiet as a stealth kill, and counted as one. */
 		public boolean unseen() {
 			return ambush() && this != A_WRENCH && this != A_WRENCH_LINE;
+		}
+
+		/** One of the symbiote's tendrils' ({@link com.jaymospowers.power.web.SuitFinishers}). */
+		public boolean suit() {
+			return this.name().startsWith("Y_");
+		}
+
+		/** One of the Octo Core's arms' ({@link com.jaymospowers.rig.ArmFinishers}). */
+		public boolean arms() {
+			return this.name().startsWith("O_");
 		}
 
 		/** One of the stealth kills: taken from behind on their feet, or ({@link #sleeper}) asleep from any side. */
@@ -850,6 +876,7 @@ public final class Finishers {
 		// (0.18.46) and a Z Fighter's bare hands
 		com.jaymospowers.power.zfighter.ZFighterExecutions.register();
 		com.jaymospowers.power.web.WebFinishers.register();
+		BodyFinishers.register();
 		Ambushes.register();
 		com.jaymospowers.core.topple.Topple.register();
 		// landing on a foe from a height
@@ -1517,9 +1544,17 @@ public final class Finishers {
 		boolean powers = com.jaymospowers.fight.FightModules.POWER_FINISHERS;
 		boolean suit = powers && stack.isEmpty() && com.jaymospowers.power.web.WebExecutions.applies(player);
 		if (suit) {
-			if (vowsAllow(player, body)) {
+			if (BodyFinishers.tears(player, body) && BodyFinishers.begin(level, player, body, false)) {
+				// (nobody dies of that: no vow to ask)
+				return;
+			}
+			if (vowsAllow(player, body) && !BodyFinishers.begin(level, player, body, false)) {
 				com.jaymospowers.power.web.WebExecutions.begin(level, player, body);
 			}
+			return;
+		}
+		if (com.jaymospowers.rig.ArmFinishers.applies(player) && (!vowsAllow(player, body) || com.jaymospowers.rig.ArmFinishers.begin(level, player, body, false))) {
+			// (the Octo Core's arms out, and empty hands; no room for them, and it's whatever those hands would do)
 			return;
 		}
 		if (powers && stack.isEmpty() && com.jaymospowers.power.zfighter.ZFighterExecutions.applies(player)) {
@@ -1607,11 +1642,14 @@ public final class Finishers {
 
 	/** The press on one whose posture is broken: a standing finisher, or a sweep to the ground and the usual one after. */
 	static void finishBroken(ServerLevel level, ServerPlayer player, LivingEntity body) {
+		if (BodyFinishers.tears(player, body) && BodyFinishers.begin(level, player, body, false)) {
+			return;
+		}
 		if (!vowsAllow(player, body)) {
 			// (refused before the sweep, too: nobody's knocked down for a kill that won't come)
 			return;
 		}
-		if (com.jaymospowers.power.web.WebFinishers.begin(level, player, body, false)) {
+		if (BodyFinishers.begin(level, player, body, false)) {
 			return;
 		}
 		Kind standing = standingKind(level, player);
@@ -2006,6 +2044,9 @@ public final class Finishers {
 		if (Ambushes.offers(player, body, false)) {
 			return true;
 		}
+		if (com.jaymospowers.rig.ArmFinishers.offers(player, body)) {
+			return mayKill(player, body);
+		}
 		if (!player.isWithinEntityInteractionRange(body, SLACK)) {
 			return false;
 		}
@@ -2013,7 +2054,7 @@ public final class Finishers {
 			return com.jaymospowers.fight.FightModules.EXECUTIONS && mayKill(player, body);
 		}
 		return stealthKillable(player, body) && unaware(player, body)
-			|| com.jaymospowers.fight.FightModules.EXECUTIONS && com.jaymospowers.power.web.WebFinishers.streak(player, body);
+			|| com.jaymospowers.fight.FightModules.EXECUTIONS && BodyFinishers.streak(player, body);
 	}
 
 	/**
@@ -2034,7 +2075,7 @@ public final class Finishers {
 		if (!(entity instanceof LivingEntity body) || body == player || !body.isAlive()) {
 			return false;
 		}
-		if (Ambushes.offers(player, body, true)) {
+		if (Ambushes.offers(player, body, true) || com.jaymospowers.rig.ArmFinishers.offersSpare(player, body)) {
 			return true;
 		}
 		if (!player.isWithinEntityInteractionRange(body, SLACK)) {
@@ -2043,12 +2084,12 @@ public final class Finishers {
 		if (finishable(player, body)) {
 			return !(body instanceof Player) && com.jaymospowers.core.wounds.Knockout.chokeable(body);
 		}
-		return unaware(player, body) && (canChoke(player, body) || knockoutable(player, body)) || webSpare(player, body);
+		return unaware(player, body) && (canChoke(player, body) || knockoutable(player, body)) || streakSpare(player, body);
 	}
 
-	/** A web slinger's streak spent on leaving {@code body} webbed up, not dead (one who hasn't seen them is cocooned quietly instead). */
-	private static boolean webSpare(Player player, LivingEntity body) {
-		return com.jaymospowers.fight.FightModules.EXECUTIONS && com.jaymospowers.power.web.WebFinishers.streak(player, body)
+	/** A hit streak spent on leaving {@code body} out cold, not dead (one who hasn't seen them is taken quietly instead). */
+	private static boolean streakSpare(Player player, LivingEntity body) {
+		return com.jaymospowers.fight.FightModules.EXECUTIONS && BodyFinishers.streak(player, body)
 			&& com.jaymospowers.core.wounds.Knockout.chokeable(body);
 	}
 
@@ -2079,6 +2120,13 @@ public final class Finishers {
 				}
 				return;
 			}
+			if (com.jaymospowers.rig.ArmFinishers.offers(player, body)) {
+				// (in the arms' grip already: hammered from there)
+				if (!com.jaymospowers.rig.ArmFinishers.lethal(player, body) || vowsAllow(player, body)) {
+					com.jaymospowers.rig.ArmFinishers.fromGrip(level, player, body, false);
+				}
+				return;
+			}
 			if (Ambushes.begin(level, player, body, false)) {
 				return;
 			}
@@ -2092,8 +2140,8 @@ public final class Finishers {
 			}
 			boolean quiet = stealthKillable(player, body) && unaware(player, body);
 			if (!quiet) {
-				// (a web slinger's hit streak, on one still up and fighting; no room for any of it, and it's the knee)
-				if (com.jaymospowers.power.web.WebFinishers.streak(player, body) && vowsAllow(player, body) && !com.jaymospowers.power.web.WebFinishers.begin(level, player, body, false)) {
+				// (a hit streak, on one still up and fighting; no room for any of it, and it's the knee)
+				if (BodyFinishers.streak(player, body) && (BodyFinishers.tears(player, body) || vowsAllow(player, body)) && !BodyFinishers.begin(level, player, body, false)) {
 					com.jaymospowers.combat.HitStreak.spend(player, com.jaymospowers.combat.HitStreak.READY);
 					begin(level, player, body, Kind.B_KNEE);
 				}
@@ -2112,17 +2160,26 @@ public final class Finishers {
 			return;
 		}
 		if (question ? questionTakedown(player, body) : outColdTakedown(player, body)) {
+			if (!question && com.jaymospowers.rig.ArmFinishers.offersSpare(player, body)) {
+				com.jaymospowers.rig.ArmFinishers.fromGrip(level, player, body, true);
+				return;
+			}
 			if (!question && Ambushes.begin(level, player, body, true)) {
 				return;
 			}
 			boolean near = finishable(player, body);
 			boolean quiet = !near && unaware(player, body) && (canChoke(player, body) || knockoutable(player, body));
-			if (!question && !quiet && (near || webSpare(player, body)) && com.jaymospowers.power.web.WebFinishers.begin(level, player, body, true)) {
+			if (!question && !quiet && (near || streakSpare(player, body)) && BodyFinishers.begin(level, player, body, true)) {
 				return;
 			}
 			if (!question && !near && !quiet) {
 				// (no room for any of it: wrapped and slammed where they stand, as the web's own takedown has it)
-				com.jaymospowers.combat.Takedowns.powerTakedown(player, body);
+				if (com.jaymospowers.combat.Takedowns.powerTakedown(player)) {
+					com.jaymospowers.combat.Takedowns.powerTakedown(player, body);
+				} else if (sweep(level, player, body, true, false)) {
+					// (or, with no such takedown, swept and put out there)
+					com.jaymospowers.combat.HitStreak.spend(player, com.jaymospowers.combat.HitStreak.READY);
+				}
 				return;
 			}
 			if (standingBroken(body)) {
@@ -2242,7 +2299,7 @@ public final class Finishers {
 		}
 		if (kind.scene()) {
 			// (nor is a scene's move ever named)
-			com.jaymospowers.power.web.WebFinishers.begun(level, player, body, kind);
+			BodyFinishers.begun(level, player, body, kind);
 			return;
 		}
 		if (kind.strike == Strike.POWER) {
@@ -2304,9 +2361,18 @@ public final class Finishers {
 	private static boolean present(ServerLevel level, Playing p) {
 		LivingEntity body = p.body();
 		// (0.15.114) a crippled one stays held till it's over; a downed one that gets up is spared
-		return body.isAlive() && !body.isRemoved() && body.level() == level && (!p.downed() || Downed.isDowned(body)) && !Carry.isCarried(body)
+		return body.isAlive() && !body.isRemoved() && body.level() == level && (!p.downed() || Downed.isDowned(body) || tornFree(p)) && !Carry.isCarried(body)
 			&& p.player().distanceTo(body) <= (p.player().hasAttached(com.jaymospowers.core.finisher.scene.Stage.ON) ? SCENE_DISTANCE : MAX_DISTANCE);
 	}
+
+	/** Whether {@code p}'s body is up off the floor only because what was on them has been torn off. */
+	private static boolean tornFree(Playing p) {
+		Finish finish = of(p.player());
+		return finish != null && finish.type() == Kind.Y_TEAR;
+	}
+
+	/** How long someone a symbiote has been torn off lies there (ticks). */
+	static final int TORN_TICKS = 80;
 
 	/** A scene carries the two of them further apart than any other move (blocks). */
 	static final double SCENE_DISTANCE = 18.0;
@@ -2361,7 +2427,7 @@ public final class Finishers {
 			PowerFinishers.tick(level, player, body, kind, t, present);
 		}
 		if (kind.scene()) {
-			com.jaymospowers.power.web.WebFinishers.tick(level, player, body, kind, t, present);
+			BodyFinishers.tick(level, player, body, kind, t, present);
 			if (kind.ambush() && present) {
 				Ambushes.tick(level, player, body, kind, t);
 			}
@@ -2413,16 +2479,21 @@ public final class Finishers {
 		for (int beat : kind.beats) {
 			if (t == beat && present) {
 				// (a death that waits, kind#settle: the blow lands now, and they die once they've slumped or jerked)
-				boolean cold = kind.knockout() || sceneSpares(player, kind);
+				boolean cold = kind.knockout() || kind == Kind.Y_TEAR || sceneSpares(player, kind);
 				if (kind.scene() && beat == kind.kill()) {
 					setDown(player, body, kind, true);
 				}
 				if (kind.scene()) {
-					com.jaymospowers.power.web.WebFinishers.blow(level, player, body, kind, beat, beat == kind.kill());
+					BodyFinishers.blow(level, player, body, kind, beat, beat == kind.kill());
 				}
 				blow(level, player, body, kind, beat == kind.kill() && !spared && kind.settle() == 0 && !cold);
 				if (kind.ambush() && beat == kind.kill() && Ambushes.left(level, player, body, kind, cold)) {
 					// (stuck or hung up there as it ends: held as it is, with no falling limp)
+					continue;
+				}
+				if (kind == Kind.Y_TEAR && beat == kind.kill()) {
+					// (they live, and lie there a while getting over it)
+					com.jaymospowers.core.wounds.Tripped.leave(body, TORN_TICKS);
 					continue;
 				}
 				if (cold && beat == kind.kill() && !spared) {
@@ -2761,7 +2832,7 @@ public final class Finishers {
 		player.removeAttached(FINISHING);
 		if (player.hasAttached(com.jaymospowers.core.finisher.scene.Stage.ON)) {
 			player.removeAttached(com.jaymospowers.core.finisher.scene.Stage.ON);
-			com.jaymospowers.power.web.WebFinishers.ended(player);
+			BodyFinishers.ended(player, body);
 			Ambushes.ended(player, body);
 			com.jaymospowers.core.wounds.DownedLie.laidNoMore(body);
 		}

@@ -221,6 +221,10 @@ public final class WebInhabit {
 	}
 
 	private static void tick(Mob host) {
+		if (com.jaymospowers.core.finisher.Finishers.targeted(host)) {
+			// (somebody has hold of them, to tear it off or to end them: neither wasting nor fighting till that's over)
+			return;
+		}
 		ServerLevel level = (ServerLevel)host.level();
 		long now = level.getGameTime();
 		long until = host.getAttachedOrElse(HOST, now);
@@ -411,5 +415,15 @@ public final class WebInhabit {
 		host.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, REJECT_REEL, 1));
 		host.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, REJECT_REEL, 0));
 		WebSymbioteStrains.mark(WebSymbioteBlob.release(level, host.position()), strain).spurn(host);
+	}
+
+	/** Pulled off {@code host} whole, by somebody: the host is as they were before it, and it lies there by them, and never wants them again. */
+	static WebSymbioteBlob tornOff(ServerLevel level, Mob host, net.minecraft.world.phys.Vec3 at) {
+		WebSymbioteStrain strain = WebSymbioteStrains.of(host);
+		WebRedHunt.end(level, host);
+		host.removeAttached(WebBehemoth.STRIKE);
+		host.removeAttached(WebBehemoth.SLAM);
+		loosen(level, host);
+		return WebSymbioteStrains.mark(WebSymbioteBlob.release(level, at), strain).spurn(host);
 	}
 }

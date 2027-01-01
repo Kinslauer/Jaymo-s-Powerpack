@@ -117,6 +117,7 @@ public final class SovereignModel {
 		pose.popPose();
 		parent.body.translateAndRotate(pose);
 		var now = new ArsenalWings.Moment(open, push, state.ageInTicks, cast, low);
+		var limbs = open < 1 ? ArsenalWings.Limbs.of(parent) : null;
 		if (!joined) {
 			if (endSky) SovereignWindows.chest(pose, collector);
 			boolean hot = form == Riftstrider.INFERNAL;
@@ -128,9 +129,8 @@ public final class SovereignModel {
 				pose.popPose();
 			}
 			ArsenalWings.submitPair(pose, collector, texture, ArsenalWings.SOVEREIGN_ATLAS, hot ? ArsenalWings.INFERNAL : ArsenalWings.VOID,
-				now, null, endSky, RiftPortals.FULL_BRIGHT);
+				now, limbs, endSky, RiftPortals.FULL_BRIGHT);
 		} else {
-			var limbs = open < 1 ? ArsenalWings.Limbs.of(parent) : null;
 			for (int i = 0; i < ArsenalWings.CONVERGENCE.length; i++) {
 				ArsenalWings.submitPair(pose, collector, texture, ArsenalWings.SOVEREIGN_ATLAS, ArsenalWings.CONVERGENCE[i],
 					now.late(i * 0.1F), limbs, endSky, RiftPortals.FULL_BRIGHT);

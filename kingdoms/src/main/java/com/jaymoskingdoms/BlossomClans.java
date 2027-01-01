@@ -321,6 +321,11 @@ public final class BlossomClans {
 		dress(v, clan, !BlossomVillages.sworn(v) ? Rank.LEVY : kensei(v) ? Rank.KENSEI : Rank.SWORN, false);
 	}
 
+	/** One of a clan's levy out on the roads, straw hat and all, whoever he is. */
+	static void levy(Villager v, Clan clan) {
+		dress(v, clan, Rank.LEVY, false);
+	}
+
 	private static void dress(Villager v, Clan clan, Rank rank, boolean iron) {
 		// (his coat or his mask is put on him once: one that was taken off him since stays taken)
 		boolean face = v.getItemBySlot(EquipmentSlot.FEET).isEmpty() && !wear(clan, rank, 3, v.getUUID().hashCode(), iron).isEmpty() && v.addTag(FACE_TAG);

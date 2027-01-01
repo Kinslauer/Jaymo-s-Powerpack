@@ -124,6 +124,8 @@
 			"com.jaymoskingdoms.UnmadeLandTests",
 			"com.jaymoskingdoms.speed.SpeedTests",
 			"com.jaymoskingdoms.TowerWatchTests",
+			"com.jaymoskingdoms.MatchlockMenTests",
+			"com.jaymoskingdoms.fight.tactics.MatchlockLineTests",
 			"com.jaymoskingdoms.HouseCrestsTests",
 			"com.jaymoskingdoms.colossus.DivineDuelTests"
 		]

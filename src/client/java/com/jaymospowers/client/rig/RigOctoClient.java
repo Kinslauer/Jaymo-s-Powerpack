@@ -719,6 +719,10 @@ public final class RigOctoClient {
 				NANO_PLANTED[i] = claws != null && i < claws.length && claws[i] != null ? 1.0F : 0.0F;
 			}
 		}
+		float scene = nano || steam ? -1.0F : com.jaymospowers.client.finisher.ScenePose.time(player, partial);
+		if (scene >= 0.0F && com.jaymospowers.core.finisher.Finishers.of(player).type().arms()) {
+			return finisher(player, partial, t, scene, com.jaymospowers.core.finisher.Finishers.of(player).type());
+		}
 		if (claws != null) {
 			for (int i = 0; i < claws.length; i++) {
 				if (claws[i] != null) {
@@ -827,6 +831,14 @@ public final class RigOctoClient {
 					flags |= at(t, i, point, 0.0F);
 				}
 			}
+			case RigOcto.MOVE_HAMMER -> {
+				// the upper pair swings what it holds up overhead and brings it down ahead
+				for (int i = 0; i < 2; i++) {
+					float s = side(i);
+					Vec3 lift = v(s * 4.0F, -40.0, -20.0), down = v(s * 4.0F, 24.0, -34.0);
+					flags |= at(t, i, k < 0.45F ? tip(base, i).lerp(lift, k / 0.45F) : lift.lerp(down, Math.min(1.0F, (k - 0.45F) / 0.2F)), 0.0F);
+				}
+			}
 			case RigOcto.MOVE_PINWHEEL -> {
 				// all of them flat out in a wheel behind the back, spinning (posed as it turns, not eased)
 				float spin = (now - move.start()) * SPIN_RATE;
@@ -926,6 +938,55 @@ public final class RigOctoClient {
 		}
 		limp(player, t, now);
 		return flags;
+	}
+
+	/**
+	 * The arms in one of their own finishers ({@code rig/ArmFinishers}, {@code scene/SuitScenes}), {@code s} its ticks. Hammered:
+	 * the upper claws shut on either side of them from the grab till they're let lie, the lower pair braced on the floor
+	 * behind. Once round: every claw flung out level, and the body's turn carries them.
+	 */
+	private static int finisher(Player player, float partial, float[] t, float s, com.jaymospowers.core.finisher.Finishers.Kind kind) {
+		float[] base = t.clone();
+		int arms = RigOcto.arms(player);
+		if (kind == com.jaymospowers.core.finisher.Finishers.Kind.O_SPIN) {
+			float out = smooth(s, 11.0F, 15.0F) * (1.0F - smooth(s, 27.0F, 35.0F)), coil = smooth(s, 2.0F, 9.0F) * (1.0F - smooth(s, 11.0F, 13.0F));
+			for (int i = 0; i < arms; i++) {
+				float side = side(i);
+				// (ahead and to the side for the upper pair, behind for the lower, out flat for the middle)
+				Vec3 flung = i < 2 ? v(side * 34.0F, 3.0, -34.0) : i < 4 ? v(side * 34.0F, 9.0, 34.0) : v(side * 48.0F, 6.0, 0.0);
+				Vec3 wound = v(side * 10.0F, 4.0 + i * 1.5, i < 2 ? -12.0 : 12.0);
+				at(t, i, tip(base, i).lerp(wound, coil).lerp(flung, out), 0.2F + 0.6F * out);
+			}
+			return PLACED | (out > 0.0F ? SNAP : 0);
+		}
+		int id = com.jaymospowers.core.finisher.Finishers.of(player).target();
+		if (!(player.level().getEntity(id) instanceof LivingEntity foe)) {
+			return 0;
+		}
+		float hold = smooth(s, 1.0F, 5.0F) * (1.0F - smooth(s, 51.0F, 58.0F));
+		for (int i = 0; i < 2; i++) {
+			// (each on its own side of them, as they face you: your right claw at their left)
+			Vec3 grip = com.jaymospowers.client.finisher.ScenePose.torso(foe, -side(i) * 5.5F, 5.0F, -1.0F, partial);
+			Vec3 local = grip == null ? null : com.jaymospowers.client.finisher.ScenePose.local(player, grip, partial);
+			if (local != null) {
+				at(t, i, tip(base, i).lerp(local, hold), s < 4.0F || s > 51.0F ? 0.9F : 0.0F);
+			}
+		}
+		float brace = smooth(s, 4.0F, 9.0F) * (1.0F - smooth(s, 52.0F, 60.0F));
+		var stage = com.jaymospowers.core.finisher.scene.Stage.of(player);
+		for (int i = 2; i < arms && stage != null; i++) {
+			Vec3 local = com.jaymospowers.client.finisher.ScenePose.local(player, stage.at(i < 4 ? -1.0 : -0.2, 0.0, -side(i) * (i < 4 ? 1.1 : 1.5)), partial);
+			if (local != null) {
+				at(t, i, tip(base, i).lerp(local, brace), 0.15F);
+			}
+		}
+		return PLACED | (hold >= 1.0F ? SNAP : 0);
+	}
+
+	/** 0 before {@code from}, 1 past {@code to}, eased between. */
+	private static float smooth(float s, float from, float to) {
+		float k = Mth.clamp((s - from) / (to - from), 0.0F, 1.0F);
+		return k * k * (3.0F - 2.0F * k);
 	}
 
 	// ---- (Andy, 2026-12-16/17) getting up on the arms, the shield wrap, the fall caught, the perch, the idle -------------------
@@ -1799,6 +1860,11 @@ public final class RigOctoClient {
 				ClientPlayNetworking.send(new RigOcto.Wind(false));
 			}
 			windDown = windArmed = false;
+			return;
+		}
+		if (com.jaymospowers.client.finisher.TakedownsClient.ownsUse()) {
+			// (Shift and a held right click: hammered out cold, not thrown; and letting go of it throws nobody)
+			windArmed = false;
 			return;
 		}
 		while (minecraft.options.keyUse.consumeClick()) {

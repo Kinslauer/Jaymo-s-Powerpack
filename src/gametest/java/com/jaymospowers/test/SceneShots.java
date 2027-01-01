@@ -7,13 +7,20 @@ import com.jaymospowers.core.finisher.ExecutionPicks;
 import com.jaymospowers.core.finisher.Finishers;
 import com.jaymospowers.core.finisher.scene.Stage;
 import com.jaymospowers.core.finisher.AmbushShots;
+import com.jaymospowers.core.finisher.WebFinishersTests;
 import com.jaymospowers.core.within.WithinExecutions;
 import com.jaymospowers.core.wounds.Downed;
 import com.jaymospowers.fight.Opening;
 import com.jaymospowers.fight.Style;
 import com.jaymospowers.power.web.WebFinishers;
 import com.jaymospowers.power.web.WebParkour;
+import com.jaymospowers.power.web.SuitFinishersTests;
 import com.jaymospowers.power.web.WebPower;
+import com.jaymospowers.power.web.WebSymbiote;
+import com.jaymospowers.power.web.WebSymbioteState;
+import com.jaymospowers.power.web.WebSymbioteStrain;
+import com.jaymospowers.rig.Rig;
+import com.jaymospowers.rig.RigOcto;
 import com.jaymospowers.test.nanite.FixedCamera;
 import java.util.List;
 import java.util.Locale;
@@ -28,6 +35,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
@@ -80,7 +88,7 @@ public class SceneShots implements FabricClientGameTest {
 					ExecutionCamera.toggle();
 				}
 			});
-			for (Finishers.Kind kind : "ambush".equals(wanted) ? List.<Finishers.Kind>of() : WebFinishers.all()) {
+			for (Finishers.Kind kind : "ambush".equals(wanted) || "suit".equals(wanted) ? List.<Finishers.Kind>of() : WebFinishers.all()) {
 				final boolean spare = spared.contains(kind.name());
 				if (!spare && !"all".equals(wanted) && !List.of(wanted.split(",")).contains(kind.name())) {
 					continue;
@@ -128,6 +136,7 @@ public class SceneShots implements FabricClientGameTest {
 				});
 			}
 			ambushes(context, server, wanted, spared, foe, film, step);
+			bodies(context, server, wanted, spared, foe, film, step);
 			if (List.of(wanted.split(",")).contains("TOPPLED")) {
 				toppled(context, server, foe);
 			}
@@ -266,6 +275,78 @@ public class SceneShots implements FabricClientGameTest {
 			server.runOnServer(s -> {
 				ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
 				System.out.println("[scene-shots] " + kind + " over: " + (Finishers.of(player) == null) + ", you at " + player.position() + " holding " + player.getMainHandItem());
+			});
+		}
+	}
+
+	/** The tendrils' and the arms', two more standing by, the same way ("suit" for all of them; SCENE_ARMOR for the living armour on). */
+	private static void bodies(final ClientGameTestContext context, final TestServerContext server, final String wanted, final List<String> spared, final String foe,
+		final boolean film, final int step) {
+		for (Finishers.Kind kind : Finishers.Kind.values()) {
+			final boolean spare = spared.contains(kind.name()), tear = kind == Finishers.Kind.Y_TEAR;
+			if (!kind.suit() && !kind.arms() || !spare && !"suit".equals(wanted) && !List.of(wanted.split(",")).contains(kind.name())) {
+				continue;
+			}
+			final BlockPos[] o = {null};
+			server.runOnServer(s -> {
+				ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+				ServerLevel level = player.level();
+				level.getEntitiesOfClass(Entity.class, player.getBoundingBox().inflate(40.0), e -> !(e instanceof Player)).forEach(Entity::discard);
+				o[0] = new BlockPos(0, level.getMinY() + 4, 0);
+				build(level, o[0], kind);
+				player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+				if (kind.suit()) {
+					player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+					player.removeAttached(RigOcto.STATE);
+					player.setAttached(WebSymbiote.STATE, new WebSymbioteState(true, 80, 0, 0, WebSymbioteState.SUIT
+						| (System.getenv("SCENE_ARMOR") != null ? WebSymbioteState.ARMOR | WebSymbioteState.TENDRILS : 0), -1, 80, WebSymbioteStrain.BLACK.id()));
+				} else {
+					player.removeAttached(WebSymbiote.STATE);
+					ItemStack core = RigOcto.stack();
+					core.set(Rig.CHARGE, Rig.MAX_CHARGE);
+					core.set(Rig.XP, Rig.LEVEL_XP[Rig.LEVEL_XP.length - 1]);
+					player.setItemSlot(EquipmentSlot.CHEST, core);
+					player.setAttached(RigOcto.STATE, RigOcto.OUT);
+				}
+			});
+			server.runCommand("tp @a 0.5 " + o[0].getY() + " 0.5 0 10");
+			final String of = " {NoAI:1b,Silent:1b,IsBaby:0b,PersistenceRequired:1b,Rotation:[180f,0f]}";
+			server.runCommand("summon " + (spare || tear ? "minecraft:vindicator" : foe) + " 0.5 " + o[0].getY() + " 2.1" + of);
+			context.waitTicks(20);
+			if (!tear && kind != Finishers.Kind.Y_CRASH && kind != Finishers.Kind.O_HAMMER) {
+				server.runCommand("summon " + foe + " 2.3 " + o[0].getY() + " 2.9" + of);
+				server.runCommand("summon " + foe + " -1.3 " + o[0].getY() + " 3.1" + of);
+			}
+			context.waitTicks(3);
+			SwingShots.clear(context);
+			server.runOnServer(s -> {
+				ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+				WithinExecutions.set(player, ItemStack.EMPTY, new WithinExecutions.Ask(Style.FIST.ordinal(),
+					ExecutionPicks.WHATS.indexOf(ExecutionPicks.WEB), ExecutionPicks.THESE, List.of(kind.ordinal())));
+				Mob body = player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(12.0)).stream()
+					.min(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(player))).orElseThrow();
+				if (tear) {
+					SuitFinishersTests.take(player.level(), body, WebSymbioteStrain.RED);
+				}
+				Opening.offer(body, true);
+				WebFinishersTests.press(player, body, !spare);
+				System.out.println("[scene-shots] " + kind + " began " + Finishers.of(player) + " on " + Stage.of(player));
+			});
+			context.runOnClient(client -> {
+				client.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+				FixedCamera.active = false;
+				if (!film) {
+					FixedCamera.set(-4.8, o[0].getY() + 1.9, 1.9, -90.0F, 7.0F);
+				}
+			});
+			for (int tick = 0; tick < kind.length + 6; tick += step) {
+				SwingShots.clear(context);
+				context.takeScreenshot(kind.name().toLowerCase(Locale.ROOT) + "-" + String.format(Locale.ROOT, "%02d", tick));
+				context.waitTicks(step);
+			}
+			server.runOnServer(s -> {
+				ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+				System.out.println("[scene-shots] " + kind + " over: " + (Finishers.of(player) == null) + ", you at " + player.position());
 			});
 		}
 	}
