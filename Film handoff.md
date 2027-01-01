@@ -15,6 +15,7 @@ Read `LESSONS.md` before any scene, and add every new note from Andy to it.
 
 - The method below works. The Arsenal against the Skeleton Lord (first person) is the test scene: `retaking/fight-first-person-2.mp4`, 41.8 s, sent to Andy on 2026-12-31, **not approved yet**. It joins takes 28, 27 and `end1` (`retaking/cut2.sh`, `fightmix2.py`, `fin.sh`).
 - Working on film: rift katana, sheathed katana (iai) with the first cut from the scabbard, rift steps out and back in, sword parry, storing blows on the rift arms and giving them back, crescent sweep, both void flintlocks firing, thrown blades (Barrage), chains and drag, cannons.
+- Web Slinger village fight: `town13` is **rejected** (not trackable). The new 34 s board, `farwatch-film/boards/web-slinger.html`, waits for Andy's yes. Nothing new is filmed yet; the place still needs scouting for clear ground.
 - Not solved: see "Open problems".
 
 ## Rules you can't break
@@ -127,6 +128,23 @@ printf 'cmd time set night\nwait 20\nshot look\npos\n' > in/50-a.tmp && mv in/50
 - `Bright 1`, `NoBox`, `Steady`, `Told`, `Holds`: brightness, no block outline, and story things that would hold the player.
 
 `rig/dress2.txt` dresses the Arsenal stranger (power, level, rack, points, Weapon Forms). Run your version once after a fresh start.
+
+## Storyboard first
+
+Andy on `town13` (2026-12-31), which skipped this step: "That first film needs immense work, none of it is trackable." Measured in that take: the raider's view swung from 82 degrees up to 61 degrees down inside one shot, the Slinger got 15.7 blocks away, every second cut changed to another of five near-identical raiders, and the driver improvised the fight.
+
+1. **Moving board.** Block the whole fight as plain figures on one timeline, with the real camera positions and lens, in real time. Example: `farwatch-film/boards/web-slinger.html` (figures `K`, shots `S`; open it in a browser). It logs how tall the hero is in each shot and how often he leaves the frame. Andy says yes or changes it here, where a change is cheap.
+2. **Real stills.** One per shot, in the real place, from the board's camera positions. Andy checks those too.
+3. **Film** it shot by shot to the board. The driver hits the board's marks; it doesn't improvise.
+
+What makes a fight trackable:
+- One clear action a shot, and who it happens to. Each shot starts from where the last one left everybody.
+- Few foes, each told apart by shape (an axe, a crossbow, a banner), not by name.
+- Open with a wide that shows where everybody is. End on the same wide.
+- The camera stays on one side of the street. A raider's view looks along the line, and only from a raider who matters in that shot.
+- The hero stays in frame and big enough to read. After a big hit, hold still for about a second.
+- Clear ground: no planters, posts or awnings between the lens and the fight.
+- Keep him above 40% health in head and body, or the game greys the picture (`HurtGrey`). Villagers' speech bubbles must be off or out of earshot.
 
 ## How to film a fight
 
