@@ -4,6 +4,7 @@ import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.world.entity.player.Player;
 
 /**
@@ -16,6 +17,8 @@ final class PowersCover {
 	private static final MethodHandle HEAD, FACE, BODY, COSTUME;
 	/** Jaymo's Powers' {@code NaniteBody.atWork(Player)}: a nanite form, the suit or a nano tool in use. */
 	private static final MethodHandle AT_WORK;
+	/** Jaymo's Powers' {@code BackpackClient.worn(AvatarRenderState)}: drawn with a backpack on. */
+	private static final MethodHandle BACKPACK;
 
 	static {
 		MethodHandle head = null, face = null, body = null, costume = null;
@@ -43,6 +46,16 @@ final class PowersCover {
 			}
 		}
 		AT_WORK = atWork;
+		MethodHandle backpack = null;
+		if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			try {
+				backpack = MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.client.backpack.BackpackClient"), "worn",
+					MethodType.methodType(boolean.class, AvatarRenderState.class));
+			} catch (ReflectiveOperationException | LinkageError e) {
+				backpack = null;
+			}
+		}
+		BACKPACK = backpack;
 		FACE = face;
 		BODY = body;
 		COSTUME = costume;
@@ -78,6 +91,18 @@ final class PowersCover {
 		}
 		try {
 			return (boolean)AT_WORK.invokeExact(player);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** Whether the one {@code state} draws has a backpack on its back. */
+	static boolean backpack(Object state) {
+		if (BACKPACK == null || !(state instanceof AvatarRenderState avatar)) {
+			return false;
+		}
+		try {
+			return (boolean)BACKPACK.invokeExact(avatar);
 		} catch (Throwable e) {
 			return false;
 		}

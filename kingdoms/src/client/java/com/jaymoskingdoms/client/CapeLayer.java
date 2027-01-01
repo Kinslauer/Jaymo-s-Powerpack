@@ -41,6 +41,8 @@ public final class CapeLayer<S extends HumanoidRenderState> extends RenderLayer<
 	static final float LENGTH = 18.0F, TOP_WIDTH = 9.0F, HEM_WIDTH = 11.0F;
 	/** How far behind the body's middle it hangs (pixels: the body is 2 deep each way, the chest armour sits over it). */
 	static final float BACK = 3.2F;
+	/** The most it swings out under somebody's own wings (radians). */
+	private static final float UNDER_WINGS = 0.05F;
 	/** The edge band, in the charge colour (pixels at the sides and the hem). */
 	static final float EDGE = 0.8F, HEM = 1.6F;
 	/** Each strip's spring toward its target a tick (0-1), and the share of its speed it loses a tick. */
@@ -190,8 +192,10 @@ public final class CapeLayer<S extends HumanoidRenderState> extends RenderLayer<
 		zs[0] = BACK;
 		xs[0] = 0.0F;
 		float len = LENGTH / STRIPS;
+		// (folded wings lie over it and hold it to the back)
+		boolean held = BeastParts.winged(state);
 		for (int i = 0; i < STRIPS; i++) {
-			float pitch = cape.pitch()[i], roll = cape.roll()[i];
+			float pitch = held ? Mth.clamp(cape.pitch()[i], -UNDER_WINGS, UNDER_WINGS) : cape.pitch()[i], roll = held ? 0.0F : cape.roll()[i];
 			ys[i + 1] = ys[i] + len * Mth.cos(pitch) * Mth.cos(roll);
 			zs[i + 1] = zs[i] + len * Mth.sin(pitch) * Mth.cos(roll);
 			xs[i + 1] = xs[i] + len * Mth.sin(roll);

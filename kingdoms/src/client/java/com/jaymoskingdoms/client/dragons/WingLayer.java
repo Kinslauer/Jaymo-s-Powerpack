@@ -6,7 +6,6 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
@@ -54,7 +53,7 @@ final class WingLayer<M extends EntityModel<WindDragonRenderer.State>> extends R
 	static void draw(GrownWings.Mesh mesh, PoseStack poseStack, SubmitNodeCollector collector, int light, int overlay, Identifier skin, @Nullable Identifier glow) {
 		collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(skin), (pose, buffer) -> mesh.draw(pose, buffer, light, overlay));
 		if (glow != null) {
-			collector.order(1).submitCustomGeometry(poseStack, RenderTypes.eyes(glow), (pose, buffer) -> mesh.draw(pose, buffer, light, OverlayTexture.NO_OVERLAY));
+			collector.order(1).submitCustomGeometry(poseStack, RenderTypes.eyes(glow), (pose, buffer) -> mesh.glow(pose, buffer, light, -1));
 		}
 	}
 }

@@ -1,8 +1,7 @@
 """Zephyrus' art and data (kingdoms/src/main/java/com/jaymoskingdoms/dragons/ZephyrusDragon), all our own design:
 - four hides (swamp green, murky teal, mud brown-green, mottled olive; a pale yellow-green belly, soft blotches, a
   wet sheen) picked per dragon by its DragonLook, and four glowing marking patterns (spots, stripes, a lateral line,
-  rings; toxic yellow-green, with the eyes in every one) for the model Zephyrus wore before Saint's Sylvestria; a Valor's wings still
-  wear the hides (gen_valor_wing_designs.py);
+  rings; toxic yellow-green, with the eyes in every one) for the model Zephyrus wore before Saint's Sylvestria;
 - the spawn egg's icon and item model, and the loot table.
 The UV table is PARTS, packed into 256x256 by pack(). It uses gen_dragons.py's helpers (not its UV table).
 Run from kingdoms/: python3 tools/gen_zephyrus.py"""
