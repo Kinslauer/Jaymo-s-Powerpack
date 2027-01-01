@@ -8,6 +8,8 @@ updated: 2026-12-31
 
 **For Codex.** Andy (2026-12-31): "ill have codex do the models when its back". Update this note as the work moves.
 
+> **2026-12-31, later:** Andy asked a Claude project thread to make Arsenal's wings fold into spine armour. It holds the wing files for now, on `claude/project-thread-fj545u`: see [[claude-wing-spines]]. Check there before touching the wings. Xanu's hair is still free.
+
 ## What Andy wants
 - The hair and wings in #4602 (made by Gemini) "dont look AS bad, but i think you could do better".
 - Wings: real joints and one continuous membrane, for Xanu in the game and for Arsenal's portal wings. In the film "all the wings had open gaps and no bones, so it didnt flap realistically".

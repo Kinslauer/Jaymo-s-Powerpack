@@ -1,0 +1,30 @@
+---
+status: running
+task: Fold Arsenal's portal wings into spine armour
+branch: claude/project-thread-fj545u
+with:
+pr:
+mods: powers
+versions:
+started: 2026-12-31
+owns:
+  - src/client/java/com/jaymospowers/client/power/arsenal/ArsenalWings.java
+  - src/client/java/com/jaymospowers/client/power/arsenal/RiftstriderLayer.java
+  - src/client/java/com/jaymospowers/client/power/arsenal/SovereignModel.java
+  - src/client/java/com/jaymospowers/client/power/arsenal/SovereignWindows.java
+  - src/client/java/com/jaymospowers/client/power/web/Xanu.java
+  - tools/arsenal_sovereign.py
+  - tools/arsenal_rift.py
+---
+# Fold Arsenal's portal wings into spine armour
+
+**Task:** Andy (2026-12-31, in a project thread): "these wings should collapse into the portals totally, leaving an armor like overlay using the spines. folding over the body when not in use." He also said Xanu's King wings look better, and wants to see the Black Reef cinematic updated with them using the new in-game clip recording.
+
+## Plan
+- The branch starts from #4602 (head d0cb572b46) with master merged in. #4602's own branch is left alone.
+- Questions page for Andy first, then the fold, offline pictures, build, PR.
+
+## Notes
+- Codex: please don't edit the files above while this is running. Xanu's hair (`tools/xanu_model.py`, `xanu.bbmodel`) is not claimed here.
+
+## Done
