@@ -50,7 +50,7 @@ public final class SovereignModel {
 		.texOffs(64, 16).addBox(-5, 0.5F, -4, 10, 3, 8)
 		.texOffs(64, 28).addBox(-4, 7.5F, -3, 8, 3, 6)
 		.texOffs(64, 38).addBox(-3.5F, 10, -2.5F, 7, 2, 5)
-		.texOffs(64, 46).addBox(-2.5F, 0.25F, 3, 5, 5, 5));
+		.texOffs(64, 46).addBox(-2.5F, 0.25F, 3, 5, 5, 3));
 	private static final ModelPart PAULDRON = bake(CubeListBuilder.create()
 		.texOffs(94, 0).addBox(-3.5F, -3, -4, 9, 4, 8)
 		.texOffs(100, 13).addBox(-2.5F, 0.75F, -3.5F, 7, 3, 7)
@@ -84,7 +84,7 @@ public final class SovereignModel {
 	}
 
 	private static ModelPart armor(boolean hot) {
-		var boxes = CubeListBuilder.create().texOffs(0, 38).addBox(1, 0, 1.5F, 2, 5, 6)
+		var boxes = CubeListBuilder.create().texOffs(0, 38).addBox(1, 0, 1.5F, 2, 5, 3)
 			.texOffs(22, 38).addBox(2.5F, 1, -3.6F, 2, 7, 2)
 			.texOffs(32, 39).addBox(0, 1, -3.2F, 3, 1, 2)
 			.texOffs(32, 39).addBox(0, 7, -3.2F, 3, 1, 2);
@@ -153,6 +153,8 @@ public final class SovereignModel {
 					ArsenalWings.CONVERGENCE[i], pairOpen, state.ageInTicks, cast, endSky, low, RiftPortals.FULL_BRIGHT);
 			}
 		}
+		ArsenalWings.submitGate(pose, collector, texture, ArsenalWings.SOVEREIGN_ATLAS, ArsenalWings.GATE_RADIUS,
+			joined ? ArsenalWings.HIGH_GATE : ArsenalWings.GATE, open, state.ageInTicks, endSky, low, RiftPortals.FULL_BRIGHT);
 		pose.popPose();
 		return true;
 	}

@@ -36,7 +36,7 @@ public final class RiftstriderLayer extends RenderLayer<AvatarRenderState, Playe
 	private static final PlayerSkin BODY = PlayerSkin.insecure(new ClientAsset.ResourceTexture(SKIN, SKIN), null, null, PlayerModelType.WIDE);
 	private static final RenderStateDataKey<Float> OPEN = RenderStateDataKey.create(() -> "jaymospowers:riftstrider");
 	private static final WeakHashMap<Player, Motion> MOTION = new WeakHashMap<>();
-	private final ModelPart joint = bake(CubeListBuilder.create().texOffs(0, 32).addBox(-1, -1, -1.5F, 2, 4, 6));
+	private final ModelPart joint = bake(CubeListBuilder.create().texOffs(0, 32).addBox(-1, -1, -1.5F, 2, 4, 3));
 
 	private static final class Motion {
 		float last;
@@ -103,8 +103,11 @@ public final class RiftstriderLayer extends RenderLayer<AvatarRenderState, Playe
 			collector.submitModelPart(joint, pose, cutout, light, OverlayTexture.NO_OVERLAY, null);
 			pose.popPose();
 		}
+		boolean low = LowEndMode.on();
 		ArsenalWings.submitPair(pose, collector, WINGS, ArsenalWings.RIFT_ATLAS,
-			ArsenalWings.RIFTSTRIDER, open, state.ageInTicks, 0.0F, false, LowEndMode.on(), RiftPortals.FULL_BRIGHT);
+			ArsenalWings.RIFTSTRIDER, open, state.ageInTicks, 0.0F, false, low, RiftPortals.FULL_BRIGHT);
+		ArsenalWings.submitGate(pose, collector, WINGS, ArsenalWings.RIFT_ATLAS, ArsenalWings.GATE_RADIUS,
+			ArsenalWings.GATE, open, state.ageInTicks, false, low, RiftPortals.FULL_BRIGHT);
 		pose.popPose();
 	}
 }

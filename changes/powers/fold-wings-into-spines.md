@@ -1,0 +1,5 @@
+# Arsenal's portal wings fold into spine armour
+- **Arsenal wings at rest**: when you stop gliding, the skin of the Riftstrider, Void, Infernal and Convergence wings drains off the bones and pours into a small portal ring between the shoulders, which stays open. The bones lie round the body as armour: the arm over the shoulder, one claw hooked onto the collarbone and the rest round the ribs to the chest, with a short ridge down the back. Convergence's three pairs stack at the shoulders, ribs and hips.
+- **Opening**: the bones lift off first and swing out, and the skin floods back out of the ring along them. Open wings keep the same shape and spans. A cast makes folded spines bristle a little. The mounts on the back are shorter, so the ring sits close.
+- **Xanu**: his wings are his symbiote, so when they close (as when he's forced to his knees) they shrink and sink into his back until nothing shows. Before, they vanished in one frame.
+- Checked with offline pictures of the real drawing code over the player model: folded, opening, open and mid-stride. Not seen in the game.

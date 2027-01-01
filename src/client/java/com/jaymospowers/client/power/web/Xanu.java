@@ -16,12 +16,15 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Map;
+import java.util.WeakHashMap;
+
 /** Black Reef film rig. The throne bearer alone wears it, including during the low-health rally. */
 final class Xanu {
 	private static final Identifier MODEL = JaymosPowers.id("symbiote_models/xanu.bbmodel");
 	private static final Identifier SKIN = JaymosPowers.id("textures/entity/symbiote_models/xanu.png");
 	private static final Identifier GLOW = JaymosPowers.id("textures/entity/symbiote_models/xanu_emissive.png");
-	private static final RenderStateDataKey<Float> RALLY = RenderStateDataKey.create(() -> "jaymospowers:xanu_rally");
+	private static final RenderStateDataKey<Float> OPEN = RenderStateDataKey.create(() -> "jaymospowers:xanu_wings");
 	// Match the film's 1.75 scale inside the already enlarged host.
 	private static final float SCALE = 1.75F / 2.2F;
 
@@ -36,21 +39,32 @@ final class Xanu {
 
 	private record WingPose(Vec3 spine, Vec3 shoulder, Vec3 midBack, Vec3 hip, Vec3 elbow, Vec3 wrist, Vec3[] knuckles, Vec3[] tips) {}
 
+	/** How far his wings are out, per Xanu in sight. */
+	private static final class Spread {
+		float last;
+		float open;
+	}
+
+	private static final Map<LivingEntity, Spread> SPREADS = new WeakHashMap<>();
+
 	static boolean extract(LivingEntity entity, AvatarRenderState body) {
-		Boolean spread = entity.getAttached(ReefKing.WINGED);
-		Float start = body.getData(RALLY);
-		if (spread == null) {
-			body.setData(RALLY, null);
+		Boolean winged = entity.getAttached(ReefKing.WINGED);
+		if (winged == null) {
+			body.setData(OPEN, null);
+			SPREADS.remove(entity);
 			return false;
 		}
-		if (!spread) body.setData(RALLY, Float.POSITIVE_INFINITY);
-		else if (start == null || !Float.isFinite(start)) body.setData(RALLY, body.ageInTicks);
+		Spread spread = SPREADS.computeIfAbsent(entity, ignored -> new Spread());
+		float passed = Mth.clamp(body.ageInTicks - spread.last, 0.0F, 10.0F);
+		spread.last = body.ageInTicks;
+		spread.open = Mth.clamp(spread.open + (winged ? passed / 16.0F : -passed / 12.0F), 0.0F, 1.0F);
+		body.setData(OPEN, spread.open);
 		return true;
 	}
 
 	static boolean submit(PoseStack pose, SubmitNodeCollector out, int light, AvatarRenderState body) {
-		Float start = body.getData(RALLY);
-		if (start == null) return false;
+		Float t = body.getData(OPEN);
+		if (t == null) return false;
 		SymbioteBbModel model = SymbioteBbModel.load(MODEL);
 		if (model == null) return false;
 		boolean walk = body.walkAnimationSpeed > 0.04F;
@@ -61,7 +75,6 @@ final class Xanu {
 		boolean low = LowEndMode.on();
 		if (!low) model.submitAnimated(pose, out.order(2), RenderTypes.eyes(GLOW), LightCoordsUtil.FULL_BRIGHT,
 			anim, time, body.yRot, body.xRot, SCALE * 1.001F, false);
-		float t = Mth.clamp((body.ageInTicks - start) / 16.0F, 0.0F, 1.0F);
 		if (t > 0.01F) {
 			float open = t * t * (3.0F - 2.0F * t);
 			wings(pose, out, light, open, body.ageInTicks * 0.145F, low);
@@ -88,15 +101,17 @@ final class Xanu {
 
 	/** Forward kinematics from shoulder -> elbow -> wrist -> 5 two-segment arched fingers, anchored flush into Xanu's back. */
 	private static WingPose solveWing(float open, float phase, boolean low, double side) {
-		double scaleL = 0.14 + 0.86 * open;
+		// They are made of his symbiote, so they grow out of his back and sink into it again whole.
+		double scaleL = 0.03 + 0.97 * open;
+		double sunk = -3.4 * (1.0 - open);
 		double beat = low ? 0.0 : Math.sin(phase) * open;
 		double vel = low ? 0.0 : Math.cos(phase) * open;
 		double upRecover = Math.max(0.0, vel);
 
-		Vec3 spine = new Vec3(0.0, -27.0, 3.6);
-		Vec3 shoulder = new Vec3(3.0, -27.0, 3.8);
-		Vec3 midBack = new Vec3(2.7, -21.8, 3.4);
-		Vec3 hip = new Vec3(2.9, -16.5, 3.1);
+		Vec3 spine = new Vec3(0.0, -27.0, 3.6 + sunk);
+		Vec3 shoulder = new Vec3(3.0, -27.0, 3.8 + sunk);
+		Vec3 midBack = new Vec3(2.7, -21.8, 3.4 + sunk);
+		Vec3 hip = new Vec3(2.9, -16.5, 3.1 + sunk);
 
 		// Shoulder drives down and forward on the power stroke, lifts and sweeps back on recovery.
 		double humElev = Mth.lerp(open, 42.0, 38.0) + 18.0 * beat;
