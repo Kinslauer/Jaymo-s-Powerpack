@@ -84,8 +84,15 @@ public final class GrownWings {
 		double rise, fan;
 	}
 
-	/** What the wings do this frame: {@link WingBoards.Stance}'s, and how far into its walk it is (radians, and how much). */
-	record Moment(WingBoards.Stance stance, float stride, float walk) {
+	/**
+	 * What the wings do this frame: {@link WingBoards.Stance}'s, and how far into its walk it is (radians, and how much).
+	 * {@code wrists}: the spots on the ground the wrists of one that leans on them are set (left, right; the dragon's own
+	 * space), or null to step them by its walk.
+	 */
+	record Moment(WingBoards.Stance stance, float stride, float walk, Vec3 @Nullable [] wrists) {
+		Moment(WingBoards.Stance stance, float stride, float walk) {
+			this(stance, stride, walk, null);
+		}
 	}
 
 	/**
@@ -424,14 +431,37 @@ public final class GrownWings {
 		return new Chain(vec(f.u).add(breath, -breath, 0.0).normalize(), vec(f.f).normalize(), shut(s, f.a, f.b, f.fan));
 	}
 
+	/** Where its wrist stands on level ground (the dragon's own space, blocks). */
+	private static Vec3 wrist(Shape s, Matrix4f bone, boolean up, int side, WingBoards.Stance stance) {
+		Lean l = s.lean;
+		double out = bone.m00() * side < 0.0F ? -1.0 : 1.0, small = stance.baby() ? Mth.lerp(stance.grown(), 0.68, 1.0) : 1.0;
+		return new Vec3(bone.m30() + bone.m00() * s.mid / 16.0 + out * l.x * small / 16.0, 0.0, world(bone, up, side, s.mid, vec(s.shoulder)).z + l.z * small / 16.0);
+	}
+
+	/** Where the wrists of one that leans on them stand on level ground (left, right), {@code bone} as in {@link #mesh}. */
+	Vec3[] wrists(Matrix4f bone, boolean up, WingBoards.Stance stance) {
+		Shape s = stance.baby() ? wee(this.shape, 1.0 - stance.grown()) : this.shape;
+		Vec3 one = wrist(s, bone, up, 1, stance), two = wrist(s, bone, up, -1, stance);
+		return one.x < two.x ? new Vec3[] {one, two} : new Vec3[] {two, one};
+	}
+
+	/** How far either way of where it stands a wrist is set down, walking (blocks). */
+	double stride() {
+		return this.shape.lean.stride / 16.0;
+	}
+
 	/** The wrist set on the ground beside it, and swung forward a step at a time as it walks. */
 	private static Chain leaning(Shape s, Matrix4f bone, boolean up, int side, Moment now) {
 		Lean l = s.lean;
-		double out = bone.m00() * side < 0.0F ? -1.0 : 1.0, small = now.stance.baby() ? Mth.lerp(now.stance.grown(), 0.68, 1.0) : 1.0;
-		double step = now.stride + (out > 0.0 ? 0.0 : Math.PI), go = Math.cos(step) * l.stride * now.walk, lift = Math.max(0.0, -Math.sin(step)) * l.lift * now.walk;
-		double middle = bone.m30() + bone.m00() * s.mid / 16.0;
-		Vec3 shoulder = world(bone, up, side, s.mid, vec(s.shoulder));
-		Chain arm = reach(s, body(bone, up, side, s.mid, new Vec3(middle + out * l.x * small / 16.0, (s.thick * 1.1 + lift) / 16.0, shoulder.z + (l.z * small + go) / 16.0)),
+		double out = bone.m00() * side < 0.0F ? -1.0 : 1.0;
+		Vec3 to;
+		if (now.wrists != null) {
+			to = now.wrists[out > 0.0 ? 1 : 0];
+		} else {
+			double step = now.stride + (out > 0.0 ? 0.0 : Math.PI), go = Math.cos(step) * l.stride * now.walk, lift = Math.max(0.0, -Math.sin(step)) * l.lift * now.walk;
+			to = wrist(s, bone, up, side, now.stance).add(0.0, lift / 16.0, go / 16.0);
+		}
+		Chain arm = reach(s, body(bone, up, side, s.mid, to.add(0.0, s.thick * 1.1 / 16.0, 0.0)),
 			vec(l.pole));
 		return new Chain(arm.upper, arm.fore, shut(s, l.a, l.b, l.fan));
 	}

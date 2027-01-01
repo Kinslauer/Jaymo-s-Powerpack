@@ -38,6 +38,7 @@ final class AetherDragonRenderer extends GeoEntityRenderer<AetherDragon, LivingE
 	/** Ticks its own move (the feather volley, the thunder) takes its wings over in, and gives them back in. */
 	static final float MOVE_IN = 5.0F, MOVE_OUT = 8.0F;
 
+	private final DragonFeet<AetherDragon> feet = new DragonFeet<>(this);
 	private final float scale, reach;
 
 	AetherDragonRenderer(EntityRendererProvider.Context context, float shadow, float scale, float reach) {
@@ -60,6 +61,7 @@ final class AetherDragonRenderer extends GeoEntityRenderer<AetherDragon, LivingE
 			move = Mth.clamp(Math.min(age / MOVE_IN, (dragon.actionTicks(dragon.actionSeen) - age) / MOVE_OUT), 0.0F, 1.0F);
 		}
 		state.addGeckolibData(WINGS, DragonBoarding.stance(dragon, state, partialTick, 1.0F - move));
+		this.feet.extract(dragon, state, partialTick, "aether_dragon", "idle", this.scale * (state.isBaby ? WindDragonRenderer.HATCHLING_SCALE : 1.0F), false);
 	}
 
 	@Override
@@ -94,6 +96,7 @@ final class AetherDragonRenderer extends GeoEntityRenderer<AetherDragon, LivingE
 		}
 		boolean saddled = info.getOrDefaultGeckolibData(SADDLED, false);
 		snapshots.ifPresent("saddle", b -> b.skipRender(!saddled));
+		DragonFeet.apply(info, snapshots);
 	}
 
 	@Override

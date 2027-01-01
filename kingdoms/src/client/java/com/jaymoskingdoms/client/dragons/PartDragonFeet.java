@@ -1,0 +1,129 @@
+package com.jaymoskingdoms.client.dragons;
+
+import com.jaymoskingdoms.dragons.WindDragon;
+import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.Map;
+import java.util.WeakHashMap;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Keeps a two-legged ModelPart dragon ({@link WindDragonRenderer}'s) on the ground it's really on: it walks on its feet and
+ * the wrists of its wings by one {@link Gait}, as {@link DragonFeet} does the GeckoLib ones. Drawing only.
+ */
+final class PartDragonFeet {
+	/** A model that can be walked so. */
+	interface Walker extends WingLayer.Bearer {
+		/** Where its legs stand as it stands on level ground: left, right. Measured once; leaves the model posed. */
+		PartFeet.Stood[] stood();
+
+		/** How far its legs swing in a stride (radians). */
+		float swing();
+
+		/** How high it lifts its feet, of its legs' height. */
+		float lift();
+
+		/** How far behind its middle its tail lies along the ground (pixels). */
+		float tail();
+	}
+
+	/** What a dragon drawn now stands on: its feet (wrists first), and the ground behind it over its own (model blocks). */
+	record Now(Gait gait, float behind) {
+		/** The spots its wrists are on, or null for one in the air. */
+		Vec3[] wrists() {
+			return new Vec3[] {new Vec3(this.gait.x[0], this.gait.y[0], this.gait.z[0]), new Vec3(this.gait.x[1], this.gait.y[1], this.gait.z[1])};
+		}
+	}
+
+	private static final class Kept {
+		final Gait gait = new Gait(4);
+		float behind, seen, ridden;
+		double time = Double.NaN;
+		int looked = -1;
+	}
+
+	/** How wide a foot is looked for ground under, of the leg's height; and how long it takes its neck to come to a rider's hand (ticks). */
+	private static final float WIDE = 0.08F, TAKEN = 8.0F;
+
+	private final Map<WindDragon, Kept> kept = new WeakHashMap<>();
+	private PartFeet.Stood @Nullable [] stood;
+	private @Nullable Matrix4f bearer;
+
+	/** From {@code extractRenderState}, last; {@code scale} is how big it's drawn before its own scale. */
+	void extract(WindDragon dragon, WindDragonRenderer.State state, float partialTick, Walker model, GrownWings wings, float scale) {
+		state.feet = null;
+		boolean near = state.distanceToCameraSq <= DragonFeet.FAR * DragonFeet.FAR && !state.isInvisible && state.deathTime <= 0.0F;
+		if (!near || state.wings == null) {
+			this.kept.remove(dragon);
+			state.taken = state.ridden ? 1.0F : 0.0F;
+			return;
+		}
+		Kept mine = this.kept.computeIfAbsent(dragon, d -> new Kept());
+		double now = dragon.tickCount + partialTick, dt = now - mine.time;
+		boolean fresh = !(dt >= 0.0 && dt < Gait.LOST);
+		mine.time = now;
+		mine.ridden = fresh ? state.ridden ? 1.0F : 0.0F : Mth.approach(mine.ridden, state.ridden ? 1.0F : 0.0F, (float) dt / TAKEN);
+		state.taken = mine.ridden;
+		if (state.fly >= 1.0F) {
+			return;
+		}
+		if (this.stood == null || this.bearer == null) {
+			this.stood = model.stood();
+			PoseStack own = new PoseStack();
+			own.scale(-1.0F, -1.0F, 1.0F);
+			own.translate(0.0F, -1.501F, 0.0F);
+			model.toWings(own);
+			this.bearer = new Matrix4f(own.last().pose());
+		}
+		float s = scale * state.scale;
+		mine.gait.lift = model.lift();
+		Level level = dragon.level();
+		mine.gait.update(now, state.x, state.y, state.z, state.bodyRot, s, homes(this.stood, this.bearer, model, wings, state.wings), state.fly < 0.5F && state.swim < 0.5F, state.ridden,
+			(x, y, z, wide) -> DragonFeet.top(level, dragon, x, y, z, wide, DragonFeet.UP, DragonFeet.DOWN));
+		if (fresh || mine.looked != dragon.tickCount) {
+			mine.looked = dragon.tickCount;
+			float angle = (180.0F - state.bodyRot) * Mth.DEG_TO_RAD, far = model.tail() / 16.0F * s;
+			double top = DragonFeet.top(level, dragon, state.x + far * Mth.sin(angle), state.y, state.z + far * Mth.cos(angle), 0.2F, DragonFeet.UP, DragonFeet.DOWN);
+			mine.seen = Double.isNaN(top) ? (float) -DragonFeet.DOWN : (float) (top - state.y);
+		}
+		mine.behind += (mine.seen / s - mine.behind) * (fresh ? 1.0F : 1.0F - (float) Math.exp(-dt / 3.0));
+		state.feet = new Now(mine.gait, mine.behind);
+	}
+
+	static Gait.Home[] homes(PartFeet.Stood[] stood, Matrix4f bearer, Walker model, GrownWings wings, WingBoards.Stance stance) {
+		Gait.Home[] homes = new Gait.Home[4];
+		float tall = 0.0F;
+		for (int i = 0; i < 2; i++) {
+			Vector3f sole = stood[i].sole(), hip = stood[i].hip();
+			tall = (sole.y - hip.y) / 16.0F;
+			homes[i + 2] = new Gait.Home(-sole.x / 16.0F, sole.z / 16.0F, tall, tall * model.swing(), 0.0F, tall * WIDE);
+		}
+		Vec3[] wrists = wings.wrists(bearer, false, stance);
+		for (int i = 0; i < 2; i++) {
+			homes[i] = new Gait.Home((float) wrists[i].x, (float) wrists[i].z, tall, Math.min((float) wings.stride(), tall * model.swing()), 0.0F, tall * WIDE);
+		}
+		return homes;
+	}
+
+	/**
+	 * Sets both legs of a body posed as {@code body} where its feet are, {@code amount} of the way; {@code soles} and
+	 * {@code levels} are each foot's middle and its turn as it stands. Keeps how far the body has to settle to reach.
+	 */
+	static void legs(Matrix4f body, PartFeet.Leg[] legs, Vector3f[] soles, Quaternionf[] levels, Gait gait, float amount) {
+		float need = -Float.MAX_VALUE;
+		for (int i = 0; i < 2; i++) {
+			float shy = PartFeet.set(body, legs[i], soles[i], levels[i], gait, i + 2, amount) / 16.0F;
+			if (!gait.up[i + 2]) {
+				need = Math.max(need, shy);
+			}
+		}
+		if (need > -Float.MAX_VALUE) {
+			gait.need = amount > 0.0F ? Math.max(gait.sink + need, 0.0F) : 0.0F;
+		}
+	}
+}

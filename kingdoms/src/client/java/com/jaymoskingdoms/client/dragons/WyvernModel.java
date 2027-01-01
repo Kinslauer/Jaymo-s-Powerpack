@@ -11,6 +11,9 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The wyvern, from {@code MoCModelWyvern} of DrZhark's Mo' Creatures (GPL-3, see {@code licenses/mocreatures}), ported to 26.3:
@@ -18,17 +21,22 @@ import org.joml.Matrix4f;
  * its left one was. It leans and walks on their wrists on the ground, its feet always set on it, and beats them in the air; its
  * neck is straight under a rider. Its original's armour and saddle bag are left out.
  */
-final class WyvernModel extends EntityModel<WindDragonRenderer.State> implements WingLayer.Bearer {
+final class WyvernModel extends EntityModel<WindDragonRenderer.State> implements PartDragonFeet.Walker {
 	private static final float RAD = 57.29578F;
 	/** How far a leg swings in its stride (radians), how far it bobs against its stroke (pixels), and how much of its climb's pitch it tips by. */
 	private static final float LEG_SWING = 0.5F, BOB = 1.0F, PITCHED = 0.6F;
 	/** The sole of its foot, and its middle toe's claw, in the foot's own space (pixels). */
 	private static final float SOLE = 2.0F, HEEL = 1.0F, CLAW_Y = 2.5F, CLAW_Z = -7.0F;
+	/** How far its knee is shut to sit (radians), and how far behind its middle the lowest of its tail lies (pixels). */
+	private static final float SAT_KNEE = -81.0F / RAD, TAIL_BACK = 40.0F;
 	private final ModelPart top;
 	private final ModelPart Tail, back1, tail1, back2, tail2, back3, tail3, back4, tail4, tail5, chest, neckplate3, neck3, MainHead, neck2, neckplate2, neck1, neckplate1, head, snout, headplate, beak, righteyesock, lefteyesock, Jaw, leftupjaw, rightupjaw, mouthrod, helmetstrap1, helmetstrap2, controlrope1, controlrope2, rightearskin, leftearskin, rightspine1, rightspine2, rightspine3, leftspine1, leftspine2, leftspine3, torso, saddle, rightshoulder, leftshoulder, LeftWing, leftupleg, leftmidleg, leftlowleg, leftfoot, lefttoe1, lefttoe3, lefttoe2, leftclaw1, leftclaw2, leftclaw3, rightupleg, rightmidleg, rightlowleg, rightfoot, righttoe1, righttoe3, righttoe2, rightclaw1, rightclaw2, rightclaw3, chestbelt, stomachbelt;
-	private boolean isRidden, isSaddled, onAir, isSitting;
-	private final boolean isGhost = false;
-	private int openMouth;
+	private final PartFeet.Leg[] legs;
+	private final ModelPart[] tailChain;
+	private final Vector3f[][] tailCorners;
+	private PartFeet.Stood @Nullable [] stood;
+	private final Vector3f[] soles = new Vector3f[2];
+	private final Quaternionf[] levels = new Quaternionf[2];
 
 	WyvernModel(ModelPart root) {
 		super(root);
@@ -100,6 +108,15 @@ final class WyvernModel extends EntityModel<WindDragonRenderer.State> implements
 		this.rightclaw3 = root.getChild("rightupleg").getChild("rightmidleg").getChild("rightlowleg").getChild("rightfoot").getChild("righttoe3").getChild("rightclaw3");
 		this.chestbelt = root.getChild("chestbelt");
 		this.stomachbelt = root.getChild("stomachbelt");
+		Vector3f[] sole = {new Vector3f(-2.0F, SOLE, HEEL), new Vector3f(2.0F, SOLE, HEEL), new Vector3f(-2.0F, SOLE, -3.0F), new Vector3f(2.0F, SOLE, -3.0F),
+			new Vector3f(-0.5F, CLAW_Y, CLAW_Z), new Vector3f(0.5F, CLAW_Y, CLAW_Z)};
+		this.legs = new PartFeet.Leg[] {new PartFeet.Leg(new ModelPart[] {this.leftupleg, this.leftmidleg, this.leftlowleg, this.leftfoot}, sole),
+			new PartFeet.Leg(new ModelPart[] {this.rightupleg, this.rightmidleg, this.rightlowleg, this.rightfoot}, sole)};
+		this.tailChain = new ModelPart[] {this.tail1, this.tail2, this.tail3, this.tail4, this.tail5};
+		this.tailCorners = new Vector3f[this.tailChain.length][];
+		for (int i = 0; i < this.tailChain.length; i++) {
+			this.tailCorners[i] = PartFeet.corners(this.tailChain[i]);
+		}
 	}
 
 	static LayerDefinition createBodyLayer() {
@@ -178,15 +195,10 @@ final class WyvernModel extends EntityModel<WindDragonRenderer.State> implements
 	@Override
 	public void setupAnim(WindDragonRenderer.State state) {
 		super.setupAnim(state);
-		this.isRidden = state.ridden;
-		this.isSaddled = state.saddled;
-		this.onAir = state.fly > 0.5F;
-		this.isSitting = state.sit > 0.5F;
-		this.openMouth = state.breath > 0.1F ? 1 + (int)(state.breath * 28.0F) : 0;
-		this.saddle.visible = this.chestbelt.visible = this.stomachbelt.visible = this.isSaddled;
-		this.mouthrod.visible = this.helmetstrap1.visible = this.helmetstrap2.visible = this.isSaddled;
-		this.controlrope1.visible = this.controlrope2.visible = this.isSaddled && this.isRidden;
-		rig(state.walkAnimationPos, state.step, state.ageInTicks, state.yRot, state.xRot);
+		this.saddle.visible = this.chestbelt.visible = this.stomachbelt.visible = state.saddled;
+		this.mouthrod.visible = this.helmetstrap1.visible = this.helmetstrap2.visible = state.saddled;
+		this.controlrope1.visible = this.controlrope2.visible = state.saddled && state.ridden;
+		rig(state);
 		// its tail is never quite still; it rears a little and gapes to roar
 		float seconds = state.ageInTicks / 20.0F, rear = state.wings == null ? 0.0F : state.wings.open() * (1.0F - state.fly);
 		ModelPart[] tail = {this.tail1, this.tail2, this.tail3, this.tail4, this.tail5};
@@ -207,6 +219,14 @@ final class WyvernModel extends EntityModel<WindDragonRenderer.State> implements
 			float low = Math.max(lowest(at, this.leftupleg, this.leftmidleg, this.leftlowleg, this.leftfoot),
 				lowest(at, this.rightupleg, this.rightmidleg, this.rightlowleg, this.rightfoot));
 			this.top.y += (KintsugiDragonModel.GROUND - low) * (1.0F - state.fly);
+		}
+		if (state.feet != null) {
+			PartDragonFeet.Now feet = state.feet;
+			float own = (1.0F - ease(state.fly)) * (1.0F - ease(state.sit));
+			this.top.y += feet.gait().sink * 16.0F * own;
+			Matrix4f body = PartFeet.in(new Matrix4f(), this.top);
+			PartDragonFeet.legs(body, this.legs, this.soles, this.levels, feet.gait(), own);
+			PartFeet.lift(PartFeet.in(body, this.Tail), this.tailChain, this.tailCorners, feet.behind(), 1.0F - state.fly);
 		}
 		if (state.isBaby) {
 			this.head.xScale = this.head.yScale = this.head.zScale = DragonBoarding.youngHead(state.wings);
@@ -232,133 +252,87 @@ final class WyvernModel extends EntityModel<WindDragonRenderer.State> implements
 		this.LeftWing.translateAndRotate(pose);
 	}
 
-	private void rig(float f, float f1, float f2, float f3, float f4) {
-        float LLegXRot = Mth.sin(f * WindDragonRenderer.STRIDE) * LEG_SWING * f1;
-        float RLegXRot = -LLegXRot;
+	@Override
+	public PartFeet.Stood[] stood() {
+		if (this.stood == null) {
+			this.setupAnim(new WindDragonRenderer.State());
+			Matrix4f body = PartFeet.in(new Matrix4f(), this.top);
+			PartFeet.Stood[] now = new PartFeet.Stood[2];
+			for (int i = 0; i < 2; i++) {
+				now[i] = PartFeet.stood(body, this.legs[i]);
+				Matrix4f foot = body;
+				for (ModelPart part : this.legs[i].parts()) {
+					foot = PartFeet.in(foot, part);
+				}
+				this.soles[i] = PartFeet.sole(foot, this.legs[i].corners());
+				this.levels[i] = foot.getUnnormalizedRotation(new Quaternionf());
+			}
+			this.stood = now;
+		}
+		return this.stood;
+	}
 
-        f3 = Mth.wrapDegrees(f3);
+	@Override
+	public float swing() {
+		return LEG_SWING;
+	}
 
-        float f10 = 60F;
-        if (f3 > f10) {
-            f3 = f10;
-        }
-        if (f3 < -f10) {
-            f3 = -f10;
-        }
-        this.neck2.xRot = -66F / RAD + (f4 * 1 / 3F / RAD);
-        this.neck1.xRot = 30F / RAD + (f4 * 2 / 3F / RAD);
+	@Override
+	public float lift() {
+		return Gait.LIFT;
+	}
 
-        this.head.xRot = 45F / RAD;
+	@Override
+	public float tail() {
+		return TAIL_BACK;
+	}
 
-        this.neck2.yRot = (f3 * 2 / 3F) / RAD;
-        this.neck1.yRot = (f3 * 1 / 3F) / RAD;
+	private static float ease(float x) {
+		return x * x * (3.0F - 2.0F * x);
+	}
 
-        this.head.yRot = 0F;
-        this.head.zRot = 0F;
+	/** Its original's pose, each part of it come to by degrees: standing, walking, sitting, in the air, and with a rider's hand on its neck. */
+	private void rig(WindDragonRenderer.State s) {
+		float air = ease(s.fly), sit = ease(s.sit) * (1.0F - air), held = ease(s.taken);
+		// its feet are its own gait's where it has one
+		float swing = s.feet != null ? 0.0F : Mth.sin(s.walkAnimationPos * WindDragonRenderer.STRIDE) * LEG_SWING * s.step;
+		float yaw = Mth.clamp(Mth.wrapDegrees(s.yRot), -60.0F, 60.0F) / RAD, pitch = s.xRot / RAD;
 
-        if (isRidden) {
-            //straight neck when mounted
-            this.neck1.yRot = 0F;
-            this.neck2.yRot = 0F;
+		// it looks about till it's ridden; then its neck is straight in the air
+		float neck = Mth.lerp(sit, -66.0F, -36.0F) / RAD;
+		this.neck2.xRot = Mth.lerp(held, neck + pitch / 3.0F, neck * (1.0F - air));
+		this.neck1.xRot = Mth.lerp(held, 30.0F / RAD + pitch * 2.0F / 3.0F, 30.0F / RAD * (1.0F - air));
+		this.neck2.yRot = yaw * 2.0F / 3.0F * (1.0F - held);
+		this.neck1.yRot = yaw / 3.0F * (1.0F - held);
+		this.head.setRotation(45.0F / RAD, 0.0F, 0.0F);
 
-            if (onAir) {
-                this.neck1.xRot = 0F;
-                this.neck2.xRot = 0F;
+		this.tail1.xRot = -19.0F / RAD;
+		this.tail2.xRot = -16.0F / RAD;
+		this.tail3.xRot = 7.0F / RAD;
+		this.tail4.xRot = 11.0F / RAD;
+		this.tail5.xRot = 8.0F / RAD;
+		for (int i = 0; i < this.tailChain.length; i++) {
+			this.tailChain[i].yRot = 0.15F * Mth.sin(0.45F * s.walkAnimationPos - 0.6F * i);
+		}
 
-            } else {
+		leg(swing, air, sit, this.leftupleg, this.leftmidleg, this.leftlowleg, this.leftfoot, this.lefttoe1, this.lefttoe2, this.lefttoe3);
+		leg(-swing, air, sit, this.rightupleg, this.rightmidleg, this.rightlowleg, this.rightfoot, this.righttoe1, this.righttoe2, this.righttoe3);
 
-                this.neck2.xRot = -66F / RAD + (RLegXRot * 1 / 60F);
-                this.neck1.xRot = 30F / RAD + (RLegXRot * 2 / 60F);
-            }
-        }
-        float TailXRot = Mth.cos(f * 0.4F) * 0.2F * f1;
-        this.tail1.xRot = (-19F / RAD);// - TailXRot;
-        this.tail2.xRot = (-16F / RAD);// + TailXRot;
-        this.tail3.xRot = (7F / RAD);// + TailXRot;
-        this.tail4.xRot = (11F / RAD);// + TailXRot;
-        this.tail5.xRot = (8F / RAD);
+		float gape = Mth.cos((s.breath * 28.0F - 14.0F) * 0.11F) * 0.8F * ease(Mth.clamp(s.breath * 4.0F, 0.0F, 1.0F));
+		this.Jaw.xRot = -10.0F / RAD + gape;
+		this.leftearskin.yRot = gape;
+		this.rightearskin.yRot = -gape;
+	}
 
-        float t = f / 2;
-
-        /*
-         * if (movetail) { t = f2/4F; }
-         */
-        float A = 0.15F;//0.8F;
-        float w = 0.9F;
-        float k = 0.6F;
-
-        int i = 0;
-        float tailLat = 0F;
-        tailLat = A * Mth.sin(w * t - k * i++);
-        this.tail1.yRot = tailLat;
-        tailLat = A * Mth.sin(w * t - k * i++);
-        this.tail2.yRot = tailLat;
-        tailLat = A * Mth.sin(w * t - k * i++);
-        this.tail3.yRot = tailLat;
-        tailLat = A * Mth.sin(w * t - k * i++);
-        this.tail4.yRot = tailLat;
-        tailLat = A * Mth.sin(w * t - k * i++);
-        this.tail5.yRot = tailLat;
-
-        if (onAir || isGhost) {
-
-            // drawn up and back against its belly
-            float speedMov = 0.5F;
-
-            this.leftupleg.xRot = speedMov;
-            this.leftmidleg.xRot = speedMov;
-            this.leftfoot.xRot = 25F / RAD;
-            this.lefttoe1.xRot = speedMov;
-            this.lefttoe2.xRot = speedMov;
-            this.lefttoe3.xRot = speedMov;
-            this.rightfoot.xRot = 25F / RAD;
-            this.rightupleg.xRot = speedMov;
-            this.rightmidleg.xRot = speedMov;
-            this.righttoe1.xRot = speedMov;
-            this.righttoe2.xRot = speedMov;
-            this.righttoe3.xRot = speedMov;
-
-        } else {
-
-            this.leftupleg.xRot = -25F / RAD + LLegXRot;
-            this.rightupleg.xRot = -25F / RAD + RLegXRot;
-
-            this.leftmidleg.xRot = 0F;
-            this.leftlowleg.xRot = 0F;
-            this.leftfoot.xRot = 25F / RAD - (LLegXRot);
-            this.lefttoe1.xRot = LLegXRot;
-            this.lefttoe2.xRot = LLegXRot;
-            this.lefttoe3.xRot = LLegXRot;
-
-            this.rightmidleg.xRot = 0F;
-            this.rightlowleg.xRot = 0F;
-            this.rightfoot.xRot = 25F / RAD - (RLegXRot);
-            this.righttoe1.xRot = RLegXRot;
-            this.righttoe2.xRot = RLegXRot;
-            this.righttoe3.xRot = RLegXRot;
-
-        }
-
-        if (isSitting) {
-            this.leftupleg.xRot = 45F / RAD + LLegXRot;
-            this.rightupleg.xRot = 45F / RAD + RLegXRot;
-            this.leftmidleg.xRot = 30F;
-            this.rightmidleg.xRot = 30F;
-            this.neck2.xRot = -36F / RAD + (f4 * 1 / 3F / RAD);
-            this.neck1.xRot = 30F / RAD + (f4 * 2 / 3F / RAD);
-        }
-        if (openMouth != 0) {
-            float mouthMov = (Mth.cos((openMouth - 15) * 0.11F) * 0.8F);
-            this.Jaw.xRot = (-10F / RAD) + mouthMov;
-            this.leftearskin.yRot = +mouthMov;
-            this.rightearskin.yRot = -mouthMov;
-
-        } else {
-            this.Jaw.xRot = -10F / RAD;
-            this.leftearskin.yRot = 0F;
-            this.rightearskin.yRot = 0F;
-        }
-
-    }
+	/** One leg swung so in its stride; drawn up and back against its belly in the air; folded under it sat. */
+	private static void leg(float swing, float air, float sit, ModelPart thigh, ModelPart hock, ModelPart shin, ModelPart foot, ModelPart... toes) {
+		thigh.xRot = Mth.lerp(air, Mth.lerp(sit, -25.0F / RAD, 45.0F / RAD) + swing, 0.5F);
+		hock.xRot = Mth.lerp(air, sit * SAT_KNEE, 0.5F);
+		shin.xRot = 0.0F;
+		foot.xRot = 25.0F / RAD - swing * (1.0F - air);
+		for (ModelPart toe : toes) {
+			toe.xRot = Mth.lerp(air, swing, 0.5F);
+		}
+	}
 
 }

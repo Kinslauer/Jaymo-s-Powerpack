@@ -45,6 +45,7 @@ final class AetherionDragonRenderer extends GeoEntityRenderer<AetherionDragon, L
 	static final DataTicket<Float> PITCH = DataTicket.create("jaymoskingdoms_aetherion_pitch", Float.class);
 	static final DataTicket<Boolean> SADDLED = DataTicket.create("jaymoskingdoms_aetherion_saddled", Boolean.class);
 
+	private final DragonFeet<AetherionDragon> feet = new DragonFeet<>(this);
 	private final float scale, reach;
 
 	AetherionDragonRenderer(EntityRendererProvider.Context context, float shadow, float scale, float reach) {
@@ -66,6 +67,7 @@ final class AetherionDragonRenderer extends GeoEntityRenderer<AetherionDragon, L
 		state.addGeckolibData(BREATH, Mth.lerp(partialTick, dragon.breathAnimO, dragon.breathAnim));
 		state.addGeckolibData(PITCH, Mth.lerp(partialTick, dragon.pitchAnimO, dragon.pitchAnim));
 		state.addGeckolibData(SADDLED, dragon.saddled());
+		this.feet.extract(dragon, state, partialTick, "aetherion", "idle", this.scale * (state.isBaby ? WindDragonRenderer.HATCHLING_SCALE : 1.0F), false);
 	}
 
 	@Override
@@ -121,6 +123,7 @@ final class AetherionDragonRenderer extends GeoEntityRenderer<AetherionDragon, L
 		}
 		snapshots.ifPresent("saddle", b -> b.skipRender(!saddled));
 		snapshots.ifPresent("strap", b -> b.skipRender(!saddled));
+		DragonFeet.apply(info, snapshots);
 	}
 
 	@Override
