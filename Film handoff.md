@@ -15,7 +15,30 @@ Read `LESSONS.md` before any scene, and add every new note from Andy to it.
 
 - The method below works. The Arsenal against the Skeleton Lord (first person) is the test scene: `retaking/fight-first-person-2.mp4`, 41.8 s, sent to Andy on 2026-12-31, **not approved yet**. It joins takes 28, 27 and `end1` (`retaking/cut2.sh`, `fightmix2.py`, `fin.sh`).
 - Working on film: rift katana, sheathed katana (iai) with the first cut from the scabbard, rift steps out and back in, sword parry, storing blows on the rift arms and giving them back, crescent sweep, both void flintlocks firing, thrown blades (Barrage), chains and drag, cannons.
-- Web Slinger village fight: `town13` is **rejected** (not trackable). The board `farwatch-film/boards/web-slinger.html` (35 s) is **approved** (Andy, 2026-12-31: "The story board looks good"), with two changes of his in it: Axe and Crossbow are webbed to the ground after the slam (needs PR #4608, `WebDown`, in the film copy's Powers and Kitchen), and his Spider-Sense counters both Axe's first swing, before the launcher, and the Captain's. In the game: the bolts flash (`WebSenseCue.CUE`), a dodge within 10 ticks slips the blow, then right click within 30 ticks (`WebCounter`) strikes back. He must be ascended and have feathers. The game picks one of nine counters at random; the board wants the heel kick (`HEEL_KICK`) for Axe and the web to the eyes, jabs and cross (`BLIND_JABS`) for the Captain. Next: find clear ground in the village, then one real still a shot for Andy. Nothing new is filmed yet.
+- Web Slinger village fight: `town13` is **rejected** (not trackable). The board `farwatch-film/boards/web-slinger.html` (35 s) is **approved** (Andy, 2026-12-31: "The story board looks good"), with two changes of his in it: Axe and Crossbow are webbed to the ground after the slam (needs PR #4608, `WebDown`, in the film copy's Powers and Kitchen), and his Spider-Sense counters both Axe's first swing, before the launcher, and the Captain's. In the game: the bolts flash (`WebSenseCue.CUE`), a dodge within 10 ticks slips the blow, then right click within 30 ticks (`WebCounter`) strikes back. He must be ascended and have feathers. The game picks one of nine counters at random; the board wants the heel kick (`HEEL_KICK`) for Axe and the web to the eyes, jabs and cross (`BLIND_JABS`) for the Captain. **Deck update, 2026-12-31.** Andy saw all eight stills and gave the go-ahead to film. Six shots are locked. **Check the latest takes of 3 and 6 first.** Andy wants to continue outside T3.
+
+### Web Slinger on the Steam Deck
+
+- Start in `/home/deck/farwatch-film/`. Read `LESSONS.md`, check `rig/turn.sh` and whether `film1` or the runner is still active before starting anything. The session ended during the 3 and 6 reshoot. Completion and shutdown are unknown.
+- Compare `boards/web-slinger.html` with `game/film/stills_8shots.jpg` and `game/film/shot1.png` through `shot8.png`. Those are framing references. Find the latest recordings and contact sheets by timestamp, including any newer than `b1_sheet.jpg` through `b8_sheet.jpg`. Preserve the selected takes before rerunning. The locks span several passes. No final cut was confirmed. Media and driver remain on the Deck and were not copied into the vault.
+- Open village set at `OX=938, OY=76, OZ=13`, golden sunset, Complementary Unbound. Keep the same wide camera for 1 and 8.
+
+| Shot | Last confirmed state |
+| --- | --- |
+| 1 | Locked. Slinger on left roof, Axe, Crossbow and Banner Captain on the lawn. |
+| 2 | Locked. Crossbow POV with loaded weapon, roof swing into dive kick. |
+| 3 | Inspect. Axe swings, Sense and heel kick, straight backstep, server-synced B Yank pulls Axe back into Rising Launch range. Check contact stays centered against the greenhouse and leads into 4. |
+| 4 | Locked. Low angle, Sense flash and Enemy Step vault fully in frame. |
+| 5 | Locked on an earlier pass. Crossbow POV as the village falls away and Slinger reels him into the punch and kick. |
+| 6 | Inspect. Higher Plunge Slam onto Crossbow (16 HP), fresh Axe ragdoll placed closer, server-synced aim. Check Crossbow actually falls and both bodies stay visibly strapped to the grass with live WebDown before cutting to 7. |
+| 7 | Locked. Captain counter, Rising Drop Kick and Air Zip-Kick with both other raiders strapped down. |
+| 8 | Locked. All three strapped. Zip to the left ridge, brake and hold the crouch to match 1. |
+
+If either open shot misses, redo only that shot. Watch the assembled fight against the approved board for readable action and continuity before showing Andy.
+
+Keep the runner fixes. Use `BodyOff off` for the full body, repair the dive crater, wipe `BloodPools` and Kitchen stains, free `Nets` before each take, keep raider AI off until recording and clear `SpeechBubbles` every tick. Keep weather progression off and clear rain and thunder on both sides. Check the right house for lightning damage. Let bodies settle before `stickall` and leave out the broken reflective limp check.
+
+[PR #4608](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4608) supplies the gameplay. Keep matching Powers and Kitchen in the film copy. At `1bb1485981` the previous session reported 10/10 checks passing and a final review with no blockers. The vault listed it as draft at handoff.
 - Not solved: see "Open problems".
 
 ## Rules you can't break
