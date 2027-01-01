@@ -282,13 +282,13 @@ public final class MobRagdolls {
 	}
 
 	/**
-	 * {@code mob}, in the air over a real drop ({@link ShovedOff}), goes limp as it falls: on at the speed it's going, and hurt
-	 * by the landing for all it has fallen. Whether it's limp now.
+	 * {@code mob}, in the air over a real drop ({@link ShovedOff}), goes limp as it falls, and is hurt by the landing for all it
+	 * has fallen. {@code carry}: the share of its speed along the ground it keeps. Whether it's limp now.
 	 */
-	static boolean tumble(Mob mob) {
+	static boolean tumble(Mob mob, double carry) {
 		double top = mob.getY() + Math.max(0.0, mob.fallDistance);
 		Vec3 going = mob.getDeltaMovement();
-		if (!knockedBack(mob, going.x, going.y, going.z) || !(LIMPS.get(mob) instanceof Limp limp)) {
+		if (!knockedBack(mob, going.x * carry, going.y, going.z * carry) || !(LIMPS.get(mob) instanceof Limp limp)) {
 			return false;
 		}
 		limp.falls = true;
@@ -593,12 +593,16 @@ public final class MobRagdolls {
 	/** Bodies dropped by a power that struck the ground this tick, and how far they fell: hurt once every body has been stepped. */
 	private static final Map<Mob, Double> LANDED = new java.util.LinkedHashMap<>();
 
-	/** Watches a body dropped by a power ({@link Limp#falls}) for the ground. */
+	/** A body still going down faster than this (blocks a tick) hasn't landed yet, whatever part of it touches something. */
+	private static final double DROPPING = 0.15;
+
+	/** Watches a body that falls ({@link Limp#falls}) for the ground. */
 	private static void watchFall(Mob mob, Limp limp) {
 		if (!limp.falls || limp.gripped) {
 			return;
 		}
-		if (!limp.body.landed()) {
+		if (!limp.body.landed() || limp.body.speed()[1] < -DROPPING) {
+			// (or touching something on its way down: feet still on the edge it goes over, a wall it scrapes along)
 			limp.top = Math.max(limp.top, mob.getY());
 			return;
 		}

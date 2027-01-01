@@ -17,7 +17,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 
 /**
  * A mob shoved off a height doesn't fall standing up: once it's in the air with a real drop under it, it goes limp and
- * tumbles, at the speed it was going, and the landing hurts it as it would have. Shoved about on the flat, or down a step or
+ * tumbles, comes down about where it would have, and the landing hurts it as it would have. Shoved about on the flat, or down a step or
  * two, it still only staggers. Players aren't watched: what floors them is {@link LivingRagdolls}' say.
  */
 final class ShovedOff {
@@ -25,6 +25,8 @@ final class ShovedOff {
 	static final double DROP = 3.0;
 	/** How long after a shove (ticks) a body that leaves the ground is still taken to have been shoved off. */
 	private static final int WATCH = 12;
+	/** What a body on its feet keeps of its speed along the ground each tick in the air. A limp one is hardly slowed at all. */
+	private static final double KEEPS = 0.91;
 	/** How far ahead (ticks) the fall is followed. */
 	private static final int AHEAD = 40;
 
@@ -66,34 +68,40 @@ final class ShovedOff {
 			return false;
 		}
 		Vec3 feet = mob.position();
-		if (feet.y + Math.max(0.0, mob.fallDistance) - landing(mob.level(), feet, mob.getDeltaMovement(), mob.getGravity()) >= DROP) {
-			MobRagdolls.tumble(mob);
+		Landing down = landing(mob.level(), feet, mob.getDeltaMovement(), mob.getGravity());
+		if (feet.y + Math.max(0.0, mob.fallDistance) - down.y >= DROP) {
+			// (slowed at once by what the air would have taken off it on the way: as far, in as long)
+			MobRagdolls.tumble(mob, (1.0 - Math.pow(KEEPS, down.ticks)) / ((1.0 - KEEPS) * down.ticks));
 			return false;
 		}
 		// (still in the air: another shove, or a slide off an edge, may yet send it down)
 		return true;
 	}
 
-	/** How high the ground is that a body at {@code feet}, going this fast, comes down on; very low if it's out of sight. */
-	static double landing(Level level, Vec3 feet, Vec3 speed, double gravity) {
+	/** Where a fall ends: how high, and in how many ticks. */
+	record Landing(double y, int ticks) {
+	}
+
+	/** The ground a body at {@code feet}, going this fast, comes down on; as far as it was followed if that's further. */
+	static Landing landing(Level level, Vec3 feet, Vec3 speed, double gravity) {
 		Vec3 at = feet, going = speed;
 		for (int i = 0; i < AHEAD; i++) {
 			Vec3 next = at.add(going);
 			if (!level.hasChunkAt(BlockPos.containing(next))) {
-				return feet.y;
+				return new Landing(feet.y, i + 1);
 			}
 			BlockHitResult hit = level.clip(new ClipContext(at, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()));
 			if (hit.getType() == HitResult.Type.MISS) {
 				at = next;
 			} else if (hit.getDirection() == net.minecraft.core.Direction.UP) {
-				return hit.getLocation().y;
+				return new Landing(hit.getLocation().y, i + 1);
 			} else {
 				// (a wall or a ceiling: it goes on from there, straight down)
 				at = hit.getLocation().add(Vec3.atLowerCornerOf(hit.getDirection().getUnitVec3i()).scale(0.01));
 				going = new Vec3(0.0, Math.min(0.0, going.y), 0.0);
 			}
-			going = new Vec3(going.x * 0.91, (going.y - gravity) * 0.98, going.z * 0.91);
+			going = new Vec3(going.x * KEEPS, (going.y - gravity) * 0.98, going.z * KEEPS);
 		}
-		return at.y;
+		return new Landing(at.y, AHEAD);
 	}
 }
