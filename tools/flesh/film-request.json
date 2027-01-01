@@ -1,6 +1,6 @@
 {
 	"old": "46549db825bea0d2d127a9520c7d1f860db083d6",
-	"new": "master",
+	"new": "claude/bodies-like-flesh",
 	"cases": ["a_*"],
 	"cases_per_job": 6
 }
