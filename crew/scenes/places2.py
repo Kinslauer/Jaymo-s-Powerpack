@@ -5,7 +5,7 @@ import time
 
 import crew
 from scene import *
-from places import LAND, alone, campers, count, many, number, perch, raise_building, tp, where, yes
+from places import DARK, LAND, alone, campers, count, many, number, perch, raise_building, tp, where, yes
 
 BUBBLES = "com.jaymoskingdoms.client.SpeechBubbles"
 GAME, HAILS, TALK = "net.minecraft.client.Minecraft", "com.jaymoskingdoms.client.AskHails", "TalkScreen"
@@ -1195,3 +1195,155 @@ def statues(c):
             c.check(f"the {group} pattern gives the loom its three", all("jaymoskingdoms:" + n in offered() for n in devices.split()), offered()[:300])
         finally:
             c.close(); time.sleep(.5)
+
+
+@scene("taken-to-their-camp", prs=[3683, 2708],
+       needs="Left for dead by a camp's people you wake in chains in their camp, your things gone; at night they go to bed and the chain can be slipped")
+@in_survival
+def taken(c):
+    c.stage(size=32)
+    x, y, z = c.centre
+    alone(c)
+    c.op("kingdom camp found barbarian")
+    if not c.check("the camp has its people", c.until(lambda: campers(c), 10)):
+        return
+    c.op("wounds heal @s")
+    c.op("clear @s")
+    c.op("crewforget jaymospowers:mortality_woken jaymospowers:mortality_final_next jaymoskingdoms:story_shackle")
+    c.op("item replace entity @s hotbar.0 with minecraft:iron_sword")
+    c.op("item replace entity @s hotbar.1 with minecraft:cooked_beef 8")
+    tp(c, x + .5, y + 1, z + 29.5, 180, 0)
+    chained = lambda: '{' in c.op('data get entity @s "fabric:attachments"."jaymoskingdoms:story_shackle"').partition("data:")[2]
+    peeked = lambda: c.op("crewpeek com.jaymoskingdoms.CampNights STILL").count("Still[")
+    try:
+        c.op("gamemode survival @s")
+
+        def falls(c):
+            time.sleep(1)
+            # (one blow puts him on the ground, the next would be the end of him)
+            for _ in range(3):
+                c.op("damage @s 60 minecraft:mob_attack by @e[tag=crew_folk,sort=nearest,limit=1]")
+                if c.until(chained, 6, .4):
+                    break
+            time.sleep(6)
+        c.film("struck down by one of a barbarian camp: the screen goes black with a line on it, and the eyes open again in the camp, a collar and a chain on him, tied to a stake", 12, falls)
+        if not c.check("he wakes in the camp's chains", chained(), c.op('data get entity @s "fabric:attachments"."jaymoskingdoms:story_shackle"')[:200]):
+            return
+        at = c.state()["pos"]
+        c.check("it is their camp he wakes in", gap(at, (x, y, z)) < 48, at)
+        c.check("his sword is taken", not yes(c, "items entity @s container.* minecraft:iron_sword"))
+        c.op(f"time set {DARK + 15000}")
+        c.op("effect give @s minecraft:night_vision 120 0 true")
+        c.check("late in the evening most of them go to bed", c.until(lambda: peeked() >= 3, 45, 1), f"{peeked()} lie asleep")
+        c.view("behind")
+        c.film("night in the camp from beside the stake: people lie asleep on their sides in the tents or at the edge, one or two walk about on watch. "
+               "Broken: everyone stands about, or they sleep upright or in the air", 7, lambda c: pan(c, (0, 90, 180, 270), 8))
+        c.view("first")
+        free = []
+
+        def slips(c):
+            c.hold("key.sneak")
+            try:
+                free.append(c.until(lambda: not chained(), 29, .4))
+            finally:
+                c.let_go("key.sneak")
+            time.sleep(2)
+        c.film("crouched and quite still, he works at the shackle; a count over the hotbar climbs while nobody is looking, and the chain falls off", 6, slips)
+        c.check("the shackle is slipped in the dark", free[0], held(GAME, "instance.gui.hud.overlayMessageString"))
+        c.check("the camp sleeps on, it does not jump up at once", peeked() >= 2, f"{peeked()} still asleep")
+    finally:
+        c.let_go("key.sneak")
+        c.view("first")
+        c.op("crewforget jaymoskingdoms:story_shackle")
+        c.op("gamemode creative @s")
+        c.op("wounds heal @s")
+        c.op("effect clear @s")
+        c.op("clear @s")
+        c.op("kill @e[tag=crew_folk]")
+        c.op("time set noon")
+
+
+@scene("step-into-the-ring", prs=[2970],
+       needs="A kingdom's tournament lays a fenced ring with a judge's table and a crowd; step in and your name is written down, the bracket is read, and the two bow before the bell")
+@in_survival
+def ring(c):
+    c.stage(size=39)
+    x, y, z = c.centre
+    alone(c)
+    # (a ring is only ever laid on plain ground, never on a made floor)
+    c.op(f"fill {x - 39} {y} {z - 39} {x + 39} {y} {z + 39} {LAND}")
+    for i in range(8):
+        c.op(f"summon minecraft:villager {x - 6 + 2 * i} {y + 1} {z + 6} {{Tags:[crew_folk]}}")
+    now = lambda what: c.op("crewpeek com.jaymospowers.power.zfighter.ZFighterTournaments current" + what)
+    words = lambda: held(GAME, "instance.gui.hud.overlayMessageString")
+    board = lambda: "ZFighterBracketScreen" in showing()
+    try:
+        # (the command rolls the kind: nobody in the ring when sign-up shuts calls it off, and it is rolled again till it is a plain bracket)
+        for _ in range(10):
+            c.op("powerdebug zfighter tournament")
+            if "false" in now(".royale") and "0" in now(".theme"):
+                break
+            c.op("powerdebug zfighter tournament start")
+            c.until(lambda: "null" in now(""), 3, .3)
+        at = re.findall(r"[xz]=(-?\d+)", now(".center"))
+        if not c.check("a tournament opens and its ring is laid", len(at) == 2, now("")):
+            return
+        rx, rz = map(int, at or (x + 18, z))
+        c.check("the ring has a floor of stone", yes(c, f"block {rx} {y} {rz} minecraft:smooth_stone") or yes(c, f"block {rx} {y} {rz} minecraft:stone_bricks"))
+        c.check("an oak fence round it, with the way in left open", yes(c, f"block {rx + 6} {y + 1} {rz + 7} minecraft:oak_fence") and not yes(c, f"block {rx + 9} {y + 1} {rz} minecraft:oak_fence"))
+        c.check("the judge's table and the winners' post stand beside it",
+                yes(c, f"block {rx + 11} {y + 1} {rz + 3} minecraft:lectern") and yes(c, f"block {rx + 11} {y + 1} {rz - 3} minecraft:oak_sign"))
+        c.check("one of the town is the judge", c.until(lambda: many(c, "tag=jaymospowers_ring_judge"), 4))
+        crowd = many(c, "tag=jaymospowers_ring_crowd")
+        c.check("the others are its crowd", crowd >= 5, f"{crowd} in the crowd")
+        perch(c, rx, y + 12, rz - 17, 0, 35)
+        c.film("a round stone floor with an oak fence and four ways in, a lectern and a sign at its left, and the town's people walk up to stand round the fence and look in", 9)
+        c.op("gamemode survival @s")
+        tp(c, rx + .5, y + 1, rz + .5, -90, 0)
+        c.film("the moment he steps in: the tournament's board opens, with the kingdom's name, a clock for sign-up and his own name on the list", 4, lambda c: c.until(board, 3))
+        c.check("his name is taken down and the board opens", board(), showing())
+        c.close()
+        c.op("powerdebug zfighter tournament start")
+        # (out of the ring till his own bout: the first may be between two others)
+        tp(c, rx + .5, y + 1, rz - 14.5, 0, 0)
+
+        def read(c):
+            c.look_at((rx + 12.5, y + 3, rz + 3.5))
+            c.until(board, 16)
+            time.sleep(3)
+        c.film("the judge behind the table reads the bouts out, one line for each over his head, and then the board comes up again with four names in pairs", 10, read)
+        c.check("the drawn bracket is shown", board(), showing())
+        c.close()
+        rogues = lambda: c.near("jaymospowers:rogue_fighter", 24)
+        called = lambda: gap(c.state()["pos"], (rx, y, rz)) < 8
+
+        def my_turn():
+            if not called() and len(rogues()) == 2:    # (two others are up first: one is sent home, so that bout is over)
+                c.op("kill @e[type=jaymospowers:rogue_fighter,limit=1]")
+            return called()
+        if not c.check("he is called into the ring", c.until(my_turn, 30, .4), words()):
+            return
+        bowed = []
+
+        def bow(c):
+            for _ in range(4):
+                foe = c.until(rogues, 1, .2)
+                if not foe:
+                    return
+                c.look_at((foe[0]["pos"][0], foe[0]["pos"][1] + 1.6, foe[0]["pos"][2]))
+                c.key("key.sneak", 200)
+                if c.until(lambda: "You bow" in words(), .8, .2):
+                    bowed.append(1)
+                    break
+            time.sleep(3)
+        c.film("the champion walks to the middle, has a few words over his head and bows; he bows back with a tap of sneak. Broken: the fight starts at once, or nobody bows", 6, bow)
+        c.check("his bow is seen", bowed, words())
+        c.check("a champion stands against him in the ring", any(gap(r["pos"], (rx, y, rz)) < 9 for r in rogues()), rogues())
+    finally:
+        c.close()
+        # (a looker-on has no more bouts: the rest is over as soon as its fighters are, and calls him into no ring later)
+        c.op("gamemode spectator @s")
+        c.until(lambda: c.op("kill @e[type=jaymospowers:rogue_fighter]") and "null" in now(""), 30, 1)
+        c.op("gamemode creative @s")
+        c.op("kill @e[tag=crew_folk]")
+        c.op(f"fill {x - 39} {y + 1} {z - 39} {x + 39} {y + 2} {z + 39} minecraft:air")
