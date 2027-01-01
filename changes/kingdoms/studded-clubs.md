@@ -9,3 +9,4 @@
 - Classes: `StuddedClubs` (new), `monsters/Ogre`, `fight/tactics/Blows` (the clubs count as heavy and two-handed). Art and data: `tools/feudal_clubs.py`.
 - Tests: `StuddedClubsTests` (3).
 - Not tested: not seen in the game. Not tried against a Kingdoms guard with a shield in a real fight.
+- Fix: the pink moss hillsides (`PinkMoss.Slopes`) read the ground by the world-surface heightmap. The worldgen-only one it read isn't kept up in a live world (made once, it never follows later blocks), so its game test read the slope it had just levelled and failed. Worldgen itself was right.

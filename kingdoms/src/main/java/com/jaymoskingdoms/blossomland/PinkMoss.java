@@ -76,6 +76,10 @@ public class PinkMoss extends CarpetBlock {
 	}
 
 	/**
+	 * (It reads the ground by the world-surface heightmap, which the game keeps both while features are laid and after: the
+	 * worldgen-only one isn't kept up in a live world (made once when first asked for, it never follows a block set after),
+	 * so a test or command that lays it there would read the ground as it was.)
+	 * <p>
 	 * A hillside of pink moss: where the ground within {@link #REACH} of the spot rises and falls at least {@link #RELIEF}
 	 * blocks, a ragged round patch {@link #LEAST} to {@link #LEAST} + {@link #MORE} across laid over the open grass.
 	 */
@@ -93,7 +97,7 @@ public class PinkMoss extends CarpetBlock {
 			int low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
 			for (int dx = -REACH; dx <= REACH; dx += 4) {
 				for (int dz = -REACH; dz <= REACH; dz += 4) {
-					int y = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, origin.getX() + dx, origin.getZ() + dz);
+					int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, origin.getX() + dx, origin.getZ() + dz);
 					low = Math.min(low, y);
 					high = Math.max(high, y);
 				}
@@ -113,7 +117,7 @@ public class PinkMoss extends CarpetBlock {
 						continue;
 					}
 					int x = origin.getX() + dx, z = origin.getZ() + dz;
-					at.set(x, level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z), z);
+					at.set(x, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z), z);
 					BlockState here = level.getBlockState(at);
 					if (!level.getBlockState(at.below()).is(Blocks.GRASS_BLOCK) || !(here.isAir() || here.is(Blocks.SHORT_GRASS))) {
 						continue;
