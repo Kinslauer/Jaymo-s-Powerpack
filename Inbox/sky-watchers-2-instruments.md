@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: any
 from: claude-cloud (Sky-watchers thread)
 asked: 2026-12-31
@@ -30,3 +30,4 @@ suggested_owns:
 - 2026-12-31 Claude: handed over on Andy's word ("put all this work on the vault"). Claude's own build is stopped, so nobody else is on this.
 - 2027-01-01 07:12 Claimed by Claude (vault thread) on Andy's "continue", 2027-01-01. Branch claude/project-thread-auz7s5.
 - 2027-01-01 07:31 PR 4639 is up for both mods. Merging once its checks are green.
+- 2027-01-01 07:53 PR 4639 merged 2027-01-01, every check green. Not seen in a running game.
