@@ -90,7 +90,7 @@ def body(k, colours, foe, stage):
     return m, root
 
 
-def draw(scene, t, stage, yaw, pitch=10, size=300, scale=62.0, centre=(0, 1.3, -1.1), label=None, light=(0.4, 0.8, 0.5)):
+def draw(scene, t, stage, yaw, pitch=10, size=300, scale=62.0, centre=(0, 1.3, -1.1), label=None, light=(0.4, 0.8, 0.5), bare=False):
     i = min(int(round(t * 2)), len(scene["me"]) - 1)
     bodies = [body(scene["me"][i], ME, False, stage), body(scene["foe"][i], FOE, True, stage)]
     quads = []
@@ -104,17 +104,18 @@ def draw(scene, t, stage, yaw, pitch=10, size=300, scale=62.0, centre=(0, 1.3, -
                 for j in range(4):
                     quads.append((np.array([w[j], e[j], mid, e[j - 1]]), c, w))
     cam = pp.rx(math.radians(pitch)) @ pp.ry(math.radians(yaw))
-    img = Image.new("RGBA", (size, size), (236, 238, 234, 255))
+    img = Image.new("RGBA", (size, size), (0, 0, 0, 0) if bare else (236, 238, 234, 255))
     dr = ImageDraw.Draw(img, "RGBA")
 
     def px(v):
         v = (np.atleast_2d(v) - np.array(centre)) @ cam.T
         return [(size / 2 + p[0] * scale, size / 2 - p[1] * scale) for p in v], v[:, 2].mean()
 
-    for g in range(-5, 7):
+    for g in range(0 if bare else -5, 0 if bare else 7):
         for a, b in (((-3, 0, -g), (3, 0, -g)), ):
             dr.line(px(np.array([a, b], float))[0], fill=(200, 204, 196, 255), width=1)
-    dr.line(px(np.array([(0, 0, 5), (0, 0, -7)], float))[0], fill=(150, 155, 145, 255), width=2)
+    if not bare:
+        dr.line(px(np.array([(0, 0, 5), (0, 0, -7)], float))[0], fill=(150, 155, 145, 255), width=2)
     if stage["wall"]:
         b = stage["back"]
         dr.line(px(np.array([(0, 0, b), (0, 4, b)], float))[0], fill=(120, 110, 100, 255), width=3)
@@ -130,6 +131,8 @@ def draw(scene, t, stage, yaw, pitch=10, size=300, scale=62.0, centre=(0, 1.3, -
     items.sort(key=lambda x: x[0])
     for _, pts, col in items:
         dr.polygon(pts, fill=col, outline=col)
+    if bare:
+        return img
     for a, b, hands, up in scene["lines"]:
         if a <= t <= b:
             dr.text((size - 46, 4), "line " + ("up" if up else "") + str(hands), fill=(200, 30, 30, 255))
@@ -160,7 +163,7 @@ def main():
         stage["air"] = a.air or (3.0 if name == "W_AIR_CATCH" else 0.0)
         for n, yaw, pitch, light in (("front", 0, 0, (0.4, 0.8, 0.5)), ("45_deg", 45, 0, (0.4, 0.8, 0.5)), ("side", 90, 0, (0.4, 0.8, 0.5)),
                                      ("back", 180, 0, (0.4, 0.8, 0.5)), ("high_132", 132, 26, (-0.6, 0.5, 0.2)), ("low_-32", -32, -17, (-0.6, 0.5, 0.2))):
-            draw(s, t, stage, yaw, pitch, 512, 110.0, label=f"{name} {t:g} {n}", light=light).save(os.path.join(a.out, n + ".png"))
+            draw(s, t, stage, yaw, pitch, 512, 62.0, light=light, bare=True).save(os.path.join(a.out, n + ".png"))
         return
     for name in a.names or everything:
         s = everything[name]

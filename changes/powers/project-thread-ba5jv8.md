@@ -8,4 +8,5 @@
 - They're never named on screen. The rack's Executions page (bare hands) has a **Web** tab that shows each on a husk and switches it on or off.
 - The body really ends up where you put it and lies the way it landed.
 - `core/finisher/scene` (`Scene`, `WebScenes`, `Stage`), `WebFinishers`, `Finishers.Kind#scene`, `ScenePose` and its three mixins; `tools/scene_preview.py` draws any of them as a strip; `WebFinishersTests`, `SceneShots`.
+- Filmed in a test window on a husk and (spared) a vindicator. Not tried: MCA villagers, GeckoLib foes, another player as the foe, and a real fight. Not played.
 - Cost: a body drawn looks at one list, empty unless a scene is playing. Laying a stage casts up to a few hundred rays and boxes, once, on the press.

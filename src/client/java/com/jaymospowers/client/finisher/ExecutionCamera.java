@@ -54,7 +54,7 @@ public final class ExecutionCamera {
 	 * side all the way through: how far out (and how much further for each block they're apart), how high, and how far
 	 * round it swings from first to last (degrees).
 	 */
-	static final double SCENE_OUT = 3.1, SCENE_APART = 0.45, SCENE_UP = 0.35, SCENE_SWING = 50.0;
+	static final double SCENE_OUT = 5.0, SCENE_APART = 0.45, SCENE_UP = 0.35, SCENE_SWING = 50.0;
 	/** Kept this far off a wall (blocks) when checking a shot has room. */
 	static final double ROOM = 0.25;
 	// ================================================================================================================
@@ -142,7 +142,9 @@ public final class ExecutionCamera {
 		float t = finish == null ? -1.0F : finish.at(level.getGameTime(), 0.0F);
 		// (Andy, 2026-12-12: "executions during combat shouldnt get a scene or letterboxing until its the last enemy in the
 		// fight") one with other foes still about plays in the usual view, HUD and all: Finishers#lastInFight
-		boolean on = now != null && finish.film() && t >= 0.0F && t < now.length && level.getEntity(finish.target()) != null;
+		boolean on = now != null && finish.film() && t >= 0.0F && t < now.length
+			// (a scene is watched to its end, though the body has become its corpse by then)
+			&& (now.scene() && running || level.getEntity(finish.target()) != null);
 		// the Films setting and the skip key (Andy's accessibility picks, 2026-12-19): a skipped one stays skipped to its end
 		if (now == null) {
 			skippedOne = false;
@@ -220,12 +222,15 @@ public final class ExecutionCamera {
 
 	/** As a shot starts: the side it's taken from with room (this side, else the other), or none (over the shoulder). */
 	private static void pickSide(Level level, Entity executor, @Nullable Entity target) {
-		if (target == null || shot == null) {
+		if (target == null && (kind == null || !kind.scene()) || shot == null) {
 			shotClear = false;
 			return;
 		}
 		for (float trySide : new float[] {side, -side}) {
-			Vec3[] scene = scene(executor, target, trySide, shotStart, 1.0F);
+			Vec3[] scene = scene(executor, trySide, shotStart, 1.0F);
+			if (scene == null && target == null) {
+				break;
+			}
 			Vec3[] view = scene != null ? scene : place(shot, executor.position(), target.position(), trySide, shotStart, 1.0F);
 			if (clear(level, executor, view[1], view[0])) {
 				side = trySide;
@@ -276,14 +281,14 @@ public final class ExecutionCamera {
 	}
 
 	/** {camera, focus} on two in a scene, or null if they're in none. */
-	private static Vec3 @Nullable [] scene(Entity executor, Entity target, float side, float t, float partialTicks) {
+	private static Vec3 @Nullable [] scene(Entity executor, float side, float t, float partialTicks) {
 		var stage = ScenePose.stage(executor);
 		if (stage == null || kind == null) {
 			return null;
 		}
-		Vec3 a = ScenePose.middle(executor, partialTicks), b = ScenePose.middle(target, partialTicks);
+		Vec3 a = ScenePose.middle(executor, partialTicks), b = ScenePose.foeMiddle(executor, t);
 		a = a == null ? executor.getPosition(partialTicks).add(0.0, 0.9, 0.0) : a;
-		b = b == null ? target.getPosition(partialTicks).add(0.0, 0.5, 0.0) : b;
+		b = b == null ? a : b;
 		Vec3 focus = a.add(b).scale(0.5);
 		Vec3 right = stage.at(0.0, 0.0, 1.0).subtract(stage.at(0.0, 0.0, 0.0));
 		double round = SCENE_SWING * (0.5 - t / kind.length);
@@ -317,7 +322,7 @@ public final class ExecutionCamera {
 			return null;
 		}
 		Entity executor = minecraft.level.getEntity(executorId), target = minecraft.level.getEntity(targetId);
-		if (executor == null || target == null) {
+		if (executor == null || target == null && (kind == null || !kind.scene())) {
 			return null;
 		}
 		Finishers.Finish finish = Finishers.of(executor);
@@ -326,7 +331,10 @@ public final class ExecutionCamera {
 		}
 		float t = finish.at(minecraft.level.getGameTime(), partialTicks);
 		float scale = executor instanceof net.minecraft.world.entity.LivingEntity living ? living.getScale() : 1.0F;
-		Vec3[] scene = scene(executor, target, side, t, partialTicks);
+		Vec3[] scene = scene(executor, side, t, partialTicks);
+		if (scene == null && target == null) {
+			return null;
+		}
 		Vec3[] view = scene != null ? scene : place(shot, executor.getPosition(partialTicks), target.getPosition(partialTicks), side, t, scale);
 		Vec3 dir = view[1].subtract(view[0]);
 		dir = dir.lengthSqr() < 1.0E-6 ? new Vec3(0.0, 0.0, 1.0) : dir.normalize();

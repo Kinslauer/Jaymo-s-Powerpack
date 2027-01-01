@@ -10,7 +10,9 @@ import com.jaymospowers.core.finisher.scene.Stage;
 import com.jaymospowers.power.web.KitchenCompat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.Minecraft;
@@ -67,6 +69,9 @@ public final class ScenePose {
 	public static final RenderStateDataKey<Act> KEY = RenderStateDataKey.create(() -> "jaymospowers:scene");
 
 	private static List<Playing> playing = List.of();
+	/** Foes a scene has just brought down (ids), till this game time: laid out already, so nobody is drawn falling over again. */
+	private static final Map<Integer, Long> LAID = new HashMap<>();
+	private static final int LAID_TICKS = 14;
 
 	private ScenePose() {
 	}
@@ -79,7 +84,12 @@ public final class ScenePose {
 	private static void tick(Minecraft minecraft) {
 		if (minecraft.level == null) {
 			playing = List.of();
+			LAID.clear();
 			return;
+		}
+		long now = minecraft.level.getGameTime();
+		if (!LAID.isEmpty()) {
+			LAID.values().removeIf(until -> until < now);
 		}
 		List<Playing> found = null;
 		for (Player player : minecraft.level.players()) {
@@ -91,6 +101,7 @@ public final class ScenePose {
 					found = new ArrayList<>();
 				}
 				found.add(new Playing(player.getId(), finish.target(), stage, scene));
+				LAID.put(finish.target(), now + LAID_TICKS);
 			}
 		}
 		playing = found == null ? List.of() : found;
@@ -137,9 +148,13 @@ public final class ScenePose {
 		if (entity.getId() == p.executor()) {
 			return in * PoseBlend.smooth(Mth.clamp((p.scene().length - t) / (OUT * pace), 0.0F, 1.0F));
 		}
-		if (entity instanceof LivingEntity living && (!living.isAlive() || KitchenCompat.limpMob(living))) {
-			// (dead, or gone limp: the body is its own again, lying where the scene put it)
+		if (KitchenCompat.limpMob(entity)) {
+			// (gone limp: the body is its own again, lying where the scene put it)
 			return 0.0F;
+		}
+		if (!entity.isAlive()) {
+			// (dead, and its corpse not here yet: it lies as it landed till then, not stood up to topple over)
+			return in;
 		}
 		return in * (1.0F - PoseBlend.smooth(Mth.clamp((t - p.scene().kill - HELD * pace) / (LET_GO * pace), 0.0F, 1.0F)));
 	}
@@ -152,6 +167,17 @@ public final class ScenePose {
 	/** Whether {@code entity} is in a scene just now (either side of it). */
 	public static boolean in(Entity entity) {
 		return !playing.isEmpty() && of(entity.getId()) != null;
+	}
+
+	/** Whether a scene is bringing {@code entity} down, or just has: lying the moment it's downed, not falling to it. */
+	public static boolean laid(Entity entity) {
+		return !LAID.isEmpty() && LAID.containsKey(entity.getId());
+	}
+
+	/** The middle of whoever {@code executor}'s scene is done to, as the scene has them ({@code t} its own ticks), or null. */
+	static @Nullable Vec3 foeMiddle(Entity executor, float t) {
+		Playing p = playing.isEmpty() ? null : of(executor.getId());
+		return p == null ? null : p.stage().spot(p.scene().foe.sample(t, new float[Scene.CHANNELS])).add(0.0, Scene.MIDDLE, 0.0);
 	}
 
 	/** Where {@code entity}'s feet would be as the scene has it, or null if it's in none. */

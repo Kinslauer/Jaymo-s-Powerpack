@@ -40,6 +40,7 @@ public final class ExecutionsScreen extends Screen {
 	private static final int REST = 14;
 	/** A two-body move's figures: small enough for a leap and a throw to stay in the frame. */
 	private static final float SCENE_SCALE = 24.0F;
+	private static final int HUSK_ID = -61_284;
 	private static final float FIGURE_SCALE = 44.0F, FIGURE_YAW = 40.0F;
 	private static int tab = 1;
 
@@ -121,14 +122,23 @@ public final class ExecutionsScreen extends Screen {
 
 	@Override
 	protected void init() {
-		int x = left(), y = top(), w = panelWidth(), ways = ExecutionPicks.WHATS.size(), each = (w - 14 - (ways - 1) * 3) / ways;
+		int x = left(), y = top(), w = panelWidth(), ways = ExecutionPicks.WHATS.size();
+		// (each tab as wide as its word, and the room left over shared out)
+		int words = 0;
 		for (int i = 0; i < ways; i++) {
-			int at = i;
+			words += this.font.width(text(way(i)));
+		}
+		float spare = (w - 14 - (ways - 1) * 3 - words) / (float) ways, tabX = x + 7;
+		for (int i = 0; i < ways; i++) {
+			int at = i, from = Math.round(tabX);
+			tabX += this.font.width(text(way(i))) + spare;
+			int each = Math.round(tabX) - from;
+			tabX += 3;
 			addRenderableWidget(FlatButton.builder(text(way(i)), b -> {
 				tab = at;
 				this.scroll = 0;
 				rebuildWidgets();
-			}).tooltip(Tooltip.create(text(way(i) + ".tip"))).bounds(x + 7 + i * (each + 3), y + 38, each, 16).build()).active = tab != i;
+			}).tooltip(Tooltip.create(text(way(i) + ".tip"))).bounds(from, y + 38, each, 16).build()).active = tab != i;
 		}
 		List<WithinExecutions.Row> rows = rows();
 		this.scroll = Math.clamp(this.scroll, 0, Math.max(0, rows.size() - ROWS));
@@ -263,6 +273,8 @@ public final class ExecutionsScreen extends Screen {
 		if (this.husk == null) {
 			return;
 		}
+		// (never in the world, so it has no id till it's given one, and the renderers ask for it)
+		this.husk.setId(HUSK_ID);
 		float at = Math.min(t, kind.length - 0.01F);
 		sceneFigure(graphics, this.husk, kind, at, true, x, y, h);
 		sceneFigure(graphics, player, kind, at, false, x, y, h);

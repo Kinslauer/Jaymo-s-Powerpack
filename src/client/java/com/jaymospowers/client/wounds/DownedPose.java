@@ -175,7 +175,7 @@ public final class DownedPose {
 		// as does one set there by another
 		Long propped = entity.getAttached(com.jaymospowers.core.wounds.DownedLie.PROPPED);
 		WallSit.Sit wall = person && (!crawls || propped != null) ? WallSit.of(entity) : null;
-		float fall = fall(down);
+		float fall = com.jaymospowers.client.finisher.ScenePose.laid(entity) ? 1.0F : fall(down);
 		if (wall != null) {
 			// set against the wall by whoever carried it: stood there, it slides down it
 			fall = Math.min(fall, WallSit.setDown(propped, entity.level().getGameTime() + partialTicks));

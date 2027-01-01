@@ -1,5 +1,6 @@
 package com.jaymospowers.test;
 
+import com.jaymospowers.client.finisher.ExecutionCamera;
 import com.jaymospowers.core.Mastery;
 import com.jaymospowers.core.Powers;
 import com.jaymospowers.core.finisher.ExecutionPicks;
@@ -27,8 +28,8 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * Test-only photo shoot of the two-body finishers, side on: each named in SCENE_SHOTS (commas between, or "all") done to a
- * husk with its guard broken (or whatever SCENE_FOE names), a picture every SCENE_STEP ticks. SCENE_VIEW "film" leaves the
- * execution camera to it. Runs only with SCENE_SHOTS set. Screenshots land in build/clientgametest/screenshots.
+ * husk with its guard broken (or whatever SCENE_FOE names), those in SCENE_SPARE to a vindicator and spared, a picture every
+ * SCENE_STEP ticks, then the Executions page's Web tab. SCENE_VIEW "film" leaves the execution camera to it. Runs only with SCENE_SHOTS set. Screenshots land in build/clientgametest/screenshots.
  */
 @SuppressWarnings("UnstableApiUsage")
 public class SceneShots implements FabricClientGameTest {
@@ -40,7 +41,8 @@ public class SceneShots implements FabricClientGameTest {
 		}
 		final int step = Integer.parseInt(System.getenv().getOrDefault("SCENE_STEP", "3"));
 		final String foe = System.getenv().getOrDefault("SCENE_FOE", "minecraft:husk");
-		final boolean film = "film".equals(System.getenv("SCENE_VIEW")), spare = System.getenv("SCENE_SPARE") != null;
+		final boolean film = "film".equals(System.getenv("SCENE_VIEW"));
+		final List<String> spared = List.of(System.getenv().getOrDefault("SCENE_SPARE", "").split(","));
 		context.getInput().resizeWindow(480, 360);
 		try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
 			singleplayer.getConnection().waitForChunksRender();
@@ -54,15 +56,20 @@ public class SceneShots implements FabricClientGameTest {
 				ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
 				Powers.set(player, WebPower.INSTANCE);
 				Mastery.unlockAll(player);
+				player.setAttached(Mastery.RANK_POINTS, 1_000_000);
 			});
 			context.runOnClient(client -> {
 				if (!client.gui.hud.isHidden()) {
 					client.gui.hud.toggle();
 				}
 				client.options.fov().set(60);
+				if (ExecutionCamera.enabled() != film) {
+					ExecutionCamera.toggle();
+				}
 			});
 			for (Finishers.Kind kind : WebFinishers.all()) {
-				if (!"all".equals(wanted) && !List.of(wanted.split(",")).contains(kind.name())) {
+				final boolean spare = spared.contains(kind.name());
+				if (!spare && !"all".equals(wanted) && !List.of(wanted.split(",")).contains(kind.name())) {
 					continue;
 				}
 				server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().level().getEntitiesOfClass(Entity.class,
@@ -76,7 +83,7 @@ public class SceneShots implements FabricClientGameTest {
 				if (air) {
 					server.runCommand("execute at @a run tp @a ~ ~2.2 ~");
 				}
-				server.runCommand("execute at @a run summon " + foe + " ~ ~ ~1.6 {NoAI:1b,Silent:1b,IsBaby:0b,PersistenceRequired:1b,Rotation:[180f,0f]}");
+				server.runCommand("execute at @a run summon " + (spare ? "minecraft:vindicator" : foe) + " ~ ~ ~1.6 {NoAI:1b,Silent:1b,IsBaby:0b,PersistenceRequired:1b,Rotation:[180f,0f]}");
 				context.waitTicks(air ? 1 : 12);
 				SwingShots.clear(context);
 				server.runOnServer(s -> {
@@ -94,10 +101,11 @@ public class SceneShots implements FabricClientGameTest {
 					client.options.setCameraType(CameraType.THIRD_PERSON_BACK);
 					FixedCamera.active = false;
 					if (!film) {
-						FixedCamera.set(-5.2, client.player.getY() - (air ? 2.0 : 0.0) + 2.0, 1.7, -90.0F, 9.0F);
+						FixedCamera.set(-4.6, client.player.getY() - (air ? 2.0 : 0.0) + 1.9, 1.9, -90.0F, 9.0F);
 					}
 				});
-				for (int tick = 0; tick < 62; tick += step) {
+				for (int tick = 0; tick < 58; tick += step) {
+					SwingShots.clear(context);
 					context.takeScreenshot(kind.name().toLowerCase(Locale.ROOT) + "-" + String.format(Locale.ROOT, "%02d", tick));
 					context.waitTicks(step);
 				}
@@ -107,7 +115,33 @@ public class SceneShots implements FabricClientGameTest {
 				});
 			}
 			FixedCamera.active = false;
+			page(context, server, step);
 			System.out.println("[scene-shots] done");
+		}
+	}
+
+	/** The Executions page's Web tab, through the first move it shows. */
+	private static void page(final ClientGameTestContext context, final TestServerContext server, final int step) {
+		server.runOnServer(s -> {
+			ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+			WithinExecutions.set(player, ItemStack.EMPTY, new WithinExecutions.Ask(Style.FIST.ordinal(),
+				ExecutionPicks.WHATS.indexOf(ExecutionPicks.WEB), ExecutionPicks.USUAL, List.of()));
+			net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, WithinExecutions.page(player, Style.FIST, ItemStack.EMPTY));
+		});
+		context.runOnClient(client -> {
+			try {
+				final var tab = Class.forName("com.jaymospowers.client.fight.ExecutionsScreen").getDeclaredField("tab");
+				tab.setAccessible(true);
+				tab.setInt(null, ExecutionPicks.WHATS.indexOf(ExecutionPicks.WEB));
+			} catch (ReflectiveOperationException e) {
+				throw new IllegalStateException(e);
+			}
+		});
+		context.waitTicks(3);
+		context.getInput().resizeWindow(854, 480);
+		for (int tick = 0; tick < 40; tick += step) {
+			context.waitTicks(step);
+			context.takeScreenshot("page-" + String.format(Locale.ROOT, "%02d", tick));
 		}
 	}
 }
