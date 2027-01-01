@@ -155,6 +155,54 @@ public final class DarktideFx {
 		boolean shadeBurning = DarktideShade.shade(self) && DarktideShade.sunlit(self) && !self.isCreative() && !self.isSpectator();
 		shadeSun = Mth.clamp(shadeSun + (shadeBurning ? 0.035F : -0.08F), 0.0F, 1.0F);
 		tide(minecraft, level, self, random);
+		draws(level, self, random);
+	}
+
+	/** The blade being drawn: water lifts off the ground round the feet and winds up the body to the hand, and drips off it after. */
+	private static void draws(ClientLevel level, LocalPlayer self, RandomSource random) {
+		for (Player player : level.players()) {
+			DarktideState.Move move = DarktideMove.current(player);
+			if (move == null || move.kind() != DarktideMove.DRAW || player.distanceToSqr(self) > LOOKS_RANGE * LOOKS_RANGE) {
+				continue;
+			}
+			float p = (level.getGameTime() - move.start()) / (float) move.duration();
+			double side = player.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT ? 1.0 : -1.0;
+			Vec3 ahead = Vec3.directionFromRotation(0.0F, player.yBodyRot);
+			Vec3 right = Vec3.directionFromRotation(0.0F, player.yBodyRot + 90.0F);
+			double tall = player.getBbHeight();
+			Vec3 feet = player.position();
+			Vec3 hand = feet.add(0.0, tall * 0.55, 0.0).add(ahead.scale(0.5)).add(right.scale(0.3 * side));
+			// two runs of it, one behind the other, each a turn round the body before it reaches the hand
+			for (int run = 0; run < 2; run++) {
+				float at = Mth.clamp(p / DarktidePose.BLADE_TO * 1.25F - run * 0.25F, 0.0F, 1.0F);
+				if (at <= 0.0F || at >= 1.0F) {
+					continue;
+				}
+				Vec3 here = climb(feet, hand, ahead, right, side, at, run), next = climb(feet, hand, ahead, right, side, Math.min(1.0F, at + 0.14F), run);
+				MagicFxClient.stroke(here, next, 0.13F - 0.03F * run, run == 0 ? DarktideLooks.DEEP : DarktideLooks.DROP, 7);
+				for (int i = 0; i < 4; i++) {
+					Vec3 drop = here.lerp(next, random.nextDouble()).add(random.nextGaussian() * 0.05, random.nextGaussian() * 0.05, random.nextGaussian() * 0.05);
+					level.addParticle(MagicFx.mote(random.nextInt(3) == 0 ? DarktideLooks.PALE : DarktideLooks.DROP, 0.55F), drop.x, drop.y, drop.z,
+						(next.x - here.x) * 0.25, 0.03 + (next.y - here.y) * 0.25, (next.z - here.z) * 0.25);
+				}
+			}
+			if (p > DarktidePose.BLADE_FROM) {
+				// the blade fills from the fist, and what it can't hold runs off it
+				for (int i = 0; i < 2; i++) {
+					level.addParticle(new MagicFx.Wisp(DarktideLooks.DROP, 0.6F, MagicFx.KIND_DROP), hand.x + random.nextGaussian() * 0.06, hand.y + random.nextDouble() * 0.9 * p,
+						hand.z + random.nextGaussian() * 0.06, random.nextGaussian() * 0.02, 0.02, random.nextGaussian() * 0.02);
+				}
+			}
+		}
+	}
+
+	/** A place on the water's way up: from the ground beside the feet, once round the body, into the hand. */
+	private static Vec3 climb(Vec3 feet, Vec3 hand, Vec3 ahead, Vec3 right, double side, float at, int run) {
+		double turn = (at * 1.1 + run * 0.5) * Mth.TWO_PI * side;
+		double wide = 0.55 - 0.15 * at;
+		Vec3 round = feet.add(0.0, (hand.y - feet.y) * at + 0.05, 0.0).add(ahead.scale(Math.cos(turn) * wide)).add(right.scale(Math.sin(turn) * wide));
+		float in = Mth.clamp((at - 0.6F) / 0.4F, 0.0F, 1.0F);
+		return round.lerp(hand, in * in);
 	}
 
 	private static double fieldRadius(DarktideState.Move move, double now) {

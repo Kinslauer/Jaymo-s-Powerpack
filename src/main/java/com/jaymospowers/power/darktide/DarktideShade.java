@@ -25,6 +25,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * The shade: a Darktide user who dies at night comes back as their own shadow instead (once a night). The shade can't
@@ -45,6 +49,12 @@ public final class DarktideShade {
 	public static final int SUN_GRACE_TICKS = 200;
 	/** Minimum stored shadows required to absorb and revive to flesh (all held shadows are consumed). */
 	static final int REVIVE_SHADOWS = 3;
+	/** A shade's shadows are drawn from bodies lying this near, and where there are too few, from the dark this far round it (blocks). */
+	static final double BODIES_NEAR = 16.0, DARK_NEAR = 6.0;
+	/** The most places the strands come from at once, and how often each sends more (ticks). */
+	static final int MOST_STRANDS = 9, STRANDS_EVERY = 5;
+	/** How wide the pool a shade rises from lies (blocks). */
+	static final float RISE_POOL = 1.8F;
 	/** Shadow ash left where a shade burned away. */
 	static final int ASH_DROPPED = 3;
 	/** The black dust a shade sheds as it moves: colour and size, and how many specks every {@link #DUST_EVERY} ticks. */
@@ -95,6 +105,15 @@ public final class DarktideShade {
 		}
 	}
 
+	/** Nothing reaches a shade while it's still coming up out of its pool. */
+	static boolean allowDamage(LivingEntity entity, DamageSource source, float amount) {
+		if (!(entity instanceof ServerPlayer) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+			return true;
+		}
+		DarktideState.Move move = DarktideMove.current(entity);
+		return move == null || move.kind() != DarktideMove.RISE;
+	}
+
 	static void rise(ServerPlayer player) {
 		player.setHealth(REBIRTH_HEALTH);
 		player.removeAllEffects();
@@ -106,8 +125,15 @@ public final class DarktideShade {
 		live.dawnWarned = false;
 		live.sunTicks = 0;
 		ServerLevel level = player.level();
-		level.sendParticles(MagicFx.miasma(DarktideLooks.INK, 1.6F), player.getX(), player.getY() + 1.0, player.getZ(), 30, 0.4, 0.8, 0.4, 0.05);
-		level.sendParticles(DUST, player.getX(), player.getY() + 1.0, player.getZ(), 80, 0.5, 0.9, 0.5, 0.0);
+		// the body goes into the ink it fell in, and the shadow comes up out of it (drawn by DarktidePose)
+		DarktideGuard.drop(player);
+		player.setDeltaMovement(0.0, Math.min(0.0, player.getDeltaMovement().y), 0.0);
+		player.syncVelocity = true;
+		DarktideMove.play(player, DarktideMove.RISE, DarktideMove.RISE_TICKS, 0);
+		com.jaymospowers.combat.MoveView.show(player, DarktideMove.RISE_TICKS);
+		MagicFx.pool(level, ground(player), RISE_POOL, DarktideLooks.INK, DarktideMove.RISE_TICKS + 24, 8);
+		level.sendParticles(MagicFx.miasma(DarktideLooks.INK, 1.6F), player.getX(), player.getY() + 0.3, player.getZ(), 30, 0.5, 0.25, 0.5, 0.03);
+		level.sendParticles(DUST, player.getX(), player.getY() + 0.3, player.getZ(), 60, 0.6, 0.3, 0.6, 0.0);
 		level.sendParticles(ParticleTypes.SCULK_SOUL, player.getX(), player.getY() + 1.0, player.getZ(), 12, 0.3, 0.6, 0.3, 0.02);
 		whisper(player, "shade_rises", SoundEvents.WARDEN_EMERGE, ChatFormatting.DARK_AQUA);
 		com.jaymospowers.core.Shakes.send(player, 1.5F);
@@ -135,12 +161,15 @@ public final class DarktideShade {
 	}
 
 	/**
-	 * Absorbs all held shadows (minimum {@link #REVIVE_SHADOWS}; consumes every stored shadow even if more than 3)
-	 * to return a Shade immediately to tangible flesh.
+	 * Takes in all held shadows (minimum {@link #REVIVE_SHADOWS}; consumes every stored shadow even if more than 3): they come in strands
+	 * of ink, from the bodies lying near first ({@link #tickAbsorb}), and with the last of them the Shade is flesh again.
 	 */
 	static boolean absorbToRevive(ServerPlayer player) {
 		if (!shade(player)) {
 			return false;
+		}
+		if (DarktideMove.held(player)) {
+			return true;
 		}
 		DarktideState.Save save = DarktideState.save(player);
 		int count = save.shadows().size();
@@ -149,6 +178,64 @@ public final class DarktideShade {
 				.withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
 			return true;
 		}
+		DarktideLive live = DarktidePower.live(player);
+		DarktideGuard.drop(player);
+		live.absorbFrom = sources(player, Math.min(count, MOST_STRANDS));
+		live.absorbAt = player.level().getGameTime() + DarktideMove.ABSORB_TICKS;
+		DarktideMove.play(player, DarktideMove.ABSORB, DarktideMove.ABSORB_TICKS, 0);
+		com.jaymospowers.combat.MoveView.show(player, DarktideMove.ABSORB_TICKS);
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 1.0F, 0.5F);
+		return true;
+	}
+
+	/** Where {@code count} shadows come from: bodies lying near, then the dark on the ground all round. */
+	private static java.util.List<Vec3> sources(ServerPlayer player, int count) {
+		ServerLevel level = player.level();
+		java.util.List<Vec3> from = new java.util.ArrayList<>();
+		for (net.minecraft.world.entity.Entity body : level.getEntities(player, player.getBoundingBox().inflate(BODIES_NEAR))) {
+			if (from.size() < count && com.jaymospowers.power.web.KitchenCompat.freeCorpseOf(body) != null) {
+				from.add(body.getBoundingBox().getCenter());
+			}
+		}
+		double turn = level.getRandom().nextDouble() * Math.PI * 2.0;
+		for (int i = 0; from.size() < count; i++) {
+			double a = turn + Math.PI * 2.0 * i / count;
+			double far = DARK_NEAR * (0.75 + 0.5 * level.getRandom().nextDouble());
+			Vec3 at = player.position().add(Math.cos(a) * far, 1.0, Math.sin(a) * far);
+			BlockHitResult hit = level.clip(new ClipContext(at, at.add(0.0, -4.0, 0.0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+			from.add(hit.getLocation().add(0.0, 0.1, 0.0));
+		}
+		return from;
+	}
+
+	/** The ground under {@code player}'s feet (a little way down at most), for what lies on it. */
+	private static Vec3 ground(ServerPlayer player) {
+		Vec3 feet = player.position().add(0.0, 0.2, 0.0);
+		BlockHitResult hit = player.level().clip(new ClipContext(feet, feet.add(0.0, -3.0, 0.0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+		return hit.getType() == HitResult.Type.MISS ? player.position() : hit.getLocation();
+	}
+
+	/** The shadows coming in: strands from each of them into the chest, until the last is in and the shade is flesh. */
+	private static void tickAbsorb(ServerPlayer player, DarktideLive live) {
+		long left = live.absorbAt - player.level().getGameTime();
+		if (left <= 0L) {
+			live.absorbAt = -1L;
+			live.absorbFrom = java.util.List.of();
+			revive(player);
+			return;
+		}
+		if (left > 8L && left % STRANDS_EVERY == 0L) {
+			Vec3 chest = player.position().add(0.0, player.getBbHeight() * 0.68, 0.0);
+			for (Vec3 from : live.absorbFrom) {
+				DarktideLooks.strands(player.level(), from, chest, 2);
+			}
+		}
+	}
+
+	/** Every held shadow taken in: flesh again. */
+	private static void revive(ServerPlayer player) {
+		DarktideState.Save save = DarktideState.save(player);
+		int count = save.shadows().size();
 		player.setAttached(DarktideState.SAVE, save.withShadows(java.util.List.of()).withShadeUntil(0L));
 		setDrawnDark(player, false);
 		DarktideLive live = DarktidePower.live(player);
@@ -163,7 +250,6 @@ public final class DarktideShade {
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.85F, 0.85F);
 		player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.shade_revived", count)
 			.withStyle(ChatFormatting.AQUA, ChatFormatting.ITALIC));
-		return true;
 	}
 
 	static void tick(ServerPlayer player, DarktideLive live) {
@@ -177,6 +263,12 @@ public final class DarktideShade {
 			setDrawnDark(player, until > 0L);
 		}
 		if (until <= 0L) {
+			live.absorbAt = -1L;
+			return;
+		}
+		if (live.absorbAt >= 0L && player.isAlive()) {
+			// (neither the sun nor nightfall comes between: it's a couple of seconds)
+			tickAbsorb(player, live);
 			return;
 		}
 		long clock = player.level().getOverworldClockTime();

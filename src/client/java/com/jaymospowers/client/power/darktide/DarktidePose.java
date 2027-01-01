@@ -59,6 +59,11 @@ public final class DarktidePose {
 	/** entity id → {how far down when last drawn, game time it was last crippled}. */
 	private static final Map<Integer, float[]> CRAWLS = new HashMap<>();
 
+	/** A shade starts this far further down than its own height, so its hair doesn't show (blocks). */
+	static final float RISE_UNDER = 0.35F;
+	/** When in {@link DarktideMove#DRAW} (0-1) the blade grows out of the fist. */
+	static final float BLADE_FROM = 0.45F, BLADE_TO = 0.9F;
+
 	private DarktidePose() {
 	}
 
@@ -106,8 +111,37 @@ public final class DarktidePose {
 		poseStack.translate(0.0F, -height * 0.5F * d, CRAWL_LIFT * d);
 	}
 
+	/** A shade rising: how far out of its pool it is (0 under the ground, 1 standing on it), at {@code p} of the move. */
+	private static float risenTo(float p) {
+		return smooth(seg(p, 0.16F, 0.74F));
+	}
+
+	/** A shade comes up out of its pool: the body drawn sunk into the ground, which hides what isn't out yet. */
+	public static void rotateRise(LivingEntityRenderState state, PoseStack poseStack) {
+		Pose pose = state.getData(KEY);
+		if (pose != null && pose.kind == DarktideMove.RISE && state.deathTime <= 0.0F) {
+			float height = state.boundingBoxHeight / Math.max(0.01F, state.scale);
+			poseStack.translate(0.0F, -(height + RISE_UNDER) * (1.0F - risenTo(pose.p)), 0.0F);
+		}
+	}
+
+	/** How much of the blade of dark water has formed (0-1): all of it, but while it's being drawn. */
+	static float bladeFormed(@Nullable Pose pose) {
+		return pose == null || pose.kind != DarktideMove.DRAW ? 1.0F : smooth(seg(pose.p, BLADE_FROM, BLADE_TO));
+	}
+
+	/** Scales the blade of dark water in the hand's frame while it forms, up from the fist. */
+	public static void growBlade(@Nullable Pose pose, PoseStack poseStack) {
+		float formed = bladeFormed(pose);
+		if (formed < 1.0F) {
+			float wide = 0.35F + 0.65F * formed;
+			poseStack.scale(wide, Math.max(0.02F, formed), wide);
+		}
+	}
+
 	public static void extract(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
 		extractCrawl(entity, state, partialTicks);
+		DarktideEyes.extract(entity, state, partialTicks);
 		// risen shadows and a user walking as their own shade are drawn the same dark
 		state.setData(RISEN, entity.getAttached(DarktideState.RISEN) != null || entity.getAttached(DarktideState.SHADE) != null ? Boolean.TRUE : null);
 		state.setData(HOLLOW, entity.getAttached(DarktideState.HOLLOW) != null ? Boolean.TRUE : null);
@@ -146,6 +180,14 @@ public final class DarktidePose {
 		}
 		STANCES.remove(entity.getId());
 		state.setData(KEY, guarding ? new Pose(0, 0.0F, 0.0F, 0, kit, true, 1.0F, 0) : null);
+	}
+
+	/** The move playing on {@code player} this frame, for what isn't drawn from a render state (your own hands), or null. */
+	public static @Nullable Pose now(Player player) {
+		DarktideState.Move move = player.getAttached(DarktideState.MOVE);
+		float ticks = move == null ? -1.0F
+			: player.level().getGameTime() + net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false) - move.start();
+		return ticks < 0.0F || ticks >= move.duration() ? null : new Pose(move.kind(), ticks / move.duration(), ticks, move.variant(), 0, false, 1.0F, 0);
 	}
 
 	public static void applyModel(Model<?> model, Object state) {
@@ -340,6 +382,36 @@ public final class DarktidePose {
 				}
 				h.body.xRot = held ? 0.0F : 0.1F * out;
 			}
+			case DarktideMove.DRAW -> {
+				// the hand held low while the water climbs to it, then raised as the blade runs up out of it
+				float in = smooth(seg(p, 0.0F, 0.2F)) * (1.0F - smooth(seg(p, 0.85F, 1.0F)));
+				float up = smooth(seg(p, BLADE_FROM, BLADE_TO));
+				set(h.rightArm, Mth.lerp(up, -0.55F, -1.25F), Mth.lerp(up, -0.35F, -0.2F), 0.0F, in);
+				set(h.leftArm, -0.55F, 0.35F, 0.0F, in * 0.7F);
+				h.head.xRot = Mth.lerp(in * (1.0F - up), h.head.xRot, 0.35F);
+			}
+			case DarktideMove.RISE -> {
+				// hauled up by the back: bent double with the head and arms hanging, then the spine straightens and the head comes up last
+				float bent = 1.0F - smooth(seg(p, 0.35F, 0.82F));
+				float head = 1.0F - smooth(seg(p, 0.66F, 0.92F));
+				float sway = Mth.sin(p * 9.0F) * 0.12F * head;
+				bow(h, 0.75F * bent);
+				set(h.rightArm, -0.65F * bent + 0.05F, 0.0F, 0.12F + sway, head);
+				set(h.leftArm, -0.65F * bent + 0.05F, 0.0F, -0.12F + sway, head);
+				h.head.xRot = Mth.lerp(head, h.head.xRot, 0.85F);
+				h.head.zRot = sway;
+				set(h.rightLeg, 0.0F, 0.0F, 0.03F, head);
+				set(h.leftLeg, 0.0F, 0.0F, -0.03F, head);
+			}
+			case DarktideMove.ABSORB -> {
+				// both arms held out and down to where they lie, shaking as they come in, then the chest opens
+				float in = smooth(seg(p, 0.0F, 0.2F)) * (1.0F - smooth(seg(p, 0.9F, 1.0F)));
+				float shake = 0.03F * Mth.sin(pose.ticks * 2.1F);
+				float open = smooth(seg(p, 0.72F, 0.9F));
+				set(h.rightArm, Mth.lerp(open, -0.55F, 0.2F), 0.0F, Mth.lerp(open, 0.75F, 1.1F) + shake, in);
+				set(h.leftArm, Mth.lerp(open, -0.55F, 0.2F), 0.0F, Mth.lerp(open, -0.75F, -1.1F) - shake, in);
+				h.head.xRot = Mth.lerp(in, h.head.xRot, Mth.lerp(open, 0.15F, -0.45F));
+			}
 			case DarktideMove.REEL -> {
 				// thrown back by the blow: leaning away, arms flung out
 				float r = 1.0F - smooth(seg(p, 0.25F, 1.0F));
@@ -359,6 +431,20 @@ public final class DarktidePose {
 			}
 			default -> {
 			}
+		}
+	}
+
+	/** Bends the body {@code angle} forward at the hips (the model's own turn is at the neck, which leaves the legs behind). */
+	private static void bow(HumanoidModel<?> h, float angle) {
+		h.body.xRot = angle;
+		if (com.jaymospowers.client.PosedCopy.of(h)) {
+			// (MCA's copy of the body already has it moved)
+			return;
+		}
+		float ahead = Mth.sin(angle) * 12.0F, down = (1.0F - Mth.cos(angle)) * 12.0F;
+		for (ModelPart part : new ModelPart[] {h.body, h.head, h.rightArm, h.leftArm}) {
+			part.z -= ahead;
+			part.y += down;
 		}
 	}
 

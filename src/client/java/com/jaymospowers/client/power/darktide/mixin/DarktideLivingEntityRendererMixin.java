@@ -38,6 +38,7 @@ abstract class DarktideLivingEntityRendererMixin {
 	@Inject(method = "setupRotations", at = @At("TAIL"))
 	private void jaymospowers$darktideCrawl(LivingEntityRenderState state, PoseStack poseStack, float bodyRot, float entityScale, CallbackInfo ci) {
 		DarktidePose.rotateCrawl(state, poseStack);
+		DarktidePose.rotateRise(state, poseStack);
 	}
 
 	@Inject(method = "getModelTint", at = @At("RETURN"), cancellable = true)
