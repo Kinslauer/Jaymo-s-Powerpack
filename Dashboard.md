@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2027-01-01 00:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2027-01-01 00:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -33,6 +33,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4622 Mohknee's foot soldiers carry matchlocks (Kingdoms, 2027-01-01)
 - [ ] #4621 takedowns the spot makes, weapons torn out of hands, and things pulled down on people (Powers, 2027-01-01)
 - [ ] #4620 the Pallbearer: a giant a hundred blocks tall walks with the Reef King on the last nights (Powers, Kingdoms, 2027-01-01)
+- [ ] #4618 symbiote bodies: white, red and black, and a red body that writhes (Powers, 2027-01-01)
 - [ ] #4617 four dragons' poses the right way round (Kingdoms, 2027-01-01)
 - [ ] #4616 the Bellwardens: people who hunt symbiotes once the sky has broken (Powers, Kingdoms, 2027-01-01)
 - [ ] #4614 web slingers have fourteen finishers of their own (Powers, Kitchen, 2027-01-01)
@@ -84,8 +85,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4551 UI overhaul step 4c: other mods in the kit (Powers, 2026-12-31)
 - [ ] #4550 UI overhaul step 4a: menus in the kit, and one Menu look setting (Powers, Kingdoms, Kitchen, 2026-12-31)
 - [ ] #4549 UI overhaul step 3b: the downed screen and a ready chime (Powers, Kingdoms, 2026-12-31)
-- [ ] #4548 UI overhaul step 3a: HUD-less play and the Glance key (Powers, Kingdoms, Kitchen, 2026-12-31)
-- …and 1619 older ones.
+- …and 1620 older ones.
 
 ## Health
 
