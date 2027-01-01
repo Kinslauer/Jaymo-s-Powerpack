@@ -1,0 +1,25 @@
+package nightcrew;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+
+/** /crewpeek <class> <static field>: what the running server holds there, so a tester can say why something waits. */
+public class Peek implements ModInitializer {
+	@Override public void onInitialize() {
+		CommandRegistrationCallback.EVENT.register((d, a, e) -> d.register(Commands.literal("crewpeek").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+			.then(Commands.argument("what", StringArgumentType.greedyString()).executes(c -> {
+				String[] w = StringArgumentType.getString(c, "what").split(" ");
+				String v = read(w[0], w[1]); c.getSource().sendSuccess(() -> Component.literal(v), false); return 1; }))));
+	}
+	/** A static field, and through "." the fields of what it holds: capital.waiting */
+	static String read(String cls, String field) {
+		try {
+			Class<?> c = Class.forName(cls); Object o = null;
+			for (String f : field.split("\\.")) { java.lang.reflect.Field x = null; for (Class<?> k = c; k != null && x == null; k = k.getSuperclass()) try { x = k.getDeclaredField(f); } catch (NoSuchFieldException n) { }
+				if (x == null) return "no field " + f + " in " + c.getName(); x.setAccessible(true); o = x.get(o); if (o == null) return "null"; c = o.getClass(); }
+			String s = String.valueOf(o); return s.length() > 3000 ? s.substring(0, 3000) + "..." : s;
+		} catch (Throwable t) { return t.toString(); }
+	}
+}

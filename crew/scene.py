@@ -1,0 +1,240 @@
+"""What a scene is made of. A scene plays one thing a player would do, films it, and says what it saw:
+
+    from scene import *
+
+    @scene("fallen-icon-weapons", prs=[], needs="Fallen Icon: one weapon in hand in each form")
+    def icon(c):
+        c.stage()                                  # a lit stone floor of its own, empty, daylight
+        c.op("summon jaymoskingdoms:fallen_icon ~ ~ ~6")
+        c.film("first form", 6)                    # a clip, watched by a person or an AI afterwards
+        c.check("he is there", c.near("fallen_icon"))
+
+check() is for what a computer can tell (something is there, a number moved, a screen opened). How it looks is judged from
+the film. Commands run as the server, "~" meaning where the player stands.
+"""
+import json
+import os
+import re
+import sys
+import time
+import traceback
+
+import crew
+
+SCENES = {}
+
+
+def scene(name, prs=(), needs=""):
+    def keep(f):
+        SCENES[name] = dict(name=name, prs=[int(p) for p in prs], needs=needs, run=f, file=os.path.basename(f.__code__.co_filename))
+        return f
+    return keep
+
+
+class Cast:
+    """The AI player in one scene."""
+    spot = 0
+
+    def __init__(self, name):
+        self.scene, self.me, self.checks, self.clips, self.notes = name, os.environ.get("CREW_NAME", "Crew1"), [], [], []
+
+    # ---- world
+    def op(self, command):
+        """A command as the server, standing where the player stands. Gives back what it answered."""
+        out = crew.op(f"execute as {self.me} at @s run {command}")
+        if re.search(r"Unknown or incomplete|Incorrect argument|Expected|<--\[HERE\]", out):
+            self.note(f"command refused: {command} -> {out.strip()[:200]}")
+        return out.strip()
+
+    def stage(self, size=24, at=None, time_of_day="noon"):
+        """A flat stone floor high over the land with nothing else near, the player standing in the middle looking along +z."""
+        Cast.spot += 1
+        x, y, z = at or (20000 + 400 * Cast.spot, 220, 20000)
+        self.centre = (x, y, z)
+        crew.op(f"execute in minecraft:overworld run forceload add {x - size} {z - size} {x + size} {z + size}")
+        crew.op(f"gamemode creative {self.me}")
+        crew.op(f"execute in minecraft:overworld run tp {self.me} {x} {y + 1} {z} 0 0")
+        self.until(lambda: "pos" in self.state() and abs(self.state()["pos"][0] - x) < 3, 20)
+        for _ in range(30):
+            if "Could not" not in crew.op(f"execute in minecraft:overworld run fill {x - size} {y} {z - size} {x + size} {y} {z + size} minecraft:smooth_stone") and "not loaded" not in crew.op(
+                    f"execute in minecraft:overworld run fill {x - size} {y} {z - size} {x + size} {y} {z + size} minecraft:smooth_stone"):
+                break
+            time.sleep(1)
+        crew.op(f"time set {time_of_day}")
+        crew.op("weather clear 999999")
+        crew.op(f"execute in minecraft:overworld run tp {self.me} {x} {y + 1} {z} 0 0")
+        self.close()
+        time.sleep(3)
+
+    def state(self, **q):
+        return crew.state(**q)
+
+    def near(self, kind, r=48):
+        """The things of this kind near the player: [{'id', 'kind', 'name', 'pos', 'dist', 'hp'}]."""
+        out = []
+        for l in self.state(r=r).get("near", []):
+            m = re.match(r'(\d+) (\S+) "(.*)" \[(.*?)\] d=([\d.]+)(?: hp=([\d.]+)/([\d.]+))?', l)
+            if m and kind in m[2]:
+                out.append(dict(id=int(m[1]), kind=m[2], name=m[3], pos=[float(v) for v in m[4].split(",")], dist=float(m[5]), hp=float(m[6]) if m[6] else None))
+        return out
+
+    # ---- hands
+    def key(self, name, ms=80):
+        """A key by its letter ("g"), its Minecraft name ("key.keyboard.left.shift") or the control's own ("key.jump")."""
+        r = crew.call("key", key=name if "." in name else "key.keyboard." + name, ms=ms)
+        if "error" in r:
+            self.note(f"key {name}: {r['error']}")
+        return r
+
+    def hold(self, name):
+        return crew.call("key", key=name if "." in name else "key.keyboard." + name, action="down")
+
+    def let_go(self, name):
+        return crew.call("key", key=name if "." in name else "key.keyboard." + name, action="up")
+
+    def combo(self, first, second, ms=80):
+        """first held, second tapped, first let go: what the pack writes as G+B."""
+        self.hold(first); time.sleep(.15); self.key(second, ms); time.sleep(.1); self.let_go(first)
+
+    def attack(self, ms=60):
+        return crew.call("mouse", button="left", ms=ms)
+
+    def use(self, ms=60):
+        return crew.call("mouse", button="right", ms=ms)
+
+    def look(self, yaw, pitch=0, ms=0):
+        return crew.call("look", yaw=yaw, pitch=pitch, ms=ms)
+
+    def look_at(self, thing, ms=0):
+        """At one from near(), or at (x, y, z)."""
+        return crew.call("look", id=thing["id"], ms=ms) if isinstance(thing, dict) else crew.call("look", x=thing[0], y=thing[1], z=thing[2], ms=ms)
+
+    def view(self, which):
+        """first, behind or front: F5 until the camera is there."""
+        want = {"first": "FIRST_PERSON", "behind": "THIRD_PERSON_BACK", "front": "THIRD_PERSON_FRONT"}[which]
+        for _ in range(4):
+            if crew.call("camera").get("camera") == want:
+                return
+            self.key("key.togglePerspective"); time.sleep(.3)
+
+    def close(self):
+        """Shuts whatever screen is open."""
+        return crew.call("close")
+
+    def screen(self):
+        return crew.call("screen")
+
+    def press(self, text):
+        r = crew.press(text)
+        if "error" in r:
+            self.note(r["error"])
+        return r
+
+    def say(self, text):
+        return crew.call("say", c=text)
+
+    # ---- eyes
+    def film(self, label, seconds=5, during=None, every=100):
+        """Films for some seconds; during(c) is done while the camera runs."""
+        n = f"{self.scene}-{len(self.clips) + 1}"
+        crew.film_start(n, every)
+        t = time.time()
+        try:
+            if during:
+                during(self)
+            time.sleep(max(0, seconds - (time.time() - t)))
+        finally:
+            r = crew.film_end(n)
+        crew.sheet(n)
+        self.clips.append(dict(label=label, file=f"films/{n}.mp4", sheet=f"shots/{n}-sheet.jpg", frames=r.get("frames"), seconds=r.get("seconds")))
+        return r
+
+    def shot(self, label):
+        n = f"{self.scene}-{len(self.clips) + 1}"
+        crew.shot(n)
+        self.clips.append(dict(label=label, file=f"shots/{n}.jpg"))
+
+    def check(self, what, ok, saw=""):
+        self.checks.append(dict(what=what, ok=bool(ok), saw=str(saw)[:400]))
+        print(("  ok   " if ok else "  FAIL ") + what, str(saw)[:200], flush=True)
+        return bool(ok)
+
+    def note(self, text):
+        self.notes.append(str(text)[:600]); print("  note " + str(text)[:300], flush=True)
+
+    def until(self, test, seconds=20, every=.5):
+        end = time.time() + seconds
+        while time.time() < end:
+            try:
+                v = test()
+                if v:
+                    return v
+            except Exception:
+                pass
+            time.sleep(every)
+        return None
+
+
+def errors(path, start):
+    """New errors in a log since byte start, each kind once."""
+    try:
+        with open(path, errors="replace") as f:
+            f.seek(start); text = f.read()
+    except OSError:
+        return []
+    found = {}
+    for m in re.finditer(r"^\[[\d:]+\] \[([^\]]*/(?:ERROR|FATAL))\]: (.*(?:\n(?!\[).*){0,12})|^((?:java|com|net|knot)[\w.]*(?:Exception|Error)\b.*(?:\n\s+at .*){0,8})", text, re.M):
+        t = (m[2] or m[3]).strip()
+        if re.search(r"certpath|Services are unavailable|discovery\.minecraftservices|older Powers", t):
+            continue
+        found.setdefault(re.sub(r"[\d.-]+", "#", t[:160]), t[:1500])
+    return list(found.values())
+
+
+def play(names):
+    """Plays scenes one after another and writes films/report.json."""
+    home, report = crew.HERE, []
+    logs = {"server": home + "/srv/console.log", "game": home + "/game/console.log"}
+    for n in names:
+        s, c = SCENES[n], Cast(n)
+        print("== " + n, flush=True)
+        at = {k: os.path.getsize(p) for k, p in logs.items()}
+        t = time.time(); crash = None
+        try:
+            s["run"](c)
+        except Exception:
+            crash = traceback.format_exc()[-1500:]; print(crash, flush=True)
+        for k in ("key.attack", "key.use", "key.sneak", "key.forward", "key.sprint", "key.jump"):
+            try: c.let_go(k)
+            except Exception: pass
+        alive = "pos" in c.state()
+        report.append(dict(name=n, prs=s["prs"], needs=s["needs"], file=s["file"], checks=c.checks, clips=c.clips, notes=c.notes, broke=crash, game_alive=alive,
+            errors={k: errors(p, at[k]) for k, p in logs.items()}, took=round(time.time() - t)))
+        os.makedirs(home + "/films", exist_ok=True)
+        json.dump(report, open(home + "/films/report.json", "w"), indent=1, ensure_ascii=False)
+        if not alive:
+            print("the game is gone: stopping here", flush=True); break
+    return report
+
+
+if __name__ == "__main__":
+    import glob
+    import importlib
+    here = os.path.dirname(os.path.abspath(__file__))
+    sys.modules["scene"] = sys.modules["__main__"]
+    sys.path.insert(0, here + "/scenes")
+    for f in sorted(glob.glob(here + "/scenes/*.py")):
+        importlib.import_module(os.path.basename(f)[:-3])
+    want = sys.argv[1:]
+    flag = want.pop(0) if want and want[0].startswith("--") else ""
+    size = int(want.pop(0)) if flag == "--batches" else 0
+    names = [n for n, s in SCENES.items() if not want or any(w in (n, s["file"], s["file"][:-3]) for w in want)]
+    if flag == "--batches":                        # for the night-crew workflow: one machine for each
+        print("batches=" + json.dumps([dict(n=i // size + 1, scenes=" ".join(names[i:i + size])) for i in range(0, len(names), size)])); sys.exit()
+    if not want and not flag:
+        print("\n".join(f"{s['file']}: {n}" for n, s in SCENES.items())); sys.exit()
+    if flag == "--enter":
+        import newcomer
+        newcomer.enter()
+    bad = [r["name"] for r in play(names) if r["broke"] or not r["game_alive"] or any(not k["ok"] for k in r["checks"])]
+    print("failed: " + (", ".join(bad) or "none"))

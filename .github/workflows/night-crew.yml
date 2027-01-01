@@ -1,0 +1,81 @@
+# The night crew (crew/README.md): AI players that join the whole pack in a real game window on a server of their own, play
+# the scenes in crew/scenes, and film them. By hand or, on a branch of the crew's own, when crew/ changes. Nothing here
+# touches the live server, a release or the packs; each run only leaves films and a report behind, for a week.
+name: Night crew
+
+on:
+  workflow_dispatch:
+    inputs:
+      scenes:
+        description: "Scene names or files, separated by spaces (empty: all)"
+        default: ""
+      pack:
+        description: "tester-pack-next (the newest) or tester-pack (what friends have)"
+        default: tester-pack-next
+  push:
+    branches: [claude/big-bets-q042ba]
+    paths: ['crew/**', '.github/workflows/night-crew.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: night-crew-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CREW_HOME: /home/runner/night
+  PACK_BRANCH: ${{ inputs.pack || 'tester-pack-next' }}
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      batches: ${{ steps.b.outputs.batches }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: b
+        env:
+          SCENES: ${{ inputs.scenes }}
+        run: python3 crew/scene.py --batches 20 $SCENES >> "$GITHUB_OUTPUT"
+
+  play:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        batch: ${{ fromJson(needs.list.outputs.batches) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Screen, drawing and film tools
+        run: sudo apt-get update -q && sudo apt-get install -yq xvfb libegl1 libegl-mesa0 libgl1-mesa-dri ffmpeg
+      - name: Memory to spare
+        run: sudo fallocate -l 10G /mnt/crew.swap && sudo chmod 600 /mnt/crew.swap && sudo mkswap /mnt/crew.swap && sudo swapon /mnt/crew.swap
+      - name: The pack, the game and the driver
+        run: bash crew/setup.sh
+      - name: Play
+        env:
+          BATCH: ${{ matrix.batch.scenes }}
+        run: |
+          bash crew/play.sh start
+          python3 crew/scene.py --enter $BATCH
+      - name: Stop
+        if: always()
+        run: |
+          bash crew/play.sh stop || true
+          cd "$CREW_HOME"; mkdir -p out; cp -r films shots out/ 2>/dev/null || true
+          gzip -c srv/console.log > out/server.log.gz; gzip -c game/console.log > out/game.log.gz
+          cp -r srv/crash-reports out/crash-server 2>/dev/null || true; cp -r game/crash-reports out/crash-game 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: crew-${{ matrix.batch.n }}
+          path: /home/runner/night/out
+          retention-days: 7
