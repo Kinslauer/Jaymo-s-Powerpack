@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-31 21:44
+updated: 2026-12-31 22:02
 ---
 # Open PRs
 
-9 open, as of 2026-12-31 21:44. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+9 open, as of 2026-12-31 22:02. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4602](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4602) Give Xanu wind-swept hair and jointed continuous wings for Xanu and Arsenal (draft)
@@ -46,9 +46,9 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ✅ 10 passed
 - **Agent:** no agent note
 
-## [#4613](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4613) More block and parry sounds: seven block cuts, nine parry rings
-- **Branch:** `claude/project-thread-w0cszu` · **Updated:** 2027-01-01 (today)
-- **Checks:** ⏳ 7 of 8 running
+## [#4614](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4614) Web slingers have fourteen finishers of their own (draft)
+- **Branch:** `claude/project-thread-ba5jv8` · **Updated:** 2027-01-01 (today)
+- **Checks:** ❌ failing: Nanite game tests
 - **Agent:** no agent note
 
 ## Work with no PR
