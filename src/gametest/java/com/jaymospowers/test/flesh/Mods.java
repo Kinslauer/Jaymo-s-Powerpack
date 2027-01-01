@@ -48,6 +48,104 @@ final class Mods {
 		}
 	}
 
+	/** Whether that version has {@code type}. */
+	static boolean has(final String type) {
+		try {
+			Class.forName(type, false, Mods.class.getClassLoader());
+			return true;
+		} catch (ClassNotFoundException e) {
+			return false;
+		}
+	}
+
+	/** The constant {@code name} (any case) of an enum of ours. */
+	static Object constant(final String type, final String name) {
+		try {
+			for (Object each : Class.forName(type).getEnumConstants()) {
+				if (((Enum<?>) each).name().equalsIgnoreCase(name)) {
+					return each;
+				}
+			}
+		} catch (ClassNotFoundException e) {
+			throw new IllegalStateException("No " + type);
+		}
+		throw new IllegalStateException("No " + name + " in " + type);
+	}
+
+	/** A record (or anything with one constructor that takes these) of ours. */
+	static Object make(final String type, final Object... with) {
+		try {
+			for (java.lang.reflect.Constructor<?> each : Class.forName(type).getDeclaredConstructors()) {
+				if (each.getParameterCount() == with.length) {
+					each.setAccessible(true);
+					return each.newInstance(with);
+				}
+			}
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException(type, e);
+		}
+		throw new IllegalStateException("No " + type + " of " + with.length);
+	}
+
+	/** Calls {@code method} on {@code object}, its class's own or one it inherits. */
+	static Object on(final Object object, final String method, final Object... with) {
+		for (Class<?> type = object.getClass(); type != null; type = type.getSuperclass()) {
+			search:
+			for (Method each : type.getDeclaredMethods()) {
+				if (!each.getName().equals(method) || each.getParameterCount() != with.length) {
+					continue;
+				}
+				for (int i = 0; i < with.length; i++) {
+					final Class<?> wants = each.getParameterTypes()[i];
+					if (!wants.isPrimitive() && with[i] != null && !wants.isInstance(with[i])) {
+						continue search;
+					}
+				}
+				try {
+					each.setAccessible(true);
+					return each.invoke(object, with);
+				} catch (ReflectiveOperationException e) {
+					throw new IllegalStateException(type.getName() + "." + method, e);
+				}
+			}
+		}
+		throw new IllegalStateException("No " + object.getClass().getName() + "." + method);
+	}
+
+	private static Field find(final Object object, final String name) {
+		for (Class<?> type = object.getClass(); type != null; type = type.getSuperclass()) {
+			for (Field each : type.getDeclaredFields()) {
+				if (each.getName().equals(name)) {
+					each.setAccessible(true);
+					return each;
+				}
+			}
+		}
+		throw new IllegalStateException("No " + object.getClass().getName() + "." + name);
+	}
+
+	static Object get(final Object object, final String name) {
+		try {
+			return find(object, name).get(object);
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException(name, e);
+		}
+	}
+
+	static void set(final Object object, final String name, final Object value) {
+		try {
+			find(object, name).set(object, value);
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException(name, e);
+		}
+	}
+
+	/** Puts one of our attachments on {@code body} (null: takes it off). */
+	@SuppressWarnings({"unchecked", "UnstableApiUsage"})
+	static void attach(final Object body, final String type, final String name, final Object value) {
+		((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) body).setAttached((net.fabricmc.fabric.api.attachment.v1.AttachmentType<Object>) field(type, name), value);
+	}
+
 	static Object field(final String type, final String name) {
 		try {
 			final Field field = Class.forName(type).getDeclaredField(name);

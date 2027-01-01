@@ -1,6 +1,7 @@
 {
 	"old": "46549db825bea0d2d127a9520c7d1f860db083d6",
 	"new": "304df05f6887fcddaf27f54e7e87d04e003efd26",
-	"cases": ["rest_vindicator_*", "a_*"],
-	"cases_per_job": 4
+	"cases": ["b_*", "rest_pillager_*"],
+	"cases_per_job": 4,
+	"census": {"ref": "claude/bodies-like-flesh", "sample": 50, "jobs": 1, "sides": ["old"]}
 }

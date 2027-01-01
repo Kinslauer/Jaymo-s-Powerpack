@@ -5,8 +5,18 @@
 	"name": "Flesh film rig (test only)",
 	"environment": "client",
 	"entrypoints": {
-		"fabric-client-gametest": ["com.jaymospowers.test.flesh.FleshShots"]
+		"client": [
+			"com.jaymospowers.test.flesh.FleshClips"
+		],
+		"fabric-client-gametest": [
+			"com.jaymospowers.test.flesh.FleshShots"
+		]
 	},
-	"depends": { "jaymoskitchen": "*", "geckolib": "*" },
-	"mixins": ["flesh-film.mixins.json"]
+	"depends": {
+		"jaymoskitchen": "*",
+		"geckolib": "*"
+	},
+	"mixins": [
+		"flesh-film.mixins.json"
+	]
 }

@@ -8,6 +8,14 @@
 		"ClockMixin",
 		"CustomSubmitMixin",
 		"DispatcherMixin",
+		"ForcedBaubleMixin",
+		"ForcedBlockbenchMixin",
+		"ForcedBoxingMixin",
+		"ForcedKeyframesMixin",
+		"ForcedRestMixin",
+		"ForcedSkinMixin",
+		"ForcedSuitClipMixin",
+		"ForcedSuitMixin",
 		"FreeDrawMixin",
 		"GeoBoneMixin",
 		"GeoCubeMixin",
@@ -22,5 +30,7 @@
 		"TiltMixin",
 		"ViewMixin"
 	],
-	"injectors": { "defaultRequire": 1 }
+	"injectors": {
+		"defaultRequire": 1
+	}
 }

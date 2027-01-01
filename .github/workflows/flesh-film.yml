@@ -20,6 +20,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 tools/flesh/film_plan.py
+      # (a census job's cases are too many for its matrix)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cases
+          path: plan
+          retention-days: 5
 
   # Each version's jars, built once and kept for later runs (by commit and by how the rig readies it).
   build:
@@ -36,7 +42,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          name="flesh-mods-${{ matrix.sha }}-${{ hashFiles('tools/flesh/prepare_ref.py', 'tools/flesh/rig/mods.gradle') }}"
+          name="flesh-${{ matrix.kingdoms && 'all' || 'mods' }}-${{ matrix.sha }}-${{ hashFiles('tools/flesh/prepare_ref.py', 'tools/flesh/rig/mods.gradle') }}"
           name="${name:0:70}"
           echo "name=$name" >> "$GITHUB_OUTPUT"
           kept="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$name" --jq '[.artifacts[] | select(.expired | not)][0].workflow_run.id // empty')"
@@ -71,7 +77,11 @@ jobs:
           (cd ref/kitchen && bash ../tools/ci_gradle.sh fleshMods --no-daemon --stacktrace)
           (cd ref && bash tools/ci_gradle.sh fleshMods --no-daemon --stacktrace)
           mkdir -p mods && cp ref/flesh-mods/*.jar ref/kitchen/flesh-mods/*.jar mods/
-          ls -la mods
+          if [ "${{ matrix.kingdoms }}" = true ]; then
+            (cd ref/kingdoms && bash ../tools/ci_gradle.sh fleshMods --no-daemon --stacktrace)
+            mkdir -p mods/kingdoms && cp ref/kingdoms/flesh-mods/*.jar mods/kingdoms/
+          fi
+          ls -laR mods
       - uses: actions/upload-artifact@v4
         with:
           name: mods-${{ matrix.sha }}
@@ -90,7 +100,7 @@ jobs:
     name: Film ${{ matrix.side }} ${{ matrix.mods }} ${{ matrix.part }}
     needs: [plan, build]
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: ${{ matrix.census && 180 || 40 }}
     strategy:
       fail-fast: false
       max-parallel: 8
@@ -108,10 +118,18 @@ jobs:
         with:
           name: mods-${{ matrix.sha }}
           path: mods
+      - uses: actions/download-artifact@v4
+        with:
+          name: cases
+          path: plan
       - name: Software Vulkan, ffmpeg
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers ffmpeg python3-numpy python3-pil
+          # (a mirror that hangs is given up on and asked again)
+          for try in 1 2 3; do
+            sudo timeout -k 10 240 sh -c 'apt-get update -qq && apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers ffmpeg python3-numpy python3-pil' && break
+            sudo dpkg --configure -a || true
+          done
+          command -v xvfb-run ffmpeg
       - name: Pick the mods and cases
         run: |
           mkdir -p play out
@@ -120,14 +138,11 @@ jobs:
           else
             cp mods/*.jar play/
             # (TaCZ calls OpenGL itself, which ends the game under the software Vulkan here; no case has a gun)
+            if [ "${{ matrix.mods }}" = all ]; then cp mods/kingdoms/*.jar play/; fi
             rm -f play/tacz-*.jar
           fi
           ls play
-          python3 - "${{ matrix.ids }}" <<'P'
-          import json, sys
-          ids = sys.argv[1].split(",")
-          json.dump([c for c in json.load(open("tools/flesh/cases.json")) if c["id"] in ids], open("play-cases.json", "w"))
-          P
+          cp "plan/${{ matrix.cases }}" play-cases.json
       - name: Film
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
@@ -136,8 +151,11 @@ jobs:
           export FLESH_MODS="$PWD/play" FLESH_CASES="$PWD/play-cases.json" FLESH_OUT="$PWD/out"
           for try in 1 2 3 4 5; do sh ./gradlew --version --no-daemon && break; sleep $((try * 20)); done
           xvfb-run -a -s "-screen 0 1280x1024x24" sh ./gradlew -p tools/flesh/rig runFilm --no-daemon --stacktrace
+      - name: What came of each case
+        if: always() && matrix.census
+        run: python3 tools/flesh/census_report.py out/census.tsv | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Check the boxes against the pictures
-        if: always()
+        if: always() && !matrix.census
         run: python3 tools/flesh/prove_dump.py out | tee out/proof.txt; exit ${PIPESTATUS[0]}
       - name: Keep the log
         if: always()

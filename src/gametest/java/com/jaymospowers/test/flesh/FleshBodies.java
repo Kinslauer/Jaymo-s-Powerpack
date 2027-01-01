@@ -1,0 +1,268 @@
+package com.jaymospowers.test.flesh;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.jaymospowers.test.flesh.FleshMoves.Cannot;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.JsonOps;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.PlayerModelType;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.equipment.Equippable;
+
+/** Test-only: a player's body, a worn look and a held thing of the census (tools/flesh/census.py), put on in the game. */
+final class FleshBodies {
+	private static final String POWERS = "com.jaymospowers.", KINGDOMS = "com.jaymoskingdoms.";
+	private static final String[][] FORMS = {{KINGDOMS + "BioBuilt", "FORM"}, {KINGDOMS + "HeritageVariants", "VARIANT"}, {KINGDOMS + "Heritage", "HERITAGE"},
+		{KINGDOMS + "nightforms.NightForms", "FORM"}, {KINGDOMS + "Druids", "FORM"}, {KINGDOMS + "Bodies", "BODY"}, {KINGDOMS + "Harness", "WORN"},
+		{POWERS + "power.xenoform.XenoformState", "FORM"}, {POWERS + "power.web.WebSymbiote", "STATE"}, {POWERS + "costume.Costume", "WORN"},
+		{POWERS + "core.Meditate", "STATE"}, {POWERS + "power.web.WebExecutions", "EXECUTING"}, {POWERS + "power.web.WebPower", "POSE"}};
+
+	private FleshBodies() {
+	}
+
+	/** Plain again, whatever the last case made of them. */
+	static void plain(final ServerPlayer player) {
+		for (String[] each : FORMS) {
+			if (Mods.has(each[0])) {
+				Mods.attach(player, each[0], each[1], null);
+			}
+		}
+		if (Mods.has(POWERS + "power.nanite.server.NanoServer")) {
+			nano(player, "human");
+		}
+		for (String type : new String[] {"LivingRagdolls:stand", "GetUp:clear"}) {
+			final String[] bits = type.split(":");
+			if (bits[1].equals("clear")) {
+				Mods.call("com.jaymoskitchen.ragdoll." + bits[0], bits[1], player);
+			}
+		}
+	}
+
+	private static void nano(final ServerPlayer player, final String form) {
+		final Object state = Mods.call(POWERS + "power.nanite.form.NanoAttachments", "get", player);
+		Mods.call(POWERS + "power.nanite.server.NanoServer", "setForm", player, Mods.on(state, "withForm", Mods.constant(POWERS + "power.nanite.form.NanoForm", form)));
+	}
+
+	/** Makes {@code player} the census's {@code body} ("heritage.orc"); how long the change takes to show (ticks). */
+	static int become(final ServerPlayer player, final String body) {
+		final int dot = body.indexOf('.');
+		final String kind = dot < 0 ? body : body.substring(0, dot), form = dot < 0 ? "" : body.substring(dot + 1);
+		switch (kind) {
+			case "slim", "wide" -> Force.arms = kind.equals("slim") ? PlayerModelType.SLIM : PlayerModelType.WIDE;
+			case "heritage" -> attach(player, KINGDOMS + "Heritage", "HERITAGE", form);
+			case "biobuilt" -> {
+				final String[] bits = form.split("\\.");
+				attach(player, KINGDOMS + "Heritage", "HERITAGE", "biobuilt");
+				if (!bits[0].equals("seamed")) {
+					attach(player, KINGDOMS + "HeritageVariants", "VARIANT", bits[0]);
+				}
+				attach(player, KINGDOMS + "BioBuilt", "FORM", Integer.parseInt(bits[1]));
+			}
+			case "night" -> attach(player, KINGDOMS + "nightforms.NightForms", "FORM", form);
+			case "druid" -> attach(player, KINGDOMS + "Druids", "FORM", form);
+			case "body" -> attach(player, KINGDOMS + "Bodies", "BODY", form);
+			case "xenoform" -> attach(player, POWERS + "power.xenoform.XenoformState", "FORM", form);
+			case "nano" -> {
+				if (form.equals("mob")) {
+					throw new Cannot("a copy of a mob needs the mob");
+				}
+				nano(player, form);
+				return 10;
+			}
+			case "symbiote" -> {
+				if (form.contains(".")) {
+					throw new Cannot("a part of a suit, not a body");
+				}
+				Force.suit = Mods.constant(POWERS + "client.power.web.model.SymbioteModelSpec", form);
+				// (bonded, the suit and its armour and tendrils out, the bond whole)
+				attach(player, POWERS + "power.web.WebSymbiote", "STATE", Mods.make(POWERS + "power.web.WebSymbioteState", true, 100, 0, 0, 1 | 2 | 32, 0, 100, 0));
+				return 30;
+			}
+			case "rig" -> {
+				for (Object piece : pieces(POWERS + "rig.Rig$Piece")) {
+					final ItemStack stack = new ItemStack((Item) Mods.on(piece, "item"));
+					stamp(stack, POWERS + "rig.Rig", "FRAME", form);
+					player.setItemSlot((EquipmentSlot) Mods.get(piece, "slot"), stack);
+				}
+				return 10;
+			}
+			default -> throw new Cannot("no way to become " + body);
+		}
+		return 3;
+	}
+
+	private static void attach(final Object to, final String type, final String name, final Object value) {
+		if (!Mods.has(type)) {
+			throw new Cannot("no " + type);
+		}
+		Mods.attach(to, type, name, value);
+	}
+
+	private static Object[] pieces(final String type) {
+		try {
+			return Class.forName(type).getEnumConstants();
+		} catch (ClassNotFoundException e) {
+			throw new Cannot("no " + type);
+		}
+	}
+
+	@SuppressWarnings("unchecked")
+	private static void stamp(final ItemStack stack, final String type, final String name, final Object value) {
+		stack.set((DataComponentType<Object>) Mods.field(type, name), value);
+	}
+
+	// ---- held
+
+	static ItemStack held(final String name) {
+		for (Item item : BuiltInRegistries.ITEM) {
+			final Identifier id = BuiltInRegistries.ITEM.getKey(item);
+			if (Names.same(id.getNamespace() + "." + id.getPath(), name)) {
+				return new ItemStack(item);
+			}
+		}
+		throw new Cannot("the game has no item " + name);
+	}
+
+	// ---- worn
+
+	/** What to put on for a look: pieces in their places, or something done to the body. */
+	static final class Look {
+		final Map<EquipmentSlot, ItemStack> pieces = new LinkedHashMap<>();
+		java.util.function.Consumer<LivingEntity> put = NOTHING;
+	}
+
+	/** On the drawing thread: some looks are only known there. */
+	static Look look(final String name, final boolean isPlayer) {
+		final Look look = new Look();
+		final int dot = name.indexOf('.');
+		final String kind = name.substring(0, dot), rest = name.substring(dot + 1);
+		switch (kind) {
+			case "eq" -> {
+				final String beast = rest.replaceAll("^.*\\.(?=\\w+_(body|saddle)$)", ""), asset = beast.equals(rest) ? rest : rest.substring(0, rest.length() - beast.length() - 1);
+				for (Item item : BuiltInRegistries.ITEM) {
+					final Equippable worn = item.components().get(DataComponents.EQUIPPABLE);
+					if (worn != null && worn.assetId().isPresent()) {
+						final Identifier id = worn.assetId().get().identifier();
+						if (Names.same(id.getNamespace() + "." + id.getPath(), asset)) {
+							look.pieces.putIfAbsent(worn.slot(), new ItemStack(item));
+						}
+					}
+				}
+			}
+			case "set" -> {
+				for (Item item : BuiltInRegistries.ITEM) {
+					final Object of = Mods.call(KINGDOMS + "client.ArmoryLayer", "lookOf", item);
+					if (of != null && Names.same((String) Mods.get(of, "shape"), rest)) {
+						put(look, item);
+					}
+				}
+			}
+			case "bb", "geo" -> mesh(look, kind, rest);
+			case "look" -> {
+				if (!isPlayer) {
+					throw new Cannot("a bauble shows on players only");
+				}
+				Force.bauble = Identifier.fromNamespaceAndPath(rest.substring(0, rest.indexOf('.')), rest.substring(rest.indexOf('.') + 1));
+				return look;
+			}
+			case "costume" -> {
+				final String part = rest.substring(0, rest.indexOf('.')), of = rest.substring(rest.indexOf('.') + 1);
+				final String design = switch (part) {
+					case "cut", "mask", "cape" -> "{\"" + part + "\":\"" + of + "\"}";
+					case "metal" -> "{\"kit\":{\"plates\":{\"head\":\"" + of + "\",\"chest\":\"" + of + "\",\"legs\":\"" + of + "\",\"feet\":\"" + of + "\"}}}";
+					default -> "{\"kit\":{\"" + part + "\":\"" + of + "\"}}";
+				};
+				final Object made = ((Codec<?>) Mods.field(POWERS + "costume.CostumeDesign", "CODEC")).parse(JsonOps.INSTANCE, JsonParser.parseString(design))
+					.getOrThrow(why -> new Cannot("no costume " + name + ": " + why));
+				look.put = body -> Mods.attach(body, POWERS + "costume.Costume", "WORN", made);
+				return look;
+			}
+			default -> throw new Cannot("no way to put on " + name);
+		}
+		if (look.pieces.isEmpty() && look.put == NOTHING) {
+			throw new Cannot("no item of the game is worn as " + name);
+		}
+		return look;
+	}
+
+	private static final java.util.function.Consumer<LivingEntity> NOTHING = body -> { };
+
+	private static void put(final Look look, final Item item) {
+		final Equippable worn = item.components().get(DataComponents.EQUIPPABLE);
+		if (worn != null) {
+			look.pieces.putIfAbsent(worn.slot(), new ItemStack(item));
+		}
+	}
+
+	private static void mesh(final Look look, final String kind, final String name) {
+		look.put = NOTHING;
+		if (name.startsWith("heraldry_") && Mods.has(KINGDOMS + "HeraldryArmour")) {
+			for (Object piece : ((Map<?, ?>) Mods.field(KINGDOMS + "HeraldryArmour", "PIECES")).values()) {
+				if (Names.same("heraldry_" + Mods.get(piece, "name"), name) || Names.same((String) Mods.get(piece, "model"), name)) {
+					final ItemStack stack = new ItemStack((Item) Mods.get(piece, "item"));
+					final Object slot = Mods.get(piece, "slot");
+					if (slot == null) {
+						put(look, stack.getItem());
+					} else {
+						look.put = body -> Mods.must(KINGDOMS + "Harness", "set", body, slot, stack);
+					}
+					return;
+				}
+			}
+		} else if (name.startsWith("blossom.")) {
+			for (Map.Entry<?, ?> each : ((Map<?, ?>) Mods.field(KINGDOMS + "BlossomArmour", "LOOKS")).entrySet()) {
+				if (Names.same((String) Mods.get(each.getValue(), "model"), name.substring(8))) {
+					put(look, (Item) each.getKey());
+				}
+			}
+		} else if (name.startsWith("golem_gear_")) {
+			look.put = body -> Mods.attach(body, KINGDOMS + "GolemGear", "WORN", Mods.make(KINGDOMS + "GolemGear$Worn", name.substring(11), 63, 0x3A5A8C));
+		} else if (name.startsWith("future.")) {
+			for (Object piece : pieces(KINGDOMS + "FutureGear$Piece")) {
+				final Item item = (Item) Mods.on(piece, "item");
+				if (item != null && Names.same((String) Mods.get(piece, "model"), name.substring(7))) {
+					put(look, item);
+				}
+			}
+		} else {
+			// (the rest by name: the pieces whose own names begin with the model's)
+			for (Item item : BuiltInRegistries.ITEM) {
+				if (Names.part(BuiltInRegistries.ITEM.getKey(item).getPath()).startsWith(name)) {
+					put(look, item);
+				}
+			}
+		}
+	}
+
+	static void wear(final LivingEntity body, final Look look) {
+		look.pieces.forEach((slot, stack) -> body.setItemSlot(slot, stack.copy()));
+		look.put.accept(body);
+	}
+
+	/** What {@code body} has on, as a dump says it. */
+	static String armour(final LivingEntity body) {
+		final List<String> on = new ArrayList<>();
+		for (EquipmentSlot slot : EquipmentSlot.values()) {
+			if (slot != EquipmentSlot.MAINHAND && slot != EquipmentSlot.OFFHAND && !body.getItemBySlot(slot).isEmpty()) {
+				on.add(String.valueOf(BuiltInRegistries.ITEM.getKey(body.getItemBySlot(slot).getItem())));
+			}
+		}
+		return String.join(",", on);
+	}
+
+	static String text(final JsonObject from, final String key) {
+		return from.has(key) ? from.get(key).getAsString() : "";
+	}
+}

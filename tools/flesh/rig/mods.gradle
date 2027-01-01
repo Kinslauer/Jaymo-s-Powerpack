@@ -8,6 +8,15 @@ tasks.register("fleshMods", Copy) {
 	if (project.name == "jaymos-powers") {
 		from tinkeringJar
 	}
+	if (project.name == "jaymos-kingdoms") {
+		// (what it needs, or draws with, that its own game tests get another way)
+		def more = configurations.detachedConfiguration(
+			dependencies.create("maven.modrinth:geckolib:kSxHvs99"),
+			dependencies.create("maven.modrinth:villagerstradingplus:uut3GStm"),
+			dependencies.create("maven.modrinth:armor-model-api:1smYVF1k"))
+		more.transitive = false
+		from more
+	}
 	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 	into layout.projectDirectory.dir("flesh-mods")
 }

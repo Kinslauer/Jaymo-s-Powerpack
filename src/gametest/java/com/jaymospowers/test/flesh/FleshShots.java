@@ -49,6 +49,8 @@ import net.minecraft.world.phys.Vec3;
 @SuppressWarnings("UnstableApiUsage")
 public class FleshShots implements FabricClientGameTest {
 	private static final int WIDTH = 1280, HEIGHT = 720;
+	/** The window while only dumping: the boxes don't depend on it. */
+	private static final int SMALL_WIDTH = 320, SMALL_HEIGHT = 180;
 	/** The cameras: degrees round from the body's front, up, and how much nearer (1) or farther they stand. */
 	private static final Map<String, double[]> VIEWS = new LinkedHashMap<>();
 
@@ -60,9 +62,9 @@ public class FleshShots implements FabricClientGameTest {
 		VIEWS.put("back", new double[] {180, 0, 1});
 	}
 
-	private ClientGameTestContext context;
-	private TestServerContext server;
-	private Path out;
+	ClientGameTestContext context;
+	TestServerContext server;
+	Path out;
 	private int floor;
 	/** Pictures asked for that aren't written yet. */
 	private int stills;
@@ -102,9 +104,19 @@ public class FleshShots implements FabricClientGameTest {
 				FleshClock.start();
 			});
 			int plot = 0;
+			FleshCensus census = null;
 			for (JsonElement each : JsonParser.parseString(Files.readString(Path.of(cases))).getAsJsonArray()) {
 				final JsonObject one = each.getAsJsonObject();
 				final long began = System.nanoTime();
+				if (one.has("census")) {
+					// (many of these to a set, and one that can't be played is an answer, not a failure)
+					if (census == null) {
+						context.getInput().resizeWindow(SMALL_WIDTH, SMALL_HEIGHT);
+						census = new FleshCensus(this, new BlockPos(++plot * 48, this.floor, 0));
+					}
+					System.out.println("[flesh] " + census.play(one));
+					continue;
+				}
 				try {
 					this.play(one, ++plot);
 					System.out.println("[flesh] filmed " + text(one, "id", "") + " in " + (System.nanoTime() - began) / 1_000_000_000L + " s");
@@ -189,6 +201,9 @@ public class FleshShots implements FabricClientGameTest {
 				place(me[0], new Vec3(x, Stages.top(me[0].level(), x, z, at.getY() + 12), z), (float) number(shover, "from", 0) + 180.0F);
 				me[0].lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, stand.add(0, 1.2, 0));
 			});
+		}
+		if (one.has("hurt")) {
+			this.hurt(me[0], watched, text(one, "hurt", ""));
 		}
 		final int other = shover != null ? this.context.computeOnClient(client -> client.player.getId()) : -1;
 		if (shover != null || isPlayer) {
@@ -386,13 +401,33 @@ public class FleshShots implements FabricClientGameTest {
 		}
 	}
 
+	/** (Powers) hurts a part of the body by little blows till it shows in how it stands and walks, its health made good each time. */
+	private void hurt(final ServerPlayer me, final int body, final String part) {
+		for (int i = 0; i < 40; i++) {
+			final boolean shows = this.server.computeOnServer(s -> {
+				final LivingEntity it = (LivingEntity) me.level().getEntity(body);
+				if ((Integer) Mods.call("com.jaymospowers.core.MobHurtStances", "hurt", it) != 0) {
+					return true;
+				}
+				Mods.must("com.jaymospowers.core.wounds.Wounds", "hurtPart", it, Mods.constant("com.jaymospowers.core.wounds.BodyPart", part), 1.0F, null);
+				it.setHealth(it.getMaxHealth());
+				return false;
+			});
+			if (shows) {
+				return;
+			}
+			this.context.waitTicks(5);
+		}
+		throw new IllegalStateException("It doesn't show a hurt " + part);
+	}
+
 	private void letGo(final String name, final List<KeyMapping> held) {
 		final KeyMapping key = this.key(name);
 		this.context.getInput().releaseKey(key);
 		held.remove(key);
 	}
 
-	private KeyMapping key(final String name) {
+	KeyMapping key(final String name) {
 		return this.context.computeOnClient(client -> switch (name) {
 			case "forward" -> client.options.keyUp;
 			case "back" -> client.options.keyDown;
@@ -422,7 +457,7 @@ public class FleshShots implements FabricClientGameTest {
 		}
 	}
 
-	private static void tidy(final Minecraft client) {
+	static void tidy(final Minecraft client) {
 		Mods.call(Mods.POWERS ? "com.jaymospowers.client.KeyClashes" : "com.jaymoskitchen.pw.client.KeyClashes", "skipAll");
 		if (client.gui.screen() != null) {
 			client.gui.setScreen(null);
@@ -435,7 +470,7 @@ public class FleshShots implements FabricClientGameTest {
 		FleshCamera.round(look.x, look.y, look.z, 0.0F, number(around, view, v[0]), number(up, view, v[1]), distance * v[2]);
 	}
 
-	private static void place(final ServerPlayer player, final Vec3 at, final float yaw) {
+	static void place(final ServerPlayer player, final Vec3 at, final float yaw) {
 		player.teleportTo(player.level(), at.x, at.y, at.z, java.util.Set.of(), yaw, 0.0F, true);
 	}
 
@@ -443,22 +478,22 @@ public class FleshShots implements FabricClientGameTest {
 		return player.level().getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(3.0), e -> !(e instanceof Player) && e.entityTags().contains("flesh")).getFirst();
 	}
 
-	private static ServerPlayer player(final MinecraftServer server) {
+	static ServerPlayer player(final MinecraftServer server) {
 		return server.getPlayerList().getPlayers().getFirst();
 	}
 
 	// ---- writing it down
 
-	private Writer gz(final String name) throws IOException {
+	Writer gz(final String name) throws IOException {
 		return new PrintWriter(new java.io.OutputStreamWriter(new GZIPOutputStream(Files.newOutputStream(this.out.resolve(name))), StandardCharsets.UTF_8));
 	}
 
-	private static String head(final String id, final String body, final String armour, final String held, final String move, final String commit, final String ground) {
+	static String head(final String id, final String body, final String armour, final String held, final String move, final String commit, final String ground) {
 		return "{\"v\":1,\"case\":\"" + id + "\",\"body\":\"" + body + "\",\"armour\":\"" + armour + "\",\"held\":\"" + held + "\",\"move\":\"" + move + "\",\"seed\":1,\"commit\":\""
 			+ commit + "\",\"fps\":20,\"ground\":" + ground + "}\n";
 	}
 
-	private static void frame(final StringBuilder to, final int f, final String state, final boolean grounded, final Entity entity, final int id) {
+	static void frame(final StringBuilder to, final int f, final String state, final boolean grounded, final Entity entity, final int id) {
 		final Vec3 at = entity == null ? Vec3.ZERO : entity.position();
 		final float yaw = entity instanceof LivingEntity living ? living.yBodyRot : 0.0F;
 		to.append("{\"f\":").append(f).append(",\"t\":").append(f).append(",\"state\":\"").append(state.equals("standing") && Mods.catching(entity) ? "staggering" : state)

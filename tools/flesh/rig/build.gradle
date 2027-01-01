@@ -15,8 +15,9 @@ dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-	// (the running game gets it from FLESH_MODS)
+	// (the running game gets them from FLESH_MODS)
 	compileOnly "maven.modrinth:geckolib:kSxHvs99"
+	compileOnly "maven.modrinth:player-animation-library:xJ30QmpE"
 }
 sourceSets {
 	main {
