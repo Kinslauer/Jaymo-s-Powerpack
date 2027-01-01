@@ -103,6 +103,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		BlockEntityRenderers.register(com.jaymoskingdoms.ReinforcedChest.ENTITY, ReinforcedChestRenderer::new);
 		// the armillary sphere's animated rings and its screen
 		BlockEntityRenderers.register(com.jaymoskingdoms.astronomy.ArmillarySphereBlock.ENTITY, com.jaymoskingdoms.client.astronomy.ArmillaryBlockEntityRenderer::new);
+		com.jaymoskingdoms.client.astronomy.TelescopeClient.register();
 		// the scrying orb's living miniature
 		// the scrying orb's vision, and the views the server sends of it
 		BlockEntityRenderers.register(com.jaymoskingdoms.ScryingOrbBlock.ENTITY, ScryingOrbRenderer::new);

@@ -161,6 +161,11 @@ public final class FallingWorldClient {
 		};
 	}
 
+	/** Where its picture starts across {@link #PICTURE}, in cells from the left (seen small, beside another world's light: {@link SkyPlanets}). */
+	static int cell(Incursion.State state) {
+		return Math.round((middle(state) - HALF_CELL) / (2.0F * HALF_CELL));
+	}
+
 	/** How strongly its cracks show (0-1). */
 	private static float cracks(Incursion.State state) {
 		return state.cracked() <= 0.0F ? 0.0F : 0.2F + 0.8F * state.cracked();

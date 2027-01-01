@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "minecraft:spyglass",
+    "C": "minecraft:copper_ingot",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    " G ",
+    "CCC",
+    "S S"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:telescope"
+  }
+}

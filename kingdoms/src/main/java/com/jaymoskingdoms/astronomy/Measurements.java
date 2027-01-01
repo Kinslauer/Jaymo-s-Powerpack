@@ -1,6 +1,8 @@
 package com.jaymoskingdoms.astronomy;
 
 import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.Observatory;
+import com.jaymoskingdoms.SkyWord;
 import com.jaymoskingdoms.player.skills.Skills;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -44,6 +46,9 @@ import org.jspecify.annotations.Nullable;
  * enough to tell the bands apart;</li>
  * <li>the sky's yearly drift, once for each of the {@link #SKY_MONTHS} months of its year.</li>
  * </ul>
+ * It also counts the days of every world that's falling, wherever it falls, and writes them on its page ({@link FallPages}): that
+ * needs none of your stars, and earns nothing.
+ * <p>
  * Only something not yet in the journal counts, so repeating a reading earns nothing. Each new measurement is Scholar
  * experience ({@link Skills.Pillar#SCHOLAR}): the pillar's levels are points, spent on Astrometry in the journal, and each
  * Astrometry rank makes the next readings finer ({@link #resolution}).
@@ -155,6 +160,9 @@ public final class Measurements {
 		}
 		LAST.put(player.getUUID(), now);
 		sphere.record(level);
+		Observatory.used(player, pos);
+		List<SkyWord.Fall> falls = SkyWord.falls(level.getServer());
+		FallPages.counted(player, falls);
 
 		int astrometry = Skills.of(player).rank(Skills.Perk.ASTROMETRY);
 		double step = resolution(astrometry);
@@ -175,7 +183,7 @@ public final class Measurements {
 			}
 		}
 		if (up.isEmpty()) {
-			reply(player, "no_stars", 0, 0);
+			reply(player, falls.isEmpty() ? "no_stars" : "days", 0, 0, falls);
 			return;
 		}
 		up.sort(Comparator.comparingDouble((double[] s) -> s[1]).reversed());
@@ -215,7 +223,7 @@ public final class Measurements {
 		}
 		if (fresh.isEmpty()) {
 			// a reading already in the journal earns nothing
-			reply(player, "nothing_new", 0, 0);
+			reply(player, falls.isEmpty() ? "nothing_new" : "days", 0, 0, falls);
 			return;
 		}
 		List<Entry> next = new ArrayList<>(had);
@@ -225,7 +233,7 @@ public final class Measurements {
 		Skills.grant(player, Skills.Pillar.SCHOLAR, xp);
 		int gained = Skills.of(player).xp(Skills.Pillar.SCHOLAR) - before;
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.VILLAGER_WORK_CARTOGRAPHER, SoundSource.PLAYERS, 0.8F, 1.0F);
-		reply(player, "recorded", fresh.size(), gained);
+		reply(player, "recorded", fresh.size(), gained, falls);
 	}
 
 	/** Why a reading at {@code pos} can't be taken now (the outcome's name), or null if it can. */
@@ -249,8 +257,13 @@ public final class Measurements {
 	}
 
 	private static void reply(ServerPlayer player, String outcome, int count, int xp) {
+		reply(player, outcome, count, xp, List.of());
+	}
+
+	/** How it went, with the soonest of {@code falls} if there are any. */
+	private static void reply(ServerPlayer player, String outcome, int count, int xp, List<SkyWord.Fall> falls) {
 		if (ServerPlayNetworking.canSend(player, ArmillaryNet.Reading.TYPE)) {
-			ServerPlayNetworking.send(player, new ArmillaryNet.Reading(outcome, count, xp));
+			ServerPlayNetworking.send(player, new ArmillaryNet.Reading(outcome, count, xp, falls.isEmpty() ? 0 : falls.get(0).target(), falls.isEmpty() ? -1 : falls.get(0).left()));
 		}
 	}
 }

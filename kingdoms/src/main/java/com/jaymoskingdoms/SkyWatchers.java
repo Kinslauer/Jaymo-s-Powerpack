@@ -42,7 +42,7 @@ final class SkyWatchers {
 	enum Who {
 		HERMIT("charts", "ended", "stranger", "dark", "others", "helped", "own"),
 		GAZER("hum", "laugh", "helped"),
-		SUMS("sums", "smudges", "ended");
+		SUMS("sums", "smudges", "ended", "glass");
 
 		final List<String> questions;
 

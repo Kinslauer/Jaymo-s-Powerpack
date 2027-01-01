@@ -40,6 +40,11 @@ public final class SkyWatch {
 			.map(s -> new int[] {s.target(), s.kind(), stage(s), left(s)}).toArray(int[][]::new);
 	}
 
+	/** The last of them to end, wherever they fell, the oldest first: {the world it fell on, what it was ({@link Incursion.Kind}), how it ended (1 pushed away, 2 broken, 3 it landed), when (game time)}. */
+	public static long[][] ended(MinecraftServer server) {
+		return Aftermath.ended(server).stream().map(l -> new long[] {l.target(), l.kind(), l.how(), l.at()}).toArray(long[][]::new);
+	}
+
 	/** 1 seen, 2 closing in, 3 the last day. */
 	static int stage(Incursion.State state) {
 		return state.near() >= Upfall.Stage.FOLK.from() ? 3 : state.closing() ? 2 : 1;

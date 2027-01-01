@@ -24,7 +24,8 @@ like up there. About one world in eight still comes with no warning, and catches
    Farwatch's post writes in place of the red line in chat), a hermit at your door the first time, violet fires on the islands, the
    stargazer telling the town.
 3. **Instruments**: the telescope shows who's on it, the armillary sphere how long is left, the observatory's own can be used, and the
-   Astronomer's Journal keeps a page for each.
+   Astronomer's Journal keeps a page for each. Hearthstead's observatory had neither instrument, so they stand in its yard
+   (`Observatory`); `Telescopes` is an eye to one, `PodScope.falling` where they hang, `FallPages` the journal's pages.
 4. **The last day, and after**: with nobody else to help, a hermit comes down to the great gun. Tell a hermit what you saw and the next
    letter says who's on it; the stargazer writes to the Patrol; people stop laughing.
 5. **Stories**: the star that isn't there, the cup, nobody believes them, somebody's looking back.

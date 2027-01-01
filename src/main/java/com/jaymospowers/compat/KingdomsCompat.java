@@ -73,6 +73,22 @@ public final class KingdomsCompat {
 		return boost == null ? 0 : (float) boost.amount();
 	}
 
+	private static final class Telescope {
+		static final @Nullable MethodHandle AT = Fight.find("astronomy.Telescopes", "at", MethodType.methodType(boolean.class, ServerPlayer.class));
+	}
+
+	/** {@code player} has their eye to one of Kingdoms' telescopes on its stand. */
+	public static boolean atTelescope(ServerPlayer player) {
+		if (Telescope.AT == null) {
+			return false;
+		}
+		try {
+			return (boolean) Telescope.AT.invokeExact(player);
+		} catch (Throwable ignored) {
+			return false;
+		}
+	}
+
 	private static final class Dreadplate {
 		static final @Nullable MethodHandle GRIP = Fight.find("BioBuilt", "dreadplate", MethodType.methodType(boolean.class, Entity.class));
 	}
