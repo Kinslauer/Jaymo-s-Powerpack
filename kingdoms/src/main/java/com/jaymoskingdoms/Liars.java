@@ -1,6 +1,11 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.fight.combat.Poisons;
+import com.jaymoskingdoms.player.skills.FeatsBody;
+import com.jaymoskingdoms.player.skills.FeatsTrade;
+import com.jaymoskingdoms.player.skills.Skills;
+import com.jaymoskingdoms.player.skills.Sparks;
+import com.jaymoskingdoms.player.skills.Stats;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;

@@ -3,7 +3,7 @@ package com.jaymoskingdoms.fieldguide;
 import com.evandev.fieldguide.api.AutoPopulateRegistry;
 import com.evandev.fieldguide.util.BiomeSpawns;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.Rangers;
+import com.jaymoskingdoms.player.skills.Rangers;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;

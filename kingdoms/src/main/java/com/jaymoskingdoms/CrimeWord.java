@@ -3,6 +3,7 @@ package com.jaymoskingdoms;
 import com.jaymoskingdoms.fight.combat.Will;
 import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.player.faith.Commandments;
+import com.jaymoskingdoms.player.skills.Skills;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;

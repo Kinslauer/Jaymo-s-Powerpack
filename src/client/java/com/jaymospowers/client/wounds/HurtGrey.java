@@ -12,7 +12,7 @@ import org.jspecify.annotations.Nullable;
  * sound at low health"). As the lower of head and body (what kills you, as {@link PainHud} reads it) falls under
  * {@link #FROM}, the colour drains out of the view in {@link #STEPS} steps, the last at {@link #FULL} and below; the
  * heartbeat is {@link PainHud}'s. Not while downed ({@link DownedHud} greys the screen its own way), nor in creative or
- * spectator. A post effect ({@code post_effect/hurt_grey_1..4}), asked for by {@code HurtGreyGameRendererMixin}.
+ * spectator. Inside the black ({@code power.web.InsideBlack}) it's always most of the way there. A post effect ({@code post_effect/hurt_grey_1..4}), asked for by {@code HurtGreyGameRendererMixin}.
  */
 public final class HurtGrey {
 	/** The share of head or body left where the grey begins, and where it's at its fullest. */
@@ -34,6 +34,10 @@ public final class HurtGrey {
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player == null || !player.isAlive() || player.isCreative() || player.isSpectator() || Downed.isDowned(player)) {
 			return null;
+		}
+		if (player.level().dimension() == com.jaymospowers.power.web.InsideBlack.LEVEL) {
+			// (there's no colour in there but yours)
+			return EFFECTS[STEPS - 2];
 		}
 		float vital = Math.min(WoundsHud.part(0), WoundsHud.part(1));
 		if (vital >= FROM) {

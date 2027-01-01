@@ -2,7 +2,7 @@ package com.jaymoskingdoms.player.faith;
 
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.Restoration;
-import com.jaymoskingdoms.Rests;
+import com.jaymoskingdoms.player.skills.Rests;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;

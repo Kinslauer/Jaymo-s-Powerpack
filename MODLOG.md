@@ -22702,3 +22702,39 @@ Andy's Pangaea picks, 2026-12-31.
   click and swats on right click, at his drakes and at him. Then the black falls off it and it comes apart, as it does at once if he's beaten.
 - Its model and skin are our own (`tools/gen_pallbearer.py`). Operators: `/blackshell giant`, `/blackshell giant down`, `/blackshell giant end`.
 - Built, with game tests; not played.
+
+## 0.42.0 (2027-01-01): bare fists stay out of your own head (#4619)
+
+- **Fist poses**: bare arms held a fist stance with the forearm two to five pixels inside the fighter's own head, worst in the air and when looking down. A bent arm is now drawn swung out and down just far enough to clear it (`BodyRig.fist`, `inHead`). It's only the drawing: where a blow strikes, what a guard stops and what a blow meets are read from the arm as it was (`blowFist`, `blowElbow`), and your own first-person view is unchanged.
+- Game test: `HandsTests.bareArmsStayOutOfTheHead`.
+
+## 0.42.1 (2027-01-01): the Unburied: a headless giant over the Black Reef, and a way to end the Reef King for good (#4623)
+
+- **It hangs far out past his throne** (`Unburied`, `reef/UnburiedShape`): a dead giant on its back in the air over the Black Reef, 195 blocks long, with no head. While his sky
+  is shut the red in the ground runs toward it. It doesn't fight; up to four drakes circle it. Fly or sail up and walk about on it.
+- **Six to ten people asleep on it**, in pale cocoons: folk from long ago, and up to five of your own dead characters who died in the black (`BlackDead`).
+- **Their best day** (`BestDay`, in a world of its own): a hand on a cocoon and you're in it: a feast, a wedding, a harvest or a child's first steps, with one thing in the room that
+  doesn't belong. Strike it and they wake and go quiet. The door lets you out. Stay longer than 45 seconds and you come out slow and heavy, the longer the worse.
+- **The thread**: with all of them awake a black thread hangs from its neck to the ground. A Star Piece used on it cuts it.
+- **From then on he dies where he falls**, wherever he's beaten: nobody has to carry him to the sun, and whoever beat him has his place.
+- Operators: `/blackshell unburied`, `/blackshell unburied wake`, `/blackshell unburied cut`, `/blackshell unburied reset`.
+- Built, with game tests; not played.
+
+## 0.42.2 (2027-01-01): follow Kingdoms' moved classes and skills (#4605)
+
+- Nothing changes in play. Where Powers calls Kingdoms by a class's name as text, it has the new folder in it: `Skills`, `Stats`, `Classes`, `ClassTrees`, `ClassPerks`, `Learnables`, `Rangers`, `TinkerPerks`, `TreeLocks`, `Feats`, `Renown`, `BruteRage`, `SmokeScreen`.
+- **Update Powers and Kingdoms together**: an older one of either doesn't find the other's skills and stats.
+- Built, not played.
+
+## 0.42.3 (2027-01-01): waking up inside the black instead of dying (#4625)
+
+- **Who**: once a night while his black is over the sky, if your symbiote is at one with you (a bond of 60 or more). When your wounds would finish you, you wake inside it instead (`InsideBlack`).
+- **The pale land** (`reef/PaleLand`): our own hills with the colour and the life gone out of them, grey-white and silent. Your body lies where you fell, out there, with everything on it.
+  Nobody can hurt or rob it. You take in nothing but your symbiote.
+- **Others who wore it** wake with you, two to four of them, your own dead characters who wore one first. They fight beside you and help with the chains.
+- **The pale drake** is chained 70 to 110 blocks off under a pale light, with four of the hive's guards about it. Strike or pull its three chains till they break and climb on. It flies you
+  home, and you wake in your body with three hearts.
+- Die in there, or stay five minutes, and you die as you would have. If the sky breaks or you log out, you're back in your body, alive.
+- Operators: `/blackshell inside`, `/blackshell inside free`, `/blackshell inside home`.
+- Figures of the Unburied's sleepers that were saved with their land go at the end of the tick, not while the game is still loading them.
+- Built, with game tests; not played.

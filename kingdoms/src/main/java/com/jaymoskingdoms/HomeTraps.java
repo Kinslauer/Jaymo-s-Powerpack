@@ -77,7 +77,7 @@ public final class HomeTraps {
 	}
 
 	/** A Moss Trap or a Sentry Eye, whoever set it ({@link TinkerPerks} takes them apart, {@link Notice} spots them). */
-	static boolean isTrap(BlockState state) {
+	public static boolean isTrap(BlockState state) {
 		return trap != null && state.is(trap) || eye != null && state.is(eye);
 	}
 

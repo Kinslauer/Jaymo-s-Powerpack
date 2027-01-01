@@ -7,6 +7,8 @@ import com.jaymoskingdoms.fight.tactics.MobCombat;
 import com.jaymoskingdoms.fight.tactics.RangedTactics;
 import com.jaymoskingdoms.fight.tactics.Sidearms;
 import com.jaymoskingdoms.fight.tactics.WeaponSense;
+import com.jaymoskingdoms.player.skills.WarExtras;
+import com.jaymoskingdoms.player.skills.Workshop;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.Iterator;
@@ -125,7 +127,7 @@ public final class EarlyGuns {
 			this.guardReload = guardReload;
 		}
 
-		String id() {
+		public String id() {
 			return this.name().toLowerCase(Locale.ROOT);
 		}
 
@@ -139,7 +141,7 @@ public final class EarlyGuns {
 		}
 
 		/** One to hand out: Powers' TaCZ gun with TaCZ in, else Kingdoms' own. */
-		ItemStack stack() {
+		public ItemStack stack() {
 			ItemStack gun = TaczGuns.gun(this.id());
 			return gun.isEmpty() ? new ItemStack(this.item) : gun;
 		}
@@ -194,7 +196,7 @@ public final class EarlyGuns {
 	}
 
 	/** Whether {@code stack}, an early gun, has its charge in: a TaCZ one a round, Kingdoms' own its ball as a charge. */
-	static boolean loaded(ItemStack stack) {
+	public static boolean loaded(ItemStack stack) {
 		if (taczGun(stack)) {
 			return TaczGuns.rounds(stack) > 0;
 		}
@@ -207,7 +209,7 @@ public final class EarlyGuns {
 	}
 
 	/** Puts {@code ball} (with its powder, taken by the caller) into the early gun {@code stack}. */
-	static void load(ItemStack stack, ItemStack ball) {
+	public static void load(ItemStack stack, ItemStack ball) {
 		if (taczGun(stack)) {
 			TaczGuns.setRounds(stack, 1);
 		} else {
@@ -216,7 +218,7 @@ public final class EarlyGuns {
 	}
 
 	/** Spends the charge in the early gun {@code stack}. */
-	static void unload(ItemStack stack) {
+	public static void unload(ItemStack stack) {
 		if (taczGun(stack)) {
 			TaczGuns.setRounds(stack, 0);
 		} else {

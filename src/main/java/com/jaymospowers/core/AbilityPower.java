@@ -41,7 +41,7 @@ public final class AbilityPower {
 		if (!statLooked) {
 			statLooked = true;
 			try {
-				for (Object stat : Class.forName("com.jaymoskingdoms.Stats$Stat").getEnumConstants()) {
+				for (Object stat : Class.forName("com.jaymoskingdoms.player.skills.Stats$Stat").getEnumConstants()) {
 					if (((Enum<?>)stat).name().equals("POWER")) {
 						powerStat = stat;
 					}
@@ -58,7 +58,7 @@ public final class AbilityPower {
 		if (server && player.getUUID().equals(lastFor) && player.tickCount == lastTick) {
 			return lastPoints;
 		}
-		Object got = KingdomsCompat.call("Stats", "value", new Class<?>[] {Player.class, ((Enum<?>)powerStat).getDeclaringClass()}, 0, player, powerStat);
+		Object got = KingdomsCompat.call("player.skills.Stats", "value", new Class<?>[] {Player.class, ((Enum<?>)powerStat).getDeclaringClass()}, 0, player, powerStat);
 		int points = got instanceof Integer value ? Math.max(0, value) : 0;
 		if (server) {
 			lastFor = player.getUUID();
@@ -100,7 +100,7 @@ public final class AbilityPower {
 
 	/** {@code player}'s Ability Power share for {@code what} ("damage", "reach", "length"): Kingdoms' attribute, 0 without it. */
 	public static double share(Player player, String what) {
-		Object got = KingdomsCompat.call("Stats", "abilityShare", new Class<?>[] {Player.class, String.class}, 0.0, player, what);
+		Object got = KingdomsCompat.call("player.skills.Stats", "abilityShare", new Class<?>[] {Player.class, String.class}, 0.0, player, what);
 		return got instanceof Double d ? d : 0.0;
 	}
 

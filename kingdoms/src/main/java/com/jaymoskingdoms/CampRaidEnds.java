@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.fight.combat.Yielding;
+import com.jaymoskingdoms.player.skills.BruteSkills;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;

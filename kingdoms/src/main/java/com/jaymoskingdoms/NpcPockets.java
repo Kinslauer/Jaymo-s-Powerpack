@@ -6,6 +6,7 @@ import com.jaymoskingdoms.money.PurseContents;
 import com.jaymoskingdoms.player.faith.PatronBooks;
 import com.jaymoskingdoms.player.gear.NamedGear;
 import com.jaymoskingdoms.player.gear.WornGear;
+import com.jaymoskingdoms.player.skills.RpgKit;
 import com.jaymoskingdoms.player.training.LessonSteps;
 import java.util.ArrayList;
 import java.util.Collections;

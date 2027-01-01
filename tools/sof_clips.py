@@ -18,6 +18,7 @@ Library 1.2.8's loader and renderer):
    (when each lands, when the next may start, the whirlwind's turns).
  * The head keeps looking where its owner looks (its rotation `pal.disabled`) except in the whirlwind, which spins it.
  * The walking, sprinting and moving-guard clips leave the legs to the vanilla walk, which follows any direction and pace.
+   The vindicator's own walk carries its whole body half a block ahead of itself, so its hips are put back over those legs.
  * The guard is their block as the middle line; the high and low lines are it with both arms raised or lowered.
 """
 import importlib.util
@@ -300,6 +301,10 @@ def convert(animation, loops, legs, head_follows, pitch):
                 angles = FIERY.euler(pose.r, anchor)
                 where = pose.point(pivot)
                 shift = [where[0] - pivot[0], -(where[1] - pivot[1]), where[2] - pivot[2]]
+                if not legs and RIG is VINDICATOR_RIG:
+                    hips = world("body", bones, t, {}).point((0.0, 12.0, 0.0))
+                    shift[0] -= hips[0]
+                    shift[2] -= hips[2]
             previous = angles
             rotations.append([math.degrees(a) for a in angles])
             positions.append(shift)

@@ -43,6 +43,14 @@ public class PastShade extends Mob {
 		FabricDefaultAttributeRegistry.register(TYPE, Mob.createMobAttributes());
 	}
 
+	/** One of {@code player}, stood at {@code at}, and nobody's to move. */
+	public static @org.jspecify.annotations.Nullable PastShade stand(ServerLevel level, UUID player, net.minecraft.world.phys.Vec3 at, float yaw) {
+		PastShade shade = new PastShade(TYPE, level);
+		shade.of(level.getServer(), player);
+		shade.snapTo(at.x, at.y, at.z, yaw, 0.0F);
+		return level.addFreshEntity(shade) ? shade : null;
+	}
+
 	/** It's {@code player}, whether or not they're on just now. */
 	void of(MinecraftServer server, UUID player) {
 		ServerPlayer on = server.getPlayerList().getPlayer(player);

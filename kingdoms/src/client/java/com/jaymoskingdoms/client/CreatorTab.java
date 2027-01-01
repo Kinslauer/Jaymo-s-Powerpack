@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.client;
 
-import com.jaymoskingdoms.Sparks;
+import com.jaymoskingdoms.player.skills.Sparks;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;

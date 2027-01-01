@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.skills.TinkerPerks;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -139,7 +140,7 @@ public final class TierGate {
 	}
 
 	/** Sets aside the offers beyond {@code player}'s tier, and puts back the ones set aside that their tier has reached. */
-	static void filter(ServerPlayer player, AbstractVillager merchant) {
+	public static void filter(ServerPlayer player, AbstractVillager merchant) {
 		List<MerchantOffer> stash = new ArrayList<>(merchant.getAttachedOrElse(STASH, List.of()));
 		MerchantOffers offers = merchant.getOffers();
 		boolean changed = false;

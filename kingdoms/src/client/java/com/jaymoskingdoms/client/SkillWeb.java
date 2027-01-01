@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.client;
 
-import com.jaymoskingdoms.Skills;
+import com.jaymoskingdoms.player.skills.Skills;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -134,7 +134,7 @@ final class SkillWeb {
 
 	/** Whether {@code perk} sits on a pillar's branch of the web: not a bridge, not the Scholar's, not moved into a class tree. */
 	private static boolean onWeb(Skills.Perk perk) {
-		return !perk.bridge() && perk.pillar.web() && com.jaymoskingdoms.ClassTrees.moved(perk) == null;
+		return !perk.bridge() && perk.pillar.web() && com.jaymoskingdoms.player.skills.ClassTrees.moved(perk) == null;
 	}
 
 	static {
@@ -187,7 +187,7 @@ final class SkillWeb {
 				}
 				nodes.add(new SkillLayout.Node(perk.name(), parents, perk.column));
 				// the weapon skills' upgrades: each with the other of its pair, as a fork
-				Skills.Perk fork = com.jaymoskingdoms.WeaponUpgradePerks.fork(perk);
+				Skills.Perk fork = com.jaymoskingdoms.player.skills.WeaponUpgradePerks.fork(perk);
 				if (fork != null && BRANCHES.get(fork) == b && !forked.contains(perk)) {
 					forked.add(perk);
 					forked.add(fork);

@@ -768,7 +768,7 @@ public final class Finishers {
 		java.lang.reflect.Method rank = null, forbids = null;
 		if (KINGDOMS) {
 			try {
-				rank = Class.forName("com.jaymoskingdoms.Skills").getMethod("rank", Player.class, String.class);
+				rank = Class.forName("com.jaymoskingdoms.player.skills.Skills").getMethod("rank", Player.class, String.class);
 			} catch (ReflectiveOperationException | LinkageError e) {
 				rank = null;
 			}

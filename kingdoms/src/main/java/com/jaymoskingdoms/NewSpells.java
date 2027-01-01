@@ -1,5 +1,8 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.skills.ClassCasters;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.FeatsMagic;
 import com.jaymoskingdoms.world.animals.Passers;
 import java.util.List;
 import java.util.Map;

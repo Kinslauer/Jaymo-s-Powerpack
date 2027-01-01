@@ -2,7 +2,7 @@ package com.jaymoskingdoms.client.astronomy;
 
 import com.jaymoskingdoms.client.Ui;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.Skills;
+import com.jaymoskingdoms.player.skills.Skills;
 import com.jaymoskingdoms.astronomy.AstronomersJournal;
 import com.jaymoskingdoms.astronomy.Celestial;
 import com.jaymoskingdoms.astronomy.Measurements;

@@ -261,7 +261,7 @@ public final class DisasterRelief {
 	}
 
 	/** A court wizard, spoken to, tells {@code player} what the stars foretell, if anything. Whether he had something. */
-	static boolean foretell(ServerLevel level, ServerPlayer player, LivingEntity wizard) {
+	public static boolean foretell(ServerLevel level, ServerPlayer player, LivingEntity wizard) {
 		List<Component> lines = Calamities.foretold(level, wizard.blockPosition());
 		if (lines.isEmpty()) {
 			return false;

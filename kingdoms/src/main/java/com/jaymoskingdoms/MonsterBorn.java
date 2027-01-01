@@ -1,6 +1,8 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.HeritageVariants.Variant;
+import com.jaymoskingdoms.player.skills.Skills;
+import com.jaymoskingdoms.player.skills.Stats;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.List;

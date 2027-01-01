@@ -13,7 +13,7 @@ import com.jaymoskingdoms.McaCompat;
 import com.jaymoskingdoms.OldAge;
 import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.RunForHelp;
-import com.jaymoskingdoms.Stats;
+import com.jaymoskingdoms.player.skills.Stats;
 import com.jaymoskingdoms.fight.pathing.NpcPace;
 import com.jaymoskingdoms.mixin.MobAccessor;
 import java.util.Map;

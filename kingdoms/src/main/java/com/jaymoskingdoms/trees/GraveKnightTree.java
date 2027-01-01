@@ -1,23 +1,23 @@
 package com.jaymoskingdoms.trees;
 
-import static com.jaymoskingdoms.GraveKnight.BLOOD;
-import static com.jaymoskingdoms.GraveKnight.BLOODTIDE;
-import static com.jaymoskingdoms.GraveKnight.BONE_REND;
-import static com.jaymoskingdoms.GraveKnight.CALL;
-import static com.jaymoskingdoms.GraveKnight.COLD;
-import static com.jaymoskingdoms.GraveKnight.FROST;
-import static com.jaymoskingdoms.GraveKnight.GHOUL;
-import static com.jaymoskingdoms.GraveKnight.GRIP;
-import static com.jaymoskingdoms.GraveKnight.HEARTBLOW;
-import static com.jaymoskingdoms.GraveKnight.PESTILENCE;
-import static com.jaymoskingdoms.GraveKnight.PLAGUE;
-import static com.jaymoskingdoms.GraveKnight.RIME;
-import static com.jaymoskingdoms.GraveKnight.ROAD;
+import static com.jaymoskingdoms.player.skills.GraveKnight.BLOOD;
+import static com.jaymoskingdoms.player.skills.GraveKnight.BLOODTIDE;
+import static com.jaymoskingdoms.player.skills.GraveKnight.BONE_REND;
+import static com.jaymoskingdoms.player.skills.GraveKnight.CALL;
+import static com.jaymoskingdoms.player.skills.GraveKnight.COLD;
+import static com.jaymoskingdoms.player.skills.GraveKnight.FROST;
+import static com.jaymoskingdoms.player.skills.GraveKnight.GHOUL;
+import static com.jaymoskingdoms.player.skills.GraveKnight.GRIP;
+import static com.jaymoskingdoms.player.skills.GraveKnight.HEARTBLOW;
+import static com.jaymoskingdoms.player.skills.GraveKnight.PESTILENCE;
+import static com.jaymoskingdoms.player.skills.GraveKnight.PLAGUE;
+import static com.jaymoskingdoms.player.skills.GraveKnight.RIME;
+import static com.jaymoskingdoms.player.skills.GraveKnight.ROAD;
 
-import com.jaymoskingdoms.ClassTrees;
-import com.jaymoskingdoms.Classes.PlayerClass;
-import com.jaymoskingdoms.GraveKnight;
-import com.jaymoskingdoms.PactArts;
+import com.jaymoskingdoms.player.skills.ClassTrees;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.GraveKnight;
+import com.jaymoskingdoms.player.skills.PactArts;
 import java.util.List;
 import java.util.Set;
 

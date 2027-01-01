@@ -200,6 +200,19 @@ public abstract class WindDragon extends AbstractHorse {
 	public float flapPhase, flapPhaseO, glideAnim, glideAnimO, pitchAnim, pitchAnimO, swimAnim, swimAnimO;
 	/** (0.7.522) How far it has risen onto its hind legs ({@link #standing}), eased, for its model. */
 	public float standAnim, standAnimO;
+	/** Its wings on the ground: 0 folded, 1 flung open (it roars, warns someone off, lands, breathes, or has a stretch). */
+	public float wingsAnim, wingsAnimO;
+	/** Client: ticks its wings stay flung open yet ({@link #FLARE}), and until its next stretch. */
+	private int flareLeft, roarLeft, stretchIn;
+	/** The entity event for flinging its wings open, and how long they stay so (ticks). */
+	static final byte FLARE = 87;
+	static final int FLARE_TICKS = 50, ROAR_TICKS = 72;
+	/** Stood idle it has a stretch about this often, for this long (ticks); a hatchling tries its wings far oftener. */
+	static final int STRETCH_EVERY = 1100, STRETCH_TICKS = 36, FLUTTER_EVERY = 260, FLUTTER_TICKS = 44;
+	/** The quickest and slowest its wings open and shut on the ground (share a tick). */
+	static final float WINGS_OPEN = 0.09F, WINGS_SHUT = 0.05F;
+	/** A wingbeat at the usual stroke ({@link #flapPhase} at 0.32 a tick) lasts this long (seconds). */
+	public static final float USUAL_BEAT = Mth.TWO_PI / 0.32F / 20.0F;
 	/** (0.7.522) The move the model is playing ({@link #action}) and how many ticks it has been playing it. */
 	public int actionSeen, actionAge;
 	/** The move whose starting sound this client has played (the Saint's Dragons models, {@link SaintsSounds}). */
@@ -232,6 +245,9 @@ public abstract class WindDragon extends AbstractHorse {
 	static final double CALL_STOP = 6.0;
 	/** The rider's bite and dive slam cooldowns, for the HUD's ready marks (bite << 8 | slam). */
 	private static final EntityDataAccessor<Integer> DATA_COOLDOWNS = SynchedEntityData.defineId(WindDragon.class, EntityDataSerializers.INT);
+	/** How far a hatchling has grown (0 just hatched, 100 all but grown): its wings grow with it. */
+	private static final EntityDataAccessor<Byte> DATA_GROWN = SynchedEntityData.defineId(WindDragon.class, EntityDataSerializers.BYTE);
+	static final int GROWN_EVERY = 100;
 
 	/** Its head, neck, tail and wings, to be aimed at ({@link DragonPart}). */
 	private final DragonPart[] parts;
@@ -381,6 +397,7 @@ public abstract class WindDragon extends AbstractHorse {
 		builder.define(DATA_TAMER, -1);
 		builder.define(DATA_LOOK, 0);
 		builder.define(DATA_COOLDOWNS, 0);
+		builder.define(DATA_GROWN, (byte) 0);
 	}
 
 	@Override
@@ -776,6 +793,9 @@ public abstract class WindDragon extends AbstractHorse {
 			this.slamCool--;
 		}
 		this.entityData.set(DATA_COOLDOWNS, Math.min(this.biteCool, 255) << 8 | Math.min(this.slamCool, 255));
+		if (this.isBaby() && this.tickCount % GROWN_EVERY == 1) {
+			this.entityData.set(DATA_GROWN, (byte) Mth.clamp(100 + this.getAge() * 100 / -AgeableMob.BABY_START_AGE, 0, 100));
+		}
 		// breath, the wild one's and the rider's
 		boolean riderBreath = this.isTamed() && this.riderBreathUntil >= this.tickCount && !exhausted();
 		if (this.breathTicks > 0 || riderBreath) {
@@ -912,6 +932,7 @@ public abstract class WindDragon extends AbstractHorse {
 		this.patrolLeft = 0;
 		this.landingHome = false;
 		this.level().playSound(null, this.blockPosition(), DragonSounds.roar(element()).value(), SoundSource.NEUTRAL, 3.0F, 1.0F);
+		flare();
 	}
 
 	/** Sneak-use with empty hands: follow, then sit, then wander about here, then follow again. */
@@ -1186,6 +1207,7 @@ public abstract class WindDragon extends AbstractHorse {
 			if (valid(near)) {
 				target = near;
 				level.playSound(null, this.blockPosition(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 3.0F, 0.7F);
+				flare();
 			}
 		}
 		// (0.7.613) a monster hunter goes for the nearest hostile mob it can see (looking twice a second)
@@ -1467,7 +1489,7 @@ public abstract class WindDragon extends AbstractHorse {
 		}
 		this.setDeltaMovement(this.getDeltaMovement().lerp(want, TURN_EASE));
 		if (want.y > -0.1 && this.level() instanceof net.minecraft.server.level.ServerLevel server) {
-			com.jaymoskingdoms.WorldSounds.wingbeat(server, this, "flap", 15, 21, this.getSoundSource(), SoundEvents.ENDER_DRAGON_FLAP, flapVolume(), 0.75F);
+			com.jaymoskingdoms.WorldSounds.wingbeat(server, this, "flap", Math.round(15 * beatSeconds() / USUAL_BEAT), Math.round(21 * beatSeconds() / USUAL_BEAT), this.getSoundSource(), SoundEvents.ENDER_DRAGON_FLAP, flapVolume(), 0.75F);
 		}
 		face(this.getDeltaMovement());
 	}
@@ -1610,6 +1632,7 @@ public abstract class WindDragon extends AbstractHorse {
 		this.entityData.set(DATA_TRUST, now);
 		if (this.tickCount >= this.lashUntil || this.foe != who) {
 			level.playSound(null, this.blockPosition(), SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 2.0F, 0.7F);
+			flare();
 		}
 		this.foe = who;
 		this.lashUntil = this.tickCount + LASH_TICKS;
@@ -1964,6 +1987,7 @@ public abstract class WindDragon extends AbstractHorse {
 		this.pitchAnimO = this.pitchAnim;
 		this.swimAnimO = this.swimAnim;
 		this.standAnimO = this.standAnim;
+		this.wingsAnimO = this.wingsAnim;
 		boolean air = this.airborne();
 		if (this.flyAnim > 0.5F && !air && this.onGround()) {
 			this.landAnim = 1.0F;
@@ -1977,12 +2001,13 @@ public abstract class WindDragon extends AbstractHorse {
 		// fast and level or falling: it glides; climbing, hovering or slow: it beats hard
 		boolean gliding = v.horizontalDistance() > 0.45 && v.y < 0.02 && !flag(BREATHING);
 		this.glideAnim = Mth.approach(this.glideAnim, gliding ? 1.0F : 0.0F, 0.05F);
-		float rate = air ? (v.y > 0.05 ? 0.42F : flag(BREATHING) ? 0.3F : 0.32F) * (1.0F - this.glideAnim * 0.7F) : 0.08F;
+		float rate = air ? (v.y > 0.05 ? 0.42F : flag(BREATHING) ? 0.3F : 0.32F) * (1.0F - this.glideAnim * 0.7F) * USUAL_BEAT / beatSeconds() : 0.08F;
 		this.flapPhase += rate;
 		float pitch = air ? (float)Mth.clamp(-v.y * 1.2, -0.6, 0.6) : 0.0F;
 		this.pitchAnim += (pitch - this.pitchAnim) * 0.2F;
 		this.swimAnim = Mth.approach(this.swimAnim, this.isInWater() && !air ? 1.0F : 0.0F, 0.1F);
 		this.standAnim = Mth.approach(this.standAnim, standing() ? 1.0F : 0.0F, 0.05F);
+		animateWings(air, v);
 		// fast on its wings: a thin trail off each wing tip
 		if (air && flies() && v.horizontalDistance() > 0.75 && this.tickCount % 2 == 0) {
 			float yaw = this.yBodyRot * Mth.DEG_TO_RAD;
@@ -1998,6 +2023,79 @@ public abstract class WindDragon extends AbstractHorse {
 			this.actionAge = 0;
 		} else {
 			this.actionAge++;
+		}
+	}
+
+	/** Its wings on the ground: shut, but for a roar, a landing, its breath, and a stretch now and then. */
+	private void animateWings(boolean air, Vec3 v) {
+		boolean idle = !air && v.horizontalDistanceSqr() < 0.0004 && !this.isVehicle() && !sitting() && !grounded() && this.hurtTime <= 0;
+		if (this.flareLeft > 0) {
+			this.flareLeft--;
+		}
+		if (this.roarLeft > 0) {
+			this.roarLeft--;
+		}
+		if (idle && --this.stretchIn <= 0) {
+			boolean young = this.isBaby();
+			int every = young ? FLUTTER_EVERY : STRETCH_EVERY;
+			// (the first time only picks a moment, so a flight of them don't all stretch as they load)
+			if (this.stretchIn < 0) {
+				this.stretchIn = this.random.nextInt(every);
+			} else {
+				this.flareLeft = Math.max(this.flareLeft, young ? FLUTTER_TICKS : STRETCH_TICKS);
+				this.stretchIn = every / 2 + this.random.nextInt(every);
+			}
+		}
+		boolean open = !air && !sitting() && (this.flareLeft > 0 || this.landAnim > 0.0F || flag(BREATHING));
+		this.wingsAnim = Mth.approach(this.wingsAnim, open ? 1.0F : 0.0F, open ? WINGS_OPEN : WINGS_SHUT);
+	}
+
+	/** How long one of its wingbeats takes at a steady stroke (seconds): the bigger it is, the slower it beats. */
+	protected float beatSeconds() {
+		return USUAL_BEAT;
+	}
+
+	/**
+	 * How fast to play a looping wingbeat (one beat every {@code period} seconds of {@code anim}) so it keeps step with its
+	 * stroke ({@link #flapPhase}): at the stroke's own rate, a little quicker or slower while it's ahead or behind.
+	 */
+	float beatSpeed(com.geckolib.animation.AnimationController<?> controller, com.geckolib.animation.RawAnimation anim, float period) {
+		float speed = (this.flapPhase - this.flapPhaseO) * 20.0F * period / Mth.TWO_PI;
+		if (controller.isTransitioning() || !anim.equals(controller.getCurrentRawAnimation())) {
+			return speed;
+		}
+		float ahead = this.flapPhase - (float) (controller.getCurrentAnimationTime() % period) * Mth.TWO_PI / period;
+		return speed * (1.0F + 0.5F * Mth.sin(ahead));
+	}
+
+	/** How far its wings have grown: 0 as it hatches, 1 grown up. */
+	public float grown() {
+		return this.isBaby() ? this.entityData.get(DATA_GROWN) / 100.0F : 1.0F;
+	}
+
+	/** How long its wings stay open for a roar (ticks). */
+	protected int flareTicks() {
+		return FLARE_TICKS;
+	}
+
+	/** Client: whether it's roaring or warning someone off now (not just having a stretch). */
+	public boolean roaring() {
+		return this.roarLeft > 0;
+	}
+
+	/** Server: it roars or warns someone off, and if it's on the ground its wings fly open. */
+	protected void flare() {
+		if (!this.airborne()) {
+			this.level().broadcastEntityEvent(this, FLARE);
+		}
+	}
+
+	@Override
+	public void handleEntityEvent(byte event) {
+		if (event == FLARE) {
+			this.flareLeft = this.roarLeft = flareTicks();
+		} else {
+			super.handleEntityEvent(event);
 		}
 	}
 
@@ -2220,5 +2318,14 @@ public abstract class WindDragon extends AbstractHorse {
 	@Override
 	public int getAmbientSoundInterval() {
 		return 400;
+	}
+
+	/** Its growl now and then, its wings flung open with it every third time or so. */
+	@Override
+	public void playAmbientSound() {
+		super.playAmbientSound();
+		if (!this.level().isClientSide() && !this.isBaby() && !this.isVehicle() && !flag(SITTING) && this.random.nextInt(3) == 0) {
+			flare();
+		}
 	}
 }

@@ -1,8 +1,8 @@
 package com.jaymoskingdoms.fieldguide;
 
-import com.jaymoskingdoms.Classes;
-import com.jaymoskingdoms.Skills;
 import com.jaymoskingdoms.fight.stealth.TrailReading;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.Skills;
 import com.mojang.authlib.GameProfile;
 import java.util.List;
 import java.util.Map;

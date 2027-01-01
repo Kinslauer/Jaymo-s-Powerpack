@@ -2,7 +2,7 @@ package com.jaymoskingdoms.wild;
 
 import com.jaymoskingdoms.Crumbs;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.Skills;
+import com.jaymoskingdoms.player.skills.Skills;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.UUID;

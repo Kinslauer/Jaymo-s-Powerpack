@@ -1,10 +1,10 @@
 package com.jaymoskingdoms.trees;
 
-import static com.jaymoskingdoms.Classes.PlayerClass.RIDER;
+import static com.jaymoskingdoms.player.skills.Classes.PlayerClass.RIDER;
 
-import com.jaymoskingdoms.ClassTrees;
-import com.jaymoskingdoms.Classes.PlayerClass;
-import com.jaymoskingdoms.WarExtras;
+import com.jaymoskingdoms.player.skills.ClassTrees;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.WarExtras;
 import com.jaymoskingdoms.equestrian.Horsemanship;
 import java.util.List;
 import java.util.Set;

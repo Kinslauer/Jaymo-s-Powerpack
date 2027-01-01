@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.tinker;
 
-import com.jaymoskingdoms.ClassTrees;
+import com.jaymoskingdoms.player.skills.ClassTrees;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.money.Money;
 import java.lang.invoke.MethodHandle;

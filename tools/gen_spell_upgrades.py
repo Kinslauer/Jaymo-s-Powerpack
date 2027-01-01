@@ -876,7 +876,7 @@ WEAPON = [
                   area_impact=blast(2.5, [burst('spell_engine:smoke_medium', 10, None, 0.2), burst('spell_engine:magic_spark', 15, GOLD, 0.4)],
                                     'minecraft:entity.generic.explode'))}, 'minecraft:tnt'),
 ]
-WEAPON_JAVA = os.path.join(ROOT, 'kingdoms/src/main/java/com/jaymoskingdoms/WeaponUpgradePerks.java')
+WEAPON_JAVA = os.path.join(ROOT, 'kingdoms/src/main/java/com/jaymoskingdoms/player/skills/WeaponUpgradePerks.java')
 
 
 EFFECTS = {
@@ -1061,7 +1061,7 @@ BRUTE_PLAN = [
 def write_weapon_perks():
     """The weapon upgrades' perks: their enum entries in Skills (between the markers, last so no ordinal moves) and the
     class that ties each to its spell, the perk it shuts and its picture."""
-    skills_path = os.path.join(ROOT, 'kingdoms/src/main/java/com/jaymoskingdoms/Skills.java')
+    skills_path = os.path.join(ROOT, 'kingdoms/src/main/java/com/jaymoskingdoms/player/skills/Skills.java')
     src = open(skills_path).read()
     start, end = '\t\t// <weapon-upgrades> (tools/gen_spell_upgrades.py)\n', '\t\t// </weapon-upgrades>\n'
     entries = []
@@ -1075,9 +1075,9 @@ def write_weapon_perks():
     for i, (rid, key, name, desc, spells, item) in enumerate(WEAPON):
         partner = WEAPON[i + 1 if i % 2 == 0 else i - 1][1]
         rows.append(f'\t\tnew Row(Perk.WE_{key.upper()}, "{NS}:up_{key}", Perk.WE_{partner.upper()}, "{item}"), // {rid}')
-    java = f"""package com.jaymoskingdoms;
+    java = f"""package com.jaymoskingdoms.player.skills;
 
-import com.jaymoskingdoms.Skills.Perk;
+import com.jaymoskingdoms.player.skills.Skills.Perk;
 import java.util.List;
 
 /**
@@ -1191,9 +1191,9 @@ def write():
                          f'List.of({req}), List.of({fork}){sp}); // {n.rid}')
     java = f'''package com.jaymoskingdoms.trees;
 
-import static com.jaymoskingdoms.Classes.PlayerClass.*;
+import static com.jaymoskingdoms.player.skills.Classes.PlayerClass.*;
 
-import com.jaymoskingdoms.SpellUpgrades;
+import com.jaymoskingdoms.player.skills.SpellUpgrades;
 import java.util.EnumSet;
 import java.util.List;
 

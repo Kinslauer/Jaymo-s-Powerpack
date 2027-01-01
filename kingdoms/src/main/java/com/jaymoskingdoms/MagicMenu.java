@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.skills.FeatsMagic;
 import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -110,7 +111,7 @@ public final class MagicMenu {
 	}
 
 	/** Whether {@code player} has any magic the screen would show: the everyday spells, their blood's gift, or rituals. */
-	static boolean hasMagic(ServerPlayer player) {
+	public static boolean hasMagic(ServerPlayer player) {
 		return Cantrips.caster(player) || FeatsMagic.ritualist(player) || BloodTouch.of(player) != null;
 	}
 

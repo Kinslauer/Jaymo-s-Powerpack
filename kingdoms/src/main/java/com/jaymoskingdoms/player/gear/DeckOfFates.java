@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.player.gear;
 
 import com.jaymoskingdoms.Castle;
-import com.jaymoskingdoms.Classes;
+import com.jaymoskingdoms.player.skills.Classes;
 import com.jaymoskingdoms.Crowns;
 import com.jaymoskingdoms.Faction;
 import com.jaymoskingdoms.Factions;
@@ -13,7 +13,7 @@ import com.jaymoskingdoms.Languages;
 import com.jaymoskingdoms.Menus;
 import com.jaymoskingdoms.Nemesis;
 import com.jaymoskingdoms.Reputation;
-import com.jaymoskingdoms.Skills;
+import com.jaymoskingdoms.player.skills.Skills;
 import com.jaymoskingdoms.fight.tactics.FoeStudy;
 import java.util.ArrayList;
 import java.util.HashMap;

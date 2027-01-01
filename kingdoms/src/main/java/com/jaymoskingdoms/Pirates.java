@@ -195,7 +195,7 @@ public final class Pirates {
 	}
 
 	/** Jaymo's Powers' TaCZ flintlock pistol's gun name. */
-	static final String TACZ_PISTOL = "flintlock_pistol";
+	public static final String TACZ_PISTOL = "flintlock_pistol";
 
 	/**
 	 * A flintlock pistol: Jaymo's Powers' TaCZ one, the player's own (Andy, 2026-12-18: "make all the medieval weapons into

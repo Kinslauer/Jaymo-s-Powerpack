@@ -6,7 +6,7 @@ import com.jaymoskingdoms.GuardWatch;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.Reputation;
-import com.jaymoskingdoms.RogueExtras;
+import com.jaymoskingdoms.player.skills.RogueExtras;
 import com.jaymoskingdoms.Theft;
 import com.jaymoskingdoms.Trespass;
 import com.jaymoskingdoms.Worker;

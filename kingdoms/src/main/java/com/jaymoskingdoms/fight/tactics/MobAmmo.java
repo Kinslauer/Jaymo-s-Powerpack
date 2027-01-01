@@ -9,7 +9,7 @@ import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.McaCompat;
 import com.jaymoskingdoms.player.faith.PatronChampion;
 import com.jaymoskingdoms.PowderMagazine;
-import com.jaymoskingdoms.RogueExtras;
+import com.jaymoskingdoms.player.skills.RogueExtras;
 import com.jaymoskingdoms.Rulers;
 import com.jaymoskingdoms.ScalebaneArcher;
 import com.jaymoskingdoms.Worker;

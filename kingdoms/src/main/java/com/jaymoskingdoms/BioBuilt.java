@@ -2,6 +2,8 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.fight.stealth.HiddenBlade;
 import com.jaymoskingdoms.night.undead.Thralls;
+import com.jaymoskingdoms.player.skills.Skills;
+import com.jaymoskingdoms.player.skills.TreeLocks;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
 import java.util.Map;

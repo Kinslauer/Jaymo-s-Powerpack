@@ -33062,3 +33062,41 @@ them but the server.
 ## 0.28.33 (2027-01-01): a Tinkerer can climb into the Reef King's giant (#4620)
 
 - `TinkerPerks#tinkerer` tells Jaymo's Powers who is a Tinkerer, for the Pallbearer's open chest.
+
+## 0.28.34 (2027-01-01): every Mohknee house has its own crest (#4606)
+
+- Andy (Mohknee picks): "Every house its own crest. A mark on its banners, its gate and its people's clothes, so you know whose land you're on."
+- Every realm and village sworn to the Akane or the Sumi keeps its clan's colours and is given one of twelve crests for good: blossom, three commas, moon, three scales, four diamonds, crane, wave, fan, maple, bamboo, mountain, four eyes. No two houses of a clan share one until all twelve are in use. Settlements that already stand get theirs too.
+- It's on their shields and banners (a castle's own banners are changed for it), on two new banners either side of the torii, and on the back and breast of everyone who lives there. The clans' own people wear the clan's mark, the sun or the disc.
+- `HouseCrests` (new), `CrestLook` (client), `Outfits.heraldry` and `layers`, `BlossomClans.tick`; art by `tools/gen_house_crests.py`. Under a cape or a bulky armour the mark on the body may not show. Not played: how it sits on people is unseen.
+
+## 0.28.35 (2027-01-01): illagers keep their body together when they swing (#4619)
+
+- **Illagers**: a vindicator's or pillager's torso now leans and turns with its swings, stances, rolls and two-handed holds. Before, only the head, arms and legs took the pose and the torso stayed upright behind them (`MobAnimations.apply`).
+- **Vindicators walking to a fight**: the upper body was drawn half a block ahead of the legs. Its hips sit over them again (`sof_vindicator_walk`, `tools/sof_clips.py`).
+
+## 0.28.36 (2027-01-01): faces for the people asleep on the Reef King's headless giant (#4623)
+
+- `PastFolk` keeps how somebody looked, a dead character of yours too, and puts it on them again for Jaymo's Powers, in their dream and out of it.
+
+## 0.28.37 (2027-01-01): Kingdoms' classes and skills in a folder of their own (#4605)
+
+- **Nothing changes in play.** 83 loose classes moved out of the first package, by subject (tools/kingdoms_subjects.txt), into `player/skills`: the classes, their skill trees, perks, stats and points.
+- 324 classes, methods and fields that only neighbours could use are public now, since those neighbours are a folder away. Names Powers and Kitchen know them by follow, and so do the two scripts that read or write these classes.
+- Built, not played.
+
+## 0.28.38 (2027-01-01): dragons shut their wings on the ground, and beat them better (#4626)
+
+- **Notus and Boreas** fold their wings down their flanks like a cloak when they stand, walk or fight on the ground. In the
+  air the stroke starts at the shoulder and runs out to the tip, a little slower for Boreas than for Notus.
+- **The Aether Dragon** keeps its feathers and now folds them along its sides (about 10 blocks wide on the ground, was 18).
+  Its stroke aloft is wide and steady; it no longer claps over its back or wraps under its belly.
+- **Ignivorus** keeps his wings shut when he stands, walks, bites, stamps or looses fireballs on the ground. He opens them to
+  fly, land, roar and sweep. Leon Saint's files are untouched; the fold is ours.
+- On the ground these dragons open their wings to roar, to warn somebody off and as they land, and stretch them now and then.
+  The near wing still comes down as a ramp when you climb one.
+- **Hatchlings** of Notus, Boreas and the Aether Dragon have short wings they can't manage yet, which grow as they do.
+- Each dragon now has its own wingbeat time (`WindDragon.beatSeconds`), which its flying speed still hurries or slows.
+- New: `WingBoards` (three boards a wing: fold, stroke, warning, ramp, hatchling), `WingFan` (Ignivorus's finger fan),
+  `WindDragon.flare`, entity event 87.
+- Built, and the poses checked against the approved pictures outside the game; not played.

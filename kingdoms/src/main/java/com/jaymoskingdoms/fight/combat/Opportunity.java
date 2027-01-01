@@ -1,10 +1,10 @@
 package com.jaymoskingdoms.fight.combat;
 
 import com.jaymoskingdoms.BetterCombatBridge;
-import com.jaymoskingdoms.FeatsBody;
-import com.jaymoskingdoms.FeatsFight;
+import com.jaymoskingdoms.player.skills.FeatsBody;
+import com.jaymoskingdoms.player.skills.FeatsFight;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.Paths;
+import com.jaymoskingdoms.player.skills.Paths;
 import com.jaymoskingdoms.PowersCompat;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;

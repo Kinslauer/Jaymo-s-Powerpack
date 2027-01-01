@@ -138,7 +138,7 @@ public final class BloodBlasts {
 	 * The skill bar's Draw Blood and Blood Barrage ({@link BarAbilities}), held down or let go: one of the two things J's hold
 	 * is, and never the sigil or the Imbue. {@code throwing}: the barrage (empty-handed), else the gathering.
 	 */
-	static void barHold(ServerPlayer player, boolean throwing, boolean down) {
+	public static void barHold(ServerPlayer player, boolean throwing, boolean down) {
 		if (!down) {
 			HOLDING.remove(player.getUUID());
 			return;
