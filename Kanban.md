@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2027-01-01 02:28). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2027-01-01 02:29). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -18,7 +18,6 @@ kanban-plugin: board
 - [ ] [[Inbox/graver-quests-4-the-other-watches|graver-quests-4-the-other-watches]] · for any · open
 - [ ] [[Inbox/graver-quests-5-light-and-rooms|graver-quests-5-light-and-rooms]] · for any · open
 - [ ] [[Inbox/graver-quests-6-small-errands|graver-quests-6-small-errands]] · for any · open
-- [ ] [[Inbox/reef-king-finish|reef-king-finish]] · for any · open
 - [ ] [[Inbox/sky-watchers-2-instruments|sky-watchers-2-instruments]] · for any · open
 - [ ] [[Inbox/sky-watchers-3-last-day-and-after|sky-watchers-3-last-day-and-after]] · for any · open
 - [ ] [[Inbox/sky-watchers-4-rough-charts|sky-watchers-4-rough-charts]] · for any · open
@@ -27,6 +26,7 @@ kanban-plugin: board
 - [ ] [[Inbox/sky-watchers-7-nobody-believes-them|sky-watchers-7-nobody-believes-them]] · for any · open
 - [ ] [[Inbox/sky-watchers-8-somebodys-looking-back|sky-watchers-8-somebodys-looking-back]] · for any · open
 - [ ] [[Inbox/uncharted-space-build|uncharted-space-build]] · for any · open
+- [ ] [[Inbox/reef-king-finish|reef-king-finish]] · for any · open
 
 
 ## Being built
