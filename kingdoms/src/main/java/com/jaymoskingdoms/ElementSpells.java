@@ -1,6 +1,8 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.bosses.Knowledge;
+import com.jaymoskingdoms.player.skills.ClassTrees;
+import com.jaymoskingdoms.player.skills.Classes;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -67,9 +69,9 @@ public final class ElementSpells {
 	 * of the ground. No scroll holds it: an Earth Sorcerer grows into it at {@link #DEEPBORE_LEVEL}. The spell itself is Jaymo's Powers'
 	 * ({@code core.EarthDrill}), so without Powers nobody knows it.
 	 */
-	static final String DEEPBORE = "deepbore";
+	public static final String DEEPBORE = "deepbore";
 	static final int DEEPBORE_LEVEL = 22;
-	static final List<String> IDS = List.of("glass_shards", "glass_spires", "glass_skin", "molten_glass", "fire_ring", "fire_pillars", "fire_lance",
+	public static final List<String> IDS = List.of("glass_shards", "glass_spires", "glass_skin", "molten_glass", "fire_ring", "fire_pillars", "fire_lance",
 		BLACK_FLAME, STORM_CLOAK);
 
 	/** The colours of each. */
@@ -766,7 +768,7 @@ public final class ElementSpells {
 	}
 
 	/** The class key while {@code player} holds a Fire Lance locked with another stream: a shove of the knot. True if it was one. */
-	static boolean lanceKey(ServerPlayer player) {
+	public static boolean lanceKey(ServerPlayer player) {
 		return LANCES.containsKey(player.getUUID()) && PowersCompat.lanceTap(player);
 	}
 

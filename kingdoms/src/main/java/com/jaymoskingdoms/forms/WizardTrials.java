@@ -2,7 +2,7 @@ package com.jaymoskingdoms.forms;
 
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.Casters;
-import com.jaymoskingdoms.Classes;
+import com.jaymoskingdoms.player.skills.Classes;
 import com.jaymoskingdoms.CourtWizards;
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.Faction;
@@ -543,7 +543,7 @@ public final class WizardTrials {
 		}
 		Post.aside(player.getUUID(), Component.translatable("tidings.jaymoskingdoms.trial." + (caster ? "caster" : "passed"), wizard.getDisplayName()));
 		// (0.7.516) and a Mage is taught the next spell they're ready for, free
-		String spell = Classes.is(player, Classes.PlayerClass.MAGE) ? com.jaymoskingdoms.Learnables.teachNext(player, true) : null;
+		String spell = Classes.is(player, Classes.PlayerClass.MAGE) ? com.jaymoskingdoms.player.skills.Learnables.teachNext(player, true) : null;
 		if (spell != null) {
 			Post.aside(player.getUUID(), Component.translatable("tidings.jaymoskingdoms.trial.spell", wizard.getDisplayName(), Component.translatable(spell)));
 		}

@@ -165,6 +165,11 @@ public class WebSymbioteBlob extends PathfinderMob {
 	/** The mobs it has been in already: it won't take them again. */
 	private final java.util.Set<java.util.UUID> spurned = new java.util.HashSet<>();
 	private int mobRest;
+	/** Ticks left of its daze, torn off somebody and thrown down ({@link #daze}): long enough to burn it or catch it. */
+	static final int TORN_DAZE = 100;
+	private int dazed;
+	/** Torn off somebody: it has no stomach for them or whoever did it ({@link #spurned}) unless they go for it again. */
+	private boolean torn;
 
 	/**
 	 * (0.15.52) The web slinger it left its last host for ({@link WebSymbioteInfection}): it makes for them, however far,
@@ -390,6 +395,18 @@ public class WebSymbioteBlob extends PathfinderMob {
 		return false;
 	}
 
+	/** Torn off somebody by {@code by}: it lies there {@link #TORN_DAZE} ticks, then keeps well away from them. */
+	WebSymbioteBlob daze(Entity by) {
+		this.dazed = TORN_DAZE;
+		this.torn = true;
+		return this.spurn(by);
+	}
+
+	@Override
+	protected boolean isImmobile() {
+		return this.dazed > 0 || super.isImmobile();
+	}
+
 	@Override
 	protected void registerGoals() {
 		this.goalSelector.addGoal(0, new FloatGoal(this));
@@ -412,6 +429,11 @@ public class WebSymbioteBlob extends PathfinderMob {
 		}
 		// (0.17.150) feeding on what it killed; the things it keeps; rampaging round its crater
 		if (WebSymbioteLife.blobTick(this, level)) {
+			return;
+		}
+		if (this.dazed > 0) {
+			this.dazed--;
+			this.quarry = null;
 			return;
 		}
 		this.rampageTick(level);
@@ -521,7 +543,7 @@ public class WebSymbioteBlob extends PathfinderMob {
 	private @Nullable LivingEntity foe(ServerLevel level) {
 		double range = WebSymbioteStrains.RIVAL_RANGE;
 		LivingEntity rival = level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(range),
-				e -> e != this && WebSymbioteStrains.rivals(this, e) && e.distanceTo(this) <= range && this.hunts(e)).stream()
+				e -> e != this && !this.cowed(e) && WebSymbioteStrains.rivals(this, e) && e.distanceTo(this) <= range && this.hunts(e)).stream()
 			.min(Comparator.comparingDouble(e -> e.distanceToSqr(this))).orElse(null);
 		boolean rampaging = this.rampageSite != null;
 		if (rival != null || this.strain() != WebSymbioteStrain.RED && !rampaging) {
@@ -529,9 +551,14 @@ public class WebSymbioteBlob extends PathfinderMob {
 		}
 		double aggro = rampaging ? RAMPAGE_AGGRO : RED_AGGRO_RANGE;
 		return level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(aggro),
-				e -> e != this && !(e instanceof net.minecraft.world.entity.decoration.ArmorStand) && e.distanceTo(this) <= aggro
+				e -> e != this && !this.cowed(e) && !(e instanceof net.minecraft.world.entity.decoration.ArmorStand) && e.distanceTo(this) <= aggro
 					&& this.inSite(e) && this.hunts(e)).stream()
 			.min(Comparator.comparingDouble(e -> e.distanceToSqr(this))).orElse(null);
+	}
+
+	/** Whether it was torn off somebody, and {@code e} is them or whoever did it: it leaves them be. */
+	boolean cowed(Entity e) {
+		return this.torn && this.spurned.contains(e.getUUID());
 	}
 
 	/** A risen body first (its old host's or anyone's), then the nearest web slinger without a symbiote, then any mob. */
@@ -849,6 +876,7 @@ public class WebSymbioteBlob extends PathfinderMob {
 		WebSymbioteLife.save(this, output);
 		// (saved: one it left, it never takes again, across a reload too)
 		if (!this.spurned.isEmpty()) {
+			output.putBoolean("torn", this.torn);
 			output.store("spurned", net.minecraft.core.UUIDUtil.CODEC.listOf(), java.util.List.copyOf(this.spurned));
 		}
 	}
@@ -857,6 +885,7 @@ public class WebSymbioteBlob extends PathfinderMob {
 	protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
 		super.readAdditionalSaveData(input);
 		WebSymbioteLife.load(this, input);
+		this.torn = input.getBooleanOr("torn", false);
 		input.read("spurned", net.minecraft.core.UUIDUtil.CODEC.listOf()).ifPresent(this.spurned::addAll);
 	}
 

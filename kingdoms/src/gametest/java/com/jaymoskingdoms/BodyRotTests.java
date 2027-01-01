@@ -71,6 +71,8 @@ public final class BodyRotTests {
 			}
 		}
 		final Pig pig = helper.spawn(EntityTypes.PIG, new BlockPos(3, 1, 3));
+		// (nobody spawns on a roof, which this floor is: it is put back)
+		pig.snapTo(helper.absoluteVec(net.minecraft.world.phys.Vec3.atBottomCenterOf(new BlockPos(3, 1, 3))));
 		pig.kill(helper.getLevel());
 		final Entity[] found = {null};
 		helper.startSequence().thenWaitUntil(() -> {
@@ -97,7 +99,8 @@ public final class BodyRotTests {
 			}).thenIdle(5).thenExecute(() -> {
 				check(helper, found[0].isRemoved(), "the body should have gone, and left its skeleton");
 				final List<Entity> bones = bodies(helper, found[0]);
-				check(helper, bones.size() == 1, "one skeleton should be left, not %s", bones.size());
+				check(helper, bones.size() == 1, "one skeleton should be left, not %s; the test is at %s", bones.stream().map(e -> e.position() + " " + e.entityTags()).toList(),
+					helper.absolutePos(BlockPos.ZERO));
 				final int wear = (int) call(bones.getFirst(), "wear");
 				check(helper, (wear >> FRAME_BIT & 1) == 1 && (wear >>> DRY_BIT) == 1, "bones with dried scraps on them should be left, not wear %s", wear);
 			}).thenSucceed();

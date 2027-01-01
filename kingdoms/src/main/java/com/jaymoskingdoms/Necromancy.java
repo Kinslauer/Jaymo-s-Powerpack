@@ -1,10 +1,11 @@
 package com.jaymoskingdoms;
 
-import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
 import com.jaymoskingdoms.night.undead.Reaper;
 import com.jaymoskingdoms.night.undead.RisenBodies;
 import com.jaymoskingdoms.night.undead.Thralls;
 import com.jaymoskingdoms.player.faith.Commandments;
+import com.jaymoskingdoms.player.skills.Classes;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -165,7 +166,7 @@ public final class Necromancy {
 		return until != null && until > entity.level().getGameTime();
 	}
 
-	static void blight(LivingEntity entity, int ticks) {
+	public static void blight(LivingEntity entity, int ticks) {
 		if (!entity.isAlive() || Restoration.undead(entity)) {
 			return;
 		}
@@ -181,7 +182,7 @@ public final class Necromancy {
 	}
 
 	/** A death blade's blow: a short blight. */
-	static void bladeBlow(LivingEntity target) {
+	public static void bladeBlow(LivingEntity target) {
 		blight(target, BLADE_BLIGHT);
 	}
 
@@ -199,7 +200,7 @@ public final class Necromancy {
 	 * A tap of {@code J}. Andy (2026-11-14): "they shouldnt get a blade imbuement". Death's tap raises the body lying where
 	 * they look ({@link #raise}) instead of charging a blade.
 	 */
-	static void tapKey(ServerPlayer player, ServerLevel level) {
+	public static void tapKey(ServerPlayer player, ServerLevel level) {
 		Entity corpse = corpseInSight(player, level, RAISE_REACH);
 		if (corpse == null) {
 			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.death.no_body"));
@@ -228,7 +229,7 @@ public final class Necromancy {
 	}
 
 	/** The skill bar's Reap ({@link BarAbilities}): the downed one in sight and in reach, or a word that there is none. */
-	static void reapKey(ServerPlayer player, ServerLevel level) {
+	public static void reapKey(ServerPlayer player, ServerLevel level) {
 		LivingEntity target = Arcana.sighted(player);
 		if (target != null && Downed.isDowned(target) && player.distanceTo(target) <= REAP_REACH) {
 			reap(player, level, target);
@@ -284,7 +285,7 @@ public final class Necromancy {
 	}
 
 	/** The body (Jaymo's Kitchen's, not a player's) nearest where {@code player} looks, within {@code reach}. */
-	static @Nullable Entity corpseInSight(Player player, ServerLevel level, double reach) {
+	public static @Nullable Entity corpseInSight(Player player, ServerLevel level, double reach) {
 		if (!KitchenCompat.loaded()) {
 			return null;
 		}

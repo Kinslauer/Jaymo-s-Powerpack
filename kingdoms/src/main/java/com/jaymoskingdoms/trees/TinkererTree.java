@@ -1,11 +1,11 @@
 package com.jaymoskingdoms.trees;
 
-import static com.jaymoskingdoms.Classes.PlayerClass.TINKERER;
+import static com.jaymoskingdoms.player.skills.Classes.PlayerClass.TINKERER;
 
-import com.jaymoskingdoms.ClassTrees;
-import com.jaymoskingdoms.Classes.PlayerClass;
-import com.jaymoskingdoms.TinkerPerks;
-import com.jaymoskingdoms.WarExtras;
+import com.jaymoskingdoms.player.skills.ClassTrees;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.TinkerPerks;
+import com.jaymoskingdoms.player.skills.WarExtras;
 import java.util.List;
 import java.util.Set;
 
@@ -35,6 +35,6 @@ final class TinkererTree {
 		ClassTrees.add(WarExtras.CLOCK, tinkerer, 1, 2, 8, 1, 3, List.of(), List.of(WarExtras.SCRAP));
 		ClassTrees.add(WarExtras.SCRAP, tinkerer, 1, 2, 8, 2, 3, List.of(), List.of(WarExtras.CLOCK));
 		// (Mythos c2) Siege Mark: a shell in hand, sneak and the class key marks foes for your mortars
-		ClassTrees.add(com.jaymoskingdoms.SiegeMark.NODE, tinkerer, 1, 2, 12, 4, 2, List.of(), List.of());
+		ClassTrees.add(com.jaymoskingdoms.player.skills.SiegeMark.NODE, tinkerer, 1, 2, 12, 4, 2, List.of(), List.of());
 	}
 }

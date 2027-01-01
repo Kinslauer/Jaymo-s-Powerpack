@@ -159,7 +159,7 @@ public final class Meditate {
 		Method rank = null;
 		if (FabricLoader.getInstance().isModLoaded("jaymoskingdoms")) {
 			try {
-				rank = Class.forName("com.jaymoskingdoms.Skills").getMethod("rank", Player.class, String.class);
+				rank = Class.forName("com.jaymoskingdoms.player.skills.Skills").getMethod("rank", Player.class, String.class);
 			} catch (ReflectiveOperationException | LinkageError e) {
 				rank = null;
 			}

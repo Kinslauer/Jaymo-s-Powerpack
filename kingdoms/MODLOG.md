@@ -33030,3 +33030,100 @@ them but the server.
 - **Tinkerers** holding T on someone using an ability they can copy take notes three times as fast, with a bar showing how far along they are.
 - `fieldguide.Studying`, client `StudyClient`, `MimicStudy#noting`/`#note`. `TrailReading#follow`. Game tests `BodyRotTests` (Kitchen's rot, end to end) and `StudyingTests` (who can track, and how far each studies).
 - Not played.
+
+## 0.28.30 (2027-01-01): game tests for ash (#4610)
+
+- Nothing to see in play: two game tests for Kitchen's ash (`AshTests`). A burned pig goes flesh, burning bones, then ash, and the wind takes ash in the open but not under a roof.
+
+## 0.28.31 (2027-01-01): four dragons' poses the right way round (#4617)
+
+- **Notus and Boreas stand on four feet again.** On the ground they had been rearing straight up on their tails with their wings crossed over their heads. Standing, walking, sitting, crashed, landing, biting and sweeping now look as they were drawn: level, neck up, wings folded over the back. Their wingbeat is unchanged, and the tail streams out a little straighter in a glide.
+- **Aetherion** flies with its neck stretched ahead instead of bent up and back, and folds its wings back along its sides on the ground.
+- **Zephyrus** no longer stands with its folded wings straight up like boards, and holds its head, legs and tail as its old model did.
+- Cause: these poses were written with turns the Java way round, and Blockbench and GeckoLib turn a part's x and y the other way. `gen_fire_dragon_geo.py`, `gen_zephyrus_geo.py` and `gen_aetherion_geo.py` now turn them round as they write them, and the animation files are written again. `tools/bbmodel_bake.py --blockbench-keys` previews a model the way GeckoLib plays it.
+- Aetherion's sitting and crashed poses last 2 seconds a loop instead of one frame, so a slow screen holds them (Notus, Boreas and Zephyrus had this already).
+- Checked against GeckoLib 5.5.7's own code and in offline renders; not played. Zephyrus's folded wings still sink into the ground, as its old model's did.
+
+## 0.28.32 (2027-01-01): the Bellwardens: people who hunt symbiotes once the sky has broken (#4616)
+
+- **They come for you** (`ShellHunters`): for 20 days after the Reef King's sky breaks, or till their hall is broken, a band of three to five in heavy plate
+  with bell-metal knuckles comes every day or two for one person wearing a symbiote. Their fists ring it loose, and now and then one slams the ground and
+  knocks everybody near off their feet. On the way they go for anybody else one has taken.
+- **They take you too**: brought down, you're bound and carried off over a shoulder, and wake on a chain in a cell. Your weapons and tools are in the barrel
+  by the anvil. Everything that gets you out of a camp's chains works here; off the chain, the watch comes after you.
+- **And anybody sheltering a host**: stay within six blocks of one after they've told you to step away, or strike one of them, and they take you as well.
+  Townsfolk who stand up to them are carried off too, and go home again once you let them out.
+- **Their hall**: dug into a hillside 300 to 700 blocks off. A great bell, six tanks (yours is in one), three cells and a few on watch. Beat the band and the last of
+  them walk home, so you can follow. Somebody in the cells may have gone bad, and fights you once they're out.
+- Nobody they take dies of it. Two or three people are in the cells when it's dug, and four more at most wait to go in them.
+- Cost: nothing while no band is out; five people thinking once a tick while one is.
+- Built, with game tests; not played.
+
+## 0.28.33 (2027-01-01): a Tinkerer can climb into the Reef King's giant (#4620)
+
+- `TinkerPerks#tinkerer` tells Jaymo's Powers who is a Tinkerer, for the Pallbearer's open chest.
+
+## 0.28.34 (2027-01-01): every Mohknee house has its own crest (#4606)
+
+- Andy (Mohknee picks): "Every house its own crest. A mark on its banners, its gate and its people's clothes, so you know whose land you're on."
+- Every realm and village sworn to the Akane or the Sumi keeps its clan's colours and is given one of twelve crests for good: blossom, three commas, moon, three scales, four diamonds, crane, wave, fan, maple, bamboo, mountain, four eyes. No two houses of a clan share one until all twelve are in use. Settlements that already stand get theirs too.
+- It's on their shields and banners (a castle's own banners are changed for it), on two new banners either side of the torii, and on the back and breast of everyone who lives there. The clans' own people wear the clan's mark, the sun or the disc.
+- `HouseCrests` (new), `CrestLook` (client), `Outfits.heraldry` and `layers`, `BlossomClans.tick`; art by `tools/gen_house_crests.py`. Under a cape or a bulky armour the mark on the body may not show. Not played: how it sits on people is unseen.
+
+## 0.28.35 (2027-01-01): illagers keep their body together when they swing (#4619)
+
+- **Illagers**: a vindicator's or pillager's torso now leans and turns with its swings, stances, rolls and two-handed holds. Before, only the head, arms and legs took the pose and the torso stayed upright behind them (`MobAnimations.apply`).
+- **Vindicators walking to a fight**: the upper body was drawn half a block ahead of the legs. Its hips sit over them again (`sof_vindicator_walk`, `tools/sof_clips.py`).
+
+## 0.28.36 (2027-01-01): faces for the people asleep on the Reef King's headless giant (#4623)
+
+- `PastFolk` keeps how somebody looked, a dead character of yours too, and puts it on them again for Jaymo's Powers, in their dream and out of it.
+
+## 0.28.37 (2027-01-01): Kingdoms' classes and skills in a folder of their own (#4605)
+
+- **Nothing changes in play.** 83 loose classes moved out of the first package, by subject (tools/kingdoms_subjects.txt), into `player/skills`: the classes, their skill trees, perks, stats and points.
+- 324 classes, methods and fields that only neighbours could use are public now, since those neighbours are a folder away. Names Powers and Kitchen know them by follow, and so do the two scripts that read or write these classes.
+- Built, not played.
+
+## 0.28.38 (2027-01-01): dragons shut their wings on the ground, and beat them better (#4626)
+
+- **Notus and Boreas** fold their wings down their flanks like a cloak when they stand, walk or fight on the ground. In the
+  air the stroke starts at the shoulder and runs out to the tip, a little slower for Boreas than for Notus.
+- **The Aether Dragon** keeps its feathers and now folds them along its sides (about 10 blocks wide on the ground, was 18).
+  Its stroke aloft is wide and steady; it no longer claps over its back or wraps under its belly.
+- **Ignivorus** keeps his wings shut when he stands, walks, bites, stamps or looses fireballs on the ground. He opens them to
+  fly, land, roar and sweep. Leon Saint's files are untouched; the fold is ours.
+- On the ground these dragons open their wings to roar, to warn somebody off and as they land, and stretch them now and then.
+  The near wing still comes down as a ramp when you climb one.
+- **Hatchlings** of Notus, Boreas and the Aether Dragon have short wings they can't manage yet, which grow as they do.
+- Each dragon now has its own wingbeat time (`WindDragon.beatSeconds`), which its flying speed still hurries or slows.
+- New: `WingBoards` (three boards a wing: fold, stroke, warning, ramp, hatchling), `WingFan` (Ignivorus's finger fan),
+  `WindDragon.flare`, entity event 87.
+- Built, and the poses checked against the approved pictures outside the game; not played.
+
+## 0.28.39 (2027-01-01): players without a villager look have a body again (#4624)
+
+- **Players who never made a villager look**: their body wasn't drawn at all, only their hair, sleeves, gear and blood, so everything seemed to float or clip through. MCA only answers for players who made a look, and we hid the plain body for good while waiting for that answer. It is now hidden for the first second only (`McaShoulderSurfingBodyMixin`).
+
+## 0.28.40 (2027-01-01): four dragons grow new wings (#4628)
+
+- **Eurus and Aeolus** stand the right way up at last: the model had been read mirrored, so its head hung under its chest and
+  its wings stood on edge. They have new wings with seams and a torn edge, stand and walk on the wrists of them, and lie
+  level in flight. Eurus beats fast, Aeolus slow and heavy.
+- **Aetherion** has long narrow wings of stars, folded along its sides on the ground. It also stood nearly two blocks deep in the
+  ground; now its feet are on it.
+- **The Wyvern** has new wings in its own hide, walks on their wrists, and beats them more calmly.
+- On the ground they open their wings only to roar, to warn somebody off and as they land, and stretch them now and then.
+  Hatchlings have stubby wings that grow as they do. Aetherion lowers a wing as a ramp to climb.
+- Where you sit, where their breath comes from and the parts of a wing you can hit fit the new shapes.
+- New: `GrownWings` (one wing rig, a small file for each dragon in `assets/jaymoskingdoms/wings/`), `WingLayer`,
+  `WindDragon.wingSpan`, `tools/gen_dragon_wings.py` (paints the wings from each hide).
+- Built, and the poses checked against the approved pictures outside the game; not played.
+
+## 0.28.41 (2027-01-01): Mohknee's foot soldiers carry matchlocks (#4622)
+
+- Andy (Mohknee picks): "Guns for Mohknee's foot soldiers. A line of straw hats, a slow match, and a lot of smoke."
+- One man in three among the Akane's and the Sumi's guards, in their realms, their sworn villages and their patrols on foot, carries the matchlock (the arquebus), rich or poor, under the levy's straw hat. Riders keep their spears. A rich clan realm's gunners carry it in place of the flintlock musket.
+- Those fighting the same foe step into a row facing it, wait up to three seconds for each other to load, take aim with the usual warning glint and fire together. They load standing in the row and only run for cover when shot at. The match smokes while there's a foe, and every shot leaves smoke hanging.
+- As with every matchlock, rain puts it out.
+- `MatchlockLine` (new), `EarlyGuns.issue` and `handOut`, `ClanPatrols`, `BlossomClans.levy`, `GuardKit.armour`. Not played: how the row forms on rough ground and how the smoke looks are unseen.

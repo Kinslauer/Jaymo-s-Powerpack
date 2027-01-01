@@ -1,11 +1,14 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.fight.combat.Deafened;
+import com.jaymoskingdoms.fight.tactics.MatchlockLine;
 import com.jaymoskingdoms.fight.tactics.MobAmmo;
 import com.jaymoskingdoms.fight.tactics.MobCombat;
 import com.jaymoskingdoms.fight.tactics.RangedTactics;
 import com.jaymoskingdoms.fight.tactics.Sidearms;
 import com.jaymoskingdoms.fight.tactics.WeaponSense;
+import com.jaymoskingdoms.player.skills.WarExtras;
+import com.jaymoskingdoms.player.skills.Workshop;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.Iterator;
@@ -76,6 +79,8 @@ import org.jspecify.annotations.Nullable;
  * kingdom, muskets in a wealthy one ({@link Wealth}). A gunner fires at a foe in sight within his gun's range, a ball
  * from his pouch each time ({@link MobAmmo.Kind#SHOT}), then is a long while loading; his match is no better in the
  * rain than a player's. A realm that grows richer or poorer changes its guards' guns ({@link #KEEP}).</li>
+ * <li><b>Mohknee's clans</b> (Andy's pick mo-matchlock): every settlement of theirs, villages too, and their patrols on foot
+ * hand one man in {@link Muskets#SHARE} the arquebus whatever their purse, and those fight in a line ({@link MatchlockLine}).</li>
  * </ul>
  */
 public final class EarlyGuns {
@@ -123,7 +128,7 @@ public final class EarlyGuns {
 			this.guardReload = guardReload;
 		}
 
-		String id() {
+		public String id() {
 			return this.name().toLowerCase(Locale.ROOT);
 		}
 
@@ -137,7 +142,7 @@ public final class EarlyGuns {
 		}
 
 		/** One to hand out: Powers' TaCZ gun with TaCZ in, else Kingdoms' own. */
-		ItemStack stack() {
+		public ItemStack stack() {
 			ItemStack gun = TaczGuns.gun(this.id());
 			return gun.isEmpty() ? new ItemStack(this.item) : gun;
 		}
@@ -153,7 +158,7 @@ public final class EarlyGuns {
 	/** A realm's gunners keep the gun they have until its worth falls below this share of the bar it was handed out at. */
 	static final double KEEP = 0.8;
 	/** How often a guard's gun is looked over (ticks), and how often each gunner is looked at for a shot. */
-	static final int ISSUE_CHECK = 100, CHECK = 5;
+	public static final int ISSUE_CHECK = 100, CHECK = 5;
 	/** A guard's loading takes up to this much longer (ticks). */
 	static final int JITTER = 60;
 	/** A dead gunner's chance to drop his gun (none: the ladder is climbed at the anvil). */
@@ -186,12 +191,13 @@ public final class EarlyGuns {
 		});
 		ServerTickEvents.END_SERVER_TICK.register(EarlyGuns::tick);
 		ServerTickEvents.END_SERVER_TICK.register(EarlyGuns::touchOff);
+		MatchlockLine.register();
 		gate();
 		hookTacz();
 	}
 
 	/** Whether {@code stack}, an early gun, has its charge in: a TaCZ one a round, Kingdoms' own its ball as a charge. */
-	static boolean loaded(ItemStack stack) {
+	public static boolean loaded(ItemStack stack) {
 		if (taczGun(stack)) {
 			return TaczGuns.rounds(stack) > 0;
 		}
@@ -204,7 +210,7 @@ public final class EarlyGuns {
 	}
 
 	/** Puts {@code ball} (with its powder, taken by the caller) into the early gun {@code stack}. */
-	static void load(ItemStack stack, ItemStack ball) {
+	public static void load(ItemStack stack, ItemStack ball) {
 		if (taczGun(stack)) {
 			TaczGuns.setRounds(stack, 1);
 		} else {
@@ -213,7 +219,7 @@ public final class EarlyGuns {
 	}
 
 	/** Spends the charge in the early gun {@code stack}. */
-	static void unload(ItemStack stack) {
+	public static void unload(ItemStack stack) {
 		if (taczGun(stack)) {
 			TaczGuns.setRounds(stack, 0);
 		} else {
@@ -306,6 +312,9 @@ public final class EarlyGuns {
 	 * its gunners carry handgonnes. A gun in hand is kept down to {@link #KEEP} of its bar.
 	 */
 	static Issue issue(MinecraftServer server, @Nullable Faction f, PathfinderMob guard) {
+		if (f != null && !f.fallen() && BlossomClans.of(server, f) != null) {
+			return matchlockMan(guard.getUUID().hashCode()) && !Cavalry.mounted(guard) ? Issue.ARQUEBUS : Issue.NONE;
+		}
 		if (f == null || !f.type().isRealm() || f.fallen() || Math.floorMod(guard.getUUID().hashCode(), Muskets.SHARE) != 0) {
 			return Issue.NONE;
 		}
@@ -323,6 +332,11 @@ public final class EarlyGuns {
 		return Issue.HANDGONNE;
 	}
 
+	/** One of a clan's men is a matchlock man (the same man always is, or never; picked apart from its sworn samurai, {@link BlossomVillages#sworn}). */
+	static boolean matchlockMan(int hash) {
+		return Math.floorMod(hash >>> 8, Muskets.SHARE) == 0;
+	}
+
 	/** From {@code Workers.step}: one of a realm's MCA guards, his gun looked over every {@link #ISSUE_CHECK} ticks. */
 	static void garrison(ServerLevel level, PathfinderMob guard, int factionId) {
 		// (a caravan's guard keeps his musketoon)
@@ -332,7 +346,17 @@ public final class EarlyGuns {
 			return;
 		}
 		LOOKED.put(guard, now + ISSUE_CHECK);
-		hand(level, guard, issue(level.getServer(), Factions.get(level.getServer(), factionId), guard));
+		handOut(level, guard, Factions.get(level.getServer(), factionId));
+	}
+
+	/** {@code guard} of {@code f} is handed the gun it issues him; a clan's gunner fights in its line. */
+	static void handOut(ServerLevel level, PathfinderMob guard, @Nullable Faction f) {
+		hand(level, guard, issue(level.getServer(), f, guard));
+		if (f != null && holds(guard) && BlossomClans.of(level.getServer(), f) != null) {
+			guard.addTag(MatchlockLine.TAG);
+		} else {
+			guard.removeTag(MatchlockLine.TAG);
+		}
 	}
 
 	/**
@@ -383,6 +407,7 @@ public final class EarlyGuns {
 		if (GUNNERS.isEmpty() || server.getTickCount() % CHECK != 0) {
 			return;
 		}
+		MatchlockLine.muster(GUNNERS);
 		for (Iterator<Map.Entry<PathfinderMob, Long>> it = GUNNERS.entrySet().iterator(); it.hasNext();) {
 			Map.Entry<PathfinderMob, Long> e = it.next();
 			PathfinderMob guard = e.getKey();
@@ -408,7 +433,8 @@ public final class EarlyGuns {
 			}
 			double d = guard.distanceTo(foe);
 			if (d < (rung == null ? Muskets.NEAREST : rung.nearest) || d > (rung == null ? Muskets.FURTHEST : rung.furthest)
-				|| rung != null && (wet(guard) || GunJams.jammed(guard)) || !sight || ShotSense.friendInLine(level, guard, foe) || !MobCombat.aimed(level, guard, foe)) {
+				|| rung != null && (wet(guard) || GunJams.jammed(guard)) || !sight || ShotSense.friendInLine(level, guard, foe)
+				|| MatchlockLine.waits(guard, foe) || !MobCombat.aimed(level, guard, foe)) {
 				continue;
 			}
 			if (rung == null) {
@@ -423,8 +449,12 @@ public final class EarlyGuns {
 			}
 			int wait = FrontierPerks.reload(guard, rung.guardReload) + level.getRandom().nextInt(JITTER);
 			e.setValue(now + wait);
-			RangedTactics.reload(guard, wait);
+			if (!MatchlockLine.is(guard)) {
+				// (a clan's line loads where it stands)
+				RangedTactics.reload(guard, wait);
+			}
 			aimAndFire(level, guard, foe, rung);
+			MatchlockLine.smoke(level, guard, foe);
 		}
 	}
 

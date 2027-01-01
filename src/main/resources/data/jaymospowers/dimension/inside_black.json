@@ -1,0 +1,8 @@
+{
+  "type": "jaymospowers:inside_black",
+  "generator": {
+    "type": "jaymospowers:inside_black",
+    "settings": "minecraft:overworld",
+    "biome": "jaymospowers:inside_black"
+  }
+}

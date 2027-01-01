@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.player.gear.Gadgets;
+import com.jaymoskingdoms.player.skills.Classes;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.HashMap;
@@ -100,7 +101,7 @@ public final class WoodWalk {
 			&& (player.isCreative() || WildShapes.has(player, KEY));
 	}
 
-	static void cast(ServerPlayer player) {
+	public static void cast(ServerPlayer player) {
 		if (active(player)) {
 			for (BlockPos pos : BlockPos.betweenClosed(player.getBoundingBox().deflate(0.001))) {
 				if (player.level().getBlockState(pos).is(passage)) {

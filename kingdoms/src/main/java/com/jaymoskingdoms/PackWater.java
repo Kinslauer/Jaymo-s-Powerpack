@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.night.vampires.Vampires;
+import com.jaymoskingdoms.player.skills.RpgKit;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;

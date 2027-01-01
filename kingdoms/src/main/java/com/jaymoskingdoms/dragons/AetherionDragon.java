@@ -60,7 +60,7 @@ public class AetherionDragon extends WindDragon implements GeoEntity {
 	static final double CRUISE = 0.7, SWOOP = 1.45;
 	/** Its riders' seat and its mouth (the model drawn at 1.25: the back 3.7 blocks up, the head about 5.6). */
 	static final double SEAT_HEIGHT = 3.65, SEAT_FRONT = 0.3, SEAT_BACK = -0.6;
-	static final double MOUTH_AHEAD_GROUND = 4.4, MOUTH_UP_GROUND = 5.3, MOUTH_AHEAD_AIR = 5.4, MOUTH_UP_AIR = 3.6;
+	static final double MOUTH_AHEAD_GROUND = 4.4, MOUTH_UP_GROUND = 5.3, MOUTH_AHEAD_AIR = 5.1, MOUTH_UP_AIR = 3.4, WING_SPAN = 12.5;
 	static final float FLAP_DRAIN = 1.3F, GLIDE_DRAIN = 0.15F;
 
 	// ---- the beam ----
@@ -195,6 +195,11 @@ public class AetherionDragon extends WindDragon implements GeoEntity {
 	}
 
 	@Override
+	protected double wingSpan() {
+		return WING_SPAN;
+	}
+
+	@Override
 	protected Vec3 seat(int index) {
 		return new Vec3(0.0, SEAT_HEIGHT, index == 0 ? SEAT_FRONT : SEAT_BACK);
 	}
@@ -290,6 +295,7 @@ public class AetherionDragon extends WindDragon implements GeoEntity {
 			this.cataclysmIn = CATACLYSM_EVERY + this.random.nextInt(200);
 			begin(CATACLYSM_MOVE, target);
 			level.playSound(null, this.blockPosition(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 6.0F, 1.3F);
+			flare();
 			for (ServerPlayer player : level.players()) {
 				if (player.distanceToSqr(this) < MESSAGE_RADIUS * MESSAGE_RADIUS) {
 					player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.aetherion.cataclysm").withStyle(ChatFormatting.AQUA));
@@ -339,6 +345,7 @@ public class AetherionDragon extends WindDragon implements GeoEntity {
 	/** The stars of the Cataclysm: on its foe (and those about it), then scattered round it, each a little after the last. */
 	private void cataclysm(ServerLevel level) {
 		level.playSound(null, this.blockPosition(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 6.0F, 0.8F);
+		flare();
 		List<LivingEntity> foes = level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(STAR_SPREAD * 1.5),
 			e -> spareable(e) && !(e instanceof WindDragon) && (e instanceof Player || e == this.moveTarget || e == this.getTarget()));
 		int n = 0;
@@ -400,5 +407,10 @@ public class AetherionDragon extends WindDragon implements GeoEntity {
 	@Override
 	public float getVoicePitch() {
 		return super.getVoicePitch() * 1.15F;
+	}
+
+	@Override
+	protected float beatSeconds() {
+		return 1.35F;
 	}
 }

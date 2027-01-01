@@ -2,6 +2,8 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.bosses.Legendary;
 import com.jaymoskingdoms.night.vampires.ClawArts;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.FaithExtras;
 import io.netty.buffer.ByteBuf;
 import java.util.HashMap;
 import java.util.Map;
@@ -54,7 +56,7 @@ public final class ArtKeys {
 
 	public static final int SOUL = 0, CLAW = 1, WILD = 2, SUN = 3, ARTS = 4;
 
-	enum Gesture {
+	public enum Gesture {
 		TAP, SNEAK, SPRINT, HOLD, SNEAK_HOLD
 	}
 
@@ -137,7 +139,7 @@ public final class ArtKeys {
 	}
 
 	/** Whether {@code player} can use an art now (alive, up, not watching). */
-	static boolean able(ServerPlayer player) {
+	public static boolean able(ServerPlayer player) {
 		return player.isAlive() && !player.isSpectator() && !Downed.isDowned(player);
 	}
 
@@ -145,7 +147,7 @@ public final class ArtKeys {
 	 * {@code art}'s key held down plain, or let go, by the skill bar ({@link BarAbilities}): it counts as held for {@link #HOLD_TICKS}
 	 * almost at once, so an art that lasts as long as the hold (the Reaper's drift) starts with the press.
 	 */
-	static void barHold(ServerPlayer player, int art, boolean down) {
+	public static void barHold(ServerPlayer player, int art, boolean down) {
 		Press[] presses = DOWN.computeIfAbsent(player.getUUID(), id -> new Press[ARTS]);
 		presses[art] = down && able(player) ? new Press(player.level().getGameTime() - HOLD_TICKS + 2, false, false) : null;
 	}
@@ -195,7 +197,7 @@ public final class ArtKeys {
 	}
 
 	/** The block {@code player} looks at within {@code reach}, or null. */
-	static @Nullable BlockHitResult block(ServerPlayer player, double reach) {
+	public static @Nullable BlockHitResult block(ServerPlayer player, double reach) {
 		Vec3 eye = player.getEyePosition();
 		BlockHitResult hit = player.level().clip(new ClipContext(eye, eye.add(player.getLookAngle().scale(reach)), ClipContext.Block.COLLIDER,
 			ClipContext.Fluid.NONE, player));

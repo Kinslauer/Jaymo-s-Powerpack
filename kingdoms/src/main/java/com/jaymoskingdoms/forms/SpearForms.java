@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.forms;
 
 import com.jaymoskingdoms.fight.combat.CombatArts;
-import com.jaymoskingdoms.Classes;
+import com.jaymoskingdoms.player.skills.Classes;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.forms.Forms.Family;

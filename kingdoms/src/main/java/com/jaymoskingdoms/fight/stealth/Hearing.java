@@ -14,7 +14,7 @@ import com.jaymoskingdoms.Knocking;
 import com.jaymoskingdoms.Manners;
 import com.jaymoskingdoms.Outlaws;
 import com.jaymoskingdoms.Uproar;
-import com.jaymoskingdoms.Workshop;
+import com.jaymoskingdoms.player.skills.Workshop;
 import com.jaymoskingdoms.fight.tactics.BandLeaders;
 import com.jaymoskingdoms.fight.tactics.Callouts;
 import com.jaymoskingdoms.fight.tactics.Comrades;

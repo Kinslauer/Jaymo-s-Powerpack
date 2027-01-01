@@ -589,7 +589,7 @@ public final class Guard {
 
 	/** {@code swing} rings on this guard, which gives: it did what it came for, and carries on. */
 	void ring(Swing swing, Vec3 at) {
-		Contact.edges(swing.owner, this.owner, at, false);
+		Contact.edges(swing.owner, this.owner, at, false, true);
 		send(Event.BLOCK);
 		swing.landed = true;
 		Coaching.landed(swing, this.owner, false);
@@ -678,7 +678,7 @@ public final class Guard {
 	}
 
 	private void met(LivingEntity attacker, @Nullable Projectile shot, Vec3 at, boolean parry, float power, boolean heavy) {
-		Contact.edges(attacker, this.owner, at, parry);
+		Contact.edges(attacker, this.owner, at, parry, true);
 		Shields.Kind kind = shieldKind();
 		if (kind != null) {
 			sound(SoundEvents.SHIELD_BLOCK.value(), parry ? 1.0F : 0.85F, parry ? 1.35F : 0.95F);

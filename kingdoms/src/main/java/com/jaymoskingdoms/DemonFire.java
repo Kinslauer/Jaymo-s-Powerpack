@@ -1,6 +1,9 @@
 package com.jaymoskingdoms;
 
-import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.ClassTrees;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.Warlocks;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -86,7 +89,7 @@ public final class DemonFire {
 	private DemonFire() {
 	}
 
-	static void register() {
+	public static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(DemonFire::tick);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> OUT.clear());
 		ServerLivingEntityEvents.AFTER_DAMAGE.register(DemonFire::struck);
@@ -99,7 +102,7 @@ public final class DemonFire {
 	}
 
 	/** How much harder {@code player}'s pact spells hit for the fire (1 without it). */
-	static float power(Player player) {
+	public static float power(Player player) {
 		return fire(player).isEmpty() ? 1.0F : POWER;
 	}
 

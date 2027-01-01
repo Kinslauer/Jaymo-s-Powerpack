@@ -5,6 +5,8 @@ import com.jaymoskingdoms.money.Money;
 import com.jaymoskingdoms.player.faith.Patron;
 import com.jaymoskingdoms.player.faith.Patrons;
 import com.jaymoskingdoms.player.faith.RealmFaiths;
+import com.jaymoskingdoms.player.skills.AttributePractice;
+import com.jaymoskingdoms.player.skills.Presence;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.Comparator;

@@ -1,7 +1,7 @@
 """Aetherion's editable Blockbench model and GeckoLib animations, rebuilt from our own Java model.
 
 The geometry and 512x512 box-UV layout come from kingdoms/tools/gen_aetherion.py, so its four existing hides and four
-marking sheets fit unchanged. The old AetherionDragonModel.setupAnim is the animation specification: idle, walk, fly,
+marking sheets fit unchanged, but for its wings, which are left off: GrownWings.java grows them (gen_dragon_wings.py). The old AetherionDragonModel.setupAnim is the animation specification: idle, walk, fly,
 glide, landing, sitting, crashed, bite and Cataclysm are keyed here; a tail sweep is added for WindDragon.swept().
 Head look, climb pitch and the breath jaw stay per-frame in AetherionDragonRenderer.
 
@@ -31,25 +31,25 @@ SIZE = 512
 NECK = [f"neck{i}" for i in range(4)]
 TAIL = [f"tail{i}" for i in range(7)]
 LEGS = ["left_front", "right_front", "left_hind", "right_hind"]
-SIDES = ["l", "r"]
-FINGERS = 3
+# A mob's ModelPart stands on y = 24 pixels; Blockbench's ground is 0.
+GROUND = 24.0
 
 # The old model's tuning, in ModelPart radians and model pixels.
 SIT_DROP, CRASH_DROP = 9.0, 20.0
-FOLD_ARM_Y, FOLD_ARM_Z = -0.35, -1.25
-FOLD_FORE_Y, FOLD_FORE_Z = 0.2, 2.75
-FOLD_HAND_Z, FOLD_CLOSE = -2.55, 0.8
+SIT_FRONT_UP, SIT_FRONT_LOW, SIT_HIND_UP, SIT_HIND_LOW = 0.80, -1.45, -1.15, 1.95
+CRASH_FRONT_UP, CRASH_FRONT_LOW, CRASH_HIND_UP = -1.30, 0.10, 0.90
 TUCK_FRONT_UP, TUCK_FRONT_LOW = 1.45, -2.8
 TUCK_HIND_UP, TUCK_HIND_LOW = 1.5, -2.6
 TUCK_FOOT, TUCK_SHRINK, TUCK_RAISE = 1.25, 0.55, 3.0
-BEAT_ARM, BEAT_LIFT, BEAT_FORE, BEAT_HAND, BEAT_LAG = 0.65, 0.1, 0.32, 0.28, 0.7
-
 IDLE_LEN, WALK_LEN, LAND_LEN = 8.0, 1.2, 0.85
 BITE_LEN, SWEEP_LEN, CATACLYSM_LEN = 0.7, 1.0, 3.5
 FLY_LEN = math.tau / 0.32 / 20.0
 GLIDE_LEN = 4.0
+# how long a held pose's clip is (seconds): GeckoLib steps over a clip shorter than the time between two frames and never settles into it
+HELD = 2.0
 
-ROWS = {row[0]: row for row in art.GEOMETRY}
+GEOMETRY = [row for row in art.GEOMETRY if not row[0].startswith(("wing", "finger", "fmem"))]
+ROWS = {row[0]: row for row in GEOMETRY}
 REST = {name: tuple(row[4][3:6]) for name, row in ROWS.items()}
 REST_POS = {name: tuple(row[4][:3]) for name, row in ROWS.items()}
 
@@ -119,7 +119,7 @@ def make_model():
         parent, pose = row[1], row[4]
         local = bb_point(*pose[:3])
         if parent is None:
-            out = local
+            out = [local[0], local[1] + GROUND, local[2]]
         else:
             po = origin(parent)
             # Outliner origins are stored in the parent's local frame; the parent's rest rotation is applied on bake.
@@ -128,7 +128,7 @@ def make_model():
         return out
 
     elements, groups = [], {}
-    for index, (name, parent, uv_name, box, pose, mirror) in enumerate(art.GEOMETRY):
+    for index, (name, parent, uv_name, box, pose, mirror) in enumerate(GEOMETRY):
         x, y, z, w, h, d = box
         o = origin(name)
         a = bb_point(x, y, z)
@@ -290,11 +290,14 @@ def model_pose(t=0.0, fly=0.0, land=0.0, crash=0.0, sit=0.0, glide=0.0, walk=0.0
         if front:
             up, low = lerp(land, up, 0.3), lerp(land, low, -0.2)
             up, low = lerp(rear, up, -0.6), lerp(rear, low, -0.9)
+            up, low = lerp(sit, up, SIT_FRONT_UP), lerp(sit, low, SIT_FRONT_LOW)
         else:
             up, low = lerp(land, up, 0.2), lerp(land, low, 0.4)
-            up, low = lerp(sit, up, -0.9), lerp(sit, low, 1.5)
+            up, low = lerp(sit, up, SIT_HIND_UP), lerp(sit, low, SIT_HIND_LOW)
             up += rear * 0.5
-        up = lerp(crash, up, -0.6 if front else 0.8)
+        up = lerp(crash, up, CRASH_FRONT_UP if front else CRASH_HIND_UP)
+        if front:
+            low = lerp(crash, low, CRASH_FRONT_LOW)
         up = lerp(tuck, up, TUCK_FRONT_UP if front else TUCK_HIND_UP)
         low = lerp(tuck, low, TUCK_FRONT_LOW if front else TUCK_HIND_LOW)
         p.s(upper, (1.0 - tuck * TUCK_SHRINK,) * 3)
@@ -304,26 +307,6 @@ def model_pose(t=0.0, fly=0.0, land=0.0, crash=0.0, sit=0.0, glide=0.0, walk=0.0
         flat = -(up + low - REST[upper][0] - REST[lower][0])
         foot_target = lerp(tuck, REST[foot][0] + flat * on_ground * (1.0 - crash) + land * 0.4, TUCK_FOOT)
         p.r(foot, (foot_target - REST[foot][0], 0.0, 0.0))
-
-    beat = fly * (1.0 - glide) + land + slam
-    open_wings = max(aloft, rear, slam)
-    fold = (1.0 - open_wings) * (1.0 - crash * 0.5)
-    phase = flap + (t * 0.5 if slam > 0.0 else 0.0)
-    for wi, side in enumerate(SIDES):
-        sx = 1.0 if wi == 0 else -1.0
-        arm_up = BEAT_LIFT + BEAT_ARM * math.sin(phase) * beat + glide * 0.05 + rear
-        fore_up = BEAT_FORE * math.sin(phase - BEAT_LAG) * beat + glide * 0.04 - rear * 0.25
-        hand_up = BEAT_HAND * math.sin(phase - BEAT_LAG * 2.0) * beat + glide * 0.06 - rear * 0.2
-        arm_up -= crash * 0.35
-        p.r("wing_" + side, (0.0, sx * lerp(fold, math.cos(phase) * 0.14 * beat - rear * 0.2, FOLD_ARM_Y),
-                             -sx * lerp(fold, arm_up, -FOLD_ARM_Z)))
-        p.r("wing_fore_" + side, (0.0, sx * fold * FOLD_FORE_Y, -sx * lerp(fold, fore_up, -FOLD_FORE_Z)))
-        p.r("wing_hand_" + side, (0.0, 0.0, -sx * lerp(fold, hand_up, -FOLD_HAND_Z)))
-        spread = 1.0 + math.cos(phase - BEAT_LAG) * 0.08 * beat
-        for f in range(FINGERS):
-            bone = f"finger{f}_{side}"
-            target = REST[bone][1] * lerp(fold, spread, 1.0 - FOLD_CLOSE)
-            p.r(bone, (0.0, target - REST[bone][1], 0.0))
     return p
 
 
@@ -348,6 +331,8 @@ class Anim:
             keyframes = []
             for channel, keys in channels.items():
                 for index, (time, value, interpolation) in enumerate(keys):
+                    if channel == "rotation":
+                        value = (-value[0], -value[1], value[2])  # Blockbench and GeckoLib turn x and y the other way from a ModelPart
                     keyframes.append({
                         "channel": channel,
                         "data_points": [{"x": round(value[0], 5), "y": round(value[1], 5), "z": round(value[2], 5)}],
@@ -406,8 +391,8 @@ def build_animations():
     land.key(LAND_LEN, model_pose())
     animations.append(land)
 
-    animations.append(Anim("sit", 0.05, "loop").key(0.0, model_pose(sit=1.0), "linear"))
-    animations.append(Anim("crash", 0.05, "loop").key(0.0, model_pose(crash=1.0), "linear"))
+    animations.append(Anim("sit", HELD, "loop").key(0.0, model_pose(sit=1.0), "linear"))
+    animations.append(Anim("crash", HELD, "loop").key(0.0, model_pose(crash=1.0), "linear"))
 
     bite_bones = set(NECK + ["head", "jaw"])
     bite = Anim("bite", BITE_LEN, "once")
@@ -419,9 +404,6 @@ def build_animations():
     cataclysm_bones = set(NECK + TAIL + ["body", "head", "jaw"])
     for name in LEGS:
         cataclysm_bones.update((name + "_leg", name + "_shin", name + "_foot"))
-    for side in SIDES:
-        cataclysm_bones.update(("wing_" + side, "wing_fore_" + side, "wing_hand_" + side))
-        cataclysm_bones.update(f"finger{f}_{side}" for f in range(FINGERS))
     cataclysm = Anim("cataclysm", CATACLYSM_LEN, "once")
     for i in range(21):
         x = i / 20

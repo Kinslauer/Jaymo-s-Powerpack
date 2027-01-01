@@ -391,7 +391,7 @@ final class PalMobAnimator {
 		return playing;
 	}
 
-	/** Lays the animation's bones onto the model's parts (any may be null: an illager has no body to bend). */
+	/** Lays the animation's bones onto the model's parts (any may be null). */
 	static void pose(Object handle, @Nullable ModelPart head, @Nullable ModelPart body, @Nullable ModelPart rightArm,
 		@Nullable ModelPart leftArm, @Nullable ModelPart rightLeg, @Nullable ModelPart leftLeg) {
 		if (!(handle instanceof Playing playing)) {

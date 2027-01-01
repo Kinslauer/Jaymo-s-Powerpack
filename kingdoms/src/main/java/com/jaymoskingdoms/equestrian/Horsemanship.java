@@ -1,8 +1,8 @@
 package com.jaymoskingdoms.equestrian;
 
-import com.jaymoskingdoms.ClassTrees;
-import com.jaymoskingdoms.Classes;
-import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.ClassTrees;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.fight.combat.Fear;
 import com.jaymoskingdoms.Followers;
@@ -203,20 +203,20 @@ public final class Horsemanship {
 		return has(rider, STAY);
 	}
 
-	/** Sure Seat ({@link com.jaymoskingdoms.WarExtras}): no lance hit, fright or bucking horse leaves {@code rider} on the ground. */
+	/** Sure Seat ({@link com.jaymoskingdoms.player.skills.WarExtras}): no lance hit, fright or bucking horse leaves {@code rider} on the ground. */
 	static boolean sureSeat(@Nullable Entity rider) {
-		return has(rider, com.jaymoskingdoms.WarExtras.SEAT);
+		return has(rider, com.jaymoskingdoms.player.skills.WarExtras.SEAT);
 	}
 
 	/** Farrier: whether {@code horse} is a Farrier's own, whose hooves never wear down to lameness. */
 	static boolean farriered(AbstractHorse horse) {
-		return has(owner(horse), com.jaymoskingdoms.WarExtras.FARRIER);
+		return has(owner(horse), com.jaymoskingdoms.player.skills.WarExtras.FARRIER);
 	}
 
 	/** Farrier: what {@code player} feeding {@code horse} heals it on top, when it is their own. */
 	static float farrierHeal(AbstractHorse horse, Player player) {
-		return horse instanceof OwnableEntity own && own.getOwnerReference() != null && player.getUUID().equals(own.getOwnerReference().getUUID()) && has(player, com.jaymoskingdoms.WarExtras.FARRIER)
-			? com.jaymoskingdoms.WarExtras.FARRIER_HEAL * Math.min(1.0F, ClassTrees.power(player, com.jaymoskingdoms.WarExtras.FARRIER)) : 0.0F;
+		return horse instanceof OwnableEntity own && own.getOwnerReference() != null && player.getUUID().equals(own.getOwnerReference().getUUID()) && has(player, com.jaymoskingdoms.player.skills.WarExtras.FARRIER)
+			? com.jaymoskingdoms.player.skills.WarExtras.FARRIER_HEAL * Math.min(1.0F, ClassTrees.power(player, com.jaymoskingdoms.player.skills.WarExtras.FARRIER)) : 0.0F;
 	}
 
 	/** Lancer: how many times over the lance's gallop bonus counts. */
@@ -411,7 +411,7 @@ public final class Horsemanship {
 		return false;
 	}
 
-	/** A friend's blow under a Banner Bearer's banner lands a little harder ({@link com.jaymoskingdoms.TreePerks#dealt}). */
+	/** A friend's blow under a Banner Bearer's banner lands a little harder ({@link com.jaymoskingdoms.player.skills.TreePerks#dealt}). */
 	public static float dealt(LivingEntity target, DamageSource source, float amount) {
 		if (BEARERS.isEmpty() || !(source.getEntity() instanceof LivingEntity attacker) || attacker == target || !underBanner(attacker)) {
 			return amount;

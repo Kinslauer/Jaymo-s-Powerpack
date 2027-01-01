@@ -3,6 +3,7 @@ package com.jaymoskingdoms;
 import com.jaymoskingdoms.fight.combat.Fear;
 import com.jaymoskingdoms.fight.tactics.NpcKits;
 import com.jaymoskingdoms.night.changelings.BorrowedFaces;
+import com.jaymoskingdoms.player.skills.TreeLocks;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;

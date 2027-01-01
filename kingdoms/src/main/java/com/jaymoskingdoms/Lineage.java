@@ -1,6 +1,8 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.player.gear.Heirlooms;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.Skills;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;

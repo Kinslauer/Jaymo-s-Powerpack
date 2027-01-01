@@ -1,9 +1,9 @@
 package com.jaymoskingdoms.player.gear;
 
 import com.jaymoskingdoms.BetterCombatBridge;
-import com.jaymoskingdoms.ClassPerks;
+import com.jaymoskingdoms.player.skills.ClassPerks;
 import com.jaymoskingdoms.PowersCompat;
-import com.jaymoskingdoms.Stats;
+import com.jaymoskingdoms.player.skills.Stats;
 import com.jaymoskingdoms.SteelRealms;
 import com.jaymoskingdoms.Tinkered;
 import com.jaymoskingdoms.fight.tactics.Arsenal;

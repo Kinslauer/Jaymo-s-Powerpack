@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.mixin.classtrees;
 
-import com.jaymoskingdoms.FaithExtras;
+import com.jaymoskingdoms.player.skills.FaithExtras;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;

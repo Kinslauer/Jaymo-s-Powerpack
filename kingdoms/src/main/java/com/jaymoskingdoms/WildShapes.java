@@ -1,7 +1,10 @@
 package com.jaymoskingdoms;
 
-import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.ClassTrees;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
 import com.jaymoskingdoms.fight.tactics.FoeStudy;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.Rests;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -98,7 +101,7 @@ public final class WildShapes {
 	private WildShapes() {
 	}
 
-	static void register() {
+	public static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(WildShapes::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			BARKED.clear();
@@ -273,12 +276,12 @@ public final class WildShapes {
 	}
 
 	/** Circle of the Land: casts out of shape wait less. */
-	static float cooldown(Player player) {
+	public static float cooldown(Player player) {
 		return has(player, LAND) && !Druids.shaped(player) ? LAND_COOLDOWN : 1.0F;
 	}
 
 	/** Circle of the Land: the rites a Druid knows by heart. */
-	static boolean born(Player player, String spell) {
+	public static boolean born(Player player, String spell) {
 		return has(player, LAND) && LAND_RITES.contains(spell);
 	}
 
@@ -320,7 +323,7 @@ public final class WildShapes {
 	// ---- the blows ------------------------------------------------------------------------------------------------------------
 
 	/** Circle of the Moon: a Druid's blow in a shape lands harder. */
-	static float dealt(LivingEntity target, DamageSource source, float amount) {
+	public static float dealt(LivingEntity target, DamageSource source, float amount) {
 		if (source.getEntity() instanceof ServerPlayer druid && source.getDirectEntity() == druid && druid != target && Druids.shaped(druid)
 			&& has(druid, MOON)) {
 			// (Field Guide) the predators' chapter full in their guide: a little harder still

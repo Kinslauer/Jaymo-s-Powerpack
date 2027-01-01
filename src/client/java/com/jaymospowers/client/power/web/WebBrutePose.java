@@ -123,6 +123,31 @@ public final class WebBrutePose {
 		return true;
 	}
 
+	/** How far an upright big body's legs swing in its walk and its run, and how fast it steps (a turn of the stride per block walked). */
+	private static final float WALK_STRIDE = 0.67F, RUN_STRIDE = 1.16F, WALK_STEPS = 0.58F, RUN_STEPS = 0.78F;
+	/** Walking and running, the arms hang this much of its lean ahead of it, and swing this much of its stride. */
+	private static final float WALK_ARMS = 0.3F, WALK_ARM_SWING = 0.7F, RUN_ARMS = 0.45F, RUN_ARM_SWING = 0.8F;
+
+	/**
+	 * The stride {@link #gait} has the body in, for its elbows, knees, hands and feet to keep step with: where it is
+	 * ({@code phase}: the right leg is back at 0 and comes forward to pi, its arm the other way), how hard it's walking
+	 * ({@code speed}, 0-1), how far the legs swing, whether it's running (its hands reaching down to the ground), and
+	 * whether it's off the ground. Null when something else has the body.
+	 */
+	record Stride(float phase, float speed, float swing, boolean run, boolean air) {
+	}
+
+	static @org.jspecify.annotations.Nullable Stride stride(AvatarRenderState state) {
+		Gait gait = state.getData(GAIT);
+		if (gait == null || state.getData(KEY) != null || state.getData(WebArms.KEY) != null || state.getData(WebClimbPose.KEY) != null
+			|| state.getData(WebExecutionPose.KEY) != null || state.getData(WebSymbioteClient.SLAM) != null
+			|| state.isFallFlying || state.swimAmount > 0.0F || state.isPassenger || state.isCrouching) {
+			return null;
+		}
+		return new Stride(state.walkAnimationPos * (gait.run() ? RUN_STEPS : WALK_STEPS), Mth.clamp(state.walkAnimationSpeed * 1.6F, 0.0F, 1.0F),
+			gait.run() ? RUN_STRIDE : WALK_STRIDE, gait.run(), gait.air());
+	}
+
 	static boolean gait(HumanoidModel<?> h, AvatarRenderState state, boolean slim) {
 		Gait gait = state.getData(GAIT);
 		if (gait == null || state.getData(WebArms.KEY) != null || state.getData(WebClimbPose.KEY) != null) {
@@ -133,16 +158,20 @@ public final class WebBrutePose {
 			return true;
 		}
 		float speed = Mth.clamp(state.walkAnimationSpeed * 1.6F, 0.0F, 1.0F);
-		float step = Mth.cos(state.walkAnimationPos * (gait.run() ? 0.78F : 0.58F));
+		float step = Mth.cos(state.walkAnimationPos * (gait.run() ? RUN_STEPS : WALK_STEPS));
 		float breath = Mth.sin(state.ageInTicks * 0.12F) * 0.04F;
 		float bend = Mth.lerp(speed, 0.18F + breath, gait.run() ? 1.02F : 0.34F);
 		lean(h, bend, slim);
 		legs(h, 0.18F, 0.1F);
 		h.head.xRot = state.xRot * Mth.DEG_TO_RAD * 0.46F - 0.5F * bend;
-		float stride = step * speed * (gait.run() ? 1.16F : 0.67F);
+		float stride = step * speed * (gait.run() ? RUN_STRIDE : WALK_STRIDE);
 		h.leftLeg.xRot -= stride;
 		h.rightLeg.xRot += stride;
-		arms(h, -0.25F - bend - stride, -0.25F - bend + stride, 0.29F - 0.11F * speed);
+		// (the black and white strains' long arms swing lower, clear of its face, and down to the ground as it runs: WebHulkLimbs)
+		boolean low = !WebSuitGrowth.slender(state);
+		float hang = -0.25F - bend * (low ? Mth.lerp(speed, 1.0F, gait.run() ? RUN_ARMS : WALK_ARMS) : 1.0F);
+		float swing = stride * (!low ? 1.0F : gait.run() ? RUN_ARM_SWING : WALK_ARM_SWING);
+		arms(h, hang - swing, hang + swing, 0.29F - 0.11F * speed);
 		h.root().y += Math.abs(step) * speed * (gait.run() ? 1.7F : 0.7F);
 		return true;
 	}

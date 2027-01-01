@@ -33,7 +33,7 @@ final class WebBigHead {
 	 * Placing the head: the original's units are drawn {@code SCALE} of their size, {@code OFFSET_Y} and {@code OFFSET_Z}
 	 * pixels from the head's pivot, so the chin sits where the old jaw's did and the back of the skull on the neck.
 	 */
-	static final float SCALE = 0.64F, OFFSET_Y = -1.5F, OFFSET_Z = 1.8F;
+	static final float SCALE = 0.87F, OFFSET_Y = -2.0F, OFFSET_Z = 2.4F;
 	/**
 	 * The tongue: the jaw's lift is taken back out of it so it leaves the dropped jaw level ({@code TONGUE_LEAD} of the jaw's
 	 * angle, and {@code TONGUE_REST} drooping), then each segment after the first ripples and sways down it, more toward the tip, and
@@ -73,12 +73,14 @@ final class WebBigHead {
 		WebHeldGrabPose.applyModel(parent, state);
 		WebExecutionPose.applyModel(parent, state);
 		WebSuitGrowth.shift(parent, state);
+		parent.root().translateAndRotate(poseStack);
 		parent.head.translateAndRotate(poseStack);
 		collector.order(1).submitModel(head, state, poseStack, RenderTypes.entityCutout(WebStrainLook.texture(TEXTURE, state)), lightCoords,
 			LivingEntityRenderer.getOverlayCoords(state, 0.0F), state.outlineColor);
 		collector.order(2).submitModel(head, state, poseStack, RenderTypes.eyes(GLOW), LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
 			state.outlineColor);
 		// (cornered, starving or panicking: the head splits into a crown of petals)
+		WebHulk.enlarge(poseStack, state, WebHulk.HEAD_SCALE);
 		WebBloom.submit(poseStack, collector, lightCoords, state);
 		poseStack.popPose();
 	}

@@ -477,9 +477,11 @@ public final class PoseBlend {
 			// (0.15.44) bent already, in the body it copied (MCA's layers)
 			return;
 		}
+		// (the symbiote's big body has longer legs, so its hips are higher)
+		boolean framed = com.jaymospowers.client.power.web.WebSuitGrowth.inFrame(h);
 		if (Math.abs(pitch) > 1.0E-4F || Math.abs(yaw) > 1.0E-4F || Math.abs(roll) > 1.0E-4F) {
 			Quaternionf q = new Quaternionf().rotationZYX(roll, yaw, pitch);
-			Vector3f hip = new Vector3f(0.0F, HIP_Y, 0.0F);
+			Vector3f hip = new Vector3f(0.0F, framed ? h.rightLeg.y : HIP_Y, 0.0F);
 			Vector3f at = new Vector3f();
 			Vector3f angles = new Vector3f();
 			for (ModelPart part : new ModelPart[] {h.body, h.head, h.rightArm, h.leftArm}) {
@@ -498,6 +500,9 @@ public final class PoseBlend {
 				part.y += drop;
 				part.z -= forward;
 			}
+		}
+		if (framed) {
+			com.jaymospowers.client.power.web.WebSuitGrowth.stillFramed(h);
 		}
 	}
 

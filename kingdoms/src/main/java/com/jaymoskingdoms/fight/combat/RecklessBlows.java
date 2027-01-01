@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.fight.combat;
 
-import com.jaymoskingdoms.ClassPerks;
+import com.jaymoskingdoms.player.skills.ClassPerks;
 import com.jaymoskingdoms.fight.stealth.HiddenBlade;
 import com.jaymoskingdoms.fight.stealth.Senses;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;

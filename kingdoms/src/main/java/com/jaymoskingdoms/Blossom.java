@@ -32,7 +32,7 @@ final class Blossom {
 	private static final BlockState PAPER = BlossomBlocks.SHOJI.defaultBlockState();
 	private static final BlockState TATAMI = BlossomBlocks.TATAMI.defaultBlockState();
 	private static final BlockState FUTON = BlossomFurnishings.FUTON.defaultBlockState();
-	private static final BlockState VERMILION = BlossomBlocks.RED_LACQUER.defaultBlockState();
+	static final BlockState VERMILION = BlossomBlocks.RED_LACQUER.defaultBlockState();
 	private static final BlockState BONSAI = named("potted_cherry_sapling", Blocks.FLOWER_POT);
 
 	/** A Blossom village roofs in thatch until it is this tier ({@link WalledTowns#tier}: a walled town); from then on, in tile. */

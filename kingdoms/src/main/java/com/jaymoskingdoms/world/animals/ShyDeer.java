@@ -1,9 +1,9 @@
 package com.jaymoskingdoms.world.animals;
 
-import com.jaymoskingdoms.ClassTrees;
+import com.jaymoskingdoms.player.skills.ClassTrees;
 import com.jaymoskingdoms.Faction;
 import com.jaymoskingdoms.Factions;
-import com.jaymoskingdoms.FaithExtras;
+import com.jaymoskingdoms.player.skills.FaithExtras;
 import com.jaymoskingdoms.fight.stealth.Hearing;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.KarmaMarks;

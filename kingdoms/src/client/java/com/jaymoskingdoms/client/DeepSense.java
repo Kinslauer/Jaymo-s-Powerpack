@@ -49,7 +49,7 @@ public final class DeepSense {
 		gateTick = player.tickCount;
 		deepGate = player.isShiftKeyDown() && Heritage.is(player, Heritage.Kind.DEEPBORN);
 		com.jaymoskingdoms.HeritageKits.Kit kit = com.jaymoskingdoms.HeritageKits.kit(player);
-		scentGate = kit != null && kit.gift() == com.jaymoskingdoms.HeritageKits.Perk.BLOODSCENT && com.jaymoskingdoms.TreeLocks.awakened(player);
+		scentGate = kit != null && kit.gift() == com.jaymoskingdoms.HeritageKits.Perk.BLOODSCENT && com.jaymoskingdoms.player.skills.TreeLocks.awakened(player);
 	}
 
 	/** How far an awakened Blood elf smells the wounded (blocks). */

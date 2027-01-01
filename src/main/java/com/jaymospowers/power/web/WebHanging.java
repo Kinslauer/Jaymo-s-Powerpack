@@ -1,5 +1,6 @@
 package com.jaymospowers.power.web;
 
+import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.Powers;
 import com.jaymospowers.core.wounds.Downed;
 import com.jaymospowers.power.darktide.DarktideStatus;
@@ -9,6 +10,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -16,6 +21,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -56,7 +62,8 @@ public final class WebHanging {
 	/** An upright catch hangs this far (blocks) under the ceiling; a flat one is pressed to it. */
 	static final double UPRIGHT_GAP = 0.5, FLAT_GAP = 0.05;
 	/** How long the cobwebs round a catch last (ticks), and how long a flat catch stays stuck. */
-	static final int WEB_TICKS = 1200, STUCK_TICKS = 1200;
+	public static final int STUCK_TICKS = 1200;
+	static final int WEB_TICKS = 1200;
 	/** A catch bigger than this (width x width x height, blocks cubed) is too heavy to haul. */
 	static final double MAX_VOLUME = 14.0;
 	/** The least a slinger's line must be above them (blocks) for the server to believe they hang from it. */
@@ -66,11 +73,35 @@ public final class WebHanging {
 	private record Haul(ResourceKey<Level> dimension, UUID target, UUID by, BlockPos ceiling, double ceilingY, boolean flat, int[] age) {
 	}
 
-	private record Stuck(ResourceKey<Level> dimension, UUID target, Vec3 at, long until) {
+	/** {@code wall}: alive and stuck to a wall, held stunned for as long as the web is on them. */
+	private record Stuck(ResourceKey<Level> dimension, UUID target, Vec3 at, long until, boolean wall) {
 	}
+
+	/** One being whipped off their feet to where they'll be stuck ({@link #whip}). */
+	private record Whip(ServerLevel level, LivingEntity target, Vec3 to, float yaw, int[] age) {
+	}
+
+	/** Someone killed where they're to hang: their body is looked for there a moment, and tied. */
+	private record Left(ServerLevel level, UUID by, Vec3 at, Vec3 anchor, BlockPos block, Direction face, long until) {
+	}
+
+	/** Stuck flat to a wall, back to it: the way out from the wall (a yaw). Drawn so for everyone ({@code client/finisher/ScenePose}). */
+	public static final AttachmentType<Float> FLAT = AttachmentRegistry.create(JaymosPowers.id("web_flat"),
+		builder -> builder.syncWith(ByteBufCodecs.FLOAT.cast(), AttachmentSyncPredicate.all()));
+	/** On one whose weight a web has: taken off as they load, so nobody is left floating by a server that stopped. */
+	static final String HELD_TAG = "jaymospowers.web_held";
+	/** The tripwire's whip: how far it finds a wall, how fast it goes, and when it gives up (ticks). */
+	static final double WHIP_REACH = 7.0, WHIP_SPEED = 0.9;
+	/** How long one the tripwire sticks to a wall stays there (ticks): a mob, and a player. */
+	static final int WHIPPED_TICKS = 300, WHIPPED_PLAYER = 80;
+	static final int WHIP_GIVE_UP = 16, LEFT_TICKS = 20;
+	/** How long a line someone killed up there is left on (blocks, to their middle). */
+	static final double LEFT_LINE = 1.2;
 
 	private static final List<Haul> HAULS = new ArrayList<>();
 	private static final List<Stuck> STUCK = new ArrayList<>();
+	private static final List<Whip> WHIPS = new ArrayList<>();
+	private static final List<Left> LEFT = new ArrayList<>();
 	private static final Map<ServerPlayer, Long> NEXT = new WeakHashMap<>();
 
 	private WebHanging() {
@@ -87,9 +118,16 @@ public final class WebHanging {
 			}
 		});
 		ServerTickEvents.END_SERVER_TICK.register(WebHanging::tick);
+		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity.entityTags().contains(HELD_TAG) && !stuck(entity)) {
+				free(entity);
+			}
+		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			HAULS.clear();
 			STUCK.clear();
+			WHIPS.clear();
+			LEFT.clear();
 		});
 	}
 
@@ -205,10 +243,15 @@ public final class WebHanging {
 				return true;
 			}
 		}
+		for (Whip w : WHIPS) {
+			if (w.target() == e) {
+				return true;
+			}
+		}
 		return false;
 	}
 
-	/** Whether {@code e} is stuck flat on a ceiling or being hauled to one. */
+	/** Whether {@code e} is stuck flat on a ceiling or a wall, or being hauled to one. */
 	public static boolean webbedUp(Entity e) {
 		return stuck(e);
 	}
@@ -259,19 +302,29 @@ public final class WebHanging {
 				level.sendParticles(ParticleTypes.ITEM_COBWEB, at.x, at.y, at.z, 2, 0.2, 0.4, 0.2, 0.01);
 			}
 		}
+		if (!WHIPS.isEmpty()) {
+			WHIPS.removeIf(WebHanging::whipped);
+		}
+		if (!LEFT.isEmpty()) {
+			LEFT.removeIf(WebHanging::tied);
+		}
 		for (Iterator<Stuck> it = STUCK.iterator(); it.hasNext(); ) {
 			Stuck s = it.next();
 			ServerLevel level = server.getLevel(s.dimension());
 			Entity target = level == null ? null : level.getEntity(s.target());
-			if (target == null || !target.isAlive() || level.getGameTime() >= s.until()) {
+			if (target == null || !target.isAlive() || level.getGameTime() >= s.until() || s.wall() && !Webbed.held((LivingEntity) target)) {
 				it.remove();
 				if (target != null) {
-					target.setNoGravity(false);
+					free(target);
 				}
 				continue;
 			}
 			// pinned flat where it was stuck
-			target.setNoGravity(true);
+			hold(target);
+			if (s.wall()) {
+				DarktideStatus.stun((LivingEntity) target, 10);
+				target.resetFallDistance();
+			}
 			target.setDeltaMovement(Vec3.ZERO);
 			if (target.position().distanceToSqr(s.at()) > 0.01) {
 				target.setPos(s.at());
@@ -280,6 +333,154 @@ public final class WebHanging {
 				ServerPlayNetworking.send(sp, new WebNet.Nudge(Vec3.ZERO));
 			}
 		}
+	}
+
+	private static void hold(Entity target) {
+		target.setNoGravity(true);
+		target.addTag(HELD_TAG);
+	}
+
+	private static void free(Entity target) {
+		target.setNoGravity(false);
+		target.removeTag(HELD_TAG);
+		target.removeAttached(FLAT);
+	}
+
+	/** {@code body} stuck flat to a wall for {@code ticks}, its feet at {@code at}, {@code yaw} the way out from the wall. */
+	public static void stick(ServerLevel level, LivingEntity body, Vec3 at, float yaw, int ticks) {
+		STUCK.removeIf(s -> s.target().equals(body.getUUID()));
+		Webbed.wrap(body, ticks, 2);
+		place(body, at);
+		if (!Webbed.held(body)) {
+			// (burnt off them as it went on)
+			free(body);
+			return;
+		}
+		hold(body);
+		if (body instanceof Player || WebFinishers.fits(body)) {
+			body.setAttached(FLAT, yaw);
+		}
+		STUCK.add(new Stuck(level.dimension(), body.getUUID(), at, level.getGameTime() + ticks, true));
+		DarktideStatus.stun(body, 10);
+		WebFear.strungUp(level, body);
+	}
+
+	private static void place(LivingEntity body, Vec3 at) {
+		if (body instanceof ServerPlayer player) {
+			player.teleportTo(player.level(), at.x, at.y, at.z, java.util.Set.of(), player.getYRot(), player.getXRot(), false);
+		} else {
+			body.setPos(at);
+			body.setDeltaMovement(Vec3.ZERO);
+			body.needsSync = true;
+		}
+	}
+
+	/** {@code body} left hanging upright from the ceiling, out of it for as long as the web holds. */
+	public static void hang(ServerLevel level, ServerPlayer by, LivingEntity body, Vec3 anchor, BlockPos block) {
+		free(body);
+		WebHitches.hitch(level, by, body, anchor, block, Direction.DOWN);
+		Webbed.wrap(body, WEB_TICKS, 2);
+		DarktideStatus.stun(body, WEB_TICKS);
+		WebFear.strungUp(level, body);
+	}
+
+	/** {@code body} has just been killed where it's to hang: what it leaves is tied there by a line. */
+	public static void hangBody(ServerLevel level, ServerPlayer by, LivingEntity body, Vec3 anchor, BlockPos block, Direction face) {
+		free(body);
+		LEFT.add(new Left(level, by.getUUID(), body.position(), anchor, block, face, level.getGameTime() + LEFT_TICKS));
+		WebFear.strungUp(level, body);
+	}
+
+	/** Looks for the body {@code left} speaks of; true once there's nothing more to do about it. */
+	private static boolean tied(Left left) {
+		ServerPlayer by = left.level().getServer().getPlayerList().getPlayer(left.by());
+		if (by == null || left.level().getGameTime() > left.until()) {
+			return true;
+		}
+		for (Entity corpse : left.level().getEntities((Entity) null, AABB.ofSize(left.at().add(0.0, 0.9, 0.0), 2.4, 3.0, 2.4),
+			e -> e.tickCount <= LEFT_TICKS && com.jaymospowers.power.gravity.GravityPower.isCorpse(e) && !hitched(e))) {
+			WebHitches.hitch(left.level(), by, corpse, left.anchor(), left.block(), left.face(), LEFT_LINE);
+			return true;
+		}
+		return false;
+	}
+
+	/**
+	 * {@code caught} whipped off their feet to the nearest wall and stuck there for {@code ticks}, or hauled up to hang if
+	 * there's none near ({@code by} is who strung the line, null if they're away). False if they're too big for it, or
+	 * there's nothing to stick them to.
+	 */
+	static boolean whip(ServerLevel level, LivingEntity caught, @Nullable ServerPlayer by) {
+		if (caught.getBbWidth() * caught.getBbWidth() * caught.getBbHeight() > MAX_VOLUME || com.jaymospowers.core.wounds.Mortality.boss(caught)
+			|| caught.isPassenger() || caught.isVehicle() || stuck(caught) || hitched(caught)) {
+			return false;
+		}
+		Vec3 best = null;
+		float yaw = 0.0F;
+		double out = caught.getBbWidth() * 0.5 + 0.03, near = WHIP_REACH;
+		for (Direction way : Direction.Plane.HORIZONTAL) {
+			Vec3 dir = way.getUnitVec3(), low = caught.position().add(0.0, 0.5, 0.0);
+			var hit = level.clip(new net.minecraft.world.level.ClipContext(low, low.add(dir.scale(WHIP_REACH)), net.minecraft.world.level.ClipContext.Block.COLLIDER,
+				net.minecraft.world.level.ClipContext.Fluid.NONE, caught));
+			double off = hit.getLocation().distanceTo(low);
+			if (hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS || off >= near) {
+				continue;
+			}
+			for (double up : new double[] {0.7, 0.35, 0.0}) {
+				// (off their feet if there's room, and wall behind the head as well as the heels)
+				Vec3 at = caught.position().add(dir.scale(off - out)).add(0.0, up, 0.0), head = at.add(0.0, caught.getBbHeight() * 0.85, 0.0);
+				var high = level.clip(new net.minecraft.world.level.ClipContext(head, head.add(dir.scale(out + 0.15)), net.minecraft.world.level.ClipContext.Block.COLLIDER,
+					net.minecraft.world.level.ClipContext.Fluid.NONE, caught));
+				if (high.getType() != net.minecraft.world.phys.HitResult.Type.MISS && level.noBlockCollision(caught, caught.getBoundingBox().move(at.subtract(caught.position())))) {
+					best = at;
+					near = off;
+					yaw = way.getOpposite().toYRot();
+					break;
+				}
+			}
+		}
+		if (best != null) {
+			WHIPS.add(new Whip(level, caught, best, yaw, new int[1]));
+			return true;
+		}
+		BlockPos from = BlockPos.containing(caught.getX(), caught.getBoundingBox().maxY + 0.1, caught.getZ());
+		for (int dy = 1; by != null && dy <= CEILING_SCAN; dy++) {
+			BlockPos at = from.above(dy);
+			if (!level.getBlockState(at).getCollisionShape(level, at).isEmpty()) {
+				HAULS.add(new Haul(level.dimension(), caught.getUUID(), by.getUUID(), at, at.getY(), false, new int[1]));
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** One tick of a whip: on towards the wall, and stuck to it. True once it's over. */
+	private static boolean whipped(Whip whip) {
+		LivingEntity target = whip.target();
+		if (!target.isAlive() || target.isRemoved() || target.level() != whip.level()) {
+			return true;
+		}
+		Vec3 left = whip.to().subtract(target.position());
+		if (left.length() <= WHIP_SPEED || whip.age()[0]++ > WHIP_GIVE_UP) {
+			if (left.length() > WHIP_SPEED * 2.0) {
+				// (something in the way: dropped where they are, webbed all the same)
+				return true;
+			}
+			stick(whip.level(), target, whip.to(), whip.yaw(), target instanceof Player ? WHIPPED_PLAYER : WHIPPED_TICKS);
+			whip.level().playSound(null, whip.to().x, whip.to().y, whip.to().z, SoundEvents.SLIME_BLOCK_PLACE, SoundSource.PLAYERS, 1.2F, 0.6F);
+			whip.level().sendParticles(ParticleTypes.ITEM_COBWEB, whip.to().x, whip.to().y + 0.9, whip.to().z, 20, 0.3, 0.5, 0.3, 0.05);
+			return true;
+		}
+		Vec3 v = left.normalize().scale(WHIP_SPEED);
+		target.setDeltaMovement(v);
+		target.needsSync = true;
+		target.syncVelocity = true;
+		target.resetFallDistance();
+		if (target instanceof ServerPlayer player) {
+			ServerPlayNetworking.send(player, new WebNet.Nudge(v));
+		}
+		DarktideStatus.stun(target, 10);
+		return false;
 	}
 
 	/** The catch has reached the ceiling: stuck flat in cobwebs, or left on a line, hanging upright. */
@@ -291,7 +492,7 @@ public final class WebHanging {
 		Vec3 anchor = new Vec3(target.getX(), haul.ceilingY(), target.getZ());
 		if (haul.flat()) {
 			target.setNoGravity(true);
-			STUCK.add(new Stuck(haul.dimension(), target.getUUID(), target.position(), level.getGameTime() + STUCK_TICKS));
+			STUCK.add(new Stuck(haul.dimension(), target.getUUID(), target.position(), level.getGameTime() + STUCK_TICKS, false));
 			web(level, target, dark, WEB_TICKS);
 		} else if (target instanceof LivingEntity living) {
 			WebHitches.hitch(level, by, living, anchor, haul.ceiling(), Direction.DOWN);

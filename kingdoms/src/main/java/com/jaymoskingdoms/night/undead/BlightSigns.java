@@ -3,7 +3,7 @@ package com.jaymoskingdoms.night.undead;
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Recollections;
-import com.jaymoskingdoms.Skills;
+import com.jaymoskingdoms.player.skills.Skills;
 import com.jaymoskingdoms.Speech;
 import java.util.HashMap;
 import java.util.List;

@@ -43,8 +43,8 @@ public final class LimbLift {
 		Object stat = null;
 		if (FabricLoader.getInstance().isModLoaded("jaymoskingdoms")) {
 			try {
-				Class<?> stats = Class.forName("com.jaymoskingdoms.Stats");
-				Class<?> statType = Class.forName("com.jaymoskingdoms.Stats$Stat");
+				Class<?> stats = Class.forName("com.jaymoskingdoms.player.skills.Stats");
+				Class<?> statType = Class.forName("com.jaymoskingdoms.player.skills.Stats$Stat");
 				value = stats.getMethod("value", Player.class, statType);
 				stat = statType.getField("ENDURANCE").get(null);
 			} catch (ReflectiveOperationException | LinkageError e) {

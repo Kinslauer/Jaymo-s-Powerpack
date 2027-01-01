@@ -2,11 +2,11 @@ package com.jaymoskingdoms.player.faith;
 
 import com.jaymoskingdoms.FantasyArmorCompat;
 import com.jaymoskingdoms.Fx;
-import com.jaymoskingdoms.GraveKnight;
+import com.jaymoskingdoms.player.skills.GraveKnight;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.MidnightBargain;
 import com.jaymoskingdoms.PowersCompat;
-import com.jaymoskingdoms.Warlocks;
+import com.jaymoskingdoms.player.skills.Warlocks;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
 import java.util.Map;

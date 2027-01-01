@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.mixin.classtrees;
 
-import com.jaymoskingdoms.RogueExtras;
-import com.jaymoskingdoms.Workshop;
+import com.jaymoskingdoms.player.skills.RogueExtras;
+import com.jaymoskingdoms.player.skills.Workshop;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ResultSlot;
 import net.minecraft.world.item.ItemStack;

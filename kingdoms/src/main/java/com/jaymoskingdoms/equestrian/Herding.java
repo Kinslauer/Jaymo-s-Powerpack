@@ -297,7 +297,7 @@ public final class Herding {
 	// ---- orders ------------------------------------------------------------------------------------------------------
 
 	private static void command(ServerPlayer player, Command payload) {
-		if (!com.jaymoskingdoms.TreeLocks.check(player, com.jaymoskingdoms.TreeLocks.Lock.WHISTLE)) {
+		if (!com.jaymoskingdoms.player.skills.TreeLocks.check(player, com.jaymoskingdoms.player.skills.TreeLocks.Lock.WHISTLE)) {
 			// (Andy's skill-tree locks) the whistle wheel's commands are learned: Horseman (a Rider knows them)
 			return;
 		}

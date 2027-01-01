@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.player.faith;
 
-import com.jaymoskingdoms.Classes;
+import com.jaymoskingdoms.player.skills.Classes;
 import com.jaymoskingdoms.Factions;
 import com.jaymoskingdoms.ForbiddenArts;
 import com.jaymoskingdoms.Fx;

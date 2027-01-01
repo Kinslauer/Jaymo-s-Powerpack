@@ -1,12 +1,12 @@
 package com.jaymoskingdoms.player.faith;
 
 import com.jaymoskingdoms.Casting;
-import com.jaymoskingdoms.ClassCasters;
-import com.jaymoskingdoms.Classes.PlayerClass;
-import com.jaymoskingdoms.Classes;
+import com.jaymoskingdoms.player.skills.ClassCasters;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.Classes;
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.Litany;
+import com.jaymoskingdoms.player.skills.Litany;
 import com.jaymoskingdoms.Spellcraft;
 import io.netty.buffer.ByteBuf;
 import java.util.HashMap;

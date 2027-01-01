@@ -713,7 +713,7 @@ public final class Sorcery {
 	}
 
 	/** What the dead of {@code type} rise as (null: they don't). */
-	static @Nullable EntityType<? extends Mob> risenAs(@Nullable EntityType<?> type, Climate climate) {
+	public static @Nullable EntityType<? extends Mob> risenAs(@Nullable EntityType<?> type, Climate climate) {
 		if (type == null) {
 			return null;
 		}

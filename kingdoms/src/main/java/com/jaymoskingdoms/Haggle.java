@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.skills.Presence;
 import com.jaymoskingdoms.world.hunters.Contracts;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;

@@ -1,11 +1,11 @@
 package com.jaymoskingdoms.trees;
 
-import static com.jaymoskingdoms.Classes.PlayerClass.CLERIC;
+import static com.jaymoskingdoms.player.skills.Classes.PlayerClass.CLERIC;
 
-import com.jaymoskingdoms.ClassTrees;
-import com.jaymoskingdoms.Classes.PlayerClass;
-import com.jaymoskingdoms.FaithExtras;
-import com.jaymoskingdoms.Litany;
+import com.jaymoskingdoms.player.skills.ClassTrees;
+import com.jaymoskingdoms.player.skills.Classes.PlayerClass;
+import com.jaymoskingdoms.player.skills.FaithExtras;
+import com.jaymoskingdoms.player.skills.Litany;
 import java.util.List;
 import java.util.Set;
 

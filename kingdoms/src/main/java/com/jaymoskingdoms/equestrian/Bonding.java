@@ -558,7 +558,7 @@ public final class Bonding {
 
 	static void addTrust(AbstractHorse horse, Player player, float delta) {
 		// (0.6.0) a Rider wins trust sooner
-		delta = com.jaymoskingdoms.ClassPerks.trust(player, delta);
+		delta = com.jaymoskingdoms.player.skills.ClassPerks.trust(player, delta);
 		Bond b = bond(horse);
 		float was = b.trustOf(player.getUUID());
 		float now = Math.max(0.0F, Math.min(Bond.FULL, was + delta));
@@ -598,10 +598,10 @@ public final class Bonding {
 		int after = b.level(d);
 		if (d == Discipline.JUMPING) {
 			// (class trees) a jump cleared: the Rider's
-			com.jaymoskingdoms.ClassTrees.giveEvery(rider, com.jaymoskingdoms.Classes.PlayerClass.RIDER, com.jaymoskingdoms.ClassTrees.XP_JUMP, "jump", 20L);
+			com.jaymoskingdoms.player.skills.ClassTrees.giveEvery(rider, com.jaymoskingdoms.player.skills.Classes.PlayerClass.RIDER, com.jaymoskingdoms.player.skills.ClassTrees.XP_JUMP, "jump", 20L);
 		}
 		if (after > before) {
-			com.jaymoskingdoms.ClassTrees.give(rider, com.jaymoskingdoms.Classes.PlayerClass.RIDER, com.jaymoskingdoms.ClassTrees.XP_DISCIPLINE);
+			com.jaymoskingdoms.player.skills.ClassTrees.give(rider, com.jaymoskingdoms.player.skills.Classes.PlayerClass.RIDER, com.jaymoskingdoms.player.skills.ClassTrees.XP_DISCIPLINE);
 			rider.sendSystemMessage(Component.translatable("message.jaymoskingdoms.horse_level", name(horse),
 				Component.translatable(d.key()), after), true);
 			level.playSound(null, horse.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.NEUTRAL, 0.6F, 1.4F);
@@ -787,8 +787,8 @@ public final class Bonding {
 	}
 
 	private static void whistle(ServerPlayer player, boolean emote) {
-		if (emote ? !com.jaymoskingdoms.TreeLocks.has(player, com.jaymoskingdoms.TreeLocks.Lock.WHISTLE)
-			: !com.jaymoskingdoms.TreeLocks.check(player, com.jaymoskingdoms.TreeLocks.Lock.WHISTLE)) {
+		if (emote ? !com.jaymoskingdoms.player.skills.TreeLocks.has(player, com.jaymoskingdoms.player.skills.TreeLocks.Lock.WHISTLE)
+			: !com.jaymoskingdoms.player.skills.TreeLocks.check(player, com.jaymoskingdoms.player.skills.TreeLocks.Lock.WHISTLE)) {
 			// (Andy's skill-tree locks) the whistle is learned: Horseman (a Rider knows it)
 			return;
 		}
@@ -833,7 +833,7 @@ public final class Bonding {
 		if (!(player.getVehicle() instanceof AbstractHorse horse) || !Equestrian.covered(horse) || horse.getControllingPassenger() != player) {
 			return;
 		}
-		if (!com.jaymoskingdoms.TreeLocks.check(player, com.jaymoskingdoms.TreeLocks.Lock.TRICKS)) {
+		if (!com.jaymoskingdoms.player.skills.TreeLocks.check(player, com.jaymoskingdoms.player.skills.TreeLocks.Lock.TRICKS)) {
 			// (Andy's skill-tree locks) tricks are learned: Horseman's second rank (a Rider knows them)
 			return;
 		}

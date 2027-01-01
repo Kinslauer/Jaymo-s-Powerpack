@@ -11,6 +11,7 @@ import com.geckolib.renderer.base.RenderPassInfo;
 import com.geckolib.renderer.layer.builtin.TextureLayerGeoLayer;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.dragons.DragonLook;
+import com.jaymoskingdoms.dragons.IgnivorusDragon;
 import com.jaymoskingdoms.dragons.SaintsArt;
 import com.jaymoskingdoms.dragons.SaintsSounds;
 import com.jaymoskingdoms.dragons.WindDragon;
@@ -21,6 +22,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A lesser dragon drawn with Saint's Dragons' own model, animations and textures, by Leon Saint (used with his permission,
@@ -39,13 +41,21 @@ final class SaintsDragonRenderer<T extends WindDragon & GeoEntity> extends GeoEn
 	/** How wide the jaw opens at a breath (radians). */
 	static final float JAW_OPEN = 0.45F;
 
+	/** Ticks its wings take to open for a wing sweep, and to shut after it. */
+	static final float SWEEP_IN = 4.0F, SWEEP_OUT = 7.0F;
+
 	static final DataTicket<DragonLook> LOOK = DataTicket.create("jaymoskingdoms_saints_look", DragonLook.class);
 	static final DataTicket<Boolean> SADDLED = DataTicket.create("jaymoskingdoms_saints_saddled", Boolean.class);
 	static final DataTicket<Float> BREATH = DataTicket.create("jaymoskingdoms_saints_breath", Float.class);
 	static final DataTicket<Boolean> STILL = DataTicket.create("jaymoskingdoms_saints_still", Boolean.class);
 
+	/** How far its wings are shut by us (0 leaves them to Saint's animation). */
+	static final DataTicket<Float> SHUT = DataTicket.create("jaymoskingdoms_saints_shut", Float.class);
+
 	private final SaintsArt.Species species;
 	private final float scale, reach;
+	/** How its wings shut on the ground, or null where Saint's animations already shut them. */
+	private final @Nullable WingFan fan;
 
 	SaintsDragonRenderer(EntityRendererProvider.Context context, SaintsArt.Species species, float shadow, float scale, float reach) {
 		super(context, new Model<>(species));
@@ -53,6 +63,7 @@ final class SaintsDragonRenderer<T extends WindDragon & GeoEntity> extends GeoEn
 		this.scale = scale;
 		this.reach = reach;
 		this.shadowRadius = shadow;
+		this.fan = species == SaintsArt.IGNIVORUS ? WingFan.ignivorus() : null;
 		if (species.saddleSheet()) {
 			this.withRenderLayer(new Saddle<>(this, species));
 		}
@@ -67,6 +78,9 @@ final class SaintsDragonRenderer<T extends WindDragon & GeoEntity> extends GeoEn
 		state.addGeckolibData(SADDLED, dragon.saddled());
 		state.addGeckolibData(BREATH, Mth.lerp(partialTick, dragon.breathAnimO, dragon.breathAnim));
 		state.addGeckolibData(STILL, dragon.deathTime > 0 || dragon.sitAnim > 0.5F || dragon.crashAnim > 0.5F);
+		if (this.fan != null) {
+			state.addGeckolibData(SHUT, shut(dragon, partialTick));
+		}
 		// a move whose animation has no sound of its own is heard as it starts
 		if (dragon.actionSeen != dragon.actionHeard) {
 			dragon.actionHeard = dragon.actionSeen;
@@ -77,6 +91,24 @@ final class SaintsDragonRenderer<T extends WindDragon & GeoEntity> extends GeoEn
 		if (action != null) {
 			action.setAnimationSpeed(this.species.pace(dragon.actionSeen, dragon.actionTicks(dragon.actionSeen)));
 		}
+	}
+
+	/** Shut whenever it's on its feet; Saint's own pose aloft, landing, roaring, sweeping with a wing, settled down or knocked down. */
+	private static float shut(WindDragon dragon, float partialTick) {
+		float out = Mth.lerp(partialTick, dragon.flyAnimO, dragon.flyAnim);
+		out = Math.max(out, Mth.lerp(partialTick, dragon.wingsAnimO, dragon.wingsAnim));
+		out = Math.max(out, Mth.lerp(partialTick, dragon.sitAnimO, dragon.sitAnim));
+		out = Math.max(out, Mth.lerp(partialTick, dragon.crashAnimO, dragon.crashAnim));
+		out = Math.max(out, Mth.lerp(partialTick, dragon.swimAnimO, dragon.swimAnim));
+		if (dragon.actionSeen == IgnivorusDragon.SWEEP_MOVE) {
+			float age = dragon.actionAge + partialTick;
+			out = Math.max(out, Math.min(age / SWEEP_IN, (dragon.actionTicks(dragon.actionSeen) - age) / SWEEP_OUT));
+		}
+		if (dragon.deathTime > 0) {
+			out = Math.max(out, (dragon.deathTime + partialTick) / SWEEP_OUT);
+		}
+		float x = 1.0F - Mth.clamp(out, 0.0F, 1.0F);
+		return x * x * (3.0F - 2.0F * x);
 	}
 
 	@Override
@@ -100,6 +132,9 @@ final class SaintsDragonRenderer<T extends WindDragon & GeoEntity> extends GeoEn
 			snapshots.ifPresent(bone, b -> b.setRotY(b.getRotY() - yaw * each));
 		}
 		snapshots.ifPresent(s.head(), b -> b.setRotY(b.getRotY() - yaw * HEAD_TURN).setRotX(b.getRotX() - tip * HEAD_TIP));
+		if (this.fan != null) {
+			this.fan.pose(info.model(), snapshots, info.getOrDefaultGeckolibData(SHUT, 0.0F), (float) state.getAnimatableAge());
+		}
 		float breath = info.getOrDefaultGeckolibData(BREATH, 0.0F);
 		if (breath > 0.0F) {
 			snapshots.ifPresent(s.jaw(), b -> b.setRotX(b.getRotX() - breath * JAW_OPEN));

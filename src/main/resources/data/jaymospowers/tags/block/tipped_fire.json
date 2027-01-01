@@ -1,0 +1,13 @@
+{
+  "values": [
+    "#minecraft:campfires",
+    {
+      "id": "graveyard:fire_brazier",
+      "required": false
+    },
+    {
+      "id": "graveyard:soul_fire_brazier",
+      "required": false
+    }
+  ]
+}

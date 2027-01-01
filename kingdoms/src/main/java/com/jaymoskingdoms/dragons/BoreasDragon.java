@@ -157,4 +157,9 @@ public class BoreasDragon extends WindDragon implements GeoEntity {
 	protected void swept() {
 		this.triggerAnim("action", "sweep");
 	}
+
+	@Override
+	protected float beatSeconds() {
+		return 1.3F;
+	}
 }

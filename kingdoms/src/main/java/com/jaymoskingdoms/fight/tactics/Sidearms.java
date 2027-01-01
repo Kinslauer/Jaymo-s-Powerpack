@@ -15,7 +15,7 @@ import com.jaymoskingdoms.Pirates;
 import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.RankArms;
 import com.jaymoskingdoms.Ranks;
-import com.jaymoskingdoms.RpgKit;
+import com.jaymoskingdoms.player.skills.RpgKit;
 import com.jaymoskingdoms.Rulers;
 import com.jaymoskingdoms.Sorcery;
 import com.jaymoskingdoms.Worker;

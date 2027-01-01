@@ -2,6 +2,8 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.night.undead.Thralls;
 import com.jaymoskingdoms.player.faith.PatronChampions;
+import com.jaymoskingdoms.player.skills.Classes;
+import com.jaymoskingdoms.player.skills.RpgKit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;

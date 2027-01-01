@@ -2134,10 +2134,10 @@ public final class WebSymbiote {
 			if (live.takeoverTicks == 0) {
 				next = next.withStress(Math.max(0, next.stress() - TAKEOVER_RELIEF));
 			}
-		} else if (live.feedStage == FEED_NONE && live.roarAt <= 0L && !player.isCreative() && !dormant
+		} else if (live.feedStage == FEED_NONE && live.roarAt <= 0L && !player.isCreative() && !dormant && !com.jaymospowers.core.finisher.Finishers.busy(player)
 			&& player.tickCount % (next.kind() == WebSymbioteStrain.RED && !WebSymbioteMind.redControlled(player)
 				? TAKEOVER_CHECK_TICKS / WebSymbioteStrains.RED_CHECK_DIVISOR : TAKEOVER_CHECK_TICKS) == 0) {
-			// (dormant, it only ever takes the wheel to save itself: see DEFEND_HEALTH below)
+			// (dormant, it only ever takes the wheel to save itself: see DEFEND_HEALTH below; and never halfway through a finisher)
 			// (the red one checks twice as often, unless it has let you have the suit: WebSymbioteMind.redControlled)
 			WebSymbioteStrain strain = next.kind();
 			// (at ease, trusting you, the red one keeps its own hunts to itself: you control the suit, Andy)
@@ -2711,6 +2711,7 @@ public final class WebSymbiote {
 	public static void noise(ServerLevel level, Vec3 pos, double range) {
 		// (the Reef King's plate can't bear one either)
 		ReefKing.heard(level, pos, range);
+		Pallbearer.heard(level, pos, range);
 		ShellTomb.heard(level, pos, range);
 		for (ServerPlayer player : level.players()) {
 			if (isBonded(player) && player.isAlive() && !player.isSpectator() && player.position().distanceToSqr(pos) <= range * range

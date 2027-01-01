@@ -88,7 +88,7 @@ public final class BlossomClans {
 	static final AttachmentType<Map<String, Integer>> CLANS = AttachmentRegistry.create(JaymosKingdoms.id("blossom_clans"),
 		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.INT)));
 	/** The same, read once a server starts (it is looked up on every standing a player is judged by). */
-	private static final Map<Integer, Clan> REALMS = new HashMap<>();
+	static final Map<Integer, Clan> REALMS = new HashMap<>();
 
 	private BlossomClans() {
 	}
@@ -164,6 +164,7 @@ public final class BlossomClans {
 			Clan clan = of(server, now);
 			if (clan != null && now != null) {
 				bows(level, now);
+				HouseCrests.tend(level, now, clan);
 			}
 		}
 	}
@@ -318,6 +319,11 @@ public final class BlossomClans {
 	/** A clan's man out on the roads ({@link ClanPatrols}), away from any kit: a sworn samurai, some of them kensei, or the levy. */
 	static void dress(Villager v, Clan clan) {
 		dress(v, clan, !BlossomVillages.sworn(v) ? Rank.LEVY : kensei(v) ? Rank.KENSEI : Rank.SWORN, false);
+	}
+
+	/** One of a clan's levy out on the roads, straw hat and all, whoever he is. */
+	static void levy(Villager v, Clan clan) {
+		dress(v, clan, Rank.LEVY, false);
 	}
 
 	private static void dress(Villager v, Clan clan, Rank rank, boolean iron) {

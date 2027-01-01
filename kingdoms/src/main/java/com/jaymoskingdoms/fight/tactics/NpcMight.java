@@ -7,7 +7,7 @@ import com.jaymoskingdoms.Heritage;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.McaCompat;
 import com.jaymoskingdoms.OldAge;
-import com.jaymoskingdoms.Stats;
+import com.jaymoskingdoms.player.skills.Stats;
 import com.jaymoskingdoms.VillagerHeritage;
 import com.jaymoskingdoms.WorkTalk;
 import com.mojang.serialization.Codec;

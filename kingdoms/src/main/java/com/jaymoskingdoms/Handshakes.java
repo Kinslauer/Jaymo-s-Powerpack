@@ -453,12 +453,12 @@ public final class Handshakes {
 	}
 
 	/** (0.7.337) {@code mob} is coming over to someone, weighing a hand, shaking one or waving ({@link Approaches} leaves them be). */
-	static boolean engaged(net.minecraft.world.entity.Mob mob) {
+	public static boolean engaged(net.minecraft.world.entity.Mob mob) {
 		return mob instanceof Villager v && busy(v);
 	}
 
 	/** (0.7.337) A villager is on their way to {@code player} to introduce themselves. */
-	static boolean awaited(ServerPlayer player) {
+	public static boolean awaited(ServerPlayer player) {
 		return COMERS.containsKey(player.getUUID());
 	}
 
