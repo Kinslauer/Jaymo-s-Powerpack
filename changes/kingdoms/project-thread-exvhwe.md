@@ -1,2 +1,0 @@
-# players without a villager look have a body again
-- **Players who never made a villager look**: their body wasn't drawn at all, only their hair, sleeves, gear and blood, so everything seemed to float or clip through. MCA only answers for players who made a look, and we hid the plain body for good while waiting for that answer. It is now hidden for the first second only (`McaShoulderSurfingBodyMixin`).

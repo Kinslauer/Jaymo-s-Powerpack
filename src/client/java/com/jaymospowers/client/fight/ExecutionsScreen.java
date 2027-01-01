@@ -150,7 +150,7 @@ public final class ExecutionsScreen extends Screen {
 			// (the web slinger's are each switched on and off; the rest are picked one over another)
 			var button = FlatButton.builder(label, b -> pick(row, web())).bounds(x + 7, y + 60 + i * ROW_H, listWidth(), ROW_H - 2);
 			if (!open) {
-				button.tooltip(Tooltip.create(row.lock().equals(ExecutionPicks.WEB_LOCK) ? text("execution_web_growth")
+				button.tooltip(Tooltip.create(List.of(ExecutionPicks.WEB_LOCK, ExecutionPicks.BOND_LOCK, ExecutionPicks.RIG_LOCK).contains(row.lock()) ? text("execution_" + row.lock())
 					: Component.translatable("screen.jaymospowers.within.execution_needs", Component.translatable("skill.jaymoskingdoms.perk." + row.lock()))));
 			}
 			addRenderableWidget(button.build()).active = open;

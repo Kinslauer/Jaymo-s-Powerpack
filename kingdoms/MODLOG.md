@@ -33100,3 +33100,7 @@ them but the server.
 - New: `WingBoards` (three boards a wing: fold, stroke, warning, ramp, hatchling), `WingFan` (Ignivorus's finger fan),
   `WindDragon.flare`, entity event 87.
 - Built, and the poses checked against the approved pictures outside the game; not played.
+
+## 0.28.39 (2027-01-01): players without a villager look have a body again (#4624)
+
+- **Players who never made a villager look**: their body wasn't drawn at all, only their hair, sleeves, gear and blood, so everything seemed to float or clip through. MCA only answers for players who made a look, and we hid the plain body for good while waiting for that answer. It is now hidden for the first second only (`McaShoulderSurfingBodyMixin`).

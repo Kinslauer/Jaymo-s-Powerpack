@@ -118,6 +118,7 @@
 			"com.jaymospowers.core.finisher.AmbushesTests",
 			"com.jaymospowers.core.topple.ToppleTests",
 			"com.jaymospowers.power.web.WebWhipTests",
+			"com.jaymospowers.power.web.SuitFinishersTests",
 			"com.jaymospowers.power.zfighter.SpaceRoomTests",
 			"com.jaymospowers.power.zfighter.incursion.IncursionTests",
 			"com.jaymospowers.power.zfighter.farwatch.FarwatchTests",
