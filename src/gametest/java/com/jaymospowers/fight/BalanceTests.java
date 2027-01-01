@@ -131,8 +131,11 @@ public final class BalanceTests {
 			}
 			body[i] = armed(helper, EntityTypes.PILLAGER, new Vec3(2.5, tall[i] + 1, 1.5 + i * 2), 0, Style.SWORD);
 			body[i].setPersistenceRequired();
+			// (with Powers a fall hurts only past twice its kind's safe one, SafeFall: here past the three blocks that adds)
+			body[i].getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SAFE_FALL_DISTANCE).setBaseValue(0.0);
 			watchFalls(body[i]);
-			body[i].push(0.3, 0.12, 0.0);
+			// (the last by more: nothing else helps it over the edge)
+			body[i].push(i < 2 ? 0.3 : 0.5, 0.12, 0.0);
 			if (i < 2) {
 				KitchenCompat.offBalance(body[i], 0.3, 0.12, 0.0, 0.6, 0.0F, 0);
 			}
