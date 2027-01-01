@@ -2,6 +2,7 @@ package com.jaymospowers.client.power.web.model;
 
 import com.jaymospowers.core.Fate;
 import com.jaymospowers.core.gifted.Gifted;
+import com.jaymospowers.power.web.AllBlack;
 import com.jaymospowers.power.web.WebBehemoth;
 import com.jaymospowers.power.web.WebHive;
 import com.jaymospowers.power.web.WebHiveBoss;
@@ -42,7 +43,8 @@ import org.jspecify.annotations.Nullable;
  *   <li>The intermediary body represents control and bond: weak infested humanoids never develop it (they go straight
  *   to the unleashed Big Suit), while powerful humanoids fight in their matched intermediary form and escalate into
  *   the towering Big Suit at low health (&le; 40% HP).</li>
- *   <li>{@code AGENT} mutates only from White or Black symbiotes; {@code ALL_BLACK} mutates only from Black or Red.</li>
+ *   <li>{@code AGENT} mutates only from White or Black symbiotes. {@code ALL_BLACK} is never a mutation: it's won
+ *   by beating Xanu (2026-12-31, {@link AllBlack}).</li>
  * </ul>
  */
 public final class SymbioteMutationResolver {
@@ -102,14 +104,21 @@ public final class SymbioteMutationResolver {
 
 		// 1. Small / baby humanoids
 		if (entity.isBaby()) {
-			return SymbioteModelSpec.FAESARAL_SMALL;
+			return switch (strain) {
+				case RED -> SymbioteModelSpec.MAUL;
+				case WHITE -> SymbioteModelSpec.NEGATIVE;
+				default -> SymbioteModelSpec.AGENT;
+			};
 		}
 
 		// 2. Gifted NPCs
 		String gift = Gifted.power(entity);
 		if (gift != null) {
-			if ("darktide".equals(gift) || "dawn".equals(gift)) {
-				return SymbioteModelSpec.LUXUMBRA;
+			if ("darktide".equals(gift)) {
+				return SymbioteModelSpec.NYCTUS;
+			}
+			if ("dawn".equals(gift)) {
+				return SymbioteModelSpec.VESPERA;
 			}
 			if (Gifted.master(entity)) {
 				return SymbioteModelSpec.HYPERION;
@@ -173,8 +182,7 @@ public final class SymbioteMutationResolver {
 			return SymbioteModelSpec.CORPUS;
 		}
 		if (entity instanceof WitherSkeleton) {
-			// Andy's constraint: All-Black only from Black or Red symbiotes
-			return strain == WebSymbioteStrain.WHITE ? SymbioteModelSpec.REAPER : SymbioteModelSpec.ALL_BLACK;
+			return SymbioteModelSpec.REAPER;
 		}
 		if (entity instanceof AbstractSkeleton) {
 			return SymbioteModelSpec.REAPER;
@@ -182,7 +190,7 @@ public final class SymbioteMutationResolver {
 
 		// 5. Armed / heavily armored Kingdom guards, knights, or future soldiers
 		if (entity.getArmorValue() >= 12) {
-			return strain == WebSymbioteStrain.WHITE ? SymbioteModelSpec.ORRYX : SymbioteModelSpec.ALL_BLACK;
+			return strain == WebSymbioteStrain.WHITE ? SymbioteModelSpec.ORRYX : SymbioteModelSpec.JUGGERNAUT;
 		}
 		if (isRangedArmed(entity) && strain != WebSymbioteStrain.RED) {
 			return SymbioteModelSpec.AGENT;
@@ -208,6 +216,9 @@ public final class SymbioteMutationResolver {
 	 * falling back to the canonical strain defaults ({@code GUARDIAN} / {@code PREDATOR} / {@code RAVOK}).
 	 */
 	public static SymbioteModelSpec resolveForPlayer(Player player, WebSymbioteStrain strain, boolean bloomOpen) {
+		if (AllBlack.worn(player)) {
+			return SymbioteModelSpec.ALL_BLACK;
+		}
 		if (bloomOpen && strain == WebSymbioteStrain.RED) {
 			return SymbioteModelSpec.PRAETYR;
 		}
@@ -219,7 +230,7 @@ public final class SymbioteMutationResolver {
 			return switch (strain) {
 				case WHITE -> SymbioteModelSpec.HYPERION;
 				case RED -> SymbioteModelSpec.VHARAXIS;
-				default -> SymbioteModelSpec.LUXUMBRA;
+				default -> SymbioteModelSpec.ECLIPSE;
 			};
 		}
 		return SymbioteModelSpec.defaultFor(strain, bloomOpen);

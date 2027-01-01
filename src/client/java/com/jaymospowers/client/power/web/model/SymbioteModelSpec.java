@@ -8,7 +8,7 @@ import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Registry of all 36 ported symbiote Blockbench suit models (Sev Champion / AiroSheanX64, with author permission),
+ * Registry of the 34 ported symbiote Blockbench suit models (Sev Champion / AiroSheanX64, with author permission),
  * mapped onto our three strains ({@link WebSymbioteStrain#BLACK}, {@link WebSymbioteStrain#RED},
  * {@link WebSymbioteStrain#WHITE}) and individually selectable for testing and customization from Symbiote Settings.
  * Built-in chest/back emblems are removed so the host's own costume emblem ({@code SymbioteEmblem}) renders across the
@@ -28,7 +28,7 @@ public enum SymbioteModelSpec {
 	AGENT("agent", Mode.ATTACHED_OVERLAY, 1.02F, true, 21, true),
 	/** Compact negative humanoid overlay — alternate slim White suit. */
 	NEGATIVE("negative", Mode.ATTACHED_OVERLAY, 1.02F, true, 21, true),
-	/** Dark knightly living-plate symbiote armor — player-scale overlay. */
+	/** Living plate that leaves the head bare — player-scale overlay, won by beating Xanu ({@code AllBlack}). */
 	ALL_BLACK("all_black", Mode.ATTACHED_OVERLAY, 1.03F, true, 21, true),
 
 	// --- Guardian & brute bodies ---
@@ -62,9 +62,7 @@ public enum SymbioteModelSpec {
 	MAUL("maul", Mode.ANIMATED_BODY, 1.0F, true, 11, true),
 	ORRYX("orryx", Mode.ANIMATED_BODY, 1.0F, true, 11, true),
 	VESPERA("vespera", Mode.ANIMATED_BODY, 1.0F, true, 11, true),
-	FAESARAL_SMALL("faesaral_small", Mode.ATTACHED_OVERLAY, 1.02F, false, 0, false),
-	HYPERION("hyperion", Mode.ATTACHED_OVERLAY, 1.02F, false, 0, false),
-	LUXUMBRA("luxumbra", Mode.ATTACHED_OVERLAY, 1.02F, true, 11, false);
+	HYPERION("hyperion", Mode.ATTACHED_OVERLAY, 1.02F, false, 0, false);
 
 	public enum Mode {
 		/** Full-body Blockbench model animated by its embedded keyframes + player head look. */

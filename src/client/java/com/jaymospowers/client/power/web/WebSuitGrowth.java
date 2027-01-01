@@ -259,7 +259,9 @@ public final class WebSuitGrowth {
 			return null;
 		}
 		// (0.13.23) or its mask taken off from the menu (WebSymbiote.UNMASKED): the face shows till it's put back
-		boolean bare = com.jaymospowers.power.web.WebSymbioteBond.faceBare(player) || WebSymbiote.unmasked(player);
+		boolean bare = com.jaymospowers.power.web.WebSymbioteBond.faceBare(player) || WebSymbiote.unmasked(player)
+			// (the All-Black is worn bare-headed)
+			|| com.jaymospowers.client.power.web.model.SymbioteSuitRenderer.portedEnabled() && com.jaymospowers.power.web.AllBlack.worn(player);
 		Peel peel = FACES.get(id);
 		if (peel == null) {
 			if (!bare) {
@@ -335,7 +337,6 @@ public final class WebSuitGrowth {
 			// it's hidden once the body is mostly built (its parts still carry every layer drawn off them)
 			// (not while they fight its hold: they tear out of it, WebSymbioteLayer)
 			hideWearer(player, (slender && k > SLENDER_HIDE || com.jaymospowers.client.power.web.model.SymbioteSuitRenderer.hidesPlayerBody(avatar)) && avatar.getData(PULL) == null);
-			headUnder(player, com.jaymospowers.client.power.web.model.SymbioteSuitRenderer.hidesWearerHead(avatar) && avatar.getData(PULL) == null);
 			// the wearer's own body: the skin's outer layer (hat, jacket, sleeves, trousers) sits further out than the
 			// suit, and would poke through it in patches, so it goes under the suit while the suit covers it all
 			if (covered(avatar)) {
@@ -500,21 +501,6 @@ public final class WebSuitGrowth {
 			HIDDEN_HEADS.add(player.head);
 		} else if (HIDDEN_HEADS.remove(player.head)) {
 			player.head.visible = true;
-		}
-	}
-
-	/** Wearers whose own head isn't drawn under their suit's. */
-	private static final Set<ModelPart> HEADS_UNDER = Collections.newSetFromMap(new WeakHashMap<>());
-
-	/** Leaves the wearer's own head undrawn, or draws it again. (Only undrawn, not hidden: the suit's head hangs on it.) */
-	private static void headUnder(PlayerModel player, boolean under) {
-		if (under) {
-			if (!player.head.skipDraw) {
-				player.head.skipDraw = true;
-				HEADS_UNDER.add(player.head);
-			}
-		} else if (HEADS_UNDER.remove(player.head)) {
-			player.head.skipDraw = false;
 		}
 	}
 

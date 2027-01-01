@@ -44,3 +44,5 @@ His note on the star's host: "this can give a non solmeri their power and gravit
    day or two for one symbiote's wearer. A blow rings it half off for three seconds (`WebSymbioteJar#ring`). Whoever they bring down is carried home over a shoulder and chained in a cell
    (`StoryHard#shackle`, camp `ShellHunters#CAMP`), and so is anybody who strikes them or shelters a host. The hall is dug when somebody first comes near: tanks, cells, a great bell, and one
    or two in the cells who've gone bad (`Taken#LOCKED_UP`). Op tests: `/blackshell hunters`, `/blackshell hunters hall`.
+21. **The All-Black** (`AllBlack`): beating Xanu wins it. Whoever drew his blood has the plate for good as their Living Armor, over a black or red symbiote, their own head bare.
+   The symbiote's Settings put it away. Nobody else wears it. Op test: `/blackshell allblack`.

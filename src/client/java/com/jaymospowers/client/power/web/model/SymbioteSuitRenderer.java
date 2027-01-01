@@ -114,18 +114,6 @@ public final class SymbioteSuitRenderer {
 	}
 
 	/**
-	 * Whether the wearer's own head goes undrawn under this suit's: Luxumbra's is set corner forward, so the corners of a
-	 * square head would stand out either side of its face.
-	 */
-	public static boolean hidesWearerHead(AvatarRenderState state) {
-		if (state.isInvisible || WebSuitGrowth.bigBody(state) || WebSuitGrowth.faceShown(state)) {
-			return false;
-		}
-		Float inter = state.getData(WebSymbioteClient.INTERMEDIARY);
-		return inter != null && inter >= 0.65F && resolve(state) == SymbioteModelSpec.LUXUMBRA;
-	}
-
-	/**
 	 * Renders the ported Blockbench symbiote body (Guardian / Predator / Ravok or any Settings-selected form) as the
 	 * intermediary Living Armor stage before stepping up to the towering Big Suit.
 	 * Returns {@code true} if an intermediary ported model was submitted.
@@ -243,8 +231,11 @@ public final class SymbioteSuitRenderer {
 
 	/** Submits the first-person arm of the active intermediary symbiote model plus Extra Visuals arm crawl/micro-tendrils. */
 	public static boolean submitFirstPersonArm(PoseStack poseStack, SubmitNodeCollector collector, int light,
-		WebSymbioteStrain strain, boolean intermediary, boolean bulked, boolean rightArm, float ageInTicks) {
+		WebSymbioteStrain strain, boolean allBlack, boolean intermediary, boolean bulked, boolean rightArm, float ageInTicks) {
 		SymbioteModelSpec spec = resolve(strain);
+		if (allBlack && spec != null) {
+			spec = SymbioteModelSpec.ALL_BLACK;
+		}
 		boolean drewModel = false;
 		if (intermediary && !bulked && spec != null) {
 			SymbioteBbModel model = SymbioteBbModel.load(spec.modelPath);

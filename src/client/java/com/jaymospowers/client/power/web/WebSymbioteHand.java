@@ -61,7 +61,8 @@ public final class WebSymbioteHand {
 		// (drawn in the arm's own space, so it has to be taken to the arm first: the vanilla sleeve below carries its own pose)
 		poseStack.pushPose();
 		arm.translateAndRotate(poseStack);
-		boolean drewPorted = SymbioteSuitRenderer.submitFirstPersonArm(poseStack, collector, light, strain, intermediary, armor, rightArm, age);
+		boolean drewPorted = SymbioteSuitRenderer.submitFirstPersonArm(poseStack, collector, light, strain,
+			com.jaymospowers.power.web.AllBlack.worn(player), intermediary, armor, rightArm, age);
 		poseStack.popPose();
 		if (drewPorted) {
 			return;
