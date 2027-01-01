@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2027-01-01 02:51). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2027-01-01 02:53). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -34,7 +34,6 @@ kanban-plugin: board
 
 ## In review
 
-- [ ] [[Inbox/sky-watchers-2-instruments|sky-watchers-2-instruments]] · 💻 Odysseus · #4639 · in-review
 - [ ] [[Agents/arsenal-rift-form|arsenal-rift-form]] · 💻 Odysseus · in-review
 - [ ] [[Agents/biobuilt-vault-upgrade|biobuilt-vault-upgrade]] · 💻 Odysseus · in-review
 - [ ] [[Agents/chrono-tunnel-windows|chrono-tunnel-windows]] · 💻 Odysseus · in-review
@@ -57,6 +56,7 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/sky-watchers-2-instruments|sky-watchers-2-instruments]]
 - [x] [[Inbox/Done/reef-king-finish|reef-king-finish]]
 - [x] [[Inbox/Done/graver-quests-1-finish-the-open-prs|graver-quests-1-finish-the-open-prs]]
 - [x] [[Inbox/Done/sky-watchers-1-finish-the-open-prs|sky-watchers-1-finish-the-open-prs]]
@@ -64,7 +64,6 @@ kanban-plugin: board
 - [x] [[Inbox/Done/cr-10-fists-powers|cr-10-fists-powers]]
 - [x] [[Inbox/Done/ck-7-warlord-oni|ck-7-warlord-oni]]
 - [x] [[Inbox/Done/cr-9-shields|cr-9-shields]]
-- [x] [[Inbox/Done/cr-8-npcs-rest|cr-8-npcs-rest]]
 
 
 %% kanban:settings
