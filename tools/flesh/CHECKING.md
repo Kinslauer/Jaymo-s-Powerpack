@@ -1,7 +1,7 @@
 # How the flesh work is checked
 
 Written by the checker, who fixes nothing. The checker reports counts and the kind of fault, never the case.
-Status: the protocol is set, and the reports and both parts of the hidden fifth are drawn and sealed. The checker has filmed nothing yet.
+Status: the protocol is set, and the reports and all three draws of the hidden fifth are drawn and sealed. The checker has filmed nothing yet.
 
 ## Andy's own reports
 - **96 reports found**, in pull requests, the modlogs and the notes under `docs`. One report is one fault somebody saw (or,
@@ -96,6 +96,27 @@ Seal, over both lots and a new salt: `50b592044d18dcc4ed1d5a3351c7a6141b7b372832
 - Nothing from the first draw was put back. The 200 cases the census dropped are the same 200 left out of the first lot, so no held case was lost.
 - One case is in both draws, because the census now lists a case from the first draw's second lot. It counts once.
 
+### Third draw, for Vanilla+
+Drawn 2027-01-01 from commit `17cbf35045` (SHA-256 `d923a41e536273da6062d075026d15355badd904afa2c4521066c018eb4ef1cf`).
+That census has 14,303 cases: the 13,448 earlier ones, all kept, and 855 new.
+
+| | Cases |
+|---|---|
+| New cases, all in the lot | 855 (850 of Vanilla+, 5 with Powers) |
+| **Held back** | **173** (170 of Vanilla+, 3 with Powers) |
+| Second lot: Vanilla+ combinations the census allows but doesn't list | 27 |
+
+Seal, over both lots and a new salt: `7741a2d76d635b2eb535665f7e0ea70f1e914cc401cd7b01e1fa8ea0c48fe79d`.
+
+- **This seal replaces an earlier one,** `fae1dbd133a6ec850f2dd5dc3d92f5401aafa5cbb57a7cfab4beb896f031abe2`, made the same day before any filming. That one had no
+  second lot, so whoever filmed the whole Vanilla+ list would have seen every held Vanilla+ case. The 173 held cases and their order are the same in both.
+  The earlier file is kept, so both seals can be shown at the end.
+- The second lot has 16 for every 100 held, as in the second draw: 20 players and 7 other bodies.
+
+- The same method: 104 groups, every fifth from a random start, and 2 more so that every kind of body, look and move is there.
+- The Vanilla+ cases held are 136 players, 8 people, 15 beasts, 2 dragons and 9 others. 74 of them play a clip.
+- 59 of the held cases use moves that are in the source but not in the Kitchen that Vanilla+ last shipped. They stay in, because old and new are both built from source.
+
 ### Clips nothing can play
 The census marks 836 player clips as ones no live code or data can play. The checker read how it decides this and agrees for the main pack:
 the code that named most of them went with the old fight (#4118). The 425 second copies are all copies of such clips, so they count too.
@@ -105,25 +126,28 @@ Together they are in 2,984 cases.
 - A held case whose move is marked `unplayed`, or is a copy (`alias_of`) of one that is, is **skipped**, and the next in the sealed order is taken. Nobody
   can see it in play, so a fault there is not a fault in the game, and a clean result there would only flatter the score.
 - This skips 605 of the 2,194 held cases in the first draw and 101 of its 262 in the second lot. It skips none in the second draw.
-  **That leaves 2,094 held cases and 241 in the second lots.**
+  **That leaves 2,094 held cases and 241 in the second lots.** The third draw has none to skip, which makes 2,267 held cases and 268 in the second lots.
 - The mark is read again from the census at the frozen commit of each final round. If code can play a clip by then, its cases are back in, at
   their old place in the order.
+- A held case that turns out to be impossible in the game is skipped the same way, and counted.
 - Skipped cases are reported as skipped, never as clean.
 - If a clip marked unplayed is seen in fresh play, the mark is wrong. The rule is then dropped and all its cases are back in.
 
 ### What is filmed at the end
 - At least **400 cases**, each draw in its sealed order, with at least 80 MCA people and MCA-look players, 40 other people, 60 beasts (30 of them from
-  other mods), 40 dragons, 40 with two looks at once and 60 from the second lots. One case can fill several shares. Without shares, over half would be players.
+  other mods), 40 dragons, 40 with two looks at once and 60 from the second lots of the first two draws. One case can fill several shares. Without shares, over half would be players.
   This replaces the 300 promised before the census grew.
+- **On top of those 400, at least 60 Vanilla+ cases** from the third draw, in its sealed order, run with Kitchen and without Powers and Kingdoms. At least 25 of
+  them play a clip, at least 10 are of bodies other than players, and **at least 15 come from the third draw's second lot**, the only part that stays unseen if the whole list is filmed. That makes at least 460 in all. They come on top so that the main pack loses none of its own.
+  Vanilla+ is scored apart and has to pass by itself, so neither can hide the other. 60 cases with no fault mean that fewer than about 1 in 20 are faulty (95% sure).
 - 400 cases with no fault mean that fewer than about 1 in 130 cases, in that mix, are faulty (95% sure). The report says how many were
   filmed and how many were not.
 - If the census grows again, the new entries get their own draw. Nothing already drawn is put back.
 
 ### What the census still misses
 The corrected census closed these gaps: MCA's people, other mods' animals, the 18 Far Shore beasts, impossible cases, copied clips, and two looks at once. Still open:
-1. **Vanilla+ is not in it.** Without Powers, Kitchen runs its own copy of the older fight, and 337 of the 836 "unplayed" clips have a file of the same name there.
-   Some of the open reports below are from Vanilla+. The skip rule is for the main pack only. Until the census lists what Kitchen plays
-   alone, a clean result says nothing about fights in Vanilla+.
+1. **Vanilla+ is in it now, but read from the main pack's Minecraft.** Vanilla+ runs 26.4 and installs Fresh Animations packs that move bodies
+   by their own clips. Neither is in the census, so they have to be seen in the game.
 2. **Three or more looks at once, and most pairs.** A full harness is a dozen pieces. Only hair, costume, metal and backpack are paired.
 3. **The change from one move to the next.** Jumps between poses have to be looked for in fresh play and in the reports.
 4. **The 3D hair models and how far MCA's genes stretch a body** are not in the repository. They have to be seen in the game.
