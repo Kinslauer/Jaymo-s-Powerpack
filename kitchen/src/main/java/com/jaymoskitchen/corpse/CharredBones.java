@@ -44,7 +44,10 @@ import org.jspecify.annotations.Nullable;
  * skeleton, which leaves its bones in the ash as before) and the animals with a skeleton, their own or their body plan's ({@link Skeletons#kind(EntityType)}),
  * whose frame is drawn lying on its side.
  * <p>
- * Charred bones never get up, never catch fire again and have nothing to search. Each right click picks a piece out of them
+ * Bones the fire bared go on burning ({@link #ALIGHT_TAG}, {@link #burn}) and fall to ash in their turn (Andy, 2026-12-31: "flesh
+ * should still burn first, then bone, leaving ash"); water or rain puts them out, and they stay to be picked.
+ * <p>
+ * Charred bones never get up, once out never catch fire again and have nothing to search. Each right click picks a piece out of them
  * ({@link #pick}): charcoal ({@link #CHARCOAL}), a bone ({@link #BONE}) or a pinch of ash (the rest), until
  * {@link #PIECES} (a big body's more) are taken and the last of them crumbles away. Jaymo's Powers' vaporizing leaves
  * the same bones when it burns a body through ({@link #VAPORIZED_TAG}) or burns its trunk away ({@link #VAPOR}): no corpse,
@@ -56,6 +59,10 @@ import org.jspecify.annotations.Nullable;
 public final class CharredBones {
 	/** On the skeleton left by a burned-out body. */
 	public static final String TAG = "jaymoskitchen.charred_bones";
+	/** On charred bones the fire still has hold of. */
+	static final String ALIGHT_TAG = "jaymoskitchen.bones_alight";
+	/** How long bare bones burn before they're ash, and how often their flames show (ticks). */
+	static final int BONES_BURN = 600, FLAMES_EVERY = 5;
 	/** Jaymo's Powers puts this on a body vaporized through (every part singed): it leaves charred bones and no corpse. */
 	public static final String VAPORIZED_TAG = "jaymospowers_singed_all";
 	/**
@@ -150,11 +157,37 @@ public final class CharredBones {
 
 	/**
 	 * The ashes of {@code burned} (a burned-out body, as they're scattered) leave its skeleton lying where it lay, as tall
-	 * as it was, its head the way its head was.
+	 * as it was, its head the way its head was; {@code alight}: still burning. Null if it leaves none.
 	 */
-	static void leave(ServerLevel level, CorpseEntity burned) {
-		if (!is(burned) && !burned.isInLava() && burned.kind() != CorpseKind.SKELETON) {
-			remains(level, burned, true, 0, false);
+	static @Nullable CorpseEntity leave(ServerLevel level, CorpseEntity burned, boolean alight) {
+		CorpseEntity bones = is(burned) || burned.isInLava() || burned.kind() == CorpseKind.SKELETON ? null : remains(level, burned, true, 0, false);
+		if (bones != null && alight) {
+			bones.addTag(ALIGHT_TAG);
+		}
+		return bones;
+	}
+
+	static boolean alight(CorpseEntity bones) {
+		return bones.entityTags().contains(ALIGHT_TAG);
+	}
+
+	/** Each tick of bones still burning, {@code age} ticks since they were bared: small flames that die down, then ash. */
+	static void burn(ServerLevel level, CorpseEntity bones, int age) {
+		if (bones.isInWaterOrRain()) {
+			bones.removeTag(ALIGHT_TAG);
+			level.playSound(null, bones.getX(), bones.getY(), bones.getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.NEUTRAL, 0.6F, 1.2F);
+			level.sendParticles(ParticleTypes.SMOKE, bones.getX(), bones.getY() + 0.2, bones.getZ(), 8, 0.4, 0.1, 0.4, 0.01);
+			return;
+		}
+		if (age >= BONES_BURN) {
+			bones.bonesToAsh(level);
+			return;
+		}
+		if ((age + bones.getId()) % FLAMES_EVERY == 0) {
+			double wide = Math.max(0.3, bones.getBbWidth() * 0.4);
+			level.sendParticles(age < BONES_BURN * 2 / 3 ? ParticleTypes.FLAME : ParticleTypes.SMALL_FLAME, bones.getX(), bones.getY() + 0.15, bones.getZ(),
+				3, wide, 0.08, wide, 0.01);
+			level.sendParticles(ParticleTypes.SMOKE, bones.getX(), bones.getY() + 0.3, bones.getZ(), 1, wide, 0.05, wide, 0.01);
 		}
 	}
 

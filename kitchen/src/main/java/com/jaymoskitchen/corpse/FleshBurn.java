@@ -19,7 +19,7 @@ import org.jspecify.annotations.Nullable;
  * flesh drops off it with a hiss and a burst of smoke. The parts gone are {@link CorpseEntity#burnedOff()} (the bits of
  * {@link CorpseEntity#missing()}, and {@link #TRUNK}), synced to clients: Jaymo's Powers draws the charred bones there in
  * place of the flesh (its {@code Bones}); alone, Kitchen draws the body whole as it chars. Burned through, it isn't left as
- * an ashen body: its ashes fall round its charred skeleton ({@code CorpseEntity#scatterAshes}, {@link CharredBones}).
+ * an ashen body: its flesh's ash falls round its charred skeleton, which burns on to ash itself ({@link CharredBones#burn}).
  * <p>
  * A part the body had already lost burns off nothing. A body put out keeps the parts already gone, and goes on from them
  * if it catches again.
