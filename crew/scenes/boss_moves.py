@@ -42,11 +42,14 @@ def nehemoth(c):
         c.look_at(beast[0])
         # (it may not notice somebody who stands still: struck, it goes for whoever struck it)
         c.op("damage @e[type=jaymoskingdoms:nehemoth,distance=..40,limit=1,sort=nearest] 1 minecraft:player_attack by @s")
-        blows, was = [], [health()]
+        fights, was = [], [health()]
 
         def fight(c):
-            end = time.time() + 20
-            while time.time() < end and len(blows) < 10:
+            # (when in the film, how much, from how far: a list of its own for each film, or the first would use up the second's)
+            blows = []
+            fights.append(blows)
+            start = time.time()
+            while time.time() < start + 20 and len(blows) < 10:
                 near = c.near("nehemoth")
                 if c.state()["pos"][1] < c.centre[1]:
                     c.op("tp @s {} {} {}".format(c.centre[0], c.centre[1] + 1, c.centre[2]))
@@ -56,13 +59,14 @@ def nehemoth(c):
                         c.op("tp @e[type=jaymoskingdoms:nehemoth,limit=1,sort=nearest] ~ ~ ~5")
                 now = health()
                 if now < was[0] - 1.5:
-                    blows.append((round(was[0] - now, 1), near[0]["dist"] if near else None))
+                    blows.append((round(time.time() - start, 1), round(was[0] - now, 1), near[0]["dist"] if near else None))
                 was[0] = now
                 time.sleep(.1)
         c.film("it roars once, then fights the player: every blow that lands comes with a swipe you can see, two heavy ones or one quick, from the left and from the right", 20, fight)
         c.film("the same fight goes on: every blow still comes with a swipe you can see", 20, fight)
-        c.check("it struck the player again and again", len(blows) >= 4, blows)
-        c.note("the swipes themselves can only be judged from the film: an arm must cross in front of it before each blow")
+        c.check("it struck the player again and again", sum(map(len, fights)) >= 4, fights)
+        c.note("the swipes themselves can only be judged from the film: an arm must cross in front of it before each blow. Look hardest at a "
+               f"swipe like the one just before it, where an animation that was not wound back shows none. (Second of the film, health, distance) in each film: {fights}")
     finally:
         c.op("gamemode creative @s")
         c.op("kill @e[type=jaymoskingdoms:nehemoth,distance=..80]")
