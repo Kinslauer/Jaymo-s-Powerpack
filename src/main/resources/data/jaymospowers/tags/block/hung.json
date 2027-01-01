@@ -1,0 +1,10 @@
+{
+  "values": [
+    "#minecraft:lanterns",
+    "minecraft:cauldron",
+    {
+      "id": "jaymoskitchen:safety_net",
+      "required": false
+    }
+  ]
+}

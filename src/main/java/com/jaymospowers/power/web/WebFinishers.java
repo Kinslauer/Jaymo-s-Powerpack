@@ -79,6 +79,8 @@ public final class WebFinishers {
 	static final float TALL_LEAST = 1.3F, TALL_MOST = 2.45F, WIDE_MOST = 1.2F;
 	/** How long the webbing holds on one left out cold, and through the move (ticks). */
 	static final int SPARED_WEB = 600, HELD_WEB = 60;
+	/** How loud one nobody saw coming is, beside the rest. */
+	static final float QUIET = 0.35F;
 
 	/** What each player did last (never the same twice running), and who's taken with the first at a doubled streak. */
 	private static final Map<UUID, Kind> LAST = new HashMap<>();
@@ -240,9 +242,9 @@ public final class WebFinishers {
 	// ---- beat by beat ------------------------------------------------------------------------------------------------------
 
 	/** It begins. */
-	public static void begun(ServerLevel level, ServerPlayer player, LivingEntity body) {
+	public static void begun(ServerLevel level, ServerPlayer player, LivingEntity body, Kind kind) {
 		CAUGHT.remove(player.getUUID());
-		sound(level, player.position(), SoundEvents.PHANTOM_FLAP, 0.6F, 1.5F);
+		sound(level, player.position(), SoundEvents.PHANTOM_FLAP, kind.unseen() ? QUIET * 0.6F : 0.6F, 1.5F);
 	}
 
 	/** One tick of the move, {@code t}: the lines out, the webs on, and what it sweeps up on the way. */
@@ -254,9 +256,10 @@ public final class WebFinishers {
 		}
 		player.resetFallDistance();
 		body.resetFallDistance();
+		float loud = kind.unseen() ? QUIET : 1.0F;
 		for (Scene.Line line : scene.lines) {
 			if (t == (int) line.from()) {
-				sound(level, player.getEyePosition(), SoundEvents.FISHING_BOBBER_THROW, 0.9F, 1.7F);
+				sound(level, player.getEyePosition(), SoundEvents.FISHING_BOBBER_THROW, loud * 0.9F, 1.7F);
 				if (!line.up() && present) {
 					WebTraps.ensnare(level, body, WebBall.SLOWNESS_AMPLIFIER, HELD_WEB, false);
 				}
@@ -278,7 +281,7 @@ public final class WebFinishers {
 		if (kind == Kind.W_SLIDE && t >= 8 && t <= 16) {
 			slide(level, player, body, stage);
 		}
-		if (t == scene.kill + 2 && body.isAlive() && stage.spare()) {
+		if (t == scene.kill + 2 && body.isAlive() && stage.spare() && !scene.held && Powers.has(player, WebPower.INSTANCE)) {
 			Webbed.wrap(body, SPARED_WEB, 2);
 		}
 	}
@@ -334,25 +337,38 @@ public final class WebFinishers {
 			return;
 		}
 		Vec3 at = stage.spot(scene.foe.sample(beat, new float[Scene.CHANNELS])).add(0.0, last ? 0.2 : Scene.MIDDLE + 0.2, 0.0);
-		float pitch = 0.9F + level.getRandom().nextFloat() * 0.2F;
+		float pitch = 0.9F + level.getRandom().nextFloat() * 0.2F, loud = kind.unseen() ? QUIET : 1.0F;
 		if (!last) {
-			sound(level, at, SoundEvents.PLAYER_ATTACK_STRONG, 1.0F, pitch * 0.9F);
-			sound(level, at, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.8F, pitch);
+			sound(level, at, SoundEvents.PLAYER_ATTACK_STRONG, loud, pitch * 0.9F);
+			sound(level, at, SoundEvents.PLAYER_ATTACK_KNOCKBACK, loud * 0.8F, pitch);
 			level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 8, 0.15, 0.15, 0.15, 0.25);
 			Shakes.send(player, 0.6F, at);
 			return;
 		}
+		at = stage.landing(scene);
+		if (scene.held) {
+			// slapped up against it, and stuck
+			sound(level, at, SoundEvents.SLIME_BLOCK_PLACE, loud, pitch * 0.7F);
+			sound(level, at, SoundEvents.COBWEB_PLACE, loud * 1.2F, pitch * 0.6F);
+			level.sendParticles(ParticleTypes.ITEM_COBWEB, at.x, at.y + Scene.MIDDLE, at.z, 24, 0.35, 0.6, 0.35, 0.04);
+			Shakes.send(player, 0.5F, at);
+			return;
+		}
 		// down hard: the floor's own dust, and a thud under it
-		at = stage.spot(scene.foe.sample(beat, new float[Scene.CHANNELS]));
-		at = new Vec3(at.x, stage.y(), at.z);
-		sound(level, at, SoundEvents.PLAYER_ATTACK_CRIT, 1.0F, pitch * 0.75F);
-		sound(level, at, SoundEvents.GENERIC_BIG_FALL, 1.0F, pitch * 0.8F);
+		sound(level, at, SoundEvents.PLAYER_ATTACK_CRIT, loud, pitch * 0.75F);
+		sound(level, at, SoundEvents.GENERIC_BIG_FALL, loud, pitch * 0.8F);
 		BlockState floor = level.getBlockState(net.minecraft.core.BlockPos.containing(at.x, at.y - 0.2, at.z));
 		if (!floor.isAir()) {
 			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, floor), at.x, at.y + 0.1, at.z, 24, 0.45, 0.05, 0.45, 0.12);
 		}
-		level.sendParticles(ParticleTypes.ITEM_COBWEB, at.x, at.y + 0.3, at.z, 10, 0.4, 0.15, 0.4, 0.04);
-		Shakes.around(level, at, 10.0, 0.7F);
+		if (Powers.has(player, WebPower.INSTANCE)) {
+			level.sendParticles(ParticleTypes.ITEM_COBWEB, at.x, at.y + 0.3, at.z, 10, 0.4, 0.15, 0.4, 0.04);
+		}
+		if (kind.unseen()) {
+			Shakes.send(player, 0.7F, at);
+		} else {
+			Shakes.around(level, at, 10.0, 0.7F);
+		}
 		LivingEntity second = TWO.remove(player.getUUID());
 		if (second != null && second.isAlive() && second.level() == level && second.distanceTo(body) < SECOND * 2.0) {
 			// (a doubled streak: the other goes the same way)

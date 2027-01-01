@@ -85,6 +85,7 @@
 		"SceneAvatarRendererMixin",
 		"SceneModelFeatureRendererMixin",
 		"ExecutionCameraMixin",
+		"FallingBellMixin",
 		"ExecutionHudMixin",
 		"BloodDebugLineMixin",
 		"FaceLivingEntityRendererMixin",
