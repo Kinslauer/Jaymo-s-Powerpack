@@ -1,5 +1,5 @@
 ---
-status: running
+status: done
 task: 
 branch: claude/project-thread-ba5jv8
 with: 
