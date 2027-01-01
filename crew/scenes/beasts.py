@@ -64,8 +64,28 @@ def upright(c):
     return c.check("the player gets to his feet", c.until(up, 12), c.state().get("pose"))
 
 
+# the great ones that are fought here
+BOSSES = ("storm_titan", "night_lich", "nether_gauntlet", "void_blossom", "rime_giant", "rime_spectre")
+
+
+def nobody_rules(c):
+    """No boss of an earlier scene lives on, near or far: a Night Lich left alive forty blocks off keeps the whole land at midnight, and
+    what it throws finds the player. (Between scenes only what is near the player is cleared.)"""
+    ruled = [kind for kind in BOSSES if "Killed" in crew.op(f"kill @e[type=jaymoskingdoms:{kind}]")]
+    if ruled:
+        time.sleep(7)                              # (each takes its time to die)
+    crew.op("kill @e[type=minecraft:phantom]")
+    c.op("kingdom disaster clear")
+    crew.op("time set noon")
+    if not c.until(lambda: c.state().get("light", 0) >= 14, 20):
+        c.note(f"still dark: light {c.state().get('light')}")
+    return ruled
+
+
 def clear_floor(c):
     """(what an earlier scene built on this spot is still there)"""
+    for kind in nobody_rules(c):
+        c.note(f"{kind} was still alive from an earlier scene")
     c.op("fill ~-24 ~ ~-24 ~24 ~11 ~24 minecraft:air")
     c.op("effect clear @s")
     c.op("clear @s")
@@ -114,6 +134,21 @@ def fallen(c, kind):
     and that isn't its death."""
     x, y, z = c.centre
     return "passed" in crew.op(f"execute in minecraft:overworld positioned {x} {y} {z} unless entity @e[type=jaymoskingdoms:{kind},distance=..120]")
+
+
+def there(c, kind):
+    """It is on or over this floor, wherever the player has been thrown."""
+    return not fallen(c, kind)
+
+
+def back(c, r=21):
+    """On the floor again. (Blown off it in the seconds between two clips, he lies far below, and nothing asked about what is near him
+    is true of the fight.)"""
+    x, y, z = c.centre
+    at = c.state().get("pos")
+    if at and (math.hypot(at[0] - x, at[2] - z) > r or at[1] < y):
+        c.op(f"tp @s {x} {y + 1} {z}")
+        time.sleep(.5)
 
 
 def rouse(c):
@@ -181,8 +216,10 @@ def loses(c, kind, damage):
 
 @scene("storm-titan", prs=[2570, 2768, 3481], needs="A sigil on the storm altar wakes the Storm Titan; it has an entrance, three stages and a hoard")
 def storm_titan(c):
-    titan = one("jaymoskingdoms:storm_titan")
-    c.stage()
+    titan = "@e[type=jaymoskingdoms:storm_titan,limit=1]"
+    # (its second stage calls a thunderstorm, whose cloud runs from 156 blocks up to over 200: on the usual floor the whole fight was
+    # inside it and nothing could be seen)
+    c.stage(at=(80, 132, 80))                      # (between the usual floors, which would shut out the sky)
     c.view("first")
     clear_floor(c)
     c.op("kingdom bossintro reset")
@@ -200,15 +237,18 @@ def storm_titan(c):
     stages = [0]                                   # (the highest seen: asked only afterwards, a player fallen off the floor is too far to ask)
 
     def stage():
-        stages.append(number(c.op(f"data get entity {titan} Stage")) or 0)
+        stages.append(number(crew.op(f"data get entity {titan} Stage")) or 0)
         return max(stages)
     for part in ("worn down, it stops twice to change: a little bigger, glowing veins, a banner naming the new stage", "the same fight goes on, to the second change if that wasn't seen yet"):
         c.film(part, 18, lambda c: fight(c, "storm_titan", 17.5, 60, stop=lambda: stage() == 2, stay=True))
     c.check("it reached its third stage", stage() == 2, f"highest seen, counted from 0: {max(stages)}")
+    back(c)
     c.film("third stage: a ring of storm with gaps in it, and a hint above the hotbar how to live through it", 20, lambda c: fight(c, "storm_titan", 19))
     c.film("the last blows: the titan dies, seen by its own camera", 12, lambda c: (fight(c, "storm_titan", 40, 60, stop=lambda: fallen(c, "storm_titan")), time.sleep(3)))
     c.check("it is dead", c.until(lambda: fallen(c, "storm_titan"), 10))
-    c.check("it left its core", c.until(lambda: left(c, "jaymoskingdoms:storm_titan_core"), 8))
+    back(c)
+    c.check("it left its core", c.until(lambda: left(c, "jaymoskingdoms:storm_titan_core"), 12))
+    c.op("kingdom disaster clear")
     rest(c)
 
 
@@ -225,6 +265,16 @@ def night_lich(c):
         c.op(f"setblock {x + dx} {y + 1} {z + dz} jaymoskingdoms:chiseled_stone_altar")
     fighter(c, "jaymoskingdoms:soul_star 4", blasts=True)       # (one in creative is nobody's foe, and it must turn on whoever calls it)
 
+    try:
+        lich_fight(c, spots)
+    finally:
+        nobody_rules(c)
+        rest(c)
+
+
+def lich_fight(c, spots):
+    x, y, z = c.centre
+
     def light(c):
         for dx, dz in spots:
             c.op(f"tp @s {x + dx * .5 + .5} {y + 1} {z + dz * .5 + .5}")
@@ -236,10 +286,17 @@ def night_lich(c):
             if not c.until(lambda: "passed" in c.op(lit), 2):
                 c.use()
             time.sleep(.5)
-        time.sleep(6)
+        # (it flies high, and its first comet comes at once: blown off the floor, the player is put back)
+        end = time.time() + 7
+        while time.time() < end:
+            back(c)
+            s = found(c, "night_lich")
+            c.look_at(s or (x + .5, y + 8, z + .5))
+            time.sleep(.5)
     c.film("a star set on each altar lights it; at the fourth the altars crumble, the Night Lich comes and day turns to night", 20, light)
-    if not c.check("four stars called the lich", found(c, "night_lich")):
+    if not c.check("four stars called the lich", c.until(lambda: there(c, "night_lich"), 5)):
         return
+    back(c)
     c.op("item replace entity @s weapon.mainhand with minecraft:netherite_sword")
     start, saw = life(c), {}
     thrown = {"comet", "lich_missile", "phantom"}
@@ -250,8 +307,9 @@ def night_lich(c):
         lambda c: worn.update(fight(c, "night_lich", 29, 30, stop=lambda: (found(c, "night_lich") or {"hp": 999})["hp"] < 140, stay=True)))
     c.check("it hurt the player", min(saw["low"], worn["low"]) < start, f"{start} -> {saw['low']}, then {worn['low']}")
     c.film("the last blows: the lich dies and its phantoms with it", 12, lambda c: (fight(c, "night_lich", 40, 60, stop=lambda: fallen(c, "night_lich")), time.sleep(3)))
+    back(c)
     c.check("it and its phantoms are gone", c.until(lambda: fallen(c, "night_lich") and not found(c, "phantom"), 12))
-    rest(c)
+    c.check("it left what it kept: ancient anima", c.until(lambda: left(c, "jaymoskingdoms:ancient_anima"), 8), [n["name"] for n in c.near("minecraft:item")])
 
 
 @scene("nether-gauntlet", prs=[3416], needs="Breaking the carved stone frees the Nether Gauntlet; only its eye can be hurt, and dying it leaves a chest")
@@ -266,13 +324,21 @@ def nether_gauntlet(c):
     for dx, dz in ((0, 5), (0, 4), (0, 6), (1, 5), (-1, 5)):
         c.op(f"setblock ~{dx} ~3 ~{dz} jaymoskingdoms:gauntlet_blackstone")
     time.sleep(1)
-    c.look_at((x + .5, y + 4.5, z + 4.5))
+    c.op(f"tp @s {x + .5} {y + 1} {z + .8} 0 -25")
+    c.look_at((x + .5, y + 4.6, z + 4))
 
     def free(c):
         time.sleep(1.5)
-        c.attack(300)
+        # (only the carved stone frees it: what it stands on cannot be broken)
+        for up in (.6, .8, .4, .6):
+            c.look_at((x + .5, y + 4 + up, z + 4))
+            if c.until(lambda: "gauntlet_blackstone" in str(c.state().get("aim")), 2, .2):
+                c.attack(300)
+                if c.until(lambda: there(c, "nether_gauntlet"), 3):
+                    return
+        c.note(f"the carved stone would not break: under the dot was {c.state().get('aim')}")
     c.film("the carved stone breaks, a huge iron hand rises out of the shrine and the shrine crumbles away", 14, free)
-    if not c.check("the hand rose", found(c, "nether_gauntlet")):
+    if not c.check("the hand rose", c.until(lambda: found(c, "nether_gauntlet"), 4), c.state().get("aim")):
         return
     c.op(f"tp @s {x + .5} {y + 1} {z + 10.5} 180 -15")      # (it looks along +z)
     fighter(c, blasts=True)
@@ -320,16 +386,30 @@ def void_blossom(c):
     if c.check("healing blossoms grew", len(blossoms) >= 4, blossoms):
         hp = worn["hp"] or [0]
         c.check("they mended it", hp[-1] > min(hp) + 5, f"{min(hp)} -> {hp[-1]}")
-        i, j, k = blossoms[0]
-        c.op(f"tp @s {i + .5 - (i > bx) * 2 + (i < bx) * 2} {j - 1} {k + .5 - (k > bz) * 2 + (k < bz) * 2}")
-        time.sleep(1)
-        c.look_at((i + .5, j + .4, k + .5))
-        c.attack(300)
-        c.check("a blow breaks one", c.until(lambda: (i, j, k) not in grown(), 4))
-        c.op(f"tp @s {c.centre[0]} {c.centre[1] + 1} {c.centre[2]}")
+        broke, aims = [], []
+
+        def pluck(c):
+            # (its spikes throw him about: each try is aimed afresh, at whichever still stand)
+            for hand in ("minecraft:netherite_sword", "minecraft:netherite_sword", "minecraft:air"):
+                c.op(f"item replace entity @s weapon.mainhand with {hand}")
+                for i, j, k in grown()[:2]:
+                    c.op(f"tp @s {i + .5 - (i > bx) * 2 + (i < bx) * 2} {j - 1} {k + .5 - (k > bz) * 2 + (k < bz) * 2}")
+                    c.until(lambda: c.look_at((i + .5, j + .4, k + .5)) and "void_blossom" in str(c.state().get("aim")), 2, .2)
+                    aims.append(str(c.state().get("aim")))
+                    c.attack(300)
+                    if c.until(lambda: (i, j, k) not in grown(), 2, .2):
+                        broke.append(hand)
+                        return
+        c.film("the player goes up to one of the small blossoms and strikes it, and it breaks", 6, pluck)
+        c.check("a blow breaks one", broke, aims)
+        if broke and broke[0] == "minecraft:air":
+            c.note("only an empty hand broke a healing blossom: a sword did not")
+        c.op("item replace entity @s weapon.mainhand with minecraft:netherite_sword")
+        back(c, 1)
     c.film("the last blows: petals fly, the flower topples", 12, lambda c: (fight(c, "void_blossom", 40, 50, stop=lambda: fallen(c, "void_blossom")), time.sleep(2)))
     c.check("it is dead", c.until(lambda: fallen(c, "void_blossom"), 10))
-    c.check("it left a void thorn", c.until(lambda: left(c, "jaymoskingdoms:void_thorn"), 6))
+    back(c)
+    c.check("it left a void thorn", c.until(lambda: left(c, "jaymoskingdoms:void_thorn"), 12), [n["name"] for n in c.near("minecraft:item")])
     rest(c)
 
 
@@ -338,16 +418,20 @@ def rime(c):
     c.stage()
     c.view("first")
     clear_floor(c)
-    c.op("summon jaymoskingdoms:rime_giant ~ ~ ~9 {PersistenceRequired:1b}")
+    c.op("summon jaymoskingdoms:rime_giant ~ ~ ~6 {PersistenceRequired:1b}")
     if c.check("the giant is there", c.until(lambda: found(c, "rime_giant"), 10)):
         frost, fire = loses(c, "rime_giant", "10 minecraft:freeze"), loses(c, "rime_giant", "10 minecraft:on_fire")
         c.check("frost does nothing to it and fire twice as much", frost < 1 and fire > 15, f"frost {frost}, fire {fire}")
         fighter(c)
         start, saw = life(c), {}
-        c.film("a see-through giant of ice walks up and brings both fists down on the ground", 18, lambda c: saw.update(fight(c, "rime_giant", 17)))
+        # (it walks slowly, and lifts its fists a long while)
+        c.film("a see-through giant of ice walks up and brings both fists down on the ground", 24,
+            lambda c: saw.update(fight(c, "rime_giant", 40, stop=lambda: life(c) < start)))
         c.check("its smash hurt the player", saw["low"] < start, f"{start} -> {saw['low']}")
         c.film("struck dead it stands a moment, then shatters into ice", 7, lambda c: fight(c, "rime_giant", 5, 80, stop=lambda: fallen(c, "rime_giant")))
         c.check("it is gone", c.until(lambda: fallen(c, "rime_giant"), 6))
+        back(c)
+        c.check("it left ice, or what it carried", c.until(lambda: c.near("minecraft:item"), 8))
     c.op(f"tp @s {c.centre[0]} {c.centre[1] + 1} {c.centre[2]} 0 0")
     c.op("summon jaymoskingdoms:rime_spectre ~ ~1 ~6 {PersistenceRequired:1b}")
     if c.check("the spectre is there", c.until(lambda: found(c, "rime_spectre"), 10)):
@@ -361,7 +445,7 @@ def rime(c):
     rest(c)
 
 
-@scene("dragons-at-rest", prs=[4617, 4626], needs="Notus, Boreas, Zephyrus and Aetherion walk and stand on four feet with their wings folded")
+@scene("dragons-at-rest", prs=[4617, 4626], needs="Notus, Boreas and Aetherion walk and stand on four feet with their wings folded, Zephyrus leaning on his")
 def dragons(c):
     c.stage()
     c.view("first")
@@ -377,14 +461,15 @@ def dragons(c):
         if not c.check(name + ": it is there", c.until(lambda: found(c, kind), 10)):
             continue
         c.look_at(found(c, kind))
-        c.film(f"{name.title()} walks up to its rider on four feet, neck up, wings folded along its sides, then stands", 7)
+        wings = "leaning on its shut wings, like a bat" if name == "zephyrus" else "its wings folded along its sides"
+        c.film(f"{name.title()} walks up to its rider, neck up, {wings}, then stands", 7)
         d = found(c, kind)
         c.check(name + ": it came on foot", d and d["dist"] < 13 and abs(d["pos"][1] - y - 1) < .7, d)
         if d:
             c.op(f"tp @s {d['pos'][0]} {y + 1} {d['pos'][2] - 9} 0 0")      # (nearer than it follows from: it stays)
             time.sleep(1)
             c.look_at(found(c, kind) or d)
-            c.film(f"{name.title()} standing, from the side: level, not reared up, no wing through its body or up like a board", 4)
+            c.film(f"{name.title()} standing, from the side: level, not reared up, {wings}, none of them through its body", 4)
         c.op(f"kill {one('jaymoskingdoms:' + kind)}")
 
 
@@ -433,8 +518,9 @@ def aether_dragon(c):
             c.hold("key.jump")
             c.until(lambda: top.append(c.state()["pos"][1]) or top[-1] > ground + 14, 7, .2)
             c.let_go("key.jump")
-            c.until(lambda: c.state()["pos"][1] < ground + .8, 20)
-            time.sleep(3)
+            if top and max(top) > ground + 1:
+                c.until(lambda: c.state()["pos"][1] < ground + .8, 20)
+                time.sleep(3)
         c.film("it takes off with wide slow wingbeats, comes down, and folds its wings along its sides", 14, fly)
         flew = c.check("it flew", top and max(top) > ground + 6, f"{ground} -> {top and max(top)}")
         c.check("it landed with its rider", flew and c.state()["pos"][1] < ground + 1 and riding(c), c.state()["pos"])
@@ -461,7 +547,7 @@ def pallbearer(c):
     # the land it walks on: grass on dirt, with something under it that nothing breaks (it is high in the air)
     for low, high, block in ((y - 4, y - 4, "bedrock"), (y - 3, y - 1, "dirt"), (y, y, "grass_block")):
         lay = f"fill {x - 30} {low} {z - 20} {x + 30} {high} {z + 90} minecraft:{block}"
-        if not c.until(lambda: "not loaded" not in c.op(lay), 20, 1):
+        if not c.until(lambda: "filled" in c.op(lay), 20, 1):
             c.note(f"the {block} could not be laid")
     c.op("kingdom class set @s tinkerer")
     c.look(0, -30)
@@ -502,8 +588,9 @@ def pallbearer(c):
         c.check("it walked to the player", min(near) < far - 15, f"{far} -> {min(near)}")
         c.check("its stamp hurt the player", min(low) < start, f"{start} -> {min(low)}")
         rest(c)
-        holes = c.op(f"fill {x - 30} {y} {z - 20} {x + 30} {y} {z + 90} minecraft:grass_block replace minecraft:air")
-        c.check("its steps leave the land be: no grass is broken out of the ground", "filled" in holes and not re.search(r"[1-9]\d* block", holes), holes)
+        # (asked by the console: a command run as the player answers nothing at all when it finds nothing to fill)
+        holes = crew.op(f"execute in minecraft:overworld run fill {x - 30} {y} {z - 20} {x + 30} {y} {z + 90} minecraft:grass_block replace minecraft:air").strip()
+        c.check("its steps leave the land be: no grass is broken out of the ground", "No blocks were filled" in holes, holes)
         upright(c)
         if not (unasked(c) and c.check("it is still on its feet", giant())):
             return
@@ -591,6 +678,17 @@ def unburied(c):
         if not c.check("a pale cocoon stands by the player", c.until(cocoon, 30), c.state().get("aim")):
             return
         c.film("on a vast pale dead body in the dark: a cocoon with somebody asleep in it", 4)
+        # The pack makes a dream's land only once the hand is on the cocoon, and holds the whole server until it is there: over two
+        # minutes, and the game gives up after two. So it is asked for first here, which holds nobody up, and timed.
+        asked_at = time.time()
+        for n in range(10):
+            crew.op(f"execute in jaymospowers:best_day run forceload add {n * 256 - 16} -16 {n * 256 + 31} 31")
+        made = lambda: all("passed" in crew.op(f"execute in jaymospowers:best_day if loaded {n * 256 + i} 64 {k}") for n in range(10) for i in (-16, 0, 16) for k in (-16, 0, 16))
+        if not c.check("the land the dreams are in can be made", c.until(made, 120, 1)):
+            return
+        c.note(f"the dreams' land took {round((time.time() - asked_at) * time.slow)} seconds by the clock: that long a hand on a cocoon would have held the server still")
+        if not c.until(cocoon, 10):
+            c.note(f"the cocoon was no longer under the dot: {c.state().get('aim')}")
         c.use()
         if not c.check("a hand on it leads into the dream", c.until(dream, 30), c.state().get("world")):
             return
@@ -635,6 +733,7 @@ def unburied(c):
         asked(f"execute in minecraft:overworld run tp @s {x} {y + 1} {z} 0 0")
         c.check("the player is home again", c.until(lambda: c.state().get("world") == home, 30), c.state().get("world"))
         asked(f"execute in minecraft:overworld run forceload remove {x - 24} {z - 24} {x + 24} {z + 24}")
+        crew.op("execute in jaymospowers:best_day run forceload remove all")
         rest(c)
 
 
