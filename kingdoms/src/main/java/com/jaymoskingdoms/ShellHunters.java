@@ -702,7 +702,7 @@ public final class ShellHunters {
 			warden.moved = now;
 		}
 		if (body instanceof ServerPlayer player) {
-			if (hunt.built() && mob.position().distanceTo(door(hall)) < 3.0) {
+			if (hunt.built() && (mob.position().distanceTo(door(hall)) < 3.0 || warden.mode == Mode.WATCH && onHallFloor(mob, hall))) {
 				warden.brings = null;
 				PowersCompat.npcLetGo(mob);
 				locksUp(level, player, hall);
@@ -1024,6 +1024,12 @@ public final class ShellHunters {
 	// Floor's north-west corner at the hall's position; 15 by 11 inside, its stair coming down from the south.
 
 	private static final int WIDE = 15, DEEP = 11, HIGH = 5, STAIR = 14;
+
+	/** The watch is already home on the open floor between the cells and the stair. */
+	private static boolean onHallFloor(PathfinderMob mob, BlockPos hall) {
+		int x = mob.getBlockX() - hall.getX(), z = mob.getBlockZ() - hall.getZ();
+		return mob.getBlockY() == hall.getY() + 1 && x >= 0 && x < WIDE && z > 3 && z < DEEP;
+	}
 
 	/** The foot of the stair, just inside the door. */
 	private static Vec3 door(BlockPos hall) {
