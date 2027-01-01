@@ -40,3 +40,7 @@ His note on the star's host: "this can give a non solmeri their power and gravit
    (`WebHive#spire`) does the same. A symbiote's wearer with a bare hand on it sees every drake, hive and taken person marked on their screen for 30 seconds, and loose ones of their
    own kind come to them (`WebSymbioteBlob#called`). He hears it too: that night the drakes come down on whoever it was, and he comes after them (`ShellNights#comesFor`). On the first night he sees to his champion first.
    Somebody taken who's in land that isn't loaded is marked where they were last (`Taken#AWAY`). Op test: `/blackshell spire`.
+20. **The Bellwardens** (Kingdoms' `ShellHunters`; `ShellHunted` is the symbiote's side): once the sky has broken, for 20 days or till their hall is broken, a band in plate comes every
+   day or two for one symbiote's wearer. A blow rings it half off for three seconds (`WebSymbioteJar#ring`). Whoever they bring down is carried home over a shoulder and chained in a cell
+   (`StoryHard#shackle`, camp `ShellHunters#CAMP`), and so is anybody who strikes them or shelters a host. The hall is dug when somebody first comes near: tanks, cells, a great bell, and one
+   or two in the cells who've gone bad (`Taken#LOCKED_UP`). Op tests: `/blackshell hunters`, `/blackshell hunters hall`.
