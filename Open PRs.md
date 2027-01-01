@@ -55,8 +55,3 @@ Andy merges only on "merge", one at a time.
 - **Branch:** `claude/project-thread-ba5jv8` · **Updated:** 2027-01-01 (today)
 - **Checks:** ⏳ 1 of 10 running
 - **Agent:** no agent note
-
-## Work with no PR
-
-- `claude/spared-look`, **no PR**, 14 commits, last 2 days ago by Claude: scratch: what keeps the stand-in safe
-- `claude/past-days-look`, **no PR**, 6 commits, last 2 days ago by Claude: Look probe: what the workers are at (never merge)
