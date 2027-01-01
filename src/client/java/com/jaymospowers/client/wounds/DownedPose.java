@@ -506,14 +506,21 @@ public final class DownedPose {
 		if (pose == null || !pose.person()) {
 			return;
 		}
+		geoLimbs(info, parts -> {
+			PoseBlend.Frame f = new PoseBlend.Frame(parts);
+			pose(f, living, pose);
+			f.put(parts, 1.0F);
+		});
+	}
+
+	/** A GeckoLib body's limbs turned as {@code pose} turns a person's six parts ({@link PoseBlend}'s order), straightened first. */
+	public static void geoLimbs(com.geckolib.renderer.base.RenderPassInfo<?> info, java.util.function.Consumer<ModelPart[]> pose) {
 		info.addBoneUpdater((pass, bones) -> {
 			ModelPart[] parts = new ModelPart[GEO_BONES.length];
 			for (int i = 0; i < parts.length; i++) {
 				parts[i] = new ModelPart(java.util.List.of(), java.util.Map.of());
 			}
-			PoseBlend.Frame f = new PoseBlend.Frame(parts);
-			pose(f, living, pose);
-			f.put(parts, 1.0F);
+			pose.accept(parts);
 			com.geckolib.animation.state.BoneSnapshot[] found = new com.geckolib.animation.state.BoneSnapshot[parts.length];
 			for (int i = 0; i < parts.length; i++) {
 				for (String name : GEO_BONES[i]) {

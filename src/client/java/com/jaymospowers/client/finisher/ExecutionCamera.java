@@ -49,6 +49,12 @@ public final class ExecutionCamera {
 	static final float PUSH_IN = 2.0F, PUSH_OUT = 6.0F;
 	/** The low shot: how far behind the one taken (blocks, away from you), off to the side, and how high. */
 	static final double LOW_BACK = 2.2, LOW_SIDE = 0.7, LOW_UP = 0.3;
+	/**
+	 * Two bodies acting a move out together ({@link ScenePose}) go over and round each other, so theirs is one shot from the
+	 * side all the way through: how far out (and how much further for each block they're apart), how high, and how far
+	 * round it swings from first to last (degrees).
+	 */
+	static final double SCENE_OUT = 3.1, SCENE_APART = 0.45, SCENE_UP = 0.35, SCENE_SWING = 50.0;
 	/** Kept this far off a wall (blocks) when checking a shot has room. */
 	static final double ROOM = 0.25;
 	// ================================================================================================================
@@ -165,7 +171,7 @@ public final class ExecutionCamera {
 				victimView = true;
 				minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
 			}
-			Shot want = shotAt(now, t);
+			Shot want = now.scene() ? Shot.WIDE : shotAt(now, t);
 			if (want != shot) {
 				shot = want;
 				shotStart = (int) t;
@@ -219,7 +225,8 @@ public final class ExecutionCamera {
 			return;
 		}
 		for (float trySide : new float[] {side, -side}) {
-			Vec3[] view = place(shot, executor.position(), target.position(), trySide, shotStart, 1.0F);
+			Vec3[] scene = scene(executor, target, trySide, shotStart, 1.0F);
+			Vec3[] view = scene != null ? scene : place(shot, executor.position(), target.position(), trySide, shotStart, 1.0F);
 			if (clear(level, executor, view[1], view[0])) {
 				side = trySide;
 				shotClear = true;
@@ -268,6 +275,23 @@ public final class ExecutionCamera {
 		}
 	}
 
+	/** {camera, focus} on two in a scene, or null if they're in none. */
+	private static Vec3 @Nullable [] scene(Entity executor, Entity target, float side, float t, float partialTicks) {
+		var stage = ScenePose.stage(executor);
+		if (stage == null || kind == null) {
+			return null;
+		}
+		Vec3 a = ScenePose.middle(executor, partialTicks), b = ScenePose.middle(target, partialTicks);
+		a = a == null ? executor.getPosition(partialTicks).add(0.0, 0.9, 0.0) : a;
+		b = b == null ? target.getPosition(partialTicks).add(0.0, 0.5, 0.0) : b;
+		Vec3 focus = a.add(b).scale(0.5);
+		Vec3 right = stage.at(0.0, 0.0, 1.0).subtract(stage.at(0.0, 0.0, 0.0));
+		double round = SCENE_SWING * (0.5 - t / kind.length);
+		double out = (SCENE_OUT + SCENE_APART * a.distanceTo(b)) * (1.0 - PUSH * 0.5 * pushAt(t));
+		Vec3 way = rotate(right.scale(side), Math.toRadians(round * side));
+		return new Vec3[] {new Vec3(focus.x, Math.max(focus.y + SCENE_UP, stage.y() + 0.5), focus.z).add(way.scale(out)), focus};
+	}
+
 	/** How far pushed in at {@code t}: up to 1 just as a blow lands, eased back after. */
 	private static double pushAt(float t) {
 		if (kind == null) {
@@ -302,7 +326,8 @@ public final class ExecutionCamera {
 		}
 		float t = finish.at(minecraft.level.getGameTime(), partialTicks);
 		float scale = executor instanceof net.minecraft.world.entity.LivingEntity living ? living.getScale() : 1.0F;
-		Vec3[] view = place(shot, executor.getPosition(partialTicks), target.getPosition(partialTicks), side, t, scale);
+		Vec3[] scene = scene(executor, target, side, t, partialTicks);
+		Vec3[] view = scene != null ? scene : place(shot, executor.getPosition(partialTicks), target.getPosition(partialTicks), side, t, scale);
 		Vec3 dir = view[1].subtract(view[0]);
 		dir = dir.lengthSqr() < 1.0E-6 ? new Vec3(0.0, 0.0, 1.0) : dir.normalize();
 		double yaw = Math.toDegrees(Math.atan2(-dir.x, dir.z));
