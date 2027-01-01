@@ -6,6 +6,7 @@ import time
 import crew
 from scene import *
 from beasts import alone, blink, fighter, found, left, life, number, one, rest, riding, unasked
+from powers import C, SNEAK, V, gift, loose, see
 from screens import WHEEL, BELT_KEY, click, held_by, line, on_screen, point, showing, shows
 
 ATTACHED = '"fabric:attachments"'
@@ -1484,7 +1485,7 @@ def crater_spider(c):
         fighter(c, "minecraft:air")
         put(c, "minecraft:cave_spider", "crew_bug", 0, 5, 'CustomName:{translate:"entity.jaymospowers.crater_spider"}')
         c.op(f"tag {who('crew_bug')} add jaymospowers_crater_spider")
-        unseen(c)
+        unseen(c, "crew_bug")
         c.op(f"damage {who('crew_bug')} 1 minecraft:player_attack by @s")
         when = []
 
@@ -1509,5 +1510,242 @@ def crater_spider(c):
     finally:
         c.op("crewforget jaymospowers:spider_bite jaymospowers:spider_bite_sensing")
         c.op("power resetfate @s")
+        c.op("kill @e[type=!minecraft:player,distance=..60]")
+        rest(c)
+
+
+# ---- powers whose own notes say nobody has seen them
+@scene("cinderwing", prs=[4305],
+       needs="Cinderwing: a bow of flame looses a bird of ash that burns what it passes, calls a burning stone down and leaves a pillar of fire and a smoking crater")
+def cinderwing(c):
+    c.op("tag @s add jaymoskingdoms_heritage_emberborn")
+    gift(c, "smoke", "ascend", "corrupt")
+    x, y, z = c.stage(size=40) or c.centre
+    c.op("effect give @s minecraft:slow_falling 120 0 true")
+    c.op("effect give @s minecraft:fire_resistance 120 0 true")
+    strong = 'NoAI:1b,Health:500f,attributes:[{id:"minecraft:max_health",base:500.0d}]'
+    try:
+        put(c, "minecraft:husk", "crew_mid", 0, 24, strong)
+        put(c, "minecraft:husk", "crew_far", 12, 24, strong)
+        put(c, "minecraft:cow", "crew_cow", -12, 24)
+        was = {t: body(c, t) for t in ("crew_mid", "crew_far", "crew_cow")}
+        there = (x + .5, y + 1, z + 24)
+        c.hud(False)
+        see(c, "first", there)
+        low = dict(was)
+
+        def go(c):
+            loose(c, 0)
+            see(c, "behind", there)
+            end = time.time() + 9
+            while time.time() < end:
+                for t in was:
+                    low[t] = min(low[t] or 0, body(c, t) or 0)
+                time.sleep(.3)
+        c.film("Sneak and C held: a bow of flame is drawn; let go, its arrow opens into a wide bird of ash and embers that flies to the husks, a burning stone falls where it lands, "
+               "then a tall pillar of fire stands there for three seconds over a smoking hole. Broken: nothing flies, or no hole", 24, go)
+        hurt = {t: round((was[t] or 0) - (low[t] or 0)) for t in was}
+        c.check("it took near all of its hundred and twenty from the husk in the middle", hurt["crew_mid"] >= 90, hurt)
+        c.check("the one further off got less", 5 < hurt["crew_far"] < hurt["crew_mid"], hurt)
+        c.check("the cow is spared", was["crew_cow"] and hurt["crew_cow"] == 0, hurt)
+        c.check("there is a hole in the floor", "passed" in c.op(f"execute if block {x} {y} {z + 24} minecraft:air"), "the floor under the middle")
+        c.view("first")
+        c.hud(True)
+        c.op(f"tp @s {x} {y + 1} {z} 0 10")
+        c.film("the crater smokes, with fires in it", 3)
+    finally:
+        c.view("first")
+        c.hud(True)
+        c.op("tag @s remove jaymoskingdoms_heritage_emberborn")
+        gift(c, None)
+        c.op("kill @e[type=!minecraft:player,distance=..60]")
+        rest(c)
+
+
+@scene("wind-hops-and-choking-smoke", prs=[2560, 2567],
+       needs="A Wind user with every ability pushes off the air four times, and once when starving; a smoke bomb pops and blinds, and thick smoke takes a pillager's breath")
+def hops_and_smoke(c):
+    c.stage()
+    x, y, z = c.centre
+    c.view("first")
+    spent = lambda: c.peek("com.jaymospowers.client.jump.PowerJumpClient", "spent")
+    try:
+        gift(c, "wind", "ascend")
+        c.op("gamemode survival @s")
+        c.op("effect give @s minecraft:resistance 300 4 true")
+        c.op("effect give @s minecraft:saturation 1 20 true")
+        c.calm(1)
+        time.sleep(1)
+        tops = {}
+
+        def hops(c, word, times=6):
+            c.look(0, 0)
+            most, high = 0, y
+            c.key("key.jump", 120)
+            for _ in range(times):
+                time.sleep(.42)
+                c.key("key.jump", 120)
+                made = str(spent())
+                most, high = max(most, int(made) if made.isdigit() else 0), max(high, c.state()["pos"][1])
+            tops[word] = (most, round(high - y - 1, 1))
+            c.until(lambda: c.state()["pos"][1] < y + 1.1, 12)
+        c.view("behind")
+        c.film("the player jumps, then pushes off the air again and again, each with a gust and a small cloud that stays where he pushed off", 8, lambda c: hops(c, "fed"))
+        c.check("four pushes off the air, and no more", tops.get("fed", (0, 0))[0] == 4, tops)
+        c.check("they carry him up", tops.get("fed", (0, 0))[1] > 3, tops)
+        c.op("effect give @s minecraft:hunger 6 255 true")
+        food = lambda: number(c.op("data get entity @s foodLevel"))
+        if c.until(lambda: (food() if food() is not None else 20) <= 6, 10):
+            c.op("effect clear @s minecraft:hunger")
+            c.film("starving, he gets one push and then falls", 5, lambda c: hops(c, "starving", 4))
+            c.check("starving, only the first works", tops.get("starving", (0, 0))[0] == 1, (tops, food()))
+        else:
+            c.check("he is starving", False, food())
+
+        c.view("first")
+        gift(c, "smoke", "ascend")
+        c.op("gamemode creative @s")
+        c.op(f"tp @s {x} {y + 1} {z} 0 0")
+        put(c, "minecraft:pillager", "crew_lungs", 0, 7, 'NoAI:1b,Health:100f,attributes:[{id:"minecraft:max_health",base:100.0d}]')
+        full = body(c, "crew_lungs")
+        blind, air, hp = [], [], []
+
+        def bombs(c):
+            gaze(c, "crew_lungs", .4)
+            time.sleep(.4)
+            c.key(V, 120)
+            for _ in range(8):
+                time.sleep(.3)
+                blind.append("passed" in c.op('execute if entity @e[tag=crew_lungs,nbt={active_effects:[{id:"minecraft:blindness"}]}]'))
+            hp.append(body(c, "crew_lungs"))
+        c.film("a grey ball thrown at a pillager bursts into a thick cloud with a pop", 4, bombs)
+        c.check("the pop hurt it", full and hp and hp[0] is not None and hp[0] < full, (full, hp))
+        c.check("the cloud blinds it", any(blind), blind)
+        at = spot(c, "crew_lungs") or (x, y + 1, z + 7)
+        c.op(f"tp @s {at[0]} {y + 1} {at[2] - 1.5} 0 0")
+
+        def pours(c):
+            c.hold("key.jaymospowers.ability_2")
+            end = time.time() + 14
+            while time.time() < end:
+                left = number(c.op(f"data get entity {who('crew_lungs')} Air"))
+                air.append(left)
+                hp.append(body(c, "crew_lungs"))
+                if left is not None and left <= 0 and hp[-1] is not None and hp[-1] < hp[0]:
+                    break
+                time.sleep(.4)
+            c.let_go("key.jaymospowers.ability_2")
+        c.film("smoke pours out of the player till the pillager stands in it to over its head; it chokes, and coughs", 16, pours)
+        seen = [a for a in air if a is not None]
+        c.check("the smoke takes its breath", seen and min(seen) < 200, seen[::4])
+        c.check("out of breath, it coughs its life away", seen and min(seen) <= 0 and hp[-1] is not None and hp[0] is not None and hp[-1] < hp[0], (hp[0], hp[-1]))
+    finally:
+        c.let_go("key.jaymospowers.ability_2")
+        c.view("first")
+        gift(c, None)
+        c.op("kill @e[type=!minecraft:player,distance=..60]")
+        rest(c)
+
+
+@scene("spiders-cling-in-webs", prs=[3427], needs="An idle spider climbs into a cobweb over its head and clings there, and drops on whoever comes near in the dark")
+def web_spiders(c):
+    night(c, lit=False)
+    x, y, z = c.centre
+    c.view("first")
+    webbed = lambda: "passed" in c.op(f"execute at {who('crew_spider')} if block ~ ~ ~ minecraft:cobweb")
+    try:
+        for dx, up, dz in ((0, 3, 7), (1, 3, 7), (0, 3, 8), (-1, 4, 7), (0, 4, 7), (1, 4, 8)):
+            c.op(f"setblock {x + dx} {y + up} {z + dz} minecraft:cobweb")
+        put(c, "minecraft:spider", "crew_spider", 3, 9)
+        unseen(c, "crew_spider")
+        c.look(0, -8)
+        clung = []
+
+        def climbs(c):
+            end = time.time() + 32
+            while time.time() < end and len(clung) < 4:
+                gaze(c, "crew_spider", .4)
+                clung.append(1) if webbed() else clung.clear()
+                time.sleep(.6)
+        c.film("a spider on the floor wanders under a clump of webs three blocks up, climbs into them, and hangs there still", 32, climbs)
+        at = spot(c, "crew_spider")
+        if not c.check("it clings in the web, off the floor", len(clung) >= 4 and at and at[1] > y + 1.5, (len(clung), at)):
+            return
+        fighter(c, "minecraft:air")
+        c.op(f"tp @s {x} {y + 1} {z + 2.5} 0 -25")
+        c.step()
+        was, hit = life(c), []
+
+        def drops(c):
+            end = time.time() + 9
+            while time.time() < end and not hit:
+                gaze(c, "crew_spider", .3)
+                if life(c) < was - .1:
+                    hit.append((was, life(c)))
+                time.sleep(.3)
+        c.film("the player comes under the webs in the dark: the spider lets go of its web and drops on him", 9, drops)
+        c.check("it came down on him", hit or (spot(c, "crew_spider") or (0, 999, 0))[1] < y + 1.6, (hit, spot(c, "crew_spider")))
+    finally:
+        c.op(f"fill {x - 2} {y + 3} {z + 6} {x + 2} {y + 5} {z + 9} minecraft:air")
+        c.op("kill @e[type=!minecraft:player,distance=..60]")
+        rest(c)
+
+
+@scene("hurt-beasts-stay-whole", prs=[2906, 2926, 3565, 2756],
+       needs="A hurt iron golem and a hurt wolf keep all their parts as they limp, and a ravager and a bear draw back before they strike, with no white star")
+def hurt_beasts(c):
+    c.stage()
+    x, y, z = c.centre
+    c.view("first")
+    limp = lambda t: "value is" in c.op(f"attribute {who(t)} minecraft:movement_speed modifier value get jaymospowers:hurt_limp").lower()
+    try:
+        fighter(c, "minecraft:iron_sword")
+        for kind, tag, leg, words in (("iron_golem", "crew_golem", .5, "head, both arms and the body sit on two legs"), ("wolf", "crew_wolf", .25, "head, mane, tail and four legs hang together")):
+            put(c, f"minecraft:{kind}", tag, 0, 2.6, 'Health:300f,attributes:[{id:"minecraft:max_health",base:300.0d},{id:"minecraft:attack_damage",base:0.0d},{id:"minecraft:knockback_resistance",base:1.0d}]')
+
+            def cuts(c):
+                for _ in range(14):
+                    at = spot(c, tag)
+                    me = c.state()["pos"]
+                    if not at or limp(tag):
+                        break
+                    if away(at, me) > 3:
+                        c.op(f"tp @s {at[0]} {y + 1} {at[2] - 2.2} 0 0")
+                    gaze(c, tag, leg)
+                    c.attack()
+                    time.sleep(.55)
+            c.film(f"the player cuts at a {kind.replace('_', ' ')}'s legs; at each cut it flinches as one body", 9, cuts)
+            c.check(f"the {kind.replace('_', ' ')}'s leg is hurt, so it limps", limp(tag), (body(c, tag), c.op(f"attribute {who(tag)} minecraft:movement_speed modifier value get jaymospowers:hurt_limp")))
+            c.op("gamemode creative @s")
+            at = spot(c, tag)
+            if at:
+                c.op(f"tp @s {at[0]} {y + 1} {at[2] - 5} 0 5")
+            c.hud(False)
+            c.film(f"the hurt {kind.replace('_', ' ')} walking about: {words}. Broken: an upper body tipped off its legs, legs that swing as one, or a bare stiff shape", 5,
+                   lambda c: [(gaze(c, tag, .8), time.sleep(.4)) for _ in range(11)])
+            c.hud(True)
+            c.op(f"kill {who(tag)}")
+            c.op("gamemode survival @s")
+        for kind, tag, words in (("ravager", "crew_ravager", "the great beast rears up before it strikes"), ("polar_bear", "crew_bear", "the bear rears before its blow, then comes down into it")):
+            c.op(f"tp @s {x} {y + 1} {z} 0 0")
+            put(c, f"minecraft:{kind}", tag, 0, 6)
+            c.op(f"damage {who(tag)} 1 minecraft:player_attack by @s")
+            was, struck = [life(c)], []
+
+            def stands(c):
+                end = time.time() + 8
+                while time.time() < end:
+                    gaze(c, tag, 1)
+                    now = life(c)
+                    if now < was[0] - .1:
+                        struck.append(round(was[0] - now, 1))
+                    was[0] = now
+                    time.sleep(.2)
+            c.film(f"{words}. At most one tiny red star warns of a heavy blow. Broken: the blow lands with no sign before it, or a white or gold star, a big star or a row of dots shows", 8, stands)
+            c.check(f"the {kind.replace('_', ' ')} struck him", struck, struck)
+            c.op(f"kill {who(tag)}")
+        c.note("the growl or roar that warns of each blow is a sound: no film has it")
+    finally:
+        c.hud(True)
         c.op("kill @e[type=!minecraft:player,distance=..60]")
         rest(c)
