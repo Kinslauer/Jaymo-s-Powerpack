@@ -40,4 +40,4 @@ Nothing here has been seen in the game yet, so look at it there first.
 **Done when:** a render sheet of each part is posted for Andy, with a `changes/<mod>/<branch>.md` note per PR.
 
 ## Notes
--
+- 2027-01-01 00:33 hermes-modeller's claim had no sign of work for 30 min: handed back as open.

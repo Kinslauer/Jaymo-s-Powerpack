@@ -4,14 +4,13 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-31 23:35). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2027-01-01 00:33). Don't edit. -->
 
 ## Waiting for a bot
 
-- [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
-- [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
-- [ ] [[Inbox/far-shore-art-pass|far-shore-art-pass]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
+- [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
 - [ ] [[Inbox/graver-quests-2-the-night-bell|graver-quests-2-the-night-bell]] · for any · open
 - [ ] [[Inbox/graver-quests-3-knocks-marks-and-days|graver-quests-3-knocks-marks-and-days]] · for any · open
 - [ ] [[Inbox/graver-quests-4-the-other-watches|graver-quests-4-the-other-watches]] · for any · open
@@ -27,15 +26,17 @@ kanban-plugin: board
 - [ ] [[Inbox/uncharted-space-build|uncharted-space-build]] · for any · open
 - [ ] [[Inbox/black-reef-rerecord|black-reef-rerecord]] · for any · open
 - [ ] [[Inbox/gemini-five-mods-build|gemini-five-mods-build]] · for any · open
+- [ ] [[Inbox/far-shore-art-pass|far-shore-art-pass]] · for 🔥 Prometheus · open
 
 
 ## Being built
 
+- [ ] [[Agents/Spider-Man 2 finishers|Spider-Man 2 finishers]] · 💻 Odysseus · #4633 · running
+- [ ] [[Agents/claude-dragon-wings|claude-dragon-wings]] · 💻 Odysseus · #4634 · running
 
 
 ## In review
 
-- [ ] [[Inbox/reef-king-finish|reef-king-finish]] · 💻 Odysseus · #4625 · in-review
 - [ ] [[Agents/arsenal-rift-form|arsenal-rift-form]] · 💻 Odysseus · in-review
 - [ ] [[Agents/biobuilt-vault-upgrade|biobuilt-vault-upgrade]] · 💻 Odysseus · in-review
 - [ ] [[Agents/chrono-tunnel-windows|chrono-tunnel-windows]] · 💻 Odysseus · in-review
@@ -58,14 +59,14 @@ kanban-plugin: board
 ## Done
 
 **Complete**
-- [x] [[Inbox/Done/sky-watchers-1-finish-the-open-prs|sky-watchers-1-finish-the-open-prs]]
+- [x] [[Inbox/Done/reef-king-finish|reef-king-finish]]
 - [x] [[Inbox/Done/graver-quests-1-finish-the-open-prs|graver-quests-1-finish-the-open-prs]]
+- [x] [[Inbox/Done/sky-watchers-1-finish-the-open-prs|sky-watchers-1-finish-the-open-prs]]
+- [x] [[Inbox/Done/cr-11-downed-executions|cr-11-downed-executions]]
+- [x] [[Inbox/Done/cr-10-fists-powers|cr-10-fists-powers]]
+- [x] [[Inbox/Done/ck-7-warlord-oni|ck-7-warlord-oni]]
 - [x] [[Inbox/Done/cr-9-shields|cr-9-shields]]
 - [x] [[Inbox/Done/cr-8-npcs-rest|cr-8-npcs-rest]]
-- [x] [[Inbox/Done/cr-8-npcs|cr-8-npcs]]
-- [x] [[Inbox/Done/cr-7-air-game|cr-7-air-game]]
-- [x] [[Inbox/Done/cr-6-strings-within|cr-6-strings-within]]
-- [x] [[Inbox/Done/cr-5-hit-feel-posture|cr-5-hit-feel-posture]]
 
 
 %% kanban:settings

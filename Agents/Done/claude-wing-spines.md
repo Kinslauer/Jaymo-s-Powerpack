@@ -32,3 +32,8 @@ owns:
 - Built with all of Andy's picks and pushed to #4615 (takes over from #4602). Full build passes. Seen in offline renders, not in the game.
 - Andy is looking at the finished wings, Xanu's above all, before it merges.
 - 2027-01-01 04:35 PR #4615 is merged into master; moved to Agents/Done.
+
+## Armour redo (2027-01-01)
+- Andy: "The armor needs a bit more work, maybe style it like actual pauldrons and breastplates we have and give me some mockups", then "Simpler breastplate and pauldron designs too" and "Rift strider should have ender portal wings the same way dimensional does ... can we bring back texturing. The designs look great now though".
+- #4635 merged: `SpineArmour` and `tools/arsenal_armour.py` replace `SpinePlate`. Convergence has one big fluted shoulder plate, a short open breastplate and closed arms and legs in black; Riftstrider has cracked metal and End portal wings; Void Sovereign has rivets and spikes. Infernal keeps its cape.
+- Not seen in the game yet. The low-end setting was not drawn with the new plates.
