@@ -1698,3 +1698,10 @@ Start with a complete beach town. All picks accepted except compulsory druid tea
 - 2026-12-31 — Andy wants the Web Slinger fight continued outside T3. See [[Film handoff#Web Slinger on the Steam Deck]].
 - 2026-12-31 (Andy, models): Codex redoes Xanu's hair and the Xanu and Arsenal wings when it's back; Claude only opened the PRs (#4602, #4609). See [[Wing and Xanu model handoff]].
 - 2026-12-31 (Andy, symbiotes): every form is white, red or black, except Netherrack and Voidborn. Veyl goes, or is strictly an enemy on Mohknee. Beithir is an imp demon. The full-size Red body is fleshy, with more tendrils that its body contorts with. Built in #4609, with Veyl removed.
+
+### 2026-12-31: Arsenal wings fold into spine armour
+- **Decided:** "these wings should collapse into the portals totally, leaving an armor like overlay using the spines. folding over the body when not in use." All four portal wings do it (Riftstrider, Void, Infernal, Convergence). The skin runs into a small portal ring on the back that stays open; the bones carry no portal lines. Wings are out while gliding and while casting a form ability. Xanu's don't fold into spines: "these wings are made from the symbiote so it collapses into the mass, not visible like the rest."
+- **Decided:** the Black Reef film gets re-recorded whole, later: "we'll rerecord the entire thing but later, so put a task for it on the vault." Task: [[black-reef-rerecord]].
+- **Open:** how the spines lie (armour, back ridge, cape), how the wings open and which wing build; Andy wants to see mockups of each first.
+- **Applies to:** Powers / Arsenal, Xanu / `ArsenalWings`, `RiftstriderLayer`, `SovereignModel`, `Xanu`.
+- **Agent:** [[claude-wing-spines]]
