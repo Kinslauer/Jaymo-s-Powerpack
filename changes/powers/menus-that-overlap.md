@@ -4,8 +4,8 @@
   is let go again. `Glance.quietEffects`.
 - **M opens the journal**: Simple Voice Chat had its mute key on M and its off key on N, and until its first-run questions were
   answered any of its keys opened those instead, so a new player's first M showed them and not the journal. Both keys
-  are unbound (Controls can set them again); both are buttons in its own menu (F6). Only keys still where the voice chat
-  put them are moved. `KeyConflicts`.
+  are unbound (Controls can set them again); both are buttons in its own menu (F6). Once, and only keys on M or N
+  are cleared, a player's own choice of those two included. `KeyConflicts`.
 - **H menu**: the Nanites page's title and the Sound browser's title and help line stand under the menu's bar, not behind it
   (`NanoScreen`, `SoundBrowserScreen`), and the Notices page has room for its third row of lessons ("Staying alive" lay over
   the first notice; `NoticesScreen`).

@@ -59,6 +59,8 @@ public final class Glance {
 	private static boolean hudless = true;
 	private static @Nullable MethodHandle peek;
 	private static boolean looked;
+	/** Whether a screen was open last tick: Auto HUD's own settings put its watch on effects back ({@link #quietEffects}). */
+	private static boolean inScreen;
 
 	private Glance() {
 	}
@@ -100,6 +102,12 @@ public final class Glance {
 
 	private static void tick(Minecraft minecraft) {
 		hudless = !AutoHudToggle.available() || AutoHudToggle.on();
+		if (minecraft.gui.screen() != null) {
+			inScreen = true;
+		} else if (inScreen) {
+			inScreen = false;
+			quietEffects();
+		}
 		LocalPlayer player = minecraft.player;
 		boolean now = KEY != null && KEY.isDown() && player != null && minecraft.gui.screen() == null;
 		if (now != held) {
@@ -164,7 +172,8 @@ public final class Glance {
 	/**
 	 * Auto HUD sees every running effect as a change each tick (its time left went down), and a change keeps whatever bars
 	 * are up, up: with any effect on you the hotbar and bars never went away again after Glance or a hit. The effect icons
-	 * wait for Glance anyway (pick e2), which reveals every part itself, so Auto HUD stops watching effects.
+	 * wait for Glance anyway (pick e2), which reveals every part itself, so Auto HUD stops watching effects. Asked again whenever a screen shuts:
+	 * saving Auto HUD's settings reads its own choice back in.
 	 */
 	private static void quietEffects() {
 		if (!FabricLoader.getInstance().isModLoaded("autohud")) {

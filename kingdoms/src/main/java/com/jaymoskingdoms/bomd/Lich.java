@@ -116,7 +116,7 @@ public final class Lich {
 			}
 		}
 		lich.snapTo(at.x, at.y, at.z, level.getRandom().nextFloat() * 360.0F, 0.0F);
-		if (caller != null && caller.level() == level) {
+		if (caller != null && caller.level() == level && !caller.isRemoved() && caller.canBeSeenAsEnemy()) {
 			lich.setTarget(caller);
 		}
 		level.addFreshEntity(lich);
