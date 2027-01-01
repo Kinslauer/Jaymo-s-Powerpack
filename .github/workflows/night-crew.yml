@@ -34,13 +34,51 @@ jobs:
       batches: ${{ steps.b.outputs.batches }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # only what the crew uses: the whole repository takes minutes
+          sparse-checkout: |
+            crew
+            deck
+            tools
       - id: b
         env:
           SCENES: ${{ inputs.scenes }}
         run: python3 crew/scene.py --batches 20 $SCENES >> "$GITHUB_OUTPUT"
 
+  # The mods this branch changes, built, so its changes are played before they merge.
+  jars:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Build what changed
+        run: |
+          mkdir -p jars
+          for mod in kingdoms:kingdoms powers:. kitchen:kitchen tinkering:tinkering; do
+            dir=${mod#*:}; src=$([ "$dir" = . ] && echo src || echo "$dir/src")
+            git diff --quiet origin/master...HEAD -- "$src" && continue
+            (cd "$dir" && bash "$GITHUB_WORKSPACE/tools/ci_gradle.sh" jar --no-daemon --stacktrace)
+            find "$dir/build/libs" -maxdepth 1 -name '*.jar' ! -name '*-sources.jar' ! -name '*-dev.jar' -exec cp {} jars/ \;
+          done
+          ls -la jars; date > jars/built.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jars
+          path: jars
+          retention-days: 7
+
   play:
-    needs: list
+    needs: [list, jars]
+    name: ${{ matrix.pack }} ${{ matrix.batch.n }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
@@ -48,8 +86,16 @@ jobs:
       max-parallel: 8
       matrix:
         batch: ${{ fromJson(needs.list.outputs.batches) }}
+        # the same scenes in the pack as it is and with this branch's jars: what a fix changes is seen side by side
+        pack: [before, after]
     steps:
       - uses: actions/checkout@v4
+        with:
+          # only what the crew uses: the whole repository takes minutes
+          sparse-checkout: |
+            crew
+            deck
+            tools
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -58,14 +104,21 @@ jobs:
         run: sudo apt-get update -q && sudo apt-get install -yq xvfb libegl1 libegl-mesa0 libgl1-mesa-dri ffmpeg
       - name: Memory to spare
         run: sudo fallocate -l 10G /mnt/crew.swap && sudo chmod 600 /mnt/crew.swap && sudo mkswap /mnt/crew.swap && sudo swapon /mnt/crew.swap
+      - uses: actions/download-artifact@v4
+        if: matrix.pack == 'after'
+        with:
+          name: jars
+          path: jars
       - name: The pack, the game and the driver
-        run: bash crew/setup.sh
+        run: |
+          [ ${{ matrix.pack }} = after ] && export OUR_JARS="$(ls -d "$PWD"/jars/*.jar 2>/dev/null | tr '\n' ' ')"
+          bash crew/setup.sh
       - name: Play
         env:
           BATCH: ${{ matrix.batch.scenes }}
         run: |
           bash crew/play.sh start
-          python3 crew/scene.py --enter $BATCH
+          if [ "$BATCH" = first-start ]; then python3 -u crew/newcomer.py; else python3 -u crew/scene.py --enter $BATCH; fi
       - name: Stop
         if: always()
         run: |
@@ -76,6 +129,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: crew-${{ matrix.batch.n }}
+          name: crew-${{ matrix.pack }}-${{ matrix.batch.n }}
           path: /home/runner/night/out
           retention-days: 7

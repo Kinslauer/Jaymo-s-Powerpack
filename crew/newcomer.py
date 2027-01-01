@@ -8,9 +8,16 @@ import crew
 PASSWORD = "crewcrew1"     # the crew's own, on a server only this machine can reach
 
 
-def enter(limit=1500):
-    """Gets in, noting when each screen came. The times are written to films/newcomer.json."""
+def enter(limit=1500, quick=True):
+    """Gets in, noting when each screen came. The times are written to films/newcomer.json. quick: without the wait for a new
+    world's first kingdom (minutes of making land on a small machine), which the scene "newcomer" plays as it is."""
     start, seen, last = time.time(), [], None
+    if quick:
+        while not crew.serving():
+            if time.time() - start > 600:
+                raise SystemExit("the server never answered")
+            time.sleep(3)
+        print("first kingdom's wait:", crew.op("crewset com.jaymoskingdoms.StoryGround noRealm true"), flush=True)
     got = crew.join(600)
     if "error" in got:
         raise SystemExit("never got into the world: " + str(got))
@@ -50,15 +57,19 @@ def step(kind, s, texts):
             if has(texts, word):
                 crew.press(word); break
     elif kind == "StoryHoldScreen":
-        t = has(texts, "Begin Journey")
+        t = has(texts, "Begin Journey", "Start in the wild") or has(texts, "Skip load")
         if t:
             crew.press(t)
+    elif kind == "KeyClashScreen":
+        crew.press(has(texts, "Skip all", "Later") or "Keep")
     elif kind == "LifeStoryScreen":
-        # "On second thought...", then everything left to fate
-        t = has(texts, "Leave it all to fate") or has(texts, "On second thought") or has(texts, "man")
+        # "Who are you?" has two cards to click; then "On second thought...", and everything left to fate
+        t = has(texts, "Live this life", "Leave it all to fate") or has(texts, "On second thought")
         if t:
             crew.press(t)
-
+        else:
+            w, h = s["size"]
+            crew.call("mouse", x=w * .75, y=h * .45)
 
 if __name__ == "__main__":
-    enter()
+    enter(limit=3000, quick=False)     # as it is for the first player in a new world

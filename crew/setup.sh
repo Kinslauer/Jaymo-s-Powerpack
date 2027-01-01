@@ -59,5 +59,5 @@ level-seed=${CREW_SEED:-20270101}
 pause-when-empty-seconds=-1
 max-tick-time=-1
 P
-[ -f game/options.txt ] || printf '%s\n' renderDistance:8 simulationDistance:6 guiScale:2 maxFps:60 pauseOnLostFocus:false skipMultiplayerWarning:true joinedFirstServer:true tutorialStep:none onboardAccessibility:false narrator:0 enableVsync:false fullscreen:false > game/options.txt
+[ -f game/options.txt ] || printf '%s\n' renderDistance:5 simulationDistance:5 guiScale:2 maxFps:60 pauseOnLostFocus:false skipMultiplayerWarning:true joinedFirstServer:true tutorialStep:none onboardAccessibility:false narrator:0 enableVsync:false fullscreen:false > game/options.txt
 echo "Ready: pack $(cat pack-version) in $HOME_DIR"

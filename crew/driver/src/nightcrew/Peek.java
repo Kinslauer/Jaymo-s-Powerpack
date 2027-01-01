@@ -12,6 +12,13 @@ public class Peek implements ModInitializer {
 			.then(Commands.argument("what", StringArgumentType.greedyString()).executes(c -> {
 				String[] w = StringArgumentType.getString(c, "what").split(" ");
 				String v = read(w[0], w[1]); c.getSource().sendSuccess(() -> Component.literal(v), false); return 1; }))));
+		// /crewset <class> <static true/false field> <true|false>: for getting past a wait that is tested on its own
+		CommandRegistrationCallback.EVENT.register((d, a, e) -> d.register(Commands.literal("crewset").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+			.then(Commands.argument("what", StringArgumentType.greedyString()).executes(c -> {
+				String[] w = StringArgumentType.getString(c, "what").split(" ");
+				try { java.lang.reflect.Field f = Class.forName(w[0]).getDeclaredField(w[1]); f.setAccessible(true); f.setBoolean(null, Boolean.parseBoolean(w[2])); }
+				catch (ReflectiveOperationException x) { c.getSource().sendFailure(Component.literal(x.toString())); return 0; }
+				c.getSource().sendSuccess(() -> Component.literal("set"), false); return 1; }))));
 	}
 	/** A static field, and through "." the fields of what it holds: capital.waiting */
 	static String read(String cls, String field) {

@@ -6,18 +6,21 @@ from scene import *
 
 @scene("fallen-icon-weapons", needs="The Fallen Icon holds his mace in his first form and his greatsword in his second, never both")
 def fallen_icon(c):
-    c.stage()
     c.view("first")
-    for two, label in ((0, "first form: the mace only"), (1, "second form: the greatsword only")):
+    for two, form in ((0, "first form"), (1, "second form")):
+        # (a floor each: killing him plays his death film, which takes the camera)
+        c.stage()
+        c.hud(False)
         c.op(f"summon jaymoskingdoms:fallen_icon ~ ~ ~13 {{NoAI:1b,Rotation:[180f,0f],phase_two:{two}b,PersistenceRequired:1b}}")
-        icon = c.until(lambda: c.near("fallen_icon"), 15)
-        if c.check(label.split(":")[0] + ": he is there", icon):
-            c.look(0, -12)
-            time.sleep(3)
-            c.film(label, 5)
-            c.shot(label)
-        c.op("kill @e[type=jaymoskingdoms:fallen_icon,distance=..60]")
-        c.until(lambda: not c.near("fallen_icon"), 25)
+        icon = c.until(lambda: c.near("fallen_icon", 20), 15)
+        if not c.check(form + ": he is there", icon):
+            continue
+        x, y, z = icon[0]["pos"]
+        for side, dx, dz, yaw in (("front", 0, -13, 0), ("his left", -13, 0, -90), ("his right", 13, 0, 90)):
+            c.op(f"tp @s {x + dx} {y} {z + dz} {yaw} -12")
+            c.until(lambda: abs(c.state()["pos"][0] - x - dx) < 1, 5)
+            c.look(yaw, -12)
+            c.film(f"{form}, {side}", 3)
 
 
 @scene("nehemoth-swipes", needs="Every swipe of the Nehemoth is seen: two heavy ones and a quick one, from either side")

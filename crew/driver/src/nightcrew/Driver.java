@@ -47,6 +47,7 @@ public class Driver implements ClientModInitializer {
 			on(s, "/film", q -> film(q));
 			on(s, "/cut", q -> { filming = false; JsonObject o = ok(); o.addProperty("frames", frame); return o; });
 			on(s, "/close", q -> game(() -> { mc().gui.setScreen(null); return ok(); }));
+			on(s, "/hud", q -> game(() -> { if (q.containsKey("show") && Boolean.parseBoolean(q.get("show")) == mc().gui.hud.isHidden()) mc().gui.hud.toggle(); JsonObject o = ok(); o.addProperty("shown", !mc().gui.hud.isHidden()); return o; }));
 			on(s, "/camera", q -> game(() -> { JsonObject o = ok(); o.addProperty("camera", mc().options.getCameraType().name()); return o; }));
 			on(s, "/peek", q -> game(() -> { JsonObject o = ok(); o.addProperty("value", Peek.read(q.get("class"), q.get("field"))); return o; }));
 			on(s, "/join", q -> game(() -> { if (mc().gui.overlay() != null) throw new IllegalStateException("still loading");

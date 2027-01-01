@@ -1,5 +1,5 @@
 import socket,struct,sys
-def rcon(c,port=25575,pw="crew",t=30):
+def rcon(c,port=25575,pw="crew",t=90):
     s=socket.create_connection(("127.0.0.1",port),t); 
     def snd(i,k,b): d=struct.pack("<ii",i,k)+b.encode()+b"\0\0"; s.sendall(struct.pack("<i",len(d))+d)
     def rx(n):
@@ -10,7 +10,9 @@ def rcon(c,port=25575,pw="crew",t=30):
             b+=x
         return b
     def rcv(): n=struct.unpack("<i",rx(4))[0]; d=rx(n); return struct.unpack("<i",d[:4])[0],d[8:-2].decode("utf8","replace")
-    snd(1,3,pw); rcv(); snd(2,2,c); snd(3,2,""); out=""
+    snd(1,3,pw); rcv(); snd(2,2,c); i,out=rcv()
+    # (the server drops a connection whose messages arrive together, so the end marker waits for the first answer)
+    snd(3,2,"")
     while True:
         i,b=rcv()
         if i==3: break

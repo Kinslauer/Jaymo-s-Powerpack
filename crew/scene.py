@@ -49,17 +49,17 @@ class Cast:
     def stage(self, size=24, at=None, time_of_day="noon"):
         """A flat stone floor high over the land with nothing else near, the player standing in the middle looking along +z."""
         Cast.spot += 1
-        x, y, z = at or (20000 + 400 * Cast.spot, 220, 20000)
+        # (over the land round spawn, made already: new land takes minutes)
+        n = Cast.spot % 16
+        x, y, z = at or (-120 + 80 * (n % 4), 200, -120 + 80 * (n // 4))
         self.centre = (x, y, z)
-        crew.op(f"execute in minecraft:overworld run forceload add {x - size} {z - size} {x + size} {z + size}")
         crew.op(f"gamemode creative {self.me}")
+        crew.op(f"execute in minecraft:overworld run kill @e[type=!minecraft:player,x={x - 40},y={y - 20},z={z - 40},dx=80,dy=80,dz=80]")
         crew.op(f"execute in minecraft:overworld run tp {self.me} {x} {y + 1} {z} 0 0")
         self.until(lambda: "pos" in self.state() and abs(self.state()["pos"][0] - x) < 3, 20)
-        for _ in range(30):
-            if "Could not" not in crew.op(f"execute in minecraft:overworld run fill {x - size} {y} {z - size} {x + size} {y} {z + size} minecraft:smooth_stone") and "not loaded" not in crew.op(
-                    f"execute in minecraft:overworld run fill {x - size} {y} {z - size} {x + size} {y} {z + size} minecraft:smooth_stone"):
-                break
-            time.sleep(1)
+        floor = f"execute in minecraft:overworld run fill {x - size} {y} {z - size} {x + size} {y} {z + size} minecraft:smooth_stone"
+        if not self.until(lambda: "not loaded" not in crew.op(floor), 30, 1):
+            self.note("the floor could not be laid")
         crew.op(f"time set {time_of_day}")
         crew.op("weather clear 999999")
         crew.op(f"execute in minecraft:overworld run tp {self.me} {x} {y + 1} {z} 0 0")
@@ -134,6 +134,11 @@ class Cast:
         return crew.call("say", c=text)
 
     # ---- eyes
+    def hud(self, shown):
+        """The on-screen display: off for a film of what something looks like, on for anything the player reads."""
+        if crew.call("hud").get("shown") != shown:
+            crew.call("hud", show=str(shown).lower())
+
     def film(self, label, seconds=5, during=None, every=100):
         """Films for some seconds; during(c) is done while the camera runs."""
         n = f"{self.scene}-{len(self.clips) + 1}"
@@ -197,6 +202,7 @@ def play(names):
     logs = {"server": home + "/srv/console.log", "game": home + "/game/console.log"}
     for n in names:
         s, c = SCENES[n], Cast(n)
+        c.hud(True)
         print("== " + n, flush=True)
         at = {k: os.path.getsize(p) for k, p in logs.items()}
         t = time.time(); crash = None
@@ -230,7 +236,10 @@ if __name__ == "__main__":
     size = int(want.pop(0)) if flag == "--batches" else 0
     names = [n for n, s in SCENES.items() if not want or any(w in (n, s["file"], s["file"][:-3]) for w in want)]
     if flag == "--batches":                        # for the night-crew workflow: one machine for each
-        print("batches=" + json.dumps([dict(n=i // size + 1, scenes=" ".join(names[i:i + size])) for i in range(0, len(names), size)])); sys.exit()
+        batches = [dict(n=str(i // size + 1), scenes=" ".join(names[i:i + size])) for i in range(0, len(names), size)]
+        if not want or "first-start" in want:      # the very first player in a new world, nothing skipped: a world of its own
+            batches.append(dict(n="first-start", scenes="first-start"))
+        print("batches=" + json.dumps(batches)); sys.exit()
     if not want and not flag:
         print("\n".join(f"{s['file']}: {n}" for n, s in SCENES.items())); sys.exit()
     if flag == "--enter":
