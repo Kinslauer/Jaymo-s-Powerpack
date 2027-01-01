@@ -1,4 +1,5 @@
 """Buildings, towns, camps and what stands in them, raised on the staged floor and used as a player would."""
+import math
 import re
 import time
 
@@ -39,10 +40,34 @@ def count(c, block, low, high):
     return int(m[1]) if m else 0
 
 
+def box(x, y, z, wide, high, deep):
+    """The corner and size of a box, as a selector asks for them."""
+    return f"x={x},y={y},z={z},dx={wide},dy={high},dz={deep}"
+
+
+def names(c, who):
+    """What the server calls each of them."""
+    return re.findall(r"(\S[^\[\]\n]*?) has the following entity data", c.op(f"execute as @e[{who}] run data get entity @s Pos"))
+
+
+def face(c, yaw, pitch):
+    """Looks there, and again until the look has held: one given while the game still takes in a teleport can be lost."""
+    def held():
+        a, b = c.state()["look"]
+        if abs((a - yaw + 180) % 360 - 180) < 3 and abs(b - pitch) < 3:
+            return True
+        c.look(yaw, pitch)
+    c.look(yaw, pitch)
+    for _ in range(2):
+        c.until(held, 4, .2); time.sleep(.3)
+    return c.until(held, 2, .2)
+
+
 def tp(c, x, y, z, yaw=0, pitch=0):
     c.op(f"tp @s {x} {y} {z} {yaw} {pitch}")
     c.until(lambda: abs(c.state()["pos"][0] - x) < 1 and abs(c.state()["pos"][2] - z) < 1, 8)
-    c.look(yaw, pitch)
+    if not face(c, yaw, pitch):
+        c.note(f"the camera never turned to {yaw}, {pitch}: {c.state().get('look')}")
 
 
 def perch(c, x, y, z, yaw, pitch):
@@ -96,31 +121,46 @@ def campers(c):
 
 
 def strike(c, by):
-    """A blow from the player on the camp's own nearest to its fire, without leaving the place the film is taken from."""
+    """A blow from the player on one of the camp's own who hasn't had one, the nearest to its fire, without leaving the place the film
+    is taken from. Gives back who it was ("" for nobody). (Not one of the ogres that lodge with orcs: they sound no horn.)"""
     x, y, z = by
-    near = f"@e[tag=crew_folk,x={x},y={y},z={z},distance=..40,sort=nearest,limit="
-    for n in range(1, 7):
-        said = c.op(f"execute as {near}{n}] run damage @s 1 minecraft:player_attack by {c.me}")
+    for _ in range(6):
+        one = (f"@e[tag=crew_folk,tag=!crew_struck,type=!jaymoskingdoms:ogre,type=!jaymoskingdoms:armoured_ogre,x={x},y={y},z={z},"
+               "distance=..40,sort=nearest,limit=1]")
+        c.op(f"tag {one} add crew_now")
+        said = c.op(f"execute as @e[tag=crew_now,distance=..80] run damage @s 1 minecraft:player_attack by {c.me}")
+        c.op("tag @e[tag=crew_now,distance=..80] add crew_struck")
+        c.op("tag @e[tag=crew_now,distance=..80] remove crew_now")
         if "pplied" in said:
-            return True
+            who = re.search(r"to ([^\]\n]+)", said)
+            return who[1].strip() if who else "one of them"
         time.sleep(.3)
-    return False
+    return ""
 
 
-def rouse(c, by, seconds=40):
-    """Films from where the player stands: three quiet seconds, the blow, then the horns. Gives back (struck, most horns at once)."""
-    seen = dict(early=horns(c), struck=False, most=0)
+def rouse(c, by, seconds=40, early=0, look=None, meanwhile=lambda: None):
+    """Films from where the player stands: three quiet seconds, the blow, then the horns; with none up half the time later, another
+    of them is struck. Gives back (who was struck, most horns at once)."""
+    seen = dict(early=max(early, horns(c)), struck=[], most=0)
 
     def go(c):
         end = time.time() + 3
         while time.time() < end:
             seen["early"] = max(seen["early"], horns(c)); time.sleep(.5)
-        seen["struck"] = strike(c, by)
+        if look:
+            face(c, *look)
+        seen["struck"] += [who for who in [strike(c, by)] if who]
 
         def blowing():
+            meanwhile()
             seen["most"] = max(seen["most"], horns(c))
             return seen["most"] > 1
-        watch(c, blowing, seconds, .5); time.sleep(3)
+        watch(c, blowing, seconds / 2, .5)
+        if not seen["most"] and not seen["early"]:
+            seen["struck"] += [who for who in [strike(c, by)] if who]
+        if seen["most"] < 2:
+            watch(c, blowing, seconds / 2, .5)
+        time.sleep(3)
     return seen, go
 
 
@@ -142,13 +182,18 @@ def small_places(c):
         # (a chest with loot in it is Lootr's by the time it stands)
         gone = [p for i, j, k, p in parts if not yes(c, f"block {a + i} {b + j} {d + k} {p if ':' in p else 'minecraft:' + p}")]
         c.check(f"the {name} stands", not gone, "missing: " + ", ".join(gone) if gone else "")
-    c.check("the stable has its horse", c.until(lambda: c.near("minecraft:horse", 40), 6))
+    # (asked of the server: the game window leaves out what it isn't drawing, and another mod may have put its own horse in this one's place)
+    stall = box(x + 9, y - 2, z + 4, 13, 9, 13) + ",type=!minecraft:player,type=!minecraft:item"
+    horse = c.until(lambda: [n for n in names(c, stall) if "orse" in n] or yes(c, f"entity @e[type=minecraft:horse,{stall.split(',type')[0]}]"), 8)
+    c.check("the stable has its horse", horse, f"in it: {names(c, stall)}")
     c.hud(False)
     tp(c, x + .5, y + 1, z - 5.5, 0, -12)
     c.film("turning from right to left: an inn, a tall spruce with a lookout's platform in its crown, a stable, all whole", 8,
            lambda c: pan(c, (45, 15, -15, -45), -12))
     tp(c, x + .5, y + 1, z - 3.5, 180, 5)
     c.film("a small hut with a closed door, whole, no holes in it or round it", 3)
+    tp(c, x + 17.5, y + 1, z + 12.5, 135, 10)
+    c.film("inside the stable: a horse in its stall, a trough of water, hay, a floor and walls all whole", 4, lambda c: pan(c, (100, 170), 10))
     door = (x - 16, y + 1, z + 8)
     tp(c, door[0] + .5, y + 1, door[2] - 1.5, 0, 15)
 
@@ -188,14 +233,15 @@ def blossom_lookout(c):
     c.hud(False)
     perch(c, int(a // 1), int(b // 1), int(d // 1) - 8, 0, 0)
     c.film("night: somebody stands on the deck of a small wooden watch tower under its roof, a lantern in one hand", 5)
-    tp(c, a, y + 1, d - 11, 0, -22)
-    c.op(f"tp @e[{lamp},distance=..40,limit=1] {a + 5} {y + 1} {d - 3}")
-    low = c.until(lambda: where(c, lamp) and where(c, lamp)[0][1] < b - 2, 5, .3)
-
     def climb(c):
-        watch(c, lambda: where(c, lamp)[0][1] > b - 1, 40, 1); time.sleep(2)
-    c.film("the lookout, down on the ground, walks to the tower's ladder, climbs it and stands on the deck again", 6, climb)
-    c.check("knocked off, they are back on the deck", low and where(c, lamp) and where(c, lamp)[0][1] > b - 1, where(c, lamp))
+        watch(c, lambda: where(c, lamp)[0][1] > b - 1, 24, 1); time.sleep(2)
+    # (from both sides: the ladder leans on a post of the tower, and one coming from behind has to go round it)
+    for side, (i, j) in (("one side", (5, -3)), ("the other side", (-5, 4))):
+        tp(c, a, y + 1, d - 11, 0, -22)
+        c.op(f"tp @e[{lamp},distance=..40,limit=1] {a + i} {y + 1} {d + j}")
+        low = c.until(lambda: where(c, lamp) and where(c, lamp)[0][1] < b - 2, 5, .3)
+        c.film(f"the lookout, down on the ground on {side} of the tower, walks to its ladder, climbs it and stands on the deck again", 6, climb)
+        c.check(f"put down on {side}, they are back on the deck", low and where(c, lamp) and where(c, lamp)[0][1] > b - 1, where(c, lamp))
 
 
 @scene("orc-camp-alarm", prs=[4005],
@@ -205,14 +251,22 @@ def orc_camp(c):
     x, y, z = c.centre
     alone(c)
     c.op("kingdom camp found orc")
+    early = horns(c)
     drummer = 'nbt={"fabric:attachments":{"jaymoskingdoms:war_drummer":1b}}'
     ogres = lambda: sum(many(c, f"type=jaymoskingdoms:{k},nbt=!{{Health:0.0f}}") for k in ("ogre", "armoured_ogre"))
     c.hud(False)
     perch(c, x, y + 9, z + 15, 180, 32)
+    early = max(early, horns(c))
     if not c.check("the camp has its people", c.until(lambda: campers(c), 8)):
         return
-    horde = [ogres()]
-    seen, go = rouse(c, (x, y + 1, z))
+    horde, on_them = [ogres()], set()
+
+    def after_ogres():
+        # (who last struck an ogre, by the server's own word, while it still knows)
+        for kind in ("ogre", "armoured_ogre"):
+            out = c.op(f"execute as @e[type=jaymoskingdoms:{kind},distance=..64] on attacker run data get entity @s Pos")
+            on_them.update(re.findall(r"(\S[^\[\]\n]*?) has the following entity data", out))
+    seen, go = rouse(c, (x, y + 1, z), early=early, look=(180, 32), meanwhile=after_ogres)
     c.film("an orc camp from above, tents and a fire inside a stockade: after three seconds one is struck, somebody raises a horn and blows, "
            "one or two more answer, the rest run to arms", 10, go)
     if not c.check("an orc was struck", seen["struck"]):
@@ -227,10 +281,10 @@ def orc_camp(c):
     c.check("a drummer stands at each big drum", at, where(c, drummer))
     tp(c, x + .5, y + 1, z + 9.5, 180, 0)
     c.film("two orcs with a bone in each hand pound the two big drums, arms going up and down", 6)
-    horde.append(ogres())
+    horde.append(ogres()); after_ogres()
     # (nobody else is there to fight them)
     if max(horde):
-        c.check("the camp's own ogres are left alone by its orcs", horde[-1] >= max(horde), f"ogres alive, one look after another: {horde}")
+        c.check("the camp's own ogres are left alone by its orcs", horde[-1] >= max(horde), f"ogres alive, one look after another: {horde}; seen striking them: {sorted(on_them)}")
     else:
         c.note("no ogres came with this camp: whether its orcs leave them be wasn't seen")
 
@@ -346,7 +400,6 @@ def gas_lamps(c):
 def siege_tower(c):
     c.stage()
     x, y, z = c.centre
-    c.op(f"fill {x - 5} {y + 1} {z + 6} {x + 5} {y + 6} {z + 12} minecraft:stone_bricks")
     tp(c, x + .5, y + 1, z + 1.5)
     c.op("gamemode survival @s")
     c.op("item replace entity @s weapon.mainhand with jaymoskingdoms:siege_tower_plans")
@@ -355,23 +408,36 @@ def siege_tower(c):
     built = lambda: number(c, tower + " built")
     if not c.check("the plans are laid out", c.until(lambda: built() == 0, 6)):
         return
+    # (the wall it is built for, right against its front: a siege tower is wheeled up to one, and a gap between is a fall)
+    stood = where(c, "type=jaymoskingdoms:siege_tower")
+    if not c.check("the tower is there to measure from", stood):
+        return
+    mid, wall = stood[0][2], math.ceil(stood[0][2] + 1.4)
+    c.op(f"fill {x - 5} {y + 1} {wall} {x + 5} {y + 6} {wall + 6} minecraft:stone_bricks")
+    # (near enough to strike it, far enough back that the camera isn't inside it)
+    tp(c, x + .5, y + 1, mid - 3)
+    hit = (x + .5, y + 2.6, mid)
     c.op("item replace entity @s weapon.mainhand with jaymospowers:iron_forge_hammer")
     c.op("item replace entity @s weapon.offhand with minecraft:air")
-    c.look_at((x + .5, y + 2.4, z + 4.5)); time.sleep(.3)
+    c.look_at(hit); time.sleep(.3)
     c.attack(); time.sleep(1.5)
     c.check("nothing goes up without the makings", built() == 0, built())
     parts = ["oak_log 16"] * 2 + ["oak_planks 16"] * 2 + ["oak_log 16", "string 16", None]
     c.view("behind")
+    c.op("attribute @s minecraft:camera_distance base set 8")
 
     def raise_it(c):
         for n, part in enumerate(parts):
             item = "minecraft:" + part if part else 'tconstruct:large_plate[tconstruct:material="tconstruct:iron"] 4'
             c.op(f"item replace entity @s weapon.offhand with {item}")
             for _ in range(3):
-                c.look_at((x + .5, y + 2.4, z + 4.5)); c.attack()
+                c.look_at(hit); c.attack()
                 if c.until(lambda: (built() or 0) > n, 2.5, .3):
                     break
-    c.film("strike by strike a wooden tower grows before the player: posts, floors, plank skin, a platform on top", 8, raise_it)
+    try:
+        c.film("strike by strike a wooden tower grows before the player: posts, floors, plank skin, a platform on top", 8, raise_it)
+    finally:
+        c.op("attribute @s minecraft:camera_distance base set 4")
     if not c.check("seven strikes finish it", built() == 7, built()):
         return
     c.op("item replace entity @s weapon.mainhand with minecraft:air")
@@ -379,7 +445,7 @@ def siege_tower(c):
     top, told = y + 6.5, set()
 
     def climb(c):
-        c.look_at((x + .5, y + 2.4, z + 4.5)); time.sleep(.3); c.use()
+        c.look_at(hit); time.sleep(.3); c.use()
 
         def up():
             told.add(c.state().get("words") or "")
@@ -388,16 +454,16 @@ def siege_tower(c):
     c.film("the player uses the finished tower and is up on its top platform", 4, climb)
     at = c.state()["pos"]
     if not c.check("using the tower carries the player to its top", at[1] > top, f"{at}, told: {' / '.join(t for t in told if t)}"):
-        tp(c, x + .5, y + 7, z + 4.5, 0, 10)
+        tp(c, x + .5, y + 7, mid, 0, 10)
 
     def over(c):
         c.look(0, 10); time.sleep(1); c.hold("key.forward")
-        c.until(lambda: c.state()["pos"][2] > z + 7, 8, .1)
+        c.until(lambda: c.state()["pos"][2] > wall + 1.5, 8, .1)
         c.let_go("key.forward")
     c.film("from the tower's top the player walks off it onto the stone wall, without falling through", 5, over)
     at = c.state()["pos"]
-    c.check("off the tower and onto the wall", at[1] > top and at[2] > z + 6, at)
-    tp(c, x + .5, y + 7, z + 4.5, 0, 90)
+    c.check("off the tower and onto the wall", at[1] > top and at[2] > wall, f"{at}; the tower's middle at {mid}, the wall from {wall}")
+    tp(c, x + .5, y + 7, mid, 0, 90)
     c.view("first")
     if c.check("the player stands on the tower's top", c.until(lambda: c.state()["pos"][1] > top and c.state().get("ground"), 4), c.state()["pos"]):
         def climb_down(c):
@@ -405,7 +471,7 @@ def siege_tower(c):
             c.until(lambda: c.state()["pos"][1] < y + 2, 5); time.sleep(1)
         c.film("the player uses the tower from its top and is down on the floor behind it", 3, climb_down)
         at = c.state()["pos"]
-        c.check("used from its top, down behind it", at[1] < y + 2 and at[2] < z + 4, at)
+        c.check("used from its top, down behind it", at[1] < y + 2 and at[2] < mid, at)
 
 
 def raise_building(c, entry, wide, deep, ahead):
@@ -448,21 +514,24 @@ def bathhouse(c):
     c.op("item replace entity @s hotbar.5 with jaymoskingdoms:realm_silver 16")
     time.sleep(1)
 
-    told = set()
+    # (read before and after: what else mends a helmet, if anything does, isn't the bath's doing)
+    wear = lambda: number(c, '@s equipment.head.components."minecraft:damage"') or 0
+    told, worn = set(), []
 
     def bathe(c):
         pan(c, (-50, 50), 5)
         c.look_at((a + .5, y + 1.8, d + .5)); time.sleep(.4)
-        told.add(f"(looking at {c.state().get('aim')})"); c.use()
+        told.add(f"(looking at {c.state().get('aim')})")
+        worn.append(wear()); c.use()
 
         def bathed():
             told.add(c.state().get("words") or "")
             return any("soak" in t for t in told)
-        c.until(bathed, 4, .3); time.sleep(4)
+        c.until(bathed, 4, .3); worn.append(wear()); time.sleep(4)
     c.film("inside a warm bath room of tubs, benches and towels the player uses a tub: a splash, and a line says they bathed and what it cost", 9, bathe)
     c.check("the player is told they bathed", any("soak" in t for t in told), " / ".join(t for t in told if t))
-    c.check("the worn helmet is mended by half", yes(c, "items entity @s armor.head minecraft:iron_helmet[minecraft:damage=50]"),
-            c.op("data get entity @s equipment.head"))
+    c.check("the worn helmet is mended by half", len(worn) == 2 and worn[0] > 0 and abs(worn[1] - worn[0] / 2) <= 1,
+            f"its wear: 100 as it was put on, then before the bath and after it {worn}, and now {wear()}")
     left = re.search(r"Found (\d+)", c.op("clear @s jaymoskingdoms:realm_silver 0"))
     c.check("it was paid for", left and int(left[1]) < 16, left and left[1])
 
@@ -483,7 +552,9 @@ def guild_tavern(c):
         c.note("this village built a tavern without a bounty board: a haven's own, most likely")
     if not c.check("one village in three raises a tavern with the guild's bounty board", boards, boards):
         return
-    c.check("a kitchen's smoker is in it", count(c, "minecraft:smoker", *box))
+    # (with Jaymo's Kitchen in, a building's smoker is made its stove as it is fitted out)
+    fires = {b: count(c, b, *box) for b in ("minecraft:smoker", "jaymoskitchen:stove")}
+    c.check("a kitchen's smoker, or the stove it is made into, is in it", sum(fires.values()), fires)
     # (the houses' colours are looked to every five seconds, with somebody near)
     time.sleep(8)
     flown = {house: count(c, f"minecraft:{dye}_wall_banner", *box) for house, dye in
@@ -593,6 +664,10 @@ def town_golems(c):
     for n in range(3):
         tp(c, x + 12.5 - 12 * n, y + 1, z + 1.5, 0, -8)
         c.film("iron golems, left to right: " + "; ".join(f"{s}: {look}" for s, look in sets[3 * n:3 * n + 3]) + ". The breastplate starts right under the chin and covers the chest, the arms have their plates, nothing floats", 4)
+    for side, a in (("left", -2.6), ("right", 2.6)):
+        tp(c, x + 12.5 + a, y + 1, z + 4.5, 0, 0)
+        c.look_at((x + 12.5, y + 2.6, z + 8.5))
+        c.film(f"the tyrant golem close to, from its {side}: the black plates are on that arm, all round it, and the stone arm doesn't stand bare beside them", 3)
     # (out of the picture first: what is killed here lies about)
     c.op(f"tp @e[tag=crew_golem,distance=..60] {x} -50 {z}")
     c.op(f"kill @e[tag=crew_golem,x={x},y=-50,z={z},distance=..20]")

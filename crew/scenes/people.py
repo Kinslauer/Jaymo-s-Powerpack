@@ -99,10 +99,22 @@ def mortal(c):
     c.op("gamemode survival @s")
 
 
+def close(c, tag, want=2.0, tries=12):
+    """Walks up to them until within `want` blocks; how near that came."""
+    for _ in range(tries):
+        if far(c, tag) <= want:
+            break
+        face(c, tag)
+        c.key("key.forward", 250)
+    return far(c, tag)
+
+
 def strike(c, tag, tries=12):
     """Blows with what is in hand until one lands."""
     was = hp(c, tag)
     for _ in range(tries):
+        # (a fist reaches no further than an arm, and folk wander off between blows)
+        close(c, tag, tries=4)
         face(c, tag)
         c.attack()
         time.sleep(.8)
@@ -242,15 +254,17 @@ def drawn_bow(c):
         c.op("item replace entity @s hotbar.1 with minecraft:air")
         c.key("key.hotbar.1")
         time.sleep(1)
-        start, steps, said = face(c, tag), [], []
+        start, steps, said, after = face(c, tag), [], [], []
 
         def aim(c):
             c.hold("key.use")
             end = time.time() + 12
             while time.time() < end and (not steps or steps[-1] < 6):
                 steps.append(round(off(face(c, tag), start), 1))
-                if not said and told(c, tag, line):
-                    said.append(line)
+                if said:
+                    after.append((round(time.time() - said[0], 1), steps[-1]))
+                elif told(c, tag, line):
+                    said.append(time.time())
                 time.sleep(.3)
             # (another slot, so the arrow is never loosed)
             c.key("key.hotbar.2"); time.sleep(.3); c.let_go("key.use")
@@ -259,7 +273,8 @@ def drawn_bow(c):
         if temper == "timid":
             c.check("the timid one runs", steps and max(steps) >= 5, steps)
         else:
-            c.check("the proud one stays where they are", steps and max(steps) < 4, steps)
+            c.check("the proud one stands still to dare the player", after and max(d for t, d in after if t <= 3 or t == after[0][0]) < 1.5, after)
+            c.check("the proud one does not stroll off with the bow still on them", said and steps and max(steps) < 4, steps)
 
 
 @scene("people-thrown-stone", prs=[2661], needs="Something you throw lands with a thud: the townsfolk near it turn and walk over to look")
@@ -267,24 +282,32 @@ def drawn_bow(c):
 def thrown(c):
     c.stage()
     x, y, z = c.centre
-    folk = {"crew_look0": (8, 6), "crew_look1": (8, -6), "crew_look2": (14, 0)}
+    folk = {"crew_look0": (8, 4), "crew_look1": (8, -4), "crew_look2": (12, 0)}
     for tag, (dx, dz) in folk.items():
         person(c, tag, dx, dz, "dutiful")
+    # (the light and the words of a blood waking in someone newly made: over first)
+    time.sleep(8)
     c.op("gamemode survival @s")
     c.op("item replace entity @s weapon.mainhand with minecraft:snowball 8")
-    spot, nearest = (x + 8, y + 1, z), {}
+    spot, went = (x + 8, y + 1, z), []
 
     def throw(c):
         for _ in range(2):
+            # (back to their places, or they have strolled out of hearing)
+            for tag, (dx, dz) in folk.items():
+                c.op(f"tp @e[tag={tag},sort=nearest,limit=1] {x + dx} {y + 1} {z + dz} facing {x + 2 * dx - 8} {y + 2} {z + 2 * dz}")
             c.look_at((x + 9.5, y + 1, z))
+            time.sleep(.5)
             c.use()
-            end = time.time() + 9
+            nearest, end = {}, time.time() + 9
             while time.time() < end:
                 for tag in folk:
                     nearest[tag] = min(nearest.get(tag, 99), round(off(where(c, tag), spot), 1))
                 time.sleep(.3)
-    c.film("a snowball lands between three townsfolk: they turn to it, and some walk over, look about a moment and go on", 18, throw)
-    c.check("at least two of the three went to look", sum(d <= 3.5 for d in nearest.values()) >= 2, nearest)
+            went.append(nearest)
+    c.film("a snowball lands between three townsfolk with their backs to it: they turn to it, and some walk over, look about a moment and go on", 20, throw)
+    c.check("somebody went to look", any(d <= 2.5 for n in went for d in n.values()), went)
+    c.check("at least two of the three went to look at one thud", any(sum(d <= 2.5 for d in n.values()) >= 2 for n in went), went)
 
 
 @scene("people-monk", prs=[4189], needs="A guardian monk: habit and glaive, a word when clicked, and his glaive for whoever strikes him")
@@ -298,22 +321,25 @@ def monk(c):
         return
     c.op("tp @s ~ ~ ~-4 0 0")
     time.sleep(1)
-    worn = c.op(f"data get entity @e[tag={tag},sort=nearest,limit=1] equipment")
-    c.check("he carries an iron naginata", "iron_naginata" in worn, worn)
+    # (on his back while there is nobody to fight: the pack keeps a weapon put by of its own, not in the hand's slot)
+    held = lambda: c.op(f"data get entity @e[tag={tag},sort=nearest,limit=1] equipment.mainhand")
+    worn = held() + c.op(f'data get entity @e[tag={tag},sort=nearest,limit=1] "fabric:attachments"."jaymoskingdoms:put_by_weapons"')
+    c.check("he carries an iron naginata, in hand or on his back", "iron_naginata" in worn, worn)
     c.hud(False)
     face(c, tag)
     c.film("a monk in a brown, grey or blue habit with a long glaive, both worn and held as they should be", 5)
     c.hud(True)
-    c.until(lambda: far(c, tag) < 2.5 or (face(c, tag) and c.key("key.forward", 250) and False), 15)
+    close(c, tag)
 
     def click(c):
+        close(c, tag)
         face(c, tag)
         c.use()
         c.until(lambda: told(c, tag, "guardian_monk"), 8)
     c.film("a click: he says a word, no menu opens", 6, click)
     c.check("he has a word for you", told(c, tag, "guardian_monk"))
     mortal(c)
-    full, struck = health(c), []
+    full, struck, drew = health(c), [], []
 
     def fight(c):
         struck.append(strike(c, tag))
@@ -321,15 +347,21 @@ def monk(c):
         while time.time() < end:
             face(c, tag)
             struck.append(health(c))
+            drew.append("iron_naginata" in held())
             time.sleep(.5)
     c.film("struck, the monk turns on the player and fights with his glaive", 18, fight)
-    c.check("the player's blow landed", struck[:1] == [True], struck[:1])
+    c.check("the player's blow landed", struck[:1] == [True], f"{struck[:1]}, {far(c, tag):.1f} blocks off")
+    c.check("the naginata is in his hands to fight with", any(drew), drew)
     c.check("the monk hurt the player back", struck[1:] and min(struck[1:]) < full, struck[1:])
 
 
 @scene("people-panic-hide", prs=[3808, 4146], needs="Blood in the street: the townsfolk scream, run into the nearest house and keep inside")
 def panic(c):
     c.stage()
+    # (the town's people are who this is about: founded out past the floor, so no shed is raised on it)
+    c.op("tp @s ~ ~ ~-34")
+    c.check("a village is founded here", "Founded the village" in c.op("kingdom found village"))
+    c.op("tp @s ~ ~ ~34 0 0")
     inside = house(c, 0, 14, shut=False)
     for i, dx in enumerate((-3, 0, 3)):
         person(c, f"crew_victim{i}", dx, 3, "dutiful", "male")
@@ -373,11 +405,12 @@ def neighbours(c):
         tongues(c)
         a, b = f"crew_{kind}_a", f"crew_{kind}_b"
         # (near enough for the words over their heads to be read)
-        person(c, a, -4, 4.5, "cheerful")
-        person(c, b, 4, 4.5, "proud", "male")
+        # (and lower than the map in the corner, which hid one of their heads)
+        person(c, a, -4, 5.5, "cheerful")
+        person(c, b, 4, 5.5, "proud", "male")
         gap = lambda: off(where(c, a), where(c, b))
         apart, near = gap(), []
-        c.look(0, 5)
+        c.look(0, 0)
 
         def meet(c):
             near.append(c.op(f"kingdom neighbours {kind}"))
@@ -406,25 +439,32 @@ def karma(c):
     time.sleep(2)
     c.look(0, 0)
     front(c)
-    c.hud(False)
-    c.film("the player's plain face, close up: no marks", 3)
-    c.check("no crows before any blood", not c.near("jaymoskingdoms:crow", 64))
-    c.op("kingdom karma light 100")
-    time.sleep(3)
-    c.film("light: the same face, its skin warmed with gold", 3)
-    c.op("kingdom karma light 0")
-    c.op("kingdom karma blood 100")
-    time.sleep(3)
-    c.film("blood: the face gone grey, dark rings under the eyes", 3)
-    c.op("kingdom karma malice 100")
-    time.sleep(3)
-    c.film("blood and malice: sallow too, a low scowling brow and a crooked mouth", 3)
+    # (the marks are small: the camera right up to the face)
+    c.op("attribute @s minecraft:camera_distance base set 1.6")
+    try:
+        c.hud(False)
+        c.film("the player's plain face, close up: no marks", 3)
+        c.check("no crows before any blood", not c.near("jaymoskingdoms:crow", 64))
+        c.op("kingdom karma light 100")
+        time.sleep(3)
+        c.film("light: the same face, its skin warmed with gold", 3)
+        c.op("kingdom karma light 0")
+        c.op("kingdom karma blood 100")
+        time.sleep(3)
+        c.film("blood: the face gone grey, dark rings under the eyes", 3)
+        c.op("kingdom karma malice 100")
+        time.sleep(3)
+        c.film("blood and malice: sallow too, a low scowling brow and a crooked mouth", 3)
+    finally:
+        c.op("attribute @s minecraft:camera_distance base set 4")
     c.view("first")
-    # (the hand is part of the on-screen display: hidden with it)
+    # (the hand is part of the on-screen display: hidden with it. An empty hand hangs out of sight until the fists are up)
     c.hud(True)
     c.look(90, 20)
+    c.check("the fists are up, to be seen", combat(c, True))
     time.sleep(1)
-    c.film("the player's own bare hand in first person wears the marks as well", 3)
+    c.film("the player's own bare hands in first person, raised: they wear the marks as well, grey and sallow", 3)
+    combat(c, False)
     c.hud(False)
     crows = c.until(lambda: c.near("jaymoskingdoms:crow", 30), 40)
     c.look(90, -50)
@@ -576,7 +616,7 @@ def scrap(c):
     person(c, "crew_brave", 0, 2, "brave", "male")
     c.op("item replace entity @s weapon.mainhand with minecraft:air")
     mortal(c)
-    full, seen, busy, gap, modes, answer = health(c), [], [], [], [], []
+    full, seen, busy, gap, modes, answer, dark = health(c), [], [], [], [], [], set()
 
     def fight(c):
         seen.append(strike(c, "crew_brave"))
@@ -590,8 +630,14 @@ def scrap(c):
                 if told(c, "crew_brave", "fight.you"):
                     busy.append(True)
             seen.append(health(c))
-            time.sleep(.6)
+            # (folk fight with what is in their blood, and some of it blinds: seen and noted, then lifted, or the film is black)
+            for e in ("blindness", "darkness"):
+                if "Removed" in c.op(f"effect clear @s minecraft:{e}"):
+                    dark.add(e)
+            time.sleep(.4)
     c.film("the player punches a brave townsman: he squares up, comes on and punches back, and a click on him gets an angry line, not a menu", 16, fight)
+    if dark:
+        c.note(f"he fought with {' and '.join(sorted(dark))} from his blood; it was lifted for the film")
     c.check("the player's blow landed", seen[0])
     c.check("he hits back", min(seen[1:]) < full, seen[1:])
     c.check("a brave one stands his ground: he does not run off first", gap and max(gap) < 6, gap)
