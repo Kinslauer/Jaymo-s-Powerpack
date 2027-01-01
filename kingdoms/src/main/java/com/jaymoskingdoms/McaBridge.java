@@ -268,6 +268,18 @@ public final class McaBridge {
 		return patch;
 	}
 
+	/** {@code mob}, one of MCA's villagers, takes on a player's look as {@link #faceOf} kept it. */
+	static void wearPlayer(PathfinderMob mob, CompoundTag face) {
+		if (!(mob instanceof VillagerEntityMCA v)) {
+			return;
+		}
+		net.minecraft.world.level.storage.TagValueOutput out = net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING, v.registryAccess());
+		v.saveWithoutId(out);
+		CompoundTag look = net.conczin.mca.network.c2s.VillagerEditorSyncRequest.mergeAllowedEditorPatch(out.buildResult(), face);
+		v.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, v.registryAccess(), look));
+		v.setClothingLocked(true);
+	}
+
 	/**
 	 * {@code player}, still making their character, takes a face kept from an old life ({@link #faceOf}): MCA's look and
 	 * name become it, as MCA's own editor would set them (only what the editor may change), shown to everyone and to the
