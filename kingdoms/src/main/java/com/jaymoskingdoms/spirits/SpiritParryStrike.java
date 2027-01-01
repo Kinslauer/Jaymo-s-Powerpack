@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
@@ -15,14 +16,15 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
  * The parry strike (Andy's pick, 2026-12-17, after his clips: parry, the foe staggers, then the spirit's finishing blow). A
- * keeper whose spirit is out and may strike ({@link SpiritStance#mayStrike}) parries a blow (Powers' guard,
- * {@link PowersCompat#onParry}): the one parried staggers for {@link #STAGGER} ticks, and if the keeper strikes it back
- * within {@link #WINDOW} ticks, their spirit steps out of them whole and strikes it too, for {@link #damage} and no mana.
+ * keeper whose spirit is out and may strike ({@link SpiritStance#mayStrike}) parries a blow, with a power's own guard
+ * ({@link PowersCompat#onParry}) or by Grimsby's parry as the spirit guard comes up ({@link SpiritStance#defend}): the one
+ * parried staggers for {@link #STAGGER} ticks, and if the keeper strikes it back within {@link #WINDOW} ticks, their spirit steps out of them whole and strikes it too, for {@link #damage} and no mana.
  * The blow is shown as the spirit's weapon pose ({@link #pose}), so viewers see it step out (client
  * {@code SpiritStepOut}); it lands {@link #LANDS} ticks later, with the blow's wind-up.
  */
@@ -34,8 +36,8 @@ public final class SpiritParryStrike {
 	/** Its damage: a base, and more by spirit level, up to a cap. */
 	static final float BASE = 6.0F, PER_LEVEL = 0.25F, CAP = 12.0F;
 
-	/** Who each keeper parried and until when the strike is open (game time). */
-	private record Open(int foe, long until) {
+	/** Who each keeper parried, when, and until when the strike is open (game time). */
+	private record Open(int foe, long at, long until) {
 	}
 
 	/** A spirit's blow on its way: the foe, and when it lands. */
@@ -56,6 +58,13 @@ public final class SpiritParryStrike {
 			}
 			return InteractionResult.PASS;
 		});
+		// (a stroke of Powers' combat mode never goes through the callback above, only the hurt it does; the spirit's own
+		// blows are magic, so none of them calls for another)
+		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
+			if (!OPEN.isEmpty() && source.is(DamageTypes.PLAYER_ATTACK) && source.getDirectEntity() instanceof ServerPlayer keeper) {
+				struck(keeper, entity);
+			}
+		});
 		ServerTickEvents.END_SERVER_TICK.register(SpiritParryStrike::tick);
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			OPEN.remove(handler.player.getUUID());
@@ -73,12 +82,14 @@ public final class SpiritParryStrike {
 		return state != null && state.out() && !Grue.born(state) && SpiritStance.mayStrike(keeper, state);
 	}
 
-	private static void parried(ServerPlayer keeper, LivingEntity foe) {
+	/** {@code keeper} parried {@code foe}'s blow: it staggers, and the strike is open. */
+	static void parried(ServerPlayer keeper, LivingEntity foe) {
 		if (foe == null || !foe.isAlive() || !ready(keeper) || !(keeper.level() instanceof ServerLevel level)) {
 			return;
 		}
 		Staggered.stagger(keeper, foe, STAGGER);
-		OPEN.put(keeper.getUUID(), new Open(foe.getId(), level.getGameTime() + WINDOW));
+		long now = level.getGameTime();
+		OPEN.put(keeper.getUUID(), new Open(foe.getId(), now, now + WINDOW));
 		level.playSound(null, foe.getX(), foe.getY() + foe.getBbHeight() * 0.5, foe.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8F,
 			0.7F);
 	}
@@ -89,6 +100,9 @@ public final class SpiritParryStrike {
 			return;
 		}
 		long now = keeper.level().getGameTime();
+		if (now == open.at()) {
+			return; // (the hurt a power's parry does by itself, not a blow in answer)
+		}
 		OPEN.remove(keeper.getUUID());
 		if (now > open.until() || !ready(keeper)) {
 			return;

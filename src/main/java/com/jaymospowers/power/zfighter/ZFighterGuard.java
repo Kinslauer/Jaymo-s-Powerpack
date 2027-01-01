@@ -236,6 +236,7 @@ public final class ZFighterGuard {
 		com.jaymospowers.core.trials.PowerTrials.count(player, "zfighter.parry", 1);
 		if (!core) {
 			live.counterUntil = now + COUNTER_TICKS;
+			com.jaymospowers.fight.Guard.cue(player, attacker, false);
 		}
 		// the next blow is a riposte, and a technique started now keeps half its wind-up (the special cancel)
 		live.ki = Math.min(ZFighterPower.maxKi(player), live.ki + PARRY_KI);

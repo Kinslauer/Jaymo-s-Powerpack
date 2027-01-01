@@ -152,6 +152,8 @@ public final class Bouts {
 		/** This round's fighter's own gear while they wear the discipline's: whose, and what (null: untouched). */
 		@Nullable UUID lent;
 		@Nullable ItemStack keptMain, keptOff, keptChest;
+		/** How likely each of those drops, kept while what's lent in its place never does. */
+		final Map<net.minecraft.world.entity.EquipmentSlot, Float> keptDrops = new java.util.EnumMap<>(net.minecraft.world.entity.EquipmentSlot.class);
 
 		Run(UUID player, int realm, List<UUID> foes, long nextRound, net.minecraft.core.BlockPos centre, boolean tavern, List<Component> names) {
 			this.centre = centre;
@@ -618,13 +620,20 @@ public final class Bouts {
 		if (!main.isEmpty()) {
 			run.keptMain = foe.getMainHandItem().copy();
 			run.keptOff = foe.getOffhandItem().copy();
-			foe.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, main);
-			foe.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, off);
+			lendSlot(foe, run, net.minecraft.world.entity.EquipmentSlot.MAINHAND, main);
+			lendSlot(foe, run, net.minecraft.world.entity.EquipmentSlot.OFFHAND, off);
 		}
 		if (chest) {
 			run.keptChest = ItemStack.EMPTY;
-			foe.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+			lendSlot(foe, run, net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
 		}
+	}
+
+	/** {@code stack} lent in {@code slot}: it never drops, so nothing (Powers' Yank, a death) turns it into one to keep. */
+	private static void lendSlot(PathfinderMob foe, Run run, net.minecraft.world.entity.EquipmentSlot slot, ItemStack stack) {
+		run.keptDrops.put(slot, foe.getDropChances().byEquipment(slot));
+		foe.setItemSlot(slot, stack);
+		foe.setDropChance(slot, 0.0F);
 	}
 
 	/** The round's fighter gets their own gear back (the lent is taken away, never dropped). */
@@ -642,6 +651,7 @@ public final class Bouts {
 					if (run.keptChest != null) {
 						foe.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, run.keptChest);
 					}
+					run.keptDrops.forEach(foe::setDropChance);
 					break;
 				}
 			}
@@ -650,6 +660,7 @@ public final class Bouts {
 		run.keptMain = null;
 		run.keptOff = null;
 		run.keptChest = null;
+		run.keptDrops.clear();
 	}
 
 	/** The champion's weapon: one of {@link #PRIZES}, steel at a festival, iron else (or the best it comes in below). */
