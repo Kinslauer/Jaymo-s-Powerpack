@@ -24,6 +24,12 @@ final class Stages {
 		}
 		switch (kind) {
 			case "flat" -> { }
+			// nothing underfoot from two steps ahead (+z): a long arm swung down there meets no ground
+			case "brink" -> {
+				for (BlockPos p : BlockPos.betweenClosed(at.offset(-5, -4, 2), at.offset(5, -1, 9))) {
+					level.setBlock(p, p.getY() - at.getY() > -4 ? Blocks.AIR.defaultBlockState() : checker(p), 2);
+				}
+			}
 			// slabs to the body's left (+x), from just beside it on
 			case "slab" -> {
 				for (BlockPos p : BlockPos.betweenClosed(at.offset(1, 0, -3), at.offset(5, 0, 3))) {

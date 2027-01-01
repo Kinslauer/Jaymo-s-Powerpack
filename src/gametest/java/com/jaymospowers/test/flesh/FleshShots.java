@@ -96,6 +96,7 @@ public class FleshShots implements FabricClientGameTest {
 				this.story();
 			}
 			this.floor = this.server.computeOnServer(s -> player(s).getBlockY());
+			this.server.runOnServer(s -> FleshBodies.remember(player(s)));
 			context.runOnClient(client -> {
 				if (!client.gui.hud.isHidden()) {
 					client.gui.hud.toggle();
@@ -167,10 +168,19 @@ public class FleshShots implements FabricClientGameTest {
 		final List<KeyMapping> held = new ArrayList<>();
 		final ServerPlayer[] me = new ServerPlayer[1];
 		// the set
-		this.server.runCommand("clear @a");
+		for (String command : List.of("clear @a", "weather clear", "time set noon")) {
+			this.server.runCommand(command);
+		}
+		final FleshCheck check = new FleshCheck();
 		this.strokes = this.strokeWait = 0;
-		this.server.runOnServer(s -> FleshBodies.undress(player(s)));
+		this.server.runOnServer(s -> {
+			FleshBodies.undress(player(s));
+			FleshBodies.heal(player(s));
+		});
 		this.context.runOnClient(client -> {
+			KeyMapping.releaseAll();
+			client.level.setRainLevel(0.0F);
+			client.level.setThunderLevel(0.0F);
 			client.options.mainHand().set("left".equals(text(one, "hand", "right")) ? net.minecraft.world.entity.HumanoidArm.LEFT : net.minecraft.world.entity.HumanoidArm.RIGHT);
 			client.options.broadcastOptions();
 			if (Mods.POWERS && Boolean.TRUE.equals(Mods.call("com.jaymospowers.client.CrawlTaps", "prone"))) {
@@ -284,6 +294,13 @@ public class FleshShots implements FabricClientGameTest {
 				}
 			});
 		}
+		this.server.runOnServer(s -> check.start(one, me[0], me[0].level().getEntity(watched) instanceof LivingEntity living ? living : null, shover != null));
+		this.context.runOnClient(client -> {
+			if (client.level.getRainLevel(1.0F) > 0.0F) {
+				check.wrong.add("it rains where it's seen");
+			}
+		});
+		check.expect(one);
 		// (pictures a tick: more than one shows what happens between two ticks)
 		final int subs = Math.max(1, (int) number(one, "fps", 20) / 20);
 		final int ticks = (int) number(one, "ticks", 80);
@@ -305,6 +322,7 @@ public class FleshShots implements FabricClientGameTest {
 		});
 		final String hand = this.server.computeOnServer(s -> ((LivingEntity) me[0].level().getEntity(watched)).getMainHandItem().isEmpty() ? "" : String.valueOf(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(
 			((LivingEntity) me[0].level().getEntity(watched)).getMainHandItem().getItem())));
+		final int[] now = {watched};
 		try (Writer dump = gz(id + ".jsonl.gz"); Writer second = other >= 0 && other != watched ? gz(id + ".shover.jsonl.gz") : null; Writer cameras = gz(id + ".views.jsonl.gz");
 			Writer fine = subs > 1 ? gz(id + ".fine.jsonl.gz") : null; Writer proofs = gz(id + ".stills.jsonl.gz")) {
 			final String commit = System.getenv().getOrDefault("FLESH_COMMIT", "");
@@ -319,6 +337,12 @@ public class FleshShots implements FabricClientGameTest {
 				for (JsonElement each : moves) {
 					final JsonObject move = each.getAsJsonObject();
 					if ((int) number(move, "at", 0) == tick) {
+						int until = ticks - 1;
+						for (JsonElement next : moves) {
+							final int at2 = (int) number(next.getAsJsonObject(), "at", 0);
+							until = at2 > tick && !"look".equals(text(next.getAsJsonObject(), "act", "")) ? Math.min(until, at2) : until;
+						}
+						check.told(move, tick, until);
 						this.act(move, me[0], watched, held);
 					}
 					if (move.has("for") && (int) (number(move, "at", 0) + number(move, "for", 0)) == tick) {
@@ -328,9 +352,24 @@ public class FleshShots implements FabricClientGameTest {
 				this.nextStroke(me[0]);
 				this.context.waitTicks(1);
 				final int f = tick;
-				final String state = this.server.computeOnServer(s -> me[0].level().getEntity(watched) instanceof LivingEntity living ? Mods.state(living) : "dead");
+				// (the dead lie on as a corpse in their place)
+				this.server.runOnServer(s -> {
+					final net.minecraft.server.level.ServerLevel level = me[0].level();
+					if (level.getEntity(now[0]) == null) {
+						for (Entity left : level.getEntitiesOfClass(Entity.class, new net.minecraft.world.phys.AABB(at).inflate(8.0), e -> e.getClass().getName().endsWith(".CorpseEntity"))) {
+							now[0] = left.getId();
+						}
+					}
+				});
+				Recorder.WATCHED.add(now[0]);
+				final String state = this.server.computeOnServer(s -> me[0].level().getEntity(now[0]) instanceof LivingEntity living ? Mods.state(living) : "dead");
 				final String otherState = second == null ? "" : this.server.computeOnServer(s -> Mods.state(me[0]));
-				final boolean[] grounds = this.server.computeOnServer(s -> new boolean[] {me[0].level().getEntity(watched) instanceof Entity e && e.onGround(), me[0].onGround()});
+				final boolean[] grounds = this.server.computeOnServer(s -> new boolean[] {me[0].level().getEntity(now[0]) instanceof Entity e && e.onGround(), me[0].onGround()});
+				final FleshCheck.Seen there = this.server.computeOnServer(s -> {
+					final LivingEntity it = me[0].level().getEntity(now[0]) instanceof LivingEntity living ? living : null;
+					return new FleshCheck.Seen(state, it == null ? Vec3.ZERO : it.position(), it != null && FleshCheck.guards(it), Mods.state(me[0]), me[0].position(), FleshCheck.guards(me[0]),
+						me[0].isShiftKeyDown(), me[0].isUsingItem(), me[0].getBbHeight(), "", 0);
+				});
 				final StringBuilder line = new StringBuilder(), otherLine = new StringBuilder(), between = new StringBuilder(), looks = new StringBuilder(), proof = new StringBuilder();
 				this.context.runOnClient(client -> {
 					tidy(client);
@@ -342,7 +381,11 @@ public class FleshShots implements FabricClientGameTest {
 							System.out.println("[flesh] " + id + " tick " + f + ": " + clip);
 							this.clip = clip;
 						}
+					} else {
+						this.clip = "";
 					}
+					check.saw(f, new FleshCheck.Seen(there.state(), there.at(), there.guards(), there.myState(), there.myPlace(), there.myGuard(), there.crouching(), there.using(), there.height(),
+						this.clip, client.level.getEntity(now[0]) instanceof LivingEntity living ? living.hurtTime : 0));
 					for (int sub = 1; sub < subs; sub++) {
 						final float part = sub / (float) subs;
 						FleshClock.part(part);
@@ -354,7 +397,7 @@ public class FleshShots implements FabricClientGameTest {
 							Film.draw(client, part, v == 0 ? 1.0F / subs : 0.0F);
 							if (v == 0) {
 								Recorder.end();
-								frame(between, f * subs + sub - 1, state, grounds[0], client.level.getEntity(watched), watched, part);
+								frame(between, f * subs + sub - 1, state, grounds[0], client.level.getEntity(now[0]), now[0], part);
 							}
 							films.get(v).take(client, null);
 						}
@@ -376,9 +419,9 @@ public class FleshShots implements FabricClientGameTest {
 						if (v == 0) {
 							Recorder.end();
 							if (subs > 1) {
-								frame(between, f * subs + subs - 1, state, grounds[0], client.level.getEntity(watched), watched, 1.0F);
+								frame(between, f * subs + subs - 1, state, grounds[0], client.level.getEntity(now[0]), now[0], 1.0F);
 							}
-							frame(line, f, state, grounds[0], client.level.getEntity(watched), watched);
+							frame(line, f, state, grounds[0], client.level.getEntity(now[0]), now[0]);
 							if (otherState.length() > 0) {
 								frame(otherLine, f, otherState, grounds[1], client.level.getEntity(other), other);
 							}
@@ -401,7 +444,7 @@ public class FleshShots implements FabricClientGameTest {
 							Film.draw(client);
 							Recorder.end();
 							proof.append("{\"view\":\"").append(views[v]).append("\",\"body\":");
-							frame(proof, f, state, grounds[0], client.level.getEntity(watched), watched);
+							frame(proof, f, state, grounds[0], client.level.getEntity(now[0]), now[0]);
 							if (otherState.length() > 0) {
 								proof.append(",\"shover\":");
 								frame(proof, f, otherState, grounds[1], client.level.getEntity(other), other);
@@ -441,7 +484,37 @@ public class FleshShots implements FabricClientGameTest {
 		if (!films.stream().allMatch(Film::done)) {
 			throw new IllegalStateException("Pictures lost");
 		}
+		check.over();
+		if (!check.wrong.isEmpty()) {
+			this.leaveOut(id, String.join("; ", check.wrong));
+			throw new IllegalStateException("not what it says it is: " + check.wrong);
+		}
 		this.context.runOnClient(client -> System.out.println("[flesh] " + id + " drawn but not in the dump: " + Recorder.SKIPPED));
+	}
+
+	/** A film that isn't what it says it is: put by under "invalid", why in its dumps' first lines, by names no measurer reads. */
+	private void leaveOut(final String id, final String why) throws IOException {
+		final Path by = Files.createDirectories(this.out.resolve("invalid"));
+		final List<Path> files;
+		try (var all = Files.list(this.out)) {
+			files = all.filter(each -> each.getFileName().toString().startsWith(id + ".")).toList();
+		}
+		for (Path each : files) {
+			final String name = each.getFileName().toString();
+			if (!name.endsWith(".jsonl.gz")) {
+				Files.move(each, by.resolve(name), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+				continue;
+			}
+			final String text;
+			try (var in = new java.util.zip.GZIPInputStream(Files.newInputStream(each))) {
+				text = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+			}
+			final String marked = text.startsWith("{\"v\":1,") ? text.replaceFirst("\\{", java.util.regex.Matcher.quoteReplacement("{\"invalid\":" + new com.google.gson.JsonPrimitive(why) + ",")) : text;
+			try (var to = new GZIPOutputStream(Files.newOutputStream(by.resolve(name.replace(".jsonl.gz", ".jsonl.invalid.gz"))))) {
+				to.write(marked.getBytes(StandardCharsets.UTF_8));
+			}
+			Files.delete(each);
+		}
 	}
 
 	private void still(final Minecraft client, final String name) {

@@ -146,6 +146,12 @@ final class Mods {
 		((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) body).setAttached((net.fabricmc.fabric.api.attachment.v1.AttachmentType<Object>) field(type, name), value);
 	}
 
+	/** Whether {@code body} has the attachment "Type.FIELD". */
+	static boolean attached(final Object body, final String path) {
+		return ((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) body).getAttached(
+			(net.fabricmc.fabric.api.attachment.v1.AttachmentType<?>) field(path.substring(0, path.lastIndexOf('.')), path.substring(path.lastIndexOf('.') + 1))) != null;
+	}
+
 	static Object field(final String type, final String name) {
 		try {
 			final Field field = Class.forName(type).getDeclaredField(name);
@@ -186,6 +192,10 @@ final class Mods {
 		}
 		final String wounds = POWERS ? "com.jaymospowers.core.wounds." : "com.jaymoskitchen.pw.core.wounds.";
 		if (is(wounds + "Downed", "isDowned", body) || is(wounds + "Tripped", "tripped", body)) {
+			return "down";
+		}
+		if (body.getPose() == net.minecraft.world.entity.Pose.SWIMMING && !body.isInWater()) {
+			// (flat on its belly: crawling, or with no leg left to stand on)
 			return "down";
 		}
 		if (!body.onGround() && !body.isPassenger() && !body.isInWater()) {

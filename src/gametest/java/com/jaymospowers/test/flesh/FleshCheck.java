@@ -1,0 +1,222 @@
+package com.jaymospowers.test.flesh;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Predicate;
+import java.util.regex.Pattern;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Test-only: whether a filmed case is what it says it is. Its people must stand whole, upright and with the right things in hand
+ * before the first picture, and each thing they're told to do must be seen to happen soon after. A case of its own may ask for more:
+ * "expect": [{"from": tick, "to": tick, "clip": a pattern of the fighter's clip, "guard": "body" or "me", "state": a pattern of the
+ * body's state, "has": "Type.FIELD" (an attachment the player has)}]. Anything that doesn't come makes the whole film invalid.
+ */
+final class FleshCheck {
+	/** What one tick showed: the body, and the player (the same one when the case films the player). */
+	record Seen(String state, Vec3 at, boolean guards, String myState, Vec3 myPlace, boolean myGuard, boolean crouching, boolean using, float height, String clip, int hurt) {
+	}
+
+	private static final class Due {
+		final int from, to;
+		final String what;
+		final Predicate<Seen> comes;
+
+		Due(final int from, final int to, final String what, final Predicate<Seen> comes) {
+			this.from = from;
+			this.to = to;
+			this.what = what;
+			this.comes = comes;
+		}
+	}
+
+	private static final String GUARD = "com.jaymospowers.fight.Guard";
+	final List<String> wrong = new ArrayList<>();
+	private final List<Due> due = new ArrayList<>();
+	private final Set<String> strokes = new HashSet<>();
+	private int struck;
+	private Seen last;
+
+	// ---- before the first picture (server thread)
+
+	void start(final JsonObject one, final ServerPlayer me, final LivingEntity body, final boolean fights) {
+		if (body == null) {
+			this.wrong.add("there's no body");
+			return;
+		}
+		this.upright("the body", body);
+		if (body != me && fights) {
+			this.upright("whoever shoves", me);
+		}
+		if (one.has("items")) {
+			for (Map.Entry<String, JsonElement> each : one.getAsJsonObject("items").entrySet()) {
+				final EquipmentSlot slot = switch (each.getKey()) {
+					case "weapon.mainhand" -> EquipmentSlot.MAINHAND;
+					case "weapon.offhand" -> EquipmentSlot.OFFHAND;
+					case "armor.head" -> EquipmentSlot.HEAD;
+					case "armor.chest" -> EquipmentSlot.CHEST;
+					case "armor.legs" -> EquipmentSlot.LEGS;
+					case "armor.feet" -> EquipmentSlot.FEET;
+					default -> null;
+				};
+				if (slot != null) {
+					this.has("the body's " + each.getKey(), body, slot, each.getValue().getAsString());
+				}
+			}
+		}
+		if (fights && one.has("shover")) {
+			final JsonObject shover = one.getAsJsonObject("shover");
+			if (shover.has("held")) {
+				this.has("the shover's hand", me, EquipmentSlot.MAINHAND, shover.get("held").getAsString());
+			}
+			if (shover.has("off")) {
+				this.has("the shover's off hand", me, EquipmentSlot.OFFHAND, shover.get("off").getAsString());
+			}
+		}
+		if (one.has("hurt") == (wounds(body) == null) && Mods.POWERS) {
+			this.wrong.add(one.has("hurt") ? "the body isn't hurt" : "the body has wounds from before");
+		}
+		if (body != me && fights && wounds(me) != null) {
+			this.wrong.add("whoever shoves has wounds from before");
+		}
+		final ServerLevel level = me.level();
+		if (level.isRaining() || level.isThundering()) {
+			this.wrong.add("it rains");
+		}
+	}
+
+	private static Object wounds(final LivingEntity of) {
+		return Mods.POWERS ? ((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) of).getAttached(
+			(net.fabricmc.fabric.api.attachment.v1.AttachmentType<?>) Mods.field("com.jaymospowers.core.wounds.Wounds", "PARTS")) : null;
+	}
+
+	private void upright(final String who, final LivingEntity it) {
+		final String state = Mods.state(it);
+		if (!state.equals("standing")) {
+			this.wrong.add(who + " is " + state + " at the start");
+		}
+		if (it.getPose() != Pose.STANDING || it.isPassenger()) {
+			this.wrong.add(who + " starts " + (it.isPassenger() ? "riding" : it.getPose().name().toLowerCase(java.util.Locale.ROOT)));
+		}
+		if (it instanceof ServerPlayer && it.getBbHeight() < 1.7F) {
+			this.wrong.add(who + " is only " + it.getBbHeight() + " high at the start");
+		}
+	}
+
+	private void has(final String what, final LivingEntity it, final EquipmentSlot slot, final String wanted) {
+		final String real = String.valueOf(BuiltInRegistries.ITEM.getKey(it.getItemBySlot(slot).getItem())), id = wanted.replaceAll("[\\[{ ].*$", "");
+		if (!real.equals(id.contains(":") ? id : "minecraft:" + id)) {
+			this.wrong.add(what + " holds " + real + ", not " + id);
+		}
+	}
+
+	// ---- what the case asks for
+
+	void expect(final JsonObject one) {
+		if (!one.has("expect")) {
+			return;
+		}
+		final JsonArray all = one.getAsJsonArray("expect");
+		for (JsonElement each : all) {
+			final JsonObject e = each.getAsJsonObject();
+			final Pattern clip = e.has("clip") ? Pattern.compile(e.get("clip").getAsString()) : null, state = e.has("state") ? Pattern.compile(e.get("state").getAsString()) : null;
+			final String guard = e.has("guard") ? e.get("guard").getAsString() : "", has = e.has("has") ? e.get("has").getAsString() : "";
+			this.due.add(new Due(e.get("from").getAsInt(), e.get("to").getAsInt(), e.toString(), s -> (clip == null || clip.matcher(s.clip).find())
+				&& (state == null || state.matcher(s.state).find()) && (guard.isEmpty() || (guard.equals("me") ? s.myGuard : s.guards))
+				&& (has.isEmpty() || Mods.attached(net.minecraft.client.Minecraft.getInstance().player, has))));
+		}
+	}
+
+	/** A thing done at this tick: what must be seen of it, and by when. {@code until}: when the next thing is done. */
+	void told(final JsonObject move, final int tick, final int until) {
+		final String act = move.get("act").getAsString(), key = move.has("key") ? move.get("key").getAsString() : "";
+		final Seen was = this.last;
+		if (was == null) {
+			return;
+		}
+		switch (act) {
+			case "bash", "kick", "posture" -> this.due(tick, 10, act + " moves nobody", s -> !s.state.equals(was.state) || s.at.distanceTo(was.at) > 0.02);
+			case "limp" -> this.due(tick, 5, "it never goes limp", s -> s.state.matches("limp|rising|dead"));
+			case "crawl" -> {
+				final boolean down = !move.has("down") || move.get("down").getAsInt() > 0;
+				this.due(tick, 12, down ? "nobody lies down to crawl" : "nobody gets up from crawling", s -> down == s.height < 0.9F);
+			}
+			case "finisher" -> this.due(tick, 50, "the finisher finishes nobody", s -> s.state.matches("dead|limp"));
+			case "struck" -> this.due(tick, 4, "the blow never shows", s -> s.hurt > 0);
+			case "walk" -> this.due(tick, 30, "it doesn't walk", s -> s.at.distanceTo(was.at) > 0.3);
+			case "mob_guard" -> {
+				if (!move.has("up") || move.get("up").getAsInt() > 0) {
+					this.due(tick, 8, "the mob's guard never goes up", s -> s.guards);
+				}
+			}
+			case "strokes" -> {
+				this.strokes.clear();
+				this.struck = 0;
+				final int count = move.get("count").getAsInt();
+				this.due(tick, until - tick, "not " + count + " strokes of its string", s -> this.struck >= count && (count < 2 || this.strokes.contains("ATTACK_02")));
+			}
+			case "key" -> {
+				switch (key) {
+					case "guard" -> {
+						if (Mods.POWERS) {
+							this.due(tick, 10, "the guard never goes up", s -> s.myGuard);
+						}
+					}
+					case "jump" -> this.due(tick, 8, "no jump", s -> s.myState.equals("airborne"));
+					case "forward", "back", "left", "right" -> this.due(tick, 15, "no step " + key, s -> s.myPlace.distanceTo(was.myPlace) > 0.2);
+					case "sneak" -> this.due(tick, 5, "no crouch", s -> s.crouching);
+					case "attack" -> {
+						if (Mods.POWERS) {
+							this.due(tick, 8, "the blow never starts", s -> s.clip.matches(".*(ATTACK|PLUNGE|AERIAL).*"));
+						}
+					}
+					default -> { }
+				}
+			}
+			default -> { }
+		}
+	}
+
+	private void due(final int from, final int within, final String what, final Predicate<Seen> comes) {
+		this.due.add(new Due(from, from + within, what, comes));
+	}
+
+	/** What this tick showed (drawing thread). */
+	void saw(final int tick, final Seen now) {
+		final String motion = now.clip.replaceAll("^\\S+ (\\S+).*$", "$1"), before = this.last == null ? "" : this.last.clip.replaceAll("^\\S+ (\\S+).*$", "$1");
+		if (motion.startsWith("ATTACK") && !motion.equals(before)) {
+			this.strokes.add(motion);
+			this.struck++;
+		}
+		this.last = now;
+		this.due.removeIf(each -> tick >= each.from && tick <= each.to && each.comes.test(now));
+		this.due.removeIf(each -> {
+			if (tick > each.to) {
+				this.wrong.add("from tick " + each.from + " to " + each.to + ": " + each.what);
+				return true;
+			}
+			return false;
+		});
+	}
+
+	void over() {
+		this.due.forEach(each -> this.wrong.add("from tick " + each.from + " to the end: " + each.what));
+		this.due.clear();
+	}
+
+	static boolean guards(final LivingEntity it) {
+		return it.isBlocking() || Mods.POWERS && Boolean.TRUE.equals(Mods.call(GUARD, "guards", it));
+	}
+}

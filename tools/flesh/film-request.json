@@ -3,20 +3,14 @@
  "old": "46549db825bea0d2d127a9520c7d1f860db083d6",
  "new": "b6e5497a6e1383b6b4adcb8198ff4ee6618128b9",
  "cases": [
-  "f_*"
+  "e_spear_*",
+  "e_staff_*",
+  "e_hammer_*",
+  "e_flinch_*",
+  "d_mob_shield",
+  "r_*",
+  "e_grab_head",
+  "e_ledge_head"
  ],
- "cases_per_job": 6,
- "census": {
-  "ref": "b6e5497a6e1383b6b4adcb8198ff4ee6618128b9",
-  "geo": true,
-  "also": [
-   "player.xenoform.wyrm__none__none__state.sprinting",
-   "player.xenoform.wyrm__none__none__state.standing"
-  ],
-  "jobs": 3,
-  "sides": [
-   "old",
-   "new"
-  ]
- }
+ "cases_per_job": 6
 }

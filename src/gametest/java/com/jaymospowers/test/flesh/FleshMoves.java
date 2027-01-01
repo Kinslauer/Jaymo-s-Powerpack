@@ -49,6 +49,8 @@ public final class FleshMoves {
 	static final class Play {
 		int ticks = 40;
 		Step server = t -> { }, client = t -> { };
+		/** (server) each tick once the body is a corpse, with that corpse. */
+		java.util.function.BiConsumer<Integer, Entity> corpse = (t, it) -> { };
 		String[] keys = {};
 		boolean fight;
 		/** Something that isn't exactly the move asked for, in the results. */
@@ -133,7 +135,17 @@ public final class FleshMoves {
 					Force.seconds = t / 20.0F;
 				};
 			}
-			case "fight" -> fight(play, rest, isPlayer);
+			case "fight" -> {
+				JsonObject row = FleshTable.row("act", key.substring(0, key.lastIndexOf('.')));
+				if (row == null && rest.startsWith("evade.")) {
+					row = FleshTable.row("class", POWERS + "client.fight.EvadePose");
+				}
+				if (row != null) {
+					FleshTable.play(play, row, rest, isPlayer, body, me);
+				} else {
+					fight(play, rest, isPlayer);
+				}
+			}
 			case "emote" -> {
 				final String[] names = (String[]) Mods.field(POWERS + "core.Emotes", "NAMES");
 				final int i = index(names, rest);
@@ -148,14 +160,14 @@ public final class FleshMoves {
 			case "fall" -> fall(play, rest, isPlayer, body);
 			case "getup" -> getUp(play, rest, body);
 			case "act" -> act(play, move, rest, isPlayer, body, me);
-			case "school" -> throw new Cannot("a school's stroke, picked by its swordsman's own string");
+			case "school" -> school(play, rest);
 			case "pose" -> {
 				final String in = move.get("from").getAsString().replaceAll("^.*/java/", "").replaceAll("\\.java$", "").replace('/', '.');
 				final JsonObject row = FleshTable.row("class", in);
 				if (row == null) {
 					throw new Cannot("a pose class of its own, and nobody has looked at how it begins: " + in);
 				}
-				FleshTable.play(play, row, rest, body, me);
+				FleshTable.play(play, row, rest, isPlayer, body, me);
 			}
 			default -> throw new Cannot("no driver for " + family);
 		}
@@ -376,6 +388,24 @@ public final class FleshMoves {
 		if (played == null) {
 			throw new Cannot("no clip " + name);
 		}
+		fight(play, of, motion, null, played);
+	}
+
+	/** One stroke of a school of the east, as its swordsman's body makes it, by yours. */
+	private static void school(final Play play, final String name) {
+		final Object school = Mods.constant(POWERS + "fight.School", name.substring(0, name.indexOf('.')));
+		for (Object each : (java.util.List<?>) Mods.field(POWERS + "fight.School", "STROKES")) {
+			if (Mods.get(each, "school") == school && String.valueOf(Mods.get(each, "place")).equals(name.substring(name.indexOf('.') + 1))) {
+				final Object move = Mods.get(each, "move");
+				fight(play, null, Mods.on(move, "clip"), move, Mods.get(each, "clip"));
+				return;
+			}
+		}
+		throw new Cannot("no stroke " + name);
+	}
+
+	/** {@code of} null: whatever style what's held is fought with in. */
+	private static void fight(final Play play, final Object of, final Object motion, final Object move, final Object played) {
 		play.fight = true;
 		final int length = Math.round((Float) Mods.on(played, "duration"));
 		play.ticks = Math.clamp(length + 3, 10, LONGEST);
@@ -383,7 +413,7 @@ public final class FleshMoves {
 		play.client = t -> {
 			final LocalPlayer self = Minecraft.getInstance().player;
 			final Object anim = Mods.call(POWERS + "client.fight.SwingAnim", "get", self);
-			if (Mods.get(anim, "style") != of) {
+			if (Mods.get(anim, "style") == null || of != null && Mods.get(anim, "style") != of) {
 				throw new Cannot("what's held is fought with as " + Mods.get(anim, "style"));
 			}
 			if (began[0] < 0) {
@@ -391,7 +421,7 @@ public final class FleshMoves {
 			}
 			Mods.set(anim, "motion", motion);
 			Mods.set(anim, "state", 1);
-			Mods.set(anim, "move", null);
+			Mods.set(anim, "move", move);
 			Mods.set(anim, "guard", null);
 			Mods.set(anim, "waits", false);
 			Mods.set(anim, "blendTicks", 0);
@@ -413,6 +443,24 @@ public final class FleshMoves {
 					throw new Cannot("a player's corpse is its own body");
 				}
 				play.server = once(() -> body.get().kill((ServerLevel) body.get().level()));
+			}
+			case "pinned" -> {
+				if (isPlayer) {
+					throw new Cannot("a player's corpse is its own body");
+				}
+				final boolean[] done = new boolean[1];
+				play.server = once(() -> {
+					for (BlockPos p : BlockPos.betweenClosed(body.get().blockPosition().offset(-2, 0, -2), body.get().blockPosition().offset(2, 4, -2))) {
+						body.get().level().setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+					}
+					body.get().kill((ServerLevel) body.get().level());
+				});
+				play.corpse = (t, it) -> {
+					if (!done[0]) {
+						done[0] = true;
+						Mods.on(it, "pin", 0.0F);
+					}
+				};
 			}
 			case "rise_moves" -> play.server = once(() -> rise(body.get()));
 			default -> throw new Cannot("a fall that needs its place (a wall, a pinning weapon)");
@@ -474,9 +522,9 @@ public final class FleshMoves {
 		final java.util.function.Supplier<ServerPlayer> me) {
 		final int dot = rest.lastIndexOf('.');
 		final String set = rest.substring(0, dot), name = rest.substring(dot + 1);
-		final JsonObject row = FleshTable.row("act", set);
+		final JsonObject row = set.equals("evade") ? FleshTable.row("class", POWERS + "client.fight.EvadePose") : FleshTable.row("act", set);
 		if (row != null) {
-			FleshTable.play(play, row, name, body, me);
+			FleshTable.play(play, row, name, isPlayer, body, me);
 			return;
 		}
 		switch (set) {

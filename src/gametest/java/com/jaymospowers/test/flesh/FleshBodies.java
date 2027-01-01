@@ -50,6 +50,56 @@ final class FleshBodies {
 		}
 	}
 
+	/** All that hung on the player when the world was new: their life's story and the like. */
+	private static Map<net.fabricmc.fabric.api.attachment.v1.AttachmentType<?>, Object> first;
+
+	private static Map<net.fabricmc.fabric.api.attachment.v1.AttachmentType<?>, Object> hung(final ServerPlayer player) {
+		try {
+			final Object all = Class.forName("net.fabricmc.fabric.impl.attachment.AttachmentTargetImpl").getMethod("fabric_getAttachments").invoke(player);
+			final Map<net.fabricmc.fabric.api.attachment.v1.AttachmentType<?>, Object> copy = new java.util.IdentityHashMap<>();
+			if (all != null) {
+				((Map<?, ?>) all).forEach((type, value) -> copy.put((net.fabricmc.fabric.api.attachment.v1.AttachmentType<?>) type, value));
+			}
+			return copy;
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	static void remember(final ServerPlayer player) {
+		first = hung(player);
+	}
+
+	/**
+	 * As they came into the world: a wound of the case before bleeds on into this one, legs too hurt to stand crawl, and a guard,
+	 * a hold or a broken posture may last. What either pack hangs on a player since then comes off, and what they lost is back.
+	 */
+	@SuppressWarnings("unchecked")
+	static void heal(final ServerPlayer player) {
+		player.stopRiding();
+		player.stopUsingItem();
+		if (Mods.POWERS) {
+			Mods.call(POWERS + "core.wounds.Wounds", "healAll", player);
+			Mods.call(POWERS + "core.wounds.Tripped", "clear", player);
+		}
+		if (first != null) {
+			final net.fabricmc.fabric.api.attachment.v1.AttachmentTarget on = (net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) player;
+			hung(player).keySet().stream().filter(type -> !first.containsKey(type) && type.identifier().getNamespace().startsWith("jaymo")).forEach(type -> on.removeAttached(type));
+			first.forEach((type, value) -> {
+				if (!value.equals(on.getAttached(type))) {
+					on.setAttached((net.fabricmc.fabric.api.attachment.v1.AttachmentType<Object>) type, value);
+				}
+			});
+		}
+		player.removeAllEffects();
+		player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, -1, 4, true, false));
+		player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SATURATION, -1, 0, true, false));
+		player.clearFire();
+		player.setTicksFrozen(0);
+		player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+		player.setHealth(player.getMaxHealth());
+	}
+
 	/** What {@link #dress} put on comes off. */
 	static void undress(final ServerPlayer player) {
 		if (player.getAbilities().mayfly) {

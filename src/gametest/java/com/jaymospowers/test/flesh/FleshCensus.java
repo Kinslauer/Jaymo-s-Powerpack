@@ -139,7 +139,7 @@ final class FleshCensus {
 			for (EquipmentSlot slot : EquipmentSlot.values()) {
 				me.setItemSlot(slot, net.minecraft.world.item.ItemStack.EMPTY);
 			}
-			me.setHealth(me.getMaxHealth());
+			FleshBodies.heal(me);
 			me.setDeltaMovement(Vec3.ZERO);
 			FleshShots.place(me, isPlayer ? this.stand : this.stand.add(0, 0, 24), 0.0F);
 		});
@@ -221,6 +221,8 @@ final class FleshCensus {
 				this.rig.server.runOnServer(s -> {
 					if (this.body(s) != null) {
 						play.server.at(f);
+					} else if (this.me(s).level().getEntity(this.watched) instanceof Entity left) {
+						play.corpse.accept(f, left);
 					}
 				});
 				if (f == 0) {

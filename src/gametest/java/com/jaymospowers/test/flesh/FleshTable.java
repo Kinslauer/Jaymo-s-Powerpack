@@ -28,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Test-only: the moves of tools/flesh/moves/*.json, each begun by what in the game begins it. A row is {"class": a pose class's
  * full name} or {"act": an act's set, as the census writes it}, "ticks", "held" (an item it needs in the hand), "why" (it can't be
- * played), "note", and "steps". A step is done "at" one tick, or at each from "from" to "to", and is one of
+ * played; "player_why": not by a player), "names" ({an act's name: what's its own in the row}), "note", and "steps". A step is done "at" one tick, or at each from "from" to "to", and is one of
  * {"attach": "Type.FIELD", "value": V} (one of our attachments, on the body, server side), {"call": "Type.method", "with": [V...],
  * "side": "server" or "client"}, {"put": "Type.MAP", "value": V} (a client map by the body's id), and {"state": "Type.KEY",
  * "value": V} (what the body's drawing state says, in place of what the game read: the pose alone, drawn as the game draws it).
@@ -115,12 +115,15 @@ public final class FleshTable {
 	}
 
 	/** Sets {@code play} up as {@code row} says; {@code name} is what an act's own id ends in. */
-	static void play(final Play play, final JsonObject whole, final String name, final Supplier<LivingEntity> body, final Supplier<ServerPlayer> me) {
+	static void play(final Play play, final JsonObject whole, final String name, final boolean isPlayer, final Supplier<LivingEntity> body, final Supplier<ServerPlayer> me) {
 		// (one name's own steps, where they differ)
 		final JsonObject own = whole.has("names") && whole.getAsJsonObject("names").has(name) ? whole.getAsJsonObject("names").getAsJsonObject(name) : whole;
 		final JsonObject row = own == whole ? whole : whole.deepCopy();
 		if (own != whole) {
 			own.entrySet().forEach(each -> row.add(each.getKey(), each.getValue()));
+		}
+		if (row.has("player_why") && isPlayer) {
+			throw new Cannot(row.get("player_why").getAsString());
 		}
 		if (row.has("why")) {
 			throw new Cannot(row.get("why").getAsString());
