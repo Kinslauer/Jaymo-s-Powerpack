@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-31 22:25). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-31 22:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -27,6 +27,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 
 - [ ] #4613 more block and parry sounds (Powers, 2027-01-01)
 - [ ] #4610 game tests for ash (Kingdoms, Kitchen, 2027-01-01)
+- [ ] #4607 the Big Suit is The Wound - a new five block body, hands and feet that bend, glowing veins (Powers, 2027-01-01)
 - [ ] #4604 the camera can follow the one your lock holds out of combat (Powers, Kingdoms, Kitchen, 2027-01-01)
 - [ ] #4601 follow Kingdoms' moved gear, faith and training (Powers, Kingdoms, Kitchen, 2027-01-01)
 - [ ] #4603 lookouts in the Blossom watch towers, straw hats on the farmers (Kingdoms, 2026-12-31)
@@ -84,8 +85,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4526 A nest to break into, a capsule to do it with, and a hound that finds the taken (Powers, 2026-12-31)
 - [ ] #4525 A hermit at your door, violet fires on the islands, and a stargazer nobody believes (Kingdoms, 2026-12-31)
 - [ ] #4524 The Farwatch's post writes letters (Powers, Kingdoms, 2026-12-31)
-- [ ] #4522 Wake the Living Blade, and ride a drake into a wall (Powers, 2026-12-31)
-- …and 1708 older ones.
+- …and 1709 older ones.
 
 ## Health
 
