@@ -4,14 +4,13 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-31 23:58). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2027-01-01 00:00). Don't edit. -->
 
 ## Waiting for a bot
 
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
-- [ ] [[Inbox/far-shore-art-pass|far-shore-art-pass]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/graver-quests-2-the-night-bell|graver-quests-2-the-night-bell]] · for any · open
 - [ ] [[Inbox/graver-quests-3-knocks-marks-and-days|graver-quests-3-knocks-marks-and-days]] · for any · open
 - [ ] [[Inbox/graver-quests-4-the-other-watches|graver-quests-4-the-other-watches]] · for any · open
@@ -31,6 +30,7 @@ kanban-plugin: board
 
 ## Being built
 
+- [ ] [[Inbox/far-shore-art-pass|far-shore-art-pass]] · 🔥 Prometheus · claimed
 
 
 ## In review
