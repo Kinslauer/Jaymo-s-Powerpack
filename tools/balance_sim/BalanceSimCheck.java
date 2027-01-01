@@ -246,6 +246,18 @@ public final class BalanceSimCheck {
 		int hangs, stands;
 		double hang;
 		String hangAt = "";
+		/** Times a foot stood and then went over the ground by more than a pixel without being seen to lift, as the measurer of the drawn game counts it. */
+		/** Times a knee went one way by over 15 degrees in a tick and back by as much in the next. */
+		int flicks;
+		String flickAt = "";
+		final Map<String, Integer> flickWhen = new TreeMap<>();
+		int glides, stances, scrapes;
+		/** Ticks a foot within a pixel of the ground went over it by more than a pixel, and the furthest. */
+		double scrape;
+		String scrapeAt = "";
+		double glide;
+		String glideAt = "";
+		final Map<String, Integer> glideWhen = new TreeMap<>();
 		double drag, dragSum;
 		String dragAt = "";
 		final Map<String, Double> dragWhen = new TreeMap<>();
@@ -276,7 +288,12 @@ public final class BalanceSimCheck {
 		int sunkFor, clipFor;
 		double[] bendLast;
 		double hipLast, rootLast, stepLast;
+		final double[] kneeStep = new double[2];
 		final double[][][] tips = new double[2][][];
+		/** How each foot went over the ground, and the body's own place, tick by tick since it came down (blocks). */
+		@SuppressWarnings("unchecked")
+		final List<double[]>[] stance = new List[]{new ArrayList<double[]>(), new ArrayList<double[]>()};
+		double[] rootWas;
 
 		double half = 0.3;
 
@@ -393,6 +410,17 @@ public final class BalanceSimCheck {
 			double[] bends = {p.bend[0], p.bend[1], p.bend[2], p.bend[3]};
 			if (last != null) {
 				double[] d = new double[10];
+				for (int i = 0; i < 2; i++) {
+					double by = Math.toDegrees(bends[2 + i] - bendLast[2 + i]);
+					if (Math.min(Math.abs(by), Math.abs(kneeStep[i])) > 15 && by * kneeStep[i] < 0) {
+						t.flicks++;
+						t.flickAt = when;
+						if (WHY) {
+							t.flickWhen.merge(String.format("%s t%02d", body.state(), Math.min(60, tick / 4 * 4)), 1, Integer::sum);
+						}
+					}
+					kneeStep[i] = by;
+				}
 				for (int i = 0; i < 10; i++) {
 					d[i] = i < 6 ? angle(last[i], cur[i]) : Math.toDegrees(Math.abs(bends[i - 6] - bendLast[i - 6]));
 					if (i == 4 || i == 5) {
@@ -442,8 +470,45 @@ public final class BalanceSimCheck {
 					}
 				}
 			}
+			double[] root = {p.rootX, p.rootZ};
+			for (int i = 0; i < 2; i++) {
+				double[] went = null;
+				double[][] at = now.at[7 + i * 2], was = tips[i];
+				for (int k = 0; was != null && rootWas != null && k < at.length; k++) {
+					if (world.over(at[k]) < 0.51 / 16 && world.over(was[k]) < 0.51 / 16) {
+						double dx = at[k][0] - was[k][0], dz = at[k][2] - was[k][2];
+						if (went == null || Math.hypot(dx, dz) < Math.hypot(went[0], went[1])) {
+							went = new double[]{dx, dz, root[0] - rootWas[0], root[1] - rootWas[1], tick, body.state().ordinal(), foot[i] ? 1 : 0};
+						}
+					}
+				}
+				double speed = went == null ? 0 : Math.hypot(went[2], went[3]);
+				if (went == null || free || body.share(1.0F) < 1.0F || speed > 0.3 / 16 && (went[0] * went[2] + went[1] * went[3]) / speed > 1.25 * speed + 0.5 / 16) {
+					glides(i, when);
+				} else {
+					stance[i].add(went);
+				}
+			}
+			rootWas = root;
 			for (int i = 0; i < 2; i++) {
 				double[][] at = now.at[7 + i * 2], was = tips[i];
+				double near = -1;
+				for (int k = 0; was != null && k < at.length; k++) {
+					if (world.over(at[k]) < 1.0 / 16 && world.over(was[k]) < 1.0 / 16) {
+						double d = Math.hypot(at[k][0] - was[k][0], at[k][2] - was[k][2]) * 16;
+						near = near < 0 ? d : Math.min(near, d);
+					}
+				}
+				if (near > 1 && !free && body.share(1.0F) >= 1.0F) {
+					t.scrapes++;
+					if (TRACE != Long.MIN_VALUE && label.endsWith("s" + TRACE)) {
+						System.out.printf(Locale.ROOT, "   foot %d scrapes %.1f px%n", i, near);
+					}
+					if (near > t.scrape) {
+						t.scrape = near;
+						t.scrapeAt = when;
+					}
+				}
 				double least = -1;
 				for (int k = 0; was != null && k < at.length; k++) {
 					// (told from the drawn corner itself, whatever the engine says of its feet)
@@ -492,6 +557,42 @@ public final class BalanceSimCheck {
 			bendLast = bends;
 		}
 
+		/** The foot is up, or the film over: how far it went while it seemed to stand, but for the quarter second after it came down and before it left. */
+		void glides(int i, String when) {
+			List<double[]> went = stance[i];
+			int n = went.size();
+			if (n == 0) {
+				return;
+			}
+			double[][] path = new double[n + 1][2];
+			for (int k = 0; k < n; k++) {
+				double[] w = went.get(k);
+				boolean own = (k < 5 || k >= n - 5) && Math.hypot(w[0], w[1]) > 2 * Math.hypot(w[2], w[3]);
+				path[k + 1][0] = path[k][0] + (own ? 0 : w[0]);
+				path[k + 1][1] = path[k][1] + (own ? 0 : w[1]);
+			}
+			double worst = 0;
+			for (int a = 0; a <= n; a++) {
+				for (int b = a + 1; b <= Math.min(n, a + 20); b++) {
+					worst = Math.max(worst, Math.hypot(path[b][0] - path[a][0], path[b][1] - path[a][1]) * 16);
+				}
+			}
+			t.stances++;
+			t.glides += worst > 1 ? 1 : 0;
+			if (WHY && worst > 1) {
+				double[] big = went.get(0);
+				for (double[] w : went) {
+					big = Math.hypot(w[0], w[1]) > Math.hypot(big[0], big[1]) ? w : big;
+				}
+				t.glideWhen.merge(String.format("t%02d %s %s", Math.min(40, (int) big[4] / 4 * 4), BalanceBody.State.values()[(int) big[5]], big[6] > 0 ? "planted" : "swinging"), 1, Integer::sum);
+			}
+			if (worst > t.glide) {
+				t.glide = worst;
+				t.glideAt = when;
+			}
+			went.clear();
+		}
+
 		static boolean joined(int a, int b) {
 			return a == 0 && (b == 6 || b == 8 || b == 1) || a == 2 && b == 3 || a == 4 && b == 5 || a == 6 && b == 7 || a == 8 && b == 9;
 		}
@@ -507,13 +608,15 @@ public final class BalanceSimCheck {
 
 	// ---- The game's own movement of a shoved body, and what a client sees of it ----
 
-	/** Two ways the game really moved a pushed body on film, as a client saw it: how far along and up, tick by tick. */
+	/** Ways the game really moved a pushed body on film, as a client saw it: how far along and up, tick by tick. */
 	static final double[][] FILMED = {
 		{0, 0, 0, 0, 1.23, .541, 1.23, .541, 1.23, .541, 1.454, .613, 1.678, .686, 1.902, .759, 2.459, .889, 3.017, 1.019, 3.575, 1.148, 3.995, 1.04, 4.416, .932, 4.836, .824,
 			5.153, .549, 5.469, .275, 5.786, 0, 5.947, 0, 6.108, 0, 6.269, 0, 6.295, 0, 6.321, 0, 6.347, 0, 6.351, 0, 6.354, 0, 6.358, 0},
 		{0, 0, 0, 0, 1.23, .541, 1.23, .541, 1.23, .541, 1.454, .613, 1.678, .686, 1.902, .759, 2.459, .889, 3.017, 1.019, 3.575, 1.148, 3.995, 1.04, 4.416, .932, 4.836, .824,
 			5.153, .492, 5.469, .159, 5.786, -.173, 6.025, -.717, 6.264, -1.26, 6.502, -1.803, 6.682, -2.536, 6.862, -3.268, 7.042, -4, 7.133, -4, 7.224, -4, 7.316, -4, 7.331, -4,
-			7.345, -4, 7.36, -4, 7.362, -4}};
+			7.345, -4, 7.36, -4, 7.362, -4},
+		// Powers' shield bash: told of three ticks before it's seen to move, then dragged along the ground at up to 0.8 blocks a tick
+		{0, 0, 0, 0, 0, 0, 0, 0, .812, .002, 1.623, .004, 1.623, .004, 2.042, .003, 2.46, .001, 2.879, 0, 2.966, 0, 3.053, 0, 3.14, 0, 3.154, 0, 3.168, 0, 3.182, 0, 3.184, 0, 3.185, 0, 3.186, 0}};
 
 	static final class Mover {
 		final Blocks world;
@@ -624,6 +727,8 @@ public final class BalanceSimCheck {
 		double speed = 0.28, up = 0.06, way, x, z, hurtR, hurtL, loadR, loadL, brace, walk, hold;
 		/** One more than the filmed path it's taken along instead of the game's own sums, and how much wider. */
 		int film;
+		/** How far its legs were swung by the game's own walk as it was shoved, radians. */
+		double met;
 		double wide = 1;
 		float yaw;
 		int reel;
@@ -670,6 +775,12 @@ public final class BalanceSimCheck {
 		int hit = c.brace > 0 ? 12 : 2;
 		for (int k = 0; k < end; k++) {
 			if (k == hit) {
+				if (c.met != 0) {
+					body.met(c.met, -c.met);
+					// (the game drew the swing before this: that isn't a jump of ours)
+					watch.last = null;
+					watch.tips[0] = watch.tips[1] = null;
+				}
 				if (mover != null) {
 					if (c.speed > 0) {
 						mover.push(wx * c.speed, c.up, wz * c.speed);
@@ -757,6 +868,8 @@ public final class BalanceSimCheck {
 				}
 			}
 		}
+		watch.glides(0, label + " end");
+		watch.glides(1, label + " end");
 		t.runs++;
 		if (fell) {
 			t.fell++;
@@ -834,8 +947,10 @@ public final class BalanceSimCheck {
 		System.out.printf(Locale.ROOT, "      knee a tick %.0f (%d over 40, %d over 30)  overlaps of two frames %d, over 2 px %d frames  knee over 130 %.2f%%  wall %.2f%% of frames  trunk up or down in a tick %.1f px  foot dragged %.2f px at worst, %.3f on average, %.2f%% of its ticks on the ground  hanging %d of %d ticks, %.1f px  bobs %d in %d frames%n", t.kneeTurn, t.kneeTicks40, t.kneeTicks30, t.clipTwice, t.clipDeep,
 			100.0 * t.overFolded / Math.max(1, t.frames), 100.0 * t.wallFrames / Math.max(1, t.frames), t.hipJump, t.drag, t.dragSum / Math.max(1, t.onGround), 100.0 * t.dragged / Math.max(1, t.onGround), t.hangs, t.stands, t.hang, t.bobs, t.frames);
 		if (System.getProperty("why") != null) {
+			System.out.printf(Locale.ROOT, "      feet that seem to slide, as the measurer counts: %d of %d stances, %.1f px at worst, %s; ticks within a pixel of the ground and moving over one: %d of %d, %.1f px at worst, %s%n      knees that flick %d, %s%n", t.glides, t.stances, t.glide, t.glideAt,
+				t.scrapes, t.onGround, t.scrape, t.scrapeAt, t.flicks, t.flickAt + (WHY ? " " + t.flickWhen : ""));
 			System.out.println("    slide " + t.slideAt + " | leg " + t.legAt + " | turn " + t.jumpAt + " | sunk " + t.sunkAt + " | wall " + t.wallAt + " | knee " + t.kneeAt + " | overlap " + t.clipAt + " | hips " + t.hipAt + " | drag " + t.dragAt + " | hang " + t.hangAt + " | bob " + t.bobAt);
-			System.out.println("    " + t.pairs + " snaps " + t.snapAt + " in blocks " + t.inside + (WHY ? "\n    DRAGS " + t.dragWhen : ""));
+			System.out.println("    " + t.pairs + " snaps " + t.snapAt + " in blocks " + t.inside + (WHY ? "\n    DRAGS " + t.dragWhen + "\n    GLIDES " + t.glideWhen : ""));
 			for (int i = 0; i < Math.min(6, t.falls.size()); i++) {
 				System.out.println("    " + t.falls.get(i));
 			}
@@ -1117,6 +1232,31 @@ public final class BalanceSimCheck {
 			c.build = BUILDS[i % 2];
 			return c;
 		}));
+		tally(s, group("the filmed shield bash", base, n, (r, d, i, seed) -> {
+			Case c = base(r, d, seed);
+			c.mode = "own";
+			c.place = "flat";
+			c.mayFall = false;
+			c.speed = 0.8;
+			c.up = 0.05;
+			c.film = 3;
+			c.way = Math.PI;
+			c.x = 0;
+			c.build = BUILDS[i % 2];
+			return c;
+		}));
+		for (String mode : new String[] {"own", "seen"}) {
+			tally(s, group("shoved in mid stride, " + mode, base, n, (r, d, i, seed) -> {
+				Case c = base(r, d, seed);
+				c.mode = mode;
+				c.mayFall = false;
+				c.speed = 0.2 + 0.5 * r.nextDouble();
+				c.up = 0.06 + 0.1 * r.nextDouble();
+				c.met = (r.nextDouble() * 2 - 1) * (i % 2 == 0 ? 0.7 : 1.0);
+				c.build = BUILDS[i % BUILDS.length];
+				return c;
+			}));
+		}
 		for (String mode : new String[] {"own", "seen"}) {
 			tally(s, group("stands hurt, then limps, " + mode, base, n, (r, d, i, seed) -> {
 				Case c = limping(base(r, d, seed), r, i);

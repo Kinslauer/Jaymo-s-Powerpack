@@ -25,6 +25,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.monster.illager.AbstractIllager;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ShieldItem;
@@ -72,6 +74,10 @@ public final class BalanceClient {
 	/** Once the game has walked it on at an even pace (within this, blocks a tick) for this long (ticks), its walk has it again. */
 	private static final double EVEN = 0.02;
 	private static final int WALKED = 8;
+	/** A pace fallen below this much of what it was when it evened out is a push dying away, not a walk. */
+	private static final double KEEPS = 0.8;
+	/** The word of a shove comes ahead of the shove itself as it's seen (ticks): standing still till then isn't having stood again. */
+	private static final int AHEAD = 10;
 	/** So long after its last hurt leg (ticks) a body is a sound one: the engine eases out of a limp in less. */
 	private static final int MENDED = 12;
 
@@ -99,7 +105,7 @@ public final class BalanceClient {
 		private boolean catching, quiet, shownCatching;
 		private final RagdollGround ground;
 		private int tickCount, since, reel, calm, stood, walked, left, sound = MENDED;
-		private double x, y, z, pace;
+		private double x, y, z, pace, paceFrom;
 		private float weight, weightO, gate = 1.0F, gateO = 1.0F, arms, armsO;
 		private boolean hid, armsSeen, armsBusy;
 
@@ -129,6 +135,17 @@ public final class BalanceClient {
 			if (BodySigns.shieldUp(entity)) {
 				this.body.brace(vx, vz, BRACED, BRACE_TICKS);
 			}
+			if (this.weight <= 0.0F && this.weightO <= 0.0F && this.body.resting()) {
+				// from the first frame on, and from where the game has its legs: half one pose and half another, the feet would be in the floor
+				float stride = stride(entity);
+				this.body.met(stride, -stride);
+				this.weight = this.weightO = 1.0F;
+				if (Math.abs(stride) > 0.1F) {
+					// (its arms swing with them, and have to come from there)
+					this.armsSeen = true;
+					this.arms = this.armsO = 1.0F;
+				}
+			}
 			this.body.shove(vx, vy, vz, height);
 			if (ticks > 0) {
 				this.body.stagger(vx, vz, strength, ticks);
@@ -138,6 +155,17 @@ public final class BalanceClient {
 			this.calm = 0;
 			this.catching = this.shownCatching = true;
 			this.quiet = false;
+		}
+
+		/** How far the game's own walk has the right leg turned at the hip (radians, as the model's xRot), and the left the other way. */
+		private static float stride(LivingEntity entity) {
+			float swing = Math.min(1.0F, entity.walkAnimation.speed());
+			if (entity.hurtDuration > 0 && entity.hurtTime >= entity.hurtDuration) {
+				// a blow has the game kick the legs out, and that hasn't been drawn yet: as it walked until now
+				swing = Math.min(1.0F, 4.0F * (float) Math.hypot(entity.getX() - entity.xo, entity.getZ() - entity.zo));
+			}
+			float turn = Mth.cos(entity.walkAnimation.position() * 0.6662F) * 1.4F * swing;
+			return entity instanceof AbstractIllager || entity instanceof AbstractVillager ? turn * 0.5F : turn;
 		}
 
 		/** One tick along the way the game moved it. False once it's over. */
@@ -153,6 +181,11 @@ public final class BalanceClient {
 			double pace = Math.hypot(entity.getX() - this.x, entity.getZ() - this.z);
 			this.stood = pace < STANDS ? this.stood + 1 : 0;
 			this.walked = pace >= STANDS && Math.abs(pace - this.pace) < EVEN ? this.walked + 1 : 0;
+			if (this.walked <= 1) {
+				this.paceFrom = pace;
+			} else if (pace < this.paceFrom * KEEPS) {
+				this.walked = 0;
+			}
 			this.pace = pace;
 			at(entity);
 			float right = BodySigns.hurtLeg(entity, true), left = BodySigns.hurtLeg(entity, false);
@@ -167,9 +200,12 @@ public final class BalanceClient {
 			BalanceBody.State state = this.body.tickFollowed(this.ground, this.x, this.y, this.z, entity.yBodyRot);
 			this.since++;
 			boolean steady = this.body.resting() || state == BalanceBody.State.STEADY && this.body.effort() < CALM;
-			this.calm = steady && this.since > this.reel ? this.calm + 1 : 0;
+			this.calm = steady && this.since > Math.max(this.reel, AHEAD) ? this.calm + 1 : 0;
 			if (this.calm >= STEADY || this.since > this.reel + LATEST || this.since > this.reel && this.walked >= WALKED) {
 				this.catching = false;
+			} else if (!this.catching && !this.quiet && this.weight > 0.0F && this.since <= this.reel + LATEST && state == BalanceBody.State.CATCHING) {
+				// (pushed on after all, before it was quite let go)
+				this.catching = this.shownCatching = true;
 			}
 			this.quiet = !this.catching && (this.stood >= STOOD && shield || hurt && (BalanceBody.WALKS_HURT || this.stood >= STOOD)) && BodySigns.mayStand(entity);
 			if (this.quiet) {
