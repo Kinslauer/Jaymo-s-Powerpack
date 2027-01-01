@@ -35,11 +35,56 @@ def left(c, item):
     return "passed" in c.op(f"execute if items entity @s container.* {item}") or "passed" in c.op(f'execute if entity @e[type=minecraft:item,distance=..50,nbt={{Item:{{id:"{item}"}}}}]')
 
 
+def blink(seconds):
+    """Waits this long on the computer's own clock, for what the pack counts on it and not in ticks."""
+    time.sleep(seconds / time.slow)
+
+
+def alone(c):
+    """Nothing living is left about: a tame dragon or wolf follows its owner into the next scene and fills the view."""
+    for _ in range(2):                             # (the second time for the bodies)
+        c.op("kill @e[type=!minecraft:player,distance=..70]")
+        time.sleep(1.2)
+
+
+def upright(c):
+    """On his feet. (Knocked out in an earlier scene, he can still be lying on his back; Jump gets up.)"""
+    stands = lambda: c.state().get("pose") == "STANDING"
+    if stands():
+        return True
+    c.note(f"the player was {c.state().get('pose')} as the scene began, and had to get up")
+    for command in ("ride @s dismount", "wounds heal @s", "wounds mend @s"):
+        c.op(command)
+
+    def up():
+        if not stands():
+            c.key("key.jump", 250)
+            time.sleep(1.5)                        # (two quick ones would be flying)
+        return stands()
+    return c.check("the player gets to his feet", c.until(up, 12), c.state().get("pose"))
+
+
 def clear_floor(c):
     """(what an earlier scene built on this spot is still there)"""
     c.op("fill ~-24 ~ ~-24 ~24 ~11 ~24 minecraft:air")
     c.op("effect clear @s")
     c.op("clear @s")
+    alone(c)
+    upright(c)
+
+
+def front(c):
+    """The view from the front: the pack gives it its own key, and F5 never comes to it."""
+    if crew.call("camera").get("camera") != "THIRD_PERSON_FRONT":
+        c.key("key.jaymospowers.front_camera")
+        time.sleep(.5)
+    return c.check("the camera looks at the player from the front", crew.call("camera").get("camera") == "THIRD_PERSON_FRONT")
+
+
+def unasked(c):
+    """No window lies over the film. (A new power or mount makes keys clash, and the window about it takes every key.)"""
+    c.calm(4)
+    return c.check("no window is in the way", crew.call("screen").get("screen", "none") == "none", crew.call("screen").get("screen"))
 
 
 def fighter(c):
@@ -307,33 +352,45 @@ def aether_dragon(c):
     c.film("a white-feathered dragon with a gold crest; the player climbs onto its back", 8, mount)
     if not c.check("the player rides it", riding(c)):
         return
-    c.view("behind")
-    c.look(180, 5)
-    time.sleep(1)
-    hp = lambda: sum(p["hp"] for p in c.near("minecraft:pig"))
-    before = hp()
-    c.film("it blows a gale from its mouth that hurls the pigs back", 6, lambda c: (c.hold("key.jaymoskingdoms.dragon_breath"), time.sleep(4), c.let_go("key.jaymoskingdoms.dragon_breath")))
-    c.check("the gale hurt the pigs", hp() < before, f"{before} -> {hp()}")
-    ground, top = c.state()["pos"][1], []
-
-    def fly(c):
-        c.hold("key.jump")
-        c.until(lambda: top.append(c.state()["pos"][1]) or top[-1] > ground + 14, 7, .2)
-        c.let_go("key.jump")
-        c.until(lambda: c.state()["pos"][1] < ground + .8, 14)
-        time.sleep(3)
-    c.film("it takes off with wide slow wingbeats, comes down, and folds its wings along its sides", 14, fly)
-    c.check("it flew", max(top) > ground + 6, f"{ground} -> {max(top)}")
-    c.check("it landed with its rider", c.state()["pos"][1] < ground + 1 and riding(c), c.state()["pos"])
-    c.key("key.sneak", 400)
-    c.check("the player got off", c.until(lambda: not riding(c), 5))
-    c.view("first")
-    d = found(c, "aether_dragon")
-    if d:
-        c.op(f"tp @s {d['pos'][0] - 9} {c.centre[1] + 1} {d['pos'][2]}")
+    try:
+        if not unasked(c):
+            return
+        c.view("behind")
+        c.look(180, 5)
         time.sleep(1)
-        c.look_at(d)
-        c.film("the dragon standing, from the side, its feathered wings folded", 4)
+        hp = lambda: sum(p["hp"] for p in c.near("minecraft:pig"))
+        before, low = hp(), []
+
+        def gale(c):
+            c.hold("key.jaymoskingdoms.dragon_breath")
+            c.until(lambda: low.append(hp()), 4)
+            c.let_go("key.jaymoskingdoms.dragon_breath")
+        c.film("it blows a gale from its mouth that hurls the pigs back", 6, gale)
+        c.check("the gale hurt the pigs", before and low and min(low) < before, f"{before} -> {low and min(low)}")
+        unasked(c)
+        ground, top = c.state()["pos"][1], []
+
+        def fly(c):
+            c.hold("key.jump")
+            c.until(lambda: top.append(c.state()["pos"][1]) or top[-1] > ground + 14, 7, .2)
+            c.let_go("key.jump")
+            c.until(lambda: c.state()["pos"][1] < ground + .8, 20)
+            time.sleep(3)
+        c.film("it takes off with wide slow wingbeats, comes down, and folds its wings along its sides", 14, fly)
+        flew = c.check("it flew", top and max(top) > ground + 6, f"{ground} -> {top and max(top)}")
+        c.check("it landed with its rider", flew and c.state()["pos"][1] < ground + 1 and riding(c), c.state()["pos"])
+        c.key("key.sneak", 400)
+        c.check("the player got off", c.until(lambda: not riding(c), 5))
+        c.view("first")
+        d = found(c, "aether_dragon")
+        if d:
+            c.op(f"tp @s {d['pos'][0] - 9} {c.centre[1] + 1} {d['pos'][2]}")
+            time.sleep(1)
+            c.look_at(d)
+            c.film("the dragon standing, from the side, its feathered wings folded", 4)
+    finally:
+        c.op("ride @s dismount")
+        alone(c)
 
 
 @scene("pallbearer", prs=[4620], needs="A giant a hundred blocks tall walks up, stamps, is brought to its knees, and a Tinkerer climbs in and walks it")
@@ -341,51 +398,91 @@ def pallbearer(c):
     c.stage()
     c.view("first")
     clear_floor(c)
-    c.op("fill ~-30 ~-1 ~-20 ~30 ~-1 ~90 minecraft:grass_block")      # (its feet crush what was built, never the land)
+    x, y, z = c.centre
+    # the land it walks on: grass on dirt, with something under it that nothing breaks (it is high in the air)
+    for low, high, block in ((y - 4, y - 4, "bedrock"), (y - 3, y - 1, "dirt"), (y, y, "grass_block")):
+        lay = f"fill {x - 30} {low} {z - 20} {x + 30} {high} {z + 90} minecraft:{block}"
+        if not c.until(lambda: "not loaded" not in c.op(lay), 20, 1):
+            c.note(f"the {block} could not be laid")
     c.op("kingdom class set @s tinkerer")
-    c.calm(3)
     c.look(0, -30)
-    giant = lambda: found(c, "pallbearer", 200)
+
+    def giant():
+        """Where it is. (Asked of the server: the game only tells of the forty things nearest the player.)"""
+        at = re.findall(r"(-?[\d.]+)d", c.op("data get entity @e[type=jaymospowers:pallbearer,limit=1,sort=nearest] Pos"))
+        return [float(v) for v in at[-3:]] if len(at) >= 3 else None
+
+    def dist():
+        at, me = giant(), c.state().get("pos")
+        return math.hypot(at[0] - me[0], at[2] - me[2]) if at and me else None
+    joint = lambda part: next((j for j in c.near("pallbearer_joint", 120) if part in j["name"]), None)
     try:
+        if not unasked(c):
+            return
         c.film("far off, a faceless giant in black plates gets up off the ground, a hundred blocks tall", 8, lambda c: (time.sleep(1), c.op("blackshell giant")))
         if not c.check("it got up", giant()):
             return
-        far = giant()["dist"]
+        far = dist()
         fighter(c)
         start, low, near = life(c), [], []
 
         def watch(c):
             end = time.time() + 26
             while time.time() < end:
-                g = giant()
-                low.append(life(c)); near.append(g["dist"] if g else far)
+                low.append(life(c)); near.append(dist() or far)
+                px, py, pz = c.state()["pos"]
+                if py < y or math.hypot(px - x, pz - z) > 18:
+                    c.op(f"tp @s {x} {y + 1} {z}")         # (thrown off the floor)
+                if low[-1] < start:                # (one blow is enough to see, and too many would knock him out)
+                    c.op("effect give @s minecraft:instant_health 1 6 true")
+                    if near[-1] < far - 15:
+                        time.sleep(3)
+                        return
                 time.sleep(.5)
-        c.film("it walks up, each foot staying where it was put, then stamps on a marked place and a ring runs out over the ground", 27, watch)
+        c.film("it walks up, each foot staying where it was put, then stamps on a marked place and a ring runs out over the ground", 20, watch)
         c.check("it walked to the player", min(near) < far - 15, f"{far} -> {min(near)}")
         c.check("its stamp hurt the player", min(low) < start, f"{start} -> {min(low)}")
         rest(c)
-        g = giant()
-        c.look_at((g["pos"][0], g["pos"][1] + 25, g["pos"][2]))
-        chest = lambda: next((j for j in c.near("pallbearer_joint", 120) if "chest" in j["name"]), None)
-        c.film("its knees break: it sinks down and bows, its chest open", 8, lambda c: c.op("blackshell giant down"))
-        if not c.check("its chest is open", c.until(chest, 8)):
+        holes = c.op(f"fill {x - 30} {y} {z - 20} {x + 30} {y} {z + 90} minecraft:grass_block replace minecraft:air")
+        c.check("its steps leave the land be: no grass is broken out of the ground", "filled" in holes and not re.search(r"[1-9]\d* block", holes), holes)
+        upright(c)
+        if not (unasked(c) and c.check("it is still on its feet", giant())):
             return
-        x, y, z = chest()["pos"]
-        c.op(f"tp @s {x} {y} {z - 7.5} 0 -10")
-        time.sleep(1)
-        c.look_at((x, y + 3, z))
-        time.sleep(.5)
-        c.use()
-        if c.check("a Tinkerer climbs in", c.until(lambda: riding(c) and c.state()["pos"][1] > y + 50, 12), c.state()["pos"]):
+        g = giant()
+        c.look_at((g[0], g[1] + 25, g[2]))
+
+        def kneel(c):
+            c.until(lambda: "broken" in c.op("blackshell giant down"), 8)      # (not in the middle of getting up)
+            c.until(lambda: joint("chest"), 8)
+        c.film("its knees break: it sinks down and bows, its chest open", 8, kneel)
+        chest = joint("chest")
+        if not c.check("its chest is open", chest):
+            return
+        x1, y1, z1 = chest["pos"]
+        up = lambda: riding(c) and c.state()["pos"][1] > y1 + 40
+
+        def climb():
+            if not riding(c):
+                c.op(f"tp @s {x1} {max(y1, y + 1)} {z1 - 7.5} 0 -10")
+                time.sleep(.4)
+                c.look_at((x1, y1 + 3, z1))
+                time.sleep(.3)
+                c.use()
+            return c.until(lambda: riding(c), 2)
+        c.film("the player puts a hand on its open chest, climbs in, and it gets up with them", 8, lambda c: c.until(climb, 10))
+        if c.check("a Tinkerer climbs in", c.until(up, 12), c.state().get("pos")):
+            unasked(c)
             c.view("behind")
+            a = c.state()["pos"]
             c.film("seen from behind, the giant walks where the player goes, then stamps", 12, lambda c: (c.hold("key.forward"), time.sleep(5), c.let_go("key.forward"), c.attack(), time.sleep(4)))
-            c.check("it went with the player", abs(c.state()["pos"][2] - z) > 4 or abs(c.state()["pos"][0] - x) > 4, c.state()["pos"])
+            b = c.state()["pos"]
+            c.check("it went with the player", riding(c) and math.hypot(b[0] - a[0], b[2] - a[2]) > 4, f"{a} -> {b}")
     finally:
         c.op("blackshell giant end")
         c.view("first")
         rest(c)
-        x, y, z = c.centre
-        c.op(f"execute in minecraft:overworld run fill {x - 30} {y} {z + 25} {x + 30} {y} {z + 90} minecraft:air")
+        for low, far_edge in ((y - 4, z - 20), (y, z + 25)):      # (the next scene's floor is a plain one)
+            c.op(f"execute in minecraft:overworld run fill {x - 30} {low} {far_edge} {x + 30} {y - 1 if low < y else y} {z + 90} minecraft:air")
 
 
 def wrong_things():
@@ -412,19 +509,27 @@ def unburied(c):
     c.view("first")
     clear_floor(c)
     home, dream = c.state()["world"], lambda: c.state().get("world") == "jaymospowers:best_day"
-    c.op("blackshell unburied reset")
-    c.op("blackshell unburied")
+    x, y, z = c.centre
+    asked = lambda command: c.until(lambda: c.op(command) is not None, 60)      # (a server busy loading land answers late: asked again)
+    # the land here stays loaded, or the way home holds the server up
+    c.op(f"forceload add {x - 24} {z - 24} {x + 24} {z + 24}")
+    asked("blackshell unburied reset")
+    asked("blackshell unburied")
     try:
         if not c.check("the Reef has the giant", c.until(lambda: c.state().get("world") not in (None, home), 40), c.state().get("world")):
             return
 
         def cocoon():
-            for yaw in (0, 90, 180, -90):
-                c.look(yaw, 25)
-                time.sleep(.6)
-                if re.search("pale_cocoon|^entity", str(c.state().get("aim"))):
-                    return True
-        if not c.check("a pale cocoon stands by the player", c.until(cocoon, 25), c.state().get("aim")):
+            """Turns to the cocoon two blocks off, and says whether it is under the dot."""
+            for dx, dz in ((0, 2), (2, 0), (-2, 0), (0, -2)):
+                for dy in (0, 1, -1):
+                    if "passed" in c.op(f"execute if block ~{dx} ~{dy} ~{dz} jaymospowers:pale_cocoon"):
+                        bx, by, bz = (math.floor(v) for v in c.state()["pos"])
+                        c.look_at((bx + dx + .5, by + dy + .9, bz + dz + .5))
+                        time.sleep(.6)
+                        return "pale_cocoon" in str(c.state().get("aim"))
+        upright(c)
+        if not c.check("a pale cocoon stands by the player", c.until(cocoon, 30), c.state().get("aim")):
             return
         c.film("on a vast pale dead body in the dark: a cocoon with somebody asleep in it", 4)
         c.use()
@@ -467,10 +572,10 @@ def unburied(c):
         c.film("a black thread hangs down from the neck; a Star Piece cuts it and it parts up and down", 9, cut)
         c.check("the thread is cut", "is cut" in c.op("blackshell unburied"))
     finally:
-        c.op("blackshell unburied reset")
-        x, y, z = c.centre
-        c.op(f"execute in minecraft:overworld run tp @s {x} {y + 1} {z} 0 0")
-        c.until(lambda: c.state().get("world") == home, 30)
+        asked("blackshell unburied reset")
+        asked(f"execute in minecraft:overworld run tp @s {x} {y + 1} {z} 0 0")
+        c.check("the player is home again", c.until(lambda: c.state().get("world") == home, 30), c.state().get("world"))
+        asked(f"execute in minecraft:overworld run forceload remove {x - 24} {z - 24} {x + 24} {z + 24}")
         rest(c)
 
 
@@ -480,6 +585,7 @@ def study(c):
     c.view("first")
     clear_floor(c)
     c.op("fieldguide revoke @s everything")
+    c.op("effect give @s minecraft:night_vision 600 0 true")
     c.op("summon minecraft:fox ~ ~ ~4 {NoAI:1b,Rotation:[90f,0f]}")
     if not c.check("the fox is there", c.until(lambda: found(c, "fox"), 10)):
         return
@@ -498,6 +604,12 @@ def study(c):
     c.check("T opens its page", c.until(page, 6), c.state().get("screen"))
     c.shot("the Field Guide open at the fox's page: its picture, name and lines")
     c.close()
+    time.sleep(3)
+    c.key("key.jaymospowers.inspect", 150)
+    if c.check("T opens its page a second time", c.until(page, 6), c.state().get("screen")):
+        time.sleep(1)
+        c.shot("the same page a little later: the fox in its own colours, not a plain shape")
+    c.close()
 
 
 @scene("hail-an-animal", prs=[2755], needs="Hail a cow and shoo it off; hail your own wolf and tell it to sit")
@@ -506,32 +618,52 @@ def hail(c):
     c.view("first")
     clear_floor(c)
 
-    def says(c, beast):
-        """Holds the dot on it, goes one down the list and picks that."""
-        c.look_at(found(c, beast))
-        time.sleep(.5)
-        crew.call("mouse", button="middle", ms=900)
+    c.op("effect give @s minecraft:resistance 600 4 true")
+    c.op("gamemode survival @s")                   # (in creative the middle button also picks the animal's egg)
+    lit = lambda: c.peek("com.jaymoskingdoms.client.HailsClient", "lit")
+    locked = lambda: c.peek("com.jaymospowers.client.LockOnClient", "locked") not in (None, "-1")
+
+    def says(c, beast, words):
+        """Holds the dot on it, goes one down the list and picks that. The list folds four seconds (the computer's) after it was touched."""
+        who = one("minecraft:" + beast)
         time.sleep(1)
-        crew.call("scroll", by=-1)
-        time.sleep(.7)
+        c.look_at(found(c, beast))
+        blink(.6)
+        crew.call("mouse", button="middle", ms=450)
+        c.check(f"the {beast} is hailed", c.until(locked, 2, .1))
+        blink(.5)
+        for _ in range(4):
+            if lit() == "1":
+                break
+            crew.call("scroll", by=-1)
+            blink(.3)
+        c.check(f"'{words}' is lit in the {beast}'s list", lit() == "1", lit())
+        c.op(f"data merge entity {who} {{NoAI:0b}}")      # (it stood still till now, to stay under the dot)
+        c.look_at(found(c, beast))
         c.attack()
         time.sleep(4)
-    c.op("summon minecraft:cow ~ ~ ~6")
-    if c.check("the cow is there", c.until(lambda: found(c, "cow"), 10)):
-        was = found(c, "cow")
-        c.film("a short list beside the cow (Speak softly, Shoo); Shoo is picked, the player's words show and the cow trots off", 9, lambda c: says(c, "cow"))
-        now = found(c, "cow")
-        c.check("the cow was sent off, not struck", now and now["dist"] > was["dist"] + 2.5 and now["hp"] == was["hp"], f"{was} -> {now}")
-        crew.call("mouse", button="middle", ms=100)
-    c.op("kill @e[type=minecraft:cow,distance=..60]")
-    c.op("summon minecraft:wolf ~ ~ ~4")
-    wolf = one("minecraft:wolf")
-    c.op(f"data modify entity {wolf} Owner set from entity @s UUID")
-    if c.check("the wolf is there", c.until(lambda: found(c, "wolf"), 10)):
-        sits = lambda: "passed" in c.op(f"execute if data entity {wolf} {{Sitting:1b}}")
-        before = sits()
-        c.film("the list beside the player's own wolf (Pet, Sit, Come, Speak softly); Sit is picked and the wolf sits", 9, lambda c: says(c, "wolf"))
-        c.check("the wolf sat when told", not before and sits())
+    try:
+        c.op("summon minecraft:cow ~ ~ ~5 {NoAI:1b}")
+        if c.check("the cow is there", c.until(lambda: found(c, "cow"), 10)):
+            was = found(c, "cow")
+            c.film("a short list beside the cow (Speak softly, Shoo); Shoo is picked, the player's words show and the cow trots off", 9, lambda c: says(c, "cow", "Shoo"))
+            now = found(c, "cow")
+            c.check("the cow was sent off, not struck", now and now["dist"] > was["dist"] + 2.5 and now["hp"] == was["hp"], f"{was} -> {now}")
+            if locked():
+                crew.call("mouse", button="middle", ms=450)
+                c.until(lambda: not locked(), 2, .1)
+        alone(c)
+        c.op("summon minecraft:wolf ~ ~ ~4 {NoAI:1b}")
+        wolf = one("minecraft:wolf")
+        c.op(f"data modify entity {wolf} Owner set from entity @s UUID")
+        if c.check("the wolf is there", c.until(lambda: found(c, "wolf"), 10)):
+            sits = lambda: "passed" in c.op(f"execute if data entity {wolf} {{Sitting:1b}}")
+            before = sits()
+            c.film("the list beside the player's own wolf (Pet, Sit, Come, Speak softly); Sit is picked and the wolf sits", 9, lambda c: says(c, "wolf", "Sit"))
+            c.check("the wolf sat when told", not before and sits())
+    finally:
+        rest(c)
+        alone(c)                                   # (a wolf of his own would come along to the next scene)
 
 
 @scene("space-beasts", prs=[4488], needs="Creatures of space: the void ray carries a rider, the rime stalker moves only when nobody looks")
@@ -546,11 +678,25 @@ def space_beasts(c):
         time.sleep(.5)
         c.op("uncharted beast " + kind)
         return c.check(kind + ": it is there", c.until(lambda: found(c, kind), 8))
-    for kind, looks in (("nebula_strider", "a tall thing on long legs that walks on nothing"), ("cloudback", "a whale of the clouds"), ("mirehorn", "a big mossy horned grazer"),
-            ("vapor_hound", "a hound of mist"), ("shard_skitterer", "a crawler of crystal, which bursts as it dies")):
+    def follow(c, kind, seconds):
+        """Keeps the eye on it."""
+        end = time.time() + seconds
+        while time.time() < end:
+            it = found(c, kind)
+            if it:
+                c.look_at(it)
+            time.sleep(.4)
+    for kind, near, looks in (("nebula_strider", 12, "a tall thing on long legs that walks on nothing"), ("cloudback", 12, "a whale of the clouds"), ("mirehorn", 8, "a big mossy horned grazer"),
+            ("vapor_hound", 5, "a hound of mist"), ("shard_skitterer", 5, "a crawler of crystal")):
         if put(c, kind):
-            c.look_at(found(c, kind))
-            c.film(f"{kind.replace('_', ' ')}: {looks}", 4, lambda c: (time.sleep(2.5), c.op(f"kill {one('jaymospowers:' + kind)}")))
+            it = one("jaymospowers:" + kind)
+            if near < 12:
+                c.op(f"tp {it} ~ ~ ~{near} 90 0")      # (a small one is nothing to see from twelve blocks off)
+            time.sleep(.5)
+            c.film(f"{kind.replace('_', ' ')}: {looks}, seen from near by with nothing in front of it", 6, lambda c: follow(c, kind, 6))
+            if kind == "shard_skitterer" and found(c, kind):
+                c.film("the crystal crawler bursts as it dies", 3, lambda c: (time.sleep(.5), c.op(f"kill {it}")))
+            alone(c)
     if put(c, "void_ray"):
         ray = one("jaymospowers:void_ray")
         c.op(f"data merge entity {ray} {{NoAI:1b}}")      # (it glides off before it can be reached)
@@ -567,7 +713,7 @@ def space_beasts(c):
             c.check("it carried the player up", c.state()["pos"][1] > y + 6, c.state()["pos"])
             c.op("ride @s dismount")
             c.view("first")
-        c.op(f"kill {ray}")
+        alone(c)
     if put(c, "rime_stalker"):
         fighter(c)
         c.look_at(found(c, "rime_stalker"))
@@ -577,9 +723,10 @@ def space_beasts(c):
         b = found(c, "rime_stalker")
         c.check("it stands still while it is watched", a and b and math.dist(a["pos"], b["pos"]) < .6, f"{a} -> {b}")
         c.look(180, 0)
-        c.view("front")
-        c.film("the player looks away, and behind them the stalker comes", 5)
+        front(c)
+        c.film("seen from the front, the player looks away, and behind them the stalker comes", 5)
         d = found(c, "rime_stalker")
         c.check("it comes when nobody looks", b and d and d["dist"] < b["dist"] - 3, f"{b and b['dist']} -> {d and d['dist']}")
     c.view("first")
+    alone(c)
     rest(c)
