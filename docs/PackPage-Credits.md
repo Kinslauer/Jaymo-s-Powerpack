@@ -106,3 +106,10 @@ Why: the mod is All Rights Reserved. Its developer gave Andy full permission to 
 
 Why: the mod is GPL v3, which lets its art be used with credit and under the same licence. Andy asked for its rings as baubles and
 picked its own art with credit (2026-12-29). The licence and the list of pictures are in `src/main/resources/licenses/rings-of-power/`.
+
+## Tanner Staheli (Feudal Chronicles)
+
+> **The family blade's look is the Blade of the Kensei from Feudal Chronicles by Tanner Staheli**, used with permission.
+
+Why: the mod is All Rights Reserved. Andy said on 2026-12-31 "we have permission to ship everything"
+(`licenses/feudal-chronicles/PERMISSION.md`). Who gave it still has to be written there.

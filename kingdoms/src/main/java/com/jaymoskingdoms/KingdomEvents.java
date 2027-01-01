@@ -717,6 +717,10 @@ public final class KingdomEvents {
 		if (wasLeader && Crowns.stewardFell(level, faction)) {
 			return;
 		}
+		if (wasLeader) {
+			// (a great house's sword may be left to someone)
+			HouseBlades.leave(level, faction, ruler, killer);
+		}
 		if (OldAge.is(source)) {
 			// (0.5.54) died in his bed, of old age: the realm mourns, and his heir is crowned (no war, no fate decides it);
 			// (0.7.225) a player spouse first

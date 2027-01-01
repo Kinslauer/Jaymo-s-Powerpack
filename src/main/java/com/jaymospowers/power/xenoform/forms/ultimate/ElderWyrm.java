@@ -45,10 +45,9 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * (0.21.37) Wyrm's Ultimate, Elder Wyrm: the same small four-legged drake with the ender wings on its shoulders, grown from 1.2x to
- * 2.0x, with black scale plates down its back and flanks, long spikes, a barbed blade for a spade and a swept-back crown of horns,
- * void purple seams, with a health bar of its own on top of Wyrm's. Its model is {@code UltimateElderWyrm}. Water and rain still
- * burn it.
+ * (0.21.37) Wyrm's Ultimate, Elder Wyrm: the same small ender dragon, grown from 1.2x to 2.0x, with long spikes down its back
+ * and tail, a barb at the tail's end, a swept-back crown of horns and violet cracks through its wings, and a health bar of its
+ * own on top of Wyrm's. Its model is {@code UltimateElderWyrm}. Water and rain still burn it.
  * <ul>
  * <li>R, Void Breath: a line of three clouds of purple fire ahead of you that burn whatever stands in them.</li>
  * <li>G (hold), Elder Wings: fly where you look, faster, for free; sneak while flying to dive, and landing from a dive throws
@@ -152,10 +151,10 @@ public final class ElderWyrm extends XenoUltimate {
 		return new Item[] {Items.DRAGON_BREATH, Items.ELYTRA, Items.WIND_CHARGE, Items.ENDER_PEARL, Items.DRAGON_HEAD};
 	}
 
-	/** The change-in film zooms on these in turn (model part names): the tail's tip and its blade, the torso, the neck, the crown of horns. */
+	/** The change-in film zooms on these in turn (model part names): the end of the tail and its barb, the body, the neck and head, the crown of horns. */
 	@Override
 	public String[] morphParts() {
-		return new String[] {"tail3+spade", "torso", "neck1+neck2", "right_horn+left_horn"};
+		return new String[] {"tail6", "torso", "neck0", "crown"};
 	}
 
 	@Override

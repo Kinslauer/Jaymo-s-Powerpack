@@ -22,7 +22,6 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
@@ -42,10 +41,10 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Beastfolk:</b> rounded ears, a tail. <b>Canine:</b> upright pointed ears, a bushy tail. <b>Feline:</b> wide
  * triangular ears, a long thin tail held straight up, tip hooked
  * over, that drops level behind at a sprint and steers the turns. <b>Kitsune:</b> tall fox ears and one to three fox tails (by UUID).</li>
- * <li><b>Avian:</b> feathered wings folded on the back that twitch now and then, a small crest, a stub of tail feathers.
+ * <li><b>Avian:</b> a bird's wings folded on the back ({@link HeritageWings}), a small crest, a stub of tail feathers.
  * <b>Arachnid:</b> four thin spider legs folded off the back and sides (the painted extra eyes stay on the skin).
  * <b>Serpen:</b> a long scaled tail trailing behind.</li>
- * <li><b>Sprite, Faerie:</b> translucent gossamer wings, folded back at rest, spreading and fluttering as they move.
+ * <li><b>Sprite, Faerie:</b> clear dragonfly's and butterfly's wings ({@link HeritageWings}).
  * <b>Dryad:</b> small branch sprigs with leaves on the head.</li>
  * </ul>
  * Tails wander, curl and slap on their own, only calmed and swung a little by the walk. Ears, crest and sprigs are hidden
@@ -83,14 +82,8 @@ public final class BeastParts {
 	static final float LIE_START = 0.7F, LIE_FLAT = 0.17F, LIE_FLATTEN = 0.9F;
 	/** Where a tail leaves the body: the small of the back (body space), and how far back it starts clear of armour. */
 	static final float TAIL_Y = 10.5F, TAIL_Z = 1.7F, ARMOUR_Z = 3.3F;
-	/** Wings and legs on the back: how far out they sit, and the added gap under armour. */
-	static final float WING_Z = 2.5F, ARMOUR_WING_Z = 3.4F, LEG_X = 3.8F, ARMOUR_LEG_X = 5.3F;
-	/** A twitch: how often a wing flutters (radians a tick of the slow wave), and how hard. */
-	static final float TWITCH_RATE = 0.045F, TWITCH_THRESHOLD = 0.85F, TWITCH_GAIN = 6.0F, FLUTTER_RATE = 1.1F;
-
-	/** The wings of a design: none, folded feathered ones, or flat gossamer ones. */
-	enum Wings { NONE, FOLDED, GOSSAMER }
-
+	/** Legs on the back: how far out they sit, and the added gap under armour. */
+	static final float LEG_X = 3.8F, ARMOUR_LEG_X = 5.3F;
 	/** Ears: tall (three boxes) or short (two); stretched this much across and up, leaning out this much (radians), this far from the middle. */
 	record Ears(boolean tall, float wide, float high, float lean, float x) {
 	}
@@ -107,47 +100,47 @@ public final class BeastParts {
 
 	/**
 	 * One design: its sheet and the parts it has (its ears, its tail, its wings, spider legs, sprigs on the head, a crest of
-	 * plumes). {@code glowing}: its sheet has an emissive twin ({@code <key>_glow.png}). Half-clear gossamer wings are blended.
+	 * plumes). {@code glowing}: its sheet has an emissive twin ({@code <key>_glow.png}).
 	 */
 	enum Design {
 		BEASTFOLK("beastfolk", new Ears(false, 1.0F, 1.0F, 0.2F, 2.6F),
-			new Tail(new float[] {-0.6F, -0.1F, -0.05F, 0.05F, 0.1F}, new float[] {2.4F, 2.4F, 2.4F, 2.2F, 1.8F}, 3.2F, 0.18F, true), Wings.NONE, false, false,
+			new Tail(new float[] {-0.6F, -0.1F, -0.05F, 0.05F, 0.1F}, new float[] {2.4F, 2.4F, 2.4F, 2.2F, 1.8F}, 3.2F, 0.18F, true), null, false, false,
 			false, false),
 		// The bushy tail levels out at the end so its tip stays above the feet when standing (0.7.490).
 		CANINE("canine", new Ears(true, 0.85F, 1.25F, 0.1F, 2.5F),
-			new Tail(new float[] {-0.55F, -0.12F, -0.05F, 0.0F, 0.05F, 0.1F}, new float[] {2.6F, 3.6F, 4.4F, 4.4F, 3.6F, 2.4F}, 3.2F, 0.2F, true), Wings.NONE,
+			new Tail(new float[] {-0.55F, -0.12F, -0.05F, 0.0F, 0.05F, 0.1F}, new float[] {2.6F, 3.6F, 4.4F, 4.4F, 3.6F, 2.4F}, 3.2F, 0.2F, true), null,
 			false, false, false, false),
 		// (0.7.501, Andy: "like a cheetah's in sprint and otherwise ... sticking straight up and moving") Carried straight up with
 		// the tip hooked over; at a sprint it drops level out behind and steers the turns (TAIL_RUDDER).
 		FELINE("feline", new Ears(true, 1.1F, 0.9F, 0.3F, 3.0F),
 			new Tail(new float[] {1.05F, 0.08F, 0.04F, 0.0F, -0.04F, 0.12F, 0.3F, 0.45F}, new float[] {1.8F, 1.7F, 1.7F, 1.6F, 1.6F, 1.5F, 1.5F, 1.5F}, 3.4F,
-				0.16F, true, new float[] {-0.25F, 0.06F, 0.04F, 0.02F, 0.0F, 0.0F, 0.02F, 0.06F}), Wings.NONE, false, false, false, false),
+				0.16F, true, new float[] {-0.25F, 0.06F, 0.04F, 0.02F, 0.0F, 0.0F, 0.02F, 0.06F}), null, false, false, false, false),
 		KITSUNE("kitsune", new Ears(true, 0.9F, 1.5F, 0.12F, 2.6F),
-			new Tail(new float[] {-0.55F, -0.1F, 0.0F, 0.1F, 0.15F, 0.15F}, new float[] {2.2F, 3.4F, 4.0F, 3.6F, 2.8F, 1.8F}, 3.2F, 0.2F, true), Wings.NONE,
+			new Tail(new float[] {-0.55F, -0.1F, 0.0F, 0.1F, 0.15F, 0.15F}, new float[] {2.2F, 3.4F, 4.0F, 3.6F, 2.8F, 1.8F}, 3.2F, 0.2F, true), null,
 			false, false, true, false),
-		AVIAN("avian", null, new Tail(new float[] {-0.3F, 0.0F, 0.0F}, new float[] {3.0F, 3.0F, 2.4F}, 3.0F, 0.1F, true), Wings.FOLDED, false, false,
+		AVIAN("avian", null, new Tail(new float[] {-0.3F, 0.0F, 0.0F}, new float[] {3.0F, 3.0F, 2.4F}, 3.0F, 0.1F, true), HeritageWings.Kind.AVIAN, false, false,
 			false, true),
-		ARACHNID("arachnid", null, null, Wings.NONE, true, false, false, false),
+		ARACHNID("arachnid", null, null, null, true, false, false, false),
 		SERPEN("serpen", null, new Tail(new float[] {-0.7F, -0.2F, 0.15F, 0.2F, 0.2F, 0.1F, 0.05F, 0.05F, 0.05F},
-			new float[] {4.4F, 4.2F, 3.8F, 3.4F, 3.0F, 2.6F, 2.1F, 1.7F, 1.3F}, 3.6F, 0.32F, true), Wings.NONE, false, false, false, false),
+			new float[] {4.4F, 4.2F, 3.8F, 3.4F, 3.0F, 2.6F, 2.1F, 1.7F, 1.3F}, 3.6F, 0.32F, true), null, false, false, false, false),
 		// the Scalebound: a lizard's tail, thick at the root and tapering short, held off the ground
 		SCALEBOUND("scalebound", null, new Tail(new float[] {-0.65F, -0.12F, 0.06F, 0.1F, 0.1F, 0.06F}, new float[] {4.2F, 3.6F, 3.0F, 2.4F, 1.8F, 1.2F}, 3.4F,
-			0.22F, true), Wings.NONE, false, false, false, false),
+			0.22F, true), null, false, false, false, false),
 		// (Andy's Cogtail picks, 2026-12-14) the Cogtail's grafted tail: long, thin, cold steel segments with brass collars and a
 		// spring blade at the tip, held out stiffer than a living tail
 		COGTAIL("cogtail", null, new Tail(new float[] {-0.6F, -0.1F, 0.0F, 0.05F, 0.1F, 0.15F, 0.2F, 0.25F},
-			new float[] {2.6F, 2.4F, 2.2F, 2.0F, 1.9F, 1.8F, 1.7F, 1.6F}, 3.4F, 0.12F, true), Wings.NONE, false, false, false, false),
-		SPRITE("sprite", null, null, Wings.GOSSAMER, false, false, true, false),
-		FAERIE("faerie", null, null, Wings.GOSSAMER, false, false, true, false),
-		DRYAD("dryad", null, null, Wings.NONE, false, true, false, false);
+			new float[] {2.6F, 2.4F, 2.2F, 2.0F, 1.9F, 1.8F, 1.7F, 1.6F}, 3.4F, 0.12F, true), null, false, false, false, false),
+		SPRITE("sprite", null, null, HeritageWings.Kind.SPRITE, false, false, false, false),
+		FAERIE("faerie", null, null, HeritageWings.Kind.FAERIE, false, false, false, false),
+		DRYAD("dryad", null, null, null, false, true, false, false);
 
 		final Identifier sheet, glow;
 		final @Nullable Ears ears;
 		final @Nullable Tail tail;
-		final Wings wings;
+		final HeritageWings.@Nullable Kind wings;
 		final boolean legs, sprigs, hasGlow, crest;
 
-		Design(String key, @Nullable Ears ears, @Nullable Tail tail, Wings wings, boolean legs, boolean sprigs, boolean glowing, boolean crest) {
+		Design(String key, @Nullable Ears ears, @Nullable Tail tail, HeritageWings.@Nullable Kind wings, boolean legs, boolean sprigs, boolean glowing, boolean crest) {
 			this.sheet = JaymosKingdoms.id("textures/entity/heritage/parts/" + key + ".png");
 			this.glow = JaymosKingdoms.id("textures/entity/heritage/parts/" + key + "_glow.png");
 			this.ears = ears;
@@ -183,9 +176,11 @@ public final class BeastParts {
 	/**
 	 * On a render state: which design this one wears, and a number from its UUID (a Kitsune's tails, everyone's phase).
 	 * (Andy's tail fighting picks, 2026-12-14) {@code tail}: {@link #TAIL_OUT}, {@link #TAIL_FOLDED} (a Cogtail's, up its back)
-	 * or {@link #TAIL_NONE} (a Cogtail with no graft in); {@code strike}: a tail move under way ({@link TailStrikeLook}), or null.
+	 * or {@link #TAIL_NONE} (a Cogtail with no graft in); {@code strike}: a tail move under way ({@link TailStrikeLook}), or null;
+	 * {@code moving}: how its wings are held, for those with any.
 	 */
-	record Parts(Design design, int seed, float sprint, float turn, int tail, float @Nullable [] strike) {
+	record Parts(Design design, int seed, float sprint, float turn, int tail, float @Nullable [] strike,
+		HeritageWings.@Nullable Moving moving) {
 	}
 
 	static final int TAIL_OUT = 0, TAIL_FOLDED = 1, TAIL_NONE = 2;
@@ -246,7 +241,14 @@ public final class BeastParts {
 			tail = !Cogtails.grafted(entity) ? TAIL_NONE : Cogtails.folded(entity) ? TAIL_FOLDED : TAIL_OUT;
 		}
 		float[] strike = design.tail != null && tail == TAIL_OUT ? TailStrikeLook.of(entity, state.ageInTicks) : null;
-		state.setData(KEY, new Parts(design, HeritageLooks.variant(entity.getUUID(), 997), sprint, turn, tail, strike));
+		state.setData(KEY, new Parts(design, HeritageLooks.variant(entity.getUUID(), 997), sprint, turn, tail, strike,
+			design.wings == null ? null : HeritageWings.extract(entity, state, design.wings)));
+	}
+
+	/** Whether the one {@code state} draws was born with wings. */
+	static boolean winged(LivingEntityRenderState state) {
+		Parts parts = state.getData(KEY);
+		return parts != null && parts.design().wings != null;
 	}
 
 	static final class Layer<S extends HumanoidRenderState> extends RenderLayer<S, HumanoidModel<S>> {
@@ -282,8 +284,7 @@ public final class BeastParts {
 			PoseStack poseStack, SubmitNodeCollector collector, int lightCoords) {
 			boolean armour = !state.chestEquipment.isEmpty() || !state.legsEquipment.isEmpty();
 			float run = Mth.clamp(state.walkAnimationSpeed, 0.0F, 1.0F);
-			Ctx ctx = new Ctx(poseStack, collector, lightCoords, parts.design().sheet, parts.design().hasGlow ? parts.design().glow : null,
-				parts.design().wings == Wings.GOSSAMER);
+			Ctx ctx = new Ctx(poseStack, collector, lightCoords, parts.design().sheet, parts.design().hasGlow ? parts.design().glow : null);
 			Design design = parts.design();
 			float phase = parts.seed() * 0.37F;
 			if (!headCovered && posed.head.visible) {
@@ -309,10 +310,8 @@ public final class BeastParts {
 						parts.tail() == TAIL_FOLDED, parts.strike());
 				}
 			}
-			if (design.wings == Wings.FOLDED) {
-				foldedWings(ctx, posed, armour, state.ageInTicks, run, phase);
-			} else if (design.wings == Wings.GOSSAMER) {
-				gossamerWings(ctx, posed, armour, state.ageInTicks, run, phase, design == Design.SPRITE ? 0.75F : 1.1F);
+			if (design.wings != null && parts.moving() != null) {
+				HeritageWings.draw(design.wings, parts.moving(), state, posed, poseStack, collector, lightCoords);
 			}
 			if (design.legs) {
 				legs(ctx, posed, armour, state.ageInTicks, state.walkAnimationPos, run, phase);
@@ -320,11 +319,10 @@ public final class BeastParts {
 		}
 	}
 
-	/** What a part is drawn with: the pose stack, the collector, the light, the sheet, its glow twin, and whether it is half-clear. */
-	private record Ctx(PoseStack ps, SubmitNodeCollector collector, int light, Identifier sheet, @Nullable Identifier glow, boolean translucent) {
+	/** What a part is drawn with: the pose stack, the collector, the light, the sheet and its glow twin. */
+	private record Ctx(PoseStack ps, SubmitNodeCollector collector, int light, Identifier sheet, @Nullable Identifier glow) {
 		void draw(ModelPart part) {
-			RenderType type = this.translucent ? RenderTypes.entityTranslucent(this.sheet) : RenderTypes.entityCutout(this.sheet);
-			this.collector.order(1).submitModelPart(part, this.ps, type, this.light, OverlayTexture.NO_OVERLAY, null, -1);
+			this.collector.order(1).submitModelPart(part, this.ps, RenderTypes.entityCutout(this.sheet), this.light, OverlayTexture.NO_OVERLAY, null, -1);
 			if (this.glow != null) {
 				this.collector.order(2).submitModelPart(part, this.ps, RenderTypes.eyes(this.glow), this.light, OverlayTexture.NO_OVERLAY, null, -1);
 			}
@@ -477,59 +475,6 @@ public final class BeastParts {
 		return Mth.clamp((LIE_START - Math.abs(down.y)) / (LIE_START - LIE_FLAT), 0.0F, 1.0F);
 	}
 
-	/**
-	 * A slow wave with a flutter on top now and then: how far a wing is twitching, 0 at rest. The wave rises over the threshold
-	 * for a moment every so often (each design and player on its own beat).
-	 */
-	private static float twitch(float age, float phase, int side) {
-		float burst = Math.max(0.0F, Mth.sin(age * TWITCH_RATE + phase) - TWITCH_THRESHOLD) * TWITCH_GAIN;
-		return burst * Mth.sin(age * FLUTTER_RATE + side);
-	}
-
-	/** Avian wings folded on the back: shoulder, flight feathers and tip hang down along the spine, a little apart. */
-	private static void foldedWings(Ctx ctx, HumanoidModel<?> model, boolean armour, float age, float run, float phase) {
-		ModelPart cover = Geo.cover(), flight = Geo.flight(), tip = Geo.wingTip();
-		for (int side = -1; side <= 1; side += 2) {
-			float twitch = twitch(age, phase, side);
-			ctx.ps.pushPose();
-			model.body.translateAndRotate(ctx.ps);
-			ctx.ps.translate(side * 2.3F / 16.0F, 0.8F / 16.0F, (armour ? ARMOUR_WING_Z : WING_Z) / 16.0F);
-			// the feather ends lie a little out and back; a run lifts them away, a twitch shakes them
-			ctx.ps.rotate(Axis.ZP, -side * (0.12F + 0.3F * run + 0.35F * twitch));
-			ctx.ps.rotate(Axis.XP, 0.22F + 0.1F * run);
-			ctx.draw(cover);
-			ctx.ps.translate(0.0F, 6.0F / 16.0F, 0.0F);
-			ctx.ps.rotate(Axis.XP, 0.12F);
-			ctx.draw(flight);
-			ctx.ps.translate(0.0F, 8.0F / 16.0F, 0.0F);
-			ctx.ps.rotate(Axis.XP, 0.1F + 0.2F * Math.abs(twitch));
-			ctx.draw(tip);
-			ctx.ps.popPose();
-		}
-	}
-
-	/** Gossamer wings: an upper and a lower lobe a side, swept back at rest, opening and fluttering with speed. */
-	private static void gossamerWings(Ctx ctx, HumanoidModel<?> model, boolean armour, float age, float run, float phase, float size) {
-		ModelPart upper = Geo.upper(false), lower = Geo.lower(false), upperLeft = Geo.upper(true), lowerLeft = Geo.lower(true);
-		for (int side = -1; side <= 1; side += 2) {
-			float twitch = twitch(age, phase, side);
-			// a gentle breathing flutter all the time, a quick one when they run
-			float flap = 0.06F * Mth.sin(age * (0.18F + 0.3F * run) + phase + side) + 0.25F * run * Mth.sin(age * 0.9F + side) + 0.2F * twitch;
-			for (int lobe = 0; lobe < 2; lobe++) {
-				ctx.ps.pushPose();
-				model.body.translateAndRotate(ctx.ps);
-				ctx.ps.translate(side * 1.2F / 16.0F, (lobe == 0 ? 2.5F : 3.5F) / 16.0F, (armour ? ARMOUR_WING_Z : WING_Z) / 16.0F);
-				// the outer edge swept back (negative turn on the +x side), the wing's tip up (upper) or down (lower)
-				float sweep = (lobe == 0 ? 1.0F : 1.25F) - 0.45F * run + flap;
-				ctx.ps.rotate(Axis.YP, -side * sweep);
-				ctx.ps.rotate(Axis.ZP, -side * (lobe == 0 ? 0.35F : -0.3F));
-				ctx.ps.scale(size, size, size);
-				ctx.draw(lobe == 0 ? (side > 0 ? upper : upperLeft) : (side > 0 ? lower : lowerLeft));
-				ctx.ps.popPose();
-			}
-		}
-	}
-
 	/** Four spider legs, two a side off the back and flanks, folded up and over: a segment up and out, one down. */
 	private static void legs(Ctx ctx, HumanoidModel<?> model, boolean armour, float age, float walkPos, float run, float phase) {
 		ModelPart segment = Geo.leg();
@@ -555,7 +500,7 @@ public final class BeastParts {
 
 	/** The parts' geometry, baked the first time each is drawn; every box is placed to match tools/gen_heritage_parts.py's sheet. */
 	private static final class Geo {
-		private static @Nullable ModelPart ear0, ear1, ear2, tail, tip, cover, flight, wingTip, crest, trunk, twig, leaf, leg, upper, upperL, lower, lowerL;
+		private static @Nullable ModelPart ear0, ear1, ear2, tail, tip, crest, trunk, twig, leaf, leg;
 
 		static ModelPart cube(int u, int v, float x, float y, float z, float w, float h, float d, boolean mirror) {
 			MeshDefinition mesh = new MeshDefinition();
@@ -585,19 +530,6 @@ public final class BeastParts {
 			return tip != null ? tip : (tip = cube(16, 16, -1.5F, -1.5F, 0.0F, 3.0F, 3.0F, 4.0F, false));
 		}
 
-		// a folded wing hangs down (+y) from the shoulder
-		static ModelPart cover() {
-			return cover != null ? cover : (cover = cube(0, 24, -1.5F, 0.0F, 0.0F, 3.0F, 6.0F, 1.0F, false));
-		}
-
-		static ModelPart flight() {
-			return flight != null ? flight : (flight = cube(10, 24, -1.5F, 0.0F, 0.0F, 3.0F, 8.0F, 1.0F, false));
-		}
-
-		static ModelPart wingTip() {
-			return wingTip != null ? wingTip : (wingTip = cube(20, 24, -1.0F, 0.0F, 0.0F, 2.0F, 3.0F, 1.0F, false));
-		}
-
 		static ModelPart crest() {
 			return crest != null ? crest : (crest = cube(28, 24, -0.5F, -4.0F, -0.5F, 1.0F, 4.0F, 1.0F, false));
 		}
@@ -617,21 +549,6 @@ public final class BeastParts {
 
 		static ModelPart leg() {
 			return leg != null ? leg : (leg = cube(0, 34, -0.5F, -0.5F, 0.0F, 1.0F, 1.0F, 6.0F, false));
-		}
-
-		// gossamer wings: flat planes hung from a pivot edge; the -x wing is the mirror of the +x one on the same sheet area
-		static ModelPart upper(boolean left) {
-			if (left) {
-				return upperL != null ? upperL : (upperL = cube(0, 44, -10.0F, -7.0F, 0.0F, 10.0F, 12.0F, 0.0F, true));
-			}
-			return upper != null ? upper : (upper = cube(0, 44, 0.0F, -7.0F, 0.0F, 10.0F, 12.0F, 0.0F, false));
-		}
-
-		static ModelPart lower(boolean left) {
-			if (left) {
-				return lowerL != null ? lowerL : (lowerL = cube(22, 44, -7.0F, -1.0F, 0.0F, 7.0F, 8.0F, 0.0F, true));
-			}
-			return lower != null ? lower : (lower = cube(22, 44, 0.0F, -1.0F, 0.0F, 7.0F, 8.0F, 0.0F, false));
 		}
 	}
 }

@@ -33177,3 +33177,61 @@ them but the server.
 - **Keeps already built are mended** once, the next time someone comes near: the old bed is dug out between the piers and
   the stones laid. Anything else built there stays.
 - `Ford.crossing`; game tests `FordTests`.
+
+## 0.28.47 (2027-01-01): what a telescope and an armillary sphere are for (#4639)
+
+- **Every village observatory has both**, out in the yard behind it, under the open sky, in new villages and in those already built (they're
+  put there once, while nobody's near). Anyone may use them, and the cartographer says so; you can ask them about it too.
+- **Telescope**: a real one on its stand. Use it to put your eye to it, and use it again, sneak or step away to stop. It sees what a spyglass
+  sees, and it stays pointed where you left it. Made from a spyglass, three copper ingots and two sticks.
+- **Armillary sphere**: a reading there, at night, also counts how long each falling world has left, and writes it in your journal. It can be made
+  now too: five copper ingots, three gold ingots and a compass.
+- **The Astronomer's Journal has a new part, Worlds**: a page for each falling world you've watched or counted, with who was on it, each
+  reading, and how it ended, wherever you were by then.
+- To test (operators): `/incursion start home`, then `/skywatch look` with a journal on you.
+- `FallPages`, `Telescopes`, `TelescopeBlock`, `Observatory`; game tests `FallPagesTests`, `ObservatoryTests`.
+- Not seen in a running game: the telescope's model turning, the view through it, the journal's new pages, and the instruments in a real
+  observatory's yard.
+
+## 0.28.48 (2027-01-01): new wings for the rest of Kingdoms' winged creatures (#4640)
+
+- **Skin wings in place of flat boards**, as the dragons have: an arm, a fan of bending fingers and one unbroken skin between
+  them. They beat from the shoulder out to the tips, and fold.
+  - **Imps and zombified imps** beat theirs to a blur, sweep them back to swoop and shut them down their backs on their feet (the
+    old ones swung through their chests). The zombified one's are in tatters.
+  - **Manticores** have wings nearly twice as wide, in each of their four coats, folded along their sides on the ground.
+  - **The Night Horror** has the vampire's wings, larger and in its own skin's colours: shut down its back, flung open to leap,
+    to strike and to roar.
+  - **Vampires'** open out of the back as a glide starts, beat, and sweep back the faster it gets.
+  - **A Skyward Valor's** four designs are built the same way in all six looks, still see-through; Eurus's are mended in gold.
+- **Feathered wings**, every feather its own, bending with the beat and sliding over one another to fold.
+  - **Winged horses'** lie along their sides, beat as they climb and hold out flat as they glide. White on any coat.
+  - **An Avian's** fold down the back, ride up a little at a run and spread to slow a fall. They stand further out over a
+    chestplate or a cape (the cape hangs still under them), and to the sides of a backpack.
+- **Faeries** have a butterfly's wings and **Sprites** a dragonfly's, clear and edged with light: they shiver every few seconds,
+  flutter at a run and whirr as you jump.
+- **The Harpy** has the peak harpy's body, smaller and in brown. She sings with her head up, raises her wings to warn and flutters
+  down a fall.
+- **The Pegasus** shuts its own wings along its sides on foot.
+- Standing still, each stretches its wings now and then.
+- **The dragons'** glowing wing markings show from both sides of both wings (one side of each was missing), and the light falls
+  the same way on the left wing as on the right.
+- `GrownWings.held`, `client.wings` (`HeldWings`, `FeatherWings`, `PaneWings`, `WingMoves`, `GeoWings`, `PartWings`), `BackWings`,
+  `HeritageWings`, `WonderLayer`, `HarpyModel`, `PegasusModel.fold`; shapes in `wings/<name>.json`, painted by
+  `tools/gen_creature_wings.py`.
+
+## 0.28.49 (2027-01-01): Saint's Dragons credits: Powers' pale drake (#4641)
+
+- The credits for Leon Saint's files say Jaymo's Powers draws its pale drake with Raevyx too, paled as the game loads the skin.
+
+## 0.28.50 (2027-01-01): The great houses' swords, and the family blade wakes on Mohknee (#4638)
+
+- Every great house on Mohknee (the two clans' own realms and the fiefs sworn to them) has one katana with a name of its own, hung in a frame by its lord's seat. Ask the lord about it ("Ask About the Sword").
+- **Earn it**: once the house honours you (400), its lord lets you fight one of the guards in a fair duel. Win and you carry it until you die.
+- **Be left it**: a lord who dies leaves it to their husband or wife, or to the player who is online and revered most (800 or more). It waits on the wall.
+- **Steal it**: sneak and hold use to lift it down. The house hunts whoever has it, wherever they are, in parties of three or more: at once if you were seen, a day later if not. Guards who bring you down or search you take it back. Fences can't clean it. Hand it back to the lord and the hunt stops.
+- It always goes home. One nobody has seen for eight days is forged again, and the old one loses its name.
+- **The family blade** start now gives a katana (Feudal Chronicles' Blade of the Kensei, by Tanner Staheli) with a name of its own, and wakes you in the wilds of Mohknee, whatever your heritage. A lord who sees it lets you fight for the house's sword at 100 standing instead of 400.
+- The family blade was a Tinkers sword before. It is now an ordinary katana with Sharpness II and Unbreaking II, so the Tinkers' parts and upgrades don't apply to it.
+- Classes: `HouseBlades` (new), `PaintingTheft`, `StolenGoods`, `Hunts`, `InteractActions`, `BlossomClans`, `KingdomEvents`, `StoryKit#heirloom`, `LifeStory#mohkneeWild`.
+- Not tested: nothing here has been seen in the game. The duel itself, the hunters taking the sword back, and waking on Mohknee from a real new life have only been read through, not played. Frame and tick cost weren't measured.

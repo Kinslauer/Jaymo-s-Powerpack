@@ -21,7 +21,7 @@ animations plays from its own dragon behaviour, turns the neck and head where th
 breathes and lowers the neck for a rider climbing on. Zephyrus wears Sylvestria, at 0.65 of its size; two of its four
 hides are Saint's two with a shade laid over them as they're drawn. Jaymo's Powers, beside it in the
 pack, draws the Black Reef's drakes with Raevyx straight from these files, with white eyes of our own laid over as they're
-drawn. The files themselves are not edited.
+drawn. The pale one among them is Raevyx too, his skin turned pale by the game as it loads it. The files themselves are not edited.
 
 Not used yet: the effect art Saint's Dragons lists in its CREDIT.md, by Will Tice / unTied Games
 (https://untiedgames.com). Andy has cleared it for use with credit to Will Tice (2026-12-01); any of it brought in is

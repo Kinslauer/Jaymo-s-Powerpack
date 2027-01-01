@@ -15,6 +15,8 @@ public final class BeastState extends LivingEntityRenderState {
 	/** A manticore on the wing: in the air, beating its wings, with its tail raised to sting, its jaw open. */
 	boolean airborne, flapping;
 	int mouth;
+	/** How a manticore holds its wings. */
+	com.jaymoskingdoms.client.dragons.GrownWings.@org.jspecify.annotations.Nullable Hold wings;
 	/** A zebra: saddled and ridden, its mouth open, its tail moving. */
 	boolean saddled, ridden, mouthOpen, tailMoving, eating, rearing;
 	/** The big golem: how many of its blocks it carries (a bit for each, see {@code BigGolem}), its state (0 asleep, 1 gathering, 2 whole, 3 hurt, 4 dying) and its core showing. */

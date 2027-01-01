@@ -38,6 +38,10 @@ import org.jspecify.annotations.Nullable;
  * {@link #SPAWN_FAR} off. Never right beside a town (nowhere on a realm's land or within {@link #TOWN_CLEAR} of any
  * seat), and at most once every {@link #GAP_TICKS} (saved on you, {@link #HUNTED_AT}). They give up after
  * {@link #HUNT_TICKS}, or if they lose you.
+ * <p>
+ * Whoever has a great house's stolen sword ({@link HouseBlades#robbed}) is hunted by that house first, however far off, however
+ * it thinks of them, oftener ({@link #BLADE_GAP}, {@link #BLADE_CHANCE}) and by at least {@link #BLADE_LEAST}. It is over
+ * once the sword is home.
  */
 public final class Hunts {
 	/** On a player: when they were last hunted (game time). Saved. */
@@ -49,6 +53,10 @@ public final class Hunts {
 	static final long GAP_TICKS = 20L * 60 * 30;
 	static final int CHECK_EVERY = 20 * 60;
 	static final float CHANCE = 0.2F;
+	/** The same for a house whose sword was stolen, and the fewest it sends. */
+	static final long BLADE_GAP = 20L * 60 * 10;
+	static final float BLADE_CHANCE = 0.5F;
+	static final int BLADE_LEAST = 3;
 	/** Who may send one: a realm or camp whose seat is within this of you. */
 	static final double SEND_FROM = 800.0;
 	/** Never this near any seat, or on a realm's land; the party comes on from this far off. */
@@ -59,6 +67,8 @@ public final class Hunts {
 	static final long HUNT_TICKS = 20L * 60 * 5;
 	static final double LOSE = 160.0, SIGHT = 32.0;
 	static final double SPEED = 1.0;
+	/** This near someone they've downed, they take their house's sword back off them. */
+	static final double TAKE_NEAR = 4.0;
 	static final int LINES = 2;
 
 	private static final class Hunt {
@@ -66,9 +76,12 @@ public final class Hunts {
 		final int from;
 		final List<UUID> men = new ArrayList<>();
 		final long since;
+		/** After a house's stolen sword. */
+		final boolean blade;
 		boolean seen;
 
-		Hunt(UUID player, int from, long since) {
+		Hunt(UUID player, int from, long since, boolean blade) {
+			this.blade = blade;
 			this.player = player;
 			this.from = from;
 			this.since = since;
@@ -92,6 +105,12 @@ public final class Hunts {
 			}
 		}
 		return out;
+	}
+
+	/** Who sent the hunt out after {@code player} now, or null. */
+	static @Nullable Faction from(MinecraftServer server, UUID player) {
+		Hunt hunt = ACTIVE.get(player);
+		return hunt == null ? null : Factions.get(server, hunt.from);
 	}
 
 	private Hunts() {
@@ -134,13 +153,17 @@ public final class Hunts {
 			return;
 		}
 		for (ServerPlayer p : level.players()) {
-			if (p.isCreative() || p.isSpectator() || ACTIVE.containsKey(p.getUUID()) || now - p.getAttachedOrElse(HUNTED_AT, -GAP_TICKS) < GAP_TICKS
-				|| level.getRandom().nextFloat() >= CHANCE || !wild(server, level, p.blockPosition())) {
+			if (p.isCreative() || p.isSpectator() || ACTIVE.containsKey(p.getUUID())) {
 				continue;
 			}
-			Faction from = hater(server, p);
+			Faction robbed = HouseBlades.robbed(server, p);
+			long gap = robbed != null ? BLADE_GAP : GAP_TICKS;
+			if (now - p.getAttachedOrElse(HUNTED_AT, -gap) < gap || level.getRandom().nextFloat() >= (robbed != null ? BLADE_CHANCE : CHANCE) || !wild(server, level, p.blockPosition())) {
+				continue;
+			}
+			Faction from = robbed != null ? robbed : hater(server, p);
 			if (from != null) {
-				send(level, p, from, now);
+				send(level, p, from, now, robbed != null);
 			}
 		}
 	}
@@ -180,7 +203,7 @@ public final class Hunts {
 		return best;
 	}
 
-	private static void send(ServerLevel level, ServerPlayer p, Faction from, long now) {
+	static void send(ServerLevel level, ServerPlayer p, Faction from, long now, boolean blade) {
 		MinecraftServer server = level.getServer();
 		Vec3 way = Vec3.atCenterOf(from.seat()).subtract(p.position()).multiply(1.0, 0.0, 1.0);
 		if (way.lengthSqr() < 1.0) {
@@ -194,8 +217,8 @@ public final class Hunts {
 		if (!level.getFluidState(at).isEmpty() || !level.getFluidState(at.below()).isEmpty()) {
 			return;
 		}
-		Hunt hunt = new Hunt(p.getUUID(), from.id(), now);
-		int n = size(p);
+		Hunt hunt = new Hunt(p.getUUID(), from.id(), now, blade);
+		int n = blade ? Math.max(BLADE_LEAST, size(p)) : size(p);
 		for (int i = 0; i < n; i++) {
 			BlockPos spot = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.offset(level.getRandom().nextInt(5) - 2, 0,
 				level.getRandom().nextInt(5) - 2));
@@ -253,7 +276,10 @@ public final class Hunts {
 				}
 			}
 			boolean lost = p == null || p.level() != level || !p.isAlive() || men.isEmpty() || men.getFirst().distanceTo(p) > LOSE;
-			if (lost || now - h.since > HUNT_TICKS) {
+			if (!lost && h.blade && Downed.isDowned(p) && men.stream().anyMatch(m -> m.distanceTo(p) <= TAKE_NEAR)) {
+				HouseBlades.recovered(p);
+			}
+			if (lost || now - h.since > HUNT_TICKS || h.blade && HouseBlades.robbed(server, p) == null) {
 				for (Mob m : men) {
 					McaCompat.vanish(m);
 				}
@@ -268,7 +294,7 @@ public final class Hunts {
 					if (!h.seen) {
 						h.seen = true;
 						Faction from = Factions.get(server, h.from);
-						Speech.tell(level, m, p, Component.translatable("speech.jaymoskingdoms.hunt.found." + level.getRandom().nextInt(LINES),
+						Speech.tell(level, m, p, Component.translatable((h.blade ? "speech.jaymoskingdoms.hunt.blade." : "speech.jaymoskingdoms.hunt.found.") + level.getRandom().nextInt(LINES),
 							from == null ? "?" : from.name()), Speech.RED);
 					}
 					Comrades.aim(m, p);

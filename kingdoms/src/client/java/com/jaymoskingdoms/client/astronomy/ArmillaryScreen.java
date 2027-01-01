@@ -1,6 +1,8 @@
 package com.jaymoskingdoms.client.astronomy;
 
+import com.jaymoskingdoms.SkyWord;
 import com.jaymoskingdoms.astronomy.ArmillaryNet;
+import com.jaymoskingdoms.astronomy.FallPages;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import com.jaymoskingdoms.client.ui.FlatButton;
 import net.minecraft.client.Minecraft;
@@ -27,6 +29,8 @@ public final class ArmillaryScreen extends Screen {
     private final BlockPos pos;
     /** How the last reading went, from the server, or null before one is asked for. */
     private @Nullable Component result;
+    /** How long the soonest falling world has, by that reading, or null if nothing is falling. */
+    private @Nullable Component falling;
 
     public ArmillaryScreen(BlockPos pos) {
         super(Component.translatable("gui.jaymoskingdoms.armillary.title"));
@@ -37,9 +41,9 @@ public final class ArmillaryScreen extends Screen {
     protected void init() {
         int cx = this.width / 2, cy = this.height / 2;
         this.addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.armillary.record"),
-                button -> this.record()).bounds(cx - 106, cy + 52, 100, 16).build());
+                button -> this.record()).bounds(cx - 106, cy + 72, 100, 16).build());
         this.addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.armillary.done"),
-                button -> Minecraft.getInstance().gui.setScreen(null)).bounds(cx + 6, cy + 52, 100, 16).build());
+                button -> Minecraft.getInstance().gui.setScreen(null)).bounds(cx + 6, cy + 72, 100, 16).build());
     }
 
     /** Ask the server to take a reading here; its answer comes back to {@link #reading}. */
@@ -50,6 +54,9 @@ public final class ArmillaryScreen extends Screen {
     /** The server's answer to a reading. */
     void reading(ArmillaryNet.Reading reading) {
         this.result = Component.translatable("gui.jaymoskingdoms.armillary.reading." + reading.outcome(), reading.count(), reading.xp());
+        this.falling = reading.left() < 0 ? null : reading.target() == SkyWord.HOME
+                ? Component.translatable("gui.jaymoskingdoms.armillary.falling.home", FallPages.left(reading.left()))
+                : Component.translatable("gui.jaymoskingdoms.armillary.falling.world", SkyWord.name(reading.target()), FallPages.left(reading.left()));
     }
 
     @Override
@@ -59,7 +66,7 @@ public final class ArmillaryScreen extends Screen {
         LocalPlayer player = minecraft.player;
         int cx = this.width / 2;
         int cy = this.height / 2;
-        graphics.fill(cx - 110, cy - 92, cx + 110, cy + 64, 0xFF2B211A);
+        graphics.fill(cx - 110, cy - 92, cx + 110, cy + 94, 0xFF2B211A);
         graphics.centeredText(minecraft.font, this.title.getString(), cx, cy - 80, 0xFFD4C8A8);
         int y = cy - 62;
         if (level != null && player != null) {
@@ -113,6 +120,12 @@ public final class ArmillaryScreen extends Screen {
             if (result != null) {
                 for (net.minecraft.util.FormattedCharSequence line : minecraft.font.split(result, 200)) {
                     graphics.text(minecraft.font, line, cx - 100, y, 0xFFD0AB5A);
+                    y += 10;
+                }
+            }
+            if (falling != null) {
+                for (net.minecraft.util.FormattedCharSequence line : minecraft.font.split(falling, 200)) {
+                    graphics.text(minecraft.font, line, cx - 100, y, 0xFFE07A5A);
                     y += 10;
                 }
             }

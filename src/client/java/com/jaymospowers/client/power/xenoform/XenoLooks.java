@@ -84,6 +84,8 @@ public final class XenoLooks {
 			// can't be read (yet): draw the plain skin, and try again next time
 			return base;
 		}
+		// the dragon's hide is drawn much finer than the others' skins: its plates and scratches are as big on the body as theirs
+		int grain = image.getWidth() >= WyrmHide.SIZE ? image.getWidth() / 64 : 1;
 		for (int y = 0; y < image.getHeight(); y++) {
 			for (int x = 0; x < image.getWidth(); x++) {
 				int argb = image.getPixel(x, y);
@@ -103,8 +105,8 @@ public final class XenoLooks {
 					out = scale(glow, 0.2F);
 				} else {
 					out = switch (look) {
-						case ARMOURED -> armoured(rgb, x, y);
-						case WEATHERED -> weathered(rgb, x, y);
+						case ARMOURED -> armoured(rgb, x / grain, y / grain);
+						case WEATHERED -> weathered(rgb, x / grain, y / grain);
 						default -> rgb;
 					};
 				}
@@ -118,12 +120,15 @@ public final class XenoLooks {
 	}
 
 	private static @Nullable NativeImage read(Identifier texture) {
-		Resource resource = Minecraft.getInstance().getResourceManager().getResource(texture).orElse(null);
+		// Wyrm's hide is the game's dragon with a few patches, not a file
+		boolean hide = texture.equals(WyrmHide.ID);
+		Resource resource = Minecraft.getInstance().getResourceManager().getResource(hide ? WyrmHide.DRAGON : texture).orElse(null);
 		if (resource == null) {
 			return null;
 		}
 		try (InputStream in = resource.open()) {
-			return NativeImage.read(in);
+			NativeImage image = NativeImage.read(in);
+			return hide ? WyrmHide.patch(image) : image;
 		} catch (Exception e) {
 			return null;
 		}

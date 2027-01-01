@@ -304,8 +304,8 @@ Scanning stays the main way in. Beside it:
 - Flight (`XenoformFlightPose`, client): the server syncs how an alien is flying (`XenoformState.FLIGHT`, from
   `XenoForm.flight`). Pyre's jet, Wyrm's wings and Nadir's flight make `WindPose` treat the alien as cruising once it
   moves at 0.25/tick, so it takes Wind's lean, banking and stretched-out limbs (Pyre keeps its arms swept back as jets). Wyrm's wings beat deep while flying and
-  fold back along the body from 0.45 to 0.8/tick (`WyrmWings`: since 0.10.86 they're the ender dragon's own wings, its
-  boxes at a fifth of the size, drawn from the game's own dragon texture, never copied); Keen's and Talon's glide tips the body 38° forward with a
+  fold back along the body from 0.45 to 0.8/tick (`EnderBody`: the whole body is the ender dragon's own, at a fifth of the size,
+  drawn from the game's own dragon texture, looked up and never copied; its wings are `SkinWings`, made by `tools/gen_wyrm_wings.py`); Keen's and Talon's glide tips the body 38° forward with a
   slow roll and bob; Wisp (and Revenant) float upright instead (0.20.23, `FLY_FLOAT`): a slow sway, arms hanging loose, the tatters hanging below, and sneaking to sink never crouches it; Pyre pours client-side flames from both hands and feet,
   out behind along the flight. All flight is free (no hunger). Nadir flies like creative (`Abilities.mayfly`, flying
   speed 0.16, kept every tick; off the ground he floats in Wind's hover pose, 0.18.91), put back on the way out (creative and spectator keep theirs).

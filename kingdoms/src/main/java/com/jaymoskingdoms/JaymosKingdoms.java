@@ -445,6 +445,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		TowerWatch.register();
 		BlossomClans.register();
 		HouseCrests.register();
+		HouseBlades.register();
 		VillageStyles.register();
 		RoadOutposts.register();
 		Outliers.register();
@@ -527,6 +528,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		AshUrns.register();
 		// the armillary sphere: an observatory instrument that reads the discovered sky
 		com.jaymoskingdoms.astronomy.ArmillarySphereBlock.register();
+		// the telescope on its stand, and the pair of them in every village observatory's yard
+		com.jaymoskingdoms.astronomy.TelescopeBlock.register();
+		Observatory.register();
 		// the scrying orb: a crystal orb on a stand for place-scrying
 		ScryingOrbBlock.register();
 		// its packets, and the watchings it keeps (refreshed each second, ended when the time or the spell runs out)
