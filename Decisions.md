@@ -1696,3 +1696,5 @@ Start with a complete beach town. All picks accepted except compulsory druid tea
 - 2026-12-31 (Andy, studying beasts, PR #4604): Track on a locked beast is for "only rangers and that perk" (Read the Ground). Rangers study faster and everyone else from closer: "make them faster and shorten the range". Claude's numbers: a Ranger half a second within 16 blocks, others a second and a half within 8; a trail shows for 90 s; Sneak + T.
 
 - 2026-12-31 — Andy wants the Web Slinger fight continued outside T3. See [[Film handoff#Web Slinger on the Steam Deck]].
+- 2026-12-31 (Andy, models): Codex redoes Xanu's hair and the Xanu and Arsenal wings when it's back; Claude only opened the PRs (#4602, #4609). See [[Wing and Xanu model handoff]].
+- 2026-12-31 (Andy, symbiotes): every form is white, red or black, except Netherrack and Voidborn. Veyl goes, or is strictly an enemy on Mohknee. Beithir is an imp demon. The full-size Red body is fleshy, with more tendrils that its body contorts with. Built in #4609, with Veyl removed.
