@@ -2063,7 +2063,7 @@ public final class Finishers {
 			if (!question && !quiet && (near || webSpare(player, body)) && com.jaymospowers.power.web.WebFinishers.begin(level, player, body, true)) {
 				return;
 			}
-			if (!near && !quiet) {
+			if (!question && !near && !quiet) {
 				// (no room for any of it: wrapped and slammed where they stand, as the web's own takedown has it)
 				com.jaymospowers.combat.Takedowns.powerTakedown(player, body);
 				return;
