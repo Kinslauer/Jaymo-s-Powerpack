@@ -318,7 +318,7 @@ public final class Storms {
 			}
 		}
 		// (0.7.513) the Deep Mother's omens: a thunderstorm finds one who turned from her
-		ServerPlayer bait = com.jaymoskingdoms.Turning.stormBait(level, random, ROLL_TICKS);
+		ServerPlayer bait = com.jaymoskingdoms.player.faith.Turning.stormBait(level, random, ROLL_TICKS);
 		if (bait != null && !dry(level, bait.blockPosition())) {
 			form(level, bait.position(), Storm.THUNDER, random, true);
 		}
@@ -432,7 +432,7 @@ public final class Storms {
 		}
 		BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, column);
 		// (0.7.513) a bolt may be drawn to one who turned from the Deep Mother
-		BlockPos drawn = com.jaymoskingdoms.Turning.boltDrawn(level, s.x, s.z, s.radius, random);
+		BlockPos drawn = com.jaymoskingdoms.player.faith.Turning.boltDrawn(level, s.x, s.z, s.radius, random);
 		if (drawn != null) {
 			top = drawn;
 		}
@@ -445,7 +445,7 @@ public final class Storms {
 			return;
 		}
 		// (0.7.509) the Deep Mother's Calm Water keeps the bolts from those at sea
-		if (com.jaymoskingdoms.Blessings.calmsSea(level, top)) {
+		if (com.jaymoskingdoms.player.faith.Blessings.calmsSea(level, top)) {
 			return;
 		}
 		// a lightning rod nearby takes it ((nd-lightning) in the worst storms, one from further off)

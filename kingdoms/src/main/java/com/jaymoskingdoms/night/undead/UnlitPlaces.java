@@ -16,7 +16,7 @@ import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.Raids;
 import com.jaymoskingdoms.Roads;
 import com.jaymoskingdoms.RopeLift;
-import com.jaymoskingdoms.Shrine;
+import com.jaymoskingdoms.player.faith.Shrine;
 import com.jaymoskingdoms.Stacked;
 import com.jaymoskingdoms.VillageStyles;
 import com.jaymoskingdoms.graveyard.blockentities.enums.SarcophagusPart;

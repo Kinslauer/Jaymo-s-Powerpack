@@ -100,7 +100,7 @@ import org.jspecify.annotations.Nullable;
  * poster's own lost pet, wandering out by the town, which they know at once and hug.</li>
  * </ul>
  */
-final class ErrandScenes {
+public final class ErrandScenes {
 	// ---- tuning ----
 	/** How far the court watches and hears a king's charge, and cheers its end (blocks). */
 	static final double COURT_RANGE = 18.0;
@@ -1269,7 +1269,7 @@ final class ErrandScenes {
 
 	// ---- helpers -----------------------------------------------------------------------------------------------------------
 
-	static void later(ServerLevel level, int ticks, Runnable run) {
+	public static void later(ServerLevel level, int ticks, Runnable run) {
 		LATER.add(new Later(level, level.getGameTime() + ticks, run));
 	}
 

@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.faith.GreatTemple;
+import com.jaymoskingdoms.player.faith.Temples;
 import com.jaymoskingdoms.world.hunters.GuildHall;
 import com.jaymoskingdoms.world.hunters.HunterDesigns;
 import java.util.ArrayList;
@@ -1585,9 +1587,9 @@ public final class Buildings {
 		/** (0.7.250) It stands among the cherry trees: the Blossom land's way of building ({@link Blossom}). */
 		final boolean blossom;
 		public final Block door, gate;
-		final BlockState woodStairs, wool, bed, carpet, road;
+		public final BlockState woodStairs, wool, bed, carpet, road;
 		/** (0.5.7) roofing (stairs, slab, the full block), a second colour, timber-frame infill, windows */
-		final BlockState roofStairs, roofSlab, roofBlock, accentWool, infill, pane;
+		public final BlockState roofStairs, roofSlab, roofBlock, accentWool, infill, pane;
 		/** (0.5.7) the stripped log, the stonework's wall (a fence if it has none) */
 		final BlockState stripped, wallTop;
 		/** (0.5.7) the plain design (variant 0): every choice is the first, nothing is rolled */
@@ -1785,11 +1787,11 @@ public final class Buildings {
 		}
 
 		@SafeVarargs
-		final <T> T pick(T... options) {
+		public final <T> T pick(T... options) {
 			return this.classic ? options[0] : options[this.r.nextInt(options.length)];
 		}
 
-		int nextInt(int bound) {
+		public int nextInt(int bound) {
 			return this.classic ? 0 : this.r.nextInt(bound);
 		}
 
@@ -2001,7 +2003,7 @@ public final class Buildings {
 		 * (0.5.7) A hipped roof over x0..x1, z0..z1 from {@code y}: rings of stairs rising inward to a ridge of slabs. Each
 		 * ring's corners are laid first, so the stairs beside them turn them into outer corners.
 		 */
-		void hip(int x0, int x1, int z0, int z1, int y, BlockState stairs, BlockState ridge) {
+		public void hip(int x0, int x1, int z0, int z1, int y, BlockState stairs, BlockState ridge) {
 			for (int k = 0; ; k++) {
 				int ax0 = x0 + k, ax1 = x1 - k, az0 = z0 + k, az1 = z1 - k;
 				if (ax0 > ax1 || az0 > az1) {
@@ -2053,7 +2055,7 @@ public final class Buildings {
 		}
 
 		/** Stairs rising toward {@code facing}. */
-		static BlockState stair(BlockState stairs, Direction facing) {
+		public static BlockState stair(BlockState stairs, Direction facing) {
 			return stairs.hasProperty(BlockStateProperties.HORIZONTAL_FACING) ? stairs.setValue(BlockStateProperties.HORIZONTAL_FACING, facing) : stairs;
 		}
 

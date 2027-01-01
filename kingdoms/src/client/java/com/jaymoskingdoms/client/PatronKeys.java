@@ -1,10 +1,10 @@
 package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.Patron;
-import com.jaymoskingdoms.Patrons;
-import com.jaymoskingdoms.Rites;
-import com.jaymoskingdoms.Shrine;
+import com.jaymoskingdoms.player.faith.Patron;
+import com.jaymoskingdoms.player.faith.Patrons;
+import com.jaymoskingdoms.player.faith.Rites;
+import com.jaymoskingdoms.player.faith.Shrine;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;

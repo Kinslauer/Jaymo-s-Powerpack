@@ -2,6 +2,8 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.night.undead.Reaper;
 import com.jaymoskingdoms.night.vampires.DhampirStruggle;
+import com.jaymoskingdoms.player.faith.Patron;
+import com.jaymoskingdoms.player.faith.Patrons;
 import com.jaymoskingdoms.spirits.Grue;
 import com.jaymoskingdoms.spirits.SpiritState;
 import com.jaymoskingdoms.spirits.Spirits;
@@ -342,7 +344,7 @@ public final class Karma {
 	// ---- the acts ------------------------------------------------------------------------------------------------------
 
 	/** {@code player} did {@code act} ({@link Commandments#act}, which every act passes through, sworn or not). */
-	static void act(ServerPlayer player, String act) {
+	public static void act(ServerPlayer player, String act) {
 		Act a = ACTS.get(act);
 		if (a == null || !counts(player, act)) {
 			return;
@@ -437,7 +439,7 @@ public final class Karma {
 	}
 
 	/** Atonement: the law's due taken. Malice and blood come off (no light: a debt paid is not a kindness). */
-	static void atone(@Nullable Player player, float malice, float blood, String why) {
+	public static void atone(@Nullable Player player, float malice, float blood, String why) {
 		if (!judged(player)) {
 			return;
 		}
@@ -449,7 +451,7 @@ public final class Karma {
 	}
 
 	/** The light gods: The Truth, the Crowned Sun, the Hearthkeeper, the Lantern Warden. */
-	static boolean lightGod(Patron p) {
+	public static boolean lightGod(Patron p) {
 		return p == Patron.TRUTH || p == Patron.CROWNED_SUN || p == Patron.HEARTHKEEPER || p == Patron.LANTERN_WARDEN;
 	}
 

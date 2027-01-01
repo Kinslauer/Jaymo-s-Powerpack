@@ -3,6 +3,8 @@ package com.jaymoskingdoms;
 import com.jaymoskingdoms.night.vampires.Suspicion;
 import com.jaymoskingdoms.night.vampires.VampirePlayers;
 import com.jaymoskingdoms.night.vampires.Vampires;
+import com.jaymoskingdoms.player.faith.Blessings;
+import com.jaymoskingdoms.player.faith.Commandments;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;

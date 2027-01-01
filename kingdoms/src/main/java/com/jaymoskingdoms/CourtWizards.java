@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.night.undead.Thralls;
+import com.jaymoskingdoms.player.faith.PatronChampions;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -107,7 +108,7 @@ public final class CourtWizards {
 		return since == UNKNOWN || since == CHILD ? -1 : Math.max(0, (level.getGameTime() - since) / DAY_TICKS);
 	}
 
-	static boolean isElder(ServerLevel level, Aging v) {
+	public static boolean isElder(ServerLevel level, Aging v) {
 		return grownDays(level, v) >= ELDER_DAYS;
 	}
 

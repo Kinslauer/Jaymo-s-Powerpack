@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.client;
 
-import com.jaymoskingdoms.WeaponDeeds;
+import com.jaymoskingdoms.player.gear.WeaponDeeds;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;

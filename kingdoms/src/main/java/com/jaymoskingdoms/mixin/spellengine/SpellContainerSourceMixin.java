@@ -55,7 +55,7 @@ abstract class SpellContainerSourceMixin {
 			// the chain axe without a lock: not even its own weapon skill, which would take right click from the throw
 			return null;
 		}
-		if (player != null && held != null && com.jaymoskingdoms.GearDemands.shortNow(player)) {
+		if (player != null && held != null && com.jaymoskingdoms.player.gear.GearDemands.shortNow(player)) {
 			// (weapon requirements) short of what the weapon asks: not its weapon art (the class's skills stay)
 			held = null;
 		}

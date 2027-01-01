@@ -243,21 +243,21 @@ public final class Spellcraft {
 	}
 
 	/** A Cleric's, a Druid's or a Warlock's focus in hand casts the spell it is turned to ({@link CastingFocus}). */
-	static void castFocus(ServerPlayer player, ServerLevel level, ItemStack focus) {
+	public static void castFocus(ServerPlayer player, ServerLevel level, ItemStack focus) {
 		if (ClassCasters.caster(player)) {
 			castStaff(player, level, focus);
 		}
 	}
 
 	/** A focus casts {@code spell} (one of its holder's), not the one it is turned to: a Cleric's medallion board ({@link MedallionBoard}). */
-	static void castFocus(ServerPlayer player, ServerLevel level, ItemStack focus, String spell) {
+	public static void castFocus(ServerPlayer player, ServerLevel level, ItemStack focus, String spell) {
 		if (ClassCasters.caster(player)) {
 			castStaff(player, level, focus, spell);
 		}
 	}
 
 	/** Turns a focus to the next spell its holder knows. */
-	static void turnFocus(ServerPlayer player) {
+	public static void turnFocus(ServerPlayer player) {
 		if (ClassCasters.caster(player)) {
 			turn(player);
 		}
@@ -288,7 +288,7 @@ public final class Spellcraft {
 		return true;
 	}
 
-	static Component spellName(String spell) {
+	public static Component spellName(String spell) {
 		return Component.translatable("class.jaymoskingdoms.option." + spell);
 	}
 

@@ -1,8 +1,8 @@
 package com.jaymoskingdoms.colossus;
 
 import com.jaymoskingdoms.Fx;
-import com.jaymoskingdoms.Orders;
-import com.jaymoskingdoms.Patron;
+import com.jaymoskingdoms.player.faith.Orders;
+import com.jaymoskingdoms.player.faith.Patron;
 import com.jaymoskingdoms.PowersCompat;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;

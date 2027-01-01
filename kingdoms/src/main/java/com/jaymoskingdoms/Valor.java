@@ -4,6 +4,7 @@ import com.jaymoskingdoms.bosses.BossBars;
 import com.jaymoskingdoms.fight.combat.CombatArts;
 import com.jaymoskingdoms.fight.combat.Will;
 import com.jaymoskingdoms.night.undead.Thralls;
+import com.jaymoskingdoms.player.faith.Blessings;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.serialization.Codec;

@@ -4,7 +4,7 @@ import com.jaymoskingdoms.bosses.BossBars;
 import com.jaymoskingdoms.Folk;
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.PatronChampion;
+import com.jaymoskingdoms.player.faith.PatronChampion;
 import com.jaymoskingdoms.Rulers;
 import com.jaymoskingdoms.dragons.WindDragon;
 import com.jaymoskingdoms.remnants.Monoliths;

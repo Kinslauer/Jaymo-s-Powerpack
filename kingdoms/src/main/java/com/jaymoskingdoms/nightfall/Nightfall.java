@@ -211,7 +211,7 @@ public final class Nightfall {
 	/** (0.7.136) {@code mob} is a player who knows Plague Doctor (Survival's Medicine page): the plague goes easier on them. */
 	static boolean plagueDoctor(LivingEntity mob) {
 		// (0.7.509) or the Lantern Warden's Lamp Against the Night
-		return mob instanceof Player p && (Skills.of(p).rank(Skills.Perk.PLAGUE_DOCTOR) > 0 || com.jaymoskingdoms.Patrons.blessed(p, com.jaymoskingdoms.Patron.LANTERN_WARDEN, 3));
+		return mob instanceof Player p && (Skills.of(p).rank(Skills.Perk.PLAGUE_DOCTOR) > 0 || com.jaymoskingdoms.player.faith.Patrons.blessed(p, com.jaymoskingdoms.player.faith.Patron.LANTERN_WARDEN, 3));
 	}
 
 	/** A Night Bleeder's bite: the plague, or worse if it's already in them. */
@@ -225,7 +225,7 @@ public final class Nightfall {
 			return false;
 		}
 		ItemStack weapon = attacker.getMainHandItem();
-		return com.jaymoskingdoms.Crude.is(weapon, Items.WOODEN_SWORD) || weapon.is(ItemTags.SWORDS) && BuiltInRegistries.ITEM.getKey(weapon.getItem()).getPath().contains("wood");
+		return com.jaymoskingdoms.player.gear.Crude.is(weapon, Items.WOODEN_SWORD) || weapon.is(ItemTags.SWORDS) && BuiltInRegistries.ITEM.getKey(weapon.getItem()).getPath().contains("wood");
 	}
 
 	/** By night (or not a natural spawn), in the Overworld's time. */

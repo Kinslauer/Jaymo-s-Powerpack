@@ -1,5 +1,8 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.faith.Patron;
+import com.jaymoskingdoms.player.gear.ItemCurses;
+import com.jaymoskingdoms.player.gear.RelicCurses;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;

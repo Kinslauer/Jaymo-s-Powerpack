@@ -534,14 +534,14 @@ public final class Deconstruct {
 
 	/** The share of what went in that {@code player} gets back (Kingdoms' SalvageYield: Tinkerer level, Salvager). */
 	static float share(ServerPlayer player) {
-		Object got = KingdomsCompat.call("SalvageYield", "share", new Class<?>[] {net.minecraft.world.entity.player.Player.class}, BASE, player);
+		Object got = KingdomsCompat.call("player.gear.SalvageYield", "share", new Class<?>[] {net.minecraft.world.entity.player.Player.class}, BASE, player);
 		return got instanceof Float f ? Math.max(0.0F, Math.min(1.0F, f)) : BASE;
 	}
 
 	/** Named, enchanted or found-quality (Kingdoms' FoundQuality): asks first. */
 	static boolean precious(ItemStack stack) {
 		return stack.has(DataComponents.CUSTOM_NAME) || stack.isEnchanted()
-			|| Boolean.TRUE.equals(KingdomsCompat.call("FoundQuality", "has", new Class<?>[] {ItemStack.class}, false, stack));
+			|| Boolean.TRUE.equals(KingdomsCompat.call("player.gear.FoundQuality", "has", new Class<?>[] {ItemStack.class}, false, stack));
 	}
 
 	private static boolean confirmed(ServerPlayer player, ItemStack stack) {

@@ -3,6 +3,7 @@ package com.jaymoskingdoms;
 import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.fight.tactics.Parleys;
 import com.jaymoskingdoms.money.Money;
+import com.jaymoskingdoms.player.faith.Vows;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;

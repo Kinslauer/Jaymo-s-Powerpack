@@ -5,7 +5,7 @@ import com.jaymoskingdoms.Heritage;
 import com.jaymoskingdoms.HeritageVariants;
 import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.VillagerHeritage;
-import com.jaymoskingdoms.WeaponForms;
+import com.jaymoskingdoms.player.gear.WeaponForms;
 import com.jaymoskingdoms.WorldTiers;
 import com.jaymoskingdoms.fight.combat.Disciplines;
 import com.jaymoskingdoms.fight.combat.HitStop;

@@ -15,6 +15,8 @@ import com.jaymoskingdoms.fight.tactics.Turns;
 import com.jaymoskingdoms.night.undead.HollowCaptains;
 import com.jaymoskingdoms.night.undead.Reaper;
 import com.jaymoskingdoms.night.undead.Thralls;
+import com.jaymoskingdoms.player.gear.Crude;
+import com.jaymoskingdoms.player.gear.Javelins;
 import com.jaymoskingdoms.world.woodland.LogHauls;
 import java.util.ArrayList;
 import java.util.List;

@@ -560,7 +560,7 @@ public final class Finishers {
 				rank = null;
 			}
 			try {
-				forbids = Class.forName("com.jaymoskingdoms.Commandments").getMethod("forbids", Player.class, String.class);
+				forbids = Class.forName("com.jaymoskingdoms.player.faith.Commandments").getMethod("forbids", Player.class, String.class);
 			} catch (ReflectiveOperationException | LinkageError e) {
 				forbids = null;
 			}

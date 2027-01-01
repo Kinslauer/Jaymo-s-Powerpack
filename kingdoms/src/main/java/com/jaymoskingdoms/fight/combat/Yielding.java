@@ -27,7 +27,7 @@ import com.jaymoskingdoms.TakenGear;
 import com.jaymoskingdoms.TaleCast;
 import com.jaymoskingdoms.Temperaments;
 import com.jaymoskingdoms.Theft;
-import com.jaymoskingdoms.TrainingPartners;
+import com.jaymoskingdoms.player.training.TrainingPartners;
 import com.jaymoskingdoms.ValorFolk;
 import com.jaymoskingdoms.Weighs;
 import com.jaymoskingdoms.Worker;

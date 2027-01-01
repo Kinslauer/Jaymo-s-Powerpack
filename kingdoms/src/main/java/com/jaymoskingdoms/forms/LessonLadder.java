@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.forms;
 
-import com.jaymoskingdoms.DrillBridge;
+import com.jaymoskingdoms.player.training.DrillBridge;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Post;
 import com.jaymoskingdoms.Skills;

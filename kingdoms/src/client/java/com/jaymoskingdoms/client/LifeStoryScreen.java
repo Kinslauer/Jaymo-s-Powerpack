@@ -602,7 +602,7 @@ final class LifeStoryScreen extends Screen {
 
 	/** A faith that isn't the one the blood is bound to ({@code Faiths#bound}: the Tideborn's Deep Mother, the Dawnborn's Crowned Sun). */
 	private static boolean otherFaith(Answer a) {
-		com.jaymoskingdoms.Patron bound = com.jaymoskingdoms.Faiths.bound(heritage());
+		com.jaymoskingdoms.player.faith.Patron bound = com.jaymoskingdoms.player.faith.Faiths.bound(heritage());
 		return a.patron() != null && bound != null && a.patron() != bound;
 	}
 
@@ -788,9 +788,9 @@ final class LifeStoryScreen extends Screen {
 		if (q == Question.FAITH) {
 			// (gb-faith) every patron is open to every blood (folk of any blood hold any faith now and then), the one most of
 			// your blood pray to listed first
-			com.jaymoskingdoms.Patron usual = kind == null ? null : com.jaymoskingdoms.Faiths.startOf(kind);
+			com.jaymoskingdoms.player.faith.Patron usual = kind == null ? null : com.jaymoskingdoms.player.faith.Faiths.startOf(kind);
 			// (Andy, 2026-11-17) but the Tideborn and the Dawnborn are bound to theirs: it's the only one listed
-			com.jaymoskingdoms.Patron bound = com.jaymoskingdoms.Faiths.bound(heritage());
+			com.jaymoskingdoms.player.faith.Patron bound = com.jaymoskingdoms.player.faith.Faiths.bound(heritage());
 			if (bound != null) {
 				for (int i = 0; i < q.answers().size(); i++) {
 					if (q.answers().get(i).patron() == bound) {
@@ -1236,7 +1236,7 @@ final class LifeStoryScreen extends Screen {
 				pickedRow = i;
 			}
 			net.minecraft.resources.Identifier glyph = glyph(a);
-			entries.add(new PickerLayout.Entry(com.jaymoskingdoms.Crude.stack(a.icon()), glyph == null ? null : (g, x, y) -> drawGlyph(g, glyph, x, y),
+			entries.add(new PickerLayout.Entry(com.jaymoskingdoms.player.gear.Crude.stack(a.icon()), glyph == null ? null : (g, x, y) -> drawGlyph(g, glyph, x, y),
 				Component.translatable(story(s.question.key() + "." + a.key())), quickLine(s.question, a), ACCENT, !open(a)));
 		}
 		this.picker.storyLayout(this.font, this.width, this.height - FOOTER, entries);
@@ -1463,7 +1463,7 @@ final class LifeStoryScreen extends Screen {
 			story.add(Component.translatable("gui.jaymoskingdoms.story.lead").withColor(Ui.DIM));
 			return new PickerLayout.Info(icon, null, name, null, ACCENT, List.of(), story, sections, null, paths, -1);
 		}
-		icon = com.jaymoskingdoms.Crude.stack(a.icon());
+		icon = com.jaymoskingdoms.player.gear.Crude.stack(a.icon());
 		glyph = glyph(a);
 		net.minecraft.resources.Identifier g = glyph;
 		name = Component.translatable(story(s.question.key() + "." + a.key()));
@@ -2523,7 +2523,7 @@ final class LifeStoryScreen extends Screen {
 		graphics.pose().pushMatrix();
 		graphics.pose().translate(wx + (ICON_WELL - size) / 2F, wy + (ICON_WELL - size) / 2F);
 		graphics.pose().scale(ICON_SCALE, ICON_SCALE);
-		graphics.item(com.jaymoskingdoms.Crude.stack(a.icon()), 0, 0);
+		graphics.item(com.jaymoskingdoms.player.gear.Crude.stack(a.icon()), 0, 0);
 		graphics.pose().popMatrix();
 		boolean open = open(a);
 		if (!open) {
@@ -2578,7 +2578,7 @@ final class LifeStoryScreen extends Screen {
 			if (shown) {
 				graphics.fill(cx + 1, stripY + STRIP_H - 6, cx + CELL_W - 1, stripY + STRIP_H - 4, ACCENT);
 			}
-			graphics.item(com.jaymoskingdoms.Crude.stack(roads.get(i).icon()), cx + (CELL_W - 16) / 2, stripY + 2);
+			graphics.item(com.jaymoskingdoms.player.gear.Crude.stack(roads.get(i).icon()), cx + (CELL_W - 16) / 2, stripY + 2);
 			if (roads.get(i).start() != null) {
 				// (0.7.412) a thin bar in the difficulty's colour along the cell's top
 				graphics.fill(cx + 1, stripY, cx + CELL_W - 1, stripY + 2, MARK_COLORS[LifeStory.terms(roads.get(i).start()).mark().ordinal()]);
@@ -2672,7 +2672,7 @@ final class LifeStoryScreen extends Screen {
 		if (glyph != null) {
 			drawGlyph(graphics, glyph, 0, 0);
 		} else {
-			graphics.item(com.jaymoskingdoms.Crude.stack(a.icon()), 0, 0);
+			graphics.item(com.jaymoskingdoms.player.gear.Crude.stack(a.icon()), 0, 0);
 		}
 		graphics.pose().popMatrix();
 	}
@@ -2805,7 +2805,7 @@ final class LifeStoryScreen extends Screen {
 					? Component.translatable("story.jaymoskingdoms.road." + a.key() + ".hint")
 				: otherFaith(a)
 					? Component.translatable("gui.jaymoskingdoms.story.bound_faith",
-						Component.translatable("heritage.jaymoskingdoms." + java.util.Objects.requireNonNull(heritage()).key()), java.util.Objects.requireNonNull(com.jaymoskingdoms.Faiths.bound(heritage())).named())
+						Component.translatable("heritage.jaymoskingdoms." + java.util.Objects.requireNonNull(heritage()).key()), java.util.Objects.requireNonNull(com.jaymoskingdoms.player.faith.Faiths.bound(heritage())).named())
 					: Component.empty();
 	}
 
@@ -2905,7 +2905,7 @@ final class LifeStoryScreen extends Screen {
 				picked = draft.answers[s.question.ordinal()] == index;
 				open = open(a);
 				label = Component.translatable(story(s.question.key() + "." + a.key()));
-				icon = com.jaymoskingdoms.Crude.stack(a.icon());
+				icon = com.jaymoskingdoms.player.gear.Crude.stack(a.icon());
 				glyph = glyph(a);
 			}
 			graphics.fill(x0, ry, x1, ry + rh - 2, picked ? Ui.ROW_PICKED : i == hover && open ? Ui.ROW_HOVER : i % 2 == 0 ? Ui.ROW_ALT : 0x0CFFFFFF);
@@ -3069,9 +3069,9 @@ final class LifeStoryScreen extends Screen {
 			case CLASS, OPTION -> {
 				List<ItemStack> gear = cls == null ? List.of()
 					: Classes.gear(cls, draft.option >= 0 && draft.option < cls.options.size() ? cls.options.get(draft.option) : "");
-				yield !gear.isEmpty() ? gear.get(0) : a == null ? ItemStack.EMPTY : com.jaymoskingdoms.Crude.stack(a.icon());
+				yield !gear.isEmpty() ? gear.get(0) : a == null ? ItemStack.EMPTY : com.jaymoskingdoms.player.gear.Crude.stack(a.icon());
 			}
-			default -> a == null ? ItemStack.EMPTY : com.jaymoskingdoms.Crude.stack(a.icon());
+			default -> a == null ? ItemStack.EMPTY : com.jaymoskingdoms.player.gear.Crude.stack(a.icon());
 		};
 	}
 
@@ -3926,7 +3926,7 @@ final class LifeStoryScreen extends Screen {
 				name = Component.translatable(story(s.question.key() + ".title"));
 				lines.add(Component.translatable("gui.jaymoskingdoms.story.lead").withColor(Ui.DIM));
 			} else {
-				icon = com.jaymoskingdoms.Crude.stack(a.icon());
+				icon = com.jaymoskingdoms.player.gear.Crude.stack(a.icon());
 				glyph = glyph(a);
 				name = Component.translatable(story(s.question.key() + "." + a.key()));
 				Component line = account(s.question, a);
@@ -4091,7 +4091,7 @@ final class LifeStoryScreen extends Screen {
 			int row = s.realm ? -1 : rowAt(s, mouseX, mouseY);
 			here = row >= 0 ? listedAt(s.question, row) : picked(s.question);
 			if (here != null) {
-				icon = com.jaymoskingdoms.Crude.stack(here.icon());
+				icon = com.jaymoskingdoms.player.gear.Crude.stack(here.icon());
 				if (s.question == Question.BORN && here.heritage() != null) {
 					kind = here.heritage();
 					look = draft.look >= 0 && kind == heritage() ? draft.look : rolledLook(kind, picked(Question.CHILDHOOD), true);
@@ -4118,13 +4118,13 @@ final class LifeStoryScreen extends Screen {
 		// so it is drawn as a bright yellow-white ki ghost instead
 		// (no faith has no champion: it shows you, as the other pages do)
 		if (s.question == Question.FAITH && here != null && here.patron() != null) {
-			com.jaymoskingdoms.Patron faithPatron = here.patron();
-			if (faithPatron == com.jaymoskingdoms.Patron.TRUTH) {
+			com.jaymoskingdoms.player.faith.Patron faithPatron = here.patron();
+			if (faithPatron == com.jaymoskingdoms.player.faith.Patron.TRUTH) {
 				drawTruthGhost(graphics, x0, y0, x1, y1, mouseX);
 				return;
 			}
-			com.jaymoskingdoms.PatronChampion champ = null;
-			net.minecraft.world.entity.EntityType<com.jaymoskingdoms.PatronChampion> type = com.jaymoskingdoms.PatronChampions.typeOf(faithPatron);
+			com.jaymoskingdoms.player.faith.PatronChampion champ = null;
+			net.minecraft.world.entity.EntityType<com.jaymoskingdoms.player.faith.PatronChampion> type = com.jaymoskingdoms.player.faith.PatronChampions.typeOf(faithPatron);
 			if (type != null) {
 				champ = type.create(player.level(), net.minecraft.world.entity.EntitySpawnReason.LOAD);
 			}
@@ -4220,7 +4220,7 @@ final class LifeStoryScreen extends Screen {
 	 * sized to the player's height in the box (Andy: "patron heads are cut"), and drawn as an apparition, see-through and
 	 * glowing (Andy: "they should be more ethereal looking"; {@link com.jaymoskingdoms.client.champions.ChampionRenderer#apparition}).
 	 */
-	private static void drawChampion(GuiGraphicsExtractor graphics, int x0, int y0, int x1, int y1, com.jaymoskingdoms.PatronChampion champ) {
+	private static void drawChampion(GuiGraphicsExtractor graphics, int x0, int y0, int x1, int y1, com.jaymoskingdoms.player.faith.PatronChampion champ) {
 		float tall = Math.max(0.5F, champ.getBbHeight() / Math.max(0.01F, champ.getScale()));
 		int size = Math.max(8, (int)((y1 - y0) * StoryFigure.SCALE * PLAYER_TALL / tall));
 		float cx = (x0 + x1) / 2.0F, cy = y0 + (y1 - y0) * 0.35F;
@@ -4364,7 +4364,7 @@ final class LifeStoryScreen extends Screen {
 				drawRealmFolk(graphics, r, x + 4, y + CARD_TOP, x + CARD_W - 4, y + CARD_H - CARD_FOOT, false, mouseX, mouseY);
 			}
 			// its patron's glyph in the corner
-			com.jaymoskingdoms.Patron theirs = com.jaymoskingdoms.Patron.byKey(r.patron());
+			com.jaymoskingdoms.player.faith.Patron theirs = com.jaymoskingdoms.player.faith.Patron.byKey(r.patron());
 			if (theirs != null) {
 				graphics.pose().pushMatrix();
 				graphics.pose().translate(x + CARD_W - 12, y + 5);
@@ -4426,12 +4426,12 @@ final class LifeStoryScreen extends Screen {
 			}
 		}
 		Answer faith = picked(Question.FAITH);
-		com.jaymoskingdoms.Patron patron = faith == null ? null : faith.patron();
+		com.jaymoskingdoms.player.faith.Patron patron = faith == null ? null : faith.patron();
 		// (Andy, 2026-11-26) what this realm gives its own: its land's and creed's points, its patron, the Crown's goodwill or Coin's account
 		List<Component> realmGifts = new ArrayList<>();
 		if (r != null) {
 			boolean gives = com.jaymoskingdoms.RealmGifts.GIVING.contains(keyOf(picked(s.question)));
-			com.jaymoskingdoms.Patron theirs = com.jaymoskingdoms.Patron.byKey(r.patron());
+			com.jaymoskingdoms.player.faith.Patron theirs = com.jaymoskingdoms.player.faith.Patron.byKey(r.patron());
 			if (theirs != null) {
 				realmGifts.add(Component.translatable("gui.jaymoskingdoms.story.realm.patron", theirs.named()).withColor(0xFF000000 | theirs.colour));
 			}
@@ -4498,7 +4498,7 @@ final class LifeStoryScreen extends Screen {
 
 	/** (gb-faith) A faith answer's own picture: its patron's shrine glyph; null for any other answer. */
 	private static net.minecraft.resources.@Nullable Identifier glyph(Answer a) {
-		com.jaymoskingdoms.Patron p = a.patron();
+		com.jaymoskingdoms.player.faith.Patron p = a.patron();
 		return p == null ? null : com.jaymoskingdoms.JaymosKingdoms.id("textures/block/shrine_glyph_" + p.key + ".png");
 	}
 

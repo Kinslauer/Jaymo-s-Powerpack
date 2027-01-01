@@ -3,7 +3,7 @@ package com.jaymoskingdoms.fight.tactics;
 import com.jaymoskingdoms.Cavalry;
 import com.jaymoskingdoms.ClassTrees;
 import com.jaymoskingdoms.Classes;
-import com.jaymoskingdoms.Commandments;
+import com.jaymoskingdoms.player.faith.Commandments;
 import com.jaymoskingdoms.Company;
 import com.jaymoskingdoms.Discipline;
 import com.jaymoskingdoms.Downed;

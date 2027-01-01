@@ -3,6 +3,7 @@ package com.jaymoskingdoms;
 import com.jaymoskingdoms.fight.combat.ShadowDrain;
 import com.jaymoskingdoms.fight.combat.Toughness;
 import com.jaymoskingdoms.money.Money;
+import com.jaymoskingdoms.player.gear.WeaponNeeds;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
 import java.util.List;
@@ -312,7 +313,7 @@ public final class Stats {
 	}
 
 	/** After a data reload (weapon kinds read Better Combat's data): the kits' needs are worked out again. */
-	static void forgetKitNeeds() {
+	public static void forgetKitNeeds() {
 		KIT_NEEDS.clear();
 	}
 
@@ -501,7 +502,7 @@ public final class Stats {
 	}
 
 	/** Brings Might's flat share up to date with what {@code player} holds (every few ticks: {@link GearDemands}). */
-	static void mightNow(ServerPlayer player) {
+	public static void mightNow(ServerPlayer player) {
 		net.minecraft.world.entity.ai.attributes.AttributeInstance damage = player.getAttribute(Attributes.ATTACK_DAMAGE);
 		if (damage == null) {
 			return;

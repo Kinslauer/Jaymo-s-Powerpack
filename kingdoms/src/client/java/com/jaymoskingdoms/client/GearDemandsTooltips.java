@@ -1,8 +1,8 @@
 package com.jaymoskingdoms.client;
 
-import com.jaymoskingdoms.GearDemands;
+import com.jaymoskingdoms.player.gear.GearDemands;
 import com.jaymoskingdoms.Stats;
-import com.jaymoskingdoms.WeaponNeeds;
+import com.jaymoskingdoms.player.gear.WeaponNeeds;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;

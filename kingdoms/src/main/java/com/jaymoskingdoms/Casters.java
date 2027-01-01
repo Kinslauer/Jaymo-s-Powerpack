@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.night.undead.Thralls;
+import com.jaymoskingdoms.player.faith.PatronChampions;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;

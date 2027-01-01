@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.gear.Crude;
+import com.jaymoskingdoms.player.gear.Relics;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;

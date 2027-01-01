@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.client.champions;
 
-import com.jaymoskingdoms.Patron;
+import com.jaymoskingdoms.player.faith.Patron;
 import com.jaymoskingdoms.colossus.PatronShade;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;

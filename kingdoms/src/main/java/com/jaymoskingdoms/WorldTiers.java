@@ -7,6 +7,8 @@ import com.jaymoskingdoms.journal.RungJournal;
 import com.jaymoskingdoms.monsters.MonsterGear;
 import com.jaymoskingdoms.night.undead.Thralls;
 import com.jaymoskingdoms.night.werewolves.WerewolfPlayers;
+import com.jaymoskingdoms.player.faith.PatronChampion;
+import com.jaymoskingdoms.player.faith.PatronChampions;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -89,13 +91,13 @@ public final class WorldTiers {
 	/** A tiered hostile with no player of its tier within {@link #TIER_RANGE} for this long (ticks) falls to the tier of the nearest player. */
 	static final long FALL_TICKS = 12000L;
 	/** How near a great foe a player has to be when it falls to share the kill (the Ender Dragon: much further). */
-	static final double CREDIT_RANGE = 64.0, DRAGON_CREDIT_RANGE = 160.0;
+	public static final double CREDIT_RANGE = 64.0, DRAGON_CREDIT_RANGE = 160.0;
 	/** The wait between a player's tier changes (ticks; never for creative players). */
 	static final int CHANGE_COOLDOWN_TICKS = 1200;
 
 	/** Per tier, Hearth to Legend: what a tiered foe gains. Health, damage and speed are shares of its own. */
-	static final double[] HEALTH = {0.0, 0.15, 0.35, 0.60, 1.00};
-	static final double[] DAMAGE = {0.0, 0.10, 0.25, 0.40, 0.60};
+	public static final double[] HEALTH = {0.0, 0.15, 0.35, 0.60, 1.00};
+	public static final double[] DAMAGE = {0.0, 0.10, 0.25, 0.40, 0.60};
 	static final double[] ARMOR = {0.0, 2.0, 4.0, 7.0, 10.0};
 	static final double[] TOUGHNESS = {0.0, 0.0, 2.0, 4.0, 6.0};
 	static final double[] SPEED = {0.0, 0.0, 0.05, 0.08, 0.12};

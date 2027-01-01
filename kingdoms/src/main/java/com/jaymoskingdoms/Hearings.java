@@ -4,6 +4,7 @@ import com.jaymoskingdoms.fight.tactics.Rearm;
 import com.jaymoskingdoms.forms.Lasso;
 import com.jaymoskingdoms.money.Coinage;
 import com.jaymoskingdoms.money.Money;
+import com.jaymoskingdoms.player.faith.Vows;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;

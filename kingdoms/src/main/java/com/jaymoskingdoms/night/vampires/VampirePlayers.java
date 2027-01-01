@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.night.vampires;
 
 import com.jaymoskingdoms.CastleCourts;
-import com.jaymoskingdoms.Commandments;
+import com.jaymoskingdoms.player.faith.Commandments;
 import com.jaymoskingdoms.Deeds;
 import com.jaymoskingdoms.Faction;
 import com.jaymoskingdoms.Hemomancy;

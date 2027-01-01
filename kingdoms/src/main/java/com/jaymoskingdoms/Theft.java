@@ -2,6 +2,9 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.fight.stealth.ChestNoise;
 import com.jaymoskingdoms.fight.tactics.Comrades;
+import com.jaymoskingdoms.player.faith.Blessings;
+import com.jaymoskingdoms.player.faith.Commandments;
+import com.jaymoskingdoms.player.faith.Turning;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -293,12 +296,12 @@ public final class Theft {
 	}
 
 	/** Whether {@code player} is lighting a fire with what's in {@code hand}: flint and steel, a fire charge, flint struck on a rock. */
-	static boolean lightsFire(Player player, InteractionHand hand) {
+	public static boolean lightsFire(Player player, InteractionHand hand) {
 		return player.getItemInHand(hand).is(Items.FLINT_AND_STEEL) || player.getItemInHand(hand).is(Items.FIRE_CHARGE) || strikesFlint(player);
 	}
 
 	/** Whether a fire {@code player} lit at {@code pos} would be arson ({@link #kindled}, before it catches): where a faction's law holds, off a hearth. */
-	static boolean arson(ServerPlayer player, ServerLevel level, BlockPos pos) {
+	public static boolean arson(ServerPlayer player, ServerLevel level, BlockPos pos) {
 		if (player.isCreative() || level != Factions.level(level.getServer()) || level.getBlockState(pos.below()).is(BlockTags.INFINIBURN_OVERWORLD)) {
 			return false;
 		}
@@ -307,7 +310,7 @@ public final class Theft {
 	}
 
 	/** Whether opening the container at {@code pos} is going through someone else's stores ({@link #opened}): a faction's, not placed by them, nor theirs to take from. */
-	static boolean rummages(ServerPlayer player, ServerLevel level, BlockPos pos) {
+	public static boolean rummages(ServerPlayer player, ServerLevel level, BlockPos pos) {
 		Faction f = Factions.storageOwner(level.getServer(), pos);
 		return f != null && !f.fallen() && level == Factions.level(level.getServer()) && level.getBlockEntity(pos) instanceof Container
 			&& !Placed.byPlayer(player, level, pos, level.getBlockState(pos)) && !player.isCreative() && !exempt(player, f);
@@ -595,7 +598,7 @@ public final class Theft {
 	}
 
 	/** The crime breaking the block at {@code pos} is for {@code player}, or null if it's none (also asked before the break, {@link Vows}). */
-	static @Nullable Crime blockCrime(ServerPlayer player, ServerLevel level, BlockPos pos, BlockState state, @Nullable BlockEntity entity) {
+	public static @Nullable Crime blockCrime(ServerPlayer player, ServerLevel level, BlockPos pos, BlockState state, @Nullable BlockEntity entity) {
 		// (gb-tent) and the land's own blocks in your own homestead are yours (never anyone's goods there)
 		if (Placed.byPlayer(player, level, pos, state) || Homesteads.mayBreak(player, level, pos, state, entity)) {
 			// (0.5.46) breaking a block you placed yourself is no crime
@@ -1009,7 +1012,7 @@ public final class Theft {
 	 * (0.7.581) {@code f}'s faithful cast {@code player} out ({@link CastOut}): an outlaw there however well liked, no pardon,
 	 * and its guards after them now. Not a realm at war with theirs, nor their own crown's.
 	 */
-	static void castOut(ServerPlayer player, ServerLevel level, Faction f) {
+	public static void castOut(ServerPlayer player, ServerLevel level, Faction f) {
 		if (Wars.enemy(player, f) || Crowns.rules(level.getServer(), f, player.getUUID())) {
 			return;
 		}

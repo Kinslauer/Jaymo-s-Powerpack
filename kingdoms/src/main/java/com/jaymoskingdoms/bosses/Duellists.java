@@ -10,7 +10,7 @@ import com.jaymoskingdoms.Folk;
 import com.jaymoskingdoms.fight.tactics.MobCombat;
 import com.jaymoskingdoms.fight.tactics.MobShields;
 import com.jaymoskingdoms.Temperaments;
-import com.jaymoskingdoms.WeaponForms;
+import com.jaymoskingdoms.player.gear.WeaponForms;
 import com.jaymoskingdoms.fight.combat.Will;
 import java.util.ArrayList;
 import java.util.Map;

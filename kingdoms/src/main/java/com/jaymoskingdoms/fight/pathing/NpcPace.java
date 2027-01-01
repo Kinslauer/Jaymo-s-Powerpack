@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.fight.pathing;
 
-import com.jaymoskingdoms.CordonFolk;
+import com.jaymoskingdoms.player.faith.CordonFolk;
 import com.jaymoskingdoms.Folk;
 import com.jaymoskingdoms.JaymosKingdoms;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;

@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.fight.tactics.Comrades;
+import com.jaymoskingdoms.player.training.LessonSteps;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;

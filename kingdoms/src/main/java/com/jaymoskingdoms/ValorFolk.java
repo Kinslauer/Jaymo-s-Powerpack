@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.bosses.BossBars;
 import com.jaymoskingdoms.fight.combat.Will;
+import com.jaymoskingdoms.player.training.DrillBridge;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;

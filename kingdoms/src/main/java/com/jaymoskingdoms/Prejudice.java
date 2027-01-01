@@ -194,7 +194,7 @@ public final class Prejudice {
 	}
 
 	/** How far from human {@code e} is seen to be: a player's or villager's blood (a full mask hides a player's). */
-	static int degree(Entity e) {
+	public static int degree(Entity e) {
 		if (e instanceof Player p) {
 			return Math.max(GreenskinLife.degree(p), masked(p) ? 0 : degree(Heritage.of(p)) + (lizardKin(p) ? LIZARD_KIN : 0));
 		}

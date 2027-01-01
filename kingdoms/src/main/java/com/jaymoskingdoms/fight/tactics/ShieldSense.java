@@ -3,7 +3,7 @@ package com.jaymoskingdoms.fight.tactics;
 import com.jaymoskingdoms.Arrests;
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.Folk;
-import com.jaymoskingdoms.Javelins;
+import com.jaymoskingdoms.player.gear.Javelins;
 import com.jaymoskingdoms.Rulers;
 import com.jaymoskingdoms.WeaponModFlight;
 import com.jaymoskingdoms.fight.stealth.NpcEyes;

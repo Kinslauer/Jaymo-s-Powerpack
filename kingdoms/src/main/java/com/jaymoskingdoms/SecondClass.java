@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
 import com.jaymoskingdoms.money.Money;
+import com.jaymoskingdoms.player.faith.Patrons;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -44,12 +45,12 @@ public final class SecondClass {
 	/** The profession level of a master (the top rung of the villager ladder). */
 	static final int MASTER_LEVEL = 5;
 	/** What the lesson costs. */
-	static final int FEE_SILVER = 60;
+	public static final int FEE_SILVER = 60;
 	/**
 	 * (class trees, Andy's page note) What a first class costs a player who started with none: any villager of a trade that
 	 * grows the class (any rung, not only a master) teaches it.
 	 */
-	static final int FIRST_FEE_SILVER = 10;
+	public static final int FIRST_FEE_SILVER = 10;
 	/** The trades that grow each class. */
 	private static final Map<PlayerClass, Set<ResourceKey<VillagerProfession>>> MASTERS = new EnumMap<>(PlayerClass.class);
 
@@ -156,7 +157,7 @@ public final class SecondClass {
 	}
 
 	/** The option kinds ("learn:cleric") {@code master} offers {@code player} now. */
-	static List<String> offers(ServerPlayer player, Villager master) {
+	public static List<String> offers(ServerPlayer player, Villager master) {
 		List<String> out = new ArrayList<>();
 		if (Classes.classless(player)) {
 			// (class trees) no class yet: any villager of a class's trade teaches it as the first
@@ -186,7 +187,7 @@ public final class SecondClass {
 	}
 
 	/** (class trees) {@code player}, who started with no class, took a teacher's offer of a first class. */
-	static void acceptFirst(ServerPlayer player, LivingEntity teacher, String kind) {
+	public static void acceptFirst(ServerPlayer player, LivingEntity teacher, String kind) {
 		PlayerClass cls = classOf(kind);
 		if (cls == null || !Classes.classless(player) || !Money.canPay(player, Money.worth(FIRST_FEE_SILVER))) {
 			return;
@@ -212,7 +213,7 @@ public final class SecondClass {
 	}
 
 	/** {@code player} took a master's offer: the class screen opens if there is a pick to make, else the lesson is given. */
-	static void accept(ServerPlayer player, LivingEntity master, String kind) {
+	public static void accept(ServerPlayer player, LivingEntity master, String kind) {
 		PlayerClass cls = classOf(kind);
 		if (cls == null || !may(player, cls) || !Money.canPay(player, Money.worth(FEE_SILVER))) {
 			return;
