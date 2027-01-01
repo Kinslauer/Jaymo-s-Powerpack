@@ -1,26 +1,27 @@
 ---
 status: done
-task: Rework every dragon's wings
+task: 
 branch: claude/project-thread-pdsfqf
-with:
-pr: 4617
-mods: kingdoms
-versions:
+with: 
+pr: 4634
+mods: kingdoms, powers
+versions: 
 started: 2027-01-01
 owns:
-  - kingdoms/tools/gen_fire_dragon_geo.py
-  - kingdoms/tools/gen_zephyrus_geo.py
-  - kingdoms/tools/gen_aetherion_geo.py
-  - kingdoms/src/client/java/com/jaymoskingdoms/client/dragons/
+  - kingdoms/src/main/java/com/jaymoskingdoms/dragons
+  - kingdoms/src/client/java/com/jaymoskingdoms/client/dragons
+  - src/main/java/com/jaymospowers/power/web/DrakeBody.java
 ---
-# Rework every dragon's wings
+# claude-dragon-wings
 
-**Task:** Andy (2027-01-01): "I think all our dragons need the wing rework too. I know some of them are really struggling."
+**Task:** rework the wings of all the dragons, then look at every other winged creature and the players' wings.
 
 ## Plan
-- Picks page for Andy first: https://claude.ai/artifact/C4WxKsyoBA4gS61j2cCKwQ
-- The wings themselves wait for his answers and for #4615 (WingRig) to merge.
+- Dragons: #4626 and #4628 merged, #4634 open.
+- Then a page for Andy with the other winged ones, old beside new.
 
 ## Notes
-- #4617 comes first: Notus, Boreas, Zephyrus and Aetherion played their own poses with x and y the wrong way round.
-- 2027-01-01 04:03 PR #4617 is merged into master; moved to Agents/Done.
+- Each dragon's poses were drawn outside the game with the mod's own classes. Nothing has been seen in the game.
+
+## Done
+- 2027-01-01 02:13 PR #4634 is merged into master; moved to Agents/Done.

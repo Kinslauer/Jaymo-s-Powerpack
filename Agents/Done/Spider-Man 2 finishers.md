@@ -1,5 +1,5 @@
 ---
-status: running
+status: done
 task: 
 branch: claude/project-thread-ba5jv8
 with: 
@@ -21,3 +21,4 @@ owns:
 ## Done
 - #4614 web finishers, #4621 stealth takedowns and surroundings, #4627 symbiote and Octo arms, #4633 two players, beasts, big foes, and done to you.
 - Not played by Andy. Not tried: two real clients together, a giant, a vex, MCA villagers, GeckoLib foes, low-end mode.
+- 2027-01-01 02:13 PR #4633 is merged into master; moved to Agents/Done.
