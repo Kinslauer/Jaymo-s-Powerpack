@@ -157,7 +157,18 @@ final class WebSymbioteLayer extends RenderLayer<AvatarRenderState, PlayerModel>
 		if (emblem != null) {
 			coloredCutoutModelCopyLayerRender(this.hulk, emblem, poseStack, collector, lightCoords, state, -1, 2);
 		}
+		submitVeins(poseStack, collector, state, this.hulk);
 		WebBigHead.submit(poseStack, collector, lightCoords, state, this.getParentModel(), this.bigHead);
+	}
+
+	/** The big body's lit veins, over it (not on low-end machines, nor on a body nobody can see): the same model once more. */
+	static void submitVeins(PoseStack poseStack, SubmitNodeCollector collector, AvatarRenderState state, WebHulk.Model hulk) {
+		int lit = state.isInvisible || com.jaymospowers.client.LowEndMode.on() ? 0 : WebHulk.veins(state);
+		if (lit != 0) {
+			collector.order(2).submitModel(hulk, state, poseStack,
+				net.minecraft.client.renderer.rendertype.RenderTypes.eyes(WebStrainLook.texture(WebHulk.GLOW, state)),
+				net.minecraft.util.LightCoordsUtil.FULL_BRIGHT, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, lit, null, state.outlineColor);
+		}
 	}
 
 	/** The veins' frame now: cycling, so they pulse and writhe. */

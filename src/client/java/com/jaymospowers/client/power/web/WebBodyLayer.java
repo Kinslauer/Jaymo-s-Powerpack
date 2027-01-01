@@ -42,6 +42,8 @@ final class WebBodyLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 	/** Where each stored thing hangs (pixels, in the body's space: right hip, left hip, small of the back) and how big it is. */
 	private static final float[][] SLOTS = {{-5.2F, 9.5F, -0.3F}, {5.2F, 9.5F, -0.3F}, {0.0F, 7.0F, 2.9F}};
 	private static final float ITEM_SCALE = 0.36F;
+	/** On the big body they hang this much further out and are drawn this much bigger, the cape this much further back again (pixels). */
+	private static final float BIG_BODY_SCALE = 1.9F, BIG_CAPE_BACK = 6.0F;
 	private static final ItemStackRenderState ITEM = new ItemStackRenderState();
 
 	private final CapeModel cape = new CapeModel(capeMesh().bakeRoot());
@@ -81,10 +83,15 @@ final class WebBodyLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 		WebExecutionPose.applyModel(this.getParentModel(), state);
 		WebSuitGrowth.shift(this.getParentModel(), state);
 		this.getParentModel().body.translateAndRotate(poseStack);
+		float back = WebSuitGrowth.slender(state) ? 0.0F : BIG_CAPE_BACK / 16.0F * WebSuitGrowth.hulkness(state);
+		WebHulk.enlarge(poseStack, state, BIG_BODY_SCALE);
 		if (unfurl > 0.0F && !ownFirst) {
+			poseStack.pushPose();
+			poseStack.translate(0.0F, 0.0F, back / BIG_BODY_SCALE);
 			this.cape.pose(state, unfurl);
 			collector.submitModel(this.cape, state, poseStack, RenderTypes.entityCutout(WebStrainLook.texture(TEXTURE, state)), lightCoords,
 				OverlayTexture.NO_OVERLAY, state.outlineColor);
+			poseStack.popPose();
 		}
 		if (!arm.isEmpty()) {
 			List<ItemStack> stacks = arm.stacks();

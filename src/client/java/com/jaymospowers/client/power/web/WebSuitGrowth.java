@@ -363,10 +363,9 @@ public final class WebSuitGrowth {
 			WebHulk.Model hulk = (WebHulk.Model)model;
 			hulk.build(hulkBuilt(avatar), peeledHulk(avatar), k, avatar.ageInTicks, WebHulk.teeth(avatar));
 			hulk.breathe(avatar);
-			// elbows and knees bending with the stride (after the limbs are posed above), the elbows crooked in its crouch
+			// elbows and knees bending with the stride (after the limbs are posed above)
+			// (and its hands and feet, once every other pose is done: settle)
 			hulk.limbs(avatar);
-			hulk.elbowRight.xRot -= WebHulk.CROUCH_ELBOWS * k;
-			hulk.elbowLeft.xRot -= WebHulk.CROUCH_ELBOWS * k;
 		} else {
 			lay(player, avatar, role);
 			// (laid under the big body as it's built or peeled: stretched to its longer frame)
@@ -379,6 +378,48 @@ public final class WebSuitGrowth {
 		if (WebSymbioteClient.ownFirstPerson(avatar)) {
 			player.head.visible = false;
 		}
+	}
+
+	/**
+	 * After every other pose: the big body's elbows, knees, hands and feet follow what its arms and legs were left doing
+	 * ({@link WebHulkLimbs}). Set outright, so twice changes nothing.
+	 */
+	public static void settle(Model<?> model, Object state) {
+		if (state instanceof AvatarRenderState avatar && model instanceof WebHulk.Model hulk && MODELS.get(model) == Role.HULK) {
+			hulk.limbsAgain(avatar);
+			WebHulkLimbs.pose(avatar, hulk, hulkness(avatar));
+		}
+	}
+
+	/**
+	 * A pose that sets the body's parts outright (climbing, holding something, an execution) puts them back at a player's
+	 * joints: this moves the big body out to its frame again. Call it before the pose (so it eases from there) and after it,
+	 * then {@link #framed} once it's eased in. (The slender body's poses are left as they were.)
+	 */
+	static void frame(net.minecraft.client.model.HumanoidModel<?> model, AvatarRenderState state) {
+		float k = slender(state) ? 0.0F : hulkness(state);
+		if (k > 0.0F && !com.jaymospowers.client.PosedCopy.of(model)) {
+			WebHulk.shift(model, k);
+		}
+	}
+
+	/** Eased into a pose that was framed at both ends: it's in the frame, and isn't to be hunched or moved out again. */
+	static void framed(net.minecraft.client.model.HumanoidModel<?> model, AvatarRenderState state) {
+		if (!slender(state) && hulkness(state) > 0.0F) {
+			WebHulk.mark(model, true);
+			WebSlender.hunched(model);
+		}
+	}
+
+	/** This model is out in the big body's frame now, so its hips are where its legs are, not where a player's would be. */
+	public static boolean inFrame(net.minecraft.client.model.HumanoidModel<?> model) {
+		return WebHulk.moved(model.body) && WebHulk.moved(model.rightLeg);
+	}
+
+	/** It was in the frame, and has been turned about its own hips: it still is. */
+	public static void stillFramed(net.minecraft.client.model.HumanoidModel<?> model) {
+		WebHulk.mark(model, false);
+		WebSlender.hunched(model);
 	}
 
 	/**

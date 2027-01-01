@@ -96,5 +96,7 @@ public final class ModelPoses {
 		com.jaymospowers.client.wounds.HangingLimbPose.applyModel(model, state);
 		// two bodies in a scene: over everything
 		com.jaymospowers.client.finisher.ScenePose.applyModel(model, state);
+		// the symbiote's big body: its hands and feet follow whatever its arms and legs were left doing
+		WebSuitGrowth.settle(model, state);
 	}
 }
