@@ -321,19 +321,19 @@ final class ArsenalWings {
 	}
 
 	/** How much of a push is the armour being drawn into the gate. The wing comes out of it after. */
-	private static final double SWALLOW = 0.34;
+	private static final double SWALLOW = 0.3;
 
 	/** Pushing through the gate: every point of the wing runs into it, then the open wing comes out whole, narrow and straight back at first. */
 	private static WingPose through(WingPose w, double open) {
 		if (!push || open <= 0.0 || open >= 1.0) return w;
 		Vec3 gate = w.shoulder.z > 5.0 ? HIGH_GATE : GATE;
-		double s = open < SWALLOW ? 1.0 - smooth(open / SWALLOW) : smooth((open - SWALLOW) / (1.0 - SWALLOW));
+		double s = open < SWALLOW ? 1.0 - smooth(open / SWALLOW) : 1.0 - Mth.square((1.0 - open) / (1.0 - SWALLOW));
 		boolean out = open >= SWALLOW;
 		java.util.function.UnaryOperator<Vec3> f = p -> {
 			Vec3 d = p.subtract(gate);
 			if (!out) return gate.add(d.scale(s));
 			double far = Math.hypot(d.x, d.y);
-			return gate.add(d.x * Math.pow(s, 2.2), d.y * Math.pow(s, 1.5), d.z * s + far * 0.55 * s * (1.0 - s) * 1.6);
+			return gate.add(d.x * Math.pow(s, 1.6), d.y * Math.pow(s, 1.25), d.z * s + far * 0.55 * s * (1.0 - s) * 1.6);
 		};
 		Skin k = w.skin;
 		Skin skin = new Skin(f.apply(k.shoulder), f.apply(k.elbow), f.apply(k.wrist), f.apply(k.midBack), f.apply(k.hip), each(k.knuckles, f), each(k.tips, f),
