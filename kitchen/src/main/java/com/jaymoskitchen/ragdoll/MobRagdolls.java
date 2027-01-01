@@ -314,6 +314,10 @@ public final class MobRagdolls {
 		if (limp == null) {
 			return false;
 		}
+		if (limp.kept && !keep) {
+			// (the time it was held isn't counted against it: pulled off the ground, it flies before it gets up)
+			limp.ticks = Math.min(limp.ticks, MIN_LIMP);
+		}
 		limp.kept = keep;
 		return true;
 	}
