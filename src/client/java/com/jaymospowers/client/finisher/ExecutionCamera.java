@@ -128,7 +128,7 @@ public final class ExecutionCamera {
 		barsO = bars;
 		LocalPlayer self = minecraft.player;
 		Level level = minecraft.level;
-		Player executor = null;
+		Entity executor = null;
 		Finishers.Finish finish = null;
 		if (self != null && level != null && enabled()
 			&& !com.jaymospowers.client.UltimateCinematic.filming() && !com.jaymospowers.client.BeamCinematic.running()) {
@@ -143,6 +143,13 @@ public final class ExecutionCamera {
 						finish = theirs;
 						break;
 					}
+				}
+				// (or a mob doing one of those to you: com.jaymospowers.core.wounds.MobScenes)
+				Integer holder = executor != null ? null : self.getAttached(com.jaymospowers.core.finisher.ExecutionLock.HELD);
+				Entity by = holder == null ? null : level.getEntity(holder);
+				if (by instanceof net.minecraft.world.entity.Mob && ScenePose.stage(by) != null) {
+					executor = by;
+					finish = Finishers.of(by);
 				}
 			}
 		}

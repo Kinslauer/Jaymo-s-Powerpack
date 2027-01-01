@@ -99,6 +99,10 @@ public final class Ambushes {
 		if (!(body instanceof Mob mob) || player.isSpectator() || player.isPassenger() || player.isInWater() || spare && !Knockout.chokeable(mob)) {
 			return null;
 		}
+		Plan wild = Wilds.plan(player, mob, spare);
+		if (wild != null) {
+			return wild;
+		}
 		if (Opening.broken(body)) {
 			return wrench(player, mob, spare);
 		}
@@ -172,6 +176,9 @@ public final class Ambushes {
 		}
 		if (plan.hatch() != null) {
 			HATCHES.put(player.getUUID(), plan.hatch());
+		}
+		if (plan.kind().wild()) {
+			Wilds.begins(player, (Mob) body);
 		}
 		if (!plan.kind().unseen()) {
 			Opening.hold(body, plan.kind().length + 10);

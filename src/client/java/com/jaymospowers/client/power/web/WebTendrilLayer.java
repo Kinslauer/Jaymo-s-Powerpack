@@ -255,7 +255,7 @@ final class WebTendrilLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 	private static final float MORPH_MAX_REACH = 10.5F;
 
 	private final TendrilModel model;
-	/** The slender body's thin strands (WebSlender.STRANDS), and the big body's (WebHulk.STRANDS). */
+	/** The slender body's thin strands (WebSlender.RED_STRANDS), and the big body's (WebHulk.STRANDS). */
 	private final WebSlender.Strands strands, bigStrands;
 	private static TendrilModel firstPersonModel;
 	/** On a ridden mob's tendrils' state: they keep their old roots (it isn't in the slender body). */
@@ -269,8 +269,8 @@ final class WebTendrilLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 	WebTendrilLayer(RenderLayerParent<AvatarRenderState, PlayerModel> renderer) {
 		super(renderer);
 		this.model = new TendrilModel(createLayer().bakeRoot());
-		this.strands = new WebSlender.Strands(WebSlender.STRANDS);
-		this.bigStrands = new WebSlender.Strands(WebHulk.STRANDS);
+		this.strands = new WebSlender.Strands(WebSlender.RED_STRANDS, WebSlender.TAPER);
+		this.bigStrands = new WebSlender.Strands(WebHulk.STRANDS, 1.0F);
 	}
 
 	private static LayerDefinition createLayer() {
@@ -315,7 +315,7 @@ final class WebTendrilLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 		collector.submitModel(this.model, state, poseStack, RenderTypes.entityCutout(skin), lightCoords,
 			OverlayTexture.NO_OVERLAY, tint != 0 ? tint : -1, null, state.outlineColor);
 		if (tendrils.armor()) {
-			// the body's thin strands among them (WebSlender.STRANDS, WebHulk.STRANDS)
+			// the body's thin strands among them (WebSlender.RED_STRANDS, WebHulk.STRANDS)
 			collector.submitModel(WebSuitGrowth.slender(state) ? this.strands : this.bigStrands, state, poseStack, RenderTypes.entityCutout(skin), lightCoords,
 				OverlayTexture.NO_OVERLAY, tint != 0 ? tint : -1, null, state.outlineColor);
 		}
@@ -647,8 +647,8 @@ final class WebTendrilLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 		float size, boolean body) {
 		if (mobModel == null) {
 			mobModel = new TendrilModel(createLayer().bakeRoot());
-			mobStrands = new WebSlender.Strands(WebSlender.STRANDS);
-			mobBigStrands = new WebSlender.Strands(WebHulk.STRANDS);
+			mobStrands = new WebSlender.Strands(WebSlender.RED_STRANDS, WebSlender.TAPER);
+			mobBigStrands = new WebSlender.Strands(WebHulk.STRANDS, 1.0F);
 		}
 		AvatarRenderState own = new AvatarRenderState();
 		own.setData(WebSymbioteClient.TENDRILS, tendrils);
@@ -942,7 +942,7 @@ final class WebTendrilLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 				// the red one's four more on its slender body, WebSlender.RED_REST)
 				float[] sl = rest == null ? null : t < rest.length ? rest[t]
 					: slender && t >= FIRST_RED && t < FIRST_RED_SPARE ? WebSlender.RED_REST[t - FIRST_RED] : null;
-				float tThick = sl != null ? thick * sl[6] : thick, tLength = sl != null ? length * sl[7] : length;
+				float tThick = sl != null ? thick * sl[6] * (slender ? WebSlender.LEAN : 1.0F) : thick, tLength = sl != null ? length * sl[7] : length;
 				boolean upper = r[1] < UPPER_ROOT_Y;
 				float side = Math.signum(r[0]);
 				ModelPart base = this.parts[t][0];

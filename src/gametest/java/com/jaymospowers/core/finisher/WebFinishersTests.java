@@ -90,8 +90,8 @@ public final class WebFinishersTests {
 	public void everySceneKeepsItsMovesTime(GameTestHelper helper) {
 		int scenes = 0;
 		for (Kind kind : Kind.values()) {
-			// (the takedowns a spot makes, the tendrils' and the arms' have tests of their own: AmbushesTests, SuitFinishersTests)
-			if (!kind.scene() || kind.ambush() || kind.suit() || kind.arms() || kind == Kind.D_POUNCE) {
+			// (the takedowns a spot makes, the tendrils' and the arms', the beasts' and the two-man ones have tests of their own: AmbushesTests, SuitFinishersTests, WildFinishersTests)
+			if (!kind.scene() || kind.ambush() || kind.wild() || kind.together() || kind.suit() || kind.arms() || kind == Kind.D_POUNCE) {
 				continue;
 			}
 			scenes++;

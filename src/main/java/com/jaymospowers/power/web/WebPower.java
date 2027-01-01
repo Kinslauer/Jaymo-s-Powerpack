@@ -432,6 +432,7 @@ public final class WebPower implements Power {
 		});
 		ServerPlayNetworking.registerGlobalReceiver(WebNet.Wings.TYPE, (payload, ctx) -> INSTANCE.onWings(ctx.player(), payload.open()));
 		WebHanging.register();
+		WebMuzzle.register();
 		WebPerch.register();
 		WebFear.register();
 		WebGrudges.register();

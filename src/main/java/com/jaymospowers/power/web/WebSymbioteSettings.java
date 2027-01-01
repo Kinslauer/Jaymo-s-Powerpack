@@ -19,11 +19,12 @@ import net.minecraft.world.entity.player.Player;
  * {@link #off}: the fidgets, the jealousy and the requests of {@code WebSymbioteMind}/{@code WebSymbioteMemory} must
  * check {@code off(player, Setting.FIDGETS)}, {@code Setting.JEALOUSY} and {@code Setting.REQUESTS} before they act; the
  * one-time hints ({@code WebSymbioteBody#hint}) do. {@link Setting#EDGE} (the screen-edge membrane) is drawn on the client.
+ * {@link Setting#ALL_BLACK} is only offered to whoever has won the suit ({@link AllBlack}).
  */
 public final class WebSymbioteSettings {
 	/** The things that can be switched off. The bit of each is {@code 1 << ordinal()}: keep the order. */
 	public enum Setting {
-		FIDGETS, JEALOUSY, REQUESTS, HINTS, EDGE;
+		FIDGETS, JEALOUSY, REQUESTS, HINTS, EDGE, ALL_BLACK;
 
 		public int bit() {
 			return 1 << ordinal();
@@ -57,6 +58,7 @@ public final class WebSymbioteSettings {
 			} else {
 				ctx.player().setAttached(OFF, mask);
 			}
+			AllBlack.settle(ctx.player());
 		});
 	}
 

@@ -131,8 +131,11 @@ public final class HouseCrestsTests {
 		return Factions.update(server, house.id(), f -> f.withOverlord(lord.id()));
 	}
 
+	/** Ids of this test's own: what other tests leave on the next free one (a haven's arms) isn't theirs. */
+	private static int nextId = 910000;
+
 	private static Faction put(final MinecraftServer server, final String name, final BlockPos bell) {
-		final Faction village = Faction.create(Factions.nextId(server), FactionType.VILLAGE, name, DyeColor.RED, bell, List.of());
+		final Faction village = Faction.create(nextId++, FactionType.VILLAGE, name, DyeColor.RED, bell, List.of());
 		Factions.put(server, village);
 		return village;
 	}

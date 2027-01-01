@@ -42,5 +42,7 @@ abstract class WebModelFeatureRendererMixin {
 		com.jaymospowers.client.power.chrono.ChronoFlowPose.applyModel(submit.model(), submit.state());
 		// the big body's hands and feet follow whatever its arms and legs were left doing
 		com.jaymospowers.client.power.web.WebSuitGrowth.settle(submit.model(), submit.state());
+		// the red body's sinews, strung last
+		com.jaymospowers.client.power.web.WebSuitGrowth.finish(submit.model());
 	}
 }

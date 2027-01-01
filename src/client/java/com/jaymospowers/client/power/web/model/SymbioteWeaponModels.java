@@ -15,13 +15,12 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Renders ported Blockbench symbiote weapon models ({@code spearblade}, {@code vaelthorn_tip_blade},
- * {@code vaelthorn_lance_tip}, {@code luxumbra_lance_shot}) at the tip of {@code WebMorphLayer}'s weapon arm.
+ * {@code vaelthorn_lance_tip}) at the tip of {@code WebMorphLayer}'s weapon arm.
  */
 public final class SymbioteWeaponModels {
 	private static final Identifier MODEL_SPEARBLADE = id("symbiote_models/weapons/spearblade.bbmodel");
 	private static final Identifier MODEL_VAELTHORN_BLADE = id("symbiote_models/weapons/vaelthorn_tip_blade.bbmodel");
 	private static final Identifier MODEL_VAELTHORN_LANCE = id("symbiote_models/weapons/vaelthorn_lance_tip.bbmodel");
-	private static final Identifier MODEL_LUXUMBRA_LANCE = id("symbiote_models/weapons/luxumbra_lance_shot.bbmodel");
 
 	private static final Identifier TEX_SPEARBLADE = id("textures/entity/symbiote_models/weapons/spearblade.png");
 	private static final Identifier TEX_PREDATOR_SPEAR = id("textures/entity/symbiote_models/weapons/predator_spear.png");
@@ -29,7 +28,6 @@ public final class SymbioteWeaponModels {
 	private static final Identifier TEX_WHITE_SPEAR = id("textures/entity/symbiote_models/weapons/white_spear.png");
 	private static final Identifier TEX_VAELTHORN_BLADE = id("textures/entity/symbiote_models/weapons/vaelthorn_tip_blade.png");
 	private static final Identifier TEX_VAELTHORN_LANCE = id("textures/entity/symbiote_models/weapons/vaelthorn_lance_tip.png");
-	private static final Identifier TEX_LUXUMBRA_LANCE = id("textures/entity/symbiote_models/weapons/luxumbra_lance_shot.png");
 
 	private SymbioteWeaponModels() {
 	}
@@ -61,11 +59,7 @@ public final class SymbioteWeaponModels {
 		Identifier modelId;
 		Identifier texId;
 		int axisMode; // 0 = -X axis (spearblade), 1 = -Z axis (vaelthorn_tip_blade), 2 = +Z axis (lance tips)
-		if (spec == SymbioteModelSpec.LUXUMBRA && weapon == WebMorph.SPEAR) {
-			modelId = MODEL_LUXUMBRA_LANCE;
-			texId = TEX_LUXUMBRA_LANCE;
-			axisMode = 2;
-		} else if (spec == SymbioteModelSpec.VAELTHORN) {
+		if (spec == SymbioteModelSpec.VAELTHORN) {
 			if (weapon == WebMorph.SPEAR) {
 				modelId = MODEL_VAELTHORN_LANCE;
 				texId = TEX_VAELTHORN_LANCE;

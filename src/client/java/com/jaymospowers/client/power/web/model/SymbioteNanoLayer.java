@@ -101,6 +101,7 @@ public final class SymbioteNanoLayer extends RenderLayer<AvatarRenderState, Play
 			}
 		}
 		if ((mask & WebNanoGear.BIT_BLADE) != 0) {
+			// (on the model's left arm, which is the wearer's right: see SymbioteBbModel.matchPlayerPart)
 			SymbioteBbModel m = SymbioteBbModel.load(MODEL_BLADE);
 			if (m != null) {
 				m.submitAttached(poseStack, collector.order(1), RenderTypes.entityCutout(TEX_BLADE), lightCoords, parent, 1.02F * poured(state, 4), false);
