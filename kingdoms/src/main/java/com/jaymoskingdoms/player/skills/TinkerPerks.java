@@ -135,6 +135,11 @@ public final class TinkerPerks {
 		return Classes.is(player, PlayerClass.TINKERER) && ClassTrees.has(player, IMPLANT) > 0 || com.jaymoskingdoms.Cogtails.tinkerHands(player);
 	}
 
+	/** (Jaymo's Powers calls this by reflection, {@code power.web.Pallbearer}.) Whether {@code player} is a Tinkerer. */
+	public static boolean tinkerer(Player player) {
+		return Classes.is(player, PlayerClass.TINKERER);
+	}
+
 	static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(TinkerPerks::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {

@@ -1,0 +1,10 @@
+{
+	"entity.jaymospowers.pallbearer": "The Pallbearer",
+	"entity.jaymospowers.pallbearer_joint": "The Pallbearer",
+	"entity.jaymospowers.pallbearer.ankle": "The Pallbearer's ankle",
+	"entity.jaymospowers.pallbearer.knee": "The Pallbearer's knee",
+	"entity.jaymospowers.pallbearer.chest": "The Pallbearer's chest, open",
+	"message.jaymospowers.pallbearer.cannot": "It's all nerve and wire in there. You don't know where to put your hands.",
+	"message.jaymospowers.pallbearer.in": "It gets up with you. Walk, left click to stamp, right click to swat.",
+	"message.jaymospowers.pallbearer.left": "The black will hold for %s more seconds."
+}
