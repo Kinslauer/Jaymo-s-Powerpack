@@ -2422,7 +2422,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		FieldWeather.register();
 		// where the old dead rose (dried, bloated, pale, frostbitten) and whose villagers they were (and its attachment)
 		LOGGER.debug("risen look attachment: {}", RisenLooks.ROSE);
+		LOGGER.debug("drowned crew attachment: {}", com.jaymoskingdoms.night.undead.DrownedCrews.WORE);
 		RisenLooks.register();
+		com.jaymoskingdoms.night.undead.DrownedCrews.register();
 		// and the bodies some of them rose in (the Gravebound, the Starveling, the Fallen Soldier), with their eggs
 		RisenBodies.register();
 		BoneBodies.register();

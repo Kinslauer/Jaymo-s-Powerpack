@@ -33523,3 +33523,11 @@ it always was. With a full stomach nothing changes; with an empty one they start
 - Art: our own, drawn for this (pink and green moss, black twigs).
 - Cost: leaves that shed tick at the game's random tick rate, and do nothing but a quick check off Mohknee or out of winter. Every cherry, oak, birch, maple and ginkgo block on Mohknee changes once at the start of winter and once at the start of spring, spread over a few minutes. Not measured.
 - Not tested: not seen in the game. Frame and tick cost weren't measured, and it wasn't tried in low-end mode or on the Deck.
+
+## 0.28.74 (2027-01-01): The drowned wear what they drowned in (#4654)
+
+- Most grown drowned now come up in a sailor's, fisher's, whaler's or pirate's clothes, and now and then a captain's coat and hat: 60 looks, made from our own sailors' outfits, soaked, torn and hung with weed.
+- The water decides who you meet: fishers in rivers and swamps, whalers in cold and deep sea, pirates in warm seas.
+- About one in four is still the plain old drowned. Children stay plain.
+- Drowned already in your world are dressed the next time they load.
+- Checked with game tests and offline drawings. Not seen in game.

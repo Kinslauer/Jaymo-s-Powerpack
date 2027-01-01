@@ -23154,3 +23154,8 @@ What Jaymo's Kingdoms' weapon forms ask of Powers, brought onto the new fight wi
 - The Maelstrom: waves roll in only from the sides where there's water within about 10 blocks of the dome. On dry land none come.
 - The Maelstrom comes down as one thin sheet and leaves a real puddle, an eighth of a block deep. No puddle where mobs aren't allowed to change the world, or where water dries up at once.
 - Checked by compiling and by drawing the three new poses offline. Not seen in game.
+
+## 0.42.31 (2027-01-01): A test that Kitchen's blades take the limb you aimed at (#4655)
+
+- Nothing changes in Powers itself: the left and right mix-up was in Kitchen's own copy (see its notes). The game test
+  (`LimbSidesTests.kitchensBladesTakeTheLimbLookedAt`) lives here, where the game tests run with Kitchen's built jar.

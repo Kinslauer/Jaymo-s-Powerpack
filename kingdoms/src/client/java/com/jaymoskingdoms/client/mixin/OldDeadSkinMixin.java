@@ -1,9 +1,11 @@
 package com.jaymoskingdoms.client.mixin;
 
+import com.jaymoskingdoms.client.DrownedCrewSkins;
 import com.jaymoskingdoms.client.OldDeadSkins;
 import net.minecraft.client.renderer.entity.AbstractZombieRenderer;
 import net.minecraft.client.renderer.entity.state.ZombieRenderState;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.monster.zombie.Drowned;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -19,6 +21,9 @@ abstract class OldDeadSkinMixin {
 		at = @At("TAIL"))
 	private void jaymoskingdoms$oldDead(Zombie zombie, ZombieRenderState state, float partialTicks, CallbackInfo ci) {
 		OldDeadSkins.extract(zombie, state);
+		if (zombie instanceof Drowned) {
+			DrownedCrewSkins.extract(zombie, state);
+		}
 	}
 
 	@Inject(
