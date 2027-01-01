@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-31 23:04). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-31 23:16). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -25,12 +25,15 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4621 takedowns the spot makes, weapons torn out of hands, and things pulled down on people (Powers, 2027-01-01)
+- [ ] #4620 the Pallbearer: a giant a hundred blocks tall walks with the Reef King on the last nights (Powers, Kingdoms, 2027-01-01)
 - [ ] #4617 four dragons' poses the right way round (Kingdoms, 2027-01-01)
 - [ ] #4616 the Bellwardens: people who hunt symbiotes once the sky has broken (Powers, Kingdoms, 2027-01-01)
 - [ ] #4614 web slingers have fourteen finishers of their own (Powers, Kitchen, 2027-01-01)
 - [ ] #4613 more block and parry sounds (Powers, 2027-01-01)
 - [ ] #4610 game tests for ash (Kingdoms, Kitchen, 2027-01-01)
 - [ ] #4607 the Big Suit is The Wound - a new five block body, hands and feet that bend, glowing veins (Powers, 2027-01-01)
+- [ ] #4606 every Mohknee house has its own crest (Kingdoms, 2027-01-01)
 - [ ] #4604 the camera can follow the one your lock holds out of combat (Powers, Kingdoms, Kitchen, 2027-01-01)
 - [ ] #4601 follow Kingdoms' moved gear, faith and training (Powers, Kingdoms, Kitchen, 2027-01-01)
 - [ ] #4603 lookouts in the Blossom watch towers, straw hats on the farmers (Kingdoms, 2026-12-31)
@@ -82,10 +85,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4543 remove Interactive Foliage and SWAY API for now (Powers, 2026-12-31)
 - [ ] #4542 People sitting on stairs, benches and chairs no longer float (Kingdoms, 2026-12-31)
 - [ ] #4541 The Wolf in the Wood (Kingdoms, 2026-12-31)
-- [ ] #4539 After Longbone: who was there, and whether the crew go home (Powers, Kingdoms, 2026-12-31)
-- [ ] #4538 What the Well Was Promised (Kingdoms, 2026-12-31)
-- [ ] #4535 The Lantern That Went Out: nights two and three (Kingdoms, 2026-12-31)
-- …and 1712 older ones.
+- …and 1715 older ones.
 
 ## Health
 
