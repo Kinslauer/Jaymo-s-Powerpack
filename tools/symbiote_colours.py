@@ -25,6 +25,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+import symbiote_tongues
+
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = "src/main/resources/assets/jaymospowers/"
 TEX = ASSETS + "textures/entity/symbiote_models/"
@@ -299,6 +301,8 @@ def main(forms):
     for form in forms or RULES:
         paint(form)
     print("painted", len(forms or RULES), "forms")
+    # (the sheets are painted from the first art, which has no such tongue on it)
+    symbiote_tongues.main(forms or list(RULES))
 
 
 if __name__ == "__main__":
