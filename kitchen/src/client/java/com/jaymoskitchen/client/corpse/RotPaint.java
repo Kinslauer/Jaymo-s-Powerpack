@@ -66,8 +66,8 @@ final class RotPaint {
 	private RotPaint() {
 	}
 
-	/** Paints {@code wear} ({@link Wear#PAINT_MASK}) onto {@code pixels}, {@code width} across; {@code regions} null when the body's parts aren't known. */
-	static void weather(int[] pixels, int width, Regions regions, int wear, Coat coat) {
+	/** Paints {@code wear} ({@link Wear#PAINT_MASK}) onto {@code pixels}, {@code width} across; {@code regions} null when the body's parts aren't known; {@code eaten}: something bared the bone, not the rot. */
+	static void weather(int[] pixels, int width, Regions regions, int wear, Coat coat, boolean eaten) {
 		int charred = Wear.get(wear, Wear.CHAR), dark = Math.min(Wear.get(wear, Wear.DARK), Wear.LEVELS);
 		int bare = Math.min(Wear.get(wear, Wear.BARE), Wear.LEVELS), grey = Wear.get(wear, Wear.GREY);
 		boolean frozen = Wear.frozen(wear), dried = dark >= DRIED_AT;
@@ -100,7 +100,7 @@ final class RotPaint {
 					if (bare > 0 && regions != null && (regions.part[i] & EYE) != 0) {
 						toward(c, SOCKET, 1.0F, 1.0F);
 					} else {
-						skin(c, x, y, part, cell, shade, dark, bare, dried);
+						skin(c, x, y, part, cell, shade, dark, bare, dried, eaten);
 					}
 				}
 				case CLOTH -> {
@@ -129,7 +129,7 @@ final class RotPaint {
 		}
 	}
 
-	private static void skin(float[] c, int x, int y, int part, float cell, float shade, int dark, int bare, boolean dried) {
+	private static void skin(float[] c, int x, int y, int part, float cell, float shade, int dark, int bare, boolean dried, boolean eaten) {
 		if (dark > 0) {
 			toward(c, BRUISE, shade, BRUISE_SHARE * dark);
 			float depth = SORES[dark] - cell;
@@ -151,7 +151,7 @@ final class RotPaint {
 			toward(c, hash(x, y / 5, 33) % 3 == 0 ? SINEW : HIDE, shade, HIDE_MOST * Math.min(1.0F, (bare + 1) / (float) Wear.LEVELS));
 		}
 		// the skull shows first; ribs under the hide of the trunk; the rest of it clings
-		float past = part == HEAD ? cell - FACE_LATER - SKULL_SOONER - BARED[bare] : cell - (dried && part != ANY ? BARED_DRY : BARED)[bare];
+		float past = part == HEAD ? cell - FACE_LATER - SKULL_SOONER - BARED[bare] : cell - (dried && !eaten && part != ANY ? BARED_DRY : BARED)[bare];
 		if (dried && part == TRUNK && bare >= RIBS_AT && y % RIB_EVERY == 0 && hash(x / 3, y, 35) % 5 != 0) {
 			past = Math.min(past, -RIM);
 		}

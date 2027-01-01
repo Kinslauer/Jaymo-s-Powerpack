@@ -3,5 +3,6 @@
 - **Dead villagers rot**: MCA draws people as skin, clothes, hair and face layers, and the rot was only painted on a body model it never draws, so they lay fresh until they were a skeleton. Each layer now rots its own way: clothes stain and wear into holes, hair falls out, eyes sink to dark sockets.
 - **Bones match the body**: a skeleton left by rot has scraps of dried hide on it. Red scraps are kept for bodies that were eaten or butchered.
 - **No swelling** for a body that was cut open, gutted, eaten or burnt, nor with streamer safe on.
+- **Eaten bodies** keep the bone that was bared as the rest of them dries.
 - `Wear` (swelling, drying, `DRY_BIT`), `Decay`, `CorpseEntity#rotShare`/`#swell`, client `RotPaint`, `Swell`, `McaRot`, `McaLayerRotMixin`.
 - Stages looked at in an offline render of the player and cow models; not seen in game. GeckoLib bodies are painted as before and don't change shape.

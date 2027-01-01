@@ -53,6 +53,10 @@ public final class Dressed {
 	private static final float SCRAPS_COVER = 0.17F, SCRAPS_STAIN = 0.14F;
 	/** The scraps dried there as the body rotted ({@link Wear#DRY_BIT}): old hide, not raw meat. */
 	static final int DRY_SCRAPS = 1 << 11;
+	/** Bone shows where something ate it ({@link CorpseEntity#eatenInto}): the one bit over the scorched parts'. */
+	static final int EATEN = 1 << 31;
+	/** More painted copies than this (16 KB each, mostly) and they're all let go, to be painted again as they're seen. */
+	private static final int MOST_COPIES = 2048;
 	private static final int CHARCOAL = 0x1A1512;
 	/** Lava's scorch: how far toward charcoal (its darker ring round each face, nearly all the way), and one ember-dark fleck in this many pixels. */
 	private static final float SCORCH_SHARE = 0.82F, SCORCH_RING = 0.95F;
@@ -126,7 +130,8 @@ public final class Dressed {
 		}
 		if ((dressed >> WEAR_SHIFT & Wear.PAINT_MASK) != 0) {
 			RotPaint.Regions regions = model == null ? null : regions(model.root(), painted.getWidth(), painted.getHeight());
-			repaint(painted, pixels -> RotPaint.weather(pixels, painted.getWidth(), regions, dressed >> WEAR_SHIFT & Wear.PAINT_MASK, coat));
+			repaint(painted, pixels -> RotPaint.weather(pixels, painted.getWidth(), regions, dressed >> WEAR_SHIFT & Wear.PAINT_MASK, coat,
+				(dressed & EATEN) != 0));
 		}
 		if ((dressed >> SCRAPS_SHIFT & SCRAPS_MASK) != 0) {
 			int level = dressed >> SCRAPS_SHIFT & SCRAPS_MASK;
@@ -147,10 +152,10 @@ public final class Dressed {
 	 */
 	static Identifier layer(Model<?> model, Object state, Identifier texture, RotPaint.Coat coat) {
 		Integer dressed = state instanceof EntityRenderState renderState ? renderState.getData(KEY) : null;
-		int wear = dressed == null ? 0 : dressed & Wear.PAINT_MASK << WEAR_SHIFT;
-		if (wear == 0) {
+		if (dressed == null || (dressed & Wear.PAINT_MASK << WEAR_SHIFT) == 0) {
 			return texture;
 		}
+		int wear = dressed & (Wear.PAINT_MASK << WEAR_SHIFT | EATEN);
 		return DONE.computeIfAbsent(model, m -> new HashMap<>()).computeIfAbsent(texture + "#" + wear + coat, k -> paint(model, texture, wear, coat));
 	}
 
@@ -161,11 +166,22 @@ public final class Dressed {
 			return tint;
 		}
 		int wear = dressed >> WEAR_SHIFT;
-		float k = Math.max(Wear.get(wear, Wear.DARK) * 0.15F, Math.min(Wear.get(wear, Wear.BARE), Wear.LEVELS) / (float) Wear.LEVELS);
+		float k = Math.max(Wear.get(wear, Wear.DARK) * 0.05F, Math.min(Wear.get(wear, Wear.BARE), Wear.LEVELS) / (float) Wear.LEVELS);
 		return k <= 0.0F ? tint : ARGB.srgbLerp(Math.min(1.0F, k), tint, tint | 0xFFFFFF);
 	}
 
-	/** Every painted copy let go (you left the world). */
+	/** Between frames: the painted copies are let go if there are too many ({@link #MOST_COPIES}). */
+	public static void trim() {
+		int copies = 0;
+		for (Map<String, Identifier> each : DONE.values()) {
+			copies += each.size();
+		}
+		if (copies > MOST_COPIES) {
+			clear();
+		}
+	}
+
+	/** Every painted copy let go. */
 	public static void clear() {
 		for (Map<String, Identifier> copies : DONE.values()) {
 			for (Identifier id : copies.values()) {

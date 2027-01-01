@@ -46,6 +46,8 @@ public final class Studying {
 	static final int LOOK_EVERY = 4, NOTE_EVERY = 20;
 	/** What each of a Tinkerer's notes is worth (ticks of watching), over the watching that goes on anyway. */
 	static final int NOTE_WORTH = 40;
+	/** A beast that slips out of sight or reach while it's studied is waited for this long (ticks) before it's lost. */
+	static final int LOST_TICKS = 15;
 
 	/** What the key does to the one held: nothing, learns its page, opens its page, or notes down the ability it's using. */
 	public static final int NOTHING = 0, PAGE = 1, KNOWN = 2, ABILITY = 3;
@@ -76,7 +78,7 @@ public final class Studying {
 
 	private static final class Held {
 		final int id;
-		int ticks, study;
+		int ticks, study, lost;
 
 		Held(int id) {
 			this.id = id;
@@ -121,13 +123,19 @@ public final class Studying {
 				continue;
 			}
 			LivingEntity target = target(player);
+			if (held != null && target == null && player.isAlive() && ++held.lost <= LOST_TICKS) {
+				continue;
+			}
+			if (held != null && target != null) {
+				held.lost = 0;
+			}
 			int does = target == null ? NOTHING : does(player, target);
-			if (held != null && target != null && target.getId() != held.id) {
-				// the lock moved on to another: the key has to go down again (one only out of sight a moment just waits)
+			if (held != null && (target == null || target.getId() != held.id)) {
+				// lost, or the lock moved on to another
 				HELD.remove(player.getUUID());
 				held = null;
 			}
-			boolean learned = held != null && target != null && study(player, target, does, held);
+			boolean learned = held != null && study(player, target, does, held);
 			if (learned) {
 				does = does(player, target);
 			}

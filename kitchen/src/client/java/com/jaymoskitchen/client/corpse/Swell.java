@@ -83,9 +83,37 @@ public final class Swell {
 			ModelPart part = Severed.part(root, i);
 			if (part != null) {
 				float by = (1.0F + LIMBS * swell) * (1.0F - (1.0F - (i == 0 ? HEAD_DRY : LIMB_DRY)) * dry);
-				scale(part, by, by);
+				ModelPart upper = half(part, "jaymoskitchen_upper"), lower = half(part, "jaymoskitchen_lower");
+				if (upper != null && lower != null) {
+					// bent at the knee or elbow (LimbSplitter): each half by its own length, or the lower one would be cut short
+					scale(upper, by, by);
+					scale(lower, by, by);
+				} else {
+					scale(part, by, by);
+				}
 			}
 		}
+		if (dry > 0.0F) {
+			// MCA's chest is a part of its own beside the trunk: it goes flat with it
+			for (String name : CHEST) {
+				ModelPart chest = root.hasChild(name) ? root.getChild(name) : null;
+				if (chest != null) {
+					CHANGED.add(chest);
+					WAS.add(new float[] {chest.x, chest.y, chest.z, chest.xScale, chest.yScale, chest.zScale});
+					chest.xScale *= 1.0F - (1.0F - TRUNK_DRY) * dry;
+					chest.yScale *= 1.0F - dry;
+					chest.zScale *= 1.0F - dry;
+				}
+			}
+		}
+	}
+
+	private static final String[] CHEST = {"breasts", "breastplate"};
+
+	/** One of a bent limb's two halves while it's drawn as them, else null. */
+	private static @Nullable ModelPart half(ModelPart limb, String name) {
+		ModelPart half = limb.hasChild(name) ? limb.getChild(name) : null;
+		return half != null && half.visible ? half : null;
 	}
 
 	/** {@code part} made {@code thin} times as thick through its thinnest side and {@code wide} across the next, its length kept, about its box's middle. */

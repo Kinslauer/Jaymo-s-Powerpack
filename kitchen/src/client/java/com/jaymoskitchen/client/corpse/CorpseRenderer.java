@@ -127,7 +127,7 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 		}
 		// and the parts lava scorched (in its dressed number), on a player's body too
 		int scorched = corpse.dressed() & com.jaymoskitchen.corpse.Scorch.MASK << com.jaymoskitchen.corpse.Scorch.SHIFT;
-		return wear << Dressed.WEAR_SHIFT | scorched | scraps(corpse);
+		return wear << Dressed.WEAR_SHIFT | scorched | scraps(corpse) | (corpse.eatenInto() ? Dressed.EATEN : 0);
 	}
 
 	/**

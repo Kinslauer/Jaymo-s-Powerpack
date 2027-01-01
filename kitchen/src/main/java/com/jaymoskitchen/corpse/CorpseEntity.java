@@ -177,6 +177,8 @@ public class CorpseEntity extends Entity {
 	private static final EntityDataAccessor<Integer> ROT = SynchedEntityData.defineId(CorpseEntity.class,
 		EntityDataSerializers.INT);
 	private static final int NO_SWELL = 128;
+	/** Beside it: something has eaten it to the bone somewhere, so bone shows there however the rest dries. */
+	private static final int EATEN = 256;
 	/** How much of the way to where its swelling should be a body goes each tick on the client, so one cut open goes down, not flat at once. */
 	private static final float SWELL_EASE = 0.12F;
 	private float swellNow = -1.0F;
@@ -1428,6 +1430,11 @@ public class CorpseEntity extends Entity {
 		return (this.entityData.get(ROT) & NO_SWELL - 1) / 100.0F;
 	}
 
+	/** Whether bone shows on it because something ate it there, not because it rotted. */
+	public boolean eatenInto() {
+		return (this.entityData.get(ROT) & EATEN) != 0;
+	}
+
 	/** Client: how swollen it's drawn now, 0 to 1 ({@link Wear#swelling}), easing down once something lets the gas out. */
 	public float swell() {
 		float want = (this.entityData.get(ROT) & NO_SWELL) != 0 ? 0.0F : Wear.swelling(rotShare());
@@ -1443,11 +1450,11 @@ public class CorpseEntity extends Entity {
 	/** Server ({@link Decay}): it has rotted this far. Its belly bursts, heard close by, as it passes {@link Wear#BURST_AT}. */
 	void setRot(float share, boolean swells) {
 		int now = Mth.clamp(Math.round(share * 100.0F), 0, 100) | (swells ? 0 : NO_SWELL);
-		int was = this.entityData.get(ROT);
+		int all = this.entityData.get(ROT), was = all & ~EATEN;
 		if (now == was) {
 			return;
 		}
-		this.entityData.set(ROT, now);
+		this.entityData.set(ROT, now | all & EATEN);
 		int burst = Math.round(Wear.BURST_AT * 100.0F);
 		if (swells && was < burst && was >= Math.round(Wear.SWELL_FROM * 100.0F) && now >= burst && level() instanceof ServerLevel level) {
 			level.playSound(null, getX(), getY(), getZ(), SoundEvents.SLIME_SQUISH, SoundSource.NEUTRAL, 0.5F, 0.55F);
@@ -1879,6 +1886,7 @@ public class CorpseEntity extends Entity {
 		int level = Math.min(Wear.LEVELS, (int) (share * (Wear.LEVELS + 1)));
 		if (level > Wear.get(wear(), Wear.BARE)) {
 			setWear(Wear.with(wear(), Wear.BARE, level));
+			this.entityData.set(ROT, this.entityData.get(ROT) | EATEN);
 		}
 	}
 
@@ -7393,6 +7401,7 @@ public class CorpseEntity extends Entity {
 		this.entityData.set(PINNED, input.getIntOr("Pinned", -1));
 		setHook(input.getLong("Hook").map(BlockPos::of).orElse(null));
 		this.entityData.set(WEAR, input.getIntOr("Wear", 0));
+		this.entityData.set(ROT, input.getIntOr("Rot", NO_SWELL));
 		this.collapsed = input.getBooleanOr("Collapsed", false);
 		this.knocks = input.getIntOr("Knocks", 0);
 		this.riseAt = input.getIntOr("RiseAt", 0);
@@ -7488,6 +7497,7 @@ public class CorpseEntity extends Entity {
 			output.putLong("Hook", hook.asLong());
 		}
 		output.putInt("Wear", wear());
+		output.putInt("Rot", this.entityData.get(ROT));
 		output.putBoolean("Collapsed", collapsed);
 		output.putInt("Knocks", knocks);
 		if (riseAt > 0) {
