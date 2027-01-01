@@ -180,12 +180,14 @@ class Cast:
         return crew.call("look", id=thing["id"], ms=round(ms * time.slow)) if isinstance(thing, dict) else crew.call("look", x=thing[0], y=thing[1], z=thing[2], ms=round(ms * time.slow))
 
     def view(self, which):
-        """first, behind or front: F5 until the camera is there."""
+        """first, behind or front: its key until the camera is there. (F5 goes between first and behind only: the front has its own key, F7)"""
         want = {"first": "FIRST_PERSON", "behind": "THIRD_PERSON_BACK", "front": "THIRD_PERSON_FRONT"}[which]
-        for _ in range(4):
+        for _ in range(5):
             if crew.call("camera").get("camera") == want:
-                return
-            self.key("key.togglePerspective"); time.sleep(.3)
+                return True
+            self.key("key.jaymospowers.front_camera" if which == "front" else "key.togglePerspective"); time.sleep(.3)
+        self.note(f"the camera never went to {which}")
+        return False
 
     def close(self):
         """Shuts whatever screen is open."""

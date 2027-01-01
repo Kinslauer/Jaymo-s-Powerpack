@@ -89,10 +89,14 @@ def every_page(c):
     c.key(MENU_KEY)
     if not c.check("H opens the menu", c.until(lambda: showing() != "none", 15), showing()):
         return
-    seen, knock = [], []
+    seen, knock, under = [], [], {}
 
     def page():
         s = crew.call("screen")
+        # (the bar is 26 high: a heading there is behind it. Words a page paints itself can't be asked for, so the film shows those)
+        hid = [p["text"] for p in s.get("parts", []) if p.get("is") == "StringWidget" and p.get("text") and p["at"][1] < 26]
+        if hid:
+            under[s["screen"].split(".")[-1]] = hid
         return s.get("screen", "none"), s.get("title"), len(s.get("parts", []))
 
     def turn(c, by):
@@ -124,6 +128,7 @@ def every_page(c):
     names = {s.split(".")[-1] for s in seen}
     missing = [p for p in PAGES if p not in names]
     c.check("every page was reached", not missing, f"missing {missing}; saw {sorted(names)}")
+    c.check("no page's heading is behind the menu's bar", not under, under)
     c.check("the Knockout button on the Character page flips", len(knock) == 2 and knock[0] and knock[0] != knock[1], knock)
 
 
@@ -135,10 +140,22 @@ def wheels_open_by(c, tap):
     click(627, 13)
     shows(c, "menu.SettingsScreen")
     mode = lambda: held_by("com.jaymospowers.client.WheelMode", "tap")
-    for _ in range(2):
-        if mode() != tap:
-            click(412, 194)
-            c.until(lambda: mode() == tap, 3)
+    # (rows are 16 apart. Which one is Wheels moves as settings are added, so a row that turns out to be another one is stepped back)
+    for turn in range(8):
+        for y in (305, 289, 273) if turn == 0 else (305,):
+            if mode() == tap:
+                break
+            click(412, y)
+            if c.until(lambda: mode() == tap, 1, .2):
+                break
+            if "menu.SettingsScreen" not in showing():
+                c.note(f"the row at {y} opened {showing()}")
+                return False
+            click(412, y, "right")
+        if mode() == tap:
+            break
+        crew.call("cursor", x=412, y=200)
+        c.scroll(-1); time.sleep(.3)
     time.sleep(1)
     return mode() == tap
 
@@ -184,7 +201,7 @@ def tap_to_open(c):
        needs="Hold ], pick Wave: it is readied and said so, Wheel pick (Left Control) waves, and the wheel's middle clears it")
 def readies(c):
     c.stage()
-    c.view("front")
+    c.check("the camera stands in front of the player", c.view("front"))
     done = {}
 
     def choose(c):
@@ -225,7 +242,7 @@ def readies(c):
 def glance(c):
     c.stage()
     c.op("gamemode survival @s")
-    c.op("effect give @s minecraft:speed 120 0 true")
+    c.op("effect give @s minecraft:speed 120 0")    # (with its icon: one that runs down on show once kept the bars up for good)
     c.look(0, 60)
     time.sleep(14)                                 # (a bar that has just changed stays up a few seconds of its own)
     rest = picture("glance-rest")
@@ -240,7 +257,7 @@ def glance(c):
     c.film("looking at a bare floor: no hearts, food or hotbar and only one word by the crosshair. Caps Lock held: hearts, food, hotbar, the effect icon and, near the top, a line with the biome and coordinates fade in. Let go: all fade out",
            10, peek)
     after = picture("glance-after")
-    for what, box in (("the place line near the top", (400, 60, 880, 130)), ("the bars and hotbar at the foot", (440, 610, 840, 718))):
+    for what, box in (("the place line near the top", (400, 0, 880, 60)), ("the bars and hotbar at the foot", (440, 610, 840, 718))):
         up, left = changed(rest, c.seen, box), changed(rest, after, box)
         c.check(f"{what}: comes up while Caps Lock is held", up > 300, f"{up} dots changed")
         c.check(f"{what}: gone again after", left < max(150, up // 5), f"{left} dots still changed")
@@ -291,7 +308,13 @@ def journal(c):
     c.until(lambda: c.near("minecraft:zombie", 8), 10)
     c.op("damage @e[type=minecraft:zombie,distance=..8,limit=1] 200 minecraft:player_attack by @s")
     c.key("key.jaymoskingdoms.journal")
-    if not shows(c, "JournalScreen", 8):
+    c.until(lambda: showing() != "none", 8)
+    other = showing()
+    if other != "none" and "JournalScreen" not in other:
+        c.check("no other mod's window comes up on the journal's key", False, other)
+        c.close(); time.sleep(1)
+        c.key("key.jaymoskingdoms.journal")
+    elif other == "none":
         c.note("this character wears no journal: given one")
         c.op("give @s jaymoskingdoms:journal")
         c.key("key.jaymoskingdoms.journal")
@@ -451,11 +474,25 @@ def class_screen(c):
             break
     c.check("the class has a tab there", says(c, "Change path", 3), texts(c))
 
+    picked = []
+
     def look(c):
-        for x in (146, 198, 250, 302, 354):
-            click(x, 84); time.sleep(1.2)
-    c.film("the leveling window on the class's tab: a tree of perks joined by lines; your character on the right; as perks are pressed, their names and words stand under the character, inside the panel",
+        perk = lambda: held_by("com.jaymoskingdoms.client.ClassTreeTab", "selected")
+        for row in (84, 122):
+            x = 50
+            while x < 470:
+                click(x, row); time.sleep(.15)
+                now = perk()
+                if now != "null" and now not in picked:
+                    picked.append(now); time.sleep(.8)
+                    x += 26                        # (past this box: a second press on it would learn it)
+                else:
+                    x += 10
+        point(600, 340); time.sleep(2)
+    c.film("the leveling window on the class's tab: a tree of perks joined by lines, each box with its own picture and its name whole or sliding under it, none over another; your character on the right; as perks are pressed, their names and words stand under the character, inside the panel",
            7, look)
+    # (three boxes in the Thief's first row and five in the second: two perks on one spot would leave fewer to press)
+    c.check("every perk in the first two rows has a box of its own", len(picked) >= 8, picked)
     c.close()
     c.op("gamemode creative @s")
 
@@ -464,6 +501,11 @@ def class_screen(c):
        needs="Hail a villager from afar: a short list by the dot, a click says the lit line and never punches. Up close a right click opens the talk, its replies picked by number")
 def villager(c):
     c.stage()
+    x, y, z = c.centre
+    if not c.check("there is a floor to stand on", "passed" in crew.op(f"execute in minecraft:overworld if block {x} {y} {z + 7} minecraft:smooth_stone")):
+        return
+    intro = "com.jaymoskingdoms.client.films.PlaceIntroClient"
+    c.until(lambda: held_by(intro, "running") == "false", 30)      # (a place's entrance film takes the keys while it plays)
     c.op("item replace entity @s weapon.mainhand with minecraft:air")
     c.op("summon mca:female_villager ~ ~ ~7")
     who = c.until(lambda: c.near("villager", 16), 15)
@@ -477,17 +519,24 @@ def villager(c):
         c.look_at(c.near("villager", 16)[0], 400); time.sleep(.5)
         c.key("key.jaymospowers.lock_on", 300)
         seen["list"] = c.until(lambda: "/" in held_by(hails, "shownList"), 10)
-        time.sleep(2)
         before = held_by(hails, "saidAt")
-        c.attack()
-        seen["said"] = c.until(lambda: held_by(hails, "saidAt") not in (before, "0") and held_by(hails, "sent"), 6)
+        # (the list folds four seconds of the computer's own clock after it was last touched, which is one of the game's here:
+        # a click on a folded list only opens it, so the next one says the line)
+        for _ in range(4):
+            time.sleep(.5)
+            c.attack()
+            seen["said"] = c.until(lambda: held_by(hails, "saidAt") not in (before, "0") and held_by(hails, "sent"), .6, .1)
+            if seen["said"]:
+                break
         time.sleep(4)
     c.film("middle mouse on a villager seven blocks off: a small column of things to say stands right of the dot, one lit. A left click says it: the player's own words show in its place, she answers in a bubble, and no fist swings",
            9, hail)
     c.check("the hail's list comes up", seen["list"], held_by(hails, "shownList"))
     c.check("a click says the lit line", seen["said"], seen["said"])
     c.check("the click did not hit her", c.near("villager", 16) and c.near("villager", 16)[0]["hp"] == hp, c.near("villager", 16))
-    c.key("key.jaymospowers.lock_on", 300); time.sleep(1)
+    if held_by(hails, "hailedId") != "-1":         # (let go of her, or a right click is the hail's)
+        c.key("key.jaymospowers.lock_on", 300); time.sleep(1)
+    c.check("the hail lets her go", held_by(hails, "hailedId") == "-1", held_by(hails, "hailedId"))
     near = c.near("villager", 16)
     if not near:
         return
@@ -511,9 +560,11 @@ def villager(c):
         time.sleep(4)
     c.film("right click on her up close: the talk camera; her name and words low on the left; the numbered replies low on the right, readable over the world. 1 is pressed: the player says it, and she answers or a further list opens. Nothing is said twice",
            12, talk)
-    c.check("a right click opens the talk", "InteractScreen" in seen["screen"], seen["screen"])
+    if not c.check("a right click opens the talk", "InteractScreen" in seen["screen"], seen["screen"]):
+        c.close()
+        return
     c.check("numbered replies come up", seen["rows"], seen["rows"])
-    c.check("the number key picks a reply", seen["next"], rows())
+    c.check("the number key picks a reply", seen["rows"] and seen["next"], rows())
     for _ in range(8):
         if showing() == "none":
             break
@@ -544,7 +595,7 @@ def fitting(c):
     c.press("Gilt")
     c.check("Gilt refinishes it", c.until(lambda: body() != brass, 8), body())
     c.close(); time.sleep(1)
-    c.view("front")
+    c.check("the camera stands in front of the player", c.view("front"))
     c.film("the player's face from the front: a gold lens over one eye", 4)
     c.view("first")
     if c.check("the menu opens again", menu(), showing()):
@@ -557,6 +608,23 @@ def fitting(c):
 @scene("wounds-screen", prs=[2751], needs="A broken arm shows on the wounds screen from the inventory, and a splint in hand is put on it from there")
 def wounds(c):
     c.stage()
+    most = lambda: float(c.state()["health"].split("/")[1])
+    if most() < 20:
+        # (a limb of half a heart is healed by the least mending, and its splint is off before it is seen)
+        c.note(f"this character has {most()} health at most, for no reason this scene knows: raised to 20 or more while it plays")
+        for base in (40, 60, 80):
+            if most() < 20:
+                c.op(f"attribute @s minecraft:max_health base set {base}"); time.sleep(1)
+    try:
+        arm(c)
+    finally:
+        c.close()
+        c.op("attribute @s minecraft:max_health base set 20")
+        c.op("wounds heal @s")
+        c.op("gamemode creative @s")
+
+
+def arm(c):
     c.op("wounds heal @s")
     c.op("gamemode survival @s")
     c.op("wounds break left_arm @s")
@@ -570,7 +638,7 @@ def wounds(c):
         return shows(c, "BodyScreen")
     if not c.check("the little figure in the inventory opens your wounds", body(), showing()):
         return
-    time.sleep(1)
+    point(600, 340); time.sleep(1)                  # (the part under the pointer is lit white)
     can = [p["text"] for p in c.screen().get("parts", []) if "hearts" in (p.get("text") or "") and not p.get("off")]
     c.check("the splint can go on the left arm and nowhere else", len(can) == 1 and can[0].startswith("Left arm"), can)
     c.film("the wounds screen: a figure on the left, a row of hearts for each part on the right, and on the left arm's row a bone icon for the break", 4)
@@ -582,10 +650,8 @@ def wounds(c):
     c.film("the left arm's row is pressed: the screen shuts and a bar fills as the splint is tied on", 6, treat)
     c.check("the arm is splinted", c.treated)
     if body():
-        time.sleep(1)
+        point(600, 340); time.sleep(1)
         c.film("the wounds screen again: the left arm's row now has a splint icon too", 3)
+        c.check("the splint is still on the arm", re.search(r"data: [1-9]", c.op(f'data get entity {ME}."jaymospowers:wounds_splinted"')))
         c.key("key.keyboard.escape")
         c.check("Escape goes back to the inventory", shows(c, "InventoryScreen", 8), showing())
-    c.close()
-    c.op("wounds heal @s")
-    c.op("gamemode creative @s")
