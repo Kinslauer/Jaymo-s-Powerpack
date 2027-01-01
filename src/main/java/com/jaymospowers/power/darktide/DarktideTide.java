@@ -641,16 +641,11 @@ final class DarktideTide {
 			return;
 		}
 		long t = level.getGameTime() - live.harvestStart;
-		// soul sand streaming from the corpse into the outstretched hand
+		// its shadow drawn out of the corpse in strands, into the outstretched hand
 		Vec3 hand = player.getEyePosition().add(player.getLookAngle().scale(0.7)).add(0.0, -0.35, 0.0);
 		Vec3 from = corpse.getBoundingBox().getCenter();
-		Vec3 flow = hand.subtract(from);
-		var random = level.getRandom();
-		for (int i = 0; i < 4; i++) {
-			Vec3 p = from.add((random.nextDouble() - 0.5) * corpse.getBbWidth(), (random.nextDouble() - 0.5) * 0.4, (random.nextDouble() - 0.5) * corpse.getBbWidth());
-			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SOUL_SAND.defaultBlockState()), p.x, p.y, p.z, 0,
-				flow.x, flow.y + 0.2, flow.z, 0.12);
-			level.sendParticles(ParticleTypes.SOUL, p.x, p.y, p.z, 0, flow.x, flow.y, flow.z, 0.08);
+		if (t % 3 == 0) {
+			DarktideLooks.strands(level, from, hand, 2);
 		}
 		if (t % 10 == 0) {
 			level.playSound(null, from.x, from.y, from.z, SoundEvents.SOUL_SAND_BREAK, SoundSource.PLAYERS, 0.8F, 0.6F);

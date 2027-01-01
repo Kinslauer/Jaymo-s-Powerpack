@@ -149,7 +149,6 @@ public final class MagicFxClient {
 			}
 		});
 		LevelRenderEvents.COLLECT_SUBMITS.register(MagicFxClient::render);
-		SpiritPlayerPass.init();
 		CrystalPieces.register();
 	}
 
@@ -308,6 +307,7 @@ public final class MagicFxClient {
 					s.bx(), s.by(), s.bz(), life, live.age + partial);
 				case MagicFx.BOULDER -> drawBoulder(collector, poseStack, at, new Vec3(s.dx(), s.dy(), s.dz()), s.size(), s.color(),
 					s.bx(), s.by(), s.bz(), life, live.age + partial);
+				case MagicFx.COLLAPSE -> com.jaymospowers.client.power.zfighter.ZFighterOrbs.collapse(collector, poseStack, at, s.size(), s.color(), time, life);
 				case MagicFx.TORNADO -> drawTornado(collector, poseStack, at, s.size(), s.dy(), s.color(), time,
 					fade(live.age + partial, s.ticks(), 6.0F));
 				default -> {

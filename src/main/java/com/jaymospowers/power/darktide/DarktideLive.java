@@ -69,6 +69,9 @@ final class DarktideLive {
 	boolean cureSeen;
 	/** The shade has been warned that dawn is near. */
 	boolean dawnWarned;
+	/** A shade taking its shadows in: when it's done (game time, -1: not), and where they come from. */
+	long absorbAt = -1L;
+	java.util.List<net.minecraft.world.phys.Vec3> absorbFrom = java.util.List.of();
 	/** Ticks the shade has stood in sunlight. */
 	int sunTicks;
 
