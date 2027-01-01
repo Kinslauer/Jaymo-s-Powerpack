@@ -105,6 +105,8 @@ public final class BodyRig {
 	private final Vector3f[] fist = {new Vector3f(), new Vector3f()}, along = {new Vector3f(), new Vector3f()};
 	/** Each arm's elbow and shoulder (model space), the main arm's first; fists only. */
 	private final Vector3f[] elbow = {new Vector3f(), new Vector3f()}, shoulder = {new Vector3f(), new Vector3f()};
+	/** The same before an arm was moved out of the head's way: where a blow of it strikes ({@link #strikeWith}), which that never changes. */
+	private final Vector3f[] blowFist = {new Vector3f(), new Vector3f()}, blowAlong = {new Vector3f(), new Vector3f()}, blowElbow = {new Vector3f(), new Vector3f()};
 	/** Each leg's knee, sole and the line from its hip to it (model space), the main side's first; fists only. */
 	private final Vector3f[] knee = {new Vector3f(), new Vector3f()}, foot = {new Vector3f(), new Vector3f()}, kick = {new Vector3f(), new Vector3f()};
 	/** How far each leg is out of the walk and in a kick (0 to 1), the main side's first. */
@@ -372,6 +374,9 @@ public final class BodyRig {
 		this.fist[which].set(along).mul(reach).add(from);
 		this.shoulder[which].set(from);
 		bendArm(which, side, reach, flare);
+		this.blowFist[which].set(this.fist[which]);
+		this.blowAlong[which].set(along);
+		this.blowElbow[which].set(this.elbow[which]);
 		// (an arm thrown out goes just where the blow does; your own eyes see no head of yours)
 		float free = this.ownView ? 0.0F : 1.0F - extended;
 		if (free > 0.0F && inHead(which) > HEAD_GRAZE) {
@@ -502,10 +507,11 @@ public final class BodyRig {
 		}
 		this.torso.set(new Matrix3f().rotationY(angle).mul(this.torso));
 		for (int i = 0; i < 2; i++) {
-			for (Vector3f at : new Vector3f[] {this.fist[i], this.elbow[i], this.shoulder[i], this.knee[i], this.foot[i]}) {
+			for (Vector3f at : new Vector3f[] {this.fist[i], this.elbow[i], this.shoulder[i], this.knee[i], this.foot[i], this.blowFist[i], this.blowElbow[i]}) {
 				at.sub(0, rise, about).rotateY(angle).add(0, 0, about);
 			}
 			this.along[i].rotateY(angle);
+			this.blowAlong[i].rotateY(angle);
 			this.kick[i].rotateY(angle);
 		}
 	}
@@ -541,15 +547,15 @@ public final class BodyRig {
 
 	/** Fists only, after {@link #apply}: the hand the next {@link #blade} is asked of, along the line from its shoulder. */
 	public void strikeWith(boolean off) {
-		this.grip.set(this.fist[off ? 1 : 0]);
-		this.blade.rotationTo(NORTH, this.along[off ? 1 : 0]);
+		this.grip.set(this.blowFist[off ? 1 : 0]);
+		this.blade.rotationTo(NORTH, this.blowAlong[off ? 1 : 0]);
 	}
 
 	/** Fists only, after {@link #apply}: the elbow the next {@link #blade} is asked of, on along the line from its shoulder. */
 	public void elbowWith(boolean off) {
 		int which = off ? 1 : 0;
-		this.grip.set(this.elbow[which]);
-		this.blade.rotationTo(NORTH, this.scratch.set(this.elbow[which]).sub(this.shoulder[which]).normalize());
+		this.grip.set(this.blowElbow[which]);
+		this.blade.rotationTo(NORTH, this.scratch.set(this.blowElbow[which]).sub(this.shoulder[which]).normalize());
 	}
 
 	/**
