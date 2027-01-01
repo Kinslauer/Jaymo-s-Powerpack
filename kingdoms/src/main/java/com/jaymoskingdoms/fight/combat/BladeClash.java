@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.fight.combat;
 
-import com.jaymoskingdoms.MobCombat;
+import com.jaymoskingdoms.fight.tactics.MobCombat;
 import com.jaymoskingdoms.PowersCompat;
 import java.util.Map;
 import java.util.WeakHashMap;

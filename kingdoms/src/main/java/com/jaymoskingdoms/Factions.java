@@ -255,7 +255,7 @@ public final class Factions {
 	}
 
 	/** A realm (kingdom or fiefdom) with a seat near {@code pos}, if any. */
-	static @Nullable Faction realmNear(MinecraftServer server, BlockPos pos, double radius) {
+	public static @Nullable Faction realmNear(MinecraftServer server, BlockPos pos, double radius) {
 		for (Faction f : all(server)) {
 			if (f.type().isRealm() && f.seat().distSqr(pos) <= radius * radius) {
 				return f;

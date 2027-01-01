@@ -2,7 +2,7 @@ package com.jaymoskingdoms.wild;
 
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Loaded;
-import com.jaymoskingdoms.ScentTrails;
+import com.jaymoskingdoms.fight.stealth.ScentTrails;
 import com.jaymoskingdoms.disasters.Calamities;
 import com.jaymoskingdoms.disasters.Calamity;
 import com.jaymoskingdoms.disasters.Mist;

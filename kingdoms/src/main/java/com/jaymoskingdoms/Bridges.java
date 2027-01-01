@@ -100,7 +100,7 @@ public final class Bridges {
 	}
 
 	/** A sneak attack landed on {@code target} ({@link Senses#dealt}): Ambusher staggers it, and Cutthroat starts counting. */
-	static void sneakAttack(ServerPlayer player, LivingEntity target) {
+	public static void sneakAttack(ServerPlayer player, LivingEntity target) {
 		unseenBlow(player);
 		if (Skills.rank(player, Skills.Perk.AMBUSHER) > 0) {
 			target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, AMBUSH_TICKS, AMBUSH_SLOW), player);
@@ -110,7 +110,7 @@ public final class Bridges {
 	}
 
 	/** A sneak attack or an assassination ({@link HiddenBlade}) by {@code player}, just now. */
-	static void unseenBlow(ServerPlayer player) {
+	public static void unseenBlow(ServerPlayer player) {
 		LAST_UNSEEN_BLOW.put(player.getUUID(), player.level().getGameTime());
 	}
 

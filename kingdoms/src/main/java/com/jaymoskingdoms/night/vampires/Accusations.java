@@ -1,11 +1,11 @@
 package com.jaymoskingdoms.night.vampires;
 
-import com.jaymoskingdoms.Blessings;
+import com.jaymoskingdoms.player.faith.Blessings;
 import com.jaymoskingdoms.Faction;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Karma;
-import com.jaymoskingdoms.Patron;
-import com.jaymoskingdoms.Patrons;
+import com.jaymoskingdoms.player.faith.Patron;
+import com.jaymoskingdoms.player.faith.Patrons;
 import com.jaymoskingdoms.Recollections;
 import com.jaymoskingdoms.Reputation;
 import com.jaymoskingdoms.Speech;

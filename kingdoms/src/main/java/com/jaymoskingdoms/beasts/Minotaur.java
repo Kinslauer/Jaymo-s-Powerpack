@@ -465,7 +465,7 @@ public class Minotaur extends ActingMonster implements GeoEntity {
 
 	/** Whether {@code e} holds a shield up facing it. */
 	private boolean shieldRaised(LivingEntity e) {
-		boolean raised = e.isBlocking() || e instanceof Mob mob && com.jaymoskingdoms.MobShields.guarding(mob);
+		boolean raised = e.isBlocking() || e instanceof Mob mob && com.jaymoskingdoms.fight.tactics.MobShields.guarding(mob);
 		if (!raised) {
 			return false;
 		}

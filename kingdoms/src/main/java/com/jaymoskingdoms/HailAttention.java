@@ -2,7 +2,12 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Hails.Act;
 import com.jaymoskingdoms.Hails.Topic;
+import com.jaymoskingdoms.fight.stealth.Footsteps;
+import com.jaymoskingdoms.fight.stealth.Hearing;
+import com.jaymoskingdoms.fight.stealth.Senses;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.night.undead.Thralls;
+import com.jaymoskingdoms.player.training.TrainingPartners;
 import com.jaymoskingdoms.world.animals.AnimalHails;
 import java.util.EnumSet;
 import java.util.HashMap;

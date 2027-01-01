@@ -4,7 +4,7 @@ import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.HeroesFeast;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.PowersCompat;
-import com.jaymoskingdoms.Senses;
+import com.jaymoskingdoms.fight.stealth.Senses;
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;

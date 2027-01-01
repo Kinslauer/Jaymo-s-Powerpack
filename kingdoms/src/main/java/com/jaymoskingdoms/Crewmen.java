@@ -2,7 +2,10 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.bosses.BossBars;
 import com.jaymoskingdoms.fight.pathing.ShutIn;
+import com.jaymoskingdoms.fight.tactics.MobAmmo;
+import com.jaymoskingdoms.fight.tactics.MobCombat;
 import com.jaymoskingdoms.money.Money;
+import com.jaymoskingdoms.player.gear.Javelins;
 import com.jaymoskingdoms.sailing.Crew;
 import com.jaymoskingdoms.sailing.Deck;
 import com.jaymoskingdoms.sailing.Ship;

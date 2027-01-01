@@ -7,6 +7,8 @@ import com.jaymoskingdoms.night.vampires.BloodRequests;
 import com.jaymoskingdoms.night.vampires.BloodTaste;
 import com.jaymoskingdoms.night.vampires.VampireBlood;
 import com.jaymoskingdoms.night.vampires.VampirePlayers;
+import com.jaymoskingdoms.player.faith.PatronChampion;
+import com.jaymoskingdoms.player.gear.WornGear;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;

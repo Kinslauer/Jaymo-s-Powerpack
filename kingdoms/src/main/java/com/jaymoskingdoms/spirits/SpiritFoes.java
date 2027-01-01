@@ -4,7 +4,7 @@ import com.jaymoskingdoms.Arcana;
 import com.jaymoskingdoms.Factions;
 import com.jaymoskingdoms.Folk;
 import com.jaymoskingdoms.Mana;
-import com.jaymoskingdoms.MobShields;
+import com.jaymoskingdoms.fight.tactics.MobShields;
 import com.jaymoskingdoms.Worker;
 import java.util.ArrayList;
 import java.util.Comparator;

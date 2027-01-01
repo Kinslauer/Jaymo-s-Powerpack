@@ -2,7 +2,11 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.fight.combat.LendAHand;
 import com.jaymoskingdoms.fight.combat.Struggles;
+import com.jaymoskingdoms.fight.stealth.BodyThuds;
 import com.jaymoskingdoms.night.undead.PallidHollows;
+import com.jaymoskingdoms.player.faith.Blessings;
+import com.jaymoskingdoms.player.faith.Patron;
+import com.jaymoskingdoms.player.faith.Patrons;
 import com.jaymoskingdoms.world.hunters.HunterBow;
 import java.lang.reflect.Method;
 import net.fabricmc.loader.api.FabricLoader;
@@ -1071,7 +1075,7 @@ public final class KitchenCompat {
 	 * Kitchen's {@code PlayerCorpses.keepWith}: a player who just died keeps {@code stack} on their body, worn on
 	 * {@code parts} (shed with any of them it lacks). False (drop it yourself) without Kitchen or a body to hold it.
 	 */
-	static boolean keepOnBody(net.minecraft.server.level.ServerPlayer player, net.minecraft.world.item.ItemStack stack, int parts) {
+	public static boolean keepOnBody(net.minecraft.server.level.ServerPlayer player, net.minecraft.world.item.ItemStack stack, int parts) {
 		if (!keepWithLooked) {
 			keepWithLooked = true;
 			if (CORPSE != null) {

@@ -3,6 +3,7 @@ package com.jaymoskingdoms;
 import com.jaymoskingdoms.night.vampires.VampirePlayers;
 import com.jaymoskingdoms.night.vampires.Vampires;
 import com.jaymoskingdoms.night.werewolves.Lycans;
+import com.jaymoskingdoms.player.gear.WeaponDeeds;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;

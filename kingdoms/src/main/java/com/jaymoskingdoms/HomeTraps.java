@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.stealth.ChestNoise;
 import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.HashCommon;
 import java.util.ArrayList;
@@ -81,7 +82,7 @@ public final class HomeTraps {
 	}
 
 	/** A Moss Trap that hasn't sprung. */
-	static boolean isMossTrap(BlockState state) {
+	public static boolean isMossTrap(BlockState state) {
 		return trap != null && state.is(trap) && !state.getValue(BlockStateProperties.OPEN);
 	}
 

@@ -1,7 +1,13 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.BeltPouch;
+import com.jaymoskingdoms.fight.tactics.DualBlades;
+import com.jaymoskingdoms.fight.tactics.MobAmmo;
+import com.jaymoskingdoms.fight.tactics.Sidearms;
 import com.jaymoskingdoms.forms.FriendlyBouts;
 import com.jaymoskingdoms.night.vampires.Vampires;
+import com.jaymoskingdoms.player.gear.WornGear;
+import com.jaymoskingdoms.player.training.TrainingPartners;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;

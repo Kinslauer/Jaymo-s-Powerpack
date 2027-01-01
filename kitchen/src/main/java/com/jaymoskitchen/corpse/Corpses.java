@@ -219,7 +219,7 @@ public final class Corpses {
 		ResourceKey<Block> ashKey = ResourceKey.create(Registries.BLOCK, JaymosKitchen.id("ash_pile"));
 		ASH_PILE = Registry.register(BuiltInRegistries.BLOCK, ashKey,
 			new AshPileBlock(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(0.5F)
-				.sound(SoundType.SAND).setId(ashKey)));
+				.sound(SoundType.SAND).randomTicks().setId(ashKey)));
 		ResourceKey<Item> ashItemKey = ResourceKey.create(Registries.ITEM, JaymosKitchen.id("ash_pile"));
 		Registry.register(BuiltInRegistries.ITEM, ashItemKey,
 			new BlockItem(ASH_PILE, new Item.Properties().setId(ashItemKey).useBlockDescriptionPrefix()));

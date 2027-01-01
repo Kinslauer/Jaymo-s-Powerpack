@@ -108,7 +108,7 @@ public final class NamedFollowers {
 		return mob instanceof Folk folk && folk.role() == Goblins.GOBLIN ? Bonds.lordOf(mob) : null;
 	}
 
-	static boolean named(Mob mob) {
+	public static boolean named(Mob mob) {
 		return mob.getAttached(NAMED) != null;
 	}
 

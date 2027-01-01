@@ -156,7 +156,7 @@ public final class FeignSick {
 	}
 
 	/** {@code m} is on his way to look at a captive curled up, or leaning over one. */
-	static boolean busy(Mob m) {
+	public static boolean busy(Mob m) {
 		for (Curl c : CURLED.values()) {
 			if (c.checker == m) {
 				return true;

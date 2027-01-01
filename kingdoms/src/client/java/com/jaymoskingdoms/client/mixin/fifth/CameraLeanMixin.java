@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.client.mixin.fifth;
 
-import com.jaymoskingdoms.Lean;
+import com.jaymoskingdoms.fight.stealth.Lean;
 import com.jaymoskingdoms.client.LeanClient;
 import net.minecraft.client.Camera;
 import net.minecraft.world.entity.Entity;

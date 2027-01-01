@@ -706,7 +706,7 @@ public final class Finishers {
 				rank = null;
 			}
 			try {
-				forbids = Class.forName("com.jaymoskingdoms.Commandments").getMethod("forbids", Player.class, String.class);
+				forbids = Class.forName("com.jaymoskingdoms.player.faith.Commandments").getMethod("forbids", Player.class, String.class);
 			} catch (ReflectiveOperationException | LinkageError e) {
 				forbids = null;
 			}
@@ -1188,7 +1188,7 @@ public final class Finishers {
 	 * on one out cold, then "failed", because the Truth refused only its last blow.
 	 */
 	static boolean vowsAllow(ServerPlayer player, LivingEntity body) {
-		return !Boolean.FALSE.equals(com.jaymospowers.compat.KingdomsCompat.call("Vows", "mayFinish",
+		return !Boolean.FALSE.equals(com.jaymospowers.compat.KingdomsCompat.call("player.faith.Vows", "mayFinish",
 			new Class<?>[] {ServerPlayer.class, LivingEntity.class}, true, player, body));
 	}
 

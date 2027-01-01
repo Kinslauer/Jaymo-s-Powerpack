@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.fight.tactics.FoeStudy;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;

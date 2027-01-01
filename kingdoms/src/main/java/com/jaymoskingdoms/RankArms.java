@@ -25,7 +25,7 @@ import org.jspecify.annotations.Nullable;
  * realm's arms; and a pavese on a crossbowman's back.</li>
  * </ul>
  */
-final class RankArms {
+public final class RankArms {
 	/** An arm by its name after the metal, how it is paid for (0 a sword's price, 1 a spear's, 2 a heavy arm's), and whose it is. */
 	record Arm(String name, int size, boolean eastern) {
 		/** It in {@code metal} ("iron", "steel"), or empty where there is none. */
@@ -93,13 +93,13 @@ final class RankArms {
 	}
 
 	/** (from {@link Sidearms#issue}) A stylet for half of the realms' archers, or empty. */
-	static ItemStack sidearm(Mob archer) {
+	public static ItemStack sidearm(Mob archer) {
 		Faction f = GuardKit.serves(archer);
 		return f == null || !f.type().isRealm() || (archer.getUUID().hashCode() >>> 5 & 1) != 0 ? ItemStack.EMPTY : STYLET.in("iron");
 	}
 
 	/** Whether {@code stack} is the sidearm {@link #sidearm(Mob)} gives. */
-	static boolean stylet(ItemStack stack) {
+	public static boolean stylet(ItemStack stack) {
 		return BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().endsWith("_stylet");
 	}
 

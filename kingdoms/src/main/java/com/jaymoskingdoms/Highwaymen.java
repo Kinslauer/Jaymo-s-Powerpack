@@ -1,5 +1,8 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Ambushes;
+import com.jaymoskingdoms.fight.tactics.Callouts;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.seas.Mohknee;
 import java.util.ArrayList;
 import java.util.Comparator;

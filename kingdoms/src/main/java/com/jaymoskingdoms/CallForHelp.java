@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.faith.Pilgrims;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -61,7 +62,7 @@ import org.jspecify.annotations.Nullable;
  * A realm told where a camp is by one who got away marches on it ({@link #march}); that is saved, on whoever told it.
  * Rescues, words and patrols aren't saved: after a restart those called men that are left go home (they vanish when loaded).
  */
-final class CallForHelp {
+public final class CallForHelp {
 	/** A wave is seen this far; a shout heard this far. */
 	static final double WAVE_SEEN = 32.0, SHOUT_HEARD = 48.0;
 	/** You face someone you wave at if they're within this of the middle of your view (cosine of the angle off it). */
@@ -234,7 +235,7 @@ final class CallForHelp {
 	// ---- calling ---------------------------------------------------------------------------------------------------------
 
 	/** {@code player} waved (the ] wheel's Wave): in chains, a silent call to whoever sees it and is faced. */
-	static void waved(ServerPlayer player) {
+	public static void waved(ServerPlayer player) {
 		if (StoryHard.shackled(player)) {
 			call(player, false);
 		}

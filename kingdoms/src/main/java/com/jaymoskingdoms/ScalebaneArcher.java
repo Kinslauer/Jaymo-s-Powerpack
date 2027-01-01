@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.beasts.Acting;
 import com.jaymoskingdoms.beasts.Beasts;
+import com.jaymoskingdoms.fight.tactics.MobAmmo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;

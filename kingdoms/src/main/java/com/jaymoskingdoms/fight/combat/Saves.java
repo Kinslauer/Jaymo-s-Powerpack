@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.fight.combat;
 
-import com.jaymoskingdoms.Clerics;
+import com.jaymoskingdoms.player.faith.Clerics;
 import com.jaymoskingdoms.FeatsBody;
 import com.jaymoskingdoms.FeatsTrade;
 import com.jaymoskingdoms.GraveKnight;
@@ -8,7 +8,7 @@ import com.jaymoskingdoms.HeroesFeast;
 import com.jaymoskingdoms.Paladins;
 import com.jaymoskingdoms.Paths;
 import com.jaymoskingdoms.PowersCompat;
-import com.jaymoskingdoms.Senses;
+import com.jaymoskingdoms.fight.stealth.Senses;
 import com.jaymoskingdoms.Stats.Stat;
 import com.jaymoskingdoms.Stats;
 import com.jaymoskingdoms.StrongBodies;

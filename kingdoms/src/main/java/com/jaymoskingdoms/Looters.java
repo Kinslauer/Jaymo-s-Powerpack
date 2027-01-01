@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.faith.Commandments;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -270,7 +271,7 @@ public final class Looters {
 	}
 
 	/** {@code mob} is out robbing the dead. */
-	static boolean busy(Entity mob) {
+	public static boolean busy(Entity mob) {
 		return PLOTS.containsKey(mob.getUUID());
 	}
 

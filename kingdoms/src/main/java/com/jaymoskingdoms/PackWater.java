@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.night.vampires.Vampires;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;

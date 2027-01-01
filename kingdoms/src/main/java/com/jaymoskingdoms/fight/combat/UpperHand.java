@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.fight.combat;
 
 import com.jaymoskingdoms.PowersCompat;
-import com.jaymoskingdoms.Senses;
+import com.jaymoskingdoms.fight.stealth.Senses;
 import com.jaymoskingdoms.VillagerHeritage;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;

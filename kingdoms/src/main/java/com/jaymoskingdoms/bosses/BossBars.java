@@ -1,14 +1,14 @@
 package com.jaymoskingdoms.bosses;
 
-import com.jaymoskingdoms.Cordon;
-import com.jaymoskingdoms.CordonFolk;
-import com.jaymoskingdoms.CordonMen;
+import com.jaymoskingdoms.player.faith.Cordon;
+import com.jaymoskingdoms.player.faith.CordonFolk;
+import com.jaymoskingdoms.player.faith.CordonMen;
 import com.jaymoskingdoms.Folk;
 import com.jaymoskingdoms.night.undead.GreatNecromancer;
 import com.jaymoskingdoms.Illagers;
 import com.jaymoskingdoms.OutlawLords;
 import com.jaymoskingdoms.Outlaws;
-import com.jaymoskingdoms.PatronChampion;
+import com.jaymoskingdoms.player.faith.PatronChampion;
 import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.QuestFoes;
 import com.jaymoskingdoms.Rulers;

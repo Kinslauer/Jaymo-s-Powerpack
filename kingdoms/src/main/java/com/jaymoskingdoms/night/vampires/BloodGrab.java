@@ -2,7 +2,7 @@ package com.jaymoskingdoms.night.vampires;
 
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.Vows;
+import com.jaymoskingdoms.player.faith.Vows;
 import com.jaymoskingdoms.world.hunters.HunterKit;
 import java.util.ArrayList;
 import java.util.HashMap;

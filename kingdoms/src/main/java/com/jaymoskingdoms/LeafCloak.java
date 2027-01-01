@@ -51,7 +51,7 @@ public final class LeafCloak {
 	}
 
 	/** What a mob's range for noticing {@code player} is multiplied by for the cloak: 1 without it, or off in the open. */
-	static double sight(ServerPlayer player) {
+	public static double sight(ServerPlayer player) {
 		if (CLOAK == null || !player.getItemBySlot(EquipmentSlot.CHEST).is(CLOAK)) {
 			return 1.0;
 		}

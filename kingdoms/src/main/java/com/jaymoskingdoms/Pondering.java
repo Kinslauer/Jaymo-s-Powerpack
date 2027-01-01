@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.fight.pathing.NpcPace;
+import com.jaymoskingdoms.fight.stealth.LookUps;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -100,7 +101,7 @@ public final class Pondering {
 	}
 
 	/** (Andy's stealth pick s1) Whether {@code mob} is a guard scanning at a stop with its eyes up on the roofs just now. */
-	static boolean lookingUp(Mob mob) {
+	public static boolean lookingUp(Mob mob) {
 		State s = STATES.get(mob);
 		if (s == null || !s.scan || s.emote != Chats.Emote.LOOK_AROUND) {
 			return false;

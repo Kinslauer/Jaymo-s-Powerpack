@@ -1,6 +1,11 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.fight.combat.Deafened;
+import com.jaymoskingdoms.fight.tactics.MobAmmo;
+import com.jaymoskingdoms.fight.tactics.MobCombat;
+import com.jaymoskingdoms.fight.tactics.RangedTactics;
+import com.jaymoskingdoms.fight.tactics.Sidearms;
+import com.jaymoskingdoms.fight.tactics.WeaponSense;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.Iterator;
@@ -97,7 +102,7 @@ public final class EarlyGuns {
 		final double nearest, furthest;
 		final int guardReload;
 
-		Item item;
+		public Item item;
 
 		Rung(int tier, int load, int touch, float damage, double speed, float spread, float kick, double recoil, int durability, float pitch,
 			float guardDamage, double nearest, double furthest, int guardReload) {
@@ -121,7 +126,7 @@ public final class EarlyGuns {
 			return this.name().toLowerCase(Locale.ROOT);
 		}
 
-		static @Nullable Rung of(ItemStack stack) {
+		public static @Nullable Rung of(ItemStack stack) {
 			for (Rung rung : values()) {
 				if (stack.is(rung.item) || TaczGuns.is(stack, rung.id())) {
 					return rung;
@@ -153,7 +158,7 @@ public final class EarlyGuns {
 	/** A dead gunner's chance to drop his gun (none: the ladder is climbed at the anvil). */
 	static final float DROP = 0.0F;
 	/** The tag on a guard whose gun is his realm's issue. */
-	static final String ISSUED = "jaymoskingdoms.gunner";
+	public static final String ISSUED = "jaymoskingdoms.gunner";
 
 	/** What they're loaded with, beside the powder: a musket ball (WeaponMod's), or an iron nugget. */
 	public static final TagKey<Item> SHOT = TagKey.create(Registries.ITEM, JaymosKingdoms.id("gun_shot"));
@@ -216,7 +221,7 @@ public final class EarlyGuns {
 	}
 
 	/** Whether {@code mob} has a handgonne or an arquebus in hand. */
-	static boolean holds(LivingEntity mob) {
+	public static boolean holds(LivingEntity mob) {
 		return Rung.of(mob.getMainHandItem()) != null;
 	}
 
@@ -224,7 +229,7 @@ public final class EarlyGuns {
 	 * Whether {@code mob} is a gunner: an early gun in hand, or (a guard of a wealthy realm) the musket he was issued; or either
 	 * slung at his belt while his sidearm is out ({@link Sidearms}), so his kit and hands stay a gunner's.
 	 */
-	static boolean gunner(LivingEntity mob) {
+	public static boolean gunner(LivingEntity mob) {
 		ItemStack slung = Sidearms.belt(mob);
 		return holds(mob) || mob.entityTags().contains(ISSUED) && Muskets.isMusket(mob.getMainHandItem())
 			|| Rung.of(slung) != null || mob.entityTags().contains(ISSUED) && Muskets.isMusket(slung);

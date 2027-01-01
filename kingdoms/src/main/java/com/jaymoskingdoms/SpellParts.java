@@ -3,6 +3,7 @@ package com.jaymoskingdoms;
 import com.jaymoskingdoms.fight.combat.Deafened;
 import com.jaymoskingdoms.fight.combat.HeldFast;
 import com.jaymoskingdoms.fight.combat.Nets;
+import com.jaymoskingdoms.player.faith.Clerics;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Supplier;

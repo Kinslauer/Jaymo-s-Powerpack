@@ -172,7 +172,7 @@ public final class Tempo {
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> ANSWERED.clear());
 		if (FabricLoader.getInstance().isModLoaded("jaymoskingdoms")) {
 			try {
-				Class<?> combat = Class.forName("com.jaymoskingdoms.MobCombat");
+				Class<?> combat = Class.forName("com.jaymoskingdoms.fight.tactics.MobCombat");
 				MethodHandles.Lookup lookup = MethodHandles.publicLookup();
 				kingdomsAnswer = lookup.findStatic(combat, "answer", MethodType.methodType(boolean.class, Mob.class, LivingEntity.class, boolean.class));
 				kingdomsSpoil = lookup.findStatic(combat, "spoil", MethodType.methodType(boolean.class, Mob.class));

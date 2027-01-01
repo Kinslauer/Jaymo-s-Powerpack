@@ -192,7 +192,7 @@ public final class Discipline {
 	}
 
 	/** Perfect Form's blow is waiting: no mob parries it ({@link MobParry}). */
-	static boolean perfect(Player player) {
+	public static boolean perfect(Player player) {
 		Long until = PERFECT_UNTIL.get(player.getUUID());
 		return until != null && until >= player.level().getGameTime();
 	}
@@ -219,7 +219,7 @@ public final class Discipline {
 	}
 
 	/** Commander: one of {@code player}'s hirelings or companions takes the order whatever tongue it speaks. */
-	static boolean commands(ServerPlayer player, Entity v) {
+	public static boolean commands(ServerPlayer player, Entity v) {
 		return ClassTrees.has(player, COMMANDER) > 0 && Followers.takesOrders(v, player);
 	}
 

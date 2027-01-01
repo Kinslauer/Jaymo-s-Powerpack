@@ -4,6 +4,7 @@ import com.jaymoskingdoms.Likes.Profile;
 import com.jaymoskingdoms.Likes.Thing;
 import com.jaymoskingdoms.Temperaments.Temperament;
 import com.jaymoskingdoms.money.Money;
+import com.jaymoskingdoms.player.faith.DarkAltars;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;

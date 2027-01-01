@@ -36,7 +36,7 @@ import org.jspecify.annotations.Nullable;
  * isn't loaded is simply not sold. The wares are added when a player right-clicks the villager, just
  * before the trading screen opens, so no villager's trades are touched unless someone comes to trade.
  */
-final class Remedies {
+public final class Remedies {
 	/** One ware: its item's id, its price (emeralds), how many come for it, and how many times it's sold before a restock. */
 	record Ware(String id, int emeralds, int count, int uses) {
 	}
@@ -138,7 +138,7 @@ final class Remedies {
 	}
 
 	/** {@code v} stands in (or at the door of) a standing tavern of the realm whose land it is. */
-	static boolean inTavern(ServerLevel level, Villager v) {
+	public static boolean inTavern(ServerLevel level, Villager v) {
 		return tavernAt(level, v.position());
 	}
 

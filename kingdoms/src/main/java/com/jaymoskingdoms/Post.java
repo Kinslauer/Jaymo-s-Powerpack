@@ -132,7 +132,7 @@ public final class Post {
 	// ---- names ------------------------------------------------------------------------------------------------------
 
 	/** What {@code player} goes by in a letter: their character name (else what they show as). */
-	static Component nameOf(ServerPlayer player) {
+	public static Component nameOf(ServerPlayer player) {
 		String name = CharacterNames.character(player);
 		return Component.literal(name != null ? name : player.getDisplayName().getString());
 	}

@@ -130,8 +130,8 @@ public final class PassiveBlocks {
 				snatch = c.getMethod("snatch", ServerPlayer.class);
 				iron = c.getMethod("ironGuard", ServerPlayer.class);
 				trained = c.getMethod("trained", ServerPlayer.class, int.class);
-				mobBroken = Class.forName("com.jaymoskingdoms.MobBlocks").getMethod("broken", net.minecraft.world.entity.Mob.class);
-				mobCaught = Class.forName("com.jaymoskingdoms.MobBlocks").getMethod("caughtNow", net.minecraft.world.entity.Mob.class);
+				mobBroken = Class.forName("com.jaymoskingdoms.fight.tactics.MobBlocks").getMethod("broken", net.minecraft.world.entity.Mob.class);
+				mobCaught = Class.forName("com.jaymoskingdoms.fight.tactics.MobBlocks").getMethod("caughtNow", net.minecraft.world.entity.Mob.class);
 			} catch (ReflectiveOperationException | LinkageError e) {
 				// (an older Kingdoms: no disciplines; the defaults below)
 			}

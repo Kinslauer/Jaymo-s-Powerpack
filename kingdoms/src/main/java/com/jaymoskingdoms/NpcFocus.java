@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.stealth.ThinkFirst;
 import com.jaymoskingdoms.mixin.MobAccessor;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -54,7 +55,7 @@ public final class NpcFocus {
 	/** A watch not sampled for this long (ticks) is begun afresh. */
 	static final int WATCH_GAP = 20;
 	/** At most this many path nodes are sent, this many goals or behaviours named, each name cut to this length. */
-	static final int PATH_MAX = 48, NAMES_MAX = 4, NAME_LEN = 56;
+	public static final int PATH_MAX = 48, NAMES_MAX = 4, NAME_LEN = 56;
 
 	/** The JVM flag that puts the coordinates and the "Running" line back on the label. */
 	static final String DETAIL_PROPERTY = "jaymoskingdoms.eyesDetail";
@@ -87,7 +88,7 @@ public final class NpcFocus {
 	}
 
 	/** What {@code mob} is doing; {@code alert} is the fight senses' line ({@link NpcEyes}). */
-	static Focus of(Mob mob, Component alert) {
+	public static Focus of(Mob mob, Component alert) {
 		long now = mob.level().getGameTime();
 		boolean detail = Boolean.getBoolean(DETAIL_PROPERTY);
 		PathNavigation nav = mob.getNavigation();

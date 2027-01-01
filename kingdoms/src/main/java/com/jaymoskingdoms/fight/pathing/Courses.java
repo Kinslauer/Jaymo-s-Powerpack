@@ -2,7 +2,7 @@ package com.jaymoskingdoms.fight.pathing;
 
 import com.jaymoskingdoms.Bakers;
 import com.jaymoskingdoms.Chats;
-import com.jaymoskingdoms.Comrades;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.Construction;
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.EveningRoutines;

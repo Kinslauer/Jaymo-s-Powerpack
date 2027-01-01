@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.FoeStudy;
 import com.jaymoskingdoms.money.Money;
 import com.jaymoskingdoms.world.hunters.Bestiary;
 import java.util.ArrayList;

@@ -104,7 +104,7 @@ public final class Stench {
 	}
 
 	/** How much further {@code looker} notices {@code player} for their smell (1: not at all). */
-	static double factor(ServerPlayer player, Mob looker) {
+	public static double factor(ServerPlayer player, Mob looker) {
 		float smell = PowersCompat.smell(player);
 		if (smell < FAINT) {
 			return 1.0;

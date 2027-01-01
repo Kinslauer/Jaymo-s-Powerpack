@@ -9,7 +9,7 @@ import com.jaymoskingdoms.HarshLands;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Loaded;
 import com.jaymoskingdoms.Orcs;
-import com.jaymoskingdoms.Senses;
+import com.jaymoskingdoms.fight.stealth.Senses;
 import com.jaymoskingdoms.WorldTiers;
 import com.jaymoskingdoms.bosses.BossBars;
 import com.mojang.serialization.Codec;

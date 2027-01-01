@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.NpcStamina;
 import com.jaymoskingdoms.monsters.MonsterWays;
 import java.util.ArrayList;
 import java.util.List;

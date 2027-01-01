@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.client.mixin.fifth;
 
-import com.jaymoskingdoms.Lean;
+import com.jaymoskingdoms.fight.stealth.Lean;
 import com.jaymoskingdoms.client.LeanClient;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;

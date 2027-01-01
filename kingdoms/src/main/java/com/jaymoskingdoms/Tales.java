@@ -3,6 +3,8 @@ package com.jaymoskingdoms;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.jaymoskingdoms.money.Money;
+import com.jaymoskingdoms.player.faith.Vows;
+import com.jaymoskingdoms.player.training.LessonSteps;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -145,13 +147,13 @@ public final class Tales {
 	 * {@code places} where its places turned out to be, {@code cast} and {@code names} its people, {@code notes} what the
 	 * journal says so far, {@code wake} the day a rest ends, {@code scratch} the open step's own bookkeeping.
 	 */
-	static final class Run {
-		final String instance, tale;
-		String step, giver, giverName, job;
+	public static final class Run {
+		public final String instance, tale;
+		public String step, giver, giverName, job;
 		int faction;
 		long home, wake;
-		boolean taken;
-		final Map<String, String> vars, cast, names, scratch;
+		public boolean taken;
+		public final Map<String, String> vars, cast, names, scratch;
 		final Map<String, Long> places;
 		final List<String> notes;
 
@@ -245,7 +247,7 @@ public final class Tales {
 	 * something to ask ({@code tale|companion uuid|day}).
 	 */
 	public static final class State {
-		final List<Run> runs;
+		public final List<Run> runs;
 		final Set<String> marks;
 		final Map<String, String> done;
 		final List<Told> told;
@@ -461,7 +463,7 @@ public final class Tales {
 		Quests.sync(player, true);
 	}
 
-	static @Nullable UUID uuid(@Nullable String s) {
+	public static @Nullable UUID uuid(@Nullable String s) {
 		if (s == null || s.isEmpty()) {
 			return null;
 		}
@@ -536,7 +538,7 @@ public final class Tales {
 	}
 
 	/** {@code raw} with its placeholders filled in for {@code player}'s {@code run} (docs/StoryQuests-Plan.md, "text"). */
-	static MutableComponent text(ServerPlayer player, Run run, String raw) {
+	public static MutableComponent text(ServerPlayer player, Run run, String raw) {
 		Tale tale = Tale.get(run.tale);
 		MutableComponent out = Component.empty();
 		Matcher m = PLACEHOLDER.matcher(raw);
@@ -602,7 +604,7 @@ public final class Tales {
 		return Component.literal(known != null ? known : role);
 	}
 
-	static int parse(String s, int or) {
+	public static int parse(String s, int or) {
 		try {
 			return Integer.parseInt(s.trim());
 		} catch (NumberFormatException e) {
@@ -641,7 +643,7 @@ public final class Tales {
 	// ---- places ----------------------------------------------------------------------------------------------------------
 
 	/** Where {@code run}'s place {@code key} is, worked out the first time it's asked for (and kept). */
-	static BlockPos place(ServerLevel level, Run run, Tale tale, String key) {
+	public static BlockPos place(ServerLevel level, Run run, Tale tale, String key) {
 		return place(level, run, tale, key, 0);
 	}
 
@@ -770,7 +772,7 @@ public final class Tales {
 	 * Only one in the same band of a stacked world as {@code from}: an Aether or Cloud Sea town over the Overworld has no
 	 * road to it and can't be walked to, however near it hangs.
 	 */
-	static @Nullable Faction nearest(MinecraftServer server, BlockPos from, @Nullable Faction not, boolean camp) {
+	public static @Nullable Faction nearest(MinecraftServer server, BlockPos from, @Nullable Faction not, boolean camp) {
 		Faction best = null;
 		double bestD = 2000.0 * 2000.0;
 		int band = Stacked.band(server, from.getY());
@@ -1160,7 +1162,7 @@ public final class Tales {
 	 * tale whose giver walked on long ago: any of {@code player}'s waiting runs of {@code taleId}. Only a mark not set yet
 	 * moves it on, so the same place doesn't count twice.
 	 */
-	static void reached(ServerPlayer player, String taleId, String mark) {
+	public static void reached(ServerPlayer player, String taleId, String mark) {
 		State s = stateOrNull(player);
 		if (s == null || s.marks.contains(mark)) {
 			return;
@@ -1183,14 +1185,14 @@ public final class Tales {
 	}
 
 	/** (Village mods patch 5) {@code player}'s run of {@code taleId} asked by {@code giver} is still at step {@code step}. */
-	static boolean atStep(ServerPlayer player, String taleId, UUID giver, String step) {
+	public static boolean atStep(ServerPlayer player, String taleId, UUID giver, String step) {
 		State s = stateOrNull(player);
 		String id = giver.toString();
 		return s != null && s.runs.stream().anyMatch(r -> r.tale.equals(taleId) && r.giver.equals(id) && r.step.equals(step));
 	}
 
 	/** (Village mods patch 5) {@code player} has a run of {@code taleId} going. */
-	static boolean running(ServerPlayer player, String taleId) {
+	public static boolean running(ServerPlayer player, String taleId) {
 		State s = stateOrNull(player);
 		return s != null && s.runs.stream().anyMatch(r -> r.tale.equals(taleId));
 	}
@@ -1639,7 +1641,7 @@ public final class Tales {
 	 * {@code run} moves on to {@code then} (a step's id, {@code end:<ending>}, or a switch to one), for {@code player} and
 	 * everyone sharing it. {@code speaker}: whoever the player was just speaking with (a talk with them goes straight on).
 	 */
-	static void go(ServerPlayer player, Run run, @Nullable JsonElement then, @Nullable LivingEntity speaker) {
+	public static void go(ServerPlayer player, Run run, @Nullable JsonElement then, @Nullable LivingEntity speaker) {
 		Tale from = Tale.get(run.tale);
 		JsonObject left = from == null ? null : from.step(run.step);
 		String done = left == null || run.scratch.containsKey(TaleWays.UNDONE) ? "" : Tale.string(left, "mark", "");
@@ -1946,12 +1948,12 @@ public final class Tales {
 		Speech.tell(level, giver, player, line, Speech.WHITE);
 	}
 
-	static @Nullable LivingEntity entity(ServerLevel level, @Nullable UUID id) {
+	public static @Nullable LivingEntity entity(ServerLevel level, @Nullable UUID id) {
 		return id != null && level.getEntity(id) instanceof LivingEntity l && l.isAlive() ? l : null;
 	}
 
 	/** Whether {@code who} is {@code run}'s {@code role} (the giver, or one of its cast). */
-	static boolean is(Run run, String role, Entity who) {
+	public static boolean is(Run run, String role, Entity who) {
 		String id = who.getUUID().toString();
 		return role.equals("giver") ? id.equals(run.giver) : id.equals(run.cast.get(role));
 	}
@@ -2148,6 +2150,39 @@ public final class Tales {
 		return run != null && run.scratch.containsKey("seen");
 	}
 
+	/** Whether {@code q} is a step of a guided tale ({@code "guided": true}): its marks show where to go, found or not ({@link QuestMarks}). */
+	static boolean guided(Quest q) {
+		Tale tale = ofTale(q) ? Tale.get(q.template().substring(QUEST.length())) : null;
+		return tale != null && Tale.flag(tale.json, "guided");
+	}
+
+	/**
+	 * The place {@code q}'s step itself names ({@link QuestMarks}), or null: it names none, or it isn't settled yet. Someone
+	 * who's walked off elsewhere doesn't move it: where they've gone is for the player to see.
+	 */
+	static @Nullable BlockPos spot(ServerPlayer player, Quest q) {
+		Run run = runOf(player, q);
+		Tale tale = run == null ? null : Tale.get(run.tale);
+		JsonObject step = tale == null ? null : tale.step(run.step);
+		if (step == null) {
+			return null;
+		}
+		if (run.places.containsKey("@" + Tale.pickString(step, "who", facts(player, run), ""))) {
+			return null;
+		}
+		String key = placeKey(player, run, tale, step, Tale.string(step, "do", ""));
+		if (key == null) {
+			return null;
+		}
+		BlockPos at = place(Factions.level(player.level().getServer()), run, tale, key);
+		JsonObject p = tale.place(key);
+		// (a place still being looked for answers with home for a second or two)
+		return at.asLong() == run.home && (p == null || !AT_HOME.contains(Tale.string(p, "at", "near"))) ? null : at;
+	}
+
+	/** Kinds of tale place that may well be the tale's own home. */
+	private static final Set<String> AT_HOME = Set.of("home", "town", "tavern", "written");
+
 	/** Whose head the mark goes over for a tale's step: the one to speak with, if the step has one. */
 	static UUID markOn(Quest q) {
 		return q.kind() == Quest.TALE && q.objective().other().isPresent() ? q.objective().other().get() : q.giver().uuid();
@@ -2236,7 +2271,7 @@ public final class Tales {
 	}
 
 	/** Whether {@code who} has a part in one of {@code player}'s tales to speak just now (so using them is for the tale). */
-	static boolean pending(ServerPlayer player, LivingEntity who) {
+	public static boolean pending(ServerPlayer player, LivingEntity who) {
 		State s = stateOrNull(player);
 		if (s == null || !(player.level() instanceof ServerLevel level)) {
 			return false;
@@ -2377,7 +2412,7 @@ public final class Tales {
 	 * {@code player} speaks with {@code who}: if one of their tales has something for the two of them, it's said. True if
 	 * it was the tale's talk (the caller does nothing more).
 	 */
-	static boolean talk(ServerPlayer player, LivingEntity who) {
+	public static boolean talk(ServerPlayer player, LivingEntity who) {
 		State s = stateOrNull(player);
 		if (s == null || !(player.level() instanceof ServerLevel level)) {
 			return false;

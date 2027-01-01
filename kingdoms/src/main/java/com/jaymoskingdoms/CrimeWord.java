@@ -1,6 +1,8 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.fight.combat.Will;
+import com.jaymoskingdoms.fight.tactics.Comrades;
+import com.jaymoskingdoms.player.faith.Commandments;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -49,7 +51,7 @@ import org.jspecify.annotations.Nullable;
  * shoves past anyone standing in their way ({@link #shove}); you who did it still get heard out the first time you catch
  * them up.
  */
-final class CrimeWord {
+public final class CrimeWord {
 	// ---- tuning ----
 	/** How far a runner looks for a guard (blocks); how long they take at most (ticks); how near counts as there (blocks). */
 	static final double RUN_RANGE = 64.0, ARRIVE = 3.0;
@@ -502,7 +504,7 @@ final class CrimeWord {
 	 * who can see it, once each, may be cowed into going home quiet. Likelier from someone of stronger will than them
 	 * ({@link Will#weaker}, and Stare Down's ranks), and from the timid; less from the brave, the proud and hotheads.
 	 */
-	static void shushed(ServerPlayer player) {
+	public static void shushed(ServerPlayer player) {
 		for (Runner r : new ArrayList<>(RUNNERS)) {
 			if (r.shushed || !r.player.equals(player.getUUID()) || r.level != player.level() || !r.who.isAlive()
 				|| r.who.distanceToSqr(player) > SHUSH_RANGE * SHUSH_RANGE || !r.who.hasLineOfSight(player)) {
@@ -666,7 +668,7 @@ final class CrimeWord {
 	}
 
 	/** {@code mob} is running to tell on someone (other work leaves them be). */
-	static boolean running(Mob mob) {
+	public static boolean running(Mob mob) {
 		for (Runner r : RUNNERS) {
 			if (r.who == mob) {
 				return true;

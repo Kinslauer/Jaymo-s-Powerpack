@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.blossomland.BlossomDress;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.forms.Duels;
 import com.jaymoskingdoms.money.Money;
 import com.jaymoskingdoms.seas.Mohknee;

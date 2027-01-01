@@ -49,7 +49,7 @@ public final class HeritageHold {
 	 * The foe is drawn in to this far (blocks) at up to this much a tick, so the reaching hand is on it; it slips free this
 	 * much past the reach it was taken at; and it is this much smaller (share) when it's gone.
 	 */
-	static final double TOUCH = 0.9, DRAW = 0.08, SLACK = 1.5, SHRINK = 0.95;
+	public static final double TOUCH = 0.9, DRAW = 0.08, SLACK = 1.5, SHRINK = 0.95;
 	/** A pulse every this many ticks at first, and at the end. */
 	static final int PULSE_FIRST = 14, PULSE_LAST = 4;
 
@@ -232,7 +232,7 @@ public final class HeritageHold {
 		return foe;
 	}
 
-	static void shrink(LivingEntity foe, double share) {
+	public static void shrink(LivingEntity foe, double share) {
 		AttributeInstance scale = foe.getAttribute(Attributes.SCALE);
 		if (scale == null) {
 			return;
@@ -258,7 +258,7 @@ public final class HeritageHold {
 	}
 
 	/** A few motes along the line from {@code from} to {@code to}, thicker toward the end ({@code progress} 0..1). */
-	static void pull(ServerLevel level, LivingEntity from, LivingEntity to, ParticleOptions fx, double progress) {
+	public static void pull(ServerLevel level, LivingEntity from, LivingEntity to, ParticleOptions fx, double progress) {
 		double fx0 = from.getX(), fy0 = from.getY(0.5), fz0 = from.getZ();
 		double tx = to.getX(), ty = to.getY(0.6), tz = to.getZ();
 		int n = 3 + (int)(progress * 4.0);

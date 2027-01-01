@@ -35,6 +35,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		if (com.jaymoskingdoms.fieldguide.FieldGuide.ON) {
 			com.jaymoskingdoms.client.fieldguide.FieldGuideClientTies.init();
 		}
+		// the Inspect key held on a beast you've locked onto studies it
+		com.jaymoskingdoms.client.fieldguide.StudyClient.init();
 		// (Andy's menu picks) our items' long tooltip lines wait behind Shift: after every other tooltip listener
 		net.minecraft.resources.Identifier fold = net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymoskingdoms", "fold_tooltip");
 		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.addPhaseOrdering(net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE, fold);
@@ -330,6 +332,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		XaeroRealms.register();
 		// a new life starts with a blank Ember's Atlas map, and death markers stay out of the world
 		LifeMarksClient.register();
+		QuestMarksClient.register();
 		TableTalkScreen.register();
 		LoanScreen.register();
 		ClassKeys.register();

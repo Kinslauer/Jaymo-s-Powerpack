@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.bosses.BossBars;
+import com.jaymoskingdoms.player.faith.PatronChampions;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.HashMap;
@@ -159,7 +160,7 @@ public final class Rulers {
 	}
 
 	/** A ruler's role: a king, a lord. */
-	static boolean leaderRole(int role) {
+	public static boolean leaderRole(int role) {
 		return role == Folk.KING || role == Folk.LORD;
 	}
 

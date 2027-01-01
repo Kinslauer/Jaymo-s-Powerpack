@@ -1,5 +1,9 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Ambushes;
+import com.jaymoskingdoms.fight.tactics.Callouts;
+import com.jaymoskingdoms.fight.tactics.Comrades;
+import com.jaymoskingdoms.fight.tactics.FoeLore;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;

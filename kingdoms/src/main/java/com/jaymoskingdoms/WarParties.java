@@ -1,6 +1,11 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.WarData.War;
+import com.jaymoskingdoms.fight.tactics.BreakOff;
+import com.jaymoskingdoms.fight.tactics.Formations;
+import com.jaymoskingdoms.player.faith.Blessings;
+import com.jaymoskingdoms.player.faith.Patron;
+import com.jaymoskingdoms.player.faith.Patrons;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -1334,7 +1339,7 @@ public final class WarParties {
 		return false;
 	}
 
-	static boolean marching(UUID id) {
+	public static boolean marching(UUID id) {
 		for (Party party : ACTIVE.values()) {
 			if (party.soldiers.contains(id)) {
 				return true;

@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.stealth.Hearing;
 import com.mojang.serialization.Codec;
 import java.util.List;
 import java.util.Map;

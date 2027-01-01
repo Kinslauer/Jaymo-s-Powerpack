@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.wild.nest;
 
-import com.jaymoskingdoms.Hearing;
+import com.jaymoskingdoms.fight.stealth.Hearing;
 import com.jaymoskingdoms.wild.SpiderKinds;
 import java.util.List;
 import net.minecraft.core.BlockPos;

@@ -50,7 +50,7 @@ import net.minecraft.world.level.storage.loot.BuiltInLootTables;
  */
 public final class Castle {
 	/** {@code CITADEL}: a seat built from nothing (a grand seat, else the citadel); {@code WALLED}: the citadel itself. */
-	enum Kind { KEEP, CASTLE, TOWER, CITADEL, WALLED }
+	public enum Kind { KEEP, CASTLE, TOWER, CITADEL, WALLED }
 
 	/** A site with a player standing on it (or this near its edge) counts this much worse: a seat is never raised over anyone. */
 	static final int PLAYER_CLEARANCE = 6;
@@ -364,7 +364,7 @@ public final class Castle {
 
 	// ---- the keep (also the castle's inner keep) ----------------------------------------------------------------
 
-	static final int KEEP_HALF = 7, KEEP_DEPTH = 14, KEEP_WALL = 10, KEEP_UPPER = 5;
+	public static final int KEEP_HALF = 7, KEEP_DEPTH = 14, KEEP_WALL = 10, KEEP_UPPER = 5;
 
 	/** The keep, its gate at frame z = {@code z0}. */
 	private static Keep keep(ServerLevel level, Frame f, Palette p, Faction kingdom, RandomSource random, int z0) {

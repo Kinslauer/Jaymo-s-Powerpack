@@ -52,7 +52,7 @@ public final class Tinkerers {
 		return Classes.scaled(player, PlayerClass.TINKERER, MOST) + Paths.extraInfusions(player) + ClassTrees.has(player, TinkerPerks.HANDS);
 	}
 	/** The gadgets a Tinkerer can learn to make (their recipes are taught by a smith). */
-	static final List<String> GADGETS = List.of("immovable_rod", "climbing_rope", "endless_jug", "floating_light", "smoke_bottle");
+	public static final List<String> GADGETS = List.of("immovable_rod", "climbing_rope", "endless_jug", "floating_light", "smoke_bottle");
 	/** The stations. */
 	private static final java.util.Set<String> STATIONS = java.util.Set.of("tinker_station", "tinkers_anvil", "scorched_anvil", "part_builder", "crafting_station", "rig_forge", "star_forge");
 	static final String TAG = "jaymoskingdoms_infusion";

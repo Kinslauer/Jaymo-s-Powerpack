@@ -206,30 +206,30 @@ public class Hornkin extends Monster implements RangedAttackMob {
 	protected void registerGoals() {
 		this.goalSelector.addGoal(0, new FloatGoal(this));
 		this.goalSelector.addGoal(0, new AvoidEntityGoal<>(this, Player.class, 20.0F, 1.0, 1.3, e -> this.routed() && e.isAlive() && !e.isSpectator()));
-		this.goalSelector.addGoal(0, new com.jaymoskingdoms.RangedTactics.RepositionGoal(this));
+		this.goalSelector.addGoal(0, new com.jaymoskingdoms.fight.tactics.RangedTactics.RepositionGoal(this));
 		this.goalSelector.addGoal(1, new AdmireGoal());
 		if (this.kind == Kind.HURLER) {
 			// it lobs magma while it has any (MobAmmo), and comes in with its fists once it's out
 			this.goalSelector.addGoal(2, new RangedAttackGoal(this, 1.0, THROW_EVERY, THROW_RANGE) {
 				@Override
 				public boolean canUse() {
-					return com.jaymoskingdoms.MobAmmo.has(Hornkin.this, com.jaymoskingdoms.MobAmmo.Kind.BOMBS) && super.canUse();
+					return com.jaymoskingdoms.fight.tactics.MobAmmo.has(Hornkin.this, com.jaymoskingdoms.fight.tactics.MobAmmo.Kind.BOMBS) && super.canUse();
 				}
 
 				@Override
 				public boolean canContinueToUse() {
-					return com.jaymoskingdoms.MobAmmo.has(Hornkin.this, com.jaymoskingdoms.MobAmmo.Kind.BOMBS) && super.canContinueToUse();
+					return com.jaymoskingdoms.fight.tactics.MobAmmo.has(Hornkin.this, com.jaymoskingdoms.fight.tactics.MobAmmo.Kind.BOMBS) && super.canContinueToUse();
 				}
 			});
 			this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.1, false) {
 				@Override
 				public boolean canUse() {
-					return !com.jaymoskingdoms.MobAmmo.has(Hornkin.this, com.jaymoskingdoms.MobAmmo.Kind.BOMBS) && super.canUse();
+					return !com.jaymoskingdoms.fight.tactics.MobAmmo.has(Hornkin.this, com.jaymoskingdoms.fight.tactics.MobAmmo.Kind.BOMBS) && super.canUse();
 				}
 
 				@Override
 				public boolean canContinueToUse() {
-					return !com.jaymoskingdoms.MobAmmo.has(Hornkin.this, com.jaymoskingdoms.MobAmmo.Kind.BOMBS) && super.canContinueToUse();
+					return !com.jaymoskingdoms.fight.tactics.MobAmmo.has(Hornkin.this, com.jaymoskingdoms.fight.tactics.MobAmmo.Kind.BOMBS) && super.canContinueToUse();
 				}
 			});
 		} else {
@@ -577,7 +577,7 @@ public class Hornkin extends Monster implements RangedAttackMob {
 
 	@Override
 	public void performRangedAttack(LivingEntity target, float power) {
-		if (!(this.level() instanceof ServerLevel level) || !com.jaymoskingdoms.MobAmmo.spend(this, com.jaymoskingdoms.MobAmmo.Kind.BOMBS)) {
+		if (!(this.level() instanceof ServerLevel level) || !com.jaymoskingdoms.fight.tactics.MobAmmo.spend(this, com.jaymoskingdoms.fight.tactics.MobAmmo.Kind.BOMBS)) {
 			return;
 		}
 		// one of its own (not another Hornkin: the bomb spares them) where it would land: it holds the throw

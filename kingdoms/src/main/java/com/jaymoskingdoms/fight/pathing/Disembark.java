@@ -2,7 +2,7 @@ package com.jaymoskingdoms.fight.pathing;
 
 import com.jaymoskingdoms.Arrests;
 import com.jaymoskingdoms.Captives;
-import com.jaymoskingdoms.Comrades;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.Downed;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.MinecraftServer;

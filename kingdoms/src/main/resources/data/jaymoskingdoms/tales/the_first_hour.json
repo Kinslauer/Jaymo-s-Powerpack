@@ -1,5 +1,6 @@
 {
   "title": "On Your Feet",
+  "guided": true,
   "start": {
     "by": "written"
   },

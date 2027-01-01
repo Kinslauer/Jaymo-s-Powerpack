@@ -363,7 +363,7 @@ public final class DownedFight {
 		if (mob instanceof Raider || ranger(mob)) {
 			return true;
 		}
-		int skill = KingdomsCompat.call("FightSkill", "step", new Class<?>[] {Entity.class}, -1, mob) instanceof Integer i ? i : -1;
+		int skill = KingdomsCompat.call("fight.tactics.FightSkill", "step", new Class<?>[] {Entity.class}, -1, mob) instanceof Integer i ? i : -1;
 		return skill < 0 ? veteran(mob) : skill >= 1;
 	}
 

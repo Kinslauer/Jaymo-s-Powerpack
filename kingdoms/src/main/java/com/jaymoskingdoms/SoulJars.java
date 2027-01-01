@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.player.faith.PatronWrath;
 import java.util.List;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;

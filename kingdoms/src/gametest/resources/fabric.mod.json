@@ -11,6 +11,10 @@
 		"fabric-gametest": [
 			"com.jaymoskingdoms.whaling.StormHarpoonTests",
 			"com.jaymoskingdoms.ShutSkyTests",
+			"com.jaymoskingdoms.BodyRotTests",
+			"com.jaymoskingdoms.AshTests",
+			"com.jaymoskingdoms.fieldguide.StudyingTests",
+			"com.jaymoskingdoms.QuestMarksTests",
 			"com.jaymoskingdoms.GnawerGroundTests",
 			"com.jaymoskingdoms.ShellWreckTests",
 			"com.jaymoskingdoms.ShellAlliesTests",
@@ -117,6 +121,7 @@
 			"com.jaymoskingdoms.TalkEndsTests",
 			"com.jaymoskingdoms.UnmadeLandTests",
 			"com.jaymoskingdoms.speed.SpeedTests",
+			"com.jaymoskingdoms.TowerWatchTests",
 			"com.jaymoskingdoms.colossus.DivineDuelTests"
 		]
 	},

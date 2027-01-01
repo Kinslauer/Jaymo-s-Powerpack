@@ -1,6 +1,11 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.fight.combat.Disciplines;
+import com.jaymoskingdoms.player.faith.Clerics;
+import com.jaymoskingdoms.player.faith.Patron;
+import com.jaymoskingdoms.player.faith.Vows;
+import com.jaymoskingdoms.player.gear.Javelins;
+import com.jaymoskingdoms.player.training.ClassTeachers;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -430,7 +435,7 @@ public final class Classes {
 	}
 
 	/** Puts {@code player}'s class on them as they stand (their attributes). */
-	static void refresh(ServerPlayer player) {
+	public static void refresh(ServerPlayer player) {
 		ClassPerks.attributes(player);
 		// (0.7.57) a class gives a free point in its favoured attribute
 		Stats.attributes(player);
@@ -583,7 +588,7 @@ public final class Classes {
 	}
 
 	/** Makes {@code player} a {@code cls}: their attributes, their first things (a Mage's staff), the word of it. */
-	static void set(ServerPlayer player, PlayerClass cls, String option) {
+	public static void set(ServerPlayer player, PlayerClass cls, String option) {
 		// a first class that is the second one already held takes its place
 		if (second(player) == cls) {
 			player.removeAttached(SECOND);
@@ -629,7 +634,7 @@ public final class Classes {
 	}
 
 	/** {@code player}'s class becomes {@code cls}: what the old one gave goes (its oath, pact, shapes and paths), the second class and feats stay. */
-	static void replace(ServerPlayer player, PlayerClass cls, String option) {
+	public static void replace(ServerPlayer player, PlayerClass cls, String option) {
 		Druids.unmake(player);
 		Paladins.unmake(player);
 		Warlocks.unmake(player);

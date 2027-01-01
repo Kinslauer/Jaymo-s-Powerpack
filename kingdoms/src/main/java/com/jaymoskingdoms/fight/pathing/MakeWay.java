@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.fight.pathing;
 
-import com.jaymoskingdoms.Comrades;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.Factions;
 import com.jaymoskingdoms.Firesides;

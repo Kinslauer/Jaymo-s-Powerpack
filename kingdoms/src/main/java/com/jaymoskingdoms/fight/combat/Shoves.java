@@ -1,11 +1,11 @@
 package com.jaymoskingdoms.fight.combat;
 
 import com.jaymoskingdoms.FeatsFight;
-import com.jaymoskingdoms.FighterPosture;
+import com.jaymoskingdoms.fight.tactics.FighterPosture;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Paths;
 import com.jaymoskingdoms.PowersCompat;
-import com.jaymoskingdoms.Senses;
+import com.jaymoskingdoms.fight.stealth.Senses;
 import com.jaymoskingdoms.Stats;
 import com.jaymoskingdoms.TreeLocks;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;

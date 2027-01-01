@@ -52,7 +52,7 @@ public enum Demon {
 	 * The demon a Warlock from before the demon pacts, sworn to a patron god, is held to now: the Ash Whisperer's to the Ash,
 	 * the Sun's and the Anvil-Father's to the Abyss, any other god's to the Gloam.
 	 */
-	static Demon fromPatron(String patron) {
+	public static Demon fromPatron(String patron) {
 		Demon d = byKey(patron);
 		if (d != null) {
 			return d;

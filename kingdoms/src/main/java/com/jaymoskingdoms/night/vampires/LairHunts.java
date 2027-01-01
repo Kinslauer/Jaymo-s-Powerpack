@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.night.vampires;
 
-import com.jaymoskingdoms.Comrades;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.Faction;
 import com.jaymoskingdoms.Factions;

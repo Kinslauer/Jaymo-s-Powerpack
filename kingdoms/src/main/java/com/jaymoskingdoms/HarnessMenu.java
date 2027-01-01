@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.stealth.HiddenBlade;
 import java.util.List;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.Container;

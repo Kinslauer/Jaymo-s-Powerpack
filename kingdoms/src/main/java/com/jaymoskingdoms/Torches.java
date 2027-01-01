@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.fight.combat.FieldWeather;
+import com.jaymoskingdoms.fight.stealth.LightsOut;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.List;
@@ -278,7 +279,7 @@ public final class Torches {
 	 * (Andy's stealth pick s3) The lit torch {@code state} at {@code pos} is snuffed by hand: burnt, but not on the lamplighters'
 	 * list (only a guard who saw it go out comes to light it again, {@link LightsOut}).
 	 */
-	static void snuff(ServerLevel level, BlockPos pos, BlockState state) {
+	public static void snuff(ServerLevel level, BlockPos pos, BlockState state) {
 		BlockState burnt = state.is(Blocks.WALL_TORCH)
 			? BURNT_WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, state.getValue(WallTorchBlock.FACING))
 			: BURNT_TORCH.defaultBlockState();
@@ -298,7 +299,7 @@ public final class Torches {
 	}
 
 	/** The burnt torch {@code state} at {@code pos} burns again. */
-	static void relight(ServerLevel level, BlockPos pos, BlockState state) {
+	public static void relight(ServerLevel level, BlockPos pos, BlockState state) {
 		BlockState lit = state.is(BURNT_WALL_TORCH)
 			? Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, state.getValue(WallTorchBlock.FACING))
 			: Blocks.TORCH.defaultBlockState();

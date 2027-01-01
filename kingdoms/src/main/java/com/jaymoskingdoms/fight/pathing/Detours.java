@@ -1,13 +1,13 @@
 package com.jaymoskingdoms.fight.pathing;
 
 import com.jaymoskingdoms.Arrests;
-import com.jaymoskingdoms.BreakOff;
-import com.jaymoskingdoms.Comrades;
+import com.jaymoskingdoms.fight.tactics.BreakOff;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.CreeperFlight;
-import com.jaymoskingdoms.DangerSense;
+import com.jaymoskingdoms.fight.tactics.DangerSense;
 import com.jaymoskingdoms.Downed;
-import com.jaymoskingdoms.Hiding;
-import com.jaymoskingdoms.RangedTactics;
+import com.jaymoskingdoms.fight.tactics.Hiding;
+import com.jaymoskingdoms.fight.tactics.RangedTactics;
 import com.jaymoskingdoms.Sorties;
 import com.jaymoskingdoms.Temperaments;
 import com.jaymoskingdoms.mixin.MobAccessor;

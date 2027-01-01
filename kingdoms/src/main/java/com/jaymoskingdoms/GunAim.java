@@ -48,7 +48,7 @@ public final class GunAim {
 	}
 
 	/** {@code gunner} has his gun up this tick: the ones who see him are told, at most every {@link #EVERY} ticks. */
-	static void shoulder(Mob gunner) {
+	public static void shoulder(Mob gunner) {
 		long now = gunner.level().getGameTime();
 		Long last = SENT.get(gunner);
 		if (last != null && now - last < EVERY && now >= last) {

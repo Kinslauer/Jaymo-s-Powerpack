@@ -32986,3 +32986,51 @@ them but the server.
 - **No hive within 100 blocks**: it makes for the nearest kingdom or fiefdom and lurks round its edge in the dark, 8 to 100 blocks out from its land (the outer half by day). A hive's own pack still roams 200 blocks.
 - **Packs**: every gnawer keeps to its nearest leader now; about half of them never did. A leader in a catacomb doesn't draw in those outside.
 - Game tests: `GnawerGroundTests`. Not played; the lurking round a kingdom and a real stacked world aren't covered by a test.
+
+## 0.28.24 (2026-12-31): how Kingdoms' people fight and sneak, in folders of their own (#4600)
+
+- **Nothing changes in play.** 81 loose classes moved out of the first package, by subject (tools/kingdoms_subjects.txt): `fight/tactics` (53) and `fight/stealth` (28).
+- 476 classes, methods and fields that only neighbours could use are public now, since those neighbours are a folder away. Names Powers and Kitchen know them by follow.
+- Built, not played.
+
+## 0.28.25 (2026-12-31): quests are marked on the map, but only what you've found (#4599)
+
+- **Your quests are on Ember's Atlas now**, each with a gold marker at what its step wants next: the ruin, camp, town or hunting spot it sends you to, the person you're after, and whoever gave it to you once it's done. Work with no one spot to it (so many wolves, a load of wheat) has none.
+- **Never what you haven't found.** A place is marked once you've been within 64 blocks of it in this life, even if that was before you took the quest. A person is marked once you've seen them yourself, where you last saw them, and the marker moves only when you see them again. A new life has found nothing yet.
+- **In the world** only the quest in the goal box is marked, with its name and how far it is. Its light beam shows for 3 seconds when you take the quest or pick it in the journal, then goes.
+- **The guided first hour** marks every step, found or not. Any other tale can be made to do the same with `"guided": true` in its file.
+- **The journal's own map** (without Ember's Atlas) follows the same rule. The goal box and the journal still tell you roughly which way a place lies.
+- Classes: `QuestMarks` (server: what you've found and who you've seen, and each quest's mark), `QuestMarksClient` and `EmbersQuests` (client: the markers), `EmbersQuestBeamMixin` (the beam).
+- Built, not played: the found rule has game tests, but the markers and the beam weren't seen in a client.
+
+## 0.28.26 (2026-12-31): feet in a puddle are heard further (#4597)
+
+- Walking through a rain puddle (Jaymo's Powers) carries 1.7 times as far to guards, wolves and monsters, where wet ground is 1.25. `Footsteps`, `PowersCompat.inPuddle`. Not played.
+
+## 0.28.27 (2026-12-31): lookouts in the Blossom watch towers, straw hats on the farmers (#4603)
+
+- Andy (Mohknee picks): "Somebody in each watchtower with a lamp, and straw hats on the farmers."
+- One of a Blossom village's own stands watch on its tower's deck as its archer, day and night, with a lantern in hand from dusk to dawn. Knocked off it, they walk to the ladder and climb back up. If they're killed, somebody else takes the watch when the village next hires; if the tower comes down, they go back to village life.
+- Villages that already stand get one too, as long as their tower does.
+- Farmers of every settlement among the cherry trees wear a straw hat. One taken off them stays off.
+- `TowerWatch` (new), `BlossomVillages.hats`, `KingdomEvents.spawnArcher`, `WallArchers.step`. Needs MCA. Every ten seconds, for villages with players about; nothing per frame. Not played.
+
+## 0.28.28 (2027-01-01): Kingdoms' gear, faith and training in folders of their own (#4601)
+
+- **Nothing changes in play.** 84 loose classes moved out of the first package, by subject (tools/kingdoms_subjects.txt): `player/gear` (37), `player/faith` (34) and `player/training` (13).
+- 364 classes, methods and fields that only neighbours could use are public now, since those neighbours are a folder away. Names Powers and Kitchen know them by follow.
+- Built, not played.
+
+## 0.28.29 (2027-01-01): study a beast you've locked onto (#4604)
+
+- **Hold T to study** (Andy, 2026-12-31: "lock onto a rat and study it with a key"): lock onto a beast with the middle mouse button and hold the Inspect key for a second and a half (half a second for a Ranger). It gets its Field Guide page, with everything a spyglass scan gives (a Druid's shape, a Ranger's star). In sight, and within 8 blocks, or 16 for a Ranger.
+- **T: Show info** once you know it: opens its page.
+- **Sneak + T: Track**, only for Rangers and anyone with Read the Ground, on a beast they know: its prints alone show for 90 seconds, in sight of it or not, as far and as old as they can read. Again to stop.
+- The prompt sits with the other key hints at the right edge, with a bar that fills while you hold. The camera follows the beast while you study it; turning the mouse takes it back.
+- **Tinkerers** holding T on someone using an ability they can copy take notes three times as fast, with a bar showing how far along they are.
+- `fieldguide.Studying`, client `StudyClient`, `MimicStudy#noting`/`#note`. `TrailReading#follow`. Game tests `BodyRotTests` (Kitchen's rot, end to end) and `StudyingTests` (who can track, and how far each studies).
+- Not played.
+
+## 0.28.30 (2027-01-01): game tests for ash (#4610)
+
+- Nothing to see in play: two game tests for Kitchen's ash (`AshTests`). A burned pig goes flesh, burning bones, then ash, and the wind takes ash in the open but not under a roof.

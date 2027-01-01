@@ -494,7 +494,7 @@ public final class SpiderKinds {
 		level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 20, 0.6, 0.4, 0.6, 0.4);
 		level.playSound(null, spider.blockPosition(), SoundEvents.SLIME_SQUISH, SoundSource.HOSTILE, 1.4F, 0.6F);
 		level.playSound(null, spider.blockPosition(), SoundEvents.COBWEB_BREAK, SoundSource.HOSTILE, 1.4F, 0.5F);
-		com.jaymoskingdoms.Hearing.noise(level, at, 16.0, null, com.jaymoskingdoms.Hearing.Kind.IMPACT);
+		com.jaymoskingdoms.fight.stealth.Hearing.noise(level, at, 16.0, null, com.jaymoskingdoms.fight.stealth.Hearing.Kind.IMPACT);
 		for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, spider.getBoundingBox().inflate(SPINY_RADIUS),
 				e -> e != spider && e.isAlive() && !SilkShots.kin(e))) {
 			SilkShots.web(level, near, SPINY_LAYERS, SPINY_HOLD, spider);

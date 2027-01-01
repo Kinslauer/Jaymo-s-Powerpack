@@ -16,5 +16,6 @@ abstract class BloodDebugLineMixin {
 	@Inject(method = "display", at = @At("TAIL"))
 	private void jaymospowers$bloodLine(DebugScreenDisplayer displayer, Level level, LevelChunk client, LevelChunk server, CallbackInfo ci) {
 		displayer.addLine(BloodClient.debugLine());
+		displayer.addLine(com.jaymospowers.client.wet.PuddlesClient.debugLine());
 	}
 }

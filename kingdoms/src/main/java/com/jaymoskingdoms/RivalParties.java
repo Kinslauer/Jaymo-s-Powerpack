@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.fight.tactics.Callouts;
+import com.jaymoskingdoms.fight.tactics.Comrades;
 import com.jaymoskingdoms.money.Coinage;
 import com.jaymoskingdoms.money.Money;
 import com.mojang.serialization.Codec;
@@ -175,7 +177,7 @@ public final class RivalParties {
 	}
 
 	/** (BandLeaders) {@code m} leads a rival party. */
-	static boolean leads(LivingEntity m) {
+	public static boolean leads(LivingEntity m) {
 		Party p = m.getAttached(PARTY);
 		return p != null && p.leader();
 	}

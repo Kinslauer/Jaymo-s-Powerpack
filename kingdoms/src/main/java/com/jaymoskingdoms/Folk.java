@@ -2,8 +2,19 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.bosses.BossBars;
 import com.jaymoskingdoms.fight.pathing.Detours;
+import com.jaymoskingdoms.fight.tactics.BandStyles;
+import com.jaymoskingdoms.fight.tactics.BreakOff;
+import com.jaymoskingdoms.fight.tactics.DangerSense;
+import com.jaymoskingdoms.fight.tactics.Hiding;
+import com.jaymoskingdoms.fight.tactics.MobAmmo;
+import com.jaymoskingdoms.fight.tactics.MobShields;
+import com.jaymoskingdoms.fight.tactics.RangedTactics;
+import com.jaymoskingdoms.fight.tactics.Rearm;
+import com.jaymoskingdoms.fight.tactics.WeaponSense;
 import com.jaymoskingdoms.night.vampires.Accusations;
 import com.jaymoskingdoms.night.vampires.Vampires;
+import com.jaymoskingdoms.player.faith.PatronChampions;
+import com.jaymoskingdoms.player.gear.Javelins;
 import com.jaymoskingdoms.world.woodland.LogHauls;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -251,7 +262,7 @@ public class Folk extends PathfinderMob implements net.minecraft.world.entity.mo
 	}
 
 	@Override
-	protected void defineSynchedData(SynchedEntityData.Builder entityData) {
+	public void defineSynchedData(SynchedEntityData.Builder entityData) {
 		super.defineSynchedData(entityData);
 		entityData.define(ROLE, GUARD);
 		entityData.define(KINGDOM, -1);
@@ -617,7 +628,7 @@ public class Folk extends PathfinderMob implements net.minecraft.world.entity.mo
 
 	/** Asleep, it lies still (its goals wait too). */
 	@Override
-	protected boolean isImmobile() {
+	public boolean isImmobile() {
 		return super.isImmobile() || this.isSleeping();
 	}
 
@@ -633,7 +644,7 @@ public class Folk extends PathfinderMob implements net.minecraft.world.entity.mo
 	}
 
 	@Override
-	protected void customServerAiStep(ServerLevel level) {
+	public void customServerAiStep(ServerLevel level) {
 		super.customServerAiStep(level);
 		if (DeepbornSigns.resident(this)) {
 			DeepbornSigns.atHome(this, level);
@@ -1017,7 +1028,7 @@ public class Folk extends PathfinderMob implements net.minecraft.world.entity.mo
 	}
 
 	@Override
-	protected void addAdditionalSaveData(ValueOutput output) {
+	public void addAdditionalSaveData(ValueOutput output) {
 		super.addAdditionalSaveData(output);
 		output.putInt("role", this.role());
 		output.putInt("kingdom", this.kingdomId());
@@ -1045,7 +1056,7 @@ public class Folk extends PathfinderMob implements net.minecraft.world.entity.mo
 	}
 
 	@Override
-	protected void readAdditionalSaveData(ValueInput input) {
+	public void readAdditionalSaveData(ValueInput input) {
 		super.readAdditionalSaveData(input);
 		this.entityData.set(ROLE, input.getIntOr("role", GUARD));
 		this.entityData.set(KINGDOM, input.getIntOr("kingdom", -1));

@@ -132,7 +132,7 @@ public final class FrostPrison {
 	 * {@link #LAST}; twice a day, with the chill splashed round, once its blood is {@code awakened}); false while the day's
 	 * ice is spent, or when the foe is jailed already or too big.
 	 */
-	static boolean castNpc(LivingEntity caster, LivingEntity target, boolean awakened) {
+	public static boolean castNpc(LivingEntity caster, LivingEntity target, boolean awakened) {
 		if (!(caster.level() instanceof ServerLevel level) || caster instanceof net.minecraft.world.entity.player.Player || jailed(target)
 			|| target.getBbWidth() > MAX_WIDTH || target.getBbHeight() > MAX_HEIGHT) {
 			return false;

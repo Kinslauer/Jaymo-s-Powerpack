@@ -44,7 +44,7 @@ public final class Trespass {
 	/** Hearts it costs with them when they ask what you're doing, and when they call it trespass. */
 	static final int WARN_HEARTS = -2, OUT_HEARTS = -5;
 	/** Friends: MCA hearts with them this high, or reputation with the realm. */
-	static final int FRIEND_HEARTS = 40, FRIEND_REP = 300;
+	public static final int FRIEND_HEARTS = 40, FRIEND_REP = 300;
 	/** Lines per stage (lang {@code talk.jaymoskingdoms.trespass.<stage>.N}). */
 	static final int LINES = 3;
 	static final double SPEECH_RANGE = 16.0;
@@ -93,7 +93,7 @@ public final class Trespass {
 
 	/** {@code mob} is keeping an eye on someone in their house (other work leaves them be). */
 	/** (Andy's stealth pick h1) {@code player} has been seen in someone's house where they aren't welcome, and is watched. */
-	static boolean trespassing(ServerPlayer player) {
+	public static boolean trespassing(ServerPlayer player) {
 		Watch w = WATCHES.get(player.getUUID());
 		return w != null && w.stage > 0;
 	}

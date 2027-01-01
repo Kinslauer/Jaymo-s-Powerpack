@@ -11,7 +11,7 @@ import com.jaymoskingdoms.KitchenCompat;
 import com.jaymoskingdoms.McaCompat;
 import com.jaymoskingdoms.Recollections;
 import com.jaymoskingdoms.Rulers;
-import com.jaymoskingdoms.Senses;
+import com.jaymoskingdoms.fight.stealth.Senses;
 import com.jaymoskingdoms.Speech;
 import com.jaymoskingdoms.Theft;
 import com.jaymoskingdoms.Unrest;
