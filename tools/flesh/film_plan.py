@@ -19,8 +19,14 @@ for side in ("old", "new"):
     if not ref:
         continue
     # the commit it stands at now, so every job films the same one
-    sha = json.loads(subprocess.run(["gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/commits/{ref.replace('/', '%2F')}"],
-                                    check=True, capture_output=True, text=True).stdout)["sha"]
+    found = subprocess.run(["gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/commits/{ref.replace('/', '%2F')}"], capture_output=True, text=True)
+    if found.returncode:
+        if side == "old":
+            raise SystemExit(f"No {ref}: {found.stderr}")
+        # a branch not pushed yet: the old side is still worth filming
+        print(f"::warning::Nothing pushed as {ref}, so only old is filmed: {found.stderr.strip()}")
+        continue
+    sha = json.loads(found.stdout)["sha"]
     refs.append({"side": side, "ref": ref, "sha": sha})
 each = request.get("cases_per_job", 4)
 films = []

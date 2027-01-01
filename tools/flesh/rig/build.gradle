@@ -41,6 +41,8 @@ loom {
 			source sourceSets.main
 			runDir "run"
 			vmArg "-Xmx5G"
+			// (the name decides the skin: the same on every film)
+			programArgs "--username", "FleshFilm"
 			property "fabric.client.gametest"
 			property "fabric.addMods", System.getenv("FLESH_MODS") ?: ""
 		}
